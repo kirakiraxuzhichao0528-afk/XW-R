@@ -124,8 +124,6 @@ void RunSimulation(const TArray<FString>& Args)
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim.TRACE] 回合 %d 开始｜人 %d｜文明 %d"),
-			Turn, Before, World.GetEntities().GetCivilizationCount());
 		World.AdvanceTurn();
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 	}
@@ -203,7 +201,7 @@ void RunSimulation(const TArray<FString>& Args)
 		}
 	}
 
-	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 H-54 / H-75）---
+	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 H-54 / H-81）---
 	//
 	//   ⚠️⚠️ 这条读数**专门盯一件事**：犹格的理性有没有跟上池子。
 	//      ⭐ 他的 `Reason` 是池余额的一份镜像（`SyncPlayerGodReason`），
