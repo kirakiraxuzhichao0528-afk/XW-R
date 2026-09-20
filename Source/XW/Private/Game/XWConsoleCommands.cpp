@@ -9,6 +9,7 @@
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
 #include "Misc/DateTime.h"
+#include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/XWWorld.h"
 
@@ -329,8 +330,37 @@ void RunSimulation(const TArray<FString>& Args)
 	}
 }
 
+
+// ---------------------------------------------------------------------------
+// ⭐ XW.Text.Reload —— 重读布告定义表
+// ---------------------------------------------------------------------------
+//
+//   ⚠️ 文案写在 `Content/XW/Text/Notices.json` 里，改一个字不应该要重编译。
+//   ⭐⭐ 它顺带把校验错误打出来 —— ⚠️ 写错 Id 的表现是「那段话不弹」，
+//      不当场报的话查起来最费时间。
+
+void ReloadNoticeText()
+{
+	FXWNoticeText& Table = FXWNoticeText::Get();
+	const bool bOk = Table.Reload();
+
+	UE_LOG(LogTemp, Display, TEXT("[XW.Text] %s：%d 条布告（%s）"),
+		bOk ? TEXT("重读完成") : TEXT("重读有问题"),
+		Table.Num(), *FXWNoticeText::GetFilePath());
+
+	if (!bOk)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Text] %s"), *Table.GetLoadError());
+	}
+}
+
 } // namespace
 
+
+static FAutoConsoleCommand GXWReloadNoticeText(
+	TEXT("XW.Text.Reload"),
+	TEXT("重读 Content/XW/Text/Notices.json 并打印校验结果。用法：XW.Text.Reload"),
+	FConsoleCommandDelegate::CreateStatic(&ReloadNoticeText));
 
 static FAutoConsoleCommand GXWGenerateCharacters(
 	TEXT("XW.Characters.Generate"),
