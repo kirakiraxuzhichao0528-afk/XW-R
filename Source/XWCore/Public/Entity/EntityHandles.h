@@ -54,7 +54,7 @@ using FPersonHandle = TXWHandle<FXWPersonTag>;
 using FCivilizationHandle = TXWHandle<FXWCivilizationTag>;
 
 /**
- * 城市的稳定句柄。城市会被摧毁、会易主（信仰坚定度归零后叛离）。
+ * 城市的稳定句柄。城市会被摧毁、会易主（忠诚度归零后叛离）。
  *
  * ⭐ 城市是**实体**，用世代号句柄引用。地块与城市的归属关系不存在 FTile 上，
  *    而是 FCity::OwnedTiles（正向）+ FCityRegistry::GetTileOwner（反向）。

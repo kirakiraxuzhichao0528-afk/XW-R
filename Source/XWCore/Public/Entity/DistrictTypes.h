@@ -84,7 +84,7 @@ enum class EDistrictType : uint8
 	Neighborhood,         // 邻里 —— 住房（按魅力）
 	Canal,                // 运河 —— 通行
 	Dam,                  // 堤坝 —— 防洪，泛滥平原
-	GovernmentPlaza,      // 政府广场 —— 忠诚度 → ⭐ 本作的**信仰坚定度**，每文明 1 个
+	GovernmentPlaza,      // 政府广场 —— 忠诚度 → ⭐ 本作的**忠诚度**，每文明 1 个
 	Aerodrome,            // 机场 —— ⏳ 大概率用不上
 	Spaceport,            // 太空港 —— ⏳ 大概率用不上
 

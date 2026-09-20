@@ -653,7 +653,7 @@ bool FoundInWildland(FGodHandle GodHandle, FXWWorld& World,
 				continue;
 			}
 
-			// ⚠️ 已经信了别的神的人不改信 —— 🔗 改信是另一套机制（M5 信仰坚定度）
+			// ⚠️ 已经信了别的神的人不改信 —— 🔗 改信是另一套机制（M5 忠诚度）
 			if (Person->BelievedGod.IsSet() && Person->BelievedGod != GodHandle)
 			{
 				continue;

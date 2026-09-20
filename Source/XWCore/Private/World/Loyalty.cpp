@@ -5,11 +5,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Progress/PolicySystem.h"
 #include "World/DivinityLedger.h"
-#include "World/DivinityOverflow.h"
-#include "World/TileAppeal.h"
-#include "World/Clamor.h"
 #include "World/Items.h"
 #include "World/XWWorld.h"
 
@@ -17,34 +13,8 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 {
 	switch (Pressure)
 	{
-	case ELoyaltyPressure::Geography:       return TEXT("地理压力");
-	case ELoyaltyPressure::Madness:         return TEXT("疯狂/失控");
-	case ELoyaltyPressure::ReasonScarcity:  return TEXT("理性匮乏");
-	case ELoyaltyPressure::Appeal:          return TEXT("魅力度");
-	case ELoyaltyPressure::TheologicalRift: return TEXT("神学分歧");
-	case ELoyaltyPressure::Agitation:       return TEXT("非凡单位煽动");
-	case ELoyaltyPressure::SacrificeTaint:  return TEXT("献祭污染");
-	case ELoyaltyPressure::Stir:            return TEXT("响动");
-	case ELoyaltyPressure::Garrison:        return TEXT("驻军");
+	case ELoyaltyPressure::CitizenPressure: return TEXT("公民压力");
 	default:                                return TEXT("未知压力源");
-	}
-}
-
-bool IsPressureImplemented(ELoyaltyPressure Pressure)
-{
-	switch (Pressure)
-	{
-	// ⏳ 相关系统还不存在 —— 写在表里但贡献恒为 0
-	case ELoyaltyPressure::TheologicalRift: // 「该信的神」要等 M6
-	case ELoyaltyPressure::SacrificeTaint:  // 献祭系统 M11
-		return false;
-
-	// ⭐⭐ 响动在 M6.4 接上了 —— 它不再恒为 0
-	case ELoyaltyPressure::Stir:
-		return true;
-
-	default:
-		return true;
 	}
 }
 
@@ -64,7 +34,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 
 	const FLoyaltyParams& Params = World.LoyaltyParams;
 
-	// --- ① 地理压力（文明6 的做法：邻近城市的人口 ÷ 距离）---
+	// --- ⭐ 公民压力（文明6 的做法：邻近城市的人口 ÷ 距离）---
 	//
 	// ⭐ 本国的城给正压（人心向着自己人），外国的城给负压。
 	// ⚠️ 顺便记下**施压最大的那个外国** —— 叛离时城归它。
@@ -72,16 +42,16 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		// ⭐⭐ **这座城自己的人口，先给自己一份正压**。
 		//
 		// ⚠️⚠️ 漏了这一条会出大事，而且症状极具误导性：
-		//    只算"别的城"的话，一座**孤城**的地理压力恒为 0，
-		//    于是净压力 = 疯狂 + 理性匮乏 + 魅力度，**全是负的或零** ——
-		//    坚定度必然一路跌到 0，城无缘无故地崩解。
+		//    只算"别的城"的话，一座**孤城**的公民压力恒为 0。
+		//    ⚠️⚠️ 2026-09-21 把其余八条压力源全删之后，这一条是**唯一的来源** ——
+		//       少了自身那一份，孤城的净压力就恒为 0，永远不动。
 		//
 		//    ⭐ 第一次跑长跑时就是这样：两个 300 回合的耐久测试
-		//       突然报"城市消失了"，看起来像坚定度系统失控，
+		//       突然报"城市消失了"，看起来像忠诚度系统失控，
 		//       其实是**少了唯一的正压来源**。
 		//
 		// ⭐ 文明6 也是这样：一座城首先忠于**它自己的人**。
-		float Total = Params.GeographyScale * (float)City->GetPopulation();
+		float Total = Params.CitizenPressureScale * (float)City->GetPopulation();
 
 		TArray<FCityHandle> AllCities;
 		World.GetCities().GetAllCities(AllCities);
@@ -98,9 +68,9 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 
 			const int32 Distance = World.GetGrid().GetDistance(
 				City->CenterTile, OtherCity->CenterTile);
-			if (Distance <= 0 || Distance > Params.GeographyRange) { continue; }
+			if (Distance <= 0 || Distance > Params.CitizenPressureRange) { continue; }
 
-			const float Magnitude = Params.GeographyScale
+			const float Magnitude = Params.CitizenPressureScale
 				* (float)OtherCity->GetPopulation() / (float)Distance;
 
 			if (OtherCity->Civilization == City->Civilization)
@@ -114,7 +84,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 			}
 		}
 
-		Out.Contributions[(int32)ELoyaltyPressure::Geography] = Total;
+		Out.Contributions[(int32)ELoyaltyPressure::CitizenPressure] = Total;
 
 		// ⚠️ 遍历 TMap 取最大值时要**定序** —— 否则同分时归属会抖
 		TArray<FCivilizationHandle> Pressers;
@@ -133,116 +103,6 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		}
 	}
 
-	// --- ② 疯狂 / 失控风险 ---
-	{
-		int32 Rogues = 0;
-		for (FPersonHandle Handle : City->Citizens)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(Handle);
-			if (Person && Person->bRogue) { ++Rogues; }
-		}
-
-		const FCityDivinityStatus Status = XWDivinityOverflow::GetStatus(
-			CityHandle, World.GetCities(), World.GetDistricts(), &World);
-
-		Out.Contributions[(int32)ELoyaltyPressure::Madness] =
-			Params.MadnessPerRogue * (float)Rogues
-			+ Params.MadnessPerOverflow
-				* (Status.GetStorageOverflow() + Status.GetLoadOverflow());
-	}
-
-	// --- ③ 理性匮乏 ---
-	//
-	// ⭐ 这一条是**全局的**：犹格的池子空了，所有城一起承受。
-	//    ⚠️ 它与"旁边有没有别国"无关 —— 所以它能**单独压垮**一座城。
-	{
-		const float Drained = World.GetReasonPool().GetDrainedRatio();
-		Out.Contributions[(int32)ELoyaltyPressure::ReasonScarcity] =
-			Params.ReasonScarcityScale * Drained;
-	}
-
-	// --- ④ 魅力度（L0-2「人类需要美好」）---
-	{
-		const float Average =
-			XWAppeal::ComputeAverage(City->OwnedTiles, World.GetMap());
-		Out.Contributions[(int32)ELoyaltyPressure::Appeal] =
-			Params.AppealScale * Average;
-	}
-
-	// --- ⑥ 非凡单位煽动 ---
-	//
-	// ⭐⭐ **压力是流量，不是存量**（2026-09-12 按文明6 改）。
-	//
-	// ⚠️⚠️ 原先读的是 `PenetrationLedger` —— 一个**只增不减**的累计值：
-	//    ⭐ 商路断了、商人死了、城易主了，那笔负压力**永远留在它头上**，
-	//    ⭐⭐ 而且会一直长下去。长跑里最低坚定度一路 99.7 → 73.7 → 59.4。
-	//
-	// ⭐ 文明6 的做法是：**忠诚度是存量，压力是每回合按当前局面重算的流量**
-	//    （2026-09-12 查证：邻近人口 × 距离衰减，每回合重算）。
-	//    ⚠️ 本作其余几条压力源（地理、疯狂、魅力、响动）本来就是这么算的 ——
-	//    ⭐⭐ **只有渗透这一条是累加器**，它才是那个异类。
-	//
-	// ⭐ 现在改成数**此刻正在渗透这座城的商路条数** ——
-	//    ⚠️ 于是「掐断运输线」立刻见效，而不是留下一道永久的伤。
-	{
-		int32 Penetrating = 0;
-		for (const FTradeRoute& Route : World.TradeRoutes)   // ⚠️ 数组序，确定
-		{
-			if (Route.bPenetrate && Route.TargetCity == CityHandle)
-			{
-				++Penetrating;
-			}
-		}
-
-		Out.Contributions[(int32)ELoyaltyPressure::Agitation] =
-			Params.AgitationScale * (float)Penetrating;
-	}
-
-	// --- ⑦ ⭐⭐ 响动：末日的低语让所有人都不安（M6.4 接上）---
-	//
-	// ⚠️⚠️ 这一条**在 M6.4 之前恒为 0** —— 它是 M5.4 留下的四个钩子之一。
-	//
-	//   ⭐ 注意它与其他压力源的**本质区别**：别的都是**这座城自己的处境**
-	//      （距离、魅力、渗透…），⭐⭐ 而响动是**全局的、所有城一样的** ——
-	//      你搬家躲不开它，只能把水位压下去。
-	//
-	//   ⚠️⚠️ 这份账里**负数才是压力**（对照 `MadnessPerRogue = -2.0f`）——
-	//      ⭐ 所以 `GetLoyaltyPressure` 返回的就是**负的贡献**，直接放进去。
-	{
-		Out.Contributions[(int32)ELoyaltyPressure::Stir] =
-			XWClamor::GetLoyaltyPressure(World);
-	}
-
-	// --- ⑨ ⭐ 驻军（M4.5 政策卡「边防军」，2026-09-11）---
-	//
-	// ⚠️ 这是**政策层第一次真的伸进模拟里** —— 在此之前整套政策对模拟零影响。
-	// ⭐ 没插那张卡时这一条恒为 0，而 0 是**算出来的 0**，不是"没做"。
-	{
-		float Bonus = 0.0f;
-		if (City->HasGarrison())
-		{
-			if (const FCivilization* Civ =
-				World.GetEntities().FindCivilization(City->Civilization))
-			{
-				Bonus = XWPolicy::SumEffect(
-					Civ->Policies, EPolicyEffectType::GarrisonLoyalty);
-			}
-		}
-		Out.Contributions[(int32)ELoyaltyPressure::Garrison] = Bonus;
-	}
-
-	// --- ⑤⑧ ⏳ 尚无系统支撑 ---
-	//
-	// ⚠️⚠️ 这两条**恒为 0**，而且是**显式写出来的**。
-	//    ⭐ 不写的话，"没做"和"算出来正好是 0"就分不开了 ——
-	//       与 M4.4 的尤里卡条件同一套处理。
-	for (int32 Index = 0; Index < (int32)ELoyaltyPressure::Num; ++Index)
-	{
-		if (!IsPressureImplemented((ELoyaltyPressure)Index))
-		{
-			Out.Contributions[Index] = 0.0f;
-		}
-	}
 
 	return Out;
 }
@@ -291,7 +151,7 @@ bool Defect(FCityHandle CityHandle, FCivilizationHandle NewOwner, FXWWorld& Worl
 
 		City->Civilization = NewOwner;
 
-		// ⭐ 易主之后坚定度回到一半 —— 不是满。
+		// ⭐ 易主之后忠诚度回到一半 —— 不是满。
 		//    ⚠️ 回满的话"刚抢过来又被抢回去"就不可能发生了，
 		//       而边境城市反复易手正是这套系统该有的样子。
 		City->Loyalty = World.LoyaltyParams.MaxLoyalty * 0.5f;
@@ -424,7 +284,7 @@ int32 TickLoyalty(FXWWorld& World)
 		//
 		//   踩过一次（2026-09-01 试玩时发现）：判断写在"加完这一回合的变化之后"，
 		//   于是一座被按到 0 的城，下一回合先 +1.9 变成 1.9，
-		//   判归零时**已经不是 0 了** —— 坚定度归零永远触发不了，
+		//   判归零时**已经不是 0 了** —— 忠诚度归零永远触发不了，
 		//   城会安安静静地一路恢复回满。
 		//
 		//   ⭐ 「归零 = 叛离」是这条设计的全部意思。

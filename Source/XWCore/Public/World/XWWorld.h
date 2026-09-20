@@ -121,31 +121,13 @@ struct FDivinityTurnReport
 	 */
 	float TotalReasonBurned = 0.0f;
 
-	/** 被**慢性中毒**压垮的人（软积累那一路） */
-	TArray<FPersonHandle> RogueByStrain;
-
 	/** ⭐ 被**别人的外泄**点着的人 —— 这一项非空就说明连锁真的发生了 */
 	TArray<FPersonHandle> RogueByChain;
 
 	/** 安抚物压制的账 */
 	FSuppressionReport Suppression;
 
-	/**
-	 * ⭐ 系统 A：本回合各城设施**溢出**的总量。
-	 * ⚠️ 没溢出时恒为 0 —— 这一项非零才说明有城市水位过线了。
-	 */
-	float FacilityOverflow = 0.0f;
-
-	/**
-	 * ⭐ 本回合因神性载量超编而被**拆掉**的建筑（2026-09-20，BD-1-0）。
-	 *
-	 * ⚠️⚠️ 这一项以前叫 `DeactivatedBuildings`，旁边还有一项「自己回来的」——
-	 *    ⭐ 失效机制整个删除后，**拆掉的楼不会回来**，那一项一并删了。
-	 *    ⚠️ 读面板时注意：这里的每一条都是**永久损失**，不是暂时停摆。
-	 */
-	TArray<FName> DemolishedBuildings;
-
-	int32 GetTotalNewRogues() const { return RogueByStrain.Num() + RogueByChain.Num(); }
+	int32 GetTotalNewRogues() const { return RogueByChain.Num(); }
 };
 
 /**
@@ -508,7 +490,7 @@ public:
 	/**
 	 * ⭐ 信仰渗透的**累计统计**：这座城一共被渗透了多少。
 	 *
-	 * ⚠️⚠️ **它不再是坚定度的压力来源**（2026-09-12 按文明6 改）——
+	 * ⚠️⚠️ **它不再是忠诚度的压力来源**（2026-09-12 按文明6 改）——
 	 *    ⭐ 压力现在数的是「**此刻**正在渗透这座城的商路条数」，每回合重算。
 	 *    ⚠️ 原先用这个累计值当压力，于是商路断了那笔账还留在城头上，
 	 *       ⭐⭐ 而且只增不减 —— 那是本作唯一一条**存量式**的压力源，它是异类。
@@ -726,7 +708,7 @@ public:
 	/** ⭐ 神的状态机与神谕的可调参数（M6.2） */
 	FDivineStateParams DivineStateParams;
 
-	/** ⭐ 信仰坚定度的可调参数（M5.4） */
+	/** ⭐ 忠诚度的可调参数（M5.4） */
 	FLoyaltyParams LoyaltyParams;
 
 	/** ⭐ 魅力度的可调参数（M5.4，文明6 真值） */

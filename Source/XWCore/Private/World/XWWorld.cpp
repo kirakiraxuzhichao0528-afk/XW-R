@@ -2065,11 +2065,11 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWTrade::TickTradeRoutes(*this);
 
 	// ⭐ 魅力度增量重算（M5.4）。
-	// ⚠️ 放在坚定度**之前** —— 坚定度要读它。
+	// ⚠️ 放在忠诚度**之前** —— 忠诚度要读它。
 	XWAppeal::RecomputeDirty(GetMapMutable(), GetGrid(), Districts,
 		AppealParams, DirtyAppealTiles);
 
-	// ⭐⭐ 信仰坚定度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
+	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
 	XWLoyalty::TickLoyalty(*this);
 
 	// ⭐⭐ 犹格的理性 = 池子余额 —— ⚠️ **必须在状态推进之前**：
@@ -2129,18 +2129,7 @@ void FXWWorld::TickDivinityStrain()
 		return Found ? *Found : FAppeasementEffect();
 	};
 
-	// --- ① 压力累积与软触发 -------------------------------------------
-	// 顺序确定：ForEachPersonMutable 按注册表槽位遍历，不按哈希
-	Entities.ForEachPersonMutable(
-		[this](FPersonHandle Handle, FPerson& Person)
-		{
-			if (XWDivinity::TickStrain(Person, StrainParams))
-			{
-				LastLeakReport.RogueByStrain.Add(Handle);
-			}
-		});
-
-	// --- ② 收齐这一回合所有失控者的外泄 -------------------------------
+	// --- ① 收齐这一回合所有失控者的外泄 -------------------------------
 	//
 	// ⚠️ **先收齐再统一结算**，不要边收边结算。
 	//    否则"谁先泄"会影响结果：先泄的人把附近的人点着，
@@ -2226,99 +2215,7 @@ void FXWWorld::TickDivinityStrain()
 		});
 
 
-	// --- ②b ⭐⭐ 系统 A：设施溢出的外泄 --------------------------------
-	//
-	// ⭐ 这是**系统 A 喂给系统 B** 的接口。设施泄出来的神性走的是
-	//    与失控者完全相同的那条传播管线（FDivinityLeak）——
-	//    M2.4b 把半径做成"由源决定"就是为了这一刻，传播代码一行不用改。
-	//
-	// ⚠️ 溢出模型：**没超过就一点都不泄**，超过了**只泄超出的那一截**。
-	//    不是"越满越凶"（2026-08-31 用户修订）。
-	{
-		TArray<FCityHandle> OverflowCities;
-		Cities.GetAllCities(OverflowCities);
-
-		for (FCityHandle CityHandle : OverflowCities)
-		{
-			const FCityDivinityStatus Status =
-				XWDivinityOverflow::GetStatus(CityHandle, Cities, Districts, this);
-
-			// ⭐⭐ 超编结算**先做**，⚠️ 因为拆掉一栋会让下面的水位读数变小。
-			//
-			//   ⚠️⚠️ 2026-09-20（BD-1-0）之前这里还有一层理由：那时超编是
-			//      「失效」而不是拆楼，⭐ 而**复活恰恰发生在不溢出的时候**，
-			//      所以这一段必须跑在「有没有溢出」那道闸的**前面**。
-			//   ⭐ 现在拆掉的楼不会回来，`Demolish...` 自己在不超编时直接返回，
-			//      ⚠️ 但位置仍然留在闸前 —— 拆楼要在算外泄之前生效。
-			{
-				TArray<FName> Demolished;
-				XWDivinityOverflow::DemolishOverloadedFacilities(
-					CityHandle, Cities, Districts, Demolished, this);
-				LastLeakReport.DemolishedBuildings.Append(Demolished);
-			}
-
-			const float Overflow = Status.GetTotalOverflow();
-			if (Overflow <= 0.0f)
-			{
-				continue;   // ⭐ 水位没过堤坝，一滴都不出去
-			}
-
-			LastLeakReport.FacilityOverflow += Overflow;
-
-			// 存量溢出的那部分要真的从库存里扣掉 —— 它泄出去了
-			if (FCity* CityData = Cities.Find(CityHandle))
-			{
-				const float StorageOverflow = Status.GetStorageOverflow();
-				CityData->StoredDivinity =
-					FMath::Max(0.0f, CityData->StoredDivinity - StorageOverflow);
-
-				// --- ⚠️⚠️ **载量超编那一份也得从某处来**（M6.7）---
-				//
-				//   ⭐ 这是神性审计上线后抓到的第二个真漏，而且是个**每回合**的：
-				//      早先泄出去的是 `StorageOverflow + LoadOverflow`，
-				//      ⚠️ 可只有 `StorageOverflow` 真的从库存里扣了 ——
-				//      ⭐ 载量超编那一截是**凭空造出来的神性**。
-				//
-				//   ⚠️ 设施的载量是建筑定义里的常数，减不了（除非拆楼）——
-				//      ⭐ 所以让它**先抽城里的储备、再抽国库**：
-				//         抽得到多少就泄多少，抽不到就泄不出去。
-				//
-				//   ⭐⭐ 这反而让系统 A 更狠了：**超编的城会被自己抽干。**
-				float LoadLeak = 0.0f;
-				{
-					float Need = Status.GetLoadOverflow();
-
-					const float FromStorage = FMath::Min(Need, CityData->StoredDivinity);
-					CityData->StoredDivinity -= FromStorage;
-					Need -= FromStorage;
-					LoadLeak += FromStorage;
-
-					if (Need > 0.0f)
-					{
-						if (FCivilization* Civ =
-							Entities.FindCivilization(CityData->Civilization))
-						{
-							float& Stock =
-								Civ->Treasury.Values[(int32)EYieldType::Divinity];
-							const float FromTreasury = FMath::Min(Need, Stock);
-							Stock -= FromTreasury;
-							LoadLeak += FromTreasury;
-						}
-					}
-				}
-
-				FDivinityLeak& Leak = PendingLeaks.AddDefaulted_GetRef();
-				Leak.SourceTile = CityData->CenterTile;
-				Leak.Amount = StorageOverflow + LoadLeak;
-				Leak.Radius = OverflowParams.FacilityLeakRadius;
-				// ⚠️ Source 留空 —— 泄的是设施，不是人。
-				//    传播代码本来就允许无源事件（M2.4b 就是为设施留的口子）。
-			}
-
-			// ⚠️ 超编结算已经在这个循环的开头做过了 —— 别在这里再做一次。
-		}
-	}
-	// --- ③ 统一结算传播 -----------------------------------------------
+	// --- ② 统一结算传播 -----------------------------------------------
 	for (const FDivinityLeak& Leak : PendingLeaks)
 	{
 		const FDivinityLeakResult Result = XWDivinityLeak::ApplyLeak(
@@ -2351,7 +2248,7 @@ void FXWWorld::TickDivinityStrain()
 		LastLeakReport.RogueByChain.Append(Result.NewlyRogue);
 	}
 
-	// --- ④ 失控者恢复 --------------------------------------------------
+	// --- ③ 失控者恢复 --------------------------------------------------
 	//
 	// ⚠️ 放在外泄**之后**：这一回合刚泄掉的那部分应该算数，
 	//    否则救回一个人总要多等一回合 —— 那种"感觉有点慢"的隐性偏差最难查。
@@ -2382,13 +2279,6 @@ void FXWWorld::TickDivinityStrain()
 	//   ⭐ 所以只记「一座城同时疯了一片」这种**看得出来的事**。
 	{
 		TMap<FCityHandle, int32> ByCity;
-		for (FPersonHandle Handle : LastLeakReport.RogueByStrain)
-		{
-			if (const FCityHandle City = Cities.GetCityOf(Handle); City.IsSet())
-			{
-				ByCity.FindOrAdd(City)++;
-			}
-		}
 		for (FPersonHandle Handle : LastLeakReport.RogueByChain)
 		{
 			if (const FCityHandle City = Cities.GetCityOf(Handle); City.IsSet())

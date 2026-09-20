@@ -109,7 +109,7 @@ enum class EPolicyEffectType : uint8
 	/** 每个单位的维护费 −N 金币/回合 */
 	UnitUpkeepReduction,
 
-	/** ⭐ 有驻军的城市每回合 +N 信仰坚定度 */
+	/** ⭐ 有驻军的城市每回合 +N 忠诚度 */
 	GarrisonLoyalty,
 
 	/**

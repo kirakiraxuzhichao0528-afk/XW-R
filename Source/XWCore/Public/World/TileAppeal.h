@@ -23,7 +23,7 @@ class FDistrictRegistry;
  * 【⭐ 为什么本作需要它】
  *   L0-2 定的是「**人类需要美好**」。
  *   ⭐ 一座被矿山和工业区围住的城，人心是真的会散的 ——
- *      魅力度是八条信仰坚定度压力源之一（L2-7）。
+ *      魅力度是八条忠诚度压力源之一（L2-7）。
  *
  * 【⭐⭐ 必须增量重算】
  *   魅力度依赖**相邻一圈**的地貌 / 改良 / 区域，而那些东西会变
@@ -102,6 +102,6 @@ namespace XWAppeal
 		const FDistrictRegistry& Districts, const FAppealParams& Params,
 		TSet<int32>& DirtyTiles);
 
-	/** 一座城领土内的平均魅力 —— ⭐ 信仰坚定度那一条压力源要用 */
+	/** 一座城领土内的平均魅力 —— ⭐ 忠诚度那一条压力源要用 */
 	XWCORE_API float ComputeAverage(const TArray<int32>& Tiles, const FWorldMap& Map);
 }

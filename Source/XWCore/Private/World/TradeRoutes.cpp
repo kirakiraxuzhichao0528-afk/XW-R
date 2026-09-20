@@ -316,7 +316,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			//    2026-09-01 用户修订：这不是自动发生的副作用，
 			//    是一个要下决心去用的介入手段。
 			//
-			//    ⏳ 坚定度系统在 M5.4 —— 现在只累计，等它上线再真的扣。
+			//    ⏳ 忠诚度系统在 M5.4 —— 现在只累计，等它上线再真的扣。
 			if (Route.bPenetrate && bInternational)
 			{
 				World.PenetrationLedger.FindOrAdd(Route.TargetCity)

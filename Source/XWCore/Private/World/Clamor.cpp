@@ -245,7 +245,7 @@ float GetLoyaltyPressure(const FXWWorld& World)
 	//    ⚠️ 这是 M5.4 留下的钩子，在 M6.4 之前**恒为 0**。
 	//
 	//   ⭐ 按水位相对阈值的比例给压力，而不是按绝对值：
-	//      ⚠️ 按绝对值的话，调阈值会连带把坚定度也调乱。
+	//      ⚠️ 按绝对值的话，调阈值会连带把忠诚度也调乱。
 	return World.Clamor.GetLevel() / Threshold * Params.LoyaltyPressurePerThreshold;
 }
 

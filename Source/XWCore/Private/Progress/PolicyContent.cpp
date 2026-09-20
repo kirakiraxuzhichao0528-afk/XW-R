@@ -150,7 +150,7 @@ const TArray<FPolicyCardDef>& GetPolicyCards()
 		// --- 早期帝国 ---
 		{
 			FPolicyCardDef Card = MakeCard(TEXT("Card.Limitanei"), TEXT("边防军"),
-				ES::Military, TEXT("有驻军的城市每回合 +2 信仰坚定度"));
+				ES::Military, TEXT("有驻军的城市每回合 +2 忠诚度"));
 			Card.Effects.Add({ EPolicyEffectType::GarrisonLoyalty, 2.0f });
 			Set.Add(MoveTemp(Card));
 		}
