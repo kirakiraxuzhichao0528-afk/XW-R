@@ -1,0 +1,302 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/CityYields.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Hex/HexGrid.h"
+#include "World/WorldMap.h"
+
+namespace XWCityYields
+{
+
+bool IsTileWorkable(const FTile& Tile)
+{
+	// 山脉不可工作（但它给相邻加成，M3 会用到）
+	if (Tile.Elevation == EElevationType::Mountains)
+	{
+		return false;
+	}
+
+	// ⏳ 水域暂不可工作。等有了港口区域（M3）再放开 ——
+	//    文明6 里沿海地块要有港口才能工作。
+	if (Tile.IsWater())
+	{
+		return false;
+	}
+
+	return true;
+}
+
+FYields ComputeCityYields(FCityHandle CityHandle,
+	const FCityRegistry& Cities, const FWorldMap& Map, const FYieldTable& Table,
+	const FCityGrowthParams& GrowthParams)
+{
+	FYields Total;
+
+	const FCity* City = Cities.Find(CityHandle);
+	if (!City || !Map.GetGrid().IsValidIndex(City->CenterTile))
+	{
+		return Total;
+	}
+
+	// --- 城市中心：永远算进来，且不占市民 ---
+	// 否则人口 1 的城会因为唯一的市民必须站在中心而产出为零。
+	Total += Table.ComputeTileYields(Map.GetTile(City->CenterTile));
+
+	// 城市中心的保底产出：无论脚下是什么地形，都得能活下去。
+	// 沿用文明6 的思路 —— 建在雪原上的城也不该饿死。
+	//
+	// ⚠️ 曾经把 2 / 1 写死在这里，与 AutoAssignCitizens 里算温饱线用的常数
+	//    是两份互不知情的副本。改建城人口时只改了一处，就会出现
+	//    "分配时以为吃得饱、结算时却是负的"。现在统一走参数。
+	Total.Values[(int32)EYieldType::Food] =
+		FMath::Max(Total.Get(EYieldType::Food), GrowthParams.CityCenterFoodFloor);
+	Total.Values[(int32)EYieldType::Production] =
+		FMath::Max(Total.Get(EYieldType::Production), GrowthParams.CityCenterProductionFloor);
+	// ⚠️⚠️ 宫殿的产出**不在这里**。
+	//
+	//    2026-08-31：宫殿从"首都的隐式加成"改成了一栋**真实的建筑**
+	//    （挂在城市中心区域上，还带安抚物格子）。
+	//    它的产出走 FDistrictRegistry::GetCityBuildingYields。
+	//
+	//    ⚠️ 曾经两边都算，产出被**算了两遍** —— 而且没有任何测试报警，
+	//       因为没人断言过宫殿的精确产出。单一来源，别在这里补回来。
+
+
+	// --- 各市民工作的地块 ---
+	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+	{
+		const int32 TileIndex = Assignment.Value;
+		if (!Map.GetGrid().IsValidIndex(TileIndex))
+		{
+			continue;
+		}
+		Total += Table.ComputeTileYields(Map.GetTile(TileIndex));
+	}
+
+	return Total;
+}
+
+bool AssignCitizenToTile(FCityHandle CityHandle, FPersonHandle Citizen,
+	int32 TileIndex, FCityRegistry& Cities, const FWorldMap& Map,
+	const FHexGrid& Grid, const FCityFoundingParams& FoundingParams)
+{
+	FCity* City = Cities.Find(CityHandle);
+	if (!City || !Grid.IsValidIndex(TileIndex))
+	{
+		return false;
+	}
+
+	if (!City->Citizens.Contains(Citizen))
+	{
+		return false;   // 不是这座城的人
+	}
+
+	if (!IsTileWorkable(Map.GetTile(TileIndex)))
+	{
+		return false;
+	}
+
+	// 城市中心不需要人工作，也不该被占用
+	if (TileIndex == City->CenterTile)
+	{
+		return false;
+	}
+
+	// 必须在工作范围内
+	if (Grid.GetDistance(City->CenterTile, TileIndex) > FoundingParams.WorkRadius)
+	{
+		return false;
+	}
+
+	// ⭐ 两个市民不能工作同一格。
+	//    TMap 只保证"一个市民一格"，反方向要自己查。
+	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+	{
+		if (Assignment.Value == TileIndex && Assignment.Key != Citizen)
+		{
+			return false;
+		}
+	}
+
+	City->WorkAssignments.Add(Citizen, TileIndex);
+	return true;
+}
+
+void UnassignCitizen(FCityHandle CityHandle, FPersonHandle Citizen, FCityRegistry& Cities)
+{
+	if (FCity* City = Cities.Find(CityHandle))
+	{
+		City->WorkAssignments.Remove(Citizen);
+	}
+}
+
+void AutoAssignCitizens(FCityHandle CityHandle,
+	FCityRegistry& Cities, const FEntityRegistry& Entities,
+	const FWorldMap& Map, const FHexGrid& Grid,
+	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
+	const FCityGrowthParams& GrowthParams)
+{
+	FCity* City = Cities.Find(CityHandle);
+	if (!City)
+	{
+		return;
+	}
+
+	// 先收集可用的空闲地块与它们的评分
+	TArray<int32> Workable;
+	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
+
+	TSet<int32> Taken;
+	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+	{
+		Taken.Add(Assignment.Value);
+	}
+
+	struct FCandidate
+	{
+		int32 TileIndex;
+		float Score;
+		float Food;
+		bool bTaken = false;
+	};
+
+	TArray<FCandidate> Candidates;
+	Candidates.Reserve(Workable.Num());
+
+	for (int32 TileIndex : Workable)
+	{
+		if (TileIndex == City->CenterTile || Taken.Contains(TileIndex))
+		{
+			continue;
+		}
+
+		// 只能工作自己领土内的格
+		if (Cities.GetTileOwner(TileIndex) != CityHandle)
+		{
+			continue;
+		}
+
+		const FTile& Tile = Map.GetTile(TileIndex);
+		if (!IsTileWorkable(Tile))
+		{
+			continue;
+		}
+
+		const FYields Yields = Table.ComputeTileYields(Tile);
+
+		// ⚠️ 贪心评分，不做全局最优 —— AI 每回合会为每座城调用这个函数。
+		//    食物权重最高：早期不长人口什么都免谈。
+		const float Score =
+			Yields.Get(EYieldType::Food) * 2.0f
+			+ Yields.Get(EYieldType::Production) * 1.5f
+			+ Yields.Get(EYieldType::Gold) * 0.8f
+			+ Yields.Get(EYieldType::Science) * 1.0f
+			+ Yields.Get(EYieldType::Culture) * 1.0f
+			+ Yields.Get(EYieldType::Faith) * 1.0f
+			+ Yields.Get(EYieldType::Divinity) * 1.2f;
+
+		Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });
+	}
+
+	if (Candidates.Num() == 0)
+	{
+		return;
+	}
+
+	// 排序只为**确定性**：同分按格号，保证同样的局面每次结果相同。
+	// 真正挑哪一块由下面的两段式决定。
+	Candidates.Sort([](const FCandidate& A, const FCandidate& B)
+	{
+		if (A.Score != B.Score) { return A.Score > B.Score; }
+		return A.TileIndex < B.TileIndex;
+	});
+
+	// ---------------------------------------------------------------
+	// 先算温饱线
+	// ---------------------------------------------------------------
+	// 城市中心的食物是白得的，已在工作的市民也已经在贡献。
+	float FoodBalance = 0.0f;
+	{
+		const FYields CenterYields = Table.ComputeTileYields(Map.GetTile(City->CenterTile));
+		FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
+			GrowthParams.CityCenterFoodFloor);
+
+		for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+		{
+			if (Map.GetGrid().IsValidIndex(Assignment.Value))
+			{
+				FoodBalance += Table.ComputeTileYields(
+					Map.GetTile(Assignment.Value)).Get(EYieldType::Food);
+			}
+		}
+
+		FoodBalance -= City->GetPopulation() * GrowthParams.FoodPerCitizen;
+	}
+
+	// ---------------------------------------------------------------
+	// 逐个派人：⭐ 净食物为负时只看食物，转正之后才按综合评分挑
+	// ---------------------------------------------------------------
+	// 遍历市民按 Citizens 数组顺序，同样是为了确定性。
+	for (FPersonHandle Citizen : City->Citizens)
+	{
+		if (City->WorkAssignments.Contains(Citizen))
+		{
+			continue;
+		}
+
+		// 罢工者不派工（M2.7）—— 他既不工作也不吃粮，
+		// 派了工就等于白拿产出，缺粮的负反馈会失效。
+		if (const FPerson* Person = Entities.FindPerson(Citizen))
+		{
+			if (Person->bOnStrike) { continue; }
+		}
+
+		const bool bStarving = FoodBalance < 0.0f;
+
+		int32 BestIndex = INDEX_NONE;
+		for (int32 Index = 0; Index < Candidates.Num(); ++Index)
+		{
+			if (Candidates[Index].bTaken)
+			{
+				continue;
+			}
+
+			if (BestIndex == INDEX_NONE)
+			{
+				BestIndex = Index;
+				continue;
+			}
+
+			if (bStarving)
+			{
+				// 饿着的时候只认食物。多的生产力救不了命。
+				// 食物相同时用综合评分与格号打破平局（保证确定性）。
+				const FCandidate& Best = Candidates[BestIndex];
+				const FCandidate& Cur = Candidates[Index];
+				if (Cur.Food > Best.Food)
+				{
+					BestIndex = Index;
+				}
+			}
+			else
+			{
+				// 吃饱了才谈别的。Candidates 已按综合评分降序排过，
+				// 所以第一个未被占用的就是最优。
+				break;
+			}
+		}
+
+		if (BestIndex == INDEX_NONE)
+		{
+			break;   // 没有空闲地块了，剩下的人只能闲着
+		}
+
+		Candidates[BestIndex].bTaken = true;
+		FoodBalance += Candidates[BestIndex].Food;
+		City->WorkAssignments.Add(Citizen, Candidates[BestIndex].TileIndex);
+	}
+}
+
+} // namespace XWCityYields

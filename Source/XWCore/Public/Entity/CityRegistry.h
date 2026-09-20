@@ -1,0 +1,144 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/XWArchive.h"
+#include "Entity/CityTypes.h"
+
+class FEntityRegistry;
+class FHexGrid;
+class FMapOccupancy;
+class FWorldMap;
+
+/**
+ * ============================================================================
+ * FCityRegistry —— 城市的所有权中心
+ * ============================================================================
+ *
+ * 与 FEntityRegistry 同样的思路：**跨对象的一致性由这里保证**。
+ *
+ * 城市涉及三重双向引用：
+ *   城市 ↔ 文明     文明知道自己有哪些城
+ *   城市 ↔ 市民     人知道自己在哪座城，城知道自己有谁
+ *   城市 ↔ 地块     一格只能属于一座城
+ *
+ * 让调用方自己维护这三重关系，必然会有漏。
+ * 尤其"一格只能属于一座城" —— 漏了会出现两座城同时在同一格上收产出，
+ * 而这种 bug 只会表现为"数值不太对"，极难定位。
+ * ============================================================================
+ */
+class XWCORE_API FCityRegistry
+{
+public:
+	void Reset();
+
+	// --- 查询 ---------------------------------------------------------
+
+	FCity* Find(FCityHandle Handle);
+	const FCity* Find(FCityHandle Handle) const;
+
+	int32 Num() const { return Cities.Num(); }
+	void GetAllCities(TArray<FCityHandle>& OutHandles) const { Cities.GetAllHandles(OutHandles); }
+
+	template <typename TFunc>
+	void ForEachCity(TFunc&& Func) const { Cities.ForEach(Forward<TFunc>(Func)); }
+
+	template <typename TFunc>
+	void ForEachCityMutable(TFunc&& Func) { Cities.ForEachMutable(Forward<TFunc>(Func)); }
+
+	/** 这一格属于哪座城。无主时返回无效句柄 */
+	FCityHandle GetTileOwner(int32 TileIndex) const;
+
+	/** 某文明的所有城市 */
+	void GetCitiesOf(FCivilizationHandle Civilization, TArray<FCityHandle>& OutHandles) const;
+
+	// --- 建城 ---------------------------------------------------------
+
+	/**
+	 * 这一格是不是合法的建城点（**只看地点，不看人**）。
+	 *
+	 * 条件：陆地、非山脉、非湖、无主、且与已有城市的距离达标。
+	 */
+	bool IsValidCitySite(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
+		const FCityFoundingParams& Params) const;
+
+	/**
+	 * 收集这一格上属于指定文明、且可作为建城者的人。
+	 * @return 找到的人数
+	 */
+	int32 GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civilization,
+		const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
+		TArray<FPersonHandle>& OutFounders) const;
+
+	/** 地点合法 **且** 人数够 */
+	bool CanFoundCityAt(int32 TileIndex, FCivilizationHandle Civilization,
+		const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
+		const FWorldMap& Map, const FHexGrid& Grid,
+		const FCityFoundingParams& Params) const;
+
+	/**
+	 * 建城。
+	 *
+	 * ⚠️ **不消耗任何人。** 本作没有消耗品单位。
+	 *    规则是三个同文明的人站在同一格（正好是队伍上限），一起建城。
+	 *    这三人从【在地图上】转为【在城里】，成为新城的三个市民 —— 没有人消失。
+	 *
+	 * 会一并处理：地块归属、市民名册、占位索引（三人离开地图）。
+	 *
+	 * @return 新城的句柄；条件不满足时返回无效句柄
+	 */
+	FCityHandle FoundCity(int32 TileIndex, FCivilizationHandle Civilization,
+		FEntityRegistry& Entities, FMapOccupancy& Occupancy,
+		const FWorldMap& Map, const FHexGrid& Grid,
+		const FCityFoundingParams& Params, const FString& CityName);
+
+	// --- 地块归属 -----------------------------------------------------
+
+	/**
+	 * 把一格划给某座城。
+	 * 已属于别的城时会失败 —— 一格只能属于一座城。
+	 */
+	bool ClaimTile(FCityHandle City, int32 TileIndex);
+
+	/** 城市的工作范围（3 环，含中心） */
+	void GetWorkableTiles(FCityHandle City, const FHexGrid& Grid,
+		const FCityFoundingParams& Params, TArray<int32>& OutTiles) const;
+
+	// --- 市民 ---------------------------------------------------------
+
+	/** 把一个人加入城市（新生人口、返城的单位） */
+	bool AddCitizen(FCityHandle City, FPersonHandle Person, FEntityRegistry& Entities);
+
+	/** 一个人离开城市（派出去、死亡） */
+	bool RemoveCitizen(FCityHandle City, FPersonHandle Person);
+
+	/** 某人在这座城里属于哪座城。不在任何城里则返回无效句柄 */
+	FCityHandle GetCityOf(FPersonHandle Person) const;
+
+	// --- 销毁 ---------------------------------------------------------
+
+	/**
+	 * 摧毁一座城。会释放它占有的全部地块。
+	 * ⚠️ 市民不会自动消失 —— 他们的去向（屠杀、逃散、易主）是玩法决策，
+	 *    由调用方处理。
+	 */
+	bool DestroyCity(FCityHandle Handle);
+
+	friend FArchive& operator<<(FArchive& Ar, FCityRegistry& Registry)
+	{
+		Ar << Registry.Cities;
+		XWArchive::SerializeSorted(Ar, Registry.TileToCity);
+		XWArchive::SerializeSorted(Ar, Registry.PersonToCity);
+		return Ar;
+	}
+
+private:
+	TXWRegistry<FCity, FXWCityTag2> Cities;
+
+	/** 地块 → 城市。稀疏存储，只记有主的格 */
+	TMap<int32, FCityHandle> TileToCity;
+
+	/** 人 → 他所在的城市 */
+	TMap<FPersonHandle, FCityHandle> PersonToCity;
+};

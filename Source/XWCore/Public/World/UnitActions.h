@@ -1,0 +1,151 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 单位地块动作（M3.1，2026-09-11）
+ * ============================================================================
+ *
+ * 【⭐⭐ 一个人站在一格上，对这一格做一件事】
+ *
+ *   ⚠️⚠️ 在此之前这类动作是**各写各的**：采集在 `Gathering`，
+ *      改良在 `Improving`，建城在 `FXWWorld::FoundCityAt` ——
+ *      ⭐ 三处各有一套"能不能做"的判断，⚠️ 而"这个人现在能做什么"
+ *      这个问题**没有任何地方能回答**：面板要列动作、AI 要挑动作，
+ *      都只能挨个去问那三个函数，⚠️ 漏问一个就等于那个动作不存在。
+ *
+ *   ⭐ 用户 2026-09-11 定：「砍伐和采集应该都在一个系统里」。
+ *
+ * 【⭐ 解锁走树，解锁即全民会】（用户 2026-09-11 定）
+ *
+ *   > 「可以走按照科技树文化树解锁那一条链条，解锁后，给每个单位都上能力」
+ *
+ *   ⚠️ 所以这里**不查"这个人会不会"**，只查"这个文明研出来没有" ——
+ *      ⭐ 与采集 2026-09-01 那次修订完全同构（那次把按人存的技能改成了树上的解锁）。
+ *      ⭐⭐ 好处是概率型的初始化不会再造出"个别种子开局就废"的局面，
+ *         而决策回到了树上：先研哪一支是一个真取舍。
+ *
+ * 【⚠️ 文明6 真数据，2026-09-11 上网查证】
+ *
+ * ```
+ * 砍伐森林   采矿        →  一次性生产力，地块变回基础地形
+ * 砍伐雨林   青铜铸造    →  一次性**食物 + 生产力**（基数 50）
+ * 排干沼泽   灌溉        →  一次性食物
+ * ```
+ *
+ *   ⭐ 三者的产出在文明6 里都**随进度递增**（越晚砍给得越多），
+ *      ⚠️ 这一条不能省：省了的话"留着以后砍"就永远是错的选择。
+ *
+ * ⏳ 种树（二代林）在文明6 里由保护主义市政解锁 —— ⭐ **用户定：不做**。
+ * ============================================================================
+ */
+
+/** 一个人能对脚下这格做的事 */
+enum class EUnitAction : uint8
+{
+	/** 采集安抚物（M5.1，实现在 `Gathering`）—— 市政树·手工业 */
+	Gather = 0,
+
+	/** ⭐ 砍伐森林 —— 科技树·采矿 */
+	ClearWoods,
+
+	/** ⭐ 砍伐雨林 —— 科技树·青铜铸造 */
+	ClearRainforest,
+
+	/** ⭐ 排干沼泽 —— 科技树·灌溉 */
+	DrainMarsh,
+
+	Num
+};
+
+/** 动作失败的原因 —— ⭐ 每一条都要能说出人话 */
+enum class EUnitActionResult : uint8
+{
+	Ok = 0,
+	InvalidPerson,
+	NotOnMap,          // 人还在城里当市民，没站在地图上
+	NotUnlocked,       // ⚠️ 这个**文明**还没研出这个动作
+	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源）
+	GatherFailed,      // ⭐ 采集有它自己一整套原因，见 EGatherResult
+	NoCityToReceive,   // ⚠️ 砍下来的东西没有城可以收
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetUnitActionName(EUnitAction Action);
+XWCORE_API const TCHAR* GetUnitActionResultName(EUnitActionResult Result);
+
+
+/** 一次动作实际产生了什么 —— ⭐ 面板与测试要能看见，不能只有"成功了" */
+struct FUnitActionOutcome
+{
+	EUnitActionResult Result = EUnitActionResult::Ok;
+
+	/** ⭐ 收下这笔一次性产出的城。⚠️ 采集不涉及城，是空句柄 */
+	FCityHandle ReceivingCity;
+
+	float ProductionGranted = 0.0f;
+	float FoodGranted = 0.0f;
+
+	bool IsOk() const { return Result == EUnitActionResult::Ok; }
+};
+
+
+/** 单位动作的可调参数。⏳ 数值是占位的，形状照文明6 */
+struct FUnitActionParams
+{
+	/**
+	 * ⭐⭐ 一次性产出的**基数**与**每个时代的增量**。
+	 *
+	 * ⚠️⚠️ 文明6 里砍伐的收益**随进度递增**，这一条必须有 ——
+	 *    ⭐ 没有它的话「留着以后再砍」永远是亏的，
+	 *       而"什么时候砍"本来是这套动作里唯一的决策。
+	 *
+	 * ⏳ 具体数值是占位的：文明6 标准速度下雨林基数 50，
+	 *    ⚠️ 但那是它自己的生产力量级，直接搬过来不对，等平衡时再校。
+	 */
+	float ClearBaseYield = 20.0f;
+	float ClearYieldPerEra = 10.0f;
+
+	/**
+	 * ⭐ 雨林同时给食物与生产力（文明6 真行为），森林只给生产力。
+	 * ⚠️ 这里是雨林那份**食物**占基数的比例。
+	 */
+	float RainforestFoodShare = 0.5f;
+
+	/** ⭐ 排干沼泽只给食物 */
+	float MarshFoodScale = 1.0f;
+};
+
+
+namespace XWUnitAction
+{
+	/** ⭐ 这个动作挂在树上的解锁 id（`EUnlockType::Other`） */
+	XWCORE_API FName GetUnlockId(EUnitAction Action);
+
+	/** ⭐ 这个**文明**研出这个动作没有。⚠️ 不问"这个人会不会" */
+	XWCORE_API bool IsUnlocked(EUnitAction Action, FCivilizationHandle Civ,
+		const FXWWorld& World);
+
+	/** 这个人现在能不能做这件事 */
+	XWCORE_API EUnitActionResult CanDo(FPersonHandle Person, EUnitAction Action,
+		const FXWWorld& World);
+
+	/**
+	 * ⭐⭐ **这个人站在这一格，现在能做哪些事** —— 这一层存在的理由。
+	 *
+	 * ⚠️ 面板列动作、AI 挑动作都走它，⭐ 于是新增一个动作只要改这个文件。
+	 */
+	XWCORE_API void GetAvailable(FPersonHandle Person, const FXWWorld& World,
+		TArray<EUnitAction>& OutActions);
+
+	/** 真的做一次。⚠️ 失败时世界不变 */
+	XWCORE_API FUnitActionOutcome Perform(FPersonHandle Person, EUnitAction Action,
+		FXWWorld& World);
+}

@@ -1,0 +1,142 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Items.h"
+
+#include "Entity/GodTypes.h"
+#include "Entity/GodRegistry.h"
+#include "World/ResourceTypes.h"
+
+/**
+ * ============================================================================
+ * ⭐ 道具内容表（M7.6）
+ * ============================================================================
+ *
+ * 【⭐ 两类道具的 def 都是**生成**的，不是手写的】
+ *
+ *   ⚠️ 安抚物的 id 是**它采自哪种资源**（掷点时 `Id = SourceId`），
+ *      ⭐ 所以 def 直接从资源表长出来 —— ⚠️ 手抄一份迟早和资源表飘开。
+ *   ⚠️ 特质的 id 是「途径 + 序号」，⭐ 同样从途径表长出来。
+ *
+ * 【⚠️ 加一类新道具怎么办】
+ *   ⭐ 在下面**加一段**（手写几行、或从别的表生成），⚠️ 别的什么都不用动。
+ * ============================================================================
+ */
+
+namespace XWItems
+{
+
+FName GetAppeasementCategory() { return FName(TEXT("Appeasement")); }
+FName GetTraitCategory()       { return FName(TEXT("Trait")); }
+
+/** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
+static constexpr int32 GTraitDefsPerPathway = 4;
+
+const TArray<FItemDef>& GetAllDefs()
+{
+	static const TArray<FItemDef> Table = []()
+	{
+		TArray<FItemDef> Out;
+
+		// --- ⭐ 通用安抚物 ---
+		//
+		//   ⚠️ 采集掷出来的安抚物 def 是**它采自哪种资源**，
+		//      ⭐ 但测试与占位构造（`XWAppeasement::MakeAbsorber` 那几个）
+		//         需要一个"就是一件安抚物"的 def。
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = FName(TEXT("Appeasement.Generic"));
+			Def.DisplayName = TEXT("安抚物");
+			Def.Category = GetAppeasementCategory();
+			Def.Tags.Add(FName(TEXT("Lootable")));
+			Def.SlotCost = 1;
+		}
+
+		// --- ⭐ 安抚物：一种资源一行 ---
+		//
+		//   ⚠️ 能力位对所有安抚物都一样 —— ⭐ 真正的差别在**实例**上
+		//      （品级、词条、凝固的理性、效果），因为它是**掷出来**的。
+		for (const FResourceDefinition& Resource : XWResources::GetAll())
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = Resource.Name;
+			Def.DisplayName = Resource.DisplayName;
+			Def.Category = GetAppeasementCategory();
+			Def.Tags.Add(FName(TEXT("Lootable")));
+
+			Def.bCarryable = true;
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
+			Def.bUnique = false;
+			Def.SlotCost = 1;           // ⭐ 宫殿格子按件算
+		}
+
+		// --- ⭐⭐ 特质：一条途径 × 几份 ---
+		//
+		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
+		for (const FPathwayDef& Pathway : XWPantheonContent::GetPathways())
+		{
+			for (int32 Index = 0; Index < GTraitDefsPerPathway; ++Index)
+			{
+				FItemDef& Def = Out.AddDefaulted_GetRef();
+				Def.Id = FName(*FString::Printf(TEXT("Trait.%s.%d"),
+					*Pathway.Id.ToString(), Index));
+				Def.DisplayName = GetTraitNameFor(Pathway.Id, Index);
+				Def.Category = GetTraitCategory();
+				Def.Tags.Add(FName(TEXT("Divine")));
+				Def.Tags.Add(FName(TEXT("Unique")));
+				Def.Tags.Add(FName(TEXT("Lootable")));
+
+				Def.bCarryable = true;      // ⭐ 可以当道具揣着（M7.5 用户定）
+				Def.bStorable = true;       // ⭐ 可以放进首都国库
+				Def.bDroppable = true;
+				Def.bContainable = true;    // ⭐⭐ **只有它能被容纳**
+				Def.bUnique = true;
+				Def.SlotCost = 0;           // ⚠️ 不占宫殿的安抚物格子
+			}
+		}
+
+		// 🔗 加一类新道具：**在这里加一段**，别的什么都不用动。
+
+		return Out;
+	}();
+
+	return Table;
+}
+
+const FItemDef* FindDef(FName DefId)
+{
+	if (DefId.IsNone()) { return nullptr; }
+
+	// ⚠️ 建一次反向索引 —— ⭐ 这是热路径（每次造/搬/求效果都要查）
+	static const TMap<FName, int32> Index = []()
+	{
+		TMap<FName, int32> Map;
+		const TArray<FItemDef>& All = GetAllDefs();
+		for (int32 I = 0; I < All.Num(); ++I) { Map.Add(All[I].Id, I); }
+		return Map;
+	}();
+
+	const int32* Found = Index.Find(DefId);
+	return Found ? &GetAllDefs()[*Found] : nullptr;
+}
+
+void GetDefsByCategory(FName Category, TArray<FName>& Out)
+{
+	Out.Reset();
+	for (const FItemDef& Def : GetAllDefs())
+	{
+		if (Def.Category == Category) { Out.Add(Def.Id); }
+	}
+}
+
+void GetDefsByTag(FName Tag, TArray<FName>& Out)
+{
+	Out.Reset();
+	for (const FItemDef& Def : GetAllDefs())
+	{
+		if (Def.HasTag(Tag)) { Out.Add(Def.Id); }
+	}
+}
+
+} // namespace XWItems

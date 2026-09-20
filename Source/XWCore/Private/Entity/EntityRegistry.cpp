@@ -1,0 +1,264 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Entity/EntityRegistry.h"
+
+const TCHAR* GetSequenceRankName(ESequenceRank Rank)
+{
+	switch (Rank)
+	{
+	case ESequenceRank::Mortal:            return TEXT("凡人");
+	case ESequenceRank::LowExtraordinary:  return TEXT("初阶非凡者");
+	case ESequenceRank::MidExtraordinary:  return TEXT("中阶非凡者");
+	case ESequenceRank::HighExtraordinary: return TEXT("高阶非凡者");
+	case ESequenceRank::Saint:             return TEXT("圣者");
+	case ESequenceRank::Angel:             return TEXT("天使");
+	case ESequenceRank::AngelKing:         return TEXT("天使之王");
+	case ESequenceRank::God:               return TEXT("神");
+	default:                               return TEXT("未知");
+	}
+}
+
+const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis)
+{
+	// ⚠️ 占位：当前用 MBTI 八维（四条有符号轴）。真实维度待设计。
+	switch (Axis)
+	{
+	case EPersonalityAxis::ExtraversionIntroversion: return TEXT("内向↔外向");
+	case EPersonalityAxis::SensingIntuition:         return TEXT("实感↔直觉");
+	case EPersonalityAxis::ThinkingFeeling:          return TEXT("思考↔情感");
+	case EPersonalityAxis::JudgingPerceiving:        return TEXT("判断↔知觉");
+	default:                                         return TEXT("未知");
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+void FEntityRegistry::Reset()
+{
+	Civilizations.Reset();
+	People.Reset();
+}
+
+// --- 文明 -------------------------------------------------------------------
+
+FCivilizationHandle FEntityRegistry::AddCivilization(FCivilization&& Civilization)
+{
+	return Civilizations.Add(MoveTemp(Civilization));
+}
+
+bool FEntityRegistry::RemoveCivilization(FCivilizationHandle Handle)
+{
+	FCivilization* Civilization = Civilizations.Find(Handle);
+	if (!Civilization)
+	{
+		return false;
+	}
+
+	// --- ⚠️⚠️⚠️ 走到这儿时名单**应该已经空了**（M8.6-5 加的护栏）---
+	//
+	//   ⭐ 两个合法的调用方都会先把人处理掉：
+	//      ⚠️ `DisbandCivilization`（人死完了）先 `KillPerson` 掉所有人；
+	//      ⭐ 「丢光城 → 变回个人信徒」先 `ReassignPerson` 到无归属。
+	//
+	//   ⚠️⚠️ 而这个函数原本是直接 `People.Remove(...)` —— ⭐ **连理性都不还**。
+	//      ⭐⭐ 它一直是安全的，但那是**靠调用方自觉**，不是靠接口本身；
+	//      ⚠️ M8.6-5 加了第二个调用方，⭐ 于是这条风险从"记着"变成"真的存在"。
+	//
+	//   ⭐ **契约不变**（「文明灭亡时它的人一起没了」）—— ⚠️ 但**出声**：
+	//      ⭐⭐ 名单非空说明调用方漏了一步，⚠️ 而那一步漏掉的是**理性的归还**。
+	//   ⏳ 我一度改成「摘下来不删掉」（更安全）—— ⚠️ 那是**改契约**，
+	//      ⭐ 不该在一个修阻塞的步骤里顺手做。🔗 要改得单独核对。
+	//   ⭐ 真正的网仍然是**每回合的理性守恒审计** —— 真漏了它会当场变红。
+	if (Civilization->People.Num() > 0)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("[XW] ⚠️⚠️ 删文明「%s」时名单里还有 %d 个人 —— "
+				 "⭐ 他们会被一起删掉，⚠️ 而他们的理性**不会归还犹格**。"
+				 "⭐⭐ 调用方应当先 KillPerson 或 ReassignPerson。"),
+			*Civilization->Name, Civilization->People.Num());
+	}
+
+	// 文明灭亡时，它的人一起没了。
+	// 先拷一份名单再删 —— RemovePerson 会改动原名单。
+	TArray<FPersonHandle> Doomed = Civilization->People;
+	for (FPersonHandle PersonHandle : Doomed)
+	{
+		People.Remove(PersonHandle);
+	}
+
+	return Civilizations.Remove(Handle);
+}
+
+FCivilization* FEntityRegistry::FindCivilization(FCivilizationHandle Handle)
+{
+	return Civilizations.Find(Handle);
+}
+
+const FCivilization* FEntityRegistry::FindCivilization(FCivilizationHandle Handle) const
+{
+	return Civilizations.Find(Handle);
+}
+
+// --- 人 ---------------------------------------------------------------------
+
+FPersonHandle FEntityRegistry::AddPerson(FCivilizationHandle CivilizationHandle, FPerson&& Person)
+{
+	FCivilization* Civilization = Civilizations.Find(CivilizationHandle);
+	if (!Civilization)
+	{
+		return FPersonHandle();
+	}
+
+	// 名额约束：造人时也要查，不能只在晋升时查。
+	// 否则可以直接"生"出一个天使之王来绕过限制。
+	if (IsSequenceQuotaLimited(Person.Rank)
+		&& !CanPromoteTo(CivilizationHandle, Person.Rank))
+	{
+		return FPersonHandle();
+	}
+
+	Person.Civilization = CivilizationHandle;
+
+	const FPersonHandle Handle = People.Add(MoveTemp(Person));
+	Civilization->People.Add(Handle);
+	return Handle;
+}
+
+
+FPersonHandle FEntityRegistry::AddUnaffiliatedPerson(FPerson&& Person)
+{
+	// ⚠️ 显式清空 —— ⭐ 调用方可能从一个模板拷贝过来，
+	//    带着别人的文明句柄进来会让 RemovePerson 去动一份不相干的名单。
+	Person.Civilization = FCivilizationHandle();
+
+	// ⚠️ 名额不查：名额是**按文明**算的，无归属的人不占谁的名额。
+	return People.Add(MoveTemp(Person));
+}
+
+
+bool FEntityRegistry::ReassignPerson(FPersonHandle Handle,
+	FCivilizationHandle NewCivilization)
+{
+	FPerson* Person = People.Find(Handle);
+	if (!Person) { return false; }
+
+	if (Person->Civilization == NewCivilization) { return true; }
+
+	// ⚠️ 先从旧名单摘掉 —— ⭐ 顺序反了会在旧文明里留一个死句柄
+	if (FCivilization* Old = Civilizations.Find(Person->Civilization))
+	{
+		Old->People.Remove(Handle);
+	}
+
+	if (NewCivilization.IsSet())
+	{
+		FCivilization* New = Civilizations.Find(NewCivilization);
+		if (!New)
+		{
+			// ⚠️ 目标文明不存在 —— ⭐ 那就让他变成无归属，别悄悄挂到一个死句柄上
+			Person->Civilization = FCivilizationHandle();
+			return false;
+		}
+
+		New->People.Add(Handle);
+		Person->Civilization = NewCivilization;
+	}
+	else
+	{
+		// ⭐ 变成无归属的人
+		Person->Civilization = FCivilizationHandle();
+	}
+
+	return true;
+}
+
+bool FEntityRegistry::RemovePerson(FPersonHandle Handle)
+{
+	const FPerson* Person = People.Find(Handle);
+	if (!Person)
+	{
+		return false;
+	}
+
+	// 先从文明的名单里摘掉，再销毁 —— 双向引用的一致性由这里保证
+	if (FCivilization* Civilization = Civilizations.Find(Person->Civilization))
+	{
+		Civilization->People.Remove(Handle);
+	}
+
+	return People.Remove(Handle);
+}
+
+FPerson* FEntityRegistry::FindPerson(FPersonHandle Handle)
+{
+	return People.Find(Handle);
+}
+
+const FPerson* FEntityRegistry::FindPerson(FPersonHandle Handle) const
+{
+	return People.Find(Handle);
+}
+
+// --- 序列与名额 -------------------------------------------------------------
+
+int32 FEntityRegistry::CountRankInCivilization(
+	FCivilizationHandle CivilizationHandle, ESequenceRank Rank) const
+{
+	const FCivilization* Civilization = Civilizations.Find(CivilizationHandle);
+	if (!Civilization)
+	{
+		return 0;
+	}
+
+	int32 Count = 0;
+	for (FPersonHandle PersonHandle : Civilization->People)
+	{
+		if (const FPerson* Person = People.Find(PersonHandle))
+		{
+			if (Person->Rank == Rank)
+			{
+				++Count;
+			}
+		}
+	}
+	return Count;
+}
+
+bool FEntityRegistry::CanPromoteTo(
+	FCivilizationHandle CivilizationHandle, ESequenceRank Rank) const
+{
+	if (!Civilizations.IsValid(CivilizationHandle))
+	{
+		return false;
+	}
+
+	const int32 Quota = GetSequenceQuota(Rank);
+	if (Quota <= 0)
+	{
+		return true;   // 该序列不限名额
+	}
+
+	return CountRankInCivilization(CivilizationHandle, Rank) < Quota;
+}
+
+bool FEntityRegistry::PromotePerson(FPersonHandle Handle, ESequenceRank NewRank)
+{
+	FPerson* Person = People.Find(Handle);
+	if (!Person || NewRank == ESequenceRank::Num)
+	{
+		return false;
+	}
+
+	if (Person->Rank == NewRank)
+	{
+		return true;   // 已经是这个序列了
+	}
+
+	if (!CanPromoteTo(Person->Civilization, NewRank))
+	{
+		return false;   // ★ 名额已满，拒绝。不会悄悄超额。
+	}
+
+	Person->Rank = NewRank;
+	return true;
+}

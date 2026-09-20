@@ -1,0 +1,114 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Entity/AuthoredCharacter.h"
+
+FPerson FAuthoredCharacter::ToPerson(float AttributeBase, float MortalMovement) const
+{
+	FPerson Person;
+
+	Person.Name = Name;
+	Person.Gender = Gender;
+	Person.Age = Age;
+	Person.Height = Height;
+	Person.Weight = Weight;
+	Person.Personality = Personality;
+	Person.ReasonCapacity = ReasonCapacity;
+
+	// --- ⭐ 出生固定项 ---
+	//
+	//   ⚠️⚠️ 这几条必须与 `XWPersonTemplates::Roll` **完全一致** ——
+	//      ⭐ 否则「捏出来的人」和「生出来的人」会是两种东西，
+	//      ⚠️ 而那种不一致不会报错，只会表现为"捏的角色进游戏后怪怪的"。
+	Person.Rank = ESequenceRank::Mortal;
+	Person.State = EPersonState::InCity;
+	// ⭐⭐⭐ **出生带 10 点神性**（2026-09-20 用户定）。
+	//
+	//   ⚠️⚠️ 这一个数解掉了一串东西：
+	//     ① 🔗 H-49「没人拿得到神性」不再让战斗空转 —— ⭐ 人人有兵
+	//     ② 🔗 H-52 可以做了 —— ⭐ 兵力终于能真的读神性，`CurrentHealth` 删掉
+	//     ③ 「属性基础伤害」那块补丁可以删 —— ⭐ 回到闭式版原文
+	//     ④ `XW.Core.DivinityWithinCapacity` 不再空转（它原来恒等于「0 人有神性」）
+	//
+	//   ⭐ 它不破守恒：**神性来自阿撒托斯，整个不守恒**（决策记录 CB-2 / CB-3）；
+	//      ⚠️ 守恒的是理性，而这里一点理性都不动。
+	//
+	//   ⭐⭐ 用户原话：「神性就等同于率土的兵力」—— ⚠️ 所以 10 点神性 = 10 个兵，
+	//      凡人上限 100（神性阶梯的第一档），⭐ 出生时是满编的一成。
+	Person.BoundReason = 10.0f;
+	Person.MaxMovement = MortalMovement;
+	Person.MovementLeft = Person.MaxMovement;
+
+	// --- ⭐ 四维：成长先铺，初始值由成长算 ---
+	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	{
+		Person.Attributes.Growth[Index] = AttributeGrowth[Index];
+	}
+	Person.Attributes.InitFromGrowth(AttributeBase);
+
+	return Person;
+}
+
+
+FAuthoredCharacter FAuthoredCharacter::FromPerson(const FPerson& Person,
+	const FAppearance& InAppearance, const FString& InName)
+{
+	FAuthoredCharacter Out;
+
+	Out.Id = InName;
+	Out.Name = InName;
+	Out.Gender = Person.Gender;
+	Out.Age = Person.Age;
+	Out.Height = Person.Height;
+	Out.Weight = Person.Weight;
+	Out.ReasonCapacity = Person.ReasonCapacity;
+	Out.Personality = Person.Personality;
+	Out.Appearance = InAppearance;
+	Out.SavedAt = FDateTime::Now();
+
+	// ⚠️ 只收**成长**，不收初始值 —— ⭐ 初始值 = 基准 × 成长 是算出来的，
+	//    存第二份就会有对不上的那一天。
+	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	{
+		Out.AttributeGrowth[Index] = Person.Attributes.Growth[Index];
+	}
+
+	return Out;
+}
+
+
+bool FAuthoredCharacter::Validate(FString& OutWhy) const
+{
+	// ⚠️ 读回来的文件可能被手改过 —— ⭐ 坏数据要当场说清楚，
+	//    别让一个 0 容量的角色静悄悄进到世界里。
+	if (Name.IsEmpty())
+	{
+		OutWhy = TEXT("没有名字");
+		return false;
+	}
+
+	if (ReasonCapacity < 0.0f)
+	{
+		OutWhy = FString::Printf(TEXT("「%s」的理性容量是负数（%.1f）"), *Name, ReasonCapacity);
+		return false;
+	}
+
+	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	{
+		if (AttributeGrowth[Index] <= 0.0f)
+		{
+			OutWhy = FString::Printf(
+				TEXT("「%s」的%s成长是 %.2f —— ⚠️ 必须为正，否则那一维永远是 0"),
+				*Name, GetAttributeName((EAttribute)Index), AttributeGrowth[Index]);
+			return false;
+		}
+	}
+
+	if (Age <= 0)
+	{
+		OutWhy = FString::Printf(TEXT("「%s」的年龄是 %d"), *Name, Age);
+		return false;
+	}
+
+	OutWhy.Reset();
+	return true;
+}

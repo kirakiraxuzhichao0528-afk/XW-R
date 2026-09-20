@@ -1,0 +1,77 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameUserSettings.h"
+#include "XWGameUserSettings.generated.h"
+
+/**
+ * ============================================================================
+ * 玩家设置（MF.3）
+ * ============================================================================
+ *
+ * 引擎自带的那部分（分辨率 / 窗口模式 / 画质 / 垂直同步）照用 UGameUserSettings；
+ * 这里只加本作自己的三项：
+ *
+ *   界面缩放        75% / 90% / 100% / 110% / 125% / 150%，默认 100%
+ *   自动存档间隔    关闭 / 每 1 / 2 / 5 / 10 回合，⭐ 默认每 10 回合（用户定）
+ *   自动存档保留数  ⭐ 默认 5（用户定）；⏳ 界面上暂不开放，MF.8 真正存档时用
+ *
+ * 【注册】DefaultEngine.ini → [/Script/Engine.Engine] GameUserSettingsClassName。
+ *    存到 Saved/Config/<平台>/GameUserSettings.ini，下次启动读回。
+ *
+ * 【⚠️ 界面缩放怎么生效】写 UUserInterfaceSettings::ApplicationScale ——
+ *    游戏视口的 DPI 缩放 = 分辨率曲线 × ApplicationScale，所有 Slate 界面一起变。
+ *    ⚠️ 它是 CDO 上的值，编辑器 PIE 里改了会留在编辑器进程里：
+ *    所以编辑器内退出游戏时要调 RestoreEditorUIScale() 还原。
+ * ============================================================================
+ */
+UCLASS(config = GameUserSettings, configdonotcheckdefaults)
+class XW_API UXWGameUserSettings : public UGameUserSettings
+{
+	GENERATED_BODY()
+
+public:
+	UXWGameUserSettings(const FObjectInitializer& ObjectInitializer);
+
+	/** 引擎当前的设置对象；类没注册上时返回 nullptr */
+	static UXWGameUserSettings* Get();
+
+	static TConstArrayView<float> GetUIScaleSteps();
+	static TConstArrayView<int32> GetAutosaveIntervalSteps();
+
+	float GetUIScale() const { return UIScale; }
+	/** 吸附到最近的一档 */
+	void SetUIScale(float Value);
+
+	int32 GetAutosaveIntervalTurns() const { return AutosaveIntervalTurns; }
+	/** 吸附到最近的一档；≤ 0 = 关闭 */
+	void SetAutosaveIntervalTurns(int32 Value);
+
+	int32 GetAutosaveKeepCount() const { return AutosaveKeepCount; }
+
+	/** 把界面缩放写进 UUserInterfaceSettings（进入关卡时由 PlayerController 调） */
+	void ApplyUIScale() const;
+
+	/** 编辑器内退出游戏时把 ApplicationScale 还原成 1 */
+	static void RestoreEditorUIScale();
+
+	// --- UGameUserSettings ---------------------------------------------------
+	virtual void SetToDefaults() override;
+	virtual void LoadSettings(bool bForceReload = false) override;
+	virtual void ApplyNonResolutionSettings() override;
+
+private:
+	UPROPERTY(config)
+	float UIScale = 1.0f;
+
+	UPROPERTY(config)
+	int32 AutosaveIntervalTurns = 10;
+
+	UPROPERTY(config)
+	int32 AutosaveKeepCount = 5;
+
+	void SetXWDefaults();
+	void SanitizeXW();
+};

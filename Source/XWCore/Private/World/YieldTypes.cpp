@@ -1,0 +1,162 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/YieldTypes.h"
+
+#include "World/ImprovementTypes.h"
+#include "World/ResourceTypes.h"
+
+const TCHAR* GetYieldName(EYieldType Yield)
+{
+	switch (Yield)
+	{
+	case EYieldType::Food:       return TEXT("食物");
+	case EYieldType::Production: return TEXT("生产力");
+	case EYieldType::Gold:       return TEXT("金币");
+	case EYieldType::Science:    return TEXT("科技");
+	case EYieldType::Culture:    return TEXT("文化");
+	case EYieldType::Faith:      return TEXT("信仰");
+	case EYieldType::Divinity:   return TEXT("神性");
+	default:                     return TEXT("未知");
+	}
+}
+
+FString FYields::ToString() const
+{
+	TArray<FString> Parts;
+	for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+	{
+		if (!FMath::IsNearlyZero(Values[Index]))
+		{
+			Parts.Add(FString::Printf(TEXT("%s %.1f"),
+				GetYieldName((EYieldType)Index), Values[Index]));
+		}
+	}
+	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("  ")) : TEXT("无产出");
+}
+
+FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
+{
+	FYields Result;
+
+	// 三层逐项相加，与移动消耗的处理方式一致：
+	// 起伏定基础、地貌叠加。这样"丘陵森林"自然等于两者之和，
+	// 不用为每种组合单独列表。
+	Result += TerrainYields[(int32)Tile.Terrain];
+	Result += FeatureYields[(int32)Tile.Feature];
+	Result += ElevationYields[(int32)Tile.Elevation];
+
+	// ⭐ 资源的产出（M5.1）。
+	//
+	// ⚠️ 安抚物那一类的 Yields 恒为空 —— 它产出的是"走过去能采到一件实物"，
+	//    不是地块产出。所以这里不需要按类分支，加上去就是了。
+	const FImprovementDef* Improvement =
+		Tile.Improvement.IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
+
+	if (Tile.Resource.IsValid())
+	{
+		if (const FResourceDefinition* Resource = XWResources::Find(Tile.Resource))
+		{
+			Result += Resource->Yields;
+
+			// ⭐ 文明6：资源**改良之后才给全额**。
+			// ⚠️ 只有"配得上"的改良才算 —— 在铁矿上盖农场不给加成。
+			if (Improvement && Improvement->Improves(Resource->Name))
+			{
+				Result += Resource->Yields;
+			}
+		}
+	}
+
+	// ⭐ 改良设施本身的产出（与资源加成是两回事）
+	if (Improvement)
+	{
+		Result += Improvement->Yields;
+	}
+
+	// 产出不应为负。地貌可以扣（比如雨林扣生产力），但不能扣成负数。
+	for (float& Value : Result.Values)
+	{
+		Value = FMath::Max(0.0f, Value);
+	}
+
+	return Result;
+}
+
+const FYieldTable& FYieldTable::GetPlaceholder()
+{
+	// ⚠️⚠️ 占位数值。按文明6 的量级摆的，真实平衡待设计。
+	static const FYieldTable Table = []()
+	{
+		FYieldTable T;
+
+		auto SetTerrain = [&T](ETerrainType Terrain, float Food, float Production, float Gold)
+		{
+			FYields& Y = T.TerrainYields[(int32)Terrain];
+			Y.Set(EYieldType::Food, Food);
+			Y.Set(EYieldType::Production, Production);
+			Y.Set(EYieldType::Gold, Gold);
+		};
+
+		// ⭐⭐ 食物比文明6 高一档 —— 这是**建城规则改动的连锁后果**，不是随手调的。
+		//
+		//   我们三人建城、且单城人口注定比文明6 高（玩家全程只有一座城），
+		//   所以每块地的食物必须更厚，否则城市从出生起就在温饱线下挣扎。
+		//   照搬文明6 的数值实测：全平原地区产出 5 食物、消耗 6，新城直接饿死。
+		//
+		//   ⚠️ 只加**宜居地形**（草原/平原/海岸/湖泊 各 +1），
+		//      沙漠/雪原/苔原一格不动 —— 好地与坏地的差距因此反而拉大了，
+		//      选址依然是关键决策。这条不要"雨露均沾"地一起加回去。
+		//
+		//                             食物  生产力  金币
+		SetTerrain(ETerrainType::Grassland, 3.0f, 0.0f, 0.0f);
+		SetTerrain(ETerrainType::Plains,    2.0f, 1.0f, 0.0f);
+		SetTerrain(ETerrainType::Desert,    0.0f, 0.0f, 0.0f);
+		SetTerrain(ETerrainType::Tundra,    1.0f, 0.0f, 0.0f);
+		SetTerrain(ETerrainType::Snow,      0.0f, 0.0f, 0.0f);
+		SetTerrain(ETerrainType::Coast,     2.0f, 0.0f, 1.0f);
+		SetTerrain(ETerrainType::Ocean,     1.0f, 0.0f, 0.0f);
+		// ⚠️ 文明6 的湖泊是 **1 食物 1 金币**，我早先写成 2 食物（错），
+		//    后来那次"宜居地形整体 +1"又加到 3。现在按 文明6真值+1 = 2 修正。
+		SetTerrain(ETerrainType::Lake,      2.0f, 0.0f, 1.0f);
+
+		// --- 地貌：叠加在地形之上 ---
+		{
+			FYields& Forest = T.FeatureYields[(int32)EFeatureType::Forest];
+			Forest.Set(EYieldType::Production, 1.0f);
+
+			FYields& Rainforest = T.FeatureYields[(int32)EFeatureType::Rainforest];
+			Rainforest.Set(EYieldType::Food, 1.0f);
+
+			FYields& Marsh = T.FeatureYields[(int32)EFeatureType::Marsh];
+			Marsh.Set(EYieldType::Food, 1.0f);
+
+			// 绿洲：沙漠里的生命线
+			FYields& Oasis = T.FeatureYields[(int32)EFeatureType::Oasis];
+			Oasis.Set(EYieldType::Food, 3.0f);
+			Oasis.Set(EYieldType::Gold, 1.0f);
+
+			// 泛滥平原：河边的沃土。⚠️ 文明6 是 **+1 食物**，早先写成 +2（错）
+			FYields& Floodplains = T.FeatureYields[(int32)EFeatureType::Floodplains];
+			Floodplains.Set(EYieldType::Food, 1.0f);
+
+			FYields& Reef = T.FeatureYields[(int32)EFeatureType::Reef];
+			Reef.Set(EYieldType::Food, 1.0f);
+			Reef.Set(EYieldType::Gold, 1.0f);
+
+			// 冰：什么都产不出
+		}
+
+		// --- 起伏 ---
+		{
+			FYields& Hills = T.ElevationYields[(int32)EElevationType::Hills];
+			Hills.Set(EYieldType::Production, 1.0f);
+
+			// 山脉不可工作，产出为零。
+			// ⚠️ 这不代表山没用 —— 它给相邻加成（M3 的区域系统会用到）。
+		}
+
+		return T;
+	}();
+
+	return Table;
+}

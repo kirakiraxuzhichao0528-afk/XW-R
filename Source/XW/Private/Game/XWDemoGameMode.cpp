@@ -1,0 +1,373 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Game/XWDemoGameMode.h"
+#include "CharacterMaker2D/XWAuthoredCharacterIO.h"
+
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
+#include "Kismet/GameplayStatics.h"
+
+#include "Game/XWDemoPlayerController.h"
+#include "Game/XWGameUserSettings.h"
+#include "Game/XWSaveFile.h"
+#include "Game/XWSessionSubsystem.h"
+#include "Look/XWLookSubsystem.h"
+#include "MapGen/MapGenerator.h"
+#include "MapGen/WorldMapBuilder.h"
+#include "Render/XWMapCameraPawn.h"
+#include "Render/XWMapRenderer.h"
+#include "Render/XWRenderParamTable.h"
+
+AXWDemoGameMode::AXWDemoGameMode()
+{
+	DefaultPawnClass = AXWMapCameraPawn::StaticClass();
+	PlayerControllerClass = AXWDemoPlayerController::StaticClass();
+}
+
+// ⚠️ 析构写在 .cpp：TUniquePtr<FXWWorld> 需要完整类型（同 AXWGameModeBase）
+AXWDemoGameMode::~AXWDemoGameMode() = default;
+
+void AXWDemoGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
+
+	// ⭐ MF.8：从主菜单读档进来
+	FString LoadPath;
+	if (Session && Session->ConsumeLoadRequest(LoadPath))
+	{
+		// 先读摘要，按存档里的观感搭场景 —— 免得先挂一套观感再换一套。⭐ 不改会话里的开局配置（用户定 B）
+		FXWSaveSummary Summary;
+		FXWNewGameConfig SceneConfig = Session->GetNewGameConfig();
+		if (XWSaveFile::ReadSummary(LoadPath, Summary) && Summary.IsLoadable())
+		{
+			const bool bKayKit = SceneConfig.bUseKayKitMeshes;
+			SceneConfig = Summary.Config;
+			SceneConfig.bUseKayKitMeshes = bKayKit;
+		}
+
+		PrepareScene(SceneConfig);
+
+		if (LoadGameFrom(LoadPath))
+		{
+			if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+			{
+				PC->EnterGame();
+			}
+			return;
+		}
+
+		// 读失败：退回主菜单，带上原因（摘要判定不兼容就用那个原因，否则按损坏算）
+		const FText Reason = XWSaveFile::GetCompatText(
+			Summary.Compat != EXWSaveCompat::Ok ? Summary.Compat : EXWSaveCompat::Corrupt);
+		Session->SetFrontEndNotice(FText::Format(NSLOCTEXT("XWDemo", "LoadFailed", "读档失败：{0}"), Reason));
+		ReturnToFrontEnd();
+		return;
+	}
+
+	PrepareScene(Session ? Session->GetNewGameConfig() : FXWNewGameConfig());
+
+	if (Session && Session->ConsumeSetupRequest())
+	{
+		// ⭐ 从主菜单来：先进开局设置，等向导点「开始游戏」
+		bInSetup = true;
+		UE_LOG(LogTemp, Log, TEXT("[XWDemo] 进入开局设置"));
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->EnterSetup();
+		}
+		return;
+	}
+
+	// 编辑器里直接运行本关卡：按会话配置立即开局
+	const FXWNewGameConfig Config = Session ? Session->GetNewGameConfig() : FXWNewGameConfig();
+
+	const double T0 = FPlatformTime::Seconds();
+	TSharedPtr<FMapGenContext> Context = MakeShared<FMapGenContext>();
+	const FMapGenerator Generator;
+	Generator.Generate(Config.MapGen, *Context);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 直接开局：生成地图 %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
+
+	StartWithContext(Context);
+
+	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+	{
+		PC->EnterGame();
+	}
+}
+
+void AXWDemoGameMode::PrepareScene(const FXWNewGameConfig& Config)
+{
+	// 观感关卡先挂上：流式加载是异步的，越早开始越好
+	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
+	{
+		Looks->SetLook(Config.Look);
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Name = TEXT("XWMapRenderer");
+	SpawnParams.bDeferConstruction = true;
+	Renderer = GetWorld()->SpawnActor<AXWMapRenderer>(AXWMapRenderer::StaticClass(), FTransform::Identity, SpawnParams);
+	if (Renderer)
+	{
+		Renderer->bUseKayKitMeshes = Config.bUseKayKitMeshes;
+		Renderer->bSkipBeginPlayRegenerate = true;
+		Renderer->FinishSpawning(FTransform::Identity);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XWDemo] 渲染器生成失败 —— 地图画不出来"));
+	}
+}
+
+void AXWDemoGameMode::RebuildPreview(const FMapGenContext& Context, const FXWRenderSettings& Settings)
+{
+	if (!Renderer)
+	{
+		return;
+	}
+
+	const double T0 = FPlatformTime::Seconds();
+
+	FWorldGenResult Result;
+	XWWorldMapBuilder::Build(Context, Result);
+
+	Settings.ApplyTo(*Renderer);
+	Renderer->BuildFromWorld(Result, &Context);
+
+	FocusCameraOnMap();
+
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 重建 3D 预览 %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
+}
+
+void AXWDemoGameMode::StartFromSetup(TSharedPtr<FMapGenContext> Context)
+{
+	if (!bInSetup || !Context.IsValid())
+	{
+		return;
+	}
+	bInSetup = false;
+
+	// ⭐ MF.6：只在「开始游戏」时存上次的开局设置（用户定：没开局就返回的改动不留）
+	if (UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr)
+	{
+		Session->SaveLastConfig();
+	}
+	StartWithContext(Context);
+
+	// ⭐ MF.8：开局那一刻先自动存一次（用户定），刚开局就退出也能继续
+	TryAutosave(true);
+}
+
+void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
+{
+	// ⭐ 这一局的配置从会话拷一份，之后与会话脱钩
+	const UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
+	RunningConfig = Session ? Session->GetNewGameConfig() : FXWNewGameConfig();
+
+	GenContext = Context;
+
+	const double T0 = FPlatformTime::Seconds();
+
+	World = MakeUnique<FXWWorld>();
+
+	// --- ⭐⭐ 出生池：把工坊里做好的那批人灌进去（S5）---
+	//
+	//   ⚠️⚠️ 必须在 `InitializeNewGame` **之前** ——
+	//      ⭐ `SetBirthPool` 顺手把「亚当」从名单里挑出来，
+	//      而开局造亚当就在 `InitializeNewGame` 里。
+	//      ⚠️ 顺序反了的话：亚当会随机滚，而工坊里那条会被当成孩子生出来
+	//      —— ⭐⭐ **两个亚当**，而且不报错。
+	//
+	//   ⏳ 没有 `Characters.json` 时不灌 ——
+	//      ⭐ `TickHumanEmergence` 会退回随机生成，并在日志里出声。
+	{
+		TArray<FAuthoredCharacter> Pool = XWAuthoredCharacterIO::LoadAll();
+		if (Pool.Num() > 0)
+		{
+			World->SetBirthPool(MoveTemp(Pool));
+		}
+	}
+
+	World->InitializeNewGame(*GenContext);   // ⭐ 真开局（用户定）
+	World->StartGame();
+
+	const double T1 = FPlatformTime::Seconds();
+
+	if (Renderer)
+	{
+		// ⚠️ 即使开局设置里预览过也重画一次：第三页最后一次改动可能还没来得及重建
+		RunningConfig.Render.ApplyTo(*Renderer);
+		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
+		Renderer->RefreshMarkers(*World);
+	}
+
+	const double T2 = FPlatformTime::Seconds();
+
+	FocusCameraOnMap();
+
+	UE_LOG(LogTemp, Log,
+		TEXT("[XWDemo] 开局：%d×%d 种子 %d｜真开局 %.0f ms｜渲染 %.0f ms"),
+		GenContext->GetParams().HexWidth, GenContext->GetParams().HexHeight, GenContext->GetParams().Seed,
+		(T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
+}
+
+void AXWDemoGameMode::FocusCameraOnMap()
+{
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	AXWMapCameraPawn* Pawn = PC ? Cast<AXWMapCameraPawn>(PC->GetPawn()) : nullptr;
+	if (!Pawn)
+	{
+		return;
+	}
+
+	Pawn->UpdateMapBounds();
+	// 只在第一次对中：之后玩家可能已经把镜头挪到想看的地方了
+	if (!bCameraFocused)
+	{
+		Pawn->FocusOnMapCenter();
+		bCameraFocused = true;
+	}
+}
+
+void AXWDemoGameMode::StepTurn()
+{
+	if (!World.IsValid())
+	{
+		return;
+	}
+
+	const double T0 = FPlatformTime::Seconds();
+	World->AdvanceTurn();
+	const double T1 = FPlatformTime::Seconds();
+
+	if (Renderer)
+	{
+		Renderer->RefreshMarkers(*World);
+	}
+
+	const double T2 = FPlatformTime::Seconds();
+	LastTurnMs = (T2 - T0) * 1000.0;
+
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 第 %d 回合｜模拟 %.1f ms｜刷新标记 %.1f ms"),
+		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
+
+	TryAutosave();
+}
+
+void AXWDemoGameMode::TryAutosave(bool bOpening)
+{
+	const UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
+	const int32 Interval = Settings ? Settings->GetAutosaveIntervalTurns() : 0;
+	if (Interval <= 0 || !World.IsValid() || bInSetup)
+	{
+		return;
+	}
+
+	const int32 Turn = World->GetCurrentTurn();
+	if (!bOpening && Turn % Interval != 0)
+	{
+		return;
+	}
+
+	// ⚠️ 同步存在游戏线程上；耗时见 [XWSave] 日志，太慢再挪后台
+	const bool bOk = SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::GetAutosaveSlotName(Turn)));
+	if (bOk)
+	{
+		XWSaveFile::PruneAutosaves(Settings->GetAutosaveKeepCount());
+	}
+
+	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+	{
+		PC->ShowToast(bOk
+			? FText::Format(NSLOCTEXT("XWDemo", "Autosaved", "已自动存档（第 {0} 回合）"), FText::AsNumber(Turn))
+			: NSLOCTEXT("XWDemo", "AutosaveFailed", "自动存档失败"), !bOk);
+	}
+}
+
+int32 AXWDemoGameMode::GetCurrentTurn() const
+{
+	return World.IsValid() ? World->GetCurrentTurn() : 0;
+}
+
+void AXWDemoGameMode::ReturnToFrontEnd()
+{
+	UGameplayStatics::OpenLevel(this, FName(XWMaps::Front));
+}
+
+// ---------------------------------------------------------------------------
+// 存读档（MF.7）
+// ---------------------------------------------------------------------------
+
+bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
+{
+	if (!World.IsValid() || bInSetup)
+	{
+		return false;
+	}
+	return XWSaveFile::Save(Path, *World, RunningConfig, Name);
+}
+
+bool AXWDemoGameMode::SaveManual(const FString& ExistingPath, const FString& Name)
+{
+	const FString Path = ExistingPath.IsEmpty()
+		? XWSaveFile::GetSlotPath(XWSaveFile::MakeManualSlotName())
+		: ExistingPath;
+	return SaveGameTo(Path, Name);
+}
+
+void AXWDemoGameMode::SetRunningLook(EXWLook Look)
+{
+	RunningConfig.Look = Look;
+	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
+	{
+		Looks->SetLook(Look);
+	}
+}
+
+bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
+{
+	// ⚠️ 先读进一个全新的世界，成功了再换：读坏了当前这一局不受影响
+	TUniquePtr<FXWWorld> Loaded = MakeUnique<FXWWorld>();
+	FXWSaveSummary Summary;
+	if (!XWSaveFile::Load(Path, *Loaded, Summary))
+	{
+		return false;
+	}
+
+	const double T0 = FPlatformTime::Seconds();
+
+	// ⭐ 这一局的配置换成存档里的（光照 / 美术 / 地图参数）；会话里的开局配置不动（用户定 B）
+	const bool bKayKit = Renderer ? Renderer->bUseKayKitMeshes : RunningConfig.bUseKayKitMeshes;
+	RunningConfig = Summary.Config;
+	RunningConfig.bUseKayKitMeshes = bKayKit;
+
+	// ⭐ 生成上下文不在存档里：按存档的地图参数重新生成，只用来画高度（生成器是确定性的）
+	TSharedPtr<FMapGenContext> Context = MakeShared<FMapGenContext>();
+	const FMapGenerator Generator;
+	Generator.Generate(RunningConfig.MapGen, *Context);
+
+	World = MoveTemp(Loaded);
+	GenContext = Context;
+	bInSetup = false;
+
+	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
+	{
+		Looks->SetLook(RunningConfig.Look);
+	}
+
+	if (Renderer)
+	{
+		RunningConfig.Render.ApplyTo(*Renderer);
+		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
+		Renderer->RefreshMarkers(*World);
+	}
+
+	FocusCameraOnMap();
+
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 读档完成：第 %d 回合｜重建上下文与渲染 %.0f ms"),
+		World->GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
+	return true;
+}

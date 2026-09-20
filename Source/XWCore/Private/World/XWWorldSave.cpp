@@ -1,0 +1,210 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/XWWorld.h"
+
+#include "Core/XWArchive.h"
+
+// ============================================================================
+// FXWWorld 存档（MF.7）
+// ============================================================================
+//
+// ⚠️ 加了新的「跨回合状态」成员，就要在 SerializeState 里补上，并考虑是否 +1 SaveStateVersion。
+//    判断标准：下一回合开始时会不会被读到（而不是先被清空重写）。
+// ============================================================================
+
+uint32 FXWWorld::GetRuleParamsFingerprint()
+{
+	// ⭐ 用各参数结构的 sizeof 组合成指纹：增删字段通常会改变大小。
+	//    ⚠️ 只改默认值不会改变指纹 —— 那正是我们要的：读档用代码当前值（用户定 B）。
+	uint32 Hash = 0;
+	auto Mix = [&Hash](SIZE_T Size) { Hash = HashCombine(Hash, GetTypeHash((uint64)Size)); };
+
+	Mix(sizeof(FMovementCostParams));
+	Mix(sizeof(FVisionParams));
+	Mix(sizeof(FCityFoundingParams));
+	Mix(sizeof(FBorderParams));
+	Mix(sizeof(FCityGrowthParams));
+	Mix(sizeof(FDistrictParams));
+	Mix(sizeof(FUnitActionParams));
+	Mix(sizeof(FReasonTraitParams));
+	Mix(sizeof(FDivinityStrainParams));
+	Mix(sizeof(FDivinityOverflowParams));
+	Mix(sizeof(FProgressParams));
+	Mix(sizeof(FPolicyParams));
+	Mix(sizeof(FGatheringParams));
+	Mix(sizeof(FAppeasementRollParams));
+	Mix(sizeof(FTradeParams));
+	Mix(sizeof(FPantheonParams));
+	Mix(sizeof(FDivineStateParams));
+	Mix(sizeof(FLoyaltyParams));
+	Mix(sizeof(FAppealParams));
+	Mix(sizeof(FSpecialistParams));
+	Mix(sizeof(FPathwayTrainingParams));
+	Mix(sizeof(FClamorParams));
+	Mix(sizeof(FOuterGodParams));
+	Mix(sizeof(FCivBirthParams));
+	Mix(sizeof(FCombatParams));
+	Mix(sizeof(FCityDefenseParams));
+	Mix(sizeof(FPersonaParams));
+	Mix(sizeof(FScatteredDivinityParams));
+	Mix(sizeof(FApotheosisParams));
+	Mix(sizeof(FSequenceParams));
+	return Hash;
+}
+
+bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSectionOffsets)
+{
+	// --- 头：版本 + 规则参数指纹 --------------------------------------------------
+	int32 Version = SaveStateVersion;
+	uint32 Fingerprint = GetRuleParamsFingerprint();
+	Ar << Version << Fingerprint;
+
+	if (Ar.IsLoading())
+	{
+		if (Version != SaveStateVersion)
+		{
+			UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态版本不符：存档 %d，当前 %d"), Version, SaveStateVersion);
+			Ar.SetError();
+			return false;
+		}
+		if (Fingerprint != GetRuleParamsFingerprint())
+		{
+			UE_LOG(LogTemp, Error, TEXT("[XWSave] 规则参数结构变了（指纹 %u ≠ %u），拒绝读这个存档"),
+				Fingerprint, GetRuleParamsFingerprint());
+			Ar.SetError();
+			return false;
+		}
+	}
+
+	// 调试用：记下每一段在字节流里的起点，存档不一致时能定位到是哪一段
+	auto Mark = [&Ar, OutSectionOffsets](const TCHAR* Name)
+	{
+		if (OutSectionOffsets) { OutSectionOffsets->Emplace(Name, Ar.Tell()); }
+	};
+
+	// --- 地图与生成结果 ------------------------------------------------------------
+	Mark(TEXT("GenResult.Map"));
+	Ar << GenResult.Map;
+	Mark(TEXT("GenResult.StartPositions"));
+	Ar << GenResult.StartPositions;
+	Mark(TEXT("GenResult.LandmarkTiles"));
+	Ar << GenResult.LandmarkTiles;
+	Mark(TEXT("GenResult.SemanticTags"));
+	Ar << GenResult.SemanticTags;
+	Mark(TEXT("GenResult.ContinentIds"));
+	Ar << GenResult.ContinentIds;
+	Mark(TEXT("GenResult.ContinentSizes"));
+	Ar << GenResult.ContinentSizes;
+	Mark(TEXT("GenResult.ExpectedCivilizationCount"));
+	Ar << GenResult.ExpectedCivilizationCount;
+
+	// --- 实体与系统 ----------------------------------------------------------------
+	Mark(TEXT("Entities"));
+	Ar << Entities;
+	Mark(TEXT("Cities"));
+	Ar << Cities;
+	Mark(TEXT("Districts"));
+	Ar << Districts;
+	Mark(TEXT("Gods"));
+	Ar << Gods;
+	Mark(TEXT("TurnManager"));
+	Ar << TurnManager;
+	Mark(TEXT("Knowledge"));
+	Ar << Knowledge;
+	Mark(TEXT("ReasonPool"));
+	Ar << ReasonPool;
+	Mark(TEXT("Items"));
+	Ar << Items;
+	Mark(TEXT("Occupancy"));
+	Ar << Occupancy;
+
+	// --- 在途工作与账本 ------------------------------------------------------------
+	Mark(TEXT("ImprovementWorks"));
+	XWArchive::SerializeSorted(Ar, ImprovementWorks);
+	Mark(TEXT("TradeRoutes"));
+	Ar << TradeRoutes;
+	Mark(TEXT("PenetrationLedger"));
+	XWArchive::SerializeSorted(Ar, PenetrationLedger);
+	Mark(TEXT("DirtyAppealTiles"));
+	XWArchive::SerializeSorted(Ar, DirtyAppealTiles);
+	Mark(TEXT("GatherCooldowns"));
+	XWArchive::SerializeSorted(Ar, GatherCooldowns);
+
+	// --- 神性、响动、犹格 ----------------------------------------------------------
+	Mark(TEXT("Clamor"));
+	Ar << Clamor;
+	Mark(TEXT("YogPower"));
+	Ar << YogPower;
+	Mark(TEXT("YogBarrier"));
+	Ar << YogBarrier;
+	Mark(TEXT("Adam"));
+	Ar << Adam;
+	Mark(TEXT("DivinityLedger"));
+	Ar << DivinityLedger;
+	Mark(TEXT("ScatteredDivinity"));
+	XWArchive::SerializeSorted(Ar, ScatteredDivinity);
+
+	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
+	XWArchive::SerializeSorted(Ar, Appearances);
+	Mark(TEXT("QueuedLeaks"));
+	Ar << QueuedLeaks;
+	Mark(TEXT("PendingCombatClamor"));
+	Ar << PendingCombatClamor;
+	Mark(TEXT("LastCityFoundedTurn"));
+	Ar << LastCityFoundedTurn;
+	Mark(TEXT("MassRoguePeaks"));
+	XWArchive::SerializeSorted(Ar, MassRoguePeaks);
+
+	// --- 上一回合报告 -------------------------------------------------
+	Mark(TEXT("LastCombatReport"));
+	Ar << LastCombatReport;
+	Mark(TEXT("LastCityDefenseReport"));
+	Ar << LastCityDefenseReport;
+
+	// --- 编年史（玩家最后带走的东西）-------------------------------------------------
+	Mark(TEXT("Chronicle"));
+	Ar << Chronicle;
+
+	// --- 随机数流 ------------------------------------------------------------------
+	// ⚠️ FRandomStream 的内部种子没有 setter；用「当前种子」重新初始化，之后产出的序列一致
+	int32 StreamSeed = SimulationStream.GetCurrentSeed();
+	Mark(TEXT("StreamSeed"));
+	Ar << StreamSeed;
+
+	// --- 开局方式（唯一存下来的「参数」）----------------------------------------------
+	Mark(TEXT("bHumanEmergence"));
+	Ar << CivBirthParams.bHumanEmergence;
+
+	// --- ⭐⭐ 出生池（S5，2026-09-20）---
+	//
+	//   ⚠️⚠️ 必须存：读档之后池子空了的话，亚当剩下没生完的那些人
+	//      **直接消失**，后面全变成随机滚的 ——
+	//      ⭐ 而这件事不报错，只表现为"我捏的角色怎么没出现"。
+	//
+	//   ⭐ 游标也要存：⚠️ 只存池子不存游标的话，读档后会**从头再生一遍**，
+	//      同一批人在世界上出现两次。
+	Mark(TEXT("BirthPool"));
+	Ar << BirthPool;
+	Ar << BirthPoolCursor;
+
+	// ⚠️⚠️ 亚当投放过没有 —— ⭐ 不存的话读档后他会**再投一批 20 个**，
+	//    ⭐⭐ 而那不报错，只表现为"读了个档怎么突然多出一堆人"。
+	Mark(TEXT("bAdamSeeded"));
+	Ar << bAdamSeeded;
+
+	if (Ar.IsLoading())
+	{
+		if (Ar.IsError())
+		{
+			return false;
+		}
+
+		SimulationStream.Initialize(StreamSeed);
+
+		// 回合钩子与地块变更委托不在存档里，要重新挂
+		BindTurnHooks();
+		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
+	}
+
+	return !Ar.IsError();
+}

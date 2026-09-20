@@ -1,0 +1,515 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Sequence.h"
+
+#include "Entity/EntityRegistry.h"
+#include "World/Chronicle.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/GodRegistry.h"
+#include "World/DivineState.h"
+#include "World/PathwayTraining.h"
+#include "World/DivinityLedger.h"
+#include "World/Items.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetTrialName(ETrial Trial)
+{
+	switch (Trial)
+	{
+	case ETrial::Saint:     return TEXT("圣徒试炼");
+	case ETrial::Angel:     return TEXT("天使试炼");
+	case ETrial::AngelKing: return TEXT("天使之王试炼");
+	default:                return TEXT("无需试炼");
+	}
+}
+
+ETrial GetRequiredTrial(ESequenceRank Rank)
+{
+	// ⭐ 只有高序列需要试炼（L5-1）——
+	//    ⚠️ 而试炼**就是神谕任务的一种**（用户 2026-09-04 定）：
+	//       ⏳ 任务本体在 M11，难度由**神的态度**决定（M10 的 LLM）。
+	//    ⭐ 呼应 M6.2 的任务性质三档：同一个试炼，
+	//       跟旧日走是"去杀"，跟古神走是权衡过的 —— **难度完全不同**。
+	switch (Rank)
+	{
+	case ESequenceRank::Saint:     return ETrial::Saint;
+	case ESequenceRank::Angel:     return ETrial::Angel;
+	case ESequenceRank::AngelKing: return ETrial::AngelKing;
+	default:                       return ETrial::Num;
+	}
+}
+
+const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
+{
+	switch (Result)
+	{
+	case EBreakthroughResult::Ok:                return TEXT("突破成功");
+	case EBreakthroughResult::InvalidPerson:     return TEXT("没有这个人");
+	case EBreakthroughResult::NoPathway:         return TEXT("他没有途径（文明无主）");
+	case EBreakthroughResult::AtMaxRank:         return TEXT("已经到顶了");
+	case EBreakthroughResult::NotBathed:         return TEXT("还没在特色区域沐浴神恩");
+	case EBreakthroughResult::NotEnoughDivinity: return TEXT("体内神性不够");
+	case EBreakthroughResult::NotEnoughReason:   return TEXT("理性不够");
+	case EBreakthroughResult::TrialNotPassed:    return TEXT("还没通过对应的试炼");
+	case EBreakthroughResult::QuotaFull:         return TEXT("这条途径的这一级名额满了");
+	case EBreakthroughResult::NeedsTrait:        return TEXT("天使之王必须容纳一份特质");
+	case EBreakthroughResult::NoTraitAvailable:  return TEXT("没有可容纳的特质（没有古神就没有特质）");
+	default:                                     return TEXT("未知原因");
+	}
+}
+
+namespace XWSequence
+{
+
+int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Rank)
+{
+	// ⚠️⚠️ **按途径数，不是按文明数**（2026-09-04 用户定：
+	//    「要按途径，确实按照途径更准确一些」）。
+	//
+	//   ⭐ 目前 神:文明 = 1:1，两者数出来一样；
+	//   ⚠️ 但 M9 玩家能给**个人**指派途径之后就会分叉 ——
+	//      ⭐ 现在就按途径数，省得到时候再改一遍并且漏掉某处。
+	if (Pathway.IsNone()) { return 0; }
+
+	int32 Count = 0;
+	World.GetEntities().ForEachPerson(
+		[&Count, &World, Pathway, Rank](FPersonHandle Handle, const FPerson& Person)
+		{
+			if (Person.Rank == Rank && World.GetPathwayOf(Handle) == Pathway)
+			{
+				++Count;
+			}
+		});
+	return Count;
+}
+
+bool HasQuotaOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Rank)
+{
+	const int32 Quota = GetSequenceQuota(Rank);
+	if (Quota <= 0) { return true; }   // 该序列不限名额
+
+	return CountRankOnPathway(World, Pathway, Rank) < Quota;
+}
+
+/** ⭐ 下一级是哪一级 */
+static ESequenceRank NextRank(ESequenceRank Rank)
+{
+	return (ESequenceRank)((int32)Rank + 1);
+}
+
+EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return EBreakthroughResult::InvalidPerson; }
+
+	const FName Pathway = World.GetPathwayOf(Handle);
+	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
+
+	// ⚠️ 天使之王已经是这条路的顶了（再上去是"神"，那不由此路晋升）
+	if (Person->Rank >= ESequenceRank::AngelKing)
+	{
+		return EBreakthroughResult::AtMaxRank;
+	}
+
+	// ⭐ M6.3-3 的那道门
+	if (!Person->bBathedInGrace) { return EBreakthroughResult::NotBathed; }
+
+	const ESequenceRank Target = NextRank(Person->Rank);
+
+	// --- ⭐⭐ 门槛 = 上一级的持有上限（2026-09-19 阶段 1）---
+	//
+	//   ⭐ 晋升门槛与「持有上限」**是同一个数**：
+	//      ⭐⭐ 「装满了才换得起更大的盒子」。
+	const float Threshold = GetDivinityThreshold(Target);
+
+	// ⚠️⚠️ **两条判据的性质完全不同，所以顺序改了**（原来神性在前）：
+	//
+	//   ```
+	//   容量不够  →  ⭐⭐ **终身判决** —— 他这辈子都升不上去
+	//   神性不够  →  ⭐   暂时的 —— 再喂一阵就够了
+	//   ```
+	//
+	//   ⭐ 先报终身那条：⚠️ 否则 AI 会年复一年地给一个**永远够不着**的人
+	//      喂神性，⚠️⚠️ 而症状只是"这个文明的圣徒一直没出来"，**不报错**。
+	//
+	//   ⭐ 容量 2100 才当得上天使之王，而天生够的只有 1% ——
+	//      ⚠️ 差的那一截要靠安抚物补（🔗 挂起 H-6，那条链目前断着）。
+	if (Person->ReasonCapacity < Threshold)
+	{
+		return EBreakthroughResult::NotEnoughReason;
+	}
+	if (Person->GetHeldDivinity() < Threshold)
+	{
+		return EBreakthroughResult::NotEnoughDivinity;
+	}
+
+	// ⏳ 试炼 —— ⚠️ 它是神谕任务的一种，任务本体在 M11
+	const ETrial Trial = GetRequiredTrial(Target);
+	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial))
+	{
+		return EBreakthroughResult::TrialNotPassed;
+	}
+
+	// ⚠️ 名额 —— ⭐ 按**途径**数
+	if (!HasQuotaOnPathway(World, Pathway, Target))
+	{
+		return EBreakthroughResult::QuotaFull;
+	}
+
+	// ⭐⭐ 天使之王必须容纳一份特质 —— ⚠️ 而特质只在旧日→古神那一刻分化。
+	//    ⭐ 于是「没有古神就没有天使之王」是**机制上成立的**，不是一句设定。
+	if (Target == ESequenceRank::AngelKing)
+	{
+		// ⭐⭐ M7.5：问的不再是「世上有没有一份没人要的」，
+		//    ⚠️ 而是「**这个人够不够得着**」—— 在他手上，或在他文明的城里。
+		//    ⭐ 否则特质是个全局公共池，⚠️ 「抢它」没有任何意义。
+		if (!FindReachableTrait(Handle, World).IsSet())
+		{
+			return EBreakthroughResult::NoTraitAvailable;
+		}
+
+		// ⚠️ 走 `BreakThrough` 不指定特质的话，在这里挡住 ——
+		//    ⭐ 天使之王必须**明确**容纳哪一份（那决定了他的形状）
+		return EBreakthroughResult::NeedsTrait;
+	}
+
+	return EBreakthroughResult::Ok;
+}
+
+/** ⭐ 真正执行晋升的那几步 —— 消耗、改级、授予技能 */
+static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
+	FXWWorld& World)
+{
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	const FSequenceParams& Params = World.SequenceParams;
+
+	// --- ⭐⭐ 消耗神性 —— **神性第一次真的被花出去** ---
+	//
+	//   ⚠️⚠️ M3.4 定了「神性 → 提升单位的层级」这个购买域，
+	//      ⭐ 但神性至今没有任何花出去的地方。这里是第一次。
+	//
+	//   ⚠️⚠️ **这里绝不能 `ReasonPool.Deposit(Cost)`** —— ⭐ `BoundReason`
+	//      **就是神性**，一点理性都不绑，⭐⭐ 存进理性池就是**凭空造理性**。
+	//      ⚠️ 守恒测试会逮到它，但读数是「跳变 1 / 5 / 10 / 20」，
+	//         ⭐ 看上去像别的毛病。
+	//   ⚠️⚠️ **2026-09-19 阶段 1 改**：代价不再查表，而是
+	//      **本级门槛 × `PromotionDivinityCostRatio`**（用户定「消耗一部分」）。
+	//      ⭐ 于是刚晋升的人**带着一半神性上路** ——
+	//      ⚠️ 而神性 = 当前兵力，所以那一半就是他的虚弱期。
+	const float Cost = FMath::Min(
+		GetDivinityThreshold(Target) * Params.PromotionDivinityCostRatio,
+		Person->BoundReason);
+	Person->BoundReason -= Cost;
+
+	// ⚠️⚠️ **神性那一侧也要记账**（M6.8 补）。
+	//
+	//   ⭐ 上面那行只把**理性**还给了犹格；⚠️ 与它绑在一起的那份
+	//      **神性**却是就地消失的 —— `GetHeldDivinity()` 恒等于 `BoundReason`，
+	//      ⭐ 扣掉它就等于神性凭空少了一块。
+	//
+	//   ⚠️ 这个漏从 M6.5 就潜伏着，⭐ 直到 M6.8 接上「AI 会去突破」
+	//      才第一次现形 —— 在那之前**没有任何生产代码调过 `BreakThrough`**。
+	//
+	//   ⭐⭐ 它不是"亏掉"，是"花掉"：那份神性变成了这个人的**层级**。
+	//      ⚠️ 所以单记一栏，别和散逸混在一起。
+	XWDivinityLedger::NoteConsumedByRank(World, Cost);
+
+	// --- ⭐ 改级 ---
+	//
+	//   ⚠️ 走注册表的 `PromotePerson` —— 它还会做一次**按文明**的名额检查。
+	//      ⭐ 那是**后备闸**：真正权威的是上面按途径数的那次。
+	//      ⏳ 目前 神:文明 = 1:1，两者一致；M9 之后可能分叉，
+	//         ⚠️ 到时严的那个会赢（拒绝晋升），是安全的方向。
+	World.GetEntities().PromotePerson(Handle, Target);
+
+	// --- ⭐ 授予该级的三个途径技能（M6.3-3 铺好的）---
+	XWPathway::GrantSkillsForRank(Handle, Target, World);
+
+	// ⚠️ 门用掉了 —— 下一级要重新沐浴
+	Person = World.GetEntities().FindPerson(Handle);
+	Person->bBathedInGrace = false;
+}
+
+EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
+{
+	const EBreakthroughResult Why = CanBreakThrough(Handle, World);
+	if (Why != EBreakthroughResult::Ok) { return Why; }
+
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	ApplyBreakthrough(Handle, NextRank(Person->Rank), World);
+	return EBreakthroughResult::Ok;
+}
+
+EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Handle, FItemHandle Trait,
+	FXWWorld& World)
+{
+	const EBreakthroughResult Why = CanBreakThrough(Handle, World);
+
+	// ⚠️ `NeedsTrait` 正是这条路要解决的，其余原因照样拦
+	if (Why != EBreakthroughResult::Ok && Why != EBreakthroughResult::NeedsTrait)
+	{
+		return Why;
+	}
+
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person || NextRank(Person->Rank) != ESequenceRank::AngelKing)
+	{
+		return EBreakthroughResult::InvalidPerson;
+	}
+
+	// --- ⭐⭐ 前置收紧：**这份特质得够得着**（M7.5）---
+	//
+	//   ⚠️⚠️ M7.5 之前这里只查 `IsAvailable()` —— ⭐ 那等于
+	//      「世上有一份没人要的就行」，⚠️ 特质是个**全局公共池**，
+	//      ⭐⭐ 于是「抢特质」这条设计**没有任何意义**。
+	//
+	//   ⭐ 道具化之后（用户 2026-09-07 定）：**在你手上、
+	//      或在你文明的城里**，才容纳得了。
+	if (!XWSequence::CanReachTrait(Handle, Trait, World))
+	{
+		return EBreakthroughResult::NoTraitAvailable;
+	}
+
+	// --- ⭐⭐ 容纳特质 ---
+	// ⭐⭐ 容纳 = 把它搬到 `Contained` —— ⚠️ 那自动把它从仓库/道具栏里取走
+	if (!XWItems::MoveTo(World, Trait, FItemLocation::ContainedBy(Handle)))
+	{
+		return EBreakthroughResult::NoTraitAvailable;
+	}
+
+	// ⚠️ 跨得**远**的途径会半疯 —— ⭐ **相邻的不会**（用户 2026-09-04 澄清）。
+	//    ⭐ 复用 M6.3-4 的判定，⚠️ 没有第二套距离。
+	{
+		FItemInstance* Item = World.Items.Find(Trait);
+		const FGod* Origin = Item
+			? World.GetGods().Find(Item->SourceGod) : nullptr;
+
+		if (Origin)
+		{
+			Item->bBearerMaddened =
+				XWPathway::ContainFrom(Handle, Origin->Pathway, World);
+		}
+	}
+
+	ApplyBreakthrough(Handle, ESequenceRank::AngelKing, World);
+
+	// ⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「天使之王」
+	{
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::AngelKingRose;
+		Entry.Person = Handle;
+		if (const FPerson* Who = World.GetEntities().FindPerson(Handle))
+		{
+			Entry.SubjectName = Who->Name;
+			Entry.Civ = Who->Civilization;
+			if (const FCivilization* C =
+				World.GetEntities().FindCivilization(Who->Civilization))
+			{
+				Entry.OtherName = C->Name;
+			}
+		}
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+	return EBreakthroughResult::Ok;
+}
+
+bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld& World)
+{
+	// ⭐⭐ **转途径的代价是献祭一个「目标途径 × 同序列等级」的人**
+	//    （2026-09-04 用户更正 —— 原先写的"献祭窗口"是错的）。
+	//
+	//   ⭐ 代价因此是**具体的、有主的**：要转去黄衣，就得杀一个黄衣的同阶者，
+	//      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 天使之王 1）。
+	//   ⭐⭐ 于是转途径**不是一次自我修行，是一次对别人的攻击**。
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	const FPerson* Victim = World.GetEntities().FindPerson(SacrificeHandle);
+	if (!Person || !Victim || Handle == SacrificeHandle) { return false; }
+
+	// ⚠️ 只能在**沐浴神恩之后、突破之前**那一刻转（用户定：晋阶的时候）
+	if (!Person->bBathedInGrace) { return false; }
+
+	// ⚠️ 必须**同序列等级**
+	if (Victim->Rank != Person->Rank) { return false; }
+
+	const FName Target = World.GetPathwayOf(SacrificeHandle);
+	if (Target.IsNone() || Target == World.GetPathwayOf(Handle)) { return false; }
+
+	// --- ⚠️ 献祭：走与死亡相同的路径把理性还给犹格 ---
+	//
+	//   ⚠️⚠️ 漏掉这一步守恒当场就破 —— ⭐ 这条已经在城市崩解那里踩过。
+	//   ⭐ 而且他容纳的特质要**回到"可抢"**（用户 2026-09-04 定）。
+	ReleaseTraitsOf(SacrificeHandle, World);
+	{
+		FPerson* Dying = World.GetEntities().FindPerson(SacrificeHandle);
+		XWReason::ReturnAllReason(*Dying, World.GetReasonPool());
+	}
+	World.GetEntities().RemovePerson(SacrificeHandle);
+
+	// --- ⭐ 转过去 ---
+	//
+	//   ⚠️ 用 `AssignedPathway` 覆写推导结果 —— ⭐ 那个字段本来就是为
+	//      「这个人走的不是他文明的那条路」准备的（M6.3-1）。
+	//   ⭐ 旧途径的技能**保留**（用户定：乙）—— 技能是学过的东西，忘不掉。
+	World.GetEntities().FindPerson(Handle)->AssignedPathway = Target;
+	return true;
+}
+
+bool SetMythicForm(FPersonHandle Handle, bool bActive, FXWWorld& World)
+{
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return false; }
+
+	// ⚠️ 只有天使之王有神话生物形态
+	if (Person->Rank != ESequenceRank::AngelKing) { return false; }
+
+	Person->bMythicFormActive = bActive;
+	return true;
+}
+
+float TickMythicForms(FXWWorld& World)
+{
+	const FSequenceParams& Params = World.SequenceParams;
+	float TotalClamor = 0.0f;
+
+	World.GetEntities().ForEachPersonMutable(
+		[&](FPersonHandle, FPerson& Person)
+		{
+			if (!Person.bMythicFormActive) { return; }
+
+			// ⚠️⚠️ 烧掉的理性**回犹格的池子**，不是凭空消失 ——
+			//    ⭐ 理性守恒没有例外（这条已经栽过一次）。
+			const float Burn = FMath::Min(Params.MythicFormReasonPerTurn,
+				Person.ReasonCapacity);
+			Person.ReasonCapacity -= Burn;
+			World.GetReasonPool().Deposit(Burn);
+
+			TotalClamor += Params.MythicFormClamorPerTurn;
+
+			// ⚠️ 理性烧光了就撑不住了 —— ⭐ 自动收起形态。
+			//    ⚠️ 不收的话它会一直白吃响动，而那看起来像"响动无缘无故涨"。
+			if (Person.ReasonCapacity <= 0.0f) { Person.bMythicFormActive = false; }
+		});
+
+	return TotalClamor;
+}
+
+int32 ReleaseTraitsOf(FPersonHandle Handle, FXWWorld& World)
+{
+	// ⭐⭐ 他容纳的特质**回到"可抢"**（2026-09-04 用户定）。
+	//
+	//   ⭐ 于是「**杀掉对方的天使之王来抢特质**」成立了 ——
+	//      ⚠️ 天使之王因此变成全场最高价值的目标。
+	//
+	// ⭐ M7.6：特质是**道具** —— ⚠️ 「放下」就是把位置置空，
+	//    ⭐ 不必再手工清三个字段。
+	TArray<FItemHandle> Mine;
+	XWItems::GetTraitsOf(World, Handle, Mine);
+
+	int32 Released = 0;
+	for (FItemHandle Each : Mine)
+	{
+		if (FItemInstance* Item = World.Items.Find(Each))
+		{
+			Item->bBearerMaddened = false;
+		}
+
+		if (XWItems::MoveTo(World, Each, FItemLocation())) { ++Released; }
+	}
+	return Released;
+}
+
+
+int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To, FXWWorld& World)
+{
+	// ⚠️ 拿不到东西的杀死者（比如被拦截在地球外的神）—— ⭐ 那就回到可抢
+	if (!To.IsSet() || !World.GetEntities().FindPerson(To))
+	{
+		return ReleaseTraitsOf(From, World);
+	}
+
+	TArray<FItemHandle> Mine;
+	XWItems::GetTraitsOf(World, From, Mine);
+
+	int32 Moved = 0;
+	for (FItemHandle Each : Mine)
+	{
+		if (FItemInstance* Item = World.Items.Find(Each))
+		{
+			Item->bBearerMaddened = false;
+		}
+
+		// --- ⭐⭐ 转给杀死者（2026-09-07 用户定：乙）---
+		//
+		//   ⚠️⚠️ 转成 `Person`（**道具栏**），不是 `Contained`（容纳）——
+		//      ⭐ 杀死者不必是天使之王，⭐⭐ 他只要拿得走那件东西。
+		if (XWItems::MoveTo(World, Each, FItemLocation::OnPerson(To))) { ++Moved; }
+	}
+
+	if (Moved > 0)
+	{
+		const FPerson* Taker = World.GetEntities().FindPerson(To);
+		UE_LOG(LogTemp, Log,
+			TEXT("[XW] ⭐⭐ %s 从尸体上取走了 %d 份特质 —— ⚠️ 拿到不等于容纳。"),
+			Taker ? *Taker->Name : TEXT("?"), Moved);
+	}
+
+	return Moved;
+}
+
+bool StoreTraitIn(FItemHandle Trait, FCityHandle City, FXWWorld& World)
+{
+	const FItemInstance* Item = World.Items.Find(Trait);
+	if (!Item) { return false; }
+
+	// ⚠️ 已经被容纳的东西不能塞进仓库 —— ⭐ 它长在人身上了
+	if (Item->Where.Place == EItemPlace::Contained) { return false; }
+
+	return XWItems::MoveTo(World, Trait, FItemLocation::InCity(City));
+}
+
+bool CanReachTrait(FPersonHandle Handle, FItemHandle Trait, const FXWWorld& World)
+{
+	const FItemInstance* Item = World.Items.Find(Trait);
+	if (!Item || !XWItems::IsTrait(World, Trait)) { return false; }
+
+	// ⚠️ 已经有人容纳着 —— ⭐ 想要就去杀他
+	if (Item->Where.Place == EItemPlace::Contained) { return false; }
+
+	// ⭐ 在他自己手上
+	if (Item->Where.Place == EItemPlace::Person && Item->Where.Person == Handle)
+	{
+		return true;
+	}
+
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return false; }
+
+	// ⭐ 在他文明的某座城里
+	if (Item->Where.Place == EItemPlace::City)
+	{
+		const FCity* City = World.GetCities().Find(Item->Where.City);
+		return City && Person->Civilization.IsSet()
+			&& City->Civilization == Person->Civilization;
+	}
+
+	// ⚠️ 在别人手上 —— ⭐ 够不着，**想要就去抢**
+	if (Item->Where.Place == EItemPlace::Person) { return false; }
+
+	// ⭐ 完全无主 / 掉在地上 —— ⏳ 够得着（「捡起来」的动作还没有，🔗 M8）
+	return true;
+}
+
+FItemHandle FindReachableTrait(FPersonHandle Handle, const FXWWorld& World)
+{
+	// ⚠️ 按注册表槽位序 —— ⭐ 确定性
+	FItemHandle Found;
+	World.Items.ForEach(
+		[&](FItemHandle Each, const FItemInstance&)
+		{
+			if (Found.IsSet()) { return; }
+			if (CanReachTrait(Handle, Each, World)) { Found = Each; }
+		});
+	return Found;
+}
+
+} // namespace XWSequence

@@ -1,0 +1,292 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Vision/CivilizationKnowledge.h"
+#include "Core/XWArchive.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Hex/HexGrid.h"
+#include "Movement/MapOccupancy.h"
+
+const TCHAR* GetIntelLayerName(EIntelLayer Layer)
+{
+	switch (Layer)
+	{
+	case EIntelLayer::Geography: return TEXT("L1 地理");
+	case EIntelLayer::Surface:   return TEXT("L2 表层");
+	case EIntelLayer::Domestic:  return TEXT("L3 内政");
+	case EIntelLayer::Mind:      return TEXT("L4 心智");
+	case EIntelLayer::Omen:      return TEXT("L5 预兆");
+	default:                     return TEXT("未知");
+	}
+}
+
+// ===========================================================================
+// FCivilizationKnowledge
+// ===========================================================================
+
+void FCivilizationKnowledge::Initialize(int32 Width, int32 Height)
+{
+	BelievedMap.Initialize(Width, Height);
+
+	const int32 TileCount = BelievedMap.GetTileCount();
+
+	Visibility.Reset();
+	Visibility.Init(ETileVisibility::Unexplored, TileCount);
+
+	LastKnownOccupants.Reset();
+	LastKnownOccupants.SetNum(TileCount);
+
+	IntelLevels.Reset();
+}
+
+int32 FCivilizationKnowledge::GetExploredCount() const
+{
+	int32 Count = 0;
+	for (ETileVisibility State : Visibility)
+	{
+		if (State != ETileVisibility::Unexplored)
+		{
+			++Count;
+		}
+	}
+	return Count;
+}
+
+int32 FCivilizationKnowledge::GetVisibleCount() const
+{
+	int32 Count = 0;
+	for (ETileVisibility State : Visibility)
+	{
+		if (State == ETileVisibility::Visible)
+		{
+			++Count;
+		}
+	}
+	return Count;
+}
+
+const FLastKnownOccupant& FCivilizationKnowledge::GetLastKnownOccupant(int32 TileIndex) const
+{
+	static const FLastKnownOccupant Empty;
+	return LastKnownOccupants.IsValidIndex(TileIndex) ? LastKnownOccupants[TileIndex] : Empty;
+}
+
+EIntelLayer FCivilizationKnowledge::GetIntelLevel(FCivilizationHandle Target) const
+{
+	if (const EIntelLayer* Level = IntelLevels.Find(Target))
+	{
+		return *Level;
+	}
+	// 默认只有地理层 —— 看得见地，但不知道对方的任何内情
+	return EIntelLayer::Geography;
+}
+
+void FCivilizationKnowledge::SetIntelLevel(FCivilizationHandle Target, EIntelLayer Level)
+{
+	IntelLevels.Add(Target, Level);
+}
+
+void FCivilizationKnowledge::RefreshFromVisibility(const TSet<int32>& VisibleTiles,
+	const FWorldMap& Truth,
+	const FEntityRegistry& Registry,
+	const FMapOccupancy& Occupancy,
+	int32 CurrentTurn)
+{
+	if (!IsValid() || Truth.GetTileCount() != BelievedMap.GetTileCount())
+	{
+		return;
+	}
+
+	const int32 TileCount = BelievedMap.GetTileCount();
+
+	// ---------------------------------------------------------------
+	// ① 上一回合可见的格子降级为"已探索"
+	// ---------------------------------------------------------------
+	// ⭐ 关键：**只改可见性，不动认知里的地图数据**。
+	//    那份数据就此定格在最后一次看到的样子 —— 这正是迷雾的意义。
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		if (Visibility[Index] == ETileVisibility::Visible)
+		{
+			Visibility[Index] = ETileVisibility::Explored;
+		}
+	}
+
+	// ---------------------------------------------------------------
+	// ② 此刻可见的格子：标为可见，并从真相同步
+	// ---------------------------------------------------------------
+	{
+		// 批量作用域：同步几十上百格，逐格广播是浪费
+		FWorldMapBulkScope Scope(BelievedMap);
+
+		for (int32 TileIndex : VisibleTiles)
+		{
+			if (!BelievedMap.GetGrid().IsValidIndex(TileIndex))
+			{
+				continue;
+			}
+
+			Visibility[TileIndex] = ETileVisibility::Visible;
+
+			// 照抄真相。CopyTileFrom 内部逐字段比较，
+			// 没变的字段不会广播 —— 而绝大多数格子每回合都没变化。
+			BelievedMap.CopyTileFrom(TileIndex, Truth.GetTile(TileIndex));
+
+			// --- 更新"我上次看到这格有谁" ---
+			FLastKnownOccupant& Memory = LastKnownOccupants[TileIndex];
+			Memory.bHasKnowledge = true;
+			Memory.LastSeenTurn = CurrentTurn;
+
+			TConstArrayView<FPersonHandle> People = Occupancy.GetPeopleAt(TileIndex);
+			Memory.PersonCount = People.Num();
+			Memory.Civilization = FCivilizationHandle();
+
+			if (People.Num() > 0)
+			{
+				if (const FPerson* Person = Registry.FindPerson(People[0]))
+				{
+					Memory.Civilization = Person->Civilization;
+				}
+			}
+		}
+	}
+
+	// ⚠️ 注意这里**没有**清理不可见格子的记忆。
+	//    敌人早就绕走了，但记忆里他还在老地方 —— 这是刻意的，
+	//    正是 AI 会误判的主要来源。
+}
+
+FArchive& operator<<(FArchive& Ar, FCivilizationKnowledge& Knowledge)
+{
+	Ar << Knowledge.BelievedMap;
+
+	// 可见性按字节存
+	int32 Count = Knowledge.Visibility.Num();
+	Ar << Count;
+	if (Ar.IsLoading())
+	{
+		Knowledge.Visibility.SetNum(Count);
+	}
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		uint8 Raw = static_cast<uint8>(Knowledge.Visibility[Index]);
+		Ar << Raw;
+		if (Ar.IsLoading())
+		{
+			Knowledge.Visibility[Index] = static_cast<ETileVisibility>(Raw);
+		}
+	}
+
+	Ar << Knowledge.LastKnownOccupants;
+	XWArchive::SerializeSorted(Ar, Knowledge.IntelLevels);
+
+	return Ar;
+}
+
+// ===========================================================================
+// FKnowledgeSystem
+// ===========================================================================
+
+void FKnowledgeSystem::Reset()
+{
+	Knowledge.Reset();
+}
+
+void FKnowledgeSystem::InitializeCivilization(FCivilizationHandle Civilization,
+	int32 Width, int32 Height)
+{
+	FCivilizationKnowledge& Entry = Knowledge.FindOrAdd(Civilization);
+	Entry.Initialize(Width, Height);
+}
+
+const FCivilizationKnowledge* FKnowledgeSystem::Find(FCivilizationHandle Civilization) const
+{
+	return Knowledge.Find(Civilization);
+}
+
+FCivilizationKnowledge* FKnowledgeSystem::Find(FCivilizationHandle Civilization)
+{
+	return Knowledge.Find(Civilization);
+}
+
+void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
+	const FEntityRegistry& Registry,
+	const FWorldMap& Truth,
+	const FHexGrid& Grid,
+	const FVisionParams& Params,
+	TSet<int32>& OutVisibleTiles)
+{
+	OutVisibleTiles.Reset();
+
+	const FCivilization* Civ = Registry.FindCivilization(Civilization);
+	if (!Civ)
+	{
+		return;
+	}
+
+	TArray<int32> Spiral;
+
+	// 视野源是这个文明**在地图上**的人。
+	// 在城里工作的人不提供野外视野 —— 等 M2 有了城市，城市本身会是视野源。
+	for (FPersonHandle Handle : Civ->People)
+	{
+		const FPerson* Person = Registry.FindPerson(Handle);
+		if (!Person || !Person->IsOnMap() || !Grid.IsValidIndex(Person->TileIndex))
+		{
+			continue;
+		}
+
+		// 站得高看得远
+		int32 Radius = Params.BaseSightRadius;
+		switch (Truth.GetTile(Person->TileIndex).Elevation)
+		{
+		case EElevationType::Hills:     Radius += Params.HillsSightBonus;    break;
+		case EElevationType::Mountains: Radius += Params.MountainSightBonus; break;
+		default: break;
+		}
+
+		Grid.GetSpiral(Person->TileIndex, FMath::Max(0, Radius), Spiral);
+		for (int32 TileIndex : Spiral)
+		{
+			OutVisibleTiles.Add(TileIndex);
+		}
+	}
+}
+
+void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
+	const FEntityRegistry& Registry,
+	const FWorldMap& Truth,
+	const FMapOccupancy& Occupancy,
+	const FHexGrid& Grid,
+	const FVisionParams& Params,
+	int32 CurrentTurn)
+{
+	FCivilizationKnowledge* Entry = Knowledge.Find(Civilization);
+	if (!Entry)
+	{
+		return;
+	}
+
+	TSet<int32> VisibleTiles;
+	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles);
+
+	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
+}
+
+void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
+	const FWorldMap& Truth,
+	const FMapOccupancy& Occupancy,
+	const FHexGrid& Grid,
+	const FVisionParams& Params,
+	int32 CurrentTurn)
+{
+	// 顺序确定：按注册表的槽位顺序遍历，不按 TMap 的哈希顺序 ——
+	// 后者在不同运行间可能不同，会破坏模拟的可复现性。
+	TArray<FCivilizationHandle> Civilizations;
+	Registry.GetAllCivilizations(Civilizations);
+
+	for (FCivilizationHandle Handle : Civilizations)
+	{
+		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn);
+	}
+}

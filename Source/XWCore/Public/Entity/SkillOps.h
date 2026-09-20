@@ -1,0 +1,819 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/AttributeTypes.h"
+
+/**
+ * ============================================================================
+ * ⭐⭐⭐ 效果指令表（2026-09-20，阶段 7b-3）
+ * ============================================================================
+ *
+ * ⭐ 一条战法 = **一串 `FEffectOp`**。用户 2026-09-20 在三个表示法里选了
+ *    **甲 · 指令表**（另两个是「参数化模板」与「一条战法一个 C++ 函数」）。
+ *
+ * ⚠️⚠️ **为什么不是那两个**：
+ *   - 参数化模板：18 条底子里至少 5 条塞不进任何一个干净的模板；
+ *   - 一战法一函数：⭐⭐ 与表驱动（🔗 H-63）**直接冲突** ——
+ *     途径表搬进 JSON 之后效果还留在代码里，「不写死在代码里」就只做了一半。
+ *
+ * 【⚠️ 这些表**不是拍出来的**】
+ *
+ *   ⭐ 每一项都是把 **18 条战法（9 主技能 + 9 领域）逐条翻到 op 级**
+ *      逼出来的，⚠️ 翻译过程与九个缺口记在
+ *      `docs/进行中/系统重构/效果指令表.md` §7 / §8。
+ *   ⭐⭐ 另有四项是**回头读**
+ *      `docs/进行中/系统重构/参照-率土之滨战斗系统拆解.md` 才补上的
+ *      （修正层 / 伤害过滤 / 无视属性 / 触发器计数单位）—— 见各处注释。
+ *
+ * 【⭐ 正文在哪】
+ *
+ *   效果指令表      `docs/进行中/系统重构/效果指令表.md`
+ *   建模依据        参照拆解 第 2 部分 §7 §9 §13、第 3 部分 §三 §十三
+ * ============================================================================
+ */
+
+
+/** ⭐ 四种战法类型 —— ⚠️ 与率土一一对应（指挥在本作叫**领域**） */
+enum class ESkillType : uint8
+{
+	Command = 0,   // 指挥 → ⭐ 本作的「领域」，⚠️ 只有天使阶及以上才有
+	Active,        // 主动
+	Passive,       // 被动
+	Pursuit,       // 追击
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetSkillTypeName(ESkillType Type);
+
+
+/** ⭐ 战法打谁 */
+enum class ETargetGroup : uint8
+{
+	Self = 0,      // 自己
+	AllySingle,    // 我军单体
+	AllyGroup,     // 我军群体
+	EnemySingle,   // 敌军单体
+	EnemyGroup,    // 敌军群体
+	AttackTarget,  // ⭐ 攻击目标 —— 追击专用，跟着普攻走
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetTargetGroupName(ETargetGroup Group);
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 动词（15 个）
+// ---------------------------------------------------------------------------
+/**
+ * ⭐ 参照拆解 §13 给的基础操作是 9 个：
+ *    `DealDamage / Heal / ModifyAttribute / ApplyStatus / RemoveStatus /
+ *     ModifyMorale / GrantExtraBasicAttack / RepeatSkill / RegisterTrigger`
+ *
+ * ⚠️ 本作**去掉 `ModifyMorale`** —— 没有士气（六条自觉分岔之一）。
+ * ⭐ 另外拆开/补上七个，每一个都有战法点名要它（见括号）。
+ */
+enum class EEffectVerb : uint8
+{
+	None = 0,
+
+	/** 造成伤害。⚠️ 物理 / 策略由 `Flags` 的 `IsStrategy` 区分 */
+	Damage,
+
+	/** 恢复兵力 */
+	Heal,
+
+	/** 施加状态（混乱 / 燃烧 / 规避 / 避锐…） */
+	ApplyStatus,
+
+	/** 移除效果。⚠️⚠️ 参照 §十二：免疫 / 净化 / 移除增益**不能共用一个函数** */
+	RemoveStatus,
+
+	/** ⭐ **花掉** N 层某状态 —— ⚠️ 与移除不同（星火不熄的避锐） */
+	ConsumeStatus,
+
+	/** ⭐ 立即引爆某状态的**剩余**伤害（余烬主技能） */
+	DetonateStatus,
+
+	/** 改四维（点数或百分比） */
+	ModifyAttribute,
+
+	// --- ⚠️⚠️ 下面四个**不能合并成一个 `DamageBonus`** ---
+	//
+	//   ⭐ 参照拆解 §7 点名：至少要区分
+	//      「增加攻击属性 / 降低目标防御 / 无视部分防御 / 增加伤害率 /
+	//        提高造成的伤害 / 提高目标受到的伤害 / 降低受到的伤害 /
+	//        修改特定伤害分量」八种。
+	//   ⚠️ 合并之后**运算顺序就没法表达了** —— 原防御 200、减防 50、无视 50%：
+	//      先减防 (200−50)×0.5 = 75，先无视 200×0.5−50 = 50，**差 50%**。
+
+	/** 改「**造成**的伤害」 */
+	ModifyDamageDealt,
+
+	/** 改「**受到**的伤害」 */
+	ModifyDamageTaken,
+
+	/**
+	 * ⭐ 改「**受到**的恢复效果」（潮汐的异化「抖擞」）。
+	 *
+	 * ⚠️ 2026-09-20 翻 27 条异化时补的 —— ⭐ `EEffectCategory` 里早就有
+	 *    `HealingModifier` 这一类，⚠️ 但**没有对应的动词**。
+	 * ⏳ 对称的 `ModifyHealingDone` **没加** —— 现在没有一条内容要它。
+	 */
+	ModifyHealingTaken,
+
+	/**
+	 * ⭐ 改**自身施加的状态**的持续回合数（久蛰的异化「停滞」）。
+	 *
+	 * ⚠️⚠️ 它改的不是某一个状态实例，是**以后施加的每一个** ——
+	 *    ⭐ 所以它是一条常驻修正，不是一次性操作。
+	 */
+	ModifyStatusDuration,
+
+	/**
+	 * ⭐ **无视目标百分之几的某属性**（`Tag` 说哪个属性）。
+	 *
+	 * ⚠️⚠️ 这一个是**回头读参照 §7 才补的** —— 我的第一版表里没有它，
+	 *    ⭐ 而门之钥的异化「颖悟」（造成的策略伤害无视目标 10% 的智力）
+	 *       已经落在 `GodContent.cpp` 里了，⚠️ 没它就翻译不出来。
+	 */
+	IgnoreAttribute,
+
+	/** 改攻击距离 / 战法距离（`Tag` 区分） */
+	ModifyRange,
+
+	/** 额外行动 / 额外普攻 / 连击 */
+	ExtraAction,
+
+	/** ⭐ 再次发动（本战法 / 指定战法 / 场上随机一条） */
+	Recast,
+
+	/**
+	 * ⭐⭐ 在某事件上挂一串 `SubOps`。
+	 *
+	 * ⚠️⚠️ **唯一会递归的动词** —— ⭐ `SubOps` 里再出现 `AddTrigger` 必须在
+	 *    **加载途径表时就拒绝**。⚠️ `FBattleEffects::MaxDispatchDepth`
+	 *    是**运行时兜底**，参照 §十三 明说：
+	 *    「全局递归深度限制只能作为程序保护，**不能代替战斗规则**」。
+	 */
+	AddTrigger,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetEffectVerbName(EEffectVerb Verb);
+
+
+// ---------------------------------------------------------------------------
+// ⭐ 目标（13 个）
+// ---------------------------------------------------------------------------
+/**
+ * ⭐ 前六个与 `ETargetGroup` 一一对应（战法自己的目标群体），
+ *    ⚠️ 后七个是 op 级的**选择器** —— 参照 §4：
+ *    「用目标筛选器，不要只存『打两个人』」。
+ */
+enum class EOpTarget : uint8
+{
+	Self = 0,
+	AllySingle,
+	AllyGroup,
+	EnemySingle,
+	EnemyGroup,
+
+	/** ⭐ 本次普攻打的那个人（追击战法用） */
+	AttackTarget,
+
+	/** ⭐ 触发目标的**相邻位**（回声不绝、余烬主技能） */
+	Adjacent,
+
+	/** ⭐ 某属性最高的一个 —— `Tag` 说哪个属性 */
+	HighestAttribute,
+
+	/** ⭐ 兵力最低的一个 */
+	LowestTroops,
+
+	/** ⭐ **伤害来源** —— ⚠️ 打人的那一个（深潜之相的反击） */
+	TriggerSource,
+
+	/**
+	 * ⭐⭐ **被打的那一个** —— ⚠️ 与 `TriggerSource` 是两回事。
+	 *
+	 * ⚠️⚠️ 2026-09-20 翻异化时逮到的：R23 翻「目下无活物」时我**用错了**
+	 *    `TriggerSource` —— ⭐ 原文是「已行动的敌军受到伤害后，令**目标**属性下降」，
+	 *    那个「目标」是**挨打的敌人**，不是打他的人。
+	 *    ⭐⭐ 没有这个目标项，那条领域会去削自己人。已改。
+	 */
+	TriggerTarget,
+
+	// --- ⚠️ 位序目标：缺口 ④，步风主技能逼出来的 ---
+	//
+	//   ⭐ 率土原文打「敌方**大营**」，本作站位是前 / 中 / 后。
+	EnemyFront,
+	EnemyMiddle,
+	EnemyBack,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetOpTargetName(EOpTarget Target);
+
+
+// ---------------------------------------------------------------------------
+// ⭐ 条件（10 个）
+// ---------------------------------------------------------------------------
+enum class EOpCondition : uint8
+{
+	None = 0,
+
+	/** 概率。⚠️⚠️ 掷它**必须走 `World.GetSimulationStream()`** */
+	Chance,
+
+	/** 第 N 回合**起** */
+	RoundAtLeast,
+
+	/** **前** N 回合 */
+	RoundAtMost,
+
+	/** 目标身上有某状态（`Tag`） */
+	TargetHasStatus,
+
+	/** 自己身上有某状态（`Tag`） */
+	SelfHasStatus,
+
+	/** 自身某属性（`Tag`）高于场上所有人 */
+	AttributeHighest,
+
+	/** 兵力低于上限的某比例 */
+	TroopsBelowRatio,
+
+	/** 累计次数达到 N */
+	CumulativeCount,
+
+	/** ⭐ 目标**本回合已经行动过**（目下无活物） */
+	TargetHasActed,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetOpConditionName(EOpCondition Cond);
+
+/**
+ * ⭐ 一条 op 挂**两个**条件，**与**关系（缺口 ③，用户 2026-09-20 确认）。
+ *
+ * ⚠️⚠️ **故意不做「或」** —— ⭐ 一旦有了「或」，下一步就是括号和优先级，
+ *    而那时它已经是一门表达式语言了。⭐⭐ 真需要「或」的时候，**写两条 op**。
+ */
+struct FOpCondition
+{
+	EOpCondition Kind = EOpCondition::None;
+	float Value = 0.0f;
+	FName Tag;
+
+	/** ⭐ 取反（缺口 ⑤：余烬主技能的「若目标**未**处于燃烧」） */
+	bool bNegate = false;
+
+	bool IsSet() const { return Kind != EOpCondition::None; }
+};
+
+
+// ---------------------------------------------------------------------------
+// ⭐ 数值来源（5 个）
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️ 这张表是翻到「回声不绝」才发现非有不可的 ——
+ *    ⭐ 它要「**触发它的那次伤害**的 15%」，而 `Magnitude` 只能存常数。
+ */
+enum class EMagnitudeSource : uint8
+{
+	/** 就是 `Magnitude` 这个数 */
+	Literal = 0,
+
+	/** ⭐ 触发它的那次伤害的百分比（回声不绝） */
+	PercentOfTriggerDamage,
+
+	/** ⭐ **神性上限**的百分比（呓语 / 蜕 / 全部神话形态的每回合消耗） */
+	PercentOfMaxTroops,
+
+	/** ⏳ 当前兵力的百分比 —— ⚠️ 暂时没人用 */
+	PercentOfCurrentTroops,
+
+	/** 某属性（`Tag`）的百分比 */
+	PercentOfAttribute,
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// ⭐ 数值增长（4 个）
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️ 「可叠加」在率土文本里极频繁，⭐ 但**叠加的触发时机有三种**，不能合并。
+ */
+enum class EValueGrowth : uint8
+{
+	None = 0,
+
+	/** ⭐ 每次**发动本战法**（潮汐主 +30% / 石瞳主 +5%） */
+	PerCast,
+
+	/** 每回合（无醒之梦 / 回声不绝 / 石化之相） */
+	PerRound,
+
+	/** ⭐ 每**生效** N 次（旧皮尽褪：每 3 次 +5%） */
+	PerNTriggers,
+
+	/**
+	 * ⭐ 兵力**每低于上限一个档**涨一层（潮汐的异化「涨落」：每低 10% → +6%）。
+	 *
+	 * ⚠️ 2026-09-20 翻异化时补的 —— ⭐ 档距是**小数**，
+	 *    所以它用 `GrowthRatioStep` 而不是 `GrowthEvery`（那个是整数）。
+	 */
+	PerTroopsLostStep,
+
+	Num
+};
+
+/** ⭐ 缺口 ⑨：长的到底是**数值**还是**概率**（旧皮尽褪长的是概率） */
+enum class EGrowthTarget : uint8
+{
+	Magnitude = 0,
+	Probability,
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 修正层（3 个）—— ⚠️⚠️ 读参照 §7 才补的
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️⚠️ 参照拆解 §7 点名：**百分比叠加不能猜**。
+ *
+ * ```
+ * 1 + 20% + 30%      = 1.50      ⭐ 加法层
+ * (1 + 20%)(1 + 30%) = 1.56      ⭐ 乘法层
+ * 还可能两者冲突，只保留其中一个    ⭐ 取强层
+ * ```
+ *
+ * ⭐ 所以每条伤害/属性修正都要说明自己在**哪一层**结算。
+ * ⚠️ 我的第一版表**没有这个字段** —— 那会让上面三种算法变成实现细节，
+ *    ⭐⭐ 而它们差 6%，且**没有默认答案**。
+ */
+enum class EModifierLayer : uint8
+{
+	/** 同层内**相加**，最后一起乘 */
+	Additive = 0,
+
+	/** 逐条**连乘** */
+	Multiplicative,
+
+	/** ⭐ 同组只保留**最强**的一条 */
+	KeepStrongest,
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 伤害过滤（位标志）—— ⚠️⚠️ 同样是读参照 §7 才补的
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️ 修正类 op 要说明它**修哪一种伤害** ——
+ *    ⭐ 落在代码里的异化词条已经在用了：
+ *    「强韧 · 受到的**普通攻击**伤害降低」「坚忍 · 受到的**主动战法**伤害降低」
+ *    「不移 · 受**所有**伤害降低」。
+ * ⚠️ 没有这个过滤器，三条会变成同一条。
+ */
+enum class EDamageFilter : uint8
+{
+	All = 0,          // 所有伤害
+	BasicAttack,      // 只认普通攻击
+	ActiveSkill,      // 只认主动战法
+	PursuitSkill,     // 只认追击战法
+	Physical,         // 只认攻击（物理）
+	Strategy,         // 只认策略
+	DamageOverTime,   // 只认持续伤害（燃烧 / 恐慌 / 妖术 / 火攻）
+
+	Num
+};
+
+
+/** ⭐ 作用在「造成」还是「受到」—— ⚠️ 参照 §2-7 点名这两个必须分开 */
+enum class EEffectDirection : uint8
+{
+	Any = 0,
+	Dealt,      // 造成的伤害
+	Taken,      // 受到的伤害
+	Num
+};
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 触发器的计数单位 —— ⚠️⚠️ 参照 §十三 点名，我的第一版漏了
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️⚠️ 参照原文：
+ *
+ * > 「造成伤害后叠层」的可能计数单位：
+ * >   一次战法 / 一次攻击 / 一个命中的目标 / 一段正数伤害 / 一次兵力减少
+ * > ⚠️ 三目标两段伤害 = **六个伤害事件**，⭐ 但不一定产生六次叠层。
+ *
+ * ⭐⭐ 所以「触发了几次」**不是一个自明的量** —— 必须由战法自己说。
+ */
+enum class ETriggerCountUnit : uint8
+{
+	PerDamageEvent = 0,  // 每一段伤害
+	PerHitTarget,        // 每个命中的目标
+	PerSkillCast,        // 每次战法
+	PerAction,           // 每次行动
+	PerRound,            // 每回合
+
+	Num
+};
+
+/** ⭐ 次数在**尝试**时扣还是**成功**后扣 —— ⚠️ 参照 §十三 明确点名要区分 */
+enum class ETriggerConsume : uint8
+{
+	OnSuccess = 0,
+	OnAttempt,
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// ⭐ `FEffectOp` 的位标志
+// ---------------------------------------------------------------------------
+namespace EOpFlags
+{
+	enum Type : uint16
+	{
+		None               = 0,
+
+		/** 策略伤害（⭐ 不置位 = 物理攻击） */
+		IsStrategy         = 1 << 0,
+
+		/** 无视规避 */
+		IgnoreEvasion      = 1 << 1,
+
+		/** ⭐ 无视距离（门之钥主技能） */
+		IgnoreRange        = 1 << 2,
+
+		/** ⭐ 多次攻击**每次重新选目标**（黄印主技能） */
+		IndependentTargets = 1 << 3,
+
+		/** 施加的状态**不可被移除**（炽芒之相） */
+		Undispellable      = 1 << 4,
+
+		/** 持续至战斗结束 —— ⚠️ 覆盖 `Count` */
+		PersistToEnd       = 1 << 5,
+
+		/** 每场战斗只生效一次（新鳞 · 蜕） */
+		OncePerBattle      = 1 << 6,
+
+		/** ⭐ 施加的是**有益**效果 —— ⚠️ 只服务于「移除增益 / 移除减益」 */
+		Beneficial         = 1 << 7,
+
+		/** ⭐ 读属性时**取快照**（参照 §七：快照 vs 实时读取要说清） */
+		SnapshotAttributes = 1 << 8,
+
+		/**
+		 * ⭐⭐ **赋值**而不是**增减**。
+		 *
+		 * ⚠️ 率土文本里「**视为**」和「提高 / 降低」是两件事：
+		 *    ⭐ 万门之相「距离**视为**全场」、重瞳·凝视「敏捷**视为** 0」——
+		 *    ⚠️ 用增减表达的话，它们会随目标原值变化，**而原文是绝对的**。
+		 */
+		SetInsteadOfAdd    = 1 << 9,
+	};
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐⭐ 一条指令
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️ 字段不少（18 个），⭐ 但**每一个上面都有至少一条战法点名要它** ——
+ *    没有一个是「以后可能用得上」加的。缺口与出处见
+ *    `docs/进行中/系统重构/效果指令表.md` §8。
+ */
+struct FEffectOp
+{
+	EEffectVerb Verb = EEffectVerb::None;
+	EOpTarget   Target = EOpTarget::EnemySingle;
+
+	/** ⭐ 两个条件，**与**关系 */
+	FOpCondition Cond[2];
+
+	EMagnitudeSource Source = EMagnitudeSource::Literal;
+	float Magnitude = 0.0f;
+
+	EValueGrowth  Growth = EValueGrowth::None;
+	EGrowthTarget GrowthTarget = EGrowthTarget::Magnitude;
+	float GrowthStep = 0.0f;
+
+	/** ⭐ `PerNTriggers` 的那个 N */
+	int32 GrowthEvery = 1;
+
+	/** ⭐ `PerTroopsLostStep` 的档距（例：0.10 = 每低 10% 一层） */
+	float GrowthRatioStep = 0.0f;
+
+	/** ⚠️ 0 = 不封顶（持续至战斗结束） */
+	int32 MaxStacks = 0;
+
+	/**
+	 * ⭐⭐ 次数 / 目标数 / 持续回合。
+	 *
+	 * ⚠️⚠️ **离散量，三档投射一律按 100% 给**（用户 2026-09-20 定）——
+	 *    ⭐ 回合数 × 0.5 = 1.5 回合，取整后三档很可能同值，
+	 *       ⭐⭐「看起来缩了其实没缩」比「没缩」更糟。
+	 */
+	int32 Count = 1;
+
+	/** 状态名 / 属性名 / 效果组名 */
+	FName Tag;
+
+	/**
+	 * ⭐ **本战法叫什么** —— ⚠️⚠️ 只有 `Recast` 用，用来**排同名**。
+	 *
+	 * ⭐⭐ 用户 2026-09-20 定的那条规则：「不能选中与**本战法**同名的战法」。
+	 * ⚠️ 不排的话，两个门之钥对打会 A 选 B、B 又选回 A —— **无限递归**。
+	 * ⏳ 由战法发动层在 `CastSkill` 里填。
+	 */
+	FString SourceSkillName;
+
+	/** ⭐ 冲突分组 —— ⚠️ 同组按 `Layer` 的规则合并 */
+	FName StackGroup;
+
+	EModifierLayer Layer = EModifierLayer::Additive;
+	EDamageFilter  Filter = EDamageFilter::All;
+
+	uint16 Flags = EOpFlags::None;
+
+	// --- ⭐ 只有 `AddTrigger` 用 -----------------------------------------
+
+	/** ⚠️ 监听哪个节点（值域是 `EBattleEvent`，⭐ 这里存 uint8 避免反向依赖） */
+	uint8 ListenEvent = 0xFF;
+
+	ETriggerCountUnit CountUnit = ETriggerCountUnit::PerDamageEvent;
+	ETriggerConsume   Consume = ETriggerConsume::OnSuccess;
+
+	/** ⚠️ 触发器里跑的指令。⭐⭐ **它里面不许再有 `AddTrigger`** */
+	TArray<FEffectOp> SubOps;
+
+	bool IsValid() const { return Verb != EEffectVerb::None; }
+};
+
+/**
+ * ⭐⭐ 校验一串 op。⚠️ **加载途径表时就要跑** ——
+ *    参照 §十三：递归边界是**战斗规则**，不能靠运行时深度限制兜底。
+ *
+ * @return 通过返回 true；⚠️ 失败时 `OutWhy` 说明哪一条、为什么
+ */
+XWCORE_API bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy);
+
+
+// ---------------------------------------------------------------------------
+// ⭐ 构造器 —— ⚠️ 让内容表里一条 op 占**一行**
+// ---------------------------------------------------------------------------
+/**
+ * ⚠️ 不加这一组的话，`GodContent.cpp` 里每条 op 要写六七行赋值 ——
+ *    ⭐⭐ 而那会让「战法原文」与「翻译结果」**没法并排看**，
+ *    而并排看正是 `FSkillDef::Effect` 原文保留下来的全部理由。
+ */
+namespace XWOps
+{
+
+inline FEffectOp Damage(EOpTarget Target, float Rate, int32 Count = 1,
+	uint16 Flags = EOpFlags::None)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::Damage;
+	O.Target = Target;
+	O.Magnitude = Rate;
+	O.Count = Count;
+	O.Flags = Flags;
+	return O;
+}
+
+inline FEffectOp Heal(EOpTarget Target, float Rate)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::Heal;
+	O.Target = Target;
+	O.Magnitude = Rate;
+	return O;
+}
+
+inline FEffectOp ApplyStatus(EOpTarget Target, const TCHAR* Tag, float Mag = 0.0f,
+	int32 Rounds = 1, uint16 Flags = EOpFlags::None)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ApplyStatus;
+	O.Target = Target;
+	O.Tag = Tag;
+	O.Magnitude = Mag;
+	O.Count = Rounds;
+	O.Flags = Flags;
+	return O;
+}
+
+inline FEffectOp RemoveStatus(EOpTarget Target, const TCHAR* Tag)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::RemoveStatus;
+	O.Target = Target;
+	O.Tag = Tag;
+	return O;
+}
+
+inline FEffectOp ConsumeStatus(EOpTarget Target, const TCHAR* Tag, int32 Stacks = 1)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ConsumeStatus;
+	O.Target = Target;
+	O.Tag = Tag;
+	O.Count = Stacks;
+	return O;
+}
+
+inline FEffectOp DetonateStatus(EOpTarget Target, const TCHAR* Tag)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::DetonateStatus;
+	O.Target = Target;
+	O.Tag = Tag;
+	return O;
+}
+
+/** ⚠️ 默认按**百分比**改属性；⭐ 要改点数就把 `Source` 改成 `Literal` */
+inline FEffectOp ModifyAttribute(EOpTarget Target, const TCHAR* Attr, float Mag,
+	EMagnitudeSource Src = EMagnitudeSource::PercentOfAttribute)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyAttribute;
+	O.Target = Target;
+	O.Tag = Attr;
+	O.Magnitude = Mag;
+	O.Source = Src;
+	return O;
+}
+
+inline FEffectOp ModifyDamageDealt(EOpTarget Target, float Mag,
+	EDamageFilter Filter = EDamageFilter::All)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyDamageDealt;
+	O.Target = Target;
+	O.Magnitude = Mag;
+	O.Filter = Filter;
+	return O;
+}
+
+inline FEffectOp ModifyDamageTaken(EOpTarget Target, float Mag,
+	EDamageFilter Filter = EDamageFilter::All)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyDamageTaken;
+	O.Target = Target;
+	O.Magnitude = Mag;
+	O.Filter = Filter;
+	return O;
+}
+
+inline FEffectOp ModifyHealingTaken(EOpTarget Target, float Mag)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyHealingTaken;
+	O.Target = Target;
+	O.Magnitude = Mag;
+	return O;
+}
+
+/** `Delta` 是**回合数** —— ⚠️ 所以 `Source = Literal` */
+inline FEffectOp ModifyStatusDuration(EOpTarget Target, int32 Delta,
+	const TCHAR* Group = nullptr)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyStatusDuration;
+	O.Target = Target;
+	O.Magnitude = (float)Delta;
+	O.Source = EMagnitudeSource::Literal;
+	if (Group) { O.Tag = Group; }
+	return O;
+}
+
+inline FEffectOp IgnoreAttribute(EOpTarget Target, const TCHAR* Attr, float Ratio,
+	EDamageFilter Filter = EDamageFilter::All)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::IgnoreAttribute;
+	O.Target = Target;
+	O.Tag = Attr;
+	O.Magnitude = Ratio;
+	O.Filter = Filter;
+	return O;
+}
+
+/** `Which`：`AttackRange` 攻击距离 / `SkillRange` 战法距离 */
+inline FEffectOp ModifyRange(EOpTarget Target, int32 Delta, const TCHAR* Which)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ModifyRange;
+	O.Target = Target;
+	O.Tag = Which;
+	O.Magnitude = (float)Delta;
+	O.Source = EMagnitudeSource::Literal;
+	return O;
+}
+
+/** `Kind`：`BasicAttack` 多打一次普攻 / `FullTurn` 整个行动再来一次 */
+inline FEffectOp ExtraAction(EOpTarget Target, int32 Times, const TCHAR* Kind)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::ExtraAction;
+	O.Target = Target;
+	O.Tag = Kind;
+	O.Count = Times;
+	return O;
+}
+
+/** `Pool`：`Self` 本战法 / `RandomActiveOnField` 场上随机一条主动战法 */
+inline FEffectOp Recast(EOpTarget Target, const TCHAR* Pool,
+	uint16 Flags = EOpFlags::None)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::Recast;
+	O.Target = Target;
+	O.Tag = Pool;
+	O.Flags = Flags;
+	return O;
+}
+
+/** ⚠️ `Event` 传 `(uint8)EBattleEvent::X` —— ⭐ 存 uint8 是为了不让本层依赖 `World/` */
+inline FEffectOp Trigger(EOpTarget Target, uint8 Event, TArray<FEffectOp> SubOps,
+	ETriggerCountUnit Unit = ETriggerCountUnit::PerDamageEvent)
+{
+	FEffectOp O;
+	O.Verb = EEffectVerb::AddTrigger;
+	O.Target = Target;
+	O.ListenEvent = Event;
+	O.SubOps = MoveTemp(SubOps);
+	O.CountUnit = Unit;
+	return O;
+}
+
+/** ⭐ 加位标志 —— ⚠️ 传值返回，可以套在构造器外面 */
+inline FEffectOp Flag(FEffectOp Op, uint16 Flags)
+{
+	Op.Flags |= Flags;
+	return Op;
+}
+
+/** ⭐ 挂条件 —— ⚠️ 最多两个，**与**关系；第三个会被丢掉 */
+inline FEffectOp If(FEffectOp Op, EOpCondition Kind, float Value = 0.0f,
+	const TCHAR* Tag = nullptr, bool bNegate = false)
+{
+	FOpCondition* Slot = !Op.Cond[0].IsSet() ? &Op.Cond[0]
+		: (!Op.Cond[1].IsSet() ? &Op.Cond[1] : nullptr);
+	if (Slot)
+	{
+		Slot->Kind = Kind;
+		Slot->Value = Value;
+		Slot->bNegate = bNegate;
+		if (Tag) { Slot->Tag = Tag; }
+	}
+	return Op;
+}
+
+/** ⭐ 挂增长 */
+inline FEffectOp Grow(FEffectOp Op, EValueGrowth Kind, float Step,
+	int32 Every = 1, EGrowthTarget What = EGrowthTarget::Magnitude)
+{
+	Op.Growth = Kind;
+	Op.GrowthStep = Step;
+	Op.GrowthEvery = Every;
+	Op.GrowthTarget = What;
+	return Op;
+}
+
+/** ⭐ 挂「按兵力比例增长」—— ⚠️ 档距是小数，走 `GrowthRatioStep` */
+inline FEffectOp GrowByTroops(FEffectOp Op, float RatioStep, float Step, int32 MaxStacks)
+{
+	Op.Growth = EValueGrowth::PerTroopsLostStep;
+	Op.GrowthRatioStep = RatioStep;
+	Op.GrowthStep = Step;
+	Op.MaxStacks = MaxStacks;
+	return Op;
+}
+
+/** ⭐ 挂叠加上限 */
+inline FEffectOp Stacks(FEffectOp Op, int32 Max)
+{
+	Op.MaxStacks = Max;
+	return Op;
+}
+
+} // namespace XWOps

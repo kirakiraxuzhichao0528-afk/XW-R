@@ -1,0 +1,102 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Movement/MovementRules.h"
+
+namespace XWMovement
+{
+
+float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
+{
+	// ⭐⭐ **飞行**（M6.5，用户定：无视地形消耗 + 能跨水域）——
+	//    ⚠️ 它绕开下面所有的地形规则，所以放在最前面。
+	//    ⭐ 天使长出翅膀就飞得起来（`Rank >= Angel`）。
+	//
+	//    ⚠️ 山脉也放行 —— 那一条是推的不是明说的，见 `bFlying` 的注释。
+	if (Params.bFlying)
+	{
+		// ⭐ 道路对飞行没有意义 —— 它压根没沾地
+		return Params.FlatCost;
+	}
+
+	// 山脉：不可通行。设计文档 L0-2 把山脉定为"不可通行但给相邻加成"
+	if (Tile.Elevation == EElevationType::Mountains)
+	{
+		return XW_ImpassableCost;
+	}
+
+	// 水域：M1 只有陆上活动
+	if (Tile.IsWater() && !Params.bWaterPassable)
+	{
+		return XW_ImpassableCost;
+	}
+
+	// 起伏定基础消耗
+	float Cost = (Tile.Elevation == EElevationType::Hills)
+		? Params.HillsCost
+		: Params.FlatCost;
+
+	// 地貌：⚠️ **取最大值，不与起伏相加**（文明6 的规则，2026-09-10 修正）
+	switch (Tile.Feature)
+	{
+	case EFeatureType::Forest:     Cost = FMath::Max(Cost, Params.ForestCost);     break;
+	case EFeatureType::Rainforest: Cost = FMath::Max(Cost, Params.RainforestCost); break;
+	case EFeatureType::Marsh:      Cost = FMath::Max(Cost, Params.MarshCost);      break;
+	default: break;
+	}
+
+	// ⭐ 道路（M5.3）—— 商人往返踩出来的。
+	//
+	// ⚠️ 是**覆盖**不是打折：文明6 里道路给的是固定的低消耗。
+	//    打折的话"在山里修路"会比"在平地修路"省得多，反了。
+	if (Tile.bHasRoad != 0)
+	{
+		Cost = FMath::Min(Cost, Params.RoadCost);
+	}
+
+	return Cost;
+}
+
+bool IsPassable(const FTile& Tile, const FMovementCostParams& Params)
+{
+	return GetEnterCost(Tile, Params) > 0.0f;
+}
+
+float GetStepCost(const FTile& From, const FTile& To,
+	EHexDirection Direction, const FMovementCostParams& Params)
+{
+	const float EnterCost = GetEnterCost(To, Params);
+	if (EnterCost <= 0.0f)
+	{
+		return XW_ImpassableCost;
+	}
+
+	float Cost = EnterCost;
+
+	// ⭐ 飞行不渡河 —— ⚠️ 它压根没沾地
+	if (Params.bFlying)
+	{
+		return Cost;
+	}
+
+	// 渡河：河流挂在两格之间的那条**边**上。
+	// 因为 M0.2 定的约定是两侧同写，所以查自己这一侧就够了，不用问邻居。
+	if (From.HasRiverOnEdge(Direction))
+	{
+		// ⭐⭐ **两头都有路才算沿路渡河**（2026-09-11）。
+		//
+		// ⚠️ 只看一头的话，「从路上跳进河对岸的荒地」也会享受到桥 ——
+		//    ⭐ 而桥是架在**两段路之间**的，一头没路就没有桥。
+		if (From.bHasRoad != 0 && To.bHasRoad != 0)
+		{
+			// ⚠️ 沿路渡河是**总消耗**，不是在 EnterCost 上再加 ——
+			//    ⭐ 文明6 的道路给的是固定消耗，桥同理。
+			return Params.RoadRiverCrossingCost;
+		}
+
+		Cost += Params.RiverCrossingExtraCost;
+	}
+
+	return Cost;
+}
+
+} // namespace XWMovement

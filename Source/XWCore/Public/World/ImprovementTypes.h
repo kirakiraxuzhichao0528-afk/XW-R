@@ -1,0 +1,138 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/XWId.h"
+#include "World/TileTypes.h"
+#include "World/YieldTypes.h"
+
+/**
+ * ============================================================================
+ * 改良设施（M5.2）
+ * ============================================================================
+ *
+ * 【⚠️ 它和区域/建筑是完全不同的东西】
+ *
+ *                     区域 / 建筑            改良设施
+ *     谁来建          城市的生产队列         ⭐ **一个人走过去，花几回合**
+ *     占区域名额吗    占                     **不占**
+ *     城外能建吗      不能                   能（领土内即可）
+ *     打断了会怎样    进度留在队列里         ⚠️ **人走了就停**
+ *
+ *   ⭐ 于是改良设施是**第二个真正用到「人要走过去」的系统**
+ *      （第一个是 M5.1 的采集）。
+ *      M1 的移动、M5.1 的采集、M5.2 的建造、M5.3 的商队，
+ *      是同一条链上的四节。
+ *
+ * 【⚠️ 没有建造者单位】（L2-6）
+ *   派一个市民出去建农场 = 这座城**少一个人干活**好几回合，
+ *   而且他在城外**会被杀**。这是真实的取舍，
+ *   不是文明6 那种"造个建造者消耗掉"。
+ *
+ * 【⭐ 谁能建：文明级解锁】（2026-09-01 用户修订）
+ *   通用技能挂在树上，解锁之后**所有人**都会 ——
+ *   ⚠️ 所以这里不查"这个人会不会"，只查"这个文明研出来没有"。
+ *
+ * 【⚠️⚠️ 数值是文明6 真数据，2026-09-01 查证过】
+ *   ⭐ 查证时抓到进步树里一个错：**农场在文明6 里不需要任何科技**，
+ *      灌溉解锁的是**种植园**。原先写成了灌溉解锁农场。
+ * ============================================================================
+ */
+
+/** 一种改良设施 */
+struct FImprovementDef
+{
+	FName Id;
+	FString DisplayName;
+
+	/**
+	 * ⭐ 它给这块地加多少产出。
+	 * ⚠️ 这是**改良本身**的产出，与"资源因改良而给全额"是两回事。
+	 */
+	FYields Yields;
+
+	/** 提供的住房。⚠️ 文明6 里多数改良给 +0.5 */
+	float Housing = 0.0f;
+
+	/** 建它要几回合。⏳ 占位数值 */
+	int32 BuildTurns = 4;
+
+	/** 允许的基础地形。空 = 不限 */
+	TArray<ETerrainType> AllowedTerrains;
+
+	/** 允许的地貌。空 = 不限 */
+	TArray<EFeatureType> AllowedFeatures;
+
+	/** 允许的起伏。空 = 不限 */
+	TArray<EElevationType> AllowedElevations;
+
+	/**
+	 * ⭐ 无视 `AllowedTerrains` 的地貌 —— 有这个地貌就不再看底下是什么地形。
+	 *
+	 * ⚠️ 为泛滥平原而设（2026-09-11 查证）：文明6 的农场能建在**任何**泛滥平原上，
+	 *    而我们的泛滥平原会铺到沙漠上（`HydrologyPass`），
+	 *    光靠 `AllowedTerrains = {草原, 平原}` 会把沙漠泛滥平原挡在外面。
+	 */
+	TArray<EFeatureType> TerrainOverrideFeatures;
+
+	/**
+	 * ⚠️⚠️ 只能建在**配得上的资源**上（2026-09-11 补）。
+	 *
+	 * ⭐ 文明6 里采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井都是这一类。
+	 * ⚠️ 缺这一条之前它们的三个 Allowed 列表全是空的 = 不限地形，
+	 *    于是 `SuggestImprovement` 的兜底循环会给一块空沙漠推荐**采石场**。
+	 */
+	bool bRequiresResource = false;
+
+	/**
+	 * ⭐ 这种改良"配"哪些资源 —— 配上了，资源才给全额产出与战略存量。
+	 *
+	 * ⚠️ 空 = 不配任何资源（比如建在空地上的农场）。
+	 */
+	TArray<FName> ImprovedResources;
+
+	bool MatchesTerrain(ETerrainType Terrain, EFeatureType Feature,
+		EElevationType Elevation) const
+	{
+		// ⭐ 泛滥平原一类的地貌自带通行证，底下是沙漠也照建
+		const bool bOverridden = TerrainOverrideFeatures.Contains(Feature);
+
+		if (!bOverridden
+			&& AllowedTerrains.Num() > 0 && !AllowedTerrains.Contains(Terrain))
+		{
+			return false;
+		}
+		if (AllowedFeatures.Num() > 0 && !AllowedFeatures.Contains(Feature))
+		{
+			return false;
+		}
+		if (AllowedElevations.Num() > 0 && !AllowedElevations.Contains(Elevation))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	bool Improves(FName ResourceName) const
+	{
+		return ImprovedResources.Contains(ResourceName);
+	}
+};
+
+
+namespace XWImprovements
+{
+	/** ⭐ 改良设施内容表。数值是文明6 真数据（2026-09-01 查证） */
+	XWCORE_API const TArray<FImprovementDef>& GetAll();
+
+	XWCORE_API const FImprovementDef* Find(FImprovementId Id);
+	XWCORE_API const FImprovementDef* Find(FName Name);
+	XWCORE_API FImprovementId FindId(FName Name);
+
+	/**
+	 * ⭐ 这块地上的资源，该由哪种改良来配。
+	 * @return 找不到时返回无效 id（这资源没有对应的改良）
+	 */
+	XWCORE_API FName FindImprovementForResource(FName ResourceName);
+}

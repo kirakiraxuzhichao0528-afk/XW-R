@@ -1,0 +1,155 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/DistrictTypes.h"
+
+class FDistrictRegistry;
+class FHexGrid;
+class FWorldMap;
+
+/**
+ * ============================================================================
+ * 区域的相邻加成 —— 严格照文明6
+ * ============================================================================
+ *
+ * 【⭐ 文明6 的每一条相邻规则都是同一个形状】
+ *
+ *       每邻接 N 个【某种东西】  →  +X 【某种产出】
+ *
+ *   所以数据结构就照这个形状来，而不是给每种区域写一个 switch。
+ *   改平衡和加新区域都只是改表，不动代码 ——
+ *   与占位资源表、占位产出表同一套做法。
+ *
+ * 【⚠️ 相邻只算第 1 环的 6 格】
+ *   这是文明6 的规则。别顺手扩大到 2 环 —— 那会让所有数值失去意义。
+ *
+ * 【⚠️ 「每 2 个」是向下取整】
+ *   3 个邻接区域给 +1，不是 +1.5。文明6 就是这么算的，
+ *   而浮点累加很容易在这里悄悄给出 1.5。
+ *
+ * 【⏳ 有些相邻源现在还不存在】
+ *   自然奇观、地热裂缝、奇观、海洋资源、矿场/采石场 ——
+ *   地图生成里都还没有。这些规则**先写进表但不生效**（计数恒为 0），
+ *   等 M6 补上自然奇观、M5.2 补上改良设施之后自动开始工作。
+ *
+ *   ⭐ 数据驱动的好处正在这里：内容补齐时不用回头改代码。
+ * ============================================================================
+ */
+
+/** 相邻加成的来源 */
+enum class EAdjacencySource : uint8
+{
+	/** 邻接的山脉 */
+	Mountain = 0,
+
+	/** 邻接的森林 */
+	Woods,
+
+	/** 邻接的雨林 */
+	Rainforest,
+
+	/** 邻接的礁石 */
+	Reef,
+
+	/**
+	 * ⚠️ 河流是**这个区域自己那一格临不临河**，不是数邻居。
+	 *    计数结果只会是 0 或 1。
+	 */
+	River,
+
+	/** 邻接的任意区域（含城市中心） */
+	AnyDistrict,
+
+	/** 邻接的城市中心 */
+	CityCenterDistrict,
+
+	/** 邻接的港口 */
+	HarborDistrict,
+
+	/** 邻接的水利设施区域（水渠 / 堤坝 / 运河）—— 工业区吃这个 */
+	WaterInfrastructureDistrict,
+
+	// --- ⏳ 以下相邻源在当前地图里还不存在，计数恒为 0 ---
+
+	/** ⏳ 自然奇观（M6 才有） */
+	NaturalWonder,
+
+	/** ⏳ 地热裂缝（地图生成里还没有） */
+	GeothermalFissure,
+
+	/** ⏳ 奇观（M3.4 的建造队列之后才有） */
+	Wonder,
+
+	/** ⏳ 海洋资源（资源表还是占位的） */
+	SeaResource,
+
+	/** ⏳ 矿场或采石场（改良设施在 M5.2） */
+	MineOrQuarry,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetAdjacencySourceName(EAdjacencySource Source);
+
+/** 这种相邻源当前有没有内容支撑。false 的会被跳过，且面板上应当标注 */
+XWCORE_API bool IsAdjacencySourceImplemented(EAdjacencySource Source);
+
+
+/** 一条相邻规则：每 PerCount 个 Source → +Amount 的 Yield */
+struct FAdjacencyRule
+{
+	EAdjacencySource Source = EAdjacencySource::Mountain;
+	EYieldType Yield = EYieldType::Food;
+	float Amount = 1.0f;
+
+	/** 每几个算一次。⚠️ 向下取整 —— 3 个「每2个+1」的源给 +1，不是 +1.5 */
+	int32 PerCount = 1;
+
+	FAdjacencyRule() = default;
+	FAdjacencyRule(EAdjacencySource InSource, EYieldType InYield,
+		float InAmount, int32 InPerCount = 1)
+		: Source(InSource), Yield(InYield), Amount(InAmount), PerCount(InPerCount) {}
+};
+
+
+/** 一条规则算出来的明细 —— ⭐ 面板要能展开看「这 +3 是从哪来的」 */
+struct FAdjacencyBreakdownEntry
+{
+	EAdjacencySource Source = EAdjacencySource::Mountain;
+	EYieldType Yield = EYieldType::Food;
+
+	/** 数到了几个源 */
+	int32 Count = 0;
+
+	/** 实际加了多少 */
+	float Amount = 0.0f;
+};
+
+
+namespace XWAdjacency
+{
+	/** 某种区域的相邻规则表 —— 照文明6 */
+	XWCORE_API TArrayView<const FAdjacencyRule> GetRules(EDistrictType Type);
+
+	/**
+	 * 数一数这个区域周围有几个某种相邻源。
+	 *
+	 * ⚠️ 只看第 1 环。⏳ 未实现的源恒返回 0。
+	 */
+	XWCORE_API int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts);
+
+	/**
+	 * 算出一个区域的相邻加成。
+	 *
+	 * ⚠️ 这是**全量重算**，不走缓存。缓存由 FDistrictRegistry 管。
+	 *    测试会拿它与缓存值对照 —— 两者必须永远一致。
+	 *
+	 * @param OutBreakdown 可空。非空时填入逐条明细，供面板展开
+	 */
+	XWCORE_API FYields Compute(const FDistrict& District,
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts,
+		TArray<FAdjacencyBreakdownEntry>* OutBreakdown = nullptr);
+}

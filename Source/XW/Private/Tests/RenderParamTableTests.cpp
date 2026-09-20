@@ -1,0 +1,91 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Misc/AutomationTest.h"
+
+#include "Render/XWMapRenderer.h"
+#include "Render/XWRenderParamTable.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+/**
+ * ============================================================================
+ * 3D 地图美术参数表（MF.5 开局向导第三页）
+ * ============================================================================
+ *
+ * 1. FXWRenderSettings 的默认值 == AXWMapRenderer 类默认值（两边各写了一份，漂了就红）
+ * 2. 参数表正好 24 项（用户定 A：只放美术向参数）
+ * 3. 每项读写往返，且只改到自己
+ * ============================================================================
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FXWRenderParamTableTest,
+	"XW.Render.ParamTable",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
+{
+	const FXWRenderSettings Defaults;
+
+	TestTrue(TEXT("FXWRenderSettings 默认值与 AXWMapRenderer 类默认值一致"),
+		FXWRenderSettings::FromRenderer(*GetDefault<AXWMapRenderer>()) == Defaults);
+
+	TestEqual(TEXT("用户定的两个默认：水深 500"), Defaults.SeaBedDepth, 500.0f);
+	TestEqual(TEXT("用户定的两个默认：云 0"), Defaults.CloudSparsity, 0);
+
+	TestEqual(TEXT("美术参数正好 24 项"), XWRenderParams::CountEntries(), 24);
+
+	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
+	TestEqual(TEXT("4 组：起伏 / 水域 / 装饰 / 地块"), Groups.Num(), 4);
+
+	TSet<FString> Labels;
+	for (const FXWRenderParamGroup& Group : Groups)
+	{
+		for (const FXWRenderParamEntry& Entry : Group.Entries)
+		{
+			const FString Label = Entry.Label.ToString();
+			TestFalse(*FString::Printf(TEXT("参数名不重复：%s"), *Label), Labels.Contains(Label));
+			Labels.Add(Label);
+
+			const float DefaultValue = Entry.Get(Defaults);
+			TestTrue(*FString::Printf(TEXT("%s：默认值 %.3f 在 [%.3f, %.3f] 内"), *Label, DefaultValue, Entry.Min, Entry.Max),
+				DefaultValue >= Entry.Min - KINDA_SMALL_NUMBER && DefaultValue <= Entry.Max + KINDA_SMALL_NUMBER);
+
+			if (Entry.Kind == EXWRenderParamKind::Enum)
+			{
+				TestEqual(*FString::Printf(TEXT("%s：选项数 = Max + 1"), *Label), Entry.Options.Num(), FMath::RoundToInt(Entry.Max) + 1);
+			}
+
+			// 写一个与默认不同的合法值
+			float Target = 0.0f;
+			switch (Entry.Kind)
+			{
+			case EXWRenderParamKind::Bool:  Target = DefaultValue > 0.5f ? 0.0f : 1.0f; break;
+			case EXWRenderParamKind::Enum:
+			case EXWRenderParamKind::Int:   Target = FMath::IsNearlyEqual(DefaultValue, Entry.Max) ? Entry.Min : Entry.Max; break;
+			default:                        Target = FMath::Lerp(Entry.Min, Entry.Max, 0.37f); break;
+			}
+
+			FXWRenderSettings Probe = Defaults;
+			Entry.Set(Probe, Target);
+			TestTrue(*FString::Printf(TEXT("%s：写 %.3f 读回一致"), *Label, Target),
+				FMath::IsNearlyEqual(Entry.Get(Probe), Target, 1e-3f));
+
+			int32 OthersChanged = 0;
+			for (const FXWRenderParamGroup& OtherGroup : Groups)
+			{
+				for (const FXWRenderParamEntry& Other : OtherGroup.Entries)
+				{
+					if (&Other != &Entry && !FMath::IsNearlyEqual(Other.Get(Probe), Other.Get(Defaults)))
+					{
+						++OthersChanged;
+					}
+				}
+			}
+			TestEqual(*FString::Printf(TEXT("%s：只改到自己"), *Label), OthersChanged, 0);
+		}
+	}
+
+	return true;
+}
+
+#endif

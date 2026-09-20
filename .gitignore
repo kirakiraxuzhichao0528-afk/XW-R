@@ -1,0 +1,23 @@
+# ── UE 生成 / 缓存产物 ──
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+
+# ── 会话 / 构建临时产物 ──
+.intro-build/
+.proposal-build/
+output/
+__pycache__/
+tmp_*.txt
+
+# ── 独立 Git 仓库（team-workbench 由 Codex 维护）──
+team-workbench/
+
+# ── 原始素材与第三方素材包（体积大、可再获取）──
+RawAssets/
+Procedural Cube World-程序化方块世界/
+kaykit-voxel-lab/

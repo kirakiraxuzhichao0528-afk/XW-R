@@ -1,0 +1,329 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Game/XWSaveFile.h"
+
+#include "Dom/JsonObject.h"
+#include "GeneralProjectSettings.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+#include "Serialization/MemoryReader.h"
+#include "Serialization/MemoryWriter.h"
+
+#include "Game/XWNewGameConfigIO.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	int32 CountCivilizations(const FXWWorld& World)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		return Civs.Num();
+	}
+
+	FString BuildSummaryJson(const FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name)
+	{
+		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+		if (!Name.IsEmpty())
+		{
+			Root->SetStringField(TEXT("Name"), Name.Left(XWSaveFile::MaxNameLength));
+		}
+		Root->SetNumberField(TEXT("Turn"), World.GetCurrentTurn());
+		Root->SetNumberField(TEXT("Civilizations"), CountCivilizations(World));
+		Root->SetStringField(TEXT("SavedAt"), FDateTime::Now().ToIso8601());
+
+		const UGeneralProjectSettings* Project = GetDefault<UGeneralProjectSettings>();
+		Root->SetStringField(TEXT("GameVersion"), Project ? Project->ProjectVersion : FString());
+
+		Root->SetObjectField(TEXT("Config"), XWNewGameConfigIO::ToJson(Config));
+
+		FString Text;
+		const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
+		FJsonSerializer::Serialize(Root, Writer);
+		return Text;
+	}
+
+	bool ParseSummaryJson(const FString& Text, FXWSaveSummary& Out)
+	{
+		TSharedPtr<FJsonObject> Root;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+		{
+			return false;
+		}
+
+		Root->TryGetStringField(TEXT("Name"), Out.Name);
+		Root->TryGetNumberField(TEXT("Turn"), Out.Turn);
+		Root->TryGetNumberField(TEXT("Civilizations"), Out.CivilizationCount);
+		Root->TryGetStringField(TEXT("GameVersion"), Out.GameVersion);
+
+		FString SavedAt;
+		if (Root->TryGetStringField(TEXT("SavedAt"), SavedAt))
+		{
+			FDateTime::ParseIso8601(*SavedAt, Out.SavedAt);
+		}
+
+		Out.Config = FXWNewGameConfig();
+		const TSharedPtr<FJsonObject>* Config = nullptr;
+		if (Root->TryGetObjectField(TEXT("Config"), Config) && Config)
+		{
+			XWNewGameConfigIO::FromJson(**Config, Out.Config);
+		}
+		return true;
+	}
+
+	/**
+	 * 读文件头 + 摘要，并偷看世界状态开头的版本号与规则指纹。
+	 * @return 摘要读出来了；能不能读档看 OutSummary.Compat。Reader 停在世界数据的起点
+	 */
+	bool ReadHeader(FArchive& Reader, const FString& Path, FXWSaveSummary& OutSummary)
+	{
+		OutSummary.Path = Path;
+		OutSummary.SlotName = FPaths::GetBaseFilename(Path);
+		OutSummary.Compat = EXWSaveCompat::Corrupt;
+
+		uint32 FileMagic = 0;
+		int32 Version = 0;
+		Reader << FileMagic << Version;
+
+		if (Reader.IsError() || FileMagic != XWSaveFile::Magic)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XWSave] 不是本游戏的存档：%s"), *Path);
+			return false;
+		}
+		if (Version != XWSaveFile::FileVersion)
+		{
+			// ⚠️ 版本不同，后面的布局就不可信，摘要也不读
+			UE_LOG(LogTemp, Warning, TEXT("[XWSave] 存档文件版本 %d ≠ %d：%s"), Version, XWSaveFile::FileVersion, *Path);
+			OutSummary.Compat = EXWSaveCompat::FileVersion;
+			return false;
+		}
+
+		FString SummaryText;
+		Reader << SummaryText;
+		if (Reader.IsError() || !ParseSummaryJson(SummaryText, OutSummary))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XWSave] 存档摘要损坏：%s"), *Path);
+			return false;
+		}
+
+		// ⭐ 偷看世界状态的头（FXWWorld::SerializeState 先写版本号、再写规则指纹），看完退回原位
+		const int64 WorldStart = Reader.Tell();
+		int32 StateVersion = 0;
+		uint32 Fingerprint = 0;
+		Reader << StateVersion << Fingerprint;
+		const bool bHeaderOk = !Reader.IsError();
+		Reader.Seek(WorldStart);
+
+		if (!bHeaderOk)
+		{
+			OutSummary.Compat = EXWSaveCompat::Corrupt;
+		}
+		else if (StateVersion != FXWWorld::SaveStateVersion)
+		{
+			OutSummary.Compat = EXWSaveCompat::StateVersion;
+		}
+		else if (Fingerprint != FXWWorld::GetRuleParamsFingerprint())
+		{
+			OutSummary.Compat = EXWSaveCompat::RuleParams;
+		}
+		else
+		{
+			OutSummary.Compat = EXWSaveCompat::Ok;
+		}
+		return true;
+	}
+}
+
+FString XWSaveFile::GetSaveDirectory()
+{
+	return FPaths::ProjectSavedDir() / TEXT("XW") / TEXT("Saves");
+}
+
+FString XWSaveFile::GetSlotPath(const FString& SlotName)
+{
+	return GetSaveDirectory() / (SlotName + TEXT(".xwsave"));
+}
+
+FString XWSaveFile::GetAutosaveSlotName(int32 Turn)
+{
+	return FString::Printf(TEXT("%s%04d"), AutosavePrefix, Turn);
+}
+
+FString XWSaveFile::MakeManualSlotName()
+{
+	// 秒级时间戳；同一秒连存两次时加序号，不覆盖
+	const FString Base = ManualPrefix + FDateTime::Now().ToString(TEXT("%Y%m%d_%H%M%S"));
+	FString Slot = Base;
+	for (int32 i = 2; IFileManager::Get().FileExists(*GetSlotPath(Slot)); ++i)
+	{
+		Slot = FString::Printf(TEXT("%s_%d"), *Base, i);
+	}
+	return Slot;
+}
+
+bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name)
+{
+	const double T0 = FPlatformTime::Seconds();
+
+	TArray<uint8> Bytes;
+	FMemoryWriter Writer(Bytes);
+
+	uint32 FileMagic = Magic;
+	int32 Version = FileVersion;
+	FString SummaryText = BuildSummaryJson(World, Config, Name);
+	Writer << FileMagic << Version << SummaryText;
+
+	if (!World.SerializeState(Writer))
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态写入失败"));
+		return false;
+	}
+
+	const bool bOk = FFileHelper::SaveArrayToFile(Bytes, *Path);
+	UE_LOG(LogTemp, Log, TEXT("[XWSave] 存档 %s：第 %d 回合，%d 字节，%.0f ms（%s）"),
+		*Path, World.GetCurrentTurn(), Bytes.Num(), (FPlatformTime::Seconds() - T0) * 1000.0, bOk ? TEXT("成功") : TEXT("失败"));
+	return bOk;
+}
+
+bool XWSaveFile::Load(const FString& Path, FXWWorld& OutWorld, FXWSaveSummary& OutSummary)
+{
+	const double T0 = FPlatformTime::Seconds();
+
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XWSave] 找不到存档：%s"), *Path);
+		return false;
+	}
+
+	FMemoryReader Reader(Bytes);
+	if (!ReadHeader(Reader, Path, OutSummary) || !OutSummary.IsLoadable())
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XWSave] 拒绝读档（%s）：%s"), *GetCompatText(OutSummary.Compat).ToString(), *Path);
+		return false;
+	}
+
+	if (!OutWorld.SerializeState(Reader))
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态读取失败：%s"), *Path);
+		return false;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("[XWSave] 读档 %s：第 %d 回合，%.0f ms"),
+		*Path, OutWorld.GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
+	return true;
+}
+
+bool XWSaveFile::ReadSummary(const FString& Path, FXWSaveSummary& OutSummary)
+{
+	// ⚠️ 只读文件头：摘要在世界数据之前，打开归档读到摘要就停
+	TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*Path));
+	if (!Reader)
+	{
+		return false;
+	}
+	return ReadHeader(*Reader, Path, OutSummary);
+}
+
+void XWSaveFile::ListSaves(TArray<FXWSaveSummary>& OutSaves, const FString& SlotPrefix)
+{
+	OutSaves.Reset();
+
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *(GetSaveDirectory() / (SlotPrefix + TEXT("*.xwsave"))), true, false);
+
+	for (const FString& File : Files)
+	{
+		const FString Path = GetSaveDirectory() / File;
+		FXWSaveSummary Summary;
+		if (!ReadSummary(Path, Summary))
+		{
+			// 读不出摘要也列出来（可以删），时间用文件修改时间
+			Summary.Path = Path;
+			Summary.SlotName = FPaths::GetBaseFilename(Path);
+			Summary.SavedAt = IFileManager::Get().GetTimeStamp(*Path);
+		}
+		OutSaves.Add(MoveTemp(Summary));
+	}
+
+	OutSaves.Sort([](const FXWSaveSummary& A, const FXWSaveSummary& B) { return A.SavedAt > B.SavedAt; });
+}
+
+bool XWSaveFile::FindLatestLoadable(FXWSaveSummary& OutSummary)
+{
+	TArray<FXWSaveSummary> Saves;
+	ListSaves(Saves);
+	for (FXWSaveSummary& Summary : Saves)
+	{
+		if (Summary.IsLoadable())
+		{
+			OutSummary = MoveTemp(Summary);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool XWSaveFile::DeleteSave(const FString& Path)
+{
+	const bool bOk = IFileManager::Get().Delete(*Path, false, true, true);
+	UE_LOG(LogTemp, Log, TEXT("[XWSave] 删除存档 %s（%s）"), *Path, bOk ? TEXT("成功") : TEXT("失败"));
+	return bOk;
+}
+
+void XWSaveFile::PruneAutosaves(int32 KeepCount)
+{
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *(GetSaveDirectory() / (FString(AutosavePrefix) + TEXT("*.xwsave"))), true, false);
+
+	TArray<TPair<FDateTime, FString>> Stamped;
+	for (const FString& File : Files)
+	{
+		const FString Path = GetSaveDirectory() / File;
+		Stamped.Emplace(IFileManager::Get().GetTimeStamp(*Path), Path);
+	}
+	Stamped.Sort([](const TPair<FDateTime, FString>& A, const TPair<FDateTime, FString>& B) { return A.Key > B.Key; });
+
+	for (int32 i = FMath::Max(KeepCount, 1); i < Stamped.Num(); ++i)
+	{
+		DeleteSave(Stamped[i].Value);
+	}
+}
+
+#define LOCTEXT_NAMESPACE "XWSaveFile"
+
+FText XWSaveFile::GetDisplayName(const FXWSaveSummary& Summary)
+{
+	if (!Summary.Name.IsEmpty())
+	{
+		return FText::FromString(Summary.Name);
+	}
+	if (Summary.SlotName == QuickSlot)
+	{
+		return LOCTEXT("Quick", "快速存档");
+	}
+	if (Summary.SlotName.StartsWith(AutosavePrefix))
+	{
+		return LOCTEXT("Auto", "自动存档");
+	}
+	return FText::FromString(Summary.SlotName);
+}
+
+FText XWSaveFile::GetCompatText(EXWSaveCompat Compat)
+{
+	switch (Compat)
+	{
+	case EXWSaveCompat::Ok:           return FText::GetEmpty();
+	case EXWSaveCompat::FileVersion:  return LOCTEXT("FileVersion", "存档文件格式已变");
+	case EXWSaveCompat::StateVersion: return LOCTEXT("StateVersion", "存档格式已变");
+	case EXWSaveCompat::RuleParams:   return LOCTEXT("RuleParams", "规则结构已变");
+	default:                          return LOCTEXT("Corrupt", "存档已损坏");
+	}
+}
+
+#undef LOCTEXT_NAMESPACE

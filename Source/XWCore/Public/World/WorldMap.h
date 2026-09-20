@@ -1,0 +1,171 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Hex/HexGrid.h"
+#include "World/TileTypes.h"
+
+class FWorldMap;
+
+/**
+ * 地块变更通知。
+ * @param TileIndex  变更的格子
+ * @param Changes    变更的类型（位标志，可能是多种变更的合并）
+ */
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnTileChanged, int32 /*TileIndex*/, ETileChangeFlags /*Changes*/);
+
+
+/**
+ * ============================================================================
+ * FWorldMap  —— 世界地图
+ * ============================================================================
+ *
+ * 网格拓扑（FHexGrid）+ 地块内容（TArray<FTile>）+ 变更广播。
+ *
+ * 【为什么写入必须走 Setter】
+ *   设计文档架构原则 1：**地图是活的**。地形会被神性改变、资源会被神明播撒、
+ *   神迹会后天诞生。所有依赖地块的缓存（区域相邻加成、AI 选址评估、寻路）
+ *   都必须能在地块变更时**局部失效重算**。
+ *
+ *   所以读取可以直接拿 const 引用，但**写入必须走 Setter**，由 Setter 发出变更通知。
+ *   Setter 会先比较新旧值，值没变就不广播 —— 避免无意义的缓存失效。
+ *
+ * 【批量修改】
+ *   地图生成会一次写光 4500 格，逐格广播是纯浪费。
+ *   用 FWorldMapBulkScope 把这段包起来：期间只累积脏标记，退出作用域时一次性广播。
+ *   作用域可嵌套（内层退出不触发，只有最外层退出才广播）。
+ * ============================================================================
+ */
+class XWCORE_API FWorldMap
+{
+public:
+	FWorldMap() = default;
+
+	/** 按尺寸初始化，所有格子重置为默认值（大洋 / 平地 / 无地貌） */
+	void Initialize(int32 InWidth, int32 InHeight);
+
+	/** 是否已初始化 */
+	bool IsValid() const { return Grid.IsValid() && Tiles.Num() == Grid.GetTileCount(); }
+
+	// --- 拓扑 -------------------------------------------------------------
+
+	const FHexGrid& GetGrid() const { return Grid; }
+	int32 GetTileCount() const { return Tiles.Num(); }
+
+	// --- 读取 -------------------------------------------------------------
+
+	const FTile& GetTile(int32 TileIndex) const
+	{
+		check(Grid.IsValidIndex(TileIndex));
+		return Tiles[TileIndex];
+	}
+
+	/** 只读访问全部地块。用于批量扫描（渲染、统计、AI）。 */
+	TConstArrayView<FTile> GetTiles() const { return Tiles; }
+
+	// --- 写入（全部会发出变更通知） ---------------------------------------
+
+	void SetTerrain(int32 TileIndex, ETerrainType NewTerrain);
+	void SetElevation(int32 TileIndex, EElevationType NewElevation);
+	void SetFeature(int32 TileIndex, EFeatureType NewFeature);
+	void SetResource(int32 TileIndex, FResourceId NewResource);
+	void SetImprovement(int32 TileIndex, FImprovementId NewImprovement);
+
+	/** ⭐ 铺路 / 拆路（M5.3）。道路是商人往返踩出来的副产品 */
+	void SetRoad(int32 TileIndex, bool bHasRoad);
+	void SetLandmark(int32 TileIndex, FLandmarkId NewLandmark);
+	void SetAppeal(int32 TileIndex, int8 NewAppeal);
+
+	/**
+	 * 在某条边上设置 / 清除河流。
+	 *
+	 * ⚠️ 一条边被两个格子共享，本函数会**同时写两侧**，
+	 *    这样读取时不必去问邻居，`FTile::HasRiverOnEdge()` 永远是局部的、正确的。
+	 *
+	 * 若该方向越出上下边界（无邻居），则只写本侧。
+	 */
+	void SetRiverOnEdge(int32 TileIndex, EHexDirection Direction, bool bHasRiver);
+
+	/** 该方向的边上是否有河 */
+	bool HasRiverOnEdge(int32 TileIndex, EHexDirection Direction) const
+	{
+		return GetTile(TileIndex).HasRiverOnEdge(Direction);
+	}
+
+	/**
+	 * 整格覆写。用于认知快照从真实地图同步。
+	 *
+	 * ⚠️ 走的是各字段的 Setter 路径，所以「值没变就不广播」的性质仍然成立 ——
+	 *    同步时绝大多数格子其实没有变化，逐格暴力广播会把下游缓存全部推倒重算。
+	 *
+	 * ⚠️ 河流直接按位掩码覆写，**不走 SetRiverOnEdge** ——
+	 *    那个接口会连带修改邻居，而这里是"照抄真相"，邻居自会各自同步。
+	 */
+	void CopyTileFrom(int32 TileIndex, const FTile& Source);
+
+	// --- 变更通知 ---------------------------------------------------------
+
+	/** 订阅地块变更。订阅者应自行按位标志过滤自己关心的变更类型。 */
+	FOnTileChanged& OnTileChanged() { return TileChangedDelegate; }
+
+	// --- 序列化 -----------------------------------------------------------
+
+	friend FArchive& operator<<(FArchive& Ar, FWorldMap& Map);
+
+private:
+	friend class FWorldMapBulkScope;
+
+	/** 记录一次变更：批量作用域内累积，否则立即广播 */
+	void MarkChanged(int32 TileIndex, ETileChangeFlags Changes);
+
+	void EnterBulk();
+	void ExitBulk();
+
+	FHexGrid Grid;
+	TArray<FTile> Tiles;
+
+	FOnTileChanged TileChangedDelegate;
+
+	// --- 批量修改的状态 ---
+	int32 BulkDepth = 0;
+
+	/** 与 Tiles 等长。批量期间累积每格的脏标记。 */
+	TArray<ETileChangeFlags> PendingFlags;
+
+	/** 批量期间被碰过的格子。用 PendingFlags 判空来保证不重复入列。 */
+	TArray<int32> PendingIndices;
+};
+
+
+/**
+ * 批量修改作用域（RAII）。
+ *
+ * 期间的所有变更只累积不广播，退出最外层作用域时按格子一次性广播合并后的标志。
+ * 地图生成、大范围地形改造都应该用它包起来。
+ *
+ *     {
+ *         FWorldMapBulkScope Scope(Map);
+ *         // ... 写 4500 格 ...
+ *     }   // ← 这里才广播
+ */
+class XWCORE_API FWorldMapBulkScope
+{
+public:
+	explicit FWorldMapBulkScope(FWorldMap& InMap)
+		: Map(InMap)
+	{
+		Map.EnterBulk();
+	}
+
+	~FWorldMapBulkScope()
+	{
+		Map.ExitBulk();
+	}
+
+	FWorldMapBulkScope(const FWorldMapBulkScope&) = delete;
+	FWorldMapBulkScope& operator=(const FWorldMapBulkScope&) = delete;
+
+private:
+	FWorldMap& Map;
+};

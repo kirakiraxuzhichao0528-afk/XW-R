@@ -1,0 +1,558 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/BattleEffects.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "World/XWWorld.h"
+#include "World/EffectExecutor.h"
+
+const TCHAR* GetBattleEventName(EBattleEvent Event)
+{
+	switch (Event)
+	{
+	case EBattleEvent::Setup:                return TEXT("布阵");
+	case EBattleEvent::PrepareRound:         return TEXT("准备回合");
+	case EBattleEvent::RoundBegin:           return TEXT("回合开始");
+	case EBattleEvent::ActorTurnBegin:       return TEXT("行动开始");
+	case EBattleEvent::ActiveSkillRolled:    return TEXT("主动战法判定");
+	case EBattleEvent::AttackDeclared:       return TEXT("宣告攻击");
+	case EBattleEvent::TargetSelected:       return TEXT("目标已选定");
+	case EBattleEvent::BeforeDamage:         return TEXT("伤害落下前");
+	case EBattleEvent::DamageApplied:        return TEXT("伤害已落下");
+	case EBattleEvent::AfterDamage:          return TEXT("伤害之后");
+	case EBattleEvent::BasicAttackCompleted: return TEXT("普攻完成");
+	case EBattleEvent::UnitBecameWounded:    return TEXT("有人倒下");
+	case EBattleEvent::StatusConsumed:       return TEXT("状态被消耗");
+	case EBattleEvent::PursuitAttempted:     return TEXT("试图发动追击");
+	case EBattleEvent::ActorTurnEnd:         return TEXT("行动结束");
+	case EBattleEvent::RoundEnd:             return TEXT("回合结束");
+	case EBattleEvent::BattleEnd:            return TEXT("战斗结束");
+	default:                                 return TEXT("未知节点");
+	}
+}
+
+const TCHAR* GetEffectCategoryName(EEffectCategory Category)
+{
+	switch (Category)
+	{
+	case EEffectCategory::AttributeModifier: return TEXT("属性修正");
+	case EEffectCategory::DamageModifier:    return TEXT("伤害修正");
+	case EEffectCategory::HealingModifier:   return TEXT("恢复修正");
+	case EEffectCategory::ActionRestriction: return TEXT("行动限制");
+	case EEffectCategory::TargetOverride:    return TEXT("目标干预");
+	case EEffectCategory::ExtraAction:       return TEXT("行动扩展");
+	case EEffectCategory::Trigger:           return TEXT("触发器");
+	case EEffectCategory::Periodic:          return TEXT("周期效果");
+	case EEffectCategory::Interceptor:       return TEXT("次数拦截");
+	case EEffectCategory::Immunity:          return TEXT("免疫");
+	case EEffectCategory::RuleOverride:      return TEXT("规则改变");
+	case EEffectCategory::Marker:            return TEXT("标记");
+	default:                                 return TEXT("未知类别");
+	}
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 施加：免疫 → 冲突 → 创建或更新
+// ---------------------------------------------------------------------------
+
+int32 FBattleEffects::Apply(FEffectInstance Effect)
+{
+	if (!Effect.Owner.IsSet()) { return INDEX_NONE; }
+
+	// --- ⭐ ① 免疫 —— ⚠️ 它**阻止新状态**，不清除已有的 ---
+	if (IsImmuneTo(Effect.Owner, Effect.ImmunityTags)) { return INDEX_NONE; }
+
+	// --- ⭐⭐ ② 冲突（②号表）---
+	//
+	//   ⚠️⚠️ 「同类效果冲突」**不能是一句全局规则** —— ⭐ 至少要看
+	//      同不同组、是不是同一来源、作用在造成还是受到的伤害上。
+	//   ⏳ 现在只按 `StackGroup` 分组；🔗 7b 有真内容时补 `FStackRule` 表。
+	if (!Effect.StackGroup.IsNone())
+	{
+		for (FEffectInstance& Existing : Effects)
+		{
+			if (Existing.Owner != Effect.Owner) { continue; }
+			if (Existing.StackGroup != Effect.StackGroup) { continue; }
+
+			switch (Effect.StackPolicy)
+			{
+			case EStackPolicy::Reject:
+				// ⚠️ 原效果在，新的**不生效** —— ⭐ 不是失败，是被拒绝
+				return INDEX_NONE;
+
+			case EStackPolicy::RefreshDuration:
+				// ⭐ 只重置到期，⚠️ 不增强度
+				Existing.RemainingRounds = Effect.RemainingRounds;
+				Existing.RemainingTriggers = Effect.RemainingTriggers;
+				Existing.RemainingEffects = Effect.RemainingEffects;
+				Existing.AnchorUnit = Effect.AnchorUnit;
+				return Existing.Id;
+
+			case EStackPolicy::StackCount:
+				++Existing.StackCount;
+				return Existing.Id;
+
+			case EStackPolicy::KeepStronger:
+				if (Effect.Magnitude <= Existing.Magnitude) { return Existing.Id; }
+				// ⚠️ 新的更强 —— 落到 Replace
+				// fallthrough
+			case EStackPolicy::Replace:
+			{
+				const int32 KeptId = Existing.Id;
+				Effect.Id = KeptId;
+				Existing = MoveTemp(Effect);
+				return KeptId;
+			}
+
+			case EStackPolicy::Independent:
+			default:
+				break;   // ⭐ 并存，继续往下走
+			}
+		}
+	}
+
+	// --- ⭐ ③ 创建 ---
+	Effect.Id = NextId++;
+
+	// ⚠️ 在**施加它的那个事件内部**是否立刻算掉一次计数（生命周期那条坑）
+	// ⚠️ 只扣**触发次数** —— ⭐ 「在施加它的那个事件内部算不算一次触发」
+	//    与「持续几回合」是两件事（参照 §3-六）。
+	if (Effect.bIncludeCurrentEvent && Effect.RemainingTriggers > 0)
+	{
+		--Effect.RemainingTriggers;
+	}
+
+	Effects.Add(MoveTemp(Effect));
+	return Effects.Last().Id;
+}
+
+
+int32 FBattleEffects::Remove(TFunctionRef<bool(const FEffectInstance&)> Filter)
+{
+	// ⚠️ 与**免疫**是两回事：⭐ 移除只清已有的，不阻止之后再被施加。
+	return Effects.RemoveAll([&Filter](const FEffectInstance& E)
+	{
+		return Filter(E);
+	});
+}
+
+void FBattleEffects::GetEffectsOn(FPersonHandle Person,
+	TArray<const FEffectInstance*>& Out) const
+{
+	Out.Reset();
+
+	// ⚠️ 按数组顺序 = 施加顺序 —— ⭐ 确定性
+	for (const FEffectInstance& Effect : Effects)
+	{
+		if (Effect.Owner == Person) { Out.Add(&Effect); }
+	}
+}
+
+FActionRights FBattleEffects::GetRights(FPersonHandle Person) const
+{
+	FActionRights Rights;
+
+	// ⭐⭐ 控制是**减法**：每个限制效果关掉一项权限。
+	//    ⚠️ 没有任何效果时**全开** —— 这正是现在的状态（7a 没有内容）。
+	for (const FEffectInstance& Effect : Effects)
+	{
+		if (Effect.Owner != Person) { continue; }
+		if (Effect.Category != EEffectCategory::ActionRestriction) { continue; }
+
+		// ⏳ 具体关掉哪一项由**标签**决定 —— 🔗 词条在 7b 定。
+		//    ⚠️ 这里刻意不写 `if (Tag == "怯战")` 之类：
+		//       ⭐ 那会把词条硬编码进骨架，而词条还没设计。
+		for (const FName& Tag : Effect.Tags)
+		{
+			if (Tag == TEXT("NoBasicAttack"))  { Rights.bCanBasicAttack = false; }
+			else if (Tag == TEXT("NoActive"))  { Rights.bCanCastActive = false; }
+			else if (Tag == TEXT("NoPrepared")){ Rights.bCanCompletePrepared = false; }
+			else if (Tag == TEXT("NoCounter")) { Rights.bCanCounterattack = false; }
+			else if (Tag == TEXT("NoHealing")) { Rights.bCanReceiveHealing = false; }
+			else if (Tag == TEXT("NoOwnTarget")){ Rights.bCanChooseOwnTarget = false; }
+		}
+	}
+
+	return Rights;
+}
+
+bool FBattleEffects::IsImmuneTo(FPersonHandle Person, const TArray<FName>& Tags) const
+{
+	if (Tags.Num() == 0) { return false; }
+
+	for (const FEffectInstance& Effect : Effects)
+	{
+		if (Effect.Owner != Person) { continue; }
+		if (Effect.Category != EEffectCategory::Immunity) { continue; }
+
+		// ⚠️ 免疫只挡**文本列出的**那几种 —— ⭐ 不能推导成「免疫一切减益」
+		for (const FName& Tag : Tags)
+		{
+			if (Effect.Tags.Contains(Tag)) { return true; }
+		}
+	}
+
+	return false;
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 派发
+// ---------------------------------------------------------------------------
+
+int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
+	FPersonHandle Actor, const FEffectContext* Ctx)
+{
+	// ⚠️⚠️ 程序兜底 —— ⭐ 它**不能代替战斗规则**：
+	//    「子事件能不能再触发同一个效果」该由效果自己说了算。
+	if (DispatchDepth >= MaxDispatchDepth) { return 0; }
+
+	++DispatchDepth;
+	int32 Fired = 0;
+
+	// ⚠️ 先拷一份 Id 列表 —— ⭐ 触发过程中可能施加新效果，
+	//    直接遍历原数组会在扩容时失效。
+	TArray<int32> Candidates;
+	for (const FEffectInstance& Effect : Effects)
+	{
+		if (Effect.Trigger == Event) { Candidates.Add(Effect.Id); }
+	}
+
+	for (int32 Id : Candidates)
+	{
+		FEffectInstance* Effect = Effects.FindByPredicate(
+			[Id](const FEffectInstance& E) { return E.Id == Id; });
+
+		if (!Effect) { continue; }   // ⚠️ 这一轮里被移除了
+		if (Effect->RemainingTriggers == 0) { continue; }
+
+		// ⚠️ `Actor` 为空 = 回合级节点，⭐ 不按行动者过滤
+		if (Actor.IsSet() && Effect->Owner != Actor) { continue; }
+
+		// --- ⭐ 概率判定 —— ⚠️⚠️ **必须走世界随机流** ---
+		if (Effect->Probability < 1.0f)
+		{
+			if (World.GetSimulationStream().GetFraction() >= Effect->Probability)
+			{
+				continue;
+			}
+		}
+
+		// --- ⭐⭐⭐ 这里**真的执行**了（2026-09-20，R27）---
+		//
+		//   ⚠️ 7a~R26 之间这里只有 `++Fired` —— ⭐ 那正是 H-58 的形状。
+		//   ⭐⭐ 现在：命中的触发器跑自己的 `SubOps`。
+		//
+		//   ⚠️⚠️ `Ctx == nullptr` 时**仍然只数不跑** —— ⭐ 那是留给
+		//      「只想知道有几条会触发」的调用方，⚠️ 不是退化路径。
+		if (Ctx != nullptr && Effect->SubOps.Num() > 0)
+		{
+			// ⭐ 触发器自己的上下文：⚠️ **施法者是效果的来源**，不是当前行动者
+			FEffectContext SubCtx = *Ctx;
+			SubCtx.Caster = Effect->Source;
+
+			// ⭐ 把「这个触发器已经触发过几次」递给条件判定（`CumulativeCount`）
+			SubCtx.TriggerFireCount = Effect->FireCount;
+
+			// ⚠️ 拷一份再跑 —— ⭐ 执行过程中可能施加新效果，`Effect` 指针会失效
+			const TArray<FEffectOp> Ops = Effect->SubOps;
+			XWEffectExec::Run(Ops, SubCtx);
+
+			// ⚠️ 上面可能重排了数组，⭐ 重新找一次
+			Effect = Effects.FindByPredicate(
+				[Id](const FEffectInstance& E) { return E.Id == Id; });
+			if (!Effect) { ++Fired; continue; }
+		}
+
+		++Fired;
+		++Effect->FireCount;   // ⭐ 「已经几次」—— ⚠️ 与「还剩几次」是两个数
+
+		// ⭐ 三种计数分开扣（参照 §3-六）——
+		//    ⚠️ 这里扣的是**触发次数**；⏳ 生效次数要执行器回报，还没接（🔗 H-69）
+		if (Effect->RemainingTriggers > 0) { --Effect->RemainingTriggers; }
+
+		// ⏳ ⚠️ **生效次数（`RemainingEffects`）这里扣不动** ——
+		//    ⭐ 要扣它得知道「这一次到底生效没有」，而那要执行器回报。🔗 H-69
+	}
+
+	// ⭐ 次数用尽的当场清掉 —— ⚠️ 与「自然到期」分开记（退出原因不同）
+	Effects.RemoveAll([](const FEffectInstance& E)
+	{
+		// ⭐ 触发次数用尽的触发器，⚠️ 不管它的到期锚点是什么都该走
+		if (E.RemainingTriggers == 0) { return true; }
+		return E.RemainingEffects == 0 && E.ExpireAnchor == EExpireAnchor::AfterUses;
+	});
+
+	--DispatchDepth;
+	return Fired;
+}
+
+int32 FBattleEffects::ExpireAt(EExpireAnchor Anchor, FPersonHandle AnchorUnit)
+{
+	return Effects.RemoveAll([Anchor, AnchorUnit](const FEffectInstance& E)
+	{
+		if (E.ExpireAnchor != Anchor) { return false; }
+
+		// ⭐ 回合级锚点不看是谁；⚠️ 行动级锚点必须对上那个人
+		const bool bUnitScoped =
+			   Anchor == EExpireAnchor::OwnerTurnBegin
+			|| Anchor == EExpireAnchor::OwnerTurnEnd
+			|| Anchor == EExpireAnchor::SourceTurnBegin;
+
+		return !bUnitScoped || E.AnchorUnit == AnchorUnit;
+	});
+}
+
+int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
+{
+	// ⚠️ 来源倒下之后效果留不留，**不同战法规则不同** —— ⭐ 所以读字段，不写死。
+	return Effects.RemoveAll([Source](const FEffectInstance& E)
+	{
+		return E.Source == Source && !E.bPersistsAfterSourceWounded;
+	});
+}
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 执行器要用的三个查询（2026-09-20）
+// ---------------------------------------------------------------------------
+
+bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
+{
+	if (!Person.IsSet() || Tag.IsNone()) { return false; }
+
+	const FString Wanted = Tag.ToString();
+	const bool bWantsBaseOnly = !Wanted.Contains(TEXT("."));
+
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person) { continue; }
+
+		for (FName Have : E.Tags)
+		{
+			if (Have == Tag) { return true; }
+
+			// ⭐ 查基名时，`燃烧` 应该认得 `燃烧.余烬`
+			//    ⚠️ 反过来不行 —— 查 `燃烧.余烬` 只认那一个。
+			//    ⭐⭐ 余烬主技能那句「若目标已处于**本战法的**燃烧」就靠这条。
+			if (bWantsBaseOnly)
+			{
+				const FString HaveStr = Have.ToString();
+				int32 Dot = INDEX_NONE;
+				if (HaveStr.FindChar(TEXT('.'), Dot) && HaveStr.Left(Dot) == Wanted)
+				{
+					return true;
+				}
+			}
+		}
+	}
+
+	return false;
+}
+
+int32 FBattleEffects::ConsumeStacks(FPersonHandle Person, FName Tag, int32 Stacks)
+{
+	if (!Person.IsSet() || Stacks <= 0) { return 0; }
+
+	int32 Consumed = 0;
+
+	for (int32 Index = Effects.Num() - 1; Index >= 0 && Consumed < Stacks; --Index)
+	{
+		FEffectInstance& E = Effects[Index];
+		if (E.Owner != Person || !E.Tags.Contains(Tag)) { continue; }
+
+		const int32 Take = FMath::Min(Stacks - Consumed, FMath::Max(1, E.StackCount));
+		E.StackCount -= Take;
+		Consumed += Take;
+
+		// ⭐ 花光了才真的移除 —— ⚠️ 与「被净化」是两种退出原因
+		if (E.StackCount <= 0) { Effects.RemoveAt(Index); }
+	}
+
+	return Consumed;
+}
+
+const FEffectInstance* FBattleEffects::FindById(int32 Id) const
+{
+	return Effects.FindByPredicate([Id](const FEffectInstance& E)
+	{
+		return E.Id == Id;
+	});
+}
+
+// ---------------------------------------------------------------------------
+// ⭐⭐⭐ 常驻修正的读取口（2026-09-20 R29，🔗 H-68）
+// ---------------------------------------------------------------------------
+namespace
+{
+	/** ⭐ 这条修正认不认这种伤害 —— ⚠️ `All` 的修正对每一种都算 */
+	bool FilterMatches(EDamageFilter Have, EDamageFilter Want)
+	{
+		return Have == EDamageFilter::All || Have == Want;
+	}
+
+	bool DirectionMatches(const FEffectInstance& E, EEffectDirection Want)
+	{
+		if (Want == EEffectDirection::Any) { return true; }
+		const FName Tag = (Want == EEffectDirection::Dealt)
+			? FName(TEXT("Dealt")) : FName(TEXT("Taken"));
+		return E.Tags.Contains(Tag);
+	}
+}
+
+float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
+	EEffectCategory Category, EEffectDirection Direction,
+	EDamageFilter Filter) const
+{
+	// ⭐⭐ 三层分开算 —— ⚠️⚠️ 参照 §2-7：`1+20%+30% = 1.50` 而
+	//    `(1.2)(1.3) = 1.56`，⭐ 差 6%，**没有默认答案**，所以不能混。
+	float Additive = 0.0f;        // 同层相加
+	float Multiplicative = 1.0f;  // 逐条连乘
+	float Strongest = 0.0f;       // 同组只留最强
+	bool bHasStrongest = false;
+
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person || E.Category != Category) { continue; }
+		if (!FilterMatches(E.Filter, Filter)) { continue; }
+		if (!DirectionMatches(E, Direction)) { continue; }
+
+		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
+
+		switch (E.Layer)
+		{
+		case EModifierLayer::Multiplicative:
+			Multiplicative *= (1.0f + V);
+			break;
+		case EModifierLayer::KeepStrongest:
+			if (!bHasStrongest || FMath::Abs(V) > FMath::Abs(Strongest))
+			{
+				Strongest = V;
+				bHasStrongest = true;
+			}
+			break;
+		default:
+			Additive += V;
+			break;
+		}
+	}
+
+	float Result = (1.0f + Additive) * Multiplicative;
+	if (bHasStrongest) { Result *= (1.0f + Strongest); }
+
+	// ⚠️⚠️ **不在这里截断到 0** —— ⭐ 参照 §2-7 点名：
+	//    「也不要把效果数值统一截断到 100%」，官方有超过 100% 的减伤值。
+	//    ⭐⭐ 「效果值」与「最终伤害保护规则」是两件事，后者在伤害公式里。
+	return Result;
+}
+
+void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribute,
+	float& OutFlat, float& OutPercent) const
+{
+	OutFlat = 0.0f;
+	OutPercent = 0.0f;
+
+	const FName Wanted = FName(GetAttributeName(Attribute));
+
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person) { continue; }
+		if (E.Category != EEffectCategory::AttributeModifier) { continue; }
+
+		// ⭐ 「四维」= 四项一起；⚠️ 否则要对上具体那一项
+		const bool bAll = E.Tags.Contains(FName(TEXT("四维")));
+		if (!bAll && !E.Tags.Contains(Wanted)) { continue; }
+
+		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
+
+		// ⚠️ 百分比与点数**分开返回** —— ⭐ 它们不在同一个乘区
+		//    （参照 §2-7 把「增加攻击属性」与「提高造成的伤害」列为两件事）
+		if (FMath::Abs(V) < 3.0f) { OutPercent += V; }
+		else                      { OutFlat += V; }
+	}
+}
+
+float FBattleEffects::GetIgnoreAttributeRatio(FPersonHandle Person,
+	EAttribute Attribute, EDamageFilter Filter) const
+{
+	// ⚠️ 多条**取最大**不叠加 —— ⭐ 两个「无视 10%」不该变成无视 20%，
+	//    那会让「无视防御」很快堆到 100%。
+	float Best = 0.0f;
+	const FName Wanted = FName(GetAttributeName(Attribute));
+
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person) { continue; }
+		if (E.Category != EEffectCategory::DamageModifier) { continue; }
+		if (!E.Tags.Contains(FName(TEXT("IgnoreAttribute")))) { continue; }
+		if (!E.Tags.Contains(Wanted)) { continue; }
+		if (!FilterMatches(E.Filter, Filter)) { continue; }
+
+		Best = FMath::Max(Best, E.Magnitude);
+	}
+
+	return FMath::Clamp(Best, 0.0f, 0.9f);
+}
+
+int32 FBattleEffects::GetRangeBonus(FPersonHandle Person, FName Which) const
+{
+	int32 Delta = 0;
+	bool bSet = false;
+	int32 SetTo = 0;
+
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person) { continue; }
+		if (E.Category != EEffectCategory::RuleOverride) { continue; }
+		if (!E.Tags.Contains(Which)) { continue; }
+
+		// ⭐ 「视为」是赋值不是增减 —— ⚠️ 赋值优先，取最大的那一个
+		if (E.Tags.Contains(FName(TEXT("SetInsteadOfAdd"))))
+		{
+			SetTo = bSet ? FMath::Max(SetTo, (int32)E.Magnitude) : (int32)E.Magnitude;
+			bSet = true;
+		}
+		else
+		{
+			Delta += (int32)E.Magnitude;
+		}
+	}
+
+	// ⚠️ 有赋值时**忽略增减** —— ⭐ 「距离视为全场」就该是绝对的
+	return bSet ? SetTo : Delta;
+}
+
+int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person) const
+{
+	int32 Bonus = 0;
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person) { continue; }
+		if (E.Category != EEffectCategory::RuleOverride) { continue; }
+		if (!E.Tags.Contains(FName(TEXT("StatusDuration")))) { continue; }
+		Bonus += (int32)E.Magnitude;
+	}
+	return Bonus;
+}
+
+float FBattleEffects::DetonateRemaining(FPersonHandle Person, FName Tag)
+{
+	float Total = 0.0f;
+
+	for (int32 Index = Effects.Num() - 1; Index >= 0; --Index)
+	{
+		const FEffectInstance& E = Effects[Index];
+		if (E.Owner != Person || E.Category != EEffectCategory::Periodic) { continue; }
+		if (!E.Tags.Contains(Tag)) { continue; }
+
+		// ⭐ 剩几回合就还剩几份 —— ⚠️ `-1`（持续至战斗结束）当 1 份算，
+		//    否则「引爆一条无限燃烧」会是无穷大。
+		const int32 Left = (E.RemainingRounds > 0) ? E.RemainingRounds : 1;
+		Total += E.Magnitude * Left * FMath::Max(1, E.StackCount);
+
+		Effects.RemoveAt(Index);
+	}
+
+	return Total;
+}

@@ -1,0 +1,239 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/XWId.h"
+#include "Hex/HexCoords.h"
+
+/**
+ * ============================================================================
+ * 地块的类型定义
+ * ============================================================================
+ *
+ * 【enum 与数据表的分工】
+ *   - **种类**用 enum：代码要对它 switch、要写规则，数量固定且结构性
+ *   - **属性**走数据表：产出、移动消耗、能否建区域 —— 这些是设计师要反复调的数值
+ *
+ *   所以「什么是沙漠」是 enum，「沙漠产出多少食物」是数据。
+ *   对应设计文档架构原则 5「框架优先，内容后填」。
+ *
+ * 【地块的三层结构】（设计文档 L0-2）
+ *   基础地形 × 起伏 × 地貌，三层叠加共同决定一格的产出与通行。
+ * ============================================================================
+ */
+
+
+namespace XWSerial
+{
+	/** enum class 的序列化。底层按 uint8 存，所以枚举值只能往后加，不能插在中间。 */
+	template <typename TEnum>
+	FORCEINLINE void EnumAsByte(FArchive& Ar, TEnum& Value)
+	{
+		uint8 Raw = static_cast<uint8>(Value);
+		Ar << Raw;
+		if (Ar.IsLoading())
+		{
+			Value = static_cast<TEnum>(Raw);
+		}
+	}
+}
+
+
+// ---------------------------------------------------------------------------
+// 基础地形 —— 按纬度分布（设计文档 L0-2：纬度气候带保留）
+// ---------------------------------------------------------------------------
+enum class ETerrainType : uint8
+{
+	Grassland = 0,   // 草原
+	Plains,          // 平原
+	Desert,          // 沙漠
+	Tundra,          // 苔原
+	Snow,            // 雪原
+
+	Coast,           // 海岸（浅水）
+	Ocean,           // 大洋（深水）
+	Lake,            // 湖泊
+
+	Num
+};
+
+/** 是否为水域地形 */
+inline constexpr bool IsWaterTerrain(ETerrainType Terrain)
+{
+	return Terrain == ETerrainType::Coast
+		|| Terrain == ETerrainType::Ocean
+		|| Terrain == ETerrainType::Lake;
+}
+
+
+// ---------------------------------------------------------------------------
+// 起伏
+// ---------------------------------------------------------------------------
+enum class EElevationType : uint8
+{
+	Flat = 0,        // 平地
+	Hills,           // 丘陵
+	Mountains,       // 山脉（不可通行，但给相邻加成）
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// 地貌 —— 叠在基础地形之上，部分可被移除
+// ---------------------------------------------------------------------------
+enum class EFeatureType : uint8
+{
+	None = 0,
+	Forest,          // 森林
+	Rainforest,      // 雨林
+	Marsh,           // 沼泽
+	Oasis,           // 绿洲
+	Ice,             // 冰
+	Floodplains,     // 泛滥平原
+	Reef,            // 礁石
+
+	// ------------------------------------------------------------------
+	// ⬇ 世界观地貌的扩展点（设计文档 L0-2）
+	//   污染地带 / 神性溢出区 / 旧日遗骸 等，等具体内容设计完后追加到这里。
+	//   ⚠️ 新增只能往下加，不能插在中间 —— 存档里存的是数值。
+	// ------------------------------------------------------------------
+
+	Num
+};
+
+
+// ---------------------------------------------------------------------------
+// 地块变更的类型标志
+// ---------------------------------------------------------------------------
+/**
+ * 订阅者只关心自己在乎的那几位。
+ *
+ * 例：相邻加成的缓存只订阅 Terrain | Elevation | Feature | Resource | Landmark，
+ *     改良与道路的变化根本不会吵醒它。
+ *
+ * 这是设计文档架构原则 1「地图是活的」的实现基座。
+ */
+enum class ETileChangeFlags : uint32
+{
+	None         = 0,
+
+	Terrain      = 1 << 0,
+	Elevation    = 1 << 1,
+	Feature      = 1 << 2,
+	Resource     = 1 << 3,
+	River        = 1 << 4,
+	Improvement  = 1 << 5,
+	Landmark     = 1 << 6,
+	Appeal       = 1 << 7,
+	/**
+	 * ⚠️ 1 << 8 曾是 Ownership，2026-09-10 废除。
+	 *    地块归属的真相在 FCity::OwnedTiles / FCityRegistry::GetTileOwner，
+	 *    FTile 上不再存归属，这个通知位已经没有来源。
+	 *    ⭐ 保留不复用 —— Road 占 1 << 9，下一个新标志从 1 << 10 起。
+	 */
+
+	/** ⭐ 道路（M5.3）—— 商人往返踩出来的，会降低通行消耗 */
+	Road         = 1 << 9,
+
+	/**
+	 * 影响相邻加成计算的全部变更（区域相邻加成缓存订阅这一组）。
+	 *
+	 * ⚠️⚠️ `Improvement` 是 2026-09-11 补进来的：⭐ 工业区吃「每 2 座矿山/采石场 +1 生产力」，
+	 *    ⚠️ 而这一组原先**不含改良** —— 于是新建一座矿山不会把相邻缓存标脏，
+	 *    ⭐⭐ 加成要等到别的原因碰巧刷新缓存时才补上，中间那段时间它就是不生效。
+	 *    ⚠️ 这个漏洞此前**看不出来**：矿山相邻源当时根本没实现，计数恒为 0。
+	 */
+	AffectsAdjacency = Terrain | Elevation | Feature | Resource | Improvement
+		| Landmark | River,
+
+	/** 影响通行与寻路的变更 */
+	AffectsMovement  = Terrain | Elevation | Feature | Improvement | Road,
+
+	All = 0xFFFFFFFF
+};
+ENUM_CLASS_FLAGS(ETileChangeFlags);
+
+
+// ---------------------------------------------------------------------------
+// FTile —— 一个地块
+// ---------------------------------------------------------------------------
+/**
+ * 【布局：AoS，不是 SoA】
+ *   中图 4500 格 × 12 字节 ≈ 54KB，整张地图能塞进 L2 缓存，
+ *   AoS 的代码简单得多而性能完全够。
+ *   ⚠️ 早期方案曾定 SoA，已推翻。等 M6 做 AI 时若真测出瓶颈再拆热字段。
+ *
+ * 【河流是边属性】
+ *   RiverEdges 的低 6 位对应 EHexDirection 的 6 个方向。
+ *   一条边被两格共享，所以 FWorldMap::SetRiverOnEdge() 会同时写两侧，
+ *   保证读取时不必去问邻居。
+ */
+struct FTile
+{
+	// --- 三层结构（4 字节） -------------------------------------------
+	ETerrainType   Terrain    = ETerrainType::Ocean;
+	EElevationType Elevation  = EElevationType::Flat;
+	EFeatureType   Feature    = EFeatureType::None;
+
+	/** 河流：低 6 位对应 6 个方向的边 */
+	uint8          RiverEdges = 0;
+
+	// --- 派生属性（2 字节） -------------------------------------------
+	/** 魅力度。接入「理性 / 压制疯狂」系统（设计文档 L0-2） */
+	int8           Appeal     = 0;
+
+	/**
+	 * ⭐ 道路（M5.3）。
+	 *
+	 * ⚠️ 借用原来的 padding 字节，**不加宽 FTile** ——
+	 *    地块结构体会被复制上万份，多一个字节就是几十 KB。
+	 *
+	 * ⭐ 道路是**贸易的副产品**（L3-1）：商人往返踩出来的，
+	 *    不是单独去修的。
+	 */
+	uint8          bHasRoad   = 0;
+
+	// --- 内容引用（6 字节） ------------------------------------------
+	FResourceId    Resource;
+	FImprovementId Improvement;
+	FLandmarkId    Landmark;
+
+	// ⚠️⚠️ 这里**不存归属**。
+	//   地块属于哪座城的唯一真相是 FCity::OwnedTiles（正向）
+	//   与 FCityRegistry::GetTileOwner（反向，TMap，O(1)）；
+	//   文明级归属再由城市取 FCity::Civilization。
+	//
+	//   2026-09-10 删掉了原来那对 OwnerCivilization / OwnerCity ——
+	//   它们从未被任何系统写入过，留着只会诱导出第二份说法不一的真相。
+
+	bool IsWater() const { return IsWaterTerrain(Terrain); }
+
+	/** 该方向的边上是否有河 */
+	bool HasRiverOnEdge(EHexDirection Direction) const
+	{
+		return (RiverEdges & (1u << static_cast<uint8>(Direction))) != 0;
+	}
+
+	/** 是否临河（任意一条边上有河） */
+	bool IsAdjacentToRiver() const { return RiverEdges != 0; }
+
+	friend FArchive& operator<<(FArchive& Ar, FTile& Tile)
+	{
+		// 逐字段序列化，不做整体 memcpy ——
+		// 后者虽快，但字段一改存档就悄悄错位，代价太大。
+		XWSerial::EnumAsByte(Ar, Tile.Terrain);
+		XWSerial::EnumAsByte(Ar, Tile.Elevation);
+		XWSerial::EnumAsByte(Ar, Tile.Feature);
+		Ar << Tile.RiverEdges;
+		Ar << Tile.Appeal;
+		Ar << Tile.bHasRoad;
+		Ar << Tile.Resource;
+		Ar << Tile.Improvement;
+		Ar << Tile.Landmark;
+		return Ar;
+	}
+};
+
+static_assert(sizeof(FTile) <= 12, "FTile 变大了。它是全图最热的数据结构，膨胀会直接冲掉缓存优势。");

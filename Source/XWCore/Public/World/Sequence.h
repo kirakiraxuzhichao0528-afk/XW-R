@@ -1,0 +1,255 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "World/ItemTypes.h"
+#include "Entity/GodTypes.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 序列晋升 · 突破 · 圣徒（L5-1，M6.5）
+ * ============================================================================
+ *
+ * ⚠️⚠️ **第九个休眠件**：`ESequenceRank` 与名额表 **M1 就写好了**，
+ *    但 `FPerson::Rank` **从来没被改过** —— 所有人恒为凡人，
+ *    ⭐ `PromotePerson` 至今**只被测试调过**。
+ *    整把尺子立在那儿快六个里程碑，**没有一个人往上爬过一格**。
+ *
+ * 【⭐ M6.3-3 已经把地基铺到门口】
+ *
+ * ```
+ * 养成进度 → 在特色区域**沐浴神恩** → `CanBreakThrough()` 说够了
+ *                                   → ⭐ **推门的那只手就是这里**
+ * ```
+ *
+ * 【⭐⭐ 三次形态跃迁】（2026-09-04 用户补）
+ *
+ *     圣徒      ⚠️ **外形异化** + 由外形长出的**神赐天赋** —— 彻底脱离凡人
+ *     天使      ⭐ **重归人类外表** + 翼 —— 可以飞行
+ *     天使之王  ⭐⭐ 六翼 + **神话生物形态**（半神）
+ *
+ *   ⭐ 真正的断层在**圣徒**：初/中/高阶与凡人差距还没那么大。
+ *
+ * 【⭐⭐ 转途径 = 一次对别人的攻击】（2026-09-04 用户更正）
+ *
+ *   ⚠️ 我原先写成「在献祭窗口里转」—— 错了。用户定的是：
+ *
+ * ```
+ * 沐浴神恩时 + 献祭一个「目标途径 × 同序列等级」的人 → 转过去
+ * ```
+ *
+ *   ⭐ 代价是**具体的、有主的**：要转去黄衣，就得杀一个黄衣的同阶者，
+ *      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 天使之王 1）。
+ *   ⭐⭐ 于是转途径**不是一次自我修行，是一次对别人的攻击**。
+ * ============================================================================
+ */
+
+/** ⭐ 三种试炼 —— ⚠️ 它们是**神谕任务的一种**（用户 2026-09-04 定） */
+enum class ETrial : uint8
+{
+	Saint = 0,      // 圣徒试炼
+	Angel,          // 天使试炼
+	AngelKing,      // 天使之王试炼
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetTrialName(ETrial Trial);
+
+/** ⚠️ 升到这一级要先过哪个试炼。⭐ 低序列不需要 —— 返回 `ETrial::Num` */
+XWCORE_API ETrial GetRequiredTrial(ESequenceRank Rank);
+
+
+/** 突破失败的原因 —— ⭐ 每一条都要说得出人话 */
+enum class EBreakthroughResult : uint8
+{
+	Ok = 0,
+	InvalidPerson,
+	NoPathway,
+	AtMaxRank,
+	NotBathed,          // ⚠️ 还没在特色区域沐浴神恩
+	NotEnoughDivinity,  // ⚠️ 体内神性不够
+	NotEnoughReason,    // ⚠️ 理性不够
+	TrialNotPassed,     // ⏳ 高序列要先过试炼
+	QuotaFull,          // ⚠️ 这条途径的这一级名额满了
+	NeedsTrait,         // ⭐⭐ 天使之王必须容纳一份特质
+	NoTraitAvailable,   // ⚠️ 一份可抢的特质都没有（没有古神就没有特质）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result);
+
+
+/** 序列晋升的可调参数。⏳ 全是占位数值 */
+struct FSequenceParams
+{
+	// --- ⭐⭐ 晋升门槛（2026-09-19 重做，战斗与途径系统阶段 1）-------------
+	//
+	//   ⭐ 门槛表在 `Entity/SequenceTable.h` 的 `GetDivinityThreshold()`。
+	//
+	//   ⭐⭐ 一张表两个用途：**晋升门槛 = 上一级的持有上限**，
+	//      ⚠️ 于是「装满了才换得起更大的盒子」是结构保证的，不靠两处数字对齐。
+	//
+	//   🔗 H-10：⭐ 阶梯表将来与名额、称号、战斗面板一起收进单一数据源。
+
+	/**
+	 * ⭐⭐ 晋升时**消耗掉**本级门槛的多少（⏳ 占位 0.5）。
+	 *
+	 * > 用户 2026-09-19 定：晋升「**消耗一部分**」神性。
+	 *
+	 * ⚠️⚠️ 神性 = **当前兵力**（战斗系统照搬率土之滨），
+	 *    ⭐ 所以这个数直接决定**刚晋升的人有多虚弱**：
+	 *
+	 *   ```
+	 *   初阶   持有 100 → 扣 50   → 剩 50，上限抬到 300
+	 *   中阶   持有 300 → 扣 150  → 剩 150，上限抬到 600
+	 *   ```
+	 *
+	 * ⭐ 调大 → 晋升后的虚弱期更长；⚠️ 调到 1.0 就是"晋升即空壳"（用户否掉了那个）。
+	 */
+	float PromotionDivinityCostRatio = 0.5f;
+
+	// --- ⭐⭐ 天使之王的神话生物形态（M6.5，用户定：可切换 + 有代价）------
+
+	/**
+	 * ⭐⭐ 展开神话形态每回合往**响动**里灌多少（⏳ 占位）。
+	 *
+	 * ⚠️ 这填上了 M6.4 那个正读 0 的 `动用神力` 来源。
+	 */
+	float MythicFormClamorPerTurn = 8.0f;
+
+	/**
+	 * ⚠️ 展开神话形态每回合烧掉多少**他自己的理性**（⏳ 占位）。
+	 *
+	 * ⚠️⚠️ 烧掉的理性**回犹格的池子**，不是凭空消失 ——
+	 *    ⭐ 理性守恒没有例外（这条已经栽过一次：神的开局理性曾是凭空写的）。
+	 *
+	 * ⭐ 于是半神形态是一台**同时烧两样东西**的机器：
+	 *    烧响动（全世界一起承担）+ 烧他自己的理性（理性一空就撑不住神性了）。
+	 */
+	float MythicFormReasonPerTurn = 4.0f;
+};
+
+
+namespace XWSequence
+{
+	/** ⭐ 这条途径上有几个这一级的人 —— ⚠️ **按途径数，不是按文明**（用户定） */
+	XWCORE_API int32 CountRankOnPathway(const FXWWorld& World, FName Pathway,
+		ESequenceRank Rank);
+
+	/** ⭐ 这条途径的这一级还有没有名额 */
+	XWCORE_API bool HasQuotaOnPathway(const FXWWorld& World, FName Pathway,
+		ESequenceRank Rank);
+
+	/**
+	 * ⭐⭐ 能不能突破到下一级 —— ⚠️ 返回**具体原因**。
+	 *
+	 * ⭐ 「升不上去」和「天使之王已经有一个了」对玩家是完全不同的两句话。
+	 */
+	XWCORE_API EBreakthroughResult CanBreakThrough(FPersonHandle Person,
+		const FXWWorld& World);
+
+	/**
+	 * ⭐⭐ **突破** —— 把 M6.3-3 铺到门口的那条路推开。
+	 *
+	 * ```
+	 * 消耗神性 → 改 Rank → ⭐ 授予该级三个途径技能
+	 * ```
+	 *
+	 * ⚠️ 天使之王还要**容纳一份特质** —— 见 `BreakThroughToAngelKing`。
+	 */
+	XWCORE_API EBreakthroughResult BreakThrough(FPersonHandle Person, FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 突破成天使之王，并**容纳指定的那份特质**。
+	 *
+	 * ⚠️ 跨得**远**的途径会半疯（⭐ 相邻的不会）—— 复用 M6.3-4 的 `ContainFrom`。
+	 * ⭐ 犹格万能兼容，不受限。
+	 *
+	 * @param Trait ⭐ 要容纳的那一份（⚠️ M7.6 起是**道具句柄**，不是下标）
+	 */
+	XWCORE_API EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Person,
+		FItemHandle Trait, FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 转途径 —— ⚠️ **代价是献祭一个「目标途径 × 同序列等级」的人**。
+	 *
+	 * ⭐ 只能在**沐浴神恩之后、突破之前**那一刻转（用户 2026-09-04 定）。
+	 * ⭐ 旧途径的技能**保留**（用户定：乙）—— 技能是学过的东西，忘不掉。
+	 */
+	XWCORE_API bool SwitchPathway(FPersonHandle Person, FPersonHandle Sacrifice,
+		FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 天使之王展开 / 收起**神话生物形态**。
+	 *
+	 * ⚠️ 展开着每回合：往响动里灌一笔 + 烧掉他自己的理性（回犹格的池子）。
+	 * ⭐ 「半神形态」不是免费的强力按钮 —— **禁令不是规则写死的，是代价写死的。**
+	 */
+	XWCORE_API bool SetMythicForm(FPersonHandle Person, bool bActive, FXWWorld& World);
+
+	/** ⭐ 每回合结算神话形态的代价 */
+	XWCORE_API float TickMythicForms(FXWWorld& World);
+
+	/**
+	 * ⚠️⚠️ 一个人死了 —— ⭐ 他容纳的特质**回到"可抢"**（用户 2026-09-04 定）。
+	 *
+	 * ⭐⭐ 于是「**杀掉对方的天使之王来抢特质**」成立了 ——
+	 *    天使之王因此变成全场最高价值的目标。
+	 */
+	XWCORE_API int32 ReleaseTraitsOf(FPersonHandle Person, FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 一个人**被杀**了 —— 他身上的特质**转给杀死者**（M7.5，用户定：乙）。
+	 *
+	 * > 用户原话：「**杀死者直接获得** —— 不会接不住，因为特质不用立即使用，
+	 * >   可以作为道具，像安抚物一样进道具栏和首都国库」
+	 *
+	 * ⭐⭐ **拿到 ≠ 容纳**：转过去的是 `Carrier`（道具栏），不是 `Holder`（容纳）——
+	 *    ⚠️ 所以杀死者**不必是天使之王**，⭐ 他只要拿得走那件东西。
+	 *
+	 * ⭐ 于是「杀掉对方的天使之王」第一次变成**任何人都做得到**的事：
+	 *    ⚠️ 它值钱不是因为难杀，是因为**他身上有东西**。
+	 *
+	 * @return 转走了几份
+	 */
+	XWCORE_API int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To,
+		FXWWorld& World);
+
+	/**
+	 * ⭐ 把一份特质放进某座城的国库（M7.5）。
+	 *
+	 * ⚠️ 新分化出来的特质默认走这条 —— ⭐ 存进那位神所信文明的**首都**。
+	 *    ⚠️ 否则它一诞生就是"无主可抢"，⭐ 那位神的信徒反倒要去抢自己的东西。
+	 */
+	XWCORE_API bool StoreTraitIn(FItemHandle Trait, FCityHandle City, FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 这个人**够得着**这份特质吗（M7.5）——
+	 * ⚠️ 「容纳」的前置从此不再是"世上有一份没人要的"。
+	 *
+	 * ```
+	 * 在他手上（Carrier）              ⭐ 够得着
+	 * 在他文明的城里（StoredIn）       ⭐ 够得着
+	 * 完全无主（谁都没拿）             ⭐ 够得着 —— ⏳ 捡起来这个动作还没有（🔗 M7.6）
+	 * 在别人手上 / 别人城里            ⚠️ 够不着 —— ⭐ **想要就去抢**
+	 * ```
+	 */
+	XWCORE_API bool CanReachTrait(FPersonHandle Person, FItemHandle Trait,
+		const FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 找一份这个人**够得着**的特质（M7.6）。
+	 *
+	 * ⚠️ 按注册表槽位序取第一份 —— ⭐ 确定性。
+	 * ⭐ AI 突破成天使之王时用它；⚠️ 找不到就说明这个文明还没有特质可用。
+	 */
+	XWCORE_API FItemHandle FindReachableTrait(FPersonHandle Person,
+		const FXWWorld& World);
+
+}

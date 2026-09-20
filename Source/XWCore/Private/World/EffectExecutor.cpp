@@ -1,0 +1,802 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/EffectExecutor.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/StatusTable.h"
+#include "World/BattleEffects.h"
+#include "World/CombatStats.h"
+#include "World/XWWorld.h"
+#include "Entity/GodTypes.h"
+
+FString FRunReport::ToString() const
+{
+	return FString::Printf(
+		TEXT("执行 %d｜条件未过 %d｜无目标 %d｜⚠️未接线 %d｜伤害 %.1f｜恢复 %.1f"),
+		Executed, ConditionFailed, NoTarget, NotWired, TotalDamage, TotalHealing);
+}
+
+namespace XWEffectExec
+{
+
+namespace
+{
+	/** ⭐ 还站着吗 —— ⚠️ 倒下的人不进任何目标表 */
+	bool IsStanding(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && !P->bIncapacitated;
+	}
+
+	/** ⭐ 把一队里还站着的收进来（⚠️ **按槽位序**，确定性） */
+	void CollectStanding(const FXWWorld& World, const FBattleTeam& Team,
+		TArray<FPersonHandle>& Out)
+	{
+		for (const FPersonHandle& H : Team.Slots)
+		{
+			if (IsStanding(World, H)) { Out.Add(H); }
+		}
+	}
+
+	/** ⭐ 从候选里随机一个 —— ⚠️⚠️ **必须走世界随机流** */
+	FPersonHandle PickOne(FXWWorld& World, const TArray<FPersonHandle>& Candidates)
+	{
+		if (Candidates.Num() == 0) { return FPersonHandle(); }
+		const int32 Index = World.GetSimulationStream().RandRange(0, Candidates.Num() - 1);
+		return Candidates[Index];
+	}
+
+	/** ⭐ 按位序取一个（前 0 / 中 1 / 后 2）—— ⚠️ 空位或倒下就返回无效 */
+	FPersonHandle AtSlot(const FXWWorld& World, const FBattleTeam& Team, int32 Slot)
+	{
+		if (Slot < 0 || Slot >= (int32)EBattleSlot::Num) { return FPersonHandle(); }
+		const FPersonHandle H = Team.Slots[Slot];
+		return IsStanding(World, H) ? H : FPersonHandle();
+	}
+
+	/** ⭐ 这个人在队伍里的位序 —— ⚠️ 不在就是 `INDEX_NONE` */
+	int32 SlotOf(const FBattleTeam& Team, FPersonHandle H)
+	{
+		for (int32 I = 0; I < (int32)EBattleSlot::Num; ++I)
+		{
+			if (Team.Slots[I] == H) { return I; }
+		}
+		return INDEX_NONE;
+	}
+
+	EAttribute AttrFromTag(FName Tag)
+	{
+		if (Tag == TEXT("力量")) { return EAttribute::Strength; }
+		if (Tag == TEXT("耐力")) { return EAttribute::Endurance; }
+		if (Tag == TEXT("智力")) { return EAttribute::Intelligence; }
+		if (Tag == TEXT("敏捷")) { return EAttribute::Agility; }
+		return EAttribute::Num;   // ⭐ 「四维」或别的 → 四项一起
+	}
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 目标解析（13 种）
+// ---------------------------------------------------------------------------
+void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
+	TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	if (!Ctx.IsValid()) { return; }
+
+	const FXWWorld& World = *Ctx.World;
+
+	switch (Op.Target)
+	{
+	case EOpTarget::Self:
+		if (IsStanding(World, Ctx.Caster)) { Out.Add(Ctx.Caster); }
+		break;
+
+	case EOpTarget::AllyGroup:
+		CollectStanding(World, *Ctx.CasterSide, Out);
+		break;
+
+	case EOpTarget::EnemyGroup:
+		CollectStanding(World, *Ctx.OtherSide, Out);
+		break;
+
+	case EOpTarget::AllySingle:
+	case EOpTarget::EnemySingle:
+	{
+		TArray<FPersonHandle> Pool;
+		CollectStanding(World,
+			Op.Target == EOpTarget::AllySingle ? *Ctx.CasterSide : *Ctx.OtherSide, Pool);
+		const FPersonHandle Picked = PickOne(*Ctx.World, Pool);
+		if (Picked.IsSet()) { Out.Add(Picked); }
+		break;
+	}
+
+	case EOpTarget::AttackTarget:
+		if (IsStanding(World, Ctx.AttackTarget)) { Out.Add(Ctx.AttackTarget); }
+		break;
+
+	case EOpTarget::TriggerSource:
+		if (IsStanding(World, Ctx.TriggerSource)) { Out.Add(Ctx.TriggerSource); }
+		break;
+
+	case EOpTarget::TriggerTarget:
+		if (IsStanding(World, Ctx.TriggerTarget)) { Out.Add(Ctx.TriggerTarget); }
+		break;
+
+	case EOpTarget::EnemyFront:
+		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 0); H.IsSet()) { Out.Add(H); }
+		break;
+	case EOpTarget::EnemyMiddle:
+		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 1); H.IsSet()) { Out.Add(H); }
+		break;
+	case EOpTarget::EnemyBack:
+		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 2); H.IsSet()) { Out.Add(H); }
+		break;
+
+	case EOpTarget::Adjacent:
+	{
+		// ⭐ 「相邻」= 触发目标在**对方队列里**前后各一位。
+		//    ⚠️ 本作最多 3v3，所以最多两个邻居。
+		const int32 Index = SlotOf(*Ctx.OtherSide,
+			Ctx.TriggerTarget.IsSet() ? Ctx.TriggerTarget : Ctx.AttackTarget);
+		if (Index != INDEX_NONE)
+		{
+			for (int32 Delta : { -1, 1 })
+			{
+				const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, Index + Delta);
+				if (H.IsSet()) { Out.Add(H); }
+			}
+		}
+		break;
+	}
+
+	case EOpTarget::HighestAttribute:
+	{
+		const EAttribute A = AttrFromTag(Op.Tag);
+		if (A == EAttribute::Num) { break; }
+
+		FPersonHandle Best;
+		float BestValue = -FLT_MAX;
+		for (const FPersonHandle& H : Ctx.OtherSide->Slots)   // ⚠️ 当前只在敌方里挑
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->bIncapacitated) { continue; }
+			const float V = P->Attributes.Get(A);
+			if (V > BestValue) { BestValue = V; Best = H; }
+		}
+		if (Best.IsSet()) { Out.Add(Best); }
+		break;
+	}
+
+	case EOpTarget::LowestTroops:
+	{
+		FPersonHandle Best;
+		float BestValue = FLT_MAX;
+		for (const FPersonHandle& H : Ctx.CasterSide->Slots)   // ⚠️ 当前只在我方里挑
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->bIncapacitated) { continue; }
+			if (P->GetHeldDivinity() < BestValue)
+			{
+				BestValue = P->GetHeldDivinity();
+				Best = H;
+			}
+		}
+		if (Best.IsSet()) { Out.Add(Best); }
+		break;
+	}
+
+	default:
+		break;
+	}
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 条件判定（10 种，⚠️ 两个**与**关系）
+// ---------------------------------------------------------------------------
+namespace
+{
+	bool EvalOne(const FOpCondition& C, const FEffectOp& Op, const FEffectContext& Ctx,
+		FPersonHandle Target)
+	{
+		if (!C.IsSet()) { return true; }
+
+		bool bPass = false;
+		const FXWWorld& World = *Ctx.World;
+
+		switch (C.Kind)
+		{
+		case EOpCondition::Chance:
+			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果
+			bPass = Ctx.World->GetSimulationStream().GetFraction() < C.Value;
+			break;
+
+		case EOpCondition::RoundAtLeast:
+			bPass = Ctx.Round >= (int32)C.Value;
+			break;
+
+		case EOpCondition::RoundAtMost:
+			bPass = Ctx.Round <= (int32)C.Value;
+			break;
+
+		case EOpCondition::TargetHasStatus:
+			bPass = Ctx.Effects->HasStatus(Target, C.Tag);
+			break;
+
+		case EOpCondition::SelfHasStatus:
+			bPass = Ctx.Effects->HasStatus(Ctx.Caster, C.Tag);
+			break;
+
+		case EOpCondition::AttributeHighest:
+		{
+			const EAttribute A = AttrFromTag(C.Tag);
+			if (A == EAttribute::Num) { break; }
+			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+			if (!Me) { break; }
+
+			bPass = true;
+			auto Beats = [&](const FBattleTeam& Team)
+			{
+				for (const FPersonHandle& H : Team.Slots)
+				{
+					if (H == Ctx.Caster) { continue; }
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (P && !P->bIncapacitated
+						&& P->Attributes.Get(A) >= Me->Attributes.Get(A))
+					{
+						bPass = false;
+					}
+				}
+			};
+			Beats(*Ctx.CasterSide);
+			Beats(*Ctx.OtherSide);
+			break;
+		}
+
+		case EOpCondition::TroopsBelowRatio:
+		{
+			const FPerson* P = World.GetEntities().FindPerson(
+				Target.IsSet() ? Target : Ctx.Caster);
+			if (!P) { break; }
+			const float Ceiling = P->GetDivinityCeiling();
+			bPass = Ceiling > 0.0f && (P->GetHeldDivinity() / Ceiling) < C.Value;
+			break;
+		}
+
+		case EOpCondition::TargetHasActed:
+			// ⭐ R29 接上了：主循环每轮把行动过的人记进 `ActedThisRound`
+			bPass = Ctx.ActedThisRound != nullptr
+				&& Ctx.ActedThisRound->Contains(Target);
+			break;
+
+		case EOpCondition::CumulativeCount:
+			// ⭐ R29 接上了：`Dispatch` 跑触发器时会把该实例的 `FireCount`
+			//    填进 `Ctx.TriggerFireCount`。
+			// ⚠️ 非触发器上下文里它恒为 0 —— ⭐ 那时这条条件确实不该过。
+			bPass = Ctx.TriggerFireCount >= (int32)C.Value;
+			break;
+
+		default:
+			bPass = true;
+			break;
+		}
+
+		return C.bNegate ? !bPass : bPass;
+	}
+}
+
+bool EvaluateConditions(const FEffectOp& Op, const FEffectContext& Ctx,
+	FPersonHandle Target)
+{
+	// ⚠️ 两个条件是**与**关系（用户 2026-09-20 定：不做「或」）
+	for (const FOpCondition& C : Op.Cond)
+	{
+		if (!EvalOne(C, Op, Ctx, Target)) { return false; }
+	}
+	return true;
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 数值解析（5 种来源 + H-61 缩放）
+// ---------------------------------------------------------------------------
+float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
+	FPersonHandle Target, EScalingAttribute Scaling)
+{
+	const FXWWorld& World = *Ctx.World;
+	const FPerson* Caster = World.GetEntities().FindPerson(Ctx.Caster);
+	const FPerson* Victim = World.GetEntities().FindPerson(Target);
+
+	float Base = Op.Magnitude;
+
+	switch (Op.Source)
+	{
+	case EMagnitudeSource::Literal:
+		break;
+
+	case EMagnitudeSource::PercentOfTriggerDamage:
+		Base = Ctx.TriggerDamage * Op.Magnitude;
+		break;
+
+	case EMagnitudeSource::PercentOfMaxTroops:
+		if (Victim) { Base = Victim->GetDivinityCeiling() * Op.Magnitude; }
+		break;
+
+	case EMagnitudeSource::PercentOfCurrentTroops:
+		if (Victim) { Base = Victim->GetHeldDivinity() * Op.Magnitude; }
+		break;
+
+	case EMagnitudeSource::PercentOfAttribute:
+	{
+		// ⭐ 「智力 +25%」这类：⚠️ 基数是**目标自己的**那一项属性
+		const EAttribute A = AttrFromTag(Op.Tag);
+		if (Victim && A != EAttribute::Num)
+		{
+			Base = Victim->Attributes.Get(A) * Op.Magnitude;
+		}
+		break;
+	}
+
+	default:
+		break;
+	}
+
+	// --- ⭐⭐⭐ H-61 的属性缩放 —— ⚠️ 这是 `GetAttributeScale()` **第一个调用方** ---
+	//
+	//   ⭐ R20 落它的时候零调用，⚠️ 当时就写明「调它的是效果执行体」。
+	//   ⚠️ 对抗 vs 无对抗按**数值正负**分：⭐ 负数 = 在削对面 = 对抗类。
+	if (Scaling != EScalingAttribute::None && Caster)
+	{
+		const bool bContested = (Base < 0.0f) && Victim && (Target != Ctx.Caster);
+
+		const float Scale = bContested
+			? XWCombat::GetContestedScale(Caster->Attributes, Victim->Attributes,
+				Scaling, *Ctx.Params)
+			: XWCombat::GetAttributeScale(Caster->Attributes, Scaling, *Ctx.Params);
+
+		Base *= Scale;
+	}
+
+	return Base;
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐⭐ 动词执行
+// ---------------------------------------------------------------------------
+namespace
+{
+	/** ⭐ 造一个效果实例的公共部分 */
+	FEffectInstance MakeInstance(const FEffectOp& Op, const FEffectContext& Ctx,
+		FPersonHandle Owner, EEffectCategory Category, float Magnitude)
+	{
+		FEffectInstance E;
+		E.Source = Ctx.Caster;
+		E.Owner = Owner;
+		E.Category = Category;
+		E.Magnitude = Magnitude;
+		E.StackGroup = Op.StackGroup.IsNone() ? Op.Tag : Op.StackGroup;
+		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0;
+
+		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }
+
+		// ⭐ 持续：`PersistToEnd` 覆盖 `Count`
+		if (Op.Flags & EOpFlags::PersistToEnd)
+		{
+			E.ExpireAnchor = EExpireAnchor::BattleEnd;
+			E.RemainingRounds = -1;
+		}
+		else
+		{
+			E.ExpireAnchor = EExpireAnchor::RoundEnd;
+			E.RemainingRounds = Op.Count;
+		}
+
+		return E;
+	}
+
+	EEffectCategory CategoryOf(EEffectVerb Verb)
+	{
+		switch (Verb)
+		{
+		case EEffectVerb::ModifyAttribute:      return EEffectCategory::AttributeModifier;
+		case EEffectVerb::ModifyDamageDealt:
+		case EEffectVerb::ModifyDamageTaken:
+		case EEffectVerb::IgnoreAttribute:      return EEffectCategory::DamageModifier;
+		case EEffectVerb::ModifyHealingTaken:   return EEffectCategory::HealingModifier;
+		case EEffectVerb::AddTrigger:           return EEffectCategory::Trigger;
+		case EEffectVerb::ModifyRange:
+		case EEffectVerb::ModifyStatusDuration: return EEffectCategory::RuleOverride;
+		default:                                return EEffectCategory::Marker;
+		}
+	}
+
+	/** ⭐ 施加状态时，按状态定义表决定它落进哪一类 */
+	EEffectCategory CategoryOfStatus(FName Tag)
+	{
+		const FStatusDef* S = XWStatusTable::Find(Tag);
+		if (!S) { return EEffectCategory::Marker; }
+
+		switch (S->Kind)
+		{
+		case EStatusKind::Control:      return EEffectCategory::ActionRestriction;
+		case EStatusKind::DamageState:  return EEffectCategory::Periodic;
+		case EStatusKind::ActionOutput: return EEffectCategory::Interceptor;
+		default:                        return EEffectCategory::Marker;
+		}
+	}
+
+	/** ⭐⭐ 跑一条 op 对一个目标 */
+	void RunOnTarget(const FEffectOp& Op, const FEffectContext& Ctx,
+		FPersonHandle Target, EScalingAttribute Scaling, FRunReport& Report)
+	{
+		FXWWorld& World = *Ctx.World;
+		const float Value = ResolveMagnitude(Op, Ctx, Target, Scaling);
+
+		switch (Op.Verb)
+		{
+		// =============== ⭐ 接线了的 ===============
+		case EEffectVerb::Damage:
+		{
+			FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+			FPerson* Foe = World.GetEntities().FindPerson(Target);
+			if (!Me || !Foe) { ++Report.NoTarget; return; }
+
+			const FCombatStats Mine = XWCombat::GetStatsFor(*Me, *Ctx.Params);
+			const FCombatStats Theirs = XWCombat::GetStatsFor(*Foe, *Ctx.Params);
+
+			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
+			const float Roll = XWCombat::RollBaseDamage(World);
+			float Damage = XWCombat::ComputeAttackDamage(
+				Mine, Theirs, *Ctx.Params, Roll, Op.Magnitude);
+
+			// --- ⭐⭐⭐ 常驻修正在这里参与（R29，🔗 H-68）---
+			//
+			//   ⚠️⚠️ 在这之前，七个 `Modify*` 动词挂上了实例**但没人读** ——
+			//      ⭐ 症状是「战法发动了、日志也有，但数字没变」。
+			//   ⚠️ 造成侧与受到侧**分开乘**（参照 §2-7 点名两者不能合并）。
+			const EDamageFilter Kind = (Op.Flags & EOpFlags::IsStrategy)
+				? EDamageFilter::Strategy : EDamageFilter::Physical;
+
+			Damage *= Ctx.Effects->GetModifierMultiplier(Ctx.Caster,
+				EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind);
+			Damage *= Ctx.Effects->GetModifierMultiplier(Target,
+				EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind);
+
+			Damage = FMath::Max(0.0f, Damage);
+
+			XWCombat::ApplyDamage(*Foe, Damage, *Ctx.Params);
+			Report.TotalDamage += Damage;
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::Heal:
+		{
+			FPerson* P = World.GetEntities().FindPerson(Target);
+			if (!P) { ++Report.NoTarget; return; }
+
+			// --- ⭐⭐⭐ 恢复**只从伤兵池取**（用户 2026-09-20 更正）---
+			//
+			//   ⚠️⚠️ 我原来写的是「神性上限的一成 × 恢复率」—— ⭐ 那是**凭空造血**。
+			//      用户原话：「**率土是只能恢复伤病，没有其他上限限制**」。
+			//
+			//   ⭐⭐ 这条更正把 H-67 从「基数拍脑袋」变成了一条**结构规则**：
+			//      **上限就是伤兵池本身**，不需要另外设一个封顶。
+			//      ⚠️ 池子空了就一点也回不来 —— ⭐ 而那正是阶段 5 那套
+			//         「伤兵每战斗回合 ×0.87 会烂掉」想要的压力：
+			//         ⭐⭐ **拖得越久，能救回来的越少。**
+			//
+			//   ⭐⭐ R30 把基数也定了（🔗 H-67 结案）：
+			//      **恢复量 = 恢复率 × 施法者当前兵力 × `HealBaseRatio`**
+			//      ⚠️ 基数是**当前**兵力不是上限 —— ⭐ 率土就是这样：
+			//         打残了再治，治得就少。推导过程见 `CombatStats.h`。
+			const float Pool = P->WoundedTroops;
+			if (Pool <= 0.0f)
+			{
+				// ⚠️ 没有伤兵 = 没得恢复 —— ⭐ 这不是失败，是**规则**
+				++Report.ConditionFailed;
+				return;
+			}
+
+			// ⚠️⚠️ 基数要读**兵力的权威口径**（`FCombatStats::Troops`）——
+			//    ⭐ R30 我这里读的是裸字段，⚠️ 那时兵力还由血量喂，
+			//       两者对不上，结果恢复恒为 0。
+			//    ⭐⭐ H-52 之后两者已经是同一个数，⚠️ 但仍走 `GetStatsFor`：
+			//       它还会算失控、神话形态那些倍率。
+			const FPerson* Healer = World.GetEntities().FindPerson(Ctx.Caster);
+			const float CasterTroops = Healer
+				? XWCombat::GetStatsFor(*Healer, *Ctx.Params).Troops : 0.0f;
+
+			float Amount = CasterTroops * Ctx.Params->HealBaseRatio * Op.Magnitude;
+
+			// ⭐ 「受到的恢复效果提高」在这里参与（鳃与蹼·抖擞）
+			Amount *= Ctx.Effects->GetModifierMultiplier(Target,
+				EEffectCategory::HealingModifier, EEffectDirection::Taken);
+
+			// ⚠️⚠️ 两道闸：① 不能超过池子 ② 不能超过神性上限
+			Amount = FMath::Min(Amount, Pool);
+			const float Before = P->GetHeldDivinity();
+			const float Room = FMath::Max(0.0f, P->GetDivinityCeiling() - Before);
+			Amount = FMath::Min(Amount, Room);
+
+			P->WoundedTroops -= Amount;
+			P->BoundReason = Before + Amount;
+
+			Report.TotalHealing += Amount;
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::ApplyStatus:
+		{
+			// ⭐⭐ 状态组 → 从组里随机抽一个（⚠️ 走世界随机流）
+			FName Tag = Op.Tag;
+			if (const FStatusDef* S = XWStatusTable::Find(Tag);
+				S && S->Kind == EStatusKind::Group && S->Members.Num() > 0)
+			{
+				const int32 Pick = World.GetSimulationStream().RandRange(
+					0, S->Members.Num() - 1);
+				Tag = S->Members[Pick];
+			}
+
+			// ⚠️⚠️ 洞察只挡表里声明的那五个 —— ⭐ 不是「所有负面」
+			if (XWStatusTable::IsWardedByInsight(Tag)
+				&& Ctx.Effects->HasStatus(Target, TEXT("洞察")))
+			{
+				++Report.ConditionFailed;
+				return;
+			}
+
+			FEffectInstance E = MakeInstance(Op, Ctx, Target,
+				CategoryOfStatus(Tag), Value);
+			E.Tags.Reset();
+			E.Tags.Add(Tag);
+			E.StackGroup = Tag;
+			E.Layer = Op.Layer;
+			E.Filter = Op.Filter;
+
+			// ⭐ 「停滞」：自身施加的控制效果持续 +1 回合（R29 接上了）
+			if (E.RemainingRounds > 0
+				&& XWStatusTable::Find(Tag)
+				&& XWStatusTable::Find(Tag)->Kind == EStatusKind::Control)
+			{
+				E.RemainingRounds += Ctx.Effects->GetStatusDurationBonus(Ctx.Caster);
+			}
+
+			Ctx.Effects->Apply(MoveTemp(E));
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::RemoveStatus:
+		{
+			// ⚠️ 参照 §3-十二：净化**不阻止再施加**，只删已有的
+			const bool bHarmful = (Op.Tag == TEXT("Harmful"));
+			Ctx.Effects->Remove([&](const FEffectInstance& E)
+			{
+				if (E.Owner != Target) { return false; }
+				if (bHarmful) { return !E.bBeneficial; }
+				return E.Tags.Contains(Op.Tag);
+			});
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::ConsumeStatus:
+		{
+			// ⭐ 「花掉」N 层 —— ⚠️ 与移除不同
+			Ctx.Effects->ConsumeStacks(Target, Op.Tag, Op.Count);
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::ModifyAttribute:
+		case EEffectVerb::ModifyDamageDealt:
+		case EEffectVerb::ModifyDamageTaken:
+		case EEffectVerb::ModifyHealingTaken:
+		case EEffectVerb::IgnoreAttribute:
+		case EEffectVerb::ModifyRange:
+		case EEffectVerb::ModifyStatusDuration:
+		{
+			// ⭐ 这一批都是**常驻修正** —— 挂成效果实例，由各计算链去读（R29 接上了）。
+			FEffectInstance E = MakeInstance(Op, Ctx, Target,
+				CategoryOf(Op.Verb), Value);
+
+			E.Layer = Op.Layer;
+			E.Filter = Op.Filter;
+
+			// ⚠️⚠️ **方向必须写进去** —— ⭐ 不写的话「造成的伤害 +10%」
+			//    和「受到的伤害 +10%」在读取口看来一模一样。
+			if (Op.Verb == EEffectVerb::ModifyDamageDealt)
+			{
+				E.Tags.Add(TEXT("Dealt"));
+			}
+			else if (Op.Verb == EEffectVerb::ModifyDamageTaken
+				  || Op.Verb == EEffectVerb::ModifyHealingTaken)
+			{
+				E.Tags.Add(TEXT("Taken"));
+			}
+			else if (Op.Verb == EEffectVerb::IgnoreAttribute)
+			{
+				E.Tags.Add(TEXT("IgnoreAttribute"));
+			}
+			else if (Op.Verb == EEffectVerb::ModifyStatusDuration)
+			{
+				E.Tags.Add(TEXT("StatusDuration"));
+			}
+
+			if (Op.Flags & EOpFlags::SetInsteadOfAdd)
+			{
+				E.Tags.Add(TEXT("SetInsteadOfAdd"));
+			}
+
+			Ctx.Effects->Apply(MoveTemp(E));
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::AddTrigger:
+		{
+			FEffectInstance E = MakeInstance(Op, Ctx, Target,
+				EEffectCategory::Trigger, Value);
+			E.Trigger = (EBattleEvent)Op.ListenEvent;
+			E.SubOps = Op.SubOps;
+			E.RemainingTriggers = (Op.Count > 0) ? Op.Count : -1;
+
+			Ctx.Effects->Apply(MoveTemp(E));
+			++Report.Executed;
+			return;
+		}
+
+		// =============== ⭐⭐⭐ R29 接上的三个 ===============
+
+		case EEffectVerb::ExtraAction:
+		{
+			// ⭐ 记账，⚠️ 由**主循环**去消费 —— 执行器不该自己再跑一轮行动。
+			if (Ctx.PendingExtraActions == nullptr) { ++Report.NotWired; return; }
+
+			int32& Owed = Ctx.PendingExtraActions->FindOrAdd(Target);
+			Owed += FMath::Max(1, Op.Count);
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::Recast:
+		{
+			// ⚠️⚠️ **禁同名**（用户 2026-09-20 定）——
+			//    ⭐ 原文「除自身外」指的是**这一次施法的人**，不是这条战法；
+			//       两个门之钥对打时 A 能选中 B 的同名主技能，B 那条再选回 A，
+			//    ⭐⭐ **无限递归**。所以按名字排。
+			if (!Ctx.CastSkill || Ctx.ActiveSkillPool.Num() == 0)
+			{
+				++Report.NotWired;
+				return;
+			}
+
+			TArray<const FSkillDef*> Pool;
+			for (const FSkillDef* S : Ctx.ActiveSkillPool)
+			{
+				if (S && S->Name != Op.SourceSkillName) { Pool.Add(S); }
+			}
+			if (Pool.Num() == 0) { ++Report.NoTarget; return; }
+
+			// ⚠️ 随机**必须走世界随机流**
+			const int32 Pick = World.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+
+			// ⚠️⚠️ 复刻出来的那一条**不再往下复刻** —— ⭐ 清空池子断掉链条。
+			//    参照 §3-十三：递归边界是**战斗规则**，不能靠深度限制兜。
+			FEffectContext SubCtx = Ctx;
+			SubCtx.ActiveSkillPool.Reset();
+
+			Report.Add(Ctx.CastSkill(*Pool[Pick], SubCtx));
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::DetonateStatus:
+		{
+			// ⭐ 「立即引爆剩余燃烧」= 把那条持续伤害**没烧完的部分**一次打完，
+			//    ⚠️ 然后移除它（⭐ 退出原因该记 `UsesExhausted`，🔗 H-69）。
+			const float Remaining = Ctx.Effects->DetonateRemaining(Target, Op.Tag);
+			if (Remaining <= 0.0f) { ++Report.ConditionFailed; return; }
+
+			FPerson* Foe = World.GetEntities().FindPerson(Target);
+			FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+			if (!Foe || !Me) { ++Report.NoTarget; return; }
+
+			const FCombatStats Mine = XWCombat::GetStatsFor(*Me, *Ctx.Params);
+			const FCombatStats Theirs = XWCombat::GetStatsFor(*Foe, *Ctx.Params);
+			const float Roll = XWCombat::RollBaseDamage(World);
+			const float Damage = XWCombat::ComputeAttackDamage(
+				Mine, Theirs, *Ctx.Params, Roll, Remaining);
+
+			XWCombat::ApplyDamage(*Foe, Damage, *Ctx.Params);
+			Report.TotalDamage += Damage;
+			++Report.Executed;
+			return;
+		}
+
+		default:
+			++Report.NotWired;
+			return;
+		}
+	}
+}
+
+FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
+	EScalingAttribute Scaling)
+{
+	FRunReport Report;
+	if (!Ctx.IsValid()) { return Report; }
+
+	for (const FEffectOp& Op : Ops)
+	{
+		// --- ⭐⭐⭐ H-70：带节点的**非触发器** op 要**挂起来**，不当场跑 ---
+		//
+		//   ⚠️⚠️ 缺口 ⑧ 当初的解法是给 op 加一个 `ListenEvent` 说明
+		//      「每回合」挂哪个节点 —— ⭐ 字段加了，
+		//      ⚠️ 但 R28 之前**执行器只在 `AddTrigger` 上读它**。
+		//   ⭐⭐ 后果：「涨潮不退」那条「**每回合** 80% 几率恢复」
+		//      会在施放当时**一次性**执行。
+		//   ⚠️ 这类错特别难发现 —— 照样有日志、照样有数字，**只是次数不对**。
+		if (Op.Verb != EEffectVerb::AddTrigger && Op.ListenEvent != 0xFF)
+		{
+			// ⭐ 包成一个触发器：⚠️ 子指令上**必须清掉** `ListenEvent`，
+			//    否则每次触发又会再包一层。
+			FEffectOp Inner = Op;
+			Inner.ListenEvent = 0xFF;
+
+			FEffectOp Wrapper;
+			Wrapper.Verb = EEffectVerb::AddTrigger;
+			Wrapper.Target = EOpTarget::Self;
+			Wrapper.ListenEvent = Op.ListenEvent;
+			Wrapper.SubOps.Add(MoveTemp(Inner));
+			Wrapper.Flags = EOpFlags::PersistToEnd;
+
+			TArray<FPersonHandle> Holder;
+			ResolveTargets(Wrapper, Ctx, Holder);
+			for (FPersonHandle H : Holder)
+			{
+				RunOnTarget(Wrapper, Ctx, H, Scaling, Report);
+			}
+			continue;
+		}
+
+		TArray<FPersonHandle> Targets;
+		ResolveTargets(Op, Ctx, Targets);
+
+		if (Targets.Num() == 0) { ++Report.NoTarget; continue; }
+
+		// ⭐ `Count` 在伤害类上是**次数**，在状态类上是**回合数** ——
+		//    ⚠️ 只有伤害要重复跑。
+		const int32 Repeats = (Op.Verb == EEffectVerb::Damage)
+			? FMath::Max(1, Op.Count) : 1;
+
+		for (int32 R = 0; R < Repeats; ++R)
+		{
+			// ⭐ `IndependentTargets`：每次重新选一遍目标
+			if (R > 0 && (Op.Flags & EOpFlags::IndependentTargets))
+			{
+				ResolveTargets(Op, Ctx, Targets);
+				if (Targets.Num() == 0) { ++Report.NoTarget; break; }
+			}
+
+			for (FPersonHandle T : Targets)
+			{
+				if (!EvaluateConditions(Op, Ctx, T))
+				{
+					++Report.ConditionFailed;
+					continue;
+				}
+				RunOnTarget(Op, Ctx, T, Scaling, Report);
+			}
+		}
+	}
+
+	return Report;
+}
+
+} // namespace XWEffectExec

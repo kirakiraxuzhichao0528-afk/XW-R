@@ -1,0 +1,92 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Progress/ProgressTypes.h"
+
+/**
+ * ============================================================================
+ * FProgressTreeSet —— 三棵树的节点表 + 反向索引
+ * ============================================================================
+ *
+ * 【它是内容表，不是运行时状态】
+ *   谁研完了什么由 `FCivilizationProgress` 管。这里只回答
+ *   "有哪些节点、谁前置谁、研完解锁什么"。
+ *
+ * 【⭐⭐ 反向索引是这里存在的主要理由】
+ *   游戏里问得最多的其实是**反过来的**问题：
+ *
+ *       「学院区域现在能不能建？」 → 要查"解锁学院的那个节点研完了没"
+ *
+ *   区域放置、建筑排队、AI 评估每回合都会问几百次，
+ *   到 M8 有八个文明之后还要再放大几十倍。**必须是 O(1)。**
+ *
+ *   ⚠️ 反向索引是**派生数据**：从节点表重建，不进存档。
+ *      与 FMapOccupancy、FDistrictRegistry::TileToDistrict 同一个道理 ——
+ *      存两份可能不一致的数据是自找麻烦。
+ *
+ * 【⭐ 神学树的"共享节点池"就靠这个结构成立】
+ *   神学节点**定义**是全局共享的一份；
+ *   **哪个神取哪些节点、前置怎么连**是另一份配置。
+ *   于是"玩起来是彻底不同的树，做起来是配置而非重写"（L4-1）。
+ * ============================================================================
+ */
+class XWCORE_API FProgressTreeSet
+{
+public:
+	/** 清空并重建 */
+	void Reset();
+
+	/** 加一个节点。⚠️ 会让反向索引失效，需要 RebuildIndex */
+	void AddNode(const FProgressNode& Node);
+
+	/**
+	 * 重建反向索引。
+	 * ⚠️ 加完所有节点之后必须调一次；读档后也要调。
+	 */
+	void RebuildIndex();
+
+	const FProgressNode* FindNode(FName Id) const;
+
+	/** 某棵树的全部节点（按加入顺序 —— ⚠️ 保证 UI 与 AI 每次看到的顺序相同） */
+	void GetNodesOf(EProgressTree Tree, TArray<FName>& OutIds) const;
+
+	int32 GetNodeCount() const { return Nodes.Num(); }
+
+	/**
+	 * ⭐⭐ 哪个节点解锁了这个东西。找不到返回 NAME_None。
+	 *
+	 * ⚠️ **返回 NAME_None 意味着"不需要解锁"**，不是"永远锁着"。
+	 *    没有任何节点提到的东西（比如城市中心）从一开始就能用。
+	 *    把这两种情况搞混会让整个游戏从第一回合就瘫痪。
+	 */
+	FName FindUnlockingNode(EUnlockType Type, FName Id) const;
+
+	/** ⚠️ 校验：前置指向了不存在的节点、或者有环 */
+	bool Validate(TArray<FString>& OutErrors) const;
+
+private:
+	TArray<FProgressNode> Nodes;
+
+	/** id → 在 Nodes 里的下标 */
+	TMap<FName, int32> IdToIndex;
+
+	/**
+	 * ⭐ 解锁物 → 节点 id。**派生数据，不进存档。**
+	 * 见类注释：这是热路径，必须 O(1)。
+	 */
+	TMap<FProgressUnlock, FName> UnlockToNode;
+};
+
+
+namespace XWProgress
+{
+	/**
+	 * ⚠️⚠️ 占位内容表：三棵树各 9 个节点。
+	 *
+	 * 2026-08-31 用户定：「先做每棵 8~10 个占位节点」。
+	 * ⭐ 节点表是纯数据，后期扩到文明6 的 70 个不改一行代码。
+	 */
+	XWCORE_API const FProgressTreeSet& GetPlaceholderTrees();
+}

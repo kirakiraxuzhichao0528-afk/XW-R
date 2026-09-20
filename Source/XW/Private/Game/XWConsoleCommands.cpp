@@ -1,0 +1,343 @@
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "CharacterMaker2D/XWAuthoredCharacterIO.h"
+#include "Entity/AppearanceTypes.h"
+#include "Entity/AuthoredCharacter.h"
+#include "Entity/NameTable.h"
+#include "Entity/PersonTemplate.h"
+#include "HAL/IConsoleManager.h"
+#include "MapGen/MapGenerator.h"
+#include "MapGen/MapGenContext.h"
+#include "Misc/DateTime.h"
+#include "World/CivilizationBirth.h"
+#include "World/XWWorld.h"
+
+/**
+ * ============================================================================
+ * ⭐⭐ 开发用控制台命令（S4，2026-09-20）
+ * ============================================================================
+ *
+ * 【⚠️ 为什么需要它们】
+ *   ⭐ 真开局那条路 —— 亚当降生、生人、文明诞生 —— **一条自动化测试都没有**：
+ *      `InitializeNewGame` 只有 `XWDemoGameMode` 在调，
+ *      而 `bHumanEmergence` 只在真开局里打开，
+ *      ⚠️⚠️ 于是 `TickHumanEmergence` 在每一条测试里**第一行就 `return 0`**。
+ *
+ *   ⭐⭐ 这两条命令把那条路变成**跑得起来、看得见读数**的东西 ——
+ *      ⚠️ 它们不是测试（不断言、不会变红），是**观测工具**。
+ *
+ * 【⭐ 怎么用】
+ * ```
+ * XW.Characters.Generate 300 [种子]    批量生成角色写进 Saved/XW/Characters.json
+ * XW.Sim.Run 60 [种子] [宽] [高]        无头跑一局真开局并打印统计
+ * ```
+ *   ⏳ 命令行里跑：
+ *     `UnrealEditor-Cmd.exe XW.uproject -ExecCmds="XW.Sim.Run 60; Quit" -NullRHI`
+ *
+ * 【⚠️ 它们不进正式流程】只在控制台里手动敲。
+ * ============================================================================
+ */
+
+namespace
+{
+
+/** ⭐ 从参数数组里取第 N 个整数，取不到就用默认值 */
+int32 ArgInt(const TArray<FString>& Args, int32 Index, int32 Fallback)
+{
+	if (!Args.IsValidIndex(Index)) { return Fallback; }
+
+	const FString& Text = Args[Index];
+	if (!Text.IsNumeric()) { return Fallback; }
+
+	return FCString::Atoi(*Text);
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ XW.Characters.Generate —— 批量生成角色
+// ---------------------------------------------------------------------------
+
+void GenerateCharacters(const TArray<FString>& Args)
+{
+	const int32 Count = FMath::Clamp(ArgInt(Args, 0, 300), 1, 5000);
+	const int32 Seed = ArgInt(Args, 1, 20260920);
+
+	FString Error;
+	const int32 Written = XWAuthoredCharacterIO::GenerateBatch(Count, Seed, Error);
+
+	if (Written <= 0)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XW] ⚠️ 批量生成失败：%s"), *Error);
+		return;
+	}
+
+	UE_LOG(LogTemp, Display,
+		TEXT("[XW] ⭐ 批量生成 %d 个角色（种子 %d）→ %s"),
+		Written, Seed, *XWAuthoredCharacterIO::GetFilePath());
+}
+
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ XW.Sim.Run —— 无头跑一局真开局
+// ---------------------------------------------------------------------------
+
+void RunSimulation(const TArray<FString>& Args)
+{
+	const int32 Turns  = FMath::Clamp(ArgInt(Args, 0, 60), 1, 2000);
+	const int32 Seed   = ArgInt(Args, 1, 20260920);
+	const int32 Width  = FMath::Clamp(ArgInt(Args, 2, 60), 8, 200);
+	const int32 Height = FMath::Clamp(ArgInt(Args, 3, 40), 8, 200);
+
+	// --- ⭐ 造地图 ---
+	FMapGenParams Params;
+	Params.Seed = Seed;
+	Params.HexWidth = Width;
+	Params.HexHeight = Height;
+
+	FMapGenContext Context;
+	{
+		const FMapGenerator Generator;
+		Generator.Generate(Params, Context);
+	}
+
+	// --- ⭐ 真开局 ---
+	//
+	//   ⚠️ 用的是与 `AXWDemoGameMode::StartWithContext` **完全同一条路** ——
+	//      ⭐ 否则这条命令验证的就不是玩家会走到的那个开局。
+	FXWWorld World;
+
+	// ⭐⭐ 出生池：有 `Characters.json` 就灌进去
+	{
+		TArray<FAuthoredCharacter> Pool = XWAuthoredCharacterIO::LoadAll();
+		if (Pool.Num() > 0)
+		{
+			World.SetBirthPool(MoveTemp(Pool));
+		}
+	}
+
+	World.InitializeNewGame(Context);
+	World.StartGame();
+
+	// --- ⭐ 跑回合 ---
+	int32 TotalBorn = 0;
+	for (int32 Turn = 0; Turn < Turns; ++Turn)
+	{
+		const int32 Before = World.GetEntities().GetPersonCount();
+		World.AdvanceTurn();
+		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
+	}
+
+	// --- ⭐⭐ 读数 ---
+	//
+	//   ⚠️ 这一段是这条命令**存在的全部理由** —— ⭐ 跑完不打读数，
+	//      与没跑过没有区别。
+
+	// 亚当在哪
+	{
+		const FPerson* Adam = World.GetEntities().FindPerson(World.Adam);
+		if (Adam)
+		{
+			const FTile& Tile = World.GetMap().GetTile(Adam->TileIndex);
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] 亚当：地块 %d（%d, %d）｜地形码 %d｜是大洋 %s｜是水域 %s｜移动力 %.0f"),
+				Adam->TileIndex,
+				Adam->TileIndex % World.GetGrid().GetWidth(),
+				Adam->TileIndex / World.GetGrid().GetWidth(),
+				(int32)Tile.Terrain,
+				Tile.Terrain == ETerrainType::Ocean ? TEXT("是") : TEXT("⚠️ 否"),
+				Tile.IsWater() ? TEXT("是") : TEXT("⚠️ 否"),
+				Adam->MaxMovement);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("[XW.Sim] ⚠️⚠️ 亚当不存在 —— 他没降生。"));
+		}
+	}
+
+	// ⭐ 人散得开不开 —— ⚠️ 「投放到世界各处」成不成立就看这个
+	{
+		TSet<int32> Tiles;
+		int32 OnMap = 0;
+
+		World.GetEntities().ForEachPerson(
+			[&](FPersonHandle, const FPerson& Person)
+			{
+				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+				++OnMap;
+				Tiles.Add(Person.TileIndex);
+			});
+
+		UE_LOG(LogTemp, Display,
+			TEXT("[XW.Sim] 跑了 %d 回合｜地图上 %d 人，占 %d 个不同地块｜累计新增 %d"),
+			Turns, OnMap, Tiles.Num(), TotalBorn);
+	}
+
+	// --- ⭐⭐ 理性守恒审计（H-32）---
+	//
+	//   ⚠️⚠️ 这一行是这条命令第二个存在理由。
+	//      ⭐ `XW.Core.ReasonConservation` 走的是**直开局**，
+	//      而直开局**不把任何文明绑到犹格上** ——
+	//      ⭐⭐ 而犹格的理性**就是那个池子**、审计是跳过他的。
+	//      ⚠️ 所以那条测试绿，**证明不了“有文明信犹格时账还对不对”**。
+	//      ⭐ 真开局里 AI 会把犹格抢走，正好是那个局面。
+	{
+		const float Error = World.GetReasonPool().AuditConservation(
+			World.GetEntities(), &World.GetCities(), &World.GetGods(), &World.Items);
+
+		// ⚠️ 阈值照搬 `XW.Core.ReasonConservation` 的 0.5 ——
+		//    ⭐ 上百回合的浮点累加会有零头，
+		//    ⭐⭐ 而真正的漏账是几十上百的量级。
+		if (Error < 0.5f)
+		{
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] ⭐⭐ 理性守恒成立：误差 %.4f"), Error);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error,
+				TEXT("[XW.Sim] ⚠️⚠️ **理性守恒破了**：误差 %.4f —— "
+					 "检查是不是有文明绑到了犹格上（H-32）。"), Error);
+		}
+	}
+
+	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 H-54 / H-75）---
+	//
+	//   ⚠️⚠️ 这条读数**专门盯一件事**：犹格的理性有没有跟上池子。
+	//      ⭐ 他的 `Reason` 是池余额的一份镜像（`SyncPlayerGodReason`），
+	//         ⚠️ 同步一旦掉了，清醒度会变成 `0 / 9000 = 0` ——
+	//         ⭐⭐ 而那**不会报任何错**，只是玩家自己的神悄悄变成了嘶吼的旧日。
+	//
+	//   ⭐ 顺便它就是「文明越繁盛，犹格越疯」那条曲线的读数：
+	//      ⚠️ 比值跌破 1.0 = 玩家的神跌出古神。
+	{
+		TArray<FGodHandle> AllGods;
+		World.GetGods().GetAllGods(AllGods);
+
+		for (FGodHandle Handle : AllGods)
+		{
+			const FGod* God = World.GetGods().Find(Handle);
+			if (!God || !God->bIsPlayerGod) { continue; }
+
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] ⭐ 犹格：理性 %.0f（= 池余额）｜神性 %.0f｜"
+					 "清醒度 %.2f｜档 %d／8%s"),
+				God->Reason, God->Divinity, God->GetLucidity(),
+				God->GetLucidityTier(),
+				God->GetLucidity() < 1.0f
+					? TEXT("  ⚠️⚠️ **跌出古神** —— 池子被抽干了")
+					: TEXT(""));
+		}
+	}
+
+	// --- ⭐ 哪些神被信奉了 ---
+	{
+		TArray<FGodHandle> AllGods;
+		World.GetGods().GetAllGods(AllGods);
+
+		for (FGodHandle Handle : AllGods)
+		{
+			const FGod* God = World.GetGods().Find(Handle);
+			if (!God || !God->BelieverCivilization.IsSet()) { continue; }
+
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] 被信奉：%s%s｜理性 %.0f｜神性 %.0f"),
+				*God->Name,
+				God->bIsPlayerGod ? TEXT("（⭐ 玩家的神）") : TEXT(""),
+				God->Reason, God->Divinity);
+		}
+	}
+
+	// --- ⭐⭐ 逐文明明细 —— ⚠️ 只报个总数等于什么都没说 ---
+	//
+	//   ⚠️ 用户 2026-09-20 问「文明 4 / 城 4 究竟是个什么」——
+	//      ⭐ 一个总数回答不了“谁信什么神、有多少人、城在哪儿”。
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+
+		for (FCivilizationHandle CivHandle : Civs)
+		{
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+			if (!Civ) { continue; }
+
+			const FGod* God = World.GetGods().Find(Civ->God);
+
+			// 这个文明有几个人（分成地图上 / 城里）
+			int32 OnMapCount = 0;
+			int32 InCityCount = 0;
+			World.GetEntities().ForEachPerson(
+				[&](FPersonHandle, const FPerson& Person)
+				{
+					if (Person.Civilization != CivHandle) { return; }
+					if (Person.IsOnMap()) { ++OnMapCount; } else { ++InCityCount; }
+				});
+
+			TArray<FCityHandle> CityHandles;
+			World.GetCities().GetCitiesOf(CivHandle, CityHandles);
+
+			FString CityText;
+			for (FCityHandle CityHandle : CityHandles)
+			{
+				const FCity* City = World.GetCities().Find(CityHandle);
+				if (!City) { continue; }
+
+				CityText += FString::Printf(TEXT("%s%s(人口 %d @ %d,%d)"),
+					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
+					*City->Name, City->GetPopulation(),
+					City->CenterTile % World.GetGrid().GetWidth(),
+					City->CenterTile / World.GetGrid().GetWidth());
+			}
+
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] 文明「%s」｜信 %s%s｜人 %d（城里 %d / 地图上 %d）｜城：%s"),
+				*Civ->Name,
+				God ? *God->Name : TEXT("⚠️ 无神"),
+				(God && God->bIsPlayerGod) ? TEXT("（⭐ 玩家的神）") : TEXT(""),
+				OnMapCount + InCityCount, InCityCount, OnMapCount,
+				CityText.IsEmpty() ? TEXT("无") : *CityText);
+		}
+
+		// ⭐ 还在漫游的（没文明、不算亚当）
+		{
+			int32 Wandering = 0;
+			int32 Believers = 0;
+			World.GetEntities().ForEachPerson(
+				[&](FPersonHandle Handle, const FPerson& Person)
+				{
+					if (Handle == World.Adam) { return; }
+					if (Person.Civilization.IsSet()) { return; }
+					++Wandering;
+					if (Person.BelievedGod.IsSet()) { ++Believers; }
+				});
+
+			UE_LOG(LogTemp, Display,
+				TEXT("[XW.Sim] 无文明的人 %d（其中已有信仰但未建国 %d）｜亚当不算在内"),
+				Wandering, Believers);
+		}
+	}
+
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+
+		UE_LOG(LogTemp, Display,
+			TEXT("[XW.Sim] 出生池还剩 %d 个｜理性池余额 %.0f｜文明 %d 个｜城 %d 座"),
+			World.GetBirthPoolRemaining(),
+			World.GetReasonPool().GetAvailable(),
+			Civs.Num(),
+			World.GetCities().Num());
+	}
+}
+
+} // namespace
+
+
+static FAutoConsoleCommand GXWGenerateCharacters(
+	TEXT("XW.Characters.Generate"),
+	TEXT("批量生成角色写进 Saved/XW/Characters.json。用法：XW.Characters.Generate [个数=300] [种子]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&GenerateCharacters));
+
+static FAutoConsoleCommand GXWRunSimulation(
+	TEXT("XW.Sim.Run"),
+	TEXT("无头跑一局真开局并打印统计。用法：XW.Sim.Run [回合=60] [种子] [宽] [高]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulation));

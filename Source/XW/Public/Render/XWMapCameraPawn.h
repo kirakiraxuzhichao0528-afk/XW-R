@@ -1,0 +1,171 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "XWMapCameraPawn.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+class AXWMapRenderer;
+
+/**
+ * ============================================================================
+ * AXWMapCameraPawn —— 地图相机
+ * ============================================================================
+ *
+ * 【⚠️ 2026-09-10 改为自由镜头】
+ *   原为固定视角（俯仰与偏航写死），⭐ 用户实机看过之后定：**改自由镜头**。
+ *   右键拖动旋转与调俯仰，WASD / 中键拖动平移，滚轮缩放。
+ *
+ *   ⚠️⚠️ 这与设计文档 L8 的一条旧决定冲突，冲突是**已知且刻意**的：
+ *      L8 定「固定视角不可旋转」，理由是 2.5D 精灵放在 3D 地形上，
+ *      相机能转的话每个建筑都要多朝向图（或做成公告板，但那样很假）。
+ *      ⭐ 现阶段地图是纯几何体、没有任何精灵，这条代价还不存在；
+ *         而看地形、查生成结果时自由镜头好用得多。
+ *      ⏳ 等 2.5D 美术真正进场时，把 bFreeLook 关掉即可退回固定视角 ——
+ *         固定视角的那套参数（CameraPitch / FixedYaw）**原样保留着**。
+ *
+ * 【⚠️ 不再横向回卷】
+ *   同日改为**单张地图**（渲染器 bDrawWrapCopies 默认关）。
+ *   相机的横坐标因此改为与纵向一样做限位，不再 Fmod 回卷。
+ *   ⭐ 拉远看到三张图拼接的问题也随之消失。
+ *
+ * 【输入用直接轮询，不走绑定】
+ *   ⚠️ 这是开发期的临时做法。正式的输入层要用 Enhanced Input + 资产配置，
+ *      那时才有重绑定、手柄、上下文切换这些东西。
+ *      现阶段直接读按键状态，好处是**零资产依赖**、不会因为输入配置没做好而卡住验证。
+ * ============================================================================
+ */
+UCLASS()
+class XW_API AXWMapCameraPawn : public APawn
+{
+	GENERATED_BODY()
+
+public:
+	AXWMapCameraPawn();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** 俯视角度。负值为向下看 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float CameraPitch = -55.0f;
+
+	/**
+	 * ⭐ 自由镜头总开关（2026-09-10 起默认开）。
+	 *
+	 * 开：右键拖动改朝向与俯仰，WASD / 中键拖动平移，滚轮缩放。
+	 * 关：退回固定视角 —— 用下面的 CameraPitch 与 FixedYaw，只能平移缩放。
+	 *     ⏳ 2.5D 精灵进场后多半要关回去，见类注释里的 L8 说明。
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	bool bFreeLook = true;
+
+	/** 固定视角下的朝向。⚠️ 也是自由镜头的初始朝向 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float FixedYaw = 90.0f;
+
+	/**
+	 * 右键拖动的旋转灵敏度（度 / 鼠标增量）。
+	 *
+	 * ⚠️ 2026-09-10 从 0.35 提到 1.6，用户实机试后定为 **1.0**。
+	 *    ⭐ 但慢的主因多半不是这个数，而是**光标没被捕获** ——
+	 *       撞到屏幕边就转不动了。见 Tick 里的捕获处理。
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float RotateSpeed = 1.0f;
+
+	/** 中键拖动平移的灵敏度（世界单位 / 像素，会再乘以拉远倍数） */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float MiddleDragSpeed = 12.0f;
+
+	/** 俯仰的上下限。⚠️ 不能贴到 ±90°，否则万向锁会让画面翻转 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float MinCameraPitch = -85.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float MaxCameraPitch = -8.0f;
+
+	/** 平移速度（每秒厘米），会随拉远而放大 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float PanSpeed = 1600.0f;
+
+	/** 缩放范围 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float MinZoomDistance = 1200.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float MaxZoomDistance = 14000.0f;
+
+	/**
+	 * ⭐ 把最大拉远限制到「横向刚好看满一张图」。
+	 *
+	 * ⚠️ 渲染器默认在左右各画一份副本（bDrawWrapCopies），为的是
+	 *    横向回卷时画面连续。但拉得太远就会**同时看见三张图**，
+	 *    看起来像三张地图拼在一起 —— 2026-09-10 用户反馈的正是这个。
+	 *
+	 * 开着这条，最大拉远按地图宽度与视场角算出来，
+	 * 横向可见范围恰好不超过一张图宽，副本只在边缘补画面、不会成排出现。
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	bool bLimitZoomToMapWidth = false;
+
+	/** 每格滚轮改变多少距离 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float ZoomStep = 900.0f;
+
+	/** 缩放的平滑程度，越大越跟手 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera")
+	float ZoomInterpSpeed = 10.0f;
+
+	/** 把相机放到地图中心 */
+	void FocusOnMapCenter();
+
+	/**
+	 * 移动焦点，并把横纵坐标都限位在单张地图加一圈余量之内。
+	 *
+	 * ⚠️ 2026-09-10 起**不再横向回卷** —— 地图只画一张，飞出去外面是空的。
+	 */
+	void SetFocusLocation(const FVector& NewLocation);
+
+	/**
+	 * 当前实际生效的最大拉远。
+	 * ⏳ 只在重新打开渲染器的左右副本（bDrawWrapCopies）时才有意义 ——
+	 *    单张地图下拉多远都不会看见副本，所以 bLimitZoomToMapWidth 默认关。
+	 */
+	float GetEffectiveMaxZoom() const;
+
+	/** 从场景里的渲染器读取地图尺寸，用于回卷与限位 */
+	void UpdateMapBounds();
+
+	/** MF.1：为 true 时不响应任何镜头输入（暂停菜单打开时由 PlayerController 设） */
+	bool bInputLocked = false;
+
+	float GetMapWorldWidth() const { return MapWorldWidth; }
+	float GetMapWorldHeight() const { return MapWorldHeight; }
+
+private:
+	UPROPERTY(VisibleAnywhere, Category = "XW|Camera")
+	TObjectPtr<USpringArmComponent> SpringArm;
+
+	UPROPERTY(VisibleAnywhere, Category = "XW|Camera")
+	TObjectPtr<UCameraComponent> Camera;
+
+	/** 缓存场景里的地图渲染器，用来取地图尺寸做环绕与限位 */
+	TWeakObjectPtr<AXWMapRenderer> MapRenderer;
+
+	float TargetZoomDistance = 6000.0f;
+
+	/** 地图的世界尺寸。宽度用于横向回卷，高度用于纵向限位 */
+	float MapWorldWidth = 0.0f;
+	float MapWorldHeight = 0.0f;
+
+	/** 自由镜头的当前朝向与俯仰。⚠️ 初值在 BeginPlay 里从 FixedYaw / CameraPitch 取 */
+	float CurrentYaw = 90.0f;
+	float CurrentPitch = -55.0f;
+
+	/** 上一帧是否正在右键拖动 —— 用来在按下/松开的那一帧切换光标捕获 */
+	bool bWasRotating = false;
+};

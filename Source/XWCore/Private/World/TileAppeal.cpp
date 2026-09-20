@@ -1,0 +1,190 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/TileAppeal.h"
+
+#include "Entity/DistrictRegistry.h"
+#include "Hex/HexGrid.h"
+#include "World/ImprovementTypes.h"
+#include "World/WorldMap.h"
+
+const TCHAR* GetAppealBandName(EAppealBand Band)
+{
+	switch (Band)
+	{
+	case EAppealBand::Disgusting:   return TEXT("恶心");
+	case EAppealBand::Uninviting:   return TEXT("不宜");
+	case EAppealBand::Average:      return TEXT("一般");
+	case EAppealBand::Charming:     return TEXT("迷人");
+	case EAppealBand::Breathtaking: return TEXT("惊艳");
+	default:                        return TEXT("未知");
+	}
+}
+
+EAppealBand GetAppealBand(int32 Appeal)
+{
+	// ⚠️ 分档是文明6 真值：≥4 惊艳 / 2~3 迷人 / −1~1 一般 / −3~−2 不宜 / ≤−4 恶心
+	if (Appeal >= 4)  { return EAppealBand::Breathtaking; }
+	if (Appeal >= 2)  { return EAppealBand::Charming; }
+	if (Appeal >= -1) { return EAppealBand::Average; }
+	if (Appeal >= -3) { return EAppealBand::Uninviting; }
+	return EAppealBand::Disgusting;
+}
+
+
+namespace XWAppeal
+{
+
+/** 这种区域是"难看的"还是"好看的" */
+static int32 DistrictAppealDelta(EDistrictType Type, const FAppealParams& Params)
+{
+	switch (Type)
+	{
+	// ⚠️ 采掘与军事设施拉低魅力（文明6 真规则）
+	case EDistrictType::IndustrialZone:
+	case EDistrictType::Encampment:
+	case EDistrictType::Aerodrome:
+	case EDistrictType::Spaceport:
+		return Params.UglyDistrictPenalty;
+
+	// ⭐ 文化与信仰设施抬高魅力
+	case EDistrictType::HolySite:
+	case EDistrictType::TheaterSquare:
+	case EDistrictType::EntertainmentComplex:
+	case EDistrictType::Preserve:
+		return Params.PleasantDistrictBonus;
+
+	default:
+		return 0;
+	}
+}
+
+/** 这种改良设施拉低魅力吗 */
+static bool IsExtractiveImprovement(FImprovementId Id)
+{
+	// ⚠️ 矿山、采石场、油井 —— 文明6 里这三种都是 -1 魅力
+	const FImprovementDef* Def = XWImprovements::Find(Id);
+	if (!Def) { return false; }
+
+	return Def->Id == FName(TEXT("Mine"))
+		|| Def->Id == FName(TEXT("Quarry"))
+		|| Def->Id == FName(TEXT("OilWell"));
+}
+
+int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
+	const FDistrictRegistry& Districts, const FAppealParams& Params)
+{
+	if (!Grid.IsValidIndex(TileIndex))
+	{
+		return 0;
+	}
+
+	const FTile& Tile = Map.GetTile(TileIndex);
+
+	// ⭐⭐ 山脉：基础 4（惊艳），**不受周围影响**（文明6 真规则）。
+	//    ⚠️ 这一条我原本不知道 —— 查证时才发现，
+	//       凭直觉会写成"山脉给邻居 +1"，那是另一回事。
+	if (Tile.Elevation == EElevationType::Mountains)
+	{
+		return Params.MountainAppeal;
+	}
+
+	int32 Appeal = 0;
+
+	TArray<int32> Neighbors;
+	Grid.GetNeighbors(TileIndex, Neighbors);
+
+	// ⚠️ 只看**相邻一圈** —— 文明6 就是这样，不是半径 2
+	for (int32 NeighborIndex : Neighbors)
+	{
+		const FTile& Neighbor = Map.GetTile(NeighborIndex);
+
+		// --- 地貌 ---
+		switch (Neighbor.Feature)
+		{
+		case EFeatureType::Forest:
+			Appeal += Params.WoodsBonus;
+			break;
+
+		case EFeatureType::Rainforest:
+		case EFeatureType::Marsh:
+		case EFeatureType::Floodplains:
+			Appeal += Params.UnpleasantFeaturePenalty;
+			break;
+
+		default:
+			break;
+		}
+
+		// --- 水域 ---
+		if (Neighbor.Terrain == ETerrainType::Coast
+			|| Neighbor.Terrain == ETerrainType::Lake)
+		{
+			Appeal += Params.WaterBonus;
+		}
+
+		// --- 改良设施 ---
+		if (Neighbor.Improvement.IsValid()
+			&& IsExtractiveImprovement(Neighbor.Improvement))
+		{
+			Appeal += Params.ExtractiveImprovementPenalty;
+		}
+
+		// --- 区域 ---
+		const FDistrictHandle Handle = Districts.GetDistrictAt(NeighborIndex);
+		if (const FDistrict* District = Districts.Find(Handle))
+		{
+			Appeal += DistrictAppealDelta(District->Type, Params);
+		}
+	}
+
+	return Appeal;
+}
+
+int32 RecomputeDirty(FWorldMap& Map, const FHexGrid& Grid,
+	const FDistrictRegistry& Districts, const FAppealParams& Params,
+	TSet<int32>& DirtyTiles)
+{
+	if (DirtyTiles.Num() == 0)
+	{
+		return 0;
+	}
+
+	// ⚠️ 排序后再算 —— TSet 的遍历顺序不保证，
+	//    而 SetAppeal 会发出变更广播，广播顺序影响订阅者。
+	TArray<int32> Tiles = DirtyTiles.Array();
+	Tiles.Sort();
+	DirtyTiles.Reset();
+
+	int32 Changed = 0;
+	for (int32 TileIndex : Tiles)
+	{
+		if (!Grid.IsValidIndex(TileIndex)) { continue; }
+
+		const int32 NewAppeal = Compute(TileIndex, Map, Grid, Districts, Params);
+		if (Map.GetTile(TileIndex).Appeal == (int8)NewAppeal) { continue; }
+
+		// ⚠️ 夹到 int8 —— 字段就这么宽，不夹的话会绕回去
+		Map.SetAppeal(TileIndex,
+			(int8)FMath::Clamp(NewAppeal, (int32)MIN_int8, (int32)MAX_int8));
+		++Changed;
+	}
+
+	return Changed;
+}
+
+float ComputeAverage(const TArray<int32>& Tiles, const FWorldMap& Map)
+{
+	if (Tiles.Num() == 0)
+	{
+		return 0.0f;
+	}
+
+	int32 Sum = 0;
+	for (int32 TileIndex : Tiles)
+	{
+		Sum += Map.GetTile(TileIndex).Appeal;
+	}
+	return (float)Sum / (float)Tiles.Num();
+}
+
+} // namespace XWAppeal

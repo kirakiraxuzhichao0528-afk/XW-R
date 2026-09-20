@@ -1,0 +1,1277 @@
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/AuthoredCharacter.h"   // ⭐ 出生池
+#include "Entity/CityRegistry.h"
+#include "World/Chronicle.h"
+#include "World/ProductionLedger.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "MapGen/WorldMapBuilder.h"
+#include "Movement/HexPathfinder.h"
+#include "Movement/MapOccupancy.h"
+#include "Turn/TurnManager.h"
+#include "Vision/CivilizationKnowledge.h"
+#include "World/CityBorders.h"
+#include "World/CityGrowth.h"
+#include "World/CityYields.h"
+#include "World/DivinityLeak.h"
+#include "World/DivinityOverflow.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/PolicySystem.h"
+#include "Progress/ProgressTree.h"
+#include "World/AppeasementRoll.h"
+#include "World/Gathering.h"
+#include "World/UnitActions.h"
+#include "World/Improving.h"
+#include "Entity/GodRegistry.h"
+#include "World/Loyalty.h"
+#include "World/DivineState.h"
+#include "World/Pantheon.h"
+#include "World/TileAppeal.h"
+#include "World/TradeRoutes.h"
+#include "World/Clamor.h"
+#include "World/OuterGods.h"
+#include "World/CombatStats.h"
+#include "World/Combat.h"
+#include "World/Items.h"
+#include "World/Persona.h"
+#include "World/CityDefense.h"
+#include "World/CivilizationBirth.h"
+#include "World/DivinityLedger.h"
+#include "World/Sequence.h"
+#include "World/PathwayTraining.h"
+#include "World/ProductionQueue.h"
+#include "World/DivinitySuppression.h"
+#include "Entity/AppearanceTypes.h"
+#include "World/ReasonPool.h"
+
+class FMapGenContext;
+
+/**
+ * ⭐ 一回合里三棵树的进展。给面板与测试看。
+ *
+ * ⚠️ 存在的理由与外泄总账相同：**可观测性**。
+ *    "这回合研完了什么、谁的时代变了"若只能靠翻每个文明的状态去猜，
+ *    长跑里就永远看不出树到底在不在动。
+ */
+struct FResearchTurnReport
+{
+	/** 本回合研完的节点 */
+	TArray<FName> Completed;
+
+	/** ⭐ 本回合时代发生变化的文明（**可能是倒退**） */
+	TArray<FCivilizationHandle> EraChanged;
+
+	/** ⭐ 本回合新达成的尤里卡 / 鼓舞 */
+	TArray<FName> NewBoosts;
+
+	/** ⭐ 本回合换了政体的文明（M4.5） */
+	TArray<FCivilizationHandle> GovernmentChanged;
+
+	/** ⭐ 本回合被 AI 填上的政策卡张数 */
+	int32 CardsSlotted = 0;
+
+	void Reset()
+	{
+		Completed.Reset();
+		EraChanged.Reset();
+		NewBoosts.Reset();
+		GovernmentChanged.Reset();
+		CardsSlotted = 0;
+	}
+};
+
+/**
+ * 一回合里神性外泄的总账。
+ *
+ * 存在的理由是**可观测性**：连锁是这个系统最难调、也最容易悄悄失效的部分。
+ * 没有这份报告，"这回合到底有没有连锁"只能靠翻每个人的状态去猜。
+ * M2.5 的面板与自动化测试都读它。
+ */
+struct FDivinityTurnReport
+{
+	/** 本回合发生了几次外泄 */
+	int32 LeakCount = 0;
+
+	/** 泄出去的总量 */
+	float TotalLeaked = 0.0f;
+
+	/** 被别人接住的总量 */
+	float TotalDelivered = 0.0f;
+
+	/** 散逸掉的总量（无人可接，或有人接不住） */
+	float TotalDissipated = 0.0f;
+
+	/**
+	 * ⭐ 被安抚物吸掉的神性总量。
+	 *
+	 * ⚠️ 安抚物吸的是**一部分**，不是屏蔽 —— 超出它容量的照样传播出去。
+	 *    所以这一项大于 0 不代表周围就安全了。
+	 */
+	float TotalAbsorbedByAppeasement = 0.0f;
+
+	/**
+	 * ⭐⭐ 失控者本回合烧掉的理性总量（已回归犹格）。
+	 *
+	 * 这是"失控为什么不会秒恢复"的直接读数。
+	 * 它持续大于 0，说明场上还有人陷在失控里出不来。
+	 */
+	float TotalReasonBurned = 0.0f;
+
+	/** 被**慢性中毒**压垮的人（软积累那一路） */
+	TArray<FPersonHandle> RogueByStrain;
+
+	/** ⭐ 被**别人的外泄**点着的人 —— 这一项非空就说明连锁真的发生了 */
+	TArray<FPersonHandle> RogueByChain;
+
+	/** 安抚物压制的账 */
+	FSuppressionReport Suppression;
+
+	/**
+	 * ⭐ 系统 A：本回合各城设施**溢出**的总量。
+	 * ⚠️ 没溢出时恒为 0 —— 这一项非零才说明有城市水位过线了。
+	 */
+	float FacilityOverflow = 0.0f;
+
+	/**
+	 * ⭐ 本回合因神性载量超编而被**拆掉**的建筑（2026-09-20，BD-1-0）。
+	 *
+	 * ⚠️⚠️ 这一项以前叫 `DeactivatedBuildings`，旁边还有一项「自己回来的」——
+	 *    ⭐ 失效机制整个删除后，**拆掉的楼不会回来**，那一项一并删了。
+	 *    ⚠️ 读面板时注意：这里的每一条都是**永久损失**，不是暂时停摆。
+	 */
+	TArray<FName> DemolishedBuildings;
+
+	int32 GetTotalNewRogues() const { return RogueByStrain.Num() + RogueByChain.Num(); }
+};
+
+/**
+ * ============================================================================
+ * FXWWorld —— 一局游戏的世界状态
+ * ============================================================================
+ *
+ * 把地图、实体、回合、占位索引、认知系统绑在一起，并提供跨系统的高层操作。
+ *
+ * 【为什么需要这一层】
+ *   "移动一个人"这件事要同时改四处：人的位置、占位索引、移动力、以及重算视野。
+ *   若让调用方自己按顺序做这四件事，迟早会漏一处 ——
+ *   而漏掉占位索引或视野刷新，症状是"AI 看到了不该看到的"或"控制区失效"，
+ *   都极难追查。
+ *
+ *   所以跨系统的操作一律收在这里，各子系统只管自己那摊。
+ *
+ * 【AI 与表现层的分界】
+ *   ⚠️⚠️ **感知归认知，执行归真相**（2026-09-10 定，见 GetBelievedMapOf）：
+ *
+ *     感知类判断（那边有没有资源、那块地能不能建城）→ `GetBelievedMapOf(Civ)`
+ *     自家领土上的事实结算（改良建好没、相邻加成多少）→ `GetMap()`
+ *
+ *   ⭐ 这条纪律 M1.4 就写下了，但 M8 建 AI 时没接上 ——
+ *      认知系统每回合照常刷新、测试照常全绿，而 AI 一次都没读过它。
+ *      2026-09-10 已把两处越权改回来。
+ * ============================================================================
+ */
+class XWCORE_API FXWWorld
+{
+public:
+	FXWWorld();
+
+	/**
+	 * 用地图生成的结果开一局。
+	 *
+	 * @param PeoplePerCivilization 每个文明在起始点附近放几个人（M1 用来验证移动与视野）
+	 */
+	void InitializeFromGeneration(const FMapGenContext& Context,
+		int32 PeoplePerCivilization = 3);
+
+	/**
+	 * ⭐⭐ **真开局**（M6.6-R4，2026-09-05 用户定）。
+	 *
+	 * > 用户原话：「开局什么都没有，开局之后才开始有人类活动……
+	 * >   第一个外神来到，才会开始（形成文明和建城）」
+	 * > 「**亚当开局在地球上，第一批人类都是亚当生的**」
+	 *
+	 * ```
+	 * 回合 0   地球上  ⭐ 犹格 + ⭐⭐ 亚当（第一位天使之王，黑山羊特质）
+	 *                  ⚠️ 没有人类、没有文明、没有城
+	 *          宇宙    ⭐ 所有神都在场外，正一位位靠近
+	 *          屏障    立着
+	 * ```
+	 *
+	 * ⚠️⚠️ 与 `InitializeFromGeneration` 的关系：**那个入口原样保留**。
+	 *    ⭐ 它是测试与调试用的"直开局"（一上来就有文明、有人、有神）——
+	 *       ⚠️ 159 条测试里一大批依赖它，把它改掉会搅出一片
+	 *          与本次改动毫无关系的红。
+	 */
+	void InitializeNewGame(const FMapGenContext& Context);
+
+	/**
+	 * ⭐⭐ **亚当** —— 第一位天使之王（黑山羊特质），⚠️ 玩家是第二位。
+	 *
+	 * ⭐ 他的作用是**生人**：世界观文档 四「亚当通过自我交合，
+	 *    将理性再度分化，诞生了人类」。
+	 *
+	 * ⚠️ 只有真开局才有；⏳ 直开局里是空句柄。
+	 */
+	FPersonHandle Adam;
+
+	// ⭐ 出生池与游标 —— ⚠️ 游标只增不减，"用过的不再用"
+	TArray<FAuthoredCharacter> BirthPool;
+	int32 BirthPoolCursor = 0;
+
+	/**
+	 * ⭐⭐ 亚当**已经投放过**那一批了吗。
+	 *
+	 * ⚠️ 他只在第一回合投一次（`FirstTurnHumanCount`），之后永远不再生人。
+	 *
+	 * ⚠️⚠️ **这个标记必须进存档** —— ⭐ 不存的话，
+	 *    读档之后亚当会**再投一批 20 个**，而那不报错，
+	 *    ⭐⭐ 只表现为"读了个档怎么突然多出一堆人"。
+	 */
+	bool bAdamSeeded = false;
+
+	/** ⚠️ 池子耗尽的那一行日志只打一次 —— ⭐ 每回合刷屏没有意义 */
+	bool bBirthPoolExhaustedLogged = false;
+
+	bool IsValid() const { return GenResult.IsValid(); }
+	void Reset();
+
+	// --- 各子系统 -----------------------------------------------------
+
+	/** ⚠️ 真实地图。AI 不该读这个，见类注释 */
+	const FWorldMap& GetMap() const { return GenResult.Map; }
+	FWorldMap& GetMapMutable() { return GenResult.Map; }
+
+	const FHexGrid& GetGrid() const { return GenResult.Map.GetGrid(); }
+	const FWorldGenResult& GetGenResult() const { return GenResult; }
+
+	FEntityRegistry& GetEntities() { return Entities; }
+	const FEntityRegistry& GetEntities() const { return Entities; }
+
+	FCityRegistry& GetCities() { return Cities; }
+	const FCityRegistry& GetCities() const { return Cities; }
+
+	/**
+	 * ⭐⭐ 神的注册表（M6.1）。
+	 *
+	 * ⚠️ 神是**一等实体**（L1-0）—— 文明灭亡后神还在，只是变成无主。
+	 */
+	FGodRegistry& GetGods() { return Gods; }
+	const FGodRegistry& GetGods() const { return Gods; }
+
+	/**
+	 * ⭐⭐ 这个人的移动参数 —— ⚠️ **天使会飞**（M6.5）。
+	 *
+	 * ```
+	 * Rank >= Angel  →  bFlying：无视地形消耗 + 能跨水域（用户定：丙）
+	 * ```
+	 *
+	 * ⚠️⚠️ **凡是给某个人算路的地方都要走这个函数**，别直接用 `MovementParams` ——
+	 *    ⭐ 直接用的话，天使会按凡人的规则走：飞行标记摆在那儿**从来不生效**，
+	 *       而且**不报错**（第十个休眠件就是这么来的）。
+	 */
+	FMovementCostParams GetMovementParamsFor(FPersonHandle Person) const;
+
+	/** ⭐ 某个文明信的是哪位神。⚠️ 可能没有 —— 那是合法状态（文明比神多） */
+	FGodHandle FindGodOf(FCivilizationHandle Civilization) const;
+
+	/**
+	 * ⭐⭐ 这个人**实际**走的是哪条途径（M6.3-1）。
+	 *
+	 * ```
+	 * 有单独指派  →  用指派的（⏳ 只有玩家能指派，M9）
+	 * 没有指派    →  ⭐ 跟着他的文明所信之神走 —— 这是**常态**
+	 * ```
+	 *
+	 * > 用户 2026-09-04：「正常文明的途径只有一条。」
+	 *
+	 * ⚠️⚠️ **要问途径就用这个函数，别去读 `FPerson::AssignedPathway`** ——
+	 *    ⭐ 那个字段绝大多数时候是空的，直接读会把几乎所有人读成"没有途径"，
+	 *       而且**不会报错**：技能学不上、半疯判不出来，看起来只是"没触发"。
+	 *
+	 * ⭐ 之所以做成推导而不是出生时写死：文明改信别的神时，
+	 *    所有人的途径**自动跟着变** —— ⚠️ 一行同步代码都不用写，
+	 *    也就没有"忘了同步"这种 bug。
+	 *
+	 * @return 途径 id；⚠️ 无主文明的人返回 `NAME_None`（合法状态）
+	 */
+	FName GetPathwayOf(FPersonHandle Person) const;
+
+	/**
+	 * ⭐⭐ 让一个人承载 Amount 点神性。
+	 *
+	 * ⚠️⚠️ **承载神性一律走这个函数**，别直接调 `XWDivinity::AbsorbDivinity` ——
+	 *    ⭐ 接不住的那一份要变成一次真正的外泄，而那一步在这里。
+	 *
+	 * @param OutOverflow 没能被吸收的量（失控时等于 Amount）
+	 */
+	EDivinityAbsorbResult AbsorbDivinityFor(FPersonHandle Person, float Amount,
+		float& OutOverflow);
+
+	/**
+	 * ⭐⭐ 神把自己的神性**分给一位信徒**（M6.2-3）。
+	 *
+	 *   神性离开神 → 神的 `Divinity` 下降 → ⭐ 清醒度（理性/神性）**上升**。
+	 *
+	 * ⚠️⚠️ 这就是「驯化」的正向管子：
+	 *    ⭐ **神把自己散出去，才换来清醒**（散约八成时理性追平神性 → 古神）。
+	 *
+	 * ⏳ **目前没有自动调用方** —— AI 什么时候散、散给谁，等 M6.3 / M8。
+	 *    ⚠️ 在这里写明，是为了它不会悄悄烂成一段"绿着但走不到"的代码。
+	 *
+	 * @return 实际分出去多少（人接不住会失控，那部分算散逸）
+	 */
+	float GrantDivinityFromGod(FGodHandle God, FPersonHandle Person, float Amount);
+
+	/**
+	 * ⭐⭐ 反向：把一个人身上的神性**还给神**（M6.2-3）。
+	 *
+	 *   神性回到神 → 神的 `Divinity` 上升 → ⚠️ 清醒度**下降**（可能跌下古神）。
+	 *
+	 * ⚠️⚠️ **这根管子必须是双向的。**
+	 *    ⭐ L5-3 记的三个事件雏形（归还理性 / 吞噬神性同归于尽 / 索取神性）
+	 *       全都走反向；只写正向的话，那三个事件**永远做不出来**，
+	 *       而且是"代码全绿、只是做不出来"的那种堵死。
+	 *
+	 * @return 实际还回去多少
+	 */
+	float ReturnDivinityToGod(FPersonHandle Person, FGodHandle God, float Amount);
+
+	FDistrictRegistry& GetDistricts() { return Districts; }
+	const FDistrictRegistry& GetDistricts() const { return Districts; }
+
+	/**
+	 * ⭐ 三棵树的内容表。
+	 *
+	 * ⚠️ 有这个访问器，是因为 XWWorld / BuildPlanner / 面板 一度各自
+	 *    直接调 GetPlaceholderTrees()。换成真内容表时那要改三处 ——
+	 *    而漏掉一处的症状是"有的地方认得这个科技，有的地方不认得"。
+	 */
+	const FProgressTreeSet& GetTrees() const { return XWProgress::GetPlaceholderTrees(); }
+
+	// --- ⭐ 采集冷却（M5.1）------------------------------------------
+	//
+	// ⚠️ 用稀疏 TMap 而不是每格一个 int：
+	//    几千格里同时在冷却的通常只有个位数，铺满一个数组纯属浪费。
+	// ⚠️ 这是**游戏状态**，要进存档 —— 不是派生数据。
+
+	int32 GetGatherCooldown(int32 TileIndex) const
+	{
+		const int32* Found = GatherCooldowns.Find(TileIndex);
+		return Found ? *Found : 0;
+	}
+
+	void SetGatherCooldown(int32 TileIndex, int32 Turns)
+	{
+		if (Turns > 0) { GatherCooldowns.Add(TileIndex, Turns); }
+		else           { GatherCooldowns.Remove(TileIndex); }
+	}
+
+	/** 每回合减一。⚠️ 归零的要**从表里删掉**，否则这张表只会越长越大 */
+	/**
+	 * ⭐⭐ 地块变了 → 把**它和它的邻居**的魅力度标脏（M5.4）。
+	 *
+	 * ⚠️ 要标邻居，是因为魅力度算的是"周围有什么" ——
+	 *    只标自己的话，建一座矿山不会让**周围**变难看，
+	 *    而那恰恰是这条规则的全部意义。
+	 */
+	/**
+	 * ⭐⭐ 开局造出这一局的神谱（M6.1）。
+	 * ⚠️ 要在文明都建好之后调 —— 神与文明的绑定是双向的。
+	 */
+	/**
+	 * {E}{E} 亚当的囚笼 —— **深海海底的一格**（用户 2026-09-19 定）。
+	 *
+	 * 世界观：他被囚禁在某个深海的海底，为的是让他一直生孩子。
+	 *
+	 * {W} 挑法：从地图中心螺旋往外，优先取**四周全是水**的大洋格 ——
+	 *    {E} 贴着岸的那种不叫深海；找不到就退回任意一块大洋。
+	 *
+	 * @return 地块下标；{W} 整张图没有大洋时返回 `INDEX_NONE`
+	 */
+	int32 FindAdamCageTile() const;
+
+	// -----------------------------------------------------------------
+	// ⭐⭐ 出生池 —— 亚当先把工坊里做好的那批人生出来（S5，2026-09-20）
+	// -----------------------------------------------------------------
+	//
+	//   ⭐ 用户设定：先在工坊做好 300 个角色，亚当生的就是他们；
+	//      这批用完之后**回退到随机生成**（用户 2026-09-20 定）。
+	//
+	//   ⚠️⚠️ 池子由 **`XW` 层灌进来** —— ⭐ `XWCore` 不依赖 `Json` 模块，
+	//      读 `Saved/XW/Characters.json` 这件事只能在表现层做（H-13）。
+	//      ⚠️ 所以这里只有"收下一份名单"，没有"去哪儿读名单"。
+
+	/**
+	 * ⭐⭐ 亚当的名字 —— **只此一处**。
+	 *
+	 * ⚠️⚠️ 它同时被三个地方用：开局造亚当、从出生池里把他挑出来、
+	 *    以及名字表的排除断言。⭐ 写成三个字面量的话，
+	 *    改了一处忘了另一处**不会报错** —— 只会表现为"世界上有两个亚当"。
+	 */
+	static constexpr const TCHAR* AdamName = TEXT("亚当");
+
+	/** ⭐ 灌入出生池。⚠️ 会**清空**原有的池子与游标 */
+	void SetBirthPool(TArray<FAuthoredCharacter>&& Characters);
+
+	/**
+	 * ⭐⭐ 工坊里那条「亚当」—— ⚠️ **他不是亚当的孩子**。
+	 *
+	 *   ⭐ 用户 2026-09-20：「亚当是开局就有的，不是放进去的」。
+	 *   ⚠️⚠️ 不挑出来的话他会排在出生池里被亚当**生出来** ——
+	 *      ⭐⭐ 世界上就有两个亚当，而这件事不报错。
+	 *
+	 *   ⭐ 挑出来之后还有用：开局造亚当时**直接用他的数值与外观**
+	 *      （用户 2026-09-20 定），没有才随机滚。
+	 *
+	 * ⚠️ 由 `SetBirthPool` 填 —— 所以它必须在 `InitializeNewGame` **之前**调。
+	 */
+	TOptional<FAuthoredCharacter> AuthoredAdam;
+
+	/** 池子里还剩几个没被生出来 */
+	int32 GetBirthPoolRemaining() const
+	{
+		return FMath::Max(0, BirthPool.Num() - BirthPoolCursor);
+	}
+
+	/**
+	 * ⭐⭐ 从池子里取下一个人 —— **取完为止**。
+	 *
+	 * ⚠️ 池子空了返回 `false`，调用方应当退回 `XWPersonTemplates::RollDefault`。
+	 *    ⭐ 不在这里自己退回：⚠️ 那样调用方就分不清"这个人是设计好的"
+	 *    还是"随机滚出来的"，而那正是日志里最该说清的一句。
+	 */
+	bool TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance);
+
+	void CreatePantheon(bool bBindToCivilizations);
+
+	/**
+	 * ⭐⭐⭐ 把犹格的 `FGod::Reason` 同步成**理性池余额**（2026-09-20）。
+	 *
+	 * > 用户：「尤格的理性要**远超神性**要不他很容易就疯了」
+	 *
+	 * 【⚠️⚠️ 为什么非同步不可】
+	 *
+	 *   ⭐ 清醒度 = 理性 / 神性，而犹格的 `Reason` 一直写死是 0 ——
+	 *      ⚠️ 他能当古神纯粹是靠 `GetLucidity()` 里
+	 *         「**神性为 0 按完全清醒算**」那条兜底。
+	 *   ⚠️⚠️ 2026-09-20 给他发了 9000 神性之后**兜底就失效了**：
+	 *      `GetLucidityTier()` 会当场掉到档 0（嘶吼），
+	 *      ⭐ 而 `GetGodUtterance` / `GetOracleDispositionForTier` 读的正是档位。
+	 *
+	 * 【⭐ 为什么是同步，不是特判】
+	 *
+	 *   ⭐⭐ 「犹格的理性**就是池子**」这句话本来只写在注释里 ——
+	 *      ⚠️ 让字段真的等于池子，五个 `GetLucidity()` 调用点**一处都不用改**。
+	 *   ⚠️ 不会双重记账：`FReasonPool::Audit` **本来就跳过犹格**
+	 *      （`ReasonPool.cpp`，理由就是这一条）。
+	 *
+	 * 【⭐⭐ 一条设定就此变成真机制】
+	 *
+	 *   `ReasonPool.h` 开头写着「文明越繁盛，犹格越疯」——
+	 *   ⭐ 现在它有数了：一个人中位划走 450，池子降到 9000 时
+	 *      清醒度跌破 1.0，**约 202 人**。
+	 *
+	 *   ⏳ 用户说「理性池子可以不写死，让他的理性根据需要上限调高」——
+	 *      ⚠️⚠️ 那条**本轮不做**：自动扩容会把上面这条设定**掐死**
+	 *      （永远疯不了）。🔗 H-75
+	 */
+	void SyncPlayerGodReason();
+
+	/** ⭐ 地图上第一块站得住的地 —— ⚠️ 只在真开局给亚当找落脚点时用 */
+	int32 FindFirstPassableTile() const;
+
+	void MarkAppealDirtyAround(int32 TileIndex);
+
+	/** 地块变更的订阅回调 —— 只挑影响魅力的那几类 */
+	void OnTileChangedForAppeal(int32 TileIndex, ETileChangeFlags Changes);
+
+	void TickGatherCooldowns();
+
+	const TMap<int32, int32>& GetGatherCooldowns() const { return GatherCooldowns; }
+
+	/**
+	 * ⭐ 正在施工的改良工程：地块索引 → 进度。
+	 *
+	 * ⚠️ 进度挂在**地块**上而不是人身上 ——
+	 *    挂在人身上的话，"人带着进度跑到别处去建"会自然发生。
+	 * ⚠️ 这是**游戏状态**，要进存档。
+	 */
+	TMap<int32, FImprovementWork> ImprovementWorks;
+
+	/** ⭐ 正在跑的贸易路线（M5.3） */
+	TArray<FTradeRoute> TradeRoutes;
+
+	/**
+	 * ⭐ 信仰渗透的**累计统计**：这座城一共被渗透了多少。
+	 *
+	 * ⚠️⚠️ **它不再是坚定度的压力来源**（2026-09-12 按文明6 改）——
+	 *    ⭐ 压力现在数的是「**此刻**正在渗透这座城的商路条数」，每回合重算。
+	 *    ⚠️ 原先用这个累计值当压力，于是商路断了那笔账还留在城头上，
+	 *       ⭐⭐ 而且只增不减 —— 那是本作唯一一条**存量式**的压力源，它是异类。
+	 *
+	 * ⭐ 留着它只当**史料**：「这座城被渗透过多久」。⚠️ 别再把它接回压力。
+	 */
+	TMap<FCityHandle, float> PenetrationLedger;
+
+	// ⭐⭐ 特质归下面那张**全局道具表** `Items` 管（Category = "Trait"）——
+	//    ⭐ 「有限、可抢、能当道具揣着」三件事共用一套搬运与审计。
+	//    ⚠️ 特质只在**旧日→古神**那一刻产生：没有古神就没有天使之王。
+
+	/**
+	 * ⭐⭐⭐ **世界上所有道具**（M7.6）。
+	 *
+	 * ⚠️⚠️ 在这之前安抚物与特质各有一套存储 —— ⭐ 而两套的方向正好相反
+	 *    （一个"容器装物品"，一个"物品记容器"），⚠️ 再来第三类就是第三套。
+	 *
+	 * ⭐⭐ 收在这里之后：**审计与搬运各只写一次** ——
+	 *    ⚠️ 加一类道具不再需要新容器、新审计分支、新存档字段。
+	 */
+	FItemRegistry Items;
+
+	TMap<FCityHandle, FLoyaltyBreakdown> LastLoyaltyReport;
+
+	/**
+	 * ⭐ 待重算魅力度的地块（M5.4）。
+	 *
+	 * ⚠️ 派生数据。地块一变就把**它和它的邻居**丢进来，下次统一算 ——
+	 *    全量是几千格 × 6 邻居，每回合跑一次太贵。
+	 */
+	TSet<int32> DirtyAppealTiles;
+
+	/** ⭐ 犹格的理性储备。活人越多，它越少 —— 「文明越繁盛，犹格越疯」 */
+	/**
+	 * ⭐ 模拟用的随机流。
+	 *
+	 * ⚠️⚠️ 一切影响世界状态的掷点**都必须走它** —— 采集掷安抚物、诞生掷天赋…
+	 *    碰任何全局随机（FMath::Rand）都会让"同种子必出同一局"当场作废，
+	 *    而那是整个项目复现 bug 的地基。
+	 */
+	FRandomStream& GetSimulationStream() { return SimulationStream; }
+
+	FReasonPool& GetReasonPool() { return ReasonPool; }
+	const FReasonPool& GetReasonPool() const { return ReasonPool; }
+
+	/** 上一回合神性外泄的总账。⚠️ 每回合阶段③开头清空 */
+	const FDivinityTurnReport& GetLastLeakReport() const { return LastLeakReport; }
+
+	/** ⭐ 上一回合三棵树的进展 */
+	const FResearchTurnReport& GetLastResearchReport() const { return LastResearchReport; }
+
+	/**
+	 * ⭐⭐ 决策记录（M8.1）—— 最近 N 回合，⚠️ 每个文明每层每城一条。
+	 *
+	 */
+
+	/**
+	 * ⭐⭐⭐ 编年史（M8.5）—— **一份可读的历史**。
+	 *
+	 * ⚠️ 与决策记录不同：⭐ 那是**过程**（留 20 回合、不进存档），
+	 *    ⭐⭐ 这是**产出物** —— 玩家最后带走的就是它（全留 + 进存档）。
+	 */
+	FChronicle& GetChronicle() { return Chronicle; }
+	const FChronicle& GetChronicle() const { return Chronicle; }
+
+	/** ⭐⭐ 产能总账（M8.3-8）。⏳ 不进存档 —— ⚠️ 它是证据不是事实 */
+	FProductionLedger& GetProductionLedger() { return ProductionLedger; }
+	const FProductionLedger& GetProductionLedger() const { return ProductionLedger; }
+
+	/** ⭐ 一整局被强拆了几栋楼（M8.7-1）—— ⚠️ 拆楼会带走专家岗位 */
+	int32 GetForcedSaleCount() const { return ForcedSaleCount; }
+
+	/**
+	 * ⭐⭐ **世界时代** —— 所有文明个体时代的**中位数**（M4.3，2026-09-11）。
+	 *
+	 * ⚠️ 文明6 的世界时代是 R&F 引入的：⭐ 它与"你自己走到哪"是两个数，
+	 *    早于它的科技便宜 20%、晚于它的贵 20%（见 `GetEffectiveCost`）。
+	 *
+	 * ⭐ 取中位数而不是最高或平均：⚠️ 最高会被一个跑得飞快的文明拖着走，
+	 *    平均会被一堆刚出生的文明压住 —— 中位数问的是「大多数人走到哪了」。
+	 *
+	 * ⚠️ 一个文明都没有时返回 0。
+	 */
+	int32 GetWorldEra() const;
+
+	/** 某文明这一回合的总产出（各城累加） */
+	FYields ComputeCivilizationYields(FCivilizationHandle Civ) const;
+
+	/** 某座城这一回合的产出 */
+	FYields ComputeCityYields(FCityHandle City) const;
+
+	/**
+	 * ⭐ 这座城**领土上的改良设施**一共给多少住房（2026-09-11 补）。
+	 *
+	 * ⚠️ 农场 / 牧场 / 营地 / 种植园 / 渔船各 0.5（文明6 真值），
+	 *    ⚠️⚠️ 而 `FImprovementDef::Housing` 这个字段在此之前**零个读取点**。
+	 */
+	float GetCityImprovementHousing(FCityHandle City) const;
+
+	/**
+	 * 建城。三个同文明的人站在同一格即可 —— **不消耗任何人**。
+	 * @return 新城句柄；条件不满足时无效
+	 */
+	FCityHandle FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
+		const FString& CityName);
+
+	/**
+	 * 在城市领土内建一个区域。
+	 *
+	 * ⭐ 收在这一层是因为建区域会**改变周围区域的相邻加成缓存** ——
+	 *    与移动要同时改四处同理，跨系统的联动一律收在 FXWWorld。
+	 *
+	 * @return 新区域句柄；条件不满足时无效（具体原因问 CanPlaceDistrict）
+	 */
+	FDistrictHandle PlaceDistrict(FCityHandle City, int32 TileIndex,
+		EDistrictType Type, EBuildTrack Track = EBuildTrack::Normal);
+
+	/** 能不能在这一格建 —— 返回具体原因，给 UI 用 */
+	EDistrictPlacementResult CanPlaceDistrict(FCityHandle City, int32 TileIndex,
+
+		EDistrictType Type, EBuildTrack Track = EBuildTrack::Normal) const;
+	/**
+	 * 一个人死了 / 被献祭。
+	 *
+	 * ⚠️ 会先把他持有与绑定的理性**归还犹格**，再移除实体。
+	 *    顺序反了那份理性就永远丢了，守恒会悄悄破掉。
+	 *
+	 * ⭐⭐ **他身上的特质有去处**（M7.5，2026-09-07 用户定）：
+	 *
+	 * ```
+	 * 有杀死者  →  ⭐ 特质**转进杀死者的道具栏**（⚠️ 拿到 ≠ 容纳）
+	 * 没杀死者  →  ⭐ 回到"可抢"
+	 * ```
+	 *
+	 * ⚠️⚠️ M7.5 之前这里**什么都不做** —— ⭐ 于是杀掉一位天使之王，
+	 *    他的特质**永远锁在一个死人的句柄上**，`IsAvailable()` 恒为 false，
+	 *    ⚠️ 那份特质**从世界上消失了**。而 M6.5 白纸黑字写着
+	 *    「杀掉对方的天使之王来抢特质」—— ⭐⭐ **那句话在此之前是假的**。
+	 *
+	 * @param Slayer ⭐ 杀死他的人。⏳ 判定是**打出最后一击的那个**（用户认可）。
+	 */
+	bool KillPerson(FPersonHandle Person, FPersonHandle Slayer = FPersonHandle());
+
+	FTurnManager& GetTurnManager() { return TurnManager; }
+	const FTurnManager& GetTurnManager() const { return TurnManager; }
+
+	const FMapOccupancy& GetOccupancy() const { return Occupancy; }
+
+	/** ⚠️ 只给需要把人从地图上摘掉的少数几处用（M6.7 的登临神位） */
+	FMapOccupancy& GetOccupancyMutable() { return Occupancy; }
+	const FKnowledgeSystem& GetKnowledgeSystem() const { return Knowledge; }
+
+	/** ⭐ 新文明诞生时要给它开一份认知快照（M6.6-4）—— ⚠️ 不开的话它对世界一无所知，且不报错 */
+	FKnowledgeSystem& GetKnowledgeSystemMutable() { return Knowledge; }
+
+	const FCivilizationKnowledge* GetKnowledge(FCivilizationHandle Civ) const
+	{
+		return Knowledge.Find(Civ);
+	}
+
+	/**
+	 * ⭐⭐ 某个文明**以为的世界**。
+	 *
+	 * ⚠️⚠️ **AI 做「感知类」判断必须用这个，不能用 GetMap()。**
+	 *    感知类 = 「那边有没有资源」「那块地能不能建城」这种**关于未知区域**的判断。
+	 *    用真相的话，AI 会发现它从没探索过的东西 ——
+	 *    ⭐ 「AI 会误判」就变成「AI 偶尔会误判」，而那比完全不误判更糟：
+	 *       行为不可解释，也就没法调。
+	 *
+	 * ⭐ **反过来，在自家领土上「执行动作」应当用 GetMap()**：
+	 *    改良建好没有、区域相邻加成算多少、市民这一格产出多少 ——
+	 *    那些是事实结算，不是感知，而且自家地块本来就一直可见。
+	 *
+	 * ⚠️ 没有认知记录时返回 nullptr，**不退回真相** ——
+	 *    退回去等于给这条纪律又开一个口子，而且是最难发现的那种。
+	 */
+	const FWorldMap* GetBelievedMapOf(FCivilizationHandle Civ) const
+	{
+		const FCivilizationKnowledge* Found = Knowledge.Find(Civ);
+		return (Found && Found->IsValid()) ? &Found->GetBelievedMap() : nullptr;
+	}
+
+	// --- 参数 ---------------------------------------------------------
+
+	FMovementCostParams MovementParams;
+	FVisionParams VisionParams;
+	FCityFoundingParams CityParams;
+
+	/** 边界扩张：文化自动扩张与金币购买（M2.6）。⚠️ 两条路规则不同，见 CityBorders.h */
+	FBorderParams BorderParams;
+	FCityGrowthParams GrowthParams;
+	FDistrictParams DistrictParams;
+	FUnitActionParams UnitActionParams;
+	FReasonTraitParams ReasonParams;
+	FDivinityStrainParams StrainParams;
+	FDivinityOverflowParams OverflowParams;
+	FProgressParams ProgressParams;
+
+	/** ⭐ 政体与政策卡的可调参数（M4.5） */
+	FPolicyParams PolicyParams;
+
+	/** ⭐ 采集的可调参数（M5.1） */
+	FGatheringParams GatheringParams;
+
+	/** ⭐ 掷安抚物的可调参数（M5.1） */
+	FAppeasementRollParams AppeasementRollParams;
+
+	/** ⭐ 贸易的可调参数（M5.3） */
+	FTradeParams TradeParams;
+
+	/** ⭐ 星空谱布局的可调参数（M6.1） */
+	FPantheonParams PantheonParams;
+
+	/** ⭐ 神的状态机与神谕的可调参数（M6.2） */
+	FDivineStateParams DivineStateParams;
+
+	/** ⭐ 信仰坚定度的可调参数（M5.4） */
+	FLoyaltyParams LoyaltyParams;
+
+	/** ⭐ 魅力度的可调参数（M5.4，文明6 真值） */
+	FAppealParams AppealParams;
+
+	/** ⭐ AI 要不要自己开贸易路线（M5.3） */
+	bool bAITradePlanning = true;
+
+	/**
+	 * ⭐ AI 要不要自己派人去改良地块（M5.2）。
+	 *
+	 * ⚠️ 与 bAIBuildPlanning 同一个理由：调试面板要能关掉它，
+	 *    否则手动驱动会被 AI 抢着做。
+	 */
+	bool bAIImprovePlanning = true;
+
+	/**
+	 * ⭐ AI 要不要自己往生产队列里下单（M3.7）。
+	 *
+	 * ⚠️ 默认**开** —— 关着的话建造系统在长跑里等于不存在，
+	 *    而那正是 M3.7 补的那个洞。
+	 *
+	 * ⭐ 调试面板会把它关掉：面板存在的意义就是手动驱动，
+	 *    AI 一直在抢区域名额的话，手动那条路根本走不到。
+	 */
+	bool bAIBuildPlanning = true;
+
+	/**
+	 * ⭐⭐ 开局时犹格手里的理性总量 —— **10 万**（2026-09-19 用户定）。
+	 *
+	 * ⚠️⚠️ **5000 → 100000 是语义反转的连锁后果，不是随手调的。**
+	 *
+	 *   ⭐ 旧模型里一个人每回合只汲取几点，5000 够很多人分很久。
+	 *   ⚠️⚠️ 新模型里**出生就一次性划走整个盒子**（中位约 450）——
+	 *      ⭐⭐ 于是 5000 只够 **11 个人**，第 12 个开始容量就是 **0**。
+	 *      ⏳ 实测（120 回合 / 4 文明）：场上 56 人，容量合计**恰好 5000** ——
+	 *         ⚠️ 四十多个人一点神性都接不住，系统当场关停。
+	 *
+	 *   ⭐ 「池子干了后来人盒子就小」**本身是设计**（文明越繁盛犹格越疯），
+	 *      ⚠️ 但 11 个人就见底，那不是张力。
+	 *
+	 *   ⭐ 10 万 ÷ 中位 450 ≈ **220 个满额的人**，⏳ 之后出生的会一个比一个小 ——
+	 *      ⚠️ 稀缺什么时候开始咬人，就是靠这个数调。
+	 */
+	float InitialTotalReason = 100000.0f;
+
+	/**
+	 * ⭐⭐ 每位神开局有多少自己的理性 —— **0**（2026-09-04 用户定：「神开局应该没有理性」）。
+	 *
+	 * ⚠️⚠️ 这个 0 不是"还没配"，是**设计**：⭐ 开局给它理性，
+	 *    等于白送一段驯化进度。
+	 *
+	 * ⚠️⚠️ **神目前没有任何理性来源** —— ⭐ 于是清醒度不会动，
+	 *    ⚠️ 不会再有神成为古神。🔗 H-5。
+	 *
+	 * ⚠️⚠️ 配套的一条：「理性归零 → 自我崩解」这条路径**已经删掉了**
+	 *    （用户定：「没有理性也不会陨落」）——
+	 *    ⭐ 不删的话，判定是 `Reason <= 0`，而所有神开局都是 0，
+	 *       **第一回合结算时八位神会全部当场陨落**，且不报任何错。
+	 */
+	float InitialGodReason = 0.0f;
+
+	/**
+	 * ⭐ 一位起始神开局持有多少神性（M6.2-2）。
+	 *
+	 * ⏳ 占位 1000 —— ⭐ 于是开局清醒度 = 100/1000 = **0.1，落在档 0（嘶吼）**，
+	 *    正对上「旧日语无伦次」。
+	 *
+	 * ⚠️⚠️ 这个字段**不能是 0**：清醒度是 `理性 / 神性`，
+	 *    ⭐ 0 会让每位神一开局就是古神，而且是**静默地**发生。
+	 */
+	float InitialGodDivinity = 1000.0f;
+
+	/** ⭐ 专家岗的可调参数（M6.3-2a） */
+	FSpecialistParams SpecialistParams;
+
+	/** ⭐ 途径养成的可调参数（M6.3-3） */
+	FPathwayTrainingParams PathwayTrainingParams;
+
+	/** ⭐⭐ 响动的可调参数（M6.4，L1-4） */
+	FClamorParams ClamorParams;
+
+	/** ⭐⭐ 外神逼近与降临的可调参数（M6.6） */
+	FOuterGodParams OuterGodParams;
+
+	/** ⭐⭐ 文明生灭的可调参数（M6.6-4，L1-0 那条循环） */
+	FCivBirthParams CivBirthParams;
+
+	/**
+	 * ⏳ AI 建城的可调参数（M6.8）。
+	 *
+	 */
+
+	/**
+	 * ⏳ 战斗与人口维护费的可调参数（M7.1）。
+	 *
+	 * ⚠️ 演算规则是**占位**的（用户定：先用最简单的攻防血速）——
+	 *    ⭐ 设计者那套来的时候，换掉的应该只有演算那一段。
+	 */
+	FCombatParams CombatParams;
+
+	/**
+	 * ⭐⭐ 这一回合的战斗总结算（M7.3）—— ⚠️ **观测层**，不参与判定。
+	 *
+	 * ⚠️ 打了几场、几个人倒下、几个人被处决、几个人站起来 ——
+	 *    ⭐ 「长跑里真的打起来过吗」只能靠它回答。
+	 */
+	FCombatTurnReport LastCombatReport;
+
+	/**
+	 * ⭐ 这一回合打架攒下的响动，⚠️ 等 `TickClamor` 来取（M7.3）。
+	 *
+	 * ⚠️⚠️ 响动的各来源是**每回合全量重算的存量**，
+	 *    ⭐ 而"打了一场仗"是个**流量** —— 两种语义不能混在一个字段里。
+	 *    ⭐ 所以战斗把噪声攒在这儿，`TickClamor` 取走后清零：
+	 *       ⚠️ 一场仗只吵这一回合，⭐ 但它抬高的**地板是永久的**。
+	 */
+	float PendingCombatClamor = 0.0f;
+
+	/**
+	 * ⭐ 最小版「AI 会去打」的总开关（M7.3）。
+	 *
+	 * ⚠️ 与 bAIBuildPlanning 同一个理由：⭐ 调试面板要能关掉它，
+	 *    ⚠️ 而测试要能在一个**没人主动开战**的世界里单独验演算器。
+	 */
+	bool bAIWarPlanning = true;
+
+	/**
+	 * ⭐ 最小版「AI 会去打外神」的总开关（M7.5）。
+	 *
+	 * ⚠️⚠️ 关掉它，`Expel` 就又变回**没有调用方** ——
+	 *    ⭐ 而那正是长跑里「神死 0」的原因。
+	 */
+	bool bAIGodHunt = true;
+
+	/**
+	 * ⏳ 城防的可调参数（M7.4）。
+	 *
+	 * ⭐⭐ 里面装着那两个**口子**（`DefaultProfile`）——
+	 *    ⚠️ 用户之后要做独特的城防设计，⭐ 加一种新玩法应当只是
+	 *       多一个枚举值 + 一个 case。
+	 */
+	FCityDefenseParams CityDefenseParams;
+
+	/**
+	 * ⏳ 人格对抗的可调参数（M7.7，⚠️ **占位**）。
+	 *
+	 * ⭐ 判定器可替换 —— 🔗 M10 接 LLM 只换 `XWPersona::SetJudge`。
+	 */
+	FPersonaParams PersonaParams;
+
+	/**
+	 * ⭐ 这一回合城防干了什么（M7.4）—— ⚠️ **观测层**，不参与判定。
+	 *
+	 * ⚠️ 开了几炮、派了几个守军、几座城被打破、几座被占 ——
+	 *    ⭐ 「长跑里真的有城被攻打过吗」只能靠它回答。
+	 */
+	FCityDefenseTurnReport LastCityDefenseReport;
+
+	/** ⭐ 上一次建城是哪一回合 —— ⚠️ 冷却用，免得同一回合连开好几座 */
+	int32 LastCityFoundedTurn = -1000;
+
+	/** ⏳ 散落神性的可调参数（M6.7） */
+	FScatteredDivinityParams ScatteredDivinityParams;
+
+	/** ⏳ 登临神位的可调参数（M6.7-4） */
+	FApotheosisParams ApotheosisParams;
+
+	/**
+	 * ⭐⭐ **神性总账**（M6.7）——
+	 * ⚠️ 它不持有神性，只记「应该有多少」和「已经散逸多少」。
+	 */
+	FDivinityLedger DivinityLedger;
+
+	/**
+	 * ⭐⭐ **散落在地图上的神性**（M6.7，用户定：会对地图产生影响）。
+	 *
+	 * ⚠️ 用稀疏表而不是给每块地加一个字段：⭐ 绝大多数格子上是 0，
+	 *    而且这样不用动 `FTile` 的存档格式。
+	 * ⚠️ 遍历前要**排序** —— TMap 的顺序不定，⭐ 不排就不可复现。
+	 */
+	TMap<int32, float> ScatteredDivinity;
+
+	/**
+	 * ⭐⭐ **外观旁表**（人 → 外观，2026-09-19，重构日志 H-12）。
+	 *
+	 * ⚠️⚠️ **外观不放在 `FPerson` 上**，放这里 —— 三个理由：
+	 *   1. ⭐ 模拟层**一次都不读它** —— 产出、战斗、神性、AI 都不关心人长什么样。
+	 *   2. ⚠️ `FPerson` 已经很胖，而外观是 18 个 `FName` + 4 个颜色；
+	 *      ⭐ 塞进去会让**纯模拟测试也得带着外观跑**。
+	 *   3. ⭐⭐ 部件目录在 `XW` 模块（依赖 Paper2D），
+	 *      ⚠️ 而 `XWCore` 存的只是**名字** —— 这层转译关系独立放着更清楚。
+	 *
+	 * ⚠️ 遍历前要**排序** —— TMap 的顺序不定，⭐ 不排就不可复现。
+	 */
+	TMap<FPersonHandle, FAppearance> Appearances;
+
+	/** ⭐ 查一个人的外观。⚠️ 没有就返回空的（合法：还没滚过） */
+	const FAppearance* FindAppearance(FPersonHandle Person) const
+	{
+		return Appearances.Find(Person);
+	}
+
+	/**
+	 * ⭐⭐ 取一个人的外观，**没有就当场滚一张并记下来**。
+	 *
+	 * ⚠️⚠️ 为什么是懒滚而不是在四个出生点各滚一遍：
+	 *   ⭐ 出生点有四处（城市增长 / 文明诞生 / 直开局 / 亚当），
+	 *      ⚠️ 而其中 `CityGrowth` 根本拿不到 `FXWWorld` —— 要接就得给它
+	 *      多传一个参数，⭐ 而那又是一个模拟层根本不关心的东西。
+	 *   ⭐⭐ 更要紧的：四处各接一遍，**漏一处就是一批没脸的人**，
+	 *      ⚠️ 而那不报错，只会在画面上表现为"有些人是透明的"。
+	 *
+	 * ⭐ 随机流用（世界种子 + 人的句柄）播种 ——
+	 *    ⚠️ 所以**什么时候滚都一样**，不依赖调用顺序，
+	 *    ⭐ 也不会把主模拟流的位置拨乱（那会让整局结果跟着变）。
+	 *
+	 * ⚠️ 玩家在工坊里捏过的人，直接往 `Appearances` 里写就行 ⭐ 这里不会覆盖它。
+	 */
+	const FAppearance& GetOrRollAppearance(FPersonHandle Person);
+
+	/**
+	 * ⭐⭐ **等着结算的外泄事件**（M6.8）。
+	 *
+	 * ⚠️⚠️ 起因是一个被神性审计逼出来的问题：
+	 *    「人接不住神性 → 他失控了，⭐ 可**那份神性去哪了？**」
+	 *
+	 *    ⭐ `AbsorbDivinity` 接不住时把量原样弹回（`OutOverflow = Amount`），
+	 *       ⚠️ 而 `BoundReason` **一点没加** —— 那份神性压根没进过身体。
+	 *    ⚠️ 于是「失控外泄」也接不到它：外泄泄的是**体内已有的**神性。
+	 *    ⭐⭐ 结果是一个"因消失了、只留下果"的状态：人疯了，
+	 *       而让他疯的那份神性自己蒸发了。
+	 *
+	 * ⭐ 现在它变成一次**真正的外泄事件**：在他脚下爆开、按半径传播、
+	 *    ⚠️ 能连锁点着旁人 —— 和体内神性外泄走同一条路。
+	 *
+	 * ⭐⭐ 顺带兑现了一条惩罚：**喂神性喂过头会真的反噬**。
+	 *    ⚠️ 以前那份神性悄悄消失，等于塞给谁都没有代价。
+	 *
+	 * ⚠️ 攒着而不是立刻结算 —— ⭐ 与「先收齐再统一结算」同一个理由：
+	 *    边收边结算的话，谁先泄会影响结果，模拟就不可复现了。
+	 */
+	TArray<FDivinityLeak> QueuedLeaks;
+
+	/**
+	 * ⭐⭐ **犹格之力** —— 整局最多九次（M6.6，用户定）。
+	 *
+	 * ⚠️⚠️ 它是**一本总账**，不是"驱逐次数" ——
+	 *    ⭐ 用户明说了「不仅可以作用于驱逐，还有其他方式」。
+	 *       ⚠️ 按用途各记一本的话，「整局九次」这条设计会悄悄失效。
+	 */
+	FYogPower YogPower;
+
+	/**
+	 * ⭐⭐ **犹格的屏障**（M6.6-R）—— 新手保护期。
+	 *
+	 * ⚠️ 立着的时候，到达的外神一律被挡在天上（`Star`），⭐ 不走交涉。
+	 * ⭐ 撤去是犹格的**主动决策**（首位古神诞生，或兜底时代）——
+	 *    ⚠️ 措辞是"撤去"不是"破碎"。
+	 */
+	FYogBarrier YogBarrier;
+
+	/** ⭐ 序列晋升的可调参数（M6.5） */
+	FSequenceParams SequenceParams;
+
+	/**
+	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
+	 *
+	 * ⚠️ 它与地图、回合同级：不是某个子系统的内部状态，
+	 *    ⭐ 而是**所有子系统都往里灌、又都被它压着**的全局水位。
+	 */
+	FClamor Clamor;
+
+	/**
+	 * ⏳ AI 派人上岗时**至少留几个人种地**（占位 2）。
+	 *
+	 * ⚠️ 一股脑全派上岗会让城市产出塌掉 —— ⭐ 而那种塌法看起来像
+	 *    "专家系统有问题"，其实是派人策略太贪。⏳ 真正的取舍等 M8。
+	 */
+	int32 MinimumTileWorkers = 2;
+
+	/**
+	 * ⭐⭐ 这个文明的**特色区域**替换的是哪个标准区域（M6.3-2b）。
+	 *
+	 * ⚠️ 没有神 / 没配特色区域时返回 `EDistrictType::Num`。
+	 */
+	EDistrictType GetUniqueDistrictTypeOf(FCivilizationHandle Civilization) const;
+
+	/**
+	 * ⭐ 这个文明看到的这种区域**叫什么**。
+	 *
+	 * ⭐⭐ 关键设计：**特色区域不是新的区域类型**，它就是那个标准区域 ——
+	 *    照文明6 的做法（拉夫拉**就是**圣地：放置规则、相邻加成、专家岗全照圣地）。
+	 *
+	 * ⚠️ 于是「替换」是**自动**的：每城每种区域只能有一个，
+	 *    ⭐ 沉眠文明建圣地，建出来的自然就是沉梦庭 —— 不需要任何冲突判定。
+	 *    ⚠️ 另立一个枚举值反而要写一堆"这两个不能共存"的规则。
+	 */
+	FString GetDistrictNameFor(FCivilizationHandle Civilization,
+		EDistrictType Type) const;
+
+	/**
+	 * ⭐ 这个文明建这种区域要多少生产力 —— **特色区域成本减半**（真文明6 规则）。
+	 *
+	 * ⚠️ 拉夫拉 27 vs 圣地 54。
+	 */
+	float GetDistrictCostFor(FCivilizationHandle Civilization, EDistrictType Type,
+		EBuildTrack Track) const;
+
+	/**
+	 * ⭐⭐ 给**特色区域**盖上它承载的途径（M6.3-2b）。
+	 *
+	 * ⚠️⚠️ `FDistrict::Pathway` 与 `IsUniqueDistrict()` 从 M3.1 就在了，
+	 *    面板也一直在读它 —— ⭐ 但**从来没有人给它赋过值**，
+	 *    于是「特色区域」这个标记恒为假。这是休眠字段的第八例。
+	 *
+	 * ⭐ 为什么这里**存**、而人的途径是**推**：
+	 *    ⚠️ 建好的沉梦庭**不会**因为文明改信而变成潮汐阶 ——
+	 *    ⭐ 它是**历史事实**，不是派生数据。人的途径会跟着改，砖头不会。
+	 *
+	 * @return 这一次盖上了几个
+	 */
+	int32 StampUniqueDistricts();
+
+	/**
+	 * ⏳ **占位的 AI 派人上岗**（M6.3-2a）。
+	 *
+	 * ⚠️⚠️ 在这之前 `AssignSpecialist` 只被测试调过 ——
+	 *    ⭐ 整个专家岗系统从 M3.3 起**一次都没在游戏里运转过**。
+	 *
+	 * @return 这一回合派上去几个（⚠️ 刻意每回合最多 1 个）
+	 */
+	int32 TickSpecialistStaffing(FCityHandle City);
+
+	/**
+	 * ⚠️⚠️ 占位：文明开局的金币储备。
+	 *
+	 * ⭐ 这是个**补丁**，不是设计。真正的问题是：
+	 *    我们还没有金币的稳定来源，而文明6 的来源是**首都的宫殿**（+5 金币/回合）。
+	 *    没有它，文明开局国库为 0、收入近乎 0，
+	 *    于是建任何带维护费的楼都会在下一回合被强制拆掉（L3-2）——
+	 *    整个建筑系统等于关闭，而且不报错。
+	 *
+	 * ⏳ 等首都/宫殿概念上线后，这个数应当回落甚至归零。
+	 */
+	float InitialTreasuryGold = 200.0f;
+
+	// --- 高层操作 -----------------------------------------------------
+
+	/** 规划一条路径（不实际移动） */
+	FPathResult PlanPath(FPersonHandle Person, int32 GoalTile,
+		bool bRespectMovementBudget = true) const;
+
+	/**
+	 * 把人移到目标格，消耗移动力。
+	 *
+	 * 会一并处理：位置、占位索引、移动力扣减、该文明的视野刷新。
+	 *
+	 * @return 是否发生了移动。无路可达或移动力不足时返回 false
+	 *
+	 * ⭐⭐ **移动成功时会顺手把原格上同文明的重伤者一起带走**
+	 *    （2026-09-19 用户定，阶段 5）：
+	 *
+	 * ```
+	 * 赢了 / 平局  →  重伤的人**跟随队伍移动**（回城恢复伤兵、脱离重伤）
+	 * 输了（全队重伤）→  ⚠️ 没人带得动 → 躺在原地等处置
+	 *                    ⭐ 但别的队伍走过来仍然可以把他们带回城
+	 * ```
+	 *
+	 * ⚠️⚠️ 这是**跟随**，不是自主移动 —— ⭐「重伤不能移动」那道闸仍然在，
+	 *    ⚠️ 挡的是他自己走；被队友带走是另一回事。
+	 */
+	bool MovePersonTo(FPersonHandle Person, int32 GoalTile);
+
+	/** 直接把人放到某格（初始化、传送、事件用），不消耗移动力 */
+	bool PlacePersonAt(FPersonHandle Person, int32 TileIndex);
+
+	/**
+	 * ⭐⭐ 这个人**站得上**那一格吗（L5-2 的 1UPT / 3 人同格，M7.2）。
+	 *
+	 * > 「**结队时最多 3 个角色共占一格**，否则 1UPT」
+	 *
+	 * ```
+	 * 同文明  →  ⭐ 最多 3 个（一支队伍）
+	 * 异文明  →  ⚠️ 一个都不行（这才是 1UPT 的本意）
+	 * ```
+	 *
+	 * ⚠️⚠️ 在 M7.2 之前 `FMapOccupancy` **没有任何上限** ——
+	 *    ⭐ 一格上想站几个站几个，1UPT 从来没被约束过。
+	 *
+	 * ⚠️ 无归属的人（外神化身、亚当、流浪者）算**各自独立的一方**：
+	 *    ⭐ 他们不结队，所以一格只容得下一个。
+	 */
+	bool CanStandAt(FPersonHandle Person, int32 TileIndex) const;
+
+	/** ⭐ 一格最多站几个同文明的人 */
+	int32 GetTileStackLimit() const { return CombatParams.TileStackLimit; }
+
+	/** 该文明此刻能看见哪些格 */
+	void GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const;
+
+	/** 刷新某文明的认知 */
+	void RefreshKnowledge(FCivilizationHandle Civ);
+
+	/** 刷新所有文明的认知 */
+	void RefreshAllKnowledge();
+
+	// --- 存档（MF.7）----------------------------------------------------
+
+	/**
+	 * 世界状态的存档格式版本：状态成员或它们的序列化有不兼容改动时 +1。
+	 *
+	 * ⚠️ 2 ← 1（2026-09-19）：`FGod::Avatar` 删除，神的序列化布局变了。
+	 * ⚠️ 3 ← 2（2026-09-19）：`FPerson` 加了四维 `Attributes`。
+	 * ⚠️ 4 ← 3（2026-09-19）：`FPerson` 加了性别 / 年龄 / 身高 / 体重。
+	 *    ⭐ 版本不符是**硬拒绝加载**（见 XWWorldSave.cpp），不会静默读错位。
+	 */
+	// ⭐ 5（2026-09-20）：加了**出生池**（S5），并删了 `EmergenceRadius`。
+	//    ⚠️ 旧存档会被硬拒 —— 用户 2026-09-20 确认没关系。
+	// ⭐ 6（2026-09-20）：亚当改成只投一次，存档要带 `bAdamSeeded`。
+	// ⚠️ 7（2026-09-20，BD-1-0）：`FDistrictBuilding::bActive` 删除，旧档不兼容。
+	static constexpr int32 SaveStateVersion = 7;
+
+	/**
+	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
+	 *
+	 * 【存什么】所有「下一回合会被读到」的状态：地图与生成结果、实体 / 城 / 区域 / 神 / 回合 /
+	 *   认知 / 理性池 / 道具、各类在途工作与账本、响动与犹格、AI 战略状态与劳力持有、
+	 *   上一回合的战斗与城防报告（AI 战略层先于战斗结算读它们）、编年史、占位表、随机数流。
+	 * 【不存】纯日志与证据（决策记录、产能总账、若干只在本回合内先清后写的报告）。
+	 * 【⚠️ 规则参数不存】（用户 2026-09-17 定 B）读档后用代码当前值。
+	 *   为防止参数结构变了还读旧档，存一个参数结构指纹，对不上就拒绝读。
+	 *   唯一例外是 CivBirthParams.bHumanEmergence：它是「真开局」打开的开局方式，不是可调规则。
+	 *
+	 * ⚠️ 读档必须在一个**全新构造**的 FXWWorld 上调：Reset() 并不清所有成员。
+	 * @return 读档时版本或指纹不符返回 false（此时世界处于不可用状态）
+	 */
+	bool SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSectionOffsets = nullptr);
+
+	/** 规则参数结构的指纹（各参数结构 sizeof 的组合）—— 参数结构增删字段时会变 */
+	static uint32 GetRuleParamsFingerprint();
+
+	// --- 回合 ---------------------------------------------------------
+
+	/** 开局。会挂好回合钩子并做第一次视野刷新 */
+	void StartGame();
+
+	/** 推进到下一回合（会走完所有阶段） */
+	void AdvanceTurn();
+
+	int32 GetCurrentTurn() const { return TurnManager.GetCurrentTurn(); }
+
+private:
+	/** ⭐ `MovePersonTo` 的本体 —— ⚠️ 别直接调，外面那层还要带走伤员 */
+	bool MovePersonToInternal(FPersonHandle Person, int32 GoalTile);
+
+	/**
+	 * ⭐⭐ 把 `FromTile` 上**同文明的重伤者**一起挪到 `ToTile`（阶段 5）。
+	 *
+	 * ⚠️ 只在 `MovePersonTo` 真的发生了移动之后调 ——
+	 *    ⭐ 收在一处，⚠️ 免得哪条 `return true` 的路径漏掉（那不会报错）。
+	 */
+	void CarryFallenAlong(int32 FromTile, int32 ToTile, FCivilizationHandle Civ);
+
+	/** 回合开始时：恢复移动力、刷新所有认知 */
+	void OnTurnBegin(int32 Turn, ETurnPhase Phase);
+
+	/**
+	 * 阶段③ 各文明结算：市民自动派工 → 产出 → 增长 → 理性恢复 → 神性压力。
+	 *
+	 * 顺序有讲究：先派工才有产出，有产出才谈得上增长；
+	 * 神性压力放在理性恢复之后，否则刚汲取的理性要等下一回合才算数。
+	 */
+	void OnCivilizationResolution(int32 Turn, ETurnPhase Phase);
+
+	/**
+	 * 全员的神性压力累积、失控判定、失控者的持续外泄与空间传播。
+	 *
+	 * 四段：⓪ 算压制  ① 压力累积与软触发  ② 收齐所有外泄  ③ 统一结算传播  ④ 恢复
+	 * ⚠️ ② 与 ③ 必须分开 —— 边收边结算会让"谁先泄"影响结果，模拟就不可复现了。
+	 */
+	void TickDivinityStrain();
+
+	/** 国库累积与维护费。⚠️ 金币耗尽时会强制拆建筑（L3-2） */
+	/**
+	 * 建城后把**城市中心**变成一个真的区域，并给首都装上宫殿。
+	 *
+	 * ⚠️ 城市中心此前是隐式的，但建筑必须挂在区域上，
+	 *    而宫殿是一栋真实的建筑（带安抚物格子）。
+	 */
+	void GrantCityCenterAndPalace(FCityHandle City);
+
+	void TickTreasuries();
+
+	/** ⭐ 三棵树的研究推进（M4） */
+	void TickResearch(FCivilizationHandle Civ, const FYields& CivYields);
+
+
+	FDivinityTurnReport LastLeakReport;
+	FResearchTurnReport LastResearchReport;
+
+	/** ⭐⭐ 编年史（M8.5）。⭐ 全留 —— ⚠️ 它是这一局的产出物 */
+	FChronicle Chronicle;
+
+	/** ⭐⭐ 产能总账（M8.3-8）。⏳ 不进存档 */
+	FProductionLedger ProductionLedger;
+
+	/** ⏳ 占位：一座城同一回合疯了几个人才算「大规模失控」（M8.5） */
+	int32 MassRogueThreshold = 3;
+
+	/**
+	 * ⭐⭐ 一整局被**强拆**了几栋楼（M8.7-1）—— ⚠️ 还不起维护费那条路。
+	 *
+	 * ⚠️⚠️ 加这一栏是因为拆楼**以前完全不可见**：⭐ 一栋楼凭空消失，
+	 *    而它带走的是**专家岗位**（岗位来自建筑，不是区域）。
+	 * ⏳ 不进存档 —— ⭐ 它是观测量，不是状态。
+	 */
+	int32 ForcedSaleCount = 0;
+
+	/**
+	 * ⭐⭐ 各城**本轮失控峰值**（M8.5-6）—— ⚠️ 「比上次更严重才记」用。
+	 *
+	 * ⏳ **不进存档**：⭐ 它是派生状态，不是事实 ——
+	 *    ⚠️ 编年史本身进存档（那是历史），⭐⭐ 这里只是「这一轮记到哪儿了」。
+	 *    ⏳ 代价：读档后第一次暴发会重记一条，⭐ 可以接受。
+	 */
+	TMap<FCityHandle, int32> MassRoguePeaks;
+
+	void BindTurnHooks();
+
+	FWorldGenResult GenResult;
+	FEntityRegistry Entities;
+	FCityRegistry Cities;
+	FDistrictRegistry Districts;
+	FGodRegistry Gods;
+	FTurnManager TurnManager;
+	FMapOccupancy Occupancy;
+	FKnowledgeSystem Knowledge;
+	FReasonPool ReasonPool;
+
+	/** 结算用的随机流。与地图种子挂钩，保证可复现 */
+	FRandomStream SimulationStream;
+
+	/** ⭐ 还在冷却中的采集点：地块索引 → 剩余回合 */
+	TMap<int32, int32> GatherCooldowns;
+
+	bool bHooksBound = false;
+};

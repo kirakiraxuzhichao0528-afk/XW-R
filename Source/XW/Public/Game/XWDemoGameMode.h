@@ -1,0 +1,128 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "Game/XWSessionSubsystem.h"
+#include "MapGen/MapGenContext.h"
+#include "World/XWWorld.h"
+#include "XWDemoGameMode.generated.h"
+
+class AXWMapRenderer;
+struct FXWRenderSettings;
+
+/**
+ * ============================================================================
+ * AXWDemoGameMode —— 正式 demo 的一局（MF.1 立，MF.5 拆成「开局设置 → 开局」两段）
+ * ============================================================================
+ *
+ * 【与 AXWGameModeBase 的关系】那个是 M8.9 的**测试用**观察者模式，原样保留给测试关卡。
+ *
+ * 【一局是什么】AI 自己跑、玩家看 —— 这一期没有玩家文明。
+ *
+ * 【⭐ 两种进场方式】
+ *   1. 主菜单「新游戏」（会话里有 RequestSetup 标记）→ **开局设置**：
+ *      只加载观感、摆好渲染器，不生成世界；PlayerController 挂向导。
+ *      向导第三页「美术」调 RebuildPreview() 画 3D 预览；
+ *      点「开始游戏」→ StartFromSetup(第一页生成好的地图) —— ⭐ 不再生成第二遍。
+ *   2. 主菜单「继续游戏 / 读取存档」（会话里有读档请求，MF.8）→ 读档；读失败退回主菜单并带上原因。
+ *   3. 编辑器里直接运行 L_XWGame（没有标记）→ 用会话里的开局配置**立即开局**，方便调试。
+ *
+ * 【⭐ 这一局的配置 RunningConfig】（MF.9，用户定 B）开局时从会话拷一份，读档时换成存档里的。
+ *    存档、重画都用它；**读档不改会话里的开局配置** —— 开局向导永远显示上次开局用的那组。
+ *
+ * 【自动存档】MF.8：开局那一刻（第 1 回合，只限从开局设置开的局）存一次；之后每走一回合，
+ *    回合数能被设置里的间隔整除就存 Auto_<回合>，只留最新 N 个（设置里的保留个数）。间隔 0 = 关闭。
+ *
+ * 【开局】⭐ **真开局**（`InitializeNewGame`：回合 0 地球上只有犹格和亚当，用户定）。
+ * 【回合】⭐ 只有**手动单步**（用户定：不设自动推进）。
+ * ============================================================================
+ */
+UCLASS()
+class XW_API AXWDemoGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+
+public:
+	AXWDemoGameMode();
+	virtual ~AXWDemoGameMode() override;
+
+	virtual void BeginPlay() override;
+
+	/** 正在「开局设置」（向导还开着，世界没建） */
+	bool IsInSetup() const { return bInSetup; }
+
+	/** 开局设置第三页：按给定地图与美术参数重建 3D 预览（⚠️ 同步，约 0.3 s） */
+	void RebuildPreview(const FMapGenContext& Context, const FXWRenderSettings& Settings);
+
+	/** 开局设置结束：用第一页生成好的地图真开局 */
+	void StartFromSetup(TSharedPtr<FMapGenContext> Context);
+
+	/** 走一回合并刷新画面。世界没建好时什么都不做 */
+	void StepTurn();
+
+	int32 GetCurrentTurn() const;
+
+	/** 上一次 StepTurn 的耗时（毫秒） */
+	double GetLastTurnMs() const { return LastTurnMs; }
+
+	bool IsWorldReady() const { return World.IsValid(); }
+
+	/**
+	 * ⭐ 这一局的模拟世界（只读）。表现层（屏幕叠加层）要读地块产出。
+	 * ⚠️ 名字不能叫 `GetWorld` —— 那个是 `AActor` 的，返回的是关卡 `UWorld`。
+	 * ⚠️ 读档会**换掉整个世界对象**，所以调用方每次现取，别把指针存下来。
+	 */
+	const FXWWorld* GetSimWorld() const { return World.Get(); }
+
+	/** ⭐ 地图渲染器。⚠️ 同样别存 —— 重开 / 读档可能换 Actor */
+	AXWMapRenderer* GetMapRenderer() const { return Renderer; }
+
+	/** MF.7：把当前这一局存到 Path。Name 是列表上显示的名字（空 = 按槽名显示）。开局设置里（还没有世界）返回 false */
+	bool SaveGameTo(const FString& Path, const FString& Name = FString());
+
+	/** MF.9：手动存档。ExistingPath 为空 = 新建一份（文件名取保存时间），否则覆盖那一份 */
+	bool SaveManual(const FString& ExistingPath, const FString& Name);
+
+	/** 这一局的配置（见类注释） */
+	const FXWNewGameConfig& GetRunningConfig() const { return RunningConfig; }
+
+	/** 暂停菜单切换光照与天空：切观感，并记进这一局的配置（之后存档带上） */
+	void SetRunningLook(EXWLook Look);
+
+	/**
+	 * MF.7：读档替换当前这一局 —— 世界换成存档里的，光照 / 美术参数换成存档里的，
+	 * 用存档里的地图参数重新生成上下文画 3D 高度。失败时当前这一局保持不变。
+	 */
+	bool LoadGameFrom(const FString& Path);
+
+	/** 回主菜单 */
+	void ReturnToFrontEnd();
+
+private:
+	/** 各种进场方式共用：按给定配置挂观感、生成渲染器（不画地图） */
+	void PrepareScene(const FXWNewGameConfig& Config);
+
+	/** 真开局 + 画地图 + 标记 + 镜头对中 */
+	void StartWithContext(TSharedPtr<FMapGenContext> Context);
+
+	void FocusCameraOnMap();
+
+	/**
+	 * 回合数到了间隔就自动存档（MF.8）。
+	 * @param bOpening 开局那一刻：不看间隔直接存（⚠️ 开局是第 1 回合，按间隔整除永远轮不到）；自动存档关闭时照样不存
+	 */
+	void TryAutosave(bool bOpening = false);
+
+	TUniquePtr<FXWWorld> World;
+	FXWNewGameConfig RunningConfig;
+	TSharedPtr<FMapGenContext> GenContext;
+
+	UPROPERTY()
+	TObjectPtr<AXWMapRenderer> Renderer;
+
+	bool bInSetup = false;
+	bool bCameraFocused = false;
+	double LastTurnMs = 0.0;
+};

@@ -1,0 +1,98 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "World/TileTypes.h"
+
+class FMapGenContext;
+
+/**
+ * ============================================================================
+ * FMapGenBatchStats  —— 批量生成的统计
+ * ============================================================================
+ *
+ * 【为什么必须有这个】
+ *   地图生成器是本项目里**最难「看出对不对」**的部分。
+ *   四个种子全绿，只能说明那四张图没问题；而真正会咬人的是
+ *   「一千张里有三张神迹放不满」这种事 —— 肉眼永远撞不见。
+ *
+ *   所以 M0 的验收标准从一开始就定的是**统计**而不是抽查。
+ *
+ * 【为什么放在 XWCore 而不是编辑器里】
+ *   ⭐ 累加逻辑是纯计算，不碰 Engine。放这里的话，
+ *      编辑器按钮和将来的自动化测试**共用同一份统计口径** ——
+ *      否则两边的数字会慢慢对不上，而那种偏差没人会发现。
+ *
+ * 【用法】
+ *      FMapGenBatchStats Stats;
+ *      for (每张图) { Generate(...); Accumulate(Context, 耗时, Stats); }
+ *      FString Report = Stats.ToReport();
+ * ============================================================================
+ */
+struct XWCORE_API FMapGenBatchStats
+{
+	/** 已累加的地图张数 */
+	int32 MapCount = 0;
+
+	// --- 海陆 -------------------------------------------------------------
+	float LandRatioSum = 0.0f;
+	float LandRatioMin = TNumericLimits<float>::Max();
+	float LandRatioMax = 0.0f;
+
+	/** 目标陆地占比。⚠️ 取自第一张图的参数，用于算偏差 */
+	float TargetLandRatio = 0.0f;
+
+	// --- 群系与起伏（累计格数，输出时除以总格数） ---------------------------
+	int64 TerrainCells[(int32)ETerrainType::Num] = {};
+	int64 FeatureCells[(int32)EFeatureType::Num] = {};
+	int64 HillCells = 0;
+	int64 MountainCells = 0;
+	int64 LandCells = 0;
+	int64 TotalCells = 0;
+
+	// --- 水文 -------------------------------------------------------------
+	/** 河段数（边）。⚠️ 一条边被两格各记一次，输出时已除以 2 */
+	int64 RiverEdgeHalves = 0;
+	int64 LandNextToRiverCells = 0;
+	int64 LakeCells = 0;
+
+	// --- 神迹（硬约束满足率是 M0 验收的核心指标） ---------------------------
+	/** 总数达标 **且** 每块够大的大陆都有的图数 */
+	int32 LandmarkConstraintOkMaps = 0;
+	int64 LandmarkRetryTotal = 0;
+	int32 LandmarkRetryMax = 0;
+	int64 LandmarkTotal = 0;
+
+	// --- 起始点 -----------------------------------------------------------
+	/** 数量达标且互不重复的图数 */
+	int32 StartConstraintOkMaps = 0;
+
+	/**
+	 * 各图**图内**起始点评分的方差之和。
+	 * ⭐ 量的是「同一局里各文明起得公不公平」，不是跨图比较。
+	 */
+	double StartScoreVarianceSum = 0.0;
+
+	// --- 语义地标 ---------------------------------------------------------
+	int32 SemanticTagPresentMaps = 0;
+	int64 SemanticTagTotal = 0;
+
+	// --- 资源与耗时 -------------------------------------------------------
+	int64 ResourceCells = 0;
+	double TotalMs = 0.0;
+	double MaxMs = 0.0;
+
+	/** 生成后 Context 结构不完整的图数（应恒为 0） */
+	int32 MalformedMaps = 0;
+
+	/** 输出一份可读的文本报告 */
+	FString ToReport() const;
+};
+
+namespace XWMapGenBatch
+{
+	/** 把一张已生成的图累加进统计 */
+	XWCORE_API void Accumulate(const FMapGenContext& Context, double ElapsedMs,
+		FMapGenBatchStats& InOutStats);
+}
