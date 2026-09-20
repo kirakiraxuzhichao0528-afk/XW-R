@@ -22,7 +22,6 @@ const TCHAR* GetItemEffectName(EItemEffect Effect)
 	case EItemEffect::DivinityAbsorption: return TEXT("吸收外泄神性");
 	case EItemEffect::ReasonRecovery:     return TEXT("理性恢复加成");
 	case EItemEffect::ReasonCapacity:     return TEXT("理性上限加成");
-	case EItemEffect::DivinityCapacity:   return TEXT("设施神性载量");
 	default:                              return TEXT("?");
 	}
 }

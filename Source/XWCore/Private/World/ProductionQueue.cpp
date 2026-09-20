@@ -331,9 +331,9 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			{
 				if (const FBuildingDef* Def = XWBuilding::Find(Head.BuildingId))
 				{
-					if (Def->Track == EBuildTrack::Miracle && Def->DivinityLoad > 0.0f)
+					if (Def->Track == EBuildTrack::Miracle && Def->DivinityCost > 0.0f)
 					{
-						MiracleCost = Def->DivinityLoad;
+						MiracleCost = Def->DivinityCost;
 					}
 				}
 			}
@@ -380,9 +380,9 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			{
 				if (const FBuildingDef* Def = XWBuilding::Find(Finished.BuildingId))
 				{
-					if (Def->Track == EBuildTrack::Miracle && Def->DivinityLoad > 0.0f)
+					if (Def->Track == EBuildTrack::Miracle && Def->DivinityCost > 0.0f)
 					{
-						Result.MiracleDivinityDrawn += Def->DivinityLoad;
+						Result.MiracleDivinityDrawn += Def->DivinityCost;
 					}
 				}
 			}

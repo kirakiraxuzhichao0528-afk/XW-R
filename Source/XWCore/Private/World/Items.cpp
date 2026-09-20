@@ -305,7 +305,6 @@ int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
 		// ⭐⭐ **仓库容量**，⚠️ 不是宫殿格子数（2026-09-12 拆开）。
 		//
 		//   ⭐ 宫殿格子管的是「其中前几件算数」—— 撑城市神性载量的那几件，
-		//      在 `GetCityDivinityCapacity` 里取前 N 件。
 		//   ⚠️ 两者原先是同一个数（8），⭐ 而采集链的回程一接上，
 		//      一队人同时卸货就会把仓库挤爆、东西卸不下。
 		return World.CityParams.CityStorageCapacity;

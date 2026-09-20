@@ -112,15 +112,6 @@ enum class EPolicyEffectType : uint8
 	/** ⭐ 有驻军的城市每回合 +N 忠诚度 */
 	GarrisonLoyalty,
 
-	/**
-	 * ⭐⭐ **有区域的城市 +N 神性载量容量**（古典共和）。
-	 *
-	 * ⚠️⚠️ 这一条**要从犹格的池子里冻结等额理性**（2026-09-11 用户定）——
-	 *    ⭐ 让城市扛得住更多神性，本来就该让犹格更疯。
-	 *    ⭐⭐ 换掉这个政体时那笔理性**还回去**。
-	 */
-	DivinityCapacityWithDistrict,
-
 	/** ⭐ 投进神学树的信仰多推 N%（神权政治：信仰更经花） */
 	TheologyFuelPercent,
 

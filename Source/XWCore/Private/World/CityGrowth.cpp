@@ -58,7 +58,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 	FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 	const FReasonTraitParams& ReasonParams,
-	const FDivinityStrainParams& StrainParams,
+	const FDivinityRogueParams& RogueParams,
 	FTakeAuthoredPerson TakeAuthored,
 	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool)
 {
@@ -202,10 +202,6 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	{
 		Newborn = XWPersonTemplates::RollDefault(Stream);
 	}
-	// ⚠️ 压力累积器的阈值与回落速度来自参数，不是结构体默认值 ——
-	//    漏掉这一句，新生儿会带着 FThresholdAccumulator 的默认阈值上路，
-	//    症状是"某些人特别容易/特别不容易失控"，且完全没有规律。
-	XWDivinity::InitStrain(Newborn, StrainParams);
 	Newborn.State = EPersonState::InCity;
 	Newborn.TileIndex = INDEX_NONE;
 

@@ -72,7 +72,7 @@ const TArray<FGovernmentDef>& GetGovernments()
 		// --- ⭐⭐ 古典共和：**有区域的城市 +1 神性载量容量** ---
 		//
 		// 文明6 的效果是「有区域的城市 +1 宜居度」（外加伟人点 +15%，本作没有伟人）。
-		// ⭐ 而 2026-08-30 那次修订把**宜居度映射到了神性稳定度** ——
+		// ⚠️ 2026-08-30 曾把宜居度映射到神性稳定度，⭐ 2026-09-21 改回**宜居度本身** ——
 		//    落到今天的实现上就是**神性载量容量**。
 		//
 		// ⚠️⚠️ 用户 2026-09-11 定：这份容量**要从犹格的池子里冻结等额理性**，
@@ -80,8 +80,10 @@ const TArray<FGovernmentDef>& GetGovernments()
 		//    ⭐⭐ 于是政策不再是白给的加成，而是**一笔和犹格做的交易**。
 		{
 			FGovernmentDef Gov = MakeGov(TEXT("Gov.ClassicalRepublic"), TEXT("古典共和"),
-				0, 2, 1, 1, TEXT("有区域的城市 +1 神性载量（⚠️ 冻结等额理性）"));
-			Gov.Effects.Add({ EPolicyEffectType::DivinityCapacityWithDistrict, 1.0f });
+				0, 2, 1, 1, TEXT("⏳ 效果待重定"));
+			// ⚠️⚠️ 原效果是「有区域的城市 +1 神性载量（冻结等额理性）」——
+			//    ⭐ 神性载量 2026-09-21 整个删除，这个政体现在**没有效果**。
+			//    ⏳ 待重定，🔗 H-88。
 			Set.Add(MoveTemp(Gov));
 		}
 

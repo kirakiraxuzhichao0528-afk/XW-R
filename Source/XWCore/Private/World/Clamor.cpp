@@ -60,7 +60,7 @@ static float ComputeMiracleClamor(const FXWWorld& World, const FClamorParams& Pa
 	World.GetCities().GetAllCities(Cities);
 	for (FCityHandle Handle : Cities)   // ⚠️ 按槽位顺序 —— 确定性
 	{
-		Load += World.GetDistricts().GetCityDivinityLoad(Handle);
+		Load += World.GetDistricts().GetCityDivinityInFacilities(Handle);
 	}
 
 	return Load * Params.PerMiracleLoad;

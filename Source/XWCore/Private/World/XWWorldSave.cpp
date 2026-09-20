@@ -27,8 +27,7 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FDistrictParams));
 	Mix(sizeof(FUnitActionParams));
 	Mix(sizeof(FReasonTraitParams));
-	Mix(sizeof(FDivinityStrainParams));
-	Mix(sizeof(FDivinityOverflowParams));
+	Mix(sizeof(FDivinityRogueParams));
 	Mix(sizeof(FProgressParams));
 	Mix(sizeof(FPolicyParams));
 	Mix(sizeof(FGatheringParams));

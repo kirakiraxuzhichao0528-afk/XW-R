@@ -96,7 +96,6 @@ enum class EAppeasementAffix : uint8
 	Absorbing,      // 承接：提高吸收外泄神性的量
 	Soothing,       // 抚慰：提高理性恢复加成
 	Capacious,      // 容纳：提高理性上限加成
-	Anchoring,      // 定锚：提高能撑住的设施神性载量
 	Dense,          // 厚重：凝固更多理性（⚠️ 从犹格池里划走更多）
 
 	Num

@@ -134,7 +134,7 @@ namespace XWCityGrowth
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 		const FReasonTraitParams& ReasonParams,
-		const FDivinityStrainParams& StrainParams,
+		const FDivinityRogueParams& RogueParams,
 		FTakeAuthoredPerson TakeAuthored,
 		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool);
 }

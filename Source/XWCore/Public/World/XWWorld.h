@@ -18,7 +18,6 @@
 #include "World/CityGrowth.h"
 #include "World/CityYields.h"
 #include "World/DivinityLeak.h"
-#include "World/DivinityOverflow.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
@@ -686,8 +685,8 @@ public:
 	FDistrictParams DistrictParams;
 	FUnitActionParams UnitActionParams;
 	FReasonTraitParams ReasonParams;
-	FDivinityStrainParams StrainParams;
-	FDivinityOverflowParams OverflowParams;
+	FDivinityRogueParams RogueParams;
+
 	FProgressParams ProgressParams;
 
 	/** ⭐ 政体与政策卡的可调参数（M4.5） */
@@ -1133,7 +1132,12 @@ public:
 	// ⭐⭐ 8（2026-09-21，XY-1）：**多信仰**。`FCivilization::God` 改名
 	//    `PrimaryGod` 并新增 `Gods`；`FGod::BelieverCivilization` 改名
 	//    `PrimaryBeliever` 并新增 `SecondaryBelievers`。⚠️ 两处都是布局变化。
-	static constexpr int32 SaveStateVersion = 8;
+	// ⭐⭐ 9（2026-09-21，XY-4 / XY-5）：**呓语**。`FGod` 加 `ProjectionTile`，
+	//    `FPerson` 加 `WhisperSource` / `WhisperTurns`。⚠️ 两处都是布局变化。
+	// ⭐⭐ 10（2026-09-21，BD-7）：**神性溢出整套删除**。`FPerson` 去掉
+	//    `DivinityStrain`（布局变化），⚠️⚠️ 且规则指纹里少混了一项
+	//    `FDivinityOverflowParams` —— ⭐ 指纹变了，旧档本来就读不了。
+	static constexpr int32 SaveStateVersion = 10;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
@@ -1193,7 +1197,7 @@ private:
 	 * 四段：⓪ 算压制  ① 压力累积与软触发  ② 收齐所有外泄  ③ 统一结算传播  ④ 恢复
 	 * ⚠️ ② 与 ③ 必须分开 —— 边收边结算会让"谁先泄"影响结果，模拟就不可复现了。
 	 */
-	void TickDivinityStrain();
+	void TickDivinityRogue();
 
 	/** 国库累积与维护费。⚠️ 金币耗尽时会强制拆建筑（L3-2） */
 	/**

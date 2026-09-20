@@ -7,15 +7,8 @@
 namespace XWDivinity
 {
 
-void InitStrain(FPerson& Person, const FDivinityStrainParams& Params)
-{
-	Person.DivinityStrain.Value = 0.0f;
-	Person.DivinityStrain.Threshold = FMath::Max(0.01f, Params.StrainThreshold);
-	Person.DivinityStrain.DecayPerTurn = FMath::Max(0.0f, Params.StrainDecayPerTurn);
-}
-
 EDivinityAbsorbResult AbsorbDivinity(FPerson& Person, float Amount,
-	const FDivinityStrainParams& Params, float& OutOverflow)
+	const FDivinityRogueParams& Params, float& OutOverflow)
 {
 	OutOverflow = 0.0f;
 
@@ -51,40 +44,7 @@ EDivinityAbsorbResult AbsorbDivinity(FPerson& Person, float Amount,
 	// ⭐ 装进去 —— ⚠️ **不扣任何理性**（2026-09-19：吸收神性不消耗理性）
 	Person.BoundReason += Amount;
 
-	// 吸收本身不直接加压力 —— 压力来自**载荷率**，由 TickStrain 每回合结算。
-	// 这样"吸一大口然后马上卸掉"和"常年半载"的代价才有区别。
 	return EDivinityAbsorbResult::Absorbed;
-}
-
-bool TickStrain(FPerson& Person, const FDivinityStrainParams& Params)
-{
-	// 失控者的压力不再有意义，他已经越过去了
-	if (Person.bRogue)
-	{
-		return false;
-	}
-
-	const float LoadRatio = Person.GetDivinityLoadRatio();
-	const float Safe = FMath::Clamp(Params.SafeLoadRatio, 0.0f, 0.999f);
-
-	// ⚠️ 先施压，再回落。顺序反了的话，"这一回合刚卸下神性"会被算成
-	//    先回落再施压，净值偏低一档 —— 差别不大但会让测试的临界点飘。
-	if (LoadRatio > Safe)
-	{
-		const float Excess = (LoadRatio - Safe) / (1.0f - Safe);
-		Person.DivinityStrain.Add(Params.StrainPerTurnAtFullLoad * Excess);
-	}
-
-	Person.DivinityStrain.Tick();
-
-	// ⭐ 软积累：慢性中毒
-	if (Person.DivinityStrain.IsOver())
-	{
-		GoRogue(Person);
-		return true;
-	}
-
-	return false;
 }
 
 void GoRogue(FPerson& Person)
@@ -100,14 +60,10 @@ void GoRogue(FPerson& Person)
 	//    体内的神性还在，只是不再受控，从此每回合往外泄（TickRogueLeak）。
 	//    一次性吐光的话，失控就成了不可逆的瞬间事件，
 	//    「压住他等他缓过来」这条路径根本不存在。
-
-	// 压力顶到阈值 —— 让 UI 与 LLM 看到的是"越界"，而不是某个中间值
-	Person.DivinityStrain.Value =
-		FMath::Max(Person.DivinityStrain.Value, Person.DivinityStrain.Threshold);
 }
 
 float TickRogueLeak(FPerson& Person, FReasonPool& Pool,
-	const FDivinityStrainParams& Params)
+	const FDivinityRogueParams& Params)
 {
 	if (!Person.bRogue || Person.BoundReason <= 0.0f)
 	{
@@ -144,7 +100,7 @@ float TickRogueLeak(FPerson& Person, FReasonPool& Pool,
 }
 
 float TickRogueReasonBurn(FPerson& Person, FReasonPool& Pool,
-	const FDivinityStrainParams& Params)
+	const FDivinityRogueParams& Params)
 {
 	if (!Person.bRogue || Person.ReasonCapacity <= 0.0f)
 	{
@@ -203,15 +159,10 @@ bool CanRecoverFromRogue(const FPerson& Person)
 	return Person.ReasonCapacity >= Person.BoundReason;
 }
 
-void RecoverFromRogue(FPerson& Person, const FDivinityStrainParams& Params)
+void RecoverFromRogue(FPerson& Person, const FDivinityRogueParams& Params)
 {
 	Person.bRogue = false;
-
-	// ⚠️ 不归零。刚缓过来的人仍在危急边缘，很容易二次失控 ——
-	//    「救回来了」应该是一次喘息，不是一次重置。
-	Person.DivinityStrain.Value =
-		Person.DivinityStrain.Threshold *
-		FMath::Clamp(Params.StrainAfterRecoveryRatio, 0.0f, 0.999f);
+	(void)Params;
 }
 
 } // namespace XWDivinity

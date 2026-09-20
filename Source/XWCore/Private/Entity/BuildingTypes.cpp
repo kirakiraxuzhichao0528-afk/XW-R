@@ -181,13 +181,12 @@ const TArray<FBuildingDef>& GetAll()
 		//    "区域本身就是效果"，不挂任何楼。⭐ 别给它编一栋。
 
 
-		// --- 娱乐中心：竞技场 —— ⭐ 给的是**神性稳定度**（文明6 的宜居度） ---
+		// --- 娱乐中心：竞技场 ---
 		{
 			FBuildingDef& Arena = Add(TEXT("Arena"), TEXT("竞技场"),
 				EDistrictType::EntertainmentComplex, EBuildTrack::Normal, NAME_None);
-			// ⚠️ 我的引申：文明6 的宜居度建筑映射成"提供神性载量"。
-			//    载量的主来源仍是安抚物（用户定）。
-			Arena.DivinityCapacity = 2.0f;
+			// ⚠️⚠️ 原先这里给 `DivinityCapacity = 2.0`（把文明6 的宜居度
+			//    映射成神性载量）—— ⭐ 载量已删，⏳ 宜居度系统待重做（B0）。
 			Arena.ProductionCost = 150.0f;
 			Arena.GoldMaintenance = 1.0f;
 		}
@@ -242,43 +241,12 @@ const TArray<FBuildingDef>& GetAll()
 			Armory.GoldMaintenance = 2.0f;
 		}
 
-		// --- ⭐⭐ 神性回廊：神性仓库（神迹轨） ---
-		{
-			FBuildingDef& Vault = Add(TEXT("DivineVault"), TEXT("神性仓库"),
-				EDistrictType::DivineCloister, EBuildTrack::Miracle, NAME_None);
-			Vault.DivinityStorage = 20.0f;
-			Vault.SpecialistSlots = 1;
-			Vault.ProductionCost = 150.0f;
-			Vault.FaithCost = 100.0f;
-			// ⭐ 神迹设施占用神性载量 —— 没有足够的安抚物就只能强行建
-			Vault.DivinityLoad = 2.0f;
-			Vault.GoldMaintenance = 2.0f;
-
-			// 更大的仓库，前置是小的
-			FBuildingDef& Reliquary = Add(TEXT("GreatReliquary"), TEXT("巨型圣物库"),
-				EDistrictType::DivineCloister, EBuildTrack::Miracle, TEXT("DivineVault"));
-			Reliquary.DivinityStorage = 40.0f;
-			Reliquary.Yields.Set(EYieldType::Divinity, 1.0f);
-			Reliquary.SpecialistSlots = 1;
-			Reliquary.ProductionCost = 300.0f;
-			Reliquary.FaithCost = 250.0f;
-			// 更强的设施占得更多 —— "造哪一栋"因此是真取舍
-			Reliquary.DivinityLoad = 4.0f;
-			Reliquary.GoldMaintenance = 4.0f;
-		}
-
-		// --- 神迹轨的圣地建筑：与普通版并列，不是升级 ---
-		{
-			FBuildingDef& Sanctum = Add(TEXT("MiracleSanctum"), TEXT("神迹圣所"),
-				EDistrictType::HolySite, EBuildTrack::Miracle, NAME_None);
-			Sanctum.Yields.Set(EYieldType::Faith, 5.0f);
-			Sanctum.Yields.Set(EYieldType::Divinity, 1.0f);
-			Sanctum.SpecialistSlots = 2;
-			Sanctum.ProductionCost = 140.0f;
-			Sanctum.FaithCost = 120.0f;
-			Sanctum.DivinityLoad = 3.0f;
-			Sanctum.GoldMaintenance = 3.0f;
-		}
+		// ⚠️⚠️ **神迹轨现在一栋楼都没有**（2026-09-21 用户定）。
+		//
+		//   ⭐ 原先这里有神性仓库、巨型圣物库、神迹圣所三栋 ——
+		//      ⚠️ 前两栋的存在理由是**神性仓储**，而仓储这个概念已整个删除
+		//      （用户：「神性就和金币信仰一样可以攒着」）。
+		//   ⏳ 神迹轨的内容归 BD-4-1 自研，🔗 文明6 那边没有任何对应物。
 
 		// ==================================================================
 		// ⭐⭐ 城防：九级城墙 + 八级攻击性设施（M7.4，2026-09-06 用户定）

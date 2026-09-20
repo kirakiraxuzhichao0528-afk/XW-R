@@ -136,7 +136,6 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 
 			// ⭐ 造人唯一入口（2026-09-19）
 			FPerson Person = XWPersonTemplates::RollDefault(Stream);
-			XWDivinity::InitStrain(Person, StrainParams);
 			Person.State = EPersonState::OnMap;
 			Person.TileIndex = TileIndex;
 			Person.MovementLeft = Person.MaxMovement;
@@ -292,8 +291,6 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 			//   ⏳ 真要做「打破囚笼」那种剧情时再回来换。
 			AdamPerson.MaxMovement = 0.0f;
 			AdamPerson.MovementLeft = 0.0f;
-
-			XWDivinity::InitStrain(AdamPerson, StrainParams);
 
 			// ⭐ 无归属 —— ⚠️ 名额也不查：名额是按文明算的，他没有文明
 			Adam = Entities.AddUnaffiliatedPerson(MoveTemp(AdamPerson));
@@ -1199,7 +1196,7 @@ EDivinityAbsorbResult FXWWorld::AbsorbDivinityFor(FPersonHandle PersonHandle,
 	}
 
 	const EDivinityAbsorbResult Outcome =
-		XWDivinity::AbsorbDivinity(*Person, Amount, StrainParams, OutOverflow);
+		XWDivinity::AbsorbDivinity(*Person, Amount, RogueParams, OutOverflow);
 
 	// --- ⭐⭐ **接不住的那一份要泄出去**（M6.8，用户指出）---
 	//
@@ -1656,17 +1653,13 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		{
 			// --- ⚠️⚠️ **不能全发吸收型**（M8.8-4，2026-09-09 查出）---
 			//
-			//   ⭐ 以前这里一律发 `MakeAbsorber` —— ⚠️ 而它给的效果是
-			//      `DivinityAbsorption` + `DivinityCapacity`，
-			//      ⭐⭐ **没有 `ReasonCapacity`**。
+			//   ⭐ 以前这里一律发 `MakeAbsorber` —— ⚠️ 而它只给
+			//      `DivinityAbsorption`，⭐⭐ **没有 `ReasonCapacity`**。
 			//
 			//   ⚠️⚠️ 而「带着安抚物就能承载更多神性」读的是 `ReasonCapacity` ——
 			//      ⭐ 于是新城送的那几件对晋升链**一点用都没有**，
 			//      ⭐⭐ 实测：5 个沐浴过神恩的人**背包全是 0 件**，
 			//      因为发放逻辑挑的正是「有理性容量加成的」，一件都挑不到。
-			//
-			//   ⚠️ `DivinityCapacity`（城市设施载量）与 `ReasonCapacity`
-			//      （人的理性容量）是**两个不同的效果** —— ⭐ 名字像，作用不同。
 			//
 			//   ⭐ 现在**一半吸收型、一半扩容型**：⚠️ 吸收型撑城（压住外泄），
 			//      ⭐⭐ 扩容型进人的背包（撑晋升）—— 两条线各有各的货。
@@ -1890,7 +1883,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		//      ⭐ 于是「走神迹路线」同时也在**驯化你信的那位神**。
 		//
 		//   ⭐⭐ M6.7 补上了后半段：**建成的设施真的持有这份神性**
-		//      （`MiracleDivinityDrawn` 正好等于 `Def.DivinityLoad`）——
+		//      （`MiracleDivinityDrawn` 正好等于 `Def.DivinityCost`）——
 		//      ⚠️ 所以它是账本上的一栏，扣不够就是**凭空造神性**。
 		if (BuildResult.MiracleDivinityDrawn > 0.0f)
 		{
@@ -1966,7 +1959,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		};
 
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
-			ReasonPool, SimulationStream, GrowthParams, ReasonParams, StrainParams,
+			ReasonPool, SimulationStream, GrowthParams, ReasonParams, RogueParams,
 			TakeAuthored, Newborn, NewbornLook, bFromPool);
 
 		// ⭐⭐ 池子里的人**带着自己的脸** —— ⚠️ 不写进去的话
@@ -2013,6 +2006,13 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
 	//    ⭐ 「世界越吵，外神来得越快」在这里是一条乘法，不是一句设定。
 	XWOuterGods::TickApproach(*this);
+
+	// ⭐⭐ 呓语（XY-5）—— ⚠️ 放在逼近**之后**：
+	//    ⭐ 这一回合刚降临、刚投影的神，当回合就开始发呓语。
+	//    ⚠️ 放在前面的话，每位神都会白白少影响一回合 ——
+	//       ⭐⭐ 而那点差别**看不出来**，只会让"满 10 回合"变成 11。
+	//    ⚠️ 也在文明诞生**之前**：满 10 回合的人这一回合就该能去建城（XY-7）。
+	XWOuterGods::TickWhisper(*this);
 
 	// ⭐⭐ 文明的生与灭（M6.6-4，L1-0）——
 	//    ⚠️ 放在外神逼近**之后**：这一回合刚降临的神有可能立刻被信奉。
@@ -2106,11 +2106,11 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⑧ 神性压力与失控结算。
 	//
 	// ⏳ 外泄的空间传播与连锁在 M2.4b/c，这里先只结算个体自己的账。
-	TickDivinityStrain();
+	TickDivinityRogue();
 }
 
 
-void FXWWorld::TickDivinityStrain()
+void FXWWorld::TickDivinityRogue()
 {
 	LastLeakReport = FDivinityTurnReport();
 
@@ -2155,11 +2155,11 @@ void FXWWorld::TickDivinityStrain()
 			// ⭐⭐ 失控期间烧理性 —— 这是阻止"泄一下就恢复"的唯一机制。
 			//     烧的量挂在体内剩余神性上，所以泄空后自然停止。
 			LastLeakReport.TotalReasonBurned +=
-				XWDivinity::TickRogueReasonBurn(Person, ReasonPool, StrainParams);
+				XWDivinity::TickRogueReasonBurn(Person, ReasonPool, RogueParams);
 
 			// 神性离体，绑定它的那份理性回归犹格
 			const float Leaked =
-				XWDivinity::TickRogueLeak(Person, ReasonPool, StrainParams);
+				XWDivinity::TickRogueLeak(Person, ReasonPool, RogueParams);
 			if (Leaked <= 0.0f)
 			{
 				return;
@@ -2210,7 +2210,7 @@ void FXWWorld::TickDivinityStrain()
 			FDivinityLeak& Leak = PendingLeaks.AddDefaulted_GetRef();
 			Leak.SourceTile = SourceTile;
 			Leak.Amount = Remaining;
-			Leak.Radius = StrainParams.RogueLeakRadius;
+			Leak.Radius = RogueParams.RogueLeakRadius;
 			Leak.Source = Handle;
 		});
 
@@ -2219,7 +2219,7 @@ void FXWWorld::TickDivinityStrain()
 	for (const FDivinityLeak& Leak : PendingLeaks)
 	{
 		const FDivinityLeakResult Result = XWDivinityLeak::ApplyLeak(
-			Leak, Entities, Cities, GetGrid(), StrainParams);
+			Leak, Entities, Cities, GetGrid(), RogueParams);
 
 		LastLeakReport.LeakCount += 1;
 		LastLeakReport.TotalDelivered += Result.Delivered;
@@ -2265,7 +2265,7 @@ void FXWWorld::TickDivinityStrain()
 
 			if (XWDivinity::CanRecoverFromRogue(Person))
 			{
-				XWDivinity::RecoverFromRogue(Person, StrainParams);
+				XWDivinity::RecoverFromRogue(Person, RogueParams);
 				LastLeakReport.Suppression.Recovered.Add(Handle);
 			}
 		});
@@ -2676,45 +2676,11 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		// ⭐ 神学树推进会开出新的信条位 —— 与政体无关，所以每回合都要重算
 		XWPolicy::RebuildSlots(Civ->Policies, Civ->Progress, Trees, PolicyParams);
 
-		// --- ⭐⭐⭐ 古典共和：容量要**从犹格那里冻结等额理性**（2026-09-11 用户定）---
+		// ⚠️⚠️ **古典共和的「冻结理性换神性载量」整块已删**（2026-09-21）。
 		//
-		//   ⚠️ 每回合重算而不是"换政体时结一次"：⭐ 城会长出来、会没掉、
-		//      会建起第一个区域 —— ⭐⭐ 只在换政体时结账的话，
-		//      账会随城市数量的变化悄悄对不上。
-		//
-		//   ⭐ 抽不到就少冻：⚠️ 池子空了的时候这份容量**自己缩回去**，
-		//      而不是凭空存在。这正是「文明越繁盛，犹格越剩得少」的直接体现。
-		{
-			const float PerCity = XWPolicy::SumEffect(
-				Civ->Policies, EPolicyEffectType::DivinityCapacityWithDistrict);
-
-			int32 Eligible = 0;
-			if (PerCity > 0.0f)
-			{
-				TArray<FCityHandle> CivCities;
-				Cities.GetCitiesOf(CivHandle, CivCities);
-				for (FCityHandle City : CivCities)
-				{
-					TArray<FDistrictHandle> Handles;
-					Districts.GetDistrictsOf(City, Handles);
-					if (Handles.Num() > 0) { ++Eligible; }
-				}
-			}
-
-			const float Desired = PerCity * (float)Eligible;
-			const float Delta = Desired - Civ->Policies.FrozenReason;
-
-			if (Delta > KINDA_SMALL_NUMBER)
-			{
-				// ⚠️ `Withdraw` **池不够时只给剩下的那些**，不会透支
-				Civ->Policies.FrozenReason += ReasonPool.Withdraw(Delta);
-			}
-			else if (Delta < -KINDA_SMALL_NUMBER)
-			{
-				ReasonPool.Deposit(-Delta);
-				Civ->Policies.FrozenReason = Desired;
-			}
-		}
+		//   ⭐ 它冻结理性买到的东西是**神性载量**，而载量这个概念已整个删除。
+		//   ⚠️ `FPolicyState::FrozenReason` 这一栏**保留**在守恒账本里 ——
+		//      ⭐ 它是通用机制（政策向犹格借理性），⏳ 只是眼下没有任何政策在用。
 
 		// ⭐⭐ AI 自己填空位。玩家只能通过 Influence 的权重影响它（原则 7）
 		LastResearchReport.CardsSlotted +=

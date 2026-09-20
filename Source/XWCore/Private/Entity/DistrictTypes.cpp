@@ -300,13 +300,13 @@ FYields GetBaseYields(EDistrictType Type, EBuildTrack Track)
 		Result.Set(EYieldType::Faith, 1.0f);
 		break;
 	default:
-		// 娱乐中心/水上乐园给宜居度（→ 神性稳定度），水渠/邻里给住房，
+		// ⭐ 娱乐中心/水上乐园给宜居度，水渠/邻里给住房，
 		// 都不是七元产出，由各自的系统读取，不走这里。
 		break;
 	}
 
 	// ⭐ 神迹轨：产出更强，但会外泄神性（系统 A，M3.5）。
-	//    这里只体现"更强"那一半 —— 代价那一半由神性稳定度承担，
+	//    这里只体现"更强"那一半 —— ⏳ 代价那一半待重定（🔗 H-88），
 	//    刻意不在产出表里扣，因为**代价不是产出的减项，是另一套系统的输入**。
 	if (Track == EBuildTrack::Miracle)
 	{
@@ -319,12 +319,6 @@ FYields GetBaseYields(EDistrictType Type, EBuildTrack Track)
 	}
 
 	return Result;
-}
-
-float GetCloisterBaseStorage()
-{
-	// ⚠️ 占位数值。回廊自带的那一份仓储 —— 不建仓库也能存一点。
-	return 15.0f;
 }
 
 float GetDistrictHousing(EDistrictType Type, const FTile& Tile)

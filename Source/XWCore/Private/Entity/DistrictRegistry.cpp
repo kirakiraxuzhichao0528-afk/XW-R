@@ -589,11 +589,9 @@ FYields FDistrictRegistry::GetCityBuildingYields(FCityHandle City) const
 }
 
 FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
-	const FCityRegistry& Cities, const FHexGrid& Grid,
-	float* OutDivinityCapacity) const
+	const FCityRegistry& Cities, const FHexGrid& Grid) const
 {
 	FYields Total;
-	if (OutDivinityCapacity) { *OutDivinityCapacity = 0.0f; }
 
 	const FCity* Target = Cities.Find(City);
 	if (!Target || Target->CenterTile == INDEX_NONE)
@@ -638,10 +636,6 @@ FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
 
 			Counted.Add(Building.Id);
 			Total += Def->RangedYields;
-			if (OutDivinityCapacity)
-			{
-				*OutDivinityCapacity += Def->RangedDivinityCapacity;
-			}
 		}
 	}
 
@@ -745,153 +739,22 @@ float FDistrictRegistry::GetCityDistrictHousing(FCityHandle City,
 	return Total;
 }
 
-float FDistrictRegistry::GetCityDivinityStorage(FCityHandle City) const
+float FDistrictRegistry::GetCityDivinityInFacilities(FCityHandle City) const
 {
 	float Total = 0.0f;
 
+	// ⭐⭐ 建这些设施时花掉的神性 —— ⚠️ 它**没有蒸发**，是沉在设施里。
+	//
+	// ⚠️⚠️ 神性守恒审计要用这一笔（`DivinityLedger`）：国库 + 城市库存 +
+	//    人体内 + **设施里的这一份**，四项加起来才对得上总量。
+	//
+	// ⚠️ 2026-09-21 之前这里是两个恒等的函数（`GetCityDivinityLoad` /
+	//    `GetCityDivinityHeld`），⭐ 载量与溢出删除后它们彻底同义，已合并。
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{
-			Total += Def.DivinityStorage;
+			Total += Def.DivinityCost;
 		});
-
-	// ⭐ 神性回廊**自带一部分仓储容量**（2026-08-31 用户定：
-	//    「神性回廊本身有一部分仓储功能」），仓库建筑再往上加。
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (District && District->Type == EDistrictType::DivineCloister)
-		{
-			Total += XWDistrict::GetCloisterBaseStorage();
-		}
-	}
-
-	return Total;
-}
-
-float FDistrictRegistry::GetCityDivinityCapacity(FCityHandle City,
-	const FCityRegistry& Cities, const FXWWorld* World) const
-{
-	float Total = 0.0f;
-
-	// ⭐⭐ 载量来自**放进宫殿格子里的安抚物**（2026-08-31 用户定：
-	//    「宫殿里应该有格子放安抚物，可以直接提供神性载量」）。
-	//
-	// ⚠️ 不是"城市库存里的任何安抚物"—— 必须占着格子才算数。
-	//    这让安抚物有了**位置**：同一件东西要么进宫殿格子（撑城市），
-	//    要么给人带走（救人），**不能两头都要**。
-	//
-	// ⚠️ M7.6 起走道具系统 —— ⭐ 「前 N 件」按**注册表槽位序**取，确定。
-	{
-		const int32 Slots = GetCityAppeasementSlots(City);
-
-		TArray<FItemHandle> Stock;
-		if (World) { XWItems::GetStoredIn(*World, City, Stock); }
-
-		const int32 Used = FMath::Min(Slots, Stock.Num());
-		for (int32 Index = 0; Index < Used; ++Index)
-		{
-			Total += XWItems::GetEffect(*World, Stock[Index],
-				EItemEffect::DivinityCapacity);
-		}
-	}
-
-	// ⚠️ 建筑那一份是我把文明6 的「宜居度建筑」映射过来的引申 ——
-	//    可以砍掉，主来源不受影响。
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.DivinityCapacity;
-		});
-
-	// --- ⭐ 跨城投射来的载量容量（BD-1-3）---
-	//
-	//   ⚠️ 这里第二次调 `GetRangedYieldsFor`（产出那边已经调过一次）——
-	//      ⭐ BD-1 阶段全表 `EffectRange = 0`，循环体一次都不进，代价为零。
-	//      ⏳ BD-3 填了真值之后若成为热点，把两次合成一次带两个出参。
-	if (World)
-	{
-		float RangedCapacity = 0.0f;
-		GetRangedYieldsFor(City, Cities, World->GetGrid(), &RangedCapacity);
-		Total += RangedCapacity;
-	}
-
-	// --- ⭐⭐ 古典共和：有区域的城市额外的载量（M4.5，2026-09-11）---
-	//
-	//   ⚠️ 分到的是这个文明**真的冻结成功**的那一份，按有区域的城**均摊** ——
-	//      ⭐ 于是犹格的池子空了的时候，这份容量会自己缩回去，
-	//      ⭐⭐ 而不是凭空存在。文明越繁盛，它给得越少。
-	if (World)
-	{
-		TArray<FDistrictHandle> Mine;
-		GetDistrictsOf(City, Mine);
-
-		const FCity* CityData = Cities.Find(City);
-		if (Mine.Num() > 0 && CityData)
-		{
-			if (const FCivilization* Civ =
-				World->GetEntities().FindCivilization(CityData->Civilization))
-			{
-				// ⚠️ 分母是**这个文明有区域的城数** —— 与冻结时用的口径必须一致，
-				//    ⭐ 两边一飘，容量总和就对不上冻结量。
-				int32 Eligible = 0;
-				TArray<FCityHandle> CivCities;
-				Cities.GetCitiesOf(CityData->Civilization, CivCities);
-				for (FCityHandle Other : CivCities)
-				{
-					TArray<FDistrictHandle> Theirs;
-					GetDistrictsOf(Other, Theirs);
-					if (Theirs.Num() > 0) { ++Eligible; }
-				}
-
-				if (Eligible > 0)
-				{
-					Total += Civ->Policies.FrozenReason / (float)Eligible;
-				}
-			}
-		}
-	}
-
-	return Total;
-}
-
-float FDistrictRegistry::GetCityDivinityLoad(FCityHandle City) const
-{
-	float Total = 0.0f;
-
-	// ⭐⭐ **建在这儿的设施一律占载量**（2026-09-20，BD-1-0）。
-	//
-	// ⚠️⚠️ 这一段历史上来回改过两次，都是围绕「失效的设施占不占」：
-	//    先是"失效照占、拆掉才止损"，后改成"失效不占、容量够了自愈"。
-	//    ⭐⭐ 现在**失效这个状态整个不存在了** —— 超编直接拆楼 ——
-	//    ⚠️ 于是这个问题连同它的两版答案一起消失：**在就占，拆了就不占**。
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.DivinityLoad;
-		});
-
-	return Total;
-}
-
-float FDistrictRegistry::GetCityDivinityHeld(FCityHandle City) const
-{
-	float Total = 0.0f;
-
-	// ⚠️⚠️ **本函数与 `GetCityDivinityLoad` 现在恒等**（2026-09-20，BD-1-0）。
-	//
-	//   ⭐⭐ `DivinityLoad` 身兼两职，2026-09-11 因为失效而被拆成两个函数：
-	//        ① **占多少载量** —— 当时只有还在运转的才占
-	//        ② **持有多少神性** —— 建它时扣的那一笔，停摆也不蒸发
-	//   ⚠️ 两者当年的唯一区别就是**失效的算不算**，⭐ 而失效已整个删除。
-	//
-	//   ⭐ 所以这里**委托给** ①，而不是复制一份相同的循环 ——
-	//      ⚠️⚠️ 两份相同的代码迟早会漂移，⭐ 而神性守恒审计对这种漂移极其敏感：
-	//      当年 ① 改了 ② 没改，守恒当场差了 2.0（正好一座神性仓库）。
-	//   ⏳ 将来若真要再分开，从这里拆回去。
-	Total = GetCityDivinityLoad(City);
 
 	return Total;
 }

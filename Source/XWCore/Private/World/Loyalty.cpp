@@ -233,7 +233,7 @@ bool Defect(FCityHandle CityHandle, FCivilizationHandle NewOwner, FXWWorld& Worl
 		//      ⚠️ 与「人死在城外、体内神性散在原地」是同一个道理，
 		//      ⭐⭐ 而 `Dissipate` 记的正是"流回阿撒托斯"这一笔，守恒因此仍然成立。
 		{
-			const float Held = World.GetDistricts().GetCityDivinityHeld(CityHandle);
+			const float Held = World.GetDistricts().GetCityDivinityInFacilities(CityHandle);
 			if (Held > 0.0f)
 			{
 				XWDivinityLedger::Dissipate(World, Held);

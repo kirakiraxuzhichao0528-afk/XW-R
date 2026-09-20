@@ -57,60 +57,17 @@ class FReasonPool;
  * ============================================================================
  */
 
-/** ⚠️⚠️ 占位数值。语义是认真的，数字待平衡。 */
-struct FDivinityStrainParams
+/**
+ * ⚠️⚠️ 占位数值。语义是认真的，数字待平衡。
+ *
+ * ⚠️⚠️ **2026-09-21：神性稳定度（软积累那一路）整个删除**（用户定）——
+ *    原先这里还有 `SafeLoadRatio` / `StrainPerTurnAtFullLoad` /
+ *    `StrainThreshold` / `StrainDecayPerTurn` / `StrainAfterRecoveryRatio`，
+ *    ⭐ 现在失控**只剩硬触发**：装不下就当场失控（`CanAbsorbDivinity`）。
+ *    ⭐⭐ 于是「角色的神性上限看的是持有者理性」这句话是字面成立的。
+ */
+struct FDivinityRogueParams
 {
-	/**
-	 * 安全载荷率。载荷率在此之下完全不产生压力。
-	 *
-	 * ⭐ 这个数决定了「培养非凡者」的可持续上限 ——
-	 *    0.5 意味着一个人可以**常年携带一半容量的神性而永远不出事**。
-	 *    调到 0 则携带本身就是慢性自杀。
-	 */
-	float SafeLoadRatio = 0.5f;
-
-	/** 满载时每回合累积多少压力 */
-	float StrainPerTurnAtFullLoad = 10.0f;
-
-	/** 压力攒到多少就失控。满载约 10 回合 */
-	float StrainThreshold = 100.0f;
-
-	/**
-	 * 每回合的自然回落。
-	 * ⚠️ 明显小于累积速度：**攒起来快，消下去慢**。
-	 *    否则"卸下神性让他歇歇"会变成毫无代价的操作。
-	 */
-	float StrainDecayPerTurn = 5.0f;
-
-	/**
-	 * ⚠️⚠️ **真正的安全线在这里，不是 SafeLoadRatio。**
-	 *
-	 * 自然回落会把低档的压力全部吃掉：载荷刚过 SafeLoadRatio 时每回合只加一点点，
-	 * 而回落是固定的，净值仍是负的。所以载荷必须高到**累积速度超过回落速度**
-	 * 才会真的开始攒。
-	 *
-	 *     有效安全线 = Safe + (1 − Safe) × 回落 / 满载累积
-	 *                = 0.5 + 0.5 × 5/10 = **0.75**
-	 *
-	 * 实测：载荷 0.7 跑 1000 回合都不失控，0.9 用 34 回合，1.0 用 20 回合。
-	 *
-	 * 这是那种"参数写着 0.5、实际是 0.75、谁也不会发现"的坑 ——
-	 * 调这三个数中的任何一个，都要回来看一眼这条线动到哪去了。
-	 */
-	float GetEffectiveSafeLoadRatio() const
-	{
-		if (StrainPerTurnAtFullLoad <= 0.0f)
-		{
-			return 1.0f;   // 从不累积，任何载荷都安全
-		}
-
-		const float Safe = FMath::Clamp(SafeLoadRatio, 0.0f, 0.999f);
-		const float DecayShare =
-			FMath::Clamp(StrainDecayPerTurn / StrainPerTurnAtFullLoad, 0.0f, 1.0f);
-
-		return FMath::Clamp(Safe + (1.0f - Safe) * DecayShare, 0.0f, 1.0f);
-	}
-
 	/**
 	 * 失控者每回合泄掉体内神性的比例。
 	 * 至少泄 MinRogueLeak，否则残量很小时会拖成无限长的尾巴。
@@ -127,12 +84,6 @@ struct FDivinityStrainParams
 	 *    到时候不需要动传播代码一行。
 	 */
 	int32 RogueLeakRadius = 2;
-
-	/**
-	 * 从失控中恢复后，压力重置到阈值的多少倍。
-	 * ⚠️ 不是归零 —— 刚缓过来的人应当仍在危急边缘，容易二次失控。
-	 */
-	float StrainAfterRecoveryRatio = 0.6f;
 
 	/**
 	 * ⭐⭐ 失控期间每回合烧掉多少理性 = 这个比例 × 体内剩余神性。
@@ -172,12 +123,6 @@ enum class EDivinityAbsorbResult : uint8
 namespace XWDivinity
 {
 	/**
-	 * 出生时给压力累积器装上阈值与回落速度。
-	 * ⚠️ 必须在人诞生时调用，否则累积器用的是结构体的默认阈值而非参数里的。
-	 */
-	XWCORE_API void InitStrain(FPerson& Person, const FDivinityStrainParams& Params);
-
-	/**
 	 * ⭐⭐ 吸收 Amount 点神性 —— **装进盒子，不烧理性**。
 	 *
 	 * ⭐ 理性容量是盒子大小，神性装进去就占住一格；
@@ -192,17 +137,7 @@ namespace XWDivinity
 	 * @param OutOverflow 没能被吸收的量。失控时等于 Amount，成功时为 0
 	 */
 	XWCORE_API EDivinityAbsorbResult AbsorbDivinity(FPerson& Person, float Amount,
-		const FDivinityStrainParams& Params, float& OutOverflow);
-
-	/**
-	 * 一回合的压力结算。
-	 *
-	 * 先按载荷率施压，再执行自然回落 —— 顺序固定，
-	 * 否则"停止施压的那一回合"会因为先回落后施压而算出错误的净值。
-	 *
-	 * @return 是否**在本回合**新失控（软积累那一路）
-	 */
-	XWCORE_API bool TickStrain(FPerson& Person, const FDivinityStrainParams& Params);
+		const FDivinityRogueParams& Params, float& OutOverflow);
 
 	/**
 	 * 让一个人失控。
@@ -220,7 +155,7 @@ namespace XWDivinity
 	 * @return 泄出的神性量。0 表示体内已经空了
 	 */
 	XWCORE_API float TickRogueLeak(FPerson& Person, FReasonPool& Pool,
-		const FDivinityStrainParams& Params);
+		const FDivinityRogueParams& Params);
 
 	/**
 	 * ⭐⭐ 失控期间烧掉的理性。**回归犹格**，不是凭空消失。
@@ -229,7 +164,7 @@ namespace XWDivinity
 	 * @return 实际烧掉的量
 	 */
 	XWCORE_API float TickRogueReasonBurn(FPerson& Person, FReasonPool& Pool,
-		const FDivinityStrainParams& Params);
+		const FDivinityRogueParams& Params);
 
 	/**
 	 * 这个人此刻的**有效**理性上限 = 天赋容量 + 安抚物加成。
@@ -258,5 +193,5 @@ namespace XWDivinity
 	XWCORE_API bool CanRecoverFromRogue(const FPerson& Person);
 
 	/** 执行恢复。不检查条件，调用方先问 CanRecoverFromRogue */
-	XWCORE_API void RecoverFromRogue(FPerson& Person, const FDivinityStrainParams& Params);
+	XWCORE_API void RecoverFromRogue(FPerson& Person, const FDivinityRogueParams& Params);
 }

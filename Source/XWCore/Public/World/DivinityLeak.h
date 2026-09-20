@@ -146,5 +146,5 @@ namespace XWDivinityLeak
 	 */
 	XWCORE_API FDivinityLeakResult ApplyLeak(const FDivinityLeak& Leak,
 		FEntityRegistry& Entities, const FCityRegistry& Cities,
-		const FHexGrid& Grid, const FDivinityStrainParams& Params);
+		const FHexGrid& Grid, const FDivinityRogueParams& Params);
 }

@@ -22,8 +22,6 @@ FItemInstance MakeAbsorber(float Absorption)
 {
 	FItemInstance Item = MakeGeneric();
 	Item.Effects.Add({ EItemEffect::DivinityAbsorption, Absorption, NAME_None });
-	// ⚠️ 占位：吸收型的顺手也撑一点设施载量 —— ⭐ 与旧实现保持一致
-	Item.Effects.Add({ EItemEffect::DivinityCapacity, Absorption, NAME_None });
 	return Item;
 }
 

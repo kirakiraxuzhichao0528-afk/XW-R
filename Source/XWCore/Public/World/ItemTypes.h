@@ -169,14 +169,6 @@ enum class EItemEffect : uint8
 	 */
 	ReasonCapacity,
 
-	/**
-	 * ⭐⭐ 能撑住多少**城市设施**的神性载量。
-	 *
-	 * ⚠️ 与上面三条不同：那三条作用于**人**，这一条作用于**城市设施**。
-	 *    ⭐ 同一件物品同时是"救人的药"和"神迹路线的准入门槛"。
-	 */
-	DivinityCapacity,
-
 	// 🔗 以后：CombatAttack / CombatDefense / ClamorReduction /
 	//          PathwayAffinity / MovementBonus …… ⚠️ 加一个枚举值就够了
 

@@ -63,7 +63,7 @@ enum class EDistrictType : uint8
 	TheaterSquare,        // 剧院广场 —— 文化
 	IndustrialZone,       // 工业区 —— 生产力
 	Encampment,           // 军营 —— 生产力。⚠️ 不能邻接城市中心
-	EntertainmentComplex, // 娱乐中心 —— 宜居度 → ⭐ 本作的**神性稳定度**
+	EntertainmentComplex, // 娱乐中心 —— ⭐ 宜居度
 	WaterPark,            // 水上乐园 —— 同上，水域
 	Preserve,             // 自然保护区 —— 魅力
 	DiplomaticQuarter,    // 外交区 —— ⏳ 外交系统在 L6（M8）
@@ -73,9 +73,10 @@ enum class EDistrictType : uint8
 	 *
 	 *     信仰（人 → 神）  →  神性回廊  →  神性（神 → 人）
 	 *
-	 * 通过信仰神明、接受神明恩赐的神性**并存储**（2026-08-31 用户定）。
-	 * 自带一部分仓储容量；神性仓库（建筑）再扩容。
-	 * ⭐ **越满越泄** —— 存量越接近容量，神性稳定度掉得越快（系统 A）。
+	 * 通过信仰神明、接受神明恩赐的神性。
+	 *
+	 * ⚠️⚠️ **2026-09-21：仓储那一半整个删除** —— 神性像金币一样攒着，没有上限。
+	 * ⏳ 于是这个区域现在**存在理由不足**，存废未定 —— 🔗 **H-84**。
 	 */
 	DivineCloister,
 
@@ -194,8 +195,8 @@ struct FDistrictPlacementRule
  *        断电   → 只是拿不到通电奖励，基础产出照给（本作无电力，不适用）
  *        破产   → **直接拆掉**（不是失效）
  *
- *   ⭐⭐ 于是本作的神性载量超编改判**直接拆楼**（用户选 A）——
- *      ⚠️ 不可逆、不退生产力与信仰，🔗 见 `XWDivinityOverflow::DemolishOverloadedFacilities`。
+ *   ⚠️⚠️ 2026-09-21：制造失效的那个源头（神性载量超编）**整套已删** ——
+ *      ⭐ 于是「楼会不会自己消失」这个问题现在只有一个答案：**不会**。
  *
  *   ⚠️ 所以「这栋楼在不在」现在只有**一个**答案：`HasBuilding`。
  *      ⭐ 原先那个 `HasActiveBuilding` 已随字段一起删除 ——
@@ -403,14 +404,6 @@ namespace XWDistrict
 	 * ⚠️ 占位数值。
 	 */
 	XWCORE_API FYields GetBaseYields(EDistrictType Type, EBuildTrack Track);
-
-	/**
-	 * ⭐ 神性回廊**自带**多少神性仓储容量。
-	 *
-	 * 2026-08-31 用户定：「神性回廊本身有一部分仓储功能，有容量且越满越泄露」。
-	 * 神性仓库（建筑）在这个基础上再扩容。⚠️ 占位数值。
-	 */
-	XWCORE_API float GetCloisterBaseStorage();
 
 	/** 地形与邻居条件允不允许放这种区域（不管归属、距离、人口、名额） */
 	XWCORE_API EDistrictPlacementResult CheckTerrain(EDistrictType Type,

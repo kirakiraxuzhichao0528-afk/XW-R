@@ -434,8 +434,6 @@ const FProgressTreeSet& GetPlaceholderTrees()
 			FProgressNode N = Make(ET::Theology, TEXT("Theo.MiracleCraft"), TEXT("神迹建造"), 120.0f, 1,
 				{ TEXT("Theo.DivineCloister") });
 			N.Unlocks.Add({ EU::BuildTrack, TEXT("Miracle") });
-			N.Unlocks.Add({ EU::Building, TEXT("DivineVault") });
-			N.Unlocks.Add({ EU::Building, TEXT("MiracleSanctum") });
 			Set.AddNode(N);
 		}
 		{
@@ -463,7 +461,6 @@ const FProgressTreeSet& GetPlaceholderTrees()
 			FProgressNode N = Make(ET::Theology, TEXT("Theo.AngelKing"), TEXT("天使之王"), 450.0f, 3,
 				{ TEXT("Theo.StepOfAngels") });
 			N.Unlocks.Add({ EU::SequenceRank, TEXT("AngelKing") });
-			N.Unlocks.Add({ EU::Building, TEXT("GreatReliquary") });
 			Set.AddNode(N);
 		}
 		{

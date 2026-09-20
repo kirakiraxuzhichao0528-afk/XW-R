@@ -26,7 +26,6 @@ const TCHAR* GetAppeasementAffixName(EAppeasementAffix Affix)
 	case EAppeasementAffix::Absorbing: return TEXT("承接");
 	case EAppeasementAffix::Soothing:  return TEXT("抚慰");
 	case EAppeasementAffix::Capacious: return TEXT("容纳");
-	case EAppeasementAffix::Anchoring: return TEXT("定锚");
 	case EAppeasementAffix::Dense:     return TEXT("厚重");
 	default:                           return TEXT("无");
 	}
@@ -108,7 +107,6 @@ static FName AffixId(EAppeasementAffix Affix)
 	case EAppeasementAffix::Absorbing: return FName(TEXT("Absorbing"));
 	case EAppeasementAffix::Soothing:  return FName(TEXT("Soothing"));
 	case EAppeasementAffix::Capacious: return FName(TEXT("Capacious"));
-	case EAppeasementAffix::Anchoring: return FName(TEXT("Anchoring"));
 	case EAppeasementAffix::Dense:     return FName(TEXT("Dense"));
 	default:                           return NAME_None;
 	}
@@ -162,7 +160,6 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	float Absorb = 0.0f;
 	float Recovery = 0.0f;
 	float Capacity = 0.0f;
-	float LoadCapacity = 0.0f;
 	float StoredReason = Params.BaseStoredReason * Scale;
 
 	const float Unit = Params.BaseEffect * Scale;
@@ -180,11 +177,6 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 		case EAppeasementAffix::Capacious:
 			Capacity = (Capacity <= 0.0f) ? Unit : Capacity * Params.AffixMultiplier;
 			break;
-		case EAppeasementAffix::Anchoring:
-			LoadCapacity = (LoadCapacity <= 0.0f)
-				? Unit : LoadCapacity * Params.AffixMultiplier;
-			break;
-
 		// ⚠️ 「厚重」**只加凝固的理性，不加任何效果** —— 它是纯代价。
 		//    掷到它的那件东西对犹格更狠，对持有者却没有更好。
 		//    ⭐ 这是刻意的：不是每一条词条都该是好事。
@@ -209,7 +201,6 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	AddEffect(EItemEffect::DivinityAbsorption, Absorb);
 	AddEffect(EItemEffect::ReasonRecovery, Recovery);
 	AddEffect(EItemEffect::ReasonCapacity, Capacity);
-	AddEffect(EItemEffect::DivinityCapacity, LoadCapacity);
 
 	Item.StoredReason = StoredReason;
 

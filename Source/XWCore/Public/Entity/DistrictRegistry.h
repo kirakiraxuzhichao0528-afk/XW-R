@@ -145,10 +145,9 @@ public:
 	 * ⏳ 性能：`O(全图区域数)` per city per turn。⚠️ 城多了要加空间索引，
 	 *    ⭐ 现在只有几座城，先直算（BD-1 阶段全表 `EffectRange = 0`，连循环体都不进）。
 	 *
-	 * @param OutDivinityCapacity ⭐ 顺带带回范围内投来的神性载量容量
 	 */
 	FYields GetRangedYieldsFor(FCityHandle City, const FCityRegistry& Cities,
-		const FHexGrid& Grid, float* OutDivinityCapacity = nullptr) const;
+		const FHexGrid& Grid) const;
 
 	/**
 	 * ⭐⭐ 这座城有没有某项**能力**（BD-1-2）。
@@ -182,43 +181,18 @@ public:
 	 */
 	float GetCityDistrictHousing(FCityHandle City, const FWorldMap& Map) const;
 
-	/** ⭐ 这座城的神性仓储总容量（回廊自带 + 仓库建筑） */
-	float GetCityDivinityStorage(FCityHandle City) const;
-
 	/**
-	 * ⭐ 这座城的神性载量**容量** —— 主要来自安抚物。
-	 * 「有安抚物才可以开始建造神迹建筑」（2026-08-31 用户定）。
-	 */
-	/**
-	 * ⚠️ @param Items ⭐ 全局道具表（M7.6）—— 没有就传 nullptr。
+	 * ⭐⭐ 这座城的设施里**沉着**多少神性 —— 给神性守恒审计用（M6.7）。
 	 *
-	 *   ⚠️ 载量的**主来源**是放进宫殿格子的安抚物，⭐ 而安抚物 M7.6 起
-	 *      归道具系统管 —— ⚠️ 不传它，算出来的只有建筑那一份。
-	 *   ⭐ 与 `AuditConservation` 同一个惯例：可选指针，⚠️ 生产代码一律要传。
-	 */
-	float GetCityDivinityCapacity(FCityHandle City, const FCityRegistry& Cities,
-		const FXWWorld* World = nullptr) const;
-
-	/**
-	 * ⭐ 这座城的神性载量**占用** —— ⚠️ 只算**还在运转**的设施（2026-09-11）。
+	 * ⚠️ 建神迹设施时花掉的那一笔（`FBuildingDef::DivinityCost`）没有蒸发，
+	 *    ⭐ 它沉在楼里。少算这一份，审计会报"凭空消失"。
 	 *
-	 * ⚠️⚠️ 与下面那个函数**不是一回事**，别互相替用：
-	 *    ⭐ 这一个回答「安抚物撑不撑得住」，停摆的设施不占位置。
+	 * ⚠️⚠️ 2026-09-21 之前这里有四个函数（仓储容量 / 载量容量 / 载量占用 /
+	 *    设施持有），⭐ 神性仓储与载量整套删除后只剩这一个。
 	 */
-	float GetCityDivinityLoad(FCityHandle City) const;
+	float GetCityDivinityInFacilities(FCityHandle City) const;
 
-	/**
-	 * ⭐⭐ 这座城的设施**持有**的神性 —— 给神性守恒审计用（M6.7）。
-	 *
-	 * ⚠️⚠️ **失效的设施照样持有** —— 建它时扣的那一笔神性还在楼里，
-	 *    ⭐ 停摆不会让它蒸发。少算这一份，审计会报"凭空消失"。
-	 */
-	float GetCityDivinityHeld(FCityHandle City) const;
-
-	/**
-	 * ⭐ 这座城一共有几个**安抚物格子**（目前只有宫殿提供）。
-	 * 只有占着格子的安抚物才提供神性载量。
-	 */
+	/** ⭐ 这座城一共有几个**安抚物格子**（目前只有宫殿提供） */
 	int32 GetCityAppeasementSlots(FCityHandle City) const;
 
 	/** ⭐ 这座城每回合的金币维护费（L3-2） */

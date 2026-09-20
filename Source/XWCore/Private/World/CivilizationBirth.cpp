@@ -843,8 +843,6 @@ int32 TickHumanEmergence(FXWWorld& World)
 			// ⭐ 造人唯一入口（2026-09-19）
 			Person = XWPersonTemplates::RollDefault(World.GetSimulationStream());
 		}
-
-		XWDivinity::InitStrain(Person, World.StrainParams);
 		Person.State = EPersonState::OnMap;
 		Person.TileIndex = TileIndex;
 		Person.MovementLeft = Person.MaxMovement;

@@ -88,15 +88,10 @@ FDivinityAudit Audit(const FXWWorld& World)
 
 			Result.InCities += City->StoredDivinity;
 
-			// ⭐⭐ 设施**真的持有**神性：建神迹时扣的那一笔
-			//    正好等于 `Def.DivinityLoad`（见 `ProductionQueue.cpp`）——
+			// ⭐⭐ 设施里**沉着**神性：建神迹时花掉的那一笔
+			//    正好等于 `Def.DivinityCost`（见 `ProductionQueue.cpp`）——
 			//    ⚠️ 所以它是一栏账，不是一个"压力指标"。
-			//
-			// ⚠️⚠️ 必须走 `GetCityDivinityHeld` 而**不是** `GetCityDivinityLoad`：
-			//    ⭐ 后者 2026-09-11 起只算还在运转的设施（那是"占不占位置"），
-			//       ⚠️ 而**停摆的楼里那笔神性还在** —— 用错一个，
-			//       审计会把一栋失效的神性仓库报成"凭空消失 2.0"。
-			Result.InFacilities += World.GetDistricts().GetCityDivinityHeld(Handle);
+			Result.InFacilities += World.GetDistricts().GetCityDivinityInFacilities(Handle);
 		}
 	}
 
