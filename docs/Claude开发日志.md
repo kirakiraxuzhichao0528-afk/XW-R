@@ -9755,3 +9755,86 @@ UI 形式经确认用**左上角竖排按钮列**。
   ⚠️ 但选 A 不等于否决 C：**现在强行建会被直接拆，而建造时一句警告都没有**）
 - ⭐ BD-1 四个字段**全表留空**，所以除 BD-1-0 外**一局的结果不变**；
   ⚠️ 真正的行为变化要等 BD-3 排楼时填值
+
+---
+
+## 2026-09-20（Asia/Tokyo）· Claude · ⭐⭐ 游戏工程本体接入 Git 版本控制
+
+### 用户目标
+
+「我需要对我的工程进行版本控制」。⚠️⚠️ 在此之前 `E:\epic\XW` **不是 Git 仓库** ——
+删掉、被覆盖的文件没有 `git checkout` 可捞（CLAUDE.md 第四点五、以及上一条日志
+「另一个 Claude 会话覆盖掉我的条目」那起事故，说的都是这个缺口）。
+
+### 用户当面定的两件事
+
+| 问题 | 用户选择 |
+| --- | --- |
+| 托管到哪 | ⭐ **先只建本地仓库**，暂不推远端（GitHub 免费账户 LFS 只有 1 GB 配额，Content 就占 556 MB） |
+| `RawAssets/`（1.6 G 原始素材） | ⭐ **排除**，不纳入版本控制 |
+
+### 实际改动
+
+新增两个文件 + 一个仓库，⚠️ **没有改动任何游戏代码、资产或文档内容**。
+
+| 文件 | 内容 |
+| --- | --- |
+| `.gitignore` | 排除清单，见下表 |
+| `.gitattributes` | Git LFS 跟踪规则（10 类二进制扩展名） |
+
+**纳入**：`Source/` `Config/` `Content/` `Scripts/` `docs/`（含 `.backup/`）
+`XW.uproject` `CLAUDE.md` `AGENTS.md` `.vsconfig`
+
+**排除**：
+
+| 排除项 | 体积 | 原因 |
+| --- | --- | --- |
+| `Intermediate/` | 6.1 G | 编译中间产物 |
+| `Saved/` | 2.3 G | 运行时产物 / 日志 / 本地存档 |
+| `RawAssets/` | 1.6 G | 导入前素材，`Content/` 里已有导入后的 uasset |
+| `team-workbench/` | 930 M | ⭐ **Codex 维护的独立 Git 仓库**，不做嵌套 |
+| `Binaries/` | 747 M | 编译产物 |
+| `.vs/` | 248 M | IDE 缓存 |
+| 两个第三方素材包 | 170 M | `Procedural Cube World…` / `kaykit-voxel-lab/`，可再获取 |
+| `Build/` `DerivedDataCache/` `output/` `.intro-build/` `.proposal-build/` `*.sln` `__pycache__/` `tmp_*.txt` | — | 生成产物 / 临时文件 |
+
+### ⚠️ 两个刻意的技术决定
+
+**① `.gitattributes` 里刻意不设 `* text=auto`。**
+源码与文档含大量中文，⚠️⚠️ 任何换行符自动改写都是编码风险（CLAUDE.md 第四节那类坑）。
+⭐ 一律保持字节原样，只标 LFS 二进制。配套 `core.autocrlf=false`。
+
+**② 三条本地 Git 配置**（`--local`，⭐ 不动全局）：
+
+| 配置 | 值 | 原因 |
+| --- | --- | --- |
+| `core.autocrlf` | `false` | 不改写换行符 |
+| `core.quotepath` | `false` | 中文文件名正常显示，不转义成 `\344\270\255` |
+| `core.longpaths` | `true` | ⚠️ `Content/__ExternalActors__` 路径易超 260 字符 |
+
+### 验证结果
+
+- ⭐ **首次提交成功**：`f9eaeaf`，**2827 个文件**，其中 **2353 个走 LFS**
+- ⭐ 误纳入自检**通过**：暂存区内 `Intermediate|Saved|Binaries|RawAssets|team-workbench|output|.vs` 命中 **0 条**
+- ⭐ LFS 指针抽查**通过**：`FF_LXGWWenKai_Regular.uasset` 在提交里是 `oid sha256:… size 25577136` 的指针，不是二进制
+- ⭐ `.gitignore` / `.gitattributes` 中文注释抽查**无乱码**
+- ⭐ 仓库体积 **566 MB**（其中 LFS 对象 558 MB），⭐ 磁盘余量 666 G
+- ⚠️⚠️ **没有编译、没有跑自动化测试、没有实机** —— 本轮不碰代码，不涉及 20 项基线
+
+### ⚠️ 提交身份是临时的
+
+`user.name=25cu0319` / `user.email=25cu0319@jec.ac.jp`，⚠️ 仅设在**本仓库**。
+⭐ name 是拿邮箱前缀顶的，**用户还没定**。现在只有一条提交，`git commit --amend` 可改。
+
+### 未完成 / 接手建议
+
+- ⏳ **`docs/踩坑日志.md` 有 56 行未提交改动** —— 建仓期间（22:37）被追加的
+  「挂起总表编号撞车」那条，⚠️ **不是本会话写的**（另一个会话或 Codex 在途）。
+  ⭐ 我**没有替人提交**，它现在是工作区里唯一的未提交改动，等作者自己落。
+- ⏳ **暂无远端**。要推 GitHub 私有仓库的话，⚠️ LFS 免费配额 1 GB / 月流量 1 GB，
+  Content 一次推送就吃掉 ~556 MB，⭐ 需要先想清楚配额或换托管。
+- ⭐⭐ **CLAUDE.md 第四点五（删东西先备份到 `docs/.backup/`）本轮不改、继续有效** ——
+  ⚠️ 首次提交之前的历史仍然**只存在于 `.backup/`**，Git 兜不住 `f9eaeaf` 以前的东西。
+  ⏳ 那条约定要不要因为有了 Git 而放宽，是**另一件事，需要用户定**。
+- ⚠️ 上一条日志记的「另一个会话覆盖了我的条目、没有任何兜底」—— ⭐ 从这条提交起
+  **有兜底了**，但前提是**改动要提交**。⏳ 建议每轮收尾连同开发日志一起 commit。
