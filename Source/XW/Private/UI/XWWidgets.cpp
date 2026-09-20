@@ -16,6 +16,18 @@
 
 #define LOCTEXT_NAMESPACE "XWWidgets"
 
+TSharedRef<SWidget> XWMakeDivider()
+{
+	return SNew(SBox)
+		.HeightOverride(1.0f)
+		[
+			SNew(SImage)
+			.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
+			.ColorAndOpacity(XWColors::GoldDim)
+		];
+}
+
+
 // ============================================================================
 // SXWPanel
 // ============================================================================

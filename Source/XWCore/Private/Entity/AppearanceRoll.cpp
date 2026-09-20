@@ -185,16 +185,18 @@ namespace
 	void RollOneOfGroup(FAppearance& Out, EAppearanceGroup Group,
 		float ChanceEmpty, FRandomStream& Stream)
 	{
-		TArray<EAppearanceSlot> Slots;
-		CollectSlotsOfGroup(Group, Slots);
-		if (Slots.Num() == 0) { return; }
+		// ⚠️ 不叫 `Slots`：`AppearanceContent.cpp` 里有一张同名的命名空间级数组，
+		//    ⭐⭐ unity build 把两个文件并进同一个编译单元时 C4459 直接报错（NB.0 碰到）。
+		TArray<EAppearanceSlot> GroupSlots;
+		CollectSlotsOfGroup(Group, GroupSlots);
+		if (GroupSlots.Num() == 0) { return; }
 
 		if (ChanceEmpty > 0.0f && Stream.FRand() < ChanceEmpty)
 		{
 			return;   // ⭐ 空着手
 		}
 
-		const EAppearanceSlot Chosen = Slots[Stream.RandRange(0, Slots.Num() - 1)];
+		const EAppearanceSlot Chosen = GroupSlots[Stream.RandRange(0, GroupSlots.Num() - 1)];
 		Out.Set(Chosen, PickFrom(Chosen, Stream));
 	}
 }

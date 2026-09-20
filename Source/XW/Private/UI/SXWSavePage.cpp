@@ -20,18 +20,7 @@
 
 namespace
 {
-	constexpr float ListHeight = 340.0f;
-
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
+	constexpr float SaveListHeight = 340.0f;
 }
 
 void SXWSavePage::Construct(const FArguments& InArgs)
@@ -63,7 +52,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				.Padding(0.0f, 16.0f, 0.0f, 16.0f)
 				[
-					MakeDivider()
+					XWMakeDivider()
 				]
 
 				// --- 存档名 ----------------------------------------------------------
@@ -112,7 +101,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				.Padding(0.0f, 16.0f, 0.0f, 8.0f)
 				[
-					MakeDivider()
+					XWMakeDivider()
 				]
 
 				// --- 列表 ------------------------------------------------------------
@@ -120,7 +109,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				[
 					SNew(SBox)
-					.HeightOverride(ListHeight)
+					.HeightOverride(SaveListHeight)
 					[
 						SNew(SScrollBox)
 						+ SScrollBox::Slot()
@@ -134,7 +123,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				.Padding(0.0f, 8.0f, 0.0f, 16.0f)
 				[
-					MakeDivider()
+					XWMakeDivider()
 				]
 
 				// --- 按钮 ------------------------------------------------------------

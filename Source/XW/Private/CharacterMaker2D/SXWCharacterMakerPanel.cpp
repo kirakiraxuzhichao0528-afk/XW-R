@@ -34,17 +34,6 @@ namespace
 	constexpr float ThumbSize = 56.0f;
 	constexpr int32 BatchSize = 10;   // ⭐ 用户定：一次滚 10 个
 
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
-
 	const TArray<EXWCM2DUICategory>& AllCategories()
 	{
 		static const TArray<EXWCM2DUICategory> Categories = {
@@ -153,7 +142,7 @@ void SXWCharacterMakerPanel::Construct(const FArguments& InArgs)
 					+ SVerticalBox::Slot().AutoHeight()[ BuildTabs() ]
 
 					+ SVerticalBox::Slot().AutoHeight()
-					.Padding(0.0f, 12.0f)[ MakeDivider() ]
+					.Padding(0.0f, 12.0f)[ XWMakeDivider() ]
 
 					+ SVerticalBox::Slot().FillHeight(1.0f)
 					[
@@ -161,7 +150,7 @@ void SXWCharacterMakerPanel::Construct(const FArguments& InArgs)
 					]
 
 					+ SVerticalBox::Slot().AutoHeight()
-					.Padding(0.0f, 12.0f, 0.0f, 0.0f)[ MakeDivider() ]
+					.Padding(0.0f, 12.0f, 0.0f, 0.0f)[ XWMakeDivider() ]
 
 					+ SVerticalBox::Slot().AutoHeight()
 					.Padding(0.0f, 12.0f, 0.0f, 0.0f)[ BuildSaveBar() ]
@@ -559,7 +548,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 			&Template.Weight[G], 0, 1.0f)
 	];
 
-	Fields->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)[ MakeDivider() ];
+	Fields->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)[ XWMakeDivider() ];
 
 	Fields->AddSlot().AutoHeight()
 	[
@@ -569,7 +558,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 			&Template.ReasonCapacity, 0, 25.0f)
 	];
 
-	Fields->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)[ MakeDivider() ];
+	Fields->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)[ XWMakeDivider() ];
 
 	// --- ⭐ 四维成长 ---
 	for (int32 Axis = 0; Axis < (int32)EAttribute::Num; ++Axis)
@@ -690,7 +679,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 12.0f)
 		[
-			MakeDivider()
+			XWMakeDivider()
 		]
 
 		// --- 姓名 ---

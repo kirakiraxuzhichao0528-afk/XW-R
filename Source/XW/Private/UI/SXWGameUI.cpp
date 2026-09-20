@@ -18,17 +18,6 @@
 namespace
 {
 	/** 分隔线：两端淡出的细金线（样稿 .divider 的简化版） */
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
-
 	TSharedRef<SWidget> MakeMenuTitle(const FText& Text)
 	{
 		return SNew(STextBlock)
@@ -252,7 +241,7 @@ TSharedRef<SWidget> SXWPauseMenu::BuildMainPage()
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 22.0f)
 					[
-						MakeDivider()
+						XWMakeDivider()
 					]
 					+ SVerticalBox::Slot().AutoHeight()
 					[
@@ -304,7 +293,7 @@ TSharedRef<SWidget> SXWPauseMenu::BuildLooksPage()
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 16.0f)
 					[
-						MakeDivider()
+						XWMakeDivider()
 					]
 					+ SVerticalBox::Slot().AutoHeight()
 					[

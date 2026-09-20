@@ -18,18 +18,7 @@
 
 namespace
 {
-	constexpr float ListHeight = 400.0f;
-
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
+	constexpr float LoadListHeight = 400.0f;
 
 	/** 单行里一格文字 */
 	TSharedRef<SWidget> MakeCell(const FText& Text, EXWFontSize Size, const FLinearColor& Color)
@@ -69,14 +58,14 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				.Padding(0.0f, 16.0f, 0.0f, 8.0f)
 				[
-					MakeDivider()
+					XWMakeDivider()
 				]
 
 				+ SVerticalBox::Slot()
 				.AutoHeight()
 				[
 					SNew(SBox)
-					.HeightOverride(ListHeight)
+					.HeightOverride(LoadListHeight)
 					[
 						SNew(SScrollBox)
 						+ SScrollBox::Slot()
@@ -90,7 +79,7 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				.Padding(0.0f, 8.0f, 0.0f, 16.0f)
 				[
-					MakeDivider()
+					XWMakeDivider()
 				]
 
 				+ SVerticalBox::Slot()

@@ -124,6 +124,8 @@ void RunSimulation(const TArray<FString>& Args)
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim.TRACE] 回合 %d 开始｜人 %d｜文明 %d"),
+			Turn, Before, World.GetEntities().GetCivilizationCount());
 		World.AdvanceTurn();
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 	}

@@ -28,17 +28,6 @@ namespace
 	/** 底部压暗带的高度：保证标题和按钮压在亮天空上也读得清 */
 	constexpr float BottomShadeHeight = 460.0f;
 
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
-
 	/** 朱砂印章 + 一个字 */
 	TSharedRef<SWidget> MakeSeal(const FText& Glyph, float Size, EXWFontSize FontSize)
 	{
@@ -249,7 +238,7 @@ TSharedRef<SWidget> SXWMainMenu::BuildMainPage()
 			.AutoHeight()
 			.Padding(0.0f, 22.0f, 0.0f, 28.0f)
 			[
-				MakeDivider()
+				XWMakeDivider()
 			]
 
 			+ SVerticalBox::Slot()

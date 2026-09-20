@@ -16,17 +16,6 @@ namespace
 {
 	/** ⭐ 左侧竖排的宽度。⚠️ 与开局向导美术页那条（520）不是一回事，那是内容条 */
 	constexpr float SidebarWidth = 220.0f;
-
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
 }
 
 
@@ -55,7 +44,7 @@ void SXWWorkshopPage::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			.Padding(0.0f, 12.0f, 0.0f, 16.0f)
 			[
-				MakeDivider()
+				XWMakeDivider()
 			]
 
 			// --- ⭐ 左侧竖排 + 右侧内容 ---

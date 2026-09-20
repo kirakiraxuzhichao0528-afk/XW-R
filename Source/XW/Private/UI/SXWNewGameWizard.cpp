@@ -28,17 +28,6 @@ namespace
 	/** 第三页左侧那一条的宽度（用户定约 520） */
 	constexpr float LookPanelWidth = 520.0f;
 
-	TSharedRef<SWidget> MakeDivider()
-	{
-		return SNew(SBox)
-			.HeightOverride(1.0f)
-			[
-				SNew(SImage)
-				.Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-				.ColorAndOpacity(XWColors::GoldDim)
-			];
-	}
-
 	TSharedRef<SWidget> MakeTitle()
 	{
 		return SNew(STextBlock)
@@ -99,7 +88,7 @@ void SXWNewGameWizard::Construct(const FArguments& InArgs)
 					.AutoHeight()
 					.Padding(0.0f, 16.0f, 0.0f, 0.0f)
 					[
-						MakeDivider()
+						XWMakeDivider()
 					]
 					+ SVerticalBox::Slot()
 					.FillHeight(1.0f)
@@ -120,7 +109,7 @@ void SXWNewGameWizard::Construct(const FArguments& InArgs)
 					.AutoHeight()
 					.Padding(0.0f, 0.0f, 0.0f, 16.0f)
 					[
-						MakeDivider()
+						XWMakeDivider()
 					]
 					+ SVerticalBox::Slot()
 					.AutoHeight()
