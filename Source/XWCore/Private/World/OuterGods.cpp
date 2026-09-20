@@ -210,6 +210,44 @@ FNegotiationOutcome Negotiate(FGodHandle God, FXWWorld& World)
 	return DefaultJudge(God, World);
 }
 
+/**
+ * ⭐⭐ 刚进星辰态的神**挑一块投影地**（XY-4）。
+ *
+ * ⚠️⚠️ 提成一个函数是因为 `Arrive` 有**两条**通向 `Star` 的路
+ *    （屏障挡住 / 交涉完），⭐ 两条都得投影 ——
+ *    ⚠️ 只在其中一条里写的话，另一条来的神会**永远不发呓语**，
+ *    ⭐⭐ 而那和"它还没到"长得一模一样，不报任何错。
+ */
+static void ProjectOnArrival(FGodHandle GodHandle, FXWWorld& World)
+{
+	FGod* God = World.GetGods().Find(GodHandle);
+	if (!God || God->HasProjection()) { return; }
+
+	const int32 Site = ChooseProjectionTile(World, GodHandle);
+	if (Site == INDEX_NONE)
+	{
+		// ⚠️⚠️ **必须出声。** ⭐ 静默的话症状是「这位神永远没人信」，
+		//    而那与「它还没到」在画面上和日志里**完全一样**。
+		//    ⏳ 下一回合它还在 Star，会再试一次。
+		UE_LOG(LogTemp, Warning,
+			TEXT("[XW] ⚠️ %s 到了，但图上找不到与已有呓语**不重叠**的落点 —— "
+				 "它这一回合不投影、不发呓语（下回合再试）。"),
+			*God->Name);
+		return;
+	}
+
+	God->ProjectionTile = Site;
+
+	const FHexGrid& Grid = World.GetGrid();
+	UE_LOG(LogTemp, Log,
+		TEXT("[XW] ⭐⭐ %s 的呓语投在地块 %d（%d, %d）—— 核心 %d 格、呓语半径 %d。"),
+		*God->Name, Site,
+		Site % Grid.GetWidth(), Site / Grid.GetWidth(),
+		1 + 3 * World.OuterGodParams.WhisperCoreRadius
+			* (World.OuterGodParams.WhisperCoreRadius + 1),
+		GetWhisperRadius(World.OuterGodParams));
+}
+
 FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 {
 	FNegotiationOutcome Outcome;
@@ -236,6 +274,11 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 		Outcome.Note = FString::Printf(
 			TEXT("⭐ 犹格的屏障挡住了 %s —— 它只能挂在天空（⚠️ 未经交涉）"),
 			*God->Name);
+
+		// ⭐⭐ XY-4：挂在天上就开始发呓语 —— ⚠️ 挡住的是**落地**，不是影响。
+		//    ⭐ 用户的设定正是「被屏障挡住，所以是在空中游荡，
+		//       会有散发出的呓语扩展一片地表范围」。
+		ProjectOnArrival(GodHandle, World);
 		return Outcome;
 	}
 
@@ -254,6 +297,10 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 	//         而回来的是同一位神」。
 	God->Presence = EGodPresence::Star;
 	God->bDefiant = !Outcome.bAccepted;
+
+	// ⭐⭐ XY-4：⚠️ 谈成谈崩**都**要投影 —— 两条路都通向 Star，
+	//    ⭐ 而发不发呓语看的是「在不在天上」，不是「谈得成不成」。
+	ProjectOnArrival(GodHandle, World);
 
 	return Outcome;
 }
@@ -338,6 +385,198 @@ bool TickBarrier(FXWWorld& World)
 	}
 
 	return true;
+}
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 呓语（XY-4 / XY-5，2026-09-21）
+// ---------------------------------------------------------------------------
+
+int32 GetWhisperRadius(const FOuterGodParams& Params)
+{
+	return FMath::Max(0, Params.WhisperCoreRadius)
+		+ FMath::Max(0, Params.WhisperExtraRings);
+}
+
+bool IsInWhisperRange(const FXWWorld& World, const FGod& God, int32 TileIndex)
+{
+	if (!God.HasProjection() || TileIndex == INDEX_NONE) { return false; }
+
+	// ⚠️ **不查通行、不查水陆** —— ⭐ 用户明说呓语范围「包括水」。
+	//    ⭐⭐ 水陆只在**选址**时当排序键用，与范围本身无关。
+	return World.GetGrid().GetDistance(God.ProjectionTile, TileIndex)
+		<= GetWhisperRadius(World.OuterGodParams);
+}
+
+int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
+{
+	const FHexGrid& Grid = World.GetGrid();
+	const int32 TileCount = Grid.GetTileCount();
+	if (TileCount <= 0) { return INDEX_NONE; }
+
+	const int32 Radius = GetWhisperRadius(World.OuterGodParams);
+
+	// ⭐⭐ 不重叠的最小间距。两个圈各占半径 R，圆心距 2R 时**边界相切**，
+	//    ⚠️ 相切就已经共用一圈格子了 —— ⭐ 所以要 2R + 1。
+	const int32 MinSeparation = 2 * Radius + 1;
+
+	// ⭐ 先收齐**已经投影**的神的位置（⚠️ 排除自己）
+	TArray<int32> Taken;
+	World.GetGods().ForEachGod(
+		[&Taken, Self](FGodHandle Handle, const FGod& Other)
+		{
+			if (Handle == Self) { return; }
+			if (Other.HasProjection()) { Taken.Add(Other.ProjectionTile); }
+		});
+
+	int32 Best = INDEX_NONE;
+	int32 BestLand = -1;
+
+	TArray<int32> Disk;
+
+	// ⚠️ 按下标升序扫全图 —— ⭐ 确定性，不依赖任何随机源。
+	//    ⚠️⚠️ 开销是 O(格数 × 圈内格数) ≈ 2400 × 61 ≈ 15 万，
+	//    ⭐ 但它**只在一位神降临时算一次**，不是每回合。
+	for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
+	{
+		// --- ⭐ 硬条件：与所有已投影的神都不重叠 ---
+		bool bOverlaps = false;
+		for (int32 Other : Taken)
+		{
+			if (Grid.GetDistance(TileIndex, Other) < MinSeparation)
+			{
+				bOverlaps = true;
+				break;
+			}
+		}
+		if (bOverlaps) { continue; }
+
+		// --- ⭐ 排序键：呓语区里有多少格陆地 ---
+		//
+		//   ⚠️⚠️ 这是**排序键不是过滤器**（用户说的是「**优先**陆地多」）。
+		//      ⭐ 写成 `if (Land < 某个数) continue;` 的话，地形不好时
+		//         会一个候选都挑不出来 —— ⭐⭐ 而那是个**假的失败**：
+		//         明明有地方可落，只是没有完美的地方。
+		//
+		//   ⭐ 为什么按陆地排：呓语含水域，但**人只站在陆地上** ——
+		//      ⚠️ 落在大洋正中央的神一个人也罩不到，那一局它就白来了。
+		Grid.GetSpiral(TileIndex, Radius, Disk);
+
+		int32 Land = 0;
+		for (int32 Cell : Disk)
+		{
+			if (!Grid.IsValidIndex(Cell)) { continue; }
+			if (!World.GetMap().GetTile(Cell).IsWater()) { ++Land; }
+		}
+
+		// ⚠️ 严格大于 —— ⭐ 平手取**下标小的**，这就是确定性的来源。
+		if (Land > BestLand)
+		{
+			BestLand = Land;
+			Best = TileIndex;
+		}
+	}
+
+	return Best;
+}
+
+int32 TickWhisper(FXWWorld& World)
+{
+	const FOuterGodParams& Params = World.OuterGodParams;
+	const int32 Needed = FMath::Max(1, Params.WhisperTurnsToFaith);
+
+	// ⭐ 先收齐**在发呓语**的神 —— ⚠️ 每个人都去遍历一遍神谱太浪费。
+	struct FWhisperer { FGodHandle Handle; int32 Tile = INDEX_NONE; };
+	TArray<FWhisperer> Whisperers;
+	World.GetGods().ForEachGod(
+		[&Whisperers](FGodHandle Handle, const FGod& God)
+		{
+			// ⚠️ 陨落的神不发呓语 —— ⭐ 它已经不在天上了。
+			if (!God.HasProjection() || !God.IsAlive()) { return; }
+			Whisperers.Add({ Handle, God.ProjectionTile });
+		});
+
+	if (Whisperers.Num() == 0) { return 0; }
+
+	const int32 Radius = GetWhisperRadius(Params);
+	const FHexGrid& Grid = World.GetGrid();
+
+	// ⚠️ 先收句柄再改 —— ⭐ 在 ForEachPerson 里改人是自找麻烦。
+	TArray<FPersonHandle> Candidates;
+	World.GetEntities().ForEachPerson(
+		[&Candidates](FPersonHandle Handle, const FPerson& Person)
+		{
+			// --- ⚠️⚠️ 只影响**无归属的凡人**，三条筛选各有理由 ---
+			//
+			//   ① 只收凡人：⭐ 亚当（天使之王）不该被外神呓语拐走，
+			//      ⚠️ 而他是唯一一个会站在地图上的非凡人。
+			//
+			//   ② 只收**没有文明**的：⭐⭐ XY-2 之后途径首先跟着
+			//      **个人信仰**走 —— ⚠️⚠️ 呓语要是能罩到已入文明的人，
+			//      一位神路过就会**静默改掉别人城里那些人的途径**，
+			//      ⭐ 而那既不报错也没有任何提示。
+			//      ⏳ 「已有文明的人被呓语动摇」是**改信**，另一套机制。
+			//
+			//   ③ 只收**还没信仰**的：⭐ 用户定的是「产生信仰」，
+			//      ⚠️ 不是"改信"。已经信了的人不再被计数。
+			if (Person.Rank != ESequenceRank::Mortal) { return; }
+			if (Person.Civilization.IsSet()) { return; }
+			if (Person.BelievedGod.IsSet()) { return; }
+			if (Person.TileIndex == INDEX_NONE) { return; }
+
+			Candidates.Add(Handle);
+		});
+
+	int32 Converted = 0;
+
+	for (FPersonHandle Handle : Candidates)   // ⚠️ 按槽位顺序 —— 确定性
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { continue; }
+
+		// --- ⭐ 他这一回合在谁的圈里 ---
+		//
+		//   ⚠️⚠️ **至多命中一位** —— ⭐ 这不是我挑的，是用户定的
+		//      「两位外神的呓语范围**不能重叠**」直接推出来的。
+		//      ⭐⭐ 所以这里**没有裁决逻辑**：找到就用，不比较。
+		FGodHandle Hit;
+		for (const FWhisperer& W : Whisperers)
+		{
+			if (Grid.GetDistance(W.Tile, Person->TileIndex) <= Radius)
+			{
+				Hit = W.Handle;
+				break;
+			}
+		}
+
+		if (!Hit.IsSet())
+		{
+			// ⭐ 不在任何圈里 —— ⚠️ **不清零、不衰减**（用户定：只增不减）。
+			continue;
+		}
+
+		// ⚠️ 第一次被罩到才记来源；⭐ 之后不再改
+		//    （不重叠保证了不会有第二位来抢，这里只是把它写死）。
+		if (!Person->WhisperSource.IsSet())
+		{
+			Person->WhisperSource = Hit;
+		}
+
+		++Person->WhisperTurns;
+
+		if (Person->WhisperTurns < Needed) { continue; }
+
+		// --- ⭐⭐⭐ 产生信仰 ---
+		Person->BelievedGod = Person->WhisperSource;
+		++Converted;
+
+		const FGod* God = World.GetGods().Find(Person->BelievedGod);
+		UE_LOG(LogTemp, Log,
+			TEXT("[XW] ⭐⭐ 「%s」听了 %d 个回合的呓语 —— 他开始信奉 %s。"),
+			*Person->Name, Person->WhisperTurns,
+			God ? *God->Name : TEXT("⚠️ 一位查不到的神"));
+	}
+
+	return Converted;
 }
 
 int32 TickApproach(FXWWorld& World)

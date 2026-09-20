@@ -288,6 +288,35 @@ struct FGod
 	 */
 	TArray<FCivilizationHandle> SecondaryBelievers;
 
+	/**
+	 * ⭐⭐⭐ **它的呓语投在地上的那一格**（XY-4，2026-09-21）。
+	 *
+	 * > 用户原话：「外神降临地球会被屏障挡住，所以是在**空中游荡**，
+	 * >   会有散发出的**呓语**扩展一片地表（**包括水**）范围……
+	 * >   **一个六边形包括他的周围一圈**，这个是**核心区域**，
+	 * >   可以理解为外神就在这片区域的上空」
+	 *
+	 * ```
+	 * 核心区   这一格 + 周围一圈  = 7 格    ⭐ 神就在这片的上空
+	 * 呓语区   核心区再扩几环              ⭐ 含水域，不查通行
+	 * ```
+	 *
+	 * ⚠️ `INDEX_NONE` = **还没投影**。⭐ 两种情况都合法：
+	 *    ① 它还在场外（`Presence == Beyond`）；
+	 *    ② ⚠️ 它到了，但图上找不到**不与别人重叠**的落点 ——
+	 *       ⭐⭐ 那一种会打 Warning，⚠️ 因为它和 ① 长得一模一样。
+	 *
+	 * ⭐ 用户 2026-09-21 定：**到达后钉住不动**，范围**固定**不随回合长大。
+	 *
+	 * ⚠️⚠️ 挂在 `FGod` 上而不是另开一张「神 → 投影格」的表：
+	 *    ⭐ 另开表就得自己保证「神没了表也清掉」，
+	 *    ⭐⭐ 挂在神身上，神没了它自然跟着没。
+	 */
+	int32 ProjectionTile = INDEX_NONE;
+
+	/** ⭐ 它现在在地上有投影吗（⚠️ 没有 = 不发呓语） */
+	bool HasProjection() const { return ProjectionTile != INDEX_NONE; }
+
 	/** ⭐ 它持有多少神性。⚠️ 神性守恒要把它算进去（M6.7） */
 	float Divinity = 0.0f;
 
@@ -526,6 +555,9 @@ struct FGod
 		Ar << God.bDefiant;
 		Ar << God.BanishCount;
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
+
+		// ⚠️⚠️ XY-4（2026-09-21）：呓语投影格 —— ⭐ SaveStateVersion 8 → 9
+		Ar << God.ProjectionTile;
 		return Ar;
 	}
 };

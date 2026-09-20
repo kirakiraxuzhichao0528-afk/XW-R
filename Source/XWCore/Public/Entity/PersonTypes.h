@@ -304,19 +304,6 @@ struct FPerson
 	 */
 	float GetHeldDivinity() const { return BoundReason; }
 
-	/**
-	 * 载荷率：体内神性占盒子的比例，[0, 1]。
-	 *
-	 * ⭐ 语义反转**没有动到这一条** —— 「神性 ÷ 容量」在新旧模型下都成立，
-	 *    于是"常年满载会慢性中毒"那条设计原封不动。
-	 */
-	float GetDivinityLoadRatio() const
-	{
-		return ReasonCapacity > 0.0f
-			? FMath::Clamp(BoundReason / ReasonCapacity, 0.0f, 1.0f)
-			: 0.0f;
-	}
-
 	// --- 失控（设计文档 L2-4，系统 B） --------------------------------
 	//
 	// ⚠️ 失控**不是 EPersonState 的一种**。
@@ -325,19 +312,6 @@ struct FPerson
 
 	/** 是否已失控。失控者会持续向周围外泄神性 */
 	bool bRogue = false;
-
-	/**
-	 * 神性压力。软积累那一路的载体。
-	 *
-	 * 双路径（2026-08-31 定）：
-	 *   硬触发  当前理性 < 这次要吸收的量  →  **当场**失控
-	 *   软积累  载荷率长期偏高            →  压力攒满  →  失控
-	 *
-	 * 前者是"一口噎死"，后者是"慢性中毒"。
-	 * 只有硬触发的话，"一个人常年满载"不会有任何后果，
-	 * 而那恰恰是玩家最常做的事（把神性堆在少数强者身上）。
-	 */
-	FThresholdAccumulator DivinityStrain;
 
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetCarriedBy(World, Who, Out)`。
 	//    ⭐ 「带上安抚物再离开城区，以免连锁」是成立的操作；
@@ -459,6 +433,36 @@ struct FPerson
 	 * ⚠️ 空句柄 = 他谁也不信（合法状态：外神还没靠近过他）。
 	 */
 	FGodHandle BelievedGod;
+
+	/**
+	 * ⭐⭐⭐ **谁的呓语在影响他**（XY-5，2026-09-21）。
+	 *
+	 * ⚠️ 空 = 从来没被任何呓语罩到过（合法状态，多数人开局都是）。
+	 *
+	 * ⭐⭐ **一个人至多被一位神影响** —— 这不是取舍出来的，
+	 *    是用户 2026-09-21 定的「**两位外神的呓语范围不能重叠**」
+	 *    直接推出来的：⭐ 不重叠 → 同一格不可能属于两个圈 →
+	 *    ⚠️ 根本不存在"该信谁"这个问题，于是这里是**单句柄**而不是一张表。
+	 *
+	 * ⚠️ 一旦设上就**不再改**：⭐ 他走出圈子也不会被别人抢走
+	 *    （用户定：影响回合数**只增不减**）。
+	 */
+	FGodHandle WhisperSource;
+
+	/**
+	 * ⭐⭐ 他**累计被呓语影响了几个回合**（XY-5）。
+	 *
+	 * > 用户：「在被影响 **10 个回合**后，会**产生信仰**」
+	 *
+	 * ⭐ 用户 2026-09-21 定：离开呓语范围**保留，只增不减** ——
+	 *    ⚠️ 出了圈就是**不加**，不清零、不衰减。
+	 *
+	 * ⚠️⚠️ 选「只增不减」而不是「离开就清零」的理由：
+	 *    ⭐ 清零会出现"差一回合被挤出圈、于是永远信不了"这种
+	 *       玩家完全看不出原因的结果；⚠️ 衰减则要多标定一个速率，
+	 *       ⭐⭐ 而且调试时根本看不出一个角色为什么还没信。
+	 */
+	int32 WhisperTurns = 0;
 
 	/**
 	 * ⭐ 途径养成进度（M6.3-3）。在专家岗上每回合积累，
@@ -688,7 +692,6 @@ struct FPerson
 		Ar << Person.BoundReason;
 		Ar << Person.bRogue;
 		Ar << Person.bOnStrike;
-		Ar << Person.DivinityStrain;
 		Ar << Person.PathwayHistory;
 		Ar << Person.TrainingPathway;
 
@@ -700,6 +703,10 @@ struct FPerson
 		XWArchive::SerializeSorted(Ar, Person.Skills);
 		Ar << Person.AssignedPathway;
 		Ar << Person.BelievedGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
+
+		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
+		Ar << Person.WhisperSource;
+		Ar << Person.WhisperTurns;
 		Ar << Person.PathwayProgress;
 		Ar << Person.bBathedInGrace;
 		Ar << Person.bMaddened;
