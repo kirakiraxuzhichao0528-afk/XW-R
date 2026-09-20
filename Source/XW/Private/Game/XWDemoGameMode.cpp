@@ -169,6 +169,9 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	GenContext = Context;
 
+	// ⭐ 真开局走这条路 —— ⚠️ 开局剧本只在这里置位（NB.1）
+	bFreshStart = true;
+
 	const double T0 = FPlatformTime::Seconds();
 
 	World = MakeUnique<FXWWorld>();
@@ -352,6 +355,9 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	World = MoveTemp(Loaded);
 	GenContext = Context;
 	bInSetup = false;
+
+	// ⚠️⚠️ 读档不是真开局 —— ⭐ 不该再把开局剧本弹一遍（NB.1）
+	bFreshStart = false;
 
 	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
 	{

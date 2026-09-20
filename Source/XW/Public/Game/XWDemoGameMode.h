@@ -70,6 +70,17 @@ public:
 	bool IsWorldReady() const { return World.IsValid(); }
 
 	/**
+	 * ⭐⭐ 这一局是**真开局**还是**读档进来的**（NB.1）。
+	 *
+	 * ⚠️⚠️ 开局剧本（屏障那条）只能在真开局播 ——
+	 *    ⭐ `EnterGame()` 读档进来**也会调**（本文件 `BeginPlay` 里读档那条分支），
+	 *    ⚠️ 不分辨的话每次读档都会把它重弹一遍。
+	 *
+	 * ⭐ `StartWithContext()` 是真开局的**唯一漏斗**（向导与直接运行关卡都走它）。
+	 */
+	bool IsFreshStart() const { return bFreshStart; }
+
+	/**
 	 * ⭐ 这一局的模拟世界（只读）。表现层（屏幕叠加层）要读地块产出。
 	 * ⚠️ 名字不能叫 `GetWorld` —— 那个是 `AActor` 的，返回的是关卡 `UWorld`。
 	 * ⚠️ 读档会**换掉整个世界对象**，所以调用方每次现取，别把指针存下来。
@@ -123,6 +134,9 @@ private:
 	TObjectPtr<AXWMapRenderer> Renderer;
 
 	bool bInSetup = false;
+
+	/** ⭐ 真开局 = true；⚠️ 读档换掉世界时置 false（NB.1） */
+	bool bFreshStart = false;
 	bool bCameraFocused = false;
 	double LastTurnMs = 0.0;
 };

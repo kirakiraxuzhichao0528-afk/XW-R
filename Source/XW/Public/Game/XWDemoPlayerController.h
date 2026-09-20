@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Entity/EntityHandles.h"
+#include "UI/XWNoticeText.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -52,6 +53,20 @@ public:
 	/** 屏幕上方中间显示一行提示，几秒后消失；bError 用朱砂色 */
 	void ShowToast(const FText& Text, bool bError = false);
 
+	// --- ⭐⭐ 事件布告（NB.1）------------------------------------------
+	//
+	//   ⚠️ 与 `ShowToast` 的分工：**toast 管系统提示**（存档成功失败），
+	//      ⭐⭐ **布告管世界事件** —— 屏幕正中、压暗背景、要点确认。
+	//   ⭐ 句子全在 `Content/XW/Text/Notices.json` 里，这里只传 Id。
+
+	/** ⚠️ Id 是文本表里的键；⭐ 查不到会在屏幕上报错（不是默默不弹） */
+	void ShowNotice(const FString& NoticeId, const FXWNoticeArgs& Args = FXWNoticeArgs());
+
+	/** ⭐ 按顺序播一段剧本（文本表 `Scripts` 里的一段，例如 `Opening`） */
+	void PlayNoticeScript(const FString& ScriptName);
+
+	bool IsNoticeOpen() const { return bNoticeOpen; }
+
 	// --- ⭐ 视角（2026-09-20 用户定）--------------------------------------
 	//
 	//   自由视角（句柄未设）  看全世界的产出
@@ -73,6 +88,11 @@ private:
 	void SetCameraLocked(bool bLocked);
 	void RemoveWidget(TSharedPtr<SWidget>& Widget);
 
+	/** ⭐ 把队列头那一条挂上去 */
+	void ShowNextNotice();
+	/** ⭐ 关掉当前这条；⚠️ 后面还排着就接着弹 */
+	void DismissCurrentNotice();
+
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;
 	TSharedPtr<SWidget> PauseMenuRoot;
@@ -91,6 +111,33 @@ private:
 	FText ToastText;
 	bool bToastError = false;
 	double ToastUntil = 0.0;
+
+	// --- ⭐ 布告队列（NB.1）---------------------------------------------
+	//
+	// ⭐ 第一版就放在这里，跟 `ToastText` 同一层 ——
+	//    ⚠️ 不单独抽类；NB.2 做日志时再看要不要拆。
+
+	struct FPendingNotice
+	{
+		FText Title;
+		FText Body;
+	};
+
+	/** ⚠️ 队头就是正在显示的那一条 */
+	TArray<FPendingNotice> NoticeQueue;
+
+	/** ⭐ 本批一共几条（右下角那个「1 / 3」）；队空了归零 */
+	int32 NoticeBatchTotal = 0;
+
+	/**
+	 * ⚠️⚠️ `Once` 现在**只在进程内生效** ——
+	 * ⭐⭐ 「弹过没有」真正的家是布告日志（进存档），而日志是 NB.2。
+	 * ⚠️ 所以现在**读档后屏障那条会再弹一次**，不是 bug，是顺序。
+	 */
+	TSet<FString> NoticeShownOnce;
+
+	TSharedPtr<SWidget> NoticeRoot;
+	bool bNoticeOpen = false;
 	TSharedPtr<SXWPauseMenu> PauseMenu;
 
 	bool bInSetup = false;

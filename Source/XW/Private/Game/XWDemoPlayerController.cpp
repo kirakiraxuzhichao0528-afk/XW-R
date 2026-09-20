@@ -21,6 +21,7 @@
 #include "MapGen/MapGenContext.h"
 #include "Render/XWMapCameraPawn.h"
 #include "UI/SXWGameUI.h"
+#include "UI/SXWNoticeCard.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWViewpointBar.h"
@@ -33,6 +34,8 @@ namespace
 	constexpr int32 ZOrderYieldLayer = 5;
 	constexpr int32 ZOrderHud = 10;
 	constexpr int32 ZOrderPauseMenu = 100;
+	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
+	constexpr int32 ZOrderNotice = 150;
 	constexpr int32 ZOrderToast = 200;
 
 	constexpr double ToastSeconds = 3.0;
@@ -78,6 +81,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(WizardRoot);
 	RemoveWidget(TurnBarRoot);
 	RemoveWidget(ToastRoot);
+	RemoveWidget(NoticeRoot);
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
@@ -370,6 +374,22 @@ void AXWDemoPlayerController::EnterGame()
 
 	SetCameraLocked(false);
 	SetGameInputMode();
+
+	// --- ⭐⭐ 开局剧本（NB.1）---------------------------------------------
+	//
+	// ⚠️⚠️ 必须判**是不是真开局** —— ⭐ `EnterGame()` 读档进来也会调
+	//    （`XWDemoGameMode.cpp` 的 `BeginPlay` 读档分支），
+	//    ⚠️ 不分辨的话**每次读档都会把屏障那条重弹一遍**。
+	//
+	// ⭐ 剧本内容在 `Content/XW/Text/Notices.json` 的 `Scripts.Opening` 里 ——
+	//    ⚠️ 以后加几段话往那个数组里加行就行，**不碰代码**。
+	if (const AXWDemoGameMode* Mode = GetDemoMode())
+	{
+		if (Mode->IsFreshStart())
+		{
+			PlayNoticeScript(TEXT("Opening"));
+		}
+	}
 }
 
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
@@ -386,6 +406,13 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 				Mode->ReturnToFrontEnd();
 			}
 		}
+		return;
+	}
+
+	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
+	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
+	if (bNoticeOpen)
+	{
 		return;
 	}
 
@@ -502,4 +529,147 @@ void AXWDemoPlayerController::ShowToast(const FText& Text, bool bError)
 	ToastText = Text;
 	bToastError = bError;
 	ToastUntil = FPlatformTime::Seconds() + ToastSeconds;
+}
+
+// ============================================================================
+// ⭐⭐ 事件布告（NB.1）
+// ============================================================================
+
+void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNoticeArgs& Args)
+{
+	const FXWNoticeDef* Def = FXWNoticeText::Get().Find(NoticeId);
+	if (Def == nullptr)
+	{
+		// ⚠️⚠️ 写错 Id **必须看得见** —— ⭐ 默默不弹的话，
+		//    「那段话没出来」的原因有十几种，查起来最费时间。
+		UE_LOG(LogTemp, Warning, TEXT("[XWNotice] 布告表里没有这条：%s"), *NoticeId);
+		ShowToast(FText::Format(
+			NSLOCTEXT("XWDemo", "NoticeMissing", "布告表里没有：{0}"), FText::FromString(NoticeId)), true);
+		return;
+	}
+
+	if (Def->bOnce && NoticeShownOnce.Contains(NoticeId))
+	{
+		return;
+	}
+	NoticeShownOnce.Add(NoticeId);
+
+	const FText Body = FXWNoticeText::Format(Def->Body, Args);
+
+	switch (Def->Level)
+	{
+	case EXWNoticeLevel::Toast:
+		// ⭐ 复用现成的提示条 —— ⚠️ 它没有标题
+		ShowToast(Body);
+		return;
+
+	case EXWNoticeLevel::Silent:
+		// ⏳ NB.2 之前没有日志，这一档现在**等于什么都不做**
+		UE_LOG(LogTemp, Log, TEXT("[XWNotice]（静默）%s"), *Body.ToString());
+		return;
+
+	case EXWNoticeLevel::Modal:
+	default:
+		break;
+	}
+
+	NoticeQueue.Add({ FXWNoticeText::Format(Def->Title, Args), Body });
+	++NoticeBatchTotal;
+
+	if (!bNoticeOpen)
+	{
+		ShowNextNotice();
+	}
+}
+
+void AXWDemoPlayerController::PlayNoticeScript(const FString& ScriptName)
+{
+	const TArray<FString>& Ids = FXWNoticeText::Get().GetScript(ScriptName);
+	for (const FString& Id : Ids)
+	{
+		ShowNotice(Id);
+	}
+}
+
+void AXWDemoPlayerController::ShowNextNotice()
+{
+	if (bNoticeOpen || NoticeQueue.Num() == 0 || !GEngine || !GEngine->GameViewport)
+	{
+		return;
+	}
+
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+
+	// ⭐ 每条现建一个控件：⚠️ 文字直接传进去，不走属性 lambda ——
+	//    队列头会变，绑 lambda 反而要多操心生命周期。
+	const FPendingNotice& Current = NoticeQueue[0];
+	const int32 Ordinal = NoticeBatchTotal - NoticeQueue.Num() + 1;
+
+	NoticeRoot = SNew(SXWNoticeCard)
+		.Title(Current.Title)
+		.Body(Current.Body)
+		.Index(Ordinal)
+		.Total(NoticeBatchTotal)
+		.OnDismiss_Lambda([WeakThis]()
+		{
+			if (WeakThis.IsValid())
+			{
+				WeakThis->DismissCurrentNotice();
+			}
+		});
+
+	GEngine->GameViewport->AddViewportWidgetContent(NoticeRoot.ToSharedRef(), ZOrderNotice);
+	bNoticeOpen = true;
+
+	SetCameraLocked(true);
+
+	FInputModeUIOnly Mode;
+	Mode.SetWidgetToFocus(NoticeRoot);
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(Mode);
+	bShowMouseCursor = true;
+}
+
+void AXWDemoPlayerController::DismissCurrentNotice()
+{
+	if (!bNoticeOpen)
+	{
+		return;
+	}
+
+	if (GEngine && GEngine->GameViewport && NoticeRoot.IsValid())
+	{
+		GEngine->GameViewport->RemoveViewportWidgetContent(NoticeRoot.ToSharedRef());
+	}
+	NoticeRoot.Reset();
+	bNoticeOpen = false;
+
+	if (NoticeQueue.Num() > 0)
+	{
+		NoticeQueue.RemoveAt(0);
+	}
+
+	// ⭐ 后面还排着就接着弹 —— ⚠️ 中间不放开镜头和输入，免得闪一下
+	if (NoticeQueue.Num() > 0)
+	{
+		ShowNextNotice();
+		return;
+	}
+
+	NoticeBatchTotal = 0;
+
+	// ⚠️ 当前唯一的触发点是开局，这两者碰不到一起；⏳ NB.3 接上编年史之后就会碰到 ——
+	//    ⭐ 那时若直接恢复游戏输入，背后开着的暂停菜单会失去焦点。
+	if (bPauseMenuOpen && PauseMenu.IsValid())
+	{
+		FInputModeUIOnly Mode;
+		Mode.SetWidgetToFocus(PauseMenu);
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		SetInputMode(Mode);
+		bShowMouseCursor = true;
+		return;
+	}
+
+	SetCameraLocked(false);
+	SetGameInputMode();
 }
