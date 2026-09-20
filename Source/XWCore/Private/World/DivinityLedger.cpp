@@ -271,10 +271,10 @@ static int32 FindReleaseSite(const FGod& God, const FXWWorld& World)
 	//       「神性散在哪儿」多半要跟着一起重定。
 
 	// ⭐ 首选：信徒文明的首都
-	if (God.BelieverCivilization.IsSet())
+	if (God.PrimaryBeliever.IsSet())
 	{
 		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(God.BelieverCivilization, Cities);
+		World.GetCities().GetCitiesOf(God.PrimaryBeliever, Cities);
 		for (FCityHandle Handle : Cities)
 		{
 			const FCity* City = World.GetCities().Find(Handle);
@@ -305,7 +305,7 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World, FPersonHandle Slayer)
 	God->Divinity = 0.0f;
 
 	const int32 Site = FindReleaseSite(*God, World);
-	const FCivilizationHandle Civ = God->BelieverCivilization;
+	const FCivilizationHandle Civ = God->PrimaryBeliever;
 	const FString GodName = God->Name;
 
 	// ⭐ 各 1/3（2026-09-01 用户定的占位比例）

@@ -216,7 +216,7 @@ int32 AscendToElder(FGodHandle GodHandle, FXWWorld& World)
 		FItemLocation Where;
 		{
 			TArray<FCityHandle> Owned;
-			World.GetCities().GetCitiesOf(God->BelieverCivilization, Owned);
+			World.GetCities().GetCitiesOf(God->PrimaryBeliever, Owned);
 
 			for (FCityHandle Each : Owned)   // ⚠️ 按槽位序 —— 确定性
 			{
@@ -397,7 +397,7 @@ FOracleOutcome SpeakOracle(FGodHandle GodHandle, FPersonHandle ListenerHandle,
 
 	// ⚠️⚠️ **神谕是下给整个文明的** —— 无主之神没有下达的对象。
 	//    ⭐ 这不是"没人听"，是**这道任务没有承接者**。
-	if (!God->BelieverCivilization.IsSet())
+	if (!God->PrimaryBeliever.IsSet())
 	{
 		Out.Result = EOracleResult::NoCivilization;
 		return Out;
@@ -483,7 +483,7 @@ FOracleOutcome SpeakOracle(FGodHandle GodHandle, FPersonHandle ListenerHandle,
 	// --- ⭐ 产物：说了什么 + 下给谁 + 什么性质的任务 ---
 	Out.Result = EOracleResult::Ok;
 	Out.Text = GetGodUtterance(*God, World.GetSimulationStream());
-	Out.TargetCivilization = God->BelieverCivilization;
+	Out.TargetCivilization = God->PrimaryBeliever;
 	Out.Disposition = GetOracleDispositionForTier(God->GetLucidityTier());
 
 	// ⏳⏳ **任务载荷是占位的** —— 真正的任务系统在 M11。

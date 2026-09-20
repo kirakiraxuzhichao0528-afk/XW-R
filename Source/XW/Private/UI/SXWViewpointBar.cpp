@@ -31,7 +31,7 @@ namespace
 			return LOCTEXT("UnknownCiv", "（已不存在）");
 		}
 
-		const FGod* God = World.GetGods().Find(Civ->God);
+		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 		if (!God)
 		{
 			return FText::FromString(Civ->Name);

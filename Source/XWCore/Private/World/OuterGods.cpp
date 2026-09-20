@@ -639,7 +639,7 @@ int32 TickGodHunt(FXWWorld& World)
 
 			// ⚠️ 有信徒的神**不打** —— ⭐ 那是别人的神，
 			//    ⏳ 打它属于宗教战争，🔗 那要等 L6 外交。
-			if (God.BelieverCivilization.IsSet()) { return; }
+			if (God.PrimaryBeliever.IsSet()) { return; }
 
 			if (God.Presence != EGodPresence::Beyond
 				|| !God.PantheonPosition.IsNearlyZero())

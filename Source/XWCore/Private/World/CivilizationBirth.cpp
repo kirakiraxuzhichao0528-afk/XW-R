@@ -184,7 +184,7 @@ int32 ReapFallenGods(FXWWorld& World)
 	World.GetGods().ForEachGod(
 		[&Fallen](FGodHandle Handle, const FGod& God)
 		{
-			if (God.State == EGodState::Fallen && God.BelieverCivilization.IsSet())
+			if (God.State == EGodState::Fallen && God.PrimaryBeliever.IsSet())
 			{
 				Fallen.Add(Handle);
 			}
@@ -197,12 +197,12 @@ int32 ReapFallenGods(FXWWorld& World)
 		FGod* God = World.GetGods().Find(GodHandle);
 		if (!God) { continue; }
 
-		const FCivilizationHandle Civ = God->BelieverCivilization;
+		const FCivilizationHandle Civ = God->PrimaryBeliever;
 		const FCivilization* Read = World.GetEntities().FindCivilization(Civ);
 		if (!Read)
 		{
 			// ⚠️ 文明已经没了，只是绑定没解 —— ⭐ 补一刀解绑
-			God->BelieverCivilization = FCivilizationHandle();
+			God->PrimaryBeliever = FCivilizationHandle();
 			continue;
 		}
 
@@ -411,9 +411,10 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 		World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
 
 	// ⭐⭐ 绑神 —— ⚠️ 这一步做完，「无主之神被重新信奉」那条循环才闭合。
-	//    ⚠️ 绑定是双向的：`BindToCivilization` 会同时写 `FCivilization::God`
-	//       与 `FGod::BelieverCivilization`，别在这里手写其中一半。
-	World.GetGods().BindToCivilization(GodHandle, Handle, World.GetEntities());
+	//    ⚠️⚠️ 绑定要维护**五个字段**（XY-1）：`FCivilization::PrimaryGod` /
+	//       `Gods` / `UnlockedPathways` 与 `FGod::PrimaryBeliever`，
+	//       ⭐ 全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
+	World.GetGods().BindPrimaryFaith(GodHandle, Handle, World.GetEntities());
 
 	return Handle;
 }
@@ -712,10 +713,12 @@ bool FoundInWildland(FGodHandle GodHandle, FXWWorld& World,
 		{
 			World.GetEntities().ReassignPerson(Handle, FCivilizationHandle());
 		}
-		if (FGod* Unbind = World.GetGods().Find(GodHandle))
-		{
-			Unbind->BelieverCivilization = FCivilizationHandle();
-		}
+		// ⚠️⚠️ XY-1：解绑走注册表，**不再手写** ——
+		//    ⭐ 手写只清得掉 `PrimaryBeliever`，
+		//       ⚠️ 而这个文明可能还被别的神记在 `SecondaryBelievers` 里，
+		//       ⭐⭐ 漏掉就是**悬挂引用**：一位神的次信徒里留着一个
+		//          已经不存在的文明，⚠️ 到有人按那个句柄查文明才炸。
+		World.GetGods().OnCivilizationLost(Civ);
 		World.GetEntities().RemoveCivilization(Civ);
 		return false;
 	}
@@ -991,10 +994,11 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			}
 
 			// --- ⭐ ③ 神解绑 —— ⚠️ 它重新变成无主之神，可以再被信奉 ---
-			if (FGod* God = World.GetGods().Find(GodHandle))
-			{
-				God->BelieverCivilization = FCivilizationHandle();
-			}
+			//
+			// ⚠️⚠️ XY-1：改走注册表。⭐ 这个文明**丢光城之前可能已经信了好几位神**，
+			//    手写只解得开主信仰那一条，⚠️ 次信仰那几位神身上会留下
+			//    指向它的悬挂条目 —— ⭐ `OnCivilizationLost` 两边一起清。
+			World.GetGods().OnCivilizationLost(Civ);
 
 			World.GetEntities().RemoveCivilization(Civ);
 

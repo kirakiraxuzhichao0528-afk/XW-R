@@ -629,7 +629,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 			{
 				God->Presence = EGodPresence::Star;
 			}
-			Gods.BindToCivilization(All[Index], Civs[Index], Entities);
+			Gods.BindPrimaryFaith(All[Index], Civs[Index], Entities);
 			++OnField;
 		}
 	}
@@ -978,7 +978,7 @@ FGodHandle FXWWorld::FindGodOf(FCivilizationHandle Civilization) const
 	Gods.ForEachGod(
 		[&Result, Civilization](FGodHandle Handle, const FGod& God)
 		{
-			if (!Result.IsSet() && God.BelieverCivilization == Civilization)
+			if (!Result.IsSet() && God.PrimaryBeliever == Civilization)
 			{
 				Result = Handle;
 			}
@@ -1145,21 +1145,41 @@ FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
 		return Person->AssignedPathway;
 	}
 
-	// ⭐ 常态：跟着他的文明所信之神走（用户 2026-09-04：正常文明只有一条途径）
-	if (const FGod* God = Gods.Find(FindGodOf(Person->Civilization)))
-	{
-		return God->Pathway;
-	}
-
-	// --- ⭐⭐⭐ 没有文明可问时：**他自己信的那位神**（M8.6-2）---
+	// --- ⭐⭐⭐ **他自己信的那位神**（M8.6-2；⚠️⚠️ XY-2 于 2026-09-21 提到这里）---
 	//
-	//   ⚠️⚠️ 这一条是「个人信仰旧日 → 聚集 → 建城才有文明」那条设定的落点
-	//      （2026-09-09 用户定）。
-	//   ⭐ 在此之前，还没建城的人和城被打光的人**问不出途径** ——
-	//      ⚠️ 既不能修炼、也不能重建文明，是一批什么都做不了的活死人。
+	//   ⚠️⚠️ **这一条原先排在"文明的神"后面**，而那个顺序是
+	//      单信仰时代的产物：那时文明只有一位神，个人信仰只在
+	//      「还没建城 / 城被打光」时才问得着。
+	//
+	//   ⭐⭐ 多信仰之后那个顺序**会把整件事架空**：
+	//      文明解锁了三条途径，`GetPathwayOf` 却仍然一律回答主神那条 ——
+	//      ⚠️ 同文明的人照旧全员同途径，**组队还是三人同主技能同领域**，
+	//      ⭐ 而且编译、测试都不会有任何反应。
+	//
+	//   > 用户 2026-09-21 定：「**人仍单途径，跟他自己信的那位神走**」
+	//
+	//   ⭐ 于是「一个人修哪条路」与「他的文明能建哪些特色区域」
+	//      变成了两件事 —— ⭐⭐ **BD 的空间就是这么长出来的**。
+	//
+	// ⚠️ 这里**不校验**他信的神在不在文明的 `Gods` 里。
+	//    ⭐ 因为合法情况就包括"他信的神文明并不信"：
+	//       被呓语影响过、后来迁进别家城市的人（XY-9）正是这种。
+	//    ⏳ 真要管，那是"异端"的设计，不在本线。
 	if (const FGod* Believed = Gods.Find(Person->BelievedGod))
 	{
 		return Believed->Pathway;
+	}
+
+	// --- ⭐ 兜底：跟着他的文明**主神**走 ---
+	//
+	//   ⚠️ 只剩"他自己什么都不信"时才走到这里 —— ⭐ 城市增长生出来的人
+	//      就是这种（他没被任何呓语影响过，是文明自己长出来的）。
+	//   ⭐⭐ 没有这一档的话那批人**问不出途径**，
+	//      ⚠️ 既不能修炼也不能上阵，是一批什么都做不了的活死人 ——
+	//      而那正是 M8.6-2 当年加个人信仰要解决的病，别在反转时又造一遍。
+	if (const FGod* God = Gods.Find(FindGodOf(Person->Civilization)))
+	{
+		return God->Pathway;
 	}
 
 	// ⚠️ 谁也不信 —— 这是合法状态（外神还没靠近过他），不是错误

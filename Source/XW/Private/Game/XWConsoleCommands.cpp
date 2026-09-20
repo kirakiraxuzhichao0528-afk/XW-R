@@ -32,8 +32,30 @@
  * XW.Characters.Generate 300 [种子]    批量生成角色写进 Saved/XW/Characters.json
  * XW.Sim.Run 60 [种子] [宽] [高]        无头跑一局真开局并打印统计
  * ```
- *   ⏳ 命令行里跑：
- *     `UnrealEditor-Cmd.exe XW.uproject -ExecCmds="XW.Sim.Run 60; Quit" -NullRHI`
+ *   ⭐ 命令行里跑（⚠️⚠️ **分隔符必须是逗号**）：
+ *     `UnrealEditor-Cmd.exe XW.uproject -ExecCmds="XW.Sim.Run 300,Quit" -NullRHI`
+ *
+ * ⚠️⚠️⚠️ **这里原先写的是分号 `;`，那是错的**（2026-09-21 查实）。
+ *
+ *   UE 的 `-ExecCmds` 按**逗号**拆命令，⭐ 用分号的话整串会被当成**一条**命令：
+ *
+ * ```
+ *   -ExecCmds="XW.Sim.Run 300;Quit"
+ *       → 命令 XW.Sim.Run，参数 "300;Quit"
+ *       → ⚠️ ArgInt 的 IsNumeric() 不过 → **静默回退成默认 60 回合**
+ *       → ⚠️⚠️ 而且 Quit 是参数的一部分，**根本不会执行**
+ * ```
+ *
+ * ⚠️⚠️ **但逗号只修好了一半** —— 2026-09-21 实测：
+ *   ⭐ 回合数对了（真的跑满 300），⚠️⚠️ 而 `Quit` **仍然不会让无头编辑器退出**，
+ *   进程跑完继续挂着，一直占着 `Binaries/Win64/*.dll` —— 下一次编译直接 **LNK1104**。
+ *
+ *   ⭐⭐ 开发日志里反复出现的「另一会话的 UnrealEditor-Cmd 占着 DLL」
+ *      和 H-83 猜的「两个实例并发」，⚠️ 多半就是这么来的：
+ *      ⭐⭐⭐ **不是别人没关，是这条命令行关不掉。**
+ *
+ *   ⏳ 暂时的办法：跑完**手动杀进程**（`Stop-Process -Name UnrealEditor-Cmd`）。
+ *      🔗 H-87
  *
  * 【⚠️ 它们不进正式流程】只在控制台里手动敲。
  * ============================================================================
@@ -238,7 +260,7 @@ void RunSimulation(const TArray<FString>& Args)
 		for (FGodHandle Handle : AllGods)
 		{
 			const FGod* God = World.GetGods().Find(Handle);
-			if (!God || !God->BelieverCivilization.IsSet()) { continue; }
+			if (!God || !God->PrimaryBeliever.IsSet()) { continue; }
 
 			UE_LOG(LogTemp, Display,
 				TEXT("[XW.Sim] 被信奉：%s%s｜理性 %.0f｜神性 %.0f"),
@@ -261,7 +283,7 @@ void RunSimulation(const TArray<FString>& Args)
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 			if (!Civ) { continue; }
 
-			const FGod* God = World.GetGods().Find(Civ->God);
+			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 
 			// 这个文明有几个人（分成地图上 / 城里）
 			int32 OnMapCount = 0;

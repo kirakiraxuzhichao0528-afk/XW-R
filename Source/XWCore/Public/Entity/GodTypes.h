@@ -239,18 +239,54 @@ struct FGod
 	EGodState State = EGodState::Outer;
 
 	/**
-	 * ⭐ 现在信奉它的**文明**。
+	 * ⭐⭐⭐ **以它为主信仰的那个文明**（XY-1，2026-09-21 改名）。
 	 *
-	 * ⚠️⚠️ 字段名特意写全 —— 早先叫 `Believer`，害我把
-	 *    「神 : 文明 = 1:1」误说成了「一位神不能有两个信徒」。
+	 * ⚠️⚠️ 原名 `BelieverCivilization`。改名是**故意让编译器报错**的 ——
+	 *    多信仰上线之后「信奉它的文明」不再只有一个，
+	 *    ⭐ 留着旧名字的话，每一处读它的代码看上去都还对，
+	 *       ⚠️ 而实际上它们从「全部信徒」悄悄变成了「主信徒」。
 	 *
-	 *    ⭐ **信徒是那个文明里的所有人**：一条途径上可以有很多人，
-	 *       受名额约束的只有高序列（圣者 4 / 天使 2 / 天使之王 1，L5-1）。
-	 *       1:1 说的是**绑定关系**，不是人数。
+	 * 【⭐⭐ 排他的是**主信仰**，不是信仰】（2026-09-21 用户定）
+	 *
+	 *   > 用户原话：「一位神能不能同时被多个文明当次要信仰来信 **可以**。
+	 *   >   **主信仰建立文明具有排他**，例如信仰 1 的人首先建立文明，
+	 *   >   那其他人只能主信仰其他神建立城市和文明」
+	 *
+	 * ```
+	 * PrimaryBeliever      ⭐ 至多一个   —— 谁用它建了文明，这个位置就占住了
+	 * SecondaryBelievers   ⭐ 任意多个   —— 别的文明把它当次信仰，⚠️ 不占位置
+	 * ```
+	 *
+	 * 【⚠️⚠️ 为什么排他这一条必须留着】
+	 *
+	 *   `IsUnclaimed()` 只看这一个字段，而它身上挂着一条设计：
+	 *   ⭐⭐ **「场上有多少无主之神」就是「新文明的供给量」**（L1-0）。
+	 *
+	 *   ⚠️⚠️ 要是把主信仰也放开成 N:N，九位神、每个文明信 2~3 个 →
+	 *      **全世界只会剩下 3 个文明**，⭐ 而且不报任何错，
+	 *      症状只是"这局文明特别少"。
 	 *
 	 * ⚠️ **可以为空** —— 那就是「无主」，等着被新诞生的文明重新信奉。
+	 *    ⭐ 注意：有 `SecondaryBelievers` 也仍然算无主 ——
+	 *       ⚠️ 次信仰**不阻止**别人拿它建新文明，这正是用户定的那条。
 	 */
-	FCivilizationHandle BelieverCivilization;
+	FCivilizationHandle PrimaryBeliever;
+
+	/**
+	 * ⭐⭐ 把它当**次信仰**来信的那些文明（XY-1，2026-09-21 新增）。
+	 *
+	 * ⚠️ **不排他、不占供给量、不影响 `IsUnclaimed()`**。
+	 *    ⭐ 它唯一的作用是让那些文明解锁这位神的途径
+	 *       （`FCivilization::UnlockedPathways`）—— 而那正是 BD 的空间来源。
+	 *
+	 * ⏳ **现在没有任何东西往里加** —— 用户 2026-09-21 明说
+	 *    「如何信仰多个神，那些我会在**建筑体系**里去做逻辑」。
+	 *    ⭐ 本线只把结构和进出口（`FGodRegistry::AddSecondaryFaith`）备好。
+	 *
+	 * ⚠️ 与 `PrimaryBeliever` **互斥**：一个文明要么主信、要么次信，
+	 *    ⭐ 不会同时出现在两边（`AddSecondaryFaith` 会挡）。
+	 */
+	TArray<FCivilizationHandle> SecondaryBelievers;
 
 	/** ⭐ 它持有多少神性。⚠️ 神性守恒要把它算进去（M6.7） */
 	float Divinity = 0.0f;
@@ -367,7 +403,7 @@ struct FGod
 	 *
 	 * ⚠️⚠️ **犹格永远不算无主**（M6.6-4 实测踩到）。
 	 *
-	 *   ⭐ 它没有 `BelieverCivilization` 是因为它**是玩家自己**，
+	 *   ⭐ 它没有 `PrimaryBeliever` 是因为它**是玩家自己**，
 	 *      不是因为它在等信徒 —— 这两件事长得一模一样，
 	 *      ⚠️ 而按字面判的话，「诞生新文明」会**把犹格发给一个 AI 文明**。
 	 *
@@ -390,7 +426,7 @@ struct FGod
 		//      其他人并不能建立犹格文明」。
 		//
 		//   ⭐⭐ 区别很重要：排他性来自**玩家已经占住了那个位置**
-		//      （`BelieverCivilization` 已经有值），而不是“犹格天生不可被信奉”。
+		//      （`PrimaryBeliever` 已经有值），而不是“犹格天生不可被信奉”。
 		//      ⭐ 于是保护变成**结构性**的，不再靠一个特例分支。
 		//
 		//   ⚠️⚠️ **守恒没有验过这件事**：`XW.Core.ReasonConservation`
@@ -413,8 +449,11 @@ struct FGod
 		//   ⭐⭐ 所以这一次**不只是把开关拨回去** ——
 		//      `XW.Sim.Run` 里加了**守恒审计读数**，
 		//      ⚠️ 犹格被 AI 绑上之后账到底对不对，**现在能看到数**了（H-32）。
+		// ⚠️⚠️ XY-1：只看 `PrimaryBeliever`。⭐ **有次信徒也仍然算无主** ——
+		//    用户 2026-09-21 定「主信仰建立文明具有排他」，
+		//    ⭐ 排他的是那一个位置，次信仰不占它。
 		return Presence != EGodPresence::Beyond
-			&& !BelieverCivilization.IsSet()
+			&& !PrimaryBeliever.IsSet()
 			&& State != EGodState::Fallen;
 	}
 	bool IsAlive() const { return State != EGodState::Fallen; }
@@ -462,7 +501,10 @@ struct FGod
 		Ar << StateRaw;
 		if (Ar.IsLoading()) { God.State = (EGodState)StateRaw; }
 
-		Ar << God.BelieverCivilization;
+		// ⚠️⚠️ XY-1（2026-09-21）：`PrimaryBeliever` 改名 `PrimaryBeliever`，
+		//    并新增 `SecondaryBelievers` —— ⭐ **存档布局又变了**，SaveStateVersion 7 → 8。
+		Ar << God.PrimaryBeliever;
+		Ar << God.SecondaryBelievers;
 		Ar << God.Divinity;
 		Ar << God.Reason;
 

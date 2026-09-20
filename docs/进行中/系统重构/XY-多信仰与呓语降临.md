@@ -1,6 +1,7 @@
 # XY · 多信仰与呓语降临
 
-> ⚠️ 本文是 **2026-09-21 的方案**，⭐ 一行代码都还没写。
+> ⭐ **XY-1 / XY-2 / XY-3 已于 2026-09-21 落地**（落地记录在文末），
+> ⏳ XY-4 ~ XY-9 仍是方案。
 > ⭐ 归「系统重构」线是按 `CLAUDE.md` 的判据：它**会改变同一局游戏跑出来的结果**。
 
 ## 用户目标（2026-09-21 原话整理）
@@ -73,9 +74,9 @@
 
 | 步 | 做什么 | 依赖 | 状态 |
 | --- | --- | --- | --- |
-| **XY-1** | 文明 → 多神：`FCivilization::God` 拆成 `PrimaryGod` + `Gods[]` | — | ⏳ 待确认 |
-| **XY-2** | `GetPathwayOf` 优先级**反转**：个人信仰 > 文明主神 | XY-1 | ⏳ |
-| **XY-3** | 开局投放 20 → **50** | — | ⏳ |
+| ~~**XY-1**~~ | 文明 → 多神：`FCivilization::God` 拆成 `PrimaryGod` + `Gods[]` | — | ⭐ **已做 2026-09-21** |
+| ~~**XY-2**~~ | `GetPathwayOf` 优先级**反转**：个人信仰 > 文明主神 | XY-1 | ⭐ **已做 2026-09-21** |
+| ~~**XY-3**~~ | 开局投放 20 → **50** | — | ⭐ **已做 2026-09-21** |
 | **XY-4** | 外神**投影格** + 呓语范围（含水域）+ **不重叠**选址 | — | ⏳ |
 | **XY-5** | 呓语影响计数，满 10 回合产生信仰 | XY-4 | ⏳ |
 | **XY-6** | 被影响者**趋向呓语中心移动**（⭐ 这就是「游荡」的落点） | XY-5 | ⏳ |
@@ -351,3 +352,95 @@ struct FCity { TArray<FPersonHandle> ImmigrantQueue; };   // ⭐ 到达顺序即
 
 ⏳ 所以 XY 各步的验证手段是**实机开一局 + 控制台读数**，
 ⚠️ 报结果时要写明「20 项绿灯**没有覆盖**本轮改动」，不能拿总数当保证。
+
+
+---
+
+# ⭐⭐ XY-1 + XY-2 + XY-3 落地记录（2026-09-21）
+
+⚠️ 三步**一起做的**。理由：⭐ XY-1 单独上线是**空转** ——
+结构容得下多信仰了，但 `GetPathwayOf` 照旧一律回答主神，
+⭐⭐ 人还是全员同途径，**用户报的那个故障一点没动**。
+
+## 改了什么
+
+| 文件 | 改动 |
+| --- | --- |
+| `Entity/GodTypes.h` | `BelieverCivilization` → **`PrimaryBeliever`**；新增 `SecondaryBelievers[]`；`IsUnclaimed()` 只看前者；序列化加一项 |
+| `Entity/CivilizationTypes.h` | `God` → **`PrimaryGod`**；新增 `Gods[]` 与 `BelievesIn()`；序列化加一项 |
+| `Entity/GodRegistry.{h,cpp}` | `BindToCivilization` → **`BindPrimaryFaith`**；新增 **`AddSecondaryFaith`** / **`RemoveFaith`**；`OnCivilizationLost` 连次信徒一起清 |
+| `World/XWWorld.cpp` | ⭐⭐ `GetPathwayOf` **优先级反转**（XY-2） |
+| `World/CivilizationBirth.h` | `FirstTurnHumanCount` **20 → 50**（XY-3） |
+| `World/XWWorld.h` | `SaveStateVersion` **7 → 8** |
+| 调用点 | `CivilizationBirth.cpp` / `DivineState.cpp` / `DivinityLedger.cpp` / `OuterGods.cpp` / `XWConsoleCommands.cpp` / `SXWViewpointBar.cpp` 跟着改名 |
+
+## ⭐⭐ 两处改名是**故意**的
+
+⚠️ 本来可以不改名就加字段。⭐ 但那样每一处读 `BelieverCivilization` 的代码
+**看上去都还对**，而它们的含义已经从「信奉它的文明」悄悄变成了「**主**信徒」。
+
+⭐⭐ 改名 = **让编译器把所有调用点列出来**，逐个确认它要的是哪一种。
+⚠️ 一共 8 个文件被点名，全部确认为「要的就是主信徒」。
+
+## ⭐ 一致性收在一处
+
+⚠️⚠️ 多信仰要维护的字段从 2 个变成 **5 个**：
+
+```
+FCivilization::PrimaryGod  ↔  FGod::PrimaryBeliever
+FCivilization::Gods[1..]   ↔  FGod::SecondaryBelievers
+FCivilization::UnlockedPathways          ⭐ 每信一位 +1 条
+```
+
+⭐ 五个字段只由 `FGodRegistry` 的三个函数写，⚠️ 别处一律不手写。
+
+### ⚠️ 两个写进代码的细节
+
+1. **主神恒在 `Gods[0]`** —— `BindPrimaryFaith` 里先 `Remove` 再 `Insert(0)`。
+   ⚠️ 直接 `Insert` 的话，"先次信、后改主信"会留下**重复条目**，
+   ⭐ 症状是「这个文明信了同一位神两次」，不报错。
+2. **`OnCivilizationLost` 要清次信徒列表** —— ⚠️ 不清就是**悬挂引用**：
+   一位神的次信徒里留着一个已经不存在的文明，⭐ 直到有人按那个句柄查文明才炸。
+
+## ⭐⭐ 顺带查出来的一件事：`UnlockedPathways` **从来没有被写入过**
+
+⚠️⚠️ 全工程搜下来：**零处写入**，`HasPathway()` **零调用方**。
+
+⭐ 也就是说那条注释里写的「玩家可以用犹格的权柄学会别神的途径……
+每多要一条途径就要挤掉一个产出区域，**这正是 BD 玩法的取舍所在**」——
+⚠️⚠️ **在代码里从来不存在**，那个字段一直是空数组。
+
+⭐ XY-1 之后 `BindPrimaryFaith` / `AddSecondaryFaith` 会真的往里写。
+⚠️ 行为**没有变化**（没有任何东西读它），⏳ 但接它的人要知道它现在有值了。
+🔗 已挂 **H-86**。
+
+## ⏳ `AddSecondaryFaith` 现在零调用方 —— 这是**有意的**
+
+⚠️ 用户 2026-09-21 明说：「如何信仰多个神，那些我会在**建筑体系**里去做逻辑」。
+⭐ 所以它不是死代码，是**等着被接的进出口**；⭐⭐ 函数注释里写明了这一点，
+⚠️ 免得下一轮清死代码的人把它删掉。
+
+## 验证
+
+| | 结果 |
+| --- | --- |
+| 编译 | ⭐ **绿** —— `Build.bat XWEditor Win64 Development`，`Result: Succeeded`，50.39 秒，**零警告** |
+| 测试 | 见下 |
+| 实机 | ⏳ **待跑** |
+
+### ⚠️⚠️ 测试绿**不能**证明本轮改动
+
+⭐ XY-2 改的是 `GetPathwayOf`，XY-3 改的是 `FirstTurnHumanCount` ——
+⚠️ 后者只在真开局（`bHumanEmergence`）生效，**每条测试里第一行就 return**。
+
+⭐⭐ 真正要看的是**实机读数**，而且要看的不是"跑通了"，是这三个数：
+
+```
+① 开局第一回合地图上**是不是 50 个人**（XY-3）
+② 300 回合后文明数与城数（⚠️ 50 人的密度对建城的影响）
+③ ⭐⭐ 同一个文明里**有没有途径不同的人**（XY-2 的验收标准）
+```
+
+⚠️⚠️ ③ 现在**必定还是「没有」** —— ⭐ 因为还没有任何东西会给人第二种个人信仰
+（呓语在 XY-5，次信仰在建筑线）。⭐⭐ 也就是说 **XY-2 的正面效果要等 XY-5**，
+⚠️ 本轮只能验证它**没有把现有的人变成没途径**。

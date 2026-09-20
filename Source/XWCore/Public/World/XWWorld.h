@@ -1148,7 +1148,10 @@ public:
 	//    ⚠️ 旧存档会被硬拒 —— 用户 2026-09-20 确认没关系。
 	// ⭐ 6（2026-09-20）：亚当改成只投一次，存档要带 `bAdamSeeded`。
 	// ⚠️ 7（2026-09-20，BD-1-0）：`FDistrictBuilding::bActive` 删除，旧档不兼容。
-	static constexpr int32 SaveStateVersion = 7;
+	// ⭐⭐ 8（2026-09-21，XY-1）：**多信仰**。`FCivilization::God` 改名
+	//    `PrimaryGod` 并新增 `Gods`；`FGod::BelieverCivilization` 改名
+	//    `PrimaryBeliever` 并新增 `SecondaryBelievers`。⚠️ 两处都是布局变化。
+	static constexpr int32 SaveStateVersion = 8;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

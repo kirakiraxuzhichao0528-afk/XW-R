@@ -31,7 +31,7 @@ FGodHandle FGodRegistry::FindGodOf(FCivilizationHandle Civ) const
 	Gods.ForEach(
 		[&Result, Civ](FGodHandle Handle, const FGod& God)
 		{
-			if (!Result.IsSet() && God.BelieverCivilization == Civ)
+			if (!Result.IsSet() && God.PrimaryBeliever == Civ)
 			{
 				Result = Handle;
 			}
@@ -99,7 +99,7 @@ FGodHandle FGodRegistry::AddGod(FGod&& God)
 	return Gods.Add(MoveTemp(God));
 }
 
-bool FGodRegistry::BindToCivilization(FGodHandle GodHandle, FCivilizationHandle Civ,
+bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
 	FEntityRegistry& Entities)
 {
 	FGod* God = Gods.Find(GodHandle);
@@ -108,25 +108,33 @@ bool FGodRegistry::BindToCivilization(FGodHandle GodHandle, FCivilizationHandle 
 		return false;
 	}
 
-	// ⭐ 传无效句柄 = 解绑，那位神进入「无主」
+	// ⭐ 传无效句柄 = 解绑**主信仰**，那位神的主信仰位进入「无主」
+	//
+	// ⚠️ 解绑只动主信仰这一侧 —— ⭐ 它的次信徒不受影响，
+	//    别的文明照样次信着它（次信仰本来就不排他）。
 	if (!Civ.IsSet())
 	{
-		if (FCivilization* Old = Entities.FindCivilization(God->BelieverCivilization))
+		if (FCivilization* Old = Entities.FindCivilization(God->PrimaryBeliever))
 		{
-			Old->God = FGodHandle();
+			Old->PrimaryGod = FGodHandle();
+			Old->Gods.Remove(GodHandle);
+			Old->UnlockedPathways.Remove(God->Pathway);
 		}
-		God->BelieverCivilization = FCivilizationHandle();
+		God->PrimaryBeliever = FCivilizationHandle();
 		return true;
 	}
 
-	// ⚠️ 已经被某个文明信奉的神，不能再绑给第二个文明。
+	// ⚠️⚠️ **主信仰位是排他的**（2026-09-21 用户定）。
 	//
-	//    ⚠️⚠️ 说的是**绑定关系** 1:1，不是"只能有一个信徒" ——
-	//       信徒是那个文明里的所有人，一条途径上可以有很多人。
+	//    > 「主信仰建立文明具有排他，例如信仰 1 的人首先建立文明，
+	//    >   那其他人只能主信仰其他神建立城市和文明」
 	//
-	//    ⭐ 「任一时刻 1:1」是 L1-0 的硬规则：破了会出现两个文明信同一位神，
-	//       而那会让神性、途径名额、天使之王上限全部算错。
-	if (God->BelieverCivilization.IsSet() && God->BelieverCivilization != Civ)
+	//    ⭐ 排他的是**这一个位置**，不是"一位神只能被一个文明信" ——
+	//       ⚠️ 次信仰（`SecondaryBelievers`）完全不受这条约束。
+	//
+	//    ⭐⭐ 放开它的代价见 `GodTypes.h::PrimaryBeliever`：
+	//       `IsUnclaimed()` 只看这个位置，而它就是**新文明的供给量**。
+	if (God->PrimaryBeliever.IsSet() && God->PrimaryBeliever != Civ)
 	{
 		return false;
 	}
@@ -137,20 +145,106 @@ bool FGodRegistry::BindToCivilization(FGodHandle GodHandle, FCivilizationHandle 
 		return false;
 	}
 
-	// ⚠️ 这个文明原来信的那位要先解绑 —— 否则它会留下一个指向旧信徒的悬挂引用
-	if (CivData->God.IsSet() && CivData->God != GodHandle)
+	// ⚠️ 这个文明原来的主神要先解绑 —— 否则它会留下一个指向旧主信徒的悬挂引用
+	if (CivData->PrimaryGod.IsSet() && CivData->PrimaryGod != GodHandle)
 	{
-		if (FGod* Previous = Gods.Find(CivData->God))
+		if (FGod* Previous = Gods.Find(CivData->PrimaryGod))
 		{
-			Previous->BelieverCivilization = FCivilizationHandle();
+			Previous->PrimaryBeliever = FCivilizationHandle();
+			CivData->UnlockedPathways.Remove(Previous->Pathway);
 		}
+
+		// ⚠️ 这一句在 `if` **外面**是故意的：⭐ 前任主神的句柄可能已经悬空
+		//    （神被删过），⚠️ 那时 `Find` 返回空 —— ⭐⭐ 但文明的 `Gods` 里
+		//    那条陈旧记录**照样得摘掉**，否则它会一直挂在那儿，
+		//    ⚠️ 症状是「这个文明信着一位查不到的神」。
+		CivData->Gods.Remove(CivData->PrimaryGod);
 	}
 
-	God->BelieverCivilization = Civ;
-	CivData->God = GodHandle;
+	God->PrimaryBeliever = Civ;
+	CivData->PrimaryGod = GodHandle;
 
-	// ⭐ 途径跟着神走（神 : 途径 : 文明 = 1 : 1 : 1）
+	// ⭐⭐ 主神恒在 `Gods[0]`（XY-1）。
+	//
+	// ⚠️ 它可能已经在数组里（这个文明先次信了它、后来改成主信），
+	//    ⭐ 所以先 `Remove` 再 `Insert` —— 直接 Insert 会留下重复条目，
+	//       而重复条目的症状是「这个文明信了同一位神两次」，⚠️ 不报错。
+	CivData->Gods.Remove(GodHandle);
+	CivData->Gods.Insert(GodHandle, 0);
+
+	// ⭐ 途径跟着主神走（神 : 途径 = 1 : 1）
 	CivData->Pathway = God->Pathway;
+	CivData->UnlockedPathways.AddUnique(God->Pathway);
+
+	return true;
+}
+
+bool FGodRegistry::AddSecondaryFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
+	FEntityRegistry& Entities)
+{
+	FGod* God = Gods.Find(GodHandle);
+	if (!God || !Civ.IsSet())
+	{
+		return false;
+	}
+
+	FCivilization* CivData = Entities.FindCivilization(Civ);
+	if (!CivData)
+	{
+		return false;
+	}
+
+	// ⚠️ 已经信着了（不管是主信还是次信）就什么都不做。
+	//    ⭐ 返回 false 而不是 true：调用方问的是"加上了吗"，
+	//       ⚠️ 而"本来就有"和"刚加上"对建筑那边是两件事
+	//          （该不该扣造价、该不该弹提示）。
+	if (CivData->Gods.Contains(GodHandle))
+	{
+		return false;
+	}
+
+	// ⚠️⚠️ **这里没有排他检查，是故意的**（2026-09-21 用户定：
+	//    「一位神能不能同时被多个文明当次要信仰来信 **可以**」）。
+	//    ⭐ 也正因为如此，`IsUnclaimed()` 不看这个列表 ——
+	//       ⚠️ 一位被三个文明次信着的神，仍然可以被第四个文明拿去建新文明。
+	God->SecondaryBelievers.AddUnique(Civ);
+	CivData->Gods.AddUnique(GodHandle);
+
+	// ⭐⭐ **这一条途径就是 BD 多出来的那格空间**（XY-1 的全部目的）。
+	//
+	// ⚠️⚠️ 但光加在这里**还不够** —— 人走哪条途径由 `GetPathwayOf` 决定，
+	//    ⭐ 要 XY-2 把优先级反转成「个人信仰 > 文明主神」之后，
+	//       同文明的人才会真的走上不同的路。
+	CivData->UnlockedPathways.AddUnique(God->Pathway);
+
+	return true;
+}
+
+bool FGodRegistry::RemoveFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
+	FEntityRegistry& Entities)
+{
+	FGod* God = Gods.Find(GodHandle);
+	if (!God || !Civ.IsSet())
+	{
+		return false;
+	}
+
+	// ⭐ 撤的是主信仰 → 走解绑那条路（它会把神放回「无主」）
+	if (God->PrimaryBeliever == Civ)
+	{
+		return BindPrimaryFaith(GodHandle, FCivilizationHandle(), Entities);
+	}
+
+	if (God->SecondaryBelievers.Remove(Civ) == 0)
+	{
+		return false;   // ⭐ 本来就没信
+	}
+
+	if (FCivilization* CivData = Entities.FindCivilization(Civ))
+	{
+		CivData->Gods.Remove(GodHandle);
+		CivData->UnlockedPathways.Remove(God->Pathway);
+	}
 
 	return true;
 }
@@ -162,9 +256,14 @@ void FGodRegistry::OnCivilizationLost(FCivilizationHandle Civ)
 	Gods.ForEachMutable(
 		[Civ](FGodHandle, FGod& God)
 		{
-			if (God.BelieverCivilization == Civ)
+			if (God.PrimaryBeliever == Civ)
 			{
-				God.BelieverCivilization = FCivilizationHandle();
+				God.PrimaryBeliever = FCivilizationHandle();
 			}
+
+			// ⚠️⚠️ XY-1：次信徒列表也得清 —— ⭐ 不清就是**悬挂引用**，
+			//    而症状是「一位神的次信徒里有个已经不存在的文明」，
+			//    ⚠️ 在有人拿那个句柄去查文明之前不报任何错。
+			God.SecondaryBelievers.Remove(Civ);
 		});
 }
