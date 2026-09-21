@@ -56,7 +56,7 @@ FDistrictHandle FDistrictRegistry::GetDistrictAt(int32 TileIndex) const
 }
 
 EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHandle,
-	int32 TileIndex, EDistrictType Type, EBuildTrack Track,
+	int32 TileIndex, EDistrictType Type,
 	const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 	const FDistrictParams& Params) const
 {
@@ -69,17 +69,6 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 	if (!Grid.IsValidIndex(TileIndex))
 	{
 		return EDistrictPlacementResult::InvalidTile;
-	}
-
-	// --- 轨道 -----------------------------------------------------------
-	{
-		const FDistrictPlacementRule& Rule = XWDistrict::GetPlacementRule(Type);
-		const bool bTrackOk = (Track == EBuildTrack::Normal)
-			? Rule.bAllowsNormalTrack : Rule.bAllowsMiracleTrack;
-		if (!bTrackOk)
-		{
-			return EDistrictPlacementResult::TrackNotAllowed;
-		}
 	}
 
 	// --- 位置 -----------------------------------------------------------
@@ -189,11 +178,11 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 }
 
 FDistrictHandle FDistrictRegistry::PlaceDistrict(FCityHandle CityHandle, int32 TileIndex,
-	EDistrictType Type, EBuildTrack Track,
+	EDistrictType Type,
 	const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 	const FDistrictParams& Params)
 {
-	if (CanPlaceDistrict(CityHandle, TileIndex, Type, Track, Cities, Map, Grid, Params)
+	if (CanPlaceDistrict(CityHandle, TileIndex, Type, Cities, Map, Grid, Params)
 		!= EDistrictPlacementResult::Ok)
 	{
 		return FDistrictHandle();
@@ -201,7 +190,6 @@ FDistrictHandle FDistrictRegistry::PlaceDistrict(FCityHandle CityHandle, int32 T
 
 	FDistrict District;
 	District.Type = Type;
-	District.Track = Track;
 	District.TileIndex = TileIndex;
 	District.City = CityHandle;
 	District.bAdjacencyDirty = true;
@@ -445,11 +433,6 @@ EBuildingPlacementResult FDistrictRegistry::CanAddBuilding(FDistrictHandle Handl
 
 	// ⚠️ 建筑的轨道必须与所在区域一致 ——
 	//    神迹建筑盖在普通区域上是没有意义的，反之亦然。
-	if (Def->Track != District->Track)
-	{
-		return EBuildingPlacementResult::TrackMismatch;
-	}
-
 	if (District->HasBuilding(BuildingId))
 	{
 		return EBuildingPlacementResult::AlreadyBuilt;

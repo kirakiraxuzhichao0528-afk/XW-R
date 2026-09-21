@@ -1036,14 +1036,14 @@ FString FXWWorld::GetDistrictNameFor(FCivilizationHandle Civilization,
 }
 
 float FXWWorld::GetDistrictCostFor(FCivilizationHandle Civilization,
-	EDistrictType Type, EBuildTrack Track) const
+	EDistrictType Type) const
 {
 	// ⚠️⚠️ 占位基准成本 —— 与 `XWProduction::MakeDistrictItem` 保持一致。
 	//    ⏳ 文明6 的区域成本随时代与已建区域数增长，那一层还没做。
 	float Cost = 60.0f;
 
 	// ⭐ 神迹轨更贵（M3.5）
-	if (Track == EBuildTrack::Miracle) { Cost *= 1.5f; }
+	// ⚠️ 2026-09-22：原先神迹轨 ×1.5 —— 轨道已整个删除。
 
 	// ⭐⭐ **特色区域成本减半** —— 真文明6 规则（拉夫拉 27 vs 圣地 54）
 	if (GetUniqueDistrictTypeOf(Civilization) == Type) { Cost *= 0.5f; }
@@ -1552,7 +1552,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		{
 			if (const FDistrict* District = Districts.Find(Handle))
 			{
-				Total += XWDistrict::GetBaseYields(District->Type, District->Track);
+				Total += XWDistrict::GetBaseYields(District->Type);
 				Total += MutableDistricts.GetAdjacency(Handle, GetMap(), GetGrid());
 			}
 		}
@@ -1702,16 +1702,16 @@ FYields FXWWorld::ComputeCivilizationYields(FCivilizationHandle Civ) const
 // ---------------------------------------------------------------------------
 
 EDistrictPlacementResult FXWWorld::CanPlaceDistrict(FCityHandle City, int32 TileIndex,
-	EDistrictType Type, EBuildTrack Track) const
+	EDistrictType Type) const
 {
-	return Districts.CanPlaceDistrict(City, TileIndex, Type, Track,
+	return Districts.CanPlaceDistrict(City, TileIndex, Type,
 		Cities, GetMap(), GetGrid(), DistrictParams);
 }
 
 FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
-	EDistrictType Type, EBuildTrack Track)
+	EDistrictType Type)
 {
-	return Districts.PlaceDistrict(City, TileIndex, Type, Track,
+	return Districts.PlaceDistrict(City, TileIndex, Type,
 		Cities, GetMap(), GetGrid(), DistrictParams);
 }
 
@@ -2737,7 +2737,6 @@ void FXWWorld::GrantCityCenterAndPalace(FCityHandle City)
 	// ⚠️ 它不占人口名额（IsSpecialtyDistrict 里就没有它）。
 	FDistrict Center;
 	Center.Type = EDistrictType::CityCenter;
-	Center.Track = EBuildTrack::Normal;
 	Center.TileIndex = CityData->CenterTile;
 	Center.City = City;
 

@@ -10,7 +10,6 @@ const TCHAR* GetBuildingResultName(EBuildingPlacementResult Result)
 	case EBuildingPlacementResult::UnknownBuilding:     return TEXT("没有这种建筑");
 	case EBuildingPlacementResult::InvalidDistrict:     return TEXT("区域无效");
 	case EBuildingPlacementResult::WrongDistrictType:   return TEXT("不能建在这种区域上");
-	case EBuildingPlacementResult::TrackMismatch:       return TEXT("轨道与所在区域不符");
 	case EBuildingPlacementResult::AlreadyBuilt:        return TEXT("已经建过了");
 	case EBuildingPlacementResult::MissingPrerequisite: return TEXT("缺少前置建筑");
 	case EBuildingPlacementResult::MutexConflict:       return TEXT("这座城已经有同类的另一栋了");
@@ -43,14 +42,13 @@ const TArray<FBuildingDef>& GetAll()
 		TArray<FBuildingDef> Out;
 
 		auto Add = [&Out](FName Id, const TCHAR* Name, EDistrictType District,
-			EBuildTrack Track, FName Prereq)
+			FName Prereq)
 			-> FBuildingDef&
 		{
 			FBuildingDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = Id;
 			Def.DisplayName = Name;
 			Def.RequiredDistrict = District;
-			Def.Track = Track;
 			Def.Prerequisite = Prereq;
 			return Def;
 		};
@@ -62,7 +60,7 @@ const TArray<FBuildingDef>& GetAll()
 		//   ⚠️ 它不进生产队列，也不收维护费：建城就有。
 		{
 			FBuildingDef& Palace = Add(TEXT("Palace"), TEXT("宫殿"),
-				EDistrictType::CityCenter, EBuildTrack::Normal, NAME_None);
+				EDistrictType::CityCenter, NAME_None);
 			Palace.Yields.Set(EYieldType::Gold, 5.0f);
 			Palace.Yields.Set(EYieldType::Production, 2.0f);
 			Palace.Yields.Set(EYieldType::Science, 2.0f);
@@ -97,7 +95,7 @@ const TArray<FBuildingDef>& GetAll()
 		//   ⭐ 文明6 真数据：城市中心，60 锤，1 金维护，+2 文化，**无前置**。
 		{
 			FBuildingDef& Monument = Add(TEXT("Monument"), TEXT("纪念碑"),
-				EDistrictType::CityCenter, EBuildTrack::Normal, NAME_None);
+				EDistrictType::CityCenter, NAME_None);
 			Monument.Yields.Set(EYieldType::Culture, 2.0f);
 			Monument.ProductionCost = 60.0f;
 			Monument.GoldMaintenance = 1.0f;
@@ -106,7 +104,7 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 城市中心：谷仓 ---
 		{
 			FBuildingDef& Granary = Add(TEXT("Granary"), TEXT("谷仓"),
-				EDistrictType::CityCenter, EBuildTrack::Normal, NAME_None);
+				EDistrictType::CityCenter, NAME_None);
 			Granary.Yields.Set(EYieldType::Food, 1.0f);
 			Granary.Housing = 2.0f;
 			Granary.ProductionCost = 65.0f;
@@ -116,14 +114,14 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 圣地：神庙 → 神殿 ---
 		{
 			FBuildingDef& Shrine = Add(TEXT("Shrine"), TEXT("神龛"),
-				EDistrictType::HolySite, EBuildTrack::Normal, NAME_None);
+				EDistrictType::HolySite, NAME_None);
 			Shrine.Yields.Set(EYieldType::Faith, 2.0f);
 			Shrine.SpecialistSlots = 1;
 			Shrine.ProductionCost = 70.0f;
 			Shrine.GoldMaintenance = 1.0f;
 
 			FBuildingDef& Temple = Add(TEXT("Temple"), TEXT("神庙"),
-				EDistrictType::HolySite, EBuildTrack::Normal, TEXT("Shrine"));
+				EDistrictType::HolySite, TEXT("Shrine"));
 			Temple.Yields.Set(EYieldType::Faith, 4.0f);
 			Temple.SpecialistSlots = 1;
 			Temple.ProductionCost = 120.0f;
@@ -133,14 +131,14 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 学院：图书馆 → 大学 ---
 		{
 			FBuildingDef& Library = Add(TEXT("Library"), TEXT("图书馆"),
-				EDistrictType::Campus, EBuildTrack::Normal, NAME_None);
+				EDistrictType::Campus, NAME_None);
 			Library.Yields.Set(EYieldType::Science, 2.0f);
 			Library.SpecialistSlots = 1;
 			Library.ProductionCost = 90.0f;
 			Library.GoldMaintenance = 1.0f;
 
 			FBuildingDef& University = Add(TEXT("University"), TEXT("大学"),
-				EDistrictType::Campus, EBuildTrack::Normal, TEXT("Library"));
+				EDistrictType::Campus, TEXT("Library"));
 			University.Yields.Set(EYieldType::Science, 4.0f);
 			University.Housing = 1.0f;
 			University.SpecialistSlots = 1;
@@ -151,7 +149,7 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 商业中心：市场 ---
 		{
 			FBuildingDef& Market = Add(TEXT("Market"), TEXT("市场"),
-				EDistrictType::CommercialHub, EBuildTrack::Normal, NAME_None);
+				EDistrictType::CommercialHub, NAME_None);
 			Market.Yields.Set(EYieldType::Gold, 3.0f);
 			Market.SpecialistSlots = 1;
 			Market.ProductionCost = 60.0f;
@@ -160,7 +158,7 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 工业区：作坊 ---
 		{
 			FBuildingDef& Workshop = Add(TEXT("Workshop"), TEXT("作坊"),
-				EDistrictType::IndustrialZone, EBuildTrack::Normal, NAME_None);
+				EDistrictType::IndustrialZone, NAME_None);
 			Workshop.Yields.Set(EYieldType::Production, 2.0f);
 			Workshop.SpecialistSlots = 1;
 			Workshop.ProductionCost = 90.0f;
@@ -170,7 +168,7 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 剧院广场：圆形剧场 ---
 		{
 			FBuildingDef& Amphi = Add(TEXT("Amphitheater"), TEXT("圆形剧场"),
-				EDistrictType::TheaterSquare, EBuildTrack::Normal, NAME_None);
+				EDistrictType::TheaterSquare, NAME_None);
 			Amphi.Yields.Set(EYieldType::Culture, 2.0f);
 			Amphi.SpecialistSlots = 1;
 			Amphi.ProductionCost = 150.0f;
@@ -184,7 +182,7 @@ const TArray<FBuildingDef>& GetAll()
 		// --- 娱乐中心：竞技场 ---
 		{
 			FBuildingDef& Arena = Add(TEXT("Arena"), TEXT("竞技场"),
-				EDistrictType::EntertainmentComplex, EBuildTrack::Normal, NAME_None);
+				EDistrictType::EntertainmentComplex, NAME_None);
 			// ⚠️⚠️ 原先这里给 `DivinityCapacity = 2.0`（把文明6 的宜居度
 			//    映射成神性载量）—— ⭐ 载量已删，⏳ 宜居度系统待重做（B0）。
 			Arena.ProductionCost = 150.0f;
@@ -203,7 +201,7 @@ const TArray<FBuildingDef>& GetAll()
 		//      ⚠️ 前者本作没有单位经验，⭐ 后者要动地块产出，🔗 都先不做。
 		{
 			FBuildingDef& Lighthouse = Add(TEXT("Lighthouse"), TEXT("灯塔"),
-				EDistrictType::Harbor, EBuildTrack::Normal, NAME_None);
+				EDistrictType::Harbor, NAME_None);
 			Lighthouse.Yields.Set(EYieldType::Food, 1.0f);
 			Lighthouse.Yields.Set(EYieldType::Gold, 1.0f);
 			Lighthouse.Housing = 1.0f;
@@ -226,7 +224,7 @@ const TArray<FBuildingDef>& GetAll()
 		//      ⭐ 本作没有编队等级那一层。
 		{
 			FBuildingDef& Barracks = Add(TEXT("Barracks"), TEXT("兵营"),
-				EDistrictType::Encampment, EBuildTrack::Normal, NAME_None);
+				EDistrictType::Encampment, NAME_None);
 			Barracks.Yields.Set(EYieldType::Production, 1.0f);
 			Barracks.Housing = 1.0f;
 			Barracks.SpecialistSlots = 1;
@@ -234,7 +232,7 @@ const TArray<FBuildingDef>& GetAll()
 			Barracks.GoldMaintenance = 1.0f;
 
 			FBuildingDef& Armory = Add(TEXT("Armory"), TEXT("军械库"),
-				EDistrictType::Encampment, EBuildTrack::Normal, TEXT("Barracks"));
+				EDistrictType::Encampment, TEXT("Barracks"));
 			Armory.Yields.Set(EYieldType::Production, 2.0f);
 			Armory.SpecialistSlots = 1;
 			Armory.ProductionCost = 195.0f;
@@ -273,8 +271,7 @@ const TArray<FBuildingDef>& GetAll()
 		auto AddWall = [&Add](FName Id, const TCHAR* Name, FName Prereq,
 			float Health, float DefenseMult, float Cost, float Upkeep)
 		{
-			FBuildingDef& Wall = Add(Id, Name, EDistrictType::CityCenter,
-				EBuildTrack::Normal, Prereq);
+			FBuildingDef& Wall = Add(Id, Name, EDistrictType::CityCenter, Prereq);
 			Wall.CityWallHealth = Health;
 			Wall.CityDefenseMultiplier = DefenseMult;
 			Wall.ProductionCost = Cost;
@@ -323,14 +320,14 @@ const FBuildingDef* Find(FName Id)
 	return nullptr;
 }
 
-void GetBuildingsFor(EDistrictType District, EBuildTrack Track, TArray<FName>& OutIds)
+void GetBuildingsFor(EDistrictType District, TArray<FName>& OutIds)
 {
 	OutIds.Reset();
 
 	// ⚠️ 按表的顺序遍历，不按哈希 —— 保证 UI 与 AI 每次看到的顺序相同
 	for (const FBuildingDef& Def : GetAll())
 	{
-		if (Def.RequiredDistrict == District && Def.Track == Track)
+		if (Def.RequiredDistrict == District)
 		{
 			OutIds.Add(Def.Id);
 		}

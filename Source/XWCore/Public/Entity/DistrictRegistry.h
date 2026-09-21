@@ -66,7 +66,7 @@ public:
 	 * @return 具体原因 —— UI 要能告诉玩家为什么不行
 	 */
 	EDistrictPlacementResult CanPlaceDistrict(FCityHandle City, int32 TileIndex,
-		EDistrictType Type, EBuildTrack Track,
+		EDistrictType Type,
 		const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 		const FDistrictParams& Params) const;
 
@@ -75,7 +75,7 @@ public:
 	 * @return 新区域的句柄；条件不满足时无效
 	 */
 	FDistrictHandle PlaceDistrict(FCityHandle City, int32 TileIndex,
-		EDistrictType Type, EBuildTrack Track,
+		EDistrictType Type,
 		const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 		const FDistrictParams& Params);
 

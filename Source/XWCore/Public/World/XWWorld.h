@@ -613,12 +613,12 @@ public:
 	 * @return 新区域句柄；条件不满足时无效（具体原因问 CanPlaceDistrict）
 	 */
 	FDistrictHandle PlaceDistrict(FCityHandle City, int32 TileIndex,
-		EDistrictType Type, EBuildTrack Track = EBuildTrack::Normal);
+		EDistrictType Type);
 
 	/** 能不能在这一格建 —— 返回具体原因，给 UI 用 */
 	EDistrictPlacementResult CanPlaceDistrict(FCityHandle City, int32 TileIndex,
 
-		EDistrictType Type, EBuildTrack Track = EBuildTrack::Normal) const;
+		EDistrictType Type) const;
 	/**
 	 * 一个人死了 / 被献祭。
 	 *
@@ -1024,8 +1024,7 @@ public:
 	 *
 	 * ⚠️ 拉夫拉 27 vs 圣地 54。
 	 */
-	float GetDistrictCostFor(FCivilizationHandle Civilization, EDistrictType Type,
-		EBuildTrack Track) const;
+	float GetDistrictCostFor(FCivilizationHandle Civilization, EDistrictType Type) const;
 
 	/**
 	 * ⭐⭐ 给**特色区域**盖上它承载的途径（M6.3-2b）。
@@ -1164,8 +1163,9 @@ public:
 	// ⭐⭐ 12（2026-09-21，XY-9）：`FCity` 加 `ImmigrantQueue`；`FPerson` 加 `ImmigrantCity` / `QueueReturnTile`。
 	// ⚠️ 13（2026-09-21）：养成废除 —— `FPerson` 删掉 `TrainingPathway` /
 	//    `PathwayProgress` / `bBathedInGrace` 三个字段，旧档不兼容。
-	// ⚠️ 14（2026-09-21，H-99）：`FCity` 新增 `Governor`（城主），旧档不兼容。
-	static constexpr int32 SaveStateVersion = 14;
+	// ⚠️ 15（2026-09-22）：**神迹轨整个删除** —— `FDistrict::Track`、
+	//    `FProductionItem::Track` / `FaithCost` 一并从存档里去掉，旧档不兼容。
+	static constexpr int32 SaveStateVersion = 15;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

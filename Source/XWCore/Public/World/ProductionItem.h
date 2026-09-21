@@ -56,8 +56,6 @@ struct XWCORE_API FProductionItem
 	/** 目标区域（Type == Building 时有效） */
 	FDistrictHandle TargetDistrict;
 
-	/** ⭐ 走哪条轨道 */
-	EBuildTrack Track = EBuildTrack::Normal;
 
 	/** 总共要多少生产力 */
 	float ProductionCost = 0.0f;
@@ -65,8 +63,6 @@ struct XWCORE_API FProductionItem
 	/** 已经投进去多少 */
 	float AccumulatedProduction = 0.0f;
 
-	/** 神迹轨额外要的 */
-	float FaithCost = 0.0f;
 	float DivinityCost = 0.0f;
 
 	/**
@@ -124,13 +120,10 @@ struct XWCORE_API FProductionItem
 		Ar << Item.TargetTile;
 		Ar << Item.TargetDistrict;
 
-		uint8 TrackRaw = (uint8)Item.Track;
-		Ar << TrackRaw;
-		if (Ar.IsLoading()) { Item.Track = (EBuildTrack)TrackRaw; }
+		// ⚠️ 2026-09-22：`Track` / `FaithCost` 随神迹轨删除。
 
 		Ar << Item.ProductionCost;
 		Ar << Item.AccumulatedProduction;
-		Ar << Item.FaithCost;
 		Ar << Item.DivinityCost;
 		Ar << Item.EnqueuedTurn;   // ⭐ M8.3-8 —— ⚠️ 见字段上的注释
 		return Ar;

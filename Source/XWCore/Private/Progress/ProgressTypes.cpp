@@ -45,7 +45,6 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::Government:   return TEXT("政体");
 	case EUnlockType::PolicyCard:   return TEXT("政策卡");
 	case EUnlockType::SequenceRank: return TEXT("序列");
-	case EUnlockType::BuildTrack:   return TEXT("建造轨道");
 	default:                        return TEXT("其他");
 	}
 }

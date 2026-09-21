@@ -102,24 +102,19 @@ XWCORE_API bool IsSpecialtyDistrict(EDistrictType Type);
 
 
 // ---------------------------------------------------------------------------
-// 建造轨道
+// ⭐⭐ 2026-09-22：**建造轨道（`EBuildTrack`）整个删除**
 // ---------------------------------------------------------------------------
-/** ⭐ 贯穿区域/建筑/工程的正交轴（L2-5，2026-08-31 确认「都分」） */
-enum class EBuildTrack : uint8
-{
-	/** 普通轨：生产力 + 金币，无响动，效果常规 */
-	Normal = 0,
+//
+// ⚠️⚠️ 原本区域 / 建筑 / 工程都分**普通轨**与**神迹轨**：神迹轨额外要神性与信仰、
+//    高响动、效果强力。⭐ 用户 2026-09-22 定「**现在不要神迹轨了**」。
+//
+// ⭐ 触发点是一次命名冲突：⚠️ 用户要把**奇观**叫「神迹」，
+//    而「神迹轨」占着这个词 —— ⭐⭐ 于是轨道这一层直接取消，
+//    「**神迹**」从此专指**奇观**（文明6 的 Wonder）。
+//
+// ⭐ 连带：`FBuildingDef::FaithCost`（神迹轨的额外信仰成本）一并删除
+//    （用户：「不要保留，以后需要再加」）；⚠️ 响动少一个来源（用户：「没关系」）。
 
-	/**
-	 * 神迹轨：额外消耗神性/信仰，**高响动**，效果强力。
-	 * ⚠️ 副作用：增加城市的神性载量 → 推高失控风险（系统 A）
-	 */
-	Miracle,
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetBuildTrackName(EBuildTrack Track);
 
 
 // ---------------------------------------------------------------------------
@@ -176,9 +171,6 @@ struct FDistrictPlacementRule
 	/** 每个文明只能有一个（政府广场） */
 	bool bOnePerCivilization = false;
 
-	/** 这种区域可以走哪几条轨道 */
-	bool bAllowsNormalTrack = true;
-	bool bAllowsMiracleTrack = true;
 };
 
 
@@ -230,9 +222,6 @@ struct FDistrictBuilding
 struct FDistrict
 {
 	EDistrictType Type = EDistrictType::CityCenter;
-
-	/** ⭐ 普通轨还是神迹轨。同一种区域两条轨的产出与副作用完全不同 */
-	EBuildTrack Track = EBuildTrack::Normal;
 
 	/** 它占的那一格。⚠️ 一格只能有一个区域 */
 	int32 TileIndex = INDEX_NONE;
@@ -305,9 +294,7 @@ struct FDistrict
 		Ar << TypeRaw;
 		if (Ar.IsLoading()) { District.Type = (EDistrictType)TypeRaw; }
 
-		uint8 TrackRaw = (uint8)District.Track;
-		Ar << TrackRaw;
-		if (Ar.IsLoading()) { District.Track = (EBuildTrack)TrackRaw; }
+		// ⚠️ 2026-09-22：`Track` 已随神迹轨删除 —— 存档状态版本随之 +1。
 
 		Ar << District.TileIndex;
 		Ar << District.City;
@@ -369,7 +356,6 @@ enum class EDistrictPlacementResult : uint8
 	NeedsFlatTerrain,
 	AlreadyHasOnePerCivilization,
 	PopulationTooLow,
-	TrackNotAllowed,
 
 	Num
 };
@@ -403,7 +389,7 @@ namespace XWDistrict
 	 * ⭐ 这种区域在这条轨道上的基础产出（不含相邻加成）。
 	 * ⚠️ 占位数值。
 	 */
-	XWCORE_API FYields GetBaseYields(EDistrictType Type, EBuildTrack Track);
+	XWCORE_API FYields GetBaseYields(EDistrictType Type);
 
 	/** 地形与邻居条件允不允许放这种区域（不管归属、距离、人口、名额） */
 	XWCORE_API EDistrictPlacementResult CheckTerrain(EDistrictType Type,

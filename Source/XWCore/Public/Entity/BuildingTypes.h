@@ -82,9 +82,6 @@ struct FBuildingDef
 	/** 前置建筑（空 = 无前置）。⚠️ 前置必须在**同一个区域**上 */
 	FName Prerequisite;
 
-	/** ⭐ 这栋楼走哪条轨道。⚠️ 必须与所在区域的轨道一致 */
-	EBuildTrack Track = EBuildTrack::Normal;
-
 	/**
 	 * ⭐⭐ 互斥组名。同组的楼**一座城只能有一栋**。空 = 不互斥。（BD-1-1）
 	 *
@@ -187,13 +184,7 @@ struct FBuildingDef
 
 	float ProductionCost = 0.0f;
 
-	/**
-	 * ⭐ 神迹轨额外要的**信仰**。
-	 *
-	 * ⚠️ 2026-08-31 修订：神迹轨的额外成本**只有信仰**，不含神性 ——
-	 *    神性是拿来造人的（L2-6），不该拿去盖楼。
-	 */
-	float FaithCost = 0.0f;
+	// ⚠️ 2026-09-22：`FaithCost` 随神迹轨删除（用户：「不要保留，以后需要再加」）。
 
 	/**
 	 * ⭐ 每回合的金币维护费（L3-2）。
@@ -240,7 +231,6 @@ enum class EBuildingPlacementResult : uint8
 	UnknownBuilding,
 	InvalidDistrict,
 	WrongDistrictType,
-	TrackMismatch,
 	AlreadyBuilt,
 	MissingPrerequisite,
 	/** ⭐ 这座城已经有同一互斥组的另一栋楼了（BD-1-1） */
@@ -261,6 +251,5 @@ namespace XWBuilding
 	XWCORE_API const TArray<FBuildingDef>& GetAll();
 
 	/** 能建在这种区域的所有建筑 */
-	XWCORE_API void GetBuildingsFor(EDistrictType District, EBuildTrack Track,
-		TArray<FName>& OutIds);
+	XWCORE_API void GetBuildingsFor(EDistrictType District, TArray<FName>& OutIds);
 }

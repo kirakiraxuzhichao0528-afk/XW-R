@@ -56,8 +56,8 @@ FString FProductionItem::Describe() const
 	switch (Type)
 	{
 	case EProductionItemType::District:
-		return FString::Printf(TEXT("%s%s（格 %d）"),
-			GetBuildTrackName(Track), GetDistrictTypeName(DistrictType), TargetTile);
+		return FString::Printf(TEXT("%s（格 %d）"),
+			GetDistrictTypeName(DistrictType), TargetTile);
 
 	case EProductionItemType::Building:
 	{
@@ -73,24 +73,16 @@ FString FProductionItem::Describe() const
 namespace XWProduction
 {
 
-FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile, EBuildTrack Track)
+FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile)
 {
 	FProductionItem Item;
 	Item.Type = EProductionItemType::District;
 	Item.DistrictType = Type;
 	Item.TargetTile = TargetTile;
-	Item.Track = Track;
 
 	// ⚠️⚠️ 占位成本。文明6 的区域成本随时代与已建区域数增长，
 	//    我们还没有时代系统（M4），先用固定值。
 	Item.ProductionCost = 60.0f;
-
-	// ⭐ 神迹轨额外要信仰 —— 走这条路的代价之一
-	if (Track == EBuildTrack::Miracle)
-	{
-		Item.ProductionCost *= 1.5f;
-		Item.FaithCost = 80.0f;
-	}
 
 	return Item;
 }
@@ -104,10 +96,7 @@ FProductionItem MakeBuildingItem(FName BuildingId, FDistrictHandle TargetDistric
 
 	if (const FBuildingDef* Def = XWBuilding::Find(BuildingId))
 	{
-		Item.Track = Def->Track;
 		Item.ProductionCost = Def->ProductionCost;
-		Item.FaithCost = Def->FaithCost;
-		// ⚠️ 神迹轨的额外成本只有信仰 —— 神性是拿来造人的，不该拿去盖楼
 	}
 
 	return Item;
@@ -164,13 +153,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		}
 		const FCivilizationProgress& Progress = Civ->Progress;
 
-		// ⭐ 神迹轨本身要先解锁（神学树的「神迹建造」）
-		if (Item.Track == EBuildTrack::Miracle
-			&& !XWProgress::IsUnlocked(EUnlockType::BuildTrack, TEXT("Miracle"),
-				Progress, Trees))
-		{
-			return EProductionResult::NotUnlocked;
-		}
+		// ⚠️ 2026-09-22：原本这里查「神迹轨解锁了没有」—— 轨道已整个删除。
 
 		if (Item.Type == EProductionItemType::District
 			&& !XWProgress::IsUnlocked(EUnlockType::District,
@@ -194,7 +177,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 	case EProductionItemType::District:
 	{
 		const EDistrictPlacementResult Placement = Districts.CanPlaceDistrict(
-			CityHandle, Item.TargetTile, Item.DistrictType, Item.Track,
+			CityHandle, Item.TargetTile, Item.DistrictType,
 			Cities, Map, Grid, Params);
 		if (Placement != EDistrictPlacementResult::Ok)
 		{
@@ -259,7 +242,7 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 	{
 	case EProductionItemType::District:
 		return Districts.PlaceDistrict(CityHandle, Item.TargetTile, Item.DistrictType,
-			Item.Track, Cities, Map, Grid, Params).IsSet();
+			Cities, Map, Grid, Params).IsSet();
 
 	case EProductionItemType::Building:
 		return Districts.AddBuilding(Item.TargetDistrict, Item.BuildingId);
@@ -331,7 +314,9 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			{
 				if (const FBuildingDef* Def = XWBuilding::Find(Head.BuildingId))
 				{
-					if (Def->Track == EBuildTrack::Miracle && Def->DivinityCost > 0.0f)
+					// ⚠️ 2026-09-22：原先还要判「是不是神迹轨」—— 轨道已删，
+					//    ⭐ 现在只看这栋楼要不要花神性。
+					if (Def->DivinityCost > 0.0f)
 					{
 						MiracleCost = Def->DivinityCost;
 					}
@@ -380,7 +365,8 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			{
 				if (const FBuildingDef* Def = XWBuilding::Find(Finished.BuildingId))
 				{
-					if (Def->Track == EBuildTrack::Miracle && Def->DivinityCost > 0.0f)
+					// ⚠️ 2026-09-22：轨道已删，只看要不要花神性。
+					if (Def->DivinityCost > 0.0f)
 					{
 						Result.MiracleDivinityDrawn += Def->DivinityCost;
 					}
@@ -412,17 +398,13 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 	switch (Currency)
 	{
 	case EPurchaseCurrency::Gold:
-		// 金币 → 普通建筑、普通单位。⚠️ 买不了神迹的东西
-		return Item.Track == EBuildTrack::Normal
-			&& (Item.Type == EProductionItemType::Building
-				|| Item.Type == EProductionItemType::Unit);
+		// 金币 → 建筑、单位
+		// ⚠️ 2026-09-22：原先还排除「神迹轨的东西」—— 轨道已删。
+		return Item.Type == EProductionItemType::Building
+			|| Item.Type == EProductionItemType::Unit;
 
 	case EPurchaseCurrency::Faith:
 		// 信仰 → 宗教建筑、神迹工程
-		if (Item.Track == EBuildTrack::Miracle)
-		{
-			return true;
-		}
 		if (Item.Type == EProductionItemType::Building)
 		{
 			// 宗教建筑 = 建在圣地上的

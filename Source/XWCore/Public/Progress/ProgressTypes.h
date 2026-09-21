@@ -87,7 +87,6 @@ enum class EUnlockType : uint8
 	Government,        // 政体
 	PolicyCard,        // 政策卡
 	SequenceRank,      // ⭐ 序列层级（⏳ M6）
-	BuildTrack,        // ⭐ 建造轨道（神迹轨要神学树解锁）
 	Other,
 
 	Num

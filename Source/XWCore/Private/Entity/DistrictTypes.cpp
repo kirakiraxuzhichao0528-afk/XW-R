@@ -90,15 +90,6 @@ bool IsSpecialtyDistrict(EDistrictType Type)
 	}
 }
 
-const TCHAR* GetBuildTrackName(EBuildTrack Track)
-{
-	switch (Track)
-	{
-	case EBuildTrack::Normal:  return TEXT("普通轨");
-	case EBuildTrack::Miracle: return TEXT("神迹轨");
-	default:                   return TEXT("未知轨道");
-	}
-}
 
 const TCHAR* GetPlacementResultName(EDistrictPlacementResult Result)
 {
@@ -125,7 +116,6 @@ const TCHAR* GetPlacementResultName(EDistrictPlacementResult Result)
 	case EDistrictPlacementResult::AlreadyHasOnePerCivilization:
 		return TEXT("每个文明只能有一个");
 	case EDistrictPlacementResult::PopulationTooLow:          return TEXT("人口不足，区域名额已满");
-	case EDistrictPlacementResult::TrackNotAllowed:           return TEXT("这种区域不能走这条轨道");
 	default:                                                  return TEXT("未知原因");
 	}
 }
@@ -227,18 +217,9 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 			Out.Add(EDistrictType::GovernmentPlaza, Rule);
 		}
 
-		// --- ⭐⭐⭐ 神性回廊：**只有神迹轨** ---
-		//
-		//   ⚠️⚠️ 「接受神恩本身就是神迹行为，没有普通版」——
-		//      ⭐ 这一条曾经把整条神性经济静默关掉（M6.8 查出来的）：
-		//      ⚠️ AI 去问「这格能不能建普通轨的神性回廊」永远得到否，
-		//         ⭐⭐ **一座都建不出来，而且不报错**。
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bAllowsNormalTrack = false;
-			Rule.bAllowsMiracleTrack = true;
-			Out.Add(EDistrictType::DivineCloister, Rule);
-		}
+		// ⚠️ 2026-09-22：神性回廊原本有一条「只有神迹轨」的规则 ——
+		//    ⭐ 轨道已随神迹轨删除，这条规则一并去掉。
+		//    ⏳ 回廊这个区域本身也要删（🔗 H-101），但那要等 B2 核完一起。
 
 		return Out;
 	}();
@@ -249,7 +230,7 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 }
 
 /** ⭐ 区域自带的基础产出（⏳ 占位数值） */
-FYields GetBaseYields(EDistrictType Type, EBuildTrack Track)
+FYields GetBaseYields(EDistrictType Type)
 {
 	FYields Result;
 
@@ -305,18 +286,10 @@ FYields GetBaseYields(EDistrictType Type, EBuildTrack Track)
 		break;
 	}
 
-	// ⭐ 神迹轨：产出更强，但会外泄神性（系统 A，M3.5）。
-	//    这里只体现"更强"那一半 —— ⏳ 代价那一半待重定（🔗 H-88），
-	//    刻意不在产出表里扣，因为**代价不是产出的减项，是另一套系统的输入**。
-	if (Track == EBuildTrack::Miracle)
-	{
-		for (float& Value : Result.Values)
-		{
-			Value *= 1.5f;
-		}
-		// 神迹轨额外渗出一点神性 —— 走这条路的文明会不自觉地积累神性载量
-		Result.Values[(int32)EYieldType::Divinity] += 1.0f;
-	}
+	// ⚠️ 2026-09-22：原先这里有「神迹轨产出 ×1.5 且额外渗神性」那一段 ——
+	//    ⭐ 轨道已整个删除（用户：「现在不要神迹轨了」）。
+
+
 
 	return Result;
 }

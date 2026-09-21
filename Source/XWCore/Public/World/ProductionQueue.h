@@ -170,8 +170,7 @@ struct FProductionTickResult
 namespace XWProduction
 {
 	/** 造一个「建区域」的队列项，成本从表里查 */
-	XWCORE_API FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile,
-		EBuildTrack Track);
+	XWCORE_API FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile);
 
 	/** 造一个「盖建筑」的队列项，成本从表里查 */
 	XWCORE_API FProductionItem MakeBuildingItem(FName BuildingId,

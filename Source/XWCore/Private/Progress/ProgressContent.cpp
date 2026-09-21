@@ -429,13 +429,11 @@ const FProgressTreeSet& GetPlaceholderTrees()
 			N.Boost = Boost(EB::StoreDivinity, nullptr, 20);
 			Set.AddNode(N);
 		}
-		{
-			// ⭐⭐ 神迹轨在这里解锁 —— 与 M3.5 定的「时代 + 神学树」对上
-			FProgressNode N = Make(ET::Theology, TEXT("Theo.MiracleCraft"), TEXT("神迹建造"), 120.0f, 1,
-				{ TEXT("Theo.DivineCloister") });
-			N.Unlocks.Add({ EU::BuildTrack, TEXT("Miracle") });
-			Set.AddNode(N);
-		}
+		// ⚠️ 2026-09-22：节点「神迹建造」随神迹轨一并删除（它解锁的就是那条轨道）。
+		//    ⭐ 原本依赖它的「序列之门」等节点本来就挂在 `Theo.SacrificeRite` 上，
+		//    ⚠️ 所以这里删掉之后**没有断链**（已核）。
+
+
 		{
 			FProgressNode N = Make(ET::Theology, TEXT("Theo.GateOfSequence"), TEXT("序列之门"), 150.0f, 1,
 				{ TEXT("Theo.SacrificeRite") });
