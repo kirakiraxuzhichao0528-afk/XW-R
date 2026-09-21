@@ -143,6 +143,13 @@ namespace XWCityGrowth
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 		const FReasonTraitParams& ReasonParams,
 		const FDivinityRogueParams& RogueParams,
+		/**
+		 * ⭐⭐ 安宁度给的**增长**倍率（H-98 步骤 2b）。
+		 * ⚠️ 由调用方算好传进来 —— ⭐ 与 `CityYields` 同一个模式：
+		 *    本函数拿不到 `World`，而安宁度要扫全文明的仓库才算得出来。
+		 * ⚠️⚠️ 开关关闭时**必须传 1.0**。
+		 */
+		float SerenityGrowthMultiplier,
 		FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
 		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
 		bool& bOutImmigrant);

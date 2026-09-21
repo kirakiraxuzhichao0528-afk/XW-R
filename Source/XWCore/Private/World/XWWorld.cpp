@@ -1608,6 +1608,33 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
+	// --- ⭐⭐ 安宁度的产出修正（H-98 步骤 2b）---
+	//
+	//   ⚠️⚠️ **必须放在最后** —— ⭐ 它是个**百分比**，乘的是上面所有来源的总和。
+	//      放中间就只乘到一部分，而那种错在读数上看不出来。
+	//
+	//   ⚠️ 两种修正的**形态不同**，不能合成一个数：
+	//      ⭐ 太平 / 安宁加的是**所有产出**（含食物）；
+	//      ⭐⭐ 不安以下扣的是**非食物产出** —— 食物那一侧由**增长**修正管。
+	//
+	//   ⚠️⚠️ `bEffectsEnabled` **默认是关的**（用户 2026-09-21 定）——
+	//      ⭐ 关着时安宁度照算、读数照打，但**一个数都不动**。见 `Serenity.h`。
+	if (SerenityParams.bEffectsEnabled)
+	{
+		const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(City, *this);
+		const FSerenityEffect Effect = GetSerenityEffect(Serenity.GetLevel());
+
+		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
+		{
+			float Multiplier = Effect.AllYieldMultiplier;
+			if ((EYieldType)Axis != EYieldType::Food)
+			{
+				Multiplier *= Effect.NonFoodMultiplier;
+			}
+			Total.Values[Axis] *= Multiplier;
+		}
+	}
+
 	return Total;
 }
 
@@ -2020,9 +2047,19 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			return false;
 		};
 
+		// ⭐ 安宁度的增长修正 —— ⚠️ 开关关着时是 1.0（不生效）
+		float SerenityGrowth = 1.0f;
+		if (SerenityParams.bEffectsEnabled)
+		{
+			const FCitySerenity Serenity =
+				XWSerenity::ComputeCitySerenity(CityHandle, *this);
+			SerenityGrowth = GetSerenityEffect(Serenity.GetLevel()).GrowthMultiplier;
+		}
+
 		bool bImmigrant = false;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, SimulationStream, GrowthParams, ReasonParams, RogueParams,
+			SerenityGrowth,
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
 
 		if (bImmigrant && Newborn.IsSet())
@@ -2210,6 +2247,16 @@ void FXWWorld::TickDivinityRogue()
 	// ⚠️ **先收齐再统一结算**，不要边收边结算。
 	//    否则"谁先泄"会影响结果：先泄的人把附近的人点着，
 	//    后泄的人面对的就是另一批接收者了。那样模拟不可复现。
+	// --- ⭐⭐ 安宁度的失控者（H-98 步骤 2b）---
+	//
+	//   ⭐ 骚动 / 疯乱两档会让城里的人失控 —— ⚠️ 文明6 那边是"刷出叛军单位"，
+	//      ⭐⭐ 本作不另造单位（用户定：**叛军就是失控者**）。
+	//
+	//   ⚠️ **必须在下面的外泄结算之前** —— ⭐ 这一回合新失控的人，
+	//      这一回合就该开始泄；⚠️ 放在后面会让他白白空转一回合。
+	//   ⚠️⚠️ 开关关着时它什么都不做。
+	XWSerenity::TickSerenityRogues(*this);
+
 	TArray<FDivinityLeak> PendingLeaks;
 
 	// --- ⭐⭐ "接不住而弹回来"的那些，也是外泄（M6.8，用户指出）---

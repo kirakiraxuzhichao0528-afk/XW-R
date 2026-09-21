@@ -4,6 +4,7 @@
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/DivinityTypes.h"
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/ResourceTypes.h"
@@ -150,6 +151,50 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 		CityHandle, World.GetCities(), World.GetGrid());
 
 	return Out;
+}
+
+int32 TickSerenityRogues(FXWWorld& World)
+{
+	// ⚠️⚠️ 开关关着就什么都不做 —— ⭐ 见 `FSerenityParams::bEffectsEnabled`
+	if (!World.SerenityParams.bEffectsEnabled) { return 0; }
+
+	int32 Count = 0;
+
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+
+	// ⚠️ 按注册表槽位顺序 —— ⭐ 确定性，不按哈希
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCitySerenity Serenity = ComputeCitySerenity(CityHandle, World);
+		if (!GetSerenityEffect(Serenity.GetLevel()).bSpawnsRogue) { continue; }
+
+		// ⭐ 掷一次 —— ⚠️ 走世界的模拟流，同种子必得同结果
+		if (World.GetSimulationStream().FRand()
+			>= World.SerenityParams.RogueChancePerTurn)
+		{
+			continue;
+		}
+
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
+
+		// ⚠️ 按市民数组序取**第一个还没失控的** —— ⭐ 确定性。
+		//    ⏳ "挑谁失控"将来可以做得更有讲究（序列低的先？神性多的先？），
+		//    ⚠️ 但那是设计问题，现在先要一个确定的答案。
+		for (FPersonHandle Citizen : City->Citizens)
+		{
+			FPerson* Person = World.GetEntities().FindPerson(Citizen);
+			if (!Person || Person->bRogue) { continue; }
+
+			// ⭐ 走统一入口 —— ⚠️ 它**不清空体内神性**，失控是可逆的
+			XWDivinity::GoRogue(*Person);
+			++Count;
+			break;   // ⭐ 一座城一回合最多一个
+		}
+	}
+
+	return Count;
 }
 
 } // namespace XWSerenity

@@ -29,6 +29,7 @@
 #include "World/Loyalty.h"
 #include "World/DivineState.h"
 #include "World/Pantheon.h"
+#include "World/Serenity.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Clamor.h"
@@ -712,6 +713,9 @@ public:
 
 	/** ⭐ 魅力度的可调参数（M5.4，文明6 真值） */
 	FAppealParams AppealParams;
+
+	/** ⭐ 安宁度（H-98）。⚠️⚠️ `bEffectsEnabled` **默认关** —— 见 `Serenity.h` */
+	FSerenityParams SerenityParams;
 
 	/** ⭐ AI 要不要自己开贸易路线（M5.3） */
 	bool bAITradePlanning = true;
