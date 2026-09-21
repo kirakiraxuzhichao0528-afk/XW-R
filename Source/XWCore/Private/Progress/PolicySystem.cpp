@@ -165,7 +165,10 @@ EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
 		return EPolicyChangeResult::UnknownGovernment;
 	}
 
-	if (!XWProgress::IsUnlocked(EUnlockType::Government, GovernmentId, Progress, Trees))
+	// ⭐ 「无冠」不需要解锁 —— ⚠️ 它是文明诞生即拥有的那一个（见 `bAlwaysAvailable`）
+	const FGovernmentDef* Def = FindGovernment(GovernmentId);
+	if (Def && !Def->bAlwaysAvailable
+		&& !XWProgress::IsUnlocked(EUnlockType::Government, GovernmentId, Progress, Trees))
 	{
 		return EPolicyChangeResult::GovernmentLocked;
 	}

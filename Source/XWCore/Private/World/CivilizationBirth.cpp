@@ -431,6 +431,20 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 	//       ⭐ 全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
 	World.GetGods().BindPrimaryFaith(GodHandle, Handle, World.GetEntities());
 
+	// --- ⭐⭐ 文明诞生即拥有「无冠」政体（2026-09-21，🔗 H-99）---
+	//
+	//   ⚠️⚠️ 这一步**不能省**：⭐ 城主的**继承规则由政体决定**，
+	//      而在此之前文明从诞生到研出「编年史」之间**一个政体都没有** ——
+	//      ⭐⭐ 那段时间城主一死就**永远补不上**（用户自己指出的洞）。
+	//
+	//   ⚠️ 直接赋值而不走 `AdoptGovernment` —— ⭐ 后者会查市政树解锁，
+	//      而无冠**不该被解锁**（它的 `bAlwaysAvailable` 也放行了这条，
+	//      ⭐ 两处都做是因为这里连 `Progress` 都还没初始化完）。
+	if (FCivilization* NewCiv = World.GetEntities().FindCivilization(Handle))
+	{
+		NewCiv->Policies.Government = FName(TEXT("Gov.Uncrowned"));
+	}
+
 	return Handle;
 }
 

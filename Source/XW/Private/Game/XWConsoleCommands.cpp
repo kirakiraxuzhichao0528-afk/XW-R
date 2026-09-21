@@ -12,6 +12,7 @@
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
+#include "Progress/PolicyContent.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
 #include "Engine/World.h"
@@ -358,11 +359,17 @@ void RunSimulation(const TArray<FString>& Args)
 					Governor ? *Governor->Name : TEXT("⚠️空缺"));
 			}
 
+			// ⭐ 政体读数（H-99）—— ⚠️ 无冠 = 还不能建新城
+			const FGovernmentDef* Gov =
+				XWPolicy::FindGovernment(Civ->Policies.Government);
+
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 文明「%s」｜信 %s%s｜人 %d（城里 %d / 地图上 %d）｜城：%s"),
+				TEXT("[XW.Sim] 文明「%s」｜信 %s%s｜政体 %s%s｜人 %d（城里 %d / 地图上 %d）｜城：%s"),
 				*Civ->Name,
 				God ? *God->Name : TEXT("⚠️ 无神"),
 				(God && God->bIsPlayerGod) ? TEXT("（⭐ 玩家的神）") : TEXT(""),
+				Gov ? *Gov->DisplayName : TEXT("⚠️ 无政体"),
+				(Gov && !Gov->bAllowsNewCities) ? TEXT("⚠️不能建城") : TEXT(""),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("无") : *CityText);
 		}

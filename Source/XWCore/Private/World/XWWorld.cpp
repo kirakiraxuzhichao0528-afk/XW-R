@@ -20,6 +20,7 @@
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
+#include "Progress/PolicyContent.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
 
@@ -1698,6 +1699,35 @@ FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
 FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 	const FString& CityName, FPersonHandle Founder)
 {
+	// --- ⭐⭐⭐ 政体的建城闸（2026-09-21，🔗 H-99）---
+	//
+	//   > 用户：「这个政体是**不允许再建城**的，所以之后解锁了后续政体才能建立新城」
+	//
+	//   ⚠️⚠️ **第一座城永远放行** —— ⭐ 否则文明连首都都建不起来：
+	//      开国者建城时文明**已经创建好了**（先 `MakeCivilizationFor` 再 `FoundCityAt`），
+	//      ⭐⭐ 所以此刻它已经是「无冠」，闸会把首都一起挡掉。
+	//   ⭐ 判据用「**这个文明已经有城了没有**」，语义也更直白：
+	//      **无冠政体的文明只能有一座城**。
+	{
+		TArray<FCityHandle> Existing;
+		Cities.GetCitiesOf(Civ, Existing);
+
+		if (Existing.Num() > 0)
+		{
+			const FCivilization* CivData = Entities.FindCivilization(Civ);
+			const FGovernmentDef* Gov = CivData
+				? XWPolicy::FindGovernment(CivData->Policies.Government) : nullptr;
+
+			if (Gov && !Gov->bAllowsNewCities)
+			{
+				UE_LOG(LogTemp, Log,
+					TEXT("[XW] ⚠️ 「%s」在「%s」政体下不能再建城 —— 已有 %d 座。"),
+					CivData ? *CivData->Name : TEXT("?"), *Gov->DisplayName, Existing.Num());
+				return FCityHandle();
+			}
+		}
+	}
+
 	const FCityHandle City = Cities.FoundCity(TileIndex, Civ, Entities, Occupancy,
 		GetMap(), GetGrid(), CityParams, CityName);
 
