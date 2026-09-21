@@ -22,6 +22,7 @@
 #include "Render/XWMapCameraPawn.h"
 #include "UI/SXWGameUI.h"
 #include "UI/SXWNoticeCard.h"
+#include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWViewpointBar.h"
@@ -36,6 +37,8 @@ namespace
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
 	constexpr int32 ZOrderNotice = 150;
+	// ⭐ 日志面板压在布告之下（NB.2）—— ⚠️ 日志开着时收不到 L，也碰不到
+	constexpr int32 ZOrderNoticeLog = 140;
 	constexpr int32 ZOrderToast = 200;
 
 	constexpr double ToastSeconds = 3.0;
@@ -82,6 +85,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(TurnBarRoot);
 	RemoveWidget(ToastRoot);
 	RemoveWidget(NoticeRoot);
+	RemoveWidget(NoticeLogRoot);
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
@@ -450,6 +454,14 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
+	// ⭐⭐ L：布告日志（NB.2，用户定：只要快捷键，不动暂停菜单）
+	//    ⚠️ 面板开着时键盘走 Slate，再按 L 关掉由面板自己处理
+	if (WasInputKeyJustPressed(EKeys::L))
+	{
+		ToggleNoticeLog();
+		return;
+	}
+
 	// ⭐ Y：地块产出图标显隐（对应文明6 那个产出图标开关）
 	if (WasInputKeyJustPressed(EKeys::Y))
 	{
@@ -548,11 +560,28 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 		return;
 	}
 
-	if (Def->bOnce && NoticeShownOnce.Contains(NoticeId))
+	// ⭐⭐ NB.2：`Once` 问的是**本局弹过没有**，而日志跟着存档走 ——
+	//    ⚠️ 所以读档后屏障那条**不会再弹**（NB.1 时会）。
+	AXWDemoGameMode* Mode = GetDemoMode();
+	if (Def->bOnce && Mode != nullptr && Mode->HasShownNotice(NoticeId))
 	{
 		return;
 	}
-	NoticeShownOnce.Add(NoticeId);
+
+	// ⭐ 三档都进日志 —— ⚠️ 含 `Toast` 与 `Silent`：
+	//    ⭐⭐ `Silent` 的**唯一出口**就是日志，不记就真的等于没发生过。
+	if (Mode != nullptr)
+	{
+		FXWNoticeRecord Record;
+		// ⚠️ 调用方显式给了回合就用它（NB.3 编年史补记旧事会用到）
+		Record.Turn     = (Args.Turn != 0) ? Args.Turn : Mode->GetCurrentTurn();
+		Record.NoticeId = NoticeId;
+		Record.Subject  = Args.Subject;
+		Record.Other    = Args.Other;
+		Record.Amount   = Args.Amount;
+		Record.Count    = Args.Count;
+		Mode->AddNoticeRecord(Record);
+	}
 
 	const FText Body = FXWNoticeText::Format(Def->Body, Args);
 
@@ -658,12 +687,81 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 
 	NoticeBatchTotal = 0;
 
-	// ⚠️ 当前唯一的触发点是开局，这两者碰不到一起；⏳ NB.3 接上编年史之后就会碰到 ——
-	//    ⭐ 那时若直接恢复游戏输入，背后开着的暂停菜单会失去焦点。
-	if (bPauseMenuOpen && PauseMenu.IsValid())
+	// ⭐ 底下可能还压着日志面板或暂停菜单 —— ⚠️ 交给它统一处理
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::ToggleNoticeLog()
+{
+	if (!GEngine || !GEngine->GameViewport)
+	{
+		return;
+	}
+
+	// --- 关 ---
+	if (bNoticeLogOpen)
+	{
+		if (NoticeLogRoot.IsValid())
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(NoticeLogRoot.ToSharedRef());
+		}
+		NoticeLogRoot.Reset();
+		bNoticeLogOpen = false;
+		RestoreInputAfterNotice();
+		return;
+	}
+
+	// --- 开 ---
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	if (Mode == nullptr)
+	{
+		return;
+	}
+
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+
+	// ⭐ 每次现建 —— ⚠️ 日志会变（又弹了新的、读了别的档），
+	//    ⭐⭐ 现建就不会出现「打开时还是上次那份」。
+	NoticeLogRoot = SNew(SXWNoticeLog)
+		.Records(Mode->GetNoticeLog())
+		.OnClose_Lambda([WeakThis]()
+		{
+			if (WeakThis.IsValid())
+			{
+				WeakThis->ToggleNoticeLog();
+			}
+		});
+
+	GEngine->GameViewport->AddViewportWidgetContent(NoticeLogRoot.ToSharedRef(), ZOrderNoticeLog);
+	bNoticeLogOpen = true;
+
+	SetCameraLocked(true);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RestoreInputAfterNotice()
+{
+	// ⚠️⚠️ 不能一关掉就直接恢复游戏输入 —— ⭐ 底下可能还压着别的模态：
+	//    布告卡片 / 日志面板 / 暂停菜单。⚠️ 直接放开的话那一个会失去焦点，
+	//    ⭐⭐ 表现是「面板还在，但键盘不理它」。
+	TSharedPtr<SWidget> Focus;
+	if (bNoticeOpen && NoticeRoot.IsValid())
+	{
+		Focus = NoticeRoot;
+	}
+	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
+	{
+		Focus = NoticeLogRoot;
+	}
+	else if (bPauseMenuOpen && PauseMenu.IsValid())
+	{
+		Focus = PauseMenu;
+	}
+
+	if (Focus.IsValid())
 	{
 		FInputModeUIOnly Mode;
-		Mode.SetWidgetToFocus(PauseMenu);
+		Mode.SetWidgetToFocus(Focus);
 		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 		SetInputMode(Mode);
 		bShowMouseCursor = true;

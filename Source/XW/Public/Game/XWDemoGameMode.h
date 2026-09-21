@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "Game/XWNoticeLog.h"
 #include "Game/XWSessionSubsystem.h"
 #include "MapGen/MapGenContext.h"
 #include "World/XWWorld.h"
@@ -80,6 +81,20 @@ public:
 	 */
 	bool IsFreshStart() const { return bFreshStart; }
 
+	// --- ⭐⭐ 布告日志（NB.2）------------------------------------------
+	//
+	//   ⚠️ 为什么在这里而不在 PlayerController：
+	//   ⭐ 队列是**界面状态**（屏幕上排着几张卡），留在 PC；
+	//   ⭐⭐ 日志是**这一局的状态**，与 `World` / `RunningConfig` 同级，
+	//      ⚠️ 而且 `XWSaveFile::Save()` 根本看不见 PlayerController。
+
+	void AddNoticeRecord(const FXWNoticeRecord& Record) { NoticeLog.Add(Record); }
+
+	const TArray<FXWNoticeRecord>& GetNoticeLog() const { return NoticeLog; }
+
+	/** ⭐⭐ `Once` 问的就是这一句 —— ⚠️ 日志跟着存档走，所以读档后仍然算数 */
+	bool HasShownNotice(const FString& NoticeId) const;
+
 	/**
 	 * ⭐ 这一局的模拟世界（只读）。表现层（屏幕叠加层）要读地块产出。
 	 * ⚠️ 名字不能叫 `GetWorld` —— 那个是 `AActor` 的，返回的是关卡 `UWorld`。
@@ -137,6 +152,9 @@ private:
 
 	/** ⭐ 真开局 = true；⚠️ 读档换掉世界时置 false（NB.1） */
 	bool bFreshStart = false;
+
+	/** ⭐ 本局弹过的布告（NB.2）—— ⚠️ 真开局清空，读档从摘要里换上 */
+	TArray<FXWNoticeRecord> NoticeLog;
 	bool bCameraFocused = false;
 	double LastTurnMs = 0.0;
 };

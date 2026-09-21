@@ -139,10 +139,20 @@ grep -o "H-[0-9]\+" docs/进行中/系统重构/重构日志.md | sed 's/H-//' |
 `Intermediate`/DDC 全跟着翻倍，⭐ 而且挡不住真正的冲突源 ——
 编辑器 DLL 被另一会话的进程占住（LNK1104）对 worktree 免疫。
 
-## 五、当前测试基线（2026-09-20 起）
+## 五、当前测试基线（2026-09-21 起）
 
-⭐⭐ **20 项全部通过**（`XW.Core.*` 10 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 4）。
+⭐⭐ **21 项全部通过**（`XW.Core.*` 10 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。
 名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。
+
+⭐ 2026-09-21 从 20 加到 21：`XW.Shell.NoticeLog`（布告日志的存档往返，NB.2，**用户批准**）。
+⚠️ 加测试**要先申请**，这一条的批准原话是「这个测试你可以自动化」。
+
+⭐⭐ 跑测试的正确命令（⚠️ `-ExecCmds="…,Quit"` 的 `Quit` **不生效**，进程会挂住不退、
+占着 `Binaries/Win64/*.dll` 让下一次链接 `LNK1104`）：
+
+```bash
+UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="Automation Test Queue Empty" -unattended -nopause -nosplash -NullRHI -abslog=<路径>
+```
 
 ⚠️⚠️ **原 225 项基线已作废并删除**，不要再引用那个数字。
 重构期删掉了旧测试系统（经过在 `docs/进行中/系统重构/重构日志.md`）——

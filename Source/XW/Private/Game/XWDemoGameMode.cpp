@@ -172,6 +172,9 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	// ⭐ 真开局走这条路 —— ⚠️ 开局剧本只在这里置位（NB.1）
 	bFreshStart = true;
 
+	// ⚠️ 新的一局，日志从头开始（NB.2）
+	NoticeLog.Reset();
+
 	const double T0 = FPlatformTime::Seconds();
 
 	World = MakeUnique<FXWWorld>();
@@ -310,7 +313,19 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 	{
 		return false;
 	}
-	return XWSaveFile::Save(Path, *World, RunningConfig, Name);
+	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog);
+}
+
+bool AXWDemoGameMode::HasShownNotice(const FString& NoticeId) const
+{
+	for (const FXWNoticeRecord& Record : NoticeLog)
+	{
+		if (Record.NoticeId == NoticeId)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 bool AXWDemoGameMode::SaveManual(const FString& ExistingPath, const FString& Name)
@@ -358,6 +373,10 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 
 	// ⚠️⚠️ 读档不是真开局 —— ⭐ 不该再把开局剧本弹一遍（NB.1）
 	bFreshStart = false;
+
+	// ⭐⭐ 日志换成存档里那份（NB.2）——
+	//    ⚠️ `Once` 靠它才能在读档后仍然拦住屏障那条
+	NoticeLog = Summary.NoticeLog;
 
 	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
 	{

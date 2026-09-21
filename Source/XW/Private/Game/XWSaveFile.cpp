@@ -25,7 +25,8 @@ namespace
 		return Civs.Num();
 	}
 
-	FString BuildSummaryJson(const FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name)
+	FString BuildSummaryJson(const FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name,
+		const TArray<FXWNoticeRecord>& NoticeLog)
 	{
 		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 		if (!Name.IsEmpty())
@@ -40,6 +41,9 @@ namespace
 		Root->SetStringField(TEXT("GameVersion"), Project ? Project->ProjectVersion : FString());
 
 		Root->SetObjectField(TEXT("Config"), XWNewGameConfigIO::ToJson(Config));
+
+		// ⭐ 布告日志（NB.2）—— ⚠️ 空的话不写字段
+		XWNoticeLog::ToJson(NoticeLog, Root.Get());
 
 		FString Text;
 		const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
@@ -66,6 +70,8 @@ namespace
 		{
 			FDateTime::ParseIso8601(*SavedAt, Out.SavedAt);
 		}
+
+		XWNoticeLog::FromJson(*Root, Out.NoticeLog);
 
 		Out.Config = FXWNewGameConfig();
 		const TSharedPtr<FJsonObject>* Config = nullptr;
@@ -166,7 +172,8 @@ FString XWSaveFile::MakeManualSlotName()
 	return Slot;
 }
 
-bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name)
+bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
+	const FString& Name, const TArray<FXWNoticeRecord>& NoticeLog)
 {
 	const double T0 = FPlatformTime::Seconds();
 
@@ -175,7 +182,7 @@ bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConf
 
 	uint32 FileMagic = Magic;
 	int32 Version = FileVersion;
-	FString SummaryText = BuildSummaryJson(World, Config, Name);
+	FString SummaryText = BuildSummaryJson(World, Config, Name, NoticeLog);
 	Writer << FileMagic << Version << SummaryText;
 
 	if (!World.SerializeState(Writer))

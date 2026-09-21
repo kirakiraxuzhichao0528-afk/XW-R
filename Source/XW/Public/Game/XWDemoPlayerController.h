@@ -67,6 +67,9 @@ public:
 
 	bool IsNoticeOpen() const { return bNoticeOpen; }
 
+	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
+	void ToggleNoticeLog();
+
 	// --- ⭐ 视角（2026-09-20 用户定）--------------------------------------
 	//
 	//   自由视角（句柄未设）  看全世界的产出
@@ -92,6 +95,9 @@ private:
 	void ShowNextNotice();
 	/** ⭐ 关掉当前这条；⚠️ 后面还排着就接着弹 */
 	void DismissCurrentNotice();
+
+	/** ⭐ 布告 / 日志关掉之后恢复镜头与回合输入 */
+	void RestoreInputAfterNotice();
 
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;
@@ -129,15 +135,16 @@ private:
 	/** ⭐ 本批一共几条（右下角那个「1 / 3」）；队空了归零 */
 	int32 NoticeBatchTotal = 0;
 
-	/**
-	 * ⚠️⚠️ `Once` 现在**只在进程内生效** ——
-	 * ⭐⭐ 「弹过没有」真正的家是布告日志（进存档），而日志是 NB.2。
-	 * ⚠️ 所以现在**读档后屏障那条会再弹一次**，不是 bug，是顺序。
-	 */
-	TSet<FString> NoticeShownOnce;
+	// ⭐⭐ NB.2：「弹过没有」搬进了 GameMode 的**布告日志**（进存档）——
+	//    ⚠️ NB.1 时它是这里一个进程内的 `TSet`，读档后就忘了，
+	//    ⭐ 于是屏障那条会重弹。现在问的是 `Mode->HasShownNotice()`。
 
 	TSharedPtr<SWidget> NoticeRoot;
 	bool bNoticeOpen = false;
+
+	/** ⭐ 日志面板（L 键）—— ⚠️ 每次打开现建 */
+	TSharedPtr<SWidget> NoticeLogRoot;
+	bool bNoticeLogOpen = false;
 	TSharedPtr<SXWPauseMenu> PauseMenu;
 
 	bool bInSetup = false;

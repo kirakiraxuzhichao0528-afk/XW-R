@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Game/XWNoticeLog.h"
 #include "Game/XWSessionSubsystem.h"
 
 class FXWWorld;
@@ -58,6 +59,15 @@ struct XW_API FXWSaveSummary
 	/** 开局配置（种子、尺寸在 Config.MapGen 里） */
 	FXWNewGameConfig Config;
 
+	/**
+	 * ⭐⭐ 布告日志（NB.2）—— ⚠️ 存 Id + 参数，不存拼好的句子。
+	 *
+	 * ⭐ 放在**摘要**里而不是世界数据里：⚠️⚠️ 这样**不用升 `FileVersion`**，
+	 *    旧存档照样读得了（缺字段 = 空日志）。
+	 * ⚠️ 代价：存档列表读摘要时会多读几 KB —— ⭐ 几百条量级，可忽略。
+	 */
+	TArray<FXWNoticeRecord> NoticeLog;
+
 	// --- 以下不在文件里，读摘要时填 ---------------------------------------------------
 	FString Path;
 	/** 文件名去掉扩展名（Quick / Auto_0010 ……） */
@@ -89,7 +99,8 @@ namespace XWSaveFile
 	/** 手动存档名字的最大长度 */
 	inline constexpr int32 MaxNameLength = 24;
 
-	XW_API bool Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name = FString());
+	XW_API bool Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
+		const FString& Name = FString(), const TArray<FXWNoticeRecord>& NoticeLog = TArray<FXWNoticeRecord>());
 
 	/**
 	 * 读整个存档。OutWorld 必须是**全新构造**的世界（见 FXWWorld::SerializeState）。
