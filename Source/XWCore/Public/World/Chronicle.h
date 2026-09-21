@@ -173,13 +173,13 @@ private:
 
 namespace XWChronicle
 {
-	/**
-	 * ⭐⭐⭐ 把一条记录**拼成一句人话**。
-	 *
-	 * ⚠️ 这是**显示层**的事 —— ⭐ 存的是参数，句子在这里才出现。
-	 * 🔗 M10 会有另一个拼法：⭐⭐ 让那位神用自己的语气讲同一件事。
-	 */
-	XWCORE_API FString Describe(const FChronicleEntry& Entry);
+	// ⚠️⚠️ `Describe()` 已删（2026-09-21 NB.3，用户定）——
+	//    ⭐ 那 11 条句子**作废**，不是换个地方放：用户原话是
+	//    「NB.3 删掉编年史的句子就行了，不用搬进去，我之后会重做」。
+	//
+	// ⚠️⚠️ ⭐⭐ **编年史现在没有任何显示出口** —— 记还在记、进存档，
+	//    但没有任何一处把它画给人看。⭐ 已挂起（见重构日志挂起总表）。
+	// ⭐ `GetChronicleKindName()` 保留 —— ⚠️ 它是**枚举的名字**，不是句子。
 
 	/** ⭐ 记一条 —— ⚠️ 名字在这一刻快照 */
 	XWCORE_API void Note(FXWWorld& World, FChronicleEntry&& Entry);

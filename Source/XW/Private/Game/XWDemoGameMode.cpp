@@ -25,7 +25,7 @@ AXWDemoGameMode::AXWDemoGameMode()
 	PlayerControllerClass = AXWDemoPlayerController::StaticClass();
 }
 
-// ⚠️ 析构写在 .cpp：TUniquePtr<FXWWorld> 需要完整类型（同 AXWGameModeBase）
+// ⚠️ 析构写在 .cpp：TUniquePtr<FXWWorld> 需要完整类型
 AXWDemoGameMode::~AXWDemoGameMode() = default;
 
 void AXWDemoGameMode::BeginPlay()
