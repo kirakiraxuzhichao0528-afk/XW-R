@@ -138,6 +138,17 @@ private:
 	void FocusCameraOnMap();
 
 	/**
+	 * ⭐⭐ 表现层刷新的**唯一入口**：白膜四层 + 纸娃娃层。
+	 *
+	 * ⚠️⚠️ 三处（开局 / 每回合 / 读档）必须走同一个函数 ——
+	 *    ⭐ 分开写的话，漏掉一处的症状是「这条路径进去人就不见了」，
+	 *    ⚠️ 而它**不报错**，正是这个工程犯过很多次的那个形状。
+	 *
+	 * ⚠️ 纸娃娃摆不出来（素材缺失 / 撞上限）时白膜层会被**开回来**。
+	 */
+	void RefreshView();
+
+	/**
 	 * 回合数到了间隔就自动存档（MF.8）。
 	 * @param bOpening 开局那一刻：不看间隔直接存（⚠️ 开局是第 1 回合，按间隔整除永远轮不到）；自动存档关闭时照样不存
 	 */
@@ -149,6 +160,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<AXWMapRenderer> Renderer;
+
+	/** ⭐ 纸娃娃层（2026-09-21）。⚠️ 与渲染器同生同灭，由 `PrepareScene` 生成 */
+	UPROPERTY()
+	TObjectPtr<class AXWMapCharacterLayer> CharacterLayer;
 
 	bool bInSetup = false;
 

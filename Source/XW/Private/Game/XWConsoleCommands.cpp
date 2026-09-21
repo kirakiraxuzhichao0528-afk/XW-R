@@ -14,6 +14,8 @@
 #include "World/ResourceTypes.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
+#include "Engine/World.h"
+#include "Game/XWDemoGameMode.h"
 #include "World/XWWorld.h"
 
 /**
@@ -431,6 +433,38 @@ void ReloadNoticeText()
 	}
 }
 
+/**
+ * ⭐ 让**正在跑的这一局**往前走几回合（2026-09-21）。
+ *
+ * ⚠️⚠️ 与 `XW.Sim.Run` 不是一回事：那条自己另起一个世界、跑完就扔，
+ *    ⭐ **碰不到**渲染器与纸娃娃层。⚠️ 而「投放的角色在地图上看不看得见」
+ *    只有在真的这一局里才验得了 —— ⭐⭐ 亚当那 50 个人是**第一回合**才投放的，
+ *    在那之前地图上只有他自己（而他在海底）。
+ *
+ * ⚠️ 只在游戏关卡里有效（开局设置里没有世界），没世界时出声不静默。
+ */
+static void StepTurns(const TArray<FString>& Args)
+{
+	const int32 Turns = Args.Num() > 0 ? FMath::Clamp(FCString::Atoi(*Args[0]), 1, 1000) : 1;
+
+	UWorld* World = GWorld;
+	AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+	if (!Mode)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("[XW.Turn] ⚠️ 当前关卡没有 XWDemoGameMode —— 这条命令只在游戏关卡里有用"));
+		return;
+	}
+
+	for (int32 Index = 0; Index < Turns; ++Index)
+	{
+		Mode->StepTurn();
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] 走了 %d 回合，现在是第 %d 回合"),
+		Turns, Mode->GetCurrentTurn());
+}
+
 } // namespace
 
 
@@ -448,3 +482,8 @@ static FAutoConsoleCommand GXWRunSimulation(
 	TEXT("XW.Sim.Run"),
 	TEXT("无头跑一局真开局并打印统计。用法：XW.Sim.Run [回合=60] [种子] [宽] [高]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulation));
+
+static FAutoConsoleCommand GXWStepTurns(
+	TEXT("XW.Turn.Step"),
+	TEXT("让正在跑的这一局往前走几回合（⚠️ 只在游戏关卡里有效）。用法：XW.Turn.Step [回合=1]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&StepTurns));

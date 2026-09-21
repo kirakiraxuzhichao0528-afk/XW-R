@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
@@ -16,6 +16,7 @@
 #include "MapGen/MapGenerator.h"
 #include "MapGen/WorldMapBuilder.h"
 #include "Render/XWMapCameraPawn.h"
+#include "Render/XWMapCharacterLayer.h"
 #include "Render/XWMapRenderer.h"
 #include "Render/XWRenderParamTable.h"
 
@@ -120,6 +121,35 @@ void AXWDemoGameMode::PrepareScene(const FXWNewGameConfig& Config)
 	{
 		UE_LOG(LogTemp, Error, TEXT("[XWDemo] 渲染器生成失败 —— 地图画不出来"));
 	}
+
+	// ⭐ 纸娃娃层（2026-09-21）：把地图上的人摆成真正的 2D 角色。
+	// ⚠️ 生不出来不致命 —— 人仍然有白膜锥子，只是没有脸。
+	{
+		FActorSpawnParameters LayerParams;
+		LayerParams.Name = TEXT("XWMapCharacterLayer");
+		CharacterLayer = GetWorld()->SpawnActor<AXWMapCharacterLayer>(
+			AXWMapCharacterLayer::StaticClass(), FTransform::Identity, LayerParams);
+		if (!CharacterLayer)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XWDemo] 纸娃娃层生成失败 —— 人退回白膜锥子"));
+		}
+	}
+}
+
+void AXWDemoGameMode::RefreshView()
+{
+	if (!Renderer || !World.IsValid())
+	{
+		return;
+	}
+
+	// ⭐⭐ 顺序要紧：先摆纸娃娃、再刷白膜 ——
+	//    ⚠️ 白膜那一层要读 `bDrawPersonMarkers`，而那个开关由纸娃娃层的结果定。
+	const bool bCharactersShown =
+		CharacterLayer && CharacterLayer->RefreshFromWorld(*World, *Renderer);
+
+	Renderer->bDrawPersonMarkers = !bCharactersShown;
+	Renderer->RefreshMarkers(*World);
 }
 
 void AXWDemoGameMode::RebuildPreview(const FMapGenContext& Context, const FXWRenderSettings& Settings)
@@ -179,6 +209,14 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	World = MakeUnique<FXWWorld>();
 
+	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
+	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
+	//    表现为「读档后有人顶着别人的脸」。⭐ 而这不报错。
+	if (CharacterLayer)
+	{
+		CharacterLayer->ReleaseAll();
+	}
+
 	// --- ⭐⭐ 出生池：把工坊里做好的那批人灌进去（S5）---
 	//
 	//   ⚠️⚠️ 必须在 `InitializeNewGame` **之前** ——
@@ -207,8 +245,10 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 		// ⚠️ 即使开局设置里预览过也重画一次：第三页最后一次改动可能还没来得及重建
 		RunningConfig.Render.ApplyTo(*Renderer);
 		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
-		Renderer->RefreshMarkers(*World);
 	}
+
+	// ⭐ 白膜 + 纸娃娃一起刷（⚠️ 建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
+	RefreshView();
 
 	const double T2 = FPlatformTime::Seconds();
 
@@ -249,10 +289,7 @@ void AXWDemoGameMode::StepTurn()
 	World->AdvanceTurn();
 	const double T1 = FPlatformTime::Seconds();
 
-	if (Renderer)
-	{
-		Renderer->RefreshMarkers(*World);
-	}
+	RefreshView();
 
 	const double T2 = FPlatformTime::Seconds();
 	LastTurnMs = (T2 - T0) * 1000.0;
@@ -368,6 +405,14 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	Generator.Generate(RunningConfig.MapGen, *Context);
 
 	World = MoveTemp(Loaded);
+
+	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
+	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
+	//    表现为「读档后有人顶着别人的脸」。⭐ 而这不报错。
+	if (CharacterLayer)
+	{
+		CharacterLayer->ReleaseAll();
+	}
 	GenContext = Context;
 	bInSetup = false;
 
@@ -387,8 +432,10 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	{
 		RunningConfig.Render.ApplyTo(*Renderer);
 		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
-		Renderer->RefreshMarkers(*World);
 	}
+
+	// ⭐ 白膜 + 纸娃娃一起刷（⚠️ 建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
+	RefreshView();
 
 	FocusCameraOnMap();
 

@@ -230,6 +230,36 @@ FVector AXWMapRenderer::GetTileIconAnchor(int32 TileIndex) const
 	return GetActorTransform().TransformPosition(Local);
 }
 
+float AXWMapRenderer::GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const
+{
+	const float ZLift = GetGeometryZLift();
+
+	// ⭐⭐ 水域站**海床**，不是水面（用户 2026-09-19：「亚当是放在海面下面」）。
+	//    ⚠️ 缓存里的水域格存的是**水面**，所以这一支不能读缓存。
+	if (bWaterTile)
+	{
+		return WaterDepth - KayKitSeaBedDepth + ZLift;
+	}
+
+	// ⭐⭐ 顶面高度只有**建图那一刻**知道 —— 两条渲染路径算法完全不同
+	//    （KayKit = Tier × 层高，程序化 = 三档常量 / 连续插值），
+	//    ⚠️ 所以一律读缓存，⭐ 缓存里存的已经是含 ZLift 的局部 Z。
+	if (TileTopZCache.IsValidIndex(TileIndex))
+	{
+		return TileTopZCache[TileIndex];
+	}
+
+	// ⚠️ 没建过图（缓存空）时的退路 —— ⭐ 宁可浮在平地高度，也别掉进地心。
+	return FlatHeight + ZLift;
+}
+
+FVector AXWMapRenderer::GetTileStandAnchor(int32 TileIndex, bool bWaterTile) const
+{
+	FVector Local = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+	Local.Z = GetTileStandLocalZ(TileIndex, bWaterTile);
+	return GetActorTransform().TransformPosition(Local);
+}
+
 void AXWMapRenderer::ApplyVertexColorMaterial()
 {
 	if (PreviewMaterial)
@@ -528,17 +558,31 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	Reset(DistrictMarkers);
 	Reset(GodMarkers);
 
-	// ⭐ 摆一个白膜到某一格上方
-	// ⚠️ 标记必须跟网格用同一个抬升量，否则会陷进地形里
-	const float MarkerZLift = GetGeometryZLift();
+	// ⭐ 摆一个白膜到某一格的**地面上**。
+	//
+	// ⚠️⚠️ 地面高度一律走 `GetTileStandLocalZ()`（读建图时缓存的顶面），
+	//    ⭐ **不要**再用 `FlatHeight / HillHeight / MountainHeight` ——
+	//    ⚠️ 那三个是**程序化路径**的高度，而 demo 跑的是 KayKit 路径
+	//       （顶面 = Tier × 层高，`MaxTiers 7 × 100` 最高到 700）。
+	//    ⚠️⚠️ 2026-09-21 之前这里写的就是那三个常量，于是除了最低一层的格子，
+	//       城市、区域、人**全部埋在地块柱子里** —— ⭐ 而这不报错，
+	//       表现为用户看到的「投放的角色在地图上还不可见」。
+	auto Ground = [this, &InWorld](int32 TileIndex) -> float
+	{
+		if (TileIndex == INDEX_NONE) { return 0.0f; }
+		return GetTileStandLocalZ(TileIndex, InWorld.GetMap().GetTile(TileIndex).IsWater());
+	};
 
-	auto Put = [this, MarkerZLift](UInstancedStaticMeshComponent* Layer, int32 TileIndex,
-		float Height, float Scale)
+	auto Put = [this](UInstancedStaticMeshComponent* Layer, int32 TileIndex,
+		float GroundZ, float Scale)
 	{
 		if (!Layer || TileIndex == INDEX_NONE) { return; }
 
 		FVector Location = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
-		Location.Z = Height + MarkerZLift;
+
+		// ⚠️ 引擎基础形状的原点在包围盒**中心**（Cube / Cone / Cylinder / Sphere
+		//    都是 100 uu 见方、原点居中），⭐ 所以要抬半个身量才是「站在地面上」。
+		Location.Z = GroundZ + 50.0f * Scale;
 
 		FTransform Transform;
 		Transform.SetLocation(Location);
@@ -558,7 +602,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 
 			const float Pop = (float)FMath::Max(1, City->GetPopulation());
 			Put(CityMarkers, City->CenterTile,
-				FlatHeight + 60.0f, 0.6f + 0.06f * Pop);
+				Ground(City->CenterTile), 0.6f + 0.06f * Pop);
 		}
 	}
 
@@ -571,7 +615,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		{
 			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
 			if (!District) { continue; }
-			Put(DistrictMarkers, District->TileIndex, FlatHeight + 30.0f, 0.35f);
+			Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
 		}
 	}
 
@@ -579,33 +623,43 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	//
 	//   ⭐⭐ 失控者画得**大一圈** —— ⚠️ 白膜没有颜色，
 	//      而「哪里在出事」是这个 demo 最该一眼看见的东西。
-	InWorld.GetEntities().ForEachPerson(
-		[&](FPersonHandle, const FPerson& Person)
-		{
-			if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+	//
+	//   ⚠️ 纸娃娃层（`AXWMapCharacterLayer`）接上以后，这一层由它关掉 ——
+	//      ⭐ 两个都画就是一个人站在一个锥子里。⚠️ 但**素材缺失时它会关不掉**，
+	//      ⭐⭐ 那正是我们要的：退回白膜，而不是整张图一个人都没有。
+	if (bDrawPersonMarkers)
+	{
+		InWorld.GetEntities().ForEachPerson(
+			[&](FPersonHandle, const FPerson& Person)
+			{
+				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
 
-			// --- ⚠️⚠️ 高度要**跟着脚下那一格**（2026-09-19）---
-			//
-			//   ⚠️⚠️ 原来写死了 `FlatHeight + 40`，对所有人都一样 ——
-			//      ⭐ 平地顶面 20、山地顶面 260，所以**站在山上的人一直埋在山体里**。
-			//      ⚠️ 这个 bug 一直在，只是没人拿它当回事。
-			//
-			//   ⭐⭐ 水域取**海床**而不是水面 —— 用户 2026-09-19：
-			//      「亚当是放在海面下面，就是海底格子上，海面上不要看到」。
-			//      ⭐ 人本来就该站在**海床**上，不是浮在水面上。
-			const FTile& Under = InWorld.GetMap().GetTile(Person.TileIndex);
-			const float GroundZ = Under.IsWater()
-				? (WaterDepth - KayKitSeaBedDepth)
-				: GetTileTopHeight(Under);
-
-			Put(PersonMarkers, Person.TileIndex,
-				GroundZ + 40.0f, Person.bRogue ? 0.5f : 0.25f);
-		});
+				// --- ⚠️⚠️ 高度要**跟着脚下那一格**（2026-09-19 / 2026-09-21 改对）---
+				//
+				//   ⭐⭐ 水域取**海床**而不是水面 —— 用户 2026-09-19：
+				//      「亚当是放在海面下面，就是海底格子上，海面上不要看到」。
+				//      ⭐ 人本来就该站在**海床**上，不是浮在水面上。
+				//      ⚠️ 这条判断在 `GetTileStandLocalZ()` 里，两层共用。
+				//
+				//   ⚠️ 尺寸从 0.25 / 0.5 提到 0.6 / 0.9（2026-09-21）：
+				//      ⭐ 格子半径 115、KayKit 层高 100，25 uu 的锥子俯视下就是个点。
+				Put(PersonMarkers, Person.TileIndex,
+					Ground(Person.TileIndex), Person.bRogue ? 0.9f : 0.6f);
+			});
+	}
 
 	// --- ⭐⭐ 神 —— ⚠️ 它们不在地面上：⭐ 化身在格子上，本体在天上 ---
 	{
 		TArray<FGodHandle> Gods;
 		InWorld.GetGods().GetAllGods(Gods);
+
+		// ⚠️ 挂在**整张图最高处**之上 —— ⭐ 原来写死 `MountainHeight + 900`，
+		//    而 KayKit 的山最高到 `MaxTiers × 层高`（默认 700），山尖会戳到神身上。
+		float HighestTop = FlatHeight + GetGeometryZLift();
+		for (float TopZ : TileTopZCache)
+		{
+			HighestTop = FMath::Max(HighestTop, TopZ);
+		}
 
 		int32 Slot = 0;
 		for (FGodHandle Handle : Gods)
@@ -618,7 +672,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 
 			// ⭐ 寄居天空的排成一列挂在地图上方；⚠️ 行走于大地的按化身位置画
 			const int32 Tile = (Slot * 5) % FMath::Max(1, LastMapWidth);
-			Put(GodMarkers, Tile, MountainHeight + 900.0f, 1.2f);
+			Put(GodMarkers, Tile, HighestTop + 900.0f, 1.2f);
 			++Slot;
 		}
 	}

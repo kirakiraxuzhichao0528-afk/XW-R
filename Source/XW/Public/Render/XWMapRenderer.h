@@ -546,6 +546,20 @@ public:
 	 */
 	FVector GetTileIconAnchor(int32 TileIndex) const;
 
+	/**
+	 * ⭐⭐ 一格上「**站着的东西该把脚放在哪**」，世界空间 —— 纸娃娃层拿它落地。
+	 *
+	 * ⚠️ 与 `GetTileIconAnchor()` 只差一处：**水域取海床**（`WaterDepth −
+	 *    KayKitSeaBedDepth`）而不是水面 —— ⭐ 人站在海底，不是浮在海面上。
+	 *
+	 * ⚠️⚠️ 白膜层与纸娃娃层共用同一条高度 —— ⭐ 两层各算一遍迟早会错开，
+	 *    而错开的症状是「切换显示方式，人就挪了位置」。
+	 */
+	FVector GetTileStandAnchor(int32 TileIndex, bool bWaterTile) const;
+
+	/** ⭐ 同上，但返回 Actor **局部** Z（白膜层写的是实例的相对变换）。 */
+	float GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const;
+
 	// --- ⭐⭐ 观察者模式的**白膜层**（M8.9-4）---------------------------
 	//
 	//   > 用户 2026-09-09：「⭐ 所有都要。⚠️ 但是需要的模型**用白膜就好了**」
@@ -556,6 +570,16 @@ public:
 
 	/** ⭐ 按当前世界状态刷新四层标记 —— ⚠️ 每回合调一次就够 */
 	void RefreshMarkers(const class FXWWorld& InWorld);
+
+	/**
+	 * ⭐ 人那一层画不画白膜锥子。
+	 *
+	 * ⚠️ 纸娃娃层（`AXWMapCharacterLayer`）真的把人摆出来之后会把它关掉 ——
+	 *    ⭐⭐ 但只在**摆成功**的那一帧关：素材缺失、超过上限时它保持开着，
+	 *    ⚠️ 否则症状是「地图上一个人都没有」，而那比白膜难查得多。
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "XW|标记")
+	bool bDrawPersonMarkers = true;
 
 	/** ⭐ 切某一层的显隐（快捷键用） */
 	void ToggleLayer(int32 LayerIndex);
