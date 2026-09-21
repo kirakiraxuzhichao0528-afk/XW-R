@@ -11,6 +11,8 @@
 #include "Misc/DateTime.h"
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
+#include "World/ResourceTypes.h"
+#include "World/WorldMap.h"
 #include "World/XWWorld.h"
 
 /**
@@ -193,6 +195,35 @@ void RunSimulation(const TArray<FString>& Args)
 		UE_LOG(LogTemp, Display,
 			TEXT("[XW.Sim] 跑了 %d 回合｜地图上 %d 人，占 %d 个不同地块｜累计新增 %d"),
 			Turns, OnMap, Tiles.Num(), TotalBorn);
+	}
+
+	// --- ⭐⭐ 资源投放读数（2026-09-21）---
+	//
+	//   ⚠️⚠️ 这一行防的是一个**静默**的坑：`WorldContentPasses.cpp` 里的
+	//      `ClassDensity[]` 按 `EResourceClass::Num` **定长** ——
+	//      ⭐ 往枚举里加一类而忘了往数组里加一行，**不会编译错**，
+	//      ⭐⭐ 只会让那一类**一个点位都不投放**，而且没有任何地方会报出来。
+	//
+	//   ⭐ 加奢侈品（2026-09-21）时就差点踩上，⚠️ 于是把每一类的数目打出来：
+	//      只要哪一类是 0，一眼就看得见。
+	{
+		int32 ByClass[(int32)EResourceClass::Num] = {};
+		const FWorldMap& Map = World.GetMap();
+		for (int32 Index = 0; Index < Map.GetTileCount(); ++Index)
+		{
+			const FResourceId ResourceId = Map.GetTile(Index).Resource;
+			if (!ResourceId.IsValid()) { continue; }
+			if (const FResourceDefinition* Def = XWResources::Find(ResourceId))
+			{
+				++ByClass[(int32)Def->Class];
+			}
+		}
+		UE_LOG(LogTemp, Display,
+			TEXT("[XW.Sim] 资源点位｜奖励 %d｜安抚物 %d｜战略 %d｜⭐奢侈品 %d"),
+			ByClass[(int32)EResourceClass::Bonus],
+			ByClass[(int32)EResourceClass::Appeasement],
+			ByClass[(int32)EResourceClass::Strategic],
+			ByClass[(int32)EResourceClass::Luxury]);
 	}
 
 	// --- ⭐⭐ 理性守恒审计（H-32）---

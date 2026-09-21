@@ -155,30 +155,58 @@ const TArray<FResourceDefinition>& GetAll()
 		// ⚠️ 权重（第 4 个参数）管的是"地图上有多少块"，
 		//    Boost 管的是"每块掷出好货的概率"。两者刻意反着走：
 		//    ⭐ 好点位又少又远，才叫挖宝。
-		Add(TEXT("Balm.Ashsalt"), TEXT("灰盐"), EC::Luxury, 1.2f,
+		Add(TEXT("Balm.Ashsalt"), TEXT("灰盐"), EC::Appeasement, 1.2f,
 			{ ET::Desert })
 			.AppeasementRarityBoost = 1.0f;                    // 基准：常见、平庸
 
-		Add(TEXT("Balm.Tidebone"), TEXT("潮骨"), EC::Luxury, 1.1f,
+		Add(TEXT("Balm.Tidebone"), TEXT("潮骨"), EC::Appeasement, 1.1f,
 			{ ET::Coast })
 			.AppeasementRarityBoost = 1.1f;
 
-		Add(TEXT("Balm.Dreamresin"), TEXT("梦脂"), EC::Luxury, 1.0f,
+		Add(TEXT("Balm.Dreamresin"), TEXT("梦脂"), EC::Appeasement, 1.0f,
 			{}, { EF::Rainforest })
 			.AppeasementRarityBoost = 1.4f;
 
-		Add(TEXT("Balm.Graveflower"), TEXT("冢花"), EC::Luxury, 0.7f,
+		Add(TEXT("Balm.Graveflower"), TEXT("冢花"), EC::Appeasement, 0.7f,
 			{}, { EF::Marsh })
 			.AppeasementRarityBoost = 2.0f;
 
-		Add(TEXT("Balm.Stillfrost"), TEXT("止息霜"), EC::Luxury, 0.6f,
+		Add(TEXT("Balm.Stillfrost"), TEXT("止息霜"), EC::Appeasement, 0.6f,
 			{ ET::Tundra, ET::Snow })
 			.AppeasementRarityBoost = 2.6f;                    // 冻土深处
 
 		// ⭐ 最稀少、最偏远、掷得最好 —— 这一块是"值得为它派人跑一趟"的
-		Add(TEXT("Balm.Quietore"), TEXT("静默矿"), EC::Luxury, 0.4f,
+		Add(TEXT("Balm.Quietore"), TEXT("静默矿"), EC::Appeasement, 0.4f,
 			{}, {}, { EE::Mountains, EE::Hills })
 			.AppeasementRarityBoost = 4.0f;
+
+		// ==================================================================
+		// ⭐⭐ 奢侈品（2026-09-21）—— **安宁度的来源**
+		// ==================================================================
+		//
+		// ⚠️⚠️ 与上面的安抚物**是两条线**：⭐ 安抚物压制疯狂、给理性容量，
+		//    ⭐⭐ 奢侈品让城里的人过得下去（安宁度）。
+		//
+		// ⏳ 名字与分布都是**占位**（同安抚物的先例：用户定"用我们自己的名字，先占位"）。
+		// ⏳ 每种提供多少安宁度，等安宁度字段落地后填（🔗 H-98）。
+		// ⚠️ 不给 `AppeasementRarityBoost` —— ⭐ 那是安抚物挖宝玩法的东西，奢侈品不走那条。
+		Add(TEXT("Lux.Amberwine"), TEXT("琥珀酒"), EC::Luxury, 1.2f,
+			{ ET::Grassland });
+
+		Add(TEXT("Lux.Honeyreed"), TEXT("蜜苇"), EC::Luxury, 1.1f,
+			{ ET::Plains });
+
+		Add(TEXT("Lux.Bellfruit"), TEXT("铃果"), EC::Luxury, 1.0f,
+			{}, { EF::Forest });
+
+		Add(TEXT("Lux.Warmfur"), TEXT("暖裘"), EC::Luxury, 0.9f,
+			{ ET::Tundra, ET::Snow });
+
+		Add(TEXT("Lux.Sunstone"), TEXT("曦石"), EC::Luxury, 0.7f,
+			{}, {}, { EE::Hills });
+
+		Add(TEXT("Lux.Seasilk"), TEXT("海绸"), EC::Luxury, 0.6f,
+			{ ET::Coast });
 
 		return Out;
 	}();

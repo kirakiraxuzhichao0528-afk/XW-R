@@ -11767,3 +11767,85 @@ Loyal 无 / Wavering −25% / Disloyal −50% / **Unrest −100%（城市完全�
 
 - ⏳ 三个暴露出来的洞都**没有立项**，只在索引末尾记着
 - ⭐ 用户已定下一步：**开始落代码**（安宁度 / 忠诚度 / 王与城主），代码完再回建筑重构
+
+---
+
+## 2026-09-21（Asia/Tokyo）· Claude · 落代码步骤 1：奢侈资源
+
+### 用户目标
+
+用户定「开始落代码」，五步方案的**步骤 1**：把奢侈品加回来。
+
+### ⭐⭐ 改名用了两阶段，因为 `Luxury` 要**换指**
+
+⚠️⚠️ 这不是普通改名：`Luxury` 原先指**安抚物**，之后要指**奢侈品** ——
+⭐ 漏改一处不会报错，⭐⭐ 只会**静默地变成另一种语义**。
+
+⭐ 所以分两阶段：
+
+```
+阶段一   把所有 Luxury 改成 Appeasement  →  ⭐ 此时 Luxury 这个名字完全不存在
+         编译                            →  ⚠️ 漏改的地方**必定编译错**
+阶段二   把 Luxury 作为新语义加回来
+```
+
+⭐ 阶段一编译**一次过**，说明 17 处一个没漏。
+
+### ⚠️⚠️ 路上撞到一个**静默**的坑
+
+`WorldContentPasses.cpp` 里的 `ClassDensity[]` 数组按 `EResourceClass::Num` **定长**：
+
+```cpp
+const float ClassDensity[(int32)EResourceClass::Num] = {
+    Params.BonusResourceDensity,
+    Params.AppeasementResourceDensity,
+    Params.StrategicResourceDensity,
+};                                  // ⚠️ 加了第四类而忘了加这一行 → 静默为 0
+```
+
+⭐⭐ 往枚举里加一类而忘了往这里加一行，**不会编译错**，
+⚠️ 只会让那一类**一个点位都不投放**，而且没有任何地方会报出来。
+
+⭐ 已在数组旁边写明这件事，⚠️ 并**加了一行永久的观测输出**防它（见下）。
+
+### 实际改动
+
+| 文件 | 改了什么 |
+| --- | --- |
+| `ResourceTypes.h` | `Luxury` → `Appeasement`；⭐ 末尾新增 `Luxury`（奢侈品）|
+| `CivilizationBirth.h/.cpp` · `Gathering.cpp` · `Improving.cpp` | 枚举引用改名；`LuxuryResource` 权重字段改名 |
+| `ResourceContent.cpp` | 6 处安抚物改名；⭐ 新增 **6 种占位奢侈品**（琥珀酒 / 蜜苇 / 铃果 / 暖裘 / 曦石 / 海绸）|
+| `MapGenTypes.h` · `MapGenParamTable.cpp` · `WorldContentPasses.cpp` | 密度字段改名；⭐ 新增 `LuxuryResourceDensity` 并接进投放数组与参数表 |
+| `XWConsoleCommands.cpp` | ⭐⭐ **新增资源投放读数**（见下）|
+
+⚠️ 枚举值顺序：`Bonus=0 / Appeasement=1 / Strategic=2` **不变**，`Luxury=3` 加在末尾 ——
+⭐ 所以**存档不受影响**，`SaveStateVersion` 不用动。
+
+### ⭐ 加了一行永久观测
+
+```
+[XW.Sim] 资源点位｜奖励 %d｜安抚物 %d｜战略 %d｜⭐奢侈品 %d
+```
+
+⚠️ 它防的正是上面那个静默坑 —— ⭐ 哪一类是 0，一眼就看得见。
+⭐⭐ 以后再往 `EResourceClass` 加类，这一行会继续兜着。
+
+### 验证结果
+
+- 编译：⭐ **绿**（两阶段各编一次，都过）
+- 测试：⭐ **21/21 全过，0 失败**
+- ⭐⭐ **实机跑了一局**（`XW.Sim.Run 60`）：
+
+```
+[XW.Sim] 资源点位｜奖励 77｜安抚物 58｜战略 33｜⭐奢侈品 65
+[XW.Sim] ⭐⭐ 理性守恒成立：误差 0.0000
+[XW.Sim] 出生池还剩 249 个｜理性池余额 72113｜文明 2 个｜城 2 座
+```
+
+⭐ **奢侈品 65 个点位** —— 静默坑确认避开了。⚠️ 四类都非零。
+
+### 未完成 / 接手建议
+
+- ⏳ **奢侈品的名字是占位的**（同安抚物的先例），⚠️ 待用户定名
+- ⏳ **每种提供多少安宁度还没填** —— 等步骤 2 的安宁度字段
+- ⭐ 下一步是**步骤 2：安宁度**（字段 · 七档判定 · 产出修正 · 失控者刷出）

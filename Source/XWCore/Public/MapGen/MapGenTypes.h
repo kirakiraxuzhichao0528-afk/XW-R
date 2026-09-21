@@ -438,7 +438,13 @@ struct FMapGenParams
 	 * ⭐ 安抚物是**挖宝玩法**（用户定）：点位要够多，
 	 *    才谈得上"跑远路去那块好矿"。
 	 */
-	float LuxuryResourceDensity = 0.095f;
+	float AppeasementResourceDensity = 0.095f;
+
+	/**
+	 * ⭐ 奢侈品点位密度（2026-09-21）。
+	 * ⚠️ 与安抚物**同量级**起步 —— ⏳ 等安宁度上线看实际缺口再标定。
+	 */
+	float LuxuryResourceDensity = 0.09f;
 	float StrategicResourceDensity = 0.048f;
 
 	/** 同类资源之间的最小间距，避免扎堆 */

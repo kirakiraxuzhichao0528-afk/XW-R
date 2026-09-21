@@ -181,7 +181,7 @@ FName SuggestImprovement(int32 TileIndex, const FXWWorld& World)
 		if (const FResourceDefinition* Resource = XWResources::Find(Tile.Resource))
 		{
 			// ⚠️ 安抚物采集点**不改良** —— 它走的是采集那条路（M5.1）
-			if (Resource->Class != EResourceClass::Luxury)
+			if (Resource->Class != EResourceClass::Appeasement)
 			{
 				const FName Matched =
 					XWImprovements::FindImprovementForResource(Resource->Name);

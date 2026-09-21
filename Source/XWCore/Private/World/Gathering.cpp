@@ -59,7 +59,7 @@ EGatherResult CanGather(FPersonHandle PersonHandle, const FXWWorld& World)
 	// ⚠️ 只有安抚物那一类能采。奖励与战略资源走的是改良设施那条路（M5.2），
 	//    两套机制不能混 —— 混了就等于把"搬回来一件东西"和"这块地被开发了"
 	//    当成一回事。
-	if (Resource->Class != EResourceClass::Luxury)
+	if (Resource->Class != EResourceClass::Appeasement)
 	{
 		return EGatherResult::NotGatherable;
 	}

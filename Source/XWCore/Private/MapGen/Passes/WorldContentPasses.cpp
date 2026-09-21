@@ -98,8 +98,11 @@ void FResourcePass::Execute(FMapGenContext& Context)
 	const float ClassDensity[(int32)EResourceClass::Num] =
 	{
 		Params.BonusResourceDensity,
-		Params.LuxuryResourceDensity,
+		Params.AppeasementResourceDensity,
 		Params.StrategicResourceDensity,
+		// ⚠️⚠️ 这个数组按 `EResourceClass::Num` 定长 —— ⭐ 往枚举里加一类，
+		//    **这里漏一行不会编译错，只会让那一类一个点位都不投放**（静默）。
+		Params.LuxuryResourceDensity,
 	};
 
 	TArray<int32> Candidates;
