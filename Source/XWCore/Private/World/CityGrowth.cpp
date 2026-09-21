@@ -59,10 +59,13 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 	const FReasonTraitParams& ReasonParams,
 	const FDivinityRogueParams& RogueParams,
-	FTakeAuthoredPerson TakeAuthored,
-	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool)
+	FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
+	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
+	bool& bOutImmigrant)
 {
 	OutNewborn = FPersonHandle();
+	bOutFromPool = false;
+	bOutImmigrant = false;
 
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -183,6 +186,27 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	}
 
 	City->FoodStockpile -= Required;
+
+	// --- ⭐⭐⭐ 先看**排队名单**（XY-9，2026-09-21 用户定：优先于出生池）---
+	//
+	//   ⚠️⚠️ 入城是**转移**，不是出生 —— 下面出生那条路上的三件事**一件都不做**：
+	//      ⭐ 不 `AddPerson`（他早就存在）、⚠️⚠️ 不 `DrawCapacityFromPool`
+	//      （他出生时已经划过一次，再划理性守恒当场就破）、不耗出生池。
+	//   ⭐ 他已经从地图上撤下了（入队时撤的），这里只改归属、编进市民。
+	{
+		FPersonHandle Immigrant;
+		if (TakeImmigrant(Immigrant))
+		{
+			if (FPerson* Person = Entities.FindPerson(Immigrant))
+			{
+				Entities.ReassignPerson(Immigrant, City->Civilization);
+				Cities.AddCitizen(CityHandle, Immigrant, Entities);
+				OutNewborn = Immigrant;
+				bOutImmigrant = true;
+				return true;
+			}
+		}
+	}
 
 	// ⭐ 真的诞生一个人 —— 有姓名、人格、四维、理性容量。
 	//    他从此刻起就是一个可以被派出去、被培养、被献祭的具体的人。

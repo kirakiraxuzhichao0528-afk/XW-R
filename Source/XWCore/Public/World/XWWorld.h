@@ -1091,6 +1091,14 @@ public:
 	bool PlacePersonAt(FPersonHandle Person, int32 TileIndex);
 
 	/**
+	 * ⭐ 把人从地图上**撤下来**（XY-9：排队的人不占格）。
+	 *
+	 * ⚠️ 只清坐标与占位，**不改状态、不改归属** —— ⭐ 于是 `IsOnMap()` 为 false，
+	 *    游荡、呓语、开国者几步都会自动跳过他，不需要新的状态值。
+	 */
+	bool TakePersonOffMap(FPersonHandle Person);
+
+	/**
 	 * ⭐⭐ 这个人**站得上**那一格吗（L5-2 的 1UPT / 3 人同格，M7.2）。
 	 *
 	 * > 「**结队时最多 3 个角色共占一格**，否则 1UPT」
@@ -1143,7 +1151,8 @@ public:
 	//    `DivinityStrain`（布局变化），⚠️⚠️ 且规则指纹里少混了一项
 	//    `FDivinityOverflowParams` —— ⭐ 指纹变了，旧档本来就读不了。
 	// ⭐⭐ 11（2026-09-21，XY-7）：`FPerson` 加 `FounderSite`（开国者选好的城址）。
-	static constexpr int32 SaveStateVersion = 11;
+	// ⭐⭐ 12（2026-09-21，XY-9）：`FCity` 加 `ImmigrantQueue`；`FPerson` 加 `ImmigrantCity` / `QueueReturnTile`。
+	static constexpr int32 SaveStateVersion = 12;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

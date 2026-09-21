@@ -1411,6 +1411,17 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 	return bMoverIsGarrison || SameSide < CombatParams.TileStackLimit;
 }
 
+bool FXWWorld::TakePersonOffMap(FPersonHandle PersonHandle)
+{
+	FPerson* Person = Entities.FindPerson(PersonHandle);
+	if (!Person || !Person->IsOnMap()) { return false; }
+
+	const int32 FromTile = Person->TileIndex;
+	Person->TileIndex = INDEX_NONE;
+	Occupancy.OnPersonRemoved(PersonHandle, FromTile);
+	return true;
+}
+
 bool FXWWorld::PlacePersonAt(FPersonHandle PersonHandle, int32 TileIndex)
 {
 	FPerson* Person = Entities.FindPerson(PersonHandle);
@@ -1980,9 +1991,48 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			return TakeFromBirthPool(OutPerson, OutLook);
 		};
 
+		// ⭐⭐ XY-9：排队的信徒优先 —— 队首取一个**还有效**的人
+		auto TakeImmigrant = [this, CityHandle](FPersonHandle& Out) -> bool
+		{
+			FCity* Q = Cities.Find(CityHandle);
+			if (!Q) { return false; }
+			const FCivilization* Civ = Entities.FindCivilization(Q->Civilization);
+
+			while (Q->ImmigrantQueue.Num() > 0)
+			{
+				const FPersonHandle Head = Q->ImmigrantQueue[0];
+				Q->ImmigrantQueue.RemoveAt(0);
+
+				FPerson* Person = Entities.FindPerson(Head);
+				// ⚠️ 过期的条目（人没了 / 已入了别的文明 / 他记的已经不是这座城）直接丢
+				if (!Person || Person->Civilization.IsSet() || Person->ImmigrantCity != CityHandle)
+				{
+					continue;
+				}
+				// ⚠️ 这座城的文明已经不信他的神了（易主）—— ⭐ 这种人由游荡那一步的清理放回地图
+				if (!Civ || !Civ->BelievesIn(Person->BelievedGod)) { continue; }
+
+				Person->ImmigrantCity = FCityHandle();
+				Person->QueueReturnTile = INDEX_NONE;
+				Out = Head;
+				return true;
+			}
+			return false;
+		};
+
+		bool bImmigrant = false;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, SimulationStream, GrowthParams, ReasonParams, RogueParams,
-			TakeAuthored, Newborn, NewbornLook, bFromPool);
+			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
+
+		if (bImmigrant && Newborn.IsSet())
+		{
+			const FPerson* Joined = Entities.FindPerson(Newborn);
+			const FCity* JoinedCity = Cities.Find(CityHandle);
+			UE_LOG(LogTemp, Log, TEXT("[XW] ⭐⭐ 「%s」排队之后入城 —— 成为「%s」的市民。"),
+				Joined ? *Joined->Name : TEXT("?"),
+				JoinedCity ? *JoinedCity->Name : TEXT("?"));
+		}
 
 		// ⭐⭐ 池子里的人**带着自己的脸** —— ⚠️ 不写进去的话
 		//    `GetOrRollAppearance` 会给他另滚一张，

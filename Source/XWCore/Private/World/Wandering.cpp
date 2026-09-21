@@ -2,6 +2,8 @@
 
 #include "World/Wandering.h"
 
+#include "Entity/CityRegistry.h"
+#include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/PersonTypes.h"
@@ -167,8 +169,201 @@ static bool SeekCore(FPersonHandle Handle, const FGod& God, FXWWorld& World)
 	return false;
 }
 
+// ---------------------------------------------------------------------------
+// ⭐⭐ XY-9：信徒迁入
+// ---------------------------------------------------------------------------
+
+/** ⭐ 这座城的文明信他的神吗 —— ⭐ 用户定：**主信、次信都算** */
+static bool CityAccepts(FCityHandle CityHandle, FGodHandle God, const FXWWorld& World)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	return Civ && Civ->BelievesIn(God);
+}
+
+/** ⭐ 他这格的视野半径 —— ⚠️ 视野本是按文明算的，无归属的人只能用自己脚下现算 */
+static int32 GetPersonalSightRadius(int32 Tile, const FXWWorld& World)
+{
+	const FVisionParams& V = World.VisionParams;
+	int32 Radius = V.BaseSightRadius;
+	const EElevationType Elevation = World.GetMap().GetTile(Tile).Elevation;
+	if (Elevation == EElevationType::Hills)     { Radius += V.HillsSightBonus; }
+	if (Elevation == EElevationType::Mountains) { Radius += V.MountainSightBonus; }
+	return Radius;
+}
+
+/**
+ * ⭐ 他视野里有没有一座「信他的神」的城 —— ⭐ 用户定：看见**任意一格城境**就算。
+ *
+ * ⭐ 螺旋是从近到远的，所以第一个命中的就是最近的那座。
+ */
+static FCityHandle FindWelcomingCityInSight(const FPerson& Person, const FXWWorld& World)
+{
+	TArray<FCityHandle> Seen;
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(Person.TileIndex,
+		GetPersonalSightRadius(Person.TileIndex, World), Disk);
+
+	for (int32 Tile : Disk)
+	{
+		if (!World.GetGrid().IsValidIndex(Tile)) { continue; }
+		const FCityHandle Owner = World.GetCities().GetTileOwner(Tile);
+		if (!Owner.IsSet() || Seen.Contains(Owner)) { continue; }
+		Seen.Add(Owner);
+		if (CityAccepts(Owner, Person.BelievedGod, World)) { return Owner; }
+	}
+	return FCityHandle();
+}
+
+/** ⭐ 把人放回地图：从 `Center` 往外找第一格能走、站得上的 */
+static bool PlaceNear(FPersonHandle Handle, int32 Center, FXWWorld& World)
+{
+	if (!World.GetGrid().IsValidIndex(Center)) { return false; }
+
+	TArray<int32> Spiral;
+	World.GetGrid().GetSpiral(Center, 6, Spiral);
+	for (int32 Tile : Spiral)
+	{
+		if (!World.GetGrid().IsValidIndex(Tile)) { continue; }
+		if (!XWMovement::IsPassable(World.GetMap().GetTile(Tile), World.MovementParams)) { continue; }
+		if (World.PlacePersonAt(Handle, Tile)) { return true; }
+	}
+	return false;
+}
+
+/**
+ * ⭐⭐ 清理排队的人：队散了就放回地图。
+ *
+ * ```
+ * 城已不存在             →  放回他入队时站的那格（QueueReturnTile）
+ * 城还在，但不再信他的神  →  从队里摘掉，放回城附近
+ * ```
+ *
+ * ⚠️⚠️ 进了队的人**不在地图上** —— ⭐ 没有这一步的话，城一没或一易主，
+ *    他就会永远卡在一个看不见的地方，而那不报错。
+ * ⏳ 眼下两种情况都走不到（AI 已删，没人打仗，🔗 H-53），⭐ 但路要先铺好。
+ */
+static void ReleaseStaleImmigrants(FXWWorld& World)
+{
+	TArray<FPersonHandle> Queued;
+	World.GetEntities().ForEachPerson(
+		[&Queued](FPersonHandle Handle, const FPerson& Person)
+		{
+			if (Person.ImmigrantCity.IsSet() && !Person.IsOnMap()
+				&& !Person.Civilization.IsSet())
+			{
+				Queued.Add(Handle);
+			}
+		});
+
+	for (FPersonHandle Handle : Queued)
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { continue; }
+
+		const FCityHandle CityHandle = Person->ImmigrantCity;
+		FCity* City = World.GetCities().Find(CityHandle);
+
+		if (City && CityAccepts(CityHandle, Person->BelievedGod, World)) { continue; }
+
+		int32 Back = Person->QueueReturnTile;
+		if (City)
+		{
+			City->ImmigrantQueue.Remove(Handle);
+			Back = City->CenterTile;
+		}
+
+		Person->ImmigrantCity = FCityHandle();
+		Person->QueueReturnTile = INDEX_NONE;
+
+		const FString Name = Person->Name;
+		if (!PlaceNear(Handle, Back, World))
+		{
+			// ⚠️⚠️ 放不回去是真问题 —— 他会一直不在地图上
+			UE_LOG(LogTemp, Warning,
+				TEXT("[XW] ⚠️ 排队的「%s」所在的队散了，但附近找不到能放他回去的格子。"), *Name);
+		}
+	}
+}
+
+/**
+ * ⭐⭐ 信徒：看见信他的神的城 → 走进城境 → 入队（用户定：入队即从地图上消失）。
+ *
+ * @return true = 这一回合他在迁入这件事上**有动作**（⚠️ 调用方据此不再让他游荡）
+ */
+static bool TryImmigrate(FPersonHandle Handle, FXWWorld& World, bool& bOutMoved)
+{
+	bOutMoved = false;
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person || !Person->IsOnMap() || !Person->BelievedGod.IsSet()) { return false; }
+
+	// --- 还没有目标：看一眼视野 ---
+	if (!Person->ImmigrantCity.IsSet()
+		|| !CityAccepts(Person->ImmigrantCity, Person->BelievedGod, World))
+	{
+		Person->ImmigrantCity = FindWelcomingCityInSight(*Person, World);
+		if (!Person->ImmigrantCity.IsSet()) { return false; }   // ⭐ 没看见 —— 照常游荡
+	}
+
+	const FCityHandle CityHandle = Person->ImmigrantCity;
+
+	auto EnqueueIfInside = [&World, Handle, CityHandle]() -> bool
+	{
+		FPerson* P = World.GetEntities().FindPerson(Handle);
+		FCity* City = World.GetCities().Find(CityHandle);
+		if (!P || !City || !P->IsOnMap()) { return false; }
+		if (World.GetCities().GetTileOwner(P->TileIndex) != CityHandle) { return false; }
+
+		P->QueueReturnTile = P->TileIndex;
+		City->ImmigrantQueue.AddUnique(Handle);   // ⭐ 到达顺序即队列顺序
+		World.TakePersonOffMap(Handle);           // ⭐ 用户定：进了队就从地图上消失
+		return true;
+	};
+
+	if (EnqueueIfInside()) { return true; }
+
+	// --- 朝城境里离他最近、站得上的那格走 ---
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+
+	const FHexGrid& Grid = World.GetGrid();
+	const int32 Here = Person->TileIndex;
+
+	TArray<int32> Targets;
+	for (int32 Tile : City->OwnedTiles)
+	{
+		if (!Grid.IsValidIndex(Tile)) { continue; }
+		if (!XWMovement::IsPassable(World.GetMap().GetTile(Tile), World.MovementParams)) { continue; }
+		if (!World.CanStandAt(Handle, Tile)) { continue; }
+		Targets.Add(Tile);
+	}
+	Targets.Sort([&Grid, Here](int32 A, int32 B)
+		{
+			const int32 DA = Grid.GetDistance(Here, A);
+			const int32 DB = Grid.GetDistance(Here, B);
+			return DA != DB ? DA < DB : A < B;
+		});
+
+	for (int32 Index = 0; Index < FMath::Min(3, Targets.Num()); ++Index)
+	{
+		if (WalkToward(Handle, Targets[Index], World))
+		{
+			bOutMoved = true;
+			break;
+		}
+	}
+
+	// ⭐ 这一回合走进了城境就当场入队
+	EnqueueIfInside();
+	return true;
+}
+
 int32 TickWandering(FXWWorld& World)
 {
+	// ⭐ XY-9：先把散了队的人放回地图，他们这回合就能照常行动
+	ReleaseStaleImmigrants(World);
+
 	// ⚠️ 先收句柄再动 —— ⭐ 在 ForEachPerson 里挪人是自找麻烦。
 	TArray<FPersonHandle> Movers;
 	World.GetEntities().ForEachPerson(
@@ -211,6 +406,16 @@ int32 TickWandering(FXWWorld& World)
 			{
 				if (SeekCore(Handle, *God, World)) { ++Moved; }
 				continue;   // ⚠️ 到了核心区就停，**不**掉进下面的游荡
+			}
+		}
+
+		// --- ⭐ XY-9：信徒看见信他的神的城 → 走过去 → 入队 ---
+		{
+			bool bMovedToCity = false;
+			if (TryImmigrate(Handle, World, bMovedToCity))
+			{
+				if (bMovedToCity) { ++Moved; }
+				continue;
 			}
 		}
 

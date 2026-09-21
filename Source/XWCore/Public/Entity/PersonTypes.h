@@ -476,6 +476,28 @@ struct FPerson
 	int32 FounderSite = INDEX_NONE;
 
 	/**
+	 * ⭐⭐ 他**要去 / 正排在**哪座城（XY-9，2026-09-21）。
+	 *
+	 * ```
+	 * 空                            普通游荡
+	 * 有值 且 在地图上              ⭐ 看见了那座城，正朝城境走
+	 * 有值 且 **不在**地图上        ⭐ 已入队，等入城（用户定：进了队就从地图上消失）
+	 * ```
+	 *
+	 * ⭐ 用户定：**主信、次信**他那位神的城都算 —— ⭐ 次信仰不只多解锁一条途径，
+	 *    还会把走那条途径的人**吸引进来**，那正是 BD 的人口来源。
+	 */
+	FCityHandle ImmigrantCity;
+
+	/**
+	 * ⚠️ 入队时他站的那一格 —— ⭐ **队散了要把他放回哪**。
+	 *
+	 * ⚠️⚠️ 人进了队就不在地图上了。城要是被**整个毁掉**，城心都没了，
+	 *    ⭐ 不记下这一格的话，他会永远卡在一个**看不见的地方**，而那不报错。
+	 */
+	int32 QueueReturnTile = INDEX_NONE;
+
+	/**
 	 * ⭐ 途径养成进度（M6.3-3）。在专家岗上每回合积累，
 	 * ⭐⭐ **特色区域涨得更快**（用户 2026-09-04：特色区域的作用是加速养成）。
 	 */
@@ -719,6 +741,8 @@ struct FPerson
 		Ar << Person.WhisperSource;
 		Ar << Person.WhisperTurns;
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
+		Ar << Person.ImmigrantCity;     // ⚠️ XY-9 —— SaveStateVersion 11 → 12
+		Ar << Person.QueueReturnTile;
 		Ar << Person.PathwayProgress;
 		Ar << Person.bBathedInGrace;
 		Ar << Person.bMaddened;

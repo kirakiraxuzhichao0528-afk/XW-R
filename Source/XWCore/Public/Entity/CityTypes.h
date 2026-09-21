@@ -126,6 +126,20 @@ struct FCity
 	TArray<FPersonHandle> Citizens;
 
 	/**
+	 * ⭐⭐ 排队等着入城的信徒（XY-9，2026-09-21）—— ⭐ **到达顺序即队列顺序**。
+	 *
+	 * > 用户：「信仰该神的角色，如果视野里出现这个城，就会前往这个城境内，
+	 * >   会比直接从亚当那里的角色池里拉人**优先**排进下一个该文明增长的人口……
+	 * >   有多个角色信仰这个神的话，**按到这个城的优先排队**」
+	 *
+	 * ⭐ 用户定：**进了队就从地图上消失**，等入城 —— ⚠️ 所以队里的人不占格，
+	 *    城境永远不会被排队的人站满。
+	 *
+	 * ⚠️⚠️ 入城是**转移**不是出生：⭐ 不造人、不从理性池划容量、不耗出生池。
+	 */
+	TArray<FPersonHandle> ImmigrantQueue;
+
+	/**
 	 * ⭐⭐ 忠诚度（L2-7，M5.4）。0 ~ 100，初始满。
 	 *
 	 * ⭐ 归零 = 叛离。这是**玩家不动兵就能颠覆一个文明**的唯一数值载体。
@@ -245,6 +259,7 @@ struct FCity
 		Ar << City.CenterTile;
 		Ar << City.OwnedTiles;
 		Ar << City.Citizens;
+		Ar << City.ImmigrantQueue;   // ⚠️ XY-9 —— SaveStateVersion 11 → 12
 		Ar << City.Loyalty;
 		Ar << City.bImmuneToLoyalty;
 		XWArchive::SerializeSorted(Ar, City.WorkAssignments);

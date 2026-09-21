@@ -130,11 +130,20 @@ namespace XWCityGrowth
 	 */
 	using FTakeAuthoredPerson = TFunctionRef<bool(FPerson&, FAppearance&)>;
 
+	/**
+	 * ⭐⭐ 从这座城的**排队名单**里取一个已经存在的人（XY-9）。
+	 *
+	 * ⭐ 用户定：排队的信徒**优先于**亚当的出生池。
+	 * ⚠️ 返回 true 时 `Out` 是一个**已经存在**的人 —— 入城是转移，不是出生。
+	 */
+	using FTakeImmigrant = TFunctionRef<bool(FPersonHandle& Out)>;
+
 	XWCORE_API bool TickCityGrowth(FCityHandle City, const FYields& CityYields,
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 		const FReasonTraitParams& ReasonParams,
 		const FDivinityRogueParams& RogueParams,
-		FTakeAuthoredPerson TakeAuthored,
-		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool);
+		FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
+		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
+		bool& bOutImmigrant);
 }
