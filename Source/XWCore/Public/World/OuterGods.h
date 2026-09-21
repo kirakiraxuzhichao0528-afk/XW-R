@@ -483,6 +483,18 @@ namespace XWOuterGods
 	 */
 	XWCORE_API int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self);
 
+	/**
+	 * ⭐ 让一位**在天上**的神挑地投影（已经有投影就什么都不做）。
+	 *
+	 * ⚠️ 找不到不重叠的落点会**打 Warning**并留空 —— ⭐ 静默的话，
+	 *    「这位神永远没人信」与「它还没到」长得一模一样。
+	 *
+	 * ⭐ 两个调用方：外神降临（`Arrive`），以及真开局给犹格投影（H-93）。
+	 *
+	 * @return 投上了没有
+	 */
+	XWCORE_API bool ProjectGod(FGodHandle God, FXWWorld& World);
+
 	/** ⭐ 这一格在这位神的呓语区内吗（⚠️ 它没投影就恒为否） */
 	XWCORE_API bool IsInWhisperRange(const FXWWorld& World, const FGod& God,
 		int32 TileIndex);

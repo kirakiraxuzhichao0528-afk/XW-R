@@ -218,10 +218,11 @@ FNegotiationOutcome Negotiate(FGodHandle God, FXWWorld& World)
  *    ⚠️ 只在其中一条里写的话，另一条来的神会**永远不发呓语**，
  *    ⭐⭐ 而那和"它还没到"长得一模一样，不报任何错。
  */
-static void ProjectOnArrival(FGodHandle GodHandle, FXWWorld& World)
+bool ProjectGod(FGodHandle GodHandle, FXWWorld& World)
 {
 	FGod* God = World.GetGods().Find(GodHandle);
-	if (!God || God->HasProjection()) { return; }
+	if (!God) { return false; }
+	if (God->HasProjection()) { return true; }
 
 	const int32 Site = ChooseProjectionTile(World, GodHandle);
 	if (Site == INDEX_NONE)
@@ -233,7 +234,7 @@ static void ProjectOnArrival(FGodHandle GodHandle, FXWWorld& World)
 			TEXT("[XW] ⚠️ %s 到了，但图上找不到与已有呓语**不重叠**的落点 —— "
 				 "它这一回合不投影、不发呓语（下回合再试）。"),
 			*God->Name);
-		return;
+		return false;
 	}
 
 	God->ProjectionTile = Site;
@@ -246,6 +247,7 @@ static void ProjectOnArrival(FGodHandle GodHandle, FXWWorld& World)
 		1 + 3 * World.OuterGodParams.WhisperCoreRadius
 			* (World.OuterGodParams.WhisperCoreRadius + 1),
 		GetWhisperRadius(World.OuterGodParams));
+	return true;
 }
 
 FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
@@ -278,7 +280,7 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 		// ⭐⭐ XY-4：挂在天上就开始发呓语 —— ⚠️ 挡住的是**落地**，不是影响。
 		//    ⭐ 用户的设定正是「被屏障挡住，所以是在空中游荡，
 		//       会有散发出的呓语扩展一片地表范围」。
-		ProjectOnArrival(GodHandle, World);
+		ProjectGod(GodHandle, World);
 		return Outcome;
 	}
 
@@ -300,7 +302,7 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 
 	// ⭐⭐ XY-4：⚠️ 谈成谈崩**都**要投影 —— 两条路都通向 Star，
 	//    ⭐ 而发不发呓语看的是「在不在天上」，不是「谈得成不成」。
-	ProjectOnArrival(GodHandle, World);
+	ProjectGod(GodHandle, World);
 
 	return Outcome;
 }
