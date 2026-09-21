@@ -62,6 +62,38 @@ enum class ELoyaltyPressure : uint8
 	 */
 	CitizenPressure = 0,
 
+	/**
+	 * ⭐⭐ **安宁度**（= 文明6 的「幸福度」压力，🔗 H-98）。
+	 *
+	 * ⭐ 文明6 原值（风云变幻）：太平 +6 · 安宁 +3 · 平静 0 · 不安 −3 · 惶惑及更差 −6。
+	 * ⚠️ 只有**五档**有值 —— ⭐ 骚动与疯乱并不比惶惑扣得更多
+	 *    （那两档的惩罚在产出和失控者上）。
+	 */
+	Serenity,
+
+	/**
+	 * ⭐⭐ **城主**（= 文明6 的「总督」压力，🔗 H-99）。
+	 *
+	 * ⭐ 文明6 原值：有总督 **+8**。
+	 * ⚠️⚠️ 但本作**每座城都有城主**，⭐ 所以这 +8 不是稀缺资源 ——
+	 *    ⏳ 数值多半要重标（文明6 那边它贵在"总督只有几个"）。
+	 * ⭐ 空缺时为 0，⏳ 用户还定了空缺要有**额外惩罚**（数值未定）。
+	 */
+	Governor,
+
+	/**
+	 * ⭐⭐ **主次信仰的平衡**（本作独有，🔗 H-97）。
+	 *
+	 * ⚠️ 文明6 那条是「城市宗教 ≠ 国教 → −3」，⭐ 而本作**城市信仰跟着文明走**，
+	 *    ⭐⭐ 照搬会恒为 +3（白送）。用户 2026-09-21 改成：
+	 *    **主信仰得大于次信仰，失衡就降低，大于就加**。
+	 *
+	 * ⚠️⚠️ 比的是**单个**次信仰，**不是它们的总和** ——
+	 *    ⭐ 用户的例子：11 人里 5 主 / 4 次 / 2 次，虽然副加起来 6 > 5，
+	 *       但**单个都小于 5**，所以**不算失衡**。
+	 */
+	FaithBalance,
+
 	Num
 };
 
@@ -102,7 +134,49 @@ struct FLoyaltyParams
 	 * ⏳ 文明6 原值是 **±20**，本作目前 5，标定时再定。
 	 */
 	float MaxChangePerTurn = 5.0f;
+
+	/**
+	 * ⭐ 有城主时每回合 +多少（🔗 H-99）。⭐ 文明6 原值：有总督 **+8**。
+	 *
+	 * ⚠️⚠️ 但文明6 的 +8 贵在「**总督只有几个**」——
+	 *    ⭐⭐ 而本作**每座城都有城主**，⏳ 所以这个数多半要重标。
+	 */
+	float GovernorLoyalty = 8.0f;
 };
+
+
+/** ⭐ 忠诚度的四档（⚠️ 命名由用户 2026-09-21 定）*/
+enum class ELoyaltyLevel : uint8
+{
+	Loyal = 0,   // 忠诚 —— 76~100，无惩罚
+	Wavering,    // 动摇 —— 51~75
+	Disloyal,    // 离心 —— 26~50
+	Unrest,      // 失序 —— 1~25
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level);
+
+/** ⭐ 这个忠诚度值属于哪一档 */
+XWCORE_API ELoyaltyLevel GetLoyaltyLevel(float Loyalty);
+
+/**
+ * ⭐⭐ 一档的后果（风云变幻口径）。
+ *
+ * ⚠️ 与安宁度不同：⭐ 忠诚度这四档扣的是**所有产出**，
+ *    ⭐⭐ 而且 `Unrest`（失序）是 **−100%** —— 城市完全瘫痪。
+ */
+struct FLoyaltyEffect
+{
+	/** 所有产出 ×这个数 */
+	float YieldMultiplier = 1.0f;
+
+	/** 人口增长 ×这个数 */
+	float GrowthMultiplier = 1.0f;
+};
+
+XWCORE_API FLoyaltyEffect GetLoyaltyEffect(ELoyaltyLevel Level);
 
 
 namespace XWLoyalty

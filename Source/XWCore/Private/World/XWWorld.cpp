@@ -1637,6 +1637,25 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
+	// --- ⭐⭐ 忠诚度的产出惩罚（H-98 步骤 5）---
+	//
+	//   ⚠️⚠️ 与安宁度那一段**形态不同**：⭐ 这四档扣的是**所有产出**（含食物），
+	//      ⭐⭐ 而且失序档是 **×0** —— 城市完全瘫痪。
+	//   ⚠️ 放在安宁度**之后** —— ⭐ 两者是**相乘**的：
+	//      安宁度差导致忠诚度掉，忠诚度掉又再扣一层，这是文明6 的本意。
+	//   ⭐ 现在不挂开关：⚠️ 实测忠诚度都在 100（忠诚档，无惩罚），
+	//      ⭐⭐ 所以接上去**当下不改变任何数** —— 等它真掉下来才生效。
+	if (const FCity* LoyaltyCity = Cities.Find(City))
+	{
+		const FLoyaltyEffect Effect =
+			GetLoyaltyEffect(GetLoyaltyLevel(LoyaltyCity->Loyalty));
+
+		if (Effect.YieldMultiplier != 1.0f)
+		{
+			for (float& Value : Total.Values) { Value *= Effect.YieldMultiplier; }
+		}
+	}
+
 	return Total;
 }
 
@@ -2090,19 +2109,26 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			return false;
 		};
 
-		// ⭐ 安宁度的增长修正 —— ⚠️ 开关关着时是 1.0（不生效）
-		float SerenityGrowth = 1.0f;
+		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
+		//    ⚠️ 安宁度那一半受开关管（关着时是 1.0），⭐ 忠诚度那一半一直生效
+		//       —— ⚠️ 但实测忠诚度都在 100（忠诚档），所以当下也是 1.0。
+		float ExternalGrowth = 1.0f;
 		if (SerenityParams.bEffectsEnabled)
 		{
 			const FCitySerenity Serenity =
 				XWSerenity::ComputeCitySerenity(CityHandle, *this);
-			SerenityGrowth = GetSerenityEffect(Serenity.GetLevel()).GrowthMultiplier;
+			ExternalGrowth *= GetSerenityEffect(Serenity.GetLevel()).GrowthMultiplier;
+		}
+		if (const FCity* LoyaltyCity = Cities.Find(CityHandle))
+		{
+			ExternalGrowth *=
+				GetLoyaltyEffect(GetLoyaltyLevel(LoyaltyCity->Loyalty)).GrowthMultiplier;
 		}
 
 		bool bImmigrant = false;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, SimulationStream, GrowthParams, ReasonParams, RogueParams,
-			SerenityGrowth,
+			ExternalGrowth,
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
 
 		if (bImmigrant && Newborn.IsSet())

@@ -7,6 +7,7 @@
 #include "Entity/EntityRegistry.h"
 #include "World/DivinityLedger.h"
 #include "World/Items.h"
+#include "World/Serenity.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
@@ -14,8 +15,60 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	switch (Pressure)
 	{
 	case ELoyaltyPressure::CitizenPressure: return TEXT("公民压力");
+	case ELoyaltyPressure::Serenity:        return TEXT("安宁度");
+	case ELoyaltyPressure::Governor:        return TEXT("城主");
+	case ELoyaltyPressure::FaithBalance:    return TEXT("信仰平衡");
 	default:                                return TEXT("未知压力源");
 	}
+}
+
+
+const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level)
+{
+	switch (Level)
+	{
+	case ELoyaltyLevel::Loyal:    return TEXT("忠诚");
+	case ELoyaltyLevel::Wavering: return TEXT("动摇");
+	case ELoyaltyLevel::Disloyal: return TEXT("离心");
+	case ELoyaltyLevel::Unrest:   return TEXT("失序");
+	default:                      return TEXT("未知");
+	}
+}
+
+ELoyaltyLevel GetLoyaltyLevel(float Loyalty)
+{
+	// ⭐ 区间照文明6（风云变幻）：76~100 / 51~75 / 26~50 / 1~25
+	if (Loyalty >= 76.0f) { return ELoyaltyLevel::Loyal;    }
+	if (Loyalty >= 51.0f) { return ELoyaltyLevel::Wavering; }
+	if (Loyalty >= 26.0f) { return ELoyaltyLevel::Disloyal; }
+	return ELoyaltyLevel::Unrest;
+}
+
+FLoyaltyEffect GetLoyaltyEffect(ELoyaltyLevel Level)
+{
+	// ⭐⭐ 文明6 原值。⚠️ 与安宁度不同：这四档扣的是**所有产出**，
+	//    ⭐ 而且失序是 **−100%** —— 城市完全瘫痪。
+	FLoyaltyEffect Effect;
+	switch (Level)
+	{
+	case ELoyaltyLevel::Loyal:
+		break;                                  // 无惩罚
+	case ELoyaltyLevel::Wavering:
+		Effect.YieldMultiplier = 0.75f;
+		Effect.GrowthMultiplier = 0.75f;
+		break;
+	case ELoyaltyLevel::Disloyal:
+		Effect.YieldMultiplier = 0.50f;
+		Effect.GrowthMultiplier = 0.25f;
+		break;
+	case ELoyaltyLevel::Unrest:
+		Effect.YieldMultiplier = 0.0f;          // ⚠️⚠️ 完全瘫痪
+		Effect.GrowthMultiplier = 0.0f;
+		break;
+	default:
+		break;
+	}
+	return Effect;
 }
 
 
@@ -103,6 +156,78 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		}
 	}
 
+	// --- ⭐⭐ 安宁度压力（H-98）---
+	//
+	//   ⭐ 文明6 原值（风云变幻）。⚠️ 只有五档有值 —— 骚动 / 疯乱不比惶惑扣得多。
+	{
+		const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(CityHandle, World);
+		float Value = 0.0f;
+		switch (Serenity.GetLevel())
+		{
+		case ESerenityLevel::Peace:   Value = +6.0f; break;
+		case ESerenityLevel::Serene:  Value = +3.0f; break;
+		case ESerenityLevel::Calm:    Value =  0.0f; break;
+		case ESerenityLevel::Uneasy:  Value = -3.0f; break;
+		default:                      Value = -6.0f; break;   // 惶惑 / 骚动 / 疯乱
+		}
+		Out.Contributions[(int32)ELoyaltyPressure::Serenity] = Value;
+	}
+
+	// --- ⭐⭐ 城主（H-99）---
+	//
+	//   ⚠️ 文明6 的 +8 贵在「总督只有几个」，⭐ 而本作**每座城都有城主** ——
+	//      ⏳ 所以这个数多半要重标，现在先照原值。
+	//   ⏳ 空缺的**额外惩罚**用户定了要有，⚠️ 数值未定 —— 现在只是不给那 +8。
+	{
+		const bool bHasGovernor = City->Governor.IsSet()
+			&& World.GetEntities().FindPerson(City->Governor) != nullptr;
+
+		Out.Contributions[(int32)ELoyaltyPressure::Governor] =
+			bHasGovernor ? Params.GovernorLoyalty : 0.0f;
+	}
+
+	// --- ⭐⭐ 主次信仰的平衡（H-97）---
+	//
+	//   ⚠️⚠️ 比的是**单个**次信仰，**不是总和**（用户 2026-09-21 定）：
+	//      ⭐ 11 人里 5 主 / 4 次 / 2 次 —— 副加起来 6 > 5，但**单个都小于 5**，
+	//      ⭐⭐ 所以**不算失衡**。语义是「**主信仰只要还是最大的那一股，就还稳得住**」。
+	//
+	//   ⚠️ **无信仰的人是中立的**（用户定）—— 既不进 P 也不进任何 Qi。
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		if (Civ)
+		{
+			int32 Primary = 0;                      // P
+			TMap<FGodHandle, int32> Secondary;      // Qi
+
+			for (FPersonHandle Citizen : City->Citizens)   // ⚠️ 数组序 —— 确定性
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+				if (!Person || !Person->BelievedGod.IsSet()) { continue; }   // ⭐ 无信仰 = 中立
+
+				if (Person->BelievedGod == Civ->PrimaryGod) { ++Primary; }
+				else { ++Secondary.FindOrAdd(Person->BelievedGod); }
+			}
+
+			// ⚠️ 取**最大的那一个**次信仰，不是它们的和
+			int32 LargestSecondary = 0;
+			for (const TPair<FGodHandle, int32>& Pair : Secondary)
+			{
+				LargestSecondary = FMath::Max(LargestSecondary, Pair.Value);
+			}
+
+			const int32 Lead = Primary - LargestSecondary;
+
+			float Value = 0.0f;
+			if (Lead >= 5)      { Value = +6.0f; }
+			else if (Lead >= 3) { Value = +3.0f; }
+			else if (Lead >= 1) { Value =  0.0f; }
+			else if (Lead == 0) { Value = -3.0f; }
+			else                { Value = -6.0f; }   // ⚠️ 次信仰反超
+
+			Out.Contributions[(int32)ELoyaltyPressure::FaithBalance] = Value;
+		}
+	}
 
 	return Out;
 }

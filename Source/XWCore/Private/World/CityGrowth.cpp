@@ -59,7 +59,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 	const FReasonTraitParams& ReasonParams,
 	const FDivinityRogueParams& RogueParams,
-	float SerenityGrowthMultiplier,
+	float ExternalGrowthMultiplier,
 	FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
 	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
 	bool& bOutImmigrant)
@@ -101,12 +101,12 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	{
 		FoodSurplus *= GetHousingGrowthMultiplier(Population, City->Housing, GrowthParams);
 
-		// ⭐⭐ 安宁度的增长修正（H-98 步骤 2b）。
+		// ⭐⭐ 外部的增长修正 —— ⚠️ **安宁度 × 忠诚度**（H-98 步骤 2b / 5）。
 		//
-		//   ⚠️ 与产出修正**是两件事**：⭐ 产出那边扣的是**非食物**产出，
+		//   ⚠️ 与产出修正**是两件事**：⭐ 安宁度那边扣的是**非食物**产出，
 		//      ⭐⭐ 食物这一侧由这里管 —— 合成一个数一定会把其中一边算错。
 		//   ⚠️ 同样只压制**增长**，不压制罢工（罢工看的是存粮见底）。
-		FoodSurplus *= SerenityGrowthMultiplier;
+		FoodSurplus *= ExternalGrowthMultiplier;
 	}
 
 	City->FoodStockpile += FoodSurplus;
