@@ -26,6 +26,7 @@ namespace XWItems
 {
 
 FName GetAppeasementCategory() { return FName(TEXT("Appeasement")); }
+FName GetLuxuryCategory()      { return FName(TEXT("Luxury")); }
 FName GetTraitCategory()       { return FName(TEXT("Trait")); }
 
 /** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
@@ -51,16 +52,24 @@ const TArray<FItemDef>& GetAllDefs()
 			Def.SlotCost = 1;
 		}
 
-		// --- ⭐ 安抚物：一种资源一行 ---
+		// --- ⭐ 采集得到的资源：一种资源一行 ---
 		//
 		//   ⚠️ 能力位对所有安抚物都一样 —— ⭐ 真正的差别在**实例**上
 		//      （品级、词条、凝固的理性、效果），因为它是**掷出来**的。
+		//
+		// ⚠️⚠️ **这个循环遍历的是全部资源**，包括奖励与战略那两类 ——
+		//    ⭐ 它们并不会真的变成道具（`Gather` 不收它们），
+		//    ⏳ 但 def 照样生成了。这是既有行为，本轮**没有改**。
 		for (const FResourceDefinition& Resource : XWResources::GetAll())
 		{
 			FItemDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = Resource.Name;
 			Def.DisplayName = Resource.DisplayName;
-			Def.Category = GetAppeasementCategory();
+			// ⭐⭐ 2026-09-21：奢侈品要分出去 —— ⚠️ 否则它会被当成安抚物，
+			//    而安抚物那一类挂着"凝固的理性 / 品级 / 压制疯狂"一整套语义。
+			Def.Category = (Resource.Class == EResourceClass::Luxury)
+				? GetLuxuryCategory()
+				: GetAppeasementCategory();
 			Def.Tags.Add(FName(TEXT("Lootable")));
 
 			Def.bCarryable = true;

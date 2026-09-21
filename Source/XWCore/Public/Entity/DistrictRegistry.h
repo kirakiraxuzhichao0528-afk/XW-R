@@ -147,6 +147,16 @@ public:
 	 *
 	 */
 	FYields GetRangedYieldsFor(FCityHandle City, const FCityRegistry& Cities,
+		const FHexGrid& Grid, float* OutSerenity = nullptr) const;
+
+	/** ⭐ 这座城**自己的**建筑提供的安宁度之和（🔗 H-98）*/
+	float GetCityBuildingSerenity(FCityHandle City) const;
+
+	/**
+	 * ⭐ 别的城投射到这座城的**安宁度**（`EffectRange` + `RangedSerenity`）。
+	 * ⚠️ 规则同 `GetRangedYieldsFor`：只收同文明、同一种楼只算一份。
+	 */
+	float GetRangedSerenityFor(FCityHandle City, const FCityRegistry& Cities,
 		const FHexGrid& Grid) const;
 
 	/**

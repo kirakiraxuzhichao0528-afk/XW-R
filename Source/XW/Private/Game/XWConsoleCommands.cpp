@@ -12,6 +12,7 @@
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
+#include "World/Serenity.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
 
@@ -335,11 +336,19 @@ void RunSimulation(const TArray<FString>& Args)
 				const FCity* City = World.GetCities().Find(CityHandle);
 				if (!City) { continue; }
 
-				CityText += FString::Printf(TEXT("%s%s(人口 %d @ %d,%d)"),
+				// ⭐ 安宁度读数（H-98 步骤 2a）—— ⚠️ 此时**只算不接**，
+				//    产出与增长还没被它影响，打出来是为了先验公式对不对。
+				const FCitySerenity Serenity =
+					XWSerenity::ComputeCitySerenity(CityHandle, World);
+
+				CityText += FString::Printf(
+					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
-					City->CenterTile / World.GetGrid().GetWidth());
+					City->CenterTile / World.GetGrid().GetWidth(),
+					Serenity.GetTotal(), Serenity.Required, Serenity.GetSurplus(),
+					GetSerenityLevelName(Serenity.GetLevel()));
 			}
 
 			UE_LOG(LogTemp, Display,

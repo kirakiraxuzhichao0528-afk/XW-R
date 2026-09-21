@@ -588,10 +588,30 @@ FYields FDistrictRegistry::GetCityBuildingYields(FCityHandle City) const
 	return Total;
 }
 
-FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
+float FDistrictRegistry::GetCityBuildingSerenity(FCityHandle City) const
+{
+	float Total = 0.0f;
+	ForEachBuildingOf(*this, City,
+		[&Total](const FDistrict&, const FBuildingDef& Def)
+		{
+			Total += Def.Serenity;
+		});
+	return Total;
+}
+
+float FDistrictRegistry::GetRangedSerenityFor(FCityHandle City,
 	const FCityRegistry& Cities, const FHexGrid& Grid) const
 {
+	float Serenity = 0.0f;
+	GetRangedYieldsFor(City, Cities, Grid, &Serenity);
+	return Serenity;
+}
+
+FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
+	const FCityRegistry& Cities, const FHexGrid& Grid, float* OutSerenity) const
+{
 	FYields Total;
+	if (OutSerenity) { *OutSerenity = 0.0f; }
 
 	const FCity* Target = Cities.Find(City);
 	if (!Target || Target->CenterTile == INDEX_NONE)
@@ -636,6 +656,7 @@ FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
 
 			Counted.Add(Building.Id);
 			Total += Def->RangedYields;
+			if (OutSerenity) { *OutSerenity += Def->RangedSerenity; }
 		}
 	}
 

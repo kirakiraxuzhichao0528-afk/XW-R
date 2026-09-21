@@ -55,6 +55,8 @@ namespace XWItems
 
 	/** ⭐ 内容表里的类别名（⏳ 现在只有两个） */
 	XWCORE_API FName GetAppeasementCategory();
+	/** ⭐ 奢侈品（2026-09-21）—— ⚠️ 与安抚物**是两类**：那个压制疯狂，这个给安宁度 */
+	XWCORE_API FName GetLuxuryCategory();
 	XWCORE_API FName GetTraitCategory();
 
 	// --- ⭐ 造与毁 -------------------------------------------------------

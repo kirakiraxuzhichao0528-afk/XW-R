@@ -1,0 +1,155 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Serenity.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "World/ItemTypes.h"
+#include "World/Items.h"
+#include "World/ResourceTypes.h"
+#include "World/WorldMap.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetSerenityLevelName(ESerenityLevel Level)
+{
+	switch (Level)
+	{
+	case ESerenityLevel::Peace:   return TEXT("太平");
+	case ESerenityLevel::Serene:  return TEXT("安宁");
+	case ESerenityLevel::Calm:    return TEXT("平静");
+	case ESerenityLevel::Uneasy:  return TEXT("不安");
+	case ESerenityLevel::Fearful: return TEXT("惶惑");
+	case ESerenityLevel::Turmoil: return TEXT("骚动");
+	case ESerenityLevel::Frenzy:  return TEXT("疯乱");
+	default:                      return TEXT("未知");
+	}
+}
+
+FSerenityEffect GetSerenityEffect(ESerenityLevel Level)
+{
+	// ⭐⭐ 全部是《风云变幻》的原值（2026-09-21 联网查证，非记忆）。
+	//
+	// ⚠️⚠️ 与原版不同的两处，别拿错：
+	//   ① 太平 / 安宁在这里是「**所有**产出」—— 原版是「非食物 + 增长」两件事
+	//   ② 疯乱是 **−40%** —— 原版是 −60%
+	FSerenityEffect Effect;
+	switch (Level)
+	{
+	case ESerenityLevel::Peace:
+		Effect.AllYieldMultiplier = 1.20f;
+		break;
+	case ESerenityLevel::Serene:
+		Effect.AllYieldMultiplier = 1.10f;
+		break;
+	case ESerenityLevel::Calm:
+		break;                                  // 无奖惩
+	case ESerenityLevel::Uneasy:
+		Effect.NonFoodMultiplier = 0.90f;
+		Effect.GrowthMultiplier  = 0.85f;
+		break;
+	case ESerenityLevel::Fearful:
+		Effect.NonFoodMultiplier = 0.80f;
+		Effect.GrowthMultiplier  = 0.70f;
+		break;
+	case ESerenityLevel::Turmoil:
+		Effect.NonFoodMultiplier = 0.70f;
+		Effect.bSpawnsRogue      = true;
+		break;
+	case ESerenityLevel::Frenzy:
+		Effect.NonFoodMultiplier = 0.60f;
+		Effect.bSpawnsRogue      = true;
+		break;
+	default:
+		break;
+	}
+	return Effect;
+}
+
+ESerenityLevel FCitySerenity::GetLevel() const
+{
+	const float Surplus = GetSurplus();
+
+	// ⚠️ 阈值按**风云变幻**：太平要 ≥5（原版只要 ≥3），安宁是 3~4（原版 1~2）
+	if (Surplus >= 5.0f)  { return ESerenityLevel::Peace;   }
+	if (Surplus >= 3.0f)  { return ESerenityLevel::Serene;  }
+	if (Surplus >= 0.0f)  { return ESerenityLevel::Calm;    }
+	if (Surplus >= -2.0f) { return ESerenityLevel::Uneasy;  }
+	if (Surplus >= -4.0f) { return ESerenityLevel::Fearful; }
+	if (Surplus >= -6.0f) { return ESerenityLevel::Turmoil; }
+	return ESerenityLevel::Frenzy;
+}
+
+namespace XWSerenity
+{
+
+float GetRequiredSerenity(int32 Population)
+{
+	// ⭐⭐ 风云变幻：`需求 = ⌈人口 ÷ 2⌉`，⚠️ **不送**首城那 1 点（首都除外）。
+	//    ⚠️ 原版与迭起兴衰是送的 —— 别照那边的公式 `⌈人口/2 − 1⌉`。
+	// ⏳ 首都的那点豁免还没做（🔗 待办）。
+	return FMath::CeilToFloat(FMath::Max(0, Population) * 0.5f);
+}
+
+float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)
+{
+	// ⚠️⚠️ 按**种类**去重 —— ⭐ 同一种奢侈品存了八件也只算一次（文明6 同规则）。
+	TSet<FName> Seen;
+	float Total = 0.0f;
+
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+
+	// ⚠️ 按注册表槽位顺序遍历 —— ⭐ 确定性，不按哈希
+	for (FCityHandle CityHandle : Cities)
+	{
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, CityHandle, Stock);
+
+		for (FItemHandle ItemHandle : Stock)
+		{
+			const FItemInstance* Item = World.Items.Find(ItemHandle);
+			if (!Item || Seen.Contains(Item->DefId)) { continue; }
+
+			// ⚠️ 只认**奢侈品**那一类 —— ⭐ 城里存的还有安抚物与特质
+			const FItemDef* ItemDef = XWItems::FindDef(Item->DefId);
+			if (!ItemDef || ItemDef->Category != XWItems::GetLuxuryCategory())
+			{
+				continue;
+			}
+
+			// ⭐ 安宁度写在**资源**定义上（`FResourceDefinition::Serenity`）——
+			//    ⚠️ 道具 def 是从资源表生成的，两者同名。
+			const FResourceDefinition* Resource = XWResources::Find(Item->DefId);
+			if (!Resource) { continue; }
+
+			Seen.Add(Item->DefId);
+			Total += Resource->Serenity;
+		}
+	}
+
+	return Total;
+}
+
+FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
+{
+	FCitySerenity Out;
+
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return Out; }
+
+	Out.Required = GetRequiredSerenity(City->GetPopulation());
+
+	// ⭐ 奢侈资源那一份是**全文明共享**的（用户定：直接覆盖全文明）
+	Out.FromLuxuries = GetCivilizationLuxurySerenity(City->Civilization, World);
+
+	// 本城建筑
+	Out.FromBuildings = World.GetDistricts().GetCityBuildingSerenity(CityHandle);
+
+	// ⭐ 别的城投射过来的（`EffectRange` + `RangedSerenity`）
+	Out.FromRanged = World.GetDistricts().GetRangedSerenityFor(
+		CityHandle, World.GetCities(), World.GetGrid());
+
+	return Out;
+}
+
+} // namespace XWSerenity

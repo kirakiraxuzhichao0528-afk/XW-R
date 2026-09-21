@@ -56,10 +56,16 @@ EGatherResult CanGather(FPersonHandle PersonHandle, const FXWWorld& World)
 		return EGatherResult::NoResourceHere;
 	}
 
-	// ⚠️ 只有安抚物那一类能采。奖励与战略资源走的是改良设施那条路（M5.2），
+	// ⚠️ 只有**安抚物**与**奢侈品**能采。奖励与战略资源走的是改良设施那条路（M5.2），
 	//    两套机制不能混 —— 混了就等于把"搬回来一件东西"和"这块地被开发了"
 	//    当成一回事。
-	if (Resource->Class != EResourceClass::Appeasement)
+	//
+	// ⭐⭐ 奢侈品是 2026-09-21 加进来的（用户：「可以再走采集，奢侈品采集回市中心放着」）。
+	//    ⚠️⚠️ 它与安抚物**走同一条路但不是同一种东西**，见 `Gather()` 里的分叉：
+	//       ⭐ 安抚物是**凝固的理性**（掷品级 + 从犹格池扣理性），
+	//       ⭐⭐ 奢侈品**不凝固任何理性**，就是一件普通的东西。
+	if (Resource->Class != EResourceClass::Appeasement
+		&& Resource->Class != EResourceClass::Luxury)
 	{
 		return EGatherResult::NotGatherable;
 	}
@@ -115,6 +121,26 @@ EGatherResult Gather(FPersonHandle PersonHandle, FXWWorld& World)
 	const int32 TileIndex = Reader->TileIndex;
 	const FResourceDefinition* Resource =
 		XWResources::Find(World.GetMap().GetTile(TileIndex).Resource);
+
+	// --- ⭐⭐ 奢侈品：不掷品级、不扣理性（2026-09-21）---
+	//
+	//   ⚠️⚠️ 这是与安抚物的**根本区别**：
+	//     ⭐ 安抚物是「**凝固的理性**」—— 采一件就要从犹格的池子里真的扣走那一份，
+	//        所以它有品级、有词条，而且**池子空了就采不到**。
+	//     ⭐⭐ 奢侈品只是奢侈品 —— **一点理性都不凝固**，
+	//        ⚠️ 于是它既不影响守恒审计，也不会被池子卡住。
+	if (Resource->Class == EResourceClass::Luxury)
+	{
+		FItemInstance Item;
+		Item.DefId = Resource->Name;
+		// ⚠️ `StoredReason` 保持 0 —— ⭐ 守恒审计只看这一栏，这里必须是 0。
+
+		XWItems::PlaceInstance(World, MoveTemp(Item),
+			FItemLocation::OnPerson(PersonHandle));
+
+		World.SetGatherCooldown(TileIndex, World.GatheringParams.CooldownTurns);
+		return EGatherResult::Ok;
+	}
 
 	// ⭐ 掷一件出来。⚠️ 用世界的模拟随机流 —— 同种子必得同结果
 	FItemInstance Rolled = XWAppeasement::Roll(
