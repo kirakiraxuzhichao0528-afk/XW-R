@@ -16,6 +16,7 @@
 #include "World/DivineState.h"
 #include "World/Loyalty.h"
 #include "World/Pantheon.h"
+#include "World/Governor.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
@@ -1695,7 +1696,7 @@ FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
 }
 
 FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
-	const FString& CityName)
+	const FString& CityName, FPersonHandle Founder)
 {
 	const FCityHandle City = Cities.FoundCity(TileIndex, Civ, Entities, Occupancy,
 		GetMap(), GetGrid(), CityParams, CityName);
@@ -1708,6 +1709,18 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		//       安抚物凝固的理性要从犹格全局池划走，而注册表拿不到池子。
 		//       在那边发的话，理性会凭空出现，守恒静默地破掉。
 		GrantCityCenterAndPalace(City);
+
+		// --- ⭐⭐ 建城的人就是第一任城主（H-99）---
+		//
+		//   ⚠️ 必须在这里设，⭐ 不要留给调用方 —— 城主是城的固有属性，
+		//      ⭐⭐ 后续开拓者建城走的也是这一条，不该有第二处写法。
+		if (Founder.IsSet())
+		{
+			if (FCity* NewCity = Cities.Find(City))
+			{
+				NewCity->Governor = Founder;
+			}
+		}
 
 		if (FCity* NewCity = Cities.Find(City))
 		{
@@ -2247,6 +2260,14 @@ void FXWWorld::TickDivinityRogue()
 	// ⚠️ **先收齐再统一结算**，不要边收边结算。
 	//    否则"谁先泄"会影响结果：先泄的人把附近的人点着，
 	//    后泄的人面对的就是另一批接收者了。那样模拟不可复现。
+	// --- ⭐⭐ 城主继承（H-99）---
+	//
+	//   ⭐ 空出来的动作在 `FCityRegistry::RemoveCitizen`（那是所有死亡路径的必经之地），
+	//      ⚠️ 补人在这里 —— 注册表拿不到序列表与政体，那是上层的知识。
+	//   ⚠️ 放在失控者结算**之前**：⭐ 这一回合刚死了城主的城，
+	//      这一回合就该有人接上，别让它白空一轮。
+	XWGovernor::TickSuccession(*this);
+
 	// --- ⭐⭐ 安宁度的失控者（H-98 步骤 2b）---
 	//
 	//   ⭐ 骚动 / 疯乱两档会让城里的人失控 —— ⚠️ 文明6 那边是"刷出叛军单位"，

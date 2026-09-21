@@ -341,14 +341,19 @@ void RunSimulation(const TArray<FString>& Args)
 				const FCitySerenity Serenity =
 					XWSerenity::ComputeCitySerenity(CityHandle, World);
 
+				// ⭐ 城主读数（H-99）—— ⚠️ 空缺是合法状态，要能一眼看出来
+				const FPerson* Governor =
+					World.GetEntities().FindPerson(City->Governor);
+
 				CityText += FString::Printf(
-					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s)"),
+					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s｜城主 %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
 					City->CenterTile / World.GetGrid().GetWidth(),
 					Serenity.GetTotal(), Serenity.Required, Serenity.GetSurplus(),
-					GetSerenityLevelName(Serenity.GetLevel()));
+					GetSerenityLevelName(Serenity.GetLevel()),
+					Governor ? *Governor->Name : TEXT("⚠️空缺"));
 			}
 
 			UE_LOG(LogTemp, Display,

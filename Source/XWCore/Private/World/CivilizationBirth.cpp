@@ -589,7 +589,8 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	World.GetEntities().ReassignPerson(FounderHandle, Civ);
 
 	// ⭐ 用户定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）
-	const FCityHandle City = World.FoundCityAt(Site, Civ, CivName);
+	// ⭐⭐ 开国者本人就是这座城的第一任城主（H-99）
+	const FCityHandle City = World.FoundCityAt(Site, Civ, CivName, FounderHandle);
 
 	if (!City.IsSet())
 	{

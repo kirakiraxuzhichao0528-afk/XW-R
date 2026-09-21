@@ -365,6 +365,23 @@ bool FCityRegistry::RemoveCitizen(FCityHandle CityHandle, FPersonHandle Person)
 	City->Citizens.Remove(Person);
 	City->WorkAssignments.Remove(Person);
 	PersonToCity.Remove(Person);
+
+	// --- ⭐⭐ 城主离开市民名单 = **城主空缺**（H-99）---
+	//
+	//   ⚠️⚠️ 挂在这里而**不是**挂在世界层的死亡出口，是有原因的：
+	//      ⭐ 有两条路径**绕过**世界层直接 `Entities.RemovePerson`
+	//         （`Sequence.cpp` 的献祭、`DivinityLedger.cpp` 的那一条）——
+	//      ⚠️ 挂在那边的话，城主被献祭掉就会留下一个**悬空句柄**，
+	//         ⭐⭐ 而悬空句柄不报错，只会让"这座城还有城主"静默地错下去。
+	//   ⭐ 而城主必然是市民，所以摘市民这一步是**所有路径的必经之地**。
+	//
+	// ⚠️ 这里**只负责空出来**。⭐ 补人（继承）在世界层每回合做 ——
+	//    注册表拿不到序列表与政体，那是上层的知识。
+	if (City->Governor == Person)
+	{
+		City->Governor = FPersonHandle();
+	}
+
 	return true;
 }
 

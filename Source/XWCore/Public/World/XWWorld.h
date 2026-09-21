@@ -595,8 +595,14 @@ public:
 	 * 建城。三个同文明的人站在同一格即可 —— **不消耗任何人**。
 	 * @return 新城句柄；条件不满足时无效
 	 */
+	/**
+	 * @param Founder ⭐⭐ **建这座城的那个人 —— 他就是第一任城主**（H-99）。
+	 *   ⚠️ 用户 2026-09-21 定：「第一位建立文明和城市的那个信徒就是城主」，
+	 *   ⭐ 后续的城则是**被指定为开拓者的那个单位**。
+	 *   ⏳ 留空是允许的（⚠️ 测试与占位路径会这么用），⭐ 那样城一建起来就是空缺。
+	 */
 	FCityHandle FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
-		const FString& CityName);
+		const FString& CityName, FPersonHandle Founder = FPersonHandle());
 
 	/**
 	 * 在城市领土内建一个区域。
@@ -1158,7 +1164,8 @@ public:
 	// ⭐⭐ 12（2026-09-21，XY-9）：`FCity` 加 `ImmigrantQueue`；`FPerson` 加 `ImmigrantCity` / `QueueReturnTile`。
 	// ⚠️ 13（2026-09-21）：养成废除 —— `FPerson` 删掉 `TrainingPathway` /
 	//    `PathwayProgress` / `bBathedInGrace` 三个字段，旧档不兼容。
-	static constexpr int32 SaveStateVersion = 13;
+	// ⚠️ 14（2026-09-21，H-99）：`FCity` 新增 `Governor`（城主），旧档不兼容。
+	static constexpr int32 SaveStateVersion = 14;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
