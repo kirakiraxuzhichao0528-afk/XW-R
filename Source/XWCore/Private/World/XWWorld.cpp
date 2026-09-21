@@ -2112,7 +2112,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// ⭐ 途径养成推进（M6.3-3）——
 	//    ⚠️ 放在城市结算**之后**：这一回合刚上岗的人应该算数。
-	XWPathway::TickTraining(*this);
+	// ⭐⭐ 2026-09-21：原本每回合推进途径养成进度 —— 养成整套已废除。
 
 	// ⚠️⚠️ **没人承载神性、没人晋升** —— ⭐ 国库的神性堆着没人接，
 	//    也没有人去突破。🔗 H-53。

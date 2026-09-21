@@ -38,7 +38,7 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FLoyaltyParams));
 	Mix(sizeof(FAppealParams));
 	Mix(sizeof(FSpecialistParams));
-	Mix(sizeof(FPathwayTrainingParams));
+	// ⭐ 2026-09-21：`FPathwayTrainingParams` 随养成废除删除，这一行一并去掉。
 	Mix(sizeof(FClamorParams));
 	Mix(sizeof(FOuterGodParams));
 	Mix(sizeof(FCivBirthParams));

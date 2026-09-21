@@ -47,7 +47,6 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::InvalidPerson:     return TEXT("没有这个人");
 	case EBreakthroughResult::NoPathway:         return TEXT("他没有途径（文明无主）");
 	case EBreakthroughResult::AtMaxRank:         return TEXT("已经到顶了");
-	case EBreakthroughResult::NotBathed:         return TEXT("还没在特色区域沐浴神恩");
 	case EBreakthroughResult::NotEnoughDivinity: return TEXT("体内神性不够");
 	case EBreakthroughResult::NotEnoughReason:   return TEXT("理性不够");
 	case EBreakthroughResult::TrialNotPassed:    return TEXT("还没通过对应的试炼");
@@ -111,8 +110,9 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 		return EBreakthroughResult::AtMaxRank;
 	}
 
-	// ⭐ M6.3-3 的那道门
-	if (!Person->bBathedInGrace) { return EBreakthroughResult::NotBathed; }
+	// ⭐⭐ 2026-09-21：这里原本有一道门 —— 「必须先在特色区域**沐浴神恩**」。
+	//    ⚠️ 养成整套废除后它没了，⭐ 晋升现在只剩下面两条硬判据。
+	//    ⏳ 用户定「现在先不做阻塞」，新条件（收集素材 → 调配药品 → 服下）待设计。
 
 	const ESequenceRank Target = NextRank(Person->Rank);
 
@@ -225,9 +225,8 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	// --- ⭐ 授予该级的三个途径技能（M6.3-3 铺好的）---
 	XWPathway::GrantSkillsForRank(Handle, Target, World);
 
-	// ⚠️ 门用掉了 —— 下一级要重新沐浴
-	Person = World.GetEntities().FindPerson(Handle);
-	Person->bBathedInGrace = false;
+	// ⚠️ 2026-09-21：这里原本要把「沐浴神恩」那道门用掉（下一级重新沐浴）。
+	//    ⭐ 门已随养成废除，此处无事可做。
 }
 
 EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
@@ -325,8 +324,10 @@ bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld
 	const FPerson* Victim = World.GetEntities().FindPerson(SacrificeHandle);
 	if (!Person || !Victim || Handle == SacrificeHandle) { return false; }
 
-	// ⚠️ 只能在**沐浴神恩之后、突破之前**那一刻转（用户定：晋阶的时候）
-	if (!Person->bBathedInGrace) { return false; }
+	// ⚠️⚠️ 2026-09-21：这里原本限定**只能在沐浴神恩之后、突破之前**那一刻转
+	//    （用户定：晋阶的时候）。⭐ 那道门随养成废除，⚠️⚠️ **时机判据现在是空的** ——
+	//    转途径变成随时可做，而它是「**对同阶者的一次攻击**」（要献祭一个同级的人）。
+	//    🔗 挂起：转途径的新时机待定。
 
 	// ⚠️ 必须**同序列等级**
 	if (Victim->Rank != Person->Rank) { return false; }

@@ -841,27 +841,10 @@ bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle P
 
 	District->Specialists.Add(Person);
 
-	// ⭐⭐ 只有**特色区域**才给他挂上培养途径。
-	//
-	//    2026-08-31 用户定：「其他区域的专家并不会对途径产生影响」。
-	//    所以这里必须判 IsUniqueDistrict —— 少了这一句，
-	//    随便进个学院也能推途径，整条 BD 设计就塌了。
-	if (FPerson* PersonData = Entities.FindPerson(Person))
-	{
-		if (District->IsUniqueDistrict())
-		{
-			// ⭐ 换途径就换记录 —— ⚠️ 进度在 PathwayProgress 里，不在这儿清（M8.6-1）
-			if (PersonData->TrainingPathway != District->Pathway)
-			{
-				PersonData->TrainingPathway = District->Pathway;
-			}
-		}
-		else
-		{
-			// 普通区域的专家不培养任何途径
-			PersonData->TrainingPathway = FName();
-		}
-	}
+	// ⭐⭐ 2026-09-21：这里原本给特色区域的专家挂 `TrainingPathway`。
+	//    ⚠️⚠️ 那个字段已删 —— ⭐ 而且它在 XY-2 就已经**被架空**了：
+	//       `GetPathwayOf` 改成「跟他自己信的那位神走」，与他站在哪儿无关。
+	//    ⭐ 专家上岗现在只是上岗，不影响他修哪条途径。
 
 	return true;
 }
@@ -875,12 +858,8 @@ bool FDistrictRegistry::RemoveSpecialist(FDistrictHandle Handle, FPersonHandle P
 		return false;
 	}
 
-	// 离岗就停止积累。
-	// ⚠️ 但**已经写进履历的段落不会消失** —— 那是历史，不是状态。
-	if (FPerson* PersonData = Entities.FindPerson(Person))
-	{
-		PersonData->TrainingPathway = FName();
-	}
+	// ⚠️ 2026-09-21：这里原本在离岗时清 `TrainingPathway`（停止积累）。
+	//    ⭐ 养成已废，字段已删 —— ⚠️ 但**已经写进履历的段落不会消失**，那是历史。
 
 	return true;
 }

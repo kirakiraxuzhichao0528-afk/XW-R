@@ -785,7 +785,7 @@ public:
 	FSpecialistParams SpecialistParams;
 
 	/** ⭐ 途径养成的可调参数（M6.3-3） */
-	FPathwayTrainingParams PathwayTrainingParams;
+	// ⭐ 2026-09-21：`FPathwayTrainingParams` 随养成废除整个删掉（五个字段全是养成的）。
 
 	/** ⭐⭐ 响动的可调参数（M6.4，L1-4） */
 	FClamorParams ClamorParams;
@@ -1152,7 +1152,9 @@ public:
 	//    `FDivinityOverflowParams` —— ⭐ 指纹变了，旧档本来就读不了。
 	// ⭐⭐ 11（2026-09-21，XY-7）：`FPerson` 加 `FounderSite`（开国者选好的城址）。
 	// ⭐⭐ 12（2026-09-21，XY-9）：`FCity` 加 `ImmigrantQueue`；`FPerson` 加 `ImmigrantCity` / `QueueReturnTile`。
-	static constexpr int32 SaveStateVersion = 12;
+	// ⚠️ 13（2026-09-21）：养成废除 —— `FPerson` 删掉 `TrainingPathway` /
+	//    `PathwayProgress` / `bBathedInGrace` 三个字段，旧档不兼容。
+	static constexpr int32 SaveStateVersion = 13;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

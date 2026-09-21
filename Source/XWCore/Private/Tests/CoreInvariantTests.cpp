@@ -511,8 +511,9 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 				TEXT("★★ 出生神性必须是 10（实际 %.2f）"), Person.GetHeldDivinity()));
 			break;
 		}
+		// ⚠️ 2026-09-21：原本还查 `PathwayProgress > 0` —— 那个字段随养成废除已删。
 		if (Person.PathwayHistory.Num() > 0 || Person.Skills.Num() > 0
-			|| Person.PassedTrials.Num() > 0 || Person.PathwayProgress > 0.0f)
+			|| Person.PassedTrials.Num() > 0)
 		{
 			AddError(TEXT("★★ 出场角色必须是白板：不该带履历、技能或试炼"));
 			break;

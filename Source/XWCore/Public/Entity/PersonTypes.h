@@ -335,18 +335,6 @@ struct FPerson
 	 */
 	TArray<FName> PathwayHistory;
 
-	/**
-	 * ⭐ 他现在**按哪条途径**在培养（上岗时写，离岗清空）。
-	 *
-	 * ⚠️⚠️ 这里只记「哪一条」，**不记进度** —— 进度在 `PathwayProgress`。
-	 *
-	 * ⭐ 养成规则是「**日常养成到处都能进行，特色区域只是更快**」（用户定）——
-	 *    ⚠️ 进度本身在 `PathwayProgress`，⭐ 这个字段带的是它没有的信息：
-	 *    「他在按**哪条**途径培养」—— 🔗 M9 玩家的 BD
-	 *    （在途径邻接图上走出一条路线）要用它。
-	 */
-	FName TrainingPathway;
-
 	/** 他最近一次晋升走的途径。没晋升过则为空 */
 	FName GetLatestPathway() const
 	{
@@ -497,21 +485,10 @@ struct FPerson
 	 */
 	int32 QueueReturnTile = INDEX_NONE;
 
-	/**
-	 * ⭐ 途径养成进度（M6.3-3）。在专家岗上每回合积累，
-	 * ⭐⭐ **特色区域涨得更快**（用户 2026-09-04：特色区域的作用是加速养成）。
-	 */
-	float PathwayProgress = 0.0f;
-
-	/**
-	 * ⭐⭐ 沐浴过神恩了 —— **突破前的那道门已经开了**（M6.3-3）。
-	 *
-	 * ⚠️⚠️ 沐浴神恩**必须在特色区域**（用户 2026-09-04 定）——
-	 *    ⭐ 于是「这个人往哪条路走」是由**玩家把他放在哪儿**决定的。
-	 *
-	 * ⏳ 真正的「突破」在 M6.5（序列晋升）—— 这里只负责把门打开。
-	 */
-	bool bBathedInGrace = false;
+	// ⭐⭐ 2026-09-21：`TrainingPathway` / `PathwayProgress` / `bBathedInGrace`
+	//    **三个字段整组删除**（养成废除，用户定）。⚠️ 存档版本随之 +1。
+	//    ⭐ 晋升现在只看「理性容量 ≥ 神性阶梯门槛 + 当前神性 ≥ 门槛」。
+	//    ⏳ 新的晋升条件（收集素材 → 调配药品 → 服下）待设计。
 
 	/**
 	 * ⚠️⚠️ **半疯**：容纳了跨途径的东西，而神谱耦合度不够（M6.3-4，L4-3）。
@@ -726,7 +703,6 @@ struct FPerson
 		Ar << Person.bRogue;
 		Ar << Person.bOnStrike;
 		Ar << Person.PathwayHistory;
-		Ar << Person.TrainingPathway;
 
 		uint8 StateRaw = (uint8)Person.State;
 		Ar << StateRaw;
@@ -743,8 +719,6 @@ struct FPerson
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
 		Ar << Person.ImmigrantCity;     // ⚠️ XY-9 —— SaveStateVersion 11 → 12
 		Ar << Person.QueueReturnTile;
-		Ar << Person.PathwayProgress;
-		Ar << Person.bBathedInGrace;
 		Ar << Person.bMaddened;
 		Ar << Person.MaddenedBy;
 		XWArchive::SerializeSorted(Ar, Person.PassedTrials);

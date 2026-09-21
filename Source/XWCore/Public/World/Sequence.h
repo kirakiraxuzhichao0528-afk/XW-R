@@ -71,7 +71,6 @@ enum class EBreakthroughResult : uint8
 	InvalidPerson,
 	NoPathway,
 	AtMaxRank,
-	NotBathed,          // ⚠️ 还没在特色区域沐浴神恩
 	NotEnoughDivinity,  // ⚠️ 体内神性不够
 	NotEnoughReason,    // ⚠️ 理性不够
 	TrialNotPassed,     // ⏳ 高序列要先过试炼
