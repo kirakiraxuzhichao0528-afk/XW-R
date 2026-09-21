@@ -428,7 +428,9 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 			if (Other.HasProjection()) { Taken.Add(Other.ProjectionTile); }
 		});
 
-	int32 Best = INDEX_NONE;
+	// ⭐ 每个合格候选记下三样：它是哪格、圈里多少陆地、离最近的已投影神多远
+	struct FCandidate { int32 Tile = INDEX_NONE; int32 Land = 0; int32 NearestGod = 0; };
+	TArray<FCandidate> Candidates;
 	int32 BestLand = -1;
 
 	TArray<int32> Disk;
@@ -439,25 +441,16 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 	for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
 	{
 		// --- ⭐ 硬条件：与所有已投影的神都不重叠 ---
-		bool bOverlaps = false;
+		int32 Nearest = TNumericLimits<int32>::Max();
 		for (int32 Other : Taken)
 		{
-			if (Grid.GetDistance(TileIndex, Other) < MinSeparation)
-			{
-				bOverlaps = true;
-				break;
-			}
+			Nearest = FMath::Min(Nearest, Grid.GetDistance(TileIndex, Other));
 		}
-		if (bOverlaps) { continue; }
+		if (Nearest < MinSeparation) { continue; }
 
-		// --- ⭐ 排序键：呓语区里有多少格陆地 ---
+		// --- ⭐ 呓语区里有多少格陆地 ---
 		//
-		//   ⚠️⚠️ 这是**排序键不是过滤器**（用户说的是「**优先**陆地多」）。
-		//      ⭐ 写成 `if (Land < 某个数) continue;` 的话，地形不好时
-		//         会一个候选都挑不出来 —— ⭐⭐ 而那是个**假的失败**：
-		//         明明有地方可落，只是没有完美的地方。
-		//
-		//   ⭐ 为什么按陆地排：呓语含水域，但**人只站在陆地上** ——
+		//   ⭐ 为什么数陆地：呓语含水域，但**人只站在陆地上** ——
 		//      ⚠️ 落在大洋正中央的神一个人也罩不到，那一局它就白来了。
 		Grid.GetSpiral(TileIndex, Radius, Disk);
 
@@ -468,15 +461,40 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 			if (!World.GetMap().GetTile(Cell).IsWater()) { ++Land; }
 		}
 
-		// ⚠️ 严格大于 —— ⭐ 平手取**下标小的**，这就是确定性的来源。
-		if (Land > BestLand)
+		Candidates.Add({ TileIndex, Land, Nearest });
+		BestLand = FMath::Max(BestLand, Land);
+	}
+
+	if (Candidates.Num() == 0) { return INDEX_NONE; }
+
+	// --- ⭐⭐ 两级排序（H-91，2026-09-21 用户定）---
+	//
+	//   ① 陆地数 ≥ 最优 × 容差 的都算「够好」      ⭐ 用户定「优先陆地多」
+	//   ② 在「够好」里挑**离已有投影最远**的         ⭐ 用户定「离已有的神远一点」
+	//   ③ 再平手：陆地多的；再平手：下标小的        ⭐ 确定性
+	//
+	//   ⚠️⚠️ 陆地仍是**排序依据不是过滤器**：「够好」的门槛是**相对最优候选**的，
+	//      ⭐ 所以地形再差也总有候选入选 —— 不会出现「明明有地方可落却一个都挑不出」。
+	//
+	//   ⚠️ 第一位降临的神没有「已有投影」可比，`NearestGod` 全是 int 上限，
+	//      ⭐ ② 对它不起作用，自然退化成「挑陆地最多的」。
+	const float Tolerance = FMath::Clamp(World.OuterGodParams.ProjectionLandTolerance, 0.0f, 1.0f);
+	const int32 LandFloor = FMath::CeilToInt(BestLand * Tolerance);
+
+	const FCandidate* Best = nullptr;
+	for (const FCandidate& C : Candidates)   // ⚠️ 已按下标升序 —— 严格比较即「平手取下标小」
+	{
+		if (C.Land < LandFloor) { continue; }
+
+		if (!Best
+			|| C.NearestGod > Best->NearestGod
+			|| (C.NearestGod == Best->NearestGod && C.Land > Best->Land))
 		{
-			BestLand = Land;
-			Best = TileIndex;
+			Best = &C;
 		}
 	}
 
-	return Best;
+	return Best ? Best->Tile : INDEX_NONE;
 }
 
 int32 TickWhisper(FXWWorld& World)
