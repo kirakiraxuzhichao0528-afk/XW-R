@@ -25,10 +25,10 @@
  *
  * > ```
  * > 效果定义：词条名称 / 效果类别 / 核心行为 / 允许携带的参数
- * > 战法效果实例：来源战法 / 目标 / 概率倍率 / 起效与结算节点 /
+ * > 术式效果实例：来源术式 / 目标 / 概率倍率 / 起效与结算节点 /
  * >               持续时间或次数 / 冲突与覆盖规则 / 免疫与移除规则…
  * > ```
- * > ⭐⭐ **词条负责定义「这是什么」，战法负责定义「它怎样生效」。**
+ * > ⭐⭐ **词条负责定义「这是什么」，术式负责定义「它怎样生效」。**
  *
  * ⭐ 第二层就是 `FEffectOp` —— 已经有了。**本文件是第一层。**
  *
@@ -69,7 +69,7 @@ enum class EStatusKind : uint8
 
 	/**
 	 * ⭐ 专属标记 —— ⚠️ 参照 §4-五 明说：
-	 *    「某战法自行定义，**不能强行归入通用控制**」。
+	 *    「某术式自行定义，**不能强行归入通用控制**」。
 	 */
 	Marker,
 
@@ -87,7 +87,7 @@ XWCORE_API const TCHAR* GetStatusKindName(EStatusKind Kind);
 // ---------------------------------------------------------------------------
 struct FStatusDef
 {
-	/** ⭐ 表里的正名 —— ⚠️ 战法里的 `Tag` 必须能对上它 */
+	/** ⭐ 表里的正名 —— ⚠️ 术式里的 `Tag` 必须能对上它 */
 	FName Id;
 
 	EStatusKind Kind = EStatusKind::Marker;
@@ -115,7 +115,7 @@ struct FStatusDef
 	 */
 	bool bWardedByInsight = false;
 
-	/** ⚠️ 默认可净化 —— ⭐ 单条战法要不可净化，用 `EOpFlags::Undispellable` 覆盖 */
+	/** ⚠️ 默认可净化 —— ⭐ 单条术式要不可净化，用 `EOpFlags::Undispellable` 覆盖 */
 	bool bDispellable = true;
 
 	/** ⭐ 有益 / 有害 —— ⚠️ 只服务于「移除增益 / 移除减益」，不参与功能判断 */
@@ -155,11 +155,11 @@ namespace XWStatusTable
 	XWCORE_API bool IsWardedByInsight(FName Tag);
 
 	/**
-	 * ⭐⭐ 校验一个战法里用到的状态名**全都在表里**。
+	 * ⭐⭐ 校验一个术式里用到的状态名**全都在表里**。
 	 *
 	 * ⚠️⚠️ 这一条是本表存在的主要理由 —— ⭐ 它挡的是
 	 *    「随手编一个同义词」那类错误（⚠️ 编译和逻辑都不报错，
-	 *     症状是两条战法各写各的名字，永远对不上）。
+	 *     症状是两条术式各写各的名字，永远对不上）。
 	 */
 	XWCORE_API bool ValidateStatusTags(const TArray<FEffectOp>& Ops, FString& OutWhy);
 }

@@ -92,7 +92,7 @@ struct FActor
  *    ⭐ 否则同敏捷同位置的两个人谁先出手取决于数组顺序，
  *    ⚠️ 而那会让同一场仗算两遍得到不同结果，**且不报错**。
  *
- * ⚠️ 每回合重建 —— ⭐ 敏捷可能被战法改过（⏳ 战法在阶段 7）。
+ * ⚠️ 每回合重建 —— ⭐ 敏捷可能被术式改过（⏳ 术式在阶段 7）。
  *    ⚠️ 但**本回合内不再重排**（率土：定序后冻结）。
  */
 static void BuildOrder(const FXWWorld& World,
@@ -192,12 +192,12 @@ static FPersonHandle PickTarget(FXWWorld& World, const FActor& Me,
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// ⭐⭐⭐ 战法发动层（⚠️⚠️ **临时接线**，2026-09-20 R28）
+// ⭐⭐⭐ 术式发动层（⚠️⚠️ **临时接线**，2026-09-20 R28）
 // ---------------------------------------------------------------------------
 /**
  * ⚠️⚠️ **这一层是临时的**（用户 2026-09-20：「顺便可以**临时**给他们装一下副技能」）。
  *
- * ⭐ 它解的是一个很实在的缺口：**演算器从来不去看谁身上有什么战法** ——
+ * ⭐ 它解的是一个很实在的缺口：**演算器从来不去看谁身上有什么术式** ——
  *    `FPerson::Skills` 里有 id、途径表里有 `FSkillDef`，⚠️ 但两者从没被接起来，
  *    ⭐⭐ 于是执行器写完也永远跑 0 条 op。
  *
@@ -215,7 +215,7 @@ namespace
 	}
 
 	/**
-	 * ⭐⭐ 发动一条战法。
+	 * ⭐⭐ 发动一条术式。
 	 *
 	 * ⚠️ 三档投射在这里落地 —— ⭐ `GetSignatureSkillRatio()` 也是到这一轮
 	 *    才有了第一个调用方。
@@ -231,7 +231,7 @@ namespace
 		const float Ratio = GetSignatureSkillRatio(Rank);
 		if (Ratio <= 0.0f) { return Report; }
 
-		// ⚠️ 指挥战法**不掷** —— ⭐ 开场自动生效，持续整场
+		// ⚠️ 指挥术式**不掷** —— ⭐ 开场自动生效，持续整场
 		if (bRollProbability)
 		{
 			const float Chance = Skill.Probability * Ratio;
@@ -295,7 +295,7 @@ FBattleResult Resolve(FXWWorld& World,
 
 	// --- ⭐ L1 布阵：收还站着的人（零随机）---
 	//
-	//   ⏳ 被动战法也在这一层生效 —— 阶段 3 还没有战法（🔗 阶段 7）。
+	//   ⏳ 被动术式也在这一层生效 —— 阶段 3 还没有术式（🔗 阶段 7）。
 	auto Collect = [&World](const FBattleTeam& Team, TArray<FPersonHandle>& Out)
 	{
 		for (int32 Index = 0; Index < GetBattleSlotCount(); ++Index)
@@ -324,7 +324,7 @@ FBattleResult Resolve(FXWWorld& World,
 	// --- ⭐⭐ 效果系统（阶段 7a）---
 	//
 	//   ⚠️ **一场仗一个，打完就没了**（用户 2026-09-19 定：效果只活在战斗内）。
-	//   ⚠️⚠️ 现在它**一个效果都不会收到** —— ⭐ 施加效果的是战法，而战法在 7b。
+	//   ⚠️⚠️ 现在它**一个效果都不会收到** —— ⭐ 施加效果的是术式，而术式在 7b。
 	//      ⭐⭐ 但事件节点**现在就接上**：⚠️ 不接的话 7b 要回头改主循环，
 	//         而那时候改动面会大得多。🔗 H-58。
 	FBattleEffects Effects;
@@ -370,7 +370,7 @@ FBattleResult Resolve(FXWWorld& World,
 		}
 	}
 
-	// ⚠️ 施法入口 —— ⭐ 执行器不认识战法发动层，由这里递进去
+	// ⚠️ 施法入口 —— ⭐ 执行器不认识术式发动层，由这里递进去
 	Ctx.CastSkill = [&World](const FSkillDef& Skill, const FEffectContext& SubCtx)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(SubCtx.Caster);
@@ -378,7 +378,7 @@ FBattleResult Resolve(FXWWorld& World,
 		return CastSkill(Skill, SubCtx, Rank, /*bRoll*/ false);
 	};
 
-	// ⭐⭐ 布阵：**被动战法**在这里建立
+	// ⭐⭐ 布阵：**被动术式**在这里建立
 	{
 		Effects.Dispatch(World, EBattleEvent::Setup, FPersonHandle(), &Ctx);
 
@@ -467,7 +467,7 @@ FBattleResult Resolve(FXWWorld& World,
 			//    ⏳ 现在没有任何限制效果，⭐ 所以这几项恒为 true。
 			const FActionRights Rights = Effects.GetRights(Actor.Handle);
 
-			// --- ⭐⭐ ① 主动战法判定 ---
+			// --- ⭐⭐ ① 主动术式判定 ---
 			//
 			//   ⚠️ 控制类的「犹豫」就关在这一项上（参照 §3-八：控制 = 行动权限）
 			if (Rights.bCanCastActive)
@@ -482,7 +482,7 @@ FBattleResult Resolve(FXWWorld& World,
 			//
 			//   ⚠️⚠️ 普攻没发生 → **不产生 `BasicAttackCompleted`** →
 			//      ⭐ 依赖它的追击自然没有触发机会。
-			//      ⚠️ 别写成「禁用他的追击战法」—— 那是把依赖关系抄近路。
+			//      ⚠️ 别写成「禁用他的追击术式」—— 那是把依赖关系抄近路。
 			if (!Rights.bCanBasicAttack)
 			{
 				Effects.Dispatch(World, EBattleEvent::ActorTurnEnd, Actor.Handle, &Ctx);
@@ -529,7 +529,7 @@ FBattleResult Resolve(FXWWorld& World,
 
 			// ⭐⭐ 伤害（阶段 4）：属性基础伤害 + 主伤害。
 			//    ⚠️ 每一下都重新掷 —— ⭐ 那一掷就是普攻波动本身。
-			//    ⏳ `DamageRate` 普攻恒为 1.0；战法带自己的（阶段 7）。
+			//    ⏳ `DamageRate` 普攻恒为 1.0；术式带自己的（阶段 7）。
 			const float Roll = XWCombat::RollBaseDamage(World);
 			const float Damage = XWCombat::ComputeAttackDamage(
 				Mine, Theirs, Params, Roll, /*DamageRate*/ 1.0f, ThisDefMult);
@@ -577,11 +577,11 @@ FBattleResult Resolve(FXWWorld& World,
 			// --- ⭐⭐ ③ 追击 ---
 			//
 			//   ⚠️⚠️ 它挂在**普攻完成之后** —— ⭐ 普攻没发生（怯战 / 够不着）
-			//      就走不到这儿，⚠️ 那正是「不要去禁用他的追击战法」的落地方式。
+			//      就走不到这儿，⚠️ 那正是「不要去禁用他的追击术式」的落地方式。
 			FireSkills(World, Actor.Handle, ESkillType::Pursuit, Ctx,
 				Result.SkillReport);
 
-			// ⏳ ③ 追击战法判定 —— 7b
+			// ⏳ ③ 追击术式判定 —— 7b
 
 			Effects.Dispatch(World, EBattleEvent::ActorTurnEnd, Actor.Handle, &Ctx);
 			Effects.ExpireAt(EExpireAnchor::OwnerTurnEnd, Actor.Handle);
@@ -604,7 +604,7 @@ FBattleResult Resolve(FXWWorld& World,
 		//   ```
 		//
 		//   ⭐ 率土用它逼「恢复战法要早用」。
-		//   ⚠️⚠️ 我们战斗内**还没有恢复手段**（治疗战法在阶段 7）——
+		//   ⚠️⚠️ 我们战斗内**还没有恢复手段**（治疗术式在阶段 7）——
 		//      ⭐ 所以它现在唯一的效果是：**这场仗拖得越久，
 		//         打完能带回城恢复的越少**，速战速决更划算。
 		//

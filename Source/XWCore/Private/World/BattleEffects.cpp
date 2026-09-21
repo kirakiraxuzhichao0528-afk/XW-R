@@ -15,7 +15,7 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	case EBattleEvent::PrepareRound:         return TEXT("准备回合");
 	case EBattleEvent::RoundBegin:           return TEXT("回合开始");
 	case EBattleEvent::ActorTurnBegin:       return TEXT("行动开始");
-	case EBattleEvent::ActiveSkillRolled:    return TEXT("主动战法判定");
+	case EBattleEvent::ActiveSkillRolled:    return TEXT("主动术式判定");
 	case EBattleEvent::AttackDeclared:       return TEXT("宣告攻击");
 	case EBattleEvent::TargetSelected:       return TEXT("目标已选定");
 	case EBattleEvent::BeforeDamage:         return TEXT("伤害落下前");
@@ -307,7 +307,7 @@ int32 FBattleEffects::ExpireAt(EExpireAnchor Anchor, FPersonHandle AnchorUnit)
 
 int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
 {
-	// ⚠️ 来源倒下之后效果留不留，**不同战法规则不同** —— ⭐ 所以读字段，不写死。
+	// ⚠️ 来源倒下之后效果留不留，**不同术式规则不同** —— ⭐ 所以读字段，不写死。
 	return Effects.RemoveAll([Source](const FEffectInstance& E)
 	{
 		return E.Source == Source && !E.bPersistsAfterSourceWounded;
@@ -335,7 +335,7 @@ bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
 
 			// ⭐ 查基名时，`燃烧` 应该认得 `燃烧.余烬`
 			//    ⚠️ 反过来不行 —— 查 `燃烧.余烬` 只认那一个。
-			//    ⭐⭐ 余烬主技能那句「若目标已处于**本战法的**燃烧」就靠这条。
+			//    ⭐⭐ 余烬主技能那句「若目标已处于**本术式的**燃烧」就靠这条。
 			if (bWantsBaseOnly)
 			{
 				const FString HaveStr = Have.ToString();

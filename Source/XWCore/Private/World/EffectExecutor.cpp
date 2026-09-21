@@ -455,7 +455,7 @@ namespace
 			// --- ⭐⭐⭐ 常驻修正在这里参与（R29，🔗 H-68）---
 			//
 			//   ⚠️⚠️ 在这之前，七个 `Modify*` 动词挂上了实例**但没人读** ——
-			//      ⭐ 症状是「战法发动了、日志也有，但数字没变」。
+			//      ⭐ 症状是「术式发动了、日志也有，但数字没变」。
 			//   ⚠️ 造成侧与受到侧**分开乘**（参照 §2-7 点名两者不能合并）。
 			const EDamageFilter Kind = (Op.Flags & EOpFlags::IsStrategy)
 				? EDamageFilter::Strategy : EDamageFilter::Physical;
@@ -667,7 +667,7 @@ namespace
 		case EEffectVerb::Recast:
 		{
 			// ⚠️⚠️ **禁同名**（用户 2026-09-20 定）——
-			//    ⭐ 原文「除自身外」指的是**这一次施法的人**，不是这条战法；
+			//    ⭐ 原文「除自身外」指的是**这一次施法的人**，不是这条术式；
 			//       两个门之钥对打时 A 能选中 B 的同名主技能，B 那条再选回 A，
 			//    ⭐⭐ **无限递归**。所以按名字排。
 			if (!Ctx.CastSkill || Ctx.ActiveSkillPool.Num() == 0)

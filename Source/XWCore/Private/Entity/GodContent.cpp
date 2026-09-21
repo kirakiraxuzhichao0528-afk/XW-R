@@ -217,7 +217,7 @@ const TArray<FPathwayDef>& GetPathways()
 	//    ⭐ 规格（品质 / 类型 / 距离 / 目标群体 / 发动几率）逐条核对过
 	//       `docs/进行中/系统重构/参照数据/率土战法库.json`，全部 S 级。
 	//    ⚠️ 三处硬冲突已按本作规则改掉（士气 / 大营 / 概率 >100%），
-	//       ⭐ 每一处都在下面那条战法的注释里写了。
+	//       ⭐ 每一处都在下面那条术式的注释里写了。
 	//
 	// ⚠️ `XWWorld.cpp` 里那个「途径表出现 `Path.Yog` 就跳过」的挡**必须留着** ——
 	//    ⭐⭐ 犹格是玩家自己，在下面单独造；不挡就会凭空多出第二个，
@@ -228,7 +228,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 		TArray<FPathwayDef> Out;
 
-		// --- ⭐ 造一条战法 ---------------------------------------------------
+		// --- ⭐ 造一条术式 ---------------------------------------------------
 		auto Skill = [](const TCHAR* Id, const TCHAR* Name, ESkillType Type,
 			int32 Range, ETargetGroup Target, float Probability,
 			EScalingAttribute Scaling, const TCHAR* Effect) -> FSkillDef
@@ -334,22 +334,22 @@ const TArray<FPathwayDef>& GetPathways()
 			//    目标「自己」/ 发动 30%→65%，⚠️ 全文无括注 —— **它不产生数值，只转发**。
 			//
 			// ⚠️⚠️ **禁同名**（用户 2026-09-20 定）：原文「除自身外」指的是
-			//    **这一次施法的人**，不是这条战法 —— ⭐⭐ 两个门之钥对打时
+			//    **这一次施法的人**，不是这条术式 —— ⭐⭐ 两个门之钥对打时
 			//    A 能选中 B 的同名主技能，B 那条再选回 A，**无限递归**。
 			//    ⚠️ `FBattleEffects::MaxDispatchDepth` 拦得住崩溃，**但那是程序兜底不是规则**。
 			//
 			// ⏳ 「跳过全部准备回合」现在**无物可跳**（🔗 H-58）。
-			//    ⭐ 用户：「之后会有啊战法库里很多」——**留着**。
+			//    ⭐ 用户：「之后会有啊术式库里很多」——**留着**。
 			D.SignatureSkill = Skill(
 				TEXT("Skill.Yog.Signature"), TEXT("无锁之门·汝之所持即吾所持"),
 				ESkillType::Active, 5, ETargetGroup::Self, 0.65f,
 				EScalingAttribute::None,
-				TEXT("使自身随机发动「除自身外的敌我全体所有主动战法」中的 1 个，"
-					 "跳过全部准备回合。⚠️ 不能选中与本战法同名的战法。"
+				TEXT("使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，"
+					 "跳过全部准备回合。⚠️ 不能选中与本术式同名的术式。"
 					 "【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备"));
 
 			// ⭐ 翻成指令（阶段 7b-3）。⚠️ 与上面的 `Effect` 原文**并排读**。
-			//    ⚠️⚠️ 池名 `RandomActiveOnField` **按定义就排除同名战法** ——
+			//    ⚠️⚠️ 池名 `RandomActiveOnField` **按定义就排除同名术式** ——
 			//       ⭐ 这是用户 2026-09-20 定的「禁同名」规则，不是实现细节。
 			D.SignatureSkill.Ops = {
 				Recast(EOpTarget::Self, TEXT("RandomActiveOnField"), EOpFlags::IgnoreRange),
@@ -363,7 +363,7 @@ const TArray<FPathwayDef>& GetPathways()
 				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
 				TEXT("本场战斗中，使敌军全体力量、耐力、智力、敏捷各降低 15%（受智力影响）；"
-					 "并使我军全体主动战法距离 +1"));
+					 "并使我军全体主动术式距离 +1"));
 
 			D.Domain.Ops = {
 				Flag(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("四维"), -0.15f),
@@ -404,7 +404,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.MythicForm.Name = TEXT("万门之相");
 			D.MythicForm.Effect = TEXT(
-				"展开期间：自身攻击距离与战法距离视为全场，且每回合额外行动一次；"
+				"展开期间：自身攻击距离与术式距离视为全场，且每回合额外行动一次；"
 				"敌军全体攻击距离 -1、四维 -12%");
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
@@ -470,7 +470,7 @@ const TArray<FPathwayDef>& GetPathways()
 				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
 				TEXT("战斗中，使敌军全体智力降低 6%，此效果每回合叠加一次；"
-					 "并在前 3 回合使敌军群体陷入犹豫状态，无法发动主动战法"));
+					 "并在前 3 回合使敌军群体陷入犹豫状态，无法发动主动术式"));
 
 			D.Domain.Ops = {
 				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("智力"), -0.06f),
@@ -586,7 +586,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.SaintMutation.Name = TEXT("复诵之口");
 			D.SaintMutation.Entries[0] = Entry(TEXT("亢厉"),
-				TEXT("主动及追击主战法伤害提高 10%"));
+				TEXT("主动及追击主术式伤害提高 10%"));
 			D.SaintMutation.Entries[1] = Entry(TEXT("骁锐"), TEXT("力量属性提高 20%"));
 			D.SaintMutation.Entries[2] = Entry(TEXT("不可名状"),
 				TEXT("自身造成伤害后使目标叠 1 层【印】；每层使其受到的所有伤害 +3%，"
@@ -856,7 +856,7 @@ const TArray<FPathwayDef>& GetPathways()
 				ESkillType::Pursuit, 0, ETargetGroup::AttackTarget, 1.00f,
 				EScalingAttribute::Intelligence,
 				TEXT("普通攻击后，使攻击目标陷入燃烧（伤害率 150%，受智力影响），持续 2 回合；"
-					 "若目标已处于本战法的燃烧状态，则立即引爆其剩余燃烧伤害，"
+					 "若目标已处于本术式的燃烧状态，则立即引爆其剩余燃烧伤害，"
 					 "并使其与相邻的敌军陷入燃烧（伤害率 270%，受智力影响），持续 1 回合"));
 
 			// ⭐ 「若目标**未**燃烧 → 点燃；**已**燃烧 → 引爆并烧到相邻」
@@ -1104,7 +1104,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.SaintMutation.Name = TEXT("新鳞");
 			D.SaintMutation.Entries[0] = Entry(TEXT("不移"), TEXT("受所有伤害降低 10%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("坚忍"), TEXT("受到的主动战法伤害降低 15%"));
+			D.SaintMutation.Entries[1] = Entry(TEXT("坚忍"), TEXT("受到的主动术式伤害降低 15%"));
 			D.SaintMutation.Entries[2] = Entry(TEXT("蜕"),
 				TEXT("每场战斗首次兵力降至上限 30% 以下时，立即移除全部有害效果"
 					 "并恢复上限 25% 的兵力（每场一次）"));
@@ -1168,7 +1168,7 @@ const TArray<FPathwayDef>& GetPathways()
 				EScalingAttribute::Intelligence,
 				TEXT("使敌军群体进行攻击和策略攻击的伤害降低 30%（受智力影响），"
 					 "并陷入恐慌（伤害率 143%，受智力影响）；"
-					 "每当其试图发动追击战法，将额外受到妖术诅咒（伤害率 133%，受智力影响），持续 2 回合；"
+					 "每当其试图发动追击术式，将额外受到妖术诅咒（伤害率 133%，受智力影响），持续 2 回合；"
 					 "每次发动后自身造成的策略攻击伤害提升 5%（受智力影响），可叠加至战斗结束"));
 
 			// ⭐ 第三条监听 `PursuitAttempted` —— ⚠️ 「**试图**发动追击」，
@@ -1273,7 +1273,7 @@ const TArray<FPathwayDef>& GetPathways()
 		//
 		//   ⚠️⚠️ 故意用 `checkf` 而不是“跳过这条继续” ——
 		//      ⭐ 跟 H-13 定的「加载失败**硬失败不回退**」是同一条规矩：
-		//      ⭐⭐ 一条配错的战法悷悄悄不生效，比当场炸难查得多。
+		//      ⭐⭐ 一条配错的术式悷悄悄不生效，比当场炸难查得多。
 		for (const FPathwayDef& Def : Out)
 		{
 			FString Why;
@@ -1303,7 +1303,7 @@ const TArray<FPathwayDef>& GetPathways()
 			// --- ⭐⭐⭐ 第二道：状态名**必须在状态定义表里** ---
 			//
 			//   ⚠️⚠️ 这一道挡的是「**随手编一个同义词**」那类错误 ——
-			//      ⭐ 编译不报错、逻辑也不报错，⚠️ 症状是两条战法各写各的名字，
+			//      ⭐ 编译不报错、逻辑也不报错，⚠️ 症状是两条术式各写各的名字，
 			//         永远对不上。⭐⭐ 建表当场就逮到一个（`无法普攻` → `怯战`）。
 			auto CheckTags = [&](const TArray<FEffectOp>& Ops, const TCHAR* Where)
 			{

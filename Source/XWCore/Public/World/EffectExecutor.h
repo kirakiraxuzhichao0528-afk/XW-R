@@ -113,7 +113,7 @@ struct FEffectContext
 	/** ⭐ 谁在施法 */
 	FPersonHandle Caster;
 
-	/** ⭐ 本次普攻打的是谁（追击战法的 `AttackTarget` 读它） */
+	/** ⭐ 本次普攻打的是谁（追击术式的 `AttackTarget` 读它） */
 	FPersonHandle AttackTarget;
 
 	// --- ⭐⭐ 触发器专用：**是谁打了谁** ---
@@ -136,14 +136,14 @@ struct FEffectContext
 	// --- ⭐⭐ 2026-09-20（R29）补的四样，专门为了接上那三个动词与两个条件 ---
 
 	/**
-	 * ⭐ 场上**所有主动战法** —— `Recast` 的随机池（🔗 门之钥主技能靠它）。
+	 * ⭐ 场上**所有主动术式** —— `Recast` 的随机池（🔗 门之钥主技能靠它）。
 	 *
 	 * ⚠️⚠️ 池子里**含施法者自己那条** —— ⭐ 排同名是在 `Recast` 里做的，
-	 *    因为用户定的规则是「不能选中与**本战法**同名的」，不是「不能选自己」。
+	 *    因为用户定的规则是「不能选中与**本术式**同名的」，不是「不能选自己」。
 	 */
 	TArray<const struct FSkillDef*> ActiveSkillPool;
 
-	/** ⭐ 发动一条战法 —— ⚠️ 由 `Battle.cpp` 塞进来（执行器不认识战法发动层） */
+	/** ⭐ 发动一条术式 —— ⚠️ 由 `Battle.cpp` 塞进来（执行器不认识术式发动层） */
 	TFunction<FRunReport(const struct FSkillDef&, const FEffectContext&)> CastSkill;
 
 	/** ⭐ 谁欠几次额外行动 —— ⚠️ 主循环消费它 */

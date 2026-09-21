@@ -825,13 +825,13 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 /**
  * ⚠️⚠️ 这条测试存在的唯一理由：R27 把执行器接上之后，
  *    观测读数**和接之前一模一样**（16 下挥击 / 1 人倒下）——
- *    ⭐ 因为测试里的人全是**没有任何战法的凡人**，执行器跑了 **0 条 op**。
+ *    ⭐ 因为测试里的人全是**没有任何术式的凡人**，执行器跑了 **0 条 op**。
  *
- * ⭐⭐ 所以这里**临时给他们装上战法**（用户 2026-09-20：
+ * ⭐⭐ 所以这里**临时给他们装上术式**（用户 2026-09-20：
  *    「顺便可以**临时**给他们装一下副技能」），⚠️ 然后看：
  *
  * ```
- * ① 战法真的发动了吗            →  SkillReport.Executed > 0
+ * ① 术式真的发动了吗            →  SkillReport.Executed > 0
  * ② 还有多少动词没接线          →  SkillReport.NotWired（⚠️ 允许非零，但要看得见）
  * ③ 同种子跑两遍结果一样吗      →  ⭐⭐ 执行器不能破坏确定性
  * ```
@@ -921,7 +921,7 @@ bool FXWCoreEffectExecutionTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("★★ 两边都要真的收到人（%d / %d）"),
 		CountA, CountB), CountA >= 2 && CountA == CountB);
 
-	TestTrue(FString::Printf(TEXT("★★ 得**真的装上战法**（装了 %d 人）"),
+	TestTrue(FString::Printf(TEXT("★★ 得**真的装上术式**（装了 %d 人）"),
 		EquippedA), EquippedA > 0);
 
 	TestTrue(TEXT("★★ 这仗得真的打起来"), First.bResolved);
@@ -933,9 +933,9 @@ bool FXWCoreEffectExecutionTest::RunTest(const FString& Parameters)
 		TEXT("〔观测〕装备了 %d 人，逐个指派了不同途径（覆盖 %d 条里的前 %d 条）"),
 		EquippedA, XWPantheonContent::GetPathways().Num(), EquippedA));
 
-	// --- ⭐⭐ ① 战法真的跑了吗 ---
+	// --- ⭐⭐ ① 术式真的跑了吗 ---
 	//
-	//   ⚠️ 这一条红了，说明「装了战法但一条 op 都没执行」——
+	//   ⚠️ 这一条红了，说明「装了术式但一条 op 都没执行」——
 	//      ⭐ 那正是 R27 结束时的状态。
 	TestTrue(FString::Printf(
 		TEXT("★★★ 执行器得**真的执行过**（Executed = %d）"),
@@ -964,7 +964,7 @@ bool FXWCoreEffectExecutionTest::RunTest(const FString& Parameters)
 		Second.Blows.Num(), First.Blows.Num());
 
 	TestTrue(FString::Printf(
-		TEXT("★★★ 同种子：战法伤害一致（%.2f / %.2f）"),
+		TEXT("★★★ 同种子：术式伤害一致（%.2f / %.2f）"),
 		First.SkillReport.TotalDamage, Second.SkillReport.TotalDamage),
 		FMath::IsNearlyEqual(First.SkillReport.TotalDamage,
 			Second.SkillReport.TotalDamage, 0.01f));

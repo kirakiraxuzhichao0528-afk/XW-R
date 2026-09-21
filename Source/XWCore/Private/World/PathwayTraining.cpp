@@ -42,7 +42,7 @@ int32 GrantSkillsForRank(FPersonHandle PersonHandle, ESequenceRank Rank,
 		Granting = &Def->Domain;   // ⚠️ 领域只有天使阶及以上才有
 	}
 
-	// ⚠️ 其余各级不发战法，⭐ 那是**合法的**，不是漏配：
+	// ⚠️ 其余各级不发术式，⭐ 那是**合法的**，不是漏配：
 	//    中/高阶长强度，圣徒长异化（占宝物位），准神长神话形态（占形态位）。
 	if (!Granting || !Granting->IsValid()) { return 0; }
 

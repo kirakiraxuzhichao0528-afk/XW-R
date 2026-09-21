@@ -107,10 +107,10 @@ struct FBattleResult
 	TArray<FPersonHandle> Downed;
 
 	/**
-	 * ⭐⭐ 这一仗里战法跑出来的账（2026-09-20 R28）。
+	 * ⭐⭐ 这一仗里术式跑出来的账（2026-09-20 R28）。
 	 *
 	 * ⚠️⚠️ `NotWired` 非零 = **有动词还没接线** ——
-	 *    ⭐ 不是 bug，但它让「战法发动了却没效果」**看得见**。
+	 *    ⭐ 不是 bug，但它让「术式发动了却没效果」**看得见**。
 	 */
 	FRunReport SkillReport;
 

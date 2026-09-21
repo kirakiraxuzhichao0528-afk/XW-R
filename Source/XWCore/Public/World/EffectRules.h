@@ -108,7 +108,7 @@ enum class ESourceRelation : uint8
  * ```
  * 效果类别是否相同          →  Category
  * 是否同一来源              →  SourceRelation
- * 来源战法类型是否相关      →  SourceSkillType
+ * 来源术式类型是否相关      →  SourceSkillType
  * 作用于造成还是受到伤害    →  Direction
  * 作用于普攻、主动还是全部  →  Filter
  * 是否明确标注可叠加        →  StackGroup（空 = 没标注）

@@ -55,10 +55,10 @@ const TArray<FStatusDef>& GetAll()
 		//   ⭐⭐ 这六个里**只有五个**被洞察免疫 —— ⚠️ 围困**不在**免疫集合里。
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("犹豫"), EStatusKind::Control,
-				TEXT("无法发动主动战法"), TEXT("主动战法资格检查"), /*bInUse*/ true));
+				TEXT("无法发动主动术式"), TEXT("主动术式资格检查"), /*bInUse*/ true));
 			S.RestrictedRight = TEXT("NoActive");
 			S.bWardedByInsight = true;
-			// ⚠️ 参照：不直接禁普攻；⏳ 准备中的战法怎么处理**需单独验证**
+			// ⚠️ 参照：不直接禁普攻；⏳ 准备中的术式怎么处理**需单独验证**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("怯战"), EStatusKind::Control,
@@ -66,7 +66,7 @@ const TArray<FStatusDef>& GetAll()
 			S.RestrictedRight = TEXT("NoBasicAttack");
 			S.bWardedByInsight = true;
 			// ⭐ 普攻不发生 → **间接**阻断依赖普攻的追击
-			//    ⚠️ 不是去禁用他的追击战法（参照 §3-八）
+			//    ⚠️ 不是去禁用他的追击术式（参照 §3-八）
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("混乱"), EStatusKind::Control,
@@ -109,8 +109,8 @@ const TArray<FStatusDef>& GetAll()
 			//    ⭐ 所以触发节点写在 op 上，不在这儿。
 		}
 		T.Add(Make(TEXT("恐慌"), EStatusKind::DamageState,
-			TEXT("按战法规则持续损失兵力"), TEXT("状态伤害"), true));
-			// ⚠️⚠️ 参照：恐慌**不附带**禁止主动战法 —— ⭐ 它不是控制类
+			TEXT("按术式规则持续损失兵力"), TEXT("状态伤害"), true));
+			// ⚠️⚠️ 参照：恐慌**不附带**禁止主动术式 —— ⭐ 它不是控制类
 
 		T.Add(Make(TEXT("燃烧"), EStatusKind::DamageState,
 			TEXT("持续的火焰相关伤害状态"), TEXT("状态伤害"), true));
@@ -118,7 +118,7 @@ const TArray<FStatusDef>& GetAll()
 
 		T.Add(Make(TEXT("妖术"), EStatusKind::DamageState,
 			TEXT("诅咒类伤害状态"), TEXT("状态伤害"), true));
-			// ⚠️⚠️ 参照点名：必须与**名叫「妖术」的战法**分开，别共享 ID
+			// ⚠️⚠️ 参照点名：必须与**名叫「妖术」的术式**分开，别共享 ID
 
 		T.Add(Make(TEXT("火攻"), EStatusKind::DamageTag,
 			TEXT("火焰相关的攻击 / 伤害描述"), TEXT("伤害标签，非状态"), false));
@@ -150,7 +150,7 @@ const TArray<FStatusDef>& GetAll()
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("反击"), EStatusKind::ActionOutput,
 				TEXT("受规定攻击后反击攻击者"), TEXT("受击触发器"), false));
 			S.bBeneficial = true;
-			// ⚠️ 参照：触发范围读战法，**别默认「受到任何伤害」**
+			// ⚠️ 参照：触发范围读术式，**别默认「受到任何伤害」**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("援护"), EStatusKind::ActionOutput,
@@ -198,7 +198,7 @@ const TArray<FStatusDef>& GetAll()
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("攻心"), EStatusKind::Recovery,
 				TEXT("按造成的伤害恢复兵力"), TEXT("伤害监听 + 恢复"), false));
 			S.bBeneficial = true;
-			// ⚠️⚠️ 参照点名：必须与**名叫「攻心」的追击战法**分开，别共享 ID
+			// ⚠️⚠️ 参照点名：必须与**名叫「攻心」的追击术式**分开，别共享 ID
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("镇静"), EStatusKind::Recovery,
@@ -219,7 +219,7 @@ const TArray<FStatusDef>& GetAll()
 		// =================================================================
 		//
 		//   ⚠️ 这三条**不是数值也不是伤害，是规则改变** ——
-		//      ⭐ 战法侧只贴一个标记，规则写在这儿。
+		//      ⭐ 术式侧只贴一个标记，规则写在这儿。
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("标记.被洞见"), EStatusKind::Marker,
 				TEXT("我方对它的首次攻击无视规避"),
@@ -301,7 +301,7 @@ bool IsWardedByInsight(FName Tag)
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 校验：战法里用到的状态名**必须在表里**
+// ⭐⭐ 校验：术式里用到的状态名**必须在表里**
 // ---------------------------------------------------------------------------
 namespace
 {

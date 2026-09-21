@@ -144,7 +144,7 @@ const TArray<FConflictRule>& GetConflictRules()
 				"意味着控制链一旦起手就再也断不了");
 		}
 
-		// --- ④ 次数型拦截（规避 / 避锐）→ 叠层，⚠️ 但**上限由战法给** -------
+		// --- ④ 次数型拦截（规避 / 避锐）→ 叠层，⚠️ 但**上限由术式给** -------
 		{
 			FConflictRule& Rule = R.AddDefaulted_GetRef();
 			Rule.Incoming = OfCategory(EEffectCategory::Interceptor);
@@ -163,7 +163,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Incoming.SourceRelation = ESourceRelation::DifferentOnly;
 			Rule.Resolution = EStackPolicy::Independent;
 			Rule.Why = TEXT("⭐⭐ 这一条是「余烬主技能」能成立的前提：它要判"
-				"「目标已处于**本战法的**燃烧」—— ⚠️ 合并之后就分不出是谁点的火了。"
+				"「目标已处于**本术式的**燃烧」—— ⚠️ 合并之后就分不出是谁点的火了。"
 				"⭐ 参照 §3-三：**不能只按状态名称保存一份数据**");
 		}
 

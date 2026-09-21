@@ -176,7 +176,7 @@ float ComputeAttackDamage(const FCombatStats& Attacker, const FCombatStats& Defe
 float GetAttributeScale(const FAttributes& Caster, EScalingAttribute Scaling,
 	const FCombatParams& Params)
 {
-	// ⭐ 不产生数值的战法（如「无锁之门」只转发）—— ⚠️ 不是「没加成」，是「不适用」
+	// ⭐ 不产生数值的术式（如「无锁之门」只转发）—— ⚠️ 不是「没加成」，是「不适用」
 	if (Scaling == EScalingAttribute::None) { return 1.0f; }
 
 	const float Value = Caster.Get(ToAttribute(Scaling));

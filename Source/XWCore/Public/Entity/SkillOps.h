@@ -10,17 +10,17 @@
  * ⭐⭐⭐ 效果指令表（2026-09-20，阶段 7b-3）
  * ============================================================================
  *
- * ⭐ 一条战法 = **一串 `FEffectOp`**。用户 2026-09-20 在三个表示法里选了
- *    **甲 · 指令表**（另两个是「参数化模板」与「一条战法一个 C++ 函数」）。
+ * ⭐ 一条术式 = **一串 `FEffectOp`**。用户 2026-09-20 在三个表示法里选了
+ *    **甲 · 指令表**（另两个是「参数化模板」与「一条术式一个 C++ 函数」）。
  *
  * ⚠️⚠️ **为什么不是那两个**：
  *   - 参数化模板：18 条底子里至少 5 条塞不进任何一个干净的模板；
- *   - 一战法一函数：⭐⭐ 与表驱动（🔗 H-63）**直接冲突** ——
+ *   - 一术式一函数：⭐⭐ 与表驱动（🔗 H-63）**直接冲突** ——
  *     途径表搬进 JSON 之后效果还留在代码里，「不写死在代码里」就只做了一半。
  *
  * 【⚠️ 这些表**不是拍出来的**】
  *
- *   ⭐ 每一项都是把 **18 条战法（9 主技能 + 9 领域）逐条翻到 op 级**
+ *   ⭐ 每一项都是把 **18 条术式（9 主技能 + 9 领域）逐条翻到 op 级**
  *      逼出来的，⚠️ 翻译过程与九个缺口记在
  *      `docs/进行中/系统重构/效果指令表.md` §7 / §8。
  *   ⭐⭐ 另有四项是**回头读**
@@ -49,7 +49,7 @@ enum class ESkillType : uint8
 XWCORE_API const TCHAR* GetSkillTypeName(ESkillType Type);
 
 
-/** ⭐ 战法打谁 */
+/** ⭐ 术式打谁 */
 enum class ETargetGroup : uint8
 {
 	Self = 0,      // 自己
@@ -73,7 +73,7 @@ XWCORE_API const TCHAR* GetTargetGroupName(ETargetGroup Group);
  *     ModifyMorale / GrantExtraBasicAttack / RepeatSkill / RegisterTrigger`
  *
  * ⚠️ 本作**去掉 `ModifyMorale`** —— 没有士气（六条自觉分岔之一）。
- * ⭐ 另外拆开/补上七个，每一个都有战法点名要它（见括号）。
+ * ⭐ 另外拆开/补上七个，每一个都有术式点名要它（见括号）。
  */
 enum class EEffectVerb : uint8
 {
@@ -141,13 +141,13 @@ enum class EEffectVerb : uint8
 	 */
 	IgnoreAttribute,
 
-	/** 改攻击距离 / 战法距离（`Tag` 区分） */
+	/** 改攻击距离 / 术式距离（`Tag` 区分） */
 	ModifyRange,
 
 	/** 额外行动 / 额外普攻 / 连击 */
 	ExtraAction,
 
-	/** ⭐ 再次发动（本战法 / 指定战法 / 场上随机一条） */
+	/** ⭐ 再次发动（本术式 / 指定术式 / 场上随机一条） */
 	Recast,
 
 	/**
@@ -170,7 +170,7 @@ XWCORE_API const TCHAR* GetEffectVerbName(EEffectVerb Verb);
 // ⭐ 目标（13 个）
 // ---------------------------------------------------------------------------
 /**
- * ⭐ 前六个与 `ETargetGroup` 一一对应（战法自己的目标群体），
+ * ⭐ 前六个与 `ETargetGroup` 一一对应（术式自己的目标群体），
  *    ⚠️ 后七个是 op 级的**选择器** —— 参照 §4：
  *    「用目标筛选器，不要只存『打两个人』」。
  */
@@ -182,7 +182,7 @@ enum class EOpTarget : uint8
 	EnemySingle,
 	EnemyGroup,
 
-	/** ⭐ 本次普攻打的那个人（追击战法用） */
+	/** ⭐ 本次普攻打的那个人（追击术式用） */
 	AttackTarget,
 
 	/** ⭐ 触发目标的**相邻位**（回声不绝、余烬主技能） */
@@ -316,7 +316,7 @@ enum class EValueGrowth : uint8
 {
 	None = 0,
 
-	/** ⭐ 每次**发动本战法**（潮汐主 +30% / 石瞳主 +5%） */
+	/** ⭐ 每次**发动本术式**（潮汐主 +30% / 石瞳主 +5%） */
 	PerCast,
 
 	/** 每回合（无醒之梦 / 回声不绝 / 石化之相） */
@@ -383,7 +383,7 @@ enum class EModifierLayer : uint8
 /**
  * ⚠️ 修正类 op 要说明它**修哪一种伤害** ——
  *    ⭐ 落在代码里的异化词条已经在用了：
- *    「强韧 · 受到的**普通攻击**伤害降低」「坚忍 · 受到的**主动战法**伤害降低」
+ *    「强韧 · 受到的**普通攻击**伤害降低」「坚忍 · 受到的**主动术式**伤害降低」
  *    「不移 · 受**所有**伤害降低」。
  * ⚠️ 没有这个过滤器，三条会变成同一条。
  */
@@ -391,8 +391,8 @@ enum class EDamageFilter : uint8
 {
 	All = 0,          // 所有伤害
 	BasicAttack,      // 只认普通攻击
-	ActiveSkill,      // 只认主动战法
-	PursuitSkill,     // 只认追击战法
+	ActiveSkill,      // 只认主动术式
+	PursuitSkill,     // 只认追击术式
 	Physical,         // 只认攻击（物理）
 	Strategy,         // 只认策略
 	DamageOverTime,   // 只认持续伤害（燃烧 / 恐慌 / 妖术 / 火攻）
@@ -417,16 +417,16 @@ enum class EEffectDirection : uint8
  * ⚠️⚠️ 参照原文：
  *
  * > 「造成伤害后叠层」的可能计数单位：
- * >   一次战法 / 一次攻击 / 一个命中的目标 / 一段正数伤害 / 一次兵力减少
+ * >   一次术式 / 一次攻击 / 一个命中的目标 / 一段正数伤害 / 一次兵力减少
  * > ⚠️ 三目标两段伤害 = **六个伤害事件**，⭐ 但不一定产生六次叠层。
  *
- * ⭐⭐ 所以「触发了几次」**不是一个自明的量** —— 必须由战法自己说。
+ * ⭐⭐ 所以「触发了几次」**不是一个自明的量** —— 必须由术式自己说。
  */
 enum class ETriggerCountUnit : uint8
 {
 	PerDamageEvent = 0,  // 每一段伤害
 	PerHitTarget,        // 每个命中的目标
-	PerSkillCast,        // 每次战法
+	PerSkillCast,        // 每次术式
 	PerAction,           // 每次行动
 	PerRound,            // 每回合
 
@@ -495,7 +495,7 @@ namespace EOpFlags
 // ⭐⭐⭐ 一条指令
 // ---------------------------------------------------------------------------
 /**
- * ⚠️ 字段不少（18 个），⭐ 但**每一个上面都有至少一条战法点名要它** ——
+ * ⚠️ 字段不少（18 个），⭐ 但**每一个上面都有至少一条术式点名要它** ——
  *    没有一个是「以后可能用得上」加的。缺口与出处见
  *    `docs/进行中/系统重构/效果指令表.md` §8。
  */
@@ -536,11 +536,11 @@ struct FEffectOp
 	FName Tag;
 
 	/**
-	 * ⭐ **本战法叫什么** —— ⚠️⚠️ 只有 `Recast` 用，用来**排同名**。
+	 * ⭐ **本术式叫什么** —— ⚠️⚠️ 只有 `Recast` 用，用来**排同名**。
 	 *
-	 * ⭐⭐ 用户 2026-09-20 定的那条规则：「不能选中与**本战法**同名的战法」。
+	 * ⭐⭐ 用户 2026-09-20 定的那条规则：「不能选中与**本术式**同名的术式」。
 	 * ⚠️ 不排的话，两个门之钥对打会 A 选 B、B 又选回 A —— **无限递归**。
-	 * ⏳ 由战法发动层在 `CastSkill` 里填。
+	 * ⏳ 由术式发动层在 `CastSkill` 里填。
 	 */
 	FString SourceSkillName;
 
@@ -580,7 +580,7 @@ XWCORE_API bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 // ---------------------------------------------------------------------------
 /**
  * ⚠️ 不加这一组的话，`GodContent.cpp` 里每条 op 要写六七行赋值 ——
- *    ⭐⭐ 而那会让「战法原文」与「翻译结果」**没法并排看**，
+ *    ⭐⭐ 而那会让「术式原文」与「翻译结果」**没法并排看**，
  *    而并排看正是 `FSkillDef::Effect` 原文保留下来的全部理由。
  */
 namespace XWOps
@@ -717,7 +717,7 @@ inline FEffectOp IgnoreAttribute(EOpTarget Target, const TCHAR* Attr, float Rati
 	return O;
 }
 
-/** `Which`：`AttackRange` 攻击距离 / `SkillRange` 战法距离 */
+/** `Which`：`AttackRange` 攻击距离 / `SkillRange` 术式距离 */
 inline FEffectOp ModifyRange(EOpTarget Target, int32 Delta, const TCHAR* Which)
 {
 	FEffectOp O;
@@ -740,7 +740,7 @@ inline FEffectOp ExtraAction(EOpTarget Target, int32 Times, const TCHAR* Kind)
 	return O;
 }
 
-/** `Pool`：`Self` 本战法 / `RandomActiveOnField` 场上随机一条主动战法 */
+/** `Pool`：`Self` 本术式 / `RandomActiveOnField` 场上随机一条主动术式 */
 inline FEffectOp Recast(EOpTarget Target, const TCHAR* Pool,
 	uint16 Flags = EOpFlags::None)
 {

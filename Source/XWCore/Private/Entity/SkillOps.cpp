@@ -147,7 +147,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			//   ⚠️⚠️ 这一条是**规则**不是优化：允许嵌套的话，
 			//      「伤害 → 追加伤害 → 再次触发自身」会变成无限循环，
 			//      ⭐ 而那时结果取决于「递归到第几层被切断」——
-			//      ⭐⭐ 那不该是一条战法的行为。
+			//      ⭐⭐ 那不该是一条术式的行为。
 			for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
 			{
 				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger)
