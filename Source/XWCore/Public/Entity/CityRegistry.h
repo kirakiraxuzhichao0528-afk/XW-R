@@ -60,6 +60,16 @@ public:
 	 *
 	 * 条件：陆地、非山脉、非湖、无主、且与已有城市的距离达标。
 	 */
+	/**
+	 * ⭐ 这一格**临淡水**吗 —— 临河，或邻格有湖（XY-7 从 `FoundCity` 里抽出来共用）。
+	 *
+	 * ⚠️ **不认绿洲**（文明6 是认的）—— ⭐ 这是抽出前就有的行为，原样保留，本步不改。
+	 */
+	static bool HasFreshWaterAt(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid);
+
+	/** ⭐ 这一格**临海**吗 —— 邻格有海岸（⚠️ 只认 `Coast`，原样保留） */
+	static bool IsCoastalAt(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid);
+
 	bool IsValidCitySite(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 		const FCityFoundingParams& Params) const;
 

@@ -1142,7 +1142,8 @@ public:
 	// ⭐⭐ 10（2026-09-21，BD-7）：**神性溢出整套删除**。`FPerson` 去掉
 	//    `DivinityStrain`（布局变化），⚠️⚠️ 且规则指纹里少混了一项
 	//    `FDivinityOverflowParams` —— ⭐ 指纹变了，旧档本来就读不了。
-	static constexpr int32 SaveStateVersion = 10;
+	// ⭐⭐ 11（2026-09-21，XY-7）：`FPerson` 加 `FounderSite`（开国者选好的城址）。
+	static constexpr int32 SaveStateVersion = 11;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

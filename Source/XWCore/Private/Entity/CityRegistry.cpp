@@ -60,6 +60,43 @@ FCityHandle FCityRegistry::GetCityOf(FPersonHandle Person) const
 
 // --- 建城 -------------------------------------------------------------------
 
+bool FCityRegistry::HasFreshWaterAt(int32 TileIndex, const FWorldMap& Map,
+	const FHexGrid& Grid)
+{
+	if (!Grid.IsValidIndex(TileIndex)) { return false; }
+	if (Map.GetTile(TileIndex).IsAdjacentToRiver()) { return true; }
+
+	TArray<int32> Neighbors;
+	Grid.GetNeighbors(TileIndex, Neighbors);
+	for (int32 NeighborIndex : Neighbors)
+	{
+		if (Grid.IsValidIndex(NeighborIndex)
+			&& Map.GetTile(NeighborIndex).Terrain == ETerrainType::Lake)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool FCityRegistry::IsCoastalAt(int32 TileIndex, const FWorldMap& Map,
+	const FHexGrid& Grid)
+{
+	if (!Grid.IsValidIndex(TileIndex)) { return false; }
+
+	TArray<int32> Neighbors;
+	Grid.GetNeighbors(TileIndex, Neighbors);
+	for (int32 NeighborIndex : Neighbors)
+	{
+		if (Grid.IsValidIndex(NeighborIndex)
+			&& Map.GetTile(NeighborIndex).Terrain == ETerrainType::Coast)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 bool FCityRegistry::IsValidCitySite(int32 TileIndex, const FWorldMap& Map,
 	const FHexGrid& Grid, const FCityFoundingParams& Params) const
 {
@@ -184,24 +221,10 @@ FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civili
 
 	City.Housing = Params.BaseHousing;
 	{
-		const FTile& Tile = Map.GetTile(TileIndex);
-		bool bFreshWater = Tile.IsAdjacentToRiver();
-		bool bCoastal = false;
-
-		TArray<int32> Neighbors;
-		Grid.GetNeighbors(TileIndex, Neighbors);
-		for (int32 NeighborIndex : Neighbors)
-		{
-			const FTile& Neighbor = Map.GetTile(NeighborIndex);
-			if (Neighbor.Terrain == ETerrainType::Lake)
-			{
-				bFreshWater = true;
-			}
-			if (Neighbor.Terrain == ETerrainType::Coast)
-			{
-				bCoastal = true;
-			}
-		}
+		// ⭐ XY-7：抽成共用函数 —— 开国者选址要用**同一套**判定，
+		//    ⚠️ 两处各写一份的话，迟早会出现「选址时算临淡水、建成了却没加住房」。
+		const bool bFreshWater = HasFreshWaterAt(TileIndex, Map, Grid);
+		const bool bCoastal = IsCoastalAt(TileIndex, Map, Grid);
 
 		// ⭐ 文明6 里这两条**不叠加**，是一张查找表：
 		//      无淡水不临海 → 2

@@ -1482,4 +1482,26 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 	return Out;
 }
 
+FString GetAncientCivilizationName(FName PathwayId)
+{
+	// ⭐ 按神话原典配（XY-8，2026-09-21 用户定稿）
+	static const TMap<FName, FString> Names = []()
+	{
+		TMap<FName, FString> Out;
+		Out.Add(TEXT("Path.Yog"),     TEXT("亚狄斯"));             // ⏳ 暂用 —— 原典里犹格没有固定居所
+		Out.Add(TEXT("Path.Slumber"), TEXT("拉莱耶"));             // 克苏鲁沉睡的海底之城（用户点名）
+		Out.Add(TEXT("Path.Yellow"),  TEXT("卡尔克萨"));           // 黄衣之王的城
+		Out.Add(TEXT("Path.Deep"),    TEXT("伊哈·恩斯雷"));        // 深潜者的海底之城
+		Out.Add(TEXT("Path.Wind"),    TEXT("波瑞亚"));             // 伊塔库亚行走的极北之地
+		Out.Add(TEXT("Path.Ember"),   TEXT("福马尔哈特"));         // 克图格亚居住的那颗星
+		Out.Add(TEXT("Path.Torpor"),  TEXT("恩盖伊"));             // 察陶古亚栖身的黑暗地窟
+		Out.Add(TEXT("Path.Scale"),   TEXT("瓦卢西亚"));           // 伊格：蛇人的古国
+		Out.Add(TEXT("Path.Gaze"),    TEXT("斯特雷戈伊卡瓦尔"));   // 格赫罗斯：供奉它的黑石之地
+		return Out;
+	}();
+
+	const FString* Found = Names.Find(PathwayId);
+	return Found ? *Found : FString();
+}
+
 } // namespace XWPantheonContent

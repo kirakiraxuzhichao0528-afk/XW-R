@@ -1026,6 +1026,21 @@ namespace XWPantheonContent
 
 	XWCORE_API const FPathwayDef* FindPathway(FName Id);
 
+	/**
+	 * ⭐⭐ 这位神的**神话古文明名**（XY-8，2026-09-21 用户定）。
+	 *
+	 * > 用户：「这个文明的名称可以建一个**神话古文明表**，最好是原本就和我们的
+	 * >   外神对应的，比如**克苏鲁和拉莱耶**」
+	 *
+	 * ⭐ 用户同时定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）。
+	 *
+	 * ⚠️ 犹格索托斯那一行「亚狄斯」是**暂用**（用户原话）—— ⭐ 原典里犹格没有固定居所。
+	 *
+	 * ⚠️⚠️ 表外的途径返回**空串** —— ⭐ 调用方据此退回占位名并**出声**，
+	 *    别在这里给个漂亮的默认名：那样新加的神会一直没人发现漏配了。
+	 */
+	XWCORE_API FString GetAncientCivilizationName(FName PathwayId);
+
 	/** ⭐ 设计好的相邻/拉远关系（固定，不随局变） */
 	XWCORE_API const TArray<FPantheonRelation>& GetRelations();
 

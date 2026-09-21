@@ -11095,3 +11095,49 @@ git show 99b2132:Source/XWCore/Private/World/Chronicle.cpp
 ### 接手建议
 
 - ⭐ 游荡的「随机」走 `SimulationStream`，⚠️ 从这一步起**所有旧读数都作废**，对比要用 XY-6 之后的新基线。
+
+---
+
+## 2026-09-21（Asia/Tokyo）· Claude · XY-7 + XY-8 落地（开国者选址建城 + 神话古文明名）
+
+### 用户目标
+
+确认 XY-7 方案；XY-8 一起做；首都与文明同名。
+
+### 实际改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `World/CivilizationBirth.{h,cpp}` | 新增 `ScoreCitySite` / `ChooseFounderSite` / `TickFounders`；⚠️ 删掉旧 4% 与无信仰之城两条路（`FoundFromFaithlessCity` / `FoundInWildland` / `FindWildlandSiteNearPeople` / `RecruitNearby`）及三个参数；加 `FounderSearchExtraRings` 与文明6 权重 `FSiteWeights` |
+| `Entity/CityRegistry.{h,cpp}` | 淡水 / 临海判定抽成 `HasFreshWaterAt` / `IsCoastalAt`（行为不变） |
+| `Entity/GodTypes.h` / `GodContent.cpp` | XY-8 古文明名表 |
+| `Entity/PersonTypes.h` | `FounderSite` |
+| `World/Wandering.{h,cpp}` | 开国者朝城址走 |
+| `World/XWWorld.h` | `SaveStateVersion` 10 → 11 |
+| `XW/Game/XWConsoleCommands.cpp` | 统计加「开国者在路上」 |
+| 文档 | XY 落地记录、决策记录十六 / 十七、挂起 **H-92 / H-93** |
+
+⭐ 删最小城距时发现**两个参数管同一件事**（建城 4、文明诞生 6），删掉 6，选址直接用建城的合法判定。
+
+### 验证结果
+
+| | 结果 |
+| --- | --- |
+| 编译 | ⭐ 绿（一次过） |
+| 测试 | ⭐ **21 / 21 全绿**（⚠️ 不覆盖真开局） |
+| 实机 300 回合 | ⭐ 4 个文明（福马尔哈特 / 瓦卢西亚 / 斯特雷戈伊卡瓦尔 / 波瑞亚）**全都建在各自神的呓语圈附近**；零条建城失败 / 城址失效 / 漏配名字；理性守恒 0.0000 |
+
+### ⚠️⚠️ 需要用户定的
+
+- **H-93 犹格索托斯再也不会有文明**：旧 4% 路径没了，而犹格从不降临、不发呓语。
+  ⚠️ 与 H-34、ADAM S6 冲突。
+- 达贡一个信徒都没有（投影格贴地图下边缘，圈里多是水）—— 不是 bug，先记着。
+
+### 未完成项
+
+- **XY-9**（信徒看见城 → 走过去 → 排队入城，优先于出生池）未做 —— 收尾有 36 个信徒在等它。
+- H-92（无主之城被占后卡死）挂起，不在本线追。
+
+### 接手建议
+
+- ⚠️ `FSiteWeights` 的数值是文明6 真值，⚠️ 但 `ScoreCitySite` 里每一项的**算法是本作自定的**，别当成文明6 的公式引用。

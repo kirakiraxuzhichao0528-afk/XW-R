@@ -465,6 +465,17 @@ struct FPerson
 	int32 WhisperTurns = 0;
 
 	/**
+	 * ⭐⭐ 他是**开国者**的话，选好的城址（XY-7，2026-09-21）。
+	 *
+	 * > 用户：「第一个产生信仰的角色，会在附近寻找一个合适的建城点建城，然后文明诞生」
+	 *
+	 * ⚠️ `INDEX_NONE` = 他不是开国者（绝大多数人）。
+	 * ⭐ 用户定「**走过去再建**」（照文明6 开拓者）—— 所以要记住城址，
+	 *    游荡那一步（`XWWandering`）据此让他朝这里走，到了才建。
+	 */
+	int32 FounderSite = INDEX_NONE;
+
+	/**
 	 * ⭐ 途径养成进度（M6.3-3）。在专家岗上每回合积累，
 	 * ⭐⭐ **特色区域涨得更快**（用户 2026-09-04：特色区域的作用是加速养成）。
 	 */
@@ -707,6 +718,7 @@ struct FPerson
 		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
 		Ar << Person.WhisperSource;
 		Ar << Person.WhisperTurns;
+		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
 		Ar << Person.PathwayProgress;
 		Ar << Person.bBathedInGrace;
 		Ar << Person.bMaddened;

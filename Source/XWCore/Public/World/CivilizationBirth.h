@@ -70,21 +70,69 @@ class FXWWorld;
 /** ⏳ 文明生灭的可调参数 —— 全是占位数值 */
 struct FCivBirthParams
 {
-	/**
-	 * ⏳ 每回合尝试诞生一个新文明的概率（占位）。
-	 *
-	 * ⚠️ 每回合**各试一次**，⭐ 而且只在**有无主之神**的时候才试。
-	 */
-	float ChancePerTurn = 0.04f;
+	// ⚠️⚠️ XY-7（2026-09-21）删掉了三个参数：
+	//    `ChancePerTurn`（每回合 4% 诞生）、`bAllowFaithlessCityBirth`（无信仰之城那条路）、
+	//    `MinDistanceFromExistingCity = 6`。
+	//    ⭐ 用户定：文明**只有**「呓语信徒 → 附近找合适的地方建城」这一条路。
+	//    ⭐ 最小城距改用建城本身那个 `FCityFoundingParams::MinDistanceBetweenCities = 4`
+	//       （用户定照抄文明6）—— ⚠️ 原先两个参数管同一件事、值还不一样（6 与 4）。
 
-	/** ⚠️ 无主之地建城时离已有城市至少多远 —— ⭐ 别贴脸生出来 */
-	int32 MinDistanceFromExistingCity = 6;
-
-	/** ⭐ 关掉「无主之地」这条路（⏳ 调试用） */
+	/** ⭐ 关掉「开国者建城」这条路（⏳ 调试用）—— ⚠️ 关掉之后世界上不会再诞生任何文明 */
 	bool bAllowWildlandBirth = true;
 
-	/** ⭐ 关掉「无信仰之城」这条路（⏳ 调试用） */
-	bool bAllowFaithlessCityBirth = true;
+	/**
+	 * ⭐⭐ 开国者在**呓语圈边缘往外几格**以内找城址（XY-7，用户定 4）。
+	 *
+	 * > 用户原话：「距离呓语圈的边缘格子 4 格以内就可以」
+	 *
+	 * ```
+	 * 搜索半径 = 呓语半径 4 + 这个数 4 = 离投影格 ≤ 8   →  217 格
+	 * ```
+	 *
+	 * ⚠️ 以**神的投影格**为中心，不以开国者为中心 —— ⭐ 城建在神的影子里。
+	 */
+	int32 FounderSearchExtraRings = 4;
+
+	/**
+	 * ⭐⭐ 城址打分的权重 —— **照抄文明6** `AiFavoredItems` 表的 `StandardSettlePlot`。
+	 *
+	 * ⚠️⚠️ **公开的只有权重，不是公式**（每一项怎么算在引擎 DLL 里）——
+	 *    ⭐ 所以每一项的**计算口径是本作自定的**，写在 `XWCivBirth::ScoreCitySite` 里。
+	 *    ⚠️ 别把那些口径当成「文明6 就是这么算的」去引用。
+	 *
+	 * ⭐ 没搬的：马/铁/硝石（本作资源内容不同）、死海（无此地貌）、
+	 *    异大陆与最近友城（⚠️ 都是给**扩张第二座城**用的，开国者没有「本国」）。
+	 */
+	struct FSiteWeights
+	{
+		// Total Yield（REGIONAL YIELD）—— 生产 2，其余 1（⚠️ 原表没有金币）
+		float RegionalProduction = 2.0f;
+		float RegionalFood = 1.0f;
+		float RegionalScience = 1.0f;
+		float RegionalCulture = 1.0f;
+		float RegionalFaith = 1.0f;
+
+		// Inner Ring Yield —— 食物 2、生产 2，其余 1
+		float InnerFood = 2.0f;
+		float InnerProduction = 2.0f;
+		float InnerScience = 1.0f;
+		float InnerCulture = 1.0f;
+		float InnerFaith = 1.0f;
+
+		float FreshWater = 20.0f;
+		float Coastal = 12.0f;
+		float NewResource = 4.0f;
+		float LuxuryResource = 2.0f;     // ⭐ 本作的「安抚物」
+		float StrategicResource = 2.0f;  // ⭐ 本作的「神性载体材料」
+		float Ice = -3.0f;
+
+		/** ⏳ 本作自定：「区域」= 半径 3（= 城市工作范围 37 格） */
+		int32 RegionalRadius = 3;
+		/** ⏳ 本作自定：「内环」= 半径 1（7 格） */
+		int32 InnerRadius = 1;
+	};
+
+	FSiteWeights SiteWeights;
 
 	// --- ⭐⭐ 人类涌现（M6.6-R4）------------------------------------------
 
@@ -227,23 +275,53 @@ namespace XWCivBirth
 
 	// --- ⭐ 生 -------------------------------------------------------------
 
-	/**
-	 * ⭐⭐ **无信仰之城信奉一位无主之神** → 新文明。
-	 *
-	 * ⚠️ **收编原住民**，不是另生一批 —— ⭐ 按新界定，神死的时候人是活着的。
-	 */
-	XWCORE_API bool FoundFromFaithlessCity(FCityHandle City, FGodHandle God,
-		FXWWorld& World, FCivBirthResult& OutResult);
+	// ⚠️⚠️ XY-7（2026-09-21）删掉了 `FoundFromFaithlessCity` 与 `FoundInWildland`。
+	//    ⭐ 用户定：文明**只有**「呓语信徒 → 附近找合适的地方建城」这一条路。
 
 	/**
-	 * ⭐ **无主之地**上诞生一个新文明。
+	 * ⭐⭐ 给一个城址打分（XY-7）。条目与权重照抄文明6，⚠️ **计算口径本作自定**：
 	 *
-	 * ⚠️⚠️ **收编已有的无归属的人**，不新生 ——
-	 *    ⭐ 新生要额外从理性池取，而这些人本来就带着理性；
-	 *    ⭐⭐ 而且这正是真开局的主线：亚当生人 → 外神到达 → 这批人信它 → 第一个文明。
+	 * ```
+	 * 区域产出   半径 3 内逐格基础产出 × 权重之和
+	 * 内环产出   半径 1 内同上（⚠️ 与区域那一项**重复计入**内环，是有意的 —— 两项在原表里就是分开的）
+	 * 淡水       临河或邻湖（与建城加住房同一个判定）
+	 * 临海       邻格有海岸（同上）
+	 * 新资源     半径 3 内**未被任何城占有**的资源格，每处
+	 * 资源类别   半径 3 内安抚物 / 战略资源，每处
+	 * 冰         半径 3 内每格
+	 * ```
 	 */
-	XWCORE_API bool FoundInWildland(FGodHandle God, FXWWorld& World,
-		FCivBirthResult& OutResult);
+	XWCORE_API float ScoreCitySite(int32 Site, const FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 给一位开国者挑城址（XY-7）。
+	 *
+	 * ```
+	 * 范围   离他那位神的投影格 ≤ 呓语半径 + FounderSearchExtraRings（= 8）
+	 * 合法   `FCityRegistry::IsValidCitySite` —— ⭐ 与建城**同一个**判定
+	 *        （陆地、非山、未被占、离任何城中心 ≥ 4）
+	 * 取     分最高的；平手取离他近的；再平手取下标小的
+	 * 可达   ⚠️ 从高分往下试，第一个**走得到**的（岛上的高分城址对他没用）
+	 * ```
+	 *
+	 * @return 城址；⚠️ `INDEX_NONE` = 范围里没有合法且走得到的格子
+	 */
+	XWCORE_API int32 ChooseFounderSite(FPersonHandle Founder, FXWWorld& World);
+
+	/**
+	 * ⭐⭐⭐ 一回合的开国者结算（XY-7）—— ⭐ **文明唯一的诞生路径**。
+	 *
+	 * ```
+	 * ① 已有开国者：站到城址上 → 建城，文明诞生（首都与文明同名，用户定）
+	 *              城址失效了   → 重选
+	 * ② 某位神没文明、也没开国者 → 从他的信徒里按槽位序取第一个当开国者，选城址
+	 * ```
+	 *
+	 * ⚠️ 开国者**走过去**是在游荡那一步做的（`XWWandering`），这里只管「指定」与「建成」。
+	 *
+	 * @return 这一回合诞生了几个文明
+	 */
+	XWCORE_API int32 TickFounders(FXWWorld& World);
 
 	/**
 	 * ⭐⭐ **亚当生人**（M6.6-R4）。

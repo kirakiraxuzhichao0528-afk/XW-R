@@ -190,6 +190,17 @@ int32 TickWandering(FXWWorld& World)
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
 
+		// --- ① 开国者 → 朝城址走，⭐ 到了就原地等（建城在文明诞生那一步）---
+		if (Person->FounderSite != INDEX_NONE)
+		{
+			if (Person->TileIndex != Person->FounderSite
+				&& WalkToward(Handle, Person->FounderSite, World))
+			{
+				++Moved;
+			}
+			continue;
+		}
+
 		// --- ② 被影响过、还没成为信徒 → 走向核心区 ---
 		if (Person->WhisperSource.IsSet() && !Person->BelievedGod.IsSet())
 		{
