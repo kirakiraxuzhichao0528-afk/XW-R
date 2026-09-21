@@ -187,26 +187,95 @@ const TArray<FResourceDefinition>& GetAll()
 		// ⚠️⚠️ 与上面的安抚物**是两条线**：⭐ 安抚物压制疯狂、给理性容量，
 		//    ⭐⭐ 奢侈品让城里的人过得下去（安宁度）。
 		//
-		// ⏳ 名字与分布都是**占位**（同安抚物的先例：用户定"用我们自己的名字，先占位"）。
-		// ⏳ 每种提供多少安宁度，等安宁度字段落地后填（🔗 H-98）。
-		// ⚠️ 不给 `AppeasementRarityBoost` —— ⭐ 那是安抚物挖宝玩法的东西，奢侈品不走那条。
-		Add(TEXT("Lux.Amberwine"), TEXT("琥珀酒"), EC::Luxury, 1.2f,
-			{ ET::Grassland });
+		// 【⭐ 用户 2026-09-21 定：**先按文明6 的原版落地**】
+		//
+		//   ⭐ 名单是文明6 的 **34 种全部奢侈资源**。⚠️ 其中 6 种在文明6 不长在地图上
+		//      （大商人 / 城邦产出），⭐ 用户 2026-09-21 定「**获取途径和普通的放到一起去**」，
+		//      所以它们也在地图上采 —— 见本段末尾那一组。
+		//
+		//   ⭐ 每种 **+1 安宁度**（文明6 原值），⚠️ 香水 / 肉桂 / 丁香 **+2**（见末尾说明）。
+		//   ⚠️⚠️ 但**覆盖规则不同**：文明6 是一种资源只覆盖 4 座城，
+		//      ⭐⭐ 本作**直接覆盖全文明**（用户定）。
+		//
+		// 【⚠️ 一个诚实的边界：地形是**推的**，不是查的】
+		//
+		//   ⭐ **查证到的是每种资源的「来源改良」**（种植园 / 矿 / 营地 / 采石场 / 渔船），
+		//   ⚠️ 而本作的资源定义只认地形，不认改良 —— ⭐ 所以下面的地形分配
+		//      是**按改良类型推的**，⚠️ 不是文明6 的原始地形表。
+		//   ⏳ 真要对齐得逐条查 Civilopedia 的资源页。
+		//
+		// ⚠️ 权重统一 1.0 —— ⭐ 28 种平分这一类的名额，不做稀有度分层
+		//    （安抚物那边的挖宝分层是另一条线的设计）。
+		auto AddLux = [&Add](const TCHAR* Id, const TCHAR* Name,
+			TArray<ET> Terrains = {}, TArray<EF> Features = {},
+			TArray<EE> Elevations = {})
+		{
+			Add(Id, Name, EC::Luxury, 1.0f,
+				MoveTemp(Terrains), MoveTemp(Features), MoveTemp(Elevations))
+				.Serenity = 1.0f;          // ⭐ 文明6 原值：每种 +1
+		};
 
-		Add(TEXT("Lux.Honeyreed"), TEXT("蜜苇"), EC::Luxury, 1.1f,
-			{ ET::Plains });
+		// --- 种植园类（文明6：Plantation）---
+		AddLux(TEXT("Lux.Citrus"),   TEXT("柑橘"),   { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Cocoa"),    TEXT("可可"),   {}, { EF::Rainforest });
+		AddLux(TEXT("Lux.Coffee"),   TEXT("咖啡"),   { ET::Plains }, { EF::Rainforest });
+		AddLux(TEXT("Lux.Cotton"),   TEXT("棉花"),   { ET::Grassland, ET::Plains, ET::Desert });
+		AddLux(TEXT("Lux.Dyes"),     TEXT("染料"),   {}, { EF::Rainforest, EF::Forest });
+		AddLux(TEXT("Lux.Incense"),  TEXT("熏香"),   { ET::Desert, ET::Plains });
+		AddLux(TEXT("Lux.Olives"),   TEXT("橄榄"),   { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Silk"),     TEXT("丝绸"),   {}, { EF::Forest });
+		AddLux(TEXT("Lux.Spices"),   TEXT("香料"),   {}, { EF::Rainforest });
+		AddLux(TEXT("Lux.Sugar"),    TEXT("糖"),     {}, { EF::Marsh, EF::Floodplains });
+		AddLux(TEXT("Lux.Tea"),      TEXT("茶叶"),   { ET::Grassland }, {}, { EE::Hills });
+		AddLux(TEXT("Lux.Tobacco"),  TEXT("烟草"),   { ET::Grassland, ET::Plains }, { EF::Forest });
+		AddLux(TEXT("Lux.Wine"),     TEXT("葡萄酒"), { ET::Grassland, ET::Plains });
 
-		Add(TEXT("Lux.Bellfruit"), TEXT("铃果"), EC::Luxury, 1.0f,
-			{}, { EF::Forest });
+		// --- 矿类（文明6：Mine）---
+		AddLux(TEXT("Lux.Amber"),    TEXT("琥珀"),   {}, { EF::Forest });
+		AddLux(TEXT("Lux.Diamonds"), TEXT("钻石"),   {}, { EF::Rainforest }, { EE::Hills });
+		AddLux(TEXT("Lux.Jade"),     TEXT("玉石"),   { ET::Grassland, ET::Tundra });
+		AddLux(TEXT("Lux.Mercury"),  TEXT("汞"),     { ET::Plains });
+		AddLux(TEXT("Lux.Salt"),     TEXT("盐"),     { ET::Desert, ET::Plains, ET::Tundra });
+		AddLux(TEXT("Lux.Silver"),   TEXT("白银"),   { ET::Desert, ET::Tundra }, {}, { EE::Hills });
 
-		Add(TEXT("Lux.Warmfur"), TEXT("暖裘"), EC::Luxury, 0.9f,
-			{ ET::Tundra, ET::Snow });
+		// --- 营地类（文明6：Camp）---
+		AddLux(TEXT("Lux.Furs"),     TEXT("毛皮"),   { ET::Tundra }, { EF::Forest });
+		AddLux(TEXT("Lux.Honey"),    TEXT("蜂蜜"),   { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Ivory"),    TEXT("象牙"),   { ET::Plains, ET::Desert });
+		AddLux(TEXT("Lux.Truffles"), TEXT("松露"),   {}, { EF::Forest, EF::Rainforest, EF::Marsh });
 
-		Add(TEXT("Lux.Sunstone"), TEXT("曦石"), EC::Luxury, 0.7f,
-			{}, {}, { EE::Hills });
+		// --- 采石场类（文明6：Quarry）---
+		AddLux(TEXT("Lux.Gypsum"),   TEXT("石膏"),   { ET::Desert, ET::Plains, ET::Tundra });
+		AddLux(TEXT("Lux.Marble"),   TEXT("大理石"), { ET::Grassland, ET::Plains }, {}, { EE::Hills });
 
-		Add(TEXT("Lux.Seasilk"), TEXT("海绸"), EC::Luxury, 0.6f,
-			{ ET::Coast });
+		// --- 渔船类（文明6：Fishing Boats）---
+		AddLux(TEXT("Lux.Pearls"),   TEXT("珍珠"),   { ET::Coast });
+		AddLux(TEXT("Lux.Turtles"),  TEXT("海龟"),   { ET::Coast });
+		AddLux(TEXT("Lux.Whales"),   TEXT("鲸鱼"),   { ET::Coast, ET::Ocean });
+
+		// --- ⭐ 原本靠大商人 / 城邦获得的 6 种（2026-09-21 用户定：也放进地图采集）---
+		//
+		//   > 用户：「靠大商人和城邦的，**种类效果保留**，**获取途径和普通的放到一起去**」
+		//
+		//   ⭐ 文明6 里它们不长在地图上：化妆品 / 牛仔裤 / 香水 / 玩具是**大商人退休**的产出，
+		//      肉桂 / 丁香来自**桑给巴尔城邦**。⚠️ 本作这两条渠道都没有，
+		//      ⭐⭐ 所以按用户定的，改成和其余 28 种一样在地图上采。
+		//
+		//   ⚠️⚠️ **「种类效果保留」的落地方式**：文明6 里香水 / 肉桂 / 丁香覆盖 **6 座城**，
+		//      其余覆盖 4 座 —— ⭐ 而本作已定**覆盖全文明**，这个差异**被拉平了**。
+		//      ⭐⭐ 所以把那一层差异挪到**安宁度**上：这三种给 **+2**，其余 +1。
+		//      ⏳ 这是我的映射，⚠️ 不是文明6 原值，用户可推翻。
+		AddLux(TEXT("Lux.Cosmetics"), TEXT("化妆品"), { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Jeans"),     TEXT("牛仔裤"), { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Toys"),      TEXT("玩具"),   {}, { EF::Forest });
+
+		// ⭐ 这三种在文明6 覆盖 6 座城（其余 4 座）—— 差异挪到安宁度上
+		Add(TEXT("Lux.Perfume"),  TEXT("香水"), EC::Luxury, 1.0f,
+			{ ET::Grassland, ET::Plains }).Serenity = 2.0f;
+		Add(TEXT("Lux.Cinnamon"), TEXT("肉桂"), EC::Luxury, 1.0f,
+			{}, { EF::Rainforest }).Serenity = 2.0f;
+		Add(TEXT("Lux.Cloves"),   TEXT("丁香"), EC::Luxury, 1.0f,
+			{}, { EF::Rainforest }).Serenity = 2.0f;
 
 		return Out;
 	}();
