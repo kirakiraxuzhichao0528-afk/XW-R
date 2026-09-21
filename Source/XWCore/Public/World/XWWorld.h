@@ -1057,9 +1057,14 @@ public:
 
 	// --- 高层操作 -----------------------------------------------------
 
-	/** 规划一条路径（不实际移动） */
+	/**
+	 * 规划一条路径（不实际移动）。
+	 *
+	 * @param bAvoidBlocked ⭐ XY-6：把「这个人站不上去的格子」当障碍绕开。
+	 *                      ⚠️ 默认关 —— 现有调用方行为不变。
+	 */
 	FPathResult PlanPath(FPersonHandle Person, int32 GoalTile,
-		bool bRespectMovementBudget = true) const;
+		bool bRespectMovementBudget = true, bool bAvoidBlocked = false) const;
 
 	/**
 	 * 把人移到目标格，消耗移动力。

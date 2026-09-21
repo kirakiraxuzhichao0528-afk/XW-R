@@ -18,6 +18,7 @@
 #include "World/Pantheon.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
+#include "World/Wandering.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
 
@@ -731,7 +732,7 @@ void FXWWorld::SyncPlayerGodReason()
 // ---------------------------------------------------------------------------
 
 FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
-	bool bRespectMovementBudget) const
+	bool bRespectMovementBudget, bool bAvoidBlocked) const
 {
 	FPathResult Empty;
 
@@ -752,6 +753,18 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 	if (bRespectMovementBudget)
 	{
 		Request.MaxCost = Person->MovementLeft;
+	}
+
+	// ⭐ XY-6：绕开被挡的格子。⚠️ 判据就是 `CanStandAt` ——
+	//    与游戏里其他地方同一套（同格上限、异信仰不同格），不另立一套规则。
+	//    ⚠️ 必须放在下面「非战斗人员提前返回」**之前**，否则商人那条分支会漏绑。
+	if (bAvoidBlocked)
+	{
+		Request.IsBlocked.BindLambda(
+			[this, PersonHandle](int32 TileIndex)
+			{
+				return !CanStandAt(PersonHandle, TileIndex);
+			});
 	}
 
 	// ⭐⭐ M7.4-R 配套：**非战斗人员不受控制区约束**。
@@ -2006,6 +2019,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
 	//    ⭐ 「世界越吵，外神来得越快」在这里是一条乘法，不是一句设定。
 	XWOuterGods::TickApproach(*this);
+
+	// ⭐⭐ 游荡（XY-6）—— ⚠️ 放在逼近之后、呓语计数**之前**：
+	//    ⭐ 这回合走进圈里，这回合就开始算。
+	XWWandering::TickWandering(*this);
 
 	// ⭐⭐ 呓语（XY-5）—— ⚠️ 放在逼近**之后**：
 	//    ⭐ 这一回合刚降临、刚投影的神，当回合就开始发呓语。

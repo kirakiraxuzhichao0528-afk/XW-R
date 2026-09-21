@@ -30,6 +30,15 @@ class FWorldMap;
 /** 控制区（ZoC）的查询。返回该格是否处在敌方控制区内。 */
 DECLARE_DELEGATE_RetVal_OneParam(bool, FZoneOfControlQuery, int32 /*TileIndex*/);
 
+/**
+ * ⭐ 「这一格对这个人来说被挡住了吗」的查询（XY-6，2026-09-21）。
+ *
+ * ⭐ 用户定：「路被别人挡住就**绕行**」。⚠️ 寻路器原本**只看地形和控制区**，
+ *    完全不认「这格有人站着」—— 于是规划出来的路会直直穿过别人，
+ *    走到一半才被 `CanStandAt` 拦下来。
+ */
+DECLARE_DELEGATE_RetVal_OneParam(bool, FTileBlockedQuery, int32 /*TileIndex*/);
+
 
 struct FPathRequest
 {
@@ -64,6 +73,15 @@ struct FPathRequest
 	 * 但需要一条通往它的路线。最后一步按名义消耗计，且不能从终点继续往外走。
 	 */
 	bool bAllowBlockedGoal = false;
+
+	/**
+	 * ⭐ 被挡的格子当障碍绕开（XY-6）。
+	 *
+	 * ⚠️⚠️ **未绑定 = 行为与原来完全一样** —— ⭐ 现有调用方（商人、战斗单位……）
+	 *    一个都不受影响，只有游荡与赶路会绑它。
+	 * ⚠️ 终点被挡同样算走不通 —— ⭐ 调用方应当自己挑一个空的终点。
+	 */
+	FTileBlockedQuery IsBlocked;
 };
 
 

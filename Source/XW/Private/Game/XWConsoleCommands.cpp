@@ -324,6 +324,7 @@ void RunSimulation(const TArray<FString>& Args)
 		{
 			int32 Wandering = 0;
 			int32 Believers = 0;
+			int32 Whispered = 0;   // ⭐ XY-6：被呓语影响过、还没信的（这些人在朝核心区走）
 			World.GetEntities().ForEachPerson(
 				[&](FPersonHandle Handle, const FPerson& Person)
 				{
@@ -331,11 +332,12 @@ void RunSimulation(const TArray<FString>& Args)
 					if (Person.Civilization.IsSet()) { return; }
 					++Wandering;
 					if (Person.BelievedGod.IsSet()) { ++Believers; }
+					else if (Person.WhisperSource.IsSet()) { ++Whispered; }
 				});
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 无文明的人 %d（其中已有信仰但未建国 %d）｜亚当不算在内"),
-				Wandering, Believers);
+				TEXT("[XW.Sim] 无文明的人 %d（其中已有信仰但未建国 %d｜被呓语影响、还没信 %d）｜亚当不算在内"),
+				Wandering, Believers, Whispered);
 		}
 	}
 

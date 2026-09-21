@@ -136,6 +136,12 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 				continue;
 			}
 
+			// ⭐ XY-6：被挡的格子绕开 —— ⚠️ 未绑定时这一句什么都不做
+			if (Request.IsBlocked.IsBound() && Request.IsBlocked.Execute(NeighborIndex))
+			{
+				continue;
+			}
+
 			const FTile& ToTile = Map.GetTile(NeighborIndex);
 			float StepCost = XWMovement::GetStepCost(
 				FromTile, ToTile, Direction, Request.CostParams);
