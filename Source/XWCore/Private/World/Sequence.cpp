@@ -324,10 +324,9 @@ bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld
 	const FPerson* Victim = World.GetEntities().FindPerson(SacrificeHandle);
 	if (!Person || !Victim || Handle == SacrificeHandle) { return false; }
 
-	// ⚠️⚠️ 2026-09-21：这里原本限定**只能在沐浴神恩之后、突破之前**那一刻转
-	//    （用户定：晋阶的时候）。⭐ 那道门随养成废除，⚠️⚠️ **时机判据现在是空的** ——
-	//    转途径变成随时可做，而它是「**对同阶者的一次攻击**」（要献祭一个同级的人）。
-	//    🔗 挂起：转途径的新时机待定。
+	// ⚠️⚠️ 2026-09-21：**转途径暂时不做**（用户定）—— ⭐ 本函数零调用方。
+	//    ⚠️ 原先这里限定「沐浴神恩之后、突破之前」那一刻，而那道门随养成废除；
+	//    ⭐⭐ 真要重新启用，**时机判据得先重定**。🔗 H-94。
 
 	// ⚠️ 必须**同序列等级**
 	if (Victim->Rank != Person->Rank) { return false; }
