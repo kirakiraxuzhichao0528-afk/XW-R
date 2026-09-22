@@ -147,7 +147,7 @@ struct FReasonTraitParams
 	//   ⚠️⚠️ 改之前：3 ~ 12 —— ⭐ 而晋升要求是
 	//      圣徒 25 理性｜天使 50｜天使之王 100。
 	//      ⭐⭐ **12 < 25：一个凡人在数学上永远当不上圣徒**，
-	//         除非带安抚物（`EItemEffect::ReasonCapacity`）把容量顶上去。
+	//         除非带安抚物把容量顶上去（⚠️⚠️ 2026-09-22：**这条路已经没了**）。
 	//
 	//   ⚠️ 而长跑里写着「AI 还不会主动派人采集安抚物」——
 	//      ⭐ 那是 M8.4 的欠账，也是当初列的「卡住靶子 3/3/3 的主嫌」。
@@ -224,23 +224,12 @@ namespace XWReason
 	XWCORE_API void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 		const FReasonTraitParams& Params);
 
-	// 🗑️ 待删（2026-09-19 重构）—— ⚠️ 理性不再"恢复"：
-	//    ⭐ 出生时一次划走（`DrawCapacityFromPool`），中间不增不减。
-	//    ⚠️ 每回合那次调用已经摘掉了。
-	/**
-	 * 🗑️ 让一个人从全局池里把理性池填到容量上限。已废弃。
-	 *
-	 * @return 实际汲取到多少
-	 */
-	/**
-	 * @param ExtraCapacity ⭐⭐ 安抚物给的**理性容量加成**（M8.4）。
-	 *
-	 * ⚠️⚠️ 在 M8.4 之前这条链的最后一环是断的：
-	 *    `GetEffectiveReasonCapacity` 定义了、⭐ 生产代码一次都没调过 ——
-	 *    ⚠️ 采了、带在身上、加成算出来了，⭐⭐ 而真正卡住上限的这里**不读它**。
-	 */
-	XWCORE_API float ReplenishFromPool(FPerson& Person, FReasonPool& Pool,
-		float MaxAmount, float ExtraCapacity = 0.0f);
+	// ⚠️⚠️ 2026-09-22：`ReplenishFromPool` **删除**（零调用方）。
+	//
+	//   ⭐ 它是旧模型的填池函数 —— ⚠️ 2026-09-19 之后理性不再"恢复"：
+	//      出生时一次划走（`DrawCapacityFromPool`），中间不增不减。
+	//   ⭐⭐ 它的 `ExtraCapacity` 参数（安抚物给的理性容量加成）一并没了 ——
+	//      ⚠️ 而且**从来没有任何调用方传过它**，默认值 0 一路到底。
 
 	/**
 	 * 一个人死了 / 献祭了 —— 他持有与绑定的理性**全部回归犹格**。

@@ -247,48 +247,6 @@ int32 CountTraits(const FXWWorld& World)
 	return All.Num();
 }
 
-float GetEffect(const FXWWorld& World, FItemHandle Handle, EItemEffect Effect)
-{
-	const FItemInstance* Item = World.Items.Find(Handle);
-	if (!Item) { return 0.0f; }
-
-	float Total = 0.0f;
-
-	// ⭐ def 的固定效果
-	if (const FItemDef* Def = FindDef(Item->DefId))
-	{
-		for (const FItemEffect& Each : Def->Effects)
-		{
-			if (Each.Type == Effect) { Total += Each.Magnitude; }
-		}
-	}
-
-	// ⭐ 这一件自己的（⚠️ 随机词条掷出来的）
-	for (const FItemEffect& Each : Item->Effects)
-	{
-		if (Each.Type == Effect) { Total += Each.Magnitude; }
-	}
-
-	return Total;
-}
-
-static float SumEffectAt(const FXWWorld& World, const FItemLocation& Where,
-	EItemEffect Effect)
-{
-	float Total = 0.0f;
-	World.Items.ForEach(
-		[&](FItemHandle Handle, const FItemInstance& Item)
-		{
-			if (Item.Where == Where) { Total += GetEffect(World, Handle, Effect); }
-		});
-	return Total;
-}
-
-float SumEffectOn(const FXWWorld& World, FPersonHandle Who, EItemEffect Effect)
-{
-	return SumEffectAt(World, FItemLocation::OnPerson(Who), Effect);
-}
-
 // ---------------------------------------------------------------------------
 // ⭐ 容量 —— ⚠️ 「人的携带上限」和「城的宫殿格子」统一成一个问题
 // ---------------------------------------------------------------------------

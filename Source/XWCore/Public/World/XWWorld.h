@@ -1165,7 +1165,8 @@ public:
 	//    `PathwayProgress` / `bBathedInGrace` 三个字段，旧档不兼容。
 	// ⚠️ 15（2026-09-22）：**神迹轨整个删除** —— `FDistrict::Track`、
 	//    `FProductionItem::Track` / `FaithCost` 一并从存档里去掉，旧档不兼容。
-	static constexpr int32 SaveStateVersion = 15;
+	// ⚠️ 2026-09-22：`FItemInstance::Effects` 删除 —— ⭐ 15 → 16。
+	static constexpr int32 SaveStateVersion = 16;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

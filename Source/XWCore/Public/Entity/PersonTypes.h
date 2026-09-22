@@ -220,7 +220,8 @@ struct FPerson
 	float ReasonCapacity = 0.0f;
 
 	// 🗑️ 待删（2026-09-19 重构）—— 理性出生时一次划走，没有"恢复"这回事。
-	//    ⚠️ 删它之前 `ReplenishFromPool` 与每回合那次调用要一起摘掉。
+	//    ⭐ 2026-09-22：`ReplenishFromPool` 与每回合那次调用**都已摘掉** ——
+	//    ⚠️ 剩下的障碍只有守恒审计与存档。
 	/** 🗑️ 天赋：理性恢复速度。已废弃 */
 	float ReasonRecoveryRate = 0.0f;
 

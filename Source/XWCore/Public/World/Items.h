@@ -133,15 +133,8 @@ namespace XWItems
 	/** ⭐ 全部特质（⚠️ 按槽位序） */
 	XWCORE_API void GetAllTraits(const FXWWorld& World, TArray<FItemHandle>& Out);
 
-	// --- ⭐ 效果 ---------------------------------------------------------
-
-	/** ⭐ 这一件在这一项上有多少（⚠️ def 的 + 实例的） */
-	XWCORE_API float GetEffect(const FXWWorld& World, FItemHandle Item,
-		EItemEffect Effect);
-
-	/** ⭐ 他身上**携带**的所有道具在这一项上的总和 */
-	XWCORE_API float SumEffectOn(const FXWWorld& World, FPersonHandle Who,
-		EItemEffect Effect);
+	// ⚠️⚠️ 2026-09-22：`GetEffect` / `SumEffectOn` 随整套道具效果删除。
+	//    ⭐ 它们本来就**零调用方**（`GetEffect` 只在注释里被提到）。
 
 	// --- ⭐ 容量（⚠️ 人的携带上限 / 城的宫殿格子，统一成一个问题）------
 

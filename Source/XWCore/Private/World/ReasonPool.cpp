@@ -151,37 +151,8 @@ void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 
 	// ⚠️ 这里只写天赋，**不动 CurrentReason** ——
 	//    理性必须从全局池里取，不能凭空生成，否则守恒立刻就破了。
-	//    填池由 ReplenishFromPool 负责。
 	Person.CurrentReason = 0.0f;
 	Person.BoundReason = 0.0f;
-}
-
-float ReplenishFromPool(FPerson& Person, FReasonPool& Pool, float MaxAmount,
-	float ExtraCapacity)
-{
-	// 缺口 = 容量 − 当前持有 − 已绑定的
-	//
-	// ⚠️ 绑定的那部分要算进去：它虽然不在个人手里，但也没回犹格，
-	//    仍然占着这个人的"额度"。忽略它会让人凭空多拿理性。
-	//
-	// ⭐⭐ `ExtraCapacity` 是**安抚物给的容量加成**（M8.4）。
-	//
-	//   ⚠️⚠️ 在 M8.4 之前，`GetEffectiveReasonCapacity` 这个函数
-	//      **定义了、但生产代码一次都没调过** —— ⭐ 于是
-	//      「带着安抚物就能承载更多神性」这条**设计链的最后一环是断的**：
-	//      ⭐⭐ 采了、带在身上、加成算出来了，⚠️ 而真正卡住上限的这里**不读它**。
-	//   ⭐ 这是第 22 次「系统不报错地关着」。
-	const float Room = Person.ReasonCapacity + FMath::Max(0.0f, ExtraCapacity)
-		- Person.GetTotalReasonHeld();
-	if (Room <= 0.0f)
-	{
-		return 0.0f;
-	}
-
-	const float Want = FMath::Min(Room, FMath::Max(0.0f, MaxAmount));
-	const float Granted = Pool.Withdraw(Want);
-	Person.CurrentReason += Granted;
-	return Granted;
 }
 
 void ReturnAllReason(FPerson& Person, FReasonPool& Pool)

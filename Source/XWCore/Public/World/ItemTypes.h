@@ -41,7 +41,7 @@
  *   ```
  *   想加「遗物」：
  *     1. 内容表加几行 FItemDef（Category = "Relic"）
- *     2. 需要新效果就 EItemEffect 加一个枚举值 + 一处消费代码
+ *     2. 完了
  *     3. 完了
  *   ```
  *
@@ -143,72 +143,17 @@ struct FItemLocation
 // ⭐⭐⭐ 效果 —— ⚠️ 这一条是全部可扩展性的来源
 // ---------------------------------------------------------------------------
 
-/**
- * ⭐⭐ 一件道具能做什么。
- *
- * ⚠️⚠️ **对比之前**：安抚物的四种效果曾是一个专用结构上的
- *    **四个具名字段** —— ⭐ 加第五种要改结构 + 改所有读它的地方。
- * ⭐⭐ 改成列表之后：**加一个枚举值 + 一处消费代码**，别的都不动。
- *
- * ⚠️ 顺序**只能往后加** —— 存档里存的是数值。
- */
-enum class EItemEffect : uint8
-{
-	// ⚠️⚠️ 2026-09-22：`DivinityAbsorption`（吸收外泄神性）与
-	//    `ReasonRecovery`（理性恢复）**一并删除** ——
-	//    ⭐ 用户定安抚物的效果**只留理性上限**；
-	//    ⚠️ 前者随「安抚物压制失控者」整套删掉，
-	//    ⚠️ 后者早就空转（重构后理性不再被消耗，没有东西可恢复）。
+// ⚠️⚠️ 2026-09-22：**整套道具效果（`EItemEffect` / `FItemEffect`）删除**。
+//
+//   ⭐ 用户定：**安抚物不能带着了** —— 它只有两个用法：**做装备** 与 **吃掉**。
+//   ⭐⭐ 而查下来这套效果**本来就零消费方**：`XWItems::GetEffect` 没有任何调用方，
+//      写进去的效果**从来没有被读过**（唯一的读取点 `GetEffectiveReasonCapacity`
+//      已于同日删除，而它自己也是零调用方）。
+//   ⚠️ 特质那一类也不用它（`ItemContent.cpp` 里从不设 `Effects`）。
+//
+//   ⏳ 安抚物现在剩下的字段：`DefId`（哪一种）· `Tier`（品级，⭐ 配方要看它）·
+//      `StoredReason`（凝固的理性，⚠️ 守恒审计要看它）· `Affixes`（⏳ 词条待全换）。
 
-	/**
-	 * ⭐⭐ 临时提高持有者的**理性上限**。
-	 *
-	 * ⚠️ 这一条比看上去重要：恢复条件是「当前理性 >= 体内神性」，
-	 *    ⭐ 没有加成时它等价于「必须泄到半载才救得回来」——
-	 *    ⭐⭐ 加了上限才能**救回一个还带着神性的人**。
-	 */
-	ReasonCapacity = 0,
-
-	// 🔗 以后：CombatAttack / CombatDefense / ClamorReduction /
-	//          PathwayAffinity / MovementBonus …… ⚠️ 加一个枚举值就够了
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetItemEffectName(EItemEffect Effect);
-
-
-struct FItemEffect
-{
-	EItemEffect Type = EItemEffect::ReasonCapacity;
-	float Magnitude = 0.0f;
-
-	/** ⏳ 可选参数 —— ⭐ 比如「只对沉眠途径有效」。目前没人用 */
-	FName Param;
-
-	friend FArchive& operator<<(FArchive& Ar, FItemEffect& E)
-	{
-		uint8 Raw = (uint8)E.Type;
-		Ar << Raw;
-		if (Ar.IsLoading()) { E.Type = (EItemEffect)Raw; }
-
-		Ar << E.Magnitude;
-		Ar << E.Param;
-		return Ar;
-	}
-};
-
-
-// ---------------------------------------------------------------------------
-// ⭐ 定义（内容表）—— ⚠️ 与 FBuildingDef / FPathwayDef 同构
-// ---------------------------------------------------------------------------
-
-/**
- * ⭐⭐ 「这是什么东西」—— ⚠️ 全世界共享一份。
- *
- * ⭐ 与 `FBuildingDef` / `FPathwayDef` 完全同构 ——
- *    ⚠️ 项目里已经有两套这种表，⭐ 道具是第三套，**照着做，别发明新形状**。
- */
 struct FItemDef
 {
 	FName Id;
@@ -245,7 +190,6 @@ struct FItemDef
 	int32 SlotCost = 1;
 
 	/** ⏳ def 级的固定效果 —— ⭐ 实例还可以叠自己的 */
-	TArray<FItemEffect> Effects;
 
 	bool HasTag(FName Tag) const { return Tags.Contains(Tag); }
 };
@@ -279,8 +223,6 @@ struct FItemInstance
 	 */
 	float StoredReason = 0.0f;
 
-	/** ⭐ 这一件**自己**的效果（⚠️ 随机词条产生的）—— 与 def 的相加 */
-	TArray<FItemEffect> Effects;
 
 	/** ⏳ 品级（⚠️ 目前只有安抚物在用，⭐ 但"品级"本来就是通用概念） */
 	uint8 Tier = 0;
@@ -307,15 +249,13 @@ struct FItemInstance
 	 */
 	XWCORE_API FString Describe() const;
 
-	/** ⭐ 它有没有任何效果 */
-	bool HasAnyEffect() const { return Effects.Num() > 0; }
 
 	friend FArchive& operator<<(FArchive& Ar, FItemInstance& It)
 	{
 		Ar << It.DefId;
 		Ar << It.Where;
 		Ar << It.StoredReason;
-		Ar << It.Effects;
+		// ⚠️ 2026-09-22：`Effects` 已删 —— 存档状态版本随之 +1。
 		Ar << It.Tier;
 		Ar << It.Affixes;
 		Ar << It.SourceGod;

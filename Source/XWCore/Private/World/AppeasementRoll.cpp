@@ -153,19 +153,18 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	// ⚠️ 底子是"品级决定的量级"，词条**乘**在对应那一项上。
 	//    没被任何词条提到的那几项保持 0 —— 于是两件同品级的东西
 	//    会因为词条不同而**功能不同**，不只是数值不同。
-	float Absorb = 0.0f;
-	float Recovery = 0.0f;
-	float Capacity = 0.0f;
 	float StoredReason = Params.BaseStoredReason * Scale;
 
-	const float Unit = Params.BaseEffect * Scale;
 
 	for (EAppeasementAffix Affix : Rolled)
 	{
 		switch (Affix)
 		{
+		// ⏳ 2026-09-22：「容纳」暂时**什么也不做** —— ⭐ 它原先加的是
+		//    `ReasonCapacity`，而整套道具效果已删（安抚物不能带着了）。
+		//    ⚠️ 这里刻意**保留掷点本身**：词条数量参与随机流，
+		//    ⚠️⚠️ 拿掉它会改变后续所有取数的顺序（H-100）。
 		case EAppeasementAffix::Capacious:
-			Capacity = (Capacity <= 0.0f) ? Unit : Capacity * Params.AffixMultiplier;
 			break;
 		// ⚠️ 「厚重」**只加凝固的理性，不加任何效果** —— 它是纯代价。
 		//    掷到它的那件东西对犹格更狠，对持有者却没有更好。
@@ -179,27 +178,7 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 		}
 	}
 
-	// --- ⭐⭐ 效果写成**列表**（M7.6）---
-	//
-	//   ⚠️ 以前是四个具名字段 —— ⭐ 加第五种效果要改结构 + 改所有读它的地方。
-	//   ⭐⭐ 现在只是往列表里塞一条，⚠️ 而读的人走 `XWItems::GetEffect`。
-	auto AddEffect = [&Item](EItemEffect Type, float Magnitude)
-	{
-		if (Magnitude > 0.0f) { Item.Effects.Add({ Type, Magnitude, NAME_None }); }
-	};
-
-	// ⚠️ 2026-09-22：原先还写 `DivinityAbsorption` 与 `ReasonRecovery` 两条 ——
-	//    ⭐ 用户定安抚物的效果**只留理性上限**，那两项已整个删除。
-	AddEffect(EItemEffect::ReasonCapacity, Capacity);
-
 	Item.StoredReason = StoredReason;
-
-	// ⚠️ 兜底：全掷到「厚重」的话这件东西一点效果都没有，
-	//    那对采集者是纯亏。⭐ 给它最低限度的**理性上限**。
-	if (Item.Effects.Num() == 0)
-	{
-		Item.Effects.Add({ EItemEffect::ReasonCapacity, Unit, NAME_None });
-	}
 
 	return Item;
 }

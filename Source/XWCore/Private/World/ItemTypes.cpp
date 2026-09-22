@@ -15,15 +15,6 @@ const TCHAR* GetItemPlaceName(EItemPlace Place)
 	}
 }
 
-const TCHAR* GetItemEffectName(EItemEffect Effect)
-{
-	switch (Effect)
-	{
-	case EItemEffect::ReasonCapacity:     return TEXT("理性上限加成");
-	default:                              return TEXT("?");
-	}
-}
-
 FString FItemInstance::Describe() const
 {
 	FString Result;

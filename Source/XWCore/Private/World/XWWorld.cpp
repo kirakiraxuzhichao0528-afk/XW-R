@@ -1774,13 +1774,12 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		{
 			// ⭐ 新城自带几件安抚物。
 			//
-			//   ⚠️⚠️ 2026-09-22 起**全部是扩容型**（理性上限）——
-			//      ⭐ 原先是「一半吸收型、一半扩容型」，⚠️ 而吸收型那一半
-			//      随「安抚物压制失控者」整套删除，⭐⭐ 安抚物现在只剩理性上限这一种效果。
+			//   ⚠️⚠️ 2026-09-22 起它们**没有任何效果** —— ⭐ 安抚物不能带着了，
+			//      ⭐⭐ 只有「做装备」与「吃掉」两个用法，⏳ 两条都还没做。
+			//      ⚠️ 仍然要发，因为建城自带件数参与随机流与格子占用。
 			for (int32 Index = 0; Index < CityParams.BaseAppeasementCount; ++Index)
 			{
-				FItemInstance Item =
-					XWAppeasement::MakeExpander(AppeasementRollParams.BaseEffect);
+				FItemInstance Item = XWAppeasement::MakeGeneric();
 
 				XWItems::PlaceInstance(*this, MoveTemp(Item),
 					FItemLocation::InCity(City));
