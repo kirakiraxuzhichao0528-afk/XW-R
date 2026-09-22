@@ -18,22 +18,9 @@ static FItemInstance MakeGeneric()
 	return Item;
 }
 
-FItemInstance MakeAbsorber(float Absorption)
-{
-	FItemInstance Item = MakeGeneric();
-	Item.Effects.Add({ EItemEffect::DivinityAbsorption, Absorption, NAME_None });
-	return Item;
-}
+// ⚠️ 2026-09-22：`MakeAbsorber` / `MakeRestorative` 随「安抚物压制失控者」删除。
 
-FItemInstance MakeRestorative(float RecoveryBonus)
-{
-	FItemInstance Item = MakeGeneric();
-	Item.Effects.Add({ EItemEffect::ReasonRecovery, RecoveryBonus, NAME_None });
-	return Item;
-}
-
-// ⚠️⚠️ **名字容易咬人**（2026-09-09）：⭐ 它给的是 `ReasonCapacity` ——
-// **人的理性容量**，⚠️ 不是城市的神性载量（那是 `MakeAbsorber` 的第二个效果）。
+// **人的理性容量**，⚠️ 不是城市的神性载量。
 // ⭐⭐ 两个都能叫"扩容"，⚠️ 但一个撑城、一个撑人，发错对象整条晋升链不动。
 FItemInstance MakeExpander(float CapacityBonus)
 {

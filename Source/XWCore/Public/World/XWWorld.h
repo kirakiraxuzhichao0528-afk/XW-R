@@ -44,7 +44,6 @@
 #include "World/Sequence.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
-#include "World/DivinitySuppression.h"
 #include "Entity/AppearanceTypes.h"
 #include "World/ReasonPool.h"
 
@@ -105,13 +104,8 @@ struct FDivinityTurnReport
 	/** 散逸掉的总量（无人可接，或有人接不住） */
 	float TotalDissipated = 0.0f;
 
-	/**
-	 * ⭐ 被安抚物吸掉的神性总量。
-	 *
-	 * ⚠️ 安抚物吸的是**一部分**，不是屏蔽 —— 超出它容量的照样传播出去。
-	 *    所以这一项大于 0 不代表周围就安全了。
-	 */
-	float TotalAbsorbedByAppeasement = 0.0f;
+	// ⚠️ 2026-09-22：`TotalAbsorbedByAppeasement` 随安抚物压制一并删除。
+
 
 	/**
 	 * ⭐⭐ 失控者本回合烧掉的理性总量（已回归犹格）。
@@ -124,8 +118,14 @@ struct FDivinityTurnReport
 	/** ⭐ 被**别人的外泄**点着的人 —— 这一项非空就说明连锁真的发生了 */
 	TArray<FPersonHandle> RogueByChain;
 
-	/** 安抚物压制的账 */
-	FSuppressionReport Suppression;
+	/**
+	 * ⭐ 本回合从失控里**恢复过来**的人。
+	 *
+	 * ⚠️ 2026-09-22：原先这里是 `FSuppressionReport Suppression`（安抚物压制的账）——
+	 *    ⭐ 「安抚物压制失控者」整套已删除，⭐⭐ 但**恢复本身不依赖安抚物**
+	 *    （`CanRecoverFromRogue` 只看理性压不压得住神性），所以这一项留下来。
+	 */
+	TArray<FPersonHandle> RecoveredFromRogue;
 
 	int32 GetTotalNewRogues() const { return RogueByChain.Num(); }
 };

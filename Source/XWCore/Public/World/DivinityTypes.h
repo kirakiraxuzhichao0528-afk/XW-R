@@ -166,14 +166,7 @@ namespace XWDivinity
 	XWCORE_API float TickRogueReasonBurn(FPerson& Person, FReasonPool& Pool,
 		const FDivinityRogueParams& Params);
 
-	/**
-	 * 这个人此刻的**有效**理性上限 = 天赋容量 + 安抚物加成。
-	 *
-	 * ⭐ 安抚物的「临时提高理性上限」这一效果，全部作用就在这个函数里。
-	 *    它直接决定了恢复门槛能不能达到 —— 见 CanRecoverFromRogue。
-	 */
-	XWCORE_API float GetEffectiveReasonCapacity(const FPerson& Person,
-		const FAppeasementEffect& Effect);
+	// ⚠️ 2026-09-22：`GetEffectiveReasonCapacity` 删除（零调用方，见 .cpp）。
 
 	/**
 	 * ⭐⭐ 能否从失控中恢复。

@@ -154,11 +154,11 @@ struct FItemLocation
  */
 enum class EItemEffect : uint8
 {
-	/** ⭐ 每回合能吸收多少外泄的神性（⚠️ 超出的照样传播出去） */
-	DivinityAbsorption = 0,
-
-	/** ⭐ 给持有者的理性恢复速度加成 */
-	ReasonRecovery,
+	// ⚠️⚠️ 2026-09-22：`DivinityAbsorption`（吸收外泄神性）与
+	//    `ReasonRecovery`（理性恢复）**一并删除** ——
+	//    ⭐ 用户定安抚物的效果**只留理性上限**；
+	//    ⚠️ 前者随「安抚物压制失控者」整套删掉，
+	//    ⚠️ 后者早就空转（重构后理性不再被消耗，没有东西可恢复）。
 
 	/**
 	 * ⭐⭐ 临时提高持有者的**理性上限**。
@@ -167,7 +167,7 @@ enum class EItemEffect : uint8
 	 *    ⭐ 没有加成时它等价于「必须泄到半载才救得回来」——
 	 *    ⭐⭐ 加了上限才能**救回一个还带着神性的人**。
 	 */
-	ReasonCapacity,
+	ReasonCapacity = 0,
 
 	// 🔗 以后：CombatAttack / CombatDefense / ClamorReduction /
 	//          PathwayAffinity / MovementBonus …… ⚠️ 加一个枚举值就够了
@@ -180,7 +180,7 @@ XWCORE_API const TCHAR* GetItemEffectName(EItemEffect Effect);
 
 struct FItemEffect
 {
-	EItemEffect Type = EItemEffect::DivinityAbsorption;
+	EItemEffect Type = EItemEffect::ReasonCapacity;
 	float Magnitude = 0.0f;
 
 	/** ⏳ 可选参数 —— ⭐ 比如「只对沉眠途径有效」。目前没人用 */

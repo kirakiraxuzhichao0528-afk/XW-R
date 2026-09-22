@@ -6,7 +6,6 @@
 
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonFactory.h"
-#include "World/DivinitySuppression.h"
 #include "World/AppeasementTypes.h"
 #include "MapGen/MapGenContext.h"
 #include "Progress/BoostDetector.h"
@@ -1773,25 +1772,15 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 
 		if (FCity* NewCity = Cities.Find(City))
 		{
-			// --- ⚠️⚠️ **不能全发吸收型**（M8.8-4，2026-09-09 查出）---
+			// ⭐ 新城自带几件安抚物。
 			//
-			//   ⭐ 以前这里一律发 `MakeAbsorber` —— ⚠️ 而它只给
-			//      `DivinityAbsorption`，⭐⭐ **没有 `ReasonCapacity`**。
-			//
-			//   ⚠️⚠️ 而「带着安抚物就能承载更多神性」读的是 `ReasonCapacity` ——
-			//      ⭐ 于是新城送的那几件对晋升链**一点用都没有**，
-			//      ⭐⭐ 实测：5 个沐浴过神恩的人**背包全是 0 件**，
-			//      因为发放逻辑挑的正是「有理性容量加成的」，一件都挑不到。
-			//
-			//   ⭐ 现在**一半吸收型、一半扩容型**：⚠️ 吸收型撑城（压住外泄），
-			//      ⭐⭐ 扩容型进人的背包（撑晋升）—— 两条线各有各的货。
+			//   ⚠️⚠️ 2026-09-22 起**全部是扩容型**（理性上限）——
+			//      ⭐ 原先是「一半吸收型、一半扩容型」，⚠️ 而吸收型那一半
+			//      随「安抚物压制失控者」整套删除，⭐⭐ 安抚物现在只剩理性上限这一种效果。
 			for (int32 Index = 0; Index < CityParams.BaseAppeasementCount; ++Index)
 			{
-				// ⭐ 三件里两件是**给人的**（`ReasonCapacity`）——
-				//    ⚠️ 晋升链要的是这一种，⭐ 而它以前一件都没有。
-				FItemInstance Item = (Index % 3 == 0)
-					? XWAppeasement::MakeAbsorber(1.5f)
-					: XWAppeasement::MakeExpander(AppeasementRollParams.BaseEffect);
+				FItemInstance Item =
+					XWAppeasement::MakeExpander(AppeasementRollParams.BaseEffect);
 
 				XWItems::PlaceInstance(*this, MoveTemp(Item),
 					FItemLocation::InCity(City));
@@ -2296,43 +2285,9 @@ void FXWWorld::TickDivinityRogue()
 {
 	LastLeakReport = FDivinityTurnReport();
 
-	// --- ⓪ 这一回合谁享受到安抚物 -------------------------------------
-	//
-	// ⚠️ 必须在任何人失控**之前**算：安抚物的分配是回合开始时的部署，
-	//    不该由"这一回合谁刚好失控"临时改动。否则会出现
-	//    "新失控的人立刻抢走库存、原本被照看的人反而被放开"这种抖动。
-	TMap<FPersonHandle, FAppeasementEffect> Appeasement;
-	XWSuppression::ResolveAppeasement(*this, Appeasement,
-		LastLeakReport.Suppression);
-
-	auto EffectFor = [&Appeasement](FPersonHandle Handle)
-	{
-		const FAppeasementEffect* Found = Appeasement.Find(Handle);
-		return Found ? *Found : FAppeasementEffect();
-	};
-
-	// --- ① 收齐这一回合所有失控者的外泄 -------------------------------
-	//
-	// ⚠️ **先收齐再统一结算**，不要边收边结算。
-	//    否则"谁先泄"会影响结果：先泄的人把附近的人点着，
-	//    后泄的人面对的就是另一批接收者了。那样模拟不可复现。
-	// --- ⭐⭐ 城主继承（H-99）---
-	//
-	//   ⭐ 空出来的动作在 `FCityRegistry::RemoveCitizen`（那是所有死亡路径的必经之地），
-	//      ⚠️ 补人在这里 —— 注册表拿不到序列表与政体，那是上层的知识。
-	//   ⚠️ 放在失控者结算**之前**：⭐ 这一回合刚死了城主的城，
-	//      这一回合就该有人接上，别让它白空一轮。
-	XWGovernor::TickSuccession(*this);
-
-	// --- ⭐⭐ 安宁度的失控者（H-98 步骤 2b）---
-	//
-	//   ⭐ 骚动 / 疯乱两档会让城里的人失控 —— ⚠️ 文明6 那边是"刷出叛军单位"，
-	//      ⭐⭐ 本作不另造单位（用户定：**叛军就是失控者**）。
-	//
-	//   ⚠️ **必须在下面的外泄结算之前** —— ⭐ 这一回合新失控的人，
-	//      这一回合就该开始泄；⚠️ 放在后面会让他白白空转一回合。
-	//   ⚠️⚠️ 开关关着时它什么都不做。
-	XWSerenity::TickSerenityRogues(*this);
+	// ⚠️⚠️ 2026-09-22：原先这里先算「这一回合谁享受到安抚物」，
+	//    ⭐ 因为安抚物能**吸收失控者外泄的神性**。
+	//    ⭐⭐ 用户定安抚物的效果**只留理性上限** —— 那整套压制已删除。
 
 	TArray<FDivinityLeak> PendingLeaks;
 
@@ -2345,7 +2300,7 @@ void FXWWorld::TickDivinityRogue()
 	QueuedLeaks.Reset();
 
 	Entities.ForEachPersonMutable(
-		[this, &PendingLeaks, &EffectFor](FPersonHandle Handle, FPerson& Person)
+		[this, &PendingLeaks](FPersonHandle Handle, FPerson& Person)
 		{
 			if (!Person.bRogue)
 			{
@@ -2367,27 +2322,10 @@ void FXWWorld::TickDivinityRogue()
 
 			LastLeakReport.TotalLeaked += Leaked;
 
-			// ⭐ 安抚物吸收的是**一部分**，不是屏蔽。
-			//    剩下的照样传播出去 —— 所以现场有安抚物，旁人也该避开。
-			const FAppeasementEffect Effect = EffectFor(Handle);
-			const float Absorbed = FMath::Min(Leaked, Effect.DivinityAbsorption);
-			const float Remaining = Leaked - Absorbed;
-
-			LastLeakReport.TotalAbsorbedByAppeasement += Absorbed;
-
-			// ⭐⭐ 安抚物**中和**掉的那份神性也要记账（M6.7）。
-			//
-			// ⚠️⚠️ 这一处是审计上线后抓到的第一个真漏：
-			//    ⭐ 安抚物存的是**理性**（凝固的），它吸掉的那份**神性**
-			//       并没有进到任何账户里 —— 它就是没了。
-			//    ⚠️ 症状是每回合少个零点几，⏳ 实测 45 回合累计差 1.43。
-			//
-			// ⭐ 设定上说得通：安抚物就是拿来**消解**神性的，
-			//    消解掉的那份**流回阿撒托斯** —— 与散逸同一个去处。
-			if (Absorbed > 0.0f)
-			{
-				XWDivinityLedger::Dissipate(*this, Absorbed);
-			}
+			// ⚠️ 2026-09-22：原先这里让安抚物**吸收一部分**外泄的神性，
+			//    ⭐ 被吸掉的那份走 `Dissipate` 流回阿撒托斯。整套已删除 ——
+			//    ⭐⭐ 现在外泄的神性**全部传播出去**。
+			const float Remaining = Leaked;
 
 			if (Remaining <= KINDA_SMALL_NUMBER)
 			{
@@ -2466,7 +2404,7 @@ void FXWWorld::TickDivinityRogue()
 			if (XWDivinity::CanRecoverFromRogue(Person))
 			{
 				XWDivinity::RecoverFromRogue(Person, RogueParams);
-				LastLeakReport.Suppression.Recovered.Add(Handle);
+				LastLeakReport.RecoveredFromRogue.Add(Handle);
 			}
 		});
 

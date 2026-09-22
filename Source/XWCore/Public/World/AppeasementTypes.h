@@ -93,8 +93,8 @@ XWCORE_API const TCHAR* GetAppeasementTierName(EAppeasementTier Tier);
 enum class EAppeasementAffix : uint8
 {
 	None = 0,
-	Absorbing,      // 承接：提高吸收外泄神性的量
-	Soothing,       // 抚慰：提高理性恢复加成
+	// ⚠️ 2026-09-22：`Absorbing`（承接）与 `Soothing`（抚慰）随
+	//    「安抚物压制失控者」一并删除 —— ⭐ 它们改的那两项效果已经不存在。
 	Capacious,      // 容纳：提高理性上限加成
 	Dense,          // 厚重：凝固更多理性（⚠️ 从犹格池里划走更多）
 
@@ -116,37 +116,15 @@ XWCORE_API const TCHAR* GetAppeasementAffixName(EAppeasementAffix Affix);
  * ⚠️ M7.6 起它由**道具系统**喂进来 —— ⭐ 累加走 `XWItems::GetEffect`，
  *    ⚠️ 而不是读物品结构上的具名字段（那些字段已经不存在了）。
  */
-struct FAppeasementEffect
-{
-	float DivinityAbsorption = 0.0f;
-	float ReasonRecoveryBonus = 0.0f;
-	float ReasonCapacityBonus = 0.0f;
-
-	void Add(float Absorption, float Recovery, float Capacity)
-	{
-		DivinityAbsorption += Absorption;
-		ReasonRecoveryBonus += Recovery;
-		ReasonCapacityBonus += Capacity;
-	}
-
-	bool IsAnything() const
-	{
-		return DivinityAbsorption > 0.0f
-			|| ReasonRecoveryBonus > 0.0f
-			|| ReasonCapacityBonus > 0.0f;
-	}
-};
+// ⚠️⚠️ 2026-09-22：`FAppeasementEffect` 随「安抚物压制失控者」整个删除。
+//    ⭐ 用户定安抚物的效果**只留理性上限**，而那一项由
+//       `XWItems::GetEffect(..., EItemEffect::ReasonCapacity)` 直接取，
+//       ⚠️ 不需要再聚合成一个结构。
 
 
 /** ⚠️⚠️ 占位：几种示例安抚物。真实物品表待设计 */
 namespace XWAppeasement
 {
-	/** 只吸收外泄 —— 最基础的一类，保护周围而不帮当事人 */
-	XWCORE_API FItemInstance MakeAbsorber(float Absorption);
-
-	/** 只加恢复速度 —— 帮当事人自己爬出来 */
-	XWCORE_API FItemInstance MakeRestorative(float RecoveryBonus);
-
 	/** ⭐ 只加理性上限 —— 让人能带着神性被救回来 */
 	XWCORE_API FItemInstance MakeExpander(float CapacityBonus);
 }

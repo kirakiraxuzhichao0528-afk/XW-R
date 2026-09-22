@@ -23,8 +23,6 @@ const TCHAR* GetAppeasementAffixName(EAppeasementAffix Affix)
 {
 	switch (Affix)
 	{
-	case EAppeasementAffix::Absorbing: return TEXT("承接");
-	case EAppeasementAffix::Soothing:  return TEXT("抚慰");
 	case EAppeasementAffix::Capacious: return TEXT("容纳");
 	case EAppeasementAffix::Dense:     return TEXT("厚重");
 	default:                           return TEXT("无");
@@ -104,8 +102,6 @@ static FName AffixId(EAppeasementAffix Affix)
 {
 	switch (Affix)
 	{
-	case EAppeasementAffix::Absorbing: return FName(TEXT("Absorbing"));
-	case EAppeasementAffix::Soothing:  return FName(TEXT("Soothing"));
 	case EAppeasementAffix::Capacious: return FName(TEXT("Capacious"));
 	case EAppeasementAffix::Dense:     return FName(TEXT("Dense"));
 	default:                           return NAME_None;
@@ -168,12 +164,6 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	{
 		switch (Affix)
 		{
-		case EAppeasementAffix::Absorbing:
-			Absorb = (Absorb <= 0.0f) ? Unit : Absorb * Params.AffixMultiplier;
-			break;
-		case EAppeasementAffix::Soothing:
-			Recovery = (Recovery <= 0.0f) ? Unit : Recovery * Params.AffixMultiplier;
-			break;
 		case EAppeasementAffix::Capacious:
 			Capacity = (Capacity <= 0.0f) ? Unit : Capacity * Params.AffixMultiplier;
 			break;
@@ -198,17 +188,17 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 		if (Magnitude > 0.0f) { Item.Effects.Add({ Type, Magnitude, NAME_None }); }
 	};
 
-	AddEffect(EItemEffect::DivinityAbsorption, Absorb);
-	AddEffect(EItemEffect::ReasonRecovery, Recovery);
+	// ⚠️ 2026-09-22：原先还写 `DivinityAbsorption` 与 `ReasonRecovery` 两条 ——
+	//    ⭐ 用户定安抚物的效果**只留理性上限**，那两项已整个删除。
 	AddEffect(EItemEffect::ReasonCapacity, Capacity);
 
 	Item.StoredReason = StoredReason;
 
 	// ⚠️ 兜底：全掷到「厚重」的话这件东西一点效果都没有，
-	//    那对采集者是纯亏。给它最低限度的吸收效果。
+	//    那对采集者是纯亏。⭐ 给它最低限度的**理性上限**。
 	if (Item.Effects.Num() == 0)
 	{
-		Item.Effects.Add({ EItemEffect::DivinityAbsorption, Unit, NAME_None });
+		Item.Effects.Add({ EItemEffect::ReasonCapacity, Unit, NAME_None });
 	}
 
 	return Item;

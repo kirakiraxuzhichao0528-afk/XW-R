@@ -136,10 +136,9 @@ float TickRogueReasonBurn(FPerson& Person, FReasonPool& Pool,
 	return Burn;
 }
 
-float GetEffectiveReasonCapacity(const FPerson& Person, const FAppeasementEffect& Effect)
-{
-	return Person.ReasonCapacity + FMath::Max(0.0f, Effect.ReasonCapacityBonus);
-}
+// ⚠️ 2026-09-22：`GetEffectiveReasonCapacity` 删除 —— ⭐ 它**零调用方**，
+//    而且参数 `FAppeasementEffect` 随「安抚物压制失控者」一并没了。
+
 
 bool CanRecoverFromRogue(const FPerson& Person)
 {
