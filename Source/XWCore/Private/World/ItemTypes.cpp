@@ -7,7 +7,6 @@ const TCHAR* GetItemPlaceName(EItemPlace Place)
 	switch (Place)
 	{
 	case EItemPlace::Nowhere:   return TEXT("无主");
-	case EItemPlace::Person:    return TEXT("道具栏");
 	case EItemPlace::City:      return TEXT("城市国库");
 	case EItemPlace::Tile:      return TEXT("掉在地上");
 	case EItemPlace::Contained: return TEXT("已容纳");

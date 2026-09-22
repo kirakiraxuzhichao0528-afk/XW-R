@@ -86,29 +86,10 @@ enum class EAppeasementTier : uint8
 XWCORE_API const TCHAR* GetAppeasementTierName(EAppeasementTier Tier);
 
 
-/**
- * ⏳ 词条 —— **暂定，先占位**（2026-09-01 用户定）。
- *
- * ⭐ 一条词条只做一件事：**改动掷出来的那件道具的某一项效果**。
- *
- * ⚠️ 刻意不让词条能加"新效果" —— 那会变成一个需要自己解释器的子系统，
- *    而现在需要的只是"每一件都不一样"。等真实内容设计时再谈扩展。
- */
-enum class EAppeasementAffix : uint8
-{
-	None = 0,
-	// ⚠️ 2026-09-22：`Absorbing`（承接）与 `Soothing`（抚慰）随
-	//    「安抚物压制失控者」一并删除 —— ⭐ 它们改的那两项效果已经不存在。
-	// ⏳ 2026-09-22：「容纳」现在**什么也不做** —— ⭐ 它加的理性上限已经没了。
-	//    ⚠️ 仍然保留，是因为词条数量参与随机流（拿掉会改变后续所有取数，H-100）。
-	Capacious,      // 容纳（⏳ 空转）
-	Dense,          // 厚重：凝固更多理性（⚠️ 从犹格池里划走更多）
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetAppeasementAffixName(EAppeasementAffix Affix);
-
+// ⚠️⚠️ 2026-09-22：`EAppeasementAffix`（容纳 / 厚重）与 `GetAppeasementAffixName`
+//    **整个删除**（用户定）—— ⭐ 两条词条一条空转、一条被否，掷点只剩白烧随机数。
+//    ⏳ `FItemInstance::Affixes`（`TArray<FName>`）**字段保留**，
+//    ⭐ 留给新品级体系的词条：**基础层 / 第二层 / 独有层**。
 
 // ⚠️⚠️ 2026-09-22：`FAppeasementEffect`（一个人这一回合的合计安抚效果）
 //    连同**整套道具效果**一起删除 —— ⭐ 安抚物不能带着了，

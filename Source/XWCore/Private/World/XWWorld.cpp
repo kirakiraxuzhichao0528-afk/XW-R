@@ -31,7 +31,6 @@ FXWWorld::FXWWorld()
 void FXWWorld::Reset()
 {
 	GenResult = FWorldGenResult();
-	GatherCooldowns.Reset();
 	ImprovementWorks.Reset();
 	TradeRoutes.Reset();
 	PenetrationLedger.Reset();
@@ -2214,7 +2213,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 采集冷却推进（M5.1）。
 	// ⚠️ 放在城市结算**之后**：这一回合刚采过的地块要从下一回合才开始倒数，
 	//    否则冷却会白白少一回合。
-	TickGatherCooldowns();
 
 	// ⭐ AI 派人去改良（M5.2）。
 	// ⚠️ 必须在 TickImprovements **之前**：这一回合刚走到目的地的人
@@ -2828,35 +2826,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	if (XWProgress::RecomputeEra(Civ->Progress, Trees, ProgressParams))
 	{
 		LastResearchReport.EraChanged.Add(CivHandle);
-	}
-}
-
-/**
- * ⭐ 采集冷却每回合减一（M5.1）。
- *
- * ⚠️ 归零的要**从表里删掉**而不是留个 0 —— 否则这张表会随着游戏进行
- *    只增不减，几百回合后变成一张几千项的死表。
- */
-void FXWWorld::TickGatherCooldowns()
-{
-	if (GatherCooldowns.Num() == 0)
-	{
-		return;
-	}
-
-	TArray<int32> Expired;
-	for (TPair<int32, int32>& Pair : GatherCooldowns)
-	{
-		--Pair.Value;
-		if (Pair.Value <= 0)
-		{
-			Expired.Add(Pair.Key);
-		}
-	}
-
-	for (int32 TileIndex : Expired)
-	{
-		GatherCooldowns.Remove(TileIndex);
 	}
 }
 

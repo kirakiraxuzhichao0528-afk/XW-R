@@ -10,9 +10,11 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	case ESequenceRank::LowExtraordinary:  return TEXT("初阶非凡者");
 	case ESequenceRank::MidExtraordinary:  return TEXT("中阶非凡者");
 	case ESequenceRank::HighExtraordinary: return TEXT("高阶非凡者");
-	case ESequenceRank::Saint:             return TEXT("圣者");
+	case ESequenceRank::Saint:             return TEXT("圣徒");
 	case ESequenceRank::Angel:             return TEXT("天使");
-	case ESequenceRank::AngelKing:         return TEXT("天使之王");
+	// ⭐⭐ 2026-09-22：`AngelKing` 的正式名是**准神**（途径模板.md §1.1）——
+	//    ⚠️ 代码里一直写着「天使之王」，⏳ 注释里还有 41 个文件没改。
+	case ESequenceRank::AngelKing:         return TEXT("准神");
 	case ESequenceRank::God:               return TEXT("神");
 	default:                               return TEXT("未知");
 	}

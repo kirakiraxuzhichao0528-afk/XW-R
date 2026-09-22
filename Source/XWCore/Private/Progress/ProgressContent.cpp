@@ -309,11 +309,8 @@ const FProgressTreeSet& GetPlaceholderTrees()
 		{
 			FProgressNode N = Make(ET::Civic, TEXT("Civic.Craftsmanship"), TEXT("手工业"), 40.0f, 0,
 				{ TEXT("Civic.CodeOfLaws") });
-			// ⭐⭐ 采集安抚物（2026-09-01 用户定：通用技能挂在树上，
-			//    解锁之后**所有人**都会 —— 不再是"某个人碰巧会不会"）。
-			// ⚠️ 放市政树而不是科技树：辨认与处理"能压住疯狂的东西"
-			//    本质上是社会知识，不是采矿技术。
-			N.Unlocks.Add({ EU::Other, TEXT("Gather") });
+			// ⚠️⚠️ 2026-09-22：原先这里解锁「采集」—— ⭐ 采集整套已删
+			//    （用户定「挖宝完全替换采集」），⏳ 挖宝的解锁待挖宝系统落地。
 			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Ilkum") });
 			N.Boost = Boost(EB::ImproveTiles, nullptr, 3);
 			Set.AddNode(N);

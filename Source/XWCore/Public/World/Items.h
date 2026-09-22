@@ -98,8 +98,7 @@ namespace XWItems
 	XWCORE_API void GetAt(const FXWWorld& World, const FItemLocation& Where,
 		TArray<FItemHandle>& Out);
 
-	XWCORE_API void GetCarriedBy(const FXWWorld& World, FPersonHandle Who,
-		TArray<FItemHandle>& Out);
+	// ⚠️⚠️ 2026-09-22：`GetCarriedBy` / `CountCarriedBy` 随背包删除。
 
 	/** ⭐⭐ 长在他身上的（⚠️ 与"揣在兜里"是两回事） */
 	XWCORE_API void GetContainedBy(const FXWWorld& World, FPersonHandle Who,
@@ -114,13 +113,10 @@ namespace XWItems
 	/** ⭐ 这座城国库里有几件 */
 	XWCORE_API int32 CountStoredIn(const FXWWorld& World, FCityHandle City);
 
-	/** ⭐ 他身上携带着几件 */
-	XWCORE_API int32 CountCarriedBy(const FXWWorld& World, FPersonHandle Who);
-
 	/** ⭐ 这件东西是特质吗（⚠️ 看 def 的类别，不看结构类型） */
 	XWCORE_API bool IsTrait(const FXWWorld& World, FItemHandle Item);
 
-	/** ⭐ 他**容纳或携带**着的特质（⚠️ 与"身上所有道具"不同） */
+	/** ⭐ 他**容纳**着的特质（⚠️ 背包已删，"揣着"这一路没有了） */
 	XWCORE_API void GetTraitsOf(const FXWWorld& World, FPersonHandle Who,
 		TArray<FItemHandle>& Out);
 
@@ -136,7 +132,11 @@ namespace XWItems
 	// ⚠️⚠️ 2026-09-22：`GetEffect` / `SumEffectOn` 随整套道具效果删除。
 	//    ⭐ 它们本来就**零调用方**（`GetEffect` 只在注释里被提到）。
 
-	// --- ⭐ 容量（⚠️ 人的携带上限 / 城的宫殿格子，统一成一个问题）------
+	// --- ⭐ 容量（⚠️ 2026-09-22 起只剩城市一种）--------------------------
+	//
+	//   ⭐⭐ 城市储物 = **城市基础格** + **建筑给的储物格**（王庭的秘藏储物室）。
+	//   ⚠️ 原先的「仓库容量 / 宫殿格子」两个数合回一个（用户 2026-09-22 定）——
+	//      ⭐ 拆开的理由（采集队同时卸货会挤爆仓库）随采集一起没了。
 
 	XWCORE_API int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where);
 	XWCORE_API int32 GetUsedSlots(const FXWWorld& World, const FItemLocation& Where);

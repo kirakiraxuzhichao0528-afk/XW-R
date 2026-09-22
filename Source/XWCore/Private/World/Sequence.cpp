@@ -440,9 +440,21 @@ int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To, FXWWorld& World)
 
 		// --- ⭐⭐ 转给杀死者（2026-09-07 用户定：乙）---
 		//
-		//   ⚠️⚠️ 转成 `Person`（**道具栏**），不是 `Contained`（容纳）——
-		//      ⭐ 杀死者不必是天使之王，⭐⭐ 他只要拿得走那件东西。
-		if (XWItems::MoveTo(World, Each, FItemLocation::OnPerson(To))) { ++Moved; }
+		//   ⚠️⚠️ 落到**他文明的库**（首都国库），不是 `Contained`（容纳）——
+		//      ⭐ 杀死者不必是准神，⭐⭐ 他只要拿得走那件东西。
+		//   ⚠️ 2026-09-22 背包删了，⭐ 落点从他的道具栏改成文明库。
+		//   ⚠️⚠️ 拿不进去（没有文明 / 一座城都没有）→ **回到可抢**，
+		//      ⭐ 与上面那个「拿不到东西的杀死者」是同一条规矩。
+		const FPerson* Taker = World.GetEntities().FindPerson(To);
+		const FCityHandle Vault = (Taker && Taker->Civilization.IsSet())
+			? World.GetCities().GetCapitalOf(Taker->Civilization)
+			: FCityHandle();
+
+		const bool bTaken = Vault.IsSet()
+			&& XWItems::MoveTo(World, Each, FItemLocation::InCity(Vault));
+
+		if (bTaken) { ++Moved; }
+		else { XWItems::MoveTo(World, Each, FItemLocation()); }
 	}
 
 	if (Moved > 0)
@@ -475,12 +487,7 @@ bool CanReachTrait(FPersonHandle Handle, FItemHandle Trait, const FXWWorld& Worl
 	// ⚠️ 已经有人容纳着 —— ⭐ 想要就去杀他
 	if (Item->Where.Place == EItemPlace::Contained) { return false; }
 
-	// ⭐ 在他自己手上
-	if (Item->Where.Place == EItemPlace::Person && Item->Where.Person == Handle)
-	{
-		return true;
-	}
-
+	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「在他自己手上」这一路没有了
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return false; }
 
@@ -491,9 +498,6 @@ bool CanReachTrait(FPersonHandle Handle, FItemHandle Trait, const FXWWorld& Worl
 		return City && Person->Civilization.IsSet()
 			&& City->Civilization == Person->Civilization;
 	}
-
-	// ⚠️ 在别人手上 —— ⭐ 够不着，**想要就去抢**
-	if (Item->Where.Place == EItemPlace::Person) { return false; }
 
 	// ⭐ 完全无主 / 掉在地上 —— ⏳ 够得着（「捡起来」的动作还没有，🔗 M8）
 	return true;

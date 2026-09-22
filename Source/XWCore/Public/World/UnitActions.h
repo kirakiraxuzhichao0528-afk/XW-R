@@ -49,11 +49,11 @@ class FXWWorld;
 /** 一个人能对脚下这格做的事 */
 enum class EUnitAction : uint8
 {
-	/** 采集安抚物（M5.1，实现在 `Gathering`）—— 市政树·手工业 */
-	Gather = 0,
+	// ⚠️⚠️ 2026-09-22：`Gather`（采集）**整套删除**（用户定「挖宝完全替换采集」）。
+	//   ⭐ 它原本是 0 号，⚠️ 删了之后后面每一项的数值都 −1 —— `SaveStateVersion` 已 +1。
 
 	/** ⭐ 砍伐森林 —— 科技树·采矿 */
-	ClearWoods,
+	ClearWoods = 0,
 
 	/** ⭐ 砍伐雨林 —— 科技树·青铜铸造 */
 	ClearRainforest,
@@ -72,7 +72,6 @@ enum class EUnitActionResult : uint8
 	NotOnMap,          // 人还在城里当市民，没站在地图上
 	NotUnlocked,       // ⚠️ 这个**文明**还没研出这个动作
 	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源）
-	GatherFailed,      // ⭐ 采集有它自己一整套原因，见 EGatherResult
 	NoCityToReceive,   // ⚠️ 砍下来的东西没有城可以收
 
 	Num

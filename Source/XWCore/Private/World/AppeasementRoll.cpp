@@ -19,16 +19,6 @@ const TCHAR* GetAppeasementTierName(EAppeasementTier Tier)
 	}
 }
 
-const TCHAR* GetAppeasementAffixName(EAppeasementAffix Affix)
-{
-	switch (Affix)
-	{
-	case EAppeasementAffix::Capacious: return TEXT("容纳");
-	case EAppeasementAffix::Dense:     return TEXT("厚重");
-	default:                           return TEXT("无");
-	}
-}
-
 namespace XWAppeasement
 {
 
@@ -93,21 +83,6 @@ EAppeasementTier RollTier(FRandomStream& Stream, const FAppeasementRollParams& P
 	return (EAppeasementTier)((int32)EAppeasementTier::Num - 1);
 }
 
-/**
- * ⭐ 词条的**稳定 id**（M7.6）—— ⚠️ 不用显示名。
- *
- * ⭐ 存档与查询靠它，⚠️ 而显示名是会改的。
- */
-static FName AffixId(EAppeasementAffix Affix)
-{
-	switch (Affix)
-	{
-	case EAppeasementAffix::Capacious: return FName(TEXT("Capacious"));
-	case EAppeasementAffix::Dense:     return FName(TEXT("Dense"));
-	default:                           return NAME_None;
-	}
-}
-
 FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	const FAppeasementRollParams& Params)
 {
@@ -124,61 +99,47 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	const EAppeasementTier Tier = RollTier(Stream, Params, RarityBoost);
 	Item.Tier = (uint8)Tier;
 
-	const int32 TierIndex = (int32)Tier;
-
-	// 品级把一切按指数抬起来
-	const float Scale = FMath::Pow(FMath::Max(1.0f, Params.TierScale), (float)TierIndex);
-
-	// --- 掷词条 ---
+	// ⭐⭐ **品级 → 凝固的理性**，查表（2026-09-22 用户定）。
 	//
-	// ⭐ 词条数量随品级涨。⚠️ 至少一条 —— 一条词条都没有的东西没有效果，
-	//    采到手会像个 bug。
-	const int32 AffixCount = FMath::Max(1,
-		1 + FMath::FloorToInt(TierIndex * Params.AffixesPerTier));
-
-	// ⚠️ 从 1 开始 —— 跳过 None
-	const int32 FirstAffix = 1;
-	const int32 LastAffix = (int32)EAppeasementAffix::Num - 1;
-
-	TArray<EAppeasementAffix> Rolled;
-	for (int32 Index = 0; Index < AffixCount; ++Index)
-	{
-		const int32 Picked = Stream.RandRange(FirstAffix, LastAffix);
-		Rolled.Add((EAppeasementAffix)Picked);
-		Item.Affixes.Add(AffixId((EAppeasementAffix)Picked));
-	}
-
-	// --- 把词条翻译成效果 ---
+	//   ⚠️⚠️ 这张表就是「一件安抚物能把人抬多高」—— ⭐ 吃掉时**全额转移**
+	//      到 `ReasonCapacity`，⭐⭐ 而晋升门槛查的正是这个数
+	//      （`Sequence.cpp` 里那道「终身判决」）。
 	//
-	// ⚠️ 底子是"品级决定的量级"，词条**乘**在对应那一项上。
-	//    没被任何词条提到的那几项保持 0 —— 于是两件同品级的东西
-	//    会因为词条不同而**功能不同**，不只是数值不同。
-	float StoredReason = Params.BaseStoredReason * Scale;
-
-
-	for (EAppeasementAffix Affix : Rolled)
+	//   ⭐ 对着门槛（初阶 100 / 中阶 300 / 高阶 600 / 圣徒 1000 /
+	//      天使 1500 / 准神 2100）与天赋分布（300~2800、中位 450）标的：
+	//
+	//   ```
+	//   资质 350（差） → 高阶 600      差 250   7 件完美 / 3 件传说
+	//   中位 450       → 圣徒 1000     差 550   ⚠️ 3.4 件神话 → 基本不可能
+	//   好资质 1800    → 准神 2100     差 300   2 件神话 / 4 件传说
+	//   ```
+	//
+	//   ⭐⭐ **天赋仍然占主导** —— ⚠️ 安抚物只在边缘处帮忙，
+	//      ⭐ 而门槛间距越往上越大（100→200→…→600），
+	//      ⭐⭐ 于是同样几件东西在低阶抬得多、高阶抬得少，**递减是自然的**。
+	//
+	//   ⚠️ 神话档**唯一**（一位死去的外神对应一件），所以它不能被量产 ——
+	//      ⭐ 它真正的分量在那两条独有层词条上，不在这个数上。
+	static const float TierStoredReason[(int32)EAppeasementTier::Num] =
 	{
-		switch (Affix)
-		{
-		// ⏳ 2026-09-22：「容纳」暂时**什么也不做** —— ⭐ 它原先加的是
-		//    `ReasonCapacity`，而整套道具效果已删（安抚物不能带着了）。
-		//    ⚠️ 这里刻意**保留掷点本身**：词条数量参与随机流，
-		//    ⚠️⚠️ 拿掉它会改变后续所有取数的顺序（H-100）。
-		case EAppeasementAffix::Capacious:
-			break;
-		// ⚠️ 「厚重」**只加凝固的理性，不加任何效果** —— 它是纯代价。
-		//    掷到它的那件东西对犹格更狠，对持有者却没有更好。
-		//    ⭐ 这是刻意的：不是每一条词条都该是好事。
-		case EAppeasementAffix::Dense:
-			StoredReason *= Params.DenseStoredReasonMultiplier;
-			break;
+		5.0f,     // 普通
+		10.0f,    // 优秀
+		20.0f,    // 无暇
+		40.0f,    // 完美
+		80.0f,    // 传说
+		160.0f,   // 神话
+	};
 
-		default:
-			break;
-		}
-	}
+	// ⚠️⚠️ 这个数组按 `EAppeasementTier::Num` 定长 —— ⭐ 漏一行不会编译错
+	Item.StoredReason = TierStoredReason[(int32)Tier];
 
-	Item.StoredReason = StoredReason;
+	// ⚠️⚠️ 2026-09-22：**整个词条掷点删除**（用户定）。
+	//
+	//   ⭐ 原先掷 `EAppeasementAffix`（容纳 / 厚重）并填进 `Item.Affixes` ——
+	//      ⚠️ 「容纳」改的那项效果随道具效果一起没了，⭐ 「厚重」用户定删掉，
+	//      ⭐⭐ 剩下的掷点只会白烧随机数。
+	//   ⏳ `FItemInstance::Affixes` **字段保留** —— 新品级体系的词条
+	//      （基础层 / 第二层 / 独有层）要用它。
 
 	return Item;
 }

@@ -77,7 +77,10 @@ const TArray<FBuildingDef>& GetAll()
 			//      ⚠️ 缺的 45 点只能靠安抚物，⭐⭐ 而安抚物得先**存得下**。
 			//   ⚠️ 注意两个口径不同：⭐ 城市自己的神性载量只算**前 N 件**（占格子的），
 			//      ⭐⭐ 而给人的**理性容量加成**算城市库存全部 —— 两者刻意不同。
-			Palace.AppeasementSlots = 8;   // ⏳ 3 → 8（M8.8-3）
+			// ⭐⭐ 2026-09-22：8 → **80**（用户定「首都 100 格」）——
+		//    ⚠️ 城市基础 20 + 这里 80 = 100。
+		//    ⭐ B1 核定表管这一栏叫「**秘藏储物室**」。
+		Palace.AppeasementSlots = 80;
 			Palace.ProductionCost = 0.0f;
 			Palace.GoldMaintenance = 0.0f;
 		}

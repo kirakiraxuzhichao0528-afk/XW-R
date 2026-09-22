@@ -72,7 +72,6 @@ const TArray<FItemDef>& GetAllDefs()
 				: GetAppeasementCategory();
 			Def.Tags.Add(FName(TEXT("Lootable")));
 
-			Def.bCarryable = true;
 			Def.bStorable = true;
 			Def.bDroppable = true;
 			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
@@ -96,8 +95,8 @@ const TArray<FItemDef>& GetAllDefs()
 				Def.Tags.Add(FName(TEXT("Unique")));
 				Def.Tags.Add(FName(TEXT("Lootable")));
 
-				Def.bCarryable = true;      // ⭐ 可以当道具揣着（M7.5 用户定）
-				Def.bStorable = true;       // ⭐ 可以放进首都国库
+				// ⚠️ 2026-09-22：`bCarryable` 随背包删除 —— ⭐ 「揣着」这一路没有了
+				Def.bStorable = true;       // ⭐⭐ 而且**只能**放进首都国库
 				Def.bDroppable = true;
 				Def.bContainable = true;    // ⭐⭐ **只有它能被容纳**
 				Def.bUnique = true;

@@ -5,14 +5,12 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
-#include "World/Gathering.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetUnitActionName(EUnitAction Action)
 {
 	switch (Action)
 	{
-	case EUnitAction::Gather:          return TEXT("采集");
 	case EUnitAction::ClearWoods:      return TEXT("砍伐森林");
 	case EUnitAction::ClearRainforest: return TEXT("砍伐雨林");
 	case EUnitAction::DrainMarsh:      return TEXT("排干沼泽");
@@ -29,7 +27,6 @@ const TCHAR* GetUnitActionResultName(EUnitActionResult Result)
 	case EUnitActionResult::NotOnMap:        return TEXT("这个人不在地图上");
 	case EUnitActionResult::NotUnlocked:     return TEXT("这个文明还不会这个动作");
 	case EUnitActionResult::WrongTileHere:   return TEXT("脚下这一格没有可做的对象");
-	case EUnitActionResult::GatherFailed:    return TEXT("采集本身的条件不满足");
 	case EUnitActionResult::NoCityToReceive: return TEXT("没有城可以收下这笔产出");
 	default:                                 return TEXT("未知原因");
 	}
@@ -42,7 +39,6 @@ FName GetUnlockId(EUnitAction Action)
 {
 	switch (Action)
 	{
-	case EUnitAction::Gather:          return TEXT("Gather");
 	case EUnitAction::ClearWoods:      return TEXT("ClearWoods");
 	case EUnitAction::ClearRainforest: return TEXT("ClearRainforest");
 	case EUnitAction::DrainMarsh:      return TEXT("DrainMarsh");
@@ -102,14 +98,6 @@ EUnitActionResult CanDo(FPersonHandle PersonHandle, EUnitAction Action,
 	if (!IsUnlocked(Action, Person->Civilization, World))
 	{
 		return EUnitActionResult::NotUnlocked;
-	}
-
-	// ⭐ 采集有它自己一整套原因（冷却 / 背包满 / 犹格池空），别在这里重写一遍
-	if (Action == EUnitAction::Gather)
-	{
-		return (XWGather::CanGather(PersonHandle, World) == EGatherResult::Ok)
-			? EUnitActionResult::Ok
-			: EUnitActionResult::GatherFailed;
 	}
 
 	if (IsClearAction(Action))
@@ -212,17 +200,6 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	Outcome.Result = CanDo(PersonHandle, Action, World);
 	if (!Outcome.IsOk())
 	{
-		return Outcome;
-	}
-
-	if (Action == EUnitAction::Gather)
-	{
-		// ⭐ 采集整套逻辑（掷品级、扣理性、进背包）都在 `Gathering` 里，
-		//    ⚠️ 这一层只负责"能不能做"这道统一的门。
-		if (XWGather::Gather(PersonHandle, World) != EGatherResult::Ok)
-		{
-			Outcome.Result = EUnitActionResult::GatherFailed;
-		}
 		return Outcome;
 	}
 

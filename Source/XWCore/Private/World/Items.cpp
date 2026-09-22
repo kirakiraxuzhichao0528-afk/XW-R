@@ -7,7 +7,6 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "World/AppeasementTypes.h"
-#include "World/Gathering.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
 
@@ -85,11 +84,6 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 	case EItemPlace::Nowhere:
 		return true;
 
-	case EItemPlace::Person:
-		if (!Def->bCarryable) { return false; }
-		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
-		break;
-
 	case EItemPlace::Contained:
 		// ⭐⭐ 「容纳」不是谁都能做的 —— ⚠️ 只有 `bContainable` 的东西能到这儿
 		if (!Def->bContainable) { return false; }
@@ -97,9 +91,19 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		break;
 
 	case EItemPlace::City:
+	{
 		if (!Def->bStorable) { return false; }
-		if (!World.GetCities().Find(To.City)) { return false; }
+		const FCity* Dest = World.GetCities().Find(To.City);
+		if (!Dest) { return false; }
+
+		// ⭐⭐ **特质只能存首都**（2026-09-22 用户定）——
+		//    ⚠️ 别的城能储物，⭐ 但特质不行。
+		if (Def->Category == GetTraitCategory() && !Dest->bIsCapital)
+		{
+			return false;
+		}
 		break;
+	}
 
 	case EItemPlace::Tile:
 		if (!Def->bDroppable) { return false; }
@@ -153,11 +157,6 @@ void GetAt(const FXWWorld& World, const FItemLocation& Where, TArray<FItemHandle
 		});
 }
 
-void GetCarriedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
-{
-	GetAt(World, FItemLocation::OnPerson(Who), Out);
-}
-
 void GetContainedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
 {
 	GetAt(World, FItemLocation::ContainedBy(Who), Out);
@@ -177,13 +176,6 @@ int32 CountStoredIn(const FXWWorld& World, FCityHandle City)
 {
 	TArray<FItemHandle> Out;
 	GetStoredIn(World, City, Out);
-	return Out.Num();
-}
-
-int32 CountCarriedBy(const FXWWorld& World, FPersonHandle Who)
-{
-	TArray<FItemHandle> Out;
-	GetCarriedBy(World, Who, Out);
 	return Out.Num();
 }
 
@@ -211,10 +203,9 @@ void GetTraitsOf(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& 
 	World.Items.ForEach(
 		[&](FItemHandle Handle, const FItemInstance& Item)
 		{
-			// ⭐ 容纳的与揣着的都算 —— ⚠️ 「拿到 ≠ 容纳」，但两者都在他身上
+			// ⚠️ 2026-09-22：背包删了，⭐ 「揣着」这一路没有了 —— 只剩容纳
 			const bool bOnHim =
-				(Item.Where.Place == EItemPlace::Contained && Item.Where.Person == Who)
-				|| (Item.Where.Place == EItemPlace::Person && Item.Where.Person == Who);
+				(Item.Where.Place == EItemPlace::Contained && Item.Where.Person == Who);
 
 			if (bOnHim && IsTrait(World, Handle)) { Out.Add(Handle); }
 		});
@@ -255,17 +246,17 @@ int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
 {
 	switch (Where.Place)
 	{
-	case EItemPlace::Person:
-		// ⭐ 沿用采集那边定的携带上限 —— ⚠️ 没有第二个数
-		return World.GatheringParams.CarryLimit;
-
 	case EItemPlace::City:
-		// ⭐⭐ **仓库容量**，⚠️ 不是宫殿格子数（2026-09-12 拆开）。
+		// ⭐⭐ 城市储物 = **基础格** + **建筑给的储物格**（2026-09-22 合回一个数）。
 		//
-		//   ⭐ 宫殿格子管的是「其中前几件算数」—— 撑城市神性载量的那几件，
-		//   ⚠️ 两者原先是同一个数（8），⭐ 而采集链的回程一接上，
-		//      一队人同时卸货就会把仓库挤爆、东西卸不下。
-		return World.CityParams.CityStorageCapacity;
+		//   ⚠️⚠️ 2026-09-12 曾把「仓库容量」与「宫殿格子」拆成两个数，
+		//      ⭐ 理由是「采集队同时卸货会把仓库挤爆」—— ⭐⭐ 采集已删，
+		//      ⚠️ 拆开的理由没了，于是合回去。
+		//   ⚠️ 而「宫殿格子」原先的用途（前 N 件撑城市神性载量）随 BD-7
+		//      删神性载量时就已经**零消费方**了 —— ⭐ 现在它重新有意义：
+		//      ⭐⭐ 王庭的**秘藏储物室**就是文明库的那 80 格。
+		return World.CityParams.BaseCityStorage
+			+ World.GetDistricts().GetCityAppeasementSlots(Where.City);
 
 	default:
 		// ⚠️ -1 = **不限** —— ⭐ 地上堆多少都行，容纳也不占格
@@ -301,15 +292,9 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 		Slayer.IsSet() && World.GetEntities().FindPerson(Slayer) != nullptr;
 
 	// ⚠️ 先收名单再动手 —— ⭐ 边遍历边改注册表是自找麻烦
+	// ⚠️ 2026-09-22：背包已删 —— ⭐ 身上只剩**容纳**着的那一类（特质）
 	TArray<FItemHandle> Mine;
-	{
-		TArray<FItemHandle> Carried;
-		TArray<FItemHandle> Contained;
-		GetCarriedBy(World, Who, Carried);
-		GetContainedBy(World, Who, Contained);
-		Mine.Append(Contained);   // ⭐ 先处理"长在身上的"，⚠️ 那是战利品的大头
-		Mine.Append(Carried);
-	}
+	GetContainedBy(World, Who, Mine);
 
 	int32 Handled = 0;
 
@@ -320,15 +305,26 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 
 		const FItemDef* Def = FindDef(Item->DefId);
 
-		// --- ⭐⭐ 能被容纳的（特质）→ **转给杀死者**（M7.5 用户定：乙）---
+		// --- ⭐⭐ 能被容纳的（特质）→ **进杀死者文明的库**（M7.5 用户定：乙）---
 		//
-		//   ⚠️⚠️ 转成**携带**，不是容纳 —— ⭐ 「拿到 ≠ 容纳」：
-		//      杀死者不必是天使之王，⭐⭐ 他只要拿得走那件东西。
-		if (Def && Def->bContainable && bSlayerExists
-			&& MoveTo(World, Handle, FItemLocation::OnPerson(Slayer)))
+		//   ⚠️⚠️ **不是**转成容纳 —— ⭐ 「拿到 ≠ 容纳」这条照旧：
+		//      杀死者不必是准神，⭐⭐ 他只要拿得走那件东西。
+		//   ⚠️ 2026-09-22 背包删了，⭐ 于是「拿走」的落点从他的道具栏
+		//      改成**他文明的库**（= 首都国库，⭐⭐ 特质只能存首都）。
+		//   ⚠️ 杀死者没有文明（野人 / 神）→ 走下面那条，掉在他死的那一格。
+		if (Def && Def->bContainable && bSlayerExists)
 		{
-			++Handled;
-			continue;
+			const FPerson* Taker = World.GetEntities().FindPerson(Slayer);
+			const FCityHandle Vault = (Taker && Taker->Civilization.IsSet())
+				? World.GetCities().GetCapitalOf(Taker->Civilization)
+				: FCityHandle();
+
+			if (Vault.IsSet()
+				&& MoveTo(World, Handle, FItemLocation::InCity(Vault)))
+			{
+				++Handled;
+				continue;
+			}
 		}
 
 		// --- ⭐ 其余：掉在他死的那一格 ---

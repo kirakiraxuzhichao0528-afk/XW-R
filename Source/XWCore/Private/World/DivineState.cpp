@@ -427,10 +427,32 @@ FOracleOutcome SpeakOracle(FGodHandle GodHandle, FPersonHandle ListenerHandle,
 	const bool bNeedsItem = Params.OracleAppeasementEvery > 0
 		&& ((God->OracleCount + 1) % Params.OracleAppeasementEvery) == 0;
 
-	TArray<FItemHandle> Carried;
-	XWItems::GetCarriedBy(World, ListenerHandle, Carried);
+	// ⚠️⚠️ 2026-09-22：背包已删 —— ⭐ 原先要求**倾听者身上背着**一件，
+	//    ⭐⭐ 现在改成从**他文明的库**（首都国库）里取一件。
+	//    ⚠️ 只认安抚物那一类：库里还有特质，⭐ 烧掉特质不是这里该干的事。
+	TArray<FItemHandle> Vault;
+	{
+		const FCityHandle Capital = Listener->Civilization.IsSet()
+			? World.GetCities().GetCapitalOf(Listener->Civilization)
+			: FCityHandle();
 
-	if (bNeedsItem && Carried.Num() == 0)
+		if (Capital.IsSet())
+		{
+			TArray<FItemHandle> Stock;
+			XWItems::GetStoredIn(World, Capital, Stock);
+			for (FItemHandle Each : Stock)
+			{
+				const FItemInstance* It = World.Items.Find(Each);
+				const FItemDef* ItDef = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (ItDef && ItDef->Category == XWItems::GetAppeasementCategory())
+				{
+					Vault.Add(Each);
+				}
+			}
+		}
+	}
+
+	if (bNeedsItem && Vault.Num() == 0)
 	{
 		Out.Result = EOracleResult::NeedsAppeasement;
 		return Out;
@@ -475,7 +497,7 @@ FOracleOutcome SpeakOracle(FGodHandle GodHandle, FPersonHandle ListenerHandle,
 	{
 		// ⚠️ 安抚物凝固的理性也要还回去 —— 否则它会永远消失在账外。
 		// ⭐ M7.6 起走 `XWItems::Destroy` —— ⚠️ 它自己会归还，不用手抄一遍。
-		XWItems::Destroy(World, Carried.Last());
+		XWItems::Destroy(World, Vault.Last());
 	}
 
 	++God->OracleCount;

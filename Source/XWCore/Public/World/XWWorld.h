@@ -22,7 +22,6 @@
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "World/AppeasementRoll.h"
-#include "World/Gathering.h"
 #include "World/UnitActions.h"
 #include "World/Improving.h"
 #include "Entity/GodRegistry.h"
@@ -340,18 +339,6 @@ public:
 	//    几千格里同时在冷却的通常只有个位数，铺满一个数组纯属浪费。
 	// ⚠️ 这是**游戏状态**，要进存档 —— 不是派生数据。
 
-	int32 GetGatherCooldown(int32 TileIndex) const
-	{
-		const int32* Found = GatherCooldowns.Find(TileIndex);
-		return Found ? *Found : 0;
-	}
-
-	void SetGatherCooldown(int32 TileIndex, int32 Turns)
-	{
-		if (Turns > 0) { GatherCooldowns.Add(TileIndex, Turns); }
-		else           { GatherCooldowns.Remove(TileIndex); }
-	}
-
 	/** 每回合减一。⚠️ 归零的要**从表里删掉**，否则这张表只会越长越大 */
 	/**
 	 * ⭐⭐ 地块变了 → 把**它和它的邻居**的魅力度标脏（M5.4）。
@@ -471,9 +458,6 @@ public:
 	/** 地块变更的订阅回调 —— 只挑影响魅力的那几类 */
 	void OnTileChangedForAppeal(int32 TileIndex, ETileChangeFlags Changes);
 
-	void TickGatherCooldowns();
-
-	const TMap<int32, int32>& GetGatherCooldowns() const { return GatherCooldowns; }
 
 	/**
 	 * ⭐ 正在施工的改良工程：地块索引 → 进度。
@@ -698,9 +682,6 @@ public:
 
 	/** ⭐ 政体与政策卡的可调参数（M4.5） */
 	FPolicyParams PolicyParams;
-
-	/** ⭐ 采集的可调参数（M5.1） */
-	FGatheringParams GatheringParams;
 
 	/** ⭐ 掷安抚物的可调参数（M5.1） */
 	FAppeasementRollParams AppeasementRollParams;
@@ -1166,7 +1147,9 @@ public:
 	// ⚠️ 15（2026-09-22）：**神迹轨整个删除** —— `FDistrict::Track`、
 	//    `FProductionItem::Track` / `FaithCost` 一并从存档里去掉，旧档不兼容。
 	// ⚠️ 2026-09-22：`FItemInstance::Effects` 删除 —— ⭐ 15 → 16。
-	static constexpr int32 SaveStateVersion = 16;
+	// ⚠️⚠️ 同日：采集与背包整套删除（`GatherCooldowns` 出存档、`EItemPlace`
+	//    与 `EUnitAction` 两个枚举都少了一项 → **数值位移**）—— ⭐ 16 → 17。
+	static constexpr int32 SaveStateVersion = 17;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
@@ -1287,9 +1270,6 @@ private:
 
 	/** 结算用的随机流。与地图种子挂钩，保证可复现 */
 	FRandomStream SimulationStream;
-
-	/** ⭐ 还在冷却中的采集点：地块索引 → 剩余回合 */
-	TMap<int32, int32> GatherCooldowns;
 
 	bool bHooksBound = false;
 };

@@ -53,6 +53,15 @@ public:
 	/** 某文明的所有城市 */
 	void GetCitiesOf(FCivilizationHandle Civilization, TArray<FCityHandle>& OutHandles) const;
 
+	/**
+	 * ⭐⭐ 这个文明的**首都** —— ⚠️ 「文明库」就是首都的国库（2026-09-22 用户定）。
+	 *
+	 * ⭐ 首都没了（城破 / 被占）就退回**按槽位序的第一座城** ——
+	 *    ⚠️ 不返回无效句柄，⭐ 否则「挖到的东西直接进库」会在首都一失守时静默丢件。
+	 * ⚠️ 一座城都没有时才返回无效句柄。
+	 */
+	FCityHandle GetCapitalOf(FCivilizationHandle Civilization) const;
+
 	// --- 建城 ---------------------------------------------------------
 
 	/**

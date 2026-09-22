@@ -57,9 +57,6 @@ struct FAppeasementRollParams
 		3.0f      // 神话  —— 约 1.4%，配上富矿的倍率能到 2~3 件/局
 	};
 
-	/** 品级每高一档，效果与凝固理性乘多少 */
-	float TierScale = 1.7f;
-
 	// ⚠️⚠️ 2026-09-22：`BaseEffect` 与 `AffixMultiplier` **删除**。
 	//
 	//   ⭐ 它们量的是「一件安抚物给多少**理性上限**」，⚠️ 而这项效果
@@ -69,14 +66,11 @@ struct FAppeasementRollParams
 	//      缺口只能靠安抚物补」）**彻底作废** —— ⭐ 不是数值过时，
 	//      是那条路本身没了。🔗 新挂起见重构日志。
 
-	/** 普通品级凝固多少理性 */
-	float BaseStoredReason = 2.0f;
-
-	/** 品级每高一档多掷几条词条（向下取整） */
-	float AffixesPerTier = 0.8f;
-
-	/** ⚠️ 「厚重」词条只加凝固理性，不加效果 —— 它是纯代价 */
-	float DenseStoredReasonMultiplier = 1.6f;
+	// ⚠️⚠️ 2026-09-22：`TierScale` · `BaseStoredReason` · `AffixesPerTier` ·
+	//    `DenseStoredReasonMultiplier` **全部删除**。
+	//
+	//   ⭐ 凝固的理性改成**按品级查表**（表在 `AppeasementRoll.cpp` 的 `Roll`），
+	//      ⚠️ 词条掷点整个没了 —— ⭐⭐ 这四个数一个也没人再读。
 };
 
 

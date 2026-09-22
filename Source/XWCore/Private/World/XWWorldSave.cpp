@@ -30,7 +30,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FDivinityRogueParams));
 	Mix(sizeof(FProgressParams));
 	Mix(sizeof(FPolicyParams));
-	Mix(sizeof(FGatheringParams));
 	Mix(sizeof(FAppeasementRollParams));
 	Mix(sizeof(FTradeParams));
 	Mix(sizeof(FPantheonParams));
@@ -127,8 +126,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));
 	XWArchive::SerializeSorted(Ar, DirtyAppealTiles);
-	Mark(TEXT("GatherCooldowns"));
-	XWArchive::SerializeSorted(Ar, GatherCooldowns);
 
 	// --- 神性、响动、犹格 ----------------------------------------------------------
 	Mark(TEXT("Clamor"));

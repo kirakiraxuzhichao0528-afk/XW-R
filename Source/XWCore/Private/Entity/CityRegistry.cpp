@@ -137,6 +137,23 @@ bool FCityRegistry::IsValidCitySite(int32 TileIndex, const FWorldMap& Map,
 	return !bTooClose;
 }
 
+FCityHandle FCityRegistry::GetCapitalOf(FCivilizationHandle Civilization) const
+{
+	TArray<FCityHandle> Mine;
+	GetCitiesOf(Civilization, Mine);
+	if (Mine.Num() == 0) { return FCityHandle(); }
+
+	// ⚠️ 按槽位序找 —— ⭐ 确定性，不按哈希
+	for (FCityHandle Handle : Mine)
+	{
+		const FCity* City = Find(Handle);
+		if (City && City->bIsCapital) { return Handle; }
+	}
+
+	// ⭐ 首都没了就退回第一座 —— ⚠️ 见头文件：不能返回无效句柄
+	return Mine[0];
+}
+
 int32 FCityRegistry::GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civilization,
 	const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
 	TArray<FPersonHandle>& OutFounders) const

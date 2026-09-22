@@ -60,10 +60,16 @@ enum class EItemPlace : uint8
 	/** ⚠️ 刚造出来 / 搬运途中 —— ⭐ 也是「无主可抢」 */
 	Nowhere = 0,
 
-	/** ⭐ 某人的道具栏 —— ⚠️ 可以被抢、放下、交易 */
-	Person,
+	// ⚠️⚠️ 2026-09-22：`Person`（道具栏 / 背包）**整档删除**（用户定）。
+	//
+	//   ⭐ 「人身上背着东西走回城」这条链整个没了 —— ⭐⭐ 挖宝所得
+	//      **获得的一瞬间直接进文明库**（= 该文明首都的国库），不用运。
+	//   ⚠️ 它原先是 1 号，删了之后 `City` / `Tile` / `Contained` 全部 −1
+	//      → **存档数值位移**，`SaveStateVersion` 已 +1。
+	//   ⭐ `Contained`（长在人身上）**保留** —— 那不是背包，是容纳。
+	//   ⏳ 装备将来要「带着」，⚠️ 但那是**装备槽**，不是背包，另做。
 
-	/** ⭐ 某座城的国库 */
+	/** ⭐ 某座城的国库 —— ⚠️ 首都的那一份就是「文明库」 */
 	City,
 
 	/** ⭐ 掉在地上（⏳ 谁去捡是 M8） */
@@ -72,8 +78,8 @@ enum class EItemPlace : uint8
 	/**
 	 * ⭐⭐ **长在人身上了** —— ⚠️ 只有 `bContainable` 的东西能到这儿。
 	 *
-	 * ⭐ 与 `Person` 分开是这一层的关键：「**拿到 ≠ 容纳**」
-	 *    （M7.5 用户定）从此写在数据结构里，⚠️ 而不是靠约定。
+	 * ⭐ 「**拿到 ≠ 容纳**」（M7.5 用户定）从此写在数据结构里，
+	 *    ⚠️ 而不是靠约定 —— ⭐ 拿到的东西进**文明库**，容纳的才长在人身上。
 	 */
 	Contained,
 
@@ -87,7 +93,7 @@ struct FItemLocation
 {
 	EItemPlace Place = EItemPlace::Nowhere;
 
-	/** ⭐ `Person` 与 `Contained` 用 */
+	/** ⭐ `Contained` 用 */
 	FPersonHandle Person;
 
 	/** ⭐ `City` 用 */
@@ -96,10 +102,6 @@ struct FItemLocation
 	/** ⭐ `Tile` 用 */
 	int32 Tile = INDEX_NONE;
 
-	static FItemLocation OnPerson(FPersonHandle Who)
-	{
-		FItemLocation L; L.Place = EItemPlace::Person; L.Person = Who; return L;
-	}
 	static FItemLocation ContainedBy(FPersonHandle Who)
 	{
 		FItemLocation L; L.Place = EItemPlace::Contained; L.Person = Who; return L;
@@ -170,9 +172,6 @@ struct FItemDef
 	TSet<FName> Tags;
 
 	// --- ⭐ 能力位：这件东西能待在哪、能被怎么对待 ---
-
-	/** 能进人的道具栏 */
-	bool bCarryable = true;
 
 	/** 能进城的国库 */
 	bool bStorable = true;
