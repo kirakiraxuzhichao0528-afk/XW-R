@@ -254,8 +254,8 @@ struct FGod
 	 *
 	 * ```
 	 * PrimaryBeliever      ⭐ 至多一个   —— 谁用它建了文明，这个位置就占住了
-	 * SecondaryBelievers   ⭐ 任意多个   —— 别的文明把它当次信仰，⚠️ 不占位置
 	 * ```
+	 * ⚠️ 2026-09-23：次信仰整个删了，所以现在只剩这一个位置。
 	 *
 	 * 【⚠️⚠️ 为什么排他这一条必须留着】
 	 *
@@ -267,26 +267,18 @@ struct FGod
 	 *      症状只是"这局文明特别少"。
 	 *
 	 * ⚠️ **可以为空** —— 那就是「无主」，等着被新诞生的文明重新信奉。
-	 *    ⭐ 注意：有 `SecondaryBelievers` 也仍然算无主 ——
-	 *       ⚠️ 次信仰**不阻止**别人拿它建新文明，这正是用户定的那条。
 	 */
 	FCivilizationHandle PrimaryBeliever;
 
-	/**
-	 * ⭐⭐ 把它当**次信仰**来信的那些文明（XY-1，2026-09-21 新增）。
-	 *
-	 * ⚠️ **不排他、不占供给量、不影响 `IsUnclaimed()`**。
-	 *    ⭐ 它唯一的作用是让那些文明解锁这位神的途径
-	 *       （`FCivilization::UnlockedPathways`）—— 而那正是 BD 的空间来源。
-	 *
-	 * ⏳ **现在没有任何东西往里加** —— 用户 2026-09-21 明说
-	 *    「如何信仰多个神，那些我会在**建筑体系**里去做逻辑」。
-	 *    ⭐ 本线只把结构和进出口（`FGodRegistry::AddSecondaryFaith`）备好。
-	 *
-	 * ⚠️ 与 `PrimaryBeliever` **互斥**：一个文明要么主信、要么次信，
-	 *    ⭐ 不会同时出现在两边（`AddSecondaryFaith` 会挡）。
-	 */
-	TArray<FCivilizationHandle> SecondaryBelievers;
+	// ⚠️⚠️ 2026-09-23：`SecondaryBelievers`（文明级次信仰）**整个删除**。
+	//
+	//   用户原话：「单文明确实**只能信仰单神**，次信仰在我的世界观里太奇怪了」。
+	//   它本来就**零调用方** —— `AddSecondaryFaith` 从来没有被谁调过。
+	//   替代品是**神赐术式 6 选 1**（H-121）：多样性从「信几位神」搬到「选哪条术式」。
+	//
+	//   注意：**个人**的信仰本来就是单个（`FPerson::BelievedGod` 是单句柄），
+	//   所以这次删的只有文明那一层。城里出现信别的神的人靠**移民与征服**，
+	//   `Loyalty.cpp` 的信仰压力数的就是那个，**不受影响**。
 
 	/**
 	 * ⭐⭐⭐ **它的呓语投在地上的那一格**（XY-4，2026-09-21）。
@@ -531,9 +523,8 @@ struct FGod
 		if (Ar.IsLoading()) { God.State = (EGodState)StateRaw; }
 
 		// ⚠️⚠️ XY-1（2026-09-21）：`PrimaryBeliever` 改名 `PrimaryBeliever`，
-		//    并新增 `SecondaryBelievers` —— ⭐ **存档布局又变了**，SaveStateVersion 7 → 8。
+		//    ⚠️ 2026-09-23：`SecondaryBelievers` 已删 —— 存档状态版本 17 → 18。
 		Ar << God.PrimaryBeliever;
-		Ar << God.SecondaryBelievers;
 		Ar << God.Divinity;
 		Ar << God.Reason;
 

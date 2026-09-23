@@ -130,7 +130,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 	//    >   那其他人只能主信仰其他神建立城市和文明」
 	//
 	//    ⭐ 排他的是**这一个位置**，不是"一位神只能被一个文明信" ——
-	//       ⚠️ 次信仰（`SecondaryBelievers`）完全不受这条约束。
 	//
 	//    ⭐⭐ 放开它的代价见 `GodTypes.h::PrimaryBeliever`：
 	//       `IsUnclaimed()` 只看这个位置，而它就是**新文明的供给量**。
@@ -179,47 +178,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 	return true;
 }
 
-bool FGodRegistry::AddSecondaryFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
-	FEntityRegistry& Entities)
-{
-	FGod* God = Gods.Find(GodHandle);
-	if (!God || !Civ.IsSet())
-	{
-		return false;
-	}
-
-	FCivilization* CivData = Entities.FindCivilization(Civ);
-	if (!CivData)
-	{
-		return false;
-	}
-
-	// ⚠️ 已经信着了（不管是主信还是次信）就什么都不做。
-	//    ⭐ 返回 false 而不是 true：调用方问的是"加上了吗"，
-	//       ⚠️ 而"本来就有"和"刚加上"对建筑那边是两件事
-	//          （该不该扣造价、该不该弹提示）。
-	if (CivData->Gods.Contains(GodHandle))
-	{
-		return false;
-	}
-
-	// ⚠️⚠️ **这里没有排他检查，是故意的**（2026-09-21 用户定：
-	//    「一位神能不能同时被多个文明当次要信仰来信 **可以**」）。
-	//    ⭐ 也正因为如此，`IsUnclaimed()` 不看这个列表 ——
-	//       ⚠️ 一位被三个文明次信着的神，仍然可以被第四个文明拿去建新文明。
-	God->SecondaryBelievers.AddUnique(Civ);
-	CivData->Gods.AddUnique(GodHandle);
-
-	// ⭐⭐ **这一条途径就是 BD 多出来的那格空间**（XY-1 的全部目的）。
-	//
-	// ⚠️⚠️ 但光加在这里**还不够** —— 人走哪条途径由 `GetPathwayOf` 决定，
-	//    ⭐ 要 XY-2 把优先级反转成「个人信仰 > 文明主神」之后，
-	//       同文明的人才会真的走上不同的路。
-	CivData->UnlockedPathways.AddUnique(God->Pathway);
-
-	return true;
-}
-
 bool FGodRegistry::RemoveFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
 	FEntityRegistry& Entities)
 {
@@ -235,18 +193,8 @@ bool FGodRegistry::RemoveFaith(FGodHandle GodHandle, FCivilizationHandle Civ,
 		return BindPrimaryFaith(GodHandle, FCivilizationHandle(), Entities);
 	}
 
-	if (God->SecondaryBelievers.Remove(Civ) == 0)
-	{
-		return false;   // ⭐ 本来就没信
-	}
-
-	if (FCivilization* CivData = Entities.FindCivilization(Civ))
-	{
-		CivData->Gods.Remove(GodHandle);
-		CivData->UnlockedPathways.Remove(God->Pathway);
-	}
-
-	return true;
+	// ⚠️ 2026-09-23：次信仰删了 —— 撤的不是主信仰，就没有别的可撤
+	return false;
 }
 
 void FGodRegistry::OnCivilizationLost(FCivilizationHandle Civ)
@@ -261,9 +209,5 @@ void FGodRegistry::OnCivilizationLost(FCivilizationHandle Civ)
 				God.PrimaryBeliever = FCivilizationHandle();
 			}
 
-			// ⚠️⚠️ XY-1：次信徒列表也得清 —— ⭐ 不清就是**悬挂引用**，
-			//    而症状是「一位神的次信徒里有个已经不存在的文明」，
-			//    ⚠️ 在有人拿那个句柄去查文明之前不报任何错。
-			God.SecondaryBelievers.Remove(Civ);
 		});
 }

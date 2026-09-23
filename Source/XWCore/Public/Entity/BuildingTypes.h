@@ -67,6 +67,21 @@ enum class EBuildingAbility : uint8
 XWCORE_API const TCHAR* GetBuildingAbilityName(EBuildingAbility Ability);
 
 
+/**
+ * 一栋楼每回合产出的一种点数（BD-9-0）。
+ *
+ * 现有四种：`Point.SkillResearch`（术式研究）· `Point.Crafting`（装备制造）·
+ * `Point.Seafaring`（航海）· `Point.Renown`（传颂）。
+ *
+ * 用 `FName` 是为了加一种不必动代码——与 `FItemDef::Category` 同一条路子。
+ */
+struct FBuildingPointGain
+{
+	FName PointId;
+	float PerTurn = 0.0f;
+};
+
+
 /** 一种建筑的定义。⚠️ 纯数据 —— 换内容不改代码 */
 struct FBuildingDef
 {
@@ -105,6 +120,20 @@ struct FBuildingDef
 	 */
 	TArray<EBuildingAbility> Abilities;
 
+	/**
+	 * 每回合产出的**点数**（BD-9-0）。
+	 *
+	 * 术式研究 / 装备制造 / 航海 / 传颂四种形状完全一样，所以走一个列表，
+	 * 而不是开四个字段——以后还会加。
+	 *
+	 * 用 `TArray` 不用 `TMap`：项目里遍历一律按槽位序，`TMap` 会把确定性搞掉。
+	 * 用 `FName` 不用枚举：加一种点数不必动代码。
+	 *
+	 * 消费者：各点数自己那一步（术式研究 H-103 · 装备制造 BD-9-15 ·
+	 * 航海 BD-9-3 的水域改良 · 传颂 BD-9-12）。在那之前这张表只填不读。
+	 */
+	TArray<FBuildingPointGain> PointsPerTurn;
+
 	// --- 效果 -----------------------------------------------------------
 
 	/** 直接产出 */
@@ -127,7 +156,12 @@ struct FBuildingDef
 	float Serenity = 0.0f;
 
 	/**
-	 * ⭐⭐ 提供的**安抚物格子**数（目前只有宫殿非零）。
+	 * 提供的**储物格**数（BD-9-0 从 `AppeasementSlots` 改名）。
+	 *
+	 * 改名的理由：它现在存的不只安抚物——B4 / B6 定了还要存特质、宝图、装备
+	 * （H-105 / H-112）。名字不改，以后每次读它都要先想一下「这是不是只给安抚物的」。
+	 *
+	 * 原注释保留在下面。
 	 *
 	 * 2026-08-31 用户定：「宫殿里应该有格子放安抚物，可以直接提供神性载量」。
 	 *
@@ -135,7 +169,7 @@ struct FBuildingDef
 	 *    于是神性载量有了天然的上限（格子数），
 	 *    而不是"安抚物越多越好"。
 	 */
-	int32 AppeasementSlots = 0;
+	int32 StorageSlots = 0;
 
 	/**
 	 * ⭐⭐ 建这栋楼要**花掉**多少神性（只有神迹设施非零）。
@@ -204,6 +238,60 @@ struct FBuildingDef
 	//
 	//   ⭐⭐ 偏离指向「统一实体」：**城池不是一个有血条的建筑，
 	//      城池就是一支守军** —— ⚠️ 攻城 = 杀穿它的守护者。
+
+		// --- BD-9-0 新增的字段 ------------------------------------------------
+	//
+	// 这一批只加字段、不填值、不接消费者，全部给默认值，所以**行为零变化**。
+	// 每一条都写明消费者在哪一步——否则它就是下一个「定义了没人读」。
+	// 填值在 BD-9-13，接消费者在各自那一层。
+
+	/** 用电量。消费者：BD-9-1 电力 */
+	int32 PowerCost = 0;
+
+	/** 自己发多少电（水电站坝 6）。消费者：BD-9-1 */
+	int32 PowerOutput = 0;
+
+	/** 烧 1 单位燃料出多少电（燃煤 4 / 燃油 4 / 核能 16）。消费者：BD-9-1 */
+	int32 PowerPerFuel = 0;
+
+	/** 烧哪种战略资源。消费者：BD-9-1 */
+	FName FuelResource;
+
+	/** 通电之后**额外**的产出。消费者：BD-9-1 → `ComputeCityYields` */
+	FYields PoweredYields;
+
+	/** 通电之后额外的本城安宁度。消费者：BD-9-1 + BD-9-5 */
+	float PoweredSerenity = 0.0f;
+
+	/** 通电之后额外的**跨城**安宁度（走现成的 `EffectRange`）。消费者：同上 */
+	float PoweredRangedSerenity = 0.0f;
+
+	/** 给本城 +N 商路容量。消费者：商路系统（现成） */
+	int32 TradeRouteCapacity = 0;
+
+	/** 抬**城主加值的基础值**（政府广场十栋各 +1）。消费者：BD-9-9 */
+	float GovernorBonus = 0.0f;
+
+	/** 抬战略资源存量上限（英灵场三栋各 +10）。消费者：BD-9-7 */
+	int32 StrategicCapacityBonus = 0;
+
+	/** 抬神性回复速率。消费者：BD-9-10 */
+	float DivinityRecoveryBonus = 0.0f;
+
+	/** 能驻留几位天使级以上的角色（栖所 / 临空台 各 +2）。消费者：BD-9-11 */
+	int32 AngelSlots = 0;
+
+	/** 同时能有几支队（英灵堂 3 / 英灵殿 5）。消费者：BD-9-10 */
+	int32 SquadCap = 0;
+
+	/** 要求城市临河（水电站坝）。消费者：建造条件判定（现成） */
+	bool bRequiresRiver = false;
+
+	/**
+	 * 能打造到哪一档装备（匠坊 优秀 / 工场 完美 / 铸造院 神话）。
+	 * 0 表示这栋楼不能打造。消费者：BD-9-15 装备
+	 */
+	uint8 MaxCraftTier = 0;
 
 	/**
 	 * ⭐⭐ 城墙给的**空城基础血量**（M7.4，用户定：防止被秒占领）。

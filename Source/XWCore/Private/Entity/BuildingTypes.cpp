@@ -80,7 +80,7 @@ const TArray<FBuildingDef>& GetAll()
 			// ⭐⭐ 2026-09-22：8 → **80**（用户定「首都 100 格」）——
 		//    ⚠️ 城市基础 20 + 这里 80 = 100。
 		//    ⭐ B1 核定表管这一栏叫「**秘藏储物室**」。
-		Palace.AppeasementSlots = 80;
+		Palace.StorageSlots = 80;
 			Palace.ProductionCost = 0.0f;
 			Palace.GoldMaintenance = 0.0f;
 		}

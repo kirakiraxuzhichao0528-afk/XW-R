@@ -1149,7 +1149,8 @@ public:
 	// ⚠️ 2026-09-22：`FItemInstance::Effects` 删除 —— ⭐ 15 → 16。
 	// ⚠️⚠️ 同日：采集与背包整套删除（`GatherCooldowns` 出存档、`EItemPlace`
 	//    与 `EUnitAction` 两个枚举都少了一项 → **数值位移**）—— ⭐ 16 → 17。
-	static constexpr int32 SaveStateVersion = 17;
+	// ⚠️ 2026-09-23：`FGod::SecondaryBelievers` 删除 —— 17 → 18。
+	static constexpr int32 SaveStateVersion = 18;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

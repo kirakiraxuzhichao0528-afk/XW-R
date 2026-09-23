@@ -893,7 +893,7 @@ int32 FDistrictRegistry::GetCityAppeasementSlots(FCityHandle City) const
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{
-			Total += Def.AppeasementSlots;
+			Total += Def.StorageSlots;
 		});
 
 	return Total;

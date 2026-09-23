@@ -40,6 +40,21 @@
  * ============================================================================
  */
 
+/**
+ * 一条「研出某个科技 / 市政之后，这种改良额外产出多少」（BD-9-0）。
+ *
+ * 文明6 的改良产出是随进度追涨的，例：矿山在学徒 +1、工业化 +1、智能材料 +1 生产力。
+ */
+struct FImprovementTechBonus
+{
+	/** 科技或市政的节点 id */
+	FName UnlockId;
+
+	/** 研出它之后额外加的产出 */
+	FYields Bonus;
+};
+
+
 /** 一种改良设施 */
 struct FImprovementDef
 {
@@ -91,6 +106,28 @@ struct FImprovementDef
 	 * ⚠️ 空 = 不配任何资源（比如建在空地上的农场）。
 	 */
 	TArray<FName> ImprovedResources;
+
+	// --- BD-9-0 新增的字段 ------------------------------------------------
+	//
+	// 同建筑那边：只加字段、不填值、不接消费者，行为零变化。
+
+	/** 对这块地的魅力修正（矿山 / 采石场 / 油井 / 海上钻机 各 −1）。消费者：现成的 `RefreshAppeal` */
+	int32 AppealDelta = 0;
+
+	/** 自己发多少电（太阳能 2 / 风力 2 / 离岸风力 2 / 地热 4）。消费者：BD-9-1 */
+	int32 PowerOutput = 0;
+
+	/** 随科技追涨的产出（矿山 学徒 +1 生产力 那一类）。消费者：BD-9-3，H-119 */
+	TArray<FImprovementTechBonus> TechBonuses;
+
+	/** 要建在水域（渔船 / 渔场 / 海洋家园 / 海上钻机 / 离岸风力）。消费者：BD-9-3 + 航海点数那条链 */
+	bool bRequiresWater = false;
+
+	/** 给驻扎其上的单位加防御（堡垒 +4）。消费者：战斗（现成的 `FCombatStats::Defense`） */
+	float DefenseBonus = 0.0f;
+
+	/** 山脉通道（穿山隧道）。消费者：移动系统（现成） */
+	bool bMountainPass = false;
 
 	bool MatchesTerrain(ETerrainType Terrain, EFeatureType Feature,
 		EElevationType Elevation) const

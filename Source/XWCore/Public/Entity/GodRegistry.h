@@ -23,12 +23,12 @@
  *
  * ```
  * 主信仰  FCivilization::PrimaryGod  ↔  FGod::PrimaryBeliever      ⭐ 排他
- * 次信仰  FCivilization::Gods[1..]   ↔  FGod::SecondaryBelievers   ⭐ 不排他
+ * ⚠️ 2026-09-23：次信仰整个删除 —— 一个文明只能信一位神。
  * 附带    FCivilization::UnlockedPathways                          ⭐ 每信一位 +1 条
  * ```
  *
  *   ⚠️⚠️ **五个字段手写一定会漏**，所以进出口只有三个函数：
- *      `BindPrimaryFaith` / `AddSecondaryFaith` / `RemoveFaith`。
+ *      `BindPrimaryFaith` / `RemoveFaith`。
  *   ⭐ `UnlockedPathways` 由它们顺带维护 —— ⚠️ 别在别处 `Add` 途径名，
  *      那会造出「解锁了一条途径，却没有任何神对应」的孤儿条目。
  * ============================================================================
@@ -104,23 +104,8 @@ public:
 	bool BindPrimaryFaith(FGodHandle God, FCivilizationHandle Civ,
 		class FEntityRegistry& Entities);
 
-	/**
-	 * ⭐⭐ 让一个文明**次信**一位神（XY-1 新增）。
-	 *
-	 * ⚠️ **不排他** —— 用户 2026-09-21：「一位神能不能同时被多个文明
-	 *    当次要信仰来信 **可以**」。⭐ 也不影响 `IsUnclaimed()`：
-	 *    ⚠️ 次信着的神照样可以被别人拿去建新文明。
-	 *
-	 * ⭐ 成功时文明的 `Gods` 与 `UnlockedPathways` 各多一条 ——
-	 *    ⭐⭐ **那一条就是 BD 多出来的那格空间**。
-	 *
-	 * ⏳ **现在没有任何生产代码在调它** —— 用户明说获取第二信仰的逻辑
-	 *    在**建筑体系**线做。⚠️ 这不是死代码，是**等着被接的进出口**。
-	 *
-	 * @return 加上了吗（⚠️ 已经主信 / 已经次信 / 神或文明不存在 都返回 false）
-	 */
-	bool AddSecondaryFaith(FGodHandle God, FCivilizationHandle Civ,
-		class FEntityRegistry& Entities);
+	// ⚠️ 2026-09-23：`AddSecondaryFaith`（文明次信一位神）随次信仰整个删除。
+	//    用户定「单文明只能信仰单神」，而它本来就零调用方。
 
 	/**
 	 * ⭐ 让一个文明**不再信**某位神（主信次信都能撤）。
