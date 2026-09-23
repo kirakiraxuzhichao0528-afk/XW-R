@@ -1,5 +1,7 @@
 # YI · 地块产出图标
 
+> **这是工作稿**，不是规格。现行规格在 [`12-外壳与呈现`](../12-外壳与呈现.md)，冲突时以规格为准。
+
 > 2026-09-20 立。把 Codex 交付的七张产出图标 PNG 接到地图上，**照搬文明6 的显示规则**。
 >
 > ⚠️ 这一卷**不改模拟规则** —— 只读 `ComputeTileYields`，同一种子跑出来的结果一个字不变。
@@ -11,7 +13,7 @@
 
 用户口述的规则是「小图标代表 +1，到 +5 换成大图标」，并要求先确定。
 
-⭐⭐ **核实结果：文明6 没有「大图标 = 5」这个档位。** 依据是 Civ6 的 UI 源码
+ **核实结果：文明6 没有「大图标 = 5」这个档位。** 依据是 Civ6 的 UI 源码
 `Assets/UI/WorldView/PlotInfo.lua` 里的 `GetPlotYields`，逐行读过：
 
 ```lua
@@ -34,10 +36,10 @@ if yieldAmt > 5 then
 另外两条一并照搬：
 
 - **格上有区域且非市中心 → 整格不画。** `districtType ~= -1 and ~= CITY_CENTER` 直接 `return`。
-  ⚠️⚠️ 这条**跟归属、视野都没有关系**，自己的区域一样不画 —— 区域产出由区域自己的 UI 呈现。
+ ⚠️ 这条**跟归属、视野都没有关系**，自己的区域一样不画 —— 区域产出由区域自己的 UI 呈现。
 - **Civ6 不按归属过滤。** `GetPlotYields` 里没有 owner 检查，`InitYieldIcons` 遍历全图每一格；
-  过滤发生在下游 `UILens.SetLayerHexesArea(..., Game.GetLocalPlayer(), ...)`，按**视野**遮罩。
-  是「没探索过的看不到」，不是「别人的地看不到」。
+ 过滤发生在下游 `UILens.SetLayerHexesArea(..., Game.GetLocalPlayer(), ...)`，按**视野**遮罩。
+ 是「没探索过的看不到」，不是「别人的地看不到」。
 
 ⚠️ Codex 交付素材时写的那套「小=1 大=5」显示建议**已作废并改写**
 （`Content/XW/ArtAssets/YieldIcons/资源表与使用说明.md`，原件备份在
@@ -57,7 +59,7 @@ if yieldAmt > 5 then
 
 现有 UI 全是 Slate C++（`Source/XW/Private/UI/SXW*.cpp`），没有 UMG，所以走 Slate。
 
-⭐ **整层只有一个控件**：`SXWTileYieldLayer`（`SLeafWidget`），几百个图标全在
+ **整层只有一个控件**：`SXWTileYieldLayer`（`SLeafWidget`），几百个图标全在
 `OnPaint` 里逐个 `FSlateDrawElement::MakeBox` 画出来，不是几百个子控件。
 
 每帧：
@@ -66,11 +68,11 @@ if yieldAmt > 5 then
 2. 逐格 `FSceneView::ProjectWorldToScreen`，相机背后 / 屏幕外的跳过。
 3. 产出值**按回合缓存**，不每帧重算。
 
-⭐ **视口像素 → Slate 本地单位**的换算没有去问 DPI 接口，而是
+ **视口像素 → Slate 本地单位**的换算没有去问 DPI 接口，而是
 `本控件本地尺寸 / 视口像素` 自己量 —— 这个比值本来就等于 DPI 缩放，
 且本控件按 Fill 铺满视口，自量比外部接口稳。
 
-⭐ **拉太远不画**的阈值也不是相机高度，而是**直接量一格在屏幕上有多宽**
+ **拉太远不画**的阈值也不是相机高度，而是**直接量一格在屏幕上有多宽**
 （投影 0 号格心与它右移一个列间距的点，比较屏幕距离）：换镜头、换视场角、
 换六边形半径都不用回来重调。⚠️ 用 0 号格当探针，斜视角下各处比例不同，是近似值。
 
@@ -79,10 +81,10 @@ if yieldAmt > 5 then
 `FSlateImageBrush` 可以直接吃磁盘上的图片文件，所以七张 PNG **不需要导入成 Texture2D**。
 
 - 运行时用 `Content/XW/ArtAssets/YieldIcons/Runtime/` 下缩到 **256²** 的那份
-  （原图 1254²，七张全尺寸 RGBA 约 44 MB 显存）。缩略图缺失时退回原图。
-- ⚠️⚠️ **代价：打包后这批 PNG 不会自动进 pak。** 要在项目设置的
-  「Additional Non-Asset Directories to Package」里加上那个目录，否则打包版本图标全空。
-  ⏳ 本轮没有验证打包路径，PIE 与编辑器不受影响。
+ （原图 1254²，七张全尺寸 RGBA 约 44 MB 显存）。缩略图缺失时退回原图。
+- ⚠️ **代价：打包后这批 PNG 不会自动进 pak。** 要在项目设置的
+ 「Additional Non-Asset Directories to Package」里加上那个目录，否则打包版本图标全空。
+ ⏳ 本轮没有验证打包路径，PIE 与编辑器不受影响。
 
 ---
 
@@ -93,17 +95,17 @@ if yieldAmt > 5 then
 
 | 视角 | 效果 |
 | --- | --- |
-| **自由视角**（句柄未设，⭐ 默认） | 不过滤，看全世界的产出 |
+| **自由视角**（句柄未设，默认） | 不过滤，看全世界的产出 |
 | 某个文明 | 按该文明 `GetKnowledge()` 过滤掉 `Unexplored` 的格 |
 
-⭐ **不另立 `bFree` 布尔**：句柄未设就是自由视角。两个字段表示同一件事，迟早不同步。
+ **不另立 `bFree` 布尔**：句柄未设就是自由视角。两个字段表示同一件事，迟早不同步。
 
 ### ⚠️ 状态放在 PlayerController，不埋进控件
 
 `AXWDemoPlayerController::ViewpointCiv` 持有它，`SXWViewpointBar` 只负责显示与点击，
 `SXWTileYieldLayer` 只负责读。
 
-⭐ 理由：**视角是个比产出图标大的概念** —— 以后地形迷雾、单位可见性都要读同一个。
+ 理由：**视角是个比产出图标大的概念** —— 以后地形迷雾、单位可见性都要读同一个。
 ⚠️ 埋进某个 UI 控件里，别的地方就复用不了。这一条同时解掉挂起 **H-77**。
 
 ### UI：左上角竖排按钮列
@@ -118,17 +120,17 @@ if yieldAmt > 5 then
 
 - 用现成的 `SXWPanel` + `SXWButton(Kind=ListItem)`，当前项走 `bSelected` 高亮。
 - 右下角是回合条、上方中间是提示条，左上角是空的。
-- ⭐ 信奉犹格的那个文明单独标「玩家的神」—— 用户要找的就是那一行。
+- 信奉犹格的那个文明单独标「玩家的神」—— 用户要找的就是那一行。
 - ⚠️ 文明会在无主之地上**随时诞生**，也会灭亡：名单**按回合**重收一次，
-  句柄与显示名都比对过才重建控件（文明可以改名而句柄不变）。
+ 句柄与显示名都比对过才重建控件（文明可以改名而句柄不变）。
 - ⚠️ 当前视角的文明若已不在名单里（灭亡 / 读了别的档）→ **自动回退自由视角**。
 
-### ⚠️⚠️ 已知的割裂感：切文明视角只有图标会消失
+### ⚠️ 已知的割裂感：切文明视角只有图标会消失
 
 `XWCore/Private/World/TilePalette.cpp` 的 `ApplyFog()` **全工程零调用**，
 渲染路径里也没有任何 `GetVisibility` / `IsExplored` —— **地图根本没有战争迷雾**（H-76）。
 
-⭐ 所以切到文明视角时，没探索过的地方**地形仍然看得清清楚楚**，只是产出图标没了。
+ 所以切到文明视角时，没探索过的地方**地形仍然看得清清楚楚**，只是产出图标没了。
 ⏳ 等迷雾接进渲染，两者才会一起暗下去。⚠️ 这一条已当面告知用户，用户要求先这样做。
 
 ---
@@ -139,7 +141,7 @@ if yieldAmt > 5 then
 
 | 文件 | 内容 |
 | --- | --- |
-| `Source/XW/Public/UI/SXWTileYieldLayer.h` | 叠加层控件声明；⭐ 规则出处、三处照搬不了、视野与视角文明的限制全写在类注释里 |
+| `Source/XW/Public/UI/SXWTileYieldLayer.h` | 叠加层控件声明；规则出处、三处照搬不了、视野与视角文明的限制全写在类注释里 |
 | `Source/XW/Private/UI/SXWTileYieldLayer.cpp` | 簇位表、缓存、投影、绘制 |
 | `Source/XW/Public/UI/SXWViewpointBar.h` / `Private/UI/SXWViewpointBar.cpp` | 左上角视角切换条 |
 | `Content/XW/ArtAssets/YieldIcons/Runtime/T_Yield_*.png` | 七张 256² 缩略图（原件保留不动） |
@@ -151,7 +153,7 @@ if yieldAmt > 5 then
 | `Public/Render/XWMapRenderer.h` `Private/Render/XWMapRenderer.cpp` | 新增 `TileTopZCache`（建图时逐格记顶面局部 Z）与公有 `GetTileIconAnchor()` |
 | `Public/UI/XWStyle.h` `Private/UI/XWStyle.cpp` | 注册七个 `XW.Yield.*` 图片笔刷 + `YieldIcon(int32)` 取用；`static_assert` 与 `EYieldType::Num` 对齐 |
 | `Public/Game/XWDemoGameMode.h` | 新增 `GetSimWorld()` / `GetMapRenderer()` 两个只读访问器 |
-| `Public/Game/XWDemoPlayerController.h` `Private/Game/XWDemoPlayerController.cpp` | 新增 `ViewpointCiv`（⭐ 未设 = 自由视角）+ 取用/设置；挂载产出图标层（ZOrder 5，压在 HUD 之下）与左上角视角条（ZOrder 10）；**Y 键**切图标显隐 |
+| `Public/Game/XWDemoPlayerController.h` `Private/Game/XWDemoPlayerController.cpp` | 新增 `ViewpointCiv`（未设 = 自由视角）+ 取用/设置；挂载产出图标层（ZOrder 5，压在 HUD 之下）与左上角视角条（ZOrder 10）；**Y 键**切图标显隐 |
 | `Content/XW/ArtAssets/YieldIcons/资源表与使用说明.md` | 显示规则一节整段改写为实测的 Civ6 规则 |
 
 ### ⚠️ 两个名字很像但不是一回事
@@ -160,7 +162,7 @@ if yieldAmt > 5 then
 （只算行列偏移，从不乘 Actor 变换）—— 它的调用者 `RefreshMarkers` / `AddTileMesh`
 写的都是实例的**相对**变换，所以一直没暴露问题。
 
-⭐ 新加的 `GetTileIconAnchor()` 乘过 `GetActorTransform()`，返回真正的世界坐标，
+ 新加的 `GetTileIconAnchor()` 乘过 `GetActorTransform()`，返回真正的世界坐标，
 能直接喂给 `FSceneView::ProjectWorldToScreen`。
 
 ### ⚠️ 顶面高度只能在建图时记
@@ -190,5 +192,5 @@ if yieldAmt > 5 then
 
 见 [Claude 开发日志](../../Claude开发日志.md) 2026-09-20 当轮条目。
 
-⚠️⚠️ 按本条线的硬约束第 3 条：**界面的验证只有实机一条路**，
+⚠️ 按本条线的硬约束第 3 条：**界面的验证只有实机一条路**，
 「编译通过 + 测试通过」对这一卷基本不说明任何事。
