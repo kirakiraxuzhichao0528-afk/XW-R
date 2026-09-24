@@ -46,6 +46,16 @@ namespace
 		}
 	}
 
+	/** 语言名永远用它自己的语言写，不参与翻译 —— 切错了也认得出怎么切回来 */
+	FText LanguageText(const FString& Culture)
+	{
+		if (Culture == TEXT("ja"))
+		{
+			return FText::AsCultureInvariant(TEXT("日本語"));
+		}
+		return FText::AsCultureInvariant(TEXT("中文"));
+	}
+
 	/** 窗口模式的切换顺序 */
 	const EWindowMode::Type WindowModes[] = { EWindowMode::Fullscreen, EWindowMode::WindowedFullscreen, EWindowMode::Windowed };
 }
@@ -57,7 +67,8 @@ bool SXWSettingsPanel::FPending::operator==(const FPending& Other) const
 		&& Quality == Other.Quality
 		&& bVSync == Other.bVSync
 		&& FMath::IsNearlyEqual(UIScale, Other.UIScale)
-		&& AutosaveInterval == Other.AutosaveInterval;
+		&& AutosaveInterval == Other.AutosaveInterval
+		&& Language == Other.Language;
 }
 
 void SXWSettingsPanel::Construct(const FArguments& InArgs)
@@ -194,6 +205,7 @@ void SXWSettingsPanel::LoadFromSettings()
 		Pending.bVSync = Settings->IsVSyncEnabled();
 		Pending.UIScale = Settings->GetUIScale();
 		Pending.AutosaveInterval = Settings->GetAutosaveIntervalTurns();
+		Pending.Language = Settings->GetLanguage();
 	}
 	Applied = Pending;
 	RefreshResolutionList();
@@ -377,6 +389,13 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildInterfaceTab()
 				}),
 				FSimpleDelegate::CreateLambda([this]() { CycleUIScale(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleUIScale(+1); }))
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			MakeRow(LOCTEXT("Language", "语言"),
+				TAttribute<FText>::CreateLambda([this]() { return LanguageText(Pending.Language); }),
+				FSimpleDelegate::CreateLambda([this]() { CycleLanguage(-1); }),
+				FSimpleDelegate::CreateLambda([this]() { CycleLanguage(+1); }))
 		];
 }
 
@@ -468,6 +487,22 @@ void SXWSettingsPanel::CycleAutosave(int32 Delta)
 	Pending.AutosaveInterval = Steps[FMath::Clamp(Index + Delta, 0, Steps.Num() - 1)];
 }
 
+void SXWSettingsPanel::CycleLanguage(int32 Delta)
+{
+	const TConstArrayView<const TCHAR*> Options = UXWGameUserSettings::GetLanguageOptions();
+	int32 Index = 0;
+	for (int32 i = 0; i < Options.Num(); ++i)
+	{
+		if (Pending.Language == Options[i])
+		{
+			Index = i;
+			break;
+		}
+	}
+	Index = (Index + Delta + Options.Num()) % Options.Num();
+	Pending.Language = Options[Index];
+}
+
 void SXWSettingsPanel::RestoreDefaults()
 {
 	// 只填回 Pending，⭐ 同样要点「应用」才生效
@@ -477,6 +512,7 @@ void SXWSettingsPanel::RestoreDefaults()
 	Pending.bVSync = false;
 	Pending.UIScale = 1.0f;
 	Pending.AutosaveInterval = 10;
+	// ⭐ 语言不跟着恢复（用户定）：日语玩家点一下就被切回中文会看不懂界面
 	RefreshResolutionList();
 	if (Pending.Resolution.X <= 0 && Resolutions.Num() > 0)
 	{
@@ -503,6 +539,7 @@ void SXWSettingsPanel::Apply()
 	Settings->SetVSyncEnabled(Pending.bVSync);
 	Settings->SetUIScale(Pending.UIScale);
 	Settings->SetAutosaveIntervalTurns(Pending.AutosaveInterval);
+	Settings->SetLanguage(Pending.Language);   // 下面的 Apply*Settings 里生效
 
 	if (GIsEditor)
 	{

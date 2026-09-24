@@ -12,11 +12,12 @@
  * ============================================================================
  *
  * 引擎自带的那部分（分辨率 / 窗口模式 / 画质 / 垂直同步）照用 UGameUserSettings；
- * 这里只加本作自己的三项：
+ * 这里只加本作自己的几项：
  *
  *   界面缩放        75% / 90% / 100% / 110% / 125% / 150%，默认 100%
  *   自动存档间隔    关闭 / 每 1 / 2 / 5 / 10 回合，⭐ 默认每 10 回合（用户定）
  *   自动存档保留数  ⭐ 默认 5（用户定）；⏳ 界面上暂不开放，MF.8 真正存档时用
+ *   语言            zh-Hans / ja，默认 zh-Hans（日语版 JP-1）
  *
  * 【注册】DefaultEngine.ini → [/Script/Engine.Engine] GameUserSettingsClassName。
  *    存到 Saved/Config/<平台>/GameUserSettings.ini，下次启动读回。
@@ -25,6 +26,10 @@
  *    游戏视口的 DPI 缩放 = 分辨率曲线 × ApplicationScale，所有 Slate 界面一起变。
  *    ⚠️ 它是 CDO 上的值，编辑器 PIE 里改了会留在编辑器进程里：
  *    所以编辑器内退出游戏时要调 RestoreEditorUIScale() 还原。
+ *
+ * 【⚠️ 语言怎么生效】打包版直接切 FInternationalization 的当前语言；
+ *    编辑器内改走「游戏语言预览」—— 直接切当前语言会把编辑器本身也切掉。
+ *    所以编辑器内退出游戏时要调 RestoreEditorLanguage() 关掉预览。
  * ============================================================================
  */
 UCLASS(config = GameUserSettings, configdonotcheckdefaults)
@@ -40,6 +45,8 @@ public:
 
 	static TConstArrayView<float> GetUIScaleSteps();
 	static TConstArrayView<int32> GetAutosaveIntervalSteps();
+	/** 可选语言（文化名），第一项是默认 */
+	static TConstArrayView<const TCHAR*> GetLanguageOptions();
 
 	float GetUIScale() const { return UIScale; }
 	/** 吸附到最近的一档 */
@@ -51,11 +58,21 @@ public:
 
 	int32 GetAutosaveKeepCount() const { return AutosaveKeepCount; }
 
+	const FString& GetLanguage() const { return Language; }
+	/** 不在可选范围内的值落回默认 */
+	void SetLanguage(const FString& Value);
+
 	/** 把界面缩放写进 UUserInterfaceSettings（进入关卡时由 PlayerController 调） */
 	void ApplyUIScale() const;
 
 	/** 编辑器内退出游戏时把 ApplicationScale 还原成 1 */
 	static void RestoreEditorUIScale();
+
+	/** 把语言设置生效（进入关卡时由 GameMode / PlayerController 调，点「应用」时也会调） */
+	void ApplyLanguage() const;
+
+	/** 编辑器内退出游戏时关掉游戏语言预览 */
+	static void RestoreEditorLanguage();
 
 	// --- UGameUserSettings ---------------------------------------------------
 	virtual void SetToDefaults() override;
@@ -71,6 +88,9 @@ private:
 
 	UPROPERTY(config)
 	int32 AutosaveKeepCount = 5;
+
+	UPROPERTY(config)
+	FString Language = TEXT("zh-Hans");
 
 	void SetXWDefaults();
 	void SanitizeXW();

@@ -4,11 +4,14 @@
 
 #include "Engine/Engine.h"
 #include "Engine/UserInterfaceSettings.h"
+#include "Internationalization/Internationalization.h"
+#include "Internationalization/TextLocalizationManager.h"
 
 namespace
 {
 	const float UIScaleSteps[] = { 0.75f, 0.90f, 1.00f, 1.10f, 1.25f, 1.50f };
 	const int32 AutosaveSteps[] = { 0, 1, 2, 5, 10 };
+	const TCHAR* const LanguageOptions[] = { TEXT("zh-Hans"), TEXT("ja") };
 
 	constexpr float DefaultUIScale = 1.0f;
 	constexpr int32 DefaultAutosaveInterval = 10;   // ⭐ 用户 2026-09-16 定
@@ -51,6 +54,11 @@ TConstArrayView<int32> UXWGameUserSettings::GetAutosaveIntervalSteps()
 	return AutosaveSteps;
 }
 
+TConstArrayView<const TCHAR*> UXWGameUserSettings::GetLanguageOptions()
+{
+	return LanguageOptions;
+}
+
 void UXWGameUserSettings::SetUIScale(float Value)
 {
 	UIScale = Snap<float>(Value, UIScaleSteps);
@@ -59,6 +67,19 @@ void UXWGameUserSettings::SetUIScale(float Value)
 void UXWGameUserSettings::SetAutosaveIntervalTurns(int32 Value)
 {
 	AutosaveIntervalTurns = Value <= 0 ? 0 : Snap<int32>(Value, AutosaveSteps);
+}
+
+void UXWGameUserSettings::SetLanguage(const FString& Value)
+{
+	for (const TCHAR* Option : LanguageOptions)
+	{
+		if (Value == Option)
+		{
+			Language = Option;
+			return;
+		}
+	}
+	Language = LanguageOptions[0];
 }
 
 void UXWGameUserSettings::ApplyUIScale() const
@@ -80,6 +101,27 @@ void UXWGameUserSettings::RestoreEditorUIScale()
 	}
 }
 
+void UXWGameUserSettings::ApplyLanguage() const
+{
+	if (GIsEditor)
+	{
+		// ⚠️ 选原文语言时引擎自己会把预览视为关闭
+		FTextLocalizationManager::Get().EnableGameLocalizationPreview(Language);
+	}
+	else
+	{
+		FInternationalization::Get().SetCurrentLanguage(Language);
+	}
+}
+
+void UXWGameUserSettings::RestoreEditorLanguage()
+{
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().DisableGameLocalizationPreview();
+	}
+}
+
 void UXWGameUserSettings::SetToDefaults()
 {
 	Super::SetToDefaults();
@@ -97,6 +139,7 @@ void UXWGameUserSettings::ApplyNonResolutionSettings()
 {
 	Super::ApplyNonResolutionSettings();
 	ApplyUIScale();
+	ApplyLanguage();
 }
 
 void UXWGameUserSettings::SetXWDefaults()
@@ -104,6 +147,7 @@ void UXWGameUserSettings::SetXWDefaults()
 	UIScale = DefaultUIScale;
 	AutosaveIntervalTurns = DefaultAutosaveInterval;
 	AutosaveKeepCount = DefaultAutosaveKeep;
+	Language = LanguageOptions[0];
 }
 
 void UXWGameUserSettings::SanitizeXW()
@@ -111,4 +155,5 @@ void UXWGameUserSettings::SanitizeXW()
 	SetUIScale(UIScale);
 	SetAutosaveIntervalTurns(AutosaveIntervalTurns);
 	AutosaveKeepCount = FMath::Clamp(AutosaveKeepCount, 1, 50);
+	SetLanguage(Language);
 }

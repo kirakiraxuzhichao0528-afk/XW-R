@@ -15,7 +15,7 @@ class SBox;
  * ============================================================================
  *
  *   画面   分辨率 · 窗口模式 · 画质 · 垂直同步
- *   界面   界面缩放
+ *   界面   界面缩放 · 语言
  *   游戏   自动存档间隔
  *
  * 【⭐ 改完点「应用」才生效】（用户定）改动先记在 Pending 里；
@@ -50,6 +50,7 @@ private:
 		bool bVSync = false;
 		float UIScale = 1.0f;
 		int32 AutosaveInterval = 10;
+		FString Language = TEXT("zh-Hans");
 
 		bool operator==(const FPending& Other) const;
 	};
@@ -74,6 +75,7 @@ private:
 	void CycleQuality(int32 Delta);
 	void CycleUIScale(int32 Delta);
 	void CycleAutosave(int32 Delta);
+	void CycleLanguage(int32 Delta);
 
 	void RestoreDefaults();
 	void Apply();

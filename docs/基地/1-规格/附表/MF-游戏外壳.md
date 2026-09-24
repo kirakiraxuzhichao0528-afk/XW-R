@@ -215,10 +215,11 @@
 
 ### 方案（2026-09-16 用户确认）
 
-- 主菜单与暂停菜单的「设置」共用一个面板，分三页：画面（分辨率、窗口模式、画质、垂直同步）· 界面（界面缩放）· 游戏（自动存档间隔）。
+- 主菜单与暂停菜单的「设置」共用一个面板，分三页：画面（分辨率、窗口模式、画质、垂直同步）· 界面（界面缩放、语言）· 游戏（自动存档间隔）。
 - **改完点「应用」才生效**；分辨率或窗口模式变了，弹「保留此显示设置？」，15 秒不点自动还原。
 - 自动存档：默认**每 10 回合**，**保留最近 5 个**（用户定）。档位：关闭 / 1 / 2 / 5 / 10。
 - 界面缩放：75% / 90% / 100% / 110% / 125% / 150%，默认 100%。
+- 语言：中文 / 日本語（文化名 `zh-Hans` / `ja`），默认中文，点「应用」立即生效。选项名用各自的语言写、不参与翻译。**「恢复默认」不动语言**（用户定）。日语译文在 JP-3 之前还没有，选日本語暂时仍显示中文。
 - Claude 定、用户同意的：所有选项用「‹ 值 ›」左右切换；不做帧率上限、音量、按键；编辑器内退出游戏时界面缩放还原；
  主菜单里整页切换，暂停菜单里替换中间面板。
 
@@ -226,11 +227,11 @@
 
 | 位置 | 内容 |
 | --- | --- |
-| `Game/XWGameUserSettings.h/.cpp` | `UXWGameUserSettings : UGameUserSettings`：新增 `UIScale`、`AutosaveIntervalTurns`、`AutosaveKeepCount` 三个 config 项；设值时吸附到最近档位；`LoadSettings` 读回后再校正；`ApplyNonResolutionSettings` 时顺带应用界面缩放；`ApplyUIScale()` 写 `UUserInterfaceSettings::ApplicationScale`；`RestoreEditorUIScale()` 在编辑器内还原成 1。⚠️ 基类构造只会调基类版 `SetToDefaults`，所以构造函数里自己再设一遍默认值 |
+| `Game/XWGameUserSettings.h/.cpp` | `UXWGameUserSettings : UGameUserSettings`：新增 `UIScale`、`AutosaveIntervalTurns`、`AutosaveKeepCount` 三个 config 项；设值时吸附到最近档位；`LoadSettings` 读回后再校正；`ApplyNonResolutionSettings` 时顺带应用界面缩放和语言；`ApplyUIScale()` 写 `UUserInterfaceSettings::ApplicationScale`；`RestoreEditorUIScale()` 在编辑器内还原成 1。`Language`（config，只收 `zh-Hans` / `ja`，别的值落回默认）；`ApplyLanguage()` 打包版调 `FInternationalization::SetCurrentLanguage`，**编辑器内改走 `FTextLocalizationManager::EnableGameLocalizationPreview`**（直接切会连编辑器一起切）；`RestoreEditorLanguage()` 关掉预览。⚠️ 基类构造只会调基类版 `SetToDefaults`，所以构造函数里自己再设一遍默认值 |
 | `UI/SXWSettingsPanel.h/.cpp` | 三页 + 底栏（恢复默认 · 返回 · 应用）。改动记在 `Pending`，「应用」在有改动时才可点；分辨率列表：全屏用 `GetSupportedFullscreenResolutions`，窗口用 `GetConvenientWindowedResolutions`，切换窗口模式后吸到新列表里面积最接近的一档；无边框窗口显示「跟随桌面」且不可调；15 秒确认走引擎自带的 `ConfirmVideoMode` / `RevertVideoMode`，倒计时用 Slate 的 `RegisterActiveTimer`，不依赖 World |
 | `UI/SXWMainMenu`、`UI/SXWGameUI` | 两处的「设置」按钮点亮，新增 `EPage::Settings`；Esc 转给 `SXWSettingsPanel::HandleEscape()`（确认框在时 = 还原，否则 = 返回） |
 | `UI/XWWidgets` | `SXWConfirmDialog::Message` 从参数改成属性，倒计时文字才能每帧刷新 |
-| 两个 PlayerController | `BeginPlay` 时应用界面缩放；`EndPlay` 调 `RestoreEditorUIScale()` |
+| 两个 PlayerController | `BeginPlay` 时应用界面缩放和语言；`EndPlay` 调 `RestoreEditorUIScale()` 与 `RestoreEditorLanguage()` |
 | `Config/DefaultEngine.ini` | `[/Script/Engine.Engine] GameUserSettingsClassName=/Script/XW.XWGameUserSettings` |
 | `Tests/ShellTests.cpp` | 新增 `XW.Shell.Settings`：类已注册；默认值 100% / 10 / 5；档位吸附与越界；恢复默认 |
 

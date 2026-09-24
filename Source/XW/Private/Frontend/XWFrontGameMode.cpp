@@ -56,10 +56,11 @@ void AXWFrontPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// MF.3：进关卡时应用界面缩放（设置里存的值）
+	// MF.3：进关卡时应用界面缩放（设置里存的值）；JP-1：语言同理
 	if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get())
 	{
 		Settings->ApplyUIScale();
+		Settings->ApplyLanguage();
 	}
 
 	if (!IsLocalController())
@@ -224,6 +225,7 @@ void AXWFrontPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	// ⚠️ 界面缩放写在 CDO 上，编辑器内退出游戏要还原，否则留在编辑器进程里
 	UXWGameUserSettings::RestoreEditorUIScale();
+	UXWGameUserSettings::RestoreEditorLanguage();
 
 	Super::EndPlay(EndPlayReason);
 }
