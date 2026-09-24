@@ -55,18 +55,31 @@ XWCORE_API EAppealBand GetAppealBand(int32 Appeal);
 /**
  * 魅力度的可调参数。
  *
- * ⚠️⚠️ 这些是**文明6 真值**（2026-09-01 上网查证），不要凭印象改。
+ * ⚠️⚠️ 这些是**文明6 真值**。2026-09-24 按 civilopedia `concepts/cities_11`（社区和魅力）逐条重核，
+ *    见 `docs/基地/4-参照/参照-文明6地形与地貌.md` 第五节。不要凭印象改。
  */
 struct FAppealParams
 {
-	/** ⭐ 山脉地块**本身**的魅力，且**不受周围影响**（文明6 真规则） */
+	/** 单元格处于山脉之上 +4。⚠️ 这是**一项加值**，周围的加减照样算（原先写成「恒为 4、不受周围影响」，与页面不符） */
 	int32 MountainAppeal = 4;
 
-	/** 每个相邻的森林 */
+	/** 每个相邻的树林 */
 	int32 WoodsBonus = 1;
 
-	/** 每个相邻的海岸 / 湖泊 */
+	/** 每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus） */
 	int32 WaterBonus = 1;
+
+	/** 每个相邻的山脉 */
+	int32 MountainNeighborBonus = 1;
+
+	/** 每个相邻的绿洲 */
+	int32 OasisBonus = 1;
+
+	/** 单元格位于河流或湖泊上 —— 只算一次 */
+	int32 RiverOrLakeBonus = 1;
+
+	/** 每个相邻的自然奇观（本作的神迹） */
+	int32 NaturalWonderBonus = 2;
 
 	/** 每个相邻的雨林 / 沼泽 / 泛滥平原 */
 	int32 UnpleasantFeaturePenalty = -1;
@@ -87,7 +100,7 @@ namespace XWAppeal
 	/**
 	 * ⭐ 算一格的魅力度（全量，不走缓存）。
 	 *
-	 * ⚠️ 山脉直接返回基础值 —— 文明6 里它**不受周围影响**。
+	 * ⭐ 山脉格自身 +4，再照常加减周围（civilopedia cities_11）。
 	 */
 	XWCORE_API int32 Compute(int32 TileIndex, const FWorldMap& Map,
 		const FHexGrid& Grid, const FDistrictRegistry& Districts,

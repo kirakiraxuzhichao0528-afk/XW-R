@@ -45,6 +45,14 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
 	Result += FeatureYields[(int32)Tile.Feature];
 	Result += ElevationYields[(int32)Tile.Elevation];
 
+	// ⭐ 泛滥平原按底下的地形给（2026-09-24，ER-1-4，civilopedia 三个泛滥平原页）：
+	//    沙漠泛滥平原 +2 食物；草原 / 平原泛滥平原与底地形相同，不加。
+	//    ⚠️ 本作只有一种泛滥平原地貌，所以不能走 FeatureYields 这张定长表。
+	if (Tile.Feature == EFeatureType::Floodplains && Tile.Terrain == ETerrainType::Desert)
+	{
+		Result.Add(EYieldType::Food, 2.0f);
+	}
+
 	// ⭐ 资源的产出（M5.1）。
 	//
 	// ⚠️ 安抚物那一类的 Yields 恒为空 —— 它产出的是"走过去能采到一件实物"，
@@ -135,13 +143,17 @@ const FYieldTable& FYieldTable::GetPlaceholder()
 			Oasis.Set(EYieldType::Food, 3.0f);
 			Oasis.Set(EYieldType::Gold, 1.0f);
 
-			// 泛滥平原：河边的沃土。⚠️ 文明6 是 **+1 食物**，早先写成 +2（错）
-			FYields& Floodplains = T.FeatureYields[(int32)EFeatureType::Floodplains];
-			Floodplains.Set(EYieldType::Food, 1.0f);
+			// 泛滥平原：这张表里不给，按底地形在 ComputeTileYields 里算（沙漠 +2 食物，草原 / 平原 +0）。
+			//   ⚠️ 2026-09-24 以 civilopedia 为准改：原先一律 +1 食物。
 
+			// 礁石：⚠️ 2026-09-24 以 civilopedia 为准改为食物 1 · 生产力 1（原先写成食物 1 · 金币 1）
 			FYields& Reef = T.FeatureYields[(int32)EFeatureType::Reef];
 			Reef.Set(EYieldType::Food, 1.0f);
-			Reef.Set(EYieldType::Gold, 1.0f);
+			Reef.Set(EYieldType::Production, 1.0f);
+
+			// 地热裂缝：科技 +1（civilopedia）。火山、火山土无固定产出。
+			FYields& Geothermal = T.FeatureYields[(int32)EFeatureType::GeothermalFissure];
+			Geothermal.Set(EYieldType::Science, 1.0f);
 
 			// 冰：什么都产不出
 		}

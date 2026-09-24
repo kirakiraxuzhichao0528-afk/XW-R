@@ -51,7 +51,8 @@ const TArray<FImprovementDef>& GetAll()
 			Farm.Housing = 0.5f;
 			Farm.AllowedTerrains = { ET::Grassland, ET::Plains };
 			// ⚠️ 有林子就得先砍 —— 空地或泛滥平原才能开农田
-			Farm.AllowedFeatures = { EF::None, EF::Floodplains };
+			// ⭐ 2026-09-24（ER-1-6）：火山土是肥沃的土地，照样能种
+			Farm.AllowedFeatures = { EF::None, EF::Floodplains, EF::VolcanicSoil };
 			Farm.AllowedElevations = { EE::Flat };
 			// ⭐ 泛滥平原一律能种，哪怕底下是沙漠（文明6 真行为）
 			Farm.TerrainOverrideFeatures = { EF::Floodplains };
@@ -63,7 +64,7 @@ const TArray<FImprovementDef>& GetAll()
 			FImprovementDef& Mine = Add(TEXT("Mine"), TEXT("矿山"), 5);
 			Mine.Yields.Set(EYieldType::Production, 1.0f);
 			// ⚠️ 同农场：林子底下的矿要先砍了树才挖得到
-			Mine.AllowedFeatures = { EF::None };
+			Mine.AllowedFeatures = { EF::None, EF::VolcanicSoil };   // ⭐ 2026-09-24（ER-1-6）
 			Mine.AllowedElevations = { EE::Hills };
 			// ⚠️ 硝石也归矿山（2026-09-11 补上的那一个）
 			Mine.ImprovedResources = {

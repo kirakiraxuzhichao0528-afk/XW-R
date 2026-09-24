@@ -35,6 +35,9 @@ namespace
 		case EFeatureType::Ice:         return TEXT("冰");
 		case EFeatureType::Floodplains: return TEXT("泛滥平原");
 		case EFeatureType::Reef:        return TEXT("礁石");
+		case EFeatureType::Volcano:           return TEXT("火山");
+		case EFeatureType::VolcanicSoil:      return TEXT("火山土");
+		case EFeatureType::GeothermalFissure: return TEXT("地热裂缝");
 		default:                        return TEXT("?");
 		}
 	}

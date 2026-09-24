@@ -7,6 +7,7 @@
 #include "MapGen/Passes/ClimatePasses.h"
 #include "MapGen/Passes/HeightFieldPass.h"
 #include "MapGen/Passes/HydrologyPass.h"
+#include "MapGen/Passes/GeologyPass.h"
 #include "MapGen/Passes/PlateTectonicsPass.h"
 #include "MapGen/Passes/WorldContentPasses.h"
 
@@ -26,6 +27,7 @@ FMapGenerator::FMapGenerator()
 	Passes.Add(MakeUnique<FDownsampleToHexPass>());
 	Passes.Add(MakeUnique<FBiomePass>());
 	Passes.Add(MakeUnique<FHydrologyPass>());
+	Passes.Add(MakeUnique<FGeologyPass>());   // ⭐ 2026-09-24（ER-1-6）火山 · 火山土 · 地热裂缝
 
 	// --- 内容投放与分析 ---
 	Passes.Add(MakeUnique<FContinentLabelPass>());

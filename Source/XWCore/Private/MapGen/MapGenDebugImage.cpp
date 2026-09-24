@@ -317,6 +317,9 @@ namespace
 			case EFeatureType::Ice:         Color = FDebugColor(214, 228, 240); break;
 			case EFeatureType::Reef:        Color = FDebugColor(70, 158, 160); break;
 			case EFeatureType::Floodplains: Color = FDebugColor(126, 170,  76); break;
+			case EFeatureType::Volcano:           Color = FDebugColor(170,  40,  20); break;
+			case EFeatureType::VolcanicSoil:      Color = FDebugColor( 70,  52,  44); break;
+			case EFeatureType::GeothermalFissure: Color = FDebugColor(230, 140,  40); break;
 			default: break;
 			}
 

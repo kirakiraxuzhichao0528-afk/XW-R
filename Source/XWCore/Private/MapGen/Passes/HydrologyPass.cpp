@@ -318,6 +318,9 @@ void FHydrologyPass::Execute(FMapGenContext& Context)
 		{
 			Context.HexTerrain[HexIndex] = ETerrainType::Lake;
 			Context.HexFeature[HexIndex] = EFeatureType::None;
+			// ⚠️ 2026-09-24（ER-1-2）：湖泊是浅水水域，没有起伏。civilopedia「海岸与湖泊」是同一个地形页。
+			//    原先这里不清起伏，每图约 27 格湖泊带着丘陵 / 山脉。
+			Context.HexElevation[HexIndex] = EElevationType::Flat;
 		}
 	}
 

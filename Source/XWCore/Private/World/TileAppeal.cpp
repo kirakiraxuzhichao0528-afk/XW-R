@@ -80,18 +80,21 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 
 	const FTile& Tile = Map.GetTile(TileIndex);
 
-	// ⭐⭐ 山脉：基础 4（惊艳），**不受周围影响**（文明6 真规则）。
-	//    ⚠️ 这一条我原本不知道 —— 查证时才发现，
-	//       凭直觉会写成"山脉给邻居 +1"，那是另一回事。
+	int32 Appeal = 0;
+
+	// ⭐ 单元格处于山脉之上 +4（civilopedia cities_11）。
+	//    ⚠️ 2026-09-24 改：原先直接 return 4、「不受周围影响」—— 页面写的是一项加值，周围照常算；
+	//       而「每个相邻山脉 +1」页面也有，是另一条（见下）。
 	if (Tile.Elevation == EElevationType::Mountains)
 	{
-		return Params.MountainAppeal;
+		Appeal += Params.MountainAppeal;
 	}
-
-	int32 Appeal = 0;
 
 	TArray<int32> Neighbors;
 	Grid.GetNeighbors(TileIndex, Neighbors);
+
+	// ⭐ 单元格位于河流或湖泊上 +1 —— 只算一次，不按边数、不按湖格数
+	bool bOnRiverOrLake = Tile.IsAdjacentToRiver();
 
 	// ⚠️ 只看**相邻一圈** —— 文明6 就是这样，不是半径 2
 	for (int32 NeighborIndex : Neighbors)
@@ -105,6 +108,10 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 			Appeal += Params.WoodsBonus;
 			break;
 
+		case EFeatureType::Oasis:
+			Appeal += Params.OasisBonus;
+			break;
+
 		case EFeatureType::Rainforest:
 		case EFeatureType::Marsh:
 		case EFeatureType::Floodplains:
@@ -115,11 +122,26 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 			break;
 		}
 
-		// --- 水域 ---
-		if (Neighbor.Terrain == ETerrainType::Coast
-			|| Neighbor.Terrain == ETerrainType::Lake)
+		// --- 水域：每个相邻海岸 +1；湖泊并进「位于河流或湖泊上」只算一次 ---
+		if (Neighbor.Terrain == ETerrainType::Coast)
 		{
 			Appeal += Params.WaterBonus;
+		}
+		else if (Neighbor.Terrain == ETerrainType::Lake)
+		{
+			bOnRiverOrLake = true;
+		}
+
+		// --- 每个相邻山脉 +1（火山也是山脉格） ---
+		if (Neighbor.Elevation == EElevationType::Mountains)
+		{
+			Appeal += Params.MountainNeighborBonus;
+		}
+
+		// --- 每个相邻自然奇观（神迹）+2 ---
+		if (Neighbor.Landmark.IsValid())
+		{
+			Appeal += Params.NaturalWonderBonus;
 		}
 
 		// --- 改良设施 ---
@@ -135,6 +157,11 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 		{
 			Appeal += DistrictAppealDelta(District->Type, Params);
 		}
+	}
+
+	if (bOnRiverOrLake)
+	{
+		Appeal += Params.RiverOrLakeBonus;
 	}
 
 	return Appeal;

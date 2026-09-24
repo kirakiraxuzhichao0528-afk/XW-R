@@ -450,6 +450,24 @@ struct FMapGenParams
 	/** 同类资源之间的最小间距，避免扎堆 */
 	int32 ResourceMinSpacing = 2;
 
+	// --- Pass 14 地质：火山 · 火山土 · 地热裂缝（2026-09-24，ER-1-6）----
+	// ⚠️ 数量与比例都是**本作参数**，civilopedia 只说「通常位于大陆边缘 / 两块大陆板块之间」
+
+	/** 每多少陆地格放一座火山（按陆地格数乘） */
+	float VolcanoDensity = 0.003f;
+
+	/** 火山之间的最小间距 */
+	int32 VolcanoMinDistance = 4;
+
+	/** 火山相邻的陆地格，有多大机率是火山土 */
+	float VolcanicSoilChance = 0.5f;
+
+	/** 每多少陆地格放一处地热裂缝 */
+	float GeothermalDensity = 0.003f;
+
+	/** 地热裂缝之间的最小间距 */
+	int32 GeothermalMinDistance = 3;
+
 	// --- Pass 11 神迹 -------------------------------------------------
 	int32 LandmarkCount = 10;
 

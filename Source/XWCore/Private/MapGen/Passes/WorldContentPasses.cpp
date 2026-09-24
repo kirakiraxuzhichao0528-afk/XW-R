@@ -154,6 +154,18 @@ void FResourcePass::Execute(FMapGenContext& Context)
 				{
 					continue;   // 已被别的资源占了
 				}
+				// ⚠️ 2026-09-24（ER-1-3）：冰、火山、火山土、地热裂缝上不放资源。
+				//    civilopedia 这四个地貌页都没有「有效资源」栏；原先冰上会长鱼、珍珠、鲸鱼。
+				{
+					const EFeatureType Feature = Context.HexFeature[Index];
+					if (Feature == EFeatureType::Ice
+						|| Feature == EFeatureType::Volcano
+						|| Feature == EFeatureType::VolcanicSoil
+						|| Feature == EFeatureType::GeothermalFissure)
+					{
+						continue;
+					}
+				}
 				// 水域资源（如鱼）允许长在水里，其余只在陆地
 				const bool bIsWater = !Context.IsHexLand(Index);
 				const bool bAllowsWater =
