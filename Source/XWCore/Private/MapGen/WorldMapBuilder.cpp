@@ -46,6 +46,10 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 		FLandmarkInstance& Instance = OutResult.Landmarks.AddDefaulted_GetRef();
 		Instance.DefId = Def->Id;
 		Instance.Tiles = Context.LandmarkShapes[i];
+		if (Context.LandmarkRewards.IsValidIndex(i))
+		{
+			Instance.RewardSkills = Context.LandmarkRewards[i];
+		}
 		for (int32 TileIndex : Instance.Tiles)
 		{
 			TileToLandmarkId.Add(TileIndex, DefIndex);
@@ -104,6 +108,7 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	// --- 不属于地块属性的东西，单独带出去 ---
 	OutResult.StartPositions = Context.StartPositions;
 	OutResult.LandmarkTiles = Context.LandmarkTiles;
+	OutResult.TreasureSkills = Context.TreasureSkills;
 	OutResult.SemanticTags = Context.SemanticTags;
 	OutResult.ContinentIds = Context.HexContinentId;
 	OutResult.ContinentSizes = Context.ContinentSizes;

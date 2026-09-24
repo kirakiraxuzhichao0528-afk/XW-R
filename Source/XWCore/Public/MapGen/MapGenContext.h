@@ -152,6 +152,12 @@ public:
 	/** Pass 11 产出：每个神迹占的全部格子（第一格是锚点） */
 	TArray<TArray<int32>> LandmarkShapes;
 
+	/** Pass 11 产出：每个神迹分到的中立术式（ER-4-3b） */
+	TArray<TArray<FName>> LandmarkRewards;
+
+	/** Pass 11 产出：没分给神迹的中立 S / A 术式 —— 归挖宝（H-128） */
+	TArray<FName> TreasureSkills;
+
 	/** Pass 12 产出：各文明的起始格 */
 	TArray<int32> StartPositions;
 

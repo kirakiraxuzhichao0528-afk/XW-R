@@ -90,6 +90,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << GenResult.LandmarkTiles;
 	Mark(TEXT("GenResult.Landmarks"));
 	Ar << GenResult.Landmarks;   // ⭐ 2026-09-25（ER-4-4）—— SaveStateVersion 18 → 19
+	Mark(TEXT("GenResult.TreasureSkills"));
+	Ar << GenResult.TreasureSkills;   // ⭐ 2026-09-25（ER-4-3b）—— 19 → 20
 	Mark(TEXT("GenResult.SemanticTags"));
 	Ar << GenResult.SemanticTags;
 	Mark(TEXT("GenResult.ContinentIds"));

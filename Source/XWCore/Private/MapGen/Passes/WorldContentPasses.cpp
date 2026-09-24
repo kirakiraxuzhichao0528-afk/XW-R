@@ -3,6 +3,7 @@
 #include "MapGen/Passes/WorldContentPasses.h"
 
 #include "World/LandmarkTypes.h"
+#include "World/NeutralSkillPool.h"
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/ResourceTypes.h"
@@ -454,6 +455,68 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 			if (Placed >= Quota) { break; }
 			if (TryPlace(DefIndex)) { ++Placed; }
 		}
+	}
+
+	// -----------------------------------------------------------------
+	// ⭐ 术式分配（2026-09-25，ER-4-3b）
+	// -----------------------------------------------------------------
+	//   每张图都要涵盖中立池全部 S / A（116 条），一条只出现在一处：
+	//   先按神迹表的奖励形状发给这张图的神迹，剩下的全部记给挖宝。
+	//     双 S   → 两个 S
+	//     S+A    → 一个 S + 两个 A
+	//     启示类 → 再多一份：还有 S 就给一个 S，否则两个 A
+	//   ⚠️ S 不够时一个 S 换成两个 A（按「一份 = 1 S 或 2 A」的口径）。每图 16 个神迹最多要 35 个 S，
+	//      池子有 38 个，正常用不到这条兜底。
+	{
+		TArray<FName> SPool;
+		TArray<FName> APool;
+		for (const FNeutralSkillRef& Ref : XWNeutralSkills::GetAll())
+		{
+			(Ref.Grade == ENeutralSkillGrade::S ? SPool : APool).Add(Ref.Id);
+		}
+		for (int32 i = SPool.Num() - 1; i > 0; --i) { Swap(SPool[i], SPool[Stream.RandRange(0, i)]); }
+		for (int32 i = APool.Num() - 1; i > 0; --i) { Swap(APool[i], APool[Stream.RandRange(0, i)]); }
+
+		int32 SNext = 0;
+		int32 ANext = 0;
+		auto TakeA = [&](TArray<FName>& Out)
+		{
+			if (ANext < APool.Num()) { Out.Add(APool[ANext++]); }
+		};
+		auto TakeS = [&](TArray<FName>& Out)
+		{
+			if (SNext < SPool.Num()) { Out.Add(SPool[SNext++]); return; }
+			TakeA(Out);
+			TakeA(Out);
+		};
+
+		Context.LandmarkRewards.Reset();
+		Context.LandmarkRewards.SetNum(Context.LandmarkDefIndices.Num());
+		for (int32 i = 0; i < Context.LandmarkDefIndices.Num(); ++i)
+		{
+			const FLandmarkDef& Def = Defs[Context.LandmarkDefIndices[i]];
+			TArray<FName>& Rewards = Context.LandmarkRewards[i];
+			if (Def.Reward == ELandmarkReward::DoubleS)
+			{
+				TakeS(Rewards);
+				TakeS(Rewards);
+			}
+			else
+			{
+				TakeS(Rewards);
+				TakeA(Rewards);
+				TakeA(Rewards);
+			}
+			if (Def.bExtraReward)
+			{
+				if (SNext < SPool.Num()) { TakeS(Rewards); }
+				else { TakeA(Rewards); TakeA(Rewards); }
+			}
+		}
+
+		Context.TreasureSkills.Reset();
+		for (int32 i = SNext; i < SPool.Num(); ++i) { Context.TreasureSkills.Add(SPool[i]); }
+		for (int32 i = ANext; i < APool.Num(); ++i) { Context.TreasureSkills.Add(APool[i]); }
 	}
 }
 

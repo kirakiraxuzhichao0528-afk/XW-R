@@ -58,6 +58,12 @@ struct FWorldGenResult
 	 */
 	TArray<FLandmarkInstance> Landmarks;
 
+	/**
+	 * ⭐ 这张图上没分给神迹的中立 S / A 术式 —— 归挖宝（ER-4-3b，🔗 H-128）。
+	 *    与 Landmarks 里的 RewardSkills 合起来恰好是中立池全部 116 条，一条不重不漏。
+	 */
+	TArray<FName> TreasureSkills;
+
 	/** 语义地标，供剧情事件引用"地方"而非坐标 */
 	FSemanticTagTable SemanticTags;
 
