@@ -46,49 +46,38 @@ const TArray<FResourceDefinition>& GetAll()
 		// ==================================================================
 		// 奖励资源（文明6 真数据）—— 11 种
 		// ==================================================================
-		Add(TEXT("Wheat"), TEXT("小麦"), EC::Bonus, 1.0f,
-			{ ET::Plains }, {}, { EE::Flat })
+		Add(TEXT("Wheat"), TEXT("小麦"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
-		Add(TEXT("Rice"), TEXT("稻米"), EC::Bonus, 1.0f,
-			{ ET::Grassland }, {}, { EE::Flat })
+		Add(TEXT("Rice"), TEXT("稻米"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
 		// ⭐ 唯一"用农场改良却产金币"的资源
-		Add(TEXT("Maize"), TEXT("玉米"), EC::Bonus, 0.8f,
-			{ ET::Grassland, ET::Plains }, {}, { EE::Flat })
+		Add(TEXT("Maize"), TEXT("玉米"), EC::Bonus, 0.8f)
 			.Yields.Set(EYieldType::Gold, 2.0f);
 
-		Add(TEXT("Bananas"), TEXT("香蕉"), EC::Bonus, 0.8f,
-			{}, { EF::Rainforest })
+		Add(TEXT("Bananas"), TEXT("香蕉"), EC::Bonus, 0.8f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
-		Add(TEXT("Cattle"), TEXT("牛"), EC::Bonus, 1.0f,
-			{ ET::Grassland }, {}, { EE::Flat })
+		Add(TEXT("Cattle"), TEXT("牛"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
-		Add(TEXT("Sheep"), TEXT("绵羊"), EC::Bonus, 1.0f,
-			{ ET::Desert, ET::Grassland, ET::Plains }, {}, { EE::Hills })
+		Add(TEXT("Sheep"), TEXT("绵羊"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
-		Add(TEXT("Deer"), TEXT("鹿"), EC::Bonus, 0.9f,
-			{ ET::Tundra }, { EF::None, EF::Forest })
+		Add(TEXT("Deer"), TEXT("鹿"), EC::Bonus, 0.9f)
 			.Yields.Set(EYieldType::Production, 1.0f);
 
-		Add(TEXT("Fish"), TEXT("鱼"), EC::Bonus, 1.2f,
-			{ ET::Coast })
+		Add(TEXT("Fish"), TEXT("鱼"), EC::Bonus, 1.2f)
 			.Yields.Set(EYieldType::Food, 1.0f);
 
-		Add(TEXT("Crabs"), TEXT("螃蟹"), EC::Bonus, 1.0f,
-			{ ET::Coast })
+		Add(TEXT("Crabs"), TEXT("螃蟹"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Gold, 2.0f);
 
-		Add(TEXT("Stone"), TEXT("石材"), EC::Bonus, 1.0f,
-			{ ET::Grassland }, {}, { EE::Flat, EE::Hills })
+		Add(TEXT("Stone"), TEXT("石材"), EC::Bonus, 1.0f)
 			.Yields.Set(EYieldType::Production, 1.0f);
 
-		Add(TEXT("Copper"), TEXT("铜"), EC::Bonus, 0.9f,
-			{ ET::Desert, ET::Grassland, ET::Plains }, {}, { EE::Hills })
+		Add(TEXT("Copper"), TEXT("铜"), EC::Bonus, 0.9f)
 			.Yields.Set(EYieldType::Gold, 2.0f);
 
 		// ==================================================================
@@ -96,40 +85,35 @@ const TArray<FResourceDefinition>& GetAll()
 		// ==================================================================
 		{
 			FResourceDefinition& Horses = Add(TEXT("Horses"), TEXT("马"),
-				EC::Strategic, 1.0f, { ET::Grassland, ET::Plains }, {}, { EE::Flat });
+				EC::Strategic, 1.0f);
 			Horses.Yields.Set(EYieldType::Food, 1.0f);
 			Horses.Yields.Set(EYieldType::Production, 1.0f);
 			Horses.StockpilePerTurn = 1.0f;
 		}
 
 		// ⭐⭐ 铁给的是**科技**，不是生产力 —— 反直觉，核对过的
-		Add(TEXT("Iron"), TEXT("铁"), EC::Strategic, 1.0f,
-			{ ET::Desert, ET::Grassland, ET::Plains, ET::Tundra }, {}, { EE::Hills })
+		Add(TEXT("Iron"), TEXT("铁"), EC::Strategic, 1.0f)
 			.Yields.Set(EYieldType::Science, 1.0f);
 		Out.Last().StockpilePerTurn = 1.0f;
 
 		{
 			FResourceDefinition& Niter = Add(TEXT("Niter"), TEXT("硝石"),
-				EC::Strategic, 0.8f,
-				{ ET::Desert, ET::Grassland, ET::Plains, ET::Tundra }, {}, { EE::Flat });
+				EC::Strategic, 0.8f);
 			Niter.Yields.Set(EYieldType::Food, 1.0f);
 			Niter.Yields.Set(EYieldType::Production, 1.0f);
 			Niter.StockpilePerTurn = 1.0f;
 		}
 
-		Add(TEXT("Coal"), TEXT("煤炭"), EC::Strategic, 0.8f,
-			{ ET::Grassland, ET::Plains }, {}, { EE::Hills })
+		Add(TEXT("Coal"), TEXT("煤炭"), EC::Strategic, 0.8f)
 			.Yields.Set(EYieldType::Production, 2.0f);
 		Out.Last().StockpilePerTurn = 1.0f;
 
-		Add(TEXT("Oil"), TEXT("石油"), EC::Strategic, 0.7f,
-			{ ET::Coast, ET::Desert, ET::Snow, ET::Tundra })
+		Add(TEXT("Oil"), TEXT("石油"), EC::Strategic, 0.7f)
 			.Yields.Set(EYieldType::Production, 3.0f);
 		Out.Last().StockpilePerTurn = 1.0f;
 
 		// ⭐⭐ 铝同样给**科技**
-		Add(TEXT("Aluminum"), TEXT("铝"), EC::Strategic, 0.7f,
-			{ ET::Desert })
+		Add(TEXT("Aluminum"), TEXT("铝"), EC::Strategic, 0.7f)
 			.Yields.Set(EYieldType::Science, 1.0f);
 		Out.Last().StockpilePerTurn = 1.0f;
 
@@ -197,12 +181,7 @@ const TArray<FResourceDefinition>& GetAll()
 		//   ⚠️⚠️ 但**覆盖规则不同**：文明6 是一种资源只覆盖 4 座城，
 		//      ⭐⭐ 本作**直接覆盖全文明**（用户定）。
 		//
-		// 【⚠️ 一个诚实的边界：地形是**推的**，不是查的】
-		//
-		//   ⭐ **查证到的是每种资源的「来源改良」**（种植园 / 矿 / 营地 / 采石场 / 渔船），
-		//   ⚠️ 而本作的资源定义只认地形，不认改良 —— ⭐ 所以下面的地形分配
-		//      是**按改良类型推的**，⚠️ 不是文明6 的原始地形表。
-		//   ⏳ 真要对齐得逐条查 Civilopedia 的资源页。
+		// 【放置规则】2026-09-24 起照 civilopedia 资源页逐条抓，写在本表末尾的 Civ6Placements。
 		//
 		// ⚠️ 权重统一 1.0 —— ⭐ 28 种平分这一类的名额，不做稀有度分层
 		//    （安抚物那边的挖宝分层是另一条线的设计）。
@@ -216,42 +195,42 @@ const TArray<FResourceDefinition>& GetAll()
 		};
 
 		// --- 种植园类（文明6：Plantation）---
-		AddLux(TEXT("Lux.Citrus"),   TEXT("柑橘"),   { ET::Grassland, ET::Plains });
-		AddLux(TEXT("Lux.Cocoa"),    TEXT("可可"),   {}, { EF::Rainforest });
-		AddLux(TEXT("Lux.Coffee"),   TEXT("咖啡"),   { ET::Plains }, { EF::Rainforest });
-		AddLux(TEXT("Lux.Cotton"),   TEXT("棉花"),   { ET::Grassland, ET::Plains, ET::Desert });
-		AddLux(TEXT("Lux.Dyes"),     TEXT("染料"),   {}, { EF::Rainforest, EF::Forest });
-		AddLux(TEXT("Lux.Incense"),  TEXT("熏香"),   { ET::Desert, ET::Plains });
-		AddLux(TEXT("Lux.Olives"),   TEXT("橄榄"),   { ET::Grassland, ET::Plains });
-		AddLux(TEXT("Lux.Silk"),     TEXT("丝绸"),   {}, { EF::Forest });
-		AddLux(TEXT("Lux.Spices"),   TEXT("香料"),   {}, { EF::Rainforest });
-		AddLux(TEXT("Lux.Sugar"),    TEXT("糖"),     {}, { EF::Marsh, EF::Floodplains });
-		AddLux(TEXT("Lux.Tea"),      TEXT("茶叶"),   { ET::Grassland }, {}, { EE::Hills });
-		AddLux(TEXT("Lux.Tobacco"),  TEXT("烟草"),   { ET::Grassland, ET::Plains }, { EF::Forest });
-		AddLux(TEXT("Lux.Wine"),     TEXT("葡萄酒"), { ET::Grassland, ET::Plains });
+		AddLux(TEXT("Lux.Citrus"),   TEXT("柑橘"));
+		AddLux(TEXT("Lux.Cocoa"),    TEXT("可可"));
+		AddLux(TEXT("Lux.Coffee"),   TEXT("咖啡"));
+		AddLux(TEXT("Lux.Cotton"),   TEXT("棉花"));
+		AddLux(TEXT("Lux.Dyes"),     TEXT("染料"));
+		AddLux(TEXT("Lux.Incense"),  TEXT("熏香"));
+		AddLux(TEXT("Lux.Olives"),   TEXT("橄榄"));
+		AddLux(TEXT("Lux.Silk"),     TEXT("丝绸"));
+		AddLux(TEXT("Lux.Spices"),   TEXT("香料"));
+		AddLux(TEXT("Lux.Sugar"),    TEXT("糖"));
+		AddLux(TEXT("Lux.Tea"),      TEXT("茶叶"));
+		AddLux(TEXT("Lux.Tobacco"),  TEXT("烟草"));
+		AddLux(TEXT("Lux.Wine"),     TEXT("葡萄酒"));
 
 		// --- 矿类（文明6：Mine）---
-		AddLux(TEXT("Lux.Amber"),    TEXT("琥珀"),   {}, { EF::Forest });
-		AddLux(TEXT("Lux.Diamonds"), TEXT("钻石"),   {}, { EF::Rainforest }, { EE::Hills });
-		AddLux(TEXT("Lux.Jade"),     TEXT("玉石"),   { ET::Grassland, ET::Tundra });
-		AddLux(TEXT("Lux.Mercury"),  TEXT("汞"),     { ET::Plains });
-		AddLux(TEXT("Lux.Salt"),     TEXT("盐"),     { ET::Desert, ET::Plains, ET::Tundra });
-		AddLux(TEXT("Lux.Silver"),   TEXT("白银"),   { ET::Desert, ET::Tundra }, {}, { EE::Hills });
+		AddLux(TEXT("Lux.Amber"),    TEXT("琥珀"));
+		AddLux(TEXT("Lux.Diamonds"), TEXT("钻石"));
+		AddLux(TEXT("Lux.Jade"),     TEXT("玉石"));
+		AddLux(TEXT("Lux.Mercury"),  TEXT("汞"));
+		AddLux(TEXT("Lux.Salt"),     TEXT("盐"));
+		AddLux(TEXT("Lux.Silver"),   TEXT("白银"));
 
 		// --- 营地类（文明6：Camp）---
-		AddLux(TEXT("Lux.Furs"),     TEXT("毛皮"),   { ET::Tundra }, { EF::Forest });
-		AddLux(TEXT("Lux.Honey"),    TEXT("蜂蜜"),   { ET::Grassland, ET::Plains });
-		AddLux(TEXT("Lux.Ivory"),    TEXT("象牙"),   { ET::Plains, ET::Desert });
-		AddLux(TEXT("Lux.Truffles"), TEXT("松露"),   {}, { EF::Forest, EF::Rainforest, EF::Marsh });
+		AddLux(TEXT("Lux.Furs"),     TEXT("毛皮"));
+		AddLux(TEXT("Lux.Honey"),    TEXT("蜂蜜"));
+		AddLux(TEXT("Lux.Ivory"),    TEXT("象牙"));
+		AddLux(TEXT("Lux.Truffles"), TEXT("松露"));
 
 		// --- 采石场类（文明6：Quarry）---
-		AddLux(TEXT("Lux.Gypsum"),   TEXT("石膏"),   { ET::Desert, ET::Plains, ET::Tundra });
-		AddLux(TEXT("Lux.Marble"),   TEXT("大理石"), { ET::Grassland, ET::Plains }, {}, { EE::Hills });
+		AddLux(TEXT("Lux.Gypsum"),   TEXT("石膏"));
+		AddLux(TEXT("Lux.Marble"),   TEXT("大理石"));
 
 		// --- 渔船类（文明6：Fishing Boats）---
-		AddLux(TEXT("Lux.Pearls"),   TEXT("珍珠"),   { ET::Coast });
-		AddLux(TEXT("Lux.Turtles"),  TEXT("海龟"),   { ET::Coast });
-		AddLux(TEXT("Lux.Whales"),   TEXT("鲸鱼"),   { ET::Coast, ET::Ocean });
+		AddLux(TEXT("Lux.Pearls"),   TEXT("珍珠"));
+		AddLux(TEXT("Lux.Turtles"),  TEXT("海龟"));
+		AddLux(TEXT("Lux.Whales"),   TEXT("鲸鱼"));
 
 		// --- ⭐ 原本靠大商人 / 城邦获得的 6 种（2026-09-21 用户定：也放进地图采集）---
 		//
@@ -276,6 +255,90 @@ const TArray<FResourceDefinition>& GetAll()
 			{}, { EF::Rainforest }).Serenity = 2.0f;
 		Add(TEXT("Lux.Cloves"),   TEXT("丁香"), EC::Luxury, 1.0f,
 			{}, { EF::Rainforest }).Serenity = 2.0f;
+
+		// ==================================================================
+		// ⭐ 放置规则：照 civilopedia 资源页「放置」栏（2026-09-24 逐页抓取，46 种）
+		// ==================================================================
+		//
+		//   文明6 的规则：一格**有地貌就只看地貌**，**没有地貌才看地形 + 起伏**。
+		//   ⚠️ 上面各条 Add 不再带地形参数 —— 旧的「地形 × 地貌 × 起伏」笛卡尔积
+		//      表达不了「平原平地 或 沙漠丘陵」这类组合，而且好几条是按改良类型推的、不是查的。
+		//   ⚠️ 「海岸」只放海岸格，不放湖泊（civilopedia 的海岸与湖泊是同一页，
+		//      但页面不说哪些资源会长在湖里，保守处理）。
+		//   ⚠️ 没在这张表里的 12 种仍走 Allowed*：安抚物 6 种（本作独有）与
+		//      肉桂 · 丁香 · 麝香 · 亚麻 · 檀香 · 香水（文明6 地图上不长，页面没有「放置」栏）。
+		{
+			auto T = [](ET Terrain, EE Elevation)
+			{
+				FResourcePlacement P; P.Terrain = Terrain; P.Elevation = Elevation; return P;
+			};
+			auto F = [](EF Feature)
+			{
+				FResourcePlacement P; P.Feature = Feature; return P;
+			};
+			auto FP = [](ET Terrain)   // 泛滥平原分沙漠 / 草原 / 平原三种
+			{
+				FResourcePlacement P; P.Terrain = Terrain; P.Feature = EF::Floodplains; return P;
+			};
+
+			const TMap<FName, TArray<FResourcePlacement>> Civ6Placements =
+			{
+			{ TEXT("Wheat"), { T(ET::Plains, EE::Flat), FP(ET::Plains), FP(ET::Desert) } },
+			{ TEXT("Rice"), { F(EF::Marsh), T(ET::Grassland, EE::Flat), FP(ET::Grassland) } },
+			{ TEXT("Maize"), { T(ET::Plains, EE::Flat), FP(ET::Plains), T(ET::Grassland, EE::Flat), FP(ET::Grassland) } },
+			{ TEXT("Bananas"), { F(EF::Rainforest) } },
+			{ TEXT("Cattle"), { T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Sheep"), { T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Hills), T(ET::Desert, EE::Hills), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Deer"), { T(ET::Tundra, EE::Flat), T(ET::Tundra, EE::Hills), F(EF::Forest) } },
+			{ TEXT("Fish"), { T(ET::Coast, EE::Num), F(EF::Reef) } },
+			{ TEXT("Crabs"), { T(ET::Coast, EE::Num) } },
+			{ TEXT("Stone"), { T(ET::Grassland, EE::Flat), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Copper"), { T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Hills), T(ET::Desert, EE::Hills), T(ET::Grassland, EE::Hills), T(ET::Snow, EE::Hills) } },
+			{ TEXT("Horses"), { T(ET::Plains, EE::Flat), T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Iron"), { T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Hills), T(ET::Desert, EE::Hills), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Niter"), { T(ET::Tundra, EE::Flat), T(ET::Plains, EE::Flat), FP(ET::Plains), T(ET::Desert, EE::Flat), T(ET::Grassland, EE::Flat), FP(ET::Grassland) } },
+			{ TEXT("Coal"), { T(ET::Plains, EE::Hills), F(EF::Forest), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Oil"), { T(ET::Tundra, EE::Flat), T(ET::Desert, EE::Flat), FP(ET::Desert), F(EF::Marsh), T(ET::Coast, EE::Num), T(ET::Snow, EE::Flat) } },
+			{ TEXT("Aluminum"), { T(ET::Plains, EE::Flat), T(ET::Desert, EE::Flat), T(ET::Desert, EE::Hills), F(EF::Rainforest) } },
+			{ TEXT("Uranium"), { T(ET::Tundra, EE::Flat), T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Flat), T(ET::Plains, EE::Hills), F(EF::Forest), T(ET::Desert, EE::Flat), T(ET::Desert, EE::Hills), T(ET::Grassland, EE::Flat), T(ET::Grassland, EE::Hills), F(EF::Rainforest), T(ET::Snow, EE::Flat), T(ET::Snow, EE::Hills) } },
+			{ TEXT("Lux.Citrus"), { T(ET::Plains, EE::Flat), T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Lux.Cocoa"), { F(EF::Rainforest) } },
+			{ TEXT("Lux.Coffee"), { T(ET::Grassland, EE::Flat), F(EF::Rainforest) } },
+			{ TEXT("Lux.Cotton"), { T(ET::Plains, EE::Flat), FP(ET::Plains), FP(ET::Desert), T(ET::Grassland, EE::Flat), FP(ET::Grassland) } },
+			{ TEXT("Lux.Dyes"), { F(EF::Forest), F(EF::Rainforest) } },
+			{ TEXT("Lux.Incense"), { T(ET::Plains, EE::Flat), T(ET::Desert, EE::Flat) } },
+			{ TEXT("Lux.Olives"), { T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Lux.Silk"), { F(EF::Forest) } },
+			{ TEXT("Lux.Spices"), { F(EF::Forest), F(EF::Rainforest) } },
+			{ TEXT("Lux.Sugar"), { FP(ET::Plains), FP(ET::Desert), F(EF::Marsh), FP(ET::Grassland) } },
+			{ TEXT("Lux.Tea"), { T(ET::Grassland, EE::Flat), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Lux.Tobacco"), { T(ET::Plains, EE::Flat), F(EF::Forest), T(ET::Grassland, EE::Flat), F(EF::Rainforest) } },
+			{ TEXT("Lux.Wine"), { T(ET::Plains, EE::Flat), F(EF::Forest), T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Lux.Amber"), { F(EF::Forest), T(ET::Coast, EE::Num), F(EF::Rainforest) } },
+			{ TEXT("Lux.Diamonds"), { T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Hills), T(ET::Desert, EE::Hills), T(ET::Grassland, EE::Hills), F(EF::Rainforest) } },
+			{ TEXT("Lux.Jade"), { T(ET::Tundra, EE::Flat), T(ET::Plains, EE::Flat), T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Lux.Mercury"), { T(ET::Plains, EE::Flat) } },
+			{ TEXT("Lux.Salt"), { T(ET::Tundra, EE::Flat), T(ET::Plains, EE::Flat), T(ET::Desert, EE::Flat) } },
+			{ TEXT("Lux.Silver"), { T(ET::Tundra, EE::Flat), T(ET::Tundra, EE::Hills), T(ET::Desert, EE::Flat), T(ET::Desert, EE::Hills) } },
+			{ TEXT("Lux.Furs"), { T(ET::Tundra, EE::Flat), F(EF::Forest) } },
+			{ TEXT("Lux.Honey"), { T(ET::Plains, EE::Flat), T(ET::Grassland, EE::Flat) } },
+			{ TEXT("Lux.Ivory"), { T(ET::Plains, EE::Flat), T(ET::Plains, EE::Hills), F(EF::Forest), T(ET::Desert, EE::Flat), F(EF::Rainforest) } },
+			{ TEXT("Lux.Truffles"), { F(EF::Forest), F(EF::Marsh), F(EF::Rainforest) } },
+			{ TEXT("Lux.Gypsum"), { T(ET::Tundra, EE::Hills), T(ET::Plains, EE::Flat), T(ET::Plains, EE::Hills), T(ET::Desert, EE::Hills) } },
+			{ TEXT("Lux.Marble"), { T(ET::Plains, EE::Hills), T(ET::Grassland, EE::Flat), T(ET::Grassland, EE::Hills) } },
+			{ TEXT("Lux.Pearls"), { T(ET::Coast, EE::Num) } },
+			{ TEXT("Lux.Turtles"), { F(EF::Reef) } },
+			{ TEXT("Lux.Whales"), { T(ET::Coast, EE::Num) } },
+			};
+
+			for (FResourceDefinition& Def : Out)
+			{
+				if (const TArray<FResourcePlacement>* Found = Civ6Placements.Find(Def.Name))
+				{
+					Def.Placements = *Found;
+				}
+			}
+		}
 
 		return Out;
 	}();

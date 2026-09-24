@@ -81,7 +81,8 @@ namespace
 	}
 
 	/** 温和多雨的平地里，有多大比例是沼泽（先撒沼泽，剩下的再按上表撒森林） */
-	constexpr float MarshChanceTemperateWet = 0.25f;
+	//   ⚠️ 2026-09-24 用户定调高：25% 时每图只剩 5 格（原 19），冢花跟着变稀
+	constexpr float MarshChanceTemperateWet = 0.80f;
 
 	/** 林子成片的尺度：横向一圈约 20 个斑块 */
 	constexpr float FeatureNoiseFrequency = 20.0f;

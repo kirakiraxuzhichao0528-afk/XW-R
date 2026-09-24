@@ -60,9 +60,36 @@ enum class EResourceClass : uint8
 };
 
 /**
+ * ⭐ 一条放置条目（2026-09-24，照 civilopedia 资源页「放置」栏）。
+ *
+ * 文明6 的规则：一格**有地貌就只看地貌**，**没有地貌才看地形 + 起伏**。
+ *   - 地形条目：Feature = None，Terrain / Elevation 指定（例：平原 · 平地、草原 · 丘陵）
+ *   - 地貌条目：Feature 指定，Terrain / Elevation 为 Num = 不限（例：森林、雨林）
+ *   - 泛滥平原分沙漠 / 草原 / 平原三种，所以泛滥平原条目**带底地形**
+ *
+ * ⚠️ 旧的三个 Allowed* 列表是「地形 × 地貌 × 起伏」的笛卡尔积，表达不了
+ *    「平原平地 或 沙漠丘陵」这种组合（铝就是）。所以文明6 有放置规则的资源一律走这里。
+ */
+struct FResourcePlacement
+{
+	ETerrainType Terrain = ETerrainType::Num;       // Num = 不限
+	EElevationType Elevation = EElevationType::Num; // Num = 不限
+	EFeatureType Feature = EFeatureType::None;
+
+	bool Matches(ETerrainType InTerrain, EFeatureType InFeature, EElevationType InElevation) const
+	{
+		return InFeature == Feature
+			&& (Terrain == ETerrainType::Num || Terrain == InTerrain)
+			&& (Elevation == EElevationType::Num || Elevation == InElevation);
+	}
+};
+
+/**
  * 一种资源的投放规则。
  *
- * 空的允许列表 = 不限制该维度。
+ * 有 Placements 就只看它；没有才走旧的三个 Allowed* 列表（空 = 不限制该维度）。
+ * ⚠️ 走旧列表的只剩文明6 地图上不长的几种：安抚物六种（本作独有）与
+ *    肉桂 · 丁香 · 麝香 · 亚麻 · 檀香 · 香水（文明6 靠城邦 / 大商人，本作放上地图）。
  */
 struct FResourceDefinition
 {
@@ -114,6 +141,9 @@ struct FResourceDefinition
 	 */
 	float AppeasementRarityBoost = 1.0f;
 
+	/** ⭐ 放置条目，照 civilopedia。非空时下面三个 Allowed* 不起作用 */
+	TArray<FResourcePlacement> Placements;
+
 	/** 允许出现的基础地形。空 = 不限 */
 	TArray<ETerrainType> AllowedTerrains;
 
@@ -126,8 +156,36 @@ struct FResourceDefinition
 	/** 同类资源之间的相对权重 */
 	float Weight = 1.0f;
 
+	/** 能不能长在水域格上（投放时水陆分流用） */
+	bool AllowsWater() const
+	{
+		if (Placements.Num() > 0)
+		{
+			for (const FResourcePlacement& P : Placements)
+			{
+				if (P.Terrain == ETerrainType::Coast || P.Terrain == ETerrainType::Ocean
+					|| P.Terrain == ETerrainType::Lake || P.Feature == EFeatureType::Reef)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		return AllowedTerrains.Contains(ETerrainType::Coast)
+			|| AllowedTerrains.Contains(ETerrainType::Lake)
+			|| AllowedTerrains.Contains(ETerrainType::Ocean);
+	}
+
 	bool Matches(ETerrainType Terrain, EFeatureType Feature, EElevationType Elevation) const
 	{
+		if (Placements.Num() > 0)
+		{
+			for (const FResourcePlacement& P : Placements)
+			{
+				if (P.Matches(Terrain, Feature, Elevation)) { return true; }
+			}
+			return false;
+		}
 		if (AllowedTerrains.Num() > 0 && !AllowedTerrains.Contains(Terrain))
 		{
 			return false;

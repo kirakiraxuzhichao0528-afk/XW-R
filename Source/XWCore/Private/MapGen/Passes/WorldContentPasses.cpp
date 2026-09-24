@@ -168,10 +168,7 @@ void FResourcePass::Execute(FMapGenContext& Context)
 				}
 				// 水域资源（如鱼）允许长在水里，其余只在陆地
 				const bool bIsWater = !Context.IsHexLand(Index);
-				const bool bAllowsWater =
-					Definition.AllowedTerrains.Contains(ETerrainType::Coast)
-					|| Definition.AllowedTerrains.Contains(ETerrainType::Lake)
-					|| Definition.AllowedTerrains.Contains(ETerrainType::Ocean);
+				const bool bAllowsWater = Definition.AllowsWater();
 				if (bIsWater != bAllowsWater && bIsWater)
 				{
 					continue;
