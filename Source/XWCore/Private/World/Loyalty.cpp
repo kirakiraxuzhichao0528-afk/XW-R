@@ -186,9 +186,13 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 			bHasGovernor ? Params.GovernorLoyalty : 0.0f;
 	}
 
-	// --- ⭐⭐ 主次信仰的平衡（H-97）---
+	// --- ⭐⭐ 信仰压力：城里信别的神的人（H-97）---
 	//
-	//   ⚠️⚠️ 比的是**单个**次信仰，**不是总和**（用户 2026-09-21 定）：
+	//   ⚠️ 2026-09-23：文明级次信仰已删，但**这一条不受影响** ——
+	//      ⭐ 它从头到尾只读 `FPerson::BelievedGod`，数的是**城里的人各信哪位神**。
+	//      ⭐⭐ 那些人靠**移民与征服**进来（野人在外被呓语转化，再排队入城）。
+	//
+	//   ⚠️⚠️ 比的是**单个**别的神，**不是总和**（用户 2026-09-21 定）：
 	//      ⭐ 11 人里 5 主 / 4 次 / 2 次 —— 副加起来 6 > 5，但**单个都小于 5**，
 	//      ⭐⭐ 所以**不算失衡**。语义是「**主信仰只要还是最大的那一股，就还稳得住**」。
 	//
@@ -198,7 +202,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		if (Civ)
 		{
 			int32 Primary = 0;                      // P
-			TMap<FGodHandle, int32> Secondary;      // Qi
+			TMap<FGodHandle, int32> Others;         // Qi —— 信别的神的人，⚠️ 无上限
 
 			for (FPersonHandle Citizen : City->Citizens)   // ⚠️ 数组序 —— 确定性
 			{
@@ -206,24 +210,24 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 				if (!Person || !Person->BelievedGod.IsSet()) { continue; }   // ⭐ 无信仰 = 中立
 
 				if (Person->BelievedGod == Civ->PrimaryGod) { ++Primary; }
-				else { ++Secondary.FindOrAdd(Person->BelievedGod); }
+				else { ++Others.FindOrAdd(Person->BelievedGod); }
 			}
 
-			// ⚠️ 取**最大的那一个**次信仰，不是它们的和
-			int32 LargestSecondary = 0;
-			for (const TPair<FGodHandle, int32>& Pair : Secondary)
+			// ⚠️ 取**最大的那一股**，不是它们的和
+			int32 LargestOther = 0;
+			for (const TPair<FGodHandle, int32>& Pair : Others)
 			{
-				LargestSecondary = FMath::Max(LargestSecondary, Pair.Value);
+				LargestOther = FMath::Max(LargestOther, Pair.Value);
 			}
 
-			const int32 Lead = Primary - LargestSecondary;
+			const int32 Lead = Primary - LargestOther;
 
 			float Value = 0.0f;
 			if (Lead >= 5)      { Value = +6.0f; }
 			else if (Lead >= 3) { Value = +3.0f; }
 			else if (Lead >= 1) { Value =  0.0f; }
 			else if (Lead == 0) { Value = -3.0f; }
-			else                { Value = -6.0f; }   // ⚠️ 次信仰反超
+			else                { Value = -6.0f; }   // ⚠️ 别的神反超
 
 			Out.Contributions[(int32)ELoyaltyPressure::FaithBalance] = Value;
 		}

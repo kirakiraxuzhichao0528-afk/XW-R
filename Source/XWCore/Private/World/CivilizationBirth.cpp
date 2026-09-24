@@ -1006,7 +1006,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			// --- ⭐ ③ 神解绑 —— ⚠️ 它重新变成无主之神，可以再被信奉 ---
 			//
 			// ⚠️⚠️ XY-1：改走注册表。⭐ 这个文明**丢光城之前可能已经信了好几位神**，
-			//    手写只解得开主信仰那一条，⚠️ 次信仰那几位神身上会留下
+			//    手写只解得开主信仰那一条（⚠️ 2026-09-23 次信仰已删，此顾虑作废）
 			//    指向它的悬挂条目 —— ⭐ `OnCivilizationLost` 两边一起清。
 			World.GetGods().OnCivilizationLost(Civ);
 

@@ -111,7 +111,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 	// ⭐ 传无效句柄 = 解绑**主信仰**，那位神的主信仰位进入「无主」
 	//
 	// ⚠️ 解绑只动主信仰这一侧 —— ⭐ 它的次信徒不受影响，
-	//    别的文明照样次信着它（次信仰本来就不排他）。
 	if (!Civ.IsSet())
 	{
 		if (FCivilization* Old = Entities.FindCivilization(God->PrimaryBeliever))

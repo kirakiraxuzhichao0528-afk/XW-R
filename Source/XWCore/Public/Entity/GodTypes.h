@@ -472,7 +472,6 @@ struct FGod
 		//      ⚠️ 犹格被 AI 绑上之后账到底对不对，**现在能看到数**了（H-32）。
 		// ⚠️⚠️ XY-1：只看 `PrimaryBeliever`。⭐ **有次信徒也仍然算无主** ——
 		//    用户 2026-09-21 定「主信仰建立文明具有排他」，
-		//    ⭐ 排他的是那一个位置，次信仰不占它。
 		return Presence != EGodPresence::Beyond
 			&& !PrimaryBeliever.IsSet()
 			&& State != EGodState::Fallen;
