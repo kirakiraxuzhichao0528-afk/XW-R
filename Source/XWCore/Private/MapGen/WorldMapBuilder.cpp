@@ -33,14 +33,23 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 
 	OutResult.Map.Initialize(Params.HexWidth, Params.HexHeight);
 
-	// 神迹的临时 ID：第 i 处神迹就是 ID i。
-	// ⏳ 真正的神迹实例表在 M4 建（神迹分「普通地标」与「主动实体」，
-	//    后者有运行时状态、且可后天生成，需要模板+实例两层）。
-	//    到时这里的临时 ID 会换成实例表的句柄。
+	// ⭐ 2026-09-25（ER-4-4）：FTile::Landmark 存**神迹种类下标**（神迹表里第几种）。
+	//    一张图每种最多一个，所以它也唯一标识这张图上的实例；实例表见 OutResult.Landmarks。
 	TMap<int32, int32> TileToLandmarkId;
-	for (int32 LandmarkId = 0; LandmarkId < Context.LandmarkTiles.Num(); ++LandmarkId)
+	OutResult.Landmarks.Reset();
+	for (int32 i = 0; i < Context.LandmarkShapes.Num(); ++i)
 	{
-		TileToLandmarkId.Add(Context.LandmarkTiles[LandmarkId], LandmarkId);
+		const int32 DefIndex = Context.LandmarkDefIndices[i];
+		const FLandmarkDef* Def = XWLandmarks::Find(FLandmarkId(static_cast<int16>(DefIndex)));
+		if (!Def) { continue; }
+
+		FLandmarkInstance& Instance = OutResult.Landmarks.AddDefaulted_GetRef();
+		Instance.DefId = Def->Id;
+		Instance.Tiles = Context.LandmarkShapes[i];
+		for (int32 TileIndex : Instance.Tiles)
+		{
+			TileToLandmarkId.Add(TileIndex, DefIndex);
+		}
 	}
 
 	{

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Movement/MovementRules.h"
+#include "World/LandmarkTypes.h"
 
 namespace XWMovement
 {
@@ -19,6 +20,16 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 	}
 
 	// 山脉：不可通行。设计文档 L0-2 把山脉定为"不可通行但给相邻加成"
+	// ⭐ 神迹（2026-09-25，ER-4-5a）：不可工作的神迹格不可通行（余辉 / 启示 / 灾厄等）
+	if (Tile.Landmark.IsValid())
+	{
+		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
+		if (!Landmark || !Landmark->bWorkable)
+		{
+			return XW_ImpassableCost;
+		}
+	}
+
 	if (Tile.Elevation == EElevationType::Mountains)
 	{
 		return XW_ImpassableCost;
@@ -42,6 +53,18 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 	case EFeatureType::Rainforest: Cost = FMath::Max(Cost, Params.RainforestCost); break;
 	case EFeatureType::Marsh:      Cost = FMath::Max(Cost, Params.MarshCost);      break;
 	default: break;
+	}
+
+	// ⭐ 神迹「移动 +1」（巧克力山 / 潘塔纳尔 / 戈布斯坦 / 乌布苏型）：与林子同一口径，取最大值
+	if (Tile.Landmark.IsValid())
+	{
+		if (const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark))
+		{
+			if (Landmark->HasEffect(ELandmarkEffect::MovePlusOne))
+			{
+				Cost = FMath::Max(Cost, Params.ForestCost);
+			}
+		}
 	}
 
 	// ⭐ 道路（M5.3）—— 商人往返踩出来的。

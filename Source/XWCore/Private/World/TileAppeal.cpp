@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TileAppeal.h"
+#include "World/LandmarkTypes.h"
 
 #include "Entity/DistrictRegistry.h"
 #include "Hex/HexGrid.h"
@@ -138,10 +139,11 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 			Appeal += Params.MountainNeighborBonus;
 		}
 
-		// --- 每个相邻自然奇观（神迹）+2 ---
+		// --- 每个相邻自然奇观（神迹）+2；乌卢鲁 / 多佛白崖型 +4（神迹表 AdjacentAppeal）---
 		if (Neighbor.Landmark.IsValid())
 		{
-			Appeal += Params.NaturalWonderBonus;
+			const FLandmarkDef* Landmark = XWLandmarks::Find(Neighbor.Landmark);
+			Appeal += Landmark ? Landmark->AdjacentAppeal : Params.NaturalWonderBonus;
 		}
 
 		// --- 改良设施 ---

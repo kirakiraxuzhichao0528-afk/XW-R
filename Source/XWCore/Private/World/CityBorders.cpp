@@ -36,7 +36,7 @@ namespace
 			return 0.0f;
 		}
 
-		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(Tile);
+		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), TileIndex);
 
 		float Total = 0.0f;
 		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)

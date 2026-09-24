@@ -2,6 +2,7 @@
 
 #include "World/CityYields.h"
 
+#include "World/LandmarkTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
@@ -16,6 +17,16 @@ bool IsTileWorkable(const FTile& Tile)
 	if (Tile.Elevation == EElevationType::Mountains)
 	{
 		return false;
+	}
+
+	// ⭐ 不可通行的神迹（余辉 / 启示 / 灾厄等）不可工作（2026-09-25，ER-4-5a）
+	if (Tile.Landmark.IsValid())
+	{
+		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
+		if (!Landmark || !Landmark->bWorkable)
+		{
+			return false;
+		}
 	}
 
 	// ⏳ 水域暂不可工作。等有了港口区域（M3）再放开 ——
@@ -42,7 +53,7 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 
 	// --- 城市中心：永远算进来，且不占市民 ---
 	// 否则人口 1 的城会因为唯一的市民必须站在中心而产出为零。
-	Total += Table.ComputeTileYields(Map.GetTile(City->CenterTile));
+	Total += Table.ComputeTileYields(Map, City->CenterTile);
 
 	// 城市中心的保底产出：无论脚下是什么地形，都得能活下去。
 	// 沿用文明6 的思路 —— 建在雪原上的城也不该饿死。
@@ -72,7 +83,7 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 		{
 			continue;
 		}
-		Total += Table.ComputeTileYields(Map.GetTile(TileIndex));
+		Total += Table.ComputeTileYields(Map, TileIndex);
 	}
 
 	return Total;
@@ -184,7 +195,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			continue;
 		}
 
-		const FYields Yields = Table.ComputeTileYields(Tile);
+		const FYields Yields = Table.ComputeTileYields(Map, TileIndex);
 
 		// ⚠️ 贪心评分，不做全局最优 —— AI 每回合会为每座城调用这个函数。
 		//    食物权重最高：早期不长人口什么都免谈。
@@ -219,7 +230,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	// 城市中心的食物是白得的，已在工作的市民也已经在贡献。
 	float FoodBalance = 0.0f;
 	{
-		const FYields CenterYields = Table.ComputeTileYields(Map.GetTile(City->CenterTile));
+		const FYields CenterYields = Table.ComputeTileYields(Map, City->CenterTile);
 		FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
 			GrowthParams.CityCenterFoodFloor);
 
@@ -228,7 +239,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			if (Map.GetGrid().IsValidIndex(Assignment.Value))
 			{
 				FoodBalance += Table.ComputeTileYields(
-					Map.GetTile(Assignment.Value)).Get(EYieldType::Food);
+					Map, Assignment.Value).Get(EYieldType::Food);
 			}
 		}
 

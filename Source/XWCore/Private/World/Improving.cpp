@@ -114,6 +114,12 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// ⚠️⚠️ 只配资源的那几种（采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井）——
 	//    没有配得上的资源就免谈。⭐ 缺这一条之前它们的地形列表全是空的，
 	//    空的等于"不限"，于是一块空沙漠也能盖采石场。
+	// ⭐ 神迹格上不能放改良（civilopedia：自然奇观不可改动；2026-09-25 ER-4-5a）
+	if (Tile.Landmark.IsValid())
+	{
+		return EImproveResult::WrongTerrain;
+	}
+
 	if (Def->bRequiresResource && !bResourceMatches)
 	{
 		return EImproveResult::WrongTerrain;

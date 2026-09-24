@@ -143,8 +143,14 @@ public:
 	/** Pass 10 产出：资源。指向占位资源表的下标，INDEX_NONE = 无 */
 	TArray<int32> HexResource;
 
-	/** Pass 11 产出：神迹所在的格 */
+	/** Pass 11 产出：每个神迹的锚点格（第一格）。下标与下面两项对齐 */
 	TArray<int32> LandmarkTiles;
+
+	/** Pass 11 产出：每个神迹是神迹表里的第几种（= XWLandmarks::GetAll() 的下标） */
+	TArray<int32> LandmarkDefIndices;
+
+	/** Pass 11 产出：每个神迹占的全部格子（第一格是锚点） */
+	TArray<TArray<int32>> LandmarkShapes;
 
 	/** Pass 12 产出：各文明的起始格 */
 	TArray<int32> StartPositions;

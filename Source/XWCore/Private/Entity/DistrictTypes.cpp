@@ -340,6 +340,12 @@ EDistrictPlacementResult CheckTerrain(EDistrictType Type, const FTile& Tile,
 		return EDistrictPlacementResult::TerrainNotAllowed;
 	}
 
+	// ⭐ 神迹格上不能建区域（civilopedia：自然奇观不可改动；2026-09-25 ER-4-5a）
+	if (Tile.Landmark.IsValid())
+	{
+		return EDistrictPlacementResult::TerrainNotAllowed;
+	}
+
 	// --- 起伏 ---
 	// ⚠️ 文明6 里**没有任何区域**能建在山上
 	if (Tile.Elevation == EElevationType::Mountains && !Rule.bAllowMountains)

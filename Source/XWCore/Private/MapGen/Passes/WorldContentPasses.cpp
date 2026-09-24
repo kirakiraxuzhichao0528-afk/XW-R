@@ -2,6 +2,7 @@
 
 #include "MapGen/Passes/WorldContentPasses.h"
 
+#include "World/LandmarkTypes.h"
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/ResourceTypes.h"
@@ -242,6 +243,84 @@ void FResourcePass::Execute(FMapGenContext& Context)
 // Pass 11 —— 神迹投放（硬约束）
 // ===========================================================================
 
+namespace
+{
+	/** 一格能不能当这种神迹的一部分（整块「挨着什么」由 GroupFitsSite 判） */
+	bool TileFitsSite(const FMapGenContext& Context, int32 Index, ELandmarkSite Site, bool bAnchor)
+	{
+		const ETerrainType Terrain = Context.HexTerrain[Index];
+		const EFeatureType Feature = Context.HexFeature[Index];
+		const EElevationType Elevation = Context.HexElevation[Index];
+		const bool bLand = Context.IsHexLand(Index) && Terrain != ETerrainType::Lake;
+		const bool bLandNotMountain = bLand && Elevation != EElevationType::Mountains;
+
+		switch (Site)
+		{
+		case ELandmarkSite::Coast:         return Terrain == ETerrainType::Coast && Feature != EFeatureType::Ice;
+		case ELandmarkSite::Ocean:         return Terrain == ETerrainType::Ocean && Feature != EFeatureType::Ice;
+		case ELandmarkSite::Lake:          return Terrain == ETerrainType::Lake;
+		case ELandmarkSite::FlatGrassland: return bLandNotMountain && Terrain == ETerrainType::Grassland && Elevation == EElevationType::Flat;
+		case ELandmarkSite::FlatDesert:    return bLandNotMountain && Terrain == ETerrainType::Desert && Elevation == EElevationType::Flat;
+		case ELandmarkSite::Desert:        return bLandNotMountain && Terrain == ETerrainType::Desert;
+		case ELandmarkSite::Hills:         return bLandNotMountain && Elevation == EElevationType::Hills;
+		case ELandmarkSite::Flat:          return bLandNotMountain && Elevation == EElevationType::Flat;
+		case ELandmarkSite::AnyLand:
+		case ELandmarkSite::CoastalLand:
+		case ELandmarkSite::WaterfrontLand:
+		case ELandmarkSite::NearForest:
+		case ELandmarkSite::NearMountain:
+			return bLandNotMountain;
+		case ELandmarkSite::Mountains:
+			return bLand && Elevation == EElevationType::Mountains && Feature == EFeatureType::None;
+		case ELandmarkSite::FlatDesertOrPlains:
+			return bLandNotMountain && Elevation == EElevationType::Flat
+				&& (Terrain == ETerrainType::Desert || Terrain == ETerrainType::Plains);
+		case ELandmarkSite::PlainsOrGrassland:
+			return bLandNotMountain && (Terrain == ETerrainType::Plains || Terrain == ETerrainType::Grassland);
+		case ELandmarkSite::Rainforest:
+			return bLandNotMountain && Feature == EFeatureType::Rainforest;
+		case ELandmarkSite::Volcano:
+			// ⭐ 第一格是火山，其余是与它相连的山脉
+			return bAnchor
+				? Feature == EFeatureType::Volcano
+				: (bLand && Elevation == EElevationType::Mountains && Feature == EFeatureType::None);
+		default:
+			return false;
+		}
+	}
+
+	/** 整块的条件：临海 / 临水 / 森林旁 / 山脉旁 —— 至少一格挨着 */
+	bool GroupFitsSite(const FMapGenContext& Context, const FHexGrid& Grid,
+		const TArray<int32>& Shape, ELandmarkSite Site)
+	{
+		if (Site != ELandmarkSite::CoastalLand && Site != ELandmarkSite::WaterfrontLand
+			&& Site != ELandmarkSite::NearForest && Site != ELandmarkSite::NearMountain)
+		{
+			return true;
+		}
+		TArray<int32> Neighbors;
+		for (int32 Index : Shape)
+		{
+			Grid.GetNeighbors(Index, Neighbors);
+			for (int32 Near : Neighbors)
+			{
+				if (Shape.Contains(Near)) { continue; }
+				const ETerrainType T = Context.HexTerrain[Near];
+				const bool bSea = T == ETerrainType::Coast || T == ETerrainType::Ocean;
+				switch (Site)
+				{
+				case ELandmarkSite::CoastalLand:    if (bSea) { return true; } break;
+				case ELandmarkSite::WaterfrontLand: if (bSea || T == ETerrainType::Lake) { return true; } break;
+				case ELandmarkSite::NearForest:     if (Context.HexFeature[Near] == EFeatureType::Forest) { return true; } break;
+				case ELandmarkSite::NearMountain:   if (Context.HexElevation[Near] == EElevationType::Mountains) { return true; } break;
+				default: break;
+				}
+			}
+		}
+		return false;
+	}
+}
+
 void FLandmarkPass::Execute(FMapGenContext& Context)
 {
 	const FMapGenParams& Params = Context.GetParams();
@@ -255,112 +334,125 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	FRandomStream Stream = Context.MakeStream(GetPassIndex());
 
 	Context.LandmarkTiles.Reset();
+	Context.LandmarkDefIndices.Reset();
+	Context.LandmarkShapes.Reset();
 	Context.LandmarkPlacementRetries = 0;
 
-	// 合法落点：陆地、非山脉（山上放不了）、非湖
-	TArray<int32> Candidates;
-	for (int32 Index = 0; Index < HexCount; ++Index)
-	{
-		if (Context.IsHexLand(Index)
-			&& Context.HexElevation[Index] != EElevationType::Mountains
-			&& Context.HexTerrain[Index] != ETerrainType::Lake)
-		{
-			Candidates.Add(Index);
-		}
-	}
-	if (Candidates.Num() == 0)
-	{
-		return;
-	}
+	// ⭐⭐ 2026-09-25（ER-4-4）重写：原先是 10 个单格随机占位。
+	//    现在从神迹表 32 个里按类抽池子的一半（丰饶 4 · 余辉 4 · 启示 3 · 庇护 3 · 灾厄 2 = 16），
+	//    每个按「放在哪」找一片连着的格子。某个种类放不下就换同类的下一个 —— 池子是每图的两倍。
+	const TArray<FLandmarkDef>& Defs = XWLandmarks::GetAll();
 
-	auto IsFarEnough = [&Context, &Grid, &Params](int32 TileIndex)
+	TArray<bool> Used;
+	Used.Init(false, HexCount);
+	TArray<bool> ContinentCovered;
+	ContinentCovered.Init(false, Context.ContinentSizes.Num());
+
+	auto IsFarEnough = [&Context, &Grid, &Params](const TArray<int32>& Shape)
 	{
-		for (int32 Existing : Context.LandmarkTiles)
+		for (const TArray<int32>& Placed : Context.LandmarkShapes)
 		{
-			if (Grid.GetDistance(TileIndex, Existing) < Params.LandmarkMinDistance)
+			for (int32 A : Placed)
 			{
-				return false;
+				for (int32 B : Shape)
+				{
+					if (Grid.GetDistance(A, B) < Params.LandmarkMinDistance) { return false; }
+				}
 			}
 		}
 		return true;
 	};
 
-	// -----------------------------------------------------------------
-	// ① 硬约束优先：先保证每块够大的大陆都拿到名额
-	// -----------------------------------------------------------------
-	// 顺序很重要 —— 先随机撒再补，很可能补不进去（好位置被占光了）。
-	// 先满足硬约束，剩下的名额再自由分配。
-	// -----------------------------------------------------------------
-	for (int32 ContinentId = 0; ContinentId < Context.ContinentSizes.Num(); ++ContinentId)
+	// 从锚点往外长一片：广度优先，按邻居顺序取 —— 确定性
+	TArray<int32> Neighbors;
+	auto GrowShape = [&](int32 Anchor, const FLandmarkDef& Def, TArray<int32>& OutShape)
 	{
-		if (Context.ContinentSizes[ContinentId] < Params.LandmarkContinentMinSize)
+		OutShape.Reset();
+		OutShape.Add(Anchor);
+		for (int32 Cursor = 0; Cursor < OutShape.Num() && OutShape.Num() < Def.TileCount; ++Cursor)
 		{
-			continue;   // 太小的岛不强求
-		}
-
-		// 这块大陆上的候选格
-		TArray<int32> ContinentCandidates;
-		for (int32 TileIndex : Candidates)
-		{
-			if (Context.HexContinentId[TileIndex] == ContinentId)
+			Grid.GetNeighbors(OutShape[Cursor], Neighbors);
+			for (int32 Near : Neighbors)
 			{
-				ContinentCandidates.Add(TileIndex);
+				if (OutShape.Num() >= Def.TileCount) { break; }
+				if (Used[Near] || OutShape.Contains(Near)) { continue; }
+				if (TileFitsSite(Context, Near, Def.Site, false)) { OutShape.Add(Near); }
 			}
 		}
-		if (ContinentCandidates.Num() == 0)
+		return OutShape.Num() == Def.TileCount && GroupFitsSite(Context, Grid, OutShape, Def.Site);
+	};
+
+	auto IsUncoveredBigContinent = [&](int32 Index)
+	{
+		const int32 C = Context.HexContinentId[Index];
+		return C != INDEX_NONE && Context.ContinentSizes.IsValidIndex(C)
+			&& Context.ContinentSizes[C] >= Params.LandmarkContinentMinSize && !ContinentCovered[C];
+	};
+
+	auto TryPlace = [&](int32 DefIndex) -> bool
+	{
+		const FLandmarkDef& Def = Defs[DefIndex];
+
+		TArray<int32> Anchors;
+		for (int32 Index = 0; Index < HexCount; ++Index)
 		{
-			continue;
+			if (!Used[Index] && TileFitsSite(Context, Index, Def.Site, true)) { Anchors.Add(Index); }
 		}
-
-		for (int32 Slot = 0; Slot < Params.LandmarkMinPerContinent; ++Slot)
+		for (int32 i = Anchors.Num() - 1; i > 0; --i)
 		{
-			bool bPlaced = false;
+			Swap(Anchors[i], Anchors[Stream.RandRange(0, i)]);
+		}
+		// ⭐ 每块够大的大陆至少一个：还没有神迹的大陆上的锚点排前面（稳定排序，保留随机次序）
+		Anchors.StableSort([&](int32 A, int32 B)
+		{
+			return IsUncoveredBigContinent(A) && !IsUncoveredBigContinent(B);
+		});
 
-			for (int32 Attempt = 0; Attempt < Params.LandmarkPlacementAttempts; ++Attempt)
+		TArray<int32> Shape;
+		const int32 Tries = FMath::Min(Anchors.Num(), Params.LandmarkPlacementAttempts);
+		for (int32 t = 0; t < Tries; ++t)
+		{
+			if (GrowShape(Anchors[t], Def, Shape) && IsFarEnough(Shape))
 			{
-				const int32 TileIndex =
-					ContinentCandidates[Stream.RandRange(0, ContinentCandidates.Num() - 1)];
-
-				if (!Context.LandmarkTiles.Contains(TileIndex) && IsFarEnough(TileIndex))
+				for (int32 Index : Shape)
 				{
-					Context.LandmarkTiles.Add(TileIndex);
-					bPlaced = true;
-					break;
+					Used[Index] = true;
+					Context.HexResource[Index] = INDEX_NONE;   // ⚠️ 资源 pass 在前，神迹格上的资源清掉
+					const int32 C = Context.HexContinentId[Index];
+					if (C != INDEX_NONE && ContinentCovered.IsValidIndex(C)) { ContinentCovered[C] = true; }
 				}
-				++Context.LandmarkPlacementRetries;
-			}
-
-			if (!bPlaced)
-			{
-				// 这块大陆实在放不下更多了（太小或已被占满），放弃剩余名额。
-				// 不重生成整张图 —— 那样代价太大且未必更好。
-				break;
-			}
-		}
-	}
-
-	// -----------------------------------------------------------------
-	// ② 剩余名额自由分配
-	// -----------------------------------------------------------------
-	while (Context.LandmarkTiles.Num() < Params.LandmarkCount)
-	{
-		bool bPlaced = false;
-
-		for (int32 Attempt = 0; Attempt < Params.LandmarkPlacementAttempts; ++Attempt)
-		{
-			const int32 TileIndex = Candidates[Stream.RandRange(0, Candidates.Num() - 1)];
-			if (!Context.LandmarkTiles.Contains(TileIndex) && IsFarEnough(TileIndex))
-			{
-				Context.LandmarkTiles.Add(TileIndex);
-				bPlaced = true;
-				break;
+				Context.LandmarkTiles.Add(Shape[0]);
+				Context.LandmarkDefIndices.Add(DefIndex);
+				Context.LandmarkShapes.Add(Shape);
+				return true;
 			}
 			++Context.LandmarkPlacementRetries;
 		}
+		return false;
+	};
 
-		if (!bPlaced)
+	// ⭐ 放置要求最苛刻的类先放（火山 / 大洋 / 湖泊），免得好位置先被要求宽松的占掉
+	const ELandmarkClass Order[] = {
+		ELandmarkClass::Calamity, ELandmarkClass::Sanctuary, ELandmarkClass::Revelation,
+		ELandmarkClass::Afterglow, ELandmarkClass::Bounty };
+
+	for (ELandmarkClass Class : Order)
+	{
+		TArray<int32> Pool;
+		for (int32 i = 0; i < Defs.Num(); ++i)
 		{
-			break;   // 地图放不下这么多神迹了
+			if (Defs[i].Class == Class) { Pool.Add(i); }
+		}
+		for (int32 i = Pool.Num() - 1; i > 0; --i)
+		{
+			Swap(Pool[i], Pool[Stream.RandRange(0, i)]);
+		}
+		const int32 Quota = Pool.Num() / 2;   // ⭐ 每张图抽池子的一半
+		int32 Placed = 0;
+		for (int32 DefIndex : Pool)
+		{
+			if (Placed >= Quota) { break; }
+			if (TryPlace(DefIndex)) { ++Placed; }
 		}
 	}
 }

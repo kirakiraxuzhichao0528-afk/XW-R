@@ -53,6 +53,8 @@ enum class EYieldType : uint8
 	Num
 };
 
+class FWorldMap;
+
 XWCORE_API const TCHAR* GetYieldName(EYieldType Yield);
 
 
@@ -133,8 +135,18 @@ struct XWCORE_API FYieldTable
 	/** 起伏的产出修正 */
 	FYields ElevationYields[(int32)EElevationType::Num];
 
-	/** 一格的总产出 */
+	/**
+	 * 一格的总产出（只看这一格自己）。
+	 * ⚠️ 神迹格：可工作的给神迹表的产出（取代地形 / 地貌 / 资源），不可工作的为 0。
+	 */
 	FYields ComputeTileYields(const FTile& Tile) const;
+
+	/**
+	 * ⭐ 一格的总产出，含**相邻神迹**的影响（2026-09-25，ER-4-5a）：
+	 *    余辉 / 启示 / 灾厄给相邻格加产出；骨田（百内型）让相邻格的地形产出翻倍。
+	 *    有地图可用的调用方一律用这个。
+	 */
+	FYields ComputeTileYields(const FWorldMap& Map, int32 TileIndex) const;
 
 	/** ⚠️ 占位数值表。真实平衡待设计。 */
 	static const FYieldTable& GetPlaceholder();

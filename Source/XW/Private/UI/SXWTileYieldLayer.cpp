@@ -81,7 +81,7 @@ void SXWTileYieldLayer::RebuildCache(const FXWWorld& World, FCivilizationHandle 
 	CachedYields.SetNum(TileCount);
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
-		CachedYields[Index] = Table.ComputeTileYields(Map.GetTile(Index));
+		CachedYields[Index] = Table.ComputeTileYields(Map, Index);   // ⭐ 含相邻神迹（ER-4-5a）
 	}
 
 	// --- 哪些格整格不画 ---------------------------------------------------

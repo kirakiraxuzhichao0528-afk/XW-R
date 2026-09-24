@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "MapGen/SemanticTags.h"
+#include "World/LandmarkTypes.h"
 #include "World/WorldMap.h"
 
 class FMapGenContext;
@@ -48,8 +49,14 @@ struct FWorldGenResult
 	/** 各文明的起始格，下标即文明编号 */
 	TArray<int32> StartPositions;
 
-	/** 神迹所在的格。下标即临时神迹 ID，与 FTile::Landmark 对应 */
+	/** 每个神迹的锚点格（第一格）。与 Landmarks 下标对齐 */
 	TArray<int32> LandmarkTiles;
+
+	/**
+	 * ⭐ 这张图上的神迹实例（2026-09-25，ER-4-4）：种类、占哪几格、分到的术式。
+	 * ⚠️ FTile::Landmark 存的是种类下标，不是这个数组的下标。
+	 */
+	TArray<FLandmarkInstance> Landmarks;
 
 	/** 语义地标，供剧情事件引用"地方"而非坐标 */
 	FSemanticTagTable SemanticTags;

@@ -469,7 +469,11 @@ struct FMapGenParams
 	int32 GeothermalMinDistance = 3;
 
 	// --- Pass 11 神迹 -------------------------------------------------
-	int32 LandmarkCount = 10;
+	/**
+	 * 每张图的神迹数。⭐ 2026-09-25 起由神迹表决定：各类抽池子的一半，32 → 16。
+	 * ⚠️ 投放不读这个数；它只给批量统计与校验当「应有多少」。
+	 */
+	int32 LandmarkCount = 16;
 
 	/** 神迹之间的最小间距 */
 	int32 LandmarkMinDistance = 8;

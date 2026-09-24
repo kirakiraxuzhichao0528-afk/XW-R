@@ -3,7 +3,9 @@
 #include "World/YieldTypes.h"
 
 #include "World/ImprovementTypes.h"
+#include "World/LandmarkTypes.h"
 #include "World/ResourceTypes.h"
+#include "World/WorldMap.h"
 
 const TCHAR* GetYieldName(EYieldType Yield)
 {
@@ -37,6 +39,16 @@ FString FYields::ToString() const
 FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
 {
 	FYields Result;
+
+	// ⭐ 神迹格（2026-09-25，ER-4-5a）：可工作的给神迹表的产出，**取代**地形 / 地貌 / 资源；
+	//    不可工作的（不可通行）没有产出。神迹格上也不会有改良。
+	if (Tile.Landmark.IsValid())
+	{
+		if (const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark))
+		{
+			return Landmark->bWorkable ? Landmark->TileYields : Result;
+		}
+	}
 
 	// 三层逐项相加，与移动消耗的处理方式一致：
 	// 起伏定基础、地貌叠加。这样"丘陵森林"自然等于两者之和，
@@ -87,6 +99,39 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
 		Value = FMath::Max(0.0f, Value);
 	}
 
+	return Result;
+}
+
+FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex) const
+{
+	const FTile& Tile = Map.GetTile(TileIndex);
+	FYields Result = ComputeTileYields(Tile);
+	if (Tile.Landmark.IsValid())
+	{
+		return Result;   // 神迹格自己不吃相邻神迹
+	}
+
+	// ⭐ 相邻神迹：同一个神迹对这一格只算一次（它可能有好几格挨着这格）
+	TArray<int32> Neighbors;
+	Map.GetGrid().GetNeighbors(TileIndex, Neighbors);
+	TArray<FLandmarkId, TInlineAllocator<6>> Seen;
+	for (int32 Near : Neighbors)
+	{
+		const FLandmarkId Id = Map.GetTile(Near).Landmark;
+		if (!Id.IsValid() || Seen.Contains(Id)) { continue; }
+		Seen.Add(Id);
+
+		const FLandmarkDef* Landmark = XWLandmarks::Find(Id);
+		if (!Landmark) { continue; }
+
+		Result += Landmark->AdjacentYields;
+
+		// 骨田（百内国家公园）：相邻格的**地形**产出翻倍 —— 再加一份地形产出
+		if (Landmark->HasEffect(ELandmarkEffect::DoubleAdjacentTerrain))
+		{
+			Result += TerrainYields[(int32)Tile.Terrain];
+		}
+	}
 	return Result;
 }
 

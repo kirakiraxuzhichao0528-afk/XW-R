@@ -38,6 +38,8 @@ void FMapGenContext::Initialize(const FMapGenParams& InParams)
 	ContinentSizes.Reset();
 	HexResource.Reset();
 	LandmarkTiles.Reset();
+	LandmarkDefIndices.Reset();
+	LandmarkShapes.Reset();
 	StartPositions.Reset();
 	HexStartScore.Reset();
 	SemanticTags.Reset();
