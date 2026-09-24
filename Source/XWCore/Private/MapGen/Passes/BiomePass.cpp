@@ -75,7 +75,7 @@ namespace
 			{ { EF::None, 0 }, { EF::Forest, 0.15f },  { EF::Forest, 0.45f },    { EF::Forest, 0.55f }    }, // 寒冷
 			{ { EF::None, 0 }, { EF::Forest, 0.25f },  { EF::Forest, 0.55f },    { EF::Forest, 0.45f }    }, // 温和（多雨另撒沼泽）
 			{ { EF::None, 0 }, { EF::Forest, 0.25f },  { EF::Forest, 0.55f },    { EF::Forest, 0.65f }    }, // 温暖
-			{ { EF::None, 0 }, { EF::None, 0 },        { EF::Rainforest, 0.60f },{ EF::Rainforest, 0.70f }}, // 炎热
+			{ { EF::None, 0 }, { EF::None, 0 },        { EF::None, 0 },          { EF::None, 0 }          }, // 炎热（雨林按定额另撒，见 RainforestLandShare）
 		};
 		return Table[static_cast<int32>(Temp)][static_cast<int32>(Rain)];
 	}
@@ -89,6 +89,15 @@ namespace
 	 * ⚠️ 本作参数；文明6 的地图脚本 civilopedia 不收。
 	 */
 	constexpr float MarshLandShare = 0.05f;
+
+	/**
+	 * 雨林占陆地的比例（2026-09-24，用户定「梦脂也均衡一下」）。
+	 *
+	 * 原先雨林按炎热带机率撒，总量跟着每张图的炎热带大小走 —— 最大图上梦脂（只长雨林）
+	 * 每图 194 ~ 646 个。改成定额：先在炎热带湿润 / 多雨里成片挑，不够再从温暖带湿润 / 多雨里补。
+	 * ⚠️ 本作参数。5%（改前最大图的平均值）时梦脂稳定在 370 ~ 431，但只到配额六成（雨林上抢位置的资源多），调到 8%。
+	 */
+	constexpr float RainforestLandShare = 0.08f;
 
 	/** 林子成片的尺度：横向一圈约 20 个斑块 */
 	constexpr float FeatureNoiseFrequency = 20.0f;
@@ -254,6 +263,39 @@ void FBiomePass::Execute(FMapGenContext& Context)
 		const float Share = MarshCandidates.Num() > 0
 			? FMath::Min(1.0f, LandCount * MarshLandShare / MarshCandidates.Num()) : 0.0f;
 		PickByNoise(MarshCandidates, MarshNoise, Share, EFeatureType::Marsh, Context.HexFeature);
+	}
+
+	// 再撒雨林：定额 RainforestLandShare × 陆地格数；炎热带优先，不够再从温暖带补
+	{
+		int32 LandCount = 0;
+		TArray<int32> HotCandidates;
+		TArray<int32> WarmCandidates;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (BandGroup[Index] == INDEX_NONE) { continue; }
+			++LandCount;
+			if (Context.HexFeature[Index] != EFeatureType::None) { continue; }   // 已是沼泽
+			const ETerrainType Terrain = Context.HexTerrain[Index];
+			if (Terrain != ETerrainType::Grassland && Terrain != ETerrainType::Plains) { continue; }
+			const ETempBand Temp = static_cast<ETempBand>(BandGroup[Index] / 4);
+			const ERainBand Rain = static_cast<ERainBand>(BandGroup[Index] % 4);
+			if (Rain != ERainBand::Humid && Rain != ERainBand::Wet) { continue; }
+			if (Temp == ETempBand::Hot) { HotCandidates.Add(Index); }
+			else if (Temp == ETempBand::Warm) { WarmCandidates.Add(Index); }
+		}
+		const int32 Target = FMath::RoundToInt(LandCount * RainforestLandShare);
+		const int32 FromHot = FMath::Min(Target, HotCandidates.Num());
+		if (HotCandidates.Num() > 0)
+		{
+			PickByNoise(HotCandidates, ForestNoise, FromHot / static_cast<float>(HotCandidates.Num()),
+				EFeatureType::Rainforest, Context.HexFeature);
+		}
+		const int32 FromWarm = FMath::Min(Target - FromHot, WarmCandidates.Num());
+		if (FromWarm > 0)
+		{
+			PickByNoise(WarmCandidates, ForestNoise, FromWarm / static_cast<float>(WarmCandidates.Num()),
+				EFeatureType::Rainforest, Context.HexFeature);
+		}
 	}
 
 	TArray<int32> Group;

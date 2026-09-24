@@ -344,7 +344,10 @@ const TArray<FResourceDefinition>& GetAll()
 		// ⭐ 奢侈品的地块产出：照 civilopedia 资源页「特点」栏（2026-09-24，28 种）
 		// ==================================================================
 		//   ⚠️ 原先奢侈品只给安宁度、没有地块产出。
-		//   ⚠️ 肉桂 · 丁香 · 麝香 · 亚麻 · 檀香 · 香水在文明6 **没有地块产出**（页面只列宜居度），这里也不给。
+		//   ⭐ 肉桂 · 丁香 · 麝香 · 亚麻 · 檀香 · 香水在文明6 **没有地块产出**（页面只列宜居度），
+		//      用户 2026-09-24 定「要给数值，你看着给」—— 这六行是**本作值**，照文明6 奢侈品的常见档位
+		//      （+1 文化 / 信仰 / 科技、+2 食物、+3 金币、+1 +1）按物种本身配。
+		//   ⚠️ 代码 id 仍是旧的 Cosmetics / Jeans / Toys（= 麝香 / 亚麻 / 檀香），改名在 ER-2-1。
 		{
 			using EY = EYieldType;
 			const TMap<FName, TArray<TPair<EY, float>>> Civ6LuxuryYields =
@@ -377,6 +380,13 @@ const TArray<FResourceDefinition>& GetAll()
 				{ TEXT("Lux.Turtles"),  { { EY::Science, 1.0f } } },
 				{ TEXT("Lux.Whales"),   { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } },
 				{ TEXT("Lux.Wine"),     { { EY::Food, 1.0f }, { EY::Gold, 1.0f } } },
+				// ⬇ 本作值（文明6 无地块产出）
+				{ TEXT("Lux.Cinnamon"),  { { EY::Food, 2.0f } } },                          // 香料类，同香料
+				{ TEXT("Lux.Cloves"),    { { EY::Science, 1.0f } } },                       // 自古入药
+				{ TEXT("Lux.Cosmetics"), { { EY::Gold, 3.0f } } },                          // 麝香：极贵的贸易品
+				{ TEXT("Lux.Jeans"),     { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } }, // 亚麻：纤维与油料
+				{ TEXT("Lux.Toys"),      { { EY::Faith, 1.0f } } },                         // 檀香：寺庙焚香
+				{ TEXT("Lux.Perfume"),   { { EY::Culture, 1.0f } } },                       // 香水
 			};
 			for (FResourceDefinition& Def : Out)
 			{
