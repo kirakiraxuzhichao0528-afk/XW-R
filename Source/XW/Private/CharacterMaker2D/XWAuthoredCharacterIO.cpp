@@ -265,13 +265,13 @@ bool WriteAll(const TArray<FAuthoredCharacter>& All, FString& OutError)
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = TEXT("写不出 JSON");
+		OutError = NSLOCTEXT("XWMaker", "ErrToJson", "写不出 JSON").ToString();
 		return false;
 	}
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FString::Printf(TEXT("写不进 %s"), *GetFilePath());
+		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 
@@ -312,13 +312,13 @@ bool SaveOne(const FAuthoredCharacter& Character, FString& OutError)
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = TEXT("写不出 JSON");
+		OutError = NSLOCTEXT("XWMaker", "ErrToJson", "写不出 JSON").ToString();
 		return false;
 	}
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FString::Printf(TEXT("写不进 %s"), *GetFilePath());
+		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 
@@ -357,7 +357,7 @@ bool DeleteOne(const FString& Id, FString& OutError)
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FString::Printf(TEXT("写不进 %s"), *GetFilePath());
+		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 

@@ -1,0 +1,2626 @@
+﻿# Game Japanese translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2026-09-24 10:07\n"
+"PO-Revision-Date: 2026-09-24 10:07\n"
+"Language-Team: \n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Key:	VariantsOf
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1111)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1111)
+msgctxt "XWCharacterMaker,VariantsOf"
+msgid "配色 · {0}"
+msgstr "配色 · {0}"
+
+#. Key:	MoreColors
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1218)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1218)
+msgctxt "XWCharacterMaker,MoreColors"
+msgid "更多…"
+msgstr "もっと…"
+
+#. Key:	TintOf
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1232)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1232)
+msgctxt "XWCharacterMaker,TintOf"
+msgid "{0} · 染色"
+msgstr "{0} · 染色"
+
+#. Key:	SaveHint
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1414)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1414)
+msgctxt "XWCharacterMaker,SaveHint"
+msgid "存成什么名字"
+msgstr "保存名"
+
+#. Key:	Save
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1420)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1420)
+msgctxt "XWCharacterMaker,Save"
+msgid "保存"
+msgstr "保存"
+
+#. Key:	SavedCount
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1433)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1433)
+msgctxt "XWCharacterMaker,SavedCount"
+msgid "已存 {0} 个角色"
+msgstr "保存済み {0} 人"
+
+#. Key:	SaveNoName
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1453)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1453)
+msgctxt "XWCharacterMaker,SaveNoName"
+msgid "⚠️ 得先有个名字"
+msgstr "⚠️ 先に名前を付けてください"
+
+#. Key:	SaveOk
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1474)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1474)
+msgctxt "XWCharacterMaker,SaveOk"
+msgid "⭐ 已保存「{0}」"
+msgstr "⭐「{0}」を保存しました"
+
+#. Key:	SaveFail
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1475)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1475)
+msgctxt "XWCharacterMaker,SaveFail"
+msgid "⚠️ 保存失败：{0}"
+msgstr "⚠️ 保存に失敗：{0}"
+
+#. Key:	Loaded
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1506)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1506)
+msgctxt "XWCharacterMaker,Loaded"
+msgid "⭐ 读回了「{0}」—— 现在改的是它"
+msgstr "⭐「{0}」を読み込みました —— 現在これを編集中"
+
+#. Key:	DelFail
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1523)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1523)
+msgctxt "XWCharacterMaker,DelFail"
+msgid "⚠️ 删不掉：{0}"
+msgstr "⚠️ 削除できません：{0}"
+
+#. Key:	NoSaved
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1537)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1537)
+msgctxt "XWCharacterMaker,NoSaved"
+msgid "还没存过角色。做好之后在下面起个名字点保存。"
+msgstr "保存済みのキャラクターはまだありません。完成したら下で名前を付けて保存してください。"
+
+#. Key:	SavedRow
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1561)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1561)
+msgctxt "XWCharacterMaker,SavedRow"
+msgid "{0}　{1} · {2} 岁 · 理性 {3}（{4}%）"
+msgstr "{0}　{1} · {2} 歳 · 理性 {3}（{4}%）"
+
+#. Key:	Delete
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1576)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1576)
+msgctxt "XWCharacterMaker,Delete"
+msgid "删"
+msgstr "削除"
+
+#. Key:	SavedHint
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1589)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(1589)
+msgctxt "XWCharacterMaker,SavedHint"
+msgid "点一个读回来接着改。⚠️ 同名保存会覆盖。文件：{0}"
+msgstr "クリックで読み込んで続きを編集。⚠️ 同名で保存すると上書きされます。ファイル：{0}"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(176)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(176)
+msgctxt "XWCharacterMaker,Title"
+msgid "角色制作"
+msgstr "キャラクター作成"
+
+#. Key:	TabStats
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(188)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(188)
+msgctxt "XWCharacterMaker,TabStats"
+msgid "一 数值"
+msgstr "一 能力値"
+
+#. Key:	TabLook
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(198)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(198)
+msgctxt "XWCharacterMaker,TabLook"
+msgid "二 外观"
+msgstr "二 外見"
+
+#. Key:	TabSaved
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(208)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(208)
+msgctxt "XWCharacterMaker,TabSaved"
+msgid "三 已存"
+msgstr "三 保存済み"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(218)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(218)
+msgctxt "XWCharacterMaker,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	BatchRow
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(316)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(316)
+msgctxt "XWCharacterMaker,BatchRow"
+msgid "{0}　{1} · 理性 {2}（{3}%）· {4}成长 {5}"
+msgstr "{0}　{1} · 理性 {2}（{3}%）· {4}成長 {5}"
+
+#. Key:	Minus
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(433)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(433)
+msgctxt "XWCharacterMaker,Minus"
+msgid "−"
+msgstr "−"
+
+#. Key:	Plus
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(444)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(444)
+msgctxt "XWCharacterMaker,Plus"
+msgid "+"
+msgstr "+"
+
+#. Key:	Gender
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(488)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(488)
+msgctxt "XWCharacterMaker,Gender"
+msgid "性别"
+msgstr "性別"
+
+#. Key:	CatHair
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(52)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(52)
+msgctxt "XWCharacterMaker,CatHair"
+msgid "头发"
+msgstr "髪"
+
+#. Key:	GenderNote
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(520)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(520)
+msgctxt "XWCharacterMaker,GenderNote"
+msgid "⚠️ 改性别会重滚身高体重"
+msgstr "⚠️ 性別を変えると身長と体重が再抽選されます"
+
+#. Key:	Age
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(529)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(529)
+msgctxt "XWCharacterMaker,Age"
+msgid "年龄"
+msgstr "年齢"
+
+#. Key:	CatEye
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(53)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(53)
+msgctxt "XWCharacterMaker,CatEye"
+msgid "眼睛"
+msgstr "目"
+
+#. Key:	Height
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(537)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(537)
+msgctxt "XWCharacterMaker,Height"
+msgid "身高"
+msgstr "身長"
+
+#. Key:	CatBeard
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(54)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(54)
+msgctxt "XWCharacterMaker,CatBeard"
+msgid "胡子"
+msgstr "ひげ"
+
+#. Key:	Weight
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(545)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(545)
+msgctxt "XWCharacterMaker,Weight"
+msgid "体重"
+msgstr "体重"
+
+#. Key:	CatSkin
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(55)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(55)
+msgctxt "XWCharacterMaker,CatSkin"
+msgid "肤色"
+msgstr "肌の色"
+
+#. Key:	ReasonCap
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(555)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(555)
+msgctxt "XWCharacterMaker,ReasonCap"
+msgid "理性容量"
+msgstr "理性容量"
+
+#. Key:	CatHelmet
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(56)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(56)
+msgctxt "XWCharacterMaker,CatHelmet"
+msgid "头盔"
+msgstr "兜"
+
+#. Key:	CatChest
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(57)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(57)
+msgctxt "XWCharacterMaker,CatChest"
+msgid "衣甲"
+msgstr "衣・鎧"
+
+#. Key:	GrowthOf
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(570)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(570)
+msgctxt "XWCharacterMaker,GrowthOf"
+msgid "{0}成长"
+msgstr "{0}成長"
+
+#. Key:	CatHandR
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(58)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(58)
+msgctxt "XWCharacterMaker,CatHandR"
+msgid "右手"
+msgstr "右手"
+
+#. Key:	CatHandL
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(59)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(59)
+msgctxt "XWCharacterMaker,CatHandL"
+msgid "左手"
+msgstr "左手"
+
+#. Key:	InitAttrs
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(598)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(598)
+msgctxt "XWCharacterMaker,InitAttrs"
+msgid "初始四维（= 基准 10 × 成长）：{0}"
+msgstr "初期能力値（= 基準 10 × 成長）：{0}"
+
+#. Key:	CatNone
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(60)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(60)
+msgctxt "XWCharacterMaker,CatNone"
+msgid "—"
+msgstr "—"
+
+#. Key:	ModeBatch
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(622)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(622)
+msgctxt "XWCharacterMaker,ModeBatch"
+msgid "随机生成"
+msgstr "ランダム生成"
+
+#. Key:	ModeFree
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(632)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(632)
+msgctxt "XWCharacterMaker,ModeFree"
+msgid "自由设定"
+msgstr "自由設定"
+
+#. Key:	Reroll
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(642)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(642)
+msgctxt "XWCharacterMaker,Reroll"
+msgid "换一批"
+msgstr "別の候補"
+
+#. Key:	BatchNote
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(660)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(660)
+msgctxt "XWCharacterMaker,BatchNote"
+msgid "⭐ 按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。"
+msgstr "⭐ 人口分布に従って抽選 —— 理性 2800 の人はもともと百人に一人しかいません。"
+
+#. Key:	FreeNote
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(662)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(662)
+msgctxt "XWCharacterMaker,FreeNote"
+msgid "⚠️ 自由设定不受分布约束。右边的百分位会告诉你这个人有多罕见。"
+msgstr "⚠️ 自由設定は分布の制約を受けません。右のパーセンタイルでこの人の希少さがわかります。"
+
+#. Key:	Name
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(694)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(694)
+msgctxt "XWCharacterMaker,Name"
+msgid "姓名"
+msgstr "氏名"
+
+#. Key:	RollName
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(715)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(715)
+msgctxt "XWCharacterMaker,RollName"
+msgid "换个名"
+msgstr "別の名前"
+
+#. Key:	PctTop
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(76)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(76)
+msgctxt "XWCharacterMaker,PctTop"
+msgid "⭐ 高于 {0}% 的人 · 百里挑一"
+msgstr "⭐ {0}% の人より上 · 百人に一人"
+
+#. Key:	PctHigh
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(81)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(81)
+msgctxt "XWCharacterMaker,PctHigh"
+msgid "高于 {0}% 的人 · 少见"
+msgstr "{0}% の人より上 · 珍しい"
+
+#. Key:	PctMid
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(86)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(86)
+msgctxt "XWCharacterMaker,PctMid"
+msgid "高于 {0}% 的人"
+msgstr "{0}% の人より上"
+
+#. Key:	PctLow
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(89)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(89)
+msgctxt "XWCharacterMaker,PctLow"
+msgid "高于 {0}% 的人 · 偏低"
+msgstr "{0}% の人より上 · やや低い"
+
+#. Key:	BaseTip
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(929)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(929)
+msgctxt "XWCharacterMaker,BaseTip"
+msgid "{0} · {1} 种配色"
+msgstr "{0} · 配色 {1} 種"
+
+#. Key:	SkinNoParts
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(981)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(981)
+msgctxt "XWCharacterMaker,SkinNoParts"
+msgid "⚠️ 肤色没有可换的部件图 —— 这套美术的皮肤只换颜色。\n上面那排色块就是肤色。"
+msgstr "⚠️ 肌には差し替えパーツがありません —— この素材では肌は色だけを変えます。\n上の色の列が肌の色です。"
+
+#. Key:	CatNoParts
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(984)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(984)
+msgctxt "XWCharacterMaker,CatNoParts"
+msgid "⚠️ 这一类没有可选的部件。"
+msgstr "⚠️ この分類には選べるパーツがありません。"
+
+#. Key:	Unequip
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(997)
+#: Source/XW/Private/CharacterMaker2D/SXWCharacterMakerPanel.cpp(997)
+msgctxt "XWCharacterMaker,Unequip"
+msgid "脱下"
+msgstr "外す"
+
+#. Key:	ErrToJson
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWAuthoredCharacterIO.cpp(268)
+#: Source/XW/Private/CharacterMaker2D/XWAuthoredCharacterIO.cpp(268)
+msgctxt "XWMaker,ErrToJson"
+msgid "写不出 JSON"
+msgstr "JSON を書き出せません"
+
+#. Key:	ErrWriteTo
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWAuthoredCharacterIO.cpp(274)
+#: Source/XW/Private/CharacterMaker2D/XWAuthoredCharacterIO.cpp(274)
+msgctxt "XWMaker,ErrWriteTo"
+msgid "写不进 {0}"
+msgstr "{0} に書き込めません"
+
+#. Key:	ErrNotBuilt
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(262)
+#: Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(262)
+msgctxt "XWMaker,ErrNotBuilt"
+msgid "角色还没建好"
+msgstr "キャラクターがまだ構築されていません"
+
+#. Key:	ErrNoName
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(267)
+#: Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(267)
+msgctxt "XWMaker,ErrNoName"
+msgid "请先起个名字"
+msgstr "先に名前を付けてください"
+
+#. Key:	ErrSerialize
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(341)
+#: Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(341)
+msgctxt "XWMaker,ErrSerialize"
+msgid "序列化失败"
+msgstr "シリアライズに失敗しました"
+
+#. Key:	ErrWriteFile
+#. SourceLocation:	Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(347)
+#: Source/XW/Private/CharacterMaker2D/XWCM2DMakerGameMode.cpp(347)
+msgctxt "XWMaker,ErrWriteFile"
+msgid "写不进文件：{0}"
+msgstr "ファイルに書き込めません：{0}"
+
+#. Key:	LoadingSave
+#. SourceLocation:	Source/XW/Private/Frontend/XWFrontGameMode.cpp(175)
+#: Source/XW/Private/Frontend/XWFrontGameMode.cpp(175)
+msgctxt "XWFront,LoadingSave"
+msgid "正在读取……"
+msgstr "読み込み中……"
+
+#. Key:	EnteringMaker
+#. SourceLocation:	Source/XW/Private/Frontend/XWFrontGameMode.cpp(189)
+#: Source/XW/Private/Frontend/XWFrontGameMode.cpp(189)
+msgctxt "XWFront,EnteringMaker"
+msgid "正在进入角色制作……"
+msgstr "キャラクター作成に移動中……"
+
+#. Key:	Autosaved
+#. SourceLocation:	Source/XW/Private/Game/XWDemoGameMode.cpp(328)
+#: Source/XW/Private/Game/XWDemoGameMode.cpp(328)
+msgctxt "XWDemo,Autosaved"
+msgid "已自动存档（第 {0} 回合）"
+msgstr "オートセーブしました（ターン {0}）"
+
+#. Key:	AutosaveFailed
+#. SourceLocation:	Source/XW/Private/Game/XWDemoGameMode.cpp(329)
+#: Source/XW/Private/Game/XWDemoGameMode.cpp(329)
+msgctxt "XWDemo,AutosaveFailed"
+msgid "自动存档失败"
+msgstr "オートセーブに失敗しました"
+
+#. Key:	LoadFailed
+#. SourceLocation:	Source/XW/Private/Game/XWDemoGameMode.cpp(66)
+#: Source/XW/Private/Game/XWDemoGameMode.cpp(66)
+msgctxt "XWDemo,LoadFailed"
+msgid "读档失败：{0}"
+msgstr "ロードに失敗：{0}"
+
+#. Key:	Saved
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(366)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(366)
+msgctxt "XWDemo,Saved"
+msgid "已保存：{0}"
+msgstr "保存しました：{0}"
+
+#. Key:	Loaded
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(381)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(381)
+msgctxt "XWDemo,Loaded"
+msgid "已读取存档"
+msgstr "セーブデータを読み込みました"
+
+#. Key:	LoadFailedInGame
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(385)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(385)
+msgctxt "XWDemo,LoadFailedInGame"
+msgid "读档失败：存档已损坏或不兼容"
+msgstr "ロードに失敗：セーブデータが破損しているか互換性がありません"
+
+#. Key:	QuickSaved
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(465)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(465)
+msgctxt "XWDemo,QuickSaved"
+msgid "已快速存档（F9 读取）"
+msgstr "クイックセーブしました（F9 でロード）"
+
+#. Key:	QuickSaveFailed
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(466)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(466)
+msgctxt "XWDemo,QuickSaveFailed"
+msgid "快速存档失败"
+msgstr "クイックセーブに失敗しました"
+
+#. Key:	QuickLoaded
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(475)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(475)
+msgctxt "XWDemo,QuickLoaded"
+msgid "已快速读档"
+msgstr "クイックロードしました"
+
+#. Key:	QuickLoadFailed
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(476)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(476)
+msgctxt "XWDemo,QuickLoadFailed"
+msgid "快速读档失败：没有快速存档，或存档不兼容"
+msgstr "クイックロードに失敗：クイックセーブがないか、互換性がありません"
+
+#. Key:	NoticeMissing
+#. SourceLocation:	Source/XW/Private/Game/XWDemoPlayerController.cpp(583)
+#: Source/XW/Private/Game/XWDemoPlayerController.cpp(583)
+msgctxt "XWDemo,NoticeMissing"
+msgid "布告表里没有：{0}"
+msgstr "布告表にありません：{0}"
+
+#. Key:	Quick
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(315)
+#: Source/XW/Private/Game/XWSaveFile.cpp(315)
+msgctxt "XWSaveFile,Quick"
+msgid "快速存档"
+msgstr "クイックセーブ"
+
+#. Key:	Auto
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(319)
+#: Source/XW/Private/Game/XWSaveFile.cpp(319)
+msgctxt "XWSaveFile,Auto"
+msgid "自动存档"
+msgstr "オートセーブ"
+
+#. Key:	FileVersion
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(329)
+#: Source/XW/Private/Game/XWSaveFile.cpp(329)
+msgctxt "XWSaveFile,FileVersion"
+msgid "存档文件格式已变"
+msgstr "セーブファイルの形式が変わりました"
+
+#. Key:	StateVersion
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(330)
+#: Source/XW/Private/Game/XWSaveFile.cpp(330)
+msgctxt "XWSaveFile,StateVersion"
+msgid "存档格式已变"
+msgstr "セーブ形式が変わりました"
+
+#. Key:	RuleParams
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(331)
+#: Source/XW/Private/Game/XWSaveFile.cpp(331)
+msgctxt "XWSaveFile,RuleParams"
+msgid "规则结构已变"
+msgstr "ルール構造が変わりました"
+
+#. Key:	Corrupt
+#. SourceLocation:	Source/XW/Private/Game/XWSaveFile.cpp(332)
+#: Source/XW/Private/Game/XWSaveFile.cpp(332)
+msgctxt "XWSaveFile,Corrupt"
+msgid "存档已损坏"
+msgstr "セーブデータが破損しています"
+
+#. Key:	DaySunny
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(20)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(20)
+msgctxt "XWLook,DaySunny"
+msgid "白昼 · 晴"
+msgstr "昼 · 晴れ"
+
+#. Key:	DaySoft
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(21)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(21)
+msgctxt "XWLook,DaySoft"
+msgid "白昼 · 柔光"
+msgstr "昼 · やわらかな光"
+
+#. Key:	DayBackLit
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(22)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(22)
+msgctxt "XWLook,DayBackLit"
+msgid "白昼 · 逆光"
+msgstr "昼 · 逆光"
+
+#. Key:	DaySunnyDimBloom
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(23)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(23)
+msgctxt "XWLook,DaySunnyDimBloom"
+msgid "白昼 · 晴（弱泛光）"
+msgstr "昼 · 晴れ（ブルーム弱）"
+
+#. Key:	DuskWarm
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(24)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(24)
+msgctxt "XWLook,DuskWarm"
+msgid "黄昏 · 暖"
+msgstr "夕暮れ · 暖色"
+
+#. Key:	DuskDeepOrange
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(25)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(25)
+msgctxt "XWLook,DuskDeepOrange"
+msgid "黄昏 · 深橙"
+msgstr "夕暮れ · 深い橙"
+
+#. Key:	DuskGreen
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(26)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(26)
+msgctxt "XWLook,DuskGreen"
+msgid "黄昏 · 青绿"
+msgstr "夕暮れ · 青緑"
+
+#. Key:	NightDark
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(27)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(27)
+msgctxt "XWLook,NightDark"
+msgid "夜 · 暗"
+msgstr "夜 · 暗い"
+
+#. Key:	NightBright
+#. SourceLocation:	Source/XW/Private/Look/XWLookSubsystem.cpp(28)
+#: Source/XW/Private/Look/XWLookSubsystem.cpp(28)
+msgctxt "XWLook,NightBright"
+msgid "夜 · 亮"
+msgstr "夜 · 明るい"
+
+#. Key:	GroupRelief
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(142)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(142)
+msgctxt "XWRenderParams,GroupRelief"
+msgid "起伏"
+msgstr "起伏"
+
+#. Key:	Continuous
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(143)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(143)
+msgctxt "XWRenderParams,Continuous"
+msgid "连续高度分层"
+msgstr "連続高さ階層"
+
+#. Key:	MaxTiers
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(144)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(144)
+msgctxt "XWRenderParams,MaxTiers"
+msgid "最高层数"
+msgstr "最大階層数"
+
+#. Key:	HeightExp
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(145)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(145)
+msgctxt "XWRenderParams,HeightExp"
+msgid "高度曲线（<1 更饱满）"
+msgstr "高さカーブ（<1 でより豊か）"
+
+#. Key:	HillTiers
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(146)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(146)
+msgctxt "XWRenderParams,HillTiers"
+msgid "丘陵层数（仅三档模式）"
+msgstr "丘陵の階層数（三段階モードのみ）"
+
+#. Key:	MountainTiers
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(147)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(147)
+msgctxt "XWRenderParams,MountainTiers"
+msgid "山地层数（仅三档模式）"
+msgstr "山地の階層数（三段階モードのみ）"
+
+#. Key:	Slopes
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(148)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(148)
+msgctxt "XWRenderParams,Slopes"
+msgid "层边缘放坡块"
+msgstr "階層の縁にスロープを置く"
+
+#. Key:	SlopeChance
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(149)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(149)
+msgctxt "XWRenderParams,SlopeChance"
+msgid "放坡比例（0~1）"
+msgstr "スロープの割合（0~1）"
+
+#. Key:	GroupWater
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(152)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(152)
+msgctxt "XWRenderParams,GroupWater"
+msgid "水域"
+msgstr "水域"
+
+#. Key:	WaterPreset
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(153)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(153)
+msgctxt "XWRenderParams,WaterPreset"
+msgid "水体风格"
+msgstr "水の表現"
+
+#. Key:	PresetClassic
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+msgctxt "XWRenderParams,PresetClassic"
+msgid "经典"
+msgstr "クラシック"
+
+#. Key:	PresetFantasy
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+msgctxt "XWRenderParams,PresetFantasy"
+msgid "奇幻"
+msgstr "ファンタジー"
+
+#. Key:	PresetLight
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(157)
+msgctxt "XWRenderParams,PresetLight"
+msgid "轻量"
+msgstr "軽量"
+
+#. Key:	PresetPirate
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(158)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(158)
+msgctxt "XWRenderParams,PresetPirate"
+msgid "海盗"
+msgstr "海賊"
+
+#. Key:	PresetRetro
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(158)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(158)
+msgctxt "XWRenderParams,PresetRetro"
+msgid "复古"
+msgstr "レトロ"
+
+#. Key:	SeaBedDepth
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(159)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(159)
+msgctxt "XWRenderParams,SeaBedDepth"
+msgid "水深（厘米）"
+msgstr "水深（cm）"
+
+#. Key:	SeaBed
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(160)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(160)
+msgctxt "XWRenderParams,SeaBed"
+msgid "铺海底（水体效果所需）"
+msgstr "海底を敷く（水の表現に必要）"
+
+#. Key:	WaterSurface
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(161)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(161)
+msgctxt "XWRenderParams,WaterSurface"
+msgid "水面高度（负值下凹）"
+msgstr "水面の高さ（負の値で下がる）"
+
+#. Key:	RiverMode
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(162)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(162)
+msgctxt "XWRenderParams,RiverMode"
+msgid "河流画法"
+msgstr "川の描き方"
+
+#. Key:	RiverEdge
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(166)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(166)
+msgctxt "XWRenderParams,RiverEdge"
+msgid "沿边水带"
+msgstr "縁に沿う水帯"
+
+#. Key:	RiverOff
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(166)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(166)
+msgctxt "XWRenderParams,RiverOff"
+msgid "不画"
+msgstr "描かない"
+
+#. Key:	RiverWidth
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(167)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(167)
+msgctxt "XWRenderParams,RiverWidth"
+msgid "河带半宽（厘米）"
+msgstr "川幅の半分（cm）"
+
+#. Key:	RiverFeather
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(168)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(168)
+msgctxt "XWRenderParams,RiverFeather"
+msgid "河岸羽化（厘米）"
+msgstr "川岸のぼかし（cm）"
+
+#. Key:	RiverThrough
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(169)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(169)
+msgctxt "XWRenderParams,RiverThrough"
+msgid "河水贯穿堆叠（到底）"
+msgstr "川の水を積層の底まで通す"
+
+#. Key:	RiverDepth
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(170)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(170)
+msgctxt "XWRenderParams,RiverDepth"
+msgid "河水深度（厘米）"
+msgstr "川の深さ（cm）"
+
+#. Key:	RiverDrop
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(171)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(171)
+msgctxt "XWRenderParams,RiverDrop"
+msgid "河面抬升（厘米）"
+msgstr "川面の持ち上げ（cm）"
+
+#. Key:	RiverVariant
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(172)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(172)
+msgctxt "XWRenderParams,RiverVariant"
+msgid "河流用 _River 变体（条纹方向会乱）"
+msgstr "川に _River 変種を使う（縞の向きが乱れる）"
+
+#. Key:	GroupDecor
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(175)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(175)
+msgctxt "XWRenderParams,GroupDecor"
+msgid "装饰"
+msgstr "装飾"
+
+#. Key:	Decorations
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(176)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(176)
+msgctxt "XWRenderParams,Decorations"
+msgid "启用装饰层"
+msgstr "装飾レイヤーを有効化"
+
+#. Key:	FoliageMin
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(177)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(177)
+msgctxt "XWRenderParams,FoliageMin"
+msgid "每格植被下限"
+msgstr "1 マスの植生下限"
+
+#. Key:	FoliageMax
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(178)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(178)
+msgctxt "XWRenderParams,FoliageMax"
+msgid "每格植被上限"
+msgstr "1 マスの植生上限"
+
+#. Key:	Clouds
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(179)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(179)
+msgctxt "XWRenderParams,Clouds"
+msgid "云稀疏度（每 N 格一朵，0=不放）"
+msgstr "雲のまばらさ（N マスに一つ、0=置かない）"
+
+#. Key:	GroupTiles
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(182)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(182)
+msgctxt "XWRenderParams,GroupTiles"
+msgid "地块"
+msgstr "タイル"
+
+#. Key:	TileScale
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(183)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(183)
+msgctxt "XWRenderParams,TileScale"
+msgid "地块缩放（越小缝越大）"
+msgstr "タイルの縮尺（小さいほど隙間が大きい）"
+
+#. Key:	WrapCopies
+#. SourceLocation:	Source/XW/Private/Render/XWRenderParamTable.cpp(184)
+#: Source/XW/Private/Render/XWRenderParamTable.cpp(184)
+msgctxt "XWRenderParams,WrapCopies"
+msgid "左右复制地图（横向环绕）"
+msgstr "地図を左右に複製（横方向ループ）"
+
+#. Key:	Resume
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(198)
+#: Source/XW/Private/UI/SXWGameUI.cpp(198)
+msgctxt "XWGameUI,Resume"
+msgid "继续"
+msgstr "続ける"
+
+#. Key:	Save
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(204)
+#: Source/XW/Private/UI/SXWGameUI.cpp(204)
+msgctxt "XWGameUI,Save"
+msgid "保存游戏"
+msgstr "ゲームを保存"
+
+#. Key:	Load
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(208)
+#: Source/XW/Private/UI/SXWGameUI.cpp(208)
+msgctxt "XWGameUI,Load"
+msgid "读取存档"
+msgstr "セーブをロード"
+
+#. Key:	Looks
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(212)
+#: Source/XW/Private/UI/SXWGameUI.cpp(212)
+msgctxt "XWGameUI,Looks"
+msgid "切换光照与天空"
+msgstr "光と空を切り替え"
+
+#. Key:	Settings
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(216)
+#: Source/XW/Private/UI/SXWGameUI.cpp(216)
+msgctxt "XWGameUI,Settings"
+msgid "设置"
+msgstr "設定"
+
+#. Key:	ToFront
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(220)
+#: Source/XW/Private/UI/SXWGameUI.cpp(220)
+msgctxt "XWGameUI,ToFront"
+msgid "回主菜单"
+msgstr "メインメニューへ"
+
+#. Key:	Quit
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(224)
+#: Source/XW/Private/UI/SXWGameUI.cpp(224)
+msgctxt "XWGameUI,Quit"
+msgid "退出游戏"
+msgstr "ゲーム終了"
+
+#. Key:	PauseTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(240)
+#: Source/XW/Private/UI/SXWGameUI.cpp(240)
+msgctxt "XWGameUI,PauseTitle"
+msgid "暂　停"
+msgstr "一時停止"
+
+#. Key:	LooksTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(292)
+#: Source/XW/Private/UI/SXWGameUI.cpp(292)
+msgctxt "XWGameUI,LooksTitle"
+msgid "光照与天空"
+msgstr "光と空"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(305)
+#: Source/XW/Private/UI/SXWGameUI.cpp(305)
+msgctxt "XWGameUI,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	QuitTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(316)
+#: Source/XW/Private/UI/SXWGameUI.cpp(316)
+msgctxt "XWGameUI,QuitTitle"
+msgid "退出游戏"
+msgstr "ゲーム終了"
+
+#. Key:	QuitMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(317)
+#: Source/XW/Private/UI/SXWGameUI.cpp(317)
+msgctxt "XWGameUI,QuitMsg"
+msgid "确定要退出吗？\n上次保存之后的进度不会保留。"
+msgstr "本当に終了しますか？\n最後に保存した後の進行は失われます。"
+
+#. Key:	QuitConfirm
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(318)
+#: Source/XW/Private/UI/SXWGameUI.cpp(318)
+msgctxt "XWGameUI,QuitConfirm"
+msgid "退出"
+msgstr "終了"
+
+#. Key:	TurnFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(57)
+#: Source/XW/Private/UI/SXWGameUI.cpp(57)
+msgctxt "XWGameUI,TurnFmt"
+msgid "第 {0} 回合"
+msgstr "ターン {0}"
+
+#. Key:	TurnHint
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(67)
+#: Source/XW/Private/UI/SXWGameUI.cpp(67)
+msgctxt "XWGameUI,TurnHint"
+msgid "→ 下一回合　·　Esc 菜单"
+msgstr "→ 次のターン　·　Esc メニュー"
+
+#. Key:	NextTurn
+#. SourceLocation:	Source/XW/Private/UI/SXWGameUI.cpp(77)
+#: Source/XW/Private/UI/SXWGameUI.cpp(77)
+msgctxt "XWGameUI,NextTurn"
+msgid "下一回合"
+msgstr "次のターン"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(105)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(105)
+msgctxt "XWLoadPage,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	Load
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(113)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(113)
+msgctxt "XWLoadPage,Load"
+msgid "读取"
+msgstr "ロード"
+
+#. Key:	DeleteTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(134)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(134)
+msgctxt "XWLoadPage,DeleteTitle"
+msgid "删除存档"
+msgstr "セーブを削除"
+
+#. Key:	DeleteMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(139)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(139)
+msgctxt "XWLoadPage,DeleteMsg"
+msgid "删除「{0} · 第 {1} 回合」？删除后无法恢复。"
+msgstr "「{0} · ターン {1}」を削除しますか？削除すると元に戻せません。"
+
+#. Key:	DeleteConfirm
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(143)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(143)
+msgctxt "XWLoadPage,DeleteConfirm"
+msgid "删除"
+msgstr "削除"
+
+#. Key:	Empty
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(169)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(169)
+msgctxt "XWLoadPage,Empty"
+msgid "还没有存档"
+msgstr "セーブデータがありません"
+
+#. Key:	TurnInfo
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(211)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(211)
+msgctxt "XWLoadPage,TurnInfo"
+msgid "第 {0} 回合 · {1} 个文明"
+msgstr "ターン {0} · 文明 {1}"
+
+#. Key:	TurnInfoIncompatible
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(213)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(213)
+msgctxt "XWLoadPage,TurnInfoIncompatible"
+msgid "第 {0} 回合 · {1}"
+msgstr "ターン {0} · {1}"
+
+#. Key:	MapInfo
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(215)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(215)
+msgctxt "XWLoadPage,MapInfo"
+msgid "{0}×{1} · 种子 {2}"
+msgstr "{0}×{1} · シード {2}"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(53)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(53)
+msgctxt "XWLoadPage,Title"
+msgid "读取存档"
+msgstr "セーブをロード"
+
+#. Key:	Delete
+#. SourceLocation:	Source/XW/Private/UI/SXWLoadPage.cpp(93)
+#: Source/XW/Private/UI/SXWLoadPage.cpp(93)
+msgctxt "XWLoadPage,Delete"
+msgid "删除"
+msgstr "削除"
+
+#. Key:	Look
+#. SourceLocation:	Source/XW/Private/UI/SXWLookPage.cpp(112)
+#: Source/XW/Private/UI/SXWLookPage.cpp(112)
+msgctxt "XWLookPage,Look"
+msgid "光照与天空"
+msgstr "光と空"
+
+#. Key:	Off
+#. SourceLocation:	Source/XW/Private/UI/SXWLookPage.cpp(210)
+#: Source/XW/Private/UI/SXWLookPage.cpp(210)
+msgctxt "XWLookPage,Off"
+msgid "关"
+msgstr "オフ"
+
+#. Key:	On
+#. SourceLocation:	Source/XW/Private/UI/SXWLookPage.cpp(210)
+#: Source/XW/Private/UI/SXWLookPage.cpp(210)
+msgctxt "XWLookPage,On"
+msgid "开"
+msgstr "オン"
+
+#. Key:	GroupFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWLookPage.cpp(66)
+#: Source/XW/Private/UI/SXWLookPage.cpp(66)
+msgctxt "XWLookPage,GroupFmt"
+msgid "{0}  {1}"
+msgstr "{0}  {1}"
+
+#. Key:	ResetDefaults
+#. SourceLocation:	Source/XW/Private/UI/SXWLookPage.cpp(97)
+#: Source/XW/Private/UI/SXWLookPage.cpp(97)
+msgctxt "XWLookPage,ResetDefaults"
+msgid "恢复默认"
+msgstr "初期設定に戻す"
+
+#. Key:	Continue
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(158)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(158)
+msgctxt "XWMainMenu,Continue"
+msgid "继续游戏"
+msgstr "続きから"
+
+#. Key:	ContinueHint
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(163)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(163)
+msgctxt "XWMainMenu,ContinueHint"
+msgid "{0} · 第 {1} 回合 · {2}"
+msgstr "{0} · ターン {1} · {2}"
+
+#. Key:	NoSaves
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(167)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(167)
+msgctxt "XWMainMenu,NoSaves"
+msgid "还没有存档"
+msgstr "セーブデータがありません"
+
+#. Key:	NewGame
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(171)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(171)
+msgctxt "XWMainMenu,NewGame"
+msgid "新游戏"
+msgstr "ニューゲーム"
+
+#. Key:	Load
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(178)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(178)
+msgctxt "XWMainMenu,Load"
+msgid "读取存档"
+msgstr "セーブをロード"
+
+#. Key:	Workshop
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(184)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(184)
+msgctxt "XWMainMenu,Workshop"
+msgid "工坊"
+msgstr "工房"
+
+#. Key:	WorkshopHint
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(187)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(187)
+msgctxt "XWMainMenu,WorkshopHint"
+msgid "角色制作：随机生成或自由设定，存下来下次接着改"
+msgstr "キャラクター作成：ランダム生成または自由設定。保存すれば次回続きから編集できます"
+
+#. Key:	Settings
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(191)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(191)
+msgctxt "XWMainMenu,Settings"
+msgid "设置"
+msgstr "設定"
+
+#. Key:	Quit
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(198)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(198)
+msgctxt "XWMainMenu,Quit"
+msgid "退出游戏"
+msgstr "ゲーム終了"
+
+#. Key:	SealGlyph
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(221)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(221)
+msgctxt "XWMainMenu,SealGlyph"
+msgid "虚"
+msgstr "虚"
+
+#. Key:	GameTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(228)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(228)
+msgctxt "XWMainMenu,GameTitle"
+msgid "虚无之前"
+msgstr "虚無之前"
+
+#. Key:	QuitTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(276)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(276)
+msgctxt "XWMainMenu,QuitTitle"
+msgid "退出游戏"
+msgstr "ゲーム終了"
+
+#. Key:	QuitMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(277)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(277)
+msgctxt "XWMainMenu,QuitMsg"
+msgid "确定要退出《虚无之前》吗？"
+msgstr "『虚無之前』を終了しますか？"
+
+#. Key:	QuitConfirm
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(278)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(278)
+msgctxt "XWMainMenu,QuitConfirm"
+msgid "退出"
+msgstr "終了"
+
+#. Key:	Loading
+#. SourceLocation:	Source/XW/Private/UI/SXWMainMenu.cpp(297)
+#: Source/XW/Private/UI/SXWMainMenu.cpp(297)
+msgctxt "XWMainMenu,Loading"
+msgid "正在进入……"
+msgstr "移動中……"
+
+#. Key:	GroupFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(117)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(117)
+msgctxt "XWMapGenPage,GroupFmt"
+msgid "{0}  {1}"
+msgstr "{0}  {1}"
+
+#. Key:	RandomSeed
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(151)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(151)
+msgctxt "XWMapGenPage,RandomSeed"
+msgid "换个种子"
+msgstr "シード変更"
+
+#. Key:	Regenerate
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(163)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(163)
+msgctxt "XWMapGenPage,Regenerate"
+msgid "重新生成"
+msgstr "再生成"
+
+#. Key:	ResetDefaults
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(175)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(175)
+msgctxt "XWMapGenPage,ResetDefaults"
+msgid "恢复默认"
+msgstr "初期設定に戻す"
+
+#. Key:	Generating
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(300)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(300)
+msgctxt "XWMapGenPage,Generating"
+msgid "生成中……"
+msgstr "生成中……"
+
+#. Key:	GenMs
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(302)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(302)
+msgctxt "XWMapGenPage,GenMs"
+msgid "{0}×{1} · 生成 {2} ms"
+msgstr "{0}×{1} · 生成 {2} ms"
+
+#. Key:	FirstGen
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(333)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(333)
+msgctxt "XWMapGenPage,FirstGen"
+msgid "生成中……"
+msgstr "生成中……"
+
+#. Key:	ValidOk
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(367)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(367)
+msgctxt "XWMapGenPage,ValidOk"
+msgid "✓ 可以开局"
+msgstr "✓ 開始できます"
+
+#. Key:	BlockGenerating
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(518)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(518)
+msgctxt "XWMapGenPage,BlockGenerating"
+msgid "地图生成中，稍等……"
+msgstr "マップ生成中、お待ちください……"
+
+#. Key:	BlockInvalid
+#. SourceLocation:	Source/XW/Private/UI/SXWMapGenPage.cpp(522)
+#: Source/XW/Private/UI/SXWMapGenPage.cpp(522)
+msgctxt "XWMapGenPage,BlockInvalid"
+msgid "✗ 这张图开不了局：{0}"
+msgstr "✗ このマップでは開始できません：{0}"
+
+#. Key:	StepMap
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(216)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(216)
+msgctxt "XWNewGameWizard,StepMap"
+msgid "一　地图"
+msgstr "一　マップ"
+
+#. Key:	StepRules
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(217)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(217)
+msgctxt "XWNewGameWizard,StepRules"
+msgid "二　规则"
+msgstr "二　ルール"
+
+#. Key:	StepLook
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(218)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(218)
+msgctxt "XWNewGameWizard,StepLook"
+msgid "三　美术"
+msgstr "三　アート"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(264)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(264)
+msgctxt "XWNewGameWizard,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	Prev
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(275)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(275)
+msgctxt "XWNewGameWizard,Prev"
+msgid "上一步"
+msgstr "前へ"
+
+#. Key:	Next
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(287)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(287)
+msgctxt "XWNewGameWizard,Next"
+msgid "下一步"
+msgstr "次へ"
+
+#. Key:	Start
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(299)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(299)
+msgctxt "XWNewGameWizard,Start"
+msgid "开始游戏"
+msgstr "ゲーム開始"
+
+#. Key:	RulesTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(332)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(332)
+msgctxt "XWNewGameWizard,RulesTitle"
+msgid "规则"
+msgstr "ルール"
+
+#. Key:	WizardTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(34)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(34)
+msgctxt "XWNewGameWizard,WizardTitle"
+msgid "新游戏"
+msgstr "ニューゲーム"
+
+#. Key:	RulesBody
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(340)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(340)
+msgctxt "XWNewGameWizard,RulesBody"
+msgid "MF.6 接入：规则设置（目前能调的不多，先占位）。\n开局方式：真开局 —— 回合 0 地球上只有犹格与亚当。"
+msgstr "MF.6 で接続：ルール設定（現在調整できる項目は少なく、仮置きです）。\n開始方式：本開始 —— ターン 0 の地上には犹格と亚当しかいません。"
+
+#. Key:	Rebuilding
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(431)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(431)
+msgctxt "XWNewGameWizard,Rebuilding"
+msgid "重建中……"
+msgstr "再構築中……"
+
+#. Key:	PreviewHint
+#. SourceLocation:	Source/XW/Private/UI/SXWNewGameWizard.cpp(437)
+#: Source/XW/Private/UI/SXWNewGameWizard.cpp(437)
+msgctxt "XWNewGameWizard,PreviewHint"
+msgid "右侧是 3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放"
+msgstr "右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム"
+
+#. Key:	Progress
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeCard.cpp(114)
+#: Source/XW/Private/UI/SXWNoticeCard.cpp(114)
+msgctxt "XWNoticeCard,Progress"
+msgid "{0} / {1}"
+msgstr "{0} / {1}"
+
+#. Key:	Dismiss
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeCard.cpp(94)
+#: Source/XW/Private/UI/SXWNoticeCard.cpp(94)
+msgctxt "XWNoticeCard,Dismiss"
+msgid "知道了"
+msgstr "了解"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeLog.cpp(145)
+#: Source/XW/Private/UI/SXWNoticeLog.cpp(145)
+msgctxt "XWNoticeLog,Title"
+msgid "布告"
+msgstr "布告"
+
+#. Key:	Close
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeLog.cpp(173)
+#: Source/XW/Private/UI/SXWNoticeLog.cpp(173)
+msgctxt "XWNoticeLog,Close"
+msgid "关闭（L）"
+msgstr "閉じる（L）"
+
+#. Key:	MissingText
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeLog.cpp(29)
+#: Source/XW/Private/UI/SXWNoticeLog.cpp(29)
+msgctxt "XWNoticeLog,MissingText"
+msgid "（文本已不存在：{0}）"
+msgstr "（テキストが存在しません：{0}）"
+
+#. Key:	Empty
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeLog.cpp(55)
+#: Source/XW/Private/UI/SXWNoticeLog.cpp(55)
+msgctxt "XWNoticeLog,Empty"
+msgid "还没有布告。"
+msgstr "布告はまだありません。"
+
+#. Key:	TurnLabel
+#. SourceLocation:	Source/XW/Private/UI/SXWNoticeLog.cpp(87)
+#: Source/XW/Private/UI/SXWNoticeLog.cpp(87)
+msgctxt "XWNoticeLog,TurnLabel"
+msgid "第 {0} 回合"
+msgstr "ターン {0}"
+
+#. Key:	Delete
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(138)
+#: Source/XW/Private/UI/SXWSavePage.cpp(138)
+msgctxt "XWSavePage,Delete"
+msgid "删除"
+msgstr "削除"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(158)
+#: Source/XW/Private/UI/SXWSavePage.cpp(158)
+msgctxt "XWSavePage,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	Overwrite
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(168)
+#: Source/XW/Private/UI/SXWSavePage.cpp(168)
+msgctxt "XWSavePage,Overwrite"
+msgid "覆盖"
+msgstr "上書き"
+
+#. Key:	Save
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(168)
+#: Source/XW/Private/UI/SXWSavePage.cpp(168)
+msgctxt "XWSavePage,Save"
+msgid "保存"
+msgstr "保存"
+
+#. Key:	ConfirmTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(185)
+#: Source/XW/Private/UI/SXWSavePage.cpp(185)
+msgctxt "XWSavePage,ConfirmTitle"
+msgid "确认"
+msgstr "確認"
+
+#. Key:	Target
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(193)
+#: Source/XW/Private/UI/SXWSavePage.cpp(193)
+msgctxt "XWSavePage,Target"
+msgid "{0} · 第 {1} 回合"
+msgstr "{0} · ターン {1}"
+
+#. Key:	DeleteMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(196)
+#: Source/XW/Private/UI/SXWSavePage.cpp(196)
+msgctxt "XWSavePage,DeleteMsg"
+msgid "删除「{0}」？删除后无法恢复。"
+msgstr "「{0}」を削除しますか？削除すると元に戻せません。"
+
+#. Key:	OverwriteMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(197)
+#: Source/XW/Private/UI/SXWSavePage.cpp(197)
+msgctxt "XWSavePage,OverwriteMsg"
+msgid "用当前进度覆盖「{0}」？"
+msgstr "現在の進行で「{0}」を上書きしますか？"
+
+#. Key:	ConfirmOk
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(199)
+#: Source/XW/Private/UI/SXWSavePage.cpp(199)
+msgctxt "XWSavePage,ConfirmOk"
+msgid "确定"
+msgstr "OK"
+
+#. Key:	NewSave
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(268)
+#: Source/XW/Private/UI/SXWSavePage.cpp(268)
+msgctxt "XWSavePage,NewSave"
+msgid "＋ 新建存档"
+msgstr "＋ 新規セーブ"
+
+#. Key:	DefaultName
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(325)
+#: Source/XW/Private/UI/SXWSavePage.cpp(325)
+msgctxt "XWSavePage,DefaultName"
+msgid "第 {0} 回合"
+msgstr "ターン {0}"
+
+#. Key:	SaveFailed
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(360)
+#: Source/XW/Private/UI/SXWSavePage.cpp(360)
+msgctxt "XWSavePage,SaveFailed"
+msgid "保存失败"
+msgstr "保存に失敗しました"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(47)
+#: Source/XW/Private/UI/SXWSavePage.cpp(47)
+msgctxt "XWSavePage,Title"
+msgid "保存游戏"
+msgstr "ゲームを保存"
+
+#. Key:	NameLabel
+#. SourceLocation:	Source/XW/Private/UI/SXWSavePage.cpp(69)
+#: Source/XW/Private/UI/SXWSavePage.cpp(69)
+msgctxt "XWSavePage,NameLabel"
+msgid "存档名"
+msgstr "セーブ名"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(102)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(102)
+msgctxt "XWSettings,Title"
+msgid "设置"
+msgstr "設定"
+
+#. Key:	Defaults
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(145)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(145)
+msgctxt "XWSettings,Defaults"
+msgid "恢复默认"
+msgstr "初期設定に戻す"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(156)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(156)
+msgctxt "XWSettings,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	Apply
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(164)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(164)
+msgctxt "XWSettings,Apply"
+msgid "应用"
+msgstr "適用"
+
+#. Key:	KeepTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(181)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(181)
+msgctxt "XWSettings,KeepTitle"
+msgid "保留此显示设置？"
+msgstr "この表示設定を維持しますか？"
+
+#. Key:	KeepMsg
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(185)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(185)
+msgctxt "XWSettings,KeepMsg"
+msgid "{0} 秒后自动还原"
+msgstr "{0} 秒後に自動で元に戻ります"
+
+#. Key:	Keep
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(187)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(187)
+msgctxt "XWSettings,Keep"
+msgid "保留"
+msgstr "維持"
+
+#. Key:	Revert
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(188)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(188)
+msgctxt "XWSettings,Revert"
+msgid "还原"
+msgstr "元に戻す"
+
+#. Key:	TabDisplay
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(266)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(266)
+msgctxt "XWSettings,TabDisplay"
+msgid "画面"
+msgstr "画面"
+
+#. Key:	TabInterface
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(267)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(267)
+msgctxt "XWSettings,TabInterface"
+msgid "界面"
+msgstr "インターフェース"
+
+#. Key:	TabGame
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(268)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(268)
+msgctxt "XWSettings,TabGame"
+msgid "游戏"
+msgstr "ゲーム"
+
+#. Key:	ModeFullscreen
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(30)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(30)
+msgctxt "XWSettings,ModeFullscreen"
+msgid "全屏"
+msgstr "フルスクリーン"
+
+#. Key:	ModeBorderless
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(31)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(31)
+msgctxt "XWSettings,ModeBorderless"
+msgid "无边框窗口"
+msgstr "ボーダーレスウィンドウ"
+
+#. Key:	ModeWindowed
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(32)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(32)
+msgctxt "XWSettings,ModeWindowed"
+msgid "窗口"
+msgstr "ウィンドウ"
+
+#. Key:	Resolution
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(330)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(330)
+msgctxt "XWSettings,Resolution"
+msgid "分辨率"
+msgstr "解像度"
+
+#. Key:	ResDesktop
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(335)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(335)
+msgctxt "XWSettings,ResDesktop"
+msgid "跟随桌面"
+msgstr "デスクトップに合わせる"
+
+#. Key:	ResFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(337)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(337)
+msgctxt "XWSettings,ResFmt"
+msgid "{0} × {1}"
+msgstr "{0} × {1}"
+
+#. Key:	WindowMode
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(351)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(351)
+msgctxt "XWSettings,WindowMode"
+msgid "窗口模式"
+msgstr "ウィンドウモード"
+
+#. Key:	Quality
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(358)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(358)
+msgctxt "XWSettings,Quality"
+msgid "画质"
+msgstr "画質"
+
+#. Key:	VSync
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(365)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(365)
+msgctxt "XWSettings,VSync"
+msgid "垂直同步"
+msgstr "垂直同期"
+
+#. Key:	Off
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(366)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(366)
+msgctxt "XWSettings,Off"
+msgid "关"
+msgstr "オフ"
+
+#. Key:	On
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(366)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(366)
+msgctxt "XWSettings,On"
+msgid "开"
+msgstr "オン"
+
+#. Key:	EditorNote
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(374)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(374)
+msgctxt "XWSettings,EditorNote"
+msgid "编辑器内运行：分辨率与窗口模式不会生效，请用独立进程测试。"
+msgstr "エディタ内で実行中：解像度とウィンドウモードは反映されません。スタンドアロンで確認してください。"
+
+#. Key:	UIScale
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(385)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(385)
+msgctxt "XWSettings,UIScale"
+msgid "界面缩放"
+msgstr "UI の拡大率"
+
+#. Key:	PercentFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(388)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(388)
+msgctxt "XWSettings,PercentFmt"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	Language
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(395)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(395)
+msgctxt "XWSettings,Language"
+msgid "语言"
+msgstr "言語"
+
+#. Key:	QLow
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(40)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(40)
+msgctxt "XWSettings,QLow"
+msgid "低"
+msgstr "低"
+
+#. Key:	Autosave
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(407)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(407)
+msgctxt "XWSettings,Autosave"
+msgid "自动存档"
+msgstr "オートセーブ"
+
+#. Key:	QMedium
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(41)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(41)
+msgctxt "XWSettings,QMedium"
+msgid "中"
+msgstr "中"
+
+#. Key:	AutosaveOff
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(411)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(411)
+msgctxt "XWSettings,AutosaveOff"
+msgid "关闭"
+msgstr "オフ"
+
+#. Key:	AutosaveFmt
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(412)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(412)
+msgctxt "XWSettings,AutosaveFmt"
+msgid "每 {0} 回合"
+msgstr "{0} ターンごと"
+
+#. Key:	QHigh
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(42)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(42)
+msgctxt "XWSettings,QHigh"
+msgid "高"
+msgstr "高"
+
+#. Key:	AutosaveNote
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(420)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(420)
+msgctxt "XWSettings,AutosaveNote"
+msgid "保留最近 5 个自动存档。⏳ 存档系统在 MF.7 ~ 8 接入，现在只保存这一项设置。"
+msgstr "直近 5 件のオートセーブを残します。⏳ セーブシステムは MF.7 ~ 8 で接続。現在はこの設定だけを保存します。"
+
+#. Key:	QEpic
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(43)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(43)
+msgctxt "XWSettings,QEpic"
+msgid "极高"
+msgstr "最高"
+
+#. Key:	QCinematic
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(44)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(44)
+msgctxt "XWSettings,QCinematic"
+msgid "电影"
+msgstr "シネマティック"
+
+#. Key:	QCustom
+#. SourceLocation:	Source/XW/Private/UI/SXWSettingsPanel.cpp(45)
+#: Source/XW/Private/UI/SXWSettingsPanel.cpp(45)
+msgctxt "XWSettings,QCustom"
+msgid "自定义"
+msgstr "カスタム"
+
+#. Key:	Many
+#. SourceLocation:	Source/XW/Private/UI/SXWTileYieldLayer.cpp(299)
+#: Source/XW/Private/UI/SXWTileYieldLayer.cpp(299)
+msgctxt "XWTileYield,Many"
+msgid "多"
+msgstr "多"
+
+#. Key:	Collapse
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(101)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(101)
+msgctxt "XWViewpoint,Collapse"
+msgid "折叠"
+msgstr "たたむ"
+
+#. Key:	Expand
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(101)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(101)
+msgctxt "XWViewpoint,Expand"
+msgid "展开"
+msgstr "開く"
+
+#. Key:	Free
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(188)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(188)
+msgctxt "XWViewpoint,Free"
+msgid "自由视角（看全世界）"
+msgstr "自由視点（全世界を見る）"
+
+#. Key:	UnknownCiv
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(31)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(31)
+msgctxt "XWViewpoint,UnknownCiv"
+msgid "（已不存在）"
+msgstr "（存在しません）"
+
+#. Key:	CivWithPlayerGod
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(42)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(42)
+msgctxt "XWViewpoint,CivWithPlayerGod"
+msgid "{0}（{1}·玩家的神）"
+msgstr "{0}（{1}·プレイヤーの神）"
+
+#. Key:	CivWithGod
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(44)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(44)
+msgctxt "XWViewpoint,CivWithGod"
+msgid "{0}（{1}）"
+msgstr "{0}（{1}）"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWViewpointBar.cpp(74)
+#: Source/XW/Private/UI/SXWViewpointBar.cpp(74)
+msgctxt "XWViewpoint,Title"
+msgid "视角"
+msgstr "視点"
+
+#. Key:	CharacterMaker
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(112)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(112)
+msgctxt "XWWorkshop,CharacterMaker"
+msgid "角色制作"
+msgstr "キャラクター作成"
+
+#. Key:	MoreComing
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(131)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(131)
+msgctxt "XWWorkshop,MoreComing"
+msgid "更多内容开发中"
+msgstr "その他の内容は開発中"
+
+#. Key:	MakerTitle
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(148)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(148)
+msgctxt "XWWorkshop,MakerTitle"
+msgid "角色制作"
+msgstr "キャラクター作成"
+
+#. Key:	MakerDesc
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(158)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(158)
+msgctxt "XWWorkshop,MakerDesc"
+msgid "随机生成一批角色挑一个留下，或者从头自由设定一个。\n捏好的角色存下来，之后可以读回来接着改。"
+msgstr "ランダムに生成した候補から一人を選ぶか、最初から自由に設定します。\n作ったキャラクターは保存して、あとで読み込んで続きを編集できます。"
+
+#. Key:	MakerNotice
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(172)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(172)
+msgctxt "XWWorkshop,MakerNotice"
+msgid "⚠️ 进入后会切换到角色制作，当前界面会关闭。"
+msgstr "⚠️ 移動するとキャラクター作成に切り替わり、現在の画面は閉じます。"
+
+#. Key:	Enter
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(184)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(184)
+msgctxt "XWWorkshop,Enter"
+msgid "进入角色制作"
+msgstr "キャラクター作成へ"
+
+#. Key:	Title
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(38)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(38)
+msgctxt "XWWorkshop,Title"
+msgid "工坊"
+msgstr "工房"
+
+#. Key:	Back
+#. SourceLocation:	Source/XW/Private/UI/SXWWorkshopPage.cpp(93)
+#: Source/XW/Private/UI/SXWWorkshopPage.cpp(93)
+msgctxt "XWWorkshop,Back"
+msgid "返回"
+msgstr "戻る"
+
+#. Key:	VersionFmt
+#. SourceLocation:	Source/XW/Private/UI/XWWidgets.cpp(245)
+#: Source/XW/Private/UI/XWWidgets.cpp(245)
+msgctxt "XWWidgets,VersionFmt"
+msgid "虚无之前  v{0}"
+msgstr "虚無之前  v{0}"
+
+#. Key:	Confirm
+#. SourceLocation:	Source/XW/Private/UI/XWWidgets.cpp(268)
+#: Source/XW/Private/UI/XWWidgets.cpp(268)
+msgctxt "XWWidgets,Confirm"
+msgid "确认"
+msgstr "確認"
+
+#. Key:	Cancel
+#. SourceLocation:	Source/XW/Private/UI/XWWidgets.cpp(269)
+#: Source/XW/Private/UI/XWWidgets.cpp(269)
+msgctxt "XWWidgets,Cancel"
+msgid "取消"
+msgstr "キャンセル"
+
+#. Key:	GroupTempWind
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(103)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(103)
+msgctxt "XWMapGenDebug,GroupTempWind"
+msgid "温度与风带"
+msgstr "気温と風帯"
+
+#. Key:	LatExp
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(104)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(104)
+msgctxt "XWMapGenDebug,LatExp"
+msgid "纬度温度曲线"
+msgstr "緯度気温カーブ"
+
+#. Key:	Lapse
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(105)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(105)
+msgctxt "XWMapGenDebug,Lapse"
+msgid "海拔递减率"
+msgstr "標高による気温減率"
+
+#. Key:	TradeLat
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(106)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(106)
+msgctxt "XWMapGenDebug,TradeLat"
+msgid "信风带结束纬度"
+msgstr "貿易風帯の終わりの緯度"
+
+#. Key:	WesterlyLat
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(107)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(107)
+msgctxt "XWMapGenDebug,WesterlyLat"
+msgid "西风带结束纬度"
+msgstr "偏西風帯の終わりの緯度"
+
+#. Key:	GroupWindFine
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(112)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(112)
+msgctxt "XWMapGenDebug,GroupWindFine"
+msgid "风带 · 风力"
+msgstr "風帯 · 風力"
+
+#. Key:	TradeStr
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(113)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(113)
+msgctxt "XWMapGenDebug,TradeStr"
+msgid "低纬信风强度（吹向西）"
+msgstr "低緯度の貿易風の強さ（西向き）"
+
+#. Key:	WesterlyStr
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(114)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(114)
+msgctxt "XWMapGenDebug,WesterlyStr"
+msgid "中纬西风强度（吹向东）"
+msgstr "中緯度の偏西風の強さ（東向き）"
+
+#. Key:	PolarStr
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(115)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(115)
+msgctxt "XWMapGenDebug,PolarStr"
+msgid "高纬东风强度（吹向西）"
+msgstr "高緯度の極東風の強さ（西向き）"
+
+#. Key:	GroupRain
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(119)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(119)
+msgctxt "XWMapGenDebug,GroupRain"
+msgid "降水"
+msgstr "降水"
+
+#. Key:	Orographic
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(120)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(120)
+msgctxt "XWMapGenDebug,Orographic"
+msgid "抬升降雨（雨影）"
+msgstr "地形性降雨（雨陰）"
+
+#. Key:	Recycling
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(121)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(121)
+msgctxt "XWMapGenDebug,Recycling"
+msgid "陆地蒸腾回收"
+msgstr "陸地の蒸散による還元"
+
+#. Key:	Convective
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(122)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(122)
+msgctxt "XWMapGenDebug,Convective"
+msgid "对流降雨"
+msgstr "対流性降雨"
+
+#. Key:	RainCurve
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(123)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(123)
+msgctxt "XWMapGenDebug,RainCurve"
+msgid "降水曲线校正"
+msgstr "降水カーブ補正"
+
+#. Key:	GroupRainFine
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(127)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(127)
+msgctxt "XWMapGenDebug,GroupRainFine"
+msgid "降水 · 细调"
+msgstr "降水 · 詳細"
+
+#. Key:	Evaporation
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(128)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(128)
+msgctxt "XWMapGenDebug,Evaporation"
+msgid "水面蒸发率"
+msgstr "水面蒸発率"
+
+#. Key:	BaseRain
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(129)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(129)
+msgctxt "XWMapGenDebug,BaseRain"
+msgid "陆地基础降雨"
+msgstr "陸地の基礎降雨"
+
+#. Key:	HumidCold
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(130)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(130)
+msgctxt "XWMapGenDebug,HumidCold"
+msgid "冷空气持水上限"
+msgstr "寒気の保水上限"
+
+#. Key:	HumidWarm
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(131)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(131)
+msgctxt "XWMapGenDebug,HumidWarm"
+msgid "暖空气持水上限"
+msgstr "暖気の保水上限"
+
+#. Key:	Laps
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(133)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(133)
+msgctxt "XWMapGenDebug,Laps"
+msgid "湿度输送圈数"
+msgstr "湿度輸送の周回数"
+
+#. Key:	RainNorm
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(134)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(134)
+msgctxt "XWMapGenDebug,RainNorm"
+msgid "降水归一化分位"
+msgstr "降水正規化の分位"
+
+#. Key:	GroupBiome
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(140)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(140)
+msgctxt "XWMapGenDebug,GroupBiome"
+msgid "生物群系 · 分档阈值"
+msgstr "バイオーム · 区分の閾値"
+
+#. Key:	TempFrigid
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(141)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(141)
+msgctxt "XWMapGenDebug,TempFrigid"
+msgid "极寒上限"
+msgstr "極寒の上限"
+
+#. Key:	TempCold
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(142)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(142)
+msgctxt "XWMapGenDebug,TempCold"
+msgid "寒冷上限"
+msgstr "寒冷の上限"
+
+#. Key:	TempTemperate
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(143)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(143)
+msgctxt "XWMapGenDebug,TempTemperate"
+msgid "温和上限"
+msgstr "温和の上限"
+
+#. Key:	TempWarm
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(144)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(144)
+msgctxt "XWMapGenDebug,TempWarm"
+msgid "温暖上限（以上炎热）"
+msgstr "温暖の上限（超えると酷暑）"
+
+#. Key:	RainArid
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(145)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(145)
+msgctxt "XWMapGenDebug,RainArid"
+msgid "干旱上限"
+msgstr "乾燥の上限"
+
+#. Key:	RainSemi
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(146)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(146)
+msgctxt "XWMapGenDebug,RainSemi"
+msgid "半干上限"
+msgstr "半乾燥の上限"
+
+#. Key:	RainHumid
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(147)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(147)
+msgctxt "XWMapGenDebug,RainHumid"
+msgid "湿润上限（以上多雨）"
+msgstr "湿潤の上限（超えると多雨）"
+
+#. Key:	GroupCoast
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(151)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(151)
+msgctxt "XWMapGenDebug,GroupCoast"
+msgid "海岸与地貌"
+msgstr "海岸と地形"
+
+#. Key:	CoastDist
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(152)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(152)
+msgctxt "XWMapGenDebug,CoastDist"
+msgid "海岸判定距离（格）"
+msgstr "海岸判定の距離（マス）"
+
+#. Key:	Shelf
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(153)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(153)
+msgctxt "XWMapGenDebug,Shelf"
+msgid "大陆架深度比例"
+msgstr "大陸棚の深さの割合"
+
+#. Key:	Oasis
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(154)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(154)
+msgctxt "XWMapGenDebug,Oasis"
+msgid "绿洲概率"
+msgstr "オアシス確率"
+
+#. Key:	Reef
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(155)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(155)
+msgctxt "XWMapGenDebug,Reef"
+msgid "礁石概率"
+msgstr "岩礁確率"
+
+#. Key:	IceLat
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(156)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(156)
+msgctxt "XWMapGenDebug,IceLat"
+msgid "结冰纬度"
+msgstr "結氷緯度"
+
+#. Key:	GroupHydro
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(160)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(160)
+msgctxt "XWMapGenDebug,GroupHydro"
+msgid "水文"
+msgstr "水文"
+
+#. Key:	RiverPercentile
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(161)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(161)
+msgctxt "XWMapGenDebug,RiverPercentile"
+msgid "河流密度（分位）"
+msgstr "川の密度（分位）"
+
+#. Key:	LakeDepth
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(162)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(162)
+msgctxt "XWMapGenDebug,LakeDepth"
+msgid "成湖阈值"
+msgstr "湖になる閾値"
+
+#. Key:	Floodplain
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(163)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(163)
+msgctxt "XWMapGenDebug,Floodplain"
+msgid "泛滥平原概率"
+msgstr "氾濫原確率"
+
+#. Key:	GroupResource
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(170)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(170)
+msgctxt "XWMapGenDebug,GroupResource"
+msgid "资源"
+msgstr "資源"
+
+#. Key:	BonusDensity
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(171)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(171)
+msgctxt "XWMapGenDebug,BonusDensity"
+msgid "奖励资源密度"
+msgstr "ボーナス資源の密度"
+
+#. Key:	AppeaseDensity
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(172)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(172)
+msgctxt "XWMapGenDebug,AppeaseDensity"
+msgid "安抚物点位密度"
+msgstr "安撫物の配置密度"
+
+#. Key:	LuxuryDensity
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(173)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(173)
+msgctxt "XWMapGenDebug,LuxuryDensity"
+msgid "奢侈品点位密度"
+msgstr "贅沢品の配置密度"
+
+#. Key:	VesselDensity
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(174)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(174)
+msgctxt "XWMapGenDebug,VesselDensity"
+msgid "神性载体材料密度"
+msgstr "神性媒体素材の密度"
+
+#. Key:	ResSpacing
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(175)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(175)
+msgctxt "XWMapGenDebug,ResSpacing"
+msgid "同类资源最小间距"
+msgstr "同種資源の最小間隔"
+
+#. Key:	GroupLandmark
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(180)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(180)
+msgctxt "XWMapGenDebug,GroupLandmark"
+msgid "神迹（内容待设计）"
+msgstr "神跡（内容は設計待ち）"
+
+#. Key:	LandmarkCount
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(181)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(181)
+msgctxt "XWMapGenDebug,LandmarkCount"
+msgid "神迹数量"
+msgstr "神跡の数"
+
+#. Key:	LandmarkDist
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(182)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(182)
+msgctxt "XWMapGenDebug,LandmarkDist"
+msgid "神迹最小间距"
+msgstr "神跡の最小間隔"
+
+#. Key:	LandmarkPerCont
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(183)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(183)
+msgctxt "XWMapGenDebug,LandmarkPerCont"
+msgid "每大陆最少神迹"
+msgstr "大陸ごとの最少神跡数"
+
+#. Key:	LandmarkContSize
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(184)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(184)
+msgctxt "XWMapGenDebug,LandmarkContSize"
+msgid "纳入约束的大陆最小格数"
+msgstr "制約対象となる大陸の最小マス数"
+
+#. Key:	LandmarkAttempts
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(185)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(185)
+msgctxt "XWMapGenDebug,LandmarkAttempts"
+msgid "投放重试上限"
+msgstr "配置の再試行上限"
+
+#. Key:	GroupStart
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(189)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(189)
+msgctxt "XWMapGenDebug,GroupStart"
+msgid "起始点"
+msgstr "開始地点"
+
+#. Key:	StartDist
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(191)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(191)
+msgctxt "XWMapGenDebug,StartDist"
+msgid "起始点最小间距"
+msgstr "開始地点の最小間隔"
+
+#. Key:	GroupStartFine
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(198)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(198)
+msgctxt "XWMapGenDebug,GroupStartFine"
+msgid "起始点 · 评分与选带"
+msgstr "開始地点 · 評価と候補帯"
+
+#. Key:	StartLow
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(199)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(199)
+msgctxt "XWMapGenDebug,StartLow"
+msgid "候选分位下限"
+msgstr "候補分位の下限"
+
+#. Key:	StartHigh
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(200)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(200)
+msgctxt "XWMapGenDebug,StartHigh"
+msgid "候选分位上限"
+msgstr "候補分位の上限"
+
+#. Key:	WFood
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(201)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(201)
+msgctxt "XWMapGenDebug,WFood"
+msgid "评分权重 · 食物"
+msgstr "評価の重み · 食料"
+
+#. Key:	WProd
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(202)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(202)
+msgctxt "XWMapGenDebug,WProd"
+msgid "评分权重 · 生产力"
+msgstr "評価の重み · 生産力"
+
+#. Key:	WRes
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(203)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(203)
+msgctxt "XWMapGenDebug,WRes"
+msgid "评分权重 · 资源"
+msgstr "評価の重み · 資源"
+
+#. Key:	WWater
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(204)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(204)
+msgctxt "XWMapGenDebug,WWater"
+msgid "评分权重 · 淡水"
+msgstr "評価の重み · 淡水"
+
+#. Key:	ViewPlates
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(284)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(284)
+msgctxt "XWMapGenDebug,ViewPlates"
+msgid "板块"
+msgstr "プレート"
+
+#. Key:	ViewBoundary
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(285)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(285)
+msgctxt "XWMapGenDebug,ViewBoundary"
+msgid "板块边界距离"
+msgstr "プレート境界からの距離"
+
+#. Key:	ViewConvergence
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(286)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(286)
+msgctxt "XWMapGenDebug,ViewConvergence"
+msgid "碰撞与张裂"
+msgstr "衝突と拡大"
+
+#. Key:	ViewHeightRaw
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(287)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(287)
+msgctxt "XWMapGenDebug,ViewHeightRaw"
+msgid "原始高度"
+msgstr "元の高さ"
+
+#. Key:	ViewTerrain
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(288)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(288)
+msgctxt "XWMapGenDebug,ViewTerrain"
+msgid "海陆高度"
+msgstr "海陸の高さ"
+
+#. Key:	ViewTemperature
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(289)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(289)
+msgctxt "XWMapGenDebug,ViewTemperature"
+msgid "气温"
+msgstr "気温"
+
+#. Key:	ViewWind
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(290)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(290)
+msgctxt "XWMapGenDebug,ViewWind"
+msgid "风向"
+msgstr "風向き"
+
+#. Key:	ViewRainfall
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(291)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(291)
+msgctxt "XWMapGenDebug,ViewRainfall"
+msgid "降水"
+msgstr "降水"
+
+#. Key:	ViewHexTerrain
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(292)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(292)
+msgctxt "XWMapGenDebug,ViewHexTerrain"
+msgid "六边形 · 起伏"
+msgstr "六角形 · 起伏"
+
+#. Key:	ViewHexTemperature
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(293)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(293)
+msgctxt "XWMapGenDebug,ViewHexTemperature"
+msgid "六边形 · 气温"
+msgstr "六角形 · 気温"
+
+#. Key:	ViewHexRainfall
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(294)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(294)
+msgctxt "XWMapGenDebug,ViewHexRainfall"
+msgid "六边形 · 降水"
+msgstr "六角形 · 降水"
+
+#. Key:	ViewHexContinents
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(295)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(295)
+msgctxt "XWMapGenDebug,ViewHexContinents"
+msgid "六边形 · 大陆"
+msgstr "六角形 · 大陸"
+
+#. Key:	ViewHexBiome
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(296)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(296)
+msgctxt "XWMapGenDebug,ViewHexBiome"
+msgid "六边形 · 生物群系"
+msgstr "六角形 · バイオーム"
+
+#. Key:	ViewHexFinal
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(297)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(297)
+msgctxt "XWMapGenDebug,ViewHexFinal"
+msgid "最终地图"
+msgstr "最終マップ"
+
+#. Key:	GroupBasic
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(54)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(54)
+msgctxt "XWMapGenDebug,GroupBasic"
+msgid "基本"
+msgstr "基本"
+
+#. Key:	Seed
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(55)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(55)
+msgctxt "XWMapGenDebug,Seed"
+msgid "随机种子"
+msgstr "乱数シード"
+
+#. Key:	HexWidth
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(58)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(58)
+msgctxt "XWMapGenDebug,HexWidth"
+msgid "地图宽（格）"
+msgstr "マップの幅（マス）"
+
+#. Key:	HexHeight
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(59)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(59)
+msgctxt "XWMapGenDebug,HexHeight"
+msgid "地图高（格）"
+msgstr "マップの高さ（マス）"
+
+#. Key:	Resolution
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(60)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(60)
+msgctxt "XWMapGenDebug,Resolution"
+msgid "栅格倍率"
+msgstr "グリッド倍率"
+
+#. Key:	GroupLand
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(64)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(64)
+msgctxt "XWMapGenDebug,GroupLand"
+msgid "海陆与板块"
+msgstr "海陸とプレート"
+
+#. Key:	LandRatio
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(65)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(65)
+msgctxt "XWMapGenDebug,LandRatio"
+msgid "陆地占比"
+msgstr "陸地の割合"
+
+#. Key:	PlateCount
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(66)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(66)
+msgctxt "XWMapGenDebug,PlateCount"
+msgid "板块数量"
+msgstr "プレート数"
+
+#. Key:	ContinentalRatio
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(67)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(67)
+msgctxt "XWMapGenDebug,ContinentalRatio"
+msgid "大陆板块占比"
+msgstr "大陸プレートの割合"
+
+#. Key:	Uplift
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(68)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(68)
+msgctxt "XWMapGenDebug,Uplift"
+msgid "构造抬升"
+msgstr "地殻隆起"
+
+#. Key:	PlateBlur
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(69)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(69)
+msgctxt "XWMapGenDebug,PlateBlur"
+msgid "板块边缘模糊半径"
+msgstr "プレート縁のぼかし半径"
+
+#. Key:	GroupPlateFine
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(74)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(74)
+msgctxt "XWMapGenDebug,GroupPlateFine"
+msgid "板块 · 细调"
+msgstr "プレート · 詳細"
+
+#. Key:	ContHeight
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(75)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(75)
+msgctxt "XWMapGenDebug,ContHeight"
+msgid "大陆板块基础高度"
+msgstr "大陸プレートの基礎高さ"
+
+#. Key:	OceanHeight
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(76)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(76)
+msgctxt "XWMapGenDebug,OceanHeight"
+msgid "海洋板块基础高度"
+msgstr "海洋プレートの基礎高さ"
+
+#. Key:	BoundaryFalloff
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(77)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(77)
+msgctxt "XWMapGenDebug,BoundaryFalloff"
+msgid "边界影响衰减"
+msgstr "境界の影響の減衰"
+
+#. Key:	BoundaryJitter
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(78)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(78)
+msgctxt "XWMapGenDebug,BoundaryJitter"
+msgid "边界抖动"
+msgstr "境界の揺らぎ"
+
+#. Key:	PlateBlurPasses
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(79)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(79)
+msgctxt "XWMapGenDebug,PlateBlurPasses"
+msgid "板块模糊遍数"
+msgstr "プレートのぼかし回数"
+
+#. Key:	PolarCap
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(80)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(80)
+msgctxt "XWMapGenDebug,PolarCap"
+msgid "极冠比例"
+msgstr "極冠の割合"
+
+#. Key:	GroupNoise
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(84)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(84)
+msgctxt "XWMapGenDebug,GroupNoise"
+msgid "地形细节"
+msgstr "地形の細部"
+
+#. Key:	NoiseFreq
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(85)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(85)
+msgctxt "XWMapGenDebug,NoiseFreq"
+msgid "噪声频率"
+msgstr "ノイズ周波数"
+
+#. Key:	NoiseAmp
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(86)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(86)
+msgctxt "XWMapGenDebug,NoiseAmp"
+msgid "噪声幅度"
+msgstr "ノイズ振幅"
+
+#. Key:	Warp
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(87)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(87)
+msgctxt "XWMapGenDebug,Warp"
+msgid "域扭曲强度"
+msgstr "ドメインワープ強度"
+
+#. Key:	MountainRatio
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(88)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(88)
+msgctxt "XWMapGenDebug,MountainRatio"
+msgid "山脉占陆地"
+msgstr "陸地に占める山脈"
+
+#. Key:	HillRatio
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(89)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(89)
+msgctxt "XWMapGenDebug,HillRatio"
+msgid "丘陵占陆地"
+msgstr "陸地に占める丘陵"
+
+#. Key:	GroupNoiseFine
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(93)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(93)
+msgctxt "XWMapGenDebug,GroupNoiseFine"
+msgid "地形细节 · 细调"
+msgstr "地形の細部 · 詳細"
+
+#. Key:	NoiseOctaves
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(94)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(94)
+msgctxt "XWMapGenDebug,NoiseOctaves"
+msgid "噪声倍频层数"
+msgstr "ノイズのオクターブ数"
+
+#. Key:	NoisePersist
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(95)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(95)
+msgctxt "XWMapGenDebug,NoisePersist"
+msgid "噪声衰减"
+msgstr "ノイズの減衰"
+
+#. Key:	NoiseLacun
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(96)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(96)
+msgctxt "XWMapGenDebug,NoiseLacun"
+msgid "噪声频率倍增"
+msgstr "ノイズ周波数の倍率"
+
+#. Key:	WarpFreq
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(97)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(97)
+msgctxt "XWMapGenDebug,WarpFreq"
+msgid "域扭曲频率"
+msgstr "ドメインワープ周波数"
+
+#. Key:	DownsampleBias
+#. SourceLocation:	Source/XWCore/Private/MapGen/MapGenParamTable.cpp(99)
+#: Source/XWCore/Private/MapGen/MapGenParamTable.cpp(99)
+msgctxt "XWMapGenDebug,DownsampleBias"
+msgid "降采样偏最大值"
+msgstr "ダウンサンプル時に最大値寄り"
+

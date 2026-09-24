@@ -259,12 +259,12 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 {
 	if (!Character || !Character->Character || !Character->Character->IsBuilt())
 	{
-		OutError = TEXT("角色还没建好");
+		OutError = NSLOCTEXT("XWMaker", "ErrNotBuilt", "角色还没建好").ToString();
 		return false;
 	}
 	if (CharacterName.IsEmpty())
 	{
-		OutError = TEXT("请先起个名字");
+		OutError = NSLOCTEXT("XWMaker", "ErrNoName", "请先起个名字").ToString();
 		return false;
 	}
 
@@ -338,13 +338,13 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 		TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Out);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = TEXT("序列化失败");
+		OutError = NSLOCTEXT("XWMaker", "ErrSerialize", "序列化失败").ToString();
 		return false;
 	}
 	if (!FFileHelper::SaveStringToFile(Out, *Path,
 		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
-		OutError = FString::Printf(TEXT("写不进文件：%s"), *Path);
+		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteFile", "写不进文件：{0}"), FText::FromString(Path)).ToString();
 		return false;
 	}
 
