@@ -249,10 +249,32 @@ void AXWDemoPlayerController::EnterGame()
 			})
 			.OnSelect_Lambda([WeakThis](FCivilizationHandle Civ)
 			{
-				if (WeakThis.IsValid())
+				if (!WeakThis.IsValid())
 				{
-					WeakThis->SetViewpointCivilization(Civ);
+					return;
 				}
+				WeakThis->SetViewpointCivilization(Civ);
+
+				// ⭐⭐ 用户 2026-09-23 反馈：切换文明视角镜头不会追过去，
+				//    要自己在地图上找。⚠️ 只在切到**某个文明**时追焦
+				//    （切回自由视角不跳镜头——那本来就是"看全世界"，没有一个
+				//    该追的点）。追到该文明**首都**：`GetCapitalOf` 保证
+				//    "没首都退回槽位序第一座城、一座城都没有才给无效句柄"，
+				//    比"随便挑一座城"更确定。
+				if (!Civ.IsSet()) { return; }
+
+				AXWDemoGameMode* Mode = WeakThis->GetDemoMode();
+				const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+				AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
+				AXWMapCameraPawn* CameraPawn = Cast<AXWMapCameraPawn>(WeakThis->GetPawn());
+				if (!World || !Renderer || !CameraPawn) { return; }
+
+				const FCityHandle Capital = World->GetCities().GetCapitalOf(Civ);
+				const FCity* CapitalCity = World->GetCities().Find(Capital);
+				if (!CapitalCity || CapitalCity->CenterTile == INDEX_NONE) { return; }
+
+				CameraPawn->SetFocusLocation(Renderer->GetTileWorldLocation(
+					CapitalCity->CenterTile, Renderer->GetLastMapWidth(), Renderer->GetLastMapHeight()));
 			})
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ViewpointBarRoot.ToSharedRef(), ZOrderHud);
