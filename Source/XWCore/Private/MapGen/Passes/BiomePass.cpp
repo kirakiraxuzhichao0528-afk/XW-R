@@ -80,9 +80,15 @@ namespace
 		return Table[static_cast<int32>(Temp)][static_cast<int32>(Rain)];
 	}
 
-	/** 温和多雨的平地里，有多大比例是沼泽（先撒沼泽，剩下的再按上表撒森林） */
-	//   ⚠️ 2026-09-24 用户定调高：25% 时每图只剩 5 格（原 19），冢花跟着变稀
-	constexpr float MarshChanceTemperateWet = 0.80f;
+	/**
+	 * 沼泽占陆地的比例：在**全部平地草原**里按噪声成片挑，先于林子撒。
+	 *
+	 * ⚠️ 2026-09-24 两次调整：先是只在「温和 · 多雨 · 平地」里撒 25%（每图 5 格），
+	 *    调到 80% 也只有 15 格 —— 这一组本身就小，冢花（只长在沼泽上）时有时无。
+	 *    用户定「必须保证有而且数量均衡」，所以改成按陆地总量定额。
+	 * ⚠️ 本作参数；文明6 的地图脚本 civilopedia 不收。
+	 */
+	constexpr float MarshLandShare = 0.05f;
 
 	/** 林子成片的尺度：横向一圈约 20 个斑块 */
 	constexpr float FeatureNoiseFrequency = 20.0f;
@@ -231,29 +237,39 @@ void FBiomePass::Execute(FMapGenContext& Context)
 		MarshNoise[Index] = XWNoise::SampleCylindrical(Nx, Ny, FeatureSeed ^ 0x3A3A3Au, FeatureNoiseFrequency, 2, 0.5f, 2.0f);
 	}
 
+	// 先撒沼泽：全部平地草原里取噪声最低的 MarshLandShare × 陆地格数
+	{
+		int32 LandCount = 0;
+		TArray<int32> MarshCandidates;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (BandGroup[Index] == INDEX_NONE) { continue; }
+			++LandCount;
+			if (Context.HexTerrain[Index] == ETerrainType::Grassland
+				&& Context.HexElevation[Index] == EElevationType::Flat)
+			{
+				MarshCandidates.Add(Index);
+			}
+		}
+		const float Share = MarshCandidates.Num() > 0
+			? FMath::Min(1.0f, LandCount * MarshLandShare / MarshCandidates.Num()) : 0.0f;
+		PickByNoise(MarshCandidates, MarshNoise, Share, EFeatureType::Marsh, Context.HexFeature);
+	}
+
 	TArray<int32> Group;
-	TArray<int32> MarshGroup;
 	for (int32 GroupId = 0; GroupId < 5 * 4; ++GroupId)
 	{
 		const ETempBand Temp = static_cast<ETempBand>(GroupId / 4);
 		const ERainBand Rain = static_cast<ERainBand>(GroupId % 4);
 
+		// ⚠️ 已经是沼泽的格不再长林子
 		Group.Reset();
 		for (int32 Index = 0; Index < HexCount; ++Index)
 		{
-			if (BandGroup[Index] == GroupId) { Group.Add(Index); }
-		}
-
-		// 温和多雨：先在平地里撒沼泽（沼泽只长在平地，丘陵上积不住水）
-		if (Temp == ETempBand::Temperate && Rain == ERainBand::Wet)
-		{
-			MarshGroup.Reset();
-			for (int32 Index : Group)
+			if (BandGroup[Index] == GroupId && Context.HexFeature[Index] == EFeatureType::None)
 			{
-				if (Context.HexElevation[Index] == EElevationType::Flat) { MarshGroup.Add(Index); }
+				Group.Add(Index);
 			}
-			PickByNoise(MarshGroup, MarshNoise, MarshChanceTemperateWet, EFeatureType::Marsh, Context.HexFeature);
-			Group.RemoveAll([&Context](int32 Index) { return Context.HexFeature[Index] != EFeatureType::None; });
 		}
 
 		const FFeatureChance Rule = LookupFeatureChance(Temp, Rain);

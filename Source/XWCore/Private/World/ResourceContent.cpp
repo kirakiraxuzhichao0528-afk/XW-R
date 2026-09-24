@@ -88,38 +88,38 @@ const TArray<FResourceDefinition>& GetAll()
 				EC::Strategic, 1.0f);
 			Horses.Yields.Set(EYieldType::Food, 1.0f);
 			Horses.Yields.Set(EYieldType::Production, 1.0f);
-			Horses.StockpilePerTurn = 1.0f;
+			Horses.StockpilePerTurn = 2.0f;   // civilopedia：改良后每回合 +2
 		}
 
 		// ⭐⭐ 铁给的是**科技**，不是生产力 —— 反直觉，核对过的
 		Add(TEXT("Iron"), TEXT("铁"), EC::Strategic, 1.0f)
 			.Yields.Set(EYieldType::Science, 1.0f);
-		Out.Last().StockpilePerTurn = 1.0f;
+		Out.Last().StockpilePerTurn = 2.0f;   // civilopedia：改良后每回合 +2
 
 		{
 			FResourceDefinition& Niter = Add(TEXT("Niter"), TEXT("硝石"),
 				EC::Strategic, 0.8f);
 			Niter.Yields.Set(EYieldType::Food, 1.0f);
 			Niter.Yields.Set(EYieldType::Production, 1.0f);
-			Niter.StockpilePerTurn = 1.0f;
+			Niter.StockpilePerTurn = 2.0f;   // civilopedia：改良后每回合 +2
 		}
 
 		Add(TEXT("Coal"), TEXT("煤炭"), EC::Strategic, 0.8f)
 			.Yields.Set(EYieldType::Production, 2.0f);
-		Out.Last().StockpilePerTurn = 1.0f;
+		Out.Last().StockpilePerTurn = 3.0f;   // civilopedia：改良后每回合 +3
 
 		Add(TEXT("Oil"), TEXT("石油"), EC::Strategic, 0.7f)
 			.Yields.Set(EYieldType::Production, 3.0f);
-		Out.Last().StockpilePerTurn = 1.0f;
+		Out.Last().StockpilePerTurn = 3.0f;   // civilopedia：改良后每回合 +3
 
 		// ⭐⭐ 铝同样给**科技**
 		Add(TEXT("Aluminum"), TEXT("铝"), EC::Strategic, 0.7f)
 			.Yields.Set(EYieldType::Science, 1.0f);
-		Out.Last().StockpilePerTurn = 1.0f;
+		Out.Last().StockpilePerTurn = 2.0f;   // civilopedia：改良后每回合 +2
 
 		Add(TEXT("Uranium"), TEXT("铀"), EC::Strategic, 0.5f)
 			.Yields.Set(EYieldType::Production, 2.0f);
-		Out.Last().StockpilePerTurn = 1.0f;
+		Out.Last().StockpilePerTurn = 3.0f;   // civilopedia：改良后每回合 +3
 
 		// ==================================================================
 		// ⭐⭐ 安抚物采集点 —— **本作独有，不是文明6 的奢侈资源**
@@ -336,6 +336,56 @@ const TArray<FResourceDefinition>& GetAll()
 				if (const TArray<FResourcePlacement>* Found = Civ6Placements.Find(Def.Name))
 				{
 					Def.Placements = *Found;
+				}
+			}
+		}
+
+		// ==================================================================
+		// ⭐ 奢侈品的地块产出：照 civilopedia 资源页「特点」栏（2026-09-24，28 种）
+		// ==================================================================
+		//   ⚠️ 原先奢侈品只给安宁度、没有地块产出。
+		//   ⚠️ 肉桂 · 丁香 · 麝香 · 亚麻 · 檀香 · 香水在文明6 **没有地块产出**（页面只列宜居度），这里也不给。
+		{
+			using EY = EYieldType;
+			const TMap<FName, TArray<TPair<EY, float>>> Civ6LuxuryYields =
+			{
+				{ TEXT("Lux.Amber"),    { { EY::Culture, 1.0f } } },
+				{ TEXT("Lux.Citrus"),   { { EY::Food, 2.0f } } },
+				{ TEXT("Lux.Cocoa"),    { { EY::Gold, 3.0f } } },
+				{ TEXT("Lux.Coffee"),   { { EY::Culture, 1.0f } } },
+				{ TEXT("Lux.Cotton"),   { { EY::Gold, 3.0f } } },
+				{ TEXT("Lux.Diamonds"), { { EY::Gold, 3.0f } } },
+				{ TEXT("Lux.Dyes"),     { { EY::Faith, 1.0f } } },
+				{ TEXT("Lux.Furs"),     { { EY::Food, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Gypsum"),   { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Honey"),    { { EY::Food, 2.0f } } },
+				{ TEXT("Lux.Incense"),  { { EY::Faith, 1.0f } } },
+				{ TEXT("Lux.Ivory"),    { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Jade"),     { { EY::Culture, 1.0f } } },
+				{ TEXT("Lux.Marble"),   { { EY::Culture, 1.0f } } },
+				{ TEXT("Lux.Mercury"),  { { EY::Science, 1.0f } } },
+				{ TEXT("Lux.Olives"),   { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Pearls"),   { { EY::Faith, 1.0f } } },
+				{ TEXT("Lux.Salt"),     { { EY::Food, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Silk"),     { { EY::Culture, 1.0f } } },
+				{ TEXT("Lux.Silver"),   { { EY::Gold, 3.0f } } },
+				{ TEXT("Lux.Spices"),   { { EY::Food, 2.0f } } },
+				{ TEXT("Lux.Sugar"),    { { EY::Food, 2.0f } } },
+				{ TEXT("Lux.Tea"),      { { EY::Science, 1.0f } } },
+				{ TEXT("Lux.Tobacco"),  { { EY::Faith, 1.0f } } },
+				{ TEXT("Lux.Truffles"), { { EY::Gold, 3.0f } } },
+				{ TEXT("Lux.Turtles"),  { { EY::Science, 1.0f } } },
+				{ TEXT("Lux.Whales"),   { { EY::Production, 1.0f }, { EY::Gold, 1.0f } } },
+				{ TEXT("Lux.Wine"),     { { EY::Food, 1.0f }, { EY::Gold, 1.0f } } },
+			};
+			for (FResourceDefinition& Def : Out)
+			{
+				if (const TArray<TPair<EY, float>>* Found = Civ6LuxuryYields.Find(Def.Name))
+				{
+					for (const TPair<EY, float>& Pair : *Found)
+					{
+						Def.Yields.Set(Pair.Key, Pair.Value);
+					}
 				}
 			}
 		}
