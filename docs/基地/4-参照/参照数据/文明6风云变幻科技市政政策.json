@@ -1,0 +1,6782 @@
+{
+ "technologies": [
+  {
+   "时代": "远古时代",
+   "名": "采矿业",
+   "slug": "tech_mining",
+   "花费": 25,
+   "前提": [],
+   "后续": [
+    "砌砖",
+    "铸铜术",
+    "轮子"
+   ],
+   "加速": "",
+   "说明": "允许砍伐树林和开采 「resource_copper」 铜。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "improvements",
+     "slug": "improvement_mine",
+     "名": "矿山",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_quarry",
+     "名": "采石场",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "灌溉",
+   "slug": "tech_irrigation",
+   "花费": 50,
+   "前提": [
+    "制陶术"
+   ],
+   "后续": [],
+   "加速": "改良1种农产资源。",
+   "说明": "可清理沼泽，并收获 「resource_bananas」 香蕉。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_hanging_gardens",
+     "名": "空中花园",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_palgum",
+     "名": "沟渠",
+     "特色": "巴比伦"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_plantation",
+     "名": "种植园",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_stepwell",
+     "名": "梯井",
+     "特色": "印度"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "航海术",
+   "slug": "tech_sailing",
+   "花费": 50,
+   "前提": [],
+   "后续": [
+    "造船术",
+    "天文导航"
+   ],
+   "加速": "在海岸边建造1座城市。",
+   "说明": "允许建造者上船。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_galley",
+     "名": "桨帆船",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_norwegian_longship",
+     "名": "维京长船",
+     "特色": "挪威"
+    },
+    {
+     "类": "units",
+     "slug": "unit_phoenicia_bireme",
+     "名": "双层桨座战船",
+     "特色": "腓尼基"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_fishing_boats",
+     "名": "渔船",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_fishery",
+     "名": "渔场",
+     "特色": "总督"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "箭术",
+   "slug": "tech_archery",
+   "花费": 50,
+   "前提": [
+    "畜牧业"
+   ],
+   "后续": [
+    "骑马"
+   ],
+   "加速": "用投石兵击杀1个单位。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_temple_artemis",
+     "名": "阿耳忒弥斯神庙",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_archer",
+     "名": "弓箭手",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_nubian_pitati",
+     "名": "皮塔提弓箭手",
+     "特色": "努比亚"
+    },
+    {
+     "类": "units",
+     "slug": "unit_mayan_hulche",
+     "名": "投枪手",
+     "特色": "玛雅"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "轮子",
+   "slug": "tech_the_wheel",
+   "花费": 80,
+   "前提": [
+    "采矿业"
+   ],
+   "后续": [
+    "工程"
+   ],
+   "加速": "开采1种矿产资源",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_water_mill",
+     "名": "水磨",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_heavy_chariot",
+     "名": "重型战车",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_egyptian_chariot_archer",
+     "名": "世袭贵族战车射手",
+     "特色": "埃及"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "砌砖",
+   "slug": "tech_masonry",
+   "花费": 80,
+   "前提": [
+    "采矿业"
+   ],
+   "后续": [
+    "建造"
+   ],
+   "加速": "建造1座采石场。",
+   "说明": "允许收获 「resource_stone」 石材。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_walls",
+     "名": "远古城墙",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_pyramids",
+     "名": "金字塔",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_battering_ram",
+     "名": "破城槌",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_great_wall",
+     "名": "长城",
+     "特色": "中国"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_pyramid",
+     "名": "努比亚金字塔",
+     "特色": "努比亚"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "写作",
+   "slug": "tech_writing",
+   "花费": 50,
+   "前提": [
+    "制陶术"
+   ],
+   "后续": [
+    "货币"
+   ],
+   "加速": "遇见另一个文明。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_library",
+     "名": "图书馆",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_etemenanki",
+     "名": "埃特曼安吉神庙",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_campus",
+     "名": "学院",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_seowon",
+     "名": "书院",
+     "特色": "朝鲜"
+    },
+    {
+     "类": "districts",
+     "slug": "district_observatory",
+     "名": "天文台",
+     "特色": "玛雅"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "畜牧业",
+   "slug": "tech_animal_husbandry",
+   "花费": 25,
+   "前提": [],
+   "后续": [
+    "箭术"
+   ],
+   "加速": "",
+   "说明": "可收获 「resource_cattle」 牛、「resource_sheep」 羊和 「resource_deer」 鹿。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "improvements",
+     "slug": "improvement_pasture",
+     "名": "牧场",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_camp",
+     "名": "营地",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_kurgan",
+     "名": "坟墩",
+     "特色": "?"
+    },
+    {
+     "类": "resources",
+     "slug": "resource_horses",
+     "名": "马",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "占星术",
+   "slug": "tech_astrology",
+   "花费": 50,
+   "前提": [],
+   "后续": [
+    "天文导航"
+   ],
+   "加速": "发现1个自然奇观。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_shrine",
+     "名": "神社",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_stonehenge",
+     "名": "巨石阵",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_holy_site",
+     "名": "圣地",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_lavra",
+     "名": "拉夫拉修道院",
+     "特色": "俄罗斯"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "制陶术",
+   "slug": "tech_pottery",
+   "花费": 25,
+   "前提": [],
+   "后续": [
+    "写作",
+    "灌溉"
+   ],
+   "加速": "",
+   "说明": "允许收获由农场改良的加成资源。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_granary",
+     "名": "粮仓",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_great_bath",
+     "名": "大浴场",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_mekewap",
+     "名": "棚屋",
+     "特色": "克里"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "铸铜术",
+   "slug": "tech_bronze_working",
+   "花费": 80,
+   "前提": [
+    "采矿业"
+   ],
+   "后续": [
+    "炼铁术"
+   ],
+   "加速": "击杀3个蛮族单位。",
+   "说明": "允许砍伐雨林。显示 「resource_iron」 铁资源。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_barracks",
+     "名": "兵营",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_basilikoi_paides",
+     "名": "皇家学堂",
+     "特色": "马其顿"
+    },
+    {
+     "类": "districts",
+     "slug": "district_encampment",
+     "名": "军营",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_ikanda",
+     "名": "伊坎达",
+     "特色": "祖鲁"
+    },
+    {
+     "类": "districts",
+     "slug": "district_thanh",
+     "名": "城池",
+     "特色": "越南"
+    },
+    {
+     "类": "units",
+     "slug": "unit_spearman",
+     "名": "枪兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_greek_hoplite",
+     "名": "重装步兵",
+     "特色": "希腊"
+    },
+    {
+     "类": "resources",
+     "slug": "resource_iron",
+     "名": "铁",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "工程",
+   "slug": "tech_engineering",
+   "花费": 200,
+   "前提": [
+    "轮子"
+   ],
+   "后续": [
+    "机械"
+   ],
+   "加速": "建造远古城墙。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_machu_picchu",
+     "名": "马丘比丘",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_aqueduct",
+     "名": "水渠",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_bath",
+     "名": "浴场",
+     "特色": "罗马"
+    },
+    {
+     "类": "units",
+     "slug": "unit_catapult",
+     "名": "石弩",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "货币",
+   "slug": "tech_currency",
+   "花费": 120,
+   "前提": [
+    "写作"
+   ],
+   "后续": [
+    "数学",
+    "学徒"
+   ],
+   "加速": "建立1条 「traderoute」 贸易路线。",
+   "说明": "解锁建立行业的能力",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_market",
+     "名": "市场",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_sukiennice",
+     "名": "纺织会馆",
+     "特色": "波兰"
+    },
+    {
+     "类": "districts",
+     "slug": "district_commercial_hub",
+     "名": "商业中心",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_suguba",
+     "名": "曼丁哥市场",
+     "特色": "马里"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_industry",
+     "名": "行业",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "建造",
+   "slug": "tech_construction",
+   "花费": 200,
+   "前提": [
+    "砌砖",
+    "骑马"
+   ],
+   "后续": [
+    "城堡",
+    "军事工程学"
+   ],
+   "加速": "建造1个水磨。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_terracotta_army",
+     "名": "兵马俑",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_maori_toa",
+     "名": "托阿勇士",
+     "特色": "毛利"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_lumber_mill",
+     "名": "伐木场",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_ancient_trap_defense",
+     "名": "陷阱",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "炼铁术",
+   "slug": "tech_iron_working",
+   "花费": 120,
+   "前提": [
+    "铸铜术"
+   ],
+   "后续": [
+    "机械"
+   ],
+   "加速": "建造1座铁矿。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_jebel_barkal",
+     "名": "博尔戈尔山",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_oppidum",
+     "名": "奥皮杜姆",
+     "特色": "高卢"
+    },
+    {
+     "类": "units",
+     "slug": "unit_swordsman",
+     "名": "剑客",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_roman_legion",
+     "名": "罗马军团",
+     "特色": "罗马"
+    },
+    {
+     "类": "units",
+     "slug": "unit_kongo_shield_bearer",
+     "名": "奥姆本巴",
+     "特色": "刚果"
+    },
+    {
+     "类": "units",
+     "slug": "unit_macedonian_hypaspist",
+     "名": "持盾护卫",
+     "特色": "马其顿"
+    },
+    {
+     "类": "units",
+     "slug": "unit_persian_immortal",
+     "名": "长生军",
+     "特色": "波斯"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "骑马",
+   "slug": "tech_horseback_riding",
+   "花费": 120,
+   "前提": [
+    "箭术"
+   ],
+   "后续": [
+    "建造",
+    "学徒",
+    "马镫"
+   ],
+   "加速": "建造1座牧场。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_stable",
+     "名": "马厩",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_ordu",
+     "名": "斡耳朵",
+     "特色": "蒙古"
+    },
+    {
+     "类": "units",
+     "slug": "unit_horseman",
+     "名": "骑手",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_scythian_horse_archer",
+     "名": "萨卡弓骑手",
+     "特色": "斯基泰"
+    },
+    {
+     "类": "units",
+     "slug": "unit_indian_varu",
+     "名": "战象",
+     "特色": "印度"
+    },
+    {
+     "类": "units",
+     "slug": "unit_macedonian_hetairoi",
+     "名": "伙友骑兵",
+     "特色": "马其顿"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "数学",
+   "slug": "tech_mathematics",
+   "花费": 200,
+   "前提": [
+    "货币"
+   ],
+   "后续": [
+    "战术",
+    "教育",
+    "扶壁"
+   ],
+   "加速": "建造3个不同的特色区域。",
+   "说明": "所有海军单位+1 「movement」 移动力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_petra",
+     "名": "佩特拉古城",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_consulate",
+     "名": "领事馆",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_diplomatic_quarter",
+     "名": "外交区",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "天文导航",
+   "slug": "tech_celestial_navigation",
+   "花费": 120,
+   "前提": [
+    "航海术",
+    "占星术"
+   ],
+   "后续": [],
+   "加速": "改良2处海洋资源。",
+   "说明": "可使商人上船，并收获 「resource_fish」 鱼和 「resource_crabs」 螃蟹。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_lighthouse",
+     "名": "灯塔",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_great_lighthouse",
+     "名": "大灯塔",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_harbor",
+     "名": "港口",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_royal_navy_dockyard",
+     "名": "皇家海军船坞",
+     "特色": "英国"
+    },
+    {
+     "类": "districts",
+     "slug": "district_cothon",
+     "名": "U型港",
+     "特色": "腓尼基"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "造船术",
+   "slug": "tech_shipbuilding",
+   "花费": 200,
+   "前提": [
+    "航海术"
+   ],
+   "后续": [
+    "扶壁"
+   ],
+   "加速": "拥有2艘桨帆船。",
+   "说明": "允许所有陆地单位上船。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_colossus",
+     "名": "巨像",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_quadrireme",
+     "名": "四段帆船",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_byzantine_dromon",
+     "名": "火战船",
+     "特色": "拜占庭"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_kampung",
+     "名": "甘榜屋",
+     "特色": "印度尼西亚"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "城堡",
+   "slug": "tech_castles",
+   "花费": 390,
+   "前提": [
+    "建造"
+   ],
+   "后续": [
+    "攻城术"
+   ],
+   "加速": "拥有带有6个政策槽位的政体。",
+   "说明": "长城相邻加成中包含 文化值 文化值加成。如果使用凯瑟琳·德·美第奇（黑王后），能免费获得1名间谍。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_castle",
+     "名": "中世纪城墙",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_alhambra",
+     "名": "阿尔罕布拉宫",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_courser",
+     "名": "追猎者",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_hungary_black_army",
+     "名": "黑军",
+     "特色": "匈牙利"
+    },
+    {
+     "类": "units",
+     "slug": "unit_ethiopian_oromo_cavalry",
+     "名": "奥罗莫骑兵",
+     "特色": "埃塞俄比亚"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "扶壁",
+   "slug": "tech_buttress",
+   "花费": 300,
+   "前提": [
+    "造船术",
+    "数学"
+   ],
+   "后续": [
+    "制图学",
+    "批量生产"
+   ],
+   "加速": "建造1个古典时代或以后的奇观。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_hagia_sophia",
+     "名": "圣索菲亚大教堂",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_dam",
+     "名": "堤坝",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "机械",
+   "slug": "tech_machinery",
+   "花费": 300,
+   "前提": [
+    "炼铁术",
+    "工程"
+   ],
+   "后续": [
+    "印刷术"
+   ],
+   "加速": "拥有3名弓箭手。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_kilwa_kisiwani",
+     "名": "基尔瓦基斯瓦尼",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_siege_tower",
+     "名": "攻城塔",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_crossbowman",
+     "名": "弩手",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_chinese_crouching_tiger",
+     "名": "虎蹲炮",
+     "特色": "中国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_skirmisher",
+     "名": "散兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_inca_warakaq",
+     "名": "瓦剌卡战士",
+     "特色": "印加"
+    },
+    {
+     "类": "units",
+     "slug": "unit_vietnamese_voi_chien",
+     "名": "象兵",
+     "特色": "越南"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "教育",
+   "slug": "tech_education",
+   "花费": 390,
+   "前提": [
+    "数学",
+    "学徒"
+   ],
+   "后续": [
+    "批量生产",
+    "银行业",
+    "天文学"
+   ],
+   "加速": "获得1位大科学家。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_university",
+     "名": "大学",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_university_sankore",
+     "名": "桑科雷大学",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_alchemical_society",
+     "名": "炼金术会所",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_navigation_school",
+     "名": "航海学校",
+     "特色": "葡萄牙"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_mission",
+     "名": "传教团",
+     "特色": "西班牙"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "军事工程学",
+   "slug": "tech_military_engineering",
+   "花费": 390,
+   "前提": [
+    "建造"
+   ],
+   "后续": [
+    "火药"
+   ],
+   "加速": "建造1个水渠。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_armory",
+     "名": "兵工厂",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_military_engineer",
+     "名": "军事工程师",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_trebuchet",
+     "名": "投石机",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_khmer_domrey",
+     "名": "高棉战象",
+     "特色": "高棉"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_ancient_tower_defense",
+     "名": "路障",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_niter",
+     "名": "硝石",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "马镫",
+   "slug": "tech_stirrups",
+   "花费": 390,
+   "前提": [
+    "骑马",
+    "学徒"
+   ],
+   "后续": [
+    "银行业",
+    "火药"
+   ],
+   "加速": "拥有封建主义市政。",
+   "说明": "牧场改良设施提供的 食物 食物+1。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_knight",
+     "名": "骑士",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_arabian_mamluk",
+     "名": "奴隶兵",
+     "特色": "阿拉伯"
+    },
+    {
+     "类": "units",
+     "slug": "unit_mongolian_keshig",
+     "名": "怯薛歹",
+     "特色": "蒙古"
+    },
+    {
+     "类": "units",
+     "slug": "unit_mali_mandekalu_cavalry",
+     "名": "曼德卡鲁骑兵",
+     "特色": "马里"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "学徒",
+   "slug": "tech_apprenticeship",
+   "花费": 300,
+   "前提": [
+    "货币",
+    "骑马"
+   ],
+   "后续": [
+    "教育",
+    "火药",
+    "马镫"
+   ],
+   "加速": "建造3座矿山。",
+   "说明": "矿山改良设施的 生产力 生产力+1 。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_workshop",
+     "名": "工作坊",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_industrial_zone",
+     "名": "工业区",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_hansa",
+     "名": "商业同业工会",
+     "特色": "德国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_man_at_arms",
+     "名": "披甲战士",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "战术",
+   "slug": "tech_military_tactics",
+   "花费": 300,
+   "前提": [
+    "数学"
+   ],
+   "后续": [
+    "批量生产"
+   ],
+   "加速": "使用枪兵击杀1个单位。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_huey_teocalli",
+     "名": "休伊神庙",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_norwegian_berserker",
+     "名": "狂暴武士",
+     "特色": "挪威"
+    },
+    {
+     "类": "units",
+     "slug": "unit_pikeman",
+     "名": "长矛兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_zulu_impi",
+     "名": "班图武士",
+     "特色": "祖鲁"
+    },
+    {
+     "类": "units",
+     "slug": "unit_georgian_khevsureti",
+     "名": "赫雷苏维季战士",
+     "特色": "格鲁吉亚"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "攻城术",
+   "slug": "tech_siege_tactics",
+   "花费": 730,
+   "前提": [
+    "城堡"
+   ],
+   "后续": [
+    "军事学"
+   ],
+   "加速": "拥有2个投石机。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_star_fort",
+     "名": "文艺复兴城墙",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_tsikhe",
+     "名": "堡垒",
+     "特色": "格鲁吉亚"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_fort",
+     "名": "堡垒",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "横帆装置",
+   "slug": "tech_square_rigging",
+   "花费": 730,
+   "前提": [
+    "制图学"
+   ],
+   "后续": [
+    "工业化"
+   ],
+   "加速": "使用火枪手击杀1个单位。",
+   "说明": "水运单位+1 「movement」 移动力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_frigate",
+     "名": "护卫舰",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_de_zeven_provincien",
+     "名": "七省级护卫舰",
+     "特色": "荷兰"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "火药",
+   "slug": "tech_gunpowder",
+   "花费": 600,
+   "前提": [
+    "学徒",
+    "马镫",
+    "军事工程学"
+   ],
+   "后续": [
+    "金属铸造"
+   ],
+   "加速": "建造1个兵工厂。",
+   "说明": "采石场改良设施+1 生产力 生产力。为苏莱曼一世（立法者）解锁1个 「governor」 总督头衔。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_musketman",
+     "名": "火枪手",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_spanish_conquistador",
+     "名": "征服者",
+     "特色": "西班牙"
+    },
+    {
+     "类": "units",
+     "slug": "unit_korean_hwacha",
+     "名": "火车",
+     "特色": "朝鲜"
+    },
+    {
+     "类": "units",
+     "slug": "unit_mapuche_malon_raider",
+     "名": "装甲突袭骑兵",
+     "特色": "马普切"
+    },
+    {
+     "类": "units",
+     "slug": "unit_suleiman_janissary",
+     "名": "苏丹亲兵",
+     "特色": "奥斯曼"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "金属铸造",
+   "slug": "tech_metal_casting",
+   "花费": 730,
+   "前提": [
+    "火药"
+   ],
+   "后续": [
+    "经济",
+    "弹道学"
+   ],
+   "加速": "拥有2名弩手。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_bombard",
+     "名": "射石炮",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_pike_and_shot",
+     "名": "枪刺与射击方阵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_sweden_carolean",
+     "名": "卡洛林步兵",
+     "特色": "瑞典"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "批量生产",
+   "slug": "tech_mass_production",
+   "花费": 600,
+   "前提": [
+    "教育",
+    "扶壁",
+    "战术"
+   ],
+   "后续": [
+    "工业化"
+   ],
+   "加速": "建造1座伐木场。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_shipyard",
+     "名": "造船厂",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_venetian_arsenal",
+     "名": "威尼斯军械库",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "天文学",
+   "slug": "tech_astronomy",
+   "花费": 730,
+   "前提": [
+    "教育"
+   ],
+   "后续": [
+    "科学理论"
+   ],
+   "加速": "在邻近山岳的地方建造1所大学。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_potala_palace",
+     "名": "布达拉宫",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "银行业",
+   "slug": "tech_banking",
+   "花费": 600,
+   "前提": [
+    "教育",
+    "马镫"
+   ],
+   "后续": [
+    "科学理论"
+   ],
+   "加速": "拥有公会市政。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_bank",
+     "名": "银行",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_great_zimbabwe",
+     "名": "大津巴布韦",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_grand_bazaar",
+     "名": "大巴扎",
+     "特色": "奥斯曼"
+    },
+    {
+     "类": "buildings",
+     "slug": "building_gilded_vault",
+     "名": "镀金宝库",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "印刷术",
+   "slug": "tech_printing",
+   "花费": 600,
+   "前提": [
+    "机械"
+   ],
+   "后续": [
+    "军事学"
+   ],
+   "加速": "建造2所大学。",
+   "说明": "为所有其他文明提供高于一个等级的外交能见度。从 「greatwork_writing」 著作巨作中获得的所有 旅游业绩 旅游业绩收益翻倍。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_forbidden_city",
+     "名": "紫禁城",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "制图学",
+   "slug": "tech_cartography",
+   "花费": 600,
+   "前提": [
+    "扶壁"
+   ],
+   "后续": [
+    "横帆装置"
+   ],
+   "加速": "建造2个港口。",
+   "说明": "渔船改良设施+2 金币 金币。所有海军和水运单位可在海洋单元格上航行。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_casa_de_contratacion",
+     "名": "西印度交易所",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_caravel",
+     "名": "轻快帆船",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_portuguese_nau",
+     "名": "克拉克帆船",
+     "特色": "葡萄牙"
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "弹道学",
+   "slug": "tech_ballistics",
+   "花费": 930,
+   "前提": [
+    "金属铸造"
+   ],
+   "后续": [
+    "膛线"
+   ],
+   "加速": "使用军事工程师在领土中建设2座堡垒。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_field_cannon",
+     "名": "野战加农炮",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_cuirassier",
+     "名": "胸甲骑兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_american_rough_rider",
+     "名": "莽骑兵",
+     "特色": "美国"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_modern_trap_defense",
+     "名": "现代陷阱",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "工业化",
+   "slug": "tech_industrialization",
+   "花费": 930,
+   "前提": [
+    "横帆装置",
+    "批量生产"
+   ],
+   "后续": [
+    "蒸汽动力",
+    "飞行"
+   ],
+   "加速": "建造2座工作坊。",
+   "说明": "矿山改良设施+1 生产力 生产力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_factory",
+     "名": "工厂",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_electronics_factory",
+     "名": "电子厂",
+     "特色": "日本"
+    },
+    {
+     "类": "wonders",
+     "slug": "building_ruhr_valley",
+     "名": "鲁尔山谷",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_coal_power_plant",
+     "名": "燃煤发电厂",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_convert_reactor_to_coal",
+     "名": "转换为燃煤",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_coal",
+     "名": "煤",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "经济",
+   "slug": "tech_economics",
+   "花费": 1070,
+   "前提": [
+    "科学理论",
+    "金属铸造"
+   ],
+   "后续": [
+    "零件规格化"
+   ],
+   "加速": "建造2家银行。",
+   "说明": "解锁创建公司的能力",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_stock_exchange",
+     "名": "证券交易所",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_big_ben",
+     "名": "大本钟",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_corporation",
+     "名": "公司",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "军事学",
+   "slug": "tech_military_science",
+   "花费": 930,
+   "前提": [
+    "攻城术",
+    "印刷术"
+   ],
+   "后续": [
+    "膛线"
+   ],
+   "加速": "使用骑士击杀1个单位。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_military_academy",
+     "名": "军事学院",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_cavalry",
+     "名": "骑兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_russian_cossack",
+     "名": "哥萨克骑兵",
+     "特色": "俄罗斯"
+    },
+    {
+     "类": "units",
+     "slug": "unit_english_redcoat",
+     "名": "红衫军",
+     "特色": "英国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_french_garde_imperiale",
+     "名": "帝国卫队",
+     "特色": "法国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_line_infantry",
+     "名": "线列步兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_hungary_huszar",
+     "名": "骠骑兵",
+     "特色": "匈牙利"
+    },
+    {
+     "类": "units",
+     "slug": "unit_colombian_llanero",
+     "名": "牛仔骑兵",
+     "特色": "大哥伦比亚"
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "科学理论",
+   "slug": "tech_scientific_theory",
+   "花费": 930,
+   "前提": [
+    "天文学",
+    "银行业"
+   ],
+   "后续": [
+    "经济",
+    "卫生设备",
+    "飞行"
+   ],
+   "加速": "拥有启蒙运动市政。",
+   "说明": "允许外交行动研究协议。种植园改良设施+1 食物 食物。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_oxford_university",
+     "名": "牛津大学",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "膛线",
+   "slug": "tech_rifling",
+   "花费": 1070,
+   "前提": [
+    "弹道学",
+    "军事学"
+   ],
+   "后续": [
+    "钢铁",
+    "精炼"
+   ],
+   "加速": "建造1座硝石矿。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_ranger",
+     "名": "游骑兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_scottish_highlander",
+     "名": "高地军团",
+     "特色": "苏格兰"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_modern_tower_defense",
+     "名": "强化路障",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "卫生设备",
+   "slug": "tech_sanitation",
+   "花费": 1070,
+   "前提": [
+    "科学理论"
+   ],
+   "后续": [
+    "化学"
+   ],
+   "加速": "建造2个社区。",
+   "说明": "梯井改良设施+1 住房 住房。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_sewer",
+     "名": "下水道",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_orszaghaz",
+     "名": "匈牙利议会大厦",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_medic",
+     "名": "医疗兵",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "蒸汽动力",
+   "slug": "tech_steam_power",
+   "花费": 1070,
+   "前提": [
+    "工业化"
+   ],
+   "后续": [
+    "电力",
+    "无线电"
+   ],
+   "加速": "建造2座造船厂。",
+   "说明": "水运单位+2 「movement」 移动力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_panama_canal",
+     "名": "巴拿马运河",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_canal",
+     "名": "运河",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_ironclad",
+     "名": "装甲舰",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "电力",
+   "slug": "tech_electricity",
+   "花费": 1370,
+   "前提": [
+    "蒸汽动力"
+   ],
+   "后续": [
+    "电脑"
+   ],
+   "加速": "拥有2艘私掠船。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_seaport",
+     "名": "码头",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_hydroelectric_dam",
+     "名": "水电站坝",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_fossil_fuel_power_plant",
+     "名": "燃油发电厂",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_submarine",
+     "名": "潜艇",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_german_uboat",
+     "名": "U型潜水艇",
+     "特色": "德国"
+    },
+    {
+     "类": "wonders",
+     "slug": "project_convert_reactor_to_oil",
+     "名": "转换为燃油",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "飞行",
+   "slug": "tech_flight",
+   "花费": 1250,
+   "前提": [
+    "工业化",
+    "科学理论"
+   ],
+   "后续": [
+    "无线电"
+   ],
+   "加速": "建造1个工业时代或以后的奇观。",
+   "说明": "为所有能提供 文化值 文化值的改良设施提供 旅游业绩 旅游业绩加成。产出的 旅游业绩 旅游业绩等于改良设施的 文化值 文化值输出。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_hangar",
+     "名": "机库",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_aerodrome",
+     "名": "航空港",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_observation_balloon",
+     "名": "观测气球",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_biplane",
+     "名": "双翼机",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_airstrip",
+     "名": "飞机跑道",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "钢铁",
+   "slug": "tech_steel",
+   "花费": 1250,
+   "前提": [
+    "膛线"
+   ],
+   "后续": [
+    "内燃机",
+    "高级弹道学",
+    "联合作战"
+   ],
+   "加速": "建造1座煤矿、生产1艘装甲舰。",
+   "说明": "从伐木场改良设施获得的 生产力 生产力+1。解锁城市防御，为所有城市提供400点自动防御力和发起远程攻击的能力。之前的城墙改良设施将全部过时，攻城单位进攻时不再拥有特殊效果。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_eiffel_tower",
+     "名": "埃菲尔铁塔",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_artillery",
+     "名": "大炮",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "化学",
+   "slug": "tech_chemistry",
+   "花费": 1370,
+   "前提": [
+    "卫生设备",
+    "零件规格化"
+   ],
+   "后续": [
+    "火箭研究"
+   ],
+   "加速": "与一个文明完成一次研究协议。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_research_lab",
+     "名": "研究实验室",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_at_crew",
+     "名": "反坦克组",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_mountain_tunnel",
+     "名": "穿山隧道",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "精炼",
+   "slug": "tech_refining",
+   "花费": 1250,
+   "前提": [
+    "膛线"
+   ],
+   "后续": [
+    "内燃机"
+   ],
+   "加速": "建造1座燃煤发电厂。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_battleship",
+     "名": "战舰",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_oil_well",
+     "名": "油井",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_oil",
+     "名": "石油",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "零件规格化",
+   "slug": "tech_replaceable_parts",
+   "花费": 1250,
+   "前提": [
+    "经济"
+   ],
+   "后续": [
+    "高级弹道学",
+    "化学"
+   ],
+   "加速": "拥有3个战列步兵。",
+   "说明": "升级农场改良设施为机械化农业。为邻近的每个农场改良设施+1 食物 食物相邻加成。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_food_market",
+     "名": "食品市场",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_infantry",
+     "名": "步兵",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_digger",
+     "名": "矿工军团",
+     "特色": "澳大利亚"
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "内燃机",
+   "slug": "tech_combustion",
+   "花费": 1370,
+   "前提": [
+    "钢铁",
+    "精炼"
+   ],
+   "后续": [
+    "联合作战",
+    "塑料"
+   ],
+   "加速": "出土1件文物。",
+   "说明": "水运单位+1 「movement」 移动力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_golden_gate_bridge",
+     "名": "金门大桥",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_tank",
+     "名": "坦克",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_supply_convoy",
+     "名": "补给车队",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "无线电",
+   "slug": "tech_radio",
+   "花费": 1370,
+   "前提": [
+    "蒸汽动力",
+    "飞行"
+   ],
+   "后续": [
+    "电脑",
+    "现代航空",
+    "火箭研究"
+   ],
+   "加速": "建造1座国家公园。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_broadcast_center",
+     "名": "广播中心",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_film_studio",
+     "名": "电影制片厂",
+     "特色": "美国"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_beach_resort",
+     "名": "海滨度假区",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_aluminum",
+     "名": "铝",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "电脑",
+   "slug": "tech_computers",
+   "花费": 1660,
+   "前提": [
+    "电力",
+    "无线电"
+   ],
+   "后续": [
+    "远程通信",
+    "机器人技术"
+   ],
+   "加速": "拥有带有8个政策槽位的政体。",
+   "说明": "可以额外招募1个间谍。在帝国全境内+100% 旅游业绩 旅游业绩。",
+   "附带": [
+    "奖励1名 间谍"
+   ],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_flood_barrier",
+     "名": "拦洪坝",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_drone",
+     "名": "无人机",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "高级弹道学",
+   "slug": "tech_advanced_ballistics",
+   "花费": 1480,
+   "前提": [
+    "零件规格化",
+    "钢铁"
+   ],
+   "后续": [
+    "核裂变",
+    "制导系统"
+   ],
+   "加速": "建造2座发电厂。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_antiair_gun",
+     "名": "防空炮",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_machine_gun",
+     "名": "机关枪队",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "核裂变",
+   "slug": "tech_nuclear_fission",
+   "花费": 1660,
+   "前提": [
+    "高级弹道学",
+    "联合作战"
+   ],
+   "后续": [
+    "激光"
+   ],
+   "加速": "通过大科学家或间谍提升。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_power_plant",
+     "名": "核电站",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_manhattan_project",
+     "名": "曼哈顿计划",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_build_nuclear_device",
+     "名": "建造核装置",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_convert_reactor_to_uranium",
+     "名": "转换为核能",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_recommission_reactor",
+     "名": "重启核反应堆",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "合成材料",
+   "slug": "tech_synthetic_materials",
+   "花费": 1660,
+   "前提": [
+    "塑料"
+   ],
+   "后续": [
+    "复合材料",
+    "隐形技术"
+   ],
+   "加速": "建造2个航空港。",
+   "说明": "营地+1 金币 金币。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "building_biosphere",
+     "名": "生物圈",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_helicopter",
+     "名": "直升飞机",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_geothermal_plant",
+     "名": "地热发电厂",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "火箭研究",
+   "slug": "tech_rocketry",
+   "花费": 1480,
+   "前提": [
+    "无线电",
+    "化学"
+   ],
+   "后续": [
+    "卫星",
+    "制导系统"
+   ],
+   "加速": "通过大科学家或间谍提升。",
+   "说明": "采石场改良设施+1 生产力 生产力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "districts",
+     "slug": "district_spaceport",
+     "名": "宇航中心",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_missile_silo",
+     "名": "导弹发射井",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_launch_earth_satellite",
+     "名": "发射地球卫星",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "联合作战",
+   "slug": "tech_combined_arms",
+   "花费": 1480,
+   "前提": [
+    "钢铁",
+    "内燃机"
+   ],
+   "后续": [
+    "核裂变"
+   ],
+   "加速": "拥有3支军队或无敌舰队",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_aircraft_carrier",
+     "名": "航空母舰",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_destroyer",
+     "名": "驱逐舰",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_uranium",
+     "名": "铀",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "塑料",
+   "slug": "tech_plastics",
+   "花费": 1480,
+   "前提": [
+    "内燃机"
+   ],
+   "后续": [
+    "合成材料"
+   ],
+   "加速": "建造1口油井。",
+   "说明": "渔船+1 食物 食物。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_spec_ops",
+     "名": "特种部队",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_offshore_oil_rig",
+     "名": "海上石油钻机",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "现代航空",
+   "slug": "tech_advanced_flight",
+   "花费": 1480,
+   "前提": [
+    "无线电"
+   ],
+   "后续": [
+    "卫星"
+   ],
+   "加速": "建造2架双翼机。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_airport",
+     "名": "机场",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_fighter",
+     "名": "战斗机",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_american_p51",
+     "名": "P-51战斗机",
+     "特色": "美国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_bomber",
+     "名": "轰炸机",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "复合材料",
+   "slug": "tech_composites",
+   "花费": 1850,
+   "前提": [
+    "合成材料"
+   ],
+   "后续": [
+    "纳米技术"
+   ],
+   "加速": "拥有3辆坦克。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_modern_at",
+     "名": "现代反坦克组",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_modern_armor",
+     "名": "现代坦克",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_wind_farm",
+     "名": "风力发电厂",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "核聚变",
+   "slug": "tech_nuclear_fusion",
+   "花费": 2155,
+   "前提": [
+    "激光"
+   ],
+   "后续": [],
+   "加速": "建造1座核电站。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "project_operation_ivy",
+     "名": "常春藤行动",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_build_thermonuclear_device",
+     "名": "建造热核装置",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "机器人技术",
+   "slug": "tech_robotics",
+   "花费": 2155,
+   "前提": [
+    "电脑",
+    "卫星",
+    "制导系统",
+    "激光"
+   ],
+   "后续": [],
+   "加速": "开启全球化市政。",
+   "说明": "牧场 生产力 生产力+1。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_giant_death_robot",
+     "名": "末日机甲",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "激光",
+   "slug": "tech_lasers",
+   "花费": 1850,
+   "前提": [
+    "核裂变"
+   ],
+   "后续": [
+    "核聚变",
+    "机器人技术"
+   ],
+   "加速": "建造2架无人机。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_jet_fighter",
+     "名": "喷气式战斗机",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_missile_cruiser",
+     "名": "导弹巡洋舰",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "纳米技术",
+   "slug": "tech_nanotechnology",
+   "花费": 2155,
+   "前提": [
+    "复合材料"
+   ],
+   "后续": [],
+   "加速": "建造1座铝矿。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "project_launch_mars_base",
+     "名": "启动火星殖民",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "卫星",
+   "slug": "tech_satellites",
+   "花费": 1850,
+   "前提": [
+    "现代航空",
+    "火箭研究"
+   ],
+   "后续": [
+    "机器人技术"
+   ],
+   "加速": "建造2个广播中心。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_mechanized_infantry",
+     "名": "机械化步兵",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_solar_farm",
+     "名": "太阳能农场",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_launch_moon_landing",
+     "名": "启动登月计划",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "隐形技术",
+   "slug": "tech_stealth_technology",
+   "花费": 1850,
+   "前提": [
+    "合成材料"
+   ],
+   "后续": [],
+   "加速": "通过大科学家或间谍提升。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_jet_bomber",
+     "名": "喷气式轰炸机",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "远程通信",
+   "slug": "tech_telecommunications",
+   "花费": 1850,
+   "前提": [
+    "电脑"
+   ],
+   "后续": [],
+   "加速": "通过大科学家或间谍提升。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_nuclear_submarine",
+     "名": "核潜艇",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "制导系统",
+   "slug": "tech_guidance_systems",
+   "花费": 1850,
+   "前提": [
+    "火箭研究",
+    "高级弹道学"
+   ],
+   "后续": [
+    "机器人技术"
+   ],
+   "加速": "击毁1架战斗机。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "units",
+     "slug": "unit_rocket_artillery",
+     "名": "火箭炮",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_mobile_sam",
+     "名": "防空导弹车",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "高级能量电池",
+   "slug": "tech_advanced_power_cells",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "单位的二氧化碳排放降低50%。解锁末日机甲升级：粒子束攻城巨炮 进攻城市和军营时 「ranged」 远程攻击的效率为100%，+30 「ranged」 远程攻击力。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "未来时代",
+   "名": "高级人工智能",
+   "slug": "tech_advanced_ai",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "解锁末日机甲升级：无人机防空 +100 「antiair_large」 防空战斗力。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "未来时代",
+   "名": "海洋家园",
+   "slug": "tech_seasteads",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "奖励1点外交胜利点数。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "improvements",
+     "slug": "improvement_seastead",
+     "名": "海洋家园",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "控制论",
+   "slug": "tech_cybernetics",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "解锁末日机甲升级：增强机动 +3 「movement」 移动力。可进行1次跳跃，跨过山脉地貌。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "未来时代",
+   "名": "外星任务",
+   "slug": "tech_offworld_mission",
+   "花费": 2500,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "project_orbital_laser",
+     "名": "启动拉格朗日激光站",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "project_terrestrial_laser",
+     "名": "建造地面激光站",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "未来科技",
+   "slug": "tech_future_tech",
+   "花费": 2600,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "可多次完成，增加分数胜利点数。每次完成后，所有城市建造城市项目时 生产力 生产力均+5%。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "未来时代",
+   "名": "预报系统",
+   "slug": "tech_predictive_systems",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "采石场、油井和石油钻机改良设施提供的 生产力 生产力+1。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "improvements",
+     "slug": "improvement_offshore_wind_farm",
+     "名": "离岸风力发电厂",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "智能材料",
+   "slug": "tech_smart_materials",
+   "花费": 2200,
+   "前提": [],
+   "后续": [],
+   "加速": "通过间谍提升。",
+   "说明": "解锁末日机甲升级：强力装甲 防御陆地与海军单位时+10 「strength」 战斗力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "project_launch_exoplanet_expedition",
+     "名": "启动系外行星探索",
+     "特色": null
+    }
+   ]
+  }
+ ],
+ "civics": [
+  {
+   "时代": "远古时代",
+   "名": "帝国初期",
+   "slug": "civic_early_empire",
+   "花费": 70,
+   "前提": [
+    "对外贸易"
+   ],
+   "后续": [
+    "政治哲学",
+    "戏剧和诗歌"
+   ],
+   "加速": "文明人口至少达到6。",
+   "说明": "解锁加固边境和为其他文明开放边界的能力。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_land_surveyors",
+     "名": "土地测量员",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_colonization",
+     "名": "殖民",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_limitanei",
+     "名": "边防军",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_pairidaeza",
+     "名": "波斯庭院",
+     "特色": "波斯"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "对外贸易",
+   "slug": "civic_foreign_trade",
+   "花费": 40,
+   "前提": [
+    "法典"
+   ],
+   "后续": [
+    "帝国初期",
+    "神秘主义"
+   ],
+   "加速": "发现1个新大陆。",
+   "说明": "允许创建 「traderoute」 贸易路线。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_caravansaries",
+     "名": "商队旅馆",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_maritime_industries",
+     "名": "海运业",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_trader",
+     "名": "商人",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_mountain_road",
+     "名": "印加路网",
+     "特色": "印加"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "法典",
+   "slug": "civic_code_of_laws",
+   "花费": 20,
+   "前提": [],
+   "后续": [
+    "技艺",
+    "对外贸易"
+   ],
+   "加速": "",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_discipline",
+     "名": "纪律",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_survey",
+     "名": "调查",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_god_king",
+     "名": "君主崇拜",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_urban_planning",
+     "名": "城市规划",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "国家劳动力",
+   "slug": "civic_state_workforce",
+   "花费": 70,
+   "前提": [
+    "技艺"
+   ],
+   "后续": [
+    "游戏和娱乐",
+    "政治哲学"
+   ],
+   "加速": "建造任意特色区域。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_corvee",
+     "名": "强迫劳役",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_conscription",
+     "名": "征兵",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_government",
+     "名": "市政广场",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "技艺",
+   "slug": "civic_craftsmanship",
+   "花费": 40,
+   "前提": [
+    "法典"
+   ],
+   "后续": [
+    "军事传统",
+    "国家劳动力"
+   ],
+   "加速": "改良3个单元格。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_ilkum",
+     "名": "服役",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_agoge",
+     "名": "斯巴达教育",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_sphinx",
+     "名": "狮身人面像",
+     "特色": "埃及"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_chemamull",
+     "名": "马普切木人",
+     "特色": "马普切"
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "军事传统",
+   "slug": "civic_military_tradition",
+   "花费": 50,
+   "前提": [
+    "技艺"
+   ],
+   "后续": [
+    "军事训练"
+   ],
+   "加速": "清除蛮族哨站。",
+   "说明": "所有战斗单位获得夹击和支援战斗加成。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_maneuver",
+     "名": "演习",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_strategos",
+     "名": "将军",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "远古时代",
+   "名": "神秘主义",
+   "slug": "civic_mysticism",
+   "花费": 50,
+   "前提": [
+    "对外贸易"
+   ],
+   "后续": [
+    "神学"
+   ],
+   "加速": "建立万神殿。",
+   "说明": "",
+   "附带": [
+    "奖励1位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_inspiration",
+     "名": "鼓舞",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_revelation",
+     "名": "启示",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_oracle",
+     "名": "神谕",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_grove",
+     "名": "古树林",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_preserve",
+     "名": "保护区",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "防御战术",
+   "slug": "civic_defensive_tactics",
+   "花费": 175,
+   "前提": [
+    "游戏和娱乐",
+    "政治哲学"
+   ],
+   "后续": [
+    "海军传统",
+    "封建主义",
+    "行政部门"
+   ],
+   "加速": "成为被宣战的目标。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_bastions",
+     "名": "棱堡",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_limes",
+     "名": "边界",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_halicarnassus_mausoleum",
+     "名": "摩索拉斯王陵墓",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "军事训练",
+   "slug": "civic_military_training",
+   "花费": 120,
+   "前提": [
+    "军事传统",
+    "游戏和娱乐"
+   ],
+   "后续": [
+    "雇佣兵"
+   ],
+   "加速": "建造1个军营。",
+   "说明": "",
+   "附带": [
+    "奖励1位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_raid",
+     "名": "扫荡",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_veterancy",
+     "名": "经验",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_equestrian_orders",
+     "名": "骑士阶级",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_statue_of_zeus",
+     "名": "宙斯像",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "历史记录",
+   "slug": "civic_recorded_history",
+   "花费": 175,
+   "前提": [
+    "政治哲学",
+    "戏剧和诗歌"
+   ],
+   "后续": [
+    "行政部门"
+   ],
+   "加速": "建造2个学院区域。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_natural_philosophy",
+     "名": "自然哲学",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_praetorium",
+     "名": "司令部",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_great_library",
+     "名": "大图书馆",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "神学",
+   "slug": "civic_theology",
+   "花费": 120,
+   "前提": [
+    "戏剧和诗歌",
+    "神秘主义"
+   ],
+   "后续": [
+    "王权神授"
+   ],
+   "加速": "创立1个宗教。",
+   "说明": "",
+   "附带": [
+    "奖励1位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_scripture",
+     "名": "经文",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_temple",
+     "名": "寺庙",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_stave_church",
+     "名": "木板教堂",
+     "特色": "挪威"
+    },
+    {
+     "类": "buildings",
+     "slug": "building_madrasa",
+     "名": "伊斯兰学校",
+     "特色": "阿拉伯"
+    },
+    {
+     "类": "wonders",
+     "slug": "building_mahabodhi_temple",
+     "名": "摩诃菩提寺",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_prasat",
+     "名": "高棉庙堂",
+     "特色": "高棉"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "戏剧和诗歌",
+   "slug": "civic_drama_poetry",
+   "花费": 110,
+   "前提": [
+    "帝国初期"
+   ],
+   "后续": [
+    "历史记录",
+    "神学"
+   ],
+   "加速": "建造1个奇观。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_literary_tradition",
+     "名": "文学传统",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_amphitheater",
+     "名": "古罗马剧场",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_marae",
+     "名": "毛利会堂",
+     "特色": "毛利"
+    },
+    {
+     "类": "districts",
+     "slug": "district_theater",
+     "名": "剧院广场",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_acropolis",
+     "名": "卫城",
+     "特色": "希腊"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_rock_hewn_church",
+     "名": "独石教堂",
+     "特色": "埃塞俄比亚"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "游戏和娱乐",
+   "slug": "civic_games_recreation",
+   "花费": 110,
+   "前提": [
+    "国家劳动力"
+   ],
+   "后续": [
+    "军事训练",
+    "防御战术"
+   ],
+   "加速": "研究建造科技。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_insulae",
+     "名": "楼房",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_arena",
+     "名": "竞技场",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_colosseum",
+     "名": "罗马斗兽场",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_tlachtli",
+     "名": "蹴球场",
+     "特色": "阿兹特克"
+    },
+    {
+     "类": "districts",
+     "slug": "district_entertainment_complex",
+     "名": "娱乐中心",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_street_carnival",
+     "名": "街头狂欢节",
+     "特色": "巴西"
+    },
+    {
+     "类": "districts",
+     "slug": "district_hippodrome",
+     "名": "跑马场",
+     "特色": "拜占庭"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_city_park",
+     "名": "市立公园",
+     "特色": "总督"
+    }
+   ]
+  },
+  {
+   "时代": "古典时期",
+   "名": "政治哲学",
+   "slug": "civic_political_philosophy",
+   "花费": 110,
+   "前提": [
+    "国家劳动力",
+    "帝国初期"
+   ],
+   "后续": [
+    "防御战术",
+    "历史记录"
+   ],
+   "加速": "会晤3个城邦。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_autocracy",
+     "名": "独裁统治",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "government_oligarchy",
+     "名": "寡头政体",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "government_classical_republic",
+     "名": "古典共和",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_charismatic_leader",
+     "名": "魅力型领袖",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_diplomatic_league",
+     "名": "外交联盟",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_apadana",
+     "名": "阿帕达纳宫",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "封建主义",
+   "slug": "civic_feudalism",
+   "花费": 300,
+   "前提": [
+    "防御战术"
+   ],
+   "后续": [
+    "雇佣兵",
+    "中世纪集市",
+    "公会"
+   ],
+   "加速": "建造6个农场。",
+   "说明": "现与2个农场改良设施相邻时，农场产出的 食物 食物+1。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_feudal_contract",
+     "名": "封建契约",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_serfdom",
+     "名": "农奴制",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_japanese_samurai",
+     "名": "武士",
+     "特色": "日本"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "公会",
+   "slug": "civic_guilds",
+   "花费": 420,
+   "前提": [
+    "封建主义",
+    "行政部门"
+   ],
+   "后续": [
+    "人文主义",
+    "外交部门",
+    "归正会"
+   ],
+   "加速": "建造2个市场。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_craftsmen",
+     "名": "工匠",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_town_charters",
+     "名": "城镇特许状",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_traveling_merchants",
+     "名": "旅行商人",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_chichen_itza",
+     "名": "奇琴伊察",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_mbanza",
+     "名": "姆班赞",
+     "特色": "刚果"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_outback_station",
+     "名": "内陆牧场",
+     "特色": "澳大利亚"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_polder",
+     "名": "圩田",
+     "特色": "荷兰"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "雇佣兵",
+   "slug": "civic_mercenaries",
+   "花费": 340,
+   "前提": [
+    "军事训练",
+    "封建主义"
+   ],
+   "后续": [
+    "探索"
+   ],
+   "加速": "您的军队有8个陆地战斗单位。",
+   "说明": "",
+   "附带": [
+    "奖励1位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_professional_army",
+     "名": "职业军队",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_trade_confederation",
+     "名": "贸易联盟",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_retinues",
+     "名": "贴身随从",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_indonesian_jong",
+     "名": "戎克船",
+     "特色": "印度尼西亚"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "海军传统",
+   "slug": "civic_naval_tradition",
+   "花费": 220,
+   "前提": [
+    "防御战术"
+   ],
+   "后续": [],
+   "加速": "使用四段帆船击杀1个单位。",
+   "说明": "",
+   "附带": [
+    "奖励1位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_naval_infrastructure",
+     "名": "海军基础设施",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_navigation",
+     "名": "航海",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "王权神授",
+   "slug": "civic_divine_right",
+   "花费": 340,
+   "前提": [
+    "行政部门",
+    "神学"
+   ],
+   "后续": [
+    "归正会"
+   ],
+   "加速": "建造2座寺庙。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_monarchy",
+     "名": "君主制",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_chivalry",
+     "名": "骑士精神",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_gothic_architecture",
+     "名": "哥特式建筑",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_mont_st_michel",
+     "名": "圣米歇尔山",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_kotoku_in",
+     "名": "高德院",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_byzantine_tagma",
+     "名": "甲胄骑兵",
+     "特色": "巴兹尔二世"
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "行政部门",
+   "slug": "civic_civil_service",
+   "花费": 300,
+   "前提": [
+    "防御战术",
+    "历史记录"
+   ],
+   "后续": [
+    "公会",
+    "王权神授"
+   ],
+   "加速": "一个城市的人口增长到10。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_retainers",
+     "名": "侍从",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_civil_prestige",
+     "名": "民间威望",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_meenakshi_temple",
+     "名": "米纳克希神庙",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "中世纪",
+   "名": "中世纪集市",
+   "slug": "civic_medieval_faires",
+   "花费": 420,
+   "前提": [
+    "封建主义"
+   ],
+   "后续": [
+    "探索",
+    "人文主义"
+   ],
+   "加速": "经营4条贸易线。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_merchant_confederation",
+     "名": "商人联盟",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_aesthetics",
+     "名": "美学",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_medina_quarter",
+     "名": "古老城区",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_angkor_wat",
+     "名": "吴哥窟",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_ottoman_barbary_corsair",
+     "名": "巴巴里海盗",
+     "特色": "奥斯曼"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "归正会",
+   "slug": "civic_reformed_church",
+   "花费": 440,
+   "前提": [
+    "公会",
+    "王权神授"
+   ],
+   "后续": [],
+   "加速": "使6座城市信奉您的宗教。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_theocracy",
+     "名": "神权政体",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_wars_of_religion",
+     "名": "宗教战争",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_religious_orders",
+     "名": "宗教教派",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_simultaneum",
+     "名": "共享教堂",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_st_basils_cathedral",
+     "名": "圣瓦西里主教座堂",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_golf_course",
+     "名": "高尔夫球场",
+     "特色": "苏格兰"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "启蒙运动",
+   "slug": "civic_the_enlightenment",
+   "花费": 720,
+   "前提": [
+    "人文主义",
+    "外交部门"
+   ],
+   "后续": [
+    "民族主义",
+    "歌剧和芭蕾"
+   ],
+   "加速": "获得3个伟人。",
+   "说明": "同您开战的文明，宗教 旅游业绩 旅游业绩减半。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_rationalism",
+     "名": "理性主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_free_market",
+     "名": "自由市场",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_liberalism",
+     "名": "自由主义",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "人文主义",
+   "slug": "civic_humanism",
+   "花费": 600,
+   "前提": [
+    "中世纪集市",
+    "公会"
+   ],
+   "后续": [
+    "重商主义",
+    "启蒙运动"
+   ],
+   "加速": "获得1位大艺术家。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_invention",
+     "名": "发明",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_frescoes",
+     "名": "壁画",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_museum_art",
+     "名": "艺术博物馆",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_museum_artifact",
+     "名": "考古博物馆",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_taj_mahal",
+     "名": "泰姬陵",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_chateau",
+     "名": "城堡",
+     "特色": "法国"
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "探索",
+   "slug": "civic_exploration",
+   "花费": 440,
+   "前提": [
+    "雇佣兵",
+    "中世纪集市"
+   ],
+   "后续": [],
+   "加速": "建造2艘轻快帆船。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_merchant_republic",
+     "名": "商人共和国",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_press_gangs",
+     "名": "强征入伍",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_colonial_offices",
+     "名": "殖民地办事处",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "外交部门",
+   "slug": "civic_diplomatic_service",
+   "花费": 600,
+   "前提": [
+    "公会"
+   ],
+   "后续": [
+    "启蒙运动"
+   ],
+   "加速": "与另一个文明国家结盟。",
+   "说明": "获得招募间谍的能力。",
+   "附带": [
+    "奖励1名 间谍"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_machiavellianism",
+     "名": "权术主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_wisselbanken",
+     "名": "贸易银行",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_chancery",
+     "名": "外交办",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "文艺复兴时期",
+   "名": "重商主义",
+   "slug": "civic_mercantilism",
+   "花费": 720,
+   "前提": [
+    "人文主义"
+   ],
+   "后续": [
+    "殖民主义",
+    "土木工程"
+   ],
+   "加速": "获得1个大商人。",
+   "说明": "营地改良设施获得+1 生产力 生产力和+1 食物 食物。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_logistics",
+     "名": "后勤",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_triangular_trade",
+     "名": "三角贸易",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_drill_manuals",
+     "名": "训练手册",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_torre_de_belem",
+     "名": "贝伦塔",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_privateer",
+     "名": "私掠船",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_english_seadog",
+     "名": "海猎犬",
+     "特色": "英国"
+    },
+    {
+     "类": "units",
+     "slug": "unit_polish_hussar",
+     "名": "翼骑兵",
+     "特色": "波兰"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_hacienda",
+     "名": "大庄园",
+     "特色": "大哥伦比亚"
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "城市化",
+   "slug": "civic_urbanization",
+   "花费": 1210,
+   "前提": [
+    "土木工程",
+    "民族主义"
+   ],
+   "后续": [
+    "大众媒体",
+    "动员"
+   ],
+   "加速": "一座城市的人口增长到15。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_public_transport",
+     "名": "公共交通",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_military_research",
+     "名": "军事研究",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_force_modernization",
+     "名": "军队现代化",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_neighborhood",
+     "名": "社区",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "歌剧和芭蕾",
+   "slug": "civic_opera_ballet",
+   "花费": 800,
+   "前提": [
+    "启蒙运动"
+   ],
+   "后续": [],
+   "加速": "建造1座艺术博物馆。",
+   "说明": "",
+   "附带": [
+    "奖励2位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_grand_opera",
+     "名": "大歌剧",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_symphonies",
+     "名": "交响曲",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_bolshoi_theatre",
+     "名": "莫斯科大剧院",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "焦土策略",
+   "slug": "civic_scorched_earth",
+   "花费": 1210,
+   "前提": [
+    "民族主义"
+   ],
+   "后续": [
+    "动员"
+   ],
+   "加速": "建造2个野战加农炮。",
+   "说明": "",
+   "附带": [
+    "奖励2位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_total_war",
+     "名": "全面战争",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_expropriation",
+     "名": "征收",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_military_organization",
+     "名": "军事组织",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "民族主义",
+   "slug": "civic_nationalism",
+   "花费": 1010,
+   "前提": [
+    "启蒙运动"
+   ],
+   "后续": [
+    "焦土策略",
+    "城市化"
+   ],
+   "加速": "使用1个战争借口宣战。",
+   "说明": "可额外招募一名间谍。允许两个完全相同的单位组成一个兵团或舰队。现在可用一个新的战争借口替战争辩护：殖民战争。",
+   "附带": [
+    "奖励1名 间谍"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_grande_armee",
+     "名": "大军团",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_national_identity",
+     "名": "国家认同",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_brazilian_minas_geraes",
+     "名": "米纳斯吉拉斯",
+     "特色": "巴西"
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_open_air_museum",
+     "名": "生态博物馆",
+     "特色": "瑞典"
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "土木工程",
+   "slug": "civic_civil_engineering",
+   "花费": 1010,
+   "前提": [
+    "重商主义"
+   ],
+   "后续": [
+    "城市化"
+   ],
+   "加速": "建造7个不同的特色区域。",
+   "说明": "可以在草原丘陵和平原丘陵上建造农场。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_public_works",
+     "名": "公共工程",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_skyscrapers",
+     "名": "摩天大楼",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_statue_liberty",
+     "名": "自由女神像",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "殖民主义",
+   "slug": "civic_colonialism",
+   "花费": 800,
+   "前提": [
+    "重商主义"
+   ],
+   "后续": [
+    "自然历史"
+   ],
+   "加速": "研究天文学科技。",
+   "说明": "奖励2位 「envoy」 使者。",
+   "附带": [
+    "奖励2位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_native_conquest",
+     "名": "本土征服",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_colonial_taxes",
+     "名": "殖民地税收",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_raj",
+     "名": "统治",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_ice_hockey_rink",
+     "名": "冰球场",
+     "特色": "加拿大"
+    }
+   ]
+  },
+  {
+   "时代": "工业时代",
+   "名": "自然历史",
+   "slug": "civic_natural_history",
+   "花费": 1050,
+   "前提": [
+    "殖民主义"
+   ],
+   "后续": [
+    "保护地球",
+    "大众媒体"
+   ],
+   "加速": "建造1座考古博物馆。",
+   "说明": "",
+   "附带": [
+    "奖励2位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "buildings",
+     "slug": "building_zoo",
+     "名": "动物园",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_hermitage",
+     "名": "艾尔米塔什博物馆",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_ferris_wheel",
+     "名": "摩天轮",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_aquarium",
+     "名": "水族馆",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_thermal_bath",
+     "名": "温泉浴场",
+     "特色": "匈牙利"
+    },
+    {
+     "类": "districts",
+     "slug": "district_water_entertainment_complex",
+     "名": "水上乐园",
+     "特色": null
+    },
+    {
+     "类": "districts",
+     "slug": "district_water_street_carnival",
+     "名": "科帕卡瓦纳",
+     "特色": "巴西"
+    },
+    {
+     "类": "units",
+     "slug": "unit_archaeologist",
+     "名": "考古学家",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_antiquity_site",
+     "名": "历史古迹",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "保护地球",
+   "slug": "civic_conservation",
+   "花费": 1540,
+   "前提": [
+    "自然历史"
+   ],
+   "后续": [
+    "文化遗产"
+   ],
+   "加速": "建造1个惊艳的社区。",
+   "说明": "奖励3位 「envoy」 使者。允许使用 信仰值 信仰值建造国家公园和购买自然学家。允许建造者植树造林（人造林）。您领土上从未被移除的树林（非人造林）获得+1魅力。从城墙获得 旅游业绩 旅游业绩。",
+   "附带": [
+    "奖励3位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_resource_management",
+     "名": "资源管理",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_sanctuary",
+     "名": "避难所",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_naturalist",
+     "名": "自然学家",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_canada_mountie",
+     "名": "皇家骑警",
+     "特色": "加拿大"
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "大众媒体",
+   "slug": "civic_mass_media",
+   "花费": 1540,
+   "前提": [
+    "自然历史",
+    "城市化"
+   ],
+   "后续": [
+    "资本主义",
+    "意识形态"
+   ],
+   "加速": "研究无线电。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_propaganda",
+     "名": "宣传机构",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_broadway",
+     "名": "百老汇",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_cristo_redentor",
+     "名": "救世基督像",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "动员",
+   "slug": "civic_mobilization",
+   "花费": 1540,
+   "前提": [
+    "城市化",
+    "焦土策略"
+   ],
+   "后续": [
+    "意识形态"
+   ],
+   "加速": "您的军队里有3支军团。",
+   "说明": "允许进行共同防御。允许3个相同单位组成一支军队或无敌舰队。现在可用一个新的战争借口替战争辩护：领土扩张战争。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_levee_en_masse",
+     "名": "全民动员",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "核计划",
+   "slug": "civic_nuclear_program",
+   "花费": 1715,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [],
+   "加速": "建造1个研究实验室。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_nobel_prize",
+     "名": "科学基金会",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_nuclear_espionage",
+     "名": "核间谍",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "极权主义",
+   "slug": "civic_totalitarianism",
+   "花费": 1640,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [],
+   "加速": "建造3座军事院校。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_fascism",
+     "名": "法西斯主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_third_alternative",
+     "名": "第三选择",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_martial_law",
+     "名": "军事管制",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "阶级斗争",
+   "slug": "civic_class_struggle",
+   "花费": 1640,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [],
+   "加速": "建造3座工厂。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_communism",
+     "名": "共产主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_collectivization",
+     "名": "集体化",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_defense_of_motherland",
+     "名": "保卫祖国",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "选举权",
+   "slug": "civic_suffrage",
+   "花费": 1640,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [],
+   "加速": "建造4个下水道。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_democracy",
+     "名": "民主主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_finest_hour",
+     "名": "光荣时刻",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_new_deal",
+     "名": "新政",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "意识形态",
+   "slug": "civic_ideology",
+   "花费": 1640,
+   "前提": [
+    "大众媒体",
+    "动员"
+   ],
+   "后续": [
+    "核计划",
+    "选举权",
+    "极权主义",
+    "阶级斗争",
+    "冷战",
+    "职业体育"
+   ],
+   "加速": "",
+   "说明": "可额外招募一名间谍。",
+   "附带": [
+    "奖励1名 间谍"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_economic_union",
+     "名": "经济同盟",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_lightning_warfare",
+     "名": "闪电战",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_gunboat_diplomacy",
+     "名": "炮舰外交",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_five_year_plan",
+     "名": "五年计划",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "现代",
+   "名": "资本主义",
+   "slug": "civic_capitalism",
+   "花费": 1580,
+   "前提": [
+    "大众媒体"
+   ],
+   "后续": [],
+   "加速": "建造2座证券交易所。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_laissez_faire",
+     "名": "不干涉主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_market_economy",
+     "名": "市场经济",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_shopping_mall",
+     "名": "购物商场",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "紧急部署",
+   "slug": "civic_rapid_deployment",
+   "花费": 2415,
+   "前提": [
+    "冷战"
+   ],
+   "后续": [
+    "全球化",
+    "环境保护主义"
+   ],
+   "加速": "在海外领土上建造1座航空港或1条飞机跑道。",
+   "说明": "允许在包含机场的航空港之间运输陆地单位。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_military_first",
+     "名": "先军政策",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_after_action_reports",
+     "名": "行动总结报告",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_amundsen_scott_research_station",
+     "名": "阿蒙森-斯科特南极站",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "冷战",
+   "slug": "civic_cold_war",
+   "花费": 2185,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [
+    "紧急部署",
+    "太空竞赛"
+   ],
+   "加速": "研究核裂变科技。",
+   "说明": "可额外招募一名间谍。",
+   "附带": [
+    "奖励1名 间谍"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_cryptography",
+     "名": "密码学",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_international_waters",
+     "名": "公海",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_containment",
+     "名": "遏制",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_second_strike_capability",
+     "名": "二次攻击能力",
+     "特色": null
+    },
+    {
+     "类": "units",
+     "slug": "unit_rock_band",
+     "名": "摇滚乐队",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "太空竞赛",
+   "slug": "civic_space_race",
+   "花费": 2415,
+   "前提": [
+    "冷战"
+   ],
+   "后续": [
+    "全球化",
+    "社交媒体"
+   ],
+   "加速": "建造1个宇航中心区。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_satellite_broadcasts",
+     "名": "卫星广播",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_integrated_space_cell",
+     "名": "一体化空间机构",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_music_censorship",
+     "名": "音乐审查制度",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "文化遗产",
+   "slug": "civic_cultural_heritage",
+   "花费": 1955,
+   "前提": [
+    "保护地球"
+   ],
+   "后续": [
+    "环境保护主义"
+   ],
+   "加速": "有1个主题建筑。",
+   "说明": "",
+   "附带": [
+    "奖励3位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_heritage_tourism",
+     "名": "遗产旅游",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_sydney_opera_house",
+     "名": "悉尼歌剧院",
+     "特色": null
+    },
+    {
+     "类": "resources",
+     "slug": "resource_shipwreck",
+     "名": "海难遗址",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "原子能时代",
+   "名": "职业体育",
+   "slug": "civic_professional_sports",
+   "花费": 2185,
+   "前提": [
+    "意识形态"
+   ],
+   "后续": [
+    "社交媒体"
+   ],
+   "加速": "建造2座娱乐设施区域。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_sports_media",
+     "名": "体育传媒",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_stadium",
+     "名": "体育场",
+     "特色": null
+    },
+    {
+     "类": "wonders",
+     "slug": "building_estadio_do_maracana",
+     "名": "马拉卡纳体育场",
+     "特色": null
+    },
+    {
+     "类": "buildings",
+     "slug": "building_aquatics_center",
+     "名": "水上运动中心",
+     "特色": null
+    },
+    {
+     "类": "improvements",
+     "slug": "improvement_ski_resort",
+     "名": "滑雪场",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "分散式主权",
+   "slug": "civic_digital_democracy",
+   "花费": 3000,
+   "前提": [
+    "全球化",
+    "社交媒体"
+   ],
+   "后续": [],
+   "加速": "拥有1支摇滚乐队。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_digital_democracy",
+     "名": "数字化民主",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "环境保护主义",
+   "slug": "civic_environmentalism",
+   "花费": 2880,
+   "前提": [
+    "文化遗产",
+    "紧急部署"
+   ],
+   "后续": [
+    "近未来治理"
+   ],
+   "加速": "建造2座太阳能农场。",
+   "说明": "在帝国全境内+25% 旅游业绩 旅游业绩。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "信息时代",
+   "名": "近未来治理",
+   "slug": "civic_near_future_governance",
+   "花费": 3100,
+   "前提": [
+    "环境保护主义",
+    "全球化"
+   ],
+   "后续": [],
+   "加速": "采用带有10个固定政策槽位的政体。",
+   "说明": "",
+   "附带": [
+    "奖励3位 「envoy」 使者"
+   ],
+   "解锁": []
+  },
+  {
+   "时代": "信息时代",
+   "名": "全球化",
+   "slug": "civic_globalization",
+   "花费": 2880,
+   "前提": [
+    "紧急部署",
+    "太空竞赛"
+   ],
+   "后续": [
+    "未来市政",
+    "政治冒险",
+    "分散式主权",
+    "最优化命令",
+    "近未来治理"
+   ],
+   "加速": "建造2座机场。",
+   "说明": "种植园 金币 金币+2。",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_strategic_air_force",
+     "名": "战略空军",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_ecommerce",
+     "名": "电子商务",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_international_space_agency",
+     "名": "国际宇航局",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "社交媒体",
+   "slug": "civic_social_media",
+   "花费": 2880,
+   "前提": [
+    "太空竞赛",
+    "职业体育"
+   ],
+   "后续": [
+    "未来市政",
+    "政治冒险",
+    "分散式主权",
+    "最优化命令"
+   ],
+   "加速": "研究远程通信科技。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_online_communities",
+     "名": "在线社区",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_collective_activism",
+     "名": "集体行动主义",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_communications_office",
+     "名": "联络处",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "政治冒险",
+   "slug": "civic_corporate_libertarianism",
+   "花费": 3000,
+   "前提": [
+    "全球化",
+    "社交媒体"
+   ],
+   "后续": [],
+   "加速": "建造1座铀矿。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_corporate_libertarianism",
+     "名": "团体自由意志主义",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "信息时代",
+   "名": "最优化命令",
+   "slug": "civic_synthetic_technocracy",
+   "花费": 3000,
+   "前提": [
+    "全球化",
+    "社交媒体"
+   ],
+   "后续": [],
+   "加速": "研究科技“机器人技术”。",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "government_synthetic_technocracy",
+     "名": "合成专家统治",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "必要性远征",
+   "slug": "civic_exodus_imperative",
+   "花费": 3200,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_future_victory_science",
+     "名": "航天承包商",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_future_counter_culture",
+     "名": "太空旅游",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "巧实力主义",
+   "slug": "civic_smart_power_doctrine",
+   "花费": 3200,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_future_victory_diplomatic",
+     "名": "外交资本",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_future_counter_domination",
+     "名": "全球联合",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "全球变暖减缓学",
+   "slug": "civic_global_warming_mitigation",
+   "花费": 3200,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "奖励1点外交胜利点数。",
+   "附带": [
+    "奖励3位 「envoy」 使者"
+   ],
+   "解锁": [
+    {
+     "类": "wonders",
+     "slug": "project_carbon_recapture",
+     "名": "碳捕集",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "未来市政",
+   "slug": "civic_future_civic",
+   "花费": 3500,
+   "前提": [
+    "全球化",
+    "社交媒体"
+   ],
+   "后续": [],
+   "加速": "",
+   "说明": "可多次完成，增加分数胜利点数。每完成一次便奖励1个 「governor」 总督头衔与50点 「favor」 外交支持。",
+   "附带": [],
+   "解锁": []
+  },
+  {
+   "时代": "未来时代",
+   "名": "文化霸权",
+   "slug": "civic_cultural_hegemony",
+   "花费": 3200,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_future_victory_culture",
+     "名": "韩流",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_future_counter_science",
+     "名": "非国家行为者",
+     "特色": null
+    }
+   ]
+  },
+  {
+   "时代": "未来时代",
+   "名": "信息战",
+   "slug": "civic_information_warfare",
+   "花费": 3200,
+   "前提": [],
+   "后续": [],
+   "加速": "",
+   "说明": "",
+   "附带": [],
+   "解锁": [
+    {
+     "类": "governments",
+     "slug": "policy_future_victory_domination",
+     "名": "综合攻击后勤保障",
+     "特色": null
+    },
+    {
+     "类": "governments",
+     "slug": "policy_future_counter_diplomatic",
+     "名": "煽动人心",
+     "特色": null
+    }
+   ]
+  }
+ ],
+ "policies": {
+  "policy_land_surveyors": {
+   "名": "土地测量员",
+   "slug": "policy_land_surveyors",
+   "槽位": "经济政策",
+   "效果": "购买一个单元格的费用降低20%。",
+   "被替代为": [
+    "征收"
+   ],
+   "来源": "帝国初期"
+  },
+  "policy_colonization": {
+   "名": "殖民",
+   "slug": "policy_colonization",
+   "槽位": "经济政策",
+   "效果": "为开拓者+50% 生产力 生产力。",
+   "被替代为": [
+    "征收"
+   ],
+   "来源": "帝国初期"
+  },
+  "policy_limitanei": {
+   "名": "边防军",
+   "slug": "policy_limitanei",
+   "槽位": "军事政策",
+   "效果": "拥有驻军单位的城市每回合的忠诚度+2。",
+   "被替代为": [],
+   "来源": "帝国初期"
+  },
+  "policy_caravansaries": {
+   "名": "商队旅馆",
+   "slug": "policy_caravansaries",
+   "槽位": "经济政策",
+   "效果": "所有 「traderoute」 贸易路线+2 金币 金币。",
+   "被替代为": [
+    "三角贸易"
+   ],
+   "来源": "对外贸易"
+  },
+  "policy_maritime_industries": {
+   "名": "海运业",
+   "slug": "policy_maritime_industries",
+   "槽位": "军事政策",
+   "效果": "为远古和古典时代的海军单位+100% 生产力 生产力。",
+   "被替代为": [
+    "强征入伍",
+    "公海"
+   ],
+   "来源": "对外贸易"
+  },
+  "policy_discipline": {
+   "名": "纪律",
+   "slug": "policy_discipline",
+   "槽位": "军事政策",
+   "效果": "同蛮族战斗时，+5 「strength」 单位战斗力。",
+   "被替代为": [
+    "本土征服"
+   ],
+   "来源": "法典"
+  },
+  "policy_survey": {
+   "名": "调查",
+   "slug": "policy_survey",
+   "槽位": "军事政策",
+   "效果": "侦察单位获得的经验值翻倍。",
+   "被替代为": [
+    "本土征服"
+   ],
+   "来源": "法典"
+  },
+  "policy_god_king": {
+   "名": "君主崇拜",
+   "slug": "policy_god_king",
+   "槽位": "经济政策",
+   "效果": "「capital」 首都+1 信仰值 信仰值和+1 金币 金币。",
+   "被替代为": [
+    "经文"
+   ],
+   "来源": "法典"
+  },
+  "policy_urban_planning": {
+   "名": "城市规划",
+   "slug": "policy_urban_planning",
+   "槽位": "经济政策",
+   "效果": "所有城市+1 生产力 生产力。",
+   "被替代为": [
+    "理性主义"
+   ],
+   "来源": "法典"
+  },
+  "policy_corvee": {
+   "名": "强迫劳役",
+   "slug": "policy_corvee",
+   "槽位": "经济政策",
+   "效果": "为远古和古典奇观+15% 生产力 生产力。",
+   "被替代为": [
+    "哥特式建筑",
+    "摩天大楼"
+   ],
+   "来源": "国家劳动力"
+  },
+  "policy_conscription": {
+   "名": "征兵",
+   "slug": "policy_conscription",
+   "槽位": "军事政策",
+   "效果": "每回合、每单位的单位维护费用减少1 金币 金币。",
+   "被替代为": [
+    "全民动员"
+   ],
+   "来源": "国家劳动力"
+  },
+  "policy_ilkum": {
+   "名": "服役",
+   "slug": "policy_ilkum",
+   "槽位": "经济政策",
+   "效果": "为生产建造者+30% 生产力 生产力。",
+   "被替代为": [
+    "农奴制"
+   ],
+   "来源": "技艺"
+  },
+  "policy_agoge": {
+   "名": "斯巴达教育",
+   "slug": "policy_agoge",
+   "槽位": "军事政策",
+   "效果": "生产远古和古典时代的近战、抗骑兵和远程单位时+50% 生产力 生产力。",
+   "被替代为": [
+    "封建契约"
+   ],
+   "来源": "技艺"
+  },
+  "policy_maneuver": {
+   "名": "演习",
+   "slug": "policy_maneuver",
+   "槽位": "军事政策",
+   "效果": "为远古和古典时代的重型和轻型骑兵单位+50% 生产力 生产力。",
+   "被替代为": [
+    "骑士精神",
+    "闪电战"
+   ],
+   "来源": "军事传统"
+  },
+  "policy_strategos": {
+   "名": "将军",
+   "slug": "policy_strategos",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatgeneral」 大将军点数。",
+   "被替代为": [
+    "军事组织"
+   ],
+   "来源": "军事传统"
+  },
+  "policy_inspiration": {
+   "名": "鼓舞",
+   "slug": "policy_inspiration",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatscientist」 大科学家点数。",
+   "被替代为": [
+    "科学基金会"
+   ],
+   "来源": "神秘主义"
+  },
+  "policy_revelation": {
+   "名": "启示",
+   "slug": "policy_revelation",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatprophet」 大预言家点数。",
+   "被替代为": [
+    "发明"
+   ],
+   "来源": "神秘主义"
+  },
+  "policy_bastions": {
+   "名": "棱堡",
+   "slug": "policy_bastions",
+   "槽位": "军事政策",
+   "效果": "城市 「strength」 防御力+6。城市 「ranged」 远程攻击力+5。",
+   "被替代为": [
+    "公共工程"
+   ],
+   "来源": "防御战术"
+  },
+  "policy_limes": {
+   "名": "边界",
+   "slug": "policy_limes",
+   "槽位": "军事政策",
+   "效果": "为防御建筑+100% 生产力 生产力。",
+   "被替代为": [
+    "闪电战"
+   ],
+   "来源": "防御战术"
+  },
+  "policy_raid": {
+   "名": "扫荡",
+   "slug": "policy_raid",
+   "槽位": "军事政策",
+   "效果": "掠夺和海岸扫荡的收益+50%。",
+   "被替代为": [
+    "全面战争"
+   ],
+   "来源": "军事训练"
+  },
+  "policy_veterancy": {
+   "名": "经验",
+   "slug": "policy_veterancy",
+   "槽位": "军事政策",
+   "效果": "建造军营、港口和这些区域中的建筑时+30% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "军事训练"
+  },
+  "policy_equestrian_orders": {
+   "名": "骑士阶级",
+   "slug": "policy_equestrian_orders",
+   "槽位": "军事政策",
+   "效果": "所有改良的 「resource_horses」 马与 「resource_iron」 铁每回合额外产出1点资源。",
+   "被替代为": [],
+   "来源": "军事训练"
+  },
+  "policy_natural_philosophy": {
+   "名": "自然哲学",
+   "slug": "policy_natural_philosophy",
+   "槽位": "经济政策",
+   "效果": "+100% 学院区相邻加成。",
+   "被替代为": [
+    "五年计划"
+   ],
+   "来源": "历史记录"
+  },
+  "policy_praetorium": {
+   "名": "司令部",
+   "slug": "policy_praetorium",
+   "槽位": "外交政策",
+   "效果": "「governor」 总督为其所在城市每回合忠诚度+2。",
+   "被替代为": [
+    "联络处"
+   ],
+   "来源": "历史记录"
+  },
+  "policy_scripture": {
+   "名": "经文",
+   "slug": "policy_scripture",
+   "槽位": "经济政策",
+   "效果": "+100%圣地相邻加成。",
+   "被替代为": [],
+   "来源": "神学"
+  },
+  "policy_literary_tradition": {
+   "名": "文学传统",
+   "slug": "policy_literary_tradition",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatwriter」 大作家点数。",
+   "被替代为": [],
+   "来源": "戏剧和诗歌"
+  },
+  "policy_insulae": {
+   "名": "楼房",
+   "slug": "policy_insulae",
+   "槽位": "经济政策",
+   "效果": "所有拥有2个区域以上的城市+1 住房 住房。",
+   "被替代为": [
+    "古老城区"
+   ],
+   "来源": "游戏和娱乐"
+  },
+  "policy_charismatic_leader": {
+   "名": "魅力型领袖",
+   "slug": "policy_charismatic_leader",
+   "槽位": "外交政策",
+   "效果": "影响力点数每回合+2，以获得城邦 「envoy」 使者。",
+   "被替代为": [
+    "炮舰外交"
+   ],
+   "来源": "政治哲学"
+  },
+  "policy_diplomatic_league": {
+   "名": "外交联盟",
+   "slug": "policy_diplomatic_league",
+   "槽位": "外交政策",
+   "效果": "您向每个城邦派遣的第一个 「envoy」 使者会被视为2个 「envoy」 使者。",
+   "被替代为": [],
+   "来源": "政治哲学"
+  },
+  "policy_feudal_contract": {
+   "名": "封建契约",
+   "slug": "policy_feudal_contract",
+   "槽位": "军事政策",
+   "效果": "生产远古、古典、中世纪和文艺复兴时代的近战、抗骑兵和远程单位时+50% 生产力 生产力。",
+   "被替代为": [
+    "大军团"
+   ],
+   "来源": "封建主义"
+  },
+  "policy_serfdom": {
+   "名": "农奴制",
+   "slug": "policy_serfdom",
+   "槽位": "经济政策",
+   "效果": "新训练的建造者获得两点额外劳动力。",
+   "被替代为": [
+    "公共工程"
+   ],
+   "来源": "封建主义"
+  },
+  "policy_craftsmen": {
+   "名": "工匠",
+   "slug": "policy_craftsmen",
+   "槽位": "军事政策",
+   "效果": "100%工业区相邻加成。",
+   "被替代为": [
+    "五年计划"
+   ],
+   "来源": "公会"
+  },
+  "policy_town_charters": {
+   "名": "城镇特许状",
+   "slug": "policy_town_charters",
+   "槽位": "经济政策",
+   "效果": "+100%商业中心区域相邻加成。",
+   "被替代为": [
+    "经济同盟"
+   ],
+   "来源": "公会"
+  },
+  "policy_traveling_merchants": {
+   "名": "旅行商人",
+   "slug": "policy_traveling_merchants",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatmerchant」 大商人点数。",
+   "被替代为": [
+    "不干涉主义"
+   ],
+   "来源": "公会"
+  },
+  "policy_professional_army": {
+   "名": "职业军队",
+   "slug": "policy_professional_army",
+   "槽位": "军事政策",
+   "效果": "所有单位升级所需的 金币 金币减少50%。",
+   "被替代为": [
+    "军队现代化"
+   ],
+   "来源": "雇佣兵"
+  },
+  "policy_trade_confederation": {
+   "名": "贸易联盟",
+   "slug": "policy_trade_confederation",
+   "槽位": "经济政策",
+   "效果": "从国际 「traderoute」 贸易路线+1 文化值 文化值和+1 科技值 科技值。",
+   "被替代为": [
+    "市场经济"
+   ],
+   "来源": "雇佣兵"
+  },
+  "policy_retinues": {
+   "名": "贴身随从",
+   "slug": "policy_retinues",
+   "槽位": "军事政策",
+   "效果": "所有单位升级的资源花费减少50%。",
+   "被替代为": [
+    "军队现代化"
+   ],
+   "来源": "雇佣兵"
+  },
+  "policy_naval_infrastructure": {
+   "名": "海军基础设施",
+   "slug": "policy_naval_infrastructure",
+   "槽位": "经济政策",
+   "效果": "+100%港口区域相邻加成。",
+   "被替代为": [
+    "经济同盟"
+   ],
+   "来源": "海军传统"
+  },
+  "policy_navigation": {
+   "名": "航海",
+   "slug": "policy_navigation",
+   "槽位": "伟人政策",
+   "效果": "每回合+2 「greatadmiral」 海军统帅点数。",
+   "被替代为": [],
+   "来源": "海军传统"
+  },
+  "policy_chivalry": {
+   "名": "骑士精神",
+   "slug": "policy_chivalry",
+   "槽位": "军事政策",
+   "效果": "生产工业及更早时代的重型和轻型骑兵单位时+50% 生产力 生产力。",
+   "被替代为": [
+    "闪电战"
+   ],
+   "来源": "王权神授"
+  },
+  "policy_gothic_architecture": {
+   "名": "哥特式建筑",
+   "slug": "policy_gothic_architecture",
+   "槽位": "经济政策",
+   "效果": "建造远古、古典、中世纪和文艺复兴时代的奇观时+15% 生产力 生产力。",
+   "被替代为": [
+    "摩天大楼"
+   ],
+   "来源": "王权神授"
+  },
+  "policy_retainers": {
+   "名": "侍从",
+   "slug": "policy_retainers",
+   "槽位": "军事政策",
+   "效果": "拥有驻军单位的城市+1 宜居度 宜居度。",
+   "被替代为": [
+    "宣传机构"
+   ],
+   "来源": "行政部门"
+  },
+  "policy_civil_prestige": {
+   "名": "民间威望",
+   "slug": "policy_civil_prestige",
+   "槽位": "经济政策",
+   "效果": "拥有至少2项升级的 「governor」 总督就职后将提供+1 宜居度 宜居度、+2 住房 住房。",
+   "被替代为": [],
+   "来源": "行政部门"
+  },
+  "policy_merchant_confederation": {
+   "名": "商人联盟",
+   "slug": "policy_merchant_confederation",
+   "槽位": "外交政策",
+   "效果": "来自每位城邦 「envoy」 使者的 金币 金币+1。",
+   "被替代为": [],
+   "来源": "中世纪集市"
+  },
+  "policy_aesthetics": {
+   "名": "美学",
+   "slug": "policy_aesthetics",
+   "槽位": "经济政策",
+   "效果": "+100%剧院广场区相邻加成。",
+   "被替代为": [
+    "体育传媒"
+   ],
+   "来源": "中世纪集市"
+  },
+  "policy_medina_quarter": {
+   "名": "古老城区",
+   "slug": "policy_medina_quarter",
+   "槽位": "经济政策",
+   "效果": "所有拥有至少3个独立区域的城市+2 住房 住房。",
+   "被替代为": [
+    "新政"
+   ],
+   "来源": "中世纪集市"
+  },
+  "policy_wars_of_religion": {
+   "名": "宗教战争",
+   "slug": "policy_wars_of_religion",
+   "槽位": "军事政策",
+   "效果": "非宗教单位与信奉其他宗教的文明进行战争时，+4 「strength」 战斗力。",
+   "被替代为": [],
+   "来源": "归正会"
+  },
+  "policy_religious_orders": {
+   "名": "宗教教派",
+   "slug": "policy_religious_orders",
+   "槽位": "经济政策",
+   "效果": "所有宗教单位在神学战斗中+5 「religion」 宗教战斗力。",
+   "被替代为": [],
+   "来源": "归正会"
+  },
+  "policy_simultaneum": {
+   "名": "共享教堂",
+   "slug": "policy_simultaneum",
+   "槽位": "经济政策",
+   "效果": "从圣地建筑获得双倍 信仰值 信仰值。",
+   "被替代为": [],
+   "来源": "归正会"
+  },
+  "policy_rationalism": {
+   "名": "理性主义",
+   "slug": "policy_rationalism",
+   "槽位": "经济政策",
+   "效果": "来自学院区域建筑的 科技值 科技值+100%。",
+   "被替代为": [],
+   "来源": "启蒙运动"
+  },
+  "policy_free_market": {
+   "名": "自由市场",
+   "slug": "policy_free_market",
+   "槽位": "经济政策",
+   "效果": "来自商业中心区域建筑的 金币 金币收益+100%。",
+   "被替代为": [],
+   "来源": "启蒙运动"
+  },
+  "policy_liberalism": {
+   "名": "自由主义",
+   "slug": "policy_liberalism",
+   "槽位": "经济政策",
+   "效果": "拥有至少两个独立区域的所有城市+1 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "启蒙运动"
+  },
+  "policy_invention": {
+   "名": "发明",
+   "slug": "policy_invention",
+   "槽位": "伟人政策",
+   "效果": "每回合的 「greatengineer」 大工程师点数+4。每有一座工作坊，每回合的 「greatengineer」 大工程师点数便+2。",
+   "被替代为": [],
+   "来源": "人文主义"
+  },
+  "policy_frescoes": {
+   "名": "壁画",
+   "slug": "policy_frescoes",
+   "槽位": "伟人政策",
+   "效果": "每回合的 「greatartist」 大艺术家点数+2。每有一座艺术博物馆，每回合的 「greatartist」 大艺术家点数便+2。",
+   "被替代为": [],
+   "来源": "人文主义"
+  },
+  "policy_press_gangs": {
+   "名": "强征入伍",
+   "slug": "policy_press_gangs",
+   "槽位": "军事政策",
+   "效果": "生产工业及更早时代的海军单位时+100% 生产力 生产力。",
+   "被替代为": [
+    "公海"
+   ],
+   "来源": "探索"
+  },
+  "policy_colonial_offices": {
+   "名": "殖民地办事处",
+   "slug": "policy_colonial_offices",
+   "槽位": "外交政策",
+   "效果": "与您最初的 「capital」 首都不在同一大陆的城市发展加速15%。",
+   "被替代为": [],
+   "来源": "探索"
+  },
+  "policy_machiavellianism": {
+   "名": "权术主义",
+   "slug": "policy_machiavellianism",
+   "槽位": "外交政策",
+   "效果": "为间谍+50% 生产力 生产力。间谍行动时间减少25%。",
+   "被替代为": [],
+   "来源": "外交部门"
+  },
+  "policy_wisselbanken": {
+   "名": "贸易银行",
+   "slug": "policy_wisselbanken",
+   "槽位": "外交政策",
+   "效果": "您通往盟友城市的 「traderoute」 贸易路线为双边城市+2 食物 食物、+2 生产力 生产力。所有盟友的同盟点数每回合额外增加0.25。",
+   "被替代为": [],
+   "来源": "外交部门"
+  },
+  "policy_logistics": {
+   "名": "后勤",
+   "slug": "policy_logistics",
+   "槽位": "军事政策",
+   "效果": "在友好领土开启回合+1移动力。",
+   "被替代为": [],
+   "来源": "重商主义"
+  },
+  "policy_triangular_trade": {
+   "名": "三角贸易",
+   "slug": "policy_triangular_trade",
+   "槽位": "经济政策",
+   "效果": "所有 「traderoute」 贸易路线+4 金币 金币和+1 信仰值 信仰值。",
+   "被替代为": [
+    "电子商务"
+   ],
+   "来源": "重商主义"
+  },
+  "policy_drill_manuals": {
+   "名": "训练手册",
+   "slug": "policy_drill_manuals",
+   "槽位": "军事政策",
+   "效果": "所有改良的 「resource_niter」 硝石与 「resource_coal」 煤每回合额外产出1点资源。",
+   "被替代为": [],
+   "来源": "重商主义"
+  },
+  "policy_public_transport": {
+   "名": "公共交通",
+   "slug": "policy_public_transport",
+   "槽位": "经济政策",
+   "效果": "拥有迷人魅力的社区+3 食物 食物、+1 生产力 生产力；拥有惊艳魅力的社区每种产出额外+1。所有社区+1 金币 金币。",
+   "被替代为": [],
+   "来源": "城市化"
+  },
+  "policy_military_research": {
+   "名": "军事研究",
+   "slug": "policy_military_research",
+   "槽位": "军事政策",
+   "效果": "军事学院、码头和文艺复兴城墙提供的 科技值 科技值+2。",
+   "被替代为": [
+    "一体化空间机构"
+   ],
+   "来源": "城市化"
+  },
+  "policy_force_modernization": {
+   "名": "军队现代化",
+   "slug": "policy_force_modernization",
+   "槽位": "军事政策",
+   "效果": "所有单位升级所需的 金币 金币与资源减少50%。",
+   "被替代为": [],
+   "来源": "城市化"
+  },
+  "policy_grand_opera": {
+   "名": "大歌剧",
+   "slug": "policy_grand_opera",
+   "槽位": "经济政策",
+   "效果": "剧院广场区域+100% 文化值 文化值收益。",
+   "被替代为": [],
+   "来源": "歌剧和芭蕾"
+  },
+  "policy_symphonies": {
+   "名": "交响曲",
+   "slug": "policy_symphonies",
+   "槽位": "伟人政策",
+   "效果": "每回合的 「greatmusician」 大音乐家点数+4。每有一座广播中心，每回合的 「greatmusician」 大音乐家点数便+4。",
+   "被替代为": [],
+   "来源": "歌剧和芭蕾"
+  },
+  "policy_total_war": {
+   "名": "全面战争",
+   "slug": "policy_total_war",
+   "槽位": "军事政策",
+   "效果": "掠夺、海岸扫荡和掠夺 「traderoute」 贸易路线的收益+50%。",
+   "被替代为": [],
+   "来源": "焦土策略"
+  },
+  "policy_expropriation": {
+   "名": "征收",
+   "slug": "policy_expropriation",
+   "槽位": "经济政策",
+   "效果": "生产开拓者 生产力 时生产力+50%。土地购买费用降低20%。",
+   "被替代为": [],
+   "来源": "焦土策略"
+  },
+  "policy_military_organization": {
+   "名": "军事组织",
+   "slug": "policy_military_organization",
+   "槽位": "伟人政策",
+   "效果": "每有一座兵工厂，每回合的 「greatgeneral」 大将军点数便+2；每有一所军事学院，每回合的 「greatgeneral」 大将军点数便+4。大将军的移动力+2。",
+   "被替代为": [],
+   "来源": "焦土策略"
+  },
+  "policy_grande_armee": {
+   "名": "大军团",
+   "slug": "policy_grande_armee",
+   "槽位": "军事政策",
+   "效果": "生产工业及更早时代的近战、抗骑兵和远程单位时+50% 生产力 生产力。",
+   "被替代为": [
+    "先军政策"
+   ],
+   "来源": "民族主义"
+  },
+  "policy_national_identity": {
+   "名": "国家认同",
+   "slug": "policy_national_identity",
+   "槽位": "军事政策",
+   "效果": "受到伤害后，单位的 「strength」 战斗力减益降低50%。",
+   "被替代为": [],
+   "来源": "民族主义"
+  },
+  "policy_public_works": {
+   "名": "公共工程",
+   "slug": "policy_public_works",
+   "槽位": "经济政策",
+   "效果": "为生产建造者+30% 生产力 生产力，新训练的建造者获得两点额外劳动力。",
+   "被替代为": [],
+   "来源": "土木工程"
+  },
+  "policy_skyscrapers": {
+   "名": "摩天大楼",
+   "slug": "policy_skyscrapers",
+   "槽位": "经济政策",
+   "效果": "建造所有奇观时+15% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "土木工程"
+  },
+  "policy_native_conquest": {
+   "名": "本土征服",
+   "slug": "policy_native_conquest",
+   "槽位": "军事政策",
+   "效果": "击杀先前时代的单位可获得等同于被击杀单位 「strength」 战斗力50%的 金币 金币（标准速度下）。",
+   "被替代为": [],
+   "来源": "殖民主义"
+  },
+  "policy_colonial_taxes": {
+   "名": "殖民地税收",
+   "slug": "policy_colonial_taxes",
+   "槽位": "外交政策",
+   "效果": "与您最初的 「capital」 首都不在同一大陆的城市+25% 金币 金币。",
+   "被替代为": [],
+   "来源": "殖民主义"
+  },
+  "policy_raj": {
+   "名": "统治",
+   "slug": "policy_raj",
+   "槽位": "外交政策",
+   "效果": "作为宗主国，从每个下属城邦获得+2 科技值 科技值、文化值 文化值、信仰值 信仰值和 金币 金币。通往城邦的 「traderoute」 贸易路线所提供的 金币 金币+2。",
+   "被替代为": [],
+   "来源": "殖民主义"
+  },
+  "policy_resource_management": {
+   "名": "资源管理",
+   "slug": "policy_resource_management",
+   "槽位": "军事政策",
+   "效果": "所有改良的 「resource_aluminum」 铝与 「resource_oil」 石油每回合额外产出1点资源。",
+   "被替代为": [],
+   "来源": "保护地球"
+  },
+  "policy_propaganda": {
+   "名": "宣传机构",
+   "slug": "policy_propaganda",
+   "槽位": "军事政策",
+   "效果": "累积厌战情绪比平时减少25%。",
+   "被替代为": [],
+   "来源": "大众媒体"
+  },
+  "policy_levee_en_masse": {
+   "名": "全民动员",
+   "slug": "policy_levee_en_masse",
+   "槽位": "军事政策",
+   "效果": "每回合、每单位的单位维护减少2 金币 金币。",
+   "被替代为": [],
+   "来源": "动员"
+  },
+  "policy_nobel_prize": {
+   "名": "科学基金会",
+   "slug": "policy_nobel_prize",
+   "槽位": "伟人政策",
+   "效果": "每有一所大学，每回合的 「greatscientist」 大科学家点数便+2；每有一所研究实验室，每回合的 「greatscientist」 大科学家点数便+4。每有一座工厂，每回合的 「greatengineer」 大工程师点数便+2；每有一座发电厂，每回合的 「greatengineer」 大工程师点数便+4。",
+   "被替代为": [],
+   "来源": "核计划"
+  },
+  "policy_nuclear_espionage": {
+   "名": "核间谍",
+   "slug": "policy_nuclear_espionage",
+   "槽位": "外交政策",
+   "效果": "窃取到科技提升而未被发现的间谍获得额外提升。",
+   "被替代为": [],
+   "来源": "核计划"
+  },
+  "policy_third_alternative": {
+   "名": "第三选择",
+   "slug": "policy_third_alternative",
+   "槽位": "军事政策",
+   "效果": "每座研究实验室、军事学院、燃煤发电厂、燃油发电厂和核电站产出的 文化值 文化值+2、金币 金币+4。",
+   "被替代为": [],
+   "来源": "极权主义"
+  },
+  "policy_martial_law": {
+   "名": "军事管制",
+   "slug": "policy_martial_law",
+   "槽位": "通配符政策",
+   "效果": "累积的厌战情绪在常规基础上降低25%。拥有驻军的城市每回合忠诚度+4。",
+   "被替代为": [],
+   "来源": "极权主义"
+  },
+  "policy_collectivization": {
+   "名": "集体化",
+   "slug": "policy_collectivization",
+   "槽位": "经济政策",
+   "效果": "国内贸易路线提供的 生产力 生产力+2、食物 食物+4。",
+   "被替代为": [],
+   "来源": "阶级斗争"
+  },
+  "policy_defense_of_motherland": {
+   "名": "保卫祖国",
+   "slug": "policy_defense_of_motherland",
+   "槽位": "通配符政策",
+   "效果": "在您领土中发生的战斗不会产生厌战情绪。生产现代、原子时代和信息时代支援单位时+100% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "阶级斗争"
+  },
+  "policy_finest_hour": {
+   "名": "光荣时刻",
+   "slug": "policy_finest_hour",
+   "槽位": "通配符政策",
+   "效果": "在本国领土中、或与本国领土相邻的地区作战时，所有单位 「strength」 战斗力+5。",
+   "被替代为": [],
+   "来源": "选举权"
+  },
+  "policy_new_deal": {
+   "名": "新政",
+   "slug": "policy_new_deal",
+   "槽位": "经济政策",
+   "效果": "拥有3个及以上特色区域的所有城市+4 住房 住房、+2 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "选举权"
+  },
+  "policy_economic_union": {
+   "名": "经济同盟",
+   "slug": "policy_economic_union",
+   "槽位": "经济政策",
+   "效果": "+100%商业中心和港口相邻加成。",
+   "被替代为": [],
+   "来源": "意识形态"
+  },
+  "policy_lightning_warfare": {
+   "名": "闪电战",
+   "slug": "policy_lightning_warfare",
+   "槽位": "军事政策",
+   "效果": "生产所有重型和轻型骑兵单位时+50% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "意识形态"
+  },
+  "policy_gunboat_diplomacy": {
+   "名": "炮舰外交",
+   "slug": "policy_gunboat_diplomacy",
+   "槽位": "外交政策",
+   "效果": "开放所有城邦的边境，影响力点数每回合+4，通过影响力点数可获得城邦 「envoy」 使者。",
+   "被替代为": [],
+   "来源": "意识形态"
+  },
+  "policy_five_year_plan": {
+   "名": "五年计划",
+   "slug": "policy_five_year_plan",
+   "槽位": "经济政策",
+   "效果": "+100%学院和工业区相邻加成。",
+   "被替代为": [],
+   "来源": "意识形态"
+  },
+  "policy_laissez_faire": {
+   "名": "不干涉主义",
+   "slug": "policy_laissez_faire",
+   "槽位": "伟人政策",
+   "效果": "每有一座银行，每回合的 「greatmerchant」 大商人点数便+2；每有一座证券交易所，每回合的 「greatmerchant」 大商人点数便+4。每有一座造船厂，每回合的 「greatadmiral」 海军统帅点数便+2；每有一座码头，每回合的 「greatadmiral」 海军统帅点数便+4。",
+   "被替代为": [],
+   "来源": "资本主义"
+  },
+  "policy_market_economy": {
+   "名": "市场经济",
+   "slug": "policy_market_economy",
+   "槽位": "经济政策",
+   "效果": "目的地已开发的每个奢侈品资源和战略资源为您的国际 「traderoute」 贸易路线+1 金币 金币，同时+2 文化值 文化值和+2 科技值 科技值。",
+   "被替代为": [],
+   "来源": "资本主义"
+  },
+  "policy_military_first": {
+   "名": "先军政策",
+   "slug": "policy_military_first",
+   "槽位": "军事政策",
+   "效果": "生产所有近战、抗骑兵和远程单位时+50% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "紧急部署"
+  },
+  "policy_after_action_reports": {
+   "名": "行动总结报告",
+   "slug": "policy_after_action_reports",
+   "槽位": "军事政策",
+   "效果": "所有单位的战斗经验值+25%。",
+   "被替代为": [],
+   "来源": "紧急部署"
+  },
+  "policy_cryptography": {
+   "名": "密码学",
+   "slug": "policy_cryptography",
+   "槽位": "外交政策",
+   "效果": "在您的领土内，敌方间谍等级降低2级。您的间谍等级在出击行动时增加1级。",
+   "被替代为": [],
+   "来源": "冷战"
+  },
+  "policy_international_waters": {
+   "名": "公海",
+   "slug": "policy_international_waters",
+   "槽位": "军事政策",
+   "效果": "生产所有海军单位时+100% 生产力 生产力，航空母舰除外。",
+   "被替代为": [],
+   "来源": "冷战"
+  },
+  "policy_containment": {
+   "名": "遏制",
+   "slug": "policy_containment",
+   "槽位": "外交政策",
+   "效果": "如果城邦的宗主国和您的政体不同，您向城邦派遣的每个 「envoy」 使者都被视为两个使者。",
+   "被替代为": [],
+   "来源": "冷战"
+  },
+  "policy_second_strike_capability": {
+   "名": "二次攻击能力",
+   "slug": "policy_second_strike_capability",
+   "槽位": "军事政策",
+   "效果": "核装置每回合的 金币 维护费降低50%。",
+   "被替代为": [],
+   "来源": "冷战"
+  },
+  "policy_satellite_broadcasts": {
+   "名": "卫星广播",
+   "slug": "policy_satellite_broadcasts",
+   "槽位": "经济政策",
+   "效果": "音乐 「greatwork_music」 巨作提供的 旅游业绩 旅游业绩+200%。",
+   "被替代为": [],
+   "来源": "太空竞赛"
+  },
+  "policy_integrated_space_cell": {
+   "名": "一体化空间机构",
+   "slug": "policy_integrated_space_cell",
+   "槽位": "军事政策",
+   "效果": "如果一座城市有一所军事学院或一座码头，则为太空竞赛项目+15% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "太空竞赛"
+  },
+  "policy_music_censorship": {
+   "名": "音乐审查制度",
+   "slug": "policy_music_censorship",
+   "槽位": "外交政策",
+   "效果": "来自其他文明的摇滚乐队无法进入您的领土。您拥有10点或以上 公民 人口的所有城市-1 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "太空竞赛"
+  },
+  "policy_heritage_tourism": {
+   "名": "遗产旅游",
+   "slug": "policy_heritage_tourism",
+   "槽位": "经济政策",
+   "效果": "「greatwork_landscape」 艺术巨作和 「greatwork_artifact」 文物+100% 旅游业绩 旅游业绩。",
+   "被替代为": [],
+   "来源": "文化遗产"
+  },
+  "policy_sports_media": {
+   "名": "体育传媒",
+   "slug": "policy_sports_media",
+   "槽位": "经济政策",
+   "效果": "+100%剧院广场区相邻加成，体育场+1 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "职业体育"
+  },
+  "policy_strategic_air_force": {
+   "名": "战略空军",
+   "slug": "policy_strategic_air_force",
+   "槽位": "军事政策",
+   "效果": "生产所有空中单位与航空母舰时+50% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "全球化"
+  },
+  "policy_ecommerce": {
+   "名": "电子商务",
+   "slug": "policy_ecommerce",
+   "槽位": "经济政策",
+   "效果": "所有 「traderoute」 贸易路线提供的 生产力 生产力+2、金币 金币+5。",
+   "被替代为": [],
+   "来源": "全球化"
+  },
+  "policy_international_space_agency": {
+   "名": "国际宇航局",
+   "slug": "policy_international_space_agency",
+   "槽位": "外交政策",
+   "效果": "作为宗主国时，每个下辖城邦将使您的 科技值 科技值+5%。",
+   "被替代为": [],
+   "来源": "全球化"
+  },
+  "policy_online_communities": {
+   "名": "在线社区",
+   "slug": "policy_online_communities",
+   "槽位": "经济政策",
+   "效果": "从与您有 「traderoute」 贸易路线的文明+50% 旅游业绩 旅游业绩。",
+   "被替代为": [],
+   "来源": "社交媒体"
+  },
+  "policy_collective_activism": {
+   "名": "集体行动主义",
+   "slug": "policy_collective_activism",
+   "槽位": "外交政策",
+   "效果": "作为宗主国时，每个下辖城邦将使您的 文化值 文化值+5%。",
+   "被替代为": [],
+   "来源": "社交媒体"
+  },
+  "policy_communications_office": {
+   "名": "联络处",
+   "slug": "policy_communications_office",
+   "槽位": "外交政策",
+   "效果": "「governor」 总督每拥有一次升级，其所在城市每回合的忠诚度便+1。",
+   "被替代为": [],
+   "来源": "社交媒体"
+  },
+  "policy_future_victory_science": {
+   "名": "航天承包商",
+   "slug": "policy_future_victory_science",
+   "槽位": "通配符政策",
+   "效果": "拥有宇航中心的城市每回合+3点 「resource_aluminum」 铝；同时+3点 「power」 电力。",
+   "被替代为": [],
+   "来源": "必要性远征"
+  },
+  "policy_future_counter_culture": {
+   "名": "太空旅游",
+   "slug": "policy_future_counter_culture",
+   "槽位": "通配符政策",
+   "效果": "其他文明对您的 旅游业绩 旅游业绩减少20%。",
+   "被替代为": [],
+   "来源": "必要性远征"
+  },
+  "policy_future_victory_diplomatic": {
+   "名": "外交资本",
+   "slug": "policy_future_victory_diplomatic",
+   "槽位": "通配符政策",
+   "效果": "每回合+4点 「favor」 外交支持。",
+   "被替代为": [],
+   "来源": "巧实力主义"
+  },
+  "policy_future_counter_domination": {
+   "名": "全球联合",
+   "slug": "policy_future_counter_domination",
+   "槽位": "通配符政策",
+   "效果": "位于友方领土中的单位+7 「strength」 战斗力。",
+   "被替代为": [],
+   "来源": "巧实力主义"
+  },
+  "policy_future_victory_culture": {
+   "名": "韩流",
+   "slug": "policy_future_victory_culture",
+   "槽位": "通配符政策",
+   "效果": "您的摇滚乐队可以选择任何可用升级。",
+   "被替代为": [],
+   "来源": "文化霸权"
+  },
+  "policy_future_counter_science": {
+   "名": "非国家行为者",
+   "slug": "policy_future_counter_science",
+   "槽位": "通配符政策",
+   "效果": "您的间谍可以选择任何可用升级。",
+   "被替代为": [],
+   "来源": "文化霸权"
+  },
+  "policy_future_victory_domination": {
+   "名": "综合攻击后勤保障",
+   "slug": "policy_future_victory_domination",
+   "槽位": "通配符政策",
+   "效果": "如果在敌方领土开始回合，则移动力+1。生产末日机甲时 生产力 生产力+50%。",
+   "被替代为": [],
+   "来源": "信息战"
+  },
+  "policy_future_counter_diplomatic": {
+   "名": "煽动人心",
+   "slug": "policy_future_counter_diplomatic",
+   "槽位": "通配符政策",
+   "效果": "在世界议会中降低另一文明的外交胜利点数后，可取回所花费 「favor」 外交支持的50%。每回合+1 「favor」 外交支持。",
+   "被替代为": [],
+   "来源": "信息战"
+  },
+  "policy_exodus_of_the_evangelists": {
+   "名": "布道者的远行",
+   "slug": "policy_exodus_of_the_evangelists",
+   "槽位": "黄金时代政策",
+   "效果": "所有宗教单位+2 「movement」 移动力。此外，新生产单位的使用次数+2。每回合产生的 「greatprophet」 大预言家点数+4。",
+   "被替代为": [],
+   "来源": "最大时代：文艺复兴时期"
+  },
+  "policy_heartbeat_of_steam": {
+   "名": "滚滚蒸汽",
+   "slug": "policy_heartbeat_of_steam",
+   "槽位": "黄金时代政策",
+   "效果": "建造工业时代之后的奇观时+10% 生产力 生产力。学院区域的 科技值 科技值相邻加成也能提供 生产力 生产力。",
+   "被替代为": [],
+   "来源": "最大时代：原子能时代"
+  },
+  "policy_reform_the_coinage": {
+   "名": "货币改革",
+   "slug": "policy_reform_the_coinage",
+   "槽位": "黄金时代政策",
+   "效果": "您的商人无法被掠夺。外国城市中每拥有一个特色区域，国际 「traderoute」 贸易路线提供的 金币 金币则+3。",
+   "被替代为": [],
+   "来源": "最大时代：现代"
+  },
+  "policy_military_industrial_complex": {
+   "名": "军工复合体",
+   "slug": "policy_military_industrial_complex",
+   "槽位": "黄金时代政策",
+   "效果": "所有改良后的铝、石油和铀资源每回合额外产出2点。所有战斗单位+5 「strength」 战斗力。若单位拥有远程攻击能力，则+1射程。",
+   "被替代为": [],
+   "来源": "最大时代：未来时代"
+  },
+  "policy_praetorian_guard": {
+   "名": "罗马禁卫军",
+   "slug": "policy_praetorian_guard",
+   "槽位": "黄金时代政策",
+   "效果": "受伤单位每回合回复的生命值+10。建造军营区域和建筑时+2 生产力 生产力。",
+   "被替代为": [],
+   "来源": "最大时代：文艺复兴时期"
+  },
+  "policy_mandala_state": {
+   "名": "曼荼罗体系",
+   "slug": "policy_mandala_state",
+   "槽位": "黄金时代政策",
+   "效果": "每拥有1座奇观，则+4 文化值 文化值。城市中的每座奇观使9单元格内的外国城市每回合损失2点忠诚度。",
+   "被替代为": [],
+   "来源": "最大时代：中世纪"
+  },
+  "policy_sky_and_stars": {
+   "名": "漫天繁星",
+   "slug": "policy_sky_and_stars",
+   "槽位": "黄金时代政策",
+   "效果": "建造宇航中心和航空港区域时+30% 生产力 生产力。拥有宇航中心或航空港的城市+15% 科技值 科技值和 生产力 生产力。",
+   "被替代为": [],
+   "来源": "最大时代：未来时代"
+  },
+  "policy_to_arms": {
+   "名": "全民皆兵",
+   "slug": "policy_to_arms",
+   "槽位": "黄金时代政策",
+   "效果": "所有单位获得的经验值+50%；生产军事单位时+15% 生产力 生产力。",
+   "被替代为": [],
+   "来源": "最大时代：原子能时代"
+  },
+  "policy_popular_front": {
+   "名": "人民阵线",
+   "slug": "policy_popular_front",
+   "槽位": "黄金时代政策",
+   "效果": "来自城邦宗主国和同盟等级的外交支持+100%。通往城邦的贸易路线的所有产出+4。",
+   "被替代为": [],
+   "来源": "最大时代：未来时代"
+  },
+  "policy_sakdina": {
+   "名": "食田制度",
+   "slug": "policy_sakdina",
+   "槽位": "黄金时代政策",
+   "效果": "项目进行时，每位公民将为其所在城市+0.5点忠诚度。项目完成时，该项目区域每拥有1座建筑，便额外+10% 「greatperson」 伟人点数。",
+   "被替代为": [],
+   "来源": "最大时代：现代"
+  },
+  "policy_soldarity": {
+   "名": "团结一致",
+   "slug": "policy_soldarity",
+   "槽位": "黄金时代政策",
+   "效果": "所有 「governor」 总督额外释放2点外国忠诚度压力。所有拥有总督的城市+25% 金币 金币、+25% 信仰值 信仰值。",
+   "被替代为": [],
+   "来源": "最大时代：未来时代"
+  },
+  "policy_culture_industry": {
+   "名": "文化产业",
+   "slug": "policy_culture_industry",
+   "槽位": "黄金时代政策",
+   "效果": "城市每拥有1处特色区域，则+1 文化值 文化值。建造非特色区域时+25% 生产力 生产力。可使用 信仰值 信仰值购买娱乐设施和水上乐园区域建筑。",
+   "被替代为": [],
+   "来源": "最大时代：现代"
+  },
+  "policy_monumentality": {
+   "名": "雄伟壮丽",
+   "slug": "policy_monumentality",
+   "槽位": "黄金时代政策",
+   "效果": "所有建造者和开拓者+2 「movement」 移动力。可以用 信仰值 信仰值购买平民单位。用 信仰值 信仰值和 金币 黄金购买建造者的费用降低30%。",
+   "被替代为": [],
+   "来源": "最大时代：文艺复兴时期"
+  },
+  "policy_wish_you_were_here": {
+   "名": "愿你在此",
+   "slug": "policy_wish_you_were_here",
+   "槽位": "黄金时代政策",
+   "效果": "所有国家公园提供的 旅游业绩 旅游业绩+100%；世界奇观提供的 旅游业绩 旅游业绩+50%。",
+   "被替代为": [],
+   "来源": "最大时代：未来时代"
+  },
+  "policy_free_enquiry": {
+   "名": "自由探索",
+   "slug": "policy_free_enquiry",
+   "槽位": "黄金时代政策",
+   "效果": "商业中心和港口区域的 金币 金币也提供 科技值 科技值。学院区域提供等于其 科技值 科技值加成的 金币 金币。",
+   "被替代为": [],
+   "来源": "最大时代：中世纪"
+  },
+  "policy_samoderzhaviye": {
+   "名": "帝王专制",
+   "slug": "policy_samoderzhaviye",
+   "槽位": "黑暗时代政策",
+   "效果": "「capital」 首都+50% 生产力 生产力。 减益：所有 「governor」 总督都会遭到陷害，且无法调职。",
+   "被替代为": [],
+   "来源": "最小时代：文艺复兴时期"
+  },
+  "policy_isolationism": {
+   "名": "孤立主义",
+   "slug": "policy_isolationism",
+   "槽位": "黑暗时代政策",
+   "效果": "国内贸易路线提供+3 食物 食物、+3 生产力 生产力、+3 金币 金币。 减益：无法生产或购买开拓者，也无法建立新城市。",
+   "被替代为": [],
+   "来源": "最小时代：古典时期"
+  },
+  "policy_collectivism": {
+   "名": "集体主义",
+   "slug": "policy_collectivism",
+   "槽位": "黑暗时代政策",
+   "效果": "农场+1 生产力 生产力。所有城市+2 住房 住房。工业区提供等同于其相邻加成的 食物 食物。 减益：伟人点数的获取速度减缓50%。",
+   "被替代为": [],
+   "来源": "最小时代：现代"
+  },
+  "policy_despotic_paternalism": {
+   "名": "家长作风",
+   "slug": "policy_despotic_paternalism",
+   "槽位": "黑暗时代政策",
+   "效果": "拥有 「governor」 总督的城市每回合忠诚度+4。 减益：没有就职 「governor」 总督的城市-15% 科技值 科技值、-15% 文化值 文化值。",
+   "被替代为": [],
+   "来源": "最小时代：工业时代"
+  },
+  "policy_elite_forces": {
+   "名": "精兵政策",
+   "slug": "policy_elite_forces",
+   "槽位": "黑暗时代政策",
+   "效果": "所有单位的战斗经验值+100%。 减益：每个战斗和间谍单位的维护费用+1 金币 金币。",
+   "被替代为": [],
+   "来源": "最小时代：古典时期"
+  },
+  "policy_robber_barons": {
+   "名": "敛财大亨",
+   "slug": "policy_robber_barons",
+   "槽位": "黑暗时代政策",
+   "效果": "拥有银行或造船厂的城市+50% 金币 金币、+25% 生产力 生产力。 减益：所有城市-2 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "最小时代：工业时代"
+  },
+  "policy_disinformation_campaign": {
+   "名": "抹黑行动",
+   "slug": "policy_disinformation_campaign",
+   "槽位": "黑暗时代政策",
+   "效果": "每拥有1个广播中心，每回合获得的 「favor」 外交支持便+3。 减益：所有城市中的 科技值 科技值和 文化值 文化值-10%。",
+   "被替代为": [],
+   "来源": "最小时代：信息时代"
+  },
+  "policy_decentralization": {
+   "名": "去中心化",
+   "slug": "policy_decentralization",
+   "槽位": "黑暗时代政策",
+   "效果": "拥有6点或更少 公民 人口的城市每回合忠诚度+4。 减益：公民 人口超过6点的城市-15% 金币 金币。",
+   "被替代为": [],
+   "来源": "最小时代：古典时期"
+  },
+  "policy_flower_power": {
+   "名": "权力归花儿",
+   "slug": "policy_flower_power",
+   "槽位": "黑暗时代政策",
+   "效果": "在当前未交战的文明中举办音乐会获得的 旅游业绩 旅游业绩+100%。 减益：生产摇滚乐队之外的所有单位时生产力-100%、购买时则费用+100%。",
+   "被替代为": [],
+   "来源": "最小时代：原子能时代"
+  },
+  "policy_soft_targets": {
+   "名": "软目标",
+   "slug": "policy_soft_targets",
+   "槽位": "黑暗时代政策",
+   "效果": "进攻城市和区域时+10 「strength」 战斗力。 减益：与单位作战时-3 「strength」 战斗力。",
+   "被替代为": [],
+   "来源": "最小时代：工业时代"
+  },
+  "policy_cyber_warfare": {
+   "名": "网络战",
+   "slug": "policy_cyber_warfare",
+   "槽位": "黑暗时代政策",
+   "效果": "信息和未来时代的单位+10 「strength」 战斗力。 减益：对您的 「stat_grievance」 不满不会下降。",
+   "被替代为": [],
+   "来源": "最小时代：信息时代"
+  },
+  "policy_rogue_state": {
+   "名": "无赖国家",
+   "slug": "policy_rogue_state",
+   "槽位": "黑暗时代政策",
+   "效果": "核计划项目和核装置的 生产力 生产力+50%。 但无法通过影响力获得新的 「envoy」 使者。",
+   "被替代为": [],
+   "来源": "最小时代：原子能时代"
+  },
+  "policy_monasticism": {
+   "名": "修行制度",
+   "slug": "policy_monasticism",
+   "槽位": "黑暗时代政策",
+   "效果": "拥有圣地的城市 科技值 科技值+75%。 减益：没有圣地的城市 文化值 文化值-25%。",
+   "被替代为": [],
+   "来源": "最小时代：古典时期"
+  },
+  "policy_automated_workforce": {
+   "名": "自动化劳动力",
+   "slug": "policy_automated_workforce",
+   "槽位": "黑暗时代政策",
+   "效果": "进行城市项目时，您城市的 生产力 生产力+20%。 减益：城市每回合-1 宜居度 宜居度、-5忠诚度。",
+   "被替代为": [],
+   "来源": "最小时代：信息时代"
+  },
+  "policy_inquisition": {
+   "名": "宗教审讯",
+   "slug": "policy_inquisition",
+   "槽位": "黑暗时代政策",
+   "效果": "消耗1次使徒使用次数开始宗教审讯。友方领土中的所有宗教单位+15 「religion」 宗教战斗力。 减益：所有城市的 科技值 科技值-15%。",
+   "被替代为": [],
+   "来源": "最小时代：古典时期"
+  },
+  "policy_gov_fascism": {
+   "名": "法西斯传承",
+   "slug": "policy_gov_fascism",
+   "槽位": "通配符政策",
+   "效果": "所有单位+5 「strength」 战斗力。厌战情绪降低15%。",
+   "被替代为": [],
+   "来源": "极权主义",
+   "注": "政体「法西斯主义」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_communism": {
+   "名": "共产传承",
+   "slug": "policy_gov_communism",
+   "槽位": "通配符政策",
+   "效果": "拥有 「governor」 总督的城市中每位 公民 公民将提供0.6点 生产力 生产力。",
+   "被替代为": [],
+   "来源": "阶级斗争",
+   "注": "政体「共产主义」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_classical_republic": {
+   "名": "共和传承",
+   "slug": "policy_gov_classical_republic",
+   "槽位": "通配符政策",
+   "效果": "拥有区域的所有城市+1 住房 住房、+1 宜居度 宜居度。",
+   "被替代为": [],
+   "来源": "政治哲学",
+   "注": "政体「古典共和」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_oligarchy": {
+   "名": "寡头传承",
+   "slug": "policy_gov_oligarchy",
+   "槽位": "通配符政策",
+   "效果": "所有陆地近战、抗骑兵和海军近战类单位 「strength」 战斗力+4。",
+   "被替代为": [],
+   "来源": "政治哲学",
+   "注": "政体「寡头政体」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_monarchy": {
+   "名": "君主传承",
+   "slug": "policy_gov_monarchy",
+   "槽位": "通配符政策",
+   "效果": "每个等级的城墙+1 住房 住房。",
+   "被替代为": [],
+   "来源": "王权神授",
+   "注": "政体「君主制」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_democracy": {
+   "名": "民主传承",
+   "slug": "policy_gov_democracy",
+   "槽位": "通配符政策",
+   "效果": "您通往盟友或宗主国城市的 「traderoute」 贸易路线为双边城市+4 食物 食物、+4 生产力 生产力。所有盟友的同盟点数每回合额外增加0.25点。",
+   "被替代为": [],
+   "来源": "选举权",
+   "注": "政体「民主主义」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_theocracy": {
+   "名": "神权传承",
+   "slug": "policy_gov_theocracy",
+   "槽位": "通配符政策",
+   "效果": "神学战争中+5 「religion」 宗教战斗力。 「governor」 总督就职的城市中每位 公民 公民将+0.5点 信仰值 信仰值。",
+   "被替代为": [],
+   "来源": "归正会",
+   "注": "政体「神权政体」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_merchant_republic": {
+   "名": "重商传承",
+   "slug": "policy_gov_merchant_republic",
+   "槽位": "通配符政策",
+   "效果": "所有 「governor」 总督就职城市产出的 金币 金币+10%。",
+   "被替代为": [],
+   "来源": "探索",
+   "注": "政体「商人共和国」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  },
+  "policy_gov_autocracy": {
+   "名": "专制传承",
+   "slug": "policy_gov_autocracy",
+   "槽位": "通配符政策",
+   "效果": "城市中每有一座市政广场建筑、外交区建筑和宫殿，所有产出便+1。",
+   "被替代为": [],
+   "来源": "政治哲学",
+   "注": "政体「独裁统治」的传承卡：内容即该政体内在加成；在任该政体时不能放入"
+  }
+ },
+ "governments": {
+  "government_autocracy": {
+   "名": "独裁统治",
+   "slug": "government_autocracy",
+   "槽位": [
+    "1个军事槽位",
+    "1个经济槽位",
+    "1个外交槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得1点 「favor」 外交支持。"
+   ],
+   "内在加成": "城市中每有一座市政广场建筑、外交区建筑和宫殿，所有产出便+1。",
+   "第二加成": "建造奇观时+10%生产力。",
+   "独家政策": [],
+   "来源": "政治哲学"
+  },
+  "government_oligarchy": {
+   "名": "寡头政体",
+   "slug": "government_oligarchy",
+   "槽位": [
+    "2个军事槽位",
+    "1个经济槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得1点 「favor」 外交支持。"
+   ],
+   "内在加成": "所有陆地近战、抗骑兵和海军近战类单位 「strength」 战斗力+4。",
+   "第二加成": "+20%单位经验值。",
+   "独家政策": [],
+   "来源": "政治哲学"
+  },
+  "government_classical_republic": {
+   "名": "古典共和",
+   "slug": "government_classical_republic",
+   "槽位": [
+    "2个经济槽位",
+    "1个外交槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得1点 「favor」 外交支持。"
+   ],
+   "内在加成": "拥有区域的所有城市+1 住房 住房、+1 宜居度 宜居度。",
+   "第二加成": "+15%伟人点数。",
+   "独家政策": [],
+   "来源": "政治哲学"
+  },
+  "government_monarchy": {
+   "名": "君主制",
+   "slug": "government_monarchy",
+   "槽位": [
+    "2个军事槽位",
+    "1个经济槽位",
+    "1个外交槽位",
+    "2个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得2点 「favor」 外交支持。"
+   ],
+   "内在加成": "每个等级的城墙+1 住房 住房。",
+   "第二加成": "+50%影响力点数。",
+   "独家政策": [],
+   "来源": "王权神授"
+  },
+  "government_theocracy": {
+   "名": "神权政体",
+   "slug": "government_theocracy",
+   "槽位": [
+    "2个军事槽位",
+    "2个经济槽位",
+    "1个外交槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得2点 「favor」 外交支持。"
+   ],
+   "内在加成": "神学战争中+5 「religion」 宗教战斗力。 「governor」 总督就职的城市中每位 公民 公民将+0.5点 信仰值 信仰值。",
+   "第二加成": "使用 信仰值 信仰值购买可享受15%折扣。",
+   "独家政策": [],
+   "来源": "归正会"
+  },
+  "government_merchant_republic": {
+   "名": "商人共和国",
+   "slug": "government_merchant_republic",
+   "槽位": [
+    "1个军事槽位",
+    "2个经济槽位",
+    "2个外交槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得2点 「favor」 外交支持。"
+   ],
+   "内在加成": "所有 「governor」 总督就职城市产出的 金币 金币+10%。",
+   "第二加成": "建造区域时+15%生产力。",
+   "独家政策": [],
+   "来源": "探索"
+  },
+  "government_fascism": {
+   "名": "法西斯主义",
+   "slug": "government_fascism",
+   "槽位": [
+    "4个军事槽位",
+    "1个经济槽位",
+    "1个外交槽位",
+    "2个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得3点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "所有单位+5 「strength」 战斗力。厌战情绪降低15%。",
+   "第二加成": "生产单位时+50%生产力。",
+   "独家政策": [
+    "第三选择",
+    "军事管制"
+   ],
+   "来源": "极权主义"
+  },
+  "government_communism": {
+   "名": "共产主义",
+   "slug": "government_communism",
+   "槽位": [
+    "3个军事槽位",
+    "3个经济槽位",
+    "1个外交槽位",
+    "1个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得3点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "拥有 「governor」 总督的城市中每位 公民 公民将提供0.6点 生产力 生产力。",
+   "第二加成": "+10% 科技值 科技值。",
+   "独家政策": [
+    "集体化",
+    "保卫祖国"
+   ],
+   "来源": "阶级斗争"
+  },
+  "government_democracy": {
+   "名": "民主主义",
+   "slug": "government_democracy",
+   "槽位": [
+    "1个军事槽位",
+    "3个经济槽位",
+    "2个外交槽位",
+    "2个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得3点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "您通往盟友或宗主国城市的 「traderoute」 贸易路线为双边城市+4 食物 食物、+4 生产力 生产力。所有盟友的同盟点数每回合额外增加0.25点。",
+   "第二加成": "使用 金币 金币购买时费用-25%。",
+   "独家政策": [
+    "光荣时刻",
+    "新政"
+   ],
+   "来源": "选举权"
+  },
+  "government_digital_democracy": {
+   "名": "数字化民主",
+   "slug": "government_digital_democracy",
+   "槽位": [
+    "1个军事槽位",
+    "1个经济槽位",
+    "3个外交槽位",
+    "5个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得4点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "所有城市+2 宜居度 宜居度，每个特色区域+2 文化值 文化值。",
+   "第二加成": "所有单位-3 「strength」 战斗力。",
+   "独家政策": [],
+   "来源": "分散式主权"
+  },
+  "government_corporate_libertarianism": {
+   "名": "团体自由意志主义",
+   "slug": "government_corporate_libertarianism",
+   "槽位": [
+    "3个军事槽位",
+    "1个经济槽位",
+    "1个外交槽位",
+    "5个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得4点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "商业中心与军营向城市提供+10% 生产力 生产力；改良设施产出的资源每回合+1。",
+   "第二加成": "-10% 科技值 科技值。",
+   "独家政策": [],
+   "来源": "政治冒险"
+  },
+  "government_synthetic_technocracy": {
+   "名": "合成专家统治",
+   "slug": "government_synthetic_technocracy",
+   "槽位": [
+    "1个军事槽位",
+    "3个经济槽位",
+    "1个外交槽位",
+    "5个通配符槽位"
+   ],
+   "其他": [
+    "每 「turn」 回合获得4点 「favor」 外交支持。",
+    "对其他政体文明的-20点外交修正值。"
+   ],
+   "内在加成": "所有城市+3点 「power」 电力；建造所有城市项目时 生产力 生产力+30%。",
+   "第二加成": "-10% 旅游业绩 旅游业绩。",
+   "独家政策": [],
+   "来源": "最优化命令"
+  },
+  "government_chiefdom": {
+   "名": "酋邦",
+   "slug": "government_chiefdom",
+   "槽位": [
+    "1个军事槽位",
+    "1个经济槽位"
+   ],
+   "其他": [],
+   "内在加成": "无加成。",
+   "第二加成": "没有加成。",
+   "独家政策": [],
+   "来源": "法典"
+  }
+ }
+}
