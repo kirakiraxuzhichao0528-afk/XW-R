@@ -1582,6 +1582,16 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	// --- 建筑 ---
 	Total += Districts.GetCityBuildingYields(City);
 
+	// --- 建筑：忠诚度满时的额外文化（2026-09-26，旧日方尖碑 +1）---
+	if (const FCity* CityData = Cities.Find(City))
+	{
+		if (CityData->Loyalty >= LoyaltyParams.MaxLoyalty - KINDA_SMALL_NUMBER)
+		{
+			Total.Values[(int32)EYieldType::Culture] +=
+				Districts.GetCityBuildingCultureAtFullLoyalty(City);
+		}
+	}
+
 	// --- ⭐⭐ 别的城投射过来的产出（BD-1-3）---
 	//
 	//   ⚠️ 与上一行**是两件事**：那一行只算本城的楼，这一行扫全图找
@@ -2538,8 +2548,8 @@ void FXWWorld::TickTreasuries()
 			//   > 「点神性从神那里扣，**现在就用这个设定，不要等 M6.7**。」
 			//
 			//   ⚠️⚠️ 这一条把神性从「每回合凭空长出来」变成了**有限资源**。
-			//      ⭐ 神性回廊的定位本来就写着：
-			//         「信仰（人→神）→ 神性回廊 → 神性（神→人）」——
+			//      ⭐ 神性的定位本来就写着（原话出自已删的神性回廊，2026-09-26 删）：
+			//         「信仰（人→神）→ 神性（神→人）」——
 			//         ⭐ 它是一台**转换装置**，不是产出装置。
 			//
 			//   ⭐ 三个后果（用户已确认全部成立）：
@@ -2770,28 +2780,16 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			continue;
 		}
 
-		// ⭐⭐ 神权政治：**同样的信仰在神学树上推得更远**（2026-09-11）。
-		//
-		// ⚠️ 文明6 的原文是「用信仰购买便宜 15%」—— ⭐ 而本作的信仰购买不可达，
-		//    信仰**唯一的出口就是这条燃料**，所以「信仰更经花」落在这里。
-		//
-		// ⚠️⚠️ 放大的是**投进树里的量**，⭐ 而国库扣的是**没放大前**的那一份 ——
-		//    倍率要是同时作用在两侧，就成了"白送信仰"，那是另一回事。
-		const float Multiplier = 1.0f + 0.01f * XWPolicy::SumEffect(
-			Civ->Policies, EPolicyEffectType::TheologyFuelPercent);
-
 		FName Completed;
 		const float Spent = XWProgress::InvestFuel(
-			Tree, Fuel * Multiplier, Civ->Progress, Trees, ProgressParams, Completed,
+			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed,
 			GetWorldEra());
 
 		// 存储型燃料要真的从国库扣掉
 		if (IsTreeFuelStored(Tree) && Spent > 0.0f)
 		{
 			Civ = Entities.FindCivilization(CivHandle);
-			// ⚠️ 除回倍率 —— ⭐ 树只吃掉一部分时，真正花掉的信仰也只有那一部分
-			Civ->Treasury.Values[(int32)GetTreeFuel(Tree)] -=
-				Spent / FMath::Max(KINDA_SMALL_NUMBER, Multiplier);
+			Civ->Treasury.Values[(int32)GetTreeFuel(Tree)] -= Spent;
 		}
 
 		if (!Completed.IsNone())

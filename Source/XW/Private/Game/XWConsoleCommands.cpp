@@ -364,13 +364,14 @@ void RunSimulation(const TArray<FString>& Args)
 				//      光看总值**分不出"压力源生效了"和"压力源没接上"**。
 				const FLoyaltyBreakdown Pressure = XWLoyalty::Compute(CityHandle, World);
 				CityText += FString::Printf(
-					TEXT("(忠诚 %.0f %s｜公民%+.1f 安宁%+.0f 城主%+.0f 信仰%+.0f)"),
+					TEXT("(忠诚 %.0f %s｜公民%+.1f 安宁%+.0f 城主%+.0f 信仰%+.0f 建筑%+.0f)"),
 					City->Loyalty,
 					GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty)),
 					Pressure.Contributions[(int32)ELoyaltyPressure::CitizenPressure],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Serenity],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Governor],
-					Pressure.Contributions[(int32)ELoyaltyPressure::FaithBalance]);
+					Pressure.Contributions[(int32)ELoyaltyPressure::FaithBalance],
+					Pressure.Contributions[(int32)ELoyaltyPressure::Buildings]);
 			}
 
 			// ⭐ 政体读数（H-99）—— ⚠️ 无冠 = 还不能建新城

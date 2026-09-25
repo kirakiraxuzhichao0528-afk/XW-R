@@ -18,6 +18,7 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	case ELoyaltyPressure::Serenity:        return TEXT("安宁度");
 	case ELoyaltyPressure::Governor:        return TEXT("城主");
 	case ELoyaltyPressure::FaithBalance:    return TEXT("信仰平衡");
+	case ELoyaltyPressure::Buildings:       return TEXT("建筑");
 	default:                                return TEXT("未知压力源");
 	}
 }
@@ -232,6 +233,10 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 			Out.Contributions[(int32)ELoyaltyPressure::FaithBalance] = Value;
 		}
 	}
+
+	// --- 建筑（2026-09-26）：旧日方尖碑每回合 +1 ---
+	Out.Contributions[(int32)ELoyaltyPressure::Buildings] =
+		World.GetDistricts().GetCityBuildingLoyalty(CityHandle);
 
 	return Out;
 }

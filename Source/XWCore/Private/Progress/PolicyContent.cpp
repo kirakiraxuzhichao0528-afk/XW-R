@@ -108,14 +108,13 @@ const TArray<FGovernmentDef>& GetGovernments()
 			Set.Add(MoveTemp(Gov));
 		}
 
-		// --- ⭐ 神权政治：投进神学树的信仰多推 15% ---
+		// --- 神权政治 ---
 		//
-		// 文明6 的效果是「用信仰购买便宜 15%」。⚠️ 本作的信仰购买那条路不可达，
-		// ⭐ 而信仰**唯一的出口是神学树的燃料** —— 所以「信仰更经花」落在那里。
+		// ⚠️ 2026-09-26：「神学燃料 +15%」随神学树一起删（非凡树改吃神性）。
+		//    政体本身已定删除，随政体新框架在 ER-6-4 一起删。
 		{
 			FGovernmentDef Gov = MakeGov(TEXT("Gov.Theocracy"), TEXT("神权政治"),
-				2, 2, 1, 1, TEXT("投进神学树的信仰多推 15%"));
-			Gov.Effects.Add({ EPolicyEffectType::TheologyFuelPercent, 15.0f });
+				2, 2, 1, 1, TEXT("无效果（待删）"));
 			Set.Add(MoveTemp(Gov));
 		}
 
@@ -186,19 +185,8 @@ const TArray<FPolicyCardDef>& GetPolicyCards()
 			Set.Add(MoveTemp(Card));
 		}
 
-		// --- ⭐ 神学信条（本作独有，⏳ 全部占位） ---
-		//
-		// ⚠️ 这四张的名字与效果都是**我拟的占位**，不是文明6 的东西 ——
-		//    ⭐ 与世俗那六张的性质不同（那六张是文明6 真数据且真生效），
-		//    ⏳ 这四张需要单独过一次内容设计，⚠️ 目前**效果为空、不生效**。
-		Set.Add(MakeCard(TEXT("Creed.SilentVigil"), TEXT("静默守夜"), ES::Theology,
-			TEXT("⏳ 失控单位的理性恢复速度 +?")));
-		Set.Add(MakeCard(TEXT("Creed.CrystalOffering"), TEXT("结晶供奉"), ES::Theology,
-			TEXT("⏳ 安抚物产出 +?")));
-		Set.Add(MakeCard(TEXT("Creed.Devotion"), TEXT("献身"), ES::Theology,
-			TEXT("⏳ 城市神性载量 +?")));
-		Set.Add(MakeCard(TEXT("Creed.SealedLips"), TEXT("缄口令"), ES::Theology,
-			TEXT("⏳ 神性外泄的波及半径 −?")));
+		// ⚠️ 2026-09-26：神学槽的四张占位信条（静默守夜 · 结晶供奉 · 献身 · 缄口令）
+		//    随神学树删除；效果本来就为空。去向见 H-136。
 
 		return Set;
 	}();

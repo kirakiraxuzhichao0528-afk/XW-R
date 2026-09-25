@@ -84,52 +84,14 @@ TArrayView<const FAdjacencyRule> GetRules(EDistrictType Type)
 			{ ES::AnyDistrict,   EY::Faith, 1.0f, 2 },
 		};
 
-		// --- 商业中心 ---
-		// ⚠️ 河流在文明6 里是**相邻加成**，不是放置要求。
-		//    早先我把它做成了「必须临河」的硬性条件，那是编的。
-		Out[(int32)EDistrictType::CommercialHub] = {
-			{ ES::River,         EY::Gold, 2.0f, 1 },
-			{ ES::HarborDistrict,EY::Gold, 2.0f, 1 },
-			{ ES::AnyDistrict,   EY::Gold, 1.0f, 2 },
-		};
-
-		// --- 港口 ---
-		Out[(int32)EDistrictType::Harbor] = {
-			{ ES::SeaResource,        EY::Gold, 1.0f, 1 },      // ⏳
-			{ ES::CityCenterDistrict, EY::Gold, 2.0f, 1 },
-			{ ES::AnyDistrict,        EY::Gold, 1.0f, 2 },
-		};
-
-		// --- 工业区 ---
-		Out[(int32)EDistrictType::IndustrialZone] = {
-			{ ES::MineOrQuarry,                EY::Production, 1.0f, 2 },
-			{ ES::AnyDistrict,                 EY::Production, 1.0f, 2 },
-			{ ES::WaterInfrastructureDistrict, EY::Production, 1.0f, 1 },
-		};
-
-		// --- 剧院广场 ---
-		Out[(int32)EDistrictType::TheaterSquare] = {
-			{ ES::Wonder,      EY::Culture, 1.0f, 1 },          // ⏳
-			{ ES::AnyDistrict, EY::Culture, 1.0f, 2 },
-		};
-
-		// --- 军营 ---
+		// --- 英灵场（原军营）---
 		Out[(int32)EDistrictType::Encampment] = {
 			{ ES::AnyDistrict, EY::Production, 1.0f, 2 },
 		};
 
-		// --- ⭐ 神性回廊：⏳ 相邻加成待设计（2026-08-31 用户定：先标占位） ---
-		//
-		//     待定的问题：
-		//       · 神迹轨区域之间要不要互相加成？若要，会与「神迹越多越不稳」
-		//         形成「堆得越强越危险」的张力
-		//       · 相邻源该是什么？山脉？神性地标？其他神迹设施？
-		//       · 加成要不要产出**神性**而不是常规产出？
-		//
-		//     在定下来之前这里留空 —— 空表比一张编出来的表诚实。
-
-		// --- 娱乐中心 / 水上乐园 / 自然保护区 / 水渠 / 邻里 /
-		//     运河 / 堤坝 / 政府广场 / 机场 / 太空港：文明6 里都没有相邻加成 ---
+		// ⚠️ 2026-09-26：商业中心、港口、工业区、剧院广场、神性回廊随区域清场删除；
+		//    做到那些时代时按星位图重加（相邻来源的词表 EAdjacencySource 保留）。
+		// --- 保护区 / 政府广场：文明6 里没有相邻加成 ---
 
 		return Out;
 	}();
@@ -224,16 +186,10 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 			case EAdjacencySource::CityCenterDistrict:
 				if (Neighbour->Type == EDistrictType::CityCenter) { ++Count; }
 				break;
+			// ⚠️ 2026-09-26：港口、水渠 / 堤坝 / 运河这几种区域已删，
+			//    HarborDistrict / WaterInfrastructureDistrict 暂时数不到任何东西。
 			case EAdjacencySource::HarborDistrict:
-				if (Neighbour->Type == EDistrictType::Harbor) { ++Count; }
-				break;
 			case EAdjacencySource::WaterInfrastructureDistrict:
-				if (Neighbour->Type == EDistrictType::Aqueduct
-					|| Neighbour->Type == EDistrictType::Dam
-					|| Neighbour->Type == EDistrictType::Canal)
-				{
-					++Count;
-				}
 				break;
 			default:
 				break;

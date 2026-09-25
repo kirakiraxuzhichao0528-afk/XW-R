@@ -41,16 +41,11 @@ static int32 DistrictAppealDelta(EDistrictType Type, const FAppealParams& Params
 	switch (Type)
 	{
 	// ⚠️ 采掘与军事设施拉低魅力（文明6 真规则）
-	case EDistrictType::IndustrialZone:
 	case EDistrictType::Encampment:
-	case EDistrictType::Aerodrome:
-	case EDistrictType::Spaceport:
 		return Params.UglyDistrictPenalty;
 
 	// ⭐ 文化与信仰设施抬高魅力
 	case EDistrictType::HolySite:
-	case EDistrictType::TheaterSquare:
-	case EDistrictType::EntertainmentComplex:
 	case EDistrictType::Preserve:
 		return Params.PleasantDistrictBonus;
 

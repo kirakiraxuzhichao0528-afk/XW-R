@@ -112,9 +112,6 @@ enum class EPolicyEffectType : uint8
 	/** ⭐ 有驻军的城市每回合 +N 忠诚度 */
 	GarrisonLoyalty,
 
-	/** ⭐ 投进神学树的信仰多推 N%（神权政治：信仰更经花） */
-	TheologyFuelPercent,
-
 	Num
 };
 

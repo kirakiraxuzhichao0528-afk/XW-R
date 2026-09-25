@@ -96,6 +96,9 @@ enum class ELoyaltyPressure : uint8
 	 */
 	FaithBalance,
 
+	/** 建筑给的忠诚度（2026-09-26，旧日方尖碑 +1 / 回合） */
+	Buildings,
+
 	Num
 };
 

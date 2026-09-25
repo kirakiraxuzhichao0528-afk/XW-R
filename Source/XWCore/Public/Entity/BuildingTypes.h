@@ -154,6 +154,16 @@ struct FBuildingDef
 	 * ⏳ 具体给多少等 **B5 批次**核定，本步骤只把机制接通。
 	 */
 	float Serenity = 0.0f;
+	/**
+	 * 这栋楼给**本城**每回合多少忠诚度（2026-09-26，旧日方尖碑 +1）。
+	 * 文明6 纪念碑的「忠诚度 +1」；走 `ELoyaltyPressure::Buildings`。
+	 */
+	float LoyaltyPerTurn = 0.0f;
+	/**
+	 * 本城忠诚度**满**时额外给的文化（2026-09-26，旧日方尖碑 +1）。
+	 * 文明6 纪念碑「忠诚度满时 +1 文化」。
+	 */
+	float CultureAtFullLoyalty = 0.0f;
 
 	/**
 	 * 提供的**储物格**数（BD-9-0 从 `AppeasementSlots` 改名）。

@@ -7,27 +7,13 @@ const TCHAR* GetDistrictTypeName(EDistrictType Type)
 {
 	switch (Type)
 	{
-	case EDistrictType::CityCenter:           return TEXT("城市中心");
-	case EDistrictType::HolySite:             return TEXT("圣地");
-	case EDistrictType::Campus:               return TEXT("学院");
-	case EDistrictType::CommercialHub:        return TEXT("商业中心");
-	case EDistrictType::Harbor:               return TEXT("港口");
-	case EDistrictType::TheaterSquare:        return TEXT("剧院广场");
-	case EDistrictType::IndustrialZone:       return TEXT("工业区");
-	case EDistrictType::Encampment:           return TEXT("军营");
-	case EDistrictType::EntertainmentComplex: return TEXT("娱乐中心");
-	case EDistrictType::WaterPark:            return TEXT("水上乐园");
-	case EDistrictType::Preserve:             return TEXT("自然保护区");
-	case EDistrictType::DiplomaticQuarter:    return TEXT("外交区");
-	case EDistrictType::DivineCloister:       return TEXT("神性回廊");
-	case EDistrictType::Aqueduct:             return TEXT("水渠");
-	case EDistrictType::Neighborhood:         return TEXT("邻里");
-	case EDistrictType::Canal:                return TEXT("运河");
-	case EDistrictType::Dam:                  return TEXT("堤坝");
-	case EDistrictType::GovernmentPlaza:      return TEXT("政府广场");
-	case EDistrictType::Aerodrome:            return TEXT("机场");
-	case EDistrictType::Spaceport:            return TEXT("太空港");
-	default:                                  return TEXT("未知区域");
+	case EDistrictType::CityCenter:      return TEXT("市中心");
+	case EDistrictType::HolySite:        return TEXT("圣地");
+	case EDistrictType::Campus:          return TEXT("学院");
+	case EDistrictType::Encampment:      return TEXT("英灵场");
+	case EDistrictType::Preserve:        return TEXT("保护区");
+	case EDistrictType::GovernmentPlaza: return TEXT("政府广场");
+	default:                             return TEXT("未知区域");
 	}
 }
 
@@ -42,48 +28,25 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 {
 	switch (Type)
 	{
-	case EDistrictType::CityCenter:           return TEXT("CityCenter");
-	case EDistrictType::HolySite:             return TEXT("HolySite");
-	case EDistrictType::Campus:               return TEXT("Campus");
-	case EDistrictType::CommercialHub:        return TEXT("CommercialHub");
-	case EDistrictType::Harbor:               return TEXT("Harbor");
-	case EDistrictType::TheaterSquare:        return TEXT("TheaterSquare");
-	case EDistrictType::IndustrialZone:       return TEXT("IndustrialZone");
-	case EDistrictType::Encampment:           return TEXT("Encampment");
-	case EDistrictType::EntertainmentComplex: return TEXT("EntertainmentComplex");
-	case EDistrictType::WaterPark:            return TEXT("WaterPark");
-	case EDistrictType::Preserve:             return TEXT("Preserve");
-	case EDistrictType::DiplomaticQuarter:    return TEXT("DiplomaticQuarter");
-	case EDistrictType::DivineCloister:       return TEXT("DivineCloister");
-	case EDistrictType::Aqueduct:             return TEXT("Aqueduct");
-	case EDistrictType::Neighborhood:         return TEXT("Neighborhood");
-	case EDistrictType::Canal:                return TEXT("Canal");
-	case EDistrictType::Dam:                  return TEXT("Dam");
-	case EDistrictType::GovernmentPlaza:      return TEXT("GovernmentPlaza");
-	case EDistrictType::Aerodrome:            return TEXT("Aerodrome");
-	case EDistrictType::Spaceport:            return TEXT("Spaceport");
-	default:                                  return TEXT("Unknown");
+	case EDistrictType::CityCenter:      return TEXT("CityCenter");
+	case EDistrictType::HolySite:        return TEXT("HolySite");
+	case EDistrictType::Campus:          return TEXT("Campus");
+	case EDistrictType::Encampment:      return TEXT("Encampment");
+	case EDistrictType::Preserve:        return TEXT("Preserve");
+	case EDistrictType::GovernmentPlaza: return TEXT("GovernmentPlaza");
+	default:                             return TEXT("Unknown");
 	}
 }
 
 bool IsSpecialtyDistrict(EDistrictType Type)
 {
-	// 文明6 的「专业区域」才占人口名额。
-	// 水渠 / 邻里 / 运河 / 堤坝 / 政府广场 / 机场 / 太空港都不占。
+	// 文明6 的「专业区域」才占人口名额；政府广场不占。
 	switch (Type)
 	{
 	case EDistrictType::HolySite:
 	case EDistrictType::Campus:
-	case EDistrictType::CommercialHub:
-	case EDistrictType::Harbor:
-	case EDistrictType::TheaterSquare:
-	case EDistrictType::IndustrialZone:
 	case EDistrictType::Encampment:
-	case EDistrictType::EntertainmentComplex:
-	case EDistrictType::WaterPark:
 	case EDistrictType::Preserve:
-	case EDistrictType::DiplomaticQuarter:
-	case EDistrictType::DivineCloister:
 		return true;
 	default:
 		return false;
@@ -139,75 +102,12 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 	{
 		TMap<EDistrictType, FDistrictPlacementRule> Out;
 
-		// --- ⭐ 水域区域：港口 / 水上乐园 ---
-		//     ⚠️ 港口要贴着城市中心所在的那片陆地
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bRequiresWater = true;
-			Rule.bRequiresAdjacentLand = true;
-			Out.Add(EDistrictType::Harbor, Rule);
-			Out.Add(EDistrictType::WaterPark, Rule);
-		}
-
-		// --- ⚠️ 不能邻接城市中心：军营 / 自然保护区 ---
+		// --- ⚠️ 不能邻接市中心：英灵场 / 保护区 ---
 		{
 			FDistrictPlacementRule Rule;
 			Rule.bForbidsAdjacentToCityCenter = true;
 			Out.Add(EDistrictType::Encampment, Rule);
 			Out.Add(EDistrictType::Preserve, Rule);
-		}
-
-		// --- ⭐ 水渠：必须邻接城市中心，且靠水源 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bRequiresAdjacentToCityCenter = true;
-			Rule.bRequiresWaterSource = true;
-			Out.Add(EDistrictType::Aqueduct, Rule);
-		}
-
-		// --- ⭐ 运河（2026-09-11 按文明6 收紧）---
-		//
-		// 文明6 真规则：**平地**、一边挨着海岸或湖泊、
-		// 另一边挨着城市中心或另一片水域；⚠️ 且**可以建多个**。
-		//
-		// ⚠️ 原先只写了「邻接城市中心 + 可以建多个」，⭐ 而它**没有任何解锁节点**，
-		//    也就是**开局就能建** —— 这一条与改良设施踩过的坑是同一个：
-		//    ⭐⭐「没有节点解锁它」在本作里等于「不需要解锁」，不是"锁着"。
-		//    解锁已挂到蒸汽动力（见 ProgressContent）。
-		//
-		// ⏳ 没做的那一半：「另一边是城市中心**或另一片水域**」里的后半句，
-		//    以及"通道只能直行或转 60 度、不许三岔"的几何规则。
-		//    ⭐ 那要按方向配对地查对岸，等真有船的时候再说 ——
-		//       现在没有海军单位，运河**在本作里不通任何东西**。
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bRequiresAdjacentToCityCenter = true;
-			Rule.bRequiresOpenWater = true;
-			Rule.bRequiresFlat = true;
-			Rule.bOnePerCity = false;
-			Out.Add(EDistrictType::Canal, Rule);
-		}
-
-		// --- ⭐⭐ 邻里：⚠️ **可以建多个** —— 它正是靠数量堆住房的 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bOnePerCity = false;
-			Out.Add(EDistrictType::Neighborhood, Rule);
-		}
-
-		// --- ⭐ 堤坝：泛滥平原 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bRequiresFloodplains = true;
-			Out.Add(EDistrictType::Dam, Rule);
-		}
-
-		// --- ⭐ 机场 / 太空港：平地 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bRequiresFlat = true;
-			Out.Add(EDistrictType::Aerodrome, Rule);
-			Out.Add(EDistrictType::Spaceport, Rule);
 		}
 
 		// --- ⭐ 政府广场：每文明限 1 个 ---
@@ -217,9 +117,8 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 			Out.Add(EDistrictType::GovernmentPlaza, Rule);
 		}
 
-		// ⚠️ 2026-09-22：神性回廊原本有一条「只有神迹轨」的规则 ——
-		//    ⭐ 轨道已随神迹轨删除，这条规则一并去掉。
-		//    ⏳ 回廊这个区域本身也要删（🔗 H-101），但那要等 B2 核完一起。
+		// ⚠️ 2026-09-26：水域（港口 / 水上乐园）、水渠、运河、邻里、堤坝、机场、太空港
+		//    的放置规则随区域一并删除；做到那些时代时按星位图重加。
 
 		return Out;
 	}();
@@ -252,37 +151,11 @@ FYields GetBaseYields(EDistrictType Type)
 
 	case EDistrictType::HolySite:             Result.Set(EYieldType::Faith, 1.0f); break;
 	case EDistrictType::Campus:               Result.Set(EYieldType::Science, 1.0f); break;
-	case EDistrictType::CommercialHub:        Result.Set(EYieldType::Gold, 1.0f); break;
-	case EDistrictType::Harbor:               Result.Set(EYieldType::Gold, 1.0f); break;
-	case EDistrictType::TheaterSquare:        Result.Set(EYieldType::Culture, 1.0f); break;
-	case EDistrictType::IndustrialZone:       Result.Set(EYieldType::Production, 1.0f); break;
 	case EDistrictType::Encampment:           Result.Set(EYieldType::Production, 1.0f); break;
-	case EDistrictType::DivineCloister:
-		// ⏳⏳ **2026-09-08 调参**（用户要求：先把神性产出提上去）。
-		//
-		//   ⚠️ 改之前 2.0/回合 —— ⭐ 全世界 3 座回廊 ≈ 6~12 神性/回合，
-		//      而长跑末尾**国库只剩 65**：⭐⭐ 产多少花多少，攒不起来。
-		//   ⚠️⚠️ 而天使之王一个人就要 100 神性。
-		//
-		//   🔗 M8.4 让 AI 会采集安抚物之后，这个数应当再回调 ——
-		//      ⭐ 安抚物本来就是「承载神性」那一半的答案。
-		// ⏳⏳ **2026-09-09 再调**（用户定：「神性不够就**加供给**，
-		//    理性不够就给安抚物」）—— ⭐ 4.0 → 12.0。
-		//
-		//   ⚠️⚠️ 量出来的：⭐ `国库神性 = 5.0` **正好等于** `TreasuryReserve 5.0`，
-		//      于是喂食循环每回合**当场 break** —— 供给见底。
-		//      ⭐⭐ 供给 3 座 × 4.0 = 12/回合，消耗 2 人 × 6.0 = 12/回合：
-		//      ⚠️ 收支刚好抵消，**永远攒不起来**。
-		//
-		//   ⭐ 这一次加供给**不冲**M8.4-6 的设计（「不带安抚物就当不上天使之王」）：
-		//      ⚠️ 那一条守的是**理性容量**（安抚物给的），⭐⭐ 这一条给的是**神性**。
-		//      ⚠️ 两条是**正交的两把闸**，不是同一把。
-		Result.Set(EYieldType::Divinity, 40.0f);   // ⏳ 20.0 → 40.0（M8.8-5）
-		Result.Set(EYieldType::Faith, 1.0f);
-		break;
+	// ⚠️ 2026-09-26：神性回廊（40 神性 / 回合）删除（H-101）。
+	//    神性改由王庭 +2、旧日方尖碑 +3 起步（建筑核定表 B1）。
 	default:
-		// ⭐ 娱乐中心/水上乐园给宜居度，水渠/邻里给住房，
-		// 都不是七元产出，由各自的系统读取，不走这里。
+		// 保护区、政府广场没有区域基础产出
 		break;
 	}
 
@@ -296,26 +169,8 @@ FYields GetBaseYields(EDistrictType Type)
 
 float GetDistrictHousing(EDistrictType Type, const FTile& Tile)
 {
-	switch (Type)
-	{
-	case EDistrictType::Neighborhood:
-	{
-		// ⭐ 文明6 真值（2026-09-11 查证）：住房**按地块魅力**给。
-		//    ⚠️ 于是"把邻里摆在哪"是一个真决策 —— 摆在矿山旁边只值 2。
-		switch (GetAppealBand(Tile.Appeal))
-		{
-		case EAppealBand::Breathtaking: return 6.0f;
-		case EAppealBand::Charming:     return 5.0f;
-		case EAppealBand::Average:      return 4.0f;
-		case EAppealBand::Uninviting:   return 3.0f;
-		default:                        return 2.0f;   // 恶心
-		}
-	}
-
-	// ⏳ 水渠与水上乐园在文明6 里也给住房，本作还没接 —— 到 M3 正式梳理时补。
-	default:
-		return 0.0f;
-	}
+	// ⚠️ 2026-09-26：唯一给住房的区域「邻里」随清场删除（B8 已定社区不再是区域）。
+	return 0.0f;
 }
 
 EDistrictPlacementResult CheckTerrain(EDistrictType Type, const FTile& Tile,

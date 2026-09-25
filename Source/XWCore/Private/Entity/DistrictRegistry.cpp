@@ -582,6 +582,28 @@ float FDistrictRegistry::GetCityBuildingSerenity(FCityHandle City) const
 	return Total;
 }
 
+float FDistrictRegistry::GetCityBuildingLoyalty(FCityHandle City) const
+{
+	float Total = 0.0f;
+	ForEachBuildingOf(*this, City,
+		[&Total](const FDistrict&, const FBuildingDef& Def)
+		{
+			Total += Def.LoyaltyPerTurn;
+		});
+	return Total;
+}
+
+float FDistrictRegistry::GetCityBuildingCultureAtFullLoyalty(FCityHandle City) const
+{
+	float Total = 0.0f;
+	ForEachBuildingOf(*this, City,
+		[&Total](const FDistrict&, const FBuildingDef& Def)
+		{
+			Total += Def.CultureAtFullLoyalty;
+		});
+	return Total;
+}
+
 float FDistrictRegistry::GetRangedSerenityFor(FCityHandle City,
 	const FCityRegistry& Cities, const FHexGrid& Grid) const
 {
