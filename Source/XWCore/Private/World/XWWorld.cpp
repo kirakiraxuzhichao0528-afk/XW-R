@@ -2755,25 +2755,11 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		}
 
 		// --- 算这一回合有多少燃料 ---
-		float Fuel = 0.0f;
-
-		if (IsTreeFuelStored(Tree))
-		{
-			// ⭐ 信仰是存储型的：从**国库**里支取一部分。
-			//    ⚠️ 剩下的留着买神迹建筑、激活失效建筑、换神学信条 ——
-			//       这是一个真实的战略取舍，推树快则建得慢。
-			const EYieldType FuelYield = GetTreeFuel(Tree);
-			const float Available = Civ->Treasury.Get(FuelYield);
-			const float Income = CivYields.Get(FuelYield);
-
-			Fuel = FMath::Min(Available,
-				Income * FMath::Clamp(ProgressParams.TheologyFaithShare, 0.0f, 1.0f));
-		}
-		else
-		{
-			// 科技与文化**不存储**，每回合的产出直接就是燃料
-			Fuel = CivYields.Get(GetTreeFuel(Tree));
-		}
+		//
+		// ⭐ 2026-09-26：三条树都只看**每回合的产出**，不从国库支取。
+		//    ⚠️ 非凡树吃神性产出，但这份神性照样进了国库（上面的国库结算）——
+		//       非凡树是「感受」神性，不是消耗它。
+		const float Fuel = CivYields.Get(GetTreeFuel(Tree));
 
 		if (Fuel <= 0.0f)
 		{
@@ -2781,16 +2767,9 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		}
 
 		FName Completed;
-		const float Spent = XWProgress::InvestFuel(
+		XWProgress::InvestFuel(
 			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed,
 			GetWorldEra());
-
-		// 存储型燃料要真的从国库扣掉
-		if (IsTreeFuelStored(Tree) && Spent > 0.0f)
-		{
-			Civ = Entities.FindCivilization(CivHandle);
-			Civ->Treasury.Values[(int32)GetTreeFuel(Tree)] -= Spent;
-		}
 
 		if (!Completed.IsNone())
 		{

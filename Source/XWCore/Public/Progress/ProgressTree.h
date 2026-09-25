@@ -89,4 +89,7 @@ namespace XWProgress
 	 * ⭐ 节点表是纯数据，后期扩到文明6 的 70 个不改一行代码。
 	 */
 	XWCORE_API const FProgressTreeSet& GetPlaceholderTrees();
+
+	/** 星位图的根「原始崇拜」的 id —— 建文明时直接记为已研究 */
+	XWCORE_API FName GetRootNodeId();
 }

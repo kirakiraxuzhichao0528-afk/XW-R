@@ -70,22 +70,6 @@ float GetEffectiveCost(const FProgressNode& Node, const FCivilizationProgress& P
 	return Cost;
 }
 
-/**
- * ⭐ 神学树本身要先被解锁。
- *
- * 「神秘主义」（市政树）解锁 Other/TheologyTree —— 一个文明得先
- * "意识到神在那里"，才谈得上研究神学。
- */
-static bool IsTreeUnlocked(EProgressTree Tree, const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees)
-{
-	if (Tree != EProgressTree::Theology)
-	{
-		return true;
-	}
-	return IsUnlocked(EUnlockType::Other, TEXT("TheologyTree"), Progress, Trees);
-}
-
 EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
@@ -100,10 +84,8 @@ EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 		return EResearchResult::AlreadyResearched;
 	}
 
-	if (!IsTreeUnlocked(Node->Tree, Progress, Trees))
-	{
-		return EResearchResult::TreeLocked;
-	}
+	// ⚠️ 2026-09-26：旧神学树「要先研出神秘主义才开放」的锁删除——
+	//    非凡树从根节点「原始崇拜」起就开放。
 
 	// ⚠️ 前置是 **AND** —— 全部研完才行
 	for (FName Prereq : Node->Prerequisites)

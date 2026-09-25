@@ -83,21 +83,7 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 			}
 		}
 
-		// ⚠️ 前置必须在**同一棵树**上。跨树前置会让"这棵树能不能推"
-		//    取决于另一棵树，那是设计上的耦合，不该悄悄发生。
-		for (FName Prereq : Node.Prerequisites)
-		{
-			if (const FProgressNode* PrereqNode = FindNode(Prereq))
-			{
-				if (PrereqNode->Tree != Node.Tree)
-				{
-					OutErrors.Add(FString::Printf(
-						TEXT("节点「%s」（%s）的前置「%s」在另一棵树（%s）上"),
-						*Node.Id.ToString(), GetProgressTreeName(Node.Tree),
-						*Prereq.ToString(), GetProgressTreeName(PrereqNode->Tree)));
-				}
-			}
-		}
+		// ⭐ 2026-09-26：星位图**允许串树**（用户定），原来「前置必须在同一棵树」的检查删除。
 	}
 
 	// --- ⭐ 一样东西只能被一个节点解锁 ---

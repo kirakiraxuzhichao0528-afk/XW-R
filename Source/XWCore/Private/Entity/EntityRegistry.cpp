@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Entity/EntityRegistry.h"
+#include "Progress/ProgressTree.h"
 
 const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 {
@@ -45,6 +46,8 @@ void FEntityRegistry::Reset()
 
 FCivilizationHandle FEntityRegistry::AddCivilization(FCivilization&& Civilization)
 {
+	// ⭐ 星位图的根「原始崇拜」开局点亮（2026-09-26）——所有文明都从这一个口子生成。
+	Civilization.Progress.Researched.Add(XWProgress::GetRootNodeId());
 	return Civilizations.Add(MoveTemp(Civilization));
 }
 

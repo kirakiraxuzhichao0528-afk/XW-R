@@ -6,10 +6,10 @@ const TCHAR* GetProgressTreeName(EProgressTree Tree)
 {
 	switch (Tree)
 	{
-	case EProgressTree::Technology: return TEXT("科技树");
-	case EProgressTree::Civic:      return TEXT("市政树");
-	case EProgressTree::Theology:   return TEXT("神学树");
-	default:                        return TEXT("未知");
+	case EProgressTree::Technology:    return TEXT("知识");
+	case EProgressTree::Civic:         return TEXT("社会");
+	case EProgressTree::Extraordinary: return TEXT("非凡");
+	default:                           return TEXT("未知");
 	}
 }
 
@@ -17,21 +17,11 @@ EYieldType GetTreeFuel(EProgressTree Tree)
 {
 	switch (Tree)
 	{
-	case EProgressTree::Technology: return EYieldType::Science;
-	case EProgressTree::Civic:      return EYieldType::Culture;
-	case EProgressTree::Theology:   return EYieldType::Faith;
-	default:                        return EYieldType::Science;
+	case EProgressTree::Technology:    return EYieldType::Science;
+	case EProgressTree::Civic:         return EYieldType::Culture;
+	case EProgressTree::Extraordinary: return EYieldType::Divinity;
+	default:                           return EYieldType::Science;
 	}
-}
-
-bool IsTreeFuelStored(EProgressTree Tree)
-{
-	// ⚠️ 照文明6：科技与文化**不存储**，每回合直接流进当前研究；
-	//    信仰**存储**在国库里。
-	//
-	// ⭐ 后者的后果是刻意的：神学研究要从国库支取，
-	//    于是**推神学树与买神迹建筑抢的是同一笔信仰**。
-	return Tree == EProgressTree::Theology;
 }
 
 const TCHAR* GetUnlockTypeName(EUnlockType Type)
@@ -45,6 +35,10 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::Government:   return TEXT("政体");
 	case EUnlockType::PolicyCard:   return TEXT("政策卡");
 	case EUnlockType::SequenceRank: return TEXT("序列");
+	case EUnlockType::Other:        return TEXT("规则或能力");
+	case EUnlockType::Project:      return TEXT("项目");
+	case EUnlockType::Wonder:       return TEXT("构筑神迹");
+	case EUnlockType::Equipment:    return TEXT("装备图纸");
 	default:                        return TEXT("其他");
 	}
 }

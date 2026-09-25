@@ -69,7 +69,7 @@ static bool IsSlotCompatible(EPolicySlotType SlotType, EPolicySlotType CardType)
 int32 ComputeTheologySlotCount(const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees, const FPolicyParams& Params)
 {
-	const int32 Researched = Progress.CountResearched(EProgressTree::Theology, Trees);
+	const int32 Researched = Progress.CountResearched(EProgressTree::Extraordinary, Trees);
 	const int32 PerSlot = FMath::Max(1, Params.TheologyNodesPerSlot);
 
 	return FMath::Clamp(Researched / PerSlot, 0, FMath::Max(0, Params.MaxTheologySlots));
@@ -355,7 +355,7 @@ void GrantFreeSwapForCompletedNode(EProgressTree Tree, FCivilizationPolicies& Po
 	case EProgressTree::Civic:
 		++Policies.FreeSwaps[(int32)EPolicyDomain::Secular];
 		break;
-	case EProgressTree::Theology:
+	case EProgressTree::Extraordinary:
 		++Policies.FreeSwaps[(int32)EPolicyDomain::Theological];
 		break;
 	default:
