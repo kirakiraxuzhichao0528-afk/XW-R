@@ -461,6 +461,26 @@ public:
 		meta = (DisplayName = "描边线抬升（厘米）", ClampMin = "0.0", ClampMax = "20.0"))
 	float BorderLineLift = 3.0f;
 
+	// --- 神迹色块（ER-4 占位外观，2026-09-25）-------------------------------
+	//
+	// ⭐ 神迹还没有专属模型：先在每个神迹格上方盖一块按类别上色的六边形
+	//   （丰饶金黄 · 余辉橙 · 启示紫 · 庇护青 · 灾厄红）。用户 2026-09-25 定「先用颜色做渲染」。
+
+	/** 显示神迹色块 */
+	UPROPERTY(EditAnywhere, Category = "XW|神迹",
+		meta = (DisplayName = "显示神迹色块"))
+	bool bShowLandmarkOverlay = true;
+
+	/** 色块相对格子的大小（1 = 铺满整格），留一圈边能看出底下的地形 */
+	UPROPERTY(EditAnywhere, Category = "XW|神迹",
+		meta = (DisplayName = "神迹色块大小", ClampMin = "0.2", ClampMax = "1.0"))
+	float LandmarkOverlayScale = 0.8f;
+
+	/** 色块相对地面的抬升（厘米），避免与地形 z-fighting */
+	UPROPERTY(EditAnywhere, Category = "XW|神迹",
+		meta = (DisplayName = "神迹色块抬升（厘米）", ClampMin = "0.0", ClampMax = "40.0"))
+	float LandmarkOverlayLift = 5.0f;
+
 	// --- 天空与灯光 --------------------------------------------------------
 	//
 	// ⭐⭐ 天空与灯光**完全交给关卡**，本类不再自己合成任何一套。
@@ -658,6 +678,17 @@ private:
 
 	/** 按当前世界状态重建边界描边；`GetBorderVersion()` 没变时直接跳过 */
 	void RebuildBorderHighlights(const class FXWWorld& InWorld);
+
+	/**
+	 * ⭐ 神迹色块的专用网格组件（2026-09-25，ER-4 占位外观）。
+	 *    神迹还没有专属模型，先在每个神迹格上方盖一块按类别上色的六边形。
+	 *    只在建图时重建一次（神迹开局就定了）。
+	 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> LandmarkMeshComponent;
+
+	/** 按地图上的神迹重建色块 */
+	void RebuildLandmarkOverlay(const struct FWorldGenResult& Result);
 
 	/**
 	 * 此前被本 Actor 隐藏的关卡 Actor。

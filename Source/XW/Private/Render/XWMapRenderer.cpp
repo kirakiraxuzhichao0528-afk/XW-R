@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Render/XWMapRenderer.h"
+#include "World/LandmarkTypes.h"
 
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenerator.h"
@@ -25,6 +26,20 @@
 
 namespace
 {
+	/** 神迹色块的颜色，按类别（ER-4 占位外观，2026-09-25） */
+	FColor GetLandmarkClassColor(ELandmarkClass Class)
+	{
+		switch (Class)
+		{
+		case ELandmarkClass::Bounty:     return FColor(232, 190,  40);   // 丰饶 · 金黄
+		case ELandmarkClass::Afterglow:  return FColor(240, 120,  40);   // 余辉 · 橙
+		case ELandmarkClass::Revelation: return FColor(150,  80, 210);   // 启示 · 紫
+		case ELandmarkClass::Sanctuary:  return FColor( 70, 205, 205);   // 庇护 · 青
+		case ELandmarkClass::Calamity:   return FColor(205,  40,  40);   // 灾厄 · 红
+		default:                         return FColor(255,   0, 255);
+		}
+	}
+
 	/** 地块的显示颜色。与调试面板的生物群系配色保持一致，方便对照。 */
 	FColor GetTileColor(const FTile& Tile)
 	{
@@ -109,6 +124,12 @@ AXWMapRenderer::AXWMapRenderer()
 	BorderMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BorderMeshComponent->SetCastShadow(false);
 	BorderMeshComponent->bUseAsyncCooking = false;
+
+	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
+	LandmarkMeshComponent->SetupAttachment(RootComponent);
+	LandmarkMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	LandmarkMeshComponent->SetCastShadow(false);
+	LandmarkMeshComponent->bUseAsyncCooking = false;
 
 	SetupMarkerLayers();
 }
@@ -353,6 +374,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		FlushKayKitCustomData();
 		HideLevelSkyActors();
 		UpdateWaterSunDirection();
+		RebuildLandmarkOverlay(Result);
 		return;
 	}
 
@@ -576,6 +598,89 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	UE_LOG(LogTemp, Log,
 		TEXT("[XWMapRenderer] 已构建 %d 格 × %d 份，共 %d 顶点 / %d 三角"),
 		TileCount, CopyCount, Vertices.Num(), Triangles.Num() / 3);
+
+	RebuildLandmarkOverlay(Result);
+}
+
+void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
+{
+	if (!LandmarkMeshComponent) { return; }
+	LandmarkMeshComponent->ClearAllMeshSections();
+	if (!bShowLandmarkOverlay || Result.Landmarks.Num() == 0) { return; }
+
+	// 尖顶六边形 6 角（相对格心），与 `BuildFromWorld` / 边界描边同一套角序
+	const float Radius = HexRadius * LandmarkOverlayScale;
+	const float HalfWidth = FMath::Sqrt(3.0f) * Radius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -Radius),
+		FVector2f(HalfWidth,  -Radius * 0.5f),
+		FVector2f(HalfWidth,   Radius * 0.5f),
+		FVector2f(0.0f,        Radius),
+		FVector2f(-HalfWidth,  Radius * 0.5f),
+		FVector2f(-HalfWidth, -Radius * 0.5f),
+	};
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	for (const FLandmarkInstance& Instance : Result.Landmarks)
+	{
+		const FLandmarkDef* Def = XWLandmarks::Find(Instance.DefId);
+		if (!Def) { continue; }
+		const FColor Color = GetLandmarkClassColor(Def->Class);
+
+		for (int32 TileIndex : Instance.Tiles)
+		{
+			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			// ⚠️ 传 bWaterTile=false：水域格在缓存里存的是**水面**，色块要浮在水面上，不是海床
+			const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
+
+			const int32 Base = Vertices.Num();
+			Vertices.Add(FVector(Centre.X, Centre.Y, TopZ));
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				Vertices.Add(FVector(Centre.X + CornerOffsets[Corner].X, Centre.Y + CornerOffsets[Corner].Y, TopZ));
+			}
+			for (int32 I = 0; I < 7; ++I)
+			{
+				VertexColors.Add(Color);
+				Normals.Add(FVector::UpVector);
+				Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+				UVs.Add(FVector2D(0.0, 0.0));
+			}
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				// 与地形顶面同一绕序（中心 → 下一角 → 本角，朝上可见）
+				Triangles.Add(Base);
+				Triangles.Add(Base + 1 + (Corner + 1) % 6);
+				Triangles.Add(Base + 1 + Corner);
+			}
+		}
+	}
+
+	if (Vertices.Num() == 0) { return; }
+	LandmarkMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
+		VertexColors, Tangents, false);
+
+	// 与边界描边同一块顶点色调试材质 —— 占位阶段够用
+	static const TCHAR* CandidatePaths[] =
+	{
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+	};
+	for (const TCHAR* Path : CandidatePaths)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+		{
+			LandmarkMeshComponent->SetMaterial(0, Material);
+			break;
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------
