@@ -9,26 +9,10 @@ const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type)
 {
 	switch (Type)
 	{
-	case EPolicySlotType::Military:   return TEXT("军事");
-	case EPolicySlotType::Economic:   return TEXT("经济");
-	case EPolicySlotType::Diplomatic: return TEXT("外交");
-	case EPolicySlotType::Wildcard:   return TEXT("通配");
-	case EPolicySlotType::Theology:   return TEXT("神学信条");
-	default:                          return TEXT("未知插槽");
+	case EPolicySlotType::Royal: return TEXT("王令");
+	case EPolicySlotType::City:  return TEXT("城令");
+	default:                     return TEXT("未知插槽");
 	}
-}
-
-EPolicyDomain GetSlotDomain(EPolicySlotType Slot)
-{
-	return Slot == EPolicySlotType::Theology
-		? EPolicyDomain::Theological
-		: EPolicyDomain::Secular;
-}
-
-EYieldType GetDomainCurrency(EPolicyDomain Domain)
-{
-	// ⭐ 世俗换卡花金币（文明6 的做法），神学换信条花信仰（本作）
-	return Domain == EPolicyDomain::Theological ? EYieldType::Faith : EYieldType::Gold;
 }
 
 const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
@@ -37,13 +21,13 @@ const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
 	{
 	case EPolicyChangeResult::Ok:                 return TEXT("可以");
 	case EPolicyChangeResult::UnknownGovernment:  return TEXT("没有这个政体");
-	case EPolicyChangeResult::UnknownCard:        return TEXT("没有这张卡");
+	case EPolicyChangeResult::UnknownCard:        return TEXT("没有这张政令");
 	case EPolicyChangeResult::GovernmentLocked:   return TEXT("这个政体还没解锁");
-	case EPolicyChangeResult::CardLocked:         return TEXT("这张卡还没解锁");
+	case EPolicyChangeResult::CardLocked:         return TEXT("这张政令还没解锁");
 	case EPolicyChangeResult::NoSuchSlot:         return TEXT("没有这个插槽");
-	case EPolicyChangeResult::SlotTypeMismatch:   return TEXT("卡和插槽的种类对不上");
-	case EPolicyChangeResult::AlreadySlotted:     return TEXT("这张卡已经插着了");
-	case EPolicyChangeResult::NotEnoughCurrency:  return TEXT("换卡的花费不够");
+	case EPolicyChangeResult::SlotTypeMismatch:   return TEXT("王令 / 城令对不上");
+	case EPolicyChangeResult::AlreadySlotted:     return TEXT("这张政令已经插着了");
+	case EPolicyChangeResult::NotEnoughCurrency:  return TEXT("换卡的金币不够");
 	default:                                      return TEXT("未知原因");
 	}
 }
@@ -52,41 +36,12 @@ const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
 namespace XWPolicy
 {
 
-/** 这张卡能插进这种插槽吗 */
-static bool IsSlotCompatible(EPolicySlotType SlotType, EPolicySlotType CardType)
+void RebuildSlots(FCivilizationPolicies& Policies)
 {
-	// ⚠️ 神学位**只**收信条 —— 通配位也不能放信条。
-	//    否则世俗政体一升级就能白拿信条位，两套插槽的独立性就没了。
-	if (SlotType == EPolicySlotType::Theology || CardType == EPolicySlotType::Theology)
-	{
-		return SlotType == CardType;
-	}
-
-	// ⭐ 通配位收任何世俗卡（文明6 的规则）
-	return SlotType == EPolicySlotType::Wildcard || SlotType == CardType;
-}
-
-int32 ComputeTheologySlotCount(const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees, const FPolicyParams& Params)
-{
-	const int32 Researched = Progress.CountResearched(EProgressTree::Extraordinary, Trees);
-	const int32 PerSlot = FMath::Max(1, Params.TheologyNodesPerSlot);
-
-	return FMath::Clamp(Researched / PerSlot, 0, FMath::Max(0, Params.MaxTheologySlots));
-}
-
-/**
- * 按目标配比重排一组插槽。
- *
- * ⭐ 已插的卡**能留则留**：先把旧卡收集起来，重建插槽之后再按原顺序塞回去。
- * ⚠️ 塞不回去的卡就掉了（比如换了个没有外交位的政体）—— 这是文明6 的行为，
- *    也是"换政体是有代价的"这件事唯一的体现，不该抹掉。
- */
-static void RebuildSlotArray(TArray<FPolicySlot>& Slots, const int32* Counts)
-{
+	// ⭐ 已插的卡能留则留：先收起来，重建之后按原顺序塞回去。
+	//    塞不回去的就掉了 —— 换政体是有代价的。
 	TArray<FName> Kept;
-	Kept.Reserve(Slots.Num());
-	for (const FPolicySlot& Slot : Slots)
+	for (const FPolicySlot& Slot : Policies.Slots)
 	{
 		if (!Slot.Card.IsNone())
 		{
@@ -94,66 +49,35 @@ static void RebuildSlotArray(TArray<FPolicySlot>& Slots, const int32* Counts)
 		}
 	}
 
-	Slots.Reset();
+	Policies.Slots.Reset();
 
-	// ⚠️ 按枚举顺序展开 —— 确定性，不按哈希
-	for (int32 TypeIndex = 0; TypeIndex < (int32)EPolicySlotType::Num; ++TypeIndex)
+	if (const FGovernmentDef* Gov = FindGovernment(Policies.Government))
 	{
-		for (int32 i = 0; i < Counts[TypeIndex]; ++i)
+		// ⚠️ 按枚举顺序展开 —— 确定性
+		for (int32 TypeIndex = 0; TypeIndex < (int32)EPolicySlotType::Num; ++TypeIndex)
 		{
-			FPolicySlot Slot;
-			Slot.Type = (EPolicySlotType)TypeIndex;
-			Slots.Add(Slot);
+			for (int32 i = 0; i < Gov->SlotCounts[TypeIndex]; ++i)
+			{
+				FPolicySlot Slot;
+				Slot.Type = (EPolicySlotType)TypeIndex;
+				Policies.Slots.Add(Slot);
+			}
 		}
 	}
 
-	// 旧卡按原顺序找位置塞回去
 	for (FName CardId : Kept)
 	{
 		const FPolicyCardDef* Card = FindCard(CardId);
-		if (!Card)
-		{
-			continue;
-		}
+		if (!Card) { continue; }
 
-		for (FPolicySlot& Slot : Slots)
+		for (FPolicySlot& Slot : Policies.Slots)
 		{
-			if (Slot.Card.IsNone() && IsSlotCompatible(Slot.Type, Card->Slot))
+			if (Slot.Card.IsNone() && Slot.Type == Card->Slot)
 			{
 				Slot.Card = CardId;
 				break;
 			}
 		}
-	}
-}
-
-void RebuildSlots(FCivilizationPolicies& Policies,
-	const FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-	const FPolicyParams& Params)
-{
-	// --- 世俗：政体说了算 ---
-	{
-		int32 Counts[(int32)EPolicySlotType::Num] = {};
-		if (const FGovernmentDef* Gov = FindGovernment(Policies.Government))
-		{
-			for (int32 i = 0; i < (int32)EPolicySlotType::Num; ++i)
-			{
-				Counts[i] = Gov->SlotCounts[i];
-			}
-		}
-		// ⚠️ 世俗那一组里不能混进神学位
-		Counts[(int32)EPolicySlotType::Theology] = 0;
-
-		RebuildSlotArray(Policies.SecularSlots, Counts);
-	}
-
-	// --- 神学：树的进度说了算，⭐ 与政体无关 ---
-	{
-		int32 Counts[(int32)EPolicySlotType::Num] = {};
-		Counts[(int32)EPolicySlotType::Theology] =
-			ComputeTheologySlotCount(Progress, Trees, Params);
-
-		RebuildSlotArray(Policies.TheologySlots, Counts);
 	}
 }
 
@@ -165,10 +89,8 @@ EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
 		return EPolicyChangeResult::UnknownGovernment;
 	}
 
-	// ⭐ 「无冠」不需要解锁 —— ⚠️ 它是文明诞生即拥有的那一个（见 `bAlwaysAvailable`）
-	const FGovernmentDef* Def = FindGovernment(GovernmentId);
-	if (Def && !Def->bAlwaysAvailable
-		&& !XWProgress::IsUnlocked(EUnlockType::Government, GovernmentId, Progress, Trees))
+	// ⭐ 2026-09-26：没有「开局就有」的政体了——每个政体都要节点解锁（部族 = 律令）
+	if (!XWProgress::IsUnlocked(EUnlockType::Government, GovernmentId, Progress, Trees))
 	{
 		return EPolicyChangeResult::GovernmentLocked;
 	}
@@ -178,32 +100,24 @@ EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
 
 EPolicyChangeResult AdoptGovernment(FName GovernmentId,
 	FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees, const FPolicyParams& Params)
+	const FProgressTreeSet& Trees)
 {
-	const EPolicyChangeResult Result =
-		CanAdoptGovernment(GovernmentId, Progress, Trees);
+	const EPolicyChangeResult Result = CanAdoptGovernment(GovernmentId, Progress, Trees);
 	if (Result != EPolicyChangeResult::Ok)
 	{
 		return Result;
 	}
 
 	Policies.Government = GovernmentId;
-	RebuildSlots(Policies, Progress, Trees, Params);
+	RebuildSlots(Policies);
 	return EPolicyChangeResult::Ok;
 }
 
-float GetSwapCost(EPolicyDomain Domain, const FCivilizationPolicies& Policies,
+float GetSwapCost(const FCivilizationPolicies& Policies,
 	const FCivilizationProgress& Progress, const FPolicyParams& Params,
 	bool bSlotIsEmpty)
 {
-	// ⭐ 填空位免费（见头文件的⚠️）
-	if (bSlotIsEmpty)
-	{
-		return 0.0f;
-	}
-
-	// ⭐ 手里有免费改动次数就不花钱
-	if (Policies.FreeSwaps[(int32)Domain] > 0)
+	if (bSlotIsEmpty || Policies.FreeSwaps > 0)
 	{
 		return 0.0f;
 	}
@@ -212,10 +126,9 @@ float GetSwapCost(EPolicyDomain Domain, const FCivilizationPolicies& Policies,
 		Params.SwapCostBase + Params.SwapCostPerEra * FMath::Max(0, Progress.Era));
 }
 
-EPolicyChangeResult CanSlotCard(FName CardId, EPolicyDomain Domain, int32 SlotIndex,
+EPolicyChangeResult CanSlotCard(FName CardId, int32 SlotIndex,
 	const FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees, const FYields& Treasury,
-	const FPolicyParams& Params)
+	const FProgressTreeSet& Trees, const FYields& Treasury, const FPolicyParams& Params)
 {
 	const FPolicyCardDef* Card = FindCard(CardId);
 	if (!Card)
@@ -223,14 +136,13 @@ EPolicyChangeResult CanSlotCard(FName CardId, EPolicyDomain Domain, int32 SlotIn
 		return EPolicyChangeResult::UnknownCard;
 	}
 
-	const TArray<FPolicySlot>& Slots = Policies.GetSlots(Domain);
-	if (!Slots.IsValidIndex(SlotIndex))
+	if (!Policies.Slots.IsValidIndex(SlotIndex))
 	{
 		return EPolicyChangeResult::NoSuchSlot;
 	}
 
-	const FPolicySlot& Slot = Slots[SlotIndex];
-	if (!IsSlotCompatible(Slot.Type, Card->Slot))
+	const FPolicySlot& Slot = Policies.Slots[SlotIndex];
+	if (Slot.Type != Card->Slot)
 	{
 		return EPolicyChangeResult::SlotTypeMismatch;
 	}
@@ -246,9 +158,8 @@ EPolicyChangeResult CanSlotCard(FName CardId, EPolicyDomain Domain, int32 SlotIn
 		return EPolicyChangeResult::AlreadySlotted;
 	}
 
-	const float Cost =
-		GetSwapCost(Domain, Policies, Progress, Params, Slot.Card.IsNone());
-	if (Cost > 0.0f && Treasury.Get(GetDomainCurrency(Domain)) < Cost)
+	const float Cost = GetSwapCost(Policies, Progress, Params, Slot.Card.IsNone());
+	if (Cost > 0.0f && Treasury.Get(EYieldType::Gold) < Cost)
 	{
 		return EPolicyChangeResult::NotEnoughCurrency;
 	}
@@ -256,33 +167,30 @@ EPolicyChangeResult CanSlotCard(FName CardId, EPolicyDomain Domain, int32 SlotIn
 	return EPolicyChangeResult::Ok;
 }
 
-EPolicyChangeResult SlotCard(FName CardId, EPolicyDomain Domain, int32 SlotIndex,
+EPolicyChangeResult SlotCard(FName CardId, int32 SlotIndex,
 	FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees, FYields& Treasury, const FPolicyParams& Params)
 {
-	const EPolicyChangeResult Result = CanSlotCard(CardId, Domain, SlotIndex,
-		Policies, Progress, Trees, Treasury, Params);
+	const EPolicyChangeResult Result =
+		CanSlotCard(CardId, SlotIndex, Policies, Progress, Trees, Treasury, Params);
 	if (Result != EPolicyChangeResult::Ok)
 	{
 		return Result;
 	}
 
-	TArray<FPolicySlot>& Slots = Policies.GetSlots(Domain);
-	FPolicySlot& Slot = Slots[SlotIndex];
-
-	const bool bWasEmpty = Slot.Card.IsNone();
+	FPolicySlot& Slot = Policies.Slots[SlotIndex];
 
 	// ⚠️ 先结账再插卡 —— 免费次数是否消耗，取决于**插之前**这个位空不空
-	if (!bWasEmpty)
+	if (!Slot.Card.IsNone())
 	{
-		if (Policies.FreeSwaps[(int32)Domain] > 0)
+		if (Policies.FreeSwaps > 0)
 		{
-			--Policies.FreeSwaps[(int32)Domain];
+			--Policies.FreeSwaps;
 		}
 		else
 		{
-			const float Cost = GetSwapCost(Domain, Policies, Progress, Params, false);
-			Treasury.Values[(int32)GetDomainCurrency(Domain)] -= Cost;
+			Treasury.Values[(int32)EYieldType::Gold] -=
+				GetSwapCost(Policies, Progress, Params, false);
 		}
 	}
 
@@ -296,51 +204,39 @@ int32 AutoFillSlots(FCivilizationPolicies& Policies,
 	int32 Filled = 0;
 
 	// ⚠️ 按插槽顺序一个个填，每填一个就重新挑 —— 免得同一张卡被选两次
-	for (int32 DomainIndex = 0; DomainIndex < (int32)EPolicyDomain::Num; ++DomainIndex)
+	for (FPolicySlot& Slot : Policies.Slots)
 	{
-		TArray<FPolicySlot>& Slots = Policies.GetSlots((EPolicyDomain)DomainIndex);
-
-		for (FPolicySlot& Slot : Slots)
+		if (!Slot.Card.IsNone())
 		{
-			if (!Slot.Card.IsNone())
+			continue;
+		}
+
+		FName Best;
+		float BestScore = 0.0f;
+
+		for (const FPolicyCardDef& Card : GetPolicyCards())   // 表序 —— 确定性
+		{
+			if (Card.Slot != Slot.Type) { continue; }
+			if (Card.bAwaitingSystem) { continue; }   // 对应系统还没有，AI 不插
+			if (Policies.IsCardSlotted(Card.Id)) { continue; }
+			if (!XWProgress::IsUnlocked(EUnlockType::PolicyCard, Card.Id, Progress, Trees))
 			{
 				continue;
 			}
 
-			FName Best;
-			float BestScore = 0.0f;
-
-			// ⚠️ 遍历内容表本身（有序），不遍历任何哈希容器
-			for (const FPolicyCardDef& Card : GetPolicyCards())
+			// ⭐⭐ 玩家的介入只体现在这一个乘数上（架构原则 7）
+			const float Score = Card.BaseWeight * Policies.Influence.GetBias(Card);
+			if (Score > BestScore)
 			{
-				if (!IsSlotCompatible(Slot.Type, Card.Slot))
-				{
-					continue;
-				}
-				if (Policies.IsCardSlotted(Card.Id))
-				{
-					continue;
-				}
-				if (!XWProgress::IsUnlocked(EUnlockType::PolicyCard, Card.Id,
-					Progress, Trees))
-				{
-					continue;
-				}
-
-				// ⭐⭐ 玩家的介入只体现在这一个乘数上（架构原则 7）
-				const float Score = Card.BaseWeight * Policies.Influence.GetBias(Card);
-				if (Score > BestScore)
-				{
-					BestScore = Score;
-					Best = Card.Id;
-				}
+				BestScore = Score;
+				Best = Card.Id;
 			}
+		}
 
-			if (!Best.IsNone())
-			{
-				Slot.Card = Best;
-				++Filled;
-			}
+		if (!Best.IsNone())
+		{
+			Slot.Card = Best;
+			++Filled;
 		}
 	}
 
@@ -349,26 +245,20 @@ int32 AutoFillSlots(FCivilizationPolicies& Policies,
 
 void GrantFreeSwapForCompletedNode(EProgressTree Tree, FCivilizationPolicies& Policies)
 {
-	// ⚠️ 只有市政树和神学树给免费改动 —— 文明6 里研科技不开换卡窗口
-	switch (Tree)
+	// ⚠️ 只有社会树给免费改动 —— 文明6 里研科技不开换卡窗口；非凡树不管政令
+	if (Tree == EProgressTree::Civic)
 	{
-	case EProgressTree::Civic:
-		++Policies.FreeSwaps[(int32)EPolicyDomain::Secular];
-		break;
-	case EProgressTree::Extraordinary:
-		++Policies.FreeSwaps[(int32)EPolicyDomain::Theological];
-		break;
-	default:
-		break;
+		++Policies.FreeSwaps;
 	}
 }
 
 FName PickBestGovernment(const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
-	// ⏳ 占位：挑插槽最多的那个。
-	//    真正的选择（按当前局势挑配比）在 M8 的效用评估里。
+	// ⏳ 占位：等级最高的；同级取槽最多的；再同取表序（严格大于 —— 确定性）。
+	//    真正的选择（集权还是分封）等 AI 重做。
 	FName Best;
+	int32 BestTier = -1;
 	int32 BestSlots = -1;
 
 	for (const FGovernmentDef& Gov : GetGovernments())
@@ -379,61 +269,15 @@ FName PickBestGovernment(const FCivilizationProgress& Progress,
 		}
 
 		const int32 Slots = Gov.GetTotalSlots();
-		if (Slots > BestSlots)   // ⚠️ 严格大于 —— 同分取表里靠前的，确定性
+		if (Gov.Tier > BestTier || (Gov.Tier == BestTier && Slots > BestSlots))
 		{
+			BestTier = Gov.Tier;
 			BestSlots = Slots;
 			Best = Gov.Id;
 		}
 	}
 
 	return Best;
-}
-
-float SumEffect(const FCivilizationPolicies& Policies, EPolicyEffectType Type,
-	EYieldType Yield)
-{
-	if (Type == EPolicyEffectType::None)
-	{
-		return 0.0f;
-	}
-
-	float Total = 0.0f;
-
-	auto Accumulate = [&Total, Type, Yield](const TArray<FPolicyEffect>& Effects)
-	{
-		for (const FPolicyEffect& Effect : Effects)
-		{
-			if (Effect.Type != Type) { continue; }
-
-			// ⚠️ 只有 `CapitalYield` 用得上产出轴。⭐ 传 Num = 不筛，
-			//    于是"首都一共加了多少产出"这种问法也答得出来。
-			if (Yield != EYieldType::Num && Effect.Yield != Yield) { continue; }
-
-			Total += Effect.Value;
-		}
-	};
-
-	// ① 政体自带的
-	if (const FGovernmentDef* Gov = FindGovernment(Policies.Government))
-	{
-		Accumulate(Gov->Effects);
-	}
-
-	// ② 插着的卡 —— ⚠️ 两套插槽都要数（世俗 + 神学）
-	for (int32 DomainIndex = 0; DomainIndex < (int32)EPolicyDomain::Num; ++DomainIndex)
-	{
-		for (const FPolicySlot& Slot : Policies.GetSlots((EPolicyDomain)DomainIndex))
-		{
-			if (Slot.Card.IsNone()) { continue; }
-
-			if (const FPolicyCardDef* Card = FindCard(Slot.Card))
-			{
-				Accumulate(Card->Effects);
-			}
-		}
-	}
-
-	return Total;
 }
 
 } // namespace XWPolicy

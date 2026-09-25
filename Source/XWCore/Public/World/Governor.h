@@ -4,64 +4,64 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "Progress/PolicyTypes.h"
 
 class FXWWorld;
 
 /**
  * ============================================================================
- * 王与城主（🔗 H-99）
+ * 王与城主（H-99；2026-09-26 随政体新逻辑重写，ER-6-4）
  * ============================================================================
  *
- * 【⭐⭐ 与文明6 的总督**根本不同**】
+ * 【城主是真人】每座城一个，会死、会被俘，占人口。规格 09、附表「王与城主」。
  *
- *   | | 文明6 总督 | ⭐ 本作城主 |
- *   | 是什么 | **抽象职位** | ⭐⭐ **一个真人** |
- *   | 数量 | 稀缺（靠头衔，多数城市没有）| ⭐ **每座城都有** |
- *   | 会死吗 | 不会 | ⚠️ **会**（战死、老死）|
- *   | 有属性吗 | 无 | ⭐⭐ 有四维，**加值吃四维投射** |
- *   | 晋升树 / 门槛 | 有 / 有 | ⚠️ **都没有**（用户定）|
+ * 【什么时候有城主】**律令之前没有**（开局没有政体）。建城的人记在 `FCity::Founder`，
+ *    研出律令、有了政体之后：开国者还活着就由他当城主，否则按政体的继承规则选。
  *
- * 【⭐ 怎么当上城主】
+ * 【政体给什么】首都城主与其他城城主各有称谓、各有加成（`FGovernmentDef`），
+ *    加成 = 政体基础值 × `XWCombat::GetAttributeScale(城主四维)`。
  *
- *   ⭐⭐ **建这座城的那个人**（用户 2026-09-21 定）——
- *      第一座城是**开国者**，后续的城是**被指定为开拓者的那个单位**。
- *   ⚠️ 设定的地方在 `FXWWorld::FoundCityAt`，⭐ 不在调用方 ——
- *      城主是城的固有属性，不该有第二处写法。
+ * 【政令】王令全国生效、按首都城主缩放；城令每座城各自生效、按那座城自己的城主缩放。
+ *    城主空缺的城拿不到城令与城主加成；首都城主空缺时王令全部无效（用户 2026-09-26 定）。
  *
- * 【⭐ 空缺与继承】
- *
- *   ⚠️ 城主死 / 被俘 / 城破时**视为空缺**（用户定）。
- *   ⭐ 空出来的动作在 `FCityRegistry::RemoveCitizen` —— ⚠️ 那是**所有死亡路径的必经之地**
- *      （有两条路径绕过世界层直接移除人，挂在那边会留悬空句柄）。
- *   ⭐⭐ **补人（继承）在这里**，每回合一次。
- *
- *   ⚠️⚠️ 继承规则**由政体决定**（用户定）。⏳ 而政体那一摊归**市政树**，还没做 ——
- *      ⭐ 所以现在实现的是最初的政体「**无冠**」的规则：
- *      **城里序列最高者接任，同级取先入城的**。
- *
- * 【⏳ 还没有的东西】
- *
- *   ⚠️ **加值**：用户定「政体提供加值，然后受单位四维影响投射成具体加成」，
- *      ⭐ 公式是 `政体基础值 × XWCombat::GetAttributeScale(智力 / 力量)`。
- *      ⏳ 但**政体给什么加值归市政树**，还没定 —— 所以这里一个加值都还没有。
- *   ⚠️ **空缺的额外惩罚**：用户定了要有，⏳ 数值未定。
+ * 【⭐ 效果只有一个出口】所有消费点都走 `SumCityEffect` / `SumCivEffect` ——
+ *    「某张政令到底生不生效」只有一个答案。
  * ============================================================================
  */
 
 namespace XWGovernor
 {
+	/** 这个文明当前的政体。律令之前为 nullptr */
+	XWCORE_API const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World);
+
+	/** 这座城的城主称谓（族长 / 头人）；没有政体时返回「城主」 */
+	XWCORE_API FString GetLordTitle(FCityHandle City, const FXWWorld& World);
+
 	/**
-	 * ⭐ 按当前政体的规则，给这座城挑一个继任城主。
-	 *
-	 * ⚠️ 挑不出来（城里没人）就返回无效句柄 —— ⭐ 那是合法结果，城继续空缺。
-	 * ⏳ 现在走的是「无冠」的规则：序列最高者，同级取先入城的。
+	 * 这座城城主在某一维上的缩放倍率。
+	 * 城主空缺 → **0**（拿不到）；`ScaleBy == None` 且有城主 → 1。
 	 */
+	XWCORE_API float GetLordScale(FCityHandle City, EScalingAttribute ScaleBy, const FXWWorld& World);
+
+	/**
+	 * 这座城吃到多少这种效果：城主加成（首都 / 其他）+ 王令（按首都城主）+ 城令（按本城城主）。
+	 * ⚠️ `CapitalYield` 只对首都有意义，调用方自己判是不是首都。
+	 * @param Yield 只对 `CapitalYield` / `CityYield` 有意义；其余传 `Num`
+	 */
+	XWCORE_API float SumCityEffect(FCityHandle City, EPolicyEffectType Type,
+		const FXWWorld& World, EYieldType Yield = EYieldType::Num);
+
+	/** 文明级的效果：只看王令，按首都城主缩放（征兵制、殖民） */
+	XWCORE_API float SumCivEffect(FCivilizationHandle Civ, EPolicyEffectType Type,
+		const FXWWorld& World);
+
+	/** 按当前政体的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
 	XWCORE_API FPersonHandle PickSuccessor(FCityHandle City, const FXWWorld& World);
 
 	/**
-	 * ⭐⭐ 每回合补上空缺的城主。
-	 *
-	 * @return 这一回合补上了几个
+	 * 每回合补城主。⚠️ 没有政体的文明跳过（律令之前没有城主）。
+	 * 空缺的城：开国者（`FCity::Founder`）还活着就先由他当，然后清掉这个标记；否则按继承规则。
+	 * @return 这一回合补上了几座城
 	 */
 	XWCORE_API int32 TickSuccession(FXWWorld& World);
 }

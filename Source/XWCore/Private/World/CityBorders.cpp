@@ -9,6 +9,7 @@
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "World/Governor.h"
 
 namespace XWBorders
 {
@@ -315,7 +316,11 @@ float GetTileGoldCost(const FXWWorld& World, FCityHandle CityHandle, int32 TileI
 	// ⭐ 随时代涨价：基础值 × (1 + 4 × 游戏进度)，满进度时五倍。
 	const float Progress = GetGameProgress(World, City->Civilization);
 
-	return Base * (1.0f + P.GoldProgressScale * Progress);
+	// ⭐ 土地测量员（城令，2026-09-26）：本城买地块便宜 N%，按本城城主智力缩放；最多打到 0
+	const float Discount = FMath::Clamp(0.01f * XWGovernor::SumCityEffect(
+		CityHandle, EPolicyEffectType::TilePurchaseDiscountPercent, World), 0.0f, 1.0f);
+
+	return Base * (1.0f + P.GoldProgressScale * Progress) * (1.0f - Discount);
 }
 
 

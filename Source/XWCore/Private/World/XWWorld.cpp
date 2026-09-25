@@ -1617,36 +1617,21 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//      ⚠️ 而这种错**不报错**：只是"派人上岗好像没什么用"。
 	Total += Districts.GetCitySpecialistYields(City, SpecialistParams);
 
-	// --- ⭐⭐ 政策卡与政体（M4.5 接上，2026-09-11）---
+	// --- 政体与政令（2026-09-26，ER-6-4）---
 	//
-	//   ⚠️⚠️ 在这一行之前，**整个政策层对产出零影响** ——
-	//      卡的 `Effect` 与政体的 `Legacy` 都是占位**字符串**，全库没人读过。
-	//      ⭐ 十张卡、五个政体、插槽重建、AI 自动填位，全是一套**空转的账**。
-	//
-	//   ⭐ 现在走 `XWPolicy::SumEffect` 这一个出口 ——
-	//      ⚠️ 于是「某张卡到底生不生效」只有一个答案。
+	//   城主加成（族长：首都 +1 生产力）+ 王令（天赋王权：首都金币信仰）+ 城令（城市规划），
+	//   都按城主四维缩放、城主空缺就没有。唯一出口是 `XWGovernor::SumCityEffect`。
 	if (const FCity* CityData = Cities.Find(City))
 	{
-		if (const FCivilization* Civ = Entities.FindCivilization(CityData->Civilization))
+		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
 		{
-			const FCivilizationPolicies& P = Civ->Policies;
+			Total.Values[Axis] += XWGovernor::SumCityEffect(City,
+				EPolicyEffectType::CityYield, *this, (EYieldType)Axis);
 
-			// 城市规划：所有城市 +1 生产力
-			Total.Values[(int32)EYieldType::Production] +=
-				XWPolicy::SumEffect(P, EPolicyEffectType::ProductionAllCities);
-
-			// ⭐ 首都专属的两条 —— 天赋王权（指定轴）与独裁政体（所有轴）
 			if (CityData->bIsCapital)
 			{
-				for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
-				{
-					Total.Values[Axis] += XWPolicy::SumEffect(P,
-						EPolicyEffectType::CapitalYield, (EYieldType)Axis);
-				}
-
-				const float All =
-					XWPolicy::SumEffect(P, EPolicyEffectType::CapitalAllYields);
-				for (float& Value : Total.Values) { Value += All; }
+				Total.Values[Axis] += XWGovernor::SumCityEffect(City,
+					EPolicyEffectType::CapitalYield, *this, (EYieldType)Axis);
 			}
 		}
 	}
@@ -1763,11 +1748,8 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 	//
 	//   > 用户：「这个政体是**不允许再建城**的，所以之后解锁了后续政体才能建立新城」
 	//
-	//   ⚠️⚠️ **第一座城永远放行** —— ⭐ 否则文明连首都都建不起来：
-	//      开国者建城时文明**已经创建好了**（先 `MakeCivilizationFor` 再 `FoundCityAt`），
-	//      ⭐⭐ 所以此刻它已经是「无冠」，闸会把首都一起挡掉。
-	//   ⭐ 判据用「**这个文明已经有城了没有**」，语义也更直白：
-	//      **无冠政体的文明只能有一座城**。
+	//   ⭐ 2026-09-26 改（ER-6-4）：律令之前不能建第二座城 —— 查社会树「律令」上的
+	//      「FoundMoreCities」解锁。**第一座城永远放行**（开国者建首都时文明已经存在）。
 	{
 		TArray<FCityHandle> Existing;
 		Cities.GetCitiesOf(Civ, Existing);
@@ -1775,14 +1757,12 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		if (Existing.Num() > 0)
 		{
 			const FCivilization* CivData = Entities.FindCivilization(Civ);
-			const FGovernmentDef* Gov = CivData
-				? XWPolicy::FindGovernment(CivData->Policies.Government) : nullptr;
-
-			if (Gov && !Gov->bAllowsNewCities)
+			if (!CivData || !XWProgress::IsUnlocked(EUnlockType::Other,
+				TEXT("FoundMoreCities"), CivData->Progress, GetTrees()))
 			{
 				UE_LOG(LogTemp, Log,
-					TEXT("[XW] ⚠️ 「%s」在「%s」政体下不能再建城 —— 已有 %d 座。"),
-					CivData ? *CivData->Name : TEXT("?"), *Gov->DisplayName, Existing.Num());
+					TEXT("[XW] ⚠️ 「%s」还没研出律令，不能再建城 —— 已有 %d 座。"),
+					CivData ? *CivData->Name : TEXT("?"), Existing.Num());
 				return FCityHandle();
 			}
 		}
@@ -1804,11 +1784,25 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		//
 		//   ⚠️ 必须在这里设，⭐ 不要留给调用方 —— 城主是城的固有属性，
 		//      ⭐⭐ 后续开拓者建城走的也是这一条，不该有第二处写法。
+		if (FCity* NewCity = Cities.Find(City))
+		{
+			NewCity->FoundedTurn = GetCurrentTurn();   // 殖民：新城前 N 回合城主加成翻倍
+		}
+
 		if (Founder.IsSet())
 		{
 			if (FCity* NewCity = Cities.Find(City))
 			{
-				NewCity->Governor = Founder;
+				// ⭐ 2026-09-26（ER-6-4）：有政体才有城主。律令之前先把建城的人记下来，
+				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
+				if (XWGovernor::GetGovernmentOf(Civ, *this))
+				{
+					NewCity->Governor = Founder;
+				}
+				else
+				{
+					NewCity->Founder = Founder;
+				}
 			}
 		}
 
@@ -2280,6 +2274,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWAppeal::RecomputeDirty(GetMapMutable(), GetGrid(), Districts,
 		AppealParams, DirtyAppealTiles);
 
+	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
+	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
+	XWGovernor::TickSuccession(*this);
+
 	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
 	XWLoyalty::TickLoyalty(*this);
 
@@ -2649,8 +2647,8 @@ void FXWWorld::TickTreasuries()
 		//   ⭐ **征兵制**（政策卡）在这里减免：每个人每回合 −N 金币。
 		//      ⚠️ 减不到负数 —— ⭐ 一张卡不该让养兵变成**赚钱**。
 		{
-			const float Relief = XWPolicy::SumEffect(
-				Civ->Policies, EPolicyEffectType::UnitUpkeepReduction);
+			const float Relief = XWGovernor::SumCivEffect(
+				CivHandle, EPolicyEffectType::UnitUpkeepReduction, *this);
 
 			for (FPersonHandle PersonHandle : Civ->People)   // ⚠️ 按名单顺序 —— 确定性
 			{
@@ -2811,23 +2809,15 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	{
 		Civ = Entities.FindCivilization(CivHandle);
 
-		// ⏳ AI 现在只会"挑插槽最多的政体"。真正的取舍在 M8。
+		// ⏳ AI 现在只会「等级最高、槽最多」的政体。律令一研出来就换上部族（2026-09-26）。
 		const FName Wanted = XWPolicy::PickBestGovernment(Civ->Progress, Trees);
 		if (!Wanted.IsNone() && Wanted != Civ->Policies.Government)
 		{
-			XWPolicy::AdoptGovernment(Wanted, Civ->Policies, Civ->Progress,
-				Trees, PolicyParams);
+			XWPolicy::AdoptGovernment(Wanted, Civ->Policies, Civ->Progress, Trees);
 			LastResearchReport.GovernmentChanged.Add(CivHandle);
 		}
 
-		// ⭐ 神学树推进会开出新的信条位 —— 与政体无关，所以每回合都要重算
-		XWPolicy::RebuildSlots(Civ->Policies, Civ->Progress, Trees, PolicyParams);
-
-		// ⚠️⚠️ **古典共和的「冻结理性换神性载量」整块已删**（2026-09-21）。
-		//
-		//   ⭐ 它冻结理性买到的东西是**神性载量**，而载量这个概念已整个删除。
-		//   ⚠️ `FPolicyState::FrozenReason` 这一栏**保留**在守恒账本里 ——
-		//      ⭐ 它是通用机制（政策向犹格借理性），⏳ 只是眼下没有任何政策在用。
+		// ⚠️ 2026-09-26：「冻结理性」一栏删除 —— 唯一的来源古典共和已删，守恒账本少一栏。
 
 		// ⭐⭐ AI 自己填空位。玩家只能通过 Influence 的权重影响它（原则 7）
 		LastResearchReport.CardsSlotted +=

@@ -99,20 +99,8 @@ float FReasonPool::AuditConservation(const FEntityRegistry& Entities,
 			});
 	}
 
-	// --- ⭐⭐ **政体冻结的理性**（M4.5，2026-09-11 用户定）---
-	//
-	//   ⚠️ 古典共和给"有区域的城市"额外的神性载量容量，⭐ 而那份容量
-	//      **要从犹格的池子里冻结等额理性** —— 让城市扛得住更多神性，
-	//      本来就该让犹格更疯。
-	//
-	//   ⚠️⚠️ 这是账本的**第五栏**。⭐ 前四栏各自都是补上去的，
-	//      每一次漏栏的症状都一样：**守恒莫名其妙差一点**，
-	//      而人会先去找根本不存在的漏账。
-	Entities.ForEachCivilization(
-		[&Held](FCivilizationHandle, const FCivilization& Civ)
-		{
-			Held += Civ.Policies.FrozenReason;
-		});
+	// ⚠️ 2026-09-26（ER-6-4）：原来的第五栏「政体冻结的理性」删除 ——
+	//    唯一的来源古典共和已随政体新逻辑删掉，这一栏早已恒为 0。
 
 	return FMath::Abs(static_cast<float>(Available + Held - TotalReason));
 }

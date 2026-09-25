@@ -139,6 +139,16 @@ struct FCity
 	FPersonHandle Governor;
 
 	/**
+	 * 建这座城的人，**还没当上城主**的时候记在这里（2026-09-26，ER-6-4）。
+	 * 律令之前没有政体、也就没有城主；有了政体那一刻，他还活着就由他当城主，
+	 * 用过即清空（`XWGovernor::TickSuccession`）。
+	 */
+	FPersonHandle Founder;
+
+	/** 建城那一回合（殖民：新城前 N 回合城主加成翻倍） */
+	int32 FoundedTurn = 0;
+
+	/**
 	 * 这座城拥有的地块（含中心）。
 	 * 一格只能属于一座城 —— 由 FCityRegistry 保证。
 	 */
@@ -281,6 +291,8 @@ struct FCity
 		Ar << City.CenterTile;
 		// ⚠️ 2026-09-21（H-99）新增 —— 存档状态版本随之 +1
 		Ar << City.Governor;
+		Ar << City.Founder;       // ⚠️ 2026-09-26 ER-6-4 —— SaveStateVersion 21 → 22
+		Ar << City.FoundedTurn;
 		Ar << City.OwnedTiles;
 		Ar << City.Citizens;
 		Ar << City.ImmigrantQueue;   // ⚠️ XY-9 —— SaveStateVersion 11 → 12

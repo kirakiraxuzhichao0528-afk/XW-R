@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Loyalty.h"
+#include "World/Governor.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -19,6 +20,7 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	case ELoyaltyPressure::Governor:        return TEXT("城主");
 	case ELoyaltyPressure::FaithBalance:    return TEXT("信仰平衡");
 	case ELoyaltyPressure::Buildings:       return TEXT("建筑");
+	case ELoyaltyPressure::Governance:      return TEXT("政体与政令");
 	default:                                return TEXT("未知压力源");
 	}
 }
@@ -237,6 +239,13 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	// --- 建筑（2026-09-26）：旧日方尖碑每回合 +1 ---
 	Out.Contributions[(int32)ELoyaltyPressure::Buildings] =
 		World.GetDistricts().GetCityBuildingLoyalty(CityHandle);
+
+	// --- 政体与政令（2026-09-26）：头人「本城 +1 忠诚」、边防军「有守军 +2」，都按城主缩放 ---
+	Out.Contributions[(int32)ELoyaltyPressure::Governance] =
+		XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityLoyalty, World)
+		+ (City->HasGarrison()
+			? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonLoyalty, World)
+			: 0.0f);
 
 	return Out;
 }

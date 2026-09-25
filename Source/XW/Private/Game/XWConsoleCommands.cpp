@@ -13,6 +13,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
 #include "Progress/PolicyContent.h"
+#include "World/Governor.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
@@ -350,31 +351,35 @@ void RunSimulation(const TArray<FString>& Args)
 					World.GetEntities().FindPerson(City->Governor);
 
 				CityText += FString::Printf(
-					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s｜城主 %s)"),
+					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s｜%s %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
 					City->CenterTile / World.GetGrid().GetWidth(),
 					Serenity.GetTotal(), Serenity.Required, Serenity.GetSurplus(),
 					GetSerenityLevelName(Serenity.GetLevel()),
-					Governor ? *Governor->Name : TEXT("⚠️空缺"));
+					*XWGovernor::GetLordTitle(CityHandle, World),
+					Governor ? *Governor->Name
+						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
+							? TEXT("⚠️空缺") : TEXT("（律令前无城主）")));
 
 				// ⭐ 忠诚度读数（H-98 步骤 5）
 				//   ⚠️⚠️ 逐项打出来，**不只打总值** —— ⭐ 忠诚度顶在 100 时，
 				//      光看总值**分不出"压力源生效了"和"压力源没接上"**。
 				const FLoyaltyBreakdown Pressure = XWLoyalty::Compute(CityHandle, World);
 				CityText += FString::Printf(
-					TEXT("(忠诚 %.0f %s｜公民%+.1f 安宁%+.0f 城主%+.0f 信仰%+.0f 建筑%+.0f)"),
+					TEXT("(忠诚 %.0f %s｜公民%+.1f 安宁%+.0f 城主%+.0f 信仰%+.0f 建筑%+.0f 政体%+.1f)"),
 					City->Loyalty,
 					GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty)),
 					Pressure.Contributions[(int32)ELoyaltyPressure::CitizenPressure],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Serenity],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Governor],
 					Pressure.Contributions[(int32)ELoyaltyPressure::FaithBalance],
-					Pressure.Contributions[(int32)ELoyaltyPressure::Buildings]);
+					Pressure.Contributions[(int32)ELoyaltyPressure::Buildings],
+					Pressure.Contributions[(int32)ELoyaltyPressure::Governance]);
 			}
 
-			// ⭐ 政体读数（H-99）—— ⚠️ 无冠 = 还不能建新城
+			// ⭐ 政体读数（2026-09-26：没有政体 = 律令前，还不能建第二座城）
 			const FGovernmentDef* Gov =
 				XWPolicy::FindGovernment(Civ->Policies.Government);
 
@@ -383,8 +388,8 @@ void RunSimulation(const TArray<FString>& Args)
 				*Civ->Name,
 				God ? *God->Name : TEXT("⚠️ 无神"),
 				(God && God->bIsPlayerGod) ? TEXT("（⭐ 玩家的神）") : TEXT(""),
-				Gov ? *Gov->DisplayName : TEXT("⚠️ 无政体"),
-				(Gov && !Gov->bAllowsNewCities) ? TEXT("⚠️不能建城") : TEXT(""),
+				Gov ? *Gov->DisplayName : TEXT("无"),
+				Gov ? TEXT("") : TEXT("（律令前，不能建第二座城）"),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("无") : *CityText);
 		}

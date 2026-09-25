@@ -1154,7 +1154,9 @@ public:
 	// ⭐ 同日：挖宝术式池 `FWorldGenResult::TreasureSkills` 进存档 —— 19 → 20。
 	// ⚠️ 2026-09-26（ER-6-3）：区域清场，`EDistrictType` 只留远古六种（**数值位移**）；
 	//    旧的 41 个进步节点全换成星位图 —— 20 → 21，旧档不兼容。
-	static constexpr int32 SaveStateVersion = 21;
+	// ⚠️ 同日（ER-6-4）：政体换新逻辑 —— `FCivilizationPolicies` 改成王令 / 城令一组槽、删神学槽与冻结理性；
+	//    `FCity` 加 `Founder` / `FoundedTurn` —— 21 → 22。
+	static constexpr int32 SaveStateVersion = 22;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

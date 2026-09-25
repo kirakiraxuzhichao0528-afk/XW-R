@@ -4,53 +4,38 @@
 
 #include "CoreMinimal.h"
 #include "Core/XWArchive.h"
+#include "Entity/AttributeTypes.h"
 #include "Progress/ProgressTypes.h"
 #include "World/YieldTypes.h"
 
 /**
  * ============================================================================
- * 政体与政策卡（设计文档 L4-2）
+ * 政体与政令（2026-09-26 换成新逻辑，ER-6-4；规格 11）
  * ============================================================================
  *
- * 【⭐ 两套插槽并存】
+ * 【政体 = 城主与王的称谓 + 加成 + 继承 + 政令槽】
+ *   不再是文明6 那套「军事 / 经济 / 外交 / 通配」分槽的政体。
+ *   首都城主与其他城城主各有称谓、各拿各的加成，加成按城主的四维缩放。
  *
- *     世俗政体插槽   军事 / 经济 / 外交 / 通配    ← 由**政体**给出，市政树解锁政体
- *     神学信条插槽   ⭐ 本作独有                  ← 由**神学树进度**直接给出
+ * 【两种政令槽】
+ *     王令   全国生效，按**首都城主**的四维缩放
+ *     城令   每座城各自生效，按**那座城自己的城主**缩放
+ *   城主空缺的城拿不到城令与城主加成；首都城主空缺时王令全部无效（用户定）。
  *
- *   ⚠️ 神学插槽**不挂在政体上**。挂上去的话，换一次政体会连信条位一起变，
- *      两套插槽就不再独立了 —— 而"独立"正是它们能并存的前提。
+ * 【开局】没有政体。社会树「律令」解锁第一个政体「部族」（等级 0）。
  *
- * 【⭐ 换卡的代价：各付各的】（2026-08-31 用户定）
- *
- *     世俗插槽 → 金币（文明6 的做法）
- *     神学插槽 → ⭐ 信仰
- *
- *   ⚠️ 信仰在本作已经很吃紧（买神迹建筑、推神学树、激活失效建筑），
- *      再加一项换信条的支出会让"走神迹路线"明显更贵 —— 这是设计意图。
- *
- * 【⚠️ 卡能随时换，是这个系统的灵魂】
- *   卡能换才能应对局势；不能换就退化成了另一棵科技树。
- *   ⭐ 文明6 的做法是「研完一项市政后可以免费换一次」，其余时候花钱。
- *      这里照搬：完成节点 → 攒一次免费换卡的机会。
+ * 【⚠️ 换卡能随时换，是这个系统的灵魂】研完一个**社会**节点攒一次免费换卡。
  *
  * 【⭐⭐ 玩家只能施加影响，不能直接指定】（架构原则 7）
- *
- *   玩家能做的只有**调高某类卡的权重**，具体插什么仍由 AI 定。
- *   ⚠️ 所以这里**没有** SetSlot(玩家指定) 这样的接口 ——
- *      接口一旦存在，迟早有人用它绕过原则 7。
+ *   玩家能做的只有调高某类卡的权重，具体插什么仍由 AI 定。
  * ============================================================================
  */
 
-/** 插槽种类。前四种是文明6 的，第五种是本作加的 */
+/** 政令槽 */
 enum class EPolicySlotType : uint8
 {
-	Military = 0,   // 军事
-	Economic,       // 经济
-	Diplomatic,     // 外交
-	Wildcard,       // 通配 —— 什么卡都能插
-
-	/** ⭐ 神学信条位 —— 本作独有 */
-	Theology,
+	Royal = 0,   // 王令 —— 全国生效，按首都城主缩放
+	City,        // 城令 —— 每座城各自生效，按该城城主缩放
 
 	Num
 };
@@ -58,70 +43,70 @@ enum class EPolicySlotType : uint8
 XWCORE_API const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type);
 
 
-/** ⭐ 插槽属于哪一套 —— 决定换卡花什么货币 */
-enum class EPolicyDomain : uint8
-{
-	Secular = 0,     // 世俗 → 金币
-	Theological,     // 神学 → 信仰
-	Num
-};
-
-XWCORE_API EPolicyDomain GetSlotDomain(EPolicySlotType Slot);
-
-/** 这一套换卡花什么 */
-XWCORE_API EYieldType GetDomainCurrency(EPolicyDomain Domain);
-
-
-
-/** 一张政策卡 */
 /**
- * ⭐⭐ 政策卡 / 政体的效果**类型**（2026-09-11）。
+ * 政令 / 政体加成的效果**类型**。
  *
- * ⚠️⚠️ 在此之前效果是一个**占位字符串**（"首都产出 +?%"）——
- *    ⭐ 全库没有任何系统读过它，⭐⭐ 于是整个政策层（卡、政体、插槽、AI 填位）
- *       **对模拟零影响**：一套完整的账，账后面没有东西。
- *
- * ⭐ 与尤里卡条件同一条纪律：**必须是结构化数据，不能是人话**。
- *    ⚠️ 字符串没法被查询、没法求和、改数值时没人跟着变。
- *
- * ⚠️ 每加一种类型，都要有一个**真的去读它**的消费点 ——
- *    ⭐ 否则就是把同一个坑换个形状再挖一遍。
+ * ⚠️ 必须是结构化数据；每加一种类型都要有一个**真的去读它**的消费点。
+ *    「对应系统还没有」的政令不在这里加类型，只在卡上标 `bAwaitingSystem`。
  */
 enum class EPolicyEffectType : uint8
 {
 	None = 0,
 
-	/** 首都的某一轴产出 +N。⚠️ 用 `Yield` 指定是哪一轴 */
+	/** 首都的某一轴产出 +N（天赋王权）。用 `Yield` 指定哪一轴 */
 	CapitalYield,
 
-	/** ⭐ 首都**所有轴**产出 +N（独裁政体） */
-	CapitalAllYields,
+	/** 本城某一轴产出 +N（城市规划、城主加成）。用 `Yield` 指定哪一轴 */
+	CityYield,
 
-	/** 所有城市生产力 +N */
-	ProductionAllCities,
+	/** 本城每回合忠诚度 +N（部族：头人） */
+	CityLoyalty,
 
-	/** 每条贸易路线额外 +N 金币 */
+	/** 城里有守军时每回合忠诚度 +N（边防军） */
+	GarrisonLoyalty,
+
+	/** 每条从本城出发的商路额外 +N 金币（商队驿站） */
 	TradeRouteGold,
 
-	/** ⭐ 改良设施建造速度 +N%（本作对应文明6 的「建造者生产 +N%」） */
+	/** 本城领土上的改良建造速度 +N%（徭役） */
 	ImproveSpeedPercent,
 
-	/** 每个单位的维护费 −N 金币/回合 */
+	/** 每个人的维护费 −N 金币/回合（征兵制） */
 	UnitUpkeepReduction,
 
-	/** ⭐ 有驻军的城市每回合 +N 忠诚度 */
-	GarrisonLoyalty,
+	/** 本城买地块便宜 N%（土地测量员） */
+	TilePurchaseDiscountPercent,
+
+	/** 新城建成后前 N 回合，该城的城主加成翻倍（殖民；N = Value） */
+	NewCityLordBonusDouble,
 
 	Num
 };
 
 
-/** 一条效果 —— ⭐ 类型 + 数值（+ 产出轴，只有 `CapitalYield` 用） */
+/** 一条效果 —— 类型 + 数值 + 产出轴 + 按城主哪一维缩放 */
 struct FPolicyEffect
 {
 	EPolicyEffectType Type = EPolicyEffectType::None;
 	float Value = 0.0f;
+
+	/** 只有 `CapitalYield` / `CityYield` 用 */
 	EYieldType Yield = EYieldType::Num;
+
+	/**
+	 * 按城主的哪一维缩放（`XWCombat::GetAttributeScale`，四维 12 = ×1.0，封顶 ×3.0）。
+	 * `None` = 不缩放。分工：智力管产出与安宁度，力量管军事与忠诚度。
+	 */
+	EScalingAttribute ScaleBy = EScalingAttribute::None;
+};
+
+/** 城主空缺时谁来接 */
+enum class ESuccessionRule : uint8
+{
+	/** 城里智力 + 力量（实际值）最高的人，同分取先入城的（部族） */
+	HighestIntellectPlusStrength = 0,
+
+	Num
 };
 
 /** 一种政体 */
@@ -130,43 +115,24 @@ struct FGovernmentDef
 	FName Id;
 	FString DisplayName;
 
-	/**
-	 * 各类插槽各几个。
-	 *
-	 * ⚠️ Theology 一项**恒为 0** —— 神学位不由政体给。
-	 *    留着这一格只是为了下标对齐，不是让人往里填数。
-	 */
+	/** 政体等级 0~3。政府广场第 N 层要求政体到第 N 级 */
+	int32 Tier = 0;
+
+	/** 首都城主 / 其他城城主的称谓（部族：族长 / 头人） */
+	FString CapitalLordTitle;
+	FString OtherLordTitle;
+
+	/** 首都城主 / 其他城城主的加成（作用于他所在的那座城） */
+	TArray<FPolicyEffect> CapitalLordEffects;
+	TArray<FPolicyEffect> OtherLordEffects;
+
+	ESuccessionRule Succession = ESuccessionRule::HighestIntellectPlusStrength;
+
+	/** 王令槽 / 城令槽各几个 */
 	int32 SlotCounts[(int32)EPolicySlotType::Num] = {};
 
-	/** ⭐ 给人看的一句话。⚠️ **不是**规则 —— 规则在 `Effects` 里 */
+	/** 给人看的一句话。⚠️ **不是**规则 —— 规则在上面几项 */
 	FString Legacy;
-
-	/** ⭐⭐ 政体自带的效果（文明6 的「政体加成」）—— 真正生效的那一份 */
-	TArray<FPolicyEffect> Effects;
-
-	/**
-	 * ⭐⭐ 这个政体**允许再建新城**吗（2026-09-21，🔗 H-99）。
-	 *
-	 * ⚠️⚠️ 只有最初那个政体「**无冠**」是 false ——
-	 *    ⭐ 用户 2026-09-21 定：「这个政体是**不允许再建城**的，
-	 *       之后解锁了后续政体才能建立新城」。
-	 *
-	 * ⭐⭐ 于是政体从「产出加成表」变成了**扩张的闸门**，
-	 *    而「**王**」这个概念**不是一开始就有的，是扩张出来的**。
-	 *
-	 * ⚠️ 判定见 `FXWWorld::FoundCityAt` —— ⭐ 那里额外放行**第一座城**，
-	 *    否则文明连首都都建不起来（开国者建城时文明已经存在了）。
-	 */
-	bool bAllowsNewCities = true;
-
-	/**
-	 * ⭐ 不需要被市政树解锁就能用（2026-09-21）。
-	 *
-	 * ⚠️⚠️ 只有「**无冠**」是 true —— ⭐ 它是**文明诞生即拥有**的那一个，
-	 *    ⭐⭐ 而这正是它存在的全部理由：⚠️ 继承规则由政体决定，
-	 *    没有政体的话城主死了就**永远补不上**（用户自己指出的洞）。
-	 */
-	bool bAlwaysAvailable = false;
 
 	int32 GetTotalSlots() const
 	{
@@ -179,42 +145,44 @@ struct FGovernmentDef
 	}
 };
 
-/** 一张政策卡 */
-
+/** 一张政令（原来的政策卡） */
 struct FPolicyCardDef
 {
 	FName Id;
 	FString DisplayName;
 
-	/** 这张卡要插进哪种插槽。⚠️ 通配位能插任何卡，但卡本身不会是 Wildcard 型 */
-	EPolicySlotType Slot = EPolicySlotType::Military;
+	/** 插进王令槽还是城令槽 */
+	EPolicySlotType Slot = EPolicySlotType::Royal;
 
-	/** ⭐ 给人看的一句话。⚠️ **不是**规则 —— 规则在 `Effects` 里 */
+	/** 给人看的一句话。⚠️ **不是**规则 —— 规则在 `Effects` 里 */
 	FString Effect;
 
-	/** ⭐⭐ 真正生效的那一份 */
+	/** 真正生效的那一份（每条自带缩放维度） */
 	TArray<FPolicyEffect> Effects;
 
 	/**
-	 * ⭐ AI 选卡时的基础权重。
-	 * ⚠️ 玩家的介入是**乘在这上面的修正**，不是替换它。
+	 * 对应系统还没有（中立单位、挖宝、新战斗、涉水、装备、构筑神迹……）。
+	 * 可以插，但不生效；AI 自动填槽时跳过它（用户 2026-09-26 定）。
 	 */
+	bool bAwaitingSystem = false;
+
+	/** AI 选卡时的基础权重。⚠️ 玩家的介入是乘在这上面的修正 */
 	float BaseWeight = 1.0f;
 };
 
 
-/** 换政体 / 换卡失败的原因 —— ⭐ 要能说出**具体**哪一条不满足 */
+/** 换政体 / 换卡失败的原因 */
 enum class EPolicyChangeResult : uint8
 {
 	Ok = 0,
 	UnknownGovernment,   // 没有这个政体
-	UnknownCard,         // 没有这张卡
-	GovernmentLocked,    // 政体还没被市政树解锁
-	CardLocked,          // 这张卡还没被解锁
-	NoSuchSlot,          // 插槽下标越界（政体给的位数不够）
-	SlotTypeMismatch,    // 卡的种类和插槽对不上
-	AlreadySlotted,      // ⚠️ 同一张卡不能插两份
-	NotEnoughCurrency,   // 钱/信仰不够
+	UnknownCard,         // 没有这张政令
+	GovernmentLocked,    // 政体还没解锁
+	CardLocked,          // 这张政令还没解锁
+	NoSuchSlot,          // 插槽下标越界
+	SlotTypeMismatch,    // 王令 / 城令对不上
+	AlreadySlotted,      // ⚠️ 同一张不能插两份
+	NotEnoughCurrency,   // 金币不够
 
 	Num
 };
@@ -225,7 +193,7 @@ XWCORE_API const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result);
 /** 一个已经展开好的插槽 */
 struct FPolicySlot
 {
-	EPolicySlotType Type = EPolicySlotType::Military;
+	EPolicySlotType Type = EPolicySlotType::Royal;
 
 	/** 插着哪张卡。NAME_None = 空着 */
 	FName Card;
@@ -233,18 +201,14 @@ struct FPolicySlot
 
 
 /**
- * ⭐⭐ 玩家对 AI 选卡的**影响**（架构原则 7）
- *
- * ⚠️ 这里全是**权重**。没有任何一个字段能直接决定插哪张卡 ——
- *    这是刻意的：玩家是"神"，能让一个文明更好战，
- *    但不能替它签字。
+ * ⭐⭐ 玩家对 AI 选卡的**影响**（架构原则 7）—— 全是权重，没有「指定」。
  */
 struct FPolicyInfluence
 {
 	/** 某张卡的权重乘数。缺省 = 1 */
 	TMap<FName, float> CardBias;
 
-	/** 某类卡整体的权重乘数。缺省 = 1 */
+	/** 王令 / 城令整体的权重乘数。缺省 = 1 */
 	float SlotBias[(int32)EPolicySlotType::Num] = {};
 
 	FPolicyInfluence()
@@ -273,61 +237,25 @@ struct FPolicyInfluence
 };
 
 
-/** 一个文明当前的政体与插着的卡 */
+/** 一个文明当前的政体与插着的政令 */
 struct FCivilizationPolicies
 {
-	/** 当前政体。NAME_None = 还没有政体（市政树连「法典」都没研出来） */
+	/** 当前政体。NAME_None = 还没有政体（律令之前） */
 	FName Government;
 
-	/**
-	 * ⭐ 世俗插槽 —— 由政体展开。
-	 * ⚠️ 换政体时会重建，能留的卡留下（见 XWPolicy::ApplyGovernment）。
-	 */
-	TArray<FPolicySlot> SecularSlots;
+	/** 由政体展开的王令槽 + 城令槽。⚠️ 换政体时会重建，能留的卡留下 */
+	TArray<FPolicySlot> Slots;
 
-	/** ⭐ 神学信条位 —— 由神学树进度展开，与政体无关 */
-	TArray<FPolicySlot> TheologySlots;
-
-	/**
-	 * ⭐ 攒着的免费换卡次数（文明6：研完一项就送一次）。
-	 * ⚠️ 两套分开攒 —— 研市政不该白送你换信条。
-	 */
-	int32 FreeSwaps[(int32)EPolicyDomain::Num] = {};
-
-	/**
-	 * ⭐⭐ **这个政体此刻从犹格池子里冻结了多少理性**（2026-09-11 用户定）。
-	 *
-	 * ⚠️ 古典共和给「有区域的城市」额外的神性载量容量 ——
-	 *    ⭐ 而容量不是白给的：**冻结等额理性**，换掉政体时还回去。
-	 *
-	 * ⚠️⚠️ 它是理性守恒账本的**第五栏**（前四栏：活人、道具、神、政体）。
-	 *    ⭐ 每回合按
-	 *    「有区域的城数 × 效果值」重算，抽不到就少冻 —— ⭐⭐ 于是
-	 *    **池子空了的时候这份容量会自己缩回去**，而不是凭空存在。
-	 */
-	float FrozenReason = 0.0f;
+	/** 攒着的免费换卡次数（研完一个社会节点送一次） */
+	int32 FreeSwaps = 0;
 
 	/** ⭐⭐ 玩家施加的影响 */
 	FPolicyInfluence Influence;
 
-	TArray<FPolicySlot>& GetSlots(EPolicyDomain Domain)
-	{
-		return Domain == EPolicyDomain::Theological ? TheologySlots : SecularSlots;
-	}
-
-	const TArray<FPolicySlot>& GetSlots(EPolicyDomain Domain) const
-	{
-		return Domain == EPolicyDomain::Theological ? TheologySlots : SecularSlots;
-	}
-
-	/** 这张卡插着没有 —— ⚠️ 两套都要查 */
+	/** 这张卡插着没有 */
 	bool IsCardSlotted(FName CardId) const
 	{
-		for (const FPolicySlot& Slot : SecularSlots)
-		{
-			if (Slot.Card == CardId) { return true; }
-		}
-		for (const FPolicySlot& Slot : TheologySlots)
+		for (const FPolicySlot& Slot : Slots)
 		{
 			if (Slot.Card == CardId) { return true; }
 		}
@@ -338,29 +266,19 @@ struct FCivilizationPolicies
 	{
 		Ar << P.Government;
 
-		auto SerializeSlots = [&Ar](TArray<FPolicySlot>& Slots)
+		int32 Count = P.Slots.Num();
+		Ar << Count;
+		if (Ar.IsLoading()) { P.Slots.SetNum(Count); }
+		for (FPolicySlot& Slot : P.Slots)
 		{
-			int32 Count = Slots.Num();
-			Ar << Count;
-			if (Ar.IsLoading()) { Slots.SetNum(Count); }
-			for (FPolicySlot& Slot : Slots)
-			{
-				uint8 Type = (uint8)Slot.Type;
-				Ar << Type;
-				Slot.Type = (EPolicySlotType)Type;
-				Ar << Slot.Card;
-			}
-		};
-
-		SerializeSlots(P.SecularSlots);
-		SerializeSlots(P.TheologySlots);
-
-		for (int32& Free : P.FreeSwaps)
-		{
-			Ar << Free;
+			uint8 Type = (uint8)Slot.Type;
+			Ar << Type;
+			Slot.Type = (EPolicySlotType)Type;
+			Ar << Slot.Card;
 		}
+
+		Ar << P.FreeSwaps;
 		Ar << P.Influence;
-		Ar << P.FrozenReason;   // ⚠️ 要进存档 —— 它是守恒账本的一栏
 		return Ar;
 	}
 };
@@ -369,21 +287,9 @@ struct FCivilizationPolicies
 /** 政策系统的可调参数 */
 struct FPolicyParams
 {
-	/**
-	 * 换一次卡的基础花费。
-	 * ⏳ 占位数值 —— 文明6 的真实公式随时代与游戏速度缩放，等平衡期再对。
-	 */
+	/** 换一次卡的基础花费（金币）。⏳ 占位数值 */
 	float SwapCostBase = 20.0f;
 
-	/** ⭐ 每往前一个时代，换卡就贵一档（文明6 也是随时代涨的） */
+	/** 每往前一个时代，换卡就贵一档 */
 	float SwapCostPerEra = 10.0f;
-
-	/**
-	 * ⭐ 每研 N 个神学节点开一个信条位。
-	 * ⏳ 占位数值。
-	 */
-	int32 TheologyNodesPerSlot = 3;
-
-	/** 信条位的上限 —— ⚠️ 不设上限的话神学树研到底会开出十几个位 */
-	int32 MaxTheologySlots = 4;
 };

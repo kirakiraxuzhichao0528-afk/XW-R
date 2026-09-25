@@ -182,9 +182,6 @@ const FProgressTreeSet& GetPlaceholderTrees()
 		{
 			FProgressNode N = Make(ET::Civic, TEXT("Civic.CodeOfLaws"), TEXT("律令"), 20.0f, { Root });
 			N.Unlocks.Add({ EU::Government, TEXT("Gov.Tribe") });       // 部族（等级 0，第一个政体）
-			// ⚠️ 过渡：部族在 ER-6-4 才落地；在那之前由律令解锁旧的酋邦，
-			//    让「律令之后能建第二座城」照旧成立（无冠不能建城）。ER-6-4 删掉这一行。
-			N.Unlocks.Add({ EU::Government, TEXT("Gov.Chiefdom") });
 			N.Unlocks.Add({ EU::Other, TEXT("CityLords") });            // 设立城主
 			N.Unlocks.Add({ EU::Other, TEXT("FoundMoreCities") });      // 允许建第二座城
 			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.GodKing") });    // 天赋王权

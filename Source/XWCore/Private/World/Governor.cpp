@@ -4,45 +4,175 @@
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Entity/SequenceTable.h"
+#include "Progress/PolicyContent.h"
+#include "World/CombatStats.h"
 #include "World/XWWorld.h"
 
 namespace XWGovernor
 {
+
+const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World)
+{
+	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+	return CivData ? XWPolicy::FindGovernment(CivData->Policies.Government) : nullptr;
+}
+
+FString GetLordTitle(FCityHandle CityHandle, const FXWWorld& World)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FGovernmentDef* Gov = City ? GetGovernmentOf(City->Civilization, World) : nullptr;
+	if (!Gov)
+	{
+		return TEXT("城主");
+	}
+	return City->bIsCapital ? Gov->CapitalLordTitle : Gov->OtherLordTitle;
+}
+
+float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWWorld& World)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !City->Governor.IsSet())
+	{
+		return 0.0f;   // ⭐ 空缺 = 拿不到（用户 2026-09-26 定）
+	}
+
+	const FPerson* Lord = World.GetEntities().FindPerson(City->Governor);
+	if (!Lord)
+	{
+		return 0.0f;
+	}
+
+	return XWCombat::GetAttributeScale(Lord->Attributes, ScaleBy, World.CombatParams);
+}
+
+namespace
+{
+	float SumMatching(const TArray<FPolicyEffect>& Effects, EPolicyEffectType Type,
+		EYieldType Yield, FCityHandle ScaleCity, const FXWWorld& World)
+	{
+		float Total = 0.0f;
+		for (const FPolicyEffect& Effect : Effects)
+		{
+			if (Effect.Type != Type) { continue; }
+			if (Yield != EYieldType::Num && Effect.Yield != Yield) { continue; }
+			Total += Effect.Value * GetLordScale(ScaleCity, Effect.ScaleBy, World);
+		}
+		return Total;
+	}
+
+	/** 插着的、真的生效的政令里，这一种槽的效果之和 */
+	float SumSlotted(const FCivilizationPolicies& Policies, EPolicySlotType SlotType,
+		EPolicyEffectType Type, EYieldType Yield, FCityHandle ScaleCity, const FXWWorld& World)
+	{
+		float Total = 0.0f;
+		for (const FPolicySlot& Slot : Policies.Slots)
+		{
+			if (Slot.Type != SlotType || Slot.Card.IsNone()) { continue; }
+
+			const FPolicyCardDef* Card = XWPolicy::FindCard(Slot.Card);
+			if (!Card || Card->bAwaitingSystem) { continue; }   // 对应系统还没有：插着也不生效
+
+			Total += SumMatching(Card->Effects, Type, Yield, ScaleCity, World);
+		}
+		return Total;
+	}
+
+	/** 殖民：新城建成后前 N 回合城主加成翻倍 */
+	bool IsLordBonusDoubled(const FCity& City, const FXWWorld& World)
+	{
+		const float Turns = SumCivEffect(City.Civilization,
+			EPolicyEffectType::NewCityLordBonusDouble, World);
+		return Turns > 0.0f
+			&& (float)(World.GetCurrentTurn() - City.FoundedTurn) < Turns;
+	}
+}
+
+float SumCityEffect(FCityHandle CityHandle, EPolicyEffectType Type,
+	const FXWWorld& World, EYieldType Yield)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return 0.0f; }
+
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	const FGovernmentDef* Gov = Civ ? XWPolicy::FindGovernment(Civ->Policies.Government) : nullptr;
+	if (!Gov)
+	{
+		return 0.0f;   // 律令之前：没有政体，也就没有城主加成与政令
+	}
+
+	float Total = 0.0f;
+
+	// ① 城主加成：首都城主拿首都那一份，其他城城主拿其他那一份
+	{
+		const TArray<FPolicyEffect>& LordEffects =
+			City->bIsCapital ? Gov->CapitalLordEffects : Gov->OtherLordEffects;
+		const float Doubling = IsLordBonusDoubled(*City, World) ? 2.0f : 1.0f;
+		Total += Doubling * SumMatching(LordEffects, Type, Yield, CityHandle, World);
+	}
+
+	// ② 王令：全国生效，按首都城主缩放
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	if (Capital.IsSet())
+	{
+		Total += SumSlotted(Civ->Policies, EPolicySlotType::Royal, Type, Yield, Capital, World);
+	}
+
+	// ③ 城令：每座城各自生效，按本城城主缩放
+	Total += SumSlotted(Civ->Policies, EPolicySlotType::City, Type, Yield, CityHandle, World);
+
+	return Total;
+}
+
+float SumCivEffect(FCivilizationHandle CivHandle, EPolicyEffectType Type, const FXWWorld& World)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ || !XWPolicy::FindGovernment(Civ->Policies.Government))
+	{
+		return 0.0f;
+	}
+
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+	if (!Capital.IsSet())
+	{
+		return 0.0f;
+	}
+
+	return SumSlotted(Civ->Policies, EPolicySlotType::Royal, Type, EYieldType::Num, Capital, World);
+}
 
 FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return FPersonHandle(); }
 
-	// ⏳⏳ **这里将来要按政体分叉**（用户定：继承规则由政体决定）。
-	//    ⭐ 现在走的是最初那个政体「**无冠**」的规则：
-	//       **城里序列最高者接任，同级取先入城的**。
-	//    ⚠️ 「无冠」本身还没落代码（那是步骤 4），⭐ 所以这里先硬编码它的规则 ——
-	//       ⚠️⚠️ 等政体上线，这一段要改成查政体，别忘了。
-	FPersonHandle Best;
-	ESequenceRank BestRank = ESequenceRank::Num;
+	const FGovernmentDef* Gov = GetGovernmentOf(City->Civilization, World);
+	if (!Gov) { return FPersonHandle(); }   // 没有政体就没有继承规则
 
-	// ⚠️ 按 `Citizens` 数组序遍历 —— ⭐ 这既是确定性，也正好是
-	//    「同级取**先入城的**」那条规则本身（先入城的排在前面）。
-	for (FPersonHandle Citizen : City->Citizens)
+	switch (Gov->Succession)
 	{
-		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-		if (!Person) { continue; }
-
-		// ⏳ 现在**不排除**任何人（失控者、罢工的都算）——
-		//    ⚠️ 用户 2026-09-21 明确说「不需要门槛」。
-		//    ⭐ 将来若要排除，是政体规则的一部分，不是这里的硬规定。
-		if (Best.IsSet() && Person->Rank <= BestRank)
+	case ESuccessionRule::HighestIntellectPlusStrength:
+	default:
+	{
+		// ⭐ 部族：城里智力 + 力量（实际值）最高的人，同分取先入城的，不看序列。
+		//    ⚠️ 按 `Citizens` 数组序遍历 —— 既是确定性，也正好是「同分取先入城的」。
+		FPersonHandle Best;
+		float BestScore = -1.0f;
+		for (FPersonHandle Citizen : City->Citizens)
 		{
-			continue;   // ⭐ 同级不换人 —— 先遇到的胜出
+			const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+			if (!Person) { continue; }
+
+			const float Score = Person->Attributes.Get(EAttribute::Intelligence)
+				+ Person->Attributes.Get(EAttribute::Strength);
+			if (Score > BestScore)   // 严格大于 —— 同分不换人
+			{
+				Best = Citizen;
+				BestScore = Score;
+			}
 		}
-
-		Best = Citizen;
-		BestRank = Person->Rank;
+		return Best;
 	}
-
-	return Best;
+	}
 }
 
 int32 TickSuccession(FXWWorld& World)
@@ -52,28 +182,40 @@ int32 TickSuccession(FXWWorld& World)
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 
-	// ⚠️ 按注册表槽位顺序 —— ⭐ 确定性，不按哈希
+	// ⚠️ 按注册表槽位顺序 —— 确定性
 	for (FCityHandle CityHandle : Cities)
 	{
 		const FCity* Reader = World.GetCities().Find(CityHandle);
 		if (!Reader) { continue; }
 
-		// ⭐ 已经有城主就不动。⚠️ 注意这里要判**句柄还有效**：
-		//    ⭐⭐ 空缺是在 `RemoveCitizen` 里清掉的，所以正常不会有悬空句柄，
-		//    ⚠️ 但多一道判断，是因为"城主还在不在"这件事错了不会报错。
+		// 律令之前没有城主
+		if (!GetGovernmentOf(Reader->Civilization, World)) { continue; }
+
 		if (Reader->Governor.IsSet()
 			&& World.GetEntities().FindPerson(Reader->Governor) != nullptr)
 		{
 			continue;
 		}
 
-		const FPersonHandle Successor = PickSuccessor(CityHandle, World);
-		if (!Successor.IsSet()) { continue; }   // ⭐ 城里没人，继续空缺
+		// ⭐ 开国者还活着就先由他当（律令那一刻），用过就清掉这个标记
+		FPersonHandle Successor;
+		if (Reader->Founder.IsSet() && World.GetEntities().FindPerson(Reader->Founder))
+		{
+			Successor = Reader->Founder;
+		}
+		else
+		{
+			Successor = PickSuccessor(CityHandle, World);
+		}
 
 		if (FCity* City = World.GetCities().Find(CityHandle))
 		{
-			City->Governor = Successor;
-			++Filled;
+			City->Founder = FPersonHandle();
+			if (Successor.IsSet())
+			{
+				City->Governor = Successor;
+				++Filled;
+			}
 		}
 	}
 

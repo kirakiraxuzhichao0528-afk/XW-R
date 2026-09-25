@@ -99,6 +99,9 @@ enum class ELoyaltyPressure : uint8
 	/** 建筑给的忠诚度（2026-09-26，旧日方尖碑 +1 / 回合） */
 	Buildings,
 
+	/** 政体与政令给的忠诚度（2026-09-26）：头人的城主加成、边防军 */
+	Governance,
+
 	Num
 };
 

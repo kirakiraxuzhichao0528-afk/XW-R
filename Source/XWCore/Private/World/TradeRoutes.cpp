@@ -8,6 +8,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicySystem.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 
 const TCHAR* GetTradeLegStateName(ETradeLegState State)
 {
@@ -300,8 +301,8 @@ int32 TickTradeRoutes(FXWWorld& World)
 				// ⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，
 				//    ⭐ 是一笔定额，不跟着倍率放大。
 				const float Gold = World.TradeParams.GoldPerTurn * Multiplier
-					+ XWPolicy::SumEffect(Civ->Policies,
-						EPolicyEffectType::TradeRouteGold);
+					+ XWGovernor::SumCityEffect(Route.HomeCity,
+						EPolicyEffectType::TradeRouteGold, World);
 				const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
 
 				Civ->Treasury.Values[(int32)EYieldType::Gold] += Gold;

@@ -10,6 +10,7 @@
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 
 const TCHAR* GetImproveResultName(EImproveResult Result)
 {
@@ -167,12 +168,15 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	//    改良是**人走过去做的**，所以落成"要的回合数除以 1.3"。
 	// ⚠️⚠️ 速度是**开工那一刻**定死的：中途换卡不会改已开工的工程 ——
 	//    ⭐ 否则一块地的工期会随政策来回跳，而进度是记在地块上的。
+	// ⭐ 2026-09-26：徭役改成城令 —— 按这块地所属城的城主缩放
 	float Speed = 1.0f;
-	if (const FCivilization* Civ =
-		World.GetEntities().FindCivilization(Person->Civilization))
 	{
-		Speed += 0.01f * XWPolicy::SumEffect(
-			Civ->Policies, EPolicyEffectType::ImproveSpeedPercent);
+		const FCityHandle OwnerCity = World.GetCities().GetTileOwner(Person->TileIndex);
+		if (OwnerCity.IsSet())
+		{
+			Speed += 0.01f * XWGovernor::SumCityEffect(
+				OwnerCity, EPolicyEffectType::ImproveSpeedPercent, World);
+		}
 	}
 
 	Work.TurnsRequired = FMath::Max(1,

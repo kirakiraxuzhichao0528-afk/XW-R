@@ -31,12 +31,12 @@ namespace
 	constexpr float MarkerOffsetY = 22.0f;
 
 	/** 标记浮在地块顶面之上多少厘米（与产出层一致） */
-	constexpr float IconWorldZOffset = 40.0f;
+	constexpr float ResourceIconWorldZOffset = 40.0f;
 
 	/** 一格在屏幕上窄于这个宽度就整层不画（与产出层一致） */
-	constexpr float MinHexScreenWidth = 46.0f;
+	constexpr float ResourceMinHexScreenWidth = 46.0f;
 
-	constexpr float ScreenMargin = 64.0f;
+	constexpr float ResourceScreenMargin = 64.0f;
 
 	FLinearColor BackgroundOf(EResourceClass Class)
 	{
@@ -178,7 +178,7 @@ int32 SXWTileResourceLayer::OnPaint(const FPaintArgs& Args, const FGeometry& All
 		FSceneView::ProjectWorldToScreen(ProbeA, ViewRect, ViewProjection, ScreenA, true);
 		FSceneView::ProjectWorldToScreen(ProbeB, ViewRect, ViewProjection, ScreenB, true);
 
-		if (FMath::Abs((ScreenB.X - ScreenA.X) * PixelToLocal.X) < MinHexScreenWidth)
+		if (FMath::Abs((ScreenB.X - ScreenA.X) * PixelToLocal.X) < ResourceMinHexScreenWidth)
 		{
 			return LayerId;
 		}
@@ -204,7 +204,7 @@ int32 SXWTileResourceLayer::OnPaint(const FPaintArgs& Args, const FGeometry& All
 	for (const FMarker& Marker : CachedMarkers)
 	{
 		FVector Anchor = Renderer->GetTileIconAnchor(Marker.TileIndex);
-		Anchor.Z += IconWorldZOffset;
+		Anchor.Z += ResourceIconWorldZOffset;
 
 		FVector2D ScreenPx = FVector2D::ZeroVector;
 		if (!FSceneView::ProjectWorldToScreen(Anchor, ViewRect, ViewProjection, ScreenPx))
@@ -213,8 +213,8 @@ int32 SXWTileResourceLayer::OnPaint(const FPaintArgs& Args, const FGeometry& All
 		}
 
 		const FVector2D Centre(ScreenPx.X * PixelToLocal.X, ScreenPx.Y * PixelToLocal.Y + MarkerOffsetY);
-		if (Centre.X < -ScreenMargin || Centre.Y < -ScreenMargin
-			|| Centre.X > LocalSize.X + ScreenMargin || Centre.Y > LocalSize.Y + ScreenMargin)
+		if (Centre.X < -ResourceScreenMargin || Centre.Y < -ResourceScreenMargin
+			|| Centre.X > LocalSize.X + ResourceScreenMargin || Centre.Y > LocalSize.Y + ResourceScreenMargin)
 		{
 			continue;
 		}
