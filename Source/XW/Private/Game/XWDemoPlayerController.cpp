@@ -25,6 +25,7 @@
 #include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
+#include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 
@@ -88,8 +89,10 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(NoticeRoot);
 	RemoveWidget(NoticeLogRoot);
 	RemoveWidget(YieldLayerRoot);
+	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
+	ResourceLayer.Reset();
 	if (bPauseMenuOpen)
 	{
 		RemoveWidget(PauseMenuRoot);
@@ -226,6 +229,31 @@ void AXWDemoPlayerController::EnterGame()
 			return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(YieldLayerRoot.ToSharedRef(), ZOrderYieldLayer);
+
+	// --- 地块资源标记：与产出层同一层级、同一个视角（2026-09-26，资源显示）----------
+	//
+	// ⚠️ 只画视角文明看得见的资源；自由视角画全部。取值同样全走 lambda 现取。
+	ResourceLayerRoot = SAssignNew(ResourceLayer, SXWTileResourceLayer)
+		.RendererGetter([WeakThis]() -> AXWMapRenderer*
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetMapRenderer() : nullptr;
+		})
+		.WorldGetter([WeakThis]() -> const FXWWorld*
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetSimWorld() : nullptr;
+		})
+		.TurnGetter([WeakThis]() -> int32
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetCurrentTurn() : 0;
+		})
+		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
+		{
+			return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
+		});
+	GEngine->GameViewport->AddViewportWidgetContent(ResourceLayerRoot.ToSharedRef(), ZOrderYieldLayer);
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -492,6 +520,10 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (YieldLayer.IsValid())
 		{
 			YieldLayer->ToggleShowing();
+		}
+		if (ResourceLayer.IsValid())
+		{
+			ResourceLayer->ToggleShowing();
 		}
 		return;
 	}

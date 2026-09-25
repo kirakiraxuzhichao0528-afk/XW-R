@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "World/TileTypes.h"
 
+struct FCivilizationProgress;
+
 /**
  * ============================================================================
  * 七元产出
@@ -139,14 +141,19 @@ struct XWCORE_API FYieldTable
 	 * 一格的总产出（只看这一格自己）。
 	 * ⚠️ 神迹格：可工作的给神迹表的产出（取代地形 / 地貌 / 资源），不可工作的为 0。
 	 */
-	FYields ComputeTileYields(const FTile& Tile) const;
+	FYields ComputeTileYields(const FTile& Tile,
+		const FCivilizationProgress* Viewer = nullptr) const;
 
 	/**
 	 * ⭐ 一格的总产出，含**相邻神迹**的影响（2026-09-25，ER-4-5a）：
 	 *    余辉 / 启示 / 灾厄给相邻格加产出；骨田（百内型）让相邻格的地形产出翻倍。
 	 *    有地图可用的调用方一律用这个。
 	 */
-	FYields ComputeTileYields(const FWorldMap& Map, int32 TileIndex) const;
+	FYields ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
+		const FCivilizationProgress* Viewer = nullptr) const;
+
+	// ⚠️ `Viewer`（2026-09-26，资源显示）：按这个文明的眼睛算——它看不见的资源当作不存在
+	//    （不给资源产出、改良也不算配得上）。`nullptr` = 按地图真实数据（地块产出层、调试）。
 
 	/** ⚠️ 占位数值表。真实平衡待设计。 */
 	static const FYieldTable& GetPlaceholder();

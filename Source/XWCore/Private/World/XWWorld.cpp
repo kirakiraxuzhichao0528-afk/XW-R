@@ -1562,8 +1562,18 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//    这是"逻辑上只读、物理上会改缓存"的典型场景。
 	FDistrictRegistry& MutableDistricts = const_cast<FDistrictRegistry&>(Districts);
 
+	// 资源显示（2026-09-26）：地块产出按这座城所属文明看得见的资源算
+	const FCivilizationProgress* Viewer = nullptr;
+	if (const FCity* Owner = Cities.Find(City))
+	{
+		if (const FCivilization* OwnerCiv = Entities.FindCivilization(Owner->Civilization))
+		{
+			Viewer = &OwnerCiv->Progress;
+		}
+	}
+
 	FYields Total = XWCityYields::ComputeCityYields(
-		City, Cities, GetMap(), FYieldTable::GetPlaceholder(), GrowthParams);
+		City, Cities, GetMap(), FYieldTable::GetPlaceholder(), GrowthParams, Viewer);
 
 	// --- 区域：基础产出 + 相邻加成 ---
 	{
@@ -2594,6 +2604,9 @@ void FXWWorld::TickTreasuries()
 
 					const FResourceDefinition* Res = XWResources::Find(Tile.Resource);
 					if (!Res || Res->StockpilePerTurn <= 0.0f) { continue; }
+
+					// 资源显示（2026-09-26）：还看不见的战略资源不进存量
+					if (!XWResources::IsVisibleTo(*Res, &Civ->Progress)) { continue; }
 
 					// ⭐ 文明6：战略资源**改良之后才开始进存量**。
 					// ⚠️ 地图上有一块铁 ≠ 你能用它 —— 得先派人去建矿山。

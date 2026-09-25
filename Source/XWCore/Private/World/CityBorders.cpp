@@ -21,7 +21,14 @@ namespace
 	 * ⚠️ 真正的权衡（缺食物时优先粮、要建区域时优先平地）留给 M8 的效用层，
 	 *    别在这里悄悄做厚 —— 那会变成第二套说法不一的选址规则。
 	 */
-	float ScoreTile(const FXWWorld& World, int32 TileIndex)
+	/** 这座城所属文明的进度——资源显示按它的眼睛算（2026-09-26） */
+	const FCivilizationProgress* ViewerOf(const FXWWorld& World, const FCity& City)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
+		return Civ ? &Civ->Progress : nullptr;
+	}
+
+	float ScoreTile(const FXWWorld& World, int32 TileIndex, const FCivilizationProgress* Viewer)
 	{
 		if (!World.GetGrid().IsValidIndex(TileIndex))
 		{
@@ -36,7 +43,8 @@ namespace
 			return 0.0f;
 		}
 
-		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), TileIndex);
+		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(
+			World.GetMap(), TileIndex, Viewer);
 
 		float Total = 0.0f;
 		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
@@ -53,7 +61,8 @@ namespace
 	}
 
 	/** 在一环里挑最好的无主格。⭐ 同分取索引小的 —— 确定性 */
-	int32 BestUnownedInRing(const FXWWorld& World, int32 Center, int32 Radius)
+	int32 BestUnownedInRing(const FXWWorld& World, int32 Center, int32 Radius,
+		const FCivilizationProgress* Viewer)
 	{
 		TArray<int32> Ring;
 		World.GetGrid().GetRing(Center, Radius, Ring);
@@ -68,7 +77,7 @@ namespace
 				continue;
 			}
 
-			const float Score = ScoreTile(World, TileIndex);
+			const float Score = ScoreTile(World, TileIndex, Viewer);
 			if (Score > BestScore || (Score == BestScore && TileIndex < Best))
 			{
 				Best = TileIndex;
@@ -167,7 +176,8 @@ int32 FindNextCultureTile(const FXWWorld& World, FCityHandle CityHandle)
 	//    所以文化扩张不需要相邻判定（金币购买才需要）。
 	for (int32 Radius = 1; Radius <= MaxRadius; ++Radius)
 	{
-		const int32 Found = BestUnownedInRing(World, City->CenterTile, Radius);
+		const int32 Found = BestUnownedInRing(World, City->CenterTile, Radius,
+			ViewerOf(World, *City));
 		if (Found != INDEX_NONE)
 		{
 			return Found;
@@ -346,7 +356,7 @@ int32 FindBestPurchasableTile(const FXWWorld& World, FCityHandle CityHandle)
 			continue;
 		}
 
-		const float Score = ScoreTile(World, TileIndex);
+		const float Score = ScoreTile(World, TileIndex, ViewerOf(World, *City));
 		if (Score > BestScore || (Score == BestScore && TileIndex < Best))
 		{
 			Best = TileIndex;

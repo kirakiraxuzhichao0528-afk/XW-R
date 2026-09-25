@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ResourceTypes.h"
+#include "Progress/CivilizationProgress.h"
 
 namespace XWResources
 {
@@ -400,6 +401,30 @@ const TArray<FResourceDefinition>& GetAll()
 			}
 		}
 
+		// --- 资源显示（2026-09-26，civilopedia「被解锁」栏；资源表第 17 行）---
+		//
+		//   远古：马 放牧（Tech.AnimalHusbandry）· 铁 冶铜（Tech.BronzeWorking）。
+		//   ⚠️ 其余五种挂的是后面时代的文明6 节点 id，星位图还没做到那里，
+		//      所以**现在谁也看不见** —— 做到那个时代时按星位图对上 id。
+		{
+			static const TPair<const TCHAR*, const TCHAR*> Reveals[] = {
+				{ TEXT("Horses"),   TEXT("Tech.AnimalHusbandry") },
+				{ TEXT("Iron"),     TEXT("Tech.BronzeWorking") },
+				{ TEXT("Niter"),    TEXT("Tech.MilitaryEngineering") },
+				{ TEXT("Coal"),     TEXT("Tech.Industrialization") },
+				{ TEXT("Oil"),      TEXT("Tech.Refining") },
+				{ TEXT("Aluminum"), TEXT("Tech.Radio") },
+				{ TEXT("Uranium"),  TEXT("Tech.CombinedArms") },
+			};
+			for (FResourceDefinition& Def : Out)
+			{
+				for (const TPair<const TCHAR*, const TCHAR*>& Pair : Reveals)
+				{
+					if (Def.Name == Pair.Key) { Def.RevealedBy = Pair.Value; }
+				}
+			}
+		}
+
 		return Out;
 	}();
 
@@ -409,6 +434,15 @@ const TArray<FResourceDefinition>& GetAll()
 /**
  * ⚠️ 派生索引，不进存档 —— 与地块占位索引、相邻缓存、解锁反向索引同一套处理。
  */
+bool IsVisibleTo(const FResourceDefinition& Def, const FCivilizationProgress* Viewer)
+{
+	if (!Viewer || Def.RevealedBy.IsNone())
+	{
+		return true;
+	}
+	return Viewer->HasResearched(Def.RevealedBy);
+}
+
 const FResourceDefinition* Find(FResourceId Id)
 {
 	const TArray<FResourceDefinition>& All = GetAll();

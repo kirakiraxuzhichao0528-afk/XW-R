@@ -480,7 +480,9 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 	for (int32 Cell : Disk)
 	{
 		if (!Grid.IsValidIndex(Cell)) { continue; }
-		const FYields Y = Table.ComputeTileYields(World.GetMap(), Cell);
+		// 资源显示（2026-09-26）：选址时还没有文明，谁也没研究过——看不见的资源当作不存在
+		static const FCivilizationProgress NoProgress;
+		const FYields Y = Table.ComputeTileYields(World.GetMap(), Cell, &NoProgress);
 		Sum += Food * Y.Get(EYieldType::Food)
 			+ Production * Y.Get(EYieldType::Production)
 			+ Science * Y.Get(EYieldType::Science)

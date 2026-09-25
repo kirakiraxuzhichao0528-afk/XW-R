@@ -7,6 +7,8 @@
 #include "World/CityGrowth.h"
 #include "World/YieldTypes.h"
 
+struct FCivilizationProgress;
+
 class FCityRegistry;
 class FEntityRegistry;
 class FHexGrid;
@@ -39,7 +41,8 @@ namespace XWCityYields
 	 */
 	XWCORE_API FYields ComputeCityYields(FCityHandle City,
 		const FCityRegistry& Cities, const FWorldMap& Map, const FYieldTable& Table,
-		const FCityGrowthParams& GrowthParams);
+		const FCityGrowthParams& GrowthParams,
+		const FCivilizationProgress* Viewer = nullptr);
 
 	/**
 	 * 把市民派去工作某格。

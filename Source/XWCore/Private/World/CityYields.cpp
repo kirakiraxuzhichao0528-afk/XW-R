@@ -41,7 +41,7 @@ bool IsTileWorkable(const FTile& Tile)
 
 FYields ComputeCityYields(FCityHandle CityHandle,
 	const FCityRegistry& Cities, const FWorldMap& Map, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams)
+	const FCityGrowthParams& GrowthParams, const FCivilizationProgress* Viewer)
 {
 	FYields Total;
 
@@ -53,7 +53,7 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 
 	// --- 城市中心：永远算进来，且不占市民 ---
 	// 否则人口 1 的城会因为唯一的市民必须站在中心而产出为零。
-	Total += Table.ComputeTileYields(Map, City->CenterTile);
+	Total += Table.ComputeTileYields(Map, City->CenterTile, Viewer);
 
 	// 城市中心的保底产出：无论脚下是什么地形，都得能活下去。
 	// 沿用文明6 的思路 —— 建在雪原上的城也不该饿死。
@@ -83,7 +83,7 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 		{
 			continue;
 		}
-		Total += Table.ComputeTileYields(Map, TileIndex);
+		Total += Table.ComputeTileYields(Map, TileIndex, Viewer);
 	}
 
 	return Total;
@@ -155,6 +155,10 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		return;
 	}
 
+	// 资源显示（2026-09-26）：按这座城所属文明看得见的资源评分
+	const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
+	const FCivilizationProgress* Viewer = Civ ? &Civ->Progress : nullptr;
+
 	// 先收集可用的空闲地块与它们的评分
 	TArray<int32> Workable;
 	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
@@ -195,7 +199,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			continue;
 		}
 
-		const FYields Yields = Table.ComputeTileYields(Map, TileIndex);
+		const FYields Yields = Table.ComputeTileYields(Map, TileIndex, Viewer);
 
 		// ⚠️ 贪心评分，不做全局最优 —— AI 每回合会为每座城调用这个函数。
 		//    食物权重最高：早期不长人口什么都免谈。
@@ -230,7 +234,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	// 城市中心的食物是白得的，已在工作的市民也已经在贡献。
 	float FoodBalance = 0.0f;
 	{
-		const FYields CenterYields = Table.ComputeTileYields(Map, City->CenterTile);
+		const FYields CenterYields = Table.ComputeTileYields(Map, City->CenterTile, Viewer);
 		FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
 			GrowthParams.CityCenterFoodFloor);
 
@@ -239,7 +243,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			if (Map.GetGrid().IsValidIndex(Assignment.Value))
 			{
 				FoodBalance += Table.ComputeTileYields(
-					Map, Assignment.Value).Get(EYieldType::Food);
+					Map, Assignment.Value, Viewer).Get(EYieldType::Food);
 			}
 		}
 

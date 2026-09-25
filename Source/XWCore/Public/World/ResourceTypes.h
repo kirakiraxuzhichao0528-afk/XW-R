@@ -7,6 +7,8 @@
 #include "World/TileTypes.h"
 #include "World/YieldTypes.h"
 
+struct FCivilizationProgress;
+
 /**
  * ============================================================================
  * 资源的定义
@@ -116,6 +118,15 @@ struct FResourceDefinition
 	float StockpilePerTurn = 0.0f;
 
 	/**
+	 * 学会哪个星位图节点才看得见（2026-09-26，ER-6-3 资源显示）。
+	 *
+	 * `None` = 一开始就看得见（奖励、奢侈品、安抚物）。
+	 * ⚠️ 看不见的资源，对这个文明来说**当作这里没有资源**：不给产出、不进存量、
+	 *    不算改良配得上。只有战略资源设了这一项。
+	 */
+	FName RevealedBy;
+
+	/**
 	 * ⭐⭐ 这种资源给**全文明**提供多少**安宁度**（2026-09-21）。
 	 *
 	 * ⚠️ 只有奢侈品非零。⭐ 文明6 原值：每种独特奢侈资源 **+1**。
@@ -219,6 +230,13 @@ namespace XWResources
 	XWCORE_API const FResourceDefinition* Find(FResourceId Id);
 	XWCORE_API const FResourceDefinition* Find(FName Name);
 	XWCORE_API FResourceId FindId(FName Name);
+
+	/**
+	 * 这个文明看不看得见这种资源。
+	 * `Viewer == nullptr` = 不分文明，按地图真实数据（调试与地块产出层用）。
+	 */
+	XWCORE_API bool IsVisibleTo(const FResourceDefinition& Def,
+		const FCivilizationProgress* Viewer);
 }
 
 /** ⚠️ 旧名。投放算法还在用，逐步换掉 */

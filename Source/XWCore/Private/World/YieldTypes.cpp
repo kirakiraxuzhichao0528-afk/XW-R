@@ -36,7 +36,8 @@ FString FYields::ToString() const
 	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("  ")) : TEXT("无产出");
 }
 
-FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
+FYields FYieldTable::ComputeTileYields(const FTile& Tile,
+	const FCivilizationProgress* Viewer) const
 {
 	FYields Result;
 
@@ -74,7 +75,8 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
 
 	if (Tile.Resource.IsValid())
 	{
-		if (const FResourceDefinition* Resource = XWResources::Find(Tile.Resource))
+		const FResourceDefinition* Resource = XWResources::Find(Tile.Resource);
+		if (Resource && XWResources::IsVisibleTo(*Resource, Viewer))
 		{
 			Result += Resource->Yields;
 
@@ -102,10 +104,11 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile) const
 	return Result;
 }
 
-FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex) const
+FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
+	const FCivilizationProgress* Viewer) const
 {
 	const FTile& Tile = Map.GetTile(TileIndex);
-	FYields Result = ComputeTileYields(Tile);
+	FYields Result = ComputeTileYields(Tile, Viewer);
 	if (Tile.Landmark.IsValid())
 	{
 		return Result;   // 神迹格自己不吃相邻神迹

@@ -106,10 +106,14 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// ⭐ 地形要对得上。
 	// ⚠️ 但**有对应资源时放行地形限制** —— 文明6 就是这样：
 	//    山羊长在丘陵上，牧场就能建在丘陵上，哪怕牧场本身没写允许丘陵。
+	// 资源显示（2026-09-26）：这个文明还看不见的资源当作不存在
+	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Person->Civilization);
+	const FResourceDefinition* TileResource =
+		Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
 	const bool bResourceMatches =
-		Tile.Resource.IsValid()
-		&& XWResources::Find(Tile.Resource)
-		&& Def->Improves(XWResources::Find(Tile.Resource)->Name);
+		TileResource
+		&& XWResources::IsVisibleTo(*TileResource, OwnerCiv ? &OwnerCiv->Progress : nullptr)
+		&& Def->Improves(TileResource->Name);
 
 	// ⚠️⚠️ 只配资源的那几种（采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井）——
 	//    没有配得上的资源就免谈。⭐ 缺这一条之前它们的地形列表全是空的，
@@ -177,14 +181,16 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	return EImproveResult::Ok;
 }
 
-FName SuggestImprovement(int32 TileIndex, const FXWWorld& World)
+FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
+	const FCivilizationProgress* Viewer)
 {
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
 	// ⭐ 有资源就配那个资源的改良 —— 那才是这块地真正值钱的地方
 	if (Tile.Resource.IsValid())
 	{
-		if (const FResourceDefinition* Resource = XWResources::Find(Tile.Resource))
+		const FResourceDefinition* Resource = XWResources::Find(Tile.Resource);
+		if (Resource && XWResources::IsVisibleTo(*Resource, Viewer))
 		{
 			// ⚠️ 安抚物采集点**不改良** —— 它走的是采集那条路（M5.1）
 			if (Resource->Class != EResourceClass::Appeasement)

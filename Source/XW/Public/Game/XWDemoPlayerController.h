@@ -11,6 +11,7 @@
 class SXWPauseMenu;
 class SXWNewGameWizard;
 class SXWTileYieldLayer;
+class SXWTileResourceLayer;
 class SXWViewpointBar;
 class SWidget;
 class AXWDemoGameMode;
@@ -107,6 +108,10 @@ private:
 	/** ⭐ 地块产出图标层（Y 键切显隐）。⚠️ 两个指针指的是同一个控件 */
 	TSharedPtr<SWidget> YieldLayerRoot;
 	TSharedPtr<SXWTileYieldLayer> YieldLayer;
+
+	/** 地块资源标记（2026-09-26，资源显示）。与产出层同一个 Y 键 */
+	TSharedPtr<SWidget> ResourceLayerRoot;
+	TSharedPtr<SXWTileResourceLayer> ResourceLayer;
 
 	/** ⭐ 左上角的视角切换条 */
 	TSharedPtr<SWidget> ViewpointBarRoot;

@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 
+struct FCivilizationProgress;
+
 class FXWWorld;
 
 /**
@@ -101,7 +103,8 @@ namespace XWImprove
 	 * 有资源就配那个资源的改良；没有资源就看地形能建什么。
 	 * ⏳ AI 用；⚠️ 真正的取舍在 M8。
 	 */
-	XWCORE_API FName SuggestImprovement(int32 TileIndex, const FXWWorld& World);
+	XWCORE_API FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
+		const FCivilizationProgress* Viewer = nullptr);
 
 	/**
 	 * ⭐⭐ 每回合推进所有在建的改良工程。
