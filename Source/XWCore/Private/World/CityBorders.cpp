@@ -8,6 +8,7 @@
 #include "Progress/ProgressTree.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
+#include "Vision/CivilizationKnowledge.h"
 
 namespace XWBorders
 {
@@ -21,21 +22,44 @@ namespace
 	 * ⚠️ 真正的权衡（缺食物时优先粮、要建区域时优先平地）留给 M8 的效用层，
 	 *    别在这里悄悄做厚 —— 那会变成第二套说法不一的选址规则。
 	 */
-	/** 这座城所属文明的进度——资源显示按它的眼睛算（2026-09-26） */
-	const FCivilizationProgress* ViewerOf(const FXWWorld& World, const FCity& City)
+	/**
+	 * 这座城所属文明的「眼睛」（2026-09-26，ER-6-3 1-e）：
+	 * 科技层（学会没有）+ 视野层（见过没有）。AI 只读自己的认知，不读真相。
+	 */
+	struct FEyes
 	{
-		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
-		return Civ ? &Civ->Progress : nullptr;
+		const FCivilizationProgress* Progress = nullptr;
+		const FCivilizationKnowledge* Knowledge = nullptr;
+	};
+
+	FEyes EyesOf(const FXWWorld& World, const FCity& City)
+	{
+		FEyes Eyes;
+		if (const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization))
+		{
+			Eyes.Progress = &Civ->Progress;
+		}
+		Eyes.Knowledge = World.GetKnowledge(City.Civilization);
+		return Eyes;
 	}
 
-	float ScoreTile(const FXWWorld& World, int32 TileIndex, const FCivilizationProgress* Viewer)
+	float ScoreTile(const FXWWorld& World, int32 TileIndex, const FEyes& Eyes)
 	{
 		if (!World.GetGrid().IsValidIndex(TileIndex))
 		{
 			return -1.0f;
 		}
 
-		const FTile& Tile = World.GetMap().GetTile(TileIndex);
+		// ⭐ 没见过的格不知道有什么，不算值（2026-09-26）。
+		//    ⚠️ 查不到认知记录时退回真相 —— 宁可多看，也别让扩张整个停掉。
+		const bool bHasKnowledge = Eyes.Knowledge && Eyes.Knowledge->IsValid();
+		if (bHasKnowledge && !Eyes.Knowledge->IsExplored(TileIndex))
+		{
+			return 0.0f;
+		}
+		const FWorldMap& SeenMap = bHasKnowledge ? Eyes.Knowledge->GetBelievedMap() : World.GetMap();
+
+		const FTile& Tile = SeenMap.GetTile(TileIndex);
 
 		// 山脉与水域拿到手也没法工作，排在最后
 		if (Tile.Elevation == EElevationType::Mountains || Tile.IsWater())
@@ -44,7 +68,7 @@ namespace
 		}
 
 		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(
-			World.GetMap(), TileIndex, Viewer);
+			SeenMap, TileIndex, Eyes.Progress);
 
 		float Total = 0.0f;
 		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
@@ -62,7 +86,7 @@ namespace
 
 	/** 在一环里挑最好的无主格。⭐ 同分取索引小的 —— 确定性 */
 	int32 BestUnownedInRing(const FXWWorld& World, int32 Center, int32 Radius,
-		const FCivilizationProgress* Viewer)
+		const FEyes& Eyes)
 	{
 		TArray<int32> Ring;
 		World.GetGrid().GetRing(Center, Radius, Ring);
@@ -77,7 +101,7 @@ namespace
 				continue;
 			}
 
-			const float Score = ScoreTile(World, TileIndex, Viewer);
+			const float Score = ScoreTile(World, TileIndex, Eyes);
 			if (Score > BestScore || (Score == BestScore && TileIndex < Best))
 			{
 				Best = TileIndex;
@@ -177,7 +201,7 @@ int32 FindNextCultureTile(const FXWWorld& World, FCityHandle CityHandle)
 	for (int32 Radius = 1; Radius <= MaxRadius; ++Radius)
 	{
 		const int32 Found = BestUnownedInRing(World, City->CenterTile, Radius,
-			ViewerOf(World, *City));
+			EyesOf(World, *City));
 		if (Found != INDEX_NONE)
 		{
 			return Found;
@@ -356,7 +380,7 @@ int32 FindBestPurchasableTile(const FXWWorld& World, FCityHandle CityHandle)
 			continue;
 		}
 
-		const float Score = ScoreTile(World, TileIndex, ViewerOf(World, *City));
+		const float Score = ScoreTile(World, TileIndex, EyesOf(World, *City));
 		if (Score > BestScore || (Score == BestScore && TileIndex < Best))
 		{
 			Best = TileIndex;

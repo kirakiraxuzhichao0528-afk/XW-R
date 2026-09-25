@@ -94,20 +94,25 @@ void SXWTileResourceLayer::RebuildCache(const FXWWorld& World, FCivilizationHand
 
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
-		const FTile& Tile = Map.GetTile(Index);
-		if (!Tile.Resource.IsValid())
+		const FResourceDefinition* Resource = nullptr;
+
+		if (Knowledge && Viewer)
 		{
-			continue;
+			// ⭐ 文明视角：与 AI 同一个查询——见过 + 学会认（2026-09-26，1-e）
+			Resource = Knowledge->GetPerceivedResource(Index, *Viewer);
+		}
+		else
+		{
+			// 自由视角，或查不到认知记录：按真相画（宁可多显示）
+			const FTile& Tile = Map.GetTile(Index);
+			Resource = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
+			if (Resource && !XWResources::IsVisibleTo(*Resource, Viewer))
+			{
+				Resource = nullptr;
+			}
 		}
 
-		const FResourceDefinition* Resource = XWResources::Find(Tile.Resource);
-		if (!Resource || !XWResources::IsVisibleTo(*Resource, Viewer))
-		{
-			continue;
-		}
-
-		// ⚠️ 查不到认知记录时不按探索过滤（与产出层同一个取舍：宁可多显示）
-		if (Knowledge && !Knowledge->IsExplored(Index))
+		if (!Resource)
 		{
 			continue;
 		}

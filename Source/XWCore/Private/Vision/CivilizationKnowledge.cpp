@@ -6,6 +6,8 @@
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
 #include "Movement/MapOccupancy.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/ResourceTypes.h"
 
 const TCHAR* GetIntelLayerName(EIntelLayer Layer)
 {
@@ -63,6 +65,24 @@ int32 FCivilizationKnowledge::GetVisibleCount() const
 		}
 	}
 	return Count;
+}
+
+const FResourceDefinition* FCivilizationKnowledge::GetPerceivedResource(int32 TileIndex,
+	const FCivilizationProgress& Progress) const
+{
+	if (!IsExplored(TileIndex) || !BelievedMap.GetGrid().IsValidIndex(TileIndex))
+	{
+		return nullptr;
+	}
+
+	const FTile& Seen = BelievedMap.GetTile(TileIndex);
+	if (!Seen.Resource.IsValid())
+	{
+		return nullptr;
+	}
+
+	const FResourceDefinition* Resource = XWResources::Find(Seen.Resource);
+	return (Resource && XWResources::IsVisibleTo(*Resource, &Progress)) ? Resource : nullptr;
 }
 
 const FLastKnownOccupant& FCivilizationKnowledge::GetLastKnownOccupant(int32 TileIndex) const

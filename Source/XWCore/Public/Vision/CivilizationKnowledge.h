@@ -10,6 +10,8 @@
 class FEntityRegistry;
 class FHexGrid;
 class FMapOccupancy;
+struct FCivilizationProgress;
+struct FResourceDefinition;
 
 /**
  * ============================================================================
@@ -75,6 +77,17 @@ public:
 	// --- 对他人的记忆 -------------------------------------------------
 
 	const FLastKnownOccupant& GetLastKnownOccupant(int32 TileIndex) const;
+
+	/**
+	 * 这个文明认为这一格有什么资源（2026-09-26，ER-6-3 1-e）。
+	 *
+	 * 两条都过才算有：**见过**（认知地图里有这格）且**学会认**（`XWResources::IsVisibleTo`）。
+	 * ⚠️ 认知地图抄的是整格真相、资源也在里面，科技层在这里查 ——
+	 *    于是学会放牧的那一刻，所有见过的格上的马一起冒出来（文明6 就是这样）。
+	 * ⭐ AI 与一切「替文明做判断」的逻辑查资源只走这里，不读真相。
+	 */
+	const FResourceDefinition* GetPerceivedResource(int32 TileIndex,
+		const FCivilizationProgress& Progress) const;
 
 	// --- 情报层级 -----------------------------------------------------
 
