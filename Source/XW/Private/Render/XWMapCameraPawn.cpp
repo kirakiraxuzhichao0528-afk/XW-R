@@ -230,8 +230,12 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		const float ZoomScale = SpringArm->TargetArmLength / MinZoomDistance;
 		const float Speed = PanSpeed * ZoomScale * DeltaSeconds;
 
+		// ⚠️⚠️ 2026-09-23 用户实机反馈：WASD 四向全反。上面 ViewForward/ViewRight
+		//    的推导（连同那段 2026-09-10 的"已验证"注释）在这次实机测试里不成立——
+		//    以这次的直接反馈为准，整体取负修正。⚠️ 只改键盘平移这一处，
+		//    下面中键拖动那段还没人工验证过，不跟着动，免得把两个未知数搅在一起。
 		const FVector Delta =
-			(ViewForward * PanInput.Y + ViewRight * PanInput.X) * Speed;
+			-(ViewForward * PanInput.Y + ViewRight * PanInput.X) * Speed;
 
 		SetFocusLocation(GetActorLocation() + FVector(Delta.X, Delta.Y, 0.0f));
 	}

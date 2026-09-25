@@ -322,6 +322,7 @@ bool FCityRegistry::ClaimTile(FCityHandle CityHandle, int32 TileIndex)
 
 	TileToCity.Add(TileIndex, CityHandle);
 	City->OwnedTiles.AddUnique(TileIndex);
+	++BorderVersion;
 	return true;
 }
 
@@ -412,6 +413,10 @@ bool FCityRegistry::DestroyCity(FCityHandle Handle)
 		return false;
 	}
 
+	if (!City->OwnedTiles.IsEmpty())
+	{
+		++BorderVersion;
+	}
 	for (int32 TileIndex : City->OwnedTiles)
 	{
 		TileToCity.Remove(TileIndex);

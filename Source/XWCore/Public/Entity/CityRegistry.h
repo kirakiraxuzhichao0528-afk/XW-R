@@ -50,6 +50,16 @@ public:
 	/** 这一格属于哪座城。无主时返回无效句柄 */
 	FCityHandle GetTileOwner(int32 TileIndex) const;
 
+	/**
+	 * ⭐ 领土版本号——只在地块归属**真的变了**（`ClaimTile` 新占一格 /
+	 * `DestroyCity` 释放地块）时才自增。
+	 *
+	 * 呈现层（边界高亮，BV-3）拿它跟自己上一次看到的版本比对，不同才重建
+	 * 边界线，省得每回合无脑全量重扫。⚠️ 不进存档——旧档加载后版本从 0
+	 * 起跳，呈现层的哨兵值天然不等于它，会自然触发一次重建，不需要特殊处理。
+	 */
+	int32 GetBorderVersion() const { return BorderVersion; }
+
 	/** 某文明的所有城市 */
 	void GetCitiesOf(FCivilizationHandle Civilization, TArray<FCityHandle>& OutHandles) const;
 
@@ -160,4 +170,7 @@ private:
 
 	/** 人 → 他所在的城市 */
 	TMap<FPersonHandle, FCityHandle> PersonToCity;
+
+	/** 见 `GetBorderVersion()` */
+	int32 BorderVersion = 0;
 };

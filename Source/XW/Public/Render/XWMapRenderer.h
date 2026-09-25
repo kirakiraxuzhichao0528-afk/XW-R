@@ -437,6 +437,30 @@ public:
 		meta = (DisplayName = "云稀疏度（每 N 格一朵，0=不放）", ClampMin = "0"))
 	int32 KayKitCloudSparsity = 0;
 
+	// --- 边界高亮（BV-3，2026-09-23）----------------------------------------
+	//
+	// ⭐ 沿六边形拼接边缘描线（不是铺满色块，用户 2026-09-23 定）：一格的六条边里，
+	//   凡邻格归属不同（含无主 / 地图边缘）的边，摆一段染色细条。颜色取城市所属
+	//   文明的配色，与 BV-1/BV-2 城市模型那份 4 色循环共用同一张表。
+	// ⚠️ 只画"我方 vs 非我方"那一圈，同文明相邻城市之间的内部分界线不画
+	//   （用户 2026-09-23 定，同文明6）。
+	// ⚠️ 不跟着 `RefreshMarkers` 无脑重建——靠 `FCityRegistry::GetBorderVersion()`
+	//   判断地块归属有没有变，没变就跳过（用户 2026-09-23 定）。
+
+	/** 描边线的半宽（厘米） */
+	UPROPERTY(EditAnywhere, Category = "XW|边界高亮",
+		meta = (DisplayName = "描边线半宽（厘米）", ClampMin = "1.0", ClampMax = "40.0"))
+	float BorderLineHalfWidth = 8.0f;
+
+	/**
+	 * 描边线相对地面的抬升（厘米）。
+	 * ⭐ 参照河面抬升的做法（避免和地形 z-fighting）：默认抬高一点，
+	 *    不贴地（用户 2026-09-23 定）。
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|边界高亮",
+		meta = (DisplayName = "描边线抬升（厘米）", ClampMin = "0.0", ClampMax = "20.0"))
+	float BorderLineLift = 3.0f;
+
 	// --- 天空与灯光 --------------------------------------------------------
 	//
 	// ⭐⭐ 天空与灯光**完全交给关卡**，本类不再自己合成任何一套。
@@ -584,6 +608,14 @@ public:
 	/** ⭐ 切某一层的显隐（快捷键用） */
 	void ToggleLayer(int32 LayerIndex);
 
+	/**
+	 * ⭐ 边界高亮总开关（BV-3）。关掉即清空当前描边、不再重建，
+	 * 直到重新打开才会按当前领土状态补画一次。
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "XW|边界高亮",
+		meta = (DisplayName = "显示边界高亮"))
+	bool bShowBorderHighlights = true;
+
 	// --- MF.1 游戏外壳（2026-09-16）-----------------------------------------
 
 	/**
@@ -612,6 +644,20 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "XW|地图",
 		meta = (DisplayName = "地图网格组件"))
 	TObjectPtr<UProceduralMeshComponent> MeshComponent;
+
+	/**
+	 * ⭐ 边界描边的专用网格组件（BV-3）——与 `MeshComponent`（地形）分开，
+	 * 因为两者的重建节奏不一样：地形整图重建才动，边界靠 `GetBorderVersion()`
+	 * 判断"变没变"、按需重建，不想被地形重建的生命周期拖着走。
+	 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> BorderMeshComponent;
+
+	/** 上一次画边界时看到的 `FCityRegistry::GetBorderVersion()`。−1 保证首次必建 */
+	int32 LastBorderVersion = -1;
+
+	/** 按当前世界状态重建边界描边；`GetBorderVersion()` 没变时直接跳过 */
+	void RebuildBorderHighlights(const class FXWWorld& InWorld);
 
 	/**
 	 * 此前被本 Actor 隐藏的关卡 Actor。
@@ -645,10 +691,17 @@ private:
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 #endif
 
-	/** ⭐ 城市 / 人 / 区域 / 神 —— ⚠️ 顺序即 `ToggleLayer` 的下标 */
-	UPROPERTY()
-	TObjectPtr<class UInstancedStaticMeshComponent> CityMarkers;
+	/**
+	 * ⭐ 城市不再是白膜 —— 换成 KayKit 真模型（BV-1，2026-09-23）。
+	 * 一座城的模型由「是否首都 × 文明色」决定，最多 8 种组合，装不进一个
+	 * `UInstancedStaticMeshComponent`，改用 `KayKitLayers`（与地块同一套
+	 * 「按 Mesh 分层」基础设施），层键形如 `City_castle_Blue`。
+	 * 这个 bool 只记"城市层现在该不该可见"，供 `ToggleLayer(0)` 与
+	 * `RefreshMarkers` 新建层时对齐可见性。
+	 */
+	bool bCityMarkersVisible = true;
 
+	/** ⭐ 人 / 区域 / 神 —— ⚠️ 顺序即 `ToggleLayer` 的下标（城市已从这组白膜挪出，见上） */
 	UPROPERTY()
 	TObjectPtr<class UInstancedStaticMeshComponent> PersonMarkers;
 

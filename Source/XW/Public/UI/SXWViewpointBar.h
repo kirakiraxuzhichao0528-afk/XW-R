@@ -70,6 +70,15 @@ private:
 	/** 按 `CachedCivs` 重新拼一遍按钮列 */
 	void Rebuild();
 
+	/**
+	 * ⭐ 折叠开关（用户 2026-09-23 定：文明多了列表会很长，要能收起来）。
+	 * ⚠️ 折起来时标题栏改显示"当前选的是哪个"，不然收起来就看不出选了谁。
+	 */
+	bool bCollapsed = false;
+
+	/** 当前视角对应的显示名——折叠时标题栏要用，展开时每一行也要用，抽出来共用一份 */
+	FText GetCurrentLabel() const;
+
 	TFunction<const FXWWorld*()> WorldGetter;
 	TFunction<int32()> TurnGetter;
 	TAttribute<FCivilizationHandle> Current;

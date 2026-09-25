@@ -640,6 +640,29 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 			++OnField;
 		}
 	}
+	else
+	{
+		// ⭐⭐ 真开局：8 位外神一开始就摆在屏障外（用户 2026-09-23 定）。
+		//
+		//   > 用户原话：「落实到世界观，就是尤格展开屏障到人类诞生这段时间
+		//   >   积攒的外神」——不是从场外深处慢慢靠近，是开局就已经到了。
+		//
+		//   ⭐ 只摆位置（`EGodPresence::Star` + 呓语投影），**不绑信仰**——
+		//      信仰照旧走"呓语转化 → 建城"那条链，和以前完全一样，
+		//      只是从第一回合就有 8 份呓语在散，不用再等它们各自从深空靠近。
+		//   ⭐ 复用 `XWOuterGods::Arrive`（外神正常降临时走的同一个函数）而不是
+		//      直接改 `Presence` 字段：开局屏障必然是立着的（`Reset()` 里
+		//      `YogBarrier.Reset()` 保证），`Arrive` 在屏障立着时走的是
+		//      "无条件强制 Star + 投影"分支，和外神平时真正降临的行为一致，
+		//      不用在这里重新拼一遍"挑呓语投影格"的逻辑。
+		//   ⚠️ 只在**真开局**（`!bBindToCivilizations`）这条路径生效——
+		//      直开局/调试那条路径维持原来"只有绑定的那几位登场、其余留在
+		//      场外慢慢靠近"的节奏，不跟着变。
+		for (FGodHandle Handle : All)
+		{
+			XWOuterGods::Arrive(Handle, *this);
+		}
+	}
 
 	// ⭐ 摆星图。⚠️ 用模拟流 —— 同种子必出同一张
 	XWPantheon::Layout(Gods, SimulationStream, PantheonParams);

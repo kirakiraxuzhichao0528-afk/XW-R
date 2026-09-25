@@ -70,6 +70,25 @@ namespace
 		Color.A = 255;
 		return Color;
 	}
+
+	/**
+	 * ⭐ 边界高亮的文明配色（BV-3）——与 BV-1/BV-2 城市模型选用的
+	 *   KayKit Blue/Green/Red/Yellow 四色**同一份循环顺序**，只是这里要的是
+	 *   实际 RGB（描边是程序化网格的顶点色，不是挑素材）。
+	 * ⚠️ 数值是目测取的代表色，不是从 KayKit 调色板贴图里采样出来的精确值——
+	 *    占位阶段先这样，颜色对不对以用户实机为准。
+	 */
+	FColor GetCityColorRGB(int32 ColorIndex)
+	{
+		static const FColor Colors[4] =
+		{
+			FColor(60, 110, 220),   // Blue
+			FColor(70, 170, 80),    // Green
+			FColor(200, 60, 60),    // Red
+			FColor(230, 190, 50),   // Yellow
+		};
+		return Colors[((ColorIndex % 4) + 4) % 4];
+	}
 }
 
 AXWMapRenderer::AXWMapRenderer()
@@ -84,14 +103,21 @@ AXWMapRenderer::AXWMapRenderer()
 	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	MeshComponent->bUseAsyncCooking = false;
 
+	// ⭐ 边界描边独立一个网格组件（BV-3）——重建节奏跟地形不一样，见头文件注释。
+	BorderMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("BorderMesh"));
+	BorderMeshComponent->SetupAttachment(RootComponent);
+	BorderMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BorderMeshComponent->SetCastShadow(false);
+	BorderMeshComponent->bUseAsyncCooking = false;
+
 	SetupMarkerLayers();
 }
 
 void AXWMapRenderer::SetupMarkerLayers()
 {
-	// ⭐⭐ 四层白膜（M8.9-4）—— ⚠️ 用引擎自带的基础形状，**不做美术**。
+	// ⭐⭐ 三层白膜（M8.9-4，城市已换真模型见 BV-1）—— 用引擎自带的基础形状，**不做美术**。
 	//
-	//   ⚠️ 四层一起建：⭐ 分开写的话，漏掉一层的症状是
+	//   ⚠️ 三层一起建：⭐ 分开写的话，漏掉一层的症状是
 	//      「那类东西一个都不画」—— ⭐⭐ 而它**不报错**，
 	//      正是这个项目犯了二十多次的那个形状。
 	auto MakeLayer = [this](const TCHAR* Name, const TCHAR* MeshPath, FColor Tint)
@@ -113,8 +139,6 @@ void AXWMapRenderer::SetupMarkerLayers()
 		return Layer;
 	};
 
-	CityMarkers     = MakeLayer(TEXT("CityMarkers"),
-		TEXT("/Engine/BasicShapes/Cube.Cube"),     FColor::White);
 	PersonMarkers   = MakeLayer(TEXT("PersonMarkers"),
 		TEXT("/Engine/BasicShapes/Cone.Cone"),     FColor::White);
 	DistrictMarkers = MakeLayer(TEXT("DistrictMarkers"),
@@ -125,8 +149,23 @@ void AXWMapRenderer::SetupMarkerLayers()
 
 void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
 {
+	// ⚠️ 下标 0（城市）不再是单个 ISM——真模型按「首都与否 × 文明色」拆成了
+	//    `KayKitLayers` 里最多 8 个 `City_*` 层，逐个切。
+	if (LayerIndex == 0)
+	{
+		bCityMarkersVisible = !bCityMarkersVisible;
+		for (auto& Pair : KayKitLayers)
+		{
+			if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("City_")))
+			{
+				Pair.Value->SetVisibility(bCityMarkersVisible);
+			}
+		}
+		return;
+	}
+
 	UInstancedStaticMeshComponent* Choices[] = {
-		CityMarkers, PersonMarkers, DistrictMarkers, GodMarkers };
+		nullptr, PersonMarkers, DistrictMarkers, GodMarkers };
 
 	if (LayerIndex < 0 || LayerIndex >= UE_ARRAY_COUNT(Choices)) { return; }
 
@@ -553,7 +592,17 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		if (Layer) { Layer->ClearInstances(); }
 	};
 
-	Reset(CityMarkers);
+	// ⚠️ 城市不再是一个单独的白膜层，按「首都与否 × 文明色」拆进了
+	//    `KayKitLayers` 里的 `City_*` 层——这里先清空上一轮的实例，
+	//    新一轮在下面「城市」那段边放边建。
+	for (auto& Pair : KayKitLayers)
+	{
+		if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("City_")))
+		{
+			Pair.Value->ClearInstances();
+		}
+	}
+
 	Reset(PersonMarkers);
 	Reset(DistrictMarkers);
 	Reset(GodMarkers);
@@ -590,19 +639,57 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		Layer->AddInstance(Transform);
 	};
 
-	// --- ⭐⭐ 城市 —— ⚠️ 人口越多柱子越高（一眼看得出谁在长） ---
+	// --- ⭐⭐ 城市 —— KayKit 真模型（BV-1，2026-09-23）---
+	//
+	//   ⚠️ 不再按人口缩放（用户 2026-09-23 定：固定原尺寸——缩放会把城堡拉变形；
+	//      人口的视觉提示以后另外靠「都市蔓延」小房子群解决，不在本线）。
+	//   ⚠️ 模型原点是**底部对齐**（KayKit 全系素材的通例，装饰层同款摆法），
+	//      不能套白膜那套「+半个身量」的居中垫高，否则会陷进地里。
 	{
+		struct FCityColor { const TCHAR* Folder; const TCHAR* Suffix; };
+		static const FCityColor CityColors[4] =
+		{
+			{ TEXT("Blue"),   TEXT("blue")   },
+			{ TEXT("Green"),  TEXT("green")  },
+			{ TEXT("Red"),    TEXT("red")    },
+			{ TEXT("Yellow"), TEXT("yellow") },
+		};
+
+		// ⚠️ 只用于城市模型的局部加载——不借用 XWKayKit::LoadMesh，
+		//    那个是本函数之后才定义的文件内 static 函数，定义顺序够不到这里。
+		auto LoadCityMesh = [](const FString& RelPath) -> UStaticMesh*
+		{
+			return LoadObject<UStaticMesh>(nullptr,
+				*FString::Printf(TEXT("/Game/XW/KayKit/%s"), *RelPath));
+		};
+
 		TArray<FCityHandle> Cities;
 		InWorld.GetCities().GetAllCities(Cities);
 
 		for (FCityHandle Handle : Cities)   // ⚠️ 按槽位序 —— 确定性
 		{
 			const FCity* City = InWorld.GetCities().Find(Handle);
-			if (!City) { continue; }
+			if (!City || City->CenterTile == INDEX_NONE) { continue; }
 
-			const float Pop = (float)FMath::Max(1, City->GetPopulation());
-			Put(CityMarkers, City->CenterTile,
-				Ground(City->CenterTile), 0.6f + 0.06f * Pop);
+			// ⚠️ 先按 4 色循环顶着——超过 4 个文明会撞色，用户已知情，这次不解决。
+			const int32 ColorIdx = City->Civilization.IsSet()
+				? ((City->Civilization.Index % 4) + 4) % 4 : 0;
+			const FCityColor& Color = CityColors[ColorIdx];
+			const TCHAR* TypeName = City->bIsCapital ? TEXT("castle") : TEXT("townhall");
+
+			UStaticMesh* Mesh = LoadCityMesh(FString::Printf(
+				TEXT("Buildings/%s/building_%s_%s"), Color.Folder, TypeName, Color.Suffix));
+
+			const FName Key(*FString::Printf(TEXT("City_%s_%s"), TypeName, Color.Folder));
+			if (UHierarchicalInstancedStaticMeshComponent* Layer =
+				GetOrCreateKayKitLayer(Key, Mesh, nullptr))
+			{
+				Layer->SetVisibility(bCityMarkersVisible);
+
+				FVector Location = GetTileWorldLocation(City->CenterTile, LastMapWidth, LastMapHeight);
+				Location.Z = Ground(City->CenterTile);
+				Layer->AddInstance(FTransform(FRotator::ZeroRotator, Location, FVector(1.0f)));
+			}
 		}
 	}
 
@@ -674,6 +761,168 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const int32 Tile = (Slot * 5) % FMath::Max(1, LastMapWidth);
 			Put(GodMarkers, Tile, HighestTop + 900.0f, 1.2f);
 			++Slot;
+		}
+	}
+
+	// --- ⭐ 边界高亮（BV-3）—— 领土版本没变就跳过，不是每回合都重建 ---
+	RebuildBorderHighlights(InWorld);
+}
+
+void AXWMapRenderer::RebuildBorderHighlights(const FXWWorld& InWorld)
+{
+	if (!BorderMeshComponent) { return; }
+
+	if (!bShowBorderHighlights)
+	{
+		if (BorderMeshComponent->GetNumSections() > 0)
+		{
+			BorderMeshComponent->ClearAllMeshSections();
+		}
+		return;
+	}
+
+	const int32 CurrentVersion = InWorld.GetCities().GetBorderVersion();
+	if (CurrentVersion == LastBorderVersion)
+	{
+		return;
+	}
+	LastBorderVersion = CurrentVersion;
+
+	const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+
+	// 尖顶六边形 6 角（相对格心），与 `BuildFromWorld` 那份程序化路径同一套
+	// 角序/公式（`XWMapRenderer.cpp` 顶部注释："改一处要三处一起改"里的一处）。
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -HexRadius),
+		FVector2f(HalfWidth,  -HexRadius * 0.5f),
+		FVector2f(HalfWidth,   HexRadius * 0.5f),
+		FVector2f(0.0f,        HexRadius),
+		FVector2f(-HalfWidth,  HexRadius * 0.5f),
+		FVector2f(-HalfWidth, -HexRadius * 0.5f),
+	};
+	// 角 N → 角 N+1 这条边，正对的邻格方向。与侧裙生成那份完全同源。
+	static const EHexDirection EdgeDirections[6] =
+	{
+		EHexDirection::NorthEast, EHexDirection::East, EHexDirection::SouthEast,
+		EHexDirection::SouthWest, EHexDirection::West, EHexDirection::NorthWest
+	};
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	const FCityRegistry& Cities = InWorld.GetCities();
+	TArray<FCityHandle> AllCities;
+	Cities.GetAllCities(AllCities);
+
+	for (FCityHandle Handle : AllCities)   // ⚠️ 按槽位序 —— 确定性
+	{
+		const FCity* City = Cities.Find(Handle);
+		if (!City) { continue; }
+
+		const int32 ColorIdx = City->Civilization.IsSet() ? City->Civilization.Index : 0;
+		const FColor LineColor = GetCityColorRGB(ColorIdx);
+
+		for (int32 TileIndex : City->OwnedTiles)
+		{
+			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			const float TopZ = GetTileStandLocalZ(TileIndex,
+				InWorld.GetMap().GetTile(TileIndex).IsWater()) + BorderLineLift;
+
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				const int32 Neighbor = Grid.GetNeighbor(TileIndex, EdgeDirections[Corner]);
+
+				// ⚠️ 只画"我方 vs 非我方"那一圈：邻格是地图边缘、无主、
+				//    或不属于**同一座城**（含别的文明、也含同文明的别座城——
+				//    用户 2026-09-23 定不画同文明内部分界线，但地块归属是按城
+				//    记的，要用 `GetCityOf` 而非按文明比较）。
+				bool bIsBorder;
+				if (Neighbor == INDEX_NONE)
+				{
+					bIsBorder = true;
+				}
+				else
+				{
+					const FCityHandle NeighborOwner = Cities.GetTileOwner(Neighbor);
+					if (!NeighborOwner.IsSet())
+					{
+						bIsBorder = true;   // 邻格无主
+					}
+					else
+					{
+						const FCity* NeighborCity = Cities.Find(NeighborOwner);
+						// 同文明的邻城不算"非我方"——只画对外那一圈。
+						bIsBorder = !NeighborCity || NeighborCity->Civilization != City->Civilization;
+					}
+				}
+
+				if (!bIsBorder) { continue; }
+
+				const FVector2f& A2 = CornerOffsets[Corner];
+				const FVector2f& B2 = CornerOffsets[(Corner + 1) % 6];
+				const FVector A(Centre.X + A2.X, Centre.Y + A2.Y, TopZ);
+				const FVector B(Centre.X + B2.X, Centre.Y + B2.Y, TopZ);
+
+				const FVector2D Dir2D = (FVector2D(B.X, B.Y) - FVector2D(A.X, A.Y)).GetSafeNormal();
+				const FVector2D Perp2D(-Dir2D.Y, Dir2D.X);
+				const FVector Perp(Perp2D.X * BorderLineHalfWidth, Perp2D.Y * BorderLineHalfWidth, 0.0f);
+
+				// ⚠️ 悬崖侧面那段（2026-09-23 加过又删）：用户实机看过说效果不好，
+				//    改回只画顶面这一圈——高低差飘空的问题**没有换别的方案解决**，
+				//    维持现状，见 `城市与边界呈现.md` 第五节。
+				const int32 Base = Vertices.Num();
+				Vertices.Add(A - Perp);
+				Vertices.Add(A + Perp);
+				Vertices.Add(B + Perp);
+				Vertices.Add(B - Perp);
+
+				for (int32 I = 0; I < 4; ++I)
+				{
+					VertexColors.Add(LineColor);
+					Normals.Add(FVector::UpVector);
+					Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+				}
+				UVs.Add(FVector2D(0.0, 0.0));
+				UVs.Add(FVector2D(1.0, 0.0));
+				UVs.Add(FVector2D(1.0, 1.0));
+				UVs.Add(FVector2D(0.0, 1.0));
+
+				Triangles.Add(Base + 0);
+				Triangles.Add(Base + 1);
+				Triangles.Add(Base + 2);
+				Triangles.Add(Base + 0);
+				Triangles.Add(Base + 2);
+				Triangles.Add(Base + 3);
+			}
+		}
+	}
+
+	BorderMeshComponent->ClearAllMeshSections();
+	if (Vertices.Num() > 0)
+	{
+		BorderMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
+			VertexColors, Tangents, false);
+
+		// 同一块顶点色调试材质（`ApplyVertexColorMaterial` 用的那个），
+		// 占位阶段够用——正式材质等美术阶段一起做。
+		static const TCHAR* CandidatePaths[] =
+		{
+			TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+			TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+		};
+		for (const TCHAR* Path : CandidatePaths)
+		{
+			if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+			{
+				BorderMeshComponent->SetMaterial(0, Material);
+				break;
+			}
 		}
 	}
 }

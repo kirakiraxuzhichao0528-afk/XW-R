@@ -64,16 +64,58 @@ void SXWViewpointBar::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			.Padding(FMargin(0.0f, 0.0f, 0.0f, 8.0f))
 			[
-				SNew(STextBlock)
-				.Text(LOCTEXT("Title", "视角"))
-				.Font(FXWStyle::Font(EXWFontSize::Subtitle, /*bBold*/ true))
-				.ColorAndOpacity(XWColors::Gold)
+				SNew(SHorizontalBox)
+
+				+ SHorizontalBox::Slot()
+				.FillWidth(1.0f)
+				.VAlign(VAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text(LOCTEXT("Title", "视角"))
+					.Font(FXWStyle::Font(EXWFontSize::Subtitle, /*bBold*/ true))
+					.ColorAndOpacity(XWColors::Gold)
+				]
+
+				// ⭐ 折起来时标题栏顺带显示当前选的是谁——不然收起来就看不出选了谁。
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.VAlign(VAlign_Center)
+				.Padding(FMargin(8.0f, 0.0f, 8.0f, 0.0f))
+				[
+					SNew(STextBlock)
+					.Text_Lambda([this]() { return GetCurrentLabel(); })
+					.Font(FXWStyle::Font(EXWFontSize::Body, /*bBold*/ false))
+					.Visibility_Lambda([this]()
+					{
+						return bCollapsed ? EVisibility::Visible : EVisibility::Collapsed;
+					})
+				]
+
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.VAlign(VAlign_Center)
+				[
+					SNew(SXWButton)
+					.Text_Lambda([this]()
+					{
+						return bCollapsed ? LOCTEXT("Expand", "展开") : LOCTEXT("Collapse", "折叠");
+					})
+					.Kind(EXWButtonKind::Secondary)
+					.OnClicked_Lambda([this]()
+					{
+						bCollapsed = !bCollapsed;
+					})
+				]
 			]
 
 			+ SVerticalBox::Slot()
 			.AutoHeight()
 			[
 				SAssignNew(List, SVerticalBox)
+				.Visibility_Lambda([this]()
+				{
+					return bCollapsed ? EVisibility::Collapsed : EVisibility::Visible;
+				})
 			]
 		]
 	];
@@ -136,6 +178,18 @@ void SXWViewpointBar::Tick(const FGeometry& AllottedGeometry, const double InCur
 	{
 		OnSelect.ExecuteIfBound(FCivilizationHandle());
 	}
+}
+
+FText SXWViewpointBar::GetCurrentLabel() const
+{
+	const FCivilizationHandle Now = Current.Get(FCivilizationHandle());
+	if (!Now.IsSet())
+	{
+		return LOCTEXT("Free", "自由视角（看全世界）");
+	}
+
+	const int32 Index = CachedCivs.IndexOfByKey(Now);
+	return CachedLabels.IsValidIndex(Index) ? CachedLabels[Index] : LOCTEXT("UnknownCiv", "（已不存在）");
 }
 
 void SXWViewpointBar::Rebuild()
