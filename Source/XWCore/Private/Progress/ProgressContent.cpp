@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Progress/ProgressTree.h"
+#include "Progress/CivilizationProgress.h"
 
 /**
  * ============================================================================
@@ -471,6 +472,23 @@ const FProgressTreeSet& GetPlaceholderTrees()
 	}();
 
 	return Trees;
+}
+
+bool IsAvailableFromStart(EUnlockType Type, FName Id)
+{
+	// ⭐ 开局清单（2026-09-26，星位图-远古）。文明6 开局无前置能造的只有纪念碑，
+	//    本作换成旧日方尖碑；市中心与王庭建城自动得到；农场不要任何科技。
+	switch (Type)
+	{
+	case EUnlockType::District:
+		return Id == TEXT("CityCenter");
+	case EUnlockType::Building:
+		return Id == TEXT("Palace") || Id == TEXT("Monument");
+	case EUnlockType::Improvement:
+		return Id == TEXT("Farm");
+	default:
+		return false;
+	}
 }
 
 } // namespace XWProgress

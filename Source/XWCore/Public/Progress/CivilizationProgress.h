@@ -135,6 +135,12 @@ namespace XWProgress
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
 	/**
+	 * 开局清单：不挂任何节点、一开局就能用的东西。
+	 * ⚠️ 不在清单上又没有节点解锁的，一律锁着。内容在 `ProgressContent.cpp`。
+	 */
+	XWCORE_API bool IsAvailableFromStart(EUnlockType Type, FName Id);
+
+	/**
 	 * ⭐ 按三棵树的综合进度重算时代。
 	 *
 	 * ⚠️ **可逆** —— 节点被剥夺时时代会退。

@@ -186,14 +186,15 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 {
 	const FName Node = Trees.FindUnlockingNode(Type, Id);
 
-	// ⚠️⚠️ **没有任何节点提到它 = 不需要解锁**，不是"永远锁着"。
+	// ⚠️ 没有任何节点提到它 = **锁着**，除非它在开局清单上（2026-09-26 反转）。
 	//
-	//    城市中心、谷仓这类东西从一开始就能用。
-	//    把这两种情况搞混会让整个游戏从第一回合就瘫痪 ——
-	//    而且症状是"什么都建不了"，一眼看不出是解锁系统的问题。
+	//    旧规则是「没节点 = 不需要解锁」，为的是让农场开局就能用。
+	//    ⚠️ 但星位图只写到远古，后面时代的东西一旦没有节点挂着，
+	//    按旧规则就会开局白送（港口、市场、剧院……）。
+	//    所以反过来：开局能用的东西列成清单，其余一律要节点。
 	if (Node.IsNone())
 	{
-		return true;
+		return IsAvailableFromStart(Type, Id);
 	}
 
 	return Progress.HasResearched(Node);
