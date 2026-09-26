@@ -1,0 +1,253 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Projects.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/XWWorld.h"
+
+namespace XWProject
+{
+
+const TArray<FProjectDef>& GetAll()
+{
+	// ⭐ 星位图-远古：祭祀挂在根「原始崇拜」上。秘藏神谕（阶段 5）、术式研究（术式系统）到时再加。
+	static const TArray<FProjectDef> Table = []()
+	{
+		TArray<FProjectDef> Out;
+
+		// --- 祭祀：市中心 · 要旧日方尖碑 · 持续型：每回合 4 信仰 → 2 神性（占位）---
+		{
+			FProjectDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = TEXT("Sacrifice");
+			Def.DisplayName = TEXT("祭祀");
+			Def.District = EDistrictType::CityCenter;
+			Def.RequiredBuilding = TEXT("Monument");
+			Def.Kind = EProjectKind::Continuous;
+			Def.CostYield = EYieldType::Faith;
+			Def.CostAmount = 4.0f;
+			Def.GainYield = EYieldType::Divinity;
+			Def.GainAmount = 2.0f;
+		}
+
+		return Out;
+	}();
+	return Table;
+}
+
+const FProjectDef* Find(FName Id)
+{
+	for (const FProjectDef& Def : GetAll())
+	{
+		if (Def.Id == Id) { return &Def; }
+	}
+	return nullptr;
+}
+
+const TCHAR* GetResultName(EProjectResult Result)
+{
+	switch (Result)
+	{
+	case EProjectResult::Ok:              return TEXT("可以");
+	case EProjectResult::InvalidCity:     return TEXT("城市无效");
+	case EProjectResult::UnknownProject:  return TEXT("没有这个项目");
+	case EProjectResult::NotUnlocked:     return TEXT("星位图还没解锁");
+	case EProjectResult::NoDistrict:      return TEXT("城里没有这种区域");
+	case EProjectResult::MissingBuilding: return TEXT("区域上缺前置建筑");
+	case EProjectResult::DistrictBusy:    return TEXT("这个区域已经挂着别的项目");
+	default:                              return TEXT("未知原因");
+	}
+}
+
+namespace
+{
+	/** 城里这种区域的那一个（每城一个） */
+	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, EDistrictType Type)
+	{
+		TArray<FDistrictHandle> Handles;
+		World.GetDistricts().GetDistrictsOf(City, Handles);
+		for (FDistrictHandle Handle : Handles)
+		{
+			const FDistrict* District = World.GetDistricts().Find(Handle);
+			if (District && District->Type == Type) { return Handle; }
+		}
+		return FDistrictHandle();
+	}
+
+	/** 这个项目挂着的前提还在不在（区域还在、前置建筑还在） */
+	bool StillValid(const FXWWorld& World, const FProjectDef& Def, FDistrictHandle Handle)
+	{
+		const FDistrict* District = World.GetDistricts().Find(Handle);
+		if (!District || District->Type != Def.District) { return false; }
+		return Def.RequiredBuilding.IsNone() || District->HasBuilding(Def.RequiredBuilding);
+	}
+
+	/** 有结果型结算出的东西交给对应系统。⏳ 远古还没有有结果型项目 */
+	void ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 项目「%s」结算出「%s」，但还没有系统接它"),
+			*Def.DisplayName, *Def.ResultId.ToString());
+	}
+}
+
+EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName ProjectId,
+	FDistrictHandle* OutDistrict)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return EProjectResult::InvalidCity; }
+
+	const FProjectDef* Def = Find(ProjectId);
+	if (!Def) { return EProjectResult::UnknownProject; }
+
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Project, ProjectId, Civ->Progress, World.GetTrees()))
+	{
+		return EProjectResult::NotUnlocked;
+	}
+
+	const FDistrictHandle Handle = FindDistrictOf(World, CityHandle, Def->District);
+	if (!Handle.IsSet()) { return EProjectResult::NoDistrict; }
+
+	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
+
+	for (const FActiveProject& Active : City->Projects)
+	{
+		if (Active.District == Handle) { return EProjectResult::DistrictBusy; }
+	}
+
+	if (OutDistrict) { *OutDistrict = Handle; }
+	return EProjectResult::Ok;
+}
+
+EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId)
+{
+	FDistrictHandle Handle;
+	const EProjectResult Result = CanStart(World, CityHandle, ProjectId, &Handle);
+	if (Result != EProjectResult::Ok) { return Result; }
+
+	FCity* City = World.GetCities().Find(CityHandle);
+	FActiveProject Active;
+	Active.ProjectId = ProjectId;
+	Active.District = Handle;
+	City->Projects.Add(Active);
+	return EProjectResult::Ok;
+}
+
+bool Stop(FXWWorld& World, FCityHandle CityHandle, FName ProjectId)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+	return City->Projects.RemoveAll(
+		[ProjectId](const FActiveProject& P) { return P.ProjectId == ProjectId; }) > 0;
+}
+
+void TickProjects(FXWWorld& World)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+
+	for (FCityHandle CityHandle : Cities)   // ⚠️ 注册表序 —— 确定性
+	{
+		FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || City->Projects.Num() == 0) { continue; }
+
+		FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		if (!Civ) { continue; }
+
+		for (int32 Index = City->Projects.Num() - 1; Index >= 0; --Index)
+		{
+			FActiveProject& Active = City->Projects[Index];
+			const FProjectDef* Def = Find(Active.ProjectId);
+
+			// 区域被拆、前置楼没了 —— 自动撤下（没扣过钱，不用退）
+			if (!Def || !StillValid(World, *Def, Active.District))
+			{
+				City->Projects.RemoveAt(Index);
+				continue;
+			}
+
+			float& Stock = Civ->Treasury.Values[(int32)Def->CostYield];
+
+			if (Def->Kind == EProjectKind::Continuous)
+			{
+				// 换得回多少：神性从本文明的神身上扣（与神性收入同一条规则），神散空了就换不到
+				float Gain = Def->GainAmount;
+				FGod* God = nullptr;
+				if (Def->GainYield == EYieldType::Divinity)
+				{
+					God = World.GetGods().Find(World.FindGodOf(City->Civilization));
+					Gain = God ? FMath::Min(Gain, God->Divinity) : 0.0f;
+				}
+				if (Gain <= 0.0f || Def->GainAmount <= 0.0f) { continue; }
+
+				// 按实际换到的比例付；国库不够这一回合就不换
+				const float Cost = Def->CostAmount * (Gain / Def->GainAmount);
+				if (Stock < Cost) { continue; }
+
+				Stock -= Cost;
+				if (God) { God->Divinity -= Gain; }
+				Civ->Treasury.Values[(int32)Def->GainYield] += Gain;
+			}
+			else
+			{
+				if (Active.TurnsDone < Def->Turns) { ++Active.TurnsDone; }
+				if (Active.TurnsDone < Def->Turns) { continue; }
+
+				// 挂满了：做完才结算，国库不够就等着
+				if (Def->CostAmount > 0.0f && Stock < Def->CostAmount) { continue; }
+				Stock -= Def->CostAmount;
+				ApplyResult(World, CityHandle, *Def);
+				City->Projects.RemoveAt(Index);
+			}
+		}
+	}
+}
+
+int32 TickConversion(FXWWorld& World)
+{
+	int32 Converted = 0;
+
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
+
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		if (!Civ || !Civ->PrimaryGod.IsSet()) { continue; }
+		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"),
+			Civ->Progress, World.GetTrees()))
+		{
+			continue;
+		}
+
+		const FDistrictHandle HolySite = FindDistrictOf(World, CityHandle, EDistrictType::HolySite);
+		const FDistrict* District = World.GetDistricts().Find(HolySite);
+		if (!District) { continue; }
+
+		for (FPersonHandle Specialist : District->Specialists)   // 名单序 —— 确定性
+		{
+			FPerson* Person = World.GetEntities().FindPerson(Specialist);
+			if (!Person || Person->BelievedGod.IsSet()) { continue; }
+
+			if (++Person->ConversionTurns < ConversionTurnsNeeded) { continue; }
+
+			Person->BelievedGod = Civ->PrimaryGod;
+			Person->ConversionTurns = 0;
+			++Converted;
+
+			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
+			UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」在祭坛当了 %d 回合专家，皈依了 %s。"),
+				*Person->Name, ConversionTurnsNeeded, God ? *God->Name : TEXT("?"));
+		}
+	}
+
+	return Converted;
+}
+
+} // namespace XWProject

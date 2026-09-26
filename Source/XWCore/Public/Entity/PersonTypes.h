@@ -454,6 +454,9 @@ struct FPerson
 	 */
 	int32 WhisperTurns = 0;
 
+	/** 皈依神谕：没有信仰时在圣地当专家已经几回合（满 6 回合改信本文明的神；2026-09-26） */
+	int32 ConversionTurns = 0;
+
 	/**
 	 * ⭐⭐ 他是**开国者**的话，选好的城址（XY-7，2026-09-21）。
 	 *
@@ -718,6 +721,7 @@ struct FPerson
 		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
 		Ar << Person.WhisperSource;
 		Ar << Person.WhisperTurns;
+		Ar << Person.ConversionTurns;   // ⚠️ 2026-09-26 ER-6-6
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
 		Ar << Person.ImmigrantCity;     // ⚠️ XY-9 —— SaveStateVersion 11 → 12
 		Ar << Person.QueueReturnTile;

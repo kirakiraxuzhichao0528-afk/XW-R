@@ -7,6 +7,7 @@
 #include "Entity/EntityHandles.h"
 #include "Entity/PersonTypes.h"
 #include "World/ProductionItem.h"
+#include "World/ProjectTypes.h"
 
 // ⚠️ 句柄的 typedef 都在 Entity/EntityHandles.h —— 见那里对头文件循环的说明。
 
@@ -230,6 +231,12 @@ struct FCity
 	 */
 	TArray<FProductionItem> ProductionQueue;
 
+	/**
+	 * 挂着的区域项目（2026-09-26，ER-6-6）—— 不花生产力、不进生产队列，每个区域同时一个。
+	 * 规则见 `World/ProjectTypes.h`。
+	 */
+	TArray<FActiveProject> Projects;
+
 	// ⭐⭐ 城市国库里的东西归**全局道具表**管：
 	//    `XWItems::GetStoredIn(World, City, Out)`。
 	//    ⭐ 这样**审计与搬运各只写一次** —— ⚠️ 否则一个人带着安抚物死掉
@@ -264,6 +271,7 @@ struct FCity
 		Ar << City.CultureStockpile;
 		Ar << City.CultureTilesGained;
 		Ar << City.ProductionQueue;
+		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
 		return Ar;
 	}
 };

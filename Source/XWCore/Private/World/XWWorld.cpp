@@ -16,6 +16,7 @@
 #include "World/Loyalty.h"
 #include "World/Pantheon.h"
 #include "World/Governor.h"
+#include "World/Projects.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
@@ -1148,6 +1149,13 @@ int32 FXWWorld::TickSpecialistStaffing(FCityHandle CityHandle)
 		if (!District || !XWSpecialist::AcceptsSpecialists(District->Type)) { continue; }
 		if (Districts.GetFreeSpecialistSlots(Handle) <= 0) { continue; }
 
+		// ⭐ 皈依神谕（2026-09-26）：研出之后，圣地的岗位**先派没有信仰的人**（两轮：先无信仰、再任何人）
+		const FCivilization* StaffCiv = Entities.FindCivilization(City->Civilization);
+		const bool bConvertFirst = District->Type == EDistrictType::HolySite && StaffCiv
+			&& XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"),
+				StaffCiv->Progress, GetTrees());
+
+		for (int32 Pass = bConvertFirst ? 0 : 1; Pass < 2; ++Pass)
 		// 找一个**还在城里、还没当专家**的市民
 		for (FPersonHandle Citizen : City->Citizens)
 		{
@@ -1160,6 +1168,7 @@ int32 FXWWorld::TickSpecialistStaffing(FCityHandle CityHandle)
 			//       ⚠️ 别顺手把两者写成同一个判断。
 			if (Person->IsIncapacitated()) { continue; }
 			if (Districts.GetSpecialistDistrict(Citizen).IsSet()) { continue; }
+			if (Pass == 0 && Person->BelievedGod.IsSet()) { continue; }
 
 			if (Districts.AssignSpecialist(Handle, Citizen, Entities))
 			{
@@ -2173,6 +2182,11 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
 	XWGovernor::TickSuccession(*this);
+
+	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
+	//    祭坛上没有信仰的专家满 6 回合改信本文明的神
+	XWProject::TickProjects(*this);
+	XWProject::TickConversion(*this);
 
 	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
 	XWLoyalty::TickLoyalty(*this);

@@ -1141,7 +1141,8 @@ public:
 	// ⚠️ 同日（ER-6-5 3-c）：旧神迹设施残留删除 —— `FCity::StoredDivinity`、`FProductionItem::DivinityCost`、
 	//    响动的「神迹设施」一栏（`FClamor::BySource` 位移）—— 23 → 24。
 	// ⚠️ 同日：神性账本（`FDivinityLedger`）整个删除，文件改名 DivinityFlow —— 24 → 25。
-	static constexpr int32 SaveStateVersion = 25;
+	// ⚠️ 同日（ER-6-6）：`FCity::Projects`、`FPerson::ConversionTurns` —— 25 → 26。
+	static constexpr int32 SaveStateVersion = 26;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
