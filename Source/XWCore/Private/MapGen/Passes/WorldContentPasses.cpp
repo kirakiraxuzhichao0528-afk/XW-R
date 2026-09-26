@@ -3,7 +3,7 @@
 #include "MapGen/Passes/WorldContentPasses.h"
 
 #include "World/LandmarkTypes.h"
-#include "World/NeutralSkillPool.h"
+#include "World/SignatureSkills.h"
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/ResourceTypes.h"
@@ -460,19 +460,23 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	// -----------------------------------------------------------------
 	// ⭐ 术式分配（2026-09-25，ER-4-3b）
 	// -----------------------------------------------------------------
-	//   每张图都要涵盖中立池全部 S / A（116 条），一条只出现在一处：
+	//   ⭐ 2026-09-26（ER-6-10 · H-133）：来源从中立构筑池改成**武将自带池**（`SignatureSkills.csv`，
+	//      扣掉填了 `Pathway` 的神赐术式 / 神赐领域；领域也进）。中立构筑池留给研究（H-103）。
+	//   每张图都要涵盖池子全部 S / A，一条只出现在一处：
 	//   先按神迹表的奖励形状发给这张图的神迹，剩下的全部记给挖宝。
 	//     双 S   → 两个 S
 	//     S+A    → 一个 S + 两个 A
 	//     启示类 → 再多一份：还有 S 就给一个 S，否则两个 A
 	//   ⚠️ S 不够时一个 S 换成两个 A（按「一份 = 1 S 或 2 A」的口径）。每图 16 个神迹最多要 35 个 S，
-	//      池子有 38 个，正常用不到这条兜底。
+	//      自带池有 63 个（神赐选走之后会少），正常用不到这条兜底。
 	{
 		TArray<FName> SPool;
 		TArray<FName> APool;
-		for (const FNeutralSkillRef& Ref : XWNeutralSkills::GetAll())
+		for (const FSignatureSkillDef& Def : XWSignatureSkills::GetAll())   // CSV 顺序 —— 确定性
 		{
-			(Ref.Grade == ENeutralSkillGrade::S ? SPool : APool).Add(Ref.Id);
+			if (Def.IsReservedForPathway()) { continue; }   // 神赐术式 / 神赐领域不进奖励
+			if (Def.Grade == ESkillGrade::S) { SPool.Add(Def.Id); }
+			else if (Def.Grade == ESkillGrade::A) { APool.Add(Def.Id); }
 		}
 		for (int32 i = SPool.Num() - 1; i > 0; --i) { Swap(SPool[i], SPool[Stream.RandRange(0, i)]); }
 		for (int32 i = APool.Num() - 1; i > 0; --i) { Swap(APool[i], APool[Stream.RandRange(0, i)]); }

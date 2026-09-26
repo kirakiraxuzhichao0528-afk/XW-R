@@ -59,8 +59,9 @@ struct FWorldGenResult
 	TArray<FLandmarkInstance> Landmarks;
 
 	/**
-	 * ⭐ 这张图上没分给神迹的中立 S / A 术式 —— 归挖宝（ER-4-3b，🔗 H-128）。
-	 *    与 Landmarks 里的 RewardSkills 合起来恰好是中立池全部 116 条，一条不重不漏。
+	 * ⭐ 这张图上没分给神迹的 S / A 术式 —— 归挖宝（ER-4-3b，🔗 H-128）。
+	 *    与 Landmarks 里的 RewardSkills 合起来恰好是武将自带池（扣掉神赐）全部 S / A，一条不重不漏。
+	 *    ⚠️ 2026-09-26（ER-6-10）起来源是自带池（`SignatureSkills.csv`），不再是中立构筑池。
 	 */
 	TArray<FName> TreasureSkills;
 

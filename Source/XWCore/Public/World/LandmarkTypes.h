@@ -142,7 +142,7 @@ struct FLandmarkInstance
 	/** 占哪几格。第一格是锚点 */
 	TArray<int32> Tiles;
 
-	/** ⭐ 建图时分到的中立术式（ER-4-3b 填；先空着） */
+	/** ⭐ 建图时分到的术式（ER-4-3b 填；2026-09-26 起来自武将自带池 `SignatureSkills.csv`） */
 	TArray<FName> RewardSkills;
 
 	friend FArchive& operator<<(FArchive& Ar, FLandmarkInstance& Instance)
