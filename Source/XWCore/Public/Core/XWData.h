@@ -1,0 +1,101 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Dom/JsonObject.h"
+
+/**
+ * ============================================================================
+ * 数据表外置（H-13，2026-09-26 起）
+ * ============================================================================
+ *
+ * 用户定：「能数据驱动就数据驱动」。**内容**（有几条、叫什么、数值多少）放数据文件，
+ * **规则**（怎么判、怎么算、什么顺序）留代码。
+ *
+ * | 项 | 定案 |
+ * | --- | --- |
+ * | 放哪 | `Content/XW/Data/`（打包：DefaultGame.ini 的 `DirectoriesToAlwaysStageAsUFS`） |
+ * | 格式 | 一行一条、栏很多的**平表用 CSV**（能拿 Excel 改，存成「CSV UTF-8」）；有嵌套的用 **JSON** |
+ * | 命名 | 文件名、栏名 / 字段名用英文；显示名等值用中文 |
+ * | 出错 | **硬失败不回退**：逐条报 Error（文件 · 行 · 栏），这张表不拿代码里的默认值顶上 |
+ * | 改完 | 控制台 `XW.Data.Reload` 热重载全部已注册的表，不用重新编译 |
+ *
+ * CSV 约定：第一行是栏名；首格以 `#` 开头的行是注释；空行跳过；带逗号 / 换行 / 引号的格子用双引号包，
+ * 引号写成 `""`（Excel 导出就是这样）。
+ * ============================================================================
+ */
+
+/** 读进来的一张 CSV 平表 */
+struct XWCORE_API FXWCsvTable
+{
+	/** 相对 `Content/XW/Data/` 的文件名，报错用 */
+	FString FileName;
+	TArray<FString> Header;
+	TArray<TArray<FString>> Rows;
+	/** 每一行在文件里的行号（从 1 数，报错用） */
+	TArray<int32> RowLines;
+
+	/** 栏名 → 下标；没有返回 INDEX_NONE */
+	int32 FindColumn(const TCHAR* Name) const;
+
+	/** 取一格（下标越界返回空串） */
+	const FString& Get(int32 Row, int32 Column) const;
+
+	/** 「文件:行 栏」前缀，报错用 */
+	FString Where(int32 Row, const TCHAR* Column = nullptr) const;
+};
+
+namespace XWData
+{
+	/** `Content/XW/Data/` 的绝对路径 */
+	XWCORE_API FString GetDataDir();
+
+	/**
+	 * 读一张 CSV。缺栏名（`RequiredColumns` 里有、表头没有）也算错。
+	 * @return 读到了且没有错
+	 */
+	XWCORE_API bool LoadCsv(const FString& FileName, const TArray<FString>& RequiredColumns,
+		FXWCsvTable& Out, TArray<FString>& OutErrors);
+
+	/** 读一个 JSON 对象文件 */
+	XWCORE_API bool LoadJson(const FString& FileName, TSharedPtr<FJsonObject>& Out, TArray<FString>& OutErrors);
+
+	// --- 格子解析：出错往 OutErrors 里写一条带位置的，返回 false ---
+
+	XWCORE_API bool ParseInt(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Out, TArray<FString>& OutErrors);
+	XWCORE_API bool ParseFloat(const FXWCsvTable& Table, int32 Row, int32 Column, float& Out, TArray<FString>& OutErrors);
+
+	/** 解析一个取值有限的格子：在 `Allowed` 里找，返回它的下标 */
+	XWCORE_API bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
+		const TArray<FString>& Allowed, int32& OutIndex, TArray<FString>& OutErrors);
+
+	// --- 表注册与热重载 ---
+
+	/**
+	 * 登记一张表的重读函数（在各表的 .cpp 里用静态对象登记）。
+	 * 重读函数负责：读文件、校验、替换掉内存里的旧表；出错写进 OutErrors。
+	 */
+	XWCORE_API void RegisterTable(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Reload);
+
+	/**
+	 * 重读全部已登记的表（按登记名排序 —— 确定性）。
+	 * @return 出错条数（每条都已打 Error 日志）
+	 */
+	XWCORE_API int32 ReloadAll(TArray<FString>& OutErrors);
+
+	/** 已登记的表名（按名排序） */
+	XWCORE_API void GetTableNames(TArray<FString>& Out);
+
+	/** 把一批错打成 Error 日志，前缀表名 */
+	XWCORE_API void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors);
+}
+
+/** 在 .cpp 里用：`static FXWDataTableRegistrar GReg(TEXT("SignatureSkills"), [](TArray<FString>& E){ ... });` */
+struct XWCORE_API FXWDataTableRegistrar
+{
+	FXWDataTableRegistrar(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Reload)
+	{
+		XWData::RegisterTable(Name, MoveTemp(Reload));
+	}
+};

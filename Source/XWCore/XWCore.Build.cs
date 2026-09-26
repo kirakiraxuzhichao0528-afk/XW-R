@@ -22,7 +22,9 @@ public class XWCore : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",
-			"CoreUObject"
+			"CoreUObject",
+			// ⭐ 2026-09-26（H-13 · ER-6-10）：数据表外置。Json 只依赖 Core（+ RapidJSON），不违反上面那条约束
+			"Json"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

@@ -4,6 +4,7 @@
 #include "Entity/AppearanceTypes.h"
 #include "Entity/AuthoredCharacter.h"
 #include "Entity/NameTable.h"
+#include "Core/XWData.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
 #include "MapGen/MapGenerator.h"
@@ -497,6 +498,22 @@ static void StepTurns(const TArray<FString>& Args)
 
 } // namespace
 
+
+/** ⭐ XW.Data.Reload —— 重读全部数据表（H-13，2026-09-26）。改完 `Content/XW/Data/` 里的表不用重新编译 */
+static void ReloadDataTables()
+{
+	TArray<FString> Names;
+	XWData::GetTableNames(Names);
+	TArray<FString> Errors;
+	const int32 Count = XWData::ReloadAll(Errors);
+	UE_LOG(LogTemp, Display, TEXT("[XW.Data] 重读 %d 张表（%s）：%s"), Names.Num(), *FString::Join(Names, TEXT("、")),
+		Count == 0 ? TEXT("没有错") : *FString::Printf(TEXT("⚠️ %d 处错，见上面的 Error"), Count));
+}
+
+static FAutoConsoleCommand GXWReloadDataTables(
+	TEXT("XW.Data.Reload"),
+	TEXT("重读 Content/XW/Data/ 下全部数据表并打印错误。用法：XW.Data.Reload"),
+	FConsoleCommandDelegate::CreateStatic(&ReloadDataTables));
 
 static FAutoConsoleCommand GXWReloadNoticeText(
 	TEXT("XW.Text.Reload"),
