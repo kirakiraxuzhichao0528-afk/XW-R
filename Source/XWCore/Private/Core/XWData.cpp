@@ -346,14 +346,22 @@ bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields&
 
 FString FormatNumber(double Value)
 {
-	if (FMath::IsNearlyEqual(Value, FMath::RoundToDouble(Value), 1e-6))
+	// 取能精确还原成同一个 float 的最短小数写法 —— 表里的数都是 float，写短了读回来要一模一样
+	const float Target = (float)Value;
+	for (int32 Digits = 0; Digits <= 9; ++Digits)
 	{
-		return FString::Printf(TEXT("%lld"), (long long)FMath::RoundToDouble(Value));
+		FString Text = FString::Printf(TEXT("%.*f"), Digits, Value);
+		if ((float)FCString::Atod(*Text) == Target)
+		{
+			if (Text.Contains(TEXT(".")))
+			{
+				while (Text.EndsWith(TEXT("0"))) { Text.LeftChopInline(1); }
+				if (Text.EndsWith(TEXT("."))) { Text.LeftChopInline(1); }
+			}
+			return Text;
+		}
 	}
-	FString Text = FString::Printf(TEXT("%.2f"), Value);
-	while (Text.EndsWith(TEXT("0"))) { Text.LeftChopInline(1); }
-	if (Text.EndsWith(TEXT("."))) { Text.LeftChopInline(1); }
-	return Text;
+	return FString::Printf(TEXT("%.9g"), Value);
 }
 
 FString FormatYields(const FYields& Yields)

@@ -172,6 +172,11 @@ ENUM_CLASS_FLAGS(ETileChangeFlags);
 // ---------------------------------------------------------------------------
 // FTile —— 一个地块
 // ---------------------------------------------------------------------------
+/** 地形 / 起伏 / 地貌的中文名（数据表里填这个，2026-09-26 ER-6-10D）。三种名字互不重名 */
+XWCORE_API const TCHAR* GetTerrainName(ETerrainType Terrain);
+XWCORE_API const TCHAR* GetElevationName(EElevationType Elevation);
+XWCORE_API const TCHAR* GetFeatureName(EFeatureType Feature);
+
 /**
  * 【布局：AoS，不是 SoA】
  *   中图 4500 格 × 12 字节 ≈ 54KB，整张地图能塞进 L2 缓存，

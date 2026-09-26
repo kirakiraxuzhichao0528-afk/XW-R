@@ -92,7 +92,7 @@ namespace XWData
 	/** 「A | B」→ [A, B]（去空白、跳过空项） */
 	XWCORE_API void SplitList(const FString& Cell, TArray<FString>& Out);
 
-	/** 数字写成格子：整数不带小数点，其余最多两位 */
+	/** 数字写成格子：能精确还原成同一个 float 的最短写法（整数不带小数点） */
 	XWCORE_API FString FormatNumber(double Value);
 
 	// --- 表注册与热重载 ---
