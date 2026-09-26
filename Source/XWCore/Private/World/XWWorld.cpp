@@ -2468,17 +2468,40 @@ void FXWWorld::TickDivinityRogue()
 
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
+	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
+	TSet<FCivilizationHandle> FlatlandDashCivs;
+	Entities.ForEachCivilization(
+		[this, &FlatlandDashCivs](FCivilizationHandle Handle, const FCivilization& Civ)
+		{
+			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FlatlandDash"), Civ.Progress, GetTrees()))
+			{
+				FlatlandDashCivs.Add(Handle);
+			}
+		});
+
 	// 恢复所有人的移动力
 	Entities.ForEachPersonMutable(
-		[this](FPersonHandle, FPerson& Person)
+		[this, &FlatlandDashCivs](FPersonHandle, FPerson& Person)
 		{
 			Person.MovementLeft = Person.MaxMovement;
 
-			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1（飞行不算）
-			if (Person.IsOnMap() && GetMap().GetTile(Person.TileIndex).IsWater()
-				&& Person.Rank < ESequenceRank::Angel)
+			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
+			const FTile& Tile = GetMap().GetTile(Person.TileIndex);
+
+			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1
+			if (Tile.IsWater())
 			{
 				Person.MovementLeft = FMath::Min(Person.MovementLeft, 1.0f);
+				return;
+			}
+
+			// ⭐ 2026-09-26（6-e）：站在平地（起伏分类，不看真实坡度）、脚下没有树林 / 雨林 → 本回合 +1。
+			//    沼泽算平地（规则原文只排除树林、雨林、丘陵）
+			if (Tile.Elevation == EElevationType::Flat
+				&& Tile.Feature != EFeatureType::Forest && Tile.Feature != EFeatureType::Rainforest
+				&& FlatlandDashCivs.Contains(Person.Civilization))
+			{
+				Person.MovementLeft += 1.0f;
 			}
 		});
 
