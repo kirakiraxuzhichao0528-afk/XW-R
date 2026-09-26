@@ -86,9 +86,6 @@ EAppeasementTier RollTier(FRandomStream& Stream, const FAppeasementRollParams& P
 FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 	const FAppeasementRollParams& Params)
 {
-	FItemInstance Item;
-	Item.DefId = SourceId;
-
 	// ⭐ 富矿掷得更好（挖宝玩法）。找不到定义就按基准算。
 	float RarityBoost = 1.0f;
 	if (const FResourceDefinition* Source = XWResources::Find(SourceId))
@@ -96,7 +93,13 @@ FItemInstance Roll(FName SourceId, FRandomStream& Stream,
 		RarityBoost = Source->AppeasementRarityBoost;
 	}
 
-	const EAppeasementTier Tier = RollTier(Stream, Params, RarityBoost);
+	return MakeAtTier(SourceId, RollTier(Stream, Params, RarityBoost));
+}
+
+FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier)
+{
+	FItemInstance Item;
+	Item.DefId = SourceId;
 	Item.Tier = (uint8)Tier;
 
 	// ⭐⭐ **品级 → 凝固的理性**，查表（2026-09-22 用户定）。

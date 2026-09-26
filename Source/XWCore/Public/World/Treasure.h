@@ -1,0 +1,106 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * 挖宝：秘藏神谕与藏宝点（2026-09-26，ER-6-7）。规格见 `附表/安抚物.md`「挖宝」。
+ *
+ * ```
+ * 圣地项目「秘藏神谕」挂满 5 回合 → 首都的库里多一卷秘藏神谕（道具）
+ *   → 图上只有坐标：项目那座城 12 格内、走得到的陆地
+ *   → 派本文明的人站到那一格，探查 2 回合
+ *   → 揭晓类型、做判定 → 开出一件安抚物（普通 / 优秀），图用掉
+ * ```
+ *
+ * 远古只有前三种（土穴 / 弃村 / 浅窟），都不用打仗。
+ */
+
+/** 藏宝点类型（远古三种） */
+enum class ETreasureKind : uint8
+{
+	Pit = 0,    // 土穴：不判定 → 普通
+	Village,    // 弃村：力量、敏捷取高判一次 → 过了优秀 / 没过普通
+	Grotto,     // 浅窟：耐力、敏捷各判一次 → 都过优秀，否则普通并掉 10 神性进伤兵池
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetTreasureKindName(ETreasureKind Kind);
+
+/** 一处藏宝点。一卷图对一处；图用掉，这一处就没了 */
+struct FTreasureSite
+{
+	int32 Tile = INDEX_NONE;
+	ETreasureKind Kind = ETreasureKind::Pit;
+
+	/** 指向它的那卷秘藏神谕 */
+	FItemHandle Map;
+
+	/** 正在探查的人；没人在探就是空 */
+	FPersonHandle Explorer;
+	int32 ExploreTurns = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FTreasureSite& Site)
+	{
+		uint8 RawKind = (uint8)Site.Kind;
+		Ar << Site.Tile;
+		Ar << RawKind;
+		if (Ar.IsLoading()) { Site.Kind = (ETreasureKind)RawKind; }
+		Ar << Site.Map;
+		Ar << Site.Explorer;
+		Ar << Site.ExploreTurns;
+		return Ar;
+	}
+};
+
+enum class EExploreResult : uint8
+{
+	Ok = 0,
+	NoPerson,        // 人不存在或已倒下
+	NotAMap,         // 这件道具不是秘藏神谕，或找不到它指的藏宝点
+	NotYourMap,      // 图不在这个人所属文明的城里
+	NotOnSite,       // 人没站在藏宝点上
+	AlreadyExploring,
+
+	Num
+};
+
+namespace XWTreasure
+{
+	/** 藏宝图的道具 Id */
+	XWCORE_API FName GetMapDefId();
+
+	/** 藏宝点离挂项目那座城最远几格（远古限制，以后放开到全世界） */
+	inline constexpr int32 SearchRadius = 12;
+
+	/** 探查要站满几回合 */
+	inline constexpr int32 ExploreTurnsNeeded = 2;
+
+	/** 浅窟判定没过掉多少神性（全部进伤兵池） */
+	inline constexpr float GrottoFailDivinityLoss = 10.0f;
+
+	/** 判定成功率 = (属性 − 8) ÷ 10，夹在 10%~95% */
+	XWCORE_API float GetCheckChance(float Attribute);
+
+	/**
+	 * 给这座城出一卷秘藏神谕：在城 12 格内挑一处走得到的陆地当藏宝点，图放进本文明首都的库。
+	 * @return 图的句柄；没有候选格、没有首都或首都库满了返回空（调用方可以下回合再试）
+	 */
+	XWCORE_API FItemHandle CreateMap(FXWWorld& World, FCityHandle City);
+
+	/** 这卷图指的藏宝点；不是图或找不到返回 nullptr */
+	XWCORE_API const FTreasureSite* FindSiteOfMap(const FXWWorld& World, FItemHandle Map);
+
+	XWCORE_API const TCHAR* GetExploreResultName(EExploreResult Result);
+
+	/** 让这个人开始探查这卷图指的藏宝点：他要站在那一格上，图要在他文明的城里 */
+	XWCORE_API EExploreResult StartExplore(FXWWorld& World, FPersonHandle Person, FItemHandle Map);
+
+	/** 每回合：站着的人探查 +1，满了结算；人走开 / 倒下，这次探查作废 */
+	XWCORE_API void TickExplore(FXWWorld& World);
+}

@@ -12,7 +12,7 @@ class FXWWorld;
  */
 namespace XWProject
 {
-	/** 项目内容表（远古：祭祀） */
+	/** 项目内容表（远古：祭祀、秘藏神谕） */
 	XWCORE_API const TArray<FProjectDef>& GetAll();
 	XWCORE_API const FProjectDef* Find(FName Id);
 

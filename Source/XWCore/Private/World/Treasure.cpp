@@ -1,0 +1,312 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Treasure.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/AppeasementRoll.h"
+#include "World/Items.h"
+#include "World/ReasonPool.h"
+#include "World/ResourceTypes.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetTreasureKindName(ETreasureKind Kind)
+{
+	switch (Kind)
+	{
+	case ETreasureKind::Pit:     return TEXT("土穴");
+	case ETreasureKind::Village: return TEXT("弃村");
+	case ETreasureKind::Grotto:  return TEXT("浅窟");
+	default:                     return TEXT("未知藏宝点");
+	}
+}
+
+namespace XWTreasure
+{
+
+FName GetMapDefId()
+{
+	return FName(TEXT("TreasureMap"));
+}
+
+float GetCheckChance(float Attribute)
+{
+	return FMath::Clamp((Attribute - 8.0f) / 10.0f, 0.10f, 0.95f);
+}
+
+const TCHAR* GetExploreResultName(EExploreResult Result)
+{
+	switch (Result)
+	{
+	case EExploreResult::Ok:               return TEXT("可以");
+	case EExploreResult::NoPerson:         return TEXT("人不存在或已倒下");
+	case EExploreResult::NotAMap:          return TEXT("这不是秘藏神谕，或找不到它指的藏宝点");
+	case EExploreResult::NotYourMap:       return TEXT("图不在这个人所属文明的城里");
+	case EExploreResult::NotOnSite:        return TEXT("人没站在藏宝点上");
+	case EExploreResult::AlreadyExploring: return TEXT("已经有别人在探查");
+	default:                               return TEXT("未知原因");
+	}
+}
+
+namespace
+{
+	/** 这座城的库还放不放得下一件 */
+	bool HasRoom(const FXWWorld& World, FCityHandle City)
+	{
+		const FItemLocation Where = FItemLocation::InCity(City);
+		return XWItems::GetUsedSlots(World, Where) < XWItems::GetCapacity(World, Where);
+	}
+
+	/** 城 `SearchRadius` 格内、从市中心走得到的陆地（广度优先，顺序确定）；已有藏宝点的格不算 */
+	void CollectCandidates(const FXWWorld& World, int32 Center, TArray<int32>& Out)
+	{
+		const FHexGrid& Grid = World.GetGrid();
+		const FWorldMap& Map = World.GetMap();
+
+		TSet<int32> Taken;
+		for (const FTreasureSite& Site : World.TreasureSites) { Taken.Add(Site.Tile); }
+
+		TMap<int32, int32> Depth;
+		TArray<int32> Queue;
+		Depth.Add(Center, 0);
+		Queue.Add(Center);
+
+		TArray<int32> Neighbors;
+		for (int32 Head = 0; Head < Queue.Num(); ++Head)
+		{
+			const int32 Tile = Queue[Head];
+			const int32 D = Depth[Tile];
+			if (Tile != Center && !Taken.Contains(Tile)) { Out.Add(Tile); }
+			if (D >= SearchRadius) { continue; }
+
+			Neighbors.Reset();
+			Grid.GetNeighbors(Tile, Neighbors);
+			for (int32 Next : Neighbors)
+			{
+				if (Next == INDEX_NONE || Depth.Contains(Next)) { continue; }
+				const FTile& T = Map.GetTile(Next);
+				if (T.IsWater() || !XWMovement::IsPassable(T, World.MovementParams)) { continue; }
+				Depth.Add(Next, D + 1);
+				Queue.Add(Next);
+			}
+		}
+	}
+
+	/** 这一格能出哪几种（土穴任意陆地；弃村要平地的平原 / 草原；浅窟要丘陵），等概率挑一种 */
+	ETreasureKind RollKind(const FTile& Tile, FRandomStream& Stream)
+	{
+		TArray<ETreasureKind, TInlineAllocator<3>> Kinds;
+		Kinds.Add(ETreasureKind::Pit);
+		if (Tile.Elevation == EElevationType::Flat
+			&& (Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Grassland))
+		{
+			Kinds.Add(ETreasureKind::Village);
+		}
+		if (Tile.Elevation == EElevationType::Hills)
+		{
+			Kinds.Add(ETreasureKind::Grotto);
+		}
+		return Kinds[Stream.RandRange(0, Kinds.Num() - 1)];
+	}
+
+	bool Check(float Attribute, FRandomStream& Stream)
+	{
+		return Stream.FRand() < GetCheckChance(Attribute);
+	}
+
+	/** 开出来的安抚物采自哪种资源：安抚物类资源里等概率挑（品级已由判定定，这里只定名字） */
+	FName RollAppeasementSource(FRandomStream& Stream)
+	{
+		TArray<FName> Sources;
+		for (const FResourceDefinition& Resource : XWResources::GetAll())
+		{
+			if (Resource.Class == EResourceClass::Appeasement) { Sources.Add(Resource.Name); }
+		}
+		if (Sources.Num() == 0) { return FName(TEXT("Appeasement.Generic")); }
+		return Sources[Stream.RandRange(0, Sources.Num() - 1)];
+	}
+
+	/** 探查满了：判定、开安抚物、图用掉、藏宝点删掉 */
+	void Resolve(FXWWorld& World, int32 SiteIndex)
+	{
+		const FTreasureSite Site = World.TreasureSites[SiteIndex];
+		FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
+		FRandomStream& Stream = World.GetSimulationStream();
+
+		EAppeasementTier Tier = EAppeasementTier::Common;
+		FString Detail;
+
+		switch (Site.Kind)
+		{
+		case ETreasureKind::Village:
+		{
+			const float Attr = FMath::Max(Person->Attributes.Get(EAttribute::Strength),
+				Person->Attributes.Get(EAttribute::Agility));
+			const bool bPass = Check(Attr, Stream);
+			Tier = bPass ? EAppeasementTier::Fine : EAppeasementTier::Common;
+			Detail = FString::Printf(TEXT("力量 / 敏捷取高 %.1f，成功率 %.0f%%，%s"),
+				Attr, GetCheckChance(Attr) * 100.0f, bPass ? TEXT("过了") : TEXT("没过"));
+			break;
+		}
+		case ETreasureKind::Grotto:
+		{
+			const float End = Person->Attributes.Get(EAttribute::Endurance);
+			const float Agi = Person->Attributes.Get(EAttribute::Agility);
+			const bool bEnd = Check(End, Stream);
+			const bool bAgi = Check(Agi, Stream);
+			Detail = FString::Printf(TEXT("耐力 %.1f（%.0f%%）%s，敏捷 %.1f（%.0f%%）%s"),
+				End, GetCheckChance(End) * 100.0f, bEnd ? TEXT("过") : TEXT("没过"),
+				Agi, GetCheckChance(Agi) * 100.0f, bAgi ? TEXT("过") : TEXT("没过"));
+
+			if (bEnd && bAgi)
+			{
+				Tier = EAppeasementTier::Fine;
+			}
+			else
+			{
+				// 没过：掉 10 神性，全部进伤兵池（回城能捞回来）
+				const float Lost = FMath::Min(GrottoFailDivinityLoss, FMath::Max(0.0f, Person->GetHeldDivinity()));
+				Person->BoundReason = FMath::Max(0.0f, Person->BoundReason - Lost);
+				Person->WoundedTroops += Lost;
+				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
+				Detail += FString::Printf(TEXT("，掉 %.0f 神性进伤兵池"), Lost);
+			}
+			break;
+		}
+		default:
+			Detail = TEXT("不判定");
+			break;
+		}
+
+		// 开出安抚物：凝固的理性从犹格池里划走（守恒）
+		FItemInstance Item = XWAppeasement::MakeAtTier(RollAppeasementSource(Stream), Tier);
+		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
+
+		// 放进本文明首都的库；放不下就留在藏宝点那一格
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
+		const bool bToCapital = Capital.IsSet() && HasRoom(World, Capital);
+		const FItemLocation Where = bToCapital ? FItemLocation::InCity(Capital) : FItemLocation::OnTile(Site.Tile);
+		const FItemHandle Placed = XWItems::PlaceInstance(World, MoveTemp(Item), Where);
+
+		UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」探查完一处%s（%s）：开出%s，%s。"),
+			*Person->Name, GetTreasureKindName(Site.Kind), *Detail,
+			*XWItems::Describe(World, Placed), bToCapital ? TEXT("送进首都的库") : TEXT("首都库满，留在原地"));
+
+		XWItems::Destroy(World, Site.Map);
+		World.TreasureSites.RemoveAt(SiteIndex);
+	}
+}
+
+FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || City->CenterTile == INDEX_NONE) { return FItemHandle(); }
+
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	if (!Capital.IsSet() || !HasRoom(World, Capital))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」的秘藏神谕出不来：没有首都或首都库满了，下回合再试"),
+			*City->Name);
+		return FItemHandle();
+	}
+
+	TArray<int32> Candidates;
+	CollectCandidates(World, City->CenterTile, Candidates);
+	if (Candidates.Num() == 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」%d 格内没有走得到的陆地，秘藏神谕出不来"),
+			*City->Name, SearchRadius);
+		return FItemHandle();
+	}
+
+	FRandomStream& Stream = World.GetSimulationStream();
+	FTreasureSite Site;
+	Site.Tile = Candidates[Stream.RandRange(0, Candidates.Num() - 1)];
+	Site.Kind = RollKind(World.GetMap().GetTile(Site.Tile), Stream);
+	Site.Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
+	if (!Site.Map.IsSet()) { return FItemHandle(); }
+
+	World.TreasureSites.Add(Site);
+
+	UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」求得一卷秘藏神谕，指向第 %d 格（类型要探查才知道）。"),
+		*City->Name, Site.Tile);
+	return Site.Map;
+}
+
+const FTreasureSite* FindSiteOfMap(const FXWWorld& World, FItemHandle Map)
+{
+	for (const FTreasureSite& Site : World.TreasureSites)
+	{
+		if (Site.Map == Map) { return &Site; }
+	}
+	return nullptr;
+}
+
+EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHandle Map)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person || Person->IsIncapacitated()) { return EExploreResult::NoPerson; }
+
+	int32 SiteIndex = INDEX_NONE;
+	for (int32 Index = 0; Index < World.TreasureSites.Num(); ++Index)
+	{
+		if (World.TreasureSites[Index].Map == Map) { SiteIndex = Index; break; }
+	}
+	const FItemInstance* MapItem = World.Items.Find(Map);
+	if (SiteIndex == INDEX_NONE || !MapItem) { return EExploreResult::NotAMap; }
+
+	const FCity* Holder = MapItem->Where.Place == EItemPlace::City
+		? World.GetCities().Find(MapItem->Where.City) : nullptr;
+	if (!Holder || Holder->Civilization != Person->Civilization) { return EExploreResult::NotYourMap; }
+
+	FTreasureSite& Site = World.TreasureSites[SiteIndex];
+	if (!Person->IsOnMap() || Person->TileIndex != Site.Tile) { return EExploreResult::NotOnSite; }
+
+	if (Site.Explorer.IsSet() && Site.Explorer != PersonHandle
+		&& World.GetEntities().FindPerson(Site.Explorer))
+	{
+		return EExploreResult::AlreadyExploring;
+	}
+
+	if (Site.Explorer != PersonHandle)
+	{
+		Site.Explorer = PersonHandle;
+		Site.ExploreTurns = 0;
+	}
+	return EExploreResult::Ok;
+}
+
+void TickExplore(FXWWorld& World)
+{
+	// ⚠️ 按藏宝点生成顺序 —— 确定性。结算会删掉当前这一处，所以删了就不前进
+	for (int32 Index = 0; Index < World.TreasureSites.Num(); )
+	{
+		FTreasureSite& Site = World.TreasureSites[Index];
+
+		// 图没了（城被毁、道具被销毁），这一处也就没了
+		if (!World.Items.Find(Site.Map))
+		{
+			World.TreasureSites.RemoveAt(Index);
+			continue;
+		}
+
+		if (!Site.Explorer.IsSet()) { ++Index; continue; }
+
+		const FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
+		if (!Person || Person->IsIncapacitated() || !Person->IsOnMap() || Person->TileIndex != Site.Tile)
+		{
+			// 人走开或倒下：这次探查作废
+			Site.Explorer = FPersonHandle();
+			Site.ExploreTurns = 0;
+			++Index;
+			continue;
+		}
+
+		if (++Site.ExploreTurns < ExploreTurnsNeeded) { ++Index; continue; }
+
+		Resolve(World, Index);
+	}
+}
+
+} // namespace XWTreasure

@@ -104,6 +104,21 @@ const TArray<FItemDef>& GetAllDefs()
 			}
 		}
 
+		// --- 秘藏神谕（藏宝图，2026-09-26 ER-6-7）---
+		//
+		//   图要能交易，所以是实体道具。它不凝固理性（StoredReason 0），
+		//   指向哪一格记在 `FXWWorld::TreasureSites` 上。
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = FName(TEXT("TreasureMap"));
+			Def.DisplayName = TEXT("秘藏神谕");
+			Def.Category = FName(TEXT("TreasureMap"));
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.bContainable = false;
+			Def.SlotCost = 1;
+		}
+
 		// 🔗 加一类新道具：**在这里加一段**，别的什么都不用动。
 
 		return Out;

@@ -36,6 +36,7 @@
 #include "World/CombatStats.h"
 #include "World/Combat.h"
 #include "World/Items.h"
+#include "World/Treasure.h"
 #include "World/Persona.h"
 #include "World/CivilizationBirth.h"
 #include "World/DivinityFlow.h"
@@ -496,6 +497,9 @@ public:
 	 *    ⚠️ 加一类道具不再需要新容器、新审计分支、新存档字段。
 	 */
 	FItemRegistry Items;
+
+	/** 藏宝点（2026-09-26，ER-6-7）：一卷秘藏神谕对一处，按生成顺序 —— 规则在 `World/Treasure.h` */
+	TArray<FTreasureSite> TreasureSites;
 
 	TMap<FCityHandle, FLoyaltyBreakdown> LastLoyaltyReport;
 
@@ -1142,7 +1146,8 @@ public:
 	//    响动的「神迹设施」一栏（`FClamor::BySource` 位移）—— 23 → 24。
 	// ⚠️ 同日：神性账本（`FDivinityLedger`）整个删除，文件改名 DivinityFlow —— 24 → 25。
 	// ⚠️ 同日（ER-6-6）：`FCity::Projects`、`FPerson::ConversionTurns` —— 25 → 26。
-	static constexpr int32 SaveStateVersion = 26;
+	// ⭐ 同日（ER-6-7）：藏宝点 `TreasureSites` 进存档 —— 26 → 27。
+	static constexpr int32 SaveStateVersion = 27;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

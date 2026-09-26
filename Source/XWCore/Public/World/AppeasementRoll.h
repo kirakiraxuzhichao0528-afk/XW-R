@@ -89,6 +89,12 @@ namespace XWAppeasement
 		const FAppeasementRollParams& Params = FAppeasementRollParams());
 
 	/**
+	 * 按指定品级造一件（挖宝用：品级由探查判定定，不掷）。
+	 * ⚠️ 与 `Roll` 一样，`StoredReason` 还没有从犹格池里扣，调用方必须扣。
+	 */
+	XWCORE_API FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier);
+
+	/**
 	 * 只掷品级 —— 面板与测试要单独看分布时用。
 	 *
 	 *  RarityBoost ⭐ 富矿的倍率：乘在**普通以上**各档的权重上。

@@ -2189,6 +2189,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWProject::TickProjects(*this);
 	XWProject::TickConversion(*this);
 
+	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
+	XWTreasure::TickExplore(*this);
+
 	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
 	XWLoyalty::TickLoyalty(*this);
 

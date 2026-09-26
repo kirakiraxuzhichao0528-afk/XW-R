@@ -7,6 +7,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/Treasure.h"
 #include "World/XWWorld.h"
 
 namespace XWProject
@@ -14,7 +15,7 @@ namespace XWProject
 
 const TArray<FProjectDef>& GetAll()
 {
-	// ⭐ 星位图-远古：祭祀挂在根「原始崇拜」上。秘藏神谕（阶段 5）、术式研究（术式系统）到时再加。
+	// ⭐ 星位图-远古：祭祀挂在根「原始崇拜」上，秘藏神谕挂在非凡树「秘藏神谕」上。术式研究等术式系统。
 	static const TArray<FProjectDef> Table = []()
 	{
 		TArray<FProjectDef> Out;
@@ -31,6 +32,20 @@ const TArray<FProjectDef>& GetAll()
 			Def.CostAmount = 4.0f;
 			Def.GainYield = EYieldType::Divinity;
 			Def.GainAmount = 2.0f;
+		}
+
+		// --- 秘藏神谕：圣地 · 要祭坛 · 有结果型：挂满 5 回合扣 30 信仰，出一卷藏宝图（占位）---
+		{
+			FProjectDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = TEXT("HiddenOracle");
+			Def.DisplayName = TEXT("秘藏神谕");
+			Def.District = EDistrictType::HolySite;
+			Def.RequiredBuilding = TEXT("Shrine");
+			Def.Kind = EProjectKind::Timed;
+			Def.Turns = 5;
+			Def.CostYield = EYieldType::Faith;
+			Def.CostAmount = 30.0f;
+			Def.ResultId = XWTreasure::GetMapDefId();
 		}
 
 		return Out;
@@ -85,11 +100,20 @@ namespace
 		return Def.RequiredBuilding.IsNone() || District->HasBuilding(Def.RequiredBuilding);
 	}
 
-	/** 有结果型结算出的东西交给对应系统。⏳ 远古还没有有结果型项目 */
-	void ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def)
+	/**
+	 * 有结果型结算出的东西交给对应系统。
+	 * @return 交出去了没有；没交出去（例如首都库满了）这一回合不扣钱，下回合再试
+	 */
+	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 	{
+		if (Def.ResultId == XWTreasure::GetMapDefId())
+		{
+			return XWTreasure::CreateMap(World, City).IsSet();
+		}
+
 		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 项目「%s」结算出「%s」，但还没有系统接它"),
 			*Def.DisplayName, *Def.ResultId.ToString());
+		return true;
 	}
 }
 
@@ -196,10 +220,10 @@ void TickProjects(FXWWorld& World)
 				if (Active.TurnsDone < Def->Turns) { ++Active.TurnsDone; }
 				if (Active.TurnsDone < Def->Turns) { continue; }
 
-				// 挂满了：做完才结算，国库不够就等着
+				// 挂满了：做完才结算，国库不够或结果交不出去就等着
 				if (Def->CostAmount > 0.0f && Stock < Def->CostAmount) { continue; }
-				Stock -= Def->CostAmount;
-				ApplyResult(World, CityHandle, *Def);
+				if (!ApplyResult(World, CityHandle, *Def)) { continue; }
+				Stock -= Def->CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}
 		}

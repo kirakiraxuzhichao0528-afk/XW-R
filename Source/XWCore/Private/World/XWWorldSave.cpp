@@ -117,6 +117,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << ReasonPool;
 	Mark(TEXT("Items"));
 	Ar << Items;
+	Mark(TEXT("TreasureSites"));
+	Ar << TreasureSites;
 	Mark(TEXT("Occupancy"));
 	Ar << Occupancy;
 
