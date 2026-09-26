@@ -957,6 +957,11 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	// 两者都极难追查。
 	Person->TileIndex = GoalTile;
 	Person->MovementLeft = FMath::Max(0.0f, Person->MovementLeft - Path.TotalCost);
+	// ⭐ 2026-09-26（6-d）：进水格耗尽本回合剩余移动力（寻路已保证水格只会是这一步的终点）
+	if (GetMap().GetTile(GoalTile).IsWater() && !GetMovementParamsFor(PersonHandle).bFlying)
+	{
+		Person->MovementLeft = 0.0f;
+	}
 	Occupancy.OnPersonMoved(PersonHandle, FromTile, GoalTile);
 
 	// 移动后视野会变，立刻刷新这个文明的认知。
@@ -1003,6 +1008,10 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 
 			// ⭐ 桥从**古典**开始有
 			Out.RoadRiverCrossingCost = (Era >= 1) ? 1.0f : 3.0f;
+
+			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）
+			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
+				Civ->Progress, GetTrees());
 		}
 	}
 
@@ -2461,9 +2470,16 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
 	// 恢复所有人的移动力
 	Entities.ForEachPersonMutable(
-		[](FPersonHandle, FPerson& Person)
+		[this](FPersonHandle, FPerson& Person)
 		{
 			Person.MovementLeft = Person.MaxMovement;
+
+			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1（飞行不算）
+			if (Person.IsOnMap() && GetMap().GetTile(Person.TileIndex).IsWater()
+				&& Person.Rank < ESequenceRank::Angel)
+			{
+				Person.MovementLeft = FMath::Min(Person.MovementLeft, 1.0f);
+			}
 		});
 
 	// 回合开始统一刷新一次视野。

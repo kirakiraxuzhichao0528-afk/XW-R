@@ -56,7 +56,7 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 
 	// 终点本身不可通行就直接失败，省得白搜一遍
 	if (!Request.bAllowBlockedGoal
-		&& !XWMovement::IsPassable(Map.GetTile(Request.GoalTile), Request.CostParams))
+		&& !XWMovement::IsStandable(Map, Request.GoalTile, Request.CostParams))
 	{
 		return Result;
 	}
@@ -123,7 +123,6 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			continue;
 		}
 
-		const FTile& FromTile = Map.GetTile(Current.TileIndex);
 		const bool bFromInZoC = Request.IsInEnemyZoC.IsBound()
 			&& Request.IsInEnemyZoC.Execute(Current.TileIndex);
 
@@ -143,15 +142,9 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			}
 
 			const FTile& ToTile = Map.GetTile(NeighborIndex);
-			float StepCost = XWMovement::GetStepCost(
-				FromTile, ToTile, Direction, Request.CostParams);
-
-			// ⭐ 2026-09-26（ER-6-8 6-b）：高低差 —— 断崖、没坡的一层落差、孤台都走不过去
-			if (StepCost > 0.0f && !XWMovement::CanCrossTerrace(
-				Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams))
-			{
-				StepCost = XW_ImpassableCost;
-			}
+			// ⭐ 2026-09-26（ER-6-8）：地形 + 渡河 + 近海涉水 + 高低差（断崖、没坡的一层落差、孤台）
+			float StepCost = XWMovement::GetMapStepCost(
+				Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams);
 
 			const bool bIsGoal = (NeighborIndex == Request.GoalTile);
 
@@ -189,9 +182,12 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 				&& Request.IsInEnemyZoC.Execute(NeighborIndex);
 
 			// 放行进入的不可通行终点同样不能再往外走
-			bTerminal[NeighborIndex] = (bFromInZoC && bToInZoC)
+			// ⭐ 2026-09-26（6-d）：受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
+			const bool bWadeStop = Request.MaxCost >= 0.0f && ToTile.IsWater() && !Request.CostParams.bFlying;
+
+			bTerminal[NeighborIndex] = (bFromInZoC && bToInZoC) || bWadeStop
 				|| (bIsGoal && Request.bAllowBlockedGoal
-					&& !XWMovement::IsPassable(ToTile, Request.CostParams));
+					&& !XWMovement::IsStandable(Map, NeighborIndex, Request.CostParams));
 
 			Open.HeapPush({ NewCost + Heuristic(NeighborIndex), NewCost, NeighborIndex });
 		}
@@ -251,7 +247,6 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 			continue;
 		}
 
-		const FTile& FromTile = Map.GetTile(Current.TileIndex);
 		const bool bFromInZoC = IsInEnemyZoC.IsBound()
 			&& IsInEnemyZoC.Execute(Current.TileIndex);
 
@@ -264,12 +259,11 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 				continue;
 			}
 
-			const float StepCost = XWMovement::GetStepCost(
-				FromTile, Map.GetTile(NeighborIndex), Direction, CostParams);
-			if (StepCost <= 0.0f
-				|| !XWMovement::CanCrossTerrace(Map, Current.TileIndex, NeighborIndex, Direction, CostParams))
+			const float StepCost = XWMovement::GetMapStepCost(
+				Map, Current.TileIndex, NeighborIndex, Direction, CostParams);
+			if (StepCost <= 0.0f)
 			{
-				continue;   // 不可通行，或高低差过不去（2026-09-26）
+				continue;   // 不可通行（含高低差，2026-09-26）
 			}
 
 			const float NewCost = CostSoFar[Current.TileIndex] + StepCost;
@@ -282,7 +276,9 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 
 			const bool bToInZoC = IsInEnemyZoC.IsBound()
 				&& IsInEnemyZoC.Execute(NeighborIndex);
-			bTerminal[NeighborIndex] = bFromInZoC && bToInZoC;
+			// ⭐ 2026-09-26（6-d）：进了水格就耗尽本回合移动力
+			const bool bWadeStop = Map.GetTile(NeighborIndex).IsWater() && !CostParams.bFlying;
+			bTerminal[NeighborIndex] = (bFromInZoC && bToInZoC) || bWadeStop;
 
 			Open.HeapPush({ NewCost, NewCost, NeighborIndex });
 		}

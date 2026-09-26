@@ -118,6 +118,15 @@ struct FMovementCostParams
 	 * ⚠️ 渡河消耗对飞行也不适用 —— 它压根没沾地。
 	 */
 	bool bFlying = false;
+
+	/**
+	 * 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）：离最近陆地 ≤ WadingMaxLandDistance 格的水格能走。
+	 * 进水格那一步耗尽本回合剩余移动力；回合开始时人在水上，移动力只有 1 —— 等于水上每回合一格。
+	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 按文明解锁填；`MovementParams`（商人、无主之人用）恒为 false
+	 *    —— 商人古典再下水（H-140）。
+	 */
+	bool bCoastalWading = false;
+	int32 WadingMaxLandDistance = 3;
 };
 
 
@@ -154,6 +163,16 @@ namespace XWMovement
 	XWCORE_API bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
 		const FMovementCostParams& Params);
 
-	/** 这一格站不站得上：地形能走、而且不是孤台。挑落脚点（放人、游荡、选址）都用它 */
+	/** 这一格站不站得上：地形能走（含近海涉水的浅水）、而且不是孤台。挑落脚点（放人、游荡、选址）都用它 */
 	XWCORE_API bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
+
+	/** 近海涉水能不能下这一格水 */
+	XWCORE_API bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
+
+	/**
+	 * 在真实地图上从 From 走到相邻 To 的消耗：地形消耗 + 渡河 + 近海涉水 + 高低差。
+	 * 寻路一律走它。@return 不可通行时返回 XW_ImpassableCost
+	 */
+	XWCORE_API float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
+		EHexDirection Direction, const FMovementCostParams& Params);
 }

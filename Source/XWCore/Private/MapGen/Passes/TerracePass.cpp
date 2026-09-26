@@ -78,6 +78,27 @@ void FTerracePass::Execute(FMapGenContext& Context)
 			FMath::RoundToInt(FMath::Pow(AboveSea, Exponent) * MaxTiers), 0, MaxTiers));
 	}
 
+	// --- 1b. 水格离最近陆地几格（近海涉水用）：从全部陆地一起向外广度优先 ---------
+	{
+		TArray<int32> Queue;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (Out[Index].Tier >= 0) { Out[Index].LandDistance = 0; Queue.Add(Index); }
+			else { Out[Index].LandDistance = 255; }
+		}
+		for (int32 Head = 0; Head < Queue.Num(); ++Head)
+		{
+			const int32 Tile = Queue[Head];
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(Tile, static_cast<EHexDirection>(D));
+				if (Nb == INDEX_NONE || Out[Nb].LandDistance != 255 || Out[Tile].LandDistance >= 254) { continue; }
+				Out[Nb].LandDistance = Out[Tile].LandDistance + 1;
+				Queue.Add(Nb);
+			}
+		}
+	}
+
 	// --- 2. 放坡（与渲染器原做法一致）--------------------------------------
 	const int32 Threshold = FMath::RoundToInt(FMath::Clamp(Params.TerraceSlopeChance, 0.0f, 1.0f) * 1000.0f);
 	int32 RandomSlopes = 0;

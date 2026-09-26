@@ -278,6 +278,9 @@ struct FTileTerrace
 	/** 孤台：四周全是断崖、补坡也接不上的小块平台，按山处理（不可达，出生与建城选址排除） */
 	uint8 bStranded = 0;
 
+	/** 离最近陆地几格（陆地 0；水格按六边形格距，封顶 255）—— 近海涉水用（2026-09-26，6-d） */
+	uint8 LandDistance = 0;
+
 	bool HasSlope() const { return SlopeDir != NoSlope; }
 
 	/**
@@ -304,6 +307,7 @@ struct FTileTerrace
 		Ar << T.Tier;
 		Ar << T.SlopeDir;
 		Ar << T.bStranded;
+		Ar << T.LandDistance;
 		return Ar;
 	}
 };

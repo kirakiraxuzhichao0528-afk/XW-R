@@ -143,10 +143,37 @@ bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To, const FMovement
 	return false;
 }
 
+bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
+{
+	return Params.bCoastalWading && Map.GetTile(Tile).IsWater()
+		&& Map.GetTerrace(Tile).LandDistance <= Params.WadingMaxLandDistance;
+}
+
 bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
 {
-	if (!IsPassable(Map.GetTile(Tile), Params)) { return false; }
+	if (!IsPassable(Map.GetTile(Tile), Params) && !IsWadeable(Map, Tile, Params)) { return false; }
 	return Params.bFlying || !Map.GetTerrace(Tile).bStranded;
+}
+
+float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
+	EHexDirection Direction, const FMovementCostParams& Params)
+{
+	const FTile& FromTile = Map.GetTile(From);
+	const FTile& ToTile = Map.GetTile(To);
+
+	float Cost = GetStepCost(FromTile, ToTile, Direction, Params);
+
+	// 近海涉水：浅水按平地消耗进（「耗尽剩余移动力」由寻路把水格当作本回合的终点来实现）
+	if (Cost <= 0.0f && IsWadeable(Map, To, Params))
+	{
+		Cost = Params.FlatCost;
+	}
+
+	if (Cost > 0.0f && !CanCrossTerrace(Map, From, To, Direction, Params))
+	{
+		return XW_ImpassableCost;
+	}
+	return Cost;
 }
 
 } // namespace XWMovement

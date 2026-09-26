@@ -1175,7 +1175,8 @@ public:
 	// ⚠️ 同日（ER-6-6）：`FCity::Projects`、`FPerson::ConversionTurns` —— 25 → 26。
 	// ⭐ 同日（ER-6-7）：藏宝点 `TreasureSites` 进存档 —— 26 → 27。
 	// ⭐ 同日（ER-6-8 6-a）：地图多了高度层与坡（`FWorldMap` 的 `FTileTerrace` 数组）—— 27 → 28。
-	static constexpr int32 SaveStateVersion = 28;
+	// ⭐ 同日（ER-6-8 6-d）：`FTileTerrace::LandDistance`（近海涉水）—— 28 → 29。
+	static constexpr int32 SaveStateVersion = 29;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
