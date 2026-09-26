@@ -639,6 +639,12 @@ private:
 	void RebuildLandmarkOverlay(const struct FWorldGenResult& Result);
 
 	/**
+	 * 构筑神迹的占位外观（2026-09-26，ER-6-9）：照天然神迹在格上盖一块色块，单用银白。
+	 * 画在 `LandmarkMeshComponent` 的第 1 段（天然神迹占第 0 段）。游戏里会新建成，所以随 `RefreshMarkers` 每回合重画。
+	 */
+	void RebuildConstructedWonderOverlay(const class FXWWorld& InWorld);
+
+	/**
 	 * 此前被本 Actor 隐藏的关卡 Actor。
 	 * ⚠️ 必须记下来：还原时只能放回**我们隐的那些**，
 	 *    不能把场景里所有同类 Actor 都打开 —— 用户自己隐的东西不该被我们擅自显示。

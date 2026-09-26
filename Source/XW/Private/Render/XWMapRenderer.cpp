@@ -869,8 +869,85 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		}
 	}
 
+	// --- ⭐ 构筑神迹占位外观（2026-09-26，ER-6-9）---
+	RebuildConstructedWonderOverlay(InWorld);
+
 	// --- ⭐ 边界高亮（BV-3）—— 领土版本没变就跳过，不是每回合都重建 ---
 	RebuildBorderHighlights(InWorld);
+}
+
+void AXWMapRenderer::RebuildConstructedWonderOverlay(const FXWWorld& InWorld)
+{
+	if (!LandmarkMeshComponent) { return; }
+	if (LandmarkMeshComponent->GetNumSections() > 1) { LandmarkMeshComponent->ClearMeshSection(1); }
+
+	const TMap<int32, FName>& Wonders = InWorld.GetMap().GetConstructedWonders();
+	if (!bShowLandmarkOverlay || Wonders.Num() == 0) { return; }
+
+	const float Radius = HexRadius * LandmarkOverlayScale;
+	const float HalfWidth = FMath::Sqrt(3.0f) * Radius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -Radius),
+		FVector2f(HalfWidth,  -Radius * 0.5f),
+		FVector2f(HalfWidth,   Radius * 0.5f),
+		FVector2f(0.0f,        Radius),
+		FVector2f(-HalfWidth,  Radius * 0.5f),
+		FVector2f(-HalfWidth, -Radius * 0.5f),
+	};
+	const FColor Color(235, 235, 245);   // 银白 —— 与天然神迹的五种类色（金黄 · 橙 · 紫 · 青 · 红）区分开
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	TArray<int32> Tiles;
+	Wonders.GetKeys(Tiles);
+	Tiles.Sort();   // 确定性
+	for (int32 TileIndex : Tiles)
+	{
+		const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+		const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
+
+		const int32 Base = Vertices.Num();
+		Vertices.Add(FVector(Centre.X, Centre.Y, TopZ));
+		for (int32 Corner = 0; Corner < 6; ++Corner)
+		{
+			Vertices.Add(FVector(Centre.X + CornerOffsets[Corner].X, Centre.Y + CornerOffsets[Corner].Y, TopZ));
+		}
+		for (int32 I = 0; I < 7; ++I)
+		{
+			VertexColors.Add(Color);
+			Normals.Add(FVector::UpVector);
+			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+			UVs.Add(FVector2D(0.0, 0.0));
+		}
+		for (int32 Corner = 0; Corner < 6; ++Corner)
+		{
+			Triangles.Add(Base);
+			Triangles.Add(Base + 1 + (Corner + 1) % 6);
+			Triangles.Add(Base + 1 + Corner);
+		}
+	}
+
+	LandmarkMeshComponent->CreateMeshSection(1, Vertices, Triangles, Normals, UVs, VertexColors, Tangents, false);
+
+	static const TCHAR* CandidatePaths[] =
+	{
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+	};
+	for (const TCHAR* Path : CandidatePaths)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+		{
+			LandmarkMeshComponent->SetMaterial(1, Material);
+			break;
+		}
+	}
 }
 
 void AXWMapRenderer::RebuildBorderHighlights(const FXWWorld& InWorld)

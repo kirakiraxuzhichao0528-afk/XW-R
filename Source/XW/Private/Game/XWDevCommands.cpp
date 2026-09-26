@@ -19,6 +19,7 @@
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
+#include "World/Wonders.h"
 #include "World/XWWorld.h"
 
 /**
@@ -229,6 +230,16 @@ namespace
 				const FProjectDef* Def = XWProject::Find(Project.ProjectId);
 				XW_DEV_LOG(TEXT("    项目：%s（%d / %d 回合）"), Def ? *Def->DisplayName : *Project.ProjectId.ToString(),
 					Project.TurnsDone, Def ? Def->Turns : 0);
+			}
+			for (const TPair<int32, FName>& Wonder : World.GetMap().GetConstructedWonders())
+			{
+				if (World.GetCities().GetTileOwner(Wonder.Key) != Cities[Index]) { continue; }
+				const FWonderDef* Def = XWWonder::Find(Wonder.Value);
+				XW_DEV_LOG(TEXT("    构筑神迹：%s（第 %d 格）"), Def ? *Def->DisplayName : *Wonder.Value.ToString(), Wonder.Key);
+			}
+			for (const FProductionItem& Item : City->ProductionQueue)
+			{
+				XW_DEV_LOG(TEXT("    生产队列：%s %.0f / %.0f"), *Item.Describe(), Item.AccumulatedProduction, Item.ProductionCost);
 			}
 		}
 	}
@@ -722,6 +733,75 @@ namespace
 		}
 	}
 
+	// --- XW.Wonder.List / Queue / Build（ER-6-9）---------------------------------------
+
+	void WonderList(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		for (const FWonderDef& Def : XWWonder::GetAll())
+		{
+			const int32 Tile = World.GetMap().FindConstructedWonder(Def.Id);
+			const FCity* Owner = World.GetCities().Find(XWWonder::GetOwnerCity(World, Def.Id));
+
+			FString Building;
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetAllCities(Cities);
+			for (int32 Index = 0; Index < Cities.Num(); ++Index)
+			{
+				const FCity* City = World.GetCities().Find(Cities[Index]);
+				for (const FProductionItem& Item : City->ProductionQueue)
+				{
+					if (Item.Type == EProductionItemType::Wonder && Item.BuildingId == Def.Id)
+					{
+						Building += FString::Printf(TEXT("#%d %s %.0f/%.0f  "), Index, *City->Name,
+							Item.AccumulatedProduction, Item.ProductionCost);
+					}
+				}
+			}
+			XW_DEV_LOG(TEXT("  %s（%s）｜%.0f 生产力｜放置：%s｜%s%s"), *Def.DisplayName, *Def.Id.ToString(),
+				Def.ProductionCost, *Def.PlacementText,
+				Tile != INDEX_NONE ? *FString::Printf(TEXT("已建成：%s 第 %d 格"), Owner ? *Owner->Name : TEXT("无主"), Tile) : TEXT("未建"),
+				Building.IsEmpty() ? TEXT("") : *(TEXT("｜在建：") + Building));
+		}
+	}
+
+	/** 解析 <城> <Id> [格]；不给格就在本城领土里找第一个能放的 */
+	bool ParseWonderArgs(const FXWWorld& World, const TArray<FString>& Args, FCityHandle& OutCity, FName& OutId, int32& OutTile)
+	{
+		OutCity = ParseCity(World, Args, 0);
+		if (!OutCity.IsSet()) { return false; }
+		OutId = FName(*Args[1]);
+		if (!XWWonder::Find(OutId)) { XW_DEV_LOG(TEXT("⚠️ 没有构筑神迹「%s」（XW.Wonder.List 看 Id）"), *Args[1]); return false; }
+		OutTile = Args.Num() > 2 ? FCString::Atoi(*Args[2]) : XWWonder::FindPlaceableTile(World, OutCity, OutId);
+		if (OutTile == INDEX_NONE) { XW_DEV_LOG(TEXT("⚠️ 本城领土里没有能放的格（解锁了吗？地形合吗？）")); return false; }
+		return true;
+	}
+
+	void WonderQueue(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Wonder.Queue <城> <神迹 Id> [格]（排进生产队列）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FCityHandle City; FName Id; int32 Tile = INDEX_NONE;
+		if (!ParseWonderArgs(World, Args, City, Id, Tile)) { return; }
+		XW_DEV_LOG(TEXT("排进队列（第 %d 格）：%s"), Tile, XWWonder::GetResultName(XWWonder::Enqueue(World, City, Id, Tile)));
+	}
+
+	void WonderBuild(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Wonder.Build <城> <神迹 Id> [格]（直接建成）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FCityHandle City; FName Id; int32 Tile = INDEX_NONE;
+		if (!ParseWonderArgs(World, Args, City, Id, Tile)) { return; }
+		const EWonderResult Result = XWWonder::BuildNow(World, City, Id, Tile);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("直接建成（第 %d 格）：%s"), Tile, XWWonder::GetResultName(Result));
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
@@ -749,6 +829,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevUnitActions, "XW.Unit.Actions", "列出这个人每个地块动作能不能做。用法：XW.Unit.Actions <人>", UnitActions)
 	XW_DEV_COMMAND(GXWDevUnitAct, "XW.Unit.Act", "在脚下这一格做一次地块动作。用法：XW.Unit.Act <人> <动作>", UnitAct)
 	XW_DEV_COMMAND(GXWDevTradeOpen, "XW.Trade.Open", "开一条商路。用法：XW.Trade.Open <起点城> <终点城>", TradeOpen)
+	XW_DEV_COMMAND(GXWDevWonderList, "XW.Wonder.List", "列 7 座构筑神迹：造价、放置、谁建成了、谁在建。用法：XW.Wonder.List", WonderList)
+	XW_DEV_COMMAND(GXWDevWonderQueue, "XW.Wonder.Queue", "把构筑神迹排进生产队列。用法：XW.Wonder.Queue <城> <神迹 Id> [格]", WonderQueue)
+	XW_DEV_COMMAND(GXWDevWonderBuild, "XW.Wonder.Build", "直接建成构筑神迹。用法：XW.Wonder.Build <城> <神迹 Id> [格]", WonderBuild)
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "看一格的高度层、坡、离陆地格距、四邻能不能走。用法：XW.Tile.Show <格>", TileShow)
 
 	#undef XW_DEV_COMMAND
