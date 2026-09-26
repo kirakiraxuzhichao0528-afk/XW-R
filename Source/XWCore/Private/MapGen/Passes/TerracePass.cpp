@@ -136,36 +136,26 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		}
 	}
 
+	// 两轮：先只用两边都没河的边（河边的坡会把河道拧歪）；接不上的第二轮再用有河的格子
+	//（用户 2026-09-26 定：能走到比画面上的小瑕疵要紧）
 	int32 PatchedSlopes = 0;
-	for (int32 Index = 0; Index < HexCount; ++Index)
+	int32 RiverSlopes = 0;
+	for (int32 Round = 0; Round < 2; ++Round)
 	{
-		if (!Walkable(Index)) { continue; }
-		for (int32 D = 0; D < HexDirectionCount; ++D)
-		{
-			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
-			if (Nb == INDEX_NONE || !Walkable(Nb) || Walk.Find(Index) == Walk.Find(Nb)) { continue; }
-			if (Out[Nb].Tier != Out[Index].Tier + 1 || Out[Nb].HasSlope() || HasRiver(Index) || HasRiver(Nb)) { continue; }
-
-			Out[Nb].SlopeDir = Opposite(D);
-			Walk.Union(Index, Nb);
-			++PatchedSlopes;
-		}
-	}
-
-	// 读数：若允许在有河的格子上补坡，还能多接上几片（只数，不改）
-	int32 RiverBlocked = 0;
-	{
-		FUnionFind Probe = Walk;
+		const bool bAllowRiver = (Round == 1);
 		for (int32 Index = 0; Index < HexCount; ++Index)
 		{
 			if (!Walkable(Index)) { continue; }
 			for (int32 D = 0; D < HexDirectionCount; ++D)
 			{
 				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
-				if (Nb == INDEX_NONE || !Walkable(Nb) || Probe.Find(Index) == Probe.Find(Nb)) { continue; }
+				if (Nb == INDEX_NONE || !Walkable(Nb) || Walk.Find(Index) == Walk.Find(Nb)) { continue; }
 				if (Out[Nb].Tier != Out[Index].Tier + 1 || Out[Nb].HasSlope()) { continue; }
-				Probe.Union(Index, Nb);
-				++RiverBlocked;
+				if (!bAllowRiver && (HasRiver(Index) || HasRiver(Nb))) { continue; }
+
+				Out[Nb].SlopeDir = Opposite(D);
+				Walk.Union(Index, Nb);
+				++(bAllowRiver ? RiverSlopes : PatchedSlopes);
 			}
 		}
 	}
@@ -219,7 +209,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 	}
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[MapGen] 高度层与坡：可走陆地 %d 格｜随机坡 %d，补坡 %d（河挡住、若放开还能多接 %d 片）｜与本块陆地主体不通的平台 %d 片：孤台 %d 格（≤ %d 格），大片 %d 格"),
-		LandTiles, RandomSlopes, PatchedSlopes, RiverBlocked, SeparatePieces, StrandedTiles,
+		TEXT("[MapGen] 高度层与坡：可走陆地 %d 格｜随机坡 %d，补坡 %d（其中河边 %d）｜与本块陆地主体不通的平台 %d 片：孤台 %d 格（≤ %d 格），大片 %d 格"),
+		LandTiles, RandomSlopes, PatchedSlopes + RiverSlopes, RiverSlopes, SeparatePieces, StrandedTiles,
 		Params.TerraceStrandedMaxSize, LargeSeparateTiles);
 }
