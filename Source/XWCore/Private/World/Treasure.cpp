@@ -86,7 +86,8 @@ namespace
 			{
 				if (Next == INDEX_NONE || Depth.Contains(Next)) { continue; }
 				const FTile& T = Map.GetTile(Next);
-				if (T.IsWater() || !XWMovement::IsPassable(T, World.MovementParams)) { continue; }
+				if (T.IsWater() || !XWMovement::IsStandable(Map, Next, World.MovementParams)
+					|| !XWMovement::CanCrossTerrace(Map, Tile, Next, World.MovementParams)) { continue; }
 				Depth.Add(Next, D + 1);
 				Queue.Add(Next);
 			}

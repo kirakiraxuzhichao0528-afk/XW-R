@@ -146,6 +146,13 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			float StepCost = XWMovement::GetStepCost(
 				FromTile, ToTile, Direction, Request.CostParams);
 
+			// ⭐ 2026-09-26（ER-6-8 6-b）：高低差 —— 断崖、没坡的一层落差、孤台都走不过去
+			if (StepCost > 0.0f && !XWMovement::CanCrossTerrace(
+				Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams))
+			{
+				StepCost = XW_ImpassableCost;
+			}
+
 			const bool bIsGoal = (NeighborIndex == Request.GoalTile);
 
 			if (StepCost <= 0.0f)
@@ -259,9 +266,10 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 
 			const float StepCost = XWMovement::GetStepCost(
 				FromTile, Map.GetTile(NeighborIndex), Direction, CostParams);
-			if (StepCost <= 0.0f)
+			if (StepCost <= 0.0f
+				|| !XWMovement::CanCrossTerrace(Map, Current.TileIndex, NeighborIndex, Direction, CostParams))
 			{
-				continue;
+				continue;   // 不可通行，或高低差过不去（2026-09-26）
 			}
 
 			const float NewCost = CostSoFar[Current.TileIndex] + StepCost;

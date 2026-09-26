@@ -130,7 +130,7 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 			{
 				break;
 			}
-			if (!XWMovement::IsPassable(GetMap().GetTile(TileIndex), MovementParams))
+			if (!XWMovement::IsStandable(GetMap(), TileIndex, MovementParams))
 			{
 				continue;
 			}
@@ -353,7 +353,7 @@ int32 FXWWorld::FindFirstPassableTile() const
 	for (int32 TileIndex : Spiral)
 	{
 		if (TileIndex < 0 || TileIndex >= TileCount) { continue; }
-		if (XWMovement::IsPassable(GetMap().GetTile(TileIndex), MovementParams))
+		if (XWMovement::IsStandable(GetMap(), TileIndex, MovementParams))
 		{
 			return TileIndex;
 		}
@@ -933,8 +933,9 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 			GetGrid().GetNeighbors(Person->TileIndex, Neighbors);
 
 			if (Neighbors.Contains(GoalTile)
-				&& XWMovement::IsPassable(GetMap().GetTile(GoalTile),
-					GetMovementParamsFor(PersonHandle)))
+				&& XWMovement::IsStandable(GetMap(), GoalTile, GetMovementParamsFor(PersonHandle))
+				&& XWMovement::CanCrossTerrace(GetMap(), Person->TileIndex, GoalTile,
+					GetMovementParamsFor(PersonHandle)))   // 2026-09-26：断崖不能硬跨
 			{
 				const int32 FromTile = Person->TileIndex;
 

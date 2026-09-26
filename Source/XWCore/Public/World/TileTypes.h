@@ -280,6 +280,25 @@ struct FTileTerrace
 
 	bool HasSlope() const { return SlopeDir != NoSlope; }
 
+	/**
+	 * 从 From 走到相邻的 To（方向 FromToDir），高低差上过不过得去 —— 不看地形消耗、山、水能不能走。
+	 *
+	 *   同层 → 能；差一层 → 高的那格是坡、且坡的低边正朝着矮的那格才能；差两层以上 → 断崖。
+	 *   水面 -1 层：水与水之间、水与 0 层陆地（海滩）之间能走，更高的岸是断崖。
+	 */
+	static bool CanStep(const FTileTerrace& From, const FTileTerrace& To, uint8 FromToDir)
+	{
+		if (From.Tier < 0 || To.Tier < 0) { return From.Tier <= 0 && To.Tier <= 0; }
+
+		const int32 Diff = To.Tier - From.Tier;
+		if (Diff == 0) { return true; }
+
+		const uint8 Back = static_cast<uint8>((FromToDir + 3) % 6);
+		if (Diff == 1)  { return To.SlopeDir == Back; }       // 上坡：高的那格的低边朝着我
+		if (Diff == -1) { return From.SlopeDir == FromToDir; } // 下坡：脚下是坡，低边朝着要去的那格
+		return false;
+	}
+
 	friend FArchive& operator<<(FArchive& Ar, FTileTerrace& T)
 	{
 		Ar << T.Tier;

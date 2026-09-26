@@ -43,27 +43,6 @@ namespace
 	};
 }
 
-namespace XWTerrace
-{
-
-bool CanStepBetween(const FTileTerrace& From, const FTileTerrace& To, EHexDirection FromToDir)
-{
-	// 水面 -1 层：水与水之间、水与 0 层陆地（海滩）之间能走；更高的岸是断崖
-	if (From.Tier < 0 || To.Tier < 0)
-	{
-		return From.Tier <= 0 && To.Tier <= 0;
-	}
-
-	const int32 Diff = To.Tier - From.Tier;
-	if (Diff == 0) { return true; }
-
-	const uint8 Dir = static_cast<uint8>(FromToDir);
-	if (Diff == 1)  { return To.SlopeDir == Opposite(Dir); }   // 上坡：高的那格的低边朝着我
-	if (Diff == -1) { return From.SlopeDir == Dir; }           // 下坡：我脚下是坡，低边朝着要去的那格
-	return false;                                               // 差两层以上：断崖
-}
-
-} // namespace XWTerrace
 
 void FTerracePass::Execute(FMapGenContext& Context)
 {
@@ -132,7 +111,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		{
 			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
 			if (Nb == INDEX_NONE || !Walkable(Nb)) { continue; }
-			if (XWTerrace::CanStepBetween(Out[Index], Out[Nb], static_cast<EHexDirection>(D))) { Walk.Union(Index, Nb); }
+			if (FTileTerrace::CanStep(Out[Index], Out[Nb], static_cast<uint8>(D))) { Walk.Union(Index, Nb); }
 		}
 	}
 

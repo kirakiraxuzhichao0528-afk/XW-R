@@ -34,11 +34,3 @@ public:
 	virtual void Execute(FMapGenContext& Context) override;
 };
 
-namespace XWTerrace
-{
-	/**
-	 * 从 From 走到相邻的 To，高低差上过不过得去（不看地形消耗、山、水能不能走）。
-	 * 同层 → 能；差一层 → 高的那格是坡、且坡的低边正朝着矮的那格才能；差两层以上 → 断崖。
-	 */
-	XWCORE_API bool CanStepBetween(const FTileTerrace& From, const FTileTerrace& To, EHexDirection FromToDir);
-}

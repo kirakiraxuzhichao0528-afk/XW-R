@@ -2,6 +2,7 @@
 
 #include "Movement/MovementRules.h"
 #include "World/LandmarkTypes.h"
+#include "World/WorldMap.h"
 
 namespace XWMovement
 {
@@ -120,6 +121,32 @@ float GetStepCost(const FTile& From, const FTile& To,
 	}
 
 	return Cost;
+}
+
+bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
+	EHexDirection Direction, const FMovementCostParams& Params)
+{
+	if (Params.bFlying) { return true; }
+	if (Map.GetTerrace(To).bStranded) { return false; }
+	return FTileTerrace::CanStep(Map.GetTerrace(From), Map.GetTerrace(To), static_cast<uint8>(Direction));
+}
+
+bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To, const FMovementCostParams& Params)
+{
+	for (int32 Dir = 0; Dir < HexDirectionCount; ++Dir)
+	{
+		if (Map.GetGrid().GetNeighbor(From, static_cast<EHexDirection>(Dir)) == To)
+		{
+			return CanCrossTerrace(Map, From, To, static_cast<EHexDirection>(Dir), Params);
+		}
+	}
+	return false;
+}
+
+bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
+{
+	if (!IsPassable(Map.GetTile(Tile), Params)) { return false; }
+	return Params.bFlying || !Map.GetTerrace(Tile).bStranded;
 }
 
 } // namespace XWMovement

@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "World/TileTypes.h"
 
+class FWorldMap;
+
 /**
  * ============================================================================
  * 移动规则
@@ -138,4 +140,20 @@ namespace XWMovement
 	 */
 	XWCORE_API float GetStepCost(const FTile& From, const FTile& To,
 		EHexDirection Direction, const FMovementCostParams& Params);
+
+	// --- 高低差（2026-09-26，ER-6-8 6-b）------------------------------------
+	//
+	//   用户定：有高低差的地方不能直接走，得走坡。规则见 `FTileTerrace::CanStep`；孤台按山处理。
+	//   飞行不受这两条约束。
+
+	/** 从 From 跨到相邻的 To（方向 Direction），高低差上过不过得去 */
+	XWCORE_API bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
+		EHexDirection Direction, const FMovementCostParams& Params);
+
+	/** 从 From 跨到相邻的 To，不知道方向时用（会自己找）；不相邻返回 false */
+	XWCORE_API bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
+		const FMovementCostParams& Params);
+
+	/** 这一格站不站得上：地形能走、而且不是孤台。挑落脚点（放人、游荡、选址）都用它 */
+	XWCORE_API bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
 }

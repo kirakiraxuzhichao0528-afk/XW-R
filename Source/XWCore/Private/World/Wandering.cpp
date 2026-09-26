@@ -70,10 +70,10 @@ static bool Wander(FPersonHandle Handle, FXWWorld& World)
 		for (int32 Neighbor : Neighbors)   // ⚠️ 邻格顺序固定 —— 确定性
 		{
 			if (!Grid.IsValidIndex(Neighbor)) { continue; }
-			if (!XWMovement::IsPassable(World.GetMap().GetTile(Neighbor),
-				World.MovementParams))
+			if (!XWMovement::IsStandable(World.GetMap(), Neighbor, World.MovementParams)
+				|| !XWMovement::CanCrossTerrace(World.GetMap(), Here, Neighbor, World.MovementParams))
 			{
-				continue;
+				continue;   // 2026-09-26：断崖 / 孤台也不走
 			}
 			// ⭐ 与游戏里其他地方同一套「站不站得上」—— 同格上限、异信仰不同格
 			if (!World.CanStandAt(Handle, Neighbor)) { continue; }
@@ -110,7 +110,7 @@ static void CollectFreeTiles(FPersonHandle Handle, int32 Center, int32 Radius,
 	for (int32 Tile : Disk)
 	{
 		if (!Grid.IsValidIndex(Tile)) { continue; }
-		if (!XWMovement::IsPassable(World.GetMap().GetTile(Tile), World.MovementParams))
+		if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams))
 		{
 			continue;
 		}
@@ -226,7 +226,7 @@ static bool PlaceNear(FPersonHandle Handle, int32 Center, FXWWorld& World)
 	for (int32 Tile : Spiral)
 	{
 		if (!World.GetGrid().IsValidIndex(Tile)) { continue; }
-		if (!XWMovement::IsPassable(World.GetMap().GetTile(Tile), World.MovementParams)) { continue; }
+		if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }
 		if (World.PlacePersonAt(Handle, Tile)) { return true; }
 	}
 	return false;
@@ -334,7 +334,7 @@ static bool TryImmigrate(FPersonHandle Handle, FXWWorld& World, bool& bOutMoved)
 	for (int32 Tile : City->OwnedTiles)
 	{
 		if (!Grid.IsValidIndex(Tile)) { continue; }
-		if (!XWMovement::IsPassable(World.GetMap().GetTile(Tile), World.MovementParams)) { continue; }
+		if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }
 		if (!World.CanStandAt(Handle, Tile)) { continue; }
 		Targets.Add(Tile);
 	}

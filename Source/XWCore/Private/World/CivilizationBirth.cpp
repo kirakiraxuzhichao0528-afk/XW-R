@@ -802,8 +802,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
 		{
 			if (World.GetOccupancy().IsOccupied(TileIndex)) { continue; }
-			if (!XWMovement::IsPassable(World.GetMap().GetTile(TileIndex),
-				World.MovementParams))
+			if (!XWMovement::IsStandable(World.GetMap(), TileIndex, World.MovementParams))
 			{
 				continue;
 			}
