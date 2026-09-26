@@ -150,15 +150,13 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 	//    ⭐ 于是「抽走一个正在干活的市民」是**零成本**的。
 	//    ⏳ 新 AI 要把这一口接回去（🔗 H-53）。
 
+	// ⭐ 2026-09-26：出城走 `LeaveCity`（连专家岗一起撤；原先只摘市民名单，专家名单里会留着他）
 	const FPersonHandle Merchant = FromCity->Citizens.Last();
-	if (!World.GetCities().RemoveCitizen(From, Merchant))
+	switch (World.LeaveCity(Merchant))
 	{
-		return ETradeResult::NoCitizenToSend;
-	}
-	if (!World.PlacePersonAt(Merchant, FromCity->CenterTile))
-	{
-		World.GetCities().AddCitizen(From, Merchant, World.GetEntities());
-		return ETradeResult::InvalidCity;
+	case ECityPassResult::Ok:         break;
+	case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;
+	default:                          return ETradeResult::NoCitizenToSend;
 	}
 
 	// ⚠️ 走得到吗 —— 派之前先问一次。
@@ -169,7 +167,8 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 			/*bRespectMovementBudget*/ false);
 		if (!Path.bSuccess)
 		{
-			World.GetCities().AddCitizen(From, Merchant, World.GetEntities());
+			// 他还站在市中心格上 —— 走进城，占格一起清（原先直接入籍，占格表里会留着他）
+			World.EnterCity(Merchant);
 			return ETradeResult::Unreachable;
 		}
 	}
@@ -337,8 +336,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			{
 				// ⭐ 到家了 —— 人归队，路线结束
 				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
-				World.GetCities().AddCitizen(Route.HomeCity, Route.Merchant,
-					World.GetEntities());
+				World.EnterCity(Route.Merchant);
 				Dead.Add(Index);
 				break;
 			}
@@ -349,8 +347,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			if (Moved && Moved->TileIndex == HomeCity->CenterTile)
 			{
 				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
-				World.GetCities().AddCitizen(Route.HomeCity, Route.Merchant,
-					World.GetEntities());
+				World.EnterCity(Route.Merchant);
 				Dead.Add(Index);
 			}
 			else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)

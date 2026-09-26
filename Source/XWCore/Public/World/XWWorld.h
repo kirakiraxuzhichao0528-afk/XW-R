@@ -48,6 +48,22 @@
 
 class FMapGenContext;
 
+/** 出城 / 进城的结果（2026-09-26） */
+enum class ECityPassResult : uint8
+{
+	Ok = 0,
+	NoPerson,          // 人不存在
+	Incapacitated,     // 重伤走不了（出城）
+	NotInCity,         // 不在任何城里（出城）
+	NotOnMap,          // 不在地图上（进城）
+	NotAtOwnCity,      // 没站在自家文明的市中心格上（进城）
+	CenterFull,        // 市中心格站满了（出城）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetCityPassResultName(ECityPassResult Result);
+
 /**
  * ⭐ 一回合里三棵树的进展。给面板与测试看。
  *
@@ -1064,6 +1080,17 @@ public:
 
 	/** 直接把人放到某格（初始化、传送、事件用），不消耗移动力 */
 	bool PlacePersonAt(FPersonHandle Person, int32 TileIndex);
+
+	/**
+	 * 出城（2026-09-26 用户定：人有城中 / 城外两种形态）。
+	 *
+	 * 撤专家岗、撤地块工作、摘出市民名单，站到市中心格上。出城的人**不算这座城的人口**。
+	 * 城主出城不空缺，加成照旧；但他不在城中，就不当守军、不进继承人选。
+	 */
+	ECityPassResult LeaveCity(FPersonHandle Person);
+
+	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
+	ECityPassResult EnterCity(FPersonHandle Person);
 
 	/**
 	 * ⭐ 把人从地图上**撤下来**（XY-9：排队的人不占格）。

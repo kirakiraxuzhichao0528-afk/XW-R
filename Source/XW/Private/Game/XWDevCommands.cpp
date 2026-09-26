@@ -501,33 +501,70 @@ namespace
 			Person->WoundedTroops, bDown ? TEXT("，倒下了") : TEXT(""));
 	}
 
-	/** 放到某格：城里的人先摘出市民名单（专家岗一起撤） */
-	bool PlaceOnTile(FXWWorld& World, FPersonHandle Who, int32 Tile)
+	/** 城外的人才能在地图上动；城里的人先 XW.City.Leave */
+	bool RequireOnMap(const FXWWorld& World, FPersonHandle Who)
 	{
-		const FCityHandle Home = World.GetCities().GetCityOf(Who);
-		if (Home.IsSet())
-		{
-			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who);
-			if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities()); }
-			World.GetCities().RemoveCitizen(Home, Who);
-		}
-		if (World.PlacePersonAt(Who, Tile)) { return true; }
-		if (Home.IsSet()) { World.GetCities().AddCitizen(Home, Who, World.GetEntities()); }
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		if (Person && Person->IsOnMap()) { return true; }
+		XW_DEV_LOG(TEXT("⚠️ 「%s」在城里，先 XW.City.Leave"), Person ? *Person->Name : TEXT("?"));
 		return false;
 	}
 
 	void PersonPlace(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Place <人> <格>（城里的人会离城）")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Place <人> <格>（传送，只动城外的人）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet() || !RequireOnMap(World, Who)) { return; }
+
+		const int32 Tile = FCString::Atoi(*Args[1]);
+		const bool bOk = World.PlacePersonAt(Who, Tile);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("放到第 %d 格：%s"), Tile, bOk ? TEXT("成了") : TEXT("站不上去"));
+	}
+
+	void PersonMove(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Move <人> <格>（按移动力走，只动城外的人）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet() || !RequireOnMap(World, Who)) { return; }
+
+		const bool bMoved = World.MovePersonTo(Who, FCString::Atoi(*Args[1]));
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("「%s」%s，现在第 %d 格，移动力剩 %.1f"), *Person->Name,
+			bMoved ? TEXT("走了") : TEXT("没走动（无路或移动力不够）"), Person->TileIndex, Person->MovementLeft);
+	}
+
+	// --- XW.City.Leave / Enter ----------------------------------------------------
+
+	void CityLeave(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Leave <人>（出城，站到市中心格）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 
-		const int32 Tile = FCString::Atoi(*Args[1]);
-		const bool bOk = PlaceOnTile(World, Who, Tile);
+		const ECityPassResult Result = World.LeaveCity(Who);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("放到第 %d 格：%s"), Tile, bOk ? TEXT("成了") : TEXT("站不上去"));
+		XW_DEV_LOG(TEXT("出城：%s"), GetCityPassResultName(Result));
+	}
+
+	void CityEnter(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Enter <人>（站在自家文明的市中心格上才能进）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+
+		const ECityPassResult Result = World.EnterCity(Who);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("进城：%s"), GetCityPassResultName(Result));
 	}
 
 	// --- XW.Treasure.Give / Show / Explore ------------------------------------------
@@ -566,16 +603,18 @@ namespace
 	void TreasureExplore(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Treasure.Explore <人> [藏宝点序号=0]（把人放到那一格并开始探查）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Treasure.Explore <人> [藏宝点序号=0]（把城外的人放到那一格并开始探查）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		const int32 Index = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 0;
 		if (!Who.IsSet()) { return; }
 		if (!World.TreasureSites.IsValidIndex(Index)) { XW_DEV_LOG(TEXT("⚠️ 没有第 %d 处藏宝点"), Index); return; }
 
+		if (!RequireOnMap(World, Who)) { return; }
+
 		const FTreasureSite Site = World.TreasureSites[Index];
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
-		if (!(Person->IsOnMap() && Person->TileIndex == Site.Tile) && !PlaceOnTile(World, Who, Site.Tile))
+		if (Person->TileIndex != Site.Tile && !World.PlacePersonAt(Who, Site.Tile))
 		{
 			XW_DEV_LOG(TEXT("⚠️ 站不上第 %d 格"), Site.Tile);
 			return;
@@ -603,7 +642,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "列一个文明的人（序号、位置、神性、四维）。用法：XW.Person.List [文明]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "扣人的神性。用法：XW.Person.Hurt <人> <伤害>", PersonHurt)
-	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "把人放到某格。用法：XW.Person.Place <人> <格>", PersonPlace)
+	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "把城外的人传送到某格。用法：XW.Person.Place <人> <格>", PersonPlace)
+	XW_DEV_COMMAND(GXWDevPersonMove, "XW.Person.Move", "让城外的人按移动力走。用法：XW.Person.Move <人> <格>", PersonMove)
+	XW_DEV_COMMAND(GXWDevCityLeave, "XW.City.Leave", "出城，站到市中心格。用法：XW.City.Leave <人>", CityLeave)
+	XW_DEV_COMMAND(GXWDevCityEnter, "XW.City.Enter", "进城（站在自家文明的市中心格上）。用法：XW.City.Enter <人>", CityEnter)
 	XW_DEV_COMMAND(GXWDevTreasureGive, "XW.Treasure.Give", "直接出一卷秘藏神谕。用法：XW.Treasure.Give <城>", TreasureGive)
 	XW_DEV_COMMAND(GXWDevTreasureShow, "XW.Treasure.Show", "列藏宝点。用法：XW.Treasure.Show", TreasureShow)
 	XW_DEV_COMMAND(GXWDevTreasureExplore, "XW.Treasure.Explore", "把人放到藏宝点并开始探查。用法：XW.Treasure.Explore <人> [藏宝点序号]", TreasureExplore)

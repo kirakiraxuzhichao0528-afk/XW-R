@@ -1448,6 +1448,73 @@ bool FXWWorld::PlacePersonAt(FPersonHandle PersonHandle, int32 TileIndex)
 }
 
 // ---------------------------------------------------------------------------
+// 出城 / 进城（2026-09-26）
+// ---------------------------------------------------------------------------
+//
+//   人有两种形态：城中（市民名单里，不占格——干活、专家、守军、继承人选、人口都只看这里）
+//   与城外（站在地图上，像文明6 的单位）。两边只走这两个函数换。
+
+const TCHAR* GetCityPassResultName(ECityPassResult Result)
+{
+	switch (Result)
+	{
+	case ECityPassResult::Ok:            return TEXT("可以");
+	case ECityPassResult::NoPerson:      return TEXT("人不存在");
+	case ECityPassResult::Incapacitated: return TEXT("重伤走不了");
+	case ECityPassResult::NotInCity:     return TEXT("不在任何城里");
+	case ECityPassResult::NotOnMap:      return TEXT("不在地图上");
+	case ECityPassResult::NotAtOwnCity:  return TEXT("没站在自家文明的市中心格上");
+	case ECityPassResult::CenterFull:    return TEXT("市中心格站满了");
+	default:                             return TEXT("未知原因");
+	}
+}
+
+ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle)
+{
+	const FPerson* Person = Entities.FindPerson(PersonHandle);
+	if (!Person) { return ECityPassResult::NoPerson; }
+	if (Person->IsIncapacitated()) { return ECityPassResult::Incapacitated; }
+
+	const FCityHandle CityHandle = Cities.GetCityOf(PersonHandle);
+	const FCity* City = Cities.Find(CityHandle);
+	if (!City) { return ECityPassResult::NotInCity; }
+
+	const int32 Center = City->CenterTile;
+	if (!CanStandAt(PersonHandle, Center)) { return ECityPassResult::CenterFull; }
+
+	// 专家岗要自己撤 —— 摘市民名单只撤地块工作，不碰区域上的专家名单
+	const FDistrictHandle Post = Districts.GetSpecialistDistrict(PersonHandle);
+	if (Post.IsSet()) { Districts.RemoveSpecialist(Post, PersonHandle, Entities); }
+
+	Cities.RemoveCitizen(CityHandle, PersonHandle);
+	PlacePersonAt(PersonHandle, Center);   // 上面已问过 CanStandAt
+	return ECityPassResult::Ok;
+}
+
+ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
+{
+	const FPerson* Person = Entities.FindPerson(PersonHandle);
+	if (!Person) { return ECityPassResult::NoPerson; }
+	if (!Person->IsOnMap()) { return ECityPassResult::NotOnMap; }
+
+	// 自家文明哪座城都能进，不限回原来那座（用户定）
+	const int32 Tile = Person->TileIndex;
+	const FCityHandle CityHandle = Cities.GetTileOwner(Tile);
+	const FCity* City = Cities.Find(CityHandle);
+	if (!City || City->CenterTile != Tile || City->Civilization != Person->Civilization)
+	{
+		return ECityPassResult::NotAtOwnCity;
+	}
+
+	// ⚠️ 先清占格再入籍 —— `AddCitizen` 会把坐标清成 INDEX_NONE，之后占格表就找不到他了
+	const FCivilizationHandle Civ = Person->Civilization;
+	TakePersonOffMap(PersonHandle);
+	Cities.AddCitizen(CityHandle, PersonHandle, Entities);
+	RefreshKnowledge(Civ);
+	return ECityPassResult::Ok;
+}
+
+// ---------------------------------------------------------------------------
 // 视野
 // ---------------------------------------------------------------------------
 
