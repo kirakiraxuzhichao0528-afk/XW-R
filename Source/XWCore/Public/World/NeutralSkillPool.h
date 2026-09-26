@@ -3,41 +3,56 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "World/SignatureSkills.h"
 
 /**
  * ============================================================================
- * 中立（构筑）术式名单 —— 只到 S / A 两级（2026-09-25，ER-4-3b）
+ * 中立构筑池 —— 学院「术式研究」从这里抽图纸（H-103）
  * ============================================================================
  *
- * 来源：`docs/基地/4-参照/参照数据/率土战法库.json` 里**非自带**、品质 S / A 的战法，
- *       S 38 条 · A 78 条，共 116 条。
+ * 数据在 `Content/XW/Data/NeutralSkills.csv`，`XW.Data.Reload` 重读。
+ * 栏与自带池（`World/SignatureSkills.h`）同一套，少 Duration / Pathway；Weapon 可写多个。
  *
- * ⭐ 2026-09-26 起数据驱动（H-13）：数据在 `Content/XW/Data/NeutralSkills.csv`，`XW.Data.Reload` 重读。
- *    还没换算、没起新名（H-137），名字暂用率土原名。
+ *   D 级 39 条：已换算（`docs/基地/1-规格/附表/构筑术式-D级.md`，ER-6-11a）
+ *   S 38 · A 78：还没换算（H-137），Name 暂用率土原名，Kind 等栏空着
  *
- * ⚠️ 用途改了（ER-6-10 · H-133）：神迹、挖宝改吃**武将自带池**（`World/SignatureSkills.h`）；
- *    这 116 条留给大学、研究实验室研究（H-103），现在没有调用方。
+ * 「已换算」= Kind 填了；填了 Kind 就必须填满 Weapon / Target / Effect。抽图纸只抽已换算的。
+ * 效果、几率、缩放都只是文字，执行等 H-58。
  * ============================================================================
  */
 
-enum class ENeutralSkillGrade : uint8
+struct FNeutralSkillDef
 {
-	A = 0,
-	S,
-};
-
-struct FNeutralSkillRef
-{
-	/** `Skill.<率土战法编号>` */
+	/** `Skill.<率土编号>`；几条合并的取最小编号 */
 	FName Id;
 	FString Name;
-	ENeutralSkillGrade Grade = ENeutralSkillGrade::A;
+	/** 率土原名（对照用；合并的写多个） */
+	FString SourceName;
+	ESkillGrade Grade = ESkillGrade::D;
+	/** Num = 还没换算 */
+	ESkillKind Kind = ESkillKind::Num;
+	TArray<ESkillWeapon> Weapons;
+	/** 六边形格距；追击没有（INDEX_NONE） */
+	int32 Range = INDEX_NONE;
+	FString Target;
+	FString Chance;
+	FString Effect;
+	FString Scaling;
+	FString Notes;
+
+	bool IsConverted() const { return Kind != ESkillKind::Num; }
 };
 
 namespace XWNeutralSkills
 {
-	/** 全部 116 条，S 在前、各级内按编号 */
-	XWCORE_API const TArray<FNeutralSkillRef>& GetAll();
+	/** 全部（CSV 顺序）；第一次调用时读表 */
+	XWCORE_API const TArray<FNeutralSkillDef>& GetAll();
 
-	XWCORE_API const FNeutralSkillRef* Find(FName Id);
+	XWCORE_API const FNeutralSkillDef* Find(FName Id);
+
+	/** 某一级里已换算的（CSV 顺序） */
+	XWCORE_API void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out);
+
+	/** 数据文件名（相对 `Content/XW/Data/`） */
+	XWCORE_API const TCHAR* GetFileName();
 }

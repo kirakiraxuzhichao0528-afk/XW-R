@@ -7,13 +7,16 @@
 namespace XWNeutralSkills
 {
 
+const TCHAR* GetFileName()
+{
+	return TEXT("NeutralSkills.csv");
+}
+
 namespace
 {
-	const TCHAR* FileName = TEXT("NeutralSkills.csv");
-
-	TArray<FNeutralSkillRef>& Storage()
+	TArray<FNeutralSkillDef>& Storage()
 	{
-		static TArray<FNeutralSkillRef> Table;
+		static TArray<FNeutralSkillDef> Table;
 		return Table;
 	}
 
@@ -23,39 +26,80 @@ namespace
 		return bLoaded;
 	}
 
-	/** 读表 + 校验（2026-09-26 起数据驱动，H-13；原来写死在这个文件里，靠 Git 兜底） */
+	/** 读表 + 校验；出错的行不收 */
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Grade"), TEXT("Notes") };
-		static const TArray<FString> Grades = { TEXT("A"), TEXT("S") };   // 与 ENeutralSkillGrade 同序
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("SourceName"), TEXT("Grade"),
+			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
+			TEXT("Scaling"), TEXT("Notes") };
 
-		TArray<FNeutralSkillRef> Out;
+		TArray<FNeutralSkillDef> Out;
 		FXWCsvTable Table;
-		XWData::LoadCsv(FileName, Required, Table, OutErrors);
+		XWData::LoadCsv(GetFileName(), Required, Table, OutErrors);
 
 		const int32 CId = Table.FindColumn(TEXT("Id")), CName = Table.FindColumn(TEXT("Name"));
-		const int32 CGrade = Table.FindColumn(TEXT("Grade"));
+		const int32 CRange = Table.FindColumn(TEXT("Range"));
 
 		TSet<FName> Ids;
+		TSet<FString> Names;
 		for (int32 Row = 0; Row < Table.Rows.Num(); ++Row)
 		{
 			const int32 ErrorsBefore = OutErrors.Num();
-			FNeutralSkillRef Ref;
+			FNeutralSkillDef Def;
+
 			const FString& Id = Table.Get(Row, CId);
 			if (!Id.StartsWith(TEXT("Skill.")) || !Id.Mid(6).IsNumeric())
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s 要写成 Skill.<率土编号>，写的是「%s」"), *Table.Where(Row, TEXT("Id")), *Id));
 			}
-			Ref.Id = FName(*Id);
-			if (Ids.Contains(Ref.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 编号重复「%s」"), *Table.Where(Row, TEXT("Id")), *Id)); }
-			Ref.Name = Table.Get(Row, CName);
-			int32 Grade = 0;
-			if (XWData::ParseChoice(Table, Row, CGrade, Grades, Grade, OutErrors)) { Ref.Grade = (ENeutralSkillGrade)Grade; }
+			Def.Id = FName(*Id);
+			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 编号重复「%s」"), *Table.Where(Row, TEXT("Id")), *Id)); }
+			if (XWSignatureSkills::Find(Def.Id))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s「%s」和自带池撞号"), *Table.Where(Row, TEXT("Id")), *Id));
+			}
+
+			Def.Name = Table.Get(Row, CName);
+			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 没填"), *Table.Where(Row, TEXT("Name")))); }
+			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s 名字重复「%s」"), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
+
+			XWData::ParseEnumCell(Table, Row, TEXT("Grade"), &GetSkillGradeName, Def.Grade, OutErrors);
+			XWData::ParseEnumCell(Table, Row, TEXT("Kind"), &GetSkillKindName, Def.Kind, OutErrors, /*bAllowEmpty=*/true);
+			XWData::ParseEnumList(Table, Row, TEXT("Weapon"), &GetSkillWeaponName, Def.Weapons, OutErrors);
+			if (!Table.Get(Row, CRange).IsEmpty())
+			{
+				XWData::ParseInt(Table, Row, CRange, Def.Range, OutErrors);
+			}
+
+			Def.SourceName = Table.Get(Row, Table.FindColumn(TEXT("SourceName")));
+			Def.Target = Table.Get(Row, Table.FindColumn(TEXT("Target")));
+			Def.Chance = Table.Get(Row, Table.FindColumn(TEXT("Chance")));
+			Def.Effect = Table.Get(Row, Table.FindColumn(TEXT("Effect")));
+			Def.Scaling = Table.Get(Row, Table.FindColumn(TEXT("Scaling")));
+			Def.Notes = Table.Get(Row, Table.FindColumn(TEXT("Notes")));
+
+			// 已换算（Kind 填了）就要填满；领域是圣徒的，中立池不收
+			if (Def.IsConverted())
+			{
+				if (Def.Kind == ESkillKind::Domain)
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s 中立池不收领域"), *Table.Where(Row, TEXT("Kind"))));
+				}
+				const TCHAR* MustFill[] = { TEXT("Weapon"), TEXT("Target"), TEXT("Effect") };
+				for (const TCHAR* Column : MustFill)
+				{
+					if (Table.Get(Row, Table.FindColumn(Column)).IsEmpty())
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 填了 Kind 就要填"), *Table.Where(Row, Column)));
+					}
+				}
+			}
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{
-				Ids.Add(Ref.Id);
-				Out.Add(MoveTemp(Ref));
+				Ids.Add(Def.Id);
+				Names.Add(Def.Name);
+				Out.Add(MoveTemp(Def));
 			}
 		}
 
@@ -66,7 +110,7 @@ namespace
 	FXWDataTableRegistrar GRegistrar(TEXT("NeutralSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 }
 
-const TArray<FNeutralSkillRef>& GetAll()
+const TArray<FNeutralSkillDef>& GetAll()
 {
 	if (!Loaded())
 	{
@@ -77,13 +121,22 @@ const TArray<FNeutralSkillRef>& GetAll()
 	return Storage();
 }
 
-const FNeutralSkillRef* Find(FName Id)
+const FNeutralSkillDef* Find(FName Id)
 {
-	for (const FNeutralSkillRef& Ref : GetAll())
+	for (const FNeutralSkillDef& Def : GetAll())
 	{
-		if (Ref.Id == Id) { return &Ref; }
+		if (Def.Id == Id) { return &Def; }
 	}
 	return nullptr;
+}
+
+void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out)
+{
+	Out.Reset();
+	for (const FNeutralSkillDef& Def : GetAll())
+	{
+		if (Def.Grade == Grade && Def.IsConverted()) { Out.Add(&Def); }
+	}
 }
 
 } // namespace XWNeutralSkills
