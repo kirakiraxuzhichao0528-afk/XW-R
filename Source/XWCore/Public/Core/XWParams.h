@@ -1,0 +1,74 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+
+/**
+ * ============================================================================
+ * 规则数值参数（ER-6-10D D-6，2026-09-27）
+ * ============================================================================
+ *
+ * 各系统的 `F*Params` 结构的数值全在 `Content/XW/Data/Params.csv`：一行一个参数，
+ * 栏是 System · Field · Value · Note。⚠️ 结构体里**不写默认值**，表是唯一来源；
+ * 表里缺一行、多一行、写错一格，开局检查都会拦下（D-0）。
+ *
+ * 【谁拿】`FXWWorld` 构造时把每个结构从表里拷一份（`World.CombatParams` 那些），
+ *   之后测试 / 命令改的是世界里那一份。`XW.Data.Reload` 之后，**下一局**才用新值。
+ *   拿不到世界的地方直接 `XWParams::Get<T>()`。
+ *
+ * 【不在表里的】运行时开关——能否下水 / 飞行 / 涉水（按人算）、「真开局」——默认值留在代码。
+ *   地图生成参数在地图生成页上调，神与途径那一块还没定型，都不在这张表。
+ * ============================================================================
+ */
+
+/** 逐字段访问一个参数结构：读表和导出共用同一份字段清单 */
+class XWCORE_API FXWParamVisitor
+{
+public:
+	virtual ~FXWParamVisitor() = default;
+
+	virtual void Field(const TCHAR* Name, float& Value) = 0;
+	virtual void Field(const TCHAR* Name, int32& Value) = 0;
+	virtual void Field(const TCHAR* Name, bool& Value) = 0;
+	virtual void Field(const TCHAR* Name, FName& Value) = 0;
+	virtual void FloatArray(const TCHAR* Name, float* Values, int32 Count) = 0;
+
+	template <int32 N>
+	void Field(const TCHAR* Name, float (&Values)[N]) { FloatArray(Name, Values, N); }
+};
+
+namespace XWParams
+{
+	/** 表里读出来的那一份（第一次用时读表）。只对 `ParamsContent.cpp` 里登记过的结构有定义 */
+	template <typename T>
+	const T& Get();
+
+	/** 逐个参数结构走一遍（System 名 + 访问函数），导出用 */
+	XWCORE_API void ForEachSystem(TFunctionRef<void(const TCHAR* System, TFunctionRef<void(FXWParamVisitor&)> Visit)> Callback);
+}
+
+#define XW_DECLARE_PARAMS(Type) \
+	struct Type; \
+	namespace XWParams { template <> XWCORE_API const Type& Get<Type>(); }
+
+XW_DECLARE_PARAMS(FCityFoundingParams)
+XW_DECLARE_PARAMS(FDistrictParams)
+XW_DECLARE_PARAMS(FSpecialistParams)
+XW_DECLARE_PARAMS(FMovementCostParams)
+XW_DECLARE_PARAMS(FPolicyParams)
+XW_DECLARE_PARAMS(FProgressParams)
+XW_DECLARE_PARAMS(FVisionParams)
+XW_DECLARE_PARAMS(FBorderParams)
+XW_DECLARE_PARAMS(FCityGrowthParams)
+XW_DECLARE_PARAMS(FCivBirthParams)
+XW_DECLARE_PARAMS(FCombatParams)
+XW_DECLARE_PARAMS(FLoyaltyParams)
+XW_DECLARE_PARAMS(FAppealParams)
+XW_DECLARE_PARAMS(FSerenityParams)
+XW_DECLARE_PARAMS(FTradeParams)
+XW_DECLARE_PARAMS(FUnitActionParams)
+XW_DECLARE_PARAMS(FAppeasementRollParams)
+XW_DECLARE_PARAMS(FTreasureParams)
+XW_DECLARE_PARAMS(FWonderParams)
+XW_DECLARE_PARAMS(FProjectParams)

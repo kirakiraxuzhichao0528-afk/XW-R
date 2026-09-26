@@ -294,6 +294,8 @@ struct FDistrict
 /** 区域系统的规则参数 */
 struct FDistrictParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 District 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * 每多少人口允许一个区域。
 	 *
@@ -303,10 +305,10 @@ struct FDistrictParams
 	 *      曾写成向下取整，那会让 1~2 人口的新城**一个区域都建不了**。
 	 *      这类"照搬时把取整方向搞反"的错不会报错，只会让节奏整体偏慢一档。
 	 */
-	int32 PopulationPerDistrict = 3;
+	int32 PopulationPerDistrict;
 
 	/** 区域必须在城市的这个环数之内。与 WorkRadius 一致 */
-	int32 MaxDistanceFromCenter = 3;
+	int32 MaxDistanceFromCenter;
 };
 
 

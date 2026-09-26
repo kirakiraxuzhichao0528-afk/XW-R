@@ -56,6 +56,27 @@ enum class EWonderResult : uint8
 	Num
 };
 
+/** 构筑神迹的可调参数（数值在 `Params.csv` 的 Wonder 段） */
+struct FWonderParams
+{
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Wonder 段（ER-6-10D D-6），这里只有字段与说明
+
+	/** 市中心几格内能放 */
+	int32 MaxDistanceFromCenter;
+
+	/** 建成后本城城界多占几格 */
+	int32 BorderTilesOnComplete;
+
+	/** 被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；civilopedia 没给数，占位） */
+	float LostRaceGoldShare;
+
+	/** 巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded） */
+	int32 StonehengeConversionTurns;
+
+	/** 占星台：秘藏神谕的价格乘数（便宜 25%） */
+	float OracleProjectCostMultiplier;
+};
+
 namespace XWWonder
 {
 	/** 内容表（远古 7 座） */
@@ -63,12 +84,6 @@ namespace XWWonder
 	XWCORE_API const FWonderDef* Find(FName Id);
 
 	XWCORE_API const TCHAR* GetResultName(EWonderResult Result);
-
-	/** 市中心几格内能放 */
-	inline constexpr int32 MaxDistanceFromCenter = 3;
-
-	/** 建成后本城城界多占几格 */
-	inline constexpr int32 BorderTilesOnComplete = 2;
 
 	/** 能不能在这座城的这一格建这一座（含解锁、唯一、位置、地形；不查队列） */
 	XWCORE_API EWonderResult CanPlace(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile);

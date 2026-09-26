@@ -1,0 +1,466 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Core/XWParams.h"
+
+#include "Core/XWData.h"
+#include "Entity/CityTypes.h"
+#include "Entity/DistrictTypes.h"
+#include "Entity/SpecialistTypes.h"
+#include "Movement/MovementRules.h"
+#include "Progress/PolicyTypes.h"
+#include "Progress/ProgressTypes.h"
+#include "Vision/VisionTypes.h"
+#include "World/AppeasementRoll.h"
+#include "World/CityBorders.h"
+#include "World/CityGrowth.h"
+#include "World/CivilizationBirth.h"
+#include "World/CombatStats.h"
+#include "World/Loyalty.h"
+#include "World/ProjectTypes.h"
+#include "World/Serenity.h"
+#include "World/TileAppeal.h"
+#include "World/TradeRoutes.h"
+#include "World/Treasure.h"
+#include "World/UnitActions.h"
+#include "World/Wonders.h"
+
+namespace
+{
+	const TCHAR* ParamFile = TEXT("Params.csv");
+
+	// --- 每个结构的字段清单：栏名就是 C++ 字段名，嵌套结构写成「外层.里层」 ---
+	// ⚠️ 加字段时这里要跟着加一行，否则开局检查会报「表里多了一行不认识的」
+
+	void Visit(FCityFoundingParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("RequiredFounders"), P.RequiredFounders);
+		V.Field(TEXT("MinDistanceBetweenCities"), P.MinDistanceBetweenCities);
+		V.Field(TEXT("InitialOwnedRadius"), P.InitialOwnedRadius);
+		V.Field(TEXT("WorkRadius"), P.WorkRadius);
+		V.Field(TEXT("BaseHousing"), P.BaseHousing);
+		V.Field(TEXT("FreshWaterHousingBonus"), P.FreshWaterHousingBonus);
+		V.Field(TEXT("CoastalHousingBonus"), P.CoastalHousingBonus);
+		V.Field(TEXT("BaseAppeasementCount"), P.BaseAppeasementCount);
+		V.Field(TEXT("BaseCityStorage"), P.BaseCityStorage);
+	}
+
+	void Visit(FDistrictParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("PopulationPerDistrict"), P.PopulationPerDistrict);
+		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
+	}
+
+	void Visit(FSpecialistParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FaithPerSpecialist"), P.FaithPerSpecialist);
+		V.Field(TEXT("SlotsPerBuilding"), P.SlotsPerBuilding);
+		V.Field(TEXT("MaxPerDistrict"), P.MaxPerDistrict);
+	}
+
+	void Visit(FMovementCostParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FlatCost"), P.FlatCost);
+		V.Field(TEXT("HillsCost"), P.HillsCost);
+		V.Field(TEXT("ForestCost"), P.ForestCost);
+		V.Field(TEXT("RainforestCost"), P.RainforestCost);
+		V.Field(TEXT("MarshCost"), P.MarshCost);
+		V.Field(TEXT("RiverCrossingExtraCost"), P.RiverCrossingExtraCost);
+		V.Field(TEXT("RoadCost"), P.RoadCost);
+		V.Field(TEXT("RoadRiverCrossingCost"), P.RoadRiverCrossingCost);
+		V.Field(TEXT("WadingMaxLandDistance"), P.WadingMaxLandDistance);
+	}
+
+	void Visit(FPolicyParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("SwapCostBase"), P.SwapCostBase);
+		V.Field(TEXT("SwapCostPerEra"), P.SwapCostPerEra);
+	}
+
+	void Visit(FProgressParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
+		V.Field(TEXT("EraCostModifier"), P.EraCostModifier);
+	}
+
+	void Visit(FVisionParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("BaseSightRadius"), P.BaseSightRadius);
+		V.Field(TEXT("HillsSightBonus"), P.HillsSightBonus);
+		V.Field(TEXT("MountainSightBonus"), P.MountainSightBonus);
+	}
+
+	void Visit(FBorderParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("CultureBase"), P.CultureBase);
+		V.Field(TEXT("CultureCoefficient"), P.CultureCoefficient);
+		V.Field(TEXT("CultureExponent"), P.CultureExponent);
+		V.Field(TEXT("CultureMaxRadius"), P.CultureMaxRadius);
+		V.Field(TEXT("GoldBaseRing2"), P.GoldBaseRing2);
+		V.Field(TEXT("GoldBaseRing3"), P.GoldBaseRing3);
+		V.Field(TEXT("GoldProgressScale"), P.GoldProgressScale);
+		V.Field(TEXT("PurchaseMaxRadius"), P.PurchaseMaxRadius);
+	}
+
+	void Visit(FCityGrowthParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("BaseFoodToGrow"), P.BaseFoodToGrow);
+		V.Field(TEXT("FoodPerPopStep"), P.FoodPerPopStep);
+		V.Field(TEXT("FoodGrowthExponent"), P.FoodGrowthExponent);
+		V.Field(TEXT("CityCenterFoodFloor"), P.CityCenterFoodFloor);
+		V.Field(TEXT("CityCenterProductionFloor"), P.CityCenterProductionFloor);
+		V.Field(TEXT("GrowthAtOneHeadroom"), P.GrowthAtOneHeadroom);
+		V.Field(TEXT("GrowthAtHousingCap"), P.GrowthAtHousingCap);
+		V.Field(TEXT("bHardStopAtHousing"), P.bHardStopAtHousing);
+		V.Field(TEXT("FoodPerCitizen"), P.FoodPerCitizen);
+	}
+
+	void Visit(FCivBirthParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("bAllowWildlandBirth"), P.bAllowWildlandBirth);
+		V.Field(TEXT("FounderSearchExtraRings"), P.FounderSearchExtraRings);
+		V.Field(TEXT("SiteWeights.RegionalProduction"), P.SiteWeights.RegionalProduction);
+		V.Field(TEXT("SiteWeights.RegionalFood"), P.SiteWeights.RegionalFood);
+		V.Field(TEXT("SiteWeights.RegionalScience"), P.SiteWeights.RegionalScience);
+		V.Field(TEXT("SiteWeights.RegionalCulture"), P.SiteWeights.RegionalCulture);
+		V.Field(TEXT("SiteWeights.RegionalFaith"), P.SiteWeights.RegionalFaith);
+		V.Field(TEXT("SiteWeights.InnerFood"), P.SiteWeights.InnerFood);
+		V.Field(TEXT("SiteWeights.InnerProduction"), P.SiteWeights.InnerProduction);
+		V.Field(TEXT("SiteWeights.InnerScience"), P.SiteWeights.InnerScience);
+		V.Field(TEXT("SiteWeights.InnerCulture"), P.SiteWeights.InnerCulture);
+		V.Field(TEXT("SiteWeights.InnerFaith"), P.SiteWeights.InnerFaith);
+		V.Field(TEXT("SiteWeights.FreshWater"), P.SiteWeights.FreshWater);
+		V.Field(TEXT("SiteWeights.Coastal"), P.SiteWeights.Coastal);
+		V.Field(TEXT("SiteWeights.NewResource"), P.SiteWeights.NewResource);
+		V.Field(TEXT("SiteWeights.AppeasementResource"), P.SiteWeights.AppeasementResource);
+		V.Field(TEXT("SiteWeights.StrategicResource"), P.SiteWeights.StrategicResource);
+		V.Field(TEXT("SiteWeights.Ice"), P.SiteWeights.Ice);
+		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);
+		V.Field(TEXT("SiteWeights.InnerRadius"), P.SiteWeights.InnerRadius);
+		V.Field(TEXT("FirstTurnHumanCount"), P.FirstTurnHumanCount);
+		V.Field(TEXT("AdamPathway"), P.AdamPathway);
+	}
+
+	void Visit(FCombatParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("CityDefenseMultiplier"), P.CityDefenseMultiplier);
+		V.Field(TEXT("RoundsPerBattle"), P.RoundsPerBattle);
+		V.Field(TEXT("TroopBaseDamageRate"), P.TroopBaseDamageRate);
+		V.Field(TEXT("DefenseCoefficient"), P.DefenseCoefficient);
+		V.Field(TEXT("MainDamageScale"), P.MainDamageScale);
+		V.Field(TEXT("TroopBandEdges"), P.TroopBandEdges);
+		V.Field(TEXT("TroopBandCoefficients"), P.TroopBandCoefficients);
+		V.Field(TEXT("BaseDamageRollMin"), P.BaseDamageRollMin);
+		V.Field(TEXT("BaseDamageRollMax"), P.BaseDamageRollMax);
+		V.Field(TEXT("BaseDamageRollSteps"), P.BaseDamageRollSteps);
+		V.Field(TEXT("RogueAttackMultiplier"), P.RogueAttackMultiplier);
+		V.Field(TEXT("RogueDefenseMultiplier"), P.RogueDefenseMultiplier);
+		V.Field(TEXT("TileStackLimit"), P.TileStackLimit);
+		V.Field(TEXT("WoundedRatio"), P.WoundedRatio);
+		V.Field(TEXT("WoundedDecayPerRound"), P.WoundedDecayPerRound);
+		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
+		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);
+		V.Field(TEXT("AttributeScaleRate"), P.AttributeScaleRate);
+		V.Field(TEXT("AttributeScaleMin"), P.AttributeScaleMin);
+		V.Field(TEXT("AttributeScaleMax"), P.AttributeScaleMax);
+		V.Field(TEXT("ContestedScaleMin"), P.ContestedScaleMin);
+		V.Field(TEXT("ContestedScaleMax"), P.ContestedScaleMax);
+		V.Field(TEXT("HealBaseRatio"), P.HealBaseRatio);
+		V.Field(TEXT("MythicFormMultiplier"), P.MythicFormMultiplier);
+		V.Field(TEXT("RogueRampageRadius"), P.RogueRampageRadius);
+		V.Field(TEXT("WarPowerRatio"), P.WarPowerRatio);
+		V.Field(TEXT("bExecuteTheFallen"), P.bExecuteTheFallen);
+	}
+
+	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaxLoyalty"), P.MaxLoyalty);
+		V.Field(TEXT("CitizenPressureScale"), P.CitizenPressureScale);
+		V.Field(TEXT("CitizenPressureRange"), P.CitizenPressureRange);
+		V.Field(TEXT("MaxChangePerTurn"), P.MaxChangePerTurn);
+		V.Field(TEXT("GovernorLoyalty"), P.GovernorLoyalty);
+	}
+
+	void Visit(FAppealParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MountainAppeal"), P.MountainAppeal);
+		V.Field(TEXT("WoodsBonus"), P.WoodsBonus);
+		V.Field(TEXT("WaterBonus"), P.WaterBonus);
+		V.Field(TEXT("MountainNeighborBonus"), P.MountainNeighborBonus);
+		V.Field(TEXT("OasisBonus"), P.OasisBonus);
+		V.Field(TEXT("RiverOrLakeBonus"), P.RiverOrLakeBonus);
+		V.Field(TEXT("NaturalWonderBonus"), P.NaturalWonderBonus);
+		V.Field(TEXT("UnpleasantFeaturePenalty"), P.UnpleasantFeaturePenalty);
+		V.Field(TEXT("ExtractiveImprovementPenalty"), P.ExtractiveImprovementPenalty);
+		V.Field(TEXT("UglyDistrictPenalty"), P.UglyDistrictPenalty);
+		V.Field(TEXT("PleasantDistrictBonus"), P.PleasantDistrictBonus);
+	}
+
+	void Visit(FSerenityParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("bEffectsEnabled"), P.bEffectsEnabled);
+		V.Field(TEXT("RogueChancePerTurn"), P.RogueChancePerTurn);
+	}
+
+	void Visit(FTradeParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TradeUnlock"), P.TradeUnlock);
+		V.Field(TEXT("MaxRoutesPerCity"), P.MaxRoutesPerCity);
+		V.Field(TEXT("MinPopulationToSend"), P.MinPopulationToSend);
+		V.Field(TEXT("StayTurns"), P.StayTurns);
+		V.Field(TEXT("GoldPerTurn"), P.GoldPerTurn);
+		V.Field(TEXT("FaithPerTurn"), P.FaithPerTurn);
+		V.Field(TEXT("InternationalMultiplier"), P.InternationalMultiplier);
+		V.Field(TEXT("MaxTravelTurns"), P.MaxTravelTurns);
+		V.Field(TEXT("PenetrationPerTurn"), P.PenetrationPerTurn);
+		V.Field(TEXT("PenetrationTendency"), P.PenetrationTendency);
+	}
+
+	void Visit(FUnitActionParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ClearBaseYield"), P.ClearBaseYield);
+		V.Field(TEXT("ClearYieldPerEra"), P.ClearYieldPerEra);
+		V.Field(TEXT("RainforestFoodShare"), P.RainforestFoodShare);
+		V.Field(TEXT("MarshFoodScale"), P.MarshFoodScale);
+	}
+
+	void Visit(FAppeasementRollParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TierWeights"), P.TierWeights);
+	}
+
+	void Visit(FTreasureParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("SearchRadius"), P.SearchRadius);
+		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
+		V.Field(TEXT("GrottoFailDivinityLoss"), P.GrottoFailDivinityLoss);
+	}
+
+	void Visit(FWonderParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
+		V.Field(TEXT("BorderTilesOnComplete"), P.BorderTilesOnComplete);
+		V.Field(TEXT("LostRaceGoldShare"), P.LostRaceGoldShare);
+		V.Field(TEXT("StonehengeConversionTurns"), P.StonehengeConversionTurns);
+		V.Field(TEXT("OracleProjectCostMultiplier"), P.OracleProjectCostMultiplier);
+	}
+
+	void Visit(FProjectParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ConversionTurnsNeeded"), P.ConversionTurnsNeeded);
+	}
+
+	template <typename T>
+	T& Slot()
+	{
+		static T Value{};
+		return Value;
+	}
+
+	struct FSystemEntry
+	{
+		const TCHAR* Name;
+		TFunction<void(FXWParamVisitor&)> VisitSlot;
+		TFunction<void()> ResetSlot;
+	};
+
+	template <typename T>
+	FSystemEntry MakeEntry(const TCHAR* Name)
+	{
+		return { Name,
+			[](FXWParamVisitor& V) { Visit(Slot<T>(), V); },
+			[]() { Slot<T>() = T{}; } };
+	}
+
+	const TArray<FSystemEntry>& Systems()
+	{
+		static const TArray<FSystemEntry> List =
+		{
+			MakeEntry<FCityFoundingParams>(TEXT("CityFounding")),
+			MakeEntry<FDistrictParams>(TEXT("District")),
+			MakeEntry<FSpecialistParams>(TEXT("Specialist")),
+			MakeEntry<FMovementCostParams>(TEXT("Movement")),
+			MakeEntry<FPolicyParams>(TEXT("Policy")),
+			MakeEntry<FProgressParams>(TEXT("Progress")),
+			MakeEntry<FVisionParams>(TEXT("Vision")),
+			MakeEntry<FBorderParams>(TEXT("Border")),
+			MakeEntry<FCityGrowthParams>(TEXT("CityGrowth")),
+			MakeEntry<FCivBirthParams>(TEXT("CivBirth")),
+			MakeEntry<FCombatParams>(TEXT("Combat")),
+			MakeEntry<FLoyaltyParams>(TEXT("Loyalty")),
+			MakeEntry<FAppealParams>(TEXT("Appeal")),
+			MakeEntry<FSerenityParams>(TEXT("Serenity")),
+			MakeEntry<FTradeParams>(TEXT("Trade")),
+			MakeEntry<FUnitActionParams>(TEXT("UnitAction")),
+			MakeEntry<FAppeasementRollParams>(TEXT("AppeasementRoll")),
+			MakeEntry<FTreasureParams>(TEXT("Treasure")),
+			MakeEntry<FWonderParams>(TEXT("Wonder")),
+			MakeEntry<FProjectParams>(TEXT("Project")),
+		};
+		return List;
+	}
+
+	bool& ParamsLoaded() { static bool b = false; return b; }
+
+	/** 读表：按「System.Field」找行，填进对应结构 */
+	class FReadVisitor final : public FXWParamVisitor
+	{
+	public:
+		FReadVisitor(const FXWCsvTable& InTable, const TMap<FString, int32>& InRows, const TCHAR* InSystem,
+			TSet<FString>& InUsed, TArray<FString>& InErrors)
+			: Table(InTable), Rows(InRows), System(InSystem), Used(InUsed), Errors(InErrors)
+			, ValueColumn(InTable.FindColumn(TEXT("Value")))
+		{
+		}
+
+		virtual void Field(const TCHAR* Name, float& Value) override
+		{
+			const int32 Row = FindRow(Name);
+			if (Row != INDEX_NONE) { XWData::ParseFloat(Table, Row, ValueColumn, Value, Errors); }
+		}
+
+		virtual void Field(const TCHAR* Name, int32& Value) override
+		{
+			const int32 Row = FindRow(Name);
+			if (Row != INDEX_NONE) { XWData::ParseInt(Table, Row, ValueColumn, Value, Errors); }
+		}
+
+		virtual void Field(const TCHAR* Name, bool& Value) override
+		{
+			const int32 Row = FindRow(Name);
+			if (Row == INDEX_NONE) { return; }
+			const FString& Text = Table.Get(Row, ValueColumn);
+			if (Text == TEXT("是")) { Value = true; }
+			else if (Text == TEXT("否")) { Value = false; }
+			else { Errors.Add(FString::Printf(TEXT("%s 只能填 是 / 否，写的是「%s」"), *Table.Where(Row, TEXT("Value")), *Text)); }
+		}
+
+		virtual void Field(const TCHAR* Name, FName& Value) override
+		{
+			const int32 Row = FindRow(Name);
+			if (Row == INDEX_NONE) { return; }
+			const FString& Text = Table.Get(Row, ValueColumn);
+			if (Text.IsEmpty()) { Errors.Add(Table.Where(Row, TEXT("Value")) + TEXT(" 没填")); return; }
+			Value = FName(*Text);
+		}
+
+		virtual void FloatArray(const TCHAR* Name, float* Values, int32 Count) override
+		{
+			const int32 Row = FindRow(Name);
+			if (Row == INDEX_NONE) { return; }
+			TArray<FString> Items;
+			XWData::SplitList(Table.Get(Row, ValueColumn), Items);
+			if (Items.Num() != Count)
+			{
+				Errors.Add(FString::Printf(TEXT("%s 要 %d 个数（用 | 隔开），写了 %d 个"), *Table.Where(Row, TEXT("Value")), Count, Items.Num()));
+				return;
+			}
+			for (int32 Index = 0; Index < Count; ++Index)
+			{
+				if (!Items[Index].IsNumeric())
+				{
+					Errors.Add(FString::Printf(TEXT("%s 第 %d 个不是数「%s」"), *Table.Where(Row, TEXT("Value")), Index + 1, *Items[Index]));
+					return;
+				}
+				Values[Index] = FCString::Atof(*Items[Index]);
+			}
+		}
+
+	private:
+		int32 FindRow(const TCHAR* Name)
+		{
+			const FString Key = FString::Printf(TEXT("%s.%s"), System, Name);
+			const int32* Row = Rows.Find(Key);
+			if (!Row)
+			{
+				Errors.Add(FString::Printf(TEXT("%s 缺参数「%s」（System = %s，Field = %s）"), ParamFile, *Key, System, Name));
+				return INDEX_NONE;
+			}
+			Used.Add(Key);
+			return *Row;
+		}
+
+		const FXWCsvTable& Table;
+		const TMap<FString, int32>& Rows;
+		const TCHAR* System;
+		TSet<FString>& Used;
+		TArray<FString>& Errors;
+		int32 ValueColumn;
+	};
+
+	/** 读 `Params.csv`（2026-09-27 起数据驱动，ER-6-10D D-6；原来写在各结构的默认值里，靠 Git 兜底） */
+	void LoadParams(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("System"), TEXT("Field"), TEXT("Value"), TEXT("Note") };
+		FXWCsvTable T;
+		XWData::LoadCsv(ParamFile, Required, T, OutErrors);
+
+		const int32 SystemColumn = T.FindColumn(TEXT("System"));
+		const int32 FieldColumn = T.FindColumn(TEXT("Field"));
+		TMap<FString, int32> Rows;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString Key = T.Get(Row, SystemColumn) + TEXT(".") + T.Get(Row, FieldColumn);
+			if (Rows.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 重复「%s」"), *T.Where(Row), *Key)); continue; }
+			Rows.Add(Key, Row);
+		}
+
+		TSet<FString> Used;
+		for (const FSystemEntry& Entry : Systems())
+		{
+			Entry.ResetSlot();
+			FReadVisitor Reader(T, Rows, Entry.Name, Used, OutErrors);
+			Entry.VisitSlot(Reader);
+		}
+
+		for (const TPair<FString, int32>& Pair : Rows)
+		{
+			if (!Used.Contains(Pair.Key))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」（代码里没有这个参数）"), *T.Where(Pair.Value), *Pair.Key));
+			}
+		}
+		ParamsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GParamTable(TEXT("Params"), [](TArray<FString>& OutErrors) { LoadParams(OutErrors); });
+
+	void EnsureParams()
+	{
+		if (ParamsLoaded()) { return; }
+		TArray<FString> Errors;
+		LoadParams(Errors);
+		XWData::LogErrors(TEXT("Params"), Errors);
+	}
+}
+
+void XWParams::ForEachSystem(TFunctionRef<void(const TCHAR* System, TFunctionRef<void(FXWParamVisitor&)> Visit)> Callback)
+{
+	EnsureParams();
+	for (const FSystemEntry& Entry : Systems())
+	{
+		Callback(Entry.Name, [&Entry](FXWParamVisitor& V) { Entry.VisitSlot(V); });
+	}
+}
+
+#define XW_DEFINE_PARAMS(Type) 	template <> const Type& XWParams::Get<Type>() { EnsureParams(); return Slot<Type>(); }
+
+XW_DEFINE_PARAMS(FCityFoundingParams)
+XW_DEFINE_PARAMS(FDistrictParams)
+XW_DEFINE_PARAMS(FSpecialistParams)
+XW_DEFINE_PARAMS(FMovementCostParams)
+XW_DEFINE_PARAMS(FPolicyParams)
+XW_DEFINE_PARAMS(FProgressParams)
+XW_DEFINE_PARAMS(FVisionParams)
+XW_DEFINE_PARAMS(FBorderParams)
+XW_DEFINE_PARAMS(FCityGrowthParams)
+XW_DEFINE_PARAMS(FCivBirthParams)
+XW_DEFINE_PARAMS(FCombatParams)
+XW_DEFINE_PARAMS(FLoyaltyParams)
+XW_DEFINE_PARAMS(FAppealParams)
+XW_DEFINE_PARAMS(FSerenityParams)
+XW_DEFINE_PARAMS(FTradeParams)
+XW_DEFINE_PARAMS(FUnitActionParams)
+XW_DEFINE_PARAMS(FAppeasementRollParams)
+XW_DEFINE_PARAMS(FTreasureParams)
+XW_DEFINE_PARAMS(FWonderParams)
+XW_DEFINE_PARAMS(FProjectParams)

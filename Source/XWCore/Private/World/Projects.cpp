@@ -283,7 +283,7 @@ void TickProjects(FXWWorld& World)
 int32 GetConversionTurnsNeeded(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	// 巨石阵（9-c 重写）：文明6 送大预言家去传信仰，本作对应的就是皈依
-	return XWWonder::CivHas(World, Civ, TEXT("Stonehenge")) ? 3 : ConversionTurnsNeeded;
+	return XWWonder::CivHas(World, Civ, TEXT("Stonehenge")) ? World.WonderParams.StonehengeConversionTurns : World.ProjectParams.ConversionTurnsNeeded;
 }
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
@@ -291,7 +291,7 @@ float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProje
 	// 占星台（9-c 重写）：文明6 神谕让招募伟人便宜 25%，本作换成秘藏神谕便宜 25%
 	if (Def.Id == TEXT("HiddenOracle") && XWWonder::CivHas(World, Civ, TEXT("Oracle")))
 	{
-		return Def.CostAmount * 0.75f;
+		return Def.CostAmount * World.WonderParams.OracleProjectCostMultiplier;
 	}
 	return Def.CostAmount;
 }

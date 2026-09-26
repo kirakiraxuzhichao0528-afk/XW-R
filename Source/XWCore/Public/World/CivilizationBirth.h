@@ -70,6 +70,8 @@ class FXWWorld;
 /** ⏳ 文明生灭的可调参数 —— 全是占位数值 */
 struct FCivBirthParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 CivBirth 段（ER-6-10D D-6），这里只有字段与说明；「真开局」开关 bHumanEmergence 不是可调数值，默认值留在这里
+
 	// ⚠️⚠️ XY-7（2026-09-21）删掉了三个参数：
 	//    `ChancePerTurn`（每回合 4% 诞生）、`bAllowFaithlessCityBirth`（无信仰之城那条路）、
 	//    `MinDistanceFromExistingCity = 6`。
@@ -78,7 +80,7 @@ struct FCivBirthParams
 	//       （用户定照抄文明6）—— ⚠️ 原先两个参数管同一件事、值还不一样（6 与 4）。
 
 	/** ⭐ 关掉「开国者建城」这条路（⏳ 调试用）—— ⚠️ 关掉之后世界上不会再诞生任何文明 */
-	bool bAllowWildlandBirth = true;
+	bool bAllowWildlandBirth;
 
 	/**
 	 * ⭐⭐ 开国者在**呓语圈边缘往外几格**以内找城址（XY-7，用户定 4）。
@@ -91,7 +93,7 @@ struct FCivBirthParams
 	 *
 	 * ⚠️ 以**神的投影格**为中心，不以开国者为中心 —— ⭐ 城建在神的影子里。
 	 */
-	int32 FounderSearchExtraRings = 4;
+	int32 FounderSearchExtraRings;
 
 	/**
 	 * ⭐⭐ 城址打分的权重 —— **照抄文明6** `AiFavoredItems` 表的 `StandardSettlePlot`。
@@ -106,30 +108,30 @@ struct FCivBirthParams
 	struct FSiteWeights
 	{
 		// Total Yield（REGIONAL YIELD）—— 生产 2，其余 1（⚠️ 原表没有金币）
-		float RegionalProduction = 2.0f;
-		float RegionalFood = 1.0f;
-		float RegionalScience = 1.0f;
-		float RegionalCulture = 1.0f;
-		float RegionalFaith = 1.0f;
+		float RegionalProduction;
+		float RegionalFood;
+		float RegionalScience;
+		float RegionalCulture;
+		float RegionalFaith;
 
 		// Inner Ring Yield —— 食物 2、生产 2，其余 1
-		float InnerFood = 2.0f;
-		float InnerProduction = 2.0f;
-		float InnerScience = 1.0f;
-		float InnerCulture = 1.0f;
-		float InnerFaith = 1.0f;
+		float InnerFood;
+		float InnerProduction;
+		float InnerScience;
+		float InnerCulture;
+		float InnerFaith;
 
-		float FreshWater = 20.0f;
-		float Coastal = 12.0f;
-		float NewResource = 4.0f;
-		float AppeasementResource = 2.0f;   // ⭐ 安抚物（2026-09-21 从 `LuxuryResource` 改名）
-		float StrategicResource = 2.0f;  // ⭐ 本作的「神性载体材料」
-		float Ice = -3.0f;
+		float FreshWater;
+		float Coastal;
+		float NewResource;
+		float AppeasementResource;   // ⭐ 安抚物（2026-09-21 从 `LuxuryResource` 改名）
+		float StrategicResource;  // ⭐ 本作的「神性载体材料」
+		float Ice;
 
 		/** ⏳ 本作自定：「区域」= 半径 3（= 城市工作范围 37 格） */
-		int32 RegionalRadius = 3;
+		int32 RegionalRadius;
 		/** ⏳ 本作自定：「内环」= 半径 1（7 格） */
-		int32 InnerRadius = 1;
+		int32 InnerRadius;
 	};
 
 	FSiteWeights SiteWeights;
@@ -166,10 +168,10 @@ struct FCivBirthParams
 	// ⚠️ 20 那个数是 R33 换人口模型时随手定的，从来没按"文明长不长得出来"标定过；
 	//    ⭐ R33 当天就实测出 20 个人散在 2400 格上**凑不到一起**（0 文明 0 城），
 	//       当时是靠"单人建城"绕过去的，⚠️ 密度问题本身一直在。
-	int32 FirstTurnHumanCount = 50;
+	int32 FirstTurnHumanCount;
 
 	/** ⏳ 亚当那条占位途径 —— ⚠️ 莎布本体之后再设计（用户定） */
-	FName AdamPathway = TEXT("Path.Shub");
+	FName AdamPathway;
 };
 
 

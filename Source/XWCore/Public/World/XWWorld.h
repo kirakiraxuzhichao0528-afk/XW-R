@@ -37,6 +37,8 @@
 #include "World/Combat.h"
 #include "World/Items.h"
 #include "World/Treasure.h"
+#include "World/Wonders.h"
+#include "World/ProjectTypes.h"
 #include "World/Persona.h"
 #include "World/CivilizationBirth.h"
 #include "World/DivinityFlow.h"
@@ -707,6 +709,11 @@ public:
 
 	/** ⭐ 贸易的可调参数（M5.3） */
 	FTradeParams TradeParams;
+
+	/** 挖宝 · 构筑神迹 · 区域项目的可调参数（ER-6-10D D-6 从代码里的常数收拢） */
+	FTreasureParams TreasureParams;
+	FWonderParams WonderParams;
+	FProjectParams ProjectParams;
 
 	/** ⭐ 星空谱布局的可调参数（M6.1） */
 	FPantheonParams PantheonParams;

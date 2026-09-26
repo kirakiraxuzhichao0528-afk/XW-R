@@ -280,6 +280,8 @@ struct FCity
 /** 建城的规则参数 */
 struct FCityFoundingParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 CityFounding 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * ⭐⭐ 建城需要多少人站在同一格 —— **1**（用户 2026-09-20 定：「现在可以单人建城了」）。
 	 *
@@ -297,10 +299,10 @@ struct FCityFoundingParams
 	 *    ⭐ 它现在是独立的一条规则（一格最多站 3 个同文明的人），
 	 *    不再由建城人数推导。
 	 */
-	int32 RequiredFounders = 1;
+	int32 RequiredFounders;
 
 	/** 城市之间的最小间距 */
-	int32 MinDistanceBetweenCities = 4;
+	int32 MinDistanceBetweenCities;
 
 	/**
 	 * ⭐⭐ 建城时初始拥有的环数 —— **1**（用户 2026-09-20：「初始就只给一环」）。
@@ -319,10 +321,10 @@ struct FCityFoundingParams
 	 * ⚠️ 与 `WorkRadius = 3` 不是一回事：拥有 ≠ 可工作，
 	 *    ⭐ 城只能工作自己拥有的格子，往外扩是边界增长的事。
 	 */
-	int32 InitialOwnedRadius = 1;
+	int32 InitialOwnedRadius;
 
 	/** 工作范围的环数。3 环 = 37 格（含中心） */
-	int32 WorkRadius = 3;
+	int32 WorkRadius;
 
 	/**
 	 * 城市中心自带的住房。
@@ -335,13 +337,13 @@ struct FCityFoundingParams
 	 *
 	 * ⏳ 2026-09-20 改成单人建城之后，5 > 1 依然成立，⭐ 这个数不用动。
 	 */
-	float BaseHousing = 5.0f;
+	float BaseHousing;
 
 	/** 临淡水（河流/湖泊）的额外住房 —— 早期建城选址的头号考量 */
-	float FreshWaterHousingBonus = 3.0f;
+	float FreshWaterHousingBonus;
 
 	/** 临海的额外住房 */
-	float CoastalHousingBonus = 1.0f;
+	float CoastalHousingBonus;
 
 	/**
 	 * ⚠️ 占位：新城自带几件安抚物。
@@ -362,7 +364,7 @@ struct FCityFoundingParams
 	// ⏳ 🔗 真实来源是奢侈品资源（M3）+ 采集（M8.4-1），这里先把底数抬上去。
 	// ⚠️⚠️ **必须留出空格**：⭐ 一出生就把仓库装满的话，采集回来的一件都**卸不下**
 	//    （★ `XW.Resource.Gathering` 为此红过两次）。
-	int32 BaseAppeasementCount = 6;
+	int32 BaseAppeasementCount;
 
 	/**
 	 * ⭐⭐ **每座城**的基础储物格（2026-09-22 用户定）。
@@ -373,5 +375,5 @@ struct FCityFoundingParams
 	 * ⚠️⚠️ 2026-09-12 曾把「仓库容量」与「宫殿格子」拆成两个数，
 	 *    ⭐ 理由是采集队同时卸货会挤爆仓库 —— **采集已删，拆开的理由没了**。
 	 */
-	int32 BaseCityStorage = 20;
+	int32 BaseCityStorage;
 };

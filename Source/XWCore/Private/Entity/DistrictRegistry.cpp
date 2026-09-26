@@ -2,6 +2,7 @@
 
 #include "Entity/DistrictRegistry.h"
 
+#include "Core/XWParams.h"
 #include "World/Items.h"
 #include "World/XWWorld.h"
 
@@ -812,7 +813,8 @@ int32 FDistrictRegistry::GetSpecialistSlots(FDistrictHandle Handle) const
 	// ⚠️ 内容表里有一栋楼配了 2 个位（神迹圣所）——
 	//    ⭐ 那是本作独有的神迹建筑，不算破例；但**总数仍要封在 3**，
 	//       否则堆神迹建筑就能无限加专家，把文明6 的这条平衡抄漏了。
-	return FMath::Min(Slots, XWSpecialist::MaxSpecialistsPerDistrict);
+	// 注册表里拿不到世界，直接读表（`Params.csv` 的 Specialist 段）
+	return FMath::Min(Slots, XWParams::Get<FSpecialistParams>().MaxPerDistrict);
 }
 
 int32 FDistrictRegistry::GetFreeSpecialistSlots(FDistrictHandle Handle) const

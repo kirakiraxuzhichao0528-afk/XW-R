@@ -121,6 +121,8 @@ struct FUnitActionOutcome
 /** 单位动作的可调参数。⏳ 数值是占位的，形状照文明6 */
 struct FUnitActionParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 UnitAction 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * ⭐⭐ 一次性产出的**基数**与**每个时代的增量**。
 	 *
@@ -131,17 +133,17 @@ struct FUnitActionParams
 	 * ⏳ 具体数值是占位的：文明6 标准速度下雨林基数 50，
 	 *    ⚠️ 但那是它自己的生产力量级，直接搬过来不对，等平衡时再校。
 	 */
-	float ClearBaseYield = 20.0f;
-	float ClearYieldPerEra = 10.0f;
+	float ClearBaseYield;
+	float ClearYieldPerEra;
 
 	/**
 	 * ⭐ 雨林同时给食物与生产力（文明6 真行为），森林只给生产力。
 	 * ⚠️ 这里是雨林那份**食物**占基数的比例。
 	 */
-	float RainforestFoodShare = 0.5f;
+	float RainforestFoodShare;
 
 	/** ⭐ 排干沼泽只给食物 */
-	float MarshFoodScale = 1.0f;
+	float MarshFoodScale;
 };
 
 

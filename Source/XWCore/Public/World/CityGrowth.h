@@ -29,6 +29,8 @@ class FEntityRegistry;
 
 struct FCityGrowthParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 CityGrowth 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * 长到下一个人口所需的食物：`Base + PerPop × (人口−1)^指数`
 	 *
@@ -36,9 +38,9 @@ struct FCityGrowthParams
 	 *    而三人城的早期净食物只有 +1，等于 78 回合才长一个人，实测直接卡死。
 	 *    改成文明6 式的"基础 + 增量"，人口 3 时约 38 食物。
 	 */
-	float BaseFoodToGrow = 15.0f;
-	float FoodPerPopStep = 8.0f;
-	float FoodGrowthExponent = 1.5f;
+	float BaseFoodToGrow;
+	float FoodPerPopStep;
+	float FoodGrowthExponent;
 
 	/**
 	 * ⭐ 城市中心的保底食物。
@@ -55,10 +57,10 @@ struct FCityGrowthParams
 	 *    地块食物已在 FYieldTable 里整体加过一档，所以这里只需兜底
 	 *    沙漠/雪原这种真正的绝地，不必再替宜居地形补差价。
 	 */
-	float CityCenterFoodFloor = 3.0f;
+	float CityCenterFoodFloor;
 
 	/** 城市中心的保底生产力 —— 建在雪原上的城也不该什么都造不了 */
-	float CityCenterProductionFloor = 1.0f;
+	float CityCenterProductionFloor;
 
 	/**
 	 * ⭐⭐ 首都的**宫殿**产出（照文明6）。
@@ -78,17 +80,17 @@ struct FCityGrowthParams
 	 *     住房 − 人口 == 0   →   25%
 	 *     住房 <  人口       →    0%
 	 */
-	float GrowthAtOneHeadroom = 0.5f;
-	float GrowthAtHousingCap  = 0.25f;
+	float GrowthAtOneHeadroom;
+	float GrowthAtHousingCap;
 
 	/**
 	 * 到达住房上限时是否仍以 GrowthAtHousingCap 的速度爬。
 	 * ⚠️ true = 文明6 的行为（还能爬）；false = 完全停滞。
 	 */
-	bool bHardStopAtHousing = true;
+	bool bHardStopAtHousing;
 
 	/** 每个市民每回合消耗多少食物 */
-	float FoodPerCitizen = 2.0f;
+	float FoodPerCitizen;
 };
 
 

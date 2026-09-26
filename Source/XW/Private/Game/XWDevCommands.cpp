@@ -610,7 +610,7 @@ namespace
 			const FPerson* Explorer = World.GetEntities().FindPerson(Site.Explorer);
 			XW_DEV_LOG(TEXT("  #%d 第 %d 格 %s｜图在 %s｜探查 %s %d / %d"), Index, Site.Tile,
 				GetTreasureKindName(Site.Kind), Holder ? *Holder->Name : TEXT("城外"),
-				Explorer ? *Explorer->Name : TEXT("无人"), Site.ExploreTurns, XWTreasure::ExploreTurnsNeeded);
+				Explorer ? *Explorer->Name : TEXT("无人"), Site.ExploreTurns, World.TreasureParams.ExploreTurnsNeeded);
 		}
 	}
 
@@ -636,7 +636,7 @@ namespace
 		const EExploreResult Result = XWTreasure::StartExplore(World, Who, Site.Map);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("开始探查：%s（站满 %d 回合结算，XW.Turn.Step 推进）"),
-			XWTreasure::GetExploreResultName(Result), XWTreasure::ExploreTurnsNeeded);
+			XWTreasure::GetExploreResultName(Result), World.TreasureParams.ExploreTurnsNeeded);
 	}
 
 	// --- XW.Unit.Actions / Act（ER-6-8 6-c）------------------------------------------

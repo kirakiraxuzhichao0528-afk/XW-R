@@ -32,9 +32,11 @@ inline constexpr float XW_ImpassableCost = -1.0f;
  */
 struct FMovementCostParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Movement 段（ER-6-10D D-6），这里只有字段与说明；能否下水 / 飞行 / 涉水是按人算的开关，默认值留在这里
+
 	// --- 起伏定基础消耗 ---
-	float FlatCost = 1.0f;
-	float HillsCost = 2.0f;
+	float FlatCost;
+	float HillsCost;
 	/** 山脉不可通行 */
 
 	// --- 地貌 ---
@@ -49,9 +51,9 @@ struct FMovementCostParams
 	//      要靠「至少能走一格」那条兜底规则才过得去（见 FXWWorld::MovePersonTo）。
 	//
 	// ⚠️ 名字从 XxxExtraCost 改成 XxxCost：现在是**绝对消耗**不是增量。
-	float ForestCost = 2.0f;
-	float RainforestCost = 2.0f;
-	float MarshCost = 2.0f;
+	float ForestCost;
+	float RainforestCost;
+	float MarshCost;
 	/**
 	 * ⭐⭐ 渡河的额外消耗（2026-09-11 定，文明6 真值）。
 	 *
@@ -62,7 +64,7 @@ struct FMovementCostParams
 	 *
 	 * ⭐ 有路就不走这一条，走 `RoadRiverCrossingCost`（见下）。
 	 */
-	float RiverCrossingExtraCost = 2.0f;
+	float RiverCrossingExtraCost;
 
 	/**
 	 * ⭐ 有道路的格子的通行消耗（M5.3）。
@@ -76,7 +78,7 @@ struct FMovementCostParams
 	 *    `FXWWorld::GetMovementParamsFor` 按这个人的文明时代填 ——
 	 *    ⭐ 默认值是**古代道路**，不再是一上来就给现代路面。
 	 */
-	float RoadCost = 1.0f;
+	float RoadCost;
 
 	/**
 	 * ⭐⭐ **沿路渡河**的总消耗 —— 桥（2026-09-11，文明6 真数据）。
@@ -90,7 +92,7 @@ struct FMovementCostParams
 	 *    ⚠️ 单格消耗从 1 降到 0.75 再到 0.5，在移动力只有 2 的尺度上几乎看不出来；
 	 *    ⭐⭐ 而**桥把渡河从 3 降到 1**，是实打实的地形解锁。
 	 */
-	float RoadRiverCrossingCost = 3.0f;
+	float RoadRiverCrossingCost;
 
 	/**
 	 * 水域是否可通行。
@@ -126,7 +128,7 @@ struct FMovementCostParams
 	 *    —— 商人古典再下水（H-140）。
 	 */
 	bool bCoastalWading = false;
-	int32 WadingMaxLandDistance = 3;
+	int32 WadingMaxLandDistance;
 };
 
 

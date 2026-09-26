@@ -59,14 +59,16 @@ XWCORE_API const TCHAR* GetIntelLayerName(EIntelLayer Layer);
 /** 视野参数 */
 struct FVisionParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Vision 段（ER-6-10D D-6），这里只有字段与说明
+
 	/** 基础视野半径 */
-	int32 BaseSightRadius = 2;
+	int32 BaseSightRadius;
 
 	/** 站在丘陵上的加成 */
-	int32 HillsSightBonus = 1;
+	int32 HillsSightBonus;
 
 	/** 站在山脉上的加成（虽然目前进不去山，留着给将来的飞行/神术单位） */
-	int32 MountainSightBonus = 2;
+	int32 MountainSightBonus;
 
 	/**
 	 * ⏳ 尚未实现：视线遮挡。

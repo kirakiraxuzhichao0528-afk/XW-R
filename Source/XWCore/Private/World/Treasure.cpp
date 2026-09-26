@@ -78,7 +78,7 @@ namespace
 			const int32 Tile = Queue[Head];
 			const int32 D = Depth[Tile];
 			if (Tile != Center && !Taken.Contains(Tile)) { Out.Add(Tile); }
-			if (D >= SearchRadius) { continue; }
+			if (D >= World.TreasureParams.SearchRadius) { continue; }
 
 			Neighbors.Reset();
 			Grid.GetNeighbors(Tile, Neighbors);
@@ -166,8 +166,8 @@ namespace
 			}
 			else
 			{
-				// 没过：掉 10 神性，全部进伤兵池（回城能捞回来）
-				const float Lost = FMath::Min(GrottoFailDivinityLoss, FMath::Max(0.0f, Person->GetHeldDivinity()));
+				// 没过：掉 GrottoFailDivinityLoss 神性，全部进伤兵池（回城能捞回来）
+				const float Lost = FMath::Min(World.TreasureParams.GrottoFailDivinityLoss, FMath::Max(0.0f, Person->GetHeldDivinity()));
 				Person->BoundReason = FMath::Max(0.0f, Person->BoundReason - Lost);
 				Person->WoundedTroops += Lost;
 				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
@@ -217,7 +217,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	if (Candidates.Num() == 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」%d 格内没有走得到的陆地，秘藏神谕出不来"),
-			*City->Name, SearchRadius);
+			*City->Name, World.TreasureParams.SearchRadius);
 		return FItemHandle();
 	}
 
@@ -304,7 +304,7 @@ void TickExplore(FXWWorld& World)
 			continue;
 		}
 
-		if (++Site.ExploreTurns < ExploreTurnsNeeded) { ++Index; continue; }
+		if (++Site.ExploreTurns < World.TreasureParams.ExploreTurnsNeeded) { ++Index; continue; }
 
 		Resolve(World, Index);
 	}

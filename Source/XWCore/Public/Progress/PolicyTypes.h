@@ -293,9 +293,11 @@ struct FCivilizationPolicies
 /** 政策系统的可调参数 */
 struct FPolicyParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Policy 段（ER-6-10D D-6），这里只有字段与说明
+
 	/** 换一次卡的基础花费（金币）。⏳ 占位数值 */
-	float SwapCostBase = 20.0f;
+	float SwapCostBase;
 
 	/** 每往前一个时代，换卡就贵一档 */
-	float SwapCostPerEra = 10.0f;
+	float SwapCostPerEra;
 };

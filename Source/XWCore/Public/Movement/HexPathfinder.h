@@ -45,8 +45,8 @@ struct FPathRequest
 	int32 StartTile = INDEX_NONE;
 	int32 GoalTile = INDEX_NONE;
 
-	/** 移动消耗的可调参数 */
-	FMovementCostParams CostParams;
+	/** 移动消耗的可调参数（⚠️ 默认全 0，调用方要填：一般是 `World.GetMovementParamsFor`） */
+	FMovementCostParams CostParams{};
 
 	/**
 	 * 搜索的消耗上界。

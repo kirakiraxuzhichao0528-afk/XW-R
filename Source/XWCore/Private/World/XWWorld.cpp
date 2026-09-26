@@ -2,6 +2,8 @@
 
 #include "World/XWWorld.h"
 
+#include "Core/XWParams.h"
+
 #include "Algo/StableSort.h"
 
 #include "Entity/PersonTemplate.h"
@@ -27,6 +29,28 @@
 
 FXWWorld::FXWWorld()
 {
+	// 规则数值从 `Params.csv` 拷一份（ER-6-10D D-6）；之后测试 / 命令改的是世界自己这一份
+	MovementParams = XWParams::Get<FMovementCostParams>();
+	VisionParams = XWParams::Get<FVisionParams>();
+	CityParams = XWParams::Get<FCityFoundingParams>();
+	BorderParams = XWParams::Get<FBorderParams>();
+	GrowthParams = XWParams::Get<FCityGrowthParams>();
+	DistrictParams = XWParams::Get<FDistrictParams>();
+	UnitActionParams = XWParams::Get<FUnitActionParams>();
+	ProgressParams = XWParams::Get<FProgressParams>();
+	PolicyParams = XWParams::Get<FPolicyParams>();
+	AppeasementRollParams = XWParams::Get<FAppeasementRollParams>();
+	TradeParams = XWParams::Get<FTradeParams>();
+	TreasureParams = XWParams::Get<FTreasureParams>();
+	WonderParams = XWParams::Get<FWonderParams>();
+	ProjectParams = XWParams::Get<FProjectParams>();
+	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
+	AppealParams = XWParams::Get<FAppealParams>();
+	SerenityParams = XWParams::Get<FSerenityParams>();
+	SpecialistParams = XWParams::Get<FSpecialistParams>();
+	CivBirthParams = XWParams::Get<FCivBirthParams>();
+	CombatParams = XWParams::Get<FCombatParams>();
+
 	BindTurnHooks();
 }
 

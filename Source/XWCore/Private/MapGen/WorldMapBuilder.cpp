@@ -4,6 +4,7 @@
 
 #include "MapGen/MapGenContext.h"
 #include "Movement/MovementRules.h"
+#include "Core/XWParams.h"
 
 namespace XWWorldMapBuilder
 {
@@ -219,5 +220,5 @@ FWorldGenValidation FWorldGenResult::ValidateForNewGame(const FMovementCostParam
 
 FWorldGenValidation FWorldGenResult::ValidateForNewGame() const
 {
-	return ValidateForNewGame(FMovementCostParams());
+	return ValidateForNewGame(XWParams::Get<FMovementCostParams>());
 }

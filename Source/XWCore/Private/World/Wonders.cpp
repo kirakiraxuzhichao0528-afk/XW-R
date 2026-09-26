@@ -166,7 +166,7 @@ namespace
 		FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || Invested <= 0.0f) { return; }
 
-		float ToGold = Invested * 0.5f;
+		float ToGold = Invested * World.WonderParams.LostRaceGoldShare;
 		float ToNext = Invested - ToGold;
 		if (City->ProductionQueue.IsValidIndex(NextIndex))
 		{
@@ -212,7 +212,7 @@ namespace
 
 		// 扩边：多占 2 格（与文化扩边同一个挑格规则）
 		int32 Claimed = 0;
-		for (int32 Index = 0; Index < BorderTilesOnComplete; ++Index)
+		for (int32 Index = 0; Index < World.WonderParams.BorderTilesOnComplete; ++Index)
 		{
 			const int32 Next = XWBorders::FindNextCultureTile(World, CityHandle);
 			if (Next == INDEX_NONE || !World.GetCities().ClaimTile(CityHandle, Next)) { break; }
@@ -242,7 +242,7 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 	if (Map.FindConstructedWonder(Id) != INDEX_NONE) { return EWonderResult::AlreadyBuilt; }
 
 	if (!World.GetGrid().IsValidIndex(Tile)) { return EWonderResult::TileOccupied; }
-	if (World.GetGrid().GetDistance(City->CenterTile, Tile) > MaxDistanceFromCenter) { return EWonderResult::TooFarFromCenter; }
+	if (World.GetGrid().GetDistance(City->CenterTile, Tile) > World.WonderParams.MaxDistanceFromCenter) { return EWonderResult::TooFarFromCenter; }
 	if (World.GetCities().GetTileOwner(Tile) != CityHandle) { return EWonderResult::NotOwnedByCity; }
 
 	const FTile& T = Map.GetTile(Tile);

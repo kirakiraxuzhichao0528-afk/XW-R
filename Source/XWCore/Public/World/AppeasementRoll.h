@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "World/AppeasementTypes.h"
 #include "World/ItemTypes.h"
+#include "Core/XWParams.h"
 
 struct FRandomStream;
 
@@ -35,6 +36,8 @@ struct FRandomStream;
 /** 掷点的可调参数。⏳ 全是占位数值 */
 struct FAppeasementRollParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 AppeasementRoll 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * 各品级的相对权重（从普通到神话）。
 	 *
@@ -47,15 +50,7 @@ struct FAppeasementRollParams
 	 *   ⭐ 教训：**稀有度不能只看百分比，要看"一局会掷几次"**。
 	 *      0.15% 在一个掷几万次的游戏里很常见，在一个掷一百次的游戏里等于没有。
 	 */
-	float TierWeights[(int32)EAppeasementTier::Num] =
-	{
-		100.0f,   // 普通
-		60.0f,    // 优秀
-		32.0f,    // 无暇
-		14.0f,    // 完美
-		6.0f,     // 传说
-		3.0f      // 神话  —— 约 1.4%，配上富矿的倍率能到 2~3 件/局
-	};
+	float TierWeights[(int32)EAppeasementTier::Num];
 
 	// ⚠️⚠️ 2026-09-22：`BaseEffect` 与 `AffixMultiplier` **删除**。
 	//
@@ -86,7 +81,7 @@ namespace XWAppeasement
 	 *    调用方必须扣，否则守恒立刻就破。
 	 */
 	XWCORE_API FItemInstance Roll(FName SourceId, FRandomStream& Stream,
-		const FAppeasementRollParams& Params = FAppeasementRollParams());
+		const FAppeasementRollParams& Params = XWParams::Get<FAppeasementRollParams>());
 
 	/**
 	 * 按指定品级造一件（挖宝用：品级由探查判定定，不掷）。

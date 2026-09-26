@@ -1,0 +1,140 @@
+﻿# 规则数值参数（一行一个）。规则见 docs/基地/1-规格/ 各系统那一份；System · Field 对应代码里的参数结构与字段，不能改名；Value：数字照写，开关填 是 / 否，一组数用 | 隔开；Note 只给人看。缺行、多行、写错都会在开局前拦下
+System,Field,Value,Note
+CityFounding,RequiredFounders,1,建城需要多少人站在同一格 —— 1（用户 2026-09-20 定：「现在可以单人建城了」）
+CityFounding,MinDistanceBetweenCities,4,城市之间的最小间距
+CityFounding,InitialOwnedRadius,1,建城时初始拥有的环数 —— 1（用户 2026-09-20：「初始就只给一环」）
+CityFounding,WorkRadius,3,工作范围的环数。3 环 = 37 格（含中心）
+CityFounding,BaseHousing,5,城市中心自带的住房
+CityFounding,FreshWaterHousingBonus,3,临淡水（河流/湖泊）的额外住房 —— 早期建城选址的头号考量
+CityFounding,CoastalHousingBonus,1,临海的额外住房
+CityFounding,BaseAppeasementCount,6,占位：新城自带几件安抚物
+CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
+District,PopulationPerDistrict,3,每多少人口允许一个区域
+District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
+Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
+Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
+Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
+Movement,FlatCost,1,平地的通行消耗
+Movement,HillsCost,2,丘陵的通行消耗
+Movement,ForestCost,2,森林的通行消耗
+Movement,RainforestCost,2,雨林的通行消耗
+Movement,MarshCost,2,沼泽的通行消耗
+Movement,RiverCrossingExtraCost,2,渡河的额外消耗（2026-09-11 定，文明6 真值）
+Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
+Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
+Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
+Policy,SwapCostBase,20,换一次卡的基础花费（金币，占位）
+Policy,SwapCostPerEra,10,每往前一个时代，换卡就贵一档
+Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
+Progress,EraCostModifier,0.2,世界时代的价格修正（文明6 真规则，2026-09-11 查证）
+Vision,BaseSightRadius,2,基础视野半径
+Vision,HillsSightBonus,1,站在丘陵上的加成
+Vision,MountainSightBonus,2,站在山脉上的加成（虽然目前进不去山，留着给将来的飞行/神术单位）
+Border,CultureBase,10,文化扩边所需文化 = Base + 系数 × n^指数（文明6：10 + 6 × n^1.3）
+Border,CultureCoefficient,6,文化扩边公式的系数
+Border,CultureExponent,1.3,文化扩边公式的指数
+Border,CultureMaxRadius,5,文明6 是 5 环。本作工作范围只有 3 环，第 4、5 环目前只是领土
+Border,GoldBaseRing2,50,第二环的基础价
+Border,GoldBaseRing3,75,第三环的基础价 —— 越远越贵，不是一个价
+Border,GoldProgressScale,4,进度系数。文明6 是 4，即满进度时涨到五倍
+Border,PurchaseMaxRadius,3,购买只到 3 环，比文化的 5 环近
+CityGrowth,BaseFoodToGrow,15,长到下一个人口所需的食物：Base + PerPop × (人口−1)^指数
+CityGrowth,FoodPerPopStep,8,增长公式里每多一个人口加的食物
+CityGrowth,FoodGrowthExponent,1.5,增长公式的指数
+CityGrowth,CityCenterFoodFloor,3,城市中心的保底食物
+CityGrowth,CityCenterProductionFloor,1,城市中心的保底生产力 —— 建在雪原上的城也不该什么都造不了
+CityGrowth,GrowthAtOneHeadroom,0.5,住房只剩 1 格时的增长速度（文明6 住房阶梯）
+CityGrowth,GrowthAtHousingCap,0.25,住房满了时的增长速度（文明6 住房阶梯）
+CityGrowth,bHardStopAtHousing,是,住房满了是否完全停止增长（否 = 按 GrowthAtHousingCap 的速度继续爬）
+CityGrowth,FoodPerCitizen,2,每个市民每回合消耗多少食物
+CivBirth,bAllowWildlandBirth,是,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
+CivBirth,FounderSearchExtraRings,4,开国者在呓语圈边缘往外几格以内找城址（XY-7，用户定 4）
+CivBirth,SiteWeights.RegionalProduction,2,城址评分：区域内（半径 RegionalRadius）生产力的权重
+CivBirth,SiteWeights.RegionalFood,1,城址评分：区域内食物的权重
+CivBirth,SiteWeights.RegionalScience,1,城址评分：区域内科技的权重
+CivBirth,SiteWeights.RegionalCulture,1,城址评分：区域内文化的权重
+CivBirth,SiteWeights.RegionalFaith,1,城址评分：区域内信仰的权重
+CivBirth,SiteWeights.InnerFood,2,城址评分：内环（半径 InnerRadius）食物的权重
+CivBirth,SiteWeights.InnerProduction,2,城址评分：内环生产力的权重
+CivBirth,SiteWeights.InnerScience,1,城址评分：内环科技的权重
+CivBirth,SiteWeights.InnerCulture,1,城址评分：内环文化的权重
+CivBirth,SiteWeights.InnerFaith,1,城址评分：内环信仰的权重
+CivBirth,SiteWeights.FreshWater,20,城址评分：临淡水加分
+CivBirth,SiteWeights.Coastal,12,城址评分：临海加分
+CivBirth,SiteWeights.NewResource,4,城址评分：每种新资源加分
+CivBirth,SiteWeights.AppeasementResource,2,城址评分：安抚物资源加分
+CivBirth,SiteWeights.StrategicResource,2,城址评分：战略资源加分
+CivBirth,SiteWeights.Ice,-3,城址评分：每格冰扣分
+CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = 城市工作范围 37 格）
+CivBirth,SiteWeights.InnerRadius,1,城址评分的「内环」半径（1 = 7 格）
+CivBirth,FirstTurnHumanCount,50,亚当只在第一回合投放这么多人（用户 2026-09-20 定）
+CivBirth,AdamPathway,Path.Shub,亚当那条占位途径 —— 莎布本体之后再设计（用户定）
+Combat,CityDefenseMultiplier,1.5,守城方的防御乘多少（占位）
+Combat,RoundsPerBattle,8,固定回合数 —— L5-2 定的「时长：固定回合数」
+Combat,TroopBaseDamageRate,0.0211,兵力基础伤害的系数 —— 「只要有兵，我就有伤害」
+Combat,DefenseCoefficient,0.05,防守系数 k（占位）—— 耐力 10 减伤 33%、耐力 35 减伤 64%
+Combat,MainDamageScale,0.15,主伤害的全局标定系数（占位）
+Combat,TroopBandEdges,100 | 300 | 600 | 1000 | 1500,兵力区间系数的分档边界 —— 就是神性阶梯
+Combat,TroopBandCoefficients,0.1 | 0.058 | 0.041 | 0.032 | 0.026 | 0.022,各档的系数（占位）
+Combat,BaseDamageRollMin,0.3,属性基础伤害随机档的下限（率土实测 0.30 ~ 0.39）
+Combat,BaseDamageRollMax,0.39,属性基础伤害随机档的上限
+Combat,BaseDamageRollSteps,10,属性基础伤害随机分几档
+Combat,RogueAttackMultiplier,1.5,失控的人攻击乘多少
+Combat,RogueDefenseMultiplier,0.5,失控的人防御乘多少
+Combat,TileStackLimit,3,一格最多站几个同文明的人
+Combat,WoundedRatio,0.92,掉的血里有多少还捞得回来（用户 2026-09-19 定：92%）
+Combat,WoundedDecayPerRound,0.87,伤兵池每个战斗回合末乘这个数（率土实测 ≈ 0.87）
+Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
+Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0
+Combat,AttributeScaleRate,0.02,每高出基准 1 点，效果 +2%
+Combat,AttributeScaleMin,0.5,无对抗类效果的属性缩放下限
+Combat,AttributeScaleMax,3,无对抗类效果的属性缩放上限
+Combat,ContestedScaleMin,0.25,有对抗类效果的属性缩放下限
+Combat,ContestedScaleMax,2,有对抗类效果的属性缩放上限
+Combat,HealBaseRatio,0.1,恢复量 = 恢复率 × 施法者当前兵力 × 本系数 × 智力缩放
+Combat,MythicFormMultiplier,1.5,神话形态的战力乘多少
+Combat,RogueRampageRadius,1,打多远（占位：相邻一圈）
+Combat,WarPowerRatio,1.5,战力比到多少才动手（占位）
+Combat,bExecuteTheFallen,是,打赢之后是否补刀倒下的人（用户定：目前是这样，后面 LLM 驱动）
+Loyalty,MaxLoyalty,100,忠诚度上限
+Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数
+Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）
+Loyalty,MaxChangePerTurn,5,每回合最多变动多少 —— 防止一回合从满到零
+Loyalty,GovernorLoyalty,8,有城主时每回合忠诚 +多少（文明6：有总督 +8）
+Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
+Appeal,WoodsBonus,1,每个相邻的树林
+Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
+Appeal,MountainNeighborBonus,1,每个相邻的山脉
+Appeal,OasisBonus,1,每个相邻的绿洲
+Appeal,RiverOrLakeBonus,1,单元格位于河流或湖泊上 —— 只算一次
+Appeal,NaturalWonderBonus,2,每个相邻的自然奇观（本作的神迹）
+Appeal,UnpleasantFeaturePenalty,-1,每个相邻的雨林 / 沼泽 / 泛滥平原
+Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
+Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
+Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
+Serenity,bEffectsEnabled,否,安宁度七档的奖惩是否生效
+Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
+Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
+Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
+Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由
+Trade,StayTurns,10,在目的城停留几回合
+Trade,GoldPerTurn,3,商人停留期间每回合给起点城的金币
+Trade,FaithPerTurn,1,商人停留期间每回合给起点城的信仰
+Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —— 照文明6，国际更赚
+Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工人同一个坑
+Trade,PenetrationPerTurn,1.5,信仰渗透每回合削多少对方城市的忠诚度
+Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
+UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
+UnitAction,ClearYieldPerEra,10,砍伐 / 清除地貌的一次性产出每个时代加多少
+UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
+UnitAction,MarshFoodScale,1,排干沼泽只给食物
+AppeasementRoll,TierWeights,100 | 60 | 32 | 14 | 6 | 3,各品级的相对权重（从普通到神话）
+Treasure,SearchRadius,12,藏宝点离挂项目那座城最远几格（远古限制，以后放开到全世界）
+Treasure,ExploreTurnsNeeded,2,探查要站满几回合
+Treasure,GrottoFailDivinityLoss,10,浅窟判定没过掉多少神性（全部进伤兵池）
+Wonder,MaxDistanceFromCenter,3,市中心几格内能放
+Wonder,BorderTilesOnComplete,2,建成后本城城界多占几格
+Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
+Wonder,StonehengeConversionTurns,3,巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded）
+Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神谕的价格乘数（便宜 25%）
+Project,ConversionTurnsNeeded,6,皈依要当满几回合专家（核定表 B2：6 回合；有巨石阵见 FWonderParams）

@@ -68,15 +68,17 @@ class FXWWorld;
  */
 struct FSerenityParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Serenity 段（ER-6-10D D-6），这里只有字段与说明
+
 	/** ⚠️ 默认 **false** —— 见上。⭐ 打开后七档的奖惩才真的生效 */
-	bool bEffectsEnabled = false;
+	bool bEffectsEnabled;
 
 	/**
 	 * ⭐ 骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控。
 	 * ⚠️ 文明6 那边是"偶尔刷出叛军单位"，⭐ 本作不另造单位 ——
 	 *    用户 2026-09-21 定：**叛军就是失控者**。
 	 */
-	float RogueChancePerTurn = 0.1f;
+	float RogueChancePerTurn;
 };
 
 

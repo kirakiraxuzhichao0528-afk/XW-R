@@ -208,11 +208,13 @@ struct FProgressNode
 /** 进步系统的规则参数 */
 struct FProgressParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Progress 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * 达成尤里卡/鼓舞后花费打几折。
 	 * ⚠️ 文明6 是 −40%，即 0.6。
 	 */
-	float BoostDiscount = 0.6f;
+	float BoostDiscount;
 
 	/**
 	 * ⭐⭐ **世界时代**的价格修正（文明6 真规则，2026-09-11 查证）。
@@ -223,7 +225,7 @@ struct FProgressParams
 	 * ⚠️ 这一条是「落后的追得快、领先的越往前越吃力」——
 	 *    ⭐ 没有它，先跑起来的文明会一路拉开，长跑里再也没有悬念。
 	 */
-	float EraCostModifier = 0.2f;
+	float EraCostModifier;
 
 
 };

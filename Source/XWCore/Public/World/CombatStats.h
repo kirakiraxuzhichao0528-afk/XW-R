@@ -96,18 +96,20 @@ struct FCombatStats
 /** ⏳ 战斗与维护费的可调参数 —— 全是占位数值 */
 struct FCombatParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Combat 段（ER-6-10D D-6），这里只有字段与说明
+
 	// ⚠️ 按序列查表的战斗数值**不在这里** —— ⭐ 攻防速读四维，
 	//    血上限、维护费、响动在 `Entity/SequenceTable.h`。
 
 	// --- ⭐ 城市防御加值（L5-2：取消地形修正，保留城市修正）-------------
 
 	/** ⏳ 守城方的防御乘多少（占位） */
-	float CityDefenseMultiplier = 1.5f;
+	float CityDefenseMultiplier;
 
 	// --- ⏳ 演算（占位：你打我一下我打你一下）---------------------------
 
 	/** ⚠️ 固定回合数 —— ⭐ L5-2 定的「时长：固定回合数」 */
-	int32 RoundsPerBattle = 8;
+	int32 RoundsPerBattle;
 
 	// --- ⭐⭐ 伤害公式（2026-09-19 阶段 4：照搬率土之滨的**闭式版**）--------
 	//
@@ -147,10 +149,10 @@ struct FCombatParams
 	 * 属性基础伤害  = 力量 × 随机(0.30~0.39)   ⭐ 与兵力无关（0 兵也打得出）
 	 * ```
 	 */
-	float TroopBaseDamageRate = 0.0211f;
+	float TroopBaseDamageRate;
 
 	/** ⏳ 防守系数 k（占位）—— ⭐ 耐力 10 减伤 33%、耐力 35 减伤 64% */
-	float DefenseCoefficient = 0.05f;
+	float DefenseCoefficient;
 
 	/**
 	 * ⭐⭐ 主伤害的**全局标定系数**（⏳ 占位 0.15）。
@@ -173,7 +175,7 @@ struct FCombatParams
 	 *    ⭐⭐ 高兵力单位会**相对更耐打** —— 因为主伤害 ∝ √兵力 而血 ∝ 兵力，
 	 *       ⭐ 那正是设计要的「绝对碾压」，不是标定失误。
 	 */
-	float MainDamageScale = 0.15f;
+	float MainDamageScale;
 
 	/**
 	 * ⭐⭐ 兵力区间系数的**分档边界** —— ⚠️ **就是神性阶梯**。
@@ -181,7 +183,7 @@ struct FCombatParams
 	 * ⭐ 一张尺子两个用途：⚠️ 不要再造第二套边界，
 	 *    否则调阶梯时这边会悄悄错开。
 	 */
-	float TroopBandEdges[5] = { 100.0f, 300.0f, 600.0f, 1000.0f, 1500.0f };
+	float TroopBandEdges[5];
 
 	/**
 	 * ⏳ 各档的系数（占位）。
@@ -189,14 +191,7 @@ struct FCombatParams
 	 * ⭐ 率土用分档把 `兵力 × 系数` 压成 `∝ √兵力`（实测：伤害 ∝ 兵力^0.5，
 	 *    故战斗力 ∝ 兵力^1.5）—— ⚠️ 所以这一列是**递减**的，别写成递增。
 	 */
-	float TroopBandCoefficients[6] = {
-		0.100f,   // <100
-		0.058f,   // 100~300
-		0.041f,   // 300~600
-		0.032f,   // 600~1000
-		0.026f,   // 1000~1500
-		0.022f    // ≥1500
-	};
+	float TroopBandCoefficients[6];
 
 	/**
 	 * ⭐⭐ 属性基础伤害的随机档（率土实测：**0.30 ~ 0.39，十档**）。
@@ -207,9 +202,9 @@ struct FCombatParams
 	 * ⚠️⚠️ 掷这个数**必须走世界随机流**（🔗 H-48）——
 	 *    ⭐ 见 `XWCombat::RollBaseDamage`，别在别处自己掷。
 	 */
-	float BaseDamageRollMin = 0.30f;
-	float BaseDamageRollMax = 0.39f;
-	int32 BaseDamageRollSteps = 10;
+	float BaseDamageRollMin;
+	float BaseDamageRollMax;
+	int32 BaseDamageRollSteps;
 
 	// --- ⭐⭐ 失控者（系统 B，2026-09-06 用户定）-------------------------
 	//
@@ -219,8 +214,8 @@ struct FCombatParams
 	//      ⭐ 失控不是"变弱"，是变成一头**更危险、更脆**的东西 ——
 	//         ⏳ 而「无差别攻击附近的人」那一半是**行为**，在 M7.3。
 
-	float RogueAttackMultiplier = 1.5f;
-	float RogueDefenseMultiplier = 0.5f;
+	float RogueAttackMultiplier;
+	float RogueDefenseMultiplier;
 
 	// --- ⭐⭐ 队伍与 1UPT（L5-2，M7.2）---------------------------------
 
@@ -241,7 +236,7 @@ struct FCombatParams
 	 * ⚠️⚠️ 在 M7.2 之前 `FMapOccupancy` **没有任何上限** ——
 	 *    ⭐ 一格上想站几个站几个，1UPT 从来没被约束过。
 	 */
-	int32 TileStackLimit = 3;
+	int32 TileStackLimit;
 
 	// --- ⭐⭐ 重伤 · 伤兵 · 回城恢复（2026-09-19 阶段 5）-------------------
 	//
@@ -265,7 +260,7 @@ struct FCombatParams
 	 *    而征兵链断着（🔗 H-49），兵力也还不是神性（🔗 H-52）。
 	 *    ⭐ 所以长跑里会出现**血上限打不满的人**：**中间状态，不是设计**。
 	 */
-	float WoundedRatio = 0.92f;
+	float WoundedRatio;
 
 	/**
 	 * ⭐⭐ 伤兵池每个**战斗回合**末乘这个数（率土实测 ≈ **0.87**）。
@@ -283,12 +278,12 @@ struct FCombatParams
 	 *    （治疗术式在阶段 7），⭐ 所以它现在唯一的效果是：
 	 *    **这场仗拖得越久，打完能带回城恢复的越少** —— 速战速决更划算。
 	 */
-	float WoundedDecayPerRound = 0.87f;
+	float WoundedDecayPerRound;
 
 	// ⚠️ 2026-09-26：`CityRecoveryRate` 删除 —— 伤兵池回城一回合回满；阵亡那份由密修所征兵（`FBuildingDef::DivinityRecoveryBonus`）
 
 	/** ⭐ 回到这个比例就**站起来**（⏳ 占位 30%） */
-	float StandUpRatio = 0.30f;
+	float StandUpRatio;
 
 	// --- ⭐⭐⭐ 「受 X 属性影响」的全局缩放（2026-09-20，H-61）-----------
 	//
@@ -329,18 +324,18 @@ struct FCombatParams
 	 *    `AttributeBase`(10) × 成长中位数(1.2)，⭐ 也就是**凡人的中位四维**。
 	 *    ⭐⭐ 于是「一个普通人施法，效果就是面板上写的那个数」。
 	 */
-	float AttributeScaleBaseline = 12.0f;
+	float AttributeScaleBaseline;
 
 	/** ⭐ 每高出基准 1 点，效果 +2% */
-	float AttributeScaleRate = 0.02f;
+	float AttributeScaleRate;
 
 	/** ⭐ 无对抗类的钳位（下 / 上） */
-	float AttributeScaleMin = 0.5f;
-	float AttributeScaleMax = 3.0f;
+	float AttributeScaleMin;
+	float AttributeScaleMax;
 
 	/** ⚠️ 有对抗类钳得更紧 —— ⭐ 双方都在同一把尺子上，差值本来就该小 */
-	float ContestedScaleMin = 0.25f;
-	float ContestedScaleMax = 2.0f;
+	float ContestedScaleMin;
+	float ContestedScaleMax;
 
 	// --- ⭐⭐⭐ 恢复量的基数（2026-09-20 R30，🔗 H-67）---------------------
 	//
@@ -387,7 +382,7 @@ struct FCombatParams
 	 * ⚠️ 基数是**当前**兵力不是上限 —— ⭐ 率土就是这样：
 	 *    打残了再治，治得就少（⭐⭐ 于是「早治」本身是一种战术）。
 	 */
-	float HealBaseRatio = 0.10f;
+	float HealBaseRatio;
 
 	// --- ⭐ 神话形态的战斗加成（M7.3，用户定）----------------------------
 	//
@@ -395,7 +390,7 @@ struct FCombatParams
 	//
 	//   ⚠️ 攻防血速**一起**乘 —— ⏳ 真正的形态规则待设计。
 
-	float MythicFormMultiplier = 1.5f;
+	float MythicFormMultiplier;
 
 	// --- ⭐⭐ 失控者无差别攻击（系统 B 的后一半，M7.3）--------------------
 	//
@@ -405,7 +400,7 @@ struct FCombatParams
 	//      ⭐⭐ 这条把系统 B 从"泄神性"升级成"真的会有人倒下"。
 
 	/** ⏳ 打多远（占位：相邻一圈） */
-	int32 RogueRampageRadius = 1;
+	int32 RogueRampageRadius;
 
 	// --- ⭐ 最小版「AI 会去打」（M7.3，用户定：甲）-----------------------
 	//
@@ -413,7 +408,7 @@ struct FCombatParams
 	//      ⭐ 那正是 M6.8 那四个洞的形状（⑬⑭⑮⑯ 全是"写好了没人调"）。
 
 	/** ⏳ 战力比到多少才动手（占位） */
-	float WarPowerRatio = 1.5f;
+	float WarPowerRatio;
 
 	/**
 	 * ⭐⭐ 打赢之后**顺手补刀**（用户定：「目前是这样，🔗 后面 LLM 驱动」）。
@@ -421,7 +416,7 @@ struct FCombatParams
 	 * ⚠️⚠️ 不补的话：打赢 → 对方重伤 → 自愈站起来 → **永远不会死人** ——
 	 *    ⭐ 而那直接掐死靶子里的「神死 ≥ 3」：神要死，得先有杀得掉它的东西。
 	 */
-	bool bExecuteTheFallen = true;
+	bool bExecuteTheFallen;
 };
 
 

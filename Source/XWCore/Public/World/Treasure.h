@@ -70,25 +70,31 @@ enum class EExploreResult : uint8
 	Num
 };
 
+/** 挖宝的可调参数（数值在 `Params.csv` 的 Treasure 段） */
+struct FTreasureParams
+{
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Treasure 段（ER-6-10D D-6），这里只有字段与说明
+
+	/** 藏宝点离挂项目那座城最远几格（远古限制，以后放开到全世界） */
+	int32 SearchRadius;
+
+	/** 探查要站满几回合 */
+	int32 ExploreTurnsNeeded;
+
+	/** 浅窟判定没过掉多少神性（全部进伤兵池） */
+	float GrottoFailDivinityLoss;
+};
+
 namespace XWTreasure
 {
 	/** 藏宝图的道具 Id */
 	XWCORE_API FName GetMapDefId();
 
-	/** 藏宝点离挂项目那座城最远几格（远古限制，以后放开到全世界） */
-	inline constexpr int32 SearchRadius = 12;
-
-	/** 探查要站满几回合 */
-	inline constexpr int32 ExploreTurnsNeeded = 2;
-
-	/** 浅窟判定没过掉多少神性（全部进伤兵池） */
-	inline constexpr float GrottoFailDivinityLoss = 10.0f;
-
 	/** 判定成功率 = (属性 − 8) ÷ 10，夹在 10%~95% */
 	XWCORE_API float GetCheckChance(float Attribute);
 
 	/**
-	 * 给这座城出一卷秘藏神谕：在城 12 格内挑一处走得到的陆地当藏宝点，图放进本文明首都的库。
+	 * 给这座城出一卷秘藏神谕：在城 `SearchRadius` 格内挑一处走得到的陆地当藏宝点，图放进本文明首都的库。
 	 * @return 图的句柄；没有候选格、没有首都或首都库满了返回空（调用方可以下回合再试）
 	 */
 	XWCORE_API FItemHandle CreateMap(FXWWorld& World, FCityHandle City);

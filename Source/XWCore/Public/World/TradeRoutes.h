@@ -126,39 +126,41 @@ struct FTradeRoute
 /** 贸易的可调参数。⏳ 全是占位数值 */
 struct FTradeParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Trade 段（ER-6-10D D-6），这里只有字段与说明
+
 	/** ⚠️ 「对外贸易」的解锁 id（市政树） */
-	FName TradeUnlock = TEXT("TradeRoute");
+	FName TradeUnlock;
 
 	/** 每座城最多同时有几条**发出去的**路线 */
-	int32 MaxRoutesPerCity = 1;
+	int32 MaxRoutesPerCity;
 
 	/** ⚠️ 人口低于这个数就不派商人 —— 与派工人同一个理由 */
-	int32 MinPopulationToSend = 6;
+	int32 MinPopulationToSend;
 
 	/** 在目的城停留几回合 */
-	int32 StayTurns = 10;
+	int32 StayTurns;
 
 	/** 停留期间每回合给起点城的产出 */
-	float GoldPerTurn = 3.0f;
-	float FaithPerTurn = 1.0f;
+	float GoldPerTurn;
+	float FaithPerTurn;
 
 	/** ⭐ 国际路线（去别人的城）的倍率 —— 照文明6，国际更赚 */
-	float InternationalMultiplier = 2.0f;
+	float InternationalMultiplier;
 
 	/** ⚠️ 走了这么多回合还没到就放弃 —— 与派工人同一个坑 */
-	int32 MaxTravelTurns = 40;
+	int32 MaxTravelTurns;
 
 	/**
 	 * ⭐⭐ 信仰渗透每回合削多少对方城市的忠诚度。
 	 * ⏳ 忠诚度系统在 M5.4 —— 现在只**记账**，等它上线再真的扣。
 	 */
-	float PenetrationPerTurn = 1.5f;
+	float PenetrationPerTurn;
 
 	/**
 	 * ⭐ AI 有多大倾向去做渗透（0~1）。
 	 * ⚠️ 玩家能改的就是这个数（架构原则 7）—— **不是**"这一趟给我渗透"。
 	 */
-	float PenetrationTendency = 0.0f;
+	float PenetrationTendency;
 };
 
 

@@ -49,26 +49,28 @@ class FXWWorld;
 
 struct FBorderParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Border 段（ER-6-10D D-6），这里只有字段与说明
+
 	// --- 文化扩张：文明6 的 10 + 6 × n^1.3 ---
-	float CultureBase = 10.0f;
-	float CultureCoefficient = 6.0f;
-	float CultureExponent = 1.3f;
+	float CultureBase;
+	float CultureCoefficient;
+	float CultureExponent;
 
 	/** ⚠️ 文明6 是 5 环。本作工作范围只有 3 环，第 4、5 环目前只是领土 */
-	int32 CultureMaxRadius = 5;
+	int32 CultureMaxRadius;
 
 	// --- 金币购买：文明6 的 基础值 × (1 + 4 × 游戏进度) ---
 	/** 第二环的基础价 */
-	float GoldBaseRing2 = 50.0f;
+	float GoldBaseRing2;
 
 	/** 第三环的基础价 —— ⚠️ 越远越贵，不是一个价 */
-	float GoldBaseRing3 = 75.0f;
+	float GoldBaseRing3;
 
 	/** 进度系数。文明6 是 4，即满进度时涨到五倍 */
-	float GoldProgressScale = 4.0f;
+	float GoldProgressScale;
 
 	/** ⚠️ 购买只到 3 环，比文化的 5 环近 */
-	int32 PurchaseMaxRadius = 3;
+	int32 PurchaseMaxRadius;
 };
 
 

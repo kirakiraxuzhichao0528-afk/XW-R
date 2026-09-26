@@ -43,26 +43,24 @@ enum class EDistrictType : uint8;
 /** 专家岗的可调参数 */
 struct FSpecialistParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Specialist 段（ER-6-10D D-6），这里只有字段与说明
+
 	/**
 	 * ⭐ 每个专家额外产出多少信仰（⏳ 占位 1.0）。
 	 *
 	 * ⚠️ 这一项**不在文明6 里** —— 它顶替的是伟人点数的位置（用户 2026-09-04 定）。
 	 */
-	float FaithPerSpecialist = 1.0f;
+	float FaithPerSpecialist;
 
 	/**
 	 * ⚠️ 每栋建筑给几个专家位（文明6：1）。
 	 *
 	 * ⭐ 由此推出「每种专家上限 3」：一城每种区域一个，每区域最多 3 栋建筑。
 	 */
-	int32 SlotsPerBuilding = 1;
-};
+	int32 SlotsPerBuilding;
 
-
-namespace XWSpecialist
-{
 	/**
-	 * ⭐ **每种专家最多 3 个**（真文明6 规则，已核实）。
+	 * ⭐ **每种专家最多几个**（真文明6 规则：3，已核实）。
 	 *
 	 * 推导：每栋建筑给 1 个专家位，一个区域最多 3 栋建筑，
 	 * 而一座城每种区域只能有一个 —— ⭐ 于是每种专家天然封顶 3。
@@ -71,8 +69,12 @@ namespace XWSpecialist
 	 *    ⭐ 总数仍然封在这里，否则堆神迹建筑就能无限加专家，
 	 *       把文明6 的这条平衡**抄漏了**。
 	 */
-	inline constexpr int32 MaxSpecialistsPerDistrict = 3;
+	int32 MaxPerDistrict;
+};
 
+
+namespace XWSpecialist
+{
 	/**
 	 * ⭐ 一个专家在这种区域里产出什么（**真文明6 数值**）。
 	 *

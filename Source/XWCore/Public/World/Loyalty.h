@@ -129,19 +129,21 @@ struct FLoyaltyBreakdown
 /** 忠诚度的可调参数。⏳ 全是占位数值 */
 struct FLoyaltyParams
 {
-	float MaxLoyalty = 100.0f;
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Loyalty 段（ER-6-10D D-6），这里只有字段与说明
+
+	float MaxLoyalty;
 
 	/** 公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数 */
-	float CitizenPressureScale = 1.0f;
+	float CitizenPressureScale;
 
 	/** ⚠️ 超过这个距离的城市不再施压。⭐ 文明6 原值 9 格 */
-	int32 CitizenPressureRange = 9;
+	int32 CitizenPressureRange;
 
 	/**
 	 * ⚠️ 每回合最多变动多少 —— 防止一回合从满到零。
 	 * ⏳ 文明6 原值是 **±20**，本作目前 5，标定时再定。
 	 */
-	float MaxChangePerTurn = 5.0f;
+	float MaxChangePerTurn;
 
 	/**
 	 * ⭐ 有城主时每回合 +多少（🔗 H-99）。⭐ 文明6 原值：有总督 **+8**。
@@ -149,7 +151,7 @@ struct FLoyaltyParams
 	 * ⚠️⚠️ 但文明6 的 +8 贵在「**总督只有几个**」——
 	 *    ⭐⭐ 而本作**每座城都有城主**，⏳ 所以这个数多半要重标。
 	 */
-	float GovernorLoyalty = 8.0f;
+	float GovernorLoyalty;
 };
 
 

@@ -60,38 +60,40 @@ XWCORE_API EAppealBand GetAppealBand(int32 Appeal);
  */
 struct FAppealParams
 {
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Appeal 段（ER-6-10D D-6），这里只有字段与说明
+
 	/** 单元格处于山脉之上 +4。⚠️ 这是**一项加值**，周围的加减照样算（原先写成「恒为 4、不受周围影响」，与页面不符） */
-	int32 MountainAppeal = 4;
+	int32 MountainAppeal;
 
 	/** 每个相邻的树林 */
-	int32 WoodsBonus = 1;
+	int32 WoodsBonus;
 
 	/** 每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus） */
-	int32 WaterBonus = 1;
+	int32 WaterBonus;
 
 	/** 每个相邻的山脉 */
-	int32 MountainNeighborBonus = 1;
+	int32 MountainNeighborBonus;
 
 	/** 每个相邻的绿洲 */
-	int32 OasisBonus = 1;
+	int32 OasisBonus;
 
 	/** 单元格位于河流或湖泊上 —— 只算一次 */
-	int32 RiverOrLakeBonus = 1;
+	int32 RiverOrLakeBonus;
 
 	/** 每个相邻的自然奇观（本作的神迹） */
-	int32 NaturalWonderBonus = 2;
+	int32 NaturalWonderBonus;
 
 	/** 每个相邻的雨林 / 沼泽 / 泛滥平原 */
-	int32 UnpleasantFeaturePenalty = -1;
+	int32 UnpleasantFeaturePenalty;
 
 	/** 每个相邻的矿山 / 采石场 */
-	int32 ExtractiveImprovementPenalty = -1;
+	int32 ExtractiveImprovementPenalty;
 
 	/** 每个相邻的工业区 / 军营 / 机场 / 太空港 */
-	int32 UglyDistrictPenalty = -1;
+	int32 UglyDistrictPenalty;
 
 	/** 每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区 */
-	int32 PleasantDistrictBonus = 1;
+	int32 PleasantDistrictBonus;
 };
 
 
