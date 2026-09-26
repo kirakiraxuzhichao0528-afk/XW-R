@@ -104,6 +104,10 @@ public:
 	 */
 	const FXWWorld* GetSimWorld() const { return World.Get(); }
 
+	/** 开发用控制台命令改世界用（2026-09-26，ER-6-7 · `XWDevCommands.cpp`）。改完调 `RefreshViewForDev` */
+	FXWWorld* GetSimWorldForDev() { return World.Get(); }
+	void RefreshViewForDev() { RefreshView(); }
+
 	/** ⭐ 地图渲染器。⚠️ 同样别存 —— 重开 / 读档可能换 Actor */
 	AXWMapRenderer* GetMapRenderer() const { return Renderer; }
 

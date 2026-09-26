@@ -1,0 +1,612 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Engine/World.h"
+#include "Entity/BuildingTypes.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Game/XWDemoGameMode.h"
+#include "HAL/IConsoleManager.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/PolicyContent.h"
+#include "Progress/PolicySystem.h"
+#include "Progress/ProgressTree.h"
+#include "World/Combat.h"
+#include "World/Governor.h"
+#include "World/Items.h"
+#include "World/Projects.h"
+#include "World/Treasure.h"
+#include "World/XWWorld.h"
+
+/**
+ * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
+ *
+ * 没有 AI 之前，项目、皈依、古林、征兵、挖宝这些新规则在长跑里走不到，只能在游戏关卡里手动触发。
+ * 只在游戏关卡里有效（要有 `AXWDemoGameMode`）。输出一律走 `[XW.Dev]`。
+ *
+ * | 参数 | 写法 |
+ * | --- | --- |
+ * | 文明 | `XW.Civ.Show` 列出来的序号，省略 = 0 |
+ * | 城 | `XW.Civ.Show <文明>` 列出来的城序号（全局） |
+ * | 人 | 名字，或 `XW.Person.List` 列出来的 `#序号`（全局） |
+ * | 区域 / 产出 | 英文名（HolySite、Faith）或中文名 |
+ */
+
+namespace
+{
+	const TCHAR* GDevPrefix = TEXT("[XW.Dev]");
+
+	#define XW_DEV_LOG(Format, ...) UE_LOG(LogTemp, Display, TEXT("%s ") Format, GDevPrefix, ##__VA_ARGS__)
+
+	AXWDemoGameMode* GetMode()
+	{
+		UWorld* World = GWorld;
+		AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+		if (!Mode || !Mode->GetSimWorldForDev())
+		{
+			XW_DEV_LOG(TEXT("⚠️ 当前关卡没有正在跑的一局 —— 这条命令只在游戏关卡里有用"));
+			return nullptr;
+		}
+		return Mode;
+	}
+
+	// --- 参数解析 ---------------------------------------------------------------
+
+	FCivilizationHandle ParseCiv(const FXWWorld& World, const TArray<FString>& Args, int32 At)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		const int32 Index = Args.IsValidIndex(At) ? FCString::Atoi(*Args[At]) : 0;
+		if (!Civs.IsValidIndex(Index))
+		{
+			XW_DEV_LOG(TEXT("⚠️ 没有第 %d 个文明（共 %d 个）"), Index, Civs.Num());
+			return FCivilizationHandle();
+		}
+		return Civs[Index];
+	}
+
+	FCityHandle ParseCity(const FXWWorld& World, const TArray<FString>& Args, int32 At)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		if (!Args.IsValidIndex(At) || !Args[At].IsNumeric() || !Cities.IsValidIndex(FCString::Atoi(*Args[At])))
+		{
+			XW_DEV_LOG(TEXT("⚠️ 城序号不对（共 %d 座，用 XW.Civ.Show <文明> 看序号）"), Cities.Num());
+			return FCityHandle();
+		}
+		return Cities[FCString::Atoi(*Args[At])];
+	}
+
+	FPersonHandle ParsePerson(const FXWWorld& World, const TArray<FString>& Args, int32 At)
+	{
+		if (!Args.IsValidIndex(At))
+		{
+			XW_DEV_LOG(TEXT("⚠️ 少了人（名字或 #序号）"));
+			return FPersonHandle();
+		}
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+
+		const FString& Arg = Args[At];
+		if (Arg.StartsWith(TEXT("#")))
+		{
+			const int32 Index = FCString::Atoi(*Arg.Mid(1));
+			if (People.IsValidIndex(Index)) { return People[Index]; }
+		}
+		for (FPersonHandle Handle : People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(Handle);
+			if (Person && Person->Name == Arg) { return Handle; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 找不到人「%s」"), *Arg);
+		return FPersonHandle();
+	}
+
+	bool ParseDistrictType(const FString& Arg, EDistrictType& Out)
+	{
+		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
+		{
+			const EDistrictType Type = (EDistrictType)Index;
+			if (Arg == GetDistrictTypeId(Type) || Arg == GetDistrictTypeName(Type)) { Out = Type; return true; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 没有区域「%s」"), *Arg);
+		return false;
+	}
+
+	bool ParseYield(const FString& Arg, EYieldType& Out)
+	{
+		static const TCHAR* Ids[] = { TEXT("Food"), TEXT("Production"), TEXT("Gold"), TEXT("Science"),
+			TEXT("Culture"), TEXT("Faith"), TEXT("Divinity") };
+		static_assert(UE_ARRAY_COUNT(Ids) == (int32)EYieldType::Num, "EYieldType 改了要同步这里");
+		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		{
+			if (Arg == Ids[Index] || Arg == GetYieldName((EYieldType)Index)) { Out = (EYieldType)Index; return true; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 没有产出「%s」"), *Arg);
+		return false;
+	}
+
+	/** 城里这种区域的那一个 */
+	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, EDistrictType Type)
+	{
+		TArray<FDistrictHandle> Handles;
+		World.GetDistricts().GetDistrictsOf(City, Handles);
+		for (FDistrictHandle Handle : Handles)
+		{
+			const FDistrict* District = World.GetDistricts().Find(Handle);
+			if (District && District->Type == Type) { return Handle; }
+		}
+		return FDistrictHandle();
+	}
+
+	FString DescribeTreasury(const FYields& Yields)
+	{
+		FString Out;
+		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		{
+			Out += FString::Printf(TEXT("%s %.0f  "), GetYieldName((EYieldType)Index), Yields.Values[Index]);
+		}
+		return Out;
+	}
+
+	// --- XW.Civ.Show -------------------------------------------------------------
+
+	void CivShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+
+		if (Args.Num() == 0)
+		{
+			XW_DEV_LOG(TEXT("第 %d 回合，%d 个文明："), World.GetCurrentTurn(), Civs.Num());
+			for (int32 Index = 0; Index < Civs.Num(); ++Index)
+			{
+				const FCivilization* Civ = World.GetEntities().FindCivilization(Civs[Index]);
+				const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(Civs[Index], World);
+				XW_DEV_LOG(TEXT("  #%d %s｜%d 人｜政体 %s｜%s"), Index, *Civ->Name, Civ->People.Num(),
+					Gov ? *Gov->DisplayName : TEXT("无"), *DescribeTreasury(Civ->Treasury));
+			}
+			return;
+		}
+
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+
+		const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(CivHandle, World);
+		XW_DEV_LOG(TEXT("%s｜%d 人｜国库 %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(Civ->Treasury));
+		XW_DEV_LOG(TEXT("  政体 %s｜免费换卡 %d"), Gov ? *Gov->DisplayName : TEXT("无"), Civ->Policies.FreeSwaps);
+		for (int32 Slot = 0; Slot < Civ->Policies.Slots.Num(); ++Slot)
+		{
+			const FPolicySlot& S = Civ->Policies.Slots[Slot];
+			const FPolicyCardDef* Card = XWPolicy::FindCard(S.Card);
+			XW_DEV_LOG(TEXT("    槽 %d（%s）：%s"), Slot, S.Type == EPolicySlotType::Royal ? TEXT("王令") : TEXT("城令"),
+				Card ? *Card->DisplayName : TEXT("空"));
+		}
+		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		{
+			const FName Current = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
+			XW_DEV_LOG(TEXT("  %s：在研 %s"), GetProgressTreeName((EProgressTree)Tree),
+				Current.IsNone() ? TEXT("—") : *Current.ToString());
+		}
+
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		for (int32 Index = 0; Index < Cities.Num(); ++Index)
+		{
+			const FCity* City = World.GetCities().Find(Cities[Index]);
+			if (!City || City->Civilization != CivHandle) { continue; }
+
+			const FPerson* Governor = World.GetEntities().FindPerson(City->Governor);
+			XW_DEV_LOG(TEXT("  城 #%d %s%s｜人口 %d｜市中心第 %d 格｜城主 %s"), Index, *City->Name,
+				City->bIsCapital ? TEXT("（首都）") : TEXT(""), City->GetPopulation(), City->CenterTile,
+				Governor ? *Governor->Name : TEXT("空缺"));
+
+			TArray<FDistrictHandle> Districts;
+			World.GetDistricts().GetDistrictsOf(Cities[Index], Districts);
+			for (FDistrictHandle Handle : Districts)
+			{
+				const FDistrict* District = World.GetDistricts().Find(Handle);
+				if (!District) { continue; }
+				FString Buildings;
+				for (const FDistrictBuilding& B : District->Buildings)
+				{
+					const FBuildingDef* Def = XWBuilding::Find(B.Id);
+					Buildings += Def ? Def->DisplayName + TEXT(" ") : B.Id.ToString() + TEXT(" ");
+				}
+				XW_DEV_LOG(TEXT("    %s（第 %d 格）专家 %d：%s"), GetDistrictTypeName(District->Type),
+					District->TileIndex, District->Specialists.Num(), *Buildings);
+			}
+			for (const FActiveProject& Project : City->Projects)
+			{
+				const FProjectDef* Def = XWProject::Find(Project.ProjectId);
+				XW_DEV_LOG(TEXT("    项目：%s（%d / %d 回合）"), Def ? *Def->DisplayName : *Project.ProjectId.ToString(),
+					Project.TurnsDone, Def ? Def->Turns : 0);
+			}
+		}
+	}
+
+	// --- XW.Yield.Add ------------------------------------------------------------
+
+	void YieldAdd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Yield.Add <产出> <数量> [文明]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		EYieldType Yield;
+		if (!ParseYield(Args[0], Yield)) { return; }
+		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
+		if (!Civ) { return; }
+
+		Civ->Treasury.Values[(int32)Yield] += FCString::Atof(*Args[1]);
+		XW_DEV_LOG(TEXT("%s 国库：%s"), *Civ->Name, *DescribeTreasury(Civ->Treasury));
+	}
+
+	// --- XW.Progress.Show / Grant ------------------------------------------------
+
+	void ProgressShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 0));
+		if (!Civ) { return; }
+
+		const FProgressTreeSet& Trees = World.GetTrees();
+		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		{
+			TArray<FName> Ids;
+			Trees.GetNodesOf((EProgressTree)Tree, Ids);
+			XW_DEV_LOG(TEXT("%s（%s）："), GetProgressTreeName((EProgressTree)Tree), *Civ->Name);
+			for (FName Id : Ids)
+			{
+				const FProgressNode* Node = Trees.FindNode(Id);
+				const bool bDone = Civ->Progress.HasResearched(Id);
+				const bool bCan = !bDone && XWProgress::CanResearch(Id, Civ->Progress, Trees) == EResearchResult::Ok;
+				XW_DEV_LOG(TEXT("  %s %s（%s）"), bDone ? TEXT("[已研]") : (bCan ? TEXT("[可研]") : TEXT("[锁着]")),
+					*Node->DisplayName, *Id.ToString());
+			}
+		}
+	}
+
+	void GrantWithPrereqs(FCivilizationProgress& Progress, const FProgressTreeSet& Trees, FName Id, int32& Count)
+	{
+		const FProgressNode* Node = Trees.FindNode(Id);
+		if (!Node || Progress.HasResearched(Id)) { return; }
+		for (FName Pre : Node->Prerequisites) { GrantWithPrereqs(Progress, Trees, Pre, Count); }
+		Progress.Researched.Add(Id);
+		Progress.Invested.Remove(Id);
+		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		{
+			if (Progress.CurrentResearch[Tree] == Id) { Progress.CurrentResearch[Tree] = NAME_None; }
+		}
+		++Count;
+	}
+
+	void ProgressGrant(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Progress.Grant <节点 Id | all> [文明]（连前置一起点亮）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 1);
+		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+
+		const FProgressTreeSet& Trees = World.GetTrees();
+		int32 Count = 0;
+		if (Args[0] == TEXT("all"))
+		{
+			for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+			{
+				TArray<FName> Ids;
+				Trees.GetNodesOf((EProgressTree)Tree, Ids);
+				for (FName Id : Ids) { GrantWithPrereqs(Civ->Progress, Trees, Id, Count); }
+			}
+		}
+		else
+		{
+			if (!Trees.FindNode(FName(*Args[0]))) { XW_DEV_LOG(TEXT("⚠️ 没有节点「%s」"), *Args[0]); return; }
+			GrantWithPrereqs(Civ->Progress, Trees, FName(*Args[0]), Count);
+		}
+
+		XWProgress::RecomputeEra(Civ->Progress, Trees, World.ProgressParams);
+		World.RefreshKnowledge(CivHandle);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("%s 点亮了 %d 个节点（政体下回合由 AI 换上）"), *Civ->Name, Count);
+	}
+
+	// --- XW.District / XW.Build --------------------------------------------------
+
+	void PlaceDistrict(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.District <城> <区域> [格]（不给格就在领土里找第一个能放的）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		EDistrictType Type;
+		if (!City || !ParseDistrictType(Args[1], Type)) { return; }
+
+		int32 Tile = Args.Num() > 2 ? FCString::Atoi(*Args[2]) : INDEX_NONE;
+		if (Tile == INDEX_NONE)
+		{
+			for (int32 Candidate : City->OwnedTiles)
+			{
+				if (World.CanPlaceDistrict(CityHandle, Candidate, Type) == EDistrictPlacementResult::Ok) { Tile = Candidate; break; }
+			}
+			if (Tile == INDEX_NONE) { XW_DEV_LOG(TEXT("⚠️ %s 领土里没有能放%s的格"), *City->Name, GetDistrictTypeName(Type)); return; }
+		}
+
+		const EDistrictPlacementResult Result = World.CanPlaceDistrict(CityHandle, Tile, Type);
+		if (Result != EDistrictPlacementResult::Ok)
+		{
+			XW_DEV_LOG(TEXT("⚠️ 第 %d 格放不了%s：%s"), Tile, GetDistrictTypeName(Type), GetPlacementResultName(Result));
+			return;
+		}
+		World.PlaceDistrict(CityHandle, Tile, Type);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("%s 在第 %d 格建好了%s"), *City->Name, Tile, GetDistrictTypeName(Type));
+	}
+
+	void Build(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Build <城> <建筑 Id>（直接建好，不花钱）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		const FBuildingDef* Def = XWBuilding::Find(FName(*Args[1]));
+		if (!City) { return; }
+		if (!Def) { XW_DEV_LOG(TEXT("⚠️ 没有建筑「%s」"), *Args[1]); return; }
+
+		const FDistrictHandle District = FindDistrictOf(World, CityHandle, Def->RequiredDistrict);
+		if (!District.IsSet())
+		{
+			XW_DEV_LOG(TEXT("⚠️ %s 没有%s，先 XW.District"), *City->Name, GetDistrictTypeName(Def->RequiredDistrict));
+			return;
+		}
+		const EBuildingPlacementResult Result = World.GetDistricts().CanAddBuilding(District, Def->Id);
+		if (Result != EBuildingPlacementResult::Ok)
+		{
+			XW_DEV_LOG(TEXT("⚠️ 建不了%s：%s"), *Def->DisplayName, GetBuildingResultName(Result));
+			return;
+		}
+		World.GetDistricts().AddBuilding(District, Def->Id);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("%s 建好了%s"), *City->Name, *Def->DisplayName);
+	}
+
+	// --- XW.Project.Start / Stop -------------------------------------------------
+
+	void ProjectStart(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Start <城> <项目 Id>（Sacrifice / HiddenOracle）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		if (!City.IsSet()) { return; }
+
+		const EProjectResult Result = XWProject::Start(World, City, FName(*Args[1]));
+		XW_DEV_LOG(TEXT("挂项目「%s」：%s"), *Args[1], XWProject::GetResultName(Result));
+	}
+
+	void ProjectStop(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Stop <城> <项目 Id>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		if (!City.IsSet()) { return; }
+
+		XW_DEV_LOG(TEXT("撤项目「%s」：%s"), *Args[1],
+			XWProject::Stop(World, City, FName(*Args[1])) ? TEXT("撤下了") : TEXT("没挂着"));
+	}
+
+	// --- XW.Specialist -----------------------------------------------------------
+
+	void Specialist(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Specialist <城> <区域> [人]（不给人就挑一个还不是专家的市民）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		EDistrictType Type;
+		if (!City || !ParseDistrictType(Args[1], Type)) { return; }
+
+		const FDistrictHandle District = FindDistrictOf(World, CityHandle, Type);
+		if (!District.IsSet()) { XW_DEV_LOG(TEXT("⚠️ %s 没有%s"), *City->Name, GetDistrictTypeName(Type)); return; }
+
+		FPersonHandle Who;
+		if (Args.Num() > 2)
+		{
+			Who = ParsePerson(World, Args, 2);
+		}
+		else
+		{
+			for (FPersonHandle Citizen : City->Citizens)
+			{
+				if (!World.GetDistricts().GetSpecialistDistrict(Citizen).IsSet()) { Who = Citizen; break; }
+			}
+		}
+		if (!Who.IsSet()) { XW_DEV_LOG(TEXT("⚠️ 没有可派的市民")); return; }
+		if (World.GetCities().GetCityOf(Who) != CityHandle) { XW_DEV_LOG(TEXT("⚠️ 这人不是 %s 的市民"), *City->Name); return; }
+
+		const bool bOk = World.GetDistricts().AssignSpecialist(District, Who, World.GetEntities());
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		XW_DEV_LOG(TEXT("「%s」到%s当专家：%s（空槽还剩 %d）"), Person ? *Person->Name : TEXT("?"),
+			GetDistrictTypeName(Type), bOk ? TEXT("成了") : TEXT("没成（槽满了？）"),
+			World.GetDistricts().GetFreeSpecialistSlots(District));
+	}
+
+	// --- XW.Policy.Slot ----------------------------------------------------------
+
+	void PolicySlot(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
+		if (!Civ) { return; }
+
+		const EPolicyChangeResult Result = XWPolicy::SlotCard(FName(*Args[0]), FCString::Atoi(*Args[1]),
+			Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams);
+		XW_DEV_LOG(TEXT("%s 插卡「%s」到槽 %s：%s"), *Civ->Name, *Args[0], *Args[1], GetPolicyChangeResultName(Result));
+	}
+
+	// --- XW.Person.List / Hurt / Place --------------------------------------------
+
+	void PersonList(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
+		if (!CivHandle.IsSet()) { return; }
+
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		for (int32 Index = 0; Index < People.Num(); ++Index)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(People[Index]);
+			if (!P || P->Civilization != CivHandle) { continue; }
+			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(People[Index]));
+			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜力 %.1f 耐 %.1f 智 %.1f 敏 %.1f"), Index, *P->Name,
+				P->IsOnMap() ? *FString::Printf(TEXT("地图第 %d 格"), P->TileIndex)
+					: *FString::Printf(TEXT("城里（%s）"), Home ? *Home->Name : TEXT("?")),
+				P->GetHeldDivinity(), P->WoundedTroops, P->IsIncapacitated() ? TEXT("（重伤）") : TEXT(""),
+				P->Attributes.Get(EAttribute::Strength), P->Attributes.Get(EAttribute::Endurance),
+				P->Attributes.Get(EAttribute::Intelligence), P->Attributes.Get(EAttribute::Agility));
+		}
+	}
+
+	void PersonHurt(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Hurt <人> <伤害>（按伤兵池 / 阵亡比例分）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FPerson* Person = World.GetEntities().FindPerson(ParsePerson(World, Args, 0));
+		if (!Person) { return; }
+
+		const bool bDown = XWCombat::ApplyDamage(*Person, FCString::Atof(*Args[1]), World.CombatParams);
+		XW_DEV_LOG(TEXT("「%s」神性 %.1f，伤兵池 %.1f%s"), *Person->Name, Person->GetHeldDivinity(),
+			Person->WoundedTroops, bDown ? TEXT("，倒下了") : TEXT(""));
+	}
+
+	/** 放到某格：城里的人先摘出市民名单（专家岗一起撤） */
+	bool PlaceOnTile(FXWWorld& World, FPersonHandle Who, int32 Tile)
+	{
+		const FCityHandle Home = World.GetCities().GetCityOf(Who);
+		if (Home.IsSet())
+		{
+			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who);
+			if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities()); }
+			World.GetCities().RemoveCitizen(Home, Who);
+		}
+		if (World.PlacePersonAt(Who, Tile)) { return true; }
+		if (Home.IsSet()) { World.GetCities().AddCitizen(Home, Who, World.GetEntities()); }
+		return false;
+	}
+
+	void PersonPlace(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Place <人> <格>（城里的人会离城）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+
+		const int32 Tile = FCString::Atoi(*Args[1]);
+		const bool bOk = PlaceOnTile(World, Who, Tile);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("放到第 %d 格：%s"), Tile, bOk ? TEXT("成了") : TEXT("站不上去"));
+	}
+
+	// --- XW.Treasure.Give / Show / Explore ------------------------------------------
+
+	void TreasureGive(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Treasure.Give <城>（跳过项目直接出一卷秘藏神谕）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		if (!City.IsSet()) { return; }
+
+		const FItemHandle Map = XWTreasure::CreateMap(World, City);
+		XW_DEV_LOG(TEXT("%s"), Map.IsSet() ? TEXT("出了一卷秘藏神谕（XW.Treasure.Show 看位置）") : TEXT("⚠️ 没出来，看上面的警告"));
+	}
+
+	void TreasureShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		XW_DEV_LOG(TEXT("藏宝点 %d 处（开发视角，直接显示类型）："), World.TreasureSites.Num());
+		for (int32 Index = 0; Index < World.TreasureSites.Num(); ++Index)
+		{
+			const FTreasureSite& Site = World.TreasureSites[Index];
+			const FItemInstance* Map = World.Items.Find(Site.Map);
+			const FCity* Holder = Map && Map->Where.Place == EItemPlace::City ? World.GetCities().Find(Map->Where.City) : nullptr;
+			const FPerson* Explorer = World.GetEntities().FindPerson(Site.Explorer);
+			XW_DEV_LOG(TEXT("  #%d 第 %d 格 %s｜图在 %s｜探查 %s %d / %d"), Index, Site.Tile,
+				GetTreasureKindName(Site.Kind), Holder ? *Holder->Name : TEXT("城外"),
+				Explorer ? *Explorer->Name : TEXT("无人"), Site.ExploreTurns, XWTreasure::ExploreTurnsNeeded);
+		}
+	}
+
+	void TreasureExplore(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Treasure.Explore <人> [藏宝点序号=0]（把人放到那一格并开始探查）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const int32 Index = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 0;
+		if (!Who.IsSet()) { return; }
+		if (!World.TreasureSites.IsValidIndex(Index)) { XW_DEV_LOG(TEXT("⚠️ 没有第 %d 处藏宝点"), Index); return; }
+
+		const FTreasureSite Site = World.TreasureSites[Index];
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		if (!(Person->IsOnMap() && Person->TileIndex == Site.Tile) && !PlaceOnTile(World, Who, Site.Tile))
+		{
+			XW_DEV_LOG(TEXT("⚠️ 站不上第 %d 格"), Site.Tile);
+			return;
+		}
+		const EExploreResult Result = XWTreasure::StartExplore(World, Who, Site.Map);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("开始探查：%s（站满 %d 回合结算，XW.Turn.Step 推进）"),
+			XWTreasure::GetExploreResultName(Result), XWTreasure::ExploreTurnsNeeded);
+	}
+
+	#undef XW_DEV_LOG
+
+	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
+		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
+
+	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "列文明；给序号看这个文明的国库、政体、在研、城、区域、项目。用法：XW.Civ.Show [文明]", CivShow)
+	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "往国库里加产出。用法：XW.Yield.Add <产出> <数量> [文明]", YieldAdd)
+	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "看星位图三棵树的已研 / 可研 / 锁着。用法：XW.Progress.Show [文明]", ProgressShow)
+	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "直接点亮节点（连前置）。用法：XW.Progress.Grant <节点 Id | all> [文明]", ProgressGrant)
+	XW_DEV_COMMAND(GXWDevDistrict, "XW.District", "直接建区域。用法：XW.District <城> <区域> [格]", PlaceDistrict)
+	XW_DEV_COMMAND(GXWDevBuild, "XW.Build", "直接建建筑。用法：XW.Build <城> <建筑 Id>", Build)
+	XW_DEV_COMMAND(GXWDevProjectStart, "XW.Project.Start", "挂区域项目。用法：XW.Project.Start <城> <项目 Id>", ProjectStart)
+	XW_DEV_COMMAND(GXWDevProjectStop, "XW.Project.Stop", "撤区域项目。用法：XW.Project.Stop <城> <项目 Id>", ProjectStop)
+	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
+	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
+	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "列一个文明的人（序号、位置、神性、四维）。用法：XW.Person.List [文明]", PersonList)
+	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "扣人的神性。用法：XW.Person.Hurt <人> <伤害>", PersonHurt)
+	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "把人放到某格。用法：XW.Person.Place <人> <格>", PersonPlace)
+	XW_DEV_COMMAND(GXWDevTreasureGive, "XW.Treasure.Give", "直接出一卷秘藏神谕。用法：XW.Treasure.Give <城>", TreasureGive)
+	XW_DEV_COMMAND(GXWDevTreasureShow, "XW.Treasure.Show", "列藏宝点。用法：XW.Treasure.Show", TreasureShow)
+	XW_DEV_COMMAND(GXWDevTreasureExplore, "XW.Treasure.Explore", "把人放到藏宝点并开始探查。用法：XW.Treasure.Explore <人> [藏宝点序号]", TreasureExplore)
+
+	#undef XW_DEV_COMMAND
+}
