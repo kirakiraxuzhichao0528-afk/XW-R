@@ -1648,6 +1648,9 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	// --- 建筑 ---
 	Total += Districts.GetCityBuildingYields(City);
 
+	// ⭐ 构筑神迹（2026-09-26，ER-6-9）：自带的 + 工作格上的加成
+	Total += XWWonder::GetCityYields(*this, City);
+
 	// --- 保护区建筑给相邻未改良地块的产出（2026-09-26，古林）---
 	//
 	//   只加在这座城**实际在干活的格**上（市民分配到的格）。一格挨着几座这样的保护区也只算一份
@@ -2047,7 +2050,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				CityData->Housing = CityData->BaseHousing
 					+ Districts.GetCityBuildingHousing(CityHandle)
 					+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
-					+ GetCityImprovementHousing(CityHandle);
+					+ GetCityImprovementHousing(CityHandle)
+					+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
 		}
 
 		// ③ 算产出（含区域相邻加成与建筑）
@@ -2145,7 +2149,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
 		//    ⚠️ 安宁度那一半受开关管（关着时是 1.0），⭐ 忠诚度那一半一直生效
 		//       —— ⚠️ 但实测忠诚度都在 100（忠诚档），所以当下也是 1.0。
-		float ExternalGrowth = 1.0f;
+		float ExternalGrowth = XWWonder::GetGrowthMultiplier(*this, CityHandle);   // 悬圃（2026-09-26）
 		if (SerenityParams.bEffectsEnabled)
 		{
 			const FCitySerenity Serenity =

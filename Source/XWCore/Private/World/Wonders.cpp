@@ -303,4 +303,127 @@ bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	return City && City->Civilization == Civ;
 }
 
+// ---------------------------------------------------------------------------
+// 效果（9-b 照搬三座 · 9-c 重写四座）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** 这座城有没有这一座（那一格归这座城） */
+	bool CityHas(const FXWWorld& World, FCityHandle City, FName Id)
+	{
+		const int32 Tile = World.GetMap().FindConstructedWonder(Id);
+		return Tile != INDEX_NONE && World.GetCities().GetTileOwner(Tile) == City;
+	}
+
+	/** 神迹自带的产出与住房（civilopedia 奇观页「特点」栏；9-c 重写的四座沿用各自的原值） */
+	void GetOwnYields(FName Id, FYields& OutYields, float& OutHousing)
+	{
+		OutYields = FYields();
+		OutHousing = 0.0f;
+		if (Id == TEXT("GreatBath"))            { OutHousing = 3.0f; }
+		else if (Id == TEXT("Stonehenge"))      { OutYields.Set(EYieldType::Faith, 2.0f); }
+		else if (Id == TEXT("HangingGardens"))  { OutHousing = 2.0f; }
+		else if (Id == TEXT("Etemenanki"))      { OutYields.Set(EYieldType::Science, 2.0f); }
+		else if (Id == TEXT("TempleOfArtemis")) { OutYields.Set(EYieldType::Food, 4.0f); OutHousing = 3.0f; }
+		else if (Id == TEXT("Pyramids"))        { OutYields.Set(EYieldType::Culture, 2.0f); }
+		else if (Id == TEXT("Oracle"))          { OutYields.Set(EYieldType::Culture, 1.0f); OutYields.Set(EYieldType::Faith, 1.0f); }
+	}
+}
+
+FYields GetCityYields(const FXWWorld& World, FCityHandle CityHandle)
+{
+	FYields Total;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return Total; }
+
+	// 神迹自带的
+	for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
+	{
+		if (World.GetCities().GetTileOwner(Pair.Key) != CityHandle) { continue; }
+		FYields Own; float Housing = 0.0f;
+		GetOwnYields(Pair.Value, Own, Housing);
+		Total += Own;
+	}
+
+	// 工作格上的加成
+	const bool bEtemenankiCiv  = CivHas(World, City->Civilization, TEXT("Etemenanki"));
+	const bool bEtemenankiCity = CityHas(World, CityHandle, TEXT("Etemenanki"));
+	const bool bGreatBathCity  = CityHas(World, CityHandle, TEXT("GreatBath"));
+	if (!bEtemenankiCiv && !bGreatBathCity) { return Total; }
+
+	for (const TPair<FPersonHandle, int32>& Work : City->WorkAssignments)
+	{
+		if (!World.GetGrid().IsValidIndex(Work.Value)) { continue; }
+		const FTile& Tile = World.GetMap().GetTile(Work.Value);
+
+		// 通天塔：全国沼泽 科技 +2 生产力 +1；本城泛滥平原 科技 +1 生产力 +1
+		if (bEtemenankiCiv && Tile.Feature == EFeatureType::Marsh)
+		{
+			Total.Values[(int32)EYieldType::Science] += 2.0f;
+			Total.Values[(int32)EYieldType::Production] += 1.0f;
+		}
+		if (bEtemenankiCity && Tile.Feature == EFeatureType::Floodplains)
+		{
+			Total.Values[(int32)EYieldType::Science] += 1.0f;
+			Total.Values[(int32)EYieldType::Production] += 1.0f;
+		}
+		// 洗礼池：本城泛滥平原 信仰 +1（本作还没有洪水，先无条件给；防洪等灾害系统 H-141）
+		if (bGreatBathCity && Tile.Feature == EFeatureType::Floodplains)
+		{
+			Total.Values[(int32)EYieldType::Faith] += 1.0f;
+		}
+	}
+	return Total;
+}
+
+float GetCityHousing(const FXWWorld& World, FCityHandle CityHandle)
+{
+	float Total = 0.0f;
+	for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
+	{
+		if (World.GetCities().GetTileOwner(Pair.Key) != CityHandle) { continue; }
+		FYields Own; float Housing = 0.0f;
+		GetOwnYields(Pair.Value, Own, Housing);
+		Total += Housing;
+	}
+	return Total;
+}
+
+float GetGrowthMultiplier(const FXWWorld& World, FCityHandle CityHandle)
+{
+	// 悬圃：所有城市发展加速 15%（civilopedia）
+	const FCity* City = World.GetCities().Find(CityHandle);
+	return (City && CivHas(World, City->Civilization, TEXT("HangingGardens"))) ? 1.15f : 1.0f;
+}
+
+float GetCitySerenity(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return 0.0f; }
+
+	float Total = 0.0f;
+
+	// 洗礼池（9-c 重写）：本城安宁度 +1（文明6 是娱乐区域 +1 宜居度，本作没有娱乐区域）
+	if (CityHas(World, CityHandle, TEXT("GreatBath"))) { Total += 1.0f; }
+
+	// 月狩祠：神迹 4 格内（六边形格距）每个营地 / 牧场 / 种植园 +1 —— 给改良所属的城，只算神迹主人文明的城
+	const int32 ArtemisTile = World.GetMap().FindConstructedWonder(TEXT("TempleOfArtemis"));
+	if (ArtemisTile != INDEX_NONE && CivHas(World, City->Civilization, TEXT("TempleOfArtemis")))
+	{
+		static const FName Kinds[] = { TEXT("Camp"), TEXT("Pasture"), TEXT("Plantation") };
+		for (int32 Tile : City->OwnedTiles)
+		{
+			if (World.GetGrid().GetDistance(ArtemisTile, Tile) > 4) { continue; }
+			const FImprovementDef* Def = XWImprovements::Find(World.GetMap().GetTile(Tile).Improvement);
+			if (!Def) { continue; }
+			for (FName Kind : Kinds)
+			{
+				if (Def->Id == Kind) { Total += 1.0f; break; }
+			}
+		}
+	}
+	return Total;
+}
+
 } // namespace XWWonder

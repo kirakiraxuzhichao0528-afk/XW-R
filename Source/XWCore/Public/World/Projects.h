@@ -39,4 +39,10 @@ namespace XWProject
 
 	/** 皈依要当满几回合专家（核定表 B2：6 回合） */
 	inline constexpr int32 ConversionTurnsNeeded = 6;
+
+	/** 这个文明皈依要几回合：有巨石阵 3 回合（2026-09-26，ER-6-9 · 用户定） */
+	XWCORE_API int32 GetConversionTurnsNeeded(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 这个文明挂这个项目实际要付多少：有占星台时秘藏神谕 ×0.75（2026-09-26，ER-6-9 · 用户定） */
+	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 }

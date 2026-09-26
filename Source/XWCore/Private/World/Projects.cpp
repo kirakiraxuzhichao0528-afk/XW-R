@@ -8,6 +8,7 @@
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Treasure.h"
+#include "World/Wonders.h"
 #include "World/XWWorld.h"
 
 namespace XWProject
@@ -221,13 +222,30 @@ void TickProjects(FXWWorld& World)
 				if (Active.TurnsDone < Def->Turns) { continue; }
 
 				// 挂满了：做完才结算，国库不够或结果交不出去就等着
-				if (Def->CostAmount > 0.0f && Stock < Def->CostAmount) { continue; }
+				const float CostAmount = GetCostAmount(World, City->Civilization, *Def);
+				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
 				if (!ApplyResult(World, CityHandle, *Def)) { continue; }
-				Stock -= Def->CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
+				Stock -= CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}
 		}
 	}
+}
+
+int32 GetConversionTurnsNeeded(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	// 巨石阵（9-c 重写）：文明6 送大预言家去传信仰，本作对应的就是皈依
+	return XWWonder::CivHas(World, Civ, TEXT("Stonehenge")) ? 3 : ConversionTurnsNeeded;
+}
+
+float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
+{
+	// 占星台（9-c 重写）：文明6 神谕让招募伟人便宜 25%，本作换成秘藏神谕便宜 25%
+	if (Def.Id == TEXT("HiddenOracle") && XWWonder::CivHas(World, Civ, TEXT("Oracle")))
+	{
+		return Def.CostAmount * 0.75f;
+	}
+	return Def.CostAmount;
 }
 
 int32 TickConversion(FXWWorld& World)
@@ -259,7 +277,8 @@ int32 TickConversion(FXWWorld& World)
 			FPerson* Person = World.GetEntities().FindPerson(Specialist);
 			if (!Person || Person->BelievedGod.IsSet()) { continue; }
 
-			if (++Person->ConversionTurns < ConversionTurnsNeeded) { continue; }
+			const int32 Needed = GetConversionTurnsNeeded(World, City->Civilization);
+			if (++Person->ConversionTurns < Needed) { continue; }
 
 			Person->BelievedGod = Civ->PrimaryGod;
 			Person->ConversionTurns = 0;
@@ -267,7 +286,7 @@ int32 TickConversion(FXWWorld& World)
 
 			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 			UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」在祭坛当了 %d 回合专家，皈依了 %s。"),
-				*Person->Name, ConversionTurnsNeeded, God ? *God->Name : TEXT("?"));
+				*Person->Name, Needed, God ? *God->Name : TEXT("?"));
 		}
 	}
 

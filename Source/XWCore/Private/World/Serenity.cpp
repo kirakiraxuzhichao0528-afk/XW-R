@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Wonders.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -149,6 +150,9 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	// ⭐ 别的城投射过来的（`EffectRange` + `RangedSerenity`）
 	Out.FromRanged = World.GetDistricts().GetRangedSerenityFor(
 		CityHandle, World.GetCities(), World.GetGrid());
+
+	// ⭐ 构筑神迹（2026-09-26，ER-6-9）
+	Out.FromWonders = XWWonder::GetCitySerenity(World, CityHandle);
 
 	return Out;
 }

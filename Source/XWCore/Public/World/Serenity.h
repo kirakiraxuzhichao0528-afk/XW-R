@@ -135,10 +135,13 @@ struct FCitySerenity
 	/** ⭐ 别的城投射过来的（`EffectRange` + `RangedSerenity`） */
 	float FromRanged = 0.0f;
 
+	/** 构筑神迹给的（洗礼池 · 月狩祠，2026-09-26） */
+	float FromWonders = 0.0f;
+
 	/** ⚠️ 这座城要多少才够：`⌈人口 ÷ 2⌉` */
 	float Required = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged; }
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders; }
 
 	/** ⭐ 盈余（负数 = 缺口） */
 	float GetSurplus() const { return GetTotal() - Required; }

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/YieldTypes.h"
 
 class FXWWorld;
 struct FProductionItem;
@@ -90,4 +91,18 @@ namespace XWWonder
 
 	/** 这个文明有没有这一座 */
 	XWCORE_API bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
+
+	// --- 效果（9-b / 9-c）：各系统来问 ----------------------------------------
+
+	/** 这座城从神迹拿到的产出：神迹自带的 + 工作格上的加成（通天塔沼泽 / 泛滥平原、洗礼池泛滥平原） */
+	XWCORE_API FYields GetCityYields(const FXWWorld& World, FCityHandle City);
+
+	/** 这座城从神迹拿到的住房（洗礼池 3 · 悬圃 2 · 月狩祠 3） */
+	XWCORE_API float GetCityHousing(const FXWWorld& World, FCityHandle City);
+
+	/** 增长倍率：本文明有悬圃 ×1.15 */
+	XWCORE_API float GetGrowthMultiplier(const FXWWorld& World, FCityHandle City);
+
+	/** 这座城从神迹拿到的安宁度：洗礼池本城 +1；月狩祠 4 格内本城的营地 / 牧场 / 种植园各 +1 */
+	XWCORE_API float GetCitySerenity(const FXWWorld& World, FCityHandle City);
 }
