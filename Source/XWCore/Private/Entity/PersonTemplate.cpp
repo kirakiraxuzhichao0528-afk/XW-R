@@ -213,7 +213,7 @@ FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 	Person.ReasonCapacity = Template.ReasonCapacity.Roll(Stream);
 
 	// ⭐ 当前神性出生为 0（用户定）
-	// ⭐⭐⭐ **出生带 10 点神性**（2026-09-20 用户定）。
+	// ⭐⭐⭐ **出生带神性**（2026-09-20 定 10 点，2026-09-26 改 1~99 随机）。
 	//
 	//   ⚠️⚠️ 这一个数解掉了一串东西：
 	//     ① 🔗 H-49「没人拿得到神性」不再让战斗空转 —— ⭐ 人人有兵
@@ -224,9 +224,8 @@ FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 	//   ⭐ 它不破守恒：**神性来自阿撒托斯，整个不守恒**（决策记录 CB-2 / CB-3）；
 	//      ⚠️ 守恒的是理性，而这里一点理性都不动。
 	//
-	//   ⭐⭐ 用户原话：「神性就等同于率土的兵力」—— ⚠️ 所以 10 点神性 = 10 个兵，
-	//      凡人上限 100（神性阶梯的第一档），⭐ 出生时是满编的一成。
-	Person.BoundReason = 10.0f;
+	//   ⭐⭐ 用户原话：「神性就等同于率土的兵力」—— 凡人上限 100（神性阶梯的第一档）。
+	//   ⭐ 2026-09-26：改成 1~99 随机（`RollMortalDivinity`），在四维之后滚，四维的随机序不变。
 
 	// --- ⭐⭐ 四维：成长先滚，初始值由成长算出来 ---
 	//
@@ -238,7 +237,15 @@ FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 	}
 	Person.Attributes.InitFromGrowth(Template.AttributeBase);
 
+	Person.BoundReason = RollMortalDivinity(Stream);
+
 	return Person;
+}
+
+
+float RollMortalDivinity(FRandomStream& Stream)
+{
+	return (float)Stream.RandRange(1, 99);
 }
 
 

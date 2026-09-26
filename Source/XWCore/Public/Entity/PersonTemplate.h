@@ -144,4 +144,7 @@ namespace XWPersonTemplates
 
 	/** ⭐ 用默认模板造一个人 */
 	XWCORE_API FPerson RollDefault(FRandomStream& Stream);
+
+	/** 凡人出生带的神性：1~99 均匀随机（2026-09-26 用户定，取代固定 10）。出生池里的人也走这里 */
+	XWCORE_API float RollMortalDivinity(FRandomStream& Stream);
 }

@@ -443,6 +443,7 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 
 	const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
 	OutPerson = Authored.ToPerson(Template.AttributeBase, Template.MortalMovement);
+	OutPerson.BoundReason = XWPersonTemplates::RollMortalDivinity(SimulationStream);
 	OutAppearance = Authored.Appearance;
 
 	return true;
