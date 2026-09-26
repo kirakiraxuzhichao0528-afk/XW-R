@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
+#include "World/YieldTypes.h"
 
 /**
  * ============================================================================
@@ -69,6 +70,30 @@ namespace XWData
 	/** 解析一个取值有限的格子：在 `Allowed` 里找，返回它的下标 */
 	XWCORE_API bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
 		const TArray<FString>& Allowed, int32& OutIndex, TArray<FString>& OutErrors);
+
+	// --- 常用格子写法（用户 2026-09-26 定：格子里取值用中文）---------------
+	//
+	//   | 写法 | 例 |
+	//   | --- | --- |
+	//   | 产出 | 「食物 2 · 信仰 1」（空 = 全 0） |
+	//   | 列表 | 「草原 | 平原」 |
+	//   | 开关 | 「是」；空或「否」= 否 |
+	//   | 数值 | 空 = 0 |
+
+	/** 空格子当 0 */
+	XWCORE_API bool ParseFloatOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, float& Out, TArray<FString>& OutErrors);
+	XWCORE_API bool ParseIntOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Out, TArray<FString>& OutErrors);
+	XWCORE_API bool ParseBoolCell(const FXWCsvTable& Table, int32 Row, int32 Column, bool& Out, TArray<FString>& OutErrors);
+
+	/** 「食物 2 · 信仰 1」→ FYields；产出名用 `GetYieldName` 的中文名 */
+	XWCORE_API bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields& Out, TArray<FString>& OutErrors);
+	XWCORE_API FString FormatYields(const FYields& Yields);
+
+	/** 「A | B」→ [A, B]（去空白、跳过空项） */
+	XWCORE_API void SplitList(const FString& Cell, TArray<FString>& Out);
+
+	/** 数字写成格子：整数不带小数点，其余最多两位 */
+	XWCORE_API FString FormatNumber(double Value);
 
 	// --- 表注册与热重载 ---
 

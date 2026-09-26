@@ -267,6 +267,108 @@ bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
 	return true;
 }
 
+namespace
+{
+	FString ColumnName(const FXWCsvTable& Table, int32 Column)
+	{
+		return Table.Header.IsValidIndex(Column) ? Table.Header[Column] : FString(TEXT("?"));
+	}
+}
+
+bool ParseFloatOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, float& Out, TArray<FString>& OutErrors)
+{
+	if (Table.Get(Row, Column).IsEmpty()) { Out = 0.0f; return true; }
+	return ParseFloat(Table, Row, Column, Out, OutErrors);
+}
+
+bool ParseIntOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Out, TArray<FString>& OutErrors)
+{
+	if (Table.Get(Row, Column).IsEmpty()) { Out = 0; return true; }
+	return ParseInt(Table, Row, Column, Out, OutErrors);
+}
+
+bool ParseBoolCell(const FXWCsvTable& Table, int32 Row, int32 Column, bool& Out, TArray<FString>& OutErrors)
+{
+	const FString& Cell = Table.Get(Row, Column);
+	if (Cell.IsEmpty() || Cell == TEXT("否")) { Out = false; return true; }
+	if (Cell == TEXT("是")) { Out = true; return true; }
+	OutErrors.Add(FString::Printf(TEXT("%s 只能填「是」或留空，写的是「%s」"), *Table.Where(Row, *ColumnName(Table, Column)), *Cell));
+	return false;
+}
+
+void SplitList(const FString& Cell, TArray<FString>& Out)
+{
+	Out.Reset();
+	TArray<FString> Parts;
+	Cell.ParseIntoArray(Parts, TEXT("|"), true);
+	for (FString& Part : Parts)
+	{
+		Part.TrimStartAndEndInline();
+		if (!Part.IsEmpty()) { Out.Add(Part); }
+	}
+}
+
+bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields& Out, TArray<FString>& OutErrors)
+{
+	Out = FYields();
+	const FString& Cell = Table.Get(Row, Column);
+	if (Cell.IsEmpty()) { return true; }
+
+	TArray<FString> Parts;
+	Cell.ParseIntoArray(Parts, TEXT("·"), true);
+	bool bOk = true;
+	for (FString Part : Parts)
+	{
+		Part.TrimStartAndEndInline();
+		FString Name, Number;
+		if (!Part.Split(TEXT(" "), &Name, &Number, ESearchCase::CaseSensitive, ESearchDir::FromEnd))
+		{
+			Name = Part;
+		}
+		Name.TrimStartAndEndInline();
+		Number.TrimStartAndEndInline();
+		int32 Found = INDEX_NONE;
+		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		{
+			if (Name == GetYieldName((EYieldType)Index)) { Found = Index; break; }
+		}
+		if (Found == INDEX_NONE || Number.IsEmpty() || !Number.IsNumeric())
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s 产出要写成「食物 2 · 信仰 1」，这一段写的是「%s」"),
+				*Table.Where(Row, *ColumnName(Table, Column)), *Part));
+			bOk = false;
+			continue;
+		}
+		Out.Values[Found] += FCString::Atof(*Number);
+	}
+	return bOk;
+}
+
+FString FormatNumber(double Value)
+{
+	if (FMath::IsNearlyEqual(Value, FMath::RoundToDouble(Value), 1e-6))
+	{
+		return FString::Printf(TEXT("%lld"), (long long)FMath::RoundToDouble(Value));
+	}
+	FString Text = FString::Printf(TEXT("%.2f"), Value);
+	while (Text.EndsWith(TEXT("0"))) { Text.LeftChopInline(1); }
+	if (Text.EndsWith(TEXT("."))) { Text.LeftChopInline(1); }
+	return Text;
+}
+
+FString FormatYields(const FYields& Yields)
+{
+	TArray<FString> Parts;
+	for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+	{
+		if (Yields.Values[Index] != 0.0f)
+		{
+			Parts.Add(FString::Printf(TEXT("%s %s"), GetYieldName((EYieldType)Index), *FormatNumber(Yields.Values[Index])));
+		}
+	}
+	return FString::Join(Parts, TEXT(" · "));
+}
+
 void RegisterTable(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Reload)
 {
 	GetRegistry().Add({ FString(Name), MoveTemp(Reload) });
