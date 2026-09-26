@@ -43,7 +43,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FOuterGodParams));
 	Mix(sizeof(FCivBirthParams));
 	Mix(sizeof(FCombatParams));
-	Mix(sizeof(FCityDefenseParams));
 	Mix(sizeof(FPersonaParams));
 	Mix(sizeof(FScatteredDivinityParams));
 	Mix(sizeof(FApotheosisParams));
@@ -159,8 +158,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	// --- 上一回合报告 -------------------------------------------------
 	Mark(TEXT("LastCombatReport"));
 	Ar << LastCombatReport;
-	Mark(TEXT("LastCityDefenseReport"));
-	Ar << LastCityDefenseReport;
 
 	// --- 编年史（玩家最后带走的东西）-------------------------------------------------
 	Mark(TEXT("Chronicle"));

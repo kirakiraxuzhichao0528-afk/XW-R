@@ -37,7 +37,6 @@
 #include "World/Combat.h"
 #include "World/Items.h"
 #include "World/Persona.h"
-#include "World/CityDefense.h"
 #include "World/CivilizationBirth.h"
 #include "World/DivinityLedger.h"
 #include "World/Sequence.h"
@@ -834,14 +833,7 @@ public:
 	 */
 	bool bAIGodHunt = true;
 
-	/**
-	 * ⏳ 城防的可调参数（M7.4）。
-	 *
-	 * ⭐⭐ 里面装着那两个**口子**（`DefaultProfile`）——
-	 *    ⚠️ 用户之后要做独特的城防设计，⭐ 加一种新玩法应当只是
-	 *       多一个枚举值 + 一个 case。
-	 */
-	FCityDefenseParams CityDefenseParams;
+	// ⚠️ 2026-09-26：旧城防参数随 `CityDefense` 整套删除（城市攻防按规格 07 重做，H-123）
 
 	/**
 	 * ⏳ 人格对抗的可调参数（M7.7，⚠️ **占位**）。
@@ -850,13 +842,7 @@ public:
 	 */
 	FPersonaParams PersonaParams;
 
-	/**
-	 * ⭐ 这一回合城防干了什么（M7.4）—— ⚠️ **观测层**，不参与判定。
-	 *
-	 * ⚠️ 开了几炮、派了几个守军、几座城被打破、几座被占 ——
-	 *    ⭐ 「长跑里真的有城被攻打过吗」只能靠它回答。
-	 */
-	FCityDefenseTurnReport LastCityDefenseReport;
+	// ⚠️ 2026-09-26：旧城防的回合报告随 `CityDefense` 删除
 
 	/** ⭐ 上一次建城是哪一回合 —— ⚠️ 冷却用，免得同一回合连开好几座 */
 	int32 LastCityFoundedTurn = -1000;
@@ -1156,7 +1142,8 @@ public:
 	//    旧的 41 个进步节点全换成星位图 —— 20 → 21，旧档不兼容。
 	// ⚠️ 同日（ER-6-4）：政体换新逻辑 —— `FCivilizationPolicies` 改成王令 / 城令一组槽、删神学槽与冻结理性；
 	//    `FCity` 加 `Founder` / `FoundedTurn` —— 21 → 22。
-	static constexpr int32 SaveStateVersion = 22;
+	// ⚠️ 同日（ER-6-5 3-b）：旧城防删除，`FCity` 去掉 `Garrison` / `WallHealth` —— 22 → 23。
+	static constexpr int32 SaveStateVersion = 23;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

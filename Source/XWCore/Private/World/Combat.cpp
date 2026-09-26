@@ -7,11 +7,9 @@
 #include "World/BattleFormation.h"
 
 #include "Entity/CityRegistry.h"
-#include "World/CityDefense.h"
 #include "Entity/CityTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Movement/MapOccupancy.h"
-#include "World/CityDefense.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 
@@ -237,24 +235,9 @@ FBattleResult ResolveBattle(FXWWorld& World, int32 AttackerTile, int32 DefenderT
 	GatherStanding(World, AttackerTile, Attackers);
 	GatherStanding(World, DefenderTile, Defenders);
 
-	// --- ⭐ 站在城市中心格上的队伍也吃城墙的加值（M7.4）---
-	//
-	//   ⚠️ 加值的**唯一来源**是 `XWCityDefense::GetStats` ——
-	//      ⭐ 别在这里另写一份，⚠️ 两份迟早会飘开。
-	//   ⏳ 按设计守军是城里的人、不站中心格，⭐ 所以这条路走到的多半是
-	//      "一支队伍恰好停在自家城里"，⚠️ 而那本来也该受城墙庇护。
-	float DefMult = 1.0f;
-	{
-		const FCityHandle Owner = World.GetCities().GetTileOwner(DefenderTile);
-		if (const FCity* City = World.GetCities().Find(Owner))
-		{
-			if (City->CenterTile == DefenderTile)
-			{
-				const FCityDefenseStats Stats = XWCityDefense::GetStats(World, Owner);
-				DefMult = Stats.DefenseMultiplier;
-			}
-		}
-	}
+	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防整套删除，城墙不再给这里的防御倍率。
+	//    城市攻防按规格 07 重做（H-123）。
+	const float DefMult = 1.0f;
 
 	FBattleResult Result = ResolveBattleBetween(World, Attackers, Defenders,
 		DefMult);

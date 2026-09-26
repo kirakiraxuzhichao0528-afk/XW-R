@@ -1326,25 +1326,6 @@ float FXWWorld::ReturnDivinityToGod(FPersonHandle PersonHandle, FGodHandle GodHa
 }
 
 
-/**
- * ⭐⭐ 这个人是不是**这一格上那座城的守军**（M7.4-R）。
- *
- * ⚠️ 只认「中心格 = 这一格」的那座城 —— ⭐ 守军站的就是自家中心格。
- */
-static bool IsGarrisonOfCityAt(const FCityRegistry& Cities,
-	FPersonHandle PersonHandle, int32 TileIndex)
-{
-	bool bFound = false;
-	Cities.ForEachCity([&](FCityHandle, const FCity& City)
-	{
-		if (!bFound && City.CenterTile == TileIndex
-			&& City.Garrison.Contains(PersonHandle))
-		{
-			bFound = true;
-		}
-	});
-	return bFound;
-}
 
 bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 {
@@ -1365,8 +1346,6 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 	//    🔗 L6 外交上线后与那条豁免一并重做。
 	if (XWCombat::IsNonCombatant(*this, PersonHandle)) { return true; }
 
-	const bool bMoverIsGarrison =
-		IsGarrisonOfCityAt(Cities, PersonHandle, TileIndex);
 
 	const TConstArrayView<FPersonHandle> Standing = Occupancy.GetPeopleAt(TileIndex);
 
@@ -1425,13 +1404,13 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 
 		// ⭐⭐ 同文明的**守军不占名额** —— ⚠️ 否则第 4 个守军就上不去了，
 		//    而且一支路过的援军会被守军挤在城外。
-		if (IsGarrisonOfCityAt(Cities, Other, TileIndex)) { continue; }
 
 		++SameSide;
 	}
 
 	// ⭐ 守军自己不受 3 人上限约束；⚠️ 普通编队仍然最多 3 个
-	return bMoverIsGarrison || SameSide < CombatParams.TileStackLimit;
+	// ⚠️ 2026-09-26：「守军不占名额 / 不受上限」的例外随旧城防删除
+	return SameSide < CombatParams.TileStackLimit;
 }
 
 bool FXWWorld::TakePersonOffMap(FPersonHandle PersonHandle)
@@ -2216,26 +2195,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		}
 	}
 
-	// ⭐⭐ 响动结算（M6.4，L1-4）——
-	//    ⚠️ 放在城市结算之后：这一回合新建的神迹、新失控的人都要算进去。
-	//    ⭐ 它本该订阅 `GlobalResolution` 阶段（那个阶段的注释写的就是
-	//       「响动累积」），⏳ 但整套回合结算目前都挂在文明结算里，
-	//       ⚠️ 单独为它换阶段会把顺序搅乱 —— 留到回合阶段整理时一起做。
-	// ⭐⭐ 战斗（M7.3）—— 自愈 → AI 开战 → 失控者无差别攻击。
-	//
-	//   ⚠️ 放在响动结算**之前**：⭐ 这一回合打的仗、暴走的失控者
-	//      要在**同一回合**吵到世界 —— 放后面的话噪声要等下一回合才算数，
-	//      ⚠️ 而那会让「一场大战引来了什么」在时间上错开一格，很难查。
-	//
-	//   ⚠️⚠️ 这里接的是「谁来发起战斗」那个洞（用户定：甲）——
-	//      ⭐ 不接的话演算器**一次都不会跑**，
-	//         而那正是 M6.8 那四个洞的形状（⑬⑭⑮⑯ 全是写好了没人调）。
-	// ⭐⭐ 城防（M7.4）—— 驻防 → 修墙 → 开炮。
-	//
-	//   ⚠️ 放在战斗**之前**：⭐ 敌人这一回合刚进领土，守军就该上位 ——
-	//      否则「发现敌人」和「有人守」之间会白白差一回合，
-	//      ⚠️ 而那一回合的差别就是"城破"和"守住"。
-	XWCityDefense::TickCityDefense(*this);
+	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
 
 	XWCombat::TickCombat(*this);
 

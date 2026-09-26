@@ -78,6 +78,24 @@ FLoyaltyEffect GetLoyaltyEffect(ELoyaltyLevel Level)
 namespace XWLoyalty
 {
 
+/**
+ * 这座城现在有没有人能当守军（边防军用；规格 07 城市攻防的候选规则）。
+ * 远古时期城里的人都算；进入古典以后只算非凡者。
+ */
+static bool HasDefender(const FCity& City, const FXWWorld& World)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
+	const bool bAncient = !Civ || Civ->Progress.Era <= 0;
+
+	for (FPersonHandle Citizen : City.Citizens)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+		if (!Person) { continue; }
+		if (bAncient || Person->Rank != ESequenceRank::Mortal) { return true; }
+	}
+	return false;
+}
+
 FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 {
 	FLoyaltyBreakdown Out;
@@ -243,7 +261,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	// --- 政体与政令（2026-09-26）：头人「本城 +1 忠诚」、边防军「有守军 +2」，都按城主缩放 ---
 	Out.Contributions[(int32)ELoyaltyPressure::Governance] =
 		XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityLoyalty, World)
-		+ (City->HasGarrison()
+		+ (HasDefender(*City, World)
 			? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonLoyalty, World)
 			: 0.0f);
 

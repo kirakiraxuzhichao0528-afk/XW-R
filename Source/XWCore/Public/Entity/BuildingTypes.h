@@ -319,22 +319,7 @@ struct FBuildingDef
 	FYields CharmingNeighborYields;
 	FYields BreathtakingNeighborYields;
 
-	/**
-	 * ⭐⭐ 城墙给的**空城基础血量**（M7.4，用户定：防止被秒占领）。
-	 *
-	 * ⚠️ 只在**守军名单为空**时用得上 —— ⭐ 有守军时城池血量是守军的血。
-	 * ⚠️ 一座城取**最好的那一级城墙**，⭐ 不累加（升级不是叠加）。
-	 */
-	float CityWallHealth = 0.0f;
-
-	/**
-	 * ⭐ 城墙给守军的**防御加值**（1.0 = 不加）。
-	 * ⚠️ 同样取最好的那一级，不累加。
-	 */
-	float CityDefenseMultiplier = 0.0f;
-
-	/** ⭐ 这栋楼是城墙吗（⚠️ 空城血量与防御加值的来源） */
-	bool IsWall() const { return CityWallHealth > 0.0f; }
+	// ⚠️ 2026-09-26：旧城防的「空城血量 / 防御倍率」删除，城墙改用 `WallDamageReductionPercent`。
 };
 
 
