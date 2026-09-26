@@ -433,6 +433,9 @@ void RunSimulation(const TArray<FString>& Args)
 			World.GetReasonPool().GetAvailable(),
 			Civs.Num(),
 			World.GetCities().Num());
+
+		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 	}
 }
 

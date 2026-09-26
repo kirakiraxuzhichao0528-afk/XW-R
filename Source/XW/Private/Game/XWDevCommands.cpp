@@ -15,7 +15,10 @@
 #include "World/Governor.h"
 #include "World/Items.h"
 #include "World/Projects.h"
+#include "World/ResourceTypes.h"
+#include "World/TradeRoutes.h"
 #include "World/Treasure.h"
+#include "World/UnitActions.h"
 #include "World/XWWorld.h"
 
 /**
@@ -625,6 +628,100 @@ namespace
 			XWTreasure::GetExploreResultName(Result), XWTreasure::ExploreTurnsNeeded);
 	}
 
+	// --- XW.Unit.Actions / Act（ER-6-8 6-c）------------------------------------------
+
+	bool ParseUnitAction(const FString& Arg, EUnitAction& Out)
+	{
+		for (int32 Index = 0; Index < (int32)EUnitAction::Num; ++Index)
+		{
+			const EUnitAction A = (EUnitAction)Index;
+			if (Arg == XWUnitAction::GetUnlockId(A).ToString() || Arg == GetUnitActionName(A)) { Out = A; return true; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 没有动作「%s」（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）"), *Arg);
+		return false;
+	}
+
+	void UnitActions(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Unit.Actions <人>（列出每个动作能不能做、为什么）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+
+		for (int32 Index = 0; Index < (int32)EUnitAction::Num; ++Index)
+		{
+			const EUnitAction A = (EUnitAction)Index;
+			XW_DEV_LOG(TEXT("  %s（%s）：%s"), GetUnitActionName(A), *XWUnitAction::GetUnlockId(A).ToString(),
+				GetUnitActionResultName(XWUnitAction::CanDo(Who, A, World)));
+		}
+	}
+
+	void UnitAct(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Unit.Act <人> <动作>（在脚下这一格做一次）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		EUnitAction Action;
+		if (!Who.IsSet() || !ParseUnitAction(Args[1], Action)) { return; }
+
+		const FUnitActionOutcome Out = XWUnitAction::Perform(Who, Action, World);
+		const FCity* City = World.GetCities().Find(Out.ReceivingCity);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("%s：%s｜交给 %s｜生产力 %.1f 食物 %.1f 金币 %.1f"), GetUnitActionName(Action),
+			GetUnitActionResultName(Out.Result), City ? *City->Name : TEXT("—"),
+			Out.ProductionGranted, Out.FoodGranted, Out.GoldGranted);
+	}
+
+	// --- XW.Trade.Open（ER-6-8 6-f）--------------------------------------------------
+
+	void TradeOpen(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Trade.Open <起点城> <终点城>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle From = ParseCity(World, Args, 0);
+		const FCityHandle To = ParseCity(World, Args, 1);
+		if (!From.IsSet() || !To.IsSet()) { return; }
+
+		const ETradeResult Result = XWTrade::Establish(From, To, /*bPenetrate*/ false, World);
+		Mode->RefreshViewForDev();
+		XW_DEV_LOG(TEXT("开商路：%s（现有 %d 条）"), GetTradeResultName(Result), World.TradeRoutes.Num());
+	}
+
+	// --- XW.Tile.Show（ER-6-8 6-a）---------------------------------------------------
+
+	void TileShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Tile.Show <格>（地形、高度层、坡、离陆地格距、四邻能不能走过去）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const int32 Tile = FCString::Atoi(*Args[0]);
+		if (!World.GetGrid().IsValidIndex(Tile)) { XW_DEV_LOG(TEXT("⚠️ 没有第 %d 格"), Tile); return; }
+
+		static const TCHAR* DirNames[] = { TEXT("东"), TEXT("东北"), TEXT("西北"), TEXT("西"), TEXT("西南"), TEXT("东南") };
+		const FTile& T = World.GetMap().GetTile(Tile);
+		const FTileTerrace& R = World.GetMap().GetTerrace(Tile);
+		const FResourceDefinition* Res = XWResources::Find(T.Resource);
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
+		XW_DEV_LOG(TEXT("第 %d 格｜地形码 %d 起伏码 %d 地貌码 %d｜资源 %s｜归属 %s"), Tile, (int32)T.Terrain,
+			(int32)T.Elevation, (int32)T.Feature, Res ? *Res->DisplayName : TEXT("—"), Owner ? *Owner->Name : TEXT("无"));
+		XW_DEV_LOG(TEXT("  高度层 %d｜坡 %s｜孤台 %s｜离陆地 %d 格"), R.Tier,
+			R.HasSlope() ? DirNames[R.SlopeDir % 6] : TEXT("无"), R.bStranded ? TEXT("是") : TEXT("否"), R.LandDistance);
+
+		FMovementCostParams Params = World.MovementParams;
+		Params.bCoastalWading = true;   // 按「会近海涉水」看
+		for (int32 D = 0; D < HexDirectionCount; ++D)
+		{
+			const int32 Nb = World.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
+			if (Nb == INDEX_NONE) { continue; }
+			const float Cost = XWMovement::GetMapStepCost(World.GetMap(), Tile, Nb, static_cast<EHexDirection>(D), Params);
+			XW_DEV_LOG(TEXT("  → %s 第 %d 格（层 %d）：%s"), DirNames[D], Nb, World.GetMap().GetTerrace(Nb).Tier,
+				Cost > 0.0f ? *FString::Printf(TEXT("能走，消耗 %.0f"), Cost) : TEXT("过不去"));
+		}
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
@@ -649,6 +746,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevTreasureGive, "XW.Treasure.Give", "直接出一卷秘藏神谕。用法：XW.Treasure.Give <城>", TreasureGive)
 	XW_DEV_COMMAND(GXWDevTreasureShow, "XW.Treasure.Show", "列藏宝点。用法：XW.Treasure.Show", TreasureShow)
 	XW_DEV_COMMAND(GXWDevTreasureExplore, "XW.Treasure.Explore", "把人放到藏宝点并开始探查。用法：XW.Treasure.Explore <人> [藏宝点序号]", TreasureExplore)
+	XW_DEV_COMMAND(GXWDevUnitActions, "XW.Unit.Actions", "列出这个人每个地块动作能不能做。用法：XW.Unit.Actions <人>", UnitActions)
+	XW_DEV_COMMAND(GXWDevUnitAct, "XW.Unit.Act", "在脚下这一格做一次地块动作。用法：XW.Unit.Act <人> <动作>", UnitAct)
+	XW_DEV_COMMAND(GXWDevTradeOpen, "XW.Trade.Open", "开一条商路。用法：XW.Trade.Open <起点城> <终点城>", TradeOpen)
+	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "看一格的高度层、坡、离陆地格距、四邻能不能走。用法：XW.Tile.Show <格>", TileShow)
 
 	#undef XW_DEV_COMMAND
 }
