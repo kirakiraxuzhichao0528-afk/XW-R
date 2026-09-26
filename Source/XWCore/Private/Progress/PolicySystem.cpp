@@ -5,6 +5,33 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicyContent.h"
 
+const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type)
+{
+	switch (Type)
+	{
+	case EPolicyEffectType::None:                        return TEXT("无");
+	case EPolicyEffectType::CapitalYield:                return TEXT("首都产出");
+	case EPolicyEffectType::CityYield:                   return TEXT("本城产出");
+	case EPolicyEffectType::CityLoyalty:                 return TEXT("本城忠诚");
+	case EPolicyEffectType::GarrisonLoyalty:             return TEXT("有守军时忠诚");
+	case EPolicyEffectType::TradeRouteGold:              return TEXT("商路金币");
+	case EPolicyEffectType::ImproveSpeedPercent:         return TEXT("改良加速百分比");
+	case EPolicyEffectType::UnitUpkeepReduction:         return TEXT("维护费减免");
+	case EPolicyEffectType::TilePurchaseDiscountPercent: return TEXT("买地折扣百分比");
+	case EPolicyEffectType::NewCityLordBonusDouble:      return TEXT("新城城主加成翻倍");
+	default:                                             return TEXT("?");
+	}
+}
+
+const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule)
+{
+	switch (Rule)
+	{
+	case ESuccessionRule::HighestIntellectPlusStrength: return TEXT("智力加力量最高");
+	default:                                            return TEXT("?");
+	}
+}
+
 const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type)
 {
 	switch (Type)

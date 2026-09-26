@@ -2,128 +2,167 @@
 
 #include "Progress/PolicyContent.h"
 
+#include "Core/XWData.h"
+
 namespace XWPolicy
 {
 
 namespace
 {
-	using EY = EYieldType;
-	using EA = EScalingAttribute;
-	using EE = EPolicyEffectType;
+	const TCHAR* PolicyFile = TEXT("Policies.json");
 
-	FPolicyEffect Eff(EE Type, float Value, EA ScaleBy, EY Yield = EY::Num)
+	TArray<FGovernmentDef>& GovStorage() { static TArray<FGovernmentDef> T; return T; }
+	TArray<FPolicyCardDef>& CardStorage() { static TArray<FPolicyCardDef> T; return T; }
+	bool& PolicyLoaded() { static bool b = false; return b; }
+
+	template <typename TEnum>
+	bool ParseEnumName(const FString& Text, int32 Count, const TCHAR* (*NameOf)(TEnum), TEnum& Out)
 	{
-		FPolicyEffect E;
-		E.Type = Type;
-		E.Value = Value;
-		E.ScaleBy = ScaleBy;
-		E.Yield = Yield;
-		return E;
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			if (Text == NameOf((TEnum)Index)) { Out = (TEnum)Index; return true; }
+		}
+		return false;
 	}
 
-	FPolicyCardDef MakeCard(const TCHAR* Id, const TCHAR* Name, EPolicySlotType Slot,
-		const TCHAR* Text, TArray<FPolicyEffect> Effects, bool bAwaitingSystem = false)
+	void ParseEffects(const FJsonObject& O, const TCHAR* Field, const FString& Where,
+		TArray<FPolicyEffect>& Out, TArray<FString>& OutErrors)
 	{
-		FPolicyCardDef Card;
-		Card.Id = Id;
-		Card.DisplayName = Name;
-		Card.Slot = Slot;
-		Card.Effect = Text;
-		Card.Effects = MoveTemp(Effects);
-		Card.bAwaitingSystem = bAwaitingSystem;
-		return Card;
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (!O.TryGetArrayField(Field, List)) { return; }
+		for (const TSharedPtr<FJsonValue>& V : *List)
+		{
+			const TSharedPtr<FJsonObject>* EO = nullptr;
+			FString Type, Yield, ScaleBy;
+			double Value = 0.0;
+			FPolicyEffect E;
+			if (!V->TryGetObject(EO) || !(*EO)->TryGetStringField(TEXT("type"), Type)
+				|| !ParseEnumName<EPolicyEffectType>(Type, (int32)EPolicyEffectType::Num, &GetPolicyEffectTypeName, E.Type))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s %s 里有一条 type 写错了「%s」"), *Where, Field, *Type));
+				continue;
+			}
+			if ((*EO)->TryGetNumberField(TEXT("value"), Value)) { E.Value = (float)Value; }
+			if ((*EO)->TryGetStringField(TEXT("yield"), Yield) && !Yield.IsEmpty()
+				&& !ParseEnumName<EYieldType>(Yield, (int32)EYieldType::Num, &GetYieldName, E.Yield))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s %s 里 yield 写错了「%s」"), *Where, Field, *Yield));
+			}
+			if ((*EO)->TryGetStringField(TEXT("scaleBy"), ScaleBy)
+				&& !ParseEnumName<EScalingAttribute>(ScaleBy, (int32)EScalingAttribute::Num, &GetScalingAttributeName, E.ScaleBy))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s %s 里 scaleBy 写错了「%s」"), *Where, Field, *ScaleBy));
+			}
+			Out.Add(E);
+		}
+	}
+
+	/** 读 `Policies.json`（2026-09-26 起数据驱动，ER-6-10D D-3；原来写死在这个文件里，靠 Git 兜底） */
+	void LoadPolicies(TArray<FString>& OutErrors)
+	{
+		TArray<FGovernmentDef> Govs;
+		TArray<FPolicyCardDef> Cards;
+		TSharedPtr<FJsonObject> Root;
+		if (XWData::LoadJson(PolicyFile, Root, OutErrors))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			TSet<FName> Ids;
+
+			if (Root->TryGetArrayField(TEXT("governments"), List))
+			{
+				for (int32 Index = 0; Index < List->Num(); ++Index)
+				{
+					const TSharedPtr<FJsonObject>* GO = nullptr;
+					if (!(*List)[Index]->TryGetObject(GO)) { continue; }
+					const FJsonObject& O = **GO;
+					FGovernmentDef G;
+					FString Text;
+					O.TryGetStringField(TEXT("id"), Text);
+					G.Id = FName(*Text);
+					const FString Where = FString::Printf(TEXT("%s 政体「%s」"), PolicyFile, *Text);
+					const int32 Before = OutErrors.Num();
+					if (Text.IsEmpty() || Ids.Contains(G.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
+					O.TryGetStringField(TEXT("name"), G.DisplayName);
+					double Number = 0.0;
+					if (O.TryGetNumberField(TEXT("tier"), Number)) { G.Tier = (int32)Number; }
+					O.TryGetStringField(TEXT("capitalLordTitle"), G.CapitalLordTitle);
+					O.TryGetStringField(TEXT("otherLordTitle"), G.OtherLordTitle);
+					ParseEffects(O, TEXT("capitalLordEffects"), Where, G.CapitalLordEffects, OutErrors);
+					ParseEffects(O, TEXT("otherLordEffects"), Where, G.OtherLordEffects, OutErrors);
+					if (O.TryGetStringField(TEXT("succession"), Text)
+						&& !ParseEnumName<ESuccessionRule>(Text, (int32)ESuccessionRule::Num, &GetSuccessionRuleName, G.Succession))
+					{
+						OutErrors.Add(Where + FString::Printf(TEXT(" succession 写错了「%s」"), *Text));
+					}
+					const TSharedPtr<FJsonObject>* Slots = nullptr;
+					if (O.TryGetObjectField(TEXT("slots"), Slots))
+					{
+						for (int32 I = 0; I < (int32)EPolicySlotType::Num; ++I)
+						{
+							if ((*Slots)->TryGetNumberField(GetPolicySlotTypeName((EPolicySlotType)I), Number)) { G.SlotCounts[I] = (int32)Number; }
+						}
+					}
+					O.TryGetStringField(TEXT("legacy"), G.Legacy);
+					if (OutErrors.Num() == Before) { Ids.Add(G.Id); Govs.Add(MoveTemp(G)); }
+				}
+			}
+
+			if (Root->TryGetArrayField(TEXT("cards"), List))
+			{
+				for (int32 Index = 0; Index < List->Num(); ++Index)
+				{
+					const TSharedPtr<FJsonObject>* CO = nullptr;
+					if (!(*List)[Index]->TryGetObject(CO)) { continue; }
+					const FJsonObject& O = **CO;
+					FPolicyCardDef C;
+					FString Text;
+					O.TryGetStringField(TEXT("id"), Text);
+					C.Id = FName(*Text);
+					const FString Where = FString::Printf(TEXT("%s 政令「%s」"), PolicyFile, *Text);
+					const int32 Before = OutErrors.Num();
+					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
+					O.TryGetStringField(TEXT("name"), C.DisplayName);
+					if (!O.TryGetStringField(TEXT("slot"), Text)
+						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeName, C.Slot))
+					{
+						OutErrors.Add(Where + FString::Printf(TEXT(" slot 只能填 王令 / 城令，写的是「%s」"), *Text));
+					}
+					O.TryGetStringField(TEXT("effect"), C.Effect);
+					ParseEffects(O, TEXT("effects"), Where, C.Effects, OutErrors);
+					O.TryGetBoolField(TEXT("awaitingSystem"), C.bAwaitingSystem);
+					double Number = 1.0;
+					if (O.TryGetNumberField(TEXT("baseWeight"), Number)) { C.BaseWeight = (float)Number; }
+					if (OutErrors.Num() == Before) { Ids.Add(C.Id); Cards.Add(MoveTemp(C)); }
+				}
+			}
+		}
+
+		GovStorage() = MoveTemp(Govs);
+		CardStorage() = MoveTemp(Cards);
+		PolicyLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GPolicyTable(TEXT("Policies"), [](TArray<FString>& OutErrors) { LoadPolicies(OutErrors); });
+
+	void EnsurePolicies()
+	{
+		if (PolicyLoaded()) { return; }
+		TArray<FString> Errors;
+		LoadPolicies(Errors);
+		XWData::LogErrors(TEXT("Policies"), Errors);
 	}
 }
 
 const TArray<FGovernmentDef>& GetGovernments()
 {
-	static const TArray<FGovernmentDef> Governments = []()
-	{
-		TArray<FGovernmentDef> Set;
-
-		// --- 部族（等级 0，律令解锁）—— 星位图-远古 第八节，数值占位 ---
-		{
-			FGovernmentDef Gov;
-			Gov.Id = TEXT("Gov.Tribe");
-			Gov.DisplayName = TEXT("部族");
-			Gov.Tier = 0;
-			Gov.CapitalLordTitle = TEXT("族长");
-			Gov.OtherLordTitle = TEXT("头人");
-			Gov.CapitalLordEffects.Add(Eff(EE::CityYield, 1.0f, EA::Strength, EY::Production));
-			Gov.OtherLordEffects.Add(Eff(EE::CityLoyalty, 1.0f, EA::Strength));
-			Gov.Succession = ESuccessionRule::HighestIntellectPlusStrength;
-			Gov.SlotCounts[(int32)EPolicySlotType::Royal] = 1;
-			Gov.SlotCounts[(int32)EPolicySlotType::City] = 1;
-			Gov.Legacy = TEXT("族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）");
-			Set.Add(MoveTemp(Gov));
-		}
-
-		return Set;
-	}();
-	return Governments;
+	EnsurePolicies();
+	return GovStorage();
 }
 
 const TArray<FPolicyCardDef>& GetPolicyCards()
 {
-	// ⭐ 星位图-远古 第九节。数字全是占位。
-	//    王令按**首都城主**缩放、全国生效；城令按**各城城主**缩放、各城各自生效。
-	static const TArray<FPolicyCardDef> Cards = []()
-	{
-		TArray<FPolicyCardDef> Set;
-		using ES = EPolicySlotType;
-
-		// --- 律令 ---
-		Set.Add(MakeCard(TEXT("Card.GodKing"), TEXT("天赋王权"), ES::Royal,
-			TEXT("首都 +1 金币 +1 信仰（按智力）"),
-			{ Eff(EE::CapitalYield, 1.0f, EA::Intelligence, EY::Gold),
-			  Eff(EE::CapitalYield, 1.0f, EA::Intelligence, EY::Faith) }));
-		Set.Add(MakeCard(TEXT("Card.UrbanPlanning"), TEXT("城市规划"), ES::City,
-			TEXT("每座城 +1 生产力（按该城城主智力）"),
-			{ Eff(EE::CityYield, 1.0f, EA::Intelligence, EY::Production) }));
-		Set.Add(MakeCard(TEXT("Card.Discipline"), TEXT("纪律"), ES::Royal,
-			TEXT("所有人对中立单位的伤害 +10%（按力量）—— 等中立单位"), {}, true));
-		Set.Add(MakeCard(TEXT("Card.Survey"), TEXT("调查"), ES::Royal,
-			TEXT("所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝"), {}, true));
-
-		// --- 百工 ---
-		Set.Add(MakeCard(TEXT("Card.Ilkum"), TEXT("徭役"), ES::City,
-			TEXT("本城领土上的改良每回合进度 +30%（按该城城主智力）"),
-			{ Eff(EE::ImproveSpeedPercent, 30.0f, EA::Intelligence) }));
-		Set.Add(MakeCard(TEXT("Card.Agoge"), TEXT("斯巴达教育"), ES::Royal,
-			TEXT("所有人近战、远射攻击 +10%（按力量）—— 等战斗重构"), {}, true));
-
-		// --- 通商 ---
-		Set.Add(MakeCard(TEXT("Card.Caravansaries"), TEXT("商队驿站"), ES::City,
-			TEXT("每条从本城出发的商路 +2 金币（按该城城主智力）"),
-			{ Eff(EE::TradeRouteGold, 2.0f, EA::Intelligence) }));
-		Set.Add(MakeCard(TEXT("Card.MaritimeIndustries"), TEXT("海运业"), ES::Royal,
-			TEXT("所有人水上移动力 +1（按力量）—— 等涉水"), {}, true));
-
-		// --- 尚武 ---
-		Set.Add(MakeCard(TEXT("Card.Maneuver"), TEXT("演习"), ES::Royal,
-			TEXT("用突袭系武器的人移动力 +1（按力量）—— 等装备"), {}, true));
-
-		// --- 丁役 ---
-		Set.Add(MakeCard(TEXT("Card.ForcedLabor"), TEXT("强迫劳役"), ES::City,
-			TEXT("城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹"), {}, true));
-		Set.Add(MakeCard(TEXT("Card.Conscription"), TEXT("征兵制"), ES::Royal,
-			TEXT("每人维护费 −1 金币（按力量）"),
-			{ Eff(EE::UnitUpkeepReduction, 1.0f, EA::Strength) }));
-
-		// --- 拓疆 ---
-		Set.Add(MakeCard(TEXT("Card.LandSurveyors"), TEXT("土地测量员"), ES::City,
-			TEXT("本城买地块便宜 20%（按该城城主智力）"),
-			{ Eff(EE::TilePurchaseDiscountPercent, 20.0f, EA::Intelligence) }));
-		Set.Add(MakeCard(TEXT("Card.Colonization"), TEXT("殖民"), ES::Royal,
-			TEXT("新城建成后前 10 回合，城主加成翻倍（回合数按力量）"),
-			{ Eff(EE::NewCityLordBonusDouble, 10.0f, EA::Strength) }));
-		Set.Add(MakeCard(TEXT("Card.Limitanei"), TEXT("边防军"), ES::City,
-			TEXT("城里有守军时每回合 +2 忠诚度（按该城城主力量）"),
-			{ Eff(EE::GarrisonLoyalty, 2.0f, EA::Strength) }));
-
-		return Set;
-	}();
-	return Cards;
+	EnsurePolicies();
+	return CardStorage();
 }
 
 const FGovernmentDef* FindGovernment(FName Id)

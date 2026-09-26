@@ -1,0 +1,218 @@
+{
+	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 首都产出 / 本城产出 / 本城忠诚 / 有守军时忠诚 / 商路金币 / 改良加速百分比 / 维护费减免 / 买地折扣百分比 / 新城城主加成翻倍，yield 填产出中文名（不涉及产出就不写），scaleBy 填 无 / 力量 / 耐力 / 智力 / 敏捷；slot 填 王令 / 城令；awaitingSystem = 效果还没有系统接",
+	"governments": [
+		{
+			"id": "Gov.Tribe",
+			"name": "部族",
+			"tier": 0,
+			"capitalLordTitle": "族长",
+			"otherLordTitle": "头人",
+			"capitalLordEffects": [
+				{
+					"type": "本城产出",
+					"value": 1,
+					"yield": "生产力",
+					"scaleBy": "力量"
+				}
+			],
+			"otherLordEffects": [
+				{
+					"type": "本城忠诚",
+					"value": 1,
+					"scaleBy": "力量"
+				}
+			],
+			"succession": "智力加力量最高",
+			"slots":
+			{
+				"王令": 1,
+				"城令": 1
+			},
+			"legacy": "族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）"
+		}
+	],
+	"cards": [
+		{
+			"id": "Card.GodKing",
+			"name": "天赋王权",
+			"slot": "王令",
+			"effect": "首都 +1 金币 +1 信仰（按智力）",
+			"effects": [
+				{
+					"type": "首都产出",
+					"value": 1,
+					"yield": "金币",
+					"scaleBy": "智力"
+				},
+				{
+					"type": "首都产出",
+					"value": 1,
+					"yield": "信仰",
+					"scaleBy": "智力"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.UrbanPlanning",
+			"name": "城市规划",
+			"slot": "城令",
+			"effect": "每座城 +1 生产力（按该城城主智力）",
+			"effects": [
+				{
+					"type": "本城产出",
+					"value": 1,
+					"yield": "生产力",
+					"scaleBy": "智力"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Discipline",
+			"name": "纪律",
+			"slot": "王令",
+			"effect": "所有人对中立单位的伤害 +10%（按力量）—— 等中立单位",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Survey",
+			"name": "调查",
+			"slot": "王令",
+			"effect": "所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Ilkum",
+			"name": "徭役",
+			"slot": "城令",
+			"effect": "本城领土上的改良每回合进度 +30%（按该城城主智力）",
+			"effects": [
+				{
+					"type": "改良加速百分比",
+					"value": 30,
+					"scaleBy": "智力"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Agoge",
+			"name": "斯巴达教育",
+			"slot": "王令",
+			"effect": "所有人近战、远射攻击 +10%（按力量）—— 等战斗重构",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Caravansaries",
+			"name": "商队驿站",
+			"slot": "城令",
+			"effect": "每条从本城出发的商路 +2 金币（按该城城主智力）",
+			"effects": [
+				{
+					"type": "商路金币",
+					"value": 2,
+					"scaleBy": "智力"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.MaritimeIndustries",
+			"name": "海运业",
+			"slot": "王令",
+			"effect": "所有人水上移动力 +1（按力量）—— 等涉水",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Maneuver",
+			"name": "演习",
+			"slot": "王令",
+			"effect": "用突袭系武器的人移动力 +1（按力量）—— 等装备",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.ForcedLabor",
+			"name": "强迫劳役",
+			"slot": "城令",
+			"effect": "城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹",
+			"effects": [],
+			"awaitingSystem": true,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Conscription",
+			"name": "征兵制",
+			"slot": "王令",
+			"effect": "每人维护费 −1 金币（按力量）",
+			"effects": [
+				{
+					"type": "维护费减免",
+					"value": 1,
+					"scaleBy": "力量"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.LandSurveyors",
+			"name": "土地测量员",
+			"slot": "城令",
+			"effect": "本城买地块便宜 20%（按该城城主智力）",
+			"effects": [
+				{
+					"type": "买地折扣百分比",
+					"value": 20,
+					"scaleBy": "智力"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Colonization",
+			"name": "殖民",
+			"slot": "王令",
+			"effect": "新城建成后前 10 回合，城主加成翻倍（回合数按力量）",
+			"effects": [
+				{
+					"type": "新城城主加成翻倍",
+					"value": 10,
+					"scaleBy": "力量"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		},
+		{
+			"id": "Card.Limitanei",
+			"name": "边防军",
+			"slot": "城令",
+			"effect": "城里有守军时每回合 +2 忠诚度（按该城城主力量）",
+			"effects": [
+				{
+					"type": "有守军时忠诚",
+					"value": 2,
+					"scaleBy": "力量"
+				}
+			],
+			"awaitingSystem": false,
+			"baseWeight": 1
+		}
+	]
+}

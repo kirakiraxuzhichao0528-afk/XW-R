@@ -83,6 +83,9 @@ enum class EPolicyEffectType : uint8
 	Num
 };
 
+/** 政令效果种类的短名（数据表里填这个，2026-09-26 ER-6-10D） */
+XWCORE_API const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type);
+
 
 /** 一条效果 —— 类型 + 数值 + 产出轴 + 按城主哪一维缩放 */
 struct FPolicyEffect
@@ -108,6 +111,9 @@ enum class ESuccessionRule : uint8
 
 	Num
 };
+
+/** 城主继承规则的短名（数据表里填这个） */
+XWCORE_API const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule);
 
 /** 一种政体 */
 struct FGovernmentDef
