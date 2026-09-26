@@ -87,3 +87,21 @@ FString FBoostTrigger::Describe() const
 		return FString();
 	}
 }
+
+const TCHAR* GetBoostConditionName(EBoostConditionType Type)
+{
+	switch (Type)
+	{
+	case EBoostConditionType::None:                 return TEXT("无");
+	case EBoostConditionType::BuildDistricts:       return TEXT("建区域");
+	case EBoostConditionType::BuildBuildings:       return TEXT("建建筑");
+	case EBoostConditionType::MeetCivilizations:    return TEXT("遇见文明");
+	case EBoostConditionType::ImproveTiles:         return TEXT("改良地块");
+	case EBoostConditionType::EstablishTradeRoutes: return TEXT("建商路");
+	case EBoostConditionType::StoreDivinity:        return TEXT("储存神性");
+	case EBoostConditionType::PerformSacrifices:    return TEXT("献祭");
+	case EBoostConditionType::ResearchNodes:        return TEXT("研究节点");
+	case EBoostConditionType::PersonHoldsDivinity:  return TEXT("有人持有神性");
+	default:                                        return TEXT("?");
+	}
+}

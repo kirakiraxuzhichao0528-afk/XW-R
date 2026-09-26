@@ -54,6 +54,9 @@ public:
 
 	int32 GetNodeCount() const { return Nodes.Num(); }
 
+	/** 全部节点，按加入顺序（数据表导出 / 校验用，2026-09-26） */
+	const TArray<FProgressNode>& GetAllNodes() const { return Nodes; }
+
 	/**
 	 * ⭐⭐ 哪个节点解锁了这个东西。找不到返回 NAME_None。
 	 *

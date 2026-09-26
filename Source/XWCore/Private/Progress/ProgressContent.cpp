@@ -3,12 +3,23 @@
 #include "Progress/ProgressTree.h"
 #include "Progress/CivilizationProgress.h"
 
+#include "Core/XWData.h"
+#include "Entity/BuildingTypes.h"
+#include "Entity/DistrictTypes.h"
+#include "Progress/PolicyContent.h"
+#include "World/ImprovementTypes.h"
+#include "World/Projects.h"
+#include "World/Wonders.h"
+
 /**
  * ============================================================================
  * 星位图 · 远古（2026-09-26，ER-6-3）
  * ============================================================================
  *
  * 内容照 `docs/基地/1-规格/附表/星位图-远古.md`：根 1 · 知识 11 · 社会 7 · 非凡 4。
+ *
+ * ⭐ 2026-09-26（ER-6-10D D-1）起数据驱动：节点在 `Content/XW/Data/ProgressTree.json`，`XW.Data.Reload` 重读。
+ *    这个文件只剩读表、校验与开局清单。
  * 旧的 41 个节点（科技 22 / 市政 10 / 神学 9）整个删除，后面时代按星位图再做。
  *
  * 【内部 id】能对上文明6 的沿用原来的 id，只改显示名（例：Tech.Pottery → 制陶）；
@@ -31,253 +42,210 @@ FName GetRootNodeId()
 	return Root;
 }
 
-const FProgressTreeSet& GetPlaceholderTrees()
+namespace
 {
-	static const FProgressTreeSet Trees = []()
+	const TCHAR* ProgressFile = TEXT("ProgressTree.json");
+
+	FProgressTreeSet& TreeStorage()
+	{
+		static FProgressTreeSet Trees;
+		return Trees;
+	}
+
+	bool& TreeLoaded()
+	{
+		static bool bLoaded = false;
+		return bLoaded;
+	}
+
+	/** 标了 `pending`（在等某个系统）的解锁：照常进树，跨表校验跳过 */
+	TSet<FProgressUnlock>& PendingUnlocks()
+	{
+		static TSet<FProgressUnlock> Pending;
+		return Pending;
+	}
+
+	/** 按中文名找枚举值（名字表由 Get*Name 给） */
+	template <typename TEnum>
+	bool ParseName(const FString& Text, int32 Count, const TCHAR* (*NameOf)(TEnum), TEnum& Out)
+	{
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			if (Text == NameOf((TEnum)Index)) { Out = (TEnum)Index; return true; }
+		}
+		return false;
+	}
+
+	/** 读 `ProgressTree.json`（2026-09-26 起数据驱动，ER-6-10D D-1；原来写死在这个文件里，靠 Git 兜底） */
+	void LoadTrees(TArray<FString>& OutErrors)
 	{
 		FProgressTreeSet Set;
-
-		auto Make = [](EProgressTree Tree, const TCHAR* Id, const TCHAR* Name,
-			float Cost, std::initializer_list<const TCHAR*> Prereqs)
+		PendingUnlocks().Reset();
+		TSharedPtr<FJsonObject> Root;
+		const TArray<TSharedPtr<FJsonValue>>* Nodes = nullptr;
+		if (!XWData::LoadJson(ProgressFile, Root, OutErrors) || !Root->TryGetArrayField(TEXT("nodes"), Nodes))
 		{
-			FProgressNode Node;
-			Node.Id = Id;
-			Node.DisplayName = Name;
-			Node.Tree = Tree;
-			Node.Cost = Cost;
-			Node.Era = 0;   // 全部是远古
-			for (const TCHAR* Prereq : Prereqs)
+			if (Root.IsValid()) { OutErrors.Add(FString::Printf(TEXT("%s 缺 nodes 数组"), ProgressFile)); }
+			TreeStorage() = MoveTemp(Set);
+			TreeLoaded() = true;
+			return;
+		}
+
+		for (int32 Index = 0; Index < Nodes->Num(); ++Index)
+		{
+			const TSharedPtr<FJsonObject>* Obj = nullptr;
+			if (!(*Nodes)[Index]->TryGetObject(Obj))
 			{
-				Node.Prerequisites.Add(FName(Prereq));
+				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 个节点不是对象"), ProgressFile, Index + 1));
+				continue;
 			}
-			return Node;
-		};
+			const FJsonObject& O = **Obj;
+			FProgressNode Node;
+			FString Text;
+			const int32 ErrorsBefore = OutErrors.Num();
+			auto Where = [&]() { return FString::Printf(TEXT("%s 第 %d 个节点「%s」"), ProgressFile, Index + 1, *Node.Id.ToString()); };
 
-		auto Boost = [](EBoostConditionType Type, const TCHAR* Target, int32 Count)
-		{
-			FBoostTrigger Trigger;
-			Trigger.Type = Type;
-			Trigger.TargetId = Target ? FName(Target) : NAME_None;
-			Trigger.Count = Count;
-			return Trigger;
-		};
+			if (!O.TryGetStringField(TEXT("id"), Text) || Text.IsEmpty())
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 个节点没有 id"), ProgressFile, Index + 1));
+				continue;
+			}
+			Node.Id = FName(*Text);
+			if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" id 重复")); continue; }
 
-		using ET = EProgressTree;
-		using EU = EUnlockType;
-		using EB = EBoostConditionType;
+			if (!O.TryGetStringField(TEXT("name"), Node.DisplayName) || Node.DisplayName.IsEmpty())
+			{
+				OutErrors.Add(Where() + TEXT(" 没有 name"));
+			}
+			if (!O.TryGetStringField(TEXT("tree"), Text)
+				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeName, Node.Tree))
+			{
+				OutErrors.Add(Where() + FString::Printf(TEXT(" tree 只能填 知识 / 社会 / 非凡，写的是「%s」"), *Text));
+			}
+			double Number = 0.0;
+			if (O.TryGetNumberField(TEXT("era"), Number)) { Node.Era = (int32)Number; }
+			else { OutErrors.Add(Where() + TEXT(" 没有 era")); }
+			if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = (float)Number; }
+			else { OutErrors.Add(Where() + TEXT(" 没有 cost")); }
 
-		const TCHAR* Root = TEXT("Root.PrimalWorship");
+			const TArray<TSharedPtr<FJsonValue>>* Prereqs = nullptr;
+			if (O.TryGetArrayField(TEXT("prerequisites"), Prereqs))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Prereqs) { Node.Prerequisites.Add(FName(*V->AsString())); }
+			}
 
-		// ==================================================================
-		// 根
-		// ==================================================================
-		{
-			// 开局点亮（`FEntityRegistry::AddCivilization`），花费 0。
-			// 挂在非凡树上：它是「和神的沟通」的起点。
-			FProgressNode N = Make(ET::Extraordinary, Root, TEXT("原始崇拜"), 0.0f, {});
-			N.Unlocks.Add({ EU::Project, TEXT("Sacrifice") });          // 祭祀：市中心，要旧日方尖碑，信仰换神性
-			Set.AddNode(N);
-		}
+			const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
+			if (O.TryGetArrayField(TEXT("unlocks"), Unlocks))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Unlocks)
+				{
+					const TSharedPtr<FJsonObject>* UO = nullptr;
+					FString Type, Id;
+					EUnlockType UnlockType = EUnlockType::Other;
+					if (!V->TryGetObject(UO) || !(*UO)->TryGetStringField(TEXT("type"), Type) || !(*UO)->TryGetStringField(TEXT("id"), Id)
+						|| !ParseName<EUnlockType>(Type, (int32)EUnlockType::Num, &GetUnlockTypeName, UnlockType) || Id.IsEmpty())
+					{
+						OutErrors.Add(Where() + FString::Printf(TEXT(" 有一条解锁写错了（type「%s」id「%s」）"), *Type, *Id));
+						continue;
+					}
+					Node.Unlocks.Add({ UnlockType, FName(*Id) });
+					FString Pending;
+					if ((*UO)->TryGetStringField(TEXT("pending"), Pending) && !Pending.IsEmpty())
+					{
+						PendingUnlocks().Add(FProgressUnlock(UnlockType, FName(*Id)));
+					}
+				}
+			}
 
-		// ==================================================================
-		// 知识（燃料：科技值）
-		// ==================================================================
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Mining"), TEXT("矿业"), 25.0f, { Root });
-			N.Unlocks.Add({ EU::Improvement, TEXT("Mine") });
-			N.Unlocks.Add({ EU::Improvement, TEXT("Quarry") });
-			N.Unlocks.Add({ EU::Other, TEXT("ClearWoods") });           // 砍伐树林
-			N.Unlocks.Add({ EU::Other, TEXT("HarvestCopper") });        // 收获铜
-			N.Boost = Boost(EB::ImproveTiles, nullptr, 1);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.AnimalHusbandry"), TEXT("放牧"), 25.0f, { Root });
-			N.Unlocks.Add({ EU::Improvement, TEXT("Pasture") });
-			N.Unlocks.Add({ EU::Improvement, TEXT("Camp") });
-			N.Unlocks.Add({ EU::Equipment, TEXT("LeatherArmor") });     // 皮甲
-			// 资源显示：马（写在资源定义上，见 ResourceContent）
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Pottery"), TEXT("制陶"), 25.0f, { Root });
-			N.Unlocks.Add({ EU::Building, TEXT("Granary") });
-			N.Unlocks.Add({ EU::Wonder, TEXT("GreatBath") });           // 洗礼池
-			N.Unlocks.Add({ EU::Other, TEXT("HarvestFarmBonus") });     // 收获农场上的加成资源
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Sailing"), TEXT("航海"), 50.0f, { Root });
-			N.Unlocks.Add({ EU::Improvement, TEXT("FishingBoats") });
-			N.Unlocks.Add({ EU::Other, TEXT("CoastalWading") });        // 近海涉水：离最近陆地 ≤ 3 格，水上移动力 1
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Astrology"), TEXT("占卜"), 50.0f, { Root });
-			N.Unlocks.Add({ EU::District, TEXT("HolySite") });
-			N.Unlocks.Add({ EU::Building, TEXT("Shrine") });            // 祭坛
-			N.Unlocks.Add({ EU::Wonder, TEXT("Stonehenge") });          // 巨石阵
-			N.Unlocks.Add({ EU::Equipment, TEXT("ManaCrystal") });      // 魔力水晶
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Irrigation"), TEXT("灌溉"), 50.0f,
-				{ TEXT("Tech.Pottery") });
-			N.Unlocks.Add({ EU::Improvement, TEXT("Plantation") });
-			N.Unlocks.Add({ EU::Wonder, TEXT("HangingGardens") });      // 悬圃
-			N.Unlocks.Add({ EU::Other, TEXT("DrainMarsh") });           // 清理沼泽
-			N.Unlocks.Add({ EU::Equipment, TEXT("ClothArmor") });       // 布甲
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Writing"), TEXT("铭文"), 50.0f,
-				{ TEXT("Tech.Pottery") });
-			N.Unlocks.Add({ EU::District, TEXT("Campus") });
-			N.Unlocks.Add({ EU::Building, TEXT("Library") });
-			N.Unlocks.Add({ EU::Wonder, TEXT("Etemenanki") });          // 通天塔
-			N.Unlocks.Add({ EU::Equipment, TEXT("Spellbook") });        // 魔法书
-			N.Unlocks.Add({ EU::Project, TEXT("SkillResearch") });      // 术式研究（远古只抽 D 级）
-			N.Boost = Boost(EB::MeetCivilizations, nullptr, 1);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Archery"), TEXT("弓术"), 50.0f,
-				{ TEXT("Tech.AnimalHusbandry") });
-			N.Unlocks.Add({ EU::Wonder, TEXT("TempleOfArtemis") });     // 月狩祠
-			N.Unlocks.Add({ EU::Equipment, TEXT("Bow") });              // 弓
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.TheWheel"), TEXT("造车"), 80.0f,
-				{ TEXT("Tech.Mining") });
-			N.Unlocks.Add({ EU::Building, TEXT("WaterMill") });         // 水磨
-			N.Unlocks.Add({ EU::Other, TEXT("FlatlandDash") });         // 平地疾行
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.Masonry"), TEXT("垒石"), 80.0f,
-				{ TEXT("Tech.Mining") });
-			N.Unlocks.Add({ EU::Building, TEXT("AncientWalls") });      // 夯土垣
-			N.Unlocks.Add({ EU::Wonder, TEXT("Pyramids") });            // 巨陵
-			N.Unlocks.Add({ EU::Other, TEXT("HarvestStone") });         // 收获石材
-			N.Unlocks.Add({ EU::Other, TEXT("Siege") });                // 攻城：忽视城墙减伤 20 个百分点
-			N.Unlocks.Add({ EU::Equipment, TEXT("HeavyShield") });      // 重盾
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Technology, TEXT("Tech.BronzeWorking"), TEXT("冶铜"), 80.0f,
-				{ TEXT("Tech.Mining") });
-			N.Unlocks.Add({ EU::District, TEXT("Encampment") });        // 英灵场
-			N.Unlocks.Add({ EU::Building, TEXT("Barracks") });          // 砺兵台
-			N.Unlocks.Add({ EU::Other, TEXT("ClearRainforest") });      // 砍伐雨林
-			N.Unlocks.Add({ EU::Equipment, TEXT("Handaxe") });          // 手斧
-			N.Unlocks.Add({ EU::Equipment, TEXT("Spear") });            // 矛
-			// 资源显示：铁（写在资源定义上，见 ResourceContent）
-			Set.AddNode(N);
-		}
+			const TSharedPtr<FJsonObject>* Boost = nullptr;
+			if (O.TryGetObjectField(TEXT("boost"), Boost))
+			{
+				FString Type, Target;
+				(*Boost)->TryGetStringField(TEXT("type"), Type);
+				(*Boost)->TryGetStringField(TEXT("target"), Target);
+				if (!ParseName<EBoostConditionType>(Type, (int32)EBoostConditionType::Num, &GetBoostConditionName, Node.Boost.Type))
+				{
+					OutErrors.Add(Where() + FString::Printf(TEXT(" boost.type 写错了「%s」"), *Type));
+				}
+				Node.Boost.TargetId = Target.IsEmpty() ? NAME_None : FName(*Target);
+				if ((*Boost)->TryGetNumberField(TEXT("count"), Number)) { Node.Boost.Count = (int32)Number; }
+			}
 
-		// ==================================================================
-		// 社会（燃料：文化值）
-		// ==================================================================
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.CodeOfLaws"), TEXT("律令"), 20.0f, { Root });
-			N.Unlocks.Add({ EU::Government, TEXT("Gov.Tribe") });       // 部族（等级 0，第一个政体）
-			N.Unlocks.Add({ EU::Other, TEXT("CityLords") });            // 设立城主
-			N.Unlocks.Add({ EU::Other, TEXT("FoundMoreCities") });      // 允许建第二座城
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.GodKing") });    // 天赋王权
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.UrbanPlanning") });
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Discipline") }); // 纪律
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Survey") });     // 调查
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.Craftsmanship"), TEXT("百工"), 40.0f,
-				{ TEXT("Civic.CodeOfLaws") });
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Ilkum") });      // 徭役
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Agoge") });      // 斯巴达教育
-			N.Boost = Boost(EB::ImproveTiles, nullptr, 3);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.ForeignTrade"), TEXT("通商"), 40.0f,
-				{ TEXT("Civic.CodeOfLaws") });
-			N.Unlocks.Add({ EU::Other, TEXT("TradeRoute") });           // 跑商
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Caravansaries") });
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.MaritimeIndustries") }); // 海运业
-			N.Boost = Boost(EB::MeetCivilizations, nullptr, 1);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.MilitaryTradition"), TEXT("尚武"), 50.0f,
-				{ TEXT("Civic.Craftsmanship") });
-			N.Unlocks.Add({ EU::Other, TEXT("FlankingSupport") });      // 夹击与支援加成
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Maneuver") });   // 演习
-			N.Unlocks.Add({ EU::Equipment, TEXT("Dagger") });           // 匕首
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.Mysticism"), TEXT("秘传"), 50.0f,
-				{ TEXT("Civic.ForeignTrade") });
-			N.Unlocks.Add({ EU::District, TEXT("Preserve") });
-			N.Unlocks.Add({ EU::Building, TEXT("Grove") });             // 古林
-			N.Unlocks.Add({ EU::Wonder, TEXT("Oracle") });              // 占星台
-			N.Unlocks.Add({ EU::Other, TEXT("Missionary") });           // 传教
-			N.Boost = Boost(EB::BuildDistricts, TEXT("HolySite"), 1);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.StateWorkforce"), TEXT("丁役"), 70.0f,
-				{ TEXT("Civic.Craftsmanship") });
-			N.Unlocks.Add({ EU::District, TEXT("GovernmentPlaza") });
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.ForcedLabor") }); // 强迫劳役
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Conscription") }); // 征兵制
-			N.Boost = Boost(EB::BuildDistricts, nullptr, 3);
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Civic, TEXT("Civic.EarlyEmpire"), TEXT("拓疆"), 70.0f,
-				{ TEXT("Civic.ForeignTrade") });
-			N.Unlocks.Add({ EU::Other, TEXT("BorderControl") });        // 加固边境、开放边界（外交挂起 H-113）
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.LandSurveyors") }); // 土地测量员
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Colonization") });  // 殖民
-			N.Unlocks.Add({ EU::PolicyCard, TEXT("Card.Limitanei") });  // 边防军
-			Set.AddNode(N);
-		}
-
-		// ==================================================================
-		// 非凡（燃料：神性，感受不消耗）—— 花费是占位
-		// ==================================================================
-		{
-			FProgressNode N = Make(ET::Extraordinary, TEXT("Extra.Conversion"), TEXT("皈依神谕"), 25.0f,
-				{ Root, TEXT("Tech.Astrology") });
-			N.Unlocks.Add({ EU::Other, TEXT("ConvertFaithless") });     // 祭坛把无信仰者转成信徒（专家 6 回合）
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Extraordinary, TEXT("Extra.Covenant"), TEXT("契约神谕"), 25.0f,
-				{ Root });
-			N.Unlocks.Add({ EU::Other, TEXT("PantheonTier1") });        // 万神殿信条第 1 层
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Extraordinary, TEXT("Extra.HiddenOracle"), TEXT("秘藏神谕"), 40.0f,
-				{ Root, TEXT("Tech.Astrology") });
-			N.Unlocks.Add({ EU::Project, TEXT("HiddenOracle") });       // 圣地项目：信仰换一卷秘藏神谕
-			Set.AddNode(N);
-		}
-		{
-			FProgressNode N = Make(ET::Extraordinary, TEXT("Extra.Revelation"), TEXT("天启神谕"), 80.0f,
-				{ TEXT("Extra.HiddenOracle") });
-			N.Unlocks.Add({ EU::SequenceRank, TEXT("LowExtraordinary") }); // 初阶：序列配方 + 祭坛晋升
-			N.Unlocks.Add({ EU::Other, TEXT("GiftedSkillChoice") });    // 神赐术式六选一
-			Set.AddNode(N);
+			if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }
 		}
 
 		Set.RebuildIndex();
-		return Set;
-	}();
+		TArray<FString> Structural;
+		Set.Validate(Structural);   // 前置不存在、同一样东西被两个节点解锁、有环
+		for (const FString& E : Structural) { OutErrors.Add(FString::Printf(TEXT("%s %s"), ProgressFile, *E)); }
 
-	return Trees;
+		TreeStorage() = MoveTemp(Set);
+		TreeLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
+
+	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力 / 装备图纸——不查） */
+	void CheckTreeReferences(TArray<FString>& OutErrors)
+	{
+		auto IsDistrictId = [](FName Id)
+		{
+			for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
+			{
+				if (Id == GetDistrictTypeId((EDistrictType)Index)) { return true; }
+			}
+			return false;
+		};
+
+		for (const FProgressNode& Node : TreeStorage().GetAllNodes())
+		{
+			for (const FProgressUnlock& U : Node.Unlocks)
+			{
+				if (PendingUnlocks().Contains(U)) { continue; }   // 在等系统，先不查
+				bool bOk = true;
+				switch (U.Type)
+				{
+				case EUnlockType::District:    bOk = IsDistrictId(U.Id); break;
+				case EUnlockType::Building:    bOk = XWBuilding::Find(U.Id) != nullptr; break;
+				case EUnlockType::Improvement: bOk = XWImprovements::Find(U.Id) != nullptr; break;
+				case EUnlockType::Government:  bOk = XWPolicy::FindGovernment(U.Id) != nullptr; break;
+				case EUnlockType::PolicyCard:  bOk = XWPolicy::FindCard(U.Id) != nullptr; break;
+				case EUnlockType::Project:     bOk = XWProject::Find(U.Id) != nullptr; break;
+				case EUnlockType::Wonder:      bOk = XWWonder::Find(U.Id) != nullptr; break;
+				default: break;
+				}
+				if (!bOk)
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」解锁的%s「%s」不存在"),
+						ProgressFile, *Node.Id.ToString(), GetUnlockTypeName(U.Type), *U.Id.ToString()));
+				}
+			}
+			if (Node.Boost.Type == EBoostConditionType::BuildDistricts && !Node.Boost.TargetId.IsNone() && !IsDistrictId(Node.Boost.TargetId))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」鼓舞要建的区域「%s」不存在"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
+			}
+			if (Node.Boost.Type == EBoostConditionType::BuildBuildings && !Node.Boost.TargetId.IsNone() && !XWBuilding::Find(Node.Boost.TargetId))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」鼓舞要建的建筑「%s」不存在"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
+			}
+		}
+	}
+
+	struct FTreeCheckRegistrar
+	{
+		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree 引用"), &CheckTreeReferences); }
+	} GTreeCheck;
+}
+
+const FProgressTreeSet& GetPlaceholderTrees()
+{
+	if (!TreeLoaded())
+	{
+		TArray<FString> Errors;
+		LoadTrees(Errors);
+		XWData::LogErrors(TEXT("ProgressTree"), Errors);
+	}
+	return TreeStorage();
 }
 
 bool IsAvailableFromStart(EUnlockType Type, FName Id)

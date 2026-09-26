@@ -154,6 +154,9 @@ enum class EBoostConditionType : uint8
 	Num
 };
 
+/** 鼓舞条件的短名（数据表里填这个，2026-09-26 ER-6-10D） */
+XWCORE_API const TCHAR* GetBoostConditionName(EBoostConditionType Type);
+
 
 
 struct FBoostTrigger
