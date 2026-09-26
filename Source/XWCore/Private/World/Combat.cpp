@@ -8,6 +8,8 @@
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
+#include "Entity/BuildingTypes.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Movement/MapOccupancy.h"
 #include "World/CombatStats.h"
@@ -304,27 +306,47 @@ bool Rescue(FXWWorld& World, FPersonHandle Handle, float Amount)
 // ---------------------------------------------------------------------------
 
 /**
- * ⭐⭐ 这个人**在城里**吗（2026-09-19 阶段 5）。
- *
- * ```
- * 是市民（EPersonState::InCity）                    ⭐ 本来就在城里
- * 或 站在**自己文明**某座城的**中心格**上            ⭐ 走进了城
- * ```
- *
- * ⚠️ 用中心格而不是"领土内"：⭐「回到城池」字面就是走进城，
- *    ⚠️ 而且守军站中心格那套（M7.4-R）已经在用同一个概念。
+ * 这个人此刻在自己文明的哪座城里（2026-09-26 由 `IsInOwnCity` 改成返回是哪座城）。
+ * 城里的市民算；站在自家市中心格上的也算。不在就返回无效句柄。
  */
-static bool IsInOwnCity(const FXWWorld& World, const FPerson& Person)
+static FCityHandle GetOwnCityOf(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 {
-	if (Person.State == EPersonState::InCity) { return true; }
-	if (!Person.IsOnMap()) { return false; }
+	if (Person.State == EPersonState::InCity)
+	{
+		return World.GetCities().GetCityOf(Handle);
+	}
+	if (!Person.IsOnMap()) { return FCityHandle(); }
 
 	const FCityHandle Owner = World.GetCities().GetTileOwner(Person.TileIndex);
 	const FCity* City = World.GetCities().Find(Owner);
 
-	return City
-		&& City->CenterTile == Person.TileIndex
-		&& City->Civilization == Person.Civilization;
+	return (City && City->CenterTile == Person.TileIndex
+		&& City->Civilization == Person.Civilization) ? Owner : FCityHandle();
+}
+
+/**
+ * 这座城的征兵速度：城里英灵场上最好那栋密修所的 `DivinityRecoveryBonus`（远古密修所 20）。
+ * 0 = 这座城没有英灵场或没有密修所 —— 伤兵不回、也不征兵（用户 2026-09-26 定）。
+ */
+static float GetRecruitRate(const FXWWorld& World, FCityHandle CityHandle)
+{
+	float Best = 0.0f;
+	TArray<FDistrictHandle> Handles;
+	World.GetDistricts().GetDistrictsOf(CityHandle, Handles);
+	for (FDistrictHandle Handle : Handles)
+	{
+		const FDistrict* District = World.GetDistricts().Find(Handle);
+		if (!District || District->Type != EDistrictType::Encampment) { continue; }
+
+		for (const FDistrictBuilding& Building : District->Buildings)
+		{
+			if (const FBuildingDef* Def = XWBuilding::Find(Building.Id))
+			{
+				Best = FMath::Max(Best, Def->DivinityRecoveryBonus);
+			}
+		}
+	}
+	return Best;
 }
 
 void TickRecovery(FXWWorld& World)
@@ -333,17 +355,20 @@ void TickRecovery(FXWWorld& World)
 
 	int32 Recovered = 0;
 
-	// --- ⭐⭐ **回到城池才恢复**（2026-09-19 用户定）---
+	// --- 神性恢复 = 征兵链（2026-09-26 用户定，ER-6-5 3-c）---
 	//
-	//   ⚠️⚠️ 这**取代了**旧的「每回合凭空回 MaxHealth × 5%」。
-	//      > 用户原话：「率土的世界回合伤病是**回到城池就恢复**，我们照做就好了」
+	//   掉的神性照旧分两份：92% 进伤兵池、8% 当场阵亡。回到自己的城、且城里有
+	//   **英灵场 + 密修所**时：
 	//
-	//   ⭐⭐ 而且恢复**只能从伤兵池里捞** —— ⚠️ 捞不到已经阵亡的那份。
-	//
-	//   ⚠️ 重伤者自己走不动 —— ⭐ 他们靠**跟随队伍移动**被带回城
-	//      （见 `FXWWorld::MovePersonTo`）。⚠️ 全队重伤就只能躺在原地等处置。
+	//   ```
+	//   ① 伤兵池   一回合全部回来，不花国库
+	//   ② 阵亡那份 征兵 —— 每回合从**文明国库**的神性里补，最多补密修所给的量
+	//              （远古密修所 20，对应初阶上限 100 → 5 回合补满）；国库不够就只补剩下的
+	//   ```
+	//   ⚠️ 神性不守恒，这里不记账（用户 2026-09-26：「神性账本本来就不用对上」）。
+	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `FXWWorld::MovePersonTo`）。
 	World.GetEntities().ForEachPersonMutable(
-		[&World, &Params, &Recovered](FPersonHandle, FPerson& Person)
+		[&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person)
 		{
 			const FCombatStats Stats = GetStatsFor(Person, Params);
 			if (Stats.MaxHealth <= 0.0f) { return; }
@@ -351,19 +376,37 @@ void TickRecovery(FXWWorld& World)
 			EnsureHealth(Person, Params);
 
 			if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return; }
-			if (Person.WoundedTroops <= 0.0f) { return; }
-			if (!IsInOwnCity(World, Person)) { return; }
 
-			// ⭐⭐ 三者取小：理论量 / 伤兵池 / 还差多少才满
-			const float Healed = FMath::Min3(
-				Stats.MaxHealth * Params.CityRecoveryRate,
-				Person.WoundedTroops,
+			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
+			if (!City.IsSet()) { return; }
+
+			const float RecruitRate = GetRecruitRate(World, City);
+			if (RecruitRate <= 0.0f) { return; }
+
+			// ① 伤兵池：一回合回满
+			const float Healed = FMath::Min(Person.WoundedTroops,
 				Stats.MaxHealth - Person.GetHeldDivinity());
+			if (Healed > 0.0f)
+			{
+				Person.BoundReason += Healed;
+				Person.WoundedTroops -= Healed;
+			}
 
-			if (Healed <= 0.0f) { return; }
-
-			Person.BoundReason += Healed;
-			Person.WoundedTroops -= Healed;
+			// ② 阵亡那份：伤兵池空了才征兵，花文明国库
+			const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
+			if (Missing > 0.0f && Person.WoundedTroops <= 0.0f)
+			{
+				if (FCivilization* Civ = World.GetEntities().FindCivilization(Person.Civilization))
+				{
+					float& Stock = Civ->Treasury.Values[(int32)EYieldType::Divinity];
+					const float Drawn = FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock));
+					if (Drawn > 0.0f)
+					{
+						Stock -= Drawn;
+						Person.BoundReason += Drawn;
+					}
+				}
+			}
 
 			// ⭐⭐ 回到线上就**站起来**（用户定：30%）
 			if (Person.IsIncapacitated()

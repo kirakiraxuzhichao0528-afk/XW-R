@@ -111,9 +111,6 @@ struct XWCORE_API FBuildAccount
 	/** ⭐ 完成时的等待回合之和 —— ⚠️ 除以 `Completed` 才是平均 */
 	int32 WaitTurnsTotal = 0;
 
-	/** ⚠️⚠️ 锤子攒够了却**卡在队首等神性**的回合数 */
-	int32 DivinityStallTurns = 0;
-
 	/** ⭐ 平均等了几回合（⚠️ 没完成过就是 0） */
 	float GetAverageWait() const
 	{
@@ -145,9 +142,6 @@ public:
 
 	/** ⭐ 投产那一侧：完成了，等了 `WaitTurns` 回合 */
 	void NoteCompleted(FName Id, int32 WaitTurns);
-
-	/** ⚠️ 投产那一侧：这一回合卡在等神性 */
-	void NoteDivinityStall(FName Id);
 
 	const FBuildAccount* Find(FName Id) const { return Accounts.Find(Id); }
 

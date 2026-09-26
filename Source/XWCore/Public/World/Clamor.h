@@ -56,11 +56,10 @@ class FXWWorld;
  */
 enum class EClamorSource : uint8
 {
-	/** ⭐ 神迹设施 —— ⚠️ 「神迹轨高响动」此前**只有注释，没有字段** */
-	MiracleFacility = 0,
+	// ⚠️ 2026-09-26：「神迹设施」一项随旧神迹设施删除（存档随之变）
 
 	/** ⭐ 神的存在本身：神越多、古神越多，水位越高 */
-	Pantheon,
+	Pantheon = 0,
 
 	/** ⭐ 失控者 —— 系统 B 已经在跑 */
 	Rogue,
@@ -112,9 +111,6 @@ struct FClamorParams
 	int32 SustainedTurnsToSignal = 10;
 
 	// --- 各来源的系数（⏳ 全是占位）---------------------------------
-
-	/** 每点神性载量的神迹设施 → 多少响动 */
-	float PerMiracleLoad = 0.5f;
 
 	/** 每位**活着的**神 → 多少响动 */
 	float PerLivingGod = 0.4f;

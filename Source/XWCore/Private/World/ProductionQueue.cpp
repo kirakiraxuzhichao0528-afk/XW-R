@@ -264,8 +264,7 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 
 FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 	FCityRegistry& Cities, FDistrictRegistry& Districts,
-	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-	float AvailableDivinity)
+	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params)
 {
 	FProductionTickResult Result;
 
@@ -306,52 +305,6 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			break;
 		}
 
-		// --- ⭐⭐ 神迹要先看**神性够不够**（M6.8，2026-09-06 用户定）---
-		//
-		//   > 用户原话：「**神性不够就建不成神迹** 是肯定的」
-		//
-		//   ⚠️⚠️ 在此之前它是**建得成的**：生产力攒够就落成，
-		//      ⭐ 而世界层再去扣神性时扣不到，那份神性就是**凭空造的**
-		//      （账本上那栏 `Created` 就是为它开的）。
-		//
-		//   ⭐ 现在改成：**攒好了也先不落成**，留在队首等神性。
-		//      ⚠️ 生产力不退也不浪费 —— 它就存在这一项里，
-		//      ⭐ 于是「神散空了」会**卡住整条队列**，
-		//         而那正是「信仰不能换神性了，需要其他途径获取」的体感。
-		{
-			float MiracleCost = 0.0f;
-			if (Head.Type == EProductionItemType::Building)
-			{
-				if (const FBuildingDef* Def = XWBuilding::Find(Head.BuildingId))
-				{
-					// ⚠️ 2026-09-22：原先还要判「是不是神迹轨」—— 轨道已删，
-					//    ⭐ 现在只看这栋楼要不要花神性。
-					if (Def->DivinityCost > 0.0f)
-					{
-						MiracleCost = Def->DivinityCost;
-					}
-				}
-			}
-
-			// ⚠️ 减掉这一回合已经允诺出去的 —— ⭐ 一回合连造两栋神迹时，
-			//    第二栋看到的余额必须是扣过第一栋的。
-			const float Left = AvailableDivinity - Result.MiracleDivinityDrawn;
-
-			if (MiracleCost > 0.0f && MiracleCost > Left + KINDA_SMALL_NUMBER)
-			{
-				Result.BlockedByDivinity += 1;
-				Result.BlockedDescriptions.Add(FString::Printf(
-					TEXT("%s（要 %.1f 神性，只剩 %.1f）"),
-					*Head.Describe(), MiracleCost, FMath::Max(0.0f, Left)));
-
-				// ⭐⭐ M8.3-8：⚠️ 这就是**神性竞争**那一栏
-				Note.bStalledByDivinity = true;
-				Result.Investments.Add(MoveTemp(Note));
-
-				break;   // ⭐ 留在队首等着 —— ⚠️ 不作废、不退生产力
-			}
-		}
-
 		// --- 完成 ---
 		const FProductionItem Finished = Head;
 
@@ -366,22 +319,6 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 			Result.CompletedCount += 1;
 			Result.CompletedDescriptions.Add(Finished.Describe());
 
-			// ⏳⏳ **神迹设施占的神性，是从对应的神那里来的**
-			//    （M6.2-3，2026-09-04 用户定；这是占位途径，后续会有更多）。
-			//
-			//    ⚠️ 这里**不认识神**，只把数字攒起来 ——
-			//       ⭐ 由世界层去扣那位神的 `Divinity`。
-			if (Finished.Type == EProductionItemType::Building)
-			{
-				if (const FBuildingDef* Def = XWBuilding::Find(Finished.BuildingId))
-				{
-					// ⚠️ 2026-09-22：轨道已删，只看要不要花神性。
-					if (Def->DivinityCost > 0.0f)
-					{
-						Result.MiracleDivinityDrawn += Def->DivinityCost;
-					}
-				}
-			}
 		}
 		else
 		{

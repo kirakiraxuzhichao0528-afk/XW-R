@@ -63,8 +63,6 @@ struct XWCORE_API FProductionItem
 	/** 已经投进去多少 */
 	float AccumulatedProduction = 0.0f;
 
-	float DivinityCost = 0.0f;
-
 	/**
 	 * ⭐⭐ 下单的那一回合（M8.3-8）—— ⚠️ 「这一项等了多久」唯一的来源。
 	 *
@@ -124,7 +122,6 @@ struct XWCORE_API FProductionItem
 
 		Ar << Item.ProductionCost;
 		Ar << Item.AccumulatedProduction;
-		Ar << Item.DivinityCost;
 		Ar << Item.EnqueuedTurn;   // ⭐ M8.3-8 —— ⚠️ 见字段上的注释
 		return Ar;
 	}

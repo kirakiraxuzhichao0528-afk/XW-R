@@ -16,10 +16,10 @@
 FString FDivinityAudit::ToString() const
 {
 	return FString::Printf(
-		TEXT("神 %.1f｜人 %.1f｜国库 %.1f｜城 %.1f｜设施 %.1f｜"
+		TEXT("神 %.1f｜人 %.1f｜国库 %.1f｜"
 			 "散落 %.1f｜在途 %.1f｜散逸 %.1f｜⭐凝入序列 %.1f"
 			 "  =  %.1f（应为 %.1f，误差 %.4f）%s"),
-		HeldByGods, HeldByPeople, InTreasuries, InCities, InFacilities,
+		HeldByGods, HeldByPeople, InTreasuries,
 		Scattered, InTransit, Dissipated, ConsumedByRank,
 		Total, Expected, GetError(),
 		Created > 0.0f
@@ -76,24 +76,7 @@ FDivinityAudit Audit(const FXWWorld& World)
 			Result.InTreasuries += Civ.Treasury.Get(EYieldType::Divinity);
 		});
 
-	// --- ⭐ 城里的储备 + 设施占的 ---
-	{
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetAllCities(Cities);
-
-		for (FCityHandle Handle : Cities)   // ⚠️ 按槽位顺序 —— 确定性
-		{
-			const FCity* City = World.GetCities().Find(Handle);
-			if (!City) { continue; }
-
-			Result.InCities += City->StoredDivinity;
-
-			// ⭐⭐ 设施里**沉着**神性：建神迹时花掉的那一笔
-			//    正好等于 `Def.DivinityCost`（见 `ProductionQueue.cpp`）——
-			//    ⚠️ 所以它是一栏账，不是一个"压力指标"。
-			Result.InFacilities += World.GetDistricts().GetCityDivinityInFacilities(Handle);
-		}
-	}
+	// ⚠️ 2026-09-26：城市储备与神迹设施两栏随旧神迹设施删除
 
 	// --- ⭐ 散落在地图上的 ---
 	Result.Scattered = GetTotalScattered(World);
@@ -112,7 +95,7 @@ FDivinityAudit Audit(const FXWWorld& World)
 	Result.ConsumedByRank = World.DivinityLedger.ConsumedByRank;
 
 	Result.Total = Result.HeldByGods + Result.HeldByPeople + Result.InTreasuries
-		+ Result.InCities + Result.InFacilities + Result.Scattered
+		+ Result.Scattered
 		+ Result.InTransit + Result.Dissipated + Result.ConsumedByRank;
 
 	Result.Created = World.DivinityLedger.Created;

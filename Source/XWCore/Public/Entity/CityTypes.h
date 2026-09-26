@@ -223,16 +223,6 @@ struct FCity
 	 */
 	int32 CultureTilesGained = 0;
 
-	/**
-	 * ⭐ 这座城存着的神性。
-	 *
-	 * ⚠️ 与文明国库里的神性不是一回事：国库那份是拿来造人的（L2-6），
-	 *    这一份是**存在神性回廊里**的实物储备，会溢出、会外泄。
-	 *
-	 * ⭐ 存量**超过**仓储容量时，每回合外泄【超出的那一部分】
-	 *    —— 不是"越满越凶"（2026-08-31 用户定）。
-	 */
-	float StoredDivinity = 0.0f;
 
 	/**
 	 * ⭐ 生产队列。**单队列**（L2-6）——
@@ -273,7 +263,6 @@ struct FCity
 		Ar << City.BaseHousing;
 		Ar << City.CultureStockpile;
 		Ar << City.CultureTilesGained;
-		Ar << City.StoredDivinity;
 		Ar << City.ProductionQueue;
 		return Ar;
 	}

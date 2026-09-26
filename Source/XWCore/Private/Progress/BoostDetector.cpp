@@ -305,23 +305,6 @@ FBoostProgress Evaluate(const FBoostTrigger& Trigger, FCivilizationHandle CivHan
 		break;
 	}
 
-	case EBoostConditionType::StoreDivinity:
-	{
-		// ⚠️ 取**单城最高**而不是全文明累加 ——
-		//    条件写的是"城市存下 N 点神性"，攒够一座城才算。
-		float Best = 0.0f;
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(CivHandle, Cities);
-		for (FCityHandle City : Cities)
-		{
-			if (const FCity* CityData = World.GetCities().Find(City))
-			{
-				Best = FMath::Max(Best, CityData->StoredDivinity);
-			}
-		}
-		Result.Current = FMath::FloorToInt(Best);
-		break;
-	}
 
 	case EBoostConditionType::PersonHoldsDivinity:
 	{

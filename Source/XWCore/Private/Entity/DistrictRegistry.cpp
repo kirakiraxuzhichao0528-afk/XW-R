@@ -765,25 +765,6 @@ float FDistrictRegistry::GetCityDistrictHousing(FCityHandle City,
 	return Total;
 }
 
-float FDistrictRegistry::GetCityDivinityInFacilities(FCityHandle City) const
-{
-	float Total = 0.0f;
-
-	// ⭐⭐ 建这些设施时花掉的神性 —— ⚠️ 它**没有蒸发**，是沉在设施里。
-	//
-	// ⚠️⚠️ 神性守恒审计要用这一笔（`DivinityLedger`）：国库 + 城市库存 +
-	//    人体内 + **设施里的这一份**，四项加起来才对得上总量。
-	//
-	// ⚠️ 2026-09-21 之前这里是两个恒等的函数（`GetCityDivinityLoad` /
-	//    `GetCityDivinityHeld`），⭐ 载量与溢出删除后它们彻底同义，已合并。
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.DivinityCost;
-		});
-
-	return Total;
-}
 
 float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 {

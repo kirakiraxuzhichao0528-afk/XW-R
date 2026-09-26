@@ -285,16 +285,7 @@ struct FCombatParams
 	 */
 	float WoundedDecayPerRound = 0.87f;
 
-	/**
-	 * ⭐⭐ **在城里**每个世界回合从伤兵池捞回 `MaxHealth` 的多少（⏳ 占位）。
-	 *
-	 * ⚠️⚠️ 这取代了旧的 `RecoveryRatePerTurn`（那是**凭空**每回合回 5%）——
-	 *    ⭐ 用户 2026-09-19 定：**回到城池才恢复**。
-	 *
-	 * ⚠️ 不在城里的人**一点都不恢复** —— ⭐ 而重伤者不能自己走，
-	 *    所以他们靠「**跟随队伍移动**」被带回城（用户定，见 `FXWWorld::MovePersonTo`）。
-	 */
-	float CityRecoveryRate = 0.15f;
+	// ⚠️ 2026-09-26：`CityRecoveryRate` 删除 —— 伤兵池回城一回合回满；阵亡那份由密修所征兵（`FBuildingDef::DivinityRecoveryBonus`）
 
 	/** ⭐ 回到这个比例就**站起来**（⏳ 占位 30%） */
 	float StandUpRatio = 0.30f;

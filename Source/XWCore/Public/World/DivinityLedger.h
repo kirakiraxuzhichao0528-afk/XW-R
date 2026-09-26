@@ -157,8 +157,6 @@ struct FDivinityAudit
 	float HeldByGods = 0.0f;
 	float HeldByPeople = 0.0f;
 	float InTreasuries = 0.0f;
-	float InCities = 0.0f;
-	float InFacilities = 0.0f;
 
 	/** ⭐ 散落在地图上的 */
 	float Scattered = 0.0f;

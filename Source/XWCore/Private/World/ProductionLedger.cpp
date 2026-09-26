@@ -81,10 +81,6 @@ void FProductionLedger::NoteCompleted(FName Id, int32 WaitTurns)
 	Account.WaitTurnsTotal += FMath::Max(0, WaitTurns);
 }
 
-void FProductionLedger::NoteDivinityStall(FName Id)
-{
-	++Accounts.FindOrAdd(Id).DivinityStallTurns;
-}
 
 void FProductionLedger::GetSorted(TArray<TPair<FName, FBuildAccount>>& Out) const
 {

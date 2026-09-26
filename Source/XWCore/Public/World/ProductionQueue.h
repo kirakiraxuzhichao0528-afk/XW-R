@@ -110,38 +110,11 @@ struct FProductionTickResult
 	int32 InvalidatedCount = 0;
 
 	/**
-	 * ⏳⏳ 本回合完成的**神迹轨设施**一共要占多少神性（M6.2-3，2026-09-04 用户定）。
-	 *
-	 * > 用户原话：「神性流向信徒的途径，应该是通过很多方式，比如**花费信仰
-	 * >   建造的神迹建筑**，这个建筑获得的神性，就是**从对应的神那里来的**。」
-	 *
-	 * ⭐⭐ 于是「神把自己散出去」第一次有了**真实的游戏内入口** ——
-	 *    不再只有测试在调 `GrantDivinityFromGod`。
-	 *
-	 * ⚠️ `TickProduction` 自己**不认识神**（它只拿到城和区域），
-	 *    ⭐ 所以它把数字算出来放这儿，由**世界层**去扣对应那位神的神性。
-	 *
-	 * ⏳ 这是**占位途径**：后续会做很多神性流通的设计（用户明确说了）。
-	 */
-	float MiracleDivinityDrawn = 0.0f;
-
-	/**
-	 * ⭐⭐ 这一回合有几项**因为神性不够而没落成**（M6.8，用户定）。
-	 *
-	 * ⚠️ 它们**没有作废**，也没有退生产力 —— ⭐ 就攒在队首等着。
-	 *    ⚠️ 一个读 0 的计数摆在面板上，比"队列不动了却没人说为什么"好得多。
-	 */
-	int32 BlockedByDivinity = 0;
-
-	/** ⭐ 卡住的是哪一项、差多少 —— ⚠️ 只给一个计数说明不了任何事 */
-	TArray<FString> BlockedDescriptions;
-
-	/**
 	 * ⭐⭐ 这一回合的锤子**投给了谁**（M8.3-8）。
 	 *
 	 * ⚠️⚠️ `TickProduction` **拿不到 World**（它只拿 registry）——
 	 *    ⭐ 所以投向算出来放这儿，由**世界层**去记进产能总账。
-	 *    ⭐⭐ 与 `MiracleDivinityDrawn` 是同一个套路：
+	 *    ⭐⭐ 套路：
 	 *       ⚠️ 底层不认识上层的东西，就把数字**带回去**，
 	 *       ⚠️⚠️ 而不是在底层偷偷写一个全局。
 	 */
@@ -158,9 +131,6 @@ struct FProductionTickResult
 
 		/** ⭐ 下单的那一回合 —— ⚠️ `INDEX_NONE` = 没盖过戳 */
 		int32 EnqueuedTurn = INDEX_NONE;
-
-		/** ⚠️⚠️ 锤子够了却**卡在等神性** */
-		bool bStalledByDivinity = false;
 	};
 
 	TArray<FInvestment> Investments;
@@ -197,14 +167,9 @@ namespace XWProduction
 	 * ⚠️ 生产力**只投给队首**一项 —— 单队列的含义就在这里。
 	 *    溢出的生产力会滚到下一项，与文明6 一致。
 	 */
-	/**
-	 *  AvailableDivinity ⭐⭐ 这座城现在**动得了多少神性**（M6.8）——
-	 *        神迹落成要先看这个够不够。⚠️ 传 0 就是"一栋神迹也建不成"。
-	 */
 	XWCORE_API FProductionTickResult TickProduction(FCityHandle City, float Production,
 		FCityRegistry& Cities, FDistrictRegistry& Districts,
-		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-		float AvailableDivinity = 0.0f);
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params);
 
 	/**
 	 * ⭐ 这种货币能不能买这种东西（L2-6 的购买域）。

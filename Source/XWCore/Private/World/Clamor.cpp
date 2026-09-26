@@ -13,7 +13,6 @@ const TCHAR* GetClamorSourceName(EClamorSource Source)
 {
 	switch (Source)
 	{
-	case EClamorSource::MiracleFacility: return TEXT("神迹设施");
 	case EClamorSource::Pantheon:        return TEXT("神的存在");
 	case EClamorSource::Rogue:           return TEXT("失控者");
 	case EClamorSource::AngelKings:      return TEXT("天使之王");
@@ -50,21 +49,6 @@ bool IsClamorSourceLive(EClamorSource Source)
 
 namespace XWClamor
 {
-
-/** ⭐ 神迹设施：占的神性载量越多，越吵 */
-static float ComputeMiracleClamor(const FXWWorld& World, const FClamorParams& Params)
-{
-	float Load = 0.0f;
-
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetAllCities(Cities);
-	for (FCityHandle Handle : Cities)   // ⚠️ 按槽位顺序 —— 确定性
-	{
-		Load += World.GetDistricts().GetCityDivinityInFacilities(Handle);
-	}
-
-	return Load * Params.PerMiracleLoad;
-}
 
 /**
  * ⭐ 神的存在本身就吵。
@@ -158,7 +142,6 @@ void TickClamor(FXWWorld& World)
 	//      ⭐ 响动的来源是"当前世界有多少神迹、多少神、多少失控者"这类**存量**，
 	//         增量维护要在十几处埋加减，⚠️ 漏一处就是永久偏差，而且不报错。
 	float* By = Clamor.BySource;
-	By[(int32)EClamorSource::MiracleFacility] = ComputeMiracleClamor(World, Params);
 	By[(int32)EClamorSource::Pantheon]        = ComputePantheonClamor(World, Params);
 	By[(int32)EClamorSource::Rogue]           = ComputeRogueClamor(World, Params);
 	By[(int32)EClamorSource::AngelKings]      = ComputeAngelKingClamor(World, Params);

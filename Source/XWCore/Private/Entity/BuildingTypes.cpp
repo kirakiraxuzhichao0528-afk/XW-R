@@ -22,7 +22,6 @@ const TCHAR* GetBuildingAbilityName(EBuildingAbility Ability)
 	switch (Ability)
 	{
 	case EBuildingAbility::None:         return TEXT("无");
-	case EBuildingAbility::FeedDivinity: return TEXT("征兵（喂神性）");
 	default:                             return TEXT("未知能力");
 	}
 }

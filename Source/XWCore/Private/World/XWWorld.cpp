@@ -1988,34 +1988,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		//    ⭐ 「上专家岗」那条尤其要记住：途径养成靠它 ——
 		//       ⚠️ 没有它**一个人都不会积累养成进度**。
 
-		// --- ⭐⭐ 这座城现在动得了多少神性（M6.8，用户定：神性不够就建不成神迹）---
-		//
-		//   ⚠️ 三处依次可取：**对应的那位神 → 城里的储备 → 国库**，
-		//      ⭐ 与下面真正扣的时候是同一条链 —— ⚠️ 两边算法不一致的话，
-		//         会出现"判断说够、扣的时候不够"，⭐ 那正是 `Created` 缺口的来源。
-		float AvailableDivinity = 0.0f;
-		{
-			if (const FCity* Built = Cities.Find(CityHandle))
-			{
-				if (const FGod* God = Gods.Find(FindGodOf(Built->Civilization)))
-				{
-					AvailableDivinity += God->Divinity;
-				}
-				AvailableDivinity += Built->StoredDivinity;
-
-				if (const FCivilization* Owner =
-					Entities.FindCivilization(Built->Civilization))
-				{
-					AvailableDivinity += Owner->Treasury.Get(EYieldType::Divinity);
-				}
-			}
-		}
-
 		// ④ 生产队列（生产力只投给队首）
 		const FProductionTickResult BuildResult =
 			XWProduction::TickProduction(CityHandle, CityYields.Get(EYieldType::Production),
-				Cities, Districts, GetMap(), GetGrid(), DistrictParams,
-				AvailableDivinity);
+				Cities, Districts, GetMap(), GetGrid(), DistrictParams);
 
 		// --- ⭐⭐ 产能总账：投产那一侧（M8.3-8）---
 		//
@@ -2026,84 +2002,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		{
 			ProductionLedger.NoteInvested(Note.Id, Note.Invested);
 
-			if (Note.bStalledByDivinity)
-			{
-				ProductionLedger.NoteDivinityStall(Note.Id);
-			}
-
 			if (Note.bCompleted)
 			{
 				// ⏳ 没盖过戳的（测试直接塞进队列的项）当 0 算 —— ⚠️ 别记成负数
 				const int32 Wait = (Note.EnqueuedTurn == INDEX_NONE)
 					? 0 : (GetCurrentTurn() - Note.EnqueuedTurn);
 				ProductionLedger.NoteCompleted(Note.Id, Wait);
-			}
-		}
-
-		// ⏳⏳ **神迹设施占的神性，从对应的神那里扣**
-		//    （M6.2-3，2026-09-04 用户定；⭐ 这是**占位途径**，
-		//     后续会做很多神性流通的设计）。
-		//
-		//   ⭐⭐ 这是「神把自己散出去」第一个**真实的游戏内入口** ——
-		//      在此之前只有测试在调 `GrantDivinityFromGod`。
-		//
-		//   ⚠️ 神性从神身上离开 → 它的清醒度（理性/神性）**上升** ——
-		//      ⭐ 于是「走神迹路线」同时也在**驯化你信的那位神**。
-		//
-		//   ⭐⭐ M6.7 补上了后半段：**建成的设施真的持有这份神性**
-		//      （`MiracleDivinityDrawn` 正好等于 `Def.DivinityCost`）——
-		//      ⚠️ 所以它是账本上的一栏，扣不够就是**凭空造神性**。
-		if (BuildResult.MiracleDivinityDrawn > 0.0f)
-		{
-			if (const FCity* Built = Cities.Find(CityHandle))
-			{
-				float Need = BuildResult.MiracleDivinityDrawn;
-
-				// --- ① 先从对应的那位神身上扣 ---
-				if (FGod* God = Gods.Find(FindGodOf(Built->Civilization)))
-				{
-					const float Drawn = FMath::Min(Need, God->Divinity);
-					God->Divinity -= Drawn;
-					Need -= Drawn;
-				}
-
-				// --- ⭐ ② 神不够（或无主文明没有神）就动城里的储备 ---
-				if (Need > 0.0f)
-				{
-					if (FCity* City = Cities.Find(CityHandle))
-					{
-						const float Drawn = FMath::Min(Need, City->StoredDivinity);
-						City->StoredDivinity -= Drawn;
-						Need -= Drawn;
-					}
-				}
-
-				// --- ⭐ ③ 再不够就动国库 ---
-				if (Need > 0.0f)
-				{
-					if (FCivilization* Civ =
-						Entities.FindCivilization(Built->Civilization))
-					{
-						float& Stock = Civ->Treasury.Values[(int32)EYieldType::Divinity];
-						const float Drawn = FMath::Min(Need, Stock);
-						Stock -= Drawn;
-						Need -= Drawn;
-					}
-				}
-
-				// --- ⚠️⚠️ ④ 三处都空了 —— 这份神性是**凭空造出来的** ---
-				//
-				//   ⭐ 记在 `Ledger.Created` 上，⚠️ 而不是让审计悄悄背锅：
-				//      一个**看得见的已知缺口**，比一条对不上的账好得多。
-				//   ⏳ 真正的修法是"神性不够就建不成神迹"，
-				//      🔗 但那要动生产队列的完成判定，留给后续。
-				if (Need > KINDA_SMALL_NUMBER)
-				{
-					DivinityLedger.Created += Need;
-					UE_LOG(LogTemp, Warning,
-						TEXT("[XW] ⚠️ 神迹建成时神性缺口 %.1f —— "
-							 "神、城、国库都空了，这份神性是凭空来的。"), Need);
-				}
 			}
 		}
 

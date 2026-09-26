@@ -197,16 +197,6 @@ public:
 	 */
 	float GetCityDistrictHousing(FCityHandle City, const FWorldMap& Map) const;
 
-	/**
-	 * ⭐⭐ 这座城的设施里**沉着**多少神性 —— 给神性守恒审计用（M6.7）。
-	 *
-	 * ⚠️ 建神迹设施时花掉的那一笔（`FBuildingDef::DivinityCost`）没有蒸发，
-	 *    ⭐ 它沉在楼里。少算这一份，审计会报"凭空消失"。
-	 *
-	 * ⚠️⚠️ 2026-09-21 之前这里有四个函数（仓储容量 / 载量容量 / 载量占用 /
-	 *    设施持有），⭐ 神性仓储与载量整套删除后只剩这一个。
-	 */
-	float GetCityDivinityInFacilities(FCityHandle City) const;
 
 	/** ⭐ 这座城一共有几个**安抚物格子**（目前只有宫殿提供） */
 	int32 GetCityAppeasementSlots(FCityHandle City) const;

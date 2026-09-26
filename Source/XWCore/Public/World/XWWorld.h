@@ -1143,7 +1143,9 @@ public:
 	// ⚠️ 同日（ER-6-4）：政体换新逻辑 —— `FCivilizationPolicies` 改成王令 / 城令一组槽、删神学槽与冻结理性；
 	//    `FCity` 加 `Founder` / `FoundedTurn` —— 21 → 22。
 	// ⚠️ 同日（ER-6-5 3-b）：旧城防删除，`FCity` 去掉 `Garrison` / `WallHealth` —— 22 → 23。
-	static constexpr int32 SaveStateVersion = 23;
+	// ⚠️ 同日（ER-6-5 3-c）：旧神迹设施残留删除 —— `FCity::StoredDivinity`、`FProductionItem::DivinityCost`、
+	//    响动的「神迹设施」一栏（`FClamor::BySource` 位移）—— 23 → 24。
+	static constexpr int32 SaveStateVersion = 24;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
