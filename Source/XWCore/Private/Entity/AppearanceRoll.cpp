@@ -2,6 +2,10 @@
 
 #include "Entity/AppearanceTypes.h"
 
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Algo/AllOf.h"
+
 const TCHAR* GetAppearanceSlotName(EAppearanceSlot Slot)
 {
 	switch (Slot)
@@ -57,18 +61,6 @@ namespace XWAppearance
 {
 namespace
 {
-	/** ⏳ 占位概率：一个能空着的槽，有多大机会真的空着 */
-	constexpr float EmptyChance = 0.35f;
-
-	/**
-	 * ⭐ 左手（盾 / 副手物件）空着的概率。
-	 *
-	 * ⚠️⚠️ **右手不再走这个数** —— 用户 2026-09-19 定「右手必有」：
-	 *    ⭐ 这套美术的手基本是握持物撑起来的，⚠️ 空着两只手的人看着很怪，
-	 *    ⭐⭐ 而旧值 0.70 会让**七成的人两手空空**。
-	 */
-	constexpr float LeftHandEmptyChance = 0.70f;
-
 	FName PickFrom(EAppearanceSlot Slot, FRandomStream& Stream)
 	{
 		const TArrayView<const FName> Pool = GetParts(Slot);
@@ -85,43 +77,91 @@ namespace
 	//      ⚠️ 实机上的效果是用户以为**染色系统根本没接上**。
 	//      ⭐⭐ 教训：“故意做得难看”和“坟了”在画面上长得一模一样。
 	//
-	//   ⏳ 这四张表是**占位的合理值**，不是美术定稿；
-	//      ⭐ 数据外置到 `Data/` 那一整块挂在重构日志 H-13。
+	//   ⏳ 色板是**占位的合理值**，不是美术定稿；
+	//      ⭐ 2026-09-27 起在 `Content/XW/Data/Palettes.csv`（ER-6-10D D-7）。
 
-	/** 肤色：由浅到深 */
-	constexpr FColor SkinTones[] = {
-		FColor(255, 228, 196), FColor(245, 210, 172), FColor(232, 190, 148),
-		FColor(214, 167, 121), FColor(193, 143,  95), FColor(166, 116,  72),
-		FColor(134,  90,  55), FColor(105,  68,  42), FColor( 80,  51,  32),
+	/** 一张色板：条目 + 只有颜色的一份（给 `GetColorPalette`） */
+	struct FPalette
+	{
+		TArray<FAppearancePaletteEntry> Entries;
+		TArray<FColor> Colors;
 	};
 
-	/** ⭐ 深肤色的分界下标 —— ⚠️ 用来限制发色，见下 */
-	constexpr int32 DarkSkinFrom = 5;
+	const TCHAR* PaletteFile = TEXT("Palettes.csv");
 
-	/** 发色：前六个是深色系，后四个是浅色系 */
-	constexpr FColor HairTones[] = {
-		FColor( 28,  22,  20),  // 黑
-		FColor( 52,  36,  26),  // 深褐
-		FColor( 82,  54,  34),  // 褐
-		FColor(120,  78,  44),  // 红褐
-		FColor(138, 132, 126),  // 灰
-		FColor(220, 216, 208),  // 白
-		FColor(150, 104,  60),  // 浅褐
-		FColor(186, 146,  90),  // 亚麻
-		FColor(216, 180, 108),  // 金
-		FColor(164,  74,  38),  // 红
-	};
-	constexpr int32 DarkHairCount = 6;
+	FPalette& SkinPalette() { static FPalette P; return P; }
+	FPalette& HairPalette() { static FPalette P; return P; }
+	bool& PaletteLoaded() { static bool b = false; return b; }
+
+	/**
+	 * 读 `Palettes.csv`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底）。
+	 * 表中顺序就是抽签顺序；肤色标「深色」的只配发色里标「深色」的那几条。
+	 */
+	void LoadPalettes(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Palette"), TEXT("Color"), TEXT("Dark"), TEXT("Name") };
+		FPalette Skin, Hair;
+		FXWCsvTable T;
+		XWData::LoadCsv(PaletteFile, Required, T, OutErrors);
+
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString& Which = T.Get(Row, T.FindColumn(TEXT("Palette")));
+			FPalette* Target = Which == GetAppearanceColorName(EAppearanceColor::Skin) ? &Skin
+				: Which == GetAppearanceColorName(EAppearanceColor::Hair) ? &Hair : nullptr;
+			if (!Target)
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 只能填 肤色 / 发色，写的是「%s」"), *T.Where(Row, TEXT("Palette")), *Which));
+				continue;
+			}
+
+			const FString& Text = T.Get(Row, T.FindColumn(TEXT("Color")));
+			const bool bHexOk = Text.Len() == 7 && Text[0] == TCHAR('#')
+				&& Algo::AllOf(Text.RightChop(1), [](TCHAR C) { return FChar::IsHexDigit(C); });
+			if (!bHexOk)
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 要写成 #RRGGBB，写的是「%s」"), *T.Where(Row, TEXT("Color")), *Text));
+				continue;
+			}
+
+			FAppearancePaletteEntry Entry;
+			Entry.Color = FColor::FromHex(Text);
+			Entry.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			if (!XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Dark")), Entry.bDark, OutErrors)) { continue; }
+			Target->Colors.Add(Entry.Color);
+			Target->Entries.Add(MoveTemp(Entry));
+		}
+
+		if (Skin.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s 一个肤色都没有"), PaletteFile)); }
+		if (Hair.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s 一个发色都没有"), PaletteFile)); }
+		const bool bAnyDarkSkin = Skin.Entries.ContainsByPredicate([](const FAppearancePaletteEntry& E) { return E.bDark; });
+		const bool bAnyDarkHair = Hair.Entries.ContainsByPredicate([](const FAppearancePaletteEntry& E) { return E.bDark; });
+		if (bAnyDarkSkin && !bAnyDarkHair)
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s 有深肤色，却没有一个标了深色的发色（深肤色只从深色发里挑）"), PaletteFile));
+		}
+		// 出错时留空表：RollColors 见空表就不染色，开局检查已经拦下
+		if (bAnyDarkSkin && !bAnyDarkHair) { Skin = FPalette(); Hair = FPalette(); }
+
+		SkinPalette() = MoveTemp(Skin);
+		HairPalette() = MoveTemp(Hair);
+		PaletteLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GPaletteTable(TEXT("Palettes"), [](TArray<FString>& OutErrors) { LoadPalettes(OutErrors); });
+
+	void EnsurePalettes()
+	{
+		if (PaletteLoaded()) { return; }
+		TArray<FString> Errors;
+		LoadPalettes(Errors);
+		XWData::LogErrors(TEXT("Palettes"), Errors);
+	}
 
 	// ⏳ **没有瞳色表** —— ⭐ 瞳孔预设自带颜色，不参与染色。
 	//    ⚠️ 要接上的话四处一起：一张瞳色表 + `GetColorPalette` 的分支
 	//    + `RollColors` 的那一行 + `XWCM2DCharacterComponent::BuildColorTargets`。
 
-	template <int32 N>
-	FColor Pick(const FColor (&Table)[N], FRandomStream& Stream, int32 Count = N)
-	{
-		return Table[Stream.RandRange(0, FMath::Clamp(Count, 1, N) - 1)];
-	}
 
 	/**
 	 * ⭐⭐ 滚一套颜色（四个目标一起滚）。
@@ -132,14 +172,27 @@ namespace
 	 */
 	void RollColors(FAppearance& Out, FRandomStream& Stream)
 	{
-		const int32 SkinIndex = Stream.RandRange(0, UE_ARRAY_COUNT(SkinTones) - 1);
-		Out.Colors[(int32)EAppearanceColor::Skin] = SkinTones[SkinIndex];
+		EnsurePalettes();
+		const FPalette& Skin = SkinPalette();
+		const FPalette& HairTable = HairPalette();
+		if (Skin.Colors.Num() == 0 || HairTable.Colors.Num() == 0) { return; }
 
-		// ⭐ 深肤色只从**深色发**里挑 —— ⚠️ 只是个粗略的合理性约束，
-		//    ⏳ 真要做地域/血统关联，那是文明与人口那一层的事。
-		const int32 HairLimit = (SkinIndex >= DarkSkinFrom)
-			? DarkHairCount : UE_ARRAY_COUNT(HairTones);
-		const FColor Hair = Pick(HairTones, Stream, HairLimit);
+		const int32 SkinIndex = Stream.RandRange(0, Skin.Colors.Num() - 1);
+		Out.Colors[(int32)EAppearanceColor::Skin] = Skin.Colors[SkinIndex];
+
+		// ⭐ 深肤色只从**深色发**里挑（色板里标「深色」的那几条，按表中顺序）——
+		//    ⚠️ 只是个粗略的合理性约束，⏳ 真要做地域/血统关联，那是文明与人口那一层的事。
+		FColor Hair;
+		if (Skin.Entries[SkinIndex].bDark)
+		{
+			TArray<FColor, TInlineAllocator<16>> Dark;
+			for (const FAppearancePaletteEntry& Entry : HairTable.Entries) { if (Entry.bDark) { Dark.Add(Entry.Color); } }
+			Hair = Dark[Stream.RandRange(0, Dark.Num() - 1)];
+		}
+		else
+		{
+			Hair = HairTable.Colors[Stream.RandRange(0, HairTable.Colors.Num() - 1)];
+		}
 
 		Out.Colors[(int32)EAppearanceColor::Hair]  = Hair;
 
@@ -202,11 +255,22 @@ namespace
 }
 
 
+TArrayView<const FAppearancePaletteEntry> GetPaletteEntries(EAppearanceColor Target)
+{
+	EnsurePalettes();
+	switch (Target)
+	{
+	case EAppearanceColor::Skin: return SkinPalette().Entries;
+	case EAppearanceColor::Eye:  return TArrayView<const FAppearancePaletteEntry>();
+	default:                     return HairPalette().Entries;
+	}
+}
+
 TArrayView<const FColor> GetColorPalette(EAppearanceColor Target)
 {
 	switch (Target)
 	{
-	case EAppearanceColor::Skin:  return MakeArrayView(SkinTones, UE_ARRAY_COUNT(SkinTones));
+	case EAppearanceColor::Skin:  EnsurePalettes(); return SkinPalette().Colors;
 
 	// ⚠️⚠️ 瞳色**停用** —— ⭐ 返回空表，界面据此不显示色板。
 	//    ⭐⭐ 返回一张用不上的表比返回空更糟：界面会照着画出来，
@@ -217,7 +281,7 @@ TArrayView<const FColor> GetColorPalette(EAppearanceColor Target)
 	//    手调时给的选择范围也该是同一批，否则会出现"手调不出随机生成的那个组合"。
 	case EAppearanceColor::Hair:
 	case EAppearanceColor::Beard:
-	default:                      return MakeArrayView(HairTones, UE_ARRAY_COUNT(HairTones));
+	default:                      EnsurePalettes(); return HairPalette().Colors;
 	}
 }
 
@@ -247,7 +311,7 @@ FAppearance Roll(FRandomStream& Stream, EGender Gender)
 	}
 
 	// --- ⭐ 头盔：不强制 ---
-	if (Stream.FRand() >= EmptyChance)
+	if (Stream.FRand() >= XWParams::Get<FAppearanceParams>().EmptyChance)
 	{
 		Out.Set(EAppearanceSlot::Helmet, PickFrom(EAppearanceSlot::Helmet, Stream));
 	}
@@ -256,7 +320,7 @@ FAppearance Roll(FRandomStream& Stream, EGender Gender)
 	//
 	//   ⚠️ 用户 2026-09-19：「女性不该有胡子」。
 	//   ⭐ 这里是**整段跳过**而不是滚完再清 —— 见头文件里关于"流会被推一格"的那段。
-	if (Gender != EGender::Female && Stream.FRand() >= EmptyChance)
+	if (Gender != EGender::Female && Stream.FRand() >= XWParams::Get<FAppearanceParams>().EmptyChance)
 	{
 		Out.Set(EAppearanceSlot::Beard, PickFrom(EAppearanceSlot::Beard, Stream));
 	}
@@ -276,7 +340,7 @@ FAppearance Roll(FRandomStream& Stream, EGender Gender)
 
 		if (!bTwoHanded)
 		{
-			RollOneOfGroup(Out, EAppearanceGroup::HandLeft, LeftHandEmptyChance, Stream);
+			RollOneOfGroup(Out, EAppearanceGroup::HandLeft, XWParams::Get<FAppearanceParams>().LeftHandEmptyChance, Stream);
 		}
 	}
 

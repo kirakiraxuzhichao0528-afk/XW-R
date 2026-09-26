@@ -2,6 +2,8 @@
 
 #include "Entity/PersonFactory.h"
 
+#include "Core/XWData.h"
+
 namespace XWPersonFactory
 {
 namespace
@@ -27,43 +29,52 @@ namespace
 	};
 }
 
+namespace
+{
+	const TCHAR* QuestionFile = TEXT("Questionnaire.csv");
+
+	TArray<FQuestionnaireItem>& QuestionStorage() { static TArray<FQuestionnaireItem> T; return T; }
+	bool& QuestionsLoaded() { static bool b = false; return b; }
+
+	/**
+	 * 读 `Questionnaire.csv`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底）。
+	 * ⚠️ 占位题库：每条人格轴两道题，凑出一份最小可用的问卷。
+	 *    真实题目要能引出与世界观相关的倾向（对神的态度、对献祭的看法…）。
+	 */
+	void LoadQuestions(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Prompt"), TEXT("Axis"), TEXT("Weight") };
+		TArray<FQuestionnaireItem> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(QuestionFile, Required, T, OutErrors);
+
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FQuestionnaireItem Item;
+			Item.Prompt = T.Get(Row, T.FindColumn(TEXT("Prompt")));
+			if (Item.Prompt.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Prompt")) + TEXT(" 没填")); }
+			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisName, Item.Axis, OutErrors);
+			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), Item.Weight, OutErrors);
+			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(Item)); }
+		}
+
+		QuestionStorage() = MoveTemp(Out);
+		QuestionsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GQuestionTable(TEXT("Questionnaire"), [](TArray<FString>& OutErrors) { LoadQuestions(OutErrors); });
+}
+
 const TArray<FQuestionnaireItem>& GetQuestionnaire()
 {
-	// ⚠️ 占位题库。每条人格轴两道题，凑出一份最小可用的问卷。
-	//    真实题目要能引出与世界观相关的倾向（对神的态度、对献祭的看法…）。
-	static const TArray<FQuestionnaireItem> Items = []()
+	if (!QuestionsLoaded())
 	{
-		TArray<FQuestionnaireItem> Result;
-
-		auto Add = [&Result](const TCHAR* Prompt, EPersonalityAxis Axis, float Weight)
-		{
-			Result.Add({ FString(Prompt), Axis, Weight });
-		};
-
-		Add(TEXT("[占位] 人多的场合让你精神振奋"),
-			EPersonalityAxis::ExtraversionIntroversion, 1.0f);
-		Add(TEXT("[占位] 独处时你才觉得踏实"),
-			EPersonalityAxis::ExtraversionIntroversion, -1.0f);
-
-		Add(TEXT("[占位] 你更相信自己亲眼看到的"),
-			EPersonalityAxis::SensingIntuition, -1.0f);
-		Add(TEXT("[占位] 你常凭直觉察觉到还没发生的事"),
-			EPersonalityAxis::SensingIntuition, 1.0f);
-
-		Add(TEXT("[占位] 做决定时你先算利害"),
-			EPersonalityAxis::ThinkingFeeling, -1.0f);
-		Add(TEXT("[占位] 别人的处境会左右你的判断"),
-			EPersonalityAxis::ThinkingFeeling, 1.0f);
-
-		Add(TEXT("[占位] 你习惯把事情提前安排妥当"),
-			EPersonalityAxis::JudgingPerceiving, -1.0f);
-		Add(TEXT("[占位] 计划赶不上变化，随机应变更好"),
-			EPersonalityAxis::JudgingPerceiving, 1.0f);
-
-		return Result;
-	}();
-
-	return Items;
+		TArray<FString> Errors;
+		LoadQuestions(Errors);
+		XWData::LogErrors(TEXT("Questionnaire"), Errors);
+	}
+	return QuestionStorage();
 }
 
 FPersonality BuildPersonalityFromAnswers(const TArray<float>& Answers)

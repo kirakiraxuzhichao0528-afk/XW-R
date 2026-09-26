@@ -172,6 +172,31 @@ struct XWCORE_API FAppearance
  *    ⚠️ 手改的话两边会悄悄错开，而症状是"某个人穿了件不存在的衣服"。
  * ============================================================================
  */
+/** 色板的一条（`Content/XW/Data/Palettes.csv`） */
+struct FAppearancePaletteEntry
+{
+	FColor Color;
+	/** 给人看的名字，可以空 */
+	FString Name;
+	/** 深色：肤色表里标了的，发色只从发色表里标了的挑 */
+	bool bDark = false;
+};
+
+/** 随机外观的概率 */
+struct FAppearanceParams
+{
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Appearance 段（ER-6-10D D-7），这里只有字段与说明
+
+	/** 头盔、胡须这类能空着的槽，有多大机会真的空着（占位） */
+	float EmptyChance;
+
+	/**
+	 * 左手（盾 / 副手物件）空着的概率。
+	 * ⚠️ 右手不走这个数 —— 用户 2026-09-19 定「右手必有」：空着两只手的人看着很怪。
+	 */
+	float LeftHandEmptyChance;
+};
+
 namespace XWAppearance
 {
 	/** 一个槽里能戴的所有部件名 */
@@ -217,6 +242,9 @@ namespace XWAppearance
 	 * ⚠️ 须色没有自己的表 —— 它跟着发色走，所以这里返回发色那张。
 	 */
 	XWCORE_API TArrayView<const FColor> GetColorPalette(EAppearanceColor Target);
+
+	/** 色板条目（带名字与深色标记）；瞳色没有表，返回空 */
+	XWCORE_API TArrayView<const FAppearancePaletteEntry> GetPaletteEntries(EAppearanceColor Target);
 
 	/** ⭐ 目录是空的吗 —— ⚠️ 生成脚本没跑过时会是空的，要看得出来 */
 	XWCORE_API bool IsCatalogueLoaded();

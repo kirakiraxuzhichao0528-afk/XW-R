@@ -138,3 +138,5 @@ Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的
 Wonder,StonehengeConversionTurns,3,巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded）
 Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神谕的价格乘数（便宜 25%）
 Project,ConversionTurnsNeeded,6,皈依要当满几回合专家（核定表 B2：6 回合；有巨石阵见 FWonderParams）
+Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
+Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）

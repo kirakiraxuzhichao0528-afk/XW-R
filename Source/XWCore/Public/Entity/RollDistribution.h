@@ -53,6 +53,8 @@ enum class ERollShape : uint8
 	Num
 };
 
+XWCORE_API const TCHAR* GetRollShapeName(ERollShape Shape);
+
 /** 一个档 */
 struct FRollBand
 {

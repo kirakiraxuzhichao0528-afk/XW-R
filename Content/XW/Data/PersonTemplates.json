@@ -1,0 +1,111 @@
+{
+	"_说明": "人物模板（ER-6-10D D-7）。规则见 docs/基地/1-规格/03-人与序列.md。每个分布是若干档：min / max / weight（相对权重）/ shape（均匀 / 正态 / 偏低）；正态另填 center / deviation，偏低另填 skew。height / weight 按性别各一套。mortalDivinity 是凡人出生带的神性（整数均匀随机）。现在只有 Default 一个模板",
+	"templates": [
+		{
+			"id": "Default",
+			"reasonCapacity": [
+				{
+					"min": 300,
+					"max": 1000,
+					"weight": 95,
+					"shape": "正态",
+					"center": 450,
+					"deviation": 120
+				},
+				{
+					"min": 1000,
+					"max": 2000,
+					"weight": 4,
+					"shape": "均匀"
+				},
+				{
+					"min": 2000,
+					"max": 2800,
+					"weight": 1,
+					"shape": "均匀"
+				}
+			],
+			"attributeGrowth": [
+				{
+					"min": 0.1,
+					"max": 1,
+					"weight": 45,
+					"shape": "均匀"
+				},
+				{
+					"min": 1,
+					"max": 2,
+					"weight": 25,
+					"shape": "均匀"
+				},
+				{
+					"min": 2,
+					"max": 3,
+					"weight": 27,
+					"shape": "均匀"
+				},
+				{
+					"min": 3,
+					"max": 3.5,
+					"weight": 3,
+					"shape": "均匀"
+				}
+			],
+			"attributeBase": 10,
+			"mortalMovement": 2,
+			"femaleRatio": 0.5,
+			"birthAge": 16,
+			"height":
+			{
+				"男": [
+					{
+						"min": 158,
+						"max": 200,
+						"weight": 100,
+						"shape": "正态",
+						"center": 176,
+						"deviation": 7
+					}
+				],
+				"女": [
+					{
+						"min": 150,
+						"max": 188,
+						"weight": 100,
+						"shape": "正态",
+						"center": 166,
+						"deviation": 6
+					}
+				]
+			},
+			"weight":
+			{
+				"男": [
+					{
+						"min": 48,
+						"max": 120,
+						"weight": 100,
+						"shape": "正态",
+						"center": 70,
+						"deviation": 10
+					}
+				],
+				"女": [
+					{
+						"min": 40,
+						"max": 105,
+						"weight": 100,
+						"shape": "正态",
+						"center": 57,
+						"deviation": 9
+					}
+				]
+			},
+			"mortalDivinity":
+			{
+				"min": 1,
+				"max": 99
+			}
+		}
+	]
+}

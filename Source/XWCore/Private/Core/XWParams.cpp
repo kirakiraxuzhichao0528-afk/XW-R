@@ -3,6 +3,7 @@
 #include "Core/XWParams.h"
 
 #include "Core/XWData.h"
+#include "Entity/AppearanceTypes.h"
 #include "Entity/CityTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Entity/SpecialistTypes.h"
@@ -249,6 +250,12 @@ namespace
 		V.Field(TEXT("ConversionTurnsNeeded"), P.ConversionTurnsNeeded);
 	}
 
+	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("EmptyChance"), P.EmptyChance);
+		V.Field(TEXT("LeftHandEmptyChance"), P.LeftHandEmptyChance);
+	}
+
 	template <typename T>
 	T& Slot()
 	{
@@ -295,6 +302,7 @@ namespace
 			MakeEntry<FTreasureParams>(TEXT("Treasure")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FProjectParams>(TEXT("Project")),
+			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 		};
 		return List;
 	}
@@ -464,3 +472,4 @@ XW_DEFINE_PARAMS(FAppeasementRollParams)
 XW_DEFINE_PARAMS(FTreasureParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FProjectParams)
+XW_DEFINE_PARAMS(FAppearanceParams)

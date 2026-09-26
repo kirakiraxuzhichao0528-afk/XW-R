@@ -115,6 +115,10 @@ struct XWCORE_API FPersonTemplate
 	FRollDistribution Height[(int32)EGender::Num];
 	FRollDistribution Weight[(int32)EGender::Num];
 
+	/** 凡人出生带的神性：Min~Max 整数均匀随机（2026-09-26 用户定 1~99，取代固定 10）。出生池里的人也走这里 */
+	int32 MortalDivinityMin = 1;
+	int32 MortalDivinityMax = 99;
+
 	/** ⭐ 自检 —— 内容表加载时调，配错了要当场说是哪一项 */
 	bool Validate(FString& OutWhy) const;
 };
@@ -125,7 +129,7 @@ namespace XWPersonTemplates
 	/**
 	 * ⭐ 默认模板 —— ⚠️ 当前**只有这一个**（所有角色都是白板）。
 	 *
-	 * ⏳ 数值将来外置到 `Data/`（JSON 方案已定未做）。
+	 * ⭐ 数值在 `Content/XW/Data/PersonTemplates.json`（ER-6-10D D-7）。
 	 */
 	XWCORE_API const FPersonTemplate& GetDefault();
 
@@ -145,6 +149,6 @@ namespace XWPersonTemplates
 	/** ⭐ 用默认模板造一个人 */
 	XWCORE_API FPerson RollDefault(FRandomStream& Stream);
 
-	/** 凡人出生带的神性：1~99 均匀随机（2026-09-26 用户定，取代固定 10）。出生池里的人也走这里 */
+	/** 凡人出生带的神性：默认模板的 MortalDivinityMin~Max 均匀随机。出生池里的人也走这里 */
 	XWCORE_API float RollMortalDivinity(FRandomStream& Stream);
 }

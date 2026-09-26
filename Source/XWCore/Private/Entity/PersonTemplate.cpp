@@ -2,6 +2,8 @@
 
 #include "Entity/PersonTemplate.h"
 
+#include "Core/XWData.h"
+
 #include "Entity/NameTable.h"
 #include "Entity/PersonFactory.h"
 #include "Entity/PersonTypes.h"
@@ -64,6 +66,14 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 		return false;
 	}
 
+	if (MortalDivinityMin < 0 || MortalDivinityMin > MortalDivinityMax)
+	{
+		OutWhy = FString::Printf(
+			TEXT("模板「%s」的出生神性范围是 %d ~ %d —— ⚠️ 下限不能为负，也不能大于上限"),
+			*Id.ToString(), MortalDivinityMin, MortalDivinityMax);
+		return false;
+	}
+
 	OutWhy.Reset();
 	return true;
 }
@@ -72,101 +82,192 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 namespace XWPersonTemplates
 {
 
+// ============================================================================
+// 默认模板的数值说明（数值本身在 `Content/XW/Data/PersonTemplates.json`，ER-6-10D D-7）
+// ============================================================================
+// --- ⭐⭐ 理性容量（用户 2026-09-19 定）---
+//
+//   > 「普通人那档要拉到 1000 但是要集中在 300 到 600」
+//   > 「1000 ~ 2000 只有百分之 4，2000 ~ 2800 百分之 1」
+//
+//   ⚠️⚠️ 普通人那档用**截断正态**而不是幂偏斜：
+//      ⭐ 「集中在 300~600」要的是"中间厚两头薄"，
+//      ⚠️ 而幂偏斜只会把人堆到区间的下端 —— 它做不出"集中"，只能做"塌陷"。
+//
+//   ⭐ 中心 450 / 标准差 120 算出来的实际分布：
+//   ```
+//   300 ~  600   约 84% 的人     ← 用户说的"集中"
+//   600 ~ 1000   约 11%
+//   1000 ~ 2000  4%
+//   2000 ~ 2800  1%
+//   中位数 ≈ 450
+//   ```
+//   ⭐ 想更集中就调小标准差，⚠️ 两个旋钮互不干扰。
+// --- ⭐⭐ 四维成长（用户 2026-09-19 定）---
+//
+//   > 「基准值 10，成长区间是 0.1 到 3.5」
+//   > 「中位在 1.0 左右，3.0 以上很罕见」
+//   > 「其实 2 以上的就只有百分之三十」
+//   > 「2 以上 30% 最硬」
+//
+//   ⚠️ 「中位 1.0」与「2 以上 30%」放在一起会让 1~2 这段比 2~3 还稀
+//      —— 密度在中间凹一个坑。⭐ 用户定**以「2 以上 30%」为准**，
+//      于是中位随之落到约 **1.2**，而 1~2 与 2~3 两段的密度基本持平。
+//
+//   ```
+//   0.1 ~ 1.0   45%
+//   1.0 ~ 2.0   25%
+//   2.0 ~ 3.0   27%   ⭐ 合起来正好 30%
+//   3.0 ~ 3.5    3%   ⭐ 罕见
+//   ```
+// ⭐ 初始值 = 10 × 成长 → 落在 1 ~ 35
+// ⭐ 凡人的地图移动力（用户 2026-09-19 定）
+// --- ⭐⭐ 身体（用户 2026-09-19 定）---
+//
+//   > 「性别比例 1 比 1」「身高 150~200cm、集中在 165~180」
+//   > 「体重同理」「性别比例影响体重分布和身高分布」
+//
+//   ⚠️ “150~200、集中 165~180”是**全体人口**的描述，
+//      ⭐ 而分布是按性别各一套 —— 所以两套合起来才要落在那个区间。
+//   ⭐ 男 176±7（158~200）・女 166±6（150~188），1:1 合成之后：
+//      中位约 171，約 **68%** 落在 165~180。⏳ 想更集中就调小标准差。
+// ⚠️⚠️ 体重**与身高不相关** —— ⭐ 两个数各滚各的，
+//    所以会出现 195cm / 48kg 这种人。
+//    ⏳ 要排掉得让体重从身高推（比如 BMI × 身高²）——
+//    ⭐ 那是个设计决定，用户说的是“体重同理”，所以本轮照同一个做法。
+
+namespace
+{
+	const TCHAR* TemplateFile = TEXT("PersonTemplates.json");
+
+	FPersonTemplate& DefaultStorage() { static FPersonTemplate T; return T; }
+	bool& TemplatesLoaded() { static bool b = false; return b; }
+
+	/** 一个分布：若干档 {min, max, weight, shape(均匀 / 正态 / 偏低), center, deviation, skew} */
+	void ParseBands(const TArray<TSharedPtr<FJsonValue>>& List, const FString& Where, FRollDistribution& Out, TArray<FString>& OutErrors)
+	{
+		Out.Bands.Reset();
+		for (int32 Index = 0; Index < List.Num(); ++Index)
+		{
+			const TSharedPtr<FJsonObject>* BO = nullptr;
+			if (!List[Index]->TryGetObject(BO)) { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档不是对象"), *Where, Index + 1)); continue; }
+			const FJsonObject& O = **BO;
+			FRollBand Band;
+			double Number = 0.0;
+			if (O.TryGetNumberField(TEXT("min"), Number)) { Band.Min = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 min"), *Where, Index + 1)); }
+			if (O.TryGetNumberField(TEXT("max"), Number)) { Band.Max = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 max"), *Where, Index + 1)); }
+			if (O.TryGetNumberField(TEXT("weight"), Number)) { Band.Weight = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 weight"), *Where, Index + 1)); }
+			FString Shape;
+			O.TryGetStringField(TEXT("shape"), Shape);
+			if (!XWData::FindEnumByName(Shape, &GetRollShapeName, Band.Shape))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档 shape 只能填 均匀 / 正态 / 偏低，写的是「%s」"), *Where, Index + 1, *Shape));
+			}
+			if (Band.Shape == ERollShape::Normal)
+			{
+				if (O.TryGetNumberField(TEXT("center"), Number)) { Band.Center = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是正态，缺 center"), *Where, Index + 1)); }
+				if (O.TryGetNumberField(TEXT("deviation"), Number)) { Band.Deviation = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是正态，缺 deviation"), *Where, Index + 1)); }
+			}
+			if (Band.Shape == ERollShape::PowerLow)
+			{
+				if (O.TryGetNumberField(TEXT("skew"), Number)) { Band.Skew = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是偏低，缺 skew"), *Where, Index + 1)); }
+			}
+			Out.Bands.Add(Band);
+		}
+	}
+
+	void ParseDistribution(const FJsonObject& O, const TCHAR* Field, const FString& Where, FRollDistribution& Out, TArray<FString>& OutErrors)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (!O.TryGetArrayField(Field, List)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field)); return; }
+		ParseBands(*List, FString::Printf(TEXT("%s %s"), *Where, Field), Out, OutErrors);
+	}
+
+	/** height / weight：按性别各一套，键是性别的中文名 */
+	void ParseByGender(const FJsonObject& O, const TCHAR* Field, const FString& Where, FRollDistribution (&Out)[(int32)EGender::Num], TArray<FString>& OutErrors)
+	{
+		const TSharedPtr<FJsonObject>* GO = nullptr;
+		if (!O.TryGetObjectField(Field, GO)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field)); return; }
+		for (int32 G = 0; G < (int32)EGender::Num; ++G)
+		{
+			ParseDistribution(**GO, GetGenderName((EGender)G), FString::Printf(TEXT("%s %s"), *Where, Field), Out[G], OutErrors);
+		}
+	}
+
+	/** 读 `PersonTemplates.json`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底） */
+	void LoadTemplates(TArray<FString>& OutErrors)
+	{
+		FPersonTemplate Default;
+		bool bFoundDefault = false;
+		TSharedPtr<FJsonObject> Root;
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (XWData::LoadJson(TemplateFile, Root, OutErrors) && Root->TryGetArrayField(TEXT("templates"), List))
+		{
+			for (const TSharedPtr<FJsonValue>& Value : *List)
+			{
+				const TSharedPtr<FJsonObject>* TO = nullptr;
+				if (!Value->TryGetObject(TO)) { continue; }
+				const FJsonObject& O = **TO;
+				FPersonTemplate T;
+				FString Id;
+				O.TryGetStringField(TEXT("id"), Id);
+				T.Id = FName(*Id);
+				const FString Where = FString::Printf(TEXT("%s 模板「%s」"), TemplateFile, *Id);
+				const int32 Before = OutErrors.Num();
+
+				ParseDistribution(O, TEXT("reasonCapacity"), Where, T.ReasonCapacity, OutErrors);
+				ParseDistribution(O, TEXT("attributeGrowth"), Where, T.AttributeGrowth, OutErrors);
+				double Number = 0.0;
+				auto Required = [&](const TCHAR* Field) -> double
+				{
+					if (O.TryGetNumberField(Field, Number)) { return Number; }
+					OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field));
+					return 0.0;
+				};
+				T.AttributeBase = (float)Required(TEXT("attributeBase"));
+				T.MortalMovement = (float)Required(TEXT("mortalMovement"));
+				T.FemaleRatio = (float)Required(TEXT("femaleRatio"));
+				T.BirthAge = (int32)Required(TEXT("birthAge"));
+				ParseByGender(O, TEXT("height"), Where, T.Height, OutErrors);
+				ParseByGender(O, TEXT("weight"), Where, T.Weight, OutErrors);
+				const TSharedPtr<FJsonObject>* DO = nullptr;
+				if (O.TryGetObjectField(TEXT("mortalDivinity"), DO)
+					&& (*DO)->TryGetNumberField(TEXT("min"), T.MortalDivinityMin)
+					&& (*DO)->TryGetNumberField(TEXT("max"), T.MortalDivinityMax))
+				{
+				}
+				else
+				{
+					OutErrors.Add(Where + TEXT(" mortalDivinity 要写成 {\"min\": 1, \"max\": 99}"));
+				}
+
+				FString Why;
+				if (OutErrors.Num() == Before && !T.Validate(Why)) { OutErrors.Add(FString::Printf(TEXT("%s：%s"), TemplateFile, *Why)); }
+				if (T.Id == TEXT("Default")) { Default = T; bFoundDefault = true; }
+			}
+		}
+		else if (Root.IsValid())
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s 缺 templates 数组"), TemplateFile));
+		}
+		if (!bFoundDefault) { OutErrors.Add(FString::Printf(TEXT("%s 里没有 id 为 Default 的模板"), TemplateFile)); }
+
+		DefaultStorage() = MoveTemp(Default);
+		TemplatesLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GTemplateTable(TEXT("PersonTemplates"), [](TArray<FString>& OutErrors) { LoadTemplates(OutErrors); });
+}
+
 const FPersonTemplate& GetDefault()
 {
-	static const FPersonTemplate Template = []()
+	if (!TemplatesLoaded())
 	{
-		FPersonTemplate T;
-		T.Id = FName(TEXT("Default"));
-
-		// --- ⭐⭐ 理性容量（用户 2026-09-19 定）---
-		//
-		//   > 「普通人那档要拉到 1000 但是要集中在 300 到 600」
-		//   > 「1000 ~ 2000 只有百分之 4，2000 ~ 2800 百分之 1」
-		//
-		//   ⚠️⚠️ 普通人那档用**截断正态**而不是幂偏斜：
-		//      ⭐ 「集中在 300~600」要的是"中间厚两头薄"，
-		//      ⚠️ 而幂偏斜只会把人堆到区间的下端 —— 它做不出"集中"，只能做"塌陷"。
-		//
-		//   ⭐ 中心 450 / 标准差 120 算出来的实际分布：
-		//   ```
-		//   300 ~  600   约 84% 的人     ← 用户说的"集中"
-		//   600 ~ 1000   约 11%
-		//   1000 ~ 2000  4%
-		//   2000 ~ 2800  1%
-		//   中位数 ≈ 450
-		//   ```
-		//   ⭐ 想更集中就调小标准差，⚠️ 两个旋钮互不干扰。
-		T.ReasonCapacity.Bands = {
-			FRollBand::MakeNormal(300.0f, 1000.0f, 95.0f, 450.0f, 120.0f),
-			FRollBand(1000.0f, 2000.0f,  4.0f),
-			FRollBand(2000.0f, 2800.0f,  1.0f),   // ⭐ 极稀有
-		};
-
-		// --- ⭐⭐ 四维成长（用户 2026-09-19 定）---
-		//
-		//   > 「基准值 10，成长区间是 0.1 到 3.5」
-		//   > 「中位在 1.0 左右，3.0 以上很罕见」
-		//   > 「其实 2 以上的就只有百分之三十」
-		//   > 「2 以上 30% 最硬」
-		//
-		//   ⚠️ 「中位 1.0」与「2 以上 30%」放在一起会让 1~2 这段比 2~3 还稀
-		//      —— 密度在中间凹一个坑。⭐ 用户定**以「2 以上 30%」为准**，
-		//      于是中位随之落到约 **1.2**，而 1~2 与 2~3 两段的密度基本持平。
-		//
-		//   ```
-		//   0.1 ~ 1.0   45%
-		//   1.0 ~ 2.0   25%
-		//   2.0 ~ 3.0   27%   ⭐ 合起来正好 30%
-		//   3.0 ~ 3.5    3%   ⭐ 罕见
-		//   ```
-		T.AttributeGrowth.Bands = {
-			FRollBand(0.1f, 1.0f, 45.0f),
-			FRollBand(1.0f, 2.0f, 25.0f),
-			FRollBand(2.0f, 3.0f, 27.0f),
-			FRollBand(3.0f, 3.5f,  3.0f),   // ⭐ 罕见
-		};
-
-		// ⭐ 初始值 = 10 × 成长 → 落在 1 ~ 35
-		T.AttributeBase = 10.0f;
-
-		// ⭐ 凡人的地图移动力（用户 2026-09-19 定）
-		T.MortalMovement = 2.0f;
-
-		// --- ⭐⭐ 身体（用户 2026-09-19 定）---
-		//
-		//   > 「性别比例 1 比 1」「身高 150~200cm、集中在 165~180」
-		//   > 「体重同理」「性别比例影响体重分布和身高分布」
-		//
-		//   ⚠️ “150~200、集中 165~180”是**全体人口**的描述，
-		//      ⭐ 而分布是按性别各一套 —— 所以两套合起来才要落在那个区间。
-		//   ⭐ 男 176±7（158~200）・女 166±6（150~188），1:1 合成之后：
-		//      中位约 171，約 **68%** 落在 165~180。⏳ 想更集中就调小标准差。
-		T.Height[(int32)EGender::Male].Bands = {
-			FRollBand::MakeNormal(158.0f, 200.0f, 100.0f, 176.0f, 7.0f),
-		};
-		T.Height[(int32)EGender::Female].Bands = {
-			FRollBand::MakeNormal(150.0f, 188.0f, 100.0f, 166.0f, 6.0f),
-		};
-
-		// ⚠️⚠️ 体重**与身高不相关** —— ⭐ 两个数各滚各的，
-		//    所以会出现 195cm / 48kg 这种人。
-		//    ⏳ 要排掉得让体重从身高推（比如 BMI × 身高²）——
-		//    ⭐ 那是个设计决定，用户说的是“体重同理”，所以本轮照同一个做法。
-		T.Weight[(int32)EGender::Male].Bands = {
-			FRollBand::MakeNormal(48.0f, 120.0f, 100.0f, 70.0f, 10.0f),
-		};
-		T.Weight[(int32)EGender::Female].Bands = {
-			FRollBand::MakeNormal(40.0f, 105.0f, 100.0f, 57.0f, 9.0f),
-		};
-
-		T.FemaleRatio = 0.5f;
-		T.BirthAge = 16;
-
-		return T;
-	}();
-
-	return Template;
+		TArray<FString> Errors;
+		LoadTemplates(Errors);
+		XWData::LogErrors(TEXT("PersonTemplates"), Errors);
+	}
+	return DefaultStorage();
 }
 
 
@@ -245,7 +346,8 @@ FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 
 float RollMortalDivinity(FRandomStream& Stream)
 {
-	return (float)Stream.RandRange(1, 99);
+	const FPersonTemplate& T = GetDefault();
+	return (float)Stream.RandRange(T.MortalDivinityMin, T.MortalDivinityMax);
 }
 
 

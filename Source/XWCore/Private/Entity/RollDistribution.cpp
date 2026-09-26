@@ -2,6 +2,17 @@
 
 #include "Entity/RollDistribution.h"
 
+const TCHAR* GetRollShapeName(ERollShape Shape)
+{
+	switch (Shape)
+	{
+	case ERollShape::Uniform:  return TEXT("均匀");
+	case ERollShape::Normal:   return TEXT("正态");
+	case ERollShape::PowerLow: return TEXT("偏低");
+	default:                   return TEXT("?");
+	}
+}
+
 namespace
 {
 	/**
