@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-#include "World/DivinityLedger.h"
+#include "World/DivinityFlow.h"
 
 #include "World/DivinityLeak.h"
 
@@ -13,122 +13,8 @@
 #include "Movement/MapOccupancy.h"
 #include "World/XWWorld.h"
 
-FString FDivinityAudit::ToString() const
+namespace XWDivinityFlow
 {
-	return FString::Printf(
-		TEXT("神 %.1f｜人 %.1f｜国库 %.1f｜"
-			 "散落 %.1f｜在途 %.1f｜散逸 %.1f｜⭐凝入序列 %.1f"
-			 "  =  %.1f（应为 %.1f，误差 %.4f）%s"),
-		HeldByGods, HeldByPeople, InTreasuries,
-		Scattered, InTransit, Dissipated, ConsumedByRank,
-		Total, Expected, GetError(),
-		Created > 0.0f
-			? *FString::Printf(TEXT("  ⚠️ 其中凭空造出 %.1f"), Created)
-			: TEXT(""));
-}
-
-
-namespace XWDivinityLedger
-{
-
-void EstablishBaseline(FXWWorld& World)
-{
-	// ⭐ 基准 = 开局所有神持有的神性之和。
-	//
-	// ⚠️ 必须在 `CreatePantheon` **之后**调 —— ⭐ 那时神性才刚发下去；
-	//    ⚠️ 在那之前调会记下一个 0，然后**每一回合审计都红**。
-	float Total = 0.0f;
-	World.GetGods().ForEachGod(
-		[&Total](FGodHandle, const FGod& God) { Total += God.Divinity; });
-
-	World.DivinityLedger.TotalDivinity = Total;
-	World.DivinityLedger.Dissipated = 0.0f;
-	World.DivinityLedger.ConsumedByRank = 0.0f;
-	World.DivinityLedger.Created = 0.0f;
-}
-
-FDivinityAudit Audit(const FXWWorld& World)
-{
-	FDivinityAudit Result;
-
-	// --- ⭐ 神持有 ---
-	World.GetGods().ForEachGod(
-		[&Result](FGodHandle, const FGod& God)
-		{
-			Result.HeldByGods += God.Divinity;
-		});
-
-	// --- ⭐ 人体内承载的 ---
-	//
-	//   ⚠️ `GetHeldDivinity()` **恒等于 `BoundReason`** —— 承载 N 点神性
-	//      就绑住 N 点理性。⭐ 所以这一栏在理性账本里也有一份对应，
-	//      两边同时对得上才说明记账没错。
-	World.GetEntities().ForEachPerson(
-		[&Result](FPersonHandle, const FPerson& Person)
-		{
-			Result.HeldByPeople += Person.GetHeldDivinity();
-		});
-
-	// --- ⭐ 文明国库 ---
-	World.GetEntities().ForEachCivilization(
-		[&Result](FCivilizationHandle, const FCivilization& Civ)
-		{
-			Result.InTreasuries += Civ.Treasury.Get(EYieldType::Divinity);
-		});
-
-	// ⚠️ 2026-09-26：城市储备与神迹设施两栏随旧神迹设施删除
-
-	// --- ⭐ 散落在地图上的 ---
-	Result.Scattered = GetTotalScattered(World);
-
-	// --- ⭐⭐ 在路上的外泄（M6.8）---
-	//
-	//   ⚠️ 人接不住的那份神性变成一次外泄事件，⭐ 而外泄攒到回合结算
-	//      才统一处理 —— 在那之前它既不在神身上、也不在人身上。
-	for (const FDivinityLeak& Leak : World.QueuedLeaks)
-	{
-		Result.InTransit += Leak.Amount;
-	}
-
-	// --- ⭐⭐ 累计散逸 —— 流回阿撒托斯 ---
-	Result.Dissipated = World.DivinityLedger.Dissipated;
-	Result.ConsumedByRank = World.DivinityLedger.ConsumedByRank;
-
-	Result.Total = Result.HeldByGods + Result.HeldByPeople + Result.InTreasuries
-		+ Result.Scattered
-		+ Result.InTransit + Result.Dissipated + Result.ConsumedByRank;
-
-	Result.Created = World.DivinityLedger.Created;
-
-	// ⚠️ 凭空造出来的算在**应该有多少**那一侧 ——
-	//    ⭐ 于是审计不会因为一个已知缺口而变红，⚠️ 但那个数字看得见。
-	Result.Expected = World.DivinityLedger.TotalDivinity + Result.Created;
-
-	return Result;
-}
-
-float AuditConservation(const FXWWorld& World)
-{
-	return Audit(World).GetError();
-}
-
-void Dissipate(FXWWorld& World, float Amount)
-{
-	if (Amount <= 0.0f) { return; }
-	World.DivinityLedger.Dissipated += Amount;
-}
-
-void NoteConsumedByRank(FXWWorld& World, float Amount)
-{
-	if (Amount <= 0.0f) { return; }
-	World.DivinityLedger.ConsumedByRank += Amount;
-}
-
-void NoteInjected(FXWWorld& World, float Amount)
-{
-	if (Amount <= 0.0f) { return; }
-	World.DivinityLedger.TotalDivinity += Amount;
-}
 
 // ---------------------------------------------------------------------------
 // ⭐ 散落在地图上的神性
@@ -140,8 +26,7 @@ void Scatter(FXWWorld& World, int32 TileIndex, float Amount)
 
 	if (TileIndex == INDEX_NONE)
 	{
-		// ⚠️ 没有落脚点 —— ⭐ 那就只能散逸，**不能凭空丢掉**
-		Dissipate(World, Amount);
+		// 没有落脚点 —— 散掉（神性不守恒，不记账）
 		return;
 	}
 
@@ -498,4 +383,4 @@ EApotheosisResult AscendToGodhood(FPersonHandle PersonHandle, FXWWorld& World,
 	return EApotheosisResult::Done;
 }
 
-} // namespace XWDivinityLedger
+} // namespace XWDivinityFlow

@@ -139,8 +139,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << YogBarrier;
 	Mark(TEXT("Adam"));
 	Ar << Adam;
-	Mark(TEXT("DivinityLedger"));
-	Ar << DivinityLedger;
 	Mark(TEXT("ScatteredDivinity"));
 	XWArchive::SerializeSorted(Ar, ScatteredDivinity);
 

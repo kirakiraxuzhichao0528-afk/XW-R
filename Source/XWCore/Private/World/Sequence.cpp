@@ -8,7 +8,7 @@
 #include "Entity/GodRegistry.h"
 #include "World/DivineState.h"
 #include "World/PathwayTraining.h"
-#include "World/DivinityLedger.h"
+#include "World/DivinityFlow.h"
 #include "World/Items.h"
 #include "World/XWWorld.h"
 
@@ -212,7 +212,6 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	//
 	//   ⭐⭐ 它不是"亏掉"，是"花掉"：那份神性变成了这个人的**层级**。
 	//      ⚠️ 所以单记一栏，别和散逸混在一起。
-	XWDivinityLedger::NoteConsumedByRank(World, Cost);
 
 	// --- ⭐ 改级 ---
 	//

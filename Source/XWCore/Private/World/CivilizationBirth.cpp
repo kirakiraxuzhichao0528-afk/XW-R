@@ -13,7 +13,7 @@
 #include "Entity/PersonTypes.h"
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
-#include "World/DivinityLedger.h"
+#include "World/DivinityFlow.h"
 #include "World/DivinityTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
@@ -155,8 +155,6 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 
 		if (Left > 0.0f)
 		{
-			XWDivinityLedger::Dissipate(World, Left);
-
 			UE_LOG(LogTemp, Warning,
 				TEXT("[XW] ⚠️ 文明「%s」解散，国库里 %.1f 神性**散逸**"
 					 "（⭐ 没有城、没有人可以接手）。"),
@@ -219,7 +217,7 @@ int32 ReapFallenGods(FXWWorld& World)
 		//
 		//   ⚠️ 必须在删文明**之前**：⭐ 其中 1/3 要留给原文明的国库。
 		//   ⏳ 弑神者暂时传空 —— 🔗 战斗在 M7，那时才知道是谁动的手。
-		XWDivinityLedger::ReleaseOnFall(GodHandle, World);
+		XWDivinityFlow::ReleaseOnFall(GodHandle, World);
 
 		// --- ⭐⭐ ① 它的人**变成无归属的人**（⚠️ 不是死掉）---
 		//
@@ -984,15 +982,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			//      不散逸掉就是**凭空消失**，神性守恒当场破。
 			//   ⚠️⚠️ 而这条路会比那条**频繁得多** —— ⭐ 今天要「人死完」，
 			//      之后是「丢光城」。
-			{
-				const FCivilization* Dying = World.GetEntities().FindCivilization(Civ);
-				const float Left = Dying
-					? Dying->GetTreasury(EYieldType::Divinity) : 0.0f;
-				if (Left > 0.0f)
-				{
-					XWDivinityLedger::Dissipate(World, Left);
-				}
-			}
+			//   ⚠️ 2026-09-26：神性不守恒、不记账，这里什么都不用做。
 
 			// --- ⭐ ③ 神解绑 —— ⚠️ 它重新变成无主之神，可以再被信奉 ---
 			//

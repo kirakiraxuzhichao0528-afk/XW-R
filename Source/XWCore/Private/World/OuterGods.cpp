@@ -704,7 +704,7 @@ static bool SlayGod(FGodHandle GodHandle, FPersonHandle TargetHandle,
 	//
 	//   ⚠️⚠️ `ReleaseOnFall` 的 `Slayer` 参数从 M6.7 起就留着，
 	//      ⭐ 而**没有任何生产代码传过它** —— 那 1/3 一直并入散落。
-	XWDivinityLedger::ReleaseOnFall(GodHandle, World, Slayer);
+	XWDivinityFlow::ReleaseOnFall(GodHandle, World, Slayer);
 
 	// ⭐ 化身死了 —— ⚠️ 它身上要是带着特质，会转给弑神者
 	World.KillPerson(TargetHandle, Slayer);

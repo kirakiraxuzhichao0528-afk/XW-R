@@ -38,7 +38,7 @@
 #include "World/Items.h"
 #include "World/Persona.h"
 #include "World/CivilizationBirth.h"
-#include "World/DivinityLedger.h"
+#include "World/DivinityFlow.h"
 #include "World/Sequence.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
@@ -853,11 +853,6 @@ public:
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 
-	/**
-	 * ⭐⭐ **神性总账**（M6.7）——
-	 * ⚠️ 它不持有神性，只记「应该有多少」和「已经散逸多少」。
-	 */
-	FDivinityLedger DivinityLedger;
 
 	/**
 	 * ⭐⭐ **散落在地图上的神性**（M6.7，用户定：会对地图产生影响）。
@@ -1145,7 +1140,8 @@ public:
 	// ⚠️ 同日（ER-6-5 3-b）：旧城防删除，`FCity` 去掉 `Garrison` / `WallHealth` —— 22 → 23。
 	// ⚠️ 同日（ER-6-5 3-c）：旧神迹设施残留删除 —— `FCity::StoredDivinity`、`FProductionItem::DivinityCost`、
 	//    响动的「神迹设施」一栏（`FClamor::BySource` 位移）—— 23 → 24。
-	static constexpr int32 SaveStateVersion = 24;
+	// ⚠️ 同日：神性账本（`FDivinityLedger`）整个删除，文件改名 DivinityFlow —— 24 → 25。
+	static constexpr int32 SaveStateVersion = 25;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

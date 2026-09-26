@@ -45,7 +45,6 @@ void FXWWorld::Reset()
 	YogBarrier.Reset();   // ⭐ 屏障重新立起来（M6.6-R）
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
-	DivinityLedger.Reset();       // ⭐ 神性总账（M6.7）
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
 	QueuedLeaks.Reset();          // ⭐ 等着结算的外泄事件（M6.8）
 	Items.Reset();
@@ -175,8 +174,6 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	// ⚠️ 必须在文明都建好之后 —— 绑定是双向的。
 	CreatePantheon(/*bBindToCivilizations*/ true);
 
-	// ⭐⭐ 记下神性基准 —— ⚠️ 必须在造完神谱之后（M6.7）
-	XWDivinityLedger::EstablishBaseline(*this);
 
 	RefreshAllKnowledge();
 }
@@ -220,8 +217,6 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	//    ⭐ 于是所有神都在场外，只有犹格在场。
 	CreatePantheon(/*bBindToCivilizations*/ false);
 
-	// ⭐⭐ 记下神性基准 —— ⚠️ 必须在造完神谱之后（M6.7）
-	XWDivinityLedger::EstablishBaseline(*this);
 
 	// ⭐⭐ H-93（2026-09-21 用户定）：**犹格开局就有投影** ——「他本来就在」。
 	//
@@ -1264,12 +1259,6 @@ EDivinityAbsorbResult FXWWorld::AbsorbDivinityFor(FPersonHandle PersonHandle,
 			Leak.Amount = OutOverflow;
 			Leak.Source = PersonHandle;
 		}
-		else
-		{
-			// ⚠️ 这个人不在地图上也不在城里（不该发生）——
-			//    ⭐ 那就只能散逸，**不能凭空丢掉**。
-			XWDivinityLedger::Dissipate(*this, OutOverflow);
-		}
 	}
 
 	return Outcome;
@@ -1897,7 +1886,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 		const float Held = Person->GetHeldDivinity();
 		if (Held > 0.0f)
 		{
-			XWDivinityLedger::Scatter(*this,
+			XWDivinityFlow::Scatter(*this,
 				Person->IsOnMap() ? Person->TileIndex : INDEX_NONE, Held);
 		}
 	}
@@ -2145,7 +2134,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐⭐ 散落在地图上的神性（M6.7）——
 	//    ⚠️ 站在上面的人会被动吸收它，接不住就失控（系统 B 现成）。
 	//    ⭐⭐ 于是「一位神死过的地方」会变成一片走过去就会疯的土地。
-	XWDivinityLedger::TickScatteredAbsorption(*this);
+	XWDivinityFlow::TickScatteredAbsorption(*this);
 
 	// ⭐ 途径养成推进（M6.3-3）——
 	//    ⚠️ 放在城市结算**之后**：这一回合刚上岗的人应该算数。
@@ -2284,9 +2273,6 @@ void FXWWorld::TickDivinityRogue()
 				// 无处安放的人（不该发生）：泄出来的东西直接散逸
 				LastLeakReport.TotalDissipated += Remaining;
 
-				// ⭐⭐ 记一笔散逸（M6.7）—— ⚠️ 不记的话，「散逸掉了」与
-				//    「记账写漏了」在审计里长得一模一样。
-				XWDivinityLedger::Dissipate(*this, Remaining);
 				return;
 			}
 
@@ -2307,27 +2293,6 @@ void FXWWorld::TickDivinityRogue()
 		LastLeakReport.LeakCount += 1;
 		LastLeakReport.TotalDelivered += Result.Delivered;
 		LastLeakReport.TotalDissipated += Result.Dissipated;
-
-		// ⭐⭐ 记一笔散逸（M6.7）—— 它流回了阿撒托斯
-		XWDivinityLedger::Dissipate(*this, Result.Dissipated);
-
-		// ⚠️⚠️ **对不上的那一截也要记**（M6.8 补）。
-		//
-		//   ⭐ `ApplyLeak` 只保证"送到的"与"它认为散掉的"两个数，
-		//      ⚠️ 并不保证 `Delivered + Dissipated == Amount` ——
-		//      中间那一截（接收者不够、半径内没人…）就这么没了。
-		//
-		//   ⏳ 实测：设施载量超编把国库抽走 2.0 去外泄，
-		//      ⭐ 而实际只有 0.2 记成散逸 —— ⚠️ 剩下的凭空消失，
-		//      长跑第 202 回合被神性审计抓了个正着。
-		{
-			const float Unaccounted =
-				Leak.Amount - Result.Delivered - Result.Dissipated;
-			if (Unaccounted > 0.0f)
-			{
-				XWDivinityLedger::Dissipate(*this, Unaccounted);
-			}
-		}
 		LastLeakReport.RogueByChain.Append(Result.NewlyRogue);
 	}
 
