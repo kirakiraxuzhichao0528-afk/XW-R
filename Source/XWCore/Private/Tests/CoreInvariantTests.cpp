@@ -500,15 +500,15 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 			AddError(TEXT("★★ 出生必须是凡人"));
 			break;
 		}
-		// ⭐⭐ 出生神性 = **10**（2026-09-20 用户定）—— ⚠️ 原来断言的是 0。
+		// ⭐⭐ 出生神性 **1~99 的整数**（2026-09-26 用户定，取代 2026-09-20 的固定 10）。
 		//
-		//   ⚠️⚠️ 这一条**不是放宽，是换了一个规则**：
-		//      ⭐ 「出生带 10 点」是**确定值**，所以照样卡死，不给区间。
-		//   ⭐ 神性 = 兵力 = 血 —— 一个人出生就得有兵，否则一上场就是尸体。
-		if (!FMath::IsNearlyEqual(Person.GetHeldDivinity(), 10.0f))
+		//   ⭐ 神性 = 兵力 = 血 —— 一个人出生就得有兵，否则一上场就是尸体，所以下限是 1 不是 0；
+		//      上限 99 卡在凡人阶梯 100 之下。
+		const float Born = Person.GetHeldDivinity();
+		if (Born < 1.0f || Born > 99.0f || !FMath::IsNearlyEqual(Born, FMath::RoundToFloat(Born)))
 		{
 			AddError(FString::Printf(
-				TEXT("★★ 出生神性必须是 10（实际 %.2f）"), Person.GetHeldDivinity()));
+				TEXT("★★ 出生神性必须是 1~99 的整数（实际 %.2f）"), Born));
 			break;
 		}
 		// ⚠️ 2026-09-21：原本还查 `PathwayProgress > 0` —— 那个字段随养成废除已删。

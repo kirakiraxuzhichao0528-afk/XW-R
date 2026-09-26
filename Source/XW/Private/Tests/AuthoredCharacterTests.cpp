@@ -145,10 +145,11 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		const FPerson P = Original.ToPerson(Template.AttributeBase, Template.MortalMovement);
 
 		TestTrue(TEXT("★★ 出生必须是凡人"), P.Rank == ESequenceRank::Mortal);
-		// ⭐ 出生神性 = 10（2026-09-20 用户定）—— ⚠️ 原来是 0
-		TestTrue(FString::Printf(TEXT("★★ 当前神性出生为 10（实际 %.2f）"),
+		// ⭐ 出生神性 1~99（2026-09-26 用户定，取代固定 10）—— `ToPerson` 没有随机流，放中位数 50，
+		//    真正的值由取人的一方（`TakeFromBirthPool`）滚；这里只查落在区间里
+		TestTrue(FString::Printf(TEXT("★★ 当前神性出生在 1~99（实际 %.2f）"),
 				P.GetHeldDivinity()),
-			FMath::IsNearlyEqual(P.GetHeldDivinity(), 10.0f));
+			P.GetHeldDivinity() >= 1.0f && P.GetHeldDivinity() <= 99.0f);
 		TestTrue(TEXT("★ 移动力跟模板走"),
 			FMath::IsNearlyEqual(P.MaxMovement, Template.MortalMovement));
 
