@@ -2,149 +2,127 @@
 
 #include "World/ImprovementTypes.h"
 
+#include "Core/XWData.h"
+#include "World/ResourceTypes.h"
+
 namespace XWImprovements
 {
 
-using ET = ETerrainType;
-using EF = EFeatureType;
-using EE = EElevationType;
+// ⚠️⚠️ 数值是**文明6 真数据**（2026-09-01、2026-09-11 两次上网查证），改 `Improvements.csv` 前先看这几条：
+//    · 农场在文明6 里不需要任何科技 —— 所以星位图里不挂任何节点
+//    · 种植园、营地给**金币 +2**
+//    · 硝石归矿山；伐木场只在森林上（取原版 +1 生产力，风云变幻才是 +2）
+//    · 渔船与海上的油井现在建不了：水域对陆地上的人不可通行，登船归海军那一块
+//    · 「一种资源只配一种改良」是硬约束，所以海岸上的石油暂时够不着（文明6 那边是海上钻井平台）
+namespace
+{
+	const TCHAR* ImprovementFile = TEXT("Improvements.csv");
+
+	TArray<FImprovementDef>& ImprovementStorage() { static TArray<FImprovementDef> T; return T; }
+	bool& ImprovementLoaded() { static bool b = false; return b; }
+
+	/** 读 `Improvements.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
+	void LoadImprovements(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("BuildTurns"), TEXT("Yields"), TEXT("Housing"),
+			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
+			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
+			TEXT("DefenseBonus"), TEXT("MountainPass") };
+
+		TArray<FImprovementDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(ImprovementFile, Required, T, OutErrors);
+		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
+
+		TSet<FName> Ids;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FImprovementDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			XWData::ParseInt(T, Row, C(TEXT("BuildTurns")), D.BuildTurns, OutErrors);
+			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.AllowedTerrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureName, D.AllowedFeatures, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationName, D.AllowedElevations, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("TerrainOverrideFeatures"), &GetFeatureName, D.TerrainOverrideFeatures, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresResource")), D.bRequiresResource, OutErrors);
+			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("AppealDelta")), D.AppealDelta, OutErrors);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("PowerOutput")), D.PowerOutput, OutErrors);
+
+			TArray<FString> List;
+			XWData::SplitList(T.Get(Row, C(TEXT("TechBonuses"))), List);
+			for (const FString& Item : List)
+			{
+				FString NodeId, YieldText;
+				FImprovementTechBonus Bonus;
+				if (!Item.Split(TEXT("="), &NodeId, &YieldText) || NodeId.TrimStartAndEnd().IsEmpty())
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s 要写成「节点Id = 食物 1」，写的是「%s」"), *T.Where(Row, TEXT("TechBonuses")), *Item));
+					continue;
+				}
+				// 借一张单格表来复用产出格子的解析与报错
+				FXWCsvTable Cell;
+				Cell.FileName = T.FileName;
+				Cell.Header = { TEXT("TechBonuses") };
+				Cell.Rows = { { YieldText.TrimStartAndEnd() } };
+				Cell.RowLines = { T.RowLines[Row] };
+				if (XWData::ParseYieldsCell(Cell, 0, 0, Bonus.Bonus, OutErrors))
+				{
+					Bonus.UnlockId = FName(*NodeId.TrimStartAndEnd());
+					D.TechBonuses.Add(Bonus);
+				}
+			}
+
+			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresWater")), D.bRequiresWater, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("DefenseBonus")), D.DefenseBonus, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
+
+			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
+		}
+
+		// ⚠️ TechBonuses 的节点不做跨表校验：挂的多是后面时代的节点
+		ImprovementStorage() = MoveTemp(Out);
+		ImprovementLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GImprovementTable(TEXT("Improvements"), [](TArray<FString>& OutErrors) { LoadImprovements(OutErrors); });
+
+	/** 跨表：配的资源要在资源表里 */
+	struct FImprovementCheckRegistrar
+	{
+		FImprovementCheckRegistrar()
+		{
+			XWData::RegisterCheck(TEXT("Improvements 引用"), [](TArray<FString>& OutErrors)
+			{
+				for (const FImprovementDef& D : ImprovementStorage())
+				{
+					for (FName Resource : D.ImprovedResources)
+					{
+						if (!XWResources::Find(Resource))
+						{
+							OutErrors.Add(FString::Printf(TEXT("%s 改良「%s」配的资源「%s」不在资源表里"), ImprovementFile, *D.Id.ToString(), *Resource.ToString()));
+						}
+					}
+				}
+			});
+		}
+	} GImprovementCheck;
+}
 
 const TArray<FImprovementDef>& GetAll()
 {
-	// ⚠️⚠️ **文明6 真数据**，2026-09-01 上网查证过，不要凭印象改。
-	//
-	// ⭐ 查证时抓到进步树里一个错：
-	//    **农场在文明6 里不需要任何科技**（开局就能建），
-	//    灌溉解锁的是**种植园**。原先写成了"灌溉→农场"。
-	//    ⭐ 于是农场在进步树里**不挂任何节点** ——
-	//       「没有节点解锁它 = 不需要解锁」正好就是文明6 的行为。
-	//
-	// ⚠️⚠️ 2026-09-11 第二次上网核对（官方 wiki 的改良列表），又抓到五处：
-	//    1. **种植园给金币 +2，不是 +1**
-	//    2. **营地给金币 +2，不是 +1**
-	//    3. 硝石在文明6 由**矿山**改良 —— 原先矿山的资源列表漏了它，
-	//       于是硝石格永远配不上任何改良，战略存量拿不到
-	//    4. 少了**伐木场**（机械学，森林）—— 森林格原先没有任何改良路径
-	//    5. 少了**渔船**与**油井**。⭐ 渔船原先的缺席理由是"科技树还没有航海"，
-	//       而 `Tech.Sailing` 早就在树里了 —— 那条注释已经过期。
-	//
-	// ⏳ 渔船与海上的油井目前**建不了**：水域对陆地单位不可通行（`MovementRules`），
-	//    登船是海军那一块的事。数据先按文明6 摆对。
-	static const TArray<FImprovementDef> Table = []()
+	if (!ImprovementLoaded())
 	{
-		TArray<FImprovementDef> Out;
-
-		auto Add = [&Out](const TCHAR* Id, const TCHAR* Name, int32 BuildTurns)
-			-> FImprovementDef&
-		{
-			FImprovementDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = Id;
-			Def.DisplayName = Name;
-			Def.BuildTurns = BuildTurns;
-			return Def;
-		};
-
-		// --- 农场：⭐ 无科技需求 ---
-		{
-			FImprovementDef& Farm = Add(TEXT("Farm"), TEXT("农场"), 4);
-			Farm.Yields.Set(EYieldType::Food, 1.0f);
-			Farm.Housing = 0.5f;
-			Farm.AllowedTerrains = { ET::Grassland, ET::Plains };
-			// ⚠️ 有林子就得先砍 —— 空地或泛滥平原才能开农田
-			// ⭐ 2026-09-24（ER-1-6）：火山土是肥沃的土地，照样能种
-			Farm.AllowedFeatures = { EF::None, EF::Floodplains, EF::VolcanicSoil };
-			Farm.AllowedElevations = { EE::Flat };
-			// ⭐ 泛滥平原一律能种，哪怕底下是沙漠（文明6 真行为）
-			Farm.TerrainOverrideFeatures = { EF::Floodplains };
-			Farm.ImprovedResources = { TEXT("Wheat"), TEXT("Rice"), TEXT("Maize") };
-		}
-
-		// --- 矿山：采矿 ---
-		{
-			FImprovementDef& Mine = Add(TEXT("Mine"), TEXT("矿山"), 5);
-			Mine.Yields.Set(EYieldType::Production, 1.0f);
-			// ⚠️ 同农场：林子底下的矿要先砍了树才挖得到
-			Mine.AllowedFeatures = { EF::None, EF::VolcanicSoil };   // ⭐ 2026-09-24（ER-1-6）
-			Mine.AllowedElevations = { EE::Hills };
-			// ⚠️ 硝石也归矿山（2026-09-11 补上的那一个）
-			Mine.ImprovedResources = {
-				TEXT("Copper"), TEXT("Iron"), TEXT("Niter"), TEXT("Coal"),
-				TEXT("Aluminum"), TEXT("Uranium") };
-		}
-
-		// --- 采石场：采矿 ---
-		{
-			FImprovementDef& Quarry = Add(TEXT("Quarry"), TEXT("采石场"), 5);
-			Quarry.Yields.Set(EYieldType::Production, 1.0f);
-			Quarry.bRequiresResource = true;
-			Quarry.ImprovedResources = { TEXT("Stone") };
-		}
-
-		// --- 牧场：畜牧 ---
-		{
-			FImprovementDef& Pasture = Add(TEXT("Pasture"), TEXT("牧场"), 4);
-			Pasture.Yields.Set(EYieldType::Production, 1.0f);
-			Pasture.Housing = 0.5f;
-			Pasture.bRequiresResource = true;
-			Pasture.ImprovedResources = {
-				TEXT("Cattle"), TEXT("Sheep"), TEXT("Horses") };
-		}
-
-		// --- 营地：畜牧。⚠️ 给的是**金币 +2**，不是生产力 ---
-		{
-			FImprovementDef& Camp = Add(TEXT("Camp"), TEXT("营地"), 4);
-			Camp.Yields.Set(EYieldType::Gold, 2.0f);
-			Camp.Housing = 0.5f;
-			Camp.bRequiresResource = true;
-			Camp.ImprovedResources = { TEXT("Deer") };
-		}
-
-		// --- 种植园：灌溉。⚠️ 同样给**金币 +2** ---
-		{
-			FImprovementDef& Plantation = Add(TEXT("Plantation"), TEXT("种植园"), 4);
-			Plantation.Yields.Set(EYieldType::Gold, 2.0f);
-			Plantation.Housing = 0.5f;
-			Plantation.bRequiresResource = true;
-			Plantation.ImprovedResources = { TEXT("Bananas") };
-		}
-
-		// --- 伐木场：机械学。⚠️ 只在森林上 ---
-		//
-		// ⭐ 文明6 的原版与迭起兴衰给 +1 生产力，风云变幻改成 +2；
-		//    表里其余各条走的都是原版数值，这里跟着走原版。
-		// ⏳ 原版还有"临河再 +1"，属于相邻加成，等 M3 的相邻缓存再说。
-		{
-			FImprovementDef& LumberMill = Add(TEXT("LumberMill"), TEXT("伐木场"), 4);
-			LumberMill.Yields.Set(EYieldType::Production, 1.0f);
-			LumberMill.AllowedFeatures = { EF::Forest };
-		}
-
-		// --- 渔船：航海。⏳ 建不了，见文件头 ---
-		{
-			FImprovementDef& Boats = Add(TEXT("FishingBoats"), TEXT("渔船"), 4);
-			Boats.Yields.Set(EYieldType::Food, 1.0f);
-			Boats.Housing = 0.5f;
-			Boats.AllowedTerrains = { ET::Coast, ET::Lake };
-			Boats.bRequiresResource = true;
-			Boats.ImprovedResources = { TEXT("Fish"), TEXT("Crabs") };
-		}
-
-		// --- 油井：钢铁。⚠️ 生产力 +2，且和矿山一样拉低魅力 ---
-		//
-		// ⚠️ 我们的石油既长在陆地也长在海岸。文明6 那边海上的叫**海上钻井平台**，
-		//    是另一条改良；⭐ 但"一种资源只配一种改良"是我们表里的硬约束
-		//    所以海岸上的石油暂时够不着。
-		{
-			FImprovementDef& OilWell = Add(TEXT("OilWell"), TEXT("油井"), 5);
-			OilWell.Yields.Set(EYieldType::Production, 2.0f);
-			OilWell.bRequiresResource = true;
-			OilWell.ImprovedResources = { TEXT("Oil") };
-		}
-
-		return Out;
-	}();
-
-	return Table;
+		TArray<FString> Errors;
+		LoadImprovements(Errors);
+		XWData::LogErrors(TEXT("Improvements"), Errors);
+	}
+	return ImprovementStorage();
 }
 
 const FImprovementDef* Find(FImprovementId Id)
@@ -153,22 +131,14 @@ const FImprovementDef* Find(FImprovementId Id)
 	return All.IsValidIndex(Id.AsInt()) ? &All[Id.AsInt()] : nullptr;
 }
 
-/** ⚠️ 派生索引，不进存档 */
+/** 表只有十来行，线性找；⚠️ 不缓存下标——热重载后顺序可能变 */
 const FImprovementDef* Find(FName Name)
 {
-	static const TMap<FName, int32> Index = []()
+	for (const FImprovementDef& Def : GetAll())
 	{
-		TMap<FName, int32> Map;
-		const TArray<FImprovementDef>& All = GetAll();
-		for (int32 i = 0; i < All.Num(); ++i)
-		{
-			Map.Add(All[i].Id, i);
-		}
-		return Map;
-	}();
-
-	const int32* Found = Index.Find(Name);
-	return Found ? &GetAll()[*Found] : nullptr;
+		if (Def.Id == Name) { return &Def; }
+	}
+	return nullptr;
 }
 
 FImprovementId FindId(FName Name)

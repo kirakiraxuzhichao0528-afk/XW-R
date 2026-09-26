@@ -59,12 +59,18 @@ enum class ELandmarkSite : uint8
 	Num
 };
 
+XWCORE_API const TCHAR* GetLandmarkSiteName(ELandmarkSite Site);
+
 /** 奖励形状：双 S，或一个 S + 两个 A */
 enum class ELandmarkReward : uint8
 {
 	DoubleS = 0,
 	SPlusTwoA,
+
+	Num
 };
+
+XWCORE_API const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward);
 
 /**
  * 组合进来的文明6 原有效果。
@@ -96,6 +102,8 @@ enum class ELandmarkEffect : uint8
 
 	Num
 };
+
+XWCORE_API const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect);
 
 struct FLandmarkDef
 {

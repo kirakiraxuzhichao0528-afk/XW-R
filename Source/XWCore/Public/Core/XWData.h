@@ -95,6 +95,59 @@ namespace XWData
 	/** 数字写成格子：能精确还原成同一个 float 的最短写法（整数不带小数点） */
 	XWCORE_API FString FormatNumber(double Value);
 
+	/** 中文名 → 枚举值（在 0..Num-1 里找 NameOf 一样的那个） */
+	template <typename TEnum>
+	bool FindEnumByName(const FString& Text, const TCHAR* (*NameOf)(TEnum), TEnum& Out)
+	{
+		for (int32 Index = 0; Index < (int32)TEnum::Num; ++Index)
+		{
+			if (Text == NameOf((TEnum)Index)) { Out = (TEnum)Index; return true; }
+		}
+		return false;
+	}
+
+	/** 「A | B」按中文名读成枚举数组；写错的每项记一条错 */
+	template <typename TEnum>
+	void ParseEnumList(const FXWCsvTable& Table, int32 Row, const TCHAR* Column, const TCHAR* (*NameOf)(TEnum),
+		TArray<TEnum>& Out, TArray<FString>& OutErrors)
+	{
+		TArray<FString> Items;
+		SplitList(Table.Get(Row, Table.FindColumn(Column)), Items);
+		for (const FString& Item : Items)
+		{
+			TEnum Value;
+			if (FindEnumByName(Item, NameOf, Value)) { Out.Add(Value); }
+			else { OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」"), *Table.Where(Row, Column), *Item)); }
+		}
+	}
+
+	/** 单格按中文名读成枚举；bAllowEmpty 时空格子给 Empty */
+	template <typename TEnum>
+	bool ParseEnumCell(const FXWCsvTable& Table, int32 Row, const TCHAR* Column, const TCHAR* (*NameOf)(TEnum),
+		TEnum& Out, TArray<FString>& OutErrors, bool bAllowEmpty = false, TEnum Empty = TEnum::Num)
+	{
+		const FString& Text = Table.Get(Row, Table.FindColumn(Column));
+		if (bAllowEmpty && Text.IsEmpty()) { Out = Empty; return true; }
+		if (FindEnumByName(Text, NameOf, Out)) { return true; }
+		OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」"), *Table.Where(Row, Column), *Text));
+		return false;
+	}
+
+	/** 「A | B」读成 FName 数组 */
+	inline void ParseIdList(const FXWCsvTable& Table, int32 Row, const TCHAR* Column, TArray<FName>& Out)
+	{
+		TArray<FString> Items;
+		SplitList(Table.Get(Row, Table.FindColumn(Column)), Items);
+		for (const FString& Item : Items) { Out.Add(FName(*Item)); }
+	}
+
+	/** 空格子 → NAME_None */
+	inline FName ParseIdCell(const FXWCsvTable& Table, int32 Row, const TCHAR* Column)
+	{
+		const FString& Text = Table.Get(Row, Table.FindColumn(Column));
+		return Text.IsEmpty() ? FName(NAME_None) : FName(*Text);
+	}
+
 	// --- 表注册与热重载 ---
 
 	/**

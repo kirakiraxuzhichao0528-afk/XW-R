@@ -33,6 +33,9 @@ struct FWonderDef
 	/** 文明6 原名 */
 	FString Civ6Name;
 	float ProductionCost = 0.0f;
+	/** 自带的产出与住房（civilopedia 奇观页「特点」栏）；特殊效果在代码里 */
+	FYields Yields;
+	float Housing = 0.0f;
 	/** 放置要求（给人看的一句话） */
 	FString PlacementText;
 };

@@ -2,6 +2,9 @@
 
 #include "World/Projects.h"
 
+#include "Core/XWData.h"
+#include "Entity/BuildingTypes.h"
+
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -11,47 +14,92 @@
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
 
+const TCHAR* GetProjectKindName(EProjectKind Kind)
+{
+	switch (Kind)
+	{
+	case EProjectKind::Continuous: return TEXT("持续");
+	case EProjectKind::Timed:      return TEXT("有结果");
+	default:                       return TEXT("?");
+	}
+}
+
 namespace XWProject
 {
 
+namespace
+{
+	const TCHAR* ProjectFile = TEXT("Projects.csv");
+
+	TArray<FProjectDef>& ProjectStorage() { static TArray<FProjectDef> T; return T; }
+	bool& ProjectLoaded() { static bool b = false; return b; }
+
+	/** 读 `Projects.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
+	void LoadProjects(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("District"), TEXT("RequiredBuilding"),
+			TEXT("Kind"), TEXT("Turns"), TEXT("CostYield"), TEXT("CostAmount"), TEXT("GainYield"), TEXT("GainAmount"), TEXT("ResultId") };
+
+		TArray<FProjectDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(ProjectFile, Required, T, OutErrors);
+		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
+
+		TSet<FName> Ids;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FProjectDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeName, D.District, OutErrors);
+			D.RequiredBuilding = XWData::ParseIdCell(T, Row, TEXT("RequiredBuilding"));
+			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetProjectKindName, D.Kind, OutErrors);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("Turns")), D.Turns, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("CostYield"), &GetYieldName, D.CostYield, OutErrors, true);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("CostAmount")), D.CostAmount, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("GainYield"), &GetYieldName, D.GainYield, OutErrors, true);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("GainAmount")), D.GainAmount, OutErrors);
+			D.ResultId = XWData::ParseIdCell(T, Row, TEXT("ResultId"));
+			if (D.Kind == EProjectKind::Timed && D.Turns <= 0) { OutErrors.Add(T.Where(Row, TEXT("Turns")) + TEXT(" 有结果型要填回合数")); }
+			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
+		}
+
+		ProjectStorage() = MoveTemp(Out);
+		ProjectLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GProjectTable(TEXT("Projects"), [](TArray<FString>& OutErrors) { LoadProjects(OutErrors); });
+
+	/** 跨表：前置建筑要在建筑表里 */
+	struct FProjectCheckRegistrar
+	{
+		FProjectCheckRegistrar()
+		{
+			XWData::RegisterCheck(TEXT("Projects 引用"), [](TArray<FString>& OutErrors)
+			{
+				for (const FProjectDef& D : ProjectStorage())
+				{
+					if (!D.RequiredBuilding.IsNone() && !XWBuilding::Find(D.RequiredBuilding))
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的前置建筑「%s」不在建筑表里"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
+					}
+				}
+			});
+		}
+	} GProjectCheck;
+}
+
 const TArray<FProjectDef>& GetAll()
 {
-	// ⭐ 星位图-远古：祭祀挂在根「原始崇拜」上，秘藏神谕挂在非凡树「秘藏神谕」上。术式研究等术式系统。
-	static const TArray<FProjectDef> Table = []()
+	if (!ProjectLoaded())
 	{
-		TArray<FProjectDef> Out;
-
-		// --- 祭祀：市中心 · 要旧日方尖碑 · 持续型：每回合 4 信仰 → 2 神性（占位）---
-		{
-			FProjectDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = TEXT("Sacrifice");
-			Def.DisplayName = TEXT("祭祀");
-			Def.District = EDistrictType::CityCenter;
-			Def.RequiredBuilding = TEXT("Monument");
-			Def.Kind = EProjectKind::Continuous;
-			Def.CostYield = EYieldType::Faith;
-			Def.CostAmount = 4.0f;
-			Def.GainYield = EYieldType::Divinity;
-			Def.GainAmount = 2.0f;
-		}
-
-		// --- 秘藏神谕：圣地 · 要祭坛 · 有结果型：挂满 5 回合扣 30 信仰，出一卷藏宝图（占位）---
-		{
-			FProjectDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = TEXT("HiddenOracle");
-			Def.DisplayName = TEXT("秘藏神谕");
-			Def.District = EDistrictType::HolySite;
-			Def.RequiredBuilding = TEXT("Shrine");
-			Def.Kind = EProjectKind::Timed;
-			Def.Turns = 5;
-			Def.CostYield = EYieldType::Faith;
-			Def.CostAmount = 30.0f;
-			Def.ResultId = XWTreasure::GetMapDefId();
-		}
-
-		return Out;
-	}();
-	return Table;
+		TArray<FString> Errors;
+		LoadProjects(Errors);
+		XWData::LogErrors(TEXT("Projects"), Errors);
+	}
+	return ProjectStorage();
 }
 
 const FProjectDef* Find(FName Id)

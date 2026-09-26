@@ -2,6 +2,8 @@
 
 #include "World/Wonders.h"
 
+#include "Core/XWData.h"
+
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -15,31 +17,60 @@
 namespace XWWonder
 {
 
+namespace
+{
+	const TCHAR* WonderFile = TEXT("Wonders.csv");
+
+	TArray<FWonderDef>& WonderStorage() { static TArray<FWonderDef> T; return T; }
+	bool& WonderLoaded() { static bool b = false; return b; }
+
+	/**
+	 * 读 `Wonders.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底）。
+	 * 造价、放置、自带产出照 civilopedia 奇观页（`/wonders/building_*`）；解锁节点在星位图（EUnlockType::Wonder）。
+	 * ⚠️ 表里只有名字、造价、自带产出 / 住房和给人看的放置要求；放置规则（`MatchesSite`）与特殊效果在本文件下面。
+	 */
+	void LoadWonders(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Civ6Name"), TEXT("ProductionCost"),
+			TEXT("Yields"), TEXT("Housing"), TEXT("Placement") };
+
+		TArray<FWonderDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(WonderFile, Required, T, OutErrors);
+		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
+
+		TSet<FName> Ids;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FWonderDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.Civ6Name = T.Get(Row, C(TEXT("Civ6Name")));
+			XWData::ParseFloat(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
+			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
+			D.PlacementText = T.Get(Row, C(TEXT("Placement")));
+			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
+		}
+
+		WonderStorage() = MoveTemp(Out);
+		WonderLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GWonderTable(TEXT("Wonders"), [](TArray<FString>& OutErrors) { LoadWonders(OutErrors); });
+}
+
 const TArray<FWonderDef>& GetAll()
 {
-	// 造价、放置照 civilopedia 奇观页（`/wonders/building_*`）；解锁节点在星位图（`ProgressContent.cpp`，EUnlockType::Wonder）
-	static const TArray<FWonderDef> Table = []()
+	if (!WonderLoaded())
 	{
-		TArray<FWonderDef> Out;
-		auto Add = [&Out](const TCHAR* Id, const TCHAR* Name, const TCHAR* Civ6, float Cost, const TCHAR* Placement)
-		{
-			FWonderDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = Id;
-			Def.DisplayName = Name;
-			Def.Civ6Name = Civ6;
-			Def.ProductionCost = Cost;
-			Def.PlacementText = Placement;
-		};
-		Add(TEXT("GreatBath"),       TEXT("洗礼池"), TEXT("大浴场"),         180.0f, TEXT("沙漠 / 草原 / 平原上的泛滥平原"));
-		Add(TEXT("Stonehenge"),      TEXT("巨石阵"), TEXT("巨石阵"),         180.0f, TEXT("草原或平原，邻接石材"));
-		Add(TEXT("HangingGardens"),  TEXT("悬圃"),   TEXT("空中花园"),       180.0f, TEXT("临河"));
-		Add(TEXT("Etemenanki"),      TEXT("通天塔"), TEXT("埃特曼安吉神庙"), 220.0f, TEXT("沼泽，或沙漠 / 草原上的泛滥平原"));
-		Add(TEXT("TempleOfArtemis"), TEXT("月狩祠"), TEXT("阿耳忒弥斯神庙"), 180.0f, TEXT("邻接营地"));
-		Add(TEXT("Pyramids"),        TEXT("巨陵"),   TEXT("金字塔"),         220.0f, TEXT("沙漠（含泛滥平原），不能是丘陵"));
-		Add(TEXT("Oracle"),          TEXT("占星台"), TEXT("神谕"),           290.0f, TEXT("草原 / 平原 / 冻土上的丘陵"));
-		return Out;
-	}();
-	return Table;
+		TArray<FString> Errors;
+		LoadWonders(Errors);
+		XWData::LogErrors(TEXT("Wonders"), Errors);
+	}
+	return WonderStorage();
 }
 
 const FWonderDef* Find(FName Id)
@@ -316,18 +347,12 @@ namespace
 		return Tile != INDEX_NONE && World.GetCities().GetTileOwner(Tile) == City;
 	}
 
-	/** 神迹自带的产出与住房（civilopedia 奇观页「特点」栏；9-c 重写的四座沿用各自的原值） */
+	/** 神迹自带的产出与住房（表里的 Yields / Housing） */
 	void GetOwnYields(FName Id, FYields& OutYields, float& OutHousing)
 	{
-		OutYields = FYields();
-		OutHousing = 0.0f;
-		if (Id == TEXT("GreatBath"))            { OutHousing = 3.0f; }
-		else if (Id == TEXT("Stonehenge"))      { OutYields.Set(EYieldType::Faith, 2.0f); }
-		else if (Id == TEXT("HangingGardens"))  { OutHousing = 2.0f; }
-		else if (Id == TEXT("Etemenanki"))      { OutYields.Set(EYieldType::Science, 2.0f); }
-		else if (Id == TEXT("TempleOfArtemis")) { OutYields.Set(EYieldType::Food, 4.0f); OutHousing = 3.0f; }
-		else if (Id == TEXT("Pyramids"))        { OutYields.Set(EYieldType::Culture, 2.0f); }
-		else if (Id == TEXT("Oracle"))          { OutYields.Set(EYieldType::Culture, 1.0f); OutYields.Set(EYieldType::Faith, 1.0f); }
+		const FWonderDef* Def = Find(Id);
+		OutYields = Def ? Def->Yields : FYields();
+		OutHousing = Def ? Def->Housing : 0.0f;
 	}
 }
 

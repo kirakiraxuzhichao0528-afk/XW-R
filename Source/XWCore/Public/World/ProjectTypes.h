@@ -33,6 +33,8 @@ enum class EProjectKind : uint8
 	Num
 };
 
+XWCORE_API const TCHAR* GetProjectKindName(EProjectKind Kind);
+
 /** 一种项目 */
 struct FProjectDef
 {
