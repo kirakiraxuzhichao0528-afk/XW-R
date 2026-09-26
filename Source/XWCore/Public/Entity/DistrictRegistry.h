@@ -204,6 +204,9 @@ public:
 	/** ⭐ 这座城每回合的金币维护费（L3-2） */
 	float GetCityGoldMaintenance(FCityHandle City) const;
 
+	/** 把这座城所有建筑的每回合点数（`FBuildingDef::PointsPerTurn`）加进 InOutPoints（ER-6-11a） */
+	void AddCityPointsPerTurn(FCityHandle City, TMap<FName, float>& InOutPoints) const;
+
 	// --- 专家岗 ---------------------------------------------------------
 
 	/** 这个区域一共有几个专家槽位（由建筑提供） */

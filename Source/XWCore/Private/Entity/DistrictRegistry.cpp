@@ -784,6 +784,18 @@ float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 	return Total;
 }
 
+void FDistrictRegistry::AddCityPointsPerTurn(FCityHandle City, TMap<FName, float>& InOutPoints) const
+{
+	ForEachBuildingOf(*this, City,
+		[&InOutPoints](const FDistrict&, const FBuildingDef& Def)
+		{
+			for (const FBuildingPointGain& Gain : Def.PointsPerTurn)
+			{
+				InOutPoints.FindOrAdd(Gain.PointId) += Gain.PerTurn;
+			}
+		});
+}
+
 // ---------------------------------------------------------------------------
 // 专家岗
 // ---------------------------------------------------------------------------

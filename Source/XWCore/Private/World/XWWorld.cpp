@@ -19,6 +19,7 @@
 #include "World/Pantheon.h"
 #include "World/Governor.h"
 #include "World/Projects.h"
+#include "World/SkillResearch.h"
 #include "World/Wonders.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
@@ -44,6 +45,7 @@ FXWWorld::FXWWorld()
 	TreasureParams = XWParams::Get<FTreasureParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
 	ProjectParams = XWParams::Get<FProjectParams>();
+	SkillResearchParams = XWParams::Get<FSkillResearchParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2648,6 +2650,12 @@ void FXWWorld::TickTreasuries()
 						+= Res->StockpilePerTurn;
 				}
 			}
+		}
+
+		// --- 建筑点数入库 + 术式图纸解开（ER-6-11a）---
+		{
+			TArray<FName> Unlocked;
+			XWSkillResearch::TickCivilization(*this, CivHandle, Unlocked);
 		}
 
 		// --- ⭐ 三棵树的研究（M4）---

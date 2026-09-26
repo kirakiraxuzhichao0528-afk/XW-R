@@ -45,6 +45,22 @@
 //    神是一等实体，会被多个头文件引用，留在这里会长出循环。
 
 
+/** 一张术式图纸（ER-6-11a）。规则见 `World/SkillResearch.h` */
+struct FSkillBlueprint
+{
+	/** 中立构筑池的术式 Id（`NeutralSkills.csv`） */
+	FName Skill;
+	bool bUnlocked = false;
+
+	friend FArchive& operator<<(FArchive& Ar, FSkillBlueprint& Blueprint)
+	{
+		Ar << Blueprint.Skill;
+		Ar << Blueprint.bUnlocked;
+		return Ar;
+	}
+};
+
+
 struct FCivilization
 {
 	/** 文明名。⚠️ 当前是占位生成器产出的 */
@@ -196,6 +212,15 @@ struct FCivilization
 
 	float GetTreasury(EYieldType Yield) const { return Treasury.Get(Yield); }
 
+	/**
+	 * 通用点数库（ER-6-11a）：点数 Id → 存量。各城建筑的每回合点数（`Buildings.csv` 的 Points 栏）进这里。
+	 * 现在只有 SkillResearch 有人花（`World/SkillResearch.h`）；别的点数先攒着。
+	 */
+	TMap<FName, float> Points;
+
+	/** 术式图纸，按抽到先后排（ER-6-11a）。解开后图纸还在 */
+	TArray<FSkillBlueprint> SkillBlueprints;
+
 	bool HasPathway(FName InPathway) const
 	{
 		return !InPathway.IsNone() && UnlockedPathways.Contains(InPathway);
@@ -217,6 +242,8 @@ struct FCivilization
 		Ar << Civ.Progress;
 		Ar << Civ.Policies;
 		XWArchive::SerializeSorted(Ar, Civ.StrategicStockpile);
+		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
+		Ar << Civ.SkillBlueprints;
 		return Ar;
 	}
 };

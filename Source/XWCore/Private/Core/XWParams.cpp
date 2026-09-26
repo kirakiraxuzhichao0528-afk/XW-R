@@ -19,6 +19,7 @@
 #include "World/Loyalty.h"
 #include "World/ProjectTypes.h"
 #include "World/Serenity.h"
+#include "World/SkillResearch.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
@@ -250,6 +251,11 @@ namespace
 		V.Field(TEXT("ConversionTurnsNeeded"), P.ConversionTurnsNeeded);
 	}
 
+	void Visit(FSkillResearchParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("UnlockCost"), P.UnlockCost);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -302,6 +308,7 @@ namespace
 			MakeEntry<FTreasureParams>(TEXT("Treasure")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FProjectParams>(TEXT("Project")),
+			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 		};
 		return List;
@@ -472,4 +479,5 @@ XW_DEFINE_PARAMS(FAppeasementRollParams)
 XW_DEFINE_PARAMS(FTreasureParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FProjectParams)
+XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FAppearanceParams)
