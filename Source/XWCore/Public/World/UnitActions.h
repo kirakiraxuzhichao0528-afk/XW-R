@@ -39,6 +39,14 @@ class FXWWorld;
  * 排干沼泽   灌溉        →  一次性食物
  * ```
  *
+ * 【2026-09-26 用户定（ER-6-8 6-c）】
+ *
+ *   在哪做：只能在本文明领土内，产出交给这一格所属的城（照文明6；原来是「领土外也能做、交给最近的城」）
+ *   代价：  做一次耗尽这个人本回合的移动力
+ *   收获：  civilopedia「资源」页 —— 收获加成资源 → 移除资源、给格子所属城一次性产出。
+ *           本作按资源自己的产出类型给：食物进城、生产力进在建项目、金币进国库；
+ *           量与砍伐同一条（文明6 的数值页上没有，未核实）
+ *
  *   ⭐ 三者的产出在文明6 里都**随进度递增**（越晚砍给得越多），
  *      ⚠️ 这一条不能省：省了的话"留着以后砍"就永远是错的选择。
  *
@@ -61,6 +69,17 @@ enum class EUnitAction : uint8
 	/** ⭐ 排干沼泽 —— 科技树·灌溉 */
 	DrainMarsh,
 
+	// --- 收获（2026-09-26，ER-6-8 6-c）：移除加成资源，换一次性产出 ---
+
+	/** 收获铜 —— 星位图·矿业 */
+	HarvestCopper,
+
+	/** 收获石材 —— 星位图·垒石 */
+	HarvestStone,
+
+	/** 收获农场上的加成资源（小麦 · 稻米 · 玉米）—— 星位图·制陶 */
+	HarvestFarmBonus,
+
 	Num
 };
 
@@ -71,8 +90,9 @@ enum class EUnitActionResult : uint8
 	InvalidPerson,
 	NotOnMap,          // 人还在城里当市民，没站在地图上
 	NotUnlocked,       // ⚠️ 这个**文明**还没研出这个动作
-	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源）
-	NoCityToReceive,   // ⚠️ 砍下来的东西没有城可以收
+	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源 / 资源还看不见）
+	NotInTerritory,    // 不在本文明领土内（2026-09-26 统一照文明6）
+	NoMovementLeft,    // 本回合移动力已经用光（做一次耗尽移动力）
 
 	Num
 };
@@ -86,11 +106,13 @@ struct FUnitActionOutcome
 {
 	EUnitActionResult Result = EUnitActionResult::Ok;
 
-	/** ⭐ 收下这笔一次性产出的城。⚠️ 采集不涉及城，是空句柄 */
+	/** ⭐ 收下这笔一次性产出的城 = 这一格所属的城 */
 	FCityHandle ReceivingCity;
 
 	float ProductionGranted = 0.0f;
 	float FoodGranted = 0.0f;
+	/** 金币进文明国库（收获铜、玉米） */
+	float GoldGranted = 0.0f;
 
 	bool IsOk() const { return Result == EUnitActionResult::Ok; }
 };
