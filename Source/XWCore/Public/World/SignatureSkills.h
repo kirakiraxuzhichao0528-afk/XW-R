@@ -38,6 +38,11 @@ struct FSignatureSkillDef
 	ESkillWeapon Weapon = ESkillWeapon::Any;
 	/** 六边形格距；主动 = 施放距离，领域 = 半径；追击 / 自身被动没有（INDEX_NONE） */
 	int32 Range = INDEX_NONE;
+	/**
+	 * 只给领域：每次展开维持几回合；INDEX_NONE = 一直到收起。
+	 * 领域进入交战自动展开，脱离交战（连续三回合没交手）收起；再进入交战重新展开、重新计数（用户 2026-09-26 定）
+	 */
+	int32 Duration = INDEX_NONE;
 	FString Target;
 	FString Chance;
 	FString Effect;

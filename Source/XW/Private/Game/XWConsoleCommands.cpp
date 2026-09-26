@@ -525,8 +525,9 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	{
 		if (Args.Num() > 0 && Args[0] != GetSkillGradeName(Def.Grade)) { continue; }
 		++Shown;
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s · %s · 距离 %s · %s · %s｜%s｜%s%s"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s%s · %s · 距离 %s · %s · %s｜%s｜%s%s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
+			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT("（%d 回合）"), Def.Duration),
 			GetSkillWeaponName(Def.Weapon), Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,
 			Def.IsReservedForPathway() ? *FString::Printf(TEXT("｜神赐：%s"), *Def.Pathway.ToString()) : TEXT(""));

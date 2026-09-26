@@ -49,7 +49,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
+			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Duration"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
 			TEXT("Scaling"), TEXT("Pathway"), TEXT("Notes") };
 		static const TArray<FString> Grades = { TEXT("D"), TEXT("C"), TEXT("B"), TEXT("A"), TEXT("S") };
 		static const TArray<FString> Kinds = { TEXT("主动"), TEXT("被动"), TEXT("追击"), TEXT("领域") };
@@ -63,6 +63,7 @@ namespace
 		const int32 CSource = Table.FindColumn(TEXT("SourceName")), CGrade = Table.FindColumn(TEXT("Grade"));
 		const int32 CKind = Table.FindColumn(TEXT("Kind")), CWeapon = Table.FindColumn(TEXT("Weapon"));
 		const int32 CRange = Table.FindColumn(TEXT("Range")), CTarget = Table.FindColumn(TEXT("Target"));
+		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
 		const int32 CChance = Table.FindColumn(TEXT("Chance")), CEffect = Table.FindColumn(TEXT("Effect"));
 		const int32 CScaling = Table.FindColumn(TEXT("Scaling")), CPathway = Table.FindColumn(TEXT("Pathway"));
 		const int32 CNotes = Table.FindColumn(TEXT("Notes"));
@@ -94,6 +95,14 @@ namespace
 			if (!Table.Get(Row, CRange).IsEmpty())
 			{
 				XWData::ParseInt(Table, Row, CRange, Def.Range, OutErrors);
+			}
+			if (!Table.Get(Row, CDuration).IsEmpty())
+			{
+				if (Def.Kind != ESkillKind::Domain)
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s 只有领域能填持续回合"), *Table.Where(Row, TEXT("Duration"))));
+				}
+				XWData::ParseInt(Table, Row, CDuration, Def.Duration, OutErrors);
 			}
 
 			const FString& Pathway = Table.Get(Row, CPathway);
