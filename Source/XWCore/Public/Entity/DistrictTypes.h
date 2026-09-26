@@ -332,6 +332,7 @@ enum class EDistrictPlacementResult : uint8
 	NeedsFlatTerrain,
 	AlreadyHasOnePerCivilization,
 	PopulationTooLow,
+	TileHasWonder,               // 2026-09-26：这一格是构筑神迹
 
 	Num
 };

@@ -109,6 +109,9 @@ struct FProductionTickResult
 	/** ⚠️ 完成时目标已失效（地被占了、区域被拆了）而作废的项 */
 	int32 InvalidatedCount = 0;
 
+	/** 投满了的构筑神迹 —— 生产队列拿不到世界，交回世界层落地（2026-09-26） */
+	TArray<FProductionItem> FinishedWonders;
+
 	/**
 	 * ⭐⭐ 这一回合的锤子**投给了谁**（M8.3-8）。
 	 *

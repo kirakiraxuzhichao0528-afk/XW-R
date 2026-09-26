@@ -86,6 +86,23 @@ public:
 	void SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace);
 
 	/**
+	 * 构筑神迹占的格（2026-09-26，ER-6-9）。稀疏表：只存有神迹的格。
+	 *
+	 * 放在地图上而不是世界上：区域放置、改良、建城、工作格这几处检查都只拿得到地图。
+	 * 神迹归谁 = 这一格归哪座城（城易主，神迹跟着走）。
+	 */
+	void SetConstructedWonder(int32 TileIndex, FName WonderId);
+	FName GetConstructedWonder(int32 TileIndex) const
+	{
+		const FName* Found = ConstructedWonders.Find(TileIndex);
+		return Found ? *Found : NAME_None;
+	}
+	bool HasConstructedWonder(int32 TileIndex) const { return ConstructedWonders.Contains(TileIndex); }
+	/** 这种神迹建在哪一格；没建返回 INDEX_NONE */
+	int32 FindConstructedWonder(FName WonderId) const;
+	const TMap<int32, FName>& GetConstructedWonders() const { return ConstructedWonders; }
+
+	/**
 	 * 在某条边上设置 / 清除河流。
 	 *
 	 * ⚠️ 一条边被两个格子共享，本函数会**同时写两侧**，
@@ -135,6 +152,9 @@ private:
 
 	/** 与 Tiles 平行：高度层与坡。见 `FTileTerrace` */
 	TArray<FTileTerrace> Terraces;
+
+	/** 构筑神迹：格 → 神迹 Id（稀疏） */
+	TMap<int32, FName> ConstructedWonders;
 
 	FOnTileChanged TileChangedDelegate;
 

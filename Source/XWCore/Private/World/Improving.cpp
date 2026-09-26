@@ -120,7 +120,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	//    没有配得上的资源就免谈。⭐ 缺这一条之前它们的地形列表全是空的，
 	//    空的等于"不限"，于是一块空沙漠也能盖采石场。
 	// ⭐ 神迹格上不能放改良（civilopedia：自然奇观不可改动；2026-09-25 ER-4-5a）
-	if (Tile.Landmark.IsValid())
+	if (Tile.Landmark.IsValid() || World.GetMap().HasConstructedWonder(TileIndex))   // 构筑神迹格同样不能改良
 	{
 		return EImproveResult::WrongTerrain;
 	}

@@ -17,6 +17,7 @@
 #include "World/Pantheon.h"
 #include "World/Governor.h"
 #include "World/Projects.h"
+#include "World/Wonders.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
@@ -2068,6 +2069,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		const FProductionTickResult BuildResult =
 			XWProduction::TickProduction(CityHandle, CityYields.Get(EYieldType::Production),
 				Cities, Districts, GetMap(), GetGrid(), DistrictParams);
+
+		// ⭐ 构筑神迹投满了：交回世界层落地（全世界唯一、撤别城在建的、扩边）—— 2026-09-26，ER-6-9
+		for (const FProductionItem& Wonder : BuildResult.FinishedWonders)
+		{
+			XWWonder::OnProductionFinished(*this, CityHandle, Wonder);
+		}
 
 		// --- ⭐⭐ 产能总账：投产那一侧（M8.3-8）---
 		//

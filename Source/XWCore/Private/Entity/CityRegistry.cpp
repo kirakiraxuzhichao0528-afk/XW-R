@@ -114,7 +114,7 @@ bool FCityRegistry::IsValidCitySite(int32 TileIndex, const FWorldMap& Map,
 	}
 
 	// ⭐ 神迹格上不能建城 —— 可工作的丰饶 / 庇护神迹也不行（civilopedia：自然奇观不可改动；2026-09-25）
-	if (Tile.Landmark.IsValid())
+	if (Tile.Landmark.IsValid() || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格同样不能建城
 	{
 		return false;
 	}

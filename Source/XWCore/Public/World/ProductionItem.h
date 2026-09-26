@@ -32,8 +32,14 @@ enum class EProductionItemType : uint8
 	/** ⏳ 单位：招募 = 把市民派出去，等 M7 */
 	Unit,
 
-	/** ⏳ 工程/奇观：等内容表 */
+	/** ⏳ 工程：等内容表 */
 	Project,
+
+	/**
+	 * 构筑神迹（2026-09-26，ER-6-9）—— `BuildingId` 放神迹 Id、`TargetTile` 放格。
+	 * ⚠️ 入队走 `XWWonder::Enqueue`、投满由世界层 `XWWonder::OnProductionFinished` 落地（要看全世界唯一）
+	 */
+	Wonder,
 
 	Num
 };

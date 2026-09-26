@@ -104,7 +104,7 @@ bool AssignCitizenToTile(FCityHandle CityHandle, FPersonHandle Citizen,
 		return false;   // 不是这座城的人
 	}
 
-	if (!IsTileWorkable(Map.GetTile(TileIndex)))
+	if (!IsTileWorkable(Map.GetTile(TileIndex)) || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格不能工作
 	{
 		return false;
 	}
@@ -194,7 +194,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		}
 
 		const FTile& Tile = Map.GetTile(TileIndex);
-		if (!IsTileWorkable(Tile))
+		if (!IsTileWorkable(Tile) || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格不能工作
 		{
 			continue;
 		}

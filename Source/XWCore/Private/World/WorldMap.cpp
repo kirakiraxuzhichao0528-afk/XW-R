@@ -10,6 +10,7 @@ void FWorldMap::Initialize(int32 InWidth, int32 InHeight)
 	Tiles.SetNum(Grid.GetTileCount());
 	Terraces.Reset();
 	Terraces.SetNum(Grid.GetTileCount());
+	ConstructedWonders.Reset();
 
 	PendingFlags.Reset();
 	PendingIndices.Reset();
@@ -259,6 +260,22 @@ void FWorldMap::SetRiverOnEdge(int32 TileIndex, EHexDirection Direction, bool bH
 // 序列化
 // ---------------------------------------------------------------------------
 
+void FWorldMap::SetConstructedWonder(int32 TileIndex, FName WonderId)
+{
+	check(Grid.IsValidIndex(TileIndex));
+	if (WonderId.IsNone()) { ConstructedWonders.Remove(TileIndex); }
+	else { ConstructedWonders.Add(TileIndex, WonderId); }
+}
+
+int32 FWorldMap::FindConstructedWonder(FName WonderId) const
+{
+	for (const TPair<int32, FName>& Pair : ConstructedWonders)
+	{
+		if (Pair.Value == WonderId) { return Pair.Key; }
+	}
+	return INDEX_NONE;
+}
+
 void FWorldMap::SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace)
 {
 	check(Grid.IsValidIndex(TileIndex));
@@ -286,6 +303,24 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 	for (FTileTerrace& Terrace : Map.Terraces)
 	{
 		Ar << Terrace;
+	}
+
+	// ⭐ 2026-09-26（ER-6-9）：构筑神迹（按格序写，确定性）
+	{
+		TArray<int32> Keys;
+		Map.ConstructedWonders.GetKeys(Keys);
+		Keys.Sort();
+		int32 Count = Keys.Num();
+		Ar << Count;
+		if (Ar.IsLoading()) { Map.ConstructedWonders.Reset(); }
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			int32 Tile = Ar.IsLoading() ? INDEX_NONE : Keys[Index];
+			FName Id = Ar.IsLoading() ? NAME_None : Map.ConstructedWonders[Tile];
+			Ar << Tile;
+			Ar << Id;
+			if (Ar.IsLoading()) { Map.ConstructedWonders.Add(Tile, Id); }
+		}
 	}
 
 	return Ar;

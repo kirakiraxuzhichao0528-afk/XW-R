@@ -64,6 +64,7 @@ const TCHAR* GetPlacementResultName(EDistrictPlacementResult Result)
 	case EDistrictPlacementResult::TooFarFromCenter:          return TEXT("离城市中心太远");
 	case EDistrictPlacementResult::NotOwnedByCity:            return TEXT("不是这座城的领土");
 	case EDistrictPlacementResult::TileAlreadyHasDistrict:    return TEXT("这一格已经有区域了");
+	case EDistrictPlacementResult::TileHasWonder:             return TEXT("这一格是构筑神迹");
 	case EDistrictPlacementResult::CityAlreadyHasThisDistrict:
 		return TEXT("这座城已经有这种区域了");
 	case EDistrictPlacementResult::TileIsCityCenter:          return TEXT("不能建在城市中心上");

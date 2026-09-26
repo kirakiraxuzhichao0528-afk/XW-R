@@ -92,6 +92,11 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 		return EDistrictPlacementResult::TileAlreadyHasDistrict;
 	}
 
+	if (Map.HasConstructedWonder(TileIndex))
+	{
+		return EDistrictPlacementResult::TileHasWonder;
+	}
+
 	// --- ⭐ 每座城每种区域只能有一个（文明6 的专业区域规则）-------------
 	//
 	// ⚠️ 漏了这条的话，玩家可以摊一城学院把科技堆到爆 ——

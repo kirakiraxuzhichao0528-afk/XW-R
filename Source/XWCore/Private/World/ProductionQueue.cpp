@@ -9,6 +9,7 @@
 #include "Hex/HexGrid.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
+#include "World/Wonders.h"
 #include "World/WorldMap.h"
 
 const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
@@ -19,6 +20,7 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 	case EProductionItemType::Building: return TEXT("建筑");
 	case EProductionItemType::Unit:     return TEXT("单位");
 	case EProductionItemType::Project:  return TEXT("工程");
+	case EProductionItemType::Wonder:   return TEXT("构筑神迹");
 	default:                            return TEXT("未知");
 	}
 }
@@ -65,6 +67,11 @@ FString FProductionItem::Describe() const
 		return Def ? Def->DisplayName : BuildingId.ToString();
 	}
 
+	case EProductionItemType::Wonder:
+	{
+		const FWonderDef* Def = XWWonder::Find(BuildingId);
+		return FString::Printf(TEXT("构筑神迹·%s（格 %d）"), Def ? *Def->DisplayName : *BuildingId.ToString(), TargetTile);
+	}
 	default:
 		return FString::Printf(TEXT("%s（未实现）"), GetProductionItemTypeName(Type));
 	}
@@ -119,6 +126,9 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 
 	case EProductionItemType::Building:
 		return A.BuildingId == B.BuildingId && A.TargetDistrict == B.TargetDistrict;
+
+	case EProductionItemType::Wonder:
+		return A.BuildingId == B.BuildingId;
 
 	default:
 		return false;
@@ -257,6 +267,9 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 	case EProductionItemType::Building:
 		return Districts.AddBuilding(Item.TargetDistrict, Item.BuildingId);
 
+	case EProductionItemType::Wonder:
+		return true;   // 世界层落地（见 FProductionTickResult::FinishedWonders）
+
 	default:
 		return false;
 	}
@@ -314,7 +327,11 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 
 		City->ProductionQueue.RemoveAt(0);
 
-		if (Realize(CityHandle, Finished, Cities, Districts, Map, Grid, Params))
+		if (Finished.Type == EProductionItemType::Wonder)
+		{
+			Result.FinishedWonders.Add(Finished);   // 世界层落地
+		}
+		else if (Realize(CityHandle, Finished, Cities, Districts, Map, Grid, Params))
 		{
 			Result.CompletedCount += 1;
 			Result.CompletedDescriptions.Add(Finished.Describe());
