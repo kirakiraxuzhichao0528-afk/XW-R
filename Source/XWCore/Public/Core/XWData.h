@@ -87,6 +87,18 @@ namespace XWData
 	/** 已登记的表名（按名排序） */
 	XWCORE_API void GetTableNames(TArray<FString>& Out);
 
+	/**
+	 * 登记一条跨表校验（引用的 Id 要在别的表里存在这类）。在全部表读完之后跑。
+	 */
+	XWCORE_API void RegisterCheck(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Check);
+
+	/**
+	 * ⭐ 开局前的统一检查（ER-6-10D D-0，用户定）：重读全部数据表，再跑全部跨表校验。
+	 * 有错就不开局，由界面把错误列表弹出来。
+	 * @return 出错条数（每条都已打 Error 日志）
+	 */
+	XWCORE_API int32 CheckAll(TArray<FString>& OutErrors);
+
 	/** 把一批错打成 Error 日志，前缀表名 */
 	XWCORE_API void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors);
 }

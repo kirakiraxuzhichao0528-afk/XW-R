@@ -138,6 +138,12 @@ namespace
 		static TArray<FRegisteredTable> Registry;
 		return Registry;
 	}
+
+	TArray<FRegisteredTable>& GetChecks()
+	{
+		static TArray<FRegisteredTable> Checks;
+		return Checks;
+	}
 }
 
 bool LoadCsv(const FString& FileName, const TArray<FString>& RequiredColumns,
@@ -278,6 +284,29 @@ int32 ReloadAll(TArray<FString>& OutErrors)
 		TArray<FString> Errors;
 		Table->Reload(Errors);
 		LogErrors(*Table->Name, Errors);
+		OutErrors.Append(Errors);
+	}
+	return OutErrors.Num() - Before;
+}
+
+void RegisterCheck(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Check)
+{
+	GetChecks().Add({ FString(Name), MoveTemp(Check) });
+}
+
+int32 CheckAll(TArray<FString>& OutErrors)
+{
+	const int32 Before = OutErrors.Num();
+	ReloadAll(OutErrors);
+
+	TArray<FRegisteredTable*> Sorted;
+	for (FRegisteredTable& Check : GetChecks()) { Sorted.Add(&Check); }
+	Sorted.Sort([](const FRegisteredTable& A, const FRegisteredTable& B) { return A.Name < B.Name; });
+	for (FRegisteredTable* Check : Sorted)
+	{
+		TArray<FString> Errors;
+		Check->Reload(Errors);
+		LogErrors(*Check->Name, Errors);
 		OutErrors.Append(Errors);
 	}
 	return OutErrors.Num() - Before;

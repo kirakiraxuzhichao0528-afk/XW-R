@@ -50,6 +50,9 @@ public:
 	/** 按钮行下方显示一行提示；传空文字清掉 */
 	void ShowNotice(const FText& Text);
 
+	/** ER-6-10D D-0：数据表有错，弹出错误列表（不开局） */
+	void ShowDataErrors(const TArray<FString>& Errors);
+
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
@@ -61,12 +64,14 @@ public:
 		int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
 private:
-	enum class EPage : uint8 { Main, Settings, Load, Workshop, ConfirmQuit, Loading };
+	enum class EPage : uint8 { Main, Settings, Load, Workshop, ConfirmQuit, Loading, DataErrors };
 
 	void ShowPage(EPage NewPage);
 	TSharedRef<SWidget> BuildMainPage();
 	TSharedRef<SWidget> BuildConfirmQuit();
 	TSharedRef<SWidget> BuildLoading();
+	TSharedRef<SWidget> BuildDataErrors();
+	TArray<FString> DataErrors;
 
 	FSimpleDelegate OnNewGame;
 	FOnXWLoadSave OnLoadSave;

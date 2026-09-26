@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
+#include "Core/XWData.h"
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 
 #include "Engine/World.h"
@@ -83,6 +84,16 @@ void AXWDemoGameMode::BeginPlay()
 	}
 
 	// 编辑器里直接运行本关卡：按会话配置立即开局
+	// ⭐ ER-6-10D D-0：这条路没经过主菜单，在这里统一检查数据表；有错带着错误列表退回主菜单
+	{
+		TArray<FString> DataErrors;
+		if (XWData::CheckAll(DataErrors) > 0)
+		{
+			if (Session) { Session->SetFrontEndDataErrors(DataErrors); }
+			ReturnToFrontEnd();
+			return;
+		}
+	}
 	const FXWNewGameConfig Config = Session ? Session->GetNewGameConfig() : FXWNewGameConfig();
 
 	const double T0 = FPlatformTime::Seconds();

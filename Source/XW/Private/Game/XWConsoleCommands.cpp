@@ -506,7 +506,7 @@ static void ReloadDataTables()
 	TArray<FString> Names;
 	XWData::GetTableNames(Names);
 	TArray<FString> Errors;
-	const int32 Count = XWData::ReloadAll(Errors);
+	const int32 Count = XWData::CheckAll(Errors);   // 与开局前的检查同一道（ER-6-10D D-0）
 	UE_LOG(LogTemp, Display, TEXT("[XW.Data] 重读 %d 张表（%s）：%s"), Names.Num(), *FString::Join(Names, TEXT("、")),
 		Count == 0 ? TEXT("没有错") : *FString::Printf(TEXT("⚠️ %d 处错，见上面的 Error"), Count));
 }

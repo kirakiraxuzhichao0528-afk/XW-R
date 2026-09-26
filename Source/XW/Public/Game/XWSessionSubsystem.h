@@ -92,9 +92,14 @@ public:
 	void SetFrontEndNotice(const FText& Notice) { FrontEndNotice = Notice; }
 	FText ConsumeFrontEndNotice() { FText Out = FrontEndNotice; FrontEndNotice = FText::GetEmpty(); return Out; }
 
+	/** ER-6-10D D-0：数据表检查出的错，回到主菜单时弹出来。读一次就清掉 */
+	void SetFrontEndDataErrors(const TArray<FString>& Errors) { FrontEndDataErrors = Errors; }
+	TArray<FString> ConsumeFrontEndDataErrors() { TArray<FString> Out = MoveTemp(FrontEndDataErrors); FrontEndDataErrors.Reset(); return Out; }
+
 private:
 	FXWNewGameConfig NewGameConfig;
 	bool bSetupRequested = false;
 	FString PendingLoadPath;
 	FText FrontEndNotice;
+	TArray<FString> FrontEndDataErrors;
 };

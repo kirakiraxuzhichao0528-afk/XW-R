@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Frontend/XWFrontGameMode.h"
+#include "Core/XWData.h"
+#include "UI/SXWMainMenu.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -122,6 +124,10 @@ void AXWFrontPlayerController::BeginPlay()
 		if (Session && MainMenu.IsValid())
 		{
 			MainMenu->ShowNotice(Session->ConsumeFrontEndNotice());
+
+			// ER-6-10D D-0：从游戏关卡带回来的数据表错误（编辑器里直接运行关卡时查出的）
+			const TArray<FString> DataErrors = Session->ConsumeFrontEndDataErrors();
+			if (DataErrors.Num() > 0) { MainMenu->ShowDataErrors(DataErrors); }
 		}
 	}
 
@@ -135,9 +141,18 @@ void AXWFrontPlayerController::BeginPlay()
 	SetInputMode(Mode);
 }
 
+/** ER-6-10D D-0：开局前统一检查数据表；有错就弹错误列表，返回 false（不开局） */
+static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu)
+{
+	TArray<FString> Errors;
+	if (XWData::CheckAll(Errors) == 0) { return true; }
+	if (MainMenu.IsValid()) { MainMenu->ShowDataErrors(Errors); }
+	return false;
+}
+
 void AXWFrontPlayerController::StartNewGame()
 {
-	if (bStarting)
+	if (bStarting || !PassDataCheck(MainMenu))
 	{
 		return;
 	}
@@ -158,7 +173,7 @@ void AXWFrontPlayerController::StartNewGame()
 
 void AXWFrontPlayerController::LoadGame(const FString& SavePath)
 {
-	if (bStarting || SavePath.IsEmpty())
+	if (bStarting || SavePath.IsEmpty() || !PassDataCheck(MainMenu))
 	{
 		return;
 	}

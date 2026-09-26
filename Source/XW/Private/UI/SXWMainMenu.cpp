@@ -12,6 +12,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -83,12 +84,19 @@ void SXWMainMenu::ShowNotice(const FText& Text)
 	}
 }
 
+void SXWMainMenu::ShowDataErrors(const TArray<FString>& Errors)
+{
+	DataErrors = Errors;
+	ShowPage(EPage::DataErrors);
+}
+
 void SXWMainMenu::ShowPage(EPage NewPage)
 {
 	CurrentPage = NewPage;
 	switch (NewPage)
 	{
 	case EPage::ConfirmQuit: PageHost->SetContent(BuildConfirmQuit()); break;
+	case EPage::DataErrors:  PageHost->SetContent(BuildDataErrors()); break;
 	case EPage::Loading:     PageHost->SetContent(BuildLoading()); break;
 	case EPage::Load:
 		PageHost->SetContent(
@@ -278,6 +286,90 @@ TSharedRef<SWidget> SXWMainMenu::BuildConfirmQuit()
 			.ConfirmText(LOCTEXT("QuitConfirm", "退出"))
 			.OnConfirm(OnQuit)
 			.OnCancel_Lambda([this]() { ShowPage(EPage::Main); })
+		];
+}
+
+TSharedRef<SWidget> SXWMainMenu::BuildDataErrors()
+{
+	// ER-6-10D D-0（用户定）：数据表有错不开局，把错误列表弹出来
+	TSharedRef<SScrollBox> List = SNew(SScrollBox);
+	for (const FString& Error : DataErrors)
+	{
+		List->AddSlot()
+		.Padding(0.0f, 2.0f)
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(Error))
+			.Font(FXWStyle::Font(EXWFontSize::Body))
+			.ColorAndOpacity(XWColors::Paper)
+			.AutoWrapText(true)
+		];
+	}
+
+	return SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			BuildMainPage()
+		]
+		+ SOverlay::Slot()
+		[
+			SNew(SBorder)
+			.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushDim))
+		]
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Center)
+		[
+			SNew(SBox)
+			.WidthOverride(860.0f)
+			[
+				SNew(SXWPanel)
+				.Padding(FMargin(36.0f, 28.0f))
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot()
+					.AutoHeight()
+					.HAlign(HAlign_Center)
+					[
+						SNew(STextBlock)
+						.Text(LOCTEXT("DataErrorsTitle", "数据表有错，不能开局"))
+						.Font(FXWStyle::Font(EXWFontSize::Title, true))
+						.ColorAndOpacity(XWColors::CinnabarHi)
+					]
+					+ SVerticalBox::Slot()
+					.AutoHeight()
+					.HAlign(HAlign_Center)
+					.Padding(0.0f, 12.0f, 0.0f, 12.0f)
+					[
+						SNew(STextBlock)
+						.Text(FText::Format(LOCTEXT("DataErrorsHint",
+							"共 {0} 处。改好 Content/XW/Data 里的表后再开局（编辑器里也可以先用 XW.Data.Reload 看）"),
+							FText::AsNumber(DataErrors.Num())))
+						.Font(FXWStyle::Font(EXWFontSize::Body))
+						.ColorAndOpacity(XWColors::GoldHi)
+					]
+					+ SVerticalBox::Slot()
+					.AutoHeight()
+					[
+						SNew(SBox)
+						.MaxDesiredHeight(420.0f)
+						[
+							List
+						]
+					]
+					+ SVerticalBox::Slot()
+					.AutoHeight()
+					.HAlign(HAlign_Center)
+					.Padding(0.0f, 20.0f, 0.0f, 0.0f)
+					[
+						SNew(SXWButton)
+						.Text(LOCTEXT("DataErrorsBack", "返回"))
+						.Kind(EXWButtonKind::Primary)
+						.MinWidth(150.0f)
+						.OnClicked_Lambda([this]() { ShowPage(EPage::Main); })
+					]
+				]
+			]
 		];
 }
 
