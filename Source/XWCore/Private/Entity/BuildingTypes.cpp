@@ -32,9 +32,8 @@ namespace XWBuilding
 
 const TArray<FBuildingDef>& GetAll()
 {
-	// ⭐ 2026-09-26（ER-6-3 1-b）清场：旧的 23 栋全删，只留开局就要用的两栋，
-	//    数值照建筑核定表 B1。其余远古 7 栋（粮仓 · 祭坛 · 图书馆 · 砺兵台 ·
-	//    夯土垣 · 水磨 · 古林）在 ER-6-5 按星位图新做。内部 id 沿用（Palace / Monument）。
+	// ⭐ 2026-09-26：只有星位图远古的 9 栋（ER-6-3 1-b 清场后 ER-6-5 补齐），数值照建筑核定表。
+	//    内部 id 能对上旧的沿用（Palace / Monument / Granary / Shrine / Library / Barracks / AncientWalls）。
 	static const TArray<FBuildingDef> Table = []()
 	{
 		TArray<FBuildingDef> Out;
@@ -83,6 +82,92 @@ const TArray<FBuildingDef>& GetAll()
 			Monument.CultureAtFullLoyalty = 1.0f;
 			Monument.ProductionCost = 60.0f;
 			Monument.GoldMaintenance = 0.0f;
+		}
+
+		// --- 粮仓：市中心 · 知识「制陶」—— 核定表 B1 ---
+		{
+			FBuildingDef& Granary = Add(TEXT("Granary"), TEXT("粮仓"),
+				EDistrictType::CityCenter, NAME_None);
+			Granary.Yields.Set(EYieldType::Food, 1.0f);
+			Granary.Housing = 2.0f;
+			Granary.ProductionCost = 65.0f;
+			Granary.GoldMaintenance = 0.0f;
+		}
+
+		// --- 水磨：市中心 · 知识「造车」· 城市须临河 —— 核定表 B1 ---
+		{
+			FBuildingDef& Mill = Add(TEXT("WaterMill"), TEXT("水磨"),
+				EDistrictType::CityCenter, NAME_None);
+			Mill.Yields.Set(EYieldType::Food, 1.0f);
+			Mill.Yields.Set(EYieldType::Production, 1.0f);
+			Mill.bRequiresRiver = true;
+			Mill.ProductionCost = 80.0f;
+			Mill.GoldMaintenance = 0.0f;
+		}
+
+		// --- 远古城墙（原夯土垣）：市中心 · 知识「垒石」· 不可购买 —— 核定表 B1 ---
+		//     ⏳ 减伤 20% 与「城市守军可以出手」等城市攻防重做（H-123）
+		{
+			FBuildingDef& Walls = Add(TEXT("AncientWalls"), TEXT("远古城墙"),
+				EDistrictType::CityCenter, NAME_None);
+			Walls.WallDamageReductionPercent = 20.0f;
+			Walls.bNoGoldPurchase = true;
+			Walls.ProductionCost = 80.0f;
+			Walls.GoldMaintenance = 0.0f;
+		}
+
+		// --- 祭坛：圣地一级 · 知识「占卜」—— 核定表 B2 ---
+		//     ⏳ 皈依（皈依神谕，ER-6-6）、晋升初阶 / 中阶与「把国库神性灌给要晋升的人」
+		//        （晋升系统，H-96）、传教（H-127）都等对应系统
+		{
+			FBuildingDef& Shrine = Add(TEXT("Shrine"), TEXT("祭坛"),
+				EDistrictType::HolySite, NAME_None);
+			Shrine.Yields.Set(EYieldType::Faith, 2.0f);
+			Shrine.SpecialistSlots = 1;
+			Shrine.ProductionCost = 70.0f;
+			Shrine.GoldMaintenance = 1.0f;
+		}
+
+		// --- 图书馆：学院一级 · 知识「铭文」—— 核定表 B3 ---
+		//     ⏳ +1 术式研究点数、可研究 D / C 级，等术式系统（H-103）
+		{
+			FBuildingDef& Library = Add(TEXT("Library"), TEXT("图书馆"),
+				EDistrictType::Campus, NAME_None);
+			Library.Yields.Set(EYieldType::Science, 2.0f);
+			Library.SpecialistSlots = 1;
+			Library.PointsPerTurn.Add({ TEXT("SkillResearch"), 1.0f });
+			Library.ProductionCost = 90.0f;
+			Library.GoldMaintenance = 1.0f;
+		}
+
+		// --- 远古密修所（原兵营 / 砺兵台）：英灵场一级 · 知识「冶铜」—— 核定表 B5 ---
+		//     伤兵池回血要城里有它（ER-6-5 3-c）；阵亡那份由它每回合从国库补 20（征兵）。
+		//     ⏳ 打造普通 / 优秀装备（H-108）、战略资源上限 +10（H-111）
+		{
+			FBuildingDef& Retreat = Add(TEXT("Barracks"), TEXT("远古密修所"),
+				EDistrictType::Encampment, NAME_None);
+			Retreat.Yields.Set(EYieldType::Production, 1.0f);
+			Retreat.Housing = 1.0f;
+			Retreat.SpecialistSlots = 1;
+			Retreat.DivinityRecoveryBonus = 20.0f;   // 征兵：每回合从国库补回阵亡的神性
+			Retreat.MaxCraftTier = 2;                // 普通 / 优秀
+			Retreat.StrategicCapacityBonus = 10;
+			Retreat.ProductionCost = 120.0f;
+			Retreat.GoldMaintenance = 1.0f;
+		}
+
+		// --- 古林：保护区一级 · 社会「秘传」· 免维护 —— 核定表 B6 ---
+		//     相邻、没有改良的地块：魅力 2~3 → +1 食物 +1 信仰；≥4 → +2 食物 +2 信仰 +2 文化
+		{
+			FBuildingDef& Grove = Add(TEXT("Grove"), TEXT("古林"),
+				EDistrictType::Preserve, NAME_None);
+			Grove.CharmingNeighborYields.Set(EYieldType::Food, 1.0f);
+			Grove.CharmingNeighborYields.Set(EYieldType::Faith, 1.0f);
+			Grove.BreathtakingNeighborYields.Set(EYieldType::Food, 2.0f);
+			Grove.BreathtakingNeighborYields.Set(EYieldType::Faith, 2.0f);
+			Grove.BreathtakingNeighborYields.Set(EYieldType::Culture, 2.0f);
+			Grove.ProductionCost = 150.0f;
+			Grove.GoldMaintenance = 0.0f;
 		}
 
 		return Out;

@@ -1592,6 +1592,49 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	// --- 建筑 ---
 	Total += Districts.GetCityBuildingYields(City);
 
+	// --- 保护区建筑给相邻未改良地块的产出（2026-09-26，古林）---
+	//
+	//   只加在这座城**实际在干活的格**上（市民分配到的格）。一格挨着几座这样的保护区也只算一份
+	//   （同类区域效果不叠加）。⚠️ 地块产出图标层照旧显示原始地块产出，不含这一份。
+	if (const FCity* Worker = Cities.Find(City))
+	{
+		for (const TPair<FPersonHandle, int32>& Assignment : Worker->WorkAssignments)
+		{
+			const int32 TileIndex = Assignment.Value;
+			if (!GetGrid().IsValidIndex(TileIndex)) { continue; }
+
+			const FTile& Tile = GetMap().GetTile(TileIndex);
+			if (Tile.Improvement.IsValid() || Districts.HasDistrictAt(TileIndex)) { continue; }
+
+			const EAppealBand Band = GetAppealBand(Tile.Appeal);
+			if (Band != EAppealBand::Charming && Band != EAppealBand::Breathtaking) { continue; }
+
+			TArray<int32> Neighbors;
+			GetGrid().GetNeighbors(TileIndex, Neighbors);
+
+			FYields Best;
+			float BestSum = 0.0f;
+			for (int32 Near : Neighbors)
+			{
+				const FDistrict* Preserve = Districts.Find(Districts.GetDistrictAt(Near));
+				if (!Preserve || Preserve->Type != EDistrictType::Preserve) { continue; }
+
+				for (const FDistrictBuilding& Building : Preserve->Buildings)
+				{
+					const FBuildingDef* Def = XWBuilding::Find(Building.Id);
+					if (!Def) { continue; }
+
+					const FYields& Bonus = (Band == EAppealBand::Breathtaking)
+						? Def->BreathtakingNeighborYields : Def->CharmingNeighborYields;
+					float Sum = 0.0f;
+					for (float V : Bonus.Values) { Sum += V; }
+					if (Sum > BestSum) { BestSum = Sum; Best = Bonus; }
+				}
+			}
+			Total += Best;
+		}
+	}
+
 	// --- 建筑：忠诚度满时的额外文化（2026-09-26，旧日方尖碑 +1）---
 	if (const FCity* CityData = Cities.Find(City))
 	{

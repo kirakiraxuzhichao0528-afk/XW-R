@@ -294,7 +294,7 @@ struct FBuildingDef
 	/** 同时能有几支队（英灵堂 3 / 英灵殿 5）。消费者：BD-9-10 */
 	int32 SquadCap = 0;
 
-	/** 要求城市临河（水电站坝）。消费者：建造条件判定（现成） */
+	/** 要求城市临河（水磨、水电站坝）。消费者：`XWProduction::CanEnqueue`（2026-09-26 接上，市中心挨河） */
 	bool bRequiresRiver = false;
 
 	/**
@@ -302,6 +302,22 @@ struct FBuildingDef
 	 * 0 表示这栋楼不能打造。消费者：BD-9-15 装备
 	 */
 	uint8 MaxCraftTier = 0;
+
+	/** 不能用金币买（文明6 的城墙；2026-09-26） */
+	bool bNoGoldPurchase = false;
+
+	/**
+	 * 城墙给防守方的百分比减伤（2026-09-26，规格 07 城市攻防：远古城墙 20 / 中世纪 25 / 文艺复兴 30）。
+	 * ⏳ 消费者：城市攻防重做（H-123）；一座城取最好的一级。
+	 */
+	float WallDamageReductionPercent = 0.0f;
+
+	/**
+	 * 保护区建筑给**相邻、没有改良**的地块加产出，按地块魅力分两档（2026-09-26，古林）。
+	 * 魅力 2~3（迷人）给 `CharmingNeighborYields`，≥4（惊艳）给 `BreathtakingNeighborYields`。
+	 */
+	FYields CharmingNeighborYields;
+	FYields BreathtakingNeighborYields;
 
 	/**
 	 * ⭐⭐ 城墙给的**空城基础血量**（M7.4，用户定：防止被秒占领）。
