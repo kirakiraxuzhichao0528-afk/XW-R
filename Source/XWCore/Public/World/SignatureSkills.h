@@ -1,0 +1,60 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+
+/**
+ * 武将自带池（2026-09-26，ER-6-10）—— 第一张数据驱动的内容表（H-13）。
+ *
+ * 数据：`Content/XW/Data/SignatureSkills.csv`（一行一条，能拿 Excel 改，存成「CSV UTF-8」）。
+ * 规则：`docs/基地/1-规格/附表/自带术式.md`（换算规则、状态名、栏的含义）。
+ *
+ * 率土「自带」战法里 S / A 共 158 条换算成本作术式，起新名（等级越高越中二）。用途：
+ *   - `Pathway` 填了的 → 那个途径的**神赐术式 / 神赐领域**（H-121 选定后填，现在全空）
+ *   - 其余 → 神迹奖励与挖宝名单（建图时分，一条只出现一处）
+ *
+ * ⚠️ 这里只到「名单 + 文字」：效果写在 `Effect` 栏里给人看，执行归效果系统（H-58）。
+ */
+
+enum class ESkillGrade : uint8 { D = 0, C, B, A, S, Num };
+enum class ESkillKind : uint8 { Active = 0, Passive, Pursuit, Domain, Num };     // 主动 · 被动 · 追击 · 领域（率土「指挥」）
+enum class ESkillWeapon : uint8 { Raid = 0, Melee, Ranged, Any, Num };          // 突袭 · 阵战 · 远射 · 全
+
+XWCORE_API const TCHAR* GetSkillGradeName(ESkillGrade Grade);
+XWCORE_API const TCHAR* GetSkillKindName(ESkillKind Kind);
+XWCORE_API const TCHAR* GetSkillWeaponName(ESkillWeapon Weapon);
+
+/** 一条自带术式（CSV 一行） */
+struct FSignatureSkillDef
+{
+	/** `Skill.<率土战法编号>` —— 只用来追溯来源 */
+	FName Id;
+	FString Name;
+	/** 率土原名（对照用） */
+	FString SourceName;
+	ESkillGrade Grade = ESkillGrade::A;
+	ESkillKind Kind = ESkillKind::Active;
+	ESkillWeapon Weapon = ESkillWeapon::Any;
+	/** 六边形格距；主动 = 施放距离，领域 = 半径；追击 / 自身被动没有（INDEX_NONE） */
+	int32 Range = INDEX_NONE;
+	FString Target;
+	FString Chance;
+	FString Effect;
+	FString Scaling;
+	/** 填了 = 那个途径的神赐术式 / 神赐领域，不进奖励 */
+	FName Pathway;
+	FString Notes;
+
+	bool IsReservedForPathway() const { return !Pathway.IsNone(); }
+};
+
+namespace XWSignatureSkills
+{
+	/** 全部（CSV 顺序）；第一次调用时读表，`XW.Data.Reload` 重读 */
+	XWCORE_API const TArray<FSignatureSkillDef>& GetAll();
+	XWCORE_API const FSignatureSkillDef* Find(FName Id);
+
+	/** 数据文件名（相对 `Content/XW/Data/`） */
+	XWCORE_API const TCHAR* GetFileName();
+}

@@ -5,6 +5,7 @@
 #include "Entity/AuthoredCharacter.h"
 #include "Entity/NameTable.h"
 #include "Core/XWData.h"
+#include "World/SignatureSkills.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
 #include "MapGen/MapGenerator.h"
@@ -514,6 +515,29 @@ static FAutoConsoleCommand GXWReloadDataTables(
 	TEXT("XW.Data.Reload"),
 	TEXT("重读 Content/XW/Data/ 下全部数据表并打印错误。用法：XW.Data.Reload"),
 	FConsoleCommandDelegate::CreateStatic(&ReloadDataTables));
+
+/** ⭐ XW.Skill.List —— 看自带术式表读进来的样子（ER-6-10）。可带品级过滤：XW.Skill.List S */
+static void ListSignatureSkills(const TArray<FString>& Args)
+{
+	const TArray<FSignatureSkillDef>& All = XWSignatureSkills::GetAll();
+	int32 Shown = 0;
+	for (const FSignatureSkillDef& Def : All)
+	{
+		if (Args.Num() > 0 && Args[0] != GetSkillGradeName(Def.Grade)) { continue; }
+		++Shown;
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s · %s · 距离 %s · %s · %s｜%s｜%s%s"),
+			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
+			GetSkillWeaponName(Def.Weapon), Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
+			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,
+			Def.IsReservedForPathway() ? *FString::Printf(TEXT("｜神赐：%s"), *Def.Pathway.ToString()) : TEXT(""));
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] 自带术式表 %d 条，显示 %d 条"), All.Num(), Shown);
+}
+
+static FAutoConsoleCommand GXWListSignatureSkills(
+	TEXT("XW.Skill.List"),
+	TEXT("列自带术式表（Content/XW/Data/SignatureSkills.csv）。用法：XW.Skill.List [品级]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&ListSignatureSkills));
 
 static FAutoConsoleCommand GXWReloadNoticeText(
 	TEXT("XW.Text.Reload"),
