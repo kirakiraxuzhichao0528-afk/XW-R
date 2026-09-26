@@ -1174,7 +1174,8 @@ public:
 	// ⚠️ 同日：神性账本（`FDivinityLedger`）整个删除，文件改名 DivinityFlow —— 24 → 25。
 	// ⚠️ 同日（ER-6-6）：`FCity::Projects`、`FPerson::ConversionTurns` —— 25 → 26。
 	// ⭐ 同日（ER-6-7）：藏宝点 `TreasureSites` 进存档 —— 26 → 27。
-	static constexpr int32 SaveStateVersion = 27;
+	// ⭐ 同日（ER-6-8 6-a）：地图多了高度层与坡（`FWorldMap` 的 `FTileTerrace` 数组）—— 27 → 28。
+	static constexpr int32 SaveStateVersion = 28;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

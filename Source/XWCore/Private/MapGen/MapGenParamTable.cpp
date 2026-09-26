@@ -162,6 +162,15 @@ namespace
 			XW_FLOAT(G, "LakeDepth", "成湖阈值", LakeFillDepthThreshold, 0.0005f, 0.02f);
 			XW_FLOAT(G, "Floodplain", "泛滥平原概率", FloodplainChance, 0.0f, 1.0f);
 		}
+
+		{
+			// 2026-09-26：原「美术」页的起伏参数，决定人能走到哪，改成地图规则
+			FMapGenParamGroup& G = AddGroup(LOCTEXT("GroupTerrace", "高度层与坡"), true);
+			XW_INT(G, "TerraceMaxTiers", "最高层数", TerraceMaxTiers, 1.0f, 20.0f);
+			XW_FLOAT(G, "TerraceHeightExp", "高度曲线（<1 更饱满）", TerraceHeightExponent, 0.2f, 3.0f);
+			XW_FLOAT(G, "TerraceSlopeChance", "放坡比例（0~1）", TerraceSlopeChance, 0.0f, 1.0f);
+			XW_INT(G, "TerraceStranded", "孤台上限（格）", TerraceStrandedMaxSize, 0.0f, 100.0f);
+		}
 	
 		{
 			// ⚠️ 命名说明：代码里的 Strategic 是文明6 沿用的英文名，

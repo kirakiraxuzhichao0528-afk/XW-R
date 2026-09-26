@@ -135,6 +135,9 @@ public:
 	 */
 	TArray<int32> HexContinentId;
 
+	/** Pass 15 高度层与坡（2026-09-26）。见 `FTileTerrace` */
+	TArray<FTileTerrace> HexTerrace;
+
 	/** 每个大陆的格数，下标即大陆编号 */
 	TArray<int32> ContinentSizes;
 

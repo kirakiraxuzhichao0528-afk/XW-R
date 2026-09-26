@@ -9,6 +9,7 @@
 #include "MapGen/Passes/HydrologyPass.h"
 #include "MapGen/Passes/GeologyPass.h"
 #include "MapGen/Passes/PlateTectonicsPass.h"
+#include "MapGen/Passes/TerracePass.h"
 #include "MapGen/Passes/WorldContentPasses.h"
 
 FMapGenerator::FMapGenerator()
@@ -27,7 +28,8 @@ FMapGenerator::FMapGenerator()
 	Passes.Add(MakeUnique<FDownsampleToHexPass>());
 	Passes.Add(MakeUnique<FBiomePass>());
 	Passes.Add(MakeUnique<FHydrologyPass>());
-	Passes.Add(MakeUnique<FGeologyPass>());   // ⭐ 2026-09-24（ER-1-6）火山 · 火山土 · 地热裂缝
+	Passes.Add(MakeUnique<FGeologyPass>());
+	Passes.Add(MakeUnique<FTerracePass>());   // ⭐ 2026-09-26（ER-6-8 6-a）高度层与坡；不用随机流，编号 15 不挤别人   // ⭐ 2026-09-24（ER-1-6）火山 · 火山土 · 地热裂缝
 
 	// --- 内容投放与分析 ---
 	Passes.Add(MakeUnique<FContinentLabelPass>());

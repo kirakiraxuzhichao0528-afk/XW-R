@@ -185,61 +185,9 @@ public:
 		meta = (DisplayName = "每层高度（厘米）"))
 	float KayKitLayerHeight = 100.0f;
 
-	/**
-	 * ⭐ 用生成器的**连续高度场**分层，而不是只按平地/丘陵/山脉三档。
-	 *
-	 *   三档最多拉开 2 级落差，地图看着很平。打开后按 `GenContext->HexHeight`
-	 *   把陆地高度量化到 0..最高层数，丘陵山地自然分出七八个层次。
-	 * ⚠️ 只影响**观感**，不动 `EElevationType` —— 游戏逻辑照旧三档。
-	 * ⚠️ 需要生成上下文；拿不到时自动退回三档模式。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "连续高度分层"))
-	bool bKayKitContinuousHeight = true;
-
-	/** 连续高度模式下，陆地最高分到第几层 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "最高层数", ClampMin = "1", ClampMax = "20"))
-	int32 KayKitMaxTiers = 7;
-
-	/**
-	 * 高度曲线。<1 抬高低地（起伏更饱满），>1 压低低地（只有高山突出）。
-	 * ⭐ 1.0 = 线性。程序化网格那条路径用的是 sqrt，相当于 0.5。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "高度曲线（<1 更饱满）", ClampMin = "0.2", ClampMax = "3.0"))
-	float KayKitHeightExponent = 0.65f;
-
-	/** 三档模式下丘陵占几层（连续高度模式不用它） */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "丘陵层数（仅三档模式）"))
-	int32 KayKitHillTiers = 1;
-
-	/** 三档模式下山地占几层（连续高度模式不用它） */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "山地层数（仅三档模式）"))
-	int32 KayKitMountainTiers = 2;
-
-	/**
-	 * 在高度层边缘放坡块，让上下层走得通。
-	 *
-	 * ⚠️ 只接**恰好一层**的落差 —— 坡块素材只有 +50 / +100 两种抬升，
-	 *    落差更大接不上，硬放会悬空或穿模，那些位置保持断崖。
-	 * ⚠️ 河流边所在的格子不放坡，免得坡把河道拧歪。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "层边缘放坡块"))
-	bool bKayKitUseSlopes = true;
-
-	/**
-	 * 边缘格里有多大比例真的放坡（0~1）。
-	 *
-	 * ⚠️ 不能全放：参照图里坡只出现在少数路口，满地铺坡就成梯田了
-	 *    （2026-09-14 那版正是这个毛病）。0.15 ≈ 每七八个边缘格出一个坡。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
-		meta = (DisplayName = "放坡比例（0~1）", ClampMin = "0.0", ClampMax = "1.0"))
-	float KayKitSlopeChance = 0.15f;
+	// ⚠️ 2026-09-26（ER-6-8 6-a）：「连续高度分层 / 最高层数 / 高度曲线 / 丘陵层数 / 山地层数 /
+	//    层边缘放坡块 / 放坡比例」七项删掉 —— 高度层与坡搬进模拟层（`FTileTerrace`，地图生成 Pass 15），
+	//    其中三项改成地图生成参数 `FMapGenParams::Terrace*`，开局定死。渲染器照着 `FWorldMap::GetTerrace` 画。
 
 	// --- 水域 ------------------------------------------------------------
 

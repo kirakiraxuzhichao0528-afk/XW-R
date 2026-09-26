@@ -582,6 +582,7 @@ void FStartPositionPass::Execute(FMapGenContext& Context)
 		// 起始点本身必须是能建城的陆地
 		if (!Context.IsHexLand(Index)
 			|| Context.HexElevation[Index] == EElevationType::Mountains
+			|| (Context.HexTerrace.IsValidIndex(Index) && Context.HexTerrace[Index].bStranded)   // 孤台按山处理
 			|| Context.HexTerrain[Index] == ETerrainType::Lake
 			|| Context.HexTerrain[Index] == ETerrainType::Snow)
 		{

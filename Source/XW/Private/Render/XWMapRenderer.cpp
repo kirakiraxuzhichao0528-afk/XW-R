@@ -1363,45 +1363,22 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 
 	const float LayerH = FMath::Max(KayKitLayerHeight, 1.0f);
 	const float TileScale = FMath::Max(KayKitTileScale, 0.01f);
-	const int32 MaxTiers = FMath::Max(KayKitMaxTiers, 1);
 
-	// --- 每格的高度层级 --------------------------------------------------
+	// --- 每格的高度层级与坡 ----------------------------------------------
 	//
-	// ⭐ 连续高度：三档（平地/丘陵/山脉）最多只能拉开 2 级落差，地图看着很平。
-	//    有生成上下文时改用 HexHeight 连续高度场，量化到 0..MaxTiers，
-	//    丘陵山地自然分出七八层。⚠️ 纯观感，EElevationType 一点没动。
-	const bool bContinuous = bKayKitContinuousHeight && GenContext
-		&& GenContext->HexHeight.Num() == TileCount;
-
+	// ⭐ 2026-09-26（ER-6-8 6-a）：高度层与坡搬进了模拟层（地图生成 Pass 15，`FTileTerrace`）——
+	//    用户定「有高低差的地方不能直接走，得走坡」，人能走到哪由它决定，渲染只照着画。
+	//    原来这里自己按连续高度场量化、自己散列挑坡底，那几项参数挪进了地图生成参数（开局定死）。
 	TArray<int32> Tiers;
 	Tiers.SetNumUninitialized(TileCount);
+	TMap<int32, EHexDirection> SlopeDirs;
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
-		const FTile& Tile = Result.Map.GetTile(Index);
-		if (Tile.IsWater())
+		const FTileTerrace& Terrace = Result.Map.GetTerrace(Index);
+		Tiers[Index] = Result.Map.GetTile(Index).IsWater() ? -1 : FMath::Max<int32>(Terrace.Tier, 0);
+		if (Terrace.HasSlope())
 		{
-			Tiers[Index] = -1;
-			continue;
-		}
-		if (bContinuous)
-		{
-			const float Sea = GenContext->HexSeaLevel;
-			const float AboveSea = FMath::Clamp(
-				(GenContext->HexHeight[Index] - Sea) / FMath::Max(1.0f - Sea, 0.001f),
-				0.0f, 1.0f);
-			const float Shaped = FMath::Pow(AboveSea,
-				FMath::Max(KayKitHeightExponent, 0.01f));
-			Tiers[Index] = FMath::Clamp(
-				FMath::RoundToInt(Shaped * MaxTiers), 0, MaxTiers);
-		}
-		else
-		{
-			switch (Tile.Elevation)
-			{
-			case EElevationType::Mountains: Tiers[Index] = FMath::Max(KayKitMountainTiers, 0); break;
-			case EElevationType::Hills:     Tiers[Index] = FMath::Max(KayKitHillTiers, 0); break;
-			default:                        Tiers[Index] = 0; break;
-			}
+			SlopeDirs.Add(Index, static_cast<EHexDirection>(Terrace.SlopeDir));
 		}
 	}
 
@@ -1411,59 +1388,6 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	};
 
 	const bool bRivers = (KayKitRiverMode != EKayKitRiverMode::Off);
-
-	// --- 预先定好哪些格子做坡、朝哪边 -------------------------------------
-	//
-	// ⭐⭐ 规则来自用户 2026-09-15：**以低地格为中心成组**。
-	//    先挑一个「坡底」格，再把它**所有高一层的邻居**统统做成坡，
-	//    且低边一律朝向这个坑底 —— 于是自然围出 2/3/4/5/6 个坡环绕中心，
-	//    六个都有时就是一个盆地。
-	// ⚠️ 旧做法是每格自己挑坡向，相邻两格常各朝各的（图五里并排却不同向）。
-	//    成组之后朝向天然一致，不会再出现拧巴的排列。
-	// ⚠️ 只接**恰好高一层**的邻居：坡块抬升只够一层，落差更大接不上。
-	TMap<int32, EHexDirection> SlopeDirs;
-	if (bKayKitUseSlopes)
-	{
-		const int32 PickThreshold = FMath::RoundToInt(
-			FMath::Clamp(KayKitSlopeChance, 0.0f, 1.0f) * 1000.0f);
-
-		for (int32 Index = 0; Index < TileCount; ++Index)
-		{
-			const int32 MyTier = Tiers[Index];
-			if (MyTier < 0)
-			{
-				continue;   // 水面不当坑底
-			}
-			// 有河的格子不做坡底，免得坡把河道拧歪
-			if (Result.Map.GetTile(Index).RiverEdges != 0)
-			{
-				continue;
-			}
-			if ((Hash(Index, 61) % 1000) >= PickThreshold)
-			{
-				continue;
-			}
-
-			for (int32 D = 0; D < HexDirectionCount; ++D)
-			{
-				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
-				if (Nb == INDEX_NONE || Tiers[Nb] != MyTier + 1)
-				{
-					continue;
-				}
-				if (Result.Map.GetTile(Nb).RiverEdges != 0)
-				{
-					continue;   // 高邻居自己有河，也不改成坡
-				}
-				// 从高邻居回看坑底的方向 = D 的反向，坡的低边就朝那里。
-				const EHexDirection Back =
-					static_cast<EHexDirection>((D + HexDirectionCount / 2) % HexDirectionCount);
-				// ⚠️ 一格可能被多个坑底选中，先到先得即可 —— 无论朝哪个坑，
-				//    都是合理的下坡方向。
-				SlopeDirs.FindOrAdd(Nb, Back);
-			}
-		}
-	}
 
 	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
 		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,

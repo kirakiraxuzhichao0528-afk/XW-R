@@ -8,6 +8,8 @@ void FWorldMap::Initialize(int32 InWidth, int32 InHeight)
 
 	Tiles.Reset();
 	Tiles.SetNum(Grid.GetTileCount());
+	Terraces.Reset();
+	Terraces.SetNum(Grid.GetTileCount());
 
 	PendingFlags.Reset();
 	PendingIndices.Reset();
@@ -257,6 +259,12 @@ void FWorldMap::SetRiverOnEdge(int32 TileIndex, EHexDirection Direction, bool bH
 // 序列化
 // ---------------------------------------------------------------------------
 
+void FWorldMap::SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace)
+{
+	check(Grid.IsValidIndex(TileIndex));
+	Terraces[TileIndex] = NewTerrace;
+}
+
 FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 {
 	int32 Width = Map.Grid.GetWidth();
@@ -272,6 +280,12 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 	for (FTile& Tile : Map.Tiles)
 	{
 		Ar << Tile;
+	}
+
+	// ⭐ 2026-09-26（ER-6-8 6-a）：高度层与坡
+	for (FTileTerrace& Terrace : Map.Terraces)
+	{
+		Ar << Terrace;
 	}
 
 	return Ar;

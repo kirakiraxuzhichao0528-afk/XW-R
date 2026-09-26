@@ -10,14 +10,6 @@
 
 void FXWRenderSettings::ApplyTo(AXWMapRenderer& R) const
 {
-	R.bKayKitContinuousHeight = bContinuousHeight;
-	R.KayKitMaxTiers = MaxTiers;
-	R.KayKitHeightExponent = HeightExponent;
-	R.KayKitHillTiers = HillTiers;
-	R.KayKitMountainTiers = MountainTiers;
-	R.bKayKitUseSlopes = bUseSlopes;
-	R.KayKitSlopeChance = SlopeChance;
-
 	R.KayKitSeaBedDepth = SeaBedDepth;
 	R.bKayKitSeaBed = bSeaBed;
 	R.WaterDepth = WaterSurfaceHeight;
@@ -45,14 +37,6 @@ void FXWRenderSettings::ApplyTo(AXWMapRenderer& R) const
 FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 {
 	FXWRenderSettings S;
-	S.bContinuousHeight = R.bKayKitContinuousHeight;
-	S.MaxTiers = R.KayKitMaxTiers;
-	S.HeightExponent = R.KayKitHeightExponent;
-	S.HillTiers = R.KayKitHillTiers;
-	S.MountainTiers = R.KayKitMountainTiers;
-	S.bUseSlopes = R.bKayKitUseSlopes;
-	S.SlopeChance = R.KayKitSlopeChance;
-
 	S.WaterPreset = R.XWWaterPreset;
 	S.SeaBedDepth = R.KayKitSeaBedDepth;
 	S.bSeaBed = R.bKayKitSeaBed;
@@ -77,11 +61,7 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 
 bool FXWRenderSettings::operator==(const FXWRenderSettings& O) const
 {
-	return bContinuousHeight == O.bContinuousHeight && MaxTiers == O.MaxTiers
-		&& FMath::IsNearlyEqual(HeightExponent, O.HeightExponent)
-		&& HillTiers == O.HillTiers && MountainTiers == O.MountainTiers
-		&& bUseSlopes == O.bUseSlopes && FMath::IsNearlyEqual(SlopeChance, O.SlopeChance)
-		&& WaterPreset == O.WaterPreset && FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
+	return WaterPreset == O.WaterPreset && FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
 		&& bSeaBed == O.bSeaBed && FMath::IsNearlyEqual(WaterSurfaceHeight, O.WaterSurfaceHeight)
 		&& RiverMode == O.RiverMode && FMath::IsNearlyEqual(RiverWidth, O.RiverWidth)
 		&& FMath::IsNearlyEqual(RiverFeather, O.RiverFeather) && bRiverThroughStack == O.bRiverThroughStack
@@ -138,16 +118,7 @@ namespace
 			[](FXWRenderSettings& S, float V) { S.FIELD = V > 0.5f; }, 0.0f, 1.0f)
 
 		// 显示名沿用 AXWMapRenderer 面板上的 DisplayName（美术定稿里的叫法）
-		{
-			FXWRenderParamGroup& G = AddGroup(LOCTEXT("GroupRelief", "起伏"));
-			XW_R_BOOL(G, "Continuous", "连续高度分层", bContinuousHeight);
-			XW_R_INT(G, "MaxTiers", "最高层数", MaxTiers, 1.0f, 20.0f);
-			XW_R_FLOAT(G, "HeightExp", "高度曲线（<1 更饱满）", HeightExponent, 0.2f, 3.0f);
-			XW_R_INT(G, "HillTiers", "丘陵层数（仅三档模式）", HillTiers, 0.0f, 10.0f);
-			XW_R_INT(G, "MountainTiers", "山地层数（仅三档模式）", MountainTiers, 0.0f, 10.0f);
-			XW_R_BOOL(G, "Slopes", "层边缘放坡块", bUseSlopes);
-			XW_R_FLOAT(G, "SlopeChance", "放坡比例（0~1）", SlopeChance, 0.0f, 1.0f);
-		}
+		// ⚠️ 2026-09-26：「起伏」一组七项移走（高度层与坡进模拟层，三项改成地图生成参数）
 		{
 			FXWRenderParamGroup& G = AddGroup(LOCTEXT("GroupWater", "水域"));
 			Add(G, TEXT("WaterPreset"), LOCTEXT("WaterPreset", "水体风格"), EXWRenderParamKind::Enum,

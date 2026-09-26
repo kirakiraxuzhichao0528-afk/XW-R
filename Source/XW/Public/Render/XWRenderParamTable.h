@@ -11,7 +11,9 @@
  * 3D 地图的美术参数（MF.5 开局向导第三页「美术」）
  * ============================================================================
  *
- * 【只放 24 项「美术向」参数】（2026-09-17 用户定 A）
+ * 【只放 17 项「美术向」参数】（2026-09-17 用户定 A；2026-09-26 起伏七项移走，见下）
+ *    ⚠️ 2026-09-26：原「起伏」一组七项删掉 —— 高度层与坡决定人能走到哪（用户定要走坡），
+ *       搬进模拟层，其中三项改成地图生成参数（第一页）
  *    AXWMapRenderer 在编辑器里可调的 41 项里，下面这些**不**给玩家调：
  *      - 与第一页重复：种子 / 宽 / 高 / 陆地占比
  *      - 仅白膜网格用：平地 / 丘陵 / 山脉高度
@@ -27,15 +29,6 @@
  */
 struct XW_API FXWRenderSettings
 {
-	// --- 起伏 ---
-	bool bContinuousHeight = true;
-	int32 MaxTiers = 7;
-	float HeightExponent = 0.65f;
-	int32 HillTiers = 1;
-	int32 MountainTiers = 2;
-	bool bUseSlopes = true;
-	float SlopeChance = 0.15f;
-
 	// --- 水域 ---
 	EXWWaterPreset WaterPreset = EXWWaterPreset::Lightweight;
 	float SeaBedDepth = 500.0f;

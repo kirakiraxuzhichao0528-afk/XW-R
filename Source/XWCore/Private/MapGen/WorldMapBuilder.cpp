@@ -111,6 +111,15 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	OutResult.TreasureSkills = Context.TreasureSkills;
 	OutResult.SemanticTags = Context.SemanticTags;
 	OutResult.ContinentIds = Context.HexContinentId;
+
+	// ⭐ 高度层与坡（2026-09-26）
+	if (Context.HexTerrace.Num() == OutResult.Map.GetTileCount())
+	{
+		for (int32 TileIndex = 0; TileIndex < Context.HexTerrace.Num(); ++TileIndex)
+		{
+			OutResult.Map.SetTerrace(TileIndex, Context.HexTerrace[TileIndex]);
+		}
+	}
 	OutResult.ContinentSizes = Context.ContinentSizes;
 }
 

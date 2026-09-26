@@ -77,6 +77,14 @@ public:
 	void SetLandmark(int32 TileIndex, FLandmarkId NewLandmark);
 	void SetAppeal(int32 TileIndex, int8 NewAppeal);
 
+	/** 高度层与坡（2026-09-26）。地图生成时写一次，之后不变，所以不广播变更 */
+	const FTileTerrace& GetTerrace(int32 TileIndex) const
+	{
+		check(Grid.IsValidIndex(TileIndex));
+		return Terraces[TileIndex];
+	}
+	void SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace);
+
 	/**
 	 * 在某条边上设置 / 清除河流。
 	 *
@@ -124,6 +132,9 @@ private:
 
 	FHexGrid Grid;
 	TArray<FTile> Tiles;
+
+	/** 与 Tiles 平行：高度层与坡。见 `FTileTerrace` */
+	TArray<FTileTerrace> Terraces;
 
 	FOnTileChanged TileChangedDelegate;
 

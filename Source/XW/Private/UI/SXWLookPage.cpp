@@ -87,7 +87,7 @@ void SXWLookPage::Construct(const FArguments& InArgs)
 	[
 		SNew(SVerticalBox)
 
-		// MF.6：恢复默认 —— 只恢复本页（光照与天空 + 24 项美术参数）
+		// MF.6：恢复默认 —— 只恢复本页（光照与天空 + 17 项美术参数）
 		+ SVerticalBox::Slot()
 		.AutoHeight()
 		.HAlign(HAlign_Right)

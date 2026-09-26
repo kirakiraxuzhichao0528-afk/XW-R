@@ -13,7 +13,7 @@
  * ============================================================================
  *
  * 1. FXWRenderSettings 的默认值 == AXWMapRenderer 类默认值（两边各写了一份，漂了就红）
- * 2. 参数表正好 24 项（用户定 A：只放美术向参数）
+ * 2. 参数表正好 17 项（用户定 A：只放美术向参数；2026-09-26 起伏七项移走，高度层与坡进模拟层）
  * 3. 每项读写往返，且只改到自己
  * ============================================================================
  */
@@ -32,10 +32,10 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("用户定的两个默认：水深 500"), Defaults.SeaBedDepth, 500.0f);
 	TestEqual(TEXT("用户定的两个默认：云 0"), Defaults.CloudSparsity, 0);
 
-	TestEqual(TEXT("美术参数正好 24 项"), XWRenderParams::CountEntries(), 24);
+	TestEqual(TEXT("美术参数正好 17 项"), XWRenderParams::CountEntries(), 17);
 
 	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
-	TestEqual(TEXT("4 组：起伏 / 水域 / 装饰 / 地块"), Groups.Num(), 4);
+	TestEqual(TEXT("3 组：水域 / 装饰 / 地块"), Groups.Num(), 3);
 
 	TSet<FString> Labels;
 	for (const FXWRenderParamGroup& Group : Groups)

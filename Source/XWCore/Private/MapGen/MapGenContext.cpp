@@ -35,6 +35,7 @@ void FMapGenContext::Initialize(const FMapGenParams& InParams)
 	HexFeature.Reset();
 	HexRiverEdges.Reset();
 	HexContinentId.Reset();
+	HexTerrace.Reset();
 	ContinentSizes.Reset();
 	HexResource.Reset();
 	LandmarkTiles.Reset();

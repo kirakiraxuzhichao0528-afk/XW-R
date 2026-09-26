@@ -250,3 +250,41 @@ struct FTile
 };
 
 static_assert(sizeof(FTile) <= 12, "FTile 变大了。它是全图最热的数据结构，膨胀会直接冲掉缓存优势。");
+
+
+// ---------------------------------------------------------------------------
+// 高度层与坡（2026-09-26，ER-6-8 6-a）
+// ---------------------------------------------------------------------------
+/**
+ * 一格的高度层与坡 —— 地图生成时定死，之后不变。
+ *
+ * 【为什么不放进 FTile】FTile 会被各文明的认知地图整格复制，而高度层只有寻路（走真实地图）
+ *   与渲染要读；放进去白白把全图最热的结构撑大。存在 `FWorldMap` 的平行数组里。
+ *
+ * 【规则】用户 2026-09-26 定：有高低差的地方不能直接走，得走坡。
+ *   同层照常走；差一层只能走坡（坡格的低边朝向那一格）；差两层以上是断崖。
+ *   水面算 -1 层。
+ */
+struct FTileTerrace
+{
+	static constexpr uint8 NoSlope = 0xFF;
+
+	/** 高度层：水 -1，陆地 0 ~ 最高层数 */
+	int8 Tier = -1;
+
+	/** 坡的低边朝哪个方向（EHexDirection）；NoSlope = 不是坡 */
+	uint8 SlopeDir = NoSlope;
+
+	/** 孤台：四周全是断崖、补坡也接不上的小块平台，按山处理（不可达，出生与建城选址排除） */
+	uint8 bStranded = 0;
+
+	bool HasSlope() const { return SlopeDir != NoSlope; }
+
+	friend FArchive& operator<<(FArchive& Ar, FTileTerrace& T)
+	{
+		Ar << T.Tier;
+		Ar << T.SlopeDir;
+		Ar << T.bStranded;
+		return Ar;
+	}
+};
