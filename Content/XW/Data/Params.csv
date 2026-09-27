@@ -142,5 +142,7 @@ SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
 SkillSlot,MortalMaxGrade,D,凡人槽 1 能装的构筑术式最高等级（规格 05：成为初阶之前只能装 D 级）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备加值按品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（规格 08：每档 ×1.3）
+Crafting,OvertierFailPerPiece,0.125,越级打造：每用一件高出保底一档的安抚物，成功率降多少（用户 2026-09-27 定 12.5%）
+Crafting,OvertierBonusPerPiece,0.125,越级打造成功：每件越级安抚物让全部加值多乘多少（12.5%；满额必须低于上一档品级倍率，开局检查）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）

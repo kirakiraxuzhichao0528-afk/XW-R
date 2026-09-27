@@ -6,6 +6,7 @@
 #include "World/ProjectTypes.h"
 
 class FXWWorld;
+struct FCraftOrder;
 
 /**
  * 区域项目的规则（2026-09-26，ER-6-6）。说明见 `World/ProjectTypes.h`。
@@ -22,7 +23,8 @@ namespace XWProject
 	XWCORE_API EProjectResult CanStart(const FXWWorld& World, FCityHandle City, FName ProjectId,
 		FDistrictHandle* OutDistrict = nullptr);
 
-	XWCORE_API EProjectResult Start(FXWWorld& World, FCityHandle City, FName ProjectId);
+	/** @param Order 打造（结果 Equipment）必须给；别的项目不看 */
+	XWCORE_API EProjectResult Start(FXWWorld& World, FCityHandle City, FName ProjectId, const FCraftOrder* Order = nullptr);
 
 	/** 撤下。⚠️ 有结果型撤下时已挂的回合作废，没扣过钱所以不用退 */
 	XWCORE_API bool Stop(FXWWorld& World, FCityHandle City, FName ProjectId);

@@ -82,11 +82,21 @@ struct FActiveProject
 	/** 有结果型：已经挂了几回合 */
 	int32 TurnsDone = 0;
 
+	// --- 打造的单子（ER-6-11c；别的项目留空，见 `World/Crafting.h`）---
+	FName Target;
+	TArray<FItemHandle> Items;
+	FName Luxury;
+	TArray<FName> Strategics;
+
 	friend FArchive& operator<<(FArchive& Ar, FActiveProject& P)
 	{
 		Ar << P.ProjectId;
 		Ar << P.District;
 		Ar << P.TurnsDone;
+		Ar << P.Target;   // ⭐ 2026-09-27（ER-6-11c c）—— SaveStateVersion 32 → 33
+		Ar << P.Items;
+		Ar << P.Luxury;
+		Ar << P.Strategics;
 		return Ar;
 	}
 };
@@ -102,6 +112,7 @@ enum class EProjectResult : uint8
 	MissingBuilding,   // 区域上缺前置建筑
 	DistrictBusy,      // 这个区域已经挂着别的项目
 	PoolExhausted,     // 术式研究：这个学院能抽的都抽过了（ER-6-11a）
+	BadCraftOrder,     // 打造：单子不对（原因见 `XWCrafting::Check`；ER-6-11c）
 
 	Num
 };

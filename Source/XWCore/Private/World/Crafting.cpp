@@ -1,0 +1,264 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Crafting.h"
+
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Entity/BuildingTypes.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/AppeasementTypes.h"
+#include "World/EquipmentTypes.h"
+#include "World/Items.h"
+#include "World/ProjectTypes.h"
+#include "World/ResourceTypes.h"
+#include "World/XWWorld.h"
+
+namespace XWCrafting
+{
+
+const FName EquipmentResultId(TEXT("Equipment"));
+
+namespace
+{
+	/** 开局检查：每件装备「越级满额」的倍率必须低于上一档与这一档的品级倍率之比，越级普通才不会比优秀好 */
+	struct FCraftingCheck
+	{
+		FCraftingCheck()
+		{
+			XWData::RegisterCheck(TEXT("Crafting 参数"), [](TArray<FString>& OutErrors)
+			{
+				const FCraftingParams& P = XWParams::Get<FCraftingParams>();
+				const FEquipmentParams& E = XWParams::Get<FEquipmentParams>();
+				for (int32 Tier = 0; Tier + 1 < UE_ARRAY_COUNT(E.TierMultiplier); ++Tier)
+				{
+					const float Step = E.TierMultiplier[Tier + 1] / E.TierMultiplier[Tier];
+					for (const FEquipmentDef& D : XWEquipment::GetAll())
+					{
+						const float Max = 1.0f + P.OvertierBonusPerPiece * D.Appeasements;
+						if (Max >= Step)
+						{
+							OutErrors.Add(FString::Printf(TEXT("Params.csv 越级满额 ×%.3f（%s 用 %d 件）不低于品级 %d→%d 的倍率比 ×%.3f，越级会比上一档还好"),
+								Max, *D.Name, D.Appeasements, Tier, Tier + 1, Step));
+						}
+					}
+				}
+			});
+		}
+	} GCraftingCheck;
+
+	FCraftOrder OrderOf(const FActiveProject& P)
+	{
+		FCraftOrder O;
+		O.Equipment = P.Target;
+		O.Appeasements = P.Items;
+		O.Luxury = P.Luxury;
+		O.Strategics = P.Strategics;
+		return O;
+	}
+
+	/** 这张单子能用的战略资源及顺序：指定了就按指定的，没指定就按存量从多到少（同量按名字） */
+	void StrategicOrder(const FCivilization& Civ, const FCraftOrder& Order, TArray<FName>& Out)
+	{
+		Out.Reset();
+		if (Order.Strategics.Num() > 0) { Out = Order.Strategics; return; }
+		for (const FResourceDefinition& Res : XWResources::GetAll())
+		{
+			if (Res.Class == EResourceClass::Strategic && Civ.GetStockpile(Res.Name) > 0.0f) { Out.Add(Res.Name); }
+		}
+		Out.Sort([&Civ](FName A, FName B)
+		{
+			const float SA = Civ.GetStockpile(A), SB = Civ.GetStockpile(B);
+			return SA != SB ? SA > SB : A.LexicalLess(B);
+		});
+	}
+
+	int32 CountOvertier(const FXWWorld& World, int32 BaseTier, const FCraftOrder& Order)
+	{
+		int32 Count = 0;
+		for (FItemHandle H : Order.Appeasements)
+		{
+			if (const FItemInstance* It = World.Items.Find(H)) { if ((int32)It->Tier > BaseTier) { ++Count; } }
+		}
+		return Count;
+	}
+}
+
+const TCHAR* GetCheckName(ECraftCheck Result)
+{
+	switch (Result)
+	{
+	case ECraftCheck::Ok:                    return TEXT("可以");
+	case ECraftCheck::UnknownEquipment:      return TEXT("装备表里没有这件");
+	case ECraftCheck::NotUnlocked:           return TEXT("星位图还没解锁这张图纸");
+	case ECraftCheck::NoCraftBuilding:       return TEXT("这个区域上没有能打造的楼");
+	case ECraftCheck::WrongAppeasementCount: return TEXT("安抚物件数不对");
+	case ECraftCheck::BadAppeasement:        return TEXT("安抚物要是本文明首都库里的、不能重复");
+	case ECraftCheck::TierTooHigh:           return TEXT("安抚物最多只能高出这栋楼的保底一档");
+	case ECraftCheck::BadLuxury:             return TEXT("不是奇珍，或这种奇珍没有套");
+	case ECraftCheck::NotEnoughLuxury:       return TEXT("奇珍不够");
+	case ECraftCheck::BadStrategic:          return TEXT("指定的不是战略资源");
+	case ECraftCheck::NotEnoughStrategic:    return TEXT("战略资源不够");
+	default:                                 return TEXT("未知原因");
+	}
+}
+
+int32 GetBaseTier(const FXWWorld& World, FDistrictHandle DistrictHandle)
+{
+	const FDistrict* District = World.GetDistricts().Find(DistrictHandle);
+	if (!District) { return INDEX_NONE; }
+	int32 Max = 0;
+	for (const FDistrictBuilding& B : District->Buildings)
+	{
+		if (const FBuildingDef* Def = XWBuilding::Find(B.Id)) { Max = FMath::Max(Max, (int32)Def->MaxCraftTier); }
+	}
+	return Max > 0 ? Max - 1 : INDEX_NONE;   // MaxCraftTier 1 = 普通（0 号档）
+}
+
+ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle District, const FCraftOrder& Order)
+{
+	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
+	if (!Def) { return ECraftCheck::UnknownEquipment; }
+
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Equipment, Def->Id, Civ->Progress, World.GetTrees()))
+	{
+		return ECraftCheck::NotUnlocked;
+	}
+
+	const int32 BaseTier = GetBaseTier(World, District);
+	if (BaseTier == INDEX_NONE) { return ECraftCheck::NoCraftBuilding; }
+
+	// --- 安抚物：本文明首都库里的、不重复、最多高一档 ---
+	if (Order.Appeasements.Num() != Def->Appeasements) { return ECraftCheck::WrongAppeasementCount; }
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	TSet<FItemHandle> Seen;
+	for (FItemHandle H : Order.Appeasements)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
+		if (!It || !ItemDef || ItemDef->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H)
+			|| It->Where.Place != EItemPlace::City || It->Where.City != Capital)
+		{
+			return ECraftCheck::BadAppeasement;
+		}
+		Seen.Add(H);
+		if ((int32)It->Tier > BaseTier + 1) { return ECraftCheck::TierTooHigh; }
+	}
+
+	// --- 奇珍 ---
+	const FResourceDefinition* Lux = XWResources::Find(Order.Luxury);
+	if (!Lux || Lux->Class != EResourceClass::Luxury || !XWEquipment::FindSetForResource(Order.Luxury)) { return ECraftCheck::BadLuxury; }
+	if (Civ->GetStockpile(Order.Luxury) < Def->LuxuryUnits) { return ECraftCheck::NotEnoughLuxury; }
+
+	// --- 战略资源 ---
+	for (FName S : Order.Strategics)
+	{
+		const FResourceDefinition* Res = XWResources::Find(S);
+		if (!Res || Res->Class != EResourceClass::Strategic) { return ECraftCheck::BadStrategic; }
+	}
+	TArray<FName> Use;
+	StrategicOrder(*Civ, Order, Use);
+	float Have = 0.0f;
+	for (FName S : Use) { Have += Civ->GetStockpile(S); }
+	if (Have < Def->StrategicUnits) { return ECraftCheck::NotEnoughStrategic; }
+
+	return ECraftCheck::Ok;
+}
+
+float GetSuccessChance(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order)
+{
+	const int32 BaseTier = GetBaseTier(World, District);
+	if (BaseTier == INDEX_NONE) { return 0.0f; }
+	return FMath::Max(0.0f, 1.0f - World.CraftingParams.OvertierFailPerPiece * CountOvertier(World, BaseTier, Order));
+}
+
+float GetGoldCost(FName Equipment)
+{
+	const FEquipmentDef* Def = XWEquipment::Find(Equipment);
+	return Def ? Def->GoldCost : 0.0f;
+}
+
+bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Project, FItemHandle& OutMade)
+{
+	OutMade = FItemHandle();
+	const FCraftOrder Order = OrderOf(Project);
+	if (Check(World, CityHandle, Project.District, Order) != ECraftCheck::Ok) { return false; }   // 材料被用掉了等：等着
+
+	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	const int32 BaseTier = GetBaseTier(World, Project.District);
+	const int32 Overtier = CountOvertier(World, BaseTier, Order);
+	const float Chance = GetSuccessChance(World, Project.District, Order);
+
+	// --- 扣奇珍与战略资源 ---
+	Civ->ResourceStockpile.FindOrAdd(Order.Luxury) -= Def->LuxuryUnits;
+	{
+		TArray<FName> Use;
+		StrategicOrder(*Civ, Order, Use);
+		float Need = (float)Def->StrategicUnits;
+		for (FName S : Use)
+		{
+			float& Stock = Civ->ResourceStockpile.FindOrAdd(S);
+			const float Take = FMath::Min(Stock, Need);
+			Stock -= Take;
+			Need -= Take;
+			if (Need <= 0.0f) { break; }
+		}
+	}
+
+	// --- 掷成败（必成时不掷，不动随机流） ---
+	FRandomStream& Stream = World.GetSimulationStream();
+	const bool bSuccess = Chance >= 1.0f || Stream.FRand() < Chance;
+
+	// --- 安抚物：成功时理性转进装备，失败时还给犹格 ---
+	float Reason = 0.0f;
+	for (FItemHandle H : Order.Appeasements)
+	{
+		if (FItemInstance* It = World.Items.Find(H))
+		{
+			if (bSuccess) { Reason += It->StoredReason; It->StoredReason = 0.0f; }
+			XWItems::Destroy(World, H);
+		}
+	}
+
+	if (!bSuccess)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打造「%s」失败（成功率 %.1f%%），材料与金币全没"), *City->Name, *Def->Name, Chance * 100.0f);
+		return true;
+	}
+
+	// --- 造装备 ---
+	const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(Order.Luxury);
+	const float TierMult = World.EquipmentParams.TierMultiplier[BaseTier];
+	const float OverMult = 1.0f + World.CraftingParams.OvertierBonusPerPiece * Overtier;
+
+	FItemInstance Made;
+	Made.DefId = Def->Id;
+	Made.Tier = (uint8)BaseTier;
+	Made.StoredReason = Reason;
+	Made.EquipmentSet = Set ? Set->Improvement : NAME_None;
+	Made.OvertierPieces = (uint8)Overtier;
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		const float Base = Def->Bonus[A];
+		if (Base == 0.0f) { continue; }
+		const float Bias = (Set && (int32)Set->BiasAttribute == A) ? Set->BiasPercent * 0.01f : 0.0f;
+		const float Spread = Set ? Set->SpreadPercent * 0.01f : 0.0f;
+		const float Roll = 1.0f + Stream.FRandRange(-Spread, Spread);
+		Made.EquipmentBonus[A] = FMath::RoundToFloat(Base * TierMult * (1.0f + Bias) * OverMult * Roll * 10.0f) / 10.0f;
+	}
+	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
+
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打造出「%s%s」（%s，越级 %d 件）"), *City->Name, Set ? *Set->Name : TEXT(""), *Def->Name,
+		GetAppeasementTierName((EAppeasementTier)BaseTier), Overtier);
+	return true;
+}
+
+} // namespace XWCrafting

@@ -41,6 +41,8 @@
 #include "World/ProjectTypes.h"
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
+#include "World/Crafting.h"
+#include "World/EquipmentTypes.h"
 #include "World/Persona.h"
 #include "World/CivilizationBirth.h"
 #include "World/DivinityFlow.h"
@@ -718,6 +720,8 @@ public:
 	FProjectParams ProjectParams;
 	FSkillResearchParams SkillResearchParams;   // ER-6-11a
 	FSkillSlotParams SkillSlotParams;           // ER-6-11a
+	FEquipmentParams EquipmentParams;           // ER-6-11c
+	FCraftingParams CraftingParams;             // ER-6-11c
 
 	/** ⭐ 星空谱布局的可调参数（M6.1） */
 	FPantheonParams PantheonParams;
@@ -1190,7 +1194,8 @@ public:
 	// ⭐ 同日（ER-6-9）：地图上的构筑神迹稀疏表；生产条目多了 `Wonder` 一类（追加在末尾）—— 29 → 30。
 	// ⭐ 2026-09-27（ER-6-11a）：文明的通用点数库 `Points` 与术式图纸 `SkillBlueprints` —— 30 → 31。
 	// ⚠️ 同日（ER-6-11a d）：`FPerson::Skills` 作废删除，换成 4 个术式槽 `SkillSlots` —— 31 → 32。
-	static constexpr int32 SaveStateVersion = 32;
+	// ⭐ 同日（ER-6-11c c）：挂着的项目带打造单子、道具实例带装备三项（套 / 加值 / 越级件数）—— 32 → 33。
+	static constexpr int32 SaveStateVersion = 33;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

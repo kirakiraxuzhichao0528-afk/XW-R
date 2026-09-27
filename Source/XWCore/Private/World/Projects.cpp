@@ -10,6 +10,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/Crafting.h"
 #include "World/SkillResearch.h"
 #include "World/Treasure.h"
 #include "World/Wonders.h"
@@ -86,7 +87,8 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的前置建筑「%s」不在建筑表里"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
-					if (!D.ResultId.IsNone() && D.ResultId != XWTreasure::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId)
+					if (!D.ResultId.IsNone() && D.ResultId != XWTreasure::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId
+						&& D.ResultId != XWCrafting::EquipmentResultId)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的结果「%s」没有系统接"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
 					}
@@ -128,6 +130,7 @@ const TCHAR* GetResultName(EProjectResult Result)
 	case EProjectResult::MissingBuilding: return TEXT("区域上缺前置建筑");
 	case EProjectResult::DistrictBusy:    return TEXT("这个区域已经挂着别的项目");
 	case EProjectResult::PoolExhausted:   return TEXT("能抽的术式都抽过了");
+	case EProjectResult::BadCraftOrder:   return TEXT("打造的单子不对");
 	default:                              return TEXT("未知原因");
 	}
 }
@@ -168,11 +171,16 @@ namespace
 	 * 有结果型结算出的东西交给对应系统。
 	 * @return 交出去了没有；没交出去（例如首都库满了）这一回合不扣钱，下回合再试
 	 */
-	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def, FDistrictHandle District)
+	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def, FDistrictHandle District, const FActiveProject* Active)
 	{
 		if (Def.ResultId == XWTreasure::GetMapDefId())
 		{
 			return XWTreasure::CreateMap(World, City).IsSet();
+		}
+		if (Def.ResultId == XWCrafting::EquipmentResultId)
+		{
+			FItemHandle Made;
+			return XWCrafting::Settle(World, City, *Active, Made);
 		}
 		if (Def.ResultId == XWSkillResearch::BlueprintResultId)
 		{
@@ -217,16 +225,31 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 	return EProjectResult::Ok;
 }
 
-EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId)
+EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId, const FCraftOrder* Order)
 {
 	FDistrictHandle Handle;
 	const EProjectResult Result = CanStart(World, CityHandle, ProjectId, &Handle);
 	if (Result != EProjectResult::Ok) { return Result; }
 
+	// 打造要带单子，单子挂上时就查一遍（结算时再查一遍，不锁材料）
+	const FProjectDef* Def = Find(ProjectId);
+	const bool bCraft = Def->ResultId == XWCrafting::EquipmentResultId;
+	if (bCraft && (!Order || XWCrafting::Check(World, CityHandle, Handle, *Order) != ECraftCheck::Ok))
+	{
+		return EProjectResult::BadCraftOrder;
+	}
+
 	FCity* City = World.GetCities().Find(CityHandle);
 	FActiveProject Active;
 	Active.ProjectId = ProjectId;
 	Active.District = Handle;
+	if (bCraft)
+	{
+		Active.Target = Order->Equipment;
+		Active.Items = Order->Appeasements;
+		Active.Luxury = Order->Luxury;
+		Active.Strategics = Order->Strategics;
+	}
 	City->Projects.Add(Active);
 	return EProjectResult::Ok;
 }
@@ -300,9 +323,10 @@ void TickProjects(FXWWorld& World)
 				}
 
 				// 挂满了：做完才结算，国库不够或结果交不出去就等着
-				const float CostAmount = GetCostAmount(World, City->Civilization, *Def);
+				const float CostAmount = Def->ResultId == XWCrafting::EquipmentResultId
+					? XWCrafting::GetGoldCost(Active.Target) : GetCostAmount(World, City->Civilization, *Def);
 				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
-				if (!ApplyResult(World, CityHandle, *Def, Active.District)) { continue; }
+				if (!ApplyResult(World, CityHandle, *Def, Active.District, &Active)) { continue; }
 				Stock -= CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}

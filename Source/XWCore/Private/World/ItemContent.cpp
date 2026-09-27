@@ -4,6 +4,7 @@
 
 #include "Entity/GodTypes.h"
 #include "Entity/GodRegistry.h"
+#include "World/EquipmentTypes.h"
 #include "World/ResourceTypes.h"
 
 /**
@@ -27,6 +28,7 @@ namespace XWItems
 
 FName GetAppeasementCategory() { return FName(TEXT("Appeasement")); }
 FName GetTraitCategory()       { return FName(TEXT("Trait")); }
+FName GetEquipmentCategory()   { return FName(TEXT("Equipment")); }
 
 /** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
 static constexpr int32 GTraitDefsPerPathway = 4;
@@ -76,6 +78,20 @@ const TArray<FItemDef>& GetAllDefs()
 			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
 			Def.bUnique = false;
 			Def.SlotCost = 1;           // ⭐ 宫殿格子按件算
+		}
+
+		// --- 装备：一件一行，从 `Equipment.csv` 长出来（ER-6-11c）---
+		for (const FEquipmentDef& Equipment : XWEquipment::GetAll())
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = Equipment.Id;
+			Def.DisplayName = Equipment.Name;
+			Def.Category = GetEquipmentCategory();
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.bContainable = false;
+			Def.bUnique = false;
+			Def.SlotCost = 1;
 		}
 
 		// --- ⭐⭐ 特质：一条途径 × 几份 ---

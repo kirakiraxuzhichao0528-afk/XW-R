@@ -56,6 +56,8 @@ namespace XWItems
 	/** ⭐ 内容表里的类别名（⏳ 现在只有两个） */
 	XWCORE_API FName GetAppeasementCategory();
 	XWCORE_API FName GetTraitCategory();
+	/** 装备（ER-6-11c）—— 从装备表生成 */
+	XWCORE_API FName GetEquipmentCategory();
 
 	// --- ⭐ 造与毁 -------------------------------------------------------
 

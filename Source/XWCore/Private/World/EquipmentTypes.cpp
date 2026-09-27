@@ -56,7 +56,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Slot"), TEXT("Hands"), TEXT("Weapon"),
 			TEXT("Range"), TEXT("MaxArmorTier"), TEXT("ArmorTier"), TEXT("Bonus"), TEXT("Appeasements"),
-			TEXT("StrategicUnits"), TEXT("LuxuryUnits") };
+			TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
 
 		TArray<FEquipmentDef> Out;
 		FXWCsvTable T;
@@ -119,6 +119,7 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("Appeasements")), D.Appeasements, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("StrategicUnits")), D.StrategicUnits, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
+			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
 			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" 至少 1 件（品级取最低那件）")); }
 
 			if (OutErrors.Num() == Before)

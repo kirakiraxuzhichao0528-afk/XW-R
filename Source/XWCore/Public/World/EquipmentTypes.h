@@ -56,6 +56,9 @@ struct FEquipmentDef
 	int32 Appeasements = 0;
 	int32 StrategicUnits = 0;
 	int32 LuxuryUnits = 0;
+
+	/** 打一件要的金币（打造项目结算时扣） */
+	float GoldCost = 0.0f;
 };
 
 /** 一套：奇珍属于哪种改良，装备就是哪一套 */

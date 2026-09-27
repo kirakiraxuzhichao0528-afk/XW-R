@@ -16,6 +16,7 @@
 #include "World/CityGrowth.h"
 #include "World/CivilizationBirth.h"
 #include "World/CombatStats.h"
+#include "World/Crafting.h"
 #include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
 #include "World/ProjectTypes.h"
@@ -269,6 +270,12 @@ namespace
 		V.Field(TEXT("TierMultiplier"), P.TierMultiplier);
 	}
 
+	void Visit(FCraftingParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
+		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -324,6 +331,7 @@ namespace
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FSkillSlotParams>(TEXT("SkillSlot")),
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
+			MakeEntry<FCraftingParams>(TEXT("Crafting")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 		};
 		return List;
@@ -497,4 +505,5 @@ XW_DEFINE_PARAMS(FProjectParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FSkillSlotParams)
 XW_DEFINE_PARAMS(FEquipmentParams)
+XW_DEFINE_PARAMS(FCraftingParams)
 XW_DEFINE_PARAMS(FAppearanceParams)
