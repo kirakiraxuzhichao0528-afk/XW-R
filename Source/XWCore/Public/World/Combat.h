@@ -132,6 +132,24 @@ struct FAttackReport
 	bool bDowned = false;
 };
 
+/** 对倒下的人做事（处决 / 救助）的结果（ER-6-11d d1-e） */
+enum class EFallenActionResult : uint8
+{
+	Ok = 0,
+	NoActor,
+	NotOnMap,        // 动手的人要站在地图上
+	ActorDown,       // 动手的人自己倒下了
+	NoAttacksLeft,   // 本回合次数用完
+	NoFallen,        // 没有这个人
+	NotDowned,       // 他没倒下
+	NotSameTile,     // 要站在同一格
+	NotHostile,      // 处决只能对敌对者
+	NotFriendly,     // 救助只能救同一边的
+	NoCity,          // 没有能送回的城（没文明、信的神也没文明）
+
+	Num
+};
+
 namespace XWCombat
 {
 	// --- ⭐ 血量 ---------------------------------------------------------
@@ -214,13 +232,26 @@ namespace XWCombat
 	XWCORE_API bool Execute(FXWWorld& World, FPersonHandle Person,
 		FPersonHandle Slayer = FPersonHandle());
 
+	// --- 倒下的人：处决 / 救助（ER-6-11d d1-e，用户 2026-09-27 定）-------------
+	//
+	//   倒下满 `DownedDeathTurns`（5）回合直接死；期间伤兵池每回合衰减。
+	//   两件事都要**站在同一格**（倒下的人不占格），各花一次攻击次数、清空剩余移动力。
+	//   俘获挂起（H-143）。
+
+	/** 处决：同一格的**敌对者**就地斩杀；装备掉在原地，处决者就站在那格，回合结算时捡走 */
+	XWCORE_API EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle Executioner, FPersonHandle Fallen);
+
 	/**
-	 * ⏳ **救助** —— 用技能回血（2026-09-06 用户定：先占位）。
-	 *
-	 * ⚠️⚠️ 目前**没有任何调用方** —— ⭐ 这是一个**登记在册**的空接口，
-	 *    🔗 M8 / M10 接上。⚠️ 别当它已经在跑。
+	 * 救助：同一格的**同一边**把他送回最近的城，当场站起来（神性至少 1），之后按城里的恢复规则回血。
+	 * 目标城：他自己文明离这一格最近的城；没文明的人送到他信的那位神的文明最近的城并入籍，那位神没文明就救不了。
 	 */
-	XWCORE_API bool Rescue(FXWWorld& World, FPersonHandle Person, float Amount);
+	XWCORE_API EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen,
+		FCityHandle* OutCity = nullptr);
+
+	XWCORE_API const TCHAR* GetFallenActionResultName(EFallenActionResult Result);
+
+	/** 每回合：地图上倒下的人伤兵池衰减、满回合数就死；站起来的清掉倒下回合 */
+	XWCORE_API void TickDowned(FXWWorld& World);
 
 	// --- ⭐ 每回合 -------------------------------------------------------
 

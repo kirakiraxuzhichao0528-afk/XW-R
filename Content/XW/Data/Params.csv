@@ -85,6 +85,7 @@ Combat,WoundedRatio,0.92,掉的血里有多少还捞得回来（用户 2026-09-1
 Combat,WoundedDecayPerTurn,0.87,交战状态下伤兵池每个世界回合乘这个数（率土实测 ≈ 0.87；用户 2026-09-27 定：脱战后不掉）
 Combat,DisengageTurns,3,连续几个世界回合没交手（没打人也没被打）算脱战
 Combat,AttacksPerTurn,1,每人每回合能攻击几次（术式可以再加：连击类主动、让队友连击的领域）
+Combat,DownedDeathTurns,5,倒下（重伤）满几个世界回合直接死；期间伤兵池每回合 ×WoundedDecayPerTurn，可被同一格的队友救回城、或被同一格的敌人处决（用户 2026-09-27 定）
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
 Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0
 Combat,AttributeScaleRate,0.02,每高出基准 1 点，效果 +2%

@@ -9,6 +9,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
 #include "Movement/MapOccupancy.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
@@ -201,37 +202,136 @@ bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	return World.KillPerson(Handle, Slayer);
 }
 
-bool Rescue(FXWWorld& World, FPersonHandle Handle, float Amount)
+// ⚠️ 2026-09-27（ER-6-11d d1-e）：原占位 `Rescue(Person, Amount)`（零调用方）换成下面的 `RescueFallen`。
+
+namespace
 {
-	// ⚠️ 2026-09-06 用户定：「还有救助，用技能来回血，先占位」。
-	//
-	//   ⚠️⚠️ **零调用方** —— ⭐ 救助要 AI 去发起，而 AI 已整个删除（🔗 H-53）。
-	//
-	// ⭐⭐ **2026-09-19 阶段 5：救助也只能从伤兵池里捞。**
-	//    ⚠️ 原先是凭空加血 —— ⭐ 那样"救助"可以把已经阵亡的那份也变回来，
-	//       ⚠️⚠️ 伤兵 / 阵亡的二分就形同虚设了。
-	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || Amount <= 0.0f) { return false; }
-
-	const FCombatStats Stats = GetStatsFor(*Person, World.CombatParams);
-
-	// ⭐ 三者取小：要救的量 / 伤兵池 / 还差多少才满
-	const float Healed = FMath::Min3(
-		Amount, Person->WoundedTroops, Stats.MaxHealth - Person->GetHeldDivinity());
-
-	if (Healed <= 0.0f) { return false; }
-
-	Person->BoundReason += Healed;
-	Person->WoundedTroops -= Healed;
-
-	// ⭐ 救到线上就站起来 —— ⚠️ 与自愈用的是同一条线，别写成两个数
-	if (Person->IsIncapacitated()
-		&& Person->GetHeldDivinity() >= Stats.MaxHealth * World.CombatParams.StandUpRatio)
+	/** 两个人动手前的共同检查：动手的人站在地图上、站着、有次数；倒下的人在地图上、倒着、同一格 */
+	EFallenActionResult CheckFallenAction(const FXWWorld& World, FPersonHandle ActorHandle, FPersonHandle FallenHandle)
 	{
-		Person->bIncapacitated = false;
+		const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
+		if (!Actor) { return EFallenActionResult::NoActor; }
+		if (!Actor->IsOnMap()) { return EFallenActionResult::NotOnMap; }
+		if (!Actor->IsStanding()) { return EFallenActionResult::ActorDown; }
+		if (Actor->AttacksLeft <= 0) { return EFallenActionResult::NoAttacksLeft; }
+		const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
+		if (!Fallen) { return EFallenActionResult::NoFallen; }
+		if (!Fallen->IsIncapacitated()) { return EFallenActionResult::NotDowned; }
+		if (!Fallen->IsOnMap() || Fallen->TileIndex != Actor->TileIndex) { return EFallenActionResult::NotSameTile; }
+		return EFallenActionResult::Ok;
 	}
 
-	return true;
+	void SpendAction(FXWWorld& World, FPersonHandle ActorHandle)
+	{
+		if (FPerson* Actor = World.GetEntities().FindPerson(ActorHandle))
+		{
+			--Actor->AttacksLeft;
+			Actor->MovementLeft = 0.0f;
+		}
+	}
+}
+
+const TCHAR* GetFallenActionResultName(EFallenActionResult Result)
+{
+	switch (Result)
+	{
+	case EFallenActionResult::Ok:            return TEXT("可以");
+	case EFallenActionResult::NoActor:       return TEXT("没有动手的人");
+	case EFallenActionResult::NotOnMap:      return TEXT("动手的人要站在地图上");
+	case EFallenActionResult::ActorDown:     return TEXT("动手的人自己倒下了");
+	case EFallenActionResult::NoAttacksLeft: return TEXT("本回合次数用完了");
+	case EFallenActionResult::NoFallen:      return TEXT("没有这个人");
+	case EFallenActionResult::NotDowned:     return TEXT("他没倒下");
+	case EFallenActionResult::NotSameTile:   return TEXT("要站在同一格");
+	case EFallenActionResult::NotHostile:    return TEXT("处决只能对敌对者");
+	case EFallenActionResult::NotFriendly:   return TEXT("只能救同一边的人");
+	case EFallenActionResult::NoCity:        return TEXT("没有能送回的城（没文明，信的神也没文明）");
+	default:                                 return TEXT("未知原因");
+	}
+}
+
+EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHandle, FPersonHandle FallenHandle)
+{
+	const EFallenActionResult Check = CheckFallenAction(World, ExecutionerHandle, FallenHandle);
+	if (Check != EFallenActionResult::Ok) { return Check; }
+	const FPerson* Me = World.GetEntities().FindPerson(ExecutionerHandle);
+	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
+	if (!AreHostile(*Me, *Fallen)) { return EFallenActionResult::NotHostile; }
+
+	const FString MeName = Me->Name, FallenName = Fallen->Name;
+	SpendAction(World, ExecutionerHandle);
+	Execute(World, FallenHandle, ExecutionerHandle);   // 走 KillPerson：理性回犹格、装备掉原地、特质归处决者
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」处决了「%s」"), *MeName, *FallenName);
+	return EFallenActionResult::Ok;
+}
+
+EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle, FCityHandle* OutCity)
+{
+	if (OutCity) { *OutCity = FCityHandle(); }
+	const EFallenActionResult Check = CheckFallenAction(World, RescuerHandle, FallenHandle);
+	if (Check != EFallenActionResult::Ok) { return Check; }
+	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
+	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
+	if (AreHostile(*Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
+
+	// 送回哪个文明：自己的；没文明就送去信的那位神的文明（用户定）
+	FCivilizationHandle Civ = Fallen->Civilization;
+	if (!Civ.IsSet())
+	{
+		if (const FGod* God = World.GetGods().Find(Fallen->BelievedGod)) { Civ = God->PrimaryBeliever; }
+	}
+	TArray<FCityHandle> Cities;
+	if (Civ.IsSet()) { World.GetCities().GetCitiesOf(Civ, Cities); }
+	FCityHandle Nearest; int32 Best = MAX_int32;
+	for (FCityHandle C : Cities)   // ⚠️ 注册表序 —— 同距离取先登记的
+	{
+		const FCity* City = World.GetCities().Find(C);
+		const int32 D = City ? World.GetGrid().GetDistance(City->CenterTile, Fallen->TileIndex) : MAX_int32;
+		if (D < Best) { Best = D; Nearest = C; }
+	}
+	if (!Nearest.IsSet()) { return EFallenActionResult::NoCity; }
+
+	const FString MeName = Me->Name, FallenName = Fallen->Name;
+	SpendAction(World, RescuerHandle);
+	if (!World.GetEntities().FindPerson(FallenHandle)->Civilization.IsSet())
+	{
+		World.GetEntities().ReassignPerson(FallenHandle, Civ);   // 没文明的人入籍
+	}
+	World.TakePersonOffMap(FallenHandle);   // ⚠️ 先清占格再入籍（同 EnterCity）
+	World.GetCities().AddCitizen(Nearest, FallenHandle, World.GetEntities());
+
+	FPerson* Saved = World.GetEntities().FindPerson(FallenHandle);
+	Saved->bIncapacitated = false;   // 救回城就算得救（用户定甲）
+	Saved->DownedTurn = INDEX_NONE;
+	Saved->BoundReason = FMath::Max(Saved->BoundReason, 1.0f);   // 当场站起来，神性至少 1；之后按城里的恢复规则回血
+	World.RefreshKnowledge(Civ);
+
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」把倒下的「%s」救回「%s」"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name);
+	if (OutCity) { *OutCity = Nearest; }
+	return EFallenActionResult::Ok;
+}
+
+void TickDowned(FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	const float Decay = FMath::Clamp(World.CombatParams.WoundedDecayPerTurn, 0.0f, 1.0f);
+	const int32 Limit = FMath::Max(1, World.CombatParams.DownedDeathTurns);
+
+	TArray<FPersonHandle> Dying;
+	World.GetEntities().ForEachPersonMutable([Turn, Decay, Limit, &Dying](FPersonHandle Handle, FPerson& Person)
+	{
+		if (!Person.IsIncapacitated()) { Person.DownedTurn = INDEX_NONE; return; }
+		if (!Person.IsOnMap()) { return; }   // 城里的人不算（救回城就算得救）
+		if (Person.DownedTurn == INDEX_NONE) { Person.DownedTurn = Turn; }
+		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
+		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
+	});
+	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Handle);
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」倒下满 %d 回合，死了"), P ? *P->Name : TEXT("?"), Limit);
+		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
+	}
 }
 
 
@@ -427,6 +527,7 @@ void TickRogueRampage(FXWWorld& World)
 				if (ApplyDamage(*Victim, Damage, Params))
 				{
 					++World.LastCombatReport.DownedCount;
+					Victim->DownedTurn = World.GetCurrentTurn();
 				}
 				// 打人和被打都算交手（ER-6-11d d1-b 交战状态）
 				Victim->LastEngagedTurn = World.GetCurrentTurn();
@@ -515,7 +616,7 @@ EAttackResult Attack(FXWWorld& World, FPersonHandle AttackerHandle, int32 Target
 
 	FPerson* Victim = World.GetEntities().FindPerson(TargetHandle);
 	const bool bDowned = ApplyDamage(*Victim, Damage, Params);   // 打倒只是重伤，处决 / 救助另说（用户定）
-	if (bDowned) { ++World.LastCombatReport.DownedCount; }
+	if (bDowned) { ++World.LastCombatReport.DownedCount; Victim->DownedTurn = World.GetCurrentTurn(); }
 
 	const int32 Turn = World.GetCurrentTurn();
 	Victim->LastEngagedTurn = Turn;
@@ -538,7 +639,7 @@ void TickEngagement(FXWWorld& World)
 	World.GetEntities().ForEachPersonMutable([Turn, Decay, Window](FPersonHandle, FPerson& Person)
 	{
 		// 交手的那回合起算，连续 Window 回合没交手 = 脱战，脱战后不再掉（用户定）
-		if (Person.WoundedTroops <= 0.0f || Person.LastEngagedTurn == INDEX_NONE) { return; }
+		if (Person.WoundedTroops <= 0.0f || Person.LastEngagedTurn == INDEX_NONE || Person.IsIncapacitated()) { return; }   // 倒下的归 TickDowned
 		if (Turn - Person.LastEngagedTurn >= Window) { return; }
 		Person.WoundedTroops *= Decay;
 	});
@@ -559,6 +660,7 @@ void TickCombat(FXWWorld& World)
 	// ⚠️⚠️ **没有开战决策** —— ⭐⭐ 一场仗都不会打（🔗 H-53）。
 	TickRogueRampage(World);
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
+	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
 }
 
 } // namespace XWCombat

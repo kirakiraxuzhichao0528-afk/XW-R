@@ -617,6 +617,9 @@ struct FPerson
 	/** 最后一次交手（打人或被打）的世界回合；从没交过手是 INDEX_NONE（ER-6-11d d1-b） */
 	int32 LastEngagedTurn = INDEX_NONE;
 
+	/** 倒下（重伤）的世界回合；没倒下是 INDEX_NONE。满 `Combat.DownedDeathTurns` 回合直接死（ER-6-11d d1-e） */
+	int32 DownedTurn = INDEX_NONE;
+
 	/**
 	 * ⭐⭐ **重伤**（M7.3，用户定）—— ⚠️ 他倒下了，但**还活着**。
 	 *
@@ -751,6 +754,7 @@ struct FPerson
 		Ar << Person.WoundedTroops;   // ⭐ 伤兵池（2026-09-19 阶段 5）
 		Ar << Person.AttacksLeft;     // ⭐ 2026-09-27（ER-6-11d d1-b）—— 35 → 36
 		Ar << Person.LastEngagedTurn;
+		Ar << Person.DownedTurn;      // ⭐ 2026-09-27（ER-6-11d d1-e）—— 36 → 37
 		Ar << Person.bIncapacitated;
 		Ar << Person.MaxMovement;
 		Ar << Person.MovementLeft;

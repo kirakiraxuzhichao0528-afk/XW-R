@@ -1198,7 +1198,8 @@ public:
 	// ⭐ 同日（ER-6-11c d）：`FPerson` 加装备三槽与加值缓存，道具位置追加「穿在身上」—— 33 → 34。
 	// ⭐ 同日（ER-6-11d d1-a）：`FPerson::FounderWaitTurns`（每格 1 人后开国者等城址让出）—— 34 → 35。
 	// ⭐ 同日（ER-6-11d d1-b）：`FPerson::AttacksLeft` / `LastEngagedTurn`（攻击次数、交战状态）—— 35 → 36。
-	static constexpr int32 SaveStateVersion = 36;
+	// ⭐ 同日（ER-6-11d d1-e）：`FPerson::DownedTurn`（倒下满 5 回合直接死）—— 36 → 37。
+	static constexpr int32 SaveStateVersion = 37;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

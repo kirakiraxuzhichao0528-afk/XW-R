@@ -163,6 +163,7 @@ namespace
 		V.Field(TEXT("WoundedDecayPerTurn"), P.WoundedDecayPerTurn);
 		V.Field(TEXT("DisengageTurns"), P.DisengageTurns);
 		V.Field(TEXT("AttacksPerTurn"), P.AttacksPerTurn);
+		V.Field(TEXT("DownedDeathTurns"), P.DownedDeathTurns);
 		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
 		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);
 		V.Field(TEXT("AttributeScaleRate"), P.AttributeScaleRate);
