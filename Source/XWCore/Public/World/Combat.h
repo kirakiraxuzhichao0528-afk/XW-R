@@ -171,6 +171,29 @@ struct FCombatTurnReport
 };
 
 
+/** 一次攻击的结果（ER-6-11d d1） */
+enum class EAttackResult : uint8
+{
+	Ok = 0,
+	NoAttacker,
+	NotOnMap,          // 攻方要站在地图上（城里的人不出手；城防见 d3）
+	Incapacitated,     // 攻方倒下了
+	NoAttacksLeft,     // 本回合攻击次数用完
+	NoTarget,          // 目标格上没有站着的人（倒下的人不能再打，要杀走处决）
+	NotHostile,        // 是友方
+	OutOfRange,        // 超出射程（地图格距）
+	CliffBlocked,      // 近战（射程 1）打不到断崖上下（高度差 ≥ 2 层）
+
+	Num
+};
+
+struct FAttackReport
+{
+	FPersonHandle Target;
+	float Damage = 0.0f;
+	bool bDowned = false;
+};
+
 namespace XWCombat
 {
 	// --- ⭐ 血量 ---------------------------------------------------------
@@ -223,6 +246,19 @@ namespace XWCombat
 	 * 🔗 L6 外交上线后这个函数就该删掉，⭐ 改成「和我交战的才打」。
 	 */
 	XWCORE_API bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person);
+
+	// --- 交战模型（ER-6-11d d1，规格 07）------------------------------------
+
+	/** 两个人是不是敌对：同文明，或都没文明但信同一位神 → 友方；其余一律敌对（没有外交） */
+	XWCORE_API bool AreHostile(const FPerson& A, const FPerson& B);
+
+	/** 攻方打目标格上站着的那个人：单向结算一次，防守方不反击；打倒只是重伤（处决 / 救助另说） */
+	XWCORE_API EAttackResult Attack(FXWWorld& World, FPersonHandle Attacker, int32 TargetTile, FAttackReport* OutReport = nullptr);
+
+	XWCORE_API const TCHAR* GetAttackResultName(EAttackResult Result);
+
+	/** 每回合：交战状态下伤兵池衰减；连续 `DisengageTurns` 回合没交手算脱战，不再衰减 */
+	XWCORE_API void TickEngagement(FXWWorld& World);
 
 	// --- ⭐⭐ 演算器本体 -------------------------------------------------
 

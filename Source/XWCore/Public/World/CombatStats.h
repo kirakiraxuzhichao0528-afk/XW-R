@@ -278,7 +278,13 @@ struct FCombatParams
 	 *    （治疗术式在阶段 7），⭐ 所以它现在唯一的效果是：
 	 *    **这场仗拖得越久，打完能带回城恢复的越少** —— 速战速决更划算。
 	 */
-	float WoundedDecayPerRound;
+	float WoundedDecayPerTurn;
+
+	/** 连续几个世界回合没交手（没打人也没被打）算脱战；脱战后伤兵池不再衰减（ER-6-11d d1-b） */
+	int32 DisengageTurns;
+
+	/** 每人每回合能攻击几次（术式可以再加；ER-6-11d d1-b） */
+	int32 AttacksPerTurn;
 
 	// ⚠️ 2026-09-26：`CityRecoveryRate` 删除 —— 伤兵池回城一回合回满；阵亡那份由密修所征兵（`FBuildingDef::DivinityRecoveryBonus`）
 

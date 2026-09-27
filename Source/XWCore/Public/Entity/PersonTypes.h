@@ -611,6 +611,12 @@ struct FPerson
 	 */
 	float WoundedTroops = 0.0f;
 
+	/** 本回合还能攻击几次（每回合开始重置成 `Combat.AttacksPerTurn`，术式可以再加；ER-6-11d d1-b） */
+	int32 AttacksLeft = 0;
+
+	/** 最后一次交手（打人或被打）的世界回合；从没交过手是 INDEX_NONE（ER-6-11d d1-b） */
+	int32 LastEngagedTurn = INDEX_NONE;
+
 	/**
 	 * ⭐⭐ **重伤**（M7.3，用户定）—— ⚠️ 他倒下了，但**还活着**。
 	 *
@@ -743,6 +749,8 @@ struct FPerson
 		XWArchive::SerializeSorted(Ar, Person.PassedTrials);
 		Ar << Person.bMythicFormActive;
 		Ar << Person.WoundedTroops;   // ⭐ 伤兵池（2026-09-19 阶段 5）
+		Ar << Person.AttacksLeft;     // ⭐ 2026-09-27（ER-6-11d d1-b）—— 35 → 36
+		Ar << Person.LastEngagedTurn;
 		Ar << Person.bIncapacitated;
 		Ar << Person.MaxMovement;
 		Ar << Person.MovementLeft;

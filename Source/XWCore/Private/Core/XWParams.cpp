@@ -162,7 +162,9 @@ namespace
 		V.Field(TEXT("RogueDefenseMultiplier"), P.RogueDefenseMultiplier);
 		V.Field(TEXT("TileStackLimit"), P.TileStackLimit);
 		V.Field(TEXT("WoundedRatio"), P.WoundedRatio);
-		V.Field(TEXT("WoundedDecayPerRound"), P.WoundedDecayPerRound);
+		V.Field(TEXT("WoundedDecayPerTurn"), P.WoundedDecayPerTurn);
+		V.Field(TEXT("DisengageTurns"), P.DisengageTurns);
+		V.Field(TEXT("AttacksPerTurn"), P.AttacksPerTurn);
 		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
 		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);
 		V.Field(TEXT("AttributeScaleRate"), P.AttributeScaleRate);

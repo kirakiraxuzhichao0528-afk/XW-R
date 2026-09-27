@@ -460,7 +460,7 @@ FBattleResult Resolve(FXWWorld& World,
 		//
 		//   ⚠️ 对**两边的所有参战者**都算 —— 倒下的人也一样烂。
 		{
-			const float Decay = FMath::Clamp(Params.WoundedDecayPerRound, 0.0f, 1.0f);
+			const float Decay = FMath::Clamp(Params.WoundedDecayPerTurn, 0.0f, 1.0f);
 
 			auto DecayTeam = [&World, Decay](const TArray<FPersonHandle>& Team)
 			{

@@ -3,6 +3,7 @@
 #include "World/Combat.h"
 
 // ⭐⭐ 演算器本体（阶段 3）—— 下面的 `ResolveBattleBetween` 只是适配器
+#include "World/Equipping.h"
 #include "World/Battle.h"
 #include "World/BattleFormation.h"
 
@@ -494,6 +495,9 @@ void TickRogueRampage(FXWWorld& World)
 				{
 					++World.LastCombatReport.DownedCount;
 				}
+				// 打人和被打都算交手（ER-6-11d d1-b 交战状态）
+				Victim->LastEngagedTurn = World.GetCurrentTurn();
+				if (FPerson* RogueMut = World.GetEntities().FindPerson(RogueHandle)) { RogueMut->LastEngagedTurn = World.GetCurrentTurn(); }
 
 				bStruck = true;
 			}
@@ -516,6 +520,98 @@ void TickRogueRampage(FXWWorld& World)
 }
 
 
+bool AreHostile(const FPerson& A, const FPerson& B)
+{
+	if (A.Civilization.IsSet() || B.Civilization.IsSet()) { return A.Civilization != B.Civilization; }
+	return !(A.BelievedGod.IsSet() && A.BelievedGod == B.BelievedGod);
+}
+
+const TCHAR* GetAttackResultName(EAttackResult Result)
+{
+	switch (Result)
+	{
+	case EAttackResult::Ok:            return TEXT("打中了");
+	case EAttackResult::NoAttacker:    return TEXT("没有这个人");
+	case EAttackResult::NotOnMap:      return TEXT("攻方要站在地图上");
+	case EAttackResult::Incapacitated: return TEXT("攻方倒下了");
+	case EAttackResult::NoAttacksLeft: return TEXT("本回合攻击次数用完了");
+	case EAttackResult::NoTarget:      return TEXT("那一格没有站着的人（倒下的人要走处决）");
+	case EAttackResult::NotHostile:    return TEXT("是友方");
+	case EAttackResult::OutOfRange:    return TEXT("超出射程");
+	case EAttackResult::CliffBlocked:  return TEXT("近战打不到断崖上下（高度差两层以上）");
+	default:                           return TEXT("未知原因");
+	}
+}
+
+EAttackResult Attack(FXWWorld& World, FPersonHandle AttackerHandle, int32 TargetTile, FAttackReport* OutReport)
+{
+	if (OutReport) { *OutReport = FAttackReport(); }
+	const FPerson* Attacker = World.GetEntities().FindPerson(AttackerHandle);
+	if (!Attacker) { return EAttackResult::NoAttacker; }
+	if (!Attacker->IsOnMap()) { return EAttackResult::NotOnMap; }
+	if (!Attacker->IsStanding()) { return EAttackResult::Incapacitated; }
+	if (Attacker->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
+	if (!World.GetGrid().IsValidIndex(TargetTile)) { return EAttackResult::NoTarget; }
+
+	// 目标：那一格上站着的人（每格 1 人；倒下的不算，要杀走处决）
+	FPersonHandle TargetHandle;
+	for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(TargetTile))
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (H != AttackerHandle && P && P->IsStanding()) { TargetHandle = H; break; }
+	}
+	const FPerson* Target = World.GetEntities().FindPerson(TargetHandle);
+	if (!Target) { return EAttackResult::NoTarget; }
+	if (!AreHostile(*Attacker, *Target)) { return EAttackResult::NotHostile; }
+
+	// 射程 = 地图格距；近战遵守断崖（用户 2026-09-27 定乙：差两层以上打不到，远程不管高度）
+	const int32 Range = XWEquip::GetWeaponRange(World, AttackerHandle);
+	const int32 Distance = World.GetGrid().GetDistance(Attacker->TileIndex, TargetTile);
+	if (Distance > Range) { return EAttackResult::OutOfRange; }
+	if (Range <= 1)
+	{
+		const int32 TierA = World.GetMap().GetTerrace(Attacker->TileIndex).Tier;
+		const int32 TierB = World.GetMap().GetTerrace(TargetTile).Tier;
+		if (FMath::Abs(TierA - TierB) >= 2) { return EAttackResult::CliffBlocked; }
+	}
+
+	// 结算一次：普攻（主动 / 被动术式等 d2），防守方不反击（规格 07）
+	const FCombatParams& Params = World.CombatParams;
+	const FCombatStats Mine = GetStatsFor(*Attacker, Params);
+	const FCombatStats Theirs = GetStatsFor(*Target, Params);
+	const float Damage = ComputeAttackDamage(Mine, Theirs, Params, RollBaseDamage(World));
+
+	FPerson* Victim = World.GetEntities().FindPerson(TargetHandle);
+	const bool bDowned = ApplyDamage(*Victim, Damage, Params);   // 打倒只是重伤，处决 / 救助另说（用户定）
+	if (bDowned) { ++World.LastCombatReport.DownedCount; }
+
+	const int32 Turn = World.GetCurrentTurn();
+	Victim->LastEngagedTurn = Turn;
+	FPerson* Me = World.GetEntities().FindPerson(AttackerHandle);
+	Me->LastEngagedTurn = Turn;
+	Me->MovementLeft = 0.0f;   // 攻击后剩余移动力清零（文明6）
+	--Me->AttacksLeft;
+
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s"), *Me->Name, *Victim->Name, Distance, Damage,
+		bDowned ? TEXT("，打倒了") : TEXT(""));
+	if (OutReport) { OutReport->Target = TargetHandle; OutReport->Damage = Damage; OutReport->bDowned = bDowned; }
+	return EAttackResult::Ok;
+}
+
+void TickEngagement(FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	const float Decay = FMath::Clamp(World.CombatParams.WoundedDecayPerTurn, 0.0f, 1.0f);
+	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
+	World.GetEntities().ForEachPersonMutable([Turn, Decay, Window](FPersonHandle, FPerson& Person)
+	{
+		// 交手的那回合起算，连续 Window 回合没交手 = 脱战，脱战后不再掉（用户定）
+		if (Person.WoundedTroops <= 0.0f || Person.LastEngagedTurn == INDEX_NONE) { return; }
+		if (Turn - Person.LastEngagedTurn >= Window) { return; }
+		Person.WoundedTroops *= Decay;
+	});
+}
+
 void TickCombat(FXWWorld& World)
 {
 	World.LastCombatReport.Reset();
@@ -530,6 +626,7 @@ void TickCombat(FXWWorld& World)
 	TickRecovery(World);
 	// ⚠️⚠️ **没有开战决策** —— ⭐⭐ 一场仗都不会打（🔗 H-53）。
 	TickRogueRampage(World);
+	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 }
 
 } // namespace XWCombat

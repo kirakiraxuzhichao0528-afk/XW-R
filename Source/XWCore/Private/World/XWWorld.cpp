@@ -2532,6 +2532,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 		[this, &FlatlandDashCivs](FPersonHandle, FPerson& Person)
 		{
 			Person.MovementLeft = Person.MaxMovement;
+			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
 
 			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
 			const FTile& Tile = GetMap().GetTile(Person.TileIndex);
