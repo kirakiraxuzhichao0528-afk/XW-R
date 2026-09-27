@@ -7,6 +7,7 @@
 #include "Core/XWData.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
+#include "World/EquipmentTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
 #include "MapGen/MapGenerator.h"
@@ -565,6 +566,38 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	}
 	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] 自带术式表 %d 条，显示 %d 条"), All.Num(), Shown);
 }
+
+/** XW.Equip.List [槽] —— 看装备表读进来的样子（ER-6-11c） */
+static void ListEquipment(const TArray<FString>& Args)
+{
+	int32 Shown = 0;
+	for (const FEquipmentDef& D : XWEquipment::GetAll())
+	{
+		if (Args.Num() > 0 && Args[0] != GetEquipSlotName(D.Slot)) { continue; }
+		++Shown;
+		FString Bonus;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (D.Bonus[A] != 0.0f) { Bonus += FString::Printf(TEXT("%s %.1f "), GetAttributeName((EAttribute)A), D.Bonus[A]); }
+		}
+		const FString Shape = D.Slot == EEquipSlot::MainHand
+			? FString::Printf(TEXT("%s手 · %s · 射程 %d · 防具最多 %d 档"), D.bTwoHanded ? TEXT("双") : TEXT("单"), GetSkillWeaponName(D.Weapon), D.Range, D.MaxArmorTier)
+			: (D.Slot == EEquipSlot::Armor ? FString::Printf(TEXT("第 %d 档"), D.ArmorTier) : FString());
+		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s（%s）｜%s｜%s｜料 安抚物 %d · 战略 %d · 奇珍 %d · 金 %.0f"),
+			GetEquipSlotName(D.Slot), *D.Name, *D.Id.ToString(), *Shape, *Bonus, D.Appeasements, D.StrategicUnits, D.LuxuryUnits, D.GoldCost);
+	}
+	for (const FEquipmentSetDef& S : XWEquipment::GetSets())
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] 套 %s ← %s｜倾向 %s %+.0f%%｜区间 ±%.0f%%"), *S.Name, *S.Improvement.ToString(),
+			S.BiasAttribute == EAttribute::Num ? TEXT("无") : GetAttributeName(S.BiasAttribute), S.BiasPercent, S.SpreadPercent);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] 装备表 %d 件，显示 %d 件；套 %d 种"), XWEquipment::GetAll().Num(), Shown, XWEquipment::GetSets().Num());
+}
+
+static FAutoConsoleCommand GXWListEquipment(
+	TEXT("XW.Equip.List"),
+	TEXT("列装备表（Equipment.csv）与七套（EquipmentSets.csv）。用法：XW.Equip.List [主手 | 副手 | 防具]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&ListEquipment));
 
 static FAutoConsoleCommand GXWListSignatureSkills(
 	TEXT("XW.Skill.List"),

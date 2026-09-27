@@ -2,6 +2,7 @@
 
 #include "World/Items.h"
 
+#include "World/EquipmentTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
 #include "Entity/DistrictRegistry.h"
@@ -387,6 +388,20 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 
 	const FItemDef* Def = FindDef(Item->DefId);
 	const FString Name = Def ? Def->DisplayName : Item->DefId.ToString();
+
+	// 装备（ER-6-11c）：「织造手斧（普通·越级 1）力 1.4 耐 1.1」
+	if (Def && Def->Category == GetEquipmentCategory())
+	{
+		const FEquipmentSetDef* Set = XWEquipment::FindSet(Item->EquipmentSet);
+		FString Out = FString::Printf(TEXT("%s%s（%s%s）"), Set ? *Set->Name : TEXT(""), *Name,
+			GetAppeasementTierName((EAppeasementTier)Item->Tier),
+			Item->OvertierPieces > 0 ? *FString::Printf(TEXT("·越级 %d"), Item->OvertierPieces) : TEXT(""));
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (Item->EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item->EquipmentBonus[A]); }
+		}
+		return Out;
+	}
 
 	FString Result;
 

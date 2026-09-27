@@ -15,6 +15,10 @@
 #include "World/Governor.h"
 #include "World/Items.h"
 #include "World/Projects.h"
+#include "Core/XWData.h"
+#include "World/AppeasementRoll.h"
+#include "World/Crafting.h"
+#include "World/Equipping.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "World/SkillResearch.h"
@@ -121,6 +125,25 @@ namespace
 		return nullptr;
 	}
 
+	/** 资源：Id（Iron）或中文名（铁）都认 */
+	const FResourceDefinition* ParseResource(const FString& Arg)
+	{
+		for (const FResourceDefinition& R : XWResources::GetAll())
+		{
+			if (R.Name.ToString() == Arg || R.DisplayName == Arg) { return &R; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 没有资源「%s」"), *Arg);
+		return nullptr;
+	}
+
+	/** 首都库里的东西，序号就是 `XW.Vault` 列出来的 #N */
+	void VaultOf(const FXWWorld& World, FCivilizationHandle Civ, TArray<FItemHandle>& Out)
+	{
+		Out.Reset();
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Out); }
+	}
+
 	bool ParseDistrictType(const FString& Arg, EDistrictType& Out)
 	{
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
@@ -221,6 +244,13 @@ namespace
 			PointIds.Sort(FNameLexicalLess());
 			for (FName Id : PointIds) { Points += FString::Printf(TEXT("%s %.1f  "), *Id.ToString(), Civ->Points[Id]); }
 			XW_DEV_LOG(TEXT("  点数库：%s"), Points.IsEmpty() ? TEXT("空") : *Points);
+			FString Stock;
+			for (const FResourceDefinition& R : XWResources::GetAll())
+			{
+				const float N = Civ->GetStockpile(R.Name);
+				if (N > 0.0f) { Stock += FString::Printf(TEXT("%s %.0f  "), *R.DisplayName, N); }
+			}
+			XW_DEV_LOG(TEXT("  资源存量（战略 · 奇珍）：%s"), Stock.IsEmpty() ? TEXT("空") : *Stock);
 			XW_DEV_LOG(TEXT("  术式图纸 %d 张（按解开顺序）："), Civ->SkillBlueprints.Num());
 			for (int32 Index = 0; Index < Civ->SkillBlueprints.Num(); ++Index)
 			{
@@ -435,7 +465,7 @@ namespace
 	void ProjectStart(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Start <城> <项目 Id>（Sacrifice / HiddenOracle / SkillResearch）")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Start <城> <项目 Id>（Sacrifice / HiddenOracle / SkillResearch；打造用 XW.Craft）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FCityHandle City = ParseCity(World, Args, 0);
 		if (!City.IsSet()) { return; }
@@ -514,6 +544,130 @@ namespace
 			XWSkillSlots::Unequip(World, Person, Slot) ? TEXT("卸下了") : TEXT("本来就空（或槽号不对）"));
 	}
 
+	// --- XW.Vault / Craft / Equip / Unequip / Appeasement.Give / Stock.Add（ER-6-11c）---
+
+	void VaultShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle CivH = ParseCiv(World, Args, 0);
+		if (!CivH.IsSet()) { return; }
+		TArray<FItemHandle> Items;
+		VaultOf(World, CivH, Items);
+		XW_DEV_LOG(TEXT("%s 首都库 %d 件："), *World.GetEntities().FindCivilization(CivH)->Name, Items.Num());
+		for (int32 Index = 0; Index < Items.Num(); ++Index)
+		{
+			const FItemInstance* It = World.Items.Find(Items[Index]);
+			XW_DEV_LOG(TEXT("  #%d %s%s"), Index, *XWItems::Describe(World, Items[Index]),
+				It && It->StoredReason > 0.0f ? *FString::Printf(TEXT("｜理性 %.0f"), It->StoredReason) : TEXT(""));
+		}
+	}
+
+	void Craft(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 4)
+		{
+			XW_DEV_LOG(TEXT("用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]（安抚物写 XW.Vault 里的 #序号）"));
+			return;
+		}
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		const FCity* CityData = World.GetCities().Find(City);
+		const FResourceDefinition* Lux = ParseResource(Args[2]);
+		if (!CityData || !Lux) { return; }
+
+		TArray<FItemHandle> Vault;
+		VaultOf(World, CityData->Civilization, Vault);
+		FCraftOrder Order;
+		Order.Equipment = FName(*Args[1]);
+		Order.Luxury = Lux->Name;
+		for (int32 i = 3; i < Args.Num(); ++i)
+		{
+			if (Args[i].StartsWith(TEXT("#")))
+			{
+				const int32 N = FCString::Atoi(*Args[i].Mid(1));
+				if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("⚠️ 首都库没有 %s（用 XW.Vault 看序号）"), *Args[i]); return; }
+				Order.Appeasements.Add(Vault[N]);
+			}
+			else if (const FResourceDefinition* S = ParseResource(Args[i])) { Order.Strategics.Add(S->Name); }
+			else { return; }
+		}
+		const EProjectResult Result = XWProject::Start(World, City, TEXT("Craft"), &Order);
+		if (Result == EProjectResult::Ok)
+		{
+			XW_DEV_LOG(TEXT("挂打造「%s」：可以，成功率 %.1f%%，结算扣 %.0f 金"), *Args[1],
+				XWCrafting::GetSuccessChance(World, CityData->Projects.Last().District, Order) * 100.0f, XWCrafting::GetGoldCost(Order.Equipment));
+			return;
+		}
+		// 单子不对时说清是哪一条
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(City, Districts);
+		FDistrictHandle Camp;
+		for (FDistrictHandle H : Districts) { if (XWCrafting::GetBaseTier(World, H) != INDEX_NONE) { Camp = H; } }
+		XW_DEV_LOG(TEXT("挂打造「%s」：%s%s"), *Args[1], XWProject::GetResultName(Result),
+			Result == EProjectResult::BadCraftOrder ? *FString::Printf(TEXT("——%s"), XWCrafting::GetCheckName(XWCrafting::Check(World, City, Camp, Order))) : TEXT(""));
+	}
+
+	void EquipCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Equip <人> <#装备>（序号看 XW.Vault）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { return; }
+		TArray<FItemHandle> Vault;
+		VaultOf(World, P->Civilization, Vault);
+		const int32 N = Args[1].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[1].Mid(1)) : INDEX_NONE;
+		if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("⚠️ 首都库没有 %s（用 XW.Vault 看序号）"), *Args[1]); return; }
+		const FString Name = XWItems::Describe(World, Vault[N]);
+		XW_DEV_LOG(TEXT("「%s」穿「%s」：%s"), *P->Name, *Name, XWEquip::GetResultName(XWEquip::Equip(World, Who, Vault[N])));
+	}
+
+	void UnequipCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Unequip <人> <主手 | 副手 | 防具>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		EEquipSlot Slot;
+		if (!Who.IsSet()) { return; }
+		if (!XWData::FindEnumByName(Args[1], &GetEquipSlotName, Slot)) { XW_DEV_LOG(TEXT("⚠️ 槽要写 主手 / 副手 / 防具")); return; }
+		XW_DEV_LOG(TEXT("「%s」脱%s：%s"), *Args[0], *Args[1], XWEquip::GetResultName(XWEquip::Unequip(World, Who, Slot)));
+	}
+
+	void AppeasementGive(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Appeasement.Give <品级：普通 | 优秀 | …> [文明]（进首都库，理性从犹格池划走）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		EAppeasementTier Tier;
+		if (!XWData::FindEnumByName(Args[0], &GetAppeasementTierName, Tier)) { XW_DEV_LOG(TEXT("⚠️ 品级要写 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话")); return; }
+		const FCivilizationHandle CivH = ParseCiv(World, Args, 1);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
+		if (!Capital.IsSet()) { XW_DEV_LOG(TEXT("⚠️ 这个文明没有首都")); return; }
+		FName Source;
+		for (const FResourceDefinition& R : XWResources::GetAll()) { if (R.Class == EResourceClass::Appeasement) { Source = R.Name; break; } }
+		FItemInstance Item = XWAppeasement::MakeAtTier(Source, Tier);
+		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
+		const FItemHandle H = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+		XW_DEV_LOG(TEXT("首都库多了一件「%s」"), *XWItems::Describe(World, H));
+	}
+
+	void StockAdd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Stock.Add <资源> <份> [文明]（战略资源或奇珍）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FResourceDefinition* R = ParseResource(Args[0]);
+		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
+		if (!R || !Civ) { return; }
+		Civ->ResourceStockpile.FindOrAdd(R->Name) += FCString::Atof(*Args[1]);
+		XW_DEV_LOG(TEXT("%s %s 存量 %.0f"), *Civ->Name, *R->DisplayName, Civ->GetStockpile(R->Name));
+	}
+
 	// --- XW.Specialist -----------------------------------------------------------
 
 	void Specialist(const TArray<FString>& Args)
@@ -585,12 +739,24 @@ namespace
 			if (!P || P->Civilization != CivHandle) { continue; }
 			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(People[Index]));
 			const FNeutralSkillDef* Slot1 = XWNeutralSkills::Find(P->SkillSlots[0]);
-			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜力 %.1f 耐 %.1f 智 %.1f 敏 %.1f｜槽 1 %s"), Index, *P->Name,
+			FString Attrs;
+			for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+			{
+				const float Base = P->Attributes.Get((EAttribute)A), Gear = P->EquipBonus[A];
+				Attrs += Gear != 0.0f ? FString::Printf(TEXT("%s %.1f%+.1f "), GetAttributeName((EAttribute)A), Base, Gear)
+					: FString::Printf(TEXT("%s %.1f "), GetAttributeName((EAttribute)A), Base);
+			}
+			FString Gear;
+			for (int32 S = 0; S < FPerson::EquipSlotCount; ++S)
+			{
+				Gear += FString::Printf(TEXT("%s %s "), GetEquipSlotName((EEquipSlot)S),
+					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("空"));
+			}
+			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜%s｜射程 %d｜%s｜槽 1 %s"), Index, *P->Name,
 				P->IsOnMap() ? *FString::Printf(TEXT("地图第 %d 格"), P->TileIndex)
 					: *FString::Printf(TEXT("城里（%s）"), Home ? *Home->Name : TEXT("?")),
 				P->GetHeldDivinity(), P->WoundedTroops, P->IsIncapacitated() ? TEXT("（重伤）") : TEXT(""),
-				P->Attributes.Get(EAttribute::Strength), P->Attributes.Get(EAttribute::Endurance),
-				P->Attributes.Get(EAttribute::Intelligence), P->Attributes.Get(EAttribute::Agility),
+				*Attrs, XWEquip::GetWeaponRange(World, People[Index]), *Gear,
 				Slot1 ? *Slot1->Name : (P->SkillSlots[0].IsNone() ? TEXT("空") : *P->SkillSlots[0].ToString()));
 		}
 	}
@@ -912,6 +1078,12 @@ namespace
 	XW_DEV_COMMAND(GXWDevSkillFirst, "XW.Skill.First", "指定先解开哪张图纸。用法：XW.Skill.First <术式> [文明]", SkillFirst)
 	XW_DEV_COMMAND(GXWDevSkillEquip, "XW.Skill.Equip", "给人装术式。用法：XW.Skill.Equip <人> <术式> [槽=1]", SkillEquip)
 	XW_DEV_COMMAND(GXWDevSkillUnequip, "XW.Skill.Unequip", "卸人的术式。用法：XW.Skill.Unequip <人> [槽=1]", SkillUnequip)
+	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
+	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
+	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
+	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)
+	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "往首都库塞一件安抚物。用法：XW.Appeasement.Give <品级> [文明]", AppeasementGive)
+	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "加资源存量。用法：XW.Stock.Add <资源> <份> [文明]", StockAdd)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "列一个文明的人（序号、位置、神性、四维）。用法：XW.Person.List [文明]", PersonList)
