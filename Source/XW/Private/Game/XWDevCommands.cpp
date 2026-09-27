@@ -668,6 +668,85 @@ namespace
 		XW_DEV_LOG(TEXT("%s %s 存量 %.0f"), *Civ->Name, *R->DisplayName, Civ->GetStockpile(R->Name));
 	}
 
+	// --- XW.Attack / Attack.Targets / Execute / Rescue（ER-6-11d d1-f）--------------
+
+	void AttackCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Attack <人> <格>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		FAttackReport Report;
+		const EAttackResult Result = XWCombat::Attack(World, Who, FCString::Atoi(*Args[1]), &Report);
+		const FPerson* Target = World.GetEntities().FindPerson(Report.Target);
+		XW_DEV_LOG(TEXT("「%s」打第 %s 格：%s%s"), *Args[0], *Args[1], XWCombat::GetAttackResultName(Result),
+			Result == EAttackResult::Ok && Target ? *FString::Printf(TEXT("——「%s」挨了 %.1f，剩神性 %.1f%s"), *Target->Name, Report.Damage,
+				Target->GetHeldDivinity(), Report.bDowned ? TEXT("，打倒了") : TEXT("")) : TEXT(""));
+		Mode->RefreshViewForDev();
+	}
+
+	void AttackTargets(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Attack.Targets <人>（列射程内外的敌人）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPerson* Me = World.GetEntities().FindPerson(Who);
+		if (!Me) { return; }
+		if (!Me->IsOnMap()) { XW_DEV_LOG(TEXT("「%s」不在地图上（城里的人不出手）"), *Me->Name); return; }
+		const int32 Range = XWEquip::GetWeaponRange(World, Who);
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<int32> Disk;
+		Grid.GetSpiral(Me->TileIndex, Range + 3, Disk);
+		XW_DEV_LOG(TEXT("「%s」在第 %d 格，射程 %d，本回合攻击 %d 次："), *Me->Name, Me->TileIndex, Range, Me->AttacksLeft);
+		int32 Shown = 0;
+		for (int32 T : Disk)
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || H == Who || !XWCombat::AreHostile(*Me, *P)) { continue; }
+				const int32 D = Grid.GetDistance(Me->TileIndex, T);
+				const TCHAR* Why = !P->IsStanding() ? TEXT("倒下了（同一格才能处决）")
+					: D > Range ? TEXT("超出射程")
+					: (Range <= 1 && FMath::Abs(World.GetMap().GetTerrace(T).Tier - World.GetMap().GetTerrace(Me->TileIndex).Tier) >= 2) ? TEXT("断崖，近战打不到")
+					: TEXT("能打");
+				XW_DEV_LOG(TEXT("  第 %d 格「%s」距离 %d：%s"), T, *P->Name, D, Why);
+				++Shown;
+			}
+		}
+		if (Shown == 0) { XW_DEV_LOG(TEXT("  附近没有敌人")); }
+	}
+
+	void ExecuteCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Execute <人> <倒下的人>（要站在同一格）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPersonHandle Fallen = ParsePerson(World, Args, 1);
+		if (!Who.IsSet() || !Fallen.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("「%s」处决「%s」：%s"), *Args[0], *Args[1], XWCombat::GetFallenActionResultName(XWCombat::ExecuteFallen(World, Who, Fallen)));
+		Mode->RefreshViewForDev();
+	}
+
+	void RescueCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Rescue <人> <倒下的人>（要站在同一格）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPersonHandle Fallen = ParsePerson(World, Args, 1);
+		if (!Who.IsSet() || !Fallen.IsSet()) { return; }
+		FCityHandle To;
+		const EFallenActionResult Result = XWCombat::RescueFallen(World, Who, Fallen, &To);
+		const FCity* City = World.GetCities().Find(To);
+		XW_DEV_LOG(TEXT("「%s」救「%s」：%s%s"), *Args[0], *Args[1], XWCombat::GetFallenActionResultName(Result),
+			City ? *FString::Printf(TEXT("——送回「%s」"), *City->Name) : TEXT(""));
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.Specialist -----------------------------------------------------------
 
 	void Specialist(const TArray<FString>& Args)
@@ -752,11 +831,23 @@ namespace
 				Gear += FString::Printf(TEXT("%s %s "), GetEquipSlotName((EEquipSlot)S),
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("空"));
 			}
-			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜%s｜射程 %d｜%s｜槽 1 %s"), Index, *P->Name,
+			const int32 Turn = World.GetCurrentTurn();
+			FString Fight = FString::Printf(TEXT("攻击 %d 次"), P->AttacksLeft);
+			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
+			{
+				const int32 Left = World.CombatParams.DownedDeathTurns - (Turn - P->DownedTurn);
+				Fight += Left > 0 ? FString::Printf(TEXT("｜倒下第 %d 回合，还能撑 %d 回合"), Turn - P->DownedTurn, Left)
+					: FString::Printf(TEXT("｜倒下第 %d 回合，这回合结束就死"), Turn - P->DownedTurn);
+			}
+			else if (P->IsOnMap() && P->LastEngagedTurn != INDEX_NONE && Turn - P->LastEngagedTurn < World.CombatParams.DisengageTurns)
+			{
+				Fight += FString::Printf(TEXT("｜交战中（最后交手第 %d 回合）"), P->LastEngagedTurn);
+			}
+			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜%s｜射程 %d｜%s｜%s｜槽 1 %s"), Index, *P->Name,
 				P->IsOnMap() ? *FString::Printf(TEXT("地图第 %d 格"), P->TileIndex)
 					: *FString::Printf(TEXT("城里（%s）"), Home ? *Home->Name : TEXT("?")),
 				P->GetHeldDivinity(), P->WoundedTroops, P->IsIncapacitated() ? TEXT("（重伤）") : TEXT(""),
-				*Attrs, XWEquip::GetWeaponRange(World, People[Index]), *Gear,
+				*Attrs, XWEquip::GetWeaponRange(World, People[Index]), *Gear, *Fight,
 				Slot1 ? *Slot1->Name : (P->SkillSlots[0].IsNone() ? TEXT("空") : *P->SkillSlots[0].ToString()));
 		}
 	}
@@ -1078,6 +1169,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevSkillFirst, "XW.Skill.First", "指定先解开哪张图纸。用法：XW.Skill.First <术式> [文明]", SkillFirst)
 	XW_DEV_COMMAND(GXWDevSkillEquip, "XW.Skill.Equip", "给人装术式。用法：XW.Skill.Equip <人> <术式> [槽=1]", SkillEquip)
 	XW_DEV_COMMAND(GXWDevSkillUnequip, "XW.Skill.Unequip", "卸人的术式。用法：XW.Skill.Unequip <人> [槽=1]", SkillUnequip)
+	XW_DEV_COMMAND(GXWDevAttack, "XW.Attack", "攻击一格上站着的敌人。用法：XW.Attack <人> <格>", AttackCmd)
+	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "列这个人附近的敌人、能不能打。用法：XW.Attack.Targets <人>", AttackTargets)
+	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "处决同一格上倒下的敌人。用法：XW.Execute <人> <倒下的人>", ExecuteCmd)
+	XW_DEV_COMMAND(GXWDevRescue, "XW.Rescue", "把同一格上倒下的自己人救回最近的城。用法：XW.Rescue <人> <倒下的人>", RescueCmd)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
