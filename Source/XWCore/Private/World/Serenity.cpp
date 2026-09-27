@@ -5,7 +5,6 @@
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
-#include "World/DivinityTypes.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "World/ImprovementTypes.h"
@@ -191,8 +190,7 @@ int32 TickSerenityRogues(FXWWorld& World)
 			FPerson* Person = World.GetEntities().FindPerson(Citizen);
 			if (!Person || Person->bRogue) { continue; }
 
-			// ⭐ 走统一入口 —— ⚠️ 它**不清空体内神性**，失控是可逆的
-			XWDivinity::GoRogue(*Person);
+			Person->bRogue = true;
 			++Count;
 			break;   // ⭐ 一座城一回合最多一个
 		}

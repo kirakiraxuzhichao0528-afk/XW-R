@@ -240,8 +240,6 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 				MaxHeld = FMath::Max(MaxHeld, Person.GetHeldDivinity());
 			}
 
-			if (Person.bRogue) { return; }   // ⭐ 失控者不再是容器
-
 			// ⚠️⚠️ **2026-09-19 阶段 1 改**：上限不再只是 `ReasonCapacity`，
 			//    ⭐ 而是**阶梯与容量取小**（`GetDivinityCeiling()`）——
 			//       「不晋升神性也没法再持有」（用户定）。

@@ -2,7 +2,6 @@
 
 #include "World/DivinityFlow.h"
 
-#include "World/DivinityLeak.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -66,61 +65,6 @@ float TakeScatteredAt(FXWWorld& World, int32 TileIndex, float Amount)
 	return Taken;
 }
 
-float TickScatteredAbsorption(FXWWorld& World)
-{
-	if (World.ScatteredDivinity.Num() == 0) { return 0.0f; }
-
-	// ⚠️ 先拷一份格子清单 —— ⭐ 吸收会改这张表
-	TArray<int32> Tiles;
-	World.ScatteredDivinity.GetKeys(Tiles);
-	Tiles.Sort();   // ⚠️ TMap 的顺序不定 —— ⭐ 排一下才可复现
-
-	float TotalAbsorbed = 0.0f;
-
-	for (int32 TileIndex : Tiles)
-	{
-		const float Available = GetScatteredAt(World, TileIndex);
-		if (Available <= 0.0f) { continue; }
-
-		// ⚠️ 拷一份站位名单 —— ⭐ 吸收可能让人失控、可能改动实体
-		TArray<FPersonHandle> Standing(World.GetOccupancy().GetPeopleAt(TileIndex));
-		if (Standing.Num() == 0) { continue; }
-
-		for (FPersonHandle Handle : Standing)
-		{
-			const float Left = GetScatteredAt(World, TileIndex);
-			if (Left <= 0.0f) { break; }
-
-			const FPerson* Person = World.GetEntities().FindPerson(Handle);
-			if (!Person) { continue; }
-
-			// ⚠️ 神的化身不吸 —— ⭐ 它本来就是神性做的
-			if (Person->IsAvatar()) { continue; }
-
-			const float Bite = FMath::Min(Left,
-				World.ScatteredDivinityParams.AbsorbPerTurn);
-
-			// ⭐ 先从地上取走，再喂给人 —— ⚠️ 反过来的话，
-			//    吸收失败时地上那份已经没了，⭐ 而那是凭空消失。
-			const float Taken = TakeScatteredAt(World, TileIndex, Bite);
-			if (Taken <= 0.0f) { break; }
-
-			// ⭐⭐ 走世界层的封装 —— ⚠️ 它会判失控、会把接不住的那份泄出去。
-			//    ⭐ 于是「一位神死过的地方」真的会变成一片走过去就会疯的土地。
-			float Overflow = 0.0f;
-			World.AbsorbDivinityFor(Handle, Taken, Overflow);
-
-			TotalAbsorbed += Taken - Overflow;
-
-			// ⭐ 接不住的那部分**已经在 `AbsorbDivinityFor` 里变成一次外泄了**
-			//    （M6.8，用户指出）—— ⚠️ 这里不能再记，⭐ 记了就是记两次。
-		}
-	}
-
-	return TotalAbsorbed;
-}
-
-
 // ---------------------------------------------------------------------------
 // ⭐⭐ 陨落释放（M6.7-3）
 // ---------------------------------------------------------------------------
@@ -149,7 +93,7 @@ static int32 FindReleaseSite(const FGod& God, const FXWWorld& World)
 	return INDEX_NONE;
 }
 
-float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World, FPersonHandle Slayer)
+float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World)
 {
 	FGod* God = World.GetGods().Find(GodHandle);
 	if (!God) { return 0.0f; }
@@ -171,30 +115,9 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World, FPersonHandle Slayer)
 	const FCivilizationHandle Civ = God->PrimaryBeliever;
 	const FString GodName = God->Name;
 
-	// ⭐ 各 1/3（2026-09-01 用户定的占位比例）
-	const float Third = Total / 3.0f;
-
-	float ToScatter = Third;
-	float ToTreasury = Third;
-	float ToSlayer = Total - Third - Third;   // ⚠️ 用减法收尾，别让浮点吃掉零头
-
-	// --- ⭐ 弑神者那一份 ---
-	//
-	//   ⚠️⚠️ **没有弑神者就并入散落**（2026-09-05 用户定）——
-	//      ⭐ 自爆倒计时死的、被拦截在地球外的，都没有弑神者。
-	if (Slayer.IsSet() && World.GetEntities().FindPerson(Slayer))
-	{
-		float Overflow = 0.0f;
-		World.AbsorbDivinityFor(Slayer, ToSlayer, Overflow);
-
-		// ⭐ 弑神者接不住的那部分**已经变成一次外泄了**（M6.8）——
-		//    ⚠️ 神性砸在一个扛不住的人身上，本来就该炸在他同伴中间。
-	}
-	else
-	{
-		ToScatter += ToSlayer;
-		ToSlayer = 0.0f;
-	}
+	// ⭐ 1/3 进原文明国库，其余散在地上（原来给弑神者的 1/3 并入散落：神性不能灌给人）
+	float ToTreasury = Total / 3.0f;
+	float ToScatter = Total - ToTreasury;
 
 	// --- ⭐ 留在原文明的国库 ---
 	if (FCivilization* Civilization = World.GetEntities().FindCivilization(Civ))
@@ -213,8 +136,8 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World, FPersonHandle Slayer)
 
 	UE_LOG(LogTemp, Log,
 		TEXT("[XW] ⭐⭐ %s 陨落，释放神性 %.1f —— "
-			 "散落 %.1f｜留给原文明 %.1f｜弑神者 %.1f"),
-		*GodName, Total, ToScatter, ToTreasury, ToSlayer);
+			 "散落 %.1f｜留给原文明 %.1f"),
+		*GodName, Total, ToScatter, ToTreasury);
 
 	return Total;
 }

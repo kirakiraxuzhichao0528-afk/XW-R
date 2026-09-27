@@ -14,22 +14,10 @@ class FXWWorld;
  *
  * ⚠️ **神性不守恒，不记账**（决策 CB-2，2026-09-19；用户 2026-09-26 定整个删掉账本）。
  *    原来这里的「神性总账」—— 基线、审计、散逸 / 凝入序列 / 凭空产生三栏 —— 已删除。
- *    剩下的都是有玩法作用的：人死在野外神性散在原地、路过的人吸收；神陨落时神性散出；登神。
+ *    剩下的：人死在野外神性散在原地；神陨落时神性散出；登神时汲取附近散落的神性。
+ *    人身上的神性像兵力，只靠征兵回补，不能从地上吸、不能被灌（2026-09-27）。
  * ============================================================================
  */
-
-/** ⏳ 散落神性的可调参数 —— 全是占位数值 */
-struct FScatteredDivinityParams
-{
-	/**
-	 * ⭐ 站在上面的人每回合吸收多少（⏳ 占位）。
-	 *
-	 * ⚠️ 这个数决定了"神死过的地方"有多毒：
-	 *    ⭐ 太小就只是块背景板，⚠️ 太大则谁路过谁当场失控。
-	 */
-	float AbsorbPerTurn = 2.0f;
-};
-
 
 /** ⏳ 登临神位的可调参数（M6.7-4）—— 全是占位数值 */
 struct FApotheosisParams
@@ -91,16 +79,6 @@ namespace XWDivinityFlow
 	 */
 	XWCORE_API float TakeScatteredAt(FXWWorld& World, int32 TileIndex, float Amount);
 
-	/**
-	 * ⭐⭐ 一回合：让站在散落神性上的人吸收它。
-	 *
-	 * ⚠️ 走 `FXWWorld::AbsorbDivinityFor` —— ⭐ 承载不住的那部分会溢出、
-	 *    会把人推向失控，⭐ 全是现成的系统 B。
-	 *
-	 * @return 这一回合被吸走的总量
-	 */
-	XWCORE_API float TickScatteredAbsorption(FXWWorld& World);
-
 	// --- ⭐⭐ 陨落释放与登临神位（M6.7-3 / M6.7-4）------------------------
 
 	/**
@@ -108,16 +86,12 @@ namespace XWDivinityFlow
 	 *
 	 * > 「神死了神性不灭。」
 	 *
-	 * ⭐ 2026-09-01 用户定的占位比例：**各 1/3**
-	 *
 	 * ```
-	 * 1/3  散落在地图上        ⭐ 落在它化身站过的地方 / 信徒文明的首都
+	 * 2/3  散落在地图上        ⭐ 落在它化身站过的地方 / 信徒文明的首都
 	 * 1/3  留在原文明的国库
-	 * 1/3  ⭐ 弑神者获得
 	 * ```
 	 *
-	 * ⚠️⚠️ **没有弑神者时那 1/3 并入散落地图**（2026-09-05 用户定）——
-	 *    ⭐ 自爆倒计时死的、被拦截在地球外的，都没有弑神者。
+	 * 原先还有 1/3 给弑神者；神性像兵力、不能灌给人，那一份并入散落（2026-09-27）。
 	 *
 	 * ⚠️ 一位神只释放一次 —— ⭐ `bDivinityReleased` 挡住重复释放：
 	 *    没有这道闸，`ReapFallenGods` 每回合扫到它就再放一次，
@@ -125,8 +99,7 @@ namespace XWDivinityFlow
 	 *
 	 * @return 释放了多少
 	 */
-	XWCORE_API float ReleaseOnFall(FGodHandle God, FXWWorld& World,
-		FPersonHandle Slayer = FPersonHandle());
+	XWCORE_API float ReleaseOnFall(FGodHandle God, FXWWorld& World);
 
 	/** ⚠️ 登临神位为什么没成 —— ⭐ 一个 false 说明不了任何事 */
 	enum class EApotheosisResult : uint8

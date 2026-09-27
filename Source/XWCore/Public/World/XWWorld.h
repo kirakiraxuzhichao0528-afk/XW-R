@@ -17,7 +17,6 @@
 #include "World/CityBorders.h"
 #include "World/CityGrowth.h"
 #include "World/CityYields.h"
-#include "World/DivinityLeak.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
@@ -102,53 +101,6 @@ struct FResearchTurnReport
 		GovernmentChanged.Reset();
 		CardsSlotted = 0;
 	}
-};
-
-/**
- * 一回合里神性外泄的总账。
- *
- * 存在的理由是**可观测性**：连锁是这个系统最难调、也最容易悄悄失效的部分。
- * 没有这份报告，"这回合到底有没有连锁"只能靠翻每个人的状态去猜。
- * M2.5 的面板与自动化测试都读它。
- */
-struct FDivinityTurnReport
-{
-	/** 本回合发生了几次外泄 */
-	int32 LeakCount = 0;
-
-	/** 泄出去的总量 */
-	float TotalLeaked = 0.0f;
-
-	/** 被别人接住的总量 */
-	float TotalDelivered = 0.0f;
-
-	/** 散逸掉的总量（无人可接，或有人接不住） */
-	float TotalDissipated = 0.0f;
-
-	// ⚠️ 2026-09-22：`TotalAbsorbedByAppeasement` 随安抚物压制一并删除。
-
-
-	/**
-	 * ⭐⭐ 失控者本回合烧掉的理性总量（已回归犹格）。
-	 *
-	 * 这是"失控为什么不会秒恢复"的直接读数。
-	 * 它持续大于 0，说明场上还有人陷在失控里出不来。
-	 */
-	float TotalReasonBurned = 0.0f;
-
-	/** ⭐ 被**别人的外泄**点着的人 —— 这一项非空就说明连锁真的发生了 */
-	TArray<FPersonHandle> RogueByChain;
-
-	/**
-	 * ⭐ 本回合从失控里**恢复过来**的人。
-	 *
-	 * ⚠️ 2026-09-22：原先这里是 `FSuppressionReport Suppression`（安抚物压制的账）——
-	 *    ⭐ 「安抚物压制失控者」整套已删除，⭐⭐ 但**恢复本身不依赖安抚物**
-	 *    （`CanRecoverFromRogue` 只看理性压不压得住神性），所以这一项留下来。
-	 */
-	TArray<FPersonHandle> RecoveredFromRogue;
-
-	int32 GetTotalNewRogues() const { return RogueByChain.Num(); }
 };
 
 /**
@@ -302,32 +254,6 @@ public:
 	 * @return 途径 id；⚠️ 无主文明的人返回 `NAME_None`（合法状态）
 	 */
 	FName GetPathwayOf(FPersonHandle Person) const;
-
-	/**
-	 * ⭐⭐ 让一个人承载 Amount 点神性。
-	 *
-	 * ⚠️⚠️ **承载神性一律走这个函数**，别直接调 `XWDivinity::AbsorbDivinity` ——
-	 *    ⭐ 接不住的那一份要变成一次真正的外泄，而那一步在这里。
-	 *
-	 * @param OutOverflow 没能被吸收的量（失控时等于 Amount）
-	 */
-	EDivinityAbsorbResult AbsorbDivinityFor(FPersonHandle Person, float Amount,
-		float& OutOverflow);
-
-	/**
-	 * ⭐⭐ 神把自己的神性**分给一位信徒**（M6.2-3）。
-	 *
-	 *   神性离开神 → 神的 `Divinity` 下降 → ⭐ 清醒度（理性/神性）**上升**。
-	 *
-	 * ⚠️⚠️ 这就是「驯化」的正向管子：
-	 *    ⭐ **神把自己散出去，才换来清醒**（散约八成时理性追平神性 → 古神）。
-	 *
-	 * ⏳ **目前没有自动调用方** —— AI 什么时候散、散给谁，等 M6.3 / M8。
-	 *    ⚠️ 在这里写明，是为了它不会悄悄烂成一段"绿着但走不到"的代码。
-	 *
-	 * @return 实际分出去多少（人接不住会失控，那部分算散逸）
-	 */
-	float GrantDivinityFromGod(FGodHandle God, FPersonHandle Person, float Amount);
 
 	/**
 	 * ⭐⭐ 反向：把一个人身上的神性**还给神**（M6.2-3）。
@@ -546,9 +472,6 @@ public:
 	FReasonPool& GetReasonPool() { return ReasonPool; }
 	const FReasonPool& GetReasonPool() const { return ReasonPool; }
 
-	/** 上一回合神性外泄的总账。⚠️ 每回合阶段③开头清空 */
-	const FDivinityTurnReport& GetLastLeakReport() const { return LastLeakReport; }
-
 	/** ⭐ 上一回合三棵树的进展 */
 	const FResearchTurnReport& GetLastResearchReport() const { return LastResearchReport; }
 
@@ -701,7 +624,6 @@ public:
 	FDistrictParams DistrictParams;
 	FUnitActionParams UnitActionParams;
 	FReasonTraitParams ReasonParams;
-	FDivinityRogueParams RogueParams;
 
 	FProgressParams ProgressParams;
 
@@ -882,9 +804,6 @@ public:
 	/** ⭐ 上一次建城是哪一回合 —— ⚠️ 冷却用，免得同一回合连开好几座 */
 	int32 LastCityFoundedTurn = -1000;
 
-	/** ⏳ 散落神性的可调参数（M6.7） */
-	FScatteredDivinityParams ScatteredDivinityParams;
-
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 
@@ -935,29 +854,6 @@ public:
 	 * ⚠️ 玩家在工坊里捏过的人，直接往 `Appearances` 里写就行 ⭐ 这里不会覆盖它。
 	 */
 	const FAppearance& GetOrRollAppearance(FPersonHandle Person);
-
-	/**
-	 * ⭐⭐ **等着结算的外泄事件**（M6.8）。
-	 *
-	 * ⚠️⚠️ 起因是一个被神性审计逼出来的问题：
-	 *    「人接不住神性 → 他失控了，⭐ 可**那份神性去哪了？**」
-	 *
-	 *    ⭐ `AbsorbDivinity` 接不住时把量原样弹回（`OutOverflow = Amount`），
-	 *       ⚠️ 而 `BoundReason` **一点没加** —— 那份神性压根没进过身体。
-	 *    ⚠️ 于是「失控外泄」也接不到它：外泄泄的是**体内已有的**神性。
-	 *    ⭐⭐ 结果是一个"因消失了、只留下果"的状态：人疯了，
-	 *       而让他疯的那份神性自己蒸发了。
-	 *
-	 * ⭐ 现在它变成一次**真正的外泄事件**：在他脚下爆开、按半径传播、
-	 *    ⚠️ 能连锁点着旁人 —— 和体内神性外泄走同一条路。
-	 *
-	 * ⭐⭐ 顺带兑现了一条惩罚：**喂神性喂过头会真的反噬**。
-	 *    ⚠️ 以前那份神性悄悄消失，等于塞给谁都没有代价。
-	 *
-	 * ⚠️ 攒着而不是立刻结算 —— ⭐ 与「先收齐再统一结算」同一个理由：
-	 *    边收边结算的话，谁先泄会影响结果，模拟就不可复现了。
-	 */
-	TArray<FDivinityLeak> QueuedLeaks;
 
 	/**
 	 * ⭐⭐ **犹格之力** —— 整局最多九次（M6.6，用户定）。
@@ -1199,7 +1095,8 @@ public:
 	// ⭐ 同日（ER-6-11d d1-a）：`FPerson::FounderWaitTurns`（每格 1 人后开国者等城址让出）—— 34 → 35。
 	// ⭐ 同日（ER-6-11d d1-b）：`FPerson::AttacksLeft` / `LastEngagedTurn`（攻击次数、交战状态）—— 35 → 36。
 	// ⭐ 同日（ER-6-11d d1-e）：`FPerson::DownedTurn`（倒下满 5 回合直接死）—— 36 → 37。
-	static constexpr int32 SaveStateVersion = 37;
+	// ⚠️ 同日（ER-6-11d d1-g）：神性外泄与超载失控整套删除 —— 存档去掉外泄队列 `QueuedLeaks`、失控峰值 `MassRoguePeaks`，编年史去掉「大规模失控」一类 —— 37 → 38。
+	static constexpr int32 SaveStateVersion = 38;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
@@ -1253,14 +1150,6 @@ private:
 	 */
 	void OnCivilizationResolution(int32 Turn, ETurnPhase Phase);
 
-	/**
-	 * 全员的神性压力累积、失控判定、失控者的持续外泄与空间传播。
-	 *
-	 * 四段：⓪ 算压制  ① 压力累积与软触发  ② 收齐所有外泄  ③ 统一结算传播  ④ 恢复
-	 * ⚠️ ② 与 ③ 必须分开 —— 边收边结算会让"谁先泄"影响结果，模拟就不可复现了。
-	 */
-	void TickDivinityRogue();
-
 	/** 国库累积与维护费。⚠️ 金币耗尽时会强制拆建筑（L3-2） */
 	/**
 	 * 建城后把**城市中心**变成一个真的区域，并给首都装上宫殿。
@@ -1276,7 +1165,6 @@ private:
 	void TickResearch(FCivilizationHandle Civ, const FYields& CivYields);
 
 
-	FDivinityTurnReport LastLeakReport;
 	FResearchTurnReport LastResearchReport;
 
 	/** ⭐⭐ 编年史（M8.5）。⭐ 全留 —— ⚠️ 它是这一局的产出物 */
@@ -1284,9 +1172,6 @@ private:
 
 	/** ⭐⭐ 产能总账（M8.3-8）。⏳ 不进存档 */
 	FProductionLedger ProductionLedger;
-
-	/** ⏳ 占位：一座城同一回合疯了几个人才算「大规模失控」（M8.5） */
-	int32 MassRogueThreshold = 3;
 
 	/**
 	 * ⭐⭐ 一整局被**强拆**了几栋楼（M8.7-1）—— ⚠️ 还不起维护费那条路。
@@ -1296,15 +1181,6 @@ private:
 	 * ⏳ 不进存档 —— ⭐ 它是观测量，不是状态。
 	 */
 	int32 ForcedSaleCount = 0;
-
-	/**
-	 * ⭐⭐ 各城**本轮失控峰值**（M8.5-6）—— ⚠️ 「比上次更严重才记」用。
-	 *
-	 * ⏳ **不进存档**：⭐ 它是派生状态，不是事实 ——
-	 *    ⚠️ 编年史本身进存档（那是历史），⭐⭐ 这里只是「这一轮记到哪儿了」。
-	 *    ⏳ 代价：读档后第一次暴发会重记一条，⭐ 可以接受。
-	 */
-	TMap<FCityHandle, int32> MassRoguePeaks;
 
 	void BindTurnHooks();
 

@@ -78,8 +78,8 @@ Combat,TroopBandCoefficients,0.1 | 0.058 | 0.041 | 0.032 | 0.026 | 0.022,各档�
 Combat,BaseDamageRollMin,0.3,属性基础伤害随机档的下限（率土实测 0.30 ~ 0.39）
 Combat,BaseDamageRollMax,0.39,属性基础伤害随机档的上限
 Combat,BaseDamageRollSteps,10,属性基础伤害随机分几档
-Combat,RogueAttackMultiplier,1.5,失控的人攻击乘多少
-Combat,RogueDefenseMultiplier,0.5,失控的人防御乘多少
+Combat,RogueAttackMultiplier,1.1,失控的人攻击乘多少
+Combat,RogueDefenseMultiplier,0.9,失控的人防御乘多少
 Combat,TileStackLimit,1,一格最多站几个同一边的人（规格 07：每格 1 个单位；天使例外等 H-124）
 Combat,WoundedRatio,0.92,掉的血里有多少还捞得回来（用户 2026-09-19 定：92%）
 Combat,WoundedDecayPerTurn,0.87,交战状态下伤兵池每个世界回合乘这个数（率土实测 ≈ 0.87；用户 2026-09-27 定：脱战后不掉）
@@ -95,7 +95,6 @@ Combat,ContestedScaleMin,0.25,有对抗类效果的属性缩放下限
 Combat,ContestedScaleMax,2,有对抗类效果的属性缩放上限
 Combat,HealBaseRatio,0.1,恢复量 = 恢复率 × 施法者当前兵力 × 本系数 × 智力缩放
 Combat,MythicFormMultiplier,1.5,神话形态的战力乘多少
-Combat,RogueRampageRadius,1,打多远（占位：相邻一圈）
 Loyalty,MaxLoyalty,100,忠诚度上限
 Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）

@@ -262,14 +262,6 @@ namespace XWCombat
 	 */
 	XWCORE_API void TickRecovery(FXWWorld& World);
 
-	/**
-	 * ⭐⭐ 失控者**无差别攻击附近的人**（系统 B 的后一半，用户定）。
-	 *
-	 * ⚠️⚠️ **不分敌我** —— ⭐ 自己文明的人也打。
-	 * ⚠️ 重伤的失控者**不出手**（用户定：重伤不能攻击）。
-	 */
-	XWCORE_API void TickRogueRampage(FXWWorld& World);
-
 	// ⚠️⚠️ **没有任何东西会发起野战** —— ⭐ 演算器在野外一次都不会跑，
 	//    ⚠️ 打不打得起来完全取决于新 AI。🔗 H-53。
 

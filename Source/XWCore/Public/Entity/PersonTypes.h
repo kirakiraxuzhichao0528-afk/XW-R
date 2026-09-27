@@ -215,7 +215,7 @@ struct FPerson
 	 * ⭐⭐ 理性容量 = **容纳神性的盒子大小**。
 	 *
 	 * ⚠️ 出生时从犹格一次性划走这么多理性，⭐ 死了整份归还。
-	 * ⚠️ 装不下就失控 —— 见 `CanAbsorbDivinity`。
+	 * 神性像兵力：只靠征兵回补到上限（`GetDivinityCeiling`），不会被灌、不会溢出。
 	 */
 	float ReasonCapacity = 0.0f;
 
@@ -273,29 +273,6 @@ struct FPerson
 	{
 		return FMath::Min(GetDivinityCeilingForRank(Rank), ReasonCapacity);
 	}
-
-	/**
-	 * ⭐⭐ 还能不能再装下 `Amount` 点神性。
-	 *
-	 * ```
-	 * 当前神性 + 要吸收的量 > ⭐ **阶梯与盒子取小**  →  装不下，溢出来
-	 * ```
-	 *
-	 * ⭐ 两道闸：**盒子**是这个人的天赋上限，**阶梯**是他当前序列的持有上限。
-	 */
-	bool CanAbsorbDivinity(float Amount) const
-	{
-		return BoundReason + Amount <= GetDivinityCeiling();
-	}
-
-	/**
-	 * 盒子本身就比这一击小的人 —— **空着也装不下，必定失控**。
-	 * ⭐ 这让"谁值得培养""谁能靠近神迹""谁该被流放"成了真实的决策。
-	 *
-	 * ⚠️ 这里问的是**终身**那道闸（容量），不是阶梯 ——
-	 *    ⭐ 阶梯低只是"现在还轮不到他"，⚠️ 容量小才是"他扛不住"。
-	 */
-	bool IsDoomedAgainst(float Amount) const { return ReasonCapacity < Amount; }
 
 	/**
 	 * 此人体内承载的神性量。

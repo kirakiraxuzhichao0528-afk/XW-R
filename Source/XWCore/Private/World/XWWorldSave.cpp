@@ -27,7 +27,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FDistrictParams));
 	Mix(sizeof(FUnitActionParams));
 	Mix(sizeof(FReasonTraitParams));
-	Mix(sizeof(FDivinityRogueParams));
 	Mix(sizeof(FProgressParams));
 	Mix(sizeof(FPolicyParams));
 	Mix(sizeof(FAppeasementRollParams));
@@ -44,7 +43,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FCivBirthParams));
 	Mix(sizeof(FCombatParams));
 	Mix(sizeof(FPersonaParams));
-	Mix(sizeof(FScatteredDivinityParams));
 	Mix(sizeof(FApotheosisParams));
 	Mix(sizeof(FSequenceParams));
 	Mix(sizeof(FTreasureParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了
@@ -153,14 +151,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
 	XWArchive::SerializeSorted(Ar, Appearances);
-	Mark(TEXT("QueuedLeaks"));
-	Ar << QueuedLeaks;
 	Mark(TEXT("PendingCombatClamor"));
 	Ar << PendingCombatClamor;
 	Mark(TEXT("LastCityFoundedTurn"));
 	Ar << LastCityFoundedTurn;
-	Mark(TEXT("MassRoguePeaks"));
-	XWArchive::SerializeSorted(Ar, MassRoguePeaks);
 
 	// --- 上一回合报告 -------------------------------------------------
 	Mark(TEXT("LastCombatReport"));

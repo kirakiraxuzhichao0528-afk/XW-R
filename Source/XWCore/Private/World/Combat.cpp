@@ -454,105 +454,6 @@ void TickRecovery(FXWWorld& World)
 	World.LastCombatReport.RecoveredCount += Recovered;
 }
 
-void TickRogueRampage(FXWWorld& World)
-{
-	const FCombatParams& Params = World.CombatParams;
-
-	// --- ⭐ 先收齐名单，再动手 ---
-	//
-	//   ⚠️⚠️ 边遍历边打的话，这一回合刚倒下的人会不会挨第二下，
-	//      取决于他在注册表里的槽位 —— ⭐ 那是个隐蔽的不可复现。
-	TArray<FPersonHandle> Rogues;
-	World.GetEntities().ForEachPerson(
-		[&Rogues](FPersonHandle Handle, const FPerson& Person)
-		{
-			// ⚠️ 重伤的失控者**不出手**（用户定：重伤不能攻击）
-			if (Person.bRogue && Person.IsOnMap() && Person.IsStanding())
-			{
-				Rogues.Add(Handle);
-			}
-		});
-
-	TArray<int32> Neighbors;
-	TArray<FPersonHandle> Victims;
-
-	for (FPersonHandle RogueHandle : Rogues)
-	{
-		const FPerson* Rogue = World.GetEntities().FindPerson(RogueHandle);
-
-		// ⚠️ 他可能在这一轮里已经被别的失控者打倒了
-		if (!Rogue || !Rogue->IsOnMap() || !Rogue->IsStanding()) { continue; }
-
-		const int32 Origin = Rogue->TileIndex;
-
-		// --- ⭐⭐ 「**无差别攻击附近的人**」（用户原话）---
-		//
-		//   ⚠️⚠️ **不分敌我** —— ⭐ 自己脚下那一格的队友也在名单里。
-		//      ⭐⭐ 这条把系统 B 从泄神性升级成**真的会有人倒下**。
-		TArray<int32> Tiles;
-		Tiles.Add(Origin);
-
-		if (Params.RogueRampageRadius > 0)
-		{
-			World.GetGrid().GetNeighbors(Origin, Neighbors);
-			Tiles.Append(Neighbors);
-		}
-
-		bool bStruck = false;
-
-		for (int32 Tile : Tiles)
-		{
-			GatherStanding(World, Tile, Victims);
-
-			for (FPersonHandle VictimHandle : Victims)
-			{
-				if (VictimHandle == RogueHandle) { continue; }
-
-				const FPerson* Attacker = World.GetEntities().FindPerson(RogueHandle);
-				const FPerson* Target = World.GetEntities().FindPerson(VictimHandle);
-				if (!Attacker || !Attacker->IsStanding() || !Target) { continue; }
-
-				const FCombatStats Mine = GetStatsFor(*Attacker, Params);
-				const FCombatStats Theirs = GetStatsFor(*Target, Params);
-
-				// ⚠️ 暴走不吃城防 —— ⭐ 他不是在攻城，他是在原地乱挥
-				// ⭐ 阶段 4：新公式，⚠️ 每一下重新掷波动
-				const float Roll = RollBaseDamage(World);
-				const float Damage =
-					ComputeAttackDamage(Mine, Theirs, Params, Roll);
-
-				FPerson* Victim = World.GetEntities().FindPerson(VictimHandle);
-				if (!Victim) { continue; }
-
-				if (ApplyDamage(*Victim, Damage, Params))
-				{
-					++World.LastCombatReport.DownedCount;
-					Victim->DownedTurn = World.GetCurrentTurn();
-				}
-				// 打人和被打都算交手（ER-6-11d d1-b 交战状态）
-				Victim->LastEngagedTurn = World.GetCurrentTurn();
-				if (FPerson* RogueMut = World.GetEntities().FindPerson(RogueHandle)) { RogueMut->LastEngagedTurn = World.GetCurrentTurn(); }
-
-				bStruck = true;
-			}
-		}
-
-		if (bStruck)
-		{
-			++World.LastCombatReport.RampageCount;
-			// ⭐⭐ M8.3 修正：⚠️ 记下**谁家**出的暴走者（Rogue 在上面已取）
-			World.LastCombatReport.RampageCivs.Add(Rogue->Civilization);
-
-			if (const FPerson* Noisy = World.GetEntities().FindPerson(RogueHandle))
-			{
-				const float Noise = ClamorOf(*Noisy, Params);
-				World.PendingCombatClamor += Noise;
-				World.LastCombatReport.Clamor += Noise;
-			}
-		}
-	}
-}
-
 
 bool AreHostile(const FPerson& A, const FPerson& B)
 {
@@ -649,16 +550,9 @@ void TickCombat(FXWWorld& World)
 {
 	World.LastCombatReport.Reset();
 
-	// ⭐ 顺序：**自愈 → 开战 → 失控者暴走**。
-	//
-	//   ⚠️ 自愈在最前：⭐ 这一回合刚站起来的人应该能参战，
-	//      否则回到 30% 站起来要白等一整回合。
-	//   ⚠️ 暴走在最后：⭐ 失控者不听指挥，他打的是**战斗结束后**的场面 ——
-	//      于是刚打完一场、残血站在原地的队伍会被他补上一刀，
-	//      ⭐⭐ 而那正是系统 A 与系统 B 应该互相咬合的地方。
+	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
-	// ⚠️⚠️ **没有开战决策** —— ⭐⭐ 一场仗都不会打（🔗 H-53）。
-	TickRogueRampage(World);
+	// ⚠️ 没有开战决策（H-53）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
 }

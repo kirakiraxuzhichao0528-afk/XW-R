@@ -15,7 +15,6 @@
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
 #include "World/DivinityFlow.h"
-#include "World/DivinityTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
 #include "World/OuterGods.h"

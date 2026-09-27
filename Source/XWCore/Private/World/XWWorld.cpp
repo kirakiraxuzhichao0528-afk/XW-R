@@ -79,7 +79,6 @@ void FXWWorld::Reset()
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
-	QueuedLeaks.Reset();          // ⭐ 等着结算的外泄事件（M6.8）
 	Items.Reset();
 	TurnManager.Reset();
 	Occupancy.Reset();
@@ -1280,74 +1279,6 @@ FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
 	return NAME_None;
 }
 
-EDivinityAbsorbResult FXWWorld::AbsorbDivinityFor(FPersonHandle PersonHandle,
-	float Amount, float& OutOverflow)
-{
-	OutOverflow = 0.0f;
-
-	FPerson* Person = Entities.FindPerson(PersonHandle);
-	if (!Person)
-	{
-		OutOverflow = Amount;
-		return EDivinityAbsorbResult::Ignored;
-	}
-
-	const EDivinityAbsorbResult Outcome =
-		XWDivinity::AbsorbDivinity(*Person, Amount, RogueParams, OutOverflow);
-
-	// --- ⭐⭐ **接不住的那一份要泄出去**（M6.8，用户指出）---
-	//
-	//   ⚠️⚠️ `AbsorbDivinity` 接不住时把量原样弹回，
-	//      ⭐ 而 `BoundReason` **一点没加** —— 那份神性压根没进过身体。
-	//   ⚠️ 于是「失控外泄」也接不到它：外泄泄的是**体内已有的**神性。
-	//      ⭐⭐ 结果是"人疯了，而让他疯的那份神性自己蒸发了"。
-	//
-	//   ⭐ 现在它变成一次真正的外泄：在他脚下爆开、按半径传播、能连锁。
-	//      ⚠️ 攒进队列而不是立刻结算 —— 与「先收齐再统一结算」同一个理由。
-	if (OutOverflow > 0.0f)
-	{
-		const int32 SourceTile =
-			XWDivinityLeak::GetPersonEffectiveTile(PersonHandle, Entities, Cities);
-
-		if (GetGrid().IsValidIndex(SourceTile))
-		{
-			FDivinityLeak& Leak = QueuedLeaks.AddDefaulted_GetRef();
-			Leak.SourceTile = SourceTile;
-			Leak.Amount = OutOverflow;
-			Leak.Source = PersonHandle;
-		}
-	}
-
-	return Outcome;
-}
-
-float FXWWorld::GrantDivinityFromGod(FGodHandle GodHandle, FPersonHandle PersonHandle,
-	float Amount)
-{
-	if (Amount <= 0.0f) { return 0.0f; }
-
-	FGod* God = Gods.Find(GodHandle);
-	if (!God) { return 0.0f; }
-
-	// ⚠️ 神只能分出它**真有**的那么多
-	const float Granted = FMath::Min(Amount, God->Divinity);
-	if (Granted <= 0.0f) { return 0.0f; }
-
-	float Overflow = 0.0f;
-	AbsorbDivinityFor(PersonHandle, Granted, Overflow);
-
-	// ⭐⭐ **神性真的离开了神** —— 这是「散出去才换来清醒」的落点。
-	//
-	//   ⚠️ 连接不住而散逸的那部分也要扣：它确实离开了神，
-	//      ⭐ 只是没进到人身上。神不会因为信徒太弱就把神性收回去。
-	God->Divinity = FMath::Max(0.0f, God->Divinity - Granted);
-
-	// ⭐ 接不住的那一份**已经在 `AbsorbDivinityFor` 里变成一次外泄了**
-	//    （M6.8，用户指出）—— ⚠️ 这里不用再记，⭐ 记了就是记两次。
-
-	return Granted - Overflow;
-}
-
 float FXWWorld::ReturnDivinityToGod(FPersonHandle PersonHandle, FGodHandle GodHandle,
 	float Amount)
 {
@@ -2200,7 +2131,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 		bool bImmigrant = false;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
-			ReasonPool, SimulationStream, GrowthParams, ReasonParams, RogueParams,
+			ReasonPool, SimulationStream, GrowthParams, ReasonParams,
 			ExternalGrowth,
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
 
@@ -2264,11 +2195,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//       ⭐ 600 回合长跑跑出「城市数峰值 = 0」才发现（第 13 次不报错地关着）。
 	//    ⚠️ 放在文明诞生**之后**：这一回合刚诞生的文明也该轮到它建城。
 	// ⚠️⚠️ **没有任何东西会去建城** —— 🔗 H-53。
-
-	// ⭐⭐ 散落在地图上的神性（M6.7）——
-	//    ⚠️ 站在上面的人会被动吸收它，接不住就失控（系统 B 现成）。
-	//    ⭐⭐ 于是「一位神死过的地方」会变成一片走过去就会疯的土地。
-	XWDivinityFlow::TickScatteredAbsorption(*this);
 
 	// ⭐ 途径养成推进（M6.3-3）——
 	//    ⚠️ 放在城市结算**之后**：这一回合刚上岗的人应该算数。
@@ -2351,173 +2277,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//      ⭐ 「池空了人就接不住神性」这条**没有消失**，只是换了发生的时刻：
 	//         ⚠️ 池子干了的时候，**后来出生的人盒子就真的小**
 	//         （见 `XWReason::DrawCapacityFromPool`）。
-	//
-	//   ⚠️⚠️ **安抚物的容量加成没有接到任何地方** —— ⭐ 硬上限
-	//      （`CanAbsorbDivinity`）不认它，⚠️ 于是「带着安抚物就能承载更多
-	//      神性」这条设定**不成立**。🔗 H-6
-
-	// ⑧ 神性压力与失控结算。
-	//
-	// ⏳ 外泄的空间传播与连锁在 M2.4b/c，这里先只结算个体自己的账。
-	TickDivinityRogue();
 }
 
-
-void FXWWorld::TickDivinityRogue()
-{
-	LastLeakReport = FDivinityTurnReport();
-
-	// ⚠️⚠️ 2026-09-22：原先这里先算「这一回合谁享受到安抚物」，
-	//    ⭐ 因为安抚物能**吸收失控者外泄的神性**。
-	//    ⭐⭐ 用户定安抚物的效果**只留理性上限** —— 那整套压制已删除。
-
-	TArray<FDivinityLeak> PendingLeaks;
-
-	// --- ⭐⭐ "接不住而弹回来"的那些，也是外泄（M6.8，用户指出）---
-	//
-	//   ⚠️ 它们是在**别的阶段**产生的（喂神性、汲取散落的神性…），
-	//      ⭐ 攒到这里和失控者的外泄**一起结算** ——
-	//      ⚠️ 边产生边结算的话，谁先泄会影响结果，模拟就不可复现了。
-	PendingLeaks.Append(QueuedLeaks);
-	QueuedLeaks.Reset();
-
-	Entities.ForEachPersonMutable(
-		[this, &PendingLeaks](FPersonHandle Handle, FPerson& Person)
-		{
-			if (!Person.bRogue)
-			{
-				return;
-			}
-
-			// ⭐⭐ 失控期间烧理性 —— 这是阻止"泄一下就恢复"的唯一机制。
-			//     烧的量挂在体内剩余神性上，所以泄空后自然停止。
-			LastLeakReport.TotalReasonBurned +=
-				XWDivinity::TickRogueReasonBurn(Person, ReasonPool, RogueParams);
-
-			// 神性离体，绑定它的那份理性回归犹格
-			const float Leaked =
-				XWDivinity::TickRogueLeak(Person, ReasonPool, RogueParams);
-			if (Leaked <= 0.0f)
-			{
-				return;
-			}
-
-			LastLeakReport.TotalLeaked += Leaked;
-
-			// ⚠️ 2026-09-22：原先这里让安抚物**吸收一部分**外泄的神性，
-			//    ⭐ 被吸掉的那份走 `Dissipate` 流回阿撒托斯。整套已删除 ——
-			//    ⭐⭐ 现在外泄的神性**全部传播出去**。
-			const float Remaining = Leaked;
-
-			if (Remaining <= KINDA_SMALL_NUMBER)
-			{
-				return;
-			}
-
-			const int32 SourceTile =
-				XWDivinityLeak::GetPersonEffectiveTile(Handle, Entities, Cities);
-			if (!GetGrid().IsValidIndex(SourceTile))
-			{
-				// 无处安放的人（不该发生）：泄出来的东西直接散逸
-				LastLeakReport.TotalDissipated += Remaining;
-
-				return;
-			}
-
-			FDivinityLeak& Leak = PendingLeaks.AddDefaulted_GetRef();
-			Leak.SourceTile = SourceTile;
-			Leak.Amount = Remaining;
-			Leak.Radius = RogueParams.RogueLeakRadius;
-			Leak.Source = Handle;
-		});
-
-
-	// --- ② 统一结算传播 -----------------------------------------------
-	for (const FDivinityLeak& Leak : PendingLeaks)
-	{
-		const FDivinityLeakResult Result = XWDivinityLeak::ApplyLeak(
-			Leak, Entities, Cities, GetGrid(), RogueParams);
-
-		LastLeakReport.LeakCount += 1;
-		LastLeakReport.TotalDelivered += Result.Delivered;
-		LastLeakReport.TotalDissipated += Result.Dissipated;
-		LastLeakReport.RogueByChain.Append(Result.NewlyRogue);
-	}
-
-	// --- ③ 失控者恢复 --------------------------------------------------
-	//
-	// ⚠️ 放在外泄**之后**：这一回合刚泄掉的那部分应该算数，
-	//    否则救回一个人总要多等一回合 —— 那种"感觉有点慢"的隐性偏差最难查。
-	//
-	// ⭐ 恢复**不需要安抚物**，条件只有「当前理性 >= 体内神性」一条。
-	//    安抚物做的是加快这一刻到来（+恢复速度、+理性上限）。
-	Entities.ForEachPersonMutable(
-		[this](FPersonHandle Handle, FPerson& Person)
-		{
-			if (!Person.bRogue)
-			{
-				return;
-			}
-
-			if (XWDivinity::CanRecoverFromRogue(Person))
-			{
-				XWDivinity::RecoverFromRogue(Person, RogueParams);
-				LastLeakReport.RecoveredFromRogue.Add(Handle);
-			}
-		});
-
-	// --- ⚠️⚠️ M8.5：**大规模失控**进编年史（2026-09-08 用户定：④ 甲）---
-	//
-	//   ⭐ 阈值：**一座城同一回合 ≥ N 人新失控**（⏳ N=3 占位）。
-	//
-	//   ⚠️⚠️ 不能每次失控都记 —— ⭐ 长跑里失控者暴走 600 回合发生 180 次，
-	//      ⭐⭐ 每次都记就成了**流水账**，而那正是用户点名"不记"的那一类。
-	//   ⭐ 所以只记「一座城同时疯了一片」这种**看得出来的事**。
-	{
-		TMap<FCityHandle, int32> ByCity;
-		for (FPersonHandle Handle : LastLeakReport.RogueByChain)
-		{
-			if (const FCityHandle City = Cities.GetCityOf(Handle); City.IsSet())
-			{
-				ByCity.FindOrAdd(City)++;
-			}
-		}
-
-		// ⚠️ 按城市槽位顺序 —— ⭐ 确定性
-		TArray<FCityHandle> All;
-		Cities.GetAllCities(All);
-		for (FCityHandle Handle : All)
-		{
-			// ⚠️⚠️ **每座城都要过一遍**，⭐ 包括这回合一个人都没疯的 ——
-			//    ⭐⭐ 因为「掉到阈值下 = 这一轮结束」这个出口就在
-			//       `ShouldNoteMassRogue` 里面（M8.5-6，② 甲）。
-			//    ⚠️ 只遍历 `ByCity` 的话，一座城从 4 人直接归零就**永远清不掉峰值**，
-			//       ⭐ 于是它下一次暴发再也记不进编年史 —— ⚠️ 而且不报错。
-			const int32* Found = ByCity.Find(Handle);
-			const int32 Count = Found ? *Found : 0;
-
-			int32 PrevPeak = 0;
-			if (!XWChronicle::ShouldNoteMassRogue(
-					MassRoguePeaks, Handle, Count, MassRogueThreshold, PrevPeak))
-			{
-				continue;
-			}
-
-			const FCity* City = Cities.Find(Handle);
-			if (!City) { continue; }
-
-			FChronicleEntry Entry;
-			Entry.Kind = EChronicleKind::MassRogue;
-			Entry.City = Handle;
-			Entry.SubjectName = City->Name;
-			Entry.Civ = City->Civilization;
-			Entry.Count = Count;
-			// ⭐ 上一次的峰值 —— ⚠️ 首发是 0，⭐⭐ 显示层据此分「首发 / 恶化」两句
-			Entry.Amount = (float)PrevPeak;
-			XWChronicle::Note(*this, MoveTemp(Entry));
-		}
-	}
-}
 
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {

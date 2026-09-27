@@ -173,7 +173,6 @@ namespace
 		V.Field(TEXT("ContestedScaleMax"), P.ContestedScaleMax);
 		V.Field(TEXT("HealBaseRatio"), P.HealBaseRatio);
 		V.Field(TEXT("MythicFormMultiplier"), P.MythicFormMultiplier);
-		V.Field(TEXT("RogueRampageRadius"), P.RogueRampageRadius);
 	}
 
 	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)

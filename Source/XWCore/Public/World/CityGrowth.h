@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/CityTypes.h"
-#include "World/DivinityTypes.h"
 #include "World/ReasonPool.h"
 #include "World/YieldTypes.h"
 
@@ -144,7 +143,6 @@ namespace XWCityGrowth
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 		const FReasonTraitParams& ReasonParams,
-		const FDivinityRogueParams& RogueParams,
 		/**
 		 * ⭐⭐ **外部**给的增长倍率 —— ⚠️ 现在是**安宁度 × 忠诚度**两者之积。
 		 *
