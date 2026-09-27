@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/DistrictTypes.h"
 #include "World/YieldTypes.h"
+#include "World/SignatureSkills.h"
 
 /**
  * ============================================================================
@@ -122,10 +123,13 @@ struct FBuildingDef
 	 * 用 `TArray` 不用 `TMap`：项目里遍历一律按槽位序，`TMap` 会把确定性搞掉。
 	 * 用 `FName` 不用枚举：加一种点数不必动代码。
 	 *
-	 * 消费者：各点数自己那一步（术式研究 H-103 · 装备制造 BD-9-15 ·
-	 * 航海 BD-9-3 的水域改良 · 传颂 BD-9-12）。在那之前这张表只填不读。
+	 * 每回合进文明的通用点数库（`FCivilization::Points`，ER-6-11a）。现在只有术式研究有人花（`World/SkillResearch.h`）；
+	 * 装备制造 BD-9-15 · 航海 BD-9-3 · 传颂 BD-9-12 先攒着。
 	 */
 	TArray<FBuildingPointGain> PointsPerTurn;
+
+	/** 学院项目「术式研究」能从哪几级抽图纸（一个学院 = 上面各栋楼的并集；ER-6-11a） */
+	TArray<ESkillGrade> SkillGrades;
 
 	// --- 效果 -----------------------------------------------------------
 

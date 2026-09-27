@@ -201,8 +201,7 @@
 				},
 				{
 					"type": "项目",
-					"id": "SkillResearch",
-					"pending": "术式研究项目等术式系统（H-103）"
+					"id": "SkillResearch"
 				}
 			],
 			"boost":

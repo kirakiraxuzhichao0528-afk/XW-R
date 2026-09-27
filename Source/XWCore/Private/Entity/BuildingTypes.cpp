@@ -59,7 +59,7 @@ namespace
 			TEXT("PoweredRangedSerenity"), TEXT("TradeRouteCapacity"), TEXT("GovernorBonus"), TEXT("StrategicCapacityBonus"),
 			TEXT("DivinityRecoveryBonus"), TEXT("AngelSlots"), TEXT("SquadCap"), TEXT("RequiresRiver"), TEXT("MaxCraftTier"),
 			TEXT("NoGoldPurchase"), TEXT("WallDamageReductionPercent"), TEXT("CharmingNeighborYields"),
-			TEXT("BreathtakingNeighborYields") };
+			TEXT("BreathtakingNeighborYields"), TEXT("SkillGrades") };
 
 		TArray<FString> Districts;
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeName((EDistrictType)Index)); }
@@ -141,6 +141,7 @@ namespace
 			if (XWData::ParseIntOrZero(T, Row, C(TEXT("MaxCraftTier")), Tier, OutErrors)) { D.MaxCraftTier = (uint8)FMath::Clamp(Tier, 0, 255); }
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("WallDamageReductionPercent")), D.WallDamageReductionPercent, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("SkillGrades"), &GetSkillGradeName, D.SkillGrades, OutErrors);
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{

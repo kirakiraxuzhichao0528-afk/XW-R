@@ -2,6 +2,9 @@
 
 #include "World/SkillResearch.h"
 
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Entity/BuildingTypes.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -12,6 +15,88 @@ namespace XWSkillResearch
 {
 
 const FName ResearchPointId(TEXT("SkillResearch"));
+const FName BlueprintResultId(TEXT("SkillBlueprint"));
+
+namespace
+{
+	/** 从哪一级起全局唯一；没填对 = 都不唯一（开局检查会报） */
+	ESkillGrade GlobalUniqueFrom(const FSkillResearchParams& Params)
+	{
+		ESkillGrade Grade = ESkillGrade::Num;
+		XWData::FindEnumByName(Params.GlobalUniqueFrom.ToString(), &GetSkillGradeName, Grade);
+		return Grade;
+	}
+
+	struct FSkillResearchCheck
+	{
+		FSkillResearchCheck()
+		{
+			XWData::RegisterCheck(TEXT("SkillResearch 参数"), [](TArray<FString>& OutErrors)
+			{
+				if (GlobalUniqueFrom(XWParams::Get<FSkillResearchParams>()) == ESkillGrade::Num)
+				{
+					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillResearch.GlobalUniqueFrom 要填 D / C / B / A / S，写的是「%s」"),
+						*XWParams::Get<FSkillResearchParams>().GlobalUniqueFrom.ToString()));
+				}
+			});
+		}
+	} GSkillResearchCheck;
+}
+
+void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus, TArray<FName>& Out)
+{
+	Out.Reset();
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	const FDistrict* District = World.GetDistricts().Find(Campus);
+	if (!Civ || !District) { return; }
+
+	// 这个学院能抽哪几级 = 各栋楼的并集
+	bool bGrade[(int32)ESkillGrade::Num] = {};
+	for (const FDistrictBuilding& Building : District->Buildings)
+	{
+		if (const FBuildingDef* Def = XWBuilding::Find(Building.Id))
+		{
+			for (ESkillGrade Grade : Def->SkillGrades) { bGrade[(int32)Grade] = true; }
+		}
+	}
+
+	const ESkillGrade UniqueFrom = GlobalUniqueFrom(World.SkillResearchParams);
+	TArray<FCivilizationHandle> AllCivs;
+	World.GetEntities().GetAllCivilizations(AllCivs);
+
+	for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
+	{
+		if (!Def.IsConverted() || !bGrade[(int32)Def.Grade]) { continue; }
+		if (HasBlueprint(*Civ, Def.Id)) { continue; }
+
+		if ((int32)Def.Grade >= (int32)UniqueFrom)
+		{
+			const bool bTaken = AllCivs.ContainsByPredicate([&World, &Def](FCivilizationHandle H)
+			{
+				const FCivilization* Other = World.GetEntities().FindCivilization(H);
+				return Other && HasBlueprint(*Other, Def.Id);
+			});
+			if (bTaken) { continue; }
+		}
+		Out.Add(Def.Id);
+	}
+}
+
+FName DrawBlueprint(FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus)
+{
+	TArray<FName> Candidates;
+	GetDrawCandidates(World, CivHandle, Campus, Candidates);
+	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ || Candidates.Num() == 0) { return NAME_None; }
+
+	const FName Skill = Candidates[World.GetSimulationStream().RandRange(0, Candidates.Num() - 1)];
+	AddBlueprint(*Civ, Skill);
+
+	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s 抽到术式图纸「%s」（%s 级，候选 %d）"),
+		*Civ->Name, Def ? *Def->Name : *Skill.ToString(), Def ? GetSkillGradeName(Def->Grade) : TEXT("?"), Candidates.Num());
+	return Skill;
+}
 
 void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FName>& OutUnlocked)
 {

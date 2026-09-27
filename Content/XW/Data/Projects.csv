@@ -1,4 +1,5 @@
-﻿# 区域项目（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Kind 填 持续（每回合扣 Cost 给 Gain）/ 有结果（Turns 回合后交出 ResultId）；产出名用中文；ResultId 由代码接（现在只有 TreasureMap）
+﻿# 区域项目（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Kind 填 持续（每回合扣 Cost 给 Gain）/ 有结果（Turns 回合后交出 ResultId）；产出名用中文；ResultId 由代码接（TreasureMap 秘藏神谕 · SkillBlueprint 术式图纸）
 Id,Name,District,RequiredBuilding,Kind,Turns,CostYield,CostAmount,GainYield,GainAmount,ResultId
 Sacrifice,祭祀,市中心,Monument,持续,,信仰,4,神性,2,
 HiddenOracle,秘藏神谕,圣地,Shrine,有结果,5,信仰,30,,,TreasureMap
+SkillResearch,术式研究,学院,Library,有结果,5,金币,30,,,SkillBlueprint

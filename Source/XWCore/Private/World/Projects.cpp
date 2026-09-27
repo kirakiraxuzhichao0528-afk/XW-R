@@ -10,6 +10,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/SkillResearch.h"
 #include "World/Treasure.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
@@ -85,6 +86,10 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的前置建筑「%s」不在建筑表里"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
+					if (!D.ResultId.IsNone() && D.ResultId != XWTreasure::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId)
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的结果「%s」没有系统接"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
+					}
 				}
 			});
 		}
@@ -122,6 +127,7 @@ const TCHAR* GetResultName(EProjectResult Result)
 	case EProjectResult::NoDistrict:      return TEXT("城里没有这种区域");
 	case EProjectResult::MissingBuilding: return TEXT("区域上缺前置建筑");
 	case EProjectResult::DistrictBusy:    return TEXT("这个区域已经挂着别的项目");
+	case EProjectResult::PoolExhausted:   return TEXT("能抽的术式都抽过了");
 	default:                              return TEXT("未知原因");
 	}
 }
@@ -141,6 +147,15 @@ namespace
 		return FDistrictHandle();
 	}
 
+	/** 术式研究：这个学院还有没有能抽的（别的项目一律算有） */
+	bool HasSomethingToDraw(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def, FDistrictHandle District)
+	{
+		if (Def.ResultId != XWSkillResearch::BlueprintResultId) { return true; }
+		TArray<FName> Candidates;
+		XWSkillResearch::GetDrawCandidates(World, Civ, District, Candidates);
+		return Candidates.Num() > 0;
+	}
+
 	/** 这个项目挂着的前提还在不在（区域还在、前置建筑还在） */
 	bool StillValid(const FXWWorld& World, const FProjectDef& Def, FDistrictHandle Handle)
 	{
@@ -153,11 +168,16 @@ namespace
 	 * 有结果型结算出的东西交给对应系统。
 	 * @return 交出去了没有；没交出去（例如首都库满了）这一回合不扣钱，下回合再试
 	 */
-	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def)
+	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def, FDistrictHandle District)
 	{
 		if (Def.ResultId == XWTreasure::GetMapDefId())
 		{
 			return XWTreasure::CreateMap(World, City).IsSet();
+		}
+		if (Def.ResultId == XWSkillResearch::BlueprintResultId)
+		{
+			const FCity* CityData = World.GetCities().Find(City);
+			return CityData && !XWSkillResearch::DrawBlueprint(World, CityData->Civilization, District).IsNone();
 		}
 
 		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 项目「%s」结算出「%s」，但还没有系统接它"),
@@ -185,6 +205,8 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 	if (!Handle.IsSet()) { return EProjectResult::NoDistrict; }
 
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
+
+	if (!HasSomethingToDraw(World, City->Civilization, *Def, Handle)) { return EProjectResult::PoolExhausted; }
 
 	for (const FActiveProject& Active : City->Projects)
 	{
@@ -269,10 +291,18 @@ void TickProjects(FXWWorld& World)
 				if (Active.TurnsDone < Def->Turns) { ++Active.TurnsDone; }
 				if (Active.TurnsDone < Def->Turns) { continue; }
 
+				// 术式研究：挂着的时候池子被抽空了（别的文明抢走了最后一张全局唯一的）—— 撤下，不扣钱
+				if (!HasSomethingToDraw(World, City->Civilization, *Def, Active.District))
+				{
+					UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的项目「%s」能抽的都抽过了，撤下（不扣钱）"), *City->Name, *Def->DisplayName);
+					City->Projects.RemoveAt(Index);
+					continue;
+				}
+
 				// 挂满了：做完才结算，国库不够或结果交不出去就等着
 				const float CostAmount = GetCostAmount(World, City->Civilization, *Def);
 				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
-				if (!ApplyResult(World, CityHandle, *Def)) { continue; }
+				if (!ApplyResult(World, CityHandle, *Def, Active.District)) { continue; }
 				Stock -= CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}

@@ -16,7 +16,9 @@ struct FCivilization;
  *
  * 规则见 `docs/基地/1-规格/05-途径与术式.md`「构筑术式怎么来」。
  *
- *   ① 拿图纸：学院项目「术式研究」抽一张（c 步），进 `FCivilization::SkillBlueprints`，按抽到先后排
+ *   ① 拿图纸：学院项目「术式研究」结算时抽一张，进 `FCivilization::SkillBlueprints`，按抽到先后排。
+ *      能抽哪几级 = 这个学院上各栋楼 `SkillGrades` 的并集；只抽已换算的；本文明已有的不抽；
+ *      `GlobalUniqueFrom` 那一级及以上全局唯一（任何文明有了就不抽）。均匀抽，用世界的模拟随机流
  *   ② 解开：各城建筑的每回合点数进文明的点数库 `FCivilization::Points`；
  *      按顺序找第一张没解开的，库里 SkillResearch 点够它那一级的价钱就扣掉、解开，接着看下一张（一回合可连解）；
  *      不够就停，点数留着；没图纸也照样攒
@@ -31,12 +33,25 @@ struct FSkillResearchParams
 {
 	/** 解开一张图纸要几点研究点数，按 D / C / B / A / S */
 	float UnlockCost[(int32)ESkillGrade::Num];
+
+	/** 从这一级起图纸全局唯一（填等级名，如 A） */
+	FName GlobalUniqueFrom;
 };
 
 namespace XWSkillResearch
 {
 	/** 术式研究点数在点数库里的 Id（与 `Buildings.csv` 的 Points 栏一致） */
 	XWCORE_API extern const FName ResearchPointId;
+
+	/** 项目结果 Id（`Projects.csv` 的 ResultId 栏） */
+	XWCORE_API extern const FName BlueprintResultId;
+
+	/** 这个文明在这个学院上现在能抽到哪些术式（CSV 顺序） */
+	XWCORE_API void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle Civ, FDistrictHandle Campus,
+		TArray<FName>& Out);
+
+	/** 抽一张进图纸表；池子空了返回 None */
+	XWCORE_API FName DrawBlueprint(FXWWorld& World, FCivilizationHandle Civ, FDistrictHandle Campus);
 
 	/**
 	 * 一个文明的这一回合：各城建筑点数入库，再按顺序解开图纸。

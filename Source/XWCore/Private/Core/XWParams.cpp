@@ -254,6 +254,7 @@ namespace
 	void Visit(FSkillResearchParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("UnlockCost"), P.UnlockCost);
+		V.Field(TEXT("GlobalUniqueFrom"), P.GlobalUniqueFrom);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)

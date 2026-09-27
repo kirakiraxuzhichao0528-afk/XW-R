@@ -139,5 +139,6 @@ Wonder,StonehengeConversionTurns,3,巨石阵：皈依要几回合（没有巨石
 Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神谕的价格乘数（便宜 25%）
 Project,ConversionTurnsNeeded,6,皈依要当满几回合专家（核定表 B2：6 回合；有巨石阵见 FWonderParams）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
+SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）

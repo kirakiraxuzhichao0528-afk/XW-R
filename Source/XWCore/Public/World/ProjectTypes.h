@@ -101,6 +101,7 @@ enum class EProjectResult : uint8
 	NoDistrict,        // 城里没有那种区域
 	MissingBuilding,   // 区域上缺前置建筑
 	DistrictBusy,      // 这个区域已经挂着别的项目
+	PoolExhausted,     // 术式研究：这个学院能抽的都抽过了（ER-6-11a）
 
 	Num
 };
