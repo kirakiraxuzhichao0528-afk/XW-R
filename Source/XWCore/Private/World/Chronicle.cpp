@@ -20,8 +20,8 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::GodAscended:       return TEXT("晋升古神");
 	case EChronicleKind::GodFell:           return TEXT("神死");
 	case EChronicleKind::BarrierLifted:     return TEXT("屏障撤去");
-	case EChronicleKind::AngelKingRose:     return TEXT("天使之王");
-	case EChronicleKind::AngelKingAscended: return TEXT("登临神位");
+	case EChronicleKind::QuasiGodRose:     return TEXT("准神");
+	case EChronicleKind::QuasiGodAscended: return TEXT("登临神位");
 	case EChronicleKind::MassRogue:         return TEXT("大规模失控");
 	case EChronicleKind::StrategyChanged:   return TEXT("改主意");
 	default:                                return TEXT("?");

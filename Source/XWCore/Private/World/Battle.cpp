@@ -36,7 +36,7 @@ static bool AnyStanding(const FXWWorld& World, const TArray<FPersonHandle>& Team
  *
  * ⚠️⚠️ **过渡态**：途径加值还没接（🔗 阶段 7 / H-35），
  *    ⭐⭐ 所以**现在序列完全不影响出手顺序** ——
- *    ⚠️ 一个敏捷成长高的凡人可以比天使之王先出手。
+ *    ⚠️ 一个敏捷成长高的凡人可以比准神先出手。
  *    ⭐ 等途径加值接上（`FAttributes::AddBonus`，按成长投射），
  *       高序列的敏捷自然会涨上去，这条就自己正过来了。
  */

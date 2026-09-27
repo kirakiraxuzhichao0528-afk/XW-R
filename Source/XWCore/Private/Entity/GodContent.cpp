@@ -35,7 +35,7 @@ FString GetTraitNameFor(FName Pathway, int32 Index)
 	//
 	// ⭐ 每位神只有**一份**特质（用户改：2 → 1），所以 Index 正常总是 0。
 	//    ⚠️ 留着编号只是为了将来某位神真的分出多份时不至于重名。
-	//    ⭐⭐ 一份特质对一个准神名额（`GetSequenceQuota(AngelKing) == 1`）—— 自洽。
+	//    ⭐⭐ 一份特质对一个准神名额（`GetSequenceQuota(QuasiGod) == 1`）—— 自洽。
 	struct FEntry { const TCHAR* Path; const TCHAR* Name; };
 	static const FEntry Table[] = {
 		// 犹格索托斯 —— 没有开头也没有尽头，万门共一枢
@@ -93,7 +93,7 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 	case ESequenceRank::Angel:
 		return FString::Printf(TEXT("%s天使"), *Pathway.AngelWord);
 
-	case ESequenceRank::AngelKing:
+	case ESequenceRank::QuasiGod:
 		// ⭐⭐⭐ 准神**没有固定称号** —— 它 = 所容纳特质的名字，因人而异。
 		//    ⚠️ 一旦填成常量，「特质是你的形状」这条设定就退回成
 		//       一张晋升门票。
@@ -287,7 +287,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.AttributeShares[(int32)EAttribute::Agility]      = ShareAgi;
 			D.PrimaryAttributeCount = PrimaryCount;
 
-			for (int32 R = (int32)ER::LowExtraordinary; R <= (int32)ER::AngelKing; ++R)
+			for (int32 R = (int32)ER::LowExtraordinary; R <= (int32)ER::QuasiGod; ++R)
 			{
 				D.Ranks[PathwayRankIndex((ER)R)].Title = GetSequenceTitle(D, (ER)R);
 			}
@@ -1392,13 +1392,13 @@ float GetGodDivinity(FName Pathway)
 	//
 	// 【⭐⭐ 6300 是怎么来的】
 	//
-	//   ⚠️ 不是拍的 —— 它是**满编天使之王 ×3**（2100 × 3），
+	//   ⚠️ 不是拍的 —— 它是**满编准神 ×3**（2100 × 3），
 	//      ⭐ 正好对上 2026-09-07 用户给的标定靶子：
-	//         「旧日的战力大概是差不多**三个天使之王组队能打赢**的程度」。
+	//         「旧日的战力大概是差不多**三个准神组队能打赢**的程度」。
 	//
 	//   ⚠️⚠️ 锚点是 **2100 不是 2800** —— ⭐ 这里极容易记错（我自己就记错过）：
 	//      2800 是**成神门槛**（阶梯的下一格），而
-	//      `GetDivinityCeilingForRank(AngelKing)` 走 `Rank >= AngelKing`
+	//      `GetDivinityCeilingForRank(QuasiGod)` 走 `Rank >= QuasiGod`
 	//      短路回自己的门槛 **2100**。
 	//      ⚠️⚠️ 也就是说 **没有任何人装得到 2800** —— 它是一条线，不是一个容量。
 	//

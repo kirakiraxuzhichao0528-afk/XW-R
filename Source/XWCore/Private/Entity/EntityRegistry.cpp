@@ -13,9 +13,7 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return TEXT("高阶非凡者");
 	case ESequenceRank::Saint:             return TEXT("圣徒");
 	case ESequenceRank::Angel:             return TEXT("天使");
-	// ⭐⭐ 2026-09-22：`AngelKing` 的正式名是**准神**（途径模板.md §1.1）——
-	//    ⚠️ 代码里一直写着「天使之王」，⏳ 注释里还有 41 个文件没改。
-	case ESequenceRank::AngelKing:         return TEXT("准神");
+	case ESequenceRank::QuasiGod:          return TEXT("准神");   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（H-107）
 	case ESequenceRank::God:               return TEXT("神");
 	default:                               return TEXT("未知");
 	}
@@ -115,7 +113,7 @@ FPersonHandle FEntityRegistry::AddPerson(FCivilizationHandle CivilizationHandle,
 	}
 
 	// 名额约束：造人时也要查，不能只在晋升时查。
-	// 否则可以直接"生"出一个天使之王来绕过限制。
+	// 否则可以直接"生"出一个准神来绕过限制。
 	if (IsSequenceQuotaLimited(Person.Rank)
 		&& !CanPromoteTo(CivilizationHandle, Person.Rank))
 	{

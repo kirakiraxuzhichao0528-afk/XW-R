@@ -268,7 +268,7 @@ namespace XWCombat
 	 * ⚠️ 只对**重伤**的人生效 —— ⭐ 站着的人不能被"处决"，那是战斗的事。
 	 *
 	 * ⭐⭐ `Slayer` 会拿走他身上的**特质**（M7.5）——
-	 *    ⚠️ 那正是「杀掉对方的天使之王来抢特质」的落点。
+	 *    ⚠️ 那正是「杀掉对方的准神来抢特质」的落点。
 	 */
 	XWCORE_API bool Execute(FXWWorld& World, FPersonHandle Person,
 		FPersonHandle Slayer = FPersonHandle());

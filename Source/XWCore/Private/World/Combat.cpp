@@ -263,7 +263,7 @@ bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	// ⭐⭐ 走现成的 KillPerson：⚠️ 理性回归犹格、体内神性散在原地，
 	//    ⭐ 两条守恒都不破 —— 这一条路 M6.7 已经修对了，别另写一遍。
 	// ⭐⭐ `Slayer` 会顺手拿走他身上的**特质**（M7.5）——
-	//    ⚠️ 那正是「杀掉对方的天使之王来抢特质」的落点。
+	//    ⚠️ 那正是「杀掉对方的准神来抢特质」的落点。
 	return World.KillPerson(Handle, Slayer);
 }
 

@@ -11,7 +11,7 @@
  *   1. **不用神名** —— 神在本作是一等实体，另有名字。
  *   2. 半神也不用 —— ⭐ 序列体系里"半神"是有含义的。
  *   3. 优先取有名有姓、读得顺的中文译名。
- *   4. ⚠️⚠️ **绝不能出现「亚当」「夏娃」** —— 亚当是天使之王，
+ *   4. ⚠️⚠️ **绝不能出现「亚当」「夏娃」** —— 亚当是准神，
  *      ⭐⭐ 名字池里再出一个亚当，画面上会有两个亚当，
  *      而那看着像实体系统重复生成，查不到内容表这边来。
  *      读表时会拦下。
@@ -49,10 +49,10 @@ namespace
 		{
 			const FString& Name = T.Get(Row, NameColumn);
 			if (Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填")); continue; }
-			// ⚠️⚠️ 亚当是天使之王 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
+			// ⚠️⚠️ 亚当是准神 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
 			if (Name == TEXT("亚当") || Name == TEXT("夏娃"))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 不能用「%s」（亚当是天使之王，名字池里不能再出一个）"), *T.Where(Row, TEXT("Name")), *Name));
+				OutErrors.Add(FString::Printf(TEXT("%s 不能用「%s」（亚当是准神，名字池里不能再出一个）"), *T.Where(Row, TEXT("Name")), *Name));
 				continue;
 			}
 			if (Seen.Contains(Name)) { OutErrors.Add(FString::Printf(TEXT("%s 重复「%s」"), *T.Where(Row, TEXT("Name")), *Name)); continue; }

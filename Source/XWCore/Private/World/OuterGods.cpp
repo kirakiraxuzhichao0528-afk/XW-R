@@ -92,13 +92,13 @@ float GetClamorScale(const FGod& God, const FOuterGodParams& Params)
 	}
 }
 
-int32 CountAngelKings(const FXWWorld& World)
+int32 CountQuasiGods(const FXWWorld& World)
 {
 	int32 Count = 0;
 	World.GetEntities().ForEachPerson(
 		[&Count](FPersonHandle, const FPerson& Person)
 		{
-			if (Person.Rank == ESequenceRank::AngelKing) { ++Count; }
+			if (Person.Rank == ESequenceRank::QuasiGod) { ++Count; }
 		});
 	return Count;
 }
@@ -111,12 +111,12 @@ bool IsUnlocked(EExpulsion Kind, const FXWWorld& World)
 	{
 	case EExpulsion::Banish:
 		// ⭐⭐ 驱逐**一开始就有** —— 用户定：前期只有主角一位不完整的
-		//    天使之王，⚠️ 而它能做的只有驱逐。
-		//    ⭐ 所以驱逐不看天使之王数量，只看犹格之力还剩几次。
+		//    准神，⚠️ 而它能做的只有驱逐。
+		//    ⭐ 所以驱逐不看准神数量，只看犹格之力还剩几次。
 		return true;
 
 	case EExpulsion::Intercept:
-		return CountAngelKings(World) >= Params.AngelKingsToIntercept;
+		return CountQuasiGods(World) >= Params.QuasiGodsToIntercept;
 
 	default:
 		return false;
@@ -339,7 +339,7 @@ bool TickBarrier(FXWWorld& World)
 	// --- ⭐⭐ 主触发：首位古神诞生 ---
 	//
 	//   用户给的理由：这时地面有能力抗衡外神了 ——
-	//   ⭐ **犹格 + 古神 + 即将到来的天使之王**。
+	//   ⭐ **犹格 + 古神 + 即将到来的准神**。
 	World.GetGods().ForEachGod(
 		[&Reason](FGodHandle, const FGod& God)
 		{
@@ -527,7 +527,7 @@ int32 TickWhisper(FXWWorld& World)
 		{
 			// --- ⚠️⚠️ 只影响**无归属的凡人**，三条筛选各有理由 ---
 			//
-			//   ① 只收凡人：⭐ 亚当（天使之王）不该被外神呓语拐走，
+			//   ① 只收凡人：⭐ 亚当（准神）不该被外神呓语拐走，
 			//      ⚠️ 而他是唯一一个会站在地图上的非凡人。
 			//
 			//   ② 只收**没有文明**的：⭐⭐ XY-2 之后途径首先跟着
@@ -871,7 +871,7 @@ int32 TickGodHunt(FXWWorld& World)
 
 	// --- ⭐ 先收齐这一回合**打得动神**的人 ---
 	//
-	//   ⏳ 判据极简（占位）：⭐ 天使之王与天使 —— ⚠️ 凡人堆再多也没用，
+	//   ⏳ 判据极简（占位）：⭐ 准神与天使 —— ⚠️ 凡人堆再多也没用，
 	//      而让凡人送死会把长跑变成一场屠杀。
 	//   ⚠️ 按槽位序遍历 —— ⭐ 确定性。
 	TArray<FPersonHandle> Hunters;

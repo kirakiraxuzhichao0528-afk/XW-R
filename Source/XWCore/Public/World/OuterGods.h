@@ -34,9 +34,9 @@ class FXWWorld;
  * 【⚠️⚠️ 驱逐 / 消灭 / 拦截是**随实力解锁的三档**，不是三个并列选项】
  *
  * ```
- * 天使之王 0 位   →  ⚠️ **只能驱逐**
- * 天使之王 ≥ 2    →  ⭐ 可以**消灭**（落地之后）
- * 天使之王 ≥ 3    →  ⭐⭐ 可以**拦截**（还在场外时，在地球外解决）
+ * 准神 0 位   →  ⚠️ **只能驱逐**
+ * 准神 ≥ 2    →  ⭐ 可以**消灭**（落地之后）
+ * 准神 ≥ 3    →  ⭐⭐ 可以**拦截**（还在场外时，在地球外解决）
  * ```
  *
  *   ⭐⭐ 前期「只能驱逐、次数有限、还造响动、⚠️ 而且它还会回来」——
@@ -131,7 +131,7 @@ XWCORE_API const TCHAR* GetYogPowerUseName(EYogPowerUse Use);
  * 【⚠️⚠️ 为什么必须有兜底时代】
  *
  *   主触发是「首位古神诞生」（用户定：这时地面扛得住了 ——
- *   犹格 + 古神 + 即将到来的天使之王）。
+ *   犹格 + 古神 + 即将到来的准神）。
  *
  *   ⚠️ 但只认这一条的话：一局里要是没有任何神被养到古神，
  *      **屏障永不撤、外神永远进不来** —— ⭐ 局面卡死，
@@ -275,8 +275,8 @@ struct FOuterGodParams
 
 	// --- 动手 -----------------------------------------------------------
 
-	/** ⭐⭐ 要几位天使之王才能在**地球外拦截**（⏳ 占位） */
-	int32 AngelKingsToIntercept = 3;
+	/** ⭐⭐ 要几位准神才能在**地球外拦截**（⏳ 占位） */
+	int32 QuasiGodsToIntercept = 3;
 
 	/** ⚠️ 一次驱逐产生多少响动（⏳ 占位）—— ⭐ 动用神力是要付账的 */
 	float BanishClamor = 12.0f;
@@ -388,7 +388,7 @@ enum class EExpulsionResult : uint8
 	/** ⚠️ 没有这位神 */
 	NoSuchGod,
 
-	/** ⚠️ 实力不够 —— ⭐ 天使之王数量没到门槛 */
+	/** ⚠️ 实力不够 —— ⭐ 准神数量没到门槛 */
 	NotUnlocked,
 
 	/** ⚠️ 犹格之力用完了（整局九次） */
@@ -508,8 +508,8 @@ namespace XWOuterGods
 	 */
 	XWCORE_API int32 TickWhisper(FXWWorld& World);
 
-	/** ⭐ 场上现在有几位天使之王 —— 三档解锁看它 */
-	XWCORE_API int32 CountAngelKings(const FXWWorld& World);
+	/** ⭐ 场上现在有几位准神 —— 三档解锁看它 */
+	XWCORE_API int32 CountQuasiGods(const FXWWorld& World);
 
 	/** ⭐ 这种动手方式现在解锁了吗（⚠️ 只看实力，不看具体那位神） */
 	XWCORE_API bool IsUnlocked(EExpulsion Kind, const FXWWorld& World);

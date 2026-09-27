@@ -18,7 +18,7 @@ const TCHAR* GetTrialName(ETrial Trial)
 	{
 	case ETrial::Saint:     return TEXT("圣徒试炼");
 	case ETrial::Angel:     return TEXT("天使试炼");
-	case ETrial::AngelKing: return TEXT("天使之王试炼");
+	case ETrial::QuasiGod: return TEXT("准神试炼");
 	default:                return TEXT("无需试炼");
 	}
 }
@@ -34,7 +34,7 @@ ETrial GetRequiredTrial(ESequenceRank Rank)
 	{
 	case ESequenceRank::Saint:     return ETrial::Saint;
 	case ESequenceRank::Angel:     return ETrial::Angel;
-	case ESequenceRank::AngelKing: return ETrial::AngelKing;
+	case ESequenceRank::QuasiGod: return ETrial::QuasiGod;
 	default:                       return ETrial::Num;
 	}
 }
@@ -51,7 +51,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::NotEnoughReason:   return TEXT("理性不够");
 	case EBreakthroughResult::TrialNotPassed:    return TEXT("还没通过对应的试炼");
 	case EBreakthroughResult::QuotaFull:         return TEXT("这条途径的这一级名额满了");
-	case EBreakthroughResult::NeedsTrait:        return TEXT("天使之王必须容纳一份特质");
+	case EBreakthroughResult::NeedsTrait:        return TEXT("准神必须容纳一份特质");
 	case EBreakthroughResult::NoTraitAvailable:  return TEXT("没有可容纳的特质（没有古神就没有特质）");
 	default:                                     return TEXT("未知原因");
 	}
@@ -104,8 +104,8 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 	const FName Pathway = World.GetPathwayOf(Handle);
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 
-	// ⚠️ 天使之王已经是这条路的顶了（再上去是"神"，那不由此路晋升）
-	if (Person->Rank >= ESequenceRank::AngelKing)
+	// ⚠️ 准神已经是这条路的顶了（再上去是"神"，那不由此路晋升）
+	if (Person->Rank >= ESequenceRank::QuasiGod)
 	{
 		return EBreakthroughResult::AtMaxRank;
 	}
@@ -132,7 +132,7 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 	//   ⭐ 先报终身那条：⚠️ 否则 AI 会年复一年地给一个**永远够不着**的人
 	//      喂神性，⚠️⚠️ 而症状只是"这个文明的圣徒一直没出来"，**不报错**。
 	//
-	//   ⭐ 容量 2100 才当得上天使之王，而天生够的只有 1% ——
+	//   ⭐ 容量 2100 才当得上准神，而天生够的只有 1% ——
 	//      ⚠️ 差的那一截要靠安抚物补（🔗 挂起 H-6，那条链目前断着）。
 	if (Person->ReasonCapacity < Threshold)
 	{
@@ -156,9 +156,9 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 		return EBreakthroughResult::QuotaFull;
 	}
 
-	// ⭐⭐ 天使之王必须容纳一份特质 —— ⚠️ 而特质只在旧日→古神那一刻分化。
-	//    ⭐ 于是「没有古神就没有天使之王」是**机制上成立的**，不是一句设定。
-	if (Target == ESequenceRank::AngelKing)
+	// ⭐⭐ 准神必须容纳一份特质 —— ⚠️ 而特质只在旧日→古神那一刻分化。
+	//    ⭐ 于是「没有古神就没有准神」是**机制上成立的**，不是一句设定。
+	if (Target == ESequenceRank::QuasiGod)
 	{
 		// ⭐⭐ M7.5：问的不再是「世上有没有一份没人要的」，
 		//    ⚠️ 而是「**这个人够不够得着**」—— 在他手上，或在他文明的城里。
@@ -169,7 +169,7 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 		}
 
 		// ⚠️ 走 `BreakThrough` 不指定特质的话，在这里挡住 ——
-		//    ⭐ 天使之王必须**明确**容纳哪一份（那决定了他的形状）
+		//    ⭐ 准神必须**明确**容纳哪一份（那决定了他的形状）
 		return EBreakthroughResult::NeedsTrait;
 	}
 
@@ -238,7 +238,7 @@ EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
 	return EBreakthroughResult::Ok;
 }
 
-EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Handle, FItemHandle Trait,
+EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Handle, FItemHandle Trait,
 	FXWWorld& World)
 {
 	const EBreakthroughResult Why = CanBreakThrough(Handle, World);
@@ -250,7 +250,7 @@ EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Handle, FItemHandle Tr
 	}
 
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || NextRank(Person->Rank) != ESequenceRank::AngelKing)
+	if (!Person || NextRank(Person->Rank) != ESequenceRank::QuasiGod)
 	{
 		return EBreakthroughResult::InvalidPerson;
 	}
@@ -289,12 +289,12 @@ EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Handle, FItemHandle Tr
 		}
 	}
 
-	ApplyBreakthrough(Handle, ESequenceRank::AngelKing, World);
+	ApplyBreakthrough(Handle, ESequenceRank::QuasiGod, World);
 
-	// ⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「天使之王」
+	// ⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「准神」
 	{
 		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::AngelKingRose;
+		Entry.Kind = EChronicleKind::QuasiGodRose;
 		Entry.Person = Handle;
 		if (const FPerson* Who = World.GetEntities().FindPerson(Handle))
 		{
@@ -317,7 +317,7 @@ bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld
 	//    （2026-09-04 用户更正 —— 原先写的"献祭窗口"是错的）。
 	//
 	//   ⭐ 代价因此是**具体的、有主的**：要转去黄衣，就得杀一个黄衣的同阶者，
-	//      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 天使之王 1）。
+	//      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 准神 1）。
 	//   ⭐⭐ 于是转途径**不是一次自我修行，是一次对别人的攻击**。
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	const FPerson* Victim = World.GetEntities().FindPerson(SacrificeHandle);
@@ -358,8 +358,8 @@ bool SetMythicForm(FPersonHandle Handle, bool bActive, FXWWorld& World)
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return false; }
 
-	// ⚠️ 只有天使之王有神话生物形态
-	if (Person->Rank != ESequenceRank::AngelKing) { return false; }
+	// ⚠️ 只有准神有神话生物形态
+	if (Person->Rank != ESequenceRank::QuasiGod) { return false; }
 
 	Person->bMythicFormActive = bActive;
 	return true;
@@ -396,8 +396,8 @@ int32 ReleaseTraitsOf(FPersonHandle Handle, FXWWorld& World)
 {
 	// ⭐⭐ 他容纳的特质**回到"可抢"**（2026-09-04 用户定）。
 	//
-	//   ⭐ 于是「**杀掉对方的天使之王来抢特质**」成立了 ——
-	//      ⚠️ 天使之王因此变成全场最高价值的目标。
+	//   ⭐ 于是「**杀掉对方的准神来抢特质**」成立了 ——
+	//      ⚠️ 准神因此变成全场最高价值的目标。
 	//
 	// ⭐ M7.6：特质是**道具** —— ⚠️ 「放下」就是把位置置空，
 	//    ⭐ 不必再手工清三个字段。

@@ -380,7 +380,7 @@ void GetUnaffiliatedMortals(const FXWWorld& World, TArray<FPersonHandle>& OutPeo
 			if (Person.Civilization.IsSet()) { return; }
 
 			// ⚠️⚠️ **只收凡人** —— ⭐ 无归属的还有两种东西不能算进来：
-			//    亚当（天使之王）与谈崩的外神化身（`Rank = God`）。
+			//    亚当（准神）与谈崩的外神化身（`Rank = God`）。
 			//    ⚠️ 把它们当成"可收编的人口"会很荒唐，而且不会报错。
 			if (Person.Rank != ESequenceRank::Mortal) { return; }
 

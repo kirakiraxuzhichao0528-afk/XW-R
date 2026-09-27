@@ -783,7 +783,7 @@ inline constexpr float GetAttributeBudget(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return 30.0f;
 	case ESequenceRank::Saint:             return 40.0f;
 	case ESequenceRank::Angel:             return 50.0f;
-	case ESequenceRank::AngelKing:         return 60.0f;
+	case ESequenceRank::QuasiGod:         return 60.0f;
 	default:                               return 0.0f;   // ⚠️ 凡人与神都不走这条
 	}
 }
@@ -853,7 +853,7 @@ inline constexpr int32 GetPathwayRankCount() { return 6; }
 inline constexpr int32 PathwayRankIndex(ESequenceRank Rank)
 {
 	return (Rank >= ESequenceRank::LowExtraordinary
-		 && Rank <= ESequenceRank::AngelKing)
+		 && Rank <= ESequenceRank::QuasiGod)
 		? (int32)Rank - (int32)ESequenceRank::LowExtraordinary
 		: INDEX_NONE;
 }

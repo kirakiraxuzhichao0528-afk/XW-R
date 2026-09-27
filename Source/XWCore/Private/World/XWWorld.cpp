@@ -262,7 +262,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	// --- ⭐⭐ 亚当 ---
 	//
 	//   世界观文档 四：犹格介入造物主与黑山羊的交合，促成了
-	//   **天使之王·亚当（黑山羊特质）**的降生；⭐ 人类是亚当分化理性生的。
+	//   **准神·亚当（黑山羊特质）**的降生；⭐ 人类是亚当分化理性生的。
 	//
 	//   ⚠️ 他**不属于任何文明** —— 开局根本没有文明。
 	//   ⏳ 途径用占位 `Path.Shub`（用户定：莎布本体之后再设计）。
@@ -314,7 +314,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 			}
 
 			AdamPerson.Name = AdamName;
-			AdamPerson.Rank = ESequenceRank::AngelKing;
+			AdamPerson.Rank = ESequenceRank::QuasiGod;
 			AdamPerson.AssignedPathway = CivBirthParams.AdamPathway;
 			AdamPerson.State = EPersonState::OnMap;
 			AdamPerson.TileIndex = Site;
@@ -604,7 +604,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//
 		// ⭐⭐⭐ **2026-09-20 起逐神取值**（🔗 H-54）——
 		//    ⚠️⚠️ 原先八位神共用一个 `InitialGodDivinity = 1000`，
-		//    ⭐ 而天使之王的持有上限是 **2800** ——
+		//    ⭐ 而准神的持有上限是 **2800** ——
 		//       **神比准神还弱**，而且是静默的。
 		//    ⭐⭐ 现在走内容表：弱 6000 / 中 6300 / 强 6600，
 		//       ⚠️ 极差只有 1.10（用户定「外神应该是差不多的区间」）。
@@ -1971,11 +1971,11 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 
 	// --- ⭐⭐⭐ 他身上的**特质**有去处（M7.5，2026-09-07 用户定）---
 	//
-	//   ⚠️⚠️ 这一段在 M7.5 之前**完全不存在** —— ⭐ 于是杀掉一位天使之王，
+	//   ⚠️⚠️ 这一段在 M7.5 之前**完全不存在** —— ⭐ 于是杀掉一位准神，
 	//      他的特质**永远锁在一个死人的句柄上**，`IsAvailable()` 恒为 false，
 	//      ⚠️ 那份特质从世界上**消失了**。
-	//   ⭐⭐ 而 M6.5 的注释白纸黑字写着「杀掉对方的天使之王来抢特质，
-	//      天使之王因此变成全场最高价值的目标」——
+	//   ⭐⭐ 而 M6.5 的注释白纸黑字写着「杀掉对方的准神来抢特质，
+	//      准神因此变成全场最高价值的目标」——
 	//      ⚠️⚠️ **那句话到 M7.5 之前一直是假的**（第 ⑱ 次不报错地关着，
 	//      ⭐ 而这一次它关掉的是 **M7 整场战争的动机**）。
 	//
@@ -2689,7 +2689,7 @@ void FXWWorld::TickTreasuries()
 		//      **挂在人身上，因为人就是单位。**
 		//
 		//   ⚠️⚠️ 于是「多养几个天使」第一次有了**经济代价** ——
-		//      ⭐ 一个天使之王抵六百个凡人。
+		//      ⭐ 一个准神抵六百个凡人。
 		//      ⏳ 与 L3-2 那次事故（金币归零 → 建筑被逐个拆光）在同一条线上。
 		//   ⭐ **征兵制**（政策卡）在这里减免：每个人每回合 −N 金币。
 		//      ⚠️ 减不到负数 —— ⭐ 一张卡不该让养兵变成**赚钱**。

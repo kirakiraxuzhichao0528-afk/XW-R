@@ -13,7 +13,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//
 	//   ⚠️⚠️ **过渡态**：途径加值还没接（🔗 阶段 7 / H-35），
 	//      ⭐⭐ 所以**现在序列完全不影响攻防** ——
-	//      力量成长高的凡人比天使之王能打。
+	//      力量成长高的凡人比准神能打。
 	//      ⭐ 等 `FAttributes::AddBonus` 那条链接上，这条自己正过来。
 	//
 	//   ⭐ 个体差异由四维自己带（出生滚成长 0.1~3.5），不再另叠一层。
@@ -23,7 +23,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 
 	// --- ⭐⭐ 血上限 = **神性上限**（2026-09-19 阶段 4 改）---
 	//
-	//   ⚠️⚠️ 原来查 `HealthByRank`（凡人 10、天使之王 2000），
+	//   ⚠️⚠️ 原来查 `HealthByRank`（凡人 10、准神 2000），
 	//      ⭐ 而四维是 `基准 10 × 成长 0.1~3.5` ≈ 1~35 ——
 	//      ⚠️⚠️ **两个量级根本对不上**：一下伤害 ≈ 10，正好等于凡人满血，
 	//         ⭐⭐ 实测就是**一下秒杀**（观测读数从 15 下挥击掉到 1 下）。

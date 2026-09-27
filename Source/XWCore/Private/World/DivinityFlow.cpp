@@ -228,7 +228,7 @@ const TCHAR* GetApotheosisResultName(EApotheosisResult Result)
 	switch (Result)
 	{
 	case EApotheosisResult::Done:                 return TEXT("登临神位");
-	case EApotheosisResult::NotAngelKing:         return TEXT("不是天使之王");
+	case EApotheosisResult::NotQuasiGod:         return TEXT("不是准神");
 	case EApotheosisResult::NoPathway:            return TEXT("没有途径");
 	case EApotheosisResult::PathwayGodStillAlive: return TEXT("那条途径的神还活着");
 	case EApotheosisResult::NotEnoughDivinity:    return TEXT("汲取不到足够的神性");
@@ -277,12 +277,12 @@ EApotheosisResult AscendToGodhood(FPersonHandle PersonHandle, FXWWorld& World,
 	OutNewGod = FGodHandle();
 
 	const FPerson* Read = World.GetEntities().FindPerson(PersonHandle);
-	if (!Read) { return EApotheosisResult::NotAngelKing; }
+	if (!Read) { return EApotheosisResult::NotQuasiGod; }
 
-	// ⚠️ 只有天使之王登得上去 —— ⭐ 因为**只有他容纳了一份特质**
-	if (Read->Rank != ESequenceRank::AngelKing)
+	// ⚠️ 只有准神登得上去 —— ⭐ 因为**只有他容纳了一份特质**
+	if (Read->Rank != ESequenceRank::QuasiGod)
 	{
-		return EApotheosisResult::NotAngelKing;
+		return EApotheosisResult::NotQuasiGod;
 	}
 
 	const FName Pathway = World.GetPathwayOf(PersonHandle);
@@ -376,7 +376,7 @@ EApotheosisResult AscendToGodhood(FPersonHandle PersonHandle, FXWWorld& World,
 	}
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐ 天使之王「%s」**登临神位** —— 汲取神性 %.1f，"
+		TEXT("[XW] ⭐⭐ 准神「%s」**登临神位** —— 汲取神性 %.1f，"
 			 "理性 %.1f，清醒度 %.2f（⚠️ 成为**旧日**，不是古神）。"),
 		*Name, Drawn, Reason, Drawn > 0.0f ? Reason / Drawn : 1.0f);
 

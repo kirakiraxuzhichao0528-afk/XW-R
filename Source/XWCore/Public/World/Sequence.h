@@ -30,7 +30,7 @@ class FXWWorld;
  *
  *     圣徒      ⚠️ **外形异化** + 由外形长出的**神赐天赋** —— 彻底脱离凡人
  *     天使      ⭐ **重归人类外表** + 翼 —— 可以飞行
- *     天使之王  ⭐⭐ 六翼 + **神话生物形态**（半神）
+ *     准神  ⭐⭐ 六翼 + **神话生物形态**（半神）
  *
  *   ⭐ 真正的断层在**圣徒**：初/中/高阶与凡人差距还没那么大。
  *
@@ -43,7 +43,7 @@ class FXWWorld;
  * ```
  *
  *   ⭐ 代价是**具体的、有主的**：要转去黄衣，就得杀一个黄衣的同阶者，
- *      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 天使之王 1）。
+ *      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 准神 1）。
  *   ⭐⭐ 于是转途径**不是一次自我修行，是一次对别人的攻击**。
  * ============================================================================
  */
@@ -53,7 +53,7 @@ enum class ETrial : uint8
 {
 	Saint = 0,      // 圣徒试炼
 	Angel,          // 天使试炼
-	AngelKing,      // 天使之王试炼
+	QuasiGod,      // 准神试炼
 
 	Num
 };
@@ -75,7 +75,7 @@ enum class EBreakthroughResult : uint8
 	NotEnoughReason,    // ⚠️ 理性不够
 	TrialNotPassed,     // ⏳ 高序列要先过试炼
 	QuotaFull,          // ⚠️ 这条途径的这一级名额满了
-	NeedsTrait,         // ⭐⭐ 天使之王必须容纳一份特质
+	NeedsTrait,         // ⭐⭐ 准神必须容纳一份特质
 	NoTraitAvailable,   // ⚠️ 一份可抢的特质都没有（没有古神就没有特质）
 
 	Num
@@ -113,7 +113,7 @@ struct FSequenceParams
 	 */
 	float PromotionDivinityCostRatio = 0.5f;
 
-	// --- ⭐⭐ 天使之王的神话生物形态（M6.5，用户定：可切换 + 有代价）------
+	// --- ⭐⭐ 准神的神话生物形态（M6.5，用户定：可切换 + 有代价）------
 
 	/**
 	 * ⭐⭐ 展开神话形态每回合往**响动**里灌多少（⏳ 占位）。
@@ -148,7 +148,7 @@ namespace XWSequence
 	/**
 	 * ⭐⭐ 能不能突破到下一级 —— ⚠️ 返回**具体原因**。
 	 *
-	 * ⭐ 「升不上去」和「天使之王已经有一个了」对玩家是完全不同的两句话。
+	 * ⭐ 「升不上去」和「准神已经有一个了」对玩家是完全不同的两句话。
 	 */
 	XWCORE_API EBreakthroughResult CanBreakThrough(FPersonHandle Person,
 		const FXWWorld& World);
@@ -160,19 +160,19 @@ namespace XWSequence
 	 * 消耗神性 → 改 Rank → ⭐ 授予该级三个途径技能
 	 * ```
 	 *
-	 * ⚠️ 天使之王还要**容纳一份特质** —— 见 `BreakThroughToAngelKing`。
+	 * ⚠️ 准神还要**容纳一份特质** —— 见 `BreakThroughToQuasiGod`。
 	 */
 	XWCORE_API EBreakthroughResult BreakThrough(FPersonHandle Person, FXWWorld& World);
 
 	/**
-	 * ⭐⭐ 突破成天使之王，并**容纳指定的那份特质**。
+	 * ⭐⭐ 突破成准神，并**容纳指定的那份特质**。
 	 *
 	 * ⚠️ 跨得**远**的途径会半疯（⭐ 相邻的不会）—— 复用 M6.3-4 的 `ContainFrom`。
 	 * ⭐ 犹格万能兼容，不受限。
 	 *
 	 * @param Trait ⭐ 要容纳的那一份（⚠️ M7.6 起是**道具句柄**，不是下标）
 	 */
-	XWCORE_API EBreakthroughResult BreakThroughToAngelKing(FPersonHandle Person,
+	XWCORE_API EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Person,
 		FItemHandle Trait, FXWWorld& World);
 
 	/**
@@ -191,7 +191,7 @@ namespace XWSequence
 		FXWWorld& World);
 
 	/**
-	 * ⭐⭐ 天使之王展开 / 收起**神话生物形态**。
+	 * ⭐⭐ 准神展开 / 收起**神话生物形态**。
 	 *
 	 * ⚠️ 展开着每回合：往响动里灌一笔 + 烧掉他自己的理性（回犹格的池子）。
 	 * ⭐ 「半神形态」不是免费的强力按钮 —— **禁令不是规则写死的，是代价写死的。**
@@ -204,8 +204,8 @@ namespace XWSequence
 	/**
 	 * ⚠️⚠️ 一个人死了 —— ⭐ 他容纳的特质**回到"可抢"**（用户 2026-09-04 定）。
 	 *
-	 * ⭐⭐ 于是「**杀掉对方的天使之王来抢特质**」成立了 ——
-	 *    天使之王因此变成全场最高价值的目标。
+	 * ⭐⭐ 于是「**杀掉对方的准神来抢特质**」成立了 ——
+	 *    准神因此变成全场最高价值的目标。
 	 */
 	XWCORE_API int32 ReleaseTraitsOf(FPersonHandle Person, FXWWorld& World);
 
@@ -216,9 +216,9 @@ namespace XWSequence
 	 * >   可以作为道具，像安抚物一样进道具栏和首都国库」
 	 *
 	 * ⭐⭐ **拿到 ≠ 容纳**：转过去的是 `Carrier`（道具栏），不是 `Holder`（容纳）——
-	 *    ⚠️ 所以杀死者**不必是天使之王**，⭐ 他只要拿得走那件东西。
+	 *    ⚠️ 所以杀死者**不必是准神**，⭐ 他只要拿得走那件东西。
 	 *
-	 * ⭐ 于是「杀掉对方的天使之王」第一次变成**任何人都做得到**的事：
+	 * ⭐ 于是「杀掉对方的准神」第一次变成**任何人都做得到**的事：
 	 *    ⚠️ 它值钱不是因为难杀，是因为**他身上有东西**。
 	 *
 	 * @return 转走了几份
@@ -252,7 +252,7 @@ namespace XWSequence
 	 * ⭐⭐ 找一份这个人**够得着**的特质（M7.6）。
 	 *
 	 * ⚠️ 按注册表槽位序取第一份 —— ⭐ 确定性。
-	 * ⭐ AI 突破成天使之王时用它；⚠️ 找不到就说明这个文明还没有特质可用。
+	 * ⭐ AI 突破成准神时用它；⚠️ 找不到就说明这个文明还没有特质可用。
 	 */
 	XWCORE_API FItemHandle FindReachableTrait(FPersonHandle Person,
 		const FXWWorld& World);

@@ -47,9 +47,9 @@ enum class ESequenceRank : uint8
 	LowExtraordinary,  // 初阶非凡者  ┐
 	MidExtraordinary,  // 中阶非凡者  ├ 无名额限制，有人口就行
 	HighExtraordinary, // 高阶非凡者  ┘
-	Saint,             // 圣者        —— 4 位
+	Saint,             // 圣徒        —— 4 位
 	Angel,             // 天使        —— 2 位
-	AngelKing,         // 天使之王    —— 1 位
+	QuasiGod,         // 准神    —— 1 位
 	God,               // 神
 
 	Num
@@ -71,7 +71,7 @@ inline constexpr int32 GetSequenceQuota(ESequenceRank Rank)
 	{
 	case ESequenceRank::Saint:     return 4;
 	case ESequenceRank::Angel:     return 2;
-	case ESequenceRank::AngelKing: return 1;
+	case ESequenceRank::QuasiGod: return 1;
 	default:                       return 0;   // 不限
 	}
 }
@@ -102,10 +102,10 @@ inline constexpr bool IsSequenceQuotaLimited(ESequenceRank Rank)
  *
  * 300~1000   权重 95   →  ⭐ 中位 450 的人卡在**中阶**
  * 1000~2000  权重  4   →  圣徒 / 天使
- * 2000~2800  权重  1   →  ⭐⭐ **只有这一档天生够得着天使之王（2100）**
+ * 2000~2800  权重  1   →  ⭐⭐ **只有这一档天生够得着准神（2100）**
  * ```
  *
- * ⚠️ 而天使之王名额正好是 **1** —— ⭐ 不是调出来的，是两张表自己对上的。
+ * ⚠️ 而准神名额正好是 **1** —— ⭐ 不是调出来的，是两张表自己对上的。
  */
 inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
 {
@@ -117,7 +117,7 @@ inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return  600.0f;
 	case ESequenceRank::Saint:             return 1000.0f;
 	case ESequenceRank::Angel:             return 1500.0f;
-	case ESequenceRank::AngelKing:         return 2100.0f;
+	case ESequenceRank::QuasiGod:         return 2100.0f;
 	default:                               return 2100.0f;   // ⚠️ God：不由此路晋升
 	}
 }
@@ -135,7 +135,7 @@ inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
  * ⭐⭐ **神这一档的神性上限**（2026-09-20，🔗 H-54）。
  *
  * ⚠️⚠️ 这不是阶梯的一格 —— ⭐ 阶梯是**凡人走上来的那条路**，
- *    它到天使之王（2100）就到头了。神不是走上来的，是生下来就是的
+ *    它到准神（2100）就到头了。神不是走上来的，是生下来就是的
  *    （外神都是莎布所生，世界观 §3）。
  *
  * ⭐ 取值 = **三柱神档的神性**，也就是现存最高的那位（犹格 9000）——
@@ -150,13 +150,13 @@ inline constexpr float GetGodDivinityCeiling() { return 9000.0f; }
 
 inline constexpr float GetDivinityCeilingForRank(ESequenceRank Rank)
 {
-	// ⭐⭐ 神单独一档 —— ⚠️ 原先它走 `Rank >= AngelKing` 短路，
-	//    和天使之王一样封在 **2100**：⭐ 一位神性 6300 的旧日
+	// ⭐⭐ 神单独一档 —— ⚠️ 原先它走 `Rank >= QuasiGod` 短路，
+	//    和准神一样封在 **2100**：⭐ 一位神性 6300 的旧日
 	//    上场时兵力会被砍到 2100，**而且不报错**。🔗 H-54
 	if (Rank >= ESequenceRank::God) { return GetGodDivinityCeiling(); }
 
-	return Rank >= ESequenceRank::AngelKing
-		? GetDivinityThreshold(ESequenceRank::AngelKing)
+	return Rank >= ESequenceRank::QuasiGod
+		? GetDivinityThreshold(ESequenceRank::QuasiGod)
 		: GetDivinityThreshold((ESequenceRank)((int32)Rank + 1));
 }
 
@@ -183,7 +183,7 @@ inline constexpr float GetSequenceUpkeep(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return  4.0f;
 	case ESequenceRank::Saint:             return 10.0f;
 	case ESequenceRank::Angel:             return 25.0f;
-	case ESequenceRank::AngelKing:         return 60.0f;   // ⚠️ 养一个抵六百个凡人
+	case ESequenceRank::QuasiGod:         return 60.0f;   // ⚠️ 养一个抵六百个凡人
 	default:                               return  0.0f;   // ⚠️ 神不收钱 —— 它不是这个文明的人
 	}
 }
@@ -195,11 +195,11 @@ inline constexpr float GetSequenceUpkeep(ESequenceRank Rank)
 /**
  * ⭐ 一个参战者打一场仗灌多少响动（⏳ 占位）。
  *
- * > 「**圣徒以下微乎其微**，圣徒和天使、天使之王产生的**也不多**，
+ * > 「**圣徒以下微乎其微**，圣徒和天使、准神产生的**也不多**，
  * >   但是**神话形态会比较多**」
  *
  * ⭐⭐ 于是响动第一次有了「**谁在打**」的分辨率 ——
- *    ⚠️ 凡人互砍吵不醒任何东西，⭐ 而一个展开神话形态的天使之王会。
+ *    ⚠️ 凡人互砍吵不醒任何东西，⭐ 而一个展开神话形态的准神会。
  *
  */
 inline constexpr float GetSequenceClamor(ESequenceRank Rank)
@@ -212,7 +212,7 @@ inline constexpr float GetSequenceClamor(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return 0.05f;   // ┘
 	case ESequenceRank::Saint:             return 0.5f;    // ┐
 	case ESequenceRank::Angel:             return 1.0f;    // ├ ⭐「也不多」
-	case ESequenceRank::AngelKing:         return 2.0f;    // ┘
+	case ESequenceRank::QuasiGod:         return 2.0f;    // ┘
 	default:                               return 4.0f;    // ⏳ 神 —— 用户没提，我拟
 	}
 }
@@ -221,7 +221,7 @@ inline constexpr float GetSequenceClamor(ESequenceRank Rank)
  * ⭐⭐ 展开**神话形态**的人打一场灌多少（⏳ 占位）。
  *
  * ⚠️ 它**盖过**序列那一档，不是叠加 —— ⭐ 展开形态的那一下才是响的源头。
- * ⚠️ 比天使之王本体高一个量级。
+ * ⚠️ 比准神本体高一个量级。
  */
 inline constexpr float GetMythicFormClamor() { return 8.0f; }
 
@@ -249,7 +249,7 @@ inline constexpr float GetMythicFormClamor() { return 8.0f; }
  *      ⚠️ 留**一个数**而不是整张表，是为了让这个窟窿**看得见**。
  *
  *   ⏳ 标定靶子（2026-09-07 用户定）：
- *      **「旧日的战力大概是差不多三个天使之王组队能打赢的程度」**
+ *      **「旧日的战力大概是差不多三个准神组队能打赢的程度」**
  *
  * 🔗 **H-54**。
  */

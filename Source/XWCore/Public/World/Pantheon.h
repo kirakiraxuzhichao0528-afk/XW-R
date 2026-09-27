@@ -135,7 +135,7 @@ namespace XWPantheon
 	 * ⭐ 容纳另一位神的特质会不会**半疯**（L4-3）。
 	 *
 	 * ⚠️ 耦合度低于阈值就会 —— 而这正是玩家的介入空间：
-	 *    **促成一次跨谱系的容纳，制造一个半疯的天使之王**。
+	 *    **促成一次跨谱系的容纳，制造一个半疯的准神**。
 	 */
 	XWCORE_API bool WouldMadden(const FGod& Host, const FGod& Foreign,
 		const FPantheonParams& Params);

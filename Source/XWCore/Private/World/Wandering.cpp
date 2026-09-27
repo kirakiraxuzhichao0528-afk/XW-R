@@ -370,7 +370,7 @@ int32 TickWandering(FXWWorld& World)
 		[&Movers](FPersonHandle Handle, const FPerson& Person)
 		{
 			// ⭐ 只收**地图上、无归属、站着的凡人**
-			//   ⚠️ 凡人这一条同时挡掉了亚当（天使之王，而且移动力本来就是 0）
+			//   ⚠️ 凡人这一条同时挡掉了亚当（准神，而且移动力本来就是 0）
 			if (Person.Rank != ESequenceRank::Mortal) { return; }
 			if (Person.Civilization.IsSet()) { return; }   // ⭐ 用户定：有文明的人先不管
 			if (!Person.IsOnMap()) { return; }

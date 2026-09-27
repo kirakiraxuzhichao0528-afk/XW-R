@@ -15,7 +15,7 @@ const TCHAR* GetClamorSourceName(EClamorSource Source)
 	{
 	case EClamorSource::Pantheon:        return TEXT("神的存在");
 	case EClamorSource::Rogue:           return TEXT("失控者");
-	case EClamorSource::AngelKings:      return TEXT("天使之王");
+	case EClamorSource::QuasiGods:      return TEXT("准神");
 	case EClamorSource::OracleTasks:     return TEXT("神谕任务");
 	case EClamorSource::GodPower:        return TEXT("动用神力");
 	case EClamorSource::Sacrifice:       return TEXT("献祭");
@@ -37,8 +37,8 @@ bool IsClamorSourceLive(EClamorSource Source)
 		return false;
 
 	// ⭐⭐ 这两项在 M6.5 接上了：
-	//    天使之王真的有人当了；⭐ 而「动用神力」就是**天使之王展开神话形态**。
-	case EClamorSource::AngelKings:
+	//    准神真的有人当了；⭐ 而「动用神力」就是**准神展开神话形态**。
+	case EClamorSource::QuasiGods:
 	case EClamorSource::GodPower:
 		return true;
 
@@ -53,9 +53,9 @@ namespace XWClamor
 /**
  * ⭐ 神的存在本身就吵。
  *
- * ⚠️⚠️ 「神多 + 天使之王多 → 水位抬高」是 M6.1 就记下的老待办 ——
+ * ⚠️⚠️ 「神多 + 准神多 → 水位抬高」是 M6.1 就记下的老待办 ——
  *    ⭐ 这里终于接上。⚠️ 而它同时兑现了 L5-1 那句
- *       「天使之王上限是**天花板，不是预期值**」：
+ *       「准神上限是**天花板，不是预期值**」：
  *       ⭐ 真正拦住你的不是名额，是**你养不起那么多响动**。
  */
 static float ComputePantheonClamor(const FXWWorld& World, const FClamorParams& Params)
@@ -116,17 +116,17 @@ static float ComputeRogueClamor(const FXWWorld& World, const FClamorParams& Para
 	return Count * Params.PerRogue;
 }
 
-/** ⭐ 天使之王 —— M6.5 起真的有人能当了 */
-static float ComputeAngelKingClamor(const FXWWorld& World, const FClamorParams& Params)
+/** ⭐ 准神 —— M6.5 起真的有人能当了 */
+static float ComputeQuasiGodClamor(const FXWWorld& World, const FClamorParams& Params)
 {
 	int32 Count = 0;
 	World.GetEntities().ForEachPerson(
 		[&Count](FPersonHandle, const FPerson& Person)
 		{
-			if (Person.Rank == ESequenceRank::AngelKing) { ++Count; }
+			if (Person.Rank == ESequenceRank::QuasiGod) { ++Count; }
 		});
 
-	return Count * Params.PerAngelKing;
+	return Count * Params.PerQuasiGod;
 }
 
 void TickClamor(FXWWorld& World)
@@ -144,9 +144,9 @@ void TickClamor(FXWWorld& World)
 	float* By = Clamor.BySource;
 	By[(int32)EClamorSource::Pantheon]        = ComputePantheonClamor(World, Params);
 	By[(int32)EClamorSource::Rogue]           = ComputeRogueClamor(World, Params);
-	By[(int32)EClamorSource::AngelKings]      = ComputeAngelKingClamor(World, Params);
+	By[(int32)EClamorSource::QuasiGods]      = ComputeQuasiGodClamor(World, Params);
 
-	// ⭐⭐ 动用神力 = **天使之王展开神话形态** + **打架**（M6.5 / M7.3）。
+	// ⭐⭐ 动用神力 = **准神展开神话形态** + **打架**（M6.5 / M7.3）。
 	//    ⚠️ 形态那一半同时烧他自己的理性 —— 在 `XWSequence::TickMythicForms` 里。
 	//
 	//   ⚠️⚠️ 打架是**流量**，不是存量：⭐ 一场仗吵一回合，
@@ -155,7 +155,7 @@ void TickClamor(FXWWorld& World)
 	//         ⭐ 而**地板**（历史最高 × FloorRatio）已经替它记住了 ——
 	//            ⭐⭐ 一场神话形态的大战会**永久抬高世界的下限**。
 	//
-	//   ⏳ 分档（用户定）：圣徒以下微乎其微，圣徒/天使/天使之王也不多，
+	//   ⏳ 分档（用户定）：圣徒以下微乎其微，圣徒/天使/准神也不多，
 	//      ⭐⭐ **神话形态会比较多** —— 于是响动第一次有了「谁在打」的分辨率。
 	By[(int32)EClamorSource::GodPower] =
 		XWSequence::TickMythicForms(World) + World.PendingCombatClamor;
