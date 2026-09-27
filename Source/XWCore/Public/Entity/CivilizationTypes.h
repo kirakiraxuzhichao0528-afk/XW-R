@@ -182,18 +182,17 @@ struct FCivilization
 	FCivilizationPolicies Policies;
 
 	/**
-	 * ⭐ 战略资源存量（L0-4 定的**存量积累制**，M5.1）。
+	 * ⭐ 资源存量（L0-4 定的**存量积累制**，M5.1）：资源 Id → 份数。
 	 *
-	 * 已接入的战略资源地块每回合往这里加。
-	 * ⭐ 天然支持「攒够资源办一场大献祭」的节奏 —— 那正是献祭玩法要的。
-	 *
-	 * ⏳ 花在哪里（装备、高阶献祭）在 M6/M11。这一步只累积。
+	 * 本城领土内、已改良、看得见的资源格，每回合按 `Resources.csv` 的 `StockpilePerTurn` 往这里加。
+	 * 战略资源与奇珍都存在这里（2026-09-27 ER-6-11c b：奇珍也按份存，原名 `StrategicStockpile`）。
+	 * 花在装备打造上（ER-6-11c）。
 	 */
-	TMap<FName, float> StrategicStockpile;
+	TMap<FName, float> ResourceStockpile;
 
 	float GetStockpile(FName ResourceId) const
 	{
-		const float* Found = StrategicStockpile.Find(ResourceId);
+		const float* Found = ResourceStockpile.Find(ResourceId);
 		return Found ? *Found : 0.0f;
 	}
 
@@ -241,7 +240,7 @@ struct FCivilization
 		Ar << Civ.UnlockedPathways;
 		Ar << Civ.Progress;
 		Ar << Civ.Policies;
-		XWArchive::SerializeSorted(Ar, Civ.StrategicStockpile);
+		XWArchive::SerializeSorted(Ar, Civ.ResourceStockpile);
 		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
 		Ar << Civ.SkillBlueprints;
 		return Ar;

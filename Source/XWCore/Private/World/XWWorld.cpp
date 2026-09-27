@@ -2642,16 +2642,16 @@ void FXWWorld::TickTreasuries()
 					const FResourceDefinition* Res = XWResources::Find(Tile.Resource);
 					if (!Res || Res->StockpilePerTurn <= 0.0f) { continue; }
 
-					// 资源显示（2026-09-26）：还看不见的战略资源不进存量
+					// 资源显示（2026-09-26）：还看不见的资源不进存量
 					if (!XWResources::IsVisibleTo(*Res, &Civ->Progress)) { continue; }
 
-					// ⭐ 文明6：战略资源**改良之后才开始进存量**。
+					// ⭐ 文明6：战略资源**改良之后才开始进存量**；奇珍同样（2026-09-27 ER-6-11c b）。
 					// ⚠️ 地图上有一块铁 ≠ 你能用它 —— 得先派人去建矿山。
 					const FImprovementDef* Imp = Tile.Improvement.IsValid()
 						? XWImprovements::Find(Tile.Improvement) : nullptr;
 					if (!Imp || !Imp->Improves(Res->Name)) { continue; }
 
-					Civ->StrategicStockpile.FindOrAdd(Res->Name)
+					Civ->ResourceStockpile.FindOrAdd(Res->Name)
 						+= Res->StockpilePerTurn;
 				}
 			}

@@ -11,7 +11,7 @@ const TCHAR* GetResourceClassName(EResourceClass Class)
 	case EResourceClass::Bonus:       return TEXT("奖励");
 	case EResourceClass::Appeasement: return TEXT("安抚物");
 	case EResourceClass::Strategic:   return TEXT("战略");
-	case EResourceClass::Luxury:      return TEXT("奢侈品");
+	case EResourceClass::Luxury:      return TEXT("奇珍");
 	default:                          return TEXT("?");
 	}
 }

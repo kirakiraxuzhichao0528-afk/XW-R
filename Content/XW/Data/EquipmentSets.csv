@@ -1,4 +1,4 @@
-﻿# 装备的套（一种改良一套；奢侈品属于哪种改良，打出来的装备就是哪一套）。规则见 docs/基地/1-规格/08-装备与安抚物.md「套与词条」；Improvement 填改良 Id；BiasAttribute 填 力量 / 耐力 / 智力 / 敏捷，空 = 无倾向；BiasPercent 是那一维多加几成（%）；SpreadPercent 是加值在 ±多少（%）里滚
+﻿# 装备的套（一种改良一套；奇珍属于哪种改良，打出来的装备就是哪一套）。规则见 docs/基地/1-规格/08-装备与安抚物.md「套与词条」；Improvement 填改良 Id；BiasAttribute 填 力量 / 耐力 / 智力 / 敏捷，空 = 无倾向；BiasPercent 是那一维多加几成（%）；SpreadPercent 是加值在 ±多少（%）里滚
 Improvement,Name,BiasAttribute,BiasPercent,SpreadPercent
 Farm,耕作,耐力,10,15
 Plantation,织造,智力,10,15

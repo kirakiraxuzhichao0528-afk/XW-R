@@ -175,11 +175,11 @@ namespace
 		{
 			// ⚠️ 命名说明：代码里的 Strategic 是文明6 沿用的英文名，
 			//    在本作里语义**已经不同**。⭐ 安抚物已于 2026-09-21 改名 `Appeasement`，
-			//    Strategic 是**神性载体材料**（装备与高阶献祭）。没有「奢侈品」这个概念。
+			//    Strategic 是**神性载体材料**（装备与高阶献祭）。没有「奇珍」这个概念。
 			FMapGenParamGroup& G = AddGroup(LOCTEXT("GroupResource", "资源"), true);
 			XW_FLOAT(G, "BonusDensity", "奖励资源密度", BonusResourceDensity, 0.0f, 0.4f);
 			XW_FLOAT(G, "AppeaseDensity", "安抚物点位密度", AppeasementResourceDensity, 0.0f, 0.4f);
-			XW_FLOAT(G, "LuxuryDensity", "奢侈品点位密度", LuxuryResourceDensity, 0.0f, 0.4f);
+			XW_FLOAT(G, "LuxuryDensity", "奇珍点位密度", LuxuryResourceDensity, 0.0f, 0.4f);
 			XW_FLOAT(G, "VesselDensity", "神性载体材料密度", StrategicResourceDensity, 0.0f, 0.3f);
 			XW_INT(G, "ResSpacing", "同类资源最小间距", ResourceMinSpacing, 1.0f, 8.0f);
 		}

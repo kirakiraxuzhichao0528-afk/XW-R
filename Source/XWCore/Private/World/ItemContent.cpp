@@ -26,7 +26,6 @@ namespace XWItems
 {
 
 FName GetAppeasementCategory() { return FName(TEXT("Appeasement")); }
-FName GetLuxuryCategory()      { return FName(TEXT("Luxury")); }
 FName GetTraitCategory()       { return FName(TEXT("Trait")); }
 
 /** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
@@ -62,14 +61,14 @@ const TArray<FItemDef>& GetAllDefs()
 		//    ⏳ 但 def 照样生成了。这是既有行为，本轮**没有改**。
 		for (const FResourceDefinition& Resource : XWResources::GetAll())
 		{
+			// ⚠️ 2026-09-27（ER-6-11c b）：奇珍（原奇珍）不再是道具 —— 它按份存进文明的资源存量，
+			//    安宁度按已改良地块给；原「奇珍」道具一类随之删除（用户定）。
+			if (Resource.Class == EResourceClass::Luxury) { continue; }
+
 			FItemDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = Resource.Name;
 			Def.DisplayName = Resource.DisplayName;
-			// ⭐⭐ 2026-09-21：奢侈品要分出去 —— ⚠️ 否则它会被当成安抚物，
-			//    而安抚物那一类挂着"凝固的理性 / 品级 / 压制疯狂"一整套语义。
-			Def.Category = (Resource.Class == EResourceClass::Luxury)
-				? GetLuxuryCategory()
-				: GetAppeasementCategory();
+			Def.Category = GetAppeasementCategory();
 			Def.Tags.Add(FName(TEXT("Lootable")));
 
 			Def.bStorable = true;

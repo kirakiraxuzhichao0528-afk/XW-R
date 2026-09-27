@@ -58,7 +58,7 @@ struct FEquipmentDef
 	int32 LuxuryUnits = 0;
 };
 
-/** 一套：奢侈品属于哪种改良，装备就是哪一套 */
+/** 一套：奇珍属于哪种改良，装备就是哪一套 */
 struct FEquipmentSetDef
 {
 	/** 改良 Id（`Improvements.csv`） */
@@ -78,4 +78,7 @@ namespace XWEquipment
 	XWCORE_API const TArray<FEquipmentSetDef>& GetSets();
 	/** 按改良 Id 找套 */
 	XWCORE_API const FEquipmentSetDef* FindSet(FName Improvement);
+
+	/** 这种奇珍属于哪一套 = 配它的那种改良的套（开局检查保证正好一种） */
+	XWCORE_API const FEquipmentSetDef* FindSetForResource(FName Resource);
 }

@@ -458,7 +458,7 @@ struct FMapGenParams
 	float AppeasementResourceDensity = 0.095f;
 
 	/**
-	 * ⭐ 奢侈品点位密度（2026-09-21）。
+	 * ⭐ 奇珍点位密度（2026-09-21）。
 	 * ⚠️ 与安抚物**同量级**起步 —— ⏳ 等安宁度上线看实际缺口再标定。
 	 */
 	float LuxuryResourceDensity = 0.09f;

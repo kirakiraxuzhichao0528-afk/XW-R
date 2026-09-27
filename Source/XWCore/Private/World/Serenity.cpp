@@ -6,8 +6,9 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/DivinityTypes.h"
-#include "World/ItemTypes.h"
-#include "World/Items.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
@@ -94,7 +95,11 @@ float GetRequiredSerenity(int32 Population)
 
 float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)
 {
-	// ⚠️⚠️ 按**种类**去重 —— ⭐ 同一种奢侈品存了八件也只算一次（文明6 同规则）。
+	// ⭐ 照文明6（2026-09-27 ER-6-11c b）：本文明各城领土内、**已改良**、看得见的奇珍格，
+	//    同一种只算一次、覆盖全文明。原来读的是城里存着的奇珍道具（那一类已作废）。
+	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+	if (!CivData) { return 0.0f; }
+
 	TSet<FName> Seen;
 	float Total = 0.0f;
 
@@ -104,28 +109,23 @@ float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& Wor
 	// ⚠️ 按注册表槽位顺序遍历 —— ⭐ 确定性，不按哈希
 	for (FCityHandle CityHandle : Cities)
 	{
-		TArray<FItemHandle> Stock;
-		XWItems::GetStoredIn(World, CityHandle, Stock);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
 
-		for (FItemHandle ItemHandle : Stock)
+		for (int32 TileIndex : City->OwnedTiles)
 		{
-			const FItemInstance* Item = World.Items.Find(ItemHandle);
-			if (!Item || Seen.Contains(Item->DefId)) { continue; }
+			const FTile& Tile = World.GetMap().GetTile(TileIndex);
+			if (!Tile.Resource.IsValid()) { continue; }
 
-			// ⚠️ 只认**奢侈品**那一类 —— ⭐ 城里存的还有安抚物与特质
-			const FItemDef* ItemDef = XWItems::FindDef(Item->DefId);
-			if (!ItemDef || ItemDef->Category != XWItems::GetLuxuryCategory())
-			{
-				continue;
-			}
+			const FResourceDefinition* Res = XWResources::Find(Tile.Resource);
+			if (!Res || Res->Class != EResourceClass::Luxury || Seen.Contains(Res->Name)) { continue; }
+			if (!XWResources::IsVisibleTo(*Res, &CivData->Progress)) { continue; }
 
-			// ⭐ 安宁度写在**资源**定义上（`FResourceDefinition::Serenity`）——
-			//    ⚠️ 道具 def 是从资源表生成的，两者同名。
-			const FResourceDefinition* Resource = XWResources::Find(Item->DefId);
-			if (!Resource) { continue; }
+			const FImprovementDef* Imp = Tile.Improvement.IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
+			if (!Imp || !Imp->Improves(Res->Name)) { continue; }
 
-			Seen.Add(Item->DefId);
-			Total += Resource->Serenity;
+			Seen.Add(Res->Name);
+			Total += Res->Serenity;
 		}
 	}
 

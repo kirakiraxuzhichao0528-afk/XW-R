@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "World/ImprovementTypes.h"
+#include "World/ResourceTypes.h"
 
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
@@ -172,7 +173,17 @@ namespace
 	FXWDataTableRegistrar GEquipmentTable(TEXT("Equipment"), [](TArray<FString>& OutErrors) { LoadEquipment(OutErrors); });
 	FXWDataTableRegistrar GSetTable(TEXT("EquipmentSets"), [](TArray<FString>& OutErrors) { LoadSets(OutErrors); });
 
-	/** 跨表：套的改良要在改良表里 */
+	/** 配这种资源的改良（`Improvements.csv` 的 ImprovedResources） */
+	void ImprovementsOf(FName Resource, TArray<FName>& Out)
+	{
+		Out.Reset();
+		for (const FImprovementDef& Imp : XWImprovements::GetAll())
+		{
+			if (Imp.Improves(Resource)) { Out.Add(Imp.Id); }
+		}
+	}
+
+	/** 跨表：套的改良要在改良表里；每种奇珍正好配一种改良，且那种改良有套 */
 	struct FEquipmentCheck
 	{
 		FEquipmentCheck()
@@ -184,6 +195,20 @@ namespace
 					if (!XWImprovements::Find(D.Improvement))
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 套「%s」的改良「%s」不在改良表里"), SetFile, *D.Name, *D.Improvement.ToString()));
+					}
+				}
+				TArray<FName> Imps;
+				for (const FResourceDefinition& Res : XWResources::GetAll())
+				{
+					if (Res.Class != EResourceClass::Luxury) { continue; }
+					ImprovementsOf(Res.Name, Imps);
+					if (Imps.Num() != 1)
+					{
+						OutErrors.Add(FString::Printf(TEXT("Improvements.csv 奇珍「%s」要正好配一种改良，现在配了 %d 种"), *Res.DisplayName, Imps.Num()));
+					}
+					else if (!FindSet(Imps[0]))
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 奇珍「%s」的改良「%s」没有套"), SetFile, *Res.DisplayName, *Imps[0].ToString()));
 					}
 				}
 			});
@@ -223,6 +248,13 @@ const FEquipmentSetDef* FindSet(FName Improvement)
 {
 	for (const FEquipmentSetDef& D : GetSets()) { if (D.Improvement == Improvement) { return &D; } }
 	return nullptr;
+}
+
+const FEquipmentSetDef* FindSetForResource(FName Resource)
+{
+	TArray<FName> Imps;
+	ImprovementsOf(Resource, Imps);
+	return Imps.Num() == 1 ? FindSet(Imps[0]) : nullptr;
 }
 
 } // namespace XWEquipment

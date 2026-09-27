@@ -196,7 +196,7 @@ void FResourcePass::Execute(FMapGenContext& Context)
 
 			// ⭐ 安抚物配额没满时，第二轮把同种间距放宽到 1（2026-09-24，用户定「冢花必须保证有而且数量均衡」）。
 			//    沼泽、雨林是成片的，间距 2 会把成片的合法格大半卡掉 —— 冢花、梦脂原先只放到配额的三四成。
-			//    ⚠️ 只对安抚物：奖励 / 战略 / 奢侈品放不满用户定「倒是还好」。
+			//    ⚠️ 只对安抚物：奖励 / 战略 / 奇珍放不满用户定「倒是还好」。
 			const int32 SpacingRounds = (ResourceClass == EResourceClass::Appeasement) ? 2 : 1;
 
 			int32 Placed = 0;

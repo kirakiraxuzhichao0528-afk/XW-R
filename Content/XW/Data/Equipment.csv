@@ -1,4 +1,4 @@
-﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 主手 / 副手 / 防具；Hands / Weapon（兵种：突袭 / 阵战 / 远射）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「敏捷 1.9 · 力量 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奢侈品
+﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 主手 / 副手 / 防具；Hands / Weapon（兵种：突袭 / 阵战 / 远射）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「敏捷 1.9 · 力量 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍
 Id,Name,Slot,Hands,Weapon,Range,MaxArmorTier,ArmorTier,Bonus,Appeasements,StrategicUnits,LuxuryUnits
 Dagger,匕首,主手,单,突袭,1,5,,敏捷 1.9 · 力量 0.9,1,3,1
 Saber,马刀,主手,单,突袭,2,4,,敏捷 1.6 · 力量 1,1,3,1

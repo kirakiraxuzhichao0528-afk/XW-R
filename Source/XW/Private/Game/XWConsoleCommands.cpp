@@ -213,7 +213,7 @@ void RunSimulation(const TArray<FString>& Args)
 	//      ⭐ 往枚举里加一类而忘了往数组里加一行，**不会编译错**，
 	//      ⭐⭐ 只会让那一类**一个点位都不投放**，而且没有任何地方会报出来。
 	//
-	//   ⭐ 加奢侈品（2026-09-21）时就差点踩上，⚠️ 于是把每一类的数目打出来：
+	//   ⭐ 加奇珍（2026-09-21）时就差点踩上，⚠️ 于是把每一类的数目打出来：
 	//      只要哪一类是 0，一眼就看得见。
 	{
 		int32 ByClass[(int32)EResourceClass::Num] = {};
@@ -228,7 +228,7 @@ void RunSimulation(const TArray<FString>& Args)
 			}
 		}
 		UE_LOG(LogTemp, Display,
-			TEXT("[XW.Sim] 资源点位｜奖励 %d｜安抚物 %d｜战略 %d｜⭐奢侈品 %d"),
+			TEXT("[XW.Sim] 资源点位｜奖励 %d｜安抚物 %d｜战略 %d｜⭐奇珍 %d"),
 			ByClass[(int32)EResourceClass::Bonus],
 			ByClass[(int32)EResourceClass::Appeasement],
 			ByClass[(int32)EResourceClass::Strategic],
