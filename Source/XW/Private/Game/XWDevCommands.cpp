@@ -15,7 +15,10 @@
 #include "World/Governor.h"
 #include "World/Items.h"
 #include "World/Projects.h"
+#include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
+#include "World/SkillResearch.h"
+#include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
@@ -104,6 +107,18 @@ namespace
 		}
 		XW_DEV_LOG(TEXT("⚠️ 找不到人「%s」"), *Arg);
 		return FPersonHandle();
+	}
+
+	/** 中立构筑池的术式：Id（Skill.200097）或中文名（迫近）都认 */
+	const FNeutralSkillDef* ParseNeutralSkill(const TArray<FString>& Args, int32 At)
+	{
+		if (!Args.IsValidIndex(At)) { XW_DEV_LOG(TEXT("⚠️ 少了术式（Id 或名字）")); return nullptr; }
+		for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
+		{
+			if (Def.Id.ToString() == Args[At] || Def.Name == Args[At]) { return &Def; }
+		}
+		XW_DEV_LOG(TEXT("⚠️ 中立构筑池里没有「%s」"), *Args[At]);
+		return nullptr;
 	}
 
 	bool ParseDistrictType(const FString& Arg, EDistrictType& Out)
@@ -196,6 +211,24 @@ namespace
 			const FName Current = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
 			XW_DEV_LOG(TEXT("  %s：在研 %s"), GetProgressTreeName((EProgressTree)Tree),
 				Current.IsNone() ? TEXT("—") : *Current.ToString());
+		}
+
+		// 点数库与术式图纸（ER-6-11a）
+		{
+			FString Points;
+			TArray<FName> PointIds;
+			Civ->Points.GetKeys(PointIds);
+			PointIds.Sort(FNameLexicalLess());
+			for (FName Id : PointIds) { Points += FString::Printf(TEXT("%s %.1f  "), *Id.ToString(), Civ->Points[Id]); }
+			XW_DEV_LOG(TEXT("  点数库：%s"), Points.IsEmpty() ? TEXT("空") : *Points);
+			XW_DEV_LOG(TEXT("  术式图纸 %d 张（按解开顺序）："), Civ->SkillBlueprints.Num());
+			for (int32 Index = 0; Index < Civ->SkillBlueprints.Num(); ++Index)
+			{
+				const FSkillBlueprint& B = Civ->SkillBlueprints[Index];
+				const FNeutralSkillDef* Def = XWNeutralSkills::Find(B.Skill);
+				XW_DEV_LOG(TEXT("    %d. %s %s（%s）%s"), Index + 1, Def ? GetSkillGradeName(Def->Grade) : TEXT("?"),
+					Def ? *Def->Name : TEXT("表里已没有"), *B.Skill.ToString(), B.bUnlocked ? TEXT("｜已解开") : TEXT("｜未解开"));
+			}
 		}
 
 		TArray<FCityHandle> Cities;
@@ -402,7 +435,7 @@ namespace
 	void ProjectStart(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Start <城> <项目 Id>（Sacrifice / HiddenOracle）")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Project.Start <城> <项目 Id>（Sacrifice / HiddenOracle / SkillResearch）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FCityHandle City = ParseCity(World, Args, 0);
 		if (!City.IsSet()) { return; }
@@ -421,6 +454,64 @@ namespace
 
 		XW_DEV_LOG(TEXT("撤项目「%s」：%s"), *Args[1],
 			XWProject::Stop(World, City, FName(*Args[1])) ? TEXT("撤下了") : TEXT("没挂着"));
+	}
+
+	// --- XW.Skill.Give / First / Equip / Unequip（ER-6-11a）-------------------------
+
+	void SkillGive(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Skill.Give <术式> [文明] [解开]（直接给一张图纸；写「解开」同时解开）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FNeutralSkillDef* Def = ParseNeutralSkill(Args, 0);
+		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 1));
+		if (!Def || !Civ) { return; }
+
+		const bool bAdded = XWSkillResearch::AddBlueprint(*Civ, Def->Id);
+		const bool bUnlock = Args.Num() > 2 && Args[2] == TEXT("解开");
+		if (bUnlock)
+		{
+			for (FSkillBlueprint& B : Civ->SkillBlueprints) { if (B.Skill == Def->Id) { B.bUnlocked = true; } }
+		}
+		XW_DEV_LOG(TEXT("%s %s图纸「%s」%s"), *Civ->Name, bAdded ? TEXT("拿到") : TEXT("本来就有"), *Def->Name,
+			bUnlock ? TEXT("，已解开") : TEXT(""));
+	}
+
+	void SkillFirst(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Skill.First <术式> [文明]（挪到没解开的最前，先解开它）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FNeutralSkillDef* Def = ParseNeutralSkill(Args, 0);
+		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 1));
+		if (!Def || !Civ) { return; }
+		XW_DEV_LOG(TEXT("%s「%s」%s"), *Civ->Name, *Def->Name,
+			XWSkillResearch::MoveToFront(*Civ, Def->Id) ? TEXT("挪到了最前") : TEXT("没挪：没有这张图纸，或已经解开"));
+	}
+
+	void SkillEquip(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Skill.Equip <人> <术式> [槽=1]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		const FNeutralSkillDef* Def = ParseNeutralSkill(Args, 1);
+		if (!Person.IsSet() || !Def) { return; }
+		const int32 Slot = (Args.Num() > 2 ? FCString::Atoi(*Args[2]) : 1) - 1;
+		const ESkillSlotResult Result = XWSkillSlots::Equip(World, Person, Slot, Def->Id);
+		XW_DEV_LOG(TEXT("「%s」槽 %d 装「%s」：%s"), *Args[0], Slot + 1, *Def->Name, XWSkillSlots::GetResultName(Result));
+	}
+
+	void SkillUnequip(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Skill.Unequip <人> [槽=1]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		if (!Person.IsSet()) { return; }
+		const int32 Slot = (Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 1) - 1;
+		XW_DEV_LOG(TEXT("「%s」槽 %d：%s"), *Args[0], Slot + 1,
+			XWSkillSlots::Unequip(World, Person, Slot) ? TEXT("卸下了") : TEXT("本来就空（或槽号不对）"));
 	}
 
 	// --- XW.Specialist -----------------------------------------------------------
@@ -493,12 +584,14 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(People[Index]);
 			if (!P || P->Civilization != CivHandle) { continue; }
 			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(People[Index]));
-			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜力 %.1f 耐 %.1f 智 %.1f 敏 %.1f"), Index, *P->Name,
+			const FNeutralSkillDef* Slot1 = XWNeutralSkills::Find(P->SkillSlots[0]);
+			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜力 %.1f 耐 %.1f 智 %.1f 敏 %.1f｜槽 1 %s"), Index, *P->Name,
 				P->IsOnMap() ? *FString::Printf(TEXT("地图第 %d 格"), P->TileIndex)
 					: *FString::Printf(TEXT("城里（%s）"), Home ? *Home->Name : TEXT("?")),
 				P->GetHeldDivinity(), P->WoundedTroops, P->IsIncapacitated() ? TEXT("（重伤）") : TEXT(""),
 				P->Attributes.Get(EAttribute::Strength), P->Attributes.Get(EAttribute::Endurance),
-				P->Attributes.Get(EAttribute::Intelligence), P->Attributes.Get(EAttribute::Agility));
+				P->Attributes.Get(EAttribute::Intelligence), P->Attributes.Get(EAttribute::Agility),
+				Slot1 ? *Slot1->Name : (P->SkillSlots[0].IsNone() ? TEXT("空") : *P->SkillSlots[0].ToString()));
 		}
 	}
 
@@ -807,7 +900,7 @@ namespace
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
-	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "列文明；给序号看这个文明的国库、政体、在研、城、区域、项目。用法：XW.Civ.Show [文明]", CivShow)
+	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "列文明；给序号看这个文明的国库、政体、在研、点数库、术式图纸、城、区域、项目。用法：XW.Civ.Show [文明]", CivShow)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "往国库里加产出。用法：XW.Yield.Add <产出> <数量> [文明]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "看星位图三棵树的已研 / 可研 / 锁着。用法：XW.Progress.Show [文明]", ProgressShow)
 	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "直接点亮节点（连前置）。用法：XW.Progress.Grant <节点 Id | all> [文明]", ProgressGrant)
@@ -815,6 +908,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevBuild, "XW.Build", "直接建建筑。用法：XW.Build <城> <建筑 Id>", Build)
 	XW_DEV_COMMAND(GXWDevProjectStart, "XW.Project.Start", "挂区域项目。用法：XW.Project.Start <城> <项目 Id>", ProjectStart)
 	XW_DEV_COMMAND(GXWDevProjectStop, "XW.Project.Stop", "撤区域项目。用法：XW.Project.Stop <城> <项目 Id>", ProjectStop)
+	XW_DEV_COMMAND(GXWDevSkillGive, "XW.Skill.Give", "直接给一张术式图纸。用法：XW.Skill.Give <术式> [文明] [解开]", SkillGive)
+	XW_DEV_COMMAND(GXWDevSkillFirst, "XW.Skill.First", "指定先解开哪张图纸。用法：XW.Skill.First <术式> [文明]", SkillFirst)
+	XW_DEV_COMMAND(GXWDevSkillEquip, "XW.Skill.Equip", "给人装术式。用法：XW.Skill.Equip <人> <术式> [槽=1]", SkillEquip)
+	XW_DEV_COMMAND(GXWDevSkillUnequip, "XW.Skill.Unequip", "卸人的术式。用法：XW.Skill.Unequip <人> [槽=1]", SkillUnequip)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "列一个文明的人（序号、位置、神性、四维）。用法：XW.Person.List [文明]", PersonList)
