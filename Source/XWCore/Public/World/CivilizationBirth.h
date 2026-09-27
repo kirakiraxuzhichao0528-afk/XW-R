@@ -95,6 +95,9 @@ struct FCivBirthParams
 	 */
 	int32 FounderSearchExtraRings;
 
+	/** 城址被外人占着时，开国者最多等几回合再重选（ER-6-11d d1-a；同一边的人会让路，不用等） */
+	int32 FounderWaitTurns;
+
 	/**
 	 * ⭐⭐ 城址打分的权重 —— **照抄文明6** `AiFavoredItems` 表的 `StandardSettlePlot`。
 	 *
@@ -308,7 +311,8 @@ namespace XWCivBirth
 	 *
 	 * @return 城址；⚠️ `INDEX_NONE` = 范围里没有合法且走得到的格子
 	 */
-	XWCORE_API int32 ChooseFounderSite(FPersonHandle Founder, FXWWorld& World);
+	/** @param bSkipOccupied 跳过有人站着的格（只在等外人让出城址超时后用） */
+	XWCORE_API int32 ChooseFounderSite(FPersonHandle Founder, FXWWorld& World, bool bSkipOccupied = false);
 
 	/**
 	 * ⭐⭐⭐ 一回合的开国者结算（XY-7）—— ⭐ **文明唯一的诞生路径**。

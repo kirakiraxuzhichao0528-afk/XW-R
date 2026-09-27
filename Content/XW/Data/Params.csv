@@ -49,6 +49,7 @@ CityGrowth,bHardStopAtHousing,是,住房满了是否完全停止增长（否 = �
 CityGrowth,FoodPerCitizen,2,每个市民每回合消耗多少食物
 CivBirth,bAllowWildlandBirth,是,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
 CivBirth,FounderSearchExtraRings,4,开国者在呓语圈边缘往外几格以内找城址（XY-7，用户定 4）
+CivBirth,FounderWaitTurns,5,城址被外人占着时开国者最多等几回合再重选（占位；同一边的人会让路，用户 2026-09-27 定）
 CivBirth,SiteWeights.RegionalProduction,2,城址评分：区域内（半径 RegionalRadius）生产力的权重
 CivBirth,SiteWeights.RegionalFood,1,城址评分：区域内食物的权重
 CivBirth,SiteWeights.RegionalScience,1,城址评分：区域内科技的权重
@@ -81,7 +82,7 @@ Combat,BaseDamageRollMax,0.39,属性基础伤害随机档的上限
 Combat,BaseDamageRollSteps,10,属性基础伤害随机分几档
 Combat,RogueAttackMultiplier,1.5,失控的人攻击乘多少
 Combat,RogueDefenseMultiplier,0.5,失控的人防御乘多少
-Combat,TileStackLimit,3,一格最多站几个同文明的人
+Combat,TileStackLimit,1,一格最多站几个同一边的人（规格 07：每格 1 个单位；天使例外等 H-124）
 Combat,WoundedRatio,0.92,掉的血里有多少还捞得回来（用户 2026-09-19 定：92%）
 Combat,WoundedDecayPerRound,0.87,伤兵池每个战斗回合末乘这个数（率土实测 ≈ 0.87）
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）

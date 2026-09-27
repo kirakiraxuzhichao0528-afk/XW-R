@@ -6,6 +6,7 @@
 #include "Entity/PersonTemplate.h"
 #include "Entity/CityRegistry.h"
 #include "World/Chronicle.h"
+#include "World/Combat.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
@@ -522,7 +523,7 @@ float ScoreCitySite(int32 Site, const FXWWorld& World)
 	return Score;
 }
 
-int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
+int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkipOccupied)
 {
 	const FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
 	if (!Founder || !Founder->IsOnMap()) { return INDEX_NONE; }
@@ -547,6 +548,8 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 		{
 			continue;
 		}
+		// 等外人让出城址等超时了才会跳过有人的格；平时照评分挑最合适的（用户 2026-09-27 定）
+		if (bSkipOccupied && Cell != Founder->TileIndex && !World.CanStandAt(FounderHandle, Cell)) { continue; }
 		Candidates.Add({ Cell, ScoreCitySite(Cell, World),
 			Grid.GetDistance(Founder->TileIndex, Cell) });
 	}
@@ -639,6 +642,83 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	return true;
 }
 
+/**
+ * 城址上站着人、开国者上不去（2026-09-27 ER-6-11d d1-a：每格 1 人之后才会出现）。开国者先走到城址旁边（`Wandering`），挨着了：
+ *   同一边（同文明，或都没文明但信同一位神）→ 让路：挪到旁边能站的空格，开国者**当场**走上城址（城址不变）
+ *   外人 → 开国者挨着等，等满 `FounderWaitTurns` 回合再重选（跳过有人的格）
+ * @return 城址现在空出来了（或本来就空）
+ */
+static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
+{
+	FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
+	if (!Founder || Founder->TileIndex == Founder->FounderSite) { return true; }
+	if (World.CanStandAt(FounderHandle, Founder->FounderSite)) { Founder->FounderWaitTurns = 0; return true; }
+	if (World.GetGrid().GetDistance(Founder->TileIndex, Founder->FounderSite) > 1) { return false; }   // 还没走到跟前
+
+	// 站在城址上、挡着他的人
+	TArray<FPersonHandle> Blockers;
+	for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Founder->FounderSite))
+	{
+		const FPerson* O = World.GetEntities().FindPerson(Other);
+		if (Other != FounderHandle && O && O->IsStanding() && !XWCombat::IsNonCombatant(World, Other)) { Blockers.Add(Other); }
+	}
+
+	const auto SameSide = [Founder](const FPerson& O)
+	{
+		if (Founder->Civilization.IsSet()) { return O.Civilization == Founder->Civilization; }
+		return !O.Civilization.IsSet() && Founder->BelievedGod.IsSet() && O.BelievedGod == Founder->BelievedGod;
+	};
+
+	bool bAllFriendly = Blockers.Num() > 0;
+	for (FPersonHandle Other : Blockers)
+	{
+		const FPerson* O = World.GetEntities().FindPerson(Other);
+		if (!O || !SameSide(*O)) { bAllFriendly = false; }
+	}
+
+	if (bAllFriendly)
+	{
+		TArray<int32> Neighbors;
+		World.GetGrid().GetNeighbors(Founder->FounderSite, Neighbors);
+		for (FPersonHandle Other : Blockers)
+		{
+			const FMovementCostParams Cost = World.GetMovementParamsFor(Other);
+			for (int32 Tile : Neighbors)   // ⚠️ 网格邻格序 —— 确定性
+			{
+				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Other, Tile)) { continue; }
+				if (World.PlacePersonAt(Other, Tile))
+				{
+					UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」给开国者「%s」让出城址，挪到第 %d 格"),
+						*World.GetEntities().FindPerson(Other)->Name, *Founder->Name, Tile);
+					break;
+				}
+			}
+		}
+		Founder = World.GetEntities().FindPerson(FounderHandle);
+		if (Founder && World.PlacePersonAt(FounderHandle, Founder->FounderSite))   // 让开的同时就走上去，不留空档
+		{
+			Founder = World.GetEntities().FindPerson(FounderHandle);
+			Founder->FounderWaitTurns = 0;
+			return true;
+		}
+		return false;   // 邻格都满了：下回合再让
+	}
+
+	// 外人占着：等
+	++Founder->FounderWaitTurns;
+	if (Founder->FounderWaitTurns < World.CivBirthParams.FounderWaitTurns) { return false; }
+
+	const int32 Old = Founder->FounderSite;
+	const int32 New = ChooseFounderSite(FounderHandle, World, /*bSkipOccupied*/ true);
+	Founder = World.GetEntities().FindPerson(FounderHandle);
+	if (!Founder) { return false; }
+	Founder->FounderSite = New;
+	Founder->FounderWaitTurns = 0;
+	UE_LOG(LogTemp, Log, TEXT("[XW] 开国者「%s」的城址 %d 被外人占了 %d 回合 —— %s"), *Founder->Name, Old,
+		World.CivBirthParams.FounderWaitTurns, New == INDEX_NONE ? TEXT("范围内已无合法城址，他先去游荡") : TEXT("已重选"));
+	return false;
+}
+
 int32 TickFounders(FXWWorld& World)
 {
 	const FHexGrid& Grid = World.GetGrid();
@@ -675,7 +755,7 @@ int32 TickFounders(FXWWorld& World)
 			World.CityParams))
 		{
 			const int32 Old = Person->FounderSite;
-			const int32 New = ChooseFounderSite(Handle, World);
+			const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
 			Person = World.GetEntities().FindPerson(Handle);
 			if (!Person) { continue; }
 			Person->FounderSite = New;
@@ -689,6 +769,11 @@ int32 TickFounders(FXWWorld& World)
 		}
 
 		GodsWithFounder.Add(Person->BelievedGod);
+
+		// 城址有人站着：同一边的让路，外人就等（等久了重选）
+		ClearFounderSite(Handle, World);
+		Person = World.GetEntities().FindPerson(Handle);
+		if (!Person || Person->FounderSite == INDEX_NONE) { continue; }
 
 		if (Person->TileIndex == Person->FounderSite && FoundCivilizationAt(Handle, World))
 		{
@@ -720,7 +805,7 @@ int32 TickFounders(FXWWorld& World)
 		const FGod* God = World.GetGods().Find(GodHandle);
 		if (!God || !CanBeBelieved(God) || !God->HasProjection()) { continue; }
 
-		const int32 Site = ChooseFounderSite(Handle, World);
+		const int32 Site = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
 		Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
 

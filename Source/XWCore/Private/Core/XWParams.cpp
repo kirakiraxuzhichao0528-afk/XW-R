@@ -123,6 +123,7 @@ namespace
 	{
 		V.Field(TEXT("bAllowWildlandBirth"), P.bAllowWildlandBirth);
 		V.Field(TEXT("FounderSearchExtraRings"), P.FounderSearchExtraRings);
+		V.Field(TEXT("FounderWaitTurns"), P.FounderWaitTurns);
 		V.Field(TEXT("SiteWeights.RegionalProduction"), P.SiteWeights.RegionalProduction);
 		V.Field(TEXT("SiteWeights.RegionalFood"), P.SiteWeights.RegionalFood);
 		V.Field(TEXT("SiteWeights.RegionalScience"), P.SiteWeights.RegionalScience);

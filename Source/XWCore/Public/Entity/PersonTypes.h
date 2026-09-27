@@ -475,6 +475,9 @@ struct FPerson
 	 */
 	int32 FounderSite = INDEX_NONE;
 
+	/** 开国者等外人让出城址已等了几回合（ER-6-11d d1-a） */
+	int32 FounderWaitTurns = 0;
+
 	/**
 	 * ⭐⭐ 他**要去 / 正排在**哪座城（XY-9，2026-09-21）。
 	 *
@@ -732,6 +735,7 @@ struct FPerson
 		Ar << Person.WhisperTurns;
 		Ar << Person.ConversionTurns;   // ⚠️ 2026-09-26 ER-6-6
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
+		Ar << Person.FounderWaitTurns;   // ⭐ 2026-09-27（ER-6-11d d1-a）—— 34 → 35
 		Ar << Person.ImmigrantCity;     // ⚠️ XY-9 —— SaveStateVersion 11 → 12
 		Ar << Person.QueueReturnTile;
 		Ar << Person.bMaddened;

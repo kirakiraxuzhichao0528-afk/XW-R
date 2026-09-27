@@ -388,8 +388,30 @@ int32 TickWandering(FXWWorld& World)
 		// --- ① 开国者 → 朝城址走，⭐ 到了就原地等（建城在文明诞生那一步）---
 		if (Person->FounderSite != INDEX_NONE)
 		{
-			if (Person->TileIndex != Person->FounderSite
-				&& WalkToward(Handle, Person->FounderSite, World))
+			int32 Goal = Person->FounderSite;
+
+			// 城址被人占着（每格 1 人之后才会出现，ER-6-11d d1-a）：走到城址旁边等，
+			// 挨着了由文明诞生那一步处理让路 / 等待（`TickFounders`）
+			if (Person->TileIndex != Goal && !World.CanStandAt(Handle, Goal))
+			{
+				const FHexGrid& G = World.GetGrid();
+				if (G.GetDistance(Person->TileIndex, Goal) <= 1) { continue; }
+
+				TArray<int32> Around;
+				G.GetNeighbors(Goal, Around);
+				const FMovementCostParams Cost = World.GetMovementParamsFor(Handle);
+				int32 Best = INDEX_NONE, BestDistance = MAX_int32;
+				for (int32 Tile : Around)   // ⚠️ 网格邻格序 —— 确定性
+				{
+					if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Handle, Tile)) { continue; }
+					const int32 D = G.GetDistance(Person->TileIndex, Tile);
+					if (D < BestDistance) { BestDistance = D; Best = Tile; }
+				}
+				if (Best == INDEX_NONE) { continue; }
+				Goal = Best;
+			}
+
+			if (Person->TileIndex != Goal && WalkToward(Handle, Goal, World))
 			{
 				++Moved;
 			}
