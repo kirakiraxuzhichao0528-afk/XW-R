@@ -16,6 +16,7 @@
 #include "World/CityGrowth.h"
 #include "World/CivilizationBirth.h"
 #include "World/CombatStats.h"
+#include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
 #include "World/ProjectTypes.h"
 #include "World/Serenity.h"
@@ -263,6 +264,11 @@ namespace
 		V.Field(TEXT("MortalMaxGrade"), P.MortalMaxGrade);
 	}
 
+	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TierMultiplier"), P.TierMultiplier);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -317,6 +323,7 @@ namespace
 			MakeEntry<FProjectParams>(TEXT("Project")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FSkillSlotParams>(TEXT("SkillSlot")),
+			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 		};
 		return List;
@@ -489,4 +496,5 @@ XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FProjectParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FSkillSlotParams)
+XW_DEFINE_PARAMS(FEquipmentParams)
 XW_DEFINE_PARAMS(FAppearanceParams)

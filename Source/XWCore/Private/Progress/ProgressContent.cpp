@@ -7,6 +7,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/PolicyContent.h"
+#include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/Projects.h"
 #include "World/Wonders.h"
@@ -185,7 +186,7 @@ namespace
 
 	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
 
-	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力 / 装备图纸——不查） */
+	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`） */
 	void CheckTreeReferences(TArray<FString>& OutErrors)
 	{
 		auto IsDistrictId = [](FName Id)
@@ -212,6 +213,7 @@ namespace
 				case EUnlockType::PolicyCard:  bOk = XWPolicy::FindCard(U.Id) != nullptr; break;
 				case EUnlockType::Project:     bOk = XWProject::Find(U.Id) != nullptr; break;
 				case EUnlockType::Wonder:      bOk = XWWonder::Find(U.Id) != nullptr; break;
+				case EUnlockType::Equipment:   bOk = XWEquipment::Find(U.Id) != nullptr; break;
 				default: break;
 				}
 				if (!bOk)
