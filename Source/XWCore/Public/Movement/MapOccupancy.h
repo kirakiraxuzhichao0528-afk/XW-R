@@ -51,12 +51,11 @@ public:
 		const FEntityRegistry& Registry) const;
 
 	/**
-	 * 这格是否处在**外国人的控制区**内 —— 即它自身或相邻格上有外国人。
-	 *
-	 * ⚠️ M1 阶段所有"外国人"一律视为敌对。
-	 *    真正的敌友判断要等 L6 的外交系统（好感度、宣战理由、结盟）。
+	 * 这格是否处在**敌对者的控制区**内 —— 即它自身或相邻格上有**站着的**、与 Viewer 敌对的人
+	 * （敌对口径 `XWPeople::AreHostile`；没有外交，不同文明一律敌对。ER-6-11d d1-c）。
+	 * 倒下的人不施加控制区。
 	 */
-	bool IsInForeignZoneOfControl(int32 TileIndex, FCivilizationHandle Viewer,
+	bool IsInHostileZoneOfControl(int32 TileIndex, const FPerson& Viewer,
 		const FEntityRegistry& Registry, const FHexGrid& Grid) const;
 
 	int32 GetOccupiedTileCount() const { return TileToPeople.Num(); }

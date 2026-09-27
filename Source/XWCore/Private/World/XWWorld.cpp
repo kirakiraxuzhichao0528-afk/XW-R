@@ -842,13 +842,12 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 		return Pathfinder.FindPath(Request);
 	}
 
-	// 控制区按**这个人的文明**来判定 —— 自己人不构成阻挡
-	const FCivilizationHandle Viewer = Person->Civilization;
+	// 控制区按**敌对**判定（`XWPeople::AreHostile`，ER-6-11d d1-c）—— 自己人不构成阻挡
 	Request.IsInEnemyZoC.BindLambda(
-		[this, Viewer](int32 TileIndex)
+		[this, PersonHandle](int32 TileIndex)
 		{
-			return Occupancy.IsInForeignZoneOfControl(
-				TileIndex, Viewer, Entities, GetGrid());
+			const FPerson* Viewer = Entities.FindPerson(PersonHandle);
+			return Viewer && Occupancy.IsInHostileZoneOfControl(TileIndex, *Viewer, Entities, GetGrid());
 		});
 
 	return Pathfinder.FindPath(Request);
@@ -991,6 +990,12 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	Person->MovementLeft = FMath::Max(0.0f, Person->MovementLeft - Path.TotalCost);
 	// ⭐ 2026-09-26（6-d）：进水格耗尽本回合剩余移动力（寻路已保证水格只会是这一步的终点）
 	if (GetMap().GetTile(GoalTile).IsWater() && !GetMovementParamsFor(PersonHandle).bFlying)
+	{
+		Person->MovementLeft = 0.0f;
+	}
+	// 控制区（文明6，ER-6-11d d1-c）：走进敌方控制区，剩余移动力清零；非战斗人员（跑商的商人）不受
+	if (!XWCombat::IsNonCombatant(*this, PersonHandle)
+		&& Occupancy.IsInHostileZoneOfControl(GoalTile, *Person, Entities, GetGrid()))
 	{
 		Person->MovementLeft = 0.0f;
 	}

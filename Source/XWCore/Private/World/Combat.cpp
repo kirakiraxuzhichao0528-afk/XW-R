@@ -522,8 +522,7 @@ void TickRogueRampage(FXWWorld& World)
 
 bool AreHostile(const FPerson& A, const FPerson& B)
 {
-	if (A.Civilization.IsSet() || B.Civilization.IsSet()) { return A.Civilization != B.Civilization; }
-	return !(A.BelievedGod.IsSet() && A.BelievedGod == B.BelievedGod);
+	return XWPeople::AreHostile(A, B);   // 口径只有一处（PersonTypes.h），控制区也用它
 }
 
 const TCHAR* GetAttackResultName(EAttackResult Result)

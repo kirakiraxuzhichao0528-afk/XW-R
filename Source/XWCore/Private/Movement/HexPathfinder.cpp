@@ -123,9 +123,6 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			continue;
 		}
 
-		const bool bFromInZoC = Request.IsInEnemyZoC.IsBound()
-			&& Request.IsInEnemyZoC.Execute(Current.TileIndex);
-
 		for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
 		{
 			const EHexDirection Direction = static_cast<EHexDirection>(DirIndex);
@@ -176,8 +173,8 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			CostSoFar[NeighborIndex] = NewCost;
 			CameFrom[NeighborIndex] = Current.TileIndex;
 
-			// 控制区：从敌方控制区内的格子走到另一个控制区内的格子会中止移动。
-			// 所以这一格能到，但不能从它继续走 —— 标为终点。
+			// 控制区（文明6，ER-6-11d d1-c）：**走进**敌方控制区的格子就中止移动。
+			// 所以这一格能到，但不能从它继续走 —— 标为终点。从控制区里往外走不受限。
 			const bool bToInZoC = Request.IsInEnemyZoC.IsBound()
 				&& Request.IsInEnemyZoC.Execute(NeighborIndex);
 
@@ -185,7 +182,9 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			// ⭐ 2026-09-26（6-d）：受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
 			const bool bWadeStop = Request.MaxCost >= 0.0f && ToTile.IsWater() && !Request.CostParams.bFlying;
 
-			bTerminal[NeighborIndex] = (bFromInZoC && bToInZoC) || bWadeStop
+			//   只在按本回合移动力规划时当终点（和进水格同一个写法）；规划整条路（多回合）时不挡，
+			//   实际走到控制区格时由 `MovePersonTo` 清零移动力，下回合接着走
+			bTerminal[NeighborIndex] = (bToInZoC && Request.MaxCost >= 0.0f) || bWadeStop
 				|| (bIsGoal && Request.bAllowBlockedGoal
 					&& !XWMovement::IsStandable(Map, NeighborIndex, Request.CostParams));
 
@@ -247,8 +246,6 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 			continue;
 		}
 
-		const bool bFromInZoC = IsInEnemyZoC.IsBound()
-			&& IsInEnemyZoC.Execute(Current.TileIndex);
 
 		for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
 		{
@@ -278,7 +275,7 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 				&& IsInEnemyZoC.Execute(NeighborIndex);
 			// ⭐ 2026-09-26（6-d）：进了水格就耗尽本回合移动力
 			const bool bWadeStop = Map.GetTile(NeighborIndex).IsWater() && !CostParams.bFlying;
-			bTerminal[NeighborIndex] = (bFromInZoC && bToInZoC) || bWadeStop;
+			bTerminal[NeighborIndex] = bToInZoC || bWadeStop;   // 走进控制区就停（ER-6-11d d1-c）
 
 			Open.HeapPush({ NewCost, NewCost, NeighborIndex });
 		}

@@ -79,13 +79,13 @@ bool FMapOccupancy::HasForeignerAt(int32 TileIndex, FCivilizationHandle Viewer,
  *    ⭐ 后者的名字就是「这格有没有外国人」，那个问题的答案**没变** ——
  *       ⚠️ 顺手改掉它的语义，别处再问这句话时会拿到一个不对的答案。
  */
-static bool HasStandingForeignerAt(const FMapOccupancy& Occupancy, int32 TileIndex,
-	FCivilizationHandle Viewer, const FEntityRegistry& Registry)
+static bool HasStandingHostileAt(const FMapOccupancy& Occupancy, int32 TileIndex,
+	const FPerson& Viewer, const FEntityRegistry& Registry)
 {
 	for (FPersonHandle Handle : Occupancy.GetPeopleAt(TileIndex))
 	{
 		const FPerson* Person = Registry.FindPerson(Handle);
-		if (Person && Person->Civilization != Viewer && Person->IsStanding())
+		if (Person && Person != &Viewer && Person->IsStanding() && XWPeople::AreHostile(Viewer, *Person))
 		{
 			return true;
 		}
@@ -93,7 +93,7 @@ static bool HasStandingForeignerAt(const FMapOccupancy& Occupancy, int32 TileInd
 	return false;
 }
 
-bool FMapOccupancy::IsInForeignZoneOfControl(int32 TileIndex, FCivilizationHandle Viewer,
+bool FMapOccupancy::IsInHostileZoneOfControl(int32 TileIndex, const FPerson& Viewer,
 	const FEntityRegistry& Registry, const FHexGrid& Grid) const
 {
 	// ⭐⭐ 只有**站着的**外国人才施加控制区（M7.3，2026-09-06 用户定）——
@@ -101,7 +101,7 @@ bool FMapOccupancy::IsInForeignZoneOfControl(int32 TileIndex, FCivilizationHandl
 	//       那也就没有理由逼停一支从他身上走过去的军队。
 	//
 	// 自己脚下就有站着的外国人
-	if (HasStandingForeignerAt(*this, TileIndex, Viewer, Registry))
+	if (HasStandingHostileAt(*this, TileIndex, Viewer, Registry))
 	{
 		return true;
 	}
@@ -111,7 +111,7 @@ bool FMapOccupancy::IsInForeignZoneOfControl(int32 TileIndex, FCivilizationHandl
 	Grid.GetNeighbors(TileIndex, Neighbors);
 	for (int32 NeighborIndex : Neighbors)
 	{
-		if (HasStandingForeignerAt(*this, NeighborIndex, Viewer, Registry))
+		if (HasStandingHostileAt(*this, NeighborIndex, Viewer, Registry))
 		{
 			return true;
 		}

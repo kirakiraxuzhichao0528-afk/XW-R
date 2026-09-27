@@ -757,3 +757,17 @@ struct FPerson
 		return Ar;
 	}
 };
+
+
+namespace XWPeople
+{
+	/**
+	 * 两个人是不是敌对（ER-6-11d d1）：同文明，或都没文明但信同一位神 → 友方；其余一律敌对（没有外交）。
+	 * 攻击（`XWCombat::Attack`）与控制区（`FMapOccupancy::IsInHostileZoneOfControl`）都用这一处。
+	 */
+	inline bool AreHostile(const FPerson& A, const FPerson& B)
+	{
+		if (A.Civilization.IsSet() || B.Civilization.IsSet()) { return A.Civilization != B.Civilization; }
+		return !(A.BelievedGod.IsSet() && A.BelievedGod == B.BelievedGod);
+	}
+}
