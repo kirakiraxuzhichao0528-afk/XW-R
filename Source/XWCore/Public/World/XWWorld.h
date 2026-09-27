@@ -1195,7 +1195,8 @@ public:
 	// ⭐ 2026-09-27（ER-6-11a）：文明的通用点数库 `Points` 与术式图纸 `SkillBlueprints` —— 30 → 31。
 	// ⚠️ 同日（ER-6-11a d）：`FPerson::Skills` 作废删除，换成 4 个术式槽 `SkillSlots` —— 31 → 32。
 	// ⭐ 同日（ER-6-11c c）：挂着的项目带打造单子、道具实例带装备三项（套 / 加值 / 越级件数）—— 32 → 33。
-	static constexpr int32 SaveStateVersion = 33;
+	// ⭐ 同日（ER-6-11c d）：`FPerson` 加装备三槽与加值缓存，道具位置追加「穿在身上」—— 33 → 34。
+	static constexpr int32 SaveStateVersion = 34;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

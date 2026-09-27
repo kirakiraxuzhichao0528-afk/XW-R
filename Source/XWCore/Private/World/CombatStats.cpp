@@ -17,9 +17,9 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//      ⭐ 等 `FAttributes::AddBonus` 那条链接上，这条自己正过来。
 	//
 	//   ⭐ 个体差异由四维自己带（出生滚成长 0.1~3.5），不再另叠一层。
-	Stats.Attack    = Person.Attributes.Get(EAttribute::Strength);
-	Stats.Defense   = Person.Attributes.Get(EAttribute::Endurance);
-	Stats.Speed     = Person.Attributes.Get(EAttribute::Agility);
+	Stats.Attack    = Person.GetEffectiveAttribute(EAttribute::Strength);   // 有效四维 = 底值 + 装备（ER-6-11c d）
+	Stats.Defense   = Person.GetEffectiveAttribute(EAttribute::Endurance);
+	Stats.Speed     = Person.GetEffectiveAttribute(EAttribute::Agility);
 
 	// --- ⭐⭐ 血上限 = **神性上限**（2026-09-19 阶段 4 改）---
 	//

@@ -110,6 +110,12 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		if (!World.GetGrid().IsValidIndex(To.Tile)) { return false; }
 		break;
 
+	case EItemPlace::Equipped:
+		// 穿戴规则（槽位、搭配、品级上限）在 `World/Equipping.h`，这里只查「是装备、人还在」
+		if (Def->Category != GetEquipmentCategory()) { return false; }
+		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
+		break;
+
 	default:
 		return false;
 	}
@@ -255,8 +261,9 @@ int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
 		//   ⚠️ 而「宫殿格子」原先的用途（前 N 件撑城市神性载量）随 BD-7
 		//      删神性载量时就已经**零消费方**了 —— ⭐ 现在它重新有意义：
 		//      ⭐⭐ 王庭的**秘藏储物室**就是文明库的那 80 格。
-		return World.CityParams.BaseCityStorage
-			+ World.GetDistricts().GetCityAppeasementSlots(Where.City);
+		// ⚠️ 2026-09-27（ER-6-11c d）：用户定「库先不设置上限」—— 城市库（文明库）暂不限格。
+		//    原公式（基础格 + 王庭储物格）留着不读：`BaseCityStorage + GetCityAppeasementSlots`
+		return -1;
 
 	default:
 		// ⚠️ -1 = **不限** —— ⭐ 地上堆多少都行，容纳也不占格
@@ -297,6 +304,26 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 	GetContainedBy(World, Who, Mine);
 
 	int32 Handled = 0;
+
+	// --- 穿着的装备：掉在原地（ER-6-11c d，用户定）；死在城里就掉在市中心格 ---
+	//   之后有文明的人站上这一格就捡起来，传回他文明最近的城（`XWEquip::TickPickup`）
+	{
+		int32 DropTile = DeathTile;
+		if (DropTile == INDEX_NONE)
+		{
+			if (const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(Who))) { DropTile = Home->CenterTile; }
+		}
+		TArray<FItemHandle> Worn;
+		World.Items.ForEach([&Worn, Who](FItemHandle H, const FItemInstance& It)
+		{
+			if (It.Where.Place == EItemPlace::Equipped && It.Where.Person == Who) { Worn.Add(H); }
+		});
+		for (FItemHandle Handle : Worn)
+		{
+			if (DropTile != INDEX_NONE && MoveTo(World, Handle, FItemLocation::OnTile(DropTile))) { ++Handled; continue; }
+			if (Destroy(World, Handle)) { ++Handled; }
+		}
+	}
 
 	for (FItemHandle Handle : Mine)
 	{

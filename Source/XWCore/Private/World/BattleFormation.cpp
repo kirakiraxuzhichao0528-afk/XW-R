@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BattleFormation.h"
+#include "World/Equipping.h"
 
 #include "Algo/StableSort.h"
 #include "Entity/EntityRegistry.h"
@@ -23,17 +24,8 @@ namespace XWFormation
 
 int32 GetWeaponRange(const FXWWorld& World, FPersonHandle Person)
 {
-	// ⏳⏳ **占位：恒为 1**（用户 2026-09-19：「不带武器默认 1」）。
-	//
-	//   ⚠️⚠️ 装备系统还不存在 —— ⭐ 接上它时改的应该**只有这个函数**。
-	//   ⚠️ 别在别处手写 `1`：⭐ 那样装备上线时会漏掉几处，
-	//      而症状是"某些人的武器不起作用"，**不报错**。
-	//
-	//   🔗 H-50：⚠️ 外观层已经有武器槽，但外观是旁表、模拟层故意不读 ——
-	//      ⭐⭐ 装备系统要先决定**武器归谁管**。
-	(void)World;
-	(void)Person;
-	return 1;
+	// ⭐ 2026-09-27（ER-6-11c d）：读主手武器的射程，空手 1。规则在 `XWEquip::GetWeaponRange`
+	return XWEquip::GetWeaponRange(World, Person);
 }
 
 int32 FormTeam(const FXWWorld& World,

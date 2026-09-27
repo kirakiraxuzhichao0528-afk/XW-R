@@ -162,7 +162,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->bIncapacitated) { continue; }
-			const float V = P->Attributes.Get(A);
+			const float V = P->GetEffectiveAttribute(A);
 			if (V > BestValue) { BestValue = V; Best = H; }
 		}
 		if (Best.IsSet()) { Out.Add(Best); }
@@ -244,7 +244,7 @@ namespace
 					if (H == Ctx.Caster) { continue; }
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (P && !P->bIncapacitated
-						&& P->Attributes.Get(A) >= Me->Attributes.Get(A))
+						&& P->GetEffectiveAttribute(A) >= Me->GetEffectiveAttribute(A))
 					{
 						bPass = false;
 					}
@@ -334,7 +334,7 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 		const EAttribute A = AttrFromTag(Op.Tag);
 		if (Victim && A != EAttribute::Num)
 		{
-			Base = Victim->Attributes.Get(A) * Op.Magnitude;
+			Base = Victim->GetEffectiveAttribute(A) * Op.Magnitude;
 		}
 		break;
 	}

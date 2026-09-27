@@ -162,8 +162,8 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 			const FPerson* Person = World.GetEntities().FindPerson(Citizen);
 			if (!Person) { continue; }
 
-			const float Score = Person->Attributes.Get(EAttribute::Intelligence)
-				+ Person->Attributes.Get(EAttribute::Strength);
+			const float Score = Person->GetEffectiveAttribute(EAttribute::Intelligence)
+				+ Person->GetEffectiveAttribute(EAttribute::Strength);
 			if (Score > BestScore)   // 严格大于 —— 同分不换人
 			{
 				Best = Citizen;

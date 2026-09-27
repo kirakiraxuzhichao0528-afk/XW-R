@@ -21,6 +21,7 @@
 #include "World/Projects.h"
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
+#include "World/Equipping.h"
 #include "World/Wonders.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
@@ -2309,6 +2310,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
 	XWSkillSlots::TickValidate(*this);
+
+	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
+	XWEquip::TickPickup(*this);
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);

@@ -10,6 +10,7 @@ const TCHAR* GetItemPlaceName(EItemPlace Place)
 	case EItemPlace::City:      return TEXT("城市国库");
 	case EItemPlace::Tile:      return TEXT("掉在地上");
 	case EItemPlace::Contained: return TEXT("已容纳");
+	case EItemPlace::Equipped:  return TEXT("穿在身上");
 	default:                    return TEXT("?");
 	}
 }

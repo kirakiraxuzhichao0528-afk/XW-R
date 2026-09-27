@@ -42,7 +42,7 @@ static bool AnyStanding(const FXWWorld& World, const TArray<FPersonHandle>& Team
  */
 static float AgilityOf(const FPerson& Person)
 {
-	return Person.Attributes.Get(EAttribute::Agility);
+	return Person.GetEffectiveAttribute(EAttribute::Agility);
 }
 
 /** ⭐ 这个人打一场仗灌多少响动 —— ⚠️ 与 `XWCombat` 那边共用同一条 */

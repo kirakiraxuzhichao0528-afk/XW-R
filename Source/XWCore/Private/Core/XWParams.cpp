@@ -268,6 +268,8 @@ namespace
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TierMultiplier"), P.TierMultiplier);
+		V.Field(TEXT("MaxTierByRank"), P.MaxTierByRank);
+		V.Field(TEXT("UnarmedMaxArmorTier"), P.UnarmedMaxArmorTier);
 	}
 
 	void Visit(FCraftingParams& P, FXWParamVisitor& V)

@@ -83,6 +83,9 @@ enum class EItemPlace : uint8
 	 */
 	Contained,
 
+	/** 穿在某人身上的装备（ER-6-11c d）—— 用 `Person`。⚠️ 追加在末尾，已存档的数值不移位 */
+	Equipped,
+
 	Num
 };
 
@@ -105,6 +108,10 @@ struct FItemLocation
 	static FItemLocation ContainedBy(FPersonHandle Who)
 	{
 		FItemLocation L; L.Place = EItemPlace::Contained; L.Person = Who; return L;
+	}
+	static FItemLocation EquippedBy(FPersonHandle Who)
+	{
+		FItemLocation L; L.Place = EItemPlace::Equipped; L.Person = Who; return L;
 	}
 	static FItemLocation InCity(FCityHandle Where)
 	{

@@ -55,7 +55,8 @@ namespace
 	bool HasRoom(const FXWWorld& World, FCityHandle City)
 	{
 		const FItemLocation Where = FItemLocation::InCity(City);
-		return XWItems::GetUsedSlots(World, Where) < XWItems::GetCapacity(World, Where);
+		const int32 Capacity = XWItems::GetCapacity(World, Where);
+		return Capacity < 0 || XWItems::GetUsedSlots(World, Where) < Capacity;   // -1 = 不限（2026-09-27 起城市库不设上限）
 	}
 
 	/** 城 `SearchRadius` 格内、从市中心走得到的陆地（广度优先，顺序确定）；已有藏宝点的格不算 */
@@ -142,8 +143,8 @@ namespace
 		{
 		case ETreasureKind::Village:
 		{
-			const float Attr = FMath::Max(Person->Attributes.Get(EAttribute::Strength),
-				Person->Attributes.Get(EAttribute::Agility));
+			const float Attr = FMath::Max(Person->GetEffectiveAttribute(EAttribute::Strength),
+				Person->GetEffectiveAttribute(EAttribute::Agility));
 			const bool bPass = Check(Attr, Stream);
 			Tier = bPass ? EAppeasementTier::Fine : EAppeasementTier::Common;
 			Detail = FString::Printf(TEXT("力量 / 敏捷取高 %.1f，成功率 %.0f%%，%s"),
@@ -152,8 +153,8 @@ namespace
 		}
 		case ETreasureKind::Grotto:
 		{
-			const float End = Person->Attributes.Get(EAttribute::Endurance);
-			const float Agi = Person->Attributes.Get(EAttribute::Agility);
+			const float End = Person->GetEffectiveAttribute(EAttribute::Endurance);
+			const float Agi = Person->GetEffectiveAttribute(EAttribute::Agility);
 			const bool bEnd = Check(End, Stream);
 			const bool bAgi = Check(Agi, Stream);
 			Detail = FString::Printf(TEXT("耐力 %.1f（%.0f%%）%s，敏捷 %.1f（%.0f%%）%s"),

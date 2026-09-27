@@ -359,6 +359,22 @@ struct FPerson
 	FName SkillSlots[SkillSlotCount];
 
 	/**
+	 * 装备槽（ER-6-11c d）：主手 / 副手 / 防具，下标同 `EEquipSlot`。道具本身的位置是「穿在他身上」。
+	 * 规则在 `World/Equipping.h`。
+	 */
+	static constexpr int32 EquipSlotCount = 3;
+	FItemHandle EquipSlots[EquipSlotCount];
+
+	/** 身上装备的四维加值合计（最终值、不乘成长），穿脱时由 `XWEquip` 重算；按 EAttribute 下标 */
+	float EquipBonus[(int32)EAttribute::Num] = {};
+
+	/**
+	 * ⭐ 有效四维 = 底值 + 装备加值（规格 08「加值全吃」）。**所有读四维的地方都走这里**，
+	 *    底值 `Attributes` 只在晋升 / 成长时改。
+	 */
+	float GetEffectiveAttribute(EAttribute A) const { return Attributes.Get(A) + EquipBonus[(int32)A]; }
+
+	/**
 	 * ⭐⭐ **单独指派**给这个人的途径（M6.3-1）。
 	 *
 	 * ⚠️⚠️ **空 = 跟着他的文明所信之神走**，而那是**常态**。
@@ -706,6 +722,8 @@ struct FPerson
 
 		Ar << Person.TileIndex;
 		for (FName& Slot : Person.SkillSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11a d）：取代 `Skills` 集合
+		for (FItemHandle& Slot : Person.EquipSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11c d）—— 33 → 34
+		for (float& V : Person.EquipBonus) { Ar << V; }
 		Ar << Person.AssignedPathway;
 		Ar << Person.BelievedGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
 
