@@ -20,6 +20,7 @@
 #include "World/ProjectTypes.h"
 #include "World/Serenity.h"
 #include "World/SkillResearch.h"
+#include "World/SkillSlots.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
@@ -257,6 +258,11 @@ namespace
 		V.Field(TEXT("GlobalUniqueFrom"), P.GlobalUniqueFrom);
 	}
 
+	void Visit(FSkillSlotParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MortalMaxGrade"), P.MortalMaxGrade);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -310,6 +316,7 @@ namespace
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FProjectParams>(TEXT("Project")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
+			MakeEntry<FSkillSlotParams>(TEXT("SkillSlot")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 		};
 		return List;
@@ -481,4 +488,5 @@ XW_DEFINE_PARAMS(FTreasureParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FProjectParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
+XW_DEFINE_PARAMS(FSkillSlotParams)
 XW_DEFINE_PARAMS(FAppearanceParams)

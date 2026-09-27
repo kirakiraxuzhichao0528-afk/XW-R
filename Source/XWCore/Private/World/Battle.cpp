@@ -191,98 +191,9 @@ static FPersonHandle PickTarget(FXWWorld& World, const FActor& Me,
 // ⭐⭐ 演算器本体
 // ---------------------------------------------------------------------------
 
-// ---------------------------------------------------------------------------
-// ⭐⭐⭐ 术式发动层（⚠️⚠️ **临时接线**，2026-09-20 R28）
-// ---------------------------------------------------------------------------
-/**
- * ⚠️⚠️ **这一层是临时的**（用户 2026-09-20：「顺便可以**临时**给他们装一下副技能」）。
- *
- * ⭐ 它解的是一个很实在的缺口：**演算器从来不去看谁身上有什么术式** ——
- *    `FPerson::Skills` 里有 id、途径表里有 `FSkillDef`，⚠️ 但两者从没被接起来，
- *    ⭐⭐ 于是执行器写完也永远跑 0 条 op。
- *
- * ⚠️ 为什么说临时：
- *   - ⭐ 真正的装配是**四个槽位**（主技能 / 中立池 ×2 / 领域），⏳ 中立池还不存在
- *   - ⚠️ 这里只认**途径表里的那两条**（主技能 + 领域），⏳ 别的一律看不见
- *   - ⚠️ 没有「装备界面」，⭐ 谁有什么全靠 `GrantSkillsForRank` 发
- */
-namespace
-{
-	/** ⭐ 这个人的途径定义 —— ⚠️ 查不到就是没途径（凡人） */
-	const FPathwayDef* PathwayOf(const FXWWorld& World, FPersonHandle Handle)
-	{
-		return XWPantheonContent::FindPathway(World.GetPathwayOf(Handle));
-	}
-
-	/**
-	 * ⭐⭐ 发动一条术式。
-	 *
-	 * ⚠️ 三档投射在这里落地 —— ⭐ `GetSignatureSkillRatio()` 也是到这一轮
-	 *    才有了第一个调用方。
-	 * ⚠️⚠️ 比例**只乘连续量与概率**：⭐ 离散量（`Count`）三档一律按 100% 给
-	 *    （用户 2026-09-20 定）。
-	 */
-	FRunReport CastSkill(const FSkillDef& Skill, const FEffectContext& Ctx,
-		ESequenceRank Rank, bool bRollProbability)
-	{
-		FRunReport Report;
-		if (!Skill.IsValid() || Skill.Ops.Num() == 0) { return Report; }
-
-		const float Ratio = GetSignatureSkillRatio(Rank);
-		if (Ratio <= 0.0f) { return Report; }
-
-		// ⚠️ 指挥术式**不掷** —— ⭐ 开场自动生效，持续整场
-		if (bRollProbability)
-		{
-			const float Chance = Skill.Probability * Ratio;
-			if (Ctx.World->GetSimulationStream().GetFraction() >= Chance)
-			{
-				return Report;
-			}
-		}
-
-		// ⭐ 三档缩放：⚠️ 只动 `Magnitude`，**不动 `Count`**
-		TArray<FEffectOp> Scaled = Skill.Ops;
-		for (FEffectOp& Op : Scaled)
-		{
-			if (!FMath::IsNearlyEqual(Ratio, 1.0f)) { Op.Magnitude *= Ratio; }
-
-			// ⭐ `Recast` 靠它排同名（⚠️ 不排会无限递归）
-			Op.SourceSkillName = Skill.Name;
-		}
-
-		return XWEffectExec::Run(Scaled, Ctx, Skill.ScalingAttribute);
-	}
-
-	/** ⭐ 按类型挑：这个人在这个时机该发动哪一条 */
-	void FireSkills(const FXWWorld& World, FPersonHandle Handle,
-		ESkillType Wanted, const FEffectContext& Ctx, FRunReport& OutTotal)
-	{
-		const FPerson* Person = World.GetEntities().FindPerson(Handle);
-		const FPathwayDef* Def = PathwayOf(World, Handle);
-		if (!Person || !Def) { return; }
-
-		const ESequenceRank Rank = Person->Rank;
-
-		// --- ⭐ 主技能（槽 1）：⚠️ **初阶就有** ---
-		if (Def->SignatureSkill.Type == Wanted
-			&& Person->Skills.Contains(Def->SignatureSkill.Id))
-		{
-			OutTotal.Add(CastSkill(Def->SignatureSkill, Ctx, Rank,
-				/*bRoll*/ Wanted != ESkillType::Command));
-		}
-
-		// --- ⭐ 领域（槽 4）：⚠️⚠️ **智天使及以上才开** ---
-		if (Def->Domain.Type == Wanted
-			&& Rank >= ESequenceRank::Angel
-			&& Person->Skills.Contains(Def->Domain.Id))
-		{
-			// ⚠️ 领域不掷，⭐ 且不吃三档缩放（它不是主技能）
-			OutTotal.Add(CastSkill(Def->Domain, Ctx,
-				ESequenceRank::HighExtraordinary, /*bRoll*/ false));
-		}
-	}
-}
+// ⚠️ 2026-09-27（ER-6-11a d）：原「术式发动层」（按 `FPerson::Skills` 施放途径主技能与领域的临时接线）
+//    随 `FPerson::Skills` 一起作废删除（用户定）。术式改由人身上的槽位装（`World/SkillSlots.h`），
+//    接进战斗等新战斗模型（H-122）；效果执行器 `EffectExecutor` 保留（H-58）。
 
 
 FBattleResult Resolve(FXWWorld& World,
@@ -352,71 +263,14 @@ FBattleResult Resolve(FXWWorld& World,
 	TSet<FPersonHandle> ActedThisRound;
 	Ctx.ActedThisRound = &ActedThisRound;
 
-	// ⭐ `Recast` 的随机池：场上所有人的**主动**主技能
-	for (bool bSide : { true, false })
-	{
-		const FBattleTeam& Team = bSide ? Attackers : Defenders;
-		for (const FPersonHandle& H : Team.Slots)
-		{
-			if (!H.IsSet()) { continue; }
-			if (const FPathwayDef* Def = PathwayOf(World, H))
-			{
-				if (Def->SignatureSkill.Type == ESkillType::Active
-					&& Def->SignatureSkill.IsValid())
-				{
-					Ctx.ActiveSkillPool.Add(&Def->SignatureSkill);
-				}
-			}
-		}
-	}
-
-	// ⚠️ 施法入口 —— ⭐ 执行器不认识术式发动层，由这里递进去
-	Ctx.CastSkill = [&World](const FSkillDef& Skill, const FEffectContext& SubCtx)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(SubCtx.Caster);
-		const ESequenceRank Rank = P ? P->Rank : ESequenceRank::Mortal;
-		return CastSkill(Skill, SubCtx, Rank, /*bRoll*/ false);
-	};
-
-	// ⭐⭐ 布阵：**被动术式**在这里建立
+	// ⭐⭐ 布阵：被动术式在这里建立（术式接进战斗等 H-122）
 	{
 		Effects.Dispatch(World, EBattleEvent::Setup, FPersonHandle(), &Ctx);
-
-		for (bool bAttackerSide : { true, false })
-		{
-			const FBattleTeam& Team = bAttackerSide ? Attackers : Defenders;
-			Ctx.CasterSide = bAttackerSide ? &Attackers : &Defenders;
-			Ctx.OtherSide  = bAttackerSide ? &Defenders : &Attackers;
-
-			for (const FPersonHandle& H : Team.Slots)
-			{
-				if (!H.IsSet()) { continue; }
-				Ctx.Caster = H;
-				FireSkills(World, H, ESkillType::Passive, Ctx, Result.SkillReport);
-			}
-		}
 	}
 
-	// ⭐ 准备回合：⏳ 指挥（**领域**）在这里发动，按敏捷降序（7b）
-	//    ⚠️ 领域是天使才有的能力，⭐ 所以凡人互砍时这一层**本来就该是空的**。
-	// ⭐⭐ 准备回合：**领域（指挥）**在这里发动 ——
-	//    ⚠️ 领域是天使才有的能力，⭐ 所以凡人互砍时这一层**本来就该是空的**。
+	// ⭐⭐ 准备回合：领域在这里发动（术式接进战斗等 H-122）
 	{
 		Effects.Dispatch(World, EBattleEvent::PrepareRound, FPersonHandle(), &Ctx);
-
-		for (bool bAttackerSide : { true, false })
-		{
-			const FBattleTeam& Team = bAttackerSide ? Attackers : Defenders;
-			Ctx.CasterSide = bAttackerSide ? &Attackers : &Defenders;
-			Ctx.OtherSide  = bAttackerSide ? &Defenders : &Attackers;
-
-			for (const FPersonHandle& H : Team.Slots)
-			{
-				if (!H.IsSet()) { continue; }
-				Ctx.Caster = H;
-				FireSkills(World, H, ESkillType::Command, Ctx, Result.SkillReport);
-			}
-		}
 	}
 
 	// --- ⏳ L2 准备回合：指挥（**领域**）在这里发动，按敏捷降序 ---
@@ -474,8 +328,6 @@ FBattleResult Resolve(FXWWorld& World,
 			{
 				Effects.Dispatch(World, EBattleEvent::ActiveSkillRolled,
 					Actor.Handle, &Ctx);
-				FireSkills(World, Actor.Handle, ESkillType::Active, Ctx,
-					Result.SkillReport);
 			}
 
 			// --- ⭐ ② 普通攻击 ---
@@ -578,8 +430,6 @@ FBattleResult Resolve(FXWWorld& World,
 			//
 			//   ⚠️⚠️ 它挂在**普攻完成之后** —— ⭐ 普攻没发生（怯战 / 够不着）
 			//      就走不到这儿，⚠️ 那正是「不要去禁用他的追击术式」的落地方式。
-			FireSkills(World, Actor.Handle, ESkillType::Pursuit, Ctx,
-				Result.SkillReport);
 
 			// ⏳ ③ 追击术式判定 —— 7b
 

@@ -18,62 +18,8 @@
 namespace XWPathway
 {
 
-int32 GrantSkillsForRank(FPersonHandle PersonHandle, ESequenceRank Rank,
-	FXWWorld& World)
-{
-	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	if (!Person) { return 0; }
-
-	const FPathwayDef* Def = XWPantheonContent::FindPathway(World.GetPathwayOf(PersonHandle));
-	if (!Def) { return 0; }
-
-	// ⭐⭐ 四个槽里途径自己出的只有两个 —— ⚠️ 槽 2/3 是中立池，不由途径发。
-	//
-	//   ⚠️ 主技能在**初阶**就拿到，中/高阶**不再授一遍** ——
-	//      ⭐ 长的是强度（`GetSignatureSkillRatio()`），不是数量。
-	const FSkillDef* Granting = nullptr;
-
-	if (Rank == ESequenceRank::LowExtraordinary)
-	{
-		Granting = &Def->SignatureSkill;
-	}
-	else if (Rank == ESequenceRank::Angel)
-	{
-		Granting = &Def->Domain;   // ⚠️ 领域只有天使阶及以上才有
-	}
-
-	// ⚠️ 其余各级不发术式，⭐ 那是**合法的**，不是漏配：
-	//    中/高阶长强度，圣徒长异化（占宝物位），准神长神话形态（占形态位）。
-	if (!Granting || !Granting->IsValid()) { return 0; }
-
-	// ⚠️ 已经有的不重复给
-	if (Person->Skills.Contains(Granting->Id)) { return 0; }
-
-	Person->Skills.Add(Granting->Id);
-	return 1;
-}
-
-void GetKnownSkills(FPersonHandle PersonHandle, const FXWWorld& World,
-	TArray<FSkillDef>& OutSkills)
-{
-	OutSkills.Reset();
-
-	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	const FPathwayDef* Def =
-		XWPantheonContent::FindPathway(World.GetPathwayOf(PersonHandle));
-	if (!Person || !Def) { return; }
-
-	// ⚠️ 按槽位顺序列出 —— ⭐ 确定性，而且读起来就是那张四槽位表
-	const FSkillDef* Slots[] = { &Def->SignatureSkill, &Def->Domain };
-
-	for (const FSkillDef* Skill : Slots)
-	{
-		if (Skill->IsValid() && Person->Skills.Contains(Skill->Id))
-		{
-			OutSkills.Add(*Skill);
-		}
-	}
-}
+// ⚠️ 2026-09-27（ER-6-11a d）：`GrantSkillsForRank` / `GetKnownSkills` 随 `FPerson::Skills` 作废删除（用户定）；
+//    术式改由人身上的槽位装，见 `World/SkillSlots.h`。
 
 /** ⭐ 这条途径属于哪位神 —— 半疯判定要拿两位神来比 */
 static const FGod* FindGodByPathway(const FXWWorld& World, FName Pathway)

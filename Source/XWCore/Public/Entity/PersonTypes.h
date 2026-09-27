@@ -350,22 +350,13 @@ struct FPerson
 	int32 TileIndex = INDEX_NONE;
 
 	/**
-	 * ⭐⭐ **途径技能**（设计文档 L2-6 双轨结构的后一半）。
+	 * 术式槽（ER-6-11a，规格 05「槽位与阶梯」）：槽 1 ~ 4，存术式 Id，None = 空。
+	 * 凡人槽 1 装本文明已解开的 D 级构筑术式；其余槽与非凡者的槽 1 还没开放。规则在 `World/SkillSlots.h`。
 	 *
-	 * ⚠️⚠️ **2026-09-01 用户修订**：这里原本装的是"通用技能"（采集、建造），
-	 *    现在那一类已经改成**文明级解锁**（挂在科技树/市政树上，
-	 *    解锁之后所有人都会），不再按人存。
-	 *
-	 *    ⭐ 理由：「这个人碰巧会不会」没有产生任何有意思的决策，
-	 *       只会制造"这局开局没人会采集"这种纯粹的坏运气。
-	 *       改到树上之后，决策变成了「先研采集还是先研别的」。
-	 *
-	 * ⏳ 所以这个字段今后只装**途径技能** —— 通过**神学区域培养**得来，
-	 *    那才是真正"这个人有、别人没有"的东西。M6 做。
+	 * 原来的 `Skills` 集合（按途径表发主技能 / 领域）2026-09-27 作废删除（用户定）。
 	 */
-	TSet<FName> Skills;
-
-	bool HasSkill(FName Skill) const { return Skills.Contains(Skill); }
+	static constexpr int32 SkillSlotCount = 4;
+	FName SkillSlots[SkillSlotCount];
 
 	/**
 	 * ⭐⭐ **单独指派**给这个人的途径（M6.3-1）。
@@ -714,7 +705,7 @@ struct FPerson
 		if (Ar.IsLoading()) { Person.State = (EPersonState)StateRaw; }
 
 		Ar << Person.TileIndex;
-		XWArchive::SerializeSorted(Ar, Person.Skills);
+		for (FName& Slot : Person.SkillSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11a d）：取代 `Skills` 集合
 		Ar << Person.AssignedPathway;
 		Ar << Person.BelievedGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
 

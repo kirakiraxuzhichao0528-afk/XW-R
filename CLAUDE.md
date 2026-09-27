@@ -134,7 +134,7 @@
 
 ## 七、测试基线
 
-**21 项全部通过**（`XW.Core.*` 10 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。
+**20 项全部通过**（`XW.Core.*` 9 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。
 名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。
 
 ```bash

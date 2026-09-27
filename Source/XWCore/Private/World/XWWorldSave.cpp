@@ -51,6 +51,7 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FWonderParams));
 	Mix(sizeof(FProjectParams));
 	Mix(sizeof(FSkillResearchParams));   // ⭐ 2026-09-27（ER-6-11a）
+	Mix(sizeof(FSkillSlotParams));
 	return Hash;
 }
 

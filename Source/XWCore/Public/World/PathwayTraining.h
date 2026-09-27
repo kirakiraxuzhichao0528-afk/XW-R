@@ -45,9 +45,10 @@ class FXWWorld;
  *      （替代标准区域 · 更便宜 · 独特效果）+ 世界观相关加成。
  *      ⏳ 具体内容归建筑体系线（🔗 BD-4-2 / H-60）。
  *
- * 【⭐ 本文件现在只剩一件事】
+ * 【本文件现在只剩一件事】
  *
- *   **把某一级解锁的途径技能授予这个人**，以及技能查询与异化容纳。
+ *   **跨途径容纳与半疯**（异化容纳）。途径技能的授予与查询（`GrantSkillsForRank` / `GetKnownSkills`）
+ *   2026-09-27 随 `FPerson::Skills` 作废删除（ER-6-11a d），术式改由人身上的槽位装（`World/SkillSlots.h`）。
  *   ⚠️ 「推门的那只手」仍然在别处（`XWSequence::BreakThrough`）。
  * ============================================================================
  */
@@ -55,27 +56,6 @@ class FXWWorld;
 
 namespace XWPathway
 {
-	/**
-	 * ⭐⭐ 把某一级解锁的途径术式授予这个人。
-	 *
-	 * ⭐⭐ 四个槽里途径自己出的只有两个：
-	 *    **初阶**给主技能（槽 1），**天使阶**给领域（槽 4）。
-	 *    ⚠️ 槽 2 / 3 是**中立池**，不由途径发 —— ⏳ 而中立池还不存在（🔗 H-58）。
-	 *
-	 * ⚠️ 主技能在初阶就拿到，**中/高阶不再授一遍** ——
-	 *    ⭐ 长的是强度（`GetSignatureSkillRatio()` 50/75/100），不是数量。
-	 *
-	 * ⏳ ⚠️ **目前没有自动调用方** —— 调它的是「突破」，而突破在 M6.5。
-	 *    ⭐ 在这里写明，是为了它不会烂成一段"绿着但走不到"的代码。
-	 *
-	 * @return 授予了几个技能（⚠️ 已经有的不重复给）
-	 */
-	XWCORE_API int32 GrantSkillsForRank(FPersonHandle Person, ESequenceRank Rank,
-		FXWWorld& World);
-
-	/** ⭐ 这个人已经掌握的途径技能（按途径表查，给面板用） */
-	XWCORE_API void GetKnownSkills(FPersonHandle Person, const FXWWorld& World,
-		TArray<FSkillDef>& OutSkills);
 
 	// --- ⭐⭐ 跨途径容纳与半疯（M6.3-4，L4-3）----------------------------
 

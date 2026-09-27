@@ -1,0 +1,130 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/SkillSlots.h"
+
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "World/NeutralSkillPool.h"
+#include "World/SkillResearch.h"
+#include "World/XWWorld.h"
+
+namespace XWSkillSlots
+{
+
+namespace
+{
+	/** 凡人槽能装的最高等级；没填对 = Num（开局检查会报） */
+	ESkillGrade MortalMaxGrade(const FSkillSlotParams& Params)
+	{
+		ESkillGrade Grade = ESkillGrade::Num;
+		XWData::FindEnumByName(Params.MortalMaxGrade.ToString(), &GetSkillGradeName, Grade);
+		return Grade;
+	}
+
+	struct FSkillSlotCheck
+	{
+		FSkillSlotCheck()
+		{
+			XWData::RegisterCheck(TEXT("SkillSlot 参数"), [](TArray<FString>& OutErrors)
+			{
+				if (MortalMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
+				{
+					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.MortalMaxGrade 要填 D / C / B / A / S，写的是「%s」"),
+						*XWParams::Get<FSkillSlotParams>().MortalMaxGrade.ToString()));
+				}
+			});
+		}
+	} GSkillSlotCheck;
+}
+
+const TCHAR* GetResultName(ESkillSlotResult Result)
+{
+	switch (Result)
+	{
+	case ESkillSlotResult::Ok:             return TEXT("可以");
+	case ESkillSlotResult::NoPerson:       return TEXT("没有这个人");
+	case ESkillSlotResult::NoCivilization: return TEXT("这个人没有文明");
+	case ESkillSlotResult::BadSlot:        return TEXT("槽号要在 1 ~ 4");
+	case ESkillSlotResult::SlotClosed:     return TEXT("这个槽还没开放");
+	case ESkillSlotResult::NotMortal:      return TEXT("非凡者的槽 1 装神赐术式（还没做）");
+	case ESkillSlotResult::UnknownSkill:   return TEXT("中立构筑池里没有这条");
+	case ESkillSlotResult::GradeTooHigh:   return TEXT("等级太高");
+	case ESkillSlotResult::NotUnlocked:    return TEXT("本文明还没解开这条");
+	default:                               return TEXT("未知原因");
+	}
+}
+
+ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int32 Slot, FName Skill)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person) { return ESkillSlotResult::NoPerson; }
+	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
+	if (Slot != 0) { return ESkillSlotResult::SlotClosed; }
+	if (Person->Rank != ESequenceRank::Mortal) { return ESkillSlotResult::NotMortal; }
+
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+	if (!Civ) { return ESkillSlotResult::NoCivilization; }
+
+	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
+	if ((int32)Def->Grade > (int32)MortalMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
+	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
+
+	return ESkillSlotResult::Ok;
+}
+
+ESkillSlotResult Equip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot, FName Skill)
+{
+	const ESkillSlotResult Result = CanEquip(World, PersonHandle, Slot, Skill);
+	if (Result == ESkillSlotResult::Ok)
+	{
+		World.GetEntities().FindPerson(PersonHandle)->SkillSlots[Slot] = Skill;
+	}
+	return Result;
+}
+
+bool Unequip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot)
+{
+	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person || Slot < 0 || Slot >= FPerson::SkillSlotCount || Person->SkillSlots[Slot].IsNone()) { return false; }
+	Person->SkillSlots[Slot] = NAME_None;
+	return true;
+}
+
+int32 TickValidate(FXWWorld& World)
+{
+	TArray<FPersonHandle> Handles;
+	World.GetEntities().ForEachPerson([&Handles](FPersonHandle Handle, const FPerson& Person)
+	{
+		for (const FName& Slot : Person.SkillSlots)
+		{
+			if (!Slot.IsNone()) { Handles.Add(Handle); break; }
+		}
+	});
+
+	int32 Removed = 0;
+	for (FPersonHandle Handle : Handles)   // ⚠️ 注册表序 —— 确定性
+	{
+		for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
+		{
+			FPerson* Person = World.GetEntities().FindPerson(Handle);
+			const FName Skill = Person->SkillSlots[Slot];
+			if (Skill.IsNone()) { continue; }
+
+			const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
+			if (Result == ESkillSlotResult::Ok) { continue; }
+
+			Person->SkillSlots[Slot] = NAME_None;
+			++Removed;
+			const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」槽 %d 的术式「%s」卸下：%s"),
+				*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
+		}
+	}
+	return Removed;
+}
+
+} // namespace XWSkillSlots

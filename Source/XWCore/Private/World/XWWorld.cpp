@@ -20,6 +20,7 @@
 #include "World/Governor.h"
 #include "World/Projects.h"
 #include "World/SkillResearch.h"
+#include "World/SkillSlots.h"
 #include "World/Wonders.h"
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
@@ -46,6 +47,7 @@ FXWWorld::FXWWorld()
 	WonderParams = XWParams::Get<FWonderParams>();
 	ProjectParams = XWParams::Get<FProjectParams>();
 	SkillResearchParams = XWParams::Get<FSkillResearchParams>();
+	SkillSlotParams = XWParams::Get<FSkillSlotParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2302,6 +2304,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    祭坛上没有信仰的专家满 6 回合改信本文明的神
 	XWProject::TickProjects(*this);
 	XWProject::TickConversion(*this);
+
+	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
+	XWSkillSlots::TickValidate(*this);
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);
