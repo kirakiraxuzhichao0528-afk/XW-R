@@ -7,6 +7,7 @@
 #include "Entity/PersonTemplate.h"
 #include "MapGen/MapGenerator.h"
 #include "World/Combat.h"
+#include "Movement/MovementRules.h"
 #include "World/EffectExecutor.h"
 #include "Entity/GodTypes.h"
 #include "World/ReasonPool.h"
@@ -714,21 +715,15 @@ bool FXWCorePercentileTest::RunTest(const FString& Parameters)
 }
 
 // ---------------------------------------------------------------------------
-// ② 确定性 —— ⭐⭐ 演算器：同种子打两遍，**每一下挥击**都要一样
+// ② 确定性 —— ⭐⭐ 交战：同种子打两遍，**每一下**都要一样
 // ---------------------------------------------------------------------------
 /**
- * ⭐⭐ 阶段 3 把目标选择从「血最少的」改成了**随机**（率土原规则）——
- * ⚠️⚠️ 那是这一阶段**唯一的真风险点**。
+ * 现有的 `XW.Core.Determinism` 比的是**世界快照**（人 / 城 / 容量 / 神性 / 池余）——战斗结果若不改变这五个数，
+ * 它查不出来。所以这一项直接比每一下攻击。
  *
- * ⚠️ 现有的 `XW.Core.Determinism` 比的是**世界快照**
- *    （人 / 城 / 容量 / 神性 / 池余）—— ⭐ 战斗结果若不改变这五个数，
- *    它**抳不出来**。所以这一项直接比逐下挥击。
- *
- * ⭐ 写法：同种子建两个世界 → 同步跑一段 →
- *    从两边按**槽位序**各取同一批人组两队 → 各打一场 → 逐下比。
- *
- * ⚠️ 这是一场**合成的**仗（直接调演算器，不管敌友）——
- *    ⭐ 目的就是把演算器单独拎出来测，不等 AI 去开战。
+ * 写法（2026-09-27 ER-6-11d d1-d 改写，旧 3v3 演算器退役）：同种子建两个世界 → 同步跑一段 →
+ * 各取按槽位序的第一对敌对的人、摆到第一处相邻同层的两格 → 轮流 `XWCombat::Attack` → 逐下比伤害与是否打倒、最后比神性与伤兵池。
+ * 伤害里的 0.30~0.39 那一掷走世界随机流，漏走一处这里就会红。
  */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FXWCoreBattleDeterminismTest,
@@ -737,81 +732,100 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 {
-	// ⭐ 按槽位序取前 N 个还站着的人 —— ⚠️ 两个世界必须取到同一批
-	auto TakePeople = [](const FXWWorld& World, int32 Count,
-		TArray<FPersonHandle>& Out)
-	{
-		World.GetEntities().ForEachPerson(
-			[&Out, Count](FPersonHandle Handle, const FPerson& Person)
-			{
-				if (Out.Num() >= Count) { return; }
-				if (Person.IsStanding()) { Out.Add(Handle); }
-			});
-	};
+	// ⭐ 2026-09-27（ER-6-11d d1-d）改写：旧 3v3 演算器退役，改测新交战模型 `XWCombat::Attack`（用户批准）。
+	//    同一个种子造两个世界，各挑第一对敌对的人摆到相邻平地，轮流互打，逐下比。
 
-	auto RunOne = [&TakePeople](int32 Seed, FBattleResult& OutResult)
+	struct FHit { int32 Attacker = 0; float Damage = 0.0f; bool bDowned = false; };
+	struct FEnd { float DivA = 0.0f, DivB = 0.0f, WoundedA = 0.0f, WoundedB = 0.0f; };
+
+	auto RunOne = [](int32 Seed, TArray<FHit>& OutHits, FEnd& OutEnd)
 	{
 		FXWWorld World;
 		XWCoreInvariantTest::BuildWorld(World, Seed);
 		for (int32 Turn = 0; Turn < 30; ++Turn) { World.AdvanceTurn(); }
 
-		TArray<FPersonHandle> Pool;
-		TakePeople(World, 6, Pool);
-		if (Pool.Num() < 2) { return 0; }
+		// 按槽位序取第一对敌对的人 —— ⚠️ 两个世界必须取到同一对
+		TArray<FPersonHandle> All;
+		World.GetEntities().ForEachPerson([&All](FPersonHandle H, const FPerson& P)
+		{
+			if (P.IsStanding() && P.Rank != ESequenceRank::God) { All.Add(H); }
+		});
+		FPersonHandle A, B;
+		for (int32 i = 0; i < All.Num() && !B.IsSet(); ++i)
+		{
+			for (int32 j = i + 1; j < All.Num(); ++j)
+			{
+				if (XWPeople::AreHostile(*World.GetEntities().FindPerson(All[i]), *World.GetEntities().FindPerson(All[j]))) { A = All[i]; B = All[j]; break; }
+			}
+		}
+		if (!B.IsSet()) { return false; }
+		for (FPersonHandle P : { A, B })
+		{
+			if (!World.GetEntities().FindPerson(P)->IsOnMap()) { World.LeaveCity(P); }
+			World.TakePersonOffMap(P);
+		}
 
-		const int32 Half = Pool.Num() / 2;
-		TArray<FPersonHandle> Side1(Pool.GetData(), Half);
-		TArray<FPersonHandle> Side2(Pool.GetData() + Half, Pool.Num() - Half);
+		// 第一处相邻、同层、都能站的两格（网格序 —— 确定性）
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<int32> Neighbors;
+		int32 TA = INDEX_NONE, TB = INDEX_NONE;
+		for (int32 T = 0; T < Grid.GetTileCount() && TB == INDEX_NONE; ++T)
+		{
+			if (!XWMovement::IsStandable(World.GetMap(), T, World.GetMovementParamsFor(A)) || !World.CanStandAt(A, T)) { continue; }
+			Grid.GetNeighbors(T, Neighbors);
+			for (int32 N : Neighbors)
+			{
+				if (XWMovement::IsStandable(World.GetMap(), N, World.GetMovementParamsFor(B)) && World.CanStandAt(B, N)
+					&& World.GetMap().GetTerrace(N).Tier == World.GetMap().GetTerrace(T).Tier) { TA = T; TB = N; break; }
+			}
+		}
+		if (TB == INDEX_NONE || !World.PlacePersonAt(A, TA) || !World.PlacePersonAt(B, TB)) { return false; }
 
-		OutResult = XWCombat::ResolveBattleBetween(World, Side1, Side2);
-		return Pool.Num();
+		// 轮流互打，谁倒了就停
+		for (int32 Round = 0; Round < 16; ++Round)
+		{
+			const bool bAFirst = (Round % 2) == 0;
+			const FPersonHandle Me = bAFirst ? A : B;
+			const FPersonHandle Them = bAFirst ? B : A;
+			World.GetEntities().FindPerson(Me)->AttacksLeft = 1;
+			FAttackReport Report;
+			if (XWCombat::Attack(World, Me, World.GetEntities().FindPerson(Them)->TileIndex, &Report) != EAttackResult::Ok) { break; }
+			OutHits.Add({ bAFirst ? 0 : 1, Report.Damage, Report.bDowned });
+			if (Report.bDowned) { break; }
+		}
+		const FPerson* PA = World.GetEntities().FindPerson(A);
+		const FPerson* PB = World.GetEntities().FindPerson(B);
+		OutEnd = { PA->GetHeldDivinity(), PB->GetHeldDivinity(), PA->WoundedTroops, PB->WoundedTroops };
+		return true;
 	};
 
-	FBattleResult First;
-	FBattleResult Second;
-	const int32 CountA = RunOne(20260919, First);
-	const int32 CountB = RunOne(20260919, Second);
+	TArray<FHit> First, Second;
+	FEnd EndA, EndB;
+	const bool bRanA = RunOne(20260919, First, EndA);
+	const bool bRanB = RunOne(20260919, Second, EndB);
 
-	// ⚠️⚠️ **防空转**：没打起来的话，下面每一条断言都会轻松通过 ——
-	//    ⭐ 而那比没有测试更坏。
-	TestTrue(FString::Printf(TEXT("★★ 两边都要真的收到人（%d / %d）"),
-		CountA, CountB), CountA >= 2 && CountA == CountB);
+	// ⚠️⚠️ **防空转**：没打起来的话，下面每一条断言都会轻松通过
+	TestTrue(TEXT("★★ 两个世界都要真的摆出一对敌对的人"), bRanA && bRanB);
+	TestTrue(FString::Printf(TEXT("★★ 得真的打中过（%d 下）"), First.Num()), First.Num() > 0);
+	AddInfo(FString::Printf(TEXT("〔观测〕互打 %d 下，最后神性 %.2f / %.2f，伤兵池 %.2f / %.2f"),
+		First.Num(), EndA.DivA, EndA.DivB, EndA.WoundedA, EndA.WoundedB));
 
-	TestTrue(TEXT("★★ 这仗得真的打起来"), First.bResolved);
-
-	// ⭐ 观测：⚠️ 挥击数变成 0 就说明这条测试在空转
-	AddInfo(FString::Printf(
-		TEXT("〔观测〕合成战：%d 人入场，打了 %d 回合，%d 下挥击，%d 人倒下"),
-		CountA, First.Rounds, First.Blows.Num(), First.Downed.Num()));
-
-	TestTrue(TEXT("★★ 得真的挥击过（≠ 0 下）"), First.Blows.Num() > 0);
-
-	// --- ⭐⭐ 逐下比 ---
-	TestEqual(TEXT("★★ 两遍的回合数应一致"), Second.Rounds, First.Rounds);
-	TestEqual(TEXT("★★ 两遍的挥击数应一致"),
-		Second.Blows.Num(), First.Blows.Num());
-	TestEqual(TEXT("★★ 两遍的倒下人数应一致"),
-		Second.Downed.Num(), First.Downed.Num());
-
+	TestEqual(TEXT("★★ 两遍打的下数应一致"), Second.Num(), First.Num());
 	int32 Mismatch = INDEX_NONE;
-	const int32 Pairs = FMath::Min(First.Blows.Num(), Second.Blows.Num());
-	for (int32 Index = 0; Index < Pairs; ++Index)
+	for (int32 Index = 0; Index < FMath::Min(First.Num(), Second.Num()); ++Index)
 	{
-		const FCombatBlow& A = First.Blows[Index];
-		const FCombatBlow& B = Second.Blows[Index];
-
-		if (A.Attacker != B.Attacker || A.Defender != B.Defender
-			|| A.Round != B.Round || A.bDowned != B.bDowned
-			|| !FMath::IsNearlyEqual(A.Damage, B.Damage, 0.0001f))
+		const FHit& X = First[Index];
+		const FHit& Y = Second[Index];
+		if (X.Attacker != Y.Attacker || X.bDowned != Y.bDowned || !FMath::IsNearlyEqual(X.Damage, Y.Damage, 0.0001f))
 		{
 			Mismatch = Index;
 			break;
 		}
 	}
-
-	TestEqual(FString::Printf(
-		TEXT("★★ 每一下挥击都要完全一致（首例不同在第 %d 下）"),
-		Mismatch), Mismatch, INDEX_NONE);
+	TestEqual(FString::Printf(TEXT("★★ 每一下都要完全一致（首例不同在第 %d 下）"), Mismatch), Mismatch, INDEX_NONE);
+	TestTrue(TEXT("★★ 最后双方神性、伤兵池一致"),
+		FMath::IsNearlyEqual(EndA.DivA, EndB.DivA, 0.0001f) && FMath::IsNearlyEqual(EndA.DivB, EndB.DivB, 0.0001f)
+		&& FMath::IsNearlyEqual(EndA.WoundedA, EndB.WoundedA, 0.0001f) && FMath::IsNearlyEqual(EndA.WoundedB, EndB.WoundedB, 0.0001f));
 
 	return true;
 }

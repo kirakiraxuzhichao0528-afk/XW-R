@@ -24,7 +24,7 @@ struct FCombatParams;
  *
  *   ⭐ 所以这里的演算刻意朴素：固定回合数、轮流出手、按血最少的打。
  *   ⚠️⚠️ 真正要长久的是**这一层的边界** ——
- *      ⭐ 设计者那套规则来的时候，换掉的应该只有 `ResolveBattle` 的循环体。
+ *      ⭐ 2026-09-27（ER-6-11d d1-d）旧 3v3 演算器已退役，交战见 `Attack`（地图上单向一次）。
  *
  * 【⭐⭐ 输了是**重伤**，不是死】（2026-09-06 用户定）
  *
@@ -72,69 +72,7 @@ struct FCombatParams;
  */
 
 
-/** ⭐ 一次挥击的记录 —— ⚠️ 观测用，不参与判定 */
-struct FCombatBlow
-{
-	FPersonHandle Attacker;
-	FPersonHandle Defender;
-
-	/** 第几回合（从 1 数） */
-	int32 Round = 0;
-
-	float Damage = 0.0f;
-
-	/** ⭐⭐ 这一下把对方**打倒了**（⚠️ 不是打死了） */
-	bool bDowned = false;
-};
-
-
-/** ⭐ 一场战斗的结果 */
-struct FBattleResult
-{
-	/** ⚠️ 假的话这场仗**根本没打起来**（有一方没人站着） */
-	bool bResolved = false;
-
-	int32 AttackerTile = INDEX_NONE;
-	int32 DefenderTile = INDEX_NONE;
-
-	TArray<FPersonHandle> Attackers;
-	TArray<FPersonHandle> Defenders;
-
-	/** ⭐ 每一下挥击 —— ⚠️ 「结果看得懂」全靠它 */
-	TArray<FCombatBlow> Blows;
-
-	/** ⭐⭐ 这一场**倒下**的人（⚠️ 不是死掉的） */
-	TArray<FPersonHandle> Downed;
-
-	/**
-	 * ⭐⭐ 这一仗里术式跑出来的账（2026-09-20 R28）。
-	 *
-	 * ⚠️⚠️ `NotWired` 非零 = **有动词还没接线** ——
-	 *    ⭐ 不是 bug，但它让「术式发动了却没效果」**看得见**。
-	 */
-	FRunReport SkillReport;
-
-	/** ⭐ 守方全倒了 */
-	bool bAttackerWon = false;
-
-	/** ⭐ 攻方全倒了 */
-	bool bDefenderWon = false;
-
-	/** ⭐ 守方吃到城市加成了吗 */
-	bool bCityDefense = false;
-
-	int32 Rounds = 0;
-
-	/** ⭐ 这一场灌进响动的量 */
-	float Clamor = 0.0f;
-
-	float GetTotalDamage() const
-	{
-		float Sum = 0.0f;
-		for (const FCombatBlow& Blow : Blows) { Sum += Blow.Damage; }
-		return Sum;
-	}
-};
+// ⚠️ 2026-09-27（ER-6-11d d1-d）：`FCombatBlow` / `FBattleResult`（旧 3v3 一场仗的战报）随旧演算器退役删除。
 
 
 /** ⭐ 这一回合打了些什么 —— ⚠️ 观测层用，不参与判定 */
@@ -259,39 +197,6 @@ namespace XWCombat
 
 	/** 每回合：交战状态下伤兵池衰减；连续 `DisengageTurns` 回合没交手算脱战，不再衰减 */
 	XWCORE_API void TickEngagement(FXWWorld& World);
-
-	// --- ⭐⭐ 演算器本体 -------------------------------------------------
-
-	/**
-	 * ⭐⭐ 一场战斗：`AttackerTile` 上站着的人 打 `DefenderTile` 上站着的人。
-	 *
-	 * ```
-	 * 编队      ⭐ 现成 —— 1UPT 已经保证一格只有一方，队伍就是那 ≤3 个人
-	 * 出手顺序  ⭐ 按速度降序（⚠️ 平手用句柄槽位兜底，保证可复现）
-	 * 目标      ⏳ 对面**血最少**的还站着的人（占位）
-	 * 时长      ⭐ 固定 `RoundsPerBattle` 回合（L5-2）
-	 * 干预      ⚠️ **没有** —— L5-2：完全自动，玩家只能看
-	 * ```
-	 *
-	 * ⚠️ 倒下的人**当场退出出手序列** —— ⭐ 「重伤不能攻击」（用户定）。
-	 */
-	/**
-	 * ⭐⭐ 演算器的**核心**：给定两支队伍，打一场（M7.4 拆出来的）。
-	 *
-	 * ⚠️⚠️ 拆出来的理由是**守军不站在格子上** ——
-	 *    ⭐ 用户定「守军是城里的人（`InCity`），不占中心格」，
-	 *       ⚠️ 所以按格子收人的 `ResolveBattle` 收不到他们。
-	 *
-	 * @param DefenderDefenseMult  ⭐ 守方吃的**防御**加值（城墙给的）
-	 *
-	 */
-	XWCORE_API FBattleResult ResolveBattleBetween(FXWWorld& World,
-		const TArray<FPersonHandle>& Attackers,
-		const TArray<FPersonHandle>& Defenders,
-		float DefenderDefenseMult = 1.0f);
-
-	XWCORE_API FBattleResult ResolveBattle(FXWWorld& World,
-		int32 AttackerTile, int32 DefenderTile);
 
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------
 

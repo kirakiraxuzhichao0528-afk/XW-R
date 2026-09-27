@@ -2,10 +2,7 @@
 
 #include "World/Combat.h"
 
-// ⭐⭐ 演算器本体（阶段 3）—— 下面的 `ResolveBattleBetween` 只是适配器
 #include "World/Equipping.h"
-#include "World/Battle.h"
-#include "World/BattleFormation.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
@@ -171,16 +168,8 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params)
 }
 
 
-// ---------------------------------------------------------------------------
-// 演算器本体在 `World/Battle.cpp`（`XWBattle::Resolve`）
-// ---------------------------------------------------------------------------
-//
-//   下面的 `ResolveBattleBetween` 只是一层**适配器**：
-//   收数组 -> `XWFormation::FormTeam` 排位 -> 调演算器。
-//
-//   ⚠️⚠️ **演算器现在没有生产调用方** —— 开战决策随 AI 层删了，
-//      剩下的两条（攻城 / 神攻击）自己也需要 AI 去触发。
-//      **实际上一场仗都不会打** —— 挂起 H-53。
+// ⚠️ 2026-09-27（ER-6-11d d1-d）：旧 3v3 演算器（`World/Battle.cpp`）与两个适配器 `ResolveBattleBetween` / `ResolveBattle` 退役删除；
+//    交战改走 `Attack`（地图上单向一次，见下）。靠 Git 兜底。
 
 
 bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person)
@@ -193,62 +182,6 @@ bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person)
 	}
 	return false;
 }
-
-FBattleResult ResolveBattleBetween(FXWWorld& World,
-	const TArray<FPersonHandle>& InAttackers, const TArray<FPersonHandle>& InDefenders,
-	float DefenderDefenseMult)
-{
-	// ⭐ 适配器：收数组 → `FormTeam` 排位 → `XWBattle::Resolve`。
-	//
-	//   ⚠️⚠️ **最多 3v3**（队伍上限）—— ⭐ 城防守军超过 3 人时
-	//      只有排在前 3 个的上场，⏳ 其余待命。
-	//      「一场打几个编队」（逐队打）M7a 记过，留到以后。
-
-	// ⚠️ 先滤掉不站着的 —— ⭐ 否则 `FormTeam` 可能把三个重伤的排上去
-	auto Standing = [&World](const TArray<FPersonHandle>& In,
-		TArray<FPersonHandle>& Out)
-	{
-		for (FPersonHandle Handle : In)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(Handle);
-			if (Person && Person->IsStanding()) { Out.AddUnique(Handle); }
-		}
-	};
-
-	TArray<FPersonHandle> AttackerPool;
-	TArray<FPersonHandle> DefenderPool;
-	Standing(InAttackers, AttackerPool);
-	Standing(InDefenders, DefenderPool);
-
-	FBattleTeam AttackerTeam;
-	FBattleTeam DefenderTeam;
-	XWFormation::FormTeam(World, AttackerPool, AttackerTeam);
-	XWFormation::FormTeam(World, DefenderPool, DefenderTeam);
-
-	FBattleContext Context;
-	Context.DefenderDefenseMult = DefenderDefenseMult;
-
-	return XWBattle::Resolve(World, AttackerTeam, DefenderTeam, Context);
-}
-
-FBattleResult ResolveBattle(FXWWorld& World, int32 AttackerTile, int32 DefenderTile)
-{
-	TArray<FPersonHandle> Attackers;
-	TArray<FPersonHandle> Defenders;
-	GatherStanding(World, AttackerTile, Attackers);
-	GatherStanding(World, DefenderTile, Defenders);
-
-	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防整套删除，城墙不再给这里的防御倍率。
-	//    城市攻防按规格 07 重做（H-123）。
-	const float DefMult = 1.0f;
-
-	FBattleResult Result = ResolveBattleBetween(World, Attackers, Defenders,
-		DefMult);
-	Result.AttackerTile = AttackerTile;
-	Result.DefenderTile = DefenderTile;
-	return Result;
-}
-
 
 // ---------------------------------------------------------------------------
 // ⭐ 重伤的两条出路

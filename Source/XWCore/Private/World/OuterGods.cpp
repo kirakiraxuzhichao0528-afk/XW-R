@@ -54,6 +54,7 @@ const TCHAR* GetExpulsionResultName(EExpulsionResult Result)
 	case EExpulsionResult::WrongPresence: return TEXT("它不在能被这么处置的位置上");
 	case EExpulsionResult::NoAttackers:   return TEXT("没带人去");
 	case EExpulsionResult::AttackFailed:  return TEXT("打输了 —— 它还站在那儿");
+	case EExpulsionResult::Suspended:     return TEXT("打神挂起（H-142，等星空地图）");
 	default:                              return TEXT("未知结果");
 	}
 }
@@ -652,88 +653,8 @@ int32 TickApproach(FXWWorld& World)
 }
 
 
-/**
- * ⭐⭐ 打一场「人对神」的仗，⚠️ 打赢了就让它陨落。
- *
- * ⭐ 弑神者 = **打出最后一击的那个人**（2026-09-07 用户认可）——
- *    ⚠️ `FCombatBlow` 每一下都记了攻击者，⭐ 现成，不用另存。
- *
- * ⚠️⚠️ 顺序要紧：**先 `ReleaseOnFall`，再 `KillPerson`** ——
- *    ⭐ 释放读的是 `God->Divinity`，⚠️ 而替身死了之后神性的去处就变了。
- *
- * 【⚠️⚠️ 2026-09-19：唯一的调用方是「拦截」】
- *
- *   ⭐ 原先还有「消灭」——打它站在地上的化身。⚠️ 化身删除后那条路整个没了。
- *   ⭐⭐ 现在传进来的 `TargetHandle` 只可能是 `Intercept` 造的**临时场外替身**：
- *      一个 `Rank = God` 的 `FPerson`，不碰地图、不占格、打完就删。
- *   ⏳ 神的新死法待设计（用户 2026-09-19：「神会死，会有其他的设计」）——
- *      ⚠️ 到时候这个函数大概率要跟着换，别把它当成稳定接口。
- *
- * @return 打赢了没有
- */
-static bool SlayGod(FGodHandle GodHandle, FPersonHandle TargetHandle,
-	const TArray<FPersonHandle>& Attackers, FXWWorld& World)
-{
-	TArray<FPersonHandle> Defenders;
-	Defenders.Add(TargetHandle);
-
-	const FBattleResult Battle =
-		XWCombat::ResolveBattleBetween(World, Attackers, Defenders);
-
-	if (!Battle.bResolved || !Battle.bAttackerWon) { return false; }
-
-	// --- ⭐⭐ 弑神者 = 最后一击 ---
-	FPersonHandle Slayer;
-	for (int32 Index = Battle.Blows.Num() - 1; Index >= 0; --Index)
-	{
-		const FCombatBlow& Blow = Battle.Blows[Index];
-		if (Blow.Defender == TargetHandle && Blow.bDowned)
-		{
-			Slayer = Blow.Attacker;
-			break;
-		}
-	}
-
-	// ⚠️ 兜底：⭐ 没找到"击倒"那一下就取最后一次挥击的人
-	if (!Slayer.IsSet() && Battle.Blows.Num() > 0)
-	{
-		Slayer = Battle.Blows.Last().Attacker;
-	}
-
-	// --- ⭐⭐ 那 1/3 神性第一次真的发出去 ---
-	//
-	//   ⚠️⚠️ `ReleaseOnFall` 的 `Slayer` 参数从 M6.7 起就留着，
-	//      ⭐ 而**没有任何生产代码传过它** —— 那 1/3 一直并入散落。
-	XWDivinityFlow::ReleaseOnFall(GodHandle, World, Slayer);
-
-	// ⭐ 化身死了 —— ⚠️ 它身上要是带着特质，会转给弑神者
-	World.KillPerson(TargetHandle, Slayer);
-
-	if (FGod* God = World.GetGods().Find(GodHandle))
-	{
-		// ⚠️ 神**陨落**，不是删掉 —— ⭐ 神是一等实体，陨落也是一种在场
-		God->State = EGodState::Fallen;
-
-		const FPerson* Killer = World.GetEntities().FindPerson(Slayer);
-		UE_LOG(LogTemp, Log,
-			TEXT("[XW] ⭐⭐⭐ %s **陨落了** —— 弑神者：%s。"),
-			*God->Name, Killer ? *Killer->Name : TEXT("（无）"));
-
-		// ⭐⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「神死」，历史里最重的一条
-		{
-			FChronicleEntry Entry;
-			Entry.Kind = EChronicleKind::GodFell;
-			Entry.God = GodHandle;
-			Entry.SubjectName = God->Name;
-			Entry.Person = Slayer;
-			Entry.OtherName = Killer ? Killer->Name : FString();
-			Entry.Amount = God->Divinity;
-			XWChronicle::Note(World, MoveTemp(Entry));
-		}
-	}
-
-	return true;
-}
+// ⚠️ 2026-09-27（ER-6-11d d1-d）：`SlayGod`（拿旧 3v3 演算器打神的临时替身）删除。打神挂起（H-142）：
+//    以后做一张星空地图，照地面战斗的准则打，不设特别规则（用户定）。靠 Git 兜底。
 
 EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 	const TArray<FPersonHandle>& Attackers)
@@ -806,55 +727,11 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 
 		if (Attackers.Num() == 0) { return EExpulsionResult::NoAttackers; }
 
-		// --- ⭐⭐ **抽象战**（2026-09-07 用户定：甲）---
-		//
-		//   ⚠️⚠️ 地球外**没有地图、没有格子** —— ⭐ 所以这一场不能走
-		//      按格子收人的 `ResolveBattle`。
-		//   ⭐ 造一个**临时的场外化身**，直接丢给 `ResolveBattleBetween`，
-		//      ⚠️ 全程不碰地图、不碰占位索引。
-		//   ⚠️ 它的理性是 0（只有容量），⭐ 所以造/删都不动犹格的池子。
-		FPerson Phantom;
-		Phantom.Name = God->Name;
-		Phantom.Rank = ESequenceRank::God;
-		Phantom.ReasonCapacity = God->Reason;
-		Phantom.State = EPersonState::InCity;   // ⚠️ 不落地 —— 它在天上
-
-		// --- ⭐⭐⭐ 2026-09-20：**把神的面板真的搬上来**（🔗 H-54）---
-		//
-		//   ⚠️⚠️ 在这之前这两行**不存在** —— ⭐ 替身的四维默认全 0、
-		//      神性默认 `FPerson::BoundReason = 10`，于是：
-		//
-		//      力量 0  →  `ComputeAttackDamage` 第一行 `return 0`  →  **零伤害**
-		//      耐力 0  →  完全不减伤
-		//      神性 10 →  兵力 10，⚠️ 主伤害那一头也几乎没有
-		//
-		//      ⭐⭐ 合起来就是那句「**2100 血、零伤害的靶子**」。
-		//
-		//   ⭐ 现在两样都从 `FGod` 上取：四维是按途径份额算的
-		//      （克苏鲁智力型、达贡耐力型…），神性是内容表给的 6000~9000。
-		Phantom.Attributes = God->Attributes;
-
-		// ⚠️ 兵力 = 神性（H-52），⭐ 而 `GetStatsFor` 还会与
-		//    `GetDivinityCeilingForRank(God)` 取小 —— ⭐⭐ 那一档已经
-		//    放开到 9000，所以这里**不会再被静默砍到 2100**。
-		Phantom.BoundReason = God->Divinity;
-
-		const FPersonHandle PhantomHandle =
-			World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Phantom));
-
-		if (!PhantomHandle.IsSet()) { return EExpulsionResult::AttackFailed; }
-
-		const bool bWon = SlayGod(GodHandle, PhantomHandle, Attackers, World);
-
-		// ⚠️ 打输了要把临时化身**收回去**，⭐ 别在世界上留一个幽灵
-		//    （打赢的话 `SlayGod` 已经把它 `KillPerson` 掉了）
-		if (!bWon)
-		{
-			World.GetEntities().RemovePerson(PhantomHandle);
-			return EExpulsionResult::AttackFailed;
-		}
-
-		return EExpulsionResult::Done;
+		// ⚠️ 2026-09-27（ER-6-11d d1-d）：打神挂起（H-142）—— 旧的「临时场外替身 + 3v3 演算器」随演算器退役删除；
+		//    以后做星空地图，照地面战斗的准则打（用户定）。现在拦截不开打。
+		(void)GodHandle;
+		UE_LOG(LogTemp, Log, TEXT("[XW] 拦截「%s」：打神挂起（H-142，等星空地图），这次不开打"), *God->Name);
+		return EExpulsionResult::Suspended;
 	}
 
 	default:

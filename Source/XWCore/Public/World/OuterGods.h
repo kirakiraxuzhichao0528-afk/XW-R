@@ -388,6 +388,9 @@ enum class EExpulsionResult : uint8
 	/** ⚠️ 没有这位神 */
 	NoSuchGod,
 
+	/** 打神挂起（H-142：以后做星空地图，照地面战斗准则）—— 拦截现在不开打 */
+	Suspended,
+
 	/** ⚠️ 实力不够 —— ⭐ 准神数量没到门槛 */
 	NotUnlocked,
 

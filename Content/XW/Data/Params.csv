@@ -70,8 +70,6 @@ CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = �
 CivBirth,SiteWeights.InnerRadius,1,城址评分的「内环」半径（1 = 7 格）
 CivBirth,FirstTurnHumanCount,50,亚当只在第一回合投放这么多人（用户 2026-09-20 定）
 CivBirth,AdamPathway,Path.Shub,亚当那条占位途径 —— 莎布本体之后再设计（用户定）
-Combat,CityDefenseMultiplier,1.5,守城方的防御乘多少（占位）
-Combat,RoundsPerBattle,8,固定回合数 —— L5-2 定的「时长：固定回合数」
 Combat,TroopBaseDamageRate,0.0211,兵力基础伤害的系数 —— 「只要有兵，我就有伤害」
 Combat,DefenseCoefficient,0.05,防守系数 k（占位）—— 耐力 10 减伤 33%、耐力 35 减伤 64%
 Combat,MainDamageScale,0.15,主伤害的全局标定系数（占位）
@@ -97,8 +95,6 @@ Combat,ContestedScaleMax,2,有对抗类效果的属性缩放上限
 Combat,HealBaseRatio,0.1,恢复量 = 恢复率 × 施法者当前兵力 × 本系数 × 智力缩放
 Combat,MythicFormMultiplier,1.5,神话形态的战力乘多少
 Combat,RogueRampageRadius,1,打多远（占位：相邻一圈）
-Combat,WarPowerRatio,1.5,战力比到多少才动手（占位）
-Combat,bExecuteTheFallen,是,打赢之后是否补刀倒下的人（用户定：目前是这样，后面 LLM 驱动）
 Loyalty,MaxLoyalty,100,忠诚度上限
 Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）

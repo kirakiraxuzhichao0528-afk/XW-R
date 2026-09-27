@@ -148,8 +148,6 @@ namespace
 
 	void Visit(FCombatParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("CityDefenseMultiplier"), P.CityDefenseMultiplier);
-		V.Field(TEXT("RoundsPerBattle"), P.RoundsPerBattle);
 		V.Field(TEXT("TroopBaseDamageRate"), P.TroopBaseDamageRate);
 		V.Field(TEXT("DefenseCoefficient"), P.DefenseCoefficient);
 		V.Field(TEXT("MainDamageScale"), P.MainDamageScale);
@@ -175,8 +173,6 @@ namespace
 		V.Field(TEXT("HealBaseRatio"), P.HealBaseRatio);
 		V.Field(TEXT("MythicFormMultiplier"), P.MythicFormMultiplier);
 		V.Field(TEXT("RogueRampageRadius"), P.RogueRampageRadius);
-		V.Field(TEXT("WarPowerRatio"), P.WarPowerRatio);
-		V.Field(TEXT("bExecuteTheFallen"), P.bExecuteTheFallen);
 	}
 
 	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)

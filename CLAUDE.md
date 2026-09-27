@@ -146,7 +146,7 @@ UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="A
 | 注意 | 说明 |
 | --- | --- |
 | 原 225 项基线 | **已作废并删除**，不要再引用那个数字 |
-| 绿灯覆盖不到的三块 | 世界存档往返（H-21）· 真开局 `InitializeNewGame` · 战斗只有合成战（AI 已删，H-53） |
+| 绿灯覆盖不到的三块 | 世界存档往返（H-21）· 真开局 `InitializeNewGame` · 战斗只测了直接调用的攻击（没有 AI 开战，H-53） |
 | 报结果 | 如实报数；出现红的就说明是哪一条、为什么 |
 
 ### 回归判定的口径
