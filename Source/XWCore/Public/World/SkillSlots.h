@@ -15,12 +15,13 @@ class FXWWorld;
  * 槽存在 `FPerson::SkillSlots`（4 个，下标 0 = 槽 1）。现在只开放一种：
  *
  *   凡人的槽 1：装本文明**已解开**的构筑术式，等级不高于 `MortalMaxGrade`（D）
+ *   兵种门槛（ER-6-11c e）：术式兵种是「全」谁都能装；否则主手武器的兵种要在术式的兵种列表里，空手只能装「全」
  *
  * 其余（槽 2 ~ 4、非凡者的槽 1 = 神赐术式）还没开放：神赐术式等 H-121，槽 2 / 3 等中阶。
  * 一条术式可以多人同时装。效果不执行（H-58），D 级在凡人槽里的投射比例待定。
  *
- * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条）由 `TickValidate` 每回合统一卸下，
- * 晋升 / 移民 / 改信各条路径都不必分别处理。
+ * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条、换了主手兵种不符）由 `TickValidate` 每回合统一卸下，
+ * 晋升 / 移民 / 改信各条路径都不必分别处理；穿脱主手时另外当场查一次（`ValidatePerson`）。
  * ============================================================================
  */
 
@@ -42,6 +43,7 @@ enum class ESkillSlotResult : uint8
 	UnknownSkill,     // 中立构筑池里没有这条
 	GradeTooHigh,
 	NotUnlocked,      // 本文明还没解开这张图纸
+	WrongWeapon,      // 主手武器的兵种不对（空手只能装「全」；ER-6-11c e）
 
 	Num
 };
@@ -58,6 +60,9 @@ namespace XWSkillSlots
 	/** 卸下；本来就空返回 false */
 	XWCORE_API bool Unequip(FXWWorld& World, FPersonHandle Person, int32 Slot);
 
-	/** 每回合：不再合规的一律卸下。@return 卸下了几个 */
+	/** 查一个人的各槽，不合规的卸下。@return 卸下了几个 */
+	XWCORE_API int32 ValidatePerson(FXWWorld& World, FPersonHandle Person);
+
+	/** 每回合：所有人不再合规的一律卸下。@return 卸下了几个 */
 	XWCORE_API int32 TickValidate(FXWWorld& World);
 }

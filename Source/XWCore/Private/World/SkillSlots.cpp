@@ -7,6 +7,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "World/Equipping.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillResearch.h"
 #include "World/XWWorld.h"
@@ -53,6 +54,7 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::UnknownSkill:   return TEXT("中立构筑池里没有这条");
 	case ESkillSlotResult::GradeTooHigh:   return TEXT("等级太高");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("本文明还没解开这条");
+	case ESkillSlotResult::WrongWeapon:    return TEXT("主手武器的兵种不对（空手只能装「全」）");
 	default:                               return TEXT("未知原因");
 	}
 }
@@ -72,6 +74,13 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
 	if ((int32)Def->Grade > (int32)MortalMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
+
+	// 兵种门槛（规格 08：兵种只看主手武器）
+	if (!Def->Weapons.Contains(ESkillWeapon::Any))
+	{
+		const FEquipmentDef* Main = XWEquip::GetWorn(World, PersonHandle, EEquipSlot::MainHand);
+		if (!Main || !Def->Weapons.Contains(Main->Weapon)) { return ESkillSlotResult::WrongWeapon; }
+	}
 
 	return ESkillSlotResult::Ok;
 }
@@ -94,6 +103,28 @@ bool Unequip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot)
 	return true;
 }
 
+int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
+{
+	int32 Removed = 0;
+	for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { return Removed; }
+		const FName Skill = Person->SkillSlots[Slot];
+		if (Skill.IsNone()) { continue; }
+
+		const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
+		if (Result == ESkillSlotResult::Ok) { continue; }
+
+		Person->SkillSlots[Slot] = NAME_None;
+		++Removed;
+		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」槽 %d 的术式「%s」卸下：%s"),
+			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
+	}
+	return Removed;
+}
+
 int32 TickValidate(FXWWorld& World)
 {
 	TArray<FPersonHandle> Handles;
@@ -108,21 +139,7 @@ int32 TickValidate(FXWWorld& World)
 	int32 Removed = 0;
 	for (FPersonHandle Handle : Handles)   // ⚠️ 注册表序 —— 确定性
 	{
-		for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
-		{
-			FPerson* Person = World.GetEntities().FindPerson(Handle);
-			const FName Skill = Person->SkillSlots[Slot];
-			if (Skill.IsNone()) { continue; }
-
-			const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
-			if (Result == ESkillSlotResult::Ok) { continue; }
-
-			Person->SkillSlots[Slot] = NAME_None;
-			++Removed;
-			const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」槽 %d 的术式「%s」卸下：%s"),
-				*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
-		}
+		Removed += ValidatePerson(World, Handle);
 	}
 	return Removed;
 }

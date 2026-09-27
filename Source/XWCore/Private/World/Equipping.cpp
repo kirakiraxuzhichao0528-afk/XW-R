@@ -7,6 +7,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/Items.h"
+#include "World/SkillSlots.h"
 #include "World/XWWorld.h"
 
 namespace XWEquip
@@ -145,6 +146,7 @@ EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle
 	}
 
 	RecomputeBonus(World, Handle);
+	if (Def->Slot == EEquipSlot::MainHand) { XWSkillSlots::ValidatePerson(World, Handle); }   // 兵种变了：术式当场查
 	return EEquipResult::Ok;
 }
 
@@ -156,6 +158,7 @@ EEquipResult Unequip(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	if (!Person->EquipSlots[(int32)Slot].IsSet()) { return EEquipResult::NoItem; }
 	TakeOff(World, Handle, Slot);
 	RecomputeBonus(World, Handle);
+	if (Slot == EEquipSlot::MainHand) { XWSkillSlots::ValidatePerson(World, Handle); }   // 空手了：术式当场查
 	return EEquipResult::Ok;
 }
 
