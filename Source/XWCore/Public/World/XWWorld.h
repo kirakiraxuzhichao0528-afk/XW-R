@@ -1130,7 +1130,8 @@ public:
 	// ⭐ 同日（d2-c）：术式状态容器 `Effects`（效果实例带指令）进存档 —— 39 → 40。
 	// ⭐ 同日（d3-b）：`FCity::LastShotTurn`（城每回合出手一次）、`FBattleZone::Cities`（队列里的城）—— 40 → 41。
 	// ⭐ 同日（d3-d）：`FCity::CapturedTurn`（占下那一回合才能摧毁）—— 41 → 42。
-	static constexpr int32 SaveStateVersion = 42;
+	// ⭐ 2026-09-30（d4-a）：`FPerson::MonsterSpecies` / `MonsterMaxBlood`（中立怪物）—— 42 → 43。
+	static constexpr int32 SaveStateVersion = 43;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

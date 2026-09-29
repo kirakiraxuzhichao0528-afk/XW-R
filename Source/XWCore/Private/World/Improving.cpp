@@ -240,7 +240,7 @@ int32 TickImprovements(FXWWorld& World)
 	World.GetEntities().ForEachPerson(
 		[&OccupiedTiles](FPersonHandle, const FPerson& Person)
 		{
-			if (Person.IsOnMap())
+			if (Person.IsOnMap() && !Person.IsMonster())   // 怪物站着不算施工（d4-a）
 			{
 				OccupiedTiles.Add(Person.TileIndex);
 			}

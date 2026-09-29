@@ -19,6 +19,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
+#include "World/Monsters.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
@@ -88,6 +89,7 @@ namespace XWScenario
 		PerCiv.SetNumZeroed(FMath::Max(CivCount, 1));
 		for (const TSharedPtr<FJsonValue>& V : *PeopleJson)
 		{
+			if (V->AsObject()->HasField(TEXT("Monster"))) { continue; }   // 怪物不占文明的人（d4-a）
 			const int32 C = (int32)V->AsObject()->GetNumberField(TEXT("Civ"));
 			if (!PerCiv.IsValidIndex(C)) { Run.Errors.Add(FString::Printf(TEXT("%s：Civ %d 超出 Civs"), *Run.Name, C)); return false; }
 			++PerCiv[C];
@@ -157,6 +159,23 @@ namespace XWScenario
 		{
 			const FJsonObject& O = *V->AsObject();
 			const FString Id = O.GetStringField(TEXT("Id"));
+			FString Species;
+			if (O.TryGetStringField(TEXT("Monster"), Species))
+			{
+				// 怪物：{"Id":"狼","Monster":"腐鬃狼","Tile":[列,行]}，可选 Divinity 改当前血
+				const TArray<TSharedPtr<FJsonValue>>* MTile = nullptr;
+				if (!O.TryGetArrayField(TEXT("Tile"), MTile) || MTile->Num() != 2) { Run.Errors.Add(Run.Name + TEXT("：") + Id + TEXT(" 的 Tile 要写 [列, 行]")); return false; }
+				const int32 MIndex = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*MTile)[0]->AsNumber(), (int32)(*MTile)[1]->AsNumber()));
+				const FMonsterDef* Def = XWMonsters::Find(FName(*Species));
+				const FPersonHandle MH = Def ? XWMonsters::Spawn(Run.World, Def->Id, MIndex) : FPersonHandle();
+				if (!MH.IsSet()) { Run.Errors.Add(Run.Name + TEXT("：怪物 ") + Id + TEXT("（") + Species + TEXT("）生不出来")); return false; }
+				Run.People.Add(Id, MH);
+				Taken.Add(MH);
+				FPerson& M = *Run.World.GetEntities().FindPerson(MH);
+				double MDiv = 0.0;
+				if (O.TryGetNumberField(TEXT("Divinity"), MDiv)) { M.BoundReason = (float)MDiv; }
+				continue;
+			}
 			const int32 C = (int32)O.GetNumberField(TEXT("Civ"));
 			const TArray<FPersonHandle>* Pool = Civs.IsValidIndex(C) ? ByCiv.Find(Civs[C]) : nullptr;
 			if (!Pool || !Pool->IsValidIndex(Used[C])) { Run.Errors.Add(FString::Printf(TEXT("%s：文明 %d 生成的人不够（要第 %d 个）"), *Run.Name, C, Used[C] + 1)); return false; }
@@ -716,6 +735,7 @@ namespace XWScenario
 			bool bFlag = false;
 			if (S.TryGetBoolField(TEXT("BelowMark"), bFlag) && bFlag && Run.Marks.Contains(Who)) { Below = Run.Marks[Who]; }
 			if (S.TryGetBoolField(TEXT("AboveMark"), bFlag) && bFlag && Run.Marks.Contains(Who)) { Above = Run.Marks[Who]; }
+			if (S.TryGetBoolField(TEXT("AtMark"), bFlag) && bFlag && Run.Marks.Contains(Who)) { Below = Run.Marks[Who] + 0.01; Above = Run.Marks[Who] - 0.01; }   // 和记下的一样（d4-a）
 			if (!(D < Below && D > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s 神性 %.2f 不在 (%s, %s) 里"), *Who, D, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else

@@ -15,6 +15,7 @@
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Items.h"
+#include "World/Monsters.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
@@ -689,6 +690,7 @@ void TickCombat(FXWWorld& World)
 
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
+	XWMonsters::TickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
 	// ⚠️ 没有开战决策（H-53）
 	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）

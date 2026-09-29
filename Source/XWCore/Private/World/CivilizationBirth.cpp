@@ -389,6 +389,7 @@ void GetUnaffiliatedMortals(const FXWWorld& World, TArray<FPersonHandle>& OutPeo
 			//    亚当（准神）与谈崩的外神化身（`Rank = God`）。
 			//    ⚠️ 把它们当成"可收编的人口"会很荒唐，而且不会报错。
 			if (Person.Rank != ESequenceRank::Mortal) { return; }
+			if (Person.IsMonster()) { return; }   // 怪物不是人口（d4-a）
 
 			OutPeople.Add(Handle);
 		});
@@ -805,7 +806,7 @@ int32 TickFounders(FXWWorld& World)
 	World.GetEntities().ForEachPerson(
 		[&Believers](FPersonHandle Handle, const FPerson& Person)
 		{
-			if (Person.Rank != ESequenceRank::Mortal) { return; }
+			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }
 			if (Person.Civilization.IsSet()) { return; }
 			if (!Person.IsOnMap() || Person.IsIncapacitated()) { return; }
 			if (!Person.BelievedGod.IsSet()) { return; }

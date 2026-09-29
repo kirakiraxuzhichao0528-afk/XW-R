@@ -371,7 +371,7 @@ int32 TickWandering(FXWWorld& World)
 		{
 			// ⭐ 只收**地图上、无归属、站着的凡人**
 			//   ⚠️ 凡人这一条同时挡掉了亚当（准神，而且移动力本来就是 0）
-			if (Person.Rank != ESequenceRank::Mortal) { return; }
+			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }   // 怪物自己行动（d4-a）
 			if (Person.Civilization.IsSet()) { return; }   // ⭐ 用户定：有文明的人先不管
 			if (!Person.IsOnMap()) { return; }
 			if (Person.IsIncapacitated()) { return; }

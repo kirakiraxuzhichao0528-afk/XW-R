@@ -17,6 +17,7 @@
 #include "World/Serenity.h"
 #include "World/Governor.h"
 #include "World/Items.h"
+#include "World/Monsters.h"
 #include "World/Projects.h"
 #include "Core/XWData.h"
 #include "World/AppeasementRoll.h"
@@ -921,6 +922,51 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.Monster.Spawn / List（ER-6-11d d4-a）--------------------------------------
+
+	void MonsterSpawn(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Monster.Spawn <种（名字或 Id）> <格>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FMonsterDef* Def = XWMonsters::Find(FName(*Args[0]));
+		if (!Def)
+		{
+			FString Names;
+			for (const FMonsterDef& D : XWMonsters::GetAll()) { Names += (Names.IsEmpty() ? TEXT("") : TEXT("、")) + D.Name; }
+			XW_DEV_LOG(TEXT("⚠️ 没有「%s」这种怪物（有：%s）"), *Args[0], *Names);
+			return;
+		}
+		const FPersonHandle Who = XWMonsters::Spawn(World, Def->Id, FCString::Atoi(*Args[1]));
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { XW_DEV_LOG(TEXT("没生出来（格不能站、被占，或是市中心）")); return; }
+		const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Def->Skill);
+		XW_DEV_LOG(TEXT("「%s」出现在第 %d 格｜%d 档 %s 距离 %d｜血 %.0f｜战法 %s"), *P->Name, P->TileIndex, Def->Tier,
+			GetSkillWeaponName(Def->Weapon), Def->Range, P->GetHeldDivinity(), Skill ? *Skill->Name : TEXT("无"));
+		Mode->RefreshViewForDev();
+	}
+
+	void MonsterList(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		int32 Count = 0;
+		const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !P->IsMonster()) { continue; }
+			++Count;
+			const bool bEngaged = P->LastEngagedTurn != INDEX_NONE && World.GetCurrentTurn() - P->LastEngagedTurn < Window;
+			XW_DEV_LOG(TEXT("  「%s」第 %d 格｜血 %.1f / %.0f｜攻击 %d 次｜%s%s"), *P->Name, P->TileIndex, P->GetHeldDivinity(), P->MonsterMaxBlood,
+				P->AttacksLeft, bEngaged ? TEXT("交战中") : TEXT("脱战"), P->IsIncapacitated() ? TEXT("｜倒下") : TEXT(""));
+		}
+		XW_DEV_LOG(TEXT("怪物 %d 只"), Count);
+	}
+
 	// --- XW.Specialist -----------------------------------------------------------
 
 	void Specialist(const TArray<FString>& Args)
@@ -1361,6 +1407,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
+	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格>", MonsterSpawn)
+	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)

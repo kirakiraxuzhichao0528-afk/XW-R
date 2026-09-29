@@ -1,0 +1,156 @@
+{
+ "Name": "d4a-1 怪物：物种四维与战法（被动进有效四维）、距离按物种、怪物之间不打、怪物打失控者、人打怪物；交战期间不回血，脱战原地休整每回合 20%；存档读回",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "狼",
+   "Monster": "腐鬃狼",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Id": "鸦",
+   "Monster": "刺翎鸦",
+   "Tile": [
+    12,
+    10
+   ]
+  },
+  {
+   "Id": "蟾",
+   "Monster": "瘤背蟾",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Id": "狂",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 60,
+   "Rogue": true
+  },
+  {
+   "Id": "猪",
+   "Monster": "裂角猪",
+   "Tile": [
+    30,
+    5
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Attr",
+   "Who": "狼",
+   "Attr": "力量",
+   "Value": 12.4
+  },
+  {
+   "Check": "Attr",
+   "Who": "狼",
+   "Attr": "敏捷",
+   "Value": 16.4
+  },
+  {
+   "Check": "Divinity",
+   "Who": "狼",
+   "Above": 49.99,
+   "Below": 50.01
+  },
+  {
+   "Check": "Civ",
+   "Who": "狼",
+   "Civ": -1
+  },
+  {
+   "Do": "Attack",
+   "Who": "狼",
+   "Target": "鸦",
+   "Expect": "NotHostile"
+  },
+  {
+   "Do": "Attack",
+   "Who": "蟾",
+   "Target": "狂"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "狼"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "狼",
+   "Below": 50
+  },
+  {
+   "Do": "Attack",
+   "Who": "鸦",
+   "Target": "甲"
+  },
+  {
+   "Do": "Hurt",
+   "Who": "猪",
+   "Amount": 30
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "狼",
+   "AtMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "猪",
+   "Above": 113.99,
+   "Below": 114.01
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Attr",
+   "Who": "狼",
+   "Attr": "力量",
+   "Value": 12.4
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 2
+  },
+  {
+   "Check": "Divinity",
+   "Who": "猪",
+   "Above": 119.99,
+   "Below": 120.01
+  }
+ ]
+}

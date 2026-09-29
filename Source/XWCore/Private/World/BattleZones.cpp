@@ -97,6 +97,13 @@ namespace
 				bChanged = true;
 				continue;
 			}
+			if (P->IsMonster())   // 怪物轮到时暂时空过（自动行动在 d4-c）
+			{
+				MarkActed(World, H);
+				++World.BattleZones[ZoneIndex].Cursor;
+				bChanged = true;
+				continue;
+			}
 			if (P->bRogue)
 			{
 				XWCombat::RogueAct(World, H);   // ⚠️ 可能新开区域（数组变长）——下面按下标重新取

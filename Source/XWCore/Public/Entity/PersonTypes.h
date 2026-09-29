@@ -277,6 +277,7 @@ struct FPerson
 	 */
 	float GetDivinityCeiling() const
 	{
+		if (IsMonster()) { return MonsterMaxBlood; }   // 怪物没有理性容量，上限按物种表（d4-a）
 		return FMath::Min(GetDivinityCeilingForRank(Rank), ReasonCapacity);
 	}
 
@@ -296,6 +297,16 @@ struct FPerson
 
 	/** 是否已失控。失控者会持续向周围外泄神性 */
 	bool bRogue = false;
+
+	// --- 中立怪物（ER-6-11d d4-a，`World/Monsters.h`）---
+
+	/** 物种（`Monsters.csv` 的 Id）；空 = 人。怪物不属于任何文明、理性容量 0 */
+	FName MonsterSpecies;
+
+	/** 怪物的血上限（物种表的血）；人不用 */
+	float MonsterMaxBlood = 0.0f;
+
+	bool IsMonster() const { return !MonsterSpecies.IsNone(); }
 
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
@@ -745,6 +756,8 @@ struct FPerson
 		Ar << Person.bIncapacitated;
 		Ar << Person.MaxMovement;
 		Ar << Person.MovementLeft;
+		Ar << Person.MonsterSpecies;   // ⭐ 2026-09-30（ER-6-11d d4-a）—— 42 → 43
+		Ar << Person.MonsterMaxBlood;
 		return Ar;
 	}
 };
@@ -754,11 +767,12 @@ namespace XWPeople
 {
 	/**
 	 * 两个人是不是敌对（ER-6-11d d1）：同文明，或都没文明但信同一位神 → 友方；其余一律敌对（没有外交）。
-	 * 失控者是中立单位，和谁都敌对（d1-g）。
+	 * 失控者是中立单位，和谁都敌对（d1-g）。怪物之间不敌对，和其他所有人敌对（d4-a）。
 	 * 攻击（`XWCombat::Attack`）与控制区（`FMapOccupancy::IsInHostileZoneOfControl`）都用这一处。
 	 */
 	inline bool AreHostile(const FPerson& A, const FPerson& B)
 	{
+		if (A.IsMonster() || B.IsMonster()) { return !(A.IsMonster() && B.IsMonster()); }
 		if (A.bRogue || B.bRogue) { return true; }
 		if (A.Civilization.IsSet() || B.Civilization.IsSet()) { return A.Civilization != B.Civilization; }
 		return !(A.BelievedGod.IsSet() && A.BelievedGod == B.BelievedGod);

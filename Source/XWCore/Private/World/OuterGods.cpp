@@ -539,7 +539,7 @@ int32 TickWhisper(FXWWorld& World)
 			//
 			//   ③ 只收**还没信仰**的：⭐ 用户定的是「产生信仰」，
 			//      ⚠️ 不是"改信"。已经信了的人不再被计数。
-			if (Person.Rank != ESequenceRank::Mortal) { return; }
+			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }   // 怪物没有理性，不听呓语（d4-a）
 			if (Person.Civilization.IsSet()) { return; }
 			if (Person.BelievedGod.IsSet()) { return; }
 			if (Person.TileIndex == INDEX_NONE) { return; }

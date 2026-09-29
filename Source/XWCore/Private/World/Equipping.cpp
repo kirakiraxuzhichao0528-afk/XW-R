@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Equipping.h"
+#include "World/Monsters.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -93,6 +94,7 @@ const FEquipmentDef* GetWorn(const FXWWorld& World, FPersonHandle Handle, EEquip
 
 int32 GetWeaponRange(const FXWWorld& World, FPersonHandle Person)
 {
+	if (const FMonsterDef* Monster = XWMonsters::FindFor(World, Person)) { return Monster->Range; }   // 怪物用天生武器（d4-a）
 	const FEquipmentDef* Main = GetWorn(World, Person, EEquipSlot::MainHand);
 	return Main ? Main->Range : 1;
 }

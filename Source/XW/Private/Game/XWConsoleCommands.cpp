@@ -197,7 +197,7 @@ void RunSimulation(const TArray<FString>& Args)
 		World.GetEntities().ForEachPerson(
 			[&](FPersonHandle, const FPerson& Person)
 			{
-				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE || Person.IsMonster()) { return; }   // 怪物另算（d4-a）
 				++OnMap;
 				Tiles.Add(Person.TileIndex);
 			});
@@ -406,11 +406,13 @@ void RunSimulation(const TArray<FString>& Args)
 			int32 Founders = 0;    // ⭐ XY-7：正在赶去城址的开国者
 			int32 Heading = 0;     // ⭐ XY-9：看见了城、正往城境走
 			int32 Queued = 0;      // ⭐ XY-9：已入队、不在地图上
+			int32 Monsters = 0;    // ER-6-11d d4：中立怪物
 			World.GetEntities().ForEachPerson(
 				[&](FPersonHandle Handle, const FPerson& Person)
 				{
 					if (Handle == World.Adam) { return; }
 					if (Person.Civilization.IsSet()) { return; }
+					if (Person.IsMonster()) { ++Monsters; return; }   // 怪物不是人（d4-a）
 					++Wandering;
 					if (Person.FounderSite != INDEX_NONE) { ++Founders; }
 					if (Person.ImmigrantCity.IsSet())
@@ -424,6 +426,7 @@ void RunSimulation(const TArray<FString>& Args)
 			UE_LOG(LogTemp, Display,
 				TEXT("[XW.Sim] 无文明的人 %d（其中已有信仰但未建国 %d｜被呓语影响、还没信 %d｜开国者在路上 %d｜赶往城 %d｜排队中 %d）｜亚当不算在内"),
 				Wandering, Believers, Whispered, Founders, Heading, Queued);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 怪物 %d 只"), Monsters);
 		}
 	}
 

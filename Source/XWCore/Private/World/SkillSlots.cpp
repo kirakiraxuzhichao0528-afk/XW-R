@@ -109,7 +109,7 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 	for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
 	{
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
-		if (!Person) { return Removed; }
+		if (!Person || Person->IsMonster()) { return Removed; }   // 怪物的战法按物种表装，不查门槛（d4-a）
 		const FName Skill = Person->SkillSlots[Slot];
 		if (Skill.IsNone()) { continue; }
 
