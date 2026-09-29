@@ -218,6 +218,23 @@ namespace XWScenario
 				if (!City.IsSet()) { Run.Errors.Add(Run.Name + TEXT("：建不了城 ") + CityName); return false; }
 				Run.World.KillPerson(Founder);
 				Run.Cities.Add(CityName, City);
+				// 区域：{"Districts":[{"Type":"Encampment","Tile":[列,行]}]}——测试摆环境，直接塞（跳过放置规则）
+				const TArray<TSharedPtr<FJsonValue>>* DistrictsJson = nullptr;
+				if (O.TryGetArrayField(TEXT("Districts"), DistrictsJson))
+				{
+					for (const TSharedPtr<FJsonValue>& DV : *DistrictsJson)
+					{
+						const FJsonObject& DO = *DV->AsObject();
+						EDistrictType Type = EDistrictType::Num;
+						for (int32 K = 0; K < (int32)EDistrictType::Num; ++K) { if (DO.GetStringField(TEXT("Type")) == GetDistrictTypeId((EDistrictType)K)) { Type = (EDistrictType)K; } }
+						if (Type == EDistrictType::Num) { Run.Errors.Add(Run.Name + TEXT("：区域类型写错了")); return false; }
+						FDistrict NewDistrict;
+						NewDistrict.Type = Type;
+						NewDistrict.TileIndex = TileAt(Run, DO, TEXT("Tile"));
+						NewDistrict.City = City;
+						Run.World.GetDistricts().AddPrebuiltDistrict(MoveTemp(NewDistrict));
+					}
+				}
 				// 城里的建筑：{"Buildings":["AncientWalls"]}，直接建在它要的区域上
 				const TArray<TSharedPtr<FJsonValue>>* Buildings = nullptr;
 				if (O.TryGetArrayField(TEXT("Buildings"), Buildings))
@@ -560,6 +577,24 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("想要 %s 神性（%.2f）比 %s（%.2f）少"), *Who, P->GetHeldDivinity(), *Than, Q->GetHeldDivinity()));
 			}
+		}
+		else if (Check == TEXT("Gain"))
+		{
+			// 比 Mark 时多了多少神性：AtLeast / AtMost
+			const FPerson* P = Run.Person(Who);
+			if (!P || !Run.Marks.Contains(Who)) { Run.Fail(Index, TEXT("Gain 前要先 Mark")); return; }
+			const float Got = P->GetHeldDivinity() - Run.Marks[Who];
+			double AtLeast = -TNumericLimits<double>::Max(), AtMost = TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("AtLeast"), AtLeast);
+			S.TryGetNumberField(TEXT("AtMost"), AtMost);
+			if (Got < AtLeast - 0.001 || Got > AtMost + 0.001) { Run.Fail(Index, FString::Printf(TEXT("%s 回了 %.2f，不在 [%s, %s]"), *Who, Got, *FString::SanitizeFloat(AtLeast), *FString::SanitizeFloat(AtMost))); }
+		}
+		else if (Check == TEXT("Surrounded"))
+		{
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (!City || XWCityDefense::IsSurrounded(Run.World, *City) != bWant) { Run.Fail(Index, FString::Printf(TEXT("包围想要%s"), bWant ? TEXT("是") : TEXT("否"))); }
 		}
 		else if (Check == TEXT("Wall") || Check == TEXT("Siege"))
 		{

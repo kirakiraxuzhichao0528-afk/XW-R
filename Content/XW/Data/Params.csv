@@ -89,6 +89,7 @@ Combat,DownedDeathTurns,5,倒下（重伤）满几个世界回合直接死；期
 Combat,RogueChaseRadius,3,失控者射程内没人时，往几格内最近的人追过去（占位）
 Combat,ZoneRadius,5,两个交战单位相距几格以内算同一个战斗区域，区域里按敏捷排队、逐个行动（占位 = D 级术式最远距离）
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
+Combat,CityEngagedRecovery,20,城在交战期间，城里的人每回合合计最多回多少神性（伤兵池 + 征兵；= 远古密修所的速率，先给承受守军）
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
 Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0
 Combat,AttributeScaleRate,0.02,每高出基准 1 点，效果 +2%

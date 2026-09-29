@@ -8,6 +8,8 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/EraTypes.h"
 #include "Progress/CivilizationProgress.h"
+#include "Movement/MapOccupancy.h"
+#include "Movement/MovementRules.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
@@ -127,6 +129,28 @@ bool IsEngaged(const FXWWorld& World, FCityHandle CityHandle)
 		if (P && P->LastEngagedTurn != INDEX_NONE && World.GetCurrentTurn() - P->LastEngagedTurn < Window) { return true; }
 	}
 	return false;
+}
+
+bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+	TArray<int32> Around;
+	World.GetGrid().GetNeighbors(City->CenterTile, Around);
+	int32 Standable = 0;
+	for (int32 T : Around)
+	{
+		if (!XWMovement::IsStandable(World.GetMap(), T, World.MovementParams)) { continue; }   // 水、山这类不算
+		++Standable;
+		bool bEnemyHere = false;
+		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && P->IsStanding() && (P->bRogue || P->Civilization != City->Civilization)) { bEnemyHere = true; break; }
+		}
+		if (!bEnemyHere) { return false; }
+	}
+	return Standable > 0;
 }
 
 } // namespace XWCityDefense

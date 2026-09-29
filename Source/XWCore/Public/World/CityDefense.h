@@ -42,4 +42,10 @@ namespace XWCityDefense
 
 	/** 城在交战期间吗：城里有人在交战期内（守军挨过打，或城出过手）（d3-b / d3-c） */
 	XWCORE_API bool IsEngaged(const FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 被包围了吗（d3-c）：市中心周围一格里**能站人的格**全被和这座城敌对的单位站着；
+	 * 周围一格一个能站人的都没有 → 不算包围（用户定：站不了人的格不算在内）
+	 */
+	XWCORE_API bool IsSurrounded(const FXWWorld& World, FCityHandle City);
 }

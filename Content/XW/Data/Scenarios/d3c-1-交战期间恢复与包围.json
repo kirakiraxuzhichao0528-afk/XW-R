@@ -1,0 +1,231 @@
+{
+ "Name": "d3c-1 交战期间城里合计每回合回 20（先给守军）；不在交战期间照旧回满伤兵；被包围不回",
+ "Civs": 4,
+ "FixedRoll": 0.35,
+ "Cities": [
+  {
+   "Name": "城乙",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ],
+   "Districts": [
+    {
+     "Type": "Encampment",
+     "Tile": [
+      10,
+      12
+     ]
+    }
+   ],
+   "Buildings": [
+    "Barracks"
+   ]
+  },
+  {
+   "Name": "城丙",
+   "Civ": 2,
+   "Tile": [
+    20,
+    10
+   ],
+   "Districts": [
+    {
+     "Type": "Encampment",
+     "Tile": [
+      20,
+      12
+     ]
+    }
+   ],
+   "Buildings": [
+    "Barracks"
+   ]
+  },
+  {
+   "Name": "城丁",
+   "Civ": 3,
+   "Tile": [
+    30,
+    10
+   ],
+   "Districts": [
+    {
+     "Type": "Encampment",
+     "Tile": [
+      30,
+      12
+     ]
+    }
+   ],
+   "Buildings": [
+    "Barracks"
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守",
+   "Civ": 1,
+   "InCity": "城乙",
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "闲",
+   "Civ": 2,
+   "InCity": "城丙",
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "安",
+   "Civ": 3,
+   "InCity": "城丁",
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "围1",
+   "Civ": 0,
+   "Tile": [
+    19,
+    10
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "围2",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "围3",
+   "Civ": 0,
+   "Tile": [
+    19,
+    9
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "围4",
+   "Civ": 0,
+   "Tile": [
+    20,
+    9
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "围5",
+   "Civ": 0,
+   "Tile": [
+    19,
+    11
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "围6",
+   "Civ": 0,
+   "Tile": [
+    20,
+    11
+   ],
+   "Divinity": 60
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Surrounded",
+   "City": "城丙"
+  },
+  {
+   "Check": "Surrounded",
+   "City": "城乙",
+   "Is": false
+  },
+  {
+   "Do": "Hurt",
+   "Who": "守",
+   "Amount": 60
+  },
+  {
+   "Do": "Hurt",
+   "Who": "闲",
+   "Amount": 60
+  },
+  {
+   "Do": "Hurt",
+   "Who": "安",
+   "Amount": 60
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Gain",
+   "Who": "守",
+   "AtLeast": 19.99,
+   "AtMost": 20.01
+  },
+  {
+   "Check": "Gain",
+   "Who": "闲",
+   "AtLeast": 0,
+   "AtMost": 0
+  },
+  {
+   "Check": "Gain",
+   "Who": "安",
+   "AtLeast": 50
+  }
+ ]
+}

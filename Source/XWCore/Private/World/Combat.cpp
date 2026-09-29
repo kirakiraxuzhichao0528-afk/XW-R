@@ -13,6 +13,7 @@
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
 #include "World/BattleZones.h"
+#include "World/CityDefense.h"
 #include "World/Items.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
@@ -450,54 +451,89 @@ void TickRecovery(FXWWorld& World)
 	//   ```
 	//   ⚠️ 神性不守恒，这里不记账（用户 2026-09-26：「神性账本本来就不用对上」）。
 	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `FXWWorld::MovePersonTo`）。
-	World.GetEntities().ForEachPersonMutable(
-		[&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person)
+	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
+	auto RecoverOne = [&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
+	{
+		const FCombatStats Stats = GetStatsFor(Person, Params);
+		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
+		EnsureHealth(Person, Params);
+		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
+
+		const float RecruitRate = GetRecruitRate(World, City);
+		if (RecruitRate <= 0.0f) { return 0.0f; }
+		float Budget = Cap < 0.0f ? FLT_MAX : Cap;
+		float Used = 0.0f;
+
+		// ① 伤兵池：一回合回满（交战期间受额度限制）
+		const float Healed = FMath::Min3(Person.WoundedTroops, Stats.MaxHealth - Person.GetHeldDivinity(), Budget);
+		if (Healed > 0.0f)
 		{
-			const FCombatStats Stats = GetStatsFor(Person, Params);
-			if (Stats.MaxHealth <= 0.0f) { return; }
+			Person.BoundReason += Healed;
+			Person.WoundedTroops -= Healed;
+			Budget -= Healed;
+			Used += Healed;
+		}
 
-			EnsureHealth(Person, Params);
-
-			if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return; }
-
-			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
-			if (!City.IsSet()) { return; }
-
-			const float RecruitRate = GetRecruitRate(World, City);
-			if (RecruitRate <= 0.0f) { return; }
-
-			// ① 伤兵池：一回合回满
-			const float Healed = FMath::Min(Person.WoundedTroops,
-				Stats.MaxHealth - Person.GetHeldDivinity());
-			if (Healed > 0.0f)
+		// ② 阵亡那份：伤兵池空了才征兵，花文明国库
+		const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
+		if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f)
+		{
+			if (FCivilization* Civ = World.GetEntities().FindCivilization(Person.Civilization))
 			{
-				Person.BoundReason += Healed;
-				Person.WoundedTroops -= Healed;
-			}
-
-			// ② 阵亡那份：伤兵池空了才征兵，花文明国库
-			const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
-			if (Missing > 0.0f && Person.WoundedTroops <= 0.0f)
-			{
-				if (FCivilization* Civ = World.GetEntities().FindCivilization(Person.Civilization))
+				float& Stock = Civ->Treasury.Values[(int32)EYieldType::Divinity];
+				const float Drawn = FMath::Min(FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock)), Budget);
+				if (Drawn > 0.0f)
 				{
-					float& Stock = Civ->Treasury.Values[(int32)EYieldType::Divinity];
-					const float Drawn = FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock));
-					if (Drawn > 0.0f)
-					{
-						Stock -= Drawn;
-						Person.BoundReason += Drawn;
-					}
+					Stock -= Drawn;
+					Person.BoundReason += Drawn;
+					Used += Drawn;
 				}
 			}
+		}
 
-			// ⭐⭐ 回到线上就**站起来**（用户定：30%）
-			if (Person.IsIncapacitated()
-				&& Person.GetHeldDivinity() >= Stats.MaxHealth * Params.StandUpRatio)
+		// ⭐⭐ 回到线上就**站起来**（用户定：30%）
+		if (Person.IsIncapacitated()
+			&& Person.GetHeldDivinity() >= Stats.MaxHealth * Params.StandUpRatio)
+		{
+			Person.bIncapacitated = false;
+			++Recovered;
+		}
+		return Used;
+	};
+
+	// ER-6-11d d3-c：被包围的城里的人不回；交战期间的城合计每回合最多回 `CityEngagedRecovery`（先给承受守军，再按市民顺序）
+	TSet<FPersonHandle> Done;
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		for (FCityHandle CityHandle : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			const bool bSurrounded = XWCityDefense::IsSurrounded(World, CityHandle);
+			const bool bEngaged = XWCityDefense::IsEngaged(World, CityHandle);
+			if (!bSurrounded && !bEngaged) { continue; }
+			TArray<FPersonHandle> Order;
+			if (const FPersonHandle Defender = XWCityDefense::GetDefender(World, CityHandle); Defender.IsSet()) { Order.Add(Defender); }
+			for (FPersonHandle H : City->Citizens) { Order.AddUnique(H); }
+			float Budget = FMath::Max(0.0f, Params.CityEngagedRecovery);
+			for (FPersonHandle H : Order)
 			{
-				Person.bIncapacitated = false;
-				++Recovered;
+				Done.Add(H);
+				if (bSurrounded || Budget <= 0.0f) { continue; }
+				FPerson* P = World.GetEntities().FindPerson(H);
+				if (P && GetOwnCityOf(World, H, *P) == CityHandle) { Budget -= RecoverOne(H, *P, CityHandle, Budget); }
 			}
+		}
+	}
+
+	World.GetEntities().ForEachPersonMutable(
+		[&World, &Done, &RecoverOne](FPersonHandle Handle, FPerson& Person)
+		{
+			if (Done.Contains(Handle)) { return; }
+			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
+			if (!City.IsSet()) { return; }
+			RecoverOne(Handle, Person, City, -1.0f);
 		});
 
 	World.LastCombatReport.RecoveredCount += Recovered;

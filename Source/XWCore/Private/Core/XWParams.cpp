@@ -167,6 +167,7 @@ namespace
 		V.Field(TEXT("RogueChaseRadius"), P.RogueChaseRadius);
 		V.Field(TEXT("ZoneRadius"), P.ZoneRadius);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
+		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
 		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
 		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);
 		V.Field(TEXT("AttributeScaleRate"), P.AttributeScaleRate);
