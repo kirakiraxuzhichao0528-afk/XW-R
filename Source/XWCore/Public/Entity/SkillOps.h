@@ -275,6 +275,12 @@ struct FOpCondition
 	bool bNegate = false;
 
 	bool IsSet() const { return Kind != EOpCondition::None; }
+
+	friend FArchive& operator<<(FArchive& Ar, FOpCondition& C)
+	{
+		Ar << C.Kind << C.Value << C.Tag << C.bNegate;
+		return Ar;
+	}
 };
 
 
@@ -576,6 +582,16 @@ struct FEffectOp
 	TArray<FEffectOp> SubOps;
 
 	bool IsValid() const { return Verb != EEffectVerb::None; }
+
+	/** 存档（ER-6-11d d2-c：术式挂在人身上的状态跨世界回合保留，触发器里带着指令） */
+	friend FArchive& operator<<(FArchive& Ar, FEffectOp& O)
+	{
+		Ar << O.Verb << O.Target << O.Cond[0] << O.Cond[1] << O.Source << O.Magnitude
+		   << O.Growth << O.GrowthTarget << O.GrowthStep << O.GrowthEvery << O.GrowthRatioStep
+		   << O.MaxStacks << O.Count << O.Tag << O.SourceSkillName << O.StackGroup << O.Layer << O.Filter
+		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps;
+		return Ar;
+	}
 };
 
 /**

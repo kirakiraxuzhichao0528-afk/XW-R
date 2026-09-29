@@ -305,6 +305,27 @@ int32 FBattleEffects::ExpireAt(EExpireAnchor Anchor, FPersonHandle AnchorUnit)
 	});
 }
 
+int32 FBattleEffects::TickRounds()
+{
+	int32 Removed = 0;
+	for (int32 I = Effects.Num() - 1; I >= 0; --I)
+	{
+		FEffectInstance& E = Effects[I];
+		if (E.RemainingRounds <= 0) { continue; }   // -1 常驻；0 不该出现，保险起见也不动
+		if (--E.RemainingRounds == 0)
+		{
+			Effects.RemoveAt(I);
+			++Removed;
+		}
+	}
+	return Removed;
+}
+
+int32 FBattleEffects::RemoveAllOn(FPersonHandle Person)
+{
+	return Effects.RemoveAll([Person](const FEffectInstance& E) { return E.Owner == Person; });
+}
+
 int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
 {
 	// ⚠️ 来源倒下之后效果留不留，**不同术式规则不同** —— ⭐ 所以读字段，不写死。

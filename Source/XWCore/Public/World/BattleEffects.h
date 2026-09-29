@@ -433,6 +433,16 @@ struct FEffectInstance
 	bool bPersistsAfterSourceWounded = true;
 
 	bool IsValid() const { return Id != INDEX_NONE; }
+
+	/** 存档（ER-6-11d d2-c） */
+	friend FArchive& operator<<(FArchive& Ar, FEffectInstance& E)
+	{
+		Ar << E.Id << E.Source << E.Owner << E.SourceSkill << E.SourceEffectIndex << E.Category << E.Tags << E.Layer << E.Filter
+		   << E.FireCount << E.bBeneficial << E.Magnitude << E.Snapshot << E.Trigger << E.Probability << E.ExpireAnchor << E.AnchorUnit
+		   << E.RemainingRounds << E.RemainingTriggers << E.RemainingEffects << E.SubOps << E.bIncludeCurrentEvent << E.StackGroup
+		   << E.StackPolicy << E.StackCount << E.ImmunityTags << E.bPersistsAfterSourceWounded;
+		return Ar;
+	}
 };
 
 
@@ -631,6 +641,25 @@ public:
 
 	int32 Num() const { return Effects.Num(); }
 	void Reset() { Effects.Reset(); NextId = 0; }
+
+	/**
+	 * 一个世界回合过去（ER-6-11d d2-c）：剩余回合 > 0 的减 1，减到 0 就移除；-1（常驻）不动。
+	 * 「2 回合」= 挂上那一回合与下一回合都在，第二次结算时移除。
+	 * @return 移除了几条
+	 */
+	int32 TickRounds();
+
+	/** 这个人身上的全部移除（死了）；返回移除了几条 */
+	int32 RemoveAllOn(FPersonHandle Person);
+
+	/** 全部实例（按挂上的先后） */
+	const TArray<FEffectInstance>& GetAll() const { return Effects; }
+
+	friend FArchive& operator<<(FArchive& Ar, FBattleEffects& B)
+	{
+		Ar << B.Effects << B.NextId;
+		return Ar;
+	}
 
 private:
 	/** ⚠️ 数组而不是 TMap —— ⭐ 遍历顺序 = 施加顺序 = 确定性 */

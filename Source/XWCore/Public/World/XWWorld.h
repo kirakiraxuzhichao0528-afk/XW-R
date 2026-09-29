@@ -15,6 +15,7 @@
 #include "Turn/TurnManager.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/CityBorders.h"
+#include "World/BattleEffects.h"
 #include "World/BattleZones.h"
 #include "World/CityGrowth.h"
 #include "World/CityYields.h"
@@ -811,6 +812,12 @@ public:
 	/** 推进队列时的重入闸（失控者自动行动里又打了人）。不进存档 */
 	bool bAdvancingBattleZones = false;
 
+	/**
+	 * 术式挂在人身上的状态、修正、触发器（ER-6-11d d2-c）。跨世界回合保留，每回合结算时剩余回合减 1；
+	 * 人死了他身上的全部移除。进存档。执行见 `World/EffectExecutor.h`。
+	 */
+	FBattleEffects Effects;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 
@@ -1104,7 +1111,8 @@ public:
 	// ⭐ 同日（ER-6-11d d1-e）：`FPerson::DownedTurn`（倒下满 5 回合直接死）—— 36 → 37。
 	// ⚠️ 同日（ER-6-11d d1-g）：神性外泄与超载失控整套删除 —— 存档去掉外泄队列 `QueuedLeaks`、失控峰值 `MassRoguePeaks`，编年史去掉「大规模失控」一类 —— 37 → 38。
 	// ⭐ 2026-09-29（ER-6-11d d2-a）：战斗区域与出手队列 `BattleZones` 进存档 —— 38 → 39。
-	static constexpr int32 SaveStateVersion = 39;
+	// ⭐ 同日（d2-c）：术式状态容器 `Effects`（效果实例带指令）进存档 —— 39 → 40。
+	static constexpr int32 SaveStateVersion = 40;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

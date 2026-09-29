@@ -6,6 +6,8 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/StatusTable.h"
 #include "World/BattleEffects.h"
+#include "World/BattleZones.h"
+#include "Movement/MapOccupancy.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Entity/GodTypes.h"
@@ -29,40 +31,43 @@ namespace
 		return P && !P->bIncapacitated;
 	}
 
-	/** ⭐ 把一队里还站着的收进来（⚠️ **按槽位序**，确定性） */
-	void CollectStanding(const FXWWorld& World, const FBattleTeam& Team,
-		TArray<FPersonHandle>& Out)
+	/** 施法者 Radius 格内站着的人（格号序，确定性）；bEnemies 选敌对的，否则选同一边的（含施法者自己） */
+	void CollectNearby(const FXWWorld& World, FPersonHandle Caster, int32 Radius, bool bEnemies, TArray<FPersonHandle>& Out)
 	{
-		for (const FPersonHandle& H : Team.Slots)
+		const FPerson* Me = World.GetEntities().FindPerson(Caster);
+		if (!Me || !Me->IsOnMap()) { return; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Me->TileIndex, FMath::Max(0, Radius), Disk);
+		Disk.Sort();
+		for (int32 T : Disk)
 		{
-			if (IsStanding(World, H)) { Out.Add(H); }
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->bIncapacitated) { continue; }
+				const bool bHostile = H != Caster && XWPeople::AreHostile(*Me, *P);
+				if (bHostile == bEnemies) { Out.Add(H); }
+			}
 		}
 	}
 
-	/** ⭐ 从候选里随机一个 —— ⚠️⚠️ **必须走世界随机流** */
-	FPersonHandle PickOne(FXWWorld& World, const TArray<FPersonHandle>& Candidates)
+	/** 选中的目标里按敌我筛（保持选中顺序） */
+	void FilterChosen(const FEffectContext& Ctx, bool bEnemies, TArray<FPersonHandle>& Out)
 	{
-		if (Candidates.Num() == 0) { return FPersonHandle(); }
-		const int32 Index = World.GetSimulationStream().RandRange(0, Candidates.Num() - 1);
-		return Candidates[Index];
-	}
-
-	/** ⭐ 按位序取一个（前 0 / 中 1 / 后 2）—— ⚠️ 空位或倒下就返回无效 */
-	FPersonHandle AtSlot(const FXWWorld& World, const FBattleTeam& Team, int32 Slot)
-	{
-		if (Slot < 0 || Slot >= (int32)EBattleSlot::Num) { return FPersonHandle(); }
-		const FPersonHandle H = Team.Slots[Slot];
-		return IsStanding(World, H) ? H : FPersonHandle();
-	}
-
-	/** ⭐ 这个人在队伍里的位序 —— ⚠️ 不在就是 `INDEX_NONE` */
-	int32 SlotOf(const FBattleTeam& Team, FPersonHandle H)
-	{
-		for (int32 I = 0; I < (int32)EBattleSlot::Num; ++I)
+		const FPerson* Me = Ctx.World->GetEntities().FindPerson(Ctx.Caster);
+		if (!Me) { return; }
+		for (FPersonHandle H : Ctx.ChosenTargets)
 		{
-			if (Team.Slots[I] == H) { return I; }
+			const FPerson* P = Ctx.World->GetEntities().FindPerson(H);
+			if (!P || P->bIncapacitated) { continue; }
+			const bool bHostile = H != Ctx.Caster && XWPeople::AreHostile(*Me, *P);
+			if (bHostile == bEnemies) { Out.AddUnique(H); }
 		}
-		return INDEX_NONE;
+	}
+
+	bool IsFormationTarget(EOpTarget T)
+	{
+		return T == EOpTarget::EnemyFront || T == EOpTarget::EnemyMiddle || T == EOpTarget::EnemyBack;
 	}
 
 	EAttribute AttrFromTag(FName Tag)
@@ -94,21 +99,16 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 
 	case EOpTarget::AllyGroup:
-		CollectStanding(World, *Ctx.CasterSide, Out);
-		break;
-
 	case EOpTarget::EnemyGroup:
-		CollectStanding(World, *Ctx.OtherSide, Out);
+		FilterChosen(Ctx, Op.Target == EOpTarget::EnemyGroup, Out);
 		break;
 
 	case EOpTarget::AllySingle:
 	case EOpTarget::EnemySingle:
 	{
 		TArray<FPersonHandle> Pool;
-		CollectStanding(World,
-			Op.Target == EOpTarget::AllySingle ? *Ctx.CasterSide : *Ctx.OtherSide, Pool);
-		const FPersonHandle Picked = PickOne(*Ctx.World, Pool);
-		if (Picked.IsSet()) { Out.Add(Picked); }
+		FilterChosen(Ctx, Op.Target == EOpTarget::EnemySingle, Pool);
+		if (Pool.Num() > 0) { Out.Add(Pool[0]); }
 		break;
 	}
 
@@ -124,28 +124,22 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		if (IsStanding(World, Ctx.TriggerTarget)) { Out.Add(Ctx.TriggerTarget); }
 		break;
 
-	case EOpTarget::EnemyFront:
-		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 0); H.IsSet()) { Out.Add(H); }
-		break;
-	case EOpTarget::EnemyMiddle:
-		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 1); H.IsSet()) { Out.Add(H); }
-		break;
-	case EOpTarget::EnemyBack:
-		if (const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, 2); H.IsSet()) { Out.Add(H); }
-		break;
-
 	case EOpTarget::Adjacent:
 	{
-		// ⭐ 「相邻」= 触发目标在**对方队列里**前后各一位。
-		//    ⚠️ 本作最多 3v3，所以最多两个邻居。
-		const int32 Index = SlotOf(*Ctx.OtherSide,
-			Ctx.TriggerTarget.IsSet() ? Ctx.TriggerTarget : Ctx.AttackTarget);
-		if (Index != INDEX_NONE)
+		// 攻击目标（或被伤害者）相邻格上的敌人，不含他本人（用户 2026-09-29 定：横扫打攻击目标周围）
+		const FPersonHandle Center = Ctx.TriggerTarget.IsSet() ? Ctx.TriggerTarget : Ctx.AttackTarget;
+		const FPerson* C = World.GetEntities().FindPerson(Center);
+		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+		if (!C || !Me || !C->IsOnMap()) { break; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(C->TileIndex, Around);
+		Around.Sort();
+		for (int32 T : Around)
 		{
-			for (int32 Delta : { -1, 1 })
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
-				const FPersonHandle H = AtSlot(World, *Ctx.OtherSide, Index + Delta);
-				if (H.IsSet()) { Out.Add(H); }
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (P && !P->bIncapacitated && H != Center && H != Ctx.Caster && XWPeople::AreHostile(*Me, *P)) { Out.Add(H); }
 			}
 		}
 		break;
@@ -155,14 +149,13 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	{
 		const EAttribute A = AttrFromTag(Op.Tag);
 		if (A == EAttribute::Num) { break; }
-
+		TArray<FPersonHandle> Pool;
+		CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ true, Pool);   // ⚠️ 只在敌方里挑
 		FPersonHandle Best;
 		float BestValue = -FLT_MAX;
-		for (const FPersonHandle& H : Ctx.OtherSide->Slots)   // ⚠️ 当前只在敌方里挑
+		for (FPersonHandle H : Pool)
 		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->bIncapacitated) { continue; }
-			const float V = P->GetEffectiveAttribute(A);
+			const float V = World.GetEntities().FindPerson(H)->GetEffectiveAttribute(A);
 			if (V > BestValue) { BestValue = V; Best = H; }
 		}
 		if (Best.IsSet()) { Out.Add(Best); }
@@ -171,23 +164,20 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 
 	case EOpTarget::LowestTroops:
 	{
+		TArray<FPersonHandle> Pool;
+		CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ false, Pool);   // ⚠️ 只在我方里挑
 		FPersonHandle Best;
 		float BestValue = FLT_MAX;
-		for (const FPersonHandle& H : Ctx.CasterSide->Slots)   // ⚠️ 当前只在我方里挑
+		for (FPersonHandle H : Pool)
 		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->bIncapacitated) { continue; }
-			if (P->GetHeldDivinity() < BestValue)
-			{
-				BestValue = P->GetHeldDivinity();
-				Best = H;
-			}
+			const float V = World.GetEntities().FindPerson(H)->GetHeldDivinity();
+			if (V < BestValue) { BestValue = V; Best = H; }
 		}
 		if (Best.IsSet()) { Out.Add(Best); }
 		break;
 	}
 
-	default:
+	default:   // 前 / 中 / 后军：没有编队了（`Run` 计入没接线）
 		break;
 	}
 }
@@ -236,22 +226,15 @@ namespace
 			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 			if (!Me) { break; }
 
+			// 施法者 ZoneRadius 格内所有站着的人里最高（ER-6-11d d2-c）
 			bPass = true;
-			auto Beats = [&](const FBattleTeam& Team)
+			TArray<FPersonHandle> Pool;
+			CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ true, Pool);
+			CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ false, Pool);
+			for (FPersonHandle H : Pool)
 			{
-				for (const FPersonHandle& H : Team.Slots)
-				{
-					if (H == Ctx.Caster) { continue; }
-					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (P && !P->bIncapacitated
-						&& P->GetEffectiveAttribute(A) >= Me->GetEffectiveAttribute(A))
-					{
-						bPass = false;
-					}
-				}
-			};
-			Beats(*Ctx.CasterSide);
-			Beats(*Ctx.OtherSide);
+				if (H != Ctx.Caster && World.GetEntities().FindPerson(H)->GetEffectiveAttribute(A) >= Me->GetEffectiveAttribute(A)) { bPass = false; }
+			}
 			break;
 		}
 
@@ -266,9 +249,8 @@ namespace
 		}
 
 		case EOpCondition::TargetHasActed:
-			// ⭐ R29 接上了：主循环每轮把行动过的人记进 `ActedThisRound`
-			bPass = Ctx.ActedThisRound != nullptr
-				&& Ctx.ActedThisRound->Contains(Target);
+			// 本回合出过手或空过（ER-6-11d d2-c：读出手队列的口径）
+			bPass = XWBattle::HasActed(World, Target);
 			break;
 
 		case EOpCondition::CumulativeCount:
@@ -347,9 +329,16 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 	//
 	//   ⭐ R20 落它的时候零调用，⚠️ 当时就写明「调它的是效果执行体」。
 	//   ⚠️ 对抗 vs 无对抗按**数值正负**分：⭐ 负数 = 在削对面 = 对抗类。
+	// ⭐ d2-b 起指令自己带缩放（「削弱部分：力量（对抗）」只缩放其中一条）；没带才用调用方给的整条缩放
+	if (Op.Scaling != EScalingAttribute::None)
+	{
+		Scaling = Op.Scaling;
+	}
 	if (Scaling != EScalingAttribute::None && Caster)
 	{
-		const bool bContested = (Base < 0.0f) && Victim && (Target != Ctx.Caster);
+		const bool bContested = Op.Scaling != EScalingAttribute::None
+			? (Op.bContested && Victim && Target != Ctx.Caster)
+			: ((Base < 0.0f) && Victim && (Target != Ctx.Caster));
 
 		const float Scale = bContested
 			? XWCombat::GetContestedScale(Caster->Attributes, Victim->Attributes,
@@ -378,7 +367,11 @@ namespace
 		E.Category = Category;
 		E.Magnitude = Magnitude;
 		E.StackGroup = Op.StackGroup.IsNone() ? Op.Tag : Op.StackGroup;
-		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0;
+		// 增益 / 减益按施加者算（ER-6-11d d2-c）：自己或同一边挂的是增益，敌方挂的是减益；指令标了 Beneficial 也算增益
+		const FPerson* From = Ctx.World->GetEntities().FindPerson(Ctx.Caster);
+		const FPerson* To = Ctx.World->GetEntities().FindPerson(Owner);
+		const bool bByEnemy = From && To && Owner != Ctx.Caster && XWPeople::AreHostile(*From, *To);
+		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0 || !bByEnemy;
 
 		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }
 
@@ -540,6 +533,25 @@ namespace
 				const int32 Pick = World.GetSimulationStream().RandRange(
 					0, S->Members.Num() - 1);
 				Tag = S->Members[Pick];
+			}
+
+			// ⭐ 即时类（看破 = 清增益、镇静 = 清减益）不留实例，当场清（ER-6-11d d2-c）
+			if (const FStatusDef* Def = XWStatusTable::Find(Tag); Def && Def->bInstant)
+			{
+				if (Tag == TEXT("看破") || Tag == TEXT("镇静"))
+				{
+					const bool bClearBeneficial = (Tag == TEXT("看破"));
+					Ctx.Effects->Remove([Target, bClearBeneficial](const FEffectInstance& E)
+					{
+						return E.Owner == Target && E.bBeneficial == bClearBeneficial;
+					});
+					++Report.Executed;
+				}
+				else
+				{
+					++Report.NotWired;   // 其余即时类（急救的条件恢复等）还没接
+				}
+				return;
 			}
 
 			// ⚠️⚠️ 洞察只挡表里声明的那五个 —— ⭐ 不是「所有负面」
@@ -764,6 +776,8 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			}
 			continue;
 		}
+
+		if (IsFormationTarget(Op.Target)) { ++Report.NotWired; continue; }   // 没有编队了（d2-c）
 
 		TArray<FPersonHandle> Targets;
 		ResolveTargets(Op, Ctx, Targets);

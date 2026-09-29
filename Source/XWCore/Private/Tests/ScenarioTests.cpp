@@ -14,7 +14,12 @@
 #include "MapGen/MapGenerator.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
+#include "World/EffectExecutor.h"
+#include "World/NeutralSkillPool.h"
+#include "World/SkillEffects.h"
 #include "World/XWWorld.h"
+#include "Serialization/MemoryReader.h"
+#include "Serialization/MemoryWriter.h"
 
 namespace XWScenario
 {
@@ -24,6 +29,7 @@ namespace XWScenario
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
 		TArray<FString> Errors;
 		FString Name;
+		FRunReport LastCast;   // 上一次 Cast 的执行报告
 
 		void Fail(int32 Step, const FString& Why) { Errors.Add(FString::Printf(TEXT("「%s」第 %d 步：%s"), *Name, Step + 1, *Why)); }
 
@@ -205,6 +211,38 @@ namespace XWScenario
 		{
 			XWCombat::ApplyDamage(*Run.Person(Who), (float)S.GetNumberField(TEXT("Amount")), Run.World.CombatParams);
 		}
+		else if (Do == TEXT("Cast"))
+		{
+			// 直接跑一条术式的指令（不掷几率、不看距离——那是发动层 d2-d 的事）
+			const FString SkillText = S.GetStringField(TEXT("Skill"));
+			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(FName(*SkillText));
+			if (!Skill) { for (const FNeutralSkillDef& D : XWNeutralSkills::GetAll()) { if (D.Name == SkillText) { Skill = &D; break; } } }
+			const FSkillEffectDef* Def = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
+			if (!Def) { Run.Fail(Index, TEXT("找不到术式或它的效果：") + SkillText); return; }
+			FEffectContext Ctx;
+			Ctx.World = &Run.World;
+			Ctx.Effects = &Run.World.Effects;
+			Ctx.Params = &Run.World.CombatParams;
+			Ctx.Caster = Run.Get(Who);
+			const TArray<TSharedPtr<FJsonValue>>* Targets = nullptr;
+			if (S.TryGetArrayField(TEXT("Targets"), Targets))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Targets) { Ctx.ChosenTargets.Add(Run.Get(V->AsString())); }
+			}
+			FString AttackTarget;
+			if (S.TryGetStringField(TEXT("AttackTarget"), AttackTarget)) { Ctx.AttackTarget = Run.Get(AttackTarget); }
+			Run.LastCast = XWEffectExec::Run(Def->Ops, Ctx);
+		}
+		else if (Do == TEXT("SaveLoad"))
+		{
+			// 存档读回：写进内存、清掉术式状态、再读回来
+			TArray<uint8> Bytes;
+			FMemoryWriter Writer(Bytes);
+			if (!Run.World.SerializeState(Writer)) { Run.Fail(Index, TEXT("存档失败")); return; }
+			Run.World.Effects.Reset();
+			FMemoryReader Reader(Bytes);
+			if (!Run.World.SerializeState(Reader) || Reader.IsError()) { Run.Fail(Index, TEXT("读档失败")); }
+		}
 		else if (Do == TEXT("EndTurn"))
 		{
 			int32 Times = 1;
@@ -250,6 +288,37 @@ namespace XWScenario
 				: Check == TEXT("Rogue") ? P->bRogue
 				: P->IsOnMap();
 			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s %s 想要 %s，实际 %s"), *Who, *Check, bWant ? TEXT("是") : TEXT("否"), bGot ? TEXT("是") : TEXT("否"))); }
+		}
+		else if (Check == TEXT("Status"))
+		{
+			// 身上有没有带这个标签（状态名，或修改属性时的属性名）的效果；Turns = 剩余回合
+			const FName Tag(*S.GetStringField(TEXT("Tag")));
+			const FEffectInstance* Found = nullptr;
+			for (const FEffectInstance& E : Run.World.Effects.GetAll())
+			{
+				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag)) { Found = &E; break; }
+			}
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if ((Found != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」想要%s，实际%s"), *Who, *Tag.ToString(), bWant ? TEXT("有") : TEXT("没有"), Found ? TEXT("有") : TEXT("没有"))); return; }
+			int32 Turns = 0;
+			if (Found && S.TryGetNumberField(TEXT("Turns"), Turns) && Found->RemainingRounds != Turns)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」剩余回合想要 %d，实际 %d"), *Who, *Tag.ToString(), Turns, Found->RemainingRounds));
+			}
+		}
+		else if (Check == TEXT("Report"))
+		{
+			// 上一次 Cast 的执行报告：Executed / NotWired / NoTarget
+			for (const TPair<FString, int32> Want : { TPair<FString, int32>(TEXT("Executed"), Run.LastCast.Executed),
+				TPair<FString, int32>(TEXT("NotWired"), Run.LastCast.NotWired), TPair<FString, int32>(TEXT("NoTarget"), Run.LastCast.NoTarget) })
+			{
+				int32 Value = 0;
+				if (S.TryGetNumberField(Want.Key, Value) && Value != Want.Value)
+				{
+					Run.Fail(Index, FString::Printf(TEXT("执行报告 %s 想要 %d，实际 %d（%s）"), *Want.Key, Value, Want.Value, *Run.LastCast.ToString()));
+				}
+			}
 		}
 		else if (Check == TEXT("Divinity"))
 		{

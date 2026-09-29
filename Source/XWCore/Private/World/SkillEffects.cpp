@@ -105,7 +105,7 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(File, Root, OutErrors))
 		{
-			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("相邻"), TEXT("待接"), TEXT("备注") };
+			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("备注") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : Root->Values)
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
@@ -130,7 +130,6 @@ namespace
 				}
 				else if (O->TryGetNumberField(TEXT("目标数"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
 				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" 目标数要写 N 或 [最少, 最多]，且至少 1")); }
-				O->TryGetBoolField(TEXT("相邻"), D.bAdjacent);
 				O->TryGetStringField(TEXT("待接"), D.Pending);
 
 				const TArray<TSharedPtr<FJsonValue>>* Ops = nullptr;

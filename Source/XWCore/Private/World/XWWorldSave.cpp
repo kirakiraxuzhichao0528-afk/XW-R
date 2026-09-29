@@ -155,6 +155,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << PendingCombatClamor;
 	Mark(TEXT("BattleZones"));   // ER-6-11d d2-a
 	Ar << BattleZones;
+	Mark(TEXT("Effects"));   // ER-6-11d d2-c
+	Ar << Effects;
 	Mark(TEXT("LastCityFoundedTurn"));
 	Ar << LastCityFoundedTurn;
 

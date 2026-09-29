@@ -1,0 +1,156 @@
+{
+ "Name": "d2c-2 群体按敌我筛；看破清增益、镇静清减益",
+ "Civs": 2,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 15,
+    "敏捷": 15
+   }
+  },
+  {
+   "Id": "丙",
+   "Civ": 0,
+   "Tile": [
+    9,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 15,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "丁",
+   "Civ": 1,
+   "Tile": [
+    12,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Cast",
+   "Who": "甲",
+   "Skill": "休整",
+   "Targets": [
+    "丙",
+    "乙"
+   ]
+  },
+  {
+   "Check": "Report",
+   "Executed": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "丙",
+   "Tag": "休整",
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "休整",
+   "Is": false
+  },
+  {
+   "Do": "Cast",
+   "Who": "乙",
+   "Skill": "反击"
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "反击"
+  },
+  {
+   "Do": "Cast",
+   "Who": "甲",
+   "Skill": "看破",
+   "Targets": [
+    "乙"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "反击",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "耐力",
+   "Turns": 1
+  },
+  {
+   "Do": "Cast",
+   "Who": "乙",
+   "Skill": "顽抗",
+   "Targets": [
+    "甲"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "耐力",
+   "Is": false
+  },
+  {
+   "Check": "Divinity",
+   "Who": "甲",
+   "Below": 60
+  },
+  {
+   "Do": "Cast",
+   "Who": "甲",
+   "Skill": "索敌",
+   "Targets": [
+    "乙",
+    "丁"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "丁",
+   "Below": 60
+  }
+ ]
+}

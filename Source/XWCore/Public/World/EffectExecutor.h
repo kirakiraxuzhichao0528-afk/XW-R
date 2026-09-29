@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/SkillOps.h"
-#include "World/BattleFormation.h"
 
 class FXWWorld;
 class FBattleEffects;
@@ -102,13 +101,11 @@ struct FEffectContext
 	const FCombatParams* Params = nullptr;
 
 	/**
-	 * ⭐ 施法者这一方 / 对面 —— ⚠️ 「我军」「敌军」全靠这两个分。
-	 *
-	 * ⭐⭐ 用 `FBattleTeam` 而不是 `TArray` —— ⚠️ 它的 `Slots[3]` **就是位序**，
-	 *    前军 / 中军 / 后军那三个目标项直接读得到，⭐ 不用另外记谁在哪。
+	 * 出手时选中的目标（ER-6-11d d2-c：没有队伍了，按地图）。
+	 * 「敌军单体 / 群体」「我军单体 / 群体」就是这里面按敌我筛出来的人（单体取第一个）；
+	 * 手选或兜底由发动层（d2-d）填。
 	 */
-	const FBattleTeam* CasterSide = nullptr;
-	const FBattleTeam* OtherSide = nullptr;
+	TArray<FPersonHandle> ChosenTargets;
 
 	/** ⭐ 谁在施法 */
 	FPersonHandle Caster;
@@ -149,16 +146,12 @@ struct FEffectContext
 	/** ⭐ 谁欠几次额外行动 —— ⚠️ 主循环消费它 */
 	TMap<FPersonHandle, int32>* PendingExtraActions = nullptr;
 
-    /** ⭐ 本回合**已经行动过**的人（`TargetHasActed` 读它） */
-	const TSet<FPersonHandle>* ActedThisRound = nullptr;
-
 	/** ⭐ 当前触发器**已经触发过几次**（`CumulativeCount` 读它） */
 	int32 TriggerFireCount = 0;
 
 	bool IsValid() const
 	{
-		return World != nullptr && Effects != nullptr && Params != nullptr
-			&& CasterSide != nullptr && OtherSide != nullptr;
+		return World != nullptr && Effects != nullptr && Params != nullptr;
 	}
 };
 
@@ -168,8 +161,9 @@ namespace XWEffectExec
 	/**
 	 * ⭐ 把一条 op 的目标解出来。
 	 *
-	 * ⚠️ 顺序固定（按队伍槽位序），⭐ **确定性** ——
-	 *    随机只在 `EnemySingle` 那类「随机单体」上发生，且走世界随机流。
+	 * 按地图（ER-6-11d d2-c）：单体 / 群体取 `ChosenTargets` 里按敌我筛出的人；
+	 * 「相邻」= 攻击目标（或被伤害者）相邻格上的敌人、不含他本人；「属性最高者」「兵力最低者」在施法者 `ZoneRadius` 格内挑。
+	 * 前 / 中 / 后军没有编队了，解不出目标（`Run` 计入「没接线」）。确定性：按格号 / 注册表序。
 	 */
 	XWCORE_API void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		TArray<FPersonHandle>& Out);

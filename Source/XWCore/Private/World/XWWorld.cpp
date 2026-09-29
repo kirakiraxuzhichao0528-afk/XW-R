@@ -80,6 +80,7 @@ void FXWWorld::Reset()
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
 	BattleZones.Reset();
 	bAdvancingBattleZones = false;
+	Effects.Reset();
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
 	Items.Reset();
 	TurnManager.Reset();
@@ -1908,6 +1909,8 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 		return false;
 	}
 
+	Effects.RemoveAllOn(PersonHandle);   // 身上的术式状态跟着人一起没（ER-6-11d d2-c）
+
 	// --- ⭐⭐⭐ 他身上的**特质**有去处（M7.5，2026-09-07 用户定）---
 	//
 	//   ⚠️⚠️ 这一段在 M7.5 之前**完全不存在** —— ⭐ 于是杀掉一位准神，
@@ -2160,6 +2163,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
 	XWBattle::FinishRound(*this);
 	XWCombat::TickCombat(*this);
+	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
