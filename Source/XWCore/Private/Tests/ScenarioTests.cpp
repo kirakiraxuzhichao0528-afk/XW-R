@@ -395,6 +395,18 @@ namespace XWScenario
 				Run.Fail(Index, FString::Printf(TEXT("反击想要%s，实际%s（%.2f）"), bCountered ? TEXT("有") : TEXT("没有"), Run.LastAct.CounterDamage > 0.0f ? TEXT("有") : TEXT("没有"), Run.LastAct.CounterDamage));
 			}
 		}
+		else if (Check == TEXT("Less"))
+		{
+			// Who 的神性比 Than 少
+			const FString Than = S.GetStringField(TEXT("Than"));
+			const FPerson* P = Run.Person(Who);
+			const FPerson* Q = Run.Person(Than);
+			if (!P || !Q) { Run.Fail(Index, TEXT("Less 里的人不在了")); return; }
+			if (!(P->GetHeldDivinity() < Q->GetHeldDivinity()))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("想要 %s 神性（%.2f）比 %s（%.2f）少"), *Who, P->GetHeldDivinity(), *Than, Q->GetHeldDivinity()));
+			}
+		}
 		else if (Check == TEXT("Attr"))
 		{
 			// 有效四维（底值 + 装备 + 被动术式）±0.01

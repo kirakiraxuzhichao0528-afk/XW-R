@@ -206,8 +206,20 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		return Copy;
 	};
 	const FCombatParams& Params = World.CombatParams;
-	const FCombatStats Mine = GetStatsFor(WithEffects(A, *PA), Params);
-	const FCombatStats Theirs = GetStatsFor(WithEffects(B, *PB), Params);
+	FPerson CA = WithEffects(A, *PA), CB = WithEffects(B, *PB);
+	if (bStrategy)
+	{
+		// 策略伤害（d2-e，用户定）：攻方力量换成智力、守方耐力换成智力，其余不变。
+		// 调装备加值那一栏，让「有效力量 / 有效耐力」正好等于有效智力——失控、神话形态这些面板倍率照样乘
+		auto Swap = [](FPerson& P, EAttribute To)
+		{
+			P.EquipBonus[(int32)To] += P.GetEffectiveAttribute(EAttribute::Intelligence) - P.GetEffectiveAttribute(To);
+		};
+		Swap(CA, EAttribute::Strength);
+		Swap(CB, EAttribute::Endurance);
+	}
+	const FCombatStats Mine = GetStatsFor(CA, Params);
+	const FCombatStats Theirs = GetStatsFor(CB, Params);
 	float Damage = ComputeAttackDamage(Mine, Theirs, Params, RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;

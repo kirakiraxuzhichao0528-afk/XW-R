@@ -243,7 +243,10 @@ namespace XWCombat
 	/** 攻击距离 = 主手射程 + 身上的「攻击距离」修正（至少 1） */
 	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);
 
-	/** A 打 B 一下多少伤害：四维吃身上的修正，造成 / 受到的伤害吃身上的修正与被动；Rate = 伤害率 */
+	/**
+	 * A 打 B 一下多少伤害：四维吃身上的修正，造成 / 受到的伤害吃身上的修正与被动；Rate = 伤害率。
+	 * bStrategy：策略伤害——攻方力量换成智力、守方耐力换成智力（d2-e）
+	 */
 	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy);
 
 	/** 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒 */
