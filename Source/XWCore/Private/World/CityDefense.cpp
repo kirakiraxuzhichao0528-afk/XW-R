@@ -10,6 +10,9 @@
 #include "Progress/CivilizationProgress.h"
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
+#include "World/Chronicle.h"
+#include "World/Items.h"
+#include "World/Loyalty.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
@@ -151,6 +154,123 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 		if (!bEnemyHere) { return false; }
 	}
 	return Standable > 0;
+}
+
+bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
+	const FCivilizationHandle OldOwner = City->Civilization;
+	const bool bWasCapital = City->bIsCapital;
+	const FString CityName = City->Name;
+	if (!XWLoyalty::Defect(CityHandle, NewOwner, World)) { return false; }
+
+	City = World.GetCities().Find(CityHandle);
+	City->CapturedTurn = World.GetCurrentTurn();
+
+	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
+	{
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(NewOwner, Mine);
+		bool bNewHasCapital = false;
+		for (FCityHandle H : Mine) { const FCity* C = World.GetCities().Find(H); if (H != CityHandle && C && C->bIsCapital) { bNewHasCapital = true; } }
+		City->bIsCapital = !bNewHasCapital;
+	}
+	if (bWasCapital)
+	{
+		TArray<FCityHandle> Theirs;
+		World.GetCities().GetCitiesOf(OldOwner, Theirs);
+		FCity* Best = nullptr;
+		for (FCityHandle H : Theirs)   // 注册表序：同回合建的取先登记的
+		{
+			FCity* C = World.GetCities().Find(H);
+			if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
+		}
+		if (Best) { Best->bIsCapital = true; }
+	}
+
+	const FCivilization* To = World.GetEntities().FindCivilization(NewOwner);
+	const FCivilization* From = World.GetEntities().FindCivilization(OldOwner);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被「%s」占领（原属「%s」）"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+
+	FChronicleEntry Entry;
+	Entry.Kind = EChronicleKind::CityCaptured;
+	Entry.City = CityHandle;
+	Entry.SubjectName = CityName;
+	Entry.Civ = NewOwner;
+	Entry.OtherCiv = OldOwner;
+	XWChronicle::Note(World, MoveTemp(Entry));
+	return true;
+}
+
+bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Victim)
+{
+	const FPerson* V = World.GetEntities().FindPerson(Victim);
+	const FPerson* A = World.GetEntities().FindPerson(Attacker);
+	if (!V || !A || V->IsOnMap() || V->IsStanding() || A->bRogue || !A->Civilization.IsSet()) { return false; }
+	const FCityHandle City = World.GetCities().GetCityOf(Victim);
+	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || GetDefender(World, City).IsSet()) { return false; }
+	return Capture(World, City, A->Civilization);
+}
+
+const TCHAR* GetRazeResultName(ERazeResult Result)
+{
+	switch (Result)
+	{
+	case ERazeResult::Ok:              return TEXT("可以");
+	case ERazeResult::NoCity:          return TEXT("没有这座城");
+	case ERazeResult::Capital:         return TEXT("首都不能摧毁");
+	case ERazeResult::NotJustCaptured: return TEXT("只有占下的那一回合能摧毁");
+	default:                           return TEXT("未知原因");
+	}
+}
+
+ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return ERazeResult::NoCity; }
+	if (City->bIsCapital) { return ERazeResult::Capital; }
+	if (City->CapturedTurn != World.GetCurrentTurn()) { return ERazeResult::NotJustCaptured; }
+	const FString CityName = City->Name;
+	const int32 Center = City->CenterTile;
+
+	// 城里的人：变成无文明的人，站到附近空格（最多 5 圈），找不到就算死亡
+	TArray<FPersonHandle> People = City->Citizens;
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(Center, 5, Disk);
+	int32 Placed = 0, Lost = 0;
+	for (FPersonHandle H : People)
+	{
+		World.GetCities().RemoveCitizen(CityHandle, H);
+		World.GetEntities().ReassignPerson(H, FCivilizationHandle());
+		const FMovementCostParams Move = World.GetMovementParamsFor(H);
+		bool bOk = false;
+		for (int32 T : Disk)
+		{
+			if (T == Center || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(H, T)) { continue; }
+			bOk = World.PlacePersonAt(H, T);
+			if (bOk) { break; }
+		}
+		if (bOk) { ++Placed; } else { World.KillPerson(H); ++Lost; }
+	}
+
+	// 城库的东西掉在市中心（同忠诚度崩解）
+	{
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, CityHandle, Stock);
+		for (FItemHandle Item : Stock)
+		{
+			if (!XWItems::MoveTo(World, Item, FItemLocation::OnTile(Center))) { XWItems::Destroy(World, Item); }
+		}
+	}
+	{
+		TArray<FDistrictHandle> Handles;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Handles);
+		for (FDistrictHandle H : Handles) { World.GetDistricts().RemoveDistrict(H); }
+	}
+	World.GetCities().DestroyCity(CityHandle);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被摧毁：%d 人变成无文明的人站到附近，%d 人找不到地方"), *CityName, Placed, Lost);
+	return ERazeResult::Ok;
 }
 
 } // namespace XWCityDefense

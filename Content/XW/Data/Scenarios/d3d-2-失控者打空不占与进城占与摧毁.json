@@ -1,0 +1,160 @@
+{
+ "Name": "d3d-2 失控者打空不占；之后敌方站在城周一格进城就占；占下那回合能摧毁：人变无文明站到附近、城没了；原文明没城了覆灭",
+ "Civs": 3,
+ "FixedRoll": 0.35,
+ "Cities": [
+  {
+   "Name": "甲都",
+   "Civ": 0,
+   "Tile": [
+    30,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "丙都",
+   "Civ": 2,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "狂",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   },
+   "Rogue": true
+  },
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    9,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "丙兵",
+   "Civ": 2,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "守",
+   "Civ": 1,
+   "InCity": "乙城",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Hurt",
+   "Who": "守",
+   "Amount": 59.5
+  },
+  {
+   "Do": "Attack",
+   "Who": "狂",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Check": "Defender",
+   "City": "乙城",
+   "Is": "（空）"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Civ": 1
+  },
+  {
+   "Do": "Enter",
+   "Who": "甲"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Civ": 0
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲",
+   "Is": false
+  },
+  {
+   "Check": "Civ",
+   "Who": "守",
+   "Civ": 0
+  },
+  {
+   "Do": "Raze",
+   "City": "乙城"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Exists": false
+  },
+  {
+   "Check": "Civ",
+   "Who": "守",
+   "Civ": -1
+  },
+  {
+   "Check": "OnMap",
+   "Who": "守"
+  },
+  {
+   "Check": "Civ",
+   "Who": "甲",
+   "Civ": -1
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Civ",
+   "Civ": 1,
+   "CivExists": false
+  }
+ ]
+}

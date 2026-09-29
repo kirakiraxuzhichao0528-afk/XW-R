@@ -48,4 +48,22 @@ namespace XWCityDefense
 	 * 周围一格一个能站人的都没有 → 不算包围（用户定：站不了人的格不算在内）
 	 */
 	XWCORE_API bool IsSurrounded(const FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 占城（d3-d）：城归新文明（= 吞并，走 `XWLoyalty::Defect`：城和城里的人一起换文明，忠诚度降到一半），
+	 * 记占下的回合；吞的是原文明首都 → 原文明取剩下最早建的城当首都；新文明本来没首都才让它当。编年史记「城易主」。
+	 */
+	XWCORE_API bool Capture(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner);
+
+	/** 打倒一个人之后：他是某座城的最后一个候选、打他的人属于某个和城敌对的文明 → 当场占城（失控者不占） */
+	XWCORE_API bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Victim);
+
+	enum class ERazeResult : uint8 { Ok = 0, NoCity, Capital, NotJustCaptured, Num };
+	XWCORE_API const TCHAR* GetRazeResultName(ERazeResult Result);
+
+	/**
+	 * 摧毁（d3-d）：只有占下的那一回合、首都不能。城里的人全部变成无文明的人，站到附近空格
+	 * （从城周围往外最多 5 圈，找不到就算死亡）；城库的东西掉在市中心；区域拆掉，城删除。
+	 */
+	XWCORE_API ERazeResult Raze(FXWWorld& World, FCityHandle City);
 }

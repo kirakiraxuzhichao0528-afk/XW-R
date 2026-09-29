@@ -1,0 +1,156 @@
+{
+ "Name": "d3d-1 打倒最后一个守军当场占城（城和人换文明）；吞的是首都，原文明另选首都；摧毁只在占下那回合、首都不能",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "CivSetup": [
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "乙都",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙二",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "民",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Divinity": 0.5,
+   "Attr": {
+    "力量": 5,
+    "耐力": 5,
+    "智力": 5,
+    "敏捷": 5
+   }
+  },
+  {
+   "Id": "二守",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "City",
+   "City": "乙都",
+   "Civ": 1,
+   "Capital": true
+  },
+  {
+   "Check": "City",
+   "City": "乙二",
+   "Capital": false
+  },
+  {
+   "Do": "Hurt",
+   "Who": "民",
+   "Amount": 5
+  },
+  {
+   "Do": "Hurt",
+   "Who": "守",
+   "Amount": 59.5
+  },
+  {
+   "Check": "Defender",
+   "City": "乙都",
+   "Is": "守"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Check": "Defender",
+   "City": "乙都",
+   "Is": "（空）"
+  },
+  {
+   "Check": "City",
+   "City": "乙都",
+   "Civ": 0,
+   "Capital": true
+  },
+  {
+   "Check": "City",
+   "City": "乙二",
+   "Civ": 1,
+   "Capital": true
+  },
+  {
+   "Check": "Civ",
+   "Who": "守",
+   "Civ": 0
+  },
+  {
+   "Check": "Civ",
+   "Who": "民",
+   "Civ": 0
+  },
+  {
+   "Do": "Raze",
+   "City": "乙都",
+   "Expect": "Capital"
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲"
+  }
+ ]
+}

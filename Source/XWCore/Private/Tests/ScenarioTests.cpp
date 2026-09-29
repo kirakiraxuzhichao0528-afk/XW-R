@@ -32,6 +32,7 @@ namespace XWScenario
 		FXWWorld World;
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
 		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
+		TArray<FCivilizationHandle> CivList;   // 文明序号 → 文明
 		TArray<FString> Errors;
 		FString Name;
 		FRunReport LastCast;   // 上一次 Cast 的执行报告
@@ -93,7 +94,22 @@ namespace XWScenario
 		}
 		int32 MaxPerCiv = 1;
 		for (int32 N : PerCiv) { MaxPerCiv = FMath::Max(MaxPerCiv, N); }
-		MaxPerCiv += 1;   // 每个文明多生成一个，建城时当开国者
+		// 每个文明按要建几座城多生成几个，建城时当开国者
+		{
+			TArray<int32> CityCount;
+			CityCount.SetNumZeroed(PerCiv.Num());
+			const TArray<TSharedPtr<FJsonValue>>* CitiesPre = nullptr;
+			if (Json.TryGetArrayField(TEXT("Cities"), CitiesPre))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *CitiesPre)
+				{
+					const int32 C = (int32)V->AsObject()->GetNumberField(TEXT("Civ"));
+					if (CityCount.IsValidIndex(C)) { ++CityCount[C]; }
+				}
+			}
+			for (int32 C = 0; C < PerCiv.Num(); ++C) { MaxPerCiv = FMath::Max(MaxPerCiv, PerCiv[C] + CityCount[C]); }
+			MaxPerCiv = FMath::Max(MaxPerCiv, 1);
+		}
 
 		FMapGenParams Params;
 		Params.Seed = 20260929;
@@ -124,6 +140,7 @@ namespace XWScenario
 		// 生成的人按文明分组，全部先撤下地图
 		TArray<FCivilizationHandle> Civs;
 		Run.World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
+		Run.CivList = Civs;
 		TMap<FCivilizationHandle, TArray<FPersonHandle>> ByCiv;
 		TArray<FPersonHandle> All;
 		Run.World.GetEntities().ForEachPerson([&ByCiv, &All](FPersonHandle H, const FPerson& P)
@@ -197,6 +214,36 @@ namespace XWScenario
 			const int32 Index = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*Tile)[0]->AsNumber(), (int32)(*Tile)[1]->AsNumber()));
 			if (!Run.World.PlacePersonAt(H, Index)) { Run.Errors.Add(Run.Name + TEXT("：") + Id + TEXT(" 放不上去")); return false; }
 		}
+		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Tech.Masonry"],"Era":1}]}（点亮连前置；时代直接写）
+		const TArray<TSharedPtr<FJsonValue>>* Setups = nullptr;
+		if (Json.TryGetArrayField(TEXT("CivSetup"), Setups))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Setups)
+			{
+				const FJsonObject& O = *V->AsObject();
+				const int32 C = (int32)O.GetNumberField(TEXT("Civ"));
+				FCivilization* Civ = Civs.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Civs[C]) : nullptr;
+				if (!Civ) { Run.Errors.Add(Run.Name + TEXT("：CivSetup 的文明不存在")); return false; }
+				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
+				if (O.TryGetArrayField(TEXT("Unlock"), Unlocks))
+				{
+					TFunction<void(FName)> Grant = [&](FName Id)
+					{
+						const FProgressNode* Node = Run.World.GetTrees().FindNode(Id);
+						if (!Node || Civ->Progress.HasResearched(Id)) { return; }
+						for (FName Pre : Node->Prerequisites) { Grant(Pre); }
+						Civ->Progress.Researched.Add(Id);
+					};
+					for (const TSharedPtr<FJsonValue>& U : *Unlocks)
+					{
+						if (!Run.World.GetTrees().FindNode(FName(*U->AsString()))) { Run.Errors.Add(Run.Name + TEXT("：没有节点 ") + U->AsString()); return false; }
+						Grant(FName(*U->AsString()));
+					}
+				}
+				int32 Era = -1;
+				if (O.TryGetNumberField(TEXT("Era"), Era)) { Civ->Progress.Era = Era; }
+			}
+		}
 		// 城：{"Name","Civ","Tile":[列,行]}。用这个文明没派用场的生成人当开国者站上去建，建完移除他（免得混进守军候选）
 		const TArray<TSharedPtr<FJsonValue>>* CitiesJson = nullptr;
 		if (Json.TryGetArrayField(TEXT("Cities"), CitiesJson))
@@ -263,36 +310,6 @@ namespace XWScenario
 		}
 
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
-		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Tech.Masonry"],"Era":1}]}（点亮连前置；时代直接写）
-		const TArray<TSharedPtr<FJsonValue>>* Setups = nullptr;
-		if (Json.TryGetArrayField(TEXT("CivSetup"), Setups))
-		{
-			for (const TSharedPtr<FJsonValue>& V : *Setups)
-			{
-				const FJsonObject& O = *V->AsObject();
-				const int32 C = (int32)O.GetNumberField(TEXT("Civ"));
-				FCivilization* Civ = Civs.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Civs[C]) : nullptr;
-				if (!Civ) { Run.Errors.Add(Run.Name + TEXT("：CivSetup 的文明不存在")); return false; }
-				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
-				if (O.TryGetArrayField(TEXT("Unlock"), Unlocks))
-				{
-					TFunction<void(FName)> Grant = [&](FName Id)
-					{
-						const FProgressNode* Node = Run.World.GetTrees().FindNode(Id);
-						if (!Node || Civ->Progress.HasResearched(Id)) { return; }
-						for (FName Pre : Node->Prerequisites) { Grant(Pre); }
-						Civ->Progress.Researched.Add(Id);
-					};
-					for (const TSharedPtr<FJsonValue>& U : *Unlocks)
-					{
-						if (!Run.World.GetTrees().FindNode(FName(*U->AsString()))) { Run.Errors.Add(Run.Name + TEXT("：没有节点 ") + U->AsString()); return false; }
-						Grant(FName(*U->AsString()));
-					}
-				}
-				int32 Era = -1;
-				if (O.TryGetNumberField(TEXT("Era"), Era)) { Civ->Progress.Era = Era; }
-			}
-		}
 		double Roll = -1.0;
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
 
@@ -422,6 +439,16 @@ namespace XWScenario
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Expect"), bWant);
 			if (Run.World.PlacePersonAt(Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 传送：想要%s"), *Who, bWant ? TEXT("成功") : TEXT("被拒"))); }
+		}
+		else if (Do == TEXT("Raze"))
+		{
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)XWCityDefense::ERazeResult::Num, "ERazeResult 名字表要跟枚举一起改");
+			const XWCityDefense::ERazeResult Got = City ? XWCityDefense::Raze(Run.World, *City) : XWCityDefense::ERazeResult::NoCity;
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("摧毁：想要 %s，实际 %s"), *Want, Names[(int32)Got])); }
 		}
 		else if (Do == TEXT("Mark"))
 		{
@@ -577,6 +604,34 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("想要 %s 神性（%.2f）比 %s（%.2f）少"), *Who, P->GetHeldDivinity(), *Than, Q->GetHeldDivinity()));
 			}
+		}
+		else if (Check == TEXT("City"))
+		{
+			// 城：Exists（还在不在）、Civ（归哪个文明序号）、Capital（是不是首都）
+			const FCityHandle* Handle = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FCity* City = Handle ? Run.World.GetCities().Find(*Handle) : nullptr;
+			bool bWant = true;
+			if (S.TryGetBoolField(TEXT("Exists"), bWant) && (City != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s"), bWant ? TEXT("还在") : TEXT("没了"))); return; }
+			if (!City) { return; }
+			int32 Civ = -1;
+			if (S.TryGetNumberField(TEXT("Civ"), Civ) && (!Run.CivList.IsValidIndex(Civ) || City->Civilization != Run.CivList[Civ])) { Run.Fail(Index, FString::Printf(TEXT("城想要归文明 %d"), Civ)); }
+			if (S.TryGetBoolField(TEXT("Capital"), bWant) && City->bIsCapital != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s首都"), bWant ? TEXT("是") : TEXT("不是"))); }
+		}
+		else if (Check == TEXT("Civ"))
+		{
+			// 人属于哪个文明序号（-1 = 没文明）；文明本身还在不在：CivExists + Civ 序号
+			int32 Want = -1;
+			S.TryGetNumberField(TEXT("Civ"), Want);
+			if (S.HasField(TEXT("CivExists")))
+			{
+				const bool bExists = Run.CivList.IsValidIndex(Want) && Run.World.GetEntities().FindCivilization(Run.CivList[Want]) != nullptr;
+				if (bExists != S.GetBoolField(TEXT("CivExists"))) { Run.Fail(Index, FString::Printf(TEXT("文明 %d 想要%s"), Want, S.GetBoolField(TEXT("CivExists")) ? TEXT("还在") : TEXT("没了"))); }
+				return;
+			}
+			const FPerson* P = Run.Person(Who);
+			if (!P) { Run.Fail(Index, Who + TEXT(" 不在了")); return; }
+			const bool bOk = Want < 0 ? !P->Civilization.IsSet() : (Run.CivList.IsValidIndex(Want) && P->Civilization == Run.CivList[Want]);
+			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("%s 想要属于文明 %d"), *Who, Want)); }
 		}
 		else if (Check == TEXT("Gain"))
 		{

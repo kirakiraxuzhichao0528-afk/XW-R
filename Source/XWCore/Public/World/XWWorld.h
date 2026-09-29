@@ -1129,7 +1129,8 @@ public:
 	// ⭐ 2026-09-29（ER-6-11d d2-a）：战斗区域与出手队列 `BattleZones` 进存档 —— 38 → 39。
 	// ⭐ 同日（d2-c）：术式状态容器 `Effects`（效果实例带指令）进存档 —— 39 → 40。
 	// ⭐ 同日（d3-b）：`FCity::LastShotTurn`（城每回合出手一次）、`FBattleZone::Cities`（队列里的城）—— 40 → 41。
-	static constexpr int32 SaveStateVersion = 41;
+	// ⭐ 同日（d3-d）：`FCity::CapturedTurn`（占下那一回合才能摧毁）—— 41 → 42。
+	static constexpr int32 SaveStateVersion = 42;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

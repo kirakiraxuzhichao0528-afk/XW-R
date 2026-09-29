@@ -304,6 +304,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
 	MarkEngaged(World, A);
 	MarkEngaged(World, B);
 	World.PendingHits.Emplace(A, B);
+	if (bDowned) { XWCityDefense::CaptureIfEmptied(World, A, B); }   // 打倒的是城的最后一个候选 → 当场占城（d3-d）
 	return bDowned;
 }
 
@@ -426,6 +427,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	}
 
 	if (!bDidSomething) { return EAttackResult::NothingToDo; }
+	const FCityHandle TargetCity = Target.IsSet() ? World.GetCities().GetCityOf(Target) : FCityHandle();
 
 	// --- ③ 普攻（目标可能已被主动术式打倒）---
 	if (Target.IsSet() && CanBeHit(World, Target) && CanBeHit(World, ActorHandle))
@@ -493,6 +495,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	{
 		Me->AttacksLeft = FMath::Max(0, Me->AttacksLeft - 1);
 		Me->MovementLeft = 0.0f;   // 出手后剩余移动力清零（文明6）
+	}
+	if (const FCity* Taken = World.GetCities().Find(TargetCity);
+		Taken && Taken->CapturedTurn == World.GetCurrentTurn() && Taken->Civilization == World.GetEntities().FindPerson(ActorHandle)->Civilization)
+	{
+		Report.Captured = TargetCity;
 	}
 	if (bAsCity)
 	{

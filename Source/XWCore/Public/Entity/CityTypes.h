@@ -248,6 +248,9 @@ struct FCity
 	/** 城最近一次出手是哪一回合（ER-6-11d d3-b：每回合一次；出手守军中途换人也不能再打） */
 	int32 LastShotTurn = INDEX_NONE;
 
+	/** 城是哪一回合被占下的（d3-d：只有占下的那一回合能选摧毁） */
+	int32 CapturedTurn = INDEX_NONE;
+
 	int32 GetPopulation() const { return Citizens.Num(); }
 
 	friend FArchive& operator<<(FArchive& Ar, FCity& City)
@@ -276,6 +279,7 @@ struct FCity
 		Ar << City.ProductionQueue;
 		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
+		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
 		return Ar;
 	}
 };

@@ -715,6 +715,7 @@ namespace
 		if (Target) { Detail += FString::Printf(TEXT("｜普攻「%s」%.1f，剩神性 %.1f%s"), *Target->Name, Report.Attack.Damage, Target->GetHeldDivinity(), Report.Attack.bDowned ? TEXT("，打倒了") : TEXT("")); }
 		if (Report.CoveredBy.IsSet()) { Detail += TEXT("（援护挡下）"); }
 		if (Report.CounterDamage > 0.0f) { Detail += FString::Printf(TEXT("｜挨反击 %.1f"), Report.CounterDamage); }
+		if (const FCity* Taken = World.GetCities().Find(Report.Captured)) { Detail += FString::Printf(TEXT("｜城防打空，占领了「%s」（这回合可以 XW.City.Raze 摧毁）"), *Taken->Name); }
 		XW_DEV_LOG(TEXT("「%s」出手：%s%s"), *Args[0], XWCombat::GetAttackResultName(Result), *Detail);
 		Mode->RefreshViewForDev();
 	}
@@ -792,6 +793,19 @@ namespace
 		const FCity* City = World.GetCities().Find(To);
 		XW_DEV_LOG(TEXT("「%s」救「%s」：%s%s"), *Args[0], *Args[1], XWCombat::GetFallenActionResultName(Result),
 			City ? *FString::Printf(TEXT("——送回「%s」"), *City->Name) : TEXT(""));
+		Mode->RefreshViewForDev();
+	}
+
+	// --- XW.City.Raze（ER-6-11d d3-d）------------------------------------------------
+
+	void CityRaze(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Raze <城>（只有占下的那一回合、首都不能）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("摧毁：%s"), XWCityDefense::GetRazeResultName(XWCityDefense::Raze(World, CityHandle)));
 		Mode->RefreshViewForDev();
 	}
 
@@ -1343,6 +1357,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "列这个人附近的敌人、能不能打。用法：XW.Attack.Targets <人>", AttackTargets)
 	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "处决同一格上倒下的敌人。用法：XW.Execute <人> <倒下的人>", ExecuteCmd)
 	XW_DEV_COMMAND(GXWDevRescue, "XW.Rescue", "把同一格上倒下的自己人救回最近的城。用法：XW.Rescue <人> <倒下的人>", RescueCmd)
+	XW_DEV_COMMAND(GXWDevCityRaze, "XW.City.Raze", "摧毁刚占下的城（只有占下的那一回合、首都不能）。用法：XW.City.Raze <城>", CityRaze)
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)

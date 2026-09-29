@@ -236,6 +236,7 @@ namespace XWCombat
 		TArray<FName> Prepared;        // 掷中了、在准备的（乱击）
 		FPersonHandle CoveredBy;       // 普攻被谁援护挡了
 		float CounterDamage = 0.0f;    // 挨了多少反击
+		FCityHandle Captured;          // 这次出手占下的城（d3-d）
 	};
 
 	/**

@@ -2,6 +2,8 @@
 
 #include "World/XWWorld.h"
 
+#include "World/CityDefense.h"
+
 #include "Core/XWParams.h"
 
 #include "Algo/StableSort.h"
@@ -1518,6 +1520,22 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 		{
 			const FCity* C = Cities.Find(H);
 			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
+		}
+		// 进城占（d3-d）：挨着的敌城城防空着，有文明、没失控的战斗单位发进城命令 → 当场归他的文明，再进城
+		//   （跑商路的商人到了对方城也会调进城，他不能占城）
+		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !Person->bRogue && !XWCombat::IsNonCombatant(*this, PersonHandle))
+		{
+			TArray<FCityHandle> All;
+			Cities.GetAllCities(All);
+			for (FCityHandle H : All)
+			{
+				const FCity* C = Cities.Find(H);
+				if (!C || C->Civilization == Person->Civilization || GetGrid().GetDistance(C->CenterTile, Tile) > 1) { continue; }
+				if (XWCityDefense::GetDefender(*this, H).IsSet()) { continue; }
+				if (XWCityDefense::Capture(*this, H, Person->Civilization)) { CityHandle = H; }
+				break;
+			}
+			Person = Entities.FindPerson(PersonHandle);
 		}
 	}
 	const FCity* City = Cities.Find(CityHandle);
