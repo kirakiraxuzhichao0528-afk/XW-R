@@ -14,6 +14,7 @@
 #include "Movement/MapOccupancy.h"
 #include "Turn/TurnManager.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "World/Monsters.h"
 #include "World/CityBorders.h"
 #include "World/BattleEffects.h"
 #include "World/BattleZones.h"
@@ -759,6 +760,15 @@ public:
 	 */
 	FCombatParams CombatParams;
 
+	/** 巢穴参数（ER-6-11d d4-d） */
+	FMonsterParams MonsterParams;
+
+	/** 中立怪物的巢穴（d4-d，进存档） */
+	TArray<FMonsterNest> MonsterNests;
+
+	/** 下一次补巢穴的回合；INDEX_NONE = 还没放开局那批（d4-d，进存档） */
+	int32 NextNestTurn = INDEX_NONE;
+
 	/**
 	 * ⭐⭐ 这一回合的战斗总结算（M7.3）—— ⚠️ **观测层**，不参与判定。
 	 *
@@ -1137,7 +1147,8 @@ public:
 	// ⭐ 同日（d3-b）：`FCity::LastShotTurn`（城每回合出手一次）、`FBattleZone::Cities`（队列里的城）—— 40 → 41。
 	// ⭐ 同日（d3-d）：`FCity::CapturedTurn`（占下那一回合才能摧毁）—— 41 → 42。
 	// ⭐ 2026-09-30（d4-a）：`FPerson::MonsterSpecies` / `MonsterMaxBlood`（中立怪物）—— 42 → 43。
-	static constexpr int32 SaveStateVersion = 43;
+	// ⭐ 同日（d4-d）：中立怪物巢穴 `MonsterNests` / `NextNestTurn` —— 43 → 44。
+	static constexpr int32 SaveStateVersion = 44;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

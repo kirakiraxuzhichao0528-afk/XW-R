@@ -1,0 +1,164 @@
+{
+ "Name": "d4d-1 巢穴：巢母守巢不动、斥候看见城回巢报信、巢穴转入袭击并按间隔放怪；杀巢母清巢（双倍掉落 + 50 金币），已放出的怪留着；按规则刷的巢穴都在看不见的格、离城 ≥ 7；巢穴存档读回",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "民",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 30,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    25,
+    20
+   ],
+   "Divinity": 90,
+   "Attr": {
+    "力量": 30,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Nest",
+   "Tile": [
+    12,
+    10
+   ],
+   "Mother": "母",
+   "Scout": "探"
+  },
+  {
+   "Check": "Nest",
+   "Count": 1
+  },
+  {
+   "Check": "Nest",
+   "Index": 0,
+   "Raiding": false,
+   "Members": 1,
+   "Habitat": "各处"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Nest",
+   "Index": 0,
+   "Raiding": true,
+   "Target": "甲城",
+   "Members": 1
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Nest",
+   "Index": 0,
+   "Raiding": true,
+   "Target": "甲城"
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 6
+  },
+  {
+   "Check": "Nest",
+   "Index": 0,
+   "Members": 2
+  },
+  {
+   "Check": "OnMap",
+   "Who": "母"
+  },
+  {
+   "Check": "Near",
+   "Who": "母",
+   "Of": [
+    12,
+    10
+   ],
+   "Distance": 0
+  },
+  {
+   "Do": "Hurt",
+   "Who": "母",
+   "Amount": 179.5
+  },
+  {
+   "Do": "Place",
+   "Who": "甲",
+   "Tile": [
+    12,
+    11
+   ]
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "母"
+  },
+  {
+   "Check": "Dead",
+   "Who": "母"
+  },
+  {
+   "Check": "Nest",
+   "Count": 0
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "金币",
+   "Gain": 50
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Class": "奇珍",
+   "Is": 4
+  },
+  {
+   "Check": "Dead",
+   "Who": "探",
+   "Is": false
+  },
+  {
+   "Do": "SeedNests",
+   "Count": 2
+  },
+  {
+   "Check": "Nest",
+   "Count": 2
+  },
+  {
+   "Check": "NestsHidden"
+  }
+ ]
+}

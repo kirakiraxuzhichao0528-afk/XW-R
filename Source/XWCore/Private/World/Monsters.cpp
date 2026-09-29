@@ -13,6 +13,8 @@
 #include "Entity/CivilizationTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
+#include "Entity/DistrictRegistry.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 
@@ -275,6 +277,22 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	const FPerson* By = World.GetEntities().FindPerson(Killer);
 	FCivilization* Civ = By && !By->bRogue ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
 	const FMonsterDropDef* Drop = Def ? FindDrop(Def->Tier) : nullptr;
+
+	// 巢母死了 = 清巢（d4-d）：巢穴消失，已放出的怪变成自由的；击杀者文明拿双倍掉落 + 金币
+	int32 DropMultiplier = 1;
+	for (int32 N = World.MonsterNests.Num() - 1; N >= 0; --N)
+	{
+		if (World.MonsterNests[N].Mother != MonsterHandle) { continue; }
+		Note += FString::Printf(TEXT("｜第 %d 格的巢穴清掉了"), World.MonsterNests[N].Tile);
+		World.MonsterNests.RemoveAt(N);
+		if (Civ)
+		{
+			DropMultiplier = FMath::Max(1, World.MonsterParams.ClearDropMultiplier);
+			Civ->Treasury.Values[(int32)EYieldType::Gold] += World.MonsterParams.ClearGold;
+			Note += FString::Printf(TEXT("｜「%s」拿到 %.0f 金币"), *Civ->Name, World.MonsterParams.ClearGold);
+		}
+	}
+
 	if (Civ && Drop)
 	{
 		FRandomStream& Stream = World.GetSimulationStream();   // ⚠️ 世界随机流 —— 确定性
@@ -284,7 +302,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		{
 			TArray<FName> Lux;
 			GetLuxuriesOf(Def->LuxurySet, Lux);
-			for (int32 I = 0; I < Drop->LuxuryCount && Lux.Num() > 0; ++I) { Add(Lux[Stream.RandRange(0, Lux.Num() - 1)]); }
+			for (int32 I = 0; I < Drop->LuxuryCount * DropMultiplier && Lux.Num() > 0; ++I) { Add(Lux[Stream.RandRange(0, Lux.Num() - 1)]); }
 		}
 		if (Drop->StrategicCount > 0 && Stream.FRand() < Drop->StrategicChance)
 		{
@@ -293,7 +311,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 			{
 				if (R.Class == EResourceClass::Strategic && XWResources::IsVisibleTo(R, &Civ->Progress)) { Seen.Add(R.Name); }
 			}
-			for (int32 I = 0; I < Drop->StrategicCount && Seen.Num() > 0; ++I) { Add(Seen[Stream.RandRange(0, Seen.Num() - 1)]); }
+			for (int32 I = 0; I < Drop->StrategicCount * DropMultiplier && Seen.Num() > 0; ++I) { Add(Seen[Stream.RandRange(0, Seen.Num() - 1)]); }
 		}
 		FString Items;
 		for (const TPair<FName, int32>& G : Got)
@@ -409,10 +427,80 @@ bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
 	return true;
 }
 
+namespace
+{
+	/** 斥候（d4-d）：不打人。看见城就回巢；回到巢穴旁边就报信（巢穴转入袭击，自己变成袭击者）；否则在巢穴附近随机游荡 */
+	bool ScoutAct(FXWWorld& World, FPersonHandle Self, int32 NestIndex)
+	{
+		const FMonsterParams& Params = World.MonsterParams;
+		const FHexGrid& Grid = World.GetGrid();
+		auto Here = [&World, Self]() { return World.GetEntities().FindPerson(Self)->TileIndex; };
+		auto Report = [&World, Self](int32 N)
+		{
+			FMonsterNest& Nest = World.MonsterNests[N];
+			Nest.bRaiding = true;
+			Nest.Target = Nest.SeenCity;
+			Nest.bScoutReturning = false;
+			Nest.Scout = FPersonHandle();
+			Nest.Raiders.Add(Self);
+			Nest.LastSpawnTurn = World.GetCurrentTurn();   // 从报信这一回合起算放怪间隔
+			const FCity* City = World.GetCities().Find(Nest.Target);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的巢穴：斥候报信，转入袭击「%s」"), Nest.Tile, City ? *City->Name : TEXT("?"));
+		};
+
+		FMonsterNest& Nest = World.MonsterNests[NestIndex];
+		if (!Nest.bScoutReturning)
+		{
+			// 看见城了吗（最近的，格号小的优先）
+			TArray<FCityHandle> All;
+			World.GetCities().GetAllCities(All);
+			int32 BestDist = MAX_int32;
+			for (FCityHandle H : All)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (!City) { continue; }
+				const int32 D = Grid.GetDistance(Here(), City->CenterTile);
+				if (D <= Params.ScoutSight && D < BestDist) { BestDist = D; Nest.SeenCity = H; }
+			}
+			if (BestDist != MAX_int32) { Nest.bScoutReturning = true; }
+		}
+
+		if (World.MonsterNests[NestIndex].bScoutReturning)
+		{
+			const int32 NestTile = World.MonsterNests[NestIndex].Tile;
+			if (Grid.GetDistance(Here(), NestTile) <= 1) { Report(NestIndex); return true; }
+			WalkToward(World, Self, { NestTile }, /*bAdjacent*/ true);
+			if (Grid.GetDistance(Here(), World.MonsterNests[NestIndex].Tile) <= 1) { Report(NestIndex); }
+			return true;
+		}
+
+		// 游荡：巢穴 ScoutWanderRadius 格内随机挑一格能站的空地走过去
+		TArray<int32> Disk, Spots;
+		Grid.GetSpiral(World.MonsterNests[NestIndex].Tile, FMath::Max(1, Params.ScoutWanderRadius), Disk);
+		const FMovementCostParams Move = World.GetMovementParamsFor(Self);
+		for (int32 T : Disk)
+		{
+			if (T != Here() && !World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, Move) && World.CanStandAt(Self, T)) { Spots.Add(T); }
+		}
+		if (Spots.Num() == 0) { return false; }
+		const int32 Goal = Spots[World.GetSimulationStream().RandRange(0, Spots.Num() - 1)];
+		return WalkToward(World, Self, { Goal }, /*bAdjacent*/ false);
+	}
+}
+
 bool Act(FXWWorld& World, FPersonHandle Self)
 {
 	const FPerson* Me = World.GetEntities().FindPerson(Self);
 	if (!Me || !Me->IsMonster() || !Me->IsOnMap() || !Me->IsStanding()) { return false; }
+
+	// 巢穴里的角色（d4-d）：巢母不动、只打射程内；斥候不打人
+	const int32 NestIndex = FindNestOf(World, Self);
+	if (NestIndex != INDEX_NONE)
+	{
+		const FMonsterNest& Nest = World.MonsterNests[NestIndex];
+		if (Nest.Mother == Self) { return TryAttack(World, Self); }
+		if (Nest.Scout == Self) { return ScoutAct(World, Self, NestIndex); }
+	}
 
 	// ① 射程内有目标就打
 	if (TryAttack(World, Self)) { return true; }
@@ -448,7 +536,187 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 		Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self);
 		return true;
 	}
+
+	// ④ 袭击者（d4-d）：朝目标城走
+	const int32 RaidNest = FindNestOf(World, Self);
+	if (RaidNest != INDEX_NONE && World.MonsterNests[RaidNest].bRaiding)
+	{
+		if (const FCity* City = World.GetCities().Find(World.MonsterNests[RaidNest].Target))
+		{
+			return WalkToward(World, Self, { City->CenterTile }, /*bAdjacent*/ true);
+		}
+	}
 	return false;
+}
+
+// ---------------------------------------------------------------------------
+// 巢穴（d4-d）
+// ---------------------------------------------------------------------------
+
+EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile)
+{
+	const FTile& T = World.GetMap().GetTile(Tile);
+	if (T.Feature == EFeatureType::Forest || T.Feature == EFeatureType::Rainforest || T.Feature == EFeatureType::Marsh) { return EMonsterHabitat::Woods; }
+	if (T.Elevation == EElevationType::Hills) { return EMonsterHabitat::Hills; }
+	if (T.Terrain == ETerrainType::Plains || T.Terrain == ETerrainType::Grassland)
+	{
+		const FResourceId Horses = XWResources::FindId(TEXT("Horses"));
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Tile, FMath::Max(0, World.MonsterParams.HorseRadius), Disk);
+		for (int32 D : Disk) { if (Horses.IsValid() && World.GetMap().GetTile(D).Resource == Horses) { return EMonsterHabitat::Plains; } }
+	}
+	return EMonsterHabitat::Anywhere;
+}
+
+FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout)
+{
+	const FMonsterParams& P = World.MonsterParams;
+	FRandomStream& Stream = World.GetSimulationStream();
+	int32 Tier = 1;
+	if (!bScout)
+	{
+		const float W1 = FMath::Max(0.0f, P.Tier1Weight), W2 = FMath::Max(0.0f, P.Tier2Weight), W3 = FMath::Max(0.0f, P.Tier3Weight);
+		const float Roll = Stream.FRand() * FMath::Max(W1 + W2 + W3, KINDA_SMALL_NUMBER);
+		Tier = Roll < W1 ? 1 : (Roll < W1 + W2 ? 2 : 3);
+	}
+	for (; Tier >= 1; --Tier)
+	{
+		TArray<FName> Pool;
+		for (const FMonsterDef& D : GetAll())
+		{
+			if (D.Tier == Tier && D.Id != P.MotherSpecies && (D.Habitat == Habitat || D.Habitat == EMonsterHabitat::Anywhere)) { Pool.Add(D.Id); }
+		}
+		if (Pool.Num() > 0) { return Pool[Stream.RandRange(0, Pool.Num() - 1)]; }
+	}
+	return NAME_None;
+}
+
+int32 FindNestOf(const FXWWorld& World, FPersonHandle Monster)
+{
+	for (int32 N = 0; N < World.MonsterNests.Num(); ++N)
+	{
+		const FMonsterNest& Nest = World.MonsterNests[N];
+		if (Nest.Mother == Monster || Nest.Scout == Monster || Nest.Raiders.Contains(Monster)) { return N; }
+	}
+	return INDEX_NONE;
+}
+
+namespace
+{
+	/** 在巢穴旁边一格放一只（能站的空地，格号序里用模拟流挑） */
+	FPersonHandle SpawnNear(FXWWorld& World, int32 NestTile, FName Species)
+	{
+		if (Species.IsNone()) { return FPersonHandle(); }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(NestTile, Around);
+		Around.Sort();
+		TArray<int32> Free;
+		for (int32 T : Around)
+		{
+			if (!World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) && World.GetOccupancy().GetPeopleAt(T).Num() == 0) { Free.Add(T); }
+		}
+		if (Free.Num() == 0) { return FPersonHandle(); }
+		return Spawn(World, Species, Free[World.GetSimulationStream().RandRange(0, Free.Num() - 1)]);
+	}
+}
+
+int32 CreateNest(FXWWorld& World, int32 Tile)
+{
+	FMonsterNest Nest;
+	Nest.Tile = Tile;
+	Nest.Habitat = GetHabitatAt(World, Tile);
+	Nest.Mother = Spawn(World, World.MonsterParams.MotherSpecies, Tile);
+	if (!Nest.Mother.IsSet()) { return INDEX_NONE; }
+	Nest.Scout = SpawnNear(World, Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ true));
+	Nest.LastSpawnTurn = World.GetCurrentTurn();
+	UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格出现巢穴（%s）"), Tile, GetMonsterHabitatName(Nest.Habitat));
+	return World.MonsterNests.Add(MoveTemp(Nest));
+}
+
+int32 SpawnNests(FXWWorld& World, int32 Count)
+{
+	const FMonsterParams& P = World.MonsterParams;
+	const FHexGrid& Grid = World.GetGrid();
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+
+	int32 Made = 0;
+	for (int32 I = 0; I < Count; ++I)
+	{
+		TArray<int32> Candidates;
+		for (int32 T = 0; T < World.GetMap().GetTileCount(); ++T)
+		{
+			const FTile& Tile = World.GetMap().GetTile(T);
+			if (Tile.IsWater() || Tile.Landmark.IsValid() || World.IsCityCenter(T) || World.GetDistricts().HasDistrictAt(T)) { continue; }
+			if (!XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) || World.GetOccupancy().GetPeopleAt(T).Num() > 0) { continue; }
+			bool bOk = true;
+			for (FCivilizationHandle Civ : Civs)
+			{
+				const FCivilizationKnowledge* K = World.GetKnowledge(Civ);
+				if (K && K->IsVisible(T)) { bOk = false; break; }
+			}
+			for (int32 C = 0; bOk && C < Cities.Num(); ++C)
+			{
+				const FCity* City = World.GetCities().Find(Cities[C]);
+				if (City && Grid.GetDistance(T, City->CenterTile) < P.NestMinCityDistance) { bOk = false; }
+			}
+			for (int32 N = 0; bOk && N < World.MonsterNests.Num(); ++N)
+			{
+				if (Grid.GetDistance(T, World.MonsterNests[N].Tile) < P.NestMinSpacing) { bOk = false; }
+			}
+			if (bOk) { Candidates.Add(T); }
+		}
+		if (Candidates.Num() == 0) { break; }
+		const int32 Tile = Candidates[World.GetSimulationStream().RandRange(0, Candidates.Num() - 1)];
+		if (CreateNest(World, Tile) != INDEX_NONE) { ++Made; }
+	}
+	return Made;
+}
+
+void TickNests(FXWWorld& World)
+{
+	const FMonsterParams& P = World.MonsterParams;
+	const int32 Turn = World.GetCurrentTurn();
+
+	// ① 清掉死了的成员；目标城没了就回到侦察
+	for (FMonsterNest& Nest : World.MonsterNests)
+	{
+		if (!World.GetEntities().FindPerson(Nest.Scout)) { Nest.Scout = FPersonHandle(); Nest.bScoutReturning = false; }
+		Nest.Raiders.RemoveAll([&World](FPersonHandle H) { return !World.GetEntities().FindPerson(H); });
+		if (Nest.bRaiding && !World.GetCities().Find(Nest.Target)) { Nest.bRaiding = false; Nest.Target = FCityHandle(); }
+	}
+
+	// ② 刷巢穴：第一次进来放开局那批，之后每 NestInterval 回合补一个
+	if (World.NextNestTurn == INDEX_NONE)
+	{
+		SpawnNests(World, FMath::Min(P.InitialNests, P.MaxNests));
+		World.NextNestTurn = Turn + FMath::Max(1, P.NestInterval);
+	}
+	else if (Turn >= World.NextNestTurn)
+	{
+		if (World.MonsterNests.Num() < P.MaxNests) { SpawnNests(World, 1); }
+		World.NextNestTurn = Turn + FMath::Max(1, P.NestInterval);
+	}
+
+	// ③ 放怪：侦察中没斥候就补一只；袭击中按间隔放袭击者（在场 ≤ NestMaxMembers，斥候算、巢母不算）
+	for (int32 N = 0; N < World.MonsterNests.Num(); ++N)
+	{
+		FMonsterNest& Nest = World.MonsterNests[N];
+		if (Turn - Nest.LastSpawnTurn < FMath::Max(1, P.RaidSpawnInterval)) { continue; }
+		const int32 Members = Nest.Raiders.Num() + (Nest.Scout.IsSet() ? 1 : 0);
+		if (Members >= P.NestMaxMembers) { continue; }
+		if (!Nest.bRaiding)
+		{
+			if (Nest.Scout.IsSet()) { continue; }
+			const FPersonHandle Scout = SpawnNear(World, Nest.Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ true));
+			if (Scout.IsSet()) { World.MonsterNests[N].Scout = Scout; World.MonsterNests[N].LastSpawnTurn = Turn; }
+			continue;
+		}
+		const FPersonHandle Raider = SpawnNear(World, Nest.Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ false));
+		if (Raider.IsSet()) { World.MonsterNests[N].Raiders.Add(Raider); World.MonsterNests[N].LastSpawnTurn = Turn; }
+	}
 }
 
 int32 ResolveDeaths(FXWWorld& World)

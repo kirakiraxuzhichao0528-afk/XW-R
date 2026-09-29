@@ -21,6 +21,7 @@
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
 #include "World/Monsters.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/YieldTypes.h"
 #include "World/ImprovementTypes.h"
 #include "Entity/CivilizationTypes.h"
@@ -130,6 +131,7 @@ namespace XWScenario
 		Generator.Generate(Params, Context);
 		Run.World.InitializeFromGeneration(Context, MaxPerCiv);
 		Run.World.StartGame();
+		Run.World.NextNestTurn = MAX_int32;   // 场景里巢穴不自动刷（要巢穴用 Nest / SeedNests；d4-d）
 
 		// 铺平：整张图草原平地、第 1 层、没有坡、地貌、神迹、资源
 		FWorldMap& Map = Run.World.GetMapMutable();
@@ -483,6 +485,24 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
+		else if (Do == TEXT("Nest"))
+		{
+			// 在一格直接建巢穴（d4-d）：{"Do":"Nest","Tile":[列,行],"Mother":"母","Scout":"探"}（后两项给巢母、斥候起场景名）
+			const int32 N = XWMonsters::CreateNest(Run.World, TileAt(Run, S, TEXT("Tile")));
+			if (N == INDEX_NONE) { Run.Fail(Index, TEXT("巢穴建不起来")); return; }
+			FString Name;
+			if (S.TryGetStringField(TEXT("Mother"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Mother); }
+			if (S.TryGetStringField(TEXT("Scout"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Scout); }
+		}
+		else if (Do == TEXT("SeedNests"))
+		{
+			// 按规则刷巢穴（看不见的格、离城、离别的巢）：Count；Expect = 应刷出几个（不写 = Count）
+			const int32 Count = (int32)S.GetNumberField(TEXT("Count"));
+			int32 Want = Count;
+			S.TryGetNumberField(TEXT("Expect"), Want);
+			const int32 Got = XWMonsters::SpawnNests(Run.World, Count);
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("刷巢穴：想要 %d 个，实际 %d 个"), Want, Got)); }
+		}
 		else if (Do == TEXT("Pillage"))
 		{
 			// 直接把一格的改良标成已破坏（d4-c2）
@@ -505,6 +525,13 @@ namespace XWScenario
 			for (const TPair<FString, FPersonHandle>& P : Run.People)
 			{
 				if (const FPerson* Person = Run.World.GetEntities().FindPerson(P.Value)) { Run.Marks.Add(P.Key, Person->GetHeldDivinity()); }
+			}
+			// 顺带记下各文明国库（d4-d：Treasury 检查用）
+			for (int32 C = 0; C < Run.CivList.Num(); ++C)
+			{
+				const FCivilization* Civ = Run.World.GetEntities().FindCivilization(Run.CivList[C]);
+				if (!Civ) { continue; }
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Run.Marks.Add(FString::Printf(TEXT("#国库%d%s"), C, GetYieldName((EYieldType)Y)), Civ->GetTreasury((EYieldType)Y)); }
 			}
 		}
 		else if (Do == TEXT("SaveLoad"))
@@ -705,6 +732,66 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Is"), V) && !FMath::IsNearlyEqual(Have, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
 			if (S.TryGetNumberField(TEXT("AtLeast"), V) && Have < V - 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至少 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
 			if (S.TryGetNumberField(TEXT("AtMost"), V) && Have > V + 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至多 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
+		}
+		else if (Check == TEXT("Nest"))
+		{
+			// 巢穴（d4-d）：Count（总数）；或 Index + Raiding / Members（斥候 + 袭击者）/ Target（城名）/ Habitat（林沼 / 原野 / 丘陵 / 各处）
+			double Count = 0.0;
+			if (S.TryGetNumberField(TEXT("Count"), Count) && Run.World.MonsterNests.Num() != (int32)Count) { Run.Fail(Index, FString::Printf(TEXT("巢穴想要 %d 个，实际 %d 个"), (int32)Count, Run.World.MonsterNests.Num())); return; }
+			int32 N = INDEX_NONE;
+			if (!S.TryGetNumberField(TEXT("Index"), N)) { return; }
+			if (!Run.World.MonsterNests.IsValidIndex(N)) { Run.Fail(Index, FString::Printf(TEXT("没有第 %d 个巢穴"), N)); return; }
+			const FMonsterNest& Nest = Run.World.MonsterNests[N];
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Raiding"), bWant) && Nest.bRaiding != bWant) { Run.Fail(Index, FString::Printf(TEXT("巢穴想要%s袭击"), bWant ? TEXT("在") : TEXT("不在"))); }
+			int32 Members = 0;
+			if (S.TryGetNumberField(TEXT("Members"), Members) && Nest.Raiders.Num() + (Nest.Scout.IsSet() ? 1 : 0) != Members)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("巢穴成员想要 %d，实际 %d"), Members, Nest.Raiders.Num() + (Nest.Scout.IsSet() ? 1 : 0)));
+			}
+			FString Text;
+			if (S.TryGetStringField(TEXT("Target"), Text))
+			{
+				const FCityHandle* City = Run.Cities.Find(Text);
+				if (!City || Nest.Target != *City) { Run.Fail(Index, TEXT("巢穴的目标城不是 ") + Text); }
+			}
+			if (S.TryGetStringField(TEXT("Habitat"), Text) && Text != GetMonsterHabitatName(Nest.Habitat)) { Run.Fail(Index, FString::Printf(TEXT("巢穴地形想要 %s，实际 %s"), *Text, GetMonsterHabitatName(Nest.Habitat))); }
+		}
+		else if (Check == TEXT("NestsHidden"))
+		{
+			// 每个巢穴都在所有文明看不见的格、离任何城 ≥ NestMinCityDistance
+			TArray<FCivilizationHandle> Civs;
+			Run.World.GetEntities().GetAllCivilizations(Civs);
+			TArray<FCityHandle> Cities;
+			Run.World.GetCities().GetAllCities(Cities);
+			for (const FMonsterNest& Nest : Run.World.MonsterNests)
+			{
+				for (FCivilizationHandle Civ : Civs)
+				{
+					const FCivilizationKnowledge* K = Run.World.GetKnowledge(Civ);
+					if (K && K->IsVisible(Nest.Tile)) { Run.Fail(Index, FString::Printf(TEXT("第 %d 格的巢穴有文明看得见"), Nest.Tile)); }
+				}
+				for (FCityHandle H : Cities)
+				{
+					const FCity* City = Run.World.GetCities().Find(H);
+					if (City && Run.World.GetGrid().GetDistance(City->CenterTile, Nest.Tile) < Run.World.MonsterParams.NestMinCityDistance) { Run.Fail(Index, FString::Printf(TEXT("第 %d 格的巢穴离城太近"), Nest.Tile)); }
+				}
+			}
+		}
+		else if (Check == TEXT("Treasury"))
+		{
+			// 文明国库（d4-d）：Civ、Yield（金币…）、Gain（比 Mark 时多了多少）
+			int32 CivIndex = 0;
+			S.TryGetNumberField(TEXT("Civ"), CivIndex);
+			const FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			const FString Name = S.GetStringField(TEXT("Yield"));
+			EYieldType Yield = EYieldType::Num;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Treasury 的 Civ 或 Yield 写错了")); return; }
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#国库%d%s"), CivIndex, *Name));
+			const float Gain = Civ->GetTreasury(Yield) - (Marked ? *Marked : 0.0f);
+			const float Want = (float)S.GetNumberField(TEXT("Gain"));
+			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 比记下时想要多 %.2f，实际多 %.2f"), *Name, Want, Gain)); }
 		}
 		else if (Check == TEXT("Pillaged"))
 		{

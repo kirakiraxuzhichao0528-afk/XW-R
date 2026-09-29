@@ -19,6 +19,7 @@
 #include "World/Crafting.h"
 #include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
+#include "World/Monsters.h"
 #include "World/ProjectTypes.h"
 #include "World/Serenity.h"
 #include "World/SkillResearch.h"
@@ -290,6 +291,26 @@ namespace
 		V.Field(TEXT("LeftHandEmptyChance"), P.LeftHandEmptyChance);
 	}
 
+	void Visit(FMonsterParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("InitialNests"), P.InitialNests);
+		V.Field(TEXT("NestInterval"), P.NestInterval);
+		V.Field(TEXT("MaxNests"), P.MaxNests);
+		V.Field(TEXT("NestMinCityDistance"), P.NestMinCityDistance);
+		V.Field(TEXT("NestMinSpacing"), P.NestMinSpacing);
+		V.Field(TEXT("NestMaxMembers"), P.NestMaxMembers);
+		V.Field(TEXT("RaidSpawnInterval"), P.RaidSpawnInterval);
+		V.Field(TEXT("ClearGold"), P.ClearGold);
+		V.Field(TEXT("ClearDropMultiplier"), P.ClearDropMultiplier);
+		V.Field(TEXT("ScoutSight"), P.ScoutSight);
+		V.Field(TEXT("ScoutWanderRadius"), P.ScoutWanderRadius);
+		V.Field(TEXT("HorseRadius"), P.HorseRadius);
+		V.Field(TEXT("Tier1Weight"), P.Tier1Weight);
+		V.Field(TEXT("Tier2Weight"), P.Tier2Weight);
+		V.Field(TEXT("Tier3Weight"), P.Tier3Weight);
+		V.Field(TEXT("MotherSpecies"), P.MotherSpecies);
+	}
+
 	template <typename T>
 	T& Slot()
 	{
@@ -341,6 +362,7 @@ namespace
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
 			MakeEntry<FCraftingParams>(TEXT("Crafting")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
+			MakeEntry<FMonsterParams>(TEXT("Monster")),
 		};
 		return List;
 	}
@@ -515,3 +537,4 @@ XW_DEFINE_PARAMS(FSkillSlotParams)
 XW_DEFINE_PARAMS(FEquipmentParams)
 XW_DEFINE_PARAMS(FCraftingParams)
 XW_DEFINE_PARAMS(FAppearanceParams)
+XW_DEFINE_PARAMS(FMonsterParams)

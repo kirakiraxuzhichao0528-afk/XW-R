@@ -154,3 +154,19 @@ Crafting,OvertierFailPerPiece,0.125,越级打造：每用一件高出保底一�
 Crafting,OvertierBonusPerPiece,0.125,越级打造成功：每件越级安抚物让全部加值多乘多少（12.5%；满额必须低于上一档品级倍率，开局检查）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）
+Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 civilopedia 没写，占位）
+Monster,NestInterval,10,之后每几回合补一个巢穴
+Monster,MaxNests,8,全图最多几个巢穴
+Monster,NestMinCityDistance,7,巢穴离任何城至少几格
+Monster,NestMinSpacing,5,两个巢穴之间至少几格
+Monster,NestMaxMembers,4,每个巢穴在场的怪最多几只（斥候算、巢母不算）
+Monster,RaidSpawnInterval,5,转入袭击后每几回合放一只；斥候死了也按这个间隔补
+Monster,ClearGold,50,杀巢母清巢给击杀者文明多少金币
+Monster,ClearDropMultiplier,2,清巢时巢母的掉落乘几
+Monster,ScoutSight,3,斥候几格内看见城就回巢报信
+Monster,ScoutWanderRadius,8,斥候在巢穴几格内随机游荡
+Monster,HorseRadius,3,原野巢：平原 / 草原且几格内有马
+Monster,Tier1Weight,60,刷怪掷档：一档权重
+Monster,Tier2Weight,30,刷怪掷档：二档权重
+Monster,Tier3Weight,10,刷怪掷档：三档权重
+Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）

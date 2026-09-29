@@ -55,6 +55,79 @@ struct FMonsterDef
 	EMonsterHabitat Habitat = EMonsterHabitat::Anywhere;
 };
 
+/**
+ * 巢穴参数（ER-6-11d d4-d，`Params.csv` 的 Monster 段，全是占位）。照文明6 蛮族哨站：
+ * civilopedia 写明的是「只刷在所有文明都看不见的格、先放斥候、斥候发现文明回去报信后放袭击部队、清掉给金币」，
+ * 间隔、上限、金币数额词条没写。
+ */
+struct FMonsterParams
+{
+	/** 开局放几个巢穴 */
+	int32 InitialNests;
+	/** 之后每几回合补一个 */
+	int32 NestInterval;
+	/** 全图最多几个 */
+	int32 MaxNests;
+	/** 离任何城至少几格 */
+	int32 NestMinCityDistance;
+	/** 两个巢穴之间至少几格 */
+	int32 NestMinSpacing;
+	/** 每个巢穴在场的怪最多几只（斥候算、巢母不算） */
+	int32 NestMaxMembers;
+	/** 转入袭击后每几回合放一只；斥候死了也按这个间隔补 */
+	int32 RaidSpawnInterval;
+	/** 清巢给击杀者文明多少金币 */
+	float ClearGold;
+	/** 清巢时巢母的掉落乘几 */
+	int32 ClearDropMultiplier;
+	/** 斥候几格内看见城就回巢 */
+	int32 ScoutSight;
+	/** 斥候在巢穴几格内游荡 */
+	int32 ScoutWanderRadius;
+	/** 「附近有马」= 几格内有马资源（原野巢） */
+	int32 HorseRadius;
+	/** 刷怪掷档：一 / 二 / 三档的权重 */
+	float Tier1Weight;
+	float Tier2Weight;
+	float Tier3Weight;
+	/** 巢母的物种 Id */
+	FName MotherSpecies;
+};
+
+/** 一个巢穴（d4-d，进存档） */
+struct FMonsterNest
+{
+	int32 Tile = INDEX_NONE;
+	EMonsterHabitat Habitat = EMonsterHabitat::Anywhere;
+
+	/** 斥候报过信了：转入袭击 */
+	bool bRaiding = false;
+
+	/** 袭击的目标城（斥候看见的那座） */
+	FCityHandle Target;
+
+	/** 斥候看见了城、正在回巢 */
+	bool bScoutReturning = false;
+	FCityHandle SeenCity;
+
+	FPersonHandle Mother;
+	FPersonHandle Scout;
+	TArray<FPersonHandle> Raiders;
+
+	/** 上一次放怪（斥候或袭击者）的回合 */
+	int32 LastSpawnTurn = INDEX_NONE;
+
+	friend FArchive& operator<<(FArchive& Ar, FMonsterNest& N)
+	{
+		Ar << N.Tile;
+		uint8 HabitatRaw = (uint8)N.Habitat;
+		Ar << HabitatRaw;
+		if (Ar.IsLoading()) { N.Habitat = (EMonsterHabitat)HabitatRaw; }
+		Ar << N.bRaiding << N.Target << N.bScoutReturning << N.SeenCity << N.Mother << N.Scout << N.Raiders << N.LastSpawnTurn;
+		return Ar;
+	}
+};
+
 /** 按档掉落（`MonsterDrops.csv` 一行） */
 struct FMonsterDropDef
 {
@@ -107,6 +180,26 @@ namespace XWMonsters
 
 	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复）。没有改良或已破坏返回 false */
 	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
+
+	// --- 巢穴（d4-d）---
+
+	/** 这一格的出没地形：森林 / 雨林 / 沼泽 → 林沼；丘陵 → 丘陵；平原 / 草原且 `HorseRadius` 格内有马 → 原野；其余 → 各处 */
+	XWCORE_API EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile);
+
+	/** 按巢穴的出没地形掷一种怪（掷档 → 这档里能刷的随机一种；这档没有就降一档）；bScout = 只要一档 */
+	XWCORE_API FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout);
+
+	/** 在一格直接建巢穴（不查看不看得见、离城多远）：巢母站上去、旁边放一只斥候。失败返回 INDEX_NONE，成功返回巢穴下标 */
+	XWCORE_API int32 CreateNest(FXWWorld& World, int32 Tile);
+
+	/** 按规则刷 Count 个巢穴：所有文明都看不见的陆地格、离城 ≥ `NestMinCityDistance`、离别的巢 ≥ `NestMinSpacing`。@return 刷了几个 */
+	XWCORE_API int32 SpawnNests(FXWWorld& World, int32 Count);
+
+	/** 这只怪属于哪个巢穴（下标）；不属于返回 INDEX_NONE */
+	XWCORE_API int32 FindNestOf(const FXWWorld& World, FPersonHandle Monster);
+
+	/** 每回合（结算里）：清掉死了的成员、开局 / 定期刷巢穴、补斥候、袭击中的巢穴按间隔放怪 */
+	XWCORE_API void TickNests(FXWWorld& World);
 
 	/** 处理挨打时记下的死亡（已经不空血的跳过）；再扫一遍没记下却已经打空的怪物（没有击杀者，不掉）。@return 死了几只 */
 	XWCORE_API int32 ResolveDeaths(FXWWorld& World);

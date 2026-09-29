@@ -59,6 +59,7 @@ FXWWorld::FXWWorld()
 	SpecialistParams = XWParams::Get<FSpecialistParams>();
 	CivBirthParams = XWParams::Get<FCivBirthParams>();
 	CombatParams = XWParams::Get<FCombatParams>();
+	MonsterParams = XWParams::Get<FMonsterParams>();
 
 	BindTurnHooks();
 }
@@ -82,6 +83,8 @@ void FXWWorld::Reset()
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
 	BattleZones.Reset();
 	bAdvancingBattleZones = false;
+	MonsterNests.Reset();
+	NextNestTurn = INDEX_NONE;
 	Effects.Reset();
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
 	Items.Reset();
@@ -2227,6 +2230,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWCombat::TickPeriodic(*this);   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
+	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：
