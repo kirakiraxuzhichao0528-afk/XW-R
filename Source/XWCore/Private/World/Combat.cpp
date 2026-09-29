@@ -12,6 +12,7 @@
 #include "Entity/GodRegistry.h"
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
+#include "World/BattleZones.h"
 #include "World/Items.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
@@ -216,6 +217,7 @@ namespace
 		if (!Actor) { return EFallenActionResult::NoActor; }
 		if (!Actor->IsOnMap()) { return EFallenActionResult::NotOnMap; }
 		if (!Actor->IsStanding()) { return EFallenActionResult::ActorDown; }
+		if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EFallenActionResult::NotYourTurn; }
 		if (Actor->AttacksLeft <= 0) { return EFallenActionResult::NoAttacksLeft; }
 		const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
 		if (!Fallen) { return EFallenActionResult::NoFallen; }
@@ -250,6 +252,7 @@ const TCHAR* GetFallenActionResultName(EFallenActionResult Result)
 	case EFallenActionResult::NotFriendly:   return TEXT("只能救同一边的人");
 	case EFallenActionResult::NoCity:        return TEXT("没有能送回的城（没文明，信的神也没文明）");
 	case EFallenActionResult::NotEnoughAppeasement: return TEXT("首都库里够格的安抚物不够");
+	case EFallenActionResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
 	default:                                 return TEXT("未知原因");
 	}
 }
@@ -266,6 +269,7 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	SpendAction(World, ExecutionerHandle);
 	Execute(World, FallenHandle, ExecutionerHandle);   // 走 KillPerson：理性回犹格、装备掉原地、特质归处决者
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」处决了「%s」"), *MeName, *FallenName);
+	XWBattle::AdvanceAll(World);
 	return EFallenActionResult::Ok;
 }
 
@@ -351,6 +355,7 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」把倒下的「%s」救回「%s」%s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name,
 		bRogue ? *FString::Printf(TEXT("（失控者，花了 %d 件安抚物）"), Pay.Num()) : TEXT(""));
 	if (OutCity) { *OutCity = Nearest; }
+	XWBattle::AdvanceAll(World);
 	return EFallenActionResult::Ok;
 }
 
@@ -516,6 +521,7 @@ const TCHAR* GetAttackResultName(EAttackResult Result)
 	case EAttackResult::NotHostile:    return TEXT("是友方");
 	case EAttackResult::OutOfRange:    return TEXT("超出射程");
 	case EAttackResult::CliffBlocked:  return TEXT("近战打不到断崖上下（高度差两层以上）");
+	case EAttackResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
 	default:                           return TEXT("未知原因");
 	}
 }
@@ -527,6 +533,7 @@ EAttackResult Attack(FXWWorld& World, FPersonHandle AttackerHandle, int32 Target
 	if (!Attacker) { return EAttackResult::NoAttacker; }
 	if (!Attacker->IsOnMap()) { return EAttackResult::NotOnMap; }
 	if (!Attacker->IsStanding()) { return EAttackResult::Incapacitated; }
+	if (!XWBattle::IsTurnOf(World, AttackerHandle)) { return EAttackResult::NotYourTurn; }   // 交战中的人要轮到自己（d2-a）
 	if (Attacker->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
 	if (!World.GetGrid().IsValidIndex(TargetTile)) { return EAttackResult::NoTarget; }
 
@@ -572,6 +579,7 @@ EAttackResult Attack(FXWWorld& World, FPersonHandle AttackerHandle, int32 Target
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s"), *Me->Name, *Victim->Name, Distance, Damage,
 		bDowned ? TEXT("，打倒了") : TEXT(""));
 	if (OutReport) { OutReport->Target = TargetHandle; OutReport->Damage = Damage; OutReport->bDowned = bDowned; }
+	XWBattle::OnEngaged(World, AttackerHandle, TargetHandle);   // 进出手队列、往下推（d2-a）
 	return EAttackResult::Ok;
 }
 
@@ -682,17 +690,6 @@ bool RogueAct(FXWWorld& World, FPersonHandle RogueHandle)
 	return false;
 }
 
-void TickRogues(FXWWorld& World)
-{
-	// 先收齐名单再动手 —— 边遍历边打会让结果取决于槽位
-	TArray<FPersonHandle> Rogues;
-	World.GetEntities().ForEachPerson([&Rogues](FPersonHandle Handle, const FPerson& Person)
-	{
-		if (Person.bRogue && Person.IsOnMap() && Person.IsStanding()) { Rogues.Add(Handle); }
-	});
-	for (FPersonHandle Handle : Rogues) { RogueAct(World, Handle); }   // 这一轮里被打倒的在 RogueAct 里跳过
-}
-
 void TickCombat(FXWWorld& World)
 {
 	World.LastCombatReport.Reset();
@@ -700,7 +697,7 @@ void TickCombat(FXWWorld& World)
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
 	// ⚠️ 没有开战决策（H-53）
-	TickRogues(World);       // 失控者就近打 / 追（ER-6-11d d1-g）
+	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
 }

@@ -121,6 +121,7 @@ enum class EAttackResult : uint8
 	NotHostile,        // 是友方
 	OutOfRange,        // 超出射程（地图格距）
 	CliffBlocked,      // 近战（射程 1）打不到断崖上下（高度差 ≥ 2 层）
+	NotYourTurn,       // 交战中，出手队列还没轮到他（d2-a）
 
 	Num
 };
@@ -147,6 +148,7 @@ enum class EFallenActionResult : uint8
 	NotFriendly,     // 救助只能救同一边的
 	NoCity,          // 没有能送回的城（没文明、信的神也没文明）
 	NotEnoughAppeasement,   // 救失控者：救助者首都库里够格的安抚物不够
+	NotYourTurn,     // 交战中，出手队列还没轮到他（d2-a）
 
 	Num
 };
@@ -223,9 +225,6 @@ namespace XWCombat
 	 * @return 打了或走了
 	 */
 	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);
-
-	/** 每回合：地图上站着的失控者按注册表序各动一次 */
-	XWCORE_API void TickRogues(FXWWorld& World);
 
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------
 

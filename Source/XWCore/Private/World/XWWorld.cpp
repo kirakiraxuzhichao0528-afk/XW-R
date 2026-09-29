@@ -78,6 +78,8 @@ void FXWWorld::Reset()
 	YogBarrier.Reset();   // ⭐ 屏障重新立起来（M6.6-R）
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
+	BattleZones.Reset();
+	bAdvancingBattleZones = false;
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
 	Items.Reset();
 	TurnManager.Reset();
@@ -2155,6 +2157,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
 
+	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
+	XWBattle::FinishRound(*this);
 	XWCombat::TickCombat(*this);
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 
@@ -2320,6 +2324,10 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 				Person.MovementLeft += 1.0f;
 			}
 		});
+
+	// 重置之后分战斗区域、排出手队列：玩家在「回合开始」之后、结算之前行动（`RunTurns` 停在下一回合的回合开始）；
+	// 队首的失控者与自由的失控者这时就动手（ER-6-11d d2-a）
+	XWBattle::BeginRound(*this);
 
 	// 回合开始统一刷新一次视野。
 	// 移动时也会即时刷新，这里是兜底 —— 地形被改变、有人死亡等

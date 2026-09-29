@@ -11,6 +11,7 @@
 #include "Progress/PolicyContent.h"
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
+#include "World/BattleZones.h"
 #include "World/Combat.h"
 #include "World/Serenity.h"
 #include "World/Governor.h"
@@ -112,6 +113,23 @@ namespace
 		}
 		XW_DEV_LOG(TEXT("⚠️ 找不到人「%s」"), *Arg);
 		return FPersonHandle();
+	}
+
+	/** 交战中还没轮到他：提示现在轮到谁（ER-6-11d d2-a） */
+	bool RequireTurn(const FXWWorld& World, FPersonHandle Who)
+	{
+		if (XWBattle::IsTurnOf(World, Who)) { return true; }
+		const FPerson* Me = World.GetEntities().FindPerson(Who);
+		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, XWBattle::FindZoneOf(World, Who)));
+		if (Now)
+		{
+			XW_DEV_LOG(TEXT("⚠️ 「%s」在交战中，还没轮到他（现在轮到「%s」；XW.Battle.Zones 看队列）"), Me ? *Me->Name : TEXT("?"), *Now->Name);
+		}
+		else
+		{
+			XW_DEV_LOG(TEXT("⚠️ 「%s」在交战中，他所在的区域这一轮已经走完，下一回合再动"), Me ? *Me->Name : TEXT("?"));
+		}
+		return false;
 	}
 
 	/** 中立构筑池的术式：Id（Skill.200097）或中文名（迫近）都认 */
@@ -677,7 +695,7 @@ namespace
 		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Attack <人> <格>")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
-		if (!Who.IsSet()) { return; }
+		if (!Who.IsSet() || !RequireTurn(World, Who)) { return; }
 		FAttackReport Report;
 		const EAttackResult Result = XWCombat::Attack(World, Who, FCString::Atoi(*Args[1]), &Report);
 		const FPerson* Target = World.GetEntities().FindPerson(Report.Target);
@@ -727,7 +745,7 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		const FPersonHandle Fallen = ParsePerson(World, Args, 1);
-		if (!Who.IsSet() || !Fallen.IsSet()) { return; }
+		if (!Who.IsSet() || !Fallen.IsSet() || !RequireTurn(World, Who)) { return; }
 		XW_DEV_LOG(TEXT("「%s」处决「%s」：%s"), *Args[0], *Args[1], XWCombat::GetFallenActionResultName(XWCombat::ExecuteFallen(World, Who, Fallen)));
 		Mode->RefreshViewForDev();
 	}
@@ -739,12 +757,59 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		const FPersonHandle Fallen = ParsePerson(World, Args, 1);
-		if (!Who.IsSet() || !Fallen.IsSet()) { return; }
+		if (!Who.IsSet() || !Fallen.IsSet() || !RequireTurn(World, Who)) { return; }
 		FCityHandle To;
 		const EFallenActionResult Result = XWCombat::RescueFallen(World, Who, Fallen, &To);
 		const FCity* City = World.GetCities().Find(To);
 		XW_DEV_LOG(TEXT("「%s」救「%s」：%s%s"), *Args[0], *Args[1], XWCombat::GetFallenActionResultName(Result),
 			City ? *FString::Printf(TEXT("——送回「%s」"), *City->Name) : TEXT(""));
+		Mode->RefreshViewForDev();
+	}
+
+	// --- XW.Battle.Zones / Pass（ER-6-11d d2-a）--------------------------------------
+
+	void BattleZones(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (World.BattleZones.Num() == 0) { XW_DEV_LOG(TEXT("没有战斗区域（没有交战中的人）")); return; }
+
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
+		{
+			const FBattleZone& Zone = World.BattleZones[Z];
+			const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, Z));
+			XW_DEV_LOG(TEXT("区域 %d｜%d 人｜%s"), Z, Zone.Order.Num(),
+				Now ? *FString::Printf(TEXT("现在轮到「%s」"), *Now->Name) : TEXT("这一轮走完了"));
+			for (int32 I = 0; I < Zone.Order.Num(); ++I)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
+				if (!P) { XW_DEV_LOG(TEXT("  %d. （已不在）"), I + 1); continue; }
+				float Total = 0.0f;
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Total += P->GetEffectiveAttribute((EAttribute)A); }
+				const TCHAR* State = I < Zone.Cursor ? TEXT("已行动") : I == Zone.Cursor ? TEXT("▶ 正轮到") : TEXT("等待");
+				XW_DEV_LOG(TEXT("  %d. #%d %s%s｜第 %d 格｜敏捷 %.1f｜%s｜四维和 %.1f｜神性 %.1f%s｜%s"), I + 1, People.IndexOfByKey(Zone.Order[I]),
+					*P->Name, P->bRogue ? TEXT("（失控）") : TEXT(""), P->TileIndex, P->GetEffectiveAttribute(EAttribute::Agility),
+					GetSequenceRankName(P->Rank), Total, P->GetHeldDivinity(), P->IsIncapacitated() ? TEXT("（倒下）") : TEXT(""), State);
+			}
+		}
+	}
+
+	void BattlePass(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Battle.Pass <人>（正轮到的人空过）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		if (XWBattle::FindZoneOf(World, Who) == INDEX_NONE) { XW_DEV_LOG(TEXT("「%s」不在交战中，不用空过"), *Args[0]); return; }
+		if (!RequireTurn(World, Who)) { return; }
+		XWBattle::Pass(World, Who);
+		const int32 Z = XWBattle::FindZoneOf(World, Who);
+		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, Z));
+		XW_DEV_LOG(TEXT("「%s」空过｜%s"), *Args[0], Now ? *FString::Printf(TEXT("现在轮到「%s」"), *Now->Name) : TEXT("这个区域这一轮走完了"));
 		Mode->RefreshViewForDev();
 	}
 
@@ -900,7 +965,7 @@ namespace
 		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Place <人> <格>（传送，只动城外的人）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
-		if (!Who.IsSet() || !RequireOnMap(World, Who)) { return; }
+		if (!Who.IsSet() || !RequireOnMap(World, Who) || !RequireTurn(World, Who)) { return; }
 
 		const int32 Tile = FCString::Atoi(*Args[1]);
 		const bool bOk = World.PlacePersonAt(Who, Tile);
@@ -914,7 +979,7 @@ namespace
 		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Person.Move <人> <格>（按移动力走，只动城外的人）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
-		if (!Who.IsSet() || !RequireOnMap(World, Who)) { return; }
+		if (!Who.IsSet() || !RequireOnMap(World, Who) || !RequireTurn(World, Who)) { return; }
 
 		const bool bMoved = World.MovePersonTo(Who, FCString::Atoi(*Args[1]));
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
@@ -1193,6 +1258,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "列这个人附近的敌人、能不能打。用法：XW.Attack.Targets <人>", AttackTargets)
 	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "处决同一格上倒下的敌人。用法：XW.Execute <人> <倒下的人>", ExecuteCmd)
 	XW_DEV_COMMAND(GXWDevRescue, "XW.Rescue", "把同一格上倒下的自己人救回最近的城。用法：XW.Rescue <人> <倒下的人>", RescueCmd)
+	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
+	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)

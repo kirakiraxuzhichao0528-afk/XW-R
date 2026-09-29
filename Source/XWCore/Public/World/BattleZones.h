@@ -1,0 +1,69 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * 战斗区域与出手队列（ER-6-11d d2-a，规格 07「战斗区域与出手顺序」）。
+ *
+ * 交战中的单位（发起攻击或受到伤害后 `DisengageTurns` 回合内）按相距 ≤ `Combat.ZoneRadius` 连成区域，
+ * 每个区域排一条出手队列：一个单位动完下一个才动。不在任何区域里的单位随时行动。
+ *
+ * 时序：`RunTurns` 停在下一回合的「回合开始」之后，玩家（命令行）在那里行动，所以
+ *   回合开始  重置移动力与攻击次数 → `BeginRound`：分区域、排队列，推进到第一个要等命令的人；
+ *            不在区域里的失控者自由行动
+ *   玩家行动  按队列逐个行动（自由单位随时）
+ *   回合结算  `FinishRound`：没轮到的人走完（失控者自动行动，其他人空过），清空区域 → 战斗结算、安宁度失控……
+ */
+struct FBattleZone
+{
+	/** 出手队列 */
+	TArray<FPersonHandle> Order;
+
+	/** 现在轮到第几个；等于 `Order.Num()` 表示走完了 */
+	int32 Cursor = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FBattleZone& Z)
+	{
+		Ar << Z.Order << Z.Cursor;
+		return Ar;
+	}
+};
+
+namespace XWBattle
+{
+	/** 这个人这回合已经行动过（出过手或空过）：攻击次数不满 */
+	XWCORE_API bool HasActed(const FXWWorld& World, FPersonHandle Person);
+
+	/** 他在哪个区域的队列里；不在返回 INDEX_NONE */
+	XWCORE_API int32 FindZoneOf(const FXWWorld& World, FPersonHandle Person);
+
+	/** 这个区域现在轮到谁；走完了返回空句柄 */
+	XWCORE_API FPersonHandle GetCurrentActor(const FXWWorld& World, int32 Zone);
+
+	/** 他现在能不能行动：不在任何区域里，或正轮到他 */
+	XWCORE_API bool IsTurnOf(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 攻击之后调用：双方都已记为交战。
+	 * 被打的人这回合还没行动、也不在任何区域里：攻击者在区域里就按排序插进那个区域还没出手的那段；
+	 * 攻击者也是自由的，就当场开一个新区域（攻击者算已行动）。自由的攻击者打了区域里的人，记进那个区域（算已行动）。
+	 */
+	XWCORE_API void OnEngaged(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
+
+	/** 正轮到的人空过：攻击次数与移动力清零，队列往下走 */
+	XWCORE_API bool Pass(FXWWorld& World, FPersonHandle Person);
+
+	/** 推进所有区域：跳过已行动 / 倒下 / 不在地图上的人，轮到失控者就让他自动行动，停在第一个要等命令的人 */
+	XWCORE_API void AdvanceAll(FXWWorld& World);
+
+	/** 回合结算开头：这一轮没轮到的人走完，清空区域 */
+	XWCORE_API void FinishRound(FXWWorld& World);
+
+	/** 回合开始（重置之后）：分区域、排队列、推进；不在区域里、还没行动的失控者自由行动 */
+	XWCORE_API void BeginRound(FXWWorld& World);
+}
