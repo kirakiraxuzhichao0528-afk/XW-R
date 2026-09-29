@@ -821,14 +821,14 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 	// ⭐ XY-6：绕开被挡的格子。⚠️ 判据就是 `CanStandAt` ——
 	//    与游戏里其他地方同一套（同格上限、异信仰不同格），不另立一套规则。
 	//    ⚠️ 必须放在下面「非战斗人员提前返回」**之前**，否则商人那条分支会漏绑。
-	if (bAvoidBlocked)
-	{
-		Request.IsBlocked.BindLambda(
-			[this, PersonHandle](int32 TileIndex)
-			{
-				return !CanStandAt(PersonHandle, TileIndex);
-			});
-	}
+	// ER-6-11d d3-0（用户定）：所有城的市中心格都不能路过。终点放行——走进目的地城算进城、不算路过；
+	//   战斗单位能不能停在那儿由 `CanStandAt` 另管（⚠️ 不能按「是不是商人」放行：派商人时先寻路，那时商路还没登记）
+	Request.IsBlocked.BindLambda(
+		[this, PersonHandle, bAvoidBlocked, GoalTile](int32 TileIndex)
+		{
+			if (TileIndex != GoalTile && IsCityCenter(TileIndex)) { return true; }
+			return bAvoidBlocked && !CanStandAt(PersonHandle, TileIndex);
+		});
 
 	// ⭐⭐ M7.4-R 配套：**非战斗人员不受控制区约束**。
 	//
@@ -1326,6 +1326,8 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 	//    🔗 L6 外交上线后与那条豁免一并重做。
 	if (XWCombat::IsNonCombatant(*this, PersonHandle)) { return true; }
 
+	// ER-6-11d d3-0（用户定）：所有城的市中心格都不能停（出城落在城周围一格）
+	if (IsCityCenter(TileIndex)) { return false; }
 
 	const TConstArrayView<FPersonHandle> Standing = Occupancy.GetPeopleAt(TileIndex);
 
@@ -1444,13 +1446,20 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 	case ECityPassResult::Incapacitated: return TEXT("重伤走不了");
 	case ECityPassResult::NotInCity:     return TEXT("不在任何城里");
 	case ECityPassResult::NotOnMap:      return TEXT("不在地图上");
-	case ECityPassResult::NotAtOwnCity:  return TEXT("没站在自家文明的市中心格上");
-	case ECityPassResult::CenterFull:    return TEXT("市中心格站满了");
+	case ECityPassResult::NotAtOwnCity:  return TEXT("没站在自家文明的城周围一格");
+	case ECityPassResult::CenterFull:    return TEXT("城周围一格都站不了");
+	case ECityPassResult::BadTile:       return TEXT("指定的格子不在城周围一格，或站不了");
 	default:                             return TEXT("未知原因");
 	}
 }
 
-ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle)
+bool FXWWorld::IsCityCenter(int32 TileIndex) const
+{
+	const FCity* City = Cities.Find(Cities.GetTileOwner(TileIndex));
+	return City && City->CenterTile == TileIndex;
+}
+
+ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredTile)
 {
 	const FPerson* Person = Entities.FindPerson(PersonHandle);
 	if (!Person) { return ECityPassResult::NoPerson; }
@@ -1460,15 +1469,36 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle)
 	const FCity* City = Cities.Find(CityHandle);
 	if (!City) { return ECityPassResult::NotInCity; }
 
+	// ER-6-11d d3-0（用户定）：出城落在城周围一格，不站市中心。可以指定哪一格；不指定按方向顺序取第一格能站的空地
 	const int32 Center = City->CenterTile;
-	if (!CanStandAt(PersonHandle, Center)) { return ECityPassResult::CenterFull; }
+	const FMovementCostParams Move = GetMovementParamsFor(PersonHandle);
+	auto CanUse = [this, Center, PersonHandle, &Move](int32 Tile)
+	{
+		return GetGrid().IsValidIndex(Tile) && GetGrid().GetDistance(Center, Tile) == 1
+			&& XWMovement::IsStandable(GetMap(), Tile, Move) && CanStandAt(PersonHandle, Tile);
+	};
+	int32 Tile = INDEX_NONE;
+	if (PreferredTile != INDEX_NONE)
+	{
+		if (!CanUse(PreferredTile)) { return ECityPassResult::BadTile; }
+		Tile = PreferredTile;
+	}
+	else
+	{
+		TArray<int32> Around;
+		GetGrid().GetNeighbors(Center, Around);
+		for (int32 T : Around) { if (CanUse(T)) { Tile = T; break; } }
+		// 非战斗人员（跑商路的商人）不受占格限制：周围站不了就站市中心
+		if (Tile == INDEX_NONE && XWCombat::IsNonCombatant(*this, PersonHandle) && CanStandAt(PersonHandle, Center)) { Tile = Center; }
+	}
+	if (Tile == INDEX_NONE) { return ECityPassResult::CenterFull; }
 
 	// 专家岗要自己撤 —— 摘市民名单只撤地块工作，不碰区域上的专家名单
 	const FDistrictHandle Post = Districts.GetSpecialistDistrict(PersonHandle);
 	if (Post.IsSet()) { Districts.RemoveSpecialist(Post, PersonHandle, Entities); }
 
 	Cities.RemoveCitizen(CityHandle, PersonHandle);
-	PlacePersonAt(PersonHandle, Center);   // 上面已问过 CanStandAt
+	PlacePersonAt(PersonHandle, Tile);   // 上面已问过 CanStandAt
 	return ECityPassResult::Ok;
 }
 
@@ -1478,11 +1508,20 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	if (!Person) { return ECityPassResult::NoPerson; }
 	if (!Person->IsOnMap()) { return ECityPassResult::NotOnMap; }
 
-	// 自家文明哪座城都能进，不限回原来那座（用户定）
+	// 自家文明哪座城都能进，不限回原来那座（用户定）。ER-6-11d d3-0：站在城周围一格就能进（站在市中心的商人也算）
 	const int32 Tile = Person->TileIndex;
-	const FCityHandle CityHandle = Cities.GetTileOwner(Tile);
+	FCityHandle CityHandle;
+	{
+		TArray<FCityHandle> Own;
+		Cities.GetCitiesOf(Person->Civilization, Own);
+		for (FCityHandle H : Own)   // 注册表序：挨着好几座就进先登记的
+		{
+			const FCity* C = Cities.Find(H);
+			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
+		}
+	}
 	const FCity* City = Cities.Find(CityHandle);
-	if (!City || City->CenterTile != Tile || City->Civilization != Person->Civilization)
+	if (!City || !Person->Civilization.IsSet())
 	{
 		return ECityPassResult::NotAtOwnCity;
 	}

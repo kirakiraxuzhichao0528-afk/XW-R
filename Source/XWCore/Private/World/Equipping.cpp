@@ -15,7 +15,7 @@ namespace XWEquip
 
 namespace
 {
-	/** 在本文明的城里，或站在本文明的市中心格上 */
+	/** 在本文明的城里，或站在本文明某座城周围一格（ER-6-11d d3-0：市中心不能站了） */
 	bool IsInOwnCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 	{
 		if (!Person.Civilization.IsSet()) { return false; }
@@ -23,8 +23,13 @@ namespace
 		if (Home && Home->Civilization == Person.Civilization) { return true; }
 		if (Person.IsOnMap())
 		{
-			const FCity* Here = World.GetCities().Find(World.GetCities().GetTileOwner(Person.TileIndex));
-			return Here && Here->Civilization == Person.Civilization && Here->CenterTile == Person.TileIndex;
+			TArray<FCityHandle> Own;
+			World.GetCities().GetCitiesOf(Person.Civilization, Own);
+			for (FCityHandle H : Own)
+			{
+				const FCity* C = World.GetCities().Find(H);
+				if (C && World.GetGrid().GetDistance(C->CenterTile, Person.TileIndex) <= 1) { return true; }
+			}
 		}
 		return false;
 	}

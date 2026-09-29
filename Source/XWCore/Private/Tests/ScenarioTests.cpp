@@ -27,6 +27,7 @@ namespace XWScenario
 	{
 		FXWWorld World;
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
+		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
 		TArray<FString> Errors;
 		FString Name;
 		FRunReport LastCast;   // 上一次 Cast 的执行报告
@@ -62,6 +63,14 @@ namespace XWScenario
 		return false;
 	}
 
+	/** [列, 行] → 格号 */
+	int32 TileAt(FRun& Run, const FJsonObject& S, const TCHAR* Field)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* T = nullptr;
+		if (!S.TryGetArrayField(Field, T) || T->Num() != 2) { return INDEX_NONE; }
+		return Run.World.GetGrid().ToIndex(FHexOffset((int32)(*T)[0]->AsNumber(), (int32)(*T)[1]->AsNumber()));
+	}
+
 	/** 造世界：生成一张小图、按场景的文明数与人数生成人，然后整张图铺成同一层的草原平地，再把人摆好 */
 	bool Build(FRun& Run, const FJsonObject& Json)
 	{
@@ -80,6 +89,7 @@ namespace XWScenario
 		}
 		int32 MaxPerCiv = 1;
 		for (int32 N : PerCiv) { MaxPerCiv = FMath::Max(MaxPerCiv, N); }
+		MaxPerCiv += 1;   // 每个文明多生成一个，建城时当开国者
 
 		FMapGenParams Params;
 		Params.Seed = 20260929;
@@ -93,7 +103,7 @@ namespace XWScenario
 		Run.World.InitializeFromGeneration(Context, MaxPerCiv);
 		Run.World.StartGame();
 
-		// 铺平：整张图草原平地、第 1 层、没有坡与地貌
+		// 铺平：整张图草原平地、第 1 层、没有坡、地貌、神迹、资源
 		FWorldMap& Map = Run.World.GetMapMutable();
 		FTileTerrace Flat;
 		Flat.Tier = 1;
@@ -102,6 +112,8 @@ namespace XWScenario
 			Map.SetTerrain(T, ETerrainType::Grassland);
 			Map.SetElevation(T, EElevationType::Flat);
 			Map.SetFeature(T, EFeatureType::None);
+			Map.SetLandmark(T, FLandmarkId());   // 神迹格上不能建城
+			Map.SetResource(T, FResourceId());
 			Map.SetTerrace(T, Flat);
 		}
 
@@ -118,6 +130,7 @@ namespace XWScenario
 
 		TArray<int32> Used;
 		Used.SetNumZeroed(Civs.Num());
+		TMap<FPersonHandle, FString> PendingCitizens;
 		TSet<FPersonHandle> Taken;
 		for (const TSharedPtr<FJsonValue>& V : *PeopleJson)
 		{
@@ -169,11 +182,47 @@ namespace XWScenario
 			P.AttacksLeft = Run.World.CombatParams.AttacksPerTurn;
 			P.MovementLeft = P.MaxMovement;
 
+			FString InCity;
+			if (O.TryGetStringField(TEXT("InCity"), InCity))
+			{
+				PendingCitizens.Add(H, InCity);   // 一开始就在城里（市民）：建完城再收
+				continue;
+			}
 			const TArray<TSharedPtr<FJsonValue>>* Tile = nullptr;
 			if (!O.TryGetArrayField(TEXT("Tile"), Tile) || Tile->Num() != 2) { Run.Errors.Add(Run.Name + TEXT("：") + Id + TEXT(" 的 Tile 要写 [列, 行]")); return false; }
 			const int32 Index = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*Tile)[0]->AsNumber(), (int32)(*Tile)[1]->AsNumber()));
 			if (!Run.World.PlacePersonAt(H, Index)) { Run.Errors.Add(Run.Name + TEXT("：") + Id + TEXT(" 放不上去")); return false; }
 		}
+		// 城：{"Name","Civ","Tile":[列,行]}。用这个文明没派用场的生成人当开国者站上去建，建完移除他（免得混进守军候选）
+		const TArray<TSharedPtr<FJsonValue>>* CitiesJson = nullptr;
+		if (Json.TryGetArrayField(TEXT("Cities"), CitiesJson))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *CitiesJson)
+			{
+				const FJsonObject& O = *V->AsObject();
+				const int32 C = (int32)O.GetNumberField(TEXT("Civ"));
+				const FString CityName = O.GetStringField(TEXT("Name"));
+				const int32 Tile = TileAt(Run, O, TEXT("Tile"));
+				FPersonHandle Founder;
+				if (const TArray<FPersonHandle>* Pool = Civs.IsValidIndex(C) ? ByCiv.Find(Civs[C]) : nullptr)
+				{
+					for (FPersonHandle H : *Pool) { if (!Taken.Contains(H)) { Founder = H; break; } }
+				}
+				if (!Founder.IsSet() || !Run.World.PlacePersonAt(Founder, Tile)) { Run.Errors.Add(Run.Name + TEXT("：建城 ") + CityName + TEXT(" 找不到开国者或站不上去")); return false; }
+				Taken.Add(Founder);
+				const FCityHandle City = Run.World.FoundCityAt(Tile, Civs[C], CityName, Founder);
+				if (!City.IsSet()) { Run.Errors.Add(Run.Name + TEXT("：建不了城 ") + CityName); return false; }
+				Run.World.KillPerson(Founder);
+				Run.Cities.Add(CityName, City);
+			}
+		}
+		for (const TPair<FPersonHandle, FString>& Pending : PendingCitizens)
+		{
+			const FCityHandle* City = Run.Cities.Find(Pending.Value);
+			if (!City) { Run.Errors.Add(Run.Name + TEXT("：InCity 没有这座城 ") + Pending.Value); return false; }
+			Run.World.GetCities().AddCitizen(*City, Pending.Key, Run.World.GetEntities());
+		}
+
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
@@ -183,6 +232,7 @@ namespace XWScenario
 	}
 
 	int32 TileOf(FRun& Run, const FString& Id) { const FPerson* P = Run.Person(Id); return P ? P->TileIndex : INDEX_NONE; }
+
 
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
@@ -262,6 +312,21 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("AttackTarget"), AttackTarget)) { Ctx.AttackTarget = Run.Get(AttackTarget); }
 			Run.LastCast = XWEffectExec::Run(Def->Ops, Ctx);
 			XWCombat::FlushHits(Run.World);
+		}
+		else if (Do == TEXT("Leave") || Do == TEXT("Enter"))
+		{
+			const ECityPassResult Got = Do == TEXT("Leave") ? Run.World.LeaveCity(Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) : Run.World.EnterCity(Run.Get(Who));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECityPassResult::Num, "ECityPassResult 名字表要跟枚举一起改");
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s %s：想要 %s，实际 %s（%s）"), *Who, *Do, *Want, Names[(int32)Got], GetCityPassResultName(Got))); }
+		}
+		else if (Do == TEXT("Place"))
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Expect"), bWant);
+			if (Run.World.PlacePersonAt(Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 传送：想要%s"), *Who, bWant ? TEXT("成功") : TEXT("被拒"))); }
 		}
 		else if (Do == TEXT("Mark"))
 		{
@@ -406,6 +471,22 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("想要 %s 神性（%.2f）比 %s（%.2f）少"), *Who, P->GetHeldDivinity(), *Than, Q->GetHeldDivinity()));
 			}
+		}
+		else if (Check == TEXT("Near"))
+		{
+			// Who 离 Of 格正好 Distance 格
+			const FPerson* P = Run.Person(Who);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Distance"));
+			const int32 Got = P && P->IsOnMap() ? Run.World.GetGrid().GetDistance(P->TileIndex, TileAt(Run, S, TEXT("Of"))) : -1;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 离那格想要 %d 格，实际 %d"), *Who, Want, Got)); }
+		}
+		else if (Check == TEXT("Path"))
+		{
+			// Who 到 To 有路（不看移动力），而且不经过 Avoids
+			const FPathResult Path = Run.World.PlanPath(Run.Get(Who), TileAt(Run, S, TEXT("To")), /*bRespectMovementBudget*/ false);
+			if (!Path.bSuccess) { Run.Fail(Index, Who + TEXT(" 走不到那格")); return; }
+			const int32 Avoid = TileAt(Run, S, TEXT("Avoids"));
+			if (Avoid != INDEX_NONE && Path.Tiles.Contains(Avoid)) { Run.Fail(Index, Who + TEXT(" 的路线穿过了不该穿的格")); }
 		}
 		else if (Check == TEXT("Attr"))
 		{

@@ -112,6 +112,9 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		Request.StartTile = FromCity->CenterTile;
 		Request.GoalTile = ToCity->CenterTile;
 		Request.CostParams = World.MovementParams;
+		// ER-6-11d d3-0：途中不能穿过别的城（起点、终点是自己的两座城，不算路过）
+		const int32 Goal = ToCity->CenterTile;
+		Request.IsBlocked.BindLambda([&World, Goal](int32 Tile) { return Tile != Goal && World.IsCityCenter(Tile); });
 
 		if (!Pathfinder.FindPath(Request).bSuccess)
 		{

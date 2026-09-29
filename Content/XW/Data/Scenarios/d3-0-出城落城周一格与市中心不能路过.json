@@ -1,0 +1,160 @@
+{
+ "Name": "d3-0 出城落在城周一格、市中心不能站也不能路过、城周一格进城",
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "城甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "InCity": "城甲",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "乙",
+   "Civ": 0,
+   "Tile": [
+    13,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "丙",
+   "Civ": 1,
+   "Tile": [
+    7,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "OnMap",
+   "Who": "甲",
+   "Is": false
+  },
+  {
+   "Do": "Leave",
+   "Who": "甲"
+  },
+  {
+   "Check": "Near",
+   "Who": "甲",
+   "Of": [
+    10,
+    10
+   ],
+   "Distance": 1
+  },
+  {
+   "Do": "Place",
+   "Who": "乙",
+   "Tile": [
+    10,
+    10
+   ],
+   "Expect": false
+  },
+  {
+   "Check": "Path",
+   "Who": "丙",
+   "To": [
+    13,
+    11
+   ],
+   "Avoids": [
+    10,
+    10
+   ]
+  },
+  {
+   "Do": "Enter",
+   "Who": "甲"
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲",
+   "Is": false
+  },
+  {
+   "Do": "Leave",
+   "Who": "甲",
+   "Tile": [
+    12,
+    10
+   ],
+   "Expect": "BadTile"
+  },
+  {
+   "Do": "Leave",
+   "Who": "甲",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Check": "Near",
+   "Who": "甲",
+   "Of": [
+    10,
+    10
+   ],
+   "Distance": 1
+  },
+  {
+   "Do": "Place",
+   "Who": "丙",
+   "Tile": [
+    9,
+    10
+   ]
+  },
+  {
+   "Do": "Enter",
+   "Who": "丙",
+   "Expect": "NotAtOwnCity"
+  },
+  {
+   "Do": "Place",
+   "Who": "乙",
+   "Tile": [
+    12,
+    10
+   ]
+  },
+  {
+   "Do": "Enter",
+   "Who": "乙",
+   "Expect": "NotAtOwnCity"
+  }
+ ]
+}

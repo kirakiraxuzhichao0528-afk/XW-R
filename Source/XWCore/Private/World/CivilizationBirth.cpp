@@ -288,8 +288,14 @@ int32 TickOccupation(FXWWorld& World)
 		const FCity* Read = World.GetCities().Find(Handle);
 		if (!Read || Read->CenterTile == INDEX_NONE) { continue; }
 
-		const TConstArrayView<FPersonHandle> Standing =
-			World.GetOccupancy().GetPeopleAt(Read->CenterTile);
+		// ER-6-11d d3-0：市中心不能站了，改看城周围一格（方向顺序，每格站位顺序）
+		TArray<FPersonHandle> Standing;
+		{
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(Read->CenterTile, Around);
+			Around.Insert(Read->CenterTile, 0);   // 旧存档里还站在市中心的人照样算
+			for (int32 T : Around) { Standing.Append(World.GetOccupancy().GetPeopleAt(T)); }
+		}
 		if (Standing.Num() == 0) { continue; }
 
 		// ⚠️ 按站位顺序取第一个 —— ⭐ 确定性优先于"随便挑一个"
@@ -764,6 +770,20 @@ int32 TickFounders(FXWWorld& World)
 				*Person->Name, Old,
 				New == INDEX_NONE ? TEXT("范围内已无合法城址，他先去游荡") : TEXT("已重选"));
 
+			if (New == INDEX_NONE) { continue; }
+		}
+
+		// ER-6-11d d3-0：市中心不能路过以后，他在路上时新建的城可能把唯一的路堵死 —— 走不到了就当场重选
+		if (Person->TileIndex != Person->FounderSite
+			&& !World.PlanPath(Handle, Person->FounderSite, /*bRespectMovementBudget*/ false).bSuccess)
+		{
+			const int32 Old = Person->FounderSite;
+			const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
+			Person = World.GetEntities().FindPerson(Handle);
+			if (!Person) { continue; }
+			Person->FounderSite = New;
+			UE_LOG(LogTemp, Log, TEXT("[XW] ⚠️ 开国者「%s」走不到城址 %d 了（路被城堵住）—— %s"),
+				*Person->Name, Old, New == INDEX_NONE ? TEXT("范围内已无走得到的城址，他先去游荡") : TEXT("已重选"));
 			if (New == INDEX_NONE) { continue; }
 		}
 

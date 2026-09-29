@@ -63,8 +63,9 @@ enum class ECityPassResult : uint8
 	Incapacitated,     // 重伤走不了（出城）
 	NotInCity,         // 不在任何城里（出城）
 	NotOnMap,          // 不在地图上（进城）
-	NotAtOwnCity,      // 没站在自家文明的市中心格上（进城）
-	CenterFull,        // 市中心格站满了（出城）
+	NotAtOwnCity,      // 没站在自家文明的城周围一格（进城）
+	CenterFull,        // 城周围一格都站不了（出城；名字沿用旧的「市中心满了」）
+	BadTile,           // 指定的出城格不在城周围一格或站不了（出城）
 
 	Num
 };
@@ -1021,7 +1022,10 @@ public:
 	 * 撤专家岗、撤地块工作、摘出市民名单，站到市中心格上。出城的人**不算这座城的人口**。
 	 * 城主出城不空缺，加成照旧；但他不在城中，就不当守军、不进继承人选。
 	 */
-	ECityPassResult LeaveCity(FPersonHandle Person);
+	ECityPassResult LeaveCity(FPersonHandle Person, int32 PreferredTile = INDEX_NONE);
+
+	/** 这一格是不是某座城的市中心（ER-6-11d d3-0：市中心不能停、不能路过） */
+	bool IsCityCenter(int32 TileIndex) const;
 
 	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
 	ECityPassResult EnterCity(FPersonHandle Person);

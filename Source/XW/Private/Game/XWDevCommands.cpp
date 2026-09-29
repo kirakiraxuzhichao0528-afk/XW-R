@@ -1016,20 +1016,20 @@ namespace
 	void CityLeave(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Leave <人>（出城，站到市中心格）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Leave <人> [格]（出城，站到城周围一格；不给格就取第一格空地）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 
-		const ECityPassResult Result = World.LeaveCity(Who);
+		const ECityPassResult Result = World.LeaveCity(Who, Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : INDEX_NONE);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("出城：%s"), GetCityPassResultName(Result));
+		XW_DEV_LOG(TEXT("出城：%s%s"), GetCityPassResultName(Result), Result == ECityPassResult::Ok ? *FString::Printf(TEXT("，站在第 %d 格"), World.GetEntities().FindPerson(Who)->TileIndex) : TEXT(""));
 	}
 
 	void CityEnter(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Enter <人>（站在自家文明的市中心格上才能进）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Enter <人>（站在自家文明的城周围一格才能进）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
@@ -1296,8 +1296,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "扣人的神性。用法：XW.Person.Hurt <人> <伤害>", PersonHurt)
 	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "把城外的人传送到某格。用法：XW.Person.Place <人> <格>", PersonPlace)
 	XW_DEV_COMMAND(GXWDevPersonMove, "XW.Person.Move", "让城外的人按移动力走。用法：XW.Person.Move <人> <格>", PersonMove)
-	XW_DEV_COMMAND(GXWDevCityLeave, "XW.City.Leave", "出城，站到市中心格。用法：XW.City.Leave <人>", CityLeave)
-	XW_DEV_COMMAND(GXWDevCityEnter, "XW.City.Enter", "进城（站在自家文明的市中心格上）。用法：XW.City.Enter <人>", CityEnter)
+	XW_DEV_COMMAND(GXWDevCityLeave, "XW.City.Leave", "出城，站到城周围一格。用法：XW.City.Leave <人> [格]", CityLeave)
+	XW_DEV_COMMAND(GXWDevCityEnter, "XW.City.Enter", "进城（站在自家文明的城周围一格）。用法：XW.City.Enter <人>", CityEnter)
 	XW_DEV_COMMAND(GXWDevTreasureGive, "XW.Treasure.Give", "直接出一卷秘藏神谕。用法：XW.Treasure.Give <城>", TreasureGive)
 	XW_DEV_COMMAND(GXWDevTreasureShow, "XW.Treasure.Show", "列藏宝点。用法：XW.Treasure.Show", TreasureShow)
 	XW_DEV_COMMAND(GXWDevTreasureExplore, "XW.Treasure.Explore", "把人放到藏宝点并开始探查。用法：XW.Treasure.Explore <人> [藏宝点序号]", TreasureExplore)
