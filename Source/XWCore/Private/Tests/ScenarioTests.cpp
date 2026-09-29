@@ -13,6 +13,10 @@
 #include "Entity/EntityRegistry.h"
 #include "MapGen/MapGenerator.h"
 #include "World/BattleZones.h"
+#include "World/CityDefense.h"
+#include "Entity/BuildingTypes.h"
+#include "Entity/DistrictRegistry.h"
+#include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/NeutralSkillPool.h"
@@ -48,7 +52,7 @@ namespace XWScenario
 	bool FindAttackResult(const FString& Text, EAttackResult& Out)
 	{
 		static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"),
-			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo") };
+			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty") };
 		static_assert(UE_ARRAY_COUNT(Names) == (int32)EAttackResult::Num, "EAttackResult 名字表要跟枚举一起改");
 		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Text == Names[I]) { Out = (EAttackResult)I; return true; } }
 		return false;
@@ -214,6 +218,24 @@ namespace XWScenario
 				if (!City.IsSet()) { Run.Errors.Add(Run.Name + TEXT("：建不了城 ") + CityName); return false; }
 				Run.World.KillPerson(Founder);
 				Run.Cities.Add(CityName, City);
+				// 城里的建筑：{"Buildings":["AncientWalls"]}，直接建在它要的区域上
+				const TArray<TSharedPtr<FJsonValue>>* Buildings = nullptr;
+				if (O.TryGetArrayField(TEXT("Buildings"), Buildings))
+				{
+					for (const TSharedPtr<FJsonValue>& BV : *Buildings)
+					{
+						const FBuildingDef* Def = XWBuilding::Find(FName(*BV->AsString()));
+						TArray<FDistrictHandle> Ds;
+						Run.World.GetDistricts().GetDistrictsOf(City, Ds);
+						bool bBuilt = false;
+						for (FDistrictHandle DH : Ds)
+						{
+							const FDistrict* D = Run.World.GetDistricts().Find(DH);
+							if (Def && D && D->Type == Def->RequiredDistrict) { bBuilt = Run.World.GetDistricts().AddBuilding(DH, Def->Id); break; }
+						}
+						if (!bBuilt) { Run.Errors.Add(Run.Name + TEXT("：建不了 ") + BV->AsString()); return false; }
+					}
+				}
 			}
 		}
 		for (const TPair<FPersonHandle, FString>& Pending : PendingCitizens)
@@ -224,6 +246,39 @@ namespace XWScenario
 		}
 
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
+		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Tech.Masonry"],"Era":1}]}（点亮连前置；时代直接写）
+		const TArray<TSharedPtr<FJsonValue>>* Setups = nullptr;
+		if (Json.TryGetArrayField(TEXT("CivSetup"), Setups))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Setups)
+			{
+				const FJsonObject& O = *V->AsObject();
+				const int32 C = (int32)O.GetNumberField(TEXT("Civ"));
+				FCivilization* Civ = Civs.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Civs[C]) : nullptr;
+				if (!Civ) { Run.Errors.Add(Run.Name + TEXT("：CivSetup 的文明不存在")); return false; }
+				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
+				if (O.TryGetArrayField(TEXT("Unlock"), Unlocks))
+				{
+					TFunction<void(FName)> Grant = [&](FName Id)
+					{
+						const FProgressNode* Node = Run.World.GetTrees().FindNode(Id);
+						if (!Node || Civ->Progress.HasResearched(Id)) { return; }
+						for (FName Pre : Node->Prerequisites) { Grant(Pre); }
+						Civ->Progress.Researched.Add(Id);
+					};
+					for (const TSharedPtr<FJsonValue>& U : *Unlocks)
+					{
+						if (!Run.World.GetTrees().FindNode(FName(*U->AsString()))) { Run.Errors.Add(Run.Name + TEXT("：没有节点 ") + U->AsString()); return false; }
+						Grant(FName(*U->AsString()));
+					}
+				}
+				int32 Era = -1;
+				if (O.TryGetNumberField(TEXT("Era"), Era)) { Civ->Progress.Era = Era; }
+			}
+		}
+		double Roll = -1.0;
+		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
+
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
 		Run.World.bDebugSkillsAlwaysFire = bAlways;   // 术式几率一律当 100%
@@ -249,6 +304,7 @@ namespace XWScenario
 			S.TryGetStringField(TEXT("Target"), Target);
 			XWCombat::FActOrder Order;
 			if (!Target.IsEmpty()) { Order.AttackTile = TileOf(Run, Target); }
+			if (S.HasField(TEXT("TargetTile"))) { Order.AttackTile = TileAt(Run, S, TEXT("TargetTile")); }   // 打格子（市中心 = 打城）
 			const TArray<TSharedPtr<FJsonValue>>* SkillTargets = nullptr;
 			if (S.TryGetArrayField(TEXT("SkillTargets"), SkillTargets))
 			{
@@ -471,6 +527,33 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("想要 %s 神性（%.2f）比 %s（%.2f）少"), *Who, P->GetHeldDivinity(), *Than, Q->GetHeldDivinity()));
 			}
+		}
+		else if (Check == TEXT("Wall") || Check == TEXT("Siege"))
+		{
+			// 城墙减伤（City）/ 攻方的攻城忽视（Who），0~1，±0.001
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			float Got = 0.0f;
+			if (Check == TEXT("Wall"))
+			{
+				const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+				if (!City) { Run.Fail(Index, TEXT("Wall 的城不存在")); return; }
+				Got = XWCityDefense::GetWallReduction(Run.World, *City);
+			}
+			else
+			{
+				Got = XWCityDefense::GetSiegeIgnore(Run.World, Run.Get(Who));
+			}
+			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要 %.3f，实际 %.3f"), *Check, Want, Got)); }
+		}
+		else if (Check == TEXT("Defender"))
+		{
+			// 这座城现在的承受守军是谁（「（空）」= 城防打空）
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("Defender 的城不存在")); return; }
+			const FPersonHandle D = XWCityDefense::GetDefender(Run.World, *City);
+			const FString Got = D.IsSet() ? Run.NameOf(D) : TEXT("（空）");
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("守军想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("Near"))
 		{

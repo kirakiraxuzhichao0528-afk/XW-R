@@ -291,6 +291,9 @@ struct FCombatParams
 	/** 两个交战单位相距几格以内算同一个战斗区域（ER-6-11d d2-a，占位 = D 级术式最远距离） */
 	int32 ZoneRadius;
 
+	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（ER-6-11d d3-a，占位） */
+	float SiegeIgnorePercent;
+
 	// ⚠️ 2026-09-26：`CityRecoveryRate` 删除 —— 伤兵池回城一回合回满；阵亡那份由密修所征兵（`FBuildingDef::DivinityRecoveryBonus`）
 
 	/** ⭐ 回到这个比例就**站起来**（⏳ 占位 30%） */

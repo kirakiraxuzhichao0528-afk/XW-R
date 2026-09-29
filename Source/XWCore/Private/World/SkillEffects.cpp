@@ -149,7 +149,7 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(File, Root, OutErrors))
 		{
-			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("备注") };
+			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("攻城忽视"), TEXT("备注") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : Root->Values)
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
@@ -175,6 +175,7 @@ namespace
 				else if (O->TryGetNumberField(TEXT("目标数"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
 				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" 目标数要写 N 或 [最少, 最多]，且至少 1")); }
 				O->TryGetStringField(TEXT("待接"), D.Pending);
+				if (O->TryGetNumberField(TEXT("攻城忽视"), Number)) { D.SiegeIgnorePercent = (float)Number; }
 
 				const TArray<TSharedPtr<FJsonValue>>* Ops = nullptr;
 				if (O->TryGetArrayField(TEXT("效果"), Ops))
@@ -186,7 +187,7 @@ namespace
 						D.Ops.Add(MoveTemp(Op));
 					}
 				}
-				if (D.Ops.Num() == 0 && D.Pending.IsEmpty()) { OutErrors.Add(Where + TEXT(" 没有效果，也没写待接")); }
+				if (D.Ops.Num() == 0 && D.Pending.IsEmpty() && D.SiegeIgnorePercent <= 0.0f) { OutErrors.Add(Where + TEXT(" 没有效果，也没写待接")); }
 
 				if (OutErrors.Num() == Before)
 				{

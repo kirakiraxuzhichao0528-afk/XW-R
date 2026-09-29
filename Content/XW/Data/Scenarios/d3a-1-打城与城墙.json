@@ -1,0 +1,209 @@
+{
+ "Name": "d3a-1 打市中心 = 打承受守军（耐 + 智最高）；城墙减伤；守军倒下换人；打空返回城防已空；守军反击",
+ "Civs": 3,
+ "FixedRoll": 0.35,
+ "Cities": [
+  {
+   "Name": "城甲",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "城乙",
+   "Civ": 2,
+   "Tile": [
+    20,
+    10
+   ],
+   "Buildings": [
+    "AncientWalls"
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 15
+   }
+  },
+  {
+   "Id": "乙",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 15,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 15
+   }
+  },
+  {
+   "Id": "守A",
+   "Civ": 1,
+   "InCity": "城甲",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守B",
+   "Civ": 1,
+   "InCity": "城甲",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守C",
+   "Civ": 2,
+   "InCity": "城乙",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   },
+   "Skills": [
+    "反击"
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Wall",
+   "City": "城甲",
+   "Value": 0
+  },
+  {
+   "Check": "Wall",
+   "City": "城乙",
+   "Value": 0.2
+  },
+  {
+   "Check": "Defender",
+   "City": "城甲",
+   "Is": "守A"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Target": "守A"
+  },
+  {
+   "Do": "Attack",
+   "Who": "乙",
+   "TargetTile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Target": "守C",
+   "Countered": false
+  },
+  {
+   "Check": "Less",
+   "Who": "守A",
+   "Than": "守C"
+  },
+  {
+   "Do": "Hurt",
+   "Who": "守A",
+   "Amount": 500
+  },
+  {
+   "Check": "Defender",
+   "City": "城甲",
+   "Is": "守B"
+  },
+  {
+   "Do": "Cast",
+   "Who": "守C",
+   "Skill": "反击"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Target": "守B"
+  },
+  {
+   "Do": "Attack",
+   "Who": "乙",
+   "TargetTile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Target": "守C",
+   "Countered": true
+  },
+  {
+   "Do": "Hurt",
+   "Who": "守B",
+   "Amount": 500
+  },
+  {
+   "Check": "Defender",
+   "City": "城甲",
+   "Is": "（空）"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ],
+   "Expect": "CityDefenseEmpty"
+  }
+ ]
+}

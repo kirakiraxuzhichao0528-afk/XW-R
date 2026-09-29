@@ -12,6 +12,7 @@
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "World/BattleZones.h"
+#include "World/CityDefense.h"
 #include "World/Combat.h"
 #include "World/Serenity.h"
 #include "World/Governor.h"
@@ -747,6 +748,21 @@ namespace
 				XW_DEV_LOG(TEXT("  第 %d 格「%s」距离 %d：%s"), T, *P->Name, D, Why);
 				++Shown;
 			}
+		}
+		// 敌城（d3-a）：打市中心格 = 打承受守军
+		TArray<FCityHandle> AllCities;
+		World.GetCities().GetAllCities(AllCities);
+		for (FCityHandle C : AllCities)
+		{
+			const FCity* City = World.GetCities().Find(C);
+			if (!City || !XWCityDefense::IsHostileTo(World, Who, C)) { continue; }
+			const int32 D = Grid.GetDistance(Me->TileIndex, City->CenterTile);
+			if (D > Range + 3) { continue; }
+			const FPerson* Def = World.GetEntities().FindPerson(XWCityDefense::GetDefender(World, C));
+			XW_DEV_LOG(TEXT("  第 %d 格 城「%s」距离 %d：%s｜城墙减伤 %.0f%%，你能忽视 %.0f%%"), City->CenterTile, *City->Name, D,
+				!Def ? TEXT("城防已空") : D > XWCombat::GetAttackRange(World, Who) ? *FString::Printf(TEXT("超出射程（守军「%s」）"), *Def->Name) : *FString::Printf(TEXT("能打（守军「%s」神性 %.1f）"), *Def->Name, Def->GetHeldDivinity()),
+				XWCityDefense::GetWallReduction(World, C) * 100.0f, XWCityDefense::GetSiegeIgnore(World, Who) * 100.0f);
+			++Shown;
 		}
 		if (Shown == 0) { XW_DEV_LOG(TEXT("  附近没有敌人")); }
 	}

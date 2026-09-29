@@ -828,6 +828,9 @@ public:
 	/** 场景测试用：写死的术式槽每回合不卸（不查解开 / 兵种；不进存档，游戏里永远是 false） */
 	bool bDebugKeepSkillSlots = false;
 
+	/** 场景测试用：伤害那一掷固定成这个数（< 0 = 照常掷；不进存档，游戏里永远是 -1） */
+	float DebugFixedDamageRoll = -1.0f;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 

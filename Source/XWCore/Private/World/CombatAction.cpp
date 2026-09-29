@@ -9,6 +9,7 @@
 #include "Entity/StatusTable.h"
 #include "Movement/MapOccupancy.h"
 #include "World/BattleZones.h"
+#include "World/CityDefense.h"
 #include "World/CombatStats.h"
 #include "World/EffectExecutor.h"
 #include "World/Equipping.h"
@@ -34,11 +35,28 @@ namespace
 		return P && P->IsOnMap() && P->IsStanding();
 	}
 
+	/** 能挨打：站在地图上的，或是在城里当守军、还站得起来的（d3-a） */
+	bool CanBeHit(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && P->IsStanding() && (P->IsOnMap() || World.GetCities().GetCityOf(H).IsSet());
+	}
+
+	/** 这个人此刻站在哪格：城里的人算市中心 */
+	int32 EffectiveTile(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return INDEX_NONE; }
+		if (P->IsOnMap()) { return P->TileIndex; }
+		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(H));
+		return City ? City->CenterTile : INDEX_NONE;
+	}
+
+	int32 EffectiveTile(const FXWWorld& World, FPersonHandle H);
 	int32 Distance(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 	{
-		const FPerson* PA = World.GetEntities().FindPerson(A);
-		const FPerson* PB = World.GetEntities().FindPerson(B);
-		return (PA && PB) ? World.GetGrid().GetDistance(PA->TileIndex, PB->TileIndex) : MAX_int32;
+		const int32 TA = EffectiveTile(World, A), TB = EffectiveTile(World, B);
+		return (TA != INDEX_NONE && TB != INDEX_NONE) ? World.GetGrid().GetDistance(TA, TB) : MAX_int32;
 	}
 
 	/** 近战（射程 1）打不到断崖上下（高度差 ≥ 2） */
@@ -140,6 +158,18 @@ namespace
 
 		for (int32 T : Tiles)
 		{
+			// 预填市中心格：敌方术式打这座城的承受守军（距离按市中心算，d3-a）
+			const FCityHandle City = XWCityDefense::GetCityAtCenter(World, T);
+			if (City.IsSet())
+			{
+				const FPersonHandle Defender = XWCityDefense::GetDefender(World, City);
+				if (bEnemies && Defender.IsSet() && Out.Num() < Want && XWCityDefense::IsHostileTo(World, Actor, City)
+					&& World.GetGrid().GetDistance(Me->TileIndex, T) <= Range)
+				{
+					Out.AddUnique(Defender);
+				}
+				continue;
+			}
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				if (Out.Num() < Want && Valid(H)) { Out.AddUnique(H); }
@@ -227,6 +257,17 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind);
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind);
+
+	// 城防（d3-a）：挨打的人在城里 → 吃城墙减伤，减去攻方的攻城忽视（减到 0 为止）
+	if (!PB->IsOnMap())
+	{
+		const FCityHandle City = World.GetCities().GetCityOf(B);
+		if (City.IsSet())
+		{
+			const float Reduction = FMath::Max(0.0f, XWCityDefense::GetWallReduction(World, City) - XWCityDefense::GetSiegeIgnore(World, A));
+			Damage *= 1.0f - Reduction;
+		}
+	}
 	return FMath::Max(0.0f, Damage);
 }
 
@@ -303,13 +344,24 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			Tile = World.GetEntities().FindPerson(Taunt->Source)->TileIndex;
 		}
 		if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
-		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+		const FCityHandle City = XWCityDefense::GetCityAtCenter(World, Tile);
+		if (City.IsSet())
 		{
-			if (H != ActorHandle && Standing(World, H)) { Target = H; break; }
+			// 打市中心格 = 打这座城的承受守军（d3-a）
+			if (!XWCityDefense::IsHostileTo(World, ActorHandle, City)) { return EAttackResult::NotHostile; }
+			Target = XWCityDefense::GetDefender(World, City);
+			if (!Target.IsSet()) { return EAttackResult::CityDefenseEmpty; }
+		}
+		else
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+			{
+				if (H != ActorHandle && Standing(World, H)) { Target = H; break; }
+			}
 		}
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!T) { return EAttackResult::NoTarget; }
-		if (!AreHostile(*Actor, *T)) { return EAttackResult::NotHostile; }
+		if (!City.IsSet() && !AreHostile(*Actor, *T)) { return EAttackResult::NotHostile; }
 		if (World.GetGrid().GetDistance(Actor->TileIndex, Tile) > Range) { return EAttackResult::OutOfRange; }
 		if (CliffBlocks(World, Range, Actor->TileIndex, Tile)) { return EAttackResult::CliffBlocked; }
 	}
@@ -368,12 +420,12 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	if (!bDidSomething) { return EAttackResult::NothingToDo; }
 
 	// --- ③ 普攻（目标可能已被主动术式打倒）---
-	if (Target.IsSet() && Standing(World, Target) && Standing(World, ActorHandle))
+	if (Target.IsSet() && CanBeHit(World, Target) && Standing(World, ActorHandle))
 	{
 		FPersonHandle Victim = Target;
 		// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
 		if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
-			Cover && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
+			Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
 			&& AreHostile(*World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
 		{
 			Victim = Cover->Source;
@@ -398,12 +450,14 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 		// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
 		if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
-			Counter && Standing(World, Victim) && Standing(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
+			Counter && CanBeHit(World, Victim) && Standing(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
 		{
+			// 城里的守军从市中心算射程
 			const int32 VRange = GetAttackRange(World, Victim);
 			const FPerson* VP = World.GetEntities().FindPerson(Victim);
 			const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
-			if (World.GetGrid().GetDistance(VP->TileIndex, AP->TileIndex) <= VRange && !CliffBlocks(World, VRange, VP->TileIndex, AP->TileIndex))
+			const int32 VTile = EffectiveTile(World, Victim);
+			if (World.GetGrid().GetDistance(VTile, AP->TileIndex) <= VRange && !CliffBlocks(World, VRange, VTile, AP->TileIndex))
 			{
 				const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
 				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false);
@@ -417,7 +471,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(*Me, ESkillKind::Pursuit, Pursuits); }
 		for (const FSlotSkill& S : Pursuits)
 		{
-			if (!Standing(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill))) { continue; }
+			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill))) { continue; }
 			FEffectContext PCtx = MakeContext(World, ActorHandle);
 			PCtx.AttackTarget = Victim;
 			const FRunReport R = XWEffectExec::Run(S.FX->Ops, PCtx);

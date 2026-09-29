@@ -28,6 +28,9 @@ struct FSkillEffectDef
 
 	/** 非空 = 还没接执行（写接到哪一段，例如 d3）；检查放行，执行时计入「没接线」 */
 	FString Pending;
+
+	/** 装着它时打城多忽视几个百分点的城墙减伤（破垣：5；ER-6-11d d3-a） */
+	float SiegeIgnorePercent = 0.0f;
 };
 
 struct FNeutralSkillDef;

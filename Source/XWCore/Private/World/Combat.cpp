@@ -112,6 +112,7 @@ void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 float RollBaseDamage(FXWWorld& World)
 {
 	const FCombatParams& Params = World.CombatParams;
+	if (World.DebugFixedDamageRoll >= 0.0f) { return World.DebugFixedDamageRoll; }   // 场景测试用
 
 	const int32 Steps = FMath::Max(1, Params.BaseDamageRollSteps);
 	if (Steps == 1) { return Params.BaseDamageRollMin; }
@@ -523,6 +524,7 @@ const TCHAR* GetAttackResultName(EAttackResult Result)
 	case EAttackResult::CliffBlocked:  return TEXT("近战打不到断崖上下（高度差两层以上）");
 	case EAttackResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
 	case EAttackResult::NothingToDo:   return TEXT("没有能打的目标，也没有能放的主动术式");
+	case EAttackResult::CityDefenseEmpty: return TEXT("这座城的城防已经打空了");
 	default:                           return TEXT("未知原因");
 	}
 }
