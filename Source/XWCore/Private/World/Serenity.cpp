@@ -7,6 +7,8 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/Combat.h"
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/WorldMap.h"
@@ -156,46 +158,67 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	return Out;
 }
 
+FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || City->Citizens.Num() <= 1) { return FPersonHandle(); }   // 城里只剩一个人就不生
+
+	// 挑人：市民数组序第一个站得起来、没失控、不是化身的 —— 确定性
+	FPersonHandle Who;
+	for (FPersonHandle Citizen : City->Citizens)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+		if (Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar()) { Who = Citizen; break; }
+	}
+	if (!Who.IsSet()) { return FPersonHandle(); }
+
+	// 站哪：本城领地里能站的空地（不含市中心），按格号排后用模拟流挑一格
+	const FMovementCostParams Move = World.GetMovementParamsFor(Who);
+	TArray<int32> Free;
+	for (int32 Tile : City->OwnedTiles)
+	{
+		if (Tile != City->CenterTile && XWMovement::IsStandable(World.GetMap(), Tile, Move) && World.CanStandAt(Who, Tile))
+		{
+			Free.Add(Tile);
+		}
+	}
+	if (Free.Num() == 0) { return FPersonHandle(); }
+	Free.Sort();
+	const int32 Tile = Free[World.GetSimulationStream().RandRange(0, Free.Num() - 1)];
+	const FString CityName = City->Name;
+
+	// 出城（同 LeaveCity：专家岗先撤，再摘市民名单）
+	const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who);
+	if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities()); }
+	World.GetCities().RemoveCitizen(CityHandle, Who);
+	World.PlacePersonAt(Who, Tile);
+
+	FPerson* Person = World.GetEntities().FindPerson(Who);
+	Person->bRogue = true;
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」城里的「%s」失控了，出现在第 %d 格"), *CityName, *Person->Name, Tile);
+
+	XWCombat::RogueAct(World, Who);   // 随即攻击（用户定）
+	return Who;
+}
+
 int32 TickSerenityRogues(FXWWorld& World)
 {
-	// ⚠️⚠️ 开关关着就什么都不做 —— ⭐ 见 `FSerenityParams::bEffectsEnabled`
-	if (!World.SerenityParams.bEffectsEnabled) { return 0; }
+	if (!World.SerenityParams.bRogueEnabled) { return 0; }
 
 	int32 Count = 0;
-
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 
-	// ⚠️ 按注册表槽位顺序 —— ⭐ 确定性，不按哈希
+	// 按注册表槽位顺序 —— 确定性
 	for (FCityHandle CityHandle : Cities)
 	{
 		const FCitySerenity Serenity = ComputeCitySerenity(CityHandle, World);
 		if (!GetSerenityEffect(Serenity.GetLevel()).bSpawnsRogue) { continue; }
 
-		// ⭐ 掷一次 —— ⚠️ 走世界的模拟流，同种子必得同结果
-		if (World.GetSimulationStream().FRand()
-			>= World.SerenityParams.RogueChancePerTurn)
-		{
-			continue;
-		}
-
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!City) { continue; }
-
-		// ⚠️ 按市民数组序取**第一个还没失控的** —— ⭐ 确定性。
-		//    ⏳ "挑谁失控"将来可以做得更有讲究（序列低的先？神性多的先？），
-		//    ⚠️ 但那是设计问题，现在先要一个确定的答案。
-		for (FPersonHandle Citizen : City->Citizens)
-		{
-			FPerson* Person = World.GetEntities().FindPerson(Citizen);
-			if (!Person || Person->bRogue) { continue; }
-
-			Person->bRogue = true;
-			++Count;
-			break;   // ⭐ 一座城一回合最多一个
-		}
+		// 掷一次 —— 走世界的模拟流，同种子必得同结果；一座城一回合最多一个
+		if (World.GetSimulationStream().FRand() >= World.SerenityParams.RogueChancePerTurn) { continue; }
+		if (SpawnRogue(World, CityHandle).IsSet()) { ++Count; }
 	}
-
 	return Count;
 }
 

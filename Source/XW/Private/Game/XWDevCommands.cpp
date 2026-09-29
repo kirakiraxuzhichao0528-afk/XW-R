@@ -12,6 +12,7 @@
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "World/Combat.h"
+#include "World/Serenity.h"
 #include "World/Governor.h"
 #include "World/Items.h"
 #include "World/Projects.h"
@@ -747,6 +748,25 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.Rogue.Spawn（ER-6-11d d1-g）---------------------------------------------
+
+	void RogueSpawn(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Rogue.Spawn <城>（不看安宁度档位与几率，直接让这座城生一个失控者）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		const FPersonHandle Who = XWSerenity::SpawnRogue(World, CityHandle);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { XW_DEV_LOG(TEXT("没生出来（城里只剩一个人、没有能失控的人，或领地里没有空地）")); return; }
+		EAppeasementTier Tier;
+		const int32 Cost = XWCombat::GetRogueRescueCost(P->Rank, Tier);
+		XW_DEV_LOG(TEXT("「%s」失控了，现在第 %d 格，神性 %.1f｜%s｜打倒后救回要 %d 件%s及以上的安抚物"), *P->Name, P->TileIndex,
+			P->GetHeldDivinity(), GetSequenceRankName(P->Rank), Cost, GetAppeasementTierName(Tier));
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.Specialist -----------------------------------------------------------
 
 	void Specialist(const TArray<FString>& Args)
@@ -832,7 +852,7 @@ namespace
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("空"));
 			}
 			const int32 Turn = World.GetCurrentTurn();
-			FString Fight = FString::Printf(TEXT("攻击 %d 次"), P->AttacksLeft);
+			FString Fight = FString::Printf(TEXT("%s攻击 %d 次"), P->bRogue ? TEXT("失控｜") : TEXT(""), P->AttacksLeft);
 			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
 			{
 				const int32 Left = World.CombatParams.DownedDeathTurns - (Turn - P->DownedTurn);
@@ -1173,6 +1193,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "列这个人附近的敌人、能不能打。用法：XW.Attack.Targets <人>", AttackTargets)
 	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "处决同一格上倒下的敌人。用法：XW.Execute <人> <倒下的人>", ExecuteCmd)
 	XW_DEV_COMMAND(GXWDevRescue, "XW.Rescue", "把同一格上倒下的自己人救回最近的城。用法：XW.Rescue <人> <倒下的人>", RescueCmd)
+	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)

@@ -285,6 +285,9 @@ struct FCombatParams
 	/** 倒下（重伤）满几个世界回合直接死；期间可以被同一格的队友救回城、或被同一格的敌人处决（ER-6-11d d1-e） */
 	int32 DownedDeathTurns;
 
+	/** 失控者射程内没人时，往几格内最近的人追过去（ER-6-11d d1-g，占位） */
+	int32 RogueChaseRadius;
+
 	// ⚠️ 2026-09-26：`CityRecoveryRate` 删除 —— 伤兵池回城一回合回满；阵亡那份由密修所征兵（`FBuildingDef::DivinityRecoveryBonus`）
 
 	/** ⭐ 回到这个比例就**站起来**（⏳ 占位 30%） */

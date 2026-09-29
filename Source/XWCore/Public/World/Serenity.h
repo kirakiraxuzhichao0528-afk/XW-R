@@ -79,6 +79,12 @@ struct FSerenityParams
 	 *    用户 2026-09-21 定：**叛军就是失控者**。
 	 */
 	float RogueChancePerTurn;
+
+	/**
+	 * 骚动 / 疯乱档的城会不会生出失控者（ER-6-11d d1-g，默认开）。
+	 * 与 `bEffectsEnabled` 分开：那个只管产出与增长的奖惩。
+	 */
+	bool bRogueEnabled;
 };
 
 
@@ -171,14 +177,17 @@ namespace XWSerenity
 	XWCORE_API float GetRequiredSerenity(int32 Population);
 
 	/**
-	 * ⭐⭐ 每回合结算**骚动 / 疯乱**两档的失控者（文明6 的"刷出叛军"）。
-	 *
-	 * ⚠️ 本作**不另造单位** —— 用户 2026-09-21 定「**叛军就是失控者**」：
-	 *    ⭐ 从城里挑一个还没失控的人，让他失控（走 `XWDivinity::GoRogue`）。
-	 *
-	 * ⚠️⚠️ `bEffectsEnabled` 关着时**什么都不做**。
-	 * ⭐ 随机走世界的模拟流 —— 同种子必得同结果。
-	 *
+	 * 这座城生一个失控者（ER-6-11d d1-g）：取市民数组里第一个站得起来、没失控、不是化身的人，
+	 * 出城（人口 −1）、站到本城领地里随机一格能站的空地（不含市中心），当场动手一次（`XWCombat::RogueAct`）。
+	 * 城里只剩一个人、或领地里没有空地，就不生。
+	 * @return 失控的人；没生返回空句柄
+	 */
+	XWCORE_API FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 每回合：**骚动 / 疯乱**档的城各按 `RogueChancePerTurn` 掷一次，中了就 `SpawnRogue`（文明6 的「刷出叛军」；
+	 * 用户 2026-09-21 定叛军就是失控者）。只看 `bRogueEnabled`，与产出奖惩的 `bEffectsEnabled` 无关。
+	 * 随机走世界的模拟流 —— 同种子必得同结果。
 	 * @return 这一回合新失控了几个人
 	 */
 	XWCORE_API int32 TickSerenityRogues(FXWWorld& World);

@@ -86,6 +86,7 @@ Combat,WoundedDecayPerTurn,0.87,交战状态下伤兵池每个世界回合乘这
 Combat,DisengageTurns,3,连续几个世界回合没交手（没打人也没被打）算脱战
 Combat,AttacksPerTurn,1,每人每回合能攻击几次（术式可以再加：连击类主动、让队友连击的领域）
 Combat,DownedDeathTurns,5,倒下（重伤）满几个世界回合直接死；期间伤兵池每回合 ×WoundedDecayPerTurn，可被同一格的队友救回城、或被同一格的敌人处决（用户 2026-09-27 定）
+Combat,RogueChaseRadius,3,失控者射程内没人时，往几格内最近的人追过去（占位）
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
 Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0
 Combat,AttributeScaleRate,0.02,每高出基准 1 点，效果 +2%
@@ -113,6 +114,7 @@ Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太�
 Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
 Serenity,bEffectsEnabled,否,安宁度七档的奖惩是否生效
 Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
+Serenity,bRogueEnabled,是,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由

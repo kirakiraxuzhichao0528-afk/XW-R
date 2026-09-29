@@ -146,6 +146,7 @@ enum class EFallenActionResult : uint8
 	NotHostile,      // 处决只能对敌对者
 	NotFriendly,     // 救助只能救同一边的
 	NoCity,          // 没有能送回的城（没文明、信的神也没文明）
+	NotEnoughAppeasement,   // 救失控者：救助者首都库里够格的安抚物不够
 
 	Num
 };
@@ -216,6 +217,16 @@ namespace XWCombat
 	/** 每回合：交战状态下伤兵池衰减；连续 `DisengageTurns` 回合没交手算脱战，不再衰减 */
 	XWCORE_API void TickEngagement(FXWWorld& World);
 
+	/**
+	 * 失控者动一次（ER-6-11d d1-g）：射程内有人就打最近的一个；没有就朝 `RogueChaseRadius` 格内最近的人走，
+	 * 走到射程内再打；再没有就原地不动。失控者和谁都敌对（`XWPeople::AreHostile`）。
+	 * @return 打了或走了
+	 */
+	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);
+
+	/** 每回合：地图上站着的失控者按注册表序各动一次 */
+	XWCORE_API void TickRogues(FXWWorld& World);
+
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------
 
 	/**
@@ -244,11 +255,18 @@ namespace XWCombat
 	/**
 	 * 救助：同一格的**同一边**把他送回最近的城，当场站起来（神性至少 1），之后按城里的恢复规则回血。
 	 * 目标城：他自己文明离这一格最近的城；没文明的人送到他信的那位神的文明最近的城并入籍，那位神没文明就救不了。
+	 *
+	 * 失控者（d1-g）：谁都能救，送到**救助者**文明最近的城并入籍、解除失控；
+	 * 要扣救助者首都库的安抚物 —— 对方当前序列晋升消耗的一半（向上取整，`SequencePromotion.csv`），
+	 * 品级够格就行，先扣最低的。
 	 */
 	XWCORE_API EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen,
 		FCityHandle* OutCity = nullptr);
 
 	XWCORE_API const TCHAR* GetFallenActionResultName(EFallenActionResult Result);
+
+	/** 救这一阶的失控者要几件、至少什么品级；表里查不到返回 0 */
+	XWCORE_API int32 GetRogueRescueCost(ESequenceRank Rank, EAppeasementTier& OutTier);
 
 	/** 每回合：地图上倒下的人伤兵池衰减、满回合数就死；站起来的清掉倒下回合 */
 	XWCORE_API void TickDowned(FXWWorld& World);

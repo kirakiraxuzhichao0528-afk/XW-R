@@ -164,6 +164,7 @@ namespace
 		V.Field(TEXT("DisengageTurns"), P.DisengageTurns);
 		V.Field(TEXT("AttacksPerTurn"), P.AttacksPerTurn);
 		V.Field(TEXT("DownedDeathTurns"), P.DownedDeathTurns);
+		V.Field(TEXT("RogueChaseRadius"), P.RogueChaseRadius);
 		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
 		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);
 		V.Field(TEXT("AttributeScaleRate"), P.AttributeScaleRate);
@@ -203,6 +204,7 @@ namespace
 	{
 		V.Field(TEXT("bEffectsEnabled"), P.bEffectsEnabled);
 		V.Field(TEXT("RogueChancePerTurn"), P.RogueChancePerTurn);
+		V.Field(TEXT("bRogueEnabled"), P.bRogueEnabled);
 	}
 
 	void Visit(FTradeParams& P, FXWParamVisitor& V)

@@ -2156,6 +2156,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
 
 	XWCombat::TickCombat(*this);
+	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：
