@@ -10,7 +10,8 @@ class FXWWorld;
 /**
  * 战斗区域与出手队列（ER-6-11d d2-a，规格 07「战斗区域与出手顺序」）。
  *
- * 交战中的单位（发起攻击或受到伤害后 `DisengageTurns` 回合内）按相距 ≤ `Combat.ZoneRadius` 连成区域，
+ * 交战中的单位（发起攻击或受到伤害后 `DisengageTurns` 回合内）按相距 ≤ `Combat.ZoneRadius` 连成区域；
+ * 交战中、能出手的城（有城墙、有出手守军）也进队列，位置按市中心、排序按出手守军（d3-b）。
  * 每个区域排一条出手队列：一个单位动完下一个才动。不在任何区域里的单位随时行动。
  *
  * 时序：`RunTurns` 停在下一回合的「回合开始」之后，玩家（命令行）在那里行动，所以
@@ -27,9 +28,17 @@ struct FBattleZone
 	/** 现在轮到第几个；等于 `Order.Num()` 表示走完了 */
 	int32 Cursor = 0;
 
+	/**
+	 * 和 `Order` 一一对应：这一格是城就填城（d3-b），人填空句柄。
+	 * 城那一格的 `Order` 是它的出手守军，轮到时按当时的出手守军刷新。
+	 */
+	TArray<FCityHandle> Cities;
+
+	FCityHandle CityAt(int32 Index) const { return Cities.IsValidIndex(Index) ? Cities[Index] : FCityHandle(); }
+
 	friend FArchive& operator<<(FArchive& Ar, FBattleZone& Z)
 	{
-		Ar << Z.Order << Z.Cursor;
+		Ar << Z.Order << Z.Cursor << Z.Cities;
 		return Ar;
 	}
 };
@@ -57,6 +66,9 @@ namespace XWBattle
 
 	/** 正轮到的人空过：攻击次数与移动力清零，队列往下走 */
 	XWCORE_API bool Pass(FXWWorld& World, FPersonHandle Person);
+
+	/** 正轮到的城空过（d3-b） */
+	XWCORE_API bool PassCity(FXWWorld& World, FCityHandle City);
 
 	/** 推进所有区域：跳过已行动 / 倒下 / 不在地图上的人，轮到失控者就让他自动行动，停在第一个要等命令的人 */
 	XWCORE_API void AdvanceAll(FXWWorld& World);

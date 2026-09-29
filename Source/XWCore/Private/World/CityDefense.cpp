@@ -109,4 +109,24 @@ bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City
 	return P->bRogue || P->Civilization != City->Civilization;
 }
 
+bool CanShoot(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	return City && City->LastShotTurn != World.GetCurrentTurn() && GetWallReduction(World, CityHandle) > 0.0f
+		&& GetShooter(World, CityHandle).IsSet();
+}
+
+bool IsEngaged(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && P->LastEngagedTurn != INDEX_NONE && World.GetCurrentTurn() - P->LastEngagedTurn < Window) { return true; }
+	}
+	return false;
+}
+
 } // namespace XWCityDefense

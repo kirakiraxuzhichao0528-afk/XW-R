@@ -525,6 +525,7 @@ const TCHAR* GetAttackResultName(EAttackResult Result)
 	case EAttackResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
 	case EAttackResult::NothingToDo:   return TEXT("没有能打的目标，也没有能放的主动术式");
 	case EAttackResult::CityDefenseEmpty: return TEXT("这座城的城防已经打空了");
+	case EAttackResult::CityCannotShoot:  return TEXT("这座城现在不能出手（没城墙 / 没出手守军 / 本回合打过了）");
 	default:                           return TEXT("未知原因");
 	}
 }

@@ -138,19 +138,19 @@ namespace
 	 * 挑术式目标：距离 = csv 的距离 + 身上的「术式距离」修正。预填的格子有效就用（取前 N 个）；
 	 * 一个都不能用就兜底：敌方挑最近的；治疗挑伤兵池最多的友方；增益挑最近的友方（自己排最后）。N 按「目标数」掷。
 	 */
-	void PickSkillTargets(FXWWorld& World, FPersonHandle Actor, const FNeutralSkillDef& Skill, const FSkillEffectDef& FX,
+	void PickSkillTargets(FXWWorld& World, FPersonHandle Actor, int32 Origin, const FNeutralSkillDef& Skill, const FSkillEffectDef& FX,
 		const TArray<int32>& Tiles, bool bEnemies, bool bHeal, TArray<FPersonHandle>& Out)
 	{
 		Out.Reset();
 		const FPerson* Me = World.GetEntities().FindPerson(Actor);
-		if (!Me) { return; }
+		if (!Me || Origin == INDEX_NONE) { return; }
 		const int32 Range = FMath::Max(0, (Skill.Range == INDEX_NONE ? GetAttackRange(World, Actor) : Skill.Range)
 			+ World.Effects.GetRangeBonus(Actor, TEXT("SkillRange")));
-		auto Valid = [&World, Actor, Me, Range, bEnemies](FPersonHandle H)
+		auto Valid = [&World, Actor, Me, Range, bEnemies, Origin](FPersonHandle H)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
-			if (World.GetGrid().GetDistance(Me->TileIndex, P->TileIndex) > Range) { return false; }
+			if (World.GetGrid().GetDistance(Origin, P->TileIndex) > Range) { return false; }
 			const bool bHostile = H != Actor && AreHostile(*Me, *P);
 			return bHostile == bEnemies;
 		};
@@ -164,7 +164,7 @@ namespace
 			{
 				const FPersonHandle Defender = XWCityDefense::GetDefender(World, City);
 				if (bEnemies && Defender.IsSet() && Out.Num() < Want && XWCityDefense::IsHostileTo(World, Actor, City)
-					&& World.GetGrid().GetDistance(Me->TileIndex, T) <= Range)
+					&& World.GetGrid().GetDistance(Origin, T) <= Range)
 				{
 					Out.AddUnique(Defender);
 				}
@@ -179,17 +179,17 @@ namespace
 
 		// 兜底
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
+		World.GetGrid().GetSpiral(Origin, Range, Disk);
 		TArray<FPersonHandle> Pool;
 		for (int32 T : Disk) { for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T)) { if (Valid(H)) { Pool.AddUnique(H); } } }
 		const FHexGrid& Grid = World.GetGrid();
-		Pool.Sort([&World, &Grid, Me, Actor, bEnemies, bHeal](const FPersonHandle& A, const FPersonHandle& B)
+		Pool.Sort([&World, &Grid, Me, Actor, bEnemies, bHeal, Origin](const FPersonHandle& A, const FPersonHandle& B)
 		{
 			const FPerson* PA = World.GetEntities().FindPerson(A);
 			const FPerson* PB = World.GetEntities().FindPerson(B);
 			if (!bEnemies && bHeal && PA->WoundedTroops != PB->WoundedTroops) { return PA->WoundedTroops > PB->WoundedTroops; }
 			if (!bEnemies && !bHeal && ((A == Actor) != (B == Actor))) { return B == Actor; }   // 增益：别人优先，自己最后
-			const int32 DA = Grid.GetDistance(Me->TileIndex, PA->TileIndex), DB = Grid.GetDistance(Me->TileIndex, PB->TileIndex);
+			const int32 DA = Grid.GetDistance(Origin, PA->TileIndex), DB = Grid.GetDistance(Origin, PB->TileIndex);
 			return DA != DB ? DA < DB : PA->TileIndex < PB->TileIndex;
 		});
 		for (int32 I = 0; I < Pool.Num() && Out.Num() < Want; ++I) { Out.Add(Pool[I]); }
@@ -323,11 +323,18 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
 	if (!Actor) { return EAttackResult::NoAttacker; }
-	if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
+	const bool bAsCity = Order.AsCity.IsSet();
+	if (bAsCity)
+	{
+		// 城出手（d3-b）：动手的必须是这座城此刻的出手守军；有城墙、本回合没打过
+		if (XWCityDefense::GetShooter(World, Order.AsCity) != ActorHandle || !XWCityDefense::CanShoot(World, Order.AsCity)) { return EAttackResult::CityCannotShoot; }
+	}
+	else if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
 	if (!Actor->IsStanding()) { return EAttackResult::Incapacitated; }
 	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
 	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
 
+	const int32 Origin = EffectiveTile(World, ActorHandle);   // 城出手从市中心算
 	const bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
 	const bool bCanActive = !IsRestricted(World, ActorHandle, TEXT("NoActive"));
 	const int32 Range = GetAttackRange(World, ActorHandle);
@@ -345,6 +352,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		}
 		if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
 		const FCityHandle City = XWCityDefense::GetCityAtCenter(World, Tile);
+		if (City.IsSet() && bAsCity) { return EAttackResult::NoTarget; }   // 城不打别的城（用户定）
 		if (City.IsSet())
 		{
 			// 打市中心格 = 打这座城的承受守军（d3-a）
@@ -362,8 +370,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!T) { return EAttackResult::NoTarget; }
 		if (!City.IsSet() && !AreHostile(*Actor, *T)) { return EAttackResult::NotHostile; }
-		if (World.GetGrid().GetDistance(Actor->TileIndex, Tile) > Range) { return EAttackResult::OutOfRange; }
-		if (CliffBlocks(World, Range, Actor->TileIndex, Tile)) { return EAttackResult::CliffBlocked; }
+		if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
+		if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
 	}
 
 	// --- ② 主动术式 ---
@@ -377,7 +385,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		TArray<FPersonHandle> Chosen;
 		if (bNeedsTargets)
 		{
-			PickSkillTargets(World, ActorHandle, *S.Skill, *S.FX, Order.SkillTiles, bEnemies, bHeal, Chosen);
+			PickSkillTargets(World, ActorHandle, Origin, *S.Skill, *S.FX, Order.SkillTiles, bEnemies, bHeal, Chosen);
 			if (Chosen.Num() == 0) { continue; }   // 距离内没目标：不掷
 		}
 		bDidSomething = true;
@@ -420,7 +428,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	if (!bDidSomething) { return EAttackResult::NothingToDo; }
 
 	// --- ③ 普攻（目标可能已被主动术式打倒）---
-	if (Target.IsSet() && CanBeHit(World, Target) && Standing(World, ActorHandle))
+	if (Target.IsSet() && CanBeHit(World, Target) && CanBeHit(World, ActorHandle))
 	{
 		FPersonHandle Victim = Target;
 		// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
@@ -450,14 +458,14 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 		// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
 		if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
-			Counter && CanBeHit(World, Victim) && Standing(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
+			Counter && CanBeHit(World, Victim) && CanBeHit(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
 		{
 			// 城里的守军从市中心算射程
 			const int32 VRange = GetAttackRange(World, Victim);
 			const FPerson* VP = World.GetEntities().FindPerson(Victim);
 			const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
 			const int32 VTile = EffectiveTile(World, Victim);
-			if (World.GetGrid().GetDistance(VTile, AP->TileIndex) <= VRange && !CliffBlocks(World, VRange, VTile, AP->TileIndex))
+			if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
 			{
 				const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
 				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false);
@@ -485,6 +493,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	{
 		Me->AttacksLeft = FMath::Max(0, Me->AttacksLeft - 1);
 		Me->MovementLeft = 0.0f;   // 出手后剩余移动力清零（文明6）
+	}
+	if (bAsCity)
+	{
+		if (FCity* City = World.GetCities().Find(Order.AsCity)) { City->LastShotTurn = World.GetCurrentTurn(); }
+		MarkEngaged(World, ActorHandle);   // 城出过手 = 城进入战斗
 	}
 	FlushHits(World);
 	return EAttackResult::Ok;

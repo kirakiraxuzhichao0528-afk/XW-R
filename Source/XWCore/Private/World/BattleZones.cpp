@@ -3,6 +3,7 @@
 #include "World/BattleZones.h"
 
 #include "Entity/EntityRegistry.h"
+#include "World/CityDefense.h"
 #include "World/Combat.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
@@ -73,6 +74,21 @@ namespace
 		bool bChanged = false;
 		while (World.BattleZones[ZoneIndex].Cursor < World.BattleZones[ZoneIndex].Order.Num())
 		{
+			FBattleZone& Z = World.BattleZones[ZoneIndex];
+			if (const FCityHandle City = Z.CityAt(Z.Cursor); City.IsSet())
+			{
+				// 城（d3-b）：能出手就等命令（出手守军按当时的刷新）；不能出手就跳过；收尾时空过
+				if (!XWCityDefense::CanShoot(World, City)) { ++Z.Cursor; bChanged = true; continue; }
+				Z.Order[Z.Cursor] = XWCityDefense::GetShooter(World, City);
+				if (bForcePass)
+				{
+					if (FCity* C = World.GetCities().Find(City)) { C->LastShotTurn = World.GetCurrentTurn(); }
+					++Z.Cursor;
+					bChanged = true;
+					continue;
+				}
+				break;
+			}
 			const FPersonHandle H = World.BattleZones[ZoneIndex].Order[World.BattleZones[ZoneIndex].Cursor];
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !CanStand(World, H) || HasActed(World, H))
@@ -132,13 +148,16 @@ namespace
 			if (Other && Before(Mine, MakeKey(*Other, 0.0f), /*bUseRoll*/ false)) { At = I; break; }
 		}
 		Zone.Order.Insert(H, At);
+		if (Zone.Cities.Num() > 0 || At < Zone.Cities.Num()) { Zone.Cities.SetNum(FMath::Max(Zone.Cities.Num(), Zone.Order.Num() - 1)); Zone.Cities.Insert(FCityHandle(), At); }
 	}
 
 	/** 把已行动的 H 记进区域（放在正轮到的人前面，只为显示） */
 	void InsertActed(FXWWorld& World, int32 ZoneIndex, FPersonHandle H)
 	{
 		FBattleZone& Zone = World.BattleZones[ZoneIndex];
-		Zone.Order.Insert(H, FMath::Min(Zone.Cursor, Zone.Order.Num()));
+		const int32 At = FMath::Min(Zone.Cursor, Zone.Order.Num());
+		Zone.Order.Insert(H, At);
+		if (Zone.Cities.Num() > 0) { Zone.Cities.SetNum(FMath::Max(Zone.Cities.Num(), Zone.Order.Num() - 1)); Zone.Cities.Insert(FCityHandle(), At); }
 		++Zone.Cursor;
 	}
 }
@@ -186,7 +205,7 @@ void OnEngaged(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 		{
 			FBattleZone& Zone = World.BattleZones.AddDefaulted_GetRef();
 			Zone.Order = { Attacker, Target };
-			Zone.Cursor = 1;   // 攻击者已行动
+			Zone.Cursor = 1;   // 攻击者已行动（城出手时攻击者是出手守军，只为显示）
 			AdvanceAll(World);
 			return;
 		}
@@ -202,9 +221,27 @@ bool Pass(FXWWorld& World, FPersonHandle Person)
 {
 	const int32 Z = FindZoneOf(World, Person);
 	if (Z == INDEX_NONE || GetCurrentActor(World, Z) != Person) { return false; }
+	if (const FCityHandle City = World.BattleZones[Z].CityAt(World.BattleZones[Z].Cursor); City.IsSet())
+	{
+		return PassCity(World, City);   // 轮到的是城：按城空过（d3-b）
+	}
 	MarkActed(World, Person);
 	AdvanceAll(World);
 	return true;
+}
+
+bool PassCity(FXWWorld& World, FCityHandle City)
+{
+	for (FBattleZone& Z : World.BattleZones)
+	{
+		if (Z.CityAt(Z.Cursor) == City)
+		{
+			if (FCity* C = World.GetCities().Find(City)) { C->LastShotTurn = World.GetCurrentTurn(); }
+			AdvanceAll(World);
+			return true;
+		}
+	}
+	return false;
 }
 
 void AdvanceAll(FXWWorld& World)
@@ -222,12 +259,25 @@ void BeginRound(FXWWorld& World)
 {
 	World.BattleZones.Reset();
 
-	// --- 交战中的人（注册表序）---
+	// --- 交战中的人（注册表序），再加交战中、能出手的城（d3-b，位置按市中心）---
 	TArray<FPersonHandle> Engaged;
-	World.GetEntities().ForEachPerson([&World, &Engaged](FPersonHandle H, const FPerson& P)
+	TArray<int32> Tiles;
+	TArray<FCityHandle> EngagedCity;
+	World.GetEntities().ForEachPerson([&World, &Engaged, &Tiles, &EngagedCity](FPersonHandle H, const FPerson& P)
 	{
-		if (P.IsOnMap() && P.IsStanding() && IsEngaged(World, P)) { Engaged.Add(H); }
+		if (P.IsOnMap() && P.IsStanding() && IsEngaged(World, P)) { Engaged.Add(H); Tiles.Add(P.TileIndex); EngagedCity.Add(FCityHandle()); }
 	});
+	{
+		TArray<FCityHandle> AllCities;
+		World.GetCities().GetAllCities(AllCities);
+		for (FCityHandle C : AllCities)
+		{
+			if (!XWCityDefense::IsEngaged(World, C) || !XWCityDefense::CanShoot(World, C)) { continue; }
+			Engaged.Add(XWCityDefense::GetShooter(World, C));
+			Tiles.Add(World.GetCities().Find(C)->CenterTile);
+			EngagedCity.Add(C);
+		}
+	}
 
 	// --- 相距 ≤ ZoneRadius 连成区域（并查集）---
 	const int32 N = Engaged.Num();
@@ -238,10 +288,10 @@ void BeginRound(FXWWorld& World)
 	const int32 Radius = FMath::Max(0, World.CombatParams.ZoneRadius);
 	for (int32 I = 0; I < N; ++I)
 	{
-		const int32 TI = World.GetEntities().FindPerson(Engaged[I])->TileIndex;
+		const int32 TI = Tiles[I];
 		for (int32 J = I + 1; J < N; ++J)
 		{
-			const int32 TJ = World.GetEntities().FindPerson(Engaged[J])->TileIndex;
+			const int32 TJ = Tiles[J];
 			if (World.GetGrid().GetDistance(TI, TJ) <= Radius)
 			{
 				const int32 A = Find(I), B = Find(J);
@@ -252,7 +302,8 @@ void BeginRound(FXWWorld& World)
 
 	// --- 每个区域排队（区域按最早登记的成员排；随机键按注册表序掷）---
 	TMap<int32, int32> RootToZone;
-	TArray<TArray<TPair<FPersonHandle, FOrderKey>>> Members;
+	struct FMember { FPersonHandle Person; FCityHandle City; FOrderKey Key; };
+	TArray<TArray<FMember>> Members;
 	for (int32 I = 0; I < N; ++I)
 	{
 		const int32 Root = Find(I);
@@ -269,13 +320,13 @@ void BeginRound(FXWWorld& World)
 				break;
 			}
 		}
-		Members[*Z].Add({ Engaged[I], Key });
+		Members[*Z].Add({ Engaged[I], EngagedCity[I], Key });
 	}
-	for (TArray<TPair<FPersonHandle, FOrderKey>>& List : Members)
+	for (TArray<FMember>& List : Members)
 	{
-		List.Sort([](const TPair<FPersonHandle, FOrderKey>& A, const TPair<FPersonHandle, FOrderKey>& B) { return Before(A.Value, B.Value); });
+		List.Sort([](const FMember& A, const FMember& B) { return Before(A.Key, B.Key); });
 		FBattleZone& Zone = World.BattleZones.AddDefaulted_GetRef();
-		for (const TPair<FPersonHandle, FOrderKey>& M : List) { Zone.Order.Add(M.Key); }
+		for (const FMember& M : List) { Zone.Order.Add(M.Person); Zone.Cities.Add(M.City); }
 	}
 
 	if (World.BattleZones.Num() > 0)

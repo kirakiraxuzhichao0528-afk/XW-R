@@ -1,0 +1,189 @@
+{
+ "Name": "d3b-1 城出手：有墙能打、没墙不能；出手守军力 + 智最高、射程按武器从市中心算；每回合一次；城按出手守军的敏捷进队列",
+ "Civs": 3,
+ "Cities": [
+  {
+   "Name": "城乙",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ],
+   "Buildings": [
+    "AncientWalls"
+   ]
+  },
+  {
+   "Name": "城丙",
+   "Civ": 2,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "丁",
+   "Civ": 0,
+   "Tile": [
+    13,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 14
+   }
+  },
+  {
+   "Id": "戊",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "射手",
+   "Civ": 1,
+   "InCity": "城乙",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 20,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "盾",
+   "Civ": 1,
+   "InCity": "城乙",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 5,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 8
+   }
+  },
+  {
+   "Id": "丙守",
+   "Civ": 2,
+   "InCity": "城丙",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 20,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "CityAttack",
+   "City": "城丙",
+   "Target": "戊",
+   "Expect": "CityCannotShoot"
+  },
+  {
+   "Do": "CityAttack",
+   "City": "城乙",
+   "Target": "丁",
+   "Expect": "OutOfRange"
+  },
+  {
+   "Do": "CityAttack",
+   "City": "城乙",
+   "Target": "甲"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "甲"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "甲",
+   "Below": 60
+  },
+  {
+   "Do": "CityAttack",
+   "City": "城乙",
+   "Target": "甲",
+   "Expect": "CityCannotShoot"
+  },
+  {
+   "Do": "Attack",
+   "Who": "丁",
+   "Expect": "NothingToDo"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "城乙",
+   "Order": [
+    "城乙",
+    "甲"
+   ],
+   "Current": "城乙"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ],
+   "Expect": "NotYourTurn"
+  },
+  {
+   "Do": "PassCity",
+   "City": "城乙"
+  },
+  {
+   "Check": "Queue",
+   "Of": "城乙",
+   "Current": "甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "TargetTile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Target": "盾"
+  }
+ ]
+}

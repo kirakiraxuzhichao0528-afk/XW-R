@@ -245,6 +245,9 @@ struct FCity
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的守军名单与城墙血量删除。
 	//    新规则（规格 07）：守军从城里的人里按四维选，不另设名单。
 
+	/** 城最近一次出手是哪一回合（ER-6-11d d3-b：每回合一次；出手守军中途换人也不能再打） */
+	int32 LastShotTurn = INDEX_NONE;
+
 	int32 GetPopulation() const { return Citizens.Num(); }
 
 	friend FArchive& operator<<(FArchive& Ar, FCity& City)
@@ -272,6 +275,7 @@ struct FCity
 		Ar << City.CultureTilesGained;
 		Ar << City.ProductionQueue;
 		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
+		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		return Ar;
 	}
 };

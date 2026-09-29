@@ -124,6 +124,7 @@ enum class EAttackResult : uint8
 	NotYourTurn,       // 交战中，出手队列还没轮到他（d2-a）
 	NothingToDo,       // 没给普攻目标，也没有能放的主动术式（d2-d）
 	CityDefenseEmpty,  // 打市中心格，但这座城的城防已经打空了（占城见 d3-d）
+	CityCannotShoot,   // 城出手：没城墙、没出手守军、本回合打过了，或动手的不是出手守军（d3-b）
 
 	Num
 };
@@ -223,6 +224,9 @@ namespace XWCombat
 	{
 		int32 AttackTile = INDEX_NONE;
 		TArray<int32> SkillTiles;
+
+		/** 设了 = 城出手（d3-b）：动手的必须是这座城的出手守军，从市中心出手；只打地图上的单位、不打别的城 */
+		FCityHandle AsCity;
 	};
 
 	struct FActReport

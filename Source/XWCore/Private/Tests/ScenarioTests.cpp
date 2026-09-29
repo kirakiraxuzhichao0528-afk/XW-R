@@ -52,7 +52,7 @@ namespace XWScenario
 	bool FindAttackResult(const FString& Text, EAttackResult& Out)
 	{
 		static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"),
-			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty") };
+			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
 		static_assert(UE_ARRAY_COUNT(Names) == (int32)EAttackResult::Num, "EAttackResult 名字表要跟枚举一起改");
 		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Text == Names[I]) { Out = (EAttackResult)I; return true; } }
 		return false;
@@ -329,6 +329,28 @@ namespace XWScenario
 			if (!FindFallenResult(Want, WantResult)) { Run.Fail(Index, TEXT("Expect 写的不是处决 / 救助结果：") + Want); return; }
 			if (Got != WantResult) { Run.Fail(Index, FString::Printf(TEXT("%s %s %s：想要「%s」，实际「%s」"), *Who, *Do, *Target, XWCombat::GetFallenActionResultName(WantResult), XWCombat::GetFallenActionResultName(Got))); }
 		}
+		else if (Do == TEXT("CityAttack"))
+		{
+			// 城出手：City、Target / TargetTile、SkillTargets、Expect
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("CityAttack 的城不存在")); return; }
+			XWCombat::FActOrder Order;
+			Order.AsCity = *City;
+			FString Target;
+			if (S.TryGetStringField(TEXT("Target"), Target)) { Order.AttackTile = TileOf(Run, Target); }
+			if (S.HasField(TEXT("TargetTile"))) { Order.AttackTile = TileAt(Run, S, TEXT("TargetTile")); }
+			const EAttackResult Got = XWCombat::Act(Run.World, XWCityDefense::GetShooter(Run.World, *City), Order, &Run.LastAct);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			EAttackResult WantResult;
+			if (!FindAttackResult(Want, WantResult)) { Run.Fail(Index, TEXT("Expect 写的不是攻击结果：") + Want); return; }
+			if (Got != WantResult) { Run.Fail(Index, FString::Printf(TEXT("城出手：想要「%s」，实际「%s」"), XWCombat::GetAttackResultName(WantResult), XWCombat::GetAttackResultName(Got))); }
+		}
+		else if (Do == TEXT("PassCity"))
+		{
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City || !XWBattle::PassCity(Run.World, *City)) { Run.Fail(Index, TEXT("城空过失败（没轮到它？）")); }
+		}
 		else if (Do == TEXT("Pass"))
 		{
 			bool bWant = true;
@@ -411,11 +433,22 @@ namespace XWScenario
 		else if (Check == TEXT("Queue"))
 		{
 			// 这个人所在区域的出手队列与正轮到的人
-			const int32 Z = XWBattle::FindZoneOf(Run.World, Run.Get(S.GetStringField(TEXT("Of"))));
+			const FString Of = S.GetStringField(TEXT("Of"));
+			int32 Z = XWBattle::FindZoneOf(Run.World, Run.Get(Of));
+			if (const FCityHandle* OfCity = Run.Cities.Find(Of))
+			{
+				for (int32 I = 0; I < Run.World.BattleZones.Num() && Z == INDEX_NONE; ++I) { if (Run.World.BattleZones[I].Cities.Contains(*OfCity)) { Z = I; } }
+			}
 			if (Z == INDEX_NONE) { Run.Fail(Index, S.GetStringField(TEXT("Of")) + TEXT(" 不在任何战斗区域里")); return; }
 			const FBattleZone& Zone = Run.World.BattleZones[Z];
+			// 城那一格写城名
+			auto EntryName = [&Run, &Zone](int32 I)
+			{
+				for (const TPair<FString, FCityHandle>& C : Run.Cities) { if (C.Value == Zone.CityAt(I)) { return C.Key; } }
+				return Run.NameOf(Zone.Order[I]);
+			};
 			FString Actual;
-			for (FPersonHandle H : Zone.Order) { Actual += (Actual.IsEmpty() ? TEXT("") : TEXT(" ")) + Run.NameOf(H); }
+			for (int32 I = 0; I < Zone.Order.Num(); ++I) { Actual += (Actual.IsEmpty() ? TEXT("") : TEXT(" ")) + EntryName(I); }
 			const TArray<TSharedPtr<FJsonValue>>* Order = nullptr;
 			if (S.TryGetArrayField(TEXT("Order"), Order))
 			{
@@ -427,7 +460,7 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Current"), Current))
 			{
 				const FPersonHandle Now = XWBattle::GetCurrentActor(Run.World, Z);
-				const FString Got = Now.IsSet() ? Run.NameOf(Now) : TEXT("（走完了）");
+				const FString Got = Now.IsSet() ? EntryName(Zone.Cursor) : TEXT("（走完了）");
 				if (Got != Current) { Run.Fail(Index, FString::Printf(TEXT("正轮到想要「%s」，实际「%s」（队列 %s）"), *Current, *Got, *Actual)); }
 			}
 		}

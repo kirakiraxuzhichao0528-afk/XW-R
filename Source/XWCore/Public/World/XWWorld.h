@@ -1128,7 +1128,8 @@ public:
 	// ⚠️ 同日（ER-6-11d d1-g）：神性外泄与超载失控整套删除 —— 存档去掉外泄队列 `QueuedLeaks`、失控峰值 `MassRoguePeaks`，编年史去掉「大规模失控」一类 —— 37 → 38。
 	// ⭐ 2026-09-29（ER-6-11d d2-a）：战斗区域与出手队列 `BattleZones` 进存档 —— 38 → 39。
 	// ⭐ 同日（d2-c）：术式状态容器 `Effects`（效果实例带指令）进存档 —— 39 → 40。
-	static constexpr int32 SaveStateVersion = 40;
+	// ⭐ 同日（d3-b）：`FCity::LastShotTurn`（城每回合出手一次）、`FBattleZone::Cities`（队列里的城）—— 40 → 41。
+	static constexpr int32 SaveStateVersion = 41;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

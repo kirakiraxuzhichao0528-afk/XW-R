@@ -36,4 +36,10 @@ namespace XWCityDefense
 
 	/** 攻方和这座城敌对吗：失控者和谁都敌对；否则不同文明就敌对 */
 	XWCORE_API bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City);
+
+	/** 城这回合还能出手吗：有城墙、有出手守军、本回合没出过手（d3-b） */
+	XWCORE_API bool CanShoot(const FXWWorld& World, FCityHandle City);
+
+	/** 城在交战期间吗：城里有人在交战期内（守军挨过打，或城出过手）（d3-b / d3-c） */
+	XWCORE_API bool IsEngaged(const FXWWorld& World, FCityHandle City);
 }

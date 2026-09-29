@@ -795,6 +795,31 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.City.Attack（ER-6-11d d3-b）----------------------------------------------
+
+	void CityAttack(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.City.Attack <城> <格> [术式目标格…]（城的出手守军从市中心出手；要有城墙，每回合一次）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const FPersonHandle Shooter = XWCityDefense::GetShooter(World, CityHandle);
+		if (!Shooter.IsSet()) { XW_DEV_LOG(TEXT("城「%s」没有出手守军（城防已空）"), *City->Name); return; }
+		if (!RequireTurn(World, Shooter)) { return; }
+		XWCombat::FActOrder Order;
+		Order.AsCity = CityHandle;
+		Order.AttackTile = FCString::Atoi(*Args[1]);
+		for (int32 I = 2; I < Args.Num(); ++I) { Order.SkillTiles.Add(FCString::Atoi(*Args[I])); }
+		XWCombat::FActReport Report;
+		const EAttackResult Result = XWCombat::Act(World, Shooter, Order, &Report);
+		const FPerson* Target = World.GetEntities().FindPerson(Report.Attack.Target);
+		XW_DEV_LOG(TEXT("城「%s」（出手守军「%s」）出手：%s%s"), *City->Name, *World.GetEntities().FindPerson(Shooter)->Name, XWCombat::GetAttackResultName(Result),
+			Target ? *FString::Printf(TEXT("｜打「%s」%.1f，剩神性 %.1f%s"), *Target->Name, Report.Attack.Damage, Target->GetHeldDivinity(), Report.Attack.bDowned ? TEXT("，打倒了") : TEXT("")) : TEXT(""));
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.Battle.Zones / Pass（ER-6-11d d2-a）--------------------------------------
 
 	void BattleZones(const TArray<FString>& Args)
@@ -819,6 +844,12 @@ namespace
 				float Total = 0.0f;
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Total += P->GetEffectiveAttribute((EAttribute)A); }
 				const TCHAR* State = I < Zone.Cursor ? TEXT("已行动") : I == Zone.Cursor ? TEXT("▶ 正轮到") : TEXT("等待");
+				if (const FCity* City = World.GetCities().Find(Zone.CityAt(I)))
+				{
+					XW_DEV_LOG(TEXT("  %d. 城「%s」（出手守军「%s」）｜市中心第 %d 格｜敏捷 %.1f｜%s"), I + 1, *City->Name, *P->Name, City->CenterTile,
+						P->GetEffectiveAttribute(EAttribute::Agility), State);
+					continue;
+				}
 				XW_DEV_LOG(TEXT("  %d. #%d %s%s｜第 %d 格｜敏捷 %.1f｜%s｜四维和 %.1f｜神性 %.1f%s｜%s"), I + 1, People.IndexOfByKey(Zone.Order[I]),
 					*P->Name, P->bRogue ? TEXT("（失控）") : TEXT(""), P->TileIndex, P->GetEffectiveAttribute(EAttribute::Agility),
 					GetSequenceRankName(P->Rank), Total, P->GetHeldDivinity(), P->IsIncapacitated() ? TEXT("（倒下）") : TEXT(""), State);
@@ -829,8 +860,23 @@ namespace
 	void BattlePass(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Battle.Pass <人>（正轮到的人空过）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Battle.Pass <人 | 城名>（正轮到的人或城空过）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
+		{
+			// 城名（d3-b）
+			TArray<FCityHandle> AllCities;
+			World.GetCities().GetAllCities(AllCities);
+			for (FCityHandle C : AllCities)
+			{
+				const FCity* City = World.GetCities().Find(C);
+				if (City && City->Name == Args[0])
+				{
+					XW_DEV_LOG(TEXT("城「%s」空过：%s"), *City->Name, XWBattle::PassCity(World, C) ? TEXT("可以") : TEXT("没轮到它"));
+					Mode->RefreshViewForDev();
+					return;
+				}
+			}
+		}
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 		if (XWBattle::FindZoneOf(World, Who) == INDEX_NONE) { XW_DEV_LOG(TEXT("「%s」不在交战中，不用空过"), *Args[0]); return; }
@@ -1297,6 +1343,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "列这个人附近的敌人、能不能打。用法：XW.Attack.Targets <人>", AttackTargets)
 	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "处决同一格上倒下的敌人。用法：XW.Execute <人> <倒下的人>", ExecuteCmd)
 	XW_DEV_COMMAND(GXWDevRescue, "XW.Rescue", "把同一格上倒下的自己人救回最近的城。用法：XW.Rescue <人> <倒下的人>", RescueCmd)
+	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
