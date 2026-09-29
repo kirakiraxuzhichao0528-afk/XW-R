@@ -12,7 +12,7 @@ namespace XWBattle
 
 namespace
 {
-	/** 排序键：先机组（d2-d 再接）→ 有效敏捷 → 序列 → 有效四维总和 → 随机（用户 2026-09-29 定） */
+	/** 排序键：先攻组（先驱，d2-d 再接）→ 有效敏捷 → 序列 → 有效四维总和 → 随机（用户 2026-09-29 定） */
 	struct FOrderKey
 	{
 		bool bFirst = false;

@@ -28,6 +28,21 @@ const TCHAR* GetTargetGroupName(ETargetGroup Group)
 	}
 }
 
+const TCHAR* GetDamageFilterName(EDamageFilter Filter)
+{
+	switch (Filter)
+	{
+	case EDamageFilter::All:            return TEXT("全部");
+	case EDamageFilter::BasicAttack:    return TEXT("普攻");
+	case EDamageFilter::ActiveSkill:    return TEXT("主动术式");
+	case EDamageFilter::PursuitSkill:   return TEXT("追击术式");
+	case EDamageFilter::Physical:       return TEXT("攻击");
+	case EDamageFilter::Strategy:       return TEXT("策略");
+	case EDamageFilter::DamageOverTime: return TEXT("持续伤害");
+	default:                            return TEXT("未知");
+	}
+}
+
 const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 {
 	switch (Verb)

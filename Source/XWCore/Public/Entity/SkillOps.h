@@ -400,6 +400,9 @@ enum class EDamageFilter : uint8
 	Num
 };
 
+/** 伤害类型的中文名（`SkillEffects.json` 的「伤害类型」栏按它认） */
+XWCORE_API const TCHAR* GetDamageFilterName(EDamageFilter Filter);
+
 
 /** ⭐ 作用在「造成」还是「受到」—— ⚠️ 参照 §2-7 点名这两个必须分开 */
 enum class EEffectDirection : uint8
@@ -551,6 +554,15 @@ struct FEffectOp
 	EDamageFilter  Filter = EDamageFilter::All;
 
 	uint16 Flags = EOpFlags::None;
+
+	/**
+	 * 这一条吃哪一维（ER-6-11d d2-b）。None = 不缩放。
+	 * D 级常见「削弱部分：力量（对抗）」——同一条术式里只有削弱那条缩放，所以缩放挂在指令上。
+	 */
+	EScalingAttribute Scaling = EScalingAttribute::None;
+
+	/** 对抗缩放：看施法者与目标的差值（`GetContestedScale`）；否则只看施法者（`GetAttributeScale`） */
+	bool bContested = false;
 
 	// --- ⭐ 只有 `AddTrigger` 用 -----------------------------------------
 
