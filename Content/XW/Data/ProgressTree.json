@@ -426,10 +426,6 @@
 			],
 			"unlocks": [
 				{
-					"type": "规则或能力",
-					"id": "FlankingSupport"
-				},
-				{
 					"type": "政策卡",
 					"id": "Card.Maneuver"
 				},
