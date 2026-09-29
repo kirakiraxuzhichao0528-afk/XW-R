@@ -297,6 +297,8 @@ namespace
 		V.Field(TEXT("NestInterval"), P.NestInterval);
 		V.Field(TEXT("MaxNests"), P.MaxNests);
 		V.Field(TEXT("NestMinCityDistance"), P.NestMinCityDistance);
+		V.Field(TEXT("NestMinPersonDistance"), P.NestMinPersonDistance);
+		V.Field(TEXT("FirstNestTurn"), P.FirstNestTurn);
 		V.Field(TEXT("NestMinSpacing"), P.NestMinSpacing);
 		V.Field(TEXT("NestMaxMembers"), P.NestMaxMembers);
 		V.Field(TEXT("RaidSpawnInterval"), P.RaidSpawnInterval);
@@ -309,6 +311,8 @@ namespace
 		V.Field(TEXT("Tier2Weight"), P.Tier2Weight);
 		V.Field(TEXT("Tier3Weight"), P.Tier3Weight);
 		V.Field(TEXT("MotherSpecies"), P.MotherSpecies);
+		V.Field(TEXT("FusionTurns"), P.FusionTurns);
+		V.Field(TEXT("FusionMinDivinity"), P.FusionMinDivinity);
 	}
 
 	template <typename T>

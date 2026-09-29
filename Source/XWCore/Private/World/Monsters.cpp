@@ -15,6 +15,7 @@
 #include "World/ResourceTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "World/DivinityFlow.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 
@@ -568,14 +569,16 @@ EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile)
 	return EMonsterHabitat::Anywhere;
 }
 
-FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout)
+FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 MaxTier)
 {
 	const FMonsterParams& P = World.MonsterParams;
 	FRandomStream& Stream = World.GetSimulationStream();
 	int32 Tier = 1;
 	if (!bScout)
 	{
-		const float W1 = FMath::Max(0.0f, P.Tier1Weight), W2 = FMath::Max(0.0f, P.Tier2Weight), W3 = FMath::Max(0.0f, P.Tier3Weight);
+		const float W1 = FMath::Max(0.0f, P.Tier1Weight);
+		const float W2 = MaxTier >= 2 ? FMath::Max(0.0f, P.Tier2Weight) : 0.0f;
+		const float W3 = MaxTier >= 3 ? FMath::Max(0.0f, P.Tier3Weight) : 0.0f;
 		const float Roll = Stream.FRand() * FMath::Max(W1 + W2 + W3, KINDA_SMALL_NUMBER);
 		Tier = Roll < W1 ? 1 : (Roll < W1 + W2 ? 2 : 3);
 	}
@@ -641,6 +644,11 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 	World.GetEntities().GetAllCivilizations(Civs);
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
+	TArray<int32> PeopleTiles;   // 地图上的人（不算怪物）：巢穴要离他们够远
+	World.GetEntities().ForEachPerson([&PeopleTiles](FPersonHandle, const FPerson& Person)
+	{
+		if (Person.IsOnMap() && !Person.IsMonster()) { PeopleTiles.Add(Person.TileIndex); }
+	});
 
 	int32 Made = 0;
 	for (int32 I = 0; I < Count; ++I)
@@ -666,6 +674,10 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 			{
 				if (Grid.GetDistance(T, World.MonsterNests[N].Tile) < P.NestMinSpacing) { bOk = false; }
 			}
+			for (int32 N = 0; bOk && N < PeopleTiles.Num(); ++N)
+			{
+				if (Grid.GetDistance(T, PeopleTiles[N]) < P.NestMinPersonDistance) { bOk = false; }
+			}
 			if (bOk) { Candidates.Add(T); }
 		}
 		if (Candidates.Num() == 0) { break; }
@@ -688,11 +700,14 @@ void TickNests(FXWWorld& World)
 		if (Nest.bRaiding && !World.GetCities().Find(Nest.Target)) { Nest.bRaiding = false; Nest.Target = FCityHandle(); }
 	}
 
-	// ② 刷巢穴：第一次进来放开局那批，之后每 NestInterval 回合补一个
+	// ② 刷巢穴：到了 FirstNestTurn 放开局那批，之后每 NestInterval 回合补一个
 	if (World.NextNestTurn == INDEX_NONE)
 	{
-		SpawnNests(World, FMath::Min(P.InitialNests, P.MaxNests));
-		World.NextNestTurn = Turn + FMath::Max(1, P.NestInterval);
+		if (Turn >= P.FirstNestTurn)
+		{
+			SpawnNests(World, FMath::Min(P.InitialNests, P.MaxNests));
+			World.NextNestTurn = Turn + FMath::Max(1, P.NestInterval);
+		}
 	}
 	else if (Turn >= World.NextNestTurn)
 	{
@@ -717,6 +732,38 @@ void TickNests(FXWWorld& World)
 		const FPersonHandle Raider = SpawnNear(World, Nest.Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ false));
 		if (Raider.IsSet()) { World.MonsterNests[N].Raiders.Add(Raider); World.MonsterNests[N].LastSpawnTurn = Turn; }
 	}
+}
+
+int32 TickFusions(FXWWorld& World)
+{
+	const FMonsterParams& P = World.MonsterParams;
+	const int32 Turn = World.GetCurrentTurn();
+	TArray<int32> Tiles;
+	World.ScatteredSince.GetKeys(Tiles);
+	Tiles.Sort();   // ⚠️ 格序 —— 确定性
+	int32 Made = 0;
+	for (int32 Tile : Tiles)
+	{
+		const float Amount = XWDivinityFlow::GetScatteredAt(World, Tile);
+		if (Amount <= 0.0f) { World.ScatteredSince.Remove(Tile); continue; }
+		if (Amount < P.FusionMinDivinity || Turn - World.ScatteredSince[Tile] < P.FusionTurns) { continue; }
+		if (World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)
+			|| World.GetOccupancy().GetPeopleAt(Tile).Num() > 0) { continue; }   // 格上有人就等
+
+		const FName Species = PickSpecies(World, GetHabitatAt(World, Tile), /*bScout*/ false, /*MaxTier*/ 2);
+		const FPersonHandle H = Spawn(World, Species, Tile);
+		if (!H.IsSet()) { continue; }
+		const float Eaten = XWDivinityFlow::TakeScatteredAt(World, Tile, Amount);
+		World.ScatteredSince.Remove(Tile);
+		FPerson* Fusion = World.GetEntities().FindPerson(H);
+		const FMonsterDef* Def = Find(Species);
+		Fusion->Name = FString::Printf(TEXT("骸%s·%d"), Def ? *Def->Name.RightChop(1) : TEXT("?"), H.Index);
+		Fusion->MonsterMaxBlood = Eaten;
+		Fusion->BoundReason = Eaten;
+		UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的散落神性生出「%s」（血 %.1f）"), Tile, *Fusion->Name, Eaten);
+		++Made;
+	}
+	return Made;
 }
 
 int32 ResolveDeaths(FXWWorld& World)

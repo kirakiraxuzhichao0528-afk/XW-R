@@ -30,6 +30,7 @@ void Scatter(FXWWorld& World, int32 TileIndex, float Amount)
 	}
 
 	World.ScatteredDivinity.FindOrAdd(TileIndex) += Amount;
+	if (!World.ScatteredSince.Contains(TileIndex)) { World.ScatteredSince.Add(TileIndex, World.GetCurrentTurn()); }   // 融合体计时（d4-e）
 }
 
 float GetScatteredAt(const FXWWorld& World, int32 TileIndex)
@@ -60,6 +61,7 @@ float TakeScatteredAt(FXWWorld& World, int32 TileIndex, float Amount)
 	if (*Found <= KINDA_SMALL_NUMBER)
 	{
 		World.ScatteredDivinity.Remove(TileIndex);
+		World.ScatteredSince.Remove(TileIndex);
 	}
 
 	return Taken;

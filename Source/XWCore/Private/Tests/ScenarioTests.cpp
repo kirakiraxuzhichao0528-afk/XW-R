@@ -494,6 +494,11 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Mother"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Mother); }
 			if (S.TryGetStringField(TEXT("Scout"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Scout); }
 		}
+		else if (Do == TEXT("Scatter"))
+		{
+			// 在一格撒散落神性（d4-e）：{"Do":"Scatter","Tile":[列,行],"Amount":60}
+			XWDivinityFlow::Scatter(Run.World, TileAt(Run, S, TEXT("Tile")), (float)S.GetNumberField(TEXT("Amount")));
+		}
 		else if (Do == TEXT("SeedNests"))
 		{
 			// 按规则刷巢穴（看不见的格、离城、离别的巢）：Count；Expect = 应刷出几个（不写 = Count）
@@ -756,6 +761,25 @@ namespace XWScenario
 				if (!City || Nest.Target != *City) { Run.Fail(Index, TEXT("巢穴的目标城不是 ") + Text); }
 			}
 			if (S.TryGetStringField(TEXT("Habitat"), Text) && Text != GetMonsterHabitatName(Nest.Habitat)) { Run.Fail(Index, FString::Printf(TEXT("巢穴地形想要 %s，实际 %s"), *Text, GetMonsterHabitatName(Nest.Habitat))); }
+		}
+		else if (Check == TEXT("Monster"))
+		{
+			// 一格上站着的怪物（d4-e）：Tile；Is（有没有）、NamePrefix（名字开头）、Blood（血上限 ±0.01）
+			const int32 Tile = TileAt(Run, S, TEXT("Tile"));
+			const FPerson* Found = nullptr;
+			for (FPersonHandle H : Run.World.GetOccupancy().GetPeopleAt(Tile))
+			{
+				const FPerson* P = Run.World.GetEntities().FindPerson(H);
+				if (P && P->IsMonster()) { Found = P; break; }
+			}
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if ((Found != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("那一格想要%s怪物"), bWant ? TEXT("有") : TEXT("没有"))); return; }
+			if (!Found) { return; }
+			FString Prefix;
+			if (S.TryGetStringField(TEXT("NamePrefix"), Prefix) && !Found->Name.StartsWith(Prefix)) { Run.Fail(Index, FString::Printf(TEXT("怪物名字想要以 %s 开头，实际 %s"), *Prefix, *Found->Name)); }
+			double Blood = 0.0;
+			if (S.TryGetNumberField(TEXT("Blood"), Blood) && !FMath::IsNearlyEqual(Found->MonsterMaxBlood, (float)Blood, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("怪物血上限想要 %.2f，实际 %.2f"), Blood, Found->MonsterMaxBlood)); }
 		}
 		else if (Check == TEXT("NestsHidden"))
 		{

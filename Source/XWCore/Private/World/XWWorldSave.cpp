@@ -148,6 +148,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Adam;
 	Mark(TEXT("ScatteredDivinity"));
 	XWArchive::SerializeSorted(Ar, ScatteredDivinity);
+	XWArchive::SerializeSorted(Ar, ScatteredSince);   // d4-e
 
 	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
 	XWArchive::SerializeSorted(Ar, Appearances);

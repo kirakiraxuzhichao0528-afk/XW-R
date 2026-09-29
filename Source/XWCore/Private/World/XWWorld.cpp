@@ -87,6 +87,7 @@ void FXWWorld::Reset()
 	NextNestTurn = INDEX_NONE;
 	Effects.Reset();
 	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
+	ScatteredSince.Reset();       // 融合体计时（d4-e）
 	Items.Reset();
 	TurnManager.Reset();
 	Occupancy.Reset();
@@ -2231,6 +2232,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
+	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：

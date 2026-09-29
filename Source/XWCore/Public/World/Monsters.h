@@ -70,6 +70,10 @@ struct FMonsterParams
 	int32 MaxNests;
 	/** 离任何城至少几格 */
 	int32 NestMinCityDistance;
+	/** 离地图上任何人（不算怪物）至少几格（用户 2026-09-30 定：避开游荡的开国者） */
+	int32 NestMinPersonDistance;
+	/** 第几回合放开局那批（用户 2026-09-30 定：推迟，别在文明出现前就放） */
+	int32 FirstNestTurn;
 	/** 两个巢穴之间至少几格 */
 	int32 NestMinSpacing;
 	/** 每个巢穴在场的怪最多几只（斥候算、巢母不算） */
@@ -92,6 +96,10 @@ struct FMonsterParams
 	float Tier3Weight;
 	/** 巢母的物种 Id */
 	FName MotherSpecies;
+	/** 融合体：散落神性在原地放满几回合（d4-e） */
+	int32 FusionTurns;
+	/** 融合体：那一格至少要有多少散落神性，少了不生（用户 2026-09-30 定 50） */
+	float FusionMinDivinity;
 };
 
 /** 一个巢穴（d4-d，进存档） */
@@ -186,8 +194,15 @@ namespace XWMonsters
 	/** 这一格的出没地形：森林 / 雨林 / 沼泽 → 林沼；丘陵 → 丘陵；平原 / 草原且 `HorseRadius` 格内有马 → 原野；其余 → 各处 */
 	XWCORE_API EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile);
 
-	/** 按巢穴的出没地形掷一种怪（掷档 → 这档里能刷的随机一种；这档没有就降一档）；bScout = 只要一档 */
-	XWCORE_API FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout);
+	/** 按出没地形掷一种怪（掷档 → 这档里能刷的随机一种；这档没有就降一档）；bScout = 只要一档；MaxTier = 最高掷到几档 */
+	XWCORE_API FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 MaxTier = 3);
+
+	/**
+	 * 血肉融合体（d4-e）：散落神性在原地放满 `FusionTurns` 回合、至少 `FusionMinDivinity`，这一格能站且空着 →
+	 * 生一只融合体（按地形挑一档 / 二档底子，名字首字换成「骸」），吃掉那一格的散落神性，血 = 吃掉的量。
+	 * @return 生了几只
+	 */
+	XWCORE_API int32 TickFusions(FXWWorld& World);
 
 	/** 在一格直接建巢穴（不查看不看得见、离城多远）：巢母站上去、旁边放一只斥候。失败返回 INDEX_NONE，成功返回巢穴下标 */
 	XWCORE_API int32 CreateNest(FXWWorld& World, int32 Tile);

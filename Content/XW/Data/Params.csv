@@ -158,6 +158,8 @@ Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 
 Monster,NestInterval,10,之后每几回合补一个巢穴
 Monster,MaxNests,8,全图最多几个巢穴
 Monster,NestMinCityDistance,7,巢穴离任何城至少几格
+Monster,NestMinPersonDistance,7,巢穴离地图上任何人（不算怪物）至少几格（避开游荡的开国者）
+Monster,FirstNestTurn,20,第几回合放开局那批巢穴
 Monster,NestMinSpacing,5,两个巢穴之间至少几格
 Monster,NestMaxMembers,4,每个巢穴在场的怪最多几只（斥候算、巢母不算）
 Monster,RaidSpawnInterval,5,转入袭击后每几回合放一只；斥候死了也按这个间隔补
@@ -170,3 +172,5 @@ Monster,Tier1Weight,60,刷怪掷档：一档权重
 Monster,Tier2Weight,30,刷怪掷档：二档权重
 Monster,Tier3Weight,10,刷怪掷档：三档权重
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
+Monster,FusionTurns,5,血肉融合体：散落神性在原地放满几回合
+Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落神性，少了不生

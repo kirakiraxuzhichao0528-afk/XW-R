@@ -860,6 +860,9 @@ public:
 	 */
 	TMap<int32, float> ScatteredDivinity;
 
+	/** 每格散落神性从哪一回合开始有（血肉融合体计时，d4-e；取空时删；进存档） */
+	TMap<int32, int32> ScatteredSince;
+
 	/**
 	 * ⭐⭐ **外观旁表**（人 → 外观，2026-09-19，重构日志 H-12）。
 	 *
@@ -1148,7 +1151,8 @@ public:
 	// ⭐ 同日（d3-d）：`FCity::CapturedTurn`（占下那一回合才能摧毁）—— 41 → 42。
 	// ⭐ 2026-09-30（d4-a）：`FPerson::MonsterSpecies` / `MonsterMaxBlood`（中立怪物）—— 42 → 43。
 	// ⭐ 同日（d4-d）：中立怪物巢穴 `MonsterNests` / `NextNestTurn` —— 43 → 44。
-	static constexpr int32 SaveStateVersion = 44;
+	// ⭐ 同日（d4-e）：`ScatteredSince`（散落神性计时，血肉融合体）—— 44 → 45。
+	static constexpr int32 SaveStateVersion = 45;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
