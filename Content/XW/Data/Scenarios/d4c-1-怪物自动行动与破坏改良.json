@@ -1,0 +1,206 @@
+{
+ "Name": "d4c-1 怪物自动行动：射程内就打；追到 3 格内的人旁边再打；打敌方城（城防守军掉血）；没打到人站在改良上就破坏（产出归零）；去 3 格内的改良破坏；破坏状态存档读回",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "Cities": [
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "狼",
+   "Monster": "腐鬃狼",
+   "Tile": [
+    12,
+    10
+   ]
+  },
+  {
+   "Id": "乙",
+   "Civ": 0,
+   "Tile": [
+    22,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "鸦",
+   "Monster": "刺翎鸦",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Id": "蟾",
+   "Monster": "瘤背蟾",
+   "Tile": [
+    36,
+    10
+   ]
+  },
+  {
+   "Id": "猪",
+   "Monster": "裂角猪",
+   "Tile": [
+    5,
+    20
+   ]
+  },
+  {
+   "Id": "守",
+   "Civ": 1,
+   "InCity": "乙城",
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 20,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "豹",
+   "Monster": "黯斑豹",
+   "Tile": [
+    32,
+    20
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Improve",
+   "Tile": [
+    36,
+    10
+   ],
+   "Improvement": "Farm"
+  },
+  {
+   "Do": "Improve",
+   "Tile": [
+    7,
+    20
+   ],
+   "Improvement": "Farm"
+  },
+  {
+   "Check": "TileYield",
+   "Tile": [
+    36,
+    10
+   ],
+   "Yield": "食物",
+   "Is": 4
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    36,
+    10
+   ],
+   "Is": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "乙",
+   "Below": 60
+  },
+  {
+   "Check": "Near",
+   "Who": "狼",
+   "Of": [
+    10,
+    10
+   ],
+   "Distance": 1
+  },
+  {
+   "Check": "Divinity",
+   "Who": "甲",
+   "Below": 60
+  },
+  {
+   "Check": "Divinity",
+   "Who": "守",
+   "Below": 60
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    36,
+    10
+   ]
+  },
+  {
+   "Check": "TileYield",
+   "Tile": [
+    36,
+    10
+   ],
+   "Yield": "食物",
+   "Is": 3
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    7,
+    20
+   ]
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Civ": 1
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    36,
+    10
+   ]
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    7,
+    20
+   ]
+  }
+ ]
+}

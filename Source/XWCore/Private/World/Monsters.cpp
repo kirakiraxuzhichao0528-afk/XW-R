@@ -3,7 +3,11 @@
 #include "World/Monsters.h"
 
 #include "Core/XWData.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Movement/MapOccupancy.h"
+#include "World/CityDefense.h"
+#include "World/Combat.h"
 #include "Entity/PersonTypes.h"
 #include "Movement/MovementRules.h"
 #include "Entity/CivilizationTypes.h"
@@ -309,6 +313,142 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	World.MonsterDeathNotes.Add(Note);
 	World.KillPerson(MonsterHandle, Killer);   // 怪物的神性消散（KillPerson 里跳过散落）
 	return Note;
+}
+
+namespace
+{
+	/** Radius 格内能打的目标格：站着的敌对战斗人员、城防没空的城的市中心；按（距离，格号）排 */
+	void GatherTargets(const FXWWorld& World, FPersonHandle Self, int32 Radius, TArray<int32>& Out)
+	{
+		Out.Reset();
+		const FPerson* Me = World.GetEntities().FindPerson(Self);
+		if (!Me || Radius <= 0) { return; }
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<int32> Disk;
+		Grid.GetSpiral(Me->TileIndex, Radius, Disk);
+		for (int32 T : Disk)
+		{
+			if (T == Me->TileIndex) { continue; }
+			const FCityHandle City = XWCityDefense::GetCityAtCenter(World, T);
+			if (City.IsSet())
+			{
+				if (XWCityDefense::IsHostileTo(World, Self, City) && XWCityDefense::GetDefender(World, City).IsSet()) { Out.Add(T); }
+				continue;
+			}
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (P && P->IsStanding() && XWPeople::AreHostile(*Me, *P) && !XWCombat::IsNonCombatant(World, H)) { Out.Add(T); break; }
+			}
+		}
+		const int32 From = Me->TileIndex;
+		Out.Sort([&Grid, From](int32 A, int32 B)
+		{
+			const int32 DA = Grid.GetDistance(From, A), DB = Grid.GetDistance(From, B);
+			return DA != DB ? DA < DB : A < B;
+		});
+	}
+
+	bool TryAttack(FXWWorld& World, FPersonHandle Self)
+	{
+		TArray<int32> Targets;
+		GatherTargets(World, Self, XWCombat::GetAttackRange(World, Self), Targets);
+		for (int32 T : Targets)   // 最近的打不到（断崖）就换下一个
+		{
+			if (XWCombat::Attack(World, Self, T) == EAttackResult::Ok) { return true; }
+		}
+		return false;
+	}
+
+	/** 朝 Goals 里的格（按给的顺序）走：能到就一格一格按移动力走；bAdjacent = 走到目标旁边而不是站上去 */
+	bool WalkToward(FXWWorld& World, FPersonHandle Self, const TArray<int32>& Goals, bool bAdjacent)
+	{
+		const FHexGrid& Grid = World.GetGrid();
+		const FMovementCostParams Move = World.GetMovementParamsFor(Self);
+		for (int32 Target : Goals)
+		{
+			const int32 From = World.GetEntities().FindPerson(Self)->TileIndex;
+			TArray<int32> Stops;
+			if (bAdjacent) { Grid.GetNeighbors(Target, Stops); } else { Stops.Add(Target); }
+			Stops.RemoveAll([&World, Self, &Move](int32 T)
+			{
+				return World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(Self, T);
+			});
+			Stops.Sort([&Grid, From](int32 A, int32 B)
+			{
+				const int32 DA = Grid.GetDistance(From, A), DB = Grid.GetDistance(From, B);
+				return DA != DB ? DA < DB : A < B;
+			});
+			for (int32 Goal : Stops)
+			{
+				const FPathResult Path = World.PlanPath(Self, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+				if (!Path.bSuccess || Path.GetStepCount() == 0) { continue; }
+				bool bMoved = false;
+				for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)
+				{
+					if (!World.MovePersonTo(Self, Path.Tiles[Step])) { break; }
+					bMoved = true;
+					if (World.GetEntities().FindPerson(Self)->MovementLeft <= 0.0f) { break; }
+				}
+				if (bMoved) { return true; }
+			}
+		}
+		return false;
+	}
+}
+
+bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
+{
+	if (!World.GetGrid().IsValidIndex(Tile)) { return false; }
+	const FTile& T = World.GetMap().GetTile(Tile);
+	if (!T.GetWorkingImprovement().IsValid()) { return false; }
+	World.GetMapMutable().SetImprovementPillaged(Tile, true);
+	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
+	const FPerson* P = World.GetEntities().FindPerson(By);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」破坏了第 %d 格的%s"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("改良"));
+	return true;
+}
+
+bool Act(FXWWorld& World, FPersonHandle Self)
+{
+	const FPerson* Me = World.GetEntities().FindPerson(Self);
+	if (!Me || !Me->IsMonster() || !Me->IsOnMap() || !Me->IsStanding()) { return false; }
+
+	// ① 射程内有目标就打
+	if (TryAttack(World, Self)) { return true; }
+
+	// ② 追击半径内有目标：走到旁边再打
+	const int32 Radius = World.CombatParams.RogueChaseRadius;
+	TArray<int32> Targets;
+	GatherTargets(World, Self, Radius, Targets);
+	if (Targets.Num() > 0 && WalkToward(World, Self, Targets, /*bAdjacent*/ true))
+	{
+		if (!World.GetEntities().FindPerson(Self)) { return true; }
+		if (TryAttack(World, Self)) { return true; }
+		return Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self) || true;
+	}
+
+	// ③ 没打到人：站在完好的改良上就破坏；否则去半径内最近的完好改良，到了就破坏
+	const int32 Here = World.GetEntities().FindPerson(Self)->TileIndex;
+	if (Pillage(World, Here, Self)) { return true; }
+	TArray<int32> Disk, Spots;
+	World.GetGrid().GetSpiral(Here, Radius, Disk);
+	for (int32 T : Disk)
+	{
+		if (T != Here && World.GetMap().GetTile(T).GetWorkingImprovement().IsValid()) { Spots.Add(T); }
+	}
+	const FHexGrid& Grid = World.GetGrid();
+	Spots.Sort([&Grid, Here](int32 A, int32 B)
+	{
+		const int32 DA = Grid.GetDistance(Here, A), DB = Grid.GetDistance(Here, B);
+		return DA != DB ? DA < DB : A < B;
+	});
+	if (Spots.Num() > 0 && WalkToward(World, Self, Spots, /*bAdjacent*/ false))
+	{
+		Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self);
+		return true;
+	}
+	return false;
 }
 
 int32 ResolveDeaths(FXWWorld& World)

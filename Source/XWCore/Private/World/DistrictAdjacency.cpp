@@ -153,7 +153,7 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 		//    ⭐ 于是相邻加成会随改良一块块建起来而增长，
 		//       ⚠️ 而改良被拆或被区域盖掉时也会跟着掉（脏标记订阅了 Improvement）。
 		case EAdjacencySource::MineOrQuarry:
-			if (Tile.Improvement.IsValid())
+			if (Tile.GetWorkingImprovement().IsValid())   // 被破坏的不算（d4-c）
 			{
 				if (const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement))
 				{

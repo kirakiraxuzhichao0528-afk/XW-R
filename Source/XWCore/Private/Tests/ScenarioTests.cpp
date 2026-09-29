@@ -20,6 +20,8 @@
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/Monsters.h"
+#include "World/YieldTypes.h"
+#include "World/ImprovementTypes.h"
 #include "Entity/CivilizationTypes.h"
 #include "World/DivinityFlow.h"
 #include "World/ResourceTypes.h"
@@ -473,6 +475,13 @@ namespace XWScenario
 			const XWCityDefense::ERazeResult Got = City ? XWCityDefense::Raze(Run.World, *City) : XWCityDefense::ERazeResult::NoCity;
 			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("摧毁：想要 %s，实际 %s"), *Want, Names[(int32)Got])); }
 		}
+		else if (Do == TEXT("Improve"))
+		{
+			// 摆一个建好的改良（d4-c）：{"Do":"Improve","Tile":[列,行],"Improvement":"Farm"}
+			const FImprovementId Id = XWImprovements::FindId(FName(*S.GetStringField(TEXT("Improvement"))));
+			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
+			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
+		}
 		else if (Do == TEXT("Mark"))
 		{
 			// 记下所有人此刻的神性，之后 Divinity 检查可以写 BelowMark / AboveMark
@@ -679,6 +688,25 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Is"), V) && !FMath::IsNearlyEqual(Have, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
 			if (S.TryGetNumberField(TEXT("AtLeast"), V) && Have < V - 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至少 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
 			if (S.TryGetNumberField(TEXT("AtMost"), V) && Have > V + 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至多 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
+		}
+		else if (Check == TEXT("Pillaged"))
+		{
+			// 一格的改良是不是「已破坏」（d4-c）
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const bool bGot = Run.World.GetMap().GetTile(TileAt(Run, S, TEXT("Tile"))).bImprovementPillaged != 0;
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("改良已破坏 想要 %s，实际 %s"), bWant ? TEXT("是") : TEXT("否"), bGot ? TEXT("是") : TEXT("否"))); }
+		}
+		else if (Check == TEXT("TileYield"))
+		{
+			// 一格的产出（按地图真实数据）：Tile、Yield（食物 / 生产力 / 金币 …）、Is
+			const FString Name = S.GetStringField(TEXT("Yield"));
+			EYieldType Yield = EYieldType::Num;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			if (Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Yield 写错了：") + Name); return; }
+			const float Have = FYieldTable::GetPlaceholder().ComputeTileYields(Run.World.GetMap(), TileAt(Run, S, TEXT("Tile"))).Get(Yield);
+			const float Want = (float)S.GetNumberField(TEXT("Is"));
+			if (!FMath::IsNearlyEqual(Have, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要 %.2f，实际 %.2f"), *Name, Want, Have)); }
 		}
 		else if (Check == TEXT("Scattered"))
 		{

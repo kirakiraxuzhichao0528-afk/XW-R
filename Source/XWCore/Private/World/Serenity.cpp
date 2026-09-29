@@ -122,7 +122,7 @@ float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& Wor
 			if (!Res || Res->Class != EResourceClass::Luxury || Seen.Contains(Res->Name)) { continue; }
 			if (!XWResources::IsVisibleTo(*Res, &CivData->Progress)) { continue; }
 
-			const FImprovementDef* Imp = Tile.Improvement.IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
+			const FImprovementDef* Imp = Tile.GetWorkingImprovement().IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;   // 被破坏的不算（d4-c）
 			if (!Imp || !Imp->Improves(Res->Name)) { continue; }
 
 			Seen.Add(Res->Name);

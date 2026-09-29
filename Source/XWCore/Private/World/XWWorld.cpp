@@ -1627,7 +1627,7 @@ float FXWWorld::GetCityImprovementHousing(FCityHandle City) const
 	for (int32 TileIndex : CityData->OwnedTiles)
 	{
 		const FTile& Tile = GetMap().GetTile(TileIndex);
-		if (!Tile.Improvement.IsValid())
+		if (!Tile.GetWorkingImprovement().IsValid())   // 被破坏的不算（d4-c）
 		{
 			continue;
 		}
@@ -2491,7 +2491,7 @@ void FXWWorld::TickTreasuries()
 
 					// ⭐ 文明6：战略资源**改良之后才开始进存量**；奇珍同样（2026-09-27 ER-6-11c b）。
 					// ⚠️ 地图上有一块铁 ≠ 你能用它 —— 得先派人去建矿山。
-					const FImprovementDef* Imp = Tile.Improvement.IsValid()
+					const FImprovementDef* Imp = Tile.GetWorkingImprovement().IsValid()   // 被破坏的不入库（d4-c）
 						? XWImprovements::Find(Tile.Improvement) : nullptr;
 					if (!Imp || !Imp->Improves(Res->Name)) { continue; }
 

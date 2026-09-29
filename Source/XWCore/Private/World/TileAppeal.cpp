@@ -142,7 +142,7 @@ int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
 		}
 
 		// --- 改良设施 ---
-		if (Neighbor.Improvement.IsValid()
+		if (Neighbor.GetWorkingImprovement().IsValid()   // 被破坏的不算（d4-c）
 			&& IsExtractiveImprovement(Neighbor.Improvement))
 		{
 			Appeal += Params.ExtractiveImprovementPenalty;

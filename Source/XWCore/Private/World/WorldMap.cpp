@@ -142,6 +142,17 @@ void FWorldMap::SetImprovement(int32 TileIndex, FImprovementId NewImprovement)
 		return;
 	}
 	Tile.Improvement = NewImprovement;
+	Tile.bImprovementPillaged = 0;   // 换了改良就不再是破坏状态（d4-c）
+	MarkChanged(TileIndex, ETileChangeFlags::Improvement);
+}
+
+void FWorldMap::SetImprovementPillaged(int32 TileIndex, bool bPillaged)
+{
+	check(Grid.IsValidIndex(TileIndex));
+	FTile& Tile = Tiles[TileIndex];
+	const uint8 Value = (bPillaged && Tile.Improvement.IsValid()) ? 1 : 0;
+	if (Tile.bImprovementPillaged == Value) { return; }
+	Tile.bImprovementPillaged = Value;
 	MarkChanged(TileIndex, ETileChangeFlags::Improvement);
 }
 
@@ -206,6 +217,7 @@ void FWorldMap::CopyTileFrom(int32 TileIndex, const FTile& Source)
 	SetLandmark(TileIndex, Source.Landmark);
 	SetAppeal(TileIndex, Source.Appeal);
 	SetRoad(TileIndex, Source.bHasRoad != 0);
+	SetImprovementPillaged(TileIndex, Source.bImprovementPillaged != 0);
 
 	// 河流按位掩码直接覆写。
 	// 不能走 SetRiverOnEdge —— 那个接口会连带改邻居，

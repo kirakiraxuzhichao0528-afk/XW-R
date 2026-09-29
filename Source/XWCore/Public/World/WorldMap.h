@@ -72,6 +72,9 @@ public:
 	void SetResource(int32 TileIndex, FResourceId NewResource);
 	void SetImprovement(int32 TileIndex, FImprovementId NewImprovement);
 
+	/** 改良「已破坏」（d4-c）。没有改良时设不上；换改良（`SetImprovement`）会清掉 */
+	void SetImprovementPillaged(int32 TileIndex, bool bPillaged);
+
 	/** ⭐ 铺路 / 拆路（M5.3）。道路是商人往返踩出来的副产品 */
 	void SetRoad(int32 TileIndex, bool bHasRoad);
 	void SetLandmark(int32 TileIndex, FLandmarkId NewLandmark);

@@ -97,6 +97,17 @@ namespace XWMonsters
 	 */
 	XWCORE_API FString Slay(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer);
 
+	/**
+	 * 怪物自动行动（d4-c，同失控者）：射程内有敌人或敌方城（城防没空）就打最近的；没有就朝
+	 * `Combat.RogueChaseRadius` 格内最近的目标走过去再打；这回合没打到人，站在完好的改良上就破坏它，
+	 * 否则朝半径内最近的完好改良走过去、到了就破坏。人和城按距离一起排，不分先后。
+	 * @return 做了什么（打了、走了或破坏了）
+	 */
+	XWCORE_API bool Act(FXWWorld& World, FPersonHandle Monster);
+
+	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复）。没有改良或已破坏返回 false */
+	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
+
 	/** 处理挨打时记下的死亡（已经不空血的跳过）；再扫一遍没记下却已经打空的怪物（没有击杀者，不掉）。@return 死了几只 */
 	XWCORE_API int32 ResolveDeaths(FXWWorld& World);
 }

@@ -277,7 +277,7 @@ FBoostProgress Evaluate(const FBoostTrigger& Trigger, FCivilizationHandle CivHan
 
 			for (int32 TileIndex : CityData->OwnedTiles)
 			{
-				if (World.GetMap().GetTile(TileIndex).Improvement.IsValid())
+				if (World.GetMap().GetTile(TileIndex).GetWorkingImprovement().IsValid())   // 被破坏的不算（d4-c）
 				{
 					++Count;
 				}

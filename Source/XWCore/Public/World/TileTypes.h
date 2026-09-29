@@ -211,7 +211,13 @@ struct FTile
 	 * ⭐ 道路是**贸易的副产品**（L3-1）：商人往返踩出来的，
 	 *    不是单独去修的。
 	 */
-	uint8          bHasRoad   = 0;
+	uint8          bHasRoad   : 1 = 0;
+
+	/**
+	 * 改良「已破坏」（ER-6-11d d4-c，怪物劫掠）：改良还在，但按没有改良算（产出、住房、奇珍、相邻、魅力、入库、灵感）；
+	 * 修一次恢复。和道路挤一个字节（`FTile` 不加宽）；存档按位打包，旧存档这一位是 0。
+	 */
+	uint8          bImprovementPillaged : 1 = 0;
 
 	// --- 内容引用（6 字节） ------------------------------------------
 	FResourceId    Resource;
@@ -227,6 +233,9 @@ struct FTile
 	//   它们从未被任何系统写入过，留着只会诱导出第二份说法不一的真相。
 
 	bool IsWater() const { return IsWaterTerrain(Terrain); }
+
+	/** 起作用的改良：被破坏了就当没有（占地判断仍看 `Improvement`） */
+	FImprovementId GetWorkingImprovement() const { return bImprovementPillaged ? FImprovementId() : Improvement; }
 
 	/** 该方向的边上是否有河 */
 	bool HasRiverOnEdge(EHexDirection Direction) const
@@ -246,7 +255,14 @@ struct FTile
 		XWSerial::EnumAsByte(Ar, Tile.Feature);
 		Ar << Tile.RiverEdges;
 		Ar << Tile.Appeal;
-		Ar << Tile.bHasRoad;
+		// 道路与「改良已破坏」按位打包成一个字节（d4-c；旧存档只有道路那一位）
+		uint8 Flags = (uint8)((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0));
+		Ar << Flags;
+		if (Ar.IsLoading())
+		{
+			Tile.bHasRoad = (Flags & 1) ? 1 : 0;
+			Tile.bImprovementPillaged = (Flags & 2) ? 1 : 0;
+		}
 		Ar << Tile.Resource;
 		Ar << Tile.Improvement;
 		Ar << Tile.Landmark;

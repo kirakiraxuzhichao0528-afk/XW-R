@@ -70,8 +70,8 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 	//
 	// ⚠️ 安抚物那一类的 Yields 恒为空 —— 它产出的是"走过去能采到一件实物"，
 	//    不是地块产出。所以这里不需要按类分支，加上去就是了。
-	const FImprovementDef* Improvement =
-		Tile.Improvement.IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
+	const FImprovementDef* Improvement =   // 被破坏的不算（d4-c）
+		Tile.GetWorkingImprovement().IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
 
 	if (Tile.Resource.IsValid())
 	{

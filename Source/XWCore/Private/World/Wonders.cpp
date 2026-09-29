@@ -147,7 +147,7 @@ namespace
 		if (Id == TEXT("TempleOfArtemis"))
 		{
 			const FImprovementId Camp = XWImprovements::FindId(TEXT("Camp"));
-			return HasNeighbor(World, Tile, [Camp](const FTile& N) { return N.Improvement == Camp; });
+			return HasNeighbor(World, Tile, [Camp](const FTile& N) { return N.GetWorkingImprovement() == Camp; });   // 被破坏的不算（d4-c）
 		}
 		if (Id == TEXT("Pyramids"))
 		{
@@ -440,7 +440,8 @@ float GetCitySerenity(const FXWWorld& World, FCityHandle CityHandle)
 		for (int32 Tile : City->OwnedTiles)
 		{
 			if (World.GetGrid().GetDistance(ArtemisTile, Tile) > 4) { continue; }
-			const FImprovementDef* Def = XWImprovements::Find(World.GetMap().GetTile(Tile).Improvement);
+			const FImprovementId Working = World.GetMap().GetTile(Tile).GetWorkingImprovement();   // 被破坏的不算（d4-c）
+			const FImprovementDef* Def = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
 			if (!Def) { continue; }
 			for (FName Kind : Kinds)
 			{
