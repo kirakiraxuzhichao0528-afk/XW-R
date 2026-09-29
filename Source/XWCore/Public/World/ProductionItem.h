@@ -41,6 +41,12 @@ enum class EProductionItemType : uint8
 	 */
 	Wonder,
 
+	/**
+	 * 修复已破坏的改良（2026-09-30，ER-6-11d d4-c2）—— `BuildingId` 放改良 Id、`TargetTile` 放格。
+	 * ⚠️ 入队走 `XWImprove::EnqueueRepair`、投满由世界层 `XWImprove::OnRepairFinished` 落地（要改地图）
+	 */
+	Repair,
+
 	Num
 };
 

@@ -53,6 +53,7 @@ namespace
 	{
 		V.Field(TEXT("PopulationPerDistrict"), P.PopulationPerDistrict);
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
+		V.Field(TEXT("ImprovementRepairCost"), P.ImprovementRepairCost);
 	}
 
 	void Visit(FSpecialistParams& P, FXWParamVisitor& V)

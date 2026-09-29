@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProductionQueue.h"
+#include "World/ImprovementTypes.h"
 
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
@@ -21,6 +22,7 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 	case EProductionItemType::Unit:     return TEXT("单位");
 	case EProductionItemType::Project:  return TEXT("工程");
 	case EProductionItemType::Wonder:   return TEXT("构筑神迹");
+	case EProductionItemType::Repair:   return TEXT("修复改良");
 	default:                            return TEXT("未知");
 	}
 }
@@ -71,6 +73,11 @@ FString FProductionItem::Describe() const
 	{
 		const FWonderDef* Def = XWWonder::Find(BuildingId);
 		return FString::Printf(TEXT("构筑神迹·%s（格 %d）"), Def ? *Def->DisplayName : *BuildingId.ToString(), TargetTile);
+	}
+	case EProductionItemType::Repair:
+	{
+		const FImprovementDef* Def = XWImprovements::Find(BuildingId);
+		return FString::Printf(TEXT("修复%s（格 %d）"), Def ? *Def->DisplayName : *BuildingId.ToString(), TargetTile);
 	}
 	default:
 		return FString::Printf(TEXT("%s（未实现）"), GetProductionItemTypeName(Type));
@@ -129,6 +136,9 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 
 	case EProductionItemType::Wonder:
 		return A.BuildingId == B.BuildingId;
+
+	case EProductionItemType::Repair:
+		return A.TargetTile == B.TargetTile;
 
 	default:
 		return false;
@@ -268,7 +278,8 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 		return Districts.AddBuilding(Item.TargetDistrict, Item.BuildingId);
 
 	case EProductionItemType::Wonder:
-		return true;   // 世界层落地（见 FProductionTickResult::FinishedWonders）
+	case EProductionItemType::Repair:
+		return true;   // 世界层落地（见 FProductionTickResult::FinishedWonders / FinishedRepairs）
 
 	default:
 		return false;
@@ -330,6 +341,10 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		if (Finished.Type == EProductionItemType::Wonder)
 		{
 			Result.FinishedWonders.Add(Finished);   // 世界层落地
+		}
+		else if (Finished.Type == EProductionItemType::Repair)
+		{
+			Result.FinishedRepairs.Add(Finished);   // 世界层落地（d4-c2）
 		}
 		else if (Realize(CityHandle, Finished, Cities, Districts, Map, Grid, Params))
 		{

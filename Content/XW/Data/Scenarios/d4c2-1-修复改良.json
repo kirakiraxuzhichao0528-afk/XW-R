@@ -1,0 +1,120 @@
+{
+ "Name": "d4c2-1 修复：排进城的生产队列（20 生产力），投满后恢复、产出回来；同一格不能重复排、别城的格和没破坏的格排不进",
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "民",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Divinity": 10
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ],
+   "Divinity": 10
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Improve",
+   "Tile": [
+    11,
+    10
+   ],
+   "Improvement": "Farm"
+  },
+  {
+   "Do": "Repair",
+   "City": "甲城",
+   "Tile": [
+    11,
+    10
+   ],
+   "Expect": "NotPillaged"
+  },
+  {
+   "Do": "Pillage",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Check": "TileYield",
+   "Tile": [
+    11,
+    10
+   ],
+   "Yield": "食物",
+   "Is": 3
+  },
+  {
+   "Do": "Repair",
+   "City": "甲城",
+   "Tile": [
+    20,
+    10
+   ],
+   "Expect": "NotOwnedByCity"
+  },
+  {
+   "Do": "Repair",
+   "City": "甲城",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Do": "Repair",
+   "City": "甲城",
+   "Tile": [
+    11,
+    10
+   ],
+   "Expect": "AlreadyQueued"
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 30
+  },
+  {
+   "Check": "Pillaged",
+   "Tile": [
+    11,
+    10
+   ],
+   "Is": false
+  },
+  {
+   "Check": "TileYield",
+   "Tile": [
+    11,
+    10
+   ],
+   "Yield": "食物",
+   "Is": 4
+  }
+ ]
+}

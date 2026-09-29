@@ -2108,6 +2108,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		{
 			XWWonder::OnProductionFinished(*this, CityHandle, Wonder);
 		}
+		for (const FProductionItem& Repair : BuildResult.FinishedRepairs)   // 修复改良（d4-c2）
+		{
+			XWImprove::OnRepairFinished(*this, CityHandle, Repair);
+		}
 
 		// --- ⭐⭐ 产能总账：投产那一侧（M8.3-8）---
 		//

@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
+#include "Entity/CityTypes.h"
+#include "World/ProductionItem.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -26,6 +28,19 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::AlreadyImproved:    return TEXT("这块地已经改良过了");
 	case EImproveResult::OccupiedByDistrict: return TEXT("这块地上有区域");
 	default:                                 return TEXT("未知原因");
+	}
+}
+
+const TCHAR* GetRepairResultName(ERepairResult Result)
+{
+	switch (Result)
+	{
+	case ERepairResult::Ok:             return TEXT("排进了");
+	case ERepairResult::NoCity:         return TEXT("没有这座城");
+	case ERepairResult::NotOwnedByCity: return TEXT("这一格不是这座城的领地");
+	case ERepairResult::NotPillaged:    return TEXT("这一格没有已破坏的改良");
+	case ERepairResult::AlreadyQueued:  return TEXT("已经排着修这一格");
+	default:                            return TEXT("未知原因");
 	}
 }
 
@@ -289,6 +304,43 @@ int32 TickImprovements(FXWWorld& World)
 	}
 
 	return Completed;
+}
+
+ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return ERepairResult::NoCity; }
+	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { return ERepairResult::NotOwnedByCity; }
+	const FTile& T = World.GetMap().GetTile(Tile);
+	if (!T.Improvement.IsValid() || !T.bImprovementPillaged) { return ERepairResult::NotPillaged; }
+	for (const FProductionItem& Queued : City->ProductionQueue)
+	{
+		if (Queued.Type == EProductionItemType::Repair && Queued.TargetTile == Tile) { return ERepairResult::AlreadyQueued; }
+	}
+
+	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
+	FProductionItem Item;
+	Item.Type = EProductionItemType::Repair;
+	Item.BuildingId = Def ? Def->Id : NAME_None;
+	Item.TargetTile = Tile;
+	Item.ProductionCost = FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost);
+	Item.EnqueuedTurn = World.GetCurrentTurn();
+	City->ProductionQueue.Add(Item);
+	return ERepairResult::Ok;
+}
+
+bool OnRepairFinished(FXWWorld& World, FCityHandle CityHandle, const FProductionItem& Item)
+{
+	const int32 Tile = Item.TargetTile;
+	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle
+		|| !World.GetMap().GetTile(Tile).bImprovementPillaged)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 修复第 %d 格作废（不归这座城了，或已经不是破坏状态）"), Tile);
+		return false;
+	}
+	World.GetMapMutable().SetImprovementPillaged(Tile, false);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s 修好了"), *Item.Describe());
+	return true;
 }
 
 } // namespace XWImprove

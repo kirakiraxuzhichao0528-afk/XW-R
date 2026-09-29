@@ -19,6 +19,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
+#include "World/Improving.h"
 #include "World/Monsters.h"
 #include "World/YieldTypes.h"
 #include "World/ImprovementTypes.h"
@@ -481,6 +482,22 @@ namespace XWScenario
 			const FImprovementId Id = XWImprovements::FindId(FName(*S.GetStringField(TEXT("Improvement"))));
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
+		}
+		else if (Do == TEXT("Pillage"))
+		{
+			// 直接把一格的改良标成已破坏（d4-c2）
+			if (!XWMonsters::Pillage(Run.World, TileAt(Run, S, TEXT("Tile")))) { Run.Fail(Index, TEXT("这一格没有完好的改良可破坏")); }
+		}
+		else if (Do == TEXT("Repair"))
+		{
+			// 排修复（d4-c2）：{"Do":"Repair","City":"乙城","Tile":[列,行],"Expect":"Ok"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)ERepairResult::Num, "ERepairResult 名字表要跟枚举一起改");
+			const ERepairResult Got = City ? XWImprove::EnqueueRepair(Run.World, *City, TileAt(Run, S, TEXT("Tile"))) : ERepairResult::NoCity;
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("修复：想要 %s，实际 %s"), *Want, Names[(int32)Got])); }
 		}
 		else if (Do == TEXT("Mark"))
 		{

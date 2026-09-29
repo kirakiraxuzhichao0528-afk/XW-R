@@ -58,6 +58,22 @@ enum class EImproveResult : uint8
 
 XWCORE_API const TCHAR* GetImproveResultName(EImproveResult Result);
 
+/** 修复排不进队列的原因（d4-c2） */
+enum class ERepairResult : uint8
+{
+	Ok = 0,
+	NoCity,
+	NotOwnedByCity,   // 这一格不是这座城的领地
+	NotPillaged,      // 这一格没有已破坏的改良
+	AlreadyQueued,    // 已经排着修这一格
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetRepairResultName(ERepairResult Result);
+
+struct FProductionItem;
+
 
 /** 一块地上正在进行的改良工程 */
 struct FImprovementWork
@@ -113,4 +129,13 @@ namespace XWImprove
 	 * @return 这一回合建成了几处
 	 */
 	XWCORE_API int32 TickImprovements(FXWWorld& World);
+
+	/**
+	 * 把修复一块已破坏的改良排进城的生产队列（ER-6-11d d4-c2）：只能修本城领地里的，同一格不能重复排；
+	 * 花 `District.ImprovementRepairCost` 生产力（一律 20，占位）。
+	 */
+	XWCORE_API ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle City, int32 Tile);
+
+	/** 修复投满：这一格还归本城、改良还是已破坏就恢复；否则作废（生产力不退）。@return 修好了没有 */
+	XWCORE_API bool OnRepairFinished(FXWWorld& World, FCityHandle City, const FProductionItem& Item);
 }

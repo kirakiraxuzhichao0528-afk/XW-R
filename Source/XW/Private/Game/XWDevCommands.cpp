@@ -16,6 +16,7 @@
 #include "World/Combat.h"
 #include "World/Serenity.h"
 #include "World/Governor.h"
+#include "World/Improving.h"
 #include "World/Items.h"
 #include "World/Monsters.h"
 #include "World/Projects.h"
@@ -923,6 +924,20 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.City.Repair（ER-6-11d d4-c2）----------------------------------------------
+
+	void CityRepair(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.City.Repair <城> <格>（把修复已破坏的改良排进这座城的生产队列）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		const ERepairResult Result = XWImprove::EnqueueRepair(World, CityHandle, FCString::Atoi(*Args[1]));
+		XW_DEV_LOG(TEXT("修复第 %s 格：%s（要 %.0f 生产力）"), *Args[1], GetRepairResultName(Result), World.DistrictParams.ImprovementRepairCost);
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.Monster.Spawn / List（ER-6-11d d4-a）--------------------------------------
 
 	void MonsterSpawn(const TArray<FString>& Args)
@@ -1408,6 +1423,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
+	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "把修复已破坏的改良排进城的生产队列。用法：XW.City.Repair <城> <格>", CityRepair)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格>", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)

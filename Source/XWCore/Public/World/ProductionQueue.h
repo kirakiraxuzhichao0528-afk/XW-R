@@ -112,6 +112,9 @@ struct FProductionTickResult
 	/** 投满了的构筑神迹 —— 生产队列拿不到世界，交回世界层落地（2026-09-26） */
 	TArray<FProductionItem> FinishedWonders;
 
+	/** 投满了的修复（d4-c2）—— 同上，交回世界层改地图 */
+	TArray<FProductionItem> FinishedRepairs;
+
 	/**
 	 * ⭐⭐ 这一回合的锤子**投给了谁**（M8.3-8）。
 	 *

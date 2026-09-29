@@ -309,6 +309,9 @@ struct FDistrictParams
 
 	/** 区域必须在城市的这个环数之内。与 WorkRadius 一致 */
 	int32 MaxDistanceFromCenter;
+
+	/** 生产队列修复一块已破坏的改良要多少生产力（ER-6-11d d4-c2，用户定一律 20，占位） */
+	float ImprovementRepairCost;
 };
 
 

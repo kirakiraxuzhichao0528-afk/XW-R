@@ -11,6 +11,7 @@ CityFounding,BaseAppeasementCount,6,占位：新城自带几件安抚物
 CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
 District,PopulationPerDistrict,3,每多少人口允许一个区域
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
+District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要多少生产力（所有改良一样）
 Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
 Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
 Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
