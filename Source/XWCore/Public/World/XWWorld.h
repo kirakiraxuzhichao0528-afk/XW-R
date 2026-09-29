@@ -822,6 +822,12 @@ public:
 	/** 这一次出手里谁打了谁（攻, 受），出手结束时 `XWCombat::FlushHits` 进队列；不进存档 */
 	TArray<TPair<FPersonHandle, FPersonHandle>> PendingHits;
 
+	/** 这一下出手里被打空的怪物（怪物, 击杀者）：出手收尾时 `XWMonsters::ResolveDeaths` 处理（d4-b；不进存档，出手之间永远是空的） */
+	TArray<TPair<FPersonHandle, FPersonHandle>> PendingMonsterDeaths;
+
+	/** 怪物死亡的说明（给命令行打印；`XWCombat::Act` 开头清空；不进存档） */
+	TArray<FString> MonsterDeathNotes;
+
 	/** 场景测试用：术式几率一律当 100%（不进存档，游戏里永远是 false） */
 	bool bDebugSkillsAlwaysFire = false;
 

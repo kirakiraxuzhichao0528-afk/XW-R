@@ -2004,7 +2004,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 	//      ⚠️ 不在地图上（在城里工作、还没落地）就只能散逸 —— 流回阿撒托斯。
 	{
 		const float Held = Person->GetHeldDivinity();
-		if (Held > 0.0f)
+		if (Held > 0.0f && !Person->IsMonster())   // 怪物的神性消散，不散落（d4-b，否则又会变出融合体）
 		{
 			XWDivinityFlow::Scatter(*this,
 				Person->IsOnMap() ? Person->TileIndex : INDEX_NONE, Held);

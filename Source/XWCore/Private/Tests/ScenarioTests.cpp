@@ -20,6 +20,9 @@
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/Monsters.h"
+#include "Entity/CivilizationTypes.h"
+#include "World/DivinityFlow.h"
+#include "World/ResourceTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
@@ -420,6 +423,7 @@ namespace XWScenario
 		else if (Do == TEXT("Hurt"))
 		{
 			XWCombat::ApplyDamage(*Run.Person(Who), (float)S.GetNumberField(TEXT("Amount")), Run.World.CombatParams);
+			XWMonsters::ResolveDeaths(Run.World);   // 怪物扣空当场死（没有击杀者，不掉；d4-b）
 		}
 		else if (Do == TEXT("Cast"))
 		{
@@ -651,6 +655,38 @@ namespace XWScenario
 			if (!P) { Run.Fail(Index, Who + TEXT(" 不在了")); return; }
 			const bool bOk = Want < 0 ? !P->Civilization.IsSet() : (Run.CivList.IsValidIndex(Want) && P->Civilization == Run.CivList[Want]);
 			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("%s 想要属于文明 %d"), *Who, Want)); }
+		}
+		else if (Check == TEXT("Stock"))
+		{
+			// 文明库存（d4-b）：Resource 写资源 Id，或 Class 写「奇珍」/「战略」（合计）；Is / AtLeast / AtMost
+			int32 CivIndex = 0;
+			S.TryGetNumberField(TEXT("Civ"), CivIndex);
+			const FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			if (!Civ) { Run.Fail(Index, FString::Printf(TEXT("没有文明 %d"), CivIndex)); return; }
+			float Have = 0.0f;
+			FString Resource, Class;
+			if (S.TryGetStringField(TEXT("Resource"), Resource)) { Have = Civ->GetStockpile(FName(*Resource)); }
+			else if (S.TryGetStringField(TEXT("Class"), Class))
+			{
+				const EResourceClass Want = Class == TEXT("奇珍") ? EResourceClass::Luxury : EResourceClass::Strategic;
+				for (const TPair<FName, float>& P : Civ->ResourceStockpile)
+				{
+					const FResourceDefinition* R = XWResources::Find(P.Key);
+					if (R && R->Class == Want) { Have += P.Value; }
+				}
+			}
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Is"), V) && !FMath::IsNearlyEqual(Have, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
+			if (S.TryGetNumberField(TEXT("AtLeast"), V) && Have < V - 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至少 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
+			if (S.TryGetNumberField(TEXT("AtMost"), V) && Have > V + 0.01) { Run.Fail(Index, FString::Printf(TEXT("库存 %s%s 想要至多 %.2f，实际 %.2f"), *Resource, *Class, V, Have)); }
+		}
+		else if (Check == TEXT("Scattered"))
+		{
+			// 一格上散落的神性（d4-b / d4-e）：Tile + Is / AtLeast
+			const float Have = XWDivinityFlow::GetScatteredAt(Run.World, TileAt(Run, S, TEXT("Tile")));
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Is"), V) && !FMath::IsNearlyEqual(Have, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("散落神性想要 %.2f，实际 %.2f"), V, Have)); }
+			if (S.TryGetNumberField(TEXT("AtLeast"), V) && Have < V - 0.01) { Run.Fail(Index, FString::Printf(TEXT("散落神性想要至少 %.2f，实际 %.2f"), V, Have)); }
 		}
 		else if (Check == TEXT("Gain"))
 		{

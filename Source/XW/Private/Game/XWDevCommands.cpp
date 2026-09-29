@@ -716,6 +716,7 @@ namespace
 		if (Target) { Detail += FString::Printf(TEXT("｜普攻「%s」%.1f，剩神性 %.1f%s"), *Target->Name, Report.Attack.Damage, Target->GetHeldDivinity(), Report.Attack.bDowned ? TEXT("，打倒了") : TEXT("")); }
 		if (Report.CoveredBy.IsSet()) { Detail += TEXT("（援护挡下）"); }
 		if (Report.CounterDamage > 0.0f) { Detail += FString::Printf(TEXT("｜挨反击 %.1f"), Report.CounterDamage); }
+		for (const FString& Note : World.MonsterDeathNotes) { Detail += TEXT("｜") + Note; }   // 打死怪物与掉落（d4-b）
 		if (const FCity* Taken = World.GetCities().Find(Report.Captured)) { Detail += FString::Printf(TEXT("｜城防打空，占领了「%s」（这回合可以 XW.City.Raze 摧毁）"), *Taken->Name); }
 		XW_DEV_LOG(TEXT("「%s」出手：%s%s"), *Args[0], XWCombat::GetAttackResultName(Result), *Detail);
 		Mode->RefreshViewForDev();

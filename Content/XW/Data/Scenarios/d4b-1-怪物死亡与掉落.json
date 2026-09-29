@@ -1,0 +1,153 @@
+{
+ "Name": "d4b-1 怪物打空当场死、神性消散不散落；三档必掉 2 奇珍（营地套）+ 1 战略（只掉看得见的：马）；失控者打死不掉；直接扣空也死",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Tech.AnimalHusbandry"
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 90,
+   "Attr": {
+    "力量": 20,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "熊",
+   "Monster": "苔甲熊",
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 0.5
+  },
+  {
+   "Id": "狂",
+   "Civ": 1,
+   "Tile": [
+    30,
+    10
+   ],
+   "Divinity": 90,
+   "Attr": {
+    "力量": 20,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   },
+   "Rogue": true
+  },
+  {
+   "Id": "鸦",
+   "Monster": "刺翎鸦",
+   "Tile": [
+    31,
+    10
+   ],
+   "Divinity": 0.5
+  },
+  {
+   "Id": "蟾",
+   "Monster": "瘤背蟾",
+   "Tile": [
+    5,
+    20
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Class": "奇珍",
+   "Is": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "熊"
+  },
+  {
+   "Check": "Dead",
+   "Who": "熊"
+  },
+  {
+   "Check": "Scattered",
+   "Tile": [
+    11,
+    10
+   ],
+   "Is": 0
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Class": "奇珍",
+   "Is": 2
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Resource": "Horses",
+   "Is": 1
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Class": "战略",
+   "Is": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "狂",
+   "Target": "鸦"
+  },
+  {
+   "Check": "Dead",
+   "Who": "鸦"
+  },
+  {
+   "Check": "Stock",
+   "Civ": 1,
+   "Class": "奇珍",
+   "Is": 0
+  },
+  {
+   "Do": "Hurt",
+   "Who": "蟾",
+   "Amount": 100
+  },
+  {
+   "Check": "Dead",
+   "Who": "蟾"
+  },
+  {
+   "Check": "Scattered",
+   "Tile": [
+    5,
+    20
+   ],
+   "Is": 0
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Class": "奇珍",
+   "Is": 2
+  }
+ ]
+}

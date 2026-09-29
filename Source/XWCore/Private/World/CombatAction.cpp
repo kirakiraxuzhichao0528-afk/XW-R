@@ -10,6 +10,7 @@
 #include "Movement/MapOccupancy.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
+#include "World/Monsters.h"
 #include "World/CombatStats.h"
 #include "World/EffectExecutor.h"
 #include "World/Equipping.h"
@@ -296,7 +297,11 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
 	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
-	if (bDowned)
+	if (bDowned && Victim->IsMonster())
+	{
+		World.PendingMonsterDeaths.Emplace(B, A);   // 怪物没有倒下：出手收尾时当场死（d4-b）
+	}
+	else if (bDowned)
 	{
 		++World.LastCombatReport.DownedCount;
 		Victim->DownedTurn = World.GetCurrentTurn();
@@ -310,9 +315,14 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
 
 void FlushHits(FXWWorld& World)
 {
+	XWMonsters::ResolveDeaths(World);   // 打空的怪物先死（d4-b）
 	TArray<TPair<FPersonHandle, FPersonHandle>> Hits = MoveTemp(World.PendingHits);
 	World.PendingHits.Reset();
-	for (const TPair<FPersonHandle, FPersonHandle>& Hit : Hits) { XWBattle::OnEngaged(World, Hit.Key, Hit.Value); }
+	for (const TPair<FPersonHandle, FPersonHandle>& Hit : Hits)
+	{
+		if (!World.GetEntities().FindPerson(Hit.Key) || !World.GetEntities().FindPerson(Hit.Value)) { continue; }   // 死了的不进区域
+		XWBattle::OnEngaged(World, Hit.Key, Hit.Value);
+	}
 	XWBattle::AdvanceAll(World);
 }
 
@@ -321,6 +331,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	FActReport Local;
 	FActReport& Report = OutReport ? *OutReport : Local;
 	Report = FActReport();
+	World.MonsterDeathNotes.Reset();
 
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
 	if (!Actor) { return EAttackResult::NoAttacker; }
@@ -542,6 +553,7 @@ void TickPeriodic(FXWWorld& World)
 			XWEffectExec::Run({ Heal }, Ctx);
 		}
 	}
+	XWMonsters::ResolveDeaths(World);   // 持续伤害打空的怪物（d4-b）
 	World.PendingHits.Reset();   // 结算时的持续伤害不进队列（下回合开头重新分区域）
 }
 

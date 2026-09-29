@@ -14,6 +14,10 @@ class FXWWorld;
  * 怪物就是 `FPerson`（`MonsterSpecies` 非空）：不属于任何文明、理性容量 0（不进守恒账）、
  * 血 = 神性，上限按物种表（`FPerson::MonsterMaxBlood`）。同一套攻击、出手队列、术式与伤害公式；
  * 怪物之间不敌对，和其他所有人敌对。信神、流浪、开国、呓语、晋升、建改良、穿装备都不算它。
+ *
+ * 死亡（d4-b）：没有倒下，血打空当场死、神性消散。挨打时先记下（`FXWWorld::PendingMonsterDeaths`），
+ * 这一下出手收尾时（`XWCombat::FlushHits`）统一处理，免得出手途中人没了；掉落按档（`MonsterDrops.csv`）
+ * 进击杀者文明的库存，击杀者没文明不掉。
  */
 
 /** 出没地形（d4-d 刷巢穴时用） */
@@ -51,6 +55,16 @@ struct FMonsterDef
 	EMonsterHabitat Habitat = EMonsterHabitat::Anywhere;
 };
 
+/** 按档掉落（`MonsterDrops.csv` 一行） */
+struct FMonsterDropDef
+{
+	int32 Tier = 1;
+	int32 LuxuryCount = 0;
+	float LuxuryChance = 0.0f;     // 0~1
+	int32 StrategicCount = 0;
+	float StrategicChance = 0.0f;  // 0~1
+};
+
 namespace XWMonsters
 {
 	XWCORE_API const TArray<FMonsterDef>& GetAll();
@@ -73,4 +87,16 @@ namespace XWMonsters
 	 * @return 回了血的怪物数
 	 */
 	XWCORE_API int32 TickRecovery(FXWWorld& World);
+
+	/** 这一档的掉落；表里没有返回 nullptr */
+	XWCORE_API const FMonsterDropDef* FindDrop(int32 Tier);
+
+	/**
+	 * 怪物死了（d4-b）：按档掷掉落进击杀者文明的库存（击杀者没文明不掉），然后移除，神性消散。
+	 * @return 一句说明（「腐鬃狼·12 死了｜「某文明」拿到 麝香 1」），也记进 `FXWWorld::MonsterDeathNotes`
+	 */
+	XWCORE_API FString Slay(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer);
+
+	/** 处理挨打时记下的死亡（已经不空血的跳过）；再扫一遍没记下却已经打空的怪物（没有击杀者，不掉）。@return 死了几只 */
+	XWCORE_API int32 ResolveDeaths(FXWWorld& World);
 }
