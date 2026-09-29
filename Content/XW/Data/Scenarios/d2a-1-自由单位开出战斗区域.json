@@ -1,0 +1,117 @@
+{
+ "Name": "d2a-1 自由单位开出战斗区域、逐个行动",
+ "Civs": 2,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 18
+   }
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 16
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Zones",
+   "Count": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙"
+  },
+  {
+   "Check": "Queue",
+   "Of": "乙",
+   "Order": [
+    "甲",
+    "乙"
+   ],
+   "Current": "乙"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙",
+   "Expect": "NotYourTurn"
+  },
+  {
+   "Do": "Pass",
+   "Who": "乙"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲",
+   "Current": "（走完了）"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Zones",
+   "Count": 1
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲",
+   "Order": [
+    "甲",
+    "乙"
+   ],
+   "Current": "甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "乙",
+   "Target": "甲",
+   "Expect": "NotYourTurn"
+  },
+  {
+   "Do": "Pass",
+   "Who": "乙",
+   "Expect": false
+  },
+  {
+   "Do": "Pass",
+   "Who": "甲"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲",
+   "Current": "乙"
+  },
+  {
+   "Do": "Attack",
+   "Who": "乙",
+   "Target": "甲"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲",
+   "Current": "（走完了）"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "Name": "d2a-3 失控者被打当场还手、下一回合轮到时自动出手",
+ "Civs": 2,
+ "People": [
+  {
+   "Id": "狂",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 40,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 8
+   },
+   "Rogue": true
+  },
+  {
+   "Id": "雅",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 16
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "雅",
+   "Target": "狂"
+  },
+  {
+   "Check": "Queue",
+   "Of": "雅",
+   "Order": [
+    "雅",
+    "狂"
+   ],
+   "Current": "（走完了）"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "雅",
+   "Below": 60
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "雅",
+   "Order": [
+    "雅",
+    "狂"
+   ],
+   "Current": "雅"
+  },
+  {
+   "Do": "Pass",
+   "Who": "雅"
+  },
+  {
+   "Check": "Queue",
+   "Of": "雅",
+   "Current": "（走完了）"
+  }
+ ]
+}

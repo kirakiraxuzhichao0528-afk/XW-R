@@ -134,7 +134,7 @@
 
 ## 七、测试基线
 
-**20 项全部通过**（`XW.Core.*` 9 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。
+**21 项全部通过**（`XW.Core.*` 10 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。其中 `XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景（规格 12「场景测试」），战斗类改动优先加场景验证，不用命令行探路
 名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。
 
 ```bash
