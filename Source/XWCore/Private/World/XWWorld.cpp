@@ -2163,6 +2163,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
 	XWBattle::FinishRound(*this);
 	XWCombat::TickCombat(*this);
+	XWCombat::TickPeriodic(*this);   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 

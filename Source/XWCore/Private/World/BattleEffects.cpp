@@ -489,8 +489,9 @@ void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribut
 
 		// ⚠️ 百分比与点数**分开返回** —— ⭐ 它们不在同一个乘区
 		//    （参照 §2-7 把「增加攻击属性」与「提高造成的伤害」列为两件事）
-		if (FMath::Abs(V) < 3.0f) { OutPercent += V; }
-		else                      { OutFlat += V; }
+		// ER-6-11d d2-d：一律按点数（D 级的 −1.5 / +2.4 / −3.9 都是点数；百分比类在 `ResolveMagnitude` 里已换成点数）。
+		//   原来「绝对值 < 3 当百分比」的猜法会把这些全读成百分比。
+		OutFlat += V;
 	}
 }
 

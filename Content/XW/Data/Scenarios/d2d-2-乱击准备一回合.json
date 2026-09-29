@@ -1,0 +1,91 @@
+{
+ "Name": "d2d-2 乱击：掷中那次只准备，下一次出手直接打出",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Skills": [
+    "乱击"
+   ]
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 5
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "乱击"
+   ],
+   "Fired": []
+  },
+  {
+   "Check": "Status",
+   "Who": "甲",
+   "Tag": "准备"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲",
+   "Current": "甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "乱击"
+   ],
+   "Prepared": []
+  },
+  {
+   "Check": "Status",
+   "Who": "甲",
+   "Tag": "准备",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "耐力",
+   "Turns": 2
+  }
+ ]
+}

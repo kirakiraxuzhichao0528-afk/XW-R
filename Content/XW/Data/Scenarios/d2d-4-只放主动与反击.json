@@ -1,0 +1,93 @@
+{
+ "Name": "d2d-4 只放主动（反击挂自己）；挨普攻时反击；什么都做不了不花次数",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Skills": [
+    "反击"
+   ]
+  },
+  {
+   "Id": "丙",
+   "Civ": 0,
+   "Tile": [
+    14,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "丙",
+   "Expect": "NothingToDo"
+  },
+  {
+   "Do": "Attack",
+   "Who": "乙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "反击"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "反击",
+   "Turns": 2
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "乙",
+   "Countered": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "甲",
+   "Below": 60
+  }
+ ]
+}

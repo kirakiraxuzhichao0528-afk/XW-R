@@ -72,6 +72,12 @@ enum class EPersonalityAxis : uint8
 
 XWCORE_API const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis);
 
+namespace XWSkillEffects
+{
+	/** 被动术式给某一维加多少（`World/SkillEffects.cpp`；有效四维要用，在这里先声明） */
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
+}
+
 /**
  * 人格向量。每条轴取值 [-1, 1]。
  *
@@ -349,7 +355,11 @@ struct FPerson
 	 * ⭐ 有效四维 = 底值 + 装备加值（规格 08「加值全吃」）。**所有读四维的地方都走这里**，
 	 *    底值 `Attributes` 只在晋升 / 成长时改。
 	 */
-	float GetEffectiveAttribute(EAttribute A) const { return Attributes.Get(A) + EquipBonus[(int32)A]; }
+	float GetEffectiveAttribute(EAttribute A) const
+	{
+		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
+		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A);
+	}
 
 	/**
 	 * ⭐⭐ **单独指派**给这个人的途径（M6.3-1）。

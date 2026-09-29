@@ -1,0 +1,99 @@
+{
+ "Name": "d2d-8 持续效果：浴血的动摇每回合掉神性、休整每回合回兵",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Skills": [
+    "浴血",
+    "休整"
+   ]
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "丙",
+   "Civ": 0,
+   "Tile": [
+    9,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Hurt",
+   "Who": "丙",
+   "Amount": 20
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙",
+   "SkillTargets": [
+    "丙"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "动摇",
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "丙",
+   "Tag": "休整",
+   "Turns": 2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "乙",
+   "BelowMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "丙",
+   "AboveMark": true
+  }
+ ]
+}

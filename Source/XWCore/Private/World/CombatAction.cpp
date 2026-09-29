@@ -1,0 +1,462 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+//
+// 出手（ER-6-11d d2-d，规格 07「出手」）：主动术式 → 普攻 → 追击，挨打的一方当场援护 / 反击，普攻完成派发触发器；
+// 伤害统一走 ComputeHit / ApplyHit（术式伤害也一样），持续效果每回合跳一次。
+
+#include "World/Combat.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Entity/StatusTable.h"
+#include "Movement/MapOccupancy.h"
+#include "World/BattleZones.h"
+#include "World/CombatStats.h"
+#include "World/EffectExecutor.h"
+#include "World/Equipping.h"
+#include "World/NeutralSkillPool.h"
+#include "World/SkillEffects.h"
+#include "World/XWWorld.h"
+
+namespace XWCombat
+{
+
+namespace
+{
+	const FName TagPrepare(TEXT("准备"));
+	const FName TagTaunt(TEXT("挑衅"));
+	const FName TagCover(TEXT("援护"));
+	const FName TagCounter(TEXT("反击"));
+	const FName TagWaver(TEXT("动摇"));
+	const FName TagRest(TEXT("休整"));
+
+	bool Standing(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && P->IsOnMap() && P->IsStanding();
+	}
+
+	int32 Distance(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+	{
+		const FPerson* PA = World.GetEntities().FindPerson(A);
+		const FPerson* PB = World.GetEntities().FindPerson(B);
+		return (PA && PB) ? World.GetGrid().GetDistance(PA->TileIndex, PB->TileIndex) : MAX_int32;
+	}
+
+	/** 近战（射程 1）打不到断崖上下（高度差 ≥ 2） */
+	bool CliffBlocks(const FXWWorld& World, int32 Range, int32 FromTile, int32 ToTile)
+	{
+		return Range <= 1 && FMath::Abs(World.GetMap().GetTerrace(FromTile).Tier - World.GetMap().GetTerrace(ToTile).Tier) >= 2;
+	}
+
+	/** 身上的控制状态关掉了这项权利吗（状态定义表的 RestrictedRight：NoActive / NoBasicAttack / NoCounter） */
+	bool IsRestricted(const FXWWorld& World, FPersonHandle H, const TCHAR* Right)
+	{
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner != H) { continue; }
+			for (FName Tag : E.Tags)
+			{
+				const FStatusDef* Def = XWStatusTable::Find(Tag);
+				if (Def && FString(Def->RestrictedRight).Contains(Right)) { return true; }
+			}
+		}
+		return false;
+	}
+
+	/** 这个人身上某标签的第一条实例（按挂上的先后） */
+	const FEffectInstance* FindOn(const FXWWorld& World, FPersonHandle H, FName Tag)
+	{
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner == H && E.Tags.Contains(Tag)) { return &E; }
+		}
+		return nullptr;
+	}
+
+	FEffectContext MakeContext(FXWWorld& World, FPersonHandle Caster)
+	{
+		FEffectContext Ctx;
+		Ctx.World = &World;
+		Ctx.Effects = &World.Effects;
+		Ctx.Params = &World.CombatParams;
+		Ctx.Caster = Caster;
+		return Ctx;
+	}
+
+	/** 装着的、已换算、已写效果、不是待接的术式 */
+	struct FSlotSkill { const FNeutralSkillDef* Skill; const FSkillEffectDef* FX; };
+	void GetSlotSkills(const FPerson& P, ESkillKind Kind, TArray<FSlotSkill>& Out)
+	{
+		for (int32 I = 0; I < FPerson::SkillSlotCount; ++I)
+		{
+			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(P.SkillSlots[I]);
+			const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
+			if (Skill && FX && Skill->Kind == Kind && FX->Pending.IsEmpty()) { Out.Add({ Skill, FX }); }
+		}
+	}
+
+	bool Roll(FXWWorld& World, float Chance)
+	{
+		if (World.bDebugSkillsAlwaysFire || Chance >= 1.0f) { return true; }
+		return World.GetSimulationStream().FRand() < Chance;
+	}
+
+	/** 术式要不要挑目标、挑敌方还是友方；治疗类（恢复兵力 / 休整）另说 */
+	void ClassifySkill(const FSkillEffectDef& FX, bool& bNeedsTargets, bool& bEnemies, bool& bHeal)
+	{
+		bNeedsTargets = false; bEnemies = false; bHeal = false;
+		for (const FEffectOp& Op : FX.Ops)
+		{
+			if (!bNeedsTargets && (Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup
+				|| Op.Target == EOpTarget::AllySingle || Op.Target == EOpTarget::AllyGroup))
+			{
+				bNeedsTargets = true;
+				bEnemies = Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup;
+			}
+			if (Op.Verb == EEffectVerb::Heal || (Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagRest)) { bHeal = true; }
+		}
+	}
+
+	/**
+	 * 挑术式目标：距离 = csv 的距离 + 身上的「术式距离」修正。预填的格子有效就用（取前 N 个）；
+	 * 一个都不能用就兜底：敌方挑最近的；治疗挑伤兵池最多的友方；增益挑最近的友方（自己排最后）。N 按「目标数」掷。
+	 */
+	void PickSkillTargets(FXWWorld& World, FPersonHandle Actor, const FNeutralSkillDef& Skill, const FSkillEffectDef& FX,
+		const TArray<int32>& Tiles, bool bEnemies, bool bHeal, TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		const FPerson* Me = World.GetEntities().FindPerson(Actor);
+		if (!Me) { return; }
+		const int32 Range = FMath::Max(0, (Skill.Range == INDEX_NONE ? GetAttackRange(World, Actor) : Skill.Range)
+			+ World.Effects.GetRangeBonus(Actor, TEXT("SkillRange")));
+		auto Valid = [&World, Actor, Me, Range, bEnemies](FPersonHandle H)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
+			if (World.GetGrid().GetDistance(Me->TileIndex, P->TileIndex) > Range) { return false; }
+			const bool bHostile = H != Actor && AreHostile(*Me, *P);
+			return bHostile == bEnemies;
+		};
+		const int32 Want = FX.TargetsMin == FX.TargetsMax ? FX.TargetsMin : World.GetSimulationStream().RandRange(FX.TargetsMin, FX.TargetsMax);
+
+		for (int32 T : Tiles)
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				if (Out.Num() < Want && Valid(H)) { Out.AddUnique(H); }
+			}
+		}
+		if (Out.Num() > 0) { return; }
+
+		// 兜底
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
+		TArray<FPersonHandle> Pool;
+		for (int32 T : Disk) { for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T)) { if (Valid(H)) { Pool.AddUnique(H); } } }
+		const FHexGrid& Grid = World.GetGrid();
+		Pool.Sort([&World, &Grid, Me, Actor, bEnemies, bHeal](const FPersonHandle& A, const FPersonHandle& B)
+		{
+			const FPerson* PA = World.GetEntities().FindPerson(A);
+			const FPerson* PB = World.GetEntities().FindPerson(B);
+			if (!bEnemies && bHeal && PA->WoundedTroops != PB->WoundedTroops) { return PA->WoundedTroops > PB->WoundedTroops; }
+			if (!bEnemies && !bHeal && ((A == Actor) != (B == Actor))) { return B == Actor; }   // 增益：别人优先，自己最后
+			const int32 DA = Grid.GetDistance(Me->TileIndex, PA->TileIndex), DB = Grid.GetDistance(Me->TileIndex, PB->TileIndex);
+			return DA != DB ? DA < DB : PA->TileIndex < PB->TileIndex;
+		});
+		for (int32 I = 0; I < Pool.Num() && Out.Num() < Want; ++I) { Out.Add(Pool[I]); }
+	}
+
+	/** 这条术式的准备标记（乱击：掷中后挂上，下一次出手直接打出） */
+	int32 FindPrepared(const FXWWorld& World, FPersonHandle Actor, FName SkillId)
+	{
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner == Actor && E.SourceSkill == SkillId && E.Tags.Contains(TagPrepare)) { return E.Id; }
+		}
+		return INDEX_NONE;
+	}
+
+	void LogFired(const FXWWorld& World, FPersonHandle Actor, const FNeutralSkillDef& Skill, const FRunReport& R)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Actor);
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」发动「%s」：%s"), P ? *P->Name : TEXT("?"), *Skill.Name, *R.ToString());
+	}
+}
+
+int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
+{
+	return FMath::Max(1, XWEquip::GetWeaponRange(World, Person) + World.Effects.GetRangeBonus(Person, TEXT("AttackRange")));
+}
+
+float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy)
+{
+	const FPerson* PA = World.GetEntities().FindPerson(A);
+	const FPerson* PB = World.GetEntities().FindPerson(B);
+	if (!PA || !PB) { return 0.0f; }
+
+	// 四维吃身上的修正（点数）：复制一份把修正加进装备加值那一栏，走同一个面板入口
+	auto WithEffects = [&World](FPersonHandle H, const FPerson& P)
+	{
+		FPerson Copy = P;
+		for (int32 I = 0; I < (int32)EAttribute::Num; ++I)
+		{
+			float Flat = 0.0f, Percent = 0.0f;
+			World.Effects.GetAttributeBonus(H, (EAttribute)I, Flat, Percent);
+			Copy.EquipBonus[I] += Flat;
+		}
+		return Copy;
+	};
+	const FCombatParams& Params = World.CombatParams;
+	const FCombatStats Mine = GetStatsFor(WithEffects(A, *PA), Params);
+	const FCombatStats Theirs = GetStatsFor(WithEffects(B, *PB), Params);
+	float Damage = ComputeAttackDamage(Mine, Theirs, Params, RollBaseDamage(World), Rate);
+
+	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
+	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind);
+	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind);
+	return FMath::Max(0.0f, Damage);
+}
+
+void MarkEngaged(FXWWorld& World, FPersonHandle Person)
+{
+	FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P) { return; }
+	const int32 Turn = World.GetCurrentTurn();
+	const bool bWasEngaged = P->LastEngagedTurn != INDEX_NONE && Turn - P->LastEngagedTurn < FMath::Max(1, World.CombatParams.DisengageTurns);
+	P->LastEngagedTurn = Turn;
+	if (bWasEngaged) { return; }
+
+	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）
+	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
+	for (FName Id : Slots)
+	{
+		TArray<FEffectOp> Ops;
+		XWSkillEffects::GetBattleEntryOps(Id, Ops);
+		if (Ops.Num() == 0) { continue; }
+		XWEffectExec::Run(Ops, MakeContext(World, Person));
+	}
+}
+
+bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
+{
+	FPerson* Victim = World.GetEntities().FindPerson(B);
+	if (!Victim) { return false; }
+	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
+	if (bDowned)
+	{
+		++World.LastCombatReport.DownedCount;
+		Victim->DownedTurn = World.GetCurrentTurn();
+	}
+	MarkEngaged(World, A);
+	MarkEngaged(World, B);
+	World.PendingHits.Emplace(A, B);
+	return bDowned;
+}
+
+void FlushHits(FXWWorld& World)
+{
+	TArray<TPair<FPersonHandle, FPersonHandle>> Hits = MoveTemp(World.PendingHits);
+	World.PendingHits.Reset();
+	for (const TPair<FPersonHandle, FPersonHandle>& Hit : Hits) { XWBattle::OnEngaged(World, Hit.Key, Hit.Value); }
+	XWBattle::AdvanceAll(World);
+}
+
+EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& Order, FActReport* OutReport)
+{
+	FActReport Local;
+	FActReport& Report = OutReport ? *OutReport : Local;
+	Report = FActReport();
+
+	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
+	if (!Actor) { return EAttackResult::NoAttacker; }
+	if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
+	if (!Actor->IsStanding()) { return EAttackResult::Incapacitated; }
+	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
+	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
+
+	const bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
+	const bool bCanActive = !IsRestricted(World, ActorHandle, TEXT("NoActive"));
+	const int32 Range = GetAttackRange(World, ActorHandle);
+
+	// --- ① 先把普攻目标核对清楚（给了却打不了就整次作废，什么都不做）---
+	FPersonHandle Target;
+	if (Order.AttackTile != INDEX_NONE && bCanBasic)
+	{
+		int32 Tile = Order.AttackTile;
+		// 挑衅：挑衅者还站着、在射程里，就只能打他（用户定：失控者也遵守）
+		if (const FEffectInstance* Taunt = FindOn(World, ActorHandle, TagTaunt);
+			Taunt && Standing(World, Taunt->Source) && Distance(World, ActorHandle, Taunt->Source) <= Range)
+		{
+			Tile = World.GetEntities().FindPerson(Taunt->Source)->TileIndex;
+		}
+		if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
+		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+		{
+			if (H != ActorHandle && Standing(World, H)) { Target = H; break; }
+		}
+		const FPerson* T = World.GetEntities().FindPerson(Target);
+		if (!T) { return EAttackResult::NoTarget; }
+		if (!AreHostile(*Actor, *T)) { return EAttackResult::NotHostile; }
+		if (World.GetGrid().GetDistance(Actor->TileIndex, Tile) > Range) { return EAttackResult::OutOfRange; }
+		if (CliffBlocks(World, Range, Actor->TileIndex, Tile)) { return EAttackResult::CliffBlocked; }
+	}
+
+	// --- ② 主动术式 ---
+	bool bDidSomething = Target.IsSet();
+	TArray<FSlotSkill> Actives;
+	GetSlotSkills(*Actor, ESkillKind::Active, Actives);
+	for (const FSlotSkill& S : Actives)
+	{
+		bool bNeedsTargets, bEnemies, bHeal;
+		ClassifySkill(*S.FX, bNeedsTargets, bEnemies, bHeal);
+		TArray<FPersonHandle> Chosen;
+		if (bNeedsTargets)
+		{
+			PickSkillTargets(World, ActorHandle, *S.Skill, *S.FX, Order.SkillTiles, bEnemies, bHeal, Chosen);
+			if (Chosen.Num() == 0) { continue; }   // 距离内没目标：不掷
+		}
+		bDidSomething = true;
+
+		const int32 PreparedId = FindPrepared(World, ActorHandle, S.Skill->Id);
+		bool bFire = PreparedId != INDEX_NONE;
+		if (bFire)
+		{
+			World.Effects.Remove([PreparedId](const FEffectInstance& E) { return E.Id == PreparedId; });
+		}
+		else if (bCanActive && Roll(World, XWSkillEffects::GetChance(*S.Skill)))
+		{
+			if (S.FX->Prepare > 0)
+			{
+				FEffectInstance Mark;
+				Mark.Owner = Mark.Source = ActorHandle;
+				Mark.SourceSkill = S.Skill->Id;
+				Mark.Tags.Add(TagPrepare);
+				Mark.bBeneficial = true;
+				Mark.RemainingRounds = S.FX->Prepare + 1;   // 挂上那回合 + 准备的回合
+				World.Effects.Apply(MoveTemp(Mark));
+				Report.Prepared.Add(S.Skill->Id);
+				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」准备「%s」"), *Actor->Name, *S.Skill->Name);
+			}
+			else
+			{
+				bFire = true;
+			}
+		}
+		if (!bFire) { continue; }
+
+		FEffectContext Ctx = MakeContext(World, ActorHandle);
+		Ctx.ChosenTargets = Chosen;
+		Ctx.AttackTarget = Target;
+		const FRunReport R = XWEffectExec::Run(S.FX->Ops, Ctx);
+		Report.Fired.Add(S.Skill->Id);
+		LogFired(World, ActorHandle, *S.Skill, R);
+	}
+
+	if (!bDidSomething) { return EAttackResult::NothingToDo; }
+
+	// --- ③ 普攻（目标可能已被主动术式打倒）---
+	if (Target.IsSet() && Standing(World, Target) && Standing(World, ActorHandle))
+	{
+		FPersonHandle Victim = Target;
+		// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
+		if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
+			Cover && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
+			&& AreHostile(*World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
+		{
+			Victim = Cover->Source;
+			Report.CoveredBy = Victim;
+		}
+
+		const float Damage = ComputeHit(World, ActorHandle, Victim, 1.0f, /*bStrategy*/ false);
+		const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage);
+		const FPerson* V = World.GetEntities().FindPerson(Victim);
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
+			Distance(World, ActorHandle, Victim), Damage, Report.CoveredBy.IsSet() ? TEXT("（援护挡下）") : TEXT(""), bDowned ? TEXT("，打倒了") : TEXT(""));
+		Report.Attack.Target = Victim;
+		Report.Attack.Damage = Damage;
+		Report.Attack.bDowned = bDowned;
+
+		// 普攻完成：派发触发器（横扫：打攻击目标周围的敌人）
+		FEffectContext Ctx = MakeContext(World, ActorHandle);
+		Ctx.AttackTarget = Victim;
+		Ctx.TriggerSource = ActorHandle;
+		Ctx.TriggerTarget = Victim;
+		World.Effects.Dispatch(World, EBattleEvent::BasicAttackCompleted, ActorHandle, &Ctx);
+
+		// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
+		if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
+			Counter && Standing(World, Victim) && Standing(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
+		{
+			const int32 VRange = GetAttackRange(World, Victim);
+			const FPerson* VP = World.GetEntities().FindPerson(Victim);
+			const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
+			if (World.GetGrid().GetDistance(VP->TileIndex, AP->TileIndex) <= VRange && !CliffBlocks(World, VRange, VP->TileIndex, AP->TileIndex))
+			{
+				const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
+				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false);
+				const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage);
+				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」反击「%s」：%.1f 伤害%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT("，打倒了") : TEXT(""));
+			}
+		}
+
+		// ④ 追击：普攻打中、攻击目标还站着
+		TArray<FSlotSkill> Pursuits;
+		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(*Me, ESkillKind::Pursuit, Pursuits); }
+		for (const FSlotSkill& S : Pursuits)
+		{
+			if (!Standing(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill))) { continue; }
+			FEffectContext PCtx = MakeContext(World, ActorHandle);
+			PCtx.AttackTarget = Victim;
+			const FRunReport R = XWEffectExec::Run(S.FX->Ops, PCtx);
+			Report.Fired.Add(S.Skill->Id);
+			LogFired(World, ActorHandle, *S.Skill, R);
+		}
+	}
+
+	// --- ⑤ 用掉这次出手 ---
+	if (FPerson* Me = World.GetEntities().FindPerson(ActorHandle))
+	{
+		Me->AttacksLeft = FMath::Max(0, Me->AttacksLeft - 1);
+		Me->MovementLeft = 0.0f;   // 出手后剩余移动力清零（文明6）
+	}
+	FlushHits(World);
+	return EAttackResult::Ok;
+}
+
+void TickPeriodic(FXWWorld& World)
+{
+	// 先抄一份：跳的过程中可能有人倒下 / 死
+	TArray<FEffectInstance> Ticking;
+	for (const FEffectInstance& E : World.Effects.GetAll())
+	{
+		if (E.Tags.Contains(TagWaver) || E.Tags.Contains(TagRest)) { Ticking.Add(E); }
+	}
+	for (const FEffectInstance& E : Ticking)
+	{
+		if (!Standing(World, E.Owner)) { continue; }
+		if (E.Tags.Contains(TagWaver))
+		{
+			// 动摇：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害
+			if (!World.GetEntities().FindPerson(E.Source)) { continue; }
+			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, false);
+			ApplyHit(World, E.Source, E.Owner, Damage);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」动摇，掉 %.1f 神性"), *World.GetEntities().FindPerson(E.Owner)->Name, Damage);
+		}
+		else
+		{
+			// 休整：按恢复率从伤兵池捞回（施加者不在了就按自己算）
+			FEffectOp Heal;
+			Heal.Verb = EEffectVerb::Heal;
+			Heal.Target = EOpTarget::AllySingle;
+			Heal.Magnitude = E.Magnitude;
+			const FPersonHandle Caster = World.GetEntities().FindPerson(E.Source) ? E.Source : E.Owner;
+			FEffectContext Ctx = MakeContext(World, Caster);
+			Ctx.ChosenTargets.Add(E.Owner);
+			XWEffectExec::Run({ Heal }, Ctx);
+		}
+	}
+	World.PendingHits.Reset();   // 结算时的持续伤害不进队列（下回合开头重新分区域）
+}
+
+} // namespace XWCombat

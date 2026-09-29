@@ -692,16 +692,29 @@ namespace
 	void AttackCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Attack <人> <格>")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Attack <人> <普攻格 | -> [术式目标格…]（- = 只放主动术式）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet() || !RequireTurn(World, Who)) { return; }
-		FAttackReport Report;
-		const EAttackResult Result = XWCombat::Attack(World, Who, FCString::Atoi(*Args[1]), &Report);
-		const FPerson* Target = World.GetEntities().FindPerson(Report.Target);
-		XW_DEV_LOG(TEXT("「%s」打第 %s 格：%s%s"), *Args[0], *Args[1], XWCombat::GetAttackResultName(Result),
-			Result == EAttackResult::Ok && Target ? *FString::Printf(TEXT("——「%s」挨了 %.1f，剩神性 %.1f%s"), *Target->Name, Report.Damage,
-				Target->GetHeldDivinity(), Report.bDowned ? TEXT("，打倒了") : TEXT("")) : TEXT(""));
+		XWCombat::FActOrder Order;
+		if (Args[1] != TEXT("-")) { Order.AttackTile = FCString::Atoi(*Args[1]); }
+		for (int32 I = 2; I < Args.Num(); ++I) { Order.SkillTiles.Add(FCString::Atoi(*Args[I])); }
+		XWCombat::FActReport Report;
+		const EAttackResult Result = XWCombat::Act(World, Who, Order, &Report);
+		auto SkillNames = [](const TArray<FName>& Ids)
+		{
+			FString Out;
+			for (FName Id : Ids) { const FNeutralSkillDef* D = XWNeutralSkills::Find(Id); Out += (Out.IsEmpty() ? TEXT("") : TEXT("、")) + (D ? D->Name : Id.ToString()); }
+			return Out;
+		};
+		const FPerson* Target = World.GetEntities().FindPerson(Report.Attack.Target);
+		FString Detail;
+		if (Report.Fired.Num() > 0) { Detail += TEXT("｜发动 ") + SkillNames(Report.Fired); }
+		if (Report.Prepared.Num() > 0) { Detail += TEXT("｜准备 ") + SkillNames(Report.Prepared); }
+		if (Target) { Detail += FString::Printf(TEXT("｜普攻「%s」%.1f，剩神性 %.1f%s"), *Target->Name, Report.Attack.Damage, Target->GetHeldDivinity(), Report.Attack.bDowned ? TEXT("，打倒了") : TEXT("")); }
+		if (Report.CoveredBy.IsSet()) { Detail += TEXT("（援护挡下）"); }
+		if (Report.CounterDamage > 0.0f) { Detail += FString::Printf(TEXT("｜挨反击 %.1f"), Report.CounterDamage); }
+		XW_DEV_LOG(TEXT("「%s」出手：%s%s"), *Args[0], XWCombat::GetAttackResultName(Result), *Detail);
 		Mode->RefreshViewForDev();
 	}
 
@@ -928,6 +941,16 @@ namespace
 			{
 				Fight += FString::Printf(TEXT("｜交战中（最后交手第 %d 回合）"), P->LastEngagedTurn);
 			}
+			// 身上的术式状态（d2-d）：标签（剩余回合）
+			FString States;
+			for (const FEffectInstance& E : World.Effects.GetAll())
+			{
+				if (E.Owner != People[Index] || E.Tags.Num() == 0) { continue; }
+				const FString Tag = E.Tags[0].ToString();
+				States += (States.IsEmpty() ? TEXT("") : TEXT("、")) + (E.Category == EEffectCategory::AttributeModifier ? FString::Printf(TEXT("%s%+.1f"), *Tag, E.Magnitude) : Tag)
+					+ (E.RemainingRounds > 0 ? FString::Printf(TEXT("(%d)"), E.RemainingRounds) : TEXT(""));
+			}
+			if (!States.IsEmpty()) { Fight += TEXT("｜状态 ") + States; }
 			XW_DEV_LOG(TEXT("  #%d %s｜%s｜神性 %.0f 伤兵 %.0f%s｜%s｜射程 %d｜%s｜%s｜槽 1 %s"), Index, *P->Name,
 				P->IsOnMap() ? *FString::Printf(TEXT("地图第 %d 格"), P->TileIndex)
 					: *FString::Printf(TEXT("城里（%s）"), Home ? *Home->Name : TEXT("?")),

@@ -25,6 +25,7 @@ namespace
 	FOrderKey MakeKey(const FPerson& P, float Roll)
 	{
 		FOrderKey K;
+		K.bFirst = false;   // 先攻组在 BeginRound 里按身上的「先手」掷
 		K.Agility = P.GetEffectiveAttribute(EAttribute::Agility);
 		K.Rank = (int32)P.Rank;
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { K.Total += P.GetEffectiveAttribute((EAttribute)A); }
@@ -258,7 +259,17 @@ void BeginRound(FXWWorld& World)
 		int32* Z = RootToZone.Find(Root);
 		if (!Z) { Z = &RootToZone.Add(Root, Members.Num()); Members.AddDefaulted(); }
 		const FPerson* P = World.GetEntities().FindPerson(Engaged[I]);
-		Members[*Z].Add({ Engaged[I], MakeKey(*P, World.GetSimulationStream().FRand()) });
+		FOrderKey Key = MakeKey(*P, World.GetSimulationStream().FRand());
+		// 先手（先驱）：按数值的几率进先攻组（d2-d）
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner == Engaged[I] && E.Tags.Contains(FName(TEXT("先手"))))
+			{
+				Key.bFirst = World.bDebugSkillsAlwaysFire || World.GetSimulationStream().FRand() < E.Magnitude;
+				break;
+			}
+		}
+		Members[*Z].Add({ Engaged[I], Key });
 	}
 	for (TArray<TPair<FPersonHandle, FOrderKey>>& List : Members)
 	{

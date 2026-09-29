@@ -127,6 +127,8 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 
 int32 TickValidate(FXWWorld& World)
 {
+	if (World.bDebugKeepSkillSlots) { return 0; }   // 场景测试写死的槽不卸（游戏里永远是 false）
+
 	TArray<FPersonHandle> Handles;
 	World.GetEntities().ForEachPerson([&Handles](FPersonHandle Handle, const FPerson& Person)
 	{

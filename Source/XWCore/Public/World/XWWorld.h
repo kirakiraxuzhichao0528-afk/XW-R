@@ -818,6 +818,15 @@ public:
 	 */
 	FBattleEffects Effects;
 
+	/** 这一次出手里谁打了谁（攻, 受），出手结束时 `XWCombat::FlushHits` 进队列；不进存档 */
+	TArray<TPair<FPersonHandle, FPersonHandle>> PendingHits;
+
+	/** 场景测试用：术式几率一律当 100%（不进存档，游戏里永远是 false） */
+	bool bDebugSkillsAlwaysFire = false;
+
+	/** 场景测试用：写死的术式槽每回合不卸（不查解开 / 兵种；不进存档，游戏里永远是 false） */
+	bool bDebugKeepSkillSlots = false;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 

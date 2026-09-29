@@ -522,65 +522,19 @@ const TCHAR* GetAttackResultName(EAttackResult Result)
 	case EAttackResult::OutOfRange:    return TEXT("超出射程");
 	case EAttackResult::CliffBlocked:  return TEXT("近战打不到断崖上下（高度差两层以上）");
 	case EAttackResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
+	case EAttackResult::NothingToDo:   return TEXT("没有能打的目标，也没有能放的主动术式");
 	default:                           return TEXT("未知原因");
 	}
 }
 
 EAttackResult Attack(FXWWorld& World, FPersonHandle AttackerHandle, int32 TargetTile, FAttackReport* OutReport)
 {
-	if (OutReport) { *OutReport = FAttackReport(); }
-	const FPerson* Attacker = World.GetEntities().FindPerson(AttackerHandle);
-	if (!Attacker) { return EAttackResult::NoAttacker; }
-	if (!Attacker->IsOnMap()) { return EAttackResult::NotOnMap; }
-	if (!Attacker->IsStanding()) { return EAttackResult::Incapacitated; }
-	if (!XWBattle::IsTurnOf(World, AttackerHandle)) { return EAttackResult::NotYourTurn; }   // 交战中的人要轮到自己（d2-a）
-	if (Attacker->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
-	if (!World.GetGrid().IsValidIndex(TargetTile)) { return EAttackResult::NoTarget; }
-
-	// 目标：那一格上站着的人（每格 1 人；倒下的不算，要杀走处决）
-	FPersonHandle TargetHandle;
-	for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(TargetTile))
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (H != AttackerHandle && P && P->IsStanding()) { TargetHandle = H; break; }
-	}
-	const FPerson* Target = World.GetEntities().FindPerson(TargetHandle);
-	if (!Target) { return EAttackResult::NoTarget; }
-	if (!AreHostile(*Attacker, *Target)) { return EAttackResult::NotHostile; }
-
-	// 射程 = 地图格距；近战遵守断崖（用户 2026-09-27 定乙：差两层以上打不到，远程不管高度）
-	const int32 Range = XWEquip::GetWeaponRange(World, AttackerHandle);
-	const int32 Distance = World.GetGrid().GetDistance(Attacker->TileIndex, TargetTile);
-	if (Distance > Range) { return EAttackResult::OutOfRange; }
-	if (Range <= 1)
-	{
-		const int32 TierA = World.GetMap().GetTerrace(Attacker->TileIndex).Tier;
-		const int32 TierB = World.GetMap().GetTerrace(TargetTile).Tier;
-		if (FMath::Abs(TierA - TierB) >= 2) { return EAttackResult::CliffBlocked; }
-	}
-
-	// 结算一次：普攻（主动 / 被动术式等 d2），防守方不反击（规格 07）
-	const FCombatParams& Params = World.CombatParams;
-	const FCombatStats Mine = GetStatsFor(*Attacker, Params);
-	const FCombatStats Theirs = GetStatsFor(*Target, Params);
-	const float Damage = ComputeAttackDamage(Mine, Theirs, Params, RollBaseDamage(World));
-
-	FPerson* Victim = World.GetEntities().FindPerson(TargetHandle);
-	const bool bDowned = ApplyDamage(*Victim, Damage, Params);   // 打倒只是重伤，处决 / 救助另说（用户定）
-	if (bDowned) { ++World.LastCombatReport.DownedCount; Victim->DownedTurn = World.GetCurrentTurn(); }
-
-	const int32 Turn = World.GetCurrentTurn();
-	Victim->LastEngagedTurn = Turn;
-	FPerson* Me = World.GetEntities().FindPerson(AttackerHandle);
-	Me->LastEngagedTurn = Turn;
-	Me->MovementLeft = 0.0f;   // 攻击后剩余移动力清零（文明6）
-	--Me->AttacksLeft;
-
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s"), *Me->Name, *Victim->Name, Distance, Damage,
-		bDowned ? TEXT("，打倒了") : TEXT(""));
-	if (OutReport) { OutReport->Target = TargetHandle; OutReport->Damage = Damage; OutReport->bDowned = bDowned; }
-	XWBattle::OnEngaged(World, AttackerHandle, TargetHandle);   // 进出手队列、往下推（d2-a）
-	return EAttackResult::Ok;
+	FActOrder Order;
+	Order.AttackTile = TargetTile;
+	FActReport Report;
+	const EAttackResult Result = Act(World, AttackerHandle, Order, &Report);
+	if (OutReport) { *OutReport = Report.Attack; }
+	return Result;
 }
 
 void TickEngagement(FXWWorld& World)
@@ -631,7 +585,7 @@ static void GatherRogueTargets(const FXWWorld& World, FPersonHandle RogueHandle,
 static bool RogueTryAttack(FXWWorld& World, FPersonHandle RogueHandle)
 {
 	TArray<int32> Targets;
-	GatherRogueTargets(World, RogueHandle, XWEquip::GetWeaponRange(World, RogueHandle), Targets);
+	GatherRogueTargets(World, RogueHandle, GetAttackRange(World, RogueHandle), Targets);
 	for (int32 T : Targets)   // 最近的打不到（断崖）就换下一个
 	{
 		if (Attack(World, RogueHandle, T) == EAttackResult::Ok)

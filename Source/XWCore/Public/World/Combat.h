@@ -122,6 +122,7 @@ enum class EAttackResult : uint8
 	OutOfRange,        // 超出射程（地图格距）
 	CliffBlocked,      // 近战（射程 1）打不到断崖上下（高度差 ≥ 2 层）
 	NotYourTurn,       // 交战中，出手队列还没轮到他（d2-a）
+	NothingToDo,       // 没给普攻目标，也没有能放的主动术式（d2-d）
 
 	Num
 };
@@ -211,8 +212,51 @@ namespace XWCombat
 	/** 两个人是不是敌对：同文明，或都没文明但信同一位神 → 友方；其余一律敌对（没有外交） */
 	XWCORE_API bool AreHostile(const FPerson& A, const FPerson& B);
 
-	/** 攻方打目标格上站着的那个人：单向结算一次，防守方不反击；打倒只是重伤（处决 / 救助另说） */
+	/** 只给普攻目标的一次出手（= `Act` 只填普攻格；装着的主动 / 追击术式照样掷、目标走兜底） */
 	XWCORE_API EAttackResult Attack(FXWWorld& World, FPersonHandle Attacker, int32 TargetTile, FAttackReport* OutReport = nullptr);
+
+	// --- 出手（ER-6-11d d2-d，规格 07「出手」）-----------------------------------
+
+	/** 一次出手的指令：普攻打哪格（INDEX_NONE = 不普攻，只放主动）；术式目标预填哪几格（没填 / 失效走兜底） */
+	struct FActOrder
+	{
+		int32 AttackTile = INDEX_NONE;
+		TArray<int32> SkillTiles;
+	};
+
+	struct FActReport
+	{
+		FAttackReport Attack;          // 普攻（没打就是空的）
+		TArray<FName> Fired;           // 放出来的术式（主动 + 追击）
+		TArray<FName> Prepared;        // 掷中了、在准备的（乱击）
+		FPersonHandle CoveredBy;       // 普攻被谁援护挡了
+		float CounterDamage = 0.0f;    // 挨了多少反击
+	};
+
+	/**
+	 * 一次出手：主动术式（术式距离内有目标才掷；准备好的直接打出）→ 普攻（射程内有目标才打，被挑衅就只能打挑衅者）
+	 * → 普攻打中后掷追击。挨打的一方当场触发援护（改打援护者）、反击（反击方射程够得着才反）；普攻完成派发触发器（横扫）。
+	 * 只放主动也算用掉这次出手；什么都做不了返回 NothingToDo、不花次数。
+	 */
+	XWCORE_API EAttackResult Act(FXWWorld& World, FPersonHandle Actor, const FActOrder& Order, FActReport* OutReport = nullptr);
+
+	/** 攻击距离 = 主手射程 + 身上的「攻击距离」修正（至少 1） */
+	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);
+
+	/** A 打 B 一下多少伤害：四维吃身上的修正，造成 / 受到的伤害吃身上的修正与被动；Rate = 伤害率 */
+	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy);
+
+	/** 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒 */
+	XWCORE_API bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage);
+
+	/** 记为交战；这一下之前不在交战中的，施加他被动术式里写了回合的效果（先驱：先手 2 回合） */
+	XWCORE_API void MarkEngaged(FXWWorld& World, FPersonHandle Person);
+
+	/** 这一次出手里谁打了谁 → 进出手队列（`XWBattle::OnEngaged`）并往下推 */
+	XWCORE_API void FlushHits(FXWWorld& World);
+
+	/** 每回合结算：持续效果跳一次——动摇掉神性（算受到伤害）、休整从伤兵池回 */
+	XWCORE_API void TickPeriodic(FXWWorld& World);
 
 	XWCORE_API const TCHAR* GetAttackResultName(EAttackResult Result);
 

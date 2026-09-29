@@ -1,0 +1,67 @@
+{
+ "Name": "d2d-1 出手：主动（猛击）→ 普攻 → 追击（裂创挂削弱）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Skills": [
+    "猛击",
+    "裂创"
+   ]
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    11,
+    10
+   ],
+   "Divinity": 60,
+   "Attr": {
+    "力量": 12,
+    "耐力": 10,
+    "智力": 12,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "甲",
+   "Target": "乙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "猛击",
+    "裂创"
+   ],
+   "Target": "乙"
+  },
+  {
+   "Check": "Status",
+   "Who": "乙",
+   "Tag": "力量",
+   "Turns": 2
+  },
+  {
+   "Check": "Divinity",
+   "Who": "乙",
+   "Below": 60
+  }
+ ]
+}

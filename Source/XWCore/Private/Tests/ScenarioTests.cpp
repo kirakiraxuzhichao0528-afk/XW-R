@@ -30,6 +30,8 @@ namespace XWScenario
 		TArray<FString> Errors;
 		FString Name;
 		FRunReport LastCast;   // 上一次 Cast 的执行报告
+		XWCombat::FActReport LastAct;   // 上一次 Attack（出手）的报告
+		TMap<FString, float> Marks;     // Mark 记下的神性
 
 		void Fail(int32 Step, const FString& Why) { Errors.Add(FString::Printf(TEXT("「%s」第 %d 步：%s"), *Name, Step + 1, *Why)); }
 
@@ -45,7 +47,7 @@ namespace XWScenario
 	bool FindAttackResult(const FString& Text, EAttackResult& Out)
 	{
 		static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"),
-			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn") };
+			TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo") };
 		static_assert(UE_ARRAY_COUNT(Names) == (int32)EAttackResult::Num, "EAttackResult 名字表要跟枚举一起改");
 		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Text == Names[I]) { Out = (EAttackResult)I; return true; } }
 		return false;
@@ -150,6 +152,20 @@ namespace XWScenario
 			bool bRogue = false;
 			O.TryGetBoolField(TEXT("Rogue"), bRogue);
 			P.bRogue = bRogue;
+			for (int32 I = 0; I < FPerson::SkillSlotCount; ++I) { P.SkillSlots[I] = NAME_None; }
+			const TArray<TSharedPtr<FJsonValue>>* Skills = nullptr;
+			if (O.TryGetArrayField(TEXT("Skills"), Skills))
+			{
+				// 直接写槽（不走 Equip 的门槛检查）；名字或 Id 都认
+				for (int32 I = 0; I < Skills->Num() && I < FPerson::SkillSlotCount; ++I)
+				{
+					const FString Text = (*Skills)[I]->AsString();
+					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(FName(*Text));
+					if (!Skill) { for (const FNeutralSkillDef& D : XWNeutralSkills::GetAll()) { if (D.Name == Text) { Skill = &D; break; } } }
+					if (!Skill) { Run.Errors.Add(Run.Name + TEXT("：找不到术式 ") + Text); return false; }
+					P.SkillSlots[I] = Skill->Id;
+				}
+			}
 			P.AttacksLeft = Run.World.CombatParams.AttacksPerTurn;
 			P.MovementLeft = P.MaxMovement;
 
@@ -159,6 +175,10 @@ namespace XWScenario
 			if (!Run.World.PlacePersonAt(H, Index)) { Run.Errors.Add(Run.Name + TEXT("：") + Id + TEXT(" 放不上去")); return false; }
 		}
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
+		bool bAlways = false;
+		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
+		Run.World.bDebugSkillsAlwaysFire = bAlways;   // 术式几率一律当 100%
+		Run.World.bDebugKeepSkillSlots = true;        // 场景里的术式槽是写死的，不按解开 / 兵种卸
 		return true;
 	}
 
@@ -174,8 +194,17 @@ namespace XWScenario
 
 		if (Do == TEXT("Attack"))
 		{
-			const FString Target = S.GetStringField(TEXT("Target"));
-			const EAttackResult Got = XWCombat::Attack(Run.World, Run.Get(Who), TileOf(Run, Target));
+			// 一次出手：Target = 普攻打谁（不写 = 只放主动）；SkillTargets = 术式目标预填
+			FString Target;
+			S.TryGetStringField(TEXT("Target"), Target);
+			XWCombat::FActOrder Order;
+			if (!Target.IsEmpty()) { Order.AttackTile = TileOf(Run, Target); }
+			const TArray<TSharedPtr<FJsonValue>>* SkillTargets = nullptr;
+			if (S.TryGetArrayField(TEXT("SkillTargets"), SkillTargets))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *SkillTargets) { Order.SkillTiles.Add(TileOf(Run, V->AsString())); }
+			}
+			const EAttackResult Got = XWCombat::Act(Run.World, Run.Get(Who), Order, &Run.LastAct);
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			EAttackResult WantResult;
@@ -232,6 +261,15 @@ namespace XWScenario
 			FString AttackTarget;
 			if (S.TryGetStringField(TEXT("AttackTarget"), AttackTarget)) { Ctx.AttackTarget = Run.Get(AttackTarget); }
 			Run.LastCast = XWEffectExec::Run(Def->Ops, Ctx);
+			XWCombat::FlushHits(Run.World);
+		}
+		else if (Do == TEXT("Mark"))
+		{
+			// 记下所有人此刻的神性，之后 Divinity 检查可以写 BelowMark / AboveMark
+			for (const TPair<FString, FPersonHandle>& P : Run.People)
+			{
+				if (const FPerson* Person = Run.World.GetEntities().FindPerson(P.Value)) { Run.Marks.Add(P.Key, Person->GetHeldDivinity()); }
+			}
 		}
 		else if (Do == TEXT("SaveLoad"))
 		{
@@ -320,6 +358,54 @@ namespace XWScenario
 				}
 			}
 		}
+		else if (Check == TEXT("LastAct"))
+		{
+			// 上一次出手：Fired / Prepared（术式名，不看顺序）、Target（普攻实际打到谁）、CoveredBy、Countered
+			auto Names = [](const TArray<FName>& Ids)
+			{
+				TArray<FString> Out;
+				for (FName Id : Ids) { const FNeutralSkillDef* D = XWNeutralSkills::Find(Id); Out.Add(D ? D->Name : Id.ToString()); }
+				Out.Sort();
+				return FString::Join(Out, TEXT(" "));
+			};
+			const TArray<FName>* Lists[2] = { &Run.LastAct.Fired, &Run.LastAct.Prepared };
+			const TCHAR* Keys[2] = { TEXT("Fired"), TEXT("Prepared") };
+			for (int32 K = 0; K < 2; ++K)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* Want = nullptr;
+				if (!S.TryGetArrayField(Keys[K], Want)) { continue; }
+				TArray<FString> W;
+				for (const TSharedPtr<FJsonValue>& V : *Want) { W.Add(V->AsString()); }
+				W.Sort();
+				const FString WantText = FString::Join(W, TEXT(" ")), Got = Names(*Lists[K]);
+				if (WantText != Got) { Run.Fail(Index, FString::Printf(TEXT("出手 %s 想要「%s」，实际「%s」"), Keys[K], *WantText, *Got)); }
+			}
+			FString Text;
+			if (S.TryGetStringField(TEXT("Target"), Text) && Run.NameOf(Run.LastAct.Attack.Target) != Text)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("普攻想要打到「%s」，实际「%s」"), *Text, *Run.NameOf(Run.LastAct.Attack.Target)));
+			}
+			if (S.TryGetStringField(TEXT("CoveredBy"), Text) && Run.NameOf(Run.LastAct.CoveredBy) != Text)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("援护想要是「%s」，实际「%s」"), *Text, *Run.NameOf(Run.LastAct.CoveredBy)));
+			}
+			bool bCountered = false;
+			if (S.TryGetBoolField(TEXT("Countered"), bCountered) && (Run.LastAct.CounterDamage > 0.0f) != bCountered)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("反击想要%s，实际%s（%.2f）"), bCountered ? TEXT("有") : TEXT("没有"), Run.LastAct.CounterDamage > 0.0f ? TEXT("有") : TEXT("没有"), Run.LastAct.CounterDamage));
+			}
+		}
+		else if (Check == TEXT("Attr"))
+		{
+			// 有效四维（底值 + 装备 + 被动术式）±0.01
+			const FPerson* P = Run.Person(Who);
+			EAttribute A = EAttribute::Num;
+			const FString Name = S.GetStringField(TEXT("Attr"));
+			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (Name == GetAttributeName((EAttribute)I)) { A = (EAttribute)I; } }
+			if (!P || A == EAttribute::Num) { Run.Fail(Index, TEXT("Attr 写错了或人不在了")); return; }
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			if (!FMath::IsNearlyEqual(P->GetEffectiveAttribute(A), Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 有效%s 想要 %.2f，实际 %.2f"), *Who, *Name, Want, P->GetEffectiveAttribute(A))); }
+		}
 		else if (Check == TEXT("Divinity"))
 		{
 			const FPerson* P = Run.Person(Who);
@@ -328,6 +414,9 @@ namespace XWScenario
 			S.TryGetNumberField(TEXT("Below"), Below);
 			S.TryGetNumberField(TEXT("Above"), Above);
 			const float D = P->GetHeldDivinity();
+			bool bFlag = false;
+			if (S.TryGetBoolField(TEXT("BelowMark"), bFlag) && bFlag && Run.Marks.Contains(Who)) { Below = Run.Marks[Who]; }
+			if (S.TryGetBoolField(TEXT("AboveMark"), bFlag) && bFlag && Run.Marks.Contains(Who)) { Above = Run.Marks[Who]; }
 			if (!(D < Below && D > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s 神性 %.2f 不在 (%s, %s) 里"), *Who, D, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else

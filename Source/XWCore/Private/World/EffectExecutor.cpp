@@ -8,6 +8,7 @@
 #include "World/BattleEffects.h"
 #include "World/BattleZones.h"
 #include "Movement/MapOccupancy.h"
+#include "World/Combat.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Entity/GodTypes.h"
@@ -433,34 +434,11 @@ namespace
 		// =============== ⭐ 接线了的 ===============
 		case EEffectVerb::Damage:
 		{
-			FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
-			FPerson* Foe = World.GetEntities().FindPerson(Target);
-			if (!Me || !Foe) { ++Report.NoTarget; return; }
-
-			const FCombatStats Mine = XWCombat::GetStatsFor(*Me, *Ctx.Params);
-			const FCombatStats Theirs = XWCombat::GetStatsFor(*Foe, *Ctx.Params);
-
+			// ⭐ ER-6-11d d2-d：和普攻走同一条路——四维吃修正、造成 / 受到的伤害吃修正与被动、双方进入战斗
+			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
-			const float Roll = XWCombat::RollBaseDamage(World);
-			float Damage = XWCombat::ComputeAttackDamage(
-				Mine, Theirs, *Ctx.Params, Roll, Op.Magnitude);
-
-			// --- ⭐⭐⭐ 常驻修正在这里参与（R29，🔗 H-68）---
-			//
-			//   ⚠️⚠️ 在这之前，七个 `Modify*` 动词挂上了实例**但没人读** ——
-			//      ⭐ 症状是「术式发动了、日志也有，但数字没变」。
-			//   ⚠️ 造成侧与受到侧**分开乘**（参照 §2-7 点名两者不能合并）。
-			const EDamageFilter Kind = (Op.Flags & EOpFlags::IsStrategy)
-				? EDamageFilter::Strategy : EDamageFilter::Physical;
-
-			Damage *= Ctx.Effects->GetModifierMultiplier(Ctx.Caster,
-				EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind);
-			Damage *= Ctx.Effects->GetModifierMultiplier(Target,
-				EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind);
-
-			Damage = FMath::Max(0.0f, Damage);
-
-			XWCombat::ApplyDamage(*Foe, Damage, *Ctx.Params);
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, (Op.Flags & EOpFlags::IsStrategy) != 0);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;

@@ -19,6 +19,50 @@ namespace
 	TArray<FSkillEffectDef>& Storage() { static TArray<FSkillEffectDef> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
+	/** 被动术式的常驻指令（按术式 Id）。两张表任一重读都要作废 —— 在跨表检查里清 */
+	struct FPassiveCache
+	{
+		float Attr[(int32)EAttribute::Num] = {};
+		TArray<FEffectOp> DamageOps;   // 修改造成 / 受到的伤害，常驻
+		TArray<FEffectOp> EntryOps;    // 写了回合的：进入战斗时施加
+	};
+	TMap<FName, FPassiveCache>& PassiveCache() { static TMap<FName, FPassiveCache> M; return M; }
+	bool& PassiveCacheBuilt() { static bool b = false; return b; }
+
+	void BuildPassiveCache()
+	{
+		TMap<FName, FPassiveCache>& Cache = PassiveCache();
+		Cache.Reset();
+		for (const FSkillEffectDef& D : Storage())
+		{
+			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
+			if (!Skill || Skill->Kind != ESkillKind::Passive || !D.Pending.IsEmpty()) { continue; }
+			FPassiveCache& C = Cache.Add(D.Id);
+			for (const FEffectOp& Op : D.Ops)
+			{
+				const bool bTimed = Op.Count > 1 || Op.Verb == EEffectVerb::ApplyStatus;
+				if (bTimed) { C.EntryOps.Add(Op); continue; }
+				if (Op.Verb == EEffectVerb::ModifyAttribute && Op.Target == EOpTarget::Self)
+				{
+					EAttribute A;
+					if (XWData::FindEnumByName(Op.Tag.ToString(), &GetAttributeName, A)) { C.Attr[(int32)A] += Op.Magnitude; }
+				}
+				else if (Op.Verb == EEffectVerb::ModifyDamageDealt || Op.Verb == EEffectVerb::ModifyDamageTaken)
+				{
+					C.DamageOps.Add(Op);
+				}
+			}
+		}
+		PassiveCacheBuilt() = true;
+	}
+
+	const FPassiveCache* FindPassive(FName Id)
+	{
+		if (Id.IsNone()) { return nullptr; }
+		if (!PassiveCacheBuilt()) { GetAll(); BuildPassiveCache(); }
+		return PassiveCache().Find(Id);
+	}
+
 	/**
 	 * 一条指令。键全是中文：
 	 *   动作 · 目标 · 数值 · 回合 · 状态 · 属性 · 距离 · 伤害类型 · 策略 · 缩放 · 对抗 · 监听 · 触发后
@@ -155,6 +199,7 @@ namespace
 		}
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
+		PassiveCacheBuilt() = false;
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("SkillEffects"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
@@ -166,6 +211,7 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("SkillEffects 引用"), [](TArray<FString>& OutErrors)
 			{
+				PassiveCacheBuilt() = false;   // 术式表或效果表重读过，被动缓存作废
 				TSet<FName> Have;
 				for (const FSkillEffectDef& D : GetAll())
 				{
@@ -204,6 +250,46 @@ const FSkillEffectDef* Find(FName SkillId)
 		if (D.Id == SkillId) { return &D; }
 	}
 	return nullptr;
+}
+
+float GetChance(const FNeutralSkillDef& Skill)
+{
+	FString Text = Skill.Chance.TrimStartAndEnd();
+	Text.RemoveFromEnd(TEXT("%"));
+	if (Text.IsEmpty() || !Text.IsNumeric()) { return 1.0f; }
+	return FMath::Clamp(FCString::Atof(*Text) / 100.0f, 0.0f, 1.0f);
+}
+
+float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)
+{
+	float Sum = 0.0f;
+	for (int32 I = 0; I < Num; ++I)
+	{
+		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute]; }
+	}
+	return Sum;
+}
+
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind)
+{
+	float Additive = 0.0f;
+	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
+	for (int32 I = 0; I < Num; ++I)
+	{
+		const FPassiveCache* C = FindPassive(Slots[I]);
+		if (!C) { continue; }
+		for (const FEffectOp& Op : C->DamageOps)
+		{
+			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind)) { Additive += Op.Magnitude; }
+		}
+	}
+	return 1.0f + Additive;
+}
+
+void GetBattleEntryOps(FName SkillId, TArray<FEffectOp>& Out)
+{
+	Out.Reset();
+	if (const FPassiveCache* C = FindPassive(SkillId)) { Out = C->EntryOps; }
 }
 
 } // namespace XWSkillEffects
