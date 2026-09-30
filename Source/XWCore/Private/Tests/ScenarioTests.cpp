@@ -219,6 +219,13 @@ namespace XWScenario
 			{
 				Run.Errors.Add(Run.Name + TEXT("：不认识序列 ") + RankName); return false;
 			}
+			int32 FaithCiv = -2;   // 信仰：文明序号 = 信那个文明的神；-1 = 没信仰；不写 = 不动（ER-6-11e b）
+			if (O.TryGetNumberField(TEXT("Faith"), FaithCiv))
+			{
+				if (FaithCiv < 0) { P.BelievedGod = FGodHandle(); }
+				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { P.BelievedGod = FC->PrimaryGod; }
+				else { Run.Errors.Add(Run.Name + TEXT("：Faith 的文明序号不对")); return false; }
+			}
 			const TSharedPtr<FJsonObject>* Gear = nullptr;   // 装备加值缓存直接写（{"智力":5}）
 			if (O.TryGetObjectField(TEXT("EquipBonus"), Gear))
 			{
@@ -499,6 +506,17 @@ namespace XWScenario
 			const FImprovementId Id = XWImprovements::FindId(FName(*S.GetStringField(TEXT("Improvement"))));
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
+		}
+		else if (Do == TEXT("Preach"))
+		{
+			// 开始传教（ER-6-11e b）：{"Do":"Preach","Who":"甲","City":"乙城","Expect":"Ok"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)EPreachResult::Num, "EPreachResult 名字表要跟枚举一起改");
+			const EPreachResult Got = XWMissionary::Start(Run.World, Run.Get(Who), City ? *City : FCityHandle());
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("传教：想要 %s，实际 %s"), *Want, Names[(int32)Got])); }
 		}
 		else if (Do == TEXT("Governor"))
 		{
@@ -803,6 +821,23 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("NamePrefix"), Prefix) && !Found->Name.StartsWith(Prefix)) { Run.Fail(Index, FString::Printf(TEXT("怪物名字想要以 %s 开头，实际 %s"), *Prefix, *Found->Name)); }
 			double Blood = 0.0;
 			if (S.TryGetNumberField(TEXT("Blood"), Blood) && !FMath::IsNearlyEqual(Found->MonsterMaxBlood, (float)Blood, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("怪物血上限想要 %.2f，实际 %.2f"), Blood, Found->MonsterMaxBlood)); }
+		}
+		else if (Check == TEXT("Faith"))
+		{
+			// 信谁（ER-6-11e b）：Who、Civ（信那个文明的神；-1 = 没信仰）
+			const FPerson* P = Run.Person(Who);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
+			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
+			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s 想要信文明 %d 的神"), *Who, Want)); }
+		}
+		else if (Check == TEXT("Preaching"))
+		{
+			// 传教进度（ER-6-11e b）：Who、Turns（-1 = 没在传）
+			const FPerson* P = Run.Person(Who);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Turns"));
+			const int32 Got = P && P->PreachCity.IsSet() ? P->PreachTurns : -1;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 传教进度想要 %d，实际 %d"), *Who, Want, Got)); }
 		}
 		else if (Check == TEXT("Keep") || Check == TEXT("Preach"))
 		{

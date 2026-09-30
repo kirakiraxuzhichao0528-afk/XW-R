@@ -1,0 +1,233 @@
+{
+ "Name": "e-b-1 传教：3 回合后按守信从低到高、布道 > 守信之和就转（布道 25 转得动凡人、转不动中阶）；自己文明的城不能传；没解开秘传不能传；移动、进入战斗都打断清零；进度存档读回",
+ "Civs": 2,
+ "FixedRoll": 0.35,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.Mysticism"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "凡",
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  },
+  {
+   "Id": "中",
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1,
+   "Rank": "中阶非凡者"
+  },
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    11,
+    10
+   ],
+   "Faith": 0,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 25,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "丙",
+   "Civ": 0,
+   "Tile": [
+    9,
+    10
+   ],
+   "Faith": 0,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 25,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "戊",
+   "Civ": 0,
+   "Tile": [
+    10,
+    9
+   ],
+   "Faith": 0,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 25,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "兵",
+   "Civ": 1,
+   "Tile": [
+    10,
+    8
+   ],
+   "Faith": 1,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "丁",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ],
+   "Faith": 0
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    19,
+    10
+   ],
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Preach",
+   "Who": "丁",
+   "City": "甲城",
+   "Expect": "OwnCity"
+  },
+  {
+   "Do": "Preach",
+   "Who": "乙",
+   "City": "甲城",
+   "Expect": "NotUnlocked"
+  },
+  {
+   "Do": "Preach",
+   "Who": "甲",
+   "City": "乙城"
+  },
+  {
+   "Do": "Preach",
+   "Who": "丙",
+   "City": "乙城"
+  },
+  {
+   "Do": "Preach",
+   "Who": "戊",
+   "City": "乙城"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲",
+   "Turns": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "兵",
+   "Target": "戊"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲",
+   "Turns": 1
+  },
+  {
+   "Check": "Preaching",
+   "Who": "丙",
+   "Turns": 1
+  },
+  {
+   "Check": "Preaching",
+   "Who": "戊",
+   "Turns": -1
+  },
+  {
+   "Do": "Move",
+   "Who": "丙",
+   "Tile": [
+    8,
+    10
+   ]
+  },
+  {
+   "Check": "Preaching",
+   "Who": "丙",
+   "Turns": -1
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲",
+   "Turns": 1
+  },
+  {
+   "Check": "Faith",
+   "Who": "凡",
+   "Civ": 1
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲",
+   "Turns": 2
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲",
+   "Turns": -1
+  },
+  {
+   "Check": "Faith",
+   "Who": "凡",
+   "Civ": 0
+  },
+  {
+   "Check": "Faith",
+   "Who": "中",
+   "Civ": 1
+  }
+ ]
+}

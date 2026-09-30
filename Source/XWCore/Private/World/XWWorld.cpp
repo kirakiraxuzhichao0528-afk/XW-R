@@ -912,6 +912,7 @@ bool FXWWorld::MovePersonTo(FPersonHandle PersonHandle, int32 GoalTile)
 	const FCivilizationHandle Civ = Before->Civilization;
 
 	if (!MovePersonToInternal(PersonHandle, GoalTile)) { return false; }
+	XWMissionary::Interrupt(*this, PersonHandle, TEXT("移动"));   // 传教中一动就打断（ER-6-11e b）
 
 	if (const FPerson* After = Entities.FindPerson(PersonHandle))
 	{
@@ -2234,6 +2235,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
+	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：

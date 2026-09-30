@@ -308,6 +308,14 @@ struct FPerson
 
 	bool IsMonster() const { return !MonsterSpecies.IsNone(); }
 
+	// --- 传教（ER-6-11e b，`World/Missionary.h`）---
+
+	/** 正在对哪座城传教；空 = 没在传 */
+	FCityHandle PreachCity;
+
+	/** 已投入几回合（满 `Faith.MissionTurns` 判定；移动、出手、进入战斗清零） */
+	int32 PreachTurns = 0;
+
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
 	//    ⭐ 「带上安抚物再离开城区，以免连锁」是成立的操作；
@@ -758,6 +766,8 @@ struct FPerson
 		Ar << Person.MovementLeft;
 		Ar << Person.MonsterSpecies;   // ⭐ 2026-09-30（ER-6-11d d4-a）—— 42 → 43
 		Ar << Person.MonsterMaxBlood;
+		Ar << Person.PreachCity;   // ⭐ 2026-09-30（ER-6-11e b）—— 45 → 46
+		Ar << Person.PreachTurns;
 		return Ar;
 	}
 };

@@ -297,6 +297,7 @@ namespace
 		V.Field(TEXT("KeepByRank"), P.KeepByRank);
 		V.Field(TEXT("GovernorKeepMultiplier"), P.GovernorKeepMultiplier);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
+		V.Field(TEXT("MissionTurns"), P.MissionTurns);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)

@@ -10,6 +10,7 @@
 #include "Movement/MapOccupancy.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
+#include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/CombatStats.h"
 #include "World/EffectExecutor.h"
@@ -332,6 +333,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	FActReport& Report = OutReport ? *OutReport : Local;
 	Report = FActReport();
 	World.MonsterDeathNotes.Reset();
+	XWMissionary::Interrupt(World, ActorHandle, TEXT("出手"));   // 传教中出手就打断（ER-6-11e b）
 
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
 	if (!Actor) { return EAttackResult::NoAttacker; }

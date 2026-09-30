@@ -925,6 +925,22 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.Preach（ER-6-11e b）------------------------------------------------------
+
+	void PreachCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Preach <人> <城>（站在别的文明的城周围一格；%d 回合，期间移动、出手、进入战斗都打断）"), 3); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		const FCityHandle CityHandle = ParseCity(World, Args, 1);
+		if (!CityHandle.IsSet()) { return; }
+		const EPreachResult Result = XWMissionary::Start(World, Who, CityHandle);
+		XW_DEV_LOG(TEXT("传教：%s｜布道 %.1f，要 %d 回合"), GetPreachResultName(Result), XWMissionary::GetPreach(World, Who), World.FaithParams.MissionTurns);
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.City.Repair（ER-6-11d d4-c2）----------------------------------------------
 
 	void CityRepair(const TArray<FString>& Args)
@@ -1071,6 +1087,10 @@ namespace
 			const int32 Turn = World.GetCurrentTurn();
 			FString Fight = FString::Printf(TEXT("%s攻击 %d 次｜守信 %.0f 布道 %.1f"), P->bRogue ? TEXT("失控｜") : TEXT(""), P->AttacksLeft,
 				XWMissionary::GetKeep(World, People[Index]), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a）
+			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
+			{
+				Fight += FString::Printf(TEXT("｜对「%s」传教 %d/%d 回合"), *Preaching->Name, P->PreachTurns, World.FaithParams.MissionTurns);
+			}
 			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
 			{
 				const int32 Left = World.CombatParams.DownedDeathTurns - (Turn - P->DownedTurn);
@@ -1425,6 +1445,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
+	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "对别的文明的城传教。用法：XW.Preach <人> <城>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "把修复已破坏的改良排进城的生产队列。用法：XW.City.Repair <城> <格>", CityRepair)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格>", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)

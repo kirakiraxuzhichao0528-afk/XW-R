@@ -25,7 +25,29 @@ struct FFaithParams
 
 	/** 布道 = 有效智力 × 这个倍率（社会树加成以后再接） */
 	float PreachMultiplier;
+
+	/** 传教要几回合（e-b） */
+	int32 MissionTurns;
 };
+
+/** 开始传教失败的原因（e-b） */
+enum class EPreachResult : uint8
+{
+	Ok = 0,
+	NoPerson,
+	NotOnMap,        // 要站在地图上
+	Incapacitated,   // 倒下了
+	NotEligible,     // 怪物、失控者、没文明或没信仰
+	NotUnlocked,     // 文明还没解开「秘传」（规则 Missionary）
+	NoCity,
+	OwnCity,         // 只能对别的文明的城
+	NotAdjacent,     // 要站在城周围一格
+	AlreadyActed,    // 这回合已经行动过（攻击次数不满）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetPreachResultName(EPreachResult Result);
 
 namespace XWMissionary
 {
@@ -34,4 +56,25 @@ namespace XWMissionary
 
 	/** 这个人的布道（e-a）：有效智力（含装备与被动术式）× `PreachMultiplier`；怪物返回 0 */
 	XWCORE_API float GetPreach(const FXWWorld& World, FPersonHandle Person);
+
+	/** 能不能对这座城开始传教（e-b） */
+	XWCORE_API EPreachResult CanStart(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
+
+	/**
+	 * 开始传教（e-b）：记下目标城、进度清零，这一回合的行动用完（攻击次数、移动力清零）。
+	 * 之后每回合结算 +1，满 `MissionTurns` 判定；期间移动、出手、进入战斗都打断（进度清零）。不花信仰（用户定）。
+	 */
+	XWCORE_API EPreachResult Start(FXWWorld& World, FPersonHandle Person, FCityHandle City);
+
+	/** 打断（清零）；没在传返回 false */
+	XWCORE_API bool Interrupt(FXWWorld& World, FPersonHandle Person, const TCHAR* Why);
+
+	/**
+	 * 判定一次（e-b）：城里不信传教者那位神的人（没信仰的也算），按守信从低到高逐个累加，
+	 * 累加和小于布道就转过来（改信传教者的神）。@return 转了几个人
+	 */
+	XWCORE_API int32 Resolve(FXWWorld& World, FPersonHandle Person, FCityHandle City);
+
+	/** 每回合结算（战斗之后）：还在传的人检查打断条件、进度 +1、满了判定 */
+	XWCORE_API void TickPreaching(FXWWorld& World);
 }

@@ -5,8 +5,29 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/CivilizationTypes.h"
 #include "Entity/PersonTypes.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
 #include "World/XWWorld.h"
+
+const TCHAR* GetPreachResultName(EPreachResult Result)
+{
+	switch (Result)
+	{
+	case EPreachResult::Ok:            return TEXT("开始传教");
+	case EPreachResult::NoPerson:      return TEXT("没有这个人");
+	case EPreachResult::NotOnMap:      return TEXT("要站在地图上");
+	case EPreachResult::Incapacitated: return TEXT("倒下了");
+	case EPreachResult::NotEligible:   return TEXT("怪物、失控者、没文明或没信仰的人不能传教");
+	case EPreachResult::NotUnlocked:   return TEXT("文明还没解开「秘传」");
+	case EPreachResult::NoCity:        return TEXT("没有这座城");
+	case EPreachResult::OwnCity:       return TEXT("只能对别的文明的城传教");
+	case EPreachResult::NotAdjacent:   return TEXT("要站在城周围一格");
+	case EPreachResult::AlreadyActed:  return TEXT("这回合已经行动过");
+	default:                           return TEXT("未知原因");
+	}
+}
 
 namespace XWMissionary
 {
@@ -42,6 +63,108 @@ float GetPreach(const FXWWorld& World, FPersonHandle Handle)
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
 	return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier;
+}
+
+EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return EPreachResult::NoPerson; }
+	if (!Person->IsOnMap()) { return EPreachResult::NotOnMap; }
+	if (Person->IsIncapacitated()) { return EPreachResult::Incapacitated; }
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+	if (Person->IsMonster() || Person->bRogue || !Civ || !Person->BelievedGod.IsSet()) { return EPreachResult::NotEligible; }
+	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return EPreachResult::NoCity; }
+	if (City->Civilization == Person->Civilization) { return EPreachResult::OwnCity; }
+	if (World.GetGrid().GetDistance(Person->TileIndex, City->CenterTile) != 1) { return EPreachResult::NotAdjacent; }
+	if (Person->AttacksLeft < World.CombatParams.AttacksPerTurn) { return EPreachResult::AlreadyActed; }
+	return EPreachResult::Ok;
+}
+
+EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
+{
+	const EPreachResult Result = CanStart(World, Handle, CityHandle);
+	if (Result != EPreachResult::Ok) { return Result; }
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	Person->PreachCity = CityHandle;
+	Person->PreachTurns = 0;
+	Person->AttacksLeft = 0;          // 这一回合的行动用完
+	Person->MovementLeft = 0.0f;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」开始对「%s」传教"), *Person->Name, City ? *City->Name : TEXT("?"));
+	return Result;
+}
+
+bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
+{
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person || !Person->PreachCity.IsSet()) { return false; }
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度清零"), *Person->Name, Why);
+	Person->PreachCity = FCityHandle();
+	Person->PreachTurns = 0;
+	return true;
+}
+
+int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
+{
+	const FPerson* Preacher = World.GetEntities().FindPerson(Handle);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!Preacher || !City || !Preacher->BelievedGod.IsSet()) { return 0; }
+	const FGodHandle God = Preacher->BelievedGod;
+	const float Preach = GetPreach(World, Handle);
+
+	// 城里不信这位神的人（没信仰的也算），按守信从低到高、同分按句柄序
+	TArray<TPair<float, FPersonHandle>> Targets;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->IsMonster() || P->BelievedGod == God) { continue; }
+		Targets.Emplace(GetKeep(World, H), H);
+	}
+	Targets.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B)
+	{
+		return A.Key != B.Key ? A.Key < B.Key : A.Value.Index < B.Value.Index;
+	});
+
+	float Sum = 0.0f;
+	int32 Converted = 0;
+	for (const TPair<float, FPersonHandle>& T : Targets)
+	{
+		if (Preach <= Sum + T.Key) { break; }   // 布道要大于守信之和
+		Sum += T.Key;
+		FPerson* P = World.GetEntities().FindPerson(T.Value);
+		P->BelievedGod = God;
+		P->ConversionTurns = 0;
+		++Converted;
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」对「%s」传教完成（布道 %.1f）：转过来 %d 人"), *Preacher->Name, *City->Name, Preach, Converted);
+	return Converted;
+}
+
+void TickPreaching(FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	TArray<FPersonHandle> Preachers;
+	World.GetEntities().ForEachPerson([&Preachers](FPersonHandle H, const FPerson& P)
+	{
+		if (P.PreachCity.IsSet()) { Preachers.Add(H); }
+	});
+	for (FPersonHandle H : Preachers)   // ⚠️ 注册表序 —— 确定性
+	{
+		FPerson* P = World.GetEntities().FindPerson(H);
+		const FCity* City = P ? World.GetCities().Find(P->PreachCity) : nullptr;
+		if (!P) { continue; }
+		if (!City || City->Civilization == P->Civilization) { Interrupt(World, H, TEXT("城没了或已归本文明")); continue; }
+		if (!P->IsOnMap() || P->IsIncapacitated()) { Interrupt(World, H, TEXT("不在地图上或倒下了")); continue; }
+		if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { Interrupt(World, H, TEXT("离开了城周围")); continue; }
+		if (P->LastEngagedTurn == Turn) { Interrupt(World, H, TEXT("进入战斗")); continue; }
+		if (++P->PreachTurns < FMath::Max(1, World.FaithParams.MissionTurns)) { continue; }
+		const FCityHandle Target = P->PreachCity;
+		P->PreachCity = FCityHandle();
+		P->PreachTurns = 0;
+		Resolve(World, H, Target);
+	}
 }
 
 } // namespace XWMissionary

@@ -177,3 +177,4 @@ Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落
 Faith,KeepByRank,10 | 25 | 50 | 90 | 150 | 250 | 400,守信的序列曲线（占位）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神）；没信仰的人也这么算
 Faith,GovernorKeepMultiplier,2,城主的守信在序列之上再乘几
 Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率（社会树加成以后再接）
+Faith,MissionTurns,3,传教要几回合（期间移动、出手、进入战斗都打断，进度清零）
