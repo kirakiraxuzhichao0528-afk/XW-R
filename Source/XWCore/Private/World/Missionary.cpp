@@ -233,7 +233,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 		{
 			if (S == T || !Majority[S].IsSet()) { continue; }
 			const FCity* Source = World.GetCities().Find(Cities[S]);
-			if (!Source || Source->Civilization == Target->Civilization) { continue; }
+			if (!Source) { continue; }   // 本国的城也算（用户 2026-09-30 定：替自己挡压、把改信的人拉回来）
 			if (World.GetGrid().GetDistance(Source->CenterTile, Target->CenterTile) > P.PassiveRadius) { continue; }
 			const float W = GetPassiveWeight(World, Cities[S], Cities[T]);
 			bool bFound = false;

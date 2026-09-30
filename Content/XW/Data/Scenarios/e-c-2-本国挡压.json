@@ -1,0 +1,118 @@
+{
+ "Name": "e-c-2 本国的城也施压：本国首都（4）压过邻国普通城（1），把改信别的神的人转回来",
+ "Civs": 2,
+ "PassiveRoll": 0.03,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲都",
+   "Civ": 0,
+   "Tile": [
+    12,
+    5
+   ]
+  },
+  {
+   "Name": "乙都",
+   "Civ": 1,
+   "Tile": [
+    35,
+    20
+   ]
+  },
+  {
+   "Name": "甲二",
+   "Civ": 0,
+   "Tile": [
+    12,
+    12
+   ]
+  },
+  {
+   "Name": "乙二",
+   "Civ": 1,
+   "Tile": [
+    5,
+    12
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲1",
+   "Civ": 0,
+   "InCity": "甲都",
+   "Faith": 0
+  },
+  {
+   "Id": "甲2",
+   "Civ": 0,
+   "InCity": "甲都",
+   "Faith": 0
+  },
+  {
+   "Id": "二1",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 0
+  },
+  {
+   "Id": "二2",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 0
+  },
+  {
+   "Id": "叛",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 1
+  },
+  {
+   "Id": "乙1",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Faith": 1
+  },
+  {
+   "Id": "乙2",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Faith": 1
+  },
+  {
+   "Id": "乙3",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "Faith",
+   "Who": "叛",
+   "Civ": 1
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Faith",
+   "Who": "叛",
+   "Civ": 0
+  }
+ ]
+}

@@ -99,7 +99,7 @@ namespace XWMissionary
 	XWCORE_API float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To);
 
 	/**
-	 * 被动传播（e-c，每回合结算、接在传教之后）：每座城把 `PassiveRadius` 格内别文明的城的压力按主流神合计，
+	 * 被动传播（e-c，每回合结算、接在传教之后）：每座城把 `PassiveRadius` 格内其他城（本国的也算）的压力按主流神合计，
 	 * 取压力最大的那位（并列按句柄序），按 权重和 × `PassiveChancePerWeight`%（封顶 `PassiveChanceCap`%）掷一次，
 	 * 中了就转城里不信这位神、守信最低的一个人。主流信仰先对所有城取好快照再转。@return 这回合转了几个人
 	 */
