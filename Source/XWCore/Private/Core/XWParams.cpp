@@ -305,6 +305,7 @@ namespace
 		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
 		V.Field(TEXT("PassiveChancePerWeight"), P.PassiveChancePerWeight);
 		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
+		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)

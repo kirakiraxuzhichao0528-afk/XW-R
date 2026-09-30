@@ -508,6 +508,27 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
+		else if (Do == TEXT("SetFaith"))
+		{
+			// 直接改信（ER-6-11e d）：{"Do":"SetFaith","Who":"甲","Civ":1}（-1 = 没信仰）
+			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			if (!P) { Run.Fail(Index, Who + TEXT(" 不在了")); return; }
+			P->BelievedGod = FC ? FC->PrimaryGod : FGodHandle();
+		}
+		else if (Do == TEXT("Purge") || Do == TEXT("Migrate"))
+		{
+			// 信仰动荡下令（ER-6-11e d）：{"Do":"Purge","City":"乙城","Expect":"Ok"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)EUnrestOrderResult::Num, "EUnrestOrderResult 名字表要跟枚举一起改");
+			const FCityHandle H = City ? *City : FCityHandle();
+			const EUnrestOrderResult Got = Do == TEXT("Purge") ? XWMissionary::Purge(Run.World, H) : XWMissionary::Migrate(Run.World, H);
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s：想要 %s，实际 %s"), *Do, *Want, Names[(int32)Got])); }
+		}
 		else if (Do == TEXT("Preach"))
 		{
 			// 开始传教（ER-6-11e b）：{"Do":"Preach","Who":"甲","City":"乙城","Expect":"Ok"}
@@ -831,6 +852,31 @@ namespace XWScenario
 			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
 			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
 			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s 想要信文明 %d 的神"), *Who, Want)); }
+		}
+		else if (Check == TEXT("Unrest"))
+		{
+			// 信仰动荡（ER-6-11e d）：City、Is；Civ = 动荡的是哪个文明的神
+			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FCity* City = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
+			if (!City) { Run.Fail(Index, TEXT("没有这座城")); return; }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (City->UnrestGod.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s信仰动荡"), bWant ? TEXT("在") : TEXT("不在"))); return; }
+			int32 CivIndex = -1;
+			if (S.TryGetNumberField(TEXT("Civ"), CivIndex))
+			{
+				const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+				if (!FC || City->UnrestGod != FC->PrimaryGod) { Run.Fail(Index, FString::Printf(TEXT("动荡的想要是文明 %d 的神"), CivIndex)); }
+			}
+		}
+		else if (Check == TEXT("InCity"))
+		{
+			// Who 是不是某座城的市民（ER-6-11e d）：City；Is
+			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const bool bGot = CityH && Run.World.GetCities().GetCityOf(Run.Get(Who)) == *CityH;
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 想要%s在那座城里"), *Who, bWant ? TEXT("") : TEXT("不"))); }
 		}
 		else if (Check == TEXT("CityFaith"))
 		{

@@ -185,3 +185,4 @@ Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
 Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
 Faith,PassiveChancePerWeight,1,被动传播几率 = 权重和 × 这个百分数（占位；2026-09-30 用户定从 5 降到 1）
 Faith,PassiveChanceCap,50,被动传播几率封顶（百分数）
+Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）

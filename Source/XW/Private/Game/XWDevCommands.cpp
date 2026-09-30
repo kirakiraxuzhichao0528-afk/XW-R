@@ -941,6 +941,30 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.City.Purge / Migrate（ER-6-11e d）------------------------------------------
+
+	void CityPurge(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Purge <城>（信仰动荡中：杀光信新神的人，城不易主）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("杀光：%s"), GetUnrestOrderResultName(XWMissionary::Purge(World, CityHandle)));
+		Mode->RefreshViewForDev();
+	}
+
+	void CityMigrate(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Migrate <城>（信仰动荡中：非凡者迁走，城易主）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("迁徙：%s"), GetUnrestOrderResultName(XWMissionary::Migrate(World, CityHandle)));
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.City.Repair（ER-6-11d d4-c2）----------------------------------------------
 
 	void CityRepair(const TArray<FString>& Args)
@@ -1446,6 +1470,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "对别的文明的城传教。用法：XW.Preach <人> <城>", PreachCmd)
+	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "信仰动荡中杀光信新神的人（城不易主）。用法：XW.City.Purge <城>", CityPurge)
+	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "信仰动荡中让非凡者迁走、城易主。用法：XW.City.Migrate <城>", CityMigrate)
 	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "把修复已破坏的改良排进城的生产队列。用法：XW.City.Repair <城> <格>", CityRepair)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格>", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)

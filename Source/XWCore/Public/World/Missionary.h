@@ -42,7 +42,15 @@ struct FFaithParams
 	/** 几率 = 权重和 × 这个百分数，封顶 `PassiveChanceCap` 百分数 */
 	float PassiveChancePerWeight;
 	float PassiveChanceCap;
+
+	/** 信仰动荡几回合没下令就按迁徙（e-d） */
+	int32 UnrestTurns;
 };
+
+/** 对信仰动荡下令的结果（e-d） */
+enum class EUnrestOrderResult : uint8 { Ok = 0, NoCity, NotInUnrest, Num };
+
+XWCORE_API const TCHAR* GetUnrestOrderResultName(EUnrestOrderResult Result);
 
 /** 开始传教失败的原因（e-b） */
 enum class EPreachResult : uint8
@@ -104,4 +112,19 @@ namespace XWMissionary
 	 * 中了就转城里不信这位神、守信最低的一个人。主流信仰先对所有城取好快照再转。@return 这回合转了几个人
 	 */
 	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
+
+	/**
+	 * 信仰动荡（e-d，每回合结算、接在被动传播之后）：主流变成别的神、且那位神有文明 → 进入动荡（记神与回合）；
+	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `UnrestTurns` 没下令 → 按迁徙。
+	 */
+	XWCORE_API void TickUnrest(FXWWorld& World);
+
+	/** 杀光（e-d）：城里信动荡那位神的人全部处死，动荡结束，城不易主 */
+	XWCORE_API EUnrestOrderResult Purge(FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 迁徙（e-d）：城里没被转化的非凡者迁到本文明最近的、主流仍是本国神的城；没有这样的城就出城变成无文明的人
+	 * （站到附近空格，往外最多 5 圈，找不到算死亡）。然后城易主给动荡那位神的文明（同占城，但不能摧毁）。
+	 */
+	XWCORE_API EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle City);
 }

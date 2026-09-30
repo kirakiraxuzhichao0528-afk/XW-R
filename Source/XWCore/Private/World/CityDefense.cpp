@@ -156,7 +156,7 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 	return Standable > 0;
 }
 
-bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner)
+bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
@@ -166,7 +166,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	if (!XWLoyalty::Defect(CityHandle, NewOwner, World)) { return false; }
 
 	City = World.GetCities().Find(CityHandle);
-	City->CapturedTurn = World.GetCurrentTurn();
+	if (bConquest) { City->CapturedTurn = World.GetCurrentTurn(); }
 
 	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
 	{

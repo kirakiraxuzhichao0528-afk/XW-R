@@ -7,6 +7,9 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/CityDefense.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
@@ -27,6 +30,17 @@ const TCHAR* GetPreachResultName(EPreachResult Result)
 	case EPreachResult::NotAdjacent:   return TEXT("要站在城周围一格");
 	case EPreachResult::AlreadyActed:  return TEXT("这回合已经行动过");
 	default:                           return TEXT("未知原因");
+	}
+}
+
+const TCHAR* GetUnrestOrderResultName(EUnrestOrderResult Result)
+{
+	switch (Result)
+	{
+	case EUnrestOrderResult::Ok:          return TEXT("可以");
+	case EUnrestOrderResult::NoCity:      return TEXT("没有这座城");
+	case EUnrestOrderResult::NotInUnrest: return TEXT("这座城没在信仰动荡");
+	default:                              return TEXT("未知原因");
 	}
 }
 
@@ -271,6 +285,147 @@ int32 TickPassiveSpread(FXWWorld& World)
 		}
 	}
 	return Converted;
+}
+
+namespace
+{
+	/** 这位神的文明（没有 → 空） */
+	FCivilizationHandle CivOfGod(const FXWWorld& World, FGodHandle God)
+	{
+		const FGod* G = World.GetGods().Find(God);
+		return G && World.GetEntities().FindCivilization(G->PrimaryBeliever) ? G->PrimaryBeliever : FCivilizationHandle();
+	}
+
+	void EndUnrest(FCity& City)
+	{
+		City.UnrestGod = FGodHandle();
+		City.UnrestTurn = INDEX_NONE;
+	}
+}
+
+void TickUnrest(FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // ⚠️ 注册表序 —— 确定性
+	for (FCityHandle H : Cities)
+	{
+		FCity* City = World.GetCities().Find(H);
+		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		if (!City || !Civ) { continue; }
+		const FGodHandle Majority = GetMajorityGod(World, H);
+		const bool bForeign = Majority.IsSet() && Majority != Civ->PrimaryGod && CivOfGod(World, Majority).IsSet();
+
+		if (!City->UnrestGod.IsSet())
+		{
+			if (!bForeign) { continue; }
+			City->UnrestGod = Majority;
+			City->UnrestTurn = Turn;
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变了，进入信仰动荡（%d 回合内可下令杀光或迁徙）"), *City->Name, World.FaithParams.UnrestTurns);
+			continue;
+		}
+		if (!bForeign)
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变回来了，信仰动荡结束"), *City->Name);
+			EndUnrest(*City);
+			continue;
+		}
+		if (Majority != City->UnrestGod)
+		{
+			City->UnrestGod = Majority;   // 换成第三位神：改记、重新计时
+			City->UnrestTurn = Turn;
+			continue;
+		}
+		if (Turn - City->UnrestTurn >= FMath::Max(1, World.FaithParams.UnrestTurns))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」信仰动荡到期没下令，按迁徙"), *City->Name);
+			Migrate(World, H);
+		}
+	}
+}
+
+EUnrestOrderResult Purge(FXWWorld& World, FCityHandle CityHandle)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return EUnrestOrderResult::NoCity; }
+	if (!City->UnrestGod.IsSet()) { return EUnrestOrderResult::NotInUnrest; }
+	const FGodHandle God = City->UnrestGod;
+	const FString Name = City->Name;
+	TArray<FPersonHandle> Victims;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && P->BelievedGod == God) { Victims.Add(H); }
+	}
+	for (FPersonHandle H : Victims) { World.KillPerson(H); }
+	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); }
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」杀光了信新神的 %d 人，城不易主"), *Name, Victims.Num());
+	return EUnrestOrderResult::Ok;
+}
+
+EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return EUnrestOrderResult::NoCity; }
+	if (!City->UnrestGod.IsSet()) { return EUnrestOrderResult::NotInUnrest; }
+	const FGodHandle God = City->UnrestGod;
+	const FCivilizationHandle OldCiv = City->Civilization;
+	const FCivilization* Civ = World.GetEntities().FindCivilization(OldCiv);
+	const FGodHandle OwnGod = Civ ? Civ->PrimaryGod : FGodHandle();
+	const int32 Center = City->CenterTile;
+	const FString Name = City->Name;
+
+	// 去哪：本文明最近的、主流仍是本国神的城（同距离按注册表序）
+	FCityHandle Refuge;
+	{
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(OldCiv, Mine);
+		int32 Best = MAX_int32;
+		for (FCityHandle H : Mine)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (H == CityHandle || !C || GetMajorityGod(World, H) != OwnGod) { continue; }
+			const int32 D = World.GetGrid().GetDistance(Center, C->CenterTile);
+			if (D < Best) { Best = D; Refuge = H; }
+		}
+	}
+
+	// 没被转化的非凡者
+	TArray<FPersonHandle> Movers;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && !P->IsMonster() && P->Rank != ESequenceRank::Mortal && P->BelievedGod != God) { Movers.Add(H); }
+	}
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(Center, 5, Disk);
+	int32 Moved = 0, Left = 0, Lost = 0;
+	for (FPersonHandle H : Movers)
+	{
+		const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H);
+		if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, H, World.GetEntities()); }
+		World.GetCities().RemoveCitizen(CityHandle, H);
+		if (Refuge.IsSet() && World.GetCities().AddCitizen(Refuge, H, World.GetEntities())) { ++Moved; continue; }
+
+		// 没城可去：出城，变成无文明的人（用户 2026-09-30 定）
+		World.GetEntities().ReassignPerson(H, FCivilizationHandle());
+		const FMovementCostParams Move = World.GetMovementParamsFor(H);
+		bool bOk = false;
+		for (int32 T : Disk)
+		{
+			if (T == Center || World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(H, T)) { continue; }
+			bOk = World.PlacePersonAt(H, T);
+			if (bOk) { break; }
+		}
+		if (bOk) { ++Left; } else { World.KillPerson(H); ++Lost; }
+	}
+
+	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); }
+	const FCivilizationHandle NewOwner = CivOfGod(World, God);
+	const bool bTaken = NewOwner.IsSet() && XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」迁徙：%d 位非凡者去了别的城、%d 位出城成了无文明的人、%d 位找不到地方；城%s"),
+		*Name, Moved, Left, Lost, bTaken ? TEXT("易主") : TEXT("没能易主"));
+	return EUnrestOrderResult::Ok;
 }
 
 } // namespace XWMissionary

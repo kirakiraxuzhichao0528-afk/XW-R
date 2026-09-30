@@ -251,6 +251,12 @@ struct FCity
 	/** 城是哪一回合被占下的（d3-d：只有占下的那一回合能选摧毁） */
 	int32 CapturedTurn = INDEX_NONE;
 
+	/** 信仰动荡（ER-6-11e d）：主流变成了哪位神；空 = 没在动荡 */
+	FGodHandle UnrestGod;
+
+	/** 信仰动荡从哪一回合开始（满 `Faith.UnrestTurns` 没下令就按迁徙） */
+	int32 UnrestTurn = INDEX_NONE;
+
 	int32 GetPopulation() const { return Citizens.Num(); }
 
 	friend FArchive& operator<<(FArchive& Ar, FCity& City)
@@ -280,6 +286,8 @@ struct FCity
 		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
+		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
+		Ar << City.UnrestTurn;
 		return Ar;
 	}
 };
