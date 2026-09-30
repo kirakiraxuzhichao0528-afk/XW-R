@@ -19,6 +19,7 @@
 #include "World/Crafting.h"
 #include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
+#include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/ProjectTypes.h"
 #include "World/Serenity.h"
@@ -291,6 +292,13 @@ namespace
 		V.Field(TEXT("LeftHandEmptyChance"), P.LeftHandEmptyChance);
 	}
 
+	void Visit(FFaithParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("KeepByRank"), P.KeepByRank);
+		V.Field(TEXT("GovernorKeepMultiplier"), P.GovernorKeepMultiplier);
+		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
+	}
+
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("InitialNests"), P.InitialNests);
@@ -367,6 +375,7 @@ namespace
 			MakeEntry<FCraftingParams>(TEXT("Crafting")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 			MakeEntry<FMonsterParams>(TEXT("Monster")),
+			MakeEntry<FFaithParams>(TEXT("Faith")),
 		};
 		return List;
 	}
@@ -542,3 +551,4 @@ XW_DEFINE_PARAMS(FEquipmentParams)
 XW_DEFINE_PARAMS(FCraftingParams)
 XW_DEFINE_PARAMS(FAppearanceParams)
 XW_DEFINE_PARAMS(FMonsterParams)
+XW_DEFINE_PARAMS(FFaithParams)

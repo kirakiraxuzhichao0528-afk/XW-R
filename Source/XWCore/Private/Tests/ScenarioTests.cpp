@@ -20,6 +20,7 @@
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
+#include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/YieldTypes.h"
@@ -213,6 +214,20 @@ namespace XWScenario
 			bool bRogue = false;
 			O.TryGetBoolField(TEXT("Rogue"), bRogue);
 			P.bRogue = bRogue;
+			FString RankName;   // 序列中文名（凡人 / 初阶非凡者 …；ER-6-11e a）
+			if (O.TryGetStringField(TEXT("Rank"), RankName) && !XWData::FindEnumByName(RankName, &GetSequenceRankName, P.Rank))
+			{
+				Run.Errors.Add(Run.Name + TEXT("：不认识序列 ") + RankName); return false;
+			}
+			const TSharedPtr<FJsonObject>* Gear = nullptr;   // 装备加值缓存直接写（{"智力":5}）
+			if (O.TryGetObjectField(TEXT("EquipBonus"), Gear))
+			{
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+				{
+					double Value = 0.0;
+					if ((*Gear)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { P.EquipBonus[A] = (float)Value; }
+				}
+			}
 			for (int32 I = 0; I < FPerson::SkillSlotCount; ++I) { P.SkillSlots[I] = NAME_None; }
 			const TArray<TSharedPtr<FJsonValue>>* Skills = nullptr;
 			if (O.TryGetArrayField(TEXT("Skills"), Skills))
@@ -484,6 +499,14 @@ namespace XWScenario
 			const FImprovementId Id = XWImprovements::FindId(FName(*S.GetStringField(TEXT("Improvement"))));
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
+		}
+		else if (Do == TEXT("Governor"))
+		{
+			// 指定城主（ER-6-11e a）：{"Do":"Governor","City":"甲城","Who":"乙"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FCity* C = City ? Run.World.GetCities().Find(*City) : nullptr;
+			if (!C) { Run.Fail(Index, TEXT("没有这座城")); return; }
+			C->Governor = Run.Get(Who);
 		}
 		else if (Do == TEXT("Nest"))
 		{
@@ -780,6 +803,13 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("NamePrefix"), Prefix) && !Found->Name.StartsWith(Prefix)) { Run.Fail(Index, FString::Printf(TEXT("怪物名字想要以 %s 开头，实际 %s"), *Prefix, *Found->Name)); }
 			double Blood = 0.0;
 			if (S.TryGetNumberField(TEXT("Blood"), Blood) && !FMath::IsNearlyEqual(Found->MonsterMaxBlood, (float)Blood, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("怪物血上限想要 %.2f，实际 %.2f"), Blood, Found->MonsterMaxBlood)); }
+		}
+		else if (Check == TEXT("Keep") || Check == TEXT("Preach"))
+		{
+			// 守信 / 布道（ER-6-11e a）：Who、Is
+			const float Got = Check == TEXT("Keep") ? XWMissionary::GetKeep(Run.World, Run.Get(Who)) : XWMissionary::GetPreach(Run.World, Run.Get(Who));
+			const float Want = (float)S.GetNumberField(TEXT("Is"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 的%s想要 %.2f，实际 %.2f"), *Who, Check == TEXT("Keep") ? TEXT("守信") : TEXT("布道"), Want, Got)); }
 		}
 		else if (Check == TEXT("NestsHidden"))
 		{

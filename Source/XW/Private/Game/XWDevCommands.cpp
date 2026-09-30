@@ -18,6 +18,7 @@
 #include "World/Governor.h"
 #include "World/Improving.h"
 #include "World/Items.h"
+#include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/Projects.h"
 #include "Core/XWData.h"
@@ -1068,7 +1069,8 @@ namespace
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("空"));
 			}
 			const int32 Turn = World.GetCurrentTurn();
-			FString Fight = FString::Printf(TEXT("%s攻击 %d 次"), P->bRogue ? TEXT("失控｜") : TEXT(""), P->AttacksLeft);
+			FString Fight = FString::Printf(TEXT("%s攻击 %d 次｜守信 %.0f 布道 %.1f"), P->bRogue ? TEXT("失控｜") : TEXT(""), P->AttacksLeft,
+				XWMissionary::GetKeep(World, People[Index]), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a）
 			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
 			{
 				const int32 Left = World.CombatParams.DownedDeathTurns - (Turn - P->DownedTurn);

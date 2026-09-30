@@ -174,3 +174,6 @@ Monster,Tier3Weight,10,刷怪掷档：三档权重
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
 Monster,FusionTurns,5,血肉融合体：散落神性在原地放满几回合
 Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落神性，少了不生
+Faith,KeepByRank,10 | 25 | 50 | 90 | 150 | 250 | 400,守信的序列曲线（占位）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神）；没信仰的人也这么算
+Faith,GovernorKeepMultiplier,2,城主的守信在序列之上再乘几
+Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率（社会树加成以后再接）

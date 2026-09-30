@@ -60,6 +60,7 @@ FXWWorld::FXWWorld()
 	CivBirthParams = XWParams::Get<FCivBirthParams>();
 	CombatParams = XWParams::Get<FCombatParams>();
 	MonsterParams = XWParams::Get<FMonsterParams>();
+	FaithParams = XWParams::Get<FFaithParams>();
 
 	BindTurnHooks();
 }

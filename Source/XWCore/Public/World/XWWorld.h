@@ -14,6 +14,7 @@
 #include "Movement/MapOccupancy.h"
 #include "Turn/TurnManager.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/CityBorders.h"
 #include "World/BattleEffects.h"
@@ -762,6 +763,9 @@ public:
 
 	/** 巢穴参数（ER-6-11d d4-d） */
 	FMonsterParams MonsterParams;
+
+	/** 传教参数（ER-6-11e） */
+	FFaithParams FaithParams;
 
 	/** 中立怪物的巢穴（d4-d，进存档） */
 	TArray<FMonsterNest> MonsterNests;
