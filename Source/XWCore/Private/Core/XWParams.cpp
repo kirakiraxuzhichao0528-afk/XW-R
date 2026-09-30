@@ -298,6 +298,13 @@ namespace
 		V.Field(TEXT("GovernorKeepMultiplier"), P.GovernorKeepMultiplier);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
 		V.Field(TEXT("MissionTurns"), P.MissionTurns);
+		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
+		V.Field(TEXT("PassiveWeightMajority"), P.PassiveWeightMajority);
+		V.Field(TEXT("PassiveWeightHolySite"), P.PassiveWeightHolySite);
+		V.Field(TEXT("PassiveWeightHolyCity"), P.PassiveWeightHolyCity);
+		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
+		V.Field(TEXT("PassiveChancePerWeight"), P.PassiveChancePerWeight);
+		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)

@@ -361,6 +361,7 @@ namespace XWScenario
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
 		double Roll = -1.0;
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
+		if (Json.TryGetNumberField(TEXT("PassiveRoll"), Roll)) { Run.World.DebugPassiveRoll = (float)Roll; }   // 被动传播那一掷固定（ER-6-11e c）
 
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
@@ -830,6 +831,22 @@ namespace XWScenario
 			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
 			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
 			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s 想要信文明 %d 的神"), *Who, Want)); }
+		}
+		else if (Check == TEXT("CityFaith"))
+		{
+			// 城里信某文明的神的人数（ER-6-11e c）：City、Civ、Count；或 Majority（主流是不是那位神；Civ = -1 表示没有主流）
+			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FCity* City = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
+			if (!City) { Run.Fail(Index, TEXT("没有这座城")); return; }
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			const FGodHandle God = FC ? FC->PrimaryGod : FGodHandle();
+			int32 Count = 0;
+			for (FPersonHandle H : City->Citizens) { const FPerson* P = Run.World.GetEntities().FindPerson(H); if (P && God.IsSet() && P->BelievedGod == God) { ++Count; } }
+			int32 Want = 0;
+			if (S.TryGetNumberField(TEXT("Count"), Want) && Count != Want) { Run.Fail(Index, FString::Printf(TEXT("城里信文明 %d 的神的人想要 %d，实际 %d"), CivIndex, Want, Count)); }
+			bool bMajority = false;
+			if (S.TryGetBoolField(TEXT("Majority"), bMajority) && (XWMissionary::GetMajorityGod(Run.World, *CityH) == God) != bMajority) { Run.Fail(Index, FString::Printf(TEXT("主流信仰想要%s文明 %d 的神"), bMajority ? TEXT("是") : TEXT("不是"), CivIndex)); }
 		}
 		else if (Check == TEXT("Preaching"))
 		{

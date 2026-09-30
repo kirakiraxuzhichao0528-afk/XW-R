@@ -6,6 +6,7 @@
 #include "Entity/CityTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/CivilizationTypes.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
@@ -165,6 +166,111 @@ void TickPreaching(FXWWorld& World)
 		P->PreachTurns = 0;
 		Resolve(World, H, Target);
 	}
+}
+
+FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return FGodHandle(); }
+	TArray<TPair<FGodHandle, int32>> Counts;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->BelievedGod.IsSet()) { continue; }
+		bool bFound = false;
+		for (TPair<FGodHandle, int32>& C : Counts) { if (C.Key == P->BelievedGod) { ++C.Value; bFound = true; break; } }
+		if (!bFound) { Counts.Emplace(P->BelievedGod, 1); }
+	}
+	FGodHandle Best;
+	int32 BestCount = 0;
+	bool bTie = false;
+	for (const TPair<FGodHandle, int32>& C : Counts)
+	{
+		if (C.Value > BestCount) { Best = C.Key; BestCount = C.Value; bTie = false; }
+		else if (C.Value == BestCount) { bTie = true; }
+	}
+	return bTie ? FGodHandle() : Best;
+}
+
+float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
+{
+	const FCity* City = World.GetCities().Find(From);
+	if (!City || !GetMajorityGod(World, From).IsSet()) { return 0.0f; }
+	const FFaithParams& P = World.FaithParams;
+	float Weight = P.PassiveWeightMajority;
+	TArray<FDistrictHandle> Districts;
+	World.GetDistricts().GetDistrictsOf(From, Districts);
+	for (FDistrictHandle D : Districts)
+	{
+		const FDistrict* District = World.GetDistricts().Find(D);
+		if (District && District->Type == EDistrictType::HolySite) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); break; }
+	}
+	if (City->bIsCapital) { Weight = FMath::Max(Weight, P.PassiveWeightHolyCity); }   // 圣城 = 首都
+	for (const FTradeRoute& Route : World.TradeRoutes)
+	{
+		if ((Route.HomeCity == From && Route.TargetCity == To) || (Route.HomeCity == To && Route.TargetCity == From)) { Weight += P.PassiveWeightPerTradeRoute; }
+	}
+	return Weight;
+}
+
+int32 TickPassiveSpread(FXWWorld& World)
+{
+	const FFaithParams& P = World.FaithParams;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // ⚠️ 注册表序 —— 确定性
+
+	// 先对所有城取主流信仰的快照，这回合的转信不影响别的城这回合受的压
+	TArray<FGodHandle> Majority;
+	for (FCityHandle H : Cities) { Majority.Add(GetMajorityGod(World, H)); }
+
+	int32 Converted = 0;
+	for (int32 T = 0; T < Cities.Num(); ++T)
+	{
+		const FCity* Target = World.GetCities().Find(Cities[T]);
+		if (!Target) { continue; }
+		TArray<TPair<FGodHandle, float>> Pressure;   // 按神合计
+		for (int32 S = 0; S < Cities.Num(); ++S)
+		{
+			if (S == T || !Majority[S].IsSet()) { continue; }
+			const FCity* Source = World.GetCities().Find(Cities[S]);
+			if (!Source || Source->Civilization == Target->Civilization) { continue; }
+			if (World.GetGrid().GetDistance(Source->CenterTile, Target->CenterTile) > P.PassiveRadius) { continue; }
+			const float W = GetPassiveWeight(World, Cities[S], Cities[T]);
+			bool bFound = false;
+			for (TPair<FGodHandle, float>& Pr : Pressure) { if (Pr.Key == Majority[S]) { Pr.Value += W; bFound = true; break; } }
+			if (!bFound) { Pressure.Emplace(Majority[S], W); }
+		}
+		if (Pressure.Num() == 0) { continue; }
+
+		// 只掷压力最大的那位（并列按句柄序）
+		const TPair<FGodHandle, float>* Top = &Pressure[0];
+		for (const TPair<FGodHandle, float>& Pr : Pressure)
+		{
+			if (Pr.Value > Top->Value || (Pr.Value == Top->Value && Pr.Key.Index < Top->Key.Index)) { Top = &Pr; }
+		}
+		const float Chance = FMath::Min(Top->Value * P.PassiveChancePerWeight, P.PassiveChanceCap) / 100.0f;
+		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetSimulationStream().FRand();
+		if (Roll >= Chance) { continue; }
+
+		// 转一个不信这位神、守信最低的人（同分按句柄序）
+		FPersonHandle Pick;
+		float PickKeep = TNumericLimits<float>::Max();
+		for (FPersonHandle H : Target->Citizens)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster() || Person->BelievedGod == Top->Key) { continue; }
+			const float Keep = GetKeep(World, H);
+			if (Keep < PickKeep || (Keep == PickKeep && H.Index < Pick.Index)) { Pick = H; PickKeep = Keep; }
+		}
+		if (FPerson* Person = World.GetEntities().FindPerson(Pick))
+		{
+			Person->BelievedGod = Top->Key;
+			Person->ConversionTurns = 0;
+			++Converted;
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」受周边城的信仰影响，「%s」改信（压力 %.1f，几率 %.0f%%）"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);
+		}
+	}
+	return Converted;
 }
 
 } // namespace XWMissionary

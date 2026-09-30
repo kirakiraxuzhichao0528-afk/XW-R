@@ -28,6 +28,20 @@ struct FFaithParams
 
 	/** 传教要几回合（e-b） */
 	int32 MissionTurns;
+
+	// --- 被动传播（e-c）---
+
+	/** 几格内（市中心之间）的别文明的城受压 */
+	int32 PassiveRadius;
+	/** 施压城的权重（三档取最高、不叠加）：有主流 / 有圣地 / 圣城（首都） */
+	float PassiveWeightMajority;
+	float PassiveWeightHolySite;
+	float PassiveWeightHolyCity;
+	/** 两城之间每条商路再加多少 */
+	float PassiveWeightPerTradeRoute;
+	/** 几率 = 权重和 × 这个百分数，封顶 `PassiveChanceCap` 百分数 */
+	float PassiveChancePerWeight;
+	float PassiveChanceCap;
 };
 
 /** 开始传教失败的原因（e-b） */
@@ -77,4 +91,17 @@ namespace XWMissionary
 
 	/** 每回合结算（战斗之后）：还在传的人检查打断条件、进度 +1、满了判定 */
 	XWCORE_API void TickPreaching(FXWWorld& World);
+
+	/** 城的主流信仰（e-c）：城里信得最多的那位神；并列第一或没人信 → 空 */
+	XWCORE_API FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle City);
+
+	/** 一座城向别的城施压的权重（e-c）：主流 1 / 有圣地 2 / 圣城 4 取最高，再加两城之间每条商路 0.5；没有主流 → 0 */
+	XWCORE_API float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To);
+
+	/**
+	 * 被动传播（e-c，每回合结算、接在传教之后）：每座城把 `PassiveRadius` 格内别文明的城的压力按主流神合计，
+	 * 取压力最大的那位（并列按句柄序），按 权重和 × `PassiveChancePerWeight`%（封顶 `PassiveChanceCap`%）掷一次，
+	 * 中了就转城里不信这位神、守信最低的一个人。主流信仰先对所有城取好快照再转。@return 这回合转了几个人
+	 */
+	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
 }

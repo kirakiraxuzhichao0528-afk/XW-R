@@ -178,3 +178,10 @@ Faith,KeepByRank,10 | 25 | 50 | 90 | 150 | 250 | 400,守信的序列曲线（占
 Faith,GovernorKeepMultiplier,2,城主的守信在序列之上再乘几
 Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率（社会树加成以后再接）
 Faith,MissionTurns,3,传教要几回合（期间移动、出手、进入战斗都打断，进度清零）
+Faith,PassiveRadius,10,被动传播：几格内（市中心之间）的别文明的城受压（照文明6）
+Faith,PassiveWeightMajority,1,被动传播权重：有主流信仰的城（三档取最高、不叠加）
+Faith,PassiveWeightHolySite,2,被动传播权重：有圣地的城
+Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
+Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
+Faith,PassiveChancePerWeight,5,被动传播几率 = 权重和 × 这个百分数（占位）
+Faith,PassiveChanceCap,50,被动传播几率封顶（百分数）

@@ -851,6 +851,9 @@ public:
 	/** 场景测试用：伤害那一掷固定成这个数（< 0 = 照常掷；不进存档，游戏里永远是 -1） */
 	float DebugFixedDamageRoll = -1.0f;
 
+	/** 场景测试用：被动传播那一掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11e c） */
+	float DebugPassiveRoll = -1.0f;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 

@@ -1,0 +1,177 @@
+{
+ "Name": "e-c-1 被动传播：首都（圣城 4）对 10 格内别文明的城几率 20%，掷 0.1 中、转一个；普通城（1）几率 5%，掷 0.1 不中；超过 10 格不施压；两边对施",
+ "Civs": 2,
+ "PassiveRoll": 0.1,
+ "Cities": [
+  {
+   "Name": "乙都",
+   "Civ": 1,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    12,
+    5
+   ]
+  },
+  {
+   "Name": "乙二",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  },
+  {
+   "Name": "甲二",
+   "Civ": 0,
+   "Tile": [
+    35,
+    20
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "乙1",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Faith": 1
+  },
+  {
+   "Id": "乙2",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Faith": 1
+  },
+  {
+   "Id": "乙3",
+   "Civ": 1,
+   "InCity": "乙都",
+   "Faith": 1
+  },
+  {
+   "Id": "甲1",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "甲2",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "甲3",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "丙1",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Faith": 1
+  },
+  {
+   "Id": "丙2",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Faith": 1
+  },
+  {
+   "Id": "丙3",
+   "Civ": 1,
+   "InCity": "乙二",
+   "Faith": 1
+  },
+  {
+   "Id": "丁1",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 0
+  },
+  {
+   "Id": "丁2",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 0
+  },
+  {
+   "Id": "丁3",
+   "Civ": 0,
+   "InCity": "甲二",
+   "Faith": 0
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "CityFaith",
+   "City": "甲城",
+   "Civ": 0,
+   "Majority": true
+  },
+  {
+   "Check": "CityFaith",
+   "City": "甲城",
+   "Civ": 1,
+   "Count": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "CityFaith",
+   "City": "甲城",
+   "Civ": 1,
+   "Count": 1
+  },
+  {
+   "Check": "CityFaith",
+   "City": "乙都",
+   "Civ": 0,
+   "Count": 1
+  },
+  {
+   "Check": "CityFaith",
+   "City": "甲二",
+   "Civ": 1,
+   "Count": 0
+  },
+  {
+   "Check": "CityFaith",
+   "City": "乙二",
+   "Civ": 0,
+   "Count": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "CityFaith",
+   "City": "甲城",
+   "Civ": 1,
+   "Count": 2
+  }
+ ],
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ]
+}
