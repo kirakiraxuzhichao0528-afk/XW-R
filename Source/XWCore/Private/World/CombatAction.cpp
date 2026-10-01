@@ -387,6 +387,15 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		Ctx.TriggerDamage = Damage;
 		Ctx.bTriggerStrategy = bStrategy;
 		Ctx.TriggerHitSource = Source;
+		if (const FPerson* V = World.GetEntities().FindPerson(B))   // 血线（c3c）：这一下前后的神性比例
+		{
+			const float Ceiling = V->GetDivinityCeiling();
+			if (Ceiling > 0.0f)
+			{
+				Ctx.TriggerHpRatioAfter = V->GetHeldDivinity() / Ceiling;
+				Ctx.TriggerHpRatioBefore = FMath::Min(1.0f, (V->GetHeldDivinity() + Damage) / Ceiling);
+			}
+		}
 		World.Effects.Dispatch(World, EBattleEvent::AfterDamage, B, &Ctx);
 	}
 	return bDowned;
@@ -581,7 +590,16 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(World, ActorHandle, *Me, ESkillKind::Pursuit, Pursuits); }
 		for (const FSlotSkill& S : Pursuits)
 		{
-			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
+			if (!CanBeHit(World, Victim)) { continue; }
+			{
+				// 试图发动追击（ER-6-11g c3c）：掷之前对出手的人派发；「伤害来源」= 他本人
+				FEffectContext TryCtx = MakeContext(World, ActorHandle);
+				TryCtx.TriggerSource = ActorHandle;
+				TryCtx.TriggerTarget = Victim;
+				World.Effects.Dispatch(World, EBattleEvent::PursuitAttempted, ActorHandle, &TryCtx);
+				if (!Standing(World, ActorHandle) || !CanBeHit(World, Victim)) { break; }
+			}
+			if (!Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
 			FEffectContext PCtx = MakeContext(World, ActorHandle);
 			PCtx.AttackTarget = Victim;
 			PCtx.SkillId = S.Skill->Id;
@@ -610,6 +628,20 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	}
 	FlushHits(World);
 	return EAttackResult::Ok;
+}
+
+void ExpireDisengaged(FXWWorld& World)
+{
+	// 维持到脱离交战的效果（ER-6-11g c3c）：挂在谁身上，谁脱离交战就移除（被动触发器也一起卸下，再进入交战重装）
+	const int32 Turn = World.GetCurrentTurn();
+	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
+	World.Effects.Remove([&World, Turn, Window](const FEffectInstance& E)
+	{
+		if (E.ExpireAnchor != EExpireAnchor::BattleEnd) { return false; }
+		const FPerson* P = World.GetEntities().FindPerson(E.Owner);
+		if (!P) { return true; }
+		return P->LastEngagedTurn == INDEX_NONE || Turn - P->LastEngagedTurn >= Window;
+	});
 }
 
 void TickPeriodic(FXWWorld& World)

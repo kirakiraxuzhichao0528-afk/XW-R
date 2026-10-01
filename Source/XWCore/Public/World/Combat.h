@@ -277,6 +277,8 @@ namespace XWCombat
 
 	/** 每回合结算：持续效果跳一次——动摇掉神性（算受到伤害）、休整从伤兵池回 */
 	XWCORE_API void TickPeriodic(FXWWorld& World);
+	/** 维持到脱离交战的效果：挂在谁身上，谁脱离交战就移除（ER-6-11g c3c） */
+	XWCORE_API void ExpireDisengaged(FXWWorld& World);
 
 	XWCORE_API const TCHAR* GetAttackResultName(EAttackResult Result);
 

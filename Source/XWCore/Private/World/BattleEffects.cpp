@@ -250,6 +250,29 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		//      「只想知道有几条会触发」的调用方，⚠️ 不是退化路径。
 		if (FiringIds.Contains(Id)) { continue; }   // 自己子指令打出的伤害不再触发自己（ER-6-11g c3a）
 
+		// 血线（ER-6-11g c3c）：这一下把神性从某条线以上打到线以下、这条线这场还没触发过 → 每条跌破的线各跑一次
+		int32 Times = 1;
+		if (Effect->Snapshot.Contains(TEXT("Line0")))
+		{
+			Times = 0;
+			if (Ctx != nullptr && Ctx->TriggerHpRatioBefore >= 0.0f)
+			{
+				for (int32 L = 0; ; ++L)
+				{
+					const float* Line = Effect->Snapshot.Find(FName(*FString::Printf(TEXT("Line%d"), L)));
+					if (!Line) { break; }
+					const FName Crossed(*FString::Printf(TEXT("Crossed%d"), L));
+					if (Effect->Snapshot.Contains(Crossed)) { continue; }
+					if (Ctx->TriggerHpRatioBefore >= *Line && Ctx->TriggerHpRatioAfter < *Line)
+					{
+						Effect->Snapshot.Add(Crossed, 1.0f);
+						++Times;
+					}
+				}
+			}
+			if (Times == 0) { continue; }
+		}
+
 		if (Ctx != nullptr && Effect->SubOps.Num() > 0)
 		{
 			// ⭐ 触发器自己的上下文：⚠️ **施法者是效果的来源**，不是当前行动者
@@ -266,7 +289,8 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			// ⚠️ 拷一份再跑 —— ⭐ 执行过程中可能施加新效果，`Effect` 指针会失效
 			const TArray<FEffectOp> Ops = Effect->SubOps;
 			FiringIds.Add(Id);
-			const FRunReport R = XWEffectExec::Run(Ops, SubCtx);
+			FRunReport R;
+			for (int32 T = 0; T < Times; ++T) { R.Add(XWEffectExec::Run(Ops, SubCtx)); }
 			FiringIds.Remove(Id);
 
 			// ⚠️ 上面可能重排了数组，⭐ 重新找一次

@@ -1,0 +1,354 @@
+{
+ "Name": "g-c3c-1 叠层与脱离交战：玄谋定鼎·锁国（策略增伤每发动叠一层、对方试图发动追击就挂诅咒 66.5%）；百战不灭之躯（一下打穿三条血线加 3 层、再跌破一条到 4 层；反击吃「普攻 −100%」照样打得出伤害）；千疮铁骨（第一次受伤两层、攻击 / 策略减伤各退各的、之后 25% 加层）；脱离交战后全部移除、被动卸下，再进入重装（数值都是初阶投射 50%）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "People": [
+  {
+   "Id": "石甲",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "玄谋定鼎·锁国"
+   ]
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Tile": [
+    6,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "裂创"
+   ]
+  },
+  {
+   "Id": "鳞甲",
+   "Civ": 0,
+   "Tile": [
+    15,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 275,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "百战不灭之躯"
+   ]
+  },
+  {
+   "Id": "敌B",
+   "Civ": 1,
+   "Tile": [
+    16,
+    5
+   ],
+   "Attr": {
+    "力量": 60,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "潮甲",
+   "Civ": 0,
+   "Tile": [
+    25,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "千疮铁骨"
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Tile": [
+    26,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "石甲",
+   "Target": "敌A"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "玄谋定鼎·锁国"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "石甲",
+   "Tag": "Dealt",
+   "Filter": "策略",
+   "Magnitude": 0.025,
+   "Stacks": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "恐慌",
+   "Magnitude": 0.715,
+   "Turns": 2
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌A",
+   "Is": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌A",
+   "Target": "石甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "妖术",
+   "From": "石甲",
+   "Magnitude": 0.665,
+   "Turns": 1
+  },
+  {
+   "Do": "AddModifier",
+   "Who": "鳞甲",
+   "Dir": "Dealt",
+   "Filter": "普攻",
+   "Value": -1.0
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌B",
+   "Target": "鳞甲"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "鳞甲",
+   "Is": 2
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌B",
+   "BelowMark": true
+  },
+  {
+   "Check": "Status",
+   "Who": "鳞甲",
+   "Tag": "Taken",
+   "From": "鳞甲",
+   "Stacks": 3
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌C",
+   "Target": "潮甲"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "潮甲",
+   "Is": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "力量",
+   "Stacks": 2,
+   "Magnitude": 1.0
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "Taken",
+   "Filter": "攻击",
+   "Magnitude": -0.385
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "Taken",
+   "Filter": "策略",
+   "Magnitude": -0.42
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "潮甲"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "力量",
+   "Stacks": 3
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "Taken",
+   "Filter": "攻击",
+   "Magnitude": -0.385
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "Taken",
+   "Filter": "策略",
+   "Magnitude": -0.385
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "石甲",
+   "Target": "敌A"
+  },
+  {
+   "Check": "Status",
+   "Who": "石甲",
+   "Tag": "Dealt",
+   "Filter": "策略",
+   "Stacks": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌B",
+   "Target": "鳞甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "鳞甲",
+   "Tag": "Taken",
+   "From": "鳞甲",
+   "Stacks": 4
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 6
+  },
+  {
+   "Check": "Status",
+   "Who": "石甲",
+   "Tag": "Dealt",
+   "Filter": "策略",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "鳞甲",
+   "Tag": "Taken",
+   "From": "鳞甲",
+   "Is": false
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "鳞甲",
+   "Is": 0
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "力量",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "Taken",
+   "Is": false
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "潮甲",
+   "Is": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌C",
+   "Target": "潮甲"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "潮甲",
+   "Is": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "潮甲",
+   "Tag": "力量",
+   "Stacks": 2
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

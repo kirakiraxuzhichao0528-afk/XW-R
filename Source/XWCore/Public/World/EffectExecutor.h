@@ -159,6 +159,10 @@ struct FEffectContext
 	bool bTriggerStrategy = false;
 	EDamageFilter TriggerHitSource = EDamageFilter::Num;
 
+	/** 触发它的那一下前后，挨打的人神性占上限的比例（血线触发器读；ER-6-11g c3c） */
+	float TriggerHpRatioBefore = -1.0f;
+	float TriggerHpRatioAfter = -1.0f;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

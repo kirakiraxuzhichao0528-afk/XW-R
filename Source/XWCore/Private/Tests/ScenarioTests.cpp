@@ -1052,10 +1052,13 @@ namespace XWScenario
 			const FName Tag(*S.GetStringField(TEXT("Tag")));
 			FString From;   // 可选：只认这个人挂的（ER-6-11g c2）
 			S.TryGetStringField(TEXT("From"), From);
+			FString FilterText;   // 可选：伤害类型（ER-6-11g c3c）
+			S.TryGetStringField(TEXT("Filter"), FilterText);
 			const FEffectInstance* Found = nullptr;
 			for (const FEffectInstance& E : Run.World.Effects.GetAll())
 			{
-				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag) && (From.IsEmpty() || E.Source == Run.Get(From))) { Found = &E; break; }
+				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag) && (From.IsEmpty() || E.Source == Run.Get(From))
+					&& (FilterText.IsEmpty() || FilterText == GetDamageFilterName(E.Filter))) { Found = &E; break; }
 			}
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
@@ -1064,6 +1067,11 @@ namespace XWScenario
 			if (Found && S.TryGetNumberField(TEXT("Turns"), Turns) && Found->RemainingRounds != Turns)
 			{
 				Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」剩余回合想要 %d，实际 %d"), *Who, *Tag.ToString(), Turns, Found->RemainingRounds));
+			}
+			int32 Stacks = 0;   // 层数（ER-6-11g c3c）
+			if (Found && S.TryGetNumberField(TEXT("Stacks"), Stacks) && FMath::Max(1, Found->StackCount) != Stacks)
+			{
+				Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」层数想要 %d，实际 %d"), *Who, *Tag.ToString(), Stacks, Found->StackCount));
 			}
 			double Magnitude = 0.0;   // 效果数值 ±0.001（ER-6-11g c1：看投射）
 			if (Found && S.TryGetNumberField(TEXT("Magnitude"), Magnitude) && !FMath::IsNearlyEqual(Found->Magnitude, (float)Magnitude, 0.001f))

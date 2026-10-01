@@ -43,7 +43,8 @@ namespace
 			{
 				// 写了回合的、施加状态、触发器（含带监听的）：进入战斗时装上
 				const bool bTimed = Op.Count > 1 || Op.Verb == EEffectVerb::ApplyStatus
-					|| Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF;
+					|| Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF
+					|| (Op.Flags & EOpFlags::PersistToEnd) != 0;   // 维持到脱离交战的（千疮铁骨的减伤；c3c）
 				if (bTimed) { C.EntryOps.Add(Op); continue; }
 				if (Op.Verb == EEffectVerb::ModifyAttribute && Op.Target == EOpTarget::Self)
 				{
@@ -76,7 +77,8 @@ namespace
 		static const TSet<FString> Known = { TEXT("动作"), TEXT("目标"), TEXT("数值"), TEXT("回合"), TEXT("状态"), TEXT("属性"), TEXT("距离"),
 			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
 			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
-			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少") };
+			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
+			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -146,7 +148,7 @@ namespace
 		if (O.TryGetObjectField(TEXT("条件"), CondObj))
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
-			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害") };
+			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -154,7 +156,15 @@ namespace
 			FOpCondition* C = FreeCond();
 			FString StatusName, HitName;
 			EDamageFilter HitKind;
+			bool bNotYet = false;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			else if ((*CondObj)->TryGetBoolField(TEXT("还没触发过"), bNotYet))
+			{
+				// 这个触发器还没触发过（true）/ 已经触发过（false）（千疮铁骨的第一次受伤；ER-6-11g c3c）
+				C->Kind = EOpCondition::CumulativeCount;
+				C->Value = 1.0f;
+				C->bNegate = bNotYet;
+			}
 			else if ((*CondObj)->TryGetStringField(TEXT("伤害"), HitName))
 			{
 				if (!XWData::FindEnumByName(HitName, &GetDamageFilterName, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
@@ -172,7 +182,13 @@ namespace
 			}
 		}
 		if (O.TryGetNumberField(TEXT("每跳几率"), Number)) { Op.TickChance = (float)Number; }
-		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.MaxStacks = (int32)Number; }   // 挂触发器：最多触发几次（ER-6-11g c3a）
+		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.Uses = (int32)Number; }   // 最多触发几次 / 免几次 / 作用几下（ER-6-11g c3a；c3c 起存 Uses）
+		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
+		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
+		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }
+		if (O.TryGetBoolField(TEXT("直到脱离交战"), bFlag) && bFlag) { Op.Flags |= EOpFlags::PersistToEnd; }
+		const TArray<TSharedPtr<FJsonValue>>* Lines = nullptr;
+		if (O.TryGetArrayField(TEXT("血线"), Lines)) { for (const TSharedPtr<FJsonValue>& L : *Lines) { Op.HpLines.Add((float)L->AsNumber()); } }
 		if (O.TryGetBoolField(TEXT("到施法者下次行动前"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
 		if (O.TryGetBoolField(TEXT("无视防御"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
 		if (O.TryGetNumberField(TEXT("每受一次少"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
@@ -347,6 +363,7 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 		case EEffectVerb::ModifyHealingTaken:
 		case EEffectVerb::IgnoreAttribute:
 		case EEffectVerb::DetonateStatus:
+		case EEffectVerb::Counter:
 			Op.Magnitude *= Ratio;
 			break;
 		case EEffectVerb::ApplyStatus:

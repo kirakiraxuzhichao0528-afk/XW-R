@@ -68,6 +68,24 @@ namespace
 		}
 	}
 
+	/** 没有选好的目标时（触发器、被动）：施法者攻击距离内最近的 N 个敌人（ER-6-11g c3c，用户定） */
+	void NearestEnemies(const FEffectContext& Ctx, int32 Want, TArray<FPersonHandle>& Out)
+	{
+		const FXWWorld& World = *Ctx.World;
+		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+		if (!Me || !Me->IsOnMap()) { return; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Me->TileIndex, XWCombat::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远
+		for (int32 T : Disk)
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (Out.Num() < Want && P && H != Ctx.Caster && P->IsStanding() && XWPeople::AreHostile(*Me, *P)) { Out.AddUnique(H); }
+			}
+		}
+	}
+
 	bool IsFormationTarget(EOpTarget T)
 	{
 		return T == EOpTarget::EnemyFront || T == EOpTarget::EnemyMiddle || T == EOpTarget::EnemyBack;
@@ -104,6 +122,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	case EOpTarget::AllyGroup:
 	case EOpTarget::EnemyGroup:
 		FilterChosen(Ctx, Op.Target == EOpTarget::EnemyGroup, Out);
+		if (Out.Num() == 0 && Op.Target == EOpTarget::EnemyGroup && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 2, Out); }
 		break;
 
 	case EOpTarget::AllySingle:
@@ -111,6 +130,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	{
 		TArray<FPersonHandle> Pool;
 		FilterChosen(Ctx, Op.Target == EOpTarget::EnemySingle, Pool);
+		if (Pool.Num() == 0 && Op.Target == EOpTarget::EnemySingle && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 1, Pool); }
 		if (Pool.Num() > 0) { Out.Add(Pool[0]); }
 		break;
 	}
@@ -440,6 +460,30 @@ namespace
 	bool ResolveStacking(FBattleEffects& Effects, const FEffectInstance& New, bool& bOutRefreshed)
 	{
 		bOutRefreshed = false;
+
+		// 叠层（ER-6-11g c3c）：同一人、同一条术式、同种 → 加层到上限、刷新回合；不走下面的「只留一份」
+		if (const float* Cap = New.Snapshot.Find(TEXT("MaxStacks")))
+		{
+			TArray<FName> NewTagsS = New.Tags;
+			NewTagsS.Sort(FNameLexicalLess());
+			for (const FEffectInstance& Old : Effects.GetAll())
+			{
+				if (Old.Owner != New.Owner || Old.SourceSkill != New.SourceSkill || Old.Category != New.Category || Old.Filter != New.Filter) { continue; }
+				TArray<FName> OldTagsS = Old.Tags;
+				OldTagsS.Sort(FNameLexicalLess());
+				if (OldTagsS != NewTagsS) { continue; }
+				if (FEffectInstance* W = Effects.FindMutable(Old.Id))
+				{
+					const float* Add = New.Snapshot.Find(TEXT("AddStacks"));
+					W->StackCount = FMath::Min((int32)*Cap, W->StackCount + (Add ? (int32)*Add : 1));
+					W->RemainingRounds = New.RemainingRounds;
+				}
+				bOutRefreshed = true;
+				return false;
+			}
+			return true;
+		}
+
 		const ESkillKind NewClass = SourceClassOf(New.SourceSkill);
 		TArray<FName> NewTags = New.Tags;
 		NewTags.Sort(FNameLexicalLess());
@@ -525,6 +569,17 @@ namespace
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
 			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource);
+			Report.TotalDamage += Damage;
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::Counter:
+		{
+			// 反击（ER-6-11g c3c）：按攻击算，来源 = 反击（写了「反击」的修正管它，写「普攻」的不管，也不接追击）
+			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, false, -1.0f, EDamageFilter::Counter);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, false, EDamageFilter::Counter);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;
@@ -663,7 +718,8 @@ namespace
 				E.RemainingRounds += Ctx.Effects->GetStatusDurationBonus(Ctx.Caster);
 			}
 
-			if (Op.MaxStacks > 0) { E.RemainingEffects = Op.MaxStacks; }   // 次数（规避：免几次；ER-6-11g c3b）
+			if (Op.Uses > 0) { E.RemainingEffects = Op.Uses; }   // 次数（规避：免几次；ER-6-11g c3b）
+			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }
 
 			// 叠加规则（c3b）：持续伤害上面已按 c2 处理
 			if (!XWStatusTable::IsDamageOverTime(Tag))
@@ -743,7 +799,8 @@ namespace
 				E.Tags.Add(TEXT("SetInsteadOfAdd"));
 			}
 
-			if (Op.MaxStacks > 0) { E.RemainingEffects = Op.MaxStacks; }   // 作用几下就没（ER-6-11g c3b）
+			if (Op.Uses > 0) { E.RemainingEffects = Op.Uses; }   // 作用几下就没（ER-6-11g c3b）
+			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }   // 叠层（c3c）
 			if (Op.DecayPerHit > 0.0f) { E.Snapshot.Add(TEXT("Decay"), FMath::Abs(E.Magnitude) * Op.DecayPerHit); }
 
 			{
@@ -766,8 +823,12 @@ namespace
 				EEffectCategory::Trigger, Value);
 			E.Trigger = (EBattleEvent)Op.ListenEvent;
 			E.SubOps = Op.SubOps;
-			// 最多触发几次（`次数`，存在 MaxStacks；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
-			E.RemainingTriggers = (Op.MaxStacks > 0) ? Op.MaxStacks : -1;
+			// 最多触发几次（`次数`；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
+			E.RemainingTriggers = (Op.Uses > 0) ? Op.Uses : -1;
+			for (int32 L = 0; L < Op.HpLines.Num(); ++L)   // 血线（c3c）：每条线记下来，跌破过的另记
+			{
+				E.Snapshot.Add(FName(*FString::Printf(TEXT("Line%d"), L)), Op.HpLines[L]);
+			}
 			if (Op.Flags & EOpFlags::UntilSourceTurn)   // 到施法者下次行动前（回合数照样兜底）
 			{
 				E.ExpireAnchor = EExpireAnchor::SourceTurnBegin;

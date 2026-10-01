@@ -160,6 +160,9 @@ enum class EEffectVerb : uint8
 	 */
 	AddTrigger,
 
+	/** 反击（ER-6-11g c3c，用户定：全作只有「反击」一个词条）：持有人对目标打一下，按攻击算，伤害来源 = 反击 */
+	Counter,
+
 	Num
 };
 
@@ -601,6 +604,15 @@ struct FEffectOp
 	/** 伤害修正：持有人每挨一下伤害，数值按原值的这个比例往 0 退，退到 0 移除（`每受一次少`；ER-6-11g c3b） */
 	float DecayPerHit = 0.0f;
 
+	/** 次数（ER-6-11g c3c 从 MaxStacks 拆出来）：挂触发器 = 最多触发几次；规避 = 免几次；伤害修正 = 作用几下就没；0 = 不限 */
+	int32 Uses = 0;
+
+	/** 叠层时一次加几层（`加几层`；ER-6-11g c3c）。叠层上限用 `MaxStacks`（0 = 不叠层） */
+	int32 AddStacks = 1;
+
+	/** 被动触发器的血线（`血线`，神性占上限的比例，如 0.9）：每条线每场交战只在首次跌破时触发一次（ER-6-11g c3c） */
+	TArray<float> HpLines;
+
 	bool IsValid() const { return Verb != EEffectVerb::None; }
 
 	/** 存档（ER-6-11d d2-c：术式挂在人身上的状态跨世界回合保留，触发器里带着指令） */
@@ -611,7 +623,8 @@ struct FEffectOp
 		   << O.MaxStacks << O.Count << O.Tag << O.SourceSkillName << O.StackGroup << O.Layer << O.Filter
 		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps
 		   << O.TickChance     // ER-6-11g c2 —— 49 → 50
-		   << O.DecayPerHit;   // ER-6-11g c3b —— 50 → 51
+		   << O.DecayPerHit    // ER-6-11g c3b —— 50 → 51
+		   << O.Uses << O.AddStacks << O.HpLines;   // ER-6-11g c3c —— 51 → 52
 		return Ar;
 	}
 };

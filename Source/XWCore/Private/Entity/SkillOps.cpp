@@ -64,6 +64,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::ExtraAction:       return TEXT("额外行动");
 	case EEffectVerb::Recast:            return TEXT("再次发动");
 	case EEffectVerb::AddTrigger:        return TEXT("挂触发器");
+	case EEffectVerb::Counter:           return TEXT("反击");
 	default:                             return TEXT("无");
 	}
 }
