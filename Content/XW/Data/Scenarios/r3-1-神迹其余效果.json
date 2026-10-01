@@ -1,0 +1,502 @@
+{
+ "Name": "r3-1 神迹其余效果：在此防御（蛰盆 +15 少受 45% · 腐沃泽 −2 多受 6%）· 淡水（冠谷给、静海不给、普通湖泊照给）· 静海旁没动没打的人回合末神性回满（动过的、离得远的不回）· 回春泉到过之后在领土里每回合 +10（不在领土不回、没到过不回，存档读回照算）· 肋塔旁建区域投入 ×1.5（别处 ×1）· 白阶泉所在城安宁 +1 · 泪湖所在城通往别国的商路 +4（通往本国的不加）",
+ "Civs": 3,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Tech.Astrology"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Tech.Astrology"
+   ]
+  },
+  {
+   "Civ": 2,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    22
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    22
+   ]
+  },
+  {
+   "Name": "丁城",
+   "Civ": 2,
+   "Tile": [
+    30,
+    10
+   ]
+  },
+  {
+   "Name": "丁二",
+   "Civ": 2,
+   "Tile": [
+    30,
+    3
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲民",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙民",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "丁民",
+   "Civ": 2,
+   "InCity": "丁城"
+  },
+  {
+   "Id": "丁二民",
+   "Civ": 2,
+   "InCity": "丁二"
+  },
+  {
+   "Id": "攻",
+   "Civ": 0,
+   "Tile": [
+    5,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 15,
+    "耐力": 15,
+    "智力": 15,
+    "敏捷": 15
+   }
+  },
+  {
+   "Id": "守盆",
+   "Civ": 1,
+   "Tile": [
+    5,
+    11
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守沼",
+   "Civ": 1,
+   "Tile": [
+    6,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "守平",
+   "Civ": 1,
+   "Tile": [
+    4,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "休甲",
+   "Civ": 0,
+   "Tile": [
+    20,
+    6
+   ],
+   "Divinity": 100,
+   "Capacity": 400
+  },
+  {
+   "Id": "动甲",
+   "Civ": 0,
+   "Tile": [
+    20,
+    4
+   ],
+   "Divinity": 100,
+   "Capacity": 400
+  },
+  {
+   "Id": "远甲",
+   "Civ": 0,
+   "Tile": [
+    25,
+    15
+   ],
+   "Divinity": 100,
+   "Capacity": 400
+  },
+  {
+   "Id": "春甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    19
+   ],
+   "Divinity": 100,
+   "Capacity": 400
+  },
+  {
+   "Id": "远春",
+   "Civ": 0,
+   "Tile": [
+    10,
+    23
+   ],
+   "Divinity": 100,
+   "Capacity": 400
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Landmark",
+   "Tile": [
+    12,
+    22
+   ],
+   "Id": "NW.RibTower"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    20,
+    5
+   ],
+   "Terrain": "湖泊"
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    20,
+    5
+   ],
+   "Id": "NW.StillSea"
+  },
+  {
+   "Check": "FreshWater",
+   "Tile": [
+    21,
+    5
+   ],
+   "Is": false
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    25,
+    5
+   ],
+   "Terrain": "湖泊"
+  },
+  {
+   "Check": "FreshWater",
+   "Tile": [
+    26,
+    5
+   ],
+   "Is": true
+  },
+  {
+   "Check": "FreshWater",
+   "Tile": [
+    21,
+    15
+   ],
+   "Is": false
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    20,
+    15
+   ],
+   "Id": "NW.CrownVale"
+  },
+  {
+   "Check": "FreshWater",
+   "Tile": [
+    21,
+    15
+   ],
+   "Is": true
+  },
+  {
+   "Check": "HitVs",
+   "Who": "攻",
+   "Target": "守盆",
+   "Other": "守平",
+   "Ratio": 1.0
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    5,
+    11
+   ],
+   "Id": "NW.DormantBasin"
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    6,
+    10
+   ],
+   "Id": "NW.RotMarsh"
+  },
+  {
+   "Check": "HitVs",
+   "Who": "攻",
+   "Target": "守盆",
+   "Other": "守平",
+   "Ratio": 0.55
+  },
+  {
+   "Check": "HitVs",
+   "Who": "攻",
+   "Target": "守沼",
+   "Other": "守平",
+   "Ratio": 1.06
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    10,
+    18
+   ],
+   "Id": "NW.SpringOfReturn"
+  },
+  {
+   "Do": "Hurt",
+   "Who": "休甲",
+   "Amount": 40
+  },
+  {
+   "Do": "Hurt",
+   "Who": "动甲",
+   "Amount": 40
+  },
+  {
+   "Do": "Hurt",
+   "Who": "远甲",
+   "Amount": 40
+  },
+  {
+   "Do": "Hurt",
+   "Who": "春甲",
+   "Amount": 30
+  },
+  {
+   "Do": "Hurt",
+   "Who": "远春",
+   "Amount": 30
+  },
+  {
+   "Do": "Move",
+   "Who": "动甲",
+   "Tile": [
+    20,
+    3
+   ]
+  },
+  {
+   "Do": "Move",
+   "Who": "动甲",
+   "Tile": [
+    20,
+    4
+   ]
+  },
+  {
+   "Do": "EnqueueDistrict",
+   "City": "甲城",
+   "Type": "HolySite",
+   "Tile": [
+    11,
+    22
+   ]
+  },
+  {
+   "Do": "EnqueueDistrict",
+   "City": "乙城",
+   "Type": "HolySite",
+   "Tile": [
+    31,
+    22
+   ]
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    31,
+    10
+   ],
+   "Id": "NW.WhiteTerrace"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    30,
+    11
+   ],
+   "Terrain": "湖泊"
+  },
+  {
+   "Do": "Landmark",
+   "Tile": [
+    30,
+    11
+   ],
+   "Id": "NW.TearLake"
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "丁城",
+   "Stat": "安宁",
+   "Gain": 1
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "丁二",
+   "Stat": "安宁",
+   "Gain": 0
+  },
+  {
+   "Check": "RouteGoldGain",
+   "From": "丁城",
+   "To": "甲城",
+   "Gain": 4
+  },
+  {
+   "Check": "RouteGoldGain",
+   "From": "丁城",
+   "To": "丁二",
+   "Gain": 0
+  },
+  {
+   "Check": "RouteGoldGain",
+   "From": "甲城",
+   "To": "丁城",
+   "Gain": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "休甲",
+   "Above": 99.9
+  },
+  {
+   "Check": "Divinity",
+   "Who": "动甲",
+   "Below": 70
+  },
+  {
+   "Check": "Divinity",
+   "Who": "远甲",
+   "Below": 70
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "春甲",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "远春",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Check": "QueueProgressRatio",
+   "City": "甲城",
+   "Ratio": 1.5
+  },
+  {
+   "Check": "QueueProgressRatio",
+   "City": "乙城",
+   "Ratio": 1.0
+  },
+  {
+   "Do": "Move",
+   "Who": "春甲",
+   "Tile": [
+    10,
+    21
+   ]
+  },
+  {
+   "Do": "Hurt",
+   "Who": "春甲",
+   "Amount": 20
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "春甲",
+   "Stat": "神性",
+   "Gain": 10
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "远春",
+   "Stat": "神性",
+   "Gain": 0
+  }
+ ]
+}

@@ -193,3 +193,8 @@ Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余
 Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安抚物，成功率降多少（用户定 12.5%；失败：安抚物没了、神性照扣、人不升）
 Promotion,OvertierBonusPerPiece,0.125,完美晋升成功：每件高一档的安抚物让这次晋升的全部四维加值多乘多少（12.5%）
 Promotion,OvertierMaxPieces,2,完美晋升最多用几件高一档的安抚物（只许高一档）
+Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
+Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
+Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
+Landmark,SerenityBonus,1,领土里有白阶泉的城安宁度 +几
+Landmark,TradeRouteGold,4,领土里有泪湖 / 金骸城的城，每条通往别国城的商路 +几金币

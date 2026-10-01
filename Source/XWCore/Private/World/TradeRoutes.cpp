@@ -2,6 +2,7 @@
 
 #include "World/TradeRoutes.h"
 #include "World/Creeds.h"
+#include "World/LandmarkTypes.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -240,7 +241,9 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	// ⭐ 商队驿站（政策卡）：每条路线额外 +2 金币。⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，是一笔定额
 	return World.TradeParams.GoldPerTurn * Multiplier
 		+ XWGovernor::SumCityEffect(HomeHandle, EPolicyEffectType::TradeRouteGold, World)
-		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"));   // 信条 · 顺风（ER-6-11f b1）
+		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"))   // 信条 · 顺风（ER-6-11f b1）
+		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)
+			? World.LandmarkParams.TradeRouteGold : 0.0f);   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
 }
 
 int32 TickTradeRoutes(FXWWorld& World)

@@ -152,7 +152,10 @@ struct FCitySerenity
 	/** ⚠️ 这座城要多少才够：`⌈人口 ÷ 2⌉` */
 	float Required = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds; }
+	/** 领土里的神迹给的（白阶泉，ER-4-5c） */
+	float FromLandmarks = 0.0f;
+
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds + FromLandmarks; }
 
 	/** ⭐ 盈余（负数 = 缺口） */
 	float GetSurplus() const { return GetTotal() - Required; }

@@ -3,6 +3,8 @@
 #include "World/LandmarkTypes.h"
 
 #include "Core/XWData.h"
+#include "Hex/HexGrid.h"
+#include "World/WorldMap.h"
 
 const TCHAR* GetLandmarkClassName(ELandmarkClass Class)
 {
@@ -173,6 +175,48 @@ FLandmarkId FindId(FName Id)
 		}
 	}
 	return FLandmarkId();
+}
+
+
+const FLandmarkDef* FindAt(const FWorldMap& Map, int32 Tile)
+{
+	if (Tile < 0 || Tile >= Map.GetTileCount()) { return nullptr; }
+	const FLandmarkId Id = Map.GetTile(Tile).Landmark;
+	return Id.IsValid() ? Find(Id) : nullptr;
+}
+
+bool IsNextTo(const FWorldMap& Map, const FHexGrid& Grid, int32 Tile, ELandmarkEffect Effect, bool bIncludeSelf)
+{
+	if (!Grid.IsValidIndex(Tile)) { return false; }
+	if (bIncludeSelf)
+	{
+		if (const FLandmarkDef* Def = FindAt(Map, Tile); Def && Def->HasEffect(Effect)) { return true; }
+	}
+	TArray<int32> Neighbors;
+	Grid.GetNeighbors(Tile, Neighbors);
+	for (int32 N : Neighbors)
+	{
+		if (const FLandmarkDef* Def = FindAt(Map, N); Def && Def->HasEffect(Effect)) { return true; }
+	}
+	return false;
+}
+
+bool AnyTileHas(const FWorldMap& Map, const TArray<int32>& Tiles, ELandmarkEffect Effect)
+{
+	for (int32 T : Tiles)
+	{
+		if (const FLandmarkDef* Def = FindAt(Map, T); Def && Def->HasEffect(Effect)) { return true; }
+	}
+	return false;
+}
+
+float GetDefensePoints(const FLandmarkDef& Def)
+{
+	float Points = 0.0f;
+	if (Def.HasEffect(ELandmarkEffect::DefensePlus3)) { Points += 3.0f; }
+	if (Def.HasEffect(ELandmarkEffect::DefenseMinus2)) { Points -= 2.0f; }
+	if (Def.HasEffect(ELandmarkEffect::DefensePlus15)) { Points += 15.0f; }
+	return Points;
 }
 
 }

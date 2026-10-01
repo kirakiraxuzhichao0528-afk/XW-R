@@ -15,6 +15,7 @@
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Items.h"
+#include "World/LandmarkTypes.h"
 #include "World/Creeds.h"
 #include "World/Monsters.h"
 #include "World/SequencePromotion.h"
@@ -692,6 +693,51 @@ float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle CityHandle)
 	return FMath::Max(0.0f, World.CombatParams.CityEngagedRecovery + Bonus);
 }
 
+/**
+ * 神迹回血（ER-4-5c）：相邻休整满血（静海 · 眠眼湖）与到过就能回复（回春泉）。
+ * 神性不在理性守恒的账里，直接回，不扣国库（用户 2026-10-02 定）。倒下的人不算。
+ */
+static void TickLandmarkHealing(FXWWorld& World)
+{
+	const FCombatParams& Params = World.CombatParams;
+	const float VisitRecovery = World.LandmarkParams.VisitRecoveryPerTurn;
+	const FWorldMap& Map = World.GetMap();
+	const FHexGrid& Grid = World.GetGrid();
+	World.GetEntities().ForEachPersonMutable(
+		[&](FPersonHandle Handle, FPerson& Person)
+		{
+			if (Person.IsIncapacitated()) { return; }
+			const bool bOnMap = Person.IsOnMap();
+			if (bOnMap && XWLandmarks::IsNextTo(Map, Grid, Person.TileIndex, ELandmarkEffect::HealAnywhereOnVisit, /*bIncludeSelf*/ true))
+			{
+				Person.bLandmarkRecovery = true;
+			}
+			const FCombatStats Stats = GetStatsFor(Person, Params);
+			if (Stats.MaxHealth <= 0.0f) { return; }
+			EnsureHealth(Person, Params);
+			const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
+			if (Missing <= 0.0f) { return; }
+			auto Heal = [&Person](float Amount)
+			{
+				Person.BoundReason += Amount;
+				Person.WoundedTroops = FMath::Max(0.0f, Person.WoundedTroops - Amount);
+			};
+			// 相邻休整满血：这回合没动（移动力没少）也没打（攻击次数没少）
+			if (bOnMap && Person.MovementLeft >= Person.MaxMovement && Person.AttacksLeft >= Params.AttacksPerTurn
+				&& XWLandmarks::IsNextTo(Map, Grid, Person.TileIndex, ELandmarkEffect::FullHealAdjacent, /*bIncludeSelf*/ false))
+			{
+				Heal(Missing);
+				return;
+			}
+			// 到过就能回复：在任何文明的城的领土里（城里也算）
+			if (Person.bLandmarkRecovery && VisitRecovery > 0.0f)
+			{
+				const bool bInTerritory = bOnMap ? World.GetCities().GetTileOwner(Person.TileIndex).IsSet() : World.GetCities().GetCityOf(Handle).IsSet();
+				if (bInTerritory) { Heal(FMath::Min(VisitRecovery, Missing)); }
+			}
+		});
+}
+
 void TickCombat(FXWWorld& World)
 {
 	World.LastCombatReport.Reset();
@@ -699,6 +745,7 @@ void TickCombat(FXWWorld& World)
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
 	XWMonsters::TickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
+	TickLandmarkHealing(World);        // 神迹回血（ER-4-5c）
 	// ⚠️ 没有开战决策（H-53）
 	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）

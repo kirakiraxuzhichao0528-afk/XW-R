@@ -15,6 +15,7 @@
 #include "World/CombatStats.h"
 #include "World/EffectExecutor.h"
 #include "World/Equipping.h"
+#include "World/LandmarkTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/SignatureSkills.h"
@@ -309,6 +310,16 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->Rank, PA->SkillWeaponOff);
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->Rank, PB->SkillWeaponOff);
+
+	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
+	if (PB->IsOnMap())
+	{
+		if (const FLandmarkDef* Landmark = XWLandmarks::FindAt(World.GetMap(), PB->TileIndex))
+		{
+			const float Points = XWLandmarks::GetDefensePoints(*Landmark);
+			if (Points != 0.0f) { Damage *= FMath::Max(0.0f, 1.0f - Points * World.LandmarkParams.DefensePercentPerPoint / 100.0f); }
+		}
+	}
 
 	// 城防（d3-a）：挨打的人在城里 → 吃城墙减伤，减去攻方的攻城忽视（减到 0 为止）
 	if (!PB->IsOnMap())

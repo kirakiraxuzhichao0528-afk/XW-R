@@ -325,6 +325,9 @@ struct FPerson
 	/** 哪几格术式的主手兵种不符（第 I 位 = 槽 I+1；ER-6-11g c5c）：被动常驻加成按它跳过。由 `XWSkillSlots::RefreshWeaponFlags` 刷 */
 	uint8 SkillWeaponOff = 0;
 
+	/** 到过回春泉（站上或挨着过一次）：之后在任何文明的城的领土里每回合回神性（ER-4-5c） */
+	bool bLandmarkRecovery = false;
+
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
 	//    ⭐ 「带上安抚物再离开城区，以免连锁」是成立的操作；
@@ -780,6 +783,7 @@ struct FPerson
 		Ar << Person.bPreachPaused;   // ⭐ 2026-10-01（ER-6-11f b3）—— 48 → 49
 		Ar << Person.EngagedSinceTurn;   // ER-6-11g c5b —— 53 → 54
 		Ar << Person.SkillWeaponOff;     // ER-6-11g c5c —— 54 → 55
+		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
 		return Ar;
 	}
 };

@@ -6,6 +6,9 @@
 #include "Core/XWId.h"
 #include "World/YieldTypes.h"
 
+class FWorldMap;
+class FHexGrid;
+
 /**
  * ============================================================================
  * 神迹（天然奇观）的定义与实例（2026-09-25，ER-4）
@@ -162,6 +165,21 @@ struct FLandmarkInstance
 	}
 };
 
+/** 神迹其余效果的数值（`Params.csv` 的 `Landmark` 段；ER-4-5c / 远古收尾盘点 R3） */
+struct FLandmarkParams
+{
+	/** 在此防御：每 1 点少受多少 % 伤害（+3 → 9%，+15 → 45%，−2 → 多受 6%） */
+	float DefensePercentPerPoint = 3.0f;
+	/** 到过回春泉的人，在任何文明的城的领土里每回合回多少神性 */
+	float VisitRecoveryPerTurn = 10.0f;
+	/** 神迹相邻格上建区域，投入的生产力多几 % */
+	float AdjacentDistrictProductionPercent = 50.0f;
+	/** 领土里有「安宁度」神迹的城 +几 */
+	float SerenityBonus = 1.0f;
+	/** 领土里有「商路金币」神迹的城，每条通往别国城的商路 +几金币 */
+	float TradeRouteGold = 4.0f;
+};
+
 namespace XWLandmarks
 {
 	/** 全部 32 个。⚠️ 下标就是 FTile::Landmark 里存的值，只能往后加 */
@@ -170,4 +188,16 @@ namespace XWLandmarks
 	XWCORE_API const FLandmarkDef* Find(FLandmarkId Id);
 	XWCORE_API const FLandmarkDef* Find(FName Id);
 	XWCORE_API FLandmarkId FindId(FName Id);
+
+	/** 这一格上的神迹；没有 → nullptr */
+	XWCORE_API const FLandmarkDef* FindAt(const FWorldMap& Map, int32 Tile);
+
+	/** 这一格的相邻格（bIncludeSelf：连这一格本身）上有没有带这条效果的神迹 */
+	XWCORE_API bool IsNextTo(const FWorldMap& Map, const FHexGrid& Grid, int32 Tile, ELandmarkEffect Effect, bool bIncludeSelf);
+
+	/** 这些格（一座城的领土）里有没有带这条效果的神迹 */
+	XWCORE_API bool AnyTileHas(const FWorldMap& Map, const TArray<int32>& Tiles, ELandmarkEffect Effect);
+
+	/** 「在此防御」的点数合计（+3 / −2 / +15） */
+	XWCORE_API float GetDefensePoints(const FLandmarkDef& Def);
 }

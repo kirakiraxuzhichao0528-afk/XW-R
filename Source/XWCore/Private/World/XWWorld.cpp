@@ -55,6 +55,7 @@ FXWWorld::FXWWorld()
 	EquipmentParams = XWParams::Get<FEquipmentParams>();
 	CraftingParams = XWParams::Get<FCraftingParams>();
 	PromotionParams = XWParams::Get<FPromotionParams>();
+	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();

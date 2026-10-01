@@ -2,6 +2,8 @@
 
 #include "World/ProductionQueue.h"
 #include "World/Creeds.h"
+#include "Core/XWParams.h"
+#include "World/LandmarkTypes.h"
 #include "World/ImprovementTypes.h"
 
 #include "Entity/BuildingTypes.h"
@@ -317,10 +319,15 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		// ⭐ 生产力只投给**队首** —— 单队列的含义就在这里
 		FProductionItem& Head = City->ProductionQueue[0];
 
+		// 神迹 · 相邻建区域加速（ER-4-5c）：区域建在神迹相邻格上，投入的生产力按比例放大
+		const float Multiplier = (Head.Type == EProductionItemType::District
+			&& XWLandmarks::IsNextTo(Map, Grid, Head.TargetTile, ELandmarkEffect::AdjacentDistrictProduction, /*bIncludeSelf*/ false))
+			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f : 1.0f;
+
 		const float Needed = Head.GetRemaining();
-		const float Invested = FMath::Min(Remaining, Needed);
+		const float Invested = FMath::Min(Remaining * Multiplier, Needed);
 		Head.AccumulatedProduction += Invested;
-		Remaining -= Invested;
+		Remaining -= Invested / Multiplier;
 
 		// ⭐⭐ M8.3-8：⚠️ 这一回合的锤子投给了谁 —— ⭐ 只记，不解释
 		FProductionTickResult::FInvestment Note;

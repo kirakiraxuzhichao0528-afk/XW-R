@@ -6,6 +6,7 @@
 #include "Hex/HexGrid.h"
 #include "Movement/MapOccupancy.h"
 #include "World/WorldMap.h"
+#include "World/LandmarkTypes.h"
 
 void FCityRegistry::Reset()
 {
@@ -70,8 +71,12 @@ bool FCityRegistry::HasFreshWaterAt(int32 TileIndex, const FWorldMap& Map,
 	Grid.GetNeighbors(TileIndex, Neighbors);
 	for (int32 NeighborIndex : Neighbors)
 	{
-		if (Grid.IsValidIndex(NeighborIndex)
-			&& Map.GetTile(NeighborIndex).Terrain == ETerrainType::Lake)
+		if (!Grid.IsValidIndex(NeighborIndex)) { continue; }
+		// 神迹（ER-4-5c）：带「淡水」的给淡水；湖泊上带「不给淡水」的不给
+		const FLandmarkDef* Landmark = XWLandmarks::FindAt(Map, NeighborIndex);
+		if (Landmark && Landmark->HasEffect(ELandmarkEffect::FreshWater)) { return true; }
+		if (Map.GetTile(NeighborIndex).Terrain == ETerrainType::Lake
+			&& !(Landmark && Landmark->HasEffect(ELandmarkEffect::NoFreshWater)))
 		{
 			return true;
 		}

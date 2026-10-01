@@ -3,6 +3,7 @@
 #include "World/Serenity.h"
 #include "World/Creeds.h"
 #include "World/Wonders.h"
+#include "World/LandmarkTypes.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -165,6 +166,10 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	if (const float V = XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCitySerenity")); V != 0.0f && World.IsCityByWater(CityHandle))
 	{
 		Out.FromCreeds += V;   // 信条 · 潮声（ER-6-11g d）
+	}
+	if (XWLandmarks::AnyTileHas(World.GetMap(), City->OwnedTiles, ELandmarkEffect::Serenity))
+	{
+		Out.FromLandmarks = World.LandmarkParams.SerenityBonus;   // 神迹 · 白阶泉（ER-4-5c）
 	}
 
 	return Out;

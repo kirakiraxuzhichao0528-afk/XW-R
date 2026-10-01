@@ -16,6 +16,7 @@
 #include "World/CityDefense.h"
 #include "Entity/BuildingTypes.h"
 #include "World/ProductionQueue.h"
+#include "World/LandmarkTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
@@ -703,6 +704,25 @@ namespace XWScenario
 				}
 			}
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("排不进队列（结果 %d）"), (int32)Got)); }
+		}
+		else if (Do == TEXT("Landmark"))
+		{
+			// 在一格放神迹（远古收尾盘点 R3）：{"Do":"Landmark","Tile":[列,行],"Id":"NW.StillSea"}
+			const FLandmarkId Id = XWLandmarks::FindId(FName(*S.GetStringField(TEXT("Id"))));
+			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这个神迹：") + S.GetStringField(TEXT("Id"))); return; }
+			Run.World.GetMapMutable().SetLandmark(TileAt(Run, S, TEXT("Tile")), Id);
+		}
+		else if (Do == TEXT("EnqueueDistrict"))
+		{
+			// 把一个区域排进生产队列（走 `XWProduction::Enqueue`；R3 相邻建区域加速）：{"Do":"EnqueueDistrict","City":"甲城","Type":"HolySite","Tile":[列,行]}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			EDistrictType Type = EDistrictType::CityCenter;
+			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Type")), &GetDistrictTypeId, Type)) { Run.Fail(Index, TEXT("EnqueueDistrict 的城或类型写错了")); return; }
+			const int32 DT = TileAt(Run, S, TEXT("Tile"));
+			Run.World.GetCities().ClaimTile(*City, DT);
+			const EProductionResult Got = XWProduction::Enqueue(*City, XWProduction::MakeDistrictItem(Type, DT), Run.World.GetCities(), Run.World.GetDistricts(),
+				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
+			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("区域排不进队列（结果 %d）"), (int32)Got)); }
 		}
 		else if (Do == TEXT("Kill"))
 		{
@@ -1670,6 +1690,33 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
 			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("HitVs"))
+		{
+			// 同一个人打两个目标的伤害之比（R3 在此防御）：Who 打 Target ÷ Who 打 Other = Ratio（掷点取中值）
+			const float A = XWCombat::PreviewHit(Run.World, Run.Get(Who), Run.Get(S.GetStringField(TEXT("Target"))), 1.0f, false, EDamageFilter::Physical);
+			const float B = XWCombat::PreviewHit(Run.World, Run.Get(Who), Run.Get(S.GetStringField(TEXT("Other"))), 1.0f, false, EDamageFilter::Physical);
+			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+			if (B <= 0.0f || !FMath::IsNearlyEqual(A / B, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s 打两个目标之比想要 ×%.3f，实际 %.3f / %.3f"), *Who, Want, A, B)); }
+		}
+		else if (Check == TEXT("FreshWater"))
+		{
+			// 这一格有没有淡水（R3）：Tile、Is
+			const bool Got = FCityRegistry::HasFreshWaterAt(TileAt(Run, S, TEXT("Tile")), Run.World.GetMap(), Run.World.GetGrid());
+			bool Want = true;
+			S.TryGetBoolField(TEXT("Is"), Want);
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("淡水想要 %s，实际 %s"), Want ? TEXT("有") : TEXT("没有"), Got ? TEXT("有") : TEXT("没有"))); }
+		}
+		else if (Check == TEXT("QueueProgressRatio"))
+		{
+			// 队首这一项已投入的生产力 ÷ Mark 时这座城的生产力（R3 相邻建区域加速）：City、Ratio
+			const FString CityName = S.GetStringField(TEXT("City"));
+			const FCityHandle* CityH = Run.Cities.Find(CityName);
+			const FCity* C = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城产出%s%s"), *CityName, GetYieldName(EYieldType::Production)));
+			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+			const float Got = (C && C->ProductionQueue.Num() > 0 && Marked && *Marked > 0.0f) ? C->ProductionQueue[0].AccumulatedProduction / *Marked : -1.0f;
+			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」队首投入 / 生产力想要 ×%.3f，实际 ×%.3f"), *CityName, Want, Got)); }
 		}
 		else if (Check == TEXT("QueueCost"))
 		{
