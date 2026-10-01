@@ -20,6 +20,7 @@
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
+#include "World/Creeds.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -508,6 +509,46 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
+		else if (Do == TEXT("Treasury"))
+		{
+			// 直接写国库（ER-6-11f a）：{"Do":"Treasury","Civ":0,"Yield":"信仰","Value":20}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			const FString Name = S.GetStringField(TEXT("Yield"));
+			EYieldType Yield = EYieldType::Num;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Treasury 的 Civ 或 Yield 写错了")); return; }
+			Civ->Treasury.Values[(int32)Yield] = (float)S.GetNumberField(TEXT("Value"));
+		}
+		else if (Do == TEXT("Creed"))
+		{
+			// 选信条（ER-6-11f a）：{"Do":"Creed","Civ":0,"Layer":1,"Dir":"产出","Expect":"Ok"}（本神那棵树的那一条）
+			// 或 {"Do":"Creed","Civ":0,"Id":"Creed.Slumber.1A"}；"OtherGod":true = 挑一条别的神的同层同方向信条
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
+			FString IdText;
+			FName Id;
+			if (S.TryGetStringField(TEXT("Id"), IdText)) { Id = FName(*IdText); }
+			else
+			{
+				const FName Pathway = XWCreeds::GetPathwayOf(Run.World, CivH);
+				const int32 Layer = (int32)S.GetNumberField(TEXT("Layer"));
+				const FString Dir = S.GetStringField(TEXT("Dir"));
+				bool bOther = false;
+				S.TryGetBoolField(TEXT("OtherGod"), bOther);
+				for (const FCreedDef& D : XWCreeds::GetAll())
+				{
+					if (D.Layer == Layer && Dir == GetCreedDirectionName(D.Direction) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
+				}
+				if (Id.IsNone()) { Run.Fail(Index, TEXT("找不到这样的信条")); return; }
+			}
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECreedResult::Num, "ECreedResult 名字表要跟枚举一起改");
+			const ECreedResult Got = XWCreeds::Choose(Run.World, CivH, Id);
+			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("选信条 %s：想要 %s，实际 %s"), *Id.ToString(), *Want, Names[(int32)Got])); }
+		}
 		else if (Do == TEXT("SetFaith"))
 		{
 			// 直接改信（ER-6-11e d）：{"Do":"SetFaith","Who":"甲","Civ":1}（-1 = 没信仰）
@@ -852,6 +893,16 @@ namespace XWScenario
 			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
 			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
 			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s 想要信文明 %d 的神"), *Who, Want)); }
+		}
+		else if (Check == TEXT("Creed"))
+		{
+			// 已选信条（ER-6-11f a）：Civ、Layer、Dir（选的是本神那一层的哪个方向；"" = 没选）
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
+			const FCreedDef* Chosen = XWCreeds::GetChosen(Run.World, CivH, (int32)S.GetNumberField(TEXT("Layer")));
+			const FString Want = S.GetStringField(TEXT("Dir"));
+			const FString Got = Chosen ? GetCreedDirectionName(Chosen->Direction) : TEXT("");
+			if (Want != Got) { Run.Fail(Index, FString::Printf(TEXT("已选信条想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("Unrest"))
 		{

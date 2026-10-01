@@ -1161,7 +1161,8 @@ public:
 	// ⭐ 同日（d4-e）：`ScatteredSince`（散落神性计时，血肉融合体）—— 44 → 45。
 	// ⭐ 同日（ER-6-11e b）：`FPerson::PreachCity` / `PreachTurns`（传教进度）—— 45 → 46。
 	// ⭐ 同日（ER-6-11e d）：`FCity::UnrestGod` / `UnrestTurn`（信仰动荡）—— 46 → 47。
-	static constexpr int32 SaveStateVersion = 47;
+	// ⭐ 2026-10-01（ER-6-11f a）：`FCivilization::Creeds`（万神殿信条）—— 47 → 48。
+	static constexpr int32 SaveStateVersion = 48;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

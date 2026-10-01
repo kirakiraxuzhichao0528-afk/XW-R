@@ -18,6 +18,7 @@
 #include "World/Governor.h"
 #include "World/Improving.h"
 #include "World/Items.h"
+#include "World/Creeds.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/Projects.h"
@@ -925,6 +926,45 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.Creed.List / Choose（ER-6-11f a）--------------------------------------------
+
+	void CreedList(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const FName Pathway = XWCreeds::GetPathwayOf(World, CivHandle);
+		XW_DEV_LOG(TEXT("「%s」的信条树（%s）｜国库信仰 %.0f"), *Civ->Name, Pathway.IsNone() ? TEXT("没有主神") : *Pathway.ToString(), Civ->GetTreasury(EYieldType::Faith));
+		for (int32 Layer = 1; Layer <= XWCreeds::LayerCount; ++Layer)
+		{
+			ECreedResult Why = ECreedResult::Ok;
+			const bool bOpen = XWCreeds::IsLayerUnlocked(World, CivHandle, Layer, &Why);
+			const FCreedDef* Chosen = XWCreeds::GetChosen(World, CivHandle, Layer);
+			FString Options;
+			for (const FCreedDef& D : XWCreeds::GetAll())
+			{
+				if (D.Pathway != Pathway || D.Layer != Layer) { continue; }
+				Options += FString::Printf(TEXT("  [%s] %s（%s）—— %s"), GetCreedDirectionName(D.Direction), *D.Name, *D.Id.ToString(), *D.Description);
+			}
+			XW_DEV_LOG(TEXT("  层 %d｜%s｜%s%s"), Layer, bOpen ? TEXT("已解锁") : GetCreedResultName(Why),
+				Chosen ? *FString::Printf(TEXT("已选「%s」"), *Chosen->Name) : TEXT("未选"), Options.IsEmpty() ? TEXT("｜（还没有内容）") : *Options);
+		}
+	}
+
+	void CreedChoose(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Creed.Choose <文明> <信条 Id 或名字>（选定不能换）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
+		if (!CivHandle.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("选信条：%s"), GetCreedResultName(XWCreeds::Choose(World, CivHandle, FName(*Args[1]))));
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.Preach（ER-6-11e b）------------------------------------------------------
 
 	void PreachCmd(const TArray<FString>& Args)
@@ -1469,6 +1509,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "城出手（出手守军从市中心，要有城墙，每回合一次）。用法：XW.City.Attack <城> <格> [术式目标格…]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "列战斗区域与出手队列：谁已行动、现在轮到谁。用法：XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "交战中正轮到的人空过。用法：XW.Battle.Pass <人>", BattlePass)
+	XW_DEV_COMMAND(GXWDevCreedList, "XW.Creed.List", "列出文明的万神殿信条树：各层是否解锁、可选、已选。用法：XW.Creed.List <文明>", CreedList)
+	XW_DEV_COMMAND(GXWDevCreedChoose, "XW.Creed.Choose", "选一条信条（选定不能换）。用法：XW.Creed.Choose <文明> <信条 Id 或名字>", CreedChoose)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "对别的文明的城传教。用法：XW.Preach <人> <城>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "信仰动荡中杀光信新神的人（城不易主）。用法：XW.City.Purge <城>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "信仰动荡中让非凡者迁走、城易主。用法：XW.City.Migrate <城>", CityMigrate)

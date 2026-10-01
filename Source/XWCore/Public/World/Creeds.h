@@ -1,0 +1,88 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * 万神殿信条（ER-6-11f，规格 04「万神殿信条」，数据在 `Content/XW/Data/PantheonCreeds.csv`）。
+ *
+ * 九位神各一棵树，每棵七层、每层三选一（A 产出 / B 城市 / C 信仰）。一个文明只能点自己那位神的树，
+ * 每层选定就不能换。层 1：点亮契约神谕（`Extra.Covenant`）且国库信仰 ≥ 20（不扣）；
+ * 层 2~7：本文明现在有人达到初阶 … 准神。代码里叫 Creed —— `Pantheon` 这个名字是星空谱的。
+ */
+
+enum class ECreedDirection : uint8 { Output = 0, City, Faith, Num };   // A 产出 · B 城市 · C 信仰
+
+XWCORE_API const TCHAR* GetCreedDirectionName(ECreedDirection Direction);
+
+/** 一条信条（CSV 一行） */
+struct FCreedDef
+{
+	FName Id;
+
+	/** 属于哪位神：途径 Id（`XWPantheonContent::GetPathways`） */
+	FName Pathway;
+
+	/** 层 1~7 */
+	int32 Layer = 1;
+
+	ECreedDirection Direction = ECreedDirection::Output;
+	FString Name;
+
+	/** 效果说明（给人看） */
+	FString Description;
+
+	/** 效果（f-b 接进游戏；空 = 还没接） */
+	FName Effect;
+	float Value = 0.0f;
+};
+
+/** 选信条失败的原因 */
+enum class ECreedResult : uint8
+{
+	Ok = 0,
+	NoCivilization,
+	NoGod,             // 文明没有主神
+	UnknownCreed,
+	WrongGod,          // 不是本文明那位神的树
+	NoCovenant,        // 层 1：还没点亮契约神谕
+	NotEnoughFaith,    // 层 1：国库信仰不到 20
+	RankNotReached,    // 层 2~7：本文明现在没人到对应序列
+	AlreadyChosen,     // 这一层已经选过（选定不能换）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetCreedResultName(ECreedResult Result);
+
+namespace XWCreeds
+{
+	/** 层数 */
+	constexpr int32 LayerCount = 7;
+
+	/** 层 1 要的国库信仰（不扣） */
+	constexpr float FirstLayerFaith = 20.0f;
+
+	XWCORE_API const TArray<FCreedDef>& GetAll();
+
+	/** 按 Id 或名字找 */
+	XWCORE_API const FCreedDef* Find(FName IdOrName);
+
+	/** 本文明那位神的途径；没有返回 NAME_None */
+	XWCORE_API FName GetPathwayOf(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 这一层解锁了吗（不看选没选）；没解锁时 OutWhy 写原因 */
+	XWCORE_API bool IsLayerUnlocked(const FXWWorld& World, FCivilizationHandle Civ, int32 Layer, ECreedResult* OutWhy = nullptr);
+
+	/** 本文明这一层已选的信条；没选 → nullptr */
+	XWCORE_API const FCreedDef* GetChosen(const FXWWorld& World, FCivilizationHandle Civ, int32 Layer);
+
+	XWCORE_API ECreedResult CanChoose(const FXWWorld& World, FCivilizationHandle Civ, FName Creed);
+
+	/** 选定（记进 `FCivilization::Creeds`，不能再换） */
+	XWCORE_API ECreedResult Choose(FXWWorld& World, FCivilizationHandle Civ, FName Creed);
+}

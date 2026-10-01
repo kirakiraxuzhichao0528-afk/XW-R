@@ -143,6 +143,9 @@ struct FCivilization
 	/** 这个文明的所有人 */
 	TArray<FPersonHandle> People;
 
+	/** 万神殿信条：每层选定的那一条（空 = 还没选；选定不能换；ER-6-11f，`World/Creeds.h`） */
+	FName Creeds[7];
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -243,6 +246,7 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.ResourceStockpile);
 		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
 		Ar << Civ.SkillBlueprints;
+		for (FName& Creed : Civ.Creeds) { Ar << Creed; }   // ⭐ 2026-10-01（ER-6-11f a）—— 47 → 48
 		return Ar;
 	}
 };
