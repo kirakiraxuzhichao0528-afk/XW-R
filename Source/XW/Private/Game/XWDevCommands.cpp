@@ -1012,11 +1012,14 @@ namespace
 			Pieces.Add(Vault[N]);
 		}
 		float Raw[(int32)EAttribute::Num];
-		XWSequence::GetPromotionBonus(World, Pieces, Raw);
+		XWSequence::GetPromotionBonus(World, Who, Pieces, Raw);
+		const float Chance = XWSequence::GetPromotionChance(World, Who, Pieces);
 		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, Pieces);
 		if (Result != EBreakthroughResult::Ok)
 		{
-			XW_DEV_LOG(TEXT("晋升：%s"), GetBreakthroughResultName(Result));
+			XW_DEV_LOG(TEXT("晋升：%s%s"), GetBreakthroughResultName(Result),
+				Result == EBreakthroughResult::PromotionFailed ? *FString::Printf(TEXT("（成功率 %.1f%%，神性剩 %.0f）"), Chance * 100.0f, World.GetEntities().FindPerson(Who)->GetHeldDivinity()) : TEXT(""));
+			if (Result == EBreakthroughResult::PromotionFailed) { Mode->RefreshViewForDev(); }
 			return;
 		}
 		Person = World.GetEntities().FindPerson(Who);
@@ -1025,8 +1028,8 @@ namespace
 		{
 			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
 		}
-		XW_DEV_LOG(TEXT("晋升：%s 成为%s｜%s｜神性 %.0f，理性容量 %.0f"), *Person->Name, GetSequenceRankName(Person->Rank), *Gains,
-			Person->GetHeldDivinity(), Person->ReasonCapacity);
+		XW_DEV_LOG(TEXT("晋升：%s 成为%s（成功率 %.1f%%）｜%s｜神性 %.0f，理性容量 %.0f"), *Person->Name, GetSequenceRankName(Person->Rank),
+			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity);
 		Mode->RefreshViewForDev();
 	}
 
@@ -1569,7 +1572,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
-	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶）。用法：XW.Promote <人> <城> <#安抚物…>", PromoteCmd)
+	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升）。用法：XW.Promote <人> <城> <#安抚物…>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
 	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)

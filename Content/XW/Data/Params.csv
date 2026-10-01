@@ -189,3 +189,6 @@ Promotion,Building,Shrine,在哪栋楼所在的城晋升（ER-6-11g a：祭坛�
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
 Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余每项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
+Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安抚物，成功率降多少（用户定 12.5%；失败：安抚物没了、神性照扣、人不升）
+Promotion,OvertierBonusPerPiece,0.125,完美晋升成功：每件高一档的安抚物让这次晋升的全部四维加值多乘多少（12.5%）
+Promotion,OvertierMaxPieces,2,完美晋升最多用几件高一档的安抚物（只许高一档）

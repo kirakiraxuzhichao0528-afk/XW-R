@@ -863,6 +863,9 @@ public:
 	/** 场景测试用：挖宝的判定与品级那两掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11g pre-2） */
 	float DebugTreasureRoll = -1.0f;
 
+	/** 场景测试用：完美晋升那一掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11g b） */
+	float DebugPromotionRoll = -1.0f;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 

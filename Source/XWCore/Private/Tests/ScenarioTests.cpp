@@ -716,10 +716,15 @@ namespace XWScenario
 			S.TryGetStringField(TEXT("Expect"), Want);
 			static const TCHAR* ResultNames[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"),
 				TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"),
-				TEXT("NoShrine"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind") };
+				TEXT("NoShrine"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"),
+				TEXT("PromotionFailed") };
 			static_assert(UE_ARRAY_COUNT(ResultNames) == (int32)EBreakthroughResult::Num, "EBreakthroughResult 名字表要跟枚举一起改");
 			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), Pieces);
 			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s 晋升：想要 %s，实际 %s"), *Who, *Want, ResultNames[(int32)Got])); }
+		}
+		else if (Do == TEXT("PromotionRoll"))
+		{
+			Run.World.DebugPromotionRoll = (float)S.GetNumberField(TEXT("Value"));   // 完美晋升那一掷（ER-6-11g b）
 		}
 		else if (Do == TEXT("TreasureRoll"))
 		{

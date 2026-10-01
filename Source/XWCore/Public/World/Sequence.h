@@ -85,6 +85,7 @@ enum class EBreakthroughResult : uint8
 	BadAppeasement,     // 不是本文明首都库里的安抚物，或重复
 	WrongAppeasementTier,
 	WrongAppeasementKind,
+	PromotionFailed,    // 完美晋升掷失败：安抚物没了（理性还给犹格）、神性照扣、人不升
 
 	Num
 };
@@ -157,6 +158,15 @@ struct FPromotionParams
 
 	/** 其余每项给多少（原始值） */
 	float TierOtherBonus[6];
+
+	/** 完美晋升：每件高一档的安抚物让成功率降多少 */
+	float OvertierFailPerPiece;
+
+	/** 完美晋升成功：每件高一档的让这次的全部四维加值多乘多少 */
+	float OvertierBonusPerPiece;
+
+	/** 高一档的最多几件 */
+	int32 OvertierMaxPieces;
 };
 
 
@@ -192,19 +202,27 @@ namespace XWSequence
 	/**
 	 * 吃安抚物晋升（ER-6-11g a）能不能做。现在只开放凡人 → 初阶。
 	 *   在哪     本文明一座有祭坛的城；人是这座城的市民，或站在祭坛所在区域的格上
-	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`，种类看 `PromotionRecipes.csv`（空 = 任意几种不同的）
+	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`，种类看 `PromotionRecipes.csv`（空 = 任意几种不同的）；
+	 *            品级正好，或高一档（完美晋升，最多 `OvertierMaxPieces` 件）
 	 *   两道闸   理性容量 + 这几件凝固的理性 ≥ 门槛；持有神性 ≥ 门槛；名额
 	 */
 	XWCORE_API EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Person, FCityHandle City,
 		const TArray<FItemHandle>& Appeasements);
 
-	/** 吃这几件会给多少四维（原始值，按 EAttribute 下标；加到人身上时 × 成长） */
-	XWCORE_API void GetPromotionBonus(const FXWWorld& World, const TArray<FItemHandle>& Appeasements,
+	/** 这几件里有几件比配方高一档（完美晋升） */
+	XWCORE_API int32 CountPromotionOvertier(const FXWWorld& World, FPersonHandle Person, const TArray<FItemHandle>& Appeasements);
+
+	/** 成功率：1 − 每件降的 × 高一档件数；全是配方品级 = 1（必成，不掷） */
+	XWCORE_API float GetPromotionChance(const FXWWorld& World, FPersonHandle Person, const TArray<FItemHandle>& Appeasements);
+
+	/** 吃这几件成功后会给多少四维（原始值，按 EAttribute 下标，已乘完美晋升加成；加到人身上时 × 成长） */
+	XWCORE_API void GetPromotionBonus(const FXWWorld& World, FPersonHandle Person, const TArray<FItemHandle>& Appeasements,
 		float OutRaw[(int32)EAttribute::Num]);
 
 	/**
 	 * 吃安抚物晋升：凝固的理性转进理性容量（守恒）、安抚物销毁、照常晋升（扣一半门槛神性、改级）、
-	 * 再按 `GetPromotionBonus` 加四维（走 `AddBonus`，乘成长）。必成。
+	 * 再按 `GetPromotionBonus` 加四维（走 `AddBonus`，乘成长）。
+	 * 有高一档的（完美晋升）先按 `GetPromotionChance` 掷：失败 → 安抚物销毁（理性还给犹格）、神性照扣，返回 `PromotionFailed`。
 	 */
 	XWCORE_API EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Person, FCityHandle City,
 		const TArray<FItemHandle>& Appeasements);

@@ -292,6 +292,9 @@ namespace
 		V.Field(TEXT("TierCoverage"), P.TierCoverage);
 		V.Field(TEXT("TierHeadBonus"), P.TierHeadBonus);
 		V.Field(TEXT("TierOtherBonus"), P.TierOtherBonus);
+		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
+		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
+		V.Field(TEXT("OvertierMaxPieces"), P.OvertierMaxPieces);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)

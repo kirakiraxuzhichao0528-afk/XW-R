@@ -65,6 +65,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::BadAppeasement:    return TEXT("不是本文明首都库里的安抚物，或重复");
 	case EBreakthroughResult::WrongAppeasementTier: return TEXT("安抚物品级不对");
 	case EBreakthroughResult::WrongAppeasementKind: return TEXT("安抚物种类和配方不一样");
+	case EBreakthroughResult::PromotionFailed:   return TEXT("完美晋升失败：安抚物没了，神性照扣");
 	default:                                     return TEXT("未知原因");
 	}
 }
@@ -188,6 +189,15 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 	return EBreakthroughResult::Ok;
 }
 
+/** 晋升要花掉的神性：目标门槛 × `PromotionDivinityCostRatio`（完美晋升失败也照扣；ER-6-11g b 拆出来） */
+static void SpendPromotionDivinity(FPerson& Person, ESequenceRank Target, const FSequenceParams& Params)
+{
+	const float Cost = FMath::Min(
+		GetDivinityThreshold(Target) * Params.PromotionDivinityCostRatio,
+		Person.BoundReason);
+	Person.BoundReason -= Cost;
+}
+
 /** ⭐ 真正执行晋升的那几步 —— 消耗、改级、授予技能 */
 static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	FXWWorld& World)
@@ -208,10 +218,7 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	//      **本级门槛 × `PromotionDivinityCostRatio`**（用户定「消耗一部分」）。
 	//      ⭐ 于是刚晋升的人**带着一半神性上路** ——
 	//      ⚠️ 而神性 = 当前兵力，所以那一半就是他的虚弱期。
-	const float Cost = FMath::Min(
-		GetDivinityThreshold(Target) * Params.PromotionDivinityCostRatio,
-		Person->BoundReason);
-	Person->BoundReason -= Cost;
+	SpendPromotionDivinity(*Person, Target, Params);
 
 	// ⚠️⚠️ **神性那一侧也要记账**（M6.8 补）。
 	//
@@ -288,6 +295,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	TSet<FItemHandle> Seen;
 	TArray<FName> Got;
 	float Stored = 0.0f;
+	int32 Overtier = 0;
 	for (FItemHandle H : Appeasements)
 	{
 		const FItemInstance* It = World.Items.Find(H);
@@ -298,10 +306,13 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 			return EBreakthroughResult::BadAppeasement;
 		}
 		Seen.Add(H);
-		if (It->Tier != (uint8)Cost->Tier) { return EBreakthroughResult::WrongAppeasementTier; }
+		const int32 Over = (int32)It->Tier - (int32)Cost->Tier;   // 正好，或高一档（完美晋升）
+		if (Over < 0 || Over > 1) { return EBreakthroughResult::WrongAppeasementTier; }
+		Overtier += Over;
 		Got.Add(It->DefId);
 		Stored += It->StoredReason;
 	}
+	if (Overtier > World.PromotionParams.OvertierMaxPieces) { return EBreakthroughResult::WrongAppeasementTier; }
 	if (Recipe->Kinds.Num() > 0)
 	{
 		TArray<FName> Want = Recipe->Kinds;
@@ -325,7 +336,27 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	return EBreakthroughResult::Ok;
 }
 
-void GetPromotionBonus(const FXWWorld& World, const TArray<FItemHandle>& Appeasements,
+int32 CountPromotionOvertier(const FXWWorld& World, FPersonHandle Handle, const TArray<FItemHandle>& Appeasements)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	const FSequencePromotionDef* Cost = Person ? XWSequencePromotion::FindFor(Person->Rank) : nullptr;
+	if (!Cost) { return 0; }
+	int32 Count = 0;
+	for (FItemHandle H : Appeasements)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		if (It && (int32)It->Tier > (int32)Cost->Tier) { ++Count; }
+	}
+	return Count;
+}
+
+float GetPromotionChance(const FXWWorld& World, FPersonHandle Handle, const TArray<FItemHandle>& Appeasements)
+{
+	const int32 Overtier = CountPromotionOvertier(World, Handle, Appeasements);
+	return FMath::Clamp(1.0f - World.PromotionParams.OvertierFailPerPiece * Overtier, 0.0f, 1.0f);
+}
+
+void GetPromotionBonus(const FXWWorld& World, FPersonHandle Handle, const TArray<FItemHandle>& Appeasements,
 	float OutRaw[(int32)EAttribute::Num])
 {
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] = 0.0f; }
@@ -342,6 +373,10 @@ void GetPromotionBonus(const FXWWorld& World, const TArray<FItemHandle>& Appease
 			OutRaw[(int32)Kind->Attributes[K]] += K == 0 ? Params.TierHeadBonus[Tier] : Params.TierOtherBonus[Tier];
 		}
 	}
+
+	// 完美晋升：每件高一档的让全部加值多乘一截
+	const float Mult = 1.0f + Params.OvertierBonusPerPiece * CountPromotionOvertier(World, Handle, Appeasements);
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] *= Mult; }
 }
 
 EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
@@ -351,7 +386,23 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	if (Why != EBreakthroughResult::Ok) { return Why; }
 
 	float Raw[(int32)EAttribute::Num];
-	GetPromotionBonus(World, Appeasements, Raw);
+	GetPromotionBonus(World, Handle, Appeasements, Raw);
+
+	// --- 完美晋升先掷：失败 → 安抚物销毁（理性还给犹格）、神性照扣、人不升 ---
+	const float Chance = GetPromotionChance(World, Handle, Appeasements);
+	if (Chance < 1.0f)
+	{
+		const float Roll = World.DebugPromotionRoll >= 0.0f ? World.DebugPromotionRoll : World.GetSimulationStream().FRand();
+		if (Roll >= Chance)
+		{
+			for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); }
+			FPerson* Person = World.GetEntities().FindPerson(Handle);
+			SpendPromotionDivinity(*Person, NextRank(Person->Rank), World.SequenceParams);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」完美晋升失败（成功率 %.1f%%）：安抚物没了，神性剩 %.0f"),
+				*Person->Name, Chance * 100.0f, Person->GetHeldDivinity());
+			return EBreakthroughResult::PromotionFailed;
+		}
+	}
 
 	// --- 吃掉：凝固的理性从物搬进人的理性容量（池子不动，守恒） ---
 	{
