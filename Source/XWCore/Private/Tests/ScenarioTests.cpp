@@ -481,6 +481,9 @@ namespace XWScenario
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
 		Run.World.bDebugSkillsAlwaysFire = bAlways;   // 术式几率一律当 100%
 		Run.World.bDebugKeepSkillSlots = true;        // 场景里的术式槽是写死的，不按解开 / 兵种卸
+		bool bIgnoreWeapons = false;
+		Json.TryGetBoolField(TEXT("IgnoreWeapons"), bIgnoreWeapons);
+		Run.World.bDebugIgnoreSkillWeapon = bIgnoreWeapons;   // 神赐术式不看主手兵种（ER-6-11g c3a）
 		return true;
 	}
 
@@ -749,6 +752,23 @@ namespace XWScenario
 		else if (Do == TEXT("ValidateSlots"))
 		{
 			XWSkillSlots::ValidatePerson(Run.World, Run.Get(Who));   // 跑一次槽的合规检查（ER-6-11g c1；场景平时不卸）
+		}
+		else if (Do == TEXT("AddModifier"))
+		{
+			// 直接挂一条伤害修正（ER-6-11g c3a）：{"Do":"AddModifier","Who":"甲","Dir":"Dealt","Filter":"普攻","Value":-0.5,"Turns":2}
+			EDamageFilter Filter = EDamageFilter::All;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Filter")), &GetDamageFilterName, Filter)) { Run.Fail(Index, TEXT("AddModifier 的 Filter 认不出")); return; }
+			FEffectInstance E;
+			E.Source = E.Owner = Run.Get(Who);
+			E.Category = EEffectCategory::DamageModifier;
+			E.Magnitude = (float)S.GetNumberField(TEXT("Value"));
+			E.Filter = Filter;
+			E.Tags.Add(S.GetStringField(TEXT("Dir")) == TEXT("Taken") ? FName(TEXT("Taken")) : FName(TEXT("Dealt")));
+			int32 Turns = 2;
+			S.TryGetNumberField(TEXT("Turns"), Turns);
+			E.RemainingRounds = Turns;
+			E.ExpireAnchor = EExpireAnchor::RoundEnd;
+			Run.World.Effects.Apply(MoveTemp(E));
 		}
 		else if (Do == TEXT("OpRoll"))
 		{
@@ -1553,6 +1573,26 @@ namespace XWScenario
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(P->GetEffectiveAttribute(A), Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 有效%s 想要 %.2f，实际 %.2f"), *Who, *Name, Want, P->GetEffectiveAttribute(A))); }
 		}
+		else if (Check == TEXT("HitRatio"))
+		{
+			// 换算后伤害之比（ER-6-11g c3a）：Who 打 Target，来源 Source 比来源 Over（同为攻击，掷点取中值）= Ratio
+			EDamageFilter Src = EDamageFilter::All, Over = EDamageFilter::All;
+			XWData::FindEnumByName(S.GetStringField(TEXT("Source")), &GetDamageFilterName, Src);
+			XWData::FindEnumByName(S.GetStringField(TEXT("Over")), &GetDamageFilterName, Over);
+			const FPersonHandle T = Run.Get(S.GetStringField(TEXT("Target")));
+			const float A = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Src);
+			const float B = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Over);
+			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+			if (B <= 0.0f || !FMath::IsNearlyEqual(A / B, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s 打的 %s / %s 想要 ×%.3f，实际 ×%.3f"), *Who, *S.GetStringField(TEXT("Source")), *S.GetStringField(TEXT("Over")), Want, B > 0.0f ? A / B : 0.0f)); }
+		}
+		else if (Check == TEXT("TriggerCount"))
+		{
+			// 身上挂着几个触发器（ER-6-11g c3a）：Who、Is
+			int32 Count = 0;
+			for (const FEffectInstance& E : Run.World.Effects.GetAll()) { if (E.Owner == Run.Get(Who) && E.Category == EEffectCategory::Trigger) { ++Count; } }
+			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 身上触发器想要 %d 个，实际 %d 个"), *Who, Want, Count)); }
+		}
 		else if (Check == TEXT("SlotSkill"))
 		{
 			// 槽里装的是哪条（ER-6-11g c1）：Who、Slot（1 起）、Skill（名字；空 = 空槽）
@@ -1569,7 +1609,7 @@ namespace XWScenario
 			// 发动几率 = 表里的几率（范围取上限）× 投射比例（ER-6-11g c1）：Who、Skill、Value
 			const FNeutralSkillDef* D = XWNeutralSkills::FindAny(FName(*S.GetStringField(TEXT("Skill"))));
 			if (!D) { Run.Fail(Index, TEXT("SkillChance 的术式写错了")); return; }
-			const float Got = XWSkillEffects::GetChance(*D) * XWSkillSlots::GetProjection(Run.World, Run.Get(Who), D->Id);
+			const float Got = XWSkillEffects::GetProjectedChance(*D, XWSkillSlots::GetProjection(Run.World, Run.Get(Who), D->Id));
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.0001f)) { Run.Fail(Index, FString::Printf(TEXT("%s「%s」发动几率想要 %.4f，实际 %.4f"), *Who, *D->Name, Want, Got)); }
 		}

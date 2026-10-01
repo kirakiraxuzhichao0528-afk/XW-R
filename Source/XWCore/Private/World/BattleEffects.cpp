@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BattleEffects.h"
+#include "World/NeutralSkillPool.h"
 
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
@@ -247,23 +248,32 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		//
 		//   ⚠️⚠️ `Ctx == nullptr` 时**仍然只数不跑** —— ⭐ 那是留给
 		//      「只想知道有几条会触发」的调用方，⚠️ 不是退化路径。
+		if (FiringIds.Contains(Id)) { continue; }   // 自己子指令打出的伤害不再触发自己（ER-6-11g c3a）
+
 		if (Ctx != nullptr && Effect->SubOps.Num() > 0)
 		{
 			// ⭐ 触发器自己的上下文：⚠️ **施法者是效果的来源**，不是当前行动者
 			FEffectContext SubCtx = *Ctx;
 			SubCtx.Caster = Effect->Source;
+			SubCtx.SkillId = Effect->SourceSkill;
+			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
+			const FNeutralSkillDef* From = XWNeutralSkills::FindAny(Effect->SourceSkill);
+			SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
 
 			// ⭐ 把「这个触发器已经触发过几次」递给条件判定（`CumulativeCount`）
 			SubCtx.TriggerFireCount = Effect->FireCount;
 
 			// ⚠️ 拷一份再跑 —— ⭐ 执行过程中可能施加新效果，`Effect` 指针会失效
 			const TArray<FEffectOp> Ops = Effect->SubOps;
-			XWEffectExec::Run(Ops, SubCtx);
+			FiringIds.Add(Id);
+			const FRunReport R = XWEffectExec::Run(Ops, SubCtx);
+			FiringIds.Remove(Id);
 
 			// ⚠️ 上面可能重排了数组，⭐ 重新找一次
 			Effect = Effects.FindByPredicate(
 				[Id](const FEffectInstance& E) { return E.Id == Id; });
 			if (!Effect) { ++Fired; continue; }
+			if (R.Executed == 0) { continue; }   // 条件没过 / 没目标：不算触发一次，不扣次数（ER-6-11g c3a）
 		}
 
 		++Fired;
@@ -424,7 +434,7 @@ namespace
 
 float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	EEffectCategory Category, EEffectDirection Direction,
-	EDamageFilter Filter) const
+	EDamageFilter Filter, EDamageFilter AlsoFilter) const
 {
 	// ⭐⭐ 三层分开算 —— ⚠️⚠️ 参照 §2-7：`1+20%+30% = 1.50` 而
 	//    `(1.2)(1.3) = 1.56`，⭐ 差 6%，**没有默认答案**，所以不能混。
@@ -436,7 +446,8 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	for (const FEffectInstance& E : Effects)
 	{
 		if (E.Owner != Person || E.Category != Category) { continue; }
-		if (!FilterMatches(E.Filter, Filter)) { continue; }
+		// 一下伤害有两种类型（攻击 / 策略 + 普攻 / 反击 / 主动 / 追击 / 持续，ER-6-11g c3a）：写了其中任一种的修正都算，「全部」只算一次
+		if (!FilterMatches(E.Filter, Filter) && !(AlsoFilter != EDamageFilter::Num && E.Filter == AlsoFilter)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);

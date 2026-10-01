@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Entity/SkillOps.h"
 #include "World/EffectExecutor.h"
 #include "Core/XWArchive.h"
 #include "Entity/EntityHandles.h"
@@ -253,13 +254,20 @@ namespace XWCombat
 	 * A 打 B 一下多少伤害：四维吃身上的修正，造成 / 受到的伤害吃身上的修正与被动；Rate = 伤害率。
 	 * bStrategy：策略伤害——攻方力量换成智力、守方耐力换成智力（d2-e）
 	 */
-	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll = -1.0f);
+	/**
+	 * Source = 这一下的来源（普攻 / 反击 / 主动术式 / 追击术式 / 持续伤害；ER-6-11g c3a）：写了来源的伤害修正只对那一类生效。
+	 * bIgnoreDefense = 这一下无视防御（攻击无视耐力、策略无视智力）。
+	 */
+	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll = -1.0f,
+		EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreDefense = false);
 
 	/** 换算后的伤害（掷点取中值，不动随机流）：比较两份持续伤害谁更高用（ER-6-11g c2） */
-	XWCORE_API float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy);
+	XWCORE_API float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy,
+		EDamageFilter Source = EDamageFilter::DamageOverTime);
 
 	/** 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒 */
-	XWCORE_API bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage);
+	XWCORE_API bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage,
+		bool bStrategy = false, EDamageFilter Source = EDamageFilter::BasicAttack);
 
 	/** 记为交战；这一下之前不在交战中的，施加他被动术式里写了回合的效果（先驱：先手 2 回合） */
 	XWCORE_API void MarkEngaged(FXWWorld& World, FPersonHandle Person);

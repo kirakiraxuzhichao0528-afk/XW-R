@@ -869,6 +869,9 @@ public:
 	/** 场景测试用：术式指令的「几率」与持续伤害的「每跳几率」那一掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11g c2） */
 	float DebugOpRoll = -1.0f;
 
+	/** 场景测试用：神赐术式不看主手兵种（< 不进存档；游戏里永远 false；ER-6-11g c3a） */
+	bool bDebugIgnoreSkillWeapon = false;
+
 	/** ⏳ 登临神位的可调参数（M6.7-4） */
 	FApotheosisParams ApotheosisParams;
 

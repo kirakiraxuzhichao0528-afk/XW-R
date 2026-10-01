@@ -152,6 +152,13 @@ struct FEffectContext
 	/** 正在发动的是哪条术式（ER-6-11g c2）：挂上的效果记成它的来源；「本术式的燃烧」按它认 */
 	FName SkillId;
 
+	/** 这串指令造成的伤害算哪一类来源（主动术式 / 追击术式；触发器按挂它的术式类型；ER-6-11g c3a） */
+	EDamageFilter HitSource = EDamageFilter::ActiveSkill;
+
+	/** 触发它的那一下：是不是策略、来源是什么（`TriggerDamageIs` 读；Num = 不是伤害触发的） */
+	bool bTriggerStrategy = false;
+	EDamageFilter TriggerHitSource = EDamageFilter::Num;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

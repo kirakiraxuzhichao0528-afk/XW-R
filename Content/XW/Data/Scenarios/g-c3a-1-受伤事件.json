@@ -1,0 +1,571 @@
+{
+ "Name": "g-c3a-1 受伤事件：智锁追锋只减追击伤害（−16.5%，普攻不减）；反击不吃写了「普攻」的修正；登坛惊魂挨普攻才挂恐慌 21.5%、挨策略不挂；惊魇游说目标普攻后挨策略；风卷业火燎原下一次受伤挂燃烧 110.5%、只一次；断钢无念一闪追打最多 2 次、追打不再触发自己、施法者再出手前失效；必发不乘投射（扬威挑阵 100%）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "People": [
+  {
+   "Id": "石甲",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "智锁追锋"
+   ]
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Tile": [
+    6,
+    5
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌B",
+   "Civ": 1,
+   "Tile": [
+    30,
+    15
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "沉甲",
+   "Civ": 0,
+   "Tile": [
+    15,
+    5
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "惊魇游说"
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Tile": [
+    16,
+    5
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "沉乙",
+   "Civ": 0,
+   "Tile": [
+    25,
+    5
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "登坛惊魂"
+   ]
+  },
+  {
+   "Id": "沉丙",
+   "Civ": 0,
+   "Tile": [
+    25,
+    6
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Skills": [
+    "心击"
+   ]
+  },
+  {
+   "Id": "敌D",
+   "Civ": 1,
+   "Tile": [
+    26,
+    5
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌E",
+   "Civ": 1,
+   "Tile": [
+    26,
+    6
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "余甲",
+   "Civ": 0,
+   "Tile": [
+    35,
+    5
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "风卷业火燎原"
+   ]
+  },
+  {
+   "Id": "余乙",
+   "Civ": 0,
+   "Tile": [
+    35,
+    6
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   }
+  },
+  {
+   "Id": "敌F",
+   "Civ": 1,
+   "Tile": [
+    36,
+    5
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "石乙",
+   "Civ": 0,
+   "Tile": [
+    5,
+    15
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "断钢无念一闪"
+   ]
+  },
+  {
+   "Id": "石丙",
+   "Civ": 0,
+   "Tile": [
+    7,
+    15
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   }
+  },
+  {
+   "Id": "敌G",
+   "Civ": 1,
+   "Tile": [
+    6,
+    15
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "石丁",
+   "Civ": 0,
+   "Tile": [
+    15,
+    15
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "断钢无念一闪"
+   ]
+  },
+  {
+   "Id": "敌H",
+   "Civ": 1,
+   "Tile": [
+    16,
+    15
+   ],
+   "Rank": "初阶非凡者",
+   "Divinity": 300,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "黄甲",
+   "Civ": 0,
+   "Tile": [
+    40,
+    15
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "扬威挑阵"
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "石甲",
+   "Target": "敌A"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "智锁追锋"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "Dealt",
+   "Magnitude": -0.165,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "犹豫",
+   "Turns": 2
+  },
+  {
+   "Check": "HitRatio",
+   "Who": "敌A",
+   "Target": "石甲",
+   "Source": "追击术式",
+   "Over": "普攻",
+   "Ratio": 0.835
+  },
+  {
+   "Do": "AddModifier",
+   "Who": "敌B",
+   "Dir": "Dealt",
+   "Filter": "普攻",
+   "Value": -0.5
+  },
+  {
+   "Check": "HitRatio",
+   "Who": "敌B",
+   "Target": "石甲",
+   "Source": "反击",
+   "Over": "普攻",
+   "Ratio": 2.0
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉甲",
+   "Target": "敌C"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "惊魇游说"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "风卷业火燎原"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉乙",
+   "Target": "敌D"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "登坛惊魂"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "恐慌",
+   "Magnitude": 0.215,
+   "Turns": 1
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌E",
+   "Is": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "敌E",
+   "Tag": "恐慌",
+   "Is": false
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉丙",
+   "SkillTargets": [
+    "敌E"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "心击"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌E",
+   "Tag": "恐慌",
+   "Is": false
+  },
+  {
+   "Do": "Attack",
+   "Who": "石乙",
+   "Target": "敌G"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "断钢无念一闪"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌G",
+   "Tag": "犹豫",
+   "Turns": 1
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌G",
+   "Is": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "石丙",
+   "Target": "敌G"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌G",
+   "Is": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "石丁",
+   "SkillTargets": [
+    "敌H"
+   ]
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌H",
+   "Is": 1
+  },
+  {
+   "Check": "SkillChance",
+   "Who": "黄甲",
+   "Skill": "扬威挑阵",
+   "Value": 1.0
+  },
+  {
+   "Check": "SkillChance",
+   "Who": "黄甲",
+   "Skill": "八门锁兵",
+   "Value": 0.18
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉甲",
+   "Target": "敌C"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "惊魇游说"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌C",
+   "Tag": "恐慌",
+   "Magnitude": 0.49,
+   "Turns": 2
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌C",
+   "Is": 1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌C",
+   "Target": "沉甲"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌C",
+   "BelowMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "风卷业火燎原"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌F",
+   "Tag": "燃烧",
+   "From": "余甲",
+   "Magnitude": 1.105,
+   "Turns": 1
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌F",
+   "Is": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "石丁",
+   "SkillTargets": [
+    "敌H"
+   ]
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌H",
+   "Is": 1
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectExecutor.h"
+#include "Core/XWData.h"
 
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
@@ -265,6 +266,18 @@ namespace
 			bPass = XWBattle::HasActed(World, Target);
 			break;
 
+		case EOpCondition::TriggerDamageIs:
+		{
+			// 触发它的那一下是某类伤害（ER-6-11g c3a）：攻击 / 策略看类型，其余看来源
+			EDamageFilter Want = EDamageFilter::Num;
+			XWData::FindEnumByName(C.Tag.ToString(), &GetDamageFilterName, Want);
+			if (Ctx.TriggerHitSource == EDamageFilter::Num) { bPass = false; }
+			else if (Want == EDamageFilter::Physical) { bPass = !Ctx.bTriggerStrategy; }
+			else if (Want == EDamageFilter::Strategy) { bPass = Ctx.bTriggerStrategy; }
+			else { bPass = Want == EDamageFilter::All || Ctx.TriggerHitSource == Want; }
+			break;
+		}
+
 		case EOpCondition::CumulativeCount:
 			// ⭐ R29 接上了：`Dispatch` 跑触发器时会把该实例的 `FireCount`
 			//    填进 `Ctx.TriggerFireCount`。
@@ -449,8 +462,10 @@ namespace
 			// ⭐ ER-6-11d d2-d：和普攻走同一条路——四维吃修正、造成 / 受到的伤害吃修正与被动、双方进入战斗
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, (Op.Flags & EOpFlags::IsStrategy) != 0);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage);
+			const bool bStrategy = (Op.Flags & EOpFlags::IsStrategy) != 0;
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, bStrategy, -1.0f, Ctx.HitSource,
+				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;
@@ -572,8 +587,8 @@ namespace
 					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
 					if (Old.Source != Ctx.Caster && World.GetEntities().FindPerson(Old.Source))
 					{
-						const float OldHit = XWCombat::PreviewHit(World, Old.Source, Target, Old.Magnitude, bStrategyDot);
-						const float NewHit = XWCombat::PreviewHit(World, Ctx.Caster, Target, Value, bStrategyDot);
+						const float OldHit = XWCombat::PreviewHit(World, Old.Source, Target, Old.Magnitude, bStrategyDot, EDamageFilter::DamageOverTime);
+						const float NewHit = XWCombat::PreviewHit(World, Ctx.Caster, Target, Value, bStrategyDot, EDamageFilter::DamageOverTime);
 						if (NewHit <= OldHit) { ++Report.ConditionFailed; return; }
 					}
 					break;
@@ -667,7 +682,13 @@ namespace
 				EEffectCategory::Trigger, Value);
 			E.Trigger = (EBattleEvent)Op.ListenEvent;
 			E.SubOps = Op.SubOps;
-			E.RemainingTriggers = (Op.Count > 0) ? Op.Count : -1;
+			// 最多触发几次（`次数`，存在 MaxStacks；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
+			E.RemainingTriggers = (Op.MaxStacks > 0) ? Op.MaxStacks : -1;
+			if (Op.Flags & EOpFlags::UntilSourceTurn)   // 到施法者下次行动前（回合数照样兜底）
+			{
+				E.ExpireAnchor = EExpireAnchor::SourceTurnBegin;
+				E.AnchorUnit = Ctx.Caster;
+			}
 
 			Ctx.Effects->Apply(MoveTemp(E));
 			++Report.Executed;
@@ -732,8 +753,8 @@ namespace
 
 			bool bStrategyDot = false;
 			XWStatusTable::IsDamageOverTime(Op.Tag, &bStrategyDot);
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage);
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;

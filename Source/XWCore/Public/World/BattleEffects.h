@@ -614,7 +614,7 @@ public:
 	 */
 	float GetModifierMultiplier(FPersonHandle Person, EEffectCategory Category,
 		EEffectDirection Direction = EEffectDirection::Any,
-		EDamageFilter Filter = EDamageFilter::All) const;
+		EDamageFilter Filter = EDamageFilter::All, EDamageFilter AlsoFilter = EDamageFilter::Num) const;
 
 	/** ⭐ 四维上挂着的加值 —— ⚠️ 百分比与点数分开返回 */
 	void GetAttributeBonus(FPersonHandle Person, EAttribute Attribute,
@@ -654,6 +654,9 @@ public:
 
 	/** 全部实例（按挂上的先后） */
 	const TArray<FEffectInstance>& GetAll() const { return Effects; }
+
+	/** 正在跑子指令的触发器（防自己触发自己；不进存档；ER-6-11g c3a） */
+	TSet<int32> FiringIds;
 
 	friend FArchive& operator<<(FArchive& Ar, FBattleEffects& B)
 	{

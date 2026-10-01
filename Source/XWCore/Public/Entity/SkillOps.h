@@ -254,6 +254,9 @@ enum class EOpCondition : uint8
 	/** ⭐ 目标**本回合已经行动过**（目下无活物） */
 	TargetHasActed,
 
+	/** 触发它的那一下是某类伤害（`Tag` = 伤害类型中文名：攻击 / 策略 / 普攻 / 反击 / 主动术式 / 追击术式 / 持续伤害；ER-6-11g c3a） */
+	TriggerDamageIs,
+
 	Num
 };
 
@@ -405,6 +408,7 @@ enum class EDamageFilter : uint8
 	Physical,         // 只认攻击（物理）
 	Strategy,         // 只认策略
 	DamageOverTime,   // 只认持续伤害（燃烧 / 恐慌 / 妖术 / 火攻）
+	Counter,          // 只认反击（ER-6-11g c3a：反击是单独的动作，不算普攻）
 
 	Num
 };
@@ -499,6 +503,10 @@ namespace EOpFlags
 		 *    ⚠️ 用增减表达的话，它们会随目标原值变化，**而原文是绝对的**。
 		 */
 		SetInsteadOfAdd    = 1 << 9,
+		/** 挂触发器：施法者下次行动时失效（ER-6-11g c3a，`到施法者下次行动前`） */
+		UntilSourceTurn    = 1 << 10,
+		/** 造成伤害：这一下无视目标的防御（攻击无视耐力、策略无视智力；ER-6-11g c3a，`无视防御`） */
+		IgnoreDefense      = 1 << 11,
 	};
 }
 

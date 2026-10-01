@@ -39,6 +39,7 @@ const TCHAR* GetDamageFilterName(EDamageFilter Filter)
 	case EDamageFilter::Physical:       return TEXT("攻击");
 	case EDamageFilter::Strategy:       return TEXT("策略");
 	case EDamageFilter::DamageOverTime: return TEXT("持续伤害");
+	case EDamageFilter::Counter:        return TEXT("反击");
 	default:                            return TEXT("未知");
 	}
 }
@@ -103,6 +104,7 @@ const TCHAR* GetOpConditionName(EOpCondition Cond)
 	case EOpCondition::TroopsBelowRatio: return TEXT("兵力低于比例");
 	case EOpCondition::CumulativeCount:  return TEXT("累计次数");
 	case EOpCondition::TargetHasActed:   return TEXT("目标本回合已行动");
+	case EOpCondition::TriggerDamageIs:  return TEXT("触发伤害是");
 	default:                             return TEXT("未知条件");
 	}
 }

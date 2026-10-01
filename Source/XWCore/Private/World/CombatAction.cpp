@@ -114,7 +114,7 @@ namespace
 			const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
 			if (!Skill || !FX || Skill->Kind != Kind || !FX->Pending.IsEmpty()) { continue; }
 			const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Skill->Id).IsNone();
-			if (bGod && !XWSkillSlots::WeaponFits(World, Handle, *Skill)) { continue; }   // 神赐术式主手兵种不符：保留但不发动
+			if (bGod && !World.bDebugIgnoreSkillWeapon && !XWSkillSlots::WeaponFits(World, Handle, *Skill)) { continue; }   // 神赐术式主手兵种不符：保留但不发动
 			Out.Add({ Skill, FX, XWSkillSlots::GetProjection(World, Handle, Skill->Id) });
 		}
 	}
@@ -232,13 +232,14 @@ int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
 	return FMath::Max(1, XWEquip::GetWeaponRange(World, Person) + World.Effects.GetRangeBonus(Person, TEXT("AttackRange")));
 }
 
-float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy)
+float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, EDamageFilter Source)
 {
 	const FCombatParams& P = World.CombatParams;
-	return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f);
+	return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f, Source);
 }
 
-float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll)
+float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
+	EDamageFilter Source, bool bIgnoreDefense)
 {
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
@@ -270,14 +271,15 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		Swap(CB, EAttribute::Endurance);
 	}
 	const FCombatStats Mine = GetStatsFor(CA, Params);
-	const FCombatStats Theirs = GetStatsFor(CB, Params);
+	FCombatStats Theirs = GetStatsFor(CB, Params);
+	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
 	float Damage = ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
-	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind);
-	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind);
+	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source);
+	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source);
 
 	// 城防（d3-a）：挨打的人在城里 → 吃城墙减伤，减去攻方的攻城忽视（减到 0 为止）
 	if (!PB->IsOnMap())
@@ -314,7 +316,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	}
 }
 
-bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
+bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, bool bStrategy, EDamageFilter Source)
 {
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
@@ -332,6 +334,18 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage)
 	MarkEngaged(World, B);
 	World.PendingHits.Emplace(A, B);
 	if (bDowned) { XWCityDefense::CaptureIfEmptied(World, A, B); }   // 打倒的是城的最后一个候选 → 当场占城（d3-d）
+
+	// 伤害之后（ER-6-11g c3a）：对挨打的人派发，他身上监听「伤害之后」的触发器跑；「伤害来源」= 打他的人
+	if (Damage > 0.0f && World.GetEntities().FindPerson(B))
+	{
+		FEffectContext Ctx = MakeContext(World, A);
+		Ctx.TriggerSource = A;
+		Ctx.TriggerTarget = B;
+		Ctx.TriggerDamage = Damage;
+		Ctx.bTriggerStrategy = bStrategy;
+		Ctx.TriggerHitSource = Source;
+		World.Effects.Dispatch(World, EBattleEvent::AfterDamage, B, &Ctx);
+	}
 	return bDowned;
 }
 
@@ -368,6 +382,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	if (!Actor->IsStanding()) { return EAttackResult::Incapacitated; }
 	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
 	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
+	World.Effects.ExpireAt(EExpireAnchor::SourceTurnBegin, ActorHandle);   // 「到施法者下次行动前」的效果到此为止（ER-6-11g c3a）
 
 	const int32 Origin = EffectiveTile(World, ActorHandle);   // 城出手从市中心算
 	const bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
@@ -431,7 +446,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		{
 			World.Effects.Remove([PreparedId](const FEffectInstance& E) { return E.Id == PreparedId; });
 		}
-		else if (bCanActive && Roll(World, XWSkillEffects::GetChance(*S.Skill) * S.Ratio))
+		else if (bCanActive && Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio)))
 		{
 			if (S.FX->Prepare > 0)
 			{
@@ -505,8 +520,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
 			{
 				const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
-				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false);
-				const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage);
+				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
+				const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage, false, EDamageFilter::Counter);
 				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」反击「%s」：%.1f 伤害%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT("，打倒了") : TEXT(""));
 			}
 		}
@@ -516,10 +531,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(World, ActorHandle, *Me, ESkillKind::Pursuit, Pursuits); }
 		for (const FSlotSkill& S : Pursuits)
 		{
-			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill) * S.Ratio)) { continue; }
+			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
 			FEffectContext PCtx = MakeContext(World, ActorHandle);
 			PCtx.AttackTarget = Victim;
 			PCtx.SkillId = S.Skill->Id;
+			PCtx.HitSource = EDamageFilter::PursuitSkill;
 			const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
 			Report.Fired.Add(S.Skill->Id);
 			LogFired(World, ActorHandle, *S.Skill, R);
@@ -568,8 +584,8 @@ void TickPeriodic(FXWWorld& World)
 				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
 				if (Roll >= E.Probability) { continue; }
 			}
-			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy);
-			ApplyHit(World, E.Source, E.Owner, Damage);
+			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime);
+			ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime);
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」%s，掉 %.1f 神性"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
 			if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
 			{

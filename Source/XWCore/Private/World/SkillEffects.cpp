@@ -73,7 +73,8 @@ namespace
 	{
 		static const TSet<FString> Known = { TEXT("动作"), TEXT("目标"), TEXT("数值"), TEXT("回合"), TEXT("状态"), TEXT("属性"), TEXT("距离"),
 			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
-			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率") };
+			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
+			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -142,16 +143,24 @@ namespace
 		const TSharedPtr<FJsonObject>* CondObj = nullptr;
 		if (O.TryGetObjectField(TEXT("条件"), CondObj))
 		{
-			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态
-			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反") };
+			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
+			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
 			}
 			FOpCondition* C = FreeCond();
-			FString StatusName;
+			FString StatusName, HitName;
+			EDamageFilter HitKind;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
-			else if (!(*CondObj)->TryGetStringField(TEXT("状态"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」")); }
+			else if ((*CondObj)->TryGetStringField(TEXT("伤害"), HitName))
+			{
+				if (!XWData::FindEnumByName(HitName, &GetDamageFilterName, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
+				C->Kind = EOpCondition::TriggerDamageIs;
+				C->Tag = FName(*HitName);
+				(*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate);
+			}
+			else if (!(*CondObj)->TryGetStringField(TEXT("状态"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」或「伤害」")); }
 			else
 			{
 				C->Kind = EOpCondition::TargetHasStatus;
@@ -161,6 +170,9 @@ namespace
 			}
 		}
 		if (O.TryGetNumberField(TEXT("每跳几率"), Number)) { Op.TickChance = (float)Number; }
+		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.MaxStacks = (int32)Number; }   // 挂触发器：最多触发几次（ER-6-11g c3a）
+		if (O.TryGetBoolField(TEXT("到施法者下次行动前"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
+		if (O.TryGetBoolField(TEXT("无视防御"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
 		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
@@ -359,7 +371,13 @@ float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribu
 	return Sum;
 }
 
-float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind)
+float GetProjectedChance(const FNeutralSkillDef& Skill, float Ratio)
+{
+	const float Base = GetChance(Skill);
+	return Base >= 1.0f ? 1.0f : Base * Ratio;
+}
+
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source)
 {
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
@@ -369,7 +387,7 @@ float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDa
 		if (!C) { continue; }
 		for (const FEffectOp& Op : C->DamageOps)
 		{
-			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind)) { Additive += Op.Magnitude; }
+			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude; }
 		}
 	}
 	return 1.0f + Additive;
