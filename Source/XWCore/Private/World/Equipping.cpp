@@ -173,6 +173,7 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return; }
+	XWSkillSlots::RefreshWeaponFlags(World, Handle);   // 换了主手：神赐术式兵种合不合跟着变（c5c）
 	for (float& V : Person->EquipBonus) { V = 0.0f; }
 	for (FItemHandle H : Person->EquipSlots)
 	{

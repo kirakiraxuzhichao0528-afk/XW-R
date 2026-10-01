@@ -484,6 +484,7 @@ namespace XWScenario
 		bool bIgnoreWeapons = false;
 		Json.TryGetBoolField(TEXT("IgnoreWeapons"), bIgnoreWeapons);
 		Run.World.bDebugIgnoreSkillWeapon = bIgnoreWeapons;   // 神赐术式不看主手兵种（ER-6-11g c3a）
+		for (const TPair<FString, FPersonHandle>& P : Run.People) { XWSkillSlots::RefreshWeaponFlags(Run.World, P.Value); }   // 兵种不符的槽（c5c）
 		return true;
 	}
 
@@ -590,6 +591,9 @@ namespace XWScenario
 			}
 			FString AttackTarget;
 			if (S.TryGetStringField(TEXT("AttackTarget"), AttackTarget)) { Ctx.AttackTarget = Run.Get(AttackTarget); }
+			Ctx.SkillId = Skill->Id;
+			bool bAsPursuit = false;   // 当成追击打出（援护拦追击；c5c）
+			if (S.TryGetBoolField(TEXT("AsPursuit"), bAsPursuit) && bAsPursuit) { Ctx.HitSource = EDamageFilter::PursuitSkill; }
 			Run.LastCast = XWEffectExec::Run(Def->Ops, Ctx);
 			XWCombat::FlushHits(Run.World);
 		}

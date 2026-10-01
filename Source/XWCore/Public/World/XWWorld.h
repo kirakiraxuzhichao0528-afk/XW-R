@@ -1189,7 +1189,8 @@ public:
 	// ⭐ 同日（ER-6-11g c3c）：`FEffectOp::Uses` / `AddStacks` / `HpLines`（叠层、血线）—— 51 → 52。
 	// ⭐ 同日（ER-6-11g c4）：`FEffectOp::UsesMax`（次数掷骰）—— 52 → 53。
 	// ⭐ 同日（ER-6-11g c5b）：`FPerson::EngagedSinceTurn`（交战回合）、`FEffectOp::MagnitudeMax` / `PickRange` —— 53 → 54。
-	static constexpr int32 SaveStateVersion = 54;
+	// ⭐ 同日（ER-6-11g c5c）：`FPerson::SkillWeaponOff`（被动常驻加成的兵种门槛）—— 54 → 55。
+	static constexpr int32 SaveStateVersion = 55;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

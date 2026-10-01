@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/SkillOps.h"
+#include "Entity/SequenceTable.h"
 
 /**
  * 术式「做什么」（ER-6-11d d2-b，数据在 `Content/XW/Data/SkillEffects.json`）。
@@ -31,6 +32,9 @@ struct FSkillEffectDef
 
 	/** 装着它时打城多忽视几个百分点的城墙减伤（破垣：5；ER-6-11d d3-a） */
 	float SiegeIgnorePercent = 0.0f;
+
+	/** 装着这条就不能普攻（千刃红莲阵；`不能普攻`；ER-6-11g c5c） */
+	bool bNoBasicAttack = false;
 };
 
 struct FNeutralSkillDef;
@@ -58,14 +62,17 @@ namespace XWSkillEffects
 	 * 身上装着的被动术式给某一维加多少（d2-d，用户定「随时生效」，像装备一样进有效四维）。
 	 * 只算被动里「修改属性 · 自己 · 没写回合」的指令；凡人槽 D 级投射 100%。
 	 */
-	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, ESequenceRank Rank, uint8 WeaponOffMask);
 
 	/**
 	 * 被动术式的常驻伤害修正（坚壁这类）：返回乘数（1 = 不变）。
 	 * bDealt：造成 / 受到；Kind：攻击 或 策略（修正写「全部」的都算）。
 	 */
 	XWCORE_API float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind,
-		EDamageFilter Source = EDamageFilter::Num);
+		EDamageFilter Source, ESequenceRank Rank, uint8 WeaponOffMask);
+
+	/** 被动常驻加成的投射比例（ER-6-11g c5c）：神赐术式按阶，其余 1 */
+	XWCORE_API float GetPassiveRatio(FName SkillId, ESequenceRank Rank);
 
 	/** 被动里写了回合的指令（先驱：挂先手 2 回合）——进入战斗时施加（d2-d） */
 	XWCORE_API void GetBattleEntryOps(FName SkillId, TArray<FEffectOp>& Out);

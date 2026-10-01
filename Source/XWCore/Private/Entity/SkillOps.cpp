@@ -69,6 +69,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::PickRandom:        return TEXT("随机挑人");
 	case EEffectVerb::ModifySkillChance: return TEXT("修改发动率");
 	case EEffectVerb::ModifySkillRate:   return TEXT("修改伤害率");
+	case EEffectVerb::AllyAttack:        return TEXT("让友方出手");
 	default:                             return TEXT("无");
 	}
 }
@@ -113,6 +114,8 @@ const TCHAR* GetOpConditionName(EOpCondition Cond)
 	case EOpCondition::TriggerDamageIs:  return TEXT("触发伤害是");
 	case EOpCondition::RepeatIs:         return TEXT("第几下");
 	case EOpCondition::TargetIsEnemy:    return TEXT("目标是敌人");
+	case EOpCondition::EveryNth:         return TEXT("每第几次");
+	case EOpCondition::SourceWithin:     return TEXT("伤害来源距离不超过");
 	default:                             return TEXT("未知条件");
 	}
 }

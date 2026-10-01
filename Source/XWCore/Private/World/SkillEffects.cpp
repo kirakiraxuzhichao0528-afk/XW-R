@@ -9,6 +9,8 @@
 #include "World/BattleEffects.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SignatureSkills.h"
+#include "World/SkillSlots.h"
+#include "Core/XWParams.h"
 
 namespace XWSkillEffects
 {
@@ -157,7 +159,7 @@ namespace
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是"),
-				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于") };
+				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于"), TEXT("每第几次"), TEXT("伤害来源距离不超过") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -170,6 +172,8 @@ namespace
 			FString Side;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("交战第几回合起"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
+			else if ((*CondObj)->TryGetNumberField(TEXT("每第几次"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
+			else if ((*CondObj)->TryGetNumberField(TEXT("伤害来源距离不超过"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("交战前几回合"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性不低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; C->bNegate = true; }
@@ -263,7 +267,7 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(File, Root, OutErrors))
 		{
-			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("攻城忽视"), TEXT("备注") };
+			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("攻城忽视"), TEXT("备注"), TEXT("不能普攻") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : Root->Values)
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
@@ -290,6 +294,7 @@ namespace
 				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" 目标数要写 N 或 [最少, 最多]，且至少 1")); }
 				O->TryGetStringField(TEXT("待接"), D.Pending);
 				if (O->TryGetNumberField(TEXT("攻城忽视"), Number)) { D.SiegeIgnorePercent = (float)Number; }
+				O->TryGetBoolField(TEXT("不能普攻"), D.bNoBasicAttack);   // 装着就不能普攻（千刃红莲阵；c5c）
 
 				const TArray<TSharedPtr<FJsonValue>>* Ops = nullptr;
 				if (O->TryGetArrayField(TEXT("效果"), Ops))
@@ -404,6 +409,7 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 		case EEffectVerb::Counter:
 		case EEffectVerb::ModifySkillChance:
 		case EEffectVerb::ModifySkillRate:
+		case EEffectVerb::AllyAttack:
 			Op.Magnitude *= Ratio;
 			Op.MagnitudeMax *= Ratio;
 			break;
@@ -426,12 +432,21 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 	}
 }
 
-float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)
+float GetPassiveRatio(FName SkillId, ESequenceRank Rank)
+{
+	if (XWSignatureSkills::GetGodSkillPathway(SkillId).IsNone()) { return 1.0f; }
+	const FSkillSlotParams& P = XWParams::Get<FSkillSlotParams>();
+	const int32 Count = UE_ARRAY_COUNT(P.GodSkillProjection);
+	return P.GodSkillProjection[FMath::Clamp((int32)Rank - (int32)ESequenceRank::LowExtraordinary, 0, Count - 1)];
+}
+
+float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, ESequenceRank Rank, uint8 WeaponOffMask)
 {
 	float Sum = 0.0f;
 	for (int32 I = 0; I < Num; ++I)
 	{
-		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute]; }
+		if (I < 8 && (WeaponOffMask & (1 << I))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
+		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute] * GetPassiveRatio(Slots[I], Rank); }
 	}
 	return Sum;
 }
@@ -442,17 +457,18 @@ float GetProjectedChance(const FNeutralSkillDef& Skill, float Ratio)
 	return Base >= 1.0f ? 1.0f : Base * Ratio;
 }
 
-float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source)
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, ESequenceRank Rank, uint8 WeaponOffMask)
 {
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
 	for (int32 I = 0; I < Num; ++I)
 	{
 		const FPassiveCache* C = FindPassive(Slots[I]);
-		if (!C) { continue; }
+		if (!C || (I < 8 && (WeaponOffMask & (1 << I)))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
+		const float Ratio = GetPassiveRatio(Slots[I], Rank);
 		for (const FEffectOp& Op : C->DamageOps)
 		{
-			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude; }
+			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude * Ratio; }
 		}
 	}
 	return 1.0f + Additive;

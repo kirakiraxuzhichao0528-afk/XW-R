@@ -178,6 +178,12 @@ enum class EEffectVerb : uint8
 	/** 修改伤害率（ER-6-11g c5b）：只加到挂它的那条术式自己的伤害率上，伤害类型可写攻击 / 策略 */
 	ModifySkillRate,
 
+	/**
+	 * 让友方出手（ER-6-11g c5c）：在 `挑人距离` 内挑 `属性` 最高的另一个友方（不含自己），
+	 * 由他对他攻击距离内最近的两个敌人各打一下（数值 = 伤害率，按攻击）
+	 */
+	AllyAttack,
+
 	Num
 };
 
@@ -283,6 +289,12 @@ enum class EOpCondition : uint8
 
 	/** 目标是施法者的敌人（取反 = 友方；ER-6-11g c5a） */
 	TargetIsEnemy,
+
+	/** 这个触发器这是第 N、2N、3N…次（`Value` = N；配合「没掷中也算次数」；ER-6-11g c5c） */
+	EveryNth,
+
+	/** 伤害来源离施法者不超过 N 格（`Value`；ER-6-11g c5c） */
+	SourceWithin,
 
 	Num
 };

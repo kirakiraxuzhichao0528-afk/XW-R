@@ -30,6 +30,7 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	case EBattleEvent::ActorTurnEnd:         return TEXT("行动结束");
 	case EBattleEvent::RoundEnd:             return TEXT("回合结束");
 	case EBattleEvent::BattleEnd:            return TEXT("战斗结束");
+	case EBattleEvent::ActiveSkillFired:     return TEXT("主动术式发动后");
 	default:                                 return TEXT("未知节点");
 	}
 }

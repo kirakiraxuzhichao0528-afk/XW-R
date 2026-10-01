@@ -140,6 +140,10 @@ enum class EBattleEvent : uint8
 	RoundEnd,
 	BattleEnd,
 
+
+	/** 主动术式真的发动之后，对施法者派发（ER-6-11g c5c：红颜连斩、九征不休） */
+	ActiveSkillFired,
+
 	Num
 };
 

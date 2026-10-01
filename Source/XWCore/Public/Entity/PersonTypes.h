@@ -75,7 +75,7 @@ XWCORE_API const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis);
 namespace XWSkillEffects
 {
 	/** 被动术式给某一维加多少（`World/SkillEffects.cpp`；有效四维要用，在这里先声明） */
-	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, ESequenceRank Rank, uint8 WeaponOffMask);
 }
 
 /**
@@ -322,6 +322,9 @@ struct FPerson
 	/** 这次交战从哪个世界回合开始（ER-6-11g c5b）：交战第 N 回合 = 当前回合 − 它 + 1；INDEX_NONE = 没在交战 */
 	int32 EngagedSinceTurn = INDEX_NONE;
 
+	/** 哪几格术式的主手兵种不符（第 I 位 = 槽 I+1；ER-6-11g c5c）：被动常驻加成按它跳过。由 `XWSkillSlots::RefreshWeaponFlags` 刷 */
+	uint8 SkillWeaponOff = 0;
+
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
 	//    ⭐ 「带上安抚物再离开城区，以免连锁」是成立的操作；
@@ -383,7 +386,7 @@ struct FPerson
 	float GetEffectiveAttribute(EAttribute A) const
 	{
 		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
-		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A);
+		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, Rank, SkillWeaponOff);
 	}
 
 	/**
@@ -776,6 +779,7 @@ struct FPerson
 		Ar << Person.PreachTurns;
 		Ar << Person.bPreachPaused;   // ⭐ 2026-10-01（ER-6-11f b3）—— 48 → 49
 		Ar << Person.EngagedSinceTurn;   // ER-6-11g c5b —— 53 → 54
+		Ar << Person.SkillWeaponOff;     // ER-6-11g c5c —— 54 → 55
 		return Ar;
 	}
 };

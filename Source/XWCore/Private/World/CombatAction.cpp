@@ -33,6 +33,7 @@ namespace
 	const FName TagWaver(TEXT("动摇"));
 	const FName TagRest(TEXT("休整"));
 	const FName TagRampage(TEXT("暴走"));
+	const FName TagCombo(TEXT("连击"));
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -305,9 +306,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->Rank, PA->SkillWeaponOff);
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->Rank, PB->SkillWeaponOff);
 
 	// 城防（d3-a）：挨打的人在城里 → 吃城墙减伤，减去攻方的攻城忽视（减到 0 为止）
 	if (!PB->IsOnMap())
@@ -366,6 +367,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		XWSkillEffects::ScaleOps(Use, XWSkillSlots::GetProjection(World, Person, Id));   // 神赐术式按阶投射
 		FEffectContext EntryCtx = MakeContext(World, Person);
 		EntryCtx.SkillId = Id;
+		if (Def && Def->Range != INDEX_NONE) { EntryCtx.SkillRange = Def->Range; }   // 被动给友方挂状态按术式距离（c5c）
 		XWEffectExec::Run(Use, EntryCtx);
 	}
 }
@@ -576,7 +578,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	}
 
 	const int32 Origin = EffectiveTile(World, ActorHandle);   // 城出手从市中心算
-	const bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
+	bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
+	for (const FName& SlotSkill : Actor->SkillSlots)   // 装着「不能普攻」的术式（千刃红莲阵；c5c）
+	{
+		if (const FSkillEffectDef* FX = XWSkillEffects::Find(SlotSkill); FX && FX->bNoBasicAttack) { bCanBasic = false; }
+	}
 	const bool bCanActive = !IsRestricted(World, ActorHandle, TEXT("NoActive"));
 	const int32 Range = GetAttackRange(World, ActorHandle);
 
@@ -688,13 +694,28 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), Ctx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
+
+		// 主动术式发动后（c5c）：对施法者派发
+		FEffectContext FiredCtx = MakeContext(World, ActorHandle);
+		FiredCtx.TriggerSource = ActorHandle;
+		FiredCtx.TriggerTarget = ActorHandle;
+		World.Effects.Dispatch(World, EBattleEvent::ActiveSkillFired, ActorHandle, &FiredCtx);
+		if (!Standing(World, ActorHandle)) { break; }
 	}
 
 	if (!bDidSomething) { return EAttackResult::NothingToDo; }
 	const FCityHandle TargetCity = Target.IsSet() ? World.GetCities().GetCityOf(Target) : FCityHandle();
 
 	// --- ③ 普攻（目标可能已被主动术式打倒）---
-	if (Target.IsSet()) { DoBasicAttack(World, ActorHandle, Target, Origin, Report); }
+	if (Target.IsSet())
+	{
+		DoBasicAttack(World, ActorHandle, Target, Origin, Report);
+		// 连击（c5c）：身上有连击、目标还站着，对同一目标再普攻一次（第二下照样接追击）
+		if (FindOn(World, ActorHandle, TagCombo) && CanBeHit(World, Target) && CanBeHit(World, ActorHandle))
+		{
+			DoBasicAttack(World, ActorHandle, Target, Origin, Report);
+		}
+	}
 
 	// --- ⑤ 用掉这次出手 ---
 	if (FPerson* Me = World.GetEntities().FindPerson(ActorHandle))

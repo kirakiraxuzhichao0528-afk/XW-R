@@ -16,6 +16,7 @@
 #include "World/PromotionRecipes.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
+#include "World/SkillSlots.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 
@@ -430,7 +431,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	// --- 神赐术式装进槽 1（顶掉凡人时的构筑术式；之后不卸、不能换；ER-6-11g c1） ---
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	Person->SkillSlots[0] = GodSkill;
-
+	XWSkillSlots::RefreshWeaponFlags(World, Handle);   // c5c
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)

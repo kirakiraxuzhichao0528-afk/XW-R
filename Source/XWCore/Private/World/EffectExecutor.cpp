@@ -95,6 +95,25 @@ namespace
 		if (!bSingle) { Out.AddUnique(Ctx.Caster); }
 	}
 
+	/** 援护（c5c）：被保护者挨追击时，援护者站着、在他 2 格内、和打人的敌对，就改打援护者 */
+	FPersonHandle CoverRedirect(const FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
+	{
+		static const FName Cover(TEXT("援护"));
+		const FPerson* A = World.GetEntities().FindPerson(Attacker);
+		const FPerson* T = World.GetEntities().FindPerson(Target);
+		if (!A || !T || !T->IsOnMap()) { return Target; }
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner != Target || !E.Tags.Contains(Cover) || E.Source == Attacker || E.Source == Target) { continue; }
+			const FPerson* G = World.GetEntities().FindPerson(E.Source);
+			if (G && G->IsOnMap() && G->IsStanding() && World.GetGrid().GetDistance(G->TileIndex, T->TileIndex) <= 2 && XWPeople::AreHostile(*A, *G))
+			{
+				return E.Source;
+			}
+		}
+		return Target;
+	}
+
 	/** 随机挑人的候选（ER-6-11g c5a）：术式距离内站着的人；bAnyOne = 自己以外任意一人，否则只要敌人（暴走时敌我都算） */
 	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out, int32 PickRange = 0)
 	{
@@ -171,6 +190,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		FilterChosen(Ctx, Op.Target == EOpTarget::EnemyGroup, Out);
 		if (Out.Num() == 0 && Op.Target == EOpTarget::EnemyGroup && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 2, Out); }
 		if (Out.Num() == 0 && Op.Target == EOpTarget::AllyGroup && Ctx.ChosenTargets.Num() > 0) { AlliesInRange(Ctx, false, Out); }   // 敌我混合（c4）
+		if (Out.Num() == 0 && Op.Target == EOpTarget::AllyGroup && Ctx.ChosenTargets.Num() == 0 && Ctx.SkillRange != INDEX_NONE) { AlliesInRange(Ctx, false, Out); }   // 被动给友方挂（c5c）
 		break;
 
 	case EOpTarget::AllySingle:
@@ -335,6 +355,18 @@ namespace
 			// 本回合出过手或空过（ER-6-11d d2-c：读出手队列的口径）
 			bPass = XWBattle::HasActed(World, Target);
 			break;
+
+		case EOpCondition::EveryNth:
+			bPass = C.Value >= 1.0f && (Ctx.TriggerFireCount + 1) % FMath::Max(1, (int32)C.Value) == 0;   // 第 N、2N…次（c5c）
+			break;
+
+		case EOpCondition::SourceWithin:
+		{
+			const FPerson* Src = World.GetEntities().FindPerson(Ctx.TriggerSource);
+			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+			bPass = Src && Me && Src->IsOnMap() && Me->IsOnMap() && World.GetGrid().GetDistance(Src->TileIndex, Me->TileIndex) <= (int32)C.Value;
+			break;
+		}
 
 		case EOpCondition::RepeatIs:
 			bPass = Ctx.RepeatIndex == (int32)C.Value;   // 随机挑人的第几下（c5a）
@@ -638,6 +670,10 @@ namespace
 			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
 			const bool bStrategy = (Op.Flags & EOpFlags::IsStrategy) != 0;
 			if (Target == Ctx.Caster) { ++Report.NoTarget; return; }   // 术式伤害不打自己（独断江天打友方那一下；c5b）
+			if (Ctx.HitSource == EDamageFilter::PursuitSkill)   // 援护也拦追击（c5c，用户定）
+			{
+				Target = CoverRedirect(World, Ctx.Caster, Target);
+			}
 			float Rate = Op.Magnitude;
 			if (Op.MagnitudeMax > Op.Magnitude)   // 伤害率随机区间（凌霄盛怒斩；c5b）
 			{
@@ -1062,6 +1098,41 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		}
 
 		if (IsFormationTarget(Op.Target)) { ++Report.NotWired; continue; }   // 没有编队了（d2-c）
+
+		// 让友方出手（ER-6-11g c5c）：挑属性最高的另一个友方，由他打他攻击距离内最近的两个敌人
+		if (Op.Verb == EEffectVerb::AllyAttack)
+		{
+			FXWWorld& W = *Ctx.World;
+			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
+			const EAttribute Attr = AttrFromTag(Op.Tag);
+			FEffectContext Pick = Ctx;
+			if (Op.PickRange > 0) { Pick.SkillRange = Op.PickRange; }
+			TArray<FPersonHandle> Allies;
+			AlliesInRange(Pick, false, Allies);
+			FPersonHandle Best;
+			float BestValue = -1.0f;
+			for (FPersonHandle H : Allies)
+			{
+				if (H == Ctx.Caster) { continue; }   // 不含自己（用户定）
+				const FPerson* P = W.GetEntities().FindPerson(H);
+				const float V = (P && Attr != EAttribute::Num) ? P->GetEffectiveAttribute(Attr) : 0.0f;
+				if (P && V > BestValue) { BestValue = V; Best = H; }
+			}
+			if (!Best.IsSet()) { ++Report.NoTarget; continue; }
+			FEffectContext AllyCtx = Ctx;
+			AllyCtx.Caster = Best;
+			AllyCtx.ChosenTargets.Reset();
+			TArray<FPersonHandle> Foes;
+			NearestEnemies(AllyCtx, 2, Foes);
+			for (FPersonHandle F : Foes)
+			{
+				const float Damage = XWCombat::ComputeHit(W, Best, F, Op.Magnitude, false, -1.0f, EDamageFilter::ActiveSkill);
+				XWCombat::ApplyHit(W, Best, F, Damage, false, EDamageFilter::ActiveSkill);
+				Report.TotalDamage += Damage;
+			}
+			++Report.Executed;
+			continue;
+		}
 
 		// 随机挑人（ER-6-11g c5a）：每次在术式距离内各自挑一个，对他跑子指令
 		if (Op.Verb == EEffectVerb::PickRandom)

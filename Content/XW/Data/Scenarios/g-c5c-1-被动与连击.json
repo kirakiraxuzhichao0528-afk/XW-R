@@ -1,0 +1,719 @@
+{
+ "Name": "g-c5c-1 被动与连击：岿然如山常驻四维 +5（投射）、换不合兵种的武器后不算；红颜连斩常驻力量 +2.5、交战后一次普攻两下；勤王守心 1 → 2 → 3 层封顶；蛮王铁躯援护 5 格内友方、第 5 次受伤力量最高的友方出手；舍身护主 5 格外不反击、2 格内反击，援护拦普攻和追击；千刃红莲阵不普攻；九征不休行动前叠增伤、主动发动后出手（中阶的情形用场景直接给第二格）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "山甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "岿然如山"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "红甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "红颜连斩"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Id": "勤甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "勤王守心"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌B",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    21,
+    10
+   ]
+  },
+  {
+   "Id": "友甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    29,
+    10
+   ]
+  },
+  {
+   "Id": "蛮甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "蛮王铁躯"
+   ],
+   "Tile": [
+    30,
+    10
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    31,
+    10
+   ]
+  },
+  {
+   "Id": "友乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 30,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    32,
+    10
+   ]
+  },
+  {
+   "Id": "九甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "九征不休",
+    "威压断念"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌F",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    41,
+    10
+   ]
+  },
+  {
+   "Id": "舍甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "舍身护主·不坏金身"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "友丙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    6,
+    20
+   ]
+  },
+  {
+   "Id": "敌D",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 40
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    7,
+    20
+   ]
+  },
+  {
+   "Id": "敌E",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    10,
+    20
+   ]
+  },
+  {
+   "Id": "千甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "千刃红莲阵"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌G",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    21,
+    20
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Wear",
+   "Who": "山甲",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Check": "Attr",
+   "Who": "山甲",
+   "Attr": "力量",
+   "Value": 17
+  },
+  {
+   "Do": "Wear",
+   "Who": "山甲",
+   "Equipment": "Bow"
+  },
+  {
+   "Check": "Attr",
+   "Who": "山甲",
+   "Attr": "力量",
+   "Value": 12
+  },
+  {
+   "Do": "Wear",
+   "Who": "红甲",
+   "Equipment": "Dagger"
+  },
+  {
+   "Do": "Leave",
+   "Who": "红甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "红甲",
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "勤甲",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "勤甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "勤甲",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "九甲",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "九甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "九甲",
+   "Tile": [
+    40,
+    10
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "舍甲",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "舍甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "舍甲",
+   "Tile": [
+    5,
+    20
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "千甲",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "千甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "千甲",
+   "Tile": [
+    20,
+    20
+   ]
+  },
+  {
+   "Check": "Attr",
+   "Who": "红甲",
+   "Attr": "力量",
+   "Value": 14.5
+  },
+  {
+   "Do": "Attack",
+   "Who": "红甲",
+   "Target": "敌A"
+  },
+  {
+   "Check": "Status",
+   "Who": "红甲",
+   "Tag": "连击"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌A",
+   "Below": 275
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌B",
+   "Target": "勤甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "勤甲",
+   "Tag": "Taken",
+   "Filter": "普攻",
+   "Magnitude": -0.075,
+   "Stacks": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "勤甲",
+   "Target": "敌B"
+  },
+  {
+   "Check": "Status",
+   "Who": "勤甲",
+   "Tag": "Taken",
+   "Filter": "普攻",
+   "Stacks": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "勤甲",
+   "Tag": "Taken",
+   "Filter": "追击术式",
+   "Stacks": 2
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "蛮甲"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友甲",
+   "Tag": "援护",
+   "From": "蛮甲",
+   "Turns": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "蛮甲"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "蛮甲"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "蛮甲"
+   ]
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌C",
+   "Skill": "心击",
+   "Targets": [
+    "蛮甲"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌C",
+   "BelowMark": true
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌E",
+   "Skill": "心击",
+   "Targets": [
+    "舍甲"
+   ]
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "敌E",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌D",
+   "Skill": "心击",
+   "Targets": [
+    "舍甲"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌D",
+   "BelowMark": true
+  },
+  {
+   "Check": "Status",
+   "Who": "友丙",
+   "Tag": "援护",
+   "From": "舍甲",
+   "Turns": 3
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌D",
+   "Skill": "Skill.200108",
+   "AttackTarget": "友丙",
+   "AsPursuit": true
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "友丙",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Check": "Divinity",
+   "Who": "舍甲",
+   "BelowMark": true
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "千甲",
+   "Target": "敌G"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "千刃红莲阵"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "千甲",
+   "Tag": "Dealt",
+   "Filter": "攻击",
+   "Magnitude": 0.2,
+   "Turns": 1
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌G",
+   "BelowMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "九甲",
+   "Target": "敌F"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "敌D",
+   "Current": "敌D"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌D",
+   "Target": "友丙"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "舍甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "九甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "威压断念"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "九甲",
+   "Tag": "Dealt",
+   "From": "九甲",
+   "Filter": "全部",
+   "Magnitude": 0.025,
+   "Stacks": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌B",
+   "Target": "勤甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "勤甲",
+   "Target": "敌B"
+  },
+  {
+   "Check": "Status",
+   "Who": "勤甲",
+   "Tag": "Taken",
+   "Filter": "普攻",
+   "Stacks": 3
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌B",
+   "Target": "勤甲"
+  },
+  {
+   "Do": "Attack",
+   "Who": "勤甲",
+   "Target": "敌B"
+  },
+  {
+   "Check": "Status",
+   "Who": "勤甲",
+   "Tag": "Taken",
+   "Filter": "普攻",
+   "Stacks": 3
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

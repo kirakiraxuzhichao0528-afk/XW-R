@@ -70,6 +70,9 @@ namespace XWSkillSlots
 	/** 每回合：所有人不再合规的一律卸下。@return 卸下了几个 */
 	XWCORE_API int32 TickValidate(FXWWorld& World);
 
+	/** 刷新这个人「哪几格神赐术式兵种不符」（`FPerson::SkillWeaponOff`；ER-6-11g c5c）：换装备、换槽、晋升、每回合都刷 */
+	XWCORE_API void RefreshWeaponFlags(FXWWorld& World, FPersonHandle Person);
+
 	/** 主手武器的兵种合不合这条术式（「全」谁都行；空手只合「全」） */
 	XWCORE_API bool WeaponFits(const FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill);
 

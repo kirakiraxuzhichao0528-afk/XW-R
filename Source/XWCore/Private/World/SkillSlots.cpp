@@ -114,6 +114,7 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 
 		const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
 		if (Result == ESkillSlotResult::Ok) { continue; }
+		if (World.bDebugKeepSkillSlots && Result == ESkillSlotResult::SlotClosed) { continue; }   // 场景写死的槽：关着的槽也不卸（测试用，c5c）
 
 		Person->SkillSlots[Slot] = NAME_None;
 		++Removed;
@@ -140,8 +141,29 @@ float GetProjection(const FXWWorld& World, FPersonHandle PersonHandle, FName Ski
 	return World.SkillSlotParams.GodSkillProjection[FMath::Clamp(Index, 0, Count - 1)];
 }
 
+void RefreshWeaponFlags(FXWWorld& World, FPersonHandle Handle)
+{
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return; }
+	uint8 Mask = 0;
+	for (int32 I = 0; I < FPerson::SkillSlotCount && I < 8; ++I)
+	{
+		const FName Skill = Person->SkillSlots[I];
+		if (Skill.IsNone() || XWSignatureSkills::GetGodSkillPathway(Skill).IsNone() || World.bDebugIgnoreSkillWeapon) { continue; }
+		const FNeutralSkillDef* Def = XWSignatureSkills::FindGodSkill(Skill);
+		if (Def && !WeaponFits(World, Handle, *Def)) { Mask |= (uint8)(1 << I); }
+	}
+	Person->SkillWeaponOff = Mask;
+}
+
 int32 TickValidate(FXWWorld& World)
 {
+	{
+		// 每回合刷一次兵种不符（c5c）：场景里槽是写死的，这一步照样跑
+		TArray<FPersonHandle> All;
+		World.GetEntities().ForEachPerson([&All](FPersonHandle H, const FPerson& P) { if (!P.SkillSlots[0].IsNone()) { All.Add(H); } });
+		for (FPersonHandle H : All) { RefreshWeaponFlags(World, H); }
+	}
 	if (World.bDebugKeepSkillSlots) { return 0; }   // 场景测试写死的槽不卸（游戏里永远是 false）
 
 	TArray<FPersonHandle> Handles;
