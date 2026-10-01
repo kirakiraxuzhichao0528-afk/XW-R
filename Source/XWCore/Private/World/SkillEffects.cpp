@@ -72,7 +72,8 @@ namespace
 	bool ParseOp(const FJsonObject& O, const FString& Where, FEffectOp& Op, TArray<FString>& OutErrors, bool bAllowTrigger)
 	{
 		static const TSet<FString> Known = { TEXT("动作"), TEXT("目标"), TEXT("数值"), TEXT("回合"), TEXT("状态"), TEXT("属性"), TEXT("距离"),
-			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后") };
+			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
+			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -130,6 +131,49 @@ namespace
 			if (!XWData::FindEnumByName(Text, &GetBattleEventName, Event)) { OutErrors.Add(FString::Printf(TEXT("%s 监听「%s」认不出（如「普攻完成」「伤害之后」）"), *Where, *Text)); }
 			else { Op.ListenEvent = (uint8)Event; }
 		}
+		// ER-6-11g c2：几率 / 条件（占指令的两个条件位）、每跳几率
+		auto FreeCond = [&Op]() -> FOpCondition* { return !Op.Cond[0].IsSet() ? &Op.Cond[0] : !Op.Cond[1].IsSet() ? &Op.Cond[1] : nullptr; };
+		if (O.TryGetNumberField(TEXT("几率"), Number))
+		{
+			FOpCondition* C = FreeCond();
+			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			else { C->Kind = EOpCondition::Chance; C->Value = (float)Number; }
+		}
+		const TSharedPtr<FJsonObject>* CondObj = nullptr;
+		if (O.TryGetObjectField(TEXT("条件"), CondObj))
+		{
+			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态
+			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反") };
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
+			{
+				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
+			}
+			FOpCondition* C = FreeCond();
+			FString StatusName;
+			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			else if (!(*CondObj)->TryGetStringField(TEXT("状态"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」")); }
+			else
+			{
+				C->Kind = EOpCondition::TargetHasStatus;
+				C->Tag = FName(*StatusName);
+				(*CondObj)->TryGetBoolField(TEXT("本术式"), C->bSameSkill);
+				(*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate);
+			}
+		}
+		if (O.TryGetNumberField(TEXT("每跳几率"), Number)) { Op.TickChance = (float)Number; }
+		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后") })
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
+			if (!O.TryGetArrayField(Key, Then)) { continue; }
+			if (!bAllowTrigger) { OutErrors.Add(FString::Printf(TEXT("%s 子指令里不能再写%s"), *Where, Key)); continue; }
+			for (int32 I = 0; I < Then->Num(); ++I)
+			{
+				FEffectOp Sub;
+				ParseOp(*(*Then)[I]->AsObject(), FString::Printf(TEXT("%s %s第 %d 条"), *Where, Key, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
+				Op.SubOps.Add(MoveTemp(Sub));
+			}
+		}
+
 		const TArray<TSharedPtr<FJsonValue>>* Subs = nullptr;
 		if (O.TryGetArrayField(TEXT("触发后"), Subs))
 		{
@@ -296,6 +340,11 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 		default:
 			break;
 		}
+		for (FOpCondition& Cond : Op.Cond)   // 概率也 × ratio（规格 05「三档投射」）
+		{
+			if (Cond.Kind == EOpCondition::Chance) { Cond.Value *= Ratio; }
+		}
+		Op.TickChance *= Ratio;
 		if (Op.SubOps.Num() > 0) { ScaleOps(Op.SubOps, Ratio); }
 	}
 }

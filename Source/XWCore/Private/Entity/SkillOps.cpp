@@ -130,12 +130,37 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			return false;
 		}
 
-		// --- ⭐⭐ ① 只有 `AddTrigger` 能带 `SubOps` ---
-		if (Op.Verb != EEffectVerb::AddTrigger && Op.SubOps.Num() > 0)
+		// --- ⭐⭐ ① 能带 `SubOps` 的：挂触发器（触发后）、施加状态（持续伤害每跳之后）、
+		//         造成伤害 / 引爆 / 恢复（成功之后）—— ER-6-11g c2 放宽；子指令不能再带子指令 ---
+		if (Op.SubOps.Num() > 0 && Op.Verb != EEffectVerb::AddTrigger)
 		{
-			OutWhy = FString::Printf(
-				TEXT("第 %d 条（%s）带了 SubOps —— ⚠️ 只有「挂触发器」能带"),
-				Index, GetEffectVerbName(Op.Verb));
+			const bool bAllowed = Op.Verb == EEffectVerb::ApplyStatus || Op.Verb == EEffectVerb::Damage
+				|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal;
+			if (!bAllowed)
+			{
+				OutWhy = FString::Printf(
+					TEXT("第 %d 条（%s）带了 SubOps —— ⚠️ 只有挂触发器、施加状态、造成伤害、引爆、恢复能带"),
+					Index, GetEffectVerbName(Op.Verb));
+				return false;
+			}
+			for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
+			{
+				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger || Op.SubOps[Sub].SubOps.Num() > 0)
+				{
+					OutWhy = FString::Printf(TEXT("第 %d 条的第 %d 条子指令又带了子指令或触发器 —— ⚠️ 不允许嵌套"), Index, Sub);
+					return false;
+				}
+			}
+			FString SubWhy;
+			if (!ValidateEffectOps(Op.SubOps, SubWhy))
+			{
+				OutWhy = FString::Printf(TEXT("第 %d 条的子指令：%s"), Index, *SubWhy);
+				return false;
+			}
+		}
+		if (Op.TickChance < 0.0f || Op.TickChance > 1.0f)
+		{
+			OutWhy = FString::Printf(TEXT("第 %d 条的每跳几率是 %.2f —— ⚠️ 必须在 [0, 1]"), Index, Op.TickChance);
 			return false;
 		}
 

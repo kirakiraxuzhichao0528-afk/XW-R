@@ -200,8 +200,8 @@ namespace
 		switch (C.Kind)
 		{
 		case EOpCondition::Chance:
-			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果
-			bPass = Ctx.World->GetSimulationStream().GetFraction() < C.Value;
+			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果（场景可固定：`DebugOpRoll`）
+			bPass = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : Ctx.World->GetSimulationStream().GetFraction()) < C.Value;
 			break;
 
 		case EOpCondition::RoundAtLeast:
@@ -213,7 +213,18 @@ namespace
 			break;
 
 		case EOpCondition::TargetHasStatus:
-			bPass = Ctx.Effects->HasStatus(Target, C.Tag);
+			if (C.bSameSkill)
+			{
+				// 只认同一施法者用同一条术式挂上的（「本术式的燃烧」；ER-6-11g c2）
+				for (const FEffectInstance& E : Ctx.Effects->GetAll())
+				{
+					if (E.Owner == Target && E.Tags.Contains(C.Tag) && E.Source == Ctx.Caster && E.SourceSkill == Ctx.SkillId) { bPass = true; break; }
+				}
+			}
+			else
+			{
+				bPass = Ctx.Effects->HasStatus(Target, C.Tag);
+			}
 			break;
 
 		case EOpCondition::SelfHasStatus:
@@ -364,6 +375,7 @@ namespace
 	{
 		FEffectInstance E;
 		E.Source = Ctx.Caster;
+		E.SourceSkill = Ctx.SkillId;   // ER-6-11g c2
 		E.Owner = Owner;
 		E.Category = Category;
 		E.Magnitude = Magnitude;
@@ -548,6 +560,27 @@ namespace
 			E.Layer = Op.Layer;
 			E.Filter = Op.Filter;
 
+			// --- 持续伤害（ER-6-11g c2）：一个人身上同一种只留一份 ---
+			//   同一施加者再挂：替换；不同施加者：比换算后的每跳伤害，新的更高才覆盖，否则不生效
+			bool bStrategyDot = false;
+			if (XWStatusTable::IsDamageOverTime(Tag, &bStrategyDot))
+			{
+				E.Probability = Op.TickChance;
+				E.SubOps = Op.SubOps;   // 每跳之后
+				for (const FEffectInstance& Old : Ctx.Effects->GetAll())
+				{
+					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
+					if (Old.Source != Ctx.Caster && World.GetEntities().FindPerson(Old.Source))
+					{
+						const float OldHit = XWCombat::PreviewHit(World, Old.Source, Target, Old.Magnitude, bStrategyDot);
+						const float NewHit = XWCombat::PreviewHit(World, Ctx.Caster, Target, Value, bStrategyDot);
+						if (NewHit <= OldHit) { ++Report.ConditionFailed; return; }
+					}
+					break;
+				}
+				Ctx.Effects->Remove([Target, Tag](const FEffectInstance& Old) { return Old.Owner == Target && Old.Tags.Contains(Tag); });
+			}
+
 			// ⭐ 「停滞」：自身施加的控制效果持续 +1 回合（R29 接上了）
 			if (E.RemainingRounds > 0
 				&& XWStatusTable::Find(Tag)
@@ -690,20 +723,17 @@ namespace
 		{
 			// ⭐ 「立即引爆剩余燃烧」= 把那条持续伤害**没烧完的部分**一次打完，
 			//    ⚠️ 然后移除它（⭐ 退出原因该记 `UsesExhausted`，🔗 H-69）。
-			const float Remaining = Ctx.Effects->DetonateRemaining(Target, Op.Tag);
+			// ER-6-11g c2：术式发动时只引爆本术式的那份；伤害走正常结算（策略类按智力、城墙、增减伤、交战都算）
+			if (!World.GetEntities().FindPerson(Target) || !World.GetEntities().FindPerson(Ctx.Caster)) { ++Report.NoTarget; return; }
+			const float Remaining = Ctx.SkillId.IsNone()
+				? Ctx.Effects->DetonateRemaining(Target, Op.Tag)
+				: Ctx.Effects->DetonateRemaining(Target, Op.Tag, Ctx.Caster, Ctx.SkillId);
 			if (Remaining <= 0.0f) { ++Report.ConditionFailed; return; }
 
-			FPerson* Foe = World.GetEntities().FindPerson(Target);
-			FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
-			if (!Foe || !Me) { ++Report.NoTarget; return; }
-
-			const FCombatStats Mine = XWCombat::GetStatsFor(*Me, *Ctx.Params);
-			const FCombatStats Theirs = XWCombat::GetStatsFor(*Foe, *Ctx.Params);
-			const float Roll = XWCombat::RollBaseDamage(World);
-			const float Damage = XWCombat::ComputeAttackDamage(
-				Mine, Theirs, *Ctx.Params, Roll, Remaining);
-
-			XWCombat::ApplyDamage(*Foe, Damage, *Ctx.Params);
+			bool bStrategyDot = false;
+			XWStatusTable::IsDamageOverTime(Op.Tag, &bStrategyDot);
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;
@@ -783,7 +813,18 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 					++Report.ConditionFailed;
 					continue;
 				}
+				const int32 Before = Report.Executed;
 				RunOnTarget(Op, Ctx, T, Scaling, Report);
+
+				// 成功之后（ER-6-11g c2）：造成伤害 / 引爆 / 恢复对这个人生效了，接着跑子指令；「被伤害者」「相邻」从他算起
+				if (Report.Executed > Before && Op.SubOps.Num() > 0
+					&& (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal))
+				{
+					FEffectContext Sub = Ctx;
+					Sub.TriggerSource = Ctx.Caster;
+					Sub.TriggerTarget = T;
+					Report.Add(Run(Op.SubOps, Sub, Scaling));
+				}
 			}
 		}
 	}

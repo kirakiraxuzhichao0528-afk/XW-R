@@ -138,6 +138,12 @@ struct FStatusDef
 
 namespace XWStatusTable
 {
+	/**
+	 * 是不是会按回合跳伤害的持续伤害（ER-6-11g c2）：动摇按攻击（力量对耐力），恐慌 / 燃烧 / 妖术（诅咒）按策略（智力对智力）。
+	 * 一个人身上同一种只留一份：同一施加者再挂就替换；不同施加者比换算后的每跳伤害，新的更高才覆盖。
+	 */
+	XWCORE_API bool IsDamageOverTime(FName Tag, bool* bOutStrategy = nullptr);
+
 	/** ⭐ 全表 */
 	XWCORE_API const TArray<FStatusDef>& GetAll();
 

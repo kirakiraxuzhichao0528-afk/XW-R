@@ -475,6 +475,7 @@ namespace XWScenario
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
 		if (Json.TryGetNumberField(TEXT("PassiveRoll"), Roll)) { Run.World.DebugPassiveRoll = (float)Roll; }   // 被动传播那一掷固定（ER-6-11e c）
 		if (Json.TryGetNumberField(TEXT("TreasureRoll"), Roll)) { Run.World.DebugTreasureRoll = (float)Roll; }   // 挖宝那两掷固定（ER-6-11g pre-2）
+		if (Json.TryGetNumberField(TEXT("OpRoll"), Roll)) { Run.World.DebugOpRoll = (float)Roll; }   // 指令几率与每跳几率那一掷固定（ER-6-11g c2）
 
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
@@ -749,6 +750,10 @@ namespace XWScenario
 		{
 			XWSkillSlots::ValidatePerson(Run.World, Run.Get(Who));   // 跑一次槽的合规检查（ER-6-11g c1；场景平时不卸）
 		}
+		else if (Do == TEXT("OpRoll"))
+		{
+			Run.World.DebugOpRoll = (float)S.GetNumberField(TEXT("Value"));   // 指令几率与每跳几率那一掷（ER-6-11g c2）
+		}
 		else if (Do == TEXT("PromotionRoll"))
 		{
 			Run.World.DebugPromotionRoll = (float)S.GetNumberField(TEXT("Value"));   // 完美晋升那一掷（ER-6-11g b）
@@ -944,6 +949,7 @@ namespace XWScenario
 				Run.Marks.Add(TEXT("#人布道") + Pp.Key, XWMissionary::GetPreach(Run.World, Pp.Value));
 				Run.Marks.Add(TEXT("#人守信") + Pp.Key, XWMissionary::GetKeep(Run.World, Pp.Value));
 				Run.Marks.Add(TEXT("#人传教回合") + Pp.Key, (float)XWMissionary::GetMissionTurns(Run.World, Pp.Value));
+				if (const FPerson* PP = Run.World.GetEntities().FindPerson(Pp.Value)) { Run.Marks.Add(TEXT("#人神性") + Pp.Key, PP->GetHeldDivinity()); }
 			}
 			// 顺带记下各文明国库（d4-d：Treasury 检查用）
 			for (int32 C = 0; C < Run.CivList.Num(); ++C)
@@ -1024,10 +1030,12 @@ namespace XWScenario
 		{
 			// 身上有没有带这个标签（状态名，或修改属性时的属性名）的效果；Turns = 剩余回合
 			const FName Tag(*S.GetStringField(TEXT("Tag")));
+			FString From;   // 可选：只认这个人挂的（ER-6-11g c2）
+			S.TryGetStringField(TEXT("From"), From);
 			const FEffectInstance* Found = nullptr;
 			for (const FEffectInstance& E : Run.World.Effects.GetAll())
 			{
-				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag)) { Found = &E; break; }
+				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag) && (From.IsEmpty() || E.Source == Run.Get(From))) { Found = &E; break; }
 			}
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
@@ -1305,7 +1313,8 @@ namespace XWScenario
 			const float* Marked = Run.Marks.Find(TEXT("#人") + Stat + Who);
 			const FPersonHandle H = Run.Get(Who);
 			if (!Marked || !H.IsSet()) { Run.Fail(Index, TEXT("PersonStat 写错了或没 Mark：") + Stat); return; }
-			const float Now = Stat == TEXT("布道") ? XWMissionary::GetPreach(Run.World, H) : Stat == TEXT("守信") ? XWMissionary::GetKeep(Run.World, H) : (float)XWMissionary::GetMissionTurns(Run.World, H);
+			const float Now = Stat == TEXT("布道") ? XWMissionary::GetPreach(Run.World, H) : Stat == TEXT("守信") ? XWMissionary::GetKeep(Run.World, H)
+				: Stat == TEXT("神性") ? Run.World.GetEntities().FindPerson(H)->GetHeldDivinity() : (float)XWMissionary::GetMissionTurns(Run.World, H);
 			if (Check == TEXT("PersonStatGain"))
 			{
 				const float Want = (float)S.GetNumberField(TEXT("Gain"));

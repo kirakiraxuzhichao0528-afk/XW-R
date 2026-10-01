@@ -1,0 +1,633 @@
+{
+ "Name": "g-c2-1 持续伤害：焚天业火·归墟（第一次挂燃烧 75%，第二次引爆并给他和相邻的敌人挂 135% 1 回合）；奇计迭火（准备、几率 25% 掷 0.2 过、燃烧 38% 每跳几率 25% 掷 0.3 不跳）；天罚咒蚀（准备、距离内都挂妖术 90%、每跳施加者捞回）；逆毒慑心（恐慌 41.5% + 缴械）；不同施加者低的盖不掉、高的盖得掉；燃烧 / 恐慌 / 妖术按回合掉；守恒（数值都是初阶投射 50%）",
+ "Civs": 3,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "CivGods": {
+  "0": "Path.Ember",
+  "1": "Path.Scale",
+  "2": "Path.Slumber"
+ },
+ "Cities": [
+  {
+   "Name": "余城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "鳞城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "余甲",
+   "Civ": 0,
+   "InCity": "余城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Skills": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Id": "余乙",
+   "Civ": 0,
+   "InCity": "余城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Skills": [
+    "奇计迭火"
+   ]
+  },
+  {
+   "Id": "余丙",
+   "Civ": 0,
+   "InCity": "余城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 30,
+    "敏捷": 30
+   },
+   "Skills": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Id": "余丁",
+   "Civ": 0,
+   "InCity": "余城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Skills": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Id": "余戊",
+   "Civ": 0,
+   "InCity": "余城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 60,
+    "敏捷": 20
+   },
+   "Skills": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Id": "鳞甲",
+   "Civ": 1,
+   "InCity": "鳞城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Skills": [
+    "天罚咒蚀"
+   ]
+  },
+  {
+   "Id": "鳞乙",
+   "Civ": 1,
+   "InCity": "鳞城",
+   "Rank": "初阶非凡者",
+   "Divinity": 200,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Skills": [
+    "逆毒慑心"
+   ]
+  },
+  {
+   "Id": "敌甲",
+   "Civ": 2,
+   "Tile": [
+    11,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌乙",
+   "Civ": 2,
+   "Tile": [
+    12,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌丙",
+   "Civ": 2,
+   "Tile": [
+    26,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌丁",
+   "Civ": 2,
+   "Tile": [
+    41,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌戊",
+   "Civ": 2,
+   "Tile": [
+    43,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌己",
+   "Civ": 2,
+   "Tile": [
+    11,
+    20
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  },
+  {
+   "Id": "敌庚",
+   "Civ": 2,
+   "Tile": [
+    31,
+    20
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Wear",
+   "Who": "余甲",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "余甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "余甲",
+   "Tile": [
+    10,
+    12
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "余乙",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "余乙",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "余乙",
+   "Tile": [
+    25,
+    12
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "余丙",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "余丙",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "余丙",
+   "Tile": [
+    30,
+    20
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "余丁",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "余丁",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "余丁",
+   "Tile": [
+    32,
+    20
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "余戊",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "余戊",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "余戊",
+   "Tile": [
+    31,
+    19
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "鳞甲",
+   "Equipment": "Dagger"
+  },
+  {
+   "Do": "Leave",
+   "Who": "鳞甲",
+   "Tile": [
+    21,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "鳞甲",
+   "Tile": [
+    40,
+    12
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "鳞乙",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "鳞乙",
+   "Tile": [
+    21,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "鳞乙",
+   "Tile": [
+    10,
+    20
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "Target": "敌甲"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌甲",
+   "Tag": "燃烧",
+   "From": "余甲",
+   "Magnitude": 0.75,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌乙",
+   "Tag": "燃烧",
+   "Is": false
+  },
+  {
+   "Do": "Attack",
+   "Who": "余乙",
+   "Target": "敌丙"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "奇计迭火"
+   ]
+  },
+  {
+   "Do": "Hurt",
+   "Who": "鳞甲",
+   "Amount": 40
+  },
+  {
+   "Do": "Attack",
+   "Who": "鳞甲",
+   "Target": "敌丁"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "天罚咒蚀"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "鳞乙",
+   "Target": "敌己"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌己",
+   "Tag": "恐慌",
+   "Magnitude": 0.415,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌己",
+   "Tag": "怯战",
+   "Turns": 2
+  },
+  {
+   "Do": "Attack",
+   "Who": "余丙",
+   "Target": "敌庚"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌庚",
+   "Tag": "燃烧",
+   "From": "余丙"
+  },
+  {
+   "Do": "Attack",
+   "Who": "余丁",
+   "Target": "敌庚"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌庚",
+   "Tag": "燃烧",
+   "From": "余丙"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌庚",
+   "Tag": "燃烧",
+   "From": "余丁",
+   "Is": false
+  },
+  {
+   "Do": "Attack",
+   "Who": "余戊",
+   "Target": "敌庚"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌庚",
+   "Tag": "燃烧",
+   "From": "余戊"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌庚",
+   "Tag": "燃烧",
+   "From": "余丙",
+   "Is": false
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌甲",
+   "BelowMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌己",
+   "BelowMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "Target": "敌甲"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "焚天业火·归墟"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌甲",
+   "Tag": "燃烧",
+   "From": "余甲",
+   "Magnitude": 1.35,
+   "Turns": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "敌乙",
+   "Tag": "燃烧",
+   "From": "余甲",
+   "Magnitude": 1.35,
+   "Turns": 1
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Attack",
+   "Who": "余乙",
+   "Target": "敌丙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "奇计迭火"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌丙",
+   "Tag": "燃烧",
+   "Magnitude": 0.38,
+   "Turns": 2
+  },
+  {
+   "Do": "Attack",
+   "Who": "鳞甲",
+   "Target": "敌丁"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "天罚咒蚀"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌丁",
+   "Tag": "妖术",
+   "Magnitude": 0.9,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌戊",
+   "Tag": "妖术",
+   "Magnitude": 0.9,
+   "Turns": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.3
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "敌丙",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌丁",
+   "BelowMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "鳞甲",
+   "AboveMark": true
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

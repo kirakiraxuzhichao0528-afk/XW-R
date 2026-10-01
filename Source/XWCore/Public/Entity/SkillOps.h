@@ -274,11 +274,14 @@ struct FOpCondition
 	/** ⭐ 取反（缺口 ⑤：余烬主技能的「若目标**未**处于燃烧」） */
 	bool bNegate = false;
 
+	/** 只认同一个施法者用同一条术式挂上的那份（「本术式的燃烧」；ER-6-11g c2） */
+	bool bSameSkill = false;
+
 	bool IsSet() const { return Kind != EOpCondition::None; }
 
 	friend FArchive& operator<<(FArchive& Ar, FOpCondition& C)
 	{
-		Ar << C.Kind << C.Value << C.Tag << C.bNegate;
+		Ar << C.Kind << C.Value << C.Tag << C.bNegate << C.bSameSkill;   // bSameSkill：ER-6-11g c2 —— 49 → 50
 		return Ar;
 	}
 };
@@ -581,6 +584,12 @@ struct FEffectOp
 	/** ⚠️ 触发器里跑的指令。⭐⭐ **它里面不许再有 `AddTrigger`** */
 	TArray<FEffectOp> SubOps;
 
+	/**
+	 * 持续伤害每次跳之前先掷的几率（ER-6-11g c2，`每跳几率`）；1 = 必跳。施加状态时抄进实例的 `Probability`。
+	 * ⚠️ `SubOps` 在不同动作上意思不同：挂触发器 = 触发后；施加持续伤害 = 每跳之后；造成伤害 / 引爆 / 恢复 = 对这个目标成功之后。
+	 */
+	float TickChance = 1.0f;
+
 	bool IsValid() const { return Verb != EEffectVerb::None; }
 
 	/** 存档（ER-6-11d d2-c：术式挂在人身上的状态跨世界回合保留，触发器里带着指令） */
@@ -589,7 +598,8 @@ struct FEffectOp
 		Ar << O.Verb << O.Target << O.Cond[0] << O.Cond[1] << O.Source << O.Magnitude
 		   << O.Growth << O.GrowthTarget << O.GrowthStep << O.GrowthEvery << O.GrowthRatioStep
 		   << O.MaxStacks << O.Count << O.Tag << O.SourceSkillName << O.StackGroup << O.Layer << O.Filter
-		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps;
+		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps
+		   << O.TickChance;   // ER-6-11g c2 —— 49 → 50
 		return Ar;
 	}
 };

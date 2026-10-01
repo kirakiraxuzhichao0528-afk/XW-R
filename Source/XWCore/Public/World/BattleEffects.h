@@ -637,7 +637,7 @@ public:
 	 *    ⭐ 不是伤害值 —— 伤害值要过一遍伤害公式。
 	 * ⏳ 退出原因该记 `EExpireReason::UsesExhausted`（🔗 H-69 那条路还没通）。
 	 */
-	float DetonateRemaining(FPersonHandle Person, FName Tag);
+	float DetonateRemaining(FPersonHandle Person, FName Tag, FPersonHandle OnlySource = FPersonHandle(), FName OnlySkill = NAME_None);
 
 	int32 Num() const { return Effects.Num(); }
 	void Reset() { Effects.Reset(); NextId = 0; }

@@ -20,6 +20,14 @@ const TCHAR* GetStatusKindName(EStatusKind Kind)
 namespace XWStatusTable
 {
 
+bool IsDamageOverTime(FName Tag, bool* bOutStrategy)
+{
+	static const FName Waver(TEXT("动摇")), Panic(TEXT("恐慌")), Burn(TEXT("燃烧")), Curse(TEXT("妖术"));
+	const bool bStrategy = Tag == Panic || Tag == Burn || Tag == Curse;
+	if (bOutStrategy) { *bOutStrategy = bStrategy; }
+	return bStrategy || Tag == Waver;
+}
+
 namespace
 {
 	FStatusDef Make(const TCHAR* Id, EStatusKind Kind, const TCHAR* Behavior,

@@ -232,7 +232,13 @@ int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
 	return FMath::Max(1, XWEquip::GetWeaponRange(World, Person) + World.Effects.GetRangeBonus(Person, TEXT("AttackRange")));
 }
 
-float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy)
+float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy)
+{
+	const FCombatParams& P = World.CombatParams;
+	return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f);
+}
+
+float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll)
 {
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
@@ -265,7 +271,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	}
 	const FCombatStats Mine = GetStatsFor(CA, Params);
 	const FCombatStats Theirs = GetStatsFor(CB, Params);
-	float Damage = ComputeAttackDamage(Mine, Theirs, Params, RollBaseDamage(World), Rate);
+	float Damage = ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind)
@@ -302,7 +308,9 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		TArray<FEffectOp> Ops;
 		XWSkillEffects::GetBattleEntryOps(Id, Ops);
 		if (Ops.Num() == 0) { continue; }
-		XWEffectExec::Run(Ops, MakeContext(World, Person));
+		FEffectContext EntryCtx = MakeContext(World, Person);
+		EntryCtx.SkillId = Id;
+		XWEffectExec::Run(Ops, EntryCtx);
 	}
 }
 
@@ -447,6 +455,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		FEffectContext Ctx = MakeContext(World, ActorHandle);
 		Ctx.ChosenTargets = Chosen;
 		Ctx.AttackTarget = Target;
+		Ctx.SkillId = S.Skill->Id;
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), Ctx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
@@ -510,6 +519,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill) * S.Ratio)) { continue; }
 			FEffectContext PCtx = MakeContext(World, ActorHandle);
 			PCtx.AttackTarget = Victim;
+			PCtx.SkillId = S.Skill->Id;
 			const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
 			Report.Fired.Add(S.Skill->Id);
 			LogFired(World, ActorHandle, *S.Skill, R);
@@ -542,18 +552,34 @@ void TickPeriodic(FXWWorld& World)
 	TArray<FEffectInstance> Ticking;
 	for (const FEffectInstance& E : World.Effects.GetAll())
 	{
-		if (E.Tags.Contains(TagWaver) || E.Tags.Contains(TagRest)) { Ticking.Add(E); }
+		const bool bDot = E.Tags.Num() > 0 && XWStatusTable::IsDamageOverTime(E.Tags[0]);
+		if (bDot || E.Tags.Contains(TagRest)) { Ticking.Add(E); }
 	}
 	for (const FEffectInstance& E : Ticking)
 	{
 		if (!Standing(World, E.Owner)) { continue; }
-		if (E.Tags.Contains(TagWaver))
+		bool bStrategy = false;
+		if (E.Tags.Num() > 0 && XWStatusTable::IsDamageOverTime(E.Tags[0], &bStrategy))
 		{
-			// 动摇：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害
+			// 持续伤害（动摇按攻击，恐慌 / 燃烧 / 妖术按策略；ER-6-11g c2）：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害
 			if (!World.GetEntities().FindPerson(E.Source)) { continue; }
-			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, false);
+			if (E.Probability < 1.0f)   // 每跳几率（奇计迭火）
+			{
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				if (Roll >= E.Probability) { continue; }
+			}
+			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy);
 			ApplyHit(World, E.Source, E.Owner, Damage);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」动摇，掉 %.1f 神性"), *World.GetEntities().FindPerson(E.Owner)->Name, Damage);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」%s，掉 %.1f 神性"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
+			if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
+			{
+				FEffectContext Ctx = MakeContext(World, E.Source);
+				Ctx.SkillId = E.SourceSkill;
+				Ctx.TriggerSource = E.Source;
+				Ctx.TriggerTarget = E.Owner;
+				Ctx.TriggerDamage = Damage;
+				XWEffectExec::Run(E.SubOps, Ctx);
+			}
 		}
 		else
 		{

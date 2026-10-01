@@ -149,6 +149,9 @@ struct FEffectContext
 	/** ⭐ 当前触发器**已经触发过几次**（`CumulativeCount` 读它） */
 	int32 TriggerFireCount = 0;
 
+	/** 正在发动的是哪条术式（ER-6-11g c2）：挂上的效果记成它的来源；「本术式的燃烧」按它认 */
+	FName SkillId;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

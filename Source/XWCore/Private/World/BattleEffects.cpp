@@ -558,7 +558,7 @@ int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person) const
 	return Bonus;
 }
 
-float FBattleEffects::DetonateRemaining(FPersonHandle Person, FName Tag)
+float FBattleEffects::DetonateRemaining(FPersonHandle Person, FName Tag, FPersonHandle OnlySource, FName OnlySkill)
 {
 	float Total = 0.0f;
 
@@ -567,6 +567,8 @@ float FBattleEffects::DetonateRemaining(FPersonHandle Person, FName Tag)
 		const FEffectInstance& E = Effects[Index];
 		if (E.Owner != Person || E.Category != EEffectCategory::Periodic) { continue; }
 		if (!E.Tags.Contains(Tag)) { continue; }
+		if (OnlySource.IsSet() && E.Source != OnlySource) { continue; }   // 只引爆本术式的那份（ER-6-11g c2）
+		if (!OnlySkill.IsNone() && E.SourceSkill != OnlySkill) { continue; }
 
 		// ⭐ 剩几回合就还剩几份 —— ⚠️ `-1`（持续至战斗结束）当 1 份算，
 		//    否则「引爆一条无限燃烧」会是无穷大。
