@@ -248,6 +248,10 @@ namespace
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
 		V.Field(TEXT("GrottoFailDivinityLoss"), P.GrottoFailDivinityLoss);
 		V.Field(TEXT("FineChance"), P.FineChance);
+		V.Field(TEXT("BarrowWeight"), P.BarrowWeight);
+		V.Field(TEXT("BarrowGuardian"), P.BarrowGuardian);
+		V.Field(TEXT("BarrowFlawlessFromEra"), P.BarrowFlawlessFromEra);
+		V.Field(TEXT("BarrowFlawlessChance"), P.BarrowFlawlessChance);
 	}
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)

@@ -137,6 +137,10 @@ Treasure,SearchRadius,12,藏宝点离挂项目那座城最远几格（远古限�
 Treasure,ExploreTurnsNeeded,2,探查要站满几回合
 Treasure,GrottoFailDivinityLoss,10,浅窟判定没过掉多少神性（全部进伤兵池）
 Treasure,FineChance,20,挖宝拿到之后是优秀的几率（百分数，否则普通；土穴只出普通。判定没过什么都拿不到）
+Treasure,BarrowWeight,0.5,陆地藏宝点开类型时古冢的权重（土穴 / 弃村 / 浅窟各 1；远古收尾盘点 R4 用户定减半）
+Treasure,BarrowGuardian,Monster.BarrowWarden,古冢守墓者的物种 Id（Monsters.csv；只在古冢旁出现，巢穴刷不出）
+Treasure,BarrowFlawlessFromEra,1,古冢从第几个时代起有几率出无暇（0 = 远古；之前只出优秀，用户定远古只出优秀）
+Treasure,BarrowFlawlessChance,20,到了那个时代古冢出无暇的几率（百分数，否则优秀；占位）
 Wonder,MaxDistanceFromCenter,3,市中心几格内能放
 Wonder,BorderTilesOnComplete,2,建成后本城城界多占几格
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）

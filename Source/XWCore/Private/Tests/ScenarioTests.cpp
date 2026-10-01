@@ -649,7 +649,21 @@ namespace XWScenario
 			// 开始探查（ER-6-11g pre-2）：{"Do":"Explore","Who":"甲","Map":"图1"}
 			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
 			const EExploreResult Got = Map ? XWTreasure::StartExplore(Run.World, Run.Get(Who), *Map) : EExploreResult::Num;
-			if (Got != EExploreResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("%s 探查开不了：%s"), *Who, Map ? XWTreasure::GetExploreResultName(Got) : TEXT("没有这张图"))); }
+			// 可写 "Expect"（R4）：Ok / NoPerson / NotAMap / NotYourMap / NotOnSite / AlreadyExploring / GuardianAlive
+			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
+			static_assert(UE_ARRAY_COUNT(Ids) == (int32)EExploreResult::Num, "EExploreResult 名字表要跟枚举一起改");
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString GotId = Got == EExploreResult::Num ? FString(TEXT("没有这张图")) : FString(Ids[(int32)Got]);
+			if (GotId != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 探查想要 %s，实际 %s"), *Who, *Want, *GotId)); }
+		}
+		else if (Do == TEXT("Guardian"))
+		{
+			// 给古冢的守墓者起个场景里的名字（R4）：{"Do":"Guardian","Map":"图1","Id":"守"}
+			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
+			const FTreasureSite* Site = Map ? XWTreasure::FindSiteOfMap(Run.World, *Map) : nullptr;
+			if (!Site || !Site->Guardian.IsSet()) { Run.Fail(Index, TEXT("这处藏宝点没有守墓者")); return; }
+			Run.People.Add(S.GetStringField(TEXT("Id")), Site->Guardian);
 		}
 		else if (Do == TEXT("GiveAppeasement"))
 		{

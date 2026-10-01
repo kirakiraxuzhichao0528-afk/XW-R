@@ -1,4 +1,4 @@
-﻿# 中立怪物（一种一行，数值占位，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」，设计见 附表/中立怪物.md；Tier 档 1~3；Weapon 兵种填 突袭 / 阵战 / 远射；Range 攻击距离（格）；Blood 血 = 神性上限；Skill 战法填 NeutralSkills.csv 的 Id（装进凡人槽 1）；LuxurySet 掉哪一套的奇珍，填 Improvements.csv 的改良 Id；Habitat 出没：林沼（森林 / 雨林 / 沼泽）· 原野（平原 / 草原且附近有马）· 丘陵 · 各处
+﻿# 中立怪物（一种一行，数值占位，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」，设计见 附表/中立怪物.md；Tier 档 1~3；Weapon 兵种填 突袭 / 阵战 / 远射；Range 攻击距离（格）；Blood 血 = 神性上限；Skill 战法填 NeutralSkills.csv 的 Id（装进凡人槽 1）；LuxurySet 掉哪一套的奇珍，填 Improvements.csv 的改良 Id；Habitat 出没：林沼（森林 / 雨林 / 沼泽）· 原野（平原 / 草原且附近有马）· 丘陵 · 各处 · 古冢（只在古冢旁出现，巢穴刷不出）
 Id,Name,Tier,Weapon,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
 Monster.RotWolf,腐鬃狼,1,突袭,1,10,8,5,14,50,Skill.200179,Camp,原野
 Monster.WartToad,瘤背蟾,1,阵战,1,9,12,5,6,60,Skill.200110,LumberMill,林沼
@@ -9,3 +9,4 @@ Monster.BoneOwl,啸骨枭,2,远射,3,12,8,7,14,90,Skill.200199,Mine,各处
 Monster.MossBear,苔甲熊,3,阵战,1,16,16,5,6,160,Skill.200192,Camp,丘陵
 Monster.RootPython,缠根蟒,3,突袭,2,15,13,6,14,140,Skill.200212,LumberMill,林沼
 Monster.BroodMother,巢母,3,远射,2,13,15,8,8,180,Skill.200134,Camp,各处
+Monster.BarrowWarden,守墓者,2,阵战,1,14,14,6,8,120,Skill.200110,Camp,古冢

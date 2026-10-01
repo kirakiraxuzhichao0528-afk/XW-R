@@ -1,0 +1,31 @@
+{
+ "Name": "r4-1 古冢：第一次探查站满 2 回合揭晓 → 旁边刷出守墓者，什么也没拿到、图还在；守墓者活着时探查开不了、过一回合它也不走开；存档读回守墓者还认得；打死后再站满 2 回合必得一件优秀（远古不出无暇），图用掉",
+ "Civs": 1,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲", "Civ": 0, "Tile": [ 10, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 15, "耐力": 30, "智力": 12, "敏捷": 12 } }
+ ],
+ "Steps": [
+  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 10, 10 ], "Kind": "古冢", "Map": "图1" },
+  { "Do": "Explore", "Who": "甲", "Map": "图1" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 0 },
+  { "Do": "Guardian", "Map": "图1", "Id": "守" },
+  { "Check": "Near", "Who": "守", "Of": [ 10, 10 ], "Distance": 1 },
+  { "Do": "Explore", "Who": "甲", "Map": "图1", "Expect": "GuardianAlive" },
+  { "Do": "EndTurn" },
+  { "Check": "Near", "Who": "守", "Of": [ 10, 10 ], "Distance": 1 },
+  { "Do": "SaveLoad" },
+  { "Do": "Explore", "Who": "甲", "Map": "图1", "Expect": "GuardianAlive" },
+  { "Do": "Kill", "Who": "守" },
+  { "Do": "Explore", "Who": "甲", "Map": "图1" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 1, "Tier": "优秀" },
+  { "Check": "Conservation" }
+ ]
+}

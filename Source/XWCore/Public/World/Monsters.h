@@ -21,7 +21,7 @@ class FXWWorld;
  */
 
 /** 出没地形（d4-d 刷巢穴时用） */
-enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Num };   // 林沼 · 原野 · 丘陵 · 各处
+enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Barrow, Num };   // 林沼 · 原野 · 丘陵 · 各处
 
 XWCORE_API const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat);
 

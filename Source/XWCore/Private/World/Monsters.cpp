@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
+#include "World/Treasure.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -27,6 +28,7 @@ const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 	case EMonsterHabitat::Plains:   return TEXT("原野");
 	case EMonsterHabitat::Hills:    return TEXT("丘陵");
 	case EMonsterHabitat::Anywhere: return TEXT("各处");
+	case EMonsterHabitat::Barrow:   return TEXT("古冢");   // 只在古冢旁出现，巢穴刷不出（R4）
 	default:                        return TEXT("未知");
 	}
 }
@@ -493,6 +495,12 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 {
 	const FPerson* Me = World.GetEntities().FindPerson(Self);
 	if (!Me || !Me->IsMonster() || !Me->IsOnMap() || !Me->IsStanding()) { return false; }
+
+	// 古冢的守墓者（R4）：不动、只打射程内（同巢母）
+	for (const FTreasureSite& Site : World.TreasureSites)
+	{
+		if (Site.Guardian == Self) { return TryAttack(World, Self); }
+	}
 
 	// 巢穴里的角色（d4-d）：巢母不动、只打射程内；斥候不打人
 	const int32 NestIndex = FindNestOf(World, Self);

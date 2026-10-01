@@ -27,6 +27,7 @@ enum class ETreasureKind : uint8
 	Village,    // 弃村：力量、敏捷取高判一次 → 过了才拿得到，没过什么都没有
 	Grotto,     // 浅窟：耐力、敏捷各判一次 → 都过才拿得到；没过什么都没有，并掉 10 神性进伤兵池
 	Wreck,      // 沉船（ER-6-11g pre-2）：只在水格；耐力、智力取高判一次 → 过了才拿得到
+	Barrow,     // 古冢（远古收尾盘点 R4）：任意陆地；第一次探查揭晓 → 刷守墓者；守墓者死后再探查必得，不判定
 
 	Num
 };
@@ -46,6 +47,12 @@ struct FTreasureSite
 	FPersonHandle Explorer;
 	int32 ExploreTurns = 0;
 
+	/** 古冢：第一次探查揭晓过了（守墓者已经刷出来） */
+	bool bRevealed = false;
+
+	/** 古冢的守墓者（死了句柄就找不到人） */
+	FPersonHandle Guardian;
+
 	friend FArchive& operator<<(FArchive& Ar, FTreasureSite& Site)
 	{
 		uint8 RawKind = (uint8)Site.Kind;
@@ -55,6 +62,8 @@ struct FTreasureSite
 		Ar << Site.Map;
 		Ar << Site.Explorer;
 		Ar << Site.ExploreTurns;
+		Ar << Site.bRevealed;   // ⭐ 2026-10-02（R4 古冢）—— 58 → 59
+		Ar << Site.Guardian;
 		return Ar;
 	}
 };
@@ -67,6 +76,7 @@ enum class EExploreResult : uint8
 	NotYourMap,      // 图不在这个人所属文明的城里
 	NotOnSite,       // 人没站在藏宝点上
 	AlreadyExploring,
+	GuardianAlive,   // 古冢的守墓者还活着
 
 	Num
 };
@@ -87,6 +97,18 @@ struct FTreasureParams
 
 	/** 拿到之后是优秀的几率（百分数；否则普通。土穴只出普通）（ER-6-11g pre-2，用户定 20，占位） */
 	float FineChance;
+
+	/** 陆地开类型时古冢的权重（其他各 1；用户定 0.5） */
+	float BarrowWeight;
+
+	/** 守墓者的物种 Id（Monsters.csv） */
+	FName BarrowGuardian;
+
+	/** 古冢从第几个时代起有几率出无暇（之前只出优秀；0 = 远古） */
+	int32 BarrowFlawlessFromEra;
+
+	/** 到了那个时代，古冢出无暇的几率（百分数，否则优秀） */
+	float BarrowFlawlessChance;
 };
 
 namespace XWTreasure

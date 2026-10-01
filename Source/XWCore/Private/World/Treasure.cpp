@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Treasure.h"
+#include "World/Monsters.h"
 #include "World/AppeasementKinds.h"
 #include "Entity/CivilizationTypes.h"
 #include "Progress/CivilizationProgress.h"
@@ -22,6 +23,7 @@ const TCHAR* GetTreasureKindName(ETreasureKind Kind)
 	case ETreasureKind::Village: return TEXT("弃村");
 	case ETreasureKind::Grotto:  return TEXT("浅窟");
 	case ETreasureKind::Wreck:   return TEXT("沉船");
+	case ETreasureKind::Barrow:  return TEXT("古冢");
 	default:                     return TEXT("未知藏宝点");
 	}
 }
@@ -49,6 +51,7 @@ const TCHAR* GetExploreResultName(EExploreResult Result)
 	case EExploreResult::NotYourMap:       return TEXT("图不在这个人所属文明的城里");
 	case EExploreResult::NotOnSite:        return TEXT("人没站在藏宝点上");
 	case EExploreResult::AlreadyExploring: return TEXT("已经有别人在探查");
+	case EExploreResult::GuardianAlive:    return TEXT("古冢的守墓者还活着");
 	default:                               return TEXT("未知原因");
 	}
 }
@@ -112,21 +115,48 @@ namespace
 	}
 
 	/** 这一格能出哪几种（土穴任意陆地；弃村要平地的平原 / 草原；浅窟要丘陵），等概率挑一种 */
-	ETreasureKind RollKind(const FTile& Tile, FRandomStream& Stream)
+	ETreasureKind RollKind(const FTile& Tile, FRandomStream& Stream, float BarrowWeight)
 	{
 		if (Tile.IsWater()) { return ETreasureKind::Wreck; }   // 水格只出沉船（ER-6-11g pre-2）
-		TArray<ETreasureKind, TInlineAllocator<3>> Kinds;
-		Kinds.Add(ETreasureKind::Pit);
+		TArray<TPair<ETreasureKind, float>, TInlineAllocator<4>> Kinds;
+		Kinds.Add({ ETreasureKind::Pit, 1.0f });
 		if (Tile.Elevation == EElevationType::Flat
 			&& (Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Grassland))
 		{
-			Kinds.Add(ETreasureKind::Village);
+			Kinds.Add({ ETreasureKind::Village, 1.0f });
 		}
 		if (Tile.Elevation == EElevationType::Hills)
 		{
-			Kinds.Add(ETreasureKind::Grotto);
+			Kinds.Add({ ETreasureKind::Grotto, 1.0f });
 		}
-		return Kinds[Stream.RandRange(0, Kinds.Num() - 1)];
+		if (BarrowWeight > 0.0f) { Kinds.Add({ ETreasureKind::Barrow, BarrowWeight }); }   // 古冢：任意陆地，按权重（R4）
+		float Total = 0.0f;
+		for (const TPair<ETreasureKind, float>& K : Kinds) { Total += K.Value; }
+		float Pick = Stream.FRand() * Total;
+		for (const TPair<ETreasureKind, float>& K : Kinds)
+		{
+			if (Pick < K.Value) { return K.Key; }
+			Pick -= K.Value;
+		}
+		return Kinds.Last().Key;
+	}
+
+	/** 古冢第一次探查满了：在旁边刷守墓者，图和藏宝点都留着（R4） */
+	void RevealBarrow(FXWWorld& World, FTreasureSite& Site)
+	{
+		Site.bRevealed = true;
+		Site.Explorer = FPersonHandle();
+		Site.ExploreTurns = 0;
+		TArray<int32> Neighbors;
+		World.GetGrid().GetNeighbors(Site.Tile, Neighbors);
+		for (int32 N : Neighbors)
+		{
+			if (N == INDEX_NONE || World.GetMap().GetTile(N).IsWater()) { continue; }
+			Site.Guardian = XWMonsters::Spawn(World, World.TreasureParams.BarrowGuardian, N);
+			if (Site.Guardian.IsSet()) { break; }
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的藏宝点揭晓：古冢。%s"), Site.Tile,
+			Site.Guardian.IsSet() ? TEXT("守墓者出现了，打死它再来探查") : TEXT("⚠️ 旁边没地方放守墓者"));
 	}
 
 	/** 掷一次（场景可固定成 `FXWWorld::DebugTreasureRoll`） */
@@ -144,6 +174,11 @@ namespace
 	/** 探查满了：判定、开安抚物、图用掉、藏宝点删掉 */
 	void Resolve(FXWWorld& World, int32 SiteIndex)
 	{
+		if (World.TreasureSites[SiteIndex].Kind == ETreasureKind::Barrow && !World.TreasureSites[SiteIndex].bRevealed)
+		{
+			RevealBarrow(World, World.TreasureSites[SiteIndex]);
+			return;
+		}
 		const FTreasureSite Site = World.TreasureSites[SiteIndex];
 		FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
 		FRandomStream& Stream = World.GetSimulationStream();
@@ -210,7 +245,15 @@ namespace
 
 		// 拿到了：再掷品级（土穴只出普通；其余优秀 FineChance%）
 		EAppeasementTier Tier = EAppeasementTier::Common;
-		if (Site.Kind != ETreasureKind::Pit && Roll(World) < World.TreasureParams.FineChance / 100.0f) { Tier = EAppeasementTier::Fine; }
+		if (Site.Kind == ETreasureKind::Barrow)
+		{
+			// 古冢（R4）：优秀必得；到了 BarrowFlawlessFromEra 那个时代起有几率无暇（远古只出优秀，用户定）
+			const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+			const bool bFlawlessEra = Civ && Civ->Progress.Era >= World.TreasureParams.BarrowFlawlessFromEra;
+			Tier = (bFlawlessEra && Roll(World) < World.TreasureParams.BarrowFlawlessChance / 100.0f) ? EAppeasementTier::Flawless : EAppeasementTier::Fine;
+			Detail = TEXT("守墓者已死，不判定");
+		}
+		else if (Site.Kind != ETreasureKind::Pit && Roll(World) < World.TreasureParams.FineChance / 100.0f) { Tier = EAppeasementTier::Fine; }
 
 		// 开出安抚物：种类看藏宝点的格（ER-6-11g pre-2）；凝固的理性从犹格池里划走（守恒）
 		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Site.Tile));
@@ -246,7 +289,7 @@ FItemHandle CreateMapAt(FXWWorld& World, FCityHandle CityHandle, int32 Tile, ETr
 	if (!Capital.IsSet() || !World.GetGrid().IsValidIndex(Tile)) { return FItemHandle(); }
 	FTreasureSite Site;
 	Site.Tile = Tile;
-	Site.Kind = Kind == ETreasureKind::Num ? RollKind(World.GetMap().GetTile(Tile), World.GetSimulationStream()) : Kind;
+	Site.Kind = Kind == ETreasureKind::Num ? RollKind(World.GetMap().GetTile(Tile), World.GetSimulationStream(), World.TreasureParams.BarrowWeight) : Kind;
 	Site.Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
 	if (!Site.Map.IsSet()) { return FItemHandle(); }
 	World.TreasureSites.Add(Site);
@@ -278,7 +321,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	FRandomStream& Stream = World.GetSimulationStream();
 	FTreasureSite Site;
 	Site.Tile = Candidates[Stream.RandRange(0, Candidates.Num() - 1)];
-	Site.Kind = RollKind(World.GetMap().GetTile(Site.Tile), Stream);
+	Site.Kind = RollKind(World.GetMap().GetTile(Site.Tile), Stream, World.TreasureParams.BarrowWeight);
 	Site.Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
 	if (!Site.Map.IsSet()) { return FItemHandle(); }
 
@@ -317,6 +360,12 @@ EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHa
 
 	FTreasureSite& Site = World.TreasureSites[SiteIndex];
 	if (!Person->IsOnMap() || Person->TileIndex != Site.Tile) { return EExploreResult::NotOnSite; }
+
+	// 古冢揭晓过、守墓者还活着：先打死它（R4）
+	if (Site.Kind == ETreasureKind::Barrow && Site.bRevealed && World.GetEntities().FindPerson(Site.Guardian))
+	{
+		return EExploreResult::GuardianAlive;
+	}
 
 	if (Site.Explorer.IsSet() && Site.Explorer != PersonHandle
 		&& World.GetEntities().FindPerson(Site.Explorer))
