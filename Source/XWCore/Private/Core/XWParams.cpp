@@ -244,6 +244,7 @@ namespace
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
 		V.Field(TEXT("GrottoFailDivinityLoss"), P.GrottoFailDivinityLoss);
+		V.Field(TEXT("FineChance"), P.FineChance);
 	}
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)

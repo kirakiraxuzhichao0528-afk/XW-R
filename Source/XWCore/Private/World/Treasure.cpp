@@ -2,6 +2,8 @@
 
 #include "World/Treasure.h"
 #include "World/AppeasementKinds.h"
+#include "Entity/CivilizationTypes.h"
+#include "Progress/CivilizationProgress.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -19,6 +21,7 @@ const TCHAR* GetTreasureKindName(ETreasureKind Kind)
 	case ETreasureKind::Pit:     return TEXT("土穴");
 	case ETreasureKind::Village: return TEXT("弃村");
 	case ETreasureKind::Grotto:  return TEXT("浅窟");
+	case ETreasureKind::Wreck:   return TEXT("沉船");
 	default:                     return TEXT("未知藏宝点");
 	}
 }
@@ -60,11 +63,22 @@ namespace
 		return Capacity < 0 || XWItems::GetUsedSlots(World, Where) < Capacity;   // -1 = 不限（2026-09-27 起城市库不设上限）
 	}
 
-	/** 城 `SearchRadius` 格内、从市中心走得到的陆地（广度优先，顺序确定）；已有藏宝点的格不算 */
-	void CollectCandidates(const FXWWorld& World, int32 Center, TArray<int32>& Out)
+	/**
+	 * 城 `SearchRadius` 格内、从市中心走得到的格（广度优先，顺序确定）；已有藏宝点的格不算。
+	 * 文明点亮了近海涉水：能涉水的水格也走得过去、也能放（ER-6-11g pre-2）；对不上安抚物种类的格（大洋）不放
+	 */
+	void CollectCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<int32>& Out)
 	{
 		const FHexGrid& Grid = World.GetGrid();
 		const FWorldMap& Map = World.GetMap();
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const int32 Center = City->CenterTile;
+		FMovementCostParams Move = World.MovementParams;
+		if (const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization))
+		{
+			Move.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ->Progress, World.GetTrees());
+		}
 
 		TSet<int32> Taken;
 		for (const FTreasureSite& Site : World.TreasureSites) { Taken.Add(Site.Tile); }
@@ -79,7 +93,7 @@ namespace
 		{
 			const int32 Tile = Queue[Head];
 			const int32 D = Depth[Tile];
-			if (Tile != Center && !Taken.Contains(Tile)) { Out.Add(Tile); }
+			if (Tile != Center && !Taken.Contains(Tile) && !XWAppeasementKinds::FindForTile(Map.GetTile(Tile)).IsNone()) { Out.Add(Tile); }
 			if (D >= World.TreasureParams.SearchRadius) { continue; }
 
 			Neighbors.Reset();
@@ -88,8 +102,9 @@ namespace
 			{
 				if (Next == INDEX_NONE || Depth.Contains(Next)) { continue; }
 				const FTile& T = Map.GetTile(Next);
-				if (T.IsWater() || !XWMovement::IsStandable(Map, Next, World.MovementParams)
-					|| !XWMovement::CanCrossTerrace(Map, Tile, Next, World.MovementParams)) { continue; }
+				const bool bWade = T.IsWater() && XWMovement::IsWadeable(Map, Next, Move);   // 涉水（近海涉水点亮后）
+				if ((T.IsWater() && !bWade) || !XWMovement::IsStandable(Map, Next, Move)
+					|| (!bWade && !XWMovement::CanCrossTerrace(Map, Tile, Next, Move))) { continue; }
 				Depth.Add(Next, D + 1);
 				Queue.Add(Next);
 			}
@@ -99,6 +114,7 @@ namespace
 	/** 这一格能出哪几种（土穴任意陆地；弃村要平地的平原 / 草原；浅窟要丘陵），等概率挑一种 */
 	ETreasureKind RollKind(const FTile& Tile, FRandomStream& Stream)
 	{
+		if (Tile.IsWater()) { return ETreasureKind::Wreck; }   // 水格只出沉船（ER-6-11g pre-2）
 		TArray<ETreasureKind, TInlineAllocator<3>> Kinds;
 		Kinds.Add(ETreasureKind::Pit);
 		if (Tile.Elevation == EElevationType::Flat
@@ -113,19 +129,17 @@ namespace
 		return Kinds[Stream.RandRange(0, Kinds.Num() - 1)];
 	}
 
-	bool Check(float Attribute, FRandomStream& Stream)
+	/** 掷一次（场景可固定成 `FXWWorld::DebugTreasureRoll`） */
+	float Roll(FXWWorld& World)
 	{
-		return Stream.FRand() < GetCheckChance(Attribute);
+		return World.DebugTreasureRoll >= 0.0f ? World.DebugTreasureRoll : World.GetSimulationStream().FRand();
 	}
 
-	/** 开出来的安抚物是哪一种：种类表里等概率挑（品级已由判定定，这里只定种类；按藏宝点的格定在 ER-6-11g pre-2） */
-	FName RollAppeasementSource(FRandomStream& Stream)
+	bool Check(float Attribute, FXWWorld& World)
 	{
-		TArray<FName> Sources;
-		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll()) { Sources.Add(Kind.Id); }
-		if (Sources.Num() == 0) { return FName(TEXT("Appeasement.Generic")); }
-		return Sources[Stream.RandRange(0, Sources.Num() - 1)];
+		return Roll(World) < GetCheckChance(Attribute);
 	}
+
 
 	/** 探查满了：判定、开安抚物、图用掉、藏宝点删掉 */
 	void Resolve(FXWWorld& World, int32 SiteIndex)
@@ -134,7 +148,8 @@ namespace
 		FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
 		FRandomStream& Stream = World.GetSimulationStream();
 
-		EAppeasementTier Tier = EAppeasementTier::Common;
+		(void)Stream;
+		bool bGot = true;   // 先判拿不拿得到（ER-6-11g pre-2：过了才拿得到，没过什么都没有）
 		FString Detail;
 
 		switch (Site.Kind)
@@ -143,27 +158,32 @@ namespace
 		{
 			const float Attr = FMath::Max(Person->GetEffectiveAttribute(EAttribute::Strength),
 				Person->GetEffectiveAttribute(EAttribute::Agility));
-			const bool bPass = Check(Attr, Stream);
-			Tier = bPass ? EAppeasementTier::Fine : EAppeasementTier::Common;
+			bGot = Check(Attr, World);
 			Detail = FString::Printf(TEXT("力量 / 敏捷取高 %.1f，成功率 %.0f%%，%s"),
-				Attr, GetCheckChance(Attr) * 100.0f, bPass ? TEXT("过了") : TEXT("没过"));
+				Attr, GetCheckChance(Attr) * 100.0f, bGot ? TEXT("过了") : TEXT("没过"));
+			break;
+		}
+		case ETreasureKind::Wreck:
+		{
+			const float Attr = FMath::Max(Person->GetEffectiveAttribute(EAttribute::Endurance),
+				Person->GetEffectiveAttribute(EAttribute::Intelligence));
+			bGot = Check(Attr, World);
+			Detail = FString::Printf(TEXT("耐力 / 智力取高 %.1f，成功率 %.0f%%，%s"),
+				Attr, GetCheckChance(Attr) * 100.0f, bGot ? TEXT("过了") : TEXT("没过"));
 			break;
 		}
 		case ETreasureKind::Grotto:
 		{
 			const float End = Person->GetEffectiveAttribute(EAttribute::Endurance);
 			const float Agi = Person->GetEffectiveAttribute(EAttribute::Agility);
-			const bool bEnd = Check(End, Stream);
-			const bool bAgi = Check(Agi, Stream);
+			const bool bEnd = Check(End, World);
+			const bool bAgi = Check(Agi, World);
 			Detail = FString::Printf(TEXT("耐力 %.1f（%.0f%%）%s，敏捷 %.1f（%.0f%%）%s"),
 				End, GetCheckChance(End) * 100.0f, bEnd ? TEXT("过") : TEXT("没过"),
 				Agi, GetCheckChance(Agi) * 100.0f, bAgi ? TEXT("过") : TEXT("没过"));
 
-			if (bEnd && bAgi)
-			{
-				Tier = EAppeasementTier::Fine;
-			}
-			else
+			bGot = bEnd && bAgi;
+			if (!bGot)
 			{
 				// 没过：掉 GrottoFailDivinityLoss 神性，全部进伤兵池（回城能捞回来）
 				const float Lost = FMath::Min(World.TreasureParams.GrottoFailDivinityLoss, FMath::Max(0.0f, Person->GetHeldDivinity()));
@@ -179,8 +199,23 @@ namespace
 			break;
 		}
 
-		// 开出安抚物：凝固的理性从犹格池里划走（守恒）
-		FItemInstance Item = XWAppeasement::MakeAtTier(RollAppeasementSource(Stream), Tier);
+		if (!bGot)
+		{
+			// 没过：什么都没拿到，图用掉、藏宝点删掉（用户定甲）
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」探查完一处%s（%s）：什么都没拿到。"), *Person->Name, GetTreasureKindName(Site.Kind), *Detail);
+			XWItems::Destroy(World, Site.Map);
+			World.TreasureSites.RemoveAt(SiteIndex);
+			return;
+		}
+
+		// 拿到了：再掷品级（土穴只出普通；其余优秀 FineChance%）
+		EAppeasementTier Tier = EAppeasementTier::Common;
+		if (Site.Kind != ETreasureKind::Pit && Roll(World) < World.TreasureParams.FineChance / 100.0f) { Tier = EAppeasementTier::Fine; }
+
+		// 开出安抚物：种类看藏宝点的格（ER-6-11g pre-2）；凝固的理性从犹格池里划走（守恒）
+		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Site.Tile));
+		if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
+		FItemInstance Item = XWAppeasement::MakeAtTier(Kind, Tier);
 		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
 
 		// 放进本文明首都的库；放不下就留在藏宝点那一格
@@ -198,6 +233,26 @@ namespace
 	}
 }
 
+void GetCandidateTiles(const FXWWorld& World, FCityHandle City, TArray<int32>& Out)
+{
+	Out.Reset();
+	CollectCandidates(World, City, Out);
+}
+
+FItemHandle CreateMapAt(FXWWorld& World, FCityHandle CityHandle, int32 Tile, ETreasureKind Kind)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FCityHandle Capital = City ? World.GetCities().GetCapitalOf(City->Civilization) : FCityHandle();
+	if (!Capital.IsSet() || !World.GetGrid().IsValidIndex(Tile)) { return FItemHandle(); }
+	FTreasureSite Site;
+	Site.Tile = Tile;
+	Site.Kind = Kind == ETreasureKind::Num ? RollKind(World.GetMap().GetTile(Tile), World.GetSimulationStream()) : Kind;
+	Site.Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
+	if (!Site.Map.IsSet()) { return FItemHandle(); }
+	World.TreasureSites.Add(Site);
+	return Site.Map;
+}
+
 FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -212,7 +267,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	}
 
 	TArray<int32> Candidates;
-	CollectCandidates(World, City->CenterTile, Candidates);
+	CollectCandidates(World, CityHandle, Candidates);
 	if (Candidates.Num() == 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」%d 格内没有走得到的陆地，秘藏神谕出不来"),

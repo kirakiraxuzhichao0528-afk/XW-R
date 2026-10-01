@@ -21,6 +21,8 @@
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
 #include "World/AppeasementKinds.h"
+#include "World/AppeasementTypes.h"
+#include "World/Treasure.h"
 #include "World/Creeds.h"
 #include "World/CityBorders.h"
 #include "World/Loyalty.h"
@@ -52,6 +54,7 @@ namespace XWScenario
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
 		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
 		TArray<FCivilizationHandle> CivList;   // 文明序号 → 文明
+		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神谕（ER-6-11g pre-2）
 		TArray<FString> Errors;
 		FString Name;
 		FRunReport LastCast;   // 上一次 Cast 的执行报告
@@ -447,6 +450,7 @@ namespace XWScenario
 		double Roll = -1.0;
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
 		if (Json.TryGetNumberField(TEXT("PassiveRoll"), Roll)) { Run.World.DebugPassiveRoll = (float)Roll; }   // 被动传播那一掷固定（ER-6-11e c）
+		if (Json.TryGetNumberField(TEXT("TreasureRoll"), Roll)) { Run.World.DebugTreasureRoll = (float)Roll; }   // 挖宝那两掷固定（ER-6-11g pre-2）
 
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
@@ -593,6 +597,28 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
+		else if (Do == TEXT("TreasureSite"))
+		{
+			// 放藏宝点（ER-6-11g pre-2）：{"Do":"TreasureSite","City":"甲城","Tile":[列,行],"Kind":"沉船","Map":"图1"}（Kind 不写 = 按格随机）
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			ETreasureKind Kind = ETreasureKind::Num;
+			FString KindText;
+			if (S.TryGetStringField(TEXT("Kind"), KindText) && !XWData::FindEnumByName(KindText, &GetTreasureKindName, Kind)) { Run.Fail(Index, TEXT("不认识藏宝点种类：") + KindText); return; }
+			const FItemHandle Map = City ? XWTreasure::CreateMapAt(Run.World, *City, TileAt(Run, S, TEXT("Tile")), Kind) : FItemHandle();
+			if (!Map.IsSet()) { Run.Fail(Index, TEXT("藏宝点放不下")); return; }
+			Run.Maps.Add(S.GetStringField(TEXT("Map")), Map);
+		}
+		else if (Do == TEXT("Explore"))
+		{
+			// 开始探查（ER-6-11g pre-2）：{"Do":"Explore","Who":"甲","Map":"图1"}
+			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
+			const EExploreResult Got = Map ? XWTreasure::StartExplore(Run.World, Run.Get(Who), *Map) : EExploreResult::Num;
+			if (Got != EExploreResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("%s 探查开不了：%s"), *Who, Map ? XWTreasure::GetExploreResultName(Got) : TEXT("没有这张图"))); }
+		}
+		else if (Do == TEXT("TreasureRoll"))
+		{
+			Run.World.DebugTreasureRoll = (float)S.GetNumberField(TEXT("Value"));
+		}
 		else if (Do == TEXT("District"))
 		{
 			// 直接放区域（ER-6-11f b1）：{"Do":"District","City":"甲城","Type":"HolySite","Tile":[列,行]}
@@ -604,10 +630,27 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Terrain"))
 		{
-			// 改一格地形（ER-6-11f b1）：{"Do":"Terrain","Tile":[列,行],"Terrain":"湖泊"}
-			ETerrainType Terrain = ETerrainType::Num;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Terrain")), &GetTerrainName, Terrain)) { Run.Fail(Index, TEXT("不认识这个地形")); return; }
-			Run.World.GetMapMutable().SetTerrain(TileAt(Run, S, TEXT("Tile")), Terrain);
+			// 改一格（ER-6-11f b1 / g pre-2）：{"Do":"Terrain","Tile":[列,行],"Terrain":"湖泊","Feature":"冰","Elevation":"丘陵"}（各项可选）
+			const int32 T = TileAt(Run, S, TEXT("Tile"));
+			FString Text;
+			if (S.TryGetStringField(TEXT("Terrain"), Text))
+			{
+				ETerrainType Terrain = ETerrainType::Num;
+				if (!XWData::FindEnumByName(Text, &GetTerrainName, Terrain)) { Run.Fail(Index, TEXT("不认识这个地形")); return; }
+				Run.World.GetMapMutable().SetTerrain(T, Terrain);
+			}
+			if (S.TryGetStringField(TEXT("Feature"), Text))
+			{
+				EFeatureType Feature = EFeatureType::Num;
+				if (!XWData::FindEnumByName(Text, &GetFeatureName, Feature)) { Run.Fail(Index, TEXT("不认识这个地貌")); return; }
+				Run.World.GetMapMutable().SetFeature(T, Feature);
+			}
+			if (S.TryGetStringField(TEXT("Elevation"), Text))
+			{
+				EElevationType Elevation = EElevationType::Num;
+				if (!XWData::FindEnumByName(Text, &GetElevationName, Elevation)) { Run.Fail(Index, TEXT("不认识这个起伏")); return; }
+				Run.World.GetMapMutable().SetElevation(T, Elevation);
+			}
 		}
 		else if (Do == TEXT("Work"))
 		{
@@ -1044,6 +1087,9 @@ namespace XWScenario
 			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText);
 			const FAppeasementKindDef* Kind = bKind ? XWAppeasementKinds::Find(FName(*KindText)) : nullptr;
 			if (bKind && !Kind) { Run.Fail(Index, TEXT("没有这种安抚物：") + KindText); return; }
+			FString TierText;   // 可选 Tier（普通 / 优秀 …）
+			EAppeasementTier Tier = EAppeasementTier::Common;
+			const bool bTier = S.TryGetStringField(TEXT("Tier"), TierText) && XWData::FindEnumByName(TierText, &GetAppeasementTierName, Tier);
 			TArray<FItemHandle> Stock;
 			if (Capital.IsSet()) { XWItems::GetStoredIn(Run.World, Capital, Stock); }
 			int32 Count = 0;
@@ -1051,10 +1097,28 @@ namespace XWScenario
 			{
 				const FItemInstance* It = Run.World.Items.Find(H);
 				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-				if (Def && Def->Category == XWItems::GetAppeasementCategory() && (!Kind || It->DefId == Kind->Id)) { ++Count; }
+				if (Def && Def->Category == XWItems::GetAppeasementCategory() && (!Kind || It->DefId == Kind->Id) && (!bTier || It->Tier == (uint8)Tier)) { ++Count; }
 			}
 			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
 			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("首都库安抚物想要 %d 件，实际 %d 件"), Want, Count)); }
+		}
+		else if (Check == TEXT("TreasureCandidate"))
+		{
+			// 这一格能不能放藏宝点（ER-6-11g pre-2）：City、Tile、Is
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			TArray<int32> Tiles;
+			if (City) { XWTreasure::GetCandidateTiles(Run.World, *City, Tiles); }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Tiles.Contains(TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("那一格想要%s藏宝点候选"), bWant ? TEXT("是") : TEXT("不是"))); }
+		}
+		else if (Check == TEXT("TreasureKind"))
+		{
+			// 藏宝点种类（ER-6-11g pre-2）：Map、Is（土穴 / 弃村 / 浅窟 / 沉船）
+			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
+			const FTreasureSite* Site = Map ? XWTreasure::FindSiteOfMap(Run.World, *Map) : nullptr;
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (!Site || Want != GetTreasureKindName(Site->Kind)) { Run.Fail(Index, FString::Printf(TEXT("藏宝点想要「%s」，实际「%s」"), *Want, Site ? GetTreasureKindName(Site->Kind) : TEXT("（没有）"))); }
 		}
 		else if (Check == TEXT("AppeasementKinds"))
 		{

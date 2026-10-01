@@ -23,9 +23,10 @@ class FXWWorld;
 /** 藏宝点类型（远古三种） */
 enum class ETreasureKind : uint8
 {
-	Pit = 0,    // 土穴：不判定 → 普通
-	Village,    // 弃村：力量、敏捷取高判一次 → 过了优秀 / 没过普通
-	Grotto,     // 浅窟：耐力、敏捷各判一次 → 都过优秀，否则普通并掉 10 神性进伤兵池
+	Pit = 0,    // 土穴：不判定，必得，只出普通
+	Village,    // 弃村：力量、敏捷取高判一次 → 过了才拿得到，没过什么都没有
+	Grotto,     // 浅窟：耐力、敏捷各判一次 → 都过才拿得到；没过什么都没有，并掉 10 神性进伤兵池
+	Wreck,      // 沉船（ER-6-11g pre-2）：只在水格；耐力、智力取高判一次 → 过了才拿得到
 
 	Num
 };
@@ -83,6 +84,9 @@ struct FTreasureParams
 
 	/** 浅窟判定没过掉多少神性（全部进伤兵池） */
 	float GrottoFailDivinityLoss;
+
+	/** 拿到之后是优秀的几率（百分数；否则普通。土穴只出普通）（ER-6-11g pre-2，用户定 20，占位） */
+	float FineChance;
 };
 
 namespace XWTreasure
@@ -98,6 +102,15 @@ namespace XWTreasure
 	 * @return 图的句柄；没有候选格、没有首都或首都库满了返回空（调用方可以下回合再试）
 	 */
 	XWCORE_API FItemHandle CreateMap(FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 这座城能放藏宝点的格（ER-6-11g pre-2）：`SearchRadius` 格内、从市中心走得到的格；文明点亮了近海涉水，
+	 * 能涉水的水格也算、也能穿过；大洋这类对不上安抚物种类的格不算；已有藏宝点的格不算
+	 */
+	XWCORE_API void GetCandidateTiles(const FXWWorld& World, FCityHandle City, TArray<int32>& Out);
+
+	/** 在指定格放一处藏宝点（场景与命令用）；Kind = Num 表示按那一格随机挑。图进首都库，返回图 */
+	XWCORE_API FItemHandle CreateMapAt(FXWWorld& World, FCityHandle City, int32 Tile, ETreasureKind Kind = ETreasureKind::Num);
 
 	/** 这卷图指的藏宝点；不是图或找不到返回 nullptr */
 	XWCORE_API const FTreasureSite* FindSiteOfMap(const FXWWorld& World, FItemHandle Map);
