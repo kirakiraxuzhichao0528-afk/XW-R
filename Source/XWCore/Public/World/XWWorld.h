@@ -531,6 +531,9 @@ public:
 	/** 城的总住房：基础 + 建筑 + 区域 + 改良 + 构筑神迹 + 信条（近水而居 / 门扉，ER-6-11f b2）。每回合重算时用它 */
 	float ComputeCityHousing(FCityHandle City) const;
 
+	/** 城临水吗：市中心挨着海岸、湖泊或河流（信条 · 近水而居 / 随波，ER-6-11f） */
+	bool IsCityByWater(FCityHandle City) const;
+
 	/**
 	 * 建城。三个同文明的人站在同一格即可 —— **不消耗任何人**。
 	 * @return 新城句柄；条件不满足时无效
@@ -1165,7 +1168,8 @@ public:
 	// ⭐ 同日（ER-6-11e b）：`FPerson::PreachCity` / `PreachTurns`（传教进度）—— 45 → 46。
 	// ⭐ 同日（ER-6-11e d）：`FCity::UnrestGod` / `UnrestTurn`（信仰动荡）—— 46 → 47。
 	// ⭐ 2026-10-01（ER-6-11f a）：`FCivilization::Creeds`（万神殿信条）—— 47 → 48。
-	static constexpr int32 SaveStateVersion = 48;
+	// ⭐ 同日（ER-6-11f b3）：`FPerson::bPreachPaused`（信条 · 注视）—— 48 → 49。
+	static constexpr int32 SaveStateVersion = 49;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

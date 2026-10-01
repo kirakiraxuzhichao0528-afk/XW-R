@@ -80,7 +80,8 @@ namespace XWScenario
 	/** 城的几项数（ER-6-11f b2）：与世界结算走同一个函数 */
 	const TArray<const TCHAR*>& CityStatNames()
 	{
-		static const TArray<const TCHAR*> Names = { TEXT("安宁"), TEXT("忠诚"), TEXT("住房"), TEXT("城界文化"), TEXT("交战恢复"), TEXT("修复"), TEXT("城墙减伤") };
+		static const TArray<const TCHAR*> Names = { TEXT("安宁"), TEXT("忠诚"), TEXT("住房"), TEXT("城界文化"), TEXT("交战恢复"), TEXT("修复"), TEXT("城墙减伤"),
+			TEXT("被动权重"), TEXT("被动半径"), TEXT("本国神几率") };
 		return Names;
 	}
 
@@ -93,6 +94,14 @@ namespace XWScenario
 		if (Stat == TEXT("交战恢复")) { return XWCombat::GetCityEngagedRecovery(Run.World, City); }
 		if (Stat == TEXT("修复")) { return XWImprove::GetRepairCost(Run.World, City); }
 		if (Stat == TEXT("城墙减伤")) { return XWCityDefense::GetWallReduction(Run.World, City) * 100.0f; }
+		if (Stat == TEXT("被动权重")) { return XWMissionary::GetPassiveWeight(Run.World, City, City); }   // 对任意城（这里取自己，商路 0）
+		if (Stat == TEXT("被动半径")) { return (float)XWMissionary::GetPassiveRadius(Run.World, City); }
+		if (Stat == TEXT("本国神几率"))
+		{
+			const FCity* C = Run.World.GetCities().Find(City);
+			const FCivilization* Civ = C ? Run.World.GetEntities().FindCivilization(C->Civilization) : nullptr;
+			return Civ ? XWMissionary::GetPassiveChance(Run.World, City, Civ->PrimaryGod, 1.0f) * 100.0f : 0.0f;
+		}
 		return 0.0f;
 	}
 
@@ -745,6 +754,12 @@ namespace XWScenario
 					if (D.Value != C.Value) { Run.Marks.Add(FString::Printf(TEXT("#商路%s>%s"), *C.Key, *D.Key), XWTrade::GetRouteGold(Run.World, C.Value, D.Value)); }
 				}
 			}
+			for (const TPair<FString, FPersonHandle>& Pp : Run.People)   // 人的几项数（ER-6-11f b3）
+			{
+				Run.Marks.Add(TEXT("#人布道") + Pp.Key, XWMissionary::GetPreach(Run.World, Pp.Value));
+				Run.Marks.Add(TEXT("#人守信") + Pp.Key, XWMissionary::GetKeep(Run.World, Pp.Value));
+				Run.Marks.Add(TEXT("#人传教回合") + Pp.Key, (float)XWMissionary::GetMissionTurns(Run.World, Pp.Value));
+			}
 			// 顺带记下各文明国库（d4-d：Treasury 检查用）
 			for (int32 C = 0; C < Run.CivList.Num(); ++C)
 			{
@@ -1039,6 +1054,26 @@ namespace XWScenario
 				if (!FMath::IsNearlyEqual(Ratio, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要 ×%.3f，实际 ×%.3f"), *CityName, *Stat, Want, Ratio)); }
 			}
 		}
+		else if (Check == TEXT("PersonStatGain") || Check == TEXT("PersonStatRatio"))
+		{
+			// 人的一项数比 Mark 时（ER-6-11f b3）：Who、Stat（布道 / 守信 / 传教回合）、Gain 或 Ratio
+			const FString Stat = S.GetStringField(TEXT("Stat"));
+			const float* Marked = Run.Marks.Find(TEXT("#人") + Stat + Who);
+			const FPersonHandle H = Run.Get(Who);
+			if (!Marked || !H.IsSet()) { Run.Fail(Index, TEXT("PersonStat 写错了或没 Mark：") + Stat); return; }
+			const float Now = Stat == TEXT("布道") ? XWMissionary::GetPreach(Run.World, H) : Stat == TEXT("守信") ? XWMissionary::GetKeep(Run.World, H) : (float)XWMissionary::GetMissionTurns(Run.World, H);
+			if (Check == TEXT("PersonStatGain"))
+			{
+				const float Want = (float)S.GetNumberField(TEXT("Gain"));
+				if (!FMath::IsNearlyEqual(Now - *Marked, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s 想要多 %.3f，实际多 %.3f"), *Who, *Stat, Want, Now - *Marked)); }
+			}
+			else
+			{
+				const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+				const float Ratio = *Marked != 0.0f ? Now / *Marked : 0.0f;
+				if (!FMath::IsNearlyEqual(Ratio, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s 想要 ×%.3f，实际 ×%.3f"), *Who, *Stat, Want, Ratio)); }
+			}
+		}
 		else if (Check == TEXT("FoodToGrowRatio"))
 		{
 			// 成长所需食物是 Mark 时的几倍（ER-6-11f b1）：City、Ratio
@@ -1120,6 +1155,8 @@ namespace XWScenario
 			const int32 Want = (int32)S.GetNumberField(TEXT("Turns"));
 			const int32 Got = P && P->PreachCity.IsSet() ? P->PreachTurns : -1;
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 传教进度想要 %d，实际 %d"), *Who, Want, Got)); }
+			bool bPaused = false;   // 暂停（信条 · 注视，ER-6-11f b3）
+			if (S.TryGetBoolField(TEXT("Paused"), bPaused) && (!P || P->bPreachPaused != bPaused)) { Run.Fail(Index, FString::Printf(TEXT("%s 传教想要%s暂停"), *Who, bPaused ? TEXT("") : TEXT("不"))); }
 		}
 		else if (Check == TEXT("Keep") || Check == TEXT("Preach"))
 		{

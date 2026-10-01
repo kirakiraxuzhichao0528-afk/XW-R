@@ -316,6 +316,9 @@ struct FPerson
 	/** 已投入几回合（满 `Faith.MissionTurns` 判定；移动、出手、进入战斗清零） */
 	int32 PreachTurns = 0;
 
+	/** 传教被打断但进度保留（信条 · 注视，ER-6-11f b3）：对同一座城重新下令就接着算 */
+	bool bPreachPaused = false;
+
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
 	//    ⭐ 「带上安抚物再离开城区，以免连锁」是成立的操作；
@@ -768,6 +771,7 @@ struct FPerson
 		Ar << Person.MonsterMaxBlood;
 		Ar << Person.PreachCity;   // ⭐ 2026-09-30（ER-6-11e b）—— 45 → 46
 		Ar << Person.PreachTurns;
+		Ar << Person.bPreachPaused;   // ⭐ 2026-10-01（ER-6-11f b3）—— 48 → 49
 		return Ar;
 	}
 };

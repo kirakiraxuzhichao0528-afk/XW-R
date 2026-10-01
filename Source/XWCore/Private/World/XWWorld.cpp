@@ -1659,19 +1659,26 @@ float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
 
 	// 万神殿信条（ER-6-11f b2）：门扉每城 +；近水而居 临水的城 +（市中心挨着海岸 / 湖泊 / 河流）
 	Housing += XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("CityHousing"));
-	if (const float Water = XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("WaterCityHousing")); Water != 0.0f && GetGrid().IsValidIndex(CityData->CenterTile))
+	if (const float Water = XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("WaterCityHousing")); Water != 0.0f && IsCityByWater(CityHandle))
 	{
-		bool bWater = GetMap().GetTile(CityData->CenterTile).IsAdjacentToRiver();
-		TArray<int32> Around;
-		GetGrid().GetNeighbors(CityData->CenterTile, Around);
-		for (int32 T : Around)
-		{
-			const ETerrainType Terrain = GetMap().GetTile(T).Terrain;
-			if (Terrain == ETerrainType::Coast || Terrain == ETerrainType::Lake) { bWater = true; }
-		}
-		if (bWater) { Housing += Water; }
+		Housing += Water;
 	}
 	return Housing;
+}
+
+bool FXWWorld::IsCityByWater(FCityHandle CityHandle) const
+{
+	const FCity* CityData = Cities.Find(CityHandle);
+	if (!CityData || !GetGrid().IsValidIndex(CityData->CenterTile)) { return false; }
+	if (GetMap().GetTile(CityData->CenterTile).IsAdjacentToRiver()) { return true; }
+	TArray<int32> Around;
+	GetGrid().GetNeighbors(CityData->CenterTile, Around);
+	for (int32 T : Around)
+	{
+		const ETerrainType Terrain = GetMap().GetTile(T).Terrain;
+		if (Terrain == ETerrainType::Coast || Terrain == ETerrainType::Lake) { return true; }
+	}
+	return false;
 }
 
 FYields FXWWorld::ComputeCityYields(FCityHandle City) const

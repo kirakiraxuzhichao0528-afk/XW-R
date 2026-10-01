@@ -1153,7 +1153,8 @@ namespace
 				XWMissionary::GetKeep(World, People[Index]), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a）
 			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
 			{
-				Fight += FString::Printf(TEXT("｜对「%s」传教 %d/%d 回合"), *Preaching->Name, P->PreachTurns, World.FaithParams.MissionTurns);
+				Fight += FString::Printf(TEXT("｜对「%s」传教 %d/%d 回合%s"), *Preaching->Name, P->PreachTurns, XWMissionary::GetMissionTurns(World, People[Index]),
+					P->bPreachPaused ? TEXT("（暂停，回城边重新下令接着算）") : TEXT(""));
 			}
 			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
 			{

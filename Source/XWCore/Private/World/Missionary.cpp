@@ -10,6 +10,7 @@
 #include "Entity/GodRegistry.h"
 #include "Movement/MovementRules.h"
 #include "World/CityDefense.h"
+#include "World/Creeds.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
@@ -70,14 +71,18 @@ float GetKeep(const FXWWorld& World, FPersonHandle Handle)
 	const FFaithParams& Params = World.FaithParams;
 	const int32 Index = FMath::Clamp((int32)Person->Rank, 0, (int32)UE_ARRAY_COUNT(Params.KeepByRank) - 1);   // 神按准神
 	const float Base = Params.KeepByRank[Index];
-	return IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base;
+	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("KeepPercent"))   // 信条 · 缓行 / 万径（ER-6-11f b3）
+		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
+	return (IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base) * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 }
 
 float GetPreach(const FXWWorld& World, FPersonHandle Handle)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
-	return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier;
+	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachPercent"))   // 信条 · 低语成梦 / 万径（ER-6-11f b3）
+		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
+	return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 }
 
 EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
@@ -102,8 +107,10 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	const EPreachResult Result = CanStart(World, Handle, CityHandle);
 	if (Result != EPreachResult::Ok) { return Result; }
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	const bool bResume = Person->bPreachPaused && Person->PreachCity == CityHandle;   // 信条 · 注视：同一座城接着算（ER-6-11f b3）
 	Person->PreachCity = CityHandle;
-	Person->PreachTurns = 0;
+	Person->PreachTurns = bResume ? Person->PreachTurns : 0;
+	Person->bPreachPaused = false;
 	Person->AttacksLeft = 0;          // 这一回合的行动用完
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -114,7 +121,14 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || !Person->PreachCity.IsSet()) { return false; }
+	if (!Person || !Person->PreachCity.IsSet() || Person->bPreachPaused) { return false; }
+	if (XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f)
+	{
+		// 信条 · 注视（ER-6-11f b3）：进度暂停，不清零
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度 %d 回合保留"), *Person->Name, Why, Person->PreachTurns);
+		Person->bPreachPaused = true;
+		return true;
+	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度清零"), *Person->Name, Why);
 	Person->PreachCity = FCityHandle();
 	Person->PreachTurns = 0;
@@ -163,7 +177,7 @@ void TickPreaching(FXWWorld& World)
 	TArray<FPersonHandle> Preachers;
 	World.GetEntities().ForEachPerson([&Preachers](FPersonHandle H, const FPerson& P)
 	{
-		if (P.PreachCity.IsSet()) { Preachers.Add(H); }
+		if (P.PreachCity.IsSet() && !P.bPreachPaused) { Preachers.Add(H); }   // 暂停的不推进
 	});
 	for (FPersonHandle H : Preachers)   // ⚠️ 注册表序 —— 确定性
 	{
@@ -174,7 +188,7 @@ void TickPreaching(FXWWorld& World)
 		if (!P->IsOnMap() || P->IsIncapacitated()) { Interrupt(World, H, TEXT("不在地图上或倒下了")); continue; }
 		if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { Interrupt(World, H, TEXT("离开了城周围")); continue; }
 		if (P->LastEngagedTurn == Turn) { Interrupt(World, H, TEXT("进入战斗")); continue; }
-		if (++P->PreachTurns < FMath::Max(1, World.FaithParams.MissionTurns)) { continue; }
+		if (++P->PreachTurns < GetMissionTurns(World, H)) { continue; }
 		const FCityHandle Target = P->PreachCity;
 		P->PreachCity = FCityHandle();
 		P->PreachTurns = 0;
@@ -220,11 +234,40 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 		if (District && District->Type == EDistrictType::HolySite) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); break; }
 	}
 	if (City->bIsCapital) { Weight = FMath::Max(Weight, P.PassiveWeightHolyCity); }   // 圣城 = 首都
+	Weight += XWCreeds::GetEffect(World, City->Civilization, TEXT("OwnPassiveWeight"));   // 信条 · 一个名字（ER-6-11f b3）
+	if (const float Water = XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCityPassiveWeight")); Water != 0.0f && World.IsCityByWater(From)) { Weight += Water; }   // 信条 · 随波
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
 		if ((Route.HomeCity == From && Route.TargetCity == To) || (Route.HomeCity == To && Route.TargetCity == From)) { Weight += P.PassiveWeightPerTradeRoute; }
 	}
 	return Weight;
+}
+
+int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From)
+{
+	const FCity* City = World.GetCities().Find(From);
+	const float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("PassiveRadiusBonus")) : 0.0f;   // 信条 · 捎信
+	return FMath::Max(0, World.FaithParams.PassiveRadius + FMath::RoundToInt(Bonus));
+}
+
+float GetPassiveChance(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight)
+{
+	const FFaithParams& P = World.FaithParams;
+	float Percent = Weight * P.PassiveChancePerWeight;
+	const FCity* City = World.GetCities().Find(Target);
+	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+	if (Civ && Civ->PrimaryGod == God)   // 信条 · 蜕：本国神压力最大时拉回来更快
+	{
+		Percent *= FMath::Max(0.0f, 1.0f + XWCreeds::GetEffect(World, City->Civilization, TEXT("OwnGodPassiveChancePercent")) / 100.0f);
+	}
+	return FMath::Min(Percent, P.PassiveChanceCap) / 100.0f;
+}
+
+int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const float Delta = P ? XWCreeds::GetEffect(World, P->Civilization, TEXT("MissionTurnsDelta")) : 0.0f;   // 信条 · 火种
+	return FMath::Max(1, World.FaithParams.MissionTurns + FMath::RoundToInt(Delta));
 }
 
 int32 TickPassiveSpread(FXWWorld& World)
@@ -248,7 +291,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 			if (S == T || !Majority[S].IsSet()) { continue; }
 			const FCity* Source = World.GetCities().Find(Cities[S]);
 			if (!Source) { continue; }   // 本国的城也算（用户 2026-09-30 定：替自己挡压、把改信的人拉回来）
-			if (World.GetGrid().GetDistance(Source->CenterTile, Target->CenterTile) > P.PassiveRadius) { continue; }
+			if (World.GetGrid().GetDistance(Source->CenterTile, Target->CenterTile) > GetPassiveRadius(World, Cities[S])) { continue; }
 			const float W = GetPassiveWeight(World, Cities[S], Cities[T]);
 			bool bFound = false;
 			for (TPair<FGodHandle, float>& Pr : Pressure) { if (Pr.Key == Majority[S]) { Pr.Value += W; bFound = true; break; } }
@@ -262,7 +305,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 		{
 			if (Pr.Value > Top->Value || (Pr.Value == Top->Value && Pr.Key.Index < Top->Key.Index)) { Top = &Pr; }
 		}
-		const float Chance = FMath::Min(Top->Value * P.PassiveChancePerWeight, P.PassiveChanceCap) / 100.0f;
+		const float Chance = GetPassiveChance(World, Cities[T], Top->Key, Top->Value);
 		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetSimulationStream().FRand();
 		if (Roll >= Chance) { continue; }
 

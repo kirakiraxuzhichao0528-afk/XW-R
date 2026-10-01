@@ -96,6 +96,10 @@ namespace XWCreeds
 	 *           WaterCityHousing 临水（市中心挨着海岸 / 湖泊 / 河流）的城住房 + · CityHousing 每城住房 + ·
 	 *           BorderCulturePercent 城界扩张所需文化 ±% · EngagedRecoveryBonus 交战期间城的恢复上限 + ·
 	 *           RepairCostPercent 修复改良的生产力 ±% · WallReductionBonus 城墙减伤 +N 个百分点（只对本来有城墙的城）
+	 *   C 信仰：PreachPercent 本文明的人布道 ±% · KeepPercent 本文明的人守信 ±% · PreachKeepPercent 两者都 ±% ·
+	 *           OwnPassiveWeight 本国城被动传播权重 + · WaterCityPassiveWeight 临水的本国城权重 + · PassiveRadiusBonus 本国城被动传播半径 + ·
+	 *           OwnGodPassiveChancePercent 本国城受压、压力最大的是本国神时几率 ±% · MissionTurnsDelta 本文明的人传教回合 ± ·
+	 *           PreachKeepProgress 本文明的人传教被打断不清零（> 0 即生效）
 	 */
 	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);
 }

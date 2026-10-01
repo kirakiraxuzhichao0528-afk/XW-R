@@ -113,6 +113,15 @@ namespace XWMissionary
 	 */
 	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
 
+	/** 这座城被动传播的半径：`PassiveRadius` + 信条 · 捎信（ER-6-11f b3） */
+	XWCORE_API int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From);
+
+	/** 受压城按某位神、某个权重和掷的几率（0~1）：权重 × `PassiveChancePerWeight`%，本国神且有信条 · 蜕再乘，封顶 `PassiveChanceCap`%（ER-6-11f b3） */
+	XWCORE_API float GetPassiveChance(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight);
+
+	/** 这个人传教要几回合：`MissionTurns` + 信条 · 火种，至少 1（ER-6-11f b3） */
+	XWCORE_API int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person);
+
 	/**
 	 * 信仰动荡（e-d，每回合结算、接在被动传播之后）：主流变成别的神、且那位神有文明 → 进入动荡（记神与回合）；
 	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `UnrestTurns` 没下令 → 按迁徙。
