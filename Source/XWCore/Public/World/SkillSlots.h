@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
+struct FNeutralSkillDef;
 
 /**
  * ============================================================================
@@ -17,7 +18,7 @@ class FXWWorld;
  *   凡人的槽 1：装本文明**已解开**的构筑术式，等级不高于 `MortalMaxGrade`（D）
  *   兵种门槛（ER-6-11c e）：术式兵种是「全」谁都能装；否则主手武器的兵种要在术式的兵种列表里，空手只能装「全」
  *
- * 其余（槽 2 ~ 4、非凡者的槽 1 = 神赐术式）还没开放：神赐术式等 H-121，槽 2 / 3 等中阶。
+ * 非凡者的槽 1 = 晋升时选的神赐术式（ER-6-11g c1）：不卸、不能换；主手兵种不符时保留但不发动。槽 2 / 3 等中阶。
  * 一条术式可以多人同时装。效果不执行（H-58），D 级在凡人槽里的投射比例待定。
  *
  * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条、换了主手兵种不符）由 `TickValidate` 每回合统一卸下，
@@ -30,6 +31,9 @@ struct FSkillSlotParams
 {
 	/** 凡人槽 1 能装的最高等级（填等级名，如 D） */
 	FName MortalMaxGrade;
+
+	/** 神赐术式的投射比例，按 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（ER-6-11g c1） */
+	float GodSkillProjection[6];
 };
 
 enum class ESkillSlotResult : uint8
@@ -65,4 +69,13 @@ namespace XWSkillSlots
 
 	/** 每回合：所有人不再合规的一律卸下。@return 卸下了几个 */
 	XWCORE_API int32 TickValidate(FXWWorld& World);
+
+	/** 主手武器的兵种合不合这条术式（「全」谁都行；空手只合「全」） */
+	XWCORE_API bool WeaponFits(const FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill);
+
+	/**
+	 * 这条术式在这个人身上按多少比例投射（ER-6-11g c1）：神赐术式按阶取 `GodSkillProjection`，其余 1（凡人槽 D 级 100%）。
+	 * 连续量（伤害率、恢复率、属性与伤害增减、状态数值）与发动几率乘它；回合、次数、目标数不乘。
+	 */
+	XWCORE_API float GetProjection(const FXWWorld& World, FPersonHandle Person, FName Skill);
 }

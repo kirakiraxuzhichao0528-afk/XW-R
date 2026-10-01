@@ -22,6 +22,8 @@
 #include "World/Creeds.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
+#include "World/SkillEffects.h"
+#include "World/SignatureSkills.h"
 #include "World/Monsters.h"
 #include "World/Projects.h"
 #include "Core/XWData.h"
@@ -991,9 +993,9 @@ namespace
 	void PromoteCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 3)
+		if (!Mode || Args.Num() < 4)
 		{
-			XW_DEV_LOG(TEXT("用法：XW.Promote <人> <城> <#安抚物…>（本文明有祭坛的城：市民或站在祭坛那一格；安抚物写 XW.Vault 里的 #序号，种类看途径配方）"));
+			XW_DEV_LOG(TEXT("用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>（本文明有祭坛的城：市民或站在祭坛那一格；神赐术式写名字或 Id，XW.GodSkills 看可选的；安抚物写 XW.Vault 里的 #序号，种类看途径配方）"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();
@@ -1004,8 +1006,10 @@ namespace
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		TArray<FItemHandle> Vault;
 		VaultOf(World, Person->Civilization, Vault);
+		const FNeutralSkillDef* GodSkill = XWSignatureSkills::FindGodSkill(FName(*Args[2]));
+		if (!GodSkill) { XW_DEV_LOG(TEXT("⚠️ 不认识神赐术式「%s」（XW.GodSkills <人> 看可选的）"), *Args[2]); return; }
 		TArray<FItemHandle> Pieces;
-		for (int32 i = 2; i < Args.Num(); ++i)
+		for (int32 i = 3; i < Args.Num(); ++i)
 		{
 			const int32 N = Args[i].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[i].Mid(1)) : INDEX_NONE;
 			if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("⚠️ 首都库没有 %s（用 XW.Vault 看序号）"), *Args[i]); return; }
@@ -1014,7 +1018,7 @@ namespace
 		float Raw[(int32)EAttribute::Num];
 		XWSequence::GetPromotionBonus(World, Who, Pieces, Raw);
 		const float Chance = XWSequence::GetPromotionChance(World, Who, Pieces);
-		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, Pieces);
+		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, GodSkill->Id, Pieces);
 		if (Result != EBreakthroughResult::Ok)
 		{
 			XW_DEV_LOG(TEXT("晋升：%s%s"), GetBreakthroughResultName(Result),
@@ -1028,9 +1032,33 @@ namespace
 		{
 			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
 		}
-		XW_DEV_LOG(TEXT("晋升：%s 成为%s（成功率 %.1f%%）｜%s｜神性 %.0f，理性容量 %.0f"), *Person->Name, GetSequenceRankName(Person->Rank),
-			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity);
+		XW_DEV_LOG(TEXT("晋升：%s 成为%s（成功率 %.1f%%）｜%s｜神性 %.0f，理性容量 %.0f｜槽 1：%s（投射 %.0f%%）"), *Person->Name, GetSequenceRankName(Person->Rank),
+			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity, *GodSkill->Name, XWSkillSlots::GetProjection(World, Who, GodSkill->Id) * 100.0f);
 		Mode->RefreshViewForDev();
+	}
+
+	// --- XW.GodSkills（ER-6-11g c1）------------------------------------------------------
+
+	void GodSkillsCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.GodSkills <人>（列出他途径的神赐术式：兵种、几率、接没接线）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		const FName Pathway = World.GetPathwayOf(Who);
+		TArray<const FNeutralSkillDef*> Skills;
+		XWSignatureSkills::GetGodSkills(Pathway, Skills);
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		XW_DEV_LOG(TEXT("「%s」（%s）的神赐术式 %d 条："), *Person->Name, *Pathway.ToString(), Skills.Num());
+		for (const FNeutralSkillDef* S : Skills)
+		{
+			const FSkillEffectDef* FX = XWSkillEffects::Find(S->Id);
+			const FString Wired = !FX ? FString(TEXT("没有效果")) : FX->Pending.IsEmpty() ? FString(TEXT("已接")) : FString::Printf(TEXT("效果在 %s 接"), *FX->Pending);
+			XW_DEV_LOG(TEXT("  %s%s｜%s %s %s｜几率 %s｜%s｜%s"), Person->SkillSlots[0] == S->Id ? TEXT("★") : TEXT(""), *S->Name,
+				GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind), S->Weapons.Num() > 0 ? GetSkillWeaponName(S->Weapons[0]) : TEXT("?"),
+				*S->Chance, *Wired, *S->Effect);
+		}
 	}
 
 	// --- XW.City.Purge / Migrate（ER-6-11e d）------------------------------------------
@@ -1186,7 +1214,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(People[Index]);
 			if (!P || P->Civilization != CivHandle) { continue; }
 			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(People[Index]));
-			const FNeutralSkillDef* Slot1 = XWNeutralSkills::Find(P->SkillSlots[0]);
+			const FNeutralSkillDef* Slot1 = XWNeutralSkills::FindAny(P->SkillSlots[0]);
 			FString Attrs;
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 			{
@@ -1572,7 +1600,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
-	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升）。用法：XW.Promote <人> <城> <#安抚物…>", PromoteCmd)
+	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升），同时选神赐术式。用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>", PromoteCmd)
+	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
 	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)

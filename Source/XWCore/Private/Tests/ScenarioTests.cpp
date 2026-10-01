@@ -34,6 +34,11 @@
 #include "Entity/DistrictTypes.h"
 #include "World/TradeRoutes.h"
 #include "World/CityGrowth.h"
+#include "World/Items.h"
+#include "World/EquipmentTypes.h"
+#include "World/Equipping.h"
+#include "World/SkillSlots.h"
+#include "World/SignatureSkills.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -341,7 +346,7 @@ namespace XWScenario
 				for (int32 I = 0; I < Skills->Num() && I < FPerson::SkillSlotCount; ++I)
 				{
 					const FString Text = (*Skills)[I]->AsString();
-					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(FName(*Text));
+					const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(FName(*Text));   // 构筑池或神赐术式（ER-6-11g c1）
 					if (!Skill) { for (const FNeutralSkillDef& D : XWNeutralSkills::GetAll()) { if (D.Name == Text) { Skill = &D; break; } } }
 					if (!Skill) { Run.Errors.Add(Run.Name + TEXT("：找不到术式 ") + Text); return false; }
 					P.SkillSlots[I] = Skill->Id;
@@ -565,7 +570,7 @@ namespace XWScenario
 		{
 			// 直接跑一条术式的指令（不掷几率、不看距离——那是发动层 d2-d 的事）
 			const FString SkillText = S.GetStringField(TEXT("Skill"));
-			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(FName(*SkillText));
+			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(FName(*SkillText));
 			if (!Skill) { for (const FNeutralSkillDef& D : XWNeutralSkills::GetAll()) { if (D.Name == SkillText) { Skill = &D; break; } } }
 			const FSkillEffectDef* Def = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
 			if (!Def) { Run.Fail(Index, TEXT("找不到术式或它的效果：") + SkillText); return; }
@@ -699,8 +704,12 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Promote"))
 		{
-			// 吃安抚物晋升（ER-6-11g a）：{"Do":"Promote","Who":"甲","City":"甲城","Appeasements":["件1","件2"],"Expect":"Ok"}
+			// 吃安抚物晋升（ER-6-11g a）：{"Do":"Promote","Who":"甲","City":"甲城","GodSkill":"威压断念","Appeasements":["件1","件2"],"Expect":"Ok"}
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString GodText;
+			S.TryGetStringField(TEXT("GodSkill"), GodText);
+			const FNeutralSkillDef* GodSkill = GodText.IsEmpty() ? nullptr : XWSignatureSkills::FindGodSkill(FName(*GodText));
+			if (!GodText.IsEmpty() && !GodSkill) { Run.Fail(Index, TEXT("不认识神赐术式：") + GodText); return; }
 			TArray<FItemHandle> Pieces;
 			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
 			if (S.TryGetArrayField(TEXT("Appeasements"), Names))
@@ -717,10 +726,28 @@ namespace XWScenario
 			static const TCHAR* ResultNames[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"),
 				TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"),
 				TEXT("NoShrine"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"),
-				TEXT("PromotionFailed") };
+				TEXT("PromotionFailed"), TEXT("WrongGodSkill") };
 			static_assert(UE_ARRAY_COUNT(ResultNames) == (int32)EBreakthroughResult::Num, "EBreakthroughResult 名字表要跟枚举一起改");
-			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), Pieces);
+			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), GodSkill ? GodSkill->Id : FName(), Pieces);
 			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s 晋升：想要 %s，实际 %s"), *Who, *Want, ResultNames[(int32)Got])); }
+		}
+		else if (Do == TEXT("Wear"))
+		{
+			// 造一件普通品级的装备放进本文明首都库并穿上（ER-6-11g c1）：{"Do":"Wear","Who":"甲","Equipment":"Bow"}；人要在本文明城里
+			const FPerson* P = Run.Person(Who);
+			const FCityHandle Capital = P ? Run.World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
+			const FEquipmentDef* Def = XWEquipment::Find(FName(*S.GetStringField(TEXT("Equipment"))));
+			if (!Capital.IsSet() || !Def) { Run.Fail(Index, TEXT("Wear 的人或装备写错了")); return; }
+			FItemInstance Item;
+			Item.DefId = Def->Id;
+			Item.Tier = 0;
+			const FItemHandle H = XWItems::PlaceInstance(Run.World, MoveTemp(Item), FItemLocation::InCity(Capital));
+			const EEquipResult Got = XWEquip::Equip(Run.World, Run.Get(Who), H);
+			if (Got != EEquipResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("%s 穿不上：%s"), *Who, XWEquip::GetResultName(Got))); }
+		}
+		else if (Do == TEXT("ValidateSlots"))
+		{
+			XWSkillSlots::ValidatePerson(Run.World, Run.Get(Who));   // 跑一次槽的合规检查（ER-6-11g c1；场景平时不卸）
 		}
 		else if (Do == TEXT("PromotionRoll"))
 		{
@@ -1010,6 +1037,11 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」剩余回合想要 %d，实际 %d"), *Who, *Tag.ToString(), Turns, Found->RemainingRounds));
 			}
+			double Magnitude = 0.0;   // 效果数值 ±0.001（ER-6-11g c1：看投射）
+			if (Found && S.TryGetNumberField(TEXT("Magnitude"), Magnitude) && !FMath::IsNearlyEqual(Found->Magnitude, (float)Magnitude, 0.001f))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」数值想要 %.4f，实际 %.4f"), *Who, *Tag.ToString(), (float)Magnitude, Found->Magnitude));
+			}
 		}
 		else if (Check == TEXT("Report"))
 		{
@@ -1030,7 +1062,7 @@ namespace XWScenario
 			auto Names = [](const TArray<FName>& Ids)
 			{
 				TArray<FString> Out;
-				for (FName Id : Ids) { const FNeutralSkillDef* D = XWNeutralSkills::Find(Id); Out.Add(D ? D->Name : Id.ToString()); }
+				for (FName Id : Ids) { const FNeutralSkillDef* D = XWNeutralSkills::FindAny(Id); Out.Add(D ? D->Name : Id.ToString()); }
 				Out.Sort();
 				return FString::Join(Out, TEXT(" "));
 			};
@@ -1511,6 +1543,26 @@ namespace XWScenario
 			if (!P || A == EAttribute::Num) { Run.Fail(Index, TEXT("Attr 写错了或人不在了")); return; }
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(P->GetEffectiveAttribute(A), Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 有效%s 想要 %.2f，实际 %.2f"), *Who, *Name, Want, P->GetEffectiveAttribute(A))); }
+		}
+		else if (Check == TEXT("SlotSkill"))
+		{
+			// 槽里装的是哪条（ER-6-11g c1）：Who、Slot（1 起）、Skill（名字；空 = 空槽）
+			const FPerson* P = Run.Person(Who);
+			const int32 Slot = (int32)S.GetNumberField(TEXT("Slot")) - 1;
+			if (!P || Slot < 0 || Slot >= FPerson::SkillSlotCount) { Run.Fail(Index, TEXT("SlotSkill 写错了")); return; }
+			const FNeutralSkillDef* D = XWNeutralSkills::FindAny(P->SkillSlots[Slot]);
+			const FString Got = D ? D->Name : P->SkillSlots[Slot].IsNone() ? FString() : P->SkillSlots[Slot].ToString();
+			const FString Want = S.GetStringField(TEXT("Skill"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 槽 %d 想要「%s」，实际「%s」"), *Who, Slot + 1, *Want, *Got)); }
+		}
+		else if (Check == TEXT("SkillChance"))
+		{
+			// 发动几率 = 表里的几率（范围取上限）× 投射比例（ER-6-11g c1）：Who、Skill、Value
+			const FNeutralSkillDef* D = XWNeutralSkills::FindAny(FName(*S.GetStringField(TEXT("Skill"))));
+			if (!D) { Run.Fail(Index, TEXT("SkillChance 的术式写错了")); return; }
+			const float Got = XWSkillEffects::GetChance(*D) * XWSkillSlots::GetProjection(Run.World, Run.Get(Who), D->Id);
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.0001f)) { Run.Fail(Index, FString::Printf(TEXT("%s「%s」发动几率想要 %.4f，实际 %.4f"), *Who, *D->Name, Want, Got)); }
 		}
 		else if (Check == TEXT("Rank"))
 		{

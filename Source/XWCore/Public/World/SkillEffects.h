@@ -42,8 +42,14 @@ namespace XWSkillEffects
 	/** 查不到返回 nullptr */
 	XWCORE_API const FSkillEffectDef* Find(FName SkillId);
 
-	/** csv 的「几率」栏：「35%」→ 0.35；「—」或空 → 1（被动 / 必发）（d2-d） */
+	/** csv 的「几率」栏：「35%」→ 0.35；「25~35%」取上限 0.35（ER-6-11g c1）；「—」「必发」或空 → 1（被动 / 必发）（d2-d） */
 	XWCORE_API float GetChance(const FNeutralSkillDef& Skill);
+
+	/**
+	 * 按投射比例缩放指令（ER-6-11g c1，规格 05「三档投射」）：连续量 × Ratio——伤害率、恢复率、属性加减、伤害 / 恢复增减、
+	 * 无视属性，以及持续伤害 / 恢复 / 反击类状态的数值；回合、次数、目标数、距离不缩。触发后的子指令一起缩。
+	 */
+	XWCORE_API void ScaleOps(TArray<FEffectOp>& Ops, float Ratio);
 
 	/**
 	 * 身上装着的被动术式给某一维加多少（d2-d，用户定「随时生效」，像装备一样进有效四维）。

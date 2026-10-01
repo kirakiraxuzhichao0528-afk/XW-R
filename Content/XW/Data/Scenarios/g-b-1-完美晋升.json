@@ -204,6 +204,7 @@
    "Do": "Promote",
    "Who": "甲",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦优1",
     "珊1"
@@ -254,6 +255,7 @@
    "Do": "Promote",
    "Who": "乙",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦优2",
     "珊优2"
@@ -304,6 +306,7 @@
    "Do": "Promote",
    "Who": "丙",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦优3",
     "珊优3"
@@ -357,6 +360,7 @@
    "Do": "Promote",
    "Who": "戊",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦4",
     "珊4"

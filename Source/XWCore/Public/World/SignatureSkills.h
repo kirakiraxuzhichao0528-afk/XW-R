@@ -54,6 +54,8 @@ struct FSignatureSkillDef
 	bool IsReservedForPathway() const { return !Pathway.IsNone(); }
 };
 
+struct FNeutralSkillDef;
+
 namespace XWSignatureSkills
 {
 	/** 全部（CSV 顺序）；第一次调用时读表，`XW.Data.Reload` 重读 */
@@ -62,4 +64,16 @@ namespace XWSignatureSkills
 
 	/** 数据文件名（相对 `Content/XW/Data/`） */
 	XWCORE_API const TCHAR* GetFileName();
+
+	/**
+	 * 神赐术式（`Pathway` 填了、不是领域的）按构筑术式的格式（ER-6-11g c1）：出手、校验、效果表和构筑术式共用。
+	 * Id 或名字都认；不是神赐术式返回 nullptr。重读表后旧指针作废。
+	 */
+	XWCORE_API const FNeutralSkillDef* FindGodSkill(FName IdOrName);
+
+	/** 这条是哪条途径的神赐术式；不是返回 NAME_None */
+	XWCORE_API FName GetGodSkillPathway(FName Id);
+
+	/** 这条途径的神赐术式（CSV 顺序） */
+	XWCORE_API void GetGodSkills(FName Pathway, TArray<const FNeutralSkillDef*>& Out);
 }

@@ -271,6 +271,7 @@ namespace
 	void Visit(FSkillSlotParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MortalMaxGrade"), P.MortalMaxGrade);
+		V.Field(TEXT("GodSkillProjection"), P.GodSkillProjection);
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)

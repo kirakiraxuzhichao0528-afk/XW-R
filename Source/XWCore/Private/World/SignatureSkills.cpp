@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Entity/GodTypes.h"
+#include "World/NeutralSkillPool.h"
 
 const TCHAR* GetSkillGradeName(ESkillGrade Grade)
 {
@@ -43,6 +44,37 @@ namespace
 	{
 		static bool bLoaded = false;
 		return bLoaded;
+	}
+
+	/** 神赐术式的构筑格式副本与各自的途径（读表时一起重建） */
+	TArray<FNeutralSkillDef>& GodSkills() { static TArray<FNeutralSkillDef> Table; return Table; }
+	TArray<FName>& GodPathways() { static TArray<FName> Table; return Table; }
+
+	void BuildGodSkills()
+	{
+		TArray<FNeutralSkillDef>& Out = GodSkills();
+		TArray<FName>& Paths = GodPathways();
+		Out.Reset();
+		Paths.Reset();
+		for (const FSignatureSkillDef& Def : Storage())
+		{
+			if (!Def.IsReservedForPathway() || Def.Kind == ESkillKind::Domain) { continue; }
+			FNeutralSkillDef N;
+			N.Id = Def.Id;
+			N.Name = Def.Name;
+			N.SourceName = Def.SourceName;
+			N.Grade = Def.Grade;
+			N.Kind = Def.Kind;
+			N.Weapons.Add(Def.Weapon);
+			N.Range = Def.Range;
+			N.Target = Def.Target;
+			N.Chance = Def.Chance;
+			N.Effect = Def.Effect;
+			N.Scaling = Def.Scaling;
+			N.Notes = Def.Notes;
+			Out.Add(MoveTemp(N));
+			Paths.Add(Def.Pathway);
+		}
 	}
 
 	/** 读表 + 校验；出错的行不收（硬失败不回退：不拿代码里的东西顶上） */
@@ -132,6 +164,7 @@ namespace
 
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
+		BuildGodSkills();
 	}
 
 	FXWDataTableRegistrar GRegistrar(TEXT("SignatureSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
@@ -155,6 +188,41 @@ const FSignatureSkillDef* Find(FName Id)
 		if (Def.Id == Id) { return &Def; }
 	}
 	return nullptr;
+}
+
+const FNeutralSkillDef* FindGodSkill(FName IdOrName)
+{
+	if (IdOrName.IsNone()) { return nullptr; }
+	GetAll();
+	const FString Text = IdOrName.ToString();
+	for (const FNeutralSkillDef& D : GodSkills())
+	{
+		if (D.Id == IdOrName || D.Name == Text) { return &D; }
+	}
+	return nullptr;
+}
+
+FName GetGodSkillPathway(FName Id)
+{
+	if (Id.IsNone()) { return NAME_None; }
+	GetAll();
+	const TArray<FNeutralSkillDef>& All = GodSkills();
+	for (int32 I = 0; I < All.Num(); ++I)
+	{
+		if (All[I].Id == Id) { return GodPathways()[I]; }
+	}
+	return NAME_None;
+}
+
+void GetGodSkills(FName Pathway, TArray<const FNeutralSkillDef*>& Out)
+{
+	Out.Reset();
+	GetAll();
+	const TArray<FNeutralSkillDef>& All = GodSkills();
+	for (int32 I = 0; I < All.Num(); ++I)
+	{
+		if (GodPathways()[I] == Pathway) { Out.Add(&All[I]); }
+	}
 }
 
 } // namespace XWSignatureSkills

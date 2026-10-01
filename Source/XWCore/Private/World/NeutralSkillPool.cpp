@@ -130,6 +130,12 @@ const FNeutralSkillDef* Find(FName Id)
 	return nullptr;
 }
 
+const FNeutralSkillDef* FindAny(FName Id)
+{
+	if (const FNeutralSkillDef* D = Find(Id)) { return D; }
+	return XWSignatureSkills::FindGodSkill(Id);
+}
+
 void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out)
 {
 	Out.Reset();

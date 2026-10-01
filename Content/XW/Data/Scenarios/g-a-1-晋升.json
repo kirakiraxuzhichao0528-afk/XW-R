@@ -310,6 +310,7 @@
    "Do": "Promote",
    "Who": "沉甲",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦1",
     "珊1"
@@ -378,6 +379,7 @@
    "Do": "Promote",
    "Who": "沉丁",
    "City": "沉城",
+   "GodSkill": "未酬之智·天问",
    "Appeasements": [
     "梦2",
     "珊2"
@@ -421,6 +423,7 @@
    "Do": "Promote",
    "Who": "黄甲",
    "City": "黄城",
+   "GodSkill": "扬威挑阵",
    "Appeasements": [
     "冢",
     "灰"
@@ -500,6 +503,7 @@
    "Do": "Promote",
    "Who": "门甲",
    "City": "门城",
+   "GodSkill": "奇门借术",
    "Appeasements": [
     "门梦1",
     "门风"

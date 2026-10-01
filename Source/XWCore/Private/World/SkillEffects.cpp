@@ -8,6 +8,7 @@
 #include "Entity/StatusTable.h"
 #include "World/BattleEffects.h"
 #include "World/NeutralSkillPool.h"
+#include "World/SignatureSkills.h"
 
 namespace XWSkillEffects
 {
@@ -217,8 +218,9 @@ namespace
 				for (const FSkillEffectDef& D : GetAll())
 				{
 					Have.Add(D.Id);
+					if (XWSignatureSkills::FindGodSkill(D.Id)) { continue; }   // 神赐术式（ER-6-11g c1）
 					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
-					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s「%s」不在 NeutralSkills.csv 里"), File, *D.Id.ToString())); }
+					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s「%s」不在 NeutralSkills.csv 里，也不是神赐术式"), File, *D.Id.ToString())); }
 					else if (!Skill->IsConverted()) { OutErrors.Add(FString::Printf(TEXT("%s「%s」（%s）在 csv 里还没换算"), File, *D.Id.ToString(), *Skill->Name)); }
 				}
 				for (const FNeutralSkillDef& Skill : XWNeutralSkills::GetAll())
@@ -226,6 +228,13 @@ namespace
 					if (Skill.IsConverted() && !Have.Contains(Skill.Id))
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 缺「%s」（%s）的效果"), File, *Skill.Name, *Skill.Id.ToString()));
+					}
+				}
+				for (const FSignatureSkillDef& Sig : XWSignatureSkills::GetAll())   // 每条神赐术式也要有（可以只写待接）
+				{
+					if (Sig.IsReservedForPathway() && Sig.Kind != ESkillKind::Domain && !Have.Contains(Sig.Id))
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 缺神赐术式「%s」（%s）的效果"), File, *Sig.Name, *Sig.Id.ToString()));
 					}
 				}
 			});
@@ -257,8 +266,38 @@ float GetChance(const FNeutralSkillDef& Skill)
 {
 	FString Text = Skill.Chance.TrimStartAndEnd();
 	Text.RemoveFromEnd(TEXT("%"));
+	FString Low, High;
+	if (Text.Split(TEXT("~"), &Low, &High)) { Text = High.TrimStartAndEnd(); }   // 范围取上限（100% 档）
 	if (Text.IsEmpty() || !Text.IsNumeric()) { return 1.0f; }
 	return FMath::Clamp(FCString::Atof(*Text) / 100.0f, 0.0f, 1.0f);
+}
+
+void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
+{
+	// 数值是「率」的状态：持续伤害、周期恢复、反击伤害率
+	static const TSet<FName> RateStatuses = { TEXT("动摇"), TEXT("恐慌"), TEXT("燃烧"), TEXT("妖术"), TEXT("休整"), TEXT("急救"), TEXT("反击"), TEXT("攻心") };
+	for (FEffectOp& Op : Ops)
+	{
+		switch (Op.Verb)
+		{
+		case EEffectVerb::Damage:
+		case EEffectVerb::Heal:
+		case EEffectVerb::ModifyAttribute:
+		case EEffectVerb::ModifyDamageDealt:
+		case EEffectVerb::ModifyDamageTaken:
+		case EEffectVerb::ModifyHealingTaken:
+		case EEffectVerb::IgnoreAttribute:
+		case EEffectVerb::DetonateStatus:
+			Op.Magnitude *= Ratio;
+			break;
+		case EEffectVerb::ApplyStatus:
+			if (RateStatuses.Contains(Op.Tag)) { Op.Magnitude *= Ratio; }
+			break;
+		default:
+			break;
+		}
+		if (Op.SubOps.Num() > 0) { ScaleOps(Op.SubOps, Ratio); }
+	}
 }
 
 float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)

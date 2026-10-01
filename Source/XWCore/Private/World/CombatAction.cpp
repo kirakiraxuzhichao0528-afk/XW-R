@@ -17,6 +17,8 @@
 #include "World/Equipping.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
+#include "World/SignatureSkills.h"
+#include "World/SkillSlots.h"
 #include "World/XWWorld.h"
 
 namespace XWCombat
@@ -102,16 +104,27 @@ namespace
 		return Ctx;
 	}
 
-	/** 装着的、已换算、已写效果、不是待接的术式 */
-	struct FSlotSkill { const FNeutralSkillDef* Skill; const FSkillEffectDef* FX; };
-	void GetSlotSkills(const FPerson& P, ESkillKind Kind, TArray<FSlotSkill>& Out)
+	/** 装着的、已换算、已写效果、不是待接的术式；Ratio = 投射比例（神赐术式按阶，其余 1；ER-6-11g c1） */
+	struct FSlotSkill { const FNeutralSkillDef* Skill; const FSkillEffectDef* FX; float Ratio; };
+	void GetSlotSkills(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, ESkillKind Kind, TArray<FSlotSkill>& Out)
 	{
 		for (int32 I = 0; I < FPerson::SkillSlotCount; ++I)
 		{
-			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(P.SkillSlots[I]);
+			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(P.SkillSlots[I]);
 			const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
-			if (Skill && FX && Skill->Kind == Kind && FX->Pending.IsEmpty()) { Out.Add({ Skill, FX }); }
+			if (!Skill || !FX || Skill->Kind != Kind || !FX->Pending.IsEmpty()) { continue; }
+			const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Skill->Id).IsNone();
+			if (bGod && !XWSkillSlots::WeaponFits(World, Handle, *Skill)) { continue; }   // 神赐术式主手兵种不符：保留但不发动
+			Out.Add({ Skill, FX, XWSkillSlots::GetProjection(World, Handle, Skill->Id) });
 		}
+	}
+
+	/** 按投射比例缩放过的指令（比例 1 就是原样） */
+	TArray<FEffectOp> ProjectedOps(const FSlotSkill& S)
+	{
+		TArray<FEffectOp> Ops = S.FX->Ops;
+		if (S.Ratio < 1.0f) { XWSkillEffects::ScaleOps(Ops, S.Ratio); }
+		return Ops;
 	}
 
 	bool Roll(FXWWorld& World, float Chance)
@@ -391,7 +404,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	// --- ② 主动术式 ---
 	bool bDidSomething = Target.IsSet();
 	TArray<FSlotSkill> Actives;
-	GetSlotSkills(*Actor, ESkillKind::Active, Actives);
+	GetSlotSkills(World, ActorHandle, *Actor, ESkillKind::Active, Actives);
 	for (const FSlotSkill& S : Actives)
 	{
 		bool bNeedsTargets, bEnemies, bHeal;
@@ -410,7 +423,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		{
 			World.Effects.Remove([PreparedId](const FEffectInstance& E) { return E.Id == PreparedId; });
 		}
-		else if (bCanActive && Roll(World, XWSkillEffects::GetChance(*S.Skill)))
+		else if (bCanActive && Roll(World, XWSkillEffects::GetChance(*S.Skill) * S.Ratio))
 		{
 			if (S.FX->Prepare > 0)
 			{
@@ -434,7 +447,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		FEffectContext Ctx = MakeContext(World, ActorHandle);
 		Ctx.ChosenTargets = Chosen;
 		Ctx.AttackTarget = Target;
-		const FRunReport R = XWEffectExec::Run(S.FX->Ops, Ctx);
+		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), Ctx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
 	}
@@ -491,13 +504,13 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 		// ④ 追击：普攻打中、攻击目标还站着
 		TArray<FSlotSkill> Pursuits;
-		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(*Me, ESkillKind::Pursuit, Pursuits); }
+		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(World, ActorHandle, *Me, ESkillKind::Pursuit, Pursuits); }
 		for (const FSlotSkill& S : Pursuits)
 		{
-			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill))) { continue; }
+			if (!CanBeHit(World, Victim) || !Roll(World, XWSkillEffects::GetChance(*S.Skill) * S.Ratio)) { continue; }
 			FEffectContext PCtx = MakeContext(World, ActorHandle);
 			PCtx.AttackTarget = Victim;
-			const FRunReport R = XWEffectExec::Run(S.FX->Ops, PCtx);
+			const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
 			Report.Fired.Add(S.Skill->Id);
 			LogFired(World, ActorHandle, *S.Skill, R);
 		}

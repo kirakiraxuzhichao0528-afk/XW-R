@@ -15,6 +15,8 @@
 #include "World/AppeasementKinds.h"
 #include "World/PromotionRecipes.h"
 #include "World/SequencePromotion.h"
+#include "World/SignatureSkills.h"
+#include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetTrialName(ETrial Trial)
@@ -66,6 +68,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::WrongAppeasementTier: return TEXT("安抚物品级不对");
 	case EBreakthroughResult::WrongAppeasementKind: return TEXT("安抚物种类和配方不一样");
 	case EBreakthroughResult::PromotionFailed:   return TEXT("完美晋升失败：安抚物没了，神性照扣");
+	case EBreakthroughResult::WrongGodSkill:     return TEXT("没选神赐术式，或不是本途径的");
 	default:                                     return TEXT("未知原因");
 	}
 }
@@ -258,7 +261,7 @@ EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
 }
 
 EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
-	const TArray<FItemHandle>& Appeasements)
+	FName GodSkill, const TArray<FItemHandle>& Appeasements)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EBreakthroughResult::InvalidPerson; }
@@ -333,6 +336,9 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	const ETrial Trial = GetRequiredTrial(Target);
 	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
+
+	// --- 神赐术式：本途径的一条（ER-6-11g c1）---
+	if (XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }
 	return EBreakthroughResult::Ok;
 }
 
@@ -380,9 +386,9 @@ void GetPromotionBonus(const FXWWorld& World, FPersonHandle Handle, const TArray
 }
 
 EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
-	const TArray<FItemHandle>& Appeasements)
+	FName GodSkill, const TArray<FItemHandle>& Appeasements)
 {
-	const EBreakthroughResult Why = CanPromote(World, Handle, CityHandle, Appeasements);
+	const EBreakthroughResult Why = CanPromote(World, Handle, CityHandle, GodSkill, Appeasements);
 	if (Why != EBreakthroughResult::Ok) { return Why; }
 
 	float Raw[(int32)EAttribute::Num];
@@ -421,8 +427,11 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const ESequenceRank Target = NextRank(World.GetEntities().FindPerson(Handle)->Rank);
 	ApplyBreakthrough(Handle, Target, World);
 
-	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
+	// --- 神赐术式装进槽 1（顶掉凡人时的构筑术式；之后不卸、不能换；ER-6-11g c1） ---
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	Person->SkillSlots[0] = GodSkill;
+
+	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 	{
@@ -431,8 +440,9 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Actual);
 	}
 	const FCity* City = World.GetCities().Find(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在「%s」晋升为%s：%s"), *Person->Name, City ? *City->Name : TEXT("?"),
-		GetSequenceRankName(Target), *Gains);
+	const FNeutralSkillDef* Skill = XWSignatureSkills::FindGodSkill(GodSkill);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在「%s」晋升为%s：%s｜神赐术式「%s」"), *Person->Name, City ? *City->Name : TEXT("?"),
+		GetSequenceRankName(Target), *Gains, Skill ? *Skill->Name : TEXT("?"));
 	return EBreakthroughResult::Ok;
 }
 

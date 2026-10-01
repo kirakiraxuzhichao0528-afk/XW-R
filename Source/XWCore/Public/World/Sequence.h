@@ -86,6 +86,7 @@ enum class EBreakthroughResult : uint8
 	WrongAppeasementTier,
 	WrongAppeasementKind,
 	PromotionFailed,    // 完美晋升掷失败：安抚物没了（理性还给犹格）、神性照扣、人不升
+	WrongGodSkill,      // 没选神赐术式，或选的不是本途径的（ER-6-11g c1）
 
 	Num
 };
@@ -205,9 +206,10 @@ namespace XWSequence
 	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`，种类看 `PromotionRecipes.csv`（空 = 任意几种不同的）；
 	 *            品级正好，或高一档（完美晋升，最多 `OvertierMaxPieces` 件）
 	 *   两道闸   理性容量 + 这几件凝固的理性 ≥ 门槛；持有神性 ≥ 门槛；名额
+	 *   神赐术式 一起选一条本途径的（`XWSignatureSkills::GetGodSkills`），成功后装进槽 1，不能换（ER-6-11g c1）
 	 */
 	XWCORE_API EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Person, FCityHandle City,
-		const TArray<FItemHandle>& Appeasements);
+		FName GodSkill, const TArray<FItemHandle>& Appeasements);
 
 	/** 这几件里有几件比配方高一档（完美晋升） */
 	XWCORE_API int32 CountPromotionOvertier(const FXWWorld& World, FPersonHandle Person, const TArray<FItemHandle>& Appeasements);
@@ -225,7 +227,7 @@ namespace XWSequence
 	 * 有高一档的（完美晋升）先按 `GetPromotionChance` 掷：失败 → 安抚物销毁（理性还给犹格）、神性照扣，返回 `PromotionFailed`。
 	 */
 	XWCORE_API EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Person, FCityHandle City,
-		const TArray<FItemHandle>& Appeasements);
+		FName GodSkill, const TArray<FItemHandle>& Appeasements);
 
 	/**
 	 * ⭐⭐ 突破成准神，并**容纳指定的那份特质**。

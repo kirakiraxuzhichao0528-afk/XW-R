@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/SkillSlots.h"
+#include "World/SignatureSkills.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -50,7 +51,7 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::NoCivilization: return TEXT("这个人没有文明");
 	case ESkillSlotResult::BadSlot:        return TEXT("槽号要在 1 ~ 4");
 	case ESkillSlotResult::SlotClosed:     return TEXT("这个槽还没开放");
-	case ESkillSlotResult::NotMortal:      return TEXT("非凡者的槽 1 装神赐术式（还没做）");
+	case ESkillSlotResult::NotMortal:      return TEXT("非凡者的槽 1 是晋升时选的神赐术式，不能换");
 	case ESkillSlotResult::UnknownSkill:   return TEXT("中立构筑池里没有这条");
 	case ESkillSlotResult::GradeTooHigh:   return TEXT("等级太高");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("本文明还没解开这条");
@@ -76,11 +77,7 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
 
 	// 兵种门槛（规格 08：兵种只看主手武器）
-	if (!Def->Weapons.Contains(ESkillWeapon::Any))
-	{
-		const FEquipmentDef* Main = XWEquip::GetWorn(World, PersonHandle, EEquipSlot::MainHand);
-		if (!Main || !Def->Weapons.Contains(Main->Weapon)) { return ESkillSlotResult::WrongWeapon; }
-	}
+	if (!WeaponFits(World, PersonHandle, *Def)) { return ESkillSlotResult::WrongWeapon; }
 
 	return ESkillSlotResult::Ok;
 }
@@ -112,6 +109,8 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 		if (!Person || Person->IsMonster()) { return Removed; }   // 怪物的战法按物种表装，不查门槛（d4-a）
 		const FName Skill = Person->SkillSlots[Slot];
 		if (Skill.IsNone()) { continue; }
+		// 非凡者槽 1 的神赐术式：晋升时选定，不卸（兵种不符只是不发动）
+		if (Slot == 0 && Person->Rank != ESequenceRank::Mortal && !XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { continue; }
 
 		const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
 		if (Result == ESkillSlotResult::Ok) { continue; }
@@ -123,6 +122,22 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
 	}
 	return Removed;
+}
+
+bool WeaponFits(const FXWWorld& World, FPersonHandle PersonHandle, const FNeutralSkillDef& Skill)
+{
+	if (Skill.Weapons.Contains(ESkillWeapon::Any)) { return true; }
+	const FEquipmentDef* Main = XWEquip::GetWorn(World, PersonHandle, EEquipSlot::MainHand);
+	return Main && Skill.Weapons.Contains(Main->Weapon);
+}
+
+float GetProjection(const FXWWorld& World, FPersonHandle PersonHandle, FName Skill)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person || XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { return 1.0f; }
+	const int32 Index = (int32)Person->Rank - (int32)ESequenceRank::LowExtraordinary;
+	const int32 Count = UE_ARRAY_COUNT(World.SkillSlotParams.GodSkillProjection);
+	return World.SkillSlotParams.GodSkillProjection[FMath::Clamp(Index, 0, Count - 1)];
 }
 
 int32 TickValidate(FXWWorld& World)

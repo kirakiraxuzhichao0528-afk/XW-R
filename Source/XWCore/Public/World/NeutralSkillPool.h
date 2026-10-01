@@ -50,6 +50,9 @@ namespace XWNeutralSkills
 
 	XWCORE_API const FNeutralSkillDef* Find(FName Id);
 
+	/** 构筑池里找，找不到再找神赐术式（`XWSignatureSkills::FindGodSkill`，Id 或名字；ER-6-11g c1）——槽里的术式一律用它查 */
+	XWCORE_API const FNeutralSkillDef* FindAny(FName Id);
+
 	/** 某一级里已换算的（CSV 顺序） */
 	XWCORE_API void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out);
 
