@@ -47,7 +47,6 @@ namespace
 		V.Field(TEXT("BaseHousing"), P.BaseHousing);
 		V.Field(TEXT("FreshWaterHousingBonus"), P.FreshWaterHousingBonus);
 		V.Field(TEXT("CoastalHousingBonus"), P.CoastalHousingBonus);
-		V.Field(TEXT("BaseAppeasementCount"), P.BaseAppeasementCount);
 		V.Field(TEXT("BaseCityStorage"), P.BaseCityStorage);
 	}
 
@@ -140,7 +139,6 @@ namespace
 		V.Field(TEXT("SiteWeights.FreshWater"), P.SiteWeights.FreshWater);
 		V.Field(TEXT("SiteWeights.Coastal"), P.SiteWeights.Coastal);
 		V.Field(TEXT("SiteWeights.NewResource"), P.SiteWeights.NewResource);
-		V.Field(TEXT("SiteWeights.AppeasementResource"), P.SiteWeights.AppeasementResource);
 		V.Field(TEXT("SiteWeights.StrategicResource"), P.SiteWeights.StrategicResource);
 		V.Field(TEXT("SiteWeights.Ice"), P.SiteWeights.Ice);
 		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);

@@ -18,6 +18,7 @@
 #include "World/Governor.h"
 #include "World/Improving.h"
 #include "World/Items.h"
+#include "World/AppeasementKinds.h"
 #include "World/Creeds.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
@@ -665,15 +666,18 @@ namespace
 	void AppeasementGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Appeasement.Give <品级：普通 | 优秀 | …> [文明]（进首都库，理性从犹格池划走）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Appeasement.Give <品级：普通 | 优秀 | …> [文明] [种类]（进首都库，理性从犹格池划走）")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		EAppeasementTier Tier;
 		if (!XWData::FindEnumByName(Args[0], &GetAppeasementTierName, Tier)) { XW_DEV_LOG(TEXT("⚠️ 品级要写 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话")); return; }
 		const FCivilizationHandle CivH = ParseCiv(World, Args, 1);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
 		if (!Capital.IsSet()) { XW_DEV_LOG(TEXT("⚠️ 这个文明没有首都")); return; }
-		FName Source;
-		for (const FResourceDefinition& R : XWResources::GetAll()) { if (R.Class == EResourceClass::Appeasement) { Source = R.Name; break; } }
+		// 种类：第 3 个参数（名字或 Id），不写取种类表第一种（ER-6-11g pre-1）
+		const FAppeasementKindDef* Kind = Args.IsValidIndex(2) ? XWAppeasementKinds::Find(FName(*Args[2])) : nullptr;
+		if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
+		if (!Kind) { XW_DEV_LOG(TEXT("⚠️ 种类表是空的")); return; }
+		const FName Source = Kind->Id;
 		FItemInstance Item = XWAppeasement::MakeAtTier(Source, Tier);
 		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
 		const FItemHandle H = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
@@ -1523,7 +1527,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
 	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)
-	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "往首都库塞一件安抚物。用法：XW.Appeasement.Give <品级> [文明]", AppeasementGive)
+	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "往首都库塞一件安抚物。用法：XW.Appeasement.Give <品级> [文明] [种类]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "加资源存量。用法：XW.Stock.Add <资源> <份> [文明]", StockAdd)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)

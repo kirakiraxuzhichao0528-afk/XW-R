@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Treasure.h"
+#include "World/AppeasementKinds.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -117,14 +118,11 @@ namespace
 		return Stream.FRand() < GetCheckChance(Attribute);
 	}
 
-	/** 开出来的安抚物采自哪种资源：安抚物类资源里等概率挑（品级已由判定定，这里只定名字） */
+	/** 开出来的安抚物是哪一种：种类表里等概率挑（品级已由判定定，这里只定种类；按藏宝点的格定在 ER-6-11g pre-2） */
 	FName RollAppeasementSource(FRandomStream& Stream)
 	{
 		TArray<FName> Sources;
-		for (const FResourceDefinition& Resource : XWResources::GetAll())
-		{
-			if (Resource.Class == EResourceClass::Appeasement) { Sources.Add(Resource.Name); }
-		}
+		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll()) { Sources.Add(Kind.Id); }
 		if (Sources.Num() == 0) { return FName(TEXT("Appeasement.Generic")); }
 		return Sources[Stream.RandRange(0, Sources.Num() - 1)];
 	}

@@ -5,6 +5,7 @@
 #include "Entity/GodTypes.h"
 #include "Entity/GodRegistry.h"
 #include "World/EquipmentTypes.h"
+#include "World/AppeasementKinds.h"
 #include "World/ResourceTypes.h"
 
 /**
@@ -61,15 +62,12 @@ const TArray<FItemDef>& GetAllDefs()
 		// ⚠️⚠️ **这个循环遍历的是全部资源**，包括奖励与战略那两类 ——
 		//    ⭐ 它们并不会真的变成道具（`Gather` 不收它们），
 		//    ⏳ 但 def 照样生成了。这是既有行为，本轮**没有改**。
-		for (const FResourceDefinition& Resource : XWResources::GetAll())
+		// ⭐ 2026-10-01（ER-6-11g pre-1）：安抚物不上地图了，种类改由 `AppeasementKinds.csv` 定义，一种一行
+		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll())
 		{
-			// ⚠️ 2026-09-27（ER-6-11c b）：奇珍（原奇珍）不再是道具 —— 它按份存进文明的资源存量，
-			//    安宁度按已改良地块给；原「奇珍」道具一类随之删除（用户定）。
-			if (Resource.Class == EResourceClass::Luxury) { continue; }
-
 			FItemDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = Resource.Name;
-			Def.DisplayName = Resource.DisplayName;
+			Def.Id = Kind.Id;
+			Def.DisplayName = Kind.Name;
 			Def.Category = GetAppeasementCategory();
 			Def.Tags.Add(FName(TEXT("Lootable")));
 

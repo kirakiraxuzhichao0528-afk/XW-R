@@ -20,6 +20,7 @@
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
+#include "World/AppeasementKinds.h"
 #include "World/Creeds.h"
 #include "World/CityBorders.h"
 #include "World/Loyalty.h"
@@ -1032,6 +1033,39 @@ namespace XWScenario
 			const float Gain = Run.World.ComputeCityYields(*City).Get(Yield) - *Marked;
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要多 %.2f，实际多 %.2f"), *CityName, *Name, Want, Gain)); }
+		}
+		else if (Check == TEXT("VaultAppeasements"))
+		{
+			// 文明首都库里有几件安抚物（ER-6-11g pre-1）：Civ、Is；可选 Kind（只数这一种）
+			int32 CivIndex = 0;
+			S.TryGetNumberField(TEXT("Civ"), CivIndex);
+			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
+			FString KindText;
+			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText);
+			const FAppeasementKindDef* Kind = bKind ? XWAppeasementKinds::Find(FName(*KindText)) : nullptr;
+			if (bKind && !Kind) { Run.Fail(Index, TEXT("没有这种安抚物：") + KindText); return; }
+			TArray<FItemHandle> Stock;
+			if (Capital.IsSet()) { XWItems::GetStoredIn(Run.World, Capital, Stock); }
+			int32 Count = 0;
+			for (FItemHandle H : Stock)
+			{
+				const FItemInstance* It = Run.World.Items.Find(H);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (Def && Def->Category == XWItems::GetAppeasementCategory() && (!Kind || It->DefId == Kind->Id)) { ++Count; }
+			}
+			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("首都库安抚物想要 %d 件，实际 %d 件"), Want, Count)); }
+		}
+		else if (Check == TEXT("AppeasementKinds"))
+		{
+			// 种类表（ER-6-11g pre-1）：Count；Names（这几种都在，且都有物品定义）
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (XWAppeasementKinds::GetAll().Num() != Want) { Run.Fail(Index, FString::Printf(TEXT("安抚物种类想要 %d 种，实际 %d 种"), Want, XWAppeasementKinds::GetAll().Num())); }
+			for (const FAppeasementKindDef& K : XWAppeasementKinds::GetAll())
+			{
+				const FItemDef* Def = XWItems::FindDef(K.Id);
+				if (!Def || Def->Category != XWItems::GetAppeasementCategory() || Def->DisplayName != K.Name) { Run.Fail(Index, TEXT("这种安抚物没有物品定义：") + K.Name); }
+			}
 		}
 		else if (Check == TEXT("CityStatGain") || Check == TEXT("CityStatRatio"))
 		{

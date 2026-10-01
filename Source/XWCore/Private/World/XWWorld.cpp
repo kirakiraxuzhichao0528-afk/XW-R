@@ -2017,21 +2017,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			}
 		}
 
-		if (FCity* NewCity = Cities.Find(City))
-		{
-			// ⭐ 新城自带几件安抚物。
-			//
-			//   ⚠️⚠️ 2026-09-22 起它们**没有任何效果** —— ⭐ 安抚物不能带着了，
-			//      ⭐⭐ 只有「做装备」与「吃掉」两个用法，⏳ 两条都还没做。
-			//      ⚠️ 仍然要发，因为建城自带件数参与随机流与格子占用。
-			for (int32 Index = 0; Index < CityParams.BaseAppeasementCount; ++Index)
-			{
-				FItemInstance Item = XWAppeasement::MakeGeneric();
-
-				XWItems::PlaceInstance(*this, MoveTemp(Item),
-					FItemLocation::InCity(City));
-			}
-		}
+		// ⚠️ 2026-10-01（ER-6-11g pre-1）：新城不再自带安抚物（原来那 6 件只是测试用，用户定）
 
 		// 建城者离开了地图，视野随之改变
 		RefreshKnowledge(Civ);

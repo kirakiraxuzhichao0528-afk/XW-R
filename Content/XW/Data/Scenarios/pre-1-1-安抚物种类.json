@@ -1,0 +1,32 @@
+{
+ "Name": "pre-1-1 安抚物种类：15 种都有物品定义、名字对；建城后首都库里没有安抚物",
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "InCity": "甲城"
+  }
+ ],
+ "Steps": [
+  {
+   "Check": "AppeasementKinds",
+   "Count": 15
+  },
+  {
+   "Check": "VaultAppeasements",
+   "Civ": 0,
+   "Is": 0
+  }
+ ]
+}

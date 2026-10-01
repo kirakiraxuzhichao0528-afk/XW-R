@@ -127,7 +127,6 @@ struct FCivBirthParams
 		float FreshWater;
 		float Coastal;
 		float NewResource;
-		float AppeasementResource;   // ⭐ 安抚物（2026-09-21 从 `LuxuryResource` 改名）
 		float StrategicResource;  // ⭐ 本作的「神性载体材料」
 		float Ice;
 

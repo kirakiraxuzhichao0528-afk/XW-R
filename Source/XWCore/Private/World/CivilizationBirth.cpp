@@ -521,7 +521,6 @@ float ScoreCitySite(int32 Site, const FXWWorld& World)
 
 		if (const FResourceDefinition* Def = XWResources::Find(Tile.Resource))
 		{
-			if (Def->Class == EResourceClass::Appeasement)   { Score += W.AppeasementResource; }
 			if (Def->Class == EResourceClass::Strategic) { Score += W.StrategicResource; }
 		}
 	}

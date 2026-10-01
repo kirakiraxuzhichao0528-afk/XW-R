@@ -7,7 +7,6 @@ CityFounding,WorkRadius,3,工作范围的环数。3 环 = 37 格（含中心）
 CityFounding,BaseHousing,5,城市中心自带的住房
 CityFounding,FreshWaterHousingBonus,3,临淡水（河流/湖泊）的额外住房 —— 早期建城选址的头号考量
 CityFounding,CoastalHousingBonus,1,临海的额外住房
-CityFounding,BaseAppeasementCount,6,占位：新城自带几件安抚物
 CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
 District,PopulationPerDistrict,3,每多少人口允许一个区域
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
@@ -64,7 +63,6 @@ CivBirth,SiteWeights.InnerFaith,1,城址评分：内环信仰的权重
 CivBirth,SiteWeights.FreshWater,20,城址评分：临淡水加分
 CivBirth,SiteWeights.Coastal,12,城址评分：临海加分
 CivBirth,SiteWeights.NewResource,4,城址评分：每种新资源加分
-CivBirth,SiteWeights.AppeasementResource,2,城址评分：安抚物资源加分
 CivBirth,SiteWeights.StrategicResource,2,城址评分：战略资源加分
 CivBirth,SiteWeights.Ice,-3,城址评分：每格冰扣分
 CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = 城市工作范围 37 格）

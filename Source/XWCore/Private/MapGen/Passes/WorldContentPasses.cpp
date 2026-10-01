@@ -100,7 +100,7 @@ void FResourcePass::Execute(FMapGenContext& Context)
 	const float ClassDensity[(int32)EResourceClass::Num] =
 	{
 		Params.BonusResourceDensity,
-		Params.AppeasementResourceDensity,
+		0.0f,   // 安抚物：不上地图（ER-6-11g pre-1，只靠挖宝获得）
 		Params.StrategicResourceDensity,
 		// ⚠️⚠️ 这个数组按 `EResourceClass::Num` 定长 —— ⭐ 往枚举里加一类，
 		//    **这里漏一行不会编译错，只会让那一类一个点位都不投放**（静默）。

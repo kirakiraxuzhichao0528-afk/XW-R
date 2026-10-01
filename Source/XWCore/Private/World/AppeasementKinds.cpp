@@ -1,0 +1,110 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/AppeasementKinds.h"
+
+#include "Core/XWData.h"
+
+namespace XWAppeasementKinds
+{
+
+namespace
+{
+	const TCHAR* File = TEXT("AppeasementKinds.csv");
+
+	TArray<FAppeasementKindDef>& Storage() { static TArray<FAppeasementKindDef> Table; return Table; }
+	bool& Loaded() { static bool b = false; return b; }
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Features"), TEXT("Elevations"), TEXT("Terrains") };
+		TArray<FAppeasementKindDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(File, Required, T, OutErrors);
+
+		TSet<FName> Ids;
+		TSet<FString> Names;
+		TSet<EFeatureType> SeenFeatures;
+		TSet<EElevationType> SeenElevations;
+		TSet<ETerrainType> SeenTerrains;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FAppeasementKindDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureName, D.Features, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationName, D.Elevations, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.Terrains, OutErrors);
+			if (OutErrors.Num() != Before) { continue; }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
+			bool bDup = false;
+			for (EFeatureType F : D.Features) { if (SeenFeatures.Contains(F)) { bDup = true; } SeenFeatures.Add(F); }
+			for (EElevationType E : D.Elevations) { if (SeenElevations.Contains(E)) { bDup = true; } SeenElevations.Add(E); }
+			for (ETerrainType Te : D.Terrains) { if (SeenTerrains.Contains(Te)) { bDup = true; } SeenTerrains.Add(Te); }
+			if (bDup) { OutErrors.Add(T.Where(Row) + TEXT(" 有一种格已经归别的种类了（一种格只能开出一种）")); continue; }
+			Ids.Add(D.Id);
+			Names.Add(D.Name);
+			Out.Add(MoveTemp(D));
+		}
+
+		// 覆盖：除了「无」、平地、大洋，每种地貌 / 起伏 / 地形都要有对应的一种
+		for (int32 F = 0; F < (int32)EFeatureType::Num; ++F)
+		{
+			if ((EFeatureType)F != EFeatureType::None && !SeenFeatures.Contains((EFeatureType)F))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 缺地貌「%s」对应的种类"), File, GetFeatureName((EFeatureType)F)));
+			}
+		}
+		for (int32 E = 0; E < (int32)EElevationType::Num; ++E)
+		{
+			if ((EElevationType)E != EElevationType::Flat && !SeenElevations.Contains((EElevationType)E))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 缺起伏「%s」对应的种类"), File, GetElevationName((EElevationType)E)));
+			}
+		}
+		for (int32 Te = 0; Te < (int32)ETerrainType::Num; ++Te)
+		{
+			if ((ETerrainType)Te != ETerrainType::Ocean && !SeenTerrains.Contains((ETerrainType)Te))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s 缺地形「%s」对应的种类"), File, GetTerrainName((ETerrainType)Te)));
+			}
+		}
+
+		Storage() = MoveTemp(Out);
+		Loaded() = true;
+	}
+
+	FXWDataTableRegistrar GTable(TEXT("AppeasementKinds"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+}
+
+const TArray<FAppeasementKindDef>& GetAll()
+{
+	if (!Loaded())
+	{
+		TArray<FString> Errors;
+		Load(Errors);
+		XWData::LogErrors(TEXT("AppeasementKinds"), Errors);
+	}
+	return Storage();
+}
+
+const FAppeasementKindDef* Find(FName IdOrName)
+{
+	const FString Text = IdOrName.ToString();
+	for (const FAppeasementKindDef& D : GetAll())
+	{
+		if (D.Id == IdOrName || D.Name == Text) { return &D; }
+	}
+	return nullptr;
+}
+
+FName FindForTile(const FTile& Tile)
+{
+	for (const FAppeasementKindDef& D : GetAll()) { if (Tile.Feature != EFeatureType::None && D.Features.Contains(Tile.Feature)) { return D.Id; } }
+	for (const FAppeasementKindDef& D : GetAll()) { if (Tile.Elevation != EElevationType::Flat && D.Elevations.Contains(Tile.Elevation)) { return D.Id; } }
+	for (const FAppeasementKindDef& D : GetAll()) { if (D.Terrains.Contains(Tile.Terrain)) { return D.Id; } }
+	return NAME_None;
+}
+
+} // namespace XWAppeasementKinds
