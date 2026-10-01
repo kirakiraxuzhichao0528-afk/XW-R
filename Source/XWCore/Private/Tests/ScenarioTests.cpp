@@ -17,6 +17,7 @@
 #include "Entity/BuildingTypes.h"
 #include "World/ProductionQueue.h"
 #include "World/LandmarkTypes.h"
+#include "World/LandmarkTrials.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
@@ -723,6 +724,25 @@ namespace XWScenario
 			const EProductionResult Got = XWProduction::Enqueue(*City, XWProduction::MakeDistrictItem(Type, DT), Run.World.GetCities(), Run.World.GetDistricts(),
 				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("区域排不进队列（结果 %d）"), (int32)Got)); }
+		}
+		else if (Do == TEXT("Trial"))
+		{
+			// 神迹闯一关（R2）：{"Do":"Trial","Team":["甲","乙"],"Landmark":"NW.LoneEye","Expect":"Ok","Passed":true,"Cleared":false}；掷骰用 TreasureRoll 固定
+			TArray<FPersonHandle> Team;
+			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+			if (S.TryGetArrayField(TEXT("Team"), Names)) { for (const TSharedPtr<FJsonValue>& V : *Names) { Team.Add(Run.Get(V->AsString())); } }
+			const FLandmarkTrialOutcome Got = XWLandmarkTrials::Attempt(Run.World, Team, FName(*S.GetStringField(TEXT("Landmark"))));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString GotName = Got.Result == ELandmarkTrialResult::Ok ? FString(TEXT("Ok")) : FString(GetLandmarkTrialResultName(Got.Result));
+			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared") };
+			static_assert(UE_ARRAY_COUNT(Ids) == (int32)ELandmarkTrialResult::Num, "ELandmarkTrialResult 名字表要跟枚举一起改");
+			if (Want != Ids[(int32)Got.Result]) { Run.Fail(Index, FString::Printf(TEXT("闯关想要 %s，实际 %s（%s）"), *Want, Ids[(int32)Got.Result], *GotName)); return; }
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Passed"), bWant) && bWant != Got.bPassed) { Run.Fail(Index, FString::Printf(TEXT("这一关想要%s，实际%s（成功率 %.2f）"), bWant ? TEXT("过") : TEXT("不过"), Got.bPassed ? TEXT("过了") : TEXT("没过"), Got.Chance)); }
+			if (S.TryGetBoolField(TEXT("Cleared"), bWant) && bWant != Got.bCleared) { Run.Fail(Index, FString::Printf(TEXT("通关想要 %s，实际 %s"), bWant ? TEXT("是") : TEXT("否"), Got.bCleared ? TEXT("是") : TEXT("否"))); }
+			double Chance = 0.0;
+			if (S.TryGetNumberField(TEXT("Chance"), Chance) && !FMath::IsNearlyEqual(Got.Chance, (float)Chance, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("成功率想要 %.3f，实际 %.3f"), Chance, Got.Chance)); }
 		}
 		else if (Do == TEXT("Tier"))
 		{
@@ -1710,6 +1730,24 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
 			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("TrialProgress"))
+		{
+			// 本文明在这个神迹过了几关（R2）：Civ、Landmark、Stages
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
+			const int32 Got = XWLandmarkTrials::GetProgress(Run.World, CivH, FName(*S.GetStringField(TEXT("Landmark"))));
+			const int32 Want = (int32)S.GetNumberField(TEXT("Stages"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("闯关进度想要 %d 关，实际 %d"), Want, Got)); }
+		}
+		else if (Check == TEXT("Blueprints"))
+		{
+			// 本文明的术式图纸数（R2）：Civ、Count
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			const int32 Got = Civ ? Civ->SkillBlueprints.Num() : -1;
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("图纸想要 %d 张，实际 %d"), Want, Got)); }
 		}
 		else if (Check == TEXT("Adjacency"))
 		{

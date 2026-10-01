@@ -50,6 +50,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/DivinityFlow.h"
 #include "World/Sequence.h"
+#include "World/LandmarkTrials.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
 #include "Entity/AppearanceTypes.h"
@@ -953,6 +954,9 @@ public:
 	/** 神迹其余效果的数值（ER-4-5c） */
 	FLandmarkParams LandmarkParams;
 
+	/** 神迹闯关的数值（ER-4-5b 粗做版） */
+	FLandmarkTrialParams LandmarkTrialParams;
+
 	/**
 	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
 	 *
@@ -1195,7 +1199,8 @@ public:
 	// ⭐ 同日（ER-6-11g c5c）：`FPerson::SkillWeaponOff`（被动常驻加成的兵种门槛）—— 54 → 55。
 	// ⭐ 同日（ER-6-11g d）：`FCivilization::PeakRank`（信条层 2~7 曾经到过就算）—— 55 → 56。
 	// ⭐ 2026-10-02（远古收尾盘点 R3）：`FPerson::bLandmarkRecovery`（到过回春泉）—— 56 → 57。
-	static constexpr int32 SaveStateVersion = 57;
+	// ⭐ 同日（远古收尾盘点 R2）：`FCivilization::LandmarkTrials`（神迹闯关进度）—— 57 → 58。
+	static constexpr int32 SaveStateVersion = 58;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

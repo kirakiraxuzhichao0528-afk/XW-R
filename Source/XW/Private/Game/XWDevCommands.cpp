@@ -38,6 +38,8 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
+#include "World/LandmarkTrials.h"
+#include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
 
 /**
@@ -1039,6 +1041,59 @@ namespace
 
 	// --- XW.GodSkills（ER-6-11g c1）------------------------------------------------------
 
+	// --- XW.Landmark.*（神迹闯关，远古收尾盘点 R2）-------------------------------------
+
+	/** 神迹写 Id（NW.LoneEye）或中文名 */
+	FName ParseLandmark(const FString& Arg)
+	{
+		if (XWLandmarks::Find(FName(*Arg))) { return FName(*Arg); }
+		for (const FLandmarkDef& D : XWLandmarks::GetAll()) { if (D.DisplayName == Arg) { return D.Id; } }
+		return NAME_None;
+	}
+
+	void LandmarkTrialCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Landmark.Trial <神迹（Id 或名字）> <人…>（同一文明 1~3 人，站在神迹格上或挨着；一次闯一关）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FName Landmark = ParseLandmark(Args[0]);
+		if (Landmark.IsNone()) { XW_DEV_LOG(TEXT("⚠️ 不认识神迹「%s」（XW.Landmark.List 看）"), *Args[0]); return; }
+		TArray<FPersonHandle> Team;
+		for (int32 i = 1; i < Args.Num(); ++i)
+		{
+			const FPersonHandle Who = ParsePerson(World, Args, i);
+			if (!Who.IsSet()) { return; }
+			Team.Add(Who);
+		}
+		const FLandmarkTrialOutcome Out = XWLandmarkTrials::Attempt(World, Team, Landmark);
+		if (Out.Result != ELandmarkTrialResult::Ok) { XW_DEV_LOG(TEXT("闯关：%s"), GetLandmarkTrialResultName(Out.Result)); return; }
+		XW_DEV_LOG(TEXT("闯关：%d 档第 %d / %d 关，判%s，成功率 %.0f%% —— %s"), Out.Tier, Out.Stage + 1, Out.StageCount,
+			GetAttributeName(Out.Attribute), Out.Chance * 100.0f, Out.bPassed ? (Out.bCleared ? TEXT("通关（奖励见日志）") : TEXT("过了")) : TEXT("没过，每人掉神性进伤兵池"));
+		Mode->RefreshViewForDev();
+	}
+
+	void LandmarkListCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		XW_DEV_LOG(TEXT("这张图的神迹 %d 个（档 / 关数；各文明进度）："), World.GetGenResult().Landmarks.Num());
+		for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
+		{
+			const FLandmarkDef* Def = XWLandmarks::Find(Inst.DefId);
+			const int32 Tier = XWLandmarkTrials::GetTier(Inst.DefId);
+			FString Progress;
+			World.GetEntities().ForEachCivilization([&](FCivilizationHandle H, const FCivilization& Civ)
+			{
+				const int32 N = XWLandmarkTrials::GetProgress(World, H, Inst.DefId);
+				if (N > 0) { Progress += FString::Printf(TEXT(" %s %d/%d"), *Civ.Name, N, Tier + 1); }
+			});
+			const FHexOffset At = Inst.Tiles.Num() > 0 ? World.GetGrid().ToOffset(Inst.Tiles[0]) : FHexOffset();
+			XW_DEV_LOG(TEXT("  %s「%s」%s · %d 档 %d 关 · 格 (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
+				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Tier + 1, At.Col, At.Row, *Progress);
+		}
+	}
+
 	void GodSkillsCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -1601,6 +1656,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升），同时选神赐术式。用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>", PromoteCmd)
+	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "神迹闯一关（同一文明 1~3 人站在神迹格上或挨着）。用法：XW.Landmark.Trial <神迹> <人…>", LandmarkTrialCmd)
+	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "列出这张图的神迹（档、关数、各文明闯关进度）", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)

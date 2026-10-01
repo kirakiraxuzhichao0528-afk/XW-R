@@ -149,6 +149,9 @@ struct FCivilization
 	/** 本文明到过的最高序列（只升不降；信条层 2~7 的解锁看它；ER-6-11g d） */
 	ESequenceRank PeakRank = ESequenceRank::Mortal;
 
+	/** 神迹闯关进度：神迹 Id → 过了几关（关数 = 档 + 1 就是通关；远古收尾盘点 R2） */
+	TMap<FName, int32> LandmarkTrials;
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -255,6 +258,7 @@ struct FCivilization
 			Ar << Peak;
 			Civ.PeakRank = (ESequenceRank)Peak;
 		}
+		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
 		return Ar;
 	}
 };

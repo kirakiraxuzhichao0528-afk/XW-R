@@ -32,6 +32,7 @@
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
 #include "World/LandmarkTypes.h"
+#include "World/LandmarkTrials.h"
 
 namespace
 {
@@ -308,6 +309,13 @@ namespace
 		V.Field(TEXT("TradeRouteGold"), P.TradeRouteGold);
 	}
 
+	void Visit(FLandmarkTrialParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ThresholdPerTier"), P.ThresholdPerTier);
+		V.Field(TEXT("CompanionBonus"), P.CompanionBonus);
+		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -409,6 +417,7 @@ namespace
 			MakeEntry<FFaithParams>(TEXT("Faith")),
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
+			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
 		};
 		return List;
 	}
@@ -587,3 +596,4 @@ XW_DEFINE_PARAMS(FMonsterParams)
 XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
+XW_DEFINE_PARAMS(FLandmarkTrialParams)

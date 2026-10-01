@@ -198,3 +198,6 @@ Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的�
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
 Landmark,SerenityBonus,1,领土里有白阶泉的城安宁度 +几
 Landmark,TradeRouteGold,4,领土里有泪湖 / 金骸城的城，每条通往别国城的商路 +几金币
+LandmarkTrial,ThresholdPerTier,4,神迹闯关：档每高一档，判定时属性先扣几（档 1 不扣；成功率公式同挖宝：(属性 − 8) ÷ 10，夹在 10%~95%）
+LandmarkTrial,CompanionBonus,10,神迹闯关：每多一个同伴成功率加几个百分点（封顶 95%）
+LandmarkTrial,FailDivinityPerTier,10,神迹闯关没过：每人每档掉多少神性（进伤兵池，最少留 1）
