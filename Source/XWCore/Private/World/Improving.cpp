@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
+#include "World/Creeds.h"
 #include "Entity/CityTypes.h"
 #include "World/ProductionItem.h"
 
@@ -306,6 +307,13 @@ int32 TickImprovements(FXWWorld& World)
 	return Completed;
 }
 
+float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const float Percent = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("RepairCostPercent")) : 0.0f;
+	return FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost * (1.0f + Percent / 100.0f));
+}
+
 ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
@@ -323,7 +331,7 @@ ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
 	Item.Type = EProductionItemType::Repair;
 	Item.BuildingId = Def ? Def->Id : NAME_None;
 	Item.TargetTile = Tile;
-	Item.ProductionCost = FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost);
+	Item.ProductionCost = GetRepairCost(World, CityHandle);
 	Item.EnqueuedTurn = World.GetCurrentTurn();
 	City->ProductionQueue.Add(Item);
 	return ERepairResult::Ok;

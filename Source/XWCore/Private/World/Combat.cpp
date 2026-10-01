@@ -15,6 +15,7 @@
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Items.h"
+#include "World/Creeds.h"
 #include "World/Monsters.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
@@ -517,7 +518,7 @@ void TickRecovery(FXWWorld& World)
 			TArray<FPersonHandle> Order;
 			if (const FPersonHandle Defender = XWCityDefense::GetDefender(World, CityHandle); Defender.IsSet()) { Order.Add(Defender); }
 			for (FPersonHandle H : City->Citizens) { Order.AddUnique(H); }
-			float Budget = FMath::Max(0.0f, Params.CityEngagedRecovery);
+			float Budget = GetCityEngagedRecovery(World, CityHandle);
 			for (FPersonHandle H : Order)
 			{
 				Done.Add(H);
@@ -682,6 +683,13 @@ bool RogueAct(FXWWorld& World, FPersonHandle RogueHandle)
 		}
 	}
 	return false;
+}
+
+float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("EngagedRecoveryBonus")) : 0.0f;
+	return FMath::Max(0.0f, World.CombatParams.CityEngagedRecovery + Bonus);
 }
 
 void TickCombat(FXWWorld& World)

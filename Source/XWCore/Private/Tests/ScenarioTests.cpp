@@ -21,6 +21,9 @@
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
 #include "World/Creeds.h"
+#include "World/CityBorders.h"
+#include "World/Loyalty.h"
+#include "World/Serenity.h"
 #include "Entity/GodTypes.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/DistrictTypes.h"
@@ -72,6 +75,25 @@ namespace XWScenario
 		if (!City) { return 0.0f; }
 		return XWCityGrowth::GetFoodRequiredForNextPop(City->Citizens.Num(), Run.World.GrowthParams,
 			XWCreeds::GetEffect(Run.World, City->Civilization, TEXT("GrowthFoodPercent")));
+	}
+
+	/** 城的几项数（ER-6-11f b2）：与世界结算走同一个函数 */
+	const TArray<const TCHAR*>& CityStatNames()
+	{
+		static const TArray<const TCHAR*> Names = { TEXT("安宁"), TEXT("忠诚"), TEXT("住房"), TEXT("城界文化"), TEXT("交战恢复"), TEXT("修复"), TEXT("城墙减伤") };
+		return Names;
+	}
+
+	float CityStat(FRun& Run, FCityHandle City, const FString& Stat)
+	{
+		if (Stat == TEXT("安宁")) { return XWSerenity::ComputeCitySerenity(City, Run.World).GetTotal(); }
+		if (Stat == TEXT("忠诚")) { return XWLoyalty::Compute(City, Run.World).GetNet(); }
+		if (Stat == TEXT("住房")) { return Run.World.ComputeCityHousing(City); }
+		if (Stat == TEXT("城界文化")) { return XWBorders::GetCultureCost(Run.World, City); }
+		if (Stat == TEXT("交战恢复")) { return XWCombat::GetCityEngagedRecovery(Run.World, City); }
+		if (Stat == TEXT("修复")) { return XWImprove::GetRepairCost(Run.World, City); }
+		if (Stat == TEXT("城墙减伤")) { return XWCityDefense::GetWallReduction(Run.World, City) * 100.0f; }
+		return 0.0f;
 	}
 
 	bool FindAttackResult(const FString& Text, EAttackResult& Out)
@@ -717,6 +739,7 @@ namespace XWScenario
 				const FYields Y = Run.World.ComputeCityYields(C.Value);
 				for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#城产出%s%s"), *C.Key, GetYieldName((EYieldType)I)), Y.Values[I]); }
 				Run.Marks.Add(TEXT("#成长") + C.Key, FoodToGrow(Run, C.Value));
+				for (const TCHAR* Stat : CityStatNames()) { Run.Marks.Add(FString::Printf(TEXT("#城%s%s"), Stat, *C.Key), CityStat(Run, C.Value, Stat)); }
 				for (const TPair<FString, FCityHandle>& D : Run.Cities)
 				{
 					if (D.Value != C.Value) { Run.Marks.Add(FString::Printf(TEXT("#商路%s>%s"), *C.Key, *D.Key), XWTrade::GetRouteGold(Run.World, C.Value, D.Value)); }
@@ -994,6 +1017,27 @@ namespace XWScenario
 			const float Gain = Run.World.ComputeCityYields(*City).Get(Yield) - *Marked;
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要多 %.2f，实际多 %.2f"), *CityName, *Name, Want, Gain)); }
+		}
+		else if (Check == TEXT("CityStatGain") || Check == TEXT("CityStatRatio"))
+		{
+			// 城的一项数比 Mark 时（ER-6-11f b2）：City、Stat（安宁 / 忠诚 / 住房 / 城界文化 / 交战恢复 / 修复 / 城墙减伤）、Gain 或 Ratio
+			const FString CityName = S.GetStringField(TEXT("City"));
+			const FString Stat = S.GetStringField(TEXT("Stat"));
+			const FCityHandle* City = Run.Cities.Find(CityName);
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城%s%s"), *Stat, *CityName));
+			if (!City || !Marked) { Run.Fail(Index, TEXT("CityStat 写错了或没 Mark：") + Stat); return; }
+			const float Now = CityStat(Run, *City, *Stat);
+			if (Check == TEXT("CityStatGain"))
+			{
+				const float Want = (float)S.GetNumberField(TEXT("Gain"));
+				if (!FMath::IsNearlyEqual(Now - *Marked, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要多 %.3f，实际多 %.3f"), *CityName, *Stat, Want, Now - *Marked)); }
+			}
+			else
+			{
+				const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+				const float Ratio = *Marked != 0.0f ? Now / *Marked : 0.0f;
+				if (!FMath::IsNearlyEqual(Ratio, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要 ×%.3f，实际 ×%.3f"), *CityName, *Stat, Want, Ratio)); }
+			}
 		}
 		else if (Check == TEXT("FoodToGrowRatio"))
 		{

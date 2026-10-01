@@ -102,6 +102,9 @@ enum class ELoyaltyPressure : uint8
 	/** 政体与政令给的忠诚度（2026-09-26）：头人的城主加成、边防军 */
 	Governance,
 
+	/** 万神殿信条给的忠诚度（黄衣之下，ER-6-11f b2） */
+	Creeds,
+
 	Num
 };
 

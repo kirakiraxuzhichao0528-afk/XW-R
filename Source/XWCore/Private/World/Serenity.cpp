@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Creeds.h"
 #include "World/Wonders.h"
 
 #include "Entity/CityRegistry.h"
@@ -154,6 +155,8 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 
 	// ⭐ 构筑神迹（2026-09-26，ER-6-9）
 	Out.FromWonders = XWWonder::GetCitySerenity(World, CityHandle);
+	Out.FromCreeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CitySerenity"))   // 信条 · 安眠 / 暖屋（ER-6-11f b2）
+		+ (City->bIsCapital ? XWCreeds::GetEffect(World, City->Civilization, TEXT("CapitalSerenity")) : 0.0f);
 
 	return Out;
 }

@@ -11,6 +11,7 @@
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
 #include "World/Chronicle.h"
+#include "World/Creeds.h"
 #include "World/Items.h"
 #include "World/Loyalty.h"
 #include "World/NeutralSkillPool.h"
@@ -85,6 +86,11 @@ float GetWallReduction(const FXWWorld& World, FCityHandle City)
 		{
 			if (const FBuildingDef* Def = XWBuilding::Find(B.Id)) { Best = FMath::Max(Best, Def->WallDamageReductionPercent); }
 		}
+	}
+	// 信条 · 石基（ER-6-11f b2）：只对本来有城墙的城加 —— 有没有城墙决定城能不能出手
+	if (Best > 0.0f)
+	{
+		if (const FCity* C = World.GetCities().Find(City)) { Best += XWCreeds::GetEffect(World, C->Civilization, TEXT("WallReductionBonus")); }
 	}
 	return FMath::Clamp(Best / 100.0f, 0.0f, 1.0f);
 }

@@ -279,6 +279,9 @@ namespace XWCombat
 	 */
 	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);
 
+	/** 城在交战期间每回合合计最多回多少（`Combat.CityEngagedRecovery` + 信条 · 静默，ER-6-11f b2） */
+	XWCORE_API float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle City);
+
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------
 
 	/**

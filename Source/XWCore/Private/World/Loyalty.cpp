@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Loyalty.h"
+#include "World/Creeds.h"
 #include "World/Governor.h"
 
 #include "Entity/CityRegistry.h"
@@ -21,6 +22,7 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	case ELoyaltyPressure::FaithBalance:    return TEXT("信仰平衡");
 	case ELoyaltyPressure::Buildings:       return TEXT("建筑");
 	case ELoyaltyPressure::Governance:      return TEXT("政体与政令");
+	case ELoyaltyPressure::Creeds:          return TEXT("信条");
 	default:                                return TEXT("未知压力源");
 	}
 }
@@ -264,6 +266,9 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		+ (HasDefender(*City, World)
 			? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonLoyalty, World)
 			: 0.0f);
+
+	// --- 万神殿信条（ER-6-11f b2）：黄衣之下每城每回合 + ---
+	Out.Contributions[(int32)ELoyaltyPressure::Creeds] = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityLoyalty"));
 
 	return Out;
 }

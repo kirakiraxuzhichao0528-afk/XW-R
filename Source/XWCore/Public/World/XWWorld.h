@@ -528,6 +528,9 @@ public:
 	 */
 	float GetCityImprovementHousing(FCityHandle City) const;
 
+	/** 城的总住房：基础 + 建筑 + 区域 + 改良 + 构筑神迹 + 信条（近水而居 / 门扉，ER-6-11f b2）。每回合重算时用它 */
+	float ComputeCityHousing(FCityHandle City) const;
+
 	/**
 	 * 建城。三个同文明的人站在同一格即可 —— **不消耗任何人**。
 	 * @return 新城句柄；条件不满足时无效

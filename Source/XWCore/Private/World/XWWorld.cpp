@@ -1646,6 +1646,34 @@ float FXWWorld::GetCityImprovementHousing(FCityHandle City) const
 	return Total;
 }
 
+float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
+{
+	const FCity* CityData = Cities.Find(CityHandle);
+	if (!CityData) { return 0.0f; }
+	// ⚠️ 宫殿的住房也在建筑那一份里 —— 别再单独加一次
+	float Housing = CityData->BaseHousing
+		+ Districts.GetCityBuildingHousing(CityHandle)
+		+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
+		+ GetCityImprovementHousing(CityHandle)
+		+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
+
+	// 万神殿信条（ER-6-11f b2）：门扉每城 +；近水而居 临水的城 +（市中心挨着海岸 / 湖泊 / 河流）
+	Housing += XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("CityHousing"));
+	if (const float Water = XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("WaterCityHousing")); Water != 0.0f && GetGrid().IsValidIndex(CityData->CenterTile))
+	{
+		bool bWater = GetMap().GetTile(CityData->CenterTile).IsAdjacentToRiver();
+		TArray<int32> Around;
+		GetGrid().GetNeighbors(CityData->CenterTile, Around);
+		for (int32 T : Around)
+		{
+			const ETerrainType Terrain = GetMap().GetTile(T).Terrain;
+			if (Terrain == ETerrainType::Coast || Terrain == ETerrainType::Lake) { bWater = true; }
+		}
+		if (bWater) { Housing += Water; }
+	}
+	return Housing;
+}
+
 FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 {
 	// ⚠️ 非 const：相邻加成走缓存，读一次可能要重算并写回。
@@ -2123,11 +2151,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		if (FCity* CityData = Cities.Find(CityHandle))
 		{
 				// ⚠️ 宫殿的住房也在建筑那一份里 —— 别再单独加一次
-				CityData->Housing = CityData->BaseHousing
-					+ Districts.GetCityBuildingHousing(CityHandle)
-					+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
-					+ GetCityImprovementHousing(CityHandle)
-					+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
+				CityData->Housing = ComputeCityHousing(CityHandle);
 		}
 
 		// ③ 算产出（含区域相邻加成与建筑）

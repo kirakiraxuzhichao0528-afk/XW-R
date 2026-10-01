@@ -146,10 +146,13 @@ struct FCitySerenity
 	/** 构筑神迹给的（洗礼池 · 月狩祠，2026-09-26） */
 	float FromWonders = 0.0f;
 
+	/** 万神殿信条给的（安眠 · 暖屋，ER-6-11f b2） */
+	float FromCreeds = 0.0f;
+
 	/** ⚠️ 这座城要多少才够：`⌈人口 ÷ 2⌉` */
 	float Required = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders; }
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds; }
 
 	/** ⭐ 盈余（负数 = 缺口） */
 	float GetSurplus() const { return GetTotal() - Required; }

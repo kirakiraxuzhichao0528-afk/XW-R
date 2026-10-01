@@ -136,6 +136,9 @@ namespace XWImprove
 	 */
 	XWCORE_API ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle City, int32 Tile);
 
+	/** 这座城修一块改良要多少生产力：`District.ImprovementRepairCost` × (1 + 信条 · 换皮 %)（ER-6-11f b2） */
+	XWCORE_API float GetRepairCost(const FXWWorld& World, FCityHandle City);
+
 	/** 修复投满：这一格还归本城、改良还是已破坏就恢复；否则作废（生产力不退）。@return 修好了没有 */
 	XWCORE_API bool OnRepairFinished(FXWWorld& World, FCityHandle City, const FProductionItem& Item);
 }

@@ -50,7 +50,9 @@ namespace
 	{
 		static const TArray<FName> Names = {
 			TEXT("HolySiteFaith"), TEXT("CapitalCulture"), TEXT("WaterTileFood"), TEXT("TradeRouteGold"), TEXT("MineQuarryProduction"),
-			TEXT("CityFood"), TEXT("GrowthFoodPercent"), TEXT("CampusScience"), TEXT("CapitalAllYields") };
+			TEXT("CityFood"), TEXT("GrowthFoodPercent"), TEXT("CampusScience"), TEXT("CapitalAllYields"),
+			TEXT("CitySerenity"), TEXT("CapitalSerenity"), TEXT("CityLoyalty"), TEXT("WaterCityHousing"), TEXT("CityHousing"),
+			TEXT("BorderCulturePercent"), TEXT("EngagedRecoveryBonus"), TEXT("RepairCostPercent"), TEXT("WallReductionBonus") };
 		return Names;
 	}
 

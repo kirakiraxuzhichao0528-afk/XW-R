@@ -92,6 +92,10 @@ namespace XWCreeds
 	 *   A 产出：HolySiteFaith 有圣地的城 +信仰 · CapitalCulture 首都 +文化 · WaterTileFood 有人干活的海岸 / 湖泊格 +食物 ·
 	 *           TradeRouteGold 每条商路 +金币 · MineQuarryProduction 有人干活的完好矿山 / 采石场 +生产力 · CityFood 每城 +食物 ·
 	 *           GrowthFoodPercent 人口增长所需食物 ±% · CampusScience 有学院的城 +科技 · CapitalAllYields 首都六项产出各 +
+	 *   B 城市：CitySerenity 每城安宁度 + · CapitalSerenity 首都安宁度 + · CityLoyalty 每城每回合忠诚度 + ·
+	 *           WaterCityHousing 临水（市中心挨着海岸 / 湖泊 / 河流）的城住房 + · CityHousing 每城住房 + ·
+	 *           BorderCulturePercent 城界扩张所需文化 ±% · EngagedRecoveryBonus 交战期间城的恢复上限 + ·
+	 *           RepairCostPercent 修复改良的生产力 ±% · WallReductionBonus 城墙减伤 +N 个百分点（只对本来有城墙的城）
 	 */
 	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);
 }
