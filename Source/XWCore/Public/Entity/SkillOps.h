@@ -163,6 +163,9 @@ enum class EEffectVerb : uint8
 	/** 反击（ER-6-11g c3c，用户定：全作只有「反击」一个词条）：持有人对目标打一下，按攻击算，伤害来源 = 反击 */
 	Counter,
 
+	/** 普攻（ER-6-11g c4，用户定：原文「攻击」不带伤害率 = 普攻）：施法者对目标打一次完整的普攻（援护、反击、普攻完成、追击都照常） */
+	BasicAttack,
+
 	Num
 };
 
@@ -510,6 +513,8 @@ namespace EOpFlags
 		UntilSourceTurn    = 1 << 10,
 		/** 造成伤害：这一下无视目标的防御（攻击无视耐力、策略无视智力；ER-6-11g c3a，`无视防御`） */
 		IgnoreDefense      = 1 << 11,
+		/** 挂触发器：子指令的几率没掷中也扣次数（举旗讨逆「接下来 2 次伤害，每次 50%」；ER-6-11g c4，`没掷中也算次数`） */
+		CountMisses        = 1 << 12,
 	};
 }
 
@@ -607,6 +612,9 @@ struct FEffectOp
 	/** 次数（ER-6-11g c3c 从 MaxStacks 拆出来）：挂触发器 = 最多触发几次；规避 = 免几次；伤害修正 = 作用几下就没；0 = 不限 */
 	int32 Uses = 0;
 
+	/** 次数掷骰的上限（`次数` 写 `[1, 2]`；ER-6-11g c4）：0 = 不掷，就是 Uses */
+	int32 UsesMax = 0;
+
 	/** 叠层时一次加几层（`加几层`；ER-6-11g c3c）。叠层上限用 `MaxStacks`（0 = 不叠层） */
 	int32 AddStacks = 1;
 
@@ -624,7 +632,8 @@ struct FEffectOp
 		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps
 		   << O.TickChance     // ER-6-11g c2 —— 49 → 50
 		   << O.DecayPerHit    // ER-6-11g c3b —— 50 → 51
-		   << O.Uses << O.AddStacks << O.HpLines;   // ER-6-11g c3c —— 51 → 52
+		   << O.Uses << O.AddStacks << O.HpLines   // ER-6-11g c3c —— 51 → 52
+		   << O.UsesMax;   // ER-6-11g c4 —— 52 → 53
 		return Ar;
 	}
 };

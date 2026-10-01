@@ -1,0 +1,694 @@
+{
+ "Name": "g-c4-1 控制补全：暴走（射程内只有友军就打友军、被挑衅照挑衅打）；鬼算千机（自己与最近友方智力 +11%、敌人随机控制）；举旗讨逆（四维 −2.5%、两下伤害的窗口没掷中也算）；锦驹惊敌（术式里打一次普攻、动摇 70%、他行动前掷中混乱挡掉出手）；破阵狂澜（追击挂暴走）；未酬之智·天问（友方含自己挂策略减伤 −25%、次数掷骰 2 次用完消失）；绯蝶愈焰（打敌人同时治友方）（数值都是初阶投射 50%）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "People": [
+  {
+   "Id": "沉甲",
+   "Civ": 0,
+   "Tile": [
+    3,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "双姝乱心"
+   ]
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Tile": [
+    6,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌A友",
+   "Civ": 1,
+   "Tile": [
+    7,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "黄甲",
+   "Civ": 0,
+   "Tile": [
+    14,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "扬威挑阵"
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Tile": [
+    15,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌C友",
+   "Civ": 1,
+   "Tile": [
+    16,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "沉乙",
+   "Civ": 0,
+   "Tile": [
+    25,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "鬼算千机"
+   ]
+  },
+  {
+   "Id": "友乙",
+   "Civ": 0,
+   "Tile": [
+    24,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌D",
+   "Civ": 1,
+   "Tile": [
+    26,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "黄乙",
+   "Civ": 0,
+   "Tile": [
+    35,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "举旗讨逆"
+   ]
+  },
+  {
+   "Id": "敌E",
+   "Civ": 1,
+   "Tile": [
+    36,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "黄丙",
+   "Civ": 0,
+   "Tile": [
+    5,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "锦驹惊敌"
+   ]
+  },
+  {
+   "Id": "敌F",
+   "Civ": 1,
+   "Tile": [
+    6,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "潮甲",
+   "Civ": 0,
+   "Tile": [
+    15,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "破阵狂澜"
+   ]
+  },
+  {
+   "Id": "敌G",
+   "Civ": 1,
+   "Tile": [
+    16,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "沉丙",
+   "Civ": 0,
+   "Tile": [
+    25,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "未酬之智·天问"
+   ]
+  },
+  {
+   "Id": "友丙",
+   "Civ": 0,
+   "Tile": [
+    24,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌H",
+   "Civ": 1,
+   "Tile": [
+    26,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "余甲",
+   "Civ": 0,
+   "Tile": [
+    35,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "绯蝶愈焰"
+   ]
+  },
+  {
+   "Id": "友丁",
+   "Civ": 0,
+   "Tile": [
+    34,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌I",
+   "Civ": 1,
+   "Tile": [
+    36,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Cast",
+   "Who": "沉甲",
+   "Skill": "双姝乱心",
+   "Targets": [
+    "敌A"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "暴走",
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "AttackRange",
+   "Magnitude": -1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌A",
+   "Target": "沉甲"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "敌A友"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌A友",
+   "BelowMark": true
+  },
+  {
+   "Do": "Cast",
+   "Who": "沉甲",
+   "Skill": "双姝乱心",
+   "Targets": [
+    "敌C"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "黄甲",
+   "Skill": "扬威挑阵",
+   "Targets": [
+    "敌C"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌C",
+   "Target": "敌C友"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "黄甲"
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.0
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉乙",
+   "Target": "敌D"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "鬼算千机"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "沉乙",
+   "Tag": "智力",
+   "Magnitude": 1.32,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "友乙",
+   "Tag": "智力",
+   "Magnitude": 1.32,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "混乱",
+   "Turns": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Attack",
+   "Who": "黄乙",
+   "Target": "敌E"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "举旗讨逆"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌E",
+   "Tag": "力量",
+   "Magnitude": -0.3,
+   "Turns": 2
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌E",
+   "Is": 1
+  },
+  {
+   "Do": "Cast",
+   "Who": "黄乙",
+   "Skill": "心击",
+   "Targets": [
+    "敌E"
+   ]
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "敌E",
+   "Is": 0
+  },
+  {
+   "Check": "Status",
+   "Who": "敌E",
+   "Tag": "混乱",
+   "Is": false
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "黄丙",
+   "SkillTargets": [
+    "敌F"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "锦驹惊敌"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌F",
+   "BelowMark": true
+  },
+  {
+   "Check": "Status",
+   "Who": "敌F",
+   "Tag": "动摇",
+   "Magnitude": 0.7,
+   "Turns": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.1
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌F",
+   "Target": "黄丙",
+   "Expect": "NothingToDo"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌F",
+   "Tag": "混乱",
+   "Turns": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "潮甲",
+   "Target": "敌G"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "破阵狂澜"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌G",
+   "Tag": "暴走",
+   "Turns": 1
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.6
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉丙",
+   "SkillTargets": [
+    "敌H"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "未酬之智·天问"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友丙",
+   "Tag": "Taken",
+   "Filter": "策略",
+   "Magnitude": -0.25
+  },
+  {
+   "Check": "Status",
+   "Who": "沉丙",
+   "Tag": "Taken",
+   "Filter": "策略",
+   "Magnitude": -0.25
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌H",
+   "Skill": "心击",
+   "Targets": [
+    "友丙"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友丙",
+   "Tag": "Taken",
+   "Filter": "策略"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌H",
+   "Skill": "心击",
+   "Targets": [
+    "友丙"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友丙",
+   "Tag": "Taken",
+   "Filter": "策略",
+   "Is": false
+  },
+  {
+   "Do": "Hurt",
+   "Who": "友丁",
+   "Amount": 40
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "SkillTargets": [
+    "敌I"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "绯蝶愈焰"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "友丁",
+   "AboveMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌I",
+   "BelowMark": true
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

@@ -297,7 +297,8 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			Effect = Effects.FindByPredicate(
 				[Id](const FEffectInstance& E) { return E.Id == Id; });
 			if (!Effect) { ++Fired; continue; }
-			if (R.Executed == 0) { continue; }   // 条件没过 / 没目标：不算触发一次，不扣次数（ER-6-11g c3a）
+			// 条件没过 / 没目标：不算触发一次，不扣次数（ER-6-11g c3a）；写了「没掷中也算次数」的照扣（c4）
+			if (R.Executed == 0 && !Effect->Snapshot.Contains(TEXT("CountMisses"))) { continue; }
 		}
 
 		++Fired;

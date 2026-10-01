@@ -1187,7 +1187,8 @@ public:
 	// ⭐ 同日（ER-6-11g c2）：`FEffectOp::TickChance`、`FOpCondition::bSameSkill`（持续伤害）—— 49 → 50。
 	// ⭐ 同日（ER-6-11g c3b）：`FEffectOp::DecayPerHit`（递减的减伤）—— 50 → 51。
 	// ⭐ 同日（ER-6-11g c3c）：`FEffectOp::Uses` / `AddStacks` / `HpLines`（叠层、血线）—— 51 → 52。
-	static constexpr int32 SaveStateVersion = 52;
+	// ⭐ 同日（ER-6-11g c4）：`FEffectOp::UsesMax`（次数掷骰）—— 52 → 53。
+	static constexpr int32 SaveStateVersion = 53;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

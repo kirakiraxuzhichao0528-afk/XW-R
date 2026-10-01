@@ -78,7 +78,8 @@ namespace
 			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
 			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
 			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
-			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线") };
+			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线"),
+			TEXT("百分比"), TEXT("没掷中也算次数") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -183,6 +184,14 @@ namespace
 		}
 		if (O.TryGetNumberField(TEXT("每跳几率"), Number)) { Op.TickChance = (float)Number; }
 		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.Uses = (int32)Number; }   // 最多触发几次 / 免几次 / 作用几下（ER-6-11g c3a；c3c 起存 Uses）
+		const TArray<TSharedPtr<FJsonValue>>* UsesRange = nullptr;
+		if (O.TryGetArrayField(TEXT("次数"), UsesRange) && UsesRange->Num() == 2)   // [最少, 最多]：掷骰（c4）
+		{
+			Op.Uses = (int32)(*UsesRange)[0]->AsNumber();
+			Op.UsesMax = (int32)(*UsesRange)[1]->AsNumber();
+		}
+		if (O.TryGetBoolField(TEXT("百分比"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfAttribute; }   // 目标自己那一项的百分比（c4）
+		if (O.TryGetBoolField(TEXT("没掷中也算次数"), bFlag) && bFlag) { Op.Flags |= EOpFlags::CountMisses; }
 		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
 		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
 		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }

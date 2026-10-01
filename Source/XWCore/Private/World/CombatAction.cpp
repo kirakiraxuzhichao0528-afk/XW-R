@@ -32,6 +32,7 @@ namespace
 	const FName TagCounter(TEXT("反击"));
 	const FName TagWaver(TEXT("动摇"));
 	const FName TagRest(TEXT("休整"));
+	const FName TagRampage(TEXT("暴走"));
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -139,11 +140,12 @@ namespace
 		bNeedsTargets = false; bEnemies = false; bHeal = false;
 		for (const FEffectOp& Op : FX.Ops)
 		{
-			if (!bNeedsTargets && (Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup
-				|| Op.Target == EOpTarget::AllySingle || Op.Target == EOpTarget::AllyGroup))
+			if (Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup
+				|| Op.Target == EOpTarget::AllySingle || Op.Target == EOpTarget::AllyGroup)
 			{
 				bNeedsTargets = true;
-				bEnemies = Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup;
+				// 有任何一条打敌人就按敌人挑；友方那一边由执行器从距离内补（敌我混合目标，ER-6-11g c4）
+				bEnemies = bEnemies || Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup;
 			}
 			if (Op.Verb == EEffectVerb::Heal || (Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagRest)) { bHeal = true; }
 		}
@@ -208,6 +210,31 @@ namespace
 			return DA != DB ? DA < DB : PA->TileIndex < PB->TileIndex;
 		});
 		for (int32 I = 0; I < Pool.Num() && Out.Num() < Want; ++I) { Out.Add(Pool[I]); }
+	}
+
+	/** 暴走的候选：距离内站着的人，敌我都算，不含自己（城里的不算；ER-6-11g c4） */
+	void RampagePool(const FXWWorld& World, FPersonHandle Actor, int32 Origin, int32 Range, TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		if (Origin == INDEX_NONE) { return; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Origin, Range, Disk);
+		for (int32 T : Disk)
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (H != Actor && P && P->IsOnMap() && P->IsStanding()) { Out.AddUnique(H); }
+			}
+		}
+	}
+
+	/** 暴走随机挑一个（场景可用 `DebugOpRoll` 固定） */
+	int32 RampagePick(FXWWorld& World, int32 Num)
+	{
+		if (Num <= 1) { return 0; }
+		if (World.DebugOpRoll >= 0.0f) { return FMath::Clamp(FMath::FloorToInt(World.DebugOpRoll * Num), 0, Num - 1); }
+		return World.GetSimulationStream().RandRange(0, Num - 1);
 	}
 
 	/** 这条术式的准备标记（乱击：掷中后挂上，下一次出手直接打出） */
@@ -414,6 +441,86 @@ void FlushHits(FXWWorld& World)
 	XWBattle::AdvanceAll(World);
 }
 
+/** 一次完整的普攻：援护 → 伤害 → 普攻完成 → 反击 → 追击（ER-6-11g c4 从 `Act` 拆出来，术式动作「普攻」也走它） */
+static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHandle Target, int32 Origin, FActReport& Report)
+{
+	if (!CanBeHit(World, Target) || !CanBeHit(World, ActorHandle)) { return; }
+	FPersonHandle Victim = Target;
+	// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
+	if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
+		Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
+		&& AreHostile(*World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
+	{
+		Victim = Cover->Source;
+		Report.CoveredBy = Victim;
+	}
+
+	const float Damage = ComputeHit(World, ActorHandle, Victim, 1.0f, /*bStrategy*/ false);
+	const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage);
+	const FPerson* V = World.GetEntities().FindPerson(Victim);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
+		Distance(World, ActorHandle, Victim), Damage, Report.CoveredBy.IsSet() ? TEXT("（援护挡下）") : TEXT(""), bDowned ? TEXT("，打倒了") : TEXT(""));
+	Report.Attack.Target = Victim;
+	Report.Attack.Damage = Damage;
+	Report.Attack.bDowned = bDowned;
+
+	// 普攻完成：派发触发器（横扫：打攻击目标周围的敌人）
+	FEffectContext Ctx = MakeContext(World, ActorHandle);
+	Ctx.AttackTarget = Victim;
+	Ctx.TriggerSource = ActorHandle;
+	Ctx.TriggerTarget = Victim;
+	World.Effects.Dispatch(World, EBattleEvent::BasicAttackCompleted, ActorHandle, &Ctx);
+
+	// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
+	if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
+		Counter && CanBeHit(World, Victim) && CanBeHit(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
+	{
+		// 城里的守军从市中心算射程
+		const int32 VRange = GetAttackRange(World, Victim);
+		const FPerson* VP = World.GetEntities().FindPerson(Victim);
+		const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
+		const int32 VTile = EffectiveTile(World, Victim);
+		if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
+		{
+			const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
+			Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
+			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage, false, EDamageFilter::Counter);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」反击「%s」：%.1f 伤害%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT("，打倒了") : TEXT(""));
+		}
+	}
+
+	// ④ 追击：普攻打中、攻击目标还站着
+	TArray<FSlotSkill> Pursuits;
+	if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(World, ActorHandle, *Me, ESkillKind::Pursuit, Pursuits); }
+	for (const FSlotSkill& S : Pursuits)
+	{
+		if (!CanBeHit(World, Victim)) { continue; }
+		{
+			// 试图发动追击（ER-6-11g c3c）：掷之前对出手的人派发；「伤害来源」= 他本人
+			FEffectContext TryCtx = MakeContext(World, ActorHandle);
+			TryCtx.TriggerSource = ActorHandle;
+			TryCtx.TriggerTarget = Victim;
+			World.Effects.Dispatch(World, EBattleEvent::PursuitAttempted, ActorHandle, &TryCtx);
+			if (!Standing(World, ActorHandle) || !CanBeHit(World, Victim)) { break; }
+		}
+		if (!Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
+		FEffectContext PCtx = MakeContext(World, ActorHandle);
+		PCtx.AttackTarget = Victim;
+		PCtx.SkillId = S.Skill->Id;
+		PCtx.HitSource = EDamageFilter::PursuitSkill;
+		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
+		Report.Fired.Add(S.Skill->Id);
+		LogFired(World, ActorHandle, *S.Skill, R);
+	}
+}
+
+float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
+{
+	FActReport Local;
+	DoBasicAttack(World, Attacker, Target, EffectiveTile(World, Attacker), Local);
+	return Local.Attack.Damage;
+}
+
 EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& Order, FActReport* OutReport)
 {
 	FActReport Local;
@@ -438,6 +545,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	{
 		// 行动开始（ER-6-11g c3b）：他身上监听它的触发器跑（不动明王：每回合行动时挂减伤）
 		FEffectContext TurnCtx = MakeContext(World, ActorHandle);
+		TurnCtx.TriggerSource = ActorHandle;   // 「伤害来源」「被伤害者」都是他本人（锦驹惊敌：他行动时掷混乱；ER-6-11g c4）
+		TurnCtx.TriggerTarget = ActorHandle;
 		World.Effects.Dispatch(World, EBattleEvent::ActorTurnBegin, ActorHandle, &TurnCtx);
 		Actor = World.GetEntities().FindPerson(ActorHandle);
 		if (!Actor || !Actor->IsStanding()) { return EAttackResult::Incapacitated; }
@@ -450,14 +559,25 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 	// --- ① 先把普攻目标核对清楚（给了却打不了就整次作废，什么都不做）---
 	FPersonHandle Target;
+	const bool bRampage = FindOn(World, ActorHandle, TagRampage) != nullptr;   // 暴走（ER-6-11g c4）
+	bool bTaunted = false;
 	if (Order.AttackTile != INDEX_NONE && bCanBasic)
 	{
 		int32 Tile = Order.AttackTile;
-		// 挑衅：挑衅者还站着、在射程里，就只能打他（用户定：失控者也遵守）
+		// 挑衅：挑衅者还站着、在射程里，就只能打他（用户定：失控者也遵守；暴走时也是挑衅优先）
 		if (const FEffectInstance* Taunt = FindOn(World, ActorHandle, TagTaunt);
 			Taunt && Standing(World, Taunt->Source) && Distance(World, ActorHandle, Taunt->Source) <= Range)
 		{
 			Tile = World.GetEntities().FindPerson(Taunt->Source)->TileIndex;
+			bTaunted = true;
+		}
+		else if (bRampage)
+		{
+			// 暴走：射程内随机一个人（敌我都可能，不含自己），他指定的作废
+			TArray<FPersonHandle> Pool;
+			RampagePool(World, ActorHandle, Origin, Range, Pool);
+			if (Pool.Num() == 0) { return EAttackResult::NoTarget; }
+			Tile = World.GetEntities().FindPerson(Pool[RampagePick(World, Pool.Num())])->TileIndex;
 		}
 		if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
 		const FCityHandle City = XWCityDefense::GetCityAtCenter(World, Tile);
@@ -478,7 +598,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		}
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!T) { return EAttackResult::NoTarget; }
-		if (!City.IsSet() && !AreHostile(*Actor, *T)) { return EAttackResult::NotHostile; }
+		if (!City.IsSet() && !AreHostile(*Actor, *T) && !(bRampage && !bTaunted)) { return EAttackResult::NotHostile; }   // 暴走可以打友军
 		if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
 		if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
 	}
@@ -492,7 +612,17 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		bool bNeedsTargets, bEnemies, bHeal;
 		ClassifySkill(*S.FX, bNeedsTargets, bEnemies, bHeal);
 		TArray<FPersonHandle> Chosen;
-		if (bNeedsTargets)
+		const int32 SkillRange = FMath::Max(0, (S.Skill->Range == INDEX_NONE ? Range : S.Skill->Range) + World.Effects.GetRangeBonus(ActorHandle, TEXT("SkillRange")));
+		if (bNeedsTargets && bEnemies && bRampage)
+		{
+			// 暴走：伤害 / 减益术式的目标从距离内所有人里随机挑（敌我都可能）
+			TArray<FPersonHandle> Pool;
+			RampagePool(World, ActorHandle, Origin, SkillRange, Pool);
+			const int32 Want = S.FX->TargetsMin == S.FX->TargetsMax ? S.FX->TargetsMin : World.GetSimulationStream().RandRange(S.FX->TargetsMin, S.FX->TargetsMax);
+			while (Pool.Num() > 0 && Chosen.Num() < Want) { const int32 K = RampagePick(World, Pool.Num()); Chosen.Add(Pool[K]); Pool.RemoveAt(K); }
+			if (Chosen.Num() == 0) { continue; }
+		}
+		else if (bNeedsTargets)
 		{
 			PickSkillTargets(World, ActorHandle, Origin, *S.Skill, *S.FX, Order.SkillTiles, bEnemies, bHeal, Chosen);
 			if (Chosen.Num() == 0) { continue; }   // 距离内没目标：不掷
@@ -530,6 +660,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		Ctx.ChosenTargets = Chosen;
 		Ctx.AttackTarget = Target;
 		Ctx.SkillId = S.Skill->Id;
+		Ctx.bAnySide = bRampage && bEnemies;
+		Ctx.SkillRange = SkillRange;
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), Ctx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
@@ -539,76 +671,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	const FCityHandle TargetCity = Target.IsSet() ? World.GetCities().GetCityOf(Target) : FCityHandle();
 
 	// --- ③ 普攻（目标可能已被主动术式打倒）---
-	if (Target.IsSet() && CanBeHit(World, Target) && CanBeHit(World, ActorHandle))
-	{
-		FPersonHandle Victim = Target;
-		// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
-		if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
-			Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
-			&& AreHostile(*World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
-		{
-			Victim = Cover->Source;
-			Report.CoveredBy = Victim;
-		}
-
-		const float Damage = ComputeHit(World, ActorHandle, Victim, 1.0f, /*bStrategy*/ false);
-		const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage);
-		const FPerson* V = World.GetEntities().FindPerson(Victim);
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
-			Distance(World, ActorHandle, Victim), Damage, Report.CoveredBy.IsSet() ? TEXT("（援护挡下）") : TEXT(""), bDowned ? TEXT("，打倒了") : TEXT(""));
-		Report.Attack.Target = Victim;
-		Report.Attack.Damage = Damage;
-		Report.Attack.bDowned = bDowned;
-
-		// 普攻完成：派发触发器（横扫：打攻击目标周围的敌人）
-		FEffectContext Ctx = MakeContext(World, ActorHandle);
-		Ctx.AttackTarget = Victim;
-		Ctx.TriggerSource = ActorHandle;
-		Ctx.TriggerTarget = Victim;
-		World.Effects.Dispatch(World, EBattleEvent::BasicAttackCompleted, ActorHandle, &Ctx);
-
-		// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
-		if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
-			Counter && CanBeHit(World, Victim) && CanBeHit(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
-		{
-			// 城里的守军从市中心算射程
-			const int32 VRange = GetAttackRange(World, Victim);
-			const FPerson* VP = World.GetEntities().FindPerson(Victim);
-			const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
-			const int32 VTile = EffectiveTile(World, Victim);
-			if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
-			{
-				const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
-				Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
-				const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage, false, EDamageFilter::Counter);
-				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」反击「%s」：%.1f 伤害%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT("，打倒了") : TEXT(""));
-			}
-		}
-
-		// ④ 追击：普攻打中、攻击目标还站着
-		TArray<FSlotSkill> Pursuits;
-		if (const FPerson* Me = World.GetEntities().FindPerson(ActorHandle); Me && Me->IsStanding()) { GetSlotSkills(World, ActorHandle, *Me, ESkillKind::Pursuit, Pursuits); }
-		for (const FSlotSkill& S : Pursuits)
-		{
-			if (!CanBeHit(World, Victim)) { continue; }
-			{
-				// 试图发动追击（ER-6-11g c3c）：掷之前对出手的人派发；「伤害来源」= 他本人
-				FEffectContext TryCtx = MakeContext(World, ActorHandle);
-				TryCtx.TriggerSource = ActorHandle;
-				TryCtx.TriggerTarget = Victim;
-				World.Effects.Dispatch(World, EBattleEvent::PursuitAttempted, ActorHandle, &TryCtx);
-				if (!Standing(World, ActorHandle) || !CanBeHit(World, Victim)) { break; }
-			}
-			if (!Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
-			FEffectContext PCtx = MakeContext(World, ActorHandle);
-			PCtx.AttackTarget = Victim;
-			PCtx.SkillId = S.Skill->Id;
-			PCtx.HitSource = EDamageFilter::PursuitSkill;
-			const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
-			Report.Fired.Add(S.Skill->Id);
-			LogFired(World, ActorHandle, *S.Skill, R);
-		}
-	}
+	if (Target.IsSet()) { DoBasicAttack(World, ActorHandle, Target, Origin, Report); }
 
 	// --- ⑤ 用掉这次出手 ---
 	if (FPerson* Me = World.GetEntities().FindPerson(ActorHandle))

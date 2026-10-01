@@ -247,6 +247,12 @@ namespace XWCombat
 	 */
 	XWCORE_API EAttackResult Act(FXWWorld& World, FPersonHandle Actor, const FActOrder& Order, FActReport* OutReport = nullptr);
 
+	/**
+	 * 一次完整的普攻（ER-6-11g c4 从出手里拆出来，出手和术式动作「普攻」共用）：援护改打援护者 → 伤害 → 普攻完成 → 反击 → 追击。
+	 * 双方有一个站不住就不打。@return 普攻打出的伤害
+	 */
+	XWCORE_API float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
+
 	/** 攻击距离 = 主手射程 + 身上的「攻击距离」修正（至少 1） */
 	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);
 

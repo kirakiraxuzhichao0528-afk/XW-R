@@ -163,6 +163,12 @@ struct FEffectContext
 	float TriggerHpRatioBefore = -1.0f;
 	float TriggerHpRatioAfter = -1.0f;
 
+	/** 施法者在暴走（ER-6-11g c4）：选好的目标不分敌我都算「敌军」 */
+	bool bAnySide = false;
+
+	/** 这条术式的距离（敌我混合目标时，友方那一边按它挑；ER-6-11g c4）；INDEX_NONE = 不知道 */
+	int32 SkillRange = INDEX_NONE;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;
