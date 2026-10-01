@@ -1626,7 +1626,7 @@ namespace XWScenario
 			// 发动几率 = 表里的几率（范围取上限）× 投射比例（ER-6-11g c1）：Who、Skill、Value
 			const FNeutralSkillDef* D = XWNeutralSkills::FindAny(FName(*S.GetStringField(TEXT("Skill"))));
 			if (!D) { Run.Fail(Index, TEXT("SkillChance 的术式写错了")); return; }
-			const float Got = XWSkillEffects::GetProjectedChance(*D, XWSkillSlots::GetProjection(Run.World, Run.Get(Who), D->Id));
+			const float Got = XWCombat::GetFireChance(Run.World, Run.Get(Who), *D, /*bConsume*/ false);   // 含发动率加成（c5b）
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.0001f)) { Run.Fail(Index, FString::Printf(TEXT("%s「%s」发动几率想要 %.4f，实际 %.4f"), *Who, *D->Name, Want, Got)); }
 		}

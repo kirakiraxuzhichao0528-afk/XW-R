@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BattleEffects.h"
+#include "World/Combat.h"
 #include "World/NeutralSkillPool.h"
 
 #include "Entity/EntityRegistry.h"
@@ -279,6 +280,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			FEffectContext SubCtx = *Ctx;
 			SubCtx.Caster = Effect->Source;
 			SubCtx.SkillId = Effect->SourceSkill;
+			SubCtx.Round = XWCombat::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
 			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
 			const FNeutralSkillDef* From = XWNeutralSkills::FindAny(Effect->SourceSkill);
 			SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
@@ -460,6 +462,38 @@ namespace
 			? FName(TEXT("Dealt")) : FName(TEXT("Taken"));
 		return E.Tags.Contains(Tag);
 	}
+}
+
+float FBattleEffects::GetSkillChanceBonus(FPersonHandle Person, FName SkillId, ESkillKind Kind, bool bHasDamage, bool bConsume)
+{
+	static const FName Tag(TEXT("SkillChance"));
+	float Sum = 0.0f;
+	for (int32 I = Effects.Num() - 1; I >= 0; --I)
+	{
+		FEffectInstance& E = Effects[I];
+		if (E.Owner != Person || !E.Tags.Contains(Tag)) { continue; }
+		if (E.Filter == EDamageFilter::ActiveSkill && Kind != ESkillKind::Active) { continue; }
+		if (E.Filter == EDamageFilter::PursuitSkill && Kind != ESkillKind::Pursuit) { continue; }
+		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != SkillId) { continue; }
+		if (E.Snapshot.Contains(TEXT("DamageOnly")) && !bHasDamage) { continue; }
+		Sum += E.Magnitude * FMath::Max(1, E.StackCount);
+		if (bConsume && E.RemainingEffects > 0 && --E.RemainingEffects == 0) { Effects.RemoveAt(I); }
+	}
+	return Sum;
+}
+
+float FBattleEffects::GetSkillRateBonus(FPersonHandle Person, FName SkillId, bool bStrategy) const
+{
+	static const FName Tag(TEXT("SkillRate"));
+	float Sum = 0.0f;
+	for (const FEffectInstance& E : Effects)
+	{
+		if (E.Owner != Person || E.SourceSkill != SkillId || !E.Tags.Contains(Tag)) { continue; }
+		if (E.Filter == EDamageFilter::Strategy && !bStrategy) { continue; }
+		if (E.Filter == EDamageFilter::Physical && bStrategy) { continue; }
+		Sum += E.Magnitude * FMath::Max(1, E.StackCount);
+	}
+	return Sum;
 }
 
 bool FBattleEffects::ConsumeEvade(FPersonHandle Person)

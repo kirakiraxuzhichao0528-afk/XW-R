@@ -67,6 +67,8 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::Counter:           return TEXT("反击");
 	case EEffectVerb::BasicAttack:       return TEXT("普攻");
 	case EEffectVerb::PickRandom:        return TEXT("随机挑人");
+	case EEffectVerb::ModifySkillChance: return TEXT("修改发动率");
+	case EEffectVerb::ModifySkillRate:   return TEXT("修改伤害率");
 	default:                             return TEXT("无");
 	}
 }

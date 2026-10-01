@@ -102,6 +102,7 @@ namespace
 		Ctx.Effects = &World.Effects;
 		Ctx.Params = &World.CombatParams;
 		Ctx.Caster = Caster;
+		Ctx.Round = GetEngagedRound(World, Caster);   // 交战第几回合（c5b）
 		return Ctx;
 	}
 
@@ -329,6 +330,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	const bool bWasEngaged = P->LastEngagedTurn != INDEX_NONE && Turn - P->LastEngagedTurn < FMath::Max(1, World.CombatParams.DisengageTurns);
 	P->LastEngagedTurn = Turn;
 	if (bWasEngaged) { return; }
+	P->EngagedSinceTurn = Turn;   // 交战第 1 回合（c5b）
 
 	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
@@ -503,7 +505,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 			World.Effects.Dispatch(World, EBattleEvent::PursuitAttempted, ActorHandle, &TryCtx);
 			if (!Standing(World, ActorHandle) || !CanBeHit(World, Victim)) { break; }
 		}
-		if (!Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio))) { continue; }
+		if (!Roll(World, GetFireChance(World, ActorHandle, *S.Skill, /*bConsume*/ true))) { continue; }
 		FEffectContext PCtx = MakeContext(World, ActorHandle);
 		PCtx.AttackTarget = Victim;
 		PCtx.SkillId = S.Skill->Id;
@@ -512,6 +514,27 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
 	}
+}
+
+int32 GetEngagedRound(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || P->EngagedSinceTurn == INDEX_NONE || P->LastEngagedTurn == INDEX_NONE) { return 1; }
+	const int32 Turn = World.GetCurrentTurn();
+	if (Turn - P->LastEngagedTurn >= FMath::Max(1, World.CombatParams.DisengageTurns)) { return 1; }   // 已经脱离
+	return FMath::Max(1, Turn - P->EngagedSinceTurn + 1);
+}
+
+float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill, bool bConsume)
+{
+	const float Base = XWSkillEffects::GetProjectedChance(Skill, XWSkillSlots::GetProjection(World, Person, Skill.Id));
+	if (Base >= 1.0f) { return 1.0f; }
+	bool bHasDamage = false;
+	if (const FSkillEffectDef* FX = XWSkillEffects::Find(Skill.Id))
+	{
+		for (const FEffectOp& Op : FX->Ops) { if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickRandom) { bHasDamage = true; } }
+	}
+	return FMath::Min(1.0f, Base + World.Effects.GetSkillChanceBonus(Person, Skill.Id, Skill.Kind, bHasDamage, bConsume));
 }
 
 float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
@@ -635,7 +658,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		{
 			World.Effects.Remove([PreparedId](const FEffectInstance& E) { return E.Id == PreparedId; });
 		}
-		else if (bCanActive && Roll(World, XWSkillEffects::GetProjectedChance(*S.Skill, S.Ratio)))
+		else if (bCanActive && Roll(World, GetFireChance(World, ActorHandle, *S.Skill, /*bConsume*/ true)))
 		{
 			if (S.FX->Prepare > 0)
 			{

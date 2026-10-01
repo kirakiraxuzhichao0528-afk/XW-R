@@ -7,6 +7,7 @@
 
 // ⭐ `FEffectInstance::SubOps` 要 `FEffectOp`
 #include "Entity/SkillOps.h"
+#include "World/SignatureSkills.h"
 
 class FXWWorld;
 
@@ -654,6 +655,15 @@ public:
 
 	/** 这个人身上的全部移除（死了）；返回移除了几条 */
 	int32 RemoveAllOn(FPersonHandle Person);
+
+	/**
+	 * 发动率加成（ER-6-11g c5b）：身上「修改发动率」之和（× 层数）。Kind = 这条术式是主动还是追击；
+	 * bHasDamage = 这条带伤害（只算带伤害的加成要它）；bConsume = 真的在掷，「用一次就没」的扣掉
+	 */
+	float GetSkillChanceBonus(FPersonHandle Person, FName SkillId, ESkillKind Kind, bool bHasDamage, bool bConsume);
+
+	/** 本术式伤害率加成（ER-6-11g c5b）：挂在这人身上、来源是这条术式的「修改伤害率」之和（× 层数），按攻击 / 策略筛 */
+	float GetSkillRateBonus(FPersonHandle Person, FName SkillId, bool bStrategy) const;
 
 	/** 规避（ER-6-11g c3b）：身上有就扣一次（扣完移除），返回 true = 这一下伤害作废 */
 	bool ConsumeEvade(FPersonHandle Person);

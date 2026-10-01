@@ -96,12 +96,12 @@ namespace
 	}
 
 	/** 随机挑人的候选（ER-6-11g c5a）：术式距离内站着的人；bAnyOne = 自己以外任意一人，否则只要敌人（暴走时敌我都算） */
-	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out)
+	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out, int32 PickRange = 0)
 	{
 		const FXWWorld& World = *Ctx.World;
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
-		const int32 Range = Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
+		const int32 Range = PickRange > 0 ? PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
 		for (int32 T : Disk)
@@ -637,10 +637,37 @@ namespace
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
 			const bool bStrategy = (Op.Flags & EOpFlags::IsStrategy) != 0;
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, bStrategy, -1.0f, Ctx.HitSource,
+			if (Target == Ctx.Caster) { ++Report.NoTarget; return; }   // 术式伤害不打自己（独断江天打友方那一下；c5b）
+			float Rate = Op.Magnitude;
+			if (Op.MagnitudeMax > Op.Magnitude)   // 伤害率随机区间（凌霄盛怒斩；c5b）
+			{
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				Rate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, Roll);
+			}
+			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
+			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
 			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0);
 			Report.TotalDamage += Damage;
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::ModifySkillChance:
+		case EEffectVerb::ModifySkillRate:
+		{
+			// 发动率 / 本术式伤害率加成（ER-6-11g c5b）：挂成效果实例，出手 / 伤害时去读
+			FEffectInstance E = MakeInstance(Op, Ctx, Target, EEffectCategory::RuleOverride, Value);
+			E.Tags.Reset();
+			E.Tags.Add(Op.Verb == EEffectVerb::ModifySkillChance ? FName(TEXT("SkillChance")) : FName(TEXT("SkillRate")));
+			E.Filter = Op.Filter;
+			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }
+			if (Op.Flags & EOpFlags::DamageSkillsOnly) { E.Snapshot.Add(TEXT("DamageOnly"), 1.0f); }
+			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }
+			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }
+			bool bRefreshed = false;
+			if (!ResolveStacking(*Ctx.Effects, E, bRefreshed)) { if (bRefreshed) { ++Report.Executed; } else { ++Report.ConditionFailed; } return; }
+			Ctx.Effects->Apply(MoveTemp(E));
 			++Report.Executed;
 			return;
 		}
@@ -1040,11 +1067,12 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		if (Op.Verb == EEffectVerb::PickRandom)
 		{
 			FXWWorld& W = *Ctx.World;
+			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }   // 随机挑人自己的条件（交战第 4 回合起；c5b）
 			const int32 Times = Op.Uses > 0 ? RollUses(Op, W) : 1;
 			for (int32 R = 0; R < Times; ++R)
 			{
 				TArray<FPersonHandle> Pool;
-				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool);
+				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool, Op.PickRange);
 				if (Pool.Num() == 0) { ++Report.NoTarget; break; }
 				const int32 Pick = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1)
 					: W.GetSimulationStream().RandRange(0, Pool.Num() - 1);

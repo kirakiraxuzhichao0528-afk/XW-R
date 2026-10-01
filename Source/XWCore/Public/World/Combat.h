@@ -9,6 +9,7 @@
 #include "Entity/EntityHandles.h"
 #include "Entity/PersonTypes.h"
 
+struct FNeutralSkillDef;
 class FXWWorld;
 struct FCombatStats;
 struct FCombatParams;
@@ -252,6 +253,15 @@ namespace XWCombat
 	 * 双方有一个站不住就不打。@return 普攻打出的伤害
 	 */
 	XWCORE_API float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
+
+	/** 交战第几回合（ER-6-11g c5b）：进入交战那个世界回合算第 1 回合；没在交战算第 1 回合 */
+	XWCORE_API int32 GetEngagedRound(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 这条术式此刻的发动几率（ER-6-11g c5b）：表里几率 × 投射（必发 100%）+ 身上的发动率加成（直接加百分点），封顶 100%。
+	 * bConsume = 真的在掷：「用一次就没」的加成扣掉。
+	 */
+	XWCORE_API float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill, bool bConsume);
 
 	/** 攻击距离 = 主手射程 + 身上的「攻击距离」修正（至少 1） */
 	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);

@@ -79,7 +79,8 @@ namespace
 			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
 			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
 			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线"),
-			TEXT("百分比"), TEXT("没掷中也算次数"), TEXT("无视免伤"), TEXT("对挑中的人") };
+			TEXT("百分比"), TEXT("没掷中也算次数"), TEXT("无视免伤"), TEXT("对挑中的人"),
+			TEXT("挑人距离"), TEXT("只算本术式"), TEXT("只算带伤害的") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -97,6 +98,12 @@ namespace
 		}
 		double Number = 0.0;
 		if (O.TryGetNumberField(TEXT("数值"), Number)) { Op.Magnitude = (float)Number; }
+		const TArray<TSharedPtr<FJsonValue>>* RateRange = nullptr;
+		if (O.TryGetArrayField(TEXT("数值"), RateRange) && RateRange->Num() == 2)   // 区间：每次均匀掷（c5b）
+		{
+			Op.Magnitude = (float)(*RateRange)[0]->AsNumber();
+			Op.MagnitudeMax = (float)(*RateRange)[1]->AsNumber();
+		}
 		if (O.TryGetNumberField(TEXT("回合"), Number)) { Op.Count = (int32)Number; }
 
 		// Tag：状态名 / 属性名 / 距离种类，三选一
@@ -149,7 +156,8 @@ namespace
 		if (O.TryGetObjectField(TEXT("条件"), CondObj))
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
-			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是") };
+			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是"),
+				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -161,6 +169,10 @@ namespace
 			double Nth = 0.0;
 			FString Side;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			else if ((*CondObj)->TryGetNumberField(TEXT("交战第几回合起"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
+			else if ((*CondObj)->TryGetNumberField(TEXT("交战前几回合"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性不低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; C->bNegate = true; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("第几下"), Nth))
 			{
 				C->Kind = EOpCondition::RepeatIs;   // 随机挑人的第几下（c5a）
@@ -206,6 +218,9 @@ namespace
 		if (O.TryGetBoolField(TEXT("百分比"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfAttribute; }   // 目标自己那一项的百分比（c4）
 		if (O.TryGetBoolField(TEXT("没掷中也算次数"), bFlag) && bFlag) { Op.Flags |= EOpFlags::CountMisses; }
 		if (O.TryGetBoolField(TEXT("无视免伤"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreEvasion; }   // 这一下不吃规避（c5a）
+		if (O.TryGetNumberField(TEXT("挑人距离"), Number)) { Op.PickRange = (int32)Number; }   // c5b
+		if (O.TryGetBoolField(TEXT("只算本术式"), bFlag) && bFlag) { Op.Flags |= EOpFlags::SameSkillOnly; }
+		if (O.TryGetBoolField(TEXT("只算带伤害的"), bFlag) && bFlag) { Op.Flags |= EOpFlags::DamageSkillsOnly; }
 		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
 		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
 		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }
@@ -387,7 +402,10 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 		case EEffectVerb::IgnoreAttribute:
 		case EEffectVerb::DetonateStatus:
 		case EEffectVerb::Counter:
+		case EEffectVerb::ModifySkillChance:
+		case EEffectVerb::ModifySkillRate:
 			Op.Magnitude *= Ratio;
+			Op.MagnitudeMax *= Ratio;
 			break;
 		case EEffectVerb::ApplyStatus:
 		{

@@ -172,6 +172,12 @@ enum class EEffectVerb : uint8
 	 */
 	PickRandom,
 
+	/** 修改发动率（ER-6-11g c5b）：直接加百分点；伤害类型写「主动术式 / 追击术式」只管那一类，可写只算本术式 / 只算带伤害的 */
+	ModifySkillChance,
+
+	/** 修改伤害率（ER-6-11g c5b）：只加到挂它的那条术式自己的伤害率上，伤害类型可写攻击 / 策略 */
+	ModifySkillRate,
+
 	Num
 };
 
@@ -530,6 +536,10 @@ namespace EOpFlags
 		IgnoreDefense      = 1 << 11,
 		/** 挂触发器：子指令的几率没掷中也扣次数（举旗讨逆「接下来 2 次伤害，每次 50%」；ER-6-11g c4，`没掷中也算次数`） */
 		CountMisses        = 1 << 12,
+		/** 修改发动率：只算本术式（`只算本术式`；ER-6-11g c5b） */
+		SameSkillOnly      = 1 << 13,
+		/** 修改发动率：只算带伤害的术式（`只算带伤害的`；ER-6-11g c5b） */
+		DamageSkillsOnly   = 1 << 14,
 	};
 }
 
@@ -630,6 +640,12 @@ struct FEffectOp
 	/** 次数掷骰的上限（`次数` 写 `[1, 2]`；ER-6-11g c4）：0 = 不掷，就是 Uses */
 	int32 UsesMax = 0;
 
+	/** 伤害率随机区间的上限（`数值` 写 `[0.8, 1.6]`；ER-6-11g c5b）：0 = 不掷，就是 Magnitude */
+	float MagnitudeMax = 0.0f;
+
+	/** 随机挑人的距离（`挑人距离`；ER-6-11g c5b）：0 = 用术式距离（没有就用攻击距离） */
+	int32 PickRange = 0;
+
 	/** 叠层时一次加几层（`加几层`；ER-6-11g c3c）。叠层上限用 `MaxStacks`（0 = 不叠层） */
 	int32 AddStacks = 1;
 
@@ -648,7 +664,8 @@ struct FEffectOp
 		   << O.TickChance     // ER-6-11g c2 —— 49 → 50
 		   << O.DecayPerHit    // ER-6-11g c3b —— 50 → 51
 		   << O.Uses << O.AddStacks << O.HpLines   // ER-6-11g c3c —— 51 → 52
-		   << O.UsesMax;   // ER-6-11g c4 —— 52 → 53
+		   << O.UsesMax   // ER-6-11g c4 —— 52 → 53
+		   << O.MagnitudeMax << O.PickRange;   // ER-6-11g c5b —— 53 → 54
 		return Ar;
 	}
 };
