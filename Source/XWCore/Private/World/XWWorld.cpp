@@ -2291,6 +2291,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWBattle::FinishRound(*this);
 	XWCombat::TickCombat(*this);
 	XWCombat::TickPeriodic(*this);   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
+	XWCombat::DispatchRoundEnd(*this);   // 回合结束：交战中的人身上监听它的触发器跑（ER-6-11g c6，雪刃近身）
 	XWCombat::ExpireDisengaged(*this);   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）

@@ -254,6 +254,15 @@ namespace XWCombat
 	 */
 	XWCORE_API float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
 
+	/**
+	 * 以某人为施法者当场发动一条术式（ER-6-11g c6：三环连计、奇门借术）：不掷几率、跳过准备；
+	 * Forced 有值就打他，否则按那条术式自己的规则在距离内挑；按施法者的阶投射。@return 执行了几条指令
+	 */
+	XWCORE_API int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced);
+
+	/** 回合结束（ER-6-11g c6）：对交战中、身上有监听「回合结束」触发器的人派发（雪刃近身） */
+	XWCORE_API void DispatchRoundEnd(FXWWorld& World);
+
 	/** 交战第几回合（ER-6-11g c5b）：进入交战那个世界回合算第 1 回合；没在交战算第 1 回合 */
 	XWCORE_API int32 GetEngagedRound(const FXWWorld& World, FPersonHandle Person);
 

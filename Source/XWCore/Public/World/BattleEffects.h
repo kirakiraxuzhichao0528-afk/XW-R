@@ -144,6 +144,9 @@ enum class EBattleEvent : uint8
 	/** 主动术式真的发动之后，对施法者派发（ER-6-11g c5c：红颜连斩、九征不休） */
 	ActiveSkillFired,
 
+	/** 追击术式真的发动之后，对施法者派发（ER-6-11g c6：千军夺帅） */
+	PursuitFired,
+
 	Num
 };
 
@@ -670,7 +673,7 @@ public:
 	float GetSkillRateBonus(FPersonHandle Person, FName SkillId, bool bStrategy) const;
 
 	/** 规避（ER-6-11g c3b）：身上有就扣一次（扣完移除），返回 true = 这一下伤害作废 */
-	bool ConsumeEvade(FPersonHandle Person);
+	bool ConsumeEvade(FXWWorld& World, FPersonHandle Person);
 
 	/** 带次数的伤害修正：作用到了一下伤害（方向、类型或来源对得上），扣一次，扣完移除（ER-6-11g c3b） */
 	void ConsumeCountedModifiers(FPersonHandle Person, EEffectDirection Direction, EDamageFilter Kind, EDamageFilter Source);

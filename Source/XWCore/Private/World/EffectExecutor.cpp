@@ -2,6 +2,7 @@
 
 #include "World/EffectExecutor.h"
 #include "World/NeutralSkillPool.h"
+#include "World/SkillEffects.h"
 #include "Core/XWData.h"
 
 #include "Entity/EntityRegistry.h"
@@ -135,13 +136,13 @@ namespace
 	}
 
 	/** 没有选好的目标时（触发器、被动）：施法者攻击距离内最近的 N 个敌人（ER-6-11g c3c，用户定） */
-	void NearestEnemies(const FEffectContext& Ctx, int32 Want, TArray<FPersonHandle>& Out)
+	void NearestEnemies(const FEffectContext& Ctx, int32 Want, TArray<FPersonHandle>& Out, int32 RangeOverride = 0)
 	{
 		const FXWWorld& World = *Ctx.World;
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, XWCombat::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远
+		World.GetGrid().GetSpiral(Me->TileIndex, RangeOverride > 0 ? RangeOverride : XWCombat::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远（c6 可指定距离）
 		for (int32 T : Disk)
 		{
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
@@ -188,7 +189,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	case EOpTarget::AllyGroup:
 	case EOpTarget::EnemyGroup:
 		FilterChosen(Ctx, Op.Target == EOpTarget::EnemyGroup, Out);
-		if (Out.Num() == 0 && Op.Target == EOpTarget::EnemyGroup && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 2, Out); }
+		if (Out.Num() == 0 && Op.Target == EOpTarget::EnemyGroup && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 2, Out, Op.PickRange); }
 		if (Out.Num() == 0 && Op.Target == EOpTarget::AllyGroup && Ctx.ChosenTargets.Num() > 0) { AlliesInRange(Ctx, false, Out); }   // 敌我混合（c4）
 		if (Out.Num() == 0 && Op.Target == EOpTarget::AllyGroup && Ctx.ChosenTargets.Num() == 0 && Ctx.SkillRange != INDEX_NONE) { AlliesInRange(Ctx, false, Out); }   // 被动给友方挂（c5c）
 		break;
@@ -198,7 +199,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	{
 		TArray<FPersonHandle> Pool;
 		FilterChosen(Ctx, Op.Target == EOpTarget::EnemySingle, Pool);
-		if (Pool.Num() == 0 && Op.Target == EOpTarget::EnemySingle && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 1, Pool); }
+		if (Pool.Num() == 0 && Op.Target == EOpTarget::EnemySingle && Ctx.ChosenTargets.Num() == 0) { NearestEnemies(Ctx, 1, Pool, Op.PickRange); }
 		if (Pool.Num() == 0 && Op.Target == EOpTarget::AllySingle && Ctx.ChosenTargets.Num() > 0) { AlliesInRange(Ctx, true, Pool); }   // 敌我混合（c4）
 		if (Pool.Num() > 0) { Out.Add(Pool[0]); }
 		break;
@@ -207,6 +208,31 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	case EOpTarget::AttackTarget:
 		if (IsStanding(World, Ctx.AttackTarget)) { Out.Add(Ctx.AttackTarget); }
 		break;
+
+	case EOpTarget::FarthestEnemy:
+	case EOpTarget::BeyondAttackRange:
+	{
+		// 最远的敌人（焚仓火计）/ 攻击距离外最近两个敌人（雪刃近身）（c6）
+		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+		if (!Me || !Me->IsOnMap()) { break; }
+		const int32 Range = Op.PickRange > 0 ? Op.PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
+		const int32 Inner = Op.Target == EOpTarget::BeyondAttackRange ? XWCombat::GetAttackRange(World, Ctx.Caster) : 0;
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);   // 由近到远
+		TArray<FPersonHandle> Pool;
+		for (int32 T : Disk)
+		{
+			if (World.GetGrid().GetDistance(Me->TileIndex, T) <= Inner) { continue; }
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (P && H != Ctx.Caster && P->IsStanding() && XWPeople::AreHostile(*Me, *P)) { Pool.AddUnique(H); }
+			}
+		}
+		if (Op.Target == EOpTarget::FarthestEnemy) { if (Pool.Num() > 0) { Out.Add(Pool.Last()); } }
+		else { for (int32 I = 0; I < Pool.Num() && I < 2; ++I) { Out.Add(Pool[I]); } }
+		break;
+	}
 
 	case EOpTarget::TriggerSource:
 		if (IsStanding(World, Ctx.TriggerSource)) { Out.Add(Ctx.TriggerSource); }
@@ -355,6 +381,39 @@ namespace
 			// 本回合出过手或空过（ER-6-11d d2-c：读出手队列的口径）
 			bPass = XWBattle::HasActed(World, Target);
 			break;
+
+		case EOpCondition::HitThisCastAtLeast:
+		{
+			const int32* N = Ctx.CastHits.IsValid() ? Ctx.CastHits->Find(Target) : nullptr;
+			bPass = N && *N >= (int32)C.Value;   // 这次发动里被打中至少 N 次（c6）
+			break;
+		}
+
+		case EOpCondition::BranchIs:
+			bPass = Ctx.Branch == (int32)C.Value;   // 二选一（c6）
+			break;
+
+		case EOpCondition::AttackRangeAbove:
+			bPass = XWCombat::GetAttackRange(World, Ctx.Caster) > (int32)C.Value;   // 自身攻击距离（c6）
+			break;
+
+		case EOpCondition::ChosenIntLower:
+		case EOpCondition::ChosenHasStatus:
+		{
+			// 这次术式选中的第一个目标（三环连计「连环目标」；c6）
+			const FPersonHandle First = Ctx.ChosenTargets.Num() > 0 ? Ctx.ChosenTargets[0] : FPersonHandle();
+			if (!First.IsSet()) { break; }
+			if (C.Kind == EOpCondition::ChosenHasStatus) { bPass = Ctx.Effects->HasStatus(First, C.Tag); break; }
+			auto Int = [&World](FPersonHandle H)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				float Flat = 0.0f, Percent = 0.0f;
+				World.Effects.GetAttributeBonus(H, EAttribute::Intelligence, Flat, Percent);
+				return P ? P->GetEffectiveAttribute(EAttribute::Intelligence) + Flat : 0.0f;
+			};
+			bPass = Int(First) < Int(Ctx.Caster);
+			break;
+		}
 
 		case EOpCondition::EveryNth:
 			bPass = C.Value >= 1.0f && (Ctx.TriggerFireCount + 1) % FMath::Max(1, (int32)C.Value) == 0;   // 第 N、2N…次（c5c）
@@ -684,6 +743,7 @@ namespace
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
 			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0);
+			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;
@@ -864,6 +924,12 @@ namespace
 			}
 
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }   // 次数（规避：免几次；ER-6-11g c3b；c4 可掷骰）
+			if (Tag == TEXT("规避"))   // 每下几率、不限次数、只在攻击距离大于某值时有效（雪刃近身；c6）
+			{
+				if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }
+				if (Op.Uses < 0) { E.Snapshot.Add(TEXT("Unlimited"), 1.0f); }
+				if (Op.PickRange > 0) { E.Snapshot.Add(TEXT("RangeAbove"), (float)Op.PickRange); }
+			}
 			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }
 
 			// 叠加规则（c3b）：持续伤害上面已按 c2 处理
@@ -971,6 +1037,7 @@ namespace
 			// 最多触发几次（`次数`；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
 			E.RemainingTriggers = (Op.Uses > 0) ? RollUses(Op, World) : -1;
 			if (Op.Flags & EOpFlags::CountMisses) { E.Snapshot.Add(TEXT("CountMisses"), 1.0f); }   // 没掷中也扣次数（c4）
+			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), 1.0f); }   // 二选一（c6）
 			for (int32 L = 0; L < Op.HpLines.Num(); ++L)   // 血线（c3c）：每条线记下来，跌破过的另记
 			{
 				E.Snapshot.Add(FName(*FString::Printf(TEXT("Line%d"), L)), Op.HpLines[L]);
@@ -1102,35 +1169,103 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		// 让友方出手（ER-6-11g c5c）：挑属性最高的另一个友方，由他打他攻击距离内最近的两个敌人
 		if (Op.Verb == EEffectVerb::AllyAttack)
 		{
+			// 模式（存在 MaxStacks 的位里；c6）：1 = 挑属性最低的，2 = 出手者就是「被伤害者」，4 = 按他力 / 智较高的打攻击或策略，8 = 打随机敌人
 			FXWWorld& W = *Ctx.World;
-			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
+			if (!EvaluateConditions(Op, Ctx, Ctx.TriggerTarget.IsSet() ? Ctx.TriggerTarget : Ctx.Caster)) { ++Report.ConditionFailed; continue; }
+			const int32 Mode = Op.MaxStacks;
 			const EAttribute Attr = AttrFromTag(Op.Tag);
-			FEffectContext Pick = Ctx;
-			if (Op.PickRange > 0) { Pick.SkillRange = Op.PickRange; }
-			TArray<FPersonHandle> Allies;
-			AlliesInRange(Pick, false, Allies);
 			FPersonHandle Best;
-			float BestValue = -1.0f;
-			for (FPersonHandle H : Allies)
+			if (Mode & 2) { Best = Ctx.TriggerTarget; }
+			else
 			{
-				if (H == Ctx.Caster) { continue; }   // 不含自己（用户定）
-				const FPerson* P = W.GetEntities().FindPerson(H);
-				const float V = (P && Attr != EAttribute::Num) ? P->GetEffectiveAttribute(Attr) : 0.0f;
-				if (P && V > BestValue) { BestValue = V; Best = H; }
+				FEffectContext Pick = Ctx;
+				if (Op.PickRange > 0) { Pick.SkillRange = Op.PickRange; }
+				TArray<FPersonHandle> Allies;
+				AlliesInRange(Pick, false, Allies);
+				float BestValue = 0.0f;
+				for (FPersonHandle H : Allies)
+				{
+					if (H == Ctx.Caster) { continue; }   // 不含自己（用户定）
+					const FPerson* P = W.GetEntities().FindPerson(H);
+					if (!P) { continue; }
+					const float V = Attr != EAttribute::Num ? P->GetEffectiveAttribute(Attr) : 0.0f;
+					if (!Best.IsSet() || ((Mode & 1) ? V < BestValue : V > BestValue)) { BestValue = V; Best = H; }
+				}
 			}
-			if (!Best.IsSet()) { ++Report.NoTarget; continue; }
+			const FPerson* Actor = W.GetEntities().FindPerson(Best);
+			if (!Actor || !Actor->IsStanding()) { ++Report.NoTarget; continue; }
+			const bool bStrategy = (Mode & 4) && Actor->GetEffectiveAttribute(EAttribute::Intelligence) > Actor->GetEffectiveAttribute(EAttribute::Strength);
 			FEffectContext AllyCtx = Ctx;
 			AllyCtx.Caster = Best;
 			AllyCtx.ChosenTargets.Reset();
+			const int32 Want = Op.Uses > 0 ? Op.Uses : 2;
 			TArray<FPersonHandle> Foes;
-			NearestEnemies(AllyCtx, 2, Foes);
+			if (Mode & 8)
+			{
+				TArray<FPersonHandle> Pool;
+				NearestEnemies(AllyCtx, 99, Pool);
+				while (Pool.Num() > 0 && Foes.Num() < Want)
+				{
+					const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+					Foes.Add(Pool[K]);
+					Pool.RemoveAt(K);
+				}
+			}
+			else { NearestEnemies(AllyCtx, Want, Foes); }
 			for (FPersonHandle F : Foes)
 			{
-				const float Damage = XWCombat::ComputeHit(W, Best, F, Op.Magnitude, false, -1.0f, EDamageFilter::ActiveSkill);
-				XWCombat::ApplyHit(W, Best, F, Damage, false, EDamageFilter::ActiveSkill);
+				const float Damage = XWCombat::ComputeHit(W, Best, F, Op.Magnitude, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
+				XWCombat::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill);
 				Report.TotalDamage += Damage;
+				if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(F); }   // 这次发动里打中几次（恩威并施；c6）
 			}
 			++Report.Executed;
+			continue;
+		}
+
+		// 借术（c6）：距离内自己以外所有人（敌我）身上已接好的主动术式里随机抽一条（不含同名），当场发动
+		if (Op.Verb == EEffectVerb::Borrow)
+		{
+			FXWWorld& W = *Ctx.World;
+			const FPerson* Me = W.GetEntities().FindPerson(Ctx.Caster);
+			if (!Me || !Me->IsOnMap() || !EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
+			const FNeutralSkillDef* Self = XWNeutralSkills::FindAny(Ctx.SkillId);
+			TArray<int32> Disk;
+			W.GetGrid().GetSpiral(Me->TileIndex, Op.PickRange > 0 ? Op.PickRange : (Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : 5), Disk);
+			TArray<FName> Pool;
+			for (int32 T : Disk)
+			{
+				for (FPersonHandle H : W.GetOccupancy().GetPeopleAt(T))
+				{
+					const FPerson* P = W.GetEntities().FindPerson(H);
+					if (!P || H == Ctx.Caster || !P->IsStanding()) { continue; }
+					for (const FName& Id : P->SkillSlots)
+					{
+						const FNeutralSkillDef* D = XWNeutralSkills::FindAny(Id);
+						const FSkillEffectDef* FX = D ? XWSkillEffects::Find(D->Id) : nullptr;
+						if (!D || !FX || D->Kind != ESkillKind::Active || !FX->Pending.IsEmpty() || (Self && D->Name == Self->Name)) { continue; }
+						Pool.AddUnique(D->Id);
+					}
+				}
+			}
+			if (Pool.Num() == 0) { ++Report.NoTarget; continue; }
+			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」借来「%s」"), *Me->Name, *XWNeutralSkills::FindAny(Pool[K])->Name);
+			if (XWCombat::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
+			continue;
+		}
+
+		// 发动术式（c6）：对这条指令的目标发动 Tag 那条术式（三环连计）
+		if (Op.Verb == EEffectVerb::CastSkill)
+		{
+			TArray<FPersonHandle> On;
+			ResolveTargets(Op, Ctx, On);
+			if (On.Num() == 0) { ++Report.NoTarget; continue; }
+			for (FPersonHandle T : On)
+			{
+				if (!EvaluateConditions(Op, Ctx, T)) { ++Report.ConditionFailed; continue; }
+				if (XWCombat::CastSkillAs(*Ctx.World, Ctx.Caster, Op.Tag, T) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
+			}
 			continue;
 		}
 

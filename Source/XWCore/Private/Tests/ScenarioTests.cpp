@@ -592,6 +592,7 @@ namespace XWScenario
 			FString AttackTarget;
 			if (S.TryGetStringField(TEXT("AttackTarget"), AttackTarget)) { Ctx.AttackTarget = Run.Get(AttackTarget); }
 			Ctx.SkillId = Skill->Id;
+			if (Skill->Range != INDEX_NONE) { Ctx.SkillRange = Skill->Range; }   // 随机挑人等按术式距离（c6）
 			bool bAsPursuit = false;   // 当成追击打出（援护拦追击；c5c）
 			if (S.TryGetBoolField(TEXT("AsPursuit"), bAsPursuit) && bAsPursuit) { Ctx.HitSource = EDamageFilter::PursuitSkill; }
 			Run.LastCast = XWEffectExec::Run(Def->Ops, Ctx);

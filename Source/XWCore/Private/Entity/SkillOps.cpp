@@ -70,6 +70,8 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::ModifySkillChance: return TEXT("修改发动率");
 	case EEffectVerb::ModifySkillRate:   return TEXT("修改伤害率");
 	case EEffectVerb::AllyAttack:        return TEXT("让友方出手");
+	case EEffectVerb::CastSkill:         return TEXT("发动术式");
+	case EEffectVerb::Borrow:            return TEXT("借术");
 	default:                             return TEXT("无");
 	}
 }
@@ -93,6 +95,8 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::EnemyMiddle:      return TEXT("敌方中军");
 	case EOpTarget::EnemyBack:        return TEXT("敌方后军");
 	case EOpTarget::AnyOther:         return TEXT("任意一人");
+	case EOpTarget::FarthestEnemy:    return TEXT("最远的敌人");
+	case EOpTarget::BeyondAttackRange:return TEXT("攻击距离外的敌人");
 	default:                          return TEXT("未知目标");
 	}
 }
@@ -116,6 +120,11 @@ const TCHAR* GetOpConditionName(EOpCondition Cond)
 	case EOpCondition::TargetIsEnemy:    return TEXT("目标是敌人");
 	case EOpCondition::EveryNth:         return TEXT("每第几次");
 	case EOpCondition::SourceWithin:     return TEXT("伤害来源距离不超过");
+	case EOpCondition::HitThisCastAtLeast:return TEXT("本次被打中至少");
+	case EOpCondition::BranchIs:         return TEXT("分支");
+	case EOpCondition::AttackRangeAbove: return TEXT("攻击距离大于");
+	case EOpCondition::ChosenIntLower:   return TEXT("连环目标智力低于自己");
+	case EOpCondition::ChosenHasStatus:  return TEXT("连环目标处于");
 	default:                             return TEXT("未知条件");
 	}
 }

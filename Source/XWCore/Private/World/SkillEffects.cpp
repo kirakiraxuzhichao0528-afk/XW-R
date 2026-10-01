@@ -82,7 +82,9 @@ namespace
 			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
 			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线"),
 			TEXT("百分比"), TEXT("没掷中也算次数"), TEXT("无视免伤"), TEXT("对挑中的人"),
-			TEXT("挑人距离"), TEXT("只算本术式"), TEXT("只算带伤害的") };
+			TEXT("挑人距离"), TEXT("只算本术式"), TEXT("只算带伤害的"),
+			TEXT("二选一"), TEXT("不限次数"), TEXT("每下几率"), TEXT("攻击距离大于时才有效"), TEXT("术式"),
+			TEXT("挑最低的"), TEXT("出手者是被伤害者"), TEXT("按力智较高"), TEXT("打随机敌人"), TEXT("打几个") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -159,7 +161,8 @@ namespace
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是"),
-				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于"), TEXT("每第几次"), TEXT("伤害来源距离不超过") };
+				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于"), TEXT("每第几次"), TEXT("伤害来源距离不超过"),
+				TEXT("本次被打中至少"), TEXT("分支"), TEXT("攻击距离大于"), TEXT("连环目标智力低于自己"), TEXT("连环目标处于") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -173,6 +176,11 @@ namespace
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("交战第几回合起"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
 			else if ((*CondObj)->TryGetNumberField(TEXT("每第几次"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
+			else if ((*CondObj)->TryGetNumberField(TEXT("本次被打中至少"), Nth)) { C->Kind = EOpCondition::HitThisCastAtLeast; C->Value = (float)Nth; }   // c6
+			else if ((*CondObj)->TryGetNumberField(TEXT("分支"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("攻击距离大于"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate); }
+			else if ((*CondObj)->TryGetBoolField(TEXT("连环目标智力低于自己"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
+			else if ((*CondObj)->TryGetStringField(TEXT("连环目标处于"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("伤害来源距离不超过"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("交战前几回合"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
@@ -225,6 +233,17 @@ namespace
 		if (O.TryGetNumberField(TEXT("挑人距离"), Number)) { Op.PickRange = (int32)Number; }   // c5b
 		if (O.TryGetBoolField(TEXT("只算本术式"), bFlag) && bFlag) { Op.Flags |= EOpFlags::SameSkillOnly; }
 		if (O.TryGetBoolField(TEXT("只算带伤害的"), bFlag) && bFlag) { Op.Flags |= EOpFlags::DamageSkillsOnly; }
+		// c6
+		if (O.TryGetBoolField(TEXT("二选一"), bFlag) && bFlag) { Op.Flags |= EOpFlags::TwoBranches; }
+		if (O.TryGetBoolField(TEXT("不限次数"), bFlag) && bFlag) { Op.Uses = -1; }
+		if (O.TryGetNumberField(TEXT("每下几率"), Number)) { Op.TickChance = (float)Number; }
+		if (O.TryGetNumberField(TEXT("攻击距离大于时才有效"), Number)) { Op.PickRange = (int32)Number; }
+		if (O.TryGetStringField(TEXT("术式"), Text)) { Op.Tag = FName(*Text); }   // 发动术式：写 Id
+		if (O.TryGetBoolField(TEXT("挑最低的"), bFlag) && bFlag) { Op.MaxStacks |= 1; }   // 让友方出手的模式位（存在 MaxStacks）
+		if (O.TryGetBoolField(TEXT("出手者是被伤害者"), bFlag) && bFlag) { Op.MaxStacks |= 2; }
+		if (O.TryGetBoolField(TEXT("按力智较高"), bFlag) && bFlag) { Op.MaxStacks |= 4; }
+		if (O.TryGetBoolField(TEXT("打随机敌人"), bFlag) && bFlag) { Op.MaxStacks |= 8; }
+		if (O.TryGetNumberField(TEXT("打几个"), Number)) { Op.Uses = (int32)Number; }
 		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
 		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
 		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }

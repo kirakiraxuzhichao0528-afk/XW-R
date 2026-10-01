@@ -172,6 +172,12 @@ struct FEffectContext
 	/** 随机挑人的第几下（从 1 起；0 = 不在随机挑人里；ER-6-11g c5a） */
 	int32 RepeatIndex = 0;
 
+	/** 这次发动里每个人被打中几次（子指令共用；恩威并施；ER-6-11g c6）。空 = 不记 */
+	TSharedPtr<TMap<FPersonHandle, int32>> CastHits;
+
+	/** 触发器二选一掷到的支（1 / 2；0 = 没掷；ER-6-11g c6） */
+	int32 Branch = 0;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

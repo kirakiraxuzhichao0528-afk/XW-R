@@ -378,7 +378,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	if (!Victim) { return false; }
 
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
-	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
+	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(World, B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
 	{
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」规避了一下伤害"), *Victim->Name);
 		MarkEngaged(World, A);
@@ -512,9 +512,65 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		PCtx.AttackTarget = Victim;
 		PCtx.SkillId = S.Skill->Id;
 		PCtx.HitSource = EDamageFilter::PursuitSkill;
+		PCtx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);
+		{
+			// 追击术式发动后（c6）：对施法者派发
+			FEffectContext FiredCtx = MakeContext(World, ActorHandle);
+			FiredCtx.TriggerSource = ActorHandle;
+			FiredCtx.TriggerTarget = Victim;
+			World.Effects.Dispatch(World, EBattleEvent::PursuitFired, ActorHandle, &FiredCtx);
+			if (!Standing(World, ActorHandle)) { break; }
+		}
+	}
+}
+
+int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced)
+{
+	const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(SkillId);
+	const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
+	if (!Skill || !FX || !FX->Pending.IsEmpty() || !Standing(World, Caster)) { return 0; }
+	const int32 Origin = EffectiveTile(World, Caster);
+	bool bNeedsTargets, bEnemies, bHeal;
+	ClassifySkill(*FX, bNeedsTargets, bEnemies, bHeal);
+	TArray<FPersonHandle> Chosen;
+	if (Forced.IsSet()) { Chosen.Add(Forced); }
+	else if (bNeedsTargets)
+	{
+		PickSkillTargets(World, Caster, Origin, *Skill, *FX, TArray<int32>(), bEnemies, bHeal, Chosen);
+		if (Chosen.Num() == 0) { return 0; }
+	}
+	FEffectContext Ctx = MakeContext(World, Caster);
+	Ctx.ChosenTargets = Chosen;
+	Ctx.SkillId = Skill->Id;
+	Ctx.SkillRange = FMath::Max(0, (Skill->Range == INDEX_NONE ? GetAttackRange(World, Caster) : Skill->Range) + World.Effects.GetRangeBonus(Caster, TEXT("SkillRange")));
+	Ctx.HitSource = Skill->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
+	Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
+	TArray<FEffectOp> Ops = FX->Ops;
+	XWSkillEffects::ScaleOps(Ops, XWSkillSlots::GetProjection(World, Caster, Skill->Id));
+	const FRunReport R = XWEffectExec::Run(Ops, Ctx);
+	LogFired(World, Caster, *Skill, R);
+	return R.Executed;
+}
+
+void DispatchRoundEnd(FXWWorld& World)
+{
+	TArray<FPersonHandle> Owners;
+	for (const FEffectInstance& E : World.Effects.GetAll())
+	{
+		if (E.Trigger == EBattleEvent::RoundEnd) { Owners.AddUnique(E.Owner); }
+	}
+	const int32 Turn = World.GetCurrentTurn();
+	for (FPersonHandle H : Owners)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->IsStanding() || P->LastEngagedTurn == INDEX_NONE || Turn - P->LastEngagedTurn >= FMath::Max(1, World.CombatParams.DisengageTurns)) { continue; }
+		FEffectContext Ctx = MakeContext(World, H);
+		Ctx.TriggerSource = H;
+		Ctx.TriggerTarget = H;
+		World.Effects.Dispatch(World, EBattleEvent::RoundEnd, H, &Ctx);
 	}
 }
 
@@ -691,6 +747,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		Ctx.SkillId = S.Skill->Id;
 		Ctx.bAnySide = bRampage && bEnemies;
 		Ctx.SkillRange = SkillRange;
+		Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();   // 这次发动里谁被打中几次（c6）
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), Ctx);
 		Report.Fired.Add(S.Skill->Id);
 		LogFired(World, ActorHandle, *S.Skill, R);

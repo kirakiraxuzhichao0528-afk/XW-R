@@ -1,0 +1,403 @@
+{
+ "Name": "g-c6-1 特殊（上）：恩威并施（智力最低的友方出手 + 自己策略，同一人这次被打中 2 次 → 混乱）；随心搅局（挑到友方：增伤 +11% 并由他出手；挑到敌人：随机控制）；焚仓火计（准备后最远的敌人受主动伤害 +7.5%、燃烧 60%）；夺元余音（敌人四维 −1.3、自己和友方 +1.3）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "People": [
+  {
+   "Id": "黄甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "恩威并施·天下归心"
+   ],
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Id": "友甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 5,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    7,
+    5
+   ]
+  },
+  {
+   "Id": "友乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 20,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    3,
+    5
+   ]
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Id": "黄乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "随心搅局"
+   ],
+   "Tile": [
+    15,
+    5
+   ]
+  },
+  {
+   "Id": "友丙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 20,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    16,
+    5
+   ]
+  },
+  {
+   "Id": "敌B",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    17,
+    5
+   ]
+  },
+  {
+   "Id": "余甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "焚仓火计"
+   ],
+   "Tile": [
+    25,
+    5
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    26,
+    5
+   ]
+  },
+  {
+   "Id": "敌D",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    29,
+    5
+   ]
+  },
+  {
+   "Id": "石甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "夺元余音"
+   ],
+   "Tile": [
+    35,
+    5
+   ]
+  },
+  {
+   "Id": "友丁",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Tile": [
+    34,
+    5
+   ]
+  },
+  {
+   "Id": "敌E",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    36,
+    5
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Attack",
+   "Who": "黄甲",
+   "SkillTargets": [
+    "敌A"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "恩威并施·天下归心"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "混乱",
+   "Turns": 1
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.0
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "黄乙",
+   "SkillTargets": [
+    "敌B"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "随心搅局"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友丙",
+   "Tag": "Dealt",
+   "From": "黄乙",
+   "Magnitude": 0.11,
+   "Turns": 1
+  },
+  {
+   "Check": "Divinity",
+   "Who": "友丙",
+   "BelowMark": true
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌B",
+   "BelowMark": true
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Cast",
+   "Who": "黄乙",
+   "Skill": "随心搅局"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌B",
+   "Tag": "犹豫",
+   "Turns": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "SkillTargets": [
+    "敌C"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "焚仓火计"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "石甲",
+   "SkillTargets": [
+    "敌E"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "夺元余音"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌E",
+   "Tag": "力量",
+   "Magnitude": -1.3,
+   "Turns": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "石甲",
+   "Tag": "智力",
+   "Magnitude": 1.3,
+   "Turns": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "友丁",
+   "Tag": "敏捷",
+   "Magnitude": 1.3,
+   "Turns": 1
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "SkillTargets": [
+    "敌C"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "焚仓火计"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "Taken",
+   "Filter": "主动术式",
+   "Magnitude": 0.075,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "燃烧",
+   "Magnitude": 0.6,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌C",
+   "Tag": "燃烧",
+   "Is": false
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

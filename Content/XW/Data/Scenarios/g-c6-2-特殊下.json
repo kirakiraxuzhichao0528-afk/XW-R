@@ -1,0 +1,420 @@
+{
+ "Name": "g-c6-2 特殊（下）：千军夺帅（普攻后二选一，甲支自身力量叠层、乙支两个敌人智力 −0.25）；奇门借术（借到敌人身上的心击）；三环连计（伐谋 → 迷阵 → 落雷连环）；雪刃近身（几率规避、回合结束掉距离、到 1 后规避失效、行动前出手并让攻击距离外的敌人动摇）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    40,
+    20
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "门甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "千军夺帅·天罚之矢"
+   ],
+   "Tile": [
+    5,
+    15
+   ]
+  },
+  {
+   "Id": "敌F",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    6,
+    15
+   ]
+  },
+  {
+   "Id": "敌F2",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    8,
+    15
+   ]
+  },
+  {
+   "Id": "门乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "奇门借术"
+   ],
+   "Tile": [
+    15,
+    15
+   ]
+  },
+  {
+   "Id": "敌G",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    16,
+    15
+   ],
+   "Skills": [
+    "心击"
+   ]
+  },
+  {
+   "Id": "门丙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 20,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "三环连计"
+   ],
+   "Tile": [
+    25,
+    15
+   ]
+  },
+  {
+   "Id": "敌H",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    26,
+    15
+   ]
+  },
+  {
+   "Id": "久甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "雪刃近身"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌I",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    36,
+    15
+   ]
+  },
+  {
+   "Id": "敌I2",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    39,
+    15
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Wear",
+   "Who": "久甲",
+   "Equipment": "OneHandedSword"
+  },
+  {
+   "Do": "Leave",
+   "Who": "久甲",
+   "Tile": [
+    41,
+    20
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "久甲",
+   "Tile": [
+    35,
+    15
+   ]
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Attack",
+   "Who": "门甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "门甲",
+   "Is": 3
+  },
+  {
+   "Check": "Status",
+   "Who": "门甲",
+   "Tag": "力量",
+   "From": "门甲",
+   "Magnitude": 0.5,
+   "Stacks": 1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "门乙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "奇门借术"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌G",
+   "BelowMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "门丙",
+   "SkillTargets": [
+    "敌H"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "三环连计"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌H",
+   "Tag": "力量",
+   "Magnitude": -5.22,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌H",
+   "Tag": "暴走"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌H",
+   "Tag": "混乱"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌I",
+   "Target": "久甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "久甲",
+   "Tag": "规避"
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌I",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "久甲",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌I",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "久甲",
+   "BelowMark": true
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Status",
+   "Who": "久甲",
+   "Tag": "AttackRange",
+   "Stacks": 1
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌I",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "久甲",
+   "BelowMark": true
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.8
+  },
+  {
+   "Do": "Attack",
+   "Who": "门甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌F2",
+   "Tag": "智力",
+   "From": "门甲",
+   "Magnitude": -0.25,
+   "Stacks": 1
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.1
+  },
+  {
+   "Do": "Pass",
+   "Who": "敌I"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "久甲",
+   "Target": "敌I"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌I2",
+   "Tag": "动摇",
+   "From": "久甲",
+   "Magnitude": 0.9,
+   "Turns": 1
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌I",
+   "BelowMark": true
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

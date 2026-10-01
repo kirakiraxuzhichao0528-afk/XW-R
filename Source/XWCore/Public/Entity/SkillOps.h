@@ -184,6 +184,12 @@ enum class EEffectVerb : uint8
 	 */
 	AllyAttack,
 
+	/** 发动术式（ER-6-11g c6）：施法者当场发动 `Tag` 那条术式（不掷几率、跳过准备），目标 = 这条指令的目标（三环连计） */
+	CastSkill,
+
+	/** 借术（ER-6-11g c6）：从 `挑人距离` 内自己以外所有人（敌我）身上已接好的主动术式里随机抽一条（不含同名），当场发动（奇门借术） */
+	Borrow,
+
 	Num
 };
 
@@ -241,6 +247,12 @@ enum class EOpTarget : uint8
 	/** 自己以外任意一人（随机挑人用；ER-6-11g c5a） */
 	AnyOther,
 
+	/** 术式距离内最远的敌人（焚仓火计；ER-6-11g c6） */
+	FarthestEnemy,
+
+	/** 攻击距离外、术式距离（或挑人距离）内最近的两个敌人（雪刃近身；ER-6-11g c6） */
+	BeyondAttackRange,
+
 	Num
 };
 
@@ -295,6 +307,21 @@ enum class EOpCondition : uint8
 
 	/** 伤害来源离施法者不超过 N 格（`Value`；ER-6-11g c5c） */
 	SourceWithin,
+
+	/** 这次发动中这个人已被打中至少 N 次（恩威并施；ER-6-11g c6） */
+	HitThisCastAtLeast,
+
+	/** 触发器二选一掷到的是第几支（`Value` = 1 / 2；ER-6-11g c6） */
+	BranchIs,
+
+	/** 施法者自身攻击距离大于 N（取反 = 不大于；雪刃近身；ER-6-11g c6） */
+	AttackRangeAbove,
+
+	/** 这次术式选中的第一个目标智力低于施法者（三环连计；ER-6-11g c6） */
+	ChosenIntLower,
+
+	/** 这次术式选中的第一个目标身上有某状态（`Tag`；三环连计；ER-6-11g c6） */
+	ChosenHasStatus,
 
 	Num
 };
@@ -552,6 +579,8 @@ namespace EOpFlags
 		SameSkillOnly      = 1 << 13,
 		/** 修改发动率：只算带伤害的术式（`只算带伤害的`；ER-6-11g c5b） */
 		DamageSkillsOnly   = 1 << 14,
+		/** 挂触发器：每次触发先二选一（各 50%），子指令按「分支」分（千军夺帅；ER-6-11g c6，`二选一`） */
+		TwoBranches        = 1 << 15,
 	};
 }
 

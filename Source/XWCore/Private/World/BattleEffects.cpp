@@ -31,6 +31,7 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	case EBattleEvent::RoundEnd:             return TEXT("回合结束");
 	case EBattleEvent::BattleEnd:            return TEXT("战斗结束");
 	case EBattleEvent::ActiveSkillFired:     return TEXT("主动术式发动后");
+	case EBattleEvent::PursuitFired:         return TEXT("追击术式发动后");
 	default:                                 return TEXT("未知节点");
 	}
 }
@@ -282,6 +283,11 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			SubCtx.Caster = Effect->Source;
 			SubCtx.SkillId = Effect->SourceSkill;
 			SubCtx.Round = XWCombat::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
+			if (Effect->Snapshot.Contains(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）
+			{
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				SubCtx.Branch = Roll < 0.5f ? 1 : 2;
+			}
 			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
 			const FNeutralSkillDef* From = XWNeutralSkills::FindAny(Effect->SourceSkill);
 			SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
@@ -497,13 +503,22 @@ float FBattleEffects::GetSkillRateBonus(FPersonHandle Person, FName SkillId, boo
 	return Sum;
 }
 
-bool FBattleEffects::ConsumeEvade(FPersonHandle Person)
+bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 {
 	static const FName Evade(TEXT("规避"));
 	for (int32 I = 0; I < Effects.Num(); ++I)
 	{
 		FEffectInstance& E = Effects[I];
 		if (E.Owner != Person || !E.Tags.Contains(Evade)) { continue; }
+		// 只在攻击距离大于某值时有效（雪刃近身；c6）
+		if (const float* Above = E.Snapshot.Find(TEXT("RangeAbove")); Above && XWCombat::GetAttackRange(World, Person) <= (int32)*Above) { continue; }
+		// 每下几率（c6）
+		if (E.Probability < 1.0f)
+		{
+			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+			if (Roll >= E.Probability) { return false; }
+		}
+		if (E.Snapshot.Contains(TEXT("Unlimited"))) { return true; }   // 不限次数（c6）
 		E.RemainingEffects = (E.RemainingEffects > 0 ? E.RemainingEffects : 1) - 1;
 		if (E.RemainingEffects <= 0) { Effects.RemoveAt(I); }
 		return true;
@@ -655,7 +670,7 @@ int32 FBattleEffects::GetRangeBonus(FPersonHandle Person, FName Which) const
 		}
 		else
 		{
-			Delta += (int32)E.Magnitude;
+			Delta += (int32)E.Magnitude * FMath::Max(1, E.StackCount);   // 叠层（雪刃近身每回合 −1；c6）
 		}
 	}
 
