@@ -266,6 +266,14 @@ const TArray<FStatusDef>& GetAll()
 			S.Members = { TEXT("混乱"), TEXT("暴走"), TEXT("怯战"), TEXT("犹豫") };
 			// ⚠️ 它**不含围困** —— ⭐ 原文就是这四个，别顺手补全
 		}
+		{
+			// 乱世百厄（ER-6-11g c5a）：动摇 · 恐慌 · 燃烧 · 诅咒 · 混乱 · 封技 · 暴走 · 缴械 · 嘲讽 · 禁疗
+			FStatusDef& S = T.Add_GetRef(Make(TEXT("负面组.十种"),
+				EStatusKind::Group, TEXT("从这十种里随机施加一种"),
+				TEXT("施加时随机抽取（乱世百厄）"), true));
+			S.Members = { TEXT("动摇"), TEXT("恐慌"), TEXT("燃烧"), TEXT("妖术"), TEXT("混乱"),
+						  TEXT("犹豫"), TEXT("暴走"), TEXT("怯战"), TEXT("挑衅"), TEXT("围困") };
+		}
 
 		return T;
 	}();

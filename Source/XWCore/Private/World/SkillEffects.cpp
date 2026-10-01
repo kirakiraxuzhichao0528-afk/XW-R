@@ -79,7 +79,7 @@ namespace
 			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
 			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
 			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线"),
-			TEXT("百分比"), TEXT("没掷中也算次数") };
+			TEXT("百分比"), TEXT("没掷中也算次数"), TEXT("无视免伤"), TEXT("对挑中的人") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -149,7 +149,7 @@ namespace
 		if (O.TryGetObjectField(TEXT("条件"), CondObj))
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
-			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过") };
+			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -158,7 +158,20 @@ namespace
 			FString StatusName, HitName;
 			EDamageFilter HitKind;
 			bool bNotYet = false;
+			double Nth = 0.0;
+			FString Side;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			else if ((*CondObj)->TryGetNumberField(TEXT("第几下"), Nth))
+			{
+				C->Kind = EOpCondition::RepeatIs;   // 随机挑人的第几下（c5a）
+				C->Value = (float)Nth;
+			}
+			else if ((*CondObj)->TryGetStringField(TEXT("目标是"), Side))
+			{
+				if (Side != TEXT("敌人") && Side != TEXT("友方")) { OutErrors.Add(FString::Printf(TEXT("%s 条件「目标是」只能写敌人或友方，写的是「%s」"), *Where, *Side)); }
+				C->Kind = EOpCondition::TargetIsEnemy;   // 目标是敌人 / 友方（c5a）
+				C->bNegate = Side == TEXT("友方");
+			}
 			else if ((*CondObj)->TryGetBoolField(TEXT("还没触发过"), bNotYet))
 			{
 				// 这个触发器还没触发过（true）/ 已经触发过（false）（千疮铁骨的第一次受伤；ER-6-11g c3c）
@@ -192,6 +205,7 @@ namespace
 		}
 		if (O.TryGetBoolField(TEXT("百分比"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfAttribute; }   // 目标自己那一项的百分比（c4）
 		if (O.TryGetBoolField(TEXT("没掷中也算次数"), bFlag) && bFlag) { Op.Flags |= EOpFlags::CountMisses; }
+		if (O.TryGetBoolField(TEXT("无视免伤"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreEvasion; }   // 这一下不吃规避（c5a）
 		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
 		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
 		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }
@@ -201,7 +215,7 @@ namespace
 		if (O.TryGetBoolField(TEXT("到施法者下次行动前"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
 		if (O.TryGetBoolField(TEXT("无视防御"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
 		if (O.TryGetNumberField(TEXT("每受一次少"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
-		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后") })
+		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后"), TEXT("对挑中的人") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
 			if (!O.TryGetArrayField(Key, Then)) { continue; }
@@ -376,8 +390,12 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 			Op.Magnitude *= Ratio;
 			break;
 		case EEffectVerb::ApplyStatus:
-			if (RateStatuses.Contains(Op.Tag)) { Op.Magnitude *= Ratio; }
+		{
+			// 状态组（负面组.十种）里有持续伤害，组的数值也缩（c5a）
+			const FStatusDef* Def = XWStatusTable::Find(Op.Tag);
+			if (RateStatuses.Contains(Op.Tag) || (Def && Def->Kind == EStatusKind::Group)) { Op.Magnitude *= Ratio; }
 			break;
+		}
 		default:
 			break;
 		}

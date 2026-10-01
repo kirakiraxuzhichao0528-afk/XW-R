@@ -169,6 +169,9 @@ struct FEffectContext
 	/** 这条术式的距离（敌我混合目标时，友方那一边按它挑；ER-6-11g c4）；INDEX_NONE = 不知道 */
 	int32 SkillRange = INDEX_NONE;
 
+	/** 随机挑人的第几下（从 1 起；0 = 不在随机挑人里；ER-6-11g c5a） */
+	int32 RepeatIndex = 0;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

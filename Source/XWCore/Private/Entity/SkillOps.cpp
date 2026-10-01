@@ -66,6 +66,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::AddTrigger:        return TEXT("挂触发器");
 	case EEffectVerb::Counter:           return TEXT("反击");
 	case EEffectVerb::BasicAttack:       return TEXT("普攻");
+	case EEffectVerb::PickRandom:        return TEXT("随机挑人");
 	default:                             return TEXT("无");
 	}
 }
@@ -88,6 +89,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::EnemyFront:       return TEXT("敌方前军");
 	case EOpTarget::EnemyMiddle:      return TEXT("敌方中军");
 	case EOpTarget::EnemyBack:        return TEXT("敌方后军");
+	case EOpTarget::AnyOther:         return TEXT("任意一人");
 	default:                          return TEXT("未知目标");
 	}
 }
@@ -107,6 +109,8 @@ const TCHAR* GetOpConditionName(EOpCondition Cond)
 	case EOpCondition::CumulativeCount:  return TEXT("累计次数");
 	case EOpCondition::TargetHasActed:   return TEXT("目标本回合已行动");
 	case EOpCondition::TriggerDamageIs:  return TEXT("触发伤害是");
+	case EOpCondition::RepeatIs:         return TEXT("第几下");
+	case EOpCondition::TargetIsEnemy:    return TEXT("目标是敌人");
 	default:                             return TEXT("未知条件");
 	}
 }
@@ -139,7 +143,8 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 		if (Op.SubOps.Num() > 0 && Op.Verb != EEffectVerb::AddTrigger)
 		{
 			const bool bAllowed = Op.Verb == EEffectVerb::ApplyStatus || Op.Verb == EEffectVerb::Damage
-				|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal;
+				|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal
+				|| Op.Verb == EEffectVerb::PickRandom;   // 随机挑人：对挑中的人（c5a）
 			if (!bAllowed)
 			{
 				OutWhy = FString::Printf(

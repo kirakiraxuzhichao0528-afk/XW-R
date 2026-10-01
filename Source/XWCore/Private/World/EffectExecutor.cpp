@@ -95,6 +95,26 @@ namespace
 		if (!bSingle) { Out.AddUnique(Ctx.Caster); }
 	}
 
+	/** 随机挑人的候选（ER-6-11g c5a）：术式距离内站着的人；bAnyOne = 自己以外任意一人，否则只要敌人（暴走时敌我都算） */
+	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out)
+	{
+		const FXWWorld& World = *Ctx.World;
+		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+		if (!Me || !Me->IsOnMap()) { return; }
+		const int32 Range = Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
+		for (int32 T : Disk)
+		{
+			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || H == Ctx.Caster || !P->IsStanding()) { continue; }
+				if (bAnyOne || Ctx.bAnySide || XWPeople::AreHostile(*Me, *P)) { Out.AddUnique(H); }
+			}
+		}
+	}
+
 	/** 没有选好的目标时（触发器、被动）：施法者攻击距离内最近的 N 个敌人（ER-6-11g c3c，用户定） */
 	void NearestEnemies(const FEffectContext& Ctx, int32 Want, TArray<FPersonHandle>& Out)
 	{
@@ -315,6 +335,18 @@ namespace
 			// 本回合出过手或空过（ER-6-11d d2-c：读出手队列的口径）
 			bPass = XWBattle::HasActed(World, Target);
 			break;
+
+		case EOpCondition::RepeatIs:
+			bPass = Ctx.RepeatIndex == (int32)C.Value;   // 随机挑人的第几下（c5a）
+			break;
+
+		case EOpCondition::TargetIsEnemy:
+		{
+			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
+			const FPerson* P = World.GetEntities().FindPerson(Target);
+			bPass = Me && P && Target != Ctx.Caster && XWPeople::AreHostile(*Me, *P);
+			break;
+		}
 
 		case EOpCondition::TriggerDamageIs:
 		{
@@ -607,7 +639,7 @@ namespace
 			const bool bStrategy = (Op.Flags & EOpFlags::IsStrategy) != 0;
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource);
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0);
 			Report.TotalDamage += Damage;
 			++Report.Executed;
 			return;
@@ -1003,6 +1035,28 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		}
 
 		if (IsFormationTarget(Op.Target)) { ++Report.NotWired; continue; }   // 没有编队了（d2-c）
+
+		// 随机挑人（ER-6-11g c5a）：每次在术式距离内各自挑一个，对他跑子指令
+		if (Op.Verb == EEffectVerb::PickRandom)
+		{
+			FXWWorld& W = *Ctx.World;
+			const int32 Times = Op.Uses > 0 ? RollUses(Op, W) : 1;
+			for (int32 R = 0; R < Times; ++R)
+			{
+				TArray<FPersonHandle> Pool;
+				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool);
+				if (Pool.Num() == 0) { ++Report.NoTarget; break; }
+				const int32 Pick = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1)
+					: W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+				FEffectContext Sub = Ctx;
+				Sub.TriggerSource = Ctx.Caster;
+				Sub.TriggerTarget = Pool[Pick];
+				Sub.RepeatIndex = R + 1;
+				Report.Add(Run(Op.SubOps, Sub, Scaling));
+				++Report.Executed;
+			}
+			continue;
+		}
 
 		TArray<FPersonHandle> Targets;
 		ResolveTargets(Op, Ctx, Targets);

@@ -166,6 +166,12 @@ enum class EEffectVerb : uint8
 	/** 普攻（ER-6-11g c4，用户定：原文「攻击」不带伤害率 = 普攻）：施法者对目标打一次完整的普攻（援护、反击、普攻完成、追击都照常） */
 	BasicAttack,
 
+	/**
+	 * 随机挑人（ER-6-11g c5a）：在术式距离内随机挑一个人，对他跑子指令（子指令里「被伤害者」= 他，「第几下」= 第几次）；
+	 * 重复 `次数` 次，每次各自挑、可能挑到同一个人。目标写「敌军群体」= 挑敌人，「任意一人」= 自己以外任意一人
+	 */
+	PickRandom,
+
 	Num
 };
 
@@ -220,6 +226,9 @@ enum class EOpTarget : uint8
 	EnemyMiddle,
 	EnemyBack,
 
+	/** 自己以外任意一人（随机挑人用；ER-6-11g c5a） */
+	AnyOther,
+
 	Num
 };
 
@@ -262,6 +271,12 @@ enum class EOpCondition : uint8
 
 	/** 触发它的那一下是某类伤害（`Tag` = 伤害类型中文名：攻击 / 策略 / 普攻 / 反击 / 主动术式 / 追击术式 / 持续伤害；ER-6-11g c3a） */
 	TriggerDamageIs,
+
+	/** 随机挑人的第几下（`Value`，从 1 起；ER-6-11g c5a） */
+	RepeatIs,
+
+	/** 目标是施法者的敌人（取反 = 友方；ER-6-11g c5a） */
+	TargetIsEnemy,
 
 	Num
 };

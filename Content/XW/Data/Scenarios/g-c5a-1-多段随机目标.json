@@ -1,0 +1,437 @@
+{
+ "Name": "g-c5a-1 多段随机目标：乱世百厄（随机挑 3 次、十种负面掷到恐慌 50%）；银鳞苍龙破阵（两下各 75%、只有第 1 下挂易伤 +10%、再放叠到 2 层）；废立双咒（第 1 下恐慌、第 2 下燃烧各 78%）；关西连锋（掷出 2 下、第 1 下穿过规避、第 2 下被挡、禁疗 2 回合）；清浊分明（准备 1 回合、挑到友方就治、挑到敌人就打）（数值都是初阶投射 50%）",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "IgnoreWeapons": true,
+ "FixedRoll": 0.345,
+ "People": [
+  {
+   "Id": "沉甲",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "乱世百厄"
+   ]
+  },
+  {
+   "Id": "敌A",
+   "Civ": 1,
+   "Tile": [
+    6,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "潮甲",
+   "Civ": 0,
+   "Tile": [
+    15,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "银鳞苍龙破阵"
+   ]
+  },
+  {
+   "Id": "敌B",
+   "Civ": 1,
+   "Tile": [
+    16,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "余甲",
+   "Civ": 0,
+   "Tile": [
+    25,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "废立双咒"
+   ]
+  },
+  {
+   "Id": "敌C",
+   "Civ": 1,
+   "Tile": [
+    26,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "步甲",
+   "Civ": 0,
+   "Tile": [
+    35,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "关西连锋"
+   ]
+  },
+  {
+   "Id": "敌D",
+   "Civ": 1,
+   "Tile": [
+    36,
+    5
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "门甲",
+   "Civ": 0,
+   "Tile": [
+    5,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Id": "友甲",
+   "Civ": 0,
+   "Tile": [
+    4,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "门乙",
+   "Civ": 0,
+   "Tile": [
+    30,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Id": "敌E",
+   "Civ": 1,
+   "Tile": [
+    31,
+    15
+   ],
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "OpRoll",
+   "Value": 0.15
+  },
+  {
+   "Do": "Attack",
+   "Who": "沉甲",
+   "SkillTargets": [
+    "敌A"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "乱世百厄"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌A",
+   "Tag": "恐慌",
+   "From": "沉甲",
+   "Magnitude": 0.5,
+   "Turns": 2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "潮甲",
+   "SkillTargets": [
+    "敌B"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "银鳞苍龙破阵"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌B",
+   "BelowMark": true
+  },
+  {
+   "Check": "Status",
+   "Who": "敌B",
+   "Tag": "Taken",
+   "From": "潮甲",
+   "Magnitude": 0.1,
+   "Stacks": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "余甲",
+   "SkillTargets": [
+    "敌C"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌C",
+   "Tag": "恐慌",
+   "From": "余甲",
+   "Magnitude": 0.78,
+   "Turns": 2
+  },
+  {
+   "Check": "Status",
+   "Who": "敌C",
+   "Tag": "燃烧",
+   "From": "余甲",
+   "Magnitude": 0.78,
+   "Turns": 2
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌D",
+   "Skill": "九霄龙诏·涤尘",
+   "Targets": [
+    "敌D"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "规避"
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.0
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "步甲",
+   "SkillTargets": [
+    "敌D"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "关西连锋"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌D",
+   "BelowMark": true
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "规避"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌D",
+   "Tag": "围困",
+   "Turns": 2
+  },
+  {
+   "Do": "Hurt",
+   "Who": "友甲",
+   "Amount": 40
+  },
+  {
+   "Do": "Attack",
+   "Who": "门甲"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "门乙"
+  },
+  {
+   "Check": "LastAct",
+   "Prepared": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "潮甲",
+   "SkillTargets": [
+    "敌B"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "敌B",
+   "Tag": "Taken",
+   "From": "潮甲",
+   "Stacks": 2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "门甲"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "友甲",
+   "AboveMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "门乙"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "清浊分明"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌E",
+   "BelowMark": true
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

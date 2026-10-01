@@ -368,13 +368,13 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	}
 }
 
-bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, bool bStrategy, EDamageFilter Source)
+bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, bool bStrategy, EDamageFilter Source, bool bIgnoreEvade)
 {
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
 
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
-	if (Damage > 0.0f && World.Effects.ConsumeEvade(B))
+	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
 	{
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」规避了一下伤害"), *Victim->Name);
 		MarkEngaged(World, A);
@@ -700,7 +700,8 @@ void ExpireDisengaged(FXWWorld& World)
 	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
 	World.Effects.Remove([&World, Turn, Window](const FEffectInstance& E)
 	{
-		if (E.ExpireAnchor != EExpireAnchor::BattleEnd) { return false; }
+		// 只认真正写了「维持到脱离交战」的（没有回合数）；带回合数的（如准备标记，默认锚点也是 BattleEnd）不动（c5a 修）
+		if (E.ExpireAnchor != EExpireAnchor::BattleEnd || E.RemainingRounds != -1) { return false; }
 		const FPerson* P = World.GetEntities().FindPerson(E.Owner);
 		if (!P) { return true; }
 		return P->LastEngagedTurn == INDEX_NONE || Turn - P->LastEngagedTurn >= Window;
