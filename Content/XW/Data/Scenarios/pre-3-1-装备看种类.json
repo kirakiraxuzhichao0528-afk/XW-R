@@ -1,0 +1,88 @@
+{
+ "Name": "pre-3-1 装备打造看种类：匕首要风絮，给土心报「种类不对」，给风絮过了种类这一关（下一关是奇珍）；件数不对照旧",
+ "Civs": 2,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.MilitaryTradition",
+    "Tech.BronzeWorking"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "InCity": "甲城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "District",
+   "City": "甲城",
+   "Type": "Encampment",
+   "Tile": [
+    12,
+    10
+   ]
+  },
+  {
+   "Do": "Building",
+   "City": "甲城",
+   "Building": "Barracks"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "风絮",
+   "Tier": "普通",
+   "Id": "风"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "土心",
+   "Tier": "普通",
+   "Id": "土"
+  },
+  {
+   "Do": "CraftCheck",
+   "City": "甲城",
+   "Equipment": "Dagger",
+   "Appeasements": [
+    "土"
+   ],
+   "Expect": "WrongAppeasementKind"
+  },
+  {
+   "Do": "CraftCheck",
+   "City": "甲城",
+   "Equipment": "Dagger",
+   "Appeasements": [
+    "风"
+   ],
+   "Expect": "BadLuxury"
+  },
+  {
+   "Do": "CraftCheck",
+   "City": "甲城",
+   "Equipment": "Dagger",
+   "Appeasements": [
+    "风",
+    "土"
+   ],
+   "Expect": "WrongAppeasementCount"
+  }
+ ]
+}

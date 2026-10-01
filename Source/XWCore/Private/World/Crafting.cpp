@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Crafting.h"
+#include "World/AppeasementKinds.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -98,6 +99,7 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 	case ECraftCheck::WrongAppeasementCount: return TEXT("安抚物件数不对");
 	case ECraftCheck::BadAppeasement:        return TEXT("安抚物要是本文明首都库里的、不能重复");
 	case ECraftCheck::TierTooHigh:           return TEXT("安抚物最多只能高出这栋楼的保底一档");
+	case ECraftCheck::WrongAppeasementKind:  return TEXT("安抚物种类不对");
 	case ECraftCheck::BadLuxury:             return TEXT("不是奇珍，或这种奇珍没有套");
 	case ECraftCheck::NotEnoughLuxury:       return TEXT("奇珍不够");
 	case ECraftCheck::BadStrategic:          return TEXT("指定的不是战略资源");
@@ -148,6 +150,20 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 		}
 		Seen.Add(H);
 		if ((int32)It->Tier > BaseTier + 1) { return ECraftCheck::TierTooHigh; }
+	}
+
+	// --- 安抚物种类：和装备要的一样（不看顺序；ER-6-11g pre-3）---
+	{
+		TArray<FString> Got;
+		for (FItemHandle H : Order.Appeasements)
+		{
+			const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(World.Items.Find(H)->DefId);
+			Got.Add(Kind ? Kind->Name : FString());
+		}
+		TArray<FString> Want = Def->AppeasementKinds;
+		Got.Sort();
+		Want.Sort();
+		if (Got != Want) { return ECraftCheck::WrongAppeasementKind; }
 	}
 
 	// --- 奇珍 ---

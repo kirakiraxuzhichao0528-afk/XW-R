@@ -21,6 +21,8 @@
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
 #include "World/AppeasementKinds.h"
+#include "World/AppeasementRoll.h"
+#include "World/Crafting.h"
 #include "World/AppeasementTypes.h"
 #include "World/Treasure.h"
 #include "World/Creeds.h"
@@ -55,6 +57,7 @@ namespace XWScenario
 		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
 		TArray<FCivilizationHandle> CivList;   // 文明序号 → 文明
 		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神谕（ER-6-11g pre-2）
+		TMap<FString, FItemHandle> Items;      // 场景里的东西名 → 道具（ER-6-11g pre-3）
 		TArray<FString> Errors;
 		FString Name;
 		FRunReport LastCast;   // 上一次 Cast 的执行报告
@@ -615,6 +618,69 @@ namespace XWScenario
 			const EExploreResult Got = Map ? XWTreasure::StartExplore(Run.World, Run.Get(Who), *Map) : EExploreResult::Num;
 			if (Got != EExploreResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("%s 探查开不了：%s"), *Who, Map ? XWTreasure::GetExploreResultName(Got) : TEXT("没有这张图"))); }
 		}
+		else if (Do == TEXT("GiveAppeasement"))
+		{
+			// 往首都库塞一件安抚物（ER-6-11g pre-3）：{"Do":"GiveAppeasement","Civ":0,"Kind":"风絮","Tier":"普通","Id":"甲件"}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
+			const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(FName(*S.GetStringField(TEXT("Kind"))));
+			EAppeasementTier Tier = EAppeasementTier::Common;
+			FString TierText;
+			if (S.TryGetStringField(TEXT("Tier"), TierText) && !XWData::FindEnumByName(TierText, &GetAppeasementTierName, Tier)) { Run.Fail(Index, TEXT("品级写错了")); return; }
+			if (!Capital.IsSet() || !Kind) { Run.Fail(Index, TEXT("GiveAppeasement 的文明或种类写错了")); return; }
+			FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
+			Item.StoredReason = Run.World.GetReasonPool().Withdraw(Item.StoredReason);
+			Run.Items.Add(S.GetStringField(TEXT("Id")), XWItems::PlaceInstance(Run.World, MoveTemp(Item), FItemLocation::InCity(Capital)));
+		}
+		else if (Do == TEXT("Building"))
+		{
+			// 直接在城里建一栋楼（建在它要的区域上；ER-6-11g pre-3）：{"Do":"Building","City":"甲城","Building":"Barracks"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FBuildingDef* Def = XWBuilding::Find(FName(*S.GetStringField(TEXT("Building"))));
+			bool bBuilt = false;
+			if (City && Def)
+			{
+				TArray<FDistrictHandle> Ds;
+				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
+				for (FDistrictHandle DH : Ds)
+				{
+					const FDistrict* D = Run.World.GetDistricts().Find(DH);
+					if (D && D->Type == Def->RequiredDistrict) { bBuilt = Run.World.GetDistricts().AddBuilding(DH, Def->Id); break; }
+				}
+			}
+			if (!bBuilt) { Run.Fail(Index, TEXT("楼建不起来")); }
+		}
+		else if (Do == TEXT("CraftCheck"))
+		{
+			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","District":"Encampment","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			EDistrictType Type = EDistrictType::Encampment;
+			FString TypeText;
+			if (S.TryGetStringField(TEXT("District"), TypeText)) { XWData::FindEnumByName(TypeText, &GetDistrictTypeId, Type); }
+			FDistrictHandle District;
+			if (City)
+			{
+				TArray<FDistrictHandle> Ds;
+				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
+				for (FDistrictHandle DH : Ds) { const FDistrict* D = Run.World.GetDistricts().Find(DH); if (D && D->Type == Type) { District = DH; } }
+			}
+			FCraftOrder Order;
+			Order.Equipment = FName(*S.GetStringField(TEXT("Equipment")));
+			const TArray<TSharedPtr<FJsonValue>>* Pieces = nullptr;
+			if (S.TryGetArrayField(TEXT("Appeasements"), Pieces))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Pieces) { if (const FItemHandle* H = Run.Items.Find(V->AsString())) { Order.Appeasements.Add(*H); } }
+			}
+			FString Lux;
+			if (S.TryGetStringField(TEXT("Luxury"), Lux)) { Order.Luxury = FName(*Lux); }
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"),
+				TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic") };
+			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECraftCheck::Num, "ECraftCheck 名字表要跟枚举一起改");
+			const ECraftCheck Got = City ? XWCrafting::Check(Run.World, *City, District, Order) : ECraftCheck::Num;
+			if (Got == ECraftCheck::Num || Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("打造检查：想要 %s，实际 %s"), *Want, Got == ECraftCheck::Num ? TEXT("（没有城）") : Names[(int32)Got])); }
+		}
 		else if (Do == TEXT("TreasureRoll"))
 		{
 			Run.World.DebugTreasureRoll = (float)S.GetNumberField(TEXT("Value"));
@@ -625,8 +691,11 @@ namespace XWScenario
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			EDistrictType Type = EDistrictType::CityCenter;
 			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Type")), &GetDistrictTypeId, Type)) { Run.Fail(Index, TEXT("District 的城或类型写错了")); return; }
-			const FDistrictHandle H = Run.World.GetDistricts().PlaceDistrict(*City, TileAt(Run, S, TEXT("Tile")), Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
-			if (!H.IsSet()) { Run.Fail(Index, TEXT("区域放不下")); }
+			const int32 DT = TileAt(Run, S, TEXT("Tile"));
+			Run.World.GetCities().ClaimTile(*City, DT);   // 场景直接把那一格划给这座城（ER-6-11g pre-3）
+			const EDistrictPlacementResult Why = Run.World.GetDistricts().CanPlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
+			const FDistrictHandle H = Run.World.GetDistricts().PlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
+			if (!H.IsSet()) { Run.Fail(Index, FString(TEXT("区域放不下：")) + GetPlacementResultName(Why)); }
 		}
 		else if (Do == TEXT("Terrain"))
 		{

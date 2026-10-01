@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EquipmentTypes.h"
+#include "World/AppeasementKinds.h"
 
 #include "Core/XWData.h"
 #include "World/ImprovementTypes.h"
@@ -55,7 +56,7 @@ namespace
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Slot"), TEXT("Hands"), TEXT("Weapon"),
-			TEXT("Range"), TEXT("MaxArmorTier"), TEXT("ArmorTier"), TEXT("Bonus"), TEXT("Appeasements"),
+			TEXT("Range"), TEXT("MaxArmorTier"), TEXT("ArmorTier"), TEXT("Bonus"), TEXT("Appeasements"), TEXT("AppeasementKinds"),
 			TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
 
 		TArray<FEquipmentDef> Out;
@@ -121,6 +122,8 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
 			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" 至少 1 件（品级取最低那件）")); }
+			XWData::SplitList(Cell(Row, TEXT("AppeasementKinds")), D.AppeasementKinds);
+			if (D.AppeasementKinds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" 种类个数要和 Appeasements 一样")); }
 
 			if (OutErrors.Num() == Before)
 			{
@@ -191,6 +194,14 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("EquipmentSets 引用"), [](TArray<FString>& OutErrors)
 			{
+				// 装备要的安抚物种类要在种类表里（ER-6-11g pre-3）
+				for (const FEquipmentDef& E : GetAll())
+				{
+					for (const FString& K : E.AppeasementKinds)
+					{
+						if (!XWAppeasementKinds::Find(FName(*K))) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv「%s」要的安抚物种类「%s」不在 AppeasementKinds.csv 里"), *E.Name, *K)); }
+					}
+				}
 				for (const FEquipmentSetDef& D : SetStorage())
 				{
 					if (!XWImprovements::Find(D.Improvement))

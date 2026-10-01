@@ -1,19 +1,19 @@
-﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 主手 / 副手 / 防具；Hands / Weapon（兵种：突袭 / 阵战 / 远射）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「敏捷 1.9 · 力量 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）
-Id,Name,Slot,Hands,Weapon,Range,MaxArmorTier,ArmorTier,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost
-Dagger,匕首,主手,单,突袭,1,5,,敏捷 1.9 · 力量 0.9,1,3,1,20
-Saber,马刀,主手,单,突袭,2,4,,敏捷 1.6 · 力量 1,1,3,1,20
-Spear,矛,主手,双,突袭,3,3,,力量 3.6 · 敏捷 2,2,6,2,40
-Handaxe,手斧,主手,单,阵战,1,5,,力量 1.5 · 耐力 1.3,1,3,1,20
-OneHandedSword,单手剑,主手,单,阵战,2,4,,智力 1.6 · 力量 1,1,3,1,20
-Greatsword,大剑,主手,双,阵战,2,4,,力量 3.5 · 耐力 2.5,2,6,2,40
-ManaCrystal,魔力水晶,主手,单,远射,3,3,,智力 2.4,1,3,1,20
-Bow,弓,主手,双,远射,4,2,,力量 5.2,2,6,2,40
-Staff,魔杖,主手,双,远射,5,1,,智力 4.8,2,6,2,40
-KnightShield,骑士盾,副手,,,,,,耐力 2.6,1,3,1,20
-HeavyShield,重盾,副手,,,,,,耐力 4.4 · 敏捷 -1.6,1,3,1,20
-Spellbook,魔法书,副手,,,,,,智力 2.4,1,3,1,20
-ClothArmor,布甲,防具,,,,,1,耐力 2.8 · 智力 1.6,2,6,2,40
-LeatherArmor,皮甲,防具,,,,,2,耐力 3.1 · 敏捷 1.6,2,6,2,40
-LightArmor,轻甲,防具,,,,,3,耐力 3.4,2,6,2,40
-HeavyArmor,重甲,防具,,,,,4,耐力 3.7 · 敏捷 -1.6,2,6,2,40
-PlateArmor,板甲,防具,,,,,5,耐力 4 · 敏捷 -2.4,2,6,2,40
+﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 主手 / 副手 / 防具；Hands / Weapon（兵种：突袭 / 阵战 / 远射）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「敏捷 1.9 · 力量 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）；AppeasementKinds 填这件要的安抚物种类（中文名，用 | 隔开，件数要和 Appeasements 对上；ER-6-11g pre-3）
+Id,Name,Slot,Hands,Weapon,Range,MaxArmorTier,ArmorTier,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost,AppeasementKinds
+Dagger,匕首,主手,单,突袭,1,5,,敏捷 1.9 · 力量 0.9,1,3,1,20,风絮
+Saber,马刀,主手,单,突袭,2,4,,敏捷 1.6 · 力量 1,1,3,1,20,土心
+Spear,矛,主手,双,突袭,3,3,,力量 3.6 · 敏捷 2,2,6,2,40,木髓 | 风絮
+Handaxe,手斧,主手,单,阵战,1,5,,力量 1.5 · 耐力 1.3,1,3,1,20,木髓
+OneHandedSword,单手剑,主手,单,阵战,2,4,,智力 1.6 · 力量 1,1,3,1,20,静默矿
+Greatsword,大剑,主手,双,阵战,2,4,,力量 3.5 · 耐力 2.5,2,6,2,40,静默矿 | 熔心
+ManaCrystal,魔力水晶,主手,单,远射,3,3,,智力 2.4,1,3,1,20,泉晶
+Bow,弓,主手,双,远射,4,2,,力量 5.2,2,6,2,40,木髓 | 冢花
+Staff,魔杖,主手,双,远射,5,1,,智力 4.8,2,6,2,40,梦脂 | 静水珠
+KnightShield,骑士盾,副手,,,,,,耐力 2.6,1,3,1,20,土心
+HeavyShield,重盾,副手,,,,,,耐力 4.4 · 敏捷 -1.6,1,3,1,20,静默矿
+Spellbook,魔法书,副手,,,,,,智力 2.4,1,3,1,20,梦脂
+ClothArmor,布甲,防具,,,,,1,耐力 2.8 · 智力 1.6,2,6,2,40,风絮 | 冢花
+LeatherArmor,皮甲,防具,,,,,2,耐力 3.1 · 敏捷 1.6,2,6,2,40,土心 | 河泥珀
+LightArmor,轻甲,防具,,,,,3,耐力 3.4,2,6,2,40,灰盐 | 潮骨
+HeavyArmor,重甲,防具,,,,,4,耐力 3.7 · 敏捷 -1.6,2,6,2,40,静默矿 | 止息霜
+PlateArmor,板甲,防具,,,,,5,耐力 4 · 敏捷 -2.4,2,6,2,40,熔心 | 寒魄
