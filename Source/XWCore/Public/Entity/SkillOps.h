@@ -598,6 +598,9 @@ struct FEffectOp
 	 */
 	float TickChance = 1.0f;
 
+	/** 伤害修正：持有人每挨一下伤害，数值按原值的这个比例往 0 退，退到 0 移除（`每受一次少`；ER-6-11g c3b） */
+	float DecayPerHit = 0.0f;
+
 	bool IsValid() const { return Verb != EEffectVerb::None; }
 
 	/** 存档（ER-6-11d d2-c：术式挂在人身上的状态跨世界回合保留，触发器里带着指令） */
@@ -607,7 +610,8 @@ struct FEffectOp
 		   << O.Growth << O.GrowthTarget << O.GrowthStep << O.GrowthEvery << O.GrowthRatioStep
 		   << O.MaxStacks << O.Count << O.Tag << O.SourceSkillName << O.StackGroup << O.Layer << O.Filter
 		   << O.Flags << O.Scaling << O.bContested << O.ListenEvent << O.CountUnit << O.Consume << O.SubOps
-		   << O.TickChance;   // ER-6-11g c2 —— 49 → 50
+		   << O.TickChance     // ER-6-11g c2 —— 49 → 50
+		   << O.DecayPerHit;   // ER-6-11g c3b —— 50 → 51
 		return Ar;
 	}
 };

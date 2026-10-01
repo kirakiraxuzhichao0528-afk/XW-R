@@ -303,16 +303,41 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	P->LastEngagedTurn = Turn;
 	if (bWasEngaged) { return; }
 
-	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）
+	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
 	for (FName Id : Slots)
 	{
 		TArray<FEffectOp> Ops;
 		XWSkillEffects::GetBattleEntryOps(Id, Ops);
 		if (Ops.Num() == 0) { continue; }
+		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(Id);
+		const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Id).IsNone();
+		if (bGod && Def && !World.bDebugIgnoreSkillWeapon && !XWSkillSlots::WeaponFits(World, Person, *Def)) { continue; }   // 兵种不符不装
+
+		bool bHasTrigger = false;   // 已经装着就不重复装
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner == Person && E.SourceSkill == Id && E.Category == EEffectCategory::Trigger) { bHasTrigger = true; break; }
+		}
+		TArray<FEffectOp> Use;
+		for (const FEffectOp& Op : Ops)
+		{
+			if (Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF)
+			{
+				if (bHasTrigger) { continue; }
+				FEffectOp Kept = Op;
+				Kept.Flags |= EOpFlags::PersistToEnd;   // 被动的触发器一直挂着
+				Use.Add(MoveTemp(Kept));
+			}
+			else
+			{
+				Use.Add(Op);
+			}
+		}
+		XWSkillEffects::ScaleOps(Use, XWSkillSlots::GetProjection(World, Person, Id));   // 神赐术式按阶投射
 		FEffectContext EntryCtx = MakeContext(World, Person);
 		EntryCtx.SkillId = Id;
-		XWEffectExec::Run(Ops, EntryCtx);
+		XWEffectExec::Run(Use, EntryCtx);
 	}
 }
 
@@ -320,6 +345,15 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 {
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
+
+	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
+	if (Damage > 0.0f && World.Effects.ConsumeEvade(B))
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」规避了一下伤害"), *Victim->Name);
+		MarkEngaged(World, A);
+		MarkEngaged(World, B);
+		return false;
+	}
 	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
 	if (bDowned && Victim->IsMonster())
 	{
@@ -334,6 +368,15 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	MarkEngaged(World, B);
 	World.PendingHits.Emplace(A, B);
 	if (bDowned) { XWCityDefense::CaptureIfEmptied(World, A, B); }   // 打倒的是城的最后一个候选 → 当场占城（d3-d）
+
+	// 带次数的修正扣一次、递减的减伤退一截（ER-6-11g c3b）
+	if (Damage > 0.0f)
+	{
+		const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
+		World.Effects.ConsumeCountedModifiers(A, EEffectDirection::Dealt, Kind, Source);
+		World.Effects.ConsumeCountedModifiers(B, EEffectDirection::Taken, Kind, Source);
+		World.Effects.DecayOnHit(B, Kind, Source);
+	}
 
 	// 伤害之后（ER-6-11g c3a）：对挨打的人派发，他身上监听「伤害之后」的触发器跑；「伤害来源」= 打他的人
 	if (Damage > 0.0f && World.GetEntities().FindPerson(B))
@@ -383,6 +426,13 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
 	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
 	World.Effects.ExpireAt(EExpireAnchor::SourceTurnBegin, ActorHandle);   // 「到施法者下次行动前」的效果到此为止（ER-6-11g c3a）
+	{
+		// 行动开始（ER-6-11g c3b）：他身上监听它的触发器跑（不动明王：每回合行动时挂减伤）
+		FEffectContext TurnCtx = MakeContext(World, ActorHandle);
+		World.Effects.Dispatch(World, EBattleEvent::ActorTurnBegin, ActorHandle, &TurnCtx);
+		Actor = World.GetEntities().FindPerson(ActorHandle);
+		if (!Actor || !Actor->IsStanding()) { return EAttackResult::Incapacitated; }
+	}
 
 	const int32 Origin = EffectiveTile(World, ActorHandle);   // 城出手从市中心算
 	const bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));

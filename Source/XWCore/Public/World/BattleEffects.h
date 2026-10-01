@@ -597,6 +597,9 @@ public:
 	/** ⭐ 拿到某个效果实例（执行器要读它的 `SubOps`） */
 	const FEffectInstance* FindById(int32 Id) const;
 
+	/** 可写的按 Id 找（叠加规则刷新旧效果用；ER-6-11g c3b） */
+	FEffectInstance* FindMutable(int32 Id);
+
 	// --- ⭐⭐⭐ 常驻修正的读取口（2026-09-20 R29，🔗 H-68）------------------
 	//
 	//   ⚠️⚠️ 在这一组之前，七个 `Modify*` 动词**挂上了实例但没人读** ——
@@ -651,6 +654,15 @@ public:
 
 	/** 这个人身上的全部移除（死了）；返回移除了几条 */
 	int32 RemoveAllOn(FPersonHandle Person);
+
+	/** 规避（ER-6-11g c3b）：身上有就扣一次（扣完移除），返回 true = 这一下伤害作废 */
+	bool ConsumeEvade(FPersonHandle Person);
+
+	/** 带次数的伤害修正：作用到了一下伤害（方向、类型或来源对得上），扣一次，扣完移除（ER-6-11g c3b） */
+	void ConsumeCountedModifiers(FPersonHandle Person, EEffectDirection Direction, EDamageFilter Kind, EDamageFilter Source);
+
+	/** 递减的「受到伤害」修正：挨一下，数值按 Snapshot「Decay」往 0 退，退到 0 移除（ER-6-11g c3b） */
+	void DecayOnHit(FPersonHandle Person, EDamageFilter Kind, EDamageFilter Source);
 
 	/** 全部实例（按挂上的先后） */
 	const TArray<FEffectInstance>& GetAll() const { return Effects; }

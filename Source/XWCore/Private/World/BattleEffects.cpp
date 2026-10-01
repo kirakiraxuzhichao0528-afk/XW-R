@@ -404,6 +404,11 @@ int32 FBattleEffects::ConsumeStacks(FPersonHandle Person, FName Tag, int32 Stack
 	return Consumed;
 }
 
+FEffectInstance* FBattleEffects::FindMutable(int32 Id)
+{
+	return Effects.FindByPredicate([Id](const FEffectInstance& E) { return E.Id == Id; });
+}
+
 const FEffectInstance* FBattleEffects::FindById(int32 Id) const
 {
 	return Effects.FindByPredicate([Id](const FEffectInstance& E)
@@ -429,6 +434,48 @@ namespace
 		const FName Tag = (Want == EEffectDirection::Dealt)
 			? FName(TEXT("Dealt")) : FName(TEXT("Taken"));
 		return E.Tags.Contains(Tag);
+	}
+}
+
+bool FBattleEffects::ConsumeEvade(FPersonHandle Person)
+{
+	static const FName Evade(TEXT("规避"));
+	for (int32 I = 0; I < Effects.Num(); ++I)
+	{
+		FEffectInstance& E = Effects[I];
+		if (E.Owner != Person || !E.Tags.Contains(Evade)) { continue; }
+		E.RemainingEffects = (E.RemainingEffects > 0 ? E.RemainingEffects : 1) - 1;
+		if (E.RemainingEffects <= 0) { Effects.RemoveAt(I); }
+		return true;
+	}
+	return false;
+}
+
+void FBattleEffects::ConsumeCountedModifiers(FPersonHandle Person, EEffectDirection Direction, EDamageFilter Kind, EDamageFilter Source)
+{
+	for (int32 I = Effects.Num() - 1; I >= 0; --I)
+	{
+		FEffectInstance& E = Effects[I];
+		if (E.Owner != Person || E.Category != EEffectCategory::DamageModifier || E.RemainingEffects <= 0) { continue; }
+		if (!FilterMatches(E.Filter, Kind) && E.Filter != Source) { continue; }
+		if (!DirectionMatches(E, Direction)) { continue; }
+		if (--E.RemainingEffects == 0) { Effects.RemoveAt(I); }
+	}
+}
+
+void FBattleEffects::DecayOnHit(FPersonHandle Person, EDamageFilter Kind, EDamageFilter Source)
+{
+	static const FName Decay(TEXT("Decay"));
+	for (int32 I = Effects.Num() - 1; I >= 0; --I)
+	{
+		FEffectInstance& E = Effects[I];
+		const float* Step = E.Snapshot.Find(Decay);
+		if (!Step || E.Owner != Person || E.Category != EEffectCategory::DamageModifier) { continue; }
+		if (!FilterMatches(E.Filter, Kind) && E.Filter != Source) { continue; }
+		if (!DirectionMatches(E, EEffectDirection::Taken)) { continue; }
+		const float Next = FMath::Abs(E.Magnitude) - *Step;
+		if (Next <= 0.0001f) { Effects.RemoveAt(I); continue; }
+		E.Magnitude = FMath::Sign(E.Magnitude) * Next;
 	}
 }
 

@@ -1,0 +1,556 @@
+{
+ "Name": "g-c3b-1 规避与被动：九霄龙诏·涤尘清掉减益、规避 2 次（两下不掉、第三下掉）；断首之怒·不动明王进入交战装两个触发器、兵种不符不装、再进入不重复装，受伤后让打他的人下一次 −21%（用一次就没），行动开始挂 −40%、敌丙心击 + 普攻两下退到 −24%、再挨 3 下归零；叠加规则：同类同种只留一份（慑服两人放仍 1 份，威压断念 −24% 换掉 −15%），不同类（场景直挂）叠成 2 份",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "鳞甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 100,
+   "InCity": "甲城",
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "九霄龙诏·涤尘"
+   ]
+  },
+  {
+   "Id": "友甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 10
+   },
+   "Divinity": 100,
+   "Tile": [
+    11,
+    10
+   ]
+  },
+  {
+   "Id": "敌甲",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 26
+   },
+   "Divinity": 300,
+   "Tile": [
+    12,
+    10
+   ],
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "敌乙",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Tile": [
+    10,
+    10
+   ],
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "久甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "InCity": "甲城",
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "断首之怒·不动明王"
+   ]
+  },
+  {
+   "Id": "敌丙",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Tile": [
+    21,
+    10
+   ],
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "心击"
+   ]
+  },
+  {
+   "Id": "久乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Tile": [
+    30,
+    10
+   ],
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "断首之怒·不动明王"
+   ]
+  },
+  {
+   "Id": "敌丁",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 25
+   },
+   "Divinity": 300,
+   "Tile": [
+    31,
+    10
+   ],
+   "Rank": "初阶非凡者"
+  },
+  {
+   "Id": "甲A",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 100,
+   "Tile": [
+    5,
+    15
+   ],
+   "Skills": [
+    "慑服"
+   ]
+  },
+  {
+   "Id": "甲B",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 28
+   },
+   "Divinity": 100,
+   "Tile": [
+    7,
+    15
+   ],
+   "Skills": [
+    "慑服"
+   ]
+  },
+  {
+   "Id": "石X",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 26
+   },
+   "Divinity": 100,
+   "InCity": "甲城",
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "威压断念"
+   ]
+  },
+  {
+   "Id": "敌戊",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Divinity": 300,
+   "Tile": [
+    6,
+    15
+   ],
+   "Rank": "初阶非凡者"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Wear",
+   "Who": "鳞甲",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "鳞甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "鳞甲",
+   "Tile": [
+    8,
+    10
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "久甲",
+   "Equipment": "Dagger"
+  },
+  {
+   "Do": "Leave",
+   "Who": "久甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "久甲",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Do": "Wear",
+   "Who": "石X",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "石X",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "石X",
+   "Tile": [
+    9,
+    15
+   ]
+  },
+  {
+   "Do": "AddModifier",
+   "Who": "友甲",
+   "Dir": "Taken",
+   "Filter": "全部",
+   "Value": 0.5,
+   "Turns": 3
+  },
+  {
+   "Do": "Attack",
+   "Who": "鳞甲",
+   "SkillTargets": [
+    "友甲"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "九霄龙诏·涤尘"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "友甲",
+   "Tag": "Taken",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "友甲",
+   "Tag": "规避",
+   "Turns": 2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌甲",
+   "Target": "友甲"
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "友甲",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌乙",
+   "Target": "友甲"
+  },
+  {
+   "Check": "PersonStatGain",
+   "Who": "友甲",
+   "Stat": "神性",
+   "Gain": 0
+  },
+  {
+   "Check": "Status",
+   "Who": "友甲",
+   "Tag": "规避",
+   "Is": false
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌甲",
+   "Skill": "心击",
+   "Targets": [
+    "友甲"
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "友甲",
+   "BelowMark": true
+  },
+  {
+   "Do": "Attack",
+   "Who": "久甲",
+   "Target": "敌丙"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "久甲",
+   "Is": 2
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.2
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌丙",
+   "Target": "久甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌丙",
+   "Tag": "Dealt",
+   "Magnitude": -0.21
+  },
+  {
+   "Do": "Attack",
+   "Who": "久乙",
+   "Target": "敌丁"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "久乙",
+   "Is": 0
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲A",
+   "Target": "敌戊"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Magnitude": -0.15
+  },
+  {
+   "Check": "StatusCount",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Is": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "甲B",
+   "Target": "敌戊"
+  },
+  {
+   "Check": "StatusCount",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Is": 1
+  },
+  {
+   "Do": "Attack",
+   "Who": "石X",
+   "SkillTargets": [
+    "敌戊"
+   ]
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "威压断念"
+   ]
+  },
+  {
+   "Check": "StatusCount",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Is": 1
+  },
+  {
+   "Check": "Status",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Magnitude": -0.24
+  },
+  {
+   "Do": "AddModifier",
+   "Who": "敌戊",
+   "Dir": "Dealt",
+   "Filter": "攻击",
+   "Value": -0.1
+  },
+  {
+   "Check": "StatusCount",
+   "Who": "敌戊",
+   "Tag": "Dealt",
+   "Is": 2
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "OpRoll",
+   "Value": 0.9
+  },
+  {
+   "Do": "Attack",
+   "Who": "久甲",
+   "Target": "敌丙"
+  },
+  {
+   "Check": "Status",
+   "Who": "久甲",
+   "Tag": "Taken",
+   "From": "久甲",
+   "Magnitude": -0.4
+  },
+  {
+   "Do": "Attack",
+   "Who": "敌丙",
+   "Target": "久甲"
+  },
+  {
+   "Check": "Status",
+   "Who": "敌丙",
+   "Tag": "Dealt",
+   "Is": false
+  },
+  {
+   "Check": "Status",
+   "Who": "久甲",
+   "Tag": "Taken",
+   "Magnitude": -0.24
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌丙",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌丙",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌丙",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Do": "Cast",
+   "Who": "敌丙",
+   "Skill": "心击",
+   "Targets": [
+    "久甲"
+   ]
+  },
+  {
+   "Check": "Status",
+   "Who": "久甲",
+   "Tag": "Taken",
+   "Is": false
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 4
+  },
+  {
+   "Do": "Attack",
+   "Who": "久甲",
+   "Target": "敌丙"
+  },
+  {
+   "Check": "TriggerCount",
+   "Who": "久甲",
+   "Is": 2
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

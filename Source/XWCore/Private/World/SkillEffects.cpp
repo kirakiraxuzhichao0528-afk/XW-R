@@ -36,12 +36,14 @@ namespace
 		Cache.Reset();
 		for (const FSkillEffectDef& D : Storage())
 		{
-			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
+			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(D.Id);   // 神赐术式的被动也收（ER-6-11g c3b）
 			if (!Skill || Skill->Kind != ESkillKind::Passive || !D.Pending.IsEmpty()) { continue; }
 			FPassiveCache& C = Cache.Add(D.Id);
 			for (const FEffectOp& Op : D.Ops)
 			{
-				const bool bTimed = Op.Count > 1 || Op.Verb == EEffectVerb::ApplyStatus;
+				// 写了回合的、施加状态、触发器（含带监听的）：进入战斗时装上
+				const bool bTimed = Op.Count > 1 || Op.Verb == EEffectVerb::ApplyStatus
+					|| Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF;
 				if (bTimed) { C.EntryOps.Add(Op); continue; }
 				if (Op.Verb == EEffectVerb::ModifyAttribute && Op.Target == EOpTarget::Self)
 				{
@@ -74,7 +76,7 @@ namespace
 		static const TSet<FString> Known = { TEXT("动作"), TEXT("目标"), TEXT("数值"), TEXT("回合"), TEXT("状态"), TEXT("属性"), TEXT("距离"),
 			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
 			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
-			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御") };
+			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -173,6 +175,7 @@ namespace
 		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.MaxStacks = (int32)Number; }   // 挂触发器：最多触发几次（ER-6-11g c3a）
 		if (O.TryGetBoolField(TEXT("到施法者下次行动前"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
 		if (O.TryGetBoolField(TEXT("无视防御"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
+		if (O.TryGetNumberField(TEXT("每受一次少"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
 		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;

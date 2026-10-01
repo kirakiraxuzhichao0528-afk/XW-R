@@ -1585,6 +1585,15 @@ namespace XWScenario
 			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
 			if (B <= 0.0f || !FMath::IsNearlyEqual(A / B, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s 打的 %s / %s 想要 ×%.3f，实际 ×%.3f"), *Who, *S.GetStringField(TEXT("Source")), *S.GetStringField(TEXT("Over")), Want, B > 0.0f ? A / B : 0.0f)); }
 		}
+		else if (Check == TEXT("StatusCount"))
+		{
+			// 身上带这个标签的效果有几份（ER-6-11g c3b 叠加规则）：Who、Tag、Is
+			const FName Tag(*S.GetStringField(TEXT("Tag")));
+			int32 Count = 0;
+			for (const FEffectInstance& E : Run.World.Effects.GetAll()) { if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag)) { ++Count; } }
+			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 身上「%s」想要 %d 份，实际 %d 份"), *Who, *Tag.ToString(), Want, Count)); }
+		}
 		else if (Check == TEXT("TriggerCount"))
 		{
 			// 身上挂着几个触发器（ER-6-11g c3a）：Who、Is

@@ -1185,7 +1185,8 @@ public:
 	// ⭐ 2026-10-01（ER-6-11f a）：`FCivilization::Creeds`（万神殿信条）—— 47 → 48。
 	// ⭐ 同日（ER-6-11f b3）：`FPerson::bPreachPaused`（信条 · 注视）—— 48 → 49。
 	// ⭐ 同日（ER-6-11g c2）：`FEffectOp::TickChance`、`FOpCondition::bSameSkill`（持续伤害）—— 49 → 50。
-	static constexpr int32 SaveStateVersion = 50;
+	// ⭐ 同日（ER-6-11g c3b）：`FEffectOp::DecayPerHit`（递减的减伤）—— 50 → 51。
+	static constexpr int32 SaveStateVersion = 51;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

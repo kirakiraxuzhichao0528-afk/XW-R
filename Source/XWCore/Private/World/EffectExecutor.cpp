@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectExecutor.h"
+#include "World/NeutralSkillPool.h"
 #include "Core/XWData.h"
 
 #include "Entity/EntityRegistry.h"
@@ -413,7 +414,65 @@ namespace
 			E.RemainingRounds = Op.Count;
 		}
 
+		// 到施法者下次行动前（回合数照样兜底；ER-6-11g c3b 起状态与修正也能写）
+		if (Op.Flags & EOpFlags::UntilSourceTurn)
+		{
+			E.ExpireAnchor = EExpireAnchor::SourceTurnBegin;
+			E.AnchorUnit = Ctx.Caster;
+		}
+
 		return E;
+	}
+
+	/** 来源类型（ER-6-11g c3b 叠加规则）：领域 / 被动 / 主动 / 追击各一类；没有术式的（场景直挂）算 Num */
+	ESkillKind SourceClassOf(FName SkillId)
+	{
+		const FNeutralSkillDef* D = XWNeutralSkills::FindAny(SkillId);
+		return D ? D->Kind : ESkillKind::Num;
+	}
+
+	/**
+	 * 叠加规则（ER-6-11g c3b，用户定）：同一人身上、同一类来源、同种效果（类别 + 标签 + 伤害类型都一样）只留一份——
+	 * 数值绝对值大的留下，一样大就刷新回合（次数取大）；不同类来源（领域 / 被动 / 主动 / 追击）之间同名也叠。不分施法者。
+	 * 持续伤害走自己的规则（c2），触发器不走这里。
+	 * @return true = 新的照常挂上；false = 新的不挂（被刷新进旧的，或比旧的弱）
+	 */
+	bool ResolveStacking(FBattleEffects& Effects, const FEffectInstance& New, bool& bOutRefreshed)
+	{
+		bOutRefreshed = false;
+		const ESkillKind NewClass = SourceClassOf(New.SourceSkill);
+		TArray<FName> NewTags = New.Tags;
+		NewTags.Sort(FNameLexicalLess());
+		for (const FEffectInstance& Old : Effects.GetAll())
+		{
+			if (Old.Owner != New.Owner || Old.Category != New.Category || Old.Filter != New.Filter) { continue; }
+			TArray<FName> OldTags = Old.Tags;
+			OldTags.Sort(FNameLexicalLess());
+			if (OldTags != NewTags || SourceClassOf(Old.SourceSkill) != NewClass) { continue; }
+
+			const float A = FMath::Abs(New.Magnitude), B = FMath::Abs(Old.Magnitude);
+			if (A > B + KINDA_SMALL_NUMBER)
+			{
+				const int32 OldId = Old.Id;
+				Effects.Remove([OldId](const FEffectInstance& E) { return E.Id == OldId; });
+				return true;
+			}
+			if (FMath::IsNearlyEqual(A, B))
+			{
+				if (FEffectInstance* W = Effects.FindMutable(Old.Id))
+				{
+					W->RemainingRounds = New.RemainingRounds;
+					W->RemainingEffects = FMath::Max(W->RemainingEffects, New.RemainingEffects);
+					W->Source = New.Source;
+					W->ExpireAnchor = New.ExpireAnchor;
+					W->AnchorUnit = New.AnchorUnit;
+				}
+				bOutRefreshed = true;
+				return false;
+			}
+			return false;
+		}
+		return true;
 	}
 
 	EEffectCategory CategoryOf(EEffectVerb Verb)
@@ -604,6 +663,19 @@ namespace
 				E.RemainingRounds += Ctx.Effects->GetStatusDurationBonus(Ctx.Caster);
 			}
 
+			if (Op.MaxStacks > 0) { E.RemainingEffects = Op.MaxStacks; }   // 次数（规避：免几次；ER-6-11g c3b）
+
+			// 叠加规则（c3b）：持续伤害上面已按 c2 处理
+			if (!XWStatusTable::IsDamageOverTime(Tag))
+			{
+				bool bRefreshed = false;
+				if (!ResolveStacking(*Ctx.Effects, E, bRefreshed))
+				{
+					if (bRefreshed) { ++Report.Executed; } else { ++Report.ConditionFailed; }
+					return;
+				}
+			}
+
 			Ctx.Effects->Apply(MoveTemp(E));
 			++Report.Executed;
 			return;
@@ -669,6 +741,18 @@ namespace
 			if (Op.Flags & EOpFlags::SetInsteadOfAdd)
 			{
 				E.Tags.Add(TEXT("SetInsteadOfAdd"));
+			}
+
+			if (Op.MaxStacks > 0) { E.RemainingEffects = Op.MaxStacks; }   // 作用几下就没（ER-6-11g c3b）
+			if (Op.DecayPerHit > 0.0f) { E.Snapshot.Add(TEXT("Decay"), FMath::Abs(E.Magnitude) * Op.DecayPerHit); }
+
+			{
+				bool bRefreshed = false;
+				if (!ResolveStacking(*Ctx.Effects, E, bRefreshed))
+				{
+					if (bRefreshed) { ++Report.Executed; } else { ++Report.ConditionFailed; }
+					return;
+				}
 			}
 
 			Ctx.Effects->Apply(MoveTemp(E));
