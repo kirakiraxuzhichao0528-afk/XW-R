@@ -6,6 +6,8 @@
 #include "Hex/HexGrid.h"
 #include "World/ImprovementTypes.h"
 #include "World/WorldMap.h"
+#include "Core/XWData.h"
+#include "World/LandmarkTypes.h"
 
 const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 {
@@ -20,6 +22,8 @@ const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 	case EAdjacencySource::CityCenterDistrict:          return TEXT("城市中心");
 	case EAdjacencySource::HarborDistrict:              return TEXT("港口");
 	case EAdjacencySource::WaterInfrastructureDistrict: return TEXT("水渠/堤坝/运河");
+	case EAdjacencySource::GovernmentPlazaDistrict:     return TEXT("政府广场");
+	case EAdjacencySource::SpecificLandmark:            return TEXT("指定神迹");
 	case EAdjacencySource::NaturalWonder:               return TEXT("自然奇观");
 	case EAdjacencySource::GeothermalFissure:           return TEXT("地热裂缝");
 	case EAdjacencySource::Wonder:                      return TEXT("奇观");
@@ -40,8 +44,6 @@ bool IsAdjacencySourceImplemented(EAdjacencySource Source)
 	//    ⚠️⚠️ 而那句话早就过期了：矿山与采石场一直在改良表里，
 	//       只是长跑里几乎没建成过（改良链断着，2026-09-11 才修好）。
 	//    ⭐ "没人建得出来"和"规则没实现"长得一模一样，这一条差点就这么留下去。
-	case EAdjacencySource::NaturalWonder:
-	case EAdjacencySource::GeothermalFissure:
 	case EAdjacencySource::Wonder:
 	case EAdjacencySource::SeaResource:
 		return false;
@@ -53,55 +55,63 @@ bool IsAdjacencySourceImplemented(EAdjacencySource Source)
 namespace XWAdjacency
 {
 
-TArrayView<const FAdjacencyRule> GetRules(EDistrictType Type)
+namespace
 {
-	// ⭐⭐ 全部照文明6 的真实相邻规则。
-	//
-	// ⚠️ 早先那张表（山脉给圣地 +1/每2座、神迹区域互相 +1……）是我自拟的，
-	//    与文明6 出入很大，已作废。凡是文明6 已有的东西，先查真值再落地。
-	static const TArray<TArray<FAdjacencyRule>> Rules = []()
+	const TCHAR* File = TEXT("DistrictAdjacency.csv");
+
+	TArray<TArray<FAdjacencyRule>>& Storage() { static TArray<TArray<FAdjacencyRule>> Table; return Table; }
+	bool& Loaded() { static bool b = false; return b; }
+
+	/** 区域相邻加成表（2026-10-02 从代码挪进数据；规则照文明6，英灵场没有相邻加成） */
+	void Load(TArray<FString>& OutErrors)
 	{
+		static const TArray<FString> Required = { TEXT("District"), TEXT("Source"), TEXT("Landmark"), TEXT("Yield"), TEXT("Amount"), TEXT("PerCount") };
 		TArray<TArray<FAdjacencyRule>> Out;
 		Out.SetNum((int32)EDistrictType::Num);
+		FXWCsvTable T;
+		XWData::LoadCsv(File, Required, T, OutErrors);
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			EDistrictType District = EDistrictType::CityCenter;
+			FAdjacencyRule Rule;
+			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, District, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Source"), &GetAdjacencySourceName, Rule.Source, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldName, Rule.Yield, OutErrors);
+			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Amount")), Rule.Amount, OutErrors);
+			XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerCount")), Rule.PerCount, OutErrors);
+			Rule.Landmark = XWData::ParseIdCell(T, Row, TEXT("Landmark"));
+			if (OutErrors.Num() != Before) { continue; }
+			if (Rule.PerCount < 1) { OutErrors.Add(T.Where(Row, TEXT("PerCount")) + TEXT(" 要 ≥ 1")); continue; }
+			if (Rule.Source == EAdjacencySource::SpecificLandmark && !XWLandmarks::Find(Rule.Landmark))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Landmark")) + TEXT(" 不是神迹表里的神迹 Id")); continue;
+			}
+			Out[(int32)District].Add(Rule);
+		}
+		Storage() = MoveTemp(Out);
+		Loaded() = true;
+	}
 
-		using ES = EAdjacencySource;
-		using EY = EYieldType;
+	FXWDataTableRegistrar GTable(TEXT("DistrictAdjacency"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+}
 
-		// --- 学院 ---
-		Out[(int32)EDistrictType::Campus] = {
-			{ ES::Mountain,          EY::Science, 1.0f, 1 },
-			{ ES::Rainforest,        EY::Science, 1.0f, 2 },
-			{ ES::AnyDistrict,       EY::Science, 1.0f, 2 },
-			{ ES::Reef,              EY::Science, 2.0f, 1 },
-			{ ES::GeothermalFissure, EY::Science, 2.0f, 1 },   // ⏳
-		};
-
-		// --- 圣地 ---
-		Out[(int32)EDistrictType::HolySite] = {
-			{ ES::NaturalWonder, EY::Faith, 2.0f, 1 },          // ⏳
-			{ ES::Mountain,      EY::Faith, 1.0f, 1 },
-			{ ES::Woods,         EY::Faith, 1.0f, 2 },
-			{ ES::AnyDistrict,   EY::Faith, 1.0f, 2 },
-		};
-
-		// --- 英灵场（原军营）---
-		Out[(int32)EDistrictType::Encampment] = {
-			{ ES::AnyDistrict, EY::Production, 1.0f, 2 },
-		};
-
-		// ⚠️ 2026-09-26：商业中心、港口、工业区、剧院广场、神性回廊随区域清场删除；
-		//    做到那些时代时按星位图重加（相邻来源的词表 EAdjacencySource 保留）。
-		// --- 保护区 / 政府广场：文明6 里没有相邻加成 ---
-
-		return Out;
-	}();
-
-	const int32 Index = FMath::Clamp((int32)Type, 0, (int32)EDistrictType::Num - 1);
+TArrayView<const FAdjacencyRule> GetRules(EDistrictType Type)
+{
+	if (!Loaded())
+	{
+		TArray<FString> Errors;
+		Load(Errors);
+		XWData::LogErrors(TEXT("DistrictAdjacency"), Errors);
+	}
+	const TArray<TArray<FAdjacencyRule>>& Rules = Storage();
+	const int32 Index = (int32)Type;
+	if (!Rules.IsValidIndex(Index)) { return TArrayView<const FAdjacencyRule>(); }
 	return Rules[Index];
 }
 
 int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
-	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts)
+	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts, FName Landmark)
 {
 	if (!Grid.IsValidIndex(DistrictTile))
 	{
@@ -130,6 +140,12 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 	{
 		const FTile& Tile = Map.GetTile(Near);
 
+		// 断崖：和区域那一格高度层差两层以上的邻格不算（用户 2026-10-02 定）
+		if (FMath::Abs((int32)Map.GetTerrace(Near).Tier - (int32)Map.GetTerrace(DistrictTile).Tier) >= 2)
+		{
+			continue;
+		}
+
 		switch (Source)
 		{
 		case EAdjacencySource::Mountain:
@@ -146,6 +162,22 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 
 		case EAdjacencySource::Reef:
 			if (Tile.Feature == EFeatureType::Reef) { ++Count; }
+			break;
+
+		case EAdjacencySource::GeothermalFissure:
+			if (Tile.Feature == EFeatureType::GeothermalFissure) { ++Count; }
+			break;
+
+		// 神迹按格算：一个多格神迹挨着几格算几个（用户 2026-10-02 定）
+		case EAdjacencySource::NaturalWonder:
+			if (Tile.Landmark.IsValid()) { ++Count; }
+			break;
+
+		case EAdjacencySource::SpecificLandmark:
+			if (Tile.Landmark.IsValid())
+			{
+				if (const FLandmarkDef* Def = XWLandmarks::Find(Tile.Landmark); Def && Def->Id == Landmark) { ++Count; }
+			}
 			break;
 
 		// ⭐ 矿山与采石场（2026-09-11 落地）—— 文明6：工业区每 2 座 +1 生产力。
@@ -170,6 +202,7 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 		case EAdjacencySource::CityCenterDistrict:
 		case EAdjacencySource::HarborDistrict:
 		case EAdjacencySource::WaterInfrastructureDistrict:
+		case EAdjacencySource::GovernmentPlazaDistrict:
 		{
 			const FDistrictHandle Handle = Districts.GetDistrictAt(Near);
 			const FDistrict* Neighbour = Districts.Find(Handle);
@@ -185,6 +218,9 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 				break;
 			case EAdjacencySource::CityCenterDistrict:
 				if (Neighbour->Type == EDistrictType::CityCenter) { ++Count; }
+				break;
+			case EAdjacencySource::GovernmentPlazaDistrict:
+				if (Neighbour->Type == EDistrictType::GovernmentPlaza) { ++Count; }
 				break;
 			// ⚠️ 2026-09-26：港口、水渠 / 堤坝 / 运河这几种区域已删，
 			//    HarborDistrict / WaterInfrastructureDistrict 暂时数不到任何东西。
@@ -219,7 +255,7 @@ FYields Compute(const FDistrict& District, const FWorldMap& Map, const FHexGrid&
 	for (const FAdjacencyRule& Rule : GetRules(District.Type))
 	{
 		const int32 Count =
-			CountSource(Rule.Source, District.TileIndex, Map, Grid, Districts);
+			CountSource(Rule.Source, District.TileIndex, Map, Grid, Districts, Rule.Landmark);
 		if (Count <= 0)
 		{
 			continue;

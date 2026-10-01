@@ -24,6 +24,9 @@ class FWorldMap;
  *
  * 【⚠️ 相邻只算第 1 环的 6 格】
  *   这是文明6 的规则。别顺手扩大到 2 环 —— 那会让所有数值失去意义。
+ *   本作另加一条：和区域那一格高度层差两层以上（断崖）的邻格不算（用户 2026-10-02 定）。
+ *
+ * 【规则表在数据里】`Content/XW/Data/DistrictAdjacency.csv`（2026-10-02 起，原来写死在代码里）。
  *
  * 【⚠️ 「每 2 个」是向下取整】
  *   3 个邻接区域给 +1，不是 +1.5。文明6 就是这么算的，
@@ -71,13 +74,19 @@ enum class EAdjacencySource : uint8
 	/** 邻接的水利设施区域（水渠 / 堤坝 / 运河）—— 工业区吃这个 */
 	WaterInfrastructureDistrict,
 
-	// --- ⏳ 以下相邻源在当前地图里还不存在，计数恒为 0 ---
+	/** 邻接的政府广场（文明6：使相邻区域的相邻加成 +1；2026-10-02） */
+	GovernmentPlazaDistrict,
 
-	/** ⏳ 自然奇观（M6 才有） */
+	/** 邻接的某一种神迹（规则的 `Landmark` 写神迹 Id，如大堡礁型的白骸礁；按格算；2026-10-02） */
+	SpecificLandmark,
+
+	/** 邻接的神迹（任意一种，按格算 —— 一个多格神迹挨着几格算几个；2026-10-02 起生效） */
 	NaturalWonder,
 
-	/** ⏳ 地热裂缝（地图生成里还没有） */
+	/** 邻接的地热裂缝（地貌；2026-10-02 起计数，地图生成里还不放） */
 	GeothermalFissure,
+
+	// --- ⏳ 以下相邻源在当前地图里还不存在，计数恒为 0 ---
 
 	/** ⏳ 奇观（M3.4 的建造队列之后才有） */
 	Wonder,
@@ -103,6 +112,9 @@ struct FAdjacencyRule
 	EAdjacencySource Source = EAdjacencySource::Mountain;
 	EYieldType Yield = EYieldType::Food;
 	float Amount = 1.0f;
+
+	/** 只给 `SpecificLandmark` 用：神迹 Id */
+	FName Landmark;
 
 	/** 每几个算一次。⚠️ 向下取整 —— 3 个「每2个+1」的源给 +1，不是 +1.5 */
 	int32 PerCount = 1;
@@ -139,7 +151,7 @@ namespace XWAdjacency
 	 * ⚠️ 只看第 1 环。⏳ 未实现的源恒返回 0。
 	 */
 	XWCORE_API int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
-		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts);
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts, FName Landmark = NAME_None);
 
 	/**
 	 * 算出一个区域的相邻加成。

@@ -724,6 +724,15 @@ namespace XWScenario
 				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("区域排不进队列（结果 %d）"), (int32)Got)); }
 		}
+		else if (Do == TEXT("Tier"))
+		{
+			// 改一格的高度层（相邻加成的断崖判定）：{"Do":"Tier","Tile":[列,行],"Tier":3}；改完全部区域的相邻加成重算
+			const int32 TT = TileAt(Run, S, TEXT("Tile"));
+			FTileTerrace Terrace = Run.World.GetMap().GetTerrace(TT);
+			Terrace.Tier = (int8)S.GetNumberField(TEXT("Tier"));
+			Run.World.GetMapMutable().SetTerrace(TT, Terrace);
+			Run.World.GetDistricts().InvalidateAllAdjacency();
+		}
 		else if (Do == TEXT("Kill"))
 		{
 			// 直接让一个人死（ER-6-11g d）：{"Do":"Kill","Who":"甲"}
@@ -1016,6 +1025,17 @@ namespace XWScenario
 				for (const TPair<FString, FCityHandle>& D : Run.Cities)
 				{
 					if (D.Value != C.Value) { Run.Marks.Add(FString::Printf(TEXT("#商路%s>%s"), *C.Key, *D.Key), XWTrade::GetRouteGold(Run.World, C.Value, D.Value)); }
+				}
+			}
+			{   // 各区域的相邻加成（相邻加成系统，2026-10-02）
+				TArray<FDistrictHandle> All;
+				for (const TPair<FString, FCityHandle>& C : Run.Cities) { TArray<FDistrictHandle> Of; Run.World.GetDistricts().GetDistrictsOf(C.Value, Of); All.Append(Of); }
+				for (FDistrictHandle DH : All)
+				{
+					const FDistrict* D = Run.World.GetDistricts().Find(DH);
+					if (!D) { continue; }
+					const FYields Adj = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid());
+					for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#相邻%d%s"), D->TileIndex, GetYieldName((EYieldType)I)), Adj.Values[I]); }
 				}
 			}
 			for (const TPair<FString, FPersonHandle>& Pp : Run.People)   // 人的几项数（ER-6-11f b3）
@@ -1690,6 +1710,27 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
 			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("Adjacency"))
+		{
+			// 一格上区域的相邻加成（2026-10-02）：Tile、Yield，加 Value（绝对值）或 Gain（比上次 Mark 多多少）
+			const int32 AT = TileAt(Run, S, TEXT("Tile"));
+			const FDistrictHandle DH = Run.World.GetDistricts().GetDistrictAt(AT);
+			EYieldType Yield = EYieldType::Food;
+			if (!DH.IsSet() || !XWData::FindEnumByName(S.GetStringField(TEXT("Yield")), &GetYieldName, Yield)) { Run.Fail(Index, TEXT("这一格没有区域，或产出名写错了")); return; }
+			const float Got = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid()).Values[(int32)Yield];
+			double Want = 0.0;
+			if (S.TryGetNumberField(TEXT("Value"), Want))
+			{
+				if (!FMath::IsNearlyEqual(Got, (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("相邻加成想要 %.2f，实际 %.2f"), Want, Got)); }
+			}
+			else
+			{
+				const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#相邻%d%s"), AT, GetYieldName(Yield)));
+				Want = S.GetNumberField(TEXT("Gain"));
+				const float Gain = Marked ? Got - *Marked : Got;
+				if (!FMath::IsNearlyEqual(Gain, (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("相邻加成想要 +%.2f，实际 +%.2f（现在 %.2f）"), Want, Gain, Got)); }
+			}
 		}
 		else if (Check == TEXT("HitVs"))
 		{

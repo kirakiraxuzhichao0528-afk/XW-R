@@ -2849,6 +2849,12 @@ void FXWWorld::OnTileChangedForAppeal(int32 TileIndex, ETileChangeFlags Changes)
 	{
 		MarkAppealDirtyAround(TileIndex);
 	}
+
+	// 区域相邻加成的缓存（2026-10-02 补：原来只在放区域时刷新，砍树、改地形、放神迹都不会重算）
+	if (EnumHasAnyFlags(Changes, ETileChangeFlags::AffectsAdjacency))
+	{
+		Districts.InvalidateAdjacencyNear(TileIndex, GetGrid(), 1);
+	}
 }
 
 const FAppearance& FXWWorld::GetOrRollAppearance(FPersonHandle Person)
