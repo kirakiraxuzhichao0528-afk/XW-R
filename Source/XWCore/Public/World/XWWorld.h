@@ -938,6 +938,9 @@ public:
 	/** ⭐ 序列晋升的可调参数（M6.5） */
 	FSequenceParams SequenceParams;
 
+	/** 晋升吃安抚物给的四维（ER-6-11g a） */
+	FPromotionParams PromotionParams;
+
 	/**
 	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
 	 *

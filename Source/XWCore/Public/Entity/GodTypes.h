@@ -764,31 +764,6 @@ inline constexpr float GetAttributeShareMultiplier(int32 PrimaryCount)
 	return 1.10f;                              // 全面
 }
 
-/**
- * ⭐ 各序列的**四维加值预算**（全局一套，与途径无关）。
- *
- * ⚠️ 原案是 `神性门槛 ÷ 10`（累计 10/30/60/100/150/210），
- *    ⭐ 用户 2026-09-20：「**这里太强了**」，改成线性 10~60。
- *
- * ⭐⭐ 用新数跑过伤害公式（准神 攻 41 / 防 20 / 兵力 2100）：每击约 199，
- *    其中**主伤害 141 占七成** —— ⚠️ 四维缩水**不影响战斗骨架**，
- *    因为主伤害是「兵力 × 攻击」，而兵力那一头（= 神性，最高 2100）没动。
- */
-inline constexpr float GetAttributeBudget(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::LowExtraordinary:  return 10.0f;
-	case ESequenceRank::MidExtraordinary:  return 20.0f;
-	case ESequenceRank::HighExtraordinary: return 30.0f;
-	case ESequenceRank::Saint:             return 40.0f;
-	case ESequenceRank::Angel:             return 50.0f;
-	case ESequenceRank::QuasiGod:         return 60.0f;
-	default:                               return 0.0f;   // ⚠️ 凡人与神都不走这条
-	}
-}
-
-
 // ---------------------------------------------------------------------------
 // ⭐⭐ 神的四维（2026-09-20 用户定，🔗 H-54）
 // ---------------------------------------------------------------------------
@@ -817,7 +792,7 @@ struct FGodAttributeTier
 	/** ⭐ 全属性底盘 —— ⚠️ 对应凡人出生滚出来的那一份 */
 	float Base = 0.0f;
 
-	/** ⭐ 按途径份额分配的预算 —— ⚠️ 对应 `GetAttributeBudget` 那条线 */
+	/** ⭐ 按途径份额分配的预算 —— 对应凡人那头晋升时加的四维（人现在由吃的安抚物给，ER-6-11g） */
 	float Budget = 0.0f;
 };
 

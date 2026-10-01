@@ -21,6 +21,7 @@
 #include "World/AppeasementKinds.h"
 #include "World/Creeds.h"
 #include "World/Missionary.h"
+#include "World/Sequence.h"
 #include "World/Monsters.h"
 #include "World/Projects.h"
 #include "Core/XWData.h"
@@ -985,6 +986,50 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
+	// --- XW.Promote（ER-6-11g a）------------------------------------------------------
+
+	void PromoteCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 3)
+		{
+			XW_DEV_LOG(TEXT("用法：XW.Promote <人> <城> <#安抚物…>（本文明有祭坛的城：市民或站在祭坛那一格；安抚物写 XW.Vault 里的 #序号，种类看途径配方）"));
+			return;
+		}
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		const FCityHandle CityHandle = ParseCity(World, Args, 1);
+		if (!CityHandle.IsSet()) { return; }
+		const FPerson* Person = World.GetEntities().FindPerson(Who);
+		TArray<FItemHandle> Vault;
+		VaultOf(World, Person->Civilization, Vault);
+		TArray<FItemHandle> Pieces;
+		for (int32 i = 2; i < Args.Num(); ++i)
+		{
+			const int32 N = Args[i].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[i].Mid(1)) : INDEX_NONE;
+			if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("⚠️ 首都库没有 %s（用 XW.Vault 看序号）"), *Args[i]); return; }
+			Pieces.Add(Vault[N]);
+		}
+		float Raw[(int32)EAttribute::Num];
+		XWSequence::GetPromotionBonus(World, Pieces, Raw);
+		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, Pieces);
+		if (Result != EBreakthroughResult::Ok)
+		{
+			XW_DEV_LOG(TEXT("晋升：%s"), GetBreakthroughResultName(Result));
+			return;
+		}
+		Person = World.GetEntities().FindPerson(Who);
+		FString Gains;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
+		}
+		XW_DEV_LOG(TEXT("晋升：%s 成为%s｜%s｜神性 %.0f，理性容量 %.0f"), *Person->Name, GetSequenceRankName(Person->Rank), *Gains,
+			Person->GetHeldDivinity(), Person->ReasonCapacity);
+		Mode->RefreshViewForDev();
+	}
+
 	// --- XW.City.Purge / Migrate（ER-6-11e d）------------------------------------------
 
 	void CityPurge(const TArray<FString>& Args)
@@ -1524,6 +1569,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
+	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶）。用法：XW.Promote <人> <城> <#安抚物…>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
 	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)

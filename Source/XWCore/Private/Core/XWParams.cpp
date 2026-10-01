@@ -17,6 +17,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/CombatStats.h"
 #include "World/Crafting.h"
+#include "World/Sequence.h"
 #include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
 #include "World/Missionary.h"
@@ -285,6 +286,14 @@ namespace
 		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
 	}
 
+	void Visit(FPromotionParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("Building"), P.Building);
+		V.Field(TEXT("TierCoverage"), P.TierCoverage);
+		V.Field(TEXT("TierHeadBonus"), P.TierHeadBonus);
+		V.Field(TEXT("TierOtherBonus"), P.TierOtherBonus);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -384,6 +393,7 @@ namespace
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
 			MakeEntry<FMonsterParams>(TEXT("Monster")),
 			MakeEntry<FFaithParams>(TEXT("Faith")),
+			MakeEntry<FPromotionParams>(TEXT("Promotion")),
 		};
 		return List;
 	}
@@ -560,3 +570,4 @@ XW_DEFINE_PARAMS(FCraftingParams)
 XW_DEFINE_PARAMS(FAppearanceParams)
 XW_DEFINE_PARAMS(FMonsterParams)
 XW_DEFINE_PARAMS(FFaithParams)
+XW_DEFINE_PARAMS(FPromotionParams)

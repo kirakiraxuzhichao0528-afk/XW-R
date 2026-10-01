@@ -1,17 +1,17 @@
-﻿# 安抚物的种类（一种一行，ER-6-11g pre-1）。规则见 docs/基地/1-规格/08-装备与安抚物.md；安抚物不上地图、只靠挖宝获得，开出来是哪一种看藏宝点所在的格：先看地貌（Features），再看起伏（Elevations），最后看地形（Terrains）；一种格只能归一种；除了「无」、平地、大洋，每种地貌 / 起伏 / 地形都要有对应的一种（开局检查）
-Id,Name,Features,Elevations,Terrains
-Balm.Woodmarrow,木髓,森林,,
-Balm.Dreamresin,梦脂,雨林,,
-Balm.Graveflower,冢花,沼泽,,
-Balm.Springgem,泉晶,绿洲,,
-Balm.Riveramber,河泥珀,泛滥平原,,
-Balm.Moltenheart,熔心,火山 | 火山土 | 地热裂缝,,
-Balm.Coraltear,珊泪,礁石,,
-Balm.Frostsoul,寒魄,冰,,
-Balm.Quietore,静默矿,,丘陵 | 山脉,
-Balm.Tidebone,潮骨,,,海岸
-Balm.Stillpearl,静水珠,,,湖泊
-Balm.Windfluff,风絮,,,草原
-Balm.Earthcore,土心,,,平原
-Balm.Ashsalt,灰盐,,,沙漠
-Balm.Stillfrost,止息霜,,,苔原 | 雪原
+﻿# 安抚物的种类（一种一行，ER-6-11g pre-1）。规则见 docs/基地/1-规格/08-装备与安抚物.md；安抚物不上地图、只靠挖宝获得，开出来是哪一种看藏宝点所在的格：先看地貌（Features），再看起伏（Elevations），最后看地形（Terrains）；Attributes 是四维排序（主 → 末，四维各出现一次），晋升吃掉时按品级取前几项（Params.csv 的 Promotion 段）；一种格只能归一种；除了「无」、平地、大洋，每种地貌 / 起伏 / 地形都要有对应的一种（开局检查）
+Id,Name,Features,Elevations,Terrains,Attributes
+Balm.Woodmarrow,木髓,森林,,,耐力 | 力量 | 智力 | 敏捷
+Balm.Dreamresin,梦脂,雨林,,,智力 | 敏捷 | 耐力 | 力量
+Balm.Graveflower,冢花,沼泽,,,敏捷 | 智力 | 力量 | 耐力
+Balm.Springgem,泉晶,绿洲,,,智力 | 敏捷 | 耐力 | 力量
+Balm.Riveramber,河泥珀,泛滥平原,,,力量 | 耐力 | 智力 | 敏捷
+Balm.Moltenheart,熔心,火山 | 火山土 | 地热裂缝,,,智力 | 力量 | 敏捷 | 耐力
+Balm.Coraltear,珊泪,礁石,,,智力 | 耐力 | 敏捷 | 力量
+Balm.Frostsoul,寒魄,冰,,,耐力 | 智力 | 敏捷 | 力量
+Balm.Quietore,静默矿,,丘陵 | 山脉,,力量 | 耐力 | 智力 | 敏捷
+Balm.Tidebone,潮骨,,,海岸,耐力 | 力量 | 敏捷 | 智力
+Balm.Stillpearl,静水珠,,,湖泊,敏捷 | 智力 | 耐力 | 力量
+Balm.Windfluff,风絮,,,草原,敏捷 | 力量 | 智力 | 耐力
+Balm.Earthcore,土心,,,平原,力量 | 耐力 | 敏捷 | 智力
+Balm.Ashsalt,灰盐,,,沙漠,力量 | 敏捷 | 耐力 | 智力
+Balm.Stillfrost,止息霜,,,苔原 | 雪原,耐力 | 智力 | 力量 | 敏捷

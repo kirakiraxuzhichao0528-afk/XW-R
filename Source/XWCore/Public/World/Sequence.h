@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 #include "World/ItemTypes.h"
 #include "Entity/GodTypes.h"
+#include "Entity/AttributeTypes.h"
 
 class FXWWorld;
 
@@ -77,6 +78,13 @@ enum class EBreakthroughResult : uint8
 	QuotaFull,          // ⚠️ 这条途径的这一级名额满了
 	NeedsTrait,         // ⭐⭐ 准神必须容纳一份特质
 	NoTraitAvailable,   // ⚠️ 一份可抢的特质都没有（没有古神就没有特质）
+	NotOpenYet,         // 这一阶的晋升还没开放（配方表里没有；远古只有凡人 → 初阶）
+	NoShrine,           // 不是本文明的城，或城里没有祭坛
+	NotAtShrine,        // 人不是这座城的市民，也不在祭坛所在区域的格上
+	WrongAppeasementCount,
+	BadAppeasement,     // 不是本文明首都库里的安抚物，或重复
+	WrongAppeasementTier,
+	WrongAppeasementKind,
 
 	Num
 };
@@ -135,6 +143,23 @@ struct FSequenceParams
 };
 
 
+/** 晋升吃安抚物给的四维（ER-6-11g a，数值在 `Params.csv` 的 Promotion 段；规则见资源表 §三） */
+struct FPromotionParams
+{
+	/** 在哪栋楼所在的城晋升（祭坛） */
+	FName Building;
+
+	/** 吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话 */
+	float TierCoverage[6];
+
+	/** 首项给多少（原始值，加到人身上时 × 成长） */
+	float TierHeadBonus[6];
+
+	/** 其余每项给多少（原始值） */
+	float TierOtherBonus[6];
+};
+
+
 namespace XWSequence
 {
 	/** ⭐ 这条途径上有几个这一级的人 —— ⚠️ **按途径数，不是按文明**（用户定） */
@@ -163,6 +188,26 @@ namespace XWSequence
 	 * ⚠️ 准神还要**容纳一份特质** —— 见 `BreakThroughToQuasiGod`。
 	 */
 	XWCORE_API EBreakthroughResult BreakThrough(FPersonHandle Person, FXWWorld& World);
+
+	/**
+	 * 吃安抚物晋升（ER-6-11g a）能不能做。现在只开放凡人 → 初阶。
+	 *   在哪     本文明一座有祭坛的城；人是这座城的市民，或站在祭坛所在区域的格上
+	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`，种类看 `PromotionRecipes.csv`（空 = 任意几种不同的）
+	 *   两道闸   理性容量 + 这几件凝固的理性 ≥ 门槛；持有神性 ≥ 门槛；名额
+	 */
+	XWCORE_API EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Person, FCityHandle City,
+		const TArray<FItemHandle>& Appeasements);
+
+	/** 吃这几件会给多少四维（原始值，按 EAttribute 下标；加到人身上时 × 成长） */
+	XWCORE_API void GetPromotionBonus(const FXWWorld& World, const TArray<FItemHandle>& Appeasements,
+		float OutRaw[(int32)EAttribute::Num]);
+
+	/**
+	 * 吃安抚物晋升：凝固的理性转进理性容量（守恒）、安抚物销毁、照常晋升（扣一半门槛神性、改级）、
+	 * 再按 `GetPromotionBonus` 加四维（走 `AddBonus`，乘成长）。必成。
+	 */
+	XWCORE_API EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Person, FCityHandle City,
+		const TArray<FItemHandle>& Appeasements);
 
 	/**
 	 * ⭐⭐ 突破成准神，并**容纳指定的那份特质**。

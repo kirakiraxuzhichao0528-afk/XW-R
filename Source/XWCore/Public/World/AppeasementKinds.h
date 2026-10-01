@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Entity/AttributeTypes.h"
 #include "World/TileTypes.h"
 
 class FWorldMap;
@@ -27,6 +28,9 @@ struct FAppeasementKindDef
 
 	/** 从哪几种地形开出（最后看） */
 	TArray<ETerrainType> Terrains;
+
+	/** 四维排序（主 → 末，四维各一次）：晋升吃掉时按品级取前几项（ER-6-11g a） */
+	TArray<EAttribute> Attributes;
 };
 
 namespace XWAppeasementKinds

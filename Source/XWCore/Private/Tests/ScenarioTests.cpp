@@ -308,6 +308,22 @@ namespace XWScenario
 				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { P.BelievedGod = FC->PrimaryGod; }
 				else { Run.Errors.Add(Run.Name + TEXT("：Faith 的文明序号不对")); return false; }
 			}
+			const TSharedPtr<FJsonObject>* Growth = nullptr;   // 成长直接写（{"智力":1.2}；ER-6-11g a）
+			if (O.TryGetObjectField(TEXT("Growth"), Growth))
+			{
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+				{
+					double Value = 0.0;
+					if ((*Growth)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { P.Attributes.Growth[A] = (float)Value; }
+				}
+			}
+			double Capacity = 0.0;   // 理性容量（差额从犹格池里取 / 还回去，守恒；ER-6-11g a）
+			if (O.TryGetNumberField(TEXT("Capacity"), Capacity))
+			{
+				const float Delta = (float)Capacity - P.ReasonCapacity;
+				if (Delta > 0.0f) { P.ReasonCapacity += Run.World.GetReasonPool().Withdraw(Delta); }
+				else if (Delta < 0.0f) { Run.World.GetReasonPool().Deposit(-Delta); P.ReasonCapacity += Delta; }
+			}
 			const TSharedPtr<FJsonObject>* Gear = nullptr;   // 装备加值缓存直接写（{"智力":5}）
 			if (O.TryGetObjectField(TEXT("EquipBonus"), Gear))
 			{
@@ -680,6 +696,30 @@ namespace XWScenario
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECraftCheck::Num, "ECraftCheck 名字表要跟枚举一起改");
 			const ECraftCheck Got = City ? XWCrafting::Check(Run.World, *City, District, Order) : ECraftCheck::Num;
 			if (Got == ECraftCheck::Num || Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("打造检查：想要 %s，实际 %s"), *Want, Got == ECraftCheck::Num ? TEXT("（没有城）") : Names[(int32)Got])); }
+		}
+		else if (Do == TEXT("Promote"))
+		{
+			// 吃安抚物晋升（ER-6-11g a）：{"Do":"Promote","Who":"甲","City":"甲城","Appeasements":["件1","件2"],"Expect":"Ok"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			TArray<FItemHandle> Pieces;
+			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+			if (S.TryGetArrayField(TEXT("Appeasements"), Names))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Names)
+				{
+					const FItemHandle* H = Run.Items.Find(V->AsString());
+					if (!H) { Run.Fail(Index, TEXT("没有这件东西：") + V->AsString()); return; }
+					Pieces.Add(*H);
+				}
+			}
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			static const TCHAR* ResultNames[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"),
+				TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"),
+				TEXT("NoShrine"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind") };
+			static_assert(UE_ARRAY_COUNT(ResultNames) == (int32)EBreakthroughResult::Num, "EBreakthroughResult 名字表要跟枚举一起改");
+			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), Pieces);
+			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s 晋升：想要 %s，实际 %s"), *Who, *Want, ResultNames[(int32)Got])); }
 		}
 		else if (Do == TEXT("TreasureRoll"))
 		{
@@ -1466,6 +1506,26 @@ namespace XWScenario
 			if (!P || A == EAttribute::Num) { Run.Fail(Index, TEXT("Attr 写错了或人不在了")); return; }
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(P->GetEffectiveAttribute(A), Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 有效%s 想要 %.2f，实际 %.2f"), *Who, *Name, Want, P->GetEffectiveAttribute(A))); }
+		}
+		else if (Check == TEXT("Rank"))
+		{
+			// 序列（ER-6-11g a）：Who、Rank（中文名）
+			const FPerson* P = Run.Person(Who);
+			const FString Want = S.GetStringField(TEXT("Rank"));
+			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("Capacity"))
+		{
+			// 理性容量 ±0.01（ER-6-11g a）：Who、Value
+			const FPerson* P = Run.Person(Who);
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			if (!P || !FMath::IsNearlyEqual(P->ReasonCapacity, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 理性容量想要 %.2f，实际 %.2f"), *Who, Want, P ? P->ReasonCapacity : -1.0f)); }
+		}
+		else if (Check == TEXT("Conservation"))
+		{
+			// 理性守恒误差 < 0.01（ER-6-11g a）
+			const float Error = Run.World.GetReasonPool().AuditConservation(Run.World.GetEntities(), &Run.World.GetCities(), &Run.World.GetGods(), &Run.World.Items);
+			if (Error >= 0.01f) { Run.Fail(Index, FString::Printf(TEXT("理性守恒误差 %.4f"), Error)); }
 		}
 		else if (Check == TEXT("Divinity"))
 		{

@@ -10,6 +10,11 @@
 #include "World/PathwayTraining.h"
 #include "World/DivinityFlow.h"
 #include "World/Items.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "World/AppeasementKinds.h"
+#include "World/PromotionRecipes.h"
+#include "World/SequencePromotion.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetTrialName(ETrial Trial)
@@ -53,6 +58,13 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::QuotaFull:         return TEXT("这条途径的这一级名额满了");
 	case EBreakthroughResult::NeedsTrait:        return TEXT("准神必须容纳一份特质");
 	case EBreakthroughResult::NoTraitAvailable:  return TEXT("没有可容纳的特质（没有古神就没有特质）");
+	case EBreakthroughResult::NotOpenYet:        return TEXT("这一阶的晋升还没开放");
+	case EBreakthroughResult::NoShrine:          return TEXT("不是本文明有祭坛的城");
+	case EBreakthroughResult::NotAtShrine:       return TEXT("人不在这座城里，也不在祭坛那一格");
+	case EBreakthroughResult::WrongAppeasementCount: return TEXT("安抚物件数不对");
+	case EBreakthroughResult::BadAppeasement:    return TEXT("不是本文明首都库里的安抚物，或重复");
+	case EBreakthroughResult::WrongAppeasementTier: return TEXT("安抚物品级不对");
+	case EBreakthroughResult::WrongAppeasementKind: return TEXT("安抚物种类和配方不一样");
 	default:                                     return TEXT("未知原因");
 	}
 }
@@ -235,6 +247,141 @@ EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
 
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	ApplyBreakthrough(Handle, NextRank(Person->Rank), World);
+	return EBreakthroughResult::Ok;
+}
+
+EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
+	const TArray<FItemHandle>& Appeasements)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return EBreakthroughResult::InvalidPerson; }
+	const FName Pathway = World.GetPathwayOf(Handle);
+	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
+	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
+
+	const FPromotionRecipeDef* Recipe = XWPromotionRecipes::Find(Person->Rank, Pathway);
+	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
+	if (!Recipe || !Cost) { return EBreakthroughResult::NotOpenYet; }
+
+	// --- 在哪：本文明有祭坛的城；市民，或站在祭坛那一格 ---
+	const FCity* City = World.GetCities().Find(CityHandle);
+	int32 ShrineTile = INDEX_NONE;
+	if (City && City->Civilization == Person->Civilization)
+	{
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+		for (FDistrictHandle DH : Districts)
+		{
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			if (D && D->HasBuilding(World.PromotionParams.Building)) { ShrineTile = D->TileIndex; break; }
+		}
+	}
+	if (ShrineTile == INDEX_NONE) { return EBreakthroughResult::NoShrine; }
+	if (World.GetCities().GetCityOf(Handle) != CityHandle && Person->TileIndex != ShrineTile)
+	{
+		return EBreakthroughResult::NotAtShrine;
+	}
+
+	// --- 吃什么：首都库里的、不重复、品级对、种类对 ---
+	if (Appeasements.Num() != Cost->Count) { return EBreakthroughResult::WrongAppeasementCount; }
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
+	TSet<FItemHandle> Seen;
+	TArray<FName> Got;
+	float Stored = 0.0f;
+	for (FItemHandle H : Appeasements)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+		if (!It || !Def || Def->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H)
+			|| It->Where.Place != EItemPlace::City || It->Where.City != Capital)
+		{
+			return EBreakthroughResult::BadAppeasement;
+		}
+		Seen.Add(H);
+		if (It->Tier != (uint8)Cost->Tier) { return EBreakthroughResult::WrongAppeasementTier; }
+		Got.Add(It->DefId);
+		Stored += It->StoredReason;
+	}
+	if (Recipe->Kinds.Num() > 0)
+	{
+		TArray<FName> Want = Recipe->Kinds;
+		Want.Sort(FNameLexicalLess());
+		Got.Sort(FNameLexicalLess());
+		if (Got != Want) { return EBreakthroughResult::WrongAppeasementKind; }
+	}
+	else if (TSet<FName>(Got).Num() != Got.Num())
+	{
+		return EBreakthroughResult::WrongAppeasementKind;   // 任意几种，但要各不相同
+	}
+
+	// --- 两道闸：容量算上这几件凝固的理性 ---
+	const ESequenceRank Target = NextRank(Person->Rank);
+	const float Threshold = GetDivinityThreshold(Target);
+	if (Person->ReasonCapacity + Stored < Threshold) { return EBreakthroughResult::NotEnoughReason; }
+	if (Person->GetHeldDivinity() < Threshold) { return EBreakthroughResult::NotEnoughDivinity; }
+	const ETrial Trial = GetRequiredTrial(Target);
+	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
+	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
+	return EBreakthroughResult::Ok;
+}
+
+void GetPromotionBonus(const FXWWorld& World, const TArray<FItemHandle>& Appeasements,
+	float OutRaw[(int32)EAttribute::Num])
+{
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] = 0.0f; }
+	const FPromotionParams& Params = World.PromotionParams;
+	for (FItemHandle H : Appeasements)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		const FAppeasementKindDef* Kind = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
+		if (!Kind) { continue; }
+		const int32 Tier = FMath::Clamp((int32)It->Tier, 0, (int32)UE_ARRAY_COUNT(Params.TierCoverage) - 1);
+		const int32 Cover = FMath::Clamp(FMath::RoundToInt(Params.TierCoverage[Tier]), 0, Kind->Attributes.Num());
+		for (int32 K = 0; K < Cover; ++K)
+		{
+			OutRaw[(int32)Kind->Attributes[K]] += K == 0 ? Params.TierHeadBonus[Tier] : Params.TierOtherBonus[Tier];
+		}
+	}
+}
+
+EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
+	const TArray<FItemHandle>& Appeasements)
+{
+	const EBreakthroughResult Why = CanPromote(World, Handle, CityHandle, Appeasements);
+	if (Why != EBreakthroughResult::Ok) { return Why; }
+
+	float Raw[(int32)EAttribute::Num];
+	GetPromotionBonus(World, Appeasements, Raw);
+
+	// --- 吃掉：凝固的理性从物搬进人的理性容量（池子不动，守恒） ---
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		for (FItemHandle H : Appeasements)
+		{
+			if (FItemInstance* It = World.Items.Find(H))
+			{
+				Person->ReasonCapacity += It->StoredReason;
+				It->StoredReason = 0.0f;
+				XWItems::Destroy(World, H);
+			}
+		}
+	}
+
+	const ESequenceRank Target = NextRank(World.GetEntities().FindPerson(Handle)->Rank);
+	ApplyBreakthrough(Handle, Target, World);
+
+	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	FString Gains;
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		if (Raw[A] <= 0.0f) { continue; }
+		const float Actual = Person->Attributes.AddBonus((EAttribute)A, Raw[A]);
+		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Actual);
+	}
+	const FCity* City = World.GetCities().Find(CityHandle);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在「%s」晋升为%s：%s"), *Person->Name, City ? *City->Name : TEXT("?"),
+		GetSequenceRankName(Target), *Gains);
 	return EBreakthroughResult::Ok;
 }
 

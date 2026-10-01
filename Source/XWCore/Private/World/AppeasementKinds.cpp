@@ -16,7 +16,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Features"), TEXT("Elevations"), TEXT("Terrains") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Features"), TEXT("Elevations"), TEXT("Terrains"), TEXT("Attributes") };
 		TArray<FAppeasementKindDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(File, Required, T, OutErrors);
@@ -35,7 +35,16 @@ namespace
 			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureName, D.Features, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationName, D.Elevations, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.Terrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Attributes"), &GetAttributeName, D.Attributes, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
+			{
+				TSet<EAttribute> Distinct(D.Attributes);
+				if (D.Attributes.Num() != (int32)EAttribute::Num || Distinct.Num() != (int32)EAttribute::Num)
+				{
+					OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" 要把四维各写一次"));
+					continue;
+				}
+			}
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
 			bool bDup = false;
