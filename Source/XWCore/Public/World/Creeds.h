@@ -85,4 +85,13 @@ namespace XWCreeds
 
 	/** 选定（记进 `FCivilization::Creeds`，不能再换） */
 	XWCORE_API ECreedResult Choose(FXWWorld& World, FCivilizationHandle Civ, FName Creed);
+
+	/**
+	 * 本文明已选信条里带这个效果的数值之和（f-b）；没选到 → 0。
+	 * 效果名（CSV 的 Effect 列）：
+	 *   A 产出：HolySiteFaith 有圣地的城 +信仰 · CapitalCulture 首都 +文化 · WaterTileFood 有人干活的海岸 / 湖泊格 +食物 ·
+	 *           TradeRouteGold 每条商路 +金币 · MineQuarryProduction 有人干活的完好矿山 / 采石场 +生产力 · CityFood 每城 +食物 ·
+	 *           GrowthFoodPercent 人口增长所需食物 ±% · CampusScience 有学院的城 +科技 · CapitalAllYields 首都六项产出各 +
+	 */
+	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);
 }

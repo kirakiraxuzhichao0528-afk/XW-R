@@ -13,7 +13,7 @@
 namespace XWCityGrowth
 {
 
-float GetFoodRequiredForNextPop(int32 CurrentPopulation, const FCityGrowthParams& Params)
+float GetFoodRequiredForNextPop(int32 CurrentPopulation, const FCityGrowthParams& Params, float FoodPercent)
 {
 	// 文明6 式的「基础 + 增量」曲线：越往后越慢，但起步不至于高不可攀。
 	//
@@ -21,8 +21,8 @@ float GetFoodRequiredForNextPop(int32 CurrentPopulation, const FCityGrowthParams
 	//    三人建城起步就是人口 3，于是新城**第一个门槛**就是文明6 的五倍高。
 	//    乘法曲线在"从 1 开始长"时没问题，在"从 3 开始长"时就崩了。
 	const float Steps = static_cast<float>(FMath::Max(0, CurrentPopulation - 1));
-	return Params.BaseFoodToGrow
-		+ Params.FoodPerPopStep * FMath::Pow(Steps, Params.FoodGrowthExponent);
+	return (Params.BaseFoodToGrow
+		+ Params.FoodPerPopStep * FMath::Pow(Steps, Params.FoodGrowthExponent)) * FMath::Max(0.0f, 1.0f + FoodPercent / 100.0f);
 }
 
 float GetHousingGrowthMultiplier(int32 Population, float Housing,
@@ -59,6 +59,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 	const FReasonTraitParams& ReasonParams,
 	float ExternalGrowthMultiplier,
+	float GrowthFoodPercent,
 	FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
 	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
 	bool& bOutImmigrant)
@@ -186,7 +187,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	}
 
 	// --- 人口增长 ---
-	const float Required = GetFoodRequiredForNextPop(Population, GrowthParams);
+	const float Required = GetFoodRequiredForNextPop(Population, GrowthParams, GrowthFoodPercent);
 	if (City->FoodStockpile < Required)
 	{
 		return false;

@@ -96,8 +96,9 @@ struct FCityGrowthParams
 namespace XWCityGrowth
 {
 	/** 长到下一个人口需要多少食物 */
+	/** FoodPercent：增减百分数（信条 · 新生 −10，ER-6-11f b1） */
 	XWCORE_API float GetFoodRequiredForNextPop(int32 CurrentPopulation,
-		const FCityGrowthParams& Params);
+		const FCityGrowthParams& Params, float FoodPercent = 0.0f);
 
 	/**
 	 * 住房造成的增长倍率 [0,1]。
@@ -151,6 +152,7 @@ namespace XWCityGrowth
 		 * ⚠️⚠️ 都不生效时**必须传 1.0**。
 		 */
 		float ExternalGrowthMultiplier,
+		float GrowthFoodPercent,   // 人口增长所需食物 ±%（信条 · 新生，ER-6-11f b1）
 		FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
 		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
 		bool& bOutImmigrant);

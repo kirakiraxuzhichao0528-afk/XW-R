@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TradeRoutes.h"
+#include "World/Creeds.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -230,6 +231,18 @@ static bool WalkAndPave(FPersonHandle Merchant, int32 GoalTile, FXWWorld& World)
 	return false;
 }
 
+float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle TargetHandle)
+{
+	const FCity* Home = World.GetCities().Find(HomeHandle);
+	const FCity* Target = World.GetCities().Find(TargetHandle);
+	if (!Home || !Target) { return 0.0f; }
+	const float Multiplier = Home->Civilization != Target->Civilization ? World.TradeParams.InternationalMultiplier : 1.0f;
+	// ⭐ 商队驿站（政策卡）：每条路线额外 +2 金币。⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，是一笔定额
+	return World.TradeParams.GoldPerTurn * Multiplier
+		+ XWGovernor::SumCityEffect(HomeHandle, EPolicyEffectType::TradeRouteGold, World)
+		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"));   // 信条 · 顺风（ER-6-11f b1）
+}
+
 int32 TickTradeRoutes(FXWWorld& World)
 {
 	int32 Producing = 0;
@@ -302,9 +315,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 				// ⭐ 商队驿站（政策卡）：每条路线额外 +2 金币（2026-09-11 接上）。
 				// ⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，
 				//    ⭐ 是一笔定额，不跟着倍率放大。
-				const float Gold = World.TradeParams.GoldPerTurn * Multiplier
-					+ XWGovernor::SumCityEffect(Route.HomeCity,
-						EPolicyEffectType::TradeRouteGold, World);
+				const float Gold = GetRouteGold(World, Route.HomeCity, Route.TargetCity);   // 含政令、信条（ER-6-11f b1）
 				const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
 
 				Civ->Treasury.Values[(int32)EYieldType::Gold] += Gold;

@@ -21,6 +21,11 @@
 #include "World/EffectExecutor.h"
 #include "World/Improving.h"
 #include "World/Creeds.h"
+#include "Entity/GodTypes.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/DistrictTypes.h"
+#include "World/TradeRoutes.h"
+#include "World/CityGrowth.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -59,6 +64,15 @@ namespace XWScenario
 			return TEXT("?");
 		}
 	};
+
+	/** 这座城成长所需食物（含信条 · 新生，与世界结算同一条路：GetFoodRequiredForNextPop + GetEffect）（ER-6-11f b1） */
+	float FoodToGrow(FRun& Run, FCityHandle CityHandle)
+	{
+		const FCity* City = Run.World.GetCities().Find(CityHandle);
+		if (!City) { return 0.0f; }
+		return XWCityGrowth::GetFoodRequiredForNextPop(City->Citizens.Num(), Run.World.GrowthParams,
+			XWCreeds::GetEffect(Run.World, City->Civilization, TEXT("GrowthFoodPercent")));
+	}
 
 	bool FindAttackResult(const FString& Text, EAttackResult& Out)
 	{
@@ -153,6 +167,35 @@ namespace XWScenario
 		TArray<FCivilizationHandle> Civs;
 		Run.World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
 		Run.CivList = Civs;
+		// 文明信哪位神（ER-6-11f b1）：{"CivGods":{"0":"Path.Slumber"}}；被换掉的那位神给原来信它的文明（两边一起换，保持一对一）
+		const TSharedPtr<FJsonObject>* CivGods = nullptr;
+		if (Json.TryGetObjectField(TEXT("CivGods"), CivGods))
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*CivGods)->Values)
+			{
+				const int32 CI = FCString::Atoi(*Pair.Key);
+				FCivilization* Civ = Civs.IsValidIndex(CI) ? Run.World.GetEntities().FindCivilization(Civs[CI]) : nullptr;
+				const FName Pathway(*Pair.Value->AsString());
+				FGodHandle Want;
+				Run.World.GetGods().ForEachGod([&Want, Pathway](FGodHandle H, const FGod& G) { if (G.Pathway == Pathway) { Want = H; } });
+				if (!Civ || !Want.IsSet()) { Run.Errors.Add(Run.Name + TEXT("：CivGods 写错了 ") + Pair.Key); return false; }
+				const FGodHandle Old = Civ->PrimaryGod;
+				if (Old == Want) { continue; }
+				FGod* NewGod = Run.World.GetGods().Find(Want);
+				FGod* OldGod = Run.World.GetGods().Find(Old);
+				const FCivilizationHandle Other = NewGod->PrimaryBeliever;
+				auto Swap = [](FCivilization& C, FGodHandle From, FGodHandle To) { C.PrimaryGod = To; for (FGodHandle& G : C.Gods) { if (G == From) { G = To; } } };
+				Swap(*Civ, Old, Want);
+				Civ->Pathway = Pathway;
+				NewGod->PrimaryBeliever = Civs[CI];
+				if (FCivilization* OtherCiv = Run.World.GetEntities().FindCivilization(Other))
+				{
+					Swap(*OtherCiv, Want, Old);
+					if (OldGod) { OtherCiv->Pathway = OldGod->Pathway; OldGod->PrimaryBeliever = Other; }
+				}
+				else if (OldGod) { OldGod->PrimaryBeliever = FCivilizationHandle(); }
+			}
+		}
 		TMap<FCivilizationHandle, TArray<FPersonHandle>> ByCiv;
 		TArray<FPersonHandle> All;
 		Run.World.GetEntities().ForEachPerson([&ByCiv, &All](FPersonHandle H, const FPerson& P)
@@ -292,6 +335,15 @@ namespace XWScenario
 				}
 				int32 Era = -1;
 				if (O.TryGetNumberField(TEXT("Era"), Era)) { Civ->Progress.Era = Era; }
+				const TSharedPtr<FJsonObject>* Treasury = nullptr;   // {"信仰":20}（ER-6-11f b1）
+				if (O.TryGetObjectField(TEXT("Treasury"), Treasury))
+				{
+					for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+					{
+						double Amount = 0.0;
+						if ((*Treasury)->TryGetNumberField(GetYieldName((EYieldType)Y), Amount)) { Civ->Treasury.Values[Y] = (float)Amount; }
+					}
+				}
 			}
 		}
 		// 城：{"Name","Civ","Tile":[列,行]}。用这个文明没派用场的生成人当开国者站上去建，建完移除他（免得混进守军候选）
@@ -509,6 +561,30 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这种改良")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
+		else if (Do == TEXT("District"))
+		{
+			// 直接放区域（ER-6-11f b1）：{"Do":"District","City":"甲城","Type":"HolySite","Tile":[列,行]}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			EDistrictType Type = EDistrictType::CityCenter;
+			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Type")), &GetDistrictTypeId, Type)) { Run.Fail(Index, TEXT("District 的城或类型写错了")); return; }
+			const FDistrictHandle H = Run.World.GetDistricts().PlaceDistrict(*City, TileAt(Run, S, TEXT("Tile")), Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
+			if (!H.IsSet()) { Run.Fail(Index, TEXT("区域放不下")); }
+		}
+		else if (Do == TEXT("Terrain"))
+		{
+			// 改一格地形（ER-6-11f b1）：{"Do":"Terrain","Tile":[列,行],"Terrain":"湖泊"}
+			ETerrainType Terrain = ETerrainType::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Terrain")), &GetTerrainName, Terrain)) { Run.Fail(Index, TEXT("不认识这个地形")); return; }
+			Run.World.GetMapMutable().SetTerrain(TileAt(Run, S, TEXT("Tile")), Terrain);
+		}
+		else if (Do == TEXT("Work"))
+		{
+			// 派市民在一格干活（ER-6-11f b1）：{"Do":"Work","Who":"民","Tile":[列,行]}
+			const FCityHandle CityH = Run.World.GetCities().GetCityOf(Run.Get(Who));
+			FCity* City = Run.World.GetCities().Find(CityH);
+			if (!City) { Run.Fail(Index, Who + TEXT(" 不在城里")); return; }
+			City->WorkAssignments.Add(Run.Get(Who), TileAt(Run, S, TEXT("Tile")));
+		}
 		else if (Do == TEXT("Treasury"))
 		{
 			// 直接写国库（ER-6-11f a）：{"Do":"Treasury","Civ":0,"Yield":"信仰","Value":20}
@@ -634,6 +710,17 @@ namespace XWScenario
 			for (const TPair<FString, FPersonHandle>& P : Run.People)
 			{
 				if (const FPerson* Person = Run.World.GetEntities().FindPerson(P.Value)) { Run.Marks.Add(P.Key, Person->GetHeldDivinity()); }
+			}
+			// 顺带记下各城产出、成长所需食物、两两之间的商路金币（ER-6-11f b1）
+			for (const TPair<FString, FCityHandle>& C : Run.Cities)
+			{
+				const FYields Y = Run.World.ComputeCityYields(C.Value);
+				for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#城产出%s%s"), *C.Key, GetYieldName((EYieldType)I)), Y.Values[I]); }
+				Run.Marks.Add(TEXT("#成长") + C.Key, FoodToGrow(Run, C.Value));
+				for (const TPair<FString, FCityHandle>& D : Run.Cities)
+				{
+					if (D.Value != C.Value) { Run.Marks.Add(FString::Printf(TEXT("#商路%s>%s"), *C.Key, *D.Key), XWTrade::GetRouteGold(Run.World, C.Value, D.Value)); }
+				}
 			}
 			// 顺带记下各文明国库（d4-d：Treasury 检查用）
 			for (int32 C = 0; C < Run.CivList.Num(); ++C)
@@ -893,6 +980,43 @@ namespace XWScenario
 			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
 			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
 			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s 想要信文明 %d 的神"), *Who, Want)); }
+		}
+		else if (Check == TEXT("CityYieldGain"))
+		{
+			// 城市产出比 Mark 时多了多少（ER-6-11f b1）：City、Yield、Gain
+			const FString CityName = S.GetStringField(TEXT("City"));
+			const FCityHandle* City = Run.Cities.Find(CityName);
+			const FString Name = S.GetStringField(TEXT("Yield"));
+			EYieldType Yield = EYieldType::Num;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城产出%s%s"), *CityName, *Name));
+			if (!City || Yield == EYieldType::Num || !Marked) { Run.Fail(Index, TEXT("CityYieldGain 写错了或没 Mark")); return; }
+			const float Gain = Run.World.ComputeCityYields(*City).Get(Yield) - *Marked;
+			const float Want = (float)S.GetNumberField(TEXT("Gain"));
+			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」%s 想要多 %.2f，实际多 %.2f"), *CityName, *Name, Want, Gain)); }
+		}
+		else if (Check == TEXT("FoodToGrowRatio"))
+		{
+			// 成长所需食物是 Mark 时的几倍（ER-6-11f b1）：City、Ratio
+			const FString CityName = S.GetStringField(TEXT("City"));
+			const FCityHandle* City = Run.Cities.Find(CityName);
+			const float* Marked = Run.Marks.Find(TEXT("#成长") + CityName);
+			if (!City || !Marked || *Marked <= 0.0f) { Run.Fail(Index, TEXT("FoodToGrowRatio 写错了或没 Mark")); return; }
+			const float Ratio = FoodToGrow(Run, *City) / *Marked;
+			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+			if (!FMath::IsNearlyEqual(Ratio, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」成长所需食物想要 ×%.3f，实际 ×%.3f"), *CityName, Want, Ratio)); }
+		}
+		else if (Check == TEXT("RouteGoldGain"))
+		{
+			// 商路金币比 Mark 时多了多少（ER-6-11f b1）：From、To、Gain
+			const FString From = S.GetStringField(TEXT("From")), To = S.GetStringField(TEXT("To"));
+			const FCityHandle* A = Run.Cities.Find(From);
+			const FCityHandle* Bc = Run.Cities.Find(To);
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#商路%s>%s"), *From, *To));
+			if (!A || !Bc || !Marked) { Run.Fail(Index, TEXT("RouteGoldGain 写错了或没 Mark")); return; }
+			const float Gain = XWTrade::GetRouteGold(Run.World, *A, *Bc) - *Marked;
+			const float Want = (float)S.GetNumberField(TEXT("Gain"));
+			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("商路 %s→%s 金币想要多 %.2f，实际多 %.2f"), *From, *To, Want, Gain)); }
 		}
 		else if (Check == TEXT("Creed"))
 		{

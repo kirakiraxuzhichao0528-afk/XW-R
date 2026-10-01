@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/Creeds.h"
 
 #include "World/CityDefense.h"
 
@@ -1771,6 +1772,46 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
+	// --- 万神殿信条 · A 产出（ER-6-11f b1）：在安宁度、忠诚度的百分比之前加 ---
+	if (const FCity* CreedCity = Cities.Find(City))
+	{
+		const FCivilizationHandle CreedCiv = CreedCity->Civilization;
+		auto Effect = [this, CreedCiv](const TCHAR* Name) { return XWCreeds::GetEffect(*this, CreedCiv, Name); };
+		auto HasDistrict = [this, City](EDistrictType Type)
+		{
+			TArray<FDistrictHandle> Handles;
+			Districts.GetDistrictsOf(City, Handles);
+			for (FDistrictHandle H : Handles) { const FDistrict* D = Districts.Find(H); if (D && D->Type == Type) { return true; } }
+			return false;
+		};
+		if (const float V = Effect(TEXT("HolySiteFaith")); V != 0.0f && HasDistrict(EDistrictType::HolySite)) { Total.Add(EYieldType::Faith, V); }
+		if (const float V = Effect(TEXT("CampusScience")); V != 0.0f && HasDistrict(EDistrictType::Campus)) { Total.Add(EYieldType::Science, V); }
+		Total.Add(EYieldType::Food, Effect(TEXT("CityFood")));
+		if (CreedCity->bIsCapital)
+		{
+			Total.Add(EYieldType::Culture, Effect(TEXT("CapitalCulture")));
+			if (const float V = Effect(TEXT("CapitalAllYields")); V != 0.0f)
+			{
+				for (EYieldType Y : { EYieldType::Food, EYieldType::Production, EYieldType::Gold, EYieldType::Science, EYieldType::Culture, EYieldType::Faith }) { Total.Add(Y, V); }
+			}
+		}
+		const float WaterFood = Effect(TEXT("WaterTileFood"));
+		const float MineProd = Effect(TEXT("MineQuarryProduction"));
+		if (WaterFood != 0.0f || MineProd != 0.0f)
+		{
+			static const FName Mine(TEXT("Mine")), Quarry(TEXT("Quarry"));
+			for (const TPair<FPersonHandle, int32>& Assignment : CreedCity->WorkAssignments)   // 有人干活的格
+			{
+				if (!GetGrid().IsValidIndex(Assignment.Value)) { continue; }
+				const FTile& Tile = GetMap().GetTile(Assignment.Value);
+				if (Tile.Terrain == ETerrainType::Coast || Tile.Terrain == ETerrainType::Lake) { Total.Add(EYieldType::Food, WaterFood); }
+				const FImprovementId Working = Tile.GetWorkingImprovement();   // 被破坏的不算
+				const FImprovementDef* Imp = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
+				if (Imp && (Imp->Id == Mine || Imp->Id == Quarry)) { Total.Add(EYieldType::Production, MineProd); }
+			}
+		}
+	}
+
 	// --- ⭐⭐ 安宁度的产出修正（H-98 步骤 2b）---
 	//
 	//   ⚠️⚠️ **必须放在最后** —— ⭐ 它是个**百分比**，乘的是上面所有来源的总和。
@@ -2205,6 +2246,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, SimulationStream, GrowthParams, ReasonParams,
 			ExternalGrowth,
+			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
 
 		if (bImmigrant && Newborn.IsSet())

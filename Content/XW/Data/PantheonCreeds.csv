@@ -1,29 +1,29 @@
 ﻿# 万神殿信条（一条一行）。规则见 docs/基地/1-规格/04-神与信仰.md「万神殿信条」，内容见 附表/万神殿信条表.md；Pathway 填途径 Id（哪位神的树）；Layer 层 1~7；Direction 填 产出 / 城市 / 信仰（每位神每层正好各一条）；Effect / Value 是接进游戏的效果（空 = 还没接，ER-6-11f b）；现在只有层 1，层 2~7 随晋升线
 Id,Pathway,Layer,Direction,Name,Description,Effect,Value
-Creed.Slumber.1A,Path.Slumber,1,产出,梦呓,有圣地的城 +1 信仰,,
+Creed.Slumber.1A,Path.Slumber,1,产出,梦呓,有圣地的城 +1 信仰,HolySiteFaith,1
 Creed.Slumber.1B,Path.Slumber,1,城市,安眠,每座城安宁度 +1,,
 Creed.Slumber.1C,Path.Slumber,1,信仰,低语成梦,本文明的人布道 +10%,,
-Creed.Yellow.1A,Path.Yellow,1,产出,传诵,首都 +2 文化,,
+Creed.Yellow.1A,Path.Yellow,1,产出,传诵,首都 +2 文化,CapitalCulture,2
 Creed.Yellow.1B,Path.Yellow,1,城市,黄衣之下,每座城每回合忠诚度 +1,,
 Creed.Yellow.1C,Path.Yellow,1,信仰,一个名字,本国城被动传播权重 +0.5,,
-Creed.Deep.1A,Path.Deep,1,产出,浅滩,海岸、湖泊格 +1 食物,,
+Creed.Deep.1A,Path.Deep,1,产出,浅滩,海岸、湖泊格 +1 食物,WaterTileFood,1
 Creed.Deep.1B,Path.Deep,1,城市,近水而居,临水（市中心挨着海岸或湖泊）的城住房 +1,,
 Creed.Deep.1C,Path.Deep,1,信仰,随波,临水的城被动传播权重 +1,,
-Creed.Wind.1A,Path.Wind,1,产出,顺风,每条商路 +1 金币,,
+Creed.Wind.1A,Path.Wind,1,产出,顺风,每条商路 +1 金币,TradeRouteGold,1
 Creed.Wind.1B,Path.Wind,1,城市,哨站,城界扩张所需文化 −15%,,
 Creed.Wind.1C,Path.Wind,1,信仰,捎信,本国城被动传播半径 +2 格,,
-Creed.Ember.1A,Path.Ember,1,产出,炉火,矿山、采石场 +1 生产力,,
+Creed.Ember.1A,Path.Ember,1,产出,炉火,矿山、采石场 +1 生产力,MineQuarryProduction,1
 Creed.Ember.1B,Path.Ember,1,城市,暖屋,首都安宁度 +2,,
 Creed.Ember.1C,Path.Ember,1,信仰,火种,传教只要 2 回合,,
-Creed.Torpor.1A,Path.Torpor,1,产出,冰窖,每座城 +1 食物,,
+Creed.Torpor.1A,Path.Torpor,1,产出,冰窖,每座城 +1 食物,CityFood,1
 Creed.Torpor.1B,Path.Torpor,1,城市,静默,城在交战期间每回合合计恢复上限 +5,,
 Creed.Torpor.1C,Path.Torpor,1,信仰,缓行,本国人守信 +10%,,
-Creed.Scale.1A,Path.Scale,1,产出,新生,人口增长所需食物 −10%,,
+Creed.Scale.1A,Path.Scale,1,产出,新生,人口增长所需食物 −10%,GrowthFoodPercent,-10
 Creed.Scale.1B,Path.Scale,1,城市,换皮,修复改良的生产力 −50%,,
 Creed.Scale.1C,Path.Scale,1,信仰,蜕,本国神压力最大时，被动传播几率 ×1.5,,
-Creed.Gaze.1A,Path.Gaze,1,产出,观测,有学院的城 +1 科技,,
+Creed.Gaze.1A,Path.Gaze,1,产出,观测,有学院的城 +1 科技,CampusScience,1
 Creed.Gaze.1B,Path.Gaze,1,城市,石基,城墙减伤 +5 个百分点,,
 Creed.Gaze.1C,Path.Gaze,1,信仰,注视,传教被打断不清零（保留已投入的回合）,,
-Creed.Yog.1A,Path.Yog,1,产出,万门同枢,首都 食物 / 生产力 / 金币 / 科技 / 文化 / 信仰 各 +0.5,,
+Creed.Yog.1A,Path.Yog,1,产出,万门同枢,首都 食物 / 生产力 / 金币 / 科技 / 文化 / 信仰 各 +0.5,CapitalAllYields,0.5
 Creed.Yog.1B,Path.Yog,1,城市,门扉,每座城住房 +1,,
 Creed.Yog.1C,Path.Yog,1,信仰,万径,本文明的人布道 +5%、守信 +5%,,

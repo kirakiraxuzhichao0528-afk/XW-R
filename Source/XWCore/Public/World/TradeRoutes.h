@@ -184,6 +184,9 @@ namespace XWTrade
 	 */
 	XWCORE_API int32 TickTradeRoutes(FXWWorld& World);
 
+	/** 一条商路在目的城待着时每回合给起点文明的金币：基础 × 国际倍率 + 政令（商队驿站）+ 信条（顺风） */
+	XWCORE_API float GetRouteGold(const FXWWorld& World, FCityHandle HomeCity, FCityHandle TargetCity);
+
 	/** ⏳ 占位 AI：替所有城市开路线 */
 	XWCORE_API int32 TickTradePlanning(FXWWorld& World);
 }

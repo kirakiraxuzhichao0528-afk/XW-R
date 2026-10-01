@@ -45,6 +45,15 @@ namespace
 {
 	const TCHAR* File = TEXT("PantheonCreeds.csv");
 
+	/** 认得的效果名（规则在用到它的系统里；加一种效果要同时在这里登记） */
+	const TArray<FName>& KnownEffects()
+	{
+		static const TArray<FName> Names = {
+			TEXT("HolySiteFaith"), TEXT("CapitalCulture"), TEXT("WaterTileFood"), TEXT("TradeRouteGold"), TEXT("MineQuarryProduction"),
+			TEXT("CityFood"), TEXT("GrowthFoodPercent"), TEXT("CampusScience"), TEXT("CapitalAllYields") };
+		return Names;
+	}
+
 	TArray<FCreedDef>& Storage() { static TArray<FCreedDef> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
@@ -77,6 +86,7 @@ namespace
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
 			if (D.Layer < 1 || D.Layer > LayerCount) { OutErrors.Add(T.Where(Row, TEXT("Layer")) + TEXT(" 要在 1~7")); continue; }
 			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" 不是途径表里的途径")); continue; }
+			if (!D.Effect.IsNone() && !KnownEffects().Contains(D.Effect)) { OutErrors.Add(T.Where(Row, TEXT("Effect")) + TEXT(" 不认识这个效果名")); continue; }
 			Ids.Add(D.Id);
 			Names.Add(D.Name);
 			Out.Add(D);
@@ -187,6 +197,20 @@ ECreedResult Choose(FXWWorld& World, FCivilizationHandle CivHandle, FName CreedI
 	Civ->Creeds[Def->Layer - 1] = Def->Id;
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」选定信条「%s」（层 %d · %s）"), *Civ->Name, *Def->Name, Def->Layer, GetCreedDirectionName(Def->Direction));
 	return Result;
+}
+
+float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effect)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ) { return 0.0f; }
+	float Sum = 0.0f;
+	for (const FName& Id : Civ->Creeds)
+	{
+		if (Id.IsNone()) { continue; }
+		const FCreedDef* Def = Find(Id);
+		if (Def && Def->Effect == Effect) { Sum += Def->Value; }
+	}
+	return Sum;
 }
 
 } // namespace XWCreeds
