@@ -6,13 +6,14 @@
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
+class FEntityRegistry;
 
 /**
  * 万神殿信条（ER-6-11f，规格 04「万神殿信条」，数据在 `Content/XW/Data/PantheonCreeds.csv`）。
  *
  * 九位神各一棵树，每棵七层、每层三选一（A 产出 / B 城市 / C 信仰）。一个文明只能点自己那位神的树，
  * 每层选定就不能换。层 1：点亮契约神谕（`Extra.Covenant`）且国库信仰 ≥ 20（不扣）；
- * 层 2~7：本文明现在有人达到初阶 … 准神。代码里叫 Creed —— `Pantheon` 这个名字是星空谱的。
+ * 层 2~7：本文明曾经有人达到初阶 … 准神（`FCivilization::PeakRank`，人死了也不掉）。代码里叫 Creed —— `Pantheon` 这个名字是星空谱的。
  */
 
 enum class ECreedDirection : uint8 { Output = 0, City, Faith, Num };   // A 产出 · B 城市 · C 信仰
@@ -36,9 +37,9 @@ struct FCreedDef
 	/** 效果说明（给人看） */
 	FString Description;
 
-	/** 效果（f-b 接进游戏；空 = 还没接） */
-	FName Effect;
-	float Value = 0.0f;
+	/** 效果与数值（CSV 的 Effect / Value 列，`|` 分隔可写多个，个数相等；空 = 还没接） */
+	TArray<FName> Effects;
+	TArray<float> Values;
 };
 
 /** 选信条失败的原因 */
@@ -91,15 +92,19 @@ namespace XWCreeds
 	 * 效果名（CSV 的 Effect 列）：
 	 *   A 产出：HolySiteFaith 有圣地的城 +信仰 · CapitalCulture 首都 +文化 · WaterTileFood 有人干活的海岸 / 湖泊格 +食物 ·
 	 *           TradeRouteGold 每条商路 +金币 · MineQuarryProduction 有人干活的完好矿山 / 采石场 +生产力 · CityFood 每城 +食物 ·
-	 *           GrowthFoodPercent 人口增长所需食物 ±% · CampusScience 有学院的城 +科技 · CapitalAllYields 首都六项产出各 +
+	 *           GrowthFoodPercent 人口增长所需食物 ±% · CampusScience 有学院的城 +科技 · CapitalAllYields 首都六项产出各 + ·
+	 *           CityCulture 每城 +文化 · CityProduction 每城 +生产力 · WaterCityFood 临水的城 +食物 ·
+	 *           PlainsGrasslandProduction 有人干活的平原 / 草原格 +生产力 · PersonMovement 本文明的人回合开始移动力 +（水上也加）
 	 *   B 城市：CitySerenity 每城安宁度 + · CapitalSerenity 首都安宁度 + · CityLoyalty 每城每回合忠诚度 + ·
 	 *           WaterCityHousing 临水（市中心挨着海岸 / 湖泊 / 河流）的城住房 + · CityHousing 每城住房 + ·
 	 *           BorderCulturePercent 城界扩张所需文化 ±% · EngagedRecoveryBonus 交战期间城的恢复上限 + ·
-	 *           RepairCostPercent 修复改良的生产力 ±% · WallReductionBonus 城墙减伤 +N 个百分点（只对本来有城墙的城）
+	 *           RepairCostPercent 修复改良的生产力 ±% · WallReductionBonus 城墙减伤 +N 个百分点（只对本来有城墙的城） ·
+	 *           HolySiteSerenity 有圣地的城安宁度 + · WaterCitySerenity 临水的城安宁度 + · BuildingCostPercent 建筑入队时的生产力 ±%
 	 *   C 信仰：PreachPercent 本文明的人布道 ±% · KeepPercent 本文明的人守信 ±% · PreachKeepPercent 两者都 ±% ·
 	 *           OwnPassiveWeight 本国城被动传播权重 + · WaterCityPassiveWeight 临水的本国城权重 + · PassiveRadiusBonus 本国城被动传播半径 + ·
 	 *           OwnGodPassiveChancePercent 本国城受压、压力最大的是本国神时几率 ±% · MissionTurnsDelta 本文明的人传教回合 ± ·
-	 *           PreachKeepProgress 本文明的人传教被打断不清零（> 0 即生效）
+	 *           PreachKeepProgress 本文明的人传教被打断不清零（> 0 即生效） · WaterCityPassiveRadius 临水的本国城被动传播半径 +
 	 */
 	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);
+	XWCORE_API float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle Civ, FName Effect);   // 没有 World 的地方（生产队列）
 }

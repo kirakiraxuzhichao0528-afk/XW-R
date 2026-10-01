@@ -157,6 +157,15 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	Out.FromWonders = XWWonder::GetCitySerenity(World, CityHandle);
 	Out.FromCreeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CitySerenity"))   // 信条 · 安眠 / 暖屋（ER-6-11f b2）
 		+ (City->bIsCapital ? XWCreeds::GetEffect(World, City->Civilization, TEXT("CapitalSerenity")) : 0.0f);
+	if (const float V = XWCreeds::GetEffect(World, City->Civilization, TEXT("HolySiteSerenity")); V != 0.0f
+		&& World.GetDistricts().HasDistrictTypeInCity(CityHandle, EDistrictType::HolySite))
+	{
+		Out.FromCreeds += V;   // 信条 · 戏台（ER-6-11g d）
+	}
+	if (const float V = XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCitySerenity")); V != 0.0f && World.IsCityByWater(CityHandle))
+	{
+		Out.FromCreeds += V;   // 信条 · 潮声（ER-6-11g d）
+	}
 
 	return Out;
 }

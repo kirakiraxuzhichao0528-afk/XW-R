@@ -246,7 +246,8 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From)
 {
 	const FCity* City = World.GetCities().Find(From);
-	const float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("PassiveRadiusBonus")) : 0.0f;   // 信条 · 捎信
+	float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("PassiveRadiusBonus")) : 0.0f;   // 信条 · 捎信
+	if (City && World.IsCityByWater(From)) { Bonus += XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCityPassiveRadius")); }   // 信条 · 涨潮（ER-6-11g d）
 	return FMath::Max(0, World.FaithParams.PassiveRadius + FMath::RoundToInt(Bonus));
 }
 

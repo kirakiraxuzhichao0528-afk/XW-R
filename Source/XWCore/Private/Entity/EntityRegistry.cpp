@@ -263,5 +263,9 @@ bool FEntityRegistry::PromotePerson(FPersonHandle Handle, ESequenceRank NewRank)
 	}
 
 	Person->Rank = NewRank;
+	if (FCivilization* Civ = Civilizations.Find(Person->Civilization); Civ && NewRank > Civ->PeakRank && NewRank < ESequenceRank::God)
+	{
+		Civ->PeakRank = NewRank;   // 信条层 2~7 的解锁（ER-6-11g d）
+	}
 	return true;
 }

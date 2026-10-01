@@ -54,7 +54,10 @@ namespace
 			TEXT("CitySerenity"), TEXT("CapitalSerenity"), TEXT("CityLoyalty"), TEXT("WaterCityHousing"), TEXT("CityHousing"),
 			TEXT("BorderCulturePercent"), TEXT("EngagedRecoveryBonus"), TEXT("RepairCostPercent"), TEXT("WallReductionBonus"),
 			TEXT("PreachPercent"), TEXT("KeepPercent"), TEXT("PreachKeepPercent"), TEXT("OwnPassiveWeight"), TEXT("WaterCityPassiveWeight"),
-			TEXT("PassiveRadiusBonus"), TEXT("OwnGodPassiveChancePercent"), TEXT("MissionTurnsDelta"), TEXT("PreachKeepProgress") };
+			TEXT("PassiveRadiusBonus"), TEXT("OwnGodPassiveChancePercent"), TEXT("MissionTurnsDelta"), TEXT("PreachKeepProgress"),
+			// 层 2（ER-6-11g d）
+			TEXT("CityCulture"), TEXT("CityProduction"), TEXT("WaterCityFood"), TEXT("PlainsGrasslandProduction"), TEXT("PersonMovement"),
+			TEXT("HolySiteSerenity"), TEXT("WaterCitySerenity"), TEXT("BuildingCostPercent"), TEXT("WaterCityPassiveRadius") };
 		return Names;
 	}
 
@@ -82,15 +85,35 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Direction"), &GetCreedDirectionName, D.Direction, OutErrors);
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
 			D.Description = T.Get(Row, T.FindColumn(TEXT("Description")));
-			D.Effect = XWData::ParseIdCell(T, Row, TEXT("Effect"));
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Value")), D.Value, OutErrors);
+			// 效果 / 数值：`|` 分隔可写多个（不醒之夜；ER-6-11g d）
+			TArray<FString> EffectCells, ValueCells;
+			T.Get(Row, T.FindColumn(TEXT("Effect"))).ParseIntoArray(EffectCells, TEXT("|"), true);
+			T.Get(Row, T.FindColumn(TEXT("Value"))).ParseIntoArray(ValueCells, TEXT("|"), true);
+			if (EffectCells.Num() != ValueCells.Num() && !(EffectCells.Num() == 0 && ValueCells.Num() <= 1))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" 个数要和 Effect 一样（`|` 分隔）"));
+				continue;
+			}
+			for (int32 i = 0; i < EffectCells.Num(); ++i)
+			{
+				const FString E = EffectCells[i].TrimStartAndEnd();
+				const FString V = ValueCells[i].TrimStartAndEnd();
+				if (!V.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + FString::Printf(TEXT(" 「%s」不是数"), *V)); break; }
+				D.Effects.Add(FName(*E));
+				D.Values.Add(FCString::Atof(*V));
+			}
 			if (OutErrors.Num() != Before) { continue; }
 
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
 			if (D.Layer < 1 || D.Layer > LayerCount) { OutErrors.Add(T.Where(Row, TEXT("Layer")) + TEXT(" 要在 1~7")); continue; }
 			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" 不是途径表里的途径")); continue; }
-			if (!D.Effect.IsNone() && !KnownEffects().Contains(D.Effect)) { OutErrors.Add(T.Where(Row, TEXT("Effect")) + TEXT(" 不认识这个效果名")); continue; }
+			bool bBadEffect = false;
+			for (const FName& E : D.Effects)
+			{
+				if (!KnownEffects().Contains(E)) { OutErrors.Add(T.Where(Row, TEXT("Effect")) + FString::Printf(TEXT(" 不认识效果名「%s」"), *E.ToString())); bBadEffect = true; }
+			}
+			if (bBadEffect) { continue; }
 			Ids.Add(D.Id);
 			Names.Add(D.Name);
 			Out.Add(D);
@@ -160,8 +183,9 @@ bool IsLayerUnlocked(const FXWWorld& World, FCivilizationHandle CivHandle, int32
 		return true;
 	}
 
-	// 层 2~7：本文明现在有人到了初阶 … 准神（「曾经到过就一直算」等晋升线再记）
+	// 层 2~7：本文明曾经有人到了初阶 … 准神（`PeakRank` 不掉；现在有人到了也算，兜开局就带序列的人）
 	const ESequenceRank Need = (ESequenceRank)FMath::Clamp(Layer - 1, 1, (int32)ESequenceRank::QuasiGod);
+	if (Civ->PeakRank >= Need) { return true; }
 	for (FPersonHandle H : Civ->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -203,18 +227,27 @@ ECreedResult Choose(FXWWorld& World, FCivilizationHandle CivHandle, FName CreedI
 	return Result;
 }
 
-float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effect)
+float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle CivHandle, FName Effect)
 {
-	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
 	if (!Civ) { return 0.0f; }
 	float Sum = 0.0f;
 	for (const FName& Id : Civ->Creeds)
 	{
 		if (Id.IsNone()) { continue; }
 		const FCreedDef* Def = Find(Id);
-		if (Def && Def->Effect == Effect) { Sum += Def->Value; }
+		if (!Def) { continue; }
+		for (int32 i = 0; i < Def->Effects.Num(); ++i)
+		{
+			if (Def->Effects[i] == Effect) { Sum += Def->Values[i]; }
+		}
 	}
 	return Sum;
+}
+
+float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effect)
+{
+	return GetEffect(World.GetEntities(), CivHandle, Effect);
 }
 
 } // namespace XWCreeds

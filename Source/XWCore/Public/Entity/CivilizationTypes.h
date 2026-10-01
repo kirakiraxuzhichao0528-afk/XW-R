@@ -146,6 +146,9 @@ struct FCivilization
 	/** 万神殿信条：每层选定的那一条（空 = 还没选；选定不能换；ER-6-11f，`World/Creeds.h`） */
 	FName Creeds[7];
 
+	/** 本文明到过的最高序列（只升不降；信条层 2~7 的解锁看它；ER-6-11g d） */
+	ESequenceRank PeakRank = ESequenceRank::Mortal;
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -247,6 +250,11 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
 		Ar << Civ.SkillBlueprints;
 		for (FName& Creed : Civ.Creeds) { Ar << Creed; }   // ⭐ 2026-10-01（ER-6-11f a）—— 47 → 48
+		{
+			uint8 Peak = (uint8)Civ.PeakRank;   // ⭐ 同日（ER-6-11g d）—— 55 → 56
+			Ar << Peak;
+			Civ.PeakRank = (ESequenceRank)Peak;
+		}
 		return Ar;
 	}
 };

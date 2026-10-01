@@ -1823,6 +1823,9 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		if (const float V = Effect(TEXT("HolySiteFaith")); V != 0.0f && HasDistrict(EDistrictType::HolySite)) { Total.Add(EYieldType::Faith, V); }
 		if (const float V = Effect(TEXT("CampusScience")); V != 0.0f && HasDistrict(EDistrictType::Campus)) { Total.Add(EYieldType::Science, V); }
 		Total.Add(EYieldType::Food, Effect(TEXT("CityFood")));
+		Total.Add(EYieldType::Culture, Effect(TEXT("CityCulture")));          // 信条 · 不可名状（ER-6-11g d）
+		Total.Add(EYieldType::Production, Effect(TEXT("CityProduction")));    // 信条 · 不熄
+		if (const float V = Effect(TEXT("WaterCityFood")); V != 0.0f && IsCityByWater(City)) { Total.Add(EYieldType::Food, V); }   // 信条 · 渔获
 		if (CreedCity->bIsCapital)
 		{
 			Total.Add(EYieldType::Culture, Effect(TEXT("CapitalCulture")));
@@ -1833,7 +1836,8 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 		const float WaterFood = Effect(TEXT("WaterTileFood"));
 		const float MineProd = Effect(TEXT("MineQuarryProduction"));
-		if (WaterFood != 0.0f || MineProd != 0.0f)
+		const float OpenProd = Effect(TEXT("PlainsGrasslandProduction"));   // 信条 · 开阔地（ER-6-11g d）
+		if (WaterFood != 0.0f || MineProd != 0.0f || OpenProd != 0.0f)
 		{
 			static const FName Mine(TEXT("Mine")), Quarry(TEXT("Quarry"));
 			for (const TPair<FPersonHandle, int32>& Assignment : CreedCity->WorkAssignments)   // 有人干活的格
@@ -1841,6 +1845,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 				if (!GetGrid().IsValidIndex(Assignment.Value)) { continue; }
 				const FTile& Tile = GetMap().GetTile(Assignment.Value);
 				if (Tile.Terrain == ETerrainType::Coast || Tile.Terrain == ETerrainType::Lake) { Total.Add(EYieldType::Food, WaterFood); }
+				if (Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Grassland) { Total.Add(EYieldType::Production, OpenProd); }
 				const FImprovementId Working = Tile.GetWorkingImprovement();   // 被破坏的不算
 				const FImprovementDef* Imp = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
 				if (Imp && (Imp->Id == Mine || Imp->Id == Quarry)) { Total.Add(EYieldType::Production, MineProd); }
@@ -2441,8 +2446,16 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	Entities.ForEachPersonMutable(
 		[this, &FlatlandDashCivs](FPersonHandle, FPerson& Person)
 		{
-			Person.MovementLeft = Person.MaxMovement;
+			// 信条 · 风的路径（ER-6-11g d）：本文明的人 +N，水上也加（先封顶 1 再加）
+			const float CreedMove = XWCreeds::GetEffect(*this, Person.Civilization, TEXT("PersonMovement"));
+			Person.MovementLeft = Person.MaxMovement + CreedMove;
 			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
+
+			// 本文明到过的最高序列（兜开局就带序列的人；晋升时 `PromotePerson` 已记；ER-6-11g d）
+			if (FCivilization* Civ = Entities.FindCivilization(Person.Civilization); Civ && Person.Rank > Civ->PeakRank && Person.Rank < ESequenceRank::God)
+			{
+				Civ->PeakRank = Person.Rank;
+			}
 
 			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
 			const FTile& Tile = GetMap().GetTile(Person.TileIndex);
@@ -2450,7 +2463,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1
 			if (Tile.IsWater())
 			{
-				Person.MovementLeft = FMath::Min(Person.MovementLeft, 1.0f);
+				Person.MovementLeft = FMath::Min(Person.MaxMovement, 1.0f) + CreedMove;
 				return;
 			}
 

@@ -15,6 +15,7 @@
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "Entity/BuildingTypes.h"
+#include "World/ProductionQueue.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
@@ -679,6 +680,34 @@ namespace XWScenario
 				}
 			}
 			if (!bBuilt) { Run.Fail(Index, TEXT("楼建不起来")); }
+		}
+		else if (Do == TEXT("Enqueue"))
+		{
+			// 把一栋楼排进城的生产队列（走 `XWProduction::Enqueue`；ER-6-11g d 炉城）：{"Do":"Enqueue","City":"甲城","Building":"Shrine"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FBuildingDef* Def = XWBuilding::Find(FName(*S.GetStringField(TEXT("Building"))));
+			EProductionResult Got = EProductionResult::InvalidCity;
+			if (City && Def)
+			{
+				TArray<FDistrictHandle> Ds;
+				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
+				for (FDistrictHandle DH : Ds)
+				{
+					const FDistrict* D = Run.World.GetDistricts().Find(DH);
+					if (D && D->Type == Def->RequiredDistrict)
+					{
+						Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, DH), Run.World.GetCities(), Run.World.GetDistricts(),
+							Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
+						break;
+					}
+				}
+			}
+			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("排不进队列（结果 %d）"), (int32)Got)); }
+		}
+		else if (Do == TEXT("Kill"))
+		{
+			// 直接让一个人死（ER-6-11g d）：{"Do":"Kill","Who":"甲"}
+			if (!Run.World.KillPerson(Run.Get(Who))) { Run.Fail(Index, Who + TEXT(" 杀不掉")); }
 		}
 		else if (Do == TEXT("CraftCheck"))
 		{
@@ -1641,6 +1670,22 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
 			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("QueueCost"))
+		{
+			// 城生产队列最后一项的生产力成本 ±0.01（ER-6-11g d）：City、Value
+			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FCity* C = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			const float Got = (C && C->ProductionQueue.Num() > 0) ? C->ProductionQueue.Last().ProductionCost : -1.0f;
+			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("队尾成本想要 %.2f，实际 %.2f"), Want, Got)); }
+		}
+		else if (Check == TEXT("Movement"))
+		{
+			// 剩余移动力 ±0.01（ER-6-11g d）：Who、Value
+			const FPerson* P = Run.Person(Who);
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			if (!P || !FMath::IsNearlyEqual(P->MovementLeft, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 移动力想要 %.2f，实际 %.2f"), *Who, Want, P ? P->MovementLeft : -1.0f)); }
 		}
 		else if (Check == TEXT("Capacity"))
 		{

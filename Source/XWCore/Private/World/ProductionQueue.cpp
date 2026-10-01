@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProductionQueue.h"
+#include "World/Creeds.h"
 #include "World/ImprovementTypes.h"
 
 #include "Entity/BuildingTypes.h"
@@ -256,7 +257,13 @@ EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 	}
 
 	// ⚠️ 单队列 —— 加在末尾，不插队
-	Cities.Find(CityHandle)->ProductionQueue.Add(Item);
+	FCity* City = Cities.Find(CityHandle);
+	FProductionItem& Added = City->ProductionQueue.Add_GetRef(Item);
+	if (Added.Type == EProductionItemType::Building)   // 信条 · 炉城：入队时定价，已在队里的不改（ER-6-11g d）
+	{
+		const float Percent = XWCreeds::GetEffect(Entities, City->Civilization, TEXT("BuildingCostPercent"));
+		Added.ProductionCost *= FMath::Max(0.0f, 1.0f + Percent / 100.0f);
+	}
 	return EProductionResult::Ok;
 }
 
