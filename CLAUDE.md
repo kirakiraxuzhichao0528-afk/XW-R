@@ -134,7 +134,7 @@
 
 ## 七、测试基线
 
-**21 项全部通过**（`XW.Core.*` 10 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。其中 `XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景（规格 12「场景测试」），战斗类改动优先加场景验证，不用命令行探路
+**22 项全部通过**（`XW.Core.*` 11 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。其中 `XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景（规格 12「场景测试」），战斗类改动优先加场景验证，不用命令行探路
 名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。
 
 ```bash
@@ -146,7 +146,7 @@ UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="A
 | 注意 | 说明 |
 | --- | --- |
 | 原 225 项基线 | **已作废并删除**，不要再引用那个数字 |
-| 绿灯覆盖不到的三块 | 世界存档往返（H-21；场景测试只测了术式状态读回）· 真开局 `InitializeNewGame` · 长跑里没人装术式、没人晋升、没人选信条、没有 AI 开战（H-53 · H-149 · H-150），战斗与术式只靠场景测试；2026-09-30 d4-d 起长跑里有巢穴怪物主动打人 |
+| 绿灯覆盖不到的 | 长跑里没人装术式、没人晋升、没人选信条、没有 AI 开战（H-53 · H-149 · H-150），战斗与术式只靠场景测试；2026-09-30 d4-d 起长跑里有巢穴怪物主动打人。存档往返与真开局由 `XW.Core.SaveRoundTrip` 覆盖（真开局 60 + 30 回合，不带出生池） |
 | 报结果 | 如实报数；出现红的就说明是哪一条、为什么 |
 
 ### 回归判定的口径

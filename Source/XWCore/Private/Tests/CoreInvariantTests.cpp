@@ -12,6 +12,8 @@
 #include "Entity/GodTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Serialization/MemoryReader.h"
+#include "Serialization/MemoryWriter.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -317,6 +319,97 @@ bool FXWCoreDeterminismTest::RunTest(const FString& Parameters)
 
 	TestTrue(FString::Printf(TEXT("★★ 同种子跑两遍读数必须一致\n  第一遍：%s\n  第二遍：%s"),
 		*A.ToString(), *B.ToString()), A == B);
+
+	return true;
+}
+
+
+// ---------------------------------------------------------------------------
+// ②b 存档往返 —— 真开局（远古收尾盘点 V1 · V2，H-21；2026-10-02 用户批准新增）
+// ---------------------------------------------------------------------------
+/**
+ * 真开局（`InitializeNewGame`，与 `XW.Sim.Run` 同一条路）跑 60 回合 → 存成字节 → 读进一个全新的世界：
+ *   ① 新世界再存一次，字节必须完全一样；
+ *   ② 新旧两个世界各接着跑 30 回合，快照（人 / 城 / 失控 / 容量 / 神性 / 池余 / 文明数）必须一样；
+ *   ③ 两边理性守恒误差 < 0.5（阈值同 `XW.Core.ReasonConservation`）。
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FXWCoreSaveRoundTripTest,
+	"XW.Core.SaveRoundTrip",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FXWCoreSaveRoundTripTest::RunTest(const FString& Parameters)
+{
+	constexpr int32 Seed = 20260920;
+	constexpr int32 TurnsBefore = 60;
+	constexpr int32 TurnsAfter = 30;
+
+	FMapGenParams Params;
+	Params.Seed = Seed;
+	Params.HexWidth = 60;
+	Params.HexHeight = 40;
+	FMapGenContext Context;
+	{
+		const FMapGenerator Generator;
+		Generator.Generate(Params, Context);
+	}
+
+	TUniquePtr<FXWWorld> A = MakeUnique<FXWWorld>();
+	A->InitializeNewGame(Context);
+	A->StartGame();
+	for (int32 Turn = 0; Turn < TurnsBefore; ++Turn) { A->AdvanceTurn(); }
+
+	// 防空转：真开局 60 回合应该已经有人
+	TestTrue(TEXT("★ 真开局 60 回合后应该有人"), A->GetEntities().GetPersonCount() > 0);
+
+	TArray<uint8> Saved;
+	{
+		FMemoryWriter Writer(Saved);
+		TestTrue(TEXT("★★ 存档成功"), A->SerializeState(Writer));
+	}
+
+	TUniquePtr<FXWWorld> B = MakeUnique<FXWWorld>();
+	{
+		FMemoryReader Reader(Saved);
+		const bool bLoaded = B->SerializeState(Reader);
+		TestTrue(TEXT("★★ 读进全新世界成功"), bLoaded && !Reader.IsError());
+		TestEqual(TEXT("★ 读档把字节读完"), Reader.Tell(), (int64)Saved.Num());
+		if (!bLoaded) { return true; }
+	}
+
+	// ① 再存一次，字节一致；不一致就报出第一处不同落在哪一段
+	{
+		TArray<uint8> Again;
+		TArray<TPair<FString, int64>> Sections;
+		FMemoryWriter Writer(Again);
+		B->SerializeState(Writer, &Sections);
+		int64 FirstDiff = -1;
+		const int64 Common = FMath::Min(Saved.Num(), Again.Num());
+		for (int64 I = 0; I < Common; ++I) { if (Saved[I] != Again[I]) { FirstDiff = I; break; } }
+		if (FirstDiff < 0 && Saved.Num() != Again.Num()) { FirstDiff = Common; }
+		FString Where = TEXT("—");
+		for (const TPair<FString, int64>& S : Sections) { if (FirstDiff >= 0 && S.Value <= FirstDiff) { Where = S.Key; } }
+		TestTrue(FString::Printf(TEXT("★★ 读回后再存，字节必须一样（%d / %d 字节，第一处不同在 %lld，段「%s」）"),
+			Saved.Num(), Again.Num(), FirstDiff, *Where), FirstDiff < 0);
+	}
+
+	// ② 两边接着跑，结果一致
+	for (int32 Turn = 0; Turn < TurnsAfter; ++Turn) { A->AdvanceTurn(); B->AdvanceTurn(); }
+	const XWCoreInvariantTest::FSnapshot SA = XWCoreInvariantTest::Capture(*A);
+	const XWCoreInvariantTest::FSnapshot SB = XWCoreInvariantTest::Capture(*B);
+	TestTrue(FString::Printf(TEXT("★★ 读档后接着跑必须和没读档的一样\n  原世界：%s｜文明 %d\n  读档的：%s｜文明 %d"),
+		*SA.ToString(), A->GetEntities().GetCivilizationCount(), *SB.ToString(), B->GetEntities().GetCivilizationCount()),
+		SA == SB && A->GetEntities().GetCivilizationCount() == B->GetEntities().GetCivilizationCount());
+
+	AddInfo(FString::Printf(TEXT("〔存档往返〕存档 %d 字节｜%d 回合后：%s｜文明 %d"),
+		Saved.Num(), TurnsBefore + TurnsAfter, *SA.ToString(), A->GetEntities().GetCivilizationCount()));
+
+	// ③ 守恒
+	for (const FXWWorld* W : { A.Get(), B.Get() })
+	{
+		const float Error = W->GetReasonPool().AuditConservation(W->GetEntities(), &W->GetCities(), &W->GetGods(), &W->Items);
+		TestTrue(FString::Printf(TEXT("★★ 理性守恒（误差 %.4f）"), Error), Error < 0.5f);
+	}
 
 	return true;
 }

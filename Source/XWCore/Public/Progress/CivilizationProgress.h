@@ -57,8 +57,8 @@ struct FCivilizationProgress
 		return CurrentResearch[(int32)Tree];
 	}
 
-	/** ⚠️ 要 XWCORE_API —— ⭐ `XW` 侧的面板会跨模块调它。🔗 H-57 */
-	XWCORE_API int32 CountResearched(EProgressTree Tree,
+	/** 这棵树已研究的节点数（模块内用；H-57 去掉了只为已删面板加的导出） */
+	int32 CountResearched(EProgressTree Tree,
 		const FProgressTreeSet& Trees) const;
 
 	friend FArchive& operator<<(FArchive& Ar, FCivilizationProgress& P)
