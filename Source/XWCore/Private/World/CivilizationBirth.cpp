@@ -279,6 +279,12 @@ int32 TickOccupation(FXWWorld& World)
 {
 	TArray<FCityHandle> Unclaimed;
 	GetUnclaimedCities(World, Unclaimed);
+	{
+		// 无信仰之城也能被占（H-92，2026-10-02 用户定）：原来它没有任何出路
+		TArray<FCityHandle> Faithless;
+		GetFaithlessCities(World, Faithless);
+		Unclaimed.Append(Faithless);
+	}
 	if (Unclaimed.Num() == 0) { return 0; }
 
 	int32 Changed = 0;
@@ -319,6 +325,7 @@ int32 TickOccupation(FXWWorld& World)
 		if (!bAnyoneAtAll) { continue; }
 
 		FCity* City = World.GetCities().Find(Handle);
+		if (!NewOwner.IsSet() && City->bFaithless) { continue; }   // 已经是无信仰之城：只有有文明的人能占
 
 		if (NewOwner.IsSet())
 		{
@@ -347,7 +354,7 @@ int32 TickOccupation(FXWWorld& World)
 
 			const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
 			UE_LOG(LogTemp, Log,
-				TEXT("[XW] ⭐ 无主之城「%s」被「%s」占领了。"),
+				TEXT("[XW] ⭐ 无主 / 无信仰之城「%s」被「%s」占领了。"),
 				*City->Name, Civ ? *Civ->Name : TEXT("？"));
 		}
 		else

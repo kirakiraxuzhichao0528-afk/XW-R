@@ -1,0 +1,154 @@
+{
+ "Name": "r8-1（H-92）无信仰之城能被占：无主之城被无归属的人走到旁边（直接跑占城判定：无归属的人回合里会游荡走开） → 变成无信仰之城（之后无归属的人再待着也不变）；有文明的人走到旁边 → 城归那个文明、清掉无信仰标记、这个文明已有首都就不是首都；直接标成无信仰之城的城同样能被占",
+ "Civs": 2,
+ "CivSetup": [
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    5
+   ]
+  },
+  {
+   "Name": "丙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    15
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲民",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙民",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "丙民",
+   "Civ": 1,
+   "InCity": "丙城"
+  },
+  {
+   "Id": "无名",
+   "Civ": 1,
+   "Tile": [
+    21,
+    5
+   ]
+  },
+  {
+   "Id": "甲A",
+   "Civ": 0,
+   "Tile": [
+    17,
+    5
+   ]
+  },
+  {
+   "Id": "甲B",
+   "Civ": 0,
+   "Tile": [
+    21,
+    15
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Unaffiliate",
+   "Who": "无名"
+  },
+  {
+   "Do": "CityState",
+   "City": "乙城",
+   "State": "无主"
+  },
+  {
+   "Do": "CityState",
+   "City": "丙城",
+   "State": "无信仰"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Unclaimed": true,
+   "Faithless": false
+  },
+  {
+   "Do": "Occupation"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Unclaimed": false,
+   "Faithless": true
+  },
+  {
+   "Check": "City",
+   "City": "丙城",
+   "Civ": 0,
+   "Faithless": false,
+   "Capital": false
+  },
+  {
+   "Do": "Occupation"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Unclaimed": false,
+   "Faithless": true
+  },
+  {
+   "Do": "Move",
+   "Who": "甲A",
+   "Tile": [
+    19,
+    5
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Civ": 0,
+   "Unclaimed": false,
+   "Faithless": false,
+   "Capital": false
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "City",
+   "City": "乙城",
+   "Civ": 0,
+   "Faithless": false
+  }
+ ]
+}

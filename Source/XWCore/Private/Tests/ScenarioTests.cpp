@@ -18,6 +18,7 @@
 #include "World/ProductionQueue.h"
 #include "World/LandmarkTypes.h"
 #include "World/LandmarkTrials.h"
+#include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
@@ -867,6 +868,26 @@ namespace XWScenario
 			E.ExpireAnchor = EExpireAnchor::RoundEnd;
 			Run.World.Effects.Apply(MoveTemp(E));
 		}
+		else if (Do == TEXT("CityState"))
+		{
+			// 把城直接改成无主之城 / 无信仰之城（R8）：{"Do":"CityState","City":"乙城","State":"无主" | "无信仰"}；都会摘掉文明
+			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FCity* City = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
+			if (!City) { Run.Fail(Index, TEXT("CityState 的城不存在")); return; }
+			const FString State = S.GetStringField(TEXT("State"));
+			City->Civilization = FCivilizationHandle();
+			City->bUnclaimed = State == TEXT("无主");
+			City->bFaithless = State == TEXT("无信仰");
+		}
+		else if (Do == TEXT("Occupation"))
+		{
+			XWCivBirth::TickOccupation(Run.World);   // 只跑一次占城判定（R8；无归属的人回合里会游荡走开）
+		}
+		else if (Do == TEXT("Unaffiliate"))
+		{
+			// 让一个人变成无归属的人（R8）：{"Do":"Unaffiliate","Who":"甲"}
+			Run.World.GetEntities().ReassignPerson(Run.Get(Who), FCivilizationHandle());
+		}
 		else if (Do == TEXT("Evade"))
 		{
 			// 直接挂规避（H-151）：{"Do":"Evade","Who":"敌","Uses":1}
@@ -1279,6 +1300,8 @@ namespace XWScenario
 			int32 Civ = -1;
 			if (S.TryGetNumberField(TEXT("Civ"), Civ) && (!Run.CivList.IsValidIndex(Civ) || City->Civilization != Run.CivList[Civ])) { Run.Fail(Index, FString::Printf(TEXT("城想要归文明 %d"), Civ)); }
 			if (S.TryGetBoolField(TEXT("Capital"), bWant) && City->bIsCapital != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s首都"), bWant ? TEXT("是") : TEXT("不是"))); }
+			if (S.TryGetBoolField(TEXT("Unclaimed"), bWant) && City->bUnclaimed != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s无主之城"), bWant ? TEXT("是") : TEXT("不是"))); }   // R8
+			if (S.TryGetBoolField(TEXT("Faithless"), bWant) && City->bFaithless != bWant) { Run.Fail(Index, FString::Printf(TEXT("城想要%s无信仰之城"), bWant ? TEXT("是") : TEXT("不是"))); }
 		}
 		else if (Check == TEXT("Civ"))
 		{
