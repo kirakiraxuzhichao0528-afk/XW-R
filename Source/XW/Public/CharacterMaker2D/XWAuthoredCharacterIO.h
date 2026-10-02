@@ -35,8 +35,14 @@ namespace XWAuthoredCharacterIO
 	/** 当前格式版本；⚠️ 不兼容的改动要 +1 */
 	inline constexpr int32 FormatVersion = 1;
 
-	/** `Saved/XW/Characters.json` 的绝对路径 */
+	/** `Saved/XW/Characters.json` 的绝对路径（测试设了覆盖路径时返回覆盖路径） */
 	XW_API FString GetFilePath();
+
+	/**
+	 * 只给测试用：把读写指向另一个文件，传空串撤销（H-146）。
+	 * ⚠️ 测试不能碰真的 `Characters.json` —— 它是长跑的出生池，内容或顺序一变世界就分叉。
+	 */
+	XW_API void SetFilePathOverrideForTests(const FString& Path);
 
 	/** ⭐ 读出全部。⚠️ 文件不存在时返回空数组（合法：还没捏过） */
 	XW_API TArray<FAuthoredCharacter> LoadAll();

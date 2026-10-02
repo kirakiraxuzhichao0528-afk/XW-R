@@ -153,6 +153,8 @@ UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="A
 
 给结构体加字段会让同种子的理性池读数漂（H-100，已出现五次以上）。**不要拿理性池读数当回归基准**，只看两条：
 
+长跑的出生池是 `Saved/XW/Characters.json`，它的内容和**顺序**一变，长跑就分叉（H-146，2026-10-02 修好：读取改稳定排序、测试改用临时文件）。别手工改它、别重跑 `XW.Characters.Generate`；万一改了，基线要重新记。
+
 ```
 ① 理性守恒误差 == 0.0000
 ② 人口 / 文明数 / 城数 / 出生池剩余 与上一轮一致

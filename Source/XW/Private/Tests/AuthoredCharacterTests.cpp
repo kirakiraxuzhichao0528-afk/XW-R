@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "Misc/Paths.h"
+#include "HAL/FileManager.h"
 
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Entity/PersonTemplate.h"
@@ -19,8 +22,8 @@
  * ⭐ 这条测试**不需要界面** —— ⚠️ 而界面那一层是测不了的（Slate 在 commandlet
  *    里起不来），所以能测的部分就要测透。
  *
- * ⚠️ 它会**真的写盘**（`Saved/XW/Characters.json`）——
- *    ⭐ 用一个不可能撞名的 id，跑完删掉。
+ * ⭐ 它真的写盘，但写的是测试专用的临时文件（`SetFilePathOverrideForTests`），
+ *    不碰 `Saved/XW/Characters.json` —— 那是长跑的出生池，被重写过就会让长跑分叉（H-146）。
  * ============================================================================
  */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
@@ -31,6 +34,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 {
 	const FString TestId = TEXT("__测试用张三__");
+
+	// 读写指向临时文件，跑完（含中途 return）撤销并删掉（H-146）
+	const FString TempPath = FPaths::AutomationTransientDir() / TEXT("XW_AuthoredRoundTrip.json");
+	IFileManager::Get().Delete(*TempPath);
+	XWAuthoredCharacterIO::SetFilePathOverrideForTests(TempPath);
+	ON_SCOPE_EXIT
+	{
+		XWAuthoredCharacterIO::SetFilePathOverrideForTests(FString());
+		IFileManager::Get().Delete(*TempPath);
+	};
 
 	// --- 造一个有辨识度的角色 ---
 	FAuthoredCharacter Original;

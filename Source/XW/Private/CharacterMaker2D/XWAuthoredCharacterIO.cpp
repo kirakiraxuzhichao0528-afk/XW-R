@@ -177,9 +177,20 @@ namespace
 }
 
 
+namespace
+{
+	FString& FilePathOverride() { static FString Path; return Path; }
+}
+
 FString GetFilePath()
 {
+	if (!FilePathOverride().IsEmpty()) { return FilePathOverride(); }
 	return FPaths::ProjectSavedDir() / TEXT("XW") / TEXT("Characters.json");
+}
+
+void SetFilePathOverrideForTests(const FString& Path)
+{
+	FilePathOverride() = Path;
 }
 
 
@@ -237,8 +248,9 @@ TArray<FAuthoredCharacter> LoadAll()
 		}
 	}
 
-	// ⭐ 新的排前面
-	Out.Sort([](const FAuthoredCharacter& A, const FAuthoredCharacter& B)
+	// ⭐ 新的排前面。⚠️ 必须是稳定排序（H-146）：批量生成的人保存时间全一样，
+	//    不稳定的 Sort 会把它们每读一次打乱一次，写回去就改了出生顺序，长跑因此分叉
+	Out.StableSort([](const FAuthoredCharacter& A, const FAuthoredCharacter& B)
 	{
 		return A.SavedAt > B.SavedAt;
 	});
