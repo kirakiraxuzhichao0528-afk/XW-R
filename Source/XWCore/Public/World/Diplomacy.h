@@ -8,6 +8,7 @@
 class FXWWorld;
 class FEntityRegistry;
 struct FPerson;
+struct FDiplomaticTie;
 
 /**
  * 外交关系（外交 · 远古部分 w1，2026-10-02，计划 `docs/基地/3-计划/外交.md`）。
@@ -18,6 +19,12 @@ struct FPerson;
  *   交战：敌对——能打、能占城、控制区挡人。
  * 怪物和谁都敌对（怪物之间除外）；失控者和谁都敌对；没有文明的人和文明之间照旧敌对（用户定甲）；
  * 都没文明的两个人：信同一位神才是友方。
+ *
+ * 宣战与议和（w2）：指令都由王下（王 = 首都城主，要人在首都城里）——
+ *   宣布戒备：和平 → 戒备。解除戒备：戒备 → 和平（单方面，停战期里也能解）。
+ *   正式宣战：戒备满 N 回合、解开「拓疆」→ 交战。突袭宣战：和平或戒备随时 → 交战，厌战涨得多。
+ *   提议议和 → 对方的王同意 / 拒绝（N 回合没答复作废）；同意 → 停战：戒备 N 回合，期间谁都不能宣战，到了自动回和平。
+ *   代价：宣战方厌战一次性涨，自己宣的仗每打一回合再涨，没有自己宣的仗时回落；本国每城每回合忠诚度扣厌战值。
  */
 enum class EDiplomaticState : uint8
 {
@@ -30,14 +37,85 @@ enum class EDiplomaticState : uint8
 
 XWCORE_API const TCHAR* GetDiplomaticStateName(EDiplomaticState State);
 
+/** 王的外交指令（w2） */
+enum class EDiploOrder : uint8
+{
+	Guard = 0,      // 宣布戒备
+	LiftGuard,      // 解除戒备
+	FormalWar,      // 正式宣战
+	SurpriseWar,    // 突袭宣战
+	ProposePeace,   // 提议议和
+	AcceptPeace,    // 同意议和（对方提的）
+	RejectPeace,    // 拒绝议和
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetDiploOrderName(EDiploOrder Order);
+
+enum class EDiploOrderResult : uint8
+{
+	Ok = 0,
+	BadCivilization,   // 文明不存在，或是同一个文明
+	NoKing,            // 首都没有城主
+	KingAway,          // 王不在首都城里（或倒下了）
+	WrongState,        // 现在的关系下不能下这条指令
+	InTruce,           // 停战期里不能宣战
+	GuardTooShort,     // 戒备还没满几回合，不能正式宣战
+	NotUnlocked,       // 没解开「拓疆」，不能正式宣战
+	NoOffer,           // 对方没提议和（或已过期）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result);
+
+/** 宣战与议和的数值（`Params.csv` 的 Diplomacy 段） */
+struct FDiplomacyParams
+{
+	/** 正式宣战前要先戒备满几回合 */
+	int32 GuardTurnsBeforeWar = 5;
+	/** 议和提议几回合没人答复就作废 */
+	int32 PeaceOfferTurns = 5;
+	/** 议和后停战几回合 */
+	int32 TruceTurns = 10;
+	/** 宣战时宣战方厌战一次性涨多少：正式 / 突袭 */
+	float WearinessFormalWar = 1.0f;
+	float WearinessSurpriseWar = 1.5f;
+	/** 自己宣的仗每打一回合，厌战涨多少 */
+	float WearinessPerWarTurn = 0.1f;
+	/** 没有自己宣的仗时，厌战每回合回落多少 */
+	float WearinessRecoveryPerTurn = 0.5f;
+	/** 厌战最多扣到每回合几点忠诚度 */
+	float WearinessMax = 6.0f;
+};
+
 namespace XWDiplomacy
 {
 	/** 两个文明之间的关系；同一个文明或有一方无效 → 和平 */
 	XWCORE_API EDiplomaticState GetState(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
 	XWCORE_API EDiplomaticState GetState(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
 
-	/** 改关系（双方一起改）。只是底层开关——宣战、议和的规则在 w2 */
-	XWCORE_API bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State);
+	/** 改关系（双方一起改）。底层开关，不查规则、不算厌战；停战期、谁宣的战、议和提议一并清掉，SinceTurn 记成 Turn */
+	XWCORE_API bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn = 0);
+
+	/** A 那一侧记的这条关系；和平（没记）→ nullptr */
+	XWCORE_API const FDiplomaticTie* FindTie(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
+
+	/** 文明的王：首都城主；没有 → 无效句柄 */
+	XWCORE_API FPersonHandle GetKing(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** By 的王对 Target 下一条外交指令（w2）。同意 / 拒绝议和时 Target 是提议的一方 */
+	XWCORE_API EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
+
+	/** 只检查能不能下，不改任何东西（给 AI 列可选指令用） */
+	XWCORE_API EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
+
+	/** 每回合一次：议和提议过期、停战期到点回和平、厌战涨落 */
+	XWCORE_API void TickDiplomacy(FXWWorld& World);
+
+	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
+	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);
 
 	XWCORE_API bool IsAtWar(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
 

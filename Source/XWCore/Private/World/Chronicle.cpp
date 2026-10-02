@@ -23,6 +23,8 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::QuasiGodRose:     return TEXT("准神");
 	case EChronicleKind::QuasiGodAscended: return TEXT("登临神位");
 	case EChronicleKind::StrategyChanged:   return TEXT("改主意");
+	case EChronicleKind::WarDeclared:       return TEXT("宣战");
+	case EChronicleKind::PeaceMade:         return TEXT("议和");
 	default:                                return TEXT("?");
 	}
 }

@@ -61,6 +61,43 @@ struct FSkillBlueprint
 };
 
 
+/**
+ * 和另一个文明之间的一条外交关系（外交 w1 / w2，`World/Diplomacy.h`）。
+ * 双方各存一份：State、SinceTurn、TruceUntil、bSurprise 两边一致；bDeclaredByUs、PeaceOfferTurn 各看各的。
+ * 和平就是不记——所以这里永远不会出现 State = 和平。
+ */
+struct FDiplomaticTie
+{
+	/** `EDiplomaticState` */
+	uint8 State = 0;
+
+	/** 进入这一档的回合（正式宣战看戒备满没满几回合） */
+	int32 SinceTurn = 0;
+
+	/** 停战期（议和后的戒备）到这一回合为止：期间不能宣战，到了自动回和平；INDEX_NONE = 不是停战 */
+	int32 TruceUntil = INDEX_NONE;
+
+	/** 交战时：这场仗是不是我方宣的（厌战只算宣战的一方） */
+	bool bDeclaredByUs = false;
+
+	/** 交战时：是不是突袭宣战 */
+	bool bSurprise = false;
+
+	/** 我方向对方提议议和的回合；INDEX_NONE = 没提 */
+	int32 PeaceOfferTurn = INDEX_NONE;
+
+	friend FArchive& operator<<(FArchive& Ar, FDiplomaticTie& T)
+	{
+		Ar << T.State;
+		Ar << T.SinceTurn;
+		Ar << T.TruceUntil;
+		Ar << T.bDeclaredByUs;
+		Ar << T.bSurprise;
+		Ar << T.PeaceOfferTurn;
+		return Ar;
+	}
+};
+
 struct FCivilization
 {
 	/** 文明名。⚠️ 当前是占位生成器产出的 */
@@ -152,8 +189,11 @@ struct FCivilization
 	/** 神迹闯关进度：神迹 Id → 过了几关（关数 = 档 + 1 就是通关；远古收尾盘点 R2） */
 	TMap<FName, int32> LandmarkTrials;
 
-	/** 外交关系：对方文明 → `EDiplomaticState`（没记 = 和平；双方各记一份；外交 w1，`World/Diplomacy.h`） */
-	TMap<FCivilizationHandle, uint8> Relations;
+	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份；外交 w1 / w2，`World/Diplomacy.h`） */
+	TMap<FCivilizationHandle, FDiplomaticTie> Relations;
+
+	/** 厌战：宣战时一次性涨、自己宣的仗每打一回合涨、没有自己宣的仗时回落；本国每座城每回合忠诚度扣这么多（外交 w2） */
+	float WarWeariness = 0.0f;
 
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
@@ -262,7 +302,8 @@ struct FCivilization
 			Civ.PeakRank = (ESequenceRank)Peak;
 		}
 		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
-		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60
+		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
+		Ar << Civ.WarWeariness;                               // ⭐ 同日（外交 w2）—— 60 → 61
 		return Ar;
 	}
 };

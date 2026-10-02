@@ -1,0 +1,82 @@
+{
+ "Name": "w2-1 宣战与议和：王不在首都下不了令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方厌战 +1 并扣本国城忠诚度；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落；突袭宣战厌战 +1.5；停战期里能单方面解除戒备",
+ "Civs": 2,
+ "Peace": true,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.EarlyEmpire" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 15 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 11, 15 ], "Divinity": 100, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲A" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "宣布戒备", "Expect": "KingAway" },
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "正式宣战", "Expect": "WrongState" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "解除戒备", "Expect": "WrongState" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "提议议和", "Expect": "WrongState" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "宣布戒备" },
+  { "Check": "Diplo", "A": 1, "B": 0, "State": "戒备" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "正式宣战", "Expect": "GuardTooShort" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "正式宣战", "Expect": "NotUnlocked" },
+  { "Do": "Attack", "Who": "甲A", "Target": "乙A", "Expect": "NotHostile" },
+
+  { "Do": "EndTurn", "Times": 5 },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "正式宣战" },
+  { "Check": "Diplo", "A": 1, "B": 0, "State": "交战" },
+  { "Check": "Chronicle", "Kind": "宣战", "Count": 1 },
+  { "Check": "Weariness", "Civ": 0, "Above": 0.99, "Below": 1.01 },
+  { "Check": "Weariness", "Civ": 1, "Below": 0.01 },
+  { "Do": "Attack", "Who": "甲A", "Target": "乙A" },
+  { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
+
+  { "Do": "EndTurn" },
+  { "Check": "Weariness", "Civ": 0, "Above": 1.09, "Below": 1.11 },
+  { "Check": "LoyaltyPressure", "City": "甲城", "Pressure": "厌战", "Above": -1.11, "Below": -1.09 },
+  { "Check": "LoyaltyPressure", "City": "乙城", "Pressure": "厌战", "Above": -0.01 },
+
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "同意议和", "Expect": "NoOffer" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "提议议和" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "拒绝议和" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "同意议和", "Expect": "NoOffer" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "交战" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "提议议和" },
+  { "Do": "EndTurn", "Times": 7 },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "同意议和", "Expect": "NoOffer" },
+
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "提议议和" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "同意议和" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Check": "Chronicle", "Kind": "议和", "Count": 1 },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "突袭宣战", "Expect": "InTruce" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "正式宣战", "Expect": "InTruce" },
+  { "Do": "SaveLoad" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "突袭宣战", "Expect": "InTruce" },
+
+  { "Do": "EndTurn", "Times": 9 },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Do": "EndTurn" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Check": "Weariness", "Civ": 0, "Below": 0.01 },
+
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "突袭宣战" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "交战" },
+  { "Check": "Weariness", "Civ": 1, "Above": 1.49, "Below": 1.51 },
+  { "Check": "Chronicle", "Kind": "宣战", "Count": 2 },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "突袭宣战", "Expect": "WrongState" },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "提议议和" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "同意议和" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "解除戒备" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Check": "Conservation" }
+ ]
+}

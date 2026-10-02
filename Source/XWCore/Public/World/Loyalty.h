@@ -105,6 +105,9 @@ enum class ELoyaltyPressure : uint8
 	/** 万神殿信条给的忠诚度（黄衣之下，ER-6-11f b2） */
 	Creeds,
 
+	/** 厌战：本文明宣了战就扣，见 `World/Diplomacy.h`（外交 w2） */
+	WarWeariness,
+
 	Num
 };
 

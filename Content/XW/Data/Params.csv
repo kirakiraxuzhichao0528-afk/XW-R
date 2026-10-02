@@ -205,3 +205,11 @@ Landmark,TradeRouteGold,4,领土里有泪湖 / 金骸城的城，每条通往别
 LandmarkTrial,ThresholdPerTier,4,神迹闯关：档每高一档，判定时属性先扣几（档 1 不扣；成功率公式同挖宝：(属性 − 8) ÷ 10，夹在 10%~95%）
 LandmarkTrial,CompanionBonus,10,神迹闯关：每多一个同伴成功率加几个百分点（封顶 95%）
 LandmarkTrial,FailDivinityPerTier,10,神迹闯关没过：每人每档掉多少神性（进伤兵池，最少留 1）
+Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
+Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
+Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平
+Diplomacy,WearinessFormalWar,1,正式宣战：宣战方厌战一次性涨多少（本国每城每回合忠诚度扣厌战值）
+Diplomacy,WearinessSurpriseWar,1.5,突袭宣战：宣战方厌战一次性涨多少（文明6 突袭是正式的 150%）
+Diplomacy,WearinessPerWarTurn,0.1,自己宣的仗每打一回合，厌战涨多少（几场仗叠加）
+Diplomacy,WearinessRecoveryPerTurn,0.5,没有自己宣的仗时，厌战每回合回落多少
+Diplomacy,WearinessMax,6,厌战最多扣到每回合几点忠诚度

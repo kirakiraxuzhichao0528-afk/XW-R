@@ -51,6 +51,7 @@
 #include "World/DivinityFlow.h"
 #include "World/Sequence.h"
 #include "World/LandmarkTrials.h"
+#include "World/Diplomacy.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
 #include "Entity/AppearanceTypes.h"
@@ -957,6 +958,9 @@ public:
 	/** 神迹闯关的数值（ER-4-5b 粗做版） */
 	FLandmarkTrialParams LandmarkTrialParams;
 
+	/** 宣战与议和的数值（外交 w2） */
+	FDiplomacyParams DiplomacyParams;
+
 	/**
 	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
 	 *
@@ -1202,7 +1206,8 @@ public:
 	// ⭐ 同日（远古收尾盘点 R2）：`FCivilization::LandmarkTrials`（神迹闯关进度）—— 57 → 58。
 	// ⭐ 同日（远古收尾盘点 R4）：`FTreasureSite::bRevealed` / `Guardian`（古冢）—— 58 → 59。
 	// ⭐ 同日（外交 w1）：`FCivilization::Relations`（和平 / 戒备 / 交战）—— 59 → 60。
-	static constexpr int32 SaveStateVersion = 60;
+	// ⭐ 同日（外交 w2）：`Relations` 的值换成 `FDiplomaticTie`（停战期、谁宣的战、议和提议），加 `FCivilization::WarWeariness` —— 60 → 61。
+	static constexpr int32 SaveStateVersion = 61;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

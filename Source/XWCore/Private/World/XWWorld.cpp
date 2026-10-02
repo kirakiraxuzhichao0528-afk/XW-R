@@ -58,6 +58,7 @@ FXWWorld::FXWWorld()
 	PromotionParams = XWParams::Get<FPromotionParams>();
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
+	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2400,6 +2401,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);
+
+	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落 —— 在忠诚度之前，厌战当回合就扣
+	XWDiplomacy::TickDiplomacy(*this);
 
 	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
 	XWLoyalty::TickLoyalty(*this);

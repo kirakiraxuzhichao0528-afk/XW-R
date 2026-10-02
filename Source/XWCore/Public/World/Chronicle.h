@@ -79,6 +79,12 @@ enum class EChronicleKind : uint8
 	/** ⭐ 一个文明改了主意（M8.2 的战略层） */
 	StrategyChanged,
 
+	/** 宣战（外交 w2）：Civ 宣战方、OtherCiv 被宣战方；Count = 1 是突袭宣战。w3 的关系值会读它 */
+	WarDeclared,
+
+	/** 议和（外交 w2）：Civ 提议方、OtherCiv 同意方 */
+	PeaceMade,
+
 	Num
 };
 

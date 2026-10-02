@@ -33,6 +33,7 @@
 #include "World/Wonders.h"
 #include "World/LandmarkTypes.h"
 #include "World/LandmarkTrials.h"
+#include "World/Diplomacy.h"
 
 namespace
 {
@@ -320,6 +321,18 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
+	void Visit(FDiplomacyParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("GuardTurnsBeforeWar"), P.GuardTurnsBeforeWar);
+		V.Field(TEXT("PeaceOfferTurns"), P.PeaceOfferTurns);
+		V.Field(TEXT("TruceTurns"), P.TruceTurns);
+		V.Field(TEXT("WearinessFormalWar"), P.WearinessFormalWar);
+		V.Field(TEXT("WearinessSurpriseWar"), P.WearinessSurpriseWar);
+		V.Field(TEXT("WearinessPerWarTurn"), P.WearinessPerWarTurn);
+		V.Field(TEXT("WearinessRecoveryPerTurn"), P.WearinessRecoveryPerTurn);
+		V.Field(TEXT("WearinessMax"), P.WearinessMax);
+	}
+
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EmptyChance"), P.EmptyChance);
@@ -422,6 +435,7 @@ namespace
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
 			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
+			MakeEntry<FDiplomacyParams>(TEXT("Diplomacy")),
 		};
 		return List;
 	}
@@ -601,3 +615,4 @@ XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
 XW_DEFINE_PARAMS(FLandmarkTrialParams)
+XW_DEFINE_PARAMS(FDiplomacyParams)

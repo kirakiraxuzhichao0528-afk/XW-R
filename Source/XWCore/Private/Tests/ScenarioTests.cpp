@@ -18,6 +18,7 @@
 #include "World/ProductionQueue.h"
 #include "World/LandmarkTypes.h"
 #include "World/LandmarkTrials.h"
+#include "World/Chronicle.h"
 #include "World/Diplomacy.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
@@ -901,7 +902,21 @@ namespace XWScenario
 			{
 				Run.Fail(Index, TEXT("Diplo 的文明序号或关系写错了")); return;
 			}
-			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State);
+			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
+		}
+		else if (Do == TEXT("DiploOrder"))
+		{
+			// 王下外交指令（外交 w2）：{"Do":"DiploOrder","By":0,"Target":1,"Order":"宣布戒备" | "解除戒备" | "正式宣战" | "突袭宣战" | "提议议和" | "同意议和" | "拒绝议和","Expect":"Ok"}
+			const int32 By = (int32)S.GetNumberField(TEXT("By")), Target = (int32)S.GetNumberField(TEXT("Target"));
+			EDiploOrder Order = EDiploOrder::Num;
+			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Order")), &GetDiploOrderName, Order))
+			{
+				Run.Fail(Index, TEXT("DiploOrder 的文明序号或指令写错了")); return;
+			}
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const EDiploOrderResult Got = XWDiplomacy::Issue(Run.World, Run.CivList[By], Run.CivList[Target], Order);
+			if (Want != GetDiploOrderResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("%s：想要 %s，实际 %s"), GetDiploOrderName(Order), *Want, GetDiploOrderResultName(Got))); }
 		}
 		else if (Do == TEXT("Occupation"))
 		{
@@ -1847,6 +1862,38 @@ namespace XWScenario
 			const FString Want = S.GetStringField(TEXT("State"));
 			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateName(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("关系想要「%s」，实际「%s」"), *Want, *Got)); }
+		}
+		else if (Check == TEXT("Chronicle"))
+		{
+			// 编年史某一类有几条（外交 w2）：Kind（名字，如「宣战」）、Count
+			EChronicleKind Kind = EChronicleKind::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetChronicleKindName, Kind)) { Run.Fail(Index, TEXT("Chronicle 的类别名写错了")); return; }
+			const int32 Got = Run.World.GetChronicle().CountOf(Kind);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("编年史「%s」想要 %d 条，实际 %d"), GetChronicleKindName(Kind), Want, Got)); }
+		}
+		else if (Check == TEXT("Weariness"))
+		{
+			// 文明的厌战值（外交 w2）：Civ、Above / Below
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			if (!Civ) { Run.Fail(Index, TEXT("Weariness 的文明不存在")); return; }
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Civ->WarWeariness < Below && Civ->WarWeariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("厌战 %.2f 不在 (%s, %s) 里"), Civ->WarWeariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+		}
+		else if (Check == TEXT("LoyaltyPressure"))
+		{
+			// 一座城这回合某一项忠诚度压力（外交 w2）：City、Pressure（名字，如「厌战」）、Above / Below
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			ELoyaltyPressure Pressure = ELoyaltyPressure::Num;
+			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureName, Pressure)) { Run.Fail(Index, TEXT("LoyaltyPressure 的城或压力名写错了")); return; }
+			const float Got = XWLoyalty::Compute(*City, Run.World).Contributions[(int32)Pressure];
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s %.2f 不在 (%s, %s) 里"), GetLoyaltyPressureName(Pressure), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else if (Check == TEXT("TrialProgress"))
 		{

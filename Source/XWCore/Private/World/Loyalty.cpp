@@ -2,6 +2,7 @@
 
 #include "World/Loyalty.h"
 #include "World/Creeds.h"
+#include "World/Diplomacy.h"
 #include "World/Governor.h"
 
 #include "Entity/CityRegistry.h"
@@ -23,6 +24,7 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	case ELoyaltyPressure::Buildings:       return TEXT("建筑");
 	case ELoyaltyPressure::Governance:      return TEXT("政体与政令");
 	case ELoyaltyPressure::Creeds:          return TEXT("信条");
+	case ELoyaltyPressure::WarWeariness:    return TEXT("厌战");
 	default:                                return TEXT("未知压力源");
 	}
 }
@@ -269,6 +271,9 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 
 	// --- 万神殿信条（ER-6-11f b2）：黄衣之下每城每回合 + ---
 	Out.Contributions[(int32)ELoyaltyPressure::Creeds] = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityLoyalty"));
+
+	// --- 厌战（外交 w2）：本文明宣了战，每座城每回合扣 ---
+	Out.Contributions[(int32)ELoyaltyPressure::WarWeariness] = XWDiplomacy::GetWearinessLoyalty(World, City->Civilization);
 
 	return Out;
 }
