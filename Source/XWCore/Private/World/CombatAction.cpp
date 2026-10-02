@@ -383,8 +383,9 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	}
 }
 
-bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, bool bStrategy, EDamageFilter Source, bool bIgnoreEvade)
+bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, bool bStrategy, EDamageFilter Source, bool bIgnoreEvade, float* OutDealt)
 {
+	if (OutDealt) { *OutDealt = 0.0f; }
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
 
@@ -396,6 +397,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		MarkEngaged(World, B);
 		return false;
 	}
+	if (OutDealt) { *OutDealt = Damage; }
 	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
 	if (bDowned && Victim->IsMonster())
 	{
@@ -471,12 +473,14 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	}
 
 	const float Damage = ComputeHit(World, ActorHandle, Victim, 1.0f, /*bStrategy*/ false);
-	const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage);
+	float Dealt = 0.0f;
+	const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage, false, EDamageFilter::BasicAttack, false, &Dealt);
 	const FPerson* V = World.GetEntities().FindPerson(Victim);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%.1f 伤害%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
-		Distance(World, ActorHandle, Victim), Damage, Report.CoveredBy.IsSet() ? TEXT("（援护挡下）") : TEXT(""), bDowned ? TEXT("，打倒了") : TEXT(""));
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打「%s」（距离 %d）：%s%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
+		Distance(World, ActorHandle, Victim), Dealt > 0.0f || Damage <= 0.0f ? *FString::Printf(TEXT("%.1f 伤害"), Dealt) : TEXT("被规避"),
+		Report.CoveredBy.IsSet() ? TEXT("（援护挡下）") : TEXT(""), bDowned ? TEXT("，打倒了") : TEXT(""));
 	Report.Attack.Target = Victim;
-	Report.Attack.Damage = Damage;
+	Report.Attack.Damage = Dealt;   // 战报记实际落下的（被规避 = 0；H-151）
 	Report.Attack.bDowned = bDowned;
 
 	// 普攻完成：派发触发器（横扫：打攻击目标周围的敌人）
@@ -498,8 +502,8 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
 		{
 			const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
-			Report.CounterDamage = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
-			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, Report.CounterDamage, false, EDamageFilter::Counter);
+			const float CounterHit = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
+			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, CounterHit, false, EDamageFilter::Counter, false, &Report.CounterDamage);   // 被规避记 0（H-151）
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」反击「%s」：%.1f 伤害%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT("，打倒了") : TEXT(""));
 		}
 	}

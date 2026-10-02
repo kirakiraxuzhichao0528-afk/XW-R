@@ -742,9 +742,10 @@ namespace
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0);
+			float Dealt = 0.0f;
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
-			Report.TotalDamage += Damage;
+			Report.TotalDamage += Dealt;   // 被规避记 0（H-151）
 			++Report.Executed;
 			return;
 		}
@@ -782,8 +783,9 @@ namespace
 			// 反击（ER-6-11g c3c）：按攻击算，来源 = 反击（写了「反击」的修正管它，写「普攻」的不管，也不接追击）
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, false, -1.0f, EDamageFilter::Counter);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, false, EDamageFilter::Counter);
-			Report.TotalDamage += Damage;
+			float Dealt = 0.0f;
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, false, EDamageFilter::Counter, false, &Dealt);
+			Report.TotalDamage += Dealt;
 			++Report.Executed;
 			return;
 		}
@@ -1112,8 +1114,9 @@ namespace
 			bool bStrategyDot = false;
 			XWStatusTable::IsDamageOverTime(Op.Tag, &bStrategyDot);
 			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime);
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime);
-			Report.TotalDamage += Damage;
+			float Dealt = 0.0f;
+			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime, false, &Dealt);
+			Report.TotalDamage += Dealt;
 			++Report.Executed;
 			return;
 		}
@@ -1215,8 +1218,9 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			for (FPersonHandle F : Foes)
 			{
 				const float Damage = XWCombat::ComputeHit(W, Best, F, Op.Magnitude, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
-				XWCombat::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill);
-				Report.TotalDamage += Damage;
+				float Dealt = 0.0f;
+				XWCombat::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill, false, &Dealt);
+				Report.TotalDamage += Dealt;
 				if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(F); }   // 这次发动里打中几次（恩威并施；c6）
 			}
 			++Report.Executed;

@@ -1,0 +1,204 @@
+{
+ "Name": "r10-1（H-151）九征不休（被动触发器进入交战才装上，所以第二次出手才算）：发动威压断念后追加的攻击 45% + 策略 45% 打在旁边没挨普攻的敌G身上，掉的神性正好等于这两下的预览；规避：挨打的人挂一次规避，普攻战报记 0、神性不掉，规避用完后照常掉",
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "九甲",
+   "Civ": 0,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 30
+   },
+   "Divinity": 200,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Skills": [
+    "九征不休",
+    "威压断念"
+   ],
+   "InCity": "甲城"
+  },
+  {
+   "Id": "敌F",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    21,
+    10
+   ]
+  },
+  {
+   "Id": "敌G",
+   "Civ": 1,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 20
+   },
+   "Divinity": 300,
+   "Capacity": 1000,
+   "Rank": "初阶非凡者",
+   "Tile": [
+    20,
+    11
+   ]
+  },
+  {
+   "Id": "攻乙",
+   "Civ": 0,
+   "Attr": {
+    "力量": 15,
+    "耐力": 12,
+    "智力": 12,
+    "敏捷": 12
+   },
+   "Divinity": 100,
+   "Capacity": 400,
+   "Tile": [
+    30,
+    20
+   ]
+  },
+  {
+   "Id": "敌H",
+   "Civ": 1,
+   "Attr": {
+    "力量": 10,
+    "耐力": 10,
+    "智力": 10,
+    "敏捷": 10
+   },
+   "Divinity": 100,
+   "Capacity": 400,
+   "Tile": [
+    31,
+    20
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Wear",
+   "Who": "九甲",
+   "Equipment": "Bow"
+  },
+  {
+   "Do": "Leave",
+   "Who": "九甲",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "九甲",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Do": "Attack",
+   "Who": "九甲",
+   "Target": "敌F"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "九甲",
+   "Target": "敌F"
+  },
+  {
+   "Check": "LastAct",
+   "Fired": [
+    "威压断念"
+   ]
+  },
+  {
+   "Check": "LossVsPreview",
+   "Who": "九甲",
+   "Target": "敌G",
+   "Hits": [
+    [
+     0.45,
+     false
+    ],
+    [
+     0.45,
+     true
+    ]
+   ]
+  },
+  {
+   "Do": "Evade",
+   "Who": "敌H",
+   "Uses": 1
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Attack",
+   "Who": "攻乙",
+   "Target": "敌H"
+  },
+  {
+   "Check": "LastAct",
+   "Target": "敌H",
+   "Damage": 0
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌H",
+   "Above": 99.99
+  },
+  {
+   "Check": "Status",
+   "Who": "敌H",
+   "Tag": "规避",
+   "Is": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "Attack",
+   "Who": "攻乙",
+   "Target": "敌H"
+  },
+  {
+   "Check": "Divinity",
+   "Who": "敌H",
+   "Below": 99.9
+  }
+ ]
+}

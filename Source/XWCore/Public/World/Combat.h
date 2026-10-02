@@ -290,9 +290,12 @@ namespace XWCombat
 	XWCORE_API float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy,
 		EDamageFilter Source = EDamageFilter::DamageOverTime);
 
-	/** 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒 */
+	/**
+	 * 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒。
+	 * OutDealt：实际落下的伤害（被规避 = 0；战报记这个，H-151）
+	 */
 	XWCORE_API bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage,
-		bool bStrategy = false, EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreEvade = false);
+		bool bStrategy = false, EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreEvade = false, float* OutDealt = nullptr);
 
 	/** 记为交战；这一下之前不在交战中的，施加他被动术式里写了回合的效果（先驱：先手 2 回合） */
 	XWCORE_API void MarkEngaged(FXWWorld& World, FPersonHandle Person);

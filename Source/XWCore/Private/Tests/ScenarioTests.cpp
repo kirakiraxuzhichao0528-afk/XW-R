@@ -867,6 +867,20 @@ namespace XWScenario
 			E.ExpireAnchor = EExpireAnchor::RoundEnd;
 			Run.World.Effects.Apply(MoveTemp(E));
 		}
+		else if (Do == TEXT("Evade"))
+		{
+			// 直接挂规避（H-151）：{"Do":"Evade","Who":"敌","Uses":1}
+			FEffectInstance E;
+			E.Source = E.Owner = Run.Get(Who);
+			E.Category = EEffectCategory::Marker;
+			E.Tags.Add(TEXT("规避"));
+			int32 Uses = 1;
+			S.TryGetNumberField(TEXT("Uses"), Uses);
+			E.RemainingEffects = Uses;
+			E.RemainingRounds = 3;
+			E.ExpireAnchor = EExpireAnchor::RoundEnd;
+			Run.World.Effects.Apply(MoveTemp(E));
+		}
 		else if (Do == TEXT("OpRoll"))
 		{
 			Run.World.DebugOpRoll = (float)S.GetNumberField(TEXT("Value"));   // 指令几率与每跳几率那一掷（ER-6-11g c2）
@@ -1230,6 +1244,11 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("CoveredBy"), Text) && Run.NameOf(Run.LastAct.CoveredBy) != Text)
 			{
 				Run.Fail(Index, FString::Printf(TEXT("援护想要是「%s」，实际「%s」"), *Text, *Run.NameOf(Run.LastAct.CoveredBy)));
+			}
+			double AttackDamage = 0.0;   // 普攻实际落下的伤害（被规避 = 0；H-151）
+			if (S.TryGetNumberField(TEXT("Damage"), AttackDamage) && !FMath::IsNearlyEqual(Run.LastAct.Attack.Damage, (float)AttackDamage, 0.01f))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("普攻伤害想要 %.2f，实际 %.2f"), AttackDamage, Run.LastAct.Attack.Damage));
 			}
 			bool bCountered = false;
 			if (S.TryGetBoolField(TEXT("Countered"), bCountered) && (Run.LastAct.CounterDamage > 0.0f) != bCountered)
@@ -1744,6 +1763,26 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
 			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+		}
+		else if (Check == TEXT("LossVsPreview"))
+		{
+			// Target 比 Mark 时少掉的神性 = Who 打 Target 这几下的预览之和（H-151 九征不休）：Hits [[伤害率, 是否策略], …]
+			const FPersonHandle T2 = Run.Get(S.GetStringField(TEXT("Target")));
+			const FPerson* TP = Run.World.GetEntities().FindPerson(T2);
+			const float* Marked = Run.Marks.Find(S.GetStringField(TEXT("Target")));
+			float Want = 0.0f;
+			const TArray<TSharedPtr<FJsonValue>>* Hits = nullptr;
+			if (S.TryGetArrayField(TEXT("Hits"), Hits))
+			{
+				for (const TSharedPtr<FJsonValue>& H : *Hits)
+				{
+					const TArray<TSharedPtr<FJsonValue>>& Pair = H->AsArray();
+					const bool bStrat = Pair.Num() > 1 && Pair[1]->AsBool();
+					Want += XWCombat::PreviewHit(Run.World, Run.Get(Who), T2, (float)Pair[0]->AsNumber(), bStrat, bStrat ? EDamageFilter::Strategy : EDamageFilter::Physical);
+				}
+			}
+			const float Lost = (TP && Marked) ? *Marked - TP->GetHeldDivinity() : -1.0f;
+			if (Want <= 0.0f || !FMath::IsNearlyEqual(Lost, Want, 0.05f)) { Run.Fail(Index, FString::Printf(TEXT("掉的神性想要 %.2f（预览），实际 %.2f"), Want, Lost)); }
 		}
 		else if (Check == TEXT("TrialProgress"))
 		{
