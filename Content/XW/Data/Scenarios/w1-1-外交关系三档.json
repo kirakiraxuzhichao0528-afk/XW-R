@@ -1,0 +1,46 @@
+{
+ "Name": "w1-1 外交关系三档（开局和平）：和平——打不了、控制区不挡、进不了别国空城；戒备——还是打不了、进不了城，但控制区挡人；交战——能打、能占空城；回到和平又打不了；存档读回关系还在",
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
+ ],
+ "People": [
+  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙民", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 15 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "甲C", "Civ": 0, "Tile": [ 12, 15 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 11, 15 ], "Divinity": 100, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲B", "Civ": 0, "Tile": [ 21, 10 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } }
+ ],
+ "Steps": [
+  { "Do": "Leave", "Who": "乙民", "Tile": [ 20, 11 ] },
+  { "Do": "Move", "Who": "乙民", "Tile": [ 20, 13 ] },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Do": "Attack", "Who": "甲A", "Target": "乙A", "Expect": "NotHostile" },
+  { "Check": "ZOC", "Who": "甲A", "Tile": [ 11, 14 ], "Is": false },
+  { "Do": "Enter", "Who": "甲B", "Expect": "NotAtOwnCity" },
+  { "Check": "City", "City": "乙城", "Civ": 1 },
+
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Check": "Diplo", "A": 1, "B": 0, "State": "戒备" },
+  { "Do": "Attack", "Who": "甲A", "Target": "乙A", "Expect": "NotHostile" },
+  { "Check": "ZOC", "Who": "甲A", "Tile": [ 11, 14 ], "Is": true },
+  { "Do": "Enter", "Who": "甲B", "Expect": "NotAtOwnCity" },
+  { "Check": "City", "City": "乙城", "Civ": 1 },
+
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "交战" },
+  { "Do": "Attack", "Who": "甲A", "Target": "乙A" },
+  { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
+  { "Do": "Enter", "Who": "甲B" },
+  { "Check": "City", "City": "乙城", "Civ": 0 },
+
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Do": "Attack", "Who": "甲C", "Target": "乙A", "Expect": "NotHostile" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Do": "SaveLoad" },
+  { "Check": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Check": "Conservation" }
+ ]
+}

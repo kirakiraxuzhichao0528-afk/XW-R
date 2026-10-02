@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityDefense.h"
+#include "World/Diplomacy.h"
 
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
@@ -117,7 +118,9 @@ bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City
 	const FPerson* P = World.GetEntities().FindPerson(Attacker);
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!P || !City) { return false; }
-	return P->bRogue || P->Civilization != City->Civilization;
+	// 外交 w1：别国的人要和这座城的文明交战才算敌人；怪物、失控者、无文明的人照旧算
+	return P->bRogue || (P->Civilization != City->Civilization
+		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWDiplomacy::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization)));
 }
 
 bool CanShoot(const FXWWorld& World, FCityHandle CityHandle)
@@ -155,7 +158,7 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && (P->bRogue || P->Civilization != City->Civilization)) { bEnemyHere = true; break; }
+			if (P && P->IsStanding() && IsHostileTo(World, H, CityHandle)) { bEnemyHere = true; break; }   // 外交 w1：看交战
 		}
 		if (!bEnemyHere) { return false; }
 	}

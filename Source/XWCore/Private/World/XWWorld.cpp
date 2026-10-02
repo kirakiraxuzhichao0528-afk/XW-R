@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/Diplomacy.h"
 #include "World/Creeds.h"
 
 #include "World/CityDefense.h"
@@ -1541,6 +1542,7 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 			{
 				const FCity* C = Cities.Find(H);
 				if (!C || C->Civilization == Person->Civilization || GetGrid().GetDistance(C->CenterTile, Tile) > 1) { continue; }
+				if (C->Civilization.IsSet() && !XWDiplomacy::IsAtWar(Entities, Person->Civilization, C->Civilization)) { continue; }   // 外交 w1：只占交战国的城
 				if (XWCityDefense::GetDefender(*this, H).IsSet()) { continue; }
 				if (XWCityDefense::Capture(*this, H, Person->Civilization)) { CityHandle = H; }
 				break;

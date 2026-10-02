@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Combat.h"
+#include "World/Diplomacy.h"
 
 #include "World/Equipping.h"
 
@@ -268,7 +269,7 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	if (Check != EFallenActionResult::Ok) { return Check; }
 	const FPerson* Me = World.GetEntities().FindPerson(ExecutionerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
-	if (!AreHostile(*Me, *Fallen)) { return EFallenActionResult::NotHostile; }
+	if (!AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotHostile; }
 
 	const FString MeName = Me->Name, FallenName = Fallen->Name;
 	SpendAction(World, ExecutionerHandle);
@@ -317,7 +318,7 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
 	const bool bRogue = Fallen->bRogue;   // 失控者谁都能救（d1-g）
-	if (!bRogue && AreHostile(*Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
+	if (!bRogue && AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
 
 	// 送回哪个文明：失控者跟救助者走；否则自己的，没文明就送去信的那位神的文明（用户定）
 	FCivilizationHandle Civ = bRogue ? Me->Civilization : Fallen->Civilization;
@@ -543,9 +544,9 @@ void TickRecovery(FXWWorld& World)
 }
 
 
-bool AreHostile(const FPerson& A, const FPerson& B)
+bool AreHostile(const FXWWorld& World, const FPerson& A, const FPerson& B)
 {
-	return XWPeople::AreHostile(A, B);   // 口径只有一处（PersonTypes.h），控制区也用它
+	return XWDiplomacy::AreHostile(World, A, B);   // 口径只有一处（World/Diplomacy.h）
 }
 
 const TCHAR* GetAttackResultName(EAttackResult Result)
@@ -612,7 +613,7 @@ static void GatherRogueTargets(const FXWWorld& World, FPersonHandle RogueHandle,
 		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && AreHostile(*Rogue, *P) && !IsNonCombatant(World, H)) { Out.Add(T); break; }
+			if (P && P->IsStanding() && AreHostile(World, *Rogue, *P) && !IsNonCombatant(World, H)) { Out.Add(T); break; }
 		}
 	}
 	const int32 From = Rogue->TileIndex;

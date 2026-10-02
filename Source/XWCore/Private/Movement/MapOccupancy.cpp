@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Movement/MapOccupancy.h"
+#include "World/Diplomacy.h"
 
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
@@ -85,7 +86,7 @@ static bool HasStandingHostileAt(const FMapOccupancy& Occupancy, int32 TileIndex
 	for (FPersonHandle Handle : Occupancy.GetPeopleAt(TileIndex))
 	{
 		const FPerson* Person = Registry.FindPerson(Handle);
-		if (Person && Person != &Viewer && Person->IsStanding() && XWPeople::AreHostile(Viewer, *Person))
+		if (Person && Person != &Viewer && Person->IsStanding() && XWDiplomacy::BlocksZoneOfControl(Registry, Viewer, *Person))
 		{
 			return true;
 		}

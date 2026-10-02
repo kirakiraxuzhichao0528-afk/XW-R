@@ -38,6 +38,7 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
+#include "World/Diplomacy.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
@@ -754,7 +755,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || H == Who || !XWCombat::AreHostile(*Me, *P)) { continue; }
+				if (!P || H == Who || !XWCombat::AreHostile(World, *Me, *P)) { continue; }
 				const int32 D = Grid.GetDistance(Me->TileIndex, T);
 				const TCHAR* Why = !P->IsStanding() ? TEXT("倒下了（同一格才能处决）")
 					: D > Range ? TEXT("超出射程")
@@ -1092,6 +1093,30 @@ namespace
 			XW_DEV_LOG(TEXT("  %s「%s」%s · %d 档 %d 关 · 格 (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
 				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Tier + 1, At.Col, At.Row, *Progress);
 		}
+	}
+
+	// --- XW.Diplo.Show（外交 w1）----------------------------------------------------
+
+	void DiploShowCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<TPair<FCivilizationHandle, FString>> Civs;
+		World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization& C) { Civs.Add({ H, C.Name }); });
+		XW_DEV_LOG(TEXT("各文明之间的关系（没列的都是和平）："));
+		int32 Shown = 0;
+		for (int32 i = 0; i < Civs.Num(); ++i)
+		{
+			for (int32 j = i + 1; j < Civs.Num(); ++j)
+			{
+				const EDiplomaticState State = XWDiplomacy::GetState(World, Civs[i].Key, Civs[j].Key);
+				if (State == EDiplomaticState::Peace) { continue; }
+				XW_DEV_LOG(TEXT("  「%s」—「%s」：%s"), *Civs[i].Value, *Civs[j].Value, GetDiplomaticStateName(State));
+				++Shown;
+			}
+		}
+		if (Shown == 0) { XW_DEV_LOG(TEXT("  （全部和平）")); }
 	}
 
 	void GodSkillsCmd(const TArray<FString>& Args)
@@ -1658,6 +1683,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升），同时选神赐术式。用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "神迹闯一关（同一文明 1~3 人站在神迹格上或挨着）。用法：XW.Landmark.Trial <神迹> <人…>", LandmarkTrialCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "列出这张图的神迹（档、关数、各文明闯关进度）", LandmarkListCmd)
+	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）", DiploShowCmd)
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)

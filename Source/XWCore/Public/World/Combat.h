@@ -213,8 +213,8 @@ namespace XWCombat
 
 	// --- 交战模型（ER-6-11d d1，规格 07）------------------------------------
 
-	/** 两个人是不是敌对：同文明，或都没文明但信同一位神 → 友方；其余一律敌对（没有外交） */
-	XWCORE_API bool AreHostile(const FPerson& A, const FPerson& B);
+	/** 两个人是不是敌对（口径在 `XWDiplomacy::AreHostile`：不同文明看外交关系，交战才敌对） */
+	XWCORE_API bool AreHostile(const FXWWorld& World, const FPerson& A, const FPerson& B);
 
 	/** 只给普攻目标的一次出手（= `Act` 只填普攻格；装着的主动 / 追击术式照样掷、目标走兜底） */
 	XWCORE_API EAttackResult Attack(FXWWorld& World, FPersonHandle Attacker, int32 TargetTile, FAttackReport* OutReport = nullptr);
@@ -315,7 +315,7 @@ namespace XWCombat
 
 	/**
 	 * 失控者动一次（ER-6-11d d1-g）：射程内有人就打最近的一个；没有就朝 `RogueChaseRadius` 格内最近的人走，
-	 * 走到射程内再打；再没有就原地不动。失控者和谁都敌对（`XWPeople::AreHostile`）。
+	 * 走到射程内再打；再没有就原地不动。失控者和谁都敌对（`XWDiplomacy::AreHostile`）。
 	 * @return 打了或走了
 	 */
 	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);

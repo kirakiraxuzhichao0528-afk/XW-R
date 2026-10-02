@@ -171,7 +171,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
 			if (World.GetGrid().GetDistance(Origin, P->TileIndex) > Range) { return false; }
-			const bool bHostile = H != Actor && AreHostile(*Me, *P);
+			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
 		};
 		const int32 Want = FX.TargetsMin == FX.TargetsMax ? FX.TargetsMin : World.GetSimulationStream().RandRange(FX.TargetsMin, FX.TargetsMax);
@@ -466,7 +466,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
 	if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
 		Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
-		&& AreHostile(*World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
+		&& AreHostile(World, *World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
 	{
 		Victim = Cover->Source;
 		Report.CoveredBy = Victim;
@@ -698,7 +698,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		}
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!T) { return EAttackResult::NoTarget; }
-		if (!City.IsSet() && !AreHostile(*Actor, *T) && !(bRampage && !bTaunted)) { return EAttackResult::NotHostile; }   // 暴走可以打友军
+		if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !(bRampage && !bTaunted)) { return EAttackResult::NotHostile; }   // 暴走可以打友军
 		if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
 		if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
 	}

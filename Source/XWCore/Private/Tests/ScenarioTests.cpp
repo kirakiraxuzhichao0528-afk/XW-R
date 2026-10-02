@@ -18,6 +18,7 @@
 #include "World/ProductionQueue.h"
 #include "World/LandmarkTypes.h"
 #include "World/LandmarkTrials.h"
+#include "World/Diplomacy.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
@@ -214,6 +215,18 @@ namespace XWScenario
 		TArray<FCivilizationHandle> Civs;
 		Run.World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
 		Run.CivList = Civs;
+		// 外交 w1：场景默认所有文明两两交战（旧场景都按「不同文明就会打」写的）；写 "Peace": true 表示开局和平
+		{
+			bool bPeace = false;
+			Json.TryGetBoolField(TEXT("Peace"), bPeace);
+			if (!bPeace)
+			{
+				for (int32 I = 0; I < Civs.Num(); ++I)
+				{
+					for (int32 J = I + 1; J < Civs.Num(); ++J) { XWDiplomacy::SetState(Run.World.GetEntities(), Civs[I], Civs[J], EDiplomaticState::War); }
+				}
+			}
+		}
 		// 文明信哪位神（ER-6-11f b1）：{"CivGods":{"0":"Path.Slumber"}}；被换掉的那位神给原来信它的文明（两边一起换，保持一对一）
 		const TSharedPtr<FJsonObject>* CivGods = nullptr;
 		if (Json.TryGetObjectField(TEXT("CivGods"), CivGods))
@@ -878,6 +891,17 @@ namespace XWScenario
 			City->Civilization = FCivilizationHandle();
 			City->bUnclaimed = State == TEXT("无主");
 			City->bFaithless = State == TEXT("无信仰");
+		}
+		else if (Do == TEXT("Diplo"))
+		{
+			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}
+			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
+			EDiplomaticState State = EDiplomaticState::Num;
+			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateName, State))
+			{
+				Run.Fail(Index, TEXT("Diplo 的文明序号或关系写错了")); return;
+			}
+			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State);
 		}
 		else if (Do == TEXT("Occupation"))
 		{
@@ -1806,6 +1830,23 @@ namespace XWScenario
 			}
 			const float Lost = (TP && Marked) ? *Marked - TP->GetHeldDivinity() : -1.0f;
 			if (Want <= 0.0f || !FMath::IsNearlyEqual(Lost, Want, 0.05f)) { Run.Fail(Index, FString::Printf(TEXT("掉的神性想要 %.2f（预览），实际 %.2f"), Want, Lost)); }
+		}
+		else if (Check == TEXT("ZOC"))
+		{
+			// 这一格在不在 Who 的敌方控制区里（外交 w1）：Who、Tile、Is
+			const FPerson* P = Run.Person(Who);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const bool bGot = P && Run.World.GetOccupancy().IsInHostileZoneOfControl(TileAt(Run, S, TEXT("Tile")), *P, Run.World.GetEntities(), Run.World.GetGrid());
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("控制区想要%s，实际%s"), bWant ? TEXT("挡") : TEXT("不挡"), bGot ? TEXT("挡") : TEXT("不挡"))); }
+		}
+		else if (Check == TEXT("Diplo"))
+		{
+			// 两个文明的关系（外交 w1）：A、B、State
+			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
+			const FString Want = S.GetStringField(TEXT("State"));
+			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateName(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("关系想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("TrialProgress"))
 		{

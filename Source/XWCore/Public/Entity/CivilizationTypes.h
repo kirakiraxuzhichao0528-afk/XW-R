@@ -152,6 +152,9 @@ struct FCivilization
 	/** 神迹闯关进度：神迹 Id → 过了几关（关数 = 档 + 1 就是通关；远古收尾盘点 R2） */
 	TMap<FName, int32> LandmarkTrials;
 
+	/** 外交关系：对方文明 → `EDiplomaticState`（没记 = 和平；双方各记一份；外交 w1，`World/Diplomacy.h`） */
+	TMap<FCivilizationHandle, uint8> Relations;
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -259,6 +262,7 @@ struct FCivilization
 			Civ.PeakRank = (ESequenceRank)Peak;
 		}
 		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
+		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60
 		return Ar;
 	}
 };

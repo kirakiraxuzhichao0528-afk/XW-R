@@ -1201,7 +1201,8 @@ public:
 	// ⭐ 2026-10-02（远古收尾盘点 R3）：`FPerson::bLandmarkRecovery`（到过回春泉）—— 56 → 57。
 	// ⭐ 同日（远古收尾盘点 R2）：`FCivilization::LandmarkTrials`（神迹闯关进度）—— 57 → 58。
 	// ⭐ 同日（远古收尾盘点 R4）：`FTreasureSite::bRevealed` / `Guardian`（古冢）—— 58 → 59。
-	static constexpr int32 SaveStateVersion = 59;
+	// ⭐ 同日（外交 w1）：`FCivilization::Relations`（和平 / 戒备 / 交战）—— 59 → 60。
+	static constexpr int32 SaveStateVersion = 60;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -12,6 +12,8 @@
 #include "Entity/GodTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "World/Diplomacy.h"
+#include "Entity/CivilizationTypes.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -841,12 +843,21 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 		{
 			if (P.IsStanding() && P.Rank != ESequenceRank::God) { All.Add(H); }
 		});
+		// 外交 w1：开局默认和平，这条测的是战斗的确定性，先让所有文明两两交战
+		{
+			TArray<FCivilizationHandle> Civs;
+			World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
+			for (int32 i = 0; i < Civs.Num(); ++i)
+			{
+				for (int32 j = i + 1; j < Civs.Num(); ++j) { XWDiplomacy::SetState(World.GetEntities(), Civs[i], Civs[j], EDiplomaticState::War); }
+			}
+		}
 		FPersonHandle A, B;
 		for (int32 i = 0; i < All.Num() && !B.IsSet(); ++i)
 		{
 			for (int32 j = i + 1; j < All.Num(); ++j)
 			{
-				if (XWPeople::AreHostile(*World.GetEntities().FindPerson(All[i]), *World.GetEntities().FindPerson(All[j]))) { A = All[i]; B = All[j]; break; }
+				if (XWDiplomacy::AreHostile(World, *World.GetEntities().FindPerson(All[i]), *World.GetEntities().FindPerson(All[j]))) { A = All[i]; B = All[j]; break; }
 			}
 		}
 		if (!B.IsSet()) { return false; }
