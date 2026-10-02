@@ -146,7 +146,7 @@ struct FCity
 	 */
 	FPersonHandle Founder;
 
-	/** 建城那一回合（殖民：新城前 N 回合城主加成翻倍） */
+	/** 建城那一回合（扶持新城：新城前 N 回合城主加成翻倍） */
 	int32 FoundedTurn = 0;
 
 	/**

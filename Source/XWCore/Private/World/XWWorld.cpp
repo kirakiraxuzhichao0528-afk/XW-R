@@ -1793,7 +1793,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 
 	// --- 政体与政令（2026-09-26，ER-6-4）---
 	//
-	//   城主加成（族长：首都 +1 生产力）+ 王令（天赋王权：首都金币信仰）+ 城令（城市规划），
+	//   城主加成（族长：首都 +1 生产力）+ 王令（天赋王权：首都金币信仰）+ 城令（城镇建设），
 	//   都按城主四维缩放、城主空缺就没有。唯一出口是 `XWGovernor::SumCityEffect`。
 	if (const FCity* CityData = Cities.Find(City))
 	{
@@ -2005,7 +2005,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		//      ⭐⭐ 后续开拓者建城走的也是这一条，不该有第二处写法。
 		if (FCity* NewCity = Cities.Find(City))
 		{
-			NewCity->FoundedTurn = GetCurrentTurn();   // 殖民：新城前 N 回合城主加成翻倍
+			NewCity->FoundedTurn = GetCurrentTurn();   // 扶持新城：新城前 N 回合城主加成翻倍
 		}
 
 		if (Founder.IsSet())

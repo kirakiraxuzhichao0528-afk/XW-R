@@ -56,13 +56,13 @@ enum class EPolicyEffectType : uint8
 	/** 首都的某一轴产出 +N（天赋王权）。用 `Yield` 指定哪一轴 */
 	CapitalYield,
 
-	/** 本城某一轴产出 +N（城市规划、城主加成）。用 `Yield` 指定哪一轴 */
+	/** 本城某一轴产出 +N（城镇建设、城主加成）。用 `Yield` 指定哪一轴 */
 	CityYield,
 
 	/** 本城每回合忠诚度 +N（部族：头人） */
 	CityLoyalty,
 
-	/** 城里有守军时每回合忠诚度 +N（边防军） */
+	/** 城里有守军时每回合忠诚度 +N（驻军守城） */
 	GarrisonLoyalty,
 
 	/** 每条从本城出发的商路额外 +N 金币（商队驿站） */
@@ -74,10 +74,10 @@ enum class EPolicyEffectType : uint8
 	/** 每个人的维护费 −N 金币/回合（征兵制） */
 	UnitUpkeepReduction,
 
-	/** 本城买地块便宜 N%（土地测量员） */
+	/** 本城买地块便宜 N%（丈量土地） */
 	TilePurchaseDiscountPercent,
 
-	/** 新城建成后前 N 回合，该城的城主加成翻倍（殖民；N = Value） */
+	/** 新城建成后前 N 回合，该城的城主加成翻倍（扶持新城；N = Value） */
 	NewCityLordBonusDouble,
 
 	Num

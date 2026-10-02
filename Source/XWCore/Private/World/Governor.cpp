@@ -77,7 +77,7 @@ namespace
 		return Total;
 	}
 
-	/** 殖民：新城建成后前 N 回合城主加成翻倍 */
+	/** 扶持新城：新城建成后前 N 回合城主加成翻倍 */
 	bool IsLordBonusDoubled(const FCity& City, const FXWWorld& World)
 	{
 		const float Turns = SumCivEffect(City.Civilization,

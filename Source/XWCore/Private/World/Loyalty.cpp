@@ -81,7 +81,7 @@ namespace XWLoyalty
 {
 
 /**
- * 这座城现在有没有人能当守军（边防军用；规格 07 城市攻防的候选规则）。
+ * 这座城现在有没有人能当守军（驻军守城用；规格 07 城市攻防的候选规则）。
  * 远古时期城里的人都算；进入古典以后只算非凡者。
  */
 static bool HasDefender(const FCity& City, const FXWWorld& World)
@@ -260,7 +260,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	Out.Contributions[(int32)ELoyaltyPressure::Buildings] =
 		World.GetDistricts().GetCityBuildingLoyalty(CityHandle);
 
-	// --- 政体与政令（2026-09-26）：头人「本城 +1 忠诚」、边防军「有守军 +2」，都按城主缩放 ---
+	// --- 政体与政令（2026-09-26）：头人「本城 +1 忠诚」、驻军守城「有守军 +2」，都按城主缩放 ---
 	Out.Contributions[(int32)ELoyaltyPressure::Governance] =
 		XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityLoyalty, World)
 		+ (HasDefender(*City, World)

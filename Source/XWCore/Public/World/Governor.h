@@ -51,7 +51,7 @@ namespace XWGovernor
 	XWCORE_API float SumCityEffect(FCityHandle City, EPolicyEffectType Type,
 		const FXWWorld& World, EYieldType Yield = EYieldType::Num);
 
-	/** 文明级的效果：只看王令，按首都城主缩放（征兵制、殖民） */
+	/** 文明级的效果：只看王令，按首都城主缩放（征兵制、扶持新城） */
 	XWCORE_API float SumCivEffect(FCivilizationHandle Civ, EPolicyEffectType Type,
 		const FXWWorld& World);
 

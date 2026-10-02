@@ -56,7 +56,7 @@
 		},
 		{
 			"id": "Card.UrbanPlanning",
-			"name": "城市规划",
+			"name": "城镇建设",
 			"slot": "城令",
 			"effect": "每座城 +1 生产力（按该城城主智力）",
 			"effects": [
@@ -72,7 +72,7 @@
 		},
 		{
 			"id": "Card.Discipline",
-			"name": "纪律",
+			"name": "猎兽经验",
 			"slot": "王令",
 			"effect": "所有人对中立单位的伤害 +10%（按力量）—— 等中立单位",
 			"effects": [],
@@ -81,7 +81,7 @@
 		},
 		{
 			"id": "Card.Survey",
-			"name": "调查",
+			"name": "寻宝向导",
 			"slot": "王令",
 			"effect": "所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝",
 			"effects": [],
@@ -105,7 +105,7 @@
 		},
 		{
 			"id": "Card.Agoge",
-			"name": "斯巴达教育",
+			"name": "武艺训练",
 			"slot": "王令",
 			"effect": "所有人近战、远射攻击 +10%（按力量）—— 等战斗重构",
 			"effects": [],
@@ -129,7 +129,7 @@
 		},
 		{
 			"id": "Card.MaritimeIndustries",
-			"name": "海运业",
+			"name": "划船技术",
 			"slot": "王令",
 			"effect": "所有人水上移动力 +1（按力量）—— 等涉水",
 			"effects": [],
@@ -138,7 +138,7 @@
 		},
 		{
 			"id": "Card.Maneuver",
-			"name": "演习",
+			"name": "快步行军",
 			"slot": "王令",
 			"effect": "用突袭系武器的人移动力 +1（按力量）—— 等装备",
 			"effects": [],
@@ -147,7 +147,7 @@
 		},
 		{
 			"id": "Card.ForcedLabor",
-			"name": "强迫劳役",
+			"name": "集中人力",
 			"slot": "城令",
 			"effect": "城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹",
 			"effects": [],
@@ -171,7 +171,7 @@
 		},
 		{
 			"id": "Card.LandSurveyors",
-			"name": "土地测量员",
+			"name": "丈量土地",
 			"slot": "城令",
 			"effect": "本城买地块便宜 20%（按该城城主智力）",
 			"effects": [
@@ -186,7 +186,7 @@
 		},
 		{
 			"id": "Card.Colonization",
-			"name": "殖民",
+			"name": "扶持新城",
 			"slot": "王令",
 			"effect": "新城建成后前 10 回合，城主加成翻倍（回合数按力量）",
 			"effects": [
@@ -201,7 +201,7 @@
 		},
 		{
 			"id": "Card.Limitanei",
-			"name": "边防军",
+			"name": "驻军守城",
 			"slot": "城令",
 			"effect": "城里有守军时每回合 +2 忠诚度（按该城城主力量）",
 			"effects": [
