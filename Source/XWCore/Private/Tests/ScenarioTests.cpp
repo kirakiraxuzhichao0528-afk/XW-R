@@ -516,7 +516,7 @@ namespace XWScenario
 	{
 		if (Do == TEXT("Cmd"))
 		{
-			// 走统一入口下一条指令：{"Do":"Cmd","Who":"下令的人","Verb":"移动","Actor":"人","Tile":[列,行],"Tiles":[[列,行]…],"Target":"人","People":["人"…],
+			// 走统一入口下一条指令：{"Do":"Cmd","Who":"下令的人","Verb":"移动","Actor":"人","Tile":[列,行],"Tiles":[[列,行]…],"Target":"人","People":["人"…],"Item":"物品名","Items":[…],"ExpectFail":true（只要求失败）,
 			//   "City":"城","TargetCity":"城","TargetCiv":文明序号,"Id":"…","Slot":0,"Amount":1,"Flag":true,"DryRun":true（只检查）,"Expect":"Ok"}
 			// 每条都先转成 JSON 再读回来用（顺带验证 JSON 来回不丢东西）
 			FXWCommand C;
@@ -546,6 +546,9 @@ namespace XWScenario
 			double Amount = 0.0;
 			if (S.TryGetNumberField(TEXT("Amount"), Amount)) { C.Amount = (float)Amount; }
 			S.TryGetBoolField(TEXT("Flag"), C.bFlag);
+			auto FindItem = [&Run](const FString& Name) { const FItemHandle* H = Run.Items.Find(Name); if (!H) { H = Run.Maps.Find(Name); } return H ? *H : FItemHandle(); };
+			if (S.TryGetStringField(TEXT("Item"), Text)) { C.Item = FindItem(Text); }
+			if (S.TryGetArrayField(TEXT("Items"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { C.Items.Add(FindItem(V->AsString())); } }
 
 			const FString Json = XWCommand::ToJson(Run.World, C);
 			FXWCommand Parsed;
@@ -558,6 +561,12 @@ namespace XWScenario
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			const FCommandResult Got = bDryRun ? XWCommand::Check(Run.World, Parsed) : XWCommand::Issue(Run.World, Parsed);
+			bool bExpectFail = false;
+			if (S.TryGetBoolField(TEXT("ExpectFail"), bExpectFail) && bExpectFail)   // 只要求失败，不限定原因（原因受随机四维等影响时用）
+			{
+				if (Got.bOk) { Run.Fail(Index, FString::Printf(TEXT("指令「%s」：想要失败，实际成功"), GetCommandVerbName(C.Verb))); }
+				return true;
+			}
 			if (Got.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("指令「%s」：想要 %s，实际 %s（%s）"), GetCommandVerbName(C.Verb), *Want, *Got.Code, *Got.Text)); }
 		}
 		else if (Check == TEXT("CmdLog"))

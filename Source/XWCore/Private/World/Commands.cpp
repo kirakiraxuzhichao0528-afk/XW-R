@@ -11,7 +11,19 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
+#include "Entity/DistrictRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/BattleZones.h"
+#include "World/Combat.h"
 #include "World/Diplomacy.h"
+#include "World/Equipping.h"
+#include "World/Improving.h"
+#include "World/LandmarkTrials.h"
+#include "World/Missionary.h"
+#include "World/Sequence.h"
+#include "World/SkillSlots.h"
+#include "World/Treasure.h"
+#include "World/UnitActions.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetCommandRoleName(ECommandRole Role)
@@ -169,22 +181,239 @@ namespace
 		return Fail(TEXT("Unreachable"), TEXT("这回合走不到"));
 	}
 
+	// --- 各系统结果 → 指令结果：Code 用英文标识（名字表和枚举一起改），Text 用各系统自己的中文说明 ---
+
+	template <typename TEnum, int32 N>
+	FCommandResult FromEnum(TEnum Result, const TCHAR* const (&Codes)[N], const TCHAR* Text)
+	{
+		static_assert(N == (int32)TEnum::Num, "名字表要跟枚举一起改");
+		const int32 I = (int32)Result;
+		return Make(Result == (TEnum)0, (I >= 0 && I < N) ? Codes[I] : TEXT("?"), Text);
+	}
+
+	const TCHAR* const CityPassCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
+	const TCHAR* const AttackCodes[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"), TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
+	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotEnoughAppeasement"), TEXT("NotYourTurn") };
+	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict") };
+	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft") };
+	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
+	const TCHAR* const TrialCodes[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared") };
+	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
+	const TCHAR* const PromoteCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"), TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"), TEXT("NoShrine"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"), TEXT("PromotionFailed"), TEXT("WrongGodSkill") };
+	const TCHAR* const EquipCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("NotInOwnCity"), TEXT("NoItem"), TEXT("NotEquipment"), TEXT("NotInVault"), TEXT("TierTooHigh"), TEXT("OffHandOccupied"), TEXT("TwoHandedWeapon"), TEXT("ArmorTooHeavy") };
+	const TCHAR* const SkillSlotCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("BadSlot"), TEXT("SlotClosed"), TEXT("NotMortal"), TEXT("UnknownSkill"), TEXT("GradeTooHigh"), TEXT("NotUnlocked"), TEXT("WrongWeapon") };
+
+	FCommandResult FromCityPass(ECityPassResult R) { return FromEnum(R, CityPassCodes, GetCityPassResultName(R)); }
+	FCommandResult FromAttack(EAttackResult R) { return FromEnum(R, AttackCodes, XWCombat::GetAttackResultName(R)); }
+	FCommandResult FromFallen(EFallenActionResult R) { return FromEnum(R, FallenCodes, XWCombat::GetFallenActionResultName(R)); }
+	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
+	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
+	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
+	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
+	FCommandResult FromPreach(EPreachResult R) { return FromEnum(R, PreachCodes, GetPreachResultName(R)); }
+	FCommandResult FromPromote(EBreakthroughResult R) { return FromEnum(R, PromoteCodes, GetBreakthroughResultName(R)); }
+	FCommandResult FromEquip(EEquipResult R) { return FromEnum(R, EquipCodes, XWEquip::GetResultName(R)); }
+	FCommandResult FromSkillSlot(ESkillSlotResult R) { return FromEnum(R, SkillSlotCodes, XWSkillSlots::GetResultName(R)); }
+
+	/** 地块动作：Id 写动作名（ClearWoods…） */
+	bool ParseUnitAction(FName Id, EUnitAction& Out)
+	{
+		static const TCHAR* const Names[] = { TEXT("ClearWoods"), TEXT("ClearRainforest"), TEXT("DrainMarsh"), TEXT("HarvestCopper"), TEXT("HarvestStone"), TEXT("HarvestFarmBonus") };
+		static_assert(UE_ARRAY_COUNT(Names) == (int32)EUnitAction::Num, "地块动作名字表要跟枚举一起改");
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Id == FName(Names[I])) { Out = (EUnitAction)I; return true; } }
+		return false;
+	}
+
+	/** 通用检查（没有现成「只检查」函数的动词用；细的原因要真执行时才知道） */
+	FCommandResult CheckOnMapStanding(const FPerson& P)
+	{
+		if (!P.IsOnMap()) { return Fail(TEXT("NotOnMap"), TEXT("不在地图上")); }
+		if (P.IsIncapacitated()) { return Fail(TEXT("Incapacitated"), TEXT("倒下了")); }
+		return Ok();
+	}
+
+	// --- 建城 ---
+
+	FString MakeCityName(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		// 用户 2026-10-03 定甲：「文明名 + 序号」，比如「拉莱耶二城」；重名就往后数
+		static const TCHAR* const Digits[] = { TEXT("零"), TEXT("一"), TEXT("二"), TEXT("三"), TEXT("四"), TEXT("五"), TEXT("六"), TEXT("七"), TEXT("八"), TEXT("九") };
+		auto Chinese = [](int32 N)
+		{
+			if (N < 10) { return FString(Digits[N]); }
+			const int32 Tens = N / 10, Ones = N % 10;
+			return (Tens == 1 ? FString() : FString(Digits[Tens])) + TEXT("十") + (Ones == 0 ? FString() : FString(Digits[Ones]));
+		};
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const FString Base = C ? C->Name : FString(TEXT("新"));
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(Civ, Mine);
+		for (int32 N = Mine.Num() + 1; N < 100; ++N)
+		{
+			const FString Name = Base + Chinese(N) + TEXT("城");
+			const bool bTaken = All.ContainsByPredicate([&World, &Name](FCityHandle H) { const FCity* X = World.GetCities().Find(H); return X && X->Name == Name; });
+			if (!bTaken) { return Name; }
+		}
+		return Base + TEXT("新城");
+	}
+
+	FCommandResult CheckFoundCity(const FXWWorld& World, const FPerson& P)
+	{
+		const FCommandResult Base = CheckOnMapStanding(P);
+		if (!Base.bOk) { return Base; }
+		if (!P.Civilization.IsSet() || P.bRogue || P.IsMonster()) { return Fail(TEXT("NoCivilization"), TEXT("没有文明的人不能用这条建城（无文明的人照旧聚集建国）")); }
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(P.Civilization, Mine);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
+		if (Mine.Num() > 0 && (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())))
+		{
+			return Fail(TEXT("NotUnlocked"), TEXT("本文明已经有城，要先解开「律令」才能再建"));
+		}
+		const int32 Tile = P.TileIndex;
+		if (World.GetCities().GetTileOwner(Tile).IsSet()) { return Fail(TEXT("InTerritory"), TEXT("城的领土里不能建城（自己的也不行）")); }
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		for (FCityHandle H : All)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (C && World.GetGrid().GetDistance(Tile, C->CenterTile) < World.CityParams.MinDistanceBetweenCities)
+			{
+				return Fail(TEXT("TooClose"), FString::Printf(TEXT("离「%s」不到 %d 格"), *C->Name, World.CityParams.MinDistanceBetweenCities));
+			}
+		}
+		if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams))
+		{
+			return Fail(TEXT("BadSite"), TEXT("这一格不能建城（水、山、神迹、构筑神迹）"));
+		}
+		return Ok();
+	}
+
 	/** 动词本身的检查（权限已过） */
 	FCommandResult CheckVerb(const FXWWorld& World, const FXWCommand& C)
 	{
+		const FPersonHandle A = ActorOf(C);
+		const FPerson& P = *World.GetEntities().FindPerson(A);
 		switch (C.Verb)
 		{
-		case ECommandVerb::Move: return CheckMove(World, ActorOf(C), C.Tile);
-		default:                 return Fail(TEXT("NotImplemented"), FString::Printf(TEXT("「%s」还没接进指令层"), GetCommandVerbName(C.Verb)));
+		case ECommandVerb::Move:       return CheckMove(World, A, C.Tile);
+		case ECommandVerb::LeaveCity:
+			if (P.State != EPersonState::InCity) { return FromCityPass(ECityPassResult::NotInCity); }
+			return P.IsIncapacitated() ? FromCityPass(ECityPassResult::Incapacitated) : Ok();
+		case ECommandVerb::EnterCity:  return CheckOnMapStanding(P);
+		case ECommandVerb::Attack:
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			if (P.AttacksLeft <= 0) { return FromAttack(EAttackResult::NoAttacksLeft); }
+			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE && !XWBattle::IsTurnOf(World, A)) { return FromAttack(EAttackResult::NotYourTurn); }
+			return Ok();
+		}
+		case ECommandVerb::Pass:
+			if (XWBattle::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), TEXT("不在交战中")); }
+			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::ExecuteFallen:
+		case ECommandVerb::RescueFallen:
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			if (P.AttacksLeft <= 0) { return FromFallen(EFallenActionResult::NoAttacksLeft); }
+			return World.GetEntities().FindPerson(C.Target) ? Ok() : FromFallen(EFallenActionResult::NoFallen);
+		}
+		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
+		case ECommandVerb::TileAction:
+		{
+			EUnitAction Action;
+			if (!ParseUnitAction(C.Id, Action)) { return Fail(TEXT("UnknownAction"), TEXT("没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）")); }
+			return FromUnitAction(XWUnitAction::CanDo(A, Action, World));
+		}
+		case ECommandVerb::Explore:
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			return World.Items.Find(C.Item) ? Ok() : FromExplore(EExploreResult::NotAMap);
+		}
+		case ECommandVerb::Trial:
+		{
+			TArray<FPersonHandle> Team = { A };
+			Team.Append(C.People);
+			return FromTrial(XWLandmarkTrials::CanAttempt(World, Team, C.Id));
+		}
+		case ECommandVerb::Specialist:
+		{
+			const FDistrictHandle District = World.GetDistricts().GetDistrictAt(C.Tile);
+			const FCity* City = World.GetCities().Find(C.City);
+			if (!City || !District.IsSet() || World.GetCities().GetTileOwner(C.Tile) != C.City) { return Fail(TEXT("NoDistrict"), TEXT("这座城的这一格没有区域")); }
+			return City->Citizens.Contains(A) ? Ok() : Fail(TEXT("NotCitizen"), TEXT("要是这座城的市民"));
+		}
+		case ECommandVerb::Preach:     return FromPreach(XWMissionary::CanStart(World, A, C.City));
+		case ECommandVerb::StopPreach: return P.PreachCity.IsSet() ? Ok() : Fail(TEXT("NotPreaching"), TEXT("没在传教"));
+		case ECommandVerb::Promote:    return FromPromote(XWSequence::CanPromote(World, A, C.City, C.Id, C.Items));
+		case ECommandVerb::Equip:      return FromEquip(XWEquip::CanEquip(World, A, C.Item));
+		case ECommandVerb::Unequip:
+			if (C.Slot < 0 || C.Slot >= (int32)EEquipSlot::Num) { return Fail(TEXT("BadSlot"), TEXT("槽位写 0 主手 / 1 副手 / 2 防具")); }
+			return Ok();
+		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::CanEquip(World, A, C.Slot, C.Id));
+		case ECommandVerb::UnslotSkill:
+			return (C.Slot >= 0 && C.Slot < FPerson::SkillSlotCount) ? Ok() : FromSkillSlot(ESkillSlotResult::BadSlot);
+		case ECommandVerb::FoundCity:  return CheckFoundCity(World, P);
+		default:                       return Fail(TEXT("NotImplemented"), FString::Printf(TEXT("「%s」还没接进指令层"), GetCommandVerbName(C.Verb)));
 		}
 	}
 
 	FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	{
+		const FPersonHandle A = ActorOf(C);
 		switch (C.Verb)
 		{
 		case ECommandVerb::Move:
-			return World.MovePersonTo(ActorOf(C), C.Tile) ? Ok() : Fail(TEXT("Unreachable"), TEXT("这回合走不到"));
+			return World.MovePersonTo(A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), TEXT("这回合走不到"));
+		case ECommandVerb::LeaveCity:  return FromCityPass(World.LeaveCity(A, C.Tile));
+		case ECommandVerb::EnterCity:  return FromCityPass(World.EnterCity(A));
+		case ECommandVerb::Attack:
+		{
+			XWCombat::FActOrder Order;
+			Order.AttackTile = C.Tile;
+			Order.SkillTiles = C.Tiles;
+			return FromAttack(XWCombat::Act(World, A, Order));
+		}
+		case ECommandVerb::Pass:
+			return XWBattle::Pass(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
+		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
+		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
+		case ECommandVerb::TileAction:
+		{
+			EUnitAction Action;
+			ParseUnitAction(C.Id, Action);
+			return FromUnitAction(XWUnitAction::Perform(A, Action, World).Result);
+		}
+		case ECommandVerb::Explore:    return FromExplore(XWTreasure::StartExplore(World, A, C.Item));
+		case ECommandVerb::Trial:
+		{
+			TArray<FPersonHandle> Team = { A };
+			Team.Append(C.People);
+			return FromTrial(XWLandmarkTrials::Attempt(World, Team, C.Id).Result);
+		}
+		case ECommandVerb::Specialist:
+			return World.GetDistricts().AssignSpecialist(World.GetDistricts().GetDistrictAt(C.Tile), A, World.GetEntities())
+				? Ok() : Fail(TEXT("CannotAssign"), TEXT("这个区域放不下专家"));
+		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));
+		case ECommandVerb::StopPreach:
+			return XWMissionary::Interrupt(World, A, TEXT("自己中止")) ? Ok() : Fail(TEXT("NotPreaching"), TEXT("没在传教"));
+		case ECommandVerb::Promote:    return FromPromote(XWSequence::Promote(World, A, C.City, C.Id, C.Items));
+		case ECommandVerb::Equip:      return FromEquip(XWEquip::Equip(World, A, C.Item));
+		case ECommandVerb::Unequip:    return FromEquip(XWEquip::Unequip(World, A, (EEquipSlot)C.Slot));
+		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::Equip(World, A, C.Slot, C.Id));
+		case ECommandVerb::UnslotSkill:
+			return XWSkillSlots::Unequip(World, A, C.Slot) ? Ok() : Fail(TEXT("EmptySlot"), TEXT("这个槽没装术式，或是神赐术式不能卸"));
+		case ECommandVerb::FoundCity:
+		{
+			const FPerson* P = World.GetEntities().FindPerson(A);
+			const FCityHandle City = World.FoundCityAt(P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
+			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), TEXT("建不起来"));
+		}
 		default:
 			return Fail(TEXT("NotImplemented"), TEXT("还没接"));
 		}

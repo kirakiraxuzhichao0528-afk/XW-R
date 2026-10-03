@@ -1,0 +1,66 @@
+{
+ "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完攻击次数用完）、空过（不在交战）、处决（没攻击次数）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、当专家（没区域）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（没解开）/ 卸术式（槽不对）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws", "Civic.Mysticism" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲兵", "Civ": 0, "Tile": [ 8, 12 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 9, 12 ], "Divinity": 100, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲信", "Civ": 0, "Tile": [ 11, 5 ], "Faith": 0, "Attr": { "力量": 10, "耐力": 10, "智力": 25, "敏捷": 10 } },
+  { "Id": "甲开", "Civ": 0, "Tile": [ 5, 15 ] },
+  { "Id": "甲近", "Civ": 0, "Tile": [ 6, 6 ] },
+  { "Id": "乙开", "Civ": 1, "Tile": [ 15, 18 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+
+  { "Do": "Cmd", "Who": "甲民", "Verb": "出城" },
+  { "Check": "OnMap", "Who": "甲民", "Is": true },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "出城", "Expect": "NotInCity" },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "进城" },
+  { "Check": "InCity", "Who": "甲民", "City": "甲城", "Is": true },
+
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 9, 12 ] },
+  { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 9, 12 ], "Expect": "NoAttacksLeft" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "空过", "Expect": "NotInBattle" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "处决", "Target": "乙A", "Expect": "NoAttacksLeft" },
+
+  { "Do": "Cmd", "Who": "甲开", "Verb": "建改良", "Id": "Farm", "Expect": "OutsideTerritory" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "地块动作", "Id": "ClearWoods", "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "地块动作", "Id": "Fly", "Expect": "UnknownAction" },
+  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 5, 17 ], "Map": "图1" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "探查藏宝点", "Item": "图1", "Expect": "NotOnSite" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "神迹闯关", "Id": "Landmark.Nothing", "Expect": "NoLandmark" },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "当专家", "City": "甲城", "Tile": [ 6, 5 ], "Expect": "NoDistrict" },
+
+  { "Do": "Cmd", "Who": "甲信", "Verb": "传教", "City": "乙城" },
+  { "Check": "Preaching", "Who": "甲信", "Turns": 0 },
+  { "Do": "Cmd", "Who": "甲信", "Verb": "中止传教" },
+  { "Do": "Cmd", "Who": "甲信", "Verb": "中止传教", "Expect": "NotPreaching" },
+
+  { "Do": "Cmd", "Who": "甲民", "Verb": "晋升", "City": "甲城", "ExpectFail": true },
+  { "Do": "GiveItem", "Civ": 0, "Category": "装备", "Def": "Bow", "Id": "甲弓" },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "穿装备", "Item": "甲弓" },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "脱装备", "Slot": 0 },
+  { "Do": "Cmd", "Who": "甲民", "Verb": "脱装备", "Slot": 7, "Expect": "BadSlot" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "装术式", "Slot": 0, "Id": "Skill.200097", "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "卸术式", "Slot": 9, "Expect": "BadSlot" },
+
+  { "Do": "Cmd", "Who": "甲近", "Verb": "建城", "Expect": "InTerritory" },
+  { "Do": "Place", "Who": "甲近", "Tile": [ 5, 8 ] },
+  { "Do": "Cmd", "Who": "甲近", "Verb": "建城", "Expect": "TooClose" },
+  { "Do": "Cmd", "Who": "乙开", "Verb": "建城", "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "建城" },
+  { "Check": "OnMap", "Who": "甲开", "Is": false },
+  { "Check": "CmdLog", "Who": "甲开", "Verb": "建城", "Code": "Ok", "Role": "个人" },
+  { "Check": "Conservation" }
+ ]
+}
