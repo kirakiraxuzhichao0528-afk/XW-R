@@ -164,20 +164,6 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 	default:                          return ETradeResult::NoCitizenToSend;
 	}
 
-	// ⚠️ 走得到吗 —— 派之前先问一次。
-	//    ⭐ 这个检查是从 M5.2 派工人那里学来的：不问的话，
-	//       商人会一直"在路上"直到超时，白占一个商路名额。
-	{
-		const FPathResult Path = World.PlanPath(Merchant, ToCity->CenterTile,
-			/*bRespectMovementBudget*/ false);
-		if (!Path.bSuccess)
-		{
-			// 他还站在市中心格上 —— 走进城，占格一起清（原先直接入籍，占格表里会留着他）
-			World.EnterCity(Merchant);
-			return ETradeResult::Unreachable;
-		}
-	}
-
 	FTradeRoute Route;
 	Route.Merchant = Merchant;
 	Route.HomeCity = From;
@@ -187,7 +173,23 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 
 	// ⚠️⚠️ **没有任何东西记着这个人被商路占用了** —— 🔗 H-53。
 
+	// 先登记再寻路（外交 w5）：边界规则认「是不是某条商路的商人」来放行，寻路那一刻就得认得出
 	World.TradeRoutes.Add(Route);
+
+	// ⚠️ 走得到吗 —— 派之前先问一次。
+	//    ⭐ 这个检查是从 M5.2 派工人那里学来的：不问的话，
+	//       商人会一直"在路上"直到超时，白占一个商路名额。
+	{
+		const FPathResult Path = World.PlanPath(Merchant, ToCity->CenterTile,
+			/*bRespectMovementBudget*/ false);
+		if (!Path.bSuccess)
+		{
+			World.TradeRoutes.Pop();   // 刚登记的那条撤回
+			// 他还站在市中心格上 —— 走进城，占格一起清（原先直接入籍，占格表里会留着他）
+			World.EnterCity(Merchant);
+			return ETradeResult::Unreachable;
+		}
+	}
 	return ETradeResult::Ok;
 }
 

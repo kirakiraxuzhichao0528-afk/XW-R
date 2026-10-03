@@ -1,0 +1,82 @@
+{
+ "Name": "w5-1 边界与开放边界：和平时领土主人解开拓疆就不让进（Place 被拒），没解开谁都能进；戒备一律不让进；交战能进；传教的人不例外；没文明的人不受限；跑商的商人例外；交战进去的人议和后过一回合被传送出境；开放边界单方向、要双方都解开拓疆、戒备时不生效、存档读回还在、30 回合到期后里面的人被传送出境",
+ "Civs": 3,
+ "Peace": true,
+ "CivSetup": [
+  { "Civ": 0, "Unlock": [ "Civic.EarlyEmpire", "Civic.Mysticism" ] },
+  { "Civ": 1, "Unlock": [ "Civic.EarlyEmpire" ] }
+ ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 20, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "甲行", "Civ": 0, "Tile": [ 16, 10 ] },
+  { "Id": "甲商", "Civ": 0, "Tile": [ 16, 11 ] },
+  { "Id": "甲信", "Civ": 0, "Tile": [ 16, 12 ], "Faith": 0 },
+  { "Id": "甲散", "Civ": 0, "Tile": [ 16, 9 ] },
+  { "Id": "甲商2", "Civ": 0, "Tile": [ 16, 19 ] },
+  { "Id": "乙行", "Civ": 1, "Tile": [ 9, 5 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": false },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 20 ], "Is": true },
+  { "Do": "Place", "Who": "甲行", "Tile": [ 21, 10 ], "Expect": false },
+  { "Check": "MayEnter", "Who": "甲信", "Tile": [ 21, 10 ], "Is": false },
+  { "Do": "Unaffiliate", "Who": "甲散" },
+  { "Check": "MayEnter", "Who": "甲散", "Tile": [ 21, 10 ], "Is": true },
+  { "Do": "Route", "Who": "甲商", "From": "甲城", "To": "乙城" },
+  { "Check": "MayEnter", "Who": "甲商", "Tile": [ 21, 10 ], "Is": true },
+  { "Do": "Place", "Who": "甲商", "Tile": [ 19, 10 ] },
+  { "Check": "Territory", "Who": "甲商", "Civ": 1 },
+
+  { "Do": "Diplo", "A": 0, "B": 2, "State": "戒备" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 20 ], "Is": false },
+  { "Do": "Diplo", "A": 0, "B": 2, "State": "和平" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 20 ], "Is": true },
+
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "交战" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": true },
+  { "Do": "Place", "Who": "甲行", "Tile": [ 21, 10 ] },
+  { "Check": "Territory", "Who": "甲行", "Civ": 1 },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": false },
+  { "Do": "EndTurn" },
+  { "Check": "OnMap", "Who": "甲行", "Is": true },
+  { "Check": "Territory", "Who": "甲行", "NotCiv": 1 },
+
+  { "Do": "Deal", "By": 1, "Target": 0, "Gives": [ { "Kind": "开放边界" } ] },
+  { "Do": "DealAnswer", "By": 0, "Proposer": 1 },
+  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "开放边界", "Count": 1 },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": true },
+  { "Check": "MayEnter", "Who": "甲信", "Tile": [ 21, 10 ], "Is": true },
+  { "Check": "MayEnter", "Who": "乙行", "Tile": [ 6, 5 ], "Is": false },
+  { "Do": "Route", "Who": "甲商2", "From": "甲城", "To": "丙城" },
+  { "Do": "Deal", "By": 0, "Target": 2, "Gives": [ { "Kind": "开放边界" } ], "Expect": "BadItem" },
+
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": false },
+  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "开放边界", "Count": 1 },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": true },
+
+  { "Do": "Place", "Who": "甲行", "Tile": [ 21, 10 ] },
+  { "Do": "SaveLoad" },
+  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "开放边界", "Count": 1 },
+  { "Check": "MayEnter", "Who": "甲行", "Tile": [ 21, 10 ], "Is": true },
+  { "Do": "EndTurn", "Times": 29 },
+  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "开放边界", "Count": 1 },
+  { "Do": "EndTurn" },
+  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "开放边界", "Count": 0 },
+  { "Check": "Territory", "Who": "甲行", "NotCiv": 1 },
+  { "Check": "Conservation" }
+ ]
+}

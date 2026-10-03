@@ -1168,6 +1168,7 @@ namespace
 		FString Key = Text, Value;
 		Text.Split(TEXT("="), &Key, &Value);
 		if (Key == TEXT("承诺不传教")) { Out.Kind = (uint8)EDealItemKind::NoPreachPromise; return true; }
+		if (Key == TEXT("开放边界")) { Out.Kind = (uint8)EDealItemKind::OpenBorders; return true; }
 		if (Key == TEXT("金币") || Key == TEXT("每回合金币"))
 		{
 			Out.Kind = (uint8)(Key == TEXT("金币") ? EDealItemKind::Gold : EDealItemKind::GoldPerTurn);
@@ -1224,7 +1225,7 @@ namespace
 		if (Args.Num() < 3)
 		{
 			XW_DEV_LOG(TEXT("用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>"));
-			XW_DEV_LOG(TEXT("  项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号，XW.Vault 看）· 图纸=Skill.200097 · 城=<城序号>[:留的人,…] · 承诺不传教"));
+			XW_DEV_LOG(TEXT("  项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号，XW.Vault 看）· 图纸=Skill.200097 · 城=<城序号>[:留的人,…] · 承诺不传教 · 开放边界"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();

@@ -840,6 +840,7 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 		[this, PersonHandle, bAvoidBlocked, GoalTile](int32 TileIndex)
 		{
 			if (TileIndex != GoalTile && IsCityCenter(TileIndex)) { return true; }
+			if (!XWDiplomacy::MayEnterTerritory(*this, PersonHandle, TileIndex)) { return true; }   // 边界不让进（外交 w5），寻路一律绕开
 			return bAvoidBlocked && !CanStandAt(PersonHandle, TileIndex);
 		});
 
@@ -1328,6 +1329,9 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 
 	// ⭐ 已经站在那儿了 —— ⚠️ 别把"原地不动"判成越界
 	if (Person->IsOnMap() && Person->TileIndex == TileIndex) { return true; }
+
+	// 边界不让进（外交 w5）：站在里面的由每回合结算传送出境
+	if (!XWDiplomacy::MayEnterTerritory(*this, PersonHandle, TileIndex)) { return false; }
 
 	// ⭐⭐ **守军编队与 1UPT 无关**（M7.4-R，2026-09-08 用户定）——
 	//    ⚠️ 「每个编队三个人，但编队没有上限，可以把所有人都上上去」。

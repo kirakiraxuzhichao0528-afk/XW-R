@@ -11,6 +11,7 @@
 #include "World/CityDefense.h"
 #include "World/Items.h"
 #include "World/ResourceTypes.h"
+#include "Movement/MovementRules.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
@@ -98,6 +99,7 @@ const TCHAR* GetDealItemKindName(EDealItemKind Kind)
 	case EDealItemKind::Blueprint:       return TEXT("图纸");
 	case EDealItemKind::City:            return TEXT("城市");
 	case EDealItemKind::NoPreachPromise: return TEXT("承诺不传教");
+	case EDealItemKind::OpenBorders:     return TEXT("开放边界");
 	default:                             return TEXT("?");
 	}
 }
@@ -561,6 +563,30 @@ void TickDiplomacy(FXWWorld& World)
 		}
 	}
 
+	// ③b 边界（w5）：站在不让进的领土里的外国人，传送到最近的境外空格（协议到期、转戒备、对方刚解开拓疆、城易手都走这一条）
+	{
+		TArray<FPersonHandle> People;
+		Entities.GetAllPeople(People);   // 槽位序 —— 确定性
+		TArray<int32> Disk;
+		for (FPersonHandle PersonHandle : People)
+		{
+			const FPerson* Person = Entities.FindPerson(PersonHandle);
+			if (!Person || !Person->IsOnMap() || MayEnterTerritory(World, PersonHandle, Person->TileIndex)) { continue; }
+			const int32 From = Person->TileIndex;
+			Disk.Reset();
+			World.GetGrid().GetSpiral(From, 10, Disk);
+			const FMovementCostParams Move = World.GetMovementParamsFor(PersonHandle);
+			bool bMoved = false;
+			for (int32 T : Disk)   // 由近到远
+			{
+				if (T == From || World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(PersonHandle, T)) { continue; }
+				bMoved = World.PlacePersonAt(PersonHandle, T);
+				if (bMoved) { break; }
+			}
+			UE_LOG(LogTemp, Log, TEXT("[XW] 边界：「%s」站在不让进的领土里，%s"), *Person->Name, bMoved ? TEXT("传送到境外") : TEXT("10 格内找不到境外空格，留在原地"));
+		}
+	}
+
 	// ④ 关系值记账：和平 / 戒备时回落，交战时不动；几项都接近 0 就清掉（w3）
 	for (FCivilizationHandle H : Civs)
 	{
@@ -693,6 +719,33 @@ void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizati
 }
 
 
+// --- 边界（w5）-----------------------------------------------------------------
+
+bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 Tile)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person || !Person->Civilization.IsSet() || Person->bRogue || Person->IsMonster()) { return true; }
+	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
+	if (!City || !City->Civilization.IsSet() || City->Civilization == Person->Civilization) { return true; }
+	const FCivilizationHandle Owner = City->Civilization;
+
+	switch (GetState(World.GetEntities(), Person->Civilization, Owner))
+	{
+	case EDiplomaticState::War:     return true;
+	case EDiplomaticState::Guarded: return false;
+	default:                        break;
+	}
+	// 跑商的商人例外（派商人时先登记商路再寻路，所以寻路那一刻就认得出）
+	for (const FTradeRoute& Route : World.TradeRoutes) { if (Route.Merchant == PersonHandle) { return true; } }
+
+	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Owner);
+	if (!OwnerCiv || !OwnerCiv->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return true; }   // 没解开拓疆：对所有人敞开
+	return OwnerCiv->Agreements.ContainsByPredicate([Person](const FDealAgreement& Ag)
+	{
+		return Ag.Receiver == Person->Civilization && Ag.Kind == (uint8)EDealItemKind::OpenBorders;
+	});
+}
+
 // --- 交易（w4）-----------------------------------------------------------------
 
 bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B)
@@ -742,6 +795,7 @@ namespace
 		TSet<FCityHandle> SeenCities;
 		TSet<FName> SeenBlueprints;
 		bool bPromise = false;
+		bool bOpenBorders = false;
 		for (const FDealItem& D : Items)
 		{
 			switch ((EDealItemKind)D.Kind)
@@ -781,6 +835,10 @@ namespace
 			case EDealItemKind::NoPreachPromise:
 				if (bPromise) { return EDealResult::BadItem; }
 				bPromise = true;
+				break;
+			case EDealItemKind::OpenBorders:   // 双方都要解开「拓疆」（照文明6）
+				if (bOpenBorders || !G->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire"))) || !R->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return EDealResult::BadItem; }
+				bOpenBorders = true;
 				break;
 			default:
 				return EDealResult::BadItem;
@@ -860,7 +918,12 @@ namespace
 				break;
 			case EDealItemKind::GoldPerTurn:
 			case EDealItemKind::NoPreachPromise:
+			case EDealItemKind::OpenBorders:
 			{
+				if ((EDealItemKind)D.Kind == EDealItemKind::OpenBorders)   // 续签：旧的那条换掉
+				{
+					G->Agreements.RemoveAll([Receiver](const FDealAgreement& Old) { return Old.Receiver == Receiver && Old.Kind == (uint8)EDealItemKind::OpenBorders; });
+				}
 				FDealAgreement Ag;
 				Ag.Receiver = Receiver;
 				Ag.Kind = D.Kind;

@@ -40,6 +40,10 @@ struct FPerson;
  *   同意时再查一遍，少一样整份作废。一次性项当场转；每回合金币、承诺不对我传教记成 30 回合协议，开战作废、违约扣关系值。
  *   城市：首都不能交；写明留下的人，其余当场迁到给出方最近的城；不算打下来的城。
  *   索要：索要方对对方关系值 ≤ −30，清单里只有「我要」。
+ *
+ * 边界（w5）：别国领土让不让进看 `MayEnterTerritory`——交战能进；戒备不能进；和平时领土主人没解开「拓疆」能进，
+ *   解开了就要主人给我开过「开放边界」（交易项，单方向，30 回合，双方都要解开拓疆）。跑商的商人例外；
+ *   没文明的人、失控者、怪物不受限；传教的人不例外。每回合结算把站在不让进的领土里的外国人传送到最近的境外空格。
  */
 enum class EDiplomaticState : uint8
 {
@@ -102,6 +106,7 @@ enum class EDealItemKind : uint8
 	Blueprint,        // 术式图纸（Id = 术式 Id；抄一份，自己的还在）
 	City,             // 城市（首都不能交；Stay = 跟着城走的人）
 	NoPreachPromise,  // 承诺不对我传教（30 回合协议）
+	OpenBorders,      // 开放边界（30 回合协议，单方向：给出方对收方开放；双方都要解开拓疆；w5）
 
 	Num
 };
@@ -264,6 +269,12 @@ namespace XWDiplomacy
 	 * 自己对自己 = L5。
 	 */
 	XWCORE_API EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target);
+
+	/**
+	 * 这个人能不能进这一格（w5 边界）——只管领土，不管地形、占格。寻路的挡格判断和 `CanStandAt` 都调它。
+	 * 没归属的格、本国领土、无主 / 无信仰之城的领土都能进；没文明的人、失控者、怪物、正在跑商的商人不受限。
+	 */
+	XWCORE_API bool MayEnterTerritory(const FXWWorld& World, FPersonHandle Person, int32 Tile);
 
 	/** 两国之间有没有商路（谁往谁都算；w4 交易门槛） */
 	XWCORE_API bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);

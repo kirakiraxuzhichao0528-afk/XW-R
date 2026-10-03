@@ -752,6 +752,25 @@ namespace XWScenario
 			const FString Got = GetIntelLayerName(XWDiplomacy::GetIntelLevel(Run.World, Run.CivList[Viewer], Run.CivList[Target]));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("情报层想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
+		else if (Check == TEXT("MayEnter"))
+		{
+			// 边界让不让进（外交 w5）：Who、Tile、Is
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const bool bGot = XWDiplomacy::MayEnterTerritory(Run.World, Run.Get(Who), TileAt(Run, S, TEXT("Tile")));
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 进那一格想要%s，实际%s"), *Who, bWant ? TEXT("能进") : TEXT("不能进"), bGot ? TEXT("能进") : TEXT("不能进"))); }
+		}
+		else if (Check == TEXT("Territory"))
+		{
+			// 这个人脚下是哪个文明的领土（外交 w5）：Who；Civ（-1 = 不归任何文明）或 NotCiv
+			const FPerson* P = Run.Person(Who);
+			if (!P || !P->IsOnMap()) { Run.Fail(Index, Who + TEXT(" 不在地图上")); return true; }
+			const FCity* City = Run.World.GetCities().Find(Run.World.GetCities().GetTileOwner(P->TileIndex));
+			const int32 Got = City && City->Civilization.IsSet() ? Run.CivList.IndexOfByKey(City->Civilization) : -1;
+			int32 Want = 0;
+			if (S.TryGetNumberField(TEXT("Civ"), Want) && Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 脚下想要是文明 %d 的领土，实际 %d"), *Who, Want, Got)); }
+			if (S.TryGetNumberField(TEXT("NotCiv"), Want) && Got == Want) { Run.Fail(Index, FString::Printf(TEXT("%s 脚下不该是文明 %d 的领土"), *Who, Want)); }
+		}
 		else if (Check == TEXT("Agreements"))
 		{
 			// 30 回合协议条数（外交 w4）：Giver、Receiver、Count；可写 Kind（每回合金币 / 承诺不传教）
