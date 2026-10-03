@@ -13,6 +13,9 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/PolicySystem.h"
+#include "World/Creeds.h"
+#include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
 #include "World/CityBorders.h"
@@ -241,6 +244,45 @@ namespace
 	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
+	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("TreeLocked") };
+	const TCHAR* const ResearchTexts[] = { TEXT("可以"), TEXT("没有这个节点"), TEXT("已经研究过"), TEXT("前置还没研究"), TEXT("这棵树还没开放") };
+	const TCHAR* const PolicyCodes[] = { TEXT("Ok"), TEXT("UnknownGovernment"), TEXT("UnknownCard"), TEXT("GovernmentLocked"), TEXT("CardLocked"), TEXT("NoSuchSlot"), TEXT("SlotTypeMismatch"), TEXT("AlreadySlotted"), TEXT("NotEnoughCurrency") };
+	const TCHAR* const CreedCodes[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
+
+	FCommandResult FromResearch(EResearchResult R)
+	{
+		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "名字表要跟枚举一起改");
+		return FromEnum(R, ResearchCodes, ResearchTexts[(int32)R]);
+	}
+	FCommandResult FromPolicy(EPolicyChangeResult R) { return FromEnum(R, PolicyCodes, GetPolicyChangeResultName(R)); }
+	FCommandResult FromCreed(ECreedResult R) { return FromEnum(R, CreedCodes, GetCreedResultName(R)); }
+	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), R == EDiploOrderResult::Ok ? TEXT("可以") : TEXT("外交指令下不了（见规格 13）")); }
+	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), R == EDealResult::Ok ? TEXT("可以") : TEXT("交易下不了（见规格 13）")); }
+
+	/** 外交动词 → 王的外交指令 */
+	bool ToDiploOrder(ECommandVerb Verb, EDiploOrder& Out)
+	{
+		switch (Verb)
+		{
+		case ECommandVerb::Guard:          Out = EDiploOrder::Guard;          return true;
+		case ECommandVerb::LiftGuard:      Out = EDiploOrder::LiftGuard;      return true;
+		case ECommandVerb::FormalWar:      Out = EDiploOrder::FormalWar;      return true;
+		case ECommandVerb::SurpriseWar:    Out = EDiploOrder::SurpriseWar;    return true;
+		case ECommandVerb::HolyWar:        Out = EDiploOrder::HolyWar;        return true;
+		case ECommandVerb::ProposePeace:   Out = EDiploOrder::ProposePeace;   return true;
+		case ECommandVerb::AcceptPeace:    Out = EDiploOrder::AcceptPeace;    return true;
+		case ECommandVerb::RejectPeace:    Out = EDiploOrder::RejectPeace;    return true;
+		case ECommandVerb::SendDelegation: Out = EDiploOrder::SendDelegation; return true;
+		default:                           return false;
+		}
+	}
+
+	FCivilizationHandle CivOf(const FXWWorld& World, const FXWCommand& C)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
+		return P ? P->Civilization : FCivilizationHandle();
+	}
+
 	FCommandResult FromBuyTile(XWBorders::EPurchaseResult R)
 	{
 		// 这个枚举没有 Num，名字表单独数
@@ -499,7 +541,44 @@ namespace
 			return (City && City->UnrestGod.IsSet()) ? Ok() : FromUnrest(EUnrestOrderResult::NotInUnrest);
 		}
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::CanEstablish(C.City, C.TargetCity, World));
-		default:                       return Fail(TEXT("NotImplemented"), FString::Printf(TEXT("「%s」还没接进指令层"), GetCommandVerbName(C.Verb)));
+
+		// --- 文明（王已在 CheckPermission 查过）---
+		case ECommandVerb::SetResearch:
+		{
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));
+		}
+		case ECommandVerb::SlotPolicy:
+		{
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			return FromPolicy(XWPolicy::CanSlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
+		}
+		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::CanChoose(World, CivOf(World, C), C.Id));
+		case ECommandVerb::PrioritizeBlueprint:
+		{
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			const FSkillBlueprint* B = Civ->SkillBlueprints.FindByPredicate([&C](const FSkillBlueprint& X) { return X.Skill == C.Id; });
+			if (!B) { return Fail(TEXT("NoBlueprint"), TEXT("本文明没有这张图纸")); }
+			return B->bUnlocked ? Fail(TEXT("AlreadyUnlocked"), TEXT("这张图纸已经解开了")) : Ok();
+		}
+		case ECommandVerb::ProposeDeal:
+		{
+			const FCivilizationHandle Civ = CivOf(World, C);
+			if (!World.GetEntities().FindCivilization(C.TargetCiv) || C.TargetCiv == Civ) { return FromDeal(EDealResult::BadCivilization); }
+			if (!XWDiplomacy::HasTradeRouteBetween(World, Civ, C.TargetCiv)) { return FromDeal(EDealResult::NoTradeRoute); }
+			return (C.Gives.Num() + C.Wants.Num() > 0) ? Ok() : FromDeal(EDealResult::Empty);
+		}
+		case ECommandVerb::AnswerDeal:
+		{
+			const FCivilization* Proposer = World.GetEntities().FindCivilization(C.TargetCiv);
+			return (Proposer && Proposer->DealOffers.Contains(CivOf(World, C))) ? Ok() : FromDeal(EDealResult::NoOffer);
+		}
+		default:
+		{
+			EDiploOrder Order;
+			if (ToDiploOrder(C.Verb, Order)) { return FromDiplo(XWDiplomacy::CanIssue(World, CivOf(World, C), C.TargetCiv, Order)); }
+			return Fail(TEXT("NotImplemented"), FString::Printf(TEXT("「%s」还没接进指令层"), GetCommandVerbName(C.Verb)));
+		}
 		}
 	}
 
@@ -586,8 +665,26 @@ namespace
 		case ECommandVerb::Purge:          return FromUnrest(XWMissionary::Purge(World, C.City));
 		case ECommandVerb::Migrate:        return FromUnrest(XWMissionary::Migrate(World, C.City));
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, C.bFlag, World));
+
+		// --- 文明 ---
+		case ECommandVerb::SetResearch:
+			return FromResearch(XWProgress::SetResearch(C.Id, World.GetEntities().FindCivilization(CivOf(World, C))->Progress, World.GetTrees()));
+		case ECommandVerb::SlotPolicy:
+		{
+			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			return FromPolicy(XWPolicy::SlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
+		}
+		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::Choose(World, CivOf(World, C), C.Id));
+		case ECommandVerb::PrioritizeBlueprint:
+			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), TEXT("本文明没有这张图纸"));
+		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
+		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		default:
+		{
+			EDiploOrder Order;
+			if (ToDiploOrder(C.Verb, Order)) { return FromDiplo(XWDiplomacy::Issue(World, CivOf(World, C), C.TargetCiv, Order)); }
 			return Fail(TEXT("NotImplemented"), TEXT("还没接"));
+		}
 		}
 	}
 

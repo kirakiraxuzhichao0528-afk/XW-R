@@ -549,6 +549,24 @@ namespace XWScenario
 			S.TryGetBoolField(TEXT("Flag"), C.bFlag);
 			auto FindItem = [&Run](const FString& Name) { const FItemHandle* H = Run.Items.Find(Name); if (!H) { H = Run.Maps.Find(Name); } return H ? *H : FItemHandle(); };
 			if (S.TryGetStringField(TEXT("Item"), Text)) { C.Item = FindItem(Text); }
+			for (int32 Side = 0; Side < 2; ++Side)   // 交易清单（只支持不用句柄的项：金币、每回合金币、资源、图纸、承诺、开放边界）
+			{
+				if (!S.TryGetArrayField(Side == 0 ? TEXT("Gives") : TEXT("Wants"), List)) { continue; }
+				for (const TSharedPtr<FJsonValue>& V : *List)
+				{
+					const FJsonObject& O = *V->AsObject();
+					FDealItem D;
+					EDealItemKind Kind = EDealItemKind::Num;
+					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindName, Kind)) { Run.Fail(Index, TEXT("Cmd 交易项的 Kind 写错了")); return true; }
+					D.Kind = (uint8)Kind;
+					double DealAmount = 0.0;
+					O.TryGetNumberField(TEXT("Amount"), DealAmount);
+					D.Amount = (float)DealAmount;
+					FString IdText;
+					if (O.TryGetStringField(TEXT("Id"), IdText)) { D.Id = FName(*IdText); }
+					(Side == 0 ? C.Gives : C.Wants).Add(MoveTemp(D));
+				}
+			}
 			if (S.TryGetArrayField(TEXT("Items"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { C.Items.Add(FindItem(V->AsString())); } }
 
 			const FString Json = XWCommand::ToJson(Run.World, C);
@@ -721,13 +739,14 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("GiveBlueprint"))
 		{
-			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097"}
+			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097","Unlocked":false（不写 = 已解开）}
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!Civ) { Run.Fail(Index, TEXT("GiveBlueprint 的文明写错了")); return true; }
 			FSkillBlueprint B;
 			B.Skill = FName(*S.GetStringField(TEXT("Skill")));
 			B.bUnlocked = true;
+			S.TryGetBoolField(TEXT("Unlocked"), B.bUnlocked);
 			Civ->SkillBlueprints.Add(B);
 		}
 		else if (Do == TEXT("SetStock"))
