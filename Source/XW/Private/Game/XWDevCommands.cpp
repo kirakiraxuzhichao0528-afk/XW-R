@@ -1148,7 +1148,8 @@ namespace
 				}
 				const FCivilization* Civ = World.GetEntities().FindCivilization(C.Key);
 				const bool bDelegation = Civ && Civ->DelegationsSent.Contains(O.Key);
-				XW_DEV_LOG(TEXT("  「%s」→「%s」%+.1f（%s）%s%s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items, bDelegation ? TEXT("｜已派代表团") : TEXT(""));
+				XW_DEV_LOG(TEXT("  「%s」→「%s」%+.1f（%s）%s%s｜情报 %s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items,
+					bDelegation ? TEXT("｜已派代表团") : TEXT(""), GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, C.Key, O.Key)));
 			}
 		}
 	}

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/CivilizationTypes.h"
+#include "Vision/VisionTypes.h"
 
 class FXWWorld;
 class FEntityRegistry;
@@ -203,6 +204,13 @@ namespace XWDiplomacy
 
 	/** 关系值的档位名：友好 / 中立 / 敌视 */
 	XWCORE_API const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion);
+
+	/**
+	 * Viewer 对 Target 的**实际情报层**（w3）——全工程只认这一个入口。
+	 * = max(认知里的额外授予, 外交算出来的)。外交：L1 地理起步，探到过对方首都 +1、派了代表团 +1、有商路通往对方的城 +1，最高到 L3 内政。
+	 * 自己对自己 = L5。
+	 */
+	XWCORE_API EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target);
 
 	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
 	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);

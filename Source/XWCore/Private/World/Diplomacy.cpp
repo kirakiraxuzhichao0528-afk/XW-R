@@ -576,6 +576,31 @@ const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion)
 	return TEXT("中立");
 }
 
+EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target)
+{
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* Civ = Entities.FindCivilization(Viewer);
+	if (!Civ || !Entities.FindCivilization(Target)) { return EIntelLayer::Geography; }
+	if (Viewer == Target) { return EIntelLayer::Omen; }
+
+	// 外交算出来的：每个来源 +1 层，最高 L3 内政（L4、L5 留给犹格和间谍，用户 2026-10-03 定甲）
+	int32 Sources = 0;
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewer);
+	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
+	if (Knowledge && Capital && Capital->Civilization == Target && Knowledge->IsExplored(Capital->CenterTile)) { ++Sources; }
+	if (Civ->DelegationsSent.Contains(Target)) { ++Sources; }
+	for (const FTradeRoute& Route : World.TradeRoutes)
+	{
+		const FCity* Home = World.GetCities().Find(Route.HomeCity);
+		const FCity* Dest = World.GetCities().Find(Route.TargetCity);
+		if (Home && Dest && Home->Civilization == Viewer && Dest->Civilization == Target) { ++Sources; break; }
+	}
+	const int32 Diplomatic = FMath::Min((int32)EIntelLayer::Geography + Sources, (int32)EIntelLayer::Domestic);
+
+	const int32 Granted = Knowledge ? (int32)Knowledge->GetIntelGrant(Target) : (int32)EIntelLayer::Geography;
+	return (EIntelLayer)FMath::Max(Diplomatic, Granted);
+}
+
 void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser)
 {
 	AddMemory(World, Loser, Conqueror, EOpinionSource::TookOurCities, World.DiplomacyParams.OpinionCityTaken);

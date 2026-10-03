@@ -545,6 +545,18 @@ namespace XWScenario
 			if (!Civ || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return true; }
 			Civ->FaithFriction.Add(Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
 		}
+		else if (Do == TEXT("IntelGrant"))
+		{
+			// 直接给情报层的额外授予（外交 w3）：{"Do":"IntelGrant","Viewer":0,"Target":1,"Layer":"L4 心智"}
+			const int32 Viewer = (int32)S.GetNumberField(TEXT("Viewer")), Target = (int32)S.GetNumberField(TEXT("Target"));
+			EIntelLayer Layer = EIntelLayer::Num;
+			FCivilizationKnowledge* Knowledge = Run.CivList.IsValidIndex(Viewer) ? Run.World.GetKnowledgeSystemMutable().Find(Run.CivList[Viewer]) : nullptr;
+			if (!Knowledge || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Layer")), &GetIntelLayerName, Layer))
+			{
+				Run.Fail(Index, TEXT("IntelGrant 的文明序号或层名写错了")); return true;
+			}
+			Knowledge->SetIntelGrant(Run.CivList[Target], Layer);
+		}
 		else if (Do == TEXT("Route"))
 		{
 			// 直接加一条商路（外交 w3）：{"Do":"Route","Who":"商人","From":"乙城","To":"甲城"}
@@ -630,6 +642,15 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("关系档想要「%s」，实际「%s」"), *Level, XWDiplomacy::GetOpinionLevelName(Run.World, B.Total)));
 			}
+		}
+		else if (Check == TEXT("Intel"))
+		{
+			// 实际情报层（外交 w3）：Viewer、Target、Layer（层名，如「L3 内政」）
+			const int32 Viewer = (int32)S.GetNumberField(TEXT("Viewer")), Target = (int32)S.GetNumberField(TEXT("Target"));
+			if (!Run.CivList.IsValidIndex(Viewer) || !Run.CivList.IsValidIndex(Target)) { Run.Fail(Index, TEXT("Intel 的文明序号写错了")); return true; }
+			const FString Want = S.GetStringField(TEXT("Layer"));
+			const FString Got = GetIntelLayerName(XWDiplomacy::GetIntelLevel(Run.World, Run.CivList[Viewer], Run.CivList[Target]));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("情报层想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("Delegation"))
 		{

@@ -38,7 +38,7 @@ void FCivilizationKnowledge::Initialize(int32 Width, int32 Height)
 	LastKnownOccupants.Reset();
 	LastKnownOccupants.SetNum(TileCount);
 
-	IntelLevels.Reset();
+	IntelGrants.Reset();
 }
 
 int32 FCivilizationKnowledge::GetExploredCount() const
@@ -91,19 +91,19 @@ const FLastKnownOccupant& FCivilizationKnowledge::GetLastKnownOccupant(int32 Til
 	return LastKnownOccupants.IsValidIndex(TileIndex) ? LastKnownOccupants[TileIndex] : Empty;
 }
 
-EIntelLayer FCivilizationKnowledge::GetIntelLevel(FCivilizationHandle Target) const
+EIntelLayer FCivilizationKnowledge::GetIntelGrant(FCivilizationHandle Target) const
 {
-	if (const EIntelLayer* Level = IntelLevels.Find(Target))
+	if (const EIntelLayer* Level = IntelGrants.Find(Target))
 	{
 		return *Level;
 	}
-	// 默认只有地理层 —— 看得见地，但不知道对方的任何内情
+	// 没有额外授予 = 地理层（实际情报层还要和外交算出来的取大，见 XWDiplomacy::GetIntelLevel）
 	return EIntelLayer::Geography;
 }
 
-void FCivilizationKnowledge::SetIntelLevel(FCivilizationHandle Target, EIntelLayer Level)
+void FCivilizationKnowledge::SetIntelGrant(FCivilizationHandle Target, EIntelLayer Level)
 {
-	IntelLevels.Add(Target, Level);
+	IntelGrants.Add(Target, Level);
 }
 
 void FCivilizationKnowledge::RefreshFromVisibility(const TSet<int32>& VisibleTiles,
@@ -198,7 +198,7 @@ FArchive& operator<<(FArchive& Ar, FCivilizationKnowledge& Knowledge)
 	}
 
 	Ar << Knowledge.LastKnownOccupants;
-	XWArchive::SerializeSorted(Ar, Knowledge.IntelLevels);
+	XWArchive::SerializeSorted(Ar, Knowledge.IntelGrants);
 
 	return Ar;
 }

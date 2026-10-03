@@ -92,12 +92,12 @@ public:
 	// --- 情报层级 -----------------------------------------------------
 
 	/**
-	 * 对某个文明的情报层级。
-	 * ⏳ M1 只让 L1/L2 生效，L3~L5 的解锁条件（使徒、密探、代行者能力）
-	 *    要等对应系统建好。这里先把状态存下来。
+	 * 对某个文明的情报层「额外授予」：间谍、犹格的权柄这类直接给某一层的来源（现在还没有来源在写）。
+	 * ⚠️ 这只是一部分。**实际情报层只认 `XWDiplomacy::GetIntelLevel`**（= max(额外授予, 外交算出来的)），
+	 *    别处一律不要直接读这里（外交 w3，用户 2026-10-03 定「只留一份说法」）。
 	 */
-	EIntelLayer GetIntelLevel(FCivilizationHandle Target) const;
-	void SetIntelLevel(FCivilizationHandle Target, EIntelLayer Level);
+	EIntelLayer GetIntelGrant(FCivilizationHandle Target) const;
+	void SetIntelGrant(FCivilizationHandle Target, EIntelLayer Level);
 
 	// --- 更新 ---------------------------------------------------------
 
@@ -123,7 +123,7 @@ private:
 	TArray<ETileVisibility> Visibility;
 	TArray<FLastKnownOccupant> LastKnownOccupants;
 
-	TMap<FCivilizationHandle, EIntelLayer> IntelLevels;
+	TMap<FCivilizationHandle, EIntelLayer> IntelGrants;
 };
 
 
