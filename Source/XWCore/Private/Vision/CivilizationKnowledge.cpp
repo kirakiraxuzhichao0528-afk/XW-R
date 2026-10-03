@@ -3,6 +3,7 @@
 #include "Vision/CivilizationKnowledge.h"
 #include "Core/XWArchive.h"
 
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
 #include "Movement/MapOccupancy.h"
@@ -234,7 +235,8 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 	const FWorldMap& Truth,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
-	TSet<int32>& OutVisibleTiles)
+	TSet<int32>& OutVisibleTiles,
+	const FCityRegistry* Cities)
 {
 	OutVisibleTiles.Reset();
 
@@ -246,8 +248,24 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 
 	TArray<int32> Spiral;
 
-	// 视野源是这个文明**在地图上**的人。
-	// 在城里工作的人不提供野外视野 —— 等 M2 有了城市，城市本身会是视野源。
+	// 站在某一格上能看多远：站得高看得远
+	auto SeeFrom = [&](int32 Tile)
+	{
+		int32 Radius = Params.BaseSightRadius;
+		switch (Truth.GetTile(Tile).Elevation)
+		{
+		case EElevationType::Hills:     Radius += Params.HillsSightBonus;    break;
+		case EElevationType::Mountains: Radius += Params.MountainSightBonus; break;
+		default: break;
+		}
+		Grid.GetSpiral(Tile, FMath::Max(0, Radius), Spiral);
+		for (int32 TileIndex : Spiral)
+		{
+			OutVisibleTiles.Add(TileIndex);
+		}
+	};
+
+	// 视野源一：这个文明**在地图上**的人（在城里的人不提供野外视野，城另算）
 	for (FPersonHandle Handle : Civ->People)
 	{
 		const FPerson* Person = Registry.FindPerson(Handle);
@@ -255,20 +273,26 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 		{
 			continue;
 		}
+		SeeFrom(Person->TileIndex);
+	}
 
-		// 站得高看得远
-		int32 Radius = Params.BaseSightRadius;
-		switch (Truth.GetTile(Person->TileIndex).Elevation)
+	// 视野源二：这个文明的城（H-157，2026-10-04 用户定丙）——城中心按站在那格的人算，本城的领土全部可见
+	if (Cities)
+	{
+		TArray<FCityHandle> Own;
+		Cities->GetCitiesOf(Civilization, Own);
+		for (FCityHandle CityHandle : Own)
 		{
-		case EElevationType::Hills:     Radius += Params.HillsSightBonus;    break;
-		case EElevationType::Mountains: Radius += Params.MountainSightBonus; break;
-		default: break;
-		}
-
-		Grid.GetSpiral(Person->TileIndex, FMath::Max(0, Radius), Spiral);
-		for (int32 TileIndex : Spiral)
-		{
-			OutVisibleTiles.Add(TileIndex);
+			const FCity* City = Cities->Find(CityHandle);
+			if (!City || !Grid.IsValidIndex(City->CenterTile))
+			{
+				continue;
+			}
+			SeeFrom(City->CenterTile);
+			for (int32 TileIndex : City->OwnedTiles)
+			{
+				OutVisibleTiles.Add(TileIndex);
+			}
 		}
 	}
 }
@@ -279,7 +303,8 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	const FMapOccupancy& Occupancy,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
-	int32 CurrentTurn)
+	int32 CurrentTurn,
+	const FCityRegistry* Cities)
 {
 	FCivilizationKnowledge* Entry = Knowledge.Find(Civilization);
 	if (!Entry)
@@ -288,7 +313,7 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	}
 
 	TSet<int32> VisibleTiles;
-	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles);
+	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities);
 
 	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
 }
@@ -298,7 +323,8 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 	const FMapOccupancy& Occupancy,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
-	int32 CurrentTurn)
+	int32 CurrentTurn,
+	const FCityRegistry* Cities)
 {
 	// 顺序确定：按注册表的槽位顺序遍历，不按 TMap 的哈希顺序 ——
 	// 后者在不同运行间可能不同，会破坏模拟的可复现性。
@@ -307,6 +333,6 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 
 	for (FCivilizationHandle Handle : Civilizations)
 	{
-		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn);
+		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities);
 	}
 }

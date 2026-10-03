@@ -1598,19 +1598,19 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const
 {
 	FKnowledgeSystem::ComputeVisibleTiles(
-		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles);
+		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities);
 }
 
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 {
 	Knowledge.RefreshCivilization(Civ, Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn());
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities);
 }
 
 void FXWWorld::RefreshAllKnowledge()
 {
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn());
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities);
 }
 
 // ---------------------------------------------------------------------------
