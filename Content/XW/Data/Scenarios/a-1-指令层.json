@@ -1,0 +1,51 @@
+{
+ "Name": "a-1 指令层（a1 底座）：个人的指令只有本人能下；只检查不动人、不记日志；移动成功 / 原地 / 走不到 / 在城里；城的指令归城主、城主空缺王代下、别人和别国的王都不行；文明的指令归王、王空缺下不了；还没接的动词报 NotImplemented；每条都记日志（下令的人、来源、身份、结果），指令 JSON 来回一致",
+ "Civs": 2,
+ "Peace": true,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 12 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Id": "甲B", "Civ": 0, "Tile": [ 12, 10 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "甲二城", "Who": "" },
+  { "Check": "CmdLog", "Count": 0 },
+
+  { "Do": "Cmd", "Who": "甲A", "Verb": "移动", "Actor": "甲B", "Tile": [ 13, 10 ], "Expect": "NotYours" },
+  { "Check": "CmdLog", "Count": 1, "Who": "甲A", "Verb": "移动", "Code": "NotYours", "Source": "场景", "Role": "个人" },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "移动", "Tile": [ 11, 10 ], "DryRun": true },
+  { "Check": "Near", "Who": "甲A", "Of": [ 10, 10 ], "Distance": 0 },
+  { "Check": "CmdLog", "Count": 1 },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "移动", "Tile": [ 11, 10 ] },
+  { "Check": "Near", "Who": "甲A", "Of": [ 11, 10 ], "Distance": 0 },
+  { "Check": "CmdLog", "Count": 2, "Verb": "移动", "Code": "Ok" },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "移动", "Tile": [ 11, 10 ], "Expect": "SameTile" },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "移动", "Tile": [ 35, 20 ], "Expect": "Unreachable" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "移动", "Tile": [ 6, 6 ], "Expect": "NotOnMap" },
+
+  { "Do": "Cmd", "Who": "甲A", "Verb": "买地", "City": "甲城", "Tile": [ 7, 5 ], "Expect": "NotYours" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "买地", "City": "甲城", "Tile": [ 7, 5 ], "Expect": "NotImplemented" },
+  { "Check": "CmdLog", "Role": "城", "Code": "NotImplemented" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "买地", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotImplemented" },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "买地", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
+  { "Do": "Cmd", "Who": "乙王", "Verb": "买地", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
+
+  { "Do": "Cmd", "Who": "甲A", "Verb": "选研究", "Id": "Tech.Pottery", "Expect": "NotYours" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Pottery", "Expect": "NotImplemented" },
+  { "Check": "CmdLog", "Role": "文明" },
+  { "Do": "Governor", "City": "甲城", "Who": "" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Pottery", "Expect": "NoKing" },
+  { "Check": "CmdLog", "Count": 13, "Who": "甲王", "Code": "NoKing" },
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Check": "Conservation" }
+ ]
+}

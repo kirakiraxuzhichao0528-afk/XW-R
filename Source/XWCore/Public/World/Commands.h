@@ -1,0 +1,177 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Entity/CivilizationTypes.h"
+
+class FXWWorld;
+
+/**
+ * 指令层（AI 第 a 步，2026-10-03，计划 `docs/基地/3-计划/AI.md`，规格 `14-AI与指令`）。
+ *
+ * 玩家、大模型、规则兜底都从这里下令：`XWCommand::Check` 只查不做，`XWCommand::Issue` 查过就执行并记进指令日志。
+ * 权限：个人的指令只有本人能下；城的指令归城主，城主空缺时王代下；文明的指令归王，王空缺时这回合下不了。
+ * 日志在 `FXWWorld::CommandLog`（内存，不进存档）；游戏层每回合把新的几条追加写进文件。
+ */
+
+/** 指令归谁管 */
+enum class ECommandRole : uint8
+{
+	Person = 0,     // 个人
+	City,           // 城
+	Civilization,   // 文明
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetCommandRoleName(ECommandRole Role);
+
+/** 指令从哪来——只记录，不影响权限 */
+enum class ECommandSource : uint8
+{
+	Rule = 0,   // 规则兜底
+	Model,      // 大模型
+	Player,     // 玩家
+	Scenario,   // 场景测试
+	Dev,        // 开发命令
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetCommandSourceName(ECommandSource Source);
+
+/** 动词：行动清单（`3-计划/AI-行动清单.md`）里的每一条。⚠️ 只往末尾加，日志里记的是中文名，不是数值 */
+enum class ECommandVerb : uint8
+{
+	// --- 个人 ---
+	Move = 0,        // 移动：Tile
+	LeaveCity,       // 出城：Tile（可不填）
+	EnterCity,       // 进城（敌城城防空了就是占城）
+	Attack,          // 攻击：Tile（普攻格，市中心 = 打城；可不填 = 只放主动）· Tiles（术式目标）
+	Pass,            // 空过（交战中轮到自己）
+	ExecuteFallen,   // 处决：Target
+	RescueFallen,    // 救助：Target
+	Improve,         // 建改良：Id（改良种类，脚下这一格）
+	TileAction,      // 地块动作：Id（砍伐森林 / 收获…）
+	Explore,         // 探查藏宝点：Item（秘藏神谕）
+	Trial,           // 神迹闯关：Id（神迹）· People（同伴）
+	Specialist,      // 当专家：City · Tile（区域所在格）
+	Preach,          // 传教：City
+	StopPreach,      // 中止传教
+	Promote,         // 晋升：City · Items（安抚物）· Id（神赐术式）
+	Equip,           // 穿装备：Item
+	Unequip,         // 脱装备：Slot（0 主手 / 1 副手 / 2 防具）
+	SlotSkill,       // 装术式：Slot · Id
+	UnslotSkill,     // 卸术式：Slot
+	FoundCity,       // 建城（脚下这一格）
+
+	// --- 城（City 必填）---
+	EnqueueDistrict, // 排区域：Id（区域种类）· Tile
+	EnqueueBuilding, // 排建筑：Id（建筑）
+	EnqueueWonder,   // 排构筑神迹：Id · Tile
+	EnqueueRepair,   // 排修复：Tile
+	Purchase,        // 用金币 / 信仰直接买：Id（哪一项）· bFlag（true = 用信仰）
+	StartProject,    // 挂区域项目：Id · Tile（区域所在格）
+	StopProject,     // 停区域项目：Tile（区域所在格）
+	BuyTile,         // 买地：Tile
+	CityAttack,      // 城出手：Tile · Tiles
+	Raze,            // 摧毁刚占下的城
+	Purge,           // 信仰动荡：杀光
+	Migrate,         // 信仰动荡：迁徙
+	OpenTradeRoute,  // 开商路：TargetCity · bFlag（要不要渗透）
+
+	// --- 文明 ---
+	SetResearch,     // 选研究：Id（节点）
+	SlotPolicy,      // 插政令：Id（卡）· Slot
+	ChooseCreed,     // 选信条：Id
+	PrioritizeBlueprint, // 先解开哪张术式图纸：Id
+	Guard,           // 宣布戒备：TargetCiv
+	LiftGuard,       // 解除戒备：TargetCiv
+	FormalWar,       // 正式宣战：TargetCiv
+	SurpriseWar,     // 突袭宣战：TargetCiv
+	HolyWar,         // 圣战：TargetCiv
+	ProposePeace,    // 提议议和：TargetCiv
+	AcceptPeace,     // 同意议和：TargetCiv（提议的一方）
+	RejectPeace,     // 拒绝议和：TargetCiv（提议的一方）
+	SendDelegation,  // 派代表团：TargetCiv
+	ProposeDeal,     // 提交易 / 索要：TargetCiv · Gives · Wants · bFlag（true = 索要）
+	AnswerDeal,      // 答复交易：TargetCiv（提议的一方）· bFlag（true = 同意）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetCommandVerbName(ECommandVerb Verb);
+XWCORE_API ECommandRole GetCommandVerbRole(ECommandVerb Verb);
+
+/** 一条指令。参数按动词取用（见上面每个动词的注释），用不到的留空 */
+struct FXWCommand
+{
+	ECommandVerb Verb = ECommandVerb::Num;
+
+	/** 下令的人 */
+	FPersonHandle Issuer;
+	/** 个人指令由谁去做（不填 = 下令的人）；只能是下令的人自己 */
+	FPersonHandle Actor;
+	ECommandSource Source = ECommandSource::Rule;
+
+	int32 Tile = INDEX_NONE;
+	TArray<int32> Tiles;
+	FPersonHandle Target;
+	TArray<FPersonHandle> People;
+	FCityHandle City;
+	FCityHandle TargetCity;
+	FCivilizationHandle TargetCiv;
+	FItemHandle Item;
+	TArray<FItemHandle> Items;
+	FName Id;
+	int32 Slot = INDEX_NONE;
+	float Amount = 0.0f;
+	bool bFlag = false;
+	TArray<FDealItem> Gives;
+	TArray<FDealItem> Wants;
+};
+
+/** 指令结果：Code 沿用各系统自己的原因名（`NotAdjacent`、`NoKing`…）；指令层自己的几个见 `XWCommand::Check` */
+struct FCommandResult
+{
+	bool bOk = false;
+	FString Code;
+	FString Text;
+};
+
+/** 指令日志的一条 */
+struct FCommandLogEntry
+{
+	int32 Turn = 0;
+	int32 Seq = 0;
+	FPersonHandle Issuer;
+	FString IssuerName;
+	ECommandRole Role = ECommandRole::Person;
+	ECommandSource Source = ECommandSource::Rule;
+	ECommandVerb Verb = ECommandVerb::Num;
+	/** 指令本身（JSON，和 `XWCommand::ToJson` 一样） */
+	FString Command;
+	FCommandResult Result;
+};
+
+namespace XWCommand
+{
+	/**
+	 * 只检查，不改任何东西、不记日志。指令层自己的原因：
+	 *   BadVerb（不认识的动词）· NoIssuer（下令的人不在了）· NotYours（不归你管）· NoKing（王空缺）
+	 *   · NoCity（城不存在）· NotImplemented（这个动词还没接进来）
+	 */
+	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);
+
+	/** 检查过就执行；不管成没成都记一条日志 */
+	XWCORE_API FCommandResult Issue(FXWWorld& World, const FXWCommand& Command);
+
+	/** 指令 ↔ JSON。句柄写成 "下标.代数"；读的时候也认名字（人名、城名、文明名）。格子写成 [列, 行] */
+	XWCORE_API FString ToJson(const FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FString& OutError);
+
+	/** 日志一条 → 一行 JSON（写文件用） */
+	XWCORE_API FString LogEntryToJson(const FCommandLogEntry& Entry);
+}

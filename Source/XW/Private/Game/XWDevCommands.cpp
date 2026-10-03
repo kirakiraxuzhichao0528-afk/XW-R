@@ -11,6 +11,7 @@
 #include "Progress/PolicyContent.h"
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
+#include "World/Commands.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Combat.h"
@@ -1259,6 +1260,43 @@ namespace
 		XW_DEV_LOG(TEXT("答复交易：%s"), GetDealResultName(XWDiplomacy::AnswerDeal(World, By, Proposer, Args[2] == TEXT("同意"))));
 	}
 
+	// --- XW.Cmd / XW.Cmd.Log（AI 第 a 步：指令层）------------------------------
+
+	void CmdCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() == 0)
+		{
+			XW_DEV_LOG(TEXT("用法：XW.Cmd {\"Verb\":\"移动\",\"Issuer\":\"人名或 下标.代数\",\"Tile\":[列,行]}（字段见规格 14-AI与指令）"));
+			return;
+		}
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FString Json = FString::Join(Args, TEXT(" "));
+		FXWCommand Command;
+		FString Error;
+		if (!XWCommand::FromJson(World, Json, Command, Error)) { XW_DEV_LOG(TEXT("⚠️ %s"), *Error); return; }
+		Command.Source = ECommandSource::Dev;
+		const FCommandResult Result = XWCommand::Issue(World, Command);
+		XW_DEV_LOG(TEXT("「%s」：%s（%s）"), GetCommandVerbName(Command.Verb), *Result.Code, *Result.Text);
+	}
+
+	void CmdLogCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const int32 N = Args.Num() > 0 ? FMath::Max(1, FCString::Atoi(*Args[0])) : 10;
+		const TArray<FCommandLogEntry>& Log = World.CommandLog;
+		XW_DEV_LOG(TEXT("指令日志共 %d 条，最近 %d 条："), Log.Num(), FMath::Min(N, Log.Num()));
+		for (int32 I = FMath::Max(0, Log.Num() - N); I < Log.Num(); ++I)
+		{
+			const FCommandLogEntry& E = Log[I];
+			XW_DEV_LOG(TEXT("  第 %d 回合 #%d「%s」（%s · %s）%s：%s %s"), E.Turn, E.Seq, *E.IssuerName, GetCommandRoleName(E.Role), GetCommandSourceName(E.Source),
+				GetCommandVerbName(E.Verb), *E.Result.Code, E.Result.bOk ? TEXT("") : *E.Result.Text);
+		}
+	}
+
 	void DiploOrderCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -1842,6 +1880,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "神迹闯一关（同一文明 1~3 人站在神迹格上或挨着）。用法：XW.Landmark.Trial <神迹> <人…>", LandmarkTrialCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "列出这张图的神迹（档、关数、各文明闯关进度）", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦、关系值明细与代表团、情报层、挂着的交易与协议", DiploShowCmd)
+	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "走统一入口下一条指令（来源记「开发命令」）。用法：XW.Cmd <JSON>", CmdCmd)
+	XW_DEV_COMMAND(GXWDevCmdLog, "XW.Cmd.Log", "看最近的指令日志。用法：XW.Cmd.Log [条数，默认 10]", CmdLogCmd)
 	XW_DEV_COMMAND(GXWDevDiploDeal, "XW.Diplo.Deal", "提交易 / 索要。用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>（不带参数看项的写法）", DealCmd)
 	XW_DEV_COMMAND(GXWDevDiploDealAnswer, "XW.Diplo.DealAnswer", "答复交易。用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>", DealAnswerCmd)
 	XW_DEV_COMMAND(GXWDevDiploOrder, "XW.Diplo.Order", "王下外交指令。用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>", DiploOrderCmd)

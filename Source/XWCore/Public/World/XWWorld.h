@@ -52,6 +52,7 @@
 #include "World/Sequence.h"
 #include "World/LandmarkTrials.h"
 #include "World/Diplomacy.h"
+#include "World/Commands.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
 #include "Entity/AppearanceTypes.h"
@@ -861,6 +862,11 @@ public:
 
 	/** 场景测试用：被动传播那一掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11e c） */
 	float DebugPassiveRoll = -1.0f;
+
+	/** 指令日志（AI 第 a 步，`World/Commands.h`）：`XWCommand::Issue` 每下一条记一条。只在内存里、**不进存档**；游戏层每回合把新的追加写文件 */
+	TArray<FCommandLogEntry> CommandLog;
+	/** 下一条指令的顺序号（一局里递增） */
+	int32 NextCommandSeq = 0;
 
 	/** 场景测试用：挖宝的判定与品级那两掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11g pre-2） */
 	float DebugTreasureRoll = -1.0f;

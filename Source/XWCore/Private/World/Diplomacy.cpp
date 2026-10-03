@@ -51,7 +51,6 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::Ok:              return TEXT("Ok");
 	case EDiploOrderResult::BadCivilization: return TEXT("BadCivilization");
 	case EDiploOrderResult::NoKing:          return TEXT("NoKing");
-	case EDiploOrderResult::KingAway:        return TEXT("KingAway");
 	case EDiploOrderResult::WrongState:      return TEXT("WrongState");
 	case EDiploOrderResult::InTruce:         return TEXT("InTruce");
 	case EDiploOrderResult::GuardTooShort:   return TEXT("GuardTooShort");
@@ -111,7 +110,6 @@ const TCHAR* GetDealResultName(EDealResult Result)
 	case EDealResult::Ok:              return TEXT("Ok");
 	case EDealResult::BadCivilization: return TEXT("BadCivilization");
 	case EDealResult::NoKing:          return TEXT("NoKing");
-	case EDealResult::KingAway:        return TEXT("KingAway");
 	case EDealResult::NoTradeRoute:    return TEXT("NoTradeRoute");
 	case EDealResult::Empty:           return TEXT("Empty");
 	case EDealResult::NotHostile:      return TEXT("NotHostile");
@@ -235,17 +233,10 @@ namespace
 
 	bool InTruce(const FDiplomaticTie* Tie) { return Tie && Tie->TruceUntil != INDEX_NONE; }
 
-	/** 王在不在首都城里、站着（w2 的规则，交易也用） */
+	/** 有没有王（首都城主）——有就能下外交指令，人在哪、倒没倒下都行（2026-10-03 用户改：原来要人在首都城里） */
 	EDiploOrderResult CheckKing(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		const FPersonHandle KingHandle = GetKing(World, Civ);
-		const FPerson* King = World.GetEntities().FindPerson(KingHandle);
-		if (!King) { return EDiploOrderResult::NoKing; }
-		if (King->State != EPersonState::InCity || !King->IsStanding() || World.GetCities().GetCityOf(KingHandle) != World.GetCities().GetCapitalOf(Civ))
-		{
-			return EDiploOrderResult::KingAway;
-		}
-		return EDiploOrderResult::Ok;
+		return World.GetEntities().FindPerson(GetKing(World, Civ)) ? EDiploOrderResult::Ok : EDiploOrderResult::NoKing;
 	}
 
 	/** From 对 Toward 的关系值记一笔（w3） */
@@ -287,7 +278,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	const FCivilization* Civ = Entities.FindCivilization(By);
 	if (!Civ || !Entities.FindCivilization(Target) || By == Target || Order >= EDiploOrder::Num) { return EDiploOrderResult::BadCivilization; }
 
-	// 王要在首都城里、站着
+	// 要有王（首都城主）
 	if (const EDiploOrderResult King = CheckKing(World, By); King != EDiploOrderResult::Ok) { return King; }
 
 	const EDiplomaticState State = GetState(Entities, By, Target);
@@ -763,7 +754,7 @@ namespace
 {
 	EDealResult FromOrder(EDiploOrderResult R)
 	{
-		return R == EDiploOrderResult::NoKing ? EDealResult::NoKing : R == EDiploOrderResult::KingAway ? EDealResult::KingAway : EDealResult::Ok;
+		return R == EDiploOrderResult::NoKing ? EDealResult::NoKing : EDealResult::Ok;
 	}
 
 	/** 能拿来交易的物品：在给出方某座城的库里（没穿在身上、没长在人身上），种类是安抚物 / 装备 / 宝图 / 特质 */

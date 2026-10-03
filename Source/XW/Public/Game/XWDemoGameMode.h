@@ -158,7 +158,16 @@ private:
 	 */
 	void TryAutosave(bool bOpening = false);
 
+	/** 指令日志写文件（AI 第 a 步）：开局 / 读档时定路径，每回合把 `FXWWorld::CommandLog` 里新的几条追加进去（一行一条 JSON） */
+	void BeginCommandLogFile(int32 Seed);
+	void FlushCommandLog();
+
 	TUniquePtr<FXWWorld> World;
+
+	/** 这一局的指令日志文件：`Saved/XW/CommandLogs/<开局时间>_<种子>.jsonl` */
+	FString CommandLogPath;
+	/** 内存日志里已经写进文件的条数 */
+	int32 CommandLogFlushed = 0;
 	FXWNewGameConfig RunningConfig;
 	TSharedPtr<FMapGenContext> GenContext;
 

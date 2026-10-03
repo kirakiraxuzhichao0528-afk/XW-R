@@ -1,6 +1,10 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
+#include "World/Commands.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
 #include "Core/XWData.h"
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 
@@ -265,10 +269,42 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	FocusCameraOnMap();
 
+	BeginCommandLogFile(GenContext->GetParams().Seed);
+
 	UE_LOG(LogTemp, Log,
 		TEXT("[XWDemo] 开局：%d×%d 种子 %d｜真开局 %.0f ms｜渲染 %.0f ms"),
 		GenContext->GetParams().HexWidth, GenContext->GetParams().HexHeight, GenContext->GetParams().Seed,
 		(T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
+}
+
+void AXWDemoGameMode::BeginCommandLogFile(int32 Seed)
+{
+	CommandLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("CommandLogs"),
+		FString::Printf(TEXT("%s_%d.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S")), Seed));
+	CommandLogFlushed = World.IsValid() ? World->CommandLog.Num() : 0;
+}
+
+void AXWDemoGameMode::FlushCommandLog()
+{
+	if (!World.IsValid() || CommandLogPath.IsEmpty() || CommandLogFlushed >= World->CommandLog.Num())
+	{
+		return;
+	}
+	FString Lines;
+	for (int32 I = CommandLogFlushed; I < World->CommandLog.Num(); ++I)
+	{
+		Lines += XWCommand::LogEntryToJson(World->CommandLog[I]);
+		Lines += TEXT("\n");
+	}
+	if (FFileHelper::SaveStringToFile(Lines, *CommandLogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+		&IFileManager::Get(), FILEWRITE_Append))
+	{
+		CommandLogFlushed = World->CommandLog.Num();
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XWDemo] ⚠️ 指令日志写不进 %s"), *CommandLogPath);
+	}
 }
 
 void AXWDemoGameMode::FocusCameraOnMap()
@@ -298,6 +334,7 @@ void AXWDemoGameMode::StepTurn()
 
 	const double T0 = FPlatformTime::Seconds();
 	World->AdvanceTurn();
+	FlushCommandLog();
 	const double T1 = FPlatformTime::Seconds();
 
 	RefreshView();
@@ -416,6 +453,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	Generator.Generate(RunningConfig.MapGen, *Context);
 
 	World = MoveTemp(Loaded);
+	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
 
 	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
 	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，

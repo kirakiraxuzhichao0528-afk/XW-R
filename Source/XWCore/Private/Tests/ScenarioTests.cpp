@@ -20,6 +20,7 @@
 #include "World/LandmarkTrials.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
+#include "World/Commands.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
@@ -509,6 +510,75 @@ namespace XWScenario
 	int32 TileOf(FRun& Run, const FString& Id) { const FPerson* P = Run.Person(Id); return P ? P->TileIndex : INDEX_NONE; }
 
 
+	/** 指令层的场景动作与检查（AI 第 a 步）：和外交一样单独一个函数，不往 RunStep 的 else if 链上挂。处理了返回 true */
+	bool RunCommandStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("Cmd"))
+		{
+			// 走统一入口下一条指令：{"Do":"Cmd","Who":"下令的人","Verb":"移动","Actor":"人","Tile":[列,行],"Tiles":[[列,行]…],"Target":"人","People":["人"…],
+			//   "City":"城","TargetCity":"城","TargetCiv":文明序号,"Id":"…","Slot":0,"Amount":1,"Flag":true,"DryRun":true（只检查）,"Expect":"Ok"}
+			// 每条都先转成 JSON 再读回来用（顺带验证 JSON 来回不丢东西）
+			FXWCommand C;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Verb")), &GetCommandVerbName, C.Verb)) { Run.Fail(Index, TEXT("Cmd 的 Verb 不认识")); return true; }
+			C.Issuer = Run.Get(Who);
+			C.Source = ECommandSource::Scenario;
+			FString Text;
+			if (S.TryGetStringField(TEXT("Actor"), Text)) { C.Actor = Run.Get(Text); }
+			if (S.TryGetStringField(TEXT("Target"), Text)) { C.Target = Run.Get(Text); }
+			if (S.HasField(TEXT("Tile"))) { C.Tile = TileAt(Run, S, TEXT("Tile")); }
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Tiles"), List))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *List)
+				{
+					const TArray<TSharedPtr<FJsonValue>>& A = V->AsArray();
+					C.Tiles.Add(Run.World.GetGrid().ToIndex(FHexOffset((int32)A[0]->AsNumber(), (int32)A[1]->AsNumber())));
+				}
+			}
+			if (S.TryGetArrayField(TEXT("People"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { C.People.Add(Run.Get(V->AsString())); } }
+			if (S.TryGetStringField(TEXT("City"), Text)) { if (const FCityHandle* H = Run.Cities.Find(Text)) { C.City = *H; } }
+			if (S.TryGetStringField(TEXT("TargetCity"), Text)) { if (const FCityHandle* H = Run.Cities.Find(Text)) { C.TargetCity = *H; } }
+			int32 Number = 0;
+			if (S.TryGetNumberField(TEXT("TargetCiv"), Number) && Run.CivList.IsValidIndex(Number)) { C.TargetCiv = Run.CivList[Number]; }
+			if (S.TryGetStringField(TEXT("Id"), Text)) { C.Id = FName(*Text); }
+			if (S.TryGetNumberField(TEXT("Slot"), Number)) { C.Slot = Number; }
+			double Amount = 0.0;
+			if (S.TryGetNumberField(TEXT("Amount"), Amount)) { C.Amount = (float)Amount; }
+			S.TryGetBoolField(TEXT("Flag"), C.bFlag);
+
+			const FString Json = XWCommand::ToJson(Run.World, C);
+			FXWCommand Parsed;
+			FString Error;
+			if (!XWCommand::FromJson(Run.World, Json, Parsed, Error)) { Run.Fail(Index, TEXT("指令 JSON 读不回来：") + Error + TEXT("｜") + Json); return true; }
+			if (XWCommand::ToJson(Run.World, Parsed) != Json) { Run.Fail(Index, TEXT("指令 JSON 来回不一致：") + Json); return true; }
+
+			bool bDryRun = false;
+			S.TryGetBoolField(TEXT("DryRun"), bDryRun);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FCommandResult Got = bDryRun ? XWCommand::Check(Run.World, Parsed) : XWCommand::Issue(Run.World, Parsed);
+			if (Got.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("指令「%s」：想要 %s，实际 %s（%s）"), GetCommandVerbName(C.Verb), *Want, *Got.Code, *Got.Text)); }
+		}
+		else if (Check == TEXT("CmdLog"))
+		{
+			// 指令日志（AI 第 a 步）：Count（总条数）；或看最后一条：Verb、Code、Who（下令的人）、Source、Role
+			const TArray<FCommandLogEntry>& Log = Run.World.CommandLog;
+			int32 Count = 0;
+			if (S.TryGetNumberField(TEXT("Count"), Count) && Log.Num() != Count) { Run.Fail(Index, FString::Printf(TEXT("指令日志想要 %d 条，实际 %d"), Count, Log.Num())); return true; }
+			if (!S.HasField(TEXT("Verb")) && !S.HasField(TEXT("Code")) && !S.HasField(TEXT("Source")) && !S.HasField(TEXT("Role")) && Who.IsEmpty()) { return true; }
+			if (Log.Num() == 0) { Run.Fail(Index, TEXT("指令日志是空的")); return true; }
+			const FCommandLogEntry& Last = Log.Last();
+			FString Text;
+			if (S.TryGetStringField(TEXT("Verb"), Text) && Text != GetCommandVerbName(Last.Verb)) { Run.Fail(Index, FString::Printf(TEXT("最后一条想要「%s」，实际「%s」"), *Text, GetCommandVerbName(Last.Verb))); }
+			if (S.TryGetStringField(TEXT("Code"), Text) && Text != Last.Result.Code) { Run.Fail(Index, FString::Printf(TEXT("最后一条结果想要 %s，实际 %s"), *Text, *Last.Result.Code)); }
+			if (S.TryGetStringField(TEXT("Source"), Text) && Text != GetCommandSourceName(Last.Source)) { Run.Fail(Index, FString::Printf(TEXT("最后一条来源想要「%s」，实际「%s」"), *Text, GetCommandSourceName(Last.Source))); }
+			if (S.TryGetStringField(TEXT("Role"), Text) && Text != GetCommandRoleName(Last.Role)) { Run.Fail(Index, FString::Printf(TEXT("最后一条身份想要「%s」，实际「%s」"), *Text, GetCommandRoleName(Last.Role))); }
+			if (!Who.IsEmpty() && Run.Get(Who) != Last.Issuer) { Run.Fail(Index, FString::Printf(TEXT("最后一条想要是 %s 下的"), *Who)); }
+		}
+		else { return false; }
+		return true;
+	}
+
 	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
 	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -841,6 +911,7 @@ namespace XWScenario
 		const FString Who = S.HasField(TEXT("Who")) ? S.GetStringField(TEXT("Who")) : FString();
 		if (!Who.IsEmpty() && !Run.Get(Who).IsSet()) { Run.Fail(Index, FString::Printf(TEXT("没有「%s」这个人"), *Who)); return; }
 		if (RunDiploStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunCommandStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{
