@@ -1,0 +1,48 @@
+{
+ "Name": "a-3 城指令（a3）：13 个城的动词都走统一入口——排区域（成功 / 没这种区域）、排建筑（成功 / 那格没区域）、购买（货币写错 / 区域不能用金币买）、排构筑神迹（没这个神迹）、排修复（没被破坏）、挂项目（缺建筑 / 没这个项目）、停项目（没在做）、买地（成功 / 买不了）、城出手（失败）、摧毁城（首都不行）、杀光 / 迁徙（不在动荡）、开商路（成功 / 没解开通商）",
+ "Civs": 2,
+ "Peace": true,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排区域", "City": "甲城", "Id": "HolySite", "Tile": [ 6, 5 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排区域", "City": "甲城", "Id": "Bogus", "Tile": [ 6, 5 ], "Expect": "UnknownDistrict" },
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排建筑", "City": "甲城", "Id": "Shrine", "Tile": [ 5, 6 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排建筑", "City": "甲城", "Id": "Shrine", "Tile": [ 4, 4 ], "Expect": "NoDistrict" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "购买", "City": "甲城", "Id": "Shrine", "Tile": [ 5, 6 ], "Slot": 9, "Expect": "BadCurrency" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "购买", "City": "甲城", "Id": "Campus", "Tile": [ 4, 5 ], "Slot": 0, "Expect": "WrongCurrency" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排构筑神迹", "City": "甲城", "Id": "Wonder.Bogus", "Tile": [ 6, 4 ], "Expect": "UnknownWonder" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "排修复", "City": "甲城", "Tile": [ 4, 5 ], "Expect": "NotPillaged" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "挂项目", "City": "甲城", "Id": "Sacrifice", "Expect": "MissingBuilding" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "挂项目", "City": "甲城", "Id": "Bogus", "Expect": "UnknownProject" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "停项目", "City": "甲城", "Id": "Sacrifice", "Expect": "NotRunning" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "买地", "City": "甲城", "Tile": [ 7, 5 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "买地", "City": "甲城", "Tile": [ 30, 20 ], "Expect": "NotPurchasable" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "城出手", "City": "甲城", "Tile": [ 6, 6 ], "ExpectFail": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "摧毁城", "City": "甲城", "Expect": "Capital" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "杀光", "City": "甲城", "Expect": "NotInUnrest" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "迁徙", "City": "甲城", "Expect": "NotInUnrest" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城" },
+  { "Check": "CmdLog", "Who": "甲王", "Verb": "开商路", "Code": "Ok", "Role": "城" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城", "ExpectFail": true },
+  { "Do": "Cmd", "Who": "乙王", "Verb": "开商路", "City": "乙城", "TargetCity": "甲城", "Expect": "NotUnlocked" },
+  { "Check": "Conservation" }
+ ]
+}

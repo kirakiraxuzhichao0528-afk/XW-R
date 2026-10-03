@@ -13,7 +13,16 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
+#include "World/CityBorders.h"
+#include "World/CityDefense.h"
+#include "World/Crafting.h"
+#include "World/ProductionItem.h"
+#include "World/ProductionQueue.h"
+#include "World/Projects.h"
+#include "World/TradeRoutes.h"
+#include "World/Wonders.h"
 #include "World/Combat.h"
 #include "World/Diplomacy.h"
 #include "World/Equipping.h"
@@ -215,6 +224,97 @@ namespace
 	FCommandResult FromEquip(EEquipResult R) { return FromEnum(R, EquipCodes, XWEquip::GetResultName(R)); }
 	FCommandResult FromSkillSlot(ESkillSlotResult R) { return FromEnum(R, SkillSlotCodes, XWSkillSlots::GetResultName(R)); }
 
+	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented") };
+	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
+	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
+	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
+	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
+	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
+	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable") };
+	const TCHAR* const CraftCodes[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic") };
+
+	FCommandResult FromProduction(EProductionResult R) { return FromEnum(R, ProductionCodes, GetProductionResultName(R)); }
+	FCommandResult FromWonder(EWonderResult R) { return FromEnum(R, WonderCodes, XWWonder::GetResultName(R)); }
+	FCommandResult FromRepair(ERepairResult R) { return FromEnum(R, RepairCodes, GetRepairResultName(R)); }
+	FCommandResult FromProject(EProjectResult R) { return FromEnum(R, ProjectCodes, XWProject::GetResultName(R)); }
+	FCommandResult FromRaze(XWCityDefense::ERazeResult R) { return FromEnum(R, RazeCodes, XWCityDefense::GetRazeResultName(R)); }
+	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
+	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
+	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
+	FCommandResult FromBuyTile(XWBorders::EPurchaseResult R)
+	{
+		// 这个枚举没有 Num，名字表单独数
+		static const TCHAR* const Codes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("InvalidTile"), TEXT("AlreadyOwned"), TEXT("TooFar"), TEXT("NotAdjacent"), TEXT("NotEnoughGold") };
+		const int32 I = (int32)R;
+		return Make(R == XWBorders::EPurchaseResult::Ok, (I >= 0 && I < UE_ARRAY_COUNT(Codes)) ? Codes[I] : TEXT("?"), XWBorders::GetPurchaseResultName(R));
+	}
+
+	/** 区域种类：英文 Id（HolySite）或中文名（圣地） */
+	bool ParseDistrictType(FName Id, EDistrictType& Out)
+	{
+		static const TCHAR* const Ids[] = { TEXT("CityCenter"), TEXT("HolySite"), TEXT("Campus"), TEXT("Encampment"), TEXT("Preserve"), TEXT("GovernmentPlaza") };
+		static_assert(UE_ARRAY_COUNT(Ids) == (int32)EDistrictType::Num, "区域种类名字表要跟枚举一起改");
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Ids); ++I) { if (Id == FName(Ids[I])) { Out = (EDistrictType)I; return true; } }
+		return XWData::FindEnumByName(Id.ToString(), &GetDistrictTypeName, Out);
+	}
+
+	/** 排区域 / 排建筑 / 购买共用：Id 是区域种类就是区域（目标格 = Tile），否则是建筑（所在区域 = Tile 上的区域） */
+	FProductionItem MakeProductionItem(const FXWWorld& World, FName Id, int32 Tile, bool bDistrict)
+	{
+		FProductionItem Item;
+		EDistrictType Type;
+		if (bDistrict && ParseDistrictType(Id, Type))
+		{
+			Item.Type = EProductionItemType::District;
+			Item.DistrictType = Type;
+			Item.TargetTile = Tile;
+		}
+		else
+		{
+			Item.Type = EProductionItemType::Building;
+			Item.BuildingId = Id;
+			Item.TargetDistrict = World.GetDistricts().GetDistrictAt(Tile);
+		}
+		return Item;
+	}
+
+	FCraftOrder MakeCraftOrder(const FXWCommand& C)
+	{
+		FCraftOrder Order;
+		Order.Equipment = C.Ids.IsValidIndex(0) ? C.Ids[0] : NAME_None;
+		Order.Luxury = C.Ids.IsValidIndex(1) ? C.Ids[1] : NAME_None;
+		for (int32 I = 2; I < C.Ids.Num(); ++I) { Order.Strategics.Add(C.Ids[I]); }
+		Order.Appeasements = C.Items;
+		return Order;
+	}
+
+	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
+	{
+		return FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
+			World.DistrictParams, World.GetEntities(), World.GetTrees()));
+	}
+
+	FCommandResult CheckPurchase(const FXWWorld& World, const FXWCommand& C)
+	{
+		if (C.Slot < 0 || C.Slot > (int32)EPurchaseCurrency::Divinity) { return Fail(TEXT("BadCurrency"), TEXT("Slot 写货币：0 金币 / 1 信仰 / 2 神性")); }
+		const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+		const FProductionItem Item = MakeProductionItem(World, C.Id, C.Tile, true);
+		if (!XWProduction::IsPurchasableWith(Item, Currency)) { return FromProduction(EProductionResult::WrongCurrency); }
+		const FCity* City = World.GetCities().Find(C.City);
+		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+		if (!Civ || Civ->GetTreasury(Yield) < XWProduction::GetPurchasePrice(Item, Currency)) { return FromProduction(EProductionResult::NotEnoughCurrency); }
+		return Ok();
+	}
+
+	FCommandResult CheckStartProject(const FXWWorld& World, const FXWCommand& C)
+	{
+		FDistrictHandle District;
+		const FCommandResult R = FromProject(XWProject::CanStart(World, C.City, C.Id, &District));
+		if (!R.bOk || C.Ids.Num() == 0) { return R; }
+		return FromCraft(XWCrafting::Check(World, C.City, District, MakeCraftOrder(C)));   // 打造：单子也要合规
+	}
+
 	/** 地块动作：Id 写动作名（ClearWoods…） */
 	bool ParseUnitAction(FName Id, EUnitAction& Out)
 	{
@@ -358,6 +458,47 @@ namespace
 		case ECommandVerb::UnslotSkill:
 			return (C.Slot >= 0 && C.Slot < FPerson::SkillSlotCount) ? Ok() : FromSkillSlot(ESkillSlotResult::BadSlot);
 		case ECommandVerb::FoundCity:  return CheckFoundCity(World, P);
+
+		// --- 城（城存在、权限已在 CheckPermission 查过）---
+		case ECommandVerb::EnqueueDistrict:
+		{
+			EDistrictType Type;
+			if (!ParseDistrictType(C.Id, Type)) { return Fail(TEXT("UnknownDistrict"), TEXT("没有这种区域（HolySite / Campus / Encampment / Preserve / GovernmentPlaza 或中文名）")); }
+			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true));
+		}
+		case ECommandVerb::EnqueueBuilding:
+			if (!World.GetDistricts().GetDistrictAt(C.Tile).IsSet()) { return Fail(TEXT("NoDistrict"), TEXT("那一格没有区域")); }
+			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, false));
+		case ECommandVerb::EnqueueWonder:
+			return World.GetGrid().IsValidIndex(C.Tile) ? Ok() : Fail(TEXT("BadTile"), TEXT("没有这一格"));
+		case ECommandVerb::EnqueueRepair:
+			return World.GetGrid().IsValidIndex(C.Tile) ? Ok() : Fail(TEXT("BadTile"), TEXT("没有这一格"));
+		case ECommandVerb::Purchase:     return CheckPurchase(World, C);
+		case ECommandVerb::StartProject: return CheckStartProject(World, C);
+		case ECommandVerb::StopProject:  return XWProject::Find(C.Id) ? Ok() : FromProject(EProjectResult::UnknownProject);
+		case ECommandVerb::BuyTile:
+		{
+			const float Cost = XWBorders::GetTileGoldCost(World, C.City, C.Tile);
+			if (Cost < 0.0f) { return Fail(TEXT("NotPurchasable"), TEXT("这一格买不了（已有主、太远或不挨着本城领土）")); }
+			const FCity* City = World.GetCities().Find(C.City);
+			const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+			return (Civ && Civ->GetTreasury(EYieldType::Gold) >= Cost) ? Ok() : FromBuyTile(XWBorders::EPurchaseResult::NotEnoughGold);
+		}
+		case ECommandVerb::CityAttack:
+		{
+			const FPersonHandle Shooter = XWCityDefense::GetShooter(World, C.City);
+			if (!Shooter.IsSet()) { return Fail(TEXT("NoShooter"), TEXT("没有出手守军（城防已空）")); }
+			if (XWBattle::FindZoneOf(World, Shooter) != INDEX_NONE && !XWBattle::IsTurnOf(World, Shooter)) { return FromAttack(EAttackResult::NotYourTurn); }
+			return Ok();
+		}
+		case ECommandVerb::Raze:         return Ok();
+		case ECommandVerb::Purge:
+		case ECommandVerb::Migrate:
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			return (City && City->UnrestGod.IsSet()) ? Ok() : FromUnrest(EUnrestOrderResult::NotInUnrest);
+		}
+		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::CanEstablish(C.City, C.TargetCity, World));
 		default:                       return Fail(TEXT("NotImplemented"), FString::Printf(TEXT("「%s」还没接进指令层"), GetCommandVerbName(C.Verb)));
 		}
 	}
@@ -414,6 +555,37 @@ namespace
 			const FCityHandle City = World.FoundCityAt(P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
 			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), TEXT("建不起来"));
 		}
+
+		// --- 城 ---
+		case ECommandVerb::EnqueueDistrict:
+		case ECommandVerb::EnqueueBuilding:
+			return FromProduction(XWProduction::Enqueue(C.City, MakeProductionItem(World, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
+				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees()));
+		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::Enqueue(World, C.City, C.Id, C.Tile));
+		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::EnqueueRepair(World, C.City, C.Tile));
+		case ECommandVerb::Purchase:
+			return FromProduction(XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,
+				World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
+		case ECommandVerb::StartProject:
+		{
+			const FCraftOrder Order = MakeCraftOrder(C);
+			return FromProject(XWProject::Start(World, C.City, C.Id, C.Ids.Num() > 0 ? &Order : nullptr));
+		}
+		case ECommandVerb::StopProject:
+			return XWProject::Stop(World, C.City, C.Id) ? Ok() : Fail(TEXT("NotRunning"), TEXT("这座城没在做这个项目"));
+		case ECommandVerb::BuyTile:        return FromBuyTile(XWBorders::PurchaseTile(World, C.City, C.Tile));
+		case ECommandVerb::CityAttack:
+		{
+			XWCombat::FActOrder Order;
+			Order.AttackTile = C.Tile;
+			Order.SkillTiles = C.Tiles;
+			Order.AsCity = C.City;
+			return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), Order));
+		}
+		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
+		case ECommandVerb::Purge:          return FromUnrest(XWMissionary::Purge(World, C.City));
+		case ECommandVerb::Migrate:        return FromUnrest(XWMissionary::Migrate(World, C.City));
+		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, C.bFlag, World));
 		default:
 			return Fail(TEXT("NotImplemented"), TEXT("还没接"));
 		}
@@ -603,6 +775,12 @@ FString ToJson(const FXWWorld& World, const FXWCommand& C)
 		O->SetArrayField(TEXT("Items"), A);
 	}
 	if (!C.Id.IsNone()) { O->SetStringField(TEXT("Id"), C.Id.ToString()); }
+	if (C.Ids.Num() > 0)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FName N : C.Ids) { A.Add(MakeShared<FJsonValueString>(N.ToString())); }
+		O->SetArrayField(TEXT("Ids"), A);
+	}
 	if (C.Slot != INDEX_NONE) { O->SetNumberField(TEXT("Slot"), C.Slot); }
 	if (C.Amount != 0.0f) { O->SetNumberField(TEXT("Amount"), C.Amount); }
 	if (C.bFlag) { O->SetBoolField(TEXT("Flag"), true); }
@@ -663,6 +841,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		}
 	}
 	if (O->TryGetStringField(TEXT("Id"), Text)) { Out.Id = FName(*Text); }
+	if (O->TryGetArrayField(TEXT("Ids"), A)) { for (const TSharedPtr<FJsonValue>& V : *A) { Out.Ids.Add(FName(*V->AsString())); } }
 	double Number = 0.0;
 	if (O->TryGetNumberField(TEXT("Slot"), Number)) { Out.Slot = (int32)Number; }
 	if (O->TryGetNumberField(TEXT("Amount"), Number)) { Out.Amount = (float)Number; }

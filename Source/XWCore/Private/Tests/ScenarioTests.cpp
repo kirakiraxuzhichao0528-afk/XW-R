@@ -542,6 +542,7 @@ namespace XWScenario
 			int32 Number = 0;
 			if (S.TryGetNumberField(TEXT("TargetCiv"), Number) && Run.CivList.IsValidIndex(Number)) { C.TargetCiv = Run.CivList[Number]; }
 			if (S.TryGetStringField(TEXT("Id"), Text)) { C.Id = FName(*Text); }
+			if (S.TryGetArrayField(TEXT("Ids"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { C.Ids.Add(FName(*V->AsString())); } }
 			if (S.TryGetNumberField(TEXT("Slot"), Number)) { C.Slot = Number; }
 			double Amount = 0.0;
 			if (S.TryGetNumberField(TEXT("Amount"), Amount)) { C.Amount = (float)Amount; }

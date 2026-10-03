@@ -68,13 +68,13 @@ enum class ECommandVerb : uint8
 	FoundCity,       // 建城（脚下这一格）
 
 	// --- 城（City 必填）---
-	EnqueueDistrict, // 排区域：Id（区域种类）· Tile
-	EnqueueBuilding, // 排建筑：Id（建筑）
+	EnqueueDistrict, // 排区域：Id（区域种类，HolySite 或「圣地」）· Tile
+	EnqueueBuilding, // 排建筑：Id（建筑）· Tile（区域所在格）
 	EnqueueWonder,   // 排构筑神迹：Id · Tile
 	EnqueueRepair,   // 排修复：Tile
-	Purchase,        // 用金币 / 信仰直接买：Id（哪一项）· bFlag（true = 用信仰）
-	StartProject,    // 挂区域项目：Id · Tile（区域所在格）
-	StopProject,     // 停区域项目：Tile（区域所在格）
+	Purchase,        // 直接买：Id（建筑或区域种类）· Tile（建筑写区域所在格，区域写目标格）· Slot（0 金币 / 1 信仰 / 2 神性）
+	StartProject,    // 挂区域项目：Id（项目）；打造另带 Ids（装备、奇珍、战略资源…）· Items（安抚物）
+	StopProject,     // 停区域项目：Id（项目）
 	BuyTile,         // 买地：Tile
 	CityAttack,      // 城出手：Tile · Tiles
 	Raze,            // 摧毁刚占下的城
@@ -126,6 +126,8 @@ struct FXWCommand
 	FItemHandle Item;
 	TArray<FItemHandle> Items;
 	FName Id;
+	/** 多个 Id（打造项目：装备、奇珍、战略资源…） */
+	TArray<FName> Ids;
 	int32 Slot = INDEX_NONE;
 	float Amount = 0.0f;
 	bool bFlag = false;
