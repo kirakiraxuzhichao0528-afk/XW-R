@@ -175,7 +175,11 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	if (!XWLoyalty::Defect(CityHandle, NewOwner, World)) { return false; }
 
 	City = World.GetCities().Find(CityHandle);
-	if (bConquest) { City->CapturedTurn = World.GetCurrentTurn(); }
+	if (bConquest)
+	{
+		City->CapturedTurn = World.GetCurrentTurn();
+		XWDiplomacy::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
+	}
 
 	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
 	{

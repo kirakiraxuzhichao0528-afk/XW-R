@@ -509,6 +509,154 @@ namespace XWScenario
 	int32 TileOf(FRun& Run, const FString& Id) { const FPerson* P = Run.Person(Id); return P ? P->TileIndex : INDEX_NONE; }
 
 
+	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
+	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("Diplo"))
+		{
+			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}
+			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
+			EDiplomaticState State = EDiplomaticState::Num;
+			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateName, State))
+			{
+				Run.Fail(Index, TEXT("Diplo 的文明序号或关系写错了")); return true;
+			}
+			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
+		}
+		else if (Do == TEXT("DiploOrder"))
+		{
+			// 王下外交指令（外交 w2）：{"Do":"DiploOrder","By":0,"Target":1,"Order":"宣布戒备" | "解除戒备" | "正式宣战" | "突袭宣战" | "提议议和" | "同意议和" | "拒绝议和","Expect":"Ok"}
+			const int32 By = (int32)S.GetNumberField(TEXT("By")), Target = (int32)S.GetNumberField(TEXT("Target"));
+			EDiploOrder Order = EDiploOrder::Num;
+			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Order")), &GetDiploOrderName, Order))
+			{
+				Run.Fail(Index, TEXT("DiploOrder 的文明序号或指令写错了")); return true;
+			}
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const EDiploOrderResult Got = XWDiplomacy::Issue(Run.World, Run.CivList[By], Run.CivList[Target], Order);
+			if (Want != GetDiploOrderResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("%s：想要 %s，实际 %s"), GetDiploOrderName(Order), *Want, GetDiploOrderResultName(Got))); }
+		}
+		else if (Do == TEXT("Friction"))
+		{
+			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
+			if (!Civ || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return true; }
+			Civ->FaithFriction.Add(Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
+		}
+		else if (Do == TEXT("Route"))
+		{
+			// 直接加一条商路（外交 w3）：{"Do":"Route","Who":"商人","From":"乙城","To":"甲城"}
+			const FCityHandle* From = Run.Cities.Find(S.GetStringField(TEXT("From")));
+			const FCityHandle* To = Run.Cities.Find(S.GetStringField(TEXT("To")));
+			if (!From || !To) { Run.Fail(Index, TEXT("Route 的城写错了")); return true; }
+			FTradeRoute Route;
+			Route.Merchant = Run.Get(Who);
+			Route.HomeCity = *From;
+			Route.TargetCity = *To;
+			Run.World.TradeRoutes.Add(Route);
+		}
+		else if (Check == TEXT("Diplo"))
+		{
+			// 两个文明的关系（外交 w1）：A、B、State
+			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
+			const FString Want = S.GetStringField(TEXT("State"));
+			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateName(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("关系想要「%s」，实际「%s」"), *Want, *Got)); }
+		}
+		else if (Check == TEXT("ZOC"))
+		{
+			// 这一格在不在 Who 的敌方控制区里（外交 w1）：Who、Tile、Is
+			const FPerson* P = Run.Person(Who);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const bool bGot = P && Run.World.GetOccupancy().IsInHostileZoneOfControl(TileAt(Run, S, TEXT("Tile")), *P, Run.World.GetEntities(), Run.World.GetGrid());
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("控制区想要%s，实际%s"), bWant ? TEXT("挡") : TEXT("不挡"), bGot ? TEXT("挡") : TEXT("不挡"))); }
+		}
+		else if (Check == TEXT("Chronicle"))
+		{
+			// 编年史某一类有几条（外交 w2）：Kind（名字，如「宣战」）、Count
+			EChronicleKind Kind = EChronicleKind::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetChronicleKindName, Kind)) { Run.Fail(Index, TEXT("Chronicle 的类别名写错了")); return true; }
+			const int32 Got = Run.World.GetChronicle().CountOf(Kind);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("编年史「%s」想要 %d 条，实际 %d"), GetChronicleKindName(Kind), Want, Got)); }
+		}
+		else if (Check == TEXT("Weariness"))
+		{
+			// 文明的厌战值（外交 w2）：Civ、Above / Below
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			if (!Civ) { Run.Fail(Index, TEXT("Weariness 的文明不存在")); return true; }
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Civ->WarWeariness < Below && Civ->WarWeariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("厌战 %.2f 不在 (%s, %s) 里"), Civ->WarWeariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+		}
+		else if (Check == TEXT("LoyaltyPressure"))
+		{
+			// 一座城这回合某一项忠诚度压力（外交 w2）：City、Pressure（名字，如「厌战」）、Above / Below
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			ELoyaltyPressure Pressure = ELoyaltyPressure::Num;
+			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureName, Pressure)) { Run.Fail(Index, TEXT("LoyaltyPressure 的城或压力名写错了")); return true; }
+			const float Got = XWLoyalty::Compute(*City, Run.World).Contributions[(int32)Pressure];
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s %.2f 不在 (%s, %s) 里"), GetLoyaltyPressureName(Pressure), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+		}
+		else if (Check == TEXT("Opinion"))
+		{
+			// 关系值（外交 w3）：From、Toward；Source（来源名，如「对我宣战」；不写 = 总数）；Above / Below；可写 Level（友好 / 中立 / 敌视）
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Opinion 的文明序号写错了")); return true; }
+			const FOpinionBreakdown B = XWDiplomacy::ComputeOpinion(Run.World, Run.CivList[From], Run.CivList[Toward]);
+			FString SourceName;
+			float Got = B.Total;
+			if (S.TryGetStringField(TEXT("Source"), SourceName))
+			{
+				EOpinionSource Source = EOpinionSource::Num;
+				if (!XWData::FindEnumByName(SourceName, &GetOpinionSourceName, Source)) { Run.Fail(Index, TEXT("Opinion 的来源名写错了")); return true; }
+				Got = B.Contributions[(int32)Source];
+			}
+			else { SourceName = TEXT("总数"); }
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("关系值「%s」%.4f 不在 (%s, %s) 里"), *SourceName, Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+			FString Level;
+			if (S.TryGetStringField(TEXT("Level"), Level) && Level != XWDiplomacy::GetOpinionLevelName(Run.World, B.Total))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("关系档想要「%s」，实际「%s」"), *Level, XWDiplomacy::GetOpinionLevelName(Run.World, B.Total)));
+			}
+		}
+		else if (Check == TEXT("Delegation"))
+		{
+			// From 有没有向 To 派代表团（外交 w3）：From、To、Is
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), To = (int32)S.GetNumberField(TEXT("To"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
+			if (!Civ || !Run.CivList.IsValidIndex(To)) { Run.Fail(Index, TEXT("Delegation 的文明序号写错了")); return true; }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Civ->DelegationsSent.Contains(Run.CivList[To]) != bWant) { Run.Fail(Index, FString::Printf(TEXT("代表团想要%s"), bWant ? TEXT("在") : TEXT("不在"))); }
+		}
+		else if (Check == TEXT("Friction"))
+		{
+			// 信仰摩擦（外交 w2b）：From、Toward、Above / Below
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return true; }
+			const float Got = XWDiplomacy::GetFaithFriction(Run.World.GetEntities(), Run.CivList[From], Run.CivList[Toward]);
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("信仰摩擦 %.4f 不在 (%s, %s) 里"), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+		}
+		else { return false; }
+		return true;
+	}
+
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -516,6 +664,7 @@ namespace XWScenario
 		S.TryGetStringField(TEXT("Check"), Check);
 		const FString Who = S.HasField(TEXT("Who")) ? S.GetStringField(TEXT("Who")) : FString();
 		if (!Who.IsEmpty() && !Run.Get(Who).IsSet()) { Run.Fail(Index, FString::Printf(TEXT("没有「%s」这个人"), *Who)); return; }
+		if (RunDiploStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{
@@ -892,39 +1041,6 @@ namespace XWScenario
 			City->Civilization = FCivilizationHandle();
 			City->bUnclaimed = State == TEXT("无主");
 			City->bFaithless = State == TEXT("无信仰");
-		}
-		else if (Do == TEXT("Diplo"))
-		{
-			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}
-			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
-			EDiplomaticState State = EDiplomaticState::Num;
-			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateName, State))
-			{
-				Run.Fail(Index, TEXT("Diplo 的文明序号或关系写错了")); return;
-			}
-			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
-		}
-		else if (Do == TEXT("Friction"))
-		{
-			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}
-			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
-			FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
-			if (!Civ || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return; }
-			Civ->FaithFriction.Add(Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
-		}
-		else if (Do == TEXT("DiploOrder"))
-		{
-			// 王下外交指令（外交 w2）：{"Do":"DiploOrder","By":0,"Target":1,"Order":"宣布戒备" | "解除戒备" | "正式宣战" | "突袭宣战" | "提议议和" | "同意议和" | "拒绝议和","Expect":"Ok"}
-			const int32 By = (int32)S.GetNumberField(TEXT("By")), Target = (int32)S.GetNumberField(TEXT("Target"));
-			EDiploOrder Order = EDiploOrder::Num;
-			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Order")), &GetDiploOrderName, Order))
-			{
-				Run.Fail(Index, TEXT("DiploOrder 的文明序号或指令写错了")); return;
-			}
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			const EDiploOrderResult Got = XWDiplomacy::Issue(Run.World, Run.CivList[By], Run.CivList[Target], Order);
-			if (Want != GetDiploOrderResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("%s：想要 %s，实际 %s"), GetDiploOrderName(Order), *Want, GetDiploOrderResultName(Got))); }
 		}
 		else if (Do == TEXT("Occupation"))
 		{
@@ -1853,66 +1969,6 @@ namespace XWScenario
 			}
 			const float Lost = (TP && Marked) ? *Marked - TP->GetHeldDivinity() : -1.0f;
 			if (Want <= 0.0f || !FMath::IsNearlyEqual(Lost, Want, 0.05f)) { Run.Fail(Index, FString::Printf(TEXT("掉的神性想要 %.2f（预览），实际 %.2f"), Want, Lost)); }
-		}
-		else if (Check == TEXT("ZOC"))
-		{
-			// 这一格在不在 Who 的敌方控制区里（外交 w1）：Who、Tile、Is
-			const FPerson* P = Run.Person(Who);
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Is"), bWant);
-			const bool bGot = P && Run.World.GetOccupancy().IsInHostileZoneOfControl(TileAt(Run, S, TEXT("Tile")), *P, Run.World.GetEntities(), Run.World.GetGrid());
-			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("控制区想要%s，实际%s"), bWant ? TEXT("挡") : TEXT("不挡"), bGot ? TEXT("挡") : TEXT("不挡"))); }
-		}
-		else if (Check == TEXT("Diplo"))
-		{
-			// 两个文明的关系（外交 w1）：A、B、State
-			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
-			const FString Want = S.GetStringField(TEXT("State"));
-			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateName(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
-			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("关系想要「%s」，实际「%s」"), *Want, *Got)); }
-		}
-		else if (Check == TEXT("Chronicle"))
-		{
-			// 编年史某一类有几条（外交 w2）：Kind（名字，如「宣战」）、Count
-			EChronicleKind Kind = EChronicleKind::Num;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetChronicleKindName, Kind)) { Run.Fail(Index, TEXT("Chronicle 的类别名写错了")); return; }
-			const int32 Got = Run.World.GetChronicle().CountOf(Kind);
-			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
-			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("编年史「%s」想要 %d 条，实际 %d"), GetChronicleKindName(Kind), Want, Got)); }
-		}
-		else if (Check == TEXT("Friction"))
-		{
-			// 信仰摩擦（外交 w2b）：From、Toward、Above / Below
-			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
-			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return; }
-			const float Got = XWDiplomacy::GetFaithFriction(Run.World.GetEntities(), Run.CivList[From], Run.CivList[Toward]);
-			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
-			S.TryGetNumberField(TEXT("Below"), Below);
-			S.TryGetNumberField(TEXT("Above"), Above);
-			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("信仰摩擦 %.4f 不在 (%s, %s) 里"), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
-		}
-		else if (Check == TEXT("Weariness"))
-		{
-			// 文明的厌战值（外交 w2）：Civ、Above / Below
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
-			if (!Civ) { Run.Fail(Index, TEXT("Weariness 的文明不存在")); return; }
-			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
-			S.TryGetNumberField(TEXT("Below"), Below);
-			S.TryGetNumberField(TEXT("Above"), Above);
-			if (!(Civ->WarWeariness < Below && Civ->WarWeariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("厌战 %.2f 不在 (%s, %s) 里"), Civ->WarWeariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
-		}
-		else if (Check == TEXT("LoyaltyPressure"))
-		{
-			// 一座城这回合某一项忠诚度压力（外交 w2）：City、Pressure（名字，如「厌战」）、Above / Below
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			ELoyaltyPressure Pressure = ELoyaltyPressure::Num;
-			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureName, Pressure)) { Run.Fail(Index, TEXT("LoyaltyPressure 的城或压力名写错了")); return; }
-			const float Got = XWLoyalty::Compute(*City, Run.World).Contributions[(int32)Pressure];
-			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
-			S.TryGetNumberField(TEXT("Below"), Below);
-			S.TryGetNumberField(TEXT("Above"), Above);
-			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s %.2f 不在 (%s, %s) 里"), GetLoyaltyPressureName(Pressure), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else if (Check == TEXT("TrialProgress"))
 		{

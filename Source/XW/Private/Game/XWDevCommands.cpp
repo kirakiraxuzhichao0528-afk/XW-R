@@ -1134,6 +1134,23 @@ namespace
 				if (F >= 0.01f) { XW_DEV_LOG(TEXT("  「%s」对「%s」信仰摩擦 %.2f（%.0f 戒备 · %.0f 可圣战）"), *C.Value, *O.Value, F, World.DiplomacyParams.FrictionGuardLine, World.DiplomacyParams.FrictionHolyWarLine); }
 			}
 		}
+		XW_DEV_LOG(TEXT("关系值（甲对乙的看法；只列不为 0 的项）："));
+		for (const TPair<FCivilizationHandle, FString>& C : Civs)
+		{
+			for (const TPair<FCivilizationHandle, FString>& O : Civs)
+			{
+				if (C.Key == O.Key) { continue; }
+				const FOpinionBreakdown B = XWDiplomacy::ComputeOpinion(World, C.Key, O.Key);
+				FString Items;
+				for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+				{
+					if (FMath::Abs(B.Contributions[I]) >= 0.01f) { Items += FString::Printf(TEXT(" %s %+.1f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I]); }
+				}
+				const FCivilization* Civ = World.GetEntities().FindCivilization(C.Key);
+				const bool bDelegation = Civ && Civ->DelegationsSent.Contains(O.Key);
+				XW_DEV_LOG(TEXT("  「%s」→「%s」%+.1f（%s）%s%s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items, bDelegation ? TEXT("｜已派代表团") : TEXT(""));
+			}
+		}
 	}
 
 	void DiploOrderCmd(const TArray<FString>& Args)
@@ -1143,7 +1160,7 @@ namespace
 		EDiploOrder Order = EDiploOrder::Num;
 		if (Args.Num() < 3 || !XWData::FindEnumByName(Args[2], &GetDiploOrderName, Order))
 		{
-			XW_DEV_LOG(TEXT("用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和>（同意 / 拒绝时「对方」是提议的一方）"));
+			XW_DEV_LOG(TEXT("用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>（同意 / 拒绝时「对方」是提议的一方）"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();
@@ -1718,8 +1735,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升），同时选神赐术式。用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "神迹闯一关（同一文明 1~3 人站在神迹格上或挨着）。用法：XW.Landmark.Trial <神迹> <人…>", LandmarkTrialCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "列出这张图的神迹（档、关数、各文明闯关进度）", LandmarkListCmd)
-	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦", DiploShowCmd)
-	XW_DEV_COMMAND(GXWDevDiploOrder, "XW.Diplo.Order", "王下外交指令。用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和>", DiploOrderCmd)
+	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦、关系值明细与代表团", DiploShowCmd)
+	XW_DEV_COMMAND(GXWDevDiploOrder, "XW.Diplo.Order", "王下外交指令。用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>", DiploOrderCmd)
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)

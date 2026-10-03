@@ -4,11 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "Entity/CivilizationTypes.h"
 
 class FXWWorld;
 class FEntityRegistry;
 struct FPerson;
-struct FDiplomaticTie;
 
 /**
  * 外交关系（外交 · 远古部分 w1，2026-10-02，计划 `docs/基地/3-计划/外交.md`）。
@@ -29,6 +29,11 @@ struct FDiplomaticTie;
  * 信仰冲突（w2b）：每个文明对别的文明攒「信仰摩擦」（对方的神在本国城里的信众、对方在本国城传教的人、本国因对方的神动荡的城）。
  *   过第一道线：和平自动转戒备；两边任一方向在线上，都不能解除戒备。
  *   过第二道线：本国的王可以宣「圣战」——不用戒备满几回合、不用「拓疆」，厌战减半。不会自动开战。
+ *
+ * 关系值与代表团（w3）：甲对乙的看法，单方向，−100 ~ +100，只给 AI 和人看，不改任何规则。
+ *   记账（`FCivilization::OpinionMemory`）：对我宣战、对别国宣战、占了我的城、和我议和，各记一笔；和平 / 戒备时每回合回落。
+ *   现状（每次现算）：正在交战、对方在我这里有代表团、对方通往我城的商路、我对它的信仰摩擦。
+ *   派代表团：王在首都、双方和平、探到过对方首都、10 金币交给对方；开战双方的都撤回。
  */
 enum class EDiplomaticState : uint8
 {
@@ -52,6 +57,7 @@ enum class EDiploOrder : uint8
 	ProposePeace,   // 提议议和
 	AcceptPeace,    // 同意议和（对方提的）
 	RejectPeace,    // 拒绝议和
+	SendDelegation, // 派代表团（w3）
 
 	Num
 };
@@ -71,11 +77,40 @@ enum class EDiploOrderResult : uint8
 	NoOffer,           // 对方没提议和（或已过期）
 	FaithConflict,     // 信仰摩擦还在第一道线上，不能解除戒备（w2b）
 	FaithTooLow,       // 本国对对方的信仰摩擦没到第二道线，不能宣圣战（w2b）
+	NotExplored,       // 认知地图上没探到过对方首都，派不了代表团（w3）
+	NoGold,            // 国库金币不够派代表团（w3）
+	AlreadySent,       // 已经派过代表团（w3）
 
 	Num
 };
 
 XWCORE_API const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result);
+
+/** 关系值的来源（w3）。前 4 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
+enum class EOpinionSource : uint8
+{
+	WarOnUs = 0,     // 对我宣战
+	WarOnOthers,     // 对别国宣战
+	TookOurCities,   // 占了我的城
+	MadePeace,       // 和我议和
+
+	AtWar,           // 正在交战
+	Delegation,      // 在我这里有代表团
+	TradeRoutes,     // 通往我城的商路
+	FaithFriction,   // 我对它的信仰摩擦
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetOpinionSourceName(EOpinionSource Source);
+
+/** 一个文明对另一个文明的关系值，逐项可见 */
+struct FOpinionBreakdown
+{
+	float Contributions[(int32)EOpinionSource::Num] = {};
+	/** 夹在 ± `OpinionLimit` 里的总数 */
+	float Total = 0.0f;
+};
 
 /** 宣战与议和的数值（`Params.csv` 的 Diplomacy 段） */
 struct FDiplomacyParams
@@ -108,6 +143,31 @@ struct FDiplomacyParams
 	float FrictionHolyWarLine = 50.0f;
 	/** 圣战的厌战（宣战那一下和每回合）按正式宣战的几成算 */
 	float HolyWarWearinessScale = 0.5f;
+
+	/** 关系值记账（w3）：对我宣战（正式 / 突袭 / 圣战）、对别国宣战（第三方看）、占我一座城、和我议和 */
+	float OpinionWarOnUsFormal = -30.0f;
+	float OpinionWarOnUsSurprise = -45.0f;
+	float OpinionWarOnUsHoly = -15.0f;
+	float OpinionWarOnOthersFormal = -6.0f;
+	float OpinionWarOnOthersSurprise = -9.0f;
+	float OpinionWarOnOthersHoly = -3.0f;
+	float OpinionCityTaken = -15.0f;
+	float OpinionPeaceMade = 10.0f;
+	/** 记账部分在和平 / 戒备时每回合留下几成（交战时不回落） */
+	float OpinionRetain = 0.97f;
+	/** 关系值现状：正在交战、对方在我这有代表团、对方通往我城的商路每条（封顶）、我对它的信仰摩擦每 1 点 */
+	float OpinionAtWar = -20.0f;
+	float OpinionDelegation = 5.0f;
+	float OpinionPerTradeRoute = 2.0f;
+	float OpinionTradeRouteMax = 6.0f;
+	float OpinionPerFriction = -0.5f;
+	/** 关系值总数夹在 ± 这个数 */
+	float OpinionLimit = 100.0f;
+	/** 档位（只用于显示）：≥ 友好线是友好，≤ 敌视线是敌视 */
+	float OpinionFriendlyLine = 30.0f;
+	float OpinionHostileLine = -30.0f;
+	/** 派代表团花多少金币（交给对方国库） */
+	float DelegationGold = 10.0f;
 };
 
 namespace XWDiplomacy
@@ -136,6 +196,16 @@ namespace XWDiplomacy
 
 	/** From 对 Toward 攒下的信仰摩擦（w2b） */
 	XWCORE_API float GetFaithFriction(const FEntityRegistry& Entities, FCivilizationHandle From, FCivilizationHandle Toward);
+
+	/** From 对 Toward 的关系值，逐项（w3） */
+	XWCORE_API FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
+	XWCORE_API float GetOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
+
+	/** 关系值的档位名：友好 / 中立 / 敌视 */
+	XWCORE_API const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion);
+
+	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
+	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
 	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);

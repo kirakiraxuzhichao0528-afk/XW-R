@@ -338,6 +338,24 @@ namespace
 		V.Field(TEXT("FrictionGuardLine"), P.FrictionGuardLine);
 		V.Field(TEXT("FrictionHolyWarLine"), P.FrictionHolyWarLine);
 		V.Field(TEXT("HolyWarWearinessScale"), P.HolyWarWearinessScale);
+		V.Field(TEXT("OpinionWarOnUsFormal"), P.OpinionWarOnUsFormal);
+		V.Field(TEXT("OpinionWarOnUsSurprise"), P.OpinionWarOnUsSurprise);
+		V.Field(TEXT("OpinionWarOnUsHoly"), P.OpinionWarOnUsHoly);
+		V.Field(TEXT("OpinionWarOnOthersFormal"), P.OpinionWarOnOthersFormal);
+		V.Field(TEXT("OpinionWarOnOthersSurprise"), P.OpinionWarOnOthersSurprise);
+		V.Field(TEXT("OpinionWarOnOthersHoly"), P.OpinionWarOnOthersHoly);
+		V.Field(TEXT("OpinionCityTaken"), P.OpinionCityTaken);
+		V.Field(TEXT("OpinionPeaceMade"), P.OpinionPeaceMade);
+		V.Field(TEXT("OpinionRetain"), P.OpinionRetain);
+		V.Field(TEXT("OpinionAtWar"), P.OpinionAtWar);
+		V.Field(TEXT("OpinionDelegation"), P.OpinionDelegation);
+		V.Field(TEXT("OpinionPerTradeRoute"), P.OpinionPerTradeRoute);
+		V.Field(TEXT("OpinionTradeRouteMax"), P.OpinionTradeRouteMax);
+		V.Field(TEXT("OpinionPerFriction"), P.OpinionPerFriction);
+		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);
+		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);
+		V.Field(TEXT("OpinionHostileLine"), P.OpinionHostileLine);
+		V.Field(TEXT("DelegationGold"), P.DelegationGold);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)

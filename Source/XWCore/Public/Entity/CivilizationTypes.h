@@ -102,6 +102,23 @@ struct FDiplomaticTie
 	}
 };
 
+/**
+ * 关系值的记账部分（外交 w3，`World/Diplomacy.h` 的 `EOpinionSource` 前 4 项）：发生一次记一笔，和平 / 戒备时每回合回落、交战时不回落。
+ * 按类分开存，所以「他为什么讨厌我」能逐条看到。
+ */
+struct FOpinionMemory
+{
+	static constexpr int32 Num = 4;   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和
+
+	float Values[Num] = {};
+
+	friend FArchive& operator<<(FArchive& Ar, FOpinionMemory& M)
+	{
+		for (float& V : M.Values) { Ar << V; }
+		return Ar;
+	}
+};
+
 struct FCivilization
 {
 	/** 文明名。⚠️ 当前是占位生成器产出的 */
@@ -204,6 +221,12 @@ struct FCivilization
 	 * 本国因对方的神动荡的城，每回合往上加，再按比例回落。过第一道线自动戒备、在线上解不了戒备；过第二道线本国的王能宣圣战。
 	 */
 	TMap<FCivilizationHandle, float> FaithFriction;
+
+	/** 关系值的记账部分：对方文明 → 本国对它记下的几笔（外交 w3）。现状部分每次现算，不存 */
+	TMap<FCivilizationHandle, FOpinionMemory> OpinionMemory;
+
+	/** 本国派了代表团的文明（外交 w3）。两国开战就撤回 */
+	TSet<FCivilizationHandle> DelegationsSent;
 
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
@@ -315,6 +338,8 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
 		Ar << Civ.WarWeariness;                               // ⭐ 同日（外交 w2）—— 60 → 61
 		XWArchive::SerializeSorted(Ar, Civ.FaithFriction);    // ⭐ 2026-10-03（外交 w2b）—— 61 → 62
+		XWArchive::SerializeSorted(Ar, Civ.OpinionMemory);    // ⭐ 同日（外交 w3）—— 62 → 63
+		XWArchive::SerializeSorted(Ar, Civ.DelegationsSent);  // ⭐ 同日（外交 w3）—— 62 → 63
 		return Ar;
 	}
 };

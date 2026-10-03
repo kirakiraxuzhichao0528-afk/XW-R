@@ -6,7 +6,9 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/Chronicle.h"
+#include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
@@ -32,6 +34,7 @@ const TCHAR* GetDiploOrderName(EDiploOrder Order)
 	case EDiploOrder::ProposePeace: return TEXT("提议议和");
 	case EDiploOrder::AcceptPeace:  return TEXT("同意议和");
 	case EDiploOrder::RejectPeace:  return TEXT("拒绝议和");
+	case EDiploOrder::SendDelegation: return TEXT("派代表团");
 	default:                        return TEXT("?");
 	}
 }
@@ -51,9 +54,30 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::NoOffer:         return TEXT("NoOffer");
 	case EDiploOrderResult::FaithConflict:   return TEXT("FaithConflict");
 	case EDiploOrderResult::FaithTooLow:     return TEXT("FaithTooLow");
+	case EDiploOrderResult::NotExplored:     return TEXT("NotExplored");
+	case EDiploOrderResult::NoGold:          return TEXT("NoGold");
+	case EDiploOrderResult::AlreadySent:     return TEXT("AlreadySent");
 	default:                                 return TEXT("?");
 	}
 }
+
+const TCHAR* GetOpinionSourceName(EOpinionSource Source)
+{
+	switch (Source)
+	{
+	case EOpinionSource::WarOnUs:       return TEXT("对我宣战");
+	case EOpinionSource::WarOnOthers:   return TEXT("对别国宣战");
+	case EOpinionSource::TookOurCities: return TEXT("占了我的城");
+	case EOpinionSource::MadePeace:     return TEXT("和我议和");
+	case EOpinionSource::AtWar:         return TEXT("正在交战");
+	case EOpinionSource::Delegation:    return TEXT("代表团");
+	case EOpinionSource::TradeRoutes:   return TEXT("商路");
+	case EOpinionSource::FaithFriction: return TEXT("信仰摩擦");
+	default:                            return TEXT("?");
+	}
+}
+
+static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "记账部分的类数要和 EOpinionSource 前几项对上");
 
 namespace XWDiplomacy
 {
@@ -108,6 +132,11 @@ bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHan
 	}
 	else
 	{
+		if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）
+		{
+			CA->DelegationsSent.Remove(B);
+			CB->DelegationsSent.Remove(A);
+		}
 		FDiplomaticTie Tie;
 		Tie.State = (uint8)State;
 		Tie.SinceTurn = Turn;
@@ -159,6 +188,16 @@ namespace
 	}
 
 	bool InTruce(const FDiplomaticTie* Tie) { return Tie && Tie->TruceUntil != INDEX_NONE; }
+
+	/** From 对 Toward 的关系值记一笔（w3） */
+	void AddMemory(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)
+	{
+		FCivilization* Civ = World.GetEntities().FindCivilization(From);
+		if (!Civ || !Toward.IsSet() || From == Toward || (int32)Kind >= FOpinionMemory::Num) { return; }
+		const float Limit = World.DiplomacyParams.OpinionLimit;
+		float& Slot = Civ->OpinionMemory.FindOrAdd(Toward).Values[(int32)Kind];
+		Slot = FMath::Clamp(Slot + Value, -Limit, Limit);
+	}
 
 	/** Proposer 提的议和还在不在（没过期） */
 	bool HasLiveOffer(const FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Answerer)
@@ -239,6 +278,17 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		if (State != EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
 		return HasLiveOffer(World, Target, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoOffer;
 
+	case EDiploOrder::SendDelegation:
+	{
+		if (State != EDiplomaticState::Peace) { return EDiploOrderResult::WrongState; }
+		if (Civ->DelegationsSent.Contains(Target)) { return EDiploOrderResult::AlreadySent; }
+		// 本作没有「遇见」：认知地图上探到过对方首都才派得出去
+		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(By);
+		if (!Capital || Capital->Civilization != Target || !Knowledge || !Knowledge->IsExplored(Capital->CenterTile)) { return EDiploOrderResult::NotExplored; }
+		return Civ->GetTreasury(EYieldType::Gold) >= World.DiplomacyParams.DelegationGold ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
+	}
+
 	default:
 		return EDiploOrderResult::BadCivilization;
 	}
@@ -279,6 +329,16 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		const float Lump = bSurprise ? P.WearinessSurpriseWar : bHoly ? P.WearinessFormalWar * P.HolyWarWearinessScale : P.WearinessFormalWar;
 		Civ->WarWeariness = FMath::Min(Civ->WarWeariness + Lump, P.WearinessMax);
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
+
+		// 关系值（w3）：被宣战方记「对我宣战」；其余所有文明记「对别国宣战」——不分认不认识（H-152）
+		AddMemory(World, Target, By, EOpinionSource::WarOnUs, bSurprise ? P.OpinionWarOnUsSurprise : bHoly ? P.OpinionWarOnUsHoly : P.OpinionWarOnUsFormal);
+		TArray<FCivilizationHandle> Others;
+		Entities.ForEachCivilization([&Others](FCivilizationHandle H, const FCivilization&) { Others.Add(H); });
+		for (FCivilizationHandle Other : Others)
+		{
+			if (Other == By || Other == Target) { continue; }
+			AddMemory(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
+		}
 		break;
 	}
 
@@ -292,11 +352,24 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		FindTieMutable(Entities, By, Target)->TruceUntil = Turn + P.TruceTurns;
 		FindTieMutable(Entities, Target, By)->TruceUntil = Turn + P.TruceTurns;
 		NoteChronicle(World, EChronicleKind::PeaceMade, Target, By, 0);
+		AddMemory(World, By, Target, EOpinionSource::MadePeace, P.OpinionPeaceMade);
+		AddMemory(World, Target, By, EOpinionSource::MadePeace, P.OpinionPeaceMade);
 		break;
 
 	case EDiploOrder::RejectPeace:
 		FindTieMutable(Entities, Target, By)->PeaceOfferTurn = INDEX_NONE;
 		break;
+
+	case EDiploOrder::SendDelegation:
+	{
+		// 金币交给对方国库（照文明6）
+		FCivilization* Civ = Entities.FindCivilization(By);
+		FCivilization* Other = Entities.FindCivilization(Target);
+		Civ->Treasury.Add(EYieldType::Gold, -P.DelegationGold);
+		Other->Treasury.Add(EYieldType::Gold, P.DelegationGold);
+		Civ->DelegationsSent.Add(Target);
+		break;
+	}
 
 	default:
 		break;
@@ -402,7 +475,28 @@ void TickDiplomacy(FXWWorld& World)
 		}
 	}
 
-	// ③ 厌战：自己宣的仗每回合涨（圣战按比例），没有就回落
+	// ③ 关系值记账：和平 / 戒备时回落，交战时不动；几项都接近 0 就清掉（w3）
+	for (FCivilizationHandle H : Civs)
+	{
+		FCivilization* Civ = Entities.FindCivilization(H);
+		if (!Civ) { continue; }
+		TArray<FCivilizationHandle> Faded;
+		for (TPair<FCivilizationHandle, FOpinionMemory>& Pair : Civ->OpinionMemory)
+		{
+			if (!Entities.FindCivilization(Pair.Key)) { Faded.Add(Pair.Key); continue; }
+			if (GetState(Entities, H, Pair.Key) == EDiplomaticState::War) { continue; }
+			bool bAnyLeft = false;
+			for (float& V : Pair.Value.Values)
+			{
+				V *= P.OpinionRetain;
+				if (FMath::Abs(V) < 0.01f) { V = 0.0f; } else { bAnyLeft = true; }
+			}
+			if (!bAnyLeft) { Faded.Add(Pair.Key); }
+		}
+		for (FCivilizationHandle Key : Faded) { Civ->OpinionMemory.Remove(Key); }
+	}
+
+	// ④ 厌战：自己宣的仗每回合涨（圣战按比例），没有就回落
 	for (FCivilizationHandle H : Civs)
 	{
 		FCivilization* Civ = Entities.FindCivilization(H);
@@ -431,6 +525,60 @@ float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 	return C ? -FMath::Min(C->WarWeariness, World.DiplomacyParams.WearinessMax) : 0.0f;
+}
+
+
+// --- 关系值（w3）---------------------------------------------------------------
+
+FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
+{
+	FOpinionBreakdown Out;
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* Civ = Entities.FindCivilization(From);
+	const FCivilization* Other = Entities.FindCivilization(Toward);
+	if (!Civ || !Other || From == Toward) { return Out; }
+	const FDiplomacyParams& P = World.DiplomacyParams;
+
+	// 记账
+	if (const FOpinionMemory* Memory = Civ->OpinionMemory.Find(Toward))
+	{
+		for (int32 I = 0; I < FOpinionMemory::Num; ++I) { Out.Contributions[I] = Memory->Values[I]; }
+	}
+
+	// 现状
+	Out.Contributions[(int32)EOpinionSource::AtWar] = IsAtWar(Entities, From, Toward) ? P.OpinionAtWar : 0.0f;
+	Out.Contributions[(int32)EOpinionSource::Delegation] = Other->DelegationsSent.Contains(From) ? P.OpinionDelegation : 0.0f;
+	int32 Routes = 0;
+	for (const FTradeRoute& Route : World.TradeRoutes)
+	{
+		const FCity* Home = World.GetCities().Find(Route.HomeCity);
+		const FCity* Target = World.GetCities().Find(Route.TargetCity);
+		if (Home && Target && Home->Civilization == Toward && Target->Civilization == From) { ++Routes; }
+	}
+	Out.Contributions[(int32)EOpinionSource::TradeRoutes] = FMath::Min(Routes * P.OpinionPerTradeRoute, P.OpinionTradeRouteMax);
+	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(Entities, From, Toward) * P.OpinionPerFriction;
+
+	float Sum = 0.0f;
+	for (float V : Out.Contributions) { Sum += V; }
+	Out.Total = FMath::Clamp(Sum, -P.OpinionLimit, P.OpinionLimit);
+	return Out;
+}
+
+float GetOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
+{
+	return ComputeOpinion(World, From, Toward).Total;
+}
+
+const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion)
+{
+	if (Opinion >= World.DiplomacyParams.OpinionFriendlyLine) { return TEXT("友好"); }
+	if (Opinion <= World.DiplomacyParams.OpinionHostileLine) { return TEXT("敌视"); }
+	return TEXT("中立");
+}
+
+void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser)
+{
+	AddMemory(World, Loser, Conqueror, EOpinionSource::TookOurCities, World.DiplomacyParams.OpinionCityTaken);
 }
 
 } // namespace XWDiplomacy

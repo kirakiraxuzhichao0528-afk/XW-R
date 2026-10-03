@@ -220,3 +220,21 @@ Diplomacy,FrictionRetain,0.95,信仰摩擦每回合留下几成（先乘再加�
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）
 Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战按正式宣战的几成算（宣战那一下和每回合都是；文明6 圣战好战度 50%）
+Diplomacy,OpinionWarOnUsFormal,-30,关系值记账：对我正式宣战，我对它记多少（外交 w3）
+Diplomacy,OpinionWarOnUsSurprise,-45,关系值记账：对我突袭宣战（文明6 突袭是正式的 150%）
+Diplomacy,OpinionWarOnUsHoly,-15,关系值记账：对我宣圣战（文明6 圣战 50%）
+Diplomacy,OpinionWarOnOthersFormal,-6,关系值记账：对别国正式宣战，其余所有文明对它记多少（不分认不认识，H-152）
+Diplomacy,OpinionWarOnOthersSurprise,-9,关系值记账：对别国突袭宣战
+Diplomacy,OpinionWarOnOthersHoly,-3,关系值记账：对别国宣圣战
+Diplomacy,OpinionCityTaken,-15,关系值记账：打下我一座城（叛离、迁徙让出的不算）
+Diplomacy,OpinionPeaceMade,10,关系值记账：和我议和（双方都记）
+Diplomacy,OpinionRetain,0.97,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落
+Diplomacy,OpinionAtWar,-20,关系值现状：正在交战
+Diplomacy,OpinionDelegation,5,关系值现状：对方在我这里有代表团
+Diplomacy,OpinionPerTradeRoute,2,关系值现状：对方通往我城的商路每条
+Diplomacy,OpinionTradeRouteMax,6,关系值现状：商路那一项最多加几
+Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 1 点
+Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
+Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
+Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
+Diplomacy,DelegationGold,10,派代表团花多少金币，交给对方国库（文明6 原值）
