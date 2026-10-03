@@ -83,6 +83,9 @@ struct FDiplomaticTie
 	/** 交战时：是不是突袭宣战 */
 	bool bSurprise = false;
 
+	/** 交战时：是不是圣战（厌战减半；外交 w2b） */
+	bool bHolyWar = false;
+
 	/** 我方向对方提议议和的回合；INDEX_NONE = 没提 */
 	int32 PeaceOfferTurn = INDEX_NONE;
 
@@ -94,6 +97,7 @@ struct FDiplomaticTie
 		Ar << T.bDeclaredByUs;
 		Ar << T.bSurprise;
 		Ar << T.PeaceOfferTurn;
+		Ar << T.bHolyWar;   // 外交 w2b —— 61 → 62
 		return Ar;
 	}
 };
@@ -194,6 +198,12 @@ struct FCivilization
 
 	/** 厌战：宣战时一次性涨、自己宣的仗每打一回合涨、没有自己宣的仗时回落；本国每座城每回合忠诚度扣这么多（外交 w2） */
 	float WarWeariness = 0.0f;
+
+	/**
+	 * 信仰摩擦：对方文明 → 本国对它攒下的摩擦（外交 w2b）。对方的神在本国城里的信众、对方在本国城传教的人、
+	 * 本国因对方的神动荡的城，每回合往上加，再按比例回落。过第一道线自动戒备、在线上解不了戒备；过第二道线本国的王能宣圣战。
+	 */
+	TMap<FCivilizationHandle, float> FaithFriction;
 
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
@@ -304,6 +314,7 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
 		Ar << Civ.WarWeariness;                               // ⭐ 同日（外交 w2）—— 60 → 61
+		XWArchive::SerializeSorted(Ar, Civ.FaithFriction);    // ⭐ 2026-10-03（外交 w2b）—— 61 → 62
 		return Ar;
 	}
 };

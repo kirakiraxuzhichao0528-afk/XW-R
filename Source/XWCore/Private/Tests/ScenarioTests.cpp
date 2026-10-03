@@ -904,6 +904,14 @@ namespace XWScenario
 			}
 			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
 		}
+		else if (Do == TEXT("Friction"))
+		{
+			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
+			if (!Civ || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return; }
+			Civ->FaithFriction.Add(Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
+		}
 		else if (Do == TEXT("DiploOrder"))
 		{
 			// 王下外交指令（外交 w2）：{"Do":"DiploOrder","By":0,"Target":1,"Order":"宣布戒备" | "解除戒备" | "正式宣战" | "突袭宣战" | "提议议和" | "同意议和" | "拒绝议和","Expect":"Ok"}
@@ -1871,6 +1879,17 @@ namespace XWScenario
 			const int32 Got = Run.World.GetChronicle().CountOf(Kind);
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("编年史「%s」想要 %d 条，实际 %d"), GetChronicleKindName(Kind), Want, Got)); }
+		}
+		else if (Check == TEXT("Friction"))
+		{
+			// 信仰摩擦（外交 w2b）：From、Toward、Above / Below
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("Friction 的文明序号写错了")); return; }
+			const float Got = XWDiplomacy::GetFaithFriction(Run.World.GetEntities(), Run.CivList[From], Run.CivList[Toward]);
+			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("Below"), Below);
+			S.TryGetNumberField(TEXT("Above"), Above);
+			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("信仰摩擦 %.4f 不在 (%s, %s) 里"), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else if (Check == TEXT("Weariness"))
 		{

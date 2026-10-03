@@ -25,6 +25,10 @@ struct FDiplomaticTie;
  *   正式宣战：戒备满 N 回合、解开「拓疆」→ 交战。突袭宣战：和平或戒备随时 → 交战，厌战涨得多。
  *   提议议和 → 对方的王同意 / 拒绝（N 回合没答复作废）；同意 → 停战：戒备 N 回合，期间谁都不能宣战，到了自动回和平。
  *   代价：宣战方厌战一次性涨，自己宣的仗每打一回合再涨，没有自己宣的仗时回落；本国每城每回合忠诚度扣厌战值。
+ *
+ * 信仰冲突（w2b）：每个文明对别的文明攒「信仰摩擦」（对方的神在本国城里的信众、对方在本国城传教的人、本国因对方的神动荡的城）。
+ *   过第一道线：和平自动转戒备；两边任一方向在线上，都不能解除戒备。
+ *   过第二道线：本国的王可以宣「圣战」——不用戒备满几回合、不用「拓疆」，厌战减半。不会自动开战。
  */
 enum class EDiplomaticState : uint8
 {
@@ -44,6 +48,7 @@ enum class EDiploOrder : uint8
 	LiftGuard,      // 解除戒备
 	FormalWar,      // 正式宣战
 	SurpriseWar,    // 突袭宣战
+	HolyWar,        // 圣战（信仰摩擦过第二道线；w2b）
 	ProposePeace,   // 提议议和
 	AcceptPeace,    // 同意议和（对方提的）
 	RejectPeace,    // 拒绝议和
@@ -64,6 +69,8 @@ enum class EDiploOrderResult : uint8
 	GuardTooShort,     // 戒备还没满几回合，不能正式宣战
 	NotUnlocked,       // 没解开「拓疆」，不能正式宣战
 	NoOffer,           // 对方没提议和（或已过期）
+	FaithConflict,     // 信仰摩擦还在第一道线上，不能解除戒备（w2b）
+	FaithTooLow,       // 本国对对方的信仰摩擦没到第二道线，不能宣圣战（w2b）
 
 	Num
 };
@@ -88,6 +95,19 @@ struct FDiplomacyParams
 	float WearinessRecoveryPerTurn = 0.5f;
 	/** 厌战最多扣到每回合几点忠诚度 */
 	float WearinessMax = 6.0f;
+
+	/** 信仰摩擦每回合涨多少：本国城里每个信对方神的人 / 对方每个正在本国城传教的人 / 本国每座因对方的神动荡的城 */
+	float FrictionPerBeliever = 0.1f;
+	float FrictionPerPreacher = 1.0f;
+	float FrictionPerUnrestCity = 3.0f;
+	/** 信仰摩擦每回合留下几成（先乘这个再加这回合涨的） */
+	float FrictionRetain = 0.95f;
+	/** 第一道线：自动戒备、解不了戒备 */
+	float FrictionGuardLine = 20.0f;
+	/** 第二道线：能宣圣战 */
+	float FrictionHolyWarLine = 50.0f;
+	/** 圣战的厌战（宣战那一下和每回合）按正式宣战的几成算 */
+	float HolyWarWearinessScale = 0.5f;
 };
 
 namespace XWDiplomacy
@@ -113,6 +133,9 @@ namespace XWDiplomacy
 
 	/** 每回合一次：议和提议过期、停战期到点回和平、厌战涨落 */
 	XWCORE_API void TickDiplomacy(FXWWorld& World);
+
+	/** From 对 Toward 攒下的信仰摩擦（w2b） */
+	XWCORE_API float GetFaithFriction(const FEntityRegistry& Entities, FCivilizationHandle From, FCivilizationHandle Toward);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
 	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);

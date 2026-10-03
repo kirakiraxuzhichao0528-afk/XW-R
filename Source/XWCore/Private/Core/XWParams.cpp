@@ -331,6 +331,13 @@ namespace
 		V.Field(TEXT("WearinessPerWarTurn"), P.WearinessPerWarTurn);
 		V.Field(TEXT("WearinessRecoveryPerTurn"), P.WearinessRecoveryPerTurn);
 		V.Field(TEXT("WearinessMax"), P.WearinessMax);
+		V.Field(TEXT("FrictionPerBeliever"), P.FrictionPerBeliever);
+		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
+		V.Field(TEXT("FrictionPerUnrestCity"), P.FrictionPerUnrestCity);
+		V.Field(TEXT("FrictionRetain"), P.FrictionRetain);
+		V.Field(TEXT("FrictionGuardLine"), P.FrictionGuardLine);
+		V.Field(TEXT("FrictionHolyWarLine"), P.FrictionHolyWarLine);
+		V.Field(TEXT("HolyWarWearinessScale"), P.HolyWarWearinessScale);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)
