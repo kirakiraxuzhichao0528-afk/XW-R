@@ -98,7 +98,10 @@ ESkillSlotResult CanUnequip(const FXWWorld& World, FPersonHandle PersonHandle, i
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
-	return Person->SkillSlots[Slot].IsNone() ? ESkillSlotResult::EmptySlot : ESkillSlotResult::Ok;
+	if (Person->SkillSlots[Slot].IsNone()) { return ESkillSlotResult::EmptySlot; }
+	// 非凡者槽 1 的神赐术式：晋升时选定，不能卸（卸了也装不回去；用户 2026-10-04 定）
+	if (Slot == 0 && Person->Rank != ESequenceRank::Mortal && !XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }
+	return ESkillSlotResult::Ok;
 }
 
 bool Unequip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot)

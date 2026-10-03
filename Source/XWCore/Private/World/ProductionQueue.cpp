@@ -437,19 +437,19 @@ float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency)
 	}
 }
 
-EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
+EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Item,
 	EPurchaseCurrency Currency,
-	FCityRegistry& Cities, FDistrictRegistry& Districts, FEntityRegistry& Entities,
+	const FCityRegistry& Cities, const FDistrictRegistry& Districts, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
 	const FProgressTreeSet& Trees)
 {
-	FCity* City = Cities.Find(CityHandle);
+	const FCity* City = Cities.Find(CityHandle);
 	if (!City)
 	{
 		return EProductionResult::InvalidCity;
 	}
 
-	FCivilization* Civ = Entities.FindCivilization(City->Civilization);
+	const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
 	if (!Civ)
 	{
 		return EProductionResult::InvalidCity;
@@ -480,6 +480,25 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	{
 		return EProductionResult::NotEnoughCurrency;
 	}
+	return EProductionResult::Ok;
+}
+
+EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
+	EPurchaseCurrency Currency,
+	FCityRegistry& Cities, FDistrictRegistry& Districts, FEntityRegistry& Entities,
+	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
+	const FProgressTreeSet& Trees)
+{
+	const EProductionResult Check = CanPurchase(CityHandle, Item, Currency, Cities, Districts, Entities, Map, Grid, Params, Trees);
+	if (Check != EProductionResult::Ok)
+	{
+		return Check;
+	}
+	FCity* City = Cities.Find(CityHandle);
+	const EYieldType Yield =
+		(Currency == EPurchaseCurrency::Gold)  ? EYieldType::Gold  :
+		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
+	const float Price = GetPurchasePrice(Item, Currency);
 
 	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）
 	if (!Realize(CityHandle, Item, Cities, Districts, Map, Grid, Params))
@@ -489,7 +508,7 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 
 	// ⚠️ 扣钱放在**成功之后** —— 失败了不能白扣。
 	//    反过来写的话，一次失败的购买会静默地烧掉玩家的国库。
-	Civ = Entities.FindCivilization(City->Civilization);
+	FCivilization* Civ = Entities.FindCivilization(City->Civilization);
 	Civ->Treasury.Values[(int32)Yield] -= Price;
 
 	// 队列里如果排着同一件事，把它撤掉

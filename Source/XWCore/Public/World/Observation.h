@@ -6,7 +6,10 @@
 #include "Entity/EntityHandles.h"
 #include "Entity/SequenceTable.h"
 #include "World/Commands.h"
+#include "World/ProductionItem.h"
+#include "World/ProjectTypes.h"
 #include "World/TileTypes.h"
+#include "World/YieldTypes.h"
 
 class FXWWorld;
 
@@ -17,7 +20,8 @@ class FXWWorld;
  * 关于地图与别人的一切只来自本文明的认知层：见过的格是上次看到的样子，正看着的格才有现在的人；
  * 别国的内情按情报层裁剪（`XWDiplomacy::GetIntelLevel`：序列要 L2，神性、人口要 L3）。
  * b1：普通人的局面。b2：「能做的事」——每个候选都过了 `XWCommand::Check`，原样下令就行；
- *     晋升、装术式、闯关的组合只给部件，决策方挑好再下令（下令时还会再查）。b3 / b4 加城主与王。
+ *     晋升、装术式、闯关的组合只给部件，决策方挑好再下令（下令时还会再查）。
+ * b3：城主的局面与能做的事（排区域、排构筑神迹、打造只给部件）。b4 加王。
  */
 
 /** 观察层的范围参数（`Params.csv` 的 AI 段） */
@@ -27,6 +31,8 @@ struct FAIParams
 	int32 ObsRadius = 4;
 	/** 「能做的事」里移动候选最多列几格（近的先列） */
 	int32 MaxMoveCandidates = 40;
+	/** 城主看城中心周围几格（领土最多 5 环，再往外看 1 圈；威胁也按这个范围） */
+	int32 CityObsRadius = 6;
 };
 
 /** 自己 */
@@ -165,6 +171,96 @@ struct FPersonObservation
 	TArray<FTrialParts> Trials;
 };
 
+/** 城里的一个市民（本文明的人，全给） */
+struct FObservedCitizen
+{
+	FPersonHandle Handle;
+	FString Name;
+	ESequenceRank Rank = ESequenceRank::Mortal;
+	float Divinity = 0.0f;
+	/** 在种哪一格；INDEX_NONE = 没种地 */
+	int32 WorkTile = INDEX_NONE;
+	/** 在哪个区域当专家；无效 = 不是专家 */
+	FDistrictHandle SpecialistAt;
+};
+
+/** 排区域 / 排构筑神迹的部件：这一种能放在哪些格 */
+struct FPlacementParts
+{
+	/** 排区域用 */
+	EDistrictType DistrictType = EDistrictType::CityCenter;
+	/** 排构筑神迹用 */
+	FName Wonder;
+	TArray<int32> Tiles;
+};
+
+/** 打造的部件：决策方配单子（装备 + 首都库的安抚物 + 奇珍 + 战略资源），下令时再查 */
+struct FCraftParts
+{
+	bool bListed = false;
+	FName Project;
+	/** 这栋楼的保底品级（安抚物最多高一档） */
+	int32 BaseTier = INDEX_NONE;
+	/** 已解锁的装备 */
+	TArray<FName> Equipment;
+	/** 首都库里的安抚物 */
+	TArray<FItemHandle> Appeasements;
+	/** 有存量、成套的奇珍 */
+	TArray<FName> Luxuries;
+	/** 有存量的战略资源 */
+	TArray<FName> Strategics;
+};
+
+/** 一座城这回合的局面（城主看的；城主空缺时王看） */
+struct FCityObservation
+{
+	int32 Turn = 0;
+	FCityHandle City;
+	/** 下令的人：城主，空缺时是王（同指令层的权限）；都没有就不列能做的事 */
+	FPersonHandle Issuer;
+	bool bIssuerIsKing = false;
+
+	// --- 本城 ---
+	int32 Population = 0;
+	float Food = 0.0f;
+	float FoodNeeded = 0.0f;
+	float Housing = 0.0f;
+	float Loyalty = 0.0f;
+	FString LoyaltyLevel;
+	float SerenitySurplus = 0.0f;
+	FString SerenityLevel;
+	FYields Yields;
+	/** 本文明国库（买东西看） */
+	FYields Treasury;
+	TArray<FProductionItem> Queue;
+	TArray<FActiveProject> Projects;
+	TArray<FDistrictHandle> Districts;
+	bool bWalls = false;
+	FPersonHandle Defender;
+	FPersonHandle Shooter;
+	bool bCanShoot = false;
+	FGodHandle UnrestGod;
+	int32 UnrestTurn = INDEX_NONE;
+	TArray<FItemHandle> Vault;
+	TArray<FObservedCitizen> Citizens;
+
+	// --- 周围：城中心 CityObsRadius 格内见过的格 + 本城所有的格；人与城同普通人的口径 ---
+	TArray<FObservedTile> Tiles;
+	/** 能买的格 → 价钱 */
+	TMap<int32, float> TilePrices;
+	TArray<FObservedPerson> People;
+	TArray<FObservedCity> Cities;
+
+	// --- 能做的事 ---
+	TArray<FXWCommand> Actions;
+	/** 要花钱的候选（购买、买地）：下标 → 价钱 */
+	TMap<int32, float> ActionCosts;
+	TArray<FObservedUnavailable> Unavailable;
+	TArray<FPlacementParts> DistrictSites;
+	TArray<FPlacementParts> WonderSites;
+	FCraftParts Craft;
+};
+
 namespace XWObserve
 {
 	/** 普通人的局面（以自己为圆心；在城里就以城中心为圆心）。人不存在返回空的 */
@@ -172,4 +268,10 @@ namespace XWObserve
 
 	/** 局面 → JSON（字段名英文，内容中文名；格子写 [列, 行]）。bPretty = 换行缩进（开发命令用） */
 	XWCORE_API FString ToJson(const FXWWorld& World, const FPersonObservation& Observation, bool bPretty = false);
+
+	/** 一座城的局面（城主看的，城主空缺时王看）。城不存在返回空的 */
+	XWCORE_API FCityObservation ObserveCity(const FXWWorld& World, FCityHandle City);
+
+	/** 城的局面 → JSON（同上的写法） */
+	XWCORE_API FString ToJson(const FXWWorld& World, const FCityObservation& Observation, bool bPretty = false);
 }

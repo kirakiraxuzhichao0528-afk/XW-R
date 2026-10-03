@@ -512,6 +512,44 @@ namespace XWScenario
 	int32 TileOf(FRun& Run, const FString& Id) { const FPerson* P = Run.Person(Id); return P ? P->TileIndex : INDEX_NONE; }
 
 
+	/**
+	 * 能做的事 / 做不了的事（观察层 b2、b3 共用）：
+	 *   Action = 动词中文名，可带 ActionTile / ActionTarget / ActionId；Has（默认 true）= 想要在 / 不在候选里
+	 *   Unavailable = 动词中文名；Has（默认 true）；Code = 想要的原因代码
+	 */
+	void CheckObservedActions(FRun& Run, int32 Index, const FJsonObject& S, const FString& Who, const TArray<FXWCommand>& Actions, const TArray<FObservedUnavailable>& Unavailable)
+	{
+		FString Text;
+		if (S.TryGetStringField(TEXT("Action"), Text))
+		{
+			const bool bTile = S.HasField(TEXT("ActionTile"));
+			const int32 Tile = bTile ? TileAt(Run, S, TEXT("ActionTile")) : INDEX_NONE;
+			FString TargetName, IdText;
+			const bool bTarget = S.TryGetStringField(TEXT("ActionTarget"), TargetName);
+			const FPersonHandle Target = bTarget ? Run.Get(TargetName) : FPersonHandle();
+			const bool bId = S.TryGetStringField(TEXT("ActionId"), IdText);
+			const bool bGot = Actions.ContainsByPredicate([&](const FXWCommand& C)
+			{
+				return Text == GetCommandVerbName(C.Verb) && (!bTile || C.Tile == Tile) && (!bTarget || C.Target == Target) && (!bId || C.Id == FName(*IdText));
+			});
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 能做的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+		}
+		if (S.TryGetStringField(TEXT("Unavailable"), Text))
+		{
+			const FObservedUnavailable* U = Unavailable.FindByPredicate([&Text](const FObservedUnavailable& X)
+			{
+				return X.Verb != ECommandVerb::Num && Text == GetCommandVerbName(X.Verb);
+			});
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			FString Code;
+			if ((U != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 做不了的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+			else if (U && S.TryGetStringField(TEXT("Code"), Code) && U->Code != Code) { Run.Fail(Index, FString::Printf(TEXT("「%s」做不了的原因想要 %s，实际 %s（%s）"), *Text, *Code, *U->Code, *U->Text)); }
+		}
+	}
+
 	/** 指令层的场景动作与检查（AI 第 a 步）：和外交一样单独一个函数，不往 RunStep 的 else if 链上挂。处理了返回 true */
 	bool RunCommandStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -614,37 +652,43 @@ namespace XWScenario
 				int32 Count = 0;
 				if (S.TryGetNumberField(TEXT("Remembered"), Count) && (!Tile || Tile->RememberedCount != Count)) { Run.Fail(Index, FString::Printf(TEXT("记忆中的人数想要 %d，实际 %d"), Count, Tile ? Tile->RememberedCount : -1)); }
 			}
-			// 能做的事（b2）：Action = 动词中文名，可带 ActionTile / ActionTarget；Has（默认 true）= 想要在 / 不在候选里
-			if (S.TryGetStringField(TEXT("Action"), Text))
-			{
-				const bool bTile = S.HasField(TEXT("ActionTile"));
-				const int32 Tile = bTile ? TileAt(Run, S, TEXT("ActionTile")) : INDEX_NONE;
-				FString TargetName;
-				const bool bTarget = S.TryGetStringField(TEXT("ActionTarget"), TargetName);
-				const FPersonHandle Target = bTarget ? Run.Get(TargetName) : FPersonHandle();
-				const bool bGot = Obs.Actions.ContainsByPredicate([&](const FXWCommand& C)
-				{
-					return Text == GetCommandVerbName(C.Verb) && (!bTile || C.Tile == Tile) && (!bTarget || C.Target == Target);
-				});
-				bool bWant = true;
-				S.TryGetBoolField(TEXT("Has"), bWant);
-				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 能做的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
-			}
-			// 做不了的事（b2）：Unavailable = 动词中文名；Has（默认 true）；Code = 想要的原因代码
-			if (S.TryGetStringField(TEXT("Unavailable"), Text))
-			{
-				const FObservedUnavailable* U = Obs.Unavailable.FindByPredicate([&Text](const FObservedUnavailable& X)
-				{
-					return X.Verb != ECommandVerb::Num && Text == GetCommandVerbName(X.Verb);
-				});
-				bool bWant = true;
-				S.TryGetBoolField(TEXT("Has"), bWant);
-				FString Code;
-				if ((U != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 做不了的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
-				else if (U && S.TryGetStringField(TEXT("Code"), Code) && U->Code != Code) { Run.Fail(Index, FString::Printf(TEXT("「%s」做不了的原因想要 %s，实际 %s（%s）"), *Text, *Code, *U->Code, *U->Text)); }
-			}
+			CheckObservedActions(Run, Index, S, Who, Obs.Actions, Obs.Unavailable);
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("局面转不出 JSON")); }
+		}
+		else if (Check == TEXT("ObsCity"))
+		{
+			// 城主的局面（AI 第 b3 步）：City = 哪座城；Issuer = 想要的下令人（城主，空缺时王）；Person + Seen = 6 格内看不看得见这个人（威胁）；
+			//   DistrictSite = 区域中文名或 Id + Has = 部件里有没有这种区域；Craft = 打造部件给没给；Action / Unavailable 同 Obs
+			const FString CityName = S.GetStringField(TEXT("City"));
+			const FCityHandle* City = Run.Cities.Find(CityName);
+			if (!City) { Run.Fail(Index, TEXT("没有这座城：") + CityName); return true; }
+			const FCityObservation Obs = XWObserve::ObserveCity(Run.World, *City);
+			FString Text;
+			if (S.TryGetStringField(TEXT("Issuer"), Text) && Obs.Issuer != Run.Get(Text)) { Run.Fail(Index, FString::Printf(TEXT("「%s」的下令人想要 %s"), *CityName, *Text)); }
+			if (S.TryGetStringField(TEXT("Person"), Text))
+			{
+				const FPersonHandle Target = Run.Get(Text);
+				const bool bGot = Obs.People.ContainsByPredicate([Target](const FObservedPerson& P) { return P.Handle == Target; });
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Seen"), bWant);
+				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("「%s」想要%s看见 %s"), *CityName, bWant ? TEXT("") : TEXT("不"), *Text)); }
+			}
+			if (S.TryGetStringField(TEXT("DistrictSite"), Text))
+			{
+				const bool bGot = Obs.DistrictSites.ContainsByPredicate([&Text](const FPlacementParts& P)
+				{
+					return Text == GetDistrictTypeName(P.DistrictType) || Text == GetDistrictTypeId(P.DistrictType);
+				});
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("「%s」排区域的部件里想要%s「%s」"), *CityName, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+			}
+			bool bCraft = false;
+			if (S.TryGetBoolField(TEXT("Craft"), bCraft) && Obs.Craft.bListed != bCraft) { Run.Fail(Index, FString::Printf(TEXT("「%s」打造部件想要%s给"), *CityName, bCraft ? TEXT("") : TEXT("不"))); }
+			CheckObservedActions(Run, Index, S, CityName, Obs.Actions, Obs.Unavailable);
+			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
+			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("城的局面转不出 JSON")); }
 		}
 		else if (Check == TEXT("CmdLog"))
 		{

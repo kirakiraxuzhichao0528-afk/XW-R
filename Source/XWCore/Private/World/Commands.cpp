@@ -303,21 +303,10 @@ namespace
 	/** 排区域 / 排建筑 / 购买共用：Id 是区域种类就是区域（目标格 = Tile），否则是建筑（所在区域 = Tile 上的区域） */
 	FProductionItem MakeProductionItem(const FXWWorld& World, FName Id, int32 Tile, bool bDistrict)
 	{
-		FProductionItem Item;
+		// 用生产队列自己的构造：成本从表里来（2026-10-04 修：原先自己拼、成本是 0，排进去下回合就完工、买也不花钱）
 		EDistrictType Type;
-		if (bDistrict && ParseDistrictType(Id, Type))
-		{
-			Item.Type = EProductionItemType::District;
-			Item.DistrictType = Type;
-			Item.TargetTile = Tile;
-		}
-		else
-		{
-			Item.Type = EProductionItemType::Building;
-			Item.BuildingId = Id;
-			Item.TargetDistrict = World.GetDistricts().GetDistrictAt(Tile);
-		}
-		return Item;
+		if (bDistrict && ParseDistrictType(Id, Type)) { return XWProduction::MakeDistrictItem(Type, Tile); }
+		return XWProduction::MakeBuildingItem(Id, World.GetDistricts().GetDistrictAt(Tile));
 	}
 
 	FCraftOrder MakeCraftOrder(const FXWCommand& C)
@@ -340,20 +329,17 @@ namespace
 	{
 		if (C.Slot < 0 || C.Slot > (int32)EPurchaseCurrency::Divinity) { return Fail(TEXT("BadCurrency"), TEXT("Slot 写货币：0 金币 / 1 信仰 / 2 神性")); }
 		const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
-		const FProductionItem Item = MakeProductionItem(World, C.Id, C.Tile, true);
-		if (!XWProduction::IsPurchasableWith(Item, Currency)) { return FromProduction(EProductionResult::WrongCurrency); }
-		const FCity* City = World.GetCities().Find(C.City);
-		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-		const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
-		if (!Civ || Civ->GetTreasury(Yield) < XWProduction::GetPurchasePrice(Item, Currency)) { return FromProduction(EProductionResult::NotEnoughCurrency); }
-		return Ok();
+		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
+			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
 	}
 
 	FCommandResult CheckStartProject(const FXWWorld& World, const FXWCommand& C)
 	{
 		FDistrictHandle District;
 		const FCommandResult R = FromProject(XWProject::CanStart(World, C.City, C.Id, &District));
-		if (!R.bOk || C.Ids.Num() == 0) { return R; }
+		const FProjectDef* Def = XWProject::Find(C.Id);
+		if (!R.bOk || !Def || Def->ResultId != XWCrafting::EquipmentResultId) { return R; }
+		if (C.Ids.Num() == 0) { return FromProject(EProjectResult::BadCraftOrder); }   // 打造要带单子（同 `XWProject::Start`）
 		return FromCraft(XWCrafting::Check(World, C.City, District, MakeCraftOrder(C)));   // 打造：单子也要合规
 	}
 
@@ -371,6 +357,13 @@ namespace
 		XWCombat::FActOrder Order;
 		Order.AttackTile = C.Tile;
 		Order.SkillTiles = C.Tiles;
+		return Order;
+	}
+
+	XWCombat::FActOrder MakeCityActOrder(const FXWCommand& C)
+	{
+		XWCombat::FActOrder Order = MakeActOrder(C);
+		Order.AsCity = C.City;
 		return Order;
 	}
 
@@ -515,13 +508,17 @@ namespace
 		case ECommandVerb::EnqueueBuilding:
 			if (!World.GetDistricts().GetDistrictAt(C.Tile).IsSet()) { return Fail(TEXT("NoDistrict"), TEXT("那一格没有区域")); }
 			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, false));
-		case ECommandVerb::EnqueueWonder:
-			return World.GetGrid().IsValidIndex(C.Tile) ? Ok() : Fail(TEXT("BadTile"), TEXT("没有这一格"));
-		case ECommandVerb::EnqueueRepair:
-			return World.GetGrid().IsValidIndex(C.Tile) ? Ok() : Fail(TEXT("BadTile"), TEXT("没有这一格"));
+		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::CanEnqueue(World, C.City, C.Id, C.Tile));
+		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::CanEnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:     return CheckPurchase(World, C);
 		case ECommandVerb::StartProject: return CheckStartProject(World, C);
-		case ECommandVerb::StopProject:  return XWProject::Find(C.Id) ? Ok() : FromProject(EProjectResult::UnknownProject);
+		case ECommandVerb::StopProject:
+		{
+			if (!XWProject::Find(C.Id)) { return FromProject(EProjectResult::UnknownProject); }
+			const FCity* City = World.GetCities().Find(C.City);
+			const bool bRunning = City && City->Projects.ContainsByPredicate([&C](const FActiveProject& P) { return P.ProjectId == C.Id; });
+			return bRunning ? Ok() : Fail(TEXT("NotRunning"), TEXT("这座城没在做这个项目"));
+		}
 		case ECommandVerb::BuyTile:
 		{
 			const float Cost = XWBorders::GetTileGoldCost(World, C.City, C.Tile);
@@ -534,10 +531,9 @@ namespace
 		{
 			const FPersonHandle Shooter = XWCityDefense::GetShooter(World, C.City);
 			if (!Shooter.IsSet()) { return Fail(TEXT("NoShooter"), TEXT("没有出手守军（城防已空）")); }
-			if (XWBattle::FindZoneOf(World, Shooter) != INDEX_NONE && !XWBattle::IsTurnOf(World, Shooter)) { return FromAttack(EAttackResult::NotYourTurn); }
-			return Ok();
+			return FromAttack(XWCombat::CanAct(World, Shooter, MakeCityActOrder(C)));
 		}
-		case ECommandVerb::Raze:         return Ok();
+		case ECommandVerb::Raze:         return FromRaze(XWCityDefense::CanRaze(World, C.City));
 		case ECommandVerb::Purge:
 		case ECommandVerb::Migrate:
 		{
@@ -656,14 +652,7 @@ namespace
 		case ECommandVerb::StopProject:
 			return XWProject::Stop(World, C.City, C.Id) ? Ok() : Fail(TEXT("NotRunning"), TEXT("这座城没在做这个项目"));
 		case ECommandVerb::BuyTile:        return FromBuyTile(XWBorders::PurchaseTile(World, C.City, C.Tile));
-		case ECommandVerb::CityAttack:
-		{
-			XWCombat::FActOrder Order;
-			Order.AttackTile = C.Tile;
-			Order.SkillTiles = C.Tiles;
-			Order.AsCity = C.City;
-			return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), Order));
-		}
+		case ECommandVerb::CityAttack:     return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), MakeCityActOrder(C)));
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
 		case ECommandVerb::Purge:          return FromUnrest(XWMissionary::Purge(World, C.City));
 		case ECommandVerb::Migrate:        return FromUnrest(XWMissionary::Migrate(World, C.City));

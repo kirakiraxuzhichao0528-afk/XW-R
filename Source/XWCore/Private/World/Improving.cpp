@@ -314,9 +314,9 @@ float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
 	return FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost * (1.0f + Percent / 100.0f));
 }
 
-ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
+ERepairResult CanEnqueueRepair(const FXWWorld& World, FCityHandle CityHandle, int32 Tile)
 {
-	FCity* City = World.GetCities().Find(CityHandle);
+	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return ERepairResult::NoCity; }
 	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { return ERepairResult::NotOwnedByCity; }
 	const FTile& T = World.GetMap().GetTile(Tile);
@@ -325,6 +325,14 @@ ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
 	{
 		if (Queued.Type == EProductionItemType::Repair && Queued.TargetTile == Tile) { return ERepairResult::AlreadyQueued; }
 	}
+	return ERepairResult::Ok;
+}
+
+ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
+{
+	if (const ERepairResult Check = CanEnqueueRepair(World, CityHandle, Tile); Check != ERepairResult::Ok) { return Check; }
+	FCity* City = World.GetCities().Find(CityHandle);
+	const FTile& T = World.GetMap().GetTile(Tile);
 
 	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
 	FProductionItem Item;

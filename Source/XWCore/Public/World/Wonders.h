@@ -94,6 +94,9 @@ namespace XWWonder
 	/** 排进本城生产队列（指定格） */
 	XWCORE_API EWonderResult Enqueue(FXWWorld& World, FCityHandle City, FName Id, int32 Tile);
 
+	/** 排队的检查（不改世界；`Enqueue` 先调它，AI 第 b3 步抽出来）：`CanPlace` + 队列里已经有这座 / 这一格已经排给别的东西 */
+	XWCORE_API EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile);
+
 	/**
 	 * 生产队列里一座神迹投满了 —— 由世界层调（生产队列拿不到世界）。
 	 * 世界上已经有了 / 格子失效了：按补偿规则退。

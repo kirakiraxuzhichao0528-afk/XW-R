@@ -250,3 +250,4 @@ PersonMovement,RankMax,2 | 3 | 4 | 4 | 5 | 5,各序列移动力上限（凡人�
 PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
 AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
+AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）

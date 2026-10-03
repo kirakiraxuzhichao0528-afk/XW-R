@@ -201,4 +201,11 @@ namespace XWProduction
 		FCityRegistry& Cities, FDistrictRegistry& Districts, FEntityRegistry& Entities,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
 		const FProgressTreeSet& Trees);
+
+	/** 购买的检查（不改世界；`Purchase` 先调它，AI 第 b3 步抽出来）：购买域、现在建不建得了、钱够不够 */
+	XWCORE_API EProductionResult CanPurchase(FCityHandle City, const FProductionItem& Item,
+		EPurchaseCurrency Currency,
+		const FCityRegistry& Cities, const FDistrictRegistry& Districts, const FEntityRegistry& Entities,
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
+		const FProgressTreeSet& Trees);
 }

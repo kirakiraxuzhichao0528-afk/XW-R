@@ -238,12 +238,19 @@ const TCHAR* GetRazeResultName(ERazeResult Result)
 	}
 }
 
-ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
+ERazeResult CanRaze(const FXWWorld& World, FCityHandle CityHandle)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return ERazeResult::NoCity; }
 	if (City->bIsCapital) { return ERazeResult::Capital; }
 	if (City->CapturedTurn != World.GetCurrentTurn()) { return ERazeResult::NotJustCaptured; }
+	return ERazeResult::Ok;
+}
+
+ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
+{
+	if (const ERazeResult Check = CanRaze(World, CityHandle); Check != ERazeResult::Ok) { return Check; }
+	const FCity* City = World.GetCities().Find(CityHandle);
 	const FString CityName = City->Name;
 	const int32 Center = City->CenterTile;
 

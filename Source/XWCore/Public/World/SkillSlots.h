@@ -65,7 +65,7 @@ namespace XWSkillSlots
 	/** 卸下；本来就空返回 false */
 	XWCORE_API bool Unequip(FXWWorld& World, FPersonHandle Person, int32 Slot);
 
-	/** 卸下的检查（不改世界；`Unequip` 先调它，AI 第 b2 步抽出来）：人在、槽号对、槽里有东西 */
+	/** 卸下的检查（不改世界；`Unequip` 先调它，AI 第 b2 步抽出来）：人在、槽号对、槽里有东西；非凡者槽 1 的神赐术式不能卸（`NotMortal`） */
 	XWCORE_API ESkillSlotResult CanUnequip(const FXWWorld& World, FPersonHandle Person, int32 Slot);
 
 	/** 查一个人的各槽，不合规的卸下。@return 卸下了几个 */

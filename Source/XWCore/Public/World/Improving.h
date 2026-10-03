@@ -136,6 +136,9 @@ namespace XWImprove
 	 */
 	XWCORE_API ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle City, int32 Tile);
 
+	/** 排修复的检查（不改世界；`EnqueueRepair` 先调它，AI 第 b3 步抽出来） */
+	XWCORE_API ERepairResult CanEnqueueRepair(const FXWWorld& World, FCityHandle City, int32 Tile);
+
 	/** 这座城修一块改良要多少生产力：`District.ImprovementRepairCost` × (1 + 信条 · 换皮 %)（ER-6-11f b2） */
 	XWCORE_API float GetRepairCost(const FXWWorld& World, FCityHandle City);
 

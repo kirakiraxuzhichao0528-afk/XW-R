@@ -66,4 +66,7 @@ namespace XWCityDefense
 	 * （从城周围往外最多 5 圈，找不到就算死亡）；城库的东西掉在市中心；区域拆掉，城删除。
 	 */
 	XWCORE_API ERazeResult Raze(FXWWorld& World, FCityHandle City);
+
+	/** 摧毁的检查（不改世界；`Raze` 先调它，AI 第 b3 步抽出来） */
+	XWCORE_API ERazeResult CanRaze(const FXWWorld& World, FCityHandle City);
 }

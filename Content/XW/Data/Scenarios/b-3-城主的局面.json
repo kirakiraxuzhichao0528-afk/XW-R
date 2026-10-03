@@ -1,0 +1,41 @@
+{
+ "Name": "b-3 城主的局面（b3）：甲城的下令人是城主甲王，甲二城没城主由王甲王代下；城中心 6 格内看得见的乙兵在局面里（城本身不给视野，靠城边的甲哨看见，H-157）；能排圣地；买地有候选；不是占下那回合不列摧毁、不在动荡不列杀光、没在做项目不列停项目；没城墙，城出手列为做不了（CityCannotShoot）；放下圣地后能排神祠、能用信仰买神祠；没有英灵场不给打造部件",
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 25, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲二民", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲哨", "Civ": 0, "Tile": [ 6, 4 ] },
+  { "Id": "乙兵", "Civ": 1, "Tile": [ 7, 5 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "信仰", "Value": 500 },
+
+  { "Check": "ObsCity", "City": "甲城", "Issuer": "甲王" },
+  { "Check": "ObsCity", "City": "甲二城", "Issuer": "甲王" },
+  { "Check": "ObsCity", "City": "甲城", "Person": "乙兵", "Seen": true },
+  { "Check": "ObsCity", "City": "甲城", "DistrictSite": "HolySite" },
+  { "Check": "ObsCity", "City": "甲城", "Action": "买地" },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "摧毁城", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "杀光", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "停项目", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "城出手", "Code": "CityCannotShoot" },
+  { "Check": "ObsCity", "City": "甲城", "Craft": false },
+
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
+  { "Check": "ObsCity", "City": "甲城", "Action": "排建筑", "ActionId": "Shrine" },
+  { "Check": "ObsCity", "City": "甲城", "Action": "购买", "ActionId": "Shrine" },
+  { "Check": "Conservation" }
+ ]
+}

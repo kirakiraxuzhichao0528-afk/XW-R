@@ -11,9 +11,24 @@
 #include "Policies/PrettyJsonPrintPolicy.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
+#include "Entity/GodTypes.h"
+#include "Progress/CivilizationProgress.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/BattleZones.h"
+#include "World/CityBorders.h"
+#include "World/CityDefense.h"
+#include "World/CityGrowth.h"
+#include "World/Crafting.h"
+#include "World/Creeds.h"
+#include "World/EquipmentTypes.h"
+#include "World/Improving.h"
+#include "World/Loyalty.h"
+#include "World/ProductionQueue.h"
+#include "World/Projects.h"
+#include "World/Serenity.h"
+#include "World/Wonders.h"
 #include "World/Combat.h"
 #include "World/Diplomacy.h"
 #include "World/ImprovementTypes.h"
@@ -42,15 +57,159 @@ namespace
 	}
 
 	/**
+	 * 一片区域：见过的格（地形等取认知地图）、见过的城（城中心见过就算）、正看着的格上的人（普通人、城主共用）。
+	 * Viewer = 从谁的立场判断敌不敌对、按谁的文明裁剪情报；Skip = 不列的人（自己）
+	 */
+	void ObserveArea(const FXWWorld& World, const FPerson& Viewer, FPersonHandle Skip, const TArray<int32>& Area,
+		TArray<FObservedTile>& OutTiles, TArray<FObservedPerson>& OutPeople, TArray<FObservedCity>& OutCities)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewer.Civilization);
+		const FCivilization* MyCiv = World.GetEntities().FindCivilization(Viewer.Civilization);
+		if (!Knowledge || !MyCiv) { return; }
+		TSet<FCityHandle> SeenCities;
+		for (int32 T : Area)
+		{
+			if (!Knowledge->IsExplored(T)) { continue; }
+			FObservedTile Tile;
+			Tile.Tile = T;
+			Tile.bVisible = Knowledge->IsVisible(T);
+			Tile.Seen = Knowledge->GetBelievedMap().GetTile(T);
+			Tile.Terrace = World.GetMap().GetTerrace(T);
+			if (const FResourceDefinition* R = Knowledge->GetPerceivedResource(T, MyCiv->Progress)) { Tile.Resource = R->Name; }
+			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+			if (Tile.bVisible && Owner) { Tile.Owner = Owner->Civilization; }
+			if (!Tile.bVisible)
+			{
+				const FLastKnownOccupant& Memory = Knowledge->GetLastKnownOccupant(T);
+				if (Memory.bHasKnowledge) { Tile.RememberedCount = Memory.PersonCount; Tile.RememberedCivilization = Memory.Civilization; }
+			}
+			OutTiles.Add(Tile);
+
+			// 见过的城：城中心见过就算
+			if (World.IsCityCenter(T))
+			{
+				const FCityHandle CityHandle = World.GetCities().GetTileOwner(T);
+				const FCity* City = World.GetCities().Find(CityHandle);
+				if (City && !SeenCities.Contains(CityHandle))
+				{
+					SeenCities.Add(CityHandle);
+					FObservedCity C;
+					C.Handle = CityHandle;
+					C.Name = City->Name;
+					C.Civilization = City->Civilization;
+					C.Tile = T;
+					const bool bOwn = City->Civilization == Viewer.Civilization;
+					C.bPopulationKnown = bOwn || IntelOn(World, Viewer.Civilization, City->Civilization) >= EIntelLayer::Domestic;
+					C.Population = C.bPopulationKnown ? City->Citizens.Num() : 0;
+					OutCities.Add(C);
+				}
+			}
+
+			// 正看着的格上的人
+			if (!Tile.bVisible) { continue; }
+			for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(T))
+			{
+				if (Other == Skip) { continue; }
+				const FPerson* O = World.GetEntities().FindPerson(Other);
+				if (!O) { continue; }
+				FObservedPerson Seen;
+				Seen.Handle = Other;
+				Seen.Name = O->Name;
+				Seen.Civilization = O->Civilization;
+				Seen.Tile = T;
+				Seen.bHostile = XWDiplomacy::AreHostile(World, Viewer, *O);
+				Seen.bDowned = O->IsIncapacitated();
+				Seen.bMonster = O->IsMonster();
+				const bool bOwn = O->Civilization.IsSet() && O->Civilization == Viewer.Civilization;
+				const EIntelLayer Intel = bOwn ? EIntelLayer::Omen : IntelOn(World, Viewer.Civilization, O->Civilization);
+				Seen.bRankKnown = Intel >= EIntelLayer::Surface;
+				Seen.Rank = Seen.bRankKnown ? O->Rank : ESequenceRank::Mortal;
+				Seen.bDivinityKnown = Intel >= EIntelLayer::Domestic;
+				Seen.Divinity = Seen.bDivinityKnown ? O->GetHeldDivinity() : 0.0f;
+				OutPeople.Add(Seen);
+			}
+		}
+	}
+
+	/** 列候选的共用部分：造指令、过检查、记没过的原因 */
+	class FListerBase
+	{
+	protected:
+		FListerBase(const FXWWorld& InWorld, FPersonHandle InIssuer, TArray<FXWCommand>& InActions, TArray<FObservedUnavailable>& InUnavailable)
+			: World(InWorld), Issuer(InIssuer), Actions(InActions), Unavailables(InUnavailable) {}
+
+		const FXWWorld& World;
+		FPersonHandle Issuer;
+		TArray<FXWCommand>& Actions;
+		TArray<FObservedUnavailable>& Unavailables;
+
+		/** 一个动词的候选：过了几条、没过的原因（第一条单独留着；按代码数次数） */
+		struct FTry
+		{
+			int32 Passed = 0;
+			bool bFailed = false;
+			FCommandResult FirstFail;
+			TArray<FCommandResult> Reasons;
+			TArray<int32> Counts;
+		};
+
+		FXWCommand Make(ECommandVerb Verb) const
+		{
+			FXWCommand C;
+			C.Verb = Verb;
+			C.Issuer = Issuer;
+			C.Source = ECommandSource::Rule;
+			return C;
+		}
+
+		/** 过检查；bAdd = 过了就进 Actions（部件类的只探不加） */
+		bool Try(const FXWCommand& C, FTry& T, bool bAdd = true)
+		{
+			const FCommandResult R = XWCommand::Check(World, C);
+			if (R.bOk)
+			{
+				if (bAdd) { Actions.Add(C); }
+				++T.Passed;
+				return true;
+			}
+			if (!T.bFailed) { T.bFailed = true; T.FirstFail = R; }
+			const int32 I = T.Reasons.IndexOfByPredicate([&R](const FCommandResult& X) { return X.Code == R.Code; });
+			if (I == INDEX_NONE) { T.Reasons.Add(R); T.Counts.Add(1); }
+			else { ++T.Counts[I]; }
+			return false;
+		}
+
+		/** 一条都没过：记原因。bUseFirstFail = false 时用固定说法（候选太杂，第一条的原因没代表性） */
+		void Close(ECommandVerb Verb, const FTry& T, const FString& EmptyCode, const FString& EmptyText, bool bUseFirstFail = true)
+		{
+			if (T.Passed > 0) { return; }
+			if (T.bFailed && bUseFirstFail) { Unavailables.Add({ Verb, T.FirstFail.Code, T.FirstFail.Text }); }
+			else { Unavailables.Add({ Verb, EmptyCode, EmptyText }); }
+		}
+
+		/** 一条都没过：原因取出现最多的那个（并列取先出现的）；城的候选多而杂时用 */
+		void CloseMostCommon(ECommandVerb Verb, const FTry& T, const FString& EmptyCode, const FString& EmptyText)
+		{
+			if (T.Passed > 0) { return; }
+			int32 Best = INDEX_NONE;
+			for (int32 I = 0; I < T.Counts.Num(); ++I) { if (Best == INDEX_NONE || T.Counts[I] > T.Counts[Best]) { Best = I; } }
+			if (Best != INDEX_NONE) { Unavailables.Add({ Verb, T.Reasons[Best].Code, T.Reasons[Best].Text }); }
+			else { Unavailables.Add({ Verb, EmptyCode, EmptyText }); }
+		}
+
+		int32 Distance(int32 A, int32 B) const { return World.GetGrid().GetDistance(A, B); }
+	};
+
+	/**
 	 * 能做的事（AI 第 b2 步）：每个动词列候选指令，逐条过 `XWCommand::Check`，过了的进 Actions；
 	 * 一条都没过、又不是明显无关的，进 Unavailable（原因取第一条候选的失败原因，或没有候选时的固定说法）。
 	 * ⚠️ 候选只从观察到的东西里出（见过的格、看得见的人、见过的城），不读真相。
 	 */
-	class FActionLister
+	class FActionLister : public FListerBase
 	{
 	public:
 		FActionLister(const FXWWorld& InWorld, FPersonHandle InHandle, const FPerson& InPerson, FPersonObservation& InOut)
-			: World(InWorld), Handle(InHandle), P(InPerson), Out(InOut) {}
+			: FListerBase(InWorld, InHandle, InOut.Actions, InOut.Unavailable), Handle(InHandle), P(InPerson), Out(InOut) {}
 
 		void Run()
 		{
@@ -65,46 +224,11 @@ namespace
 		}
 
 	private:
-		const FXWWorld& World;
 		FPersonHandle Handle;
 		const FPerson& P;
 		FPersonObservation& Out;
 
-		/** 一个动词的候选：过了几条、第一条没过的原因 */
-		struct FTry
-		{
-			int32 Passed = 0;
-			bool bFailed = false;
-			FCommandResult FirstFail;
-		};
-
-		FXWCommand Make(ECommandVerb Verb) const
-		{
-			FXWCommand C;
-			C.Verb = Verb;
-			C.Issuer = Handle;
-			C.Source = ECommandSource::Rule;
-			return C;
-		}
-
-		bool Try(const FXWCommand& C, FTry& T)
-		{
-			const FCommandResult R = XWCommand::Check(World, C);
-			if (R.bOk) { Out.Actions.Add(C); ++T.Passed; return true; }
-			if (!T.bFailed) { T.bFailed = true; T.FirstFail = R; }
-			return false;
-		}
-
-		/** 一条都没过：记原因。bUseFirstFail = false 时用固定说法（候选太杂，第一条的原因没代表性） */
-		void Close(ECommandVerb Verb, const FTry& T, const FString& EmptyCode, const FString& EmptyText, bool bUseFirstFail = true)
-		{
-			if (T.Passed > 0) { return; }
-			if (T.bFailed && bUseFirstFail) { Out.Unavailable.Add({ Verb, T.FirstFail.Code, T.FirstFail.Text }); }
-			else { Out.Unavailable.Add({ Verb, EmptyCode, EmptyText }); }
-		}
-
 		int32 MyTile() const { return P.TileIndex; }
-		int32 Distance(int32 A, int32 B) const { return World.GetGrid().GetDistance(A, B); }
 
 		void ListOnMap()
 		{
@@ -223,10 +347,10 @@ namespace
 
 		void ListTileActions()
 		{
-			TArray<EUnitAction> Actions;
-			XWUnitAction::GetAvailable(Handle, World, Actions);
+			TArray<EUnitAction> Available;
+			XWUnitAction::GetAvailable(Handle, World, Available);
 			FTry T;
-			for (EUnitAction A : Actions)
+			for (EUnitAction A : Available)
 			{
 				FXWCommand C = Make(ECommandVerb::TileAction);
 				C.Id = FName(GetUnitActionName(A));
@@ -419,12 +543,11 @@ namespace
 				Out.Unavailable.Add({ ECommandVerb::SlotSkill, TEXT("NothingToSlot"), TEXT("没有能装的术式（槽没开、图纸没解开或兵种不对）") });
 			}
 
-			// 卸：装着的槽，每个一条；非凡者槽 1 的神赐术式晋升时选定、不能换，不列
+			// 卸：装着的槽，每个一条（非凡者槽 1 的神赐术式由检查拦下）
 			FTry T;
 			for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
 			{
 				if (P.SkillSlots[Slot].IsNone()) { continue; }
-				if (Slot == 0 && P.Rank != ESequenceRank::Mortal && !XWSignatureSkills::GetGodSkillPathway(P.SkillSlots[Slot]).IsNone()) { continue; }
 				FXWCommand C = Make(ECommandVerb::UnslotSkill);
 				C.Slot = Slot;
 				Try(C, T);
@@ -471,6 +594,310 @@ namespace
 				if (Def && Def->Category == XWItems::GetAppeasementCategory()) { Parts.Appeasements.Add(H); }
 			}
 			if (const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank)) { Parts.AppeasementCount = Cost->Count; }
+		}
+	};
+
+	/**
+	 * 城主能做的事（AI 第 b3 步）：13 个城的动词。排区域、排构筑神迹、打造只给部件；
+	 * 没过的原因取出现最多的那个（城的候选多而杂，第一条的原因没代表性）。
+	 */
+	class FCityActionLister : public FListerBase
+	{
+	public:
+		FCityActionLister(const FXWWorld& InWorld, const FCity& InCity, FCityObservation& InOut)
+			: FListerBase(InWorld, InOut.Issuer, InOut.Actions, InOut.Unavailable), City(InCity), Out(InOut) {}
+
+		void Run()
+		{
+			ListDistricts();
+			ListBuildings();
+			ListWonders();
+			ListRepairs();
+			ListPurchases();
+			ListProjects();
+			ListBuyTiles();
+			ListCityAttack();
+			ListRaze();
+			ListUnrest();
+			ListTradeRoutes();
+		}
+
+	private:
+		const FCity& City;
+		FCityObservation& Out;
+		/** 这回合能排的建筑：Id + 所在区域的格（购买也从这里出） */
+		TArray<TPair<FName, int32>> Buildable;
+
+		FXWCommand MakeCity(ECommandVerb Verb) const
+		{
+			FXWCommand C = Make(Verb);
+			C.City = Out.City;
+			return C;
+		}
+
+		TArray<int32> OwnedSorted() const
+		{
+			TArray<int32> Tiles = City.OwnedTiles;
+			Tiles.Sort();
+			return Tiles;
+		}
+
+		void ListDistricts()
+		{
+			// 部件：每种区域能放的格（区域只能放在工作范围里）
+			FTry T;
+			const TArray<int32> Owned = OwnedSorted();
+			for (int32 Type = 0; Type < (int32)EDistrictType::Num; ++Type)
+			{
+				if ((EDistrictType)Type == EDistrictType::CityCenter) { continue; }
+				FPlacementParts Parts;
+				Parts.DistrictType = (EDistrictType)Type;
+				for (int32 Tile : Owned)
+				{
+					if (Distance(City.CenterTile, Tile) > World.DistrictParams.MaxDistanceFromCenter) { continue; }
+					FXWCommand C = MakeCity(ECommandVerb::EnqueueDistrict);
+					C.Id = FName(GetDistrictTypeId((EDistrictType)Type));
+					C.Tile = Tile;
+					if (Try(C, T, false)) { Parts.Tiles.Add(Tile); }
+				}
+				if (Parts.Tiles.Num() > 0) { Out.DistrictSites.Add(MoveTemp(Parts)); }
+			}
+			CloseMostCommon(ECommandVerb::EnqueueDistrict, T, TEXT("NothingToPlace"), TEXT("没有能排的区域"));
+		}
+
+		void ListBuildings()
+		{
+			// 本城每个区域 × 属于这种区域的建筑，每样一条
+			FTry T;
+			TArray<FDistrictHandle> Districts;
+			World.GetDistricts().GetDistrictsOf(Out.City, Districts);
+			for (FDistrictHandle DH : Districts)
+			{
+				const FDistrict* D = World.GetDistricts().Find(DH);
+				if (!D) { continue; }
+				for (const FBuildingDef& Def : XWBuilding::GetAll())
+				{
+					if (Def.RequiredDistrict != D->Type) { continue; }
+					FXWCommand C = MakeCity(ECommandVerb::EnqueueBuilding);
+					C.Id = Def.Id;
+					C.Tile = D->TileIndex;
+					if (Try(C, T)) { Buildable.Add({ Def.Id, D->TileIndex }); }
+				}
+			}
+			CloseMostCommon(ECommandVerb::EnqueueBuilding, T, TEXT("NothingToBuild"), TEXT("没有能排的建筑"));
+		}
+
+		void ListWonders()
+		{
+			// 部件：每个神迹能放的格；一个都排不了就无关
+			const TArray<int32> Owned = OwnedSorted();
+			for (const FWonderDef& Def : XWWonder::GetAll())
+			{
+				FTry T;
+				FPlacementParts Parts;
+				Parts.Wonder = Def.Id;
+				for (int32 Tile : Owned)
+				{
+					FXWCommand C = MakeCity(ECommandVerb::EnqueueWonder);
+					C.Id = Def.Id;
+					C.Tile = Tile;
+					if (Try(C, T, false)) { Parts.Tiles.Add(Tile); }
+				}
+				if (Parts.Tiles.Num() > 0) { Out.WonderSites.Add(MoveTemp(Parts)); }
+			}
+		}
+
+		void ListRepairs()
+		{
+			// 本城被破坏的改良，每格一条；没有就无关
+			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(City.Civilization);
+			if (!Knowledge) { return; }
+			FTry T;
+			for (int32 Tile : OwnedSorted())
+			{
+				const FTile& Seen = Knowledge->GetBelievedMap().GetTile(Tile);
+				if (!Seen.Improvement.IsValid() || !Seen.bImprovementPillaged) { continue; }
+				FXWCommand C = MakeCity(ECommandVerb::EnqueueRepair);
+				C.Tile = Tile;
+				Try(C, T);
+			}
+			if (T.bFailed) { CloseMostCommon(ECommandVerb::EnqueueRepair, T, TEXT(""), TEXT("")); }
+		}
+
+		void ListPurchases()
+		{
+			// 队列里排着的区域 / 建筑 + 这回合能排的建筑，× 能用的货币；价钱按整项算（同真执行）
+			struct FItemRef { FName Id; int32 Tile; FProductionItem Item; };
+			TArray<FItemRef> Items;
+			for (const FProductionItem& Q : City.ProductionQueue)
+			{
+				if (Q.Type == EProductionItemType::District)
+				{
+					Items.Add({ FName(GetDistrictTypeId(Q.DistrictType)), Q.TargetTile, XWProduction::MakeDistrictItem(Q.DistrictType, Q.TargetTile) });
+				}
+				else if (Q.Type == EProductionItemType::Building)
+				{
+					const FDistrict* D = World.GetDistricts().Find(Q.TargetDistrict);
+					if (D) { Items.Add({ Q.BuildingId, D->TileIndex, XWProduction::MakeBuildingItem(Q.BuildingId, Q.TargetDistrict) }); }
+				}
+			}
+			for (const TPair<FName, int32>& B : Buildable)
+			{
+				if (Items.ContainsByPredicate([&B](const FItemRef& X) { return X.Id == B.Key && X.Tile == B.Value; })) { continue; }
+				Items.Add({ B.Key, B.Value, XWProduction::MakeBuildingItem(B.Key, World.GetDistricts().GetDistrictAt(B.Value)) });
+			}
+			FTry T;
+			for (const FItemRef& Ref : Items)
+			{
+				for (int32 Currency = 0; Currency <= (int32)EPurchaseCurrency::Divinity; ++Currency)
+				{
+					if (!XWProduction::IsPurchasableWith(Ref.Item, (EPurchaseCurrency)Currency)) { continue; }   // 购买域外的不算候选
+					FXWCommand C = MakeCity(ECommandVerb::Purchase);
+					C.Id = Ref.Id;
+					C.Tile = Ref.Tile;
+					C.Slot = Currency;
+					if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, XWProduction::GetPurchasePrice(Ref.Item, (EPurchaseCurrency)Currency)); }
+				}
+			}
+			if (T.bFailed) { CloseMostCommon(ECommandVerb::Purchase, T, TEXT(""), TEXT("")); }
+		}
+
+		void ListProjects()
+		{
+			// 挂：没在做的项目每个一条；打造给部件
+			FTry T;
+			for (const FProjectDef& Def : XWProject::GetAll())
+			{
+				if (City.Projects.ContainsByPredicate([&Def](const FActiveProject& A) { return A.ProjectId == Def.Id; })) { continue; }
+				FXWCommand C = MakeCity(ECommandVerb::StartProject);
+				C.Id = Def.Id;
+				if (Def.ResultId == XWCrafting::EquipmentResultId) { ListCraft(C, T); }
+				else { Try(C, T); }
+			}
+			if (!Out.Craft.bListed) { CloseMostCommon(ECommandVerb::StartProject, T, TEXT("NothingToStart"), TEXT("没有能挂的项目")); }
+
+			// 停：在做的项目每个一条
+			FTry Stop;
+			for (const FActiveProject& A : City.Projects)
+			{
+				FXWCommand C = MakeCity(ECommandVerb::StopProject);
+				C.Id = A.ProjectId;
+				Try(C, Stop);
+			}
+			if (Stop.bFailed) { Close(ECommandVerb::StopProject, Stop, TEXT(""), TEXT("")); }
+		}
+
+		void ListCraft(const FXWCommand& C, FTry& T)
+		{
+			// 不带单子先查：卡在单子上（BadCraftOrder）就是能挂；别的原因算进挂项目的原因
+			if (XWCommand::Check(World, C).Code != TEXT("BadCraftOrder")) { Try(C, T, false); return; }
+			FDistrictHandle District;
+			XWProject::CanStart(World, Out.City, C.Id, &District);
+			FCraftParts& Parts = Out.Craft;
+			Parts.bListed = true;
+			Parts.Project = C.Id;
+			Parts.BaseTier = XWCrafting::GetBaseTier(World, District);
+			const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
+			if (!Civ) { return; }
+			for (const FEquipmentDef& Def : XWEquipment::GetAll())
+			{
+				if (XWProgress::IsUnlocked(EUnlockType::Equipment, Def.Id, Civ->Progress, World.GetTrees())) { Parts.Equipment.Add(Def.Id); }
+			}
+			TArray<FItemHandle> Stored;
+			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(City.Civilization), Stored);
+			for (FItemHandle H : Stored)
+			{
+				const FItemInstance* It = World.Items.Find(H);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (Def && Def->Category == XWItems::GetAppeasementCategory()) { Parts.Appeasements.Add(H); }
+			}
+			for (const TPair<FName, float>& Stock : Civ->ResourceStockpile)
+			{
+				const FResourceDefinition* Def = Stock.Value > 0.0f ? XWResources::Find(Stock.Key) : nullptr;
+				if (!Def) { continue; }
+				if (Def->Class == EResourceClass::Luxury && XWEquipment::FindSetForResource(Stock.Key)) { Parts.Luxuries.Add(Stock.Key); }
+				else if (Def->Class == EResourceClass::Strategic) { Parts.Strategics.Add(Stock.Key); }
+			}
+			Parts.Luxuries.Sort(FNameLexicalLess());   // 存量表是哈希表：排个序，确定
+			Parts.Strategics.Sort(FNameLexicalLess());
+		}
+
+		void ListBuyTiles()
+		{
+			// 周围能买的格（有价钱的），每格一条；一格都买不了就无关
+			FTry T;
+			for (const FObservedTile& X : Out.Tiles)
+			{
+				const float Cost = XWBorders::GetTileGoldCost(World, Out.City, X.Tile);
+				if (Cost < 0.0f) { continue; }
+				Out.TilePrices.Add(X.Tile, Cost);
+				FXWCommand C = MakeCity(ECommandVerb::BuyTile);
+				C.Tile = X.Tile;
+				if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, Cost); }
+			}
+			if (T.bFailed) { CloseMostCommon(ECommandVerb::BuyTile, T, TEXT(""), TEXT("")); }
+		}
+
+		void ListCityAttack()
+		{
+			// 看得见站着的敌人才相关；候选 = 有敌人的格
+			TArray<int32> Tiles;
+			for (const FObservedPerson& O : Out.People) { if (O.bHostile && !O.bDowned) { Tiles.AddUnique(O.Tile); } }
+			if (Tiles.Num() == 0) { return; }
+			Tiles.Sort();
+			FTry T;
+			for (int32 Tile : Tiles)
+			{
+				FXWCommand C = MakeCity(ECommandVerb::CityAttack);
+				C.Tile = Tile;
+				Try(C, T);
+			}
+			CloseMostCommon(ECommandVerb::CityAttack, T, TEXT(""), TEXT(""));
+		}
+
+		void ListRaze()
+		{
+			// 只在占下的那一回合相关
+			if (City.CapturedTurn != World.GetCurrentTurn()) { return; }
+			FTry T;
+			Try(MakeCity(ECommandVerb::Raze), T);
+			Close(ECommandVerb::Raze, T, TEXT(""), TEXT(""));
+		}
+
+		void ListUnrest()
+		{
+			// 只在信仰动荡时相关
+			if (!City.UnrestGod.IsSet()) { return; }
+			for (ECommandVerb Verb : { ECommandVerb::Purge, ECommandVerb::Migrate })
+			{
+				FTry T;
+				Try(MakeCity(Verb), T);
+				Close(Verb, T, TEXT(""), TEXT(""));
+			}
+		}
+
+		void ListTradeRoutes()
+		{
+			// 本文明见过城中心的别的城 × 要不要渗透（只对别国的城）
+			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(City.Civilization);
+			if (!Knowledge) { return; }
+			TArray<FCityHandle> All;
+			World.GetCities().GetAllCities(All);
+			FTry T;
+			for (FCityHandle H : All)   // 注册表序，确定
+			{
+				const FCity* Other = World.GetCities().Find(H);
+				if (H == Out.City || !Other || !Knowledge->IsExplored(Other->CenterTile)) { continue; }
+				const int32 Variants = Other->Civilization != City.Civilization ? 2 : 1;
+				for (int32 V = 0; V < Variants; ++V)
+				{
+					FXWCommand C = MakeCity(ECommandVerb::OpenTradeRoute);
+					C.TargetCity = H;
+					C.bFlag = V == 1;
+					Try(C, T);
+				}
+			}
+			if (T.bFailed) { CloseMostCommon(ECommandVerb::OpenTradeRoute, T, TEXT(""), TEXT("")); }
 		}
 	};
 }
@@ -529,70 +956,76 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 	TArray<int32> Disk;
 	World.GetGrid().GetSpiral(Center, World.AIParams.ObsRadius, Disk);
 	Disk.Sort();   // 按格序，确定
-	TSet<FCityHandle> SeenCities;
-	for (int32 T : Disk)
-	{
-		if (!Knowledge->IsExplored(T)) { continue; }
-		FObservedTile Tile;
-		Tile.Tile = T;
-		Tile.bVisible = Knowledge->IsVisible(T);
-		Tile.Seen = Knowledge->GetBelievedMap().GetTile(T);
-		Tile.Terrace = World.GetMap().GetTerrace(T);
-		if (const FResourceDefinition* R = Knowledge->GetPerceivedResource(T, MyCiv->Progress)) { Tile.Resource = R->Name; }
-		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
-		if (Tile.bVisible && Owner) { Tile.Owner = Owner->Civilization; }
-		if (!Tile.bVisible)
-		{
-			const FLastKnownOccupant& Memory = Knowledge->GetLastKnownOccupant(T);
-			if (Memory.bHasKnowledge) { Tile.RememberedCount = Memory.PersonCount; Tile.RememberedCivilization = Memory.Civilization; }
-		}
-		Out.Tiles.Add(Tile);
-
-		// 见过的城：城中心见过就算
-		if (World.IsCityCenter(T))
-		{
-			const FCityHandle CityHandle = World.GetCities().GetTileOwner(T);
-			const FCity* City = World.GetCities().Find(CityHandle);
-			if (City && !SeenCities.Contains(CityHandle))
-			{
-				SeenCities.Add(CityHandle);
-				FObservedCity C;
-				C.Handle = CityHandle;
-				C.Name = City->Name;
-				C.Civilization = City->Civilization;
-				C.Tile = T;
-				const bool bOwn = City->Civilization == P->Civilization;
-				C.bPopulationKnown = bOwn || IntelOn(World, P->Civilization, City->Civilization) >= EIntelLayer::Domestic;
-				C.Population = C.bPopulationKnown ? City->Citizens.Num() : 0;
-				Out.Cities.Add(C);
-			}
-		}
-
-		// 正看着的格上的人
-		if (!Tile.bVisible) { continue; }
-		for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(T))
-		{
-			if (Other == Handle) { continue; }
-			const FPerson* O = World.GetEntities().FindPerson(Other);
-			if (!O) { continue; }
-			FObservedPerson Seen;
-			Seen.Handle = Other;
-			Seen.Name = O->Name;
-			Seen.Civilization = O->Civilization;
-			Seen.Tile = T;
-			Seen.bHostile = XWDiplomacy::AreHostile(World, *P, *O);
-			Seen.bDowned = O->IsIncapacitated();
-			Seen.bMonster = O->IsMonster();
-			const bool bOwn = O->Civilization.IsSet() && O->Civilization == P->Civilization;
-			const EIntelLayer Intel = bOwn ? EIntelLayer::Omen : IntelOn(World, P->Civilization, O->Civilization);
-			Seen.bRankKnown = Intel >= EIntelLayer::Surface;
-			Seen.Rank = Seen.bRankKnown ? O->Rank : ESequenceRank::Mortal;
-			Seen.bDivinityKnown = Intel >= EIntelLayer::Domestic;
-			Seen.Divinity = Seen.bDivinityKnown ? O->GetHeldDivinity() : 0.0f;
-			Out.People.Add(Seen);
-		}
-	}
+	ObserveArea(World, *P, Handle, Disk, Out.Tiles, Out.People, Out.Cities);
 	FActionLister(World, Handle, *P, Out).Run();
+	return Out;
+}
+
+FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
+{
+	FCityObservation Out;
+	Out.Turn = World.GetCurrentTurn();
+	Out.City = CityHandle;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return Out; }
+
+	// 下令的人：城主；空缺时是王（同指令层的权限）
+	if (City->Governor.IsSet() && World.GetEntities().FindPerson(City->Governor)) { Out.Issuer = City->Governor; }
+	else if (City->Civilization.IsSet())
+	{
+		const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
+		if (World.GetEntities().FindPerson(King)) { Out.Issuer = King; Out.bIssuerIsKing = true; }
+	}
+
+	// --- 本城 ---
+	Out.Population = City->GetPopulation();
+	Out.Food = City->FoodStockpile;
+	Out.FoodNeeded = XWCityGrowth::GetFoodRequiredForNextPop(Out.Population, World.GrowthParams,
+		XWCreeds::GetEffect(World, City->Civilization, TEXT("GrowthFoodPercent")));
+	Out.Housing = City->Housing;
+	Out.Loyalty = City->Loyalty;
+	Out.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
+	const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(CityHandle, World);
+	Out.SerenitySurplus = Serenity.GetSurplus();
+	Out.SerenityLevel = GetSerenityLevelName(Serenity.GetLevel());
+	Out.Yields = World.ComputeCityYields(CityHandle);
+	if (const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = Civ->Treasury; }
+	Out.Queue = City->ProductionQueue;
+	Out.Projects = City->Projects;
+	World.GetDistricts().GetDistrictsOf(CityHandle, Out.Districts);
+	Out.bWalls = XWCityDefense::GetWallReduction(World, CityHandle) > 0.0f;
+	Out.Defender = XWCityDefense::GetDefender(World, CityHandle);
+	Out.Shooter = XWCityDefense::GetShooter(World, CityHandle);
+	Out.bCanShoot = XWCityDefense::CanShoot(World, CityHandle);
+	Out.UnrestGod = City->UnrestGod;
+	Out.UnrestTurn = City->UnrestTurn;
+	XWItems::GetStoredIn(World, CityHandle, Out.Vault);
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { continue; }
+		FObservedCitizen C;
+		C.Handle = H;
+		C.Name = P->Name;
+		C.Rank = P->Rank;
+		C.Divinity = P->GetHeldDivinity();
+		if (const int32* Work = City->WorkAssignments.Find(H)) { C.WorkTile = *Work; }
+		C.SpecialistAt = World.GetDistricts().GetSpecialistDistrict(H);
+		Out.Citizens.Add(C);
+	}
+
+	// --- 周围：城中心 CityObsRadius 格 + 本城所有的格；敌我从下令的人的立场看（没有就用一个市民） ---
+	const FPerson* Viewer = World.GetEntities().FindPerson(Out.Issuer);
+	if (!Viewer && City->Citizens.Num() > 0) { Viewer = World.GetEntities().FindPerson(City->Citizens[0]); }
+	if (Viewer)
+	{
+		TArray<int32> Area;
+		World.GetGrid().GetSpiral(City->CenterTile, World.AIParams.CityObsRadius, Area);
+		for (int32 T : City->OwnedTiles) { Area.AddUnique(T); }
+		Area.Sort();   // 按格序，确定
+		ObserveArea(World, *Viewer, FPersonHandle(), Area, Out.Tiles, Out.People, Out.Cities);
+	}
+	if (Out.Issuer.IsSet()) { FCityActionLister(World, *City, Out).Run(); }
 	return Out;
 }
 
@@ -661,6 +1094,137 @@ namespace
 		if (C.Slot != INDEX_NONE) { S += FString::Printf(TEXT(" 槽 %d"), C.Slot + 1); }
 		return S;
 	}
+
+	float Round1(float V) { return FMath::RoundToFloat(V * 10.0f) / 10.0f; }
+
+	/** 周围的格；Prices 不空时给能买的格标价钱 */
+	TArray<TSharedPtr<FJsonValue>> TilesJson(const FXWWorld& World, const TArray<FObservedTile>& InTiles, const TMap<int32, float>* Prices)
+	{
+		TArray<TSharedPtr<FJsonValue>> Tiles;
+		for (const FObservedTile& T : InTiles)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetField(TEXT("tile"), TileValue(World, T.Tile));
+			O->SetStringField(TEXT("seen"), T.bVisible ? TEXT("正看着") : TEXT("记忆中"));
+			O->SetStringField(TEXT("terrain"), GetTerrainName(T.Seen.Terrain));
+			if (!T.Seen.IsWater())
+			{
+				O->SetStringField(TEXT("elevation"), GetElevationName(T.Seen.Elevation));
+				O->SetNumberField(TEXT("tier"), T.Terrace.Tier);
+				if (T.Terrace.HasSlope()) { O->SetNumberField(TEXT("slopeTowards"), T.Terrace.SlopeDir); }
+			}
+			if (T.Seen.Feature != EFeatureType::None) { O->SetStringField(TEXT("feature"), GetFeatureName(T.Seen.Feature)); }
+			if (T.Seen.RiverEdges != 0) { O->SetBoolField(TEXT("river"), true); }
+			if (!T.Resource.IsNone()) { O->SetStringField(TEXT("resource"), T.Resource.ToString()); }
+			if (const FImprovementDef* Imp = XWImprovements::Find(T.Seen.Improvement))
+			{
+				O->SetStringField(TEXT("improvement"), Imp->DisplayName);
+				if (T.Seen.bImprovementPillaged) { O->SetBoolField(TEXT("pillaged"), true); }
+			}
+			if (const FLandmarkDef* Landmark = XWLandmarks::Find(T.Seen.Landmark)) { O->SetStringField(TEXT("landmark"), Landmark->DisplayName); }
+			if (T.Owner.IsSet()) { O->SetStringField(TEXT("owner"), CivName(World, T.Owner)); }
+			if (T.RememberedCount > 0)
+			{
+				O->SetNumberField(TEXT("rememberedPeople"), T.RememberedCount);
+				O->SetStringField(TEXT("rememberedCivilization"), CivName(World, T.RememberedCivilization));
+			}
+			if (const float* Price = Prices ? Prices->Find(T.Tile) : nullptr) { O->SetNumberField(TEXT("buyPrice"), Round1(*Price)); }
+			Tiles.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return Tiles;
+	}
+
+	/** 看得见的人；From 是格时给离那一格多远 */
+	TArray<TSharedPtr<FJsonValue>> PeopleJson(const FXWWorld& World, const TArray<FObservedPerson>& InPeople, int32 From)
+	{
+		TArray<TSharedPtr<FJsonValue>> People;
+		for (const FObservedPerson& Seen : InPeople)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetStringField(TEXT("name"), Seen.Name);
+			O->SetStringField(TEXT("handle"), HandleText(Seen.Handle.Index, Seen.Handle.Generation));
+			O->SetStringField(TEXT("civilization"), Seen.bMonster ? FString(TEXT("怪物")) : CivName(World, Seen.Civilization));
+			O->SetField(TEXT("tile"), TileValue(World, Seen.Tile));
+			if (From != INDEX_NONE) { O->SetNumberField(TEXT("distance"), World.GetGrid().GetDistance(From, Seen.Tile)); }
+			O->SetBoolField(TEXT("hostile"), Seen.bHostile);
+			if (Seen.bDowned) { O->SetBoolField(TEXT("downed"), true); }
+			if (Seen.bRankKnown) { O->SetStringField(TEXT("rank"), GetSequenceRankName(Seen.Rank)); }
+			if (Seen.bDivinityKnown) { O->SetNumberField(TEXT("divinity"), Seen.Divinity); }
+			People.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return People;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> CitiesJson(const FXWWorld& World, const TArray<FObservedCity>& InCities)
+	{
+		TArray<TSharedPtr<FJsonValue>> Cities;
+		for (const FObservedCity& C : InCities)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetStringField(TEXT("name"), C.Name);
+			O->SetStringField(TEXT("civilization"), CivName(World, C.Civilization));
+			O->SetField(TEXT("tile"), TileValue(World, C.Tile));
+			if (C.bPopulationKnown) { O->SetNumberField(TEXT("population"), C.Population); }
+			Cities.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return Cities;
+	}
+
+	/** 能做的事：每条都能原样下令（去掉下令人与来源，下令方自己填）；Costs 不空时给要花的钱 */
+	TArray<TSharedPtr<FJsonValue>> ActionsJson(const FXWWorld& World, const TArray<FXWCommand>& InActions, const TMap<int32, float>* Costs)
+	{
+		TArray<TSharedPtr<FJsonValue>> Actions;
+		for (int32 I = 0; I < InActions.Num(); ++I)
+		{
+			const FXWCommand& C = InActions[I];
+			TSharedRef<FJsonObject> O = XWCommand::ToJsonObject(World, C);
+			O->RemoveField(TEXT("Issuer"));
+			O->RemoveField(TEXT("Source"));
+			O->SetStringField(TEXT("desc"), Describe(World, C));
+			if (const float* Cost = Costs ? Costs->Find(I) : nullptr) { O->SetNumberField(TEXT("cost"), Round1(*Cost)); }
+			Actions.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return Actions;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> UnavailableJson(const TArray<FObservedUnavailable>& InUnavailable)
+	{
+		TArray<TSharedPtr<FJsonValue>> Unavailable;
+		for (const FObservedUnavailable& U : InUnavailable)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetStringField(TEXT("verb"), U.Verb == ECommandVerb::Num ? FString(TEXT("全部")) : FString(GetCommandVerbName(U.Verb)));
+			O->SetStringField(TEXT("code"), U.Code);
+			O->SetStringField(TEXT("why"), U.Text);
+			Unavailable.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return Unavailable;
+	}
+
+	FString Write(const TSharedRef<FJsonObject>& Root, bool bPretty)
+	{
+		FString Out;
+		if (bPretty)
+		{
+			const TSharedRef<TJsonWriter<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Out);
+			FJsonSerializer::Serialize(Root, Writer);
+		}
+		else
+		{
+			const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
+			FJsonSerializer::Serialize(Root, Writer);
+		}
+		return Out;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> TileList(const FXWWorld& World, const TArray<int32>& Tiles)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (int32 T : Tiles) { A.Add(TileValue(World, T)); }
+		return A;
+	}
+
+	FString NameAndId(const FString& Name, FName Id) { return FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString()); }
 }
 
 FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPretty)
@@ -721,91 +1285,11 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 	}
 	Root->SetObjectField(TEXT("self"), Self);
 
-	// 周围的格
-	TArray<TSharedPtr<FJsonValue>> Tiles;
-	for (const FObservedTile& T : Obs.Tiles)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetField(TEXT("tile"), TileValue(World, T.Tile));
-		O->SetStringField(TEXT("seen"), T.bVisible ? TEXT("正看着") : TEXT("记忆中"));
-		O->SetStringField(TEXT("terrain"), GetTerrainName(T.Seen.Terrain));
-		if (!T.Seen.IsWater())
-		{
-			O->SetStringField(TEXT("elevation"), GetElevationName(T.Seen.Elevation));
-			O->SetNumberField(TEXT("tier"), T.Terrace.Tier);
-			if (T.Terrace.HasSlope()) { O->SetNumberField(TEXT("slopeTowards"), T.Terrace.SlopeDir); }
-		}
-		if (T.Seen.Feature != EFeatureType::None) { O->SetStringField(TEXT("feature"), GetFeatureName(T.Seen.Feature)); }
-		if (T.Seen.RiverEdges != 0) { O->SetBoolField(TEXT("river"), true); }
-		if (!T.Resource.IsNone()) { O->SetStringField(TEXT("resource"), T.Resource.ToString()); }
-		if (const FImprovementDef* Imp = XWImprovements::Find(T.Seen.Improvement))
-		{
-			O->SetStringField(TEXT("improvement"), Imp->DisplayName);
-			if (T.Seen.bImprovementPillaged) { O->SetBoolField(TEXT("pillaged"), true); }
-		}
-		if (const FLandmarkDef* Landmark = XWLandmarks::Find(T.Seen.Landmark)) { O->SetStringField(TEXT("landmark"), Landmark->DisplayName); }
-		if (T.Owner.IsSet()) { O->SetStringField(TEXT("owner"), CivName(World, T.Owner)); }
-		if (T.RememberedCount > 0)
-		{
-			O->SetNumberField(TEXT("rememberedPeople"), T.RememberedCount);
-			O->SetStringField(TEXT("rememberedCivilization"), CivName(World, T.RememberedCivilization));
-		}
-		Tiles.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("tiles"), Tiles);
-
-	// 看得见的人
-	TArray<TSharedPtr<FJsonValue>> People;
-	for (const FObservedPerson& Seen : Obs.People)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("name"), Seen.Name);
-		O->SetStringField(TEXT("handle"), HandleText(Seen.Handle.Index, Seen.Handle.Generation));
-		O->SetStringField(TEXT("civilization"), Seen.bMonster ? FString(TEXT("怪物")) : CivName(World, Seen.Civilization));
-		O->SetField(TEXT("tile"), TileValue(World, Seen.Tile));
-		O->SetBoolField(TEXT("hostile"), Seen.bHostile);
-		if (Seen.bDowned) { O->SetBoolField(TEXT("downed"), true); }
-		if (Seen.bRankKnown) { O->SetStringField(TEXT("rank"), GetSequenceRankName(Seen.Rank)); }
-		if (Seen.bDivinityKnown) { O->SetNumberField(TEXT("divinity"), Seen.Divinity); }
-		People.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("people"), People);
-
-	// 见过的城
-	TArray<TSharedPtr<FJsonValue>> Cities;
-	for (const FObservedCity& C : Obs.Cities)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("name"), C.Name);
-		O->SetStringField(TEXT("civilization"), CivName(World, C.Civilization));
-		O->SetField(TEXT("tile"), TileValue(World, C.Tile));
-		if (C.bPopulationKnown) { O->SetNumberField(TEXT("population"), C.Population); }
-		Cities.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("cities"), Cities);
-
-	// 能做的事：每条都能原样下令（去掉下令人与来源，下令方自己填）
-	TArray<TSharedPtr<FJsonValue>> Actions;
-	for (const FXWCommand& C : Obs.Actions)
-	{
-		TSharedRef<FJsonObject> O = XWCommand::ToJsonObject(World, C);
-		O->RemoveField(TEXT("Issuer"));
-		O->RemoveField(TEXT("Source"));
-		O->SetStringField(TEXT("desc"), Describe(World, C));
-		Actions.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("actions"), Actions);
-
-	TArray<TSharedPtr<FJsonValue>> Unavailable;
-	for (const FObservedUnavailable& U : Obs.Unavailable)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("verb"), U.Verb == ECommandVerb::Num ? FString(TEXT("全部")) : FString(GetCommandVerbName(U.Verb)));
-		O->SetStringField(TEXT("code"), U.Code);
-		O->SetStringField(TEXT("why"), U.Text);
-		Unavailable.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("unavailable"), Unavailable);
+	Root->SetArrayField(TEXT("tiles"), TilesJson(World, Obs.Tiles, nullptr));
+	Root->SetArrayField(TEXT("people"), PeopleJson(World, Obs.People, INDEX_NONE));
+	Root->SetArrayField(TEXT("cities"), CitiesJson(World, Obs.Cities));
+	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, nullptr));
+	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
 
 	// 组合的部件：决策方挑好再下令
 	if (Obs.Promote.bListed)
@@ -852,18 +1336,181 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 		Root->SetArrayField(TEXT("trial"), Trials);
 	}
 
-	FString Out;
-	if (bPretty)
+	return Write(Root, bPretty);
+}
+
+FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
+{
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("turn"), Obs.Turn);
+	const FCity* City = World.GetCities().Find(Obs.City);
+
+	// 本城
+	TSharedRef<FJsonObject> Me = MakeShared<FJsonObject>();
+	if (City)
 	{
-		const TSharedRef<TJsonWriter<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Out);
-		FJsonSerializer::Serialize(Root, Writer);
+		Me->SetStringField(TEXT("name"), City->Name);
+		Me->SetStringField(TEXT("civilization"), CivName(World, City->Civilization));
+		if (City->bIsCapital) { Me->SetBoolField(TEXT("capital"), true); }
+		Me->SetField(TEXT("tile"), TileValue(World, City->CenterTile));
+		Me->SetStringField(TEXT("governor"), PersonName(World, City->Governor));
 	}
-	else
+	Me->SetStringField(TEXT("issuer"), PersonName(World, Obs.Issuer));
+	if (Obs.bIssuerIsKing) { Me->SetBoolField(TEXT("issuerIsKing"), true); }
+	Me->SetNumberField(TEXT("population"), Obs.Population);
+	Me->SetNumberField(TEXT("food"), Round1(Obs.Food));
+	Me->SetNumberField(TEXT("foodNeeded"), Round1(Obs.FoodNeeded));
+	Me->SetNumberField(TEXT("housing"), Round1(Obs.Housing));
+	Me->SetNumberField(TEXT("loyalty"), Round1(Obs.Loyalty));
+	Me->SetStringField(TEXT("loyaltyLevel"), Obs.LoyaltyLevel);
+	Me->SetNumberField(TEXT("serenitySurplus"), Round1(Obs.SerenitySurplus));
+	Me->SetStringField(TEXT("serenityLevel"), Obs.SerenityLevel);
+	TSharedRef<FJsonObject> Yields = MakeShared<FJsonObject>();
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Yields->SetNumberField(GetYieldName((EYieldType)Y), Round1(Obs.Yields.Get((EYieldType)Y))); }
+	Me->SetObjectField(TEXT("yields"), Yields);
+	TSharedRef<FJsonObject> Treasury = MakeShared<FJsonObject>();
+	for (EYieldType Y : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { Treasury->SetNumberField(GetYieldName(Y), Round1(Obs.Treasury.Get(Y))); }
+	Me->SetObjectField(TEXT("treasury"), Treasury);
+	TArray<TSharedPtr<FJsonValue>> Queue;
+	for (const FProductionItem& Item : Obs.Queue)
 	{
-		const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
-		FJsonSerializer::Serialize(Root, Writer);
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("item"), Item.Describe());
+		O->SetNumberField(TEXT("progress"), Round1(Item.AccumulatedProduction));
+		O->SetNumberField(TEXT("cost"), Round1(Item.ProductionCost));
+		Queue.Add(MakeShared<FJsonValueObject>(O));
 	}
-	return Out;
+	Me->SetArrayField(TEXT("queue"), Queue);
+	TArray<TSharedPtr<FJsonValue>> Projects;
+	for (const FActiveProject& A : Obs.Projects)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FProjectDef* Def = XWProject::Find(A.ProjectId);
+		O->SetStringField(TEXT("project"), Def ? NameAndId(Def->DisplayName, A.ProjectId) : A.ProjectId.ToString());
+		O->SetNumberField(TEXT("turnsDone"), A.TurnsDone);
+		if (!A.Target.IsNone()) { O->SetStringField(TEXT("crafting"), A.Target.ToString()); }
+		Projects.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("projects"), Projects);
+	TArray<TSharedPtr<FJsonValue>> Districts;
+	for (FDistrictHandle DH : Obs.Districts)
+	{
+		const FDistrict* D = World.GetDistricts().Find(DH);
+		if (!D) { continue; }
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("district"), GetDistrictTypeName(D->Type));
+		O->SetField(TEXT("tile"), TileValue(World, D->TileIndex));
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (const FDistrictBuilding& B : D->Buildings)
+		{
+			const FBuildingDef* Def = XWBuilding::Find(B.Id);
+			A.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->DisplayName, B.Id) : B.Id.ToString()));
+		}
+		O->SetArrayField(TEXT("buildings"), A);
+		A.Reset();
+		for (FPersonHandle H : D->Specialists) { A.Add(MakeShared<FJsonValueString>(PersonName(World, H))); }
+		if (A.Num() > 0) { O->SetArrayField(TEXT("specialists"), A); }
+		Districts.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("districts"), Districts);
+	TSharedRef<FJsonObject> Defense = MakeShared<FJsonObject>();
+	Defense->SetBoolField(TEXT("walls"), Obs.bWalls);
+	Defense->SetStringField(TEXT("defender"), PersonName(World, Obs.Defender));
+	Defense->SetStringField(TEXT("shooter"), PersonName(World, Obs.Shooter));
+	Defense->SetBoolField(TEXT("canShoot"), Obs.bCanShoot);
+	Me->SetObjectField(TEXT("defense"), Defense);
+	if (Obs.UnrestGod.IsSet())
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FGod* God = World.GetGods().Find(Obs.UnrestGod);
+		O->SetStringField(TEXT("god"), God ? God->Name : FString());
+		O->SetNumberField(TEXT("since"), Obs.UnrestTurn);
+		Me->SetObjectField(TEXT("unrest"), O);
+	}
+	TArray<TSharedPtr<FJsonValue>> Vault;
+	for (FItemHandle H : Obs.Vault) { Vault.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
+	Me->SetArrayField(TEXT("vault"), Vault);
+	Root->SetObjectField(TEXT("city"), Me);
+
+	// 市民
+	TArray<TSharedPtr<FJsonValue>> Citizens;
+	for (const FObservedCitizen& C : Obs.Citizens)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("name"), C.Name);
+		O->SetStringField(TEXT("handle"), HandleText(C.Handle.Index, C.Handle.Generation));
+		O->SetStringField(TEXT("rank"), GetSequenceRankName(C.Rank));
+		O->SetNumberField(TEXT("divinity"), Round1(C.Divinity));
+		if (C.WorkTile != INDEX_NONE) { O->SetField(TEXT("works"), TileValue(World, C.WorkTile)); }
+		if (const FDistrict* D = World.GetDistricts().Find(C.SpecialistAt)) { O->SetStringField(TEXT("specialistAt"), GetDistrictTypeName(D->Type)); }
+		Citizens.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("citizens"), Citizens);
+
+	Root->SetArrayField(TEXT("tiles"), TilesJson(World, Obs.Tiles, &Obs.TilePrices));
+	Root->SetArrayField(TEXT("people"), PeopleJson(World, Obs.People, City ? City->CenterTile : INDEX_NONE));
+	Root->SetArrayField(TEXT("cities"), CitiesJson(World, Obs.Cities));
+	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, &Obs.ActionCosts));
+	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
+
+	// 组合的部件：决策方挑好再下令
+	TArray<TSharedPtr<FJsonValue>> Sites;
+	for (const FPlacementParts& Parts : Obs.DistrictSites)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("district"), NameAndId(GetDistrictTypeName(Parts.DistrictType), FName(GetDistrictTypeId(Parts.DistrictType))));
+		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
+		Sites.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("districtSites"), Sites);
+	Sites.Reset();
+	for (const FPlacementParts& Parts : Obs.WonderSites)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
+		O->SetStringField(TEXT("wonder"), Def ? NameAndId(Def->DisplayName, Parts.Wonder) : Parts.Wonder.ToString());
+		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
+		Sites.Add(MakeShared<FJsonValueObject>(O));
+	}
+	if (Sites.Num() > 0) { Root->SetArrayField(TEXT("wonderSites"), Sites); }
+	if (Obs.Craft.bListed)
+	{
+		const FCraftParts& Parts = Obs.Craft;
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("project"), Parts.Project.ToString());
+		O->SetNumberField(TEXT("baseTier"), Parts.BaseTier);
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FName Id : Parts.Equipment)
+		{
+			const FEquipmentDef* Def = XWEquipment::Find(Id);
+			if (!Def) { continue; }
+			TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("equipment"), NameAndId(Def->Name, Id));
+			E->SetNumberField(TEXT("appeasements"), Def->Appeasements);
+			if (Def->AppeasementKinds.Num() > 0) { E->SetStringField(TEXT("appeasementKinds"), FString::Join(Def->AppeasementKinds, TEXT(" | "))); }
+			E->SetNumberField(TEXT("luxuryUnits"), Def->LuxuryUnits);
+			E->SetNumberField(TEXT("strategicUnits"), Def->StrategicUnits);
+			E->SetNumberField(TEXT("gold"), Round1(XWCrafting::GetGoldCost(Id)));
+			A.Add(MakeShared<FJsonValueObject>(E));
+		}
+		O->SetArrayField(TEXT("equipment"), A);
+		A.Reset();
+		for (FItemHandle H : Parts.Appeasements) { A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
+		O->SetArrayField(TEXT("appeasements"), A);
+		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		for (const TPair<const TCHAR*, const TArray<FName>*>& Side : { TPair<const TCHAR*, const TArray<FName>*>(TEXT("luxuries"), &Parts.Luxuries), TPair<const TCHAR*, const TArray<FName>*>(TEXT("strategics"), &Parts.Strategics) })
+		{
+			A.Reset();
+			for (FName Id : *Side.Value)
+			{
+				const FResourceDefinition* Def = XWResources::Find(Id);
+				A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）× %.0f"), Def ? *Def->DisplayName : *Id.ToString(), *Id.ToString(), Civ ? Civ->GetStockpile(Id) : 0.0f)));
+			}
+			O->SetArrayField(Side.Key, A);
+		}
+		Root->SetObjectField(TEXT("craft"), O);
+	}
+	return Write(Root, bPretty);
 }
 
 } // namespace XWObserve

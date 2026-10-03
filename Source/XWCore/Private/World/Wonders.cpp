@@ -270,12 +270,12 @@ int32 FindPlaceableTile(const FXWWorld& World, FCityHandle CityHandle, FName Id)
 	return INDEX_NONE;
 }
 
-EWonderResult Enqueue(FXWWorld& World, FCityHandle CityHandle, FName Id, int32 Tile)
+EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle CityHandle, FName Id, int32 Tile)
 {
 	const EWonderResult Result = CanPlace(World, CityHandle, Id, Tile);
 	if (Result != EWonderResult::Ok) { return Result; }
 
-	FCity* City = World.GetCities().Find(CityHandle);
+	const FCity* City = World.GetCities().Find(CityHandle);
 	for (const FProductionItem& Queued : City->ProductionQueue)
 	{
 		if (Queued.Type == EProductionItemType::Wonder && Queued.BuildingId == Id) { return EWonderResult::AlreadyQueued; }
@@ -285,6 +285,15 @@ EWonderResult Enqueue(FXWWorld& World, FCityHandle CityHandle, FName Id, int32 T
 			return EWonderResult::TileOccupied;   // 这一格已经排给别的东西了
 		}
 	}
+	return EWonderResult::Ok;
+}
+
+EWonderResult Enqueue(FXWWorld& World, FCityHandle CityHandle, FName Id, int32 Tile)
+{
+	const EWonderResult Result = CanEnqueue(World, CityHandle, Id, Tile);
+	if (Result != EWonderResult::Ok) { return Result; }
+
+	FCity* City = World.GetCities().Find(CityHandle);
 
 	FProductionItem Item;
 	Item.Type = EProductionItemType::Wonder;

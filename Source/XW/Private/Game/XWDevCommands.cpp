@@ -1295,6 +1295,20 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	void ObsCityCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() == 0) { XW_DEV_LOG(TEXT("用法：XW.Obs.City <城>（打印这座城这回合的局面 JSON；城主看的）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		if (!City.IsSet()) { return; }
+		const FString Json = XWObserve::ToJson(World, XWObserve::ObserveCity(World, City), /*bPretty*/ true);
+		TArray<FString> Lines;
+		Json.ParseIntoArrayLines(Lines, false);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
 	void CmdLogCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -1896,6 +1910,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦、关系值明细与代表团、情报层、挂着的交易与协议", DiploShowCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "走统一入口下一条指令（来源记「开发命令」）。用法：XW.Cmd <JSON>", CmdCmd)
 	XW_DEV_COMMAND(GXWDevObs, "XW.Obs", "打印某人这回合的局面（AI 观察层）。用法：XW.Obs <人>", ObsCmd)
+	XW_DEV_COMMAND(GXWDevObsCity, "XW.Obs.City", "打印某座城这回合的局面（城主看的）。用法：XW.Obs.City <城>", ObsCityCmd)
 	XW_DEV_COMMAND(GXWDevCmdLog, "XW.Cmd.Log", "看最近的指令日志。用法：XW.Cmd.Log [条数，默认 10]", CmdLogCmd)
 	XW_DEV_COMMAND(GXWDevDiploDeal, "XW.Diplo.Deal", "提交易 / 索要。用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>（不带参数看项的写法）", DealCmd)
 	XW_DEV_COMMAND(GXWDevDiploDealAnswer, "XW.Diplo.DealAnswer", "答复交易。用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>", DealAnswerCmd)
