@@ -21,6 +21,7 @@
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
+#include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
@@ -587,6 +588,34 @@ namespace XWScenario
 				return true;
 			}
 			if (Got.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("指令「%s」：想要 %s，实际 %s（%s）"), GetCommandVerbName(C.Verb), *Want, *Got.Code, *Got.Text)); }
+		}
+		else if (Check == TEXT("Obs"))
+		{
+			// 普通人的局面（AI 第 b1 步）：Who = 观察的人；
+			//   Person + Seen（看不看得见这个人）/ Rank（序列给没给）/ Divinity（神性给没给）；
+			//   Tile + Known（"正看着" / "记忆中" / "没有"）+ Remembered（记忆中的人数）
+			const FPersonObservation Obs = XWObserve::ObservePerson(Run.World, Run.Get(Who));
+			FString Text;
+			if (S.TryGetStringField(TEXT("Person"), Text))
+			{
+				const FPersonHandle Target = Run.Get(Text);
+				const FObservedPerson* Seen = Obs.People.FindByPredicate([Target](const FObservedPerson& P) { return P.Handle == Target; });
+				bool bWant = true;
+				if (S.TryGetBoolField(TEXT("Seen"), bWant) && (Seen != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 想要%s看见 %s"), *Who, bWant ? TEXT("") : TEXT("不"), *Text)); return true; }
+				if (S.TryGetBoolField(TEXT("Rank"), bWant) && (!Seen || Seen->bRankKnown != bWant)) { Run.Fail(Index, FString::Printf(TEXT("%s 的序列想要%s给"), *Text, bWant ? TEXT("") : TEXT("不"))); }
+				if (S.TryGetBoolField(TEXT("Divinity"), bWant) && (!Seen || Seen->bDivinityKnown != bWant)) { Run.Fail(Index, FString::Printf(TEXT("%s 的神性想要%s给"), *Text, bWant ? TEXT("") : TEXT("不"))); }
+			}
+			if (S.HasField(TEXT("Tile")))
+			{
+				const int32 T = TileAt(Run, S, TEXT("Tile"));
+				const FObservedTile* Tile = Obs.Tiles.FindByPredicate([T](const FObservedTile& X) { return X.Tile == T; });
+				const FString Got = !Tile ? FString(TEXT("没有")) : Tile->bVisible ? FString(TEXT("正看着")) : FString(TEXT("记忆中"));
+				if (S.TryGetStringField(TEXT("Known"), Text) && Text != Got) { Run.Fail(Index, FString::Printf(TEXT("那一格想要「%s」，实际「%s」"), *Text, *Got)); }
+				int32 Count = 0;
+				if (S.TryGetNumberField(TEXT("Remembered"), Count) && (!Tile || Tile->RememberedCount != Count)) { Run.Fail(Index, FString::Printf(TEXT("记忆中的人数想要 %d，实际 %d"), Count, Tile ? Tile->RememberedCount : -1)); }
+			}
+			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
+			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("局面转不出 JSON")); }
 		}
 		else if (Check == TEXT("CmdLog"))
 		{

@@ -1,0 +1,37 @@
+{
+ "Name": "b-1 观察层（b1 普通人的局面）：视野里的别国人看得见、视野外的看不见、从没见过的格不列；离开后那一格变「记忆中」，记得上次看到 1 个人，人走了也照样记着、但现在看不见他；别国人的序列 L1 不给、L2 给，神性 L3 才给；本文明的人全给",
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 3, 3 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 32, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Id": "甲B", "Civ": 0, "Tile": [ 10, 12 ] },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 12, 10 ] },
+  { "Id": "乙C", "Civ": 1, "Tile": [ 13, 10 ] }
+ ],
+ "Steps": [
+  { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Seen": true, "Rank": false, "Divinity": false },
+  { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": false },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "没有" },
+  { "Check": "Obs", "Who": "甲A", "Person": "甲B", "Seen": true, "Rank": true, "Divinity": true },
+
+  { "Do": "Place", "Who": "甲A", "Tile": [ 15, 10 ] },
+  { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": true },
+  { "Do": "Place", "Who": "甲A", "Tile": [ 10, 10 ] },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "记忆中", "Remembered": 1 },
+  { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": false },
+  { "Do": "Place", "Who": "乙C", "Tile": [ 25, 20 ] },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "记忆中", "Remembered": 1 },
+
+  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "L2 表层" },
+  { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Rank": true, "Divinity": false },
+  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "L3 内政" },
+  { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Rank": true, "Divinity": true },
+  { "Check": "Conservation" }
+ ]
+}

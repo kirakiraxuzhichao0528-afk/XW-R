@@ -248,3 +248,4 @@ PersonMovement,AgilityThresholds,8 | 30 | 55 | 85,人的地图移动力：有效
 PersonMovement,RankMin,1 | 2 | 2 | 3 | 4 | 5,各序列移动力下限：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使（准神、神照天使）
 PersonMovement,RankMax,2 | 3 | 4 | 4 | 5 | 5,各序列移动力上限（凡人只有 1~2，圣徒才能到 5，往上封顶 5）
 PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
+AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）

@@ -60,6 +60,7 @@ FXWWorld::FXWWorld()
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
+	AIParams = XWParams::Get<FAIParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
