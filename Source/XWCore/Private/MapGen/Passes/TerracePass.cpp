@@ -64,18 +64,89 @@ void FTerracePass::Execute(FMapGenContext& Context)
 	};
 
 	// --- 1. 高度层 ---------------------------------------------------------
+	//   2026-10-03（用户定：改分层让层边规整，「伸出去」的坡才有地方放）：模糊 → 分层 → 多数邻居平滑 → 限制相邻落差。
+	auto IsLand = [&](int32 Index) { return !IsWaterTerrain(Context.HexTerrain[Index]); };
+
+	// 1a. 先模糊：每格高度和周围 TerraceBlurRadius 格内的陆地取平均（水不算，岸边不被拉低）
+	TArray<float> Height = Context.HexHeight;
+	if (Params.TerraceBlurRadius > 0)
+	{
+		TArray<int32> Disk;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (!IsLand(Index)) { continue; }
+			Disk.Reset();
+			Grid.GetSpiral(Index, Params.TerraceBlurRadius, Disk);
+			float Sum = 0.0f;
+			int32 Count = 0;
+			for (int32 T : Disk) { if (IsLand(T)) { Sum += Context.HexHeight[T]; ++Count; } }
+			Height[Index] = Count > 0 ? Sum / Count : Context.HexHeight[Index];
+		}
+	}
+
+	// 1b. 分层
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
-		if (IsWaterTerrain(Context.HexTerrain[Index]))
+		if (!IsLand(Index))
 		{
 			Out[Index].Tier = -1;
 			continue;
 		}
 		const float Sea = Context.HexSeaLevel;
 		const float AboveSea = FMath::Clamp(
-			(Context.HexHeight[Index] - Sea) / FMath::Max(1.0f - Sea, 0.001f), 0.0f, 1.0f);
+			(Height[Index] - Sea) / FMath::Max(1.0f - Sea, 0.001f), 0.0f, 1.0f);
 		Out[Index].Tier = static_cast<int8>(FMath::Clamp(
 			FMath::RoundToInt(FMath::Pow(AboveSea, Exponent) * MaxTiers), 0, MaxTiers));
+	}
+
+	// 1c. 多数邻居平滑：六个邻格里有 4 个以上（只数陆地）同属另一层，就改成那一层。每轮先算完再一起改（与遍历顺序无关）
+	for (int32 Pass = 0; Pass < Params.TerraceSmoothPasses; ++Pass)
+	{
+		TArray<int8> Next;
+		Next.SetNumUninitialized(HexCount);
+		int32 Changed = 0;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			Next[Index] = Out[Index].Tier;
+			if (!IsLand(Index)) { continue; }
+			int32 Counts[32] = {};
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+				if (Nb != INDEX_NONE && IsLand(Nb) && Out[Nb].Tier >= 0 && Out[Nb].Tier < 32) { ++Counts[Out[Nb].Tier]; }
+			}
+			for (int32 T = 0; T < 32; ++T)
+			{
+				if (T != Out[Index].Tier && Counts[T] >= 4) { Next[Index] = static_cast<int8>(T); ++Changed; break; }
+			}
+		}
+		for (int32 Index = 0; Index < HexCount; ++Index) { Out[Index].Tier = Next[Index]; }
+		if (Changed == 0) { break; }
+	}
+
+	// 1d. 限制相邻落差：两格都是能走的陆地（不是山）时最多差 TerraceMaxStep 层，高的往下削，直到不再变。挨着山、挨着水的断崖不管
+	if (Params.TerraceMaxStep > 0)
+	{
+		auto LandNotMountain = [&](int32 Index) { return IsLand(Index) && Context.HexElevation[Index] != EElevationType::Mountains; };
+		for (int32 Guard = 0; Guard < 64; ++Guard)
+		{
+			int32 Lowered = 0;
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				if (!LandNotMountain(Index)) { continue; }
+				for (int32 D = 0; D < HexDirectionCount; ++D)
+				{
+					const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+					if (Nb == INDEX_NONE || !LandNotMountain(Nb)) { continue; }
+					if (Out[Index].Tier - Out[Nb].Tier > Params.TerraceMaxStep)
+					{
+						Out[Index].Tier = static_cast<int8>(Out[Nb].Tier + Params.TerraceMaxStep);
+						++Lowered;
+					}
+				}
+			}
+			if (Lowered == 0) { break; }
+		}
 	}
 
 	// --- 1b. 水格离最近陆地几格（近海涉水用）：从全部陆地一起向外广度优先 ---------
@@ -131,6 +202,22 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		return false;
 	};
 
+	// 统计：放坡之前，全图有多少个「伸出去」形状合格的位置（不看河、不看间距），调分层参数时看它
+	int32 ShapeSites = 0;
+	int32 EdgeTiles = 0;   // 至少挨着一格正好低一层的陆地（层边上的格）
+	for (int32 Index = 0; Index < HexCount; ++Index)
+	{
+		if (Out[Index].Tier < 1) { continue; }
+		bool bEdge = false;
+		for (int32 D = 0; D < HexDirectionCount; ++D)
+		{
+			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+			if (Nb != INDEX_NONE && Out[Nb].Tier == Out[Index].Tier - 1) { bEdge = true; }
+			if (IsProtrudingSite(Index, D)) { ++ShapeSites; break; }
+		}
+		EdgeTiles += bEdge ? 1 : 0;
+	}
+
 	const int32 Threshold = FMath::RoundToInt(FMath::Clamp(Params.TerraceSlopeChance, 0.0f, 1.0f) * 1000.0f);
 	int32 RandomSlopes = 0;
 	TArray<int32> Choices;
@@ -159,16 +246,21 @@ void FTerracePass::Execute(FMapGenContext& Context)
 	//   形状不合格的就不补，让它接不上（用户 2026-10-03：有些地方上不去没关系，古典时期再加攀岩）。
 
 	FUnionFind Walk(HexCount);
-	for (int32 Index = 0; Index < HexCount; ++Index)
+	auto BuildWalk = [&]()
 	{
-		if (!Walkable(Index)) { continue; }
-		for (int32 D = 0; D < HexDirectionCount; ++D)
+		Walk = FUnionFind(HexCount);
+		for (int32 Index = 0; Index < HexCount; ++Index)
 		{
-			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
-			if (Nb == INDEX_NONE || !Walkable(Nb)) { continue; }
-			if (FTileTerrace::CanStep(Out[Index], Out[Nb], static_cast<uint8>(D))) { Walk.Union(Index, Nb); }
+			if (!Walkable(Index)) { continue; }
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+				if (Nb == INDEX_NONE || !Walkable(Nb)) { continue; }
+				if (FTileTerrace::CanStep(Out[Index], Out[Nb], static_cast<uint8>(D))) { Walk.Union(Index, Nb); }
+			}
 		}
-	}
+	};
+	BuildWalk();
 
 	// 三轮：① 两边都没河、守间距（河边的坡会把河道拧歪）；② 允许有河、守间距；③ 允许有河、不守间距
 	//（用户 2026-09-26 定：能走到比画面上的小瑕疵要紧；2026-10-03：间距在连通面前让步，形状不让步）
@@ -193,6 +285,79 @@ void FTerracePass::Execute(FMapGenContext& Context)
 				Walk.Union(Index, Nb);
 				++(bAllowRiver ? RiverSlopes : PatchedSlopes);
 			}
+		}
+	}
+
+	// --- 3b. 就地修整（用户 2026-10-03 定乙）--------------------------------
+	//   还隔着一层断崖接不上的两片：在交界处找一个高格 S，把它四周的高度层局部改成「前三格低一层、后三格同层」，
+	//   再放一个伸出去的坡。只改高度层（每格最多改一层），不改地貌；不碰河格、不碰已有的坡和挨着坡的格；
+	//   改完相邻落差仍不超过 TerraceMaxStep。四周是山的格不改，层数正好合格就当平台用（山本来就立在那一层上）。
+	//   第一轮守间距、坡格不能有河；第二轮放开间距、坡格可以有河。每修一处重建一次连通。
+	auto TryCarve = [&](int32 S, int32 LowDir, bool bKeepSpacing)
+	{
+		const int32 H = Out[S].Tier;
+		if (H < 1 || (bKeepSpacing && HasRiver(S)) || Out[S].HasSlope()) { return false; }
+		if (bKeepSpacing && OtherTierSlopeNear(S)) { return false; }
+		TMap<int32, int8> Change;
+		for (int32 K = 0; K < HexDirectionCount; ++K)
+		{
+			const int32 T = Grid.GetNeighbor(S, static_cast<EHexDirection>((LowDir + K) % HexDirectionCount));
+			if (T == INDEX_NONE || Out[T].Tier < 0 || (K == 0 && !Walkable(T))) { return false; }   // 水、地图边不行；坡底要能走
+			const bool bFront = (K == 0 || K == 1 || K == HexDirectionCount - 1);
+			const int32 Want = bFront ? H - 1 : H;
+			if (Out[T].Tier == Want && !(!bFront && Out[T].HasSlope())) { continue; }
+			if (K == 0 || !Walkable(T) || FMath::Abs(Out[T].Tier - Want) != 1 || Out[T].HasSlope() || HasRiver(T)) { return false; }   // 山不改
+			Change.Add(T, static_cast<int8>(Want));
+		}
+		auto TierOf = [&](int32 T) { const int8* C = Change.Find(T); return C ? static_cast<int32>(*C) : static_cast<int32>(Out[T].Tier); };
+		const int32 MaxStep = Params.TerraceMaxStep > 0 ? Params.TerraceMaxStep : 99;
+		for (const TPair<int32, int8>& P : Change)
+		{
+			for (int32 D2 = 0; D2 < HexDirectionCount; ++D2)
+			{
+				const int32 N = Grid.GetNeighbor(P.Key, static_cast<EHexDirection>(D2));
+				if (N == INDEX_NONE) { continue; }
+				if (Out[N].HasSlope()) { return false; }   // 不碰已有的坡
+				if (Walkable(N) && FMath::Abs(TierOf(P.Key) - TierOf(N)) > MaxStep) { return false; }
+			}
+		}
+		for (const TPair<int32, int8>& P : Change) { Out[P.Key].Tier = P.Value; }
+		Out[S].SlopeDir = static_cast<uint8>(LowDir);
+		return true;
+	};
+	int32 CarvedSlopes = 0;
+	int32 CarvedTiles = 0;
+	for (int32 Round = 0; Round < 2; ++Round)
+	{
+		for (int32 Guard = 0; Guard < 16; ++Guard)
+		{
+			bool bAny = false;
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				if (!Walkable(Index)) { continue; }
+				for (int32 D = 0; D < HexDirectionCount; ++D)
+				{
+					const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+					if (Nb == INDEX_NONE || !Walkable(Nb) || Out[Nb].Tier != Out[Index].Tier + 1 || Walk.Find(Index) == Walk.Find(Nb)) { continue; }
+					TArray<int8> Snapshot;   // 记一下改了几格（统计用）
+					Snapshot.SetNumUninitialized(HexDirectionCount);
+					for (int32 K = 0; K < HexDirectionCount; ++K)
+					{
+						const int32 T = Grid.GetNeighbor(Nb, static_cast<EHexDirection>(K));
+						Snapshot[K] = T != INDEX_NONE ? Out[T].Tier : -2;
+					}
+					if (!TryCarve(Nb, Opposite(D), Round == 0)) { continue; }
+					for (int32 K = 0; K < HexDirectionCount; ++K)
+					{
+						const int32 T = Grid.GetNeighbor(Nb, static_cast<EHexDirection>(K));
+						if (T != INDEX_NONE && Out[T].Tier != Snapshot[K]) { ++CarvedTiles; }
+					}
+					++CarvedSlopes;
+					BuildWalk();
+					bAny = true;
+				}
+			}
+			if (!bAny) { break; }
 		}
 	}
 
@@ -231,6 +396,19 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		if (Walkable(Index) && Walk.Find(Index) == LargestOfLand[Land.Find(Index)]) { Context.HexWalkMainPiece[Index] = 1; }
 	}
 
+	// 统计：和主体不通的格里，有多少是被山（或水）隔开的——不看高低差也走不到主体那片
+	FUnionFind Flat(HexCount);
+	for (int32 Index = 0; Index < HexCount; ++Index)
+	{
+		if (!Walkable(Index)) { continue; }
+		for (int32 D = 0; D < HexDirectionCount; ++D)
+		{
+			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+			if (Nb != INDEX_NONE && Walkable(Nb)) { Flat.Union(Index, Nb); }
+		}
+	}
+	int32 CutByMountains = 0;
+
 	int32 StrandedTiles = 0;
 	int32 SeparatePieces = 0;
 	int32 LargeSeparateTiles = 0;
@@ -244,6 +422,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		if (Piece == LargestOfLand[Land.Find(Index)]) { continue; }
 		if (PieceSize[Piece] > Params.TerraceStrandedMaxSize) { ++LargeSeparateTiles; }
 		if (!Counted.Contains(Piece)) { Counted.Add(Piece); ++SeparatePieces; }
+		if (Flat.Find(Index) != Flat.Find(LargestOfLand[Land.Find(Index)])) { ++CutByMountains; }
 		if (PieceSize[Piece] <= Params.TerraceStrandedMaxSize)
 		{
 			Out[Index].bStranded = 1;
@@ -252,7 +431,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 	}
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[MapGen] 高度层与坡：可走陆地 %d 格｜随机坡 %d，补坡 %d（其中河边 %d）｜与本块陆地主体不通的平台 %d 片：孤台 %d 格（≤ %d 格），大片 %d 格"),
-		LandTiles, RandomSlopes, PatchedSlopes + RiverSlopes, RiverSlopes, SeparatePieces, StrandedTiles,
-		Params.TerraceStrandedMaxSize, LargeSeparateTiles);
+		TEXT("[MapGen] 高度层与坡：层边格 %d、伸出去形状合格 %d 处｜可走陆地 %d 格｜随机坡 %d，补坡 %d（其中河边 %d），就地修整补坡 %d（改了 %d 格的层）｜与本块陆地主体不通的平台 %d 片：孤台 %d 格（≤ %d 格），大片 %d 格｜其中被山隔开（不看高低差也走不到主体） %d 格"),
+		EdgeTiles, ShapeSites, LandTiles, RandomSlopes, PatchedSlopes + RiverSlopes, RiverSlopes, CarvedSlopes, CarvedTiles, SeparatePieces, StrandedTiles,
+		Params.TerraceStrandedMaxSize, LargeSeparateTiles, CutByMountains);
 }

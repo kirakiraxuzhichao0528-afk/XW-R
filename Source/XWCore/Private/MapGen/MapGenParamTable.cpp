@@ -168,6 +168,9 @@ namespace
 			FMapGenParamGroup& G = AddGroup(LOCTEXT("GroupTerrace", "高度层与坡"), true);
 			XW_INT(G, "TerraceMaxTiers", "最高层数", TerraceMaxTiers, 1.0f, 20.0f);
 			XW_FLOAT(G, "TerraceHeightExp", "高度曲线（<1 更饱满）", TerraceHeightExponent, 0.2f, 3.0f);
+			XW_INT(G, "TerraceBlur", "分层前模糊半径（格）", TerraceBlurRadius, 0.0f, 4.0f);
+			XW_INT(G, "TerraceSmooth", "分层后平滑轮数", TerraceSmoothPasses, 0.0f, 8.0f);
+			XW_INT(G, "TerraceMaxStep", "相邻最多差几层（0 不限）", TerraceMaxStep, 0.0f, 7.0f);
 			XW_FLOAT(G, "TerraceSlopeChance", "放坡比例（0~1）", TerraceSlopeChance, 0.0f, 1.0f);
 			XW_INT(G, "TerraceSlopeSpacing", "不同层的坡至少隔几格", TerraceSlopeSpacing, 0.0f, 6.0f);
 			XW_INT(G, "TerraceStranded", "孤台上限（格）", TerraceStrandedMaxSize, 0.0f, 100.0f);
