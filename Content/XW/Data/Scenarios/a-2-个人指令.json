@@ -1,5 +1,5 @@
 {
- "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完攻击次数用完）、空过（不在交战）、处决（没攻击次数）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、当专家（没区域）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（没解开）/ 卸术式（槽不对）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
+ "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完一下就轮到别人）、空过（不在交战）、处决（没轮到）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、当专家（没区域）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（没解开）/ 卸术式（槽不对）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws", "Civic.Mysticism" ] } ],
  "Cities": [
@@ -29,9 +29,9 @@
 
   { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 9, 12 ] },
   { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 9, 12 ], "Expect": "NoAttacksLeft" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 9, 12 ], "Expect": "NotYourTurn" },
   { "Do": "Cmd", "Who": "甲开", "Verb": "空过", "Expect": "NotInBattle" },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "处决", "Target": "乙A", "Expect": "NoAttacksLeft" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "处决", "Target": "乙A", "Expect": "NotYourTurn" },
 
   { "Do": "Cmd", "Who": "甲开", "Verb": "建改良", "Id": "Farm", "Expect": "OutsideTerritory" },
   { "Do": "Cmd", "Who": "甲开", "Verb": "地块动作", "Id": "ClearWoods", "Expect": "NotUnlocked" },

@@ -142,6 +142,9 @@ namespace XWTreasure
 	/** 让这个人开始探查这卷图指的藏宝点：他要站在那一格上，图要在他文明的城里 */
 	XWCORE_API EExploreResult StartExplore(FXWWorld& World, FPersonHandle Person, FItemHandle Map);
 
+	/** 探查的检查（不改世界；AI 第 b2 步抽出来，`StartExplore` 先调它） */
+	XWCORE_API EExploreResult CanStartExplore(const FXWWorld& World, FPersonHandle Person, FItemHandle Map);
+
 	/** 每回合：站着的人探查 +1，满了结算；人走开 / 倒下，这次探查作废 */
 	XWCORE_API void TickExplore(FXWWorld& World);
 }

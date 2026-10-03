@@ -59,6 +59,9 @@ namespace XWEquip
 	/** 脱下放回首都库（同样要在本文明的城里）。空槽 / 不在城里返回对应原因 */
 	XWCORE_API EEquipResult Unequip(FXWWorld& World, FPersonHandle Person, EEquipSlot Slot);
 
+	/** 脱下的检查（不改世界；`Unequip` 先调它，AI 第 b2 步抽出来） */
+	XWCORE_API EEquipResult CanUnequip(const FXWWorld& World, FPersonHandle Person, EEquipSlot Slot);
+
 	/** 重算 `FPerson::EquipBonus` */
 	XWCORE_API void RecomputeBonus(FXWWorld& World, FPersonHandle Person);
 

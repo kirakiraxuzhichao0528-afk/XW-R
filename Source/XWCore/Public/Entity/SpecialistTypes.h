@@ -73,6 +73,16 @@ struct FSpecialistParams
 };
 
 
+/** 派专家的检查结果（AI 第 b2 步） */
+enum class EAssignSpecialistResult : uint8
+{
+	Ok = 0,
+	NoDistrict,    // 没有这个区域 / 没有这个人
+	NoSlot,        // 专家位满了
+	AlreadyHere,   // 已经在这个区域当专家
+};
+
+
 namespace XWSpecialist
 {
 	/**

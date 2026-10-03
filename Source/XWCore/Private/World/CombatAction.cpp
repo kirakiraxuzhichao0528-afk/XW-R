@@ -617,6 +617,69 @@ float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle 
 	return Local.Attack.Damage;
 }
 
+/** 出手前半段的检查：人在、城出手资格、在地图上、站着、轮到自己、还有攻击次数（AI b2 抽出，`Act` / `CanAct` 共用） */
+static EAttackResult CheckActorReady(const FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& Order)
+{
+	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
+	if (!Actor) { return EAttackResult::NoAttacker; }
+	if (Order.AsCity.IsSet())
+	{
+		// 城出手（d3-b）：动手的必须是这座城的出手守军、城能出手（有城墙、本回合没打过）
+		if (XWCityDefense::GetShooter(World, Order.AsCity) != ActorHandle || !XWCityDefense::CanShoot(World, Order.AsCity)) { return EAttackResult::CityCannotShoot; }
+	}
+	else if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
+	if (!Actor->IsStanding()) { return EAttackResult::Incapacitated; }
+	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
+	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
+	return EAttackResult::Ok;
+}
+
+/** 普攻那一格的检查：目标是谁、敌不敌对、射程、断崖（AI b2 抽出，`Act` / `CanAct` 共用）。bAllowFriendly = 暴走可以打友军 */
+static EAttackResult CheckBasicTarget(const FXWWorld& World, FPersonHandle ActorHandle, int32 Origin, int32 Range, int32 Tile,
+	bool bAsCity, bool bAllowFriendly, FPersonHandle& OutTarget)
+{
+	OutTarget = FPersonHandle();
+	if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
+	const FCityHandle City = XWCityDefense::GetCityAtCenter(World, Tile);
+	if (City.IsSet() && bAsCity) { return EAttackResult::NoTarget; }   // 城不打别的城（用户定）
+	if (City.IsSet())
+	{
+		// 打市中心 = 打这座城的守军（d3-a）
+		if (!XWCityDefense::IsHostileTo(World, ActorHandle, City)) { return EAttackResult::NotHostile; }
+		OutTarget = XWCityDefense::GetDefender(World, City);
+		if (!OutTarget.IsSet()) { return EAttackResult::CityDefenseEmpty; }
+	}
+	else
+	{
+		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+		{
+			if (H != ActorHandle && Standing(World, H)) { OutTarget = H; break; }
+		}
+	}
+	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
+	const FPerson* T = World.GetEntities().FindPerson(OutTarget);
+	if (!T) { return EAttackResult::NoTarget; }
+	if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !bAllowFriendly) { return EAttackResult::NotHostile; }
+	if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
+	if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
+	return EAttackResult::Ok;
+}
+
+EAttackResult CanAct(const FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& Order)
+{
+	const EAttackResult Ready = CheckActorReady(World, ActorHandle, Order);
+	if (Ready != EAttackResult::Ok || Order.AttackTile == INDEX_NONE) { return Ready; }
+	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
+	bool bCanBasic = !IsRestricted(World, ActorHandle, TEXT("NoBasicAttack"));
+	for (const FName& SlotSkill : Actor->SkillSlots)
+	{
+		if (const FSkillEffectDef* FX = XWSkillEffects::Find(SlotSkill); FX && FX->bNoBasicAttack) { bCanBasic = false; }
+	}
+	if (!bCanBasic || FindOn(World, ActorHandle, TagTaunt) || FindOn(World, ActorHandle, TagRampage)) { return EAttackResult::Ok; }   // 不普攻 / 目标会被改：只查前半段
+	FPersonHandle Target;
+	return CheckBasicTarget(World, ActorHandle, EffectiveTile(World, ActorHandle), GetAttackRange(World, ActorHandle), Order.AttackTile, Order.AsCity.IsSet(), false, Target);
+}
+
 EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& Order, FActReport* OutReport)
 {
 	FActReport Local;
@@ -625,18 +688,9 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	World.MonsterDeathNotes.Reset();
 	XWMissionary::Interrupt(World, ActorHandle, TEXT("出手"));   // 传教中出手就打断（ER-6-11e b）
 
+	if (const EAttackResult Ready = CheckActorReady(World, ActorHandle, Order); Ready != EAttackResult::Ok) { return Ready; }
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
-	if (!Actor) { return EAttackResult::NoAttacker; }
 	const bool bAsCity = Order.AsCity.IsSet();
-	if (bAsCity)
-	{
-		// 城出手（d3-b）：动手的必须是这座城此刻的出手守军；有城墙、本回合没打过
-		if (XWCityDefense::GetShooter(World, Order.AsCity) != ActorHandle || !XWCityDefense::CanShoot(World, Order.AsCity)) { return EAttackResult::CityCannotShoot; }
-	}
-	else if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
-	if (!Actor->IsStanding()) { return EAttackResult::Incapacitated; }
-	if (!XWBattle::IsTurnOf(World, ActorHandle)) { return EAttackResult::NotYourTurn; }
-	if (Actor->AttacksLeft <= 0) { return EAttackResult::NoAttacksLeft; }
 	World.Effects.ExpireAt(EExpireAnchor::SourceTurnBegin, ActorHandle);   // 「到施法者下次行动前」的效果到此为止（ER-6-11g c3a）
 	{
 		// 行动开始（ER-6-11g c3b）：他身上监听它的触发器跑（不动明王：每回合行动时挂减伤）
@@ -679,28 +733,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			if (Pool.Num() == 0) { return EAttackResult::NoTarget; }
 			Tile = World.GetEntities().FindPerson(Pool[RampagePick(World, Pool.Num())])->TileIndex;
 		}
-		if (!World.GetGrid().IsValidIndex(Tile)) { return EAttackResult::NoTarget; }
-		const FCityHandle City = XWCityDefense::GetCityAtCenter(World, Tile);
-		if (City.IsSet() && bAsCity) { return EAttackResult::NoTarget; }   // 城不打别的城（用户定）
-		if (City.IsSet())
-		{
-			// 打市中心格 = 打这座城的承受守军（d3-a）
-			if (!XWCityDefense::IsHostileTo(World, ActorHandle, City)) { return EAttackResult::NotHostile; }
-			Target = XWCityDefense::GetDefender(World, City);
-			if (!Target.IsSet()) { return EAttackResult::CityDefenseEmpty; }
-		}
-		else
-		{
-			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
-			{
-				if (H != ActorHandle && Standing(World, H)) { Target = H; break; }
-			}
-		}
-		const FPerson* T = World.GetEntities().FindPerson(Target);
-		if (!T) { return EAttackResult::NoTarget; }
-		if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !(bRampage && !bTaunted)) { return EAttackResult::NotHostile; }   // 暴走可以打友军
-		if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
-		if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
+		if (const EAttackResult Check = CheckBasicTarget(World, ActorHandle, Origin, Range, Tile, bAsCity, bRampage && !bTaunted, Target); Check != EAttackResult::Ok) { return Check; }   // 暴走可以打友军
 	}
 
 	// --- ② 主动术式 ---

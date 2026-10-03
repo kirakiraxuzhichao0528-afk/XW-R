@@ -225,6 +225,9 @@ public:
 	bool AssignSpecialist(FDistrictHandle District, FPersonHandle Person,
 		FEntityRegistry& Entities);
 
+	/** 派专家的检查（不改表；`AssignSpecialist` 先调它，AI 第 b2 步抽出来） */
+	EAssignSpecialistResult CanAssignSpecialist(FDistrictHandle District, FPersonHandle Person) const;
+
 	/** 把专家撤出来 */
 	bool RemoveSpecialist(FDistrictHandle District, FPersonHandle Person,
 		FEntityRegistry& Entities);

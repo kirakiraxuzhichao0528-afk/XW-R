@@ -341,7 +341,7 @@ const FTreasureSite* FindSiteOfMap(const FXWWorld& World, FItemHandle Map)
 	return nullptr;
 }
 
-EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHandle Map)
+EExploreResult CanStartExplore(const FXWWorld& World, FPersonHandle PersonHandle, FItemHandle Map)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	if (!Person || Person->IsIncapacitated()) { return EExploreResult::NoPerson; }
@@ -358,7 +358,7 @@ EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHa
 		? World.GetCities().Find(MapItem->Where.City) : nullptr;
 	if (!Holder || Holder->Civilization != Person->Civilization) { return EExploreResult::NotYourMap; }
 
-	FTreasureSite& Site = World.TreasureSites[SiteIndex];
+	const FTreasureSite& Site = World.TreasureSites[SiteIndex];
 	if (!Person->IsOnMap() || Person->TileIndex != Site.Tile) { return EExploreResult::NotOnSite; }
 
 	// 古冢揭晓过、守墓者还活着：先打死它（R4）
@@ -372,7 +372,13 @@ EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHa
 	{
 		return EExploreResult::AlreadyExploring;
 	}
+	return EExploreResult::Ok;
+}
 
+EExploreResult StartExplore(FXWWorld& World, FPersonHandle PersonHandle, FItemHandle Map)
+{
+	if (const EExploreResult Check = CanStartExplore(World, PersonHandle, Map); Check != EExploreResult::Ok) { return Check; }
+	FTreasureSite& Site = *World.TreasureSites.FindByPredicate([Map](const FTreasureSite& S) { return S.Map == Map; });
 	if (Site.Explorer != PersonHandle)
 	{
 		Site.Explorer = PersonHandle;

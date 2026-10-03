@@ -249,3 +249,4 @@ PersonMovement,RankMin,1 | 2 | 2 | 3 | 4 | 5,各序列移动力下限：凡人 |
 PersonMovement,RankMax,2 | 3 | 4 | 4 | 5 | 5,各序列移动力上限（凡人只有 1~2，圣徒才能到 5，往上封顶 5）
 PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
 AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）
+AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）

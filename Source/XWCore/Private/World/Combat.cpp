@@ -263,13 +263,20 @@ const TCHAR* GetFallenActionResultName(EFallenActionResult Result)
 	}
 }
 
-EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHandle, FPersonHandle FallenHandle)
+EFallenActionResult CanExecuteFallen(const FXWWorld& World, FPersonHandle ExecutionerHandle, FPersonHandle FallenHandle)
 {
 	const EFallenActionResult Check = CheckFallenAction(World, ExecutionerHandle, FallenHandle);
 	if (Check != EFallenActionResult::Ok) { return Check; }
 	const FPerson* Me = World.GetEntities().FindPerson(ExecutionerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
-	if (!AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotHostile; }
+	return AreHostile(World, *Me, *Fallen) ? EFallenActionResult::Ok : EFallenActionResult::NotHostile;
+}
+
+EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHandle, FPersonHandle FallenHandle)
+{
+	if (const EFallenActionResult Check = CanExecuteFallen(World, ExecutionerHandle, FallenHandle); Check != EFallenActionResult::Ok) { return Check; }
+	const FPerson* Me = World.GetEntities().FindPerson(ExecutionerHandle);
+	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
 
 	const FString MeName = Me->Name, FallenName = Fallen->Name;
 	SpendAction(World, ExecutionerHandle);
@@ -310,17 +317,17 @@ static bool PickRogueRescuePayment(const FXWWorld& World, FCivilizationHandle Ci
 	return true;
 }
 
-EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle, FCityHandle* OutCity)
+/** 救助的检查：送回哪个文明的哪座城、失控者要付哪几件安抚物（AI b2 抽出，`RescueFallen` / `CanRescueFallen` 共用） */
+static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle,
+	FCivilizationHandle& OutCiv, FCityHandle& OutNearest, TArray<FItemHandle>& OutPay)
 {
-	if (OutCity) { *OutCity = FCityHandle(); }
 	const EFallenActionResult Check = CheckFallenAction(World, RescuerHandle, FallenHandle);
 	if (Check != EFallenActionResult::Ok) { return Check; }
 	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
 	const bool bRogue = Fallen->bRogue;   // 失控者谁都能救（d1-g）
 	if (!bRogue && AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
-
-	// 送回哪个文明：失控者跟救助者走；否则自己的，没文明就送去信的那位神的文明（用户定）
+	// 送回哪个文明：自己人 = 他的文明；没文明的人 = 他信的神的文明；失控者 = 救助者的文明
 	FCivilizationHandle Civ = bRogue ? Me->Civilization : Fallen->Civilization;
 	if (!bRogue && !Civ.IsSet())
 	{
@@ -336,10 +343,31 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 		if (D < Best) { Best = D; Nearest = C; }
 	}
 	if (!Nearest.IsSet()) { return EFallenActionResult::NoCity; }
+	OutPay.Reset();
+	if (bRogue && !PickRogueRescuePayment(World, Civ, Fallen->Rank, OutPay)) { return EFallenActionResult::NotEnoughAppeasement; }
+	OutCiv = Civ;
+	OutNearest = Nearest;
+	return EFallenActionResult::Ok;
+}
 
-	// 救失控者要付安抚物（用户定：对方当前序列晋升消耗的一半）
+EFallenActionResult CanRescueFallen(const FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle)
+{
+	FCivilizationHandle Civ;
+	FCityHandle Nearest;
 	TArray<FItemHandle> Pay;
-	if (bRogue && !PickRogueRescuePayment(World, Civ, Fallen->Rank, Pay)) { return EFallenActionResult::NotEnoughAppeasement; }
+	return CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest, Pay);
+}
+
+EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle, FCityHandle* OutCity)
+{
+	if (OutCity) { *OutCity = FCityHandle(); }
+	FCivilizationHandle Civ;
+	FCityHandle Nearest;
+	TArray<FItemHandle> Pay;
+	if (const EFallenActionResult Check = CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest, Pay); Check != EFallenActionResult::Ok) { return Check; }
+	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
+	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
+	const bool bRogue = Fallen->bRogue;
 
 	const FString MeName = Me->Name, FallenName = Fallen->Name;
 	SpendAction(World, RescuerHandle);

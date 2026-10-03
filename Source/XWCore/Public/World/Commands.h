@@ -6,6 +6,8 @@
 #include "Entity/EntityHandles.h"
 #include "Entity/CivilizationTypes.h"
 
+class FJsonObject;
+
 class FXWWorld;
 
 /**
@@ -172,6 +174,8 @@ namespace XWCommand
 
 	/** 指令 ↔ JSON。句柄写成 "下标.代数"；读的时候也认名字（人名、城名、文明名）。格子写成 [列, 行] */
 	XWCORE_API FString ToJson(const FXWWorld& World, const FXWCommand& Command);
+	/** 同上，给 JSON 对象（观察层把候选指令嵌进局面用） */
+	XWCORE_API TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FString& OutError);
 
 	/** 日志一条 → 一行 JSON（写文件用） */

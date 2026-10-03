@@ -614,6 +614,35 @@ namespace XWScenario
 				int32 Count = 0;
 				if (S.TryGetNumberField(TEXT("Remembered"), Count) && (!Tile || Tile->RememberedCount != Count)) { Run.Fail(Index, FString::Printf(TEXT("记忆中的人数想要 %d，实际 %d"), Count, Tile ? Tile->RememberedCount : -1)); }
 			}
+			// 能做的事（b2）：Action = 动词中文名，可带 ActionTile / ActionTarget；Has（默认 true）= 想要在 / 不在候选里
+			if (S.TryGetStringField(TEXT("Action"), Text))
+			{
+				const bool bTile = S.HasField(TEXT("ActionTile"));
+				const int32 Tile = bTile ? TileAt(Run, S, TEXT("ActionTile")) : INDEX_NONE;
+				FString TargetName;
+				const bool bTarget = S.TryGetStringField(TEXT("ActionTarget"), TargetName);
+				const FPersonHandle Target = bTarget ? Run.Get(TargetName) : FPersonHandle();
+				const bool bGot = Obs.Actions.ContainsByPredicate([&](const FXWCommand& C)
+				{
+					return Text == GetCommandVerbName(C.Verb) && (!bTile || C.Tile == Tile) && (!bTarget || C.Target == Target);
+				});
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 能做的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+			}
+			// 做不了的事（b2）：Unavailable = 动词中文名；Has（默认 true）；Code = 想要的原因代码
+			if (S.TryGetStringField(TEXT("Unavailable"), Text))
+			{
+				const FObservedUnavailable* U = Obs.Unavailable.FindByPredicate([&Text](const FObservedUnavailable& X)
+				{
+					return X.Verb != ECommandVerb::Num && Text == GetCommandVerbName(X.Verb);
+				});
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				FString Code;
+				if ((U != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 做不了的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+				else if (U && S.TryGetStringField(TEXT("Code"), Code) && U->Code != Code) { Run.Fail(Index, FString::Printf(TEXT("「%s」做不了的原因想要 %s，实际 %s（%s）"), *Text, *Code, *U->Code, *U->Text)); }
+			}
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("局面转不出 JSON")); }
 		}

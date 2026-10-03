@@ -1101,11 +1101,17 @@ public:
 	 */
 	ECityPassResult LeaveCity(FPersonHandle Person, int32 PreferredTile = INDEX_NONE);
 
+	/** 出城的检查（不改世界；`LeaveCity` 先调它）。OutTile = 会站到哪一格（AI 第 b2 步抽出来） */
+	ECityPassResult CanLeaveCity(FPersonHandle Person, int32 PreferredTile = INDEX_NONE, int32* OutTile = nullptr) const;
+
 	/** 这一格是不是某座城的市中心（ER-6-11d d3-0：市中心不能停、不能路过） */
 	bool IsCityCenter(int32 TileIndex) const;
 
 	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
 	ECityPassResult EnterCity(FPersonHandle Person);
+
+	/** 进城的检查（不改世界；`EnterCity` 先调它）。OutCity = 会进哪座城；bOutCapture = 要先占下它（AI 第 b2 步抽出来） */
+	ECityPassResult CanEnterCity(FPersonHandle Person, FCityHandle* OutCity = nullptr, bool* bOutCapture = nullptr) const;
 
 	/**
 	 * ⭐ 把人从地图上**撤下来**（XY-9：排队的人不占格）。

@@ -326,6 +326,7 @@ namespace
 	void Visit(FAIParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("ObsRadius"), P.ObsRadius);
+		V.Field(TEXT("MaxMoveCandidates"), P.MaxMoveCandidates);
 	}
 
 	void Visit(FPersonMovementParams& P, FXWParamVisitor& V)

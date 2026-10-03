@@ -157,12 +157,18 @@ EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle
 	return EEquipResult::Ok;
 }
 
-EEquipResult Unequip(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
+EEquipResult CanUnequip(const FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 {
-	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EEquipResult::NoPerson; }
 	if (!IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }
-	if (!Person->EquipSlots[(int32)Slot].IsSet()) { return EEquipResult::NoItem; }
+	if ((int32)Slot < 0 || (int32)Slot >= (int32)EEquipSlot::Num || !Person->EquipSlots[(int32)Slot].IsSet()) { return EEquipResult::NoItem; }
+	return EEquipResult::Ok;
+}
+
+EEquipResult Unequip(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
+{
+	if (const EEquipResult Check = CanUnequip(World, Handle, Slot); Check != EEquipResult::Ok) { return Check; }
 	TakeOff(World, Handle, Slot);
 	RecomputeBonus(World, Handle);
 	if (Slot == EEquipSlot::MainHand) { XWSkillSlots::ValidatePerson(World, Handle); }   // 空手了：术式当场查

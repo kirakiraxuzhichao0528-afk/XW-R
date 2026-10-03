@@ -1479,8 +1479,9 @@ bool FXWWorld::IsCityCenter(int32 TileIndex) const
 	return City && City->CenterTile == TileIndex;
 }
 
-ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredTile)
+ECityPassResult FXWWorld::CanLeaveCity(FPersonHandle PersonHandle, int32 PreferredTile, int32* OutTile) const
 {
+	if (OutTile) { *OutTile = INDEX_NONE; }
 	const FPerson* Person = Entities.FindPerson(PersonHandle);
 	if (!Person) { return ECityPassResult::NoPerson; }
 	if (Person->IsIncapacitated()) { return ECityPassResult::Incapacitated; }
@@ -1489,7 +1490,7 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 	const FCity* City = Cities.Find(CityHandle);
 	if (!City) { return ECityPassResult::NotInCity; }
 
-	// ER-6-11d d3-0（用户定）：出城落在城周围一格，不站市中心。可以指定哪一格；不指定按方向顺序取第一格能站的空地
+	// 出城站到城周围一格（ER-6-11d d3-0：市中心格不站人）；能站、地形能站的才行
 	const int32 Center = City->CenterTile;
 	const FMovementCostParams Move = GetMovementParamsFor(PersonHandle);
 	auto CanUse = [this, Center, PersonHandle, &Move](int32 Tile)
@@ -1508,29 +1509,42 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 		TArray<int32> Around;
 		GetGrid().GetNeighbors(Center, Around);
 		for (int32 T : Around) { if (CanUse(T)) { Tile = T; break; } }
-		// 非战斗人员（跑商路的商人）不受占格限制：周围站不了就站市中心
+		// 周围一圈都站不了：非战斗人员（商人）可以站市中心
 		if (Tile == INDEX_NONE && XWCombat::IsNonCombatant(*this, PersonHandle) && CanStandAt(PersonHandle, Center)) { Tile = Center; }
 	}
 	if (Tile == INDEX_NONE) { return ECityPassResult::CenterFull; }
+	if (OutTile) { *OutTile = Tile; }
+	return ECityPassResult::Ok;
+}
 
-	// 专家岗要自己撤 —— 摘市民名单只撤地块工作，不碰区域上的专家名单
+ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredTile)
+{
+	int32 Tile = INDEX_NONE;
+	const ECityPassResult Result = CanLeaveCity(PersonHandle, PreferredTile, &Tile);
+	if (Result != ECityPassResult::Ok) { return Result; }
+	const FCityHandle CityHandle = Cities.GetCityOf(PersonHandle);
+
+	// 2026-09-26：出城连专家岗一起撤（原先只摘市民名单，专家名单里会留着他）
 	const FDistrictHandle Post = Districts.GetSpecialistDistrict(PersonHandle);
 	if (Post.IsSet()) { Districts.RemoveSpecialist(Post, PersonHandle, Entities); }
 
 	Cities.RemoveCitizen(CityHandle, PersonHandle);
-	PlacePersonAt(PersonHandle, Tile);   // 上面已问过 CanStandAt
+	PlacePersonAt(PersonHandle, Tile);   // CanLeaveCity 已问过 CanStandAt
 	return ECityPassResult::Ok;
 }
 
-ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
+ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* OutCity, bool* bOutCapture) const
 {
+	if (OutCity) { *OutCity = FCityHandle(); }
+	if (bOutCapture) { *bOutCapture = false; }
 	const FPerson* Person = Entities.FindPerson(PersonHandle);
 	if (!Person) { return ECityPassResult::NoPerson; }
 	if (!Person->IsOnMap()) { return ECityPassResult::NotOnMap; }
 
-	// 自家文明哪座城都能进，不限回原来那座（用户定）。ER-6-11d d3-0：站在城周围一格就能进（站在市中心的商人也算）
+	// 站在本文明的城周围一格（或市中心）
 	const int32 Tile = Person->TileIndex;
 	FCityHandle CityHandle;
+	bool bCapture = false;
 	{
 		TArray<FCityHandle> Own;
 		Cities.GetCitiesOf(Person->Civilization, Own);
@@ -1539,8 +1553,7 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 			const FCity* C = Cities.Find(H);
 			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
 		}
-		// 进城占（d3-d）：挨着的敌城城防空着，有文明、没失控的战斗单位发进城命令 → 当场归他的文明，再进城
-		//   （跑商路的商人到了对方城也会调进城，他不能占城）
+		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
 		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !Person->bRogue && !XWCombat::IsNonCombatant(*this, PersonHandle))
 		{
 			TArray<FCityHandle> All;
@@ -1551,29 +1564,36 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 				if (!C || C->Civilization == Person->Civilization || GetGrid().GetDistance(C->CenterTile, Tile) > 1) { continue; }
 				if (C->Civilization.IsSet() && !XWDiplomacy::IsAtWar(Entities, Person->Civilization, C->Civilization)) { continue; }   // 外交 w1：只占交战国的城
 				if (XWCityDefense::GetDefender(*this, H).IsSet()) { continue; }
-				if (XWCityDefense::Capture(*this, H, Person->Civilization)) { CityHandle = H; }
+				CityHandle = H;
+				bCapture = true;
 				break;
 			}
-			Person = Entities.FindPerson(PersonHandle);
 		}
 	}
-	const FCity* City = Cities.Find(CityHandle);
-	if (!City || !Person->Civilization.IsSet())
+	if (!Cities.Find(CityHandle) || !Person->Civilization.IsSet()) { return ECityPassResult::NotAtOwnCity; }
+	if (OutCity) { *OutCity = CityHandle; }
+	if (bOutCapture) { *bOutCapture = bCapture; }
+	return ECityPassResult::Ok;
+}
+
+ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
+{
+	FCityHandle CityHandle;
+	bool bCapture = false;
+	const ECityPassResult Result = CanEnterCity(PersonHandle, &CityHandle, &bCapture);
+	if (Result != ECityPassResult::Ok) { return Result; }
+	if (bCapture && !XWCityDefense::Capture(*this, CityHandle, Entities.FindPerson(PersonHandle)->Civilization))
 	{
 		return ECityPassResult::NotAtOwnCity;
 	}
 
-	// ⚠️ 先清占格再入籍 —— `AddCitizen` 会把坐标清成 INDEX_NONE，之后占格表就找不到他了
-	const FCivilizationHandle Civ = Person->Civilization;
+	const FCivilizationHandle Civ = Entities.FindPerson(PersonHandle)->Civilization;
 	TakePersonOffMap(PersonHandle);
 	Cities.AddCitizen(CityHandle, PersonHandle, Entities);
 	RefreshKnowledge(Civ);
 	return ECityPassResult::Ok;
 }
 
-// ---------------------------------------------------------------------------
-// 视野
-// ---------------------------------------------------------------------------
 
 void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const
 {

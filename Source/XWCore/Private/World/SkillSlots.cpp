@@ -56,6 +56,7 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::GradeTooHigh:   return TEXT("等级太高");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("本文明还没解开这条");
 	case ESkillSlotResult::WrongWeapon:    return TEXT("主手武器的兵种不对（空手只能装「全」）");
+	case ESkillSlotResult::EmptySlot:      return TEXT("这个槽没装术式");
 	default:                               return TEXT("未知原因");
 	}
 }
@@ -92,11 +93,18 @@ ESkillSlotResult Equip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot, 
 	return Result;
 }
 
+ESkillSlotResult CanUnequip(const FXWWorld& World, FPersonHandle PersonHandle, int32 Slot)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person) { return ESkillSlotResult::NoPerson; }
+	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
+	return Person->SkillSlots[Slot].IsNone() ? ESkillSlotResult::EmptySlot : ESkillSlotResult::Ok;
+}
+
 bool Unequip(FXWWorld& World, FPersonHandle PersonHandle, int32 Slot)
 {
-	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	if (!Person || Slot < 0 || Slot >= FPerson::SkillSlotCount || Person->SkillSlots[Slot].IsNone()) { return false; }
-	Person->SkillSlots[Slot] = NAME_None;
+	if (CanUnequip(World, PersonHandle, Slot) != ESkillSlotResult::Ok) { return false; }
+	World.GetEntities().FindPerson(PersonHandle)->SkillSlots[Slot] = NAME_None;
 	return true;
 }
 

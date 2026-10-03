@@ -839,28 +839,36 @@ int32 FDistrictRegistry::GetFreeSpecialistSlots(FDistrictHandle Handle) const
 	return FMath::Max(0, GetSpecialistSlots(Handle) - District->Specialists.Num());
 }
 
+EAssignSpecialistResult FDistrictRegistry::CanAssignSpecialist(FDistrictHandle Handle, FPersonHandle Person) const
+{
+	if (!Districts.Find(Handle) || !Person.IsSet())
+	{
+		return EAssignSpecialistResult::NoDistrict;
+	}
+	if (GetFreeSpecialistSlots(Handle) <= 0)
+	{
+		return EAssignSpecialistResult::NoSlot;
+	}
+	if (GetSpecialistDistrict(Person) == Handle)
+	{
+		return EAssignSpecialistResult::AlreadyHere;
+	}
+	return EAssignSpecialistResult::Ok;
+}
+
 bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle Person,
 	FEntityRegistry& Entities)
 {
+	if (CanAssignSpecialist(Handle, Person) != EAssignSpecialistResult::Ok)
+	{
+		return false;
+	}
 	FDistrict* District = Districts.Find(Handle);
-	if (!District || !Person.IsSet())
-	{
-		return false;
-	}
-
-	if (GetFreeSpecialistSlots(Handle) <= 0)
-	{
-		return false;
-	}
 
 	// ⚠️ 一个人只能在一个地方当专家 —— 先把他从别处撤下来
 	const FDistrictHandle Existing = GetSpecialistDistrict(Person);
 	if (Existing.IsSet())
 	{
-		if (Existing == Handle)
-		{
-			return false;   // 已经在这儿了
-		}
 		RemoveSpecialist(Existing, Person, Entities);
 		District = Districts.Find(Handle);   // RemoveSpecialist 可能动过表
 	}

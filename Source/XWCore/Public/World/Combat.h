@@ -249,6 +249,13 @@ namespace XWCombat
 	XWCORE_API EAttackResult Act(FXWWorld& World, FPersonHandle Actor, const FActOrder& Order, FActReport* OutReport = nullptr);
 
 	/**
+	 * 出手的检查（不改世界；AI 第 b2 步从 `Act` 里抽出来，`Act` 用的是同一段）：人在、城出手资格、在地图上、站着、轮到自己、还有攻击次数；
+	 * 给了普攻格时再查那一格的目标（敌不敌对、射程、断崖、城防空没空）。
+	 * ⚠️ 不模拟「行动开始」触发的效果，也不处理挑衅、暴走改目标——那两种情况只查前半段。
+	 */
+	XWCORE_API EAttackResult CanAct(const FXWWorld& World, FPersonHandle Actor, const FActOrder& Order);
+
+	/**
 	 * 一次完整的普攻（ER-6-11g c4 从出手里拆出来，出手和术式动作「普攻」共用）：援护改打援护者 → 伤害 → 普攻完成 → 反击 → 追击。
 	 * 双方有一个站不住就不打。@return 普攻打出的伤害
 	 */
@@ -360,6 +367,10 @@ namespace XWCombat
 		FCityHandle* OutCity = nullptr);
 
 	XWCORE_API const TCHAR* GetFallenActionResultName(EFallenActionResult Result);
+
+	/** 处决 / 救助的检查（不改世界；AI 第 b2 步抽出来，执行函数先调它们） */
+	XWCORE_API EFallenActionResult CanExecuteFallen(const FXWWorld& World, FPersonHandle Executioner, FPersonHandle Fallen);
+	XWCORE_API EFallenActionResult CanRescueFallen(const FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen);
 
 	/** 救这一阶的失控者要几件、至少什么品级；表里查不到返回 0 */
 	XWCORE_API int32 GetRogueRescueCost(ESequenceRank Rank, EAppeasementTier& OutTier);
