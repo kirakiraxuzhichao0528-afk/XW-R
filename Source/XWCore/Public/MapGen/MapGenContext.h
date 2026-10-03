@@ -138,6 +138,9 @@ public:
 	/** Pass 15 高度层与坡（2026-09-26）。见 `FTileTerrace` */
 	TArray<FTileTerrace> HexTerrace;
 
+	/** Pass 15 顺手记的：这一格是不是本块陆地「走得通的主体」那一片（1 = 是）；出生点评分用（2026-10-03） */
+	TArray<uint8> HexWalkMainPiece;
+
 	/** 每个大陆的格数，下标即大陆编号 */
 	TArray<int32> ContinentSizes;
 

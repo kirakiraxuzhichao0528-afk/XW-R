@@ -967,6 +967,12 @@ public:
 	/** 宣战与议和的数值（外交 w2） */
 	FDiplomacyParams DiplomacyParams;
 
+	/** 人的地图移动力：有效敏捷 × 序列范围（2026-10-03） */
+	FPersonMovementParams PersonMovementParams;
+
+	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
+	float ComputeMaxMovement(const FPerson& Person) const;
+
 	/**
 	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
 	 *

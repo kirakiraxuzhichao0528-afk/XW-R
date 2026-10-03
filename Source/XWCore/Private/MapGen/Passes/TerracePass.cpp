@@ -99,30 +99,64 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		}
 	}
 
-	// --- 2. 放坡（与渲染器原做法一致）--------------------------------------
+	// --- 2. 放坡 ---------------------------------------------------------------
+	//   坡只要「伸出去」的形状（用户 2026-10-03）：坡格 S 在高层 H，低边朝 D——
+	//   正前方与前方左右两格都是 H-1 层（坡从崖边伸出去，不是凹进去），后方左右两格与正后方都是 H 层的平台、自己不是坡（两边整齐的崖壁）。
+	//   另外 TerraceSlopeSpacing 格以内有「连接别的层」的坡就不放（不同层的坡别挤在一起）。
+	auto Walkable = [&](int32 Index)
+	{
+		return Out[Index].Tier >= 0 && Context.HexElevation[Index] != EElevationType::Mountains;
+	};
+	auto IsProtrudingSite = [&](int32 S, int32 LowDir)
+	{
+		const int32 H = Out[S].Tier;
+		if (H < 1) { return false; }
+		for (int32 K = 0; K < HexDirectionCount; ++K)
+		{
+			const int32 Nb = Grid.GetNeighbor(S, static_cast<EHexDirection>((LowDir + K) % HexDirectionCount));
+			if (Nb == INDEX_NONE) { return false; }
+			const bool bFront = (K == 0 || K == 1 || K == HexDirectionCount - 1);
+			if (bFront ? Out[Nb].Tier != H - 1 : (Out[Nb].Tier != H || Out[Nb].HasSlope())) { return false; }
+		}
+		const int32 Low = Grid.GetNeighbor(S, static_cast<EHexDirection>(LowDir));
+		return Walkable(Low);
+	};
+	TArray<int32> Nearby;
+	auto OtherTierSlopeNear = [&](int32 S)
+	{
+		if (Params.TerraceSlopeSpacing <= 0) { return false; }
+		Nearby.Reset();
+		Grid.GetSpiral(S, Params.TerraceSlopeSpacing, Nearby);
+		for (int32 T : Nearby) { if (T != S && Out[T].HasSlope() && Out[T].Tier != Out[S].Tier) { return true; } }
+		return false;
+	};
+
 	const int32 Threshold = FMath::RoundToInt(FMath::Clamp(Params.TerraceSlopeChance, 0.0f, 1.0f) * 1000.0f);
 	int32 RandomSlopes = 0;
+	TArray<int32> Choices;
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
 		const int32 MyTier = Out[Index].Tier;
 		if (MyTier < 0 || HasRiver(Index) || (Hash(Index, 61) % 1000) >= Threshold) { continue; }
 
+		Choices.Reset();
 		for (int32 D = 0; D < HexDirectionCount; ++D)
 		{
 			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
 			if (Nb == INDEX_NONE || Out[Nb].Tier != MyTier + 1 || HasRiver(Nb) || Out[Nb].HasSlope()) { continue; }
-			Out[Nb].SlopeDir = Opposite(D);   // 从高邻居回看坡底
-			++RandomSlopes;
+			if (!IsProtrudingSite(Nb, Opposite(D)) || OtherTierSlopeNear(Nb)) { continue; }
+			Choices.Add(D);
 		}
+		if (Choices.Num() == 0) { continue; }
+		const int32 D = Choices[Hash(Index, 67) % Choices.Num()];   // 一个坡底只放一个坡
+		Out[Grid.GetNeighbor(Index, static_cast<EHexDirection>(D))].SlopeDir = Opposite(D);   // 从高邻居回看坡底
+		++RandomSlopes;
 	}
 
 	// --- 3. 补坡 ------------------------------------------------------------
-	//   走得通的格：陆地、不是山。先按现有的坡连通，再逐格找「两边分属不同片、差一层、都没河」的边补坡。
+	//   走得通的格：陆地、不是山。先按现有的坡连通，再逐格找「两边分属不同片、差一层」的边补坡——同样只放「伸出去」的形状。
 	//   补坡只会**加**通路：高的那格原先不是坡，它对同层邻居照样通，对别的矮邻居本来就是断崖。
-	auto Walkable = [&](int32 Index)
-	{
-		return Out[Index].Tier >= 0 && Context.HexElevation[Index] != EElevationType::Mountains;
-	};
+	//   形状不合格的就不补，让它接不上（用户 2026-10-03：有些地方上不去没关系，古典时期再加攀岩）。
 
 	FUnionFind Walk(HexCount);
 	for (int32 Index = 0; Index < HexCount; ++Index)
@@ -136,13 +170,14 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		}
 	}
 
-	// 两轮：先只用两边都没河的边（河边的坡会把河道拧歪）；接不上的第二轮再用有河的格子
-	//（用户 2026-09-26 定：能走到比画面上的小瑕疵要紧）
+	// 三轮：① 两边都没河、守间距（河边的坡会把河道拧歪）；② 允许有河、守间距；③ 允许有河、不守间距
+	//（用户 2026-09-26 定：能走到比画面上的小瑕疵要紧；2026-10-03：间距在连通面前让步，形状不让步）
 	int32 PatchedSlopes = 0;
 	int32 RiverSlopes = 0;
-	for (int32 Round = 0; Round < 2; ++Round)
+	for (int32 Round = 0; Round < 3; ++Round)
 	{
-		const bool bAllowRiver = (Round == 1);
+		const bool bAllowRiver = (Round >= 1);
+		const bool bKeepSpacing = (Round <= 1);
 		for (int32 Index = 0; Index < HexCount; ++Index)
 		{
 			if (!Walkable(Index)) { continue; }
@@ -152,6 +187,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 				if (Nb == INDEX_NONE || !Walkable(Nb) || Walk.Find(Index) == Walk.Find(Nb)) { continue; }
 				if (Out[Nb].Tier != Out[Index].Tier + 1 || Out[Nb].HasSlope()) { continue; }
 				if (!bAllowRiver && (HasRiver(Index) || HasRiver(Nb))) { continue; }
+				if (!IsProtrudingSite(Nb, Opposite(D)) || (bKeepSpacing && OtherTierSlopeNear(Nb))) { continue; }
 
 				Out[Nb].SlopeDir = Opposite(D);
 				Walk.Union(Index, Nb);
@@ -186,6 +222,13 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		const int32 Piece = Walk.Find(Index);
 		int32& Best = LargestOfLand.FindOrAdd(Land.Find(Index), Piece);
 		if (PieceSize[Piece] > PieceSize[Best]) { Best = Piece; }
+	}
+
+	// 每格是不是本块陆地「走得通的主体」那一片：出生点评分用（尽量避开走不出去的高地）
+	Context.HexWalkMainPiece.Init(0, HexCount);
+	for (int32 Index = 0; Index < HexCount; ++Index)
+	{
+		if (Walkable(Index) && Walk.Find(Index) == LargestOfLand[Land.Find(Index)]) { Context.HexWalkMainPiece[Index] = 1; }
 	}
 
 	int32 StrandedTiles = 0;

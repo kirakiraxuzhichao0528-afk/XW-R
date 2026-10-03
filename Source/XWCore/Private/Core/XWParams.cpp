@@ -34,6 +34,7 @@
 #include "World/LandmarkTypes.h"
 #include "World/LandmarkTrials.h"
 #include "World/Diplomacy.h"
+#include "Entity/SequenceTable.h"
 
 namespace
 {
@@ -321,6 +322,14 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
+	void Visit(FPersonMovementParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("AgilityThresholds"), P.AgilityThresholds);
+		V.Field(TEXT("RankMin"), P.RankMin);
+		V.Field(TEXT("RankMax"), P.RankMax);
+		V.Field(TEXT("FlyingBonus"), P.FlyingBonus);
+	}
+
 	void Visit(FDiplomacyParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("GuardTurnsBeforeWar"), P.GuardTurnsBeforeWar);
@@ -467,6 +476,7 @@ namespace
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
 			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
 			MakeEntry<FDiplomacyParams>(TEXT("Diplomacy")),
+			MakeEntry<FPersonMovementParams>(TEXT("PersonMovement")),
 		};
 		return List;
 	}
@@ -647,3 +657,4 @@ XW_DEFINE_PARAMS(FPromotionParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
 XW_DEFINE_PARAMS(FLandmarkTrialParams)
 XW_DEFINE_PARAMS(FDiplomacyParams)
+XW_DEFINE_PARAMS(FPersonMovementParams)

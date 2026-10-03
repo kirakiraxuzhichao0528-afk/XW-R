@@ -372,6 +372,7 @@ namespace XWScenario
 				}
 			}
 			P.AttacksLeft = Run.World.CombatParams.AttacksPerTurn;
+			P.MaxMovement = Run.World.ComputeMaxMovement(P);   // 四维、序列都按场景写的定下来了，移动力上限跟着重算（2026-10-03）
 			P.MovementLeft = P.MaxMovement;
 
 			FString InCity;

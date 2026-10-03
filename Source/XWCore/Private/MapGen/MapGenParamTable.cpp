@@ -169,6 +169,7 @@ namespace
 			XW_INT(G, "TerraceMaxTiers", "最高层数", TerraceMaxTiers, 1.0f, 20.0f);
 			XW_FLOAT(G, "TerraceHeightExp", "高度曲线（<1 更饱满）", TerraceHeightExponent, 0.2f, 3.0f);
 			XW_FLOAT(G, "TerraceSlopeChance", "放坡比例（0~1）", TerraceSlopeChance, 0.0f, 1.0f);
+			XW_INT(G, "TerraceSlopeSpacing", "不同层的坡至少隔几格", TerraceSlopeSpacing, 0.0f, 6.0f);
 			XW_INT(G, "TerraceStranded", "孤台上限（格）", TerraceStrandedMaxSize, 0.0f, 100.0f);
 		}
 	
@@ -210,6 +211,7 @@ namespace
 			XW_FLOAT(G, "WProd", "评分权重 · 生产力", StartScoreProductionWeight, 0.0f, 5.0f);
 			XW_FLOAT(G, "WRes", "评分权重 · 资源", StartScoreResourceWeight, 0.0f, 5.0f);
 			XW_FLOAT(G, "WWater", "评分权重 · 淡水", StartScoreFreshWaterWeight, 0.0f, 8.0f);
+			XW_FLOAT(G, "WSeparate", "走不出去的高地评分乘", StartScoreSeparatePieceFactor, 0.0f, 1.0f);
 		}
 	
 	#undef XW_FLOAT

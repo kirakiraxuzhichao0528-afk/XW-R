@@ -436,11 +436,14 @@ struct FMapGenParams
 	/** 高度曲线。<1 抬高低地（起伏更饱满），>1 压低低地 */
 	float TerraceHeightExponent = 0.65f;
 
-	/** 当「坡底」的格子比例（0~1）；坡底四周正好高一层的邻格都做成坡 */
+	/** 当「坡底」的格子比例（0~1）；被选中的坡底挑一个合格的高一层邻格做成坡（坡只要「伸出去」的形状，见 TerracePass） */
 	float TerraceSlopeChance = 0.15f;
 
-	/** 补坡后仍接不上、且不超过这么多格的平台算孤台（按山处理） */
-	int32 TerraceStrandedMaxSize = 12;
+	/** 这么多格以内已经有「连接别的层」的坡，就不放（不同层的坡别挤在一起；2026-10-03 用户定 2） */
+	int32 TerraceSlopeSpacing = 2;
+
+	/** 补坡后仍接不上、且不超过这么多格的平台算孤台（按山处理；2026-10-03 用户定 7） */
+	int32 TerraceStrandedMaxSize = 7;
 
 	// --- Pass 10 资源 -------------------------------------------------
 	/** 各类资源占陆地格的比例（安抚物不上地图，ER-6-11g pre-1） */
@@ -530,6 +533,9 @@ struct FMapGenParams
 	float StartScoreFoodWeight = 1.0f;
 	float StartScoreProductionWeight = 0.8f;
 	float StartScoreFreshWaterWeight = 3.0f;
+
+	/** 出生点尽量避开走不出去的高地：不在本块陆地「走得通的主体」里的格，评分乘这个数（2026-10-03 用户定「尽量避开」） */
+	float StartScoreSeparatePieceFactor = 0.3f;
 	float StartScoreResourceWeight = 1.5f;
 
 	bool IsValid() const

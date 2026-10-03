@@ -59,6 +59,7 @@ FXWWorld::FXWWorld()
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
+	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2441,6 +2442,19 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 }
 
 
+float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
+{
+	if (Person.IsMonster()) { return Person.MaxMovement; }
+	const FPersonMovementParams& P = PersonMovementParams;
+	const float Agility = Person.GetEffectiveAttribute(EAttribute::Agility);
+	int32 Raw = 1;
+	for (float Threshold : P.AgilityThresholds) { if (Agility >= Threshold) { ++Raw; } }
+	const int32 Band = FMath::Clamp((int32)Person.Rank, 0, (int32)UE_ARRAY_COUNT(P.RankMin) - 1);   // 准神、神照天使
+	float Move = FMath::Clamp((float)Raw, P.RankMin[Band], P.RankMax[Band]);
+	if (Person.Rank >= ESequenceRank::Angel) { Move += P.FlyingBonus; }   // 会飞（与 GetMovementParamsFor 同一条线）
+	return Move;
+}
+
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
 	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
@@ -2456,8 +2470,11 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	// 恢复所有人的移动力
 	Entities.ForEachPersonMutable(
-		[this, &FlatlandDashCivs](FPersonHandle, FPerson& Person)
+		[this, &FlatlandDashCivs](FPersonHandle Handle, FPerson& Person)
 		{
+			// 移动力上限按序列与有效敏捷重算（2026-10-03）；怪物、亚当（不能动）保持原样
+			if (!Person.IsMonster() && Handle != Adam) { Person.MaxMovement = ComputeMaxMovement(Person); }
+
 			// 信条 · 风的路径（ER-6-11g d）：本文明的人 +N，水上也加（先封顶 1 再加）
 			const float CreedMove = XWCreeds::GetEffect(*this, Person.Civilization, TEXT("PersonMovement"));
 			Person.MovementLeft = Person.MaxMovement + CreedMove;

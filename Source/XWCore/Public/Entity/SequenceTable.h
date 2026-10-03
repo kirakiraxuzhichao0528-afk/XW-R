@@ -57,6 +57,22 @@ enum class ESequenceRank : uint8
 
 XWCORE_API const TCHAR* GetSequenceRankName(ESequenceRank Rank);
 
+/**
+ * 人在地图上的移动力（2026-10-03 用户定）：先按**有效敏捷**算出 1~5，再夹进这个序列的范围；
+ * 会飞的（天使及以上）再加 FlyingBonus。准神、神先照天使算。信条等移动力加成另外加。怪物不走这套。
+ * 数值在 `Params.csv` 的 PersonMovement 段。
+ */
+struct FPersonMovementParams
+{
+	/** 有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5 */
+	float AgilityThresholds[4] = { 8.0f, 30.0f, 55.0f, 85.0f };
+	/** 各序列的范围：凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 */
+	float RankMin[6] = { 1.0f, 2.0f, 2.0f, 3.0f, 4.0f, 5.0f };
+	float RankMax[6] = { 2.0f, 3.0f, 4.0f, 4.0f, 5.0f, 5.0f };
+	/** 会飞再加多少 */
+	float FlyingBonus = 3.0f;
+};
+
 
 // ---------------------------------------------------------------------------
 // ⭐ 名额

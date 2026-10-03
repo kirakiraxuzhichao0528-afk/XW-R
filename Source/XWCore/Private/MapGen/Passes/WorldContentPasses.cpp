@@ -637,6 +637,12 @@ void FStartPositionPass::Execute(FMapGenContext& Context)
 			+ Production * Params.StartScoreProductionWeight
 			+ Resources * Params.StartScoreResourceWeight
 			+ FreshWater * Params.StartScoreFreshWaterWeight;
+
+		// 尽量避开走不出去的高地（不是排除：候选不够时照样能挑到；2026-10-03）
+		if (Context.HexWalkMainPiece.IsValidIndex(Index) && Context.HexWalkMainPiece[Index] == 0)
+		{
+			Context.HexStartScore[Index] *= Params.StartScoreSeparatePieceFactor;
+		}
 	}
 
 	// -----------------------------------------------------------------

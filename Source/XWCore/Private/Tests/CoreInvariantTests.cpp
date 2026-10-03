@@ -622,10 +622,10 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 			AddError(TEXT("★★ 理性容量不该是 0 —— 那种人一点神性都接不住"));
 			break;
 		}
-		if (!FMath::IsNearlyEqual(Person.MaxMovement, 2.0f))
+		if (Person.MaxMovement < 1.0f - KINDA_SMALL_NUMBER || Person.MaxMovement > 2.0f + KINDA_SMALL_NUMBER)
 		{
 			AddError(FString::Printf(
-				TEXT("★ 凡人的地图移动力应为 2（实测 %.2f）"), Person.MaxMovement));
+				TEXT("★ 凡人的地图移动力应在 1~2 之间（2026-10-03 改：按敏捷与序列算；实测 %.2f）"), Person.MaxMovement));
 			break;
 		}
 	}
