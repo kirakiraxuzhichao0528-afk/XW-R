@@ -1209,7 +1209,8 @@ public:
 	// ⭐ 同日（外交 w2）：`Relations` 的值换成 `FDiplomaticTie`（停战期、谁宣的战、议和提议），加 `FCivilization::WarWeariness` —— 60 → 61。
 	// ⭐ 2026-10-03（外交 w2b）：`FCivilization::FaithFriction`（信仰摩擦）、`FDiplomaticTie::bHolyWar` —— 61 → 62。
 	// ⭐ 同日（外交 w3）：`FCivilization::OpinionMemory`（关系值记账）、`DelegationsSent`（代表团）—— 62 → 63。
-	static constexpr int32 SaveStateVersion = 63;
+	// ⭐ 同日（外交 w4）：`FCivilization::DealOffers` / `Agreements`（交易），`FOpinionMemory` 4 类 → 8 类 —— 63 → 64。
+	static constexpr int32 SaveStateVersion = 64;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

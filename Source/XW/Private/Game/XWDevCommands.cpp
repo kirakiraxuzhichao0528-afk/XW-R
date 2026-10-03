@@ -1150,8 +1150,112 @@ namespace
 				const bool bDelegation = Civ && Civ->DelegationsSent.Contains(O.Key);
 				XW_DEV_LOG(TEXT("  「%s」→「%s」%+.1f（%s）%s%s｜情报 %s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items,
 					bDelegation ? TEXT("｜已派代表团") : TEXT(""), GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, C.Key, O.Key)));
+				if (const FDealOffer* Offer = Civ ? Civ->DealOffers.Find(O.Key) : nullptr)
+				{
+					XW_DEV_LOG(TEXT("    挂着%s：给 %d 项、要 %d 项（第 %d 回合提的）"), Offer->bDemand ? TEXT("索要") : TEXT("交易"), Offer->Gives.Num(), Offer->Wants.Num(), Offer->Turn);
+				}
+				for (const FDealAgreement& Ag : Civ ? Civ->Agreements : TArray<FDealAgreement>())
+				{
+					if (Ag.Receiver == O.Key) { XW_DEV_LOG(TEXT("    协议：%s %.0f，到第 %d 回合"), GetDealItemKindName((EDealItemKind)Ag.Kind), Ag.Amount, Ag.UntilTurn); }
+				}
 			}
 		}
+	}
+
+	/** 交易清单一项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号） · 图纸=Skill.Id · 城=<城序号>[:留的人,…] · 承诺不传教 */
+	bool ParseDealItem(const FXWWorld& World, FCivilizationHandle Giver, const FString& Text, FDealItem& Out)
+	{
+		FString Key = Text, Value;
+		Text.Split(TEXT("="), &Key, &Value);
+		if (Key == TEXT("承诺不传教")) { Out.Kind = (uint8)EDealItemKind::NoPreachPromise; return true; }
+		if (Key == TEXT("金币") || Key == TEXT("每回合金币"))
+		{
+			Out.Kind = (uint8)(Key == TEXT("金币") ? EDealItemKind::Gold : EDealItemKind::GoldPerTurn);
+			Out.Amount = FCString::Atof(*Value);
+			return true;
+		}
+		if (Key == TEXT("资源"))
+		{
+			FString Id, Amount;
+			if (!Value.Split(TEXT(":"), &Id, &Amount)) { return false; }
+			Out.Kind = (uint8)EDealItemKind::Resource;
+			Out.Id = FName(*Id);
+			Out.Amount = FCString::Atof(*Amount);
+			return true;
+		}
+		if (Key == TEXT("图纸")) { Out.Kind = (uint8)EDealItemKind::Blueprint; Out.Id = FName(*Value); return true; }
+		if (Key == TEXT("物品"))
+		{
+			TArray<FItemHandle> Vault;
+			VaultOf(World, Giver, Vault);
+			const int32 N = Value.StartsWith(TEXT("#")) ? FCString::Atoi(*Value.Mid(1)) : INDEX_NONE;
+			if (!Vault.IsValidIndex(N)) { return false; }
+			Out.Kind = (uint8)EDealItemKind::Item;
+			Out.Item = Vault[N];
+			return true;
+		}
+		if (Key == TEXT("城"))
+		{
+			FString CityText = Value, StayText;
+			Value.Split(TEXT(":"), &CityText, &StayText);
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetAllCities(Cities);
+			const int32 N = FCString::Atoi(*CityText);
+			if (!CityText.IsNumeric() || !Cities.IsValidIndex(N)) { return false; }
+			Out.Kind = (uint8)EDealItemKind::City;
+			Out.City = Cities[N];
+			TArray<FString> Names;
+			StayText.ParseIntoArray(Names, TEXT(","));
+			for (int32 I = 0; I < Names.Num(); ++I)
+			{
+				const FPersonHandle P = ParsePerson(World, Names, I);
+				if (!P.IsSet()) { return false; }
+				Out.Stay.Add(P);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	void DealCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() < 3)
+		{
+			XW_DEV_LOG(TEXT("用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>"));
+			XW_DEV_LOG(TEXT("  项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号，XW.Vault 看）· 图纸=Skill.200097 · 城=<城序号>[:留的人,…] · 承诺不传教"));
+			return;
+		}
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle By = ParseCiv(World, Args, 0);
+		const FCivilizationHandle Target = ParseCiv(World, Args, 1);
+		if (!By.IsSet() || !Target.IsSet()) { return; }
+		TArray<FDealItem> Gives, Wants;
+		TArray<FDealItem>* Side = &Gives;
+		bool bDemand = false;
+		for (int32 I = 2; I < Args.Num(); ++I)
+		{
+			if (Args[I] == TEXT("索要")) { bDemand = true; Side = &Wants; continue; }
+			if (Args[I] == TEXT("给")) { Side = &Gives; continue; }
+			if (Args[I] == TEXT("要")) { Side = &Wants; continue; }
+			FDealItem Item;
+			if (!ParseDealItem(World, Side == &Gives ? By : Target, Args[I], Item)) { XW_DEV_LOG(TEXT("⚠️ 看不懂「%s」"), *Args[I]); return; }
+			Side->Add(MoveTemp(Item));
+		}
+		XW_DEV_LOG(TEXT("%s：%s"), bDemand ? TEXT("索要") : TEXT("提交易"), GetDealResultName(XWDiplomacy::ProposeDeal(World, By, Target, Gives, Wants, bDemand)));
+	}
+
+	void DealAnswerCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() < 3 || (Args[2] != TEXT("同意") && Args[2] != TEXT("拒绝"))) { XW_DEV_LOG(TEXT("用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle By = ParseCiv(World, Args, 0);
+		const FCivilizationHandle Proposer = ParseCiv(World, Args, 1);
+		if (!By.IsSet() || !Proposer.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("答复交易：%s"), GetDealResultName(XWDiplomacy::AnswerDeal(World, By, Proposer, Args[2] == TEXT("同意"))));
 	}
 
 	void DiploOrderCmd(const TArray<FString>& Args)
@@ -1736,7 +1840,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "吃安抚物晋升（现在只有凡人 → 初阶；可用高一档的做完美晋升），同时选神赐术式。用法：XW.Promote <人> <城> <神赐术式> <#安抚物…>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "神迹闯一关（同一文明 1~3 人站在神迹格上或挨着）。用法：XW.Landmark.Trial <神迹> <人…>", LandmarkTrialCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "列出这张图的神迹（档、关数、各文明闯关进度）", LandmarkListCmd)
-	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦、关系值明细与代表团", DiploShowCmd)
+	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "列出各文明两两之间的外交关系（和平 / 戒备 / 交战）、停战期、议和提议、厌战、信仰摩擦、关系值明细与代表团、情报层、挂着的交易与协议", DiploShowCmd)
+	XW_DEV_COMMAND(GXWDevDiploDeal, "XW.Diplo.Deal", "提交易 / 索要。用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>（不带参数看项的写法）", DealCmd)
+	XW_DEV_COMMAND(GXWDevDiploDealAnswer, "XW.Diplo.DealAnswer", "答复交易。用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>", DealAnswerCmd)
 	XW_DEV_COMMAND(GXWDevDiploOrder, "XW.Diplo.Order", "王下外交指令。用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>", DiploOrderCmd)
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)

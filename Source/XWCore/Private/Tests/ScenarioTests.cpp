@@ -557,6 +557,106 @@ namespace XWScenario
 			}
 			Knowledge->SetIntelGrant(Run.CivList[Target], Layer);
 		}
+		else if (Do == TEXT("Deal"))
+		{
+			// 提交易 / 索要（外交 w4）：{"Do":"Deal","By":0,"Target":1,"Demand":false,"Gives":[…],"Wants":[…],"Expect":"Ok"}
+			//   一项：{"Kind":"金币" | "每回合金币","Amount":20} · {"Kind":"资源","Id":"Iron","Amount":2} · {"Kind":"物品","Item":"场景物品名或图名"}
+			//         · {"Kind":"图纸","Id":"Skill.200097"} · {"Kind":"城市","City":"甲二城","Stay":["人"]} · {"Kind":"承诺不传教"}
+			const int32 By = (int32)S.GetNumberField(TEXT("By")), Target = (int32)S.GetNumberField(TEXT("Target"));
+			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target)) { Run.Fail(Index, TEXT("Deal 的文明序号写错了")); return true; }
+			TArray<FDealItem> Sides[2];
+			const TCHAR* Fields[2] = { TEXT("Gives"), TEXT("Wants") };
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+				if (!S.TryGetArrayField(Fields[Side], List)) { continue; }
+				for (const TSharedPtr<FJsonValue>& V : *List)
+				{
+					const FJsonObject& O = *V->AsObject();
+					FDealItem D;
+					EDealItemKind Kind = EDealItemKind::Num;
+					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindName, Kind)) { Run.Fail(Index, TEXT("Deal 的 Kind 写错了")); return true; }
+					D.Kind = (uint8)Kind;
+					double Amount = 0.0;
+					O.TryGetNumberField(TEXT("Amount"), Amount);
+					D.Amount = (float)Amount;
+					FString Text;
+					if (O.TryGetStringField(TEXT("Id"), Text)) { D.Id = FName(*Text); }
+					if (O.TryGetStringField(TEXT("Item"), Text))
+					{
+						const FItemHandle* H = Run.Items.Find(Text);
+						if (!H) { H = Run.Maps.Find(Text); }
+						if (!H) { Run.Fail(Index, TEXT("Deal 的物品名写错了：") + Text); return true; }
+						D.Item = *H;
+					}
+					if (O.TryGetStringField(TEXT("City"), Text))
+					{
+						const FCityHandle* C = Run.Cities.Find(Text);
+						if (!C) { Run.Fail(Index, TEXT("Deal 的城名写错了：") + Text); return true; }
+						D.City = *C;
+					}
+					const TArray<TSharedPtr<FJsonValue>>* Stay = nullptr;
+					if (O.TryGetArrayField(TEXT("Stay"), Stay)) { for (const TSharedPtr<FJsonValue>& P : *Stay) { D.Stay.Add(Run.Get(P->AsString())); } }
+					Sides[Side].Add(MoveTemp(D));
+				}
+			}
+			bool bDemand = false;
+			S.TryGetBoolField(TEXT("Demand"), bDemand);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const EDealResult Got = XWDiplomacy::ProposeDeal(Run.World, Run.CivList[By], Run.CivList[Target], Sides[0], Sides[1], bDemand);
+			if (Want != GetDealResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("提交易：想要 %s，实际 %s"), *Want, GetDealResultName(Got))); }
+		}
+		else if (Do == TEXT("DealAnswer"))
+		{
+			// 答复交易（外交 w4）：{"Do":"DealAnswer","By":1,"Proposer":0,"Accept":true,"Expect":"Ok"}
+			const int32 By = (int32)S.GetNumberField(TEXT("By")), Proposer = (int32)S.GetNumberField(TEXT("Proposer"));
+			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Proposer)) { Run.Fail(Index, TEXT("DealAnswer 的文明序号写错了")); return true; }
+			bool bAccept = true;
+			S.TryGetBoolField(TEXT("Accept"), bAccept);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const EDealResult Got = XWDiplomacy::AnswerDeal(Run.World, Run.CivList[By], Run.CivList[Proposer], bAccept);
+			if (Want != GetDealResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("答复交易：想要 %s，实际 %s"), *Want, GetDealResultName(Got))); }
+		}
+		else if (Do == TEXT("GiveItem"))
+		{
+			// 往首都库放一件装备 / 特质（外交 w4）：{"Do":"GiveItem","Civ":0,"Category":"装备" | "特质","Def":"Bow"（不写取这一类第一个）,"Id":"甲剑"}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
+			const FString Category = S.GetStringField(TEXT("Category"));
+			const FName CategoryId = Category == TEXT("装备") ? XWItems::GetEquipmentCategory() : Category == TEXT("特质") ? XWItems::GetTraitCategory() : NAME_None;
+			FString DefText;
+			FName Def = S.TryGetStringField(TEXT("Def"), DefText) ? FName(*DefText) : NAME_None;
+			if (Def.IsNone() && !CategoryId.IsNone())
+			{
+				TArray<FName> Defs;
+				XWItems::GetDefsByCategory(CategoryId, Defs);
+				if (Defs.Num() > 0) { Def = Defs[0]; }
+			}
+			const FItemHandle H = Capital.IsSet() && !Def.IsNone() ? XWItems::Create(Run.World, Def, FItemLocation::InCity(Capital)) : FItemHandle();
+			if (!H.IsSet()) { Run.Fail(Index, TEXT("GiveItem 的文明或种类写错了")); return true; }
+			Run.Items.Add(S.GetStringField(TEXT("Id")), H);
+		}
+		else if (Do == TEXT("GiveBlueprint"))
+		{
+			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097"}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			if (!Civ) { Run.Fail(Index, TEXT("GiveBlueprint 的文明写错了")); return true; }
+			FSkillBlueprint B;
+			B.Skill = FName(*S.GetStringField(TEXT("Skill")));
+			B.bUnlocked = true;
+			Civ->SkillBlueprints.Add(B);
+		}
+		else if (Do == TEXT("SetStock"))
+		{
+			// 直接设资源存量（外交 w4）：{"Do":"SetStock","Civ":0,"Resource":"Iron","Value":3}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			if (!Civ) { Run.Fail(Index, TEXT("SetStock 的文明写错了")); return true; }
+			Civ->ResourceStockpile.Add(FName(*S.GetStringField(TEXT("Resource"))), (float)S.GetNumberField(TEXT("Value")));
+		}
 		else if (Do == TEXT("Route"))
 		{
 			// 直接加一条商路（外交 w3）：{"Do":"Route","Who":"商人","From":"乙城","To":"甲城"}
@@ -651,6 +751,42 @@ namespace XWScenario
 			const FString Want = S.GetStringField(TEXT("Layer"));
 			const FString Got = GetIntelLayerName(XWDiplomacy::GetIntelLevel(Run.World, Run.CivList[Viewer], Run.CivList[Target]));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("情报层想要「%s」，实际「%s」"), *Want, *Got)); }
+		}
+		else if (Check == TEXT("Agreements"))
+		{
+			// 30 回合协议条数（外交 w4）：Giver、Receiver、Count；可写 Kind（每回合金币 / 承诺不传教）
+			const int32 Giver = (int32)S.GetNumberField(TEXT("Giver")), Receiver = (int32)S.GetNumberField(TEXT("Receiver"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(Giver) ? Run.World.GetEntities().FindCivilization(Run.CivList[Giver]) : nullptr;
+			if (!Civ || !Run.CivList.IsValidIndex(Receiver)) { Run.Fail(Index, TEXT("Agreements 的文明序号写错了")); return true; }
+			EDealItemKind Kind = EDealItemKind::Num;
+			FString KindText;
+			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText) && XWData::FindEnumByName(KindText, &GetDealItemKindName, Kind);
+			int32 Got = 0;
+			for (const FDealAgreement& Ag : Civ->Agreements) { if (Ag.Receiver == Run.CivList[Receiver] && (!bKind || Ag.Kind == (uint8)Kind)) { ++Got; } }
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("协议想要 %d 条，实际 %d"), Want, Got)); }
+		}
+		else if (Check == TEXT("Offer"))
+		{
+			// 挂着的交易提议（外交 w4）：From、To、Is
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), To = (int32)S.GetNumberField(TEXT("To"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
+			if (!Civ || !Run.CivList.IsValidIndex(To)) { Run.Fail(Index, TEXT("Offer 的文明序号写错了")); return true; }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Civ->DealOffers.Contains(Run.CivList[To]) != bWant) { Run.Fail(Index, FString::Printf(TEXT("提议想要%s"), bWant ? TEXT("挂着") : TEXT("没有"))); }
+		}
+		else if (Check == TEXT("ItemCiv"))
+		{
+			// 物品在哪个文明的城库里（外交 w4）：Item（场景物品名或图名）、Civ（-1 = 不在任何城库）
+			FString Name = S.GetStringField(TEXT("Item"));
+			const FItemHandle* H = Run.Items.Find(Name);
+			if (!H) { H = Run.Maps.Find(Name); }
+			const FItemInstance* Item = H ? Run.World.Items.Find(*H) : nullptr;
+			const FCity* City = Item && Item->Where.Place == EItemPlace::City ? Run.World.GetCities().Find(Item->Where.City) : nullptr;
+			const int32 Got = City ? Run.CivList.IndexOfByKey(City->Civilization) : -1;
+			const int32 Want = (int32)S.GetNumberField(TEXT("Civ"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s 想要在文明 %d 的库里，实际 %d"), *Name, Want, Got)); }
 		}
 		else if (Check == TEXT("Delegation"))
 		{

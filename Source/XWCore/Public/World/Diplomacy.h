@@ -35,6 +35,11 @@ struct FPerson;
  *   记账（`FCivilization::OpinionMemory`）：对我宣战、对别国宣战、占了我的城、和我议和，各记一笔；和平 / 戒备时每回合回落。
  *   现状（每次现算）：正在交战、对方在我这里有代表团、对方通往我城的商路、我对它的信仰摩擦。
  *   派代表团：王在首都、双方和平、探到过对方首都、10 金币交给对方；开战双方的都撤回。
+ *
+ * 交易（w4）：两国之间有商路（谁往谁都算）才能交易。王在首都提一份「我给 / 我要」清单，对方的王同意 / 拒绝，5 回合没答复作废；
+ *   同意时再查一遍，少一样整份作废。一次性项当场转；每回合金币、承诺不对我传教记成 30 回合协议，开战作废、违约扣关系值。
+ *   城市：首都不能交；写明留下的人，其余当场迁到给出方最近的城；不算打下来的城。
+ *   索要：索要方对对方关系值 ≤ −30，清单里只有「我要」。
  */
 enum class EDiplomaticState : uint8
 {
@@ -87,13 +92,52 @@ enum class EDiploOrderResult : uint8
 
 XWCORE_API const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result);
 
-/** 关系值的来源（w3）。前 4 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
+/** 交易清单里一项的种类（w4） */
+enum class EDealItemKind : uint8
+{
+	Gold = 0,         // 金币（一次性）
+	GoldPerTurn,      // 每回合金币（30 回合协议）
+	Resource,         // 奇珍 / 战略资源（按份，Id = 资源 Id）
+	Item,             // 安抚物 / 装备 / 宝图 / 特质（按件，在给出方城库里）
+	Blueprint,        // 术式图纸（Id = 术式 Id；抄一份，自己的还在）
+	City,             // 城市（首都不能交；Stay = 跟着城走的人）
+	NoPreachPromise,  // 承诺不对我传教（30 回合协议）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetDealItemKindName(EDealItemKind Kind);
+
+enum class EDealResult : uint8
+{
+	Ok = 0,
+	BadCivilization,  // 文明不存在 / 同一个
+	NoKing,           // 首都没有城主
+	KingAway,         // 王不在首都城里
+	NoTradeRoute,     // 两国之间没有商路
+	Empty,            // 清单是空的（索要时「我给」不是空的）
+	NotHostile,       // 索要：对对方的关系值不够低
+	BadItem,          // 有一项不合规：东西不在 / 不够 / 不能交 / 重复
+	HasBlueprint,     // 对方已经有这张图纸
+	NoRoom,           // 收方首都库放不下
+	NoOffer,          // 没有这份提议（或已过期）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetDealResultName(EDealResult Result);
+
+/** 关系值的来源（w3 / w4）。前 8 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
 enum class EOpinionSource : uint8
 {
 	WarOnUs = 0,     // 对我宣战
 	WarOnOthers,     // 对别国宣战
 	TookOurCities,   // 占了我的城
 	MadePeace,       // 和我议和
+	TradedWithUs,    // 和我做过交易（w4）
+	BrokeDeal,       // 对我违约（w4）
+	DemandedFromUs,  // 向我索要（w4）
+	RejectedDemand,  // 拒绝我的索要（w4）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团
@@ -169,6 +213,15 @@ struct FDiplomacyParams
 	float OpinionHostileLine = -30.0f;
 	/** 派代表团花多少金币（交给对方国库） */
 	float DelegationGold = 10.0f;
+
+	/** 交易（w4）：30 回合协议有多长、提议几回合没答复作废 */
+	int32 DealTurns = 30;
+	int32 DealOfferTurns = 5;
+	/** 关系值记账（w4）：做成一份交易（双方）、对我违约、向我索要（被索要方）、拒绝我的索要（索要方） */
+	float OpinionTraded = 5.0f;
+	float OpinionBrokeDeal = -30.0f;
+	float OpinionDemanded = -10.0f;
+	float OpinionDemandRejected = -10.0f;
 };
 
 namespace XWDiplomacy
@@ -211,6 +264,19 @@ namespace XWDiplomacy
 	 * 自己对自己 = L5。
 	 */
 	XWCORE_API EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target);
+
+	/** 两国之间有没有商路（谁往谁都算；w4 交易门槛） */
+	XWCORE_API bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
+
+	/** 提交易（w4）：By 的王对 Target 提一份清单；bDemand = 索要（Gives 必须空）。新提议替换 By 对 Target 的旧提议 */
+	XWCORE_API EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
+		const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand);
+
+	/** 答复交易（w4）：By 的王答复 Proposer 提的那份；同意时再查一遍、交割 */
+	XWCORE_API EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept);
+
+	/** 某人开始对某城传教（w4）：查「承诺不对我传教」，违约就记账、作废承诺。传教那边开始成功后调 */
+	XWCORE_API void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner);
 
 	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
 	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);

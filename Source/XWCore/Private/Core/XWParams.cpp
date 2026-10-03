@@ -356,6 +356,12 @@ namespace
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);
 		V.Field(TEXT("OpinionHostileLine"), P.OpinionHostileLine);
 		V.Field(TEXT("DelegationGold"), P.DelegationGold);
+		V.Field(TEXT("DealTurns"), P.DealTurns);
+		V.Field(TEXT("DealOfferTurns"), P.DealOfferTurns);
+		V.Field(TEXT("OpinionTraded"), P.OpinionTraded);
+		V.Field(TEXT("OpinionBrokeDeal"), P.OpinionBrokeDeal);
+		V.Field(TEXT("OpinionDemanded"), P.OpinionDemanded);
+		V.Field(TEXT("OpinionDemandRejected"), P.OpinionDemandRejected);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)

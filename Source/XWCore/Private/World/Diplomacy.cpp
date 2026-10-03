@@ -8,6 +8,10 @@
 #include "Entity/PersonTypes.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Chronicle.h"
+#include "World/CityDefense.h"
+#include "World/Items.h"
+#include "World/ResourceTypes.h"
+#include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
 
@@ -69,6 +73,10 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::WarOnOthers:   return TEXT("对别国宣战");
 	case EOpinionSource::TookOurCities: return TEXT("占了我的城");
 	case EOpinionSource::MadePeace:     return TEXT("和我议和");
+	case EOpinionSource::TradedWithUs:  return TEXT("和我做过交易");
+	case EOpinionSource::BrokeDeal:     return TEXT("对我违约");
+	case EOpinionSource::DemandedFromUs: return TEXT("向我索要");
+	case EOpinionSource::RejectedDemand: return TEXT("拒绝我的索要");
 	case EOpinionSource::AtWar:         return TEXT("正在交战");
 	case EOpinionSource::Delegation:    return TEXT("代表团");
 	case EOpinionSource::TradeRoutes:   return TEXT("商路");
@@ -78,6 +86,40 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 }
 
 static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "记账部分的类数要和 EOpinionSource 前几项对上");
+
+const TCHAR* GetDealItemKindName(EDealItemKind Kind)
+{
+	switch (Kind)
+	{
+	case EDealItemKind::Gold:            return TEXT("金币");
+	case EDealItemKind::GoldPerTurn:     return TEXT("每回合金币");
+	case EDealItemKind::Resource:        return TEXT("资源");
+	case EDealItemKind::Item:            return TEXT("物品");
+	case EDealItemKind::Blueprint:       return TEXT("图纸");
+	case EDealItemKind::City:            return TEXT("城市");
+	case EDealItemKind::NoPreachPromise: return TEXT("承诺不传教");
+	default:                             return TEXT("?");
+	}
+}
+
+const TCHAR* GetDealResultName(EDealResult Result)
+{
+	switch (Result)
+	{
+	case EDealResult::Ok:              return TEXT("Ok");
+	case EDealResult::BadCivilization: return TEXT("BadCivilization");
+	case EDealResult::NoKing:          return TEXT("NoKing");
+	case EDealResult::KingAway:        return TEXT("KingAway");
+	case EDealResult::NoTradeRoute:    return TEXT("NoTradeRoute");
+	case EDealResult::Empty:           return TEXT("Empty");
+	case EDealResult::NotHostile:      return TEXT("NotHostile");
+	case EDealResult::BadItem:         return TEXT("BadItem");
+	case EDealResult::HasBlueprint:    return TEXT("HasBlueprint");
+	case EDealResult::NoRoom:          return TEXT("NoRoom");
+	case EDealResult::NoOffer:         return TEXT("NoOffer");
+	default:                           return TEXT("?");
+	}
+}
 
 namespace XWDiplomacy
 {
@@ -132,10 +174,12 @@ bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHan
 	}
 	else
 	{
-		if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）
+		if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）、两国之间的 30 回合协议作废（w4）
 		{
 			CA->DelegationsSent.Remove(B);
 			CB->DelegationsSent.Remove(A);
+			CA->Agreements.RemoveAll([B](const FDealAgreement& Ag) { return Ag.Receiver == B; });
+			CB->Agreements.RemoveAll([A](const FDealAgreement& Ag) { return Ag.Receiver == A; });
 		}
 		FDiplomaticTie Tie;
 		Tie.State = (uint8)State;
@@ -189,6 +233,19 @@ namespace
 
 	bool InTruce(const FDiplomaticTie* Tie) { return Tie && Tie->TruceUntil != INDEX_NONE; }
 
+	/** 王在不在首都城里、站着（w2 的规则，交易也用） */
+	EDiploOrderResult CheckKing(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FPersonHandle KingHandle = GetKing(World, Civ);
+		const FPerson* King = World.GetEntities().FindPerson(KingHandle);
+		if (!King) { return EDiploOrderResult::NoKing; }
+		if (King->State != EPersonState::InCity || !King->IsStanding() || World.GetCities().GetCityOf(KingHandle) != World.GetCities().GetCapitalOf(Civ))
+		{
+			return EDiploOrderResult::KingAway;
+		}
+		return EDiploOrderResult::Ok;
+	}
+
 	/** From 对 Toward 的关系值记一笔（w3） */
 	void AddMemory(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)
 	{
@@ -229,13 +286,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	if (!Civ || !Entities.FindCivilization(Target) || By == Target || Order >= EDiploOrder::Num) { return EDiploOrderResult::BadCivilization; }
 
 	// 王要在首都城里、站着
-	const FPersonHandle KingHandle = GetKing(World, By);
-	const FPerson* King = Entities.FindPerson(KingHandle);
-	if (!King) { return EDiploOrderResult::NoKing; }
-	if (King->State != EPersonState::InCity || !King->IsStanding() || World.GetCities().GetCityOf(KingHandle) != World.GetCities().GetCapitalOf(By))
-	{
-		return EDiploOrderResult::KingAway;
-	}
+	if (const EDiploOrderResult King = CheckKing(World, By); King != EDiploOrderResult::Ok) { return King; }
 
 	const EDiplomaticState State = GetState(Entities, By, Target);
 	const FDiplomaticTie* Tie = FindTie(Entities, By, Target);
@@ -475,7 +526,42 @@ void TickDiplomacy(FXWWorld& World)
 		}
 	}
 
-	// ③ 关系值记账：和平 / 戒备时回落，交战时不动；几项都接近 0 就清掉（w3）
+	// ③ 交易（w4）：提议过期；30 回合协议——每回合金币付得起就转、付不起算违约，到期的清掉
+	for (FCivilizationHandle H : Civs)
+	{
+		FCivilization* Civ = Entities.FindCivilization(H);
+		if (!Civ) { continue; }
+		TArray<FCivilizationHandle> Stale;
+		for (const TPair<FCivilizationHandle, FDealOffer>& Pair : Civ->DealOffers)
+		{
+			if (Next - Pair.Value.Turn > P.DealOfferTurns || !Entities.FindCivilization(Pair.Key)) { Stale.Add(Pair.Key); }
+		}
+		for (FCivilizationHandle Key : Stale) { Civ->DealOffers.Remove(Key); }
+
+		for (int32 I = 0; I < Civ->Agreements.Num(); )
+		{
+			const FDealAgreement Ag = Civ->Agreements[I];
+			FCivilization* Receiver = Entities.FindCivilization(Ag.Receiver);
+			bool bDrop = !Receiver;
+			if (Receiver && Ag.Kind == (uint8)EDealItemKind::GoldPerTurn)
+			{
+				if (Civ->GetTreasury(EYieldType::Gold) >= Ag.Amount)
+				{
+					Civ->Treasury.Add(EYieldType::Gold, -Ag.Amount);
+					Receiver->Treasury.Add(EYieldType::Gold, Ag.Amount);
+				}
+				else
+				{
+					AddMemory(World, Ag.Receiver, H, EOpinionSource::BrokeDeal, P.OpinionBrokeDeal);   // 付不起：违约
+					bDrop = true;
+				}
+			}
+			if (Next >= Ag.UntilTurn) { bDrop = true; }
+			if (bDrop) { Civ->Agreements.RemoveAt(I); } else { ++I; }
+		}
+	}
+
+	// ④ 关系值记账：和平 / 戒备时回落，交战时不动；几项都接近 0 就清掉（w3）
 	for (FCivilizationHandle H : Civs)
 	{
 		FCivilization* Civ = Entities.FindCivilization(H);
@@ -496,7 +582,7 @@ void TickDiplomacy(FXWWorld& World)
 		for (FCivilizationHandle Key : Faded) { Civ->OpinionMemory.Remove(Key); }
 	}
 
-	// ④ 厌战：自己宣的仗每回合涨（圣战按比例），没有就回落
+	// ⑤ 厌战：自己宣的仗每回合涨（圣战按比例），没有就回落
 	for (FCivilizationHandle H : Civs)
 	{
 		FCivilization* Civ = Entities.FindCivilization(H);
@@ -604,6 +690,275 @@ EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCi
 void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser)
 {
 	AddMemory(World, Loser, Conqueror, EOpinionSource::TookOurCities, World.DiplomacyParams.OpinionCityTaken);
+}
+
+
+// --- 交易（w4）-----------------------------------------------------------------
+
+bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B)
+{
+	for (const FTradeRoute& Route : World.TradeRoutes)
+	{
+		const FCity* Home = World.GetCities().Find(Route.HomeCity);
+		const FCity* Dest = World.GetCities().Find(Route.TargetCity);
+		if (Home && Dest && ((Home->Civilization == A && Dest->Civilization == B) || (Home->Civilization == B && Dest->Civilization == A))) { return true; }
+	}
+	return false;
+}
+
+namespace
+{
+	EDealResult FromOrder(EDiploOrderResult R)
+	{
+		return R == EDiploOrderResult::NoKing ? EDealResult::NoKing : R == EDiploOrderResult::KingAway ? EDealResult::KingAway : EDealResult::Ok;
+	}
+
+	/** 能拿来交易的物品：在给出方某座城的库里（没穿在身上、没长在人身上），种类是安抚物 / 装备 / 宝图 / 特质 */
+	bool IsTradableItem(const FXWWorld& World, FItemHandle Item, FCivilizationHandle Giver)
+	{
+		const FItemInstance* Instance = World.Items.Find(Item);
+		if (!Instance || Instance->Where.Place != EItemPlace::City) { return false; }
+		const FCity* City = World.GetCities().Find(Instance->Where.City);
+		const FItemDef* Def = XWItems::FindDef(Instance->DefId);
+		if (!City || City->Civilization != Giver || !Def) { return false; }
+		return Def->Category == XWItems::GetAppeasementCategory() || Def->Category == XWItems::GetEquipmentCategory()
+			|| Def->Category == XWItems::GetTraitCategory() || Def->Category == FName(TEXT("TreasureMap"));
+	}
+
+	bool HasBlueprint(const FCivilization& Civ, FName Skill)
+	{
+		return Civ.SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
+	}
+
+	/** Giver 给 Receiver 的这一边合不合规；OutItems = 要搬进收方首都库的件数 */
+	EDealResult CheckSide(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, const TArray<FDealItem>& Items, int32& OutItems)
+	{
+		const FCivilization* G = World.GetEntities().FindCivilization(Giver);
+		const FCivilization* R = World.GetEntities().FindCivilization(Receiver);
+		if (!G || !R) { return EDealResult::BadCivilization; }
+		float Gold = 0.0f;
+		TMap<FName, float> Resources;
+		TSet<FItemHandle> SeenItems;
+		TSet<FCityHandle> SeenCities;
+		TSet<FName> SeenBlueprints;
+		bool bPromise = false;
+		for (const FDealItem& D : Items)
+		{
+			switch ((EDealItemKind)D.Kind)
+			{
+			case EDealItemKind::Gold:
+				if (D.Amount <= 0.0f) { return EDealResult::BadItem; }
+				Gold += D.Amount;
+				break;
+			case EDealItemKind::GoldPerTurn:
+				if (D.Amount <= 0.0f) { return EDealResult::BadItem; }
+				break;
+			case EDealItemKind::Resource:
+			{
+				const FResourceDefinition* Def = XWResources::Find(D.Id);   // 只有奇珍、战略资源按份存
+				if (D.Amount <= 0.0f || !Def || (Def->Class != EResourceClass::Luxury && Def->Class != EResourceClass::Strategic)) { return EDealResult::BadItem; }
+				Resources.FindOrAdd(D.Id) += D.Amount;
+				break;
+			}
+			case EDealItemKind::Item:
+				if (SeenItems.Contains(D.Item) || !IsTradableItem(World, D.Item, Giver)) { return EDealResult::BadItem; }
+				SeenItems.Add(D.Item);
+				++OutItems;
+				break;
+			case EDealItemKind::Blueprint:
+				if (SeenBlueprints.Contains(D.Id) || !HasBlueprint(*G, D.Id)) { return EDealResult::BadItem; }
+				if (HasBlueprint(*R, D.Id)) { return EDealResult::HasBlueprint; }
+				SeenBlueprints.Add(D.Id);
+				break;
+			case EDealItemKind::City:
+			{
+				const FCity* City = World.GetCities().Find(D.City);
+				if (!City || City->Civilization != Giver || City->bIsCapital || SeenCities.Contains(D.City)) { return EDealResult::BadItem; }
+				for (FPersonHandle P : D.Stay) { if (!City->Citizens.Contains(P)) { return EDealResult::BadItem; } }
+				SeenCities.Add(D.City);
+				break;
+			}
+			case EDealItemKind::NoPreachPromise:
+				if (bPromise) { return EDealResult::BadItem; }
+				bPromise = true;
+				break;
+			default:
+				return EDealResult::BadItem;
+			}
+		}
+		if (Gold > G->GetTreasury(EYieldType::Gold)) { return EDealResult::BadItem; }
+		for (const TPair<FName, float>& Pair : Resources) { if (Pair.Value > G->GetStockpile(Pair.Key)) { return EDealResult::BadItem; } }
+		return EDealResult::Ok;
+	}
+
+	/** 两边都查，再查收方首都库放不放得下 */
+	EDealResult CheckDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants)
+	{
+		int32 ToTarget = 0, ToBy = 0;
+		EDealResult R = CheckSide(World, By, Target, Gives, ToTarget);
+		if (R != EDealResult::Ok) { return R; }
+		R = CheckSide(World, Target, By, Wants, ToBy);
+		if (R != EDealResult::Ok) { return R; }
+		for (const TPair<FCivilizationHandle, int32>& Need : { TPair<FCivilizationHandle, int32>(Target, ToTarget), TPair<FCivilizationHandle, int32>(By, ToBy) })
+		{
+			if (Need.Value == 0) { continue; }
+			const FItemLocation Vault = FItemLocation::InCity(World.GetCities().GetCapitalOf(Need.Key));
+			const int32 Capacity = XWItems::GetCapacity(World, Vault);
+			if (Capacity >= 0 && Capacity - XWItems::GetUsedSlots(World, Vault) < Need.Value) { return EDealResult::NoRoom; }
+		}
+		return EDealResult::Ok;
+	}
+
+	/** 城市易手：Stay 跟着城走，其余当场迁到给出方最近的城；不算打下来的 */
+	void TransferCity(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Giver, FCivilizationHandle Receiver, const TArray<FPersonHandle>& Stay)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const int32 Center = City->CenterTile;
+		FCityHandle Refuge;
+		int32 Best = MAX_int32;
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(Giver, Mine);
+		for (FCityHandle H : Mine)   // 注册表序：同距离取先登记的
+		{
+			const FCity* C = World.GetCities().Find(H);
+			const int32 D = C && H != CityHandle ? World.GetGrid().GetDistance(Center, C->CenterTile) : MAX_int32;
+			if (D < Best) { Best = D; Refuge = H; }
+		}
+		TArray<FPersonHandle> Movers;
+		for (FPersonHandle H : City->Citizens) { if (!Stay.Contains(H)) { Movers.Add(H); } }
+		for (FPersonHandle H : Movers)
+		{
+			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H);
+			if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, H, World.GetEntities()); }
+			World.GetCities().RemoveCitizen(CityHandle, H);
+			if (!Refuge.IsSet() || !World.GetCities().AddCitizen(Refuge, H, World.GetEntities()))
+			{
+				World.GetCities().AddCitizen(CityHandle, H, World.GetEntities());   // 迁不走就跟着城走
+			}
+		}
+		if (FCity* After = World.GetCities().Find(CityHandle); After && After->Governor.IsSet() && !After->Citizens.Contains(After->Governor))
+		{
+			After->Governor = FPersonHandle();   // 城主迁走了：空缺，等继承
+		}
+		XWCityDefense::Capture(World, CityHandle, Receiver, /*bConquest*/ false);
+	}
+
+	void Settle(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, const TArray<FDealItem>& Items)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		const FCityHandle Vault = World.GetCities().GetCapitalOf(Receiver);
+		for (const FDealItem& D : Items)   // 城市放到最后：清单里的物品就算在那座城的库里，也先搬走
+		{
+			FCivilization* G = World.GetEntities().FindCivilization(Giver);
+			FCivilization* R = World.GetEntities().FindCivilization(Receiver);
+			switch ((EDealItemKind)D.Kind)
+			{
+			case EDealItemKind::Gold:
+				G->Treasury.Add(EYieldType::Gold, -D.Amount);
+				R->Treasury.Add(EYieldType::Gold, D.Amount);
+				break;
+			case EDealItemKind::GoldPerTurn:
+			case EDealItemKind::NoPreachPromise:
+			{
+				FDealAgreement Ag;
+				Ag.Receiver = Receiver;
+				Ag.Kind = D.Kind;
+				Ag.Amount = D.Amount;
+				Ag.UntilTurn = Turn + World.DiplomacyParams.DealTurns;
+				G->Agreements.Add(Ag);
+				break;
+			}
+			case EDealItemKind::Resource:
+				G->ResourceStockpile.FindOrAdd(D.Id) -= D.Amount;
+				R->ResourceStockpile.FindOrAdd(D.Id) += D.Amount;
+				break;
+			case EDealItemKind::Item:
+				XWItems::MoveTo(World, D.Item, FItemLocation::InCity(Vault));
+				break;
+			case EDealItemKind::Blueprint:
+			{
+				FSkillBlueprint Copy;   // 抄一份：对方要自己研究解开
+				Copy.Skill = D.Id;
+				R->SkillBlueprints.Add(Copy);
+				break;
+			}
+			default:
+				break;
+			}
+		}
+		for (const FDealItem& D : Items)
+		{
+			if ((EDealItemKind)D.Kind == EDealItemKind::City) { TransferCity(World, D.City, Giver, Receiver, D.Stay); }
+		}
+	}
+}
+
+EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
+	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand)
+{
+	FEntityRegistry& Entities = World.GetEntities();
+	FCivilization* Civ = Entities.FindCivilization(By);
+	if (!Civ || !Entities.FindCivilization(Target) || By == Target) { return EDealResult::BadCivilization; }
+	if (const EDealResult King = FromOrder(CheckKing(World, By)); King != EDealResult::Ok) { return King; }
+	if (!HasTradeRouteBetween(World, By, Target)) { return EDealResult::NoTradeRoute; }
+	if (bDemand ? (Gives.Num() > 0 || Wants.Num() == 0) : (Gives.Num() + Wants.Num() == 0)) { return EDealResult::Empty; }
+	if (bDemand && GetOpinion(World, By, Target) > World.DiplomacyParams.OpinionHostileLine) { return EDealResult::NotHostile; }
+	if (const EDealResult R = CheckDeal(World, By, Target, Gives, Wants); R != EDealResult::Ok) { return R; }
+
+	FDealOffer Offer;
+	Offer.Gives = Gives;
+	Offer.Wants = Wants;
+	Offer.Turn = World.GetCurrentTurn();
+	Offer.bDemand = bDemand;
+	Civ->DealOffers.Add(Target, MoveTemp(Offer));
+	if (bDemand) { AddMemory(World, Target, By, EOpinionSource::DemandedFromUs, World.DiplomacyParams.OpinionDemanded); }
+	return EDealResult::Ok;
+}
+
+EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept)
+{
+	FEntityRegistry& Entities = World.GetEntities();
+	FCivilization* From = Entities.FindCivilization(Proposer);
+	if (!From || !Entities.FindCivilization(By) || By == Proposer) { return EDealResult::BadCivilization; }
+	if (const EDealResult King = FromOrder(CheckKing(World, By)); King != EDealResult::Ok) { return King; }
+	const FDealOffer* Found = From->DealOffers.Find(By);
+	if (!Found || World.GetCurrentTurn() - Found->Turn > World.DiplomacyParams.DealOfferTurns) { return EDealResult::NoOffer; }
+	const FDealOffer Offer = *Found;
+	From->DealOffers.Remove(By);   // 答复了就撤下：同意但查不过也算作废
+
+	if (!bAccept)
+	{
+		if (Offer.bDemand) { AddMemory(World, Proposer, By, EOpinionSource::RejectedDemand, World.DiplomacyParams.OpinionDemandRejected); }
+		return EDealResult::Ok;
+	}
+	if (!HasTradeRouteBetween(World, By, Proposer)) { return EDealResult::NoTradeRoute; }
+	if (const EDealResult R = CheckDeal(World, Proposer, By, Offer.Gives, Offer.Wants); R != EDealResult::Ok) { return R; }
+
+	Settle(World, Proposer, By, Offer.Gives);
+	Settle(World, By, Proposer, Offer.Wants);
+	if (!Offer.bDemand)
+	{
+		AddMemory(World, Proposer, By, EOpinionSource::TradedWithUs, World.DiplomacyParams.OpinionTraded);
+		AddMemory(World, By, Proposer, EOpinionSource::TradedWithUs, World.DiplomacyParams.OpinionTraded);
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] 交易成交：「%s」→「%s」%d 项，「%s」→「%s」%d 项%s"),
+		*From->Name, *Entities.FindCivilization(By)->Name, Offer.Gives.Num(), *Entities.FindCivilization(By)->Name, *From->Name, Offer.Wants.Num(), Offer.bDemand ? TEXT("（索要）") : TEXT(""));
+	return EDealResult::Ok;
+}
+
+void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner)
+{
+	FCivilization* Civ = World.GetEntities().FindCivilization(Preacher);
+	if (!Civ || !CityOwner.IsSet()) { return; }
+	const int32 Index = Civ->Agreements.IndexOfByPredicate([CityOwner](const FDealAgreement& Ag)
+	{
+		return Ag.Receiver == CityOwner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise;
+	});
+	if (Index == INDEX_NONE) { return; }
+	Civ->Agreements.RemoveAt(Index);
+	AddMemory(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」违约：承诺期间对对方的城传教"), *Civ->Name);
 }
 
 } // namespace XWDiplomacy

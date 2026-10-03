@@ -108,13 +108,83 @@ struct FDiplomaticTie
  */
 struct FOpinionMemory
 {
-	static constexpr int32 Num = 4;   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和
+	static constexpr int32 Num = 8;   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和 · 和我做过交易 · 对我违约 · 向我索要 · 拒绝我的索要（后 4 类 w4）
 
 	float Values[Num] = {};
 
 	friend FArchive& operator<<(FArchive& Ar, FOpinionMemory& M)
 	{
 		for (float& V : M.Values) { Ar << V; }
+		return Ar;
+	}
+};
+
+/** 交易清单里的一项（外交 w4，`World/Diplomacy.h` 的 `EDealItemKind`） */
+struct FDealItem
+{
+	/** `EDealItemKind` */
+	uint8 Kind = 0;
+	/** 金币 / 每回合金币 / 资源份数 */
+	float Amount = 0.0f;
+	/** 资源 Id / 图纸的术式 Id */
+	FName Id;
+	/** 物品（安抚物、装备、宝图、特质） */
+	FItemHandle Item;
+	/** 城市 */
+	FCityHandle City;
+	/** 城市：跟着城走的人（其余当场迁到给出方最近的城） */
+	TArray<FPersonHandle> Stay;
+
+	friend FArchive& operator<<(FArchive& Ar, FDealItem& D)
+	{
+		Ar << D.Kind;
+		Ar << D.Amount;
+		Ar << D.Id;
+		Ar << D.Item;
+		Ar << D.City;
+		Ar << D.Stay;
+		return Ar;
+	}
+};
+
+/** 一份挂着的交易提议（外交 w4）：记在提议方身上，按对方文明索引；每两国每个方向同时只挂一份 */
+struct FDealOffer
+{
+	/** 提议方给对方的 */
+	TArray<FDealItem> Gives;
+	/** 提议方要对方给的 */
+	TArray<FDealItem> Wants;
+	/** 提议的回合（过期看它） */
+	int32 Turn = 0;
+	/** 是索要（只有 Wants） */
+	bool bDemand = false;
+
+	friend FArchive& operator<<(FArchive& Ar, FDealOffer& O)
+	{
+		Ar << O.Gives;
+		Ar << O.Wants;
+		Ar << O.Turn;
+		Ar << O.bDemand;
+		return Ar;
+	}
+};
+
+/** 一条 30 回合协议（外交 w4）：记在给出方身上 */
+struct FDealAgreement
+{
+	FCivilizationHandle Receiver;
+	/** `EDealItemKind`：只有每回合金币、承诺不对我传教 */
+	uint8 Kind = 0;
+	float Amount = 0.0f;
+	/** 到这一回合为止（不含） */
+	int32 UntilTurn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FDealAgreement& A)
+	{
+		Ar << A.Receiver;
+		Ar << A.Kind;
+		Ar << A.Amount;
+		Ar << A.UntilTurn;
 		return Ar;
 	}
 };
@@ -228,6 +298,12 @@ struct FCivilization
 	/** 本国派了代表团的文明（外交 w3）。两国开战就撤回 */
 	TSet<FCivilizationHandle> DelegationsSent;
 
+	/** 本国挂着的交易提议：对方文明 → 提议（外交 w4） */
+	TMap<FCivilizationHandle, FDealOffer> DealOffers;
+
+	/** 本国作为给出方的 30 回合协议（外交 w4）。两国开战就作废 */
+	TArray<FDealAgreement> Agreements;
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -340,6 +416,8 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.FaithFriction);    // ⭐ 2026-10-03（外交 w2b）—— 61 → 62
 		XWArchive::SerializeSorted(Ar, Civ.OpinionMemory);    // ⭐ 同日（外交 w3）—— 62 → 63
 		XWArchive::SerializeSorted(Ar, Civ.DelegationsSent);  // ⭐ 同日（外交 w3）—— 62 → 63
+		XWArchive::SerializeSorted(Ar, Civ.DealOffers);       // ⭐ 同日（外交 w4）—— 63 → 64（FOpinionMemory 也从 4 类变 8 类）
+		Ar << Civ.Agreements;                                 // ⭐ 同日（外交 w4）—— 63 → 64
 		return Ar;
 	}
 };

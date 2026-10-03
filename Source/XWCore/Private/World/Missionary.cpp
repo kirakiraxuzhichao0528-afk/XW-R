@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Diplomacy.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
@@ -115,6 +116,7 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」开始对「%s」传教"), *Person->Name, City ? *City->Name : TEXT("?"));
+	if (City) { XWDiplomacy::OnPreachStarted(World, Person->Civilization, City->Civilization); }   // 承诺不对我传教：违约（外交 w4）
 	return Result;
 }
 

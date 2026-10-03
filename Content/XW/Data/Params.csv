@@ -238,3 +238,9 @@ Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
 Diplomacy,DelegationGold,10,派代表团花多少金币，交给对方国库（文明6 原值）
+Diplomacy,DealTurns,30,交易：每回合金币、承诺不对我传教这类协议持续几回合（文明6 原值；外交 w4）
+Diplomacy,DealOfferTurns,5,交易提议几回合没答复就作废
+Diplomacy,OpinionTraded,5,关系值记账：做成一份交易，双方各记多少（索要成交的不算）
+Diplomacy,OpinionBrokeDeal,-30,关系值记账：对我违约（每回合金币付不起、承诺期间对我传教）
+Diplomacy,OpinionDemanded,-10,关系值记账：向我索要（被索要方记，不管答没答应）
+Diplomacy,OpinionDemandRejected,-10,关系值记账：拒绝我的索要（索要方记）
