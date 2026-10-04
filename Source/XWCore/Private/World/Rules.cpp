@@ -11,6 +11,9 @@
 #include "Progress/ProgressTree.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
+#include "Entity/SpecialistTypes.h"
+#include "World/CityYields.h"
+#include "Algo/StableSort.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Movement/HexPathfinder.h"
 #include "Movement/MovementRules.h"
@@ -705,6 +708,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsStanding() || H == City.Governor || H == King) { continue; }
+			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress)) : -1.0f;
 			if (Value < PickValue) { Pick = H; PickValue = Value; }
@@ -941,6 +945,155 @@ namespace
 		return false;
 	}
 
+	// ---- 当专家 / 离岗（d4） ----
+
+	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
+	{
+		return XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), Tile, &Civ.Progress));
+	}
+
+	/** 一个专家在这种区域值多少：专家产出 + 每个专家额外的信仰（按产出权重） */
+	float SpecialistValue(const FXWWorld& World, EDistrictType Type)
+	{
+		FYields Y = XWSpecialist::GetYieldPerSpecialist(Type);
+		Y.Add(EYieldType::Faith, World.SpecialistParams.FaithPerSpecialist);
+		return XWAIRules::WeightedYield(Y);
+	}
+
+	/** 本城领土里能耕、没人耕的格里最好的一格值多少（口径同市民分配；没有就 0） */
+	float BestFreeTileValue(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ)
+	{
+		TArray<int32> Workable;
+		World.GetCities().GetWorkableTiles(CityHandle, World.GetGrid(), World.CityParams, Workable);
+		TSet<int32> Worked;
+		for (const TPair<FPersonHandle, int32>& W : City.WorkAssignments) { Worked.Add(W.Value); }
+		float Best = 0.0f;
+		for (int32 Tile : Workable)
+		{
+			if (Tile == City.CenterTile || Worked.Contains(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { continue; }
+			if (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile)) || World.GetMap().HasConstructedWonder(Tile)) { continue; }
+			Best = FMath::Max(Best, TileValue(World, Tile, Civ));
+		}
+		return Best;
+	}
+
+	/** 本城净食物：产出 − 没罢工的人 × 每人吃粮（口径同城市成长） */
+	float NetFood(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
+	{
+		int32 Eaters = 0;
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->bOnStrike) { ++Eaters; }
+		}
+		return World.ComputeCityYields(CityHandle).Get(EYieldType::Food) - Eaters * World.GrowthParams.FoodPerCitizen;
+	}
+
+	/**
+	 * 这个区域的空位该派谁：没分到地的先，再挑耕的那格最差的；城主、王、倒下的、罢工的、已经是专家的、这回合刚离岗的不挑。
+	 * 净收益 = 专家值 −「机会」（他耕的那格与空着的最好一格取高）≥「当专家最低净收益」，从地里抽人还要抽完净食物 ≥ 0。没人合适返回空
+	 */
+	FPersonHandle FindStaff(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ, FPersonHandle King,
+		float Value, bool bFaithlessOnly, const TSet<FPersonHandle>& Skip, FString& OutWhy)
+	{
+		FPersonHandle Pick;
+		float PickTile = TNumericLimits<float>::Max();
+		int32 PickWork = INDEX_NONE;
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || H == City.Governor || H == King || P->IsIncapacitated() || P->bOnStrike || Skip.Contains(H)) { continue; }
+			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->BelievedGod.IsSet())) { continue; }
+			const int32* Work = City.WorkAssignments.Find(H);
+			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
+			if (V < PickTile) { Pick = H; PickTile = V; PickWork = Work ? *Work : INDEX_NONE; }
+		}
+		if (!Pick.IsSet()) { return Pick; }
+		const float Opportunity = FMath::Max(FMath::Max(PickTile, 0.0f), BestFreeTileValue(World, CityHandle, City, Civ));
+		if (Value - Opportunity < XWAIRules::GetThreshold(TEXT("当专家最低净收益"))) { return FPersonHandle(); }
+		if (PickWork != INDEX_NONE)
+		{
+			const float TileFood = FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), PickWork, &Civ.Progress).Get(EYieldType::Food);
+			if (NetFood(World, CityHandle, City) - TileFood < 0.0f) { return FPersonHandle(); }
+		}
+		OutWhy = PickWork == INDEX_NONE
+			? FString::Printf(TEXT("当专家值 %.1f，没分到地（空着的最好一格 %.1f）"), Value, Opportunity)
+			: FString::Printf(TEXT("当专家值 %.1f，比耕的那格与空着的最好一格（%.1f）强"), Value, Opportunity);
+		return Pick;
+	}
+
+	/** 城里的人当专家 / 离岗：每座城每回合一遍，在派外出工作之后（外出先挑人） */
+	void StaffSpecialists(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const float MinGain = XWAIRules::GetThreshold(TEXT("当专家最低净收益"));
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const bool bConvert = Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees());
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+		{
+			TArray<FDistrictHandle> Posts;
+			World.GetDistricts().GetDistrictsOf(CityHandle, Posts);
+			Posts.RemoveAll([&World](FDistrictHandle DH) { const FDistrict* D = World.GetDistricts().Find(DH); return !D || !XWSpecialist::AcceptsSpecialists(D->Type); });
+			Algo::StableSortBy(Posts, [&World](FDistrictHandle DH) { return -SpecialistValue(World, World.GetDistricts().Find(DH)->Type); });   // 专家值高的先填
+			TSet<FPersonHandle> LeftThisTurn;
+			for (FDistrictHandle DH : Posts)
+			{
+				const EDistrictType Type = World.GetDistricts().Find(DH)->Type;
+				const float Value = SpecialistValue(World, Type);
+				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神谕：圣地先给没有信仰的人
+
+				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
+				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Specialists;
+				for (FPersonHandle H : Staff)
+				{
+					const FCity* City = World.GetCities().Find(CityHandle);
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!City || !P) { continue; }
+					FString Why;
+					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
+					if (Free - Value >= MinGain)
+					{
+						Why = FString::Printf(TEXT("空着的地（%.1f）比当专家（%.1f）强"), Free, Value);
+					}
+					else if (bConvertHere && P->BelievedGod.IsSet())
+					{
+						FString Unused;
+						TSet<FPersonHandle> Skip = LeftThisTurn;
+						Skip.Add(H);
+						if (FindStaff(World, CityHandle, *City, *Civ, King, Value, true, Skip, Unused).IsSet()) { Why = TEXT("已经有信仰，让没有信仰的人来皈依"); }
+					}
+					if (Why.IsEmpty()) { continue; }
+					FXWCommand C;
+					C.Verb = ECommandVerb::LeaveSpecialist;
+					C.Issuer = H;
+					C.Reason = Why;
+					if (IssueOne(World, Stats, C)) { LeftThisTurn.Add(H); }
+				}
+
+				// 当专家：空位从高到低填，没人合适就停
+				while (World.GetDistricts().GetFreeSpecialistSlots(DH) > 0)
+				{
+					const FCity* City = World.GetCities().Find(CityHandle);
+					if (!City) { break; }
+					FString Why;
+					FPersonHandle Pick = bConvertHere ? FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why) : FPersonHandle();
+					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
+					if (!Pick.IsSet()) { break; }
+					FXWCommand C;
+					C.Verb = ECommandVerb::Specialist;
+					C.Issuer = Pick;
+					C.City = CityHandle;
+					C.Tile = World.GetDistricts().Find(DH)->TileIndex;
+					C.Reason = FString::Printf(TEXT("到%s当%s：%s"), GetDistrictTypeName(Type), XWSpecialist::GetSpecialistName(Type), *Why);
+					if (!IssueOne(World, Stats, C)) { break; }
+				}
+			}
+		}
+	}
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -955,9 +1108,10 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）
+		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）；再排城里的专家
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
+		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)

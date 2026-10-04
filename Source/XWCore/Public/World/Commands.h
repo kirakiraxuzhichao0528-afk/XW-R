@@ -68,6 +68,7 @@ enum class ECommandVerb : uint8
 	SlotSkill,       // 装术式：Slot · Id
 	UnslotSkill,     // 卸术式：Slot
 	FoundCity,       // 建城（脚下这一格）
+	LeaveSpecialist, // 离岗：不当专家了，回去当普通市民（AI d4 加）
 
 	// --- 城（City 必填）---
 	EnqueueDistrict, // 排区域：Id（区域种类，HolySite 或「圣地」）· Tile

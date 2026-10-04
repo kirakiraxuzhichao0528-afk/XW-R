@@ -4,6 +4,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/CityYields.h"
 #include "Entity/EntityRegistry.h"
 #include "Game/XWDemoGameMode.h"
 #include "HAL/IConsoleManager.h"
@@ -1503,6 +1504,7 @@ namespace
 		if (World.GetCities().GetCityOf(Who) != CityHandle) { XW_DEV_LOG(TEXT("⚠️ 这人不是 %s 的市民"), *City->Name); return; }
 
 		const bool bOk = World.GetDistricts().AssignSpecialist(District, Who, World.GetEntities());
+		if (bOk) { XWCityYields::UnassignCitizen(CityHandle, Who, World.GetCities()); }   // 当专家就不耕地（AI d4）
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		XW_DEV_LOG(TEXT("「%s」到%s当专家：%s（空槽还剩 %d）"), Person ? *Person->Name : TEXT("?"),
 			GetDistrictTypeName(Type), bOk ? TEXT("成了") : TEXT("没成（槽满了？）"),

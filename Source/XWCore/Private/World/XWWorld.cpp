@@ -1165,88 +1165,6 @@ int32 FXWWorld::StampUniqueDistricts()
 	return Stamped;
 }
 
-int32 FXWWorld::TickSpecialistStaffing(FCityHandle CityHandle)
-{
-	// ⏳⏳ **占位的 AI 派人上岗**（M6.3-2a）。
-	//
-	//   ⚠️⚠️ 在这之前，`AssignSpecialist` **只被测试调过** ——
-	//      游戏里没有任何东西会往岗位上派人。⭐ 于是整个专家岗系统
-	//      从 M3.3 起就**一次都没运转过**，而且不报错。
-	//
-	//   ⏳ 真正的取舍（上岗 vs 种地，哪个产出高）等 M8 的效用评估。
-	//   ⚠️ 这里只保证**它真的会转**，规则刻意保守。
-
-	const FCity* City = Cities.Find(CityHandle);
-	if (!City) { return 0; }
-
-	// ⚠️ 留够种地的人 —— ⭐ 一股脑全派上岗会让城市产出塌掉，
-	//    而那种塌法看起来像"专家系统有问题"，其实是派人策略太贪。
-	const int32 Spare = City->GetPopulation() - MinimumTileWorkers;
-	if (Spare <= 0) { return 0; }
-
-	// ⚠️ 一回合最多派一个 —— ⭐ 慢一点，但每一步都看得清楚
-	TArray<FDistrictHandle> Handles;
-	Districts.GetDistrictsOf(CityHandle, Handles);
-
-	// --- ⭐⭐ **特色区域优先**（M6.8，2026-09-06 补）---
-	//
-	//   ⚠️⚠️ 这一条不接上，整条晋升链就到不了头：
-	//      ⭐ 「沐浴神恩**必须在特色区域**」（用户 2026-09-04 定），
-	//         而沐浴又是突破的前置。
-	//      ⚠️ AI 以前只会"找个空岗就塞人"，⭐ 于是 600 回合下来
-	//         专家 30 个、非凡者 **0** 个 —— 没有一个站对了地方。
-	//
-	//   ⭐ 特色区域是**那位神赠予的**（M6.3-2b）：它替换某个标准区域，
-	//      所以这里问的是「这座城的这个区域，是不是我信的那位神的那一个」。
-	{
-		const EDistrictType UniqueType = GetUniqueDistrictTypeOf(City->Civilization);
-
-		Algo::StableSortBy(Handles,
-			[this, UniqueType](FDistrictHandle Handle)
-			{
-				const FDistrict* District = Districts.Find(Handle);
-				// ⚠️ 排序键越小越靠前 —— ⭐ 特色区域排 0
-				return (District && District->Type == UniqueType) ? 0 : 1;
-			});
-	}
-
-	for (FDistrictHandle Handle : Handles)   // ⚠️ 稳定排序后仍是确定的
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (!District || !XWSpecialist::AcceptsSpecialists(District->Type)) { continue; }
-		if (Districts.GetFreeSpecialistSlots(Handle) <= 0) { continue; }
-
-		// ⭐ 皈依神谕（2026-09-26）：研出之后，圣地的岗位**先派没有信仰的人**（两轮：先无信仰、再任何人）
-		const FCivilization* StaffCiv = Entities.FindCivilization(City->Civilization);
-		const bool bConvertFirst = District->Type == EDistrictType::HolySite && StaffCiv
-			&& XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"),
-				StaffCiv->Progress, GetTrees());
-
-		for (int32 Pass = bConvertFirst ? 0 : 1; Pass < 2; ++Pass)
-		// 找一个**还在城里、还没当专家**的市民
-		for (FPersonHandle Citizen : City->Citizens)
-		{
-			const FPerson* Person = Entities.FindPerson(Citizen);
-			if (!Person || Person->State != EPersonState::InCity) { continue; }
-
-			// ⭐⭐ **重伤的人不能上岗**（M7.3，2026-09-06 用户定）——
-			//    ⚠️ 他倒在城里，⭐ 但**还可以被喂神性**（用户明确定的，
-			//       与"不能上岗"相反）—— 那一条在 `XWAscension` 那边，
-			//       ⚠️ 别顺手把两者写成同一个判断。
-			if (Person->IsIncapacitated()) { continue; }
-			if (Districts.GetSpecialistDistrict(Citizen).IsSet()) { continue; }
-			if (Pass == 0 && Person->BelievedGod.IsSet()) { continue; }
-
-			if (Districts.AssignSpecialist(Handle, Citizen, Entities))
-			{
-				return 1;
-			}
-		}
-	}
-
-	return 0;
-}
-
 FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
 {
 	const FPerson* Person = Entities.FindPerson(PersonHandle);
@@ -2186,7 +2104,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	{
 		// ① 先给闲置市民派工，否则新长出来的人白站着
 		XWCityYields::AutoAssignCitizens(CityHandle, Cities, Entities, GetMap(),
-			GetGrid(), CityParams, Table, GrowthParams);
+			GetGrid(), CityParams, Table, GrowthParams, &Districts);
 
 		// ② 住房：城市中心的基底 + 建筑 + ⭐ 区域 + ⭐ 改良设施。
 		//    ⚠️ 每回合重算而不是增量累加 —— 建筑会被拆（维护费还不起时），

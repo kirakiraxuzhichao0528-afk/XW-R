@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/CityYields.h"
 #include "Movement/MovementRules.h"
 
 #include "Core/XWData.h"
@@ -87,6 +88,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SlotSkill:           return TEXT("装术式");
 	case ECommandVerb::UnslotSkill:         return TEXT("卸术式");
 	case ECommandVerb::FoundCity:           return TEXT("建城");
+	case ECommandVerb::LeaveSpecialist:     return TEXT("离岗");
 	case ECommandVerb::EnqueueDistrict:     return TEXT("排区域");
 	case ECommandVerb::EnqueueBuilding:     return TEXT("排建筑");
 	case ECommandVerb::EnqueueWonder:       return TEXT("排构筑神迹");
@@ -121,7 +123,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::FoundCity) { return ECommandRole::Person; }
+	if (Verb <= ECommandVerb::LeaveSpecialist) { return ECommandRole::Person; }
 	if (Verb <= ECommandVerb::OpenTradeRoute) { return ECommandRole::City; }
 	return ECommandRole::Civilization;
 }
@@ -493,6 +495,8 @@ namespace
 			if (!City->Citizens.Contains(A)) { return Fail(TEXT("NotCitizen"), TEXT("要是这座城的市民")); }
 			return FromSpecialist(World.GetDistricts().CanAssignSpecialist(District, A));
 		}
+		case ECommandVerb::LeaveSpecialist:
+			return World.GetDistricts().GetSpecialistDistrict(A).IsSet() ? Ok() : Fail(TEXT("NotSpecialist"), TEXT("没在当专家"));
 		case ECommandVerb::Preach:     return FromPreach(XWMissionary::CanStart(World, A, C.City));
 		case ECommandVerb::StopPreach: return P.PreachCity.IsSet() ? Ok() : Fail(TEXT("NotPreaching"), TEXT("没在传教"));
 		case ECommandVerb::Promote:    return FromPromote(XWSequence::CanPromote(World, A, C.City, C.Id, C.Items));
@@ -612,6 +616,14 @@ namespace
 			const EAssignSpecialistResult Check = World.GetDistricts().CanAssignSpecialist(District, A);
 			if (Check != EAssignSpecialistResult::Ok) { return FromSpecialist(Check); }
 			World.GetDistricts().AssignSpecialist(District, A, World.GetEntities());
+			XWCityYields::UnassignCitizen(World.GetCities().GetCityOf(A), A, World.GetCities());   // 当专家就不耕地（AI d4 补）
+			return Ok();
+		}
+		case ECommandVerb::LeaveSpecialist:
+		{
+			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(A);
+			if (!Post.IsSet()) { return Fail(TEXT("NotSpecialist"), TEXT("没在当专家")); }
+			World.GetDistricts().RemoveSpecialist(Post, A, World.GetEntities());   // 下回合市民分配给他派地
 			return Ok();
 		}
 		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));

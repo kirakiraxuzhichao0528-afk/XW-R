@@ -721,6 +721,18 @@ namespace XWScenario
 				S.TryGetBoolField(TEXT("Has"), bWant);
 				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("「%s」排区域的部件里想要%s「%s」"), *CityName, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
 			}
+			bool bSpecialistsWork = false;   // 当专家的人里有没有人还在耕地（AI d4）
+			if (S.TryGetBoolField(TEXT("SpecialistsWork"), bSpecialistsWork))
+			{
+				const bool bGot = Obs.Citizens.ContainsByPredicate([](const FObservedCitizen& C) { return C.SpecialistAt.IsSet() && C.WorkTile != INDEX_NONE; });
+				if (bGot != bSpecialistsWork) { Run.Fail(Index, FString::Printf(TEXT("「%s」的专家想要%s人在耕地"), *CityName, bSpecialistsWork ? TEXT("有") : TEXT("没"))); }
+			}
+			int32 SpecialistCount = 0;   // 本城专家几个（AI d4）
+			if (S.TryGetNumberField(TEXT("Specialists"), SpecialistCount))
+			{
+				const int32 Got = Obs.Citizens.FilterByPredicate([](const FObservedCitizen& C) { return C.SpecialistAt.IsSet(); }).Num();
+				if (Got != SpecialistCount) { Run.Fail(Index, FString::Printf(TEXT("「%s」的专家想要 %d 个，实际 %d 个"), *CityName, SpecialistCount, Got)); }
+			}
 			bool bCraft = false;
 			if (S.TryGetBoolField(TEXT("Craft"), bCraft) && Obs.Craft.bListed != bCraft) { Run.Fail(Index, FString::Printf(TEXT("「%s」打造部件想要%s给"), *CityName, bCraft ? TEXT("") : TEXT("不"))); }
 			CheckObservedActions(Run, Index, S, CityName, Obs.Actions, Obs.Unavailable);

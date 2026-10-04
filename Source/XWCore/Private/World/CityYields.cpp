@@ -5,6 +5,7 @@
 
 #include "World/LandmarkTypes.h"
 #include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
 #include "World/WorldMap.h"
@@ -148,12 +149,19 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	FCityRegistry& Cities, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid,
 	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams)
+	const FCityGrowthParams& GrowthParams, const FDistrictRegistry* Districts)
 {
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
 	{
 		return;
+	}
+
+	// 当专家的人不耕地（2026-10-04 AI d4 补：原先专家既拿专家产出又占着一格地）：手上有地的收回来，下面派工也跳过
+	auto IsSpecialist = [Districts](FPersonHandle Citizen) { return Districts && Districts->GetSpecialistDistrict(Citizen).IsSet(); };
+	for (FPersonHandle Citizen : City->Citizens)
+	{
+		if (IsSpecialist(Citizen)) { City->WorkAssignments.Remove(Citizen); }
 	}
 
 	// 资源显示（2026-09-26）：按这座城所属文明看得见的资源评分
@@ -250,7 +258,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	// 遍历市民按 Citizens 数组顺序，同样是为了确定性。
 	for (FPersonHandle Citizen : City->Citizens)
 	{
-		if (City->WorkAssignments.Contains(Citizen))
+		if (City->WorkAssignments.Contains(Citizen) || IsSpecialist(Citizen))
 		{
 			continue;
 		}

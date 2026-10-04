@@ -989,14 +989,6 @@ public:
 	FClamor Clamor;
 
 	/**
-	 * ⏳ AI 派人上岗时**至少留几个人种地**（占位 2）。
-	 *
-	 * ⚠️ 一股脑全派上岗会让城市产出塌掉 —— ⭐ 而那种塌法看起来像
-	 *    "专家系统有问题"，其实是派人策略太贪。⏳ 真正的取舍等 M8。
-	 */
-	int32 MinimumTileWorkers = 2;
-
-	/**
 	 * ⭐⭐ 这个文明的**特色区域**替换的是哪个标准区域（M6.3-2b）。
 	 *
 	 * ⚠️ 没有神 / 没配特色区域时返回 `EDistrictType::Num`。
@@ -1037,16 +1029,6 @@ public:
 	 * @return 这一次盖上了几个
 	 */
 	int32 StampUniqueDistricts();
-
-	/**
-	 * ⏳ **占位的 AI 派人上岗**（M6.3-2a）。
-	 *
-	 * ⚠️⚠️ 在这之前 `AssignSpecialist` 只被测试调过 ——
-	 *    ⭐ 整个专家岗系统从 M3.3 起**一次都没在游戏里运转过**。
-	 *
-	 * @return 这一回合派上去几个（⚠️ 刻意每回合最多 1 个）
-	 */
-	int32 TickSpecialistStaffing(FCityHandle City);
 
 	/**
 	 * ⚠️⚠️ 占位：文明开局的金币储备。

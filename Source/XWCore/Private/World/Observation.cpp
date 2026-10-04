@@ -470,6 +470,14 @@ namespace
 				}
 				Close(ECommandVerb::Specialist, T, TEXT("NoDistrict"), TEXT("这座城没有能放专家的区域"));
 			}
+
+			// 离岗：在当专家才相关
+			if (World.GetDistricts().GetSpecialistDistrict(Issuer).IsSet())
+			{
+				FTry T;
+				Try(Make(ECommandVerb::LeaveSpecialist), T);
+				Close(ECommandVerb::LeaveSpecialist, T, TEXT(""), TEXT(""));
+			}
 		}
 
 		void ListAnywhere()

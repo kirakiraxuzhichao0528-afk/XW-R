@@ -10,6 +10,7 @@
 struct FCivilizationProgress;
 
 class FCityRegistry;
+class FDistrictRegistry;
 class FEntityRegistry;
 class FHexGrid;
 class FWorldMap;
@@ -84,7 +85,8 @@ namespace XWCityYields
 		FCityRegistry& Cities, const FEntityRegistry& Entities,
 		const FWorldMap& Map, const FHexGrid& Grid,
 		const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-		const FCityGrowthParams& GrowthParams);
+		const FCityGrowthParams& GrowthParams,
+		const FDistrictRegistry* Districts = nullptr);   // 给了就跳过专家、收回专家手上的地（当专家不耕地，AI d4 补）
 
 	/** 这一格能不能被市民工作（山脉与水域不能） */
 	XWCORE_API bool IsTileWorkable(const FTile& Tile);
