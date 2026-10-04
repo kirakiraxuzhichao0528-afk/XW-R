@@ -9,6 +9,19 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 
+#include <cmath>
+
+namespace
+{
+	/** 不超过 D 的最大 float */
+	float FloatAtMost(double D)
+	{
+		float F = static_cast<float>(D);
+		if (static_cast<double>(F) > D) { F = std::nextafter(F, -INFINITY); }
+		return F;
+	}
+}
+
 void FReasonPool::Initialize(float InTotalReason)
 {
 	TotalReason = FMath::Max(0.0, static_cast<double>(InTotalReason));
@@ -24,9 +37,10 @@ float FReasonPool::Withdraw(float Amount)
 
 	// 池不够时只给剩下的那些。**不透支** ——
 	// 透支会让守恒破掉，而守恒是这个系统的立身之本。
-	const double Granted = FMath::Min(static_cast<double>(Amount), Available);
-	Available -= Granted;
-	return static_cast<float>(Granted);
+	// 给的数要 float 能精确表示：调用方拿 float 存，池子按同一个数扣，两边一分不差（2026-10-05 守恒 0.0001 的来源）
+	const float Granted = FloatAtMost(FMath::Min(static_cast<double>(Amount), Available));
+	Available -= static_cast<double>(Granted);
+	return Granted;
 }
 
 void FReasonPool::Deposit(float Amount)
@@ -36,6 +50,13 @@ void FReasonPool::Deposit(float Amount)
 		return;
 	}
 	Available = FMath::Min(TotalReason, Available + static_cast<double>(Amount));
+}
+
+void FReasonPool::MoveIntoField(float& Field, double Amount)
+{
+	const double Exact = static_cast<double>(Field) + Amount;
+	Field = FloatAtMost(Exact);
+	Available += Exact - static_cast<double>(Field);   // 舍入差额 ≥ 0，退回池子
 }
 
 float FReasonPool::AuditConservation(const FEntityRegistry& Entities,

@@ -234,7 +234,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	const bool bSuccess = Chance >= 1.0f || Stream.FRand() < Chance;
 
 	// --- 安抚物：成功时理性转进装备，失败时还给犹格 ---
-	float Reason = 0.0f;
+	double Reason = 0.0;   // 精确累加，装备那一格 float 的舍入差额退回池子（守恒）
 	for (FItemHandle H : Order.Appeasements)
 	{
 		if (FItemInstance* It = World.Items.Find(H))
@@ -258,7 +258,8 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	FItemInstance Made;
 	Made.DefId = Def->Id;
 	Made.Tier = (uint8)BaseTier;
-	Made.StoredReason = Reason;
+	Made.StoredReason = 0.0f;
+	World.GetReasonPool().MoveIntoField(Made.StoredReason, Reason);
 	Made.EquipmentSet = Set ? Set->Improvement : NAME_None;
 	Made.OvertierPieces = (uint8)Overtier;
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)

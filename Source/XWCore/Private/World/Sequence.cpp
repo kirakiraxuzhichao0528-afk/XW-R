@@ -419,7 +419,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		{
 			if (FItemInstance* It = World.Items.Find(H))
 			{
-				Person->ReasonCapacity += It->StoredReason;
+				World.GetReasonPool().MoveIntoField(Person->ReasonCapacity, It->StoredReason);   // 舍入差额退回池子（守恒）
 				It->StoredReason = 0.0f;
 				XWItems::Destroy(World, H);
 			}
@@ -597,7 +597,7 @@ float TickMythicForms(FXWWorld& World)
 			//    ⭐ 理性守恒没有例外（这条已经栽过一次）。
 			const float Burn = FMath::Min(Params.MythicFormReasonPerTurn,
 				Person.ReasonCapacity);
-			Person.ReasonCapacity -= Burn;
+			World.GetReasonPool().MoveIntoField(Person.ReasonCapacity, -Burn);   // float 减法的舍入差额也退回池子
 			World.GetReasonPool().Deposit(Burn);
 
 			TotalClamor += Params.MythicFormClamorPerTurn;

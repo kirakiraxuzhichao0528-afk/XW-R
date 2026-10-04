@@ -144,7 +144,7 @@ FPersonaOutcome Contest(FPersonHandle Challenger, FPersonHandle Defender,
 
 			if (Loss > 0.0f)
 			{
-				Loser->ReasonCapacity -= Loss;
+				World.GetReasonPool().MoveIntoField(Loser->ReasonCapacity, -Loss);   // float 减法的舍入差额也退回池子
 				World.GetReasonPool().Deposit(Loss);
 				Out.ReasonLost = Loss;
 			}

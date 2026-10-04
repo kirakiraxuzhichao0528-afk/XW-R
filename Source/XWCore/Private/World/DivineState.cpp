@@ -481,7 +481,7 @@ FOracleOutcome SpeakOracle(FGodHandle GodHandle, FPersonHandle ListenerHandle,
 		return Out;
 	}
 
-	Listener->ReasonCapacity -= Listen;
+	World.GetReasonPool().MoveIntoField(Listener->ReasonCapacity, -Listen);   // float 减法的舍入差额也退回池子
 	World.GetReasonPool().Deposit(Listen);
 
 	// ⚠️ 盒子缩小之后，可能已经装不下体内现有的神性了 ——
