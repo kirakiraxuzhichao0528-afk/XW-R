@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Projects.h"
+#include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
 #include "Entity/BuildingTypes.h"
@@ -327,6 +328,13 @@ void TickProjects(FXWWorld& World)
 					? XWCrafting::GetGoldCost(Active.Target) : GetCostAmount(World, City->Civilization, *Def);
 				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
 				if (!ApplyResult(World, CityHandle, *Def, Active.District, &Active)) { continue; }
+				{
+					FWorldEvent E;   // 最近发生的事（AI b5）
+					E.Kind = EWorldEventKind::ProjectDelivered;
+					E.City = CityHandle;
+					E.Id = Def->Id;
+					XWEvents::Note(World, MoveTemp(E));
+				}
 				Stock -= CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}

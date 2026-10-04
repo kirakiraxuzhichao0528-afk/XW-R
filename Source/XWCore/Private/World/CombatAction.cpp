@@ -4,6 +4,7 @@
 // 伤害统一走 ComputeHit / ApplyHit（术式伤害也一样），持续效果每回合跳一次。
 
 #include "World/Combat.h"
+#include "World/WorldEvents.h"
 
 #include "Entity/EntityRegistry.h"
 #include "Entity/StatusTable.h"
@@ -343,6 +344,14 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	P->LastEngagedTurn = Turn;
 	if (bWasEngaged) { return; }
 	P->EngagedSinceTurn = Turn;   // 交战第 1 回合（c5b）
+	if (!P->IsMonster())
+	{
+		FWorldEvent Enter;
+		Enter.Kind = EWorldEventKind::EnteredBattle;
+		Enter.Person = Person;
+		XWEvents::Note(World, MoveTemp(Enter));
+		P = World.GetEntities().FindPerson(Person);
+	}
 
 	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
@@ -399,6 +408,25 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	}
 	if (OutDealt) { *OutDealt = Damage; }
 	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
+	if (Damage > 0.0f)
+	{
+		// 最近发生的事（AI b5）：在城里挨打的是守军 = 城防挨打
+		FWorldEvent Hit;
+		Hit.City = Victim->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(B);
+		Hit.Kind = Hit.City.IsSet() ? EWorldEventKind::CityAttacked : EWorldEventKind::Attacked;
+		Hit.Person = B;
+		Hit.Other = A;
+		Hit.Amount = Damage;
+		XWEvents::Note(World, MoveTemp(Hit));
+	}
+	if (bDowned && !Victim->IsMonster())
+	{
+		FWorldEvent Down;
+		Down.Kind = EWorldEventKind::Downed;
+		Down.Person = B;
+		Down.Other = A;
+		XWEvents::Note(World, MoveTemp(Down));
+	}
 	if (bDowned && Victim->IsMonster())
 	{
 		World.PendingMonsterDeaths.Emplace(B, A);   // 怪物没有倒下：出手收尾时当场死（d4-b）
@@ -847,6 +875,19 @@ void ExpireDisengaged(FXWWorld& World)
 	// 维持到脱离交战的效果（ER-6-11g c3c）：挂在谁身上，谁脱离交战就移除（被动触发器也一起卸下，再进入交战重装）
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
+	// 这一回合刚脱离交战的人（AI b5：离开交战）
+	TArray<FPersonHandle> Left;
+	World.GetEntities().ForEachPerson([Turn, Window, &Left](FPersonHandle H, const FPerson& P)
+	{
+		if (!P.IsMonster() && P.LastEngagedTurn != INDEX_NONE && Turn - P.LastEngagedTurn == Window) { Left.Add(H); }
+	});
+	for (FPersonHandle H : Left)
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::LeftBattle;
+		E.Person = H;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	World.Effects.Remove([&World, Turn, Window](const FEffectInstance& E)
 	{
 		// 只认真正写了「维持到脱离交战」的（没有回合数）；带回合数的（如准备标记，默认锚点也是 BattleEnd）不动（c5a 修）

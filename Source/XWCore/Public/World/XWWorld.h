@@ -53,6 +53,7 @@
 #include "World/LandmarkTrials.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
+#include "World/WorldEvents.h"
 #include "World/Observation.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
@@ -866,6 +867,9 @@ public:
 
 	/** 指令日志（AI 第 a 步，`World/Commands.h`）：`XWCommand::Issue` 每下一条记一条。只在内存里、**不进存档**；游戏层每回合把新的追加写文件 */
 	TArray<FCommandLogEntry> CommandLog;
+
+	/** 最近发生的事（AI 第 b5 步）：只留最近 `AIParams.EventKeepTurns` 回合，不进存档。由 `XWEvents::Note` 写 */
+	TArray<FWorldEvent> RecentEvents;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 

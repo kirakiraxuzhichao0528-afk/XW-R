@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "World/WorldEvents.h"
 
 #include "Entity/EntityRegistry.h"
 #include "World/Chronicle.h"
@@ -444,6 +445,14 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const FNeutralSkillDef* Skill = XWSignatureSkills::FindGodSkill(GodSkill);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在「%s」晋升为%s：%s｜神赐术式「%s」"), *Person->Name, City ? *City->Name : TEXT("?"),
 		GetSequenceRankName(Target), *Gains, Skill ? *Skill->Name : TEXT("?"));
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::Promoted;
+		E.Person = Handle;
+		E.City = CityHandle;
+		E.Count = (int32)Target;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	return EBreakthroughResult::Ok;
 }
 

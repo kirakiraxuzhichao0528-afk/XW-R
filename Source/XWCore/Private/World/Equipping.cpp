@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Equipping.h"
+#include "World/WorldEvents.h"
 #include "World/Monsters.h"
 
 #include "Entity/CityRegistry.h"
@@ -232,6 +233,14 @@ int32 TickPickup(FXWWorld& World)
 				++Picked;
 				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」捡起%s，送回「%s」"), *Person->Name,
 					*XWItems::Describe(World, H), *World.GetCities().Find(Nearest)->Name);
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::PickedUp;
+				E.Person = Handle;
+				E.City = Nearest;
+				E.Tile = Person->TileIndex;
+				E.OtherName = XWItems::Describe(World, H);
+				XWEvents::Note(World, MoveTemp(E));
+				Person = World.GetEntities().FindPerson(Handle);
 			}
 		}
 		Here->Reset();

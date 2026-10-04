@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TradeRoutes.h"
+#include "World/WorldEvents.h"
 #include "World/Creeds.h"
 #include "World/LandmarkTypes.h"
 
@@ -189,6 +190,14 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 			World.EnterCity(Merchant);
 			return ETradeResult::Unreachable;
 		}
+	}
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::TradeRouteOpened;
+		E.City = From;
+		E.OtherCity = To;
+		E.Other = Merchant;
+		XWEvents::Note(World, MoveTemp(E));
 	}
 	return ETradeResult::Ok;
 }
@@ -387,6 +396,13 @@ int32 TickTradeRoutes(FXWWorld& World)
 	//       一个已经不存在的商路仍然「占着」那个人，⚠️ 谁也抢不走。
 	for (int32 Index : Dead)
 	{
+		const FTradeRoute Route = World.TradeRoutes[Index];
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::TradeRouteEnded;
+		E.City = Route.HomeCity;
+		E.OtherCity = Route.TargetCity;
+		E.Other = Route.Merchant;
+		XWEvents::Note(World, MoveTemp(E));
 	}
 
 	// ⚠️ 倒着删 —— 正着删会把后面的下标全打乱

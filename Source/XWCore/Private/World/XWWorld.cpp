@@ -2058,6 +2058,14 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 
 		// 建城者离开了地图，视野随之改变
 		RefreshKnowledge(Civ);
+
+		FWorldEvent Founded;   // 最近发生的事（AI b5）
+		Founded.Kind = EWorldEventKind::CityFounded;
+		Founded.City = City;
+		Founded.Civ = Civ;
+		Founded.Person = Founder;
+		Founded.SubjectName = CityName;
+		XWEvents::Note(*this, MoveTemp(Founded));
 	}
 
 	return City;
@@ -2225,6 +2233,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 			if (Note.bCompleted)
 			{
+				FWorldEvent Done;   // 最近发生的事（AI b5）
+				Done.Kind = EWorldEventKind::Built;
+				Done.City = CityHandle;
+				Done.Id = Note.Id;
+				XWEvents::Note(*this, MoveTemp(Done));
+
 				// ⏳ 没盖过戳的（测试直接塞进队列的项）当 0 算 —— ⚠️ 别记成负数
 				const int32 Wait = (Note.EnqueuedTurn == INDEX_NONE)
 					? 0 : (GetCurrentTurn() - Note.EnqueuedTurn);
@@ -2236,8 +2250,14 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		//    这一回合刚扩到的格子，下一回合才会被市民工作，
 		//    所以先扩后长与先长后扩在数值上没有差别；
 		//    ⭐ 但放在前面能保证「人口涨了却没地可种」时至少先多一格。
-		XWBorders::TickBorderGrowth(*this, CityHandle,
-			CityYields.Get(EYieldType::Culture));
+		if (XWBorders::TickBorderGrowth(*this, CityHandle,
+			CityYields.Get(EYieldType::Culture)))
+		{
+			FWorldEvent Grew;   // 最近发生的事（AI b5）
+			Grew.Kind = EWorldEventKind::BorderGrew;
+			Grew.City = CityHandle;
+			XWEvents::Note(*this, MoveTemp(Grew));
+		}
 
 		// ⑥ 增长（可能诞生新的人，并从全局池取理性）
 		FPersonHandle Newborn;
@@ -2297,11 +2317,20 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		}
 
 		bool bImmigrant = false;
+		const int32 PopBefore = Cities.Find(CityHandle) ? Cities.Find(CityHandle)->GetPopulation() : 0;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, SimulationStream, GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
+		if (const FCity* Grown = Cities.Find(CityHandle); Grown && Grown->GetPopulation() != PopBefore)
+		{
+			FWorldEvent Pop;   // 最近发生的事（AI b5）
+			Pop.Kind = EWorldEventKind::PopulationChanged;
+			Pop.City = CityHandle;
+			Pop.Count = Grown->GetPopulation() - PopBefore;
+			XWEvents::Note(*this, MoveTemp(Pop));
+		}
 
 		if (bImmigrant && Newborn.IsSet())
 		{
@@ -2478,6 +2507,8 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
+	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）
+
 	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
 	TSet<FCivilizationHandle> FlatlandDashCivs;
 	Entities.ForEachCivilization(
@@ -2814,6 +2845,12 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		if (!Completed.IsNone())
 		{
 			LastResearchReport.Completed.Add(Completed);
+			FWorldEvent Done;   // 最近发生的事（AI b5）
+			Done.Kind = EWorldEventKind::ResearchDone;
+			Done.Civ = CivHandle;
+			Done.Id = Completed;
+			XWEvents::Note(*this, MoveTemp(Done));
+			Civ = Entities.FindCivilization(CivHandle);
 
 			// ⭐ 研完一项就攒一次免费换卡（文明6 的规则；⚠️ 只有市政与神学给）
 			XWPolicy::GrantFreeSwapForCompletedNode(Tree, Civ->Policies);

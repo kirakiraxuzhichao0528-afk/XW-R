@@ -559,6 +559,27 @@ namespace XWScenario
 		}
 	}
 
+	/**
+	 * 最近发生的事（观察层 b5，三种局面共用）：Event = 种类中文名（大事写编年史的种类名）；EventOther = 对方的名字；EventWho = 主角是场景里的哪个人；Has（默认 true）
+	 */
+	void CheckObservedEvents(FRun& Run, int32 Index, const FJsonObject& S, const FString& Who, const TArray<FWorldEvent>& Events)
+	{
+		FString Kind;
+		if (!S.TryGetStringField(TEXT("Event"), Kind)) { return; }
+		FString OtherName, WhoName;
+		const bool bOther = S.TryGetStringField(TEXT("EventOther"), OtherName);
+		const bool bWho = S.TryGetStringField(TEXT("EventWho"), WhoName);
+		const FPersonHandle WhoHandle = bWho ? Run.Get(WhoName) : FPersonHandle();
+		const bool bGot = Events.ContainsByPredicate([&](const FWorldEvent& E)
+		{
+			const FString Name = E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindName(E.Kind));
+			return Name == Kind && (!bOther || E.OtherName == OtherName) && (!bWho || E.Person == WhoHandle);
+		});
+		bool bWant = true;
+		S.TryGetBoolField(TEXT("Has"), bWant);
+		if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s 最近发生的事里想要%s「%s」"), *Who, bWant ? TEXT("有") : TEXT("没有"), *Kind)); }
+	}
+
 	/** 指令层的场景动作与检查（AI 第 a 步）：和外交一样单独一个函数，不往 RunStep 的 else if 链上挂。处理了返回 true */
 	bool RunCommandStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -662,6 +683,7 @@ namespace XWScenario
 				if (S.TryGetNumberField(TEXT("Remembered"), Count) && (!Tile || Tile->RememberedCount != Count)) { Run.Fail(Index, FString::Printf(TEXT("记忆中的人数想要 %d，实际 %d"), Count, Tile ? Tile->RememberedCount : -1)); }
 			}
 			CheckObservedActions(Run, Index, S, Who, Obs.Actions, Obs.Unavailable);
+			CheckObservedEvents(Run, Index, S, Who, Obs.Events);
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("局面转不出 JSON")); }
 		}
@@ -696,6 +718,15 @@ namespace XWScenario
 			bool bCraft = false;
 			if (S.TryGetBoolField(TEXT("Craft"), bCraft) && Obs.Craft.bListed != bCraft) { Run.Fail(Index, FString::Printf(TEXT("「%s」打造部件想要%s给"), *CityName, bCraft ? TEXT("") : TEXT("不"))); }
 			CheckObservedActions(Run, Index, S, CityName, Obs.Actions, Obs.Unavailable);
+			CheckObservedEvents(Run, Index, S, CityName, Obs.Events);
+			if (S.TryGetStringField(TEXT("KingOrder"), Text))
+			{
+				// 王这回合下了什么（b5）：KingOrder = 动词中文名；Has（默认 true）
+				const bool bGot = Obs.KingOrders.ContainsByPredicate([&Text](const FCommandLogEntry& E) { return Text == GetCommandVerbName(E.Verb); });
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("「%s」的王的指令里想要%s「%s」"), *CityName, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
+			}
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("城的局面转不出 JSON")); }
 		}
@@ -740,6 +771,7 @@ namespace XWScenario
 				if (Obs.DealParts.ContainsByPredicate([H](const FDealParts& P) { return P.Partner == H; }) != bWant) { Run.Fail(Index, FString::Printf(TEXT("交易部件里想要%s那个国家"), bWant ? TEXT("有") : TEXT("没有"))); }
 			}
 			CheckObservedActions(Run, Index, S, TEXT("王"), Obs.Actions, Obs.Unavailable);
+			CheckObservedEvents(Run, Index, S, TEXT("王"), Obs.Events);
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("文明的局面转不出 JSON")); }
 		}

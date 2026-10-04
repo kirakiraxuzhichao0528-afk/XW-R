@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Combat.h"
+#include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 
 #include "World/Equipping.h"
@@ -279,6 +280,13 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
 
 	const FString MeName = Me->Name, FallenName = Fallen->Name;
+	{
+		FWorldEvent E;   // 先记（名字、格子当场快照），再处决
+		E.Kind = EWorldEventKind::Executed;
+		E.Person = FallenHandle;
+		E.Other = ExecutionerHandle;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	SpendAction(World, ExecutionerHandle);
 	Execute(World, FallenHandle, ExecutionerHandle);   // 走 KillPerson：理性回犹格、装备掉原地、特质归处决者
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」处决了「%s」"), *MeName, *FallenName);
@@ -389,6 +397,14 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」把倒下的「%s」救回「%s」%s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name,
 		bRogue ? *FString::Printf(TEXT("（失控者，花了 %d 件安抚物）"), Pay.Num()) : TEXT(""));
 	if (OutCity) { *OutCity = Nearest; }
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::Rescued;
+		E.Person = FallenHandle;
+		E.Other = RescuerHandle;
+		E.City = Nearest;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	XWBattle::AdvanceAll(World);
 	return EFallenActionResult::Ok;
 }

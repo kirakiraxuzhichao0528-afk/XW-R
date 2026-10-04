@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
+#include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 #include "World/Treasure.h"
 
@@ -428,6 +429,15 @@ bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
 	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
 	const FPerson* P = World.GetEntities().FindPerson(By);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」破坏了第 %d 格的%s"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("改良"));
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::ImprovementPillaged;
+		E.Other = By;
+		E.Tile = Tile;
+		E.City = World.GetCities().GetTileOwner(Tile);
+		E.Id = Def ? Def->Id : NAME_None;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	return true;
 }
 

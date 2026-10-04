@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Treasure.h"
+#include "World/WorldEvents.h"
 #include "World/Monsters.h"
 #include "World/AppeasementKinds.h"
 #include "Entity/CivilizationTypes.h"
@@ -58,6 +59,18 @@ const TCHAR* GetExploreResultName(EExploreResult Result)
 
 namespace
 {
+	/** 最近发生的事（AI b5）：探查完 */
+	void NoteExplore(FXWWorld& World, FPersonHandle Explorer, int32 Tile, int32 Got, const FString& What)
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::ExploreDone;
+		E.Person = Explorer;
+		E.Tile = Tile;
+		E.Count = Got;
+		E.OtherName = What;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+
 	/** 这座城的库还放不放得下一件 */
 	bool HasRoom(const FXWWorld& World, FCityHandle City)
 	{
@@ -238,6 +251,7 @@ namespace
 		{
 			// 没过：什么都没拿到，图用掉、藏宝点删掉（用户定甲）
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」探查完一处%s（%s）：什么都没拿到。"), *Person->Name, GetTreasureKindName(Site.Kind), *Detail);
+			NoteExplore(World, Site.Explorer, Site.Tile, 0, FString());
 			XWItems::Destroy(World, Site.Map);
 			World.TreasureSites.RemoveAt(SiteIndex);
 			return;
@@ -270,6 +284,7 @@ namespace
 		UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」探查完一处%s（%s）：开出%s，%s。"),
 			*Person->Name, GetTreasureKindName(Site.Kind), *Detail,
 			*XWItems::Describe(World, Placed), bToCapital ? TEXT("送进首都的库") : TEXT("首都库满，留在原地"));
+		NoteExplore(World, Site.Explorer, Site.Tile, 1, XWItems::Describe(World, Placed));
 
 		XWItems::Destroy(World, Site.Map);
 		World.TreasureSites.RemoveAt(SiteIndex);

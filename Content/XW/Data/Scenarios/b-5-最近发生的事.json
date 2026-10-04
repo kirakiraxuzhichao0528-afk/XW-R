@@ -1,0 +1,51 @@
+{
+ "Name": "b-5 最近发生的事（b5）：甲兵打乙A——乙A 记得挨了甲兵的打，站在旁边的甲观也看见了，远处、别国的丙远看不见（视野按文明共享，同文明的人都看得见）；甲兵自己进入交战。王下了一条选研究（成功）和一条不认识的研究（失败），甲二城的城主看得见两条王的指令。甲开建城，本国的王知道，交战中但情报只有 L1 的乙王不知道。过一回合挨打还在，过两回合就清掉了",
+ "Civs": 3,
+ "FreshKnowledge": true,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 32, 4 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲二民", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "甲兵", "Civ": 0, "Tile": [ 14, 10 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 15, 10 ], "Divinity": 100, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲观", "Civ": 0, "Tile": [ 13, 11 ] },
+  { "Id": "丙远", "Civ": 2, "Tile": [ 28, 4 ] },
+  { "Id": "甲开", "Civ": 0, "Tile": [ 14, 16 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "甲二城", "Who": "甲二民" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 15, 10 ] },
+  { "Check": "Obs", "Who": "乙A", "Event": "挨打", "EventOther": "甲兵" },
+  { "Check": "Obs", "Who": "甲观", "Event": "挨打" },
+  { "Check": "Obs", "Who": "丙远", "Event": "挨打", "Has": false },
+  { "Check": "Obs", "Who": "甲兵", "Event": "进入交战" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Pottery", "ExpectFail": false },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Bogus", "ExpectFail": true },
+  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "选研究" },
+  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "买地", "Has": false },
+
+  { "Do": "Cmd", "Who": "甲开", "Verb": "建城" },
+  { "Check": "ObsCiv", "Civ": 0, "Event": "建城", "EventWho": "甲开" },
+  { "Check": "ObsCiv", "Civ": 1, "Of": 0, "Intel": "L1 地理" },
+  { "Check": "ObsCiv", "Civ": 1, "Event": "建城", "EventWho": "甲开", "Has": false },
+
+  { "Do": "EndTurn" },
+  { "Check": "Obs", "Who": "乙A", "Event": "挨打" },
+  { "Do": "EndTurn" },
+  { "Check": "Obs", "Who": "乙A", "Event": "挨打", "Has": false },
+  { "Check": "Conservation" }
+ ]
+}

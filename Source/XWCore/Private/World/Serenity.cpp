@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/WorldEvents.h"
 #include "World/Creeds.h"
 #include "World/Wonders.h"
 #include "World/LandmarkTypes.h"
@@ -213,6 +214,14 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
 	FPerson* Person = World.GetEntities().FindPerson(Who);
 	Person->bRogue = true;
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」城里的「%s」失控了，出现在第 %d 格"), *CityName, *Person->Name, Tile);
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::RogueSpawned;
+		E.Person = Who;
+		E.City = CityHandle;
+		E.Tile = Tile;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 
 	XWCombat::RogueAct(World, Who);   // 随即攻击（用户定）
 	return Who;

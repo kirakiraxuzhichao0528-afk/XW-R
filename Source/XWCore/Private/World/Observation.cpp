@@ -31,6 +31,7 @@
 #include "World/Projects.h"
 #include "World/Serenity.h"
 #include "World/Wonders.h"
+#include "World/Chronicle.h"
 #include "World/Combat.h"
 #include "World/Diplomacy.h"
 #include "World/ImprovementTypes.h"
@@ -904,6 +905,107 @@ namespace
 		}
 	};
 
+
+	// --- 最近发生的事：按身份过滤（AI b5，用户 2026-10-04 定） ---
+
+	/** 打斗与破坏：看得见的就知道 */
+	bool IsLocalAct(EWorldEventKind Kind)
+	{
+		switch (Kind)
+		{
+		case EWorldEventKind::Attacked:
+		case EWorldEventKind::Downed:
+		case EWorldEventKind::Rescued:
+		case EWorldEventKind::Executed:
+		case EWorldEventKind::CityAttacked:
+		case EWorldEventKind::ImprovementPillaged:
+		case EWorldEventKind::RogueSpawned:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** 神的变化：全世界都知道 */
+	bool IsWorldWide(const FWorldEvent& E)
+	{
+		if (E.Kind != EWorldEventKind::Chronicle) { return false; }
+		switch ((EChronicleKind)E.ChronicleKind)
+		{
+		case EChronicleKind::GodAscended:
+		case EChronicleKind::GodFell:
+		case EChronicleKind::BarrierLifted:
+		case EChronicleKind::QuasiGodRose:
+		case EChronicleKind::QuasiGodAscended:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	void EventsForPerson(const FXWWorld& World, FPersonHandle Me, const FPerson& P, TArray<FWorldEvent>& Out)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P.Civilization);
+		for (const FWorldEvent& E : World.RecentEvents)
+		{
+			const bool bMine = E.Person == Me || E.Other == Me;
+			const bool bSeen = IsLocalAct(E.Kind) && Knowledge && World.GetGrid().IsValidIndex(E.Tile) && Knowledge->IsVisible(E.Tile);
+			if (bMine || bSeen || IsWorldWide(E)) { Out.Add(E); }
+		}
+	}
+
+	void EventsForCity(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, TArray<FWorldEvent>& Out)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(City.Civilization);
+		for (const FWorldEvent& E : World.RecentEvents)
+		{
+			const bool bMine = E.City == CityHandle || E.OtherCity == CityHandle;
+			const bool bNear = IsLocalAct(E.Kind) && Knowledge && World.GetGrid().IsValidIndex(E.Tile) && Knowledge->IsVisible(E.Tile)
+				&& World.GetGrid().GetDistance(City.CenterTile, E.Tile) <= World.AIParams.CityObsRadius;
+			if (bMine || bNear || IsWorldWide(E)) { Out.Add(E); }
+		}
+	}
+
+	void EventsForCiv(const FXWWorld& World, FCivilizationHandle Me, const TArray<FCivilizationHandle>& Known, TArray<FWorldEvent>& Out)
+	{
+		auto KnownAtSurface = [&World, &Known, Me](FCivilizationHandle C)
+		{
+			return C.IsSet() && Known.Contains(C) && XWDiplomacy::GetIntelLevel(World, Me, C) >= EIntelLayer::Surface;
+		};
+		for (const FWorldEvent& E : World.RecentEvents)
+		{
+			bool bShow = false;
+			switch (E.Kind)
+			{
+			case EWorldEventKind::ResearchDone:
+			case EWorldEventKind::DealOffered:
+			case EWorldEventKind::DealAccepted:
+			case EWorldEventKind::DealBroken:
+			case EWorldEventKind::AgreementExpired:
+			case EWorldEventKind::DelegationArrived:
+				bShow = E.Civ == Me || E.OtherCiv == Me;
+				break;
+			case EWorldEventKind::Built:
+			case EWorldEventKind::UnrestStarted:
+			case EWorldEventKind::UnrestEnded:
+			{
+				const FCity* City = World.GetCities().Find(E.City);
+				bShow = City && City->Civilization == Me;
+				break;
+			}
+			case EWorldEventKind::CityFounded:
+				bShow = E.Civ == Me || KnownAtSurface(E.Civ);
+				break;
+			case EWorldEventKind::Chronicle:
+				bShow = E.Civ == Me || E.OtherCiv == Me || IsWorldWide(E) || KnownAtSurface(E.Civ) || KnownAtSurface(E.OtherCiv);
+				break;
+			default:
+				break;
+			}
+			if (bShow) { Out.Add(E); }
+		}
+	}
+
 	/** 文明 Me 认识的别国（注册表序）：见过它的城中心或人，或已有交战 / 代表团 / 商路 / 协议 / 提议（用户 2026-10-04 定乙） */
 	void GetKnownCivs(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
 	{
@@ -1210,6 +1312,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 	}
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P->Civilization);
 	const FCivilization* MyCiv = World.GetEntities().FindCivilization(P->Civilization);
+	EventsForPerson(World, Handle, *P, Out.Events);
 	if (Center == INDEX_NONE || !Knowledge || !MyCiv)   // 没文明的人没有认知地图：只知道自己
 	{
 		FActionLister(World, Handle, *P, Out).Run();
@@ -1287,6 +1390,26 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 		for (int32 T : City->OwnedTiles) { Area.AddUnique(T); }
 		Area.Sort();   // 按格序，确定
 		ObserveArea(World, *Viewer, FPersonHandle(), Area, Out.Tiles, Out.People, Out.Cities);
+	}
+	// 最近发生的事；王这回合下了什么（指令日志里这回合王下的文明指令，和替这座城代下的城指令）
+	EventsForCity(World, CityHandle, *City, Out.Events);
+	const FPersonHandle King = City->Civilization.IsSet() ? XWDiplomacy::GetKing(World, City->Civilization) : FPersonHandle();
+	if (King.IsSet())
+	{
+		const FString CityText = FString::Printf(TEXT("%d.%d"), CityHandle.Index, CityHandle.Generation);
+		for (const FCommandLogEntry& Entry : World.CommandLog)
+		{
+			if (Entry.Turn != World.GetCurrentTurn() || Entry.Issuer != King) { continue; }
+			bool bTake = Entry.Role == ECommandRole::Civilization;
+			if (!bTake && Entry.Role == ECommandRole::City)
+			{
+				TSharedPtr<FJsonObject> Parsed;
+				FString Target;
+				bTake = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Entry.Command), Parsed) && Parsed.IsValid()
+					&& Parsed->TryGetStringField(TEXT("City"), Target) && Target == CityText;
+			}
+			if (bTake) { Out.KingOrders.Add(Entry); }
+		}
 	}
 	if (Out.Issuer.IsSet()) { FCityActionLister(World, *City, Out).Run(); }
 	return Out;
@@ -1415,6 +1538,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		if (Mine && World.GetCurrentTurn() - Mine->Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersFromMe.Add({ Other, *Mine }); }
 	}
 
+	EventsForCiv(World, CivHandle, Known, Out.Events);
 	if (Out.Issuer.IsSet()) { FCivActionLister(World, *Civ, Out).Run(); }
 	return Out;
 }
@@ -1615,6 +1739,28 @@ namespace
 	}
 
 	FString NameAndId(const FString& Name, FName Id) { return FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString()); }
+
+	/** 最近发生的事：结构化参数原样给，种类写中文名 */
+	TArray<TSharedPtr<FJsonValue>> EventsJson(const FXWWorld& World, const TArray<FWorldEvent>& Events)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (const FWorldEvent& E : Events)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetNumberField(TEXT("turn"), E.Turn);
+			O->SetStringField(TEXT("kind"), E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindName(E.Kind)));
+			if (!E.SubjectName.IsEmpty()) { O->SetStringField(TEXT("subject"), E.SubjectName); }
+			if (!E.OtherName.IsEmpty()) { O->SetStringField(TEXT("other"), E.OtherName); }
+			if (E.City.IsSet()) { O->SetStringField(TEXT("city"), CityName(World, E.City)); }
+			if (E.OtherCity.IsSet()) { O->SetStringField(TEXT("otherCity"), CityName(World, E.OtherCity)); }
+			if (World.GetGrid().IsValidIndex(E.Tile)) { O->SetField(TEXT("tile"), TileValue(World, E.Tile)); }
+			if (!E.Id.IsNone()) { O->SetStringField(TEXT("id"), E.Id.ToString()); }
+			if (E.Amount != 0.0f) { O->SetNumberField(TEXT("amount"), Round1(E.Amount)); }
+			if (E.Count != 0) { O->SetNumberField(TEXT("count"), E.Count); }
+			A.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return A;
+	}
 }
 
 FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPretty)
@@ -1680,6 +1826,7 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 	Root->SetArrayField(TEXT("cities"), CitiesJson(World, Obs.Cities));
 	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, nullptr));
 	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
+	Root->SetArrayField(TEXT("events"), EventsJson(World, Obs.Events));
 
 	// 组合的部件：决策方挑好再下令
 	if (Obs.Promote.bListed)
@@ -1842,6 +1989,19 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	Root->SetArrayField(TEXT("cities"), CitiesJson(World, Obs.Cities));
 	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, &Obs.ActionCosts));
 	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
+	Root->SetArrayField(TEXT("events"), EventsJson(World, Obs.Events));
+	TArray<TSharedPtr<FJsonValue>> KingOrders;
+	for (const FCommandLogEntry& Entry : Obs.KingOrders)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("verb"), GetCommandVerbName(Entry.Verb));
+		O->SetBoolField(TEXT("ok"), Entry.Result.bOk);
+		if (!Entry.Result.bOk) { O->SetStringField(TEXT("code"), Entry.Result.Code); O->SetStringField(TEXT("why"), Entry.Result.Text); }
+		TSharedPtr<FJsonObject> Parsed;
+		if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Entry.Command), Parsed) && Parsed.IsValid()) { O->SetObjectField(TEXT("command"), Parsed); }
+		KingOrders.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("kingOrders"), KingOrders);
 
 	// 组合的部件：决策方挑好再下令
 	TArray<TSharedPtr<FJsonValue>> Sites;
@@ -2180,6 +2340,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 
 	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, nullptr));
 	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
+	Root->SetArrayField(TEXT("events"), EventsJson(World, Obs.Events));
 
 	// 组合的部件
 	TArray<TSharedPtr<FJsonValue>> PolicyParts;

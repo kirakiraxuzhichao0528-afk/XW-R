@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Diplomacy.h"
+#include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -126,6 +127,17 @@ namespace XWDiplomacy
 
 namespace
 {
+	/** 最近发生的事（AI b5）：交易 / 协议 / 代表团这一类，主角是文明 */
+	void NoteDeal(FXWWorld& World, EWorldEventKind Kind, FCivilizationHandle Civ, FCivilizationHandle Other, uint8 DealKind)
+	{
+		FWorldEvent E;
+		E.Kind = Kind;
+		E.Civ = Civ;
+		E.OtherCiv = Other;
+		E.Count = DealKind;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+
 	/** 不看文明关系的那部分敌我（怪物、失控者、无文明的人）；返回 true 表示已经有结论 */
 	bool ResolveWithoutRelations(const FPerson& A, const FPerson& B, bool& bOutHostile)
 	{
@@ -412,6 +424,7 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		Civ->Treasury.Add(EYieldType::Gold, -P.DelegationGold);
 		Other->Treasury.Add(EYieldType::Gold, P.DelegationGold);
 		Civ->DelegationsSent.Add(Target);
+		NoteDeal(World, EWorldEventKind::DelegationArrived, By, Target, 0);
 		break;
 	}
 
@@ -546,10 +559,15 @@ void TickDiplomacy(FXWWorld& World)
 				else
 				{
 					AddMemory(World, Ag.Receiver, H, EOpinionSource::BrokeDeal, P.OpinionBrokeDeal);   // 付不起：违约
+					NoteDeal(World, EWorldEventKind::DealBroken, H, Ag.Receiver, Ag.Kind);
 					bDrop = true;
 				}
 			}
-			if (Next >= Ag.UntilTurn) { bDrop = true; }
+			if (Next >= Ag.UntilTurn)
+			{
+				if (!bDrop) { NoteDeal(World, EWorldEventKind::AgreementExpired, H, Ag.Receiver, Ag.Kind); }
+				bDrop = true;
+			}
 			if (bDrop) { Civ->Agreements.RemoveAt(I); } else { ++I; }
 		}
 	}
@@ -575,6 +593,14 @@ void TickDiplomacy(FXWWorld& World)
 				if (bMoved) { break; }
 			}
 			UE_LOG(LogTemp, Log, TEXT("[XW] 边界：「%s」站在不让进的领土里，%s"), *Person->Name, bMoved ? TEXT("传送到境外") : TEXT("10 格内找不到境外空格，留在原地"));
+			if (bMoved)
+			{
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::Deported;
+				E.Person = PersonHandle;
+				E.Tile = From;
+				XWEvents::Note(World, MoveTemp(E));
+			}
 		}
 	}
 
@@ -977,6 +1003,14 @@ EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	Offer.Turn = World.GetCurrentTurn();
 	Offer.bDemand = bDemand;
 	Civ->DealOffers.Add(Target, MoveTemp(Offer));
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::DealOffered;
+		E.Civ = By;
+		E.OtherCiv = Target;
+		E.Count = bDemand ? 1 : 0;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	if (bDemand) { AddMemory(World, Target, By, EOpinionSource::DemandedFromUs, World.DiplomacyParams.OpinionDemanded); }
 	return EDealResult::Ok;
 }
@@ -1018,6 +1052,13 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 		AddMemory(World, Proposer, By, EOpinionSource::TradedWithUs, World.DiplomacyParams.OpinionTraded);
 		AddMemory(World, By, Proposer, EOpinionSource::TradedWithUs, World.DiplomacyParams.OpinionTraded);
 	}
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::DealAccepted;
+		E.Civ = Proposer;
+		E.OtherCiv = By;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] 交易成交：「%s」→「%s」%d 项，「%s」→「%s」%d 项%s"),
 		*From->Name, *Entities.FindCivilization(By)->Name, Offer.Gives.Num(), *Entities.FindCivilization(By)->Name, *From->Name, Offer.Wants.Num(), Offer.bDemand ? TEXT("（索要）") : TEXT(""));
 	return EDealResult::Ok;
@@ -1034,7 +1075,8 @@ void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizatio
 	if (Index == INDEX_NONE) { return; }
 	Civ->Agreements.RemoveAt(Index);
 	AddMemory(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」违约：承诺期间对对方的城传教"), *Civ->Name);
+	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」违约：承诺期间对对方的城传教"), *World.GetEntities().FindCivilization(Preacher)->Name);
 }
 
 } // namespace XWDiplomacy

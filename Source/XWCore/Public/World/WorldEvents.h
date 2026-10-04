@@ -1,0 +1,96 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * 最近发生的事（AI 第 b5 步，2026-10-04，规格 `14-AI与指令`「事件」）。
+ *
+ * 给观察层「上回合以来发生的事」用：各系统在已经算出结果的地方记一条，只记录、不改行为。
+ * 存结构化参数，不存拼好的句子（同编年史）；名字当场快照，句柄失效了也显示得出来。
+ * 只在内存里留最近 `EventKeepTurns` 回合，不进存档（同指令日志；用户 2026-10-04 定甲）。
+ */
+enum class EWorldEventKind : uint8
+{
+	// --- 个人 ---
+	Attacked = 0,        // Person 挨打：Other 打的人，Amount 掉的神性（同一回合同一对人合并，Count = 几下）
+	Downed,              // Person 倒下：Other 打倒他的人
+	Rescued,             // Person 被 Other 救回 City
+	Executed,            // Person 被 Other 处决
+	EnteredBattle,       // Person 进入交战
+	LeftBattle,          // Person 离开交战
+	Promoted,            // Person 在 City 晋升，Count = 新序列（ESequenceRank）
+	PreachDone,          // Person 对 City 传教完成，Count = 转过来几人
+	PreachInterrupted,   // Person 对 City 的传教被打断
+	ExploreDone,         // Person 在 Tile 探查完：Count 1 开出东西（OtherName）/ 0 什么都没拿到
+	TrialDone,           // Person（领队）闯神迹 Id：Count 0 没过 / 1 过了一关 / 2 通关
+	Deported,            // Person 从 Tile 被送出境
+	PickedUp,            // Person 捡到 OtherName，送回 City
+
+	// --- 城 ---
+	Built,               // City 建成 Id（区域 / 建筑 / 构筑神迹 / 修复）
+	ProjectDelivered,    // City 的项目 Id 交出了东西
+	PopulationChanged,   // City 人口变化 Count（正负）
+	BorderGrew,          // City 扩边
+	CityAttacked,        // City 的守军 Person 挨打：Other 打的人，Amount（同一回合同一对人合并）
+	ImprovementPillaged, // Tile 的改良 Id 被 Other 破坏；City = 那一格的城
+	UnrestStarted,       // City 进入信仰动荡（God）
+	UnrestEnded,         // City 信仰动荡结束
+	TradeRouteOpened,    // City 开往 OtherCity 的商路建立（Person 商人）
+	TradeRouteEnded,     // City 开往 OtherCity 的商路结束
+	RogueSpawned,        // City 冒出失控者 Person
+	CityFounded,         // Civ 建了 City（Person 建城的人；编年史的「建城」没人写，这里另记）
+
+	// --- 文明 ---
+	ResearchDone,        // Civ 研究完成 Id
+	DealOffered,         // Civ 向 OtherCiv 提交易（Count 1 = 索要）
+	DealAccepted,        // Civ（提议方）与 OtherCiv 的交易成交
+	DealBroken,          // Civ 对 OtherCiv 违约（Count = EDealItemKind）
+	AgreementExpired,    // Civ 给 OtherCiv 的协议到期（Count = EDealItemKind）
+	DelegationArrived,   // Civ 的代表团到了 OtherCiv
+	Chronicle,           // 编年史的大事转一份（ChronicleKind = EChronicleKind）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetWorldEventKindName(EWorldEventKind Kind);
+
+struct FWorldEvent
+{
+	int32 Turn = 0;
+	EWorldEventKind Kind = EWorldEventKind::Attacked;
+	/** Kind = Chronicle 时：EChronicleKind */
+	uint8 ChronicleKind = 0;
+
+	FCivilizationHandle Civ;
+	FCivilizationHandle OtherCiv;
+	FPersonHandle Person;
+	FPersonHandle Other;
+	FCityHandle City;
+	FCityHandle OtherCity;
+	FGodHandle God;
+	int32 Tile = INDEX_NONE;
+	FName Id;
+
+	/** 当场快照的名字：主角（人 / 城 / 文明）、对方（人 / 文明） */
+	FString SubjectName;
+	FString OtherName;
+	float Amount = 0.0f;
+	int32 Count = 0;
+};
+
+namespace XWEvents
+{
+	/**
+	 * 记一条。回合、名字、格子没填的这里补（格子：人在地图上取他的格，否则取城中心）；
+	 * 挨打 / 城防挨打同一回合同一对人合并成一条。
+	 */
+	XWCORE_API void Note(FXWWorld& World, FWorldEvent&& Event);
+
+	/** 回合开始：只留最近 KeepTurns 回合（含这一回合） */
+	XWCORE_API void Prune(FXWWorld& World, int32 KeepTurns);
+}

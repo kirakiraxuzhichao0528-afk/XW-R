@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/LandmarkTrials.h"
+#include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -235,6 +236,16 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 		Civ ? *Civ->Name : TEXT("?"), Def ? *Def->DisplayName : TEXT("?"), Out.Tier, Out.Stage + 1, Out.StageCount,
 		GetAttributeName(Out.Attribute), Out.Chance * 100.0f, Team.Num(),
 		Out.bPassed ? (Out.bCleared ? TEXT("通关，奖励：") : TEXT("过了")) : TEXT("没过"), *Text);
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::TrialDone;
+		E.Person = Team[0];
+		E.Civ = CivHandle;
+		E.Id = LandmarkId;
+		E.Tile = Tile;
+		E.Count = Out.bCleared ? 2 : Out.bPassed ? 1 : 0;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	return Out;
 }
 

@@ -12,6 +12,7 @@
 #include "World/ProductionItem.h"
 #include "World/ProjectTypes.h"
 #include "World/TileTypes.h"
+#include "World/WorldEvents.h"
 #include "World/YieldTypes.h"
 
 class FXWWorld;
@@ -26,6 +27,7 @@ class FXWWorld;
  *     晋升、装术式、闯关的组合只给部件，决策方挑好再下令（下令时还会再查）。
  * b3：城主的局面与能做的事（排区域、排构筑神迹、打造只给部件）。
  * b4：王的局面与能做的事（插政令、提交易只给部件；别国只列认识的，按情报层裁剪）。
+ * b5：三种局面都带「最近发生的事」（按身份过滤），城主局面带「王这回合下了什么」。
  */
 
 /** 观察层的范围参数（`Params.csv` 的 AI 段） */
@@ -37,6 +39,8 @@ struct FAIParams
 	int32 MaxMoveCandidates = 40;
 	/** 城主看城中心周围几格（领土最多 5 环，再往外看 1 圈；威胁也按这个范围） */
 	int32 CityObsRadius = 6;
+	/** 最近发生的事留几回合（含这一回合） */
+	int32 EventKeepTurns = 2;
 };
 
 /** 自己 */
@@ -173,6 +177,9 @@ struct FPersonObservation
 	FPromoteParts Promote;
 	TArray<FSlotSkillParts> SlotSkills;
 	TArray<FTrialParts> Trials;
+
+	/** 最近发生的事：跟自己有关的、现在正看着的格上发生的打斗与破坏、全世界都知道的大事 */
+	TArray<FWorldEvent> Events;
 };
 
 /** 城里的一个市民（本文明的人，全给） */
@@ -263,6 +270,11 @@ struct FCityObservation
 	TArray<FPlacementParts> DistrictSites;
 	TArray<FPlacementParts> WonderSites;
 	FCraftParts Craft;
+
+	/** 最近发生的事：本城的、城中心 CityObsRadius 格内看得见的打斗与破坏、全世界都知道的大事 */
+	TArray<FWorldEvent> Events;
+	/** 王这回合下了什么：本文明的王这回合下的文明指令，和替这座城代下的城指令（成没成都给；用户 2026-10-04 定乙） */
+	TArray<FCommandLogEntry> KingOrders;
 };
 
 /** 王看的一座本国城的摘要（细节看城主局面） */
@@ -374,6 +386,9 @@ struct FCivObservation
 	TArray<FObservedUnavailable> Unavailable;
 	TArray<FPolicySlotParts> PolicyParts;
 	TArray<FDealParts> DealParts;
+
+	/** 最近发生的事：本文明的文明级事件与各城的大事（建成、动荡），认识的国家之间的宣战 / 议和 / 易主（情报 L2 起），全世界都知道的大事 */
+	TArray<FWorldEvent> Events;
 };
 
 namespace XWObserve

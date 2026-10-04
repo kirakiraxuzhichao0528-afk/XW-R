@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Chronicle.h"
+#include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -91,6 +92,21 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry)
 		}
 	}
 
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）：大事转一份
+		E.Kind = EWorldEventKind::Chronicle;
+		E.ChronicleKind = (uint8)Entry.Kind;
+		E.Civ = Entry.Civ;
+		E.OtherCiv = Entry.OtherCiv;
+		E.Person = Entry.Person;
+		E.City = Entry.City;
+		E.God = Entry.God;
+		E.SubjectName = Entry.SubjectName;
+		E.OtherName = Entry.OtherName;
+		E.Amount = Entry.Amount;
+		E.Count = Entry.Count;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	World.GetChronicle().Record(MoveTemp(Entry));
 }
 

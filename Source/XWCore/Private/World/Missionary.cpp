@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 
 #include "Entity/CityRegistry.h"
@@ -124,6 +125,14 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || !Person->PreachCity.IsSet() || Person->bPreachPaused) { return false; }
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::PreachInterrupted;
+		E.Person = Handle;
+		E.City = Person->PreachCity;
+		XWEvents::Note(World, MoveTemp(E));
+		Person = World.GetEntities().FindPerson(Handle);
+	}
 	if (XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f)
 	{
 		// 信条 · 注视（ER-6-11f b3）：进度暂停，不清零
@@ -170,6 +179,14 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 		++Converted;
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」对「%s」传教完成（布道 %.1f）：转过来 %d 人"), *Preacher->Name, *City->Name, Preach, Converted);
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::PreachDone;
+		E.Person = Handle;
+		E.City = CityHandle;
+		E.Count = Converted;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	return Converted;
 }
 
@@ -342,6 +359,16 @@ namespace
 		return G && World.GetEntities().FindCivilization(G->PrimaryBeliever) ? G->PrimaryBeliever : FCivilizationHandle();
 	}
 
+	/** 最近发生的事（AI b5）：动荡开始 / 结束 */
+	void NoteUnrest(FXWWorld& World, FCityHandle City, EWorldEventKind Kind, FGodHandle God)
+	{
+		FWorldEvent E;
+		E.Kind = Kind;
+		E.City = City;
+		E.God = God;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+
 	void EndUnrest(FCity& City)
 	{
 		City.UnrestGod = FGodHandle();
@@ -368,12 +395,14 @@ void TickUnrest(FXWWorld& World)
 			City->UnrestGod = Majority;
 			City->UnrestTurn = Turn;
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变了，进入信仰动荡（%d 回合内可下令杀光或迁徙）"), *City->Name, World.FaithParams.UnrestTurns);
+			NoteUnrest(World, H, EWorldEventKind::UnrestStarted, Majority);
 			continue;
 		}
 		if (!bForeign)
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变回来了，信仰动荡结束"), *City->Name);
 			EndUnrest(*City);
+			NoteUnrest(World, H, EWorldEventKind::UnrestEnded, FGodHandle());
 			continue;
 		}
 		if (Majority != City->UnrestGod)
@@ -404,7 +433,7 @@ EUnrestOrderResult Purge(FXWWorld& World, FCityHandle CityHandle)
 		if (P && P->BelievedGod == God) { Victims.Add(H); }
 	}
 	for (FPersonHandle H : Victims) { World.KillPerson(H); }
-	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); }
+	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」杀光了信新神的 %d 人，城不易主"), *Name, Victims.Num());
 	return EUnrestOrderResult::Ok;
 }
@@ -466,7 +495,7 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 		if (bOk) { ++Left; } else { World.KillPerson(H); ++Lost; }
 	}
 
-	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); }
+	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
 	const FCivilizationHandle NewOwner = CivOfGod(World, God);
 	const bool bTaken = NewOwner.IsSet() && XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」迁徙：%d 位非凡者去了别的城、%d 位出城成了无文明的人、%d 位找不到地方；城%s"),
