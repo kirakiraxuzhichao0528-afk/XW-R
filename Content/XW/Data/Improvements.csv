@@ -1,11 +1,11 @@
 ﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里「无」= 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；TechBonuses 每项写成「节点Id = 食物 1」
-Id,Name,BuildTurns,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass
-Farm,农场,4,食物 1,0.5,草原 | 平原,无 | 泛滥平原 | 火山土,平地,泛滥平原,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,
-Mine,矿山,5,生产力 1,,,无 | 火山土,丘陵,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,
-Quarry,采石场,5,生产力 1,,,,,,是,Stone | Lux.Gypsum | Lux.Marble,,,,,,
-Pasture,牧场,4,生产力 1,0.5,,,,,是,Cattle | Sheep | Horses,,,,,,
-Camp,营地,4,金币 2,0.5,,,,,是,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,
-Plantation,种植园,4,金币 2,0.5,,,,,是,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,
-LumberMill,伐木场,4,生产力 1,,,森林,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,
-FishingBoats,渔船,4,食物 1,0.5,海岸 | 湖泊,,,,是,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,
-OilWell,油井,5,生产力 2,,,,,,是,Oil,,,,,,
+Id,Name,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass
+Farm,农场,食物 1,0.5,草原 | 平原,无 | 泛滥平原 | 火山土,平地,泛滥平原,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,
+Mine,矿山,生产力 1,,,无 | 火山土,丘陵,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,
+Quarry,采石场,生产力 1,,,,,,是,Stone | Lux.Gypsum | Lux.Marble,,,,,,
+Pasture,牧场,生产力 1,0.5,,,,,是,Cattle | Sheep | Horses,,,,,,
+Camp,营地,金币 2,0.5,,,,,是,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,
+Plantation,种植园,金币 2,0.5,,,,,是,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,
+LumberMill,伐木场,生产力 1,,,森林,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,
+FishingBoats,渔船,食物 1,0.5,海岸 | 湖泊,,,,是,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,
+OilWell,油井,生产力 2,,,,,,是,Oil,,,,,,

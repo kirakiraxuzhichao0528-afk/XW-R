@@ -75,41 +75,17 @@ XWCORE_API const TCHAR* GetRepairResultName(ERepairResult Result);
 struct FProductionItem;
 
 
-/** 一块地上正在进行的改良工程 */
-struct FImprovementWork
-{
-	/** 在建哪一种 */
-	FName ImprovementId;
-
-	/** 已经投了几回合 */
-	int32 TurnsInvested = 0;
-
-	/** 一共要几回合 */
-	int32 TurnsRequired = 0;
-
-	bool IsComplete() const { return TurnsInvested >= TurnsRequired; }
-
-	friend FArchive& operator<<(FArchive& Ar, FImprovementWork& Work)
-	{
-		Ar << Work.ImprovementId;
-		Ar << Work.TurnsInvested;
-		Ar << Work.TurnsRequired;
-		return Ar;
-	}
-};
-
 
 namespace XWImprove
 {
+	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它；AI 第 d2 步抽出来） */
+	XWCORE_API EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex, FName ImprovementId);
+
 	/** 能不能在这个人脚下开工 —— ⭐ 失败时说得出**具体**哪一条不满足 */
 	XWCORE_API EImproveResult CanStart(FPersonHandle Person, FName ImprovementId,
 		const FXWWorld& World);
 
-	/**
-	 * ⭐ 开工。进度记在**地块**上，不记在人身上。
-	 *
-	 * ⚠️ 已经在建同一种时不会重置进度 —— 换个人接着建是成立的。
-	 */
+	/** 建改良：瞬间建好（2026-10-04 用户定），建完这个人这回合的移动力用完 */
 	XWCORE_API EImproveResult Start(FPersonHandle Person, FName ImprovementId,
 		FXWWorld& World);
 
@@ -122,13 +98,7 @@ namespace XWImprove
 	XWCORE_API FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
 		const FCivilizationProgress* Viewer = nullptr);
 
-	/**
-	 * ⭐⭐ 每回合推进所有在建的改良工程。
-	 *
-	 * ⚠️ **只有还有人站在那块地上**才推进 —— 人走了就停。
-	 * @return 这一回合建成了几处
-	 */
-	XWCORE_API int32 TickImprovements(FXWWorld& World);
+	
 
 	/**
 	 * 把修复一块已破坏的改良排进城的生产队列（ER-6-11d d4-c2）：只能修本城领地里的，同一格不能重复排；

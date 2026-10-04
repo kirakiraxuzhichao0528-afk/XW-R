@@ -20,7 +20,7 @@ struct FCityObservation;
  * d 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
  */
 
-/** 外派的人身上挂的工作（AI 第 d 步；不进存档，读档后重新派） */
+/** 外派的人身上挂的工作（AI 第 d 步；进存档——工作决定下一步做什么，读档后接着跑要一样） */
 enum class EPersonJobKind : uint8
 {
 	Improve = 0,   // 建改良
@@ -43,6 +43,15 @@ struct FPersonJob
 	FCityHandle TargetCity;
 	FName Id;
 	int32 SinceTurn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FPersonJob& Job)
+	{
+		uint8 Kind = (uint8)Job.Kind;
+		Ar << Kind;
+		Job.Kind = (EPersonJobKind)Kind;
+		Ar << Job.Home << Job.TargetTile << Job.TargetCity << Job.Id << Job.SinceTurn;
+		return Ar;
+	}
 };
 
 /** 一个文明的规则兜底统计（不进存档；长跑末尾打印） */
@@ -54,6 +63,8 @@ struct FRuleStats
 	int32 Dispatched = 0;
 	int32 Returned = 0;
 	int32 Retreated = 0;
+	/** 工作为什么结束：原因 → 次数 */
+	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
 	TArray<int32> ByVerb;
 };

@@ -92,7 +92,7 @@
 			"id": "Card.Ilkum",
 			"name": "徭役",
 			"slot": "城令",
-			"effect": "本城领土上的改良每回合进度 +30%（按该城城主智力）",
+			"effect": "本城领土上的改良每回合进度 +30%（按该城城主智力）。⚠️ 2026-10-04 起改良瞬间建好，这个效果没有作用，待重新定（H-158）",
 			"effects": [
 				{
 					"type": "改良加速百分比",
@@ -100,7 +100,7 @@
 					"scaleBy": "智力"
 				}
 			],
-			"awaitingSystem": false,
+			"awaitingSystem": true,
 			"baseWeight": 1
 		},
 		{

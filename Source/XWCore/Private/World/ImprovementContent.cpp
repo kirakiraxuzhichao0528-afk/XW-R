@@ -24,7 +24,7 @@ namespace
 	/** 读 `Improvements.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadImprovements(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("BuildTurns"), TEXT("Yields"), TEXT("Housing"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
 			TEXT("DefenseBonus"), TEXT("MountainPass") };
@@ -42,7 +42,6 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
-			XWData::ParseInt(T, Row, C(TEXT("BuildTurns")), D.BuildTurns, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.AllowedTerrains, OutErrors);

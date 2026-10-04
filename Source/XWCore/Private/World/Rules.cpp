@@ -13,9 +13,12 @@
 #include "Entity/DistrictRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Movement/HexPathfinder.h"
+#include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
 #include "World/BattleZones.h"
+#include "World/ImprovementTypes.h"
+#include "World/Improving.h"
 #include "World/Combat.h"
 #include "World/DistrictAdjacency.h"
 #include "World/ProductionQueue.h"
@@ -432,7 +435,7 @@ namespace
 	 * 按本人移动规则、不穿城、不进不让进的领土、控制区同 `PlanPath`；
 	 * 然后在这回合的「移动」候选里挑路上最远的那一格。走不了返回 false
 	 */
-	bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, int32 Goal, const FString& Why, TArray<FXWCommand>& Out)
+	bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, int32 Goal, const FString& Why, TArray<FXWCommand>& Out, FString* OutFail = nullptr)
 	{
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P.Civilization);
 		if (!Knowledge || !World.GetGrid().IsValidIndex(Goal)) { return false; }
@@ -441,11 +444,12 @@ namespace
 		Request.StartTile = P.TileIndex;
 		Request.GoalTile = Goal;
 		Request.CostParams = World.GetMovementParamsFor(Handle);
-		Request.IsBlocked.BindLambda([&World, Knowledge, Handle, Goal](int32 Tile)
+		Request.IsBlocked.BindLambda([&World, Knowledge, Handle, Goal, Start = P.TileIndex](int32 Tile)
 		{
 			if (Tile != Goal && World.IsCityCenter(Tile)) { return true; }
 			if (!Knowledge->IsExplored(Tile)) { return true; }
-			return !XWDiplomacy::MayEnterTerritory(World, Handle, Tile);
+			if (!XWDiplomacy::MayEnterTerritory(World, Handle, Tile)) { return true; }
+			return Tile != Start && !(Tile == Goal && World.IsCityCenter(Tile)) && !World.CanStandAt(Handle, Tile);   // 现在站不进去的格（被占）绕开；目标是城中心时是去进城，不看
 		});
 		if (XWCombat::IsNonCombatant(World, Handle)) { Request.IsInEnemyZoC.BindLambda([](int32) { return false; }); }
 		else
@@ -457,12 +461,13 @@ namespace
 			});
 		}
 		const FPathResult Path = Pathfinder.FindPath(Request);
-		if (!Path.bSuccess) { return false; }
+		if (!Path.bSuccess) { if (OutFail) { *OutFail = TEXT("找不到路"); } return false; }
 		for (int32 I = Path.Tiles.Num() - 1; I > 0; --I)
 		{
 			const FXWCommand* Move = Obs.Actions.FindByPredicate([Tile = Path.Tiles[I]](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == Tile; });
 			if (Move) { Order(Out, *Move, Why); return true; }
 		}
+		if (OutFail) { *OutFail = Path.Tiles.Num() > 1 && !Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Move; }) ? TEXT("这回合一格都走不了") : TEXT("路上的格这回合进不去"); }
 		return false;
 	}
 
@@ -487,7 +492,9 @@ namespace
 		if (Nearest) { MoveToward(World, Handle, P, Obs, Nearest->CenterTile, FString::Printf(TEXT("%s，回「%s」"), *Why, *Nearest->Name), Out); }
 	}
 
-	/** 一个地图上的人这回合做什么（d1：还没有任何工作，统统回城） */
+	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+
+	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
@@ -507,10 +514,271 @@ namespace
 		}
 		if (Job)
 		{
-			// d2 起按工作种类行动；现在还没有任何一种，放下
-			World.PersonJobs.Remove(Handle);
+			const EPersonJobKind Job_KindCopy = Job->Kind;
+			bool bHandled = false;
+			FString WhyEnd = TEXT("这种工作还没做");
+			switch (Job->Kind)
+			{
+			case EPersonJobKind::Improve: bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			default: break;   // 其余工作 d3 起逐种加
+			}
+			if (bHandled) { return; }
+			World.PersonJobs.Remove(Handle);   // 做完或做不了：放下工作回城
+			++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("%s：%s"), GetPersonJobKindName(Job_KindCopy), *WhyEnd));
+			ReturnHome(World, Handle, P, Obs, WhyEnd, Out);
+			return;
 		}
 		ReturnHome(World, Handle, P, Obs, TEXT("没有工作"), Out);
+	}
+
+	/** 普通人下一条令：来源记「规则」，记统计；返回成没成 */
+	bool IssueOne(FXWWorld& World, FRuleStats& Stats, FXWCommand Order)
+	{
+		Order.Source = ECommandSource::Rule;
+		const FCommandResult R = XWCommand::Issue(World, Order);
+		++Stats.Issued;
+		if (R.bOk) { ++Stats.Succeeded; }
+		if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
+		if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++Stats.Returned; }
+		return R.bOk;
+	}
+
+	/** 别人的工作已经占了哪些目标格（同一格不派两个人） */
+	TSet<int32> TakenTargets(const FXWWorld& World, FPersonHandle Except)
+	{
+		TSet<int32> Taken;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			if (J.Key != Except && J.Value.TargetTile != INDEX_NONE) { Taken.Add(J.Value.TargetTile); }
+		}
+		return Taken;
+	}
+
+	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To);
+
+	/** 派一个人出城做这份工作：出城那一格挑离目标最近的；成了就记上工作 */
+	bool SendOut(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who, const FPersonJob& Job, const FString& Why)
+	{
+		const FPersonObservation Obs = XWObserve::ObservePerson(World, Who);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		const FCivilizationKnowledge* Knowledge = P ? World.GetKnowledge(P->Civilization) : nullptr;
+		const FMovementCostParams Walk = World.GetMovementParamsFor(Who);
+		const FXWCommand* Best = nullptr;
+		int32 BestDist = MAX_int32;
+		for (const FXWCommand& C : Obs.Actions)   // 出城那一格：从那里走得到目标的里面，挑离目标最近的
+		{
+			if (C.Verb != ECommandVerb::LeaveCity || !World.GetGrid().IsValidIndex(C.Tile)) { continue; }
+			const int32 D = World.GetGrid().GetDistance(C.Tile, Job.TargetTile);
+			if (D >= BestDist) { continue; }
+			if (C.Tile != Job.TargetTile && (!Knowledge || !PathExists(World, *Knowledge, Walk, C.Tile, Job.TargetTile))) { continue; }
+			Best = &C;
+			BestDist = D;
+		}
+		if (!Best) { return false; }
+		FXWCommand C = *Best;
+		C.Reason = Why;
+		if (!IssueOne(World, Stats, C)) { return false; }
+		World.PersonJobs.Add(Who, Job);
+		++Stats.Dispatched;
+		return true;
+	}
+
+	// ---- 建改良（d2） ----
+
+	struct FImproveTarget
+	{
+		int32 Tile = INDEX_NONE;
+		FName Id;
+		float Score = -1.0f;
+		float Gain = 0.0f;
+		bool bWorked = false;
+	};
+
+	/** 从 From 走不走得到 To：只走见过的格、不穿城（口径同 MoveToward，控制区不算） */
+	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To)
+	{
+		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
+		FPathRequest Request;
+		Request.StartTile = From;
+		Request.GoalTile = To;
+		Request.CostParams = Params;
+		Request.IsBlocked.BindLambda([&World, &Knowledge, To](int32 Tile)
+		{
+			return (Tile != To && World.IsCityCenter(Tile)) || !Knowledge.IsExplored(Tile);
+		});
+		return Pathfinder.FindPath(Request).bSuccess;
+	}
+
+	/** 本文明的人一般怎么走：世界通用参数 + 解没解开近海涉水 */
+	FMovementCostParams CivWalkParams(const FXWWorld& World, const FCivilization& Civ)
+	{
+		FMovementCostParams Walk = World.MovementParams;
+		Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ.Progress, World.GetTrees());
+		return Walk;
+	}
+
+	/** 这个文明现在看得见的敌对的人站在哪些格（怪物、失控者、交战国的人；站着的） */
+	TArray<int32> VisibleThreatTiles(const FXWWorld& World, FCivilizationHandle CivHandle)
+	{
+		TArray<int32> Out;
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Knowledge) { return Out; }
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
+		{
+			if (!O.IsOnMap() || !O.IsStanding() || !Knowledge->IsVisible(O.TileIndex)) { return; }
+			const bool bHostile = O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
+			if (bHostile) { Out.Add(O.TileIndex); }
+		});
+		return Out;
+	}
+
+	/**
+	 * 本城领土里最值得建改良的一格：收益 = 建好后 − 现在（按产出权重），正被市民耕作的再乘「在耕加成」；
+	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以内的不去；人站不上去的（没解开近海涉水的水格）不去；从城中心走不到的（隔着断崖的高台）不去
+	 */
+	FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity& City, const TSet<int32>& Taken)
+	{
+		FImproveTarget Best;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return Best; }
+		TSet<int32> Worked;
+		for (const TPair<FPersonHandle, int32>& W : City.WorkAssignments) { Worked.Add(W.Value); }
+		const float WorkedBonus = XWAIRules::GetThreshold(TEXT("在耕加成"));
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		TArray<FImproveTarget> Candidates;
+		// 人得站得上去才建得了（渔船在海岸、湖泊：没解开近海涉水就到不了）
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		// 出城是直接站到城周围一格，再从那里走：所以「走得到」= 从城周围某一格走得到（城中心不能穿过，周围的格可能在别的台子上）
+		TArray<int32> Ring;
+		World.GetGrid().GetNeighbors(City.CenterTile, Ring);
+		Ring.RemoveAll([&World, &Walk](int32 T) { return !XWMovement::IsStandable(World.GetMap(), T, Walk); });
+		TArray<int32> Tiles = City.OwnedTiles;
+		Tiles.Sort();   // 同分取格号小的：确定
+		for (int32 Tile : Tiles)
+		{
+			if (Taken.Contains(Tile) || !Knowledge->IsExplored(Tile)) { continue; }
+			if (World.GetOccupancy().GetPeopleAt(Tile).Num() > 0) { continue; }   // 有人站着：现在站不进去
+			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
+			if (!XWMovement::IsStandable(World.GetMap(), Tile, Walk)) { continue; }
+			const FTile& Seen = Knowledge->GetBelievedMap().GetTile(Tile);
+			const float Before = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(Seen, &Civ->Progress));
+			for (const FImprovementDef& Def : XWImprovements::GetAll())
+			{
+				if (XWImprove::CanBuildAt(World, CivHandle, Tile, Def.Id) != EImproveResult::Ok) { continue; }
+				FTile After = Seen;
+				After.Improvement = XWImprovements::FindId(Def.Id);
+				After.bImprovementPillaged = false;
+				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress)) - Before;
+				const bool bWorked = Worked.Contains(Tile);
+				const float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
+				Candidates.Add({ Tile, Def.Id, Score, Gain, bWorked });
+			}
+		}
+		// 分高的先；同分格号小的先。逐个试从城周围某一格走不走得到，取第一个走得到的
+		Candidates.Sort([](const FImproveTarget& A, const FImproveTarget& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
+		for (const FImproveTarget& T : Candidates)
+		{
+			if (Ring.Contains(T.Tile) || Ring.ContainsByPredicate([&](int32 From) { return PathExists(World, *Knowledge, Walk, From, T.Tile); })) { return T; }
+		}
+		return Best;
+	}
+
+	FString ImproveWhy(const FXWWorld& World, const FImproveTarget& T)
+	{
+		const FImprovementDef* Def = XWImprovements::Find(T.Id);
+		const FHexOffset O = World.GetGrid().ToOffset(T.Tile);
+		return FString::Printf(TEXT("去 [%d, %d] 建%s：收益 +%.1f%s"), O.Col, O.Row, Def ? *Def->DisplayName : *T.Id.ToString(), T.Gain, T.bWorked ? TEXT("（正在耕作）") : TEXT(""));
+	}
+
+	/**
+	 * 按城派工作（用户 2026-10-04 定甲）：外派没满、城里留够人、这座城在外建改良的人没到上限，
+	 * 而且有收益够的格，就从城里挑一个人出城去建。挑「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派
+	 */
+	void DispatchJobs(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const int32 Ratio = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("外派人口比")));
+		const int32 MinStay = (int32)XWAIRules::GetThreshold(TEXT("城里至少留"));
+		const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("每城工匠上限"));
+		const float MinGain = XWAIRules::GetThreshold(TEXT("建改良最低收益"));
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			int32 Out = 0, Builders = 0;
+			for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+			{
+				if (J.Value.Home != CityHandle) { continue; }
+				++Out;
+				if (J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
+			}
+			const int32 Pop = City->Citizens.Num();
+			const int32 Allowed = FMath::Min((Pop + Out) / Ratio - Out, Pop - MinStay);
+			if (Allowed <= 0 || Builders >= BuilderCap) { continue; }
+
+			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
+			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
+
+			FPersonHandle Pick;
+			float PickValue = TNumericLimits<float>::Max();
+			for (FPersonHandle H : City->Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsStanding() || H == City->Governor || H == King) { continue; }
+				const int32* Work = City->WorkAssignments.Find(H);
+				const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ->Progress)) : -1.0f;
+				if (Value < PickValue) { Pick = H; PickValue = Value; }
+			}
+			if (!Pick.IsSet()) { continue; }
+
+			FPersonJob Job;
+			Job.Kind = EPersonJobKind::Improve;
+			Job.Home = CityHandle;
+			Job.TargetTile = Target.Tile;
+			Job.Id = Target.Id;
+			Job.SinceTurn = World.GetCurrentTurn();
+			SendOut(World, Stats, Pick, Job, ImproveWhy(World, Target));
+		}
+	}
+
+	/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块（用户定甲）；到了就建（瞬间建好）；没到就走。干不了返回 false */
+	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const FCity* Home = World.GetCities().Find(Job.Home);
+		if (!Home || Home->Civilization != P.Civilization) { OutWhyEnd = TEXT("派出的城没了"); return false; }
+		if (XWImprove::CanBuildAt(World, P.Civilization, Job.TargetTile, Job.Id) != EImproveResult::Ok)
+		{
+			const FImproveTarget Next = FindImproveTarget(World, P.Civilization, *Home, TakenTargets(World, Handle));
+			if (Next.Tile == INDEX_NONE || Next.Score < XWAIRules::GetThreshold(TEXT("建改良最低收益"))) { OutWhyEnd = TEXT("本城没有值得建的格了"); return false; }
+			Job.TargetTile = Next.Tile;
+			Job.Id = Next.Id;
+			Job.SinceTurn = World.GetCurrentTurn();   // 换目标：等待从这回合重新算
+		}
+		if (P.TileIndex == Job.TargetTile)
+		{
+			if (const FXWCommand* Build = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Improve && C.Id == Job.Id; }))
+			{
+				const FImprovementDef* Def = XWImprovements::Find(Job.Id);
+				Order(Out, *Build, FString::Printf(TEXT("建%s"), Def ? *Def->DisplayName : *Job.Id.ToString()));
+			}
+			return true;   // 建不了（比如这回合没候选）就原地等
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }   // 这回合走不动了
+		FImproveTarget Shown;
+		Shown.Tile = Job.TargetTile;
+		Shown.Id = Job.Id;
+		FString Fail;
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, ImproveWhy(World, Shown).Replace(TEXT("：收益 +0.0"), TEXT("")), Out, &Fail)) { return true; }
+		// 一时走不了（被人堵着）先原地等；从派出或换目标起等够「工作最多等」回合才放弃
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		return false;
 	}
 
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
@@ -527,6 +795,9 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
+		// 先按城派工作（出城的人这回合接着按工作行动）
+		DispatchJobs(World, CivHandle, Stats);
+
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)
 		{
@@ -536,15 +807,7 @@ namespace
 			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);
-			for (FXWCommand Order : Orders)
-			{
-				Order.Source = ECommandSource::Rule;
-				const FCommandResult R = XWCommand::Issue(World, Order);
-				++Stats.Issued;
-				if (R.bOk) { ++Stats.Succeeded; }
-				if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
-				if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++Stats.Returned; }
-			}
+			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
 		}
 	}
 }
@@ -575,6 +838,15 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」：下令 %d 条，成 %d 条%s%s｜外派 %d 回城 %d 遇敌回撤 %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT("｜"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
+		if (Stats && Stats->JobEnds.Num() > 0)
+		{
+			TArray<FString> Keys;
+			Stats->JobEnds.GetKeys(Keys);
+			Keys.Sort();   // 哈希表：排个序，确定
+			FString Ends;
+			for (const FString& K : Keys) { Ends += FString::Printf(TEXT(" %s %d"), *K, Stats->JobEnds[K]); }
+			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」工作结束：%s"), C ? *C->Name : TEXT("?"), *Ends));
+		}
 	}
 }
 

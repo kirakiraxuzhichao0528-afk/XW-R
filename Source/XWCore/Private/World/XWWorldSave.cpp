@@ -128,10 +128,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Occupancy;
 
 	// --- 在途工作与账本 ------------------------------------------------------------
-	Mark(TEXT("ImprovementWorks"));
-	XWArchive::SerializeSorted(Ar, ImprovementWorks);
 	Mark(TEXT("TradeRoutes"));
 	Ar << TradeRoutes;
+	Mark(TEXT("PersonJobs"));
+	XWArchive::SerializeSorted(Ar, PersonJobs);
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));

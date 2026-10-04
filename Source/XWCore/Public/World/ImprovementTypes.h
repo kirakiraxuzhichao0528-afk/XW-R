@@ -71,7 +71,6 @@ struct FImprovementDef
 	float Housing = 0.0f;
 
 	/** 建它要几回合。⏳ 占位数值 */
-	int32 BuildTurns = 4;
 
 	/** 允许的基础地形。空 = 不限 */
 	TArray<ETerrainType> AllowedTerrains;

@@ -76,8 +76,8 @@ FXWWorld::FXWWorld()
 void FXWWorld::Reset()
 {
 	GenResult = FWorldGenResult();
-	ImprovementWorks.Reset();
 	TradeRoutes.Reset();
+	PersonJobs.Reset();
 	PenetrationLedger.Reset();
 	LastLoyaltyReport.Reset();
 	DirtyAppealTiles.Reset();
@@ -2416,14 +2416,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⚠️ 放在城市结算**之后**：这一回合刚采过的地块要从下一回合才开始倒数，
 	//    否则冷却会白白少一回合。
 
-	// ⭐ AI 派人去改良（M5.2）。
-	// ⚠️ 必须在 TickImprovements **之前**：这一回合刚走到目的地的人
-	//    要立刻开工，否则每段路程都白白多花一回合。
-	// ⚠️⚠️ **没人被派去改良地块** —— ⭐ 下面的工程推进（机制）还在，
-	//    ⚠️ 只是再也没有人站在那块地上了。🔗 H-53。
-
-	// ⭐ 改良工程推进（M5.2）。⚠️ 只有还有人站在那块地上才推进。
-	XWImprove::TickImprovements(*this);
+	// 改良：2026-10-04 起瞬间建好（`XWImprove::Start`），没有在建工程要推进；派人去建由规则兜底做（AI d2）
 
 	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 H-53。
 

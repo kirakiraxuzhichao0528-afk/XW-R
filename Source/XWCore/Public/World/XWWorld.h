@@ -418,15 +418,6 @@ public:
 	void OnTileChangedForAppeal(int32 TileIndex, ETileChangeFlags Changes);
 
 
-	/**
-	 * ⭐ 正在施工的改良工程：地块索引 → 进度。
-	 *
-	 * ⚠️ 进度挂在**地块**上而不是人身上 ——
-	 *    挂在人身上的话，"人带着进度跑到别处去建"会自然发生。
-	 * ⚠️ 这是**游戏状态**，要进存档。
-	 */
-	TMap<int32, FImprovementWork> ImprovementWorks;
-
 	/** ⭐ 正在跑的贸易路线（M5.3） */
 	TArray<FTradeRoute> TradeRoutes;
 
@@ -876,7 +867,7 @@ public:
 	TMap<FCivilizationHandle, FRuleStats> RuleStats;
 	double RuleObserveSeconds = 0.0;
 	int32 RuleTurns = 0;
-	/** 外派的人身上的工作（AI 第 d 步；不进存档） */
+	/** 外派的人身上的工作（AI 第 d 步；进存档） */
 	TMap<FPersonHandle, FPersonJob> PersonJobs;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
@@ -1244,7 +1235,8 @@ public:
 	// ⭐ 2026-10-03（外交 w2b）：`FCivilization::FaithFriction`（信仰摩擦）、`FDiplomaticTie::bHolyWar` —— 61 → 62。
 	// ⭐ 同日（外交 w3）：`FCivilization::OpinionMemory`（关系值记账）、`DelegationsSent`（代表团）—— 62 → 63。
 	// ⭐ 同日（外交 w4）：`FCivilization::DealOffers` / `Agreements`（交易），`FOpinionMemory` 4 类 → 8 类 —— 63 → 64。
-	static constexpr int32 SaveStateVersion = 64;
+	// ⭐ 2026-10-04（AI d2）：改良瞬间建好，删掉在建工程表 `ImprovementWorks`；外派的工作 `PersonJobs` 进存档 —— 64 → 65。
+	static constexpr int32 SaveStateVersion = 65;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

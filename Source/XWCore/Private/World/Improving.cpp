@@ -66,30 +66,15 @@ static bool IsInOwnTerritory(int32 TileIndex, FCivilizationHandle Civ,
 	return false;
 }
 
-EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
-	const FXWWorld& World)
+EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, int32 TileIndex, FName ImprovementId)
 {
-	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	if (!Person)
-	{
-		return EImproveResult::InvalidPerson;
-	}
-
-	// ⚠️ 人得真的站在那块地上 —— 这是"派人走过去"，不是遥控
-	if (!Person->IsOnMap())
-	{
-		return EImproveResult::NotOnMap;
-	}
-
-	const int32 TileIndex = Person->TileIndex;
-
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
 	if (!Def)
 	{
 		return EImproveResult::UnknownImprovement;
 	}
 
-	if (!IsInOwnTerritory(TileIndex, Person->Civilization, World))
+	if (!World.GetGrid().IsValidIndex(TileIndex) || !IsInOwnTerritory(TileIndex, CivHandle, World))
 	{
 		return EImproveResult::OutsideTerritory;
 	}
@@ -97,14 +82,11 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// ⚠️⚠️ 解锁检查 —— Improvement 是**最后一条接上的**。
 	//    在此之前它和 District/Building/BuildTrack 一样，
 	//    除了取名字之外从来没被查过。
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Improvement, ImprovementId,
+		Civ->Progress, World.GetTrees()))
 	{
-		const FCivilization* Civ =
-			World.GetEntities().FindCivilization(Person->Civilization);
-		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Improvement, ImprovementId,
-			Civ->Progress, World.GetTrees()))
-		{
-			return EImproveResult::NotUnlocked;
-		}
+		return EImproveResult::NotUnlocked;
 	}
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
@@ -124,12 +106,11 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// ⚠️ 但**有对应资源时放行地形限制** —— 文明6 就是这样：
 	//    山羊长在丘陵上，牧场就能建在丘陵上，哪怕牧场本身没写允许丘陵。
 	// 资源显示（2026-09-26）：这个文明还看不见的资源当作不存在
-	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Person->Civilization);
 	const FResourceDefinition* TileResource =
 		Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
 	const bool bResourceMatches =
 		TileResource
-		&& XWResources::IsVisibleTo(*TileResource, OwnerCiv ? &OwnerCiv->Progress : nullptr)
+		&& XWResources::IsVisibleTo(*TileResource, &Civ->Progress)
 		&& Def->Improves(TileResource->Name);
 
 	// ⚠️⚠️ 只配资源的那几种（采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井）——
@@ -155,6 +136,28 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	return EImproveResult::Ok;
 }
 
+EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
+	const FXWWorld& World)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person)
+	{
+		return EImproveResult::InvalidPerson;
+	}
+
+	// ⚠️ 人得真的站在那块地上 —— 这是"派人走过去"，不是遥控
+	if (!Person->IsOnMap())
+	{
+		return EImproveResult::NotOnMap;
+	}
+
+	if (!XWImprovements::Find(ImprovementId))
+	{
+		return EImproveResult::UnknownImprovement;
+	}
+	return CanBuildAt(World, Person->Civilization, Person->TileIndex, ImprovementId);
+}
+
 EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& World)
 {
 	const EImproveResult Check = CanStart(PersonHandle, ImprovementId, World);
@@ -163,40 +166,12 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 		return Check;
 	}
 
-	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	const int32 TileIndex = Person->TileIndex;
-	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
-
-	// ⭐ 进度记在**地块**上。
-	//
-	// ⚠️ 已经在建同一种时**不重置进度** —— 于是"建到一半被打断、
-	//    后来换个人接着建"是成立的。
-	//    ⚠️ 而换成建**另一种**时进度归零：那本来就是另一件工程。
-	FImprovementWork& Work = World.ImprovementWorks.FindOrAdd(TileIndex);
-	if (Work.ImprovementId != ImprovementId)
-	{
-		Work.ImprovementId = ImprovementId;
-		Work.TurnsInvested = 0;
-	}
-	// ⭐ 徭役（政策卡）：改良建造速度 +30%（2026-09-11 接上）。
-	//
-	// ⚠️ 文明6 的原文是「建造者生产 +30%」—— ⭐ 本作没有建造者单位，
-	//    改良是**人走过去做的**，所以落成"要的回合数除以 1.3"。
-	// ⚠️⚠️ 速度是**开工那一刻**定死的：中途换卡不会改已开工的工程 ——
-	//    ⭐ 否则一块地的工期会随政策来回跳，而进度是记在地块上的。
-	// ⭐ 2026-09-26：徭役改成城令 —— 按这块地所属城的城主缩放
-	float Speed = 1.0f;
-	{
-		const FCityHandle OwnerCity = World.GetCities().GetTileOwner(Person->TileIndex);
-		if (OwnerCity.IsSet())
-		{
-			Speed += 0.01f * XWGovernor::SumCityEffect(
-				OwnerCity, EPolicyEffectType::ImproveSpeedPercent, World);
-		}
-	}
-
-	Work.TurnsRequired = FMath::Max(1,
-		FMath::CeilToInt((float)Def->BuildTurns / FMath::Max(0.01f, Speed)));
+	// 2026-10-04 用户定：改良**瞬间建好**（对照文明6 建造者一次落成），不再有工期、不用站着等；
+	//   建完这个人这回合的移动力用完（同地块动作「做一次耗尽移动力」）
+	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	World.GetMapMutable().SetImprovement(Person->TileIndex, XWImprovements::FindId(ImprovementId));
+	Person = World.GetEntities().FindPerson(PersonHandle);
+	if (Person) { Person->MovementLeft = 0.0f; }
 
 	return EImproveResult::Ok;
 }
@@ -244,68 +219,6 @@ FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
 	return NAME_None;
 }
 
-int32 TickImprovements(FXWWorld& World)
-{
-	if (World.ImprovementWorks.Num() == 0)
-	{
-		return 0;
-	}
-
-	// ⭐ 先数一遍每块地上站着谁 —— 一次扫完，别在内层循环里反复找人
-	TSet<int32> OccupiedTiles;
-	World.GetEntities().ForEachPerson(
-		[&OccupiedTiles](FPersonHandle, const FPerson& Person)
-		{
-			if (Person.IsOnMap() && !Person.IsMonster())   // 怪物站着不算施工（d4-a）
-			{
-				OccupiedTiles.Add(Person.TileIndex);
-			}
-		});
-
-	int32 Completed = 0;
-	TArray<int32> Finished;
-
-	// ⚠️ 按地块索引排序后再推进 —— TMap 的遍历顺序不保证，
-	//    而"这一回合先建成哪一处"会影响后续（住房、产出）。
-	TArray<int32> Tiles;
-	World.ImprovementWorks.GetKeys(Tiles);
-	Tiles.Sort();
-
-	for (int32 TileIndex : Tiles)
-	{
-		FImprovementWork& Work = World.ImprovementWorks[TileIndex];
-
-		// ⚠️⚠️ **人走了就停** —— 不推进，但**也不清掉进度**。
-		//    进度留在地块上，换个人回来接着建。
-		if (!OccupiedTiles.Contains(TileIndex))
-		{
-			continue;
-		}
-
-		++Work.TurnsInvested;
-		if (!Work.IsComplete())
-		{
-			continue;
-		}
-
-		const FImprovementId Id = XWImprovements::FindId(Work.ImprovementId);
-		if (Id.IsValid())
-		{
-			World.GetMapMutable().SetImprovement(TileIndex, Id);
-			++Completed;
-		}
-		Finished.Add(TileIndex);
-	}
-
-	// ⚠️ 建成的要**从表里删掉** —— 留着这张表只会越长越大，
-	//    与采集冷却表同一个道理。
-	for (int32 TileIndex : Finished)
-	{
-		World.ImprovementWorks.Remove(TileIndex);
-	}
-
-	return Completed;
-}
 
 float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
 {

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "Movement/MovementRules.h"
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
@@ -187,9 +188,14 @@ namespace
 		if (!World.CanStandAt(Actor, Tile)) { return Fail(TEXT("Blocked"), TEXT("那一格站不了（被占、别国领土不让进或地形不行）")); }
 		const FPathResult Path = World.PlanPath(Actor, Tile, /*bRespectMovementBudget*/ true);
 		if (Path.bSuccess && Path.GetStepCount() > 0) { return Ok(); }
-		TArray<int32> Neighbors;   // 挨着的一格、还有移动力：`MovePersonTo` 允许硬走一步
+		TArray<int32> Neighbors;   // 挨着的一格、还有移动力：`MovePersonTo` 允许硬走一步——同口径：那一格站得住、不跨断崖（2026-10-04 补）
 		World.GetGrid().GetNeighbors(P->TileIndex, Neighbors);
-		if (P->MovementLeft > 0.0f && Neighbors.Contains(Tile)) { return Ok(); }
+		const FMovementCostParams Move = World.GetMovementParamsFor(Actor);
+		if (P->MovementLeft > 0.0f && Neighbors.Contains(Tile)
+			&& XWMovement::IsStandable(World.GetMap(), Tile, Move) && XWMovement::CanCrossTerrace(World.GetMap(), P->TileIndex, Tile, Move))
+		{
+			return Ok();
+		}
 		return Fail(TEXT("Unreachable"), TEXT("这回合走不到"));
 	}
 
