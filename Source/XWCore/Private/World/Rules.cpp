@@ -31,6 +31,7 @@
 #include "World/Treasure.h"
 #include "World/Missionary.h"
 #include "World/Creeds.h"
+#include "World/Equipping.h"
 #include "World/ResourceTypes.h"
 #include "World/AppeasementKinds.h"
 #include "World/EquipmentTypes.h"
@@ -2058,6 +2059,64 @@ namespace
 		}
 	}
 
+	// ---- 穿装备（e5） ----
+
+	/** 一件装备实际的四维加值总和（打造时掷出来的那份；不是装备返回 0） */
+	float EquipValue(const FXWWorld& World, FItemHandle Item)
+	{
+		const FItemInstance* It = World.Items.Find(Item);
+		if (!It || !XWEquipment::Find(It->DefId)) { return 0.0f; }
+		float Sum = 0.0f;
+		for (float V : It->EquipmentBonus) { Sum += V; }
+		return Sum;
+	}
+
+	/**
+	 * 首都库里没人穿的装备，按加值总和从高到低（同分按句柄序）一件件发：给本文明的人，序列高的先、同序列神性高的先、再按文明名单序；
+	 * 只给比他这个槽身上那件更好（加值总和更高，空槽算 0）、过 `XWEquip::CanEquip`（在本文明城里、品级上限、搭配）的人。换下来的系统放回首都库
+	 */
+	void EquipFromVault(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+		if (!Civ || !Capital.IsSet()) { return; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, Capital, Stock);
+		Stock.RemoveAll([&World](FItemHandle H) { const FItemInstance* It = World.Items.Find(H); return !It || !XWEquipment::Find(It->DefId); });
+		if (Stock.Num() == 0) { return; }
+		Stock.Sort();
+		Algo::StableSortBy(Stock, [&World](FItemHandle H) { return -EquipValue(World, H); });
+
+		TArray<FPersonHandle> People = Civ->People;   // 文明名单序，再按序列、神性排
+		Algo::StableSortBy(People, [&World](FPersonHandle H)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			return P ? -((double)(int32)P->Rank * 1.0e6 + P->GetHeldDivinity()) : 0.0;
+		});
+		for (FItemHandle Item : Stock)
+		{
+			const FEquipmentDef* Def = XWEquipment::Find(World.Items.Find(Item)->DefId);
+			const float Value = EquipValue(World, Item);
+			for (FPersonHandle H : People)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->Civilization != CivHandle) { continue; }
+				const FItemHandle Worn = P->EquipSlots[(int32)Def->Slot];
+				const float WornValue = Worn.IsSet() ? EquipValue(World, Worn) : 0.0f;
+				if (Value <= WornValue || XWEquip::CanEquip(World, H, Item) != EEquipResult::Ok) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::Equip;
+				C.Issuer = H;
+				C.Item = Item;
+				const FItemInstance* Old = Worn.IsSet() ? World.Items.Find(Worn) : nullptr;
+				const FEquipmentDef* OldDef = Old ? XWEquipment::Find(Old->DefId) : nullptr;
+				C.Reason = FString::Printf(TEXT("穿「%s」（加值 %.1f）%s"), *Def->Name, Value,
+					OldDef ? *FString::Printf(TEXT("，换下「%s」（%.1f）"), *OldDef->Name, WornValue) : TEXT("，这个槽原来空着"));
+				if (IssueOne(World, Stats, C)) { break; }
+			}
+		}
+	}
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -2081,6 +2140,7 @@ namespace
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 		PromoteOne(World, CivHandle, Stats);   // 城里的人：晋升（e2）
 		SlotMortalSkills(World, CivHandle, Stats);   // 凡人槽 1：装术式（e3）
+		EquipFromVault(World, CivHandle, Stats);   // 城里的人：穿装备（e5）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)

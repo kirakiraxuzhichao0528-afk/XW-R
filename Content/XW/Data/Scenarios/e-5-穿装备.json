@@ -1,0 +1,30 @@
+{
+ "Name": "e-5 穿装备（e5）：打开规则兜底，首都库两把匕首：好的敏捷 +3、差的敏捷 +1。城里甲初是初阶非凡者（神性 50），甲凡是凡人（神性 90），甲王凡人（神性 50）。过一回合按序列高、神性高的先：好的给甲初（有效敏捷 10 → 13），差的给甲凡（10 → 11），甲王没轮到",
+ "Civs": 2,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 50, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲凡", "Civ": 0, "InCity": "甲城", "Divinity": 90, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲初", "Civ": 0, "InCity": "甲城", "Rank": "初阶非凡者", "Divinity": 50, "Capacity": 400, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "GiveItem", "Civ": 0, "Category": "装备", "Def": "Dagger", "Id": "差", "Bonus": { "敏捷": 1 } },
+  { "Do": "GiveItem", "Civ": 0, "Category": "装备", "Def": "Dagger", "Id": "好", "Bonus": { "敏捷": 3 } },
+  { "Check": "Attr", "Who": "甲初", "Attr": "敏捷", "Value": 10 },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲初", "Verb": "穿装备", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲凡", "Verb": "穿装备", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "穿装备", "Has": false },
+  { "Check": "Attr", "Who": "甲初", "Attr": "敏捷", "Value": 13 },
+  { "Check": "Attr", "Who": "甲凡", "Attr": "敏捷", "Value": 11 },
+  { "Do": "EndTurn" },
+  { "Check": "Conservation" }
+ ]
+}

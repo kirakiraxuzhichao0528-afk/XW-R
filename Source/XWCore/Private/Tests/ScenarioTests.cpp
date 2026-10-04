@@ -945,7 +945,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("GiveItem"))
 		{
-			// 往首都库放一件装备 / 特质（外交 w4）：{"Do":"GiveItem","Civ":0,"Category":"装备" | "特质","Def":"Bow"（不写取这一类第一个）,"Id":"甲剑"}
+			// 往首都库放一件装备 / 特质（外交 w4）：{"Do":"GiveItem","Civ":0,"Category":"装备" | "特质","Def":"Bow"（不写取这一类第一个）,"Id":"甲剑"}，可选 "Bonus":{"敏捷":2}
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
 			const FString Category = S.GetStringField(TEXT("Category"));
@@ -960,6 +960,16 @@ namespace XWScenario
 			}
 			const FItemHandle H = Capital.IsSet() && !Def.IsNone() ? XWItems::Create(Run.World, Def, FItemLocation::InCity(Capital)) : FItemHandle();
 			if (!H.IsSet()) { Run.Fail(Index, TEXT("GiveItem 的文明或种类写错了")); return true; }
+			const TSharedPtr<FJsonObject>* Bonus = nullptr;   // 装备加值直接写（AI e5）：{"Bonus":{"敏捷":2}}
+			if (S.TryGetObjectField(TEXT("Bonus"), Bonus))
+			{
+				FItemInstance* It = Run.World.Items.Find(H);
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+				{
+					double Value = 0.0;
+					if (It && (*Bonus)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { It->EquipmentBonus[A] = (float)Value; }
+				}
+			}
 			Run.Items.Add(S.GetStringField(TEXT("Id")), H);
 		}
 		else if (Do == TEXT("GiveBlueprint"))
