@@ -3,7 +3,9 @@
 #include "World/AIRules.h"
 
 #include "Core/XWData.h"
+#include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTypes.h"
+#include "World/YieldTypes.h"
 
 namespace XWAIRules
 {
@@ -16,8 +18,9 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("政令卡"), TEXT("阈值") };
-	const TCHAR* const Thresholds[] = { TEXT("议和厌战线"), TEXT("代表团留钱") };
+	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("产出权重"), TEXT("排产区域"), TEXT("阈值") };
+	const TCHAR* const Thresholds[] = { TEXT("议和厌战线"), TEXT("代表团留钱"), TEXT("修复分"), TEXT("构筑神迹分"), TEXT("住房紧张权重"),
+		TEXT("住房宽松权重"), TEXT("城墙加分"), TEXT("项目留钱倍数"), TEXT("买地留钱"), TEXT("买地最低分"), TEXT("资源加分"), TEXT("杀光上限比例") };
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -42,6 +45,18 @@ namespace
 				bool bType = false;
 				for (int32 U = 0; U < (int32)EUnlockType::Num; ++U) { if (Key == GetUnlockTypeName((EUnlockType)U)) { bType = true; } }
 				if (!bType) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是解锁种类的中文名：") + Key); continue; }
+			}
+			if (Kind == TEXT("产出权重"))
+			{
+				bool bYield = false;
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Key == GetYieldName((EYieldType)Y)) { bYield = true; } }
+				if (!bYield) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是产出的中文名：") + Key); continue; }
+			}
+			if (Kind == TEXT("排产区域"))
+			{
+				bool bDistrict = false;
+				for (int32 D = 0; D < (int32)EDistrictType::Num; ++D) { if (Key == GetDistrictTypeId((EDistrictType)D)) { bDistrict = true; } }
+				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是区域 Id：") + Key); continue; }
 			}
 			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 是空的")); continue; }
 			TMap<FName, float>& Section = Out.FindOrAdd(Kind);

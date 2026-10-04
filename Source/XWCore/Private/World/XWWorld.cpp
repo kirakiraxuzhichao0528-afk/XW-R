@@ -2428,7 +2428,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 H-53。
 
 	// ⭐ 贸易路线（M5.3）：商人走路、停留产出、踩出道路、渗透、回家
-	if (bAITradePlanning)
+	if (bAITradePlanning && !AIParams.bRuleAI)   // 规则兜底开着时由城主下令开商路（AI c3）
 	{
 		XWTrade::TickTradePlanning(*this);
 	}
