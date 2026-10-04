@@ -54,6 +54,7 @@
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
+#include "World/Rules.h"
 #include "World/Observation.h"
 #include "World/PathwayTraining.h"
 #include "World/ProductionQueue.h"
@@ -870,6 +871,11 @@ public:
 
 	/** 最近发生的事（AI 第 b5 步）：只留最近 `AIParams.EventKeepTurns` 回合，不进存档。由 `XWEvents::Note` 写 */
 	TArray<FWorldEvent> RecentEvents;
+
+	/** 规则兜底的统计（AI 第 c 步；不进存档）：每个文明下了几条令，观察层累计耗时与跑了几回合 */
+	TMap<FCivilizationHandle, FRuleStats> RuleStats;
+	double RuleObserveSeconds = 0.0;
+	int32 RuleTurns = 0;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 

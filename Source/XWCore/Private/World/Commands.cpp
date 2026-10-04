@@ -875,6 +875,7 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		for (const FDealItem& D : *Side.Value) { A.Add(MakeShared<FJsonValueObject>(DealItemToJson(D))); }
 		O->SetArrayField(Side.Key, A);
 	}
+	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
 	return O;
 }
 
@@ -940,6 +941,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 			Side.Value->Add(MoveTemp(D));
 		}
 	}
+	O->TryGetStringField(TEXT("Reason"), Out.Reason);
 	return true;
 }
 

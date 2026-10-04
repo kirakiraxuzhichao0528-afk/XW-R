@@ -252,3 +252,4 @@ AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格�
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
 AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
+AI,RuleAI,是,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）

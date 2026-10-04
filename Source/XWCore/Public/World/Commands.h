@@ -135,6 +135,8 @@ struct FXWCommand
 	bool bFlag = false;
 	TArray<FDealItem> Gives;
 	TArray<FDealItem> Wants;
+	/** 为什么下这条（可选；规则兜底、大模型写一句，进指令日志） */
+	FString Reason;
 };
 
 /** 指令结果：Code 沿用各系统自己的原因名（`NotAdjacent`、`NoKing`…）；指令层自己的几个见 `XWCommand::Check` */

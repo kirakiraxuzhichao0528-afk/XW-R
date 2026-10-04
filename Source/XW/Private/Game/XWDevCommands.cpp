@@ -1323,6 +1323,15 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	void RulesStatsCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		TArray<FString> Lines;
+		XWRules::DescribeStats(*Mode->GetSimWorldForDev(), Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
 	void CmdLogCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -1926,6 +1935,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevObs, "XW.Obs", "打印某人这回合的局面（AI 观察层）。用法：XW.Obs <人>", ObsCmd)
 	XW_DEV_COMMAND(GXWDevObsCity, "XW.Obs.City", "打印某座城这回合的局面（城主看的）。用法：XW.Obs.City <城>", ObsCityCmd)
 	XW_DEV_COMMAND(GXWDevObsCiv, "XW.Obs.Civ", "打印某个文明这回合的局面（王看的）。用法：XW.Obs.Civ <文明>", ObsCivCmd)
+	XW_DEV_COMMAND(GXWDevRulesStats, "XW.Rules.Stats", "打印规则兜底的统计（每个文明下了几条令、观察层耗时）", RulesStatsCmd)
 	XW_DEV_COMMAND(GXWDevCmdLog, "XW.Cmd.Log", "看最近的指令日志。用法：XW.Cmd.Log [条数，默认 10]", CmdLogCmd)
 	XW_DEV_COMMAND(GXWDevDiploDeal, "XW.Diplo.Deal", "提交易 / 索要。用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>（不带参数看项的写法）", DealCmd)
 	XW_DEV_COMMAND(GXWDevDiploDealAnswer, "XW.Diplo.DealAnswer", "答复交易。用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>", DealAnswerCmd)

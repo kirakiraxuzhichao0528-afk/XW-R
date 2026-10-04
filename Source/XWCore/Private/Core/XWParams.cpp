@@ -329,6 +329,7 @@ namespace
 		V.Field(TEXT("MaxMoveCandidates"), P.MaxMoveCandidates);
 		V.Field(TEXT("CityObsRadius"), P.CityObsRadius);
 		V.Field(TEXT("EventKeepTurns"), P.EventKeepTurns);
+		V.Field(TEXT("RuleAI"), P.bRuleAI);
 	}
 
 	void Visit(FPersonMovementParams& P, FXWParamVisitor& V)

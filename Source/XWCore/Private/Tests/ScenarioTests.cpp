@@ -218,6 +218,12 @@ namespace XWScenario
 		TArray<FCivilizationHandle> Civs;
 		Run.World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
 		Run.CivList = Civs;
+		// 规则兜底（AI 第 c 步）：场景默认关，写 "RuleAI": true 才开——老场景都按「没人自动下令」写的
+		{
+			bool bRuleAI = false;
+			Json.TryGetBoolField(TEXT("RuleAI"), bRuleAI);
+			Run.World.AIParams.bRuleAI = bRuleAI;
+		}
 		// 认知从零开始（AI b4）：场景世界是真生成的，生成时各文明的人在地图上刷过认知、留着「上次看到谁」；
 		// 写 "FreshKnowledge": true 清掉，「认不认识别国」才只看场景里摆的。之后摆人时照常刷新
 		{

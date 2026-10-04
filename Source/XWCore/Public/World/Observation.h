@@ -41,6 +41,8 @@ struct FAIParams
 	int32 CityObsRadius = 6;
 	/** 最近发生的事留几回合（含这一回合） */
 	int32 EventKeepTurns = 2;
+	/** 规则兜底开不开（场景默认关，写 "RuleAI": true 才开） */
+	bool bRuleAI = true;
 };
 
 /** 自己 */

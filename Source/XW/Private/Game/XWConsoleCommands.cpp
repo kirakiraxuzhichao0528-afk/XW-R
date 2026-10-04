@@ -441,6 +441,11 @@ void RunSimulation(const TArray<FString>& Args)
 			Civs.Num(),
 			World.GetCities().Num());
 
+		// 规则兜底的统计（AI 第 c 步）：放在「商路」那行之前——长跑脚本看到商路那行就收工
+		TArray<FString> RuleLines;
+		XWRules::DescribeStats(World, RuleLines);
+		for (const FString& Line : RuleLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] %s"), *Line); }
+
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 	}
