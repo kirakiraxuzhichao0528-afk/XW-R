@@ -20,7 +20,8 @@ namespace
 
 	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("产出权重"), TEXT("排产区域"), TEXT("阈值") };
 	const TCHAR* const Thresholds[] = { TEXT("议和厌战线"), TEXT("代表团留钱"), TEXT("修复分"), TEXT("构筑神迹分"), TEXT("住房紧张权重"),
-		TEXT("住房宽松权重"), TEXT("城墙加分"), TEXT("项目留钱倍数"), TEXT("买地留钱"), TEXT("买地最低分"), TEXT("资源加分"), TEXT("杀光上限比例") };
+		TEXT("住房宽松权重"), TEXT("城墙加分"), TEXT("项目留钱倍数"), TEXT("买地留钱"), TEXT("买地最低分"), TEXT("资源加分"), TEXT("杀光上限比例"),
+		TEXT("外派人口比"), TEXT("城里至少留"), TEXT("遇敌回撤距离") };
 
 	void Load(TArray<FString>& OutErrors)
 	{

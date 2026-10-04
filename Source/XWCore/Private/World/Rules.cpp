@@ -12,7 +12,11 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "Movement/HexPathfinder.h"
+#include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/BattleZones.h"
+#include "World/Combat.h"
 #include "World/DistrictAdjacency.h"
 #include "World/ProductionQueue.h"
 #include "World/Projects.h"
@@ -41,6 +45,11 @@ namespace
 			if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
 		}
 	}
+}
+
+namespace
+{
+	void RunPeople(FXWWorld& World, FCivilizationHandle Civ);
 }
 
 void RunTurn(FXWWorld& World)
@@ -77,6 +86,11 @@ void RunTurn(FXWWorld& World)
 			DecideGovernor(World, CityObs, World.GetSimulationStream(), Orders);
 			Issue(World, Civ, Orders);
 		}
+
+		// 普通人最后：看得到王和城主这回合下的令（AI 第 d 步）
+		const double PeopleStart = FPlatformTime::Seconds();
+		RunPeople(World, Civ);
+		World.RuleObserveSeconds += FPlatformTime::Seconds() - PeopleStart;
 	}
 	++World.RuleTurns;
 }
@@ -403,6 +417,138 @@ void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomS
 	// 打造（第 e 步）、城出手与摧毁（第 f 步）不在这里
 }
 
+
+// ---------------- 普通人（第 d 步） ----------------
+
+namespace
+{
+	bool IsTradeMerchant(const FXWWorld& World, FPersonHandle Person)
+	{
+		return World.TradeRoutes.ContainsByPredicate([Person](const FTradeRoute& R) { return R.Merchant == Person; });
+	}
+
+	/**
+	 * 朝目标走一步：只在见过的格里寻路（用户 2026-10-04 定甲：见过的格地形已知，不读没去过的地方），
+	 * 按本人移动规则、不穿城、不进不让进的领土、控制区同 `PlanPath`；
+	 * 然后在这回合的「移动」候选里挑路上最远的那一格。走不了返回 false
+	 */
+	bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, int32 Goal, const FString& Why, TArray<FXWCommand>& Out)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P.Civilization);
+		if (!Knowledge || !World.GetGrid().IsValidIndex(Goal)) { return false; }
+		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
+		FPathRequest Request;
+		Request.StartTile = P.TileIndex;
+		Request.GoalTile = Goal;
+		Request.CostParams = World.GetMovementParamsFor(Handle);
+		Request.IsBlocked.BindLambda([&World, Knowledge, Handle, Goal](int32 Tile)
+		{
+			if (Tile != Goal && World.IsCityCenter(Tile)) { return true; }
+			if (!Knowledge->IsExplored(Tile)) { return true; }
+			return !XWDiplomacy::MayEnterTerritory(World, Handle, Tile);
+		});
+		if (XWCombat::IsNonCombatant(World, Handle)) { Request.IsInEnemyZoC.BindLambda([](int32) { return false; }); }
+		else
+		{
+			Request.IsInEnemyZoC.BindLambda([&World, Handle](int32 Tile)
+			{
+				const FPerson* Viewer = World.GetEntities().FindPerson(Handle);
+				return Viewer && World.GetOccupancy().IsInHostileZoneOfControl(Tile, *Viewer, World.GetEntities(), World.GetGrid());
+			});
+		}
+		const FPathResult Path = Pathfinder.FindPath(Request);
+		if (!Path.bSuccess) { return false; }
+		for (int32 I = Path.Tiles.Num() - 1; I > 0; --I)
+		{
+			const FXWCommand* Move = Obs.Actions.FindByPredicate([Tile = Path.Tiles[I]](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == Tile; });
+			if (Move) { Order(Out, *Move, Why); return true; }
+		}
+		return false;
+	}
+
+	/** 回最近的本国城：挨着就进城，否则朝它走 */
+	void ReturnHome(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, const FString& Why, TArray<FXWCommand>& Out)
+	{
+		if (const FXWCommand* Enter = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnterCity; }))
+		{
+			Order(Out, *Enter, Why);
+			return;
+		}
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(P.Civilization, Cities);
+		const FCity* Nearest = nullptr;
+		int32 Best = MAX_int32;
+		for (FCityHandle H : Cities)   // 注册表序：同距离取先登记的
+		{
+			const FCity* C = World.GetCities().Find(H);
+			const int32 D = C ? World.GetGrid().GetDistance(C->CenterTile, P.TileIndex) : MAX_int32;
+			if (D < Best) { Best = D; Nearest = C; }
+		}
+		if (Nearest) { MoveToward(World, Handle, P, Obs, Nearest->CenterTile, FString::Printf(TEXT("%s，回「%s」"), *Why, *Nearest->Name), Out); }
+	}
+
+	/** 一个地图上的人这回合做什么（d1：还没有任何工作，统统回城） */
+	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
+	{
+		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
+		FPersonJob* Job = World.PersonJobs.Find(Handle);
+
+		// 遇敌回撤：这么近看得见站着的敌人、又没在交战，就放下工作回城（第 d 步不打仗）
+		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离"));
+		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger](const FObservedPerson& O)
+		{
+			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
+		});
+		if (bThreat)
+		{
+			if (Job) { World.PersonJobs.Remove(Handle); ++Stats.Retreated; }
+			ReturnHome(World, Handle, P, Obs, TEXT("附近有敌人，回城"), Out);
+			return;
+		}
+		if (Job)
+		{
+			// d2 起按工作种类行动；现在还没有任何一种，放下
+			World.PersonJobs.Remove(Handle);
+		}
+		ReturnHome(World, Handle, P, Obs, TEXT("没有工作"), Out);
+	}
+
+	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		FRuleStats& Stats = World.RuleStats.FindOrAdd(CivHandle);
+		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+
+		// 工作失效：人不在、换了文明、回了城
+		for (auto It = World.PersonJobs.CreateIterator(); It; ++It)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(It.Key());
+			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
+		}
+
+		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
+			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
+			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+			TArray<FXWCommand> Orders;
+			DecidePerson(World, H, *P, Stats, Orders);
+			for (FXWCommand Order : Orders)
+			{
+				Order.Source = ECommandSource::Rule;
+				const FCommandResult R = XWCommand::Issue(World, Order);
+				++Stats.Issued;
+				if (R.bOk) { ++Stats.Succeeded; }
+				if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
+				if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++Stats.Returned; }
+			}
+		}
+	}
+}
+
 void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 {
 	if (!World.AIParams.bRuleAI)
@@ -426,9 +572,23 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				if (Stats->ByVerb[V] > 0) { Verbs += FString::Printf(TEXT(" %s %d"), GetCommandVerbName((ECommandVerb)V), Stats->ByVerb[V]); }
 			}
 		}
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」：下令 %d 条，成 %d 条%s%s"), C ? *C->Name : TEXT("?"),
-			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT("｜"), *Verbs));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」：下令 %d 条，成 %d 条%s%s｜外派 %d 回城 %d 遇敌回撤 %d"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT("｜"), *Verbs,
+			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
 	}
 }
 
 } // namespace XWRules
+
+const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
+{
+	switch (Kind)
+	{
+	case EPersonJobKind::Improve:   return TEXT("建改良");
+	case EPersonJobKind::FoundCity: return TEXT("建城");
+	case EPersonJobKind::Explore:   return TEXT("探查藏宝点");
+	case EPersonJobKind::Preach:    return TEXT("传教");
+	case EPersonJobKind::Trial:     return TEXT("闯神迹");
+	default:                        return TEXT("?");
+	}
+}

@@ -1,0 +1,32 @@
+{
+ "Name": "d-1 普通人的骨架（d1）：打开规则兜底，甲闲站在甲城外 4 格、没有工作、附近没有敌人——每回合按规则朝甲城走（只在见过的格里寻路），走到城边就进城；乙兵站在甲哨 2 格内，甲哨放下手头的事回城（遇敌回撤）",
+ "Civs": 2,
+ "FreshKnowledge": true,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲闲", "Civ": 0, "Tile": [ 5, 9 ], "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲哨", "Civ": 0, "Tile": [ 8, 5 ], "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "乙兵", "Civ": 1, "Tile": [ 10, 5 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲闲", "Verb": "移动", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲哨", "Verb": "移动", "Source": "规则", "Ok": true },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲闲", "Verb": "进城", "Source": "规则", "Ok": true },
+  { "Check": "InCity", "Who": "甲闲", "City": "甲城", "Is": true },
+  { "Check": "Conservation" }
+ ]
+}

@@ -17,13 +17,43 @@ struct FCityObservation;
  * 每回合在「回合开始」的结尾跑一次（和玩家行动同一个窗口）：每个文明先王、再各城主。
  * 只看观察层给的局面与候选，下令走 `XWCommand::Issue`（来源「规则」），随机只用模拟随机流。
  * c2 王：研究、外交；c3 城主：排产、购买、项目、买地、动荡下令、开商路。
+ * d 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
  */
+
+/** 外派的人身上挂的工作（AI 第 d 步；不进存档，读档后重新派） */
+enum class EPersonJobKind : uint8
+{
+	Improve = 0,   // 建改良
+	FoundCity,     // 建城
+	Explore,       // 探查藏宝点
+	Preach,        // 传教
+	Trial,         // 闯神迹
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetPersonJobKindName(EPersonJobKind Kind);
+
+struct FPersonJob
+{
+	EPersonJobKind Kind = EPersonJobKind::Num;
+	/** 从哪座城派出（外派上限按它算） */
+	FCityHandle Home;
+	int32 TargetTile = INDEX_NONE;
+	FCityHandle TargetCity;
+	FName Id;
+	int32 SinceTurn = 0;
+};
 
 /** 一个文明的规则兜底统计（不进存档；长跑末尾打印） */
 struct FRuleStats
 {
 	int32 Issued = 0;
 	int32 Succeeded = 0;
+	/** 普通人：派出去几次工作、几次回城（进城成功）、几次遇敌放下工作 */
+	int32 Dispatched = 0;
+	int32 Returned = 0;
+	int32 Retreated = 0;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
 	TArray<int32> ByVerb;
 };

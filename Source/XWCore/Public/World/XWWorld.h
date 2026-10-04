@@ -876,6 +876,8 @@ public:
 	TMap<FCivilizationHandle, FRuleStats> RuleStats;
 	double RuleObserveSeconds = 0.0;
 	int32 RuleTurns = 0;
+	/** 外派的人身上的工作（AI 第 d 步；不进存档） */
+	TMap<FPersonHandle, FPersonJob> PersonJobs;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 
