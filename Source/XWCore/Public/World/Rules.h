@@ -63,6 +63,9 @@ struct FRuleStats
 	int32 Dispatched = 0;
 	int32 Returned = 0;
 	int32 Retreated = 0;
+	/** 探查藏宝点：结算了几处、拿到几件（d5） */
+	int32 Explored = 0;
+	int32 ExploreGot = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */

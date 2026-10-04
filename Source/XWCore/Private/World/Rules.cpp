@@ -27,6 +27,10 @@
 #include "World/DistrictAdjacency.h"
 #include "World/ProductionQueue.h"
 #include "World/Projects.h"
+#include "World/ProjectTypes.h"
+#include "World/Treasure.h"
+#include "World/Items.h"
+#include "World/WorldEvents.h"
 #include "World/TradeRoutes.h"
 #include "World/Wonders.h"
 #include "World/YieldTypes.h"
@@ -315,7 +319,33 @@ namespace
 		}
 	}
 
-	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂 */
+	/** 这卷图在不在这个文明的城里（探查要求图在本文明城里） */
+	bool IsMapOf(const FXWWorld& World, FItemHandle Map, FCivilizationHandle Civ)
+	{
+		const FItemInstance* Item = World.Items.Find(Map);
+		if (!Item || Item->Where.Place != EItemPlace::City) { return false; }
+		const FCity* City = World.GetCities().Find(Item->Where.City);
+		return City && City->Civilization == Civ;
+	}
+
+	/** 本文明手里没探的图 + 各城正在做的「秘藏神谕」项目（d5：城主挂这个项目的限量） */
+	int32 HeldMapCount(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		int32 Count = 0;
+		for (const FTreasureSite& Site : World.TreasureSites) { if (IsMapOf(World, Site.Map, Civ)) { ++Count; } }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle H : Cities)
+		{
+			if (const FCity* C = World.GetCities().Find(H))
+			{
+				for (const FActiveProject& P : C->Projects) { if (P.ProjectId == TEXT("HiddenOracle")) { ++Count; } }
+			}
+		}
+		return Count;
+	}
+
+	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神谕」手里的图够了就不挂 */
 	void DecideProjects(const FXWWorld& World, const FCityObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Times = XWAIRules::GetThreshold(TEXT("项目留钱倍数"));
@@ -324,6 +354,7 @@ namespace
 			if (C.Verb != ECommandVerb::StartProject) { continue; }
 			const FProjectDef* Def = XWProject::Find(C.Id);
 			if (!Def) { continue; }
+			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("秘藏神谕存量上限"))) { continue; }   // 图够了先探（d5）
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
 			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : Civ.Treasury.Get(Def->CostYield);
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
@@ -498,6 +529,7 @@ namespace
 
 	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
@@ -526,6 +558,7 @@ namespace
 			{
 			case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -945,6 +978,197 @@ namespace
 		return false;
 	}
 
+	// ---- 探查藏宝点（d5） ----
+
+	struct FExploreChoice
+	{
+		int32 Tile = INDEX_NONE;
+		FItemHandle Map;
+		int32 Distance = 0;
+	};
+
+	/** 按地形猜类型（揭晓前看不到类型，只看认知地图上的地形）：水格 = 沉船，平地的平原 / 草原 = 可能弃村，丘陵 = 可能浅窟 */
+	enum class EExploreGuess : uint8 { Water, Village, Hills, Other };
+	EExploreGuess GuessKind(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Civ);
+		const FTile& T = Knowledge ? Knowledge->GetBelievedMap().GetTile(Tile) : World.GetMap().GetTile(Tile);
+		if (T.IsWater()) { return EExploreGuess::Water; }
+		if (T.Elevation == EElevationType::Hills) { return EExploreGuess::Hills; }
+		if (T.Elevation == EElevationType::Flat && (T.Terrain == ETerrainType::Plains || T.Terrain == ETerrainType::Grassland)) { return EExploreGuess::Village; }
+		return EExploreGuess::Other;
+	}
+
+	/** 这个人去探这种地形的点合不合适：判定用的属性（猜的类型）；丘陵不派神性太低的（浅窟没过掉神性会倒在野外）。不合适返回负数 */
+	float ExplorerScore(const FPerson& P, EExploreGuess Guess)
+	{
+		const float Str = P.GetEffectiveAttribute(EAttribute::Strength), Agi = P.GetEffectiveAttribute(EAttribute::Agility);
+		const float End = P.GetEffectiveAttribute(EAttribute::Endurance), Int = P.GetEffectiveAttribute(EAttribute::Intelligence);
+		switch (Guess)
+		{
+		case EExploreGuess::Water:   return FMath::Max(End, Int);
+		case EExploreGuess::Village: return FMath::Max(Str, Agi);
+		case EExploreGuess::Hills:   return P.GetHeldDivinity() <= XWAIRules::GetThreshold(TEXT("丘陵探查最低神性")) ? -1.0f : FMath::Min(End, Agi);
+		default:                     return (Str + Agi + End + Int) / 4.0f;
+		}
+	}
+
+	/**
+	 * 离 Origin「探查最远距离」格内、能去的藏宝点，从近到远（不查走不走得到）：图在本文明城里、这个文明见过那一格、
+	 * 本文明的人站得上去、没有别人站着、离看得见的敌人「遇敌回撤距离」+ 1 格以外、没被别的工作占着、没别人在探、不是守墓者还活着的古冢
+	 */
+	TArray<FExploreChoice> ExploreCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TSet<int32>& Taken, FPersonHandle Walker)
+	{
+		TArray<FExploreChoice> Candidates;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return Candidates; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("探查最远距离"));
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		for (const FTreasureSite& Site : World.TreasureSites)   // 生成序：确定
+		{
+			if (!IsMapOf(World, Site.Map, CivHandle) || Taken.Contains(Site.Tile) || !Knowledge->IsExplored(Site.Tile)) { continue; }
+			if (Site.Explorer.IsSet() && Site.Explorer != Walker && World.GetEntities().FindPerson(Site.Explorer)) { continue; }
+			if (Site.Kind == ETreasureKind::Barrow && Site.bRevealed && World.GetEntities().FindPerson(Site.Guardian)) { continue; }   // 守墓者归第 f 步打
+			const int32 Distance = World.GetGrid().GetDistance(Origin, Site.Tile);
+			if (Distance > Range || !XWMovement::IsStandable(World.GetMap(), Site.Tile, Walk)) { continue; }
+			if (World.GetOccupancy().GetPeopleAt(Site.Tile).ContainsByPredicate([Walker](FPersonHandle H) { return H != Walker; })) { continue; }   // 有别人站着：站不进去
+			if (Threats.ContainsByPredicate([&World, &Site, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Site.Tile) <= SafeDistance; })) { continue; }
+			Candidates.Add({ Site.Tile, Site.Map, Distance });
+		}
+		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.Distance; });
+		return Candidates;
+	}
+
+	/** 从 Starts 里任一格走不走得到（带上本人：不进不让进的领土） */
+	bool ReachableFrom(const FXWWorld& World, FCivilizationHandle CivHandle, const TArray<int32>& Starts, int32 Tile, FPersonHandle Walker)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return false; }
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		return Starts.Contains(Tile) || Starts.ContainsByPredicate([&](int32 From) { return PathExists(World, *Knowledge, Walk, From, Tile, Walker); });
+	}
+
+	/** 同上，取第一个走得到的（同一趟找下一处用） */
+	FExploreChoice FindExploreSite(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TArray<int32>& Starts, const TSet<int32>& Taken, FPersonHandle Walker)
+	{
+		for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, Origin, Taken, Walker))
+		{
+			if (ReachableFrom(World, CivHandle, Starts, C.Tile, Walker)) { return C; }
+		}
+		return FExploreChoice();
+	}
+
+	FString ExploreWhy(const FXWWorld& World, const FExploreChoice& C)
+	{
+		const FHexOffset O = World.GetGrid().ToOffset(C.Tile);
+		return FString::Printf(TEXT("去 [%d, %d] 探查藏宝点：离派出城 %d 格"), O.Col, O.Row, C.Distance);
+	}
+
+	/** 派人去探查：本文明在外探查的没到上限；每座还能外派的城看离它最近的能去的点，挑属性最合适的人（按地形猜类型） */
+	void DispatchExplorers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const int32 Cap = (int32)XWAIRules::GetThreshold(TEXT("同时探查上限"));
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+		{
+			int32 Explorers = 0;
+			for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(J.Key);
+				if (J.Value.Kind == EPersonJobKind::Explore && P && P->Civilization == CivHandle) { ++Explorers; }
+			}
+			if (Explorers >= Cap) { return; }
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City || DispatchRoom(World, CityHandle, *City) <= 0) { continue; }
+			TArray<int32> Ring;
+			World.GetGrid().GetNeighbors(City->CenterTile, Ring);
+			FExploreChoice Site;
+			FPersonHandle Pick;
+			float Best = -1.0f;
+			for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, City->CenterTile, TakenTargets(World, FPersonHandle()), FPersonHandle()))
+			{
+				// 派谁：按地形猜的类型挑判定属性最高的；城主、王、专家、倒下的、罢工的不派；同分按市民名单序
+				const EExploreGuess Guess = GuessKind(World, CivHandle, C.Tile);
+				FPersonHandle Who;
+				float Score = -1.0f;
+				for (FPersonHandle H : City->Citizens)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King) { continue; }
+					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
+					const float S = ExplorerScore(*P, Guess);
+					if (S > Score) { Score = S; Who = H; }
+				}
+				if (!Who.IsSet() || Score < 0.0f) { continue; }
+				if (!ReachableFrom(World, CivHandle, Ring, C.Tile, Who)) { continue; }   // 带上本人查：不让进的领土绕不过去就换下一处
+				Site = C;
+				Pick = Who;
+				Best = Score;
+				break;
+			}
+			if (Site.Tile == INDEX_NONE) { continue; }
+
+			FPersonJob Job;
+			Job.Kind = EPersonJobKind::Explore;
+			Job.Home = CityHandle;
+			Job.TargetTile = Site.Tile;
+			Job.SinceTurn = World.GetCurrentTurn();
+			SendOut(World, Stats, Pick, Job, ExploreWhy(World, Site) + FString::Printf(TEXT("，判定属性 %.1f"), Best));
+		}
+	}
+
+	/** 探查的人这回合做什么：那一处结算了就记结果、同一趟找下一处；到了就下令探查、然后站着等；没到就走 */
+	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
+		const bool bMine = Site && Site->Explorer == Handle;
+		if (!Site || !IsMapOf(World, Site->Map, P.Civilization)
+			|| (Site->Explorer.IsSet() && !bMine && World.GetEntities().FindPerson(Site->Explorer))
+			|| (Site->Kind == ETreasureKind::Barrow && Site->bRevealed && World.GetEntities().FindPerson(Site->Guardian)))
+		{
+			if (!Site && P.TileIndex == Job.TargetTile)   // 站在那一格上、那一处没了：是自己探完结算了
+			{
+				++Stats.Explored;
+				const bool bGot = World.RecentEvents.ContainsByPredicate([Handle, &Job](const FWorldEvent& E)
+				{
+					return E.Kind == EWorldEventKind::ExploreDone && E.Person == Handle && E.Tile == Job.TargetTile && E.Count > 0;
+				});
+				if (bGot) { ++Stats.ExploreGot; }
+				++Stats.JobEnds.FindOrAdd(bGot ? TEXT("探查藏宝点：探完，拿到了") : TEXT("探查藏宝点：探完，没拿到"));
+			}
+			// 同一趟找离自己最近的下一处
+			const FExploreChoice Next = FindExploreSite(World, P.Civilization, P.TileIndex, { P.TileIndex }, TakenTargets(World, Handle), Handle);
+			if (Next.Tile == INDEX_NONE) { OutWhyEnd = TEXT("附近没有能探的了"); return false; }
+			Job.TargetTile = Next.Tile;
+			Job.SinceTurn = World.GetCurrentTurn();   // 换目标：等待从这回合重新算
+			Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
+		}
+		if (P.TileIndex == Job.TargetTile)
+		{
+			if (Site && Site->Explorer == Handle) { return true; }   // 在探：站着等结算
+			if (const FXWCommand* Explore = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Explore; }))
+			{
+				Order(Out, *Explore, TEXT("到了，探查藏宝点"));
+			}
+			return true;   // 这回合下不了（比如没候选）就原地等
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
+		FString Fail;
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 探查藏宝点"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		return false;
+	}
+
 	// ---- 当专家 / 离岗（d4） ----
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
@@ -1108,9 +1332,10 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）；再排城里的专家
+		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点；再排城里的专家
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
+		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
@@ -1153,6 +1378,8 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」：下令 %d 条，成 %d 条%s%s｜外派 %d 回城 %d 遇敌回撤 %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT("｜"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」探查：结算 %d 处，拿到 %d 件｜手里没探的图 %d 卷（含在做的秘藏神谕）"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;
