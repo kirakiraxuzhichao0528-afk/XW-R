@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTypes.h"
+#include "World/Creeds.h"
 #include "World/YieldTypes.h"
 
 namespace XWAIRules
@@ -18,7 +19,7 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("产出权重"), TEXT("排产区域"), TEXT("阈值") };
+	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("产出权重"), TEXT("排产区域"), TEXT("信条方向"), TEXT("阈值") };
 	const TCHAR* const Thresholds[] = { TEXT("议和厌战线"), TEXT("代表团留钱"), TEXT("修复分"), TEXT("构筑神迹分"), TEXT("住房紧张权重"),
 		TEXT("住房宽松权重"), TEXT("城墙加分"), TEXT("项目留钱倍数"), TEXT("买地留钱"), TEXT("买地最低分"), TEXT("资源加分"), TEXT("杀光上限比例"),
 		TEXT("外派人口比"), TEXT("城里至少留"), TEXT("遇敌回撤距离"), TEXT("建改良最低收益"), TEXT("在耕加成"), TEXT("每城工匠上限"), TEXT("工作最多等"),
@@ -62,6 +63,12 @@ namespace
 				bool bDistrict = false;
 				for (int32 D = 0; D < (int32)EDistrictType::Num; ++D) { if (Key == GetDistrictTypeId((EDistrictType)D)) { bDistrict = true; } }
 				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是区域 Id：") + Key); continue; }
+			}
+			if (Kind == TEXT("信条方向"))
+			{
+				bool bDirection = false;
+				for (int32 D = 0; D < (int32)ECreedDirection::Num; ++D) { if (Key == GetCreedDirectionName((ECreedDirection)D)) { bDirection = true; } }
+				if (!bDirection) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是信条方向（产出 / 城市 / 信仰）：") + Key); continue; }
 			}
 			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 是空的")); continue; }
 			TMap<FName, float>& Section = Out.FindOrAdd(Kind);

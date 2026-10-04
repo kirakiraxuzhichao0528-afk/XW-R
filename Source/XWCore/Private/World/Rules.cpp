@@ -30,6 +30,7 @@
 #include "World/ProjectTypes.h"
 #include "World/Treasure.h"
 #include "World/Missionary.h"
+#include "World/Creeds.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/Items.h"
@@ -433,6 +434,38 @@ namespace
 	}
 }
 
+namespace
+{
+	/** 选信条（e1）：每一层能选的三条里，按「信条方向」的分取最高的（同分按 产出 > 城市 > 信仰，再按表顺序）；一回合能选几层就选几层 */
+	void DecideCreeds(const FCivObservation& Obs, TArray<FXWCommand>& Out)
+	{
+		TMap<int32, const FXWCommand*> BestByLayer;
+		TMap<int32, float> ScoreByLayer;
+		TMap<int32, int32> DirByLayer;
+		for (const FXWCommand& C : Obs.Actions)   // 候选按信条表顺序：确定
+		{
+			if (C.Verb != ECommandVerb::ChooseCreed) { continue; }
+			const FCreedDef* Def = XWCreeds::Find(C.Id);
+			if (!Def) { continue; }
+			const float Score = XWAIRules::GetWeight(TEXT("信条方向"), FName(GetCreedDirectionName(Def->Direction)), 1.0f);
+			const int32 Dir = (int32)Def->Direction;
+			const float* Old = ScoreByLayer.Find(Def->Layer);
+			if (Old && (*Old > Score || (*Old == Score && DirByLayer[Def->Layer] <= Dir))) { continue; }
+			BestByLayer.Add(Def->Layer, &C);
+			ScoreByLayer.Add(Def->Layer, Score);
+			DirByLayer.Add(Def->Layer, Dir);
+		}
+		TArray<int32> Layers;
+		BestByLayer.GetKeys(Layers);
+		Layers.Sort();
+		for (int32 Layer : Layers)
+		{
+			const FCreedDef* Def = XWCreeds::Find(BestByLayer[Layer]->Id);
+			Order(Out, *BestByLayer[Layer], FString::Printf(TEXT("第 %d 层选「%s」（%s方向，分 %.1f）"), Layer, *Def->Name, GetCreedDirectionName(Def->Direction), ScoreByLayer[Layer]));
+		}
+	}
+}
+
 void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Observation.Civ);
@@ -440,7 +473,8 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 	DecideResearch(World, Observation, *Civ, OutOrders);
 	DecideDiplomacy(Observation, *Civ, World.DiplomacyParams.DelegationGold, OutOrders);
 	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）
-	// 图纸提前：第一版不动（用户 2026-10-04 定乙，等第 e 步装术式的规则一起考虑）
+	DecideCreeds(Observation, OutOrders);   // 信条（e1，H-150）
+	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
 }
 
 void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders)
