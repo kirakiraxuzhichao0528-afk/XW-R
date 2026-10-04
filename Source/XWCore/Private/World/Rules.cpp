@@ -30,6 +30,8 @@
 #include "World/ProjectTypes.h"
 #include "World/Treasure.h"
 #include "World/Missionary.h"
+#include "World/LandmarkTrials.h"
+#include "World/LandmarkTypes.h"
 #include "World/Items.h"
 #include "World/WorldEvents.h"
 #include "World/TradeRoutes.h"
@@ -532,6 +534,7 @@ namespace
 	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
@@ -562,6 +565,7 @@ namespace
 			case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+			case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -1351,6 +1355,250 @@ namespace
 		return false;
 	}
 
+	// ---- 闯神迹（d7） ----
+
+	/** 一个看见过的神迹：种类与它在认知地图上的格 */
+	struct FSeenLandmark
+	{
+		FName Id;
+		TArray<int32> Tiles;
+	};
+
+	/** Center 周围 Radius 格内、这个文明认知地图上的神迹（见过的格），按种类归在一起；Only 不空就只要这一种。顺序 = 螺旋序（确定） */
+	TArray<FSeenLandmark> SeenLandmarks(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Center, int32 Radius, FName Only = NAME_None)
+	{
+		TArray<FSeenLandmark> Out;
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Knowledge) { return Out; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Center, Radius, Disk);
+		for (int32 T : Disk)
+		{
+			if (!Knowledge->IsExplored(T)) { continue; }
+			const FLandmarkDef* Def = XWLandmarks::FindAt(Knowledge->GetBelievedMap(), T);
+			if (!Def || (!Only.IsNone() && Def->Id != Only)) { continue; }
+			FSeenLandmark* L = Out.FindByPredicate([Def](const FSeenLandmark& X) { return X.Id == Def->Id; });
+			if (!L) { L = &Out.AddDefaulted_GetRef(); L->Id = Def->Id; }
+			L->Tiles.Add(T);
+		}
+		return Out;
+	}
+
+	/** 这个神迹挨着的、能落脚的格：神迹格本身或挨着的格里见过的、站得上去的、没别人站着的、离看得见的敌人远的；按离 Origin 近的排 */
+	TArray<int32> TrialSpots(const FXWWorld& World, FCivilizationHandle CivHandle, const FSeenLandmark& Inst, int32 Origin, const TSet<int32>& Taken, FPersonHandle Except)
+	{
+		TArray<int32> Out;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return Out; }
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		TSet<int32> Seen;
+		for (int32 Tile : Inst.Tiles)
+		{
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(Tile, Around);
+			Around.Insert(Tile, 0);
+			for (int32 T : Around)
+			{
+				if (T == INDEX_NONE || Seen.Contains(T)) { continue; }
+				Seen.Add(T);
+				if (Taken.Contains(T) || !Knowledge->IsExplored(T) || World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Walk)) { continue; }
+				if (World.GetOccupancy().GetPeopleAt(T).ContainsByPredicate([Except](FPersonHandle H) { return H != Except; })) { continue; }
+				if (Threats.ContainsByPredicate([&World, T, SafeDistance](int32 X) { return World.GetGrid().GetDistance(X, T) <= SafeDistance; })) { continue; }
+				Out.Add(T);
+			}
+		}
+		Algo::StableSortBy(Out, [&World, Origin](int32 T) { return World.GetGrid().GetDistance(Origin, T); });
+		return Out;
+	}
+
+	/** 本文明闯这个神迹的队伍（挂着同一个神迹「闯神迹」工作的人，按句柄排；第一个是领队） */
+	TArray<FPersonHandle> TrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, FName Landmark)
+	{
+		TArray<FPersonHandle> Team;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (J.Value.Kind == EPersonJobKind::Trial && J.Value.Id == Landmark && P && P->Civilization == CivHandle) { Team.Add(J.Key); }
+		}
+		Team.Sort();
+		return Team;
+	}
+
+	/**
+	 * 派一队去闯神迹：本文明在外的队没到「同时闯关队数」；每座还能外派的城看「闯神迹最远距离」格内见过、没通关的神迹，从近到远：
+	 * 队伍最多 3 人（名额不够就少派），按接下来几关考的属性分头挑（城主、王、专家、倒下的、罢工的、神性不多于 档 × 10 的不挑），
+	 * 这一关预计成功率 ≥「闯关最低成功率」、每人都有走得到的落脚格才派
+	 */
+	void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return; }
+		TSet<FName> Teams;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (J.Value.Kind == EPersonJobKind::Trial && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); }
+		}
+		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("同时闯关队数"))) { return; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("闯神迹最远距离"));
+		const float MinChance = XWAIRules::GetThreshold(TEXT("闯关最低成功率"));
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			const int32 Room = City ? FMath::Min(3, DispatchRoom(World, CityHandle, *City)) : 0;
+			if (Room <= 0) { continue; }
+			TArray<int32> Ring;
+			World.GetGrid().GetNeighbors(City->CenterTile, Ring);
+
+			const TArray<FSeenLandmark> Landmarks = SeenLandmarks(World, CivHandle, City->CenterTile, Range);   // 螺旋序：从近到远
+			for (const FSeenLandmark& Inst : Landmarks)
+			{
+				const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
+				const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
+				if (Tier <= 0 || Teams.Contains(Inst.Id) || Stage >= Tier + 1) { continue; }   // 没通关的才去
+				const int32 Left = Tier + 1 - Stage;
+
+				// 挑人：第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的；落脚格按人分（带上本人查走得到）
+				TArray<FPersonHandle> Team;
+				TArray<int32> Spots;
+				TSet<int32> TakenSpots;
+				for (int32 I = 0; I < Room; ++I)
+				{
+					const EAttribute Attr = XWLandmarkTrials::GetStageAttribute(Inst.Id, Stage + I % FMath::Max(1, Left));
+					FPersonHandle Who;
+					float Best = -1.0f;
+					for (FPersonHandle H : City->Citizens)
+					{
+						const FPerson* P = World.GetEntities().FindPerson(H);
+						if (!P || Team.Contains(H) || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King) { continue; }
+						if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
+						const float V = P->GetEffectiveAttribute(Attr);
+						if (V > Best) { Best = V; Who = H; }
+					}
+					if (!Who.IsSet()) { break; }
+					int32 Spot = INDEX_NONE;
+					for (int32 T : TrialSpots(World, CivHandle, Inst, City->CenterTile, TakenSpots, FPersonHandle()))
+					{
+						if (XWDiplomacy::MayEnterTerritory(World, Who, T) && ReachableFrom(World, CivHandle, Ring, T, Who)) { Spot = T; break; }
+					}
+					if (Spot == INDEX_NONE) { break; }
+					Team.Add(Who);
+					Spots.Add(Spot);
+					TakenSpots.Add(Spot);
+				}
+				if (Team.Num() == 0) { continue; }
+				const float Chance = XWLandmarkTrials::GetChance(World, Team, Inst.Id, Stage);
+				if (Chance < MinChance) { continue; }
+
+				const FLandmarkDef* Def = XWLandmarks::Find(Inst.Id);
+				for (int32 I = 0; I < Team.Num(); ++I)
+				{
+					FPersonJob Job;
+					Job.Kind = EPersonJobKind::Trial;
+					Job.Home = CityHandle;
+					Job.TargetTile = Spots[I];
+					Job.Id = Inst.Id;
+					Job.SinceTurn = World.GetCurrentTurn();
+					SendOut(World, Stats, Team[I], Job, FString::Printf(TEXT("去闯神迹「%s」（%d 档，第 %d 关）：%d 人一队，这一关预计成功率 %.0f%%"),
+						Def ? *Def->DisplayName : *Inst.Id.ToString(), Tier, Stage + 1, Team.Num(), Chance * 100.0f));
+				}
+				return;   // 一回合派一队
+			}
+		}
+	}
+
+	/**
+	 * 闯神迹的人这回合做什么。领队（队里句柄最小的）：读上一次闯关的结果（没过记连败）；通关、连败到上限、或有人神性不多于 档 × 10
+	 * 就整队散掉；人到齐（或等满「工作最多等」回合）就带上已到的人下令闯关。队员：没到就走，到了站着等；领队散了就回城
+	 */
+	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const int32 Tier = XWLandmarkTrials::GetTier(Job.Id);
+		const TArray<FPersonHandle> Team = TrialTeam(World, P.Civilization, Job.Id);
+		const bool bLeader = Team.Num() > 0 && Team[0] == Handle;
+		auto Disband = [&World, &Team, Handle]()
+		{
+			for (FPersonHandle H : Team) { if (H != Handle) { World.PersonJobs.Remove(H); } }   // 整队回城（他们下回合没工作就回城）
+		};
+
+		if (bLeader)
+		{
+			for (const FWorldEvent& E : World.RecentEvents)   // 上一次闯关（下令那回合起）的结果
+			{
+				if (E.Kind != EWorldEventKind::TrialDone || E.Person != Handle || E.Id != Job.Id || E.Turn < Job.SinceTurn) { continue; }
+				++Stats.TrialTries;
+				if (E.Count > 0) { ++Stats.TrialPassed; Job.Misses = 0; } else { ++Job.Misses; }
+				if (E.Count == 2) { ++Stats.TrialCleared; }
+				Job.SinceTurn = World.GetCurrentTurn();
+			}
+		}
+		if (Tier <= 0 || XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) >= Tier + 1)
+		{
+			OutWhyEnd = TEXT("通关了");
+			if (bLeader) { Disband(); }
+			return false;
+		}
+		if (!Team.Contains(Handle) || (!bLeader && !World.PersonJobs.Contains(Team[0]))) { OutWhyEnd = TEXT("队伍散了"); return false; }
+		if (bLeader && Job.Misses >= (int32)XWAIRules::GetThreshold(TEXT("闯关连败上限"))) { OutWhyEnd = TEXT("连败到上限"); Disband(); return false; }
+
+		const TArray<FSeenLandmark> Found = SeenLandmarks(World, P.Civilization, Job.TargetTile, 4, Job.Id);   // 落脚格挨着神迹，4 格内够找全它的格
+		const FSeenLandmark* Inst = Found.Num() > 0 ? &Found[0] : nullptr;
+		auto IsNear = [&World, Inst](const FPerson& X)
+		{
+			return Inst && X.IsOnMap() && Inst->Tiles.ContainsByPredicate([&World, &X](int32 T) { return World.GetGrid().GetDistance(T, X.TileIndex) <= 1; });
+		};
+
+		if (IsNear(P))
+		{
+			if (!bLeader) { return true; }   // 队员：站着等领队下令
+			TArray<FPersonHandle> Here;
+			bool bAll = true;
+			for (FPersonHandle H : Team)
+			{
+				const FPerson* X = World.GetEntities().FindPerson(H);
+				if (X && IsNear(*X)) { Here.Add(H); } else { bAll = false; }
+			}
+			for (FPersonHandle H : Here)
+			{
+				const FPerson* X = World.GetEntities().FindPerson(H);
+				if (X && X->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { OutWhyEnd = TEXT("有人神性不够再掉了"); Disband(); return false; }
+			}
+			if (!bAll && World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }   // 等人到齐
+			if (const FXWCommand* Trial = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Trial && C.Id == Job.Id; }))
+			{
+				FXWCommand C = *Trial;
+				for (FPersonHandle H : Here) { if (H != Handle) { C.People.Add(H); } }
+				const FLandmarkDef* Def = XWLandmarks::Find(Job.Id);
+				Order(Out, C, FString::Printf(TEXT("闯神迹「%s」第 %d 关，%d 人"), Def ? *Def->DisplayName : *Job.Id.ToString(), XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) + 1, Here.Num()));
+				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的结果
+			}
+			return true;
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		if (World.GetOccupancy().GetPeopleAt(Job.TargetTile).ContainsByPredicate([Handle](FPersonHandle O) { return O != Handle; }) && Inst)
+		{
+			TSet<int32> Taken;
+			for (FPersonHandle H : Team) { if (const FPersonJob* J = World.PersonJobs.Find(H)) { if (H != Handle) { Taken.Add(J->TargetTile); } } }
+			const TArray<int32> Spots = TrialSpots(World, P.Civilization, *Inst, P.TileIndex, Taken, Handle);
+			if (Spots.Num() > 0) { Job.TargetTile = Spots[0]; }   // 落脚格被别人站了换一格
+		}
+		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
+		FString Fail;
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 闯神迹"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		if (bLeader) { Disband(); }
+		return false;
+	}
+
 	// ---- 当专家 / 离岗（d4） ----
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
@@ -1514,11 +1762,12 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教；再排城里的专家
+		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教 → 闯神迹；再排城里的专家
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
 		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
 		DispatchPreachers(World, CivHandle, Stats);   // 传教（d6）
+		DispatchTrialTeam(World, CivHandle, Stats);   // 闯神迹（d7）
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
@@ -1563,8 +1812,9 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」探查：结算 %d 处，拿到 %d 件｜手里没探的图 %d 卷（含在做的秘藏神谕）"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」传教：判定 %d 次，转了 %d 人"), C ? *C->Name : TEXT("?"),
-			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」传教：判定 %d 次，转了 %d 人｜闯神迹：闯 %d 关，过 %d 关，通关 %d 个"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0,
+			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;

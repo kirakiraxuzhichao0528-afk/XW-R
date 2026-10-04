@@ -16,7 +16,7 @@ class FXWWorld;
  * 进度按「文明 × 神迹」记（`FCivilization::LandmarkTrials`），通关后奖励进首都库，每个文明每个神迹只通一次。
  * 档位按神迹的类：丰饶 / 余辉 1 档、庇护 / 启示 2 档、灾厄 3 档；关数 = 档 + 1。
  * 奖励按「当前时代 × 档」查 `LandmarkTrialRewards.csv`；建图时分给神迹的 S / A 术式这一版不发。
- * 数值在 `Params.csv` 的 `LandmarkTrial` 段。没有 AI 去闯（H-53）。
+ * 数值在 `Params.csv` 的 `LandmarkTrial` 段。规则兜底派队去闯见 `World/Rules.cpp`（AI d7）。
  */
 
 /** 闯关的可调参数 */

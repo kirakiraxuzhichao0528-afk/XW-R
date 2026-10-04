@@ -43,6 +43,8 @@ struct FPersonJob
 	FCityHandle TargetCity;
 	FName Id;
 	int32 SinceTurn = 0;
+	/** 闯神迹：领队记这一队连续没过几次（d7） */
+	int32 Misses = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FPersonJob& Job)
 	{
@@ -50,6 +52,7 @@ struct FPersonJob
 		Ar << Kind;
 		Job.Kind = (EPersonJobKind)Kind;
 		Ar << Job.Home << Job.TargetTile << Job.TargetCity << Job.Id << Job.SinceTurn;
+		Ar << Job.Misses;   // 2026-10-04（AI d7）—— 65 → 66
 		return Ar;
 	}
 };
@@ -69,6 +72,10 @@ struct FRuleStats
 	/** 传教：判定了几次、一共转了几个人（d6） */
 	int32 Preached = 0;
 	int32 Converted = 0;
+	/** 闯神迹：闯了几关、过了几关、通关几个（d7） */
+	int32 TrialTries = 0;
+	int32 TrialPassed = 0;
+	int32 TrialCleared = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
