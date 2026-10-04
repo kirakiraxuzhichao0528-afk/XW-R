@@ -1,0 +1,33 @@
+{
+ "Name": "e-2 晋升（e2）：打开规则兜底，甲信沉梦（Path.Slumber，配方 梦脂 + 珊泪），甲城有圣地和神坛。城里两个凡人神性 100、信甲的神：甲高理性容量 500、甲低 400；首都库放好配方的两件普通安抚物。过一回合规则让理性容量高的甲高晋升成初阶（吃掉那两件，库里不剩），甲低不动；再过一回合没有安抚物了，不再有人晋升",
+ "Civs": 2,
+ "RuleAI": true,
+ "CivGods": { "0": "Path.Slumber" },
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Faith": -1 },
+  { "Id": "甲低", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 400 },
+  { "Id": "甲高", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 500 },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 6, 5 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Shrine" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "梦脂", "Tier": "普通", "Id": "梦1" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "珊泪", "Tier": "普通", "Id": "珊1" },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲高", "Verb": "晋升", "Source": "规则", "Ok": true },
+  { "Check": "Rank", "Who": "甲高", "Rank": "初阶非凡者" },
+  { "Check": "Rank", "Who": "甲低", "Rank": "凡人" },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 0 },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲低", "Verb": "晋升", "Has": false },
+  { "Check": "Conservation" }
+ ]
+}

@@ -31,6 +31,11 @@
 #include "World/Treasure.h"
 #include "World/Missionary.h"
 #include "World/Creeds.h"
+#include "World/PromotionRecipes.h"
+#include "World/SequencePromotion.h"
+#include "World/SignatureSkills.h"
+#include "World/NeutralSkillPool.h"
+#include "World/Sequence.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/Items.h"
@@ -1782,6 +1787,97 @@ namespace
 		}
 	}
 
+	// ---- 晋升（e2） ----
+
+	/** 按这个人途径的配方，从首都库（句柄序）挑要吃的几件：只用配方要求的品级（不做完美晋升）；配方没写种类就挑互不相同的几种。凑不齐返回空 */
+	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& Stock)
+	{
+		TArray<FItemHandle> Out;
+		const FName Pathway = World.GetPathwayOf(H);
+		const FPromotionRecipeDef* Recipe = Pathway.IsNone() ? nullptr : XWPromotionRecipes::Find(P.Rank, Pathway);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
+		if (!Recipe || !Cost) { return Out; }
+		TArray<FName> Want = Recipe->Kinds;
+		TSet<FName> Used;
+		for (FItemHandle I : Stock)
+		{
+			if (Out.Num() >= Cost->Count) { break; }
+			const FItemInstance* It = World.Items.Find(I);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
+			if (Recipe->Kinds.Num() > 0)
+			{
+				const int32 K = Want.IndexOfByKey(It->DefId);
+				if (K == INDEX_NONE) { continue; }
+				Want.RemoveAt(K);
+			}
+			else
+			{
+				if (Used.Contains(It->DefId)) { continue; }
+				Used.Add(It->DefId);
+			}
+			Out.Add(I);
+		}
+		if (Out.Num() != Cost->Count) { Out.Reset(); }
+		return Out;
+	}
+
+	/**
+	 * 晋升（e2）：本文明有神坛的城里，市民就地晋升；每个文明每回合最多 1 人。候选 = 有途径（有信仰）、没罢工、没倒下的人（城主、王也算），
+	 * 按配方从首都库挑好安抚物、神赐术式取本途径表里第一条，过 `CanPromote` 的里面挑理性容量最高的（同分按城登记序、市民名单序）
+	 */
+	void PromoteOne(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+		if (!Capital.IsSet()) { return; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, Capital, Stock);
+		Stock.Sort();
+		FPersonHandle Best;
+		FCityHandle BestCity;
+		TArray<FItemHandle> BestItems;
+		FName BestSkill;
+		float BestCapacity = -1.0f;
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			for (FPersonHandle H : City->Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->bOnStrike || P->IsIncapacitated() || P->ReasonCapacity <= BestCapacity) { continue; }
+				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
+				if (Items.Num() == 0) { continue; }
+				TArray<const FNeutralSkillDef*> Skills;
+				XWSignatureSkills::GetGodSkills(World.GetPathwayOf(H), Skills);
+				if (Skills.Num() == 0 || !Skills[0]) { continue; }
+				if (XWSequence::CanPromote(World, H, CityHandle, Skills[0]->Id, Items) != EBreakthroughResult::Ok) { continue; }
+				Best = H;
+				BestCity = CityHandle;
+				BestItems = Items;
+				BestSkill = Skills[0]->Id;
+				BestCapacity = P->ReasonCapacity;
+			}
+		}
+		if (!Best.IsSet()) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::Promote;
+		C.Issuer = Best;
+		C.City = BestCity;
+		C.Items = BestItems;
+		C.Id = BestSkill;
+		const FNeutralSkillDef* Skill = nullptr;
+		{
+			TArray<const FNeutralSkillDef*> Skills;
+			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Best), Skills);
+			Skill = Skills.Num() > 0 ? Skills[0] : nullptr;
+		}
+		C.Reason = FString::Printf(TEXT("理性容量 %.0f（候选里最高），吃配方的 %d 件安抚物，神赐术式「%s」"), BestCapacity, BestItems.Num(), Skill ? *Skill->Name : *BestSkill.ToString());
+		IssueOne(World, Stats, C);
+	}
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -1803,6 +1899,7 @@ namespace
 		DispatchPreachers(World, CivHandle, Stats);   // 传教（d6）
 		DispatchTrialTeam(World, CivHandle, Stats);   // 闯神迹（d7）
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
+		PromoteOne(World, CivHandle, Stats);   // 城里的人：晋升（e2）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)
