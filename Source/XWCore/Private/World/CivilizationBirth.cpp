@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CivilizationBirth.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "Entity/AppearanceTypes.h"
 
 #include "Entity/PersonTemplate.h"
@@ -469,7 +470,8 @@ static bool CanBeBelieved(const FGod* God)
 
 /** ⭐ 半径内逐格基础产出按权重求和 */
 static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World,
-	float Food, float Production, float Science, float Culture, float Faith)
+	float Food, float Production, float Science, float Culture, float Faith,
+	const FCivilizationKnowledge* Knowledge = nullptr, const FCivilizationProgress* Progress = nullptr)
 {
 	const FHexGrid& Grid = World.GetGrid();
 	const FYieldTable& Table = FYieldTable::GetPlaceholder();   // ⭐ 与城市算产出同一张表
@@ -481,9 +483,12 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 	for (int32 Cell : Disk)
 	{
 		if (!Grid.IsValidIndex(Cell)) { continue; }
+		if (Knowledge && !Knowledge->IsExplored(Cell)) { continue; }   // 按认知看：没见过的格不计分（AI d3）
 		// 资源显示（2026-09-26）：选址时还没有文明，谁也没研究过——看不见的资源当作不存在
 		static const FCivilizationProgress NoProgress;
-		const FYields Y = Table.ComputeTileYields(World.GetMap(), Cell, &NoProgress);
+		const FYields Y = Knowledge
+			? Table.ComputeTileYields(Knowledge->GetBelievedMap(), Cell, Progress ? Progress : &NoProgress)
+			: Table.ComputeTileYields(World.GetMap(), Cell, &NoProgress);
 		Sum += Food * Y.Get(EYieldType::Food)
 			+ Production * Y.Get(EYieldType::Production)
 			+ Science * Y.Get(EYieldType::Science)
@@ -493,21 +498,24 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 	return Sum;
 }
 
-float ScoreCitySite(int32 Site, const FXWWorld& World)
+namespace
 {
+	/** 城址分：Knowledge 为空 = 读真实地图（无文明的人建国）；不为空 = 按这个文明的认知看（AI d3） */
+	float ScoreSiteImpl(int32 Site, const FXWWorld& World, const FCivilizationKnowledge* Knowledge, const FCivilizationProgress* Progress)
+	{
 	const FCivBirthParams::FSiteWeights& W = World.CivBirthParams.SiteWeights;
 	const FHexGrid& Grid = World.GetGrid();
-	const FWorldMap& Map = World.GetMap();
+	const FWorldMap& Map = Knowledge ? Knowledge->GetBelievedMap() : World.GetMap();
 	if (!Grid.IsValidIndex(Site)) { return 0.0f; }
 
 	float Score = 0.0f;
 
 	Score += SumWeightedYields(Site, W.RegionalRadius, World,
 		W.RegionalFood, W.RegionalProduction, W.RegionalScience,
-		W.RegionalCulture, W.RegionalFaith);
+		W.RegionalCulture, W.RegionalFaith, Knowledge, Progress);
 	Score += SumWeightedYields(Site, W.InnerRadius, World,
 		W.InnerFood, W.InnerProduction, W.InnerScience,
-		W.InnerCulture, W.InnerFaith);
+		W.InnerCulture, W.InnerFaith, Knowledge, Progress);
 
 	if (FCityRegistry::HasFreshWaterAt(Site, Map, Grid)) { Score += W.FreshWater; }
 	if (FCityRegistry::IsCoastalAt(Site, Map, Grid))     { Score += W.Coastal; }
@@ -517,22 +525,39 @@ float ScoreCitySite(int32 Site, const FXWWorld& World)
 	for (int32 Cell : Disk)
 	{
 		if (!Grid.IsValidIndex(Cell)) { continue; }
+		if (Knowledge && !Knowledge->IsExplored(Cell)) { continue; }
 		const FTile& Tile = Map.GetTile(Cell);
 
 		if (Tile.Feature == EFeatureType::Ice) { Score += W.Ice; }
 
-		if (!Tile.Resource.IsValid()) { continue; }
+		// 按认知看时只算认得出的资源
+		const FResourceDefinition* Def = Knowledge
+			? Knowledge->GetPerceivedResource(Cell, *Progress)
+			: (Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr);
+		if (!Knowledge && !Tile.Resource.IsValid()) { continue; }
+		if (Knowledge && !Def) { continue; }
 
 		// ⏳ 本作自定：「新资源」= 还没被任何城占有的资源格
 		if (!World.GetCities().GetTileOwner(Cell).IsSet()) { Score += W.NewResource; }
 
-		if (const FResourceDefinition* Def = XWResources::Find(Tile.Resource))
-		{
-			if (Def->Class == EResourceClass::Strategic) { Score += W.StrategicResource; }
-		}
+		if (Def && Def->Class == EResourceClass::Strategic) { Score += W.StrategicResource; }
 	}
 
 	return Score;
+	}
+}
+
+float ScoreCitySite(int32 Site, const FXWWorld& World)
+{
+	return ScoreSiteImpl(Site, World, nullptr, nullptr);
+}
+
+float ScoreCitySiteSeenBy(int32 Site, const FXWWorld& World, FCivilizationHandle Viewer)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Viewer);
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewer);
+	if (!Civ || !Knowledge) { return 0.0f; }
+	return ScoreSiteImpl(Site, World, Knowledge, &Civ->Progress);
 }
 
 int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkipOccupied)

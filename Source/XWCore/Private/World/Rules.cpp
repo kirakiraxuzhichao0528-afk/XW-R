@@ -17,6 +17,7 @@
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
 #include "World/BattleZones.h"
+#include "World/CivilizationBirth.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/Combat.h"
@@ -493,6 +494,7 @@ namespace
 	}
 
 	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
@@ -519,7 +521,8 @@ namespace
 			FString WhyEnd = TEXT("这种工作还没做");
 			switch (Job->Kind)
 			{
-			case EPersonJobKind::Improve: bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -554,7 +557,7 @@ namespace
 		return Taken;
 	}
 
-	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To);
+	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To, FPersonHandle Walker = FPersonHandle());
 
 	/** 派一个人出城做这份工作：出城那一格挑离目标最近的；成了就记上工作 */
 	bool SendOut(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who, const FPersonJob& Job, const FString& Why)
@@ -594,17 +597,18 @@ namespace
 		bool bWorked = false;
 	};
 
-	/** 从 From 走不走得到 To：只走见过的格、不穿城（口径同 MoveToward，控制区不算） */
-	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To)
+	/** 从 From 走不走得到 To：只走见过的格、不穿城；给了 Walker 再按他的边界规则绕开不让进的领土（口径同 MoveToward，控制区、被占不算） */
+	bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To, FPersonHandle Walker)
 	{
 		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
 		FPathRequest Request;
 		Request.StartTile = From;
 		Request.GoalTile = To;
 		Request.CostParams = Params;
-		Request.IsBlocked.BindLambda([&World, &Knowledge, To](int32 Tile)
+		Request.IsBlocked.BindLambda([&World, &Knowledge, To, Walker](int32 Tile)
 		{
-			return (Tile != To && World.IsCityCenter(Tile)) || !Knowledge.IsExplored(Tile);
+			if ((Tile != To && World.IsCityCenter(Tile)) || !Knowledge.IsExplored(Tile)) { return true; }
+			return Walker.IsSet() && !XWDiplomacy::MayEnterTerritory(World, Walker, Tile);
 		});
 		return Pathfinder.FindPath(Request).bSuccess;
 	}
@@ -692,6 +696,177 @@ namespace
 		return FString::Printf(TEXT("去 [%d, %d] 建%s：收益 +%.1f%s"), O.Col, O.Row, Def ? *Def->DisplayName : *T.Id.ToString(), T.Gain, T.bWorked ? TEXT("（正在耕作）") : TEXT(""));
 	}
 
+	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲） */
+	FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivilization& Civ, FPersonHandle King)
+	{
+		FPersonHandle Pick;
+		float PickValue = TNumericLimits<float>::Max();
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !P->IsStanding() || H == City.Governor || H == King) { continue; }
+			const int32* Work = City.WorkAssignments.Find(H);
+			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress)) : -1.0f;
+			if (Value < PickValue) { Pick = H; PickValue = Value; }
+		}
+		return Pick;
+	}
+
+	/** 这座城还能再派几个人出去：⌊(城里 + 在外) ÷ 外派人口比⌋ − 在外，且城里至少留够；城边看得见敌人时不派（一出城就会回撤） */
+	int32 DispatchRoom(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
+	{
+		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		if (VisibleThreatTiles(World, City.Civilization).ContainsByPredicate([&World, &City, Danger](int32 T) { return World.GetGrid().GetDistance(T, City.CenterTile) <= Danger; }))
+		{
+			return 0;
+		}
+		int32 Out = 0;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Home == CityHandle) { ++Out; } }
+		const int32 Ratio = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("外派人口比")));
+		const int32 Pop = City.Citizens.Num();
+		return FMath::Min((Pop + Out) / Ratio - Out, Pop - (int32)XWAIRules::GetThreshold(TEXT("城里至少留")));
+	}
+
+	// ---- 建城（d3） ----
+
+	struct FSiteChoice
+	{
+		int32 Tile = INDEX_NONE;
+		float Score = -1.0f;
+		float Raw = 0.0f;
+		int32 Distance = 0;
+	};
+
+	/** 这一格现在还能不能建城（同「建城」指令的检查：能建城的地形、不在任何城的领土里、离任何城 ≥ 最小间距） */
+	bool IsFoundableNow(const FXWWorld& World, int32 Tile)
+	{
+		if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return false; }
+		if (World.GetCities().GetTileOwner(Tile).IsSet()) { return false; }
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		for (FCityHandle H : All)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (C && World.GetGrid().GetDistance(Tile, C->CenterTile) < World.CityParams.MinDistanceBetweenCities) { return false; }
+		}
+		return true;
+	}
+
+	/**
+	 * 挑新城址（用户 2026-10-04 定）：Origin 周围「开拓最远距离」格内，见过的、现在能建城的、站得上去的、
+	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以外的格；分 = 按本文明认知算的城址分 × (1 − 折扣 × 距离)。
+	 * 分高的先，逐个试从 Starts 里某一格走不走得到，取第一个走得到的
+	 */
+	FSiteChoice FindCitySite(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TArray<int32>& Starts, const TSet<int32>& Taken, FPersonHandle Walker)
+	{
+		FSiteChoice None;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return None; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("开拓最远距离"));
+		const float Discount = XWAIRules::GetThreshold(TEXT("建城距离折扣"));
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Origin, Range, Disk);
+		TArray<FSiteChoice> Candidates;
+		for (int32 Tile : Disk)
+		{
+			if (Taken.Contains(Tile) || !Knowledge->IsExplored(Tile) || !IsFoundableNow(World, Tile)) { continue; }
+			if (!XWMovement::IsStandable(World.GetMap(), Tile, Walk)) { continue; }
+			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
+			const int32 Distance = World.GetGrid().GetDistance(Origin, Tile);
+			const float Raw = XWCivBirth::ScoreCitySiteSeenBy(Tile, World, CivHandle);
+			Candidates.Add({ Tile, Raw * FMath::Max(0.0f, 1.0f - Discount * Distance), Raw, Distance });
+		}
+		Candidates.Sort([](const FSiteChoice& A, const FSiteChoice& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
+		const float MinScore = XWAIRules::GetThreshold(TEXT("建城最低分"));
+		for (const FSiteChoice& S : Candidates)
+		{
+			if (S.Score < MinScore) { break; }
+			if (Starts.Contains(S.Tile) || Starts.ContainsByPredicate([&](int32 From) { return PathExists(World, *Knowledge, Walk, From, S.Tile, Walker); })) { return S; }
+		}
+		return None;
+	}
+
+	FString SiteWhy(const FXWWorld& World, const FSiteChoice& S)
+	{
+		const FHexOffset O = World.GetGrid().ToOffset(S.Tile);
+		return FString::Printf(TEXT("去 [%d, %d] 建城：城址分 %.1f，离派出城 %d 格，折后 %.1f"), O.Col, O.Row, S.Raw, S.Distance, S.Score);
+	}
+
+	/** 派人去建城：律令解开、本文明在外准备建城的人没到上限；从人口最多、人口够的城派（同样受外派上限约束） */
+	void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
+		int32 Settlers = 0;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (P && P->Civilization == CivHandle && J.Value.Kind == EPersonJobKind::FoundCity) { ++Settlers; }
+		}
+		if (Settlers >= (int32)XWAIRules::GetThreshold(TEXT("同时开拓上限"))) { return; }
+
+		const int32 MinPop = (int32)XWAIRules::GetThreshold(TEXT("开拓最少人口"));
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		const FCity* From = nullptr;
+		FCityHandle FromHandle;
+		for (FCityHandle H : Cities)   // 人口最多的；同人口取先登记的
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (!C || C->Citizens.Num() < MinPop || DispatchRoom(World, H, *C) <= 0) { continue; }
+			if (!From || C->Citizens.Num() > From->Citizens.Num()) { From = C; FromHandle = H; }
+		}
+		if (!From) { return; }
+
+		const FPersonHandle Pick = PickWorker(World, *From, *Civ, XWDiplomacy::GetKing(World, CivHandle));
+		if (!Pick.IsSet()) { return; }
+		TArray<int32> Ring;
+		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
+		const FSiteChoice Site = FindCitySite(World, CivHandle, From->CenterTile, Ring, TakenTargets(World, FPersonHandle()), Pick);
+		if (Site.Tile == INDEX_NONE) { return; }
+		FPersonJob Job;
+		Job.Kind = EPersonJobKind::FoundCity;
+		Job.Home = FromHandle;
+		Job.TargetTile = Site.Tile;
+		Job.SinceTurn = World.GetCurrentTurn();
+		SendOut(World, Stats, Pick, Job, SiteWhy(World, Site));
+	}
+
+	/** 准备建城的人这回合做什么：目标还能建、到了就建城；目标不能建了就从当前位置重挑；没到就走 */
+	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		if (!IsFoundableNow(World, Job.TargetTile))
+		{
+			const FSiteChoice Next = FindCitySite(World, P.Civilization, P.TileIndex, { P.TileIndex }, TakenTargets(World, Handle), Handle);
+			if (Next.Tile == INDEX_NONE) { OutWhyEnd = TEXT("附近没有能建城的格了"); return false; }
+			Job.TargetTile = Next.Tile;
+			Job.SinceTurn = World.GetCurrentTurn();
+		}
+		if (P.TileIndex == Job.TargetTile)
+		{
+			if (const FXWCommand* Found = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::FoundCity; }))
+			{
+				Order(Out, *Found, TEXT("到了，建城"));
+				return true;
+			}
+			OutWhyEnd = TEXT("到了却建不了城");
+			return false;
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		FString Fail;
+		FSiteChoice Shown;
+		Shown.Tile = Job.TargetTile;
+		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 建城"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到城址（") + Fail + TEXT("）");
+		return false;
+	}
+
 	/**
 	 * 按城派工作（用户 2026-10-04 定甲）：外派没满、城里留够人、这座城在外建改良的人没到上限，
 	 * 而且有收益够的格，就从城里挑一个人出城去建。挑「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派
@@ -700,8 +875,6 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
-		const int32 Ratio = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("外派人口比")));
-		const int32 MinStay = (int32)XWAIRules::GetThreshold(TEXT("城里至少留"));
 		const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("每城工匠上限"));
 		const float MinGain = XWAIRules::GetThreshold(TEXT("建改良最低收益"));
 		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
@@ -711,30 +884,17 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(CityHandle);
 			if (!City) { continue; }
-			int32 Out = 0, Builders = 0;
+			int32 Builders = 0;
 			for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
 			{
-				if (J.Value.Home != CityHandle) { continue; }
-				++Out;
-				if (J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
+				if (J.Value.Home == CityHandle && J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
 			}
-			const int32 Pop = City->Citizens.Num();
-			const int32 Allowed = FMath::Min((Pop + Out) / Ratio - Out, Pop - MinStay);
-			if (Allowed <= 0 || Builders >= BuilderCap) { continue; }
+			if (DispatchRoom(World, CityHandle, *City) <= 0 || Builders >= BuilderCap) { continue; }
 
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
 
-			FPersonHandle Pick;
-			float PickValue = TNumericLimits<float>::Max();
-			for (FPersonHandle H : City->Citizens)
-			{
-				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding() || H == City->Governor || H == King) { continue; }
-				const int32* Work = City->WorkAssignments.Find(H);
-				const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ->Progress)) : -1.0f;
-				if (Value < PickValue) { Pick = H; PickValue = Value; }
-			}
+			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King);
 			if (!Pick.IsSet()) { continue; }
 
 			FPersonJob Job;
@@ -795,7 +955,8 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先按城派工作（出城的人这回合接着按工作行动）
+		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）
+		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）

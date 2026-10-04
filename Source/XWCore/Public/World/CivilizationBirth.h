@@ -298,6 +298,12 @@ namespace XWCivBirth
 	XWCORE_API float ScoreCitySite(int32 Site, const FXWWorld& World);
 
 	/**
+	 * 同上，但按一个文明的认知看（AI 第 d3 步）：只算它见过的格，地形取认知地图，资源只算它认得出的；
+	 * 没见过的格不计分。已有文明的人出去建新城时选址用
+	 */
+	XWCORE_API float ScoreCitySiteSeenBy(int32 Site, const FXWWorld& World, FCivilizationHandle Viewer);
+
+	/**
 	 * ⭐⭐ 给一位开国者挑城址（XY-7）。
 	 *
 	 * ```
