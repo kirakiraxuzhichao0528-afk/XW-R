@@ -46,7 +46,7 @@ namespace XWGovernor
 	/**
 	 * 这座城吃到多少这种效果：城主加成（首都 / 其他）+ 王令（按首都城主）+ 城令（按本城城主）。
 	 * ⚠️ `CapitalYield` 只对首都有意义，调用方自己判是不是首都。
-	 * @param Yield 只对 `CapitalYield` / `CityYield` 有意义；其余传 `Num`
+	 * @param Yield 只对 `CapitalYield` / `CityYield` / `ImprovementYield` 有意义；其余传 `Num`
 	 */
 	XWCORE_API float SumCityEffect(FCityHandle City, EPolicyEffectType Type,
 		const FXWWorld& World, EYieldType Yield = EYieldType::Num);

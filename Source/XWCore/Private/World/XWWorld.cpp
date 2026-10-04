@@ -1826,10 +1826,21 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//   都按城主四维缩放、城主空缺就没有。唯一出口是 `XWGovernor::SumCityEffect`。
 	if (const FCity* CityData = Cities.Find(City))
 	{
+		// 徭役（H-158，2026-10-04）：本城领土上每处没被破坏的改良 +N
+		int32 Improved = 0;
+		for (int32 Tile : CityData->OwnedTiles)
+		{
+			if (GetMap().GetTile(Tile).GetWorkingImprovement().IsValid()) { ++Improved; }
+		}
 		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
 		{
 			Total.Values[Axis] += XWGovernor::SumCityEffect(City,
 				EPolicyEffectType::CityYield, *this, (EYieldType)Axis);
+			if (Improved > 0)
+			{
+				Total.Values[Axis] += Improved * XWGovernor::SumCityEffect(City,
+					EPolicyEffectType::ImprovementYield, *this, (EYieldType)Axis);
+			}
 
 			if (CityData->bIsCapital)
 			{
