@@ -29,6 +29,7 @@
 #include "World/Projects.h"
 #include "World/ProjectTypes.h"
 #include "World/Treasure.h"
+#include "World/Missionary.h"
 #include "World/Items.h"
 #include "World/WorldEvents.h"
 #include "World/TradeRoutes.h"
@@ -530,6 +531,7 @@ namespace
 	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
@@ -559,6 +561,7 @@ namespace
 			case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+			case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -1169,6 +1172,185 @@ namespace
 		return false;
 	}
 
+	// ---- 传教（d6） ----
+
+	struct FPreachChoice
+	{
+		FCityHandle City;
+		int32 Spot = INDEX_NONE;   // 站在城周围哪一格
+		int32 Distance = 0;
+	};
+
+	/** 这个人能不能去传（信本文明主神、布道 > 凡人守信才转得动人） */
+	bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
+	{
+		return Civ.PrimaryGod.IsSet() && P.BelievedGod == Civ.PrimaryGod
+			&& XWMissionary::GetPreach(World, H) > World.FaithParams.KeepByRank[0];
+	}
+
+	/**
+	 * 离 Origin「传教最远距离」格内、能去传的别国城，从近到远取第一个有落脚格的：这个文明见过那座城；不跳过的话，
+	 * 正在交战的国家（第 f 步）、本文明承诺过不对它传教的国家都不去。落脚格 = 城周围一格里见过的、站得上去的、没别人站着的、
+	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以外的、带上本人从 Starts 走得到的（不让进的领土走不进去）
+	 */
+	FPreachChoice FindPreachTarget(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TArray<int32>& Starts, FPersonHandle Walker, FCityHandle Except)
+	{
+		FPreachChoice None;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return None; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("传教最远距离"));
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		TArray<FPreachChoice> Candidates;
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		for (FCityHandle H : All)   // 注册表序：同距离取先登记的
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (!City || H == Except || !City->Civilization.IsSet() || City->Civilization == CivHandle) { continue; }
+			if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
+			if (XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
+			const FCivilizationHandle Owner = City->Civilization;
+			if (Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; })) { continue; }   // 承诺过不传：去了就违约
+			const int32 Distance = World.GetGrid().GetDistance(Origin, City->CenterTile);
+			if (Distance > Range) { continue; }
+			Candidates.Add({ H, INDEX_NONE, Distance });
+		}
+		Algo::StableSortBy(Candidates, [](const FPreachChoice& C) { return C.Distance; });
+		for (FPreachChoice& C : Candidates)
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			TArray<int32> Ring;
+			World.GetGrid().GetNeighbors(City->CenterTile, Ring);
+			Algo::StableSortBy(Ring, [&World, Origin](int32 T) { return World.GetGrid().GetDistance(Origin, T); });   // 离自己近的落脚格先试
+			for (int32 Spot : Ring)
+			{
+				if (Spot == INDEX_NONE || !Knowledge->IsExplored(Spot) || World.IsCityCenter(Spot) || !XWMovement::IsStandable(World.GetMap(), Spot, Walk)) { continue; }
+				if (World.GetOccupancy().GetPeopleAt(Spot).ContainsByPredicate([Walker](FPersonHandle P) { return P != Walker; })) { continue; }
+				if (Threats.ContainsByPredicate([&World, Spot, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Spot) <= SafeDistance; })) { continue; }
+				if (Walker.IsSet() && !XWDiplomacy::MayEnterTerritory(World, Walker, Spot)) { continue; }
+				if (!ReachableFrom(World, CivHandle, Starts, Spot, Walker)) { continue; }
+				C.Spot = Spot;
+				return C;
+			}
+		}
+		return None;
+	}
+
+	FString PreachWhy(const FXWWorld& World, const FPreachChoice& C)
+	{
+		const FCity* City = World.GetCities().Find(C.City);
+		return FString::Printf(TEXT("去「%s」传教：离派出城 %d 格"), City ? *City->Name : TEXT("?"), C.Distance);
+	}
+
+	/** 派人去传教：解开秘传、有主神、本文明在外传教的没到上限；在各座还能外派的城里，取离目标城最近的那一对派（城里布道最高的人） */
+	void DispatchPreachers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ || !Civ->PrimaryGod.IsSet() || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return; }
+		int32 Preachers = 0;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (J.Value.Kind == EPersonJobKind::Preach && P && P->Civilization == CivHandle) { ++Preachers; }
+		}
+		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("同时传教上限"))) { return; }
+
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		FCityHandle BestCity;
+		FPersonHandle BestWho;
+		FPreachChoice Best;
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：同距离取先登记的
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City || DispatchRoom(World, CityHandle, *City) <= 0) { continue; }
+			// 派谁：信本文明主神、布道最高的；城主、王、专家、倒下的、罢工的不派；同分按市民名单序
+			FPersonHandle Who;
+			float WhoPreach = -1.0f;
+			for (FPersonHandle H : City->Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King) { continue; }
+				if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || !CanPreachFor(World, H, *P, *Civ)) { continue; }
+				const float Preach = XWMissionary::GetPreach(World, H);
+				if (Preach > WhoPreach) { WhoPreach = Preach; Who = H; }
+			}
+			if (!Who.IsSet()) { continue; }
+			TArray<int32> Ring;
+			World.GetGrid().GetNeighbors(City->CenterTile, Ring);
+			const FPreachChoice C = FindPreachTarget(World, CivHandle, City->CenterTile, Ring, Who, FCityHandle());
+			if (C.City.IsSet() && (!Best.City.IsSet() || C.Distance < Best.Distance)) { Best = C; BestCity = CityHandle; BestWho = Who; }
+		}
+		if (!Best.City.IsSet()) { return; }
+		FPersonJob Job;
+		Job.Kind = EPersonJobKind::Preach;
+		Job.Home = BestCity;
+		Job.TargetCity = Best.City;
+		Job.TargetTile = Best.Spot;
+		Job.SinceTurn = World.GetCurrentTurn();
+		SendOut(World, Stats, BestWho, Job, PreachWhy(World, Best) + FString::Printf(TEXT("，布道 %.1f"), XWMissionary::GetPreach(World, BestWho)));
+	}
+
+	/**
+	 * 传教的人这回合做什么：正在传就站着等；上一次判定结束了就记结果——一个都没转过来就换附近下一座城；
+	 * 挨着目标城就下令传教；没到就走（落脚格被占了就换一格）
+	 */
+	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
+		if (!Civ || !CanPreachFor(World, Handle, P, *Civ)) { OutWhyEnd = TEXT("不能再传了（信仰变了）"); return false; }
+		if (P.PreachCity == Job.TargetCity && !P.bPreachPaused) { return true; }   // 在传：站着等判定
+
+		// 上一次判定的结果（从下令那回合起的「传教完成」）：记统计；一个都没转过来就换城
+		bool bSwitch = false;
+		for (const FWorldEvent& E : World.RecentEvents)
+		{
+			if (E.Kind != EWorldEventKind::PreachDone || E.Person != Handle || E.Turn < Job.SinceTurn) { continue; }
+			++Stats.Preached;
+			Stats.Converted += E.Count;
+			if (E.Count == 0) { bSwitch = true; }
+			Job.SinceTurn = World.GetCurrentTurn();   // 这一次记过了
+		}
+		const FCity* Target = World.GetCities().Find(Job.TargetCity);
+		const FCivilizationHandle Owner = Target ? Target->Civilization : FCivilizationHandle();
+		const bool bInvalid = !Target || !Owner.IsSet() || Owner == P.Civilization || XWDiplomacy::IsAtWar(World.GetEntities(), P.Civilization, Owner)
+			|| Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; });
+		if (bSwitch || bInvalid)
+		{
+			const FPreachChoice Next = FindPreachTarget(World, P.Civilization, P.TileIndex, { P.TileIndex }, Handle, Job.TargetCity);
+			if (!Next.City.IsSet()) { OutWhyEnd = bSwitch ? TEXT("转不动了，附近没有别的城") : TEXT("目标城不能传了，附近没有别的城"); return false; }
+			Job.TargetCity = Next.City;
+			Job.TargetTile = Next.Spot;
+			Job.SinceTurn = World.GetCurrentTurn();
+			Target = World.GetCities().Find(Job.TargetCity);
+		}
+
+		if (World.GetGrid().GetDistance(P.TileIndex, Target->CenterTile) == 1)
+		{
+			if (const FXWCommand* Preach = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Preach && C.City == Job.TargetCity; }))
+			{
+				Order(Out, *Preach, FString::Printf(TEXT("对「%s」传教"), *Target->Name));
+				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的判定
+			}
+			return true;   // 这回合下不了（比如行动用完）就原地等
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		if (World.GetOccupancy().GetPeopleAt(Job.TargetTile).ContainsByPredicate([Handle](FPersonHandle O) { return O != Handle; }))
+		{
+			const FPreachChoice Again = FindPreachTarget(World, P.Civilization, P.TileIndex, { P.TileIndex }, Handle, FCityHandle());
+			if (Again.City == Job.TargetCity) { Job.TargetTile = Again.Spot; }   // 同一座城换一格落脚
+		}
+		FString Fail;
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去「%s」传教"), *Target->Name), Out, &Fail)) { return true; }
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		return false;
+	}
+
 	// ---- 当专家 / 离岗（d4） ----
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
@@ -1332,10 +1514,11 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点；再排城里的专家
+		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教；再排城里的专家
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
 		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
+		DispatchPreachers(World, CivHandle, Stats);   // 传教（d6）
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
@@ -1380,6 +1563,8 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」探查：结算 %d 处，拿到 %d 件｜手里没探的图 %d 卷（含在做的秘藏神谕）"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」传教：判定 %d 次，转了 %d 人"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;

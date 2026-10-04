@@ -66,6 +66,9 @@ struct FRuleStats
 	/** 探查藏宝点：结算了几处、拿到几件（d5） */
 	int32 Explored = 0;
 	int32 ExploreGot = 0;
+	/** 传教：判定了几次、一共转了几个人（d6） */
+	int32 Preached = 0;
+	int32 Converted = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
