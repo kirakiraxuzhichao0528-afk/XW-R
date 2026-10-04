@@ -109,7 +109,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	// ⚠️ 这里直接用寻路器而不是 World.PlanPath —— 后者要一个站在地图上的"人"，
 	//    而此刻商人还没被派出来。
 	// 2026-10-04（AI c3 后）：口径对齐 `Establish` 真开时那一次寻路——派的是市民名单最后一个，
-	//   他先出城站到城周围一格，再按**他本人**的移动参数走（高低差、坡按人算；近海涉水关掉，H-140）；
+	//   他先出城站到城周围一格，再按**他本人**的移动参数走（高低差、坡、近海涉水都按人算）；
 	//   商路先登记再寻路，所以商人不受边界、控制区约束；途中不能穿过别的城。
 	//   原先从城中心按世界通用参数寻路，候选说能开、真开失败，规则兜底每回合重试。
 	{
@@ -127,8 +127,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		FPathRequest Request;
 		Request.StartTile = Start;
 		Request.GoalTile = ToCity->CenterTile;
-		Request.CostParams = World.GetMovementParamsFor(Merchant);
-		Request.CostParams.bCoastalWading = false;   // 商人不走水（H-140：远古近海涉水只给人走，古典再说）
+		Request.CostParams = World.GetMovementParamsFor(Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
 		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
 		Request.IsBlocked.BindLambda([&World, Goal](int32 Tile) { return Tile != Goal && World.IsCityCenter(Tile); });
