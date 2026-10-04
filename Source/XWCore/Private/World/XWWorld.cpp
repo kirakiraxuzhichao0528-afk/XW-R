@@ -2819,7 +2819,9 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		//
 		// ⏳ AI 真正的选择逻辑在 M8（效用评估）。这里只是个确定性的默认，
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
-		if (Civ->Progress.GetCurrentResearch(Tree).IsNone())
+		// 规则兜底开着、有王：研究由王下令（AI c2），这里不再替他挑
+		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(XWDiplomacy::GetKing(*this, CivHandle));
+		if (!bKingDecides && Civ->Progress.GetCurrentResearch(Tree).IsNone())
 		{
 			const FName Next = XWProgress::PickNextResearch(Tree, Civ->Progress, Trees);
 			if (!Next.IsNone())

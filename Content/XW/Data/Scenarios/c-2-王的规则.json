@@ -1,0 +1,35 @@
+{
+ "Name": "c-2 王的规则（c2）：打开规则兜底，过一回合——甲王给空着的树选研究（知识选采矿：解锁两种改良一条能力、花费低；社会选律令：政体、政令卡加多建城加分），来源记「规则」；甲探在乙城旁边、和平、国库 45，派代表团（派完还剩 35，不低于 30）；丙不是甲宣的仗、丙提议和，甲同意；不宣战、不戒备",
+ "Civs": 3,
+ "Peace": true,
+ "FreshKnowledge": true,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 32, 22 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "甲探", "Civ": 0, "Tile": [ 10, 5 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 45 },
+  { "Do": "Diplo", "A": 0, "B": 2, "State": "交战" },
+  { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "提议议和" },
+
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Mining", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "选研究", "Id": "Civic.CodeOfLaws", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "派代表团", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "同意议和", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "宣布戒备", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "正式宣战", "Has": false },
+  { "Check": "Conservation" }
+ ]
+}

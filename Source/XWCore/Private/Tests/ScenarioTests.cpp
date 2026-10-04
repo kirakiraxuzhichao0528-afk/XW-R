@@ -781,6 +781,26 @@ namespace XWScenario
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("文明的局面转不出 JSON")); }
 		}
+		else if (Check == TEXT("LogHas"))
+		{
+			// 指令日志里有没有这样一条（规则兜底 c2 起）：Verb、Who（下令的人）、Source、Id（指令里的 Id）、Ok（成没成）；Has（默认 true）
+			FString Verb, Source, IdText;
+			S.TryGetStringField(TEXT("Verb"), Verb);
+			S.TryGetStringField(TEXT("Source"), Source);
+			const bool bId = S.TryGetStringField(TEXT("Id"), IdText);
+			bool bOkWant = true;
+			const bool bOk = S.TryGetBoolField(TEXT("Ok"), bOkWant);
+			const FPersonHandle WhoHandle = Who.IsEmpty() ? FPersonHandle() : Run.Get(Who);
+			const bool bGot = Run.World.CommandLog.ContainsByPredicate([&](const FCommandLogEntry& E)
+			{
+				return (Verb.IsEmpty() || Verb == GetCommandVerbName(E.Verb)) && (Source.IsEmpty() || Source == GetCommandSourceName(E.Source))
+					&& (!WhoHandle.IsSet() || E.Issuer == WhoHandle) && (!bOk || E.Result.bOk == bOkWant)
+					&& (!bId || E.Command.Contains(FString::Printf(TEXT("\"Id\":\"%s\""), *IdText)));
+			});
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("指令日志里想要%s「%s」%s"), bWant ? TEXT("有") : TEXT("没有"), *Verb, *IdText)); }
+		}
 		else if (Check == TEXT("CmdLog"))
 		{
 			// 指令日志（AI 第 a 步）：Count（总条数）；或看最后一条：Verb、Code、Who（下令的人）、Source、Role

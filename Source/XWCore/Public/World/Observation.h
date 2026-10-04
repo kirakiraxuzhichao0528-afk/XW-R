@@ -306,6 +306,8 @@ struct FObservedCiv
 	int32 TruceUntil = INDEX_NONE;
 	bool bTheyOfferPeace = false;
 	bool bWeOfferPeace = false;
+	/** 正在打的仗是不是我宣的（本国自己的事，L1 就知道） */
+	bool bWeDeclared = false;
 	FOpinionBreakdown MyOpinion;
 	float MyFaithFriction = 0.0f;
 	TArray<FCityHandle> SeenCities;

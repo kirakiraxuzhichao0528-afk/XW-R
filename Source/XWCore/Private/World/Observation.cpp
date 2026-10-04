@@ -1480,7 +1480,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		FObservedCiv O;
 		O.Handle = Other;
 		O.Intel = XWDiplomacy::GetIntelLevel(World, CivHandle, Other);
-		if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, CivHandle, Other)) { O.State = Tie->State; O.TruceUntil = Tie->TruceUntil; }
+		if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, CivHandle, Other)) { O.State = Tie->State; O.TruceUntil = Tie->TruceUntil; O.bWeDeclared = Tie->bDeclaredByUs; }
 		O.bWeOfferPeace = PeaceOffered(World, CivHandle, Other);
 		O.bTheyOfferPeace = PeaceOffered(World, Other, CivHandle);
 		O.MyOpinion = XWDiplomacy::ComputeOpinion(World, CivHandle, Other);
@@ -2277,6 +2277,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		if (C.TruceUntil != INDEX_NONE && C.TruceUntil >= Obs.Turn) { O->SetNumberField(TEXT("truceUntil"), C.TruceUntil); }
 		if (C.bTheyOfferPeace) { O->SetBoolField(TEXT("theyOfferPeace"), true); }
 		if (C.bWeOfferPeace) { O->SetBoolField(TEXT("weOfferPeace"), true); }
+		if (C.State == (uint8)EDiplomaticState::War) { O->SetBoolField(TEXT("weDeclared"), C.bWeDeclared); }
 		O->SetObjectField(TEXT("myOpinion"), OpinionJson(World, C.MyOpinion));
 		if (C.MyFaithFriction != 0.0f) { O->SetNumberField(TEXT("myFaithFriction"), Round1(C.MyFaithFriction)); }
 		TArray<TSharedPtr<FJsonValue>> A;
