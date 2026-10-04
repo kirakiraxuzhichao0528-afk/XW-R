@@ -15,6 +15,8 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/PolicyContent.h"
+#include "Progress/ProgressTree.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/BattleZones.h"
 #include "World/CityBorders.h"
@@ -38,6 +40,7 @@
 #include "World/ResourceTypes.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
+#include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
@@ -900,6 +903,266 @@ namespace
 			if (T.bFailed) { CloseMostCommon(ECommandVerb::OpenTradeRoute, T, TEXT(""), TEXT("")); }
 		}
 	};
+
+	/** 文明 Me 认识的别国（注册表序）：见过它的城中心或人，或已有交战 / 代表团 / 商路 / 协议 / 提议（用户 2026-10-04 定乙） */
+	void GetKnownCivs(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
+	{
+		const FEntityRegistry& Entities = World.GetEntities();
+		const FCivilization* Mine = Entities.FindCivilization(Me);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Me);
+		if (!Mine) { return; }
+		TSet<FCivilizationHandle> Remembered;
+		if (Knowledge)
+		{
+			for (int32 T = 0; T < World.GetGrid().GetTileCount(); ++T)
+			{
+				const FLastKnownOccupant& Memory = Knowledge->GetLastKnownOccupant(T);
+				if (Memory.bHasKnowledge && Memory.Civilization.IsSet()) { Remembered.Add(Memory.Civilization); }
+			}
+		}
+		TArray<FCivilizationHandle> All;
+		Entities.GetAllCivilizations(All);
+		for (FCivilizationHandle Other : All)
+		{
+			const FCivilization* Civ = Entities.FindCivilization(Other);
+			if (Other == Me || !Civ) { continue; }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Other, Cities);
+			if (Civ->People.Num() == 0 && Cities.Num() == 0) { continue; }   // 覆灭了
+			bool bKnown = Remembered.Contains(Other);
+			if (!bKnown && Knowledge)
+			{
+				for (FPersonHandle H : Civ->People)
+				{
+					const FPerson* P = Entities.FindPerson(H);
+					if (P && P->IsOnMap() && Knowledge->IsVisible(P->TileIndex)) { bKnown = true; break; }
+				}
+				for (FCityHandle H : Cities)
+				{
+					const FCity* City = World.GetCities().Find(H);
+					if (City && Knowledge->IsExplored(City->CenterTile)) { bKnown = true; break; }
+				}
+			}
+			if (!bKnown)
+			{
+				const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, Me, Other);
+				bKnown = (Tie && Tie->State == (uint8)EDiplomaticState::War)
+					|| Mine->DelegationsSent.Contains(Other) || Civ->DelegationsSent.Contains(Me)
+					|| XWDiplomacy::HasTradeRouteBetween(World, Me, Other)
+					|| Mine->Agreements.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
+					|| Civ->Agreements.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
+					|| Mine->DealOffers.Contains(Other) || Civ->DealOffers.Contains(Me);
+			}
+			if (bKnown) { Out.Add(Other); }
+		}
+	}
+
+	bool PeaceOffered(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+	{
+		const FDiplomaticTie* Tie = XWDiplomacy::FindTie(World.GetEntities(), By, Target);
+		return Tie && Tie->State == (uint8)EDiplomaticState::War && Tie->PeaceOfferTurn != INDEX_NONE
+			&& World.GetCurrentTurn() - Tie->PeaceOfferTurn <= World.DiplomacyParams.PeaceOfferTurns;
+	}
+
+	void SortedStockpile(const FCivilization& Civ, TArray<TPair<FName, float>>& Out)
+	{
+		for (const TPair<FName, float>& S : Civ.ResourceStockpile)
+		{
+			const FResourceDefinition* Def = S.Value > 0.0f ? XWResources::Find(S.Key) : nullptr;
+			if (Def && (Def->Class == EResourceClass::Luxury || Def->Class == EResourceClass::Strategic)) { Out.Add({ S.Key, S.Value }); }
+		}
+		Out.Sort([](const TPair<FName, float>& A, const TPair<FName, float>& B) { return A.Key.LexicalLess(B.Key); });   // 存量表是哈希表：排个序，确定
+	}
+
+	/**
+	 * 王能做的事（AI 第 b4 步）：选研究、选信条、图纸提前、答复交易、外交逐条列；插政令、提交易给部件。
+	 * 外交按每个认识的国家列，下不了的记在那个国家的块里（关系不对、对方没提的不记）。
+	 */
+	class FCivActionLister : public FListerBase
+	{
+	public:
+		FCivActionLister(const FXWWorld& InWorld, const FCivilization& InCiv, FCivObservation& InOut)
+			: FListerBase(InWorld, InOut.Issuer, InOut.Actions, InOut.Unavailable), Civ(InCiv), Out(InOut) {}
+
+		void Run()
+		{
+			ListResearch();
+			ListPolicies();
+			ListCreeds();
+			ListBlueprints();
+			ListDiplomacy();
+			ListDealAnswers();
+			ListDealParts();
+		}
+
+	private:
+		const FCivilization& Civ;
+		FCivObservation& Out;
+
+		void ListResearch()
+		{
+			FTry T;
+			for (const FProgressNode& Node : World.GetTrees().GetAllNodes())
+			{
+				if (Civ.Progress.HasResearched(Node.Id) || Civ.Progress.GetCurrentResearch(Node.Tree) == Node.Id) { continue; }
+				FXWCommand C = Make(ECommandVerb::SetResearch);
+				C.Id = Node.Id;
+				Try(C, T);
+			}
+			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), TEXT("没有能研究的节点"));
+		}
+
+		void ListPolicies()
+		{
+			// 部件：每个槽能插哪些卡（插着的那张不算）
+			if (Civ.Policies.Slots.Num() == 0) { return; }
+			FTry T;
+			for (int32 Slot = 0; Slot < Civ.Policies.Slots.Num(); ++Slot)
+			{
+				FPolicySlotParts Parts;
+				Parts.Slot = Slot;
+				for (const FPolicyCardDef& Card : XWPolicy::GetPolicyCards())
+				{
+					if (Civ.Policies.Slots[Slot].Card == Card.Id) { continue; }
+					FXWCommand C = Make(ECommandVerb::SlotPolicy);
+					C.Id = Card.Id;
+					C.Slot = Slot;
+					if (Try(C, T, false)) { Parts.Cards.Add(Card.Id); }
+				}
+				if (Parts.Cards.Num() > 0) { Out.PolicyParts.Add(MoveTemp(Parts)); }
+			}
+			if (Out.PolicyParts.Num() == 0) { CloseMostCommon(ECommandVerb::SlotPolicy, T, TEXT("NothingToSlot"), TEXT("没有能插的政令卡")); }
+		}
+
+		void ListCreeds()
+		{
+			FTry T;
+			for (const FCreedDef& Def : XWCreeds::GetAll())
+			{
+				FXWCommand C = Make(ECommandVerb::ChooseCreed);
+				C.Id = Def.Id;
+				Try(C, T);
+			}
+			CloseMostCommon(ECommandVerb::ChooseCreed, T, TEXT("NothingToChoose"), TEXT("没有能选的信条"));
+		}
+
+		void ListBlueprints()
+		{
+			// 没解开的图纸，排第一的那张不列（已经在最前面）
+			bool bFirst = true;
+			FTry T;
+			for (const FSkillBlueprint& B : Civ.SkillBlueprints)
+			{
+				if (B.bUnlocked) { continue; }
+				if (bFirst) { bFirst = false; continue; }
+				FXWCommand C = Make(ECommandVerb::PrioritizeBlueprint);
+				C.Id = B.Skill;
+				Try(C, T);
+			}
+			if (T.bFailed) { CloseMostCommon(ECommandVerb::PrioritizeBlueprint, T, TEXT(""), TEXT("")); }
+		}
+
+		void ListDiplomacy()
+		{
+			static const ECommandVerb Verbs[] = { ECommandVerb::Guard, ECommandVerb::LiftGuard, ECommandVerb::FormalWar, ECommandVerb::SurpriseWar,
+				ECommandVerb::HolyWar, ECommandVerb::ProposePeace, ECommandVerb::AcceptPeace, ECommandVerb::RejectPeace, ECommandVerb::SendDelegation };
+			for (FObservedCiv& Other : Out.Others)
+			{
+				for (ECommandVerb Verb : Verbs)
+				{
+					FXWCommand C = Make(Verb);
+					C.TargetCiv = Other.Handle;
+					const FCommandResult R = XWCommand::Check(World, C);
+					if (R.bOk) { Actions.Add(C); }
+					else if (R.Code != TEXT("WrongState") && R.Code != TEXT("NoOffer")) { Other.Blocked.Add({ Verb, R.Code, R.Text }); }
+				}
+			}
+		}
+
+		void ListDealAnswers()
+		{
+			for (const TPair<FCivilizationHandle, FDealOffer>& Offer : Out.OffersToMe)
+			{
+				for (bool bAccept : { true, false })
+				{
+					FXWCommand C = Make(ECommandVerb::AnswerDeal);
+					C.TargetCiv = Offer.Key;
+					C.bFlag = bAccept;
+					const FCommandResult R = XWCommand::Check(World, C);
+					if (R.bOk) { Actions.Add(C); }
+					else
+					{
+						const FCivilization* From = World.GetEntities().FindCivilization(Offer.Key);
+						Unavailables.Add({ ECommandVerb::AnswerDeal, R.Code, FString::Printf(TEXT("%s「%s」的提议：%s"), bAccept ? TEXT("同意") : TEXT("拒绝"), From ? *From->Name : TEXT(""), *R.Text) });
+					}
+				}
+			}
+		}
+
+		void ListDealParts()
+		{
+			// 部件：和有商路的国家，我能给的、我能要的。对方的家底 L3 才知道（用户 2026-10-04 定甲）
+			const FEntityRegistry& Entities = World.GetEntities();
+			bool bAnyPartner = false;
+			for (const FObservedCiv& Other : Out.Others)
+			{
+				if (!Other.bTradeRoute) { continue; }
+				bAnyPartner = true;
+				const FCivilization* Them = Entities.FindCivilization(Other.Handle);
+				if (!Them) { continue; }
+				FDealParts Parts;
+				Parts.Partner = Other.Handle;
+				AddSide(Out.Civ, Civ, /*bKnowAll*/ true, Parts.CanGive);
+				AddSide(Other.Handle, *Them, Other.Intel >= EIntelLayer::Domestic, Parts.CanAsk);
+				Out.DealParts.Add(MoveTemp(Parts));
+			}
+			if (!bAnyPartner && Out.Others.Num() > 0)
+			{
+				Unavailables.Add({ ECommandVerb::ProposeDeal, TEXT("NoTradeRoute"), TEXT("和认识的国家都没有商路，交易不了") });
+			}
+		}
+
+		/** 一方能拿出来的东西；bKnowAll = false 时只列不用知道家底的项，数量写 -1（不知道） */
+		void AddSide(FCivilizationHandle Giver, const FCivilization& G, bool bKnowAll, TArray<FDealItem>& Out2) const
+		{
+			auto Add = [&Out2](EDealItemKind Kind, float Amount, FName Id = NAME_None, FItemHandle Item = FItemHandle(), FCityHandle City = FCityHandle())
+			{
+				FDealItem D;
+				D.Kind = (uint8)Kind;
+				D.Amount = Amount;
+				D.Id = Id;
+				D.Item = Item;
+				D.City = City;
+				Out2.Add(D);
+			};
+			Add(EDealItemKind::Gold, bKnowAll ? FMath::FloorToFloat(G.Treasury.Get(EYieldType::Gold)) : -1.0f);
+			Add(EDealItemKind::GoldPerTurn, bKnowAll ? FMath::FloorToFloat(World.ComputeCivilizationYields(Giver).Get(EYieldType::Gold)) : -1.0f);
+			Add(EDealItemKind::NoPreachPromise, 0.0f);
+			Add(EDealItemKind::OpenBorders, 0.0f);
+			// 城：首都不能交；对方的只列我见过的
+			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Out.Civ);
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Giver, Cities);
+			for (FCityHandle H : Cities)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (!City || City->bIsCapital) { continue; }
+				if (Giver != Out.Civ && (!Knowledge || !Knowledge->IsExplored(City->CenterTile))) { continue; }
+				Add(EDealItemKind::City, 0.0f, NAME_None, FItemHandle(), H);
+			}
+			if (!bKnowAll) { return; }
+			TArray<TPair<FName, float>> Stock;
+			SortedStockpile(G, Stock);
+			for (const TPair<FName, float>& S : Stock) { Add(EDealItemKind::Resource, FMath::FloorToFloat(S.Value), S.Key); }
+			for (FCityHandle H : Cities)
+			{
+				TArray<FItemHandle> Stored;
+				XWItems::GetStoredIn(World, H, Stored);
+				for (FItemHandle Item : Stored) { if (XWDiplomacy::CanTradeItem(World, Item, Giver)) { Add(EDealItemKind::Item, 1.0f, NAME_None, Item); } }
+			}
+			for (const FSkillBlueprint& B : G.SkillBlueprints) { if (B.bUnlocked) { Add(EDealItemKind::Blueprint, 0.0f, B.Skill); } }
+		}
+	};
 }
 
 FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
@@ -1026,6 +1289,133 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 		ObserveArea(World, *Viewer, FPersonHandle(), Area, Out.Tiles, Out.People, Out.Cities);
 	}
 	if (Out.Issuer.IsSet()) { FCityActionLister(World, *City, Out).Run(); }
+	return Out;
+}
+
+FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle CivHandle)
+{
+	FCivObservation Out;
+	Out.Turn = World.GetCurrentTurn();
+	Out.Civ = CivHandle;
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
+	if (!Civ) { return Out; }
+	const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+	if (Entities.FindPerson(King)) { Out.Issuer = King; }
+
+	// --- 本文明 ---
+	Out.Treasury = Civ->Treasury;
+	Out.Yields = World.ComputeCivilizationYields(CivHandle);
+	Out.WarWeariness = Civ->WarWeariness;
+	Out.Era = Civ->Progress.Era;
+	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
+	{
+		const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)T);
+		Out.Research.Add(Node);
+		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
+	}
+	Out.Government = Civ->Policies.Government;
+	Out.PolicySlots = Civ->Policies.Slots;
+	for (int32 Layer = 1; Layer <= 7; ++Layer)
+	{
+		if (const FCreedDef* Creed = XWCreeds::GetChosen(World, CivHandle, Layer)) { Out.Creeds.Add(Creed->Id); }
+	}
+	Out.Blueprints = Civ->SkillBlueprints;
+	SortedStockpile(*Civ, Out.Stockpile);
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(CivHandle, Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City) { continue; }
+		FCitySummary S;
+		S.Handle = H;
+		S.Population = City->GetPopulation();
+		S.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
+		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCitySerenity(H, World).GetLevel());
+		S.bUnrest = City->UnrestGod.IsSet();
+		S.bEngaged = XWCityDefense::IsEngaged(World, H);
+		if (City->ProductionQueue.Num() > 0) { S.QueueHead = City->ProductionQueue[0].Describe(); }
+		Out.Cities.Add(S);
+	}
+	Out.RankCounts.Init(0, (int32)ESequenceRank::Num);
+	for (FPersonHandle H : Civ->People)
+	{
+		const FPerson* P = Entities.FindPerson(H);
+		if (!P) { continue; }
+		++Out.RankCounts[(int32)P->Rank];
+		if (P->Rank != ESequenceRank::Mortal) { Out.Elites.Add(H); }
+	}
+
+	// --- 外交：只列认识的国家，按情报层裁剪 ---
+	TArray<FCivilizationHandle> Known;
+	GetKnownCivs(World, CivHandle, Known);
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+	for (FCivilizationHandle Other : Known)
+	{
+		const FCivilization* Them = Entities.FindCivilization(Other);
+		FObservedCiv O;
+		O.Handle = Other;
+		O.Intel = XWDiplomacy::GetIntelLevel(World, CivHandle, Other);
+		if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, CivHandle, Other)) { O.State = Tie->State; O.TruceUntil = Tie->TruceUntil; }
+		O.bWeOfferPeace = PeaceOffered(World, CivHandle, Other);
+		O.bTheyOfferPeace = PeaceOffered(World, Other, CivHandle);
+		O.MyOpinion = XWDiplomacy::ComputeOpinion(World, CivHandle, Other);
+		O.MyFaithFriction = XWDiplomacy::GetFaithFriction(Entities, CivHandle, Other);
+		TArray<FCityHandle> TheirCities;
+		World.GetCities().GetCitiesOf(Other, TheirCities);
+		for (FCityHandle H : TheirCities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (City && Knowledge && Knowledge->IsExplored(City->CenterTile)) { O.SeenCities.Add(H); }
+		}
+		O.bTradeRoute = XWDiplomacy::HasTradeRouteBetween(World, CivHandle, Other);
+		O.bDelegationSent = Civ->DelegationsSent.Contains(Other);
+		O.bDelegationReceived = Them->DelegationsSent.Contains(CivHandle);
+		if (O.Intel >= EIntelLayer::Surface)
+		{
+			O.King = XWDiplomacy::GetKing(World, Other);
+			O.God = Them->PrimaryGod;
+			O.TheirOpinion = XWDiplomacy::ComputeOpinion(World, Other, CivHandle);
+			O.CityCount = TheirCities.Num();
+			for (FCivilizationHandle Third : Known)
+			{
+				if (Third == Other) { continue; }
+				if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, Other, Third)) { O.ThirdParties.Add({ Third, Tie->State }); }
+			}
+		}
+		if (O.Intel >= EIntelLayer::Domestic)
+		{
+			O.Treasury = Them->Treasury;
+			for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { O.Research.Add(Them->Progress.GetCurrentResearch((EProgressTree)T)); }
+			for (FCityHandle H : O.SeenCities) { O.CityPopulations.Add({ H, World.GetCities().Find(H)->GetPopulation() }); }
+			SortedStockpile(*Them, O.Stockpile);
+			for (FCityHandle H : TheirCities)
+			{
+				TArray<FItemHandle> Stored;
+				XWItems::GetStoredIn(World, H, Stored);
+				for (FItemHandle Item : Stored) { if (XWDiplomacy::CanTradeItem(World, Item, Other)) { O.TradableItems.Add(Item); } }
+			}
+		}
+		Out.Others.Add(MoveTemp(O));
+	}
+
+	// 协议与提议（协议记在给出方，提议记在提议方）
+	Out.AgreementsGiven = Civ->Agreements;
+	TArray<FCivilizationHandle> All;
+	Entities.GetAllCivilizations(All);
+	for (FCivilizationHandle Other : All)
+	{
+		const FCivilization* Them = Entities.FindCivilization(Other);
+		if (Other == CivHandle || !Them) { continue; }
+		for (const FDealAgreement& A : Them->Agreements) { if (A.Receiver == CivHandle) { Out.AgreementsReceived.Add({ Other, A }); } }
+		const FDealOffer* Offer = Them->DealOffers.Find(CivHandle);
+		if (Offer && World.GetCurrentTurn() - Offer->Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersToMe.Add({ Other, *Offer }); }
+		const FDealOffer* Mine = Civ->DealOffers.Find(Other);
+		if (Mine && World.GetCurrentTurn() - Mine->Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersFromMe.Add({ Other, *Mine }); }
+	}
+
+	if (Out.Issuer.IsSet()) { FCivActionLister(World, *Civ, Out).Run(); }
 	return Out;
 }
 
@@ -1510,6 +1900,313 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		}
 		Root->SetObjectField(TEXT("craft"), O);
 	}
+	return Write(Root, bPretty);
+}
+
+namespace
+{
+	FString GodName(const FXWWorld& World, FGodHandle God)
+	{
+		const FGod* G = World.GetGods().Find(God);
+		return G ? G->Name : FString();
+	}
+
+	TSharedRef<FJsonObject> OpinionJson(const FXWWorld& World, const FOpinionBreakdown& B)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetNumberField(TEXT("total"), Round1(B.Total));
+		O->SetStringField(TEXT("level"), XWDiplomacy::GetOpinionLevelName(World, B.Total));
+		TSharedRef<FJsonObject> Parts = MakeShared<FJsonObject>();
+		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+		{
+			if (B.Contributions[I] != 0.0f) { Parts->SetNumberField(GetOpinionSourceName((EOpinionSource)I), Round1(B.Contributions[I])); }
+		}
+		O->SetObjectField(TEXT("parts"), Parts);
+		return O;
+	}
+
+	TSharedRef<FJsonObject> YieldsJson(const FYields& Y, bool bTreasuryOnly)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		if (bTreasuryOnly)
+		{
+			for (EYieldType T : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { O->SetNumberField(GetYieldName(T), Round1(Y.Get(T))); }
+		}
+		else
+		{
+			for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { O->SetNumberField(GetYieldName((EYieldType)T), Round1(Y.Get((EYieldType)T))); }
+		}
+		return O;
+	}
+
+	FString NodeName(const FXWWorld& World, FName Node)
+	{
+		if (Node.IsNone()) { return FString(); }
+		const FProgressNode* Def = World.GetTrees().FindNode(Node);
+		return Def ? NameAndId(Def->DisplayName, Node) : Node.ToString();
+	}
+
+	TArray<TSharedPtr<FJsonValue>> StockJson(const TArray<TPair<FName, float>>& Stock)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (const TPair<FName, float>& S : Stock)
+		{
+			const FResourceDefinition* Def = XWResources::Find(S.Key);
+			A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）× %.0f"), Def ? *Def->DisplayName : *S.Key.ToString(), *S.Key.ToString(), S.Value)));
+		}
+		return A;
+	}
+
+	FString ItemText(const FXWWorld& World, FItemHandle H)
+	{
+		return FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation));
+	}
+
+	TSharedRef<FJsonObject> DealItemJson(const FXWWorld& World, const FDealItem& D)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const EDealItemKind Kind = (EDealItemKind)D.Kind;
+		O->SetStringField(TEXT("kind"), GetDealItemKindName(Kind));
+		if (Kind == EDealItemKind::Gold || Kind == EDealItemKind::GoldPerTurn || Kind == EDealItemKind::Resource)
+		{
+			if (D.Amount < 0.0f) { O->SetStringField(TEXT("amount"), TEXT("不知道")); }
+			else { O->SetNumberField(TEXT("amount"), D.Amount); }
+		}
+		if (!D.Id.IsNone())
+		{
+			const FResourceDefinition* Res = Kind == EDealItemKind::Resource ? XWResources::Find(D.Id) : nullptr;
+			O->SetStringField(TEXT("id"), Res ? NameAndId(Res->DisplayName, D.Id) : Kind == EDealItemKind::Blueprint ? NameAndId(SkillName(D.Id), D.Id) : D.Id.ToString());
+		}
+		if (D.Item.IsSet()) { O->SetStringField(TEXT("item"), ItemText(World, D.Item)); }
+		if (D.City.IsSet()) { O->SetStringField(TEXT("city"), CityName(World, D.City)); }
+		return O;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> DealItemsJson(const FXWWorld& World, const TArray<FDealItem>& Items)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (const FDealItem& D : Items) { A.Add(MakeShared<FJsonValueObject>(DealItemJson(World, D))); }
+		return A;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> OffersJson(const FXWWorld& World, const TArray<TPair<FCivilizationHandle, FDealOffer>>& Offers)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (const TPair<FCivilizationHandle, FDealOffer>& P : Offers)
+		{
+			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetStringField(TEXT("with"), CivName(World, P.Key));
+			O->SetNumberField(TEXT("turn"), P.Value.Turn);
+			if (P.Value.bDemand) { O->SetBoolField(TEXT("demand"), true); }
+			O->SetArrayField(TEXT("gives"), DealItemsJson(World, P.Value.Gives));
+			O->SetArrayField(TEXT("wants"), DealItemsJson(World, P.Value.Wants));
+			A.Add(MakeShared<FJsonValueObject>(O));
+		}
+		return A;
+	}
+
+	TSharedRef<FJsonObject> AgreementJson(const FXWWorld& World, FCivilizationHandle With, const FDealAgreement& A)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("with"), CivName(World, With));
+		O->SetStringField(TEXT("kind"), GetDealItemKindName((EDealItemKind)A.Kind));
+		if (A.Amount != 0.0f) { O->SetNumberField(TEXT("amount"), A.Amount); }
+		O->SetNumberField(TEXT("untilTurn"), A.UntilTurn);
+		return O;
+	}
+}
+
+FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
+{
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("turn"), Obs.Turn);
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Obs.Civ);
+
+	// 本文明
+	TSharedRef<FJsonObject> Me = MakeShared<FJsonObject>();
+	if (Civ)
+	{
+		Me->SetStringField(TEXT("name"), Civ->Name);
+		Me->SetStringField(TEXT("god"), GodName(World, Civ->PrimaryGod));
+		Me->SetStringField(TEXT("capital"), CityName(World, World.GetCities().GetCapitalOf(Obs.Civ)));
+	}
+	Me->SetStringField(TEXT("king"), PersonName(World, Obs.Issuer));
+	Me->SetNumberField(TEXT("era"), Obs.Era);
+	Me->SetObjectField(TEXT("treasury"), YieldsJson(Obs.Treasury, true));
+	Me->SetObjectField(TEXT("yields"), YieldsJson(Obs.Yields, false));
+	Me->SetNumberField(TEXT("warWeariness"), Round1(Obs.WarWeariness));
+	TArray<TSharedPtr<FJsonValue>> Research;
+	for (int32 T = 0; T < Obs.Research.Num(); ++T)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("tree"), GetProgressTreeName((EProgressTree)T));
+		O->SetStringField(TEXT("node"), NodeName(World, Obs.Research[T]));
+		O->SetNumberField(TEXT("invested"), Round1(Obs.ResearchInvested[T]));
+		Research.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("research"), Research);
+	const FGovernmentDef* Gov = XWPolicy::FindGovernment(Obs.Government);
+	Me->SetStringField(TEXT("government"), Gov ? NameAndId(Gov->DisplayName, Obs.Government) : Obs.Government.ToString());
+	TArray<TSharedPtr<FJsonValue>> Slots;
+	for (int32 I = 0; I < Obs.PolicySlots.Num(); ++I)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetNumberField(TEXT("slot"), I);
+		O->SetStringField(TEXT("type"), GetPolicySlotTypeName(Obs.PolicySlots[I].Type));
+		const FPolicyCardDef* Card = XWPolicy::FindCard(Obs.PolicySlots[I].Card);
+		O->SetStringField(TEXT("card"), Card ? NameAndId(Card->DisplayName, Card->Id) : FString());
+		Slots.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("policies"), Slots);
+	TArray<TSharedPtr<FJsonValue>> Creeds;
+	for (FName Id : Obs.Creeds)
+	{
+		const FCreedDef* Def = XWCreeds::Find(Id);
+		Creeds.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->Name, Id) : Id.ToString()));
+	}
+	Me->SetArrayField(TEXT("creeds"), Creeds);
+	TArray<TSharedPtr<FJsonValue>> Blueprints;
+	for (const FSkillBlueprint& B : Obs.Blueprints)
+	{
+		Blueprints.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s%s"), *NameAndId(SkillName(B.Skill), B.Skill), B.bUnlocked ? TEXT("（已解开）") : TEXT(""))));
+	}
+	Me->SetArrayField(TEXT("blueprints"), Blueprints);
+	Me->SetArrayField(TEXT("stockpile"), StockJson(Obs.Stockpile));
+	TArray<TSharedPtr<FJsonValue>> Cities;
+	for (const FCitySummary& S : Obs.Cities)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FCity* City = World.GetCities().Find(S.Handle);
+		O->SetStringField(TEXT("name"), CityName(World, S.Handle));
+		if (City) { O->SetStringField(TEXT("governor"), PersonName(World, City->Governor)); }
+		O->SetNumberField(TEXT("population"), S.Population);
+		O->SetStringField(TEXT("loyaltyLevel"), S.LoyaltyLevel);
+		O->SetStringField(TEXT("serenityLevel"), S.SerenityLevel);
+		if (S.bUnrest) { O->SetBoolField(TEXT("unrest"), true); }
+		if (S.bEngaged) { O->SetBoolField(TEXT("engaged"), true); }
+		if (!S.QueueHead.IsEmpty()) { O->SetStringField(TEXT("building"), S.QueueHead); }
+		Cities.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("cities"), Cities);
+	TSharedRef<FJsonObject> Ranks = MakeShared<FJsonObject>();
+	for (int32 R = 0; R < Obs.RankCounts.Num(); ++R) { if (Obs.RankCounts[R] > 0) { Ranks->SetNumberField(GetSequenceRankName((ESequenceRank)R), Obs.RankCounts[R]); } }
+	Me->SetObjectField(TEXT("people"), Ranks);
+	TArray<TSharedPtr<FJsonValue>> Elites;
+	for (FPersonHandle H : Obs.Elites)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { continue; }
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("name"), P->Name);
+		O->SetStringField(TEXT("rank"), GetSequenceRankName(P->Rank));
+		if (P->IsOnMap()) { O->SetField(TEXT("tile"), TileValue(World, P->TileIndex)); }
+		else { O->SetStringField(TEXT("inCity"), CityName(World, World.GetCities().GetCityOf(H))); }
+		Elites.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Me->SetArrayField(TEXT("elites"), Elites);
+	Root->SetObjectField(TEXT("civilization"), Me);
+
+	// 别国
+	TArray<TSharedPtr<FJsonValue>> Others;
+	for (const FObservedCiv& C : Obs.Others)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("name"), CivName(World, C.Handle));
+		O->SetStringField(TEXT("intel"), GetIntelLayerName(C.Intel));
+		O->SetStringField(TEXT("relation"), GetDiplomaticStateName((EDiplomaticState)C.State));
+		if (C.TruceUntil != INDEX_NONE && C.TruceUntil >= Obs.Turn) { O->SetNumberField(TEXT("truceUntil"), C.TruceUntil); }
+		if (C.bTheyOfferPeace) { O->SetBoolField(TEXT("theyOfferPeace"), true); }
+		if (C.bWeOfferPeace) { O->SetBoolField(TEXT("weOfferPeace"), true); }
+		O->SetObjectField(TEXT("myOpinion"), OpinionJson(World, C.MyOpinion));
+		if (C.MyFaithFriction != 0.0f) { O->SetNumberField(TEXT("myFaithFriction"), Round1(C.MyFaithFriction)); }
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FCityHandle H : C.SeenCities) { A.Add(MakeShared<FJsonValueString>(CityName(World, H))); }
+		O->SetArrayField(TEXT("seenCities"), A);
+		if (C.bTradeRoute) { O->SetBoolField(TEXT("tradeRoute"), true); }
+		if (C.bDelegationSent) { O->SetBoolField(TEXT("delegationSent"), true); }
+		if (C.bDelegationReceived) { O->SetBoolField(TEXT("delegationReceived"), true); }
+		if (C.Blocked.Num() > 0) { O->SetArrayField(TEXT("blocked"), UnavailableJson(C.Blocked)); }
+		if (C.Intel >= EIntelLayer::Surface)
+		{
+			O->SetStringField(TEXT("king"), PersonName(World, C.King));
+			O->SetStringField(TEXT("god"), GodName(World, C.God));
+			O->SetObjectField(TEXT("theirOpinion"), OpinionJson(World, C.TheirOpinion));
+			O->SetNumberField(TEXT("cityCount"), C.CityCount);
+			TArray<TSharedPtr<FJsonValue>> Thirds;
+			for (const TPair<FCivilizationHandle, uint8>& T : C.ThirdParties)
+			{
+				TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+				X->SetStringField(TEXT("with"), CivName(World, T.Key));
+				X->SetStringField(TEXT("relation"), GetDiplomaticStateName((EDiplomaticState)T.Value));
+				Thirds.Add(MakeShared<FJsonValueObject>(X));
+			}
+			O->SetArrayField(TEXT("relations"), Thirds);
+		}
+		if (C.Intel >= EIntelLayer::Domestic)
+		{
+			O->SetObjectField(TEXT("treasury"), YieldsJson(C.Treasury, true));
+			TArray<TSharedPtr<FJsonValue>> R;
+			for (FName N : C.Research) { if (!N.IsNone()) { R.Add(MakeShared<FJsonValueString>(NodeName(World, N))); } }
+			O->SetArrayField(TEXT("research"), R);
+			TSharedRef<FJsonObject> Pops = MakeShared<FJsonObject>();
+			for (const TPair<FCityHandle, int32>& P : C.CityPopulations) { Pops->SetNumberField(CityName(World, P.Key), P.Value); }
+			O->SetObjectField(TEXT("cityPopulations"), Pops);
+			O->SetArrayField(TEXT("stockpile"), StockJson(C.Stockpile));
+			TArray<TSharedPtr<FJsonValue>> Items;
+			for (FItemHandle H : C.TradableItems) { Items.Add(MakeShared<FJsonValueString>(ItemText(World, H))); }
+			O->SetArrayField(TEXT("tradableItems"), Items);
+		}
+		Others.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("others"), Others);
+
+	// 协议与提议
+	TArray<TSharedPtr<FJsonValue>> Agreements;
+	for (const FDealAgreement& A : Obs.AgreementsGiven)
+	{
+		TSharedRef<FJsonObject> O = AgreementJson(World, A.Receiver, A);
+		O->SetStringField(TEXT("direction"), TEXT("我给出"));
+		Agreements.Add(MakeShared<FJsonValueObject>(O));
+	}
+	for (const TPair<FCivilizationHandle, FDealAgreement>& P : Obs.AgreementsReceived)
+	{
+		TSharedRef<FJsonObject> O = AgreementJson(World, P.Key, P.Value);
+		O->SetStringField(TEXT("direction"), TEXT("给我的"));
+		Agreements.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("agreements"), Agreements);
+	Root->SetArrayField(TEXT("offersToMe"), OffersJson(World, Obs.OffersToMe));
+	Root->SetArrayField(TEXT("offersFromMe"), OffersJson(World, Obs.OffersFromMe));
+
+	Root->SetArrayField(TEXT("actions"), ActionsJson(World, Obs.Actions, nullptr));
+	Root->SetArrayField(TEXT("unavailable"), UnavailableJson(Obs.Unavailable));
+
+	// 组合的部件
+	TArray<TSharedPtr<FJsonValue>> PolicyParts;
+	for (const FPolicySlotParts& Parts : Obs.PolicyParts)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetNumberField(TEXT("slot"), Parts.Slot);
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FName Id : Parts.Cards)
+		{
+			const FPolicyCardDef* Card = XWPolicy::FindCard(Id);
+			A.Add(MakeShared<FJsonValueString>(Card ? NameAndId(Card->DisplayName, Id) : Id.ToString()));
+		}
+		O->SetArrayField(TEXT("cards"), A);
+		PolicyParts.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("policySlots"), PolicyParts);
+	TArray<TSharedPtr<FJsonValue>> DealParts;
+	for (const FDealParts& Parts : Obs.DealParts)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("with"), CivName(World, Parts.Partner));
+		O->SetArrayField(TEXT("canGive"), DealItemsJson(World, Parts.CanGive));
+		O->SetArrayField(TEXT("canAsk"), DealItemsJson(World, Parts.CanAsk));
+		DealParts.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("dealParts"), DealParts);
 	return Write(Root, bPretty);
 }
 

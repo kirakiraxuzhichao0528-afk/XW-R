@@ -284,6 +284,16 @@ namespace XWDiplomacy
 	/** 答复交易（w4）：By 的王答复 Proposer 提的那份；同意时再查一遍、交割 */
 	XWCORE_API EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept);
 
+	/** 提交易的检查（不改世界；`ProposeDeal` 先调它，AI 第 b4 步抽出来） */
+	XWCORE_API EDealResult CanProposeDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
+		const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand);
+
+	/** 答复交易的检查（不改世界；AI 第 b4 步抽出来）：拒绝只看提议在不在；同意再查商路、逐项合规 */
+	XWCORE_API EDealResult CanAnswerDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept);
+
+	/** 这件东西能不能拿来交易：在给出方某座城的库里，种类是安抚物 / 装备 / 宝图 / 特质 */
+	XWCORE_API bool CanTradeItem(const FXWWorld& World, FItemHandle Item, FCivilizationHandle Giver);
+
 	/** 某人开始对某城传教（w4）：查「承诺不对我传教」，违约就记账、作废承诺。传教那边开始成功后调 */
 	XWCORE_API void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner);
 

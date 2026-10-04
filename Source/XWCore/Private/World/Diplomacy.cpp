@@ -948,17 +948,28 @@ namespace
 	}
 }
 
-EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
+bool CanTradeItem(const FXWWorld& World, FItemHandle Item, FCivilizationHandle Giver)
+{
+	return IsTradableItem(World, Item, Giver);
+}
+
+EDealResult CanProposeDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
 	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand)
 {
-	FEntityRegistry& Entities = World.GetEntities();
-	FCivilization* Civ = Entities.FindCivilization(By);
-	if (!Civ || !Entities.FindCivilization(Target) || By == Target) { return EDealResult::BadCivilization; }
+	const FEntityRegistry& Entities = World.GetEntities();
+	if (!Entities.FindCivilization(By) || !Entities.FindCivilization(Target) || By == Target) { return EDealResult::BadCivilization; }
 	if (const EDealResult King = FromOrder(CheckKing(World, By)); King != EDealResult::Ok) { return King; }
 	if (!HasTradeRouteBetween(World, By, Target)) { return EDealResult::NoTradeRoute; }
 	if (bDemand ? (Gives.Num() > 0 || Wants.Num() == 0) : (Gives.Num() + Wants.Num() == 0)) { return EDealResult::Empty; }
 	if (bDemand && GetOpinion(World, By, Target) > World.DiplomacyParams.OpinionHostileLine) { return EDealResult::NotHostile; }
-	if (const EDealResult R = CheckDeal(World, By, Target, Gives, Wants); R != EDealResult::Ok) { return R; }
+	return CheckDeal(World, By, Target, Gives, Wants);
+}
+
+EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
+	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand)
+{
+	if (const EDealResult R = CanProposeDeal(World, By, Target, Gives, Wants, bDemand); R != EDealResult::Ok) { return R; }
+	FCivilization* Civ = World.GetEntities().FindCivilization(By);
 
 	FDealOffer Offer;
 	Offer.Gives = Gives;
@@ -970,15 +981,26 @@ EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	return EDealResult::Ok;
 }
 
-EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept)
+EDealResult CanAnswerDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept)
 {
-	FEntityRegistry& Entities = World.GetEntities();
-	FCivilization* From = Entities.FindCivilization(Proposer);
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* From = Entities.FindCivilization(Proposer);
 	if (!From || !Entities.FindCivilization(By) || By == Proposer) { return EDealResult::BadCivilization; }
 	if (const EDealResult King = FromOrder(CheckKing(World, By)); King != EDealResult::Ok) { return King; }
 	const FDealOffer* Found = From->DealOffers.Find(By);
 	if (!Found || World.GetCurrentTurn() - Found->Turn > World.DiplomacyParams.DealOfferTurns) { return EDealResult::NoOffer; }
-	const FDealOffer Offer = *Found;
+	if (!bAccept) { return EDealResult::Ok; }
+	if (!HasTradeRouteBetween(World, By, Proposer)) { return EDealResult::NoTradeRoute; }
+	return CheckDeal(World, Proposer, By, Found->Gives, Found->Wants);
+}
+
+EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept)
+{
+	// 先只查「提议在不在」：同意但查不过也算作废（提议照样撤下），所以同意那半段放在撤下之后
+	if (const EDealResult R = CanAnswerDeal(World, By, Proposer, false); R != EDealResult::Ok) { return R; }
+	FEntityRegistry& Entities = World.GetEntities();
+	FCivilization* From = Entities.FindCivilization(Proposer);
+	const FDealOffer Offer = *From->DealOffers.Find(By);
 	From->DealOffers.Remove(By);   // 答复了就撤下：同意但查不过也算作废
 
 	if (!bAccept)

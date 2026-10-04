@@ -218,6 +218,15 @@ namespace XWScenario
 		TArray<FCivilizationHandle> Civs;
 		Run.World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
 		Run.CivList = Civs;
+		// 认知从零开始（AI b4）：场景世界是真生成的，生成时各文明的人在地图上刷过认知、留着「上次看到谁」；
+		// 写 "FreshKnowledge": true 清掉，「认不认识别国」才只看场景里摆的。之后摆人时照常刷新
+		{
+			bool bFresh = false;
+			if (Json.TryGetBoolField(TEXT("FreshKnowledge"), bFresh) && bFresh)
+			{
+				for (FCivilizationHandle H : Civs) { Run.World.GetKnowledgeSystemMutable().InitializeCivilization(H, Run.World.GetGrid().GetWidth(), Run.World.GetGrid().GetHeight()); }
+			}
+		}
 		// 外交 w1：场景默认所有文明两两交战（旧场景都按「不同文明就会打」写的）；写 "Peace": true 表示开局和平
 		{
 			bool bPeace = false;
@@ -689,6 +698,50 @@ namespace XWScenario
 			CheckObservedActions(Run, Index, S, CityName, Obs.Actions, Obs.Unavailable);
 			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
 			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("城的局面转不出 JSON")); }
+		}
+		else if (Check == TEXT("ObsCiv"))
+		{
+			// 王的局面（AI 第 b4 步）：Civ = 文明下标；Issuer = 想要的下令人（王）；Knows = 别国下标 + Has = 认不认识；
+			//   Intel（"L1 地理"…）+ Of = 别国下标；Blocked = 外交动词中文名 + Of + Code = 那个国家块里记的下不了；DealWith = 有没有和它的交易部件；Action / Unavailable 同 Obs（ActionTarget 不用）
+			const FCivilizationHandle Civ = Run.CivList.IsValidIndex((int32)S.GetNumberField(TEXT("Civ"))) ? Run.CivList[(int32)S.GetNumberField(TEXT("Civ"))] : FCivilizationHandle();
+			const FCivObservation Obs = XWObserve::ObserveCivilization(Run.World, Civ);
+			FString Text;
+			if (S.TryGetStringField(TEXT("Issuer"), Text) && Obs.Issuer != Run.Get(Text)) { Run.Fail(Index, TEXT("王的局面下令人想要 ") + Text); }
+			auto Other = [&Run, &S](const TCHAR* Field) { int32 I = INDEX_NONE; S.TryGetNumberField(Field, I); return Run.CivList.IsValidIndex(I) ? Run.CivList[I] : FCivilizationHandle(); };
+			const FObservedCiv* Of = nullptr;
+			if (S.HasField(TEXT("Of")))
+			{
+				const FCivilizationHandle H = Other(TEXT("Of"));
+				Of = Obs.Others.FindByPredicate([H](const FObservedCiv& C) { return C.Handle == H; });
+				if (!Of) { Run.Fail(Index, TEXT("王的局面里没有 Of 指的那个国家")); return true; }
+			}
+			if (S.HasField(TEXT("Knows")))
+			{
+				const FCivilizationHandle H = Other(TEXT("Knows"));
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if (Obs.Others.ContainsByPredicate([H](const FObservedCiv& C) { return C.Handle == H; }) != bWant) { Run.Fail(Index, FString::Printf(TEXT("王想要%s认识那个国家"), bWant ? TEXT("") : TEXT("不"))); }
+			}
+			if (Of && S.TryGetStringField(TEXT("Intel"), Text) && Text != GetIntelLayerName(Of->Intel)) { Run.Fail(Index, FString::Printf(TEXT("情报层想要 %s，实际 %s"), *Text, GetIntelLayerName(Of->Intel))); }
+			if (Of && S.TryGetStringField(TEXT("Blocked"), Text))
+			{
+				const FObservedUnavailable* U = Of->Blocked.FindByPredicate([&Text](const FObservedUnavailable& X) { return Text == GetCommandVerbName(X.Verb); });
+				FString Code;
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if ((U != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("那个国家的块里想要%s记「%s」下不了"), bWant ? TEXT("") : TEXT("不"), *Text)); }
+				else if (U && S.TryGetStringField(TEXT("Code"), Code) && U->Code != Code) { Run.Fail(Index, FString::Printf(TEXT("「%s」下不了的原因想要 %s，实际 %s（%s）"), *Text, *Code, *U->Code, *U->Text)); }
+			}
+			if (S.HasField(TEXT("DealWith")))
+			{
+				const FCivilizationHandle H = Other(TEXT("DealWith"));
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Has"), bWant);
+				if (Obs.DealParts.ContainsByPredicate([H](const FDealParts& P) { return P.Partner == H; }) != bWant) { Run.Fail(Index, FString::Printf(TEXT("交易部件里想要%s那个国家"), bWant ? TEXT("有") : TEXT("没有"))); }
+			}
+			CheckObservedActions(Run, Index, S, TEXT("王"), Obs.Actions, Obs.Unavailable);
+			const FString Json = XWObserve::ToJson(Run.World, Obs);   // 顺带确认能转出来
+			if (Json.IsEmpty()) { Run.Fail(Index, TEXT("文明的局面转不出 JSON")); }
 		}
 		else if (Check == TEXT("CmdLog"))
 		{

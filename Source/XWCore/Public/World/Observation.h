@@ -5,7 +5,10 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/SequenceTable.h"
+#include "Progress/PolicyTypes.h"
+#include "Vision/VisionTypes.h"
 #include "World/Commands.h"
+#include "World/Diplomacy.h"
 #include "World/ProductionItem.h"
 #include "World/ProjectTypes.h"
 #include "World/TileTypes.h"
@@ -21,7 +24,8 @@ class FXWWorld;
  * 别国的内情按情报层裁剪（`XWDiplomacy::GetIntelLevel`：序列要 L2，神性、人口要 L3）。
  * b1：普通人的局面。b2：「能做的事」——每个候选都过了 `XWCommand::Check`，原样下令就行；
  *     晋升、装术式、闯关的组合只给部件，决策方挑好再下令（下令时还会再查）。
- * b3：城主的局面与能做的事（排区域、排构筑神迹、打造只给部件）。b4 加王。
+ * b3：城主的局面与能做的事（排区域、排构筑神迹、打造只给部件）。
+ * b4：王的局面与能做的事（插政令、提交易只给部件；别国只列认识的，按情报层裁剪）。
  */
 
 /** 观察层的范围参数（`Params.csv` 的 AI 段） */
@@ -261,6 +265,117 @@ struct FCityObservation
 	FCraftParts Craft;
 };
 
+/** 王看的一座本国城的摘要（细节看城主局面） */
+struct FCitySummary
+{
+	FCityHandle Handle;
+	int32 Population = 0;
+	FString LoyaltyLevel;
+	FString SerenityLevel;
+	bool bUnrest = false;
+	bool bEngaged = false;
+	/** 队列第一项的说明；空 = 队列是空的 */
+	FString QueueHead;
+};
+
+/**
+ * 王眼里的一个别国（只列认识的：见过它的城中心或人，或已有交战 / 代表团 / 商路 / 协议 / 提议）。
+ * 按情报层给：L1 认识就有；L2 表层；L3 内政（用户 2026-10-04 定）。
+ */
+struct FObservedCiv
+{
+	FCivilizationHandle Handle;
+	EIntelLayer Intel = EIntelLayer::Geography;
+
+	// L1：关系与往来
+	uint8 State = 0;
+	int32 TruceUntil = INDEX_NONE;
+	bool bTheyOfferPeace = false;
+	bool bWeOfferPeace = false;
+	FOpinionBreakdown MyOpinion;
+	float MyFaithFriction = 0.0f;
+	TArray<FCityHandle> SeenCities;
+	bool bTradeRoute = false;
+	bool bDelegationSent = false;
+	bool bDelegationReceived = false;
+	/** 对它下不了的外交指令和原因（关系不对 `WrongState`、对方没提 `NoOffer` 的不列） */
+	TArray<FObservedUnavailable> Blocked;
+
+	// L2：表层
+	FPersonHandle King;
+	FGodHandle God;
+	FOpinionBreakdown TheirOpinion;
+	int32 CityCount = 0;
+	/** 它和我认识的第三国的关系档位 */
+	TArray<TPair<FCivilizationHandle, uint8>> ThirdParties;
+
+	// L3：内政
+	FYields Treasury;
+	TArray<FName> Research;
+	TArray<TPair<FCityHandle, int32>> CityPopulations;
+	TArray<TPair<FName, float>> Stockpile;
+	TArray<FItemHandle> TradableItems;
+};
+
+/** 插政令的部件：这个槽能插哪些卡 */
+struct FPolicySlotParts
+{
+	int32 Slot = INDEX_NONE;
+	TArray<FName> Cards;
+};
+
+/** 提交易的部件：和一个有商路的国家，我能给的、我能要的（Amount < 0 = 数量不知道） */
+struct FDealParts
+{
+	FCivilizationHandle Partner;
+	TArray<FDealItem> CanGive;
+	TArray<FDealItem> CanAsk;
+};
+
+/** 一个文明这回合的局面（王看的） */
+struct FCivObservation
+{
+	int32 Turn = 0;
+	FCivilizationHandle Civ;
+	/** 下令的人：王；空缺就只给局面、不列能做的事 */
+	FPersonHandle Issuer;
+
+	// --- 本文明 ---
+	FYields Treasury;
+	FYields Yields;
+	float WarWeariness = 0.0f;
+	int32 Era = 0;
+	/** 每棵树在研的节点与已投入 */
+	TArray<FName> Research;
+	TArray<float> ResearchInvested;
+	FName Government;
+	TArray<FPolicySlot> PolicySlots;
+	/** 已选的信条（按层） */
+	TArray<FName> Creeds;
+	TArray<FSkillBlueprint> Blueprints;
+	TArray<TPair<FName, float>> Stockpile;
+	TArray<FCitySummary> Cities;
+	/** 按序列数人数（下标 = ESequenceRank） */
+	TArray<int32> RankCounts;
+	/** 非凡者名单 */
+	TArray<FPersonHandle> Elites;
+
+	// --- 外交 ---
+	TArray<FObservedCiv> Others;
+	/** 生效中的协议：我给出的、给我的 */
+	TArray<FDealAgreement> AgreementsGiven;
+	TArray<TPair<FCivilizationHandle, FDealAgreement>> AgreementsReceived;
+	/** 挂着的交易提议：别人给我的、我给别人的 */
+	TArray<TPair<FCivilizationHandle, FDealOffer>> OffersToMe;
+	TArray<TPair<FCivilizationHandle, FDealOffer>> OffersFromMe;
+
+	// --- 能做的事 ---
+	TArray<FXWCommand> Actions;
+	TArray<FObservedUnavailable> Unavailable;
+	TArray<FPolicySlotParts> PolicyParts;
+	TArray<FDealParts> DealParts;
+};
+
 namespace XWObserve
 {
 	/** 普通人的局面（以自己为圆心；在城里就以城中心为圆心）。人不存在返回空的 */
@@ -274,4 +389,10 @@ namespace XWObserve
 
 	/** 城的局面 → JSON（同上的写法） */
 	XWCORE_API FString ToJson(const FXWWorld& World, const FCityObservation& Observation, bool bPretty = false);
+
+	/** 一个文明的局面（王看的）。文明不存在返回空的 */
+	XWCORE_API FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 文明的局面 → JSON（同上的写法） */
+	XWCORE_API FString ToJson(const FXWWorld& World, const FCivObservation& Observation, bool bPretty = false);
 }

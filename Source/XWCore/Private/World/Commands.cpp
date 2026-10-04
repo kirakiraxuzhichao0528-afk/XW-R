@@ -561,18 +561,8 @@ namespace
 			if (!B) { return Fail(TEXT("NoBlueprint"), TEXT("本文明没有这张图纸")); }
 			return B->bUnlocked ? Fail(TEXT("AlreadyUnlocked"), TEXT("这张图纸已经解开了")) : Ok();
 		}
-		case ECommandVerb::ProposeDeal:
-		{
-			const FCivilizationHandle Civ = CivOf(World, C);
-			if (!World.GetEntities().FindCivilization(C.TargetCiv) || C.TargetCiv == Civ) { return FromDeal(EDealResult::BadCivilization); }
-			if (!XWDiplomacy::HasTradeRouteBetween(World, Civ, C.TargetCiv)) { return FromDeal(EDealResult::NoTradeRoute); }
-			return (C.Gives.Num() + C.Wants.Num() > 0) ? Ok() : FromDeal(EDealResult::Empty);
-		}
-		case ECommandVerb::AnswerDeal:
-		{
-			const FCivilization* Proposer = World.GetEntities().FindCivilization(C.TargetCiv);
-			return (Proposer && Proposer->DealOffers.Contains(CivOf(World, C))) ? Ok() : FromDeal(EDealResult::NoOffer);
-		}
+		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
+		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		default:
 		{
 			EDiploOrder Order;
