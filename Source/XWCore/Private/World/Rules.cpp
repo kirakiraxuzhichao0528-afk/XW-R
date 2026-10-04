@@ -31,6 +31,10 @@
 #include "World/Treasure.h"
 #include "World/Missionary.h"
 #include "World/Creeds.h"
+#include "World/ResourceTypes.h"
+#include "World/AppeasementKinds.h"
+#include "World/EquipmentTypes.h"
+#include "World/Crafting.h"
 #include "World/PromotionRecipes.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
@@ -484,6 +488,142 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
 }
 
+namespace
+{
+	/** 首都库里给下一次晋升留的安抚物（e4，用户定甲）：本文明主神途径「凡人 → 初阶」配方里每种留 1 件配方品级的（句柄序第一件） */
+	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock)
+	{
+		TSet<FItemHandle> Out;
+		const FName Pathway = XWCreeds::GetPathwayOf(World, Civ);
+		const FPromotionRecipeDef* Recipe = Pathway.IsNone() ? nullptr : XWPromotionRecipes::Find(ESequenceRank::Mortal, Pathway);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Mortal);
+		if (!Recipe || !Cost) { return Out; }
+		TArray<FName> Want = Recipe->Kinds;
+		TSet<FName> Used;
+		for (FItemHandle H : Stock)
+		{
+			if (Out.Num() >= Cost->Count) { break; }
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
+			if (Recipe->Kinds.Num() > 0)
+			{
+				const int32 K = Want.IndexOfByKey(It->DefId);
+				if (K == INDEX_NONE) { continue; }
+				Want.RemoveAt(K);
+			}
+			else if (Used.Contains(It->DefId)) { continue; }
+			Used.Add(It->DefId);
+			Out.Add(H);
+		}
+		return Out;
+	}
+
+	/** 这件装备普通品级加值最高的那一项属性 */
+	EAttribute TopAttribute(const FEquipmentDef& Def)
+	{
+		int32 Best = 0;
+		for (int32 A = 1; A < (int32)EAttribute::Num; ++A) { if (Def.Bonus[A] > Def.Bonus[Best]) { Best = A; } }
+		return (EAttribute)Best;
+	}
+
+	/**
+	 * 打造（e4）：观察层给了打造部件（有闲着的打造楼）才考虑；首都库没人穿的装备 ≥「装备存量上限」就不打。
+	 * 解锁的装备里材料凑得齐（安抚物先扣掉给晋升留的；每种先挑高一档的（越级）、再挑保底品级的）、金币 ≥ 装备价 ×「项目留钱倍数」、
+	 * 过打造检查的，挑普通品级四维加值总和最高的（同分按装备表顺序）。奇珍：套的属性倾向等于装备加值最高那一项的先，否则存量最多的
+	 */
+	void DecideCraft(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, const FCivilization& Civ, TArray<FXWCommand>& Out)
+	{
+		const FCraftParts& Parts = Obs.Craft;
+		if (!Parts.bListed || Parts.BaseTier == INDEX_NONE) { return; }
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(City.Civilization);
+		TArray<FItemHandle> Stock;
+		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Stock); }
+		Stock.Sort();
+		int32 Unworn = 0;
+		for (FItemHandle H : Stock)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			if (It && XWEquipment::Find(It->DefId)) { ++Unworn; }
+		}
+		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("装备存量上限"))) { return; }
+		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock);
+		FDistrictHandle District;
+		XWProject::CanStart(World, Obs.City, Parts.Project, &District);
+		const float Times = XWAIRules::GetThreshold(TEXT("项目留钱倍数"));
+
+		const FEquipmentDef* BestDef = nullptr;
+		FCraftOrder BestOrder;
+		float BestValue = -1.0f;
+		int32 BestOver = 0;
+		for (FName Id : Parts.Equipment)   // 装备表顺序
+		{
+			const FEquipmentDef* Def = XWEquipment::Find(Id);
+			if (!Def) { continue; }
+			float Value = 0.0f;
+			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Value += Def->Bonus[A]; }
+			if (Value <= BestValue) { continue; }
+			if (Civ.Treasury.Get(EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
+
+			// 安抚物：按种类，每种先挑高一档的（越级），没有再挑保底品级的；给晋升留的不动
+			FCraftOrder Craft;
+			Craft.Equipment = Id;
+			int32 Over = 0;
+			bool bOk = true;
+			for (const FString& Kind : Def->AppeasementKinds)
+			{
+				FItemHandle Pick;
+				for (int32 Tier = Parts.BaseTier + 1; Tier >= Parts.BaseTier && !Pick.IsSet(); --Tier)
+				{
+					for (FItemHandle H : Parts.Appeasements)
+					{
+						if (Reserved.Contains(H) || Craft.Appeasements.Contains(H)) { continue; }
+						const FItemInstance* It = World.Items.Find(H);
+						const FAppeasementKindDef* K = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
+						if (K && K->Name == Kind && (int32)It->Tier == Tier) { Pick = H; break; }
+					}
+					if (Pick.IsSet() && Tier > Parts.BaseTier) { ++Over; }
+				}
+				if (!Pick.IsSet()) { bOk = false; break; }
+				Craft.Appeasements.Add(Pick);
+			}
+			if (!bOk) { continue; }
+
+			// 奇珍：套的倾向对得上这件装备加值最高的一项的先，否则存量最多的（同量按部件顺序）
+			const EAttribute Top = TopAttribute(*Def);
+			FName Lux;
+			bool bLuxMatch = false;
+			float LuxStock = -1.0f;
+			for (FName L : Parts.Luxuries)
+			{
+				const float Have = Civ.GetStockpile(L);
+				if (Have < Def->LuxuryUnits) { continue; }
+				const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
+				const bool bMatch = Set && Set->BiasAttribute == Top;
+				if (Lux.IsNone() || (bMatch && !bLuxMatch) || (bMatch == bLuxMatch && Have > LuxStock)) { Lux = L; bLuxMatch = bMatch; LuxStock = Have; }
+			}
+			if (Lux.IsNone()) { continue; }
+			Craft.Luxury = Lux;
+			if (XWCrafting::Check(World, Obs.City, District, Craft) != ECraftCheck::Ok) { continue; }
+			BestDef = Def;
+			BestOrder = Craft;
+			BestValue = Value;
+			BestOver = Over;
+		}
+		if (!BestDef) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::StartProject;
+		C.Issuer = Obs.Issuer;
+		C.City = Obs.City;
+		C.Id = Parts.Project;
+		C.Ids = { BestOrder.Equipment, BestOrder.Luxury };
+		C.Items = BestOrder.Appeasements;
+		const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(BestOrder.Luxury);
+		Order(Out, C, FString::Printf(TEXT("打造「%s」：加值总和 %.1f，%s套，越级 %d 件（成功率 %.0f%%）"), *BestDef->Name, BestValue,
+			Set ? *Set->Name : TEXT("?"), BestOver, XWCrafting::GetSuccessChance(World, District, BestOrder) * 100.0f));
+	}
+}
+
 void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders)
 {
 	const FCity* City = World.GetCities().Find(Obs.City);
@@ -496,7 +636,8 @@ void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomS
 	DecideBuyTile(World, Obs, *Civ, OutOrders);
 	DecideUnrest(World, Obs, *City, OutOrders);
 	DecideTradeRoute(World, Obs, *City, Rand, OutOrders);
-	// 打造（第 e 步）、城出手与摧毁（第 f 步）不在这里
+	DecideCraft(World, Obs, *City, *Civ, OutOrders);   // 打造（e4）
+	// 城出手与摧毁（第 f 步）不在这里
 }
 
 

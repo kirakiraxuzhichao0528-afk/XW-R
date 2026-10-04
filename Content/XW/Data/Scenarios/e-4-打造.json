@@ -1,0 +1,40 @@
+{
+ "Name": "e-4 打造（e4）：打开规则兜底，甲信沉梦（晋升配方 梦脂 + 珊泪，不占风絮），甲城有英灵场 + 远征军营，金币 500、铁 5；奇珍 毛皮 1 份（皮革套，倾向敏捷）、柑橘 5 份（织造套，倾向智力）；首都库只有风絮两件：普通、优秀。能打的只有匕首（风絮 ×1，加值敏捷 1.9 最高）。过一回合城主挂打造匕首：越级用优秀那件，奇珍挑倾向对得上的毛皮（虽然柑橘多）；做满 5 回合结算后毛皮扣光、柑橘不动、库里剩下普通那件风絮",
+ "Civs": 2,
+ "RuleAI": true,
+ "CivGods": { "0": "Path.Slumber" },
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.MilitaryTradition", "Tech.BronzeWorking" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 12, 10 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Barracks" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+  { "Do": "SetStock", "Civ": 0, "Resource": "Iron", "Value": 5 },
+  { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Furs", "Value": 1 },
+  { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Citrus", "Value": 5 },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "风絮", "Tier": "普通", "Id": "风普" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "风絮", "Tier": "优秀", "Id": "风优" },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "挂项目", "Source": "规则", "Id": "Craft", "Ok": true },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "Stock", "Civ": 0, "Resource": "Lux.Furs", "Is": 0 },
+  { "Check": "Stock", "Civ": 0, "Resource": "Lux.Citrus", "Is": 5 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "风絮", "Tier": "普通", "Is": 1 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "风絮", "Tier": "优秀", "Is": 0 },
+  { "Check": "Conservation" }
+ ]
+}

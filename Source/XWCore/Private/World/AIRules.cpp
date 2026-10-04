@@ -26,7 +26,7 @@ namespace
 		TEXT("开拓最少人口"), TEXT("开拓最远距离"), TEXT("建城距离折扣"), TEXT("建城最低分"), TEXT("同时开拓上限"), TEXT("当专家最低净收益"),
 		TEXT("同时探查上限"), TEXT("探查最远距离"), TEXT("秘藏神谕存量上限"), TEXT("丘陵探查最低神性"),
 		TEXT("同时传教上限"), TEXT("传教最远距离"),
-		TEXT("同时闯关队数"), TEXT("闯神迹最远距离"), TEXT("闯关最低成功率"), TEXT("闯关连败上限") };
+		TEXT("同时闯关队数"), TEXT("闯神迹最远距离"), TEXT("闯关最低成功率"), TEXT("闯关连败上限"), TEXT("装备存量上限") };
 
 	void Load(TArray<FString>& OutErrors)
 	{
