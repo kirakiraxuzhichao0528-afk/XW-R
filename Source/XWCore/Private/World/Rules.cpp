@@ -36,6 +36,8 @@
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
 #include "World/Sequence.h"
+#include "World/SkillSlots.h"
+#include "World/SkillResearch.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/Items.h"
@@ -1878,6 +1880,43 @@ namespace
 		IssueOne(World, Stats, C);
 	}
 
+	// ---- 装术式（e3） ----
+
+	/**
+	 * 凡人槽 1 空着的（在城里、在地图上都算）：本文明已解开的构筑术式里，按术式表顺序取第一条过 `XWSkillSlots::CanEquip` 的
+	 * （等级 ≤ 凡人上限、主手兵种对得上）；装上就不换（换了主手对不上，系统每回合会卸，下回合再装）
+	 */
+	void SlotMortalSkills(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		TArray<FName> Known;
+		for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())   // 术式表顺序
+		{
+			if (XWSkillResearch::Knows(*Civ, Def.Id)) { Known.Add(Def.Id); }
+		}
+		if (Known.Num() == 0) { return; }
+		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->Civilization != CivHandle || P->Rank != ESequenceRank::Mortal || !P->SkillSlots[0].IsNone()) { continue; }
+			for (FName Skill : Known)
+			{
+				if (XWSkillSlots::CanEquip(World, H, 0, Skill) != ESkillSlotResult::Ok) { continue; }
+				const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+				FXWCommand C;
+				C.Verb = ECommandVerb::SlotSkill;
+				C.Issuer = H;
+				C.Slot = 0;
+				C.Id = Skill;
+				C.Reason = FString::Printf(TEXT("槽 1 空着，装已解开的「%s」（术式表里第一条能装的）"), Def ? *Def->Name : *Skill.ToString());
+				IssueOne(World, Stats, C);
+				break;
+			}
+		}
+	}
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -1900,6 +1939,7 @@ namespace
 		DispatchTrialTeam(World, CivHandle, Stats);   // 闯神迹（d7）
 		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
 		PromoteOne(World, CivHandle, Stats);   // 城里的人：晋升（e2）
+		SlotMortalSkills(World, CivHandle, Stats);   // 凡人槽 1：装术式（e3）
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)
