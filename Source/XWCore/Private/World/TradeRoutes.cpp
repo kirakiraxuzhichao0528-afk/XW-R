@@ -106,18 +106,33 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	//   ⭐ **一个 Can 函数说是、Do 函数说不是，本身就是个 bug** ——
 	//      它会把所有依赖 Can 的判断（AI、面板、测试）一起带偏。
 	//
-	// ⚠️ 这里直接用寻路器而不是 World.PlanPath —— 后者要一个"人"，
+	// ⚠️ 这里直接用寻路器而不是 World.PlanPath —— 后者要一个站在地图上的"人"，
 	//    而此刻商人还没被派出来。
+	// 2026-10-04（AI c3 后）：口径对齐 `Establish` 真开时那一次寻路——派的是市民名单最后一个，
+	//   他先出城站到城周围一格，再按**他本人**的移动参数走（高低差、坡按人算；近海涉水关掉，H-140）；
+	//   商路先登记再寻路，所以商人不受边界、控制区约束；途中不能穿过别的城。
+	//   原先从城中心按世界通用参数寻路，候选说能开、真开失败，规则兜底每回合重试。
 	{
+		const FPersonHandle Merchant = FromCity->Citizens.Last();
+		int32 Start = INDEX_NONE;
+		switch (World.CanLeaveCity(Merchant, INDEX_NONE, &Start))
+		{
+		case ECityPassResult::Ok:         break;
+		case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;   // 同 Establish
+		default:                          return ETradeResult::NoCitizenToSend;
+		}
+
 		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
 
 		FPathRequest Request;
-		Request.StartTile = FromCity->CenterTile;
+		Request.StartTile = Start;
 		Request.GoalTile = ToCity->CenterTile;
-		Request.CostParams = World.MovementParams;
-		// ER-6-11d d3-0：途中不能穿过别的城（起点、终点是自己的两座城，不算路过）
+		Request.CostParams = World.GetMovementParamsFor(Merchant);
+		Request.CostParams.bCoastalWading = false;   // 商人不走水（H-140：远古近海涉水只给人走，古典再说）
+		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
 		Request.IsBlocked.BindLambda([&World, Goal](int32 Tile) { return Tile != Goal && World.IsCityCenter(Tile); });
+		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
 
 		if (!Pathfinder.FindPath(Request).bSuccess)
 		{
