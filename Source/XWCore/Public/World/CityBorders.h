@@ -124,11 +124,6 @@ namespace XWBorders
 	XWCORE_API EPurchaseResult PurchaseTile(FXWWorld& World, FCityHandle City,
 		int32 TileIndex);
 
-	/**
-	 * 当前最值得买的那一格（按地块产出评分）。
-	 * ⏳ 目前只有调试面板在用 —— **AI 不买地**（用户 2026-09-10 定：先只做接口）。
-	 */
-	XWCORE_API int32 FindBestPurchasableTile(const FXWWorld& World, FCityHandle City);
 
 	/** 游戏进度 [0,1]：三棵树完成度的最大值。文明6 取科技与市政的较大者 */
 	XWCORE_API float GetGameProgress(const FXWWorld& World, FCivilizationHandle Civ);

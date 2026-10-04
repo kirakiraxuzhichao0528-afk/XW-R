@@ -63,6 +63,11 @@ namespace
 			if (Section.Contains(FName(*Key))) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 重复：") + Key); continue; }
 			Section.Add(FName(*Key), Value);
 		}
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它，H-20）
+		{
+			const TMap<FName, float>* Section = Out.Find(TEXT("产出权重"));
+			if (!Section || !Section->Contains(FName(GetYieldName((EYieldType)Y)))) { OutErrors.Add(FString::Printf(TEXT("%s 缺产出权重「%s」"), File, GetYieldName((EYieldType)Y))); }
+		}
 		for (const TCHAR* Key : Thresholds)
 		{
 			const TMap<FName, float>* Section = Out.Find(TEXT("阈值"));
@@ -91,6 +96,13 @@ float GetWeight(const TCHAR* Kind, FName Key, float Default)
 	const TMap<FName, float>* Section = Get().Find(Kind);
 	const float* Value = Section ? Section->Find(Key) : nullptr;
 	return Value ? *Value : Default;
+}
+
+float WeightedYield(const FYields& Yields)
+{
+	float V = 0.0f;
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("产出权重"), FName(GetYieldName((EYieldType)Y)), 0.0f); }
+	return V;
 }
 
 float GetThreshold(const TCHAR* Key)

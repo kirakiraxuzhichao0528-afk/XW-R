@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityYields.h"
+#include "World/AIRules.h"
 
 #include "World/LandmarkTypes.h"
 #include "Entity/CityRegistry.h"
@@ -201,16 +202,9 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 
 		const FYields Yields = Table.ComputeTileYields(Map, TileIndex, Viewer);
 
-		// ⚠️ 贪心评分，不做全局最优 —— AI 每回合会为每座城调用这个函数。
-		//    食物权重最高：早期不长人口什么都免谈。
-		const float Score =
-			Yields.Get(EYieldType::Food) * 2.0f
-			+ Yields.Get(EYieldType::Production) * 1.5f
-			+ Yields.Get(EYieldType::Gold) * 0.8f
-			+ Yields.Get(EYieldType::Science) * 1.0f
-			+ Yields.Get(EYieldType::Culture) * 1.0f
-			+ Yields.Get(EYieldType::Faith) * 1.0f
-			+ Yields.Get(EYieldType::Divinity) * 1.2f;
+		// ⚠️ 贪心评分，不做全局最优 —— 每回合会为每座城调用这个函数。
+		//    权重读 `AIRules.csv` 的「产出权重」（H-20，2026-10-04：原先写死在这里，数值没变）；食物权重最高：早期不长人口什么都免谈。
+		const float Score = XWAIRules::WeightedYield(Yields);
 
 		Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });
 	}

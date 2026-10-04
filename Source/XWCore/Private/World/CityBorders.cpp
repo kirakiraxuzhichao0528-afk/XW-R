@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityBorders.h"
+#include "World/AIRules.h"
 #include "World/Creeds.h"
 
 #include "Entity/CityRegistry.h"
@@ -72,12 +73,8 @@ namespace
 		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(
 			SeenMap, TileIndex, Eyes.Progress);
 
-		float Total = 0.0f;
-		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
-		{
-			Total += Yields.Values[Axis];
-		}
-		return Total;
+		// 按「产出权重」折算（H-20，2026-10-04：原先七项直接相加，1 点神性 = 1 点食物）
+		return XWAIRules::WeightedYield(Yields);
 	}
 
 	/** 这一格现在有主吗（任何一座城都算） */
@@ -364,38 +361,5 @@ EPurchaseResult PurchaseTile(FXWWorld& World, FCityHandle CityHandle, int32 Tile
 	return EPurchaseResult::Ok;
 }
 
-
-int32 FindBestPurchasableTile(const FXWWorld& World, FCityHandle CityHandle)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || !World.GetGrid().IsValidIndex(City->CenterTile))
-	{
-		return INDEX_NONE;
-	}
-
-	TArray<int32> Spiral;
-	World.GetGrid().GetSpiral(City->CenterTile,
-		FMath::Max(1, World.BorderParams.PurchaseMaxRadius), Spiral);
-
-	int32 Best = INDEX_NONE;
-	float BestScore = -1.0f;
-
-	for (int32 TileIndex : Spiral)   // 螺旋序固定 —— 确定性
-	{
-		if (CheckPurchasable(World, CityHandle, TileIndex) != EPurchaseResult::Ok)
-		{
-			continue;
-		}
-
-		const float Score = ScoreTile(World, TileIndex, EyesOf(World, *City));
-		if (Score > BestScore || (Score == BestScore && TileIndex < Best))
-		{
-			Best = TileIndex;
-			BestScore = Score;
-		}
-	}
-
-	return Best;
-}
 
 } // namespace XWBorders

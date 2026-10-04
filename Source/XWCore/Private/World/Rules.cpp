@@ -192,12 +192,7 @@ namespace
 		return City ? City->Civilization : FCivilizationHandle();
 	}
 
-	float YieldValue(const FYields& Y)
-	{
-		float V = 0.0f;
-		for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { V += Y.Get((EYieldType)T) * XWAIRules::GetWeight(TEXT("产出权重"), FName(GetYieldName((EYieldType)T)), 0.0f); }
-		return V;
-	}
+	float YieldValue(const FYields& Y) { return XWAIRules::WeightedYield(Y); }
 
 	/** 排产：队列空了才排一项（用户定甲）。修复固定高分；建筑、区域、神迹按价值 ÷ 生产力花费 */
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
