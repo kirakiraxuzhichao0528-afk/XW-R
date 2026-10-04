@@ -270,9 +270,15 @@ namespace XWDiplomacy
 
 	/**
 	 * 这个人能不能进这一格（w5 边界）——只管领土，不管地形、占格。寻路的挡格判断和 `CanStandAt` 都调它。
-	 * 没归属的格、本国领土、无主 / 无信仰之城的领土都能进；没文明的人、失控者、怪物、正在跑商的商人不受限。
+	 * 没归属的格、本国领土、无主 / 无信仰之城的领土都能进；没文明的人、失控者、怪物不受限；正在跑商的商人按 `MayTraderEnter`。
 	 */
 	XWCORE_API bool MayEnterTerritory(const FXWWorld& World, FPersonHandle Person, int32 Tile);
+
+	/**
+	 * 这个文明的商人能不能进这一格（H-159，2026-10-05 抽出来）：没归属、本国、交战国能进；对它戒备的国家不能进；
+	 * 其余能进（商人不受拓疆、开放边界限制）。`MayEnterTerritory` 对已登记的商人、开商路的检查 `XWTrade::CanEstablish` 都调它
+	 */
+	XWCORE_API bool MayTraderEnter(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile);
 
 	/** 两国之间有没有商路（谁往谁都算；w4 交易门槛） */
 	XWCORE_API bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);

@@ -12,6 +12,7 @@
 #include "Progress/PolicySystem.h"
 #include "World/XWWorld.h"
 #include "World/Governor.h"
+#include "World/Diplomacy.h"
 
 const TCHAR* GetTradeLegStateName(ETradeLegState State)
 {
@@ -36,6 +37,7 @@ const TCHAR* GetTradeResultName(ETradeResult Result)
 	case ETradeResult::TooManyRoutes:   return TEXT("这座城的商路名额满了");
 	case ETradeResult::NoCitizenToSend: return TEXT("城里没人可派");
 	case ETradeResult::Unreachable:     return TEXT("走不到那座城");
+	case ETradeResult::Guarded:         return TEXT("对方对本国戒备，商队进不去");
 	default:                            return TEXT("未知原因");
 	}
 }
@@ -97,6 +99,13 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		return ETradeResult::NoCitizenToSend;
 	}
 
+	// 目标国对本国戒备：商人进不去它的领土，开了也走不到（H-159，2026-10-05）
+	if (ToCity->Civilization.IsSet() && FromCity->Civilization.IsSet() && ToCity->Civilization != FromCity->Civilization
+		&& XWDiplomacy::GetState(World, FromCity->Civilization, ToCity->Civilization) == EDiplomaticState::Guarded)
+	{
+		return ETradeResult::Guarded;
+	}
+
 	// ⚠️⚠️ **走得到吗** —— 这一条必须在 CanEstablish 里，不能只在 Establish 里。
 	//
 	//   踩过一次：`CanEstablish` 对每一对城都说「可以开」，
@@ -130,7 +139,9 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		Request.CostParams = World.GetMovementParamsFor(Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
 		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
-		Request.IsBlocked.BindLambda([&World, Goal](int32 Tile) { return Tile != Goal && World.IsCityCenter(Tile); });
+		// H-159：商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
+		const FCivilizationHandle TraderCiv = FromCity->Civilization;
+		Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && World.IsCityCenter(Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
 		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
 
 		if (!Pathfinder.FindPath(Request).bSuccess)

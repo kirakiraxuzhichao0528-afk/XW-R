@@ -746,14 +746,15 @@ bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 
 	if (!City || !City->Civilization.IsSet() || City->Civilization == Person->Civilization) { return true; }
 	const FCivilizationHandle Owner = City->Civilization;
 
+	// 跑商的商人按商人的规矩（派商人时先登记商路再寻路，所以寻路那一刻就认得出）
+	for (const FTradeRoute& Route : World.TradeRoutes) { if (Route.Merchant == PersonHandle) { return MayTraderEnter(World, Person->Civilization, Tile); } }
+
 	switch (GetState(World.GetEntities(), Person->Civilization, Owner))
 	{
 	case EDiplomaticState::War:     return true;
 	case EDiplomaticState::Guarded: return false;
 	default:                        break;
 	}
-	// 跑商的商人例外（派商人时先登记商路再寻路，所以寻路那一刻就认得出）
-	for (const FTradeRoute& Route : World.TradeRoutes) { if (Route.Merchant == PersonHandle) { return true; } }
 
 	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Owner);
 	if (!OwnerCiv || !OwnerCiv->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return true; }   // 没解开拓疆：对所有人敞开
@@ -761,6 +762,13 @@ bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 
 	{
 		return Ag.Receiver == Person->Civilization && Ag.Kind == (uint8)EDealItemKind::OpenBorders;
 	});
+}
+
+bool MayTraderEnter(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+{
+	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
+	if (!City || !City->Civilization.IsSet() || !Civ.IsSet() || City->Civilization == Civ) { return true; }
+	return GetState(World.GetEntities(), Civ, City->Civilization) != EDiplomaticState::Guarded;   // 交战能进；戒备不能进；和平不受拓疆 / 开放边界限制
 }
 
 // --- 交易（w4）-----------------------------------------------------------------

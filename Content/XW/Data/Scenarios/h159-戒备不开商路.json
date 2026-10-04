@@ -1,0 +1,29 @@
+{
+ "Name": "h159 戒备不开商路（H-159）：甲解开对外贸易，甲探站在乙城旁边过一回合让甲见过乙城，甲乙设成戒备——甲城对乙城开商路报 Guarded（对方戒备，商队进不去），城主的局面里开商路列为做不了、原因 Guarded；改成和平后能开",
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲探", "Civ": 0, "Tile": [ 10, 5 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+  { "Do": "EndTurn" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "戒备" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城", "Expect": "Guarded" },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "开商路", "Code": "Guarded" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "和平" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城" },
+  { "Check": "CmdLog", "Who": "甲王", "Verb": "开商路", "Code": "Ok", "Role": "城" },
+  { "Check": "Conservation" }
+ ]
+}
