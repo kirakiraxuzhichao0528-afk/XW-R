@@ -12,6 +12,7 @@ const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 	case EAITreeKind::Person: return TEXT("普通人");
 	case EAITreeKind::Dispatch: return TEXT("派人");
 	case EAITreeKind::Governor: return TEXT("城主");
+	case EAITreeKind::King: return TEXT("王");
 	default: return TEXT("?");
 	}
 }
@@ -23,6 +24,7 @@ const TCHAR* GetAITreeFile(EAITreeKind Kind)
 	case EAITreeKind::Person: return TEXT("AI/Person.json");
 	case EAITreeKind::Dispatch: return TEXT("AI/Dispatch.json");
 	case EAITreeKind::Governor: return TEXT("AI/Governor.json");
+	case EAITreeKind::King: return TEXT("AI/King.json");
 	default: return TEXT("");
 	}
 }

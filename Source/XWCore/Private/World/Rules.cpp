@@ -492,15 +492,51 @@ namespace
 	}
 }
 
+namespace
+{
+	// ---- 王那棵树的叶子（AI g3d：原来 DecideKing 依次调的 3 段，顺序由 Content/XW/Data/AI/King.json 定） ----
+
+	/** 王树的上下文：一个文明这回合 */
+	struct FKingTreeContext
+	{
+		const FXWWorld& World;
+		const FCivObservation& Obs;
+		const FCivilization& Civ;
+		TArray<FXWCommand>& Out;
+	};
+
+	/** 王树的 3 个叶子：每个都是原来那一段原样调用；「做成」= 这一步多出了要下的令 */
+	struct FKingLeaves
+	{
+		FKingLeaves()
+		{
+			auto Add = [](const TCHAR* Name, TFunction<void(FKingTreeContext&)> Fn, const TCHAR* Note)
+			{
+				XWAITree::RegisterLeaf(EAITreeKind::King, Name, EAITreeNodeType::Action, [Fn = MoveTemp(Fn)](void* C)
+				{
+					FKingTreeContext& X = *static_cast<FKingTreeContext*>(C);
+					const int32 Before = X.Out.Num();
+					Fn(X);
+					return X.Out.Num() > Before;
+				}, Note);
+			};
+			Add(TEXT("研究"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("选研究：解锁 ÷ 花费（c2）"));
+			Add(TEXT("外交"), [](FKingTreeContext& X) { DecideDiplomacy(X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
+			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
+		}
+	};
+	FKingLeaves GKingLeaves;
+}
+
 void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Observation.Civ);
 	if (!Civ) { return; }
-	DecideResearch(World, Observation, *Civ, OutOrders);
-	DecideDiplomacy(Observation, *Civ, World.DiplomacyParams.DelegationGold, OutOrders);
-	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）
-	DecideCreeds(Observation, OutOrders);   // 信条（e1，H-150）
+	// 跑王那棵树（g3d，Content/XW/Data/AI/King.json）。
+	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）；
 	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
+	FKingTreeContext Context{ World, Observation, *Civ, OutOrders };
+	XWAITree::Run(EAITreeKind::King, &Context);
 }
 
 namespace
