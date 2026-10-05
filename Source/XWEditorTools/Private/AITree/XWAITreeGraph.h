@@ -63,6 +63,11 @@ public:
 	UEdGraphPin* GetChildrenPin() const;
 
 	virtual void AllocateDefaultPins() override;
+	virtual bool CanUserDeleteNode() const override { return !bRoot; }
+	virtual bool CanDuplicateNode() const override { return false; }
+	/** 组合节点能改名（双击标题）；叶子名就是 C++ 注册名，不改 */
+	virtual bool GetCanRenameNode() const override { return IsComposite(); }
+	virtual void OnRenameNode(const FString& NewName) override;
 	virtual FText GetNodeTitle(ENodeTitleType::Type TitleType) const override;
 	virtual FText GetTooltipText() const override;
 	virtual FLinearColor GetNodeTitleColor() const override;
@@ -78,7 +83,26 @@ public:
 	static const FName PinCategory;
 
 	virtual const FPinConnectionResponse CanCreateConnection(const UEdGraphPin* A, const UEdGraphPin* B) const override;
+	/** 右键菜单：组合（选择 / 依次 / 全做）、动作、条件（这种树注册过的叶子）；从引脚拖出来时只列连得上的 */
+	virtual void GetGraphContextActions(FGraphContextMenuBuilder& ContextMenuBuilder) const override;
 	virtual FLinearColor GetPinTypeColor(const FEdGraphPinType& PinType) const override { return FLinearColor(0.8f, 0.8f, 0.8f); }
+};
+
+/** 右键菜单里「加一个节点」：放到点的位置，从引脚拖出来的就自动连上 */
+USTRUCT()
+struct FXWAITreeAddNodeAction : public FEdGraphSchemaAction
+{
+	GENERATED_BODY()
+
+	uint8 NodeType = 0;
+	FString LeafName;
+	FString Note;
+
+	FXWAITreeAddNodeAction() {}
+	FXWAITreeAddNodeAction(const FText& Category, const FText& Desc, const FText& Tooltip)
+		: FEdGraphSchemaAction(Category, Desc, Tooltip, 0) {}
+
+	virtual UEdGraphNode* PerformAction(UEdGraph* ParentGraph, UEdGraphPin* FromPin, const FVector2f& Location, bool bSelectNewNode = true) override;
 };
 
 namespace XWAITreeGraph

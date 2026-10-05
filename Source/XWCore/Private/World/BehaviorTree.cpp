@@ -243,6 +243,11 @@ bool Run(EAITreeKind Kind, void* Context)
 	return RunNode(T, 0, Context);
 }
 
+void ReloadAll(TArray<FString>& OutErrors)
+{
+	LoadAll(OutErrors);
+}
+
 bool IsValid(EAITreeKind Kind)
 {
 	return Get(Kind).bValid;

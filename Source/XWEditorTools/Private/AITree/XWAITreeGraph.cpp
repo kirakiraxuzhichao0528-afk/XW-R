@@ -3,6 +3,7 @@
 #include "AITree/XWAITreeGraph.h"
 
 #include "Algo/StableSort.h"
+#include "ScopedTransaction.h"
 #include "World/BehaviorTree.h"
 
 const FName UXWAITreeGraphSchema::PinCategory(TEXT("XWAITree"));
@@ -35,8 +36,15 @@ void UXWAITreeGraphNode::AllocateDefaultPins()
 	if (IsComposite()) { CreatePin(EGPD_Output, UXWAITreeGraphSchema::PinCategory, ChildrenPinName); }
 }
 
+void UXWAITreeGraphNode::OnRenameNode(const FString& NewName)
+{
+	Modify();
+	NodeName = NewName.TrimStartAndEnd();
+}
+
 FText UXWAITreeGraphNode::GetNodeTitle(ENodeTitleType::Type TitleType) const
 {
+	if (TitleType == ENodeTitleType::EditableTitle) { return FText::FromString(NodeName); }   // 双击改名时编辑框里只放名字
 	const FString Order = OrderIndex > 0 ? FString::Printf(TEXT("%d. "), OrderIndex) : FString();
 	const FString TypeName = GetAITreeNodeTypeName((EAITreeNodeType)NodeType);
 	FString Body;
@@ -92,6 +100,61 @@ const FPinConnectionResponse UXWAITreeGraphSchema::CanCreateConnection(const UEd
 	return In->LinkedTo.Num() > 0
 		? FPinConnectionResponse(CONNECT_RESPONSE_BREAK_OTHERS_B, TEXT("换一个父节点"))
 		: FPinConnectionResponse(CONNECT_RESPONSE_MAKE, TEXT(""));
+}
+
+void UXWAITreeGraphSchema::GetGraphContextActions(FGraphContextMenuBuilder& ContextMenuBuilder) const
+{
+	const UXWAITreeGraph* Graph = Cast<UXWAITreeGraph>(ContextMenuBuilder.CurrentGraph);
+	if (!Graph) { return; }
+	const UEdGraphPin* FromPin = ContextMenuBuilder.FromPin;
+	// 从子节点的上方引脚往上拖：新节点要当它的父节点，只能是组合节点
+	const bool bOnlyComposite = FromPin && FromPin->Direction == EGPD_Input;
+
+	auto AddOne = [&ContextMenuBuilder](const TCHAR* Category, EAITreeNodeType Type, const FString& Leaf, const FString& Desc, const FString& Tooltip)
+	{
+		TSharedPtr<FXWAITreeAddNodeAction> Action = MakeShared<FXWAITreeAddNodeAction>(FText::FromString(Category), FText::FromString(Desc), FText::FromString(Tooltip));
+		Action->NodeType = (uint8)Type;
+		Action->LeafName = Leaf;
+		Action->Note = Tooltip;
+		ContextMenuBuilder.AddAction(Action);
+	};
+	AddOne(TEXT("组合"), EAITreeNodeType::Selector, FString(), TEXT("选择"), TEXT("从左到右，第一个做成的就停；都没做成 = 没做成"));
+	AddOne(TEXT("组合"), EAITreeNodeType::Sequence, FString(), TEXT("依次"), TEXT("从左到右，有一个没做成就停；都做成 = 做成"));
+	AddOne(TEXT("组合"), EAITreeNodeType::All, FString(), TEXT("全做"), TEXT("从左到右每个都做，有一个做成就算做成"));
+	if (bOnlyComposite) { return; }
+
+	TArray<XWAITree::FLeafInfo> Leaves;
+	XWAITree::GetLeaves((EAITreeKind)Graph->Kind, Leaves);
+	for (const XWAITree::FLeafInfo& Leaf : Leaves)
+	{
+		AddOne(Leaf.Type == EAITreeNodeType::Condition ? TEXT("条件") : TEXT("动作"), Leaf.Type, Leaf.Name, Leaf.Name, Leaf.Note);
+	}
+}
+
+UEdGraphNode* FXWAITreeAddNodeAction::PerformAction(UEdGraph* ParentGraph, UEdGraphPin* FromPin, const FVector2f& Location, bool bSelectNewNode)
+{
+	if (!ParentGraph) { return nullptr; }
+	const FScopedTransaction Transaction(FText::FromString(TEXT("加节点")));
+	ParentGraph->Modify();
+	if (FromPin) { FromPin->Modify(); }
+
+	UXWAITreeGraphNode* Node = NewObject<UXWAITreeGraphNode>(ParentGraph, NAME_None, RF_Transactional);
+	Node->CreateNewGuid();
+	Node->NodeType = NodeType;
+	Node->LeafName = LeafName;
+	Node->Note = Node->IsComposite() ? FString() : Note;
+	Node->NodePosX = (int32)Location.X;
+	Node->NodePosY = (int32)Location.Y;
+	ParentGraph->AddNode(Node, /*bFromUI*/ true, bSelectNewNode);
+	Node->AllocateDefaultPins();
+
+	if (FromPin)
+	{
+		const UEdGraphSchema* Schema = ParentGraph->GetSchema();
+		if (FromPin->Direction == EGPD_Output && Node->GetParentPin()) { Schema->TryCreateConnection(FromPin, Node->GetParentPin()); }
+		else if (FromPin->Direction == EGPD_Input && Node->GetChildrenPin()) { Schema->TryCreateConnection(Node->GetChildrenPin(), FromPin); }
+	}
+	return Node;
 }
 
 namespace XWAITreeGraph

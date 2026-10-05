@@ -71,6 +71,9 @@ namespace XWAITree
 	/** 跑这种树（第一次用时读文件）。树有错或没读到：什么都不做，返回 false */
 	XWCORE_API bool Run(EAITreeKind Kind, void* Context);
 
+	/** 重新读所有树（g4 编辑器保存后热重载用；和 `XW.Data.Reload` 里的「AITree」同一件事）。错误写进 `OutErrors` */
+	XWCORE_API void ReloadAll(TArray<FString>& OutErrors);
+
 	/** 这种树读进来了、没有错 */
 	XWCORE_API bool IsValid(EAITreeKind Kind);
 

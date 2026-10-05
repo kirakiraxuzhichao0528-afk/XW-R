@@ -18,10 +18,17 @@ public:
 	{
 		FGlobalTabmanager::Get()->RegisterNomadTabSpawner(AITreeTab, FOnSpawnTab::CreateLambda([](const FSpawnTabArgs&)
 		{
+			TSharedRef<SXWAITreePanel> Panel = SNew(SXWAITreePanel);
+			TWeakPtr<SXWAITreePanel> WeakPanel = Panel;
 			return SNew(SDockTab)
 				.TabRole(ETabRole::NomadTab)
+				.OnCanCloseTab_Lambda([WeakPanel]()   // 有未保存的修改：问「丢掉修改吗？」
+				{
+					const TSharedPtr<SXWAITreePanel> Pinned = WeakPanel.Pin();
+					return !Pinned.IsValid() || Pinned->CanClose();
+				})
 				[
-					SNew(SXWAITreePanel)
+					Panel
 				];
 		}))
 		.SetDisplayName(FText::FromString(TEXT("虚无之前：AI 行为树")))
