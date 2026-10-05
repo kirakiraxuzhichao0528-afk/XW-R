@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Dom/JsonObject.h"
 
 /**
  * ============================================================================
@@ -72,6 +73,12 @@ namespace XWAITree
 
 	/** 这种树读进来了、没有错 */
 	XWCORE_API bool IsValid(EAITreeKind Kind);
+
+	/**
+	 * 检查一棵树的 JSON（和运行时读树同一套检查；g4 编辑器保存前也用它）：
+	 * 节点类型、叶子有没有注册在这种树里、动作 / 条件写反、组合节点没有子节点、叶子带子节点、缺 Root。没错返回 true
+	 */
+	XWCORE_API bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors);
 
 	/** 把树缩进着写成几行（`XW.AI.Tree` 用）；树有错时写错误 */
 	XWCORE_API void Describe(EAITreeKind Kind, TArray<FString>& OutLines);

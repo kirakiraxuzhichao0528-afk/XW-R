@@ -148,19 +148,23 @@ namespace
 		return Index;
 	}
 
+	/** 一棵树的 JSON 读成摊平的节点（运行时读树和 `Validate` 共用） */
+	void Parse(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, FTree& Out, TArray<FString>& Errors)
+	{
+		if (!Json.IsValid()) { Errors.Add(FString::Printf(TEXT("%s 不是对象"), GetAITreeFile(Kind))); return; }
+		Json->TryGetStringField(TEXT("Name"), Out.Name);
+		const TSharedPtr<FJsonObject>* Root = nullptr;
+		if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Errors.Add(FString::Printf(TEXT("%s 缺 Root"), GetAITreeFile(Kind))); }
+		else { ReadNode(Kind, *Root, TEXT("Root"), Out, Errors); }
+	}
+
 	void Load(EAITreeKind Kind, TArray<FString>& OutErrors)
 	{
 		FTree Out;
 		Out.bLoaded = true;
 		TSharedPtr<FJsonObject> Json;
 		TArray<FString> Errors;
-		if (XWData::LoadJson(GetAITreeFile(Kind), Json, Errors))
-		{
-			Json->TryGetStringField(TEXT("Name"), Out.Name);
-			const TSharedPtr<FJsonObject>* Root = nullptr;
-			if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Errors.Add(FString::Printf(TEXT("%s 缺 Root"), GetAITreeFile(Kind))); }
-			else { ReadNode(Kind, *Root, TEXT("Root"), Out, Errors); }
-		}
+		if (XWData::LoadJson(GetAITreeFile(Kind), Json, Errors)) { Parse(Kind, Json, Out, Errors); }
 		Out.bValid = Errors.Num() == 0;
 		Out.Errors = Errors;
 		OutErrors.Append(Errors);
@@ -242,6 +246,15 @@ bool Run(EAITreeKind Kind, void* Context)
 bool IsValid(EAITreeKind Kind)
 {
 	return Get(Kind).bValid;
+}
+
+bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors)
+{
+	FTree Scratch;
+	TArray<FString> Errors;
+	Parse(Kind, Json, Scratch, Errors);
+	OutErrors.Append(Errors);
+	return Errors.Num() == 0;
 }
 
 void Describe(EAITreeKind Kind, TArray<FString>& OutLines)

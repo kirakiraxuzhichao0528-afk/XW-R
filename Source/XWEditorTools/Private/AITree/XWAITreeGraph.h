@@ -1,0 +1,88 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "EdGraph/EdGraph.h"
+#include "EdGraph/EdGraphNode.h"
+#include "EdGraph/EdGraphSchema.h"
+#include "XWAITreeGraph.generated.h"
+
+/**
+ * 可视化行为树的图（AI 第 g4 步）。只在编辑器里用；运行时读的是 JSON（`XWCore` 的 `XWAITree`）。
+ *
+ * | 类 | 是什么 |
+ * | --- | --- |
+ * | `UXWAITreeGraph` | 一棵树（记着是哪种树） |
+ * | `UXWAITreeGraphNode` | 一个节点：组合节点（选择 / 依次 / 全做）有下方的「子节点」引脚；除根以外都有上方的「父节点」引脚 |
+ * | `UXWAITreeGraphSchema` | 连线规则：只能从父节点的下方连到子节点的上方，一个节点只有一个父节点，不能连成环 |
+ */
+
+UCLASS()
+class UXWAITreeGraph : public UEdGraph
+{
+	GENERATED_BODY()
+
+public:
+	/** 哪种树（`EAITreeKind`） */
+	UPROPERTY()
+	uint8 Kind = 0;
+};
+
+UCLASS()
+class UXWAITreeGraphNode : public UEdGraphNode
+{
+	GENERATED_BODY()
+
+public:
+	/** 节点类型（`EAITreeNodeType`） */
+	UPROPERTY()
+	uint8 NodeType = 0;
+
+	/** 组合节点的名字（可空） */
+	UPROPERTY()
+	FString NodeName;
+
+	/** 叶子名（动作 / 条件） */
+	UPROPERTY()
+	FString LeafName;
+
+	/** 叶子说明（从 `XWCore` 注册表取，悬停显示） */
+	UPROPERTY()
+	FString Note;
+
+	/** 是不是根（根没有父节点引脚） */
+	UPROPERTY()
+	bool bRoot = false;
+
+	/** 在兄弟节点里排第几（从 1 数，按横向位置从左到右；0 = 根或没有父节点） */
+	int32 OrderIndex = 0;
+
+	bool IsComposite() const;
+	UEdGraphPin* GetParentPin() const;
+	UEdGraphPin* GetChildrenPin() const;
+
+	virtual void AllocateDefaultPins() override;
+	virtual FText GetNodeTitle(ENodeTitleType::Type TitleType) const override;
+	virtual FText GetTooltipText() const override;
+	virtual FLinearColor GetNodeTitleColor() const override;
+};
+
+UCLASS()
+class UXWAITreeGraphSchema : public UEdGraphSchema
+{
+	GENERATED_BODY()
+
+public:
+	/** 引脚的种类名（只有一种） */
+	static const FName PinCategory;
+
+	virtual const FPinConnectionResponse CanCreateConnection(const UEdGraphPin* A, const UEdGraphPin* B) const override;
+	virtual FLinearColor GetPinTypeColor(const FEdGraphPinType& PinType) const override { return FLinearColor(0.8f, 0.8f, 0.8f); }
+};
+
+namespace XWAITreeGraph
+{
+	/** 按横向位置重新给每个组合节点的子节点排序号（从左到右，从 1 数） */
+	void RefreshOrder(UXWAITreeGraph& Graph);
+}
