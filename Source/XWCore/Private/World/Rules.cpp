@@ -873,17 +873,25 @@ namespace
 	}
 
 	/** 这个文明现在看得见的敌对的人站在哪些格（怪物、失控者、交战国的人；站着的） */
-	TArray<int32> VisibleThreatTiles(const FXWWorld& World, FCivilizationHandle CivHandle)
+	/** 这个文明现在看得见的、站着的敌对的人（怪物、失控者、交战国的人）：人和他站的格 */
+	TArray<TPair<FPersonHandle, int32>> VisibleThreats(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
-		TArray<int32> Out;
+		TArray<TPair<FPersonHandle, int32>> Out;
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Knowledge) { return Out; }
-		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
 		{
 			if (!O.IsOnMap() || !O.IsStanding() || !Knowledge->IsVisible(O.TileIndex)) { return; }
 			const bool bHostile = O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
-			if (bHostile) { Out.Add(O.TileIndex); }
+			if (bHostile) { Out.Add({ H, O.TileIndex }); }
 		});
+		return Out;
+	}
+
+	TArray<int32> VisibleThreatTiles(const FXWWorld& World, FCivilizationHandle CivHandle)
+	{
+		TArray<int32> Out;
+		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle)) { Out.Add(T.Value); }
 		return Out;
 	}
 
@@ -1918,9 +1926,18 @@ namespace
 			{
 				const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 				TArray<FXWCommand> Out;
-				ReturnHome(World, H, *P, Obs, TEXT("交战中打不着，撤"), Out);
+				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
+				if (bEnemySeen)
+				{
+					ReturnHome(World, H, *P, Obs, TEXT("交战中打不着，撤"), Out);
+					++Stats.BattleRetreats;
+				}
+				else
+				{
+					// 还算交战（脱战要几回合）但已经看不见敌人：照普通人的规矩做手上的工作（救人、建改良…），没工作就回城（f2 实测补）
+					DecidePerson(World, H, *P, Stats, Out);
+				}
 				for (const FXWCommand& C : Out) { IssueOne(World, Stats, C); }
-				++Stats.BattleRetreats;
 			}
 		}
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -2051,7 +2068,7 @@ namespace
 		if (Rescuers >= Cap) { return; }
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("救助最远距离"));
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
-		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const TArray<TPair<FPersonHandle, int32>> Threats = VisibleThreats(World, CivHandle);
 		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
 
 		TArray<FPersonHandle> Downed;
@@ -2066,7 +2083,14 @@ namespace
 		{
 			if (Rescuers >= Cap) { return; }
 			const int32 Tile = World.GetEntities().FindPerson(D)->TileIndex;
-			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
+			// 附近看得见的敌人：每个都要附近本国人够打它（出征人数，同 f1）才派；有一个不够就先不派（用户 2026-10-05 定甲）
+			if (Threats.ContainsByPredicate([&World, CivHandle, Tile, SafeDistance](const TPair<FPersonHandle, int32>& T)
+			{
+				return World.GetGrid().GetDistance(T.Value, Tile) <= SafeDistance && !EnoughToFight(World, CivHandle, T.Key, T.Value);
+			}))
+			{
+				continue;
+			}
 			FPersonJob Job;
 			Job.Kind = EPersonJobKind::Rescue;
 			Job.TargetTile = Tile;

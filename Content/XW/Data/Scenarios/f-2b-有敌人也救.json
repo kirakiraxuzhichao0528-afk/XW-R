@@ -1,0 +1,36 @@
+{
+ "Name": "f-2b 有敌人也救（f2 补充，用户定甲）：打开规则兜底。甲伤2 倒在 [10,8]，旁边一只狼（血只有 5），两个甲护在两格内——附近本国人够打一档，照样派人去救（离得近的甲护被改派）；甲护先把狼打死，再去救，甲伤2 回城、没死",
+ "Civs": 2,
+ "RuleAI": true,
+ "Cities": [
+  {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
+  {"Name": "乙城", "Civ": 1, "Tile": [40, 25]}
+ ],
+ "People": [
+  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲民1", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲民2", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲民3", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲民4", "Civ": 0, "InCity": "甲城"},
+  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "甲伤2", "Civ": 0, "Tile": [10, 8], "Divinity": 50},
+  {"Id": "甲护1", "Civ": 0, "Tile": [10, 9], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "甲护2", "Civ": 0, "Tile": [9, 8], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "弱狼", "Monster": "腐鬃狼", "Tile": [11, 8], "Divinity": 5}
+ ],
+ "Steps": [
+  {"Do": "Governor", "City": "甲城", "Who": "甲王"},
+  {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Do": "Hurt", "Who": "甲伤2", "Amount": 999},
+  {"Check": "Downed", "Who": "甲伤2"},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Check": "Dead", "Who": "弱狼"},
+  {"Check": "LogHas", "Verb": "救助", "Source": "规则", "Ok": true},
+  {"Check": "Dead", "Who": "甲伤2", "Is": false},
+  {"Check": "OnMap", "Who": "甲伤2", "Is": false},
+  {"Check": "Conservation"}
+ ]
+}
