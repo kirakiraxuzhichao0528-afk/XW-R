@@ -1,6 +1,6 @@
 ﻿# 大模型接入（AI 第 g 步）。走 OpenAI 兼容接口：POST {地址}/chat/completions。密钥不放这里：先看环境变量 XW_LLM_API_KEY，没有再读 Saved/XW/LLM.ini 里的一行「ApiKey=…」（Saved 不进 Git）。采样参数（温度等）不设，用平台默认值。改完 XW.Data.Reload 热重载
 Key,Value,Note
 地址,https://open.bigmodel.cn/api/paas/v4,智谱开放平台的 OpenAI 兼容地址（用户 2026-10-05 定）；换平台改这里，不带末尾的 /chat/completions
-模型,glm-4.7-flash,模型名；智谱免费的 Flash 模型
+模型,glm-4-flash-250414,模型名；智谱免费的 Flash 模型（2026-10-05 由 glm-4.7-flash 换来：那个免费档只给 1 个并发，单次 23 秒、常被 429 限流）
 超时秒,60,一次调用从发出到收完的最长时间，超过算失败（之后退回规则）
-最多并发,10,同时在路上的请求最多几个，多出来的排队；智谱免费档同时最多 30 个
+最多并发,1,同时在路上的请求最多几个，多出来的排队；智谱免费档实测只给 1 个并发（多了直接 429）
