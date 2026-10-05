@@ -2929,6 +2929,46 @@ namespace
 		}
 	}
 
+	// ---- 派人那棵树的叶子（AI g3b：原来 RunPeople 开头依次调的 11 个函数，顺序由 Content/XW/Data/AI/Dispatch.json 定） ----
+
+	/** 派人树的上下文：一个文明这回合 */
+	struct FDispatchTreeContext
+	{
+		FXWWorld& World;
+		FCivilizationHandle Civ;
+		FRuleStats& Stats;
+	};
+
+	/** 派人树的 11 个叶子：每个都是原来的函数原样调用；「做成」= 这一步下了至少一条令 */
+	struct FDispatchLeaves
+	{
+		FDispatchLeaves()
+		{
+			auto Add = [](const TCHAR* Name, void (*Fn)(FXWWorld&, FCivilizationHandle, FRuleStats&), const TCHAR* Note)
+			{
+				XWAITree::RegisterLeaf(EAITreeKind::Dispatch, Name, EAITreeNodeType::Action, [Fn](void* C)
+				{
+					FDispatchTreeContext& X = *static_cast<FDispatchTreeContext*>(C);
+					const int32 Before = X.Stats.Issued;
+					Fn(X.World, X.Civ, X.Stats);
+					return X.Stats.Issued > Before;
+				}, Note);
+			};
+			Add(TEXT("救人"), &DispatchRescuers, TEXT("派人救倒下的本国人（f2；人命要紧，默认最先）"));
+			Add(TEXT("出征"), &DispatchExpedition, TEXT("派一队迎击城边的怪、失控者、进了领土的敌人（f4、f5）"));
+			Add(TEXT("建城"), &DispatchSettler, TEXT("派人出城建新城（d3）"));
+			Add(TEXT("建改良"), &DispatchJobs, TEXT("每座城派人建改良（d2）"));
+			Add(TEXT("探查"), &DispatchExplorers, TEXT("派人探查藏宝点（d5）"));
+			Add(TEXT("传教"), &DispatchPreachers, TEXT("派人去别国城传教（d6）"));
+			Add(TEXT("闯神迹"), &DispatchTrialTeam, TEXT("派一队闯神迹（d7）"));
+			Add(TEXT("当专家"), &StaffSpecialists, TEXT("城里的人当专家 / 离岗（d4）"));
+			Add(TEXT("晋升"), &PromoteOne, TEXT("有神坛的城里挑一个人晋升（e2）"));
+			Add(TEXT("装术式"), &SlotMortalSkills, TEXT("凡人槽 1 装术式（e3）"));
+			Add(TEXT("穿装备"), &EquipFromVault, TEXT("首都库里的装备发给城里的人（e5）"));
+		}
+	};
+	FDispatchLeaves GDispatchLeaves;
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& Skip)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -2943,18 +2983,9 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：救助 → 建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教 → 闯神迹；再排城里的专家
-		DispatchRescuers(World, CivHandle, Stats);   // 救倒下的本国人（f2；人命要紧，最先派）
-		DispatchExpedition(World, CivHandle, Stats);   // 出征（f4）
-		DispatchSettler(World, CivHandle, Stats);
-		DispatchJobs(World, CivHandle, Stats);
-		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
-		DispatchPreachers(World, CivHandle, Stats);   // 传教（d6）
-		DispatchTrialTeam(World, CivHandle, Stats);   // 闯神迹（d7）
-		StaffSpecialists(World, CivHandle, Stats);   // 城里的人：当专家 / 离岗（d4）
-		PromoteOne(World, CivHandle, Stats);   // 城里的人：晋升（e2）
-		SlotMortalSkills(World, CivHandle, Stats);   // 凡人槽 1：装术式（e3）
-		EquipFromVault(World, CivHandle, Stats);   // 城里的人：穿装备（e5）
+		// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
+		FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
+		XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)

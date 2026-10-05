@@ -10,6 +10,7 @@ const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 	switch (Kind)
 	{
 	case EAITreeKind::Person: return TEXT("普通人");
+	case EAITreeKind::Dispatch: return TEXT("派人");
 	default: return TEXT("?");
 	}
 }
@@ -19,6 +20,7 @@ const TCHAR* GetAITreeFile(EAITreeKind Kind)
 	switch (Kind)
 	{
 	case EAITreeKind::Person: return TEXT("AI/Person.json");
+	case EAITreeKind::Dispatch: return TEXT("AI/Dispatch.json");
 	default: return TEXT("");
 	}
 }
