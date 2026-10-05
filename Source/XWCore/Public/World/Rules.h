@@ -28,6 +28,7 @@ enum class EPersonJobKind : uint8
 	Explore,       // 探查藏宝点
 	Preach,        // 传教
 	Trial,         // 闯神迹
+	Rescue,        // 救助倒下的本国人（f2；目标 = 倒下的人那一格）
 
 	Num
 };

@@ -726,11 +726,14 @@ namespace
 	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile);
+	bool TryExecute(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
+	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
+		if (TryExecute(World, Handle, Stats)) { return; }   // 挨着倒下的敌人先处决（f2）
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
 		FPersonJob* Job = World.PersonJobs.Find(Handle);
 
@@ -770,6 +773,7 @@ namespace
 			case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+			case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -1906,6 +1910,7 @@ namespace
 		bool bAttacked = false;
 		const bool bFought = TryFight(World, H, Stats, bAttacked);
 		if (bAttacked) { ++Stats.BattleAttacks; return; }
+		if (!bFought && TryExecute(World, H, Stats)) { return; }   // 射程内没敌人可打：挨着倒下的敌人就处决（f2）
 		if (!bFought)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -1963,6 +1968,178 @@ namespace
 				XWBattle::Pass(World, Actor);   // 指令没下成（极少见）：直接空过，别让队列卡住
 			}
 		}
+	}
+
+	// ---- 救助 / 处决（f2） ----
+
+	/** 这一格上倒着的本国人（按句柄序取第一个） */
+	FPersonHandle DownedOwnAt(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+	{
+		FPersonHandle Out;
+		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && P->Civilization == Civ && P->IsIncapacitated() && (!Out.IsSet() || H < Out)) { Out = H; }
+		}
+		if (Out.IsSet()) { return Out; }
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)   // 倒下的人不占格，占格表里可能没有：再按位置找一遍
+		{
+			if (P.Civilization == Civ && P.IsOnMap() && P.TileIndex == Tile && P.IsIncapacitated() && (!Out.IsSet() || H < Out)) { Out = H; }
+		});
+		return Out;
+	}
+
+	/**
+	 * 处决（f2）：同一格有倒下的敌人就下「处决」；挨着就先走过去再处决。成了返回 true
+	 */
+	bool TryExecute(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->IsOnMap()) { return false; }
+		bool bAny = false;   // 先便宜地看一眼：1 格内有没有倒下的人，没有就不去算局面
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
+		{
+			if (!bAny && O.IsOnMap() && O.IsIncapacitated() && World.GetGrid().GetDistance(O.TileIndex, P->TileIndex) <= 1) { bAny = true; }
+		});
+		if (!bAny) { return false; }
+		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
+		auto FindExecute = [](const FPersonObservation& O) { return O.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen; }); };
+		if (const FXWCommand* Exec = FindExecute(Obs))
+		{
+			FXWCommand C = *Exec;
+			C.Reason = TEXT("倒下的敌人就在脚下，处决");
+			return IssueOne(World, Stats, C);
+		}
+		for (const FObservedPerson& O : Obs.People)
+		{
+			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1) { continue; }
+			const FXWCommand* Step = Obs.Actions.FindByPredicate([&O](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == O.Tile; });
+			if (!Step) { continue; }
+			FXWCommand M = *Step;
+			M.Reason = TEXT("走到倒下的敌人那一格");
+			if (!IssueOne(World, Stats, M)) { continue; }
+			Obs = XWObserve::ObservePerson(World, H);
+			if (const FXWCommand* Exec = FindExecute(Obs))
+			{
+				FXWCommand C = *Exec;
+				C.Reason = TEXT("处决倒下的敌人");
+				return IssueOne(World, Stats, C);
+			}
+			return false;
+		}
+		return false;
+	}
+
+	/**
+	 * 派人救倒下的本国人（f2）：本文明在外救人的没到「同时救助上限」；倒下的人按倒下得早的先（剩余回合少）；
+	 * 那一格附近（「遇敌回撤距离」+ 1 格）看得见敌人就先不派。先找地图上离他最近、没在交战、走得到、在「救助最远距离」内的本国人（有别的工作就改成救人），
+	 * 没有就从最近一座还能外派、在距离内的城派一个出去
+	 */
+	void DispatchRescuers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return; }
+		int32 Rescuers = 0;
+		TSet<int32> Targeted;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (J.Value.Kind == EPersonJobKind::Rescue && P && P->Civilization == CivHandle) { ++Rescuers; Targeted.Add(J.Value.TargetTile); }
+		}
+		const int32 Cap = (int32)XWAIRules::GetThreshold(TEXT("同时救助上限"));
+		if (Rescuers >= Cap) { return; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("救助最远距离"));
+		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离")) + 1;
+		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+
+		TArray<FPersonHandle> Downed;
+		for (FPersonHandle H : Civ->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && P->IsOnMap() && P->IsIncapacitated() && !Targeted.Contains(P->TileIndex)) { Downed.Add(H); }
+		}
+		Algo::StableSortBy(Downed, [&World](FPersonHandle H) { return World.GetEntities().FindPerson(H)->DownedTurn; });   // 倒下得早的先
+
+		for (FPersonHandle D : Downed)
+		{
+			if (Rescuers >= Cap) { return; }
+			const int32 Tile = World.GetEntities().FindPerson(D)->TileIndex;
+			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
+			FPersonJob Job;
+			Job.Kind = EPersonJobKind::Rescue;
+			Job.TargetTile = Tile;
+			Job.SinceTurn = World.GetCurrentTurn();
+			const FHexOffset O = World.GetGrid().ToOffset(Tile);
+			const FString Why = FString::Printf(TEXT("去 [%d, %d] 救倒下的「%s」"), O.Col, O.Row, *World.GetEntities().FindPerson(D)->Name);
+
+			// ① 地图上的本国人：最近的、没交战、不是商人、站着、走得到
+			FPersonHandle Near;
+			int32 NearDist = MAX_int32;
+			for (FPersonHandle H : Civ->People)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
+				if (Dist > Range || Dist >= NearDist) { continue; }
+				if (Dist > 0 && !PathExists(World, *Knowledge, Walk, P->TileIndex, Tile, H)) { continue; }
+				Near = H;
+				NearDist = Dist;
+			}
+			if (Near.IsSet())
+			{
+				const FPersonJob* Old = World.PersonJobs.Find(Near);
+				Job.Home = Old ? Old->Home : World.GetCities().GetCityOf(Near);
+				World.PersonJobs.Add(Near, Job);   // 有别的工作就改成救人
+				++Stats.Dispatched;
+				++Rescuers;
+				continue;
+			}
+
+			// ② 从最近一座还能外派的城派
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(CivHandle, Cities);
+			const FCity* From = nullptr;
+			FCityHandle FromHandle;
+			int32 FromDist = MAX_int32;
+			for (FCityHandle C : Cities)   // 注册表序：同距离取先登记的
+			{
+				const FCity* City = World.GetCities().Find(C);
+				const int32 Dist = City ? World.GetGrid().GetDistance(City->CenterTile, Tile) : MAX_int32;
+				if (!City || Dist > Range || Dist >= FromDist || DispatchRoom(World, C, *City) <= 0) { continue; }
+				From = City;
+				FromHandle = C;
+				FromDist = Dist;
+			}
+			if (!From) { continue; }
+			const FPersonHandle Pick = PickWorker(World, *From, *Civ, XWDiplomacy::GetKing(World, CivHandle));
+			if (!Pick.IsSet()) { continue; }
+			Job.Home = FromHandle;
+			if (SendOut(World, Stats, Pick, Job, Why)) { ++Rescuers; }
+		}
+	}
+
+	/** 救人的这回合做什么：那一格已经没有倒下的本国人（救回去了或死了）就结束；到了就下「救助」；没到就走 */
+	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const FPersonHandle Target = DownedOwnAt(World, P.Civilization, Job.TargetTile);
+		if (!Target.IsSet()) { OutWhyEnd = TEXT("那一格没有倒下的本国人了（救回或死了）"); return false; }
+		if (P.TileIndex == Job.TargetTile)
+		{
+			if (const FXWCommand* Rescue = Obs.Actions.FindByPredicate([Target](const FXWCommand& C) { return C.Verb == ECommandVerb::RescueFallen && C.Target == Target; }))
+			{
+				Order(Out, *Rescue, TEXT("救起倒下的本国人，送回城"));
+			}
+			return true;
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
+		FString Fail;
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 救人"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
+		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		return false;
 	}
 
 	// ---- 当专家 / 离岗（d4） ----
@@ -2314,7 +2491,8 @@ namespace
 			if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 		}
 
-		// 先派工作（出城的人这回合接着按工作行动）：建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教 → 闯神迹；再排城里的专家
+		// 先派工作（出城的人这回合接着按工作行动）：救助 → 建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教 → 闯神迹；再排城里的专家
+		DispatchRescuers(World, CivHandle, Stats);   // 救倒下的本国人（f2；人命要紧，最先派）
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
 		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
@@ -2395,6 +2573,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Explore:   return TEXT("探查藏宝点");
 	case EPersonJobKind::Preach:    return TEXT("传教");
 	case EPersonJobKind::Trial:     return TEXT("闯神迹");
+	case EPersonJobKind::Rescue:    return TEXT("救助");
 	default:                        return TEXT("?");
 	}
 }

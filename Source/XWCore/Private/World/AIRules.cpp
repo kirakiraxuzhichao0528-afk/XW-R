@@ -27,7 +27,8 @@ namespace
 		TEXT("同时探查上限"), TEXT("探查最远距离"), TEXT("秘藏神谕存量上限"), TEXT("丘陵探查最低神性"),
 		TEXT("同时传教上限"), TEXT("传教最远距离"),
 		TEXT("同时闯关队数"), TEXT("闯神迹最远距离"), TEXT("闯关最低成功率"), TEXT("闯关连败上限"), TEXT("装备存量上限"),
-		TEXT("出征人数一档"), TEXT("出征人数二档"), TEXT("出征人数三档") };
+		TEXT("出征人数一档"), TEXT("出征人数二档"), TEXT("出征人数三档"),
+		TEXT("同时救助上限"), TEXT("救助最远距离") };
 
 	void Load(TArray<FString>& OutErrors)
 	{
