@@ -1,0 +1,32 @@
+{
+ "Name": "f-1 交战出手（f1）：打开规则兜底。① 甲兵挨着一只腐鬃狼（一档）：回合开始狼先咬他、开打，轮到甲兵时规则让他还手。② 甲乙交战（场景默认），甲A（两格外）、甲B（挨着）站在乙甲（凡人 = 一档）旁边：本国人够 2 个，不撤——甲B 直接打、甲A 走过去打（甲先于乙动）。③ 甲独一个人在乙独两格外：人不够，不打",
+ "Civs": 2,
+ "RuleAI": true,
+ "Cities": [
+  {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
+  {"Name": "乙城", "Civ": 1, "Tile": [40, 25]}
+ ],
+ "People": [
+  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "甲兵", "Civ": 0, "Tile": [8, 10], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "狼", "Monster": "腐鬃狼", "Tile": [9, 10]},
+  {"Id": "乙甲", "Civ": 1, "Tile": [20, 10], "Divinity": 100},
+  {"Id": "甲A", "Civ": 0, "Tile": [22, 10], "Divinity": 100},
+  {"Id": "甲B", "Civ": 0, "Tile": [21, 10], "Divinity": 100},
+  {"Id": "甲独", "Civ": 0, "Tile": [32, 16], "Divinity": 100},
+  {"Id": "乙独", "Civ": 1, "Tile": [30, 16], "Divinity": 100}
+ ],
+ "Steps": [
+  {"Do": "Governor", "City": "甲城", "Who": "甲王"},
+  {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Check": "Obs", "Who": "甲B", "Person": "乙甲", "Seen": true},
+  {"Check": "Obs", "Who": "甲B", "Action": "攻击"},
+  {"Do": "EndTurn"},
+  {"Check": "LogHas", "Who": "甲兵", "Verb": "攻击", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Who": "甲A", "Verb": "攻击", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Who": "甲B", "Verb": "攻击", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Who": "甲独", "Verb": "攻击", "Has": false},
+  {"Check": "Conservation"}
+ ]
+}

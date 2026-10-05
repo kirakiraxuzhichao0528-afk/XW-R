@@ -76,6 +76,11 @@ struct FRuleStats
 	int32 TrialTries = 0;
 	int32 TrialPassed = 0;
 	int32 TrialCleared = 0;
+	/** 交战（f1）：轮到时出手、空过、撤退各几次；外派的人遇敌人多不撤、直接打几次 */
+	int32 BattleAttacks = 0;
+	int32 BattlePasses = 0;
+	int32 BattleRetreats = 0;
+	int32 StoodGround = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */

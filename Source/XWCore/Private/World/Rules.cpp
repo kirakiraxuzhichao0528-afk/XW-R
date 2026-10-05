@@ -31,6 +31,7 @@
 #include "World/Treasure.h"
 #include "World/Missionary.h"
 #include "World/Creeds.h"
+#include "World/Monsters.h"
 #include "World/Equipping.h"
 #include "World/ResourceTypes.h"
 #include "World/AppeasementKinds.h"
@@ -77,6 +78,7 @@ namespace
 namespace
 {
 	void RunPeople(FXWWorld& World, FCivilizationHandle Civ);
+	void RunBattles(FXWWorld& World);
 }
 
 void RunTurn(FXWWorld& World)
@@ -119,6 +121,11 @@ void RunTurn(FXWWorld& World)
 		RunPeople(World, Civ);
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - PeopleStart;
 	}
+
+	// 交战区域里轮到本文明的人：替他出手或撤（f1）；所有文明的普通人都动完以后统一跑
+	const double BattleStart = FPlatformTime::Seconds();
+	RunBattles(World);
+	World.RuleObserveSeconds += FPlatformTime::Seconds() - BattleStart;
 	++World.RuleTurns;
 }
 
@@ -718,6 +725,8 @@ namespace
 	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile);
+	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
 
 	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
@@ -733,6 +742,18 @@ namespace
 		});
 		if (bThreat)
 		{
+			// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
+			const FObservedPerson* Nearest = nullptr;
+			for (const FObservedPerson& O : Obs.People)
+			{
+				if (!O.bHostile || O.bDowned) { continue; }
+				if (!Nearest || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Nearest->Tile, P.TileIndex)) { Nearest = &O; }
+			}
+			if (Nearest && EnoughToFight(World, P.Civilization, Nearest->Handle, Nearest->Tile))
+			{
+				bool bAttacked = false;
+				if (TryFight(World, Handle, Stats, bAttacked)) { ++Stats.StoodGround; return; }
+			}
 			if (Job) { World.PersonJobs.Remove(Handle); ++Stats.Retreated; }
 			ReturnHome(World, Handle, P, Obs, TEXT("附近有敌人，回城"), Out);
 			return;
@@ -1782,6 +1803,168 @@ namespace
 		return false;
 	}
 
+	// ---- 交战（f1） ----
+
+	/** 敌人的档：怪物按物种表；别的人按序列——凡人一档，初阶及以上三档 */
+	int32 ThreatTier(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return 1; }
+		if (P->IsMonster())
+		{
+			const FMonsterDef* Def = XWMonsters::FindFor(World, H);
+			return Def ? FMath::Clamp(Def->Tier, 1, 3) : 1;
+		}
+		return P->Rank == ESequenceRank::Mortal ? 1 : 3;
+	}
+
+	/** 这个敌人附近 2 格内本国站着的人（含自己）够不够打它：一档 / 二档 / 三档按「出征人数」，三档另要至少 1 个初阶以上 */
+	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile)
+	{
+		const int32 Tier = ThreatTier(World, Enemy);
+		const int32 Need = (int32)XWAIRules::GetThreshold(Tier == 1 ? TEXT("出征人数一档") : Tier == 2 ? TEXT("出征人数二档") : TEXT("出征人数三档"));
+		int32 Have = 0;
+		bool bExtraordinary = false;
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
+		{
+			if (O.Civilization != Civ || O.bRogue || O.IsMonster() || !O.IsOnMap() || !O.IsStanding()) { return; }
+			if (World.GetGrid().GetDistance(O.TileIndex, EnemyTile) > 2) { return; }
+			++Have;
+			if (O.Rank != ESequenceRank::Mortal) { bExtraordinary = true; }
+		});
+		return Have >= Need && (Tier < 3 || bExtraordinary);
+	}
+
+	/** 打谁：目标格上站着的敌人里剩余血知道的、少的先（怪物和不认识的人看不到血，按距离），同分近的先、再按格号 */
+	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World)
+	{
+		const FXWCommand* Best = nullptr;
+		float BestBlood = TNumericLimits<float>::Max();
+		int32 BestDist = MAX_int32;
+		for (const FXWCommand& C : Obs.Actions)
+		{
+			if (C.Verb != ECommandVerb::Attack || C.Tile == INDEX_NONE) { continue; }
+			const FObservedPerson* Target = Obs.People.FindByPredicate([&C](const FObservedPerson& O) { return O.Tile == C.Tile && O.bHostile && !O.bDowned; });
+			if (!Target) { continue; }   // 打城归第 f5 步
+			const float Blood = Target->bDivinityKnown ? Target->Divinity : TNumericLimits<float>::Max();
+			const int32 Dist = World.GetGrid().GetDistance(From, C.Tile);
+			if (Blood < BestBlood || (Blood == BestBlood && Dist < BestDist)) { Best = &C; BestBlood = Blood; BestDist = Dist; }
+		}
+		return Best;
+	}
+
+	/**
+	 * 出手（交战中轮到、或外派遇敌人够多时）：射程内有敌人就打；没有就看这回合走得到的格里，从哪一格能打到敌人，走过去再打。
+	 * 都不行返回 false（不下令）。走了没打成也返回 true（调用方决定要不要空过）
+	 */
+	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked)
+	{
+		bOutAttacked = false;
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return false; }
+		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World))
+		{
+			FXWCommand C = *Attack;
+			C.Reason = TEXT("射程内有敌人，打");
+			bOutAttacked = IssueOne(World, Stats, C);
+			return bOutAttacked;
+		}
+		// 走过去打：这回合能走到的格（移动候选）里，离某个站着的敌人在射程内的；敌人按上面的顺序，落脚格近的先
+		const int32 Range = XWCombat::GetAttackRange(World, H);
+		const FXWCommand* Step = nullptr;
+		int32 StepDist = MAX_int32;
+		for (const FObservedPerson& O : Obs.People)
+		{
+			if (!O.bHostile || O.bDowned) { continue; }
+			for (const FXWCommand& C : Obs.Actions)
+			{
+				if (C.Verb != ECommandVerb::Move || World.GetGrid().GetDistance(C.Tile, O.Tile) > Range) { continue; }
+				const int32 D = World.GetGrid().GetDistance(P->TileIndex, C.Tile);
+				if (D < StepDist) { Step = &C; StepDist = D; }
+			}
+		}
+		if (!Step) { return false; }
+		FXWCommand M = *Step;
+		M.Reason = TEXT("走到能打到敌人的地方");
+		if (!IssueOne(World, Stats, M)) { return false; }
+		P = World.GetEntities().FindPerson(H);
+		if (!P) { return true; }
+		Obs = XWObserve::ObservePerson(World, H);
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World))
+		{
+			FXWCommand C = *Attack;
+			C.Reason = TEXT("走过去以后打");
+			bOutAttacked = IssueOne(World, Stats, C);
+		}
+		return true;
+	}
+
+	/** 交战中轮到这个人：能打就打；打不着就往最近的本国城撤（挨着就进城）；最后没出手就空过，免得队列卡住 */
+	void ActInBattle(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
+	{
+		bool bAttacked = false;
+		const bool bFought = TryFight(World, H, Stats, bAttacked);
+		if (bAttacked) { ++Stats.BattleAttacks; return; }
+		if (!bFought)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P)
+			{
+				const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
+				TArray<FXWCommand> Out;
+				ReturnHome(World, H, *P, Obs, TEXT("交战中打不着，撤"), Out);
+				for (const FXWCommand& C : Out) { IssueOne(World, Stats, C); }
+				++Stats.BattleRetreats;
+			}
+		}
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && P->IsOnMap() && XWBattle::FindZoneOf(World, H) != INDEX_NONE && XWBattle::IsTurnOf(World, H))
+		{
+			FXWCommand Pass;
+			Pass.Verb = ECommandVerb::Pass;
+			Pass.Issuer = H;
+			Pass.Reason = TEXT("这回合没出手，空过");
+			if (IssueOne(World, Stats, Pass)) { ++Stats.BattlePasses; }
+		}
+	}
+
+	/**
+	 * 交战区域里轮到本文明的人（不含失控者、怪物）就替他出手或撤，直到没有区域在等本文明的人。
+	 * 轮到城（城出手归第 f3 步）先空过，免得后面的人轮不到
+	 */
+	void RunBattles(FXWWorld& World)
+	{
+		for (int32 Guard = 0; Guard < 1000; ++Guard)
+		{
+			FPersonHandle Actor;
+			bool bCityPassed = false;
+			for (int32 Z = 0; Z < World.BattleZones.Num() && !Actor.IsSet(); ++Z)
+			{
+				const FBattleZone& Zone = World.BattleZones[Z];
+				if (Zone.Cursor >= Zone.Order.Num()) { continue; }
+				if (Zone.CityAt(Zone.Cursor).IsSet())
+				{
+					if (XWBattle::PassCity(World, Zone.CityAt(Zone.Cursor))) { bCityPassed = true; break; }   // 队列往下走了，从头再看
+					continue;
+				}
+				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
+				const FPerson* P = World.GetEntities().FindPerson(A);
+				if (P && P->Civilization.IsSet() && !P->bRogue && !P->IsMonster() && P->IsOnMap() && P->IsStanding()) { Actor = A; }
+			}
+			if (bCityPassed) { continue; }
+			if (!Actor.IsSet()) { return; }
+			const FPerson* P = World.GetEntities().FindPerson(Actor);
+			FRuleStats& Stats = World.RuleStats.FindOrAdd(P->Civilization);
+			if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+			ActInBattle(World, Actor, Stats);
+			if (XWBattle::FindZoneOf(World, Actor) != INDEX_NONE && XWBattle::IsTurnOf(World, Actor))
+			{
+				XWBattle::Pass(World, Actor);   // 指令没下成（极少见）：直接空过，别让队列卡住
+			}
+		}
+	}
+
 	// ---- 当专家 / 离岗（d4） ----
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
@@ -2187,6 +2370,8 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」传教：判定 %d 次，转了 %d 人｜闯神迹：闯 %d 关，过 %d 关，通关 %d 个"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0,
 			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战：轮到时出手 %d、空过 %d、撤 %d｜外派遇敌人够没撤 %d"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;
