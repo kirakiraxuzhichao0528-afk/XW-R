@@ -19,6 +19,7 @@
 #include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CivilizationBirth.h"
 #include "World/ImprovementTypes.h"
@@ -763,13 +764,33 @@ namespace
 	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
 
-	/** 一个地图上的人这回合做什么：遇敌回撤；有工作按工作做；没工作或做不了就回城 */
-	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
+	// ---- 普通人那棵树的叶子（AI g3a：原来的 DecidePerson 原样拆成五段，顺序由 Content/XW/Data/AI/Person.json 定） ----
+
+	/** 普通人树的上下文：一个地图上的人这回合 */
+	struct FPersonTreeContext
 	{
-		if (TryExecute(World, Handle, Stats)) { return; }   // 挨着倒下的敌人先处决（f2）
-		if (TryCapture(World, Handle, Stats)) { return; }   // 挨着交战国城防空了的城就进城占（f5）
-		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
-		FPersonJob* Job = World.PersonJobs.Find(Handle);
+		FXWWorld& World;
+		FPersonHandle Handle;
+		const FPerson& P;
+		FRuleStats& Stats;
+		TArray<FXWCommand>& Out;
+		/** 局面：第一个要用的叶子再算，之后复用（默认顺序下和原来一样，在处决、占城都没做成之后算） */
+		TOptional<FPersonObservation> Obs;
+
+		const FPersonObservation& GetObs()
+		{
+			if (!Obs.IsSet()) { Obs.Emplace(XWObserve::ObservePerson(World, Handle)); }
+			return Obs.GetValue();
+		}
+	};
+
+	/** 叶子「遇敌应对」：这么近看得见站着的敌人、又没在交战时——出征的人附近人够就打、不够接着走（不算做成）；别的人附近人够就打，不够放下工作回城 */
+	bool PersonOnThreat(FPersonTreeContext& C)
+	{
+		FXWWorld& World = C.World;
+		const FPerson& P = C.P;
+		const FPersonObservation& Obs = C.GetObs();
+		FPersonJob* Job = World.PersonJobs.Find(C.Handle);
 
 		// 遇敌回撤：这么近看得见站着的敌人、又没在交战，就放下工作回城（第 d 步不打仗）
 		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离"));
@@ -791,50 +812,90 @@ namespace
 			if (Other && EnoughToFight(World, P.Civilization, Other->Handle, Other->Tile))
 			{
 				bool bAttacked = false;
-				if (TryFight(World, Handle, Stats, bAttacked)) { return; }
+				if (TryFight(World, C.Handle, C.Stats, bAttacked)) { return true; }
 			}
+			return false;
 		}
-		else if (bThreat)
+		if (!bThreat) { return false; }
+		// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
+		const FObservedPerson* Nearest = nullptr;
+		for (const FObservedPerson& O : Obs.People)
 		{
-			// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
-			const FObservedPerson* Nearest = nullptr;
-			for (const FObservedPerson& O : Obs.People)
-			{
-				if (!O.bHostile || O.bDowned) { continue; }
-				if (!Nearest || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Nearest->Tile, P.TileIndex)) { Nearest = &O; }
-			}
-			if (Nearest && EnoughToFight(World, P.Civilization, Nearest->Handle, Nearest->Tile))
-			{
-				bool bAttacked = false;
-				if (TryFight(World, Handle, Stats, bAttacked)) { ++Stats.StoodGround; return; }
-			}
-			if (Job) { World.PersonJobs.Remove(Handle); ++Stats.Retreated; }
-			ReturnHome(World, Handle, P, Obs, TEXT("附近有敌人，回城"), Out);
-			return;
+			if (!O.bHostile || O.bDowned) { continue; }
+			if (!Nearest || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Nearest->Tile, P.TileIndex)) { Nearest = &O; }
 		}
-		if (Job)
+		if (Nearest && EnoughToFight(World, P.Civilization, Nearest->Handle, Nearest->Tile))
 		{
-			const EPersonJobKind Job_KindCopy = Job->Kind;
-			bool bHandled = false;
-			FString WhyEnd = TEXT("这种工作还没做");
-			switch (Job->Kind)
-			{
-			case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
-			case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
-			case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
-			case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
-			case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
-			case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
-			case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
-			default: break;   // 其余工作 d3 起逐种加
-			}
-			if (bHandled) { return; }
-			World.PersonJobs.Remove(Handle);   // 做完或做不了：放下工作回城
-			++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("%s：%s"), GetPersonJobKindName(Job_KindCopy), *WhyEnd));
-			ReturnHome(World, Handle, P, Obs, WhyEnd, Out);
-			return;
+			bool bAttacked = false;
+			if (TryFight(World, C.Handle, C.Stats, bAttacked)) { ++C.Stats.StoodGround; return true; }
 		}
-		ReturnHome(World, Handle, P, Obs, TEXT("没有工作"), Out);
+		if (Job) { World.PersonJobs.Remove(C.Handle); ++C.Stats.Retreated; }
+		ReturnHome(World, C.Handle, P, Obs, TEXT("附近有敌人，回城"), C.Out);
+		return true;
+	}
+
+	/** 叶子「按工作做」：有工作就按工作做；做完或做不了就放下工作回城（都算做成）。没工作不算做成 */
+	bool PersonDoJob(FPersonTreeContext& C)
+	{
+		FXWWorld& World = C.World;
+		const FPersonHandle Handle = C.Handle;
+		const FPerson& P = C.P;
+		FRuleStats& Stats = C.Stats;
+		TArray<FXWCommand>& Out = C.Out;
+		FPersonJob* Job = World.PersonJobs.Find(Handle);
+		if (!Job) { return false; }
+		const FPersonObservation& Obs = C.GetObs();
+		const EPersonJobKind Job_KindCopy = Job->Kind;
+		bool bHandled = false;
+		FString WhyEnd = TEXT("这种工作还没做");
+		switch (Job->Kind)
+		{
+		case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+		case EPersonJobKind::FoundCity: bHandled = DoFoundCity(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+		case EPersonJobKind::Explore:   bHandled = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+		case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+		case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+		case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+		case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+		default: break;   // 其余工作 d3 起逐种加
+		}
+		if (bHandled) { return true; }
+		World.PersonJobs.Remove(Handle);   // 做完或做不了：放下工作回城
+		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("%s：%s"), GetPersonJobKindName(Job_KindCopy), *WhyEnd));
+		ReturnHome(World, Handle, P, Obs, WhyEnd, Out);
+		return true;
+	}
+
+	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
+	struct FPersonLeaves
+	{
+		FPersonLeaves()
+		{
+			auto Ctx = [](void* C) -> FPersonTreeContext& { return *static_cast<FPersonTreeContext*>(C); };
+			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("处决"), EAITreeNodeType::Action,
+				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); return TryExecute(X.World, X.Handle, X.Stats); },
+				TEXT("同一格或挨着有倒下的敌人就处决（挨着先走过去，f2）"));
+			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("占城"), EAITreeNodeType::Action,
+				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); return TryCapture(X.World, X.Handle, X.Stats); },
+				TEXT("挨着交战国城防空了的城就进城占（f5）"));
+			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("遇敌应对"), EAITreeNodeType::Action,
+				[Ctx](void* C) { return PersonOnThreat(Ctx(C)); },
+				TEXT("「遇敌回撤距离」内看得见站着的敌人：附近人够就打；出征的人不够接着走（不算做成），别的人不够就放下工作回城（f1、f4）"));
+			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("按工作做"), EAITreeNodeType::Action,
+				[Ctx](void* C) { return PersonDoJob(Ctx(C)); },
+				TEXT("有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）"));
+			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("回城"), EAITreeNodeType::Action,
+				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); ReturnHome(X.World, X.Handle, X.P, X.GetObs(), TEXT("没有工作"), X.Out); return true; },
+				TEXT("回最近的本国城：挨着就进城，否则朝它走"));
+		}
+	};
+	FPersonLeaves GPersonLeaves;
+
+	/** 一个地图上的人这回合做什么：跑普通人那棵树（`Content/XW/Data/AI/Person.json`；默认顺序 处决 → 占城 → 遇敌应对 → 按工作做 → 回城） */
+	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
+	{
+		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
+		XWAITree::Run(EAITreeKind::Person, &Context);
 	}
 
 	/** 普通人下一条令：来源记「规则」，记统计；返回成没成 */
