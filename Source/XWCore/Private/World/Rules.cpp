@@ -632,6 +632,29 @@ namespace
 	}
 }
 
+namespace
+{
+	/** 城出手打谁（f3）：候选里目标格上站着的敌人，看得到血的少的先，否则离市中心近的先，再按格号 */
+	const FXWCommand* PickCityAttack(const FXWWorld& World, const FCityObservation& Obs)
+	{
+		const FCity* City = World.GetCities().Find(Obs.City);
+		if (!City) { return nullptr; }
+		const FXWCommand* Best = nullptr;
+		float BestBlood = TNumericLimits<float>::Max();
+		int32 BestDist = MAX_int32;
+		for (const FXWCommand& C : Obs.Actions)
+		{
+			if (C.Verb != ECommandVerb::CityAttack || C.Tile == INDEX_NONE) { continue; }
+			const FObservedPerson* Target = Obs.People.FindByPredicate([&C](const FObservedPerson& O) { return O.Tile == C.Tile && O.bHostile && !O.bDowned; });
+			if (!Target) { continue; }
+			const float Blood = Target->bDivinityKnown ? Target->Divinity : TNumericLimits<float>::Max();
+			const int32 Dist = World.GetGrid().GetDistance(City->CenterTile, C.Tile);
+			if (Blood < BestBlood || (Blood == BestBlood && Dist < BestDist)) { Best = &C; BestBlood = Blood; BestDist = Dist; }
+		}
+		return Best;
+	}
+}
+
 void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders)
 {
 	const FCity* City = World.GetCities().Find(Obs.City);
@@ -645,7 +668,8 @@ void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomS
 	DecideUnrest(World, Obs, *City, OutOrders);
 	DecideTradeRoute(World, Obs, *City, Rand, OutOrders);
 	DecideCraft(World, Obs, *City, *Civ, OutOrders);   // 打造（e4）
-	// 城出手与摧毁（第 f 步）不在这里
+	if (const FXWCommand* Shot = PickCityAttack(World, Obs)) { Order(OutOrders, *Shot, TEXT("射程内有敌人，城出手")); }   // 城出手（f3；有城墙才会列出来）
+	// 摧毁（第 f5 步）不在这里
 }
 
 
@@ -1967,8 +1991,30 @@ namespace
 				if (Zone.Cursor >= Zone.Order.Num()) { continue; }
 				if (Zone.CityAt(Zone.Cursor).IsSet())
 				{
-					if (XWBattle::PassCity(World, Zone.CityAt(Zone.Cursor))) { bCityPassed = true; break; }   // 队列往下走了，从头再看
-					continue;
+					// 轮到城（f3）：射程内有敌人就由城主（空缺时王）下「城出手」，打不着或下不成就空过，免得后面的人轮不到
+					const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor);
+					const int32 CursorBefore = Zone.Cursor;
+					const int32 ZonesBefore = World.BattleZones.Num();
+					const FCityObservation CityObs = XWObserve::ObserveCity(World, CityHandle);
+					const FCity* City = World.GetCities().Find(CityHandle);
+					if (City && CityObs.Issuer.IsSet())
+					{
+						if (const FXWCommand* Shot = PickCityAttack(World, CityObs))
+						{
+							FRuleStats& CityStats = World.RuleStats.FindOrAdd(City->Civilization);
+							if (CityStats.ByVerb.Num() == 0) { CityStats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+							FXWCommand C = *Shot;
+							C.Reason = TEXT("交战中轮到城，射程内有敌人，城出手");
+							IssueOne(World, CityStats, C);
+						}
+					}
+					if (World.BattleZones.IsValidIndex(Z) && World.BattleZones[Z].Cursor < World.BattleZones[Z].Order.Num() && World.BattleZones[Z].CityAt(World.BattleZones[Z].Cursor) == CityHandle)
+					{
+						XWBattle::PassCity(World, CityHandle);
+					}
+					const bool bMoved = World.BattleZones.Num() != ZonesBefore || !World.BattleZones.IsValidIndex(Z) || World.BattleZones[Z].Cursor != CursorBefore;
+					if (bMoved) { bCityPassed = true; break; }   // 队列动过了，从头再看
+					continue;   // 城出手、空过都没成（极少见）：看下一个区域
 				}
 				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
 				const FPerson* P = World.GetEntities().FindPerson(A);

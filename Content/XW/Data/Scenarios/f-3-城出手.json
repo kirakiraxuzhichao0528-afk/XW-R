@@ -1,0 +1,28 @@
+{
+ "Name": "f-3 城出手（f3）：打开规则兜底。甲城有远古城墙，城边一只腐鬃狼：城主下令城出手打它。甲二城没城墙，城边也有一只狼：不出手",
+ "Civs": 2,
+ "RuleAI": true,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ], "Buildings": [ "AncientWalls" ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 25, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲二主", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "狼一", "Monster": "腐鬃狼", "Tile": [ 6, 5 ] },
+  { "Id": "狼二", "Monster": "腐鬃狼", "Tile": [ 6, 15 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "甲二城", "Who": "甲二主" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "城出手", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲二主", "Verb": "城出手", "Has": false },
+  { "Check": "Conservation" }
+ ]
+}
