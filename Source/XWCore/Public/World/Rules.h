@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "World/Commands.h"
+#include "World/BehaviorTree.h"
 
 class FXWWorld;
 struct FCivObservation;
@@ -95,6 +96,17 @@ struct FRuleStats
 	TArray<int32> ByVerb;
 };
 
+/** 大模型在一个决策点的答案（g5） */
+struct FModelAnswer
+{
+	/** 要下的令（从候选里取出来的） */
+	TArray<FXWCommand> Commands;
+	/** 为什么这么做（写进每条令的理由） */
+	FString Reason;
+	/** 心理活动（符合人设、世界观；写日志） */
+	FString Monologue;
+};
+
 /**
  * 这回合大模型已经管了的身份（AI 第 g2 步）：规则兜底跳过它们，只补其余的。
  * 王按文明、城主按城、普通人按人（只跳过「地图上的人这回合做什么」，派工作、城里的人那几样照旧）
@@ -104,10 +116,24 @@ struct FRuleSkip
 	TSet<FCivilizationHandle> Kings;
 	TSet<FCityHandle> Governors;
 	TSet<FPersonHandle> People;
+
+	/**
+	 * 大模型在决策点给的答案（g5）：键 = `XWRules::ModelAnswerKey`（树种类 + 身份 + 决策点）。
+	 * 树跑到决策点时有答案就照答案下令（来源「大模型」），不跑决策点下面的规则；答案里一条令都没有 = 这回合这件事不做
+	 */
+	TMap<FString, FModelAnswer> Answers;
 };
+
 
 namespace XWRules
 {
+	/** 决策点答案的键：树种类 + 身份（王 = 文明、城主 = 城、人 = 人）+ 决策点名，例如「王#2.1/研究」 */
+	template <typename THandle>
+	FString ModelAnswerKey(EAITreeKind Kind, THandle Who, const FString& Decision)
+	{
+		return FString::Printf(TEXT("%s%s/%s"), GetAITreeKindName(Kind), *Who.ToString(), *Decision);
+	}
+
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
 
@@ -115,10 +141,10 @@ namespace XWRules
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
 	/** 王的决定：拿局面，给出要下的指令 */
-	XWCORE_API void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders);
+	XWCORE_API void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 
 	/** 城主的决定：拿本城局面，给出要下的指令。Rand = 模拟随机流（开商路要不要渗透） */
-	XWCORE_API void DecideGovernor(const FXWWorld& World, const FCityObservation& Observation, FRandomStream& Rand, TArray<FXWCommand>& OutOrders);
+	XWCORE_API void DecideGovernor(const FXWWorld& World, const FCityObservation& Observation, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);

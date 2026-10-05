@@ -47,7 +47,11 @@ public:
 	UPROPERTY()
 	FString LeafName;
 
-	/** 叶子说明（从 `XWCore` 注册表取，悬停显示） */
+	/** 决策点名（决策节点，g5a） */
+	UPROPERTY()
+	FString DecisionName;
+
+	/** 叶子 / 决策点说明（从 `XWCore` 注册表、决策表取，悬停显示） */
 	UPROPERTY()
 	FString Note;
 
@@ -58,7 +62,9 @@ public:
 	/** 在兄弟节点里排第几（从 1 数，按横向位置从左到右；0 = 根或没有父节点） */
 	int32 OrderIndex = 0;
 
+	/** 有子节点引脚的：选择 / 依次 / 全做 / 决策 */
 	bool IsComposite() const;
+	bool IsDecision() const;
 	UEdGraphPin* GetParentPin() const;
 	UEdGraphPin* GetChildrenPin() const;
 
@@ -66,7 +72,7 @@ public:
 	virtual bool CanUserDeleteNode() const override { return !bRoot; }
 	virtual bool CanDuplicateNode() const override { return !bRoot; }   // 根不能复制（g4c）
 	/** 组合节点能改名（双击标题）；叶子名就是 C++ 注册名，不改 */
-	virtual bool GetCanRenameNode() const override { return IsComposite(); }
+	virtual bool GetCanRenameNode() const override { return IsComposite() && !IsDecision(); }   // 决策节点的名字就是决策点名
 	virtual void OnRenameNode(const FString& NewName) override;
 	virtual FText GetNodeTitle(ENodeTitleType::Type TitleType) const override;
 	virtual FText GetTooltipText() const override;
@@ -96,6 +102,7 @@ struct FXWAITreeAddNodeAction : public FEdGraphSchemaAction
 
 	uint8 NodeType = 0;
 	FString LeafName;
+	FString DecisionName;
 	FString Note;
 
 	FXWAITreeAddNodeAction() {}
@@ -109,4 +116,7 @@ namespace XWAITreeGraph
 {
 	/** 按横向位置重新给每个组合节点的子节点排序号（从左到右，从 1 数） */
 	void RefreshOrder(UXWAITreeGraph& Graph);
+
+	/** 节点的悬停说明：叶子取注册说明，决策点取决策表的说明和允许的动词；这种树里没有就空 */
+	FString NoteFor(uint8 Kind, uint8 NodeType, const FString& LeafName, const FString& DecisionName);
 }

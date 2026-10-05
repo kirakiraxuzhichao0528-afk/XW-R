@@ -40,6 +40,7 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 	case EAITreeNodeType::All:       return TEXT("全做");
 	case EAITreeNodeType::Action:    return TEXT("动作");
 	case EAITreeNodeType::Condition: return TEXT("条件");
+	case EAITreeNodeType::Decision:  return TEXT("决策");
 	default: return TEXT("?");
 	}
 }
@@ -63,19 +64,95 @@ namespace
 		return All[(int32)Kind];
 	}
 
+	/** 种类 → 决策点答案处理（g5） */
+	FAITreeDecisionFn& DecisionHandler(EAITreeKind Kind)
+	{
+		static FAITreeDecisionFn All[(int32)EAITreeKind::Num];
+		return All[(int32)Kind];
+	}
+
+	// ---- 决策表（AI/Decisions.csv，g5a） ----
+
+	const TCHAR* DecisionFile = TEXT("AI/Decisions.csv");
+
+	/** 种类 → 决策点（按文件顺序） */
+	TArray<FDecisionInfo>& DecisionTable(EAITreeKind Kind)
+	{
+		static TArray<FDecisionInfo> All[(int32)EAITreeKind::Num];
+		return All[(int32)Kind];
+	}
+	bool& DecisionsLoaded() { static bool b = false; return b; }
+
+	void LoadDecisions(TArray<FString>& OutErrors)
+	{
+		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { DecisionTable((EAITreeKind)K).Reset(); }
+		DecisionsLoaded() = true;
+		static const TArray<FString> Required = { TEXT("Tree"), TEXT("Id"), TEXT("Verbs"), TEXT("Note") };
+		FXWCsvTable T;
+		if (!XWData::LoadCsv(DecisionFile, Required, T, OutErrors)) { return; }
+		const int32 TreeCol = T.FindColumn(TEXT("Tree"));
+		const int32 IdCol = T.FindColumn(TEXT("Id"));
+		const int32 VerbsCol = T.FindColumn(TEXT("Verbs"));
+		const int32 NoteCol = T.FindColumn(TEXT("Note"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			EAITreeKind Kind;
+			if (!XWData::FindEnumByName(T.Get(Row, TreeCol), &GetAITreeKindName, Kind))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Tree")) + TEXT(" 不认识的树：") + T.Get(Row, TreeCol));
+				continue;
+			}
+			FDecisionInfo Info;
+			Info.Name = T.Get(Row, IdCol).TrimStartAndEnd();
+			Info.Note = T.Get(Row, NoteCol);
+			if (Info.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 是空的")); continue; }
+			if (DecisionTable(Kind).ContainsByPredicate([&Info](const FDecisionInfo& D) { return D.Name == Info.Name; }))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 这棵树里重复：") + Info.Name);
+				continue;
+			}
+			TArray<FString> Verbs;
+			XWData::SplitList(T.Get(Row, VerbsCol), Verbs);
+			for (const FString& V : Verbs)
+			{
+				ECommandVerb Verb;
+				if (XWData::FindEnumByName(V, &GetCommandVerbName, Verb)) { Info.Verbs.Add(Verb); }
+				else { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 不认识的动词：") + V); }
+			}
+			if (Info.Verbs.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 没有动词")); continue; }
+			DecisionTable(Kind).Add(MoveTemp(Info));
+		}
+	}
+
+	/** 决策表（第一次用时读） */
+	const TArray<FDecisionInfo>& Decisions(EAITreeKind Kind)
+	{
+		if (!DecisionsLoaded())
+		{
+			TArray<FString> Errors;
+			LoadDecisions(Errors);
+			XWData::LogErrors(TEXT("AITree"), Errors);
+		}
+		return DecisionTable(Kind);
+	}
+
 	/** 读进来的一个节点（整棵树摊平成数组，0 号是根） */
 	struct FNode
 	{
 		EAITreeNodeType Type = EAITreeNodeType::Selector;
 		FString Name;
 		FString LeafName;
+		FString DecisionName;
 		FAITreeLeafFn Fn;
 		TArray<int32> Children;
 	};
 
 	struct FTree
 	{
+		EAITreeKind Kind = EAITreeKind::Person;
 		FString Name;
+		/** 这棵树里已经出现过的决策点（读的时候查重） */
+		TSet<FString> UsedDecisions;
 		TArray<FNode> Nodes;
 		bool bLoaded = false;
 		bool bValid = false;
@@ -111,7 +188,7 @@ namespace
 		Json->TryGetStringField(TEXT("Type"), TypeName);
 		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeName, Node.Type))
 		{
-			Sink.Add(Path, FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件）"), *File, *Path, *TypeName));
+			Sink.Add(Path, FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件 / 决策）"), *File, *Path, *TypeName));
 			return INDEX_NONE;
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
@@ -149,7 +226,37 @@ namespace
 			}
 			return Index;
 		}
-		if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」没有子节点"), *File, *Path, *TypeName)); return Index; }
+		if (Node.Type == EAITreeNodeType::Decision)
+		{
+			FString Decision;
+			Json->TryGetStringField(TEXT("Decision"), Decision);
+			Out.Nodes[Index].DecisionName = Decision;
+			if (Decision.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 缺 Decision（决策点名）"), *File, *Path)); }
+			else if (!Decisions(Kind).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
+			{
+				FString Elsewhere;
+				for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
+				{
+					if (K != (int32)Kind && Decisions((EAITreeKind)K).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
+					{
+						Elsewhere = FString::Printf(TEXT("（它是「%s」树的决策点）"), GetAITreeKindName((EAITreeKind)K));
+					}
+				}
+				Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」树里没有决策点「%s」%s（决策点在 %s 里登记）"), *File, *Path, GetAITreeKindName(Kind), *Decision, *Elsewhere, DecisionFile));
+			}
+			else if (Out.UsedDecisions.Contains(Decision))
+			{
+				Sink.Add(Path, FString::Printf(TEXT("%s %s 决策点「%s」在这棵树里出现了不止一次"), *File, *Path, *Decision));
+			}
+			Out.UsedDecisions.Add(Decision);
+			const int32 ChildCount = bHasChildren ? Children->Num() : 0;
+			if (ChildCount != 1)
+			{
+				Sink.Add(Path, FString::Printf(TEXT("%s %s 决策点「%s」要正好一个子节点（默认答案），现在 %d 个"), *File, *Path, *Decision, ChildCount));
+			}
+			if (!bHasChildren) { return Index; }
+		}
+		else if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」没有子节点"), *File, *Path, *TypeName)); return Index; }
 		for (int32 C = 0; C < Children->Num(); ++C)
 		{
 			const TSharedPtr<FJsonObject>* Child = nullptr;
@@ -165,6 +272,7 @@ namespace
 	void Parse(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, FTree& Out, TArray<FString>& Errors, TArray<FString>* Paths = nullptr)
 	{
 		FIssueSink Sink{ Errors, Paths };
+		Out.Kind = Kind;
 		if (!Json.IsValid()) { Sink.Add(FString(), FString::Printf(TEXT("%s 不是对象"), GetAITreeFile(Kind))); return; }
 		Json->TryGetStringField(TEXT("Name"), Out.Name);
 		const TSharedPtr<FJsonObject>* Root = nullptr;
@@ -187,6 +295,7 @@ namespace
 
 	void LoadAll(TArray<FString>& OutErrors)
 	{
+		LoadDecisions(OutErrors);   // 树要按决策表查决策点，先读它
 		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { Load((EAITreeKind)K, OutErrors); }
 	}
 
@@ -223,6 +332,13 @@ namespace
 		case EAITreeNodeType::Action:
 		case EAITreeNodeType::Condition:
 			return Node.Fn ? Node.Fn(Context) : false;
+		case EAITreeNodeType::Decision:
+		{
+			// 有大模型的答案：照答案下令，算做成；没有：跑下面那一个子节点（规则的默认答案）
+			const FAITreeDecisionFn& Handler = DecisionHandler(T.Kind);
+			if (Handler && Handler(Context, Node.DecisionName)) { return true; }
+			return Node.Children.Num() > 0 ? RunNode(T, Node.Children[0], Context) : false;
+		}
 		default:
 			return false;
 		}
@@ -237,10 +353,27 @@ namespace
 			Line += TEXT(" ") + Node.LeafName;
 			if (const FLeaf* Leaf = Leaves(Kind).Find(Node.LeafName)) { if (!Leaf->Note.IsEmpty()) { Line += TEXT(" —— ") + Leaf->Note; } }
 		}
+		if (!Node.DecisionName.IsEmpty())
+		{
+			Line += TEXT(" ") + Node.DecisionName;
+			const FDecisionInfo* Info = Decisions(Kind).FindByPredicate([&Node](const FDecisionInfo& D) { return D.Name == Node.DecisionName; });
+			if (Info && !Info->Note.IsEmpty()) { Line += TEXT(" —— ") + Info->Note; }
+		}
 		if (!Node.Name.IsEmpty()) { Line += FString::Printf(TEXT("「%s」"), *Node.Name); }
 		Out.Add(Line);
 		for (int32 C : Node.Children) { DescribeNode(Kind, T, C, Depth + 1, Out); }
 	}
+}
+
+void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
+{
+	check(!DecisionHandler(Kind));
+	DecisionHandler(Kind) = MoveTemp(Fn);
+}
+
+void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out)
+{
+	Out.Append(Decisions(Kind));
 }
 
 void RegisterLeaf(EAITreeKind Kind, const FString& Name, EAITreeNodeType Type, FAITreeLeafFn Fn, const FString& Note)

@@ -26,6 +26,7 @@ namespace
 		EAITreeNodeType Type = EAITreeNodeType::Action;
 		FString Name;
 		FString Leaf;
+		FString Decision;
 		bool bHasPos = false;
 		int32 X = 0;
 		int32 Y = 0;
@@ -45,6 +46,7 @@ namespace
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
 		if (Node.Leaf.IsEmpty()) { Json->TryGetStringField(TEXT("Leaf"), Node.Leaf); }
+		Json->TryGetStringField(TEXT("Decision"), Node.Decision);
 		const TArray<TSharedPtr<FJsonValue>>* Pos = nullptr;
 		if (Json->TryGetArrayField(TEXT("Pos"), Pos) && Pos->Num() == 2)
 		{
@@ -134,6 +136,7 @@ namespace
 		TArray<FString> Fields;
 		Fields.Add(FString::Printf(TEXT("\"Type\": %s"), *Type));
 		if (!Node.NodeName.IsEmpty()) { Fields.Add(FString::Printf(TEXT("\"Name\": %s"), *Quote(Node.NodeName))); }
+		if (Node.IsDecision()) { Fields.Add(FString::Printf(TEXT("\"Decision\": %s"), *Quote(Node.DecisionName))); }
 		if (bWithPos) { Fields.Add(Pos); }
 		TArray<FString> Items;
 		const TArray<const UXWAITreeGraphNode*> Children = ChildrenOf(Node);
@@ -172,10 +175,6 @@ bool Load(EAITreeKind Kind, UXWAITreeGraph& Graph, TSharedPtr<FJsonObject>& OutF
 		Layout(Nodes, 0, 0, Cursor);
 	}
 
-	// 叶子说明从注册表取
-	TArray<XWAITree::FLeafInfo> Leaves;
-	XWAITree::GetLeaves(Kind, Leaves);
-
 	TArray<UXWAITreeGraphNode*> Made;
 	for (int32 I = 0; I < Nodes.Num(); ++I)
 	{
@@ -185,11 +184,9 @@ bool Load(EAITreeKind Kind, UXWAITreeGraph& Graph, TSharedPtr<FJsonObject>& OutF
 		Node->NodeType = (uint8)N.Type;
 		Node->bRoot = I == 0;
 		if (Node->IsComposite()) { Node->NodeName = N.Name; }
-		else
-		{
-			Node->LeafName = N.Leaf;
-			if (const XWAITree::FLeafInfo* Info = Leaves.FindByPredicate([&N](const XWAITree::FLeafInfo& L) { return L.Name == N.Leaf; })) { Node->Note = Info->Note; }
-		}
+		else { Node->LeafName = N.Leaf; }
+		Node->DecisionName = N.Decision;
+		Node->Note = XWAITreeGraph::NoteFor((uint8)Kind, Node->NodeType, Node->LeafName, Node->DecisionName);   // 叶子、决策点的说明从注册表 / 决策表取
 		Node->NodePosX = N.X;
 		Node->NodePosY = N.Y;
 		Graph.AddNode(Node, /*bFromUI*/ false, /*bSelectNewNode*/ false);

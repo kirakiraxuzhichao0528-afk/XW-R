@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
+#include "World/Commands.h"
 
 /**
  * ============================================================================
@@ -17,7 +18,8 @@
  * | --- | --- |
  * | 树放哪 | `Content/XW/Data/AI/<文件>.json`，一种身份一棵（见 `EAITreeKind`） |
  * | 格式 | 字段名英文、值中文：`{"Name": "普通人", "Root": {"Type": "选择", "Name": "…", "Children": [{"Type": "动作", "Leaf": "处决"}, …]}}` |
- * | 节点 | 选择：第一个做成的就停；依次：有一个没做成就停；全做：每个都做，有一个做成就算做成；动作 / 条件：注册好的叶子 |
+ * | 节点 | 选择：第一个做成的就停；依次：有一个没做成就停；全做：每个都做，有一个做成就算做成；动作 / 条件：注册好的叶子；决策：问大模型的地方（g5），有答案照答案下令，没有就跑下面挂的一个子节点（规则的默认答案） |
+ * | 决策点 | 在 `Content/XW/Data/AI/Decisions.csv` 登记（属于哪棵树、名字、允许的动词、给大模型的说明）；一种树的决策点不能放进别的树，同一棵树里一个决策点只出现一次 |
  * | 叶子 | C++ 里注册（`RegisterLeaf`），按树的种类分组：一种树的叶子不能放进别的树 |
  * | 写错了 | 照数据表规矩硬失败：逐条报 Error（文件 · 节点路径），这棵树不跑，不退回代码里的老逻辑 |
  * | 改完 | `XW.Data.Reload` 热重载；`XW.AI.Tree` 打印 |
@@ -50,11 +52,12 @@ enum class EAITreeNodeType : uint8
 	All,            // 全做：每个都做，不管成没成；有一个做成就算做成
 	Action,         // 动作：叶子，做一步规则
 	Condition,      // 条件：叶子，只判断不动手
+	Decision,       // 决策：问大模型的地方（g5）；有答案照答案下令，没有就跑下面那一个子节点
 
 	Num
 };
 
-/** 中文名：选择 / 依次 / 全做 / 动作 / 条件 */
+/** 中文名：选择 / 依次 / 全做 / 动作 / 条件 / 决策 */
 XWCORE_API const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type);
 
 /**
@@ -62,6 +65,12 @@ XWCORE_API const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type);
  * 一种树的叶子只会拿到这种树的上下文，所以叶子里按种类直接转型
  */
 using FAITreeLeafFn = TFunction<bool(void* Context)>;
+
+/**
+ * 决策点的答案处理（g5）：这种树跑到决策点时调，`Decision` = 决策点名。这个身份在这个决策点有大模型的答案就照答案下令、返回 true；
+ * 没有返回 false（接着跑决策点下面的规则）
+ */
+using FAITreeDecisionFn = TFunction<bool(void* Context, const FString& Decision)>;
 
 namespace XWAITree
 {
@@ -86,6 +95,22 @@ namespace XWAITree
 
 	/** 把树缩进着写成几行（`XW.AI.Tree` 用）；树有错时写错误 */
 	XWCORE_API void Describe(EAITreeKind Kind, TArray<FString>& OutLines);
+
+	/** 登记这种树的决策点答案处理（静态初始化时调；一种树一个） */
+	XWCORE_API void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn);
+
+	/** 决策表里登记的一个决策点 */
+	struct FDecisionInfo
+	{
+		FString Name;
+		/** 允许大模型用的动词 */
+		TArray<ECommandVerb> Verbs;
+		/** 给大模型的说明 */
+		FString Note;
+	};
+
+	/** 这种树有哪些决策点（`AI/Decisions.csv`，按文件里的顺序） */
+	XWCORE_API void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out);
 
 	/** 这种树注册了哪些叶子：名字、类型、说明（编辑器和文档用） */
 	struct FLeafInfo

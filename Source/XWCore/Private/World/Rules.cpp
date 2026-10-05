@@ -67,7 +67,7 @@ namespace
 		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 		for (FXWCommand Order : Orders)
 		{
-			Order.Source = ECommandSource::Rule;
+			if (Order.Source != ECommandSource::Model) { Order.Source = ECommandSource::Rule; }   // 决策点照大模型的答案下的令保持「大模型」（g5）
 			const FCommandResult R = XWCommand::Issue(World, Order);
 			++Stats.Issued;
 			if (R.bOk) { ++Stats.Succeeded; }
@@ -104,7 +104,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		if (CivObs.Issuer.IsSet() && !Skip.Kings.Contains(Civ))   // 大模型管了的王不再替他下（g2）
 		{
 			TArray<FXWCommand> Orders;
-			DecideKing(World, CivObs, Orders);
+			DecideKing(World, CivObs, Orders, &Skip);
 			Issue(World, Civ, Orders);
 		}
 
@@ -119,7 +119,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
 			if (!CityObs.Issuer.IsSet()) { continue; }
 			TArray<FXWCommand> Orders;
-			DecideGovernor(World, CityObs, World.GetSimulationStream(), Orders);
+			DecideGovernor(World, CityObs, World.GetSimulationStream(), Orders, &Skip);
 			Issue(World, Civ, Orders);
 		}
 
@@ -496,6 +496,20 @@ namespace
 {
 	// ---- 王那棵树的叶子（AI g3d：原来 DecideKing 依次调的 3 段，顺序由 Content/XW/Data/AI/King.json 定） ----
 
+	/** 决策点有大模型的答案就照答案下令（来源「大模型」，理由没写的补上答案的理由），返回 true；没有返回 false（g5a） */
+	bool ApplyModelAnswer(const FRuleSkip* Skip, const FString& Key, TArray<FXWCommand>& Out)
+	{
+		const FModelAnswer* Answer = Skip ? Skip->Answers.Find(Key) : nullptr;
+		if (!Answer) { return false; }
+		for (FXWCommand Command : Answer->Commands)
+		{
+			Command.Source = ECommandSource::Model;
+			if (Command.Reason.IsEmpty()) { Command.Reason = Answer->Reason; }
+			Out.Add(MoveTemp(Command));
+		}
+		return true;
+	}
+
 	/** 王树的上下文：一个文明这回合 */
 	struct FKingTreeContext
 	{
@@ -503,6 +517,8 @@ namespace
 		const FCivObservation& Obs;
 		const FCivilization& Civ;
 		TArray<FXWCommand>& Out;
+		/** 大模型的答案（g5；没有就全走规则） */
+		const FRuleSkip* Skip = nullptr;
 	};
 
 	/** 王树的 3 个叶子：每个都是原来那一段原样调用；「做成」= 这一步多出了要下的令 */
@@ -526,16 +542,30 @@ namespace
 		}
 	};
 	FKingLeaves GKingLeaves;
+
+	/** 王树的决策点：按「王 + 文明 + 决策点」找大模型的答案（g5a） */
+	struct FKingDecisions
+	{
+		FKingDecisions()
+		{
+			XWAITree::RegisterDecisionHandler(EAITreeKind::King, [](void* C, const FString& Decision)
+			{
+				const FKingTreeContext& X = *static_cast<FKingTreeContext*>(C);
+				return ApplyModelAnswer(X.Skip, XWRules::ModelAnswerKey(EAITreeKind::King, X.Obs.Civ, Decision), X.Out);
+			});
+		}
+	};
+	FKingDecisions GKingDecisions;
 }
 
-void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders)
+void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Observation.Civ);
 	if (!Civ) { return; }
 	// 跑王那棵树（g3d，Content/XW/Data/AI/King.json）。
 	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）；
 	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
-	FKingTreeContext Context{ World, Observation, *Civ, OutOrders };
+	FKingTreeContext Context{ World, Observation, *Civ, OutOrders, Skip };
 	XWAITree::Run(EAITreeKind::King, &Context);
 }
 
@@ -711,6 +741,8 @@ namespace
 		const FCivilization& Civ;
 		FRandomStream& Rand;
 		TArray<FXWCommand>& Out;
+		/** 大模型的答案（g5；没有就全走规则） */
+		const FRuleSkip* Skip = nullptr;
 		/** 城的局面里看不看得见站着的敌人：第一个要用的叶子再算（原来在开头算一次，排产和购买都用） */
 		TOptional<bool> Threat;
 
@@ -750,15 +782,29 @@ namespace
 		}
 	};
 	FGovernorLeaves GGovernorLeaves;
+
+	/** 城主树的决策点：按「城主 + 城 + 决策点」找大模型的答案（g5a） */
+	struct FGovernorDecisions
+	{
+		FGovernorDecisions()
+		{
+			XWAITree::RegisterDecisionHandler(EAITreeKind::Governor, [](void* C, const FString& Decision)
+			{
+				FGovernorTreeContext& X = *static_cast<FGovernorTreeContext*>(C);
+				return ApplyModelAnswer(X.Skip, XWRules::ModelAnswerKey(EAITreeKind::Governor, X.Obs.City, Decision), X.Out);
+			});
+		}
+	};
+	FGovernorDecisions GGovernorDecisions;
 }
 
-void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders)
+void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip)
 {
 	const FCity* City = World.GetCities().Find(Obs.City);
 	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 	if (!City || !Civ) { return; }
 	// 跑城主那棵树（g3c，Content/XW/Data/AI/Governor.json）；摧毁不在这里（f5：规则从来不下）
-	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, {} };
+	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, Skip, {} };
 	XWAITree::Run(EAITreeKind::Governor, &Context);
 }
 

@@ -314,9 +314,7 @@ void SXWAITreePanel::PasteNodes()
 	Center /= (float)Pasted.Num();
 	const FVector2f Location = GraphEditor->GetPasteLocation2f();
 
-	// 叶子说明按这棵树的注册表重新取：别的树的叶子取不到，检查会标红
-	TArray<XWAITree::FLeafInfo> Leaves;
-	XWAITree::GetLeaves(Current, Leaves);
+	// 叶子、决策点的说明按这棵树重新取：别的树的取不到，检查会标红
 	for (UEdGraphNode* Node : Pasted)
 	{
 		Node->NodePosX = (int32)(Location.X + Node->NodePosX - Center.X);
@@ -325,8 +323,7 @@ void SXWAITreePanel::PasteNodes()
 		if (UXWAITreeGraphNode* Tree = Cast<UXWAITreeGraphNode>(Node))
 		{
 			Tree->bRoot = false;
-			const XWAITree::FLeafInfo* Info = Leaves.FindByPredicate([Tree](const XWAITree::FLeafInfo& L) { return L.Name == Tree->LeafName; });
-			Tree->Note = Info ? Info->Note : FString();
+			Tree->Note = XWAITreeGraph::NoteFor((uint8)Current, Tree->NodeType, Tree->LeafName, Tree->DecisionName);
 		}
 		GraphEditor->SetNodeSelection(Node, true);
 	}
