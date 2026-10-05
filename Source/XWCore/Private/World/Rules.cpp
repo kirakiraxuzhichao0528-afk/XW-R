@@ -752,7 +752,8 @@ namespace
 	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile);
 	bool TryExecute(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
 	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	FPersonHandle FindMonsterNear(const FXWWorld& World, int32 Tile, int32* OutTile);
+	FPersonHandle FindTargetNear(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, int32* OutTile);
+	bool TryCapture(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
 	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
 
@@ -760,6 +761,7 @@ namespace
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
 		if (TryExecute(World, Handle, Stats)) { return; }   // 挨着倒下的敌人先处决（f2）
+		if (TryCapture(World, Handle, Stats)) { return; }   // 挨着交战国城防空了的城就进城占（f5）
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
 		FPersonJob* Job = World.PersonJobs.Find(Handle);
 
@@ -773,7 +775,7 @@ namespace
 		{
 			// 出征的人不撤（f4 用户定甲）：路上碰到别的敌人，附近人够就打，不够就接着按出征走
 			int32 TargetTile = INDEX_NONE;
-			const FPersonHandle Target = FindMonsterNear(World, Job->TargetTile, &TargetTile);
+			const FPersonHandle Target = FindTargetNear(World, P.Civilization, Job->TargetTile, &TargetTile);
 			const FObservedPerson* Other = nullptr;
 			for (const FObservedPerson& O : Obs.People)
 			{
@@ -833,11 +835,13 @@ namespace
 	bool IssueOne(FXWWorld& World, FRuleStats& Stats, FXWCommand Order)
 	{
 		Order.Source = ECommandSource::Rule;
+		bool bCapture = false;   // 挨着交战国城防空了的城，「进城」就是占城（f5）
+		if (Order.Verb == ECommandVerb::EnterCity) { World.CanEnterCity(Order.Issuer, nullptr, &bCapture); }
 		const FCommandResult R = XWCommand::Issue(World, Order);
 		++Stats.Issued;
 		if (R.bOk) { ++Stats.Succeeded; }
 		if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
-		if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++Stats.Returned; }
+		if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++(bCapture ? Stats.Captures : Stats.Returned); }
 		return R.bOk;
 	}
 
@@ -916,7 +920,12 @@ namespace
 		return Walk;
 	}
 
-	/** 这个文明现在看得见的敌对的人站在哪些格（怪物、失控者、交战国的人；站着的） */
+	/** 这个人对这个文明是不是敌对的：怪物、失控者、交战国的人 */
+	bool IsHostileTo(const FXWWorld& World, FCivilizationHandle CivHandle, const FPerson& O)
+	{
+		return O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
+	}
+
 	/** 这个文明现在看得见的、站着的敌对的人（怪物、失控者、交战国的人）：人和他站的格 */
 	TArray<TPair<FPersonHandle, int32>> VisibleThreats(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
@@ -926,8 +935,7 @@ namespace
 		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
 		{
 			if (!O.IsOnMap() || !O.IsStanding() || !Knowledge->IsVisible(O.TileIndex)) { return; }
-			const bool bHostile = O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
-			if (bHostile) { Out.Add({ H, O.TileIndex }); }
+			if (IsHostileTo(World, CivHandle, O)) { Out.Add({ H, O.TileIndex }); }
 		});
 		return Out;
 	}
@@ -1979,9 +1987,10 @@ namespace
 		return true;
 	}
 
-	/** 交战中轮到这个人：能打就打；打不着就往最近的本国城撤（挨着就进城）；最后没出手就空过，免得队列卡住 */
+	/** 交战中轮到这个人：挨着能占的城先占；能打就打；打不着就往最近的本国城撤（挨着就进城）；最后没出手就空过，免得队列卡住 */
 	void ActInBattle(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
 	{
+		if (TryCapture(World, H, Stats)) { return; }   // 挨着交战国城防空了的城：先占城（f5）
 		bool bAttacked = false;
 		const bool bFought = TryFight(World, H, Stats, bAttacked);
 		if (bAttacked) { ++Stats.BattleAttacks; return; }
@@ -2095,6 +2104,21 @@ namespace
 			if (P.Civilization == Civ && P.IsOnMap() && P.TileIndex == Tile && P.IsIncapacitated() && (!Out.IsSet() || H < Out)) { Out = H; }
 		});
 		return Out;
+	}
+
+	/**
+	 * 占城（f5）：挨着交战国城防空了的城（城里一个站得起来的人都没有），「进城」就是占城，下了它。成了返回 true。
+	 * 不专门派人去占（观察层看不出远处的城空没空），也不攻城（用户 2026-10-05 定甲）；占下的城不摧毁
+	 */
+	bool TryCapture(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
+	{
+		bool bCapture = false;
+		if (World.CanEnterCity(H, nullptr, &bCapture) != ECityPassResult::Ok || !bCapture) { return false; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::EnterCity;
+		C.Issuer = H;
+		C.Reason = TEXT("挨着交战国城防空了的城，进城占");
+		return IssueOne(World, Stats, C);
 	}
 
 	/**
@@ -2278,14 +2302,14 @@ namespace
 		return Team;
 	}
 
-	/** 离 Tile 最近（3 格内）的站着的怪物：出征的目标会走动，每回合按它最新的位置找 */
-	FPersonHandle FindMonsterNear(const FXWWorld& World, int32 Tile, int32* OutTile)
+	/** 离 Tile 最近（3 格内）的站着的、对这个文明敌对的人（怪物、失控者、交战国的人）：出征的目标会走动，每回合按它最新的位置找 */
+	FPersonHandle FindTargetNear(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, int32* OutTile)
 	{
 		FPersonHandle Best;
 		int32 BestDist = 4;
 		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
 		{
-			if (!O.IsMonster() || !O.IsOnMap() || !O.IsStanding()) { return; }
+			if (!O.IsOnMap() || !O.IsStanding() || !IsHostileTo(World, Civ, O)) { return; }
 			const int32 D = World.GetGrid().GetDistance(O.TileIndex, Tile);
 			if (D < BestDist || (D == BestDist && Best.IsSet() && H < Best)) { Best = H; BestDist = D; }
 		});
@@ -2295,7 +2319,7 @@ namespace
 
 	/**
 	 * 派一队出征（f4）：本文明在外的队没到「同时出征队数」。目标（这个文明见过的）：巢穴格见过的巢母、本文明揭晓过的古冢里还活着的守墓者、
-	 * 本国城中心「城边怪范围」格内看得见的怪物；按离最近本国城的距离从近到远（巢母、守墓者要在「出征最远距离」内）。
+	 * 本国城中心「城边怪范围」格内看得见的怪物和失控者、本国领土里看得见的交战国的人（f5）；按离最近本国城的距离从近到远（巢母、守墓者要在「出征最远距离」内）。
 	 * 人数按目标所在的那一群（`GroupNeed`，同 f1），群里有三档要至少 1 个初阶以上；别的队目标「敌群范围」内的算同一群，不另派；
 	 * 从一座按名额（不看城边敌人）够派的城出，挑有效四维总和最高的
 	 */
@@ -2321,7 +2345,7 @@ namespace
 			for (FCityHandle C : Cities) { if (const FCity* City = World.GetCities().Find(C)) { Best = FMath::Min(Best, World.GetGrid().GetDistance(City->CenterTile, Tile)); } }
 			return Best;
 		};
-		struct FTarget { FPersonHandle Monster; int32 Tile; int32 Distance; FString What; };
+		struct FTarget { FPersonHandle Enemy; int32 Tile; int32 Distance; FString What; };
 		TArray<FTarget> Targets;
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("出征最远距离"));
 		const bool bFar = XWAIRules::GetThreshold(TEXT("远征巢母守墓者")) > 0.0f;   // 默认关：只迎击城边的怪
@@ -2340,12 +2364,18 @@ namespace
 			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, TEXT("打古冢守墓者") }); }
 		}
 		const int32 Edge = (int32)XWAIRules::GetThreshold(TEXT("城边怪范围"));
-		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪
+		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪和失控者；进了本国领土的交战国的人（f5）
 		{
 			const FPerson* M = World.GetEntities().FindPerson(T.Key);
-			if (!M || !M->IsMonster()) { continue; }
+			if (!M || Targets.ContainsByPredicate([&T](const FTarget& X) { return X.Enemy == T.Key; })) { continue; }
 			const int32 D = NearestCityDist(T.Value);
-			if (D <= Edge && !Targets.ContainsByPredicate([&T](const FTarget& X) { return X.Monster == T.Key; })) { Targets.Add({ T.Key, T.Value, D, TEXT("迎击城边的怪") }); }
+			if (M->IsMonster() || M->bRogue)
+			{
+				if (D <= Edge) { Targets.Add({ T.Key, T.Value, D, M->IsMonster() ? TEXT("迎击城边的怪") : TEXT("迎击城边的失控者") }); }
+				continue;
+			}
+			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T.Value));
+			if (Owner && Owner->Civilization == CivHandle) { Targets.Add({ T.Key, T.Value, D, TEXT("迎击进了领土的敌人") }); }
 		}
 		Algo::StableSortBy(Targets, [](const FTarget& T) { return T.Distance; });
 
@@ -2355,7 +2385,7 @@ namespace
 		{
 			if (Targeted.Array().ContainsByPredicate([&World, &T, GroupRadius](int32 X) { return World.GetGrid().GetDistance(X, T.Tile) <= GroupRadius; })) { continue; }   // 同一群已经有队在打
 			bool bNeedExtraordinary = false;
-			const int32 Need = GroupNeed(World, CivHandle, T.Monster, T.Tile, bNeedExtraordinary);
+			const int32 Need = GroupNeed(World, CivHandle, T.Enemy, T.Tile, bNeedExtraordinary);
 			// 从离目标最近、名额够全队的城派
 			const FCity* From = nullptr;
 			FCityHandle FromHandle;
@@ -2415,7 +2445,7 @@ namespace
 			Job.TargetTile = T.Tile;
 			Job.Id = FName(*FString::Printf(TEXT("出征_%d_%d"), World.GetCurrentTurn(), T.Tile));
 			Job.SinceTurn = World.GetCurrentTurn();
-			const FPerson* M = World.GetEntities().FindPerson(T.Monster);
+			const FPerson* M = World.GetEntities().FindPerson(T.Enemy);
 			const FString Why = FString::Printf(TEXT("%s：「%s」那一群要 %d 人，%d 人一队"), *T.What, M ? *M->Name : TEXT("?"), Need, Squad.Num());
 			int32 Sent = 0;
 			for (FPersonHandle H : Squad) { if (SendOut(World, Stats, H, Job, Why)) { ++Sent; } }
@@ -2435,7 +2465,7 @@ namespace
 		auto Disband = [&World, &Team, Handle]() { for (FPersonHandle H : Team) { if (H != Handle) { World.PersonJobs.Remove(H); } } };
 
 		int32 TargetTile = INDEX_NONE;
-		const FPersonHandle Target = FindMonsterNear(World, Job.TargetTile, &TargetTile);
+		const FPersonHandle Target = FindTargetNear(World, P.Civilization, Job.TargetTile, &TargetTile);
 		if (!Target.IsSet())
 		{
 			OutWhyEnd = TEXT("目标没了（打掉或走掉）");
@@ -2906,8 +2936,8 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战：轮到时出手 %d、空过 %d、撤 %d｜外派遇敌人够没撤 %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」出征：派出 %d 队，目标没了 %d 次，收队 %d 次"), C ? *C->Name : TEXT("?"),
-			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」出征：派出 %d 队，目标没了 %d 次，收队 %d 次｜占城 %d 次"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0, Stats ? Stats->Captures : 0));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;
