@@ -26,6 +26,10 @@ public class XW : ModuleRules
 		//      ⏳ 但取色器在**非编辑器环境**里的表现本轮没验证过。
 		PrivateDependencyModuleNames.Add("AppFramework");
 
+		// HTTP（2026-10-05，AI g1）：大模型接入走 OpenAI 兼容的 HTTP 接口（LLM/XWLLMClient）。
+		//   XWCore 不依赖 Engine，网络调用只放本模块。
+		PrivateDependencyModuleNames.Add("HTTP");
+
 		// CM2D（2026-09-18）：2D 纸娃娃角色。部件是 PaperSprite，换装靠 SetSprite —— 443 件
 		// 部件的像素尺寸各不相同，PaperSprite 自带各自的尺寸与居中 pivot，换图时几何自动跟上。
 		//   ⚠️ 放 Public：CharacterMaker2D/ 下的公共头文件在 UPROPERTY 里暴露 UPaperSprite。

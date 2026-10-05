@@ -1,0 +1,83 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "LLM/XWLLMClient.h"
+
+#include "Dom/JsonObject.h"
+#include "HAL/IConsoleManager.h"
+
+/**
+ * 大模型的开发命令（AI 第 g1 步）。不需要正在跑的一局。
+ *
+ * | 命令 | 用途 |
+ * | --- | --- |
+ * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
+ * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
+ */
+namespace
+{
+	#define XW_LLM_LOG(Format, ...) UE_LOG(LogTemp, Display, TEXT("[XW.LLM] ") Format, ##__VA_ARGS__)
+
+	void PrintKeyHelp()
+	{
+		XW_LLM_LOG(TEXT("没找到密钥：设环境变量 XW_LLM_API_KEY（设完要重开编辑器），或在 %s 写一行 ApiKey=你的密钥（改完不用重开）"), *XWLLM::GetKeyFilePath());
+	}
+
+	void Status(const TArray<FString>&)
+	{
+		const FXWLLMConfig& Config = XWLLM::GetConfig();
+		XW_LLM_LOG(TEXT("设置%s：地址 %s｜模型 %s｜超时 %.0f 秒｜最多并发 %d"), Config.bValid ? TEXT("") : TEXT("（LLM.csv 有错）"),
+			*Config.Endpoint, *Config.Model, Config.TimeoutSeconds, Config.MaxConcurrent);
+		FString Where;
+		if (XWLLM::FindApiKey(Where).IsEmpty()) { PrintKeyHelp(); }
+		else { XW_LLM_LOG(TEXT("密钥来自：%s"), *Where); }
+		XW_LLM_LOG(TEXT("路上 %d 个，排队 %d 个"), XWLLM::NumInFlight(), XWLLM::NumQueued());
+	}
+
+	void Ping(const TArray<FString>& Args)
+	{
+		const FXWLLMConfig& Config = XWLLM::GetConfig();
+		if (!Config.bValid) { XW_LLM_LOG(TEXT("LLM.csv 有错，看上面的 Error")); return; }
+		FString Where;
+		if (XWLLM::FindApiKey(Where).IsEmpty()) { PrintKeyHelp(); return; }
+
+		const FString Text = Args.Num() > 0 ? FString::Join(Args, TEXT(" ")) : FString(TEXT("请调用 report 工具，text 里用一句话说你是谁。"));
+		TArray<TSharedPtr<FJsonValue>> Messages;
+		Messages.Add(XWLLM::MakeMessage(TEXT("system"), TEXT("这是一次连通测试。按用户的要求调用工具。")));
+		Messages.Add(XWLLM::MakeMessage(TEXT("user"), Text));
+
+		const TSharedRef<FJsonObject> TextProp = MakeShared<FJsonObject>();
+		TextProp->SetStringField(TEXT("type"), TEXT("string"));
+		TextProp->SetStringField(TEXT("description"), TEXT("要报告的一句话"));
+		const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+		Props->SetObjectField(TEXT("text"), TextProp);
+		const TSharedRef<FJsonObject> Params = MakeShared<FJsonObject>();
+		Params->SetStringField(TEXT("type"), TEXT("object"));
+		Params->SetObjectField(TEXT("properties"), Props);
+		Params->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("text")) });
+		TArray<TSharedPtr<FJsonValue>> Tools;
+		Tools.Add(XWLLM::MakeTool(TEXT("report"), TEXT("报告一句话"), Params));
+
+		XW_LLM_LOG(TEXT("发出：%s｜模型 %s｜密钥来自 %s"), *Config.Endpoint, *Config.Model, *Where);
+		XWLLM::SendChat(Messages, Tools, [](const FXWLLMReply& Reply)
+		{
+			if (!Reply.bOk)
+			{
+				XW_LLM_LOG(TEXT("失败：%s（耗时 %.2f 秒，排队 %.2f 秒）"), *Reply.Error, Reply.Seconds, Reply.QueuedSeconds);
+				return;
+			}
+			XW_LLM_LOG(TEXT("成功：HTTP %d｜耗时 %.2f 秒（排队 %.2f 秒）｜输入 %d token、输出 %d token｜结束原因 %s"),
+				Reply.HttpCode, Reply.Seconds, Reply.QueuedSeconds, Reply.PromptTokens, Reply.CompletionTokens, *Reply.FinishReason);
+			if (!Reply.Reasoning.IsEmpty()) { XW_LLM_LOG(TEXT("思考 %d 字"), Reply.Reasoning.Len()); }
+			if (!Reply.Content.IsEmpty()) { XW_LLM_LOG(TEXT("文字：%s"), *Reply.Content.Left(500)); }
+			for (const FXWLLMToolCall& Call : Reply.ToolCalls) { XW_LLM_LOG(TEXT("工具调用：%s %s"), *Call.Name, *Call.Arguments); }
+			if (Reply.ToolCalls.Num() == 0) { XW_LLM_LOG(TEXT("没有调用工具")); }
+		});
+	}
+
+	#undef XW_LLM_LOG
+
+	FAutoConsoleCommand GXWLLMPing(TEXT("XW.LLM.Ping"), TEXT("测大模型连通和延迟：发一个小请求（带假工具 report）。用法：XW.LLM.Ping [一句话]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Ping));
+	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("看大模型设置、密钥从哪来、路上和排队的请求数（不打印密钥）"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Status));
+}
