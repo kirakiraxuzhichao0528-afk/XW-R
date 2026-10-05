@@ -4,6 +4,7 @@
 
 #include "AITree/XWAITreeGraphIO.h"
 #include "Editor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Framework/Commands/GenericCommands.h"
 #include "Framework/Commands/UICommandList.h"
 #include "GraphEditor.h"
@@ -235,6 +236,14 @@ void SXWAITreePanel::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	// 拖动、加删、连线、撤销以后：序号按新的左右位置马上重排，并看有没有改过（树就几十个节点，每帧算一次没负担）
 	XWAITreeGraph::RefreshOrder(*Graph);
 	bDirty = CurrentText() != SavedText;
+}
+
+void SXWAITreePanel::PostUndo(bool bSuccess)
+{
+	if (!bSuccess || !GraphEditor.IsValid()) { return; }
+	GraphEditor->ClearSelectionSet();
+	GraphEditor->NotifyGraphChanged();
+	FSlateApplication::Get().DismissAllMenus();
 }
 
 FReply SXWAITreePanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)

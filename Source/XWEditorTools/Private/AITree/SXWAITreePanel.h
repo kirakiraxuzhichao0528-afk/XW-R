@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "AITree/XWAITreeGraph.h"
 #include "Dom/JsonObject.h"
+#include "EditorUndoClient.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Widgets/SCompoundWidget.h"
 #include "World/BehaviorTree.h"
@@ -27,7 +28,7 @@ class STextBlock;
  * | 撤销 / 重做 | Ctrl+Z / Ctrl+Y |
  * | 保存 | 「保存」按钮或 Ctrl+S；有错不保存 |
  */
-class SXWAITreePanel : public SCompoundWidget
+class SXWAITreePanel : public SCompoundWidget, public FSelfRegisteringEditorUndoClient
 {
 public:
 	SLATE_BEGIN_ARGS(SXWAITreePanel) {}
@@ -40,6 +41,13 @@ public:
 
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
+
+	/**
+	 * 撤销 / 重做以后：清掉选中、通知图编辑器图变了（照引擎行为树编辑器 `FAIGraphEditor::PostUndo`）。
+	 * 不通知的话界面还画着被撤销掉的节点，节点被回收后一刷新引脚颜色就崩（2026-10-06 用户实机碰到）
+	 */
+	virtual void PostUndo(bool bSuccess) override;
+	virtual void PostRedo(bool bSuccess) override { PostUndo(bSuccess); }
 
 private:
 	/** 读这种树进图、换上新的图编辑器（不问未保存的修改，调用方先问） */
