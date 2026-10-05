@@ -2303,17 +2303,18 @@ namespace
 		struct FTarget { FPersonHandle Monster; int32 Tile; int32 Distance; FString What; };
 		TArray<FTarget> Targets;
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("出征最远距离"));
+		const bool bFar = XWAIRules::GetThreshold(TEXT("远征巢母守墓者")) > 0.0f;   // 默认关：只迎击城边的怪
 		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母
 		{
 			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
-			if (!M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
+			if (!bFar || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
 			const int32 D = NearestCityDist(M->TileIndex);
 			if (D <= Range) { Targets.Add({ Nest.Mother, M->TileIndex, D, TEXT("清巢") }); }
 		}
 		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
 		{
 			const FPerson* G = World.GetEntities().FindPerson(Site.Guardian);
-			if (Site.Kind != ETreasureKind::Barrow || !Site.bRevealed || !G || !G->IsOnMap() || !G->IsStanding() || !IsMapOf(World, Site.Map, CivHandle)) { continue; }
+			if (!bFar || Site.Kind != ETreasureKind::Barrow || !Site.bRevealed || !G || !G->IsOnMap() || !G->IsStanding() || !IsMapOf(World, Site.Map, CivHandle)) { continue; }
 			const int32 D = NearestCityDist(G->TileIndex);
 			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, TEXT("打古冢守墓者") }); }
 		}

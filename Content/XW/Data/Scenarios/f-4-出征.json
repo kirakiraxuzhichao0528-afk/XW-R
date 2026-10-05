@@ -1,5 +1,5 @@
 {
- "Name": "f-4 出征（f4）：打开规则兜底。一只腐鬃狼（一档，血只剩 10）站在甲城南边 2 格（城边的怪）。甲城 9 人，按名额能派 2 个（一档要 2 人），城边有敌人也照派：挑四维总和最高的两个出城，集合后打掉狼，收队回城",
+ "Name": "f-4 出征（f4）：打开规则兜底。一只腐鬃狼（一档，血只剩 10）站在甲城南边 2 格（城边的怪）。甲城 9 人，按名额能派 2 个（一档要 2 人），城边有敌人也照派：挑四维总和最高的两个出城，集合后打掉狼，收队回城。城东 8 格外有一个巢穴：远征默认关，不派人去清巢",
  "Civs": 2,
  "RuleAI": true,
  "Cities": [
@@ -22,6 +22,7 @@
  "Steps": [
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Do": "Nest", "Tile": [13, 5], "Mother": "巢母"},
   {"Do": "EndTurn"},
   {"Check": "LogHas", "Who": "甲民1", "Verb": "出城", "Source": "规则", "Ok": true},
   {"Check": "LogHas", "Who": "甲民2", "Verb": "出城", "Source": "规则", "Ok": true},
@@ -32,6 +33,7 @@
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Check": "LogHas", "Who": "甲民1", "Verb": "进城", "Source": "规则", "Ok": true},
+  {"Check": "OnMap", "Who": "巢母"},
   {"Check": "Conservation"}
  ]
 }
