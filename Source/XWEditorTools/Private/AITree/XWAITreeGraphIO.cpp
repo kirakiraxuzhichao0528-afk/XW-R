@@ -120,8 +120,9 @@ namespace
 	 * 一个节点写成文本：叶子一行；组合节点的字段各占一行（缩进 Depth + 1），子节点缩进 Depth + 2，收尾的 } 缩进 Depth。
 	 * 开头的 { 前面不加缩进（由调用方放）。字段顺序 Type / Name / Leaf / Pos / Children
 	 */
-	FString NodeText(const UXWAITreeGraphNode& Node, int32 Depth, bool bWithPos)
+	FString NodeText(const UXWAITreeGraphNode& Node, int32 Depth, bool bWithPos, const FString& Path, TMap<FString, const UXWAITreeGraphNode*>* OutPaths)
 	{
+		if (OutPaths) { OutPaths->Add(Path, &Node); }
 		const FString Type = Quote(GetAITreeNodeTypeName((EAITreeNodeType)Node.NodeType));
 		const FString Pos = FString::Printf(TEXT("\"Pos\": [%d, %d]"), Node.NodePosX, Node.NodePosY);
 		if (!Node.IsComposite())
@@ -135,7 +136,11 @@ namespace
 		if (!Node.NodeName.IsEmpty()) { Fields.Add(FString::Printf(TEXT("\"Name\": %s"), *Quote(Node.NodeName))); }
 		if (bWithPos) { Fields.Add(Pos); }
 		TArray<FString> Items;
-		for (const UXWAITreeGraphNode* Child : ChildrenOf(Node)) { Items.Add(Spaces(Depth + 2) + NodeText(*Child, Depth + 2, bWithPos)); }
+		const TArray<const UXWAITreeGraphNode*> Children = ChildrenOf(Node);
+		for (int32 C = 0; C < Children.Num(); ++C)
+		{
+			Items.Add(Spaces(Depth + 2) + NodeText(*Children[C], Depth + 2, bWithPos, FString::Printf(TEXT("%s/%d"), *Path, C + 1), OutPaths));
+		}
 		Fields.Add(TEXT("\"Children\": [\n") + FString::Join(Items, TEXT(",\n")) + TEXT("\n") + Spaces(Depth + 1) + TEXT("]"));
 		FString Out(TEXT("{\n"));
 		for (int32 I = 0; I < Fields.Num(); ++I) { Out += Spaces(Depth + 1) + Fields[I] + (I + 1 < Fields.Num() ? TEXT(",\n") : TEXT("\n")); }
@@ -204,47 +209,108 @@ bool Load(EAITreeKind Kind, UXWAITreeGraph& Graph, TSharedPtr<FJsonObject>& OutF
 	return true;
 }
 
+namespace
+{
+	/** 根（正好一个时） */
+	const UXWAITreeGraphNode* FindRoot(const UXWAITreeGraph& Graph, int32& OutCount)
+	{
+		const UXWAITreeGraphNode* Root = nullptr;
+		OutCount = 0;
+		for (const UEdGraphNode* Raw : Graph.Nodes)
+		{
+			if (const UXWAITreeGraphNode* Node = Cast<UXWAITreeGraphNode>(Raw)) { if (Node->bRoot) { Root = Node; ++OutCount; } }
+		}
+		return OutCount == 1 ? Root : nullptr;
+	}
+
+	/** 从根往下走不到的节点 */
+	TArray<const UXWAITreeGraphNode*> FindFloating(const UXWAITreeGraph& Graph, const UXWAITreeGraphNode& Root)
+	{
+		TSet<const UXWAITreeGraphNode*> Reached;
+		TArray<const UXWAITreeGraphNode*> Stack = { &Root };
+		while (Stack.Num() > 0)
+		{
+			const UXWAITreeGraphNode* Node = Stack.Pop();
+			if (Reached.Contains(Node)) { continue; }
+			Reached.Add(Node);
+			Stack.Append(ChildrenOf(*Node));
+		}
+		TArray<const UXWAITreeGraphNode*> Out;
+		for (const UEdGraphNode* Raw : Graph.Nodes)
+		{
+			const UXWAITreeGraphNode* Node = Cast<UXWAITreeGraphNode>(Raw);
+			if (Node && !Reached.Contains(Node)) { Out.Add(Node); }
+		}
+		return Out;
+	}
+
+	FString Describe(const UXWAITreeGraphNode& Node)
+	{
+		return FString::Printf(TEXT("「%s」（位置 %d, %d）"), *Node.GetNodeTitle(ENodeTitleType::FullTitle).ToString(), Node.NodePosX, Node.NodePosY);
+	}
+
+	/** 从根往下写成文件文本（不管悬空节点）；`OutPaths` 记下每个节点的路径 */
+	FString TreeText(const UXWAITreeGraphNode& Root, const TSharedPtr<FJsonObject>& File, bool bWithPos, TMap<FString, const UXWAITreeGraphNode*>* OutPaths)
+	{
+		TArray<FString> Fields;
+		FString Value;
+		if (File.IsValid() && File->TryGetStringField(TEXT("Name"), Value)) { Fields.Add(TEXT(" \"Name\": ") + Quote(Value)); }
+		if (File.IsValid() && File->TryGetStringField(TEXT("Note"), Value)) { Fields.Add(TEXT(" \"Note\": ") + Quote(Value)); }
+		Fields.Add(TEXT(" \"Root\": ") + NodeText(Root, 1, bWithPos, TEXT("Root"), OutPaths));
+		return TEXT("{\n") + FString::Join(Fields, TEXT(",\n")) + TEXT("\n}\n");
+	}
+}
+
 FString ToText(const UXWAITreeGraph& Graph, const TSharedPtr<FJsonObject>& File, bool bWithPos, TArray<FString>& OutErrors)
 {
-	// 只能有一个根
-	TArray<const UXWAITreeGraphNode*> Roots;
-	for (const UEdGraphNode* Raw : Graph.Nodes)
-	{
-		if (const UXWAITreeGraphNode* Node = Cast<UXWAITreeGraphNode>(Raw)) { if (Node->bRoot) { Roots.Add(Node); } }
-	}
-	if (Roots.Num() != 1) { OutErrors.Add(FString::Printf(TEXT("要正好一个根，现在有 %d 个"), Roots.Num())); return FString(); }
-
-	// 没有悬空节点：从根往下走一遍，走不到的点名
-	TSet<const UXWAITreeGraphNode*> Reached;
-	TArray<const UXWAITreeGraphNode*> Stack = { Roots[0] };
-	while (Stack.Num() > 0)
-	{
-		const UXWAITreeGraphNode* Node = Stack.Pop();
-		if (Reached.Contains(Node)) { continue; }
-		Reached.Add(Node);
-		Stack.Append(ChildrenOf(*Node));
-	}
-	TArray<FString> Floating;
-	for (const UEdGraphNode* Raw : Graph.Nodes)
-	{
-		const UXWAITreeGraphNode* Node = Cast<UXWAITreeGraphNode>(Raw);
-		if (Node && !Reached.Contains(Node))
-		{
-			Floating.Add(FString::Printf(TEXT("「%s」（位置 %d, %d）"), *Node->GetNodeTitle(ENodeTitleType::FullTitle).ToString(), Node->NodePosX, Node->NodePosY));
-		}
-	}
+	int32 RootCount = 0;
+	const UXWAITreeGraphNode* Root = FindRoot(Graph, RootCount);
+	if (!Root) { OutErrors.Add(FString::Printf(TEXT("要正好一个根，现在有 %d 个"), RootCount)); return FString(); }
+	const TArray<const UXWAITreeGraphNode*> Floating = FindFloating(Graph, *Root);
 	if (Floating.Num() > 0)
 	{
-		OutErrors.Add(FString::Printf(TEXT("有 %d 个节点没连到树上：%s"), Floating.Num(), *FString::Join(Floating, TEXT("、"))));
+		TArray<FString> Names;
+		for (const UXWAITreeGraphNode* Node : Floating) { Names.Add(Describe(*Node)); }
+		OutErrors.Add(FString::Printf(TEXT("有 %d 个节点没连到树上：%s"), Floating.Num(), *FString::Join(Names, TEXT("、"))));
 		return FString();
 	}
+	return TreeText(*Root, File, bWithPos, nullptr);
+}
 
-	TArray<FString> Fields;
-	FString Value;
-	if (File.IsValid() && File->TryGetStringField(TEXT("Name"), Value)) { Fields.Add(TEXT(" \"Name\": ") + Quote(Value)); }
-	if (File.IsValid() && File->TryGetStringField(TEXT("Note"), Value)) { Fields.Add(TEXT(" \"Note\": ") + Quote(Value)); }
-	Fields.Add(TEXT(" \"Root\": ") + NodeText(*Roots[0], 1, bWithPos));
-	return TEXT("{\n") + FString::Join(Fields, TEXT(",\n")) + TEXT("\n}\n");
+FCheckResult Check(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedPtr<FJsonObject>& File)
+{
+	FCheckResult Result;
+	int32 RootCount = 0;
+	const UXWAITreeGraphNode* Root = FindRoot(Graph, RootCount);
+	if (!Root) { Result.Errors.Add(FString::Printf(TEXT("要正好一个根，现在有 %d 个"), RootCount)); return Result; }
+
+	const TArray<const UXWAITreeGraphNode*> Floating = FindFloating(Graph, *Root);
+	if (Floating.Num() > 0)
+	{
+		TArray<FString> Names;
+		for (const UXWAITreeGraphNode* Node : Floating)
+		{
+			Names.Add(Describe(*Node));
+			Result.NodeErrors.FindOrAdd(Node).Add(TEXT("没连到树上：从根往下走不到它，保存不了"));
+		}
+		Result.Errors.Add(FString::Printf(TEXT("有 %d 个节点没连到树上：%s"), Floating.Num(), *FString::Join(Names, TEXT("、"))));
+	}
+
+	// 连在树上的部分过一遍运行时同一套检查，按节点路径对回节点
+	TMap<FString, const UXWAITreeGraphNode*> Paths;
+	const FString Text = TreeText(*Root, File, /*bWithPos*/ false, &Paths);
+	TSharedPtr<FJsonObject> Json;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+	if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid()) { Result.Errors.Add(TEXT("写出来的文本读不回来（编辑器的毛病，请报告）")); return Result; }
+	TArray<FString> Errors, ErrorPaths;
+	XWAITree::Validate(Kind, Json, Errors, &ErrorPaths);
+	for (int32 I = 0; I < Errors.Num(); ++I)
+	{
+		Result.Errors.Add(Errors[I]);
+		const UXWAITreeGraphNode* const* Node = ErrorPaths.IsValidIndex(I) ? Paths.Find(ErrorPaths[I]) : nullptr;
+		if (Node) { Result.NodeErrors.FindOrAdd(*Node).Add(Errors[I]); }
+	}
+	return Result;
 }
 
 bool Save(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedPtr<FJsonObject>& File, TArray<FString>& OutErrors)
@@ -295,6 +361,8 @@ namespace
 			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(WithPos);
 			const bool bParsed = FJsonSerializer::Deserialize(Reader, Json) && Json.IsValid();
 			if (bParsed) { XWAITree::Validate(Kind, Json, Errors); }
+			const FCheckResult Checked = Check(Kind, *Graph, File);   // 编辑器的整图检查（g4c）也要没错
+			Errors.Append(Checked.Errors);
 			if (Plain == Original && bParsed && Errors.Num() == 0)
 			{
 				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s：一致（%d 个节点；带位置写出也通过运行时检查）"), GetAITreeKindName(Kind), Graph->Nodes.Num());
@@ -311,6 +379,32 @@ namespace
 				Errors.Num(), Errors.Num() > 0 ? *(TEXT("：") + Errors[0]) : TEXT(""));
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] 完：%d 棵一致，%d 棵不一致"), (int32)EAITreeKind::Num - Bad, Bad);
+
+		// 标红能不能对上节点（g4c）：只在内存里把普通人那棵树的第一个叶子名改错，看错误是不是记在这个节点上；不写文件
+		{
+			UXWAITreeGraph* Graph = NewObject<UXWAITreeGraph>(GetTransientPackage());
+			Graph->Schema = UXWAITreeGraphSchema::StaticClass();
+			TSharedPtr<FJsonObject> File;
+			TArray<FString> Errors;
+			UXWAITreeGraphNode* Victim = nullptr;
+			if (Load(EAITreeKind::Person, *Graph, File, Errors))
+			{
+				for (UEdGraphNode* Raw : Graph->Nodes)
+				{
+					UXWAITreeGraphNode* Node = Cast<UXWAITreeGraphNode>(Raw);
+					if (Node && !Node->IsComposite() && (!Victim || Node->OrderIndex < Victim->OrderIndex)) { Victim = Node; }
+				}
+			}
+			if (Victim)
+			{
+				const FString Was = Victim->LeafName;
+				Victim->LeafName = TEXT("不存在的叶子");
+				const FCheckResult Checked = Check(EAITreeKind::Person, *Graph, File);
+				const TArray<FString>* OnVictim = Checked.NodeErrors.Find(Victim);
+				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] 标红对节点：把「%s」改成「不存在的叶子」→ 共 %d 条错误，记在这个节点上 %d 条%s"),
+					*Was, Checked.Errors.Num(), OnVictim ? OnVictim->Num() : 0, OnVictim && OnVictim->Num() > 0 ? *(TEXT("：") + (*OnVictim)[0]) : TEXT("（没对上）"));
+			}
+		}
 	}
 
 	FAutoConsoleCommand GXWAITreeRoundTrip(TEXT("XW.AI.Tree.RoundTrip"),

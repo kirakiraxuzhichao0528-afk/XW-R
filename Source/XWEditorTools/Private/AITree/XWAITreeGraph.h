@@ -64,7 +64,7 @@ public:
 
 	virtual void AllocateDefaultPins() override;
 	virtual bool CanUserDeleteNode() const override { return !bRoot; }
-	virtual bool CanDuplicateNode() const override { return false; }
+	virtual bool CanDuplicateNode() const override { return !bRoot; }   // 根不能复制（g4c）
 	/** 组合节点能改名（双击标题）；叶子名就是 C++ 注册名，不改 */
 	virtual bool GetCanRenameNode() const override { return IsComposite(); }
 	virtual void OnRenameNode(const FString& NewName) override;

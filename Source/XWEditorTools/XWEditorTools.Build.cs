@@ -24,6 +24,7 @@ public class XWEditorTools : ModuleRules
 			"GraphEditor",
 			"ToolMenus",
 			"Json",
+			"ApplicationCore",   // 剪贴板（g4c 复制粘贴）
 			"XWCore"
 		});
 	}

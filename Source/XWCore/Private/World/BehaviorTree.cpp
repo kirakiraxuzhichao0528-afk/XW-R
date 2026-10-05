@@ -88,17 +88,30 @@ namespace
 		return All[(int32)Kind];
 	}
 
-	/** 读一个节点（递归），返回它在数组里的下标；出错往 Errors 里记，带节点路径 */
-	int32 ReadNode(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, const FString& Path, FTree& Out, TArray<FString>& Errors)
+	/** 收错误：文字照旧，另外按需记下每条对应的节点路径（`Root/2/1`；g4c 编辑器拿它标红节点） */
+	struct FIssueSink
+	{
+		TArray<FString>& Errors;
+		TArray<FString>* Paths = nullptr;
+
+		void Add(const FString& Path, const FString& Text)
+		{
+			Errors.Add(Text);
+			if (Paths) { Paths->Add(Path); }
+		}
+	};
+
+	/** 读一个节点（递归），返回它在数组里的下标；出错往 Sink 里记，带节点路径 */
+	int32 ReadNode(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, const FString& Path, FTree& Out, FIssueSink& Sink)
 	{
 		const FString File = GetAITreeFile(Kind);
-		if (!Json.IsValid()) { Errors.Add(FString::Printf(TEXT("%s %s 不是对象"), *File, *Path)); return INDEX_NONE; }
+		if (!Json.IsValid()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 不是对象"), *File, *Path)); return INDEX_NONE; }
 		FNode Node;
 		FString TypeName;
 		Json->TryGetStringField(TEXT("Type"), TypeName);
 		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeName, Node.Type))
 		{
-			Errors.Add(FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件）"), *File, *Path, *TypeName));
+			Sink.Add(Path, FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件）"), *File, *Path, *TypeName));
 			return INDEX_NONE;
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
@@ -113,9 +126,9 @@ namespace
 			FString LeafName;
 			Json->TryGetStringField(TEXT("Leaf"), LeafName);
 			Out.Nodes[Index].LeafName = LeafName;   // 写错了也留着名字，打印时看得出是哪个
-			if (bHasChildren) { Errors.Add(FString::Printf(TEXT("%s %s「%s」是叶子，不能有子节点"), *File, *Path, *TypeName)); }
+			if (bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」是叶子，不能有子节点"), *File, *Path, *TypeName)); }
 			const FLeaf* Leaf = Leaves(Kind).Find(LeafName);
-			if (LeafName.IsEmpty()) { Errors.Add(FString::Printf(TEXT("%s %s 缺 Leaf（叶子名）"), *File, *Path)); }
+			if (LeafName.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 缺 Leaf（叶子名）"), *File, *Path)); }
 			else if (!Leaf)
 			{
 				// 别的树的叶子放错了地方：说清楚是哪种树的
@@ -124,11 +137,11 @@ namespace
 				{
 					if (K != (int32)Kind && Leaves((EAITreeKind)K).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT("（它是「%s」树的叶子）"), GetAITreeKindName((EAITreeKind)K)); }
 				}
-				Errors.Add(FString::Printf(TEXT("%s %s「%s」树里没有叶子「%s」%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」树里没有叶子「%s」%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
 			}
 			else if (Leaf->Type != Node.Type)
 			{
-				Errors.Add(FString::Printf(TEXT("%s %s 叶子「%s」是%s，节点写成了%s"), *File, *Path, *LeafName, GetAITreeNodeTypeName(Leaf->Type), *TypeName));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s 叶子「%s」是%s，节点写成了%s"), *File, *Path, *LeafName, GetAITreeNodeTypeName(Leaf->Type), *TypeName));
 			}
 			else
 			{
@@ -136,26 +149,27 @@ namespace
 			}
 			return Index;
 		}
-		if (!bHasChildren) { Errors.Add(FString::Printf(TEXT("%s %s「%s」没有子节点"), *File, *Path, *TypeName)); return Index; }
+		if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」没有子节点"), *File, *Path, *TypeName)); return Index; }
 		for (int32 C = 0; C < Children->Num(); ++C)
 		{
 			const TSharedPtr<FJsonObject>* Child = nullptr;
 			const FString ChildPath = FString::Printf(TEXT("%s/%d"), *Path, C + 1);
-			if (!(*Children)[C]->TryGetObject(Child)) { Errors.Add(FString::Printf(TEXT("%s %s 不是对象"), *File, *ChildPath)); continue; }
-			const int32 ChildIndex = ReadNode(Kind, *Child, ChildPath, Out, Errors);
+			if (!(*Children)[C]->TryGetObject(Child)) { Sink.Add(ChildPath, FString::Printf(TEXT("%s %s 不是对象"), *File, *ChildPath)); continue; }
+			const int32 ChildIndex = ReadNode(Kind, *Child, ChildPath, Out, Sink);
 			if (ChildIndex != INDEX_NONE) { Out.Nodes[Index].Children.Add(ChildIndex); }
 		}
 		return Index;
 	}
 
 	/** 一棵树的 JSON 读成摊平的节点（运行时读树和 `Validate` 共用） */
-	void Parse(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, FTree& Out, TArray<FString>& Errors)
+	void Parse(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, FTree& Out, TArray<FString>& Errors, TArray<FString>* Paths = nullptr)
 	{
-		if (!Json.IsValid()) { Errors.Add(FString::Printf(TEXT("%s 不是对象"), GetAITreeFile(Kind))); return; }
+		FIssueSink Sink{ Errors, Paths };
+		if (!Json.IsValid()) { Sink.Add(FString(), FString::Printf(TEXT("%s 不是对象"), GetAITreeFile(Kind))); return; }
 		Json->TryGetStringField(TEXT("Name"), Out.Name);
 		const TSharedPtr<FJsonObject>* Root = nullptr;
-		if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Errors.Add(FString::Printf(TEXT("%s 缺 Root"), GetAITreeFile(Kind))); }
-		else { ReadNode(Kind, *Root, TEXT("Root"), Out, Errors); }
+		if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Sink.Add(FString(), FString::Printf(TEXT("%s 缺 Root"), GetAITreeFile(Kind))); }
+		else { ReadNode(Kind, *Root, TEXT("Root"), Out, Sink); }
 	}
 
 	void Load(EAITreeKind Kind, TArray<FString>& OutErrors)
@@ -253,11 +267,11 @@ bool IsValid(EAITreeKind Kind)
 	return Get(Kind).bValid;
 }
 
-bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors)
+bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors, TArray<FString>* OutPaths)
 {
 	FTree Scratch;
 	TArray<FString> Errors;
-	Parse(Kind, Json, Scratch, Errors);
+	Parse(Kind, Json, Scratch, Errors, OutPaths);
 	OutErrors.Append(Errors);
 	return Errors.Num() == 0;
 }

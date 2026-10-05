@@ -79,9 +79,10 @@ namespace XWAITree
 
 	/**
 	 * 检查一棵树的 JSON（和运行时读树同一套检查；g4 编辑器保存前也用它）：
-	 * 节点类型、叶子有没有注册在这种树里、动作 / 条件写反、组合节点没有子节点、叶子带子节点、缺 Root。没错返回 true
+	 * 节点类型、叶子有没有注册在这种树里、动作 / 条件写反、组合节点没有子节点、叶子带子节点、缺 Root。没错返回 true。
+	 * `OutPaths` 给了就逐条记下错误对应的节点路径（和 `OutErrors` 一一对应：`Root`、`Root/2`、`Root/2/1`……，子节点从 1 数；整个文件的错是空串）
 	 */
-	XWCORE_API bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors);
+	XWCORE_API bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FString>& OutErrors, TArray<FString>* OutPaths = nullptr);
 
 	/** 把树缩进着写成几行（`XW.AI.Tree` 用）；树有错时写错误 */
 	XWCORE_API void Describe(EAITreeKind Kind, TArray<FString>& OutLines);

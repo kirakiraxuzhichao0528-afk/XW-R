@@ -70,6 +70,7 @@ FText UXWAITreeGraphNode::GetTooltipText() const
 
 FLinearColor UXWAITreeGraphNode::GetNodeTitleColor() const
 {
+	if (bHasCompilerMessage) { return FLinearColor(0.75f, 0.12f, 0.10f); }   // 有错标红（g4c）
 	switch ((EAITreeNodeType)NodeType)
 	{
 	case EAITreeNodeType::Selector:  return FLinearColor(0.15f, 0.35f, 0.75f);
