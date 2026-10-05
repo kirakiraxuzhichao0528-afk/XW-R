@@ -1,0 +1,18 @@
+{
+ "Name": "城主",
+ "Note": "一座城这回合下什么令（城主空缺时王代下）。叶子是 C++ 里注册的规则步骤（Rules.cpp），数值在 AIRules.csv。AI g3c 从原来的 DecideGovernor 原样搬来，顺序不能随手改：长跑基线靠它",
+ "Root": {
+  "Type": "全做",
+  "Name": "这座城这回合",
+  "Children": [
+   {"Type": "动作", "Leaf": "排产"},
+   {"Type": "动作", "Leaf": "购买"},
+   {"Type": "动作", "Leaf": "项目"},
+   {"Type": "动作", "Leaf": "买地"},
+   {"Type": "动作", "Leaf": "动荡下令"},
+   {"Type": "动作", "Leaf": "开商路"},
+   {"Type": "动作", "Leaf": "打造"},
+   {"Type": "动作", "Leaf": "城出手"}
+  ]
+ }
+}

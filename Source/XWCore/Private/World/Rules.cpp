@@ -662,21 +662,68 @@ namespace
 	}
 }
 
+namespace
+{
+	// ---- 城主那棵树的叶子（AI g3c：原来 DecideGovernor 依次调的 8 段，顺序由 Content/XW/Data/AI/Governor.json 定） ----
+
+	/** 城主树的上下文：一座城这回合 */
+	struct FGovernorTreeContext
+	{
+		const FXWWorld& World;
+		const FCityObservation& Obs;
+		const FCity& City;
+		const FCivilization& Civ;
+		FRandomStream& Rand;
+		TArray<FXWCommand>& Out;
+		/** 城的局面里看不看得见站着的敌人：第一个要用的叶子再算（原来在开头算一次，排产和购买都用） */
+		TOptional<bool> Threat;
+
+		bool HasThreat()
+		{
+			if (!Threat.IsSet()) { Threat = Obs.People.ContainsByPredicate([](const FObservedPerson& P) { return P.bHostile && !P.bDowned; }); }
+			return Threat.GetValue();
+		}
+	};
+
+	/** 城主树的 8 个叶子：每个都是原来那一段原样调用；「做成」= 这一步多出了要下的令 */
+	struct FGovernorLeaves
+	{
+		FGovernorLeaves()
+		{
+			auto Add = [](const TCHAR* Name, TFunction<void(FGovernorTreeContext&)> Fn, const TCHAR* Note)
+			{
+				XWAITree::RegisterLeaf(EAITreeKind::Governor, Name, EAITreeNodeType::Action, [Fn = MoveTemp(Fn)](void* C)
+				{
+					FGovernorTreeContext& X = *static_cast<FGovernorTreeContext*>(C);
+					const int32 Before = X.Out.Num();
+					Fn(X);
+					return X.Out.Num() > Before;
+				}, Note);
+			};
+			Add(TEXT("排产"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("队列空了排区域 / 建筑 / 神迹 / 修复（c3）"));
+			Add(TEXT("购买"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("用金币 / 信仰买（c3）"));
+			Add(TEXT("项目"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("挂区域项目（c3）"));
+			Add(TEXT("买地"), [](FGovernorTreeContext& X) { DecideBuyTile(X.World, X.Obs, X.Civ, X.Out); }, TEXT("用金币买地块（c3、c4）"));
+			Add(TEXT("动荡下令"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("信仰动荡时杀光 / 迁徙（c3）"));
+			Add(TEXT("开商路"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("开商路（c3、H-159）"));
+			Add(TEXT("打造"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("打造装备（e4）"));
+			Add(TEXT("城出手"), [](FGovernorTreeContext& X)
+			{
+				if (const FXWCommand* Shot = PickCityAttack(X.World, X.Obs)) { Order(X.Out, *Shot, TEXT("射程内有敌人，城出手")); }
+			}, TEXT("有城墙、射程内有敌人就打（f3）"));
+		}
+	};
+	FGovernorLeaves GGovernorLeaves;
+}
+
 void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders)
 {
 	const FCity* City = World.GetCities().Find(Obs.City);
 	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 	if (!City || !Civ) { return; }
-	const bool bThreat = Obs.People.ContainsByPredicate([](const FObservedPerson& P) { return P.bHostile && !P.bDowned; });
-	DecideProduction(World, Obs, *City, bThreat, OutOrders);
-	DecidePurchase(Obs, bThreat, OutOrders);
-	DecideProjects(World, Obs, *Civ, OutOrders);
-	DecideBuyTile(World, Obs, *Civ, OutOrders);
-	DecideUnrest(World, Obs, *City, OutOrders);
-	DecideTradeRoute(World, Obs, *City, Rand, OutOrders);
-	DecideCraft(World, Obs, *City, *Civ, OutOrders);   // 打造（e4）
-	if (const FXWCommand* Shot = PickCityAttack(World, Obs)) { Order(OutOrders, *Shot, TEXT("射程内有敌人，城出手")); }   // 城出手（f3；有城墙才会列出来）
-	// 摧毁（第 f5 步）不在这里
+	// 跑城主那棵树（g3c，Content/XW/Data/AI/Governor.json）；摧毁不在这里（f5：规则从来不下）
+	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, {} };
+	XWAITree::Run(EAITreeKind::Governor, &Context);
 }
 
 
