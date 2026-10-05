@@ -2137,46 +2137,96 @@ namespace
 		return true;
 	}
 
-	/** 交战中轮到这个人：挨着能占的城先占；能打就打；打不着就往最近的本国城撤（挨着就进城）；最后没出手就空过，免得队列卡住 */
+	// ---- 交战那棵树的叶子（AI g3e：原来的 ActInBattle 原样拆成六段，顺序由 Content/XW/Data/AI/Battle.json 定） ----
+
+	/** 交战树的上下文：交战中轮到的一个人 */
+	struct FBattleTreeContext
+	{
+		FXWWorld& World;
+		FPersonHandle Handle;
+		FRuleStats& Stats;
+		/** 这回合出过手没有（占城、打到、处决会记上）：出过手就不再空过。只走过去没打到不算 */
+		bool bActed = false;
+	};
+
+	/** 交战树的六个叶子：名字就是树文件里写的 Leaf */
+	struct FBattleLeaves
+	{
+		FBattleLeaves()
+		{
+			auto Ctx = [](void* C) -> FBattleTreeContext& { return *static_cast<FBattleTreeContext*>(C); };
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("占城"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				if (!TryCapture(X.World, X.Handle, X.Stats)) { return false; }
+				X.bActed = true;
+				return true;
+			}, TEXT("挨着交战国城防空了的城就进城占（f5），算出过手"));
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("打"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				bool bAttacked = false;
+				const bool bFought = TryFight(X.World, X.Handle, X.Stats, bAttacked);
+				if (bAttacked) { ++X.Stats.BattleAttacks; X.bActed = true; }
+				return bFought;
+			}, TEXT("射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手"));
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("处决"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				if (!TryExecute(X.World, X.Handle, X.Stats)) { return false; }
+				X.bActed = true;
+				return true;
+			}, TEXT("挨着倒下的敌人就处决（f2），算出过手"));
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("撤"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
+				if (!P) { return false; }
+				const FPersonObservation Obs = XWObserve::ObservePerson(X.World, X.Handle);
+				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
+				const FPersonJob* Job = X.World.PersonJobs.Find(X.Handle);
+				const bool bExpedition = Job && Job->Kind == EPersonJobKind::Expedition;   // 出征的人不撤，照出征的规矩接着朝目标走（f4）
+				if (!bEnemySeen || bExpedition) { return false; }
+				TArray<FXWCommand> Out;
+				ReturnHome(X.World, X.Handle, *P, Obs, TEXT("交战中打不着，撤"), Out);
+				++X.Stats.BattleRetreats;
+				for (const FXWCommand& Order : Out) { IssueOne(X.World, X.Stats, Order); }
+				return true;
+			}, TEXT("看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）"));
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("照普通人的规矩"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
+				if (!P) { return false; }
+				// 还算交战（脱战要几回合）但已经看不见敌人，或出征的人：照普通人的规矩做手上的工作（救人、建改良…），没工作就回城（f2 实测补）
+				TArray<FXWCommand> Out;
+				DecidePerson(X.World, X.Handle, *P, X.Stats, Out);
+				for (const FXWCommand& Order : Out) { IssueOne(X.World, X.Stats, Order); }
+				return true;
+			}, TEXT("跑「普通人」那棵树：做手上的工作，没工作就回城"));
+			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("空过"), EAITreeNodeType::Action, [Ctx](void* C)
+			{
+				FBattleTreeContext& X = Ctx(C);
+				if (X.bActed) { return false; }
+				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
+				if (!P || !P->IsOnMap() || XWBattle::FindZoneOf(X.World, X.Handle) == INDEX_NONE || !XWBattle::IsTurnOf(X.World, X.Handle)) { return false; }
+				FXWCommand Pass;
+				Pass.Verb = ECommandVerb::Pass;
+				Pass.Issuer = X.Handle;
+				Pass.Reason = TEXT("这回合没出手，空过");
+				if (!IssueOne(X.World, X.Stats, Pass)) { return false; }
+				++X.Stats.BattlePasses;
+				return true;
+			}, TEXT("这回合没出过手、还轮到他就空过，免得出手队列卡住"));
+		}
+	};
+	FBattleLeaves GBattleLeaves;
+
+	/** 交战中轮到这个人：跑交战那棵树（`Content/XW/Data/AI/Battle.json`；默认 占城 → 打 → 处决 → 撤 → 照普通人的规矩，再看要不要空过） */
 	void ActInBattle(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
 	{
-		if (TryCapture(World, H, Stats)) { return; }   // 挨着交战国城防空了的城：先占城（f5）
-		bool bAttacked = false;
-		const bool bFought = TryFight(World, H, Stats, bAttacked);
-		if (bAttacked) { ++Stats.BattleAttacks; return; }
-		if (!bFought && TryExecute(World, H, Stats)) { return; }   // 射程内没敌人可打：挨着倒下的敌人就处决（f2）
-		if (!bFought)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P)
-			{
-				const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-				TArray<FXWCommand> Out;
-				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
-				const FPersonJob* Job = World.PersonJobs.Find(H);
-				const bool bExpedition = Job && Job->Kind == EPersonJobKind::Expedition;   // 出征的人不撤，照出征的规矩接着朝目标走（f4）
-				if (bEnemySeen && !bExpedition)
-				{
-					ReturnHome(World, H, *P, Obs, TEXT("交战中打不着，撤"), Out);
-					++Stats.BattleRetreats;
-				}
-				else
-				{
-					// 还算交战（脱战要几回合）但已经看不见敌人：照普通人的规矩做手上的工作（救人、建改良…），没工作就回城（f2 实测补）
-					DecidePerson(World, H, *P, Stats, Out);
-				}
-				for (const FXWCommand& C : Out) { IssueOne(World, Stats, C); }
-			}
-		}
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (P && P->IsOnMap() && XWBattle::FindZoneOf(World, H) != INDEX_NONE && XWBattle::IsTurnOf(World, H))
-		{
-			FXWCommand Pass;
-			Pass.Verb = ECommandVerb::Pass;
-			Pass.Issuer = H;
-			Pass.Reason = TEXT("这回合没出手，空过");
-			if (IssueOne(World, Stats, Pass)) { ++Stats.BattlePasses; }
-		}
+		FBattleTreeContext Context{ World, H, Stats };
+		XWAITree::Run(EAITreeKind::Battle, &Context);
 	}
 
 	/**
