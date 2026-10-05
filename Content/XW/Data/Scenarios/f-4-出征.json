@@ -1,0 +1,37 @@
+{
+ "Name": "f-4 出征（f4）：打开规则兜底。一只腐鬃狼（一档，血只剩 10）站在甲城南边 2 格（城边的怪）。甲城 9 人，按名额能派 2 个（一档要 2 人），城边有敌人也照派：挑四维总和最高的两个出城，集合后打掉狼，收队回城",
+ "Civs": 2,
+ "RuleAI": true,
+ "Cities": [
+  {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
+  {"Name": "乙城", "Civ": 1, "Tile": [40, 25]}
+ ],
+ "People": [
+  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲民1", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "甲民2", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "甲民3", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "甲民4", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "甲民5", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "甲民6", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "甲民7", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "甲民8", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"力量": 10, "耐力": 10, "智力": 10, "敏捷": 10}},
+  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "狼", "Monster": "腐鬃狼", "Tile": [5, 7], "Divinity": 10}
+ ],
+ "Steps": [
+  {"Do": "Governor", "City": "甲城", "Who": "甲王"},
+  {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Do": "EndTurn"},
+  {"Check": "LogHas", "Who": "甲民1", "Verb": "出城", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Who": "甲民2", "Verb": "出城", "Source": "规则", "Ok": true},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Check": "Dead", "Who": "狼"},
+  {"Do": "EndTurn"},
+  {"Do": "EndTurn"},
+  {"Check": "LogHas", "Who": "甲民1", "Verb": "进城", "Source": "规则", "Ok": true},
+  {"Check": "Conservation"}
+ ]
+}

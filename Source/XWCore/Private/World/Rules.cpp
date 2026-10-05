@@ -751,6 +751,8 @@ namespace
 	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile);
 	bool TryExecute(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
+	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	FPersonHandle FindMonsterNear(const FXWWorld& World, int32 Tile, int32* OutTile);
 	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
 	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
 
@@ -767,7 +769,24 @@ namespace
 		{
 			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
 		});
-		if (bThreat)
+		if (bThreat && Job && Job->Kind == EPersonJobKind::Expedition)
+		{
+			// 出征的人不撤（f4 用户定甲）：路上碰到别的敌人，附近人够就打，不够就接着按出征走
+			int32 TargetTile = INDEX_NONE;
+			const FPersonHandle Target = FindMonsterNear(World, Job->TargetTile, &TargetTile);
+			const FObservedPerson* Other = nullptr;
+			for (const FObservedPerson& O : Obs.People)
+			{
+				if (!O.bHostile || O.bDowned || O.Handle == Target || World.GetGrid().GetDistance(O.Tile, P.TileIndex) > Danger) { continue; }
+				if (!Other || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Other->Tile, P.TileIndex)) { Other = &O; }
+			}
+			if (Other && EnoughToFight(World, P.Civilization, Other->Handle, Other->Tile))
+			{
+				bool bAttacked = false;
+				if (TryFight(World, Handle, Stats, bAttacked)) { return; }
+			}
+		}
+		else if (bThreat)
 		{
 			// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
 			const FObservedPerson* Nearest = nullptr;
@@ -798,6 +817,7 @@ namespace
 			case EPersonJobKind::Preach:    bHandled = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 			default: break;   // 其余工作 d3 起逐种加
 			}
 			if (bHandled) { return; }
@@ -1951,7 +1971,9 @@ namespace
 				const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 				TArray<FXWCommand> Out;
 				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
-				if (bEnemySeen)
+				const FPersonJob* Job = World.PersonJobs.Find(H);
+				const bool bExpedition = Job && Job->Kind == EPersonJobKind::Expedition;   // 出征的人不撤，照出征的规矩接着朝目标走（f4）
+				if (bEnemySeen && !bExpedition)
 				{
 					ReturnHome(World, H, *P, Obs, TEXT("交战中打不着，撤"), Out);
 					++Stats.BattleRetreats;
@@ -2210,6 +2232,246 @@ namespace
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }
 		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
 		return false;
+	}
+
+	// ---- 出征（f4） ----
+
+	/** 打这一档要几个人、要不要初阶以上（同 f1「出征人数」） */
+	int32 SquadNeed(int32 Tier) { return (int32)XWAIRules::GetThreshold(Tier == 1 ? TEXT("出征人数一档") : Tier == 2 ? TEXT("出征人数二档") : TEXT("出征人数三档")); }
+
+	/** 这座城按名额还能派几个（同 `DispatchRoom`，但不看城边有没有敌人——迎击城边的怪正是那种时候） */
+	int32 QuotaRoom(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
+	{
+		int32 Out = 0;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Home == CityHandle) { ++Out; } }
+		const int32 Ratio = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("外派人口比")));
+		const int32 Pop = City.Citizens.Num();
+		return FMath::Min((Pop + Out) / Ratio - Out, Pop - (int32)XWAIRules::GetThreshold(TEXT("城里至少留")));
+	}
+
+	/** 一队出征的人（同一个 Id 的「出征」工作，按句柄排） */
+	TArray<FPersonHandle> ExpeditionTeam(const FXWWorld& World, FName Id)
+	{
+		TArray<FPersonHandle> Team;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Kind == EPersonJobKind::Expedition && J.Value.Id == Id) { Team.Add(J.Key); } }
+		Team.Sort();
+		return Team;
+	}
+
+	/** 离 Tile 最近（3 格内）的站着的怪物：出征的目标会走动，每回合按它最新的位置找 */
+	FPersonHandle FindMonsterNear(const FXWWorld& World, int32 Tile, int32* OutTile)
+	{
+		FPersonHandle Best;
+		int32 BestDist = 4;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
+		{
+			if (!O.IsMonster() || !O.IsOnMap() || !O.IsStanding()) { return; }
+			const int32 D = World.GetGrid().GetDistance(O.TileIndex, Tile);
+			if (D < BestDist || (D == BestDist && Best.IsSet() && H < Best)) { Best = H; BestDist = D; }
+		});
+		if (OutTile && Best.IsSet()) { *OutTile = World.GetEntities().FindPerson(Best)->TileIndex; }
+		return Best;
+	}
+
+	/**
+	 * 派一队出征（f4）：本文明在外的队没到「同时出征队数」。目标（这个文明见过的）：巢穴格见过的巢母、本文明揭晓过的古冢里还活着的守墓者、
+	 * 本国城中心「城边怪范围」格内看得见的怪物；按离最近本国城的距离从近到远（巢母、守墓者要在「出征最远距离」内）。
+	 * 人数按目标的档（出征人数），三档要至少 1 个初阶以上；从一座按名额（不看城边敌人）够派的城出，挑有效四维总和最高的
+	 */
+	void DispatchExpedition(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return; }
+		TSet<FName> Teams;
+		TSet<int32> Targeted;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (J.Value.Kind == EPersonJobKind::Expedition && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); Targeted.Add(J.Value.TargetTile); }
+		}
+		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("同时出征队数"))) { return; }
+
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		auto NearestCityDist = [&](int32 Tile)
+		{
+			int32 Best = MAX_int32;
+			for (FCityHandle C : Cities) { if (const FCity* City = World.GetCities().Find(C)) { Best = FMath::Min(Best, World.GetGrid().GetDistance(City->CenterTile, Tile)); } }
+			return Best;
+		};
+		struct FTarget { FPersonHandle Monster; int32 Tile; int32 Distance; FString What; };
+		TArray<FTarget> Targets;
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("出征最远距离"));
+		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母
+		{
+			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
+			if (!M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
+			const int32 D = NearestCityDist(M->TileIndex);
+			if (D <= Range) { Targets.Add({ Nest.Mother, M->TileIndex, D, TEXT("清巢") }); }
+		}
+		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
+		{
+			const FPerson* G = World.GetEntities().FindPerson(Site.Guardian);
+			if (Site.Kind != ETreasureKind::Barrow || !Site.bRevealed || !G || !G->IsOnMap() || !G->IsStanding() || !IsMapOf(World, Site.Map, CivHandle)) { continue; }
+			const int32 D = NearestCityDist(G->TileIndex);
+			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, TEXT("打古冢守墓者") }); }
+		}
+		const int32 Edge = (int32)XWAIRules::GetThreshold(TEXT("城边怪范围"));
+		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪
+		{
+			const FPerson* M = World.GetEntities().FindPerson(T.Key);
+			if (!M || !M->IsMonster()) { continue; }
+			const int32 D = NearestCityDist(T.Value);
+			if (D <= Edge && !Targets.ContainsByPredicate([&T](const FTarget& X) { return X.Monster == T.Key; })) { Targets.Add({ T.Key, T.Value, D, TEXT("迎击城边的怪") }); }
+		}
+		Algo::StableSortBy(Targets, [](const FTarget& T) { return T.Distance; });
+
+		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		for (const FTarget& T : Targets)
+		{
+			if (Targeted.Contains(T.Tile)) { continue; }
+			const int32 Tier = ThreatTier(World, T.Monster);
+			const int32 Need = SquadNeed(Tier);
+			// 从离目标最近、名额够全队的城派
+			const FCity* From = nullptr;
+			FCityHandle FromHandle;
+			int32 FromDist = MAX_int32;
+			for (FCityHandle C : Cities)
+			{
+				const FCity* City = World.GetCities().Find(C);
+				const int32 D = City ? World.GetGrid().GetDistance(City->CenterTile, T.Tile) : MAX_int32;
+				if (!City || D >= FromDist || QuotaRoom(World, C, *City) < Need) { continue; }
+				From = City;
+				FromHandle = C;
+				FromDist = D;
+			}
+			if (!From) { continue; }
+			// 挑人：四维总和高的先；三档先挑一个初阶以上的
+			TArray<FPersonHandle> Pool;
+			for (FPersonHandle H : From->Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsStanding() || P->bOnStrike || H == From->Governor || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
+				Pool.Add(H);
+			}
+			auto Power = [&World](FPersonHandle H)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				float Sum = 0.0f;
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Sum += P->GetEffectiveAttribute((EAttribute)A); }
+				return Sum;
+			};
+			Algo::StableSortBy(Pool, [&Power](FPersonHandle H) { return -Power(H); });
+			TArray<FPersonHandle> Squad;
+			if (Tier >= 3)
+			{
+				const int32 I = Pool.IndexOfByPredicate([&World](FPersonHandle H) { return World.GetEntities().FindPerson(H)->Rank != ESequenceRank::Mortal; });
+				if (I == INDEX_NONE) { continue; }
+				Squad.Add(Pool[I]);
+				Pool.RemoveAt(I);
+			}
+			for (FPersonHandle H : Pool) { if (Squad.Num() < Need) { Squad.Add(H); } }
+			if (Squad.Num() < Need) { continue; }
+			// 全队要都出得了城：城周围能站、从那里走得到目标附近的格要够人数（一格只站一人），不够就别派，免得派一半当回合收队、下回合又派
+			{
+				const FPersonObservation LeaveObs = XWObserve::ObservePerson(World, Squad[0]);
+				const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+				int32 Exits = 0;
+				for (const FXWCommand& C : LeaveObs.Actions)
+				{
+					if (C.Verb != ECommandVerb::LeaveCity || !World.GetGrid().IsValidIndex(C.Tile)) { continue; }
+					if (World.GetGrid().GetDistance(C.Tile, T.Tile) <= 1 || PathExists(World, *Knowledge, Walk, C.Tile, T.Tile)) { ++Exits; }
+				}
+				if (Exits < Need) { continue; }
+			}
+
+			FPersonJob Job;
+			Job.Kind = EPersonJobKind::Expedition;
+			Job.Home = FromHandle;
+			Job.TargetTile = T.Tile;
+			Job.Id = FName(*FString::Printf(TEXT("出征_%d_%d"), World.GetCurrentTurn(), T.Tile));
+			Job.SinceTurn = World.GetCurrentTurn();
+			const FPerson* M = World.GetEntities().FindPerson(T.Monster);
+			const FString Why = FString::Printf(TEXT("%s：「%s」（%d 档），%d 人一队"), *T.What, M ? *M->Name : TEXT("?"), Tier, Squad.Num());
+			int32 Sent = 0;
+			for (FPersonHandle H : Squad) { if (SendOut(World, Stats, H, Job, Why)) { ++Sent; } }
+			if (Sent > 0) { ++Stats.Expeditions; }
+			return;   // 一回合派一队
+		}
+	}
+
+	/**
+	 * 出征的人这回合做什么：按目标最新的位置更新；目标没了收队；活着站着的队员少于所需人数、或超过「出征最多回合」就收队。
+	 * 离目标远就朝它旁边走；到了「出征集合距离」内先停下，全队都到（或等满「工作最多等」）再出手（射程内打、否则走过去打）
+	 */
+	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		const TArray<FPersonHandle> Team = ExpeditionTeam(World, Job.Id);
+		const bool bLeader = Team.Num() > 0 && Team[0] == Handle;
+		auto Disband = [&World, &Team, Handle]() { for (FPersonHandle H : Team) { if (H != Handle) { World.PersonJobs.Remove(H); } } };
+
+		int32 TargetTile = INDEX_NONE;
+		const FPersonHandle Target = FindMonsterNear(World, Job.TargetTile, &TargetTile);
+		if (!Target.IsSet())
+		{
+			OutWhyEnd = TEXT("目标没了（打掉或走掉）");
+			if (bLeader) { ++Stats.ExpeditionDone; Disband(); }
+			return false;
+		}
+		Job.TargetTile = TargetTile;
+		for (FPersonHandle H : Team) { if (FPersonJob* J = World.PersonJobs.Find(H)) { J->TargetTile = TargetTile; } }
+
+		int32 Alive = 0;
+		bool bExtraordinary = false;
+		for (FPersonHandle H : Team)
+		{
+			const FPerson* M = World.GetEntities().FindPerson(H);
+			if (M && M->IsOnMap() && M->IsStanding()) { ++Alive; if (M->Rank != ESequenceRank::Mortal) { bExtraordinary = true; } }
+		}
+		const int32 Tier = ThreatTier(World, Target);
+		if (Alive < SquadNeed(Tier) || (Tier >= 3 && !bExtraordinary))
+		{
+			OutWhyEnd = TEXT("人不够了，收队");
+			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
+			return false;
+		}
+		if (World.GetCurrentTurn() - Job.SinceTurn > (int32)XWAIRules::GetThreshold(TEXT("出征最多回合")))
+		{
+			OutWhyEnd = TEXT("出征太久，收队");
+			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
+			return false;
+		}
+
+		const int32 Gather = (int32)XWAIRules::GetThreshold(TEXT("出征集合距离"));
+		const int32 Dist = World.GetGrid().GetDistance(P.TileIndex, TargetTile);
+		if (Dist <= Gather)
+		{
+			if (Job.Misses == 0) { Job.Misses = World.GetCurrentTurn(); }   // 到集合距离的回合
+			bool bAll = true;
+			for (FPersonHandle H : Team)
+			{
+				const FPerson* M = World.GetEntities().FindPerson(H);
+				if (M && M->IsOnMap() && M->IsStanding() && World.GetGrid().GetDistance(M->TileIndex, TargetTile) > Gather) { bAll = false; }
+			}
+			if (!bAll && World.GetCurrentTurn() - Job.Misses < (int32)XWAIRules::GetThreshold(TEXT("工作最多等"))) { return true; }   // 等人
+			bool bAttacked = false;
+			if (TryFight(World, Handle, Stats, bAttacked)) { return true; }
+		}
+		if (P.MovementLeft <= 0.0f) { return true; }
+		// 朝目标旁边走（目标格自己被占着，寻路走不进去）
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(TargetTile, Around);
+		Algo::StableSortBy(Around, [&World, &P](int32 T) { return World.GetGrid().GetDistance(P.TileIndex, T); });
+		const FPerson* Self = World.GetEntities().FindPerson(Handle);
+		if (!Self) { return true; }
+		for (int32 T : Around)
+		{
+			if (T == INDEX_NONE || T == P.TileIndex) { continue; }
+			FString Fail;
+			if (MoveToward(World, Handle, *Self, Obs, T, FString::Printf(TEXT("出征，朝目标走（离它 %d 格）"), Dist), Out, &Fail)) { return true; }
+		}
+		return true;   // 一时走不了：原地等（超时会收队）
 	}
 
 	// ---- 当专家 / 离岗（d4） ----
@@ -2563,6 +2825,7 @@ namespace
 
 		// 先派工作（出城的人这回合接着按工作行动）：救助 → 建城（每个文明）→ 建改良（每座城）→ 探查藏宝点 → 传教 → 闯神迹；再排城里的专家
 		DispatchRescuers(World, CivHandle, Stats);   // 救倒下的本国人（f2；人命要紧，最先派）
+		DispatchExpedition(World, CivHandle, Stats);   // 出征（f4）
 		DispatchSettler(World, CivHandle, Stats);
 		DispatchJobs(World, CivHandle, Stats);
 		DispatchExplorers(World, CivHandle, Stats);   // 探查藏宝点（d5）
@@ -2620,6 +2883,8 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战：轮到时出手 %d、空过 %d、撤 %d｜外派遇敌人够没撤 %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
+		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」出征：派出 %d 队，目标没了 %d 次，收队 %d 次"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0));
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;
@@ -2644,6 +2909,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Preach:    return TEXT("传教");
 	case EPersonJobKind::Trial:     return TEXT("闯神迹");
 	case EPersonJobKind::Rescue:    return TEXT("救助");
+	case EPersonJobKind::Expedition: return TEXT("出征");
 	default:                        return TEXT("?");
 	}
 }

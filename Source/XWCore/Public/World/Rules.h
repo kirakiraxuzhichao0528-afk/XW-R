@@ -29,6 +29,7 @@ enum class EPersonJobKind : uint8
 	Preach,        // 传教
 	Trial,         // 闯神迹
 	Rescue,        // 救助倒下的本国人（f2；目标 = 倒下的人那一格）
+	Expedition,    // 出征（f4；Id = 这一队的名字，目标 = 那只怪现在站的格，每回合更新；Misses = 走到集合距离内的回合）
 
 	Num
 };
@@ -82,6 +83,10 @@ struct FRuleStats
 	int32 BattlePasses = 0;
 	int32 BattleRetreats = 0;
 	int32 StoodGround = 0;
+	/** 出征（f4）：派出几队、目标没了几次（打掉或走掉）、收队几次（人不够 / 超时） */
+	int32 Expeditions = 0;
+	int32 ExpeditionDone = 0;
+	int32 ExpeditionAborts = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
