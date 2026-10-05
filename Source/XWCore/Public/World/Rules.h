@@ -95,10 +95,24 @@ struct FRuleStats
 	TArray<int32> ByVerb;
 };
 
+/**
+ * 这回合大模型已经管了的身份（AI 第 g2 步）：规则兜底跳过它们，只补其余的。
+ * 王按文明、城主按城、普通人按人（只跳过「地图上的人这回合做什么」，派工作、城里的人那几样照旧）
+ */
+struct FRuleSkip
+{
+	TSet<FCivilizationHandle> Kings;
+	TSet<FCityHandle> Governors;
+	TSet<FPersonHandle> People;
+};
+
 namespace XWRules
 {
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
+
+	/** 同上，但跳过大模型已经管了的身份（名单空 = 和上面一样） */
+	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
 	/** 王的决定：拿局面，给出要下的指令 */
 	XWCORE_API void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders);

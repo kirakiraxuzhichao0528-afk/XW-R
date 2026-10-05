@@ -87,6 +87,10 @@ namespace XWLLM
 	 */
 	void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone);
 
+	/** 大模型开没开（AI 第 g2 步）：默认关，不进存档，每次开游戏都是关的；`XW.LLM.On 1/0` 切换。长跑和场景永远只走规则 */
+	bool IsEnabled();
+	void SetEnabled(bool bEnabled);
+
 	/** 正在路上的请求数 */
 	int32 NumInFlight();
 

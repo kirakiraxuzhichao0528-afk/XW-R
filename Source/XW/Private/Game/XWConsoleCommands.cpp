@@ -10,6 +10,7 @@
 #include "World/EquipmentTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
+#include "LLM/XWModelTurn.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
 #include "Misc/DateTime.h"
@@ -116,6 +117,10 @@ void GenerateCharacters(const TArray<FString>& Args)
 // ⭐⭐ XW.Sim.Run —— 无头跑一局真开局
 // ---------------------------------------------------------------------------
 
+/** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，经大模型调度（g2 里谁都不管）再补跑规则；读数应和不开时完全一样 */
+TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
+	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
+
 void RunSimulation(const TArray<FString>& Args)
 {
 	const int32 Turns  = FMath::Clamp(ArgInt(Args, 0, 60), 1, 2000);
@@ -154,11 +159,21 @@ void RunSimulation(const TArray<FString>& Args)
 	World.StartGame();
 
 	// --- ⭐ 跑回合 ---
+	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑永远不真的问大模型
+	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
+	World.bHoldRuleAI = bHoldRules;
+	FXWModelTurn ModelTurn;
+	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 规则先停再补（g2）")); }
 	int32 TotalBorn = 0;
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
 		World.AdvanceTurn();
+		if (World.bRuleAIPending)
+		{
+			ModelTurn.Begin(World, [&World](const FRuleSkip& Skip) { World.RunHeldRules(Skip); });
+			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有当场结束，规则没补跑"), World.GetCurrentTurn()); }
+		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 	}
 

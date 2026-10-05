@@ -77,11 +77,16 @@ namespace
 
 namespace
 {
-	void RunPeople(FXWWorld& World, FCivilizationHandle Civ);
+	void RunPeople(FXWWorld& World, FCivilizationHandle Civ, const FRuleSkip& Skip);
 	void RunBattles(FXWWorld& World);
 }
 
 void RunTurn(FXWWorld& World)
+{
+	RunTurn(World, FRuleSkip());
+}
+
+void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 {
 	if (!World.AIParams.bRuleAI) { return; }
 
@@ -95,7 +100,7 @@ void RunTurn(FXWWorld& World)
 		double Start = FPlatformTime::Seconds();
 		const FCivObservation CivObs = XWObserve::ObserveCivilization(World, Civ);
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
-		if (CivObs.Issuer.IsSet())
+		if (CivObs.Issuer.IsSet() && !Skip.Kings.Contains(Civ))   // 大模型管了的王不再替他下（g2）
 		{
 			TArray<FXWCommand> Orders;
 			DecideKing(World, CivObs, Orders);
@@ -107,6 +112,7 @@ void RunTurn(FXWWorld& World)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
+			if (Skip.Governors.Contains(City)) { continue; }   // 大模型管了的城主（g2）
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
@@ -118,7 +124,7 @@ void RunTurn(FXWWorld& World)
 
 		// 普通人最后：看得到王和城主这回合下的令（AI 第 d 步）
 		const double PeopleStart = FPlatformTime::Seconds();
-		RunPeople(World, Civ);
+		RunPeople(World, Civ, Skip);
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - PeopleStart;
 	}
 
@@ -2862,7 +2868,7 @@ namespace
 		}
 	}
 
-	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle)
+	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& Skip)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
@@ -2896,6 +2902,7 @@ namespace
 			// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }

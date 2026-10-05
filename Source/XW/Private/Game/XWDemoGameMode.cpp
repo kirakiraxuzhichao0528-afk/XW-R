@@ -17,6 +17,7 @@
 #include "Game/XWGameUserSettings.h"
 #include "Game/XWSaveFile.h"
 #include "Game/XWSessionSubsystem.h"
+#include "LLM/XWLLMClient.h"
 #include "Look/XWLookSubsystem.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/WorldMapBuilder.h"
@@ -325,15 +326,50 @@ void AXWDemoGameMode::FocusCameraOnMap()
 	}
 }
 
+bool AXWDemoGameMode::IsModelThinking() const
+{
+	return ModelTurn.IsRunning() || (World.IsValid() && World->bRuleAIPending);
+}
+
 void AXWDemoGameMode::StepTurn()
 {
 	if (!World.IsValid())
 	{
 		return;
 	}
+	if (IsModelThinking())
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，第 %d 回合还没结束"), World->GetCurrentTurn());
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->ShowToast(NSLOCTEXT("XWDemo", "ModelThinking", "大模型思考中…"));
+		}
+		return;
+	}
 
 	const double T0 = FPlatformTime::Seconds();
+	// 开着大模型：回合开始先停在规则之前（g2）；关着照旧一口气跑完
+	World->bHoldRuleAI = XWLLM::IsEnabled();
 	World->AdvanceTurn();
+	if (!World->bRuleAIPending)
+	{
+		FinishTurn(T0);
+		return;
+	}
+	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
+	const FXWWorld* WorldAtStart = World.Get();
+	ModelTurn.Begin(*World, [WeakThis, WorldAtStart, T0](const FRuleSkip& Skip)
+	{
+		AXWDemoGameMode* Mode = WeakThis.Get();
+		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
+		Mode->World->RunHeldRules(Skip);
+		Mode->FinishTurn(T0);
+	});
+}
+
+void AXWDemoGameMode::FinishTurn(double StartSeconds)
+{
+	const double T0 = StartSeconds;
 	FlushCommandLog();
 	const double T1 = FPlatformTime::Seconds();
 
@@ -396,6 +432,11 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 {
 	if (!World.IsValid() || bInSetup)
 	{
+		return false;
+	}
+	if (IsModelThinking())   // 这回合的规则还没补跑：存下来读档后就少了这一步（g2 用户定甲）
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，不能存档"));
 		return false;
 	}
 	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog);

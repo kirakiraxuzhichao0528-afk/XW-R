@@ -279,6 +279,15 @@ void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TShar
 	Pump();
 }
 
+namespace
+{
+	bool& Enabled() { static bool b = false; return b; }
+}
+
+bool IsEnabled() { return Enabled(); }
+
+void SetEnabled(bool bEnabled) { Enabled() = bEnabled; }
+
 int32 NumInFlight() { return InFlight(); }
 
 int32 NumQueued() { return Queue().Num(); }

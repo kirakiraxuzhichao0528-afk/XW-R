@@ -1541,12 +1541,26 @@ void FXWWorld::StartGame()
 	TurnManager.StartGame();
 }
 
+void FXWWorld::RunHeldRules(const FRuleSkip& Skip)
+{
+	if (!bRuleAIPending) { return; }
+	bRuleAIPending = false;
+	XWRules::RunTurn(*this, Skip);
+}
+
 void FXWWorld::AdvanceTurn()
 {
 	if (!TurnManager.IsGameStarted())
 	{
 		StartGame();
 		return;
+	}
+
+	// 上回合停下的规则兜底还没补跑就推进：先补上（谁都不跳过），免得这回合少了规则那一步（g2 兜底，正常流程不会走到）
+	if (bRuleAIPending)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW] 第 %d 回合的规则兜底还没补跑就推进了回合：先补跑"), TurnManager.GetCurrentTurn());
+		RunHeldRules(FRuleSkip());
 	}
 
 	// M1 还没有玩家操作要提交，直接放行
@@ -2489,8 +2503,10 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	// 不经过移动接口的变化，靠这一次收拢。
 	RefreshAllKnowledge();
 
-	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前
-	XWRules::RunTurn(*this);
+	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。
+	// 开着大模型时先停在这里，等大模型下完令由表现层调 `RunHeldRules` 补跑（g2）
+	if (bHoldRuleAI) { bRuleAIPending = true; }
+	else { XWRules::RunTurn(*this); }
 }
 
 // ---------------------------------------------------------------------------

@@ -977,6 +977,15 @@ public:
 	/** 观察层的范围参数（AI 第 b 步） */
 	FAIParams AIParams;
 
+	/**
+	 * 回合开始先停在规则兜底之前（AI 第 g2 步，开着大模型时由表现层打开；不进存档）。
+	 * 打开时回合开始的末尾不跑规则，只记 `bRuleAIPending`；等大模型下完令，调 `RunHeldRules` 补跑
+	 */
+	bool bHoldRuleAI = false;
+
+	/** 这回合的规则兜底还没跑（`bHoldRuleAI` 时回合开始记上，`RunHeldRules` 清掉；不进存档，有它时不让存档） */
+	bool bRuleAIPending = false;
+
 	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
 	float ComputeMaxMovement(const FPerson& Person) const;
 
@@ -1247,6 +1256,9 @@ public:
 
 	/** 推进到下一回合（会走完所有阶段） */
 	void AdvanceTurn();
+
+	/** 补跑这回合停下的规则兜底，跳过大模型已经管了的身份（AI 第 g2 步）。没停着就什么都不做 */
+	void RunHeldRules(const FRuleSkip& Skip);
 
 	int32 GetCurrentTurn() const { return TurnManager.GetCurrentTurn(); }
 

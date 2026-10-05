@@ -388,6 +388,11 @@ void AXWDemoPlayerController::EnterGame()
 		.OnSaveGame_Lambda([WeakThis](const FString& ExistingPath, const FString& Name)
 		{
 			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			if (Mode && Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
+			{
+				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
+				return false;
+			}
 			const bool bOk = Mode && Mode->SaveManual(ExistingPath, Name);
 			if (bOk)
 			{
@@ -489,6 +494,11 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	{
 		if (AXWDemoGameMode* Mode = GetDemoMode())
 		{
+			if (Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
+			{
+				ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
+				return;
+			}
 			const bool bOk = Mode->SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
 			ShowToast(bOk ? NSLOCTEXT("XWDemo", "QuickSaved", "已快速存档（F9 读取）")
 				: NSLOCTEXT("XWDemo", "QuickSaveFailed", "快速存档失败"), !bOk);

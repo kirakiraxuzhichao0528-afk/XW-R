@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "Game/XWNoticeLog.h"
 #include "Game/XWSessionSubsystem.h"
+#include "LLM/XWModelTurn.h"
 #include "MapGen/MapGenContext.h"
 #include "World/XWWorld.h"
 #include "XWDemoGameMode.generated.h"
@@ -62,8 +63,14 @@ public:
 	/** 开局设置结束：用第一页生成好的地图真开局 */
 	void StartFromSetup(TSharedPtr<FMapGenContext> Context);
 
-	/** 走一回合并刷新画面。世界没建好时什么都不做 */
+	/**
+	 * 走一回合并刷新画面。世界没建好时什么都不做。
+	 * 开着大模型时（AI 第 g2 步）：回合开始停在规则之前，等大模型下完令再补跑规则、刷新画面；等的时候再调这里不理会，只提示「思考中」
+	 */
 	void StepTurn();
+
+	/** 大模型这回合还没下完（规则还没补跑）：这时不让存档、不推进回合 */
+	bool IsModelThinking() const;
 
 	int32 GetCurrentTurn() const;
 
@@ -162,7 +169,13 @@ private:
 	void BeginCommandLogFile(int32 Seed);
 	void FlushCommandLog();
 
+	/** 一回合的收尾：规则都跑完以后写指令日志、刷新画面、记耗时、自动存档 */
+	void FinishTurn(double StartSeconds);
+
 	TUniquePtr<FXWWorld> World;
+
+	/** 这一回合的大模型调度（g2） */
+	FXWModelTurn ModelTurn;
 
 	/** 这一局的指令日志文件：`Saved/XW/CommandLogs/<开局时间>_<种子>.jsonl` */
 	FString CommandLogPath;
