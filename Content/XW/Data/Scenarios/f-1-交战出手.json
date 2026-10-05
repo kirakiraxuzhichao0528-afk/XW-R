@@ -1,5 +1,5 @@
 {
- "Name": "f-1 交战出手（f1）：打开规则兜底。① 甲兵挨着一只腐鬃狼（一档）：回合开始狼先咬他、开打，轮到甲兵时规则让他还手。② 甲乙交战（场景默认），甲A（两格外）、甲B（挨着）站在乙甲（凡人 = 一档）旁边：本国人够 2 个，不撤——甲B 直接打、甲A 走过去打（甲先于乙动）。③ 甲独一个人在乙独两格外：人不够，不打",
+ "Name": "f-1 交战出手（f1）：打开规则兜底。① 甲兵挨着一只腐鬃狼（一档）：回合开始狼先咬他、开打，轮到甲兵时规则让他还手。② 甲乙交战（场景默认），甲A（两格外）、甲B（挨着）站在乙甲（凡人 = 一档）旁边：本国人够 2 个，不撤——甲B 直接打、甲A 走过去打（甲先于乙动）。③ 甲独一个人在乙独两格外：人不够，不打。④ 乙C、乙D 两个凡人挨着（同一群，要 2 + 2 = 4 人），甲C、甲D 两人在旁边：按单个算够、按一群算不够，不打（f4 补，敌群配人）",
  "Civs": 2,
  "RuleAI": true,
  "Cities": [
@@ -15,18 +15,26 @@
   {"Id": "甲A", "Civ": 0, "Tile": [22, 10], "Divinity": 100},
   {"Id": "甲B", "Civ": 0, "Tile": [21, 10], "Divinity": 100},
   {"Id": "甲独", "Civ": 0, "Tile": [32, 16], "Divinity": 100},
-  {"Id": "乙独", "Civ": 1, "Tile": [30, 16], "Divinity": 100}
+  {"Id": "乙独", "Civ": 1, "Tile": [30, 16], "Divinity": 100},
+  {"Id": "乙C", "Civ": 1, "Tile": [20, 20], "Divinity": 100},
+  {"Id": "乙D", "Civ": 1, "Tile": [19, 20], "Divinity": 100},
+  {"Id": "甲C", "Civ": 0, "Tile": [22, 20], "Divinity": 100},
+  {"Id": "甲D", "Civ": 0, "Tile": [21, 20], "Divinity": 100}
  ],
  "Steps": [
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Check": "Obs", "Who": "甲B", "Person": "乙甲", "Seen": true},
   {"Check": "Obs", "Who": "甲B", "Action": "攻击"},
+  {"Check": "Obs", "Who": "甲C", "Person": "乙C", "Seen": true},
+  {"Check": "Obs", "Who": "甲D", "Person": "乙D", "Seen": true},
   {"Do": "EndTurn"},
   {"Check": "LogHas", "Who": "甲兵", "Verb": "攻击", "Source": "规则", "Ok": true},
   {"Check": "LogHas", "Who": "甲A", "Verb": "攻击", "Source": "规则", "Ok": true},
   {"Check": "LogHas", "Who": "甲B", "Verb": "攻击", "Source": "规则", "Ok": true},
   {"Check": "LogHas", "Who": "甲独", "Verb": "攻击", "Has": false},
+  {"Check": "LogHas", "Who": "甲C", "Verb": "攻击", "Has": false},
+  {"Check": "LogHas", "Who": "甲D", "Verb": "攻击", "Has": false},
   {"Check": "Conservation"}
  ]
 }

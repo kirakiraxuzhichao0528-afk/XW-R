@@ -1874,11 +1874,34 @@ namespace
 		return P->Rank == ESequenceRank::Mortal ? 1 : 3;
 	}
 
-	/** 这个敌人附近 2 格内本国站着的人（含自己）够不够打它：一档 / 二档 / 三档按「出征人数」，三档另要至少 1 个初阶以上 */
+	/** 打这一档要几个人（「出征人数」） */
+	int32 SquadNeed(int32 Tier) { return (int32)XWAIRules::GetThreshold(Tier == 1 ? TEXT("出征人数一档") : Tier == 2 ? TEXT("出征人数二档") : TEXT("出征人数三档")); }
+
+	/**
+	 * 打这一群要几个人：这个敌人，加上 Tile 周围「敌群范围」格内这个文明看得见的别的站着的敌对者（怪物、失控者、交战国的人），
+	 * 每个按自己的档取「出征人数」再加总（用户 2026-10-05 定甲）；群里有三档就另要至少 1 个初阶以上
+	 */
+	int32 GroupNeed(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 Tile, bool& bOutNeedExtraordinary)
+	{
+		const int32 Radius = (int32)XWAIRules::GetThreshold(TEXT("敌群范围"));
+		int32 Tier = ThreatTier(World, Enemy);
+		int32 Need = SquadNeed(Tier);
+		bOutNeedExtraordinary = Tier >= 3;
+		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, Civ))
+		{
+			if (T.Key == Enemy || World.GetGrid().GetDistance(T.Value, Tile) > Radius) { continue; }
+			Tier = ThreatTier(World, T.Key);
+			Need += SquadNeed(Tier);
+			if (Tier >= 3) { bOutNeedExtraordinary = true; }
+		}
+		return Need;
+	}
+
+	/** 这个敌人附近 2 格内本国站着的人（含自己）够不够打它所在的那一群（`GroupNeed`） */
 	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile)
 	{
-		const int32 Tier = ThreatTier(World, Enemy);
-		const int32 Need = (int32)XWAIRules::GetThreshold(Tier == 1 ? TEXT("出征人数一档") : Tier == 2 ? TEXT("出征人数二档") : TEXT("出征人数三档"));
+		bool bNeedExtraordinary = false;
+		const int32 Need = GroupNeed(World, Civ, Enemy, EnemyTile, bNeedExtraordinary);
 		int32 Have = 0;
 		bool bExtraordinary = false;
 		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
@@ -1888,7 +1911,7 @@ namespace
 			++Have;
 			if (O.Rank != ESequenceRank::Mortal) { bExtraordinary = true; }
 		});
-		return Have >= Need && (Tier < 3 || bExtraordinary);
+		return Have >= Need && (!bNeedExtraordinary || bExtraordinary);
 	}
 
 	/** 打谁：目标格上站着的敌人里剩余血知道的、少的先（怪物和不认识的人看不到血，按距离），同分近的先、再按格号 */
@@ -2236,9 +2259,6 @@ namespace
 
 	// ---- 出征（f4） ----
 
-	/** 打这一档要几个人、要不要初阶以上（同 f1「出征人数」） */
-	int32 SquadNeed(int32 Tier) { return (int32)XWAIRules::GetThreshold(Tier == 1 ? TEXT("出征人数一档") : Tier == 2 ? TEXT("出征人数二档") : TEXT("出征人数三档")); }
-
 	/** 这座城按名额还能派几个（同 `DispatchRoom`，但不看城边有没有敌人——迎击城边的怪正是那种时候） */
 	int32 QuotaRoom(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
 	{
@@ -2276,7 +2296,8 @@ namespace
 	/**
 	 * 派一队出征（f4）：本文明在外的队没到「同时出征队数」。目标（这个文明见过的）：巢穴格见过的巢母、本文明揭晓过的古冢里还活着的守墓者、
 	 * 本国城中心「城边怪范围」格内看得见的怪物；按离最近本国城的距离从近到远（巢母、守墓者要在「出征最远距离」内）。
-	 * 人数按目标的档（出征人数），三档要至少 1 个初阶以上；从一座按名额（不看城边敌人）够派的城出，挑有效四维总和最高的
+	 * 人数按目标所在的那一群（`GroupNeed`，同 f1），群里有三档要至少 1 个初阶以上；别的队目标「敌群范围」内的算同一群，不另派；
+	 * 从一座按名额（不看城边敌人）够派的城出，挑有效四维总和最高的
 	 */
 	void DispatchExpedition(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -2329,11 +2350,12 @@ namespace
 		Algo::StableSortBy(Targets, [](const FTarget& T) { return T.Distance; });
 
 		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const int32 GroupRadius = (int32)XWAIRules::GetThreshold(TEXT("敌群范围"));
 		for (const FTarget& T : Targets)
 		{
-			if (Targeted.Contains(T.Tile)) { continue; }
-			const int32 Tier = ThreatTier(World, T.Monster);
-			const int32 Need = SquadNeed(Tier);
+			if (Targeted.Array().ContainsByPredicate([&World, &T, GroupRadius](int32 X) { return World.GetGrid().GetDistance(X, T.Tile) <= GroupRadius; })) { continue; }   // 同一群已经有队在打
+			bool bNeedExtraordinary = false;
+			const int32 Need = GroupNeed(World, CivHandle, T.Monster, T.Tile, bNeedExtraordinary);
 			// 从离目标最近、名额够全队的城派
 			const FCity* From = nullptr;
 			FCityHandle FromHandle;
@@ -2365,7 +2387,7 @@ namespace
 			};
 			Algo::StableSortBy(Pool, [&Power](FPersonHandle H) { return -Power(H); });
 			TArray<FPersonHandle> Squad;
-			if (Tier >= 3)
+			if (bNeedExtraordinary)
 			{
 				const int32 I = Pool.IndexOfByPredicate([&World](FPersonHandle H) { return World.GetEntities().FindPerson(H)->Rank != ESequenceRank::Mortal; });
 				if (I == INDEX_NONE) { continue; }
@@ -2394,7 +2416,7 @@ namespace
 			Job.Id = FName(*FString::Printf(TEXT("出征_%d_%d"), World.GetCurrentTurn(), T.Tile));
 			Job.SinceTurn = World.GetCurrentTurn();
 			const FPerson* M = World.GetEntities().FindPerson(T.Monster);
-			const FString Why = FString::Printf(TEXT("%s：「%s」（%d 档），%d 人一队"), *T.What, M ? *M->Name : TEXT("?"), Tier, Squad.Num());
+			const FString Why = FString::Printf(TEXT("%s：「%s」那一群要 %d 人，%d 人一队"), *T.What, M ? *M->Name : TEXT("?"), Need, Squad.Num());
 			int32 Sent = 0;
 			for (FPersonHandle H : Squad) { if (SendOut(World, Stats, H, Job, Why)) { ++Sent; } }
 			if (Sent > 0) { ++Stats.Expeditions; }
@@ -2430,8 +2452,8 @@ namespace
 			const FPerson* M = World.GetEntities().FindPerson(H);
 			if (M && M->IsOnMap() && M->IsStanding()) { ++Alive; if (M->Rank != ESequenceRank::Mortal) { bExtraordinary = true; } }
 		}
-		const int32 Tier = ThreatTier(World, Target);
-		if (Alive < SquadNeed(Tier) || (Tier >= 3 && !bExtraordinary))
+		bool bNeedExtraordinary = false;   // 每回合按目标最新的位置重算那一群要几个人（用户 2026-10-05 定甲）
+		if (Alive < GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) || (bNeedExtraordinary && !bExtraordinary))
 		{
 			OutWhyEnd = TEXT("人不够了，收队");
 			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
