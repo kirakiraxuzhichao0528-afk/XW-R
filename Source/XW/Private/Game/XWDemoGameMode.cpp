@@ -226,6 +226,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	ModelTurn.Cancel();   // 换世界：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
 	World = MakeUnique<FXWWorld>();
+	ChronicleNotified = 0;
 
 	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
 	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
@@ -400,6 +401,7 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 	const double T1 = FPlatformTime::Seconds();
 
 	RefreshView();
+	NotifyChronicle();
 
 	const double T2 = FPlatformTime::Seconds();
 	LastTurnMs = (T2 - T0) * 1000.0;
@@ -408,6 +410,23 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
 
 	TryAutosave();
+}
+
+void AXWDemoGameMode::NotifyChronicle()
+{
+	if (!World.IsValid()) { return; }
+	const TArray<FChronicleEntry>& Entries = World->GetChronicle().GetEntries();
+	const int32 From = FMath::Clamp(ChronicleNotified, 0, Entries.Num());
+	ChronicleNotified = Entries.Num();
+	if (bInSetup) { return; }   // 开局准备时记的不弹
+	AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController());
+	if (!PC) { return; }
+	const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*World);   // 玩家是犹格的文明（用户 2026-10-06）
+	for (int32 I = From; I < Entries.Num(); ++I)
+	{
+		const FChronicleEntry& E = Entries[I];
+		if (XWChronicle::ShouldNotice(E) && XWChronicle::IsVisibleTo(E, Viewer)) { PC->ShowChronicleNotice(E); }
+	}
 }
 
 void AXWDemoGameMode::TryAutosave(bool bOpening)
@@ -522,6 +541,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	ModelTurn.Cancel();   // 读档：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
 	World = MoveTemp(Loaded);
+	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹（C2）
 	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
 
 	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，

@@ -2,6 +2,9 @@
 
 #include "Game/XWDemoPlayerController.h"
 
+#include "World/Chronicle.h"
+#include "World/XWWorld.h"
+
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -677,6 +680,26 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 	}
 }
 
+void AXWDemoPlayerController::ShowChronicleNotice(const FChronicleEntry& Entry)
+{
+	TArray<const FXWNoticeDef*> Defs;
+	FXWNoticeText::Get().FindByWhen(FString(TEXT("Chronicle.")) + GetChronicleKindName(Entry.Kind), Defs);
+	FXWNoticeArgs Args;
+	Args.Turn = Entry.Turn;
+	if (Defs.Num() > 0 && Defs[0])   // 单独写了这一类：照它
+	{
+		Args.Subject = Entry.SubjectName;
+		Args.Other = Entry.OtherName;
+		Args.Count = Entry.Count;
+		Args.Amount = Entry.Amount;
+		ShowNotice(Defs[0]->Id, Args);
+		return;
+	}
+	Args.Subject = GetChronicleKindName(Entry.Kind);   // 通用：标题 = 种类名、正文 = 编年史那一句
+	Args.Other = XWChronicle::Describe(Entry);
+	ShowNotice(TEXT("Notice.Chronicle"), Args);
+}
+
 void AXWDemoPlayerController::PlayNoticeScript(const FString& ScriptName)
 {
 	const TArray<FString>& Ids = FXWNoticeText::Get().GetScript(ScriptName);
@@ -788,8 +811,25 @@ void AXWDemoPlayerController::ToggleNoticeLog()
 
 	// ⭐ 每次现建 —— ⚠️ 日志会变（又弹了新的、读了别的档），
 	//    ⭐⭐ 现建就不会出现「打开时还是上次那份」。
+	// 编年史页（C2）：按犹格文明（玩家）的视角，局里没有犹格文明时全部
+	TArray<FChronicleEntry> Chronicle;
+	if (const FXWWorld* Sim = Mode->GetSimWorld())
+	{
+		const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*Sim);
+		for (const FChronicleEntry& E : Sim->GetChronicle().GetEntries())
+		{
+			if (XWChronicle::IsVisibleTo(E, Viewer)) { Chronicle.Add(E); }
+		}
+	}
+
 	NoticeLogRoot = SNew(SXWNoticeLog)
 		.Records(Mode->GetNoticeLog())
+		.Chronicle(MoveTemp(Chronicle))
+		.InitialTab(NoticeLogTab)
+		.OnTabChanged_Lambda([WeakThis](int32 Tab)
+		{
+			if (WeakThis.IsValid()) { WeakThis->NoticeLogTab = Tab; }
+		})
 		.OnClose_Lambda([WeakThis]()
 		{
 			if (WeakThis.IsValid())

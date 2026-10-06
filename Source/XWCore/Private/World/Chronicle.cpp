@@ -234,6 +234,30 @@ int32 GetImportance(const FChronicleEntry& Entry)
 	return Info.Importance;
 }
 
+FCivilizationHandle FindPlayerCiv(const FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle H : Civs)   // 注册表序：确定
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(H);
+		const FGod* God = Civ ? World.GetGods().Find(Civ->PrimaryGod) : nullptr;
+		if (God && God->bIsPlayerGod) { return H; }
+	}
+	return FCivilizationHandle();
+}
+
+bool IsVisibleTo(const FChronicleEntry& Entry, FCivilizationHandle Viewer)
+{
+	if (!Viewer.IsSet() || GetKindInfo(Entry.Kind).bWorldWide) { return true; }
+	return Entry.Civ == Viewer || Entry.OtherCiv == Viewer;
+}
+
+bool ShouldNotice(const FChronicleEntry& Entry)
+{
+	return GetKindInfo(Entry.Kind).bNotice || (Entry.Kind == EChronicleKind::Promoted && GetImportance(Entry) >= 3);
+}
+
 void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);

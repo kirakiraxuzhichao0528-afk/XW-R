@@ -41,79 +41,52 @@ void ResolveNoticeRow(const FXWNoticeRecord& Record, FText& OutTitle, FText& Out
 void SXWNoticeLog::Construct(const FArguments& InArgs)
 {
 	OnClose = InArgs._OnClose;
+	OnTabChanged = InArgs._OnTabChanged;
+	Records = InArgs._Records;
+	Chronicle = InArgs._Chronicle;
+	Tab = FMath::Clamp(InArgs._InitialTab, 0, 1);
 
-	TSharedRef<SScrollBox> List = SNew(SScrollBox);
+	List = SNew(SScrollBox);
 
-	const TArray<FXWNoticeRecord>& Records = InArgs._Records;
-
-	if (Records.Num() == 0)
+	// 页签：布告 / 编年史
+	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	const FText TabNames[2] = { LOCTEXT("TabNotice", "布告"), LOCTEXT("TabChronicle", "编年史") };
+	for (int32 T = 0; T < 2; ++T)
 	{
-		List->AddSlot()
-		.Padding(0.0f, 24.0f)
+		Tabs->AddSlot()
+		.AutoWidth()
+		.Padding(6.0f, 0.0f)
 		[
-			SNew(STextBlock)
-			.Text(LOCTEXT("Empty", "还没有布告。"))
-			.Font(FXWStyle::Font(EXWFontSize::Body))
-			.ColorAndOpacity(XWColors::PaperDim)
-			.Justification(ETextJustify::Center)
+			SNew(SXWButton)
+			.Text(TabNames[T])
+			.Kind(EXWButtonKind::Secondary)
+			.MinWidth(140.0f)
+			.bSelected_Lambda([this, T]() { return Tab == T; })
+			.OnClicked_Lambda([this, T]() { SetTab(T); })
 		];
 	}
 
-	// ⭐ 倒序：最新的在上
-	for (int32 Index = Records.Num() - 1; Index >= 0; --Index)
+	// 编年史页的分组筛选（布告页时收起）
+	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox)
+		.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; });
+	static const TCHAR* const Groups[] = { TEXT(""), TEXT("文明"), TEXT("人物"), TEXT("世界"), TEXT("神") };
+	for (const TCHAR* G : Groups)
 	{
-		const FXWNoticeRecord& Record = Records[Index];
-
-		FText Title;
-		FText Body;
-		ResolveNoticeRow(Record, Title, Body);
-
-		List->AddSlot()
-		.Padding(0.0f, 0.0f, 12.0f, 18.0f)
+		const FString Key(G);
+		Filters->AddSlot()
+		.AutoWidth()
+		.Padding(4.0f, 0.0f)
 		[
-			SNew(SVerticalBox)
-
-			// 第 N 回合 · 标题
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			[
-				SNew(SHorizontalBox)
-
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				.Padding(0.0f, 0.0f, 14.0f, 0.0f)
-				[
-					SNew(STextBlock)
-					.Text(FText::Format(LOCTEXT("TurnLabel", "第 {0} 回合"),
-						FText::AsNumber(Record.Turn, &FNumberFormattingOptions::DefaultNoGrouping())))
-					.Font(FXWStyle::Font(EXWFontSize::Caption))
-					.ColorAndOpacity(XWColors::PaperDim)
-				]
-
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				[
-					SNew(STextBlock)
-					.Text(Title)
-					.Font(FXWStyle::Font(EXWFontSize::Subtitle, true))
-					.ColorAndOpacity(XWColors::GoldHi)
-					.Visibility(Title.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
-				]
-			]
-
-			// 正文
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.Padding(0.0f, 4.0f, 0.0f, 0.0f)
-			[
-				SNew(STextBlock)
-				.Text(Body)
-				.Font(FXWStyle::Font(EXWFontSize::Body))
-				.ColorAndOpacity(XWColors::Paper)
-				.AutoWrapText(true)
-			]
+			SNew(SXWButton)
+			.Text(Key.IsEmpty() ? LOCTEXT("GroupAll", "全部") : FText::FromString(Key))
+			.Kind(EXWButtonKind::ListItem)
+			.FontSize(EXWFontSize::Caption)
+			.bSelected_Lambda([this, Key]() { return Group == Key; })
+			.OnClicked_Lambda([this, Key]() { Group = Key; RebuildList(); })
 		];
 	}
+
+	RebuildList();
 
 	ChildSlot
 	[
@@ -141,10 +114,15 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 					.AutoHeight()
 					.HAlign(HAlign_Center)
 					[
-						SNew(STextBlock)
-						.Text(LOCTEXT("Title", "布告"))
-						.Font(FXWStyle::Font(EXWFontSize::Title, true))
-						.ColorAndOpacity(XWColors::GoldHi)
+						Tabs
+					]
+
+					+ SVerticalBox::Slot()
+					.AutoHeight()
+					.HAlign(HAlign_Center)
+					.Padding(0.0f, 10.0f, 0.0f, 0.0f)
+					[
+						Filters
 					]
 
 					+ SVerticalBox::Slot()
@@ -160,7 +138,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 						SNew(SBox)
 						.HeightOverride(480.0f)
 						[
-							List
+							List.ToSharedRef()
 						]
 					]
 
@@ -179,6 +157,114 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+}
+
+void SXWNoticeLog::SetTab(int32 NewTab)
+{
+	if (Tab == NewTab) { return; }
+	Tab = NewTab;
+	OnTabChanged.ExecuteIfBound(Tab);
+	RebuildList();
+}
+
+void SXWNoticeLog::RebuildList()
+{
+	List->ClearChildren();
+	auto AddEmpty = [this](const FText& Text)
+	{
+		List->AddSlot()
+		.Padding(0.0f, 24.0f)
+		[
+			SNew(STextBlock)
+			.Text(Text)
+			.Font(FXWStyle::Font(EXWFontSize::Body))
+			.ColorAndOpacity(XWColors::PaperDim)
+			.Justification(ETextJustify::Center)
+		];
+	};
+	auto AddRow = [this](int32 Turn, const FText& GroupTag, const FText& Title, const FText& Body, bool bMajor)
+	{
+		List->AddSlot()
+		.Padding(0.0f, 0.0f, 12.0f, 18.0f)
+		[
+			SNew(SVerticalBox)
+
+			// 第 N 回合 · 分组 · 标题
+			+ SVerticalBox::Slot()
+			.AutoHeight()
+			[
+				SNew(SHorizontalBox)
+
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.Padding(0.0f, 0.0f, 14.0f, 0.0f)
+				[
+					SNew(STextBlock)
+					.Text(FText::Format(LOCTEXT("TurnLabel", "第 {0} 回合"),
+						FText::AsNumber(Turn, &FNumberFormattingOptions::DefaultNoGrouping())))
+					.Font(FXWStyle::Font(EXWFontSize::Caption))
+					.ColorAndOpacity(XWColors::PaperDim)
+				]
+
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.Padding(0.0f, 0.0f, 14.0f, 0.0f)
+				[
+					SNew(STextBlock)
+					.Text(GroupTag)
+					.Font(FXWStyle::Font(EXWFontSize::Caption))
+					.ColorAndOpacity(XWColors::GoldDim)
+					.Visibility(GroupTag.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
+				]
+
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				[
+					SNew(STextBlock)
+					.Text(Title)
+					.Font(FXWStyle::Font(EXWFontSize::Subtitle, true))
+					.ColorAndOpacity(XWColors::GoldHi)
+					.Visibility(Title.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
+				]
+			]
+
+			// 正文
+			+ SVerticalBox::Slot()
+			.AutoHeight()
+			.Padding(0.0f, 4.0f, 0.0f, 0.0f)
+			[
+				SNew(STextBlock)
+				.Text(Body)
+				.Font(FXWStyle::Font(EXWFontSize::Body, bMajor))
+				.ColorAndOpacity(bMajor ? XWColors::CinnabarHi : XWColors::Paper)
+				.AutoWrapText(true)
+			]
+		];
+	};
+
+	if (Tab == 0)
+	{
+		if (Records.Num() == 0) { AddEmpty(LOCTEXT("Empty", "还没有布告。")); return; }
+		for (int32 Index = Records.Num() - 1; Index >= 0; --Index)   // ⭐ 倒序：最新的在上
+		{
+			FText Title;
+			FText Body;
+			ResolveNoticeRow(Records[Index], Title, Body);
+			AddRow(Records[Index].Turn, FText::GetEmpty(), Title, Body, false);
+		}
+		return;
+	}
+
+	int32 Shown = 0;
+	for (int32 Index = Chronicle.Num() - 1; Index >= 0; --Index)   // 最新的在上
+	{
+		const FChronicleEntry& E = Chronicle[Index];
+		const XWChronicle::FKindInfo& Info = XWChronicle::GetKindInfo(E.Kind);
+		if (!Group.IsEmpty() && Info.Group != Group) { continue; }
+		AddRow(E.Turn, FText::FromString(Info.Group), FText::GetEmpty(), FText::FromString(XWChronicle::Describe(E)), XWChronicle::GetImportance(E) >= 3);
+		++Shown;
+	}
+	if (Shown == 0) { AddEmpty(LOCTEXT("EmptyChronicle", "还没有这类大事。")); }
 }
 
 FReply SXWNoticeLog::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)

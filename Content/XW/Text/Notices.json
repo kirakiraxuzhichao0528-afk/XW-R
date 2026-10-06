@@ -5,7 +5,7 @@
     "一条布告的字段：",
     "  Id     唯一键，例如 Notice.Opening.Barrier。写错了不会弹，加载时会报「引用了不存在的 Id」",
     "  When   触发点。Manual = 只能手动弹（默认）· Startup = 开局 · TurnBegin = 每回合开始（还没接）",
-    "         · Chronicle.<类别> = 某类大事发生时（还没接，类别名见 EChronicleKind）",
+    "         · Chronicle.<类别> = 某类编年史大事要弹时用这一条（类别 = 种类中文名，如 Chronicle.文明覆灭；占位符填那条记录的参数）。没写的类别用通用的 Notice.Chronicle（标题 = 种类名、正文 = Content/XW/Text/Chronicle.json 那一句）。哪些要弹看 Content/XW/Data/ChronicleKinds.csv",
     "  Level  轻重。Modal = 屏幕正中弹窗要点确认 · Toast = 上方一行几秒后消失 · Silent = 不弹只进日志",
     "  Once   true = 一局里只弹一次",
     "  Title  标题（Toast / Silent 不显示标题）",
@@ -33,6 +33,14 @@
       "Once": true,
       "Title": "屏障",
       "Body": "地球的上空展开了屏障，外神无法降临大地。"
+    },
+    {
+      "Id": "Notice.Chronicle",
+      "When": "Manual",
+      "Level": "Modal",
+      "Once": false,
+      "Title": "{Subject}",
+      "Body": "{Other}"
     }
   ]
 }

@@ -63,6 +63,12 @@ public:
 	/** ⚠️ Id 是文本表里的键；⭐ 查不到会在屏幕上报错（不是默默不弹） */
 	void ShowNotice(const FString& NoticeId, const FXWNoticeArgs& Args = FXWNoticeArgs());
 
+	/**
+	 * 弹一条编年史大事（编年史重构 C2）：`Notices.json` 里有 `When` = `Chronicle.<种类>` 的布告就用它（占位符填这条记录的参数），
+	 * 没有就用通用的 `Notice.Chronicle`（标题 = 种类名，正文 = 编年史文本表那一句）
+	 */
+	void ShowChronicleNotice(const struct FChronicleEntry& Entry);
+
 	/** ⭐ 按顺序播一段剧本（文本表 `Scripts` 里的一段，例如 `Opening`） */
 	void PlayNoticeScript(const FString& ScriptName);
 
@@ -150,6 +156,8 @@ private:
 	/** ⭐ 日志面板（L 键）—— ⚠️ 每次打开现建 */
 	TSharedPtr<SWidget> NoticeLogRoot;
 	bool bNoticeLogOpen = false;
+	/** 日志面板上次停在哪一页（0 布告 / 1 编年史；只在内存里，C2） */
+	int32 NoticeLogTab = 0;
 	TSharedPtr<SXWPauseMenu> PauseMenu;
 
 	bool bInSetup = false;

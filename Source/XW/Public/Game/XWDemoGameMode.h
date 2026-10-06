@@ -178,6 +178,9 @@ private:
 	/** 一回合的收尾：规则都跑完以后写指令日志、刷新画面、记耗时、自动存档 */
 	void FinishTurn(double StartSeconds);
 
+	/** 这回合新记的编年史里，犹格文明看得见、该弹的，交给 PlayerController 弹（编年史重构 C2） */
+	void NotifyChronicle();
+
 	TUniquePtr<FXWWorld> World;
 
 	/** 这一回合的大模型调度（g2；g5c 起真问） */
@@ -212,4 +215,7 @@ private:
 	TArray<FXWNoticeRecord> NoticeLog;
 	bool bCameraFocused = false;
 	double LastTurnMs = 0.0;
+
+	/** 编年史已经看过（弹过或不用弹）的条数：换世界、读档时对齐到当时的条数，免得把旧事重弹一遍（C2） */
+	int32 ChronicleNotified = 0;
 };

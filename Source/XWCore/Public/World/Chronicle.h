@@ -205,6 +205,15 @@ namespace XWChronicle
 	/** 这一条的重要度（晋升到门槛序列及以上按 3） */
 	XWCORE_API int32 GetImportance(const FChronicleEntry& Entry);
 
+	/** 玩家的文明（C2）：主神是「玩家的神」（犹格，`FGod::bIsPlayerGod`）的那个；局里没有就空 */
+	XWCORE_API FCivilizationHandle FindPlayerCiv(const FXWWorld& World);
+
+	/** Viewer 看不看得见这一条：全世界都知道的、或 Viewer 当事（`Civ` / `OtherCiv`）；Viewer 空 = 全看得见（C2） */
+	XWCORE_API bool IsVisibleTo(const FChronicleEntry& Entry, FCivilizationHandle Viewer);
+
+	/** 要不要弹布告（C2）：种类表标了弹，或晋升到门槛序列（准神） */
+	XWCORE_API bool ShouldNotice(const FChronicleEntry& Entry);
+
 	/**
 	 * 一条转成句子（C3）：文本表 `Content/XW/Text/Chronicle.json`，一类一句（宣战按 Count 分正式 / 突袭 / 圣战）。
 	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）
