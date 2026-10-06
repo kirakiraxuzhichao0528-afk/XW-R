@@ -128,23 +128,25 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)) { King.Add(D.Name); }
 			}
 
-			// 城主：队列空了或城出事；最久没问过的城先，每个请求最多几个
+			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
+			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(Civ, Cities);
 			Algo::StableSortBy(Cities, [this](FCityHandle C) { const int32* T = LastAsked.Find(C); return T ? *T : MIN_int32; });
 			TArray<FModelGovernorAsk> Governors;
 			for (FCityHandle CityHandle : Cities)
 			{
-				if (Governors.Num() >= Config.GovernorsPerRequest) { break; }
 				const FCity* City = World.GetCities().Find(CityHandle);
 				if (!City) { continue; }
 				const bool bBusy = City->ProductionQueue.Num() == 0
 					|| Happened(Config.CityEvents, [CityHandle](const FWorldEvent& E) { return E.City == CityHandle; });
+				const int32* LastPeriodic = LastAskedPeriodic.Find(CityHandle);
+				const bool bPeriodic = !LastPeriodic || Turn - *LastPeriodic >= FMath::Max(1, Config.GovernorInterval);
 				FModelGovernorAsk Ask;
 				Ask.City = CityHandle;
 				for (const XWAITree::FDecisionInfo& D : GovernorDecisions)
 				{
-					if (D.When == TEXT("有候选就问") || (D.When == TEXT("队列空或城出事") && bBusy)) { Ask.Decisions.Add(D.Name); }
+					if (D.When == TEXT("有候选就问") || (D.When == TEXT("队列空或城出事") && bBusy) || (D.When == TEXT("隔回合问") && bPeriodic)) { Ask.Decisions.Add(D.Name); }
 				}
 				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
 			}
@@ -191,10 +193,9 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			}
 
 			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0) { continue; }
-			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites));
+			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites, Config.GovernorsPerRequest));
 			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
-			TArray<FCityHandle> Asked;
-			for (const FModelGovernorAsk& G : Governors) { Asked.Add(G.City); }
+			const TArray<FCityHandle> Asked = Request->GovernorsAsked;
 			Pending.Add({ Civ, CivData->Name, Request, Asked, KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D)
 				{
 					return D.When == TEXT("定期") && King.Contains(D.Name);
@@ -227,7 +228,11 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const FCivilizationHandle Civ = P.Civ;
 			const TSharedRef<FModelRequest> Request = P.Request;
 			LastAskedCiv.Add(Civ, Turn);
-			for (FCityHandle C : P.Governors) { LastAsked.Add(C, Turn); }
+			for (FCityHandle C : P.Governors)
+			{
+				LastAsked.Add(C, Turn);
+				LastAskedPeriodic.Add(C, Turn);   // 隔回合问的那几项：从这回合起再隔几回合（带上了就算问过，没候选的那项也一样）
+			}
 			for (const TPair<FString, FModelBattleAsk>& B : Request->Battles) { State->AskedBattles.Add(B.Key, TPair<FCivilizationHandle, FModelBattleAsk>(Civ, B.Value)); }
 			for (const TPair<FString, FPersonHandle>& E : Request->Elites) { State->AskedElites.Add(E.Key, E.Value); EliteMemory.FindOrAdd(E.Value).LastAsked = Turn; }
 			++State->Outstanding;

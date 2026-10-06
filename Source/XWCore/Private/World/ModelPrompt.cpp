@@ -636,7 +636,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 }
 
 FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites)
+	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -668,13 +668,18 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	TMap<FString, int32> SeenNames;
 	for (const FModelGovernorAsk& Ask : Governors)
 	{
+		if (R.GovernorsAsked.Num() >= MaxGovernors) { break; }   // 只算真有题目的城（2026-10-07）
 		const FCityHandle CityHandle = Ask.City;
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { continue; }
-		int32& Count = SeenNames.FindOrAdd(City->Name);
-		++Count;
-		const FString Who = Count == 1 ? FString::Printf(TEXT("城主·%s"), *City->Name) : FString::Printf(TEXT("城主·%s（%d）"), *City->Name, Count);
-		People += GovernorSection(World, CityHandle, Ask.Decisions, Who, GodName, B);
+		const FString Name = City->Name;
+		const int32 Seen = SeenNames.FindRef(Name) + 1;
+		const FString Who = Seen == 1 ? FString::Printf(TEXT("城主·%s"), *Name) : FString::Printf(TEXT("城主·%s（%d）"), *Name, Seen);
+		const FString Section = GovernorSection(World, CityHandle, Ask.Decisions, Who, GodName, B);
+		if (Section.IsEmpty()) { continue; }   // 这座城这回合没候选：不占名额
+		SeenNames.Add(Name, Seen);
+		People += Section;
+		R.GovernorsAsked.Add(CityHandle);
 	}
 	// 战场（g6a）：领头的称呼「领头·人名」，同名加序号
 	for (const FModelBattleAsk& Ask : Battles)

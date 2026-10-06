@@ -95,6 +95,8 @@ struct FModelRequest
 	TMap<FString, FModelBattleAsk> Battles;
 	/** 问了哪些精英（g6b）：答案键 → 精英 */
 	TMap<FString, FPersonHandle> Elites;
+	/** 真带上了题目的城主（按传进来的先后，最多 MaxGovernors 个；2026-10-07） */
+	TArray<FCityHandle> GovernorsAsked;
 	/** 称呼 → 是哪个人（g6c：答完把记忆写到这个人身上） */
 	TMap<FString, FPersonHandle> WhoPerson;
 };
@@ -127,7 +129,7 @@ namespace XWModelPrompt
 {
 	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
 	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {});
+		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {}, int32 MaxGovernors = MAX_int32);
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
 	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);

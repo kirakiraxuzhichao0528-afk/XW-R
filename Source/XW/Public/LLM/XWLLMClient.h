@@ -40,8 +40,10 @@ struct FXWLLMConfig
 	int32 EliteIdlePeriod = 10;
 	/** 一个请求里最多问几个精英 */
 	int32 ElitesPerRequest = 4;
-	/** 一个请求里最多问几个城主（队列空了、城出事的；最久没问过的城先） */
-	int32 GovernorsPerRequest = 3;
+	/** 一个请求里最多带几个城主：只算这回合真有题目的城，最久没问过的城先 */
+	int32 GovernorsPerRequest = 10;
+	/** 决策表「隔回合问」的那几项：同一座城隔几回合问一次 */
+	int32 GovernorInterval = 3;
 	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */
 	int32 DiplomacyPeriod = 10;
 	/** 上回合以来牵涉本国的这些事 → 问王的外交（事件种类的中文名） */

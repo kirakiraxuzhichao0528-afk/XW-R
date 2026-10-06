@@ -79,6 +79,8 @@ private:
 	/** 每座城、每个文明上次被问的回合（轮流用；不进存档，读档后从头轮） */
 	TMap<FCityHandle, int32> LastAsked;
 	TMap<FCivilizationHandle, int32> LastAskedCiv;
+	/** 每座城「隔回合问」那几项（打造、项目、开商路）上次被问的回合（2026-10-07） */
+	TMap<FCityHandle, int32> LastAskedPeriodic;
 	/** 问过的战场（g6a）：在场名单一样就沿用意图 */
 	struct FBattleMemory
 	{

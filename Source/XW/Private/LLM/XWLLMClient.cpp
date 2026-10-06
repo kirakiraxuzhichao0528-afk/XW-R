@@ -48,6 +48,7 @@ namespace
 			else if (Key == TEXT("最多并发")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
 			else if (Key == TEXT("每回合最多请求")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerTurn, OutErrors); }
 			else if (Key == TEXT("每次最多问几个城主")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerRequest, OutErrors); }
+			else if (Key == TEXT("城主隔几回合问")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorInterval, OutErrors); }
 			else if (Key == TEXT("外交定期回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DiplomacyPeriod, OutErrors); }
 			else if (Key == TEXT("外交大事")) { XWData::SplitList(Value, Out.DiplomacyEvents); }
 			else if (Key == TEXT("城出事")) { XWData::SplitList(Value, Out.CityEvents); }
@@ -60,7 +61,7 @@ namespace
 			else if (Key == TEXT("每次最多问几个精英")) { XWData::ParseInt(T, Row, ValueCol, Out.ElitesPerRequest, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合"), TEXT("每回合等待预算秒"), TEXT("预估每次秒数"), TEXT("每次最多问几个战场"), TEXT("精英闲着几回合再问"), TEXT("每次最多问几个精英") })
+		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合"), TEXT("每回合等待预算秒"), TEXT("预估每次秒数"), TEXT("每次最多问几个战场"), TEXT("精英闲着几回合再问"), TEXT("每次最多问几个精英"), TEXT("城主隔几回合问") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 缺设置「%s」"), File, Key)); }
 		}
