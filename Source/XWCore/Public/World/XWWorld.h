@@ -866,6 +866,8 @@ public:
 	/** 规则兜底的统计（AI 第 c 步；不进存档）：每个文明下了几条令，观察层累计耗时与跑了几回合 */
 	TMap<FCivilizationHandle, FRuleStats> RuleStats;
 	double RuleObserveSeconds = 0.0;
+	/** 规则补跑时不派出去的人（精英选了「留在城里」，AI g6b）：`RunPeople` 开头从 `FRuleSkip::Reserved` 拷进来，跑完清空；不进存档 */
+	TSet<FPersonHandle> RuleReserved;
 	int32 RuleTurns = 0;
 	/** 外派的人身上的工作（AI 第 d 步；进存档） */
 	TMap<FPersonHandle, FPersonJob> PersonJobs;

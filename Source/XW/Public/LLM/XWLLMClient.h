@@ -36,6 +36,10 @@ struct FXWLLMConfig
 	float EstimatedSeconds = 6.0f;
 	/** 一个请求里最多问几个战场的战术（g6a） */
 	int32 BattlesPerRequest = 3;
+	/** 精英（g6b）：一直闲着时离上次问满几回合再问 */
+	int32 EliteIdlePeriod = 10;
+	/** 一个请求里最多问几个精英 */
+	int32 ElitesPerRequest = 4;
 	/** 一个请求里最多问几个城主（队列空了、城出事的；最久没问过的城先） */
 	int32 GovernorsPerRequest = 3;
 	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */

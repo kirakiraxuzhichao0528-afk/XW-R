@@ -38,6 +38,8 @@ struct FXWModelTurn::FTurnState
 	TMap<FString, TPair<FCivilizationHandle, FModelBattleAsk>> AskedBattles;
 	/** 这回合以后的战场记忆：沿用的 + 问到答案的 */
 	TMap<FCivilizationHandle, TArray<FBattleMemory>> NextMemory;
+	/** 这回合问了的精英：答案键 → 精英（g6b） */
+	TMap<FString, FPersonHandle> AskedElites;
 };
 
 FXWModelTurn::~FXWModelTurn()
@@ -78,7 +80,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 	const TSharedPtr<FTurnState> State = Current;
 
 	const FXWLLMConfig& Config = XWLLM::GetConfig();
-	if (!bAsk || !Config.bValid) { BattleMemory.Reset(); }   // 关着大模型：战场记忆清空，之后照规则打
+	if (!bAsk || !Config.bValid) { BattleMemory.Reset(); EliteMemory.Reset(); }   // 关着大模型：战场、精英的记忆清空，之后照规则
 	if (bAsk && Config.bValid)
 	{
 		const int32 Turn = World.GetCurrentTurn();
@@ -164,8 +166,32 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				if (Battles.Num() < Config.BattlesPerRequest) { Battles.Add(Ask); }
 			}
 
-			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0) { continue; }
-			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles));
+			// 精英（g6b）：闲着、且刚闲下来 / 从没问过 / 闲满几回合才问；选了留在城里的这回合照样保留
+			TArray<FPersonHandle> Elites;
+			{
+				TArray<FPersonHandle> Due;
+				TArray<FCityHandle> EliteCities;
+				World.GetCities().GetCitiesOf(Civ, EliteCities);
+				for (FCityHandle CityHandle : EliteCities)
+				{
+					TArray<FPersonHandle> CityElites;
+					XWRules::GetElites(World, CityHandle, CityElites);
+					for (FPersonHandle E : CityElites)
+					{
+						FEliteMemory& M = EliteMemory.FindOrAdd(E);
+						const bool bIdle = XWRules::IsEliteIdle(World, E);
+						const bool bDue = bIdle && (M.LastAsked == MIN_int32 || M.bWasBusy || Turn - M.LastAsked >= FMath::Max(1, Config.EliteIdlePeriod));
+						M.bWasBusy = !bIdle;
+						if (M.bStay && bIdle) { State->Skip.Reserved.Add(E); }
+						if (bDue) { Due.Add(E); }
+					}
+				}
+				Algo::StableSortBy(Due, [this](FPersonHandle E) { return EliteMemory.FindRef(E).LastAsked; });
+				for (FPersonHandle E : Due) { if (Elites.Num() < Config.ElitesPerRequest) { Elites.Add(E); } }
+			}
+
+			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0) { continue; }
+			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites));
 			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
 			TArray<FCityHandle> Asked;
 			for (const FModelGovernorAsk& G : Governors) { Asked.Add(G.City); }
@@ -189,10 +215,10 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		const int32 Cap = FMath::Clamp(FMath::FloorToInt(Config.WaitBudgetSeconds * FMath::Max(1, Config.MaxConcurrent) / PerRequest), 1, Config.RequestsPerTurn);
 		const int32 Wanted = Pending.Num();
 		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
-		int32 BattlesAsked = 0;
-		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); }
-		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个"),
-			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked);
+		int32 BattlesAsked = 0, ElitesAsked = 0;
+		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); ElitesAsked += P.Request->Elites.Num(); }
+		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个；精英问 %d 个、留在城里 %d 个"),
+			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked, ElitesAsked, State->Skip.Reserved.Num());
 		State->StartedAt = FPlatformTime::Seconds();
 		State->Budget = Config.WaitBudgetSeconds;
 
@@ -203,6 +229,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			LastAskedCiv.Add(Civ, Turn);
 			for (FCityHandle C : P.Governors) { LastAsked.Add(C, Turn); }
 			for (const TPair<FString, FModelBattleAsk>& B : Request->Battles) { State->AskedBattles.Add(B.Key, TPair<FCivilizationHandle, FModelBattleAsk>(Civ, B.Value)); }
+			for (const TPair<FString, FPersonHandle>& E : Request->Elites) { State->AskedElites.Add(E.Key, E.Value); EliteMemory.FindOrAdd(E.Value).LastAsked = Turn; }
 			++State->Outstanding;
 
 			TArray<TSharedPtr<FJsonValue>> Messages;
@@ -254,6 +281,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					M.Choices = A.Choices;
 					M.Reason = A.Reason;
 					M.Monologue = A.Monologue;
+					if (!A.Action.IsEmpty()) { M.Commands.Add(TEXT("精英：") + A.Action); }   // 精英要做的事（g6b）
 					if (!A.Tactic.IsNone())   // 战术（g6a）不是令，写成一句给人看
 					{
 						const XWAIRules::FTacticDef* Tactic = XWAIRules::FindTactic(A.Tactic);
@@ -347,6 +375,15 @@ void FXWModelTurn::Finish(const TSharedPtr<FTurnState>& State)
 		State->NextMemory.FindOrAdd(Intent.Civ).Add({ B.Value.Value.Signature, Intent });
 	}
 	State->Owner->BattleMemory = MoveTemp(State->NextMemory);
+	// 问到的精英（g6b）：选了留在城里就记下、这回合起保留；选了别的就不再保留；没答上的照旧
+	for (const TPair<FString, FPersonHandle>& E : State->AskedElites)
+	{
+		const FModelAnswer* Answer = State->Skip.Answers.Find(E.Key);
+		if (!Answer || !Answer->bElite) { continue; }
+		const bool bStay = Answer->EliteChoice.Kind == FEliteOption::EKind::Stay;
+		State->Owner->EliteMemory.FindOrAdd(E.Value).bStay = bStay;
+		if (bStay) { State->Skip.Reserved.Add(E.Value); } else { State->Skip.Reserved.Remove(E.Value); }
+	}
 	TFunction<void(const FRuleSkip&)> Done = MoveTemp(State->OnDone);
 	const FRuleSkip Skip = MoveTemp(State->Skip);
 	State->Owner->Current.Reset();
@@ -373,7 +410,8 @@ void FXWModelTurn::WaitBlocking()
 void FXWModelTurn::Cancel()
 {
 	Current.Reset();
-	BattleMemory.Reset();   // 世界换了：战场记忆作废
+	BattleMemory.Reset();   // 世界换了：战场、精英的记忆作废
+	EliteMemory.Reset();
 }
 
 void FXWModelTurn::WriteLog(const FString& Line) const

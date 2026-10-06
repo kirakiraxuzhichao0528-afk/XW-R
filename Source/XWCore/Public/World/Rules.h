@@ -101,6 +101,8 @@ struct FRuleStats
 	int32 ModelIssued = 0;
 	int32 ModelSucceeded = 0;
 	double ModelSeconds = 0.0;
+	/** 精英照大模型的选择派出去 / 晋升了几次（g6b） */
+	int32 EliteSent = 0;
 	/** 交战中照大模型的战术意图下成的令（g6a） */
 	int32 TacticOrders = 0;
 	/** 工作为什么结束：原因 → 次数 */
@@ -110,6 +112,21 @@ struct FRuleStats
 };
 
 /** 大模型在一个决策点的答案（g5） */
+/** 精英能选的一件事（g6b，`XWRules::ListEliteOptions`） */
+struct FEliteOption
+{
+	enum class EKind : uint8
+	{
+		Job,       // 出去做一份工作（`Job`；闯神迹、新开出征时队友由规则配）
+		Promote,   // 在城里晋升（安抚物、神赐术式照规则配）
+		Stay       // 留在城里：到下次问他之前规则不派他出去
+	};
+	EKind Kind = EKind::Stay;
+	FPersonJob Job;
+	/** 给大模型看的一行 */
+	FString Text;
+};
+
 struct FModelAnswer
 {
 	/** 要下的令（从候选里取出来的） */
@@ -121,6 +138,10 @@ struct FModelAnswer
 	/** 交战的战术意图（g6a）：姿态（`AI/Tactics.csv` 的 Id，空 = 不是战术答案）、集火目标（可空） */
 	FName Tactic;
 	FPersonHandle Focus;
+	/** 精英接下来做什么（g6b）：`bElite` 时有效，派人树的「精英」叶子照它派 */
+	bool bElite = false;
+	FPersonHandle Elite;
+	FEliteOption EliteChoice;
 };
 
 /**
@@ -158,6 +179,9 @@ struct FRuleSkip
 
 	/** 交战的战术意图（g6a；没有 = 照规则打） */
 	TArray<FBattleIntent> BattleIntents;
+
+	/** 精英选了「留在城里」（g6b）：派人树的各个叶子这回合不派他们出去 */
+	TSet<FPersonHandle> Reserved;
 };
 
 
@@ -172,6 +196,18 @@ namespace XWRules
 
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
+
+	/**
+	 * 这座城的精英（AI g6b，用户 2026-10-06 定）：城里的市民和从这座城派出去做事的人里，神性上限最高的「每城精英数」个；
+	 * 不含王、城主、倒下的、失控者。同分按句柄序。每回合现算
+	 */
+	XWCORE_API void GetElites(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle>& Out);
+
+	/** 精英闲着：在城里当市民、没有工作、站着、没罢工 */
+	XWCORE_API bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person);
+
+	/** 这个精英这回合能选的事：每种工作最多「精英每种候选数」个具体目标（近的先），加晋升（能升才有）、留在城里 */
+	XWCORE_API void ListEliteOptions(const FXWWorld& World, FPersonHandle Elite, TArray<FEliteOption>& Out);
 
 	/** 同上，但跳过大模型已经管了的身份（名单空 = 和上面一样） */
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);

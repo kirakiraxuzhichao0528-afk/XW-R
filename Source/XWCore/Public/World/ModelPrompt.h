@@ -44,7 +44,9 @@ struct FModelCandidate
 		/** 交战的姿态（g6a，`PartId` = 姿态 Id） */
 		Tactic,
 		/** 交战的集火目标（g6a，`PartPerson`） */
-		Focus
+		Focus,
+		/** 精英能选的一件事（g6b，`PartElite`，`PartPerson` = 精英） */
+		Elite
 	};
 
 	/** 编号（一个请求里唯一：A1、A2……） */
@@ -58,6 +60,7 @@ struct FModelCandidate
 	FName PartId;
 	FItemHandle PartItem;
 	FPersonHandle PartPerson;
+	FEliteOption PartElite;
 	FDealItem DealItem;
 	/** 给大模型看的一行（不含编号） */
 	FString Text;
@@ -90,6 +93,8 @@ struct FModelRequest
 	TMap<FString, TArray<FString>> WhoAliases;
 	/** 问了哪些战场（g6a）：答案键 → 这个战场（回来后由调度换成 `FBattleIntent`） */
 	TMap<FString, FModelBattleAsk> Battles;
+	/** 问了哪些精英（g6b）：答案键 → 精英 */
+	TMap<FString, FPersonHandle> Elites;
 };
 
 /** 读回来的一条回答（打印、写日志用） */
@@ -105,6 +110,8 @@ struct FModelParsedAnswer
 	/** 战术意图（g6a；不是战术答案时为空） */
 	FName Tactic;
 	FPersonHandle Focus;
+	/** 不是令的那种答案写成一句（精英要做的事，g6b） */
+	FString Action;
 };
 
 /** 一座城的城主这回合问哪些决策点 */
@@ -118,7 +125,7 @@ namespace XWModelPrompt
 {
 	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
 	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-		const TArray<FModelBattleAsk>& Battles = {});
+		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {});
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
 	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);

@@ -540,6 +540,43 @@ namespace
 	}
 }
 
+namespace
+{
+	/** 一个精英（g6b）：人设、状态、决策点「接下来做什么」= `XWRules::ListEliteOptions` 的每一件 */
+	FString EliteSection(const FXWWorld& World, FPersonHandle Elite, const FString& Who, const FString& GodName, FBuilder& B)
+	{
+		TArray<XWAITree::FDecisionInfo> Decisions;
+		XWAITree::GetDecisions(EAITreeKind::Dispatch, Decisions);
+		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("闲下来"); });
+		const FPerson* P = World.GetEntities().FindPerson(Elite);
+		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Elite));
+		if (!D || !P || !City) { return FString(); }
+		TArray<FEliteOption> Options;
+		XWRules::ListEliteOptions(World, Elite, Options);
+		if (Options.Num() == 0) { return FString(); }
+
+		TArray<FString> Attrs;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Attrs.Add(FString::Printf(TEXT("%s %.0f"), GetAttributeName((EAttribute)A), P->GetEffectiveAttribute((EAttribute)A))); }
+		TArray<FString> Lines;
+		FXWCommand Template;
+		Template.Issuer = Elite;
+		for (const FEliteOption& O : Options)
+		{
+			FModelCandidate C = PartOf(Who, D->Name, FModelCandidate::EPart::Elite, Template, O.Text);
+			C.PartPerson = Elite;
+			C.PartElite = O;
+			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
+		}
+		const FString Key = XWRules::ModelAnswerKey(EAITreeKind::Dispatch, Elite, D->Name);
+		B.Request.Questions.Add(Who + TEXT("|") + D->Name, Key);
+		B.Request.Elites.Add(Key, Elite);
+		B.Request.WhoAliases.FindOrAdd(P->Name).AddUnique(Who);
+		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n现在：在「%s」，%s，神性 %.0f / 上限 %.0f，%s。\n\n%s"),
+			*Who, *Who, *Persona(World, Elite, GodName), *City->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(),
+			*FString::Join(Attrs, TEXT("、")), *DecisionBlock(*D, Lines));
+	}
+}
+
 void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out)
 {
 	for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
@@ -581,7 +618,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 }
 
 FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-	const TArray<FModelBattleAsk>& Battles)
+	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -630,6 +667,16 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 		++Count;
 		const FString Who = Count == 1 ? TEXT("领头·") + Leader->Name : FString::Printf(TEXT("领头·%s（%d）"), *Leader->Name, Count);
 		People += BattleSection(World, Civ, Ask, Who, GodName, B);
+	}
+	// 精英（g6b）：称呼「精英·人名」，同名加序号
+	for (FPersonHandle Elite : Elites)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Elite);
+		if (!Person) { continue; }
+		int32& Count = SeenNames.FindOrAdd(TEXT("精英·") + Person->Name);
+		++Count;
+		const FString Who = Count == 1 ? TEXT("精英·") + Person->Name : FString::Printf(TEXT("精英·%s（%d）"), *Person->Name, Count);
+		People += EliteSection(World, Elite, Who, GodName, B);
 	}
 
 	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
@@ -824,6 +871,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 		bool bBattle = false;
 		FName Tactic;
 		FPersonHandle Focus;
+		const FModelCandidate* EliteChoice = nullptr;
 		for (const FString& Id : Parsed.Choices)
 		{
 			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
@@ -858,6 +906,10 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				if (!Tactic.IsNone()) { OutIssues.Add(FString::Printf(TEXT("姿态选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
 				Tactic = C->PartId;
 				break;
+			case FModelCandidate::EPart::Elite:    // 精英选 1 件，选多了取第一件（g6b）
+				if (EliteChoice) { OutIssues.Add(FString::Printf(TEXT("精英选了不止一件事，取第一件，「%s」丢掉"), *Id)); break; }
+				EliteChoice = C;
+				break;
 			case FModelCandidate::EPart::Focus:    // 集火目标 0~1 个
 				bBattle = true;
 				if (Focus.IsSet()) { OutIssues.Add(FString::Printf(TEXT("集火目标选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
@@ -875,6 +927,13 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				Craft.Items = Appeasements;
 				Answer.Commands.Add(Craft);
 			}
+		}
+		if (EliteChoice)
+		{
+			Answer.bElite = true;
+			Answer.Elite = EliteChoice->PartPerson;
+			Answer.EliteChoice = EliteChoice->PartElite;
+			Parsed.Action = EliteChoice->PartElite.Text;
 		}
 		if (bBattle)
 		{
