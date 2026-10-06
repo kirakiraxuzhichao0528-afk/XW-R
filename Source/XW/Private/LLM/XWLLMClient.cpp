@@ -46,14 +46,20 @@ namespace
 			else if (Key == TEXT("模型")) { Out.Model = Value; }
 			else if (Key == TEXT("超时秒")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
 			else if (Key == TEXT("最多并发")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
+			else if (Key == TEXT("一轮几回合")) { XWData::ParseInt(T, Row, ValueCol, Out.KingPeriod, OutErrors); }
+			else if (Key == TEXT("每回合问几个城主")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerTurn, OutErrors); }
+			else if (Key == TEXT("插队上限")) { XWData::ParseInt(T, Row, ValueCol, Out.UrgentCap, OutErrors); }
+			else if (Key == TEXT("插队问王")) { XWData::SplitList(Value, Out.UrgentKing); }
+			else if (Key == TEXT("插队问城主")) { XWData::SplitList(Value, Out.UrgentGovernor); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发") })
+		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("一轮几回合"), TEXT("每回合问几个城主"), TEXT("插队上限"), TEXT("插队问王"), TEXT("插队问城主") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 缺设置「%s」"), File, Key)); }
 		}
 		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s「超时秒」要大于 0"), File)); }
 		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s「最多并发」至少 1"), File)); }
+		if (Out.KingPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「一轮几回合」至少 1"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		Loaded() = true;

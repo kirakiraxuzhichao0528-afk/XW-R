@@ -296,7 +296,9 @@ namespace
 			Body += Block;
 		}
 		if (Body.IsEmpty()) { return FString(); }
-		return FString::Printf(TEXT("### %s\n人设：%s\n\n%s"), *Who, *Persona(World, Obs.Issuer, GodName), *Body);
+		const FPerson* King = World.GetEntities().FindPerson(Obs.Issuer);
+		if (King) { B.Request.WhoAliases.FindOrAdd(King->Name).AddUnique(Who); }
+		return FString::Printf(TEXT("### %s · %s（回答时 who 写「%s」）\n人设：%s\n\n%s"), *Who, King ? *King->Name : TEXT("?"), *Who, *Persona(World, Obs.Issuer, GodName), *Body);
 	}
 
 	/** 城主：排产、购买、项目、买地、开商路、打造（决策表里城主的决策点） */
@@ -423,8 +425,11 @@ namespace
 		static const TSet<FString> CitySkip = { TEXT("tiles"), TEXT("people"), TEXT("cities"), TEXT("actions"), TEXT("unavailable"), TEXT("districtSites"),
 			TEXT("wonderSites"), TEXT("craft"), TEXT("citizens") };
 		const FString CityText = JsonToMarkdown(XWObserve::ToJson(World, Obs), CitySkip);
-		return FString::Printf(TEXT("### %s%s\n人设：%s\n\n本城局面：\n%s\n%s"), *Who, Obs.bIssuerIsKing ? TEXT("（没有城主，王代管）") : TEXT(""),
-			*Persona(World, Obs.Issuer, GodName), *CityText, *Body);
+		const FPerson* Governor = World.GetEntities().FindPerson(Obs.Issuer);
+		if (Governor) { B.Request.WhoAliases.FindOrAdd(Governor->Name).AddUnique(Who); }
+		B.Request.WhoAliases.FindOrAdd(City->Name).AddUnique(Who);
+		return FString::Printf(TEXT("### %s · %s%s（回答时 who 写「%s」）\n人设：%s\n\n本城局面：\n%s\n%s"), *Who, Governor ? *Governor->Name : TEXT("?"),
+			Obs.bIssuerIsKing ? TEXT("，没有城主，王代管") : TEXT(""), *Who, *Persona(World, Obs.Issuer, GodName), *CityText, *Body);
 	}
 }
 
@@ -524,6 +529,33 @@ TSharedRef<FJsonObject> GetToolParameters()
 	return Root;
 }
 
+namespace
+{
+	/**
+	 * 把回答里的 who 认回称呼：原样对得上就用；去掉括号说明再对；是人名 / 城名就按别名找，取这个决策点被问过的那个称呼
+	 * （王和首都城主常是同一个人，靠决策点分开）
+	 */
+	FString ResolveWho(const FModelRequest& Request, const FString& Who, const FString& Decision)
+	{
+		auto Asked = [&Request, &Decision](const FString& Label) { return Request.Questions.Contains(Label + TEXT("|") + Decision); };
+		if (Asked(Who)) { return Who; }
+		FString Clean = Who;
+		for (const TCHAR* Open : { TEXT("（"), TEXT("("), TEXT(" ") })
+		{
+			const int32 At = Clean.Find(Open);
+			if (At > 0) { Clean = Clean.Left(At); }
+		}
+		Clean.TrimStartAndEndInline();
+		if (Asked(Clean)) { return Clean; }
+		for (const TPair<FString, TArray<FString>>& Alias : Request.WhoAliases)
+		{
+			if (Clean != Alias.Key && !Who.Contains(Alias.Key)) { continue; }
+			for (const FString& Label : Alias.Value) { if (Asked(Label)) { return Label; } }
+		}
+		return Who;
+	}
+}
+
 void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& ArgumentsJson,
 	FRuleSkip& OutAnswers, TArray<FModelParsedAnswer>& OutParsed, TArray<FString>& OutIssues)
 {
@@ -544,13 +576,40 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 		A->TryGetStringField(TEXT("monologue"), Parsed.Monologue);
 		Parsed.Who.TrimStartAndEndInline();
 		Parsed.Decision.TrimStartAndEndInline();
+		Parsed.Who = ResolveWho(Request, Parsed.Who, Parsed.Decision);
 		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
 		if (A->TryGetArrayField(TEXT("choices"), Choices))
 		{
-			for (const TSharedPtr<FJsonValue>& C : *Choices) { if (C.IsValid()) { Parsed.Choices.Add(C->AsString().TrimStartAndEnd()); } }
+			for (const TSharedPtr<FJsonValue>& C : *Choices)
+			{
+				if (!C.IsValid()) { continue; }
+				// 只取开头的「A数字」：大模型有时把整行候选连说明一起抄过来（2026-10-06 实测）
+				const FString Raw = C->AsString().TrimStartAndEnd();
+				int32 End = 0;
+				if (Raw.Len() > 0 && (Raw[0] == TEXT('A') || Raw[0] == TEXT('a'))) { End = 1; while (End < Raw.Len() && FChar::IsDigit(Raw[End])) { ++End; } }
+				Parsed.Choices.Add(End > 1 ? TEXT("A") + Raw.Mid(1, End - 1) : Raw);
+			}
+		}
+
+		// 「谁 + 决策点」对不上（大模型把决策点写成动词，如王的「提交易」）：按选的编号反推是谁的哪个决策点
+		if (!Request.Questions.Contains(Parsed.Who + TEXT("|") + Parsed.Decision))
+		{
+			bool bKnownWho = false;   // who 是不是某个被问的人
+			for (const TPair<FString, FString>& Q : Request.Questions) { if (Q.Key.StartsWith(Parsed.Who + TEXT("|"))) { bKnownWho = true; break; } }
+			for (const FString& Id : Parsed.Choices)
+			{
+				const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
+				if (C && (C->Who == Parsed.Who || !bKnownWho))   // 只在同一个人里改决策点；认不出是谁时才按编号认人
+				{
+					Parsed.Who = C->Who;
+					Parsed.Decision = C->Decision;
+					break;
+				}
+			}
 		}
 
 		const FString* Key = Request.Questions.Find(Parsed.Who + TEXT("|") + Parsed.Decision);
+		if (!Key && Parsed.Choices.Num() == 0) { continue; }   // 自己多编的决策点、什么都没选：不算对不上，直接忽略
 		if (!Key) { OutIssues.Add(FString::Printf(TEXT("没问过「%s」的「%s」"), *Parsed.Who, *Parsed.Decision)); continue; }
 		if (OutAnswers.Answers.Contains(*Key)) { OutIssues.Add(FString::Printf(TEXT("「%s」的「%s」答了不止一次，用第一次的"), *Parsed.Who, *Parsed.Decision)); continue; }
 

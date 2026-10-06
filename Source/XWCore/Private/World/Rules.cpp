@@ -69,6 +69,7 @@ namespace
 		{
 			if (Order.Source != ECommandSource::Model) { Order.Source = ECommandSource::Rule; }   // 决策点照大模型的答案下的令保持「大模型」（g5）
 			const FCommandResult R = XWCommand::Issue(World, Order);
+			if (Order.Source == ECommandSource::Model) { ++Stats.ModelIssued; if (R.bOk) { ++Stats.ModelSucceeded; } }   // g5c
 			++Stats.Issued;
 			if (R.bOk) { ++Stats.Succeeded; }
 			if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
@@ -3216,6 +3217,12 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
 		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」出征：派出 %d 队，目标没了 %d 次，收队 %d 次｜占城 %d 次"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0, Stats ? Stats->Captures : 0));
+		if (Stats && Stats->ModelAsked > 0)   // 真问过大模型才打这一行（平常长跑的汇总不变）
+		{
+			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」大模型：问 %d 次（失败 %d），决策点 %d 个、答了 %d 个（漏 %d），下令 %d 条、成 %d 条，平均 %.1f 秒"),
+				C ? *C->Name : TEXT("?"), Stats->ModelAsked, Stats->ModelFailed, Stats->ModelQuestions, Stats->ModelAnswered, Stats->ModelQuestions - Stats->ModelAnswered,
+				Stats->ModelIssued, Stats->ModelSucceeded, Stats->ModelSeconds / Stats->ModelAsked));
+		}
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;

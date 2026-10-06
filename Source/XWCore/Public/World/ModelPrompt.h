@@ -65,6 +65,8 @@ struct FModelRequest
 	TArray<FModelCandidate> Candidates;
 	/** 问了哪些：「谁|决策点」→ 答案键（`XWRules::ModelAnswerKey`） */
 	TMap<FString, FString> Questions;
+	/** 别名 → 称呼：大模型常把 who 写成人名或城名（2026-10-06 实测），读答案时按决策点认回称呼 */
+	TMap<FString, TArray<FString>> WhoAliases;
 };
 
 /** 读回来的一条回答（打印、写日志用） */

@@ -17,6 +17,7 @@
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
  * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
+ * | `XW.LLM.Mind [文明名] [条数=20]` | 最近的心理活动（g5c）：哪回合、谁、哪个决策点、选了什么、理由、心理活动、下了哪些令 |
  * | `XW.LLM.Ask <文明序号> [城主数=2]` | 干跑（g5b）：用当前局面给这个文明组请求、真问一次、打印读回来的答案，不下令；提示词和回复写进 `Saved/XW/LLMLogs/` |
  */
 namespace
@@ -98,10 +99,35 @@ namespace
 		XWLLMAsk::Run(*World, Civ, Governors, /*bBlocking*/ false, [WeakMode]() -> const FXWWorld* { return WeakMode.IsValid() ? WeakMode->GetSimWorld() : nullptr; });
 	}
 
+	void MindCmd(const TArray<FString>& Args)
+	{
+		UWorld* LevelWorld = GWorld;
+		AXWDemoGameMode* Mode = LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+		if (!Mode) { XW_LLM_LOG(TEXT("没开游戏")); return; }
+		const FString CivFilter = Args.Num() > 0 && !Args[0].IsNumeric() ? Args[0] : FString();
+		const int32 Count = Args.Num() > 0 && Args.Last().IsNumeric() ? FCString::Atoi(*Args.Last()) : 20;
+		const TArray<FXWModelTurn::FMindEntry>& Mind = Mode->GetModelTurn().GetMind();
+		TArray<const FXWModelTurn::FMindEntry*> Picked;
+		for (int32 I = Mind.Num() - 1; I >= 0 && Picked.Num() < Count; --I)
+		{
+			if (CivFilter.IsEmpty() || Mind[I].Civ == CivFilter) { Picked.Insert(&Mind[I], 0); }
+		}
+		if (Picked.Num() == 0) { XW_LLM_LOG(TEXT("还没有心理活动（大模型开着、问过才有：XW.LLM.On 1 再走回合）")); return; }
+		for (const FXWModelTurn::FMindEntry* M : Picked)
+		{
+			XW_LLM_LOG(TEXT("第 %d 回合 ·「%s」· %s ·「%s」选 %s"), M->Turn, *M->Civ, *M->Who, *M->Decision, M->Choices.Num() > 0 ? *FString::Join(M->Choices, TEXT("、")) : TEXT("（不做）"));
+			XW_LLM_LOG(TEXT("    理由：%s"), *M->Reason);
+			XW_LLM_LOG(TEXT("    心理活动：%s"), *M->Monologue);
+			for (const FString& C : M->Commands) { XW_LLM_LOG(TEXT("    令：%s"), *C); }
+		}
+	}
+
 	#undef XW_LLM_LOG
 
 	FAutoConsoleCommand GXWLLMPing(TEXT("XW.LLM.Ping"), TEXT("测大模型连通和延迟：发一个小请求（带假工具 report）。用法：XW.LLM.Ping [一句话]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ping));
+	FAutoConsoleCommand GXWLLMMind(TEXT("XW.LLM.Mind"), TEXT("看最近的心理活动与理由。用法：XW.LLM.Mind [文明名] [条数=20]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&MindCmd));
 	FAutoConsoleCommand GXWLLMAsk(TEXT("XW.LLM.Ask"), TEXT("大模型干跑：给一个文明组请求、真问一次、打印答案，不下令。用法：XW.LLM.Ask <文明序号> [城主数=2]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ask));
 	FAutoConsoleCommand GXWLLMOn(TEXT("XW.LLM.On"), TEXT("开 / 关大模型（默认关，不进存档）。用法：XW.LLM.On [1/0]"),

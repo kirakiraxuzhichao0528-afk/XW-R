@@ -28,6 +28,15 @@ struct FXWLLMConfig
 	FString Model;
 	float TimeoutSeconds = 60.0f;
 	int32 MaxConcurrent = 10;
+	/** 错峰（g5c）：一轮几回合，文明 i 在 (回合 + i) % 一轮 == 0 问王、== 1 问城主、== 2 留给精英（g6） */
+	int32 KingPeriod = 3;
+	/** 轮到问城主的回合，每个文明最多问几个（最久没问过的先） */
+	int32 GovernorsPerTurn = 2;
+	/** 急事插队：每回合每个文明最多插几个 */
+	int32 UrgentCap = 2;
+	/** 上回合以来发生了这些事就插队问王 / 问这座城的城主（事件种类的中文名） */
+	TArray<FString> UrgentKing;
+	TArray<FString> UrgentGovernor;
 	/** 读表时有没有出错（出错就不发请求） */
 	bool bValid = false;
 };

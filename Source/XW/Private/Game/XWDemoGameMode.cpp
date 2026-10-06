@@ -223,6 +223,8 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	const double T0 = FPlatformTime::Seconds();
 
+	ModelTurn.Cancel();   // 换世界：路上的大模型回复作废（g5c）
+	QueuedTurns = 0;
 	World = MakeUnique<FXWWorld>();
 
 	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
@@ -283,6 +285,7 @@ void AXWDemoGameMode::BeginCommandLogFile(int32 Seed)
 	CommandLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("CommandLogs"),
 		FString::Printf(TEXT("%s_%d.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S")), Seed));
 	CommandLogFlushed = World.IsValid() ? World->CommandLog.Num() : 0;
+	ModelTurn.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));   // 大模型调用日志放在指令日志旁边（g5c）
 }
 
 void AXWDemoGameMode::FlushCommandLog()
@@ -358,13 +361,36 @@ void AXWDemoGameMode::StepTurn()
 	}
 	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
 	const FXWWorld* WorldAtStart = World.Get();
-	ModelTurn.Begin(*World, [WeakThis, WorldAtStart, T0](const FRuleSkip& Skip)
+	ModelTurn.Begin(*World, /*bAsk*/ true, [WeakThis, WorldAtStart, T0](const FRuleSkip& Skip)
 	{
 		AXWDemoGameMode* Mode = WeakThis.Get();
 		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
 		Mode->World->RunHeldRules(Skip);
 		Mode->FinishTurn(T0);
+		Mode->PumpTurns();
 	});
+	if (ModelTurn.IsRunning())   // 真在等：只在开始时提示一次（用户 2026-10-06 定乙）
+	{
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->ShowToast(NSLOCTEXT("XWDemo", "ModelThinkingStart", "大模型思考中…"));
+		}
+	}
+}
+
+void AXWDemoGameMode::StepTurns(int32 Count)
+{
+	QueuedTurns += FMath::Max(0, Count);
+	PumpTurns();
+}
+
+void AXWDemoGameMode::PumpTurns()
+{
+	while (QueuedTurns > 0 && World.IsValid() && !IsModelThinking())
+	{
+		--QueuedTurns;
+		StepTurn();
+	}
 }
 
 void AXWDemoGameMode::FinishTurn(double StartSeconds)
@@ -493,6 +519,8 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	const FMapGenerator Generator;
 	Generator.Generate(RunningConfig.MapGen, *Context);
 
+	ModelTurn.Cancel();   // 读档：路上的大模型回复作废（g5c）
+	QueuedTurns = 0;
 	World = MoveTemp(Loaded);
 	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
 

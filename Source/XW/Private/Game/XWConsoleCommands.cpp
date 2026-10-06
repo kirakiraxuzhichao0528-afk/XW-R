@@ -15,6 +15,7 @@
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
 #include "Misc/DateTime.h"
+#include "Misc/Paths.h"
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
@@ -119,6 +120,10 @@ void GenerateCharacters(const TArray<FString>& Args)
 // ---------------------------------------------------------------------------
 
 /** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，经大模型调度（g2 里谁都不管）再补跑规则；读数应和不开时完全一样 */
+/** 长跑的最后 N 回合开着大模型真问（g5c 验证用；每回合当场等回复）。平常是 0，长跑只走规则 */
+TAutoConsoleVariable<int32> CVarSimLLMTurns(TEXT("XW.Sim.LLMTurns"), 0,
+	TEXT("> 0：XW.Sim.Run 的最后这么多回合开着大模型真问（每回合等回复），汇总在「规则兜底…大模型」那几行；调用日志写 Saved/XW/LLMLogs/sim_*.llm.jsonl"));
+
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
 
@@ -166,20 +171,29 @@ void RunSimulation(const TArray<FString>& Args)
 	World.StartGame();
 
 	// --- ⭐ 跑回合 ---
-	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑永远不真的问大模型
+	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
-	World.bHoldRuleAI = bHoldRules;
+	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
 	FXWModelTurn ModelTurn;
 	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 规则先停再补（g2）")); }
+	if (LLMTurns > 0)
+	{
+		const FString ModelLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s.llm.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
+		ModelTurn.SetLogPath(ModelLogPath);
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 最后 %d 回合开着大模型真问（g5c），调用日志 %s"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath));
+	}
 	int32 TotalBorn = 0;
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
+		const bool bAsk = Turn >= Turns - LLMTurns;
+		World.bHoldRuleAI = bHoldRules || bAsk;
 		World.AdvanceTurn();
 		if (World.bRuleAIPending)
 		{
-			ModelTurn.Begin(World, [&World](const FRuleSkip& Skip) { World.RunHeldRules(Skip); });
-			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有当场结束，规则没补跑"), World.GetCurrentTurn()); }
+			ModelTurn.Begin(World, bAsk, [&World](const FRuleSkip& Skip) { World.RunHeldRules(Skip); });
+			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
+			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有结束，规则没补跑"), World.GetCurrentTurn()); }
 		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 	}
@@ -526,12 +540,9 @@ static void StepTurns(const TArray<FString>& Args)
 		return;
 	}
 
-	for (int32 Index = 0; Index < Turns; ++Index)
-	{
-		Mode->StepTurn();
-	}
+	Mode->StepTurns(Turns);   // 开着大模型时等每回合的回复回来再走下一回合（g5c）
 
-	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] 走了 %d 回合，现在是第 %d 回合"),
+	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] 排了 %d 回合（开着大模型时等每回合的回复，边等边走），现在是第 %d 回合"),
 		Turns, Mode->GetCurrentTurn());
 }
 
