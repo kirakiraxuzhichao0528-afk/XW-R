@@ -12,6 +12,8 @@
 #include "HttpManager.h"
 #include "HttpModule.h"
 #include "LLM/XWLLMClient.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/PolicyContent.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
@@ -40,6 +42,8 @@ struct FXWModelTurn::FTurnState
 	TMap<FCivilizationHandle, TArray<FBattleMemory>> NextMemory;
 	/** 这回合问了的精英：答案键 → 精英（g6b） */
 	TMap<FString, FPersonHandle> AskedElites;
+	/** 每个请求的回调（回空重问时要再发一次，放在这里管生命期；2026-10-07） */
+	TArray<TSharedPtr<TFunction<void(const FXWLLMReply&)>>> Handlers;
 };
 
 FXWModelTurn::~FXWModelTurn()
@@ -105,6 +109,11 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			bool bDirection = false;
 			/** 这回合问不问战术（g6a：限量时最先排上） */
 			bool bBattle = false;
+			/** 同一文明拆出来的第几个请求（2026-10-07：限量时各文明的第一个先） */
+			int32 Part = 0;
+			/** 带了政令：发出去就记下这个文明政令的现状（2026-10-07） */
+			bool bPolicy = false;
+			uint32 PolicySignature = 0;
 		};
 		TArray<FPending> Pending;
 		TArray<FCivilizationHandle> Civs;
@@ -122,11 +131,24 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			// 方针（g5d）：自己的周期，和外交的定期错开
 			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);
 			const bool bDirection = (Turn + I) % DirectionPeriod == ((Config.DirectionOffset % DirectionPeriod) + DirectionPeriod) % DirectionPeriod;
+			// 政令（2026-10-07）：政体、槽、解锁的卡和上次问的时候不一样才问（第一次见到这个文明也问）
+			uint32 PolicySignature = HashCombine(GetTypeHash(CivData->Policies.Government), GetTypeHash(CivData->Policies.Slots.Num()));
+			for (const FPolicyCardDef& Card : XWPolicy::GetPolicyCards())
+			{
+				if (!Card.bAwaitingSystem && XWProgress::IsUnlocked(EUnlockType::PolicyCard, Card.Id, CivData->Progress, World.GetTrees()))
+				{
+					PolicySignature = HashCombine(PolicySignature, GetTypeHash(Card.Id));
+				}
+			}
+			const uint32* OldPolicy = LastPolicySignature.Find(Civ);
+			const bool bPolicy = !OldPolicy || *OldPolicy != PolicySignature;
 			TSet<FString> King;
 			for (const XWAITree::FDecisionInfo& D : KingDecisions)
 			{
-				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)) { King.Add(D.Name); }
+				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)
+					|| (D.When == TEXT("新政令") && bPolicy)) { King.Add(D.Name); }
 			}
+			const bool bPolicyAsked = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("新政令") && King.Contains(D.Name); });
 
 			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
 			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
@@ -193,13 +215,25 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			}
 
 			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0) { continue; }
-			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites, Config.GovernorsPerRequest));
-			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
-			const TArray<FCityHandle> Asked = Request->GovernorsAsked;
-			Pending.Add({ Civ, CivData->Name, Request, Asked, KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D)
-				{
-					return D.When == TEXT("定期") && King.Contains(D.Name);
-				}), Request->Battles.Num() > 0 });
+			// 一个请求最多几个决策点，剩下的拆进同一文明的下一个请求（2026-10-07）；城主一回合总共最多带几个
+			const bool bDirectionDue = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("定期") && King.Contains(D.Name); });
+			TSet<FString> KingPart = King;
+			int32 GovernorsLeft = Config.GovernorsPerRequest;
+			for (int32 Part = 0; Part < FMath::Max(1, Config.RequestsPerCiv); ++Part)
+			{
+				const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, KingPart, Governors, Battles, Elites,
+					FMath::Max(0, GovernorsLeft), FMath::Max(1, Config.QuestionsPerRequest)));
+				if (Request->Questions.Num() == 0) { break; }   // 都没候选：这回合没得选
+				const TArray<FCityHandle> Asked = Request->GovernorsAsked;
+				Pending.Add({ Civ, CivData->Name, Request, Asked, Part == 0 && bDirectionDue, Request->Battles.Num() > 0, Part, Part == 0 && bPolicyAsked, PolicySignature });
+				// 这个请求带上了的，下一个请求不再带
+				GovernorsLeft -= Asked.Num();
+				Governors.RemoveAll([&Asked](const FModelGovernorAsk& G) { return Asked.Contains(G.City); });
+				Battles.RemoveAll([&Request](const FModelBattleAsk& B) { for (const TPair<FString, FModelBattleAsk>& X : Request->Battles) { if (X.Value.Zone == B.Zone) { return true; } } return false; });
+				Elites.RemoveAll([&Request](FPersonHandle E) { for (const TPair<FString, FPersonHandle>& X : Request->Elites) { if (X.Value == E) { return true; } } return false; });
+				KingPart.Reset();   // 王只在第一个请求里
+				if ((Governors.Num() == 0 || GovernorsLeft <= 0) && Battles.Num() == 0 && Elites.Num() == 0) { break; }
+			}
 		}
 
 		// 每回合限量：有交战要问的先（g6a），再带方针的（g5d 补；同一回合最多一个文明轮到方针），再按最久没问过的文明先，其余这回合走规则
@@ -207,6 +241,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		{
 			if (A.bBattle != Bb.bBattle) { return A.bBattle; }
 			if (A.bDirection != Bb.bDirection) { return A.bDirection; }
+			if (A.Part != Bb.Part) { return A.Part < Bb.Part; }   // 各文明的第一个请求先（2026-10-07）
 			const int32* TA = LastAskedCiv.Find(A.Civ);
 			const int32* TB = LastAskedCiv.Find(Bb.Civ);
 			return (TA ? *TA : MIN_int32) < (TB ? *TB : MIN_int32);
@@ -244,10 +279,30 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			Tools.Add(XWLLM::MakeTool(XWModelPrompt::GetToolName(), XWModelPrompt::GetToolDescription(), XWModelPrompt::GetToolParameters()));
 			const TWeakPtr<FTurnState> Weak = State;
 			const FString CivName = P.Name;
-			XWLLM::SendChat(Messages, Tools, [Weak, Request, Civ, CivName](const FXWLLMReply& Reply)
+			const TSharedPtr<TFunction<void(const FXWLLMReply&)>> Handler = MakeShared<TFunction<void(const FXWLLMReply&)>>();
+			State->Handlers.Add(Handler);
+			const TWeakPtr<TFunction<void(const FXWLLMReply&)>> WeakHandler = Handler;
+			const bool bRetryEmpty = Config.bRetryEmpty;
+			const bool bPolicy = P.bPolicy;
+			const uint32 PolicySignature = P.PolicySignature;
+			TSharedRef<int32> Attempt = MakeShared<int32>(0);
+			*Handler = [Weak, Request, Civ, CivName, Messages, Tools, WeakHandler, bRetryEmpty, Attempt, bPolicy, PolicySignature](const FXWLLMReply& Reply)
 			{
 				const TSharedPtr<FTurnState> S = Weak.Pin();
 				if (!S.IsValid()) { return; }   // 作废了（读档、重开、等超时）
+				// 服务器回空：预算里还够等一次就重问一次（2026-10-07 用户定乙）
+				if (bRetryEmpty && *Attempt == 0 && Reply.bOk && XWLLM::FindToolArguments(Reply, XWModelPrompt::GetToolName(), TEXT("answers")).IsEmpty())
+				{
+					const double Left = S->Budget - (FPlatformTime::Seconds() - S->StartedAt);
+					const TSharedPtr<TFunction<void(const FXWLLMReply&)>> Self = WeakHandler.Pin();
+					if (Self.IsValid() && Left > FMath::Max(3.0, S->Owner->AvgSeconds))
+					{
+						++*Attempt;
+						UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合「%s」：服务器回空（%.1f 秒），重问一次"), Request->Turn, *CivName, Reply.Seconds);
+						XWLLM::SendChat(Messages, Tools, *Self);
+						return;
+					}
+				}
 				FXWWorld& W = *S->World;
 				FRuleStats& Stats = W.RuleStats.FindOrAdd(Civ);
 				if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
@@ -269,6 +324,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					XWModelPrompt::Remember(W, *Request, Parsed, &S->Skip.MemoryWrites);   // 记忆（g6c）：答了就记，进存档；g7 跟着答案进回放日志
 				}
 				if (!Error.IsEmpty()) { ++Stats.ModelFailed; }
+				else if (bPolicy) { S->Owner->LastPolicySignature.Add(Civ, PolicySignature); }   // 政令：答回来了才算问过，到下次政体、槽、卡变了再问；失败、超时的下回合再问
 				Stats.ModelAnswered += Parsed.Num();
 
 				// 漏答的决策点（走规则）
@@ -347,7 +403,8 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					*(FString(bFromText ? TEXT("（没调工具，从正文取）") : TEXT("")) + (Issues.Num() > 0 ? FString::Printf(TEXT("，%d 处对不上"), Issues.Num()) : FString())));
 
 				if (--S->Outstanding <= 0) { Finish(S); }
-			});
+			};
+			XWLLM::SendChat(Messages, Tools, *Handler);
 		}
 	}
 	if (State->Outstanding == 0) { Finish(State); return; }

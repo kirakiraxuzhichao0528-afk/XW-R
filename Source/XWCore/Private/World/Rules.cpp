@@ -543,6 +543,7 @@ namespace
 			Add(TEXT("外交"), [](FKingTreeContext& X) { DecideDiplomacy(X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
 			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
 			Add(TEXT("保持方针"), [](FKingTreeContext&) {}, TEXT("规则兜底不定方针，什么都不做（g5d：方针只由大模型定）"));
+			Add(TEXT("保持政令"), [](FKingTreeContext&) {}, TEXT("规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）"));
 		}
 	};
 	FKingLeaves GKingLeaves;

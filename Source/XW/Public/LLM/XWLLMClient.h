@@ -44,6 +44,12 @@ struct FXWLLMConfig
 	int32 GovernorsPerRequest = 10;
 	/** 决策表「隔回合问」的那几项：同一座城隔几回合问一次 */
 	int32 GovernorInterval = 3;
+	/** 一个请求最多几个决策点（王那一段不拆）；超出的拆进同一文明的下一个请求（2026-10-07：大请求更容易被服务器回空） */
+	int32 QuestionsPerRequest = 5;
+	/** 一个文明一回合最多拆成几个请求 */
+	int32 RequestsPerCiv = 3;
+	/** 服务器回空（没调用工具、正文也取不到答案）时，预算里还够等就重问一次（2026-10-07） */
+	bool bRetryEmpty = true;
 	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */
 	int32 DiplomacyPeriod = 10;
 	/** 上回合以来牵涉本国的这些事 → 问王的外交（事件种类的中文名） */

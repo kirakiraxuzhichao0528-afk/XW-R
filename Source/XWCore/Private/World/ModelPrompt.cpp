@@ -12,6 +12,8 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "Misc/FileHelper.h"
+#include "Progress/PolicyContent.h"
+#include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "Progress/ProgressTypes.h"
 #include "Serialization/JsonReader.h"
@@ -333,6 +335,42 @@ namespace
 					}
 				}
 			}
+			if (D.Verbs.Contains(ECommandVerb::SlotPolicy))   // 政令（2026-10-07）：每个槽 × 能换上的卡（「对应系统还没有」的卡不列）
+			{
+				const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+				TArray<FString> PolicyLines;
+				for (const FPolicySlotParts& Parts : Obs.PolicyParts)
+				{
+					if (!CivData || !CivData->Policies.Slots.IsValidIndex(Parts.Slot)) { continue; }
+					const FPolicySlot& Slot = CivData->Policies.Slots[Parts.Slot];
+					const FPolicyCardDef* Now = XWPolicy::FindCard(Slot.Card);
+					TArray<FString> CardLines;
+					for (FName CardId : Parts.Cards)
+					{
+						const FPolicyCardDef* Card = XWPolicy::FindCard(CardId);
+						if (!Card || Card->bAwaitingSystem) { continue; }
+						FXWCommand T;
+						T.Verb = ECommandVerb::SlotPolicy;
+						T.Issuer = Obs.Issuer;
+						T.Id = CardId;
+						T.Slot = Parts.Slot;
+						CardLines.Add(TEXT("  - ") + B.Add(Whole(Who, D.Name, T, FString::Printf(TEXT("%s：%s"), *Card->DisplayName, *Card->Effect))));
+					}
+					if (CardLines.Num() == 0) { continue; }
+					PolicyLines.Add(FString::Printf(TEXT("- %s槽 %d，现在插着「%s」%s，可以换成："), GetPolicySlotTypeName(Slot.Type), Parts.Slot + 1,
+						Now ? *Now->DisplayName : TEXT("空"), Now ? *FString::Printf(TEXT("（%s）"), *Now->Effect) : TEXT("")));
+					PolicyLines.Append(CardLines);
+				}
+				if (PolicyLines.Num() > 0 && CivData)
+				{
+					FCivilizationPolicies NoFree = CivData->Policies;
+					NoFree.FreeSwaps = 0;
+					const float Paid = XWPolicy::GetSwapCost(NoFree, CivData->Progress, World.PolicyParams, false);
+					Lines.Add(FString::Printf(TEXT("（免费换卡还剩 %d 次；用完后每换一张 %g 金币，现有金币 %g）"),
+						CivData->Policies.FreeSwaps, Paid, CivData->Treasury.Values[(int32)EYieldType::Gold]));
+					Lines.Append(PolicyLines);
+				}
+			}
 			const FString Block = DecisionBlock(D, Lines);
 			if (Block.IsEmpty()) { continue; }
 			B.Request.Questions.Add(Who + TEXT("|") + D.Name, XWRules::ModelAnswerKey(EAITreeKind::King, Civ, D.Name));
@@ -636,7 +674,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 }
 
 FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors)
+	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors, int32 MaxQuestions)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -668,7 +706,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	TMap<FString, int32> SeenNames;
 	for (const FModelGovernorAsk& Ask : Governors)
 	{
-		if (R.GovernorsAsked.Num() >= MaxGovernors) { break; }   // 只算真有题目的城（2026-10-07）
+		if (R.GovernorsAsked.Num() >= MaxGovernors || R.Questions.Num() >= MaxQuestions) { break; }   // 只算真有题目的城；决策点到上限就留给下一个请求（2026-10-07）
 		const FCityHandle CityHandle = Ask.City;
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { continue; }
@@ -684,6 +722,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	// 战场（g6a）：领头的称呼「领头·人名」，同名加序号
 	for (const FModelBattleAsk& Ask : Battles)
 	{
+		if (R.Questions.Num() >= MaxQuestions) { break; }
 		const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
 		if (!Leader) { continue; }
 		int32& Count = SeenNames.FindOrAdd(TEXT("领头·") + Leader->Name);
@@ -694,6 +733,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	// 精英（g6b）：称呼「精英·人名」，同名加序号
 	for (FPersonHandle Elite : Elites)
 	{
+		if (R.Questions.Num() >= MaxQuestions) { break; }
 		const FPerson* Person = World.GetEntities().FindPerson(Elite);
 		if (!Person) { continue; }
 		int32& Count = SeenNames.FindOrAdd(TEXT("精英·") + Person->Name);
@@ -982,7 +1022,17 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			}
 			switch (C->Part)
 			{
-			case FModelCandidate::EPart::Whole: Answer.Commands.Add(C->Command); break;
+			case FModelCandidate::EPart::Whole:
+				if (C->Command.Verb == ECommandVerb::SlotPolicy && Answer.Commands.ContainsByPredicate([C](const FXWCommand& X)
+					{
+						return X.Verb == ECommandVerb::SlotPolicy && (X.Slot == C->Command.Slot || X.Id == C->Command.Id);
+					}))
+				{
+					OutIssues.Add(FString::Printf(TEXT("政令同一个槽或同一张卡选了不止一次，取第一个，「%s」丢掉"), *Id));   // 2026-10-07
+					break;
+				}
+				Answer.Commands.Add(C->Command);
+				break;
 			case FModelCandidate::EPart::CraftEquipment:
 				if (!Equipment.IsNone()) { OutIssues.Add(TEXT("打造选了不止一个装备，用第一个")); break; }
 				Equipment = C->PartId; CraftTemplate = C; break;

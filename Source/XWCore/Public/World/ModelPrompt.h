@@ -129,7 +129,8 @@ namespace XWModelPrompt
 {
 	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
 	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {}, int32 MaxGovernors = MAX_int32);
+		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {}, int32 MaxGovernors = MAX_int32,
+		int32 MaxQuestions = MAX_int32);
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
 	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);
