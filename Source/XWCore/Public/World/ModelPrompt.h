@@ -1,0 +1,98 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Dom/JsonObject.h"
+#include "World/Rules.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 给大模型出题、读答案（AI 第 g5b 步，2026-10-06）
+ * ============================================================================
+ *
+ * 纯逻辑，不联网：一个文明一个请求（系统提示 + 用户消息 + 带编号的候选），回答读回来变成 g5a 的答案（`FRuleSkip::Answers`）。
+ * 发请求在 `XW` 模块（`XWLLM`）。
+ *
+ * | 项 | 定案 |
+ * | --- | --- |
+ * | 系统提示 | `AI/Prompt_System.md` 模板：世界观（`AI/Prompt_World.md`）、主神和呓语（`AI/Gods.csv`）、回答规矩 |
+ * | 用户消息 | Markdown：本国局面摘要 → 每个要问的人（人设 + 城主的本城局面 + 每个决策点的候选编号） |
+ * | 候选 | 决策表（`AI/Decisions.csv`）的动词从局面的候选行动里筛；排区域、排构筑神迹按格子拆（每种挑相邻加成高的几格）；打造拆成装备 / 安抚物 / 奇珍三种部件；提交易按对象国拆成「给 / 要」部件（用户 2026-10-06 定：格子、配料、交易物都让大模型选） |
+ * | 回答 | 只有一个工具 `issue_orders`：每条「谁、决策点、选的编号、理由、心理活动」；编号对不上的丢掉并记下 |
+ * | 人设 | 名字、性别、年龄、序列、信奉；性格先给由四根轴推出的四个字母（临时，人格模拟等用户按荣格八维重定） |
+ * ============================================================================
+ */
+
+/** 一个候选（g5b） */
+struct FModelCandidate
+{
+	/** 部件种类：整条指令，或打造 / 提交易的一个部件 */
+	enum class EPart : uint8
+	{
+		Whole,
+		CraftEquipment,
+		CraftAppeasement,
+		CraftLuxury,
+		DealGive,
+		DealWant
+	};
+
+	/** 编号（一个请求里唯一：A1、A2……） */
+	FString Id;
+	/** 谁（「王」或「城主·城名」） */
+	FString Who;
+	FString Decision;
+	EPart Part = EPart::Whole;
+	/** 整条：完整指令；部件：拼指令的模板（下令人、城、项目、对象国） */
+	FXWCommand Command;
+	FName PartId;
+	FItemHandle PartItem;
+	FDealItem DealItem;
+	/** 给大模型看的一行（不含编号） */
+	FString Text;
+};
+
+/** 一个文明一次的请求 */
+struct FModelRequest
+{
+	FCivilizationHandle Civ;
+	int32 Turn = 0;
+	FString System;
+	FString User;
+	TArray<FModelCandidate> Candidates;
+	/** 问了哪些：「谁|决策点」→ 答案键（`XWRules::ModelAnswerKey`） */
+	TMap<FString, FString> Questions;
+};
+
+/** 读回来的一条回答（打印、写日志用） */
+struct FModelParsedAnswer
+{
+	FString Who;
+	FString Decision;
+	TArray<FString> Choices;
+	FString Reason;
+	FString Monologue;
+	/** 取出来要下的令 */
+	TArray<FXWCommand> Commands;
+};
+
+namespace XWModelPrompt
+{
+	/** 组一个文明的请求：`bKing` 问不问王，`Governors` 问哪几座城的城主。没东西可问时 `Questions` 是空的 */
+	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, bool bKing, const TArray<FCityHandle>& Governors);
+
+	/** 回答工具的名字、说明、参数（JSON Schema） */
+	XWCORE_API const TCHAR* GetToolName();
+	XWCORE_API FString GetToolDescription();
+	XWCORE_API TSharedRef<FJsonObject> GetToolParameters();
+
+	/**
+	 * 读回答：工具参数（JSON 字符串）→ 答案放进 `OutAnswers.Answers`；`OutParsed` 逐条记下（打印用）；
+	 * 对不上的（没问过的人或决策点、不存在的编号、打造缺装备、交易混了几个对象国）记进 `OutIssues`
+	 */
+	XWCORE_API void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& ArgumentsJson,
+		FRuleSkip& OutAnswers, TArray<FModelParsedAnswer>& OutParsed, TArray<FString>& OutIssues);
+}

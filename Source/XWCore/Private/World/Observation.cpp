@@ -1596,6 +1596,41 @@ namespace
 	}
 
 	/** 候选指令的一句中文说明（给大模型看；下令用同一个对象里的字段） */
+	/** 指令里一个 Id 的中文名：按指令种类先猜是哪张表，再挨个表查；查不到返回空串（g5b：给大模型列候选要看得懂） */
+	FString IdDisplayName(const FXWWorld& World, const FXWCommand& C, FName Id)
+	{
+		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
+		if (C.Verb == ECommandVerb::Trial) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
+		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::Purchase)
+		{
+			for (int32 T = 0; T < (int32)EDistrictType::Num; ++T)
+			{
+				if (Id == FName(GetDistrictTypeId((EDistrictType)T))) { return GetDistrictTypeName((EDistrictType)T); }
+			}
+		}
+		if (C.Verb == ECommandVerb::SlotSkill || C.Verb == ECommandVerb::PrioritizeBlueprint)
+		{
+			const FString Skill = SkillName(Id);
+			if (Skill != Id.ToString()) { return Skill; }
+		}
+		if (const FProgressNode* N = World.GetTrees().FindNode(Id)) { return N->DisplayName; }
+		if (const FWonderDef* D = XWWonder::Find(Id)) { return D->DisplayName; }
+		if (const FBuildingDef* D = XWBuilding::Find(Id)) { return D->DisplayName; }
+		if (const FProjectDef* D = XWProject::Find(Id)) { return D->DisplayName; }
+		if (const FCreedDef* D = XWCreeds::Find(Id)) { return D->Name; }
+		if (const FPolicyCardDef* D = XWPolicy::FindCard(Id)) { return D->DisplayName; }
+		if (const FEquipmentDef* D = XWEquipment::Find(Id)) { return D->Name; }
+		if (const FResourceDefinition* D = XWResources::Find(Id)) { return D->DisplayName; }
+		if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; }
+		return FString();
+	}
+
+	FString IdText(const FXWWorld& World, const FXWCommand& C, FName Id)
+	{
+		const FString Name = IdDisplayName(World, C, Id);
+		return Name.IsEmpty() ? Id.ToString() : FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString());
+	}
+
 	FString Describe(const FXWWorld& World, const FXWCommand& C)
 	{
 		FString S = GetCommandVerbName(C.Verb);
@@ -1607,13 +1642,11 @@ namespace
 		if (C.Target.IsSet()) { S += TEXT(" ") + PersonName(World, C.Target); }
 		if (C.City.IsSet()) { S += TEXT(" ") + CityName(World, C.City); }
 		if (C.Item.IsSet()) { S += TEXT(" ") + ItemName(World, C.Item); }
-		if (!C.Id.IsNone())
-		{
-			const FImprovementDef* Imp = C.Verb == ECommandVerb::Improve ? XWImprovements::Find(C.Id) : nullptr;
-			const FLandmarkDef* Landmark = C.Verb == ECommandVerb::Trial ? XWLandmarks::Find(C.Id) : nullptr;
-			S += TEXT(" ") + (Imp ? Imp->DisplayName : Landmark ? Landmark->DisplayName : C.Id.ToString());
-		}
+		if (!C.Id.IsNone()) { S += TEXT(" ") + IdText(World, C, C.Id); }
+		for (FName Extra : C.Ids) { if (!Extra.IsNone()) { S += TEXT(" ") + IdText(World, C, Extra); } }   // 打造：装备、奇珍
 		if (C.Slot != INDEX_NONE) { S += FString::Printf(TEXT(" 槽 %d"), C.Slot + 1); }
+		if (C.TargetCity.IsSet()) { S += TEXT(" → ") + CityName(World, C.TargetCity); }   // 开商路、传教等：去哪座城
+		if (C.TargetCiv.IsSet()) { S += TEXT(" 对 ") + CivName(World, C.TargetCiv); }   // 外交：对哪国
 		return S;
 	}
 
@@ -2378,6 +2411,31 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	}
 	Root->SetArrayField(TEXT("dealParts"), DealParts);
 	return Write(Root, bPretty);
+}
+
+FString DescribeCommand(const FXWWorld& World, const FXWCommand& Command)
+{
+	return Describe(World, Command);
+}
+
+FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item)
+{
+	const TSharedRef<FJsonObject> O = DealItemJson(World, Item);
+	FString Out = O->GetStringField(TEXT("kind"));
+	FString Text;
+	double Amount = 0.0;
+	if (O->TryGetNumberField(TEXT("amount"), Amount)) { Out += FString::Printf(TEXT(" %g"), Amount); }
+	else if (O->TryGetStringField(TEXT("amount"), Text)) { Out += TEXT(" ") + Text; }
+	for (const TCHAR* Key : { TEXT("id"), TEXT("item"), TEXT("city") })
+	{
+		if (O->TryGetStringField(Key, Text)) { Out += TEXT(" ") + Text; }
+	}
+	return Out;
+}
+
+FString DescribeItem(const FXWWorld& World, FItemHandle Item)
+{
+	return ItemText(World, Item);
 }
 
 } // namespace XWObserve

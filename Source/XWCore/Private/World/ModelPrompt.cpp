@@ -1,0 +1,616 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/ModelPrompt.h"
+
+#include "Core/XWData.h"
+#include "Entity/AttributeTypes.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/DistrictTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/SequenceTable.h"
+#include "Misc/FileHelper.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "World/AIRules.h"
+#include "World/BehaviorTree.h"
+#include "World/DistrictAdjacency.h"
+#include "World/EquipmentTypes.h"
+#include "World/Observation.h"
+#include "World/ResourceTypes.h"
+#include "World/Wonders.h"
+#include "World/XWWorld.h"
+
+namespace XWModelPrompt
+{
+
+namespace
+{
+	/** 「打造」这个决策点按部件拆（装备 / 安抚物 / 奇珍），别的含「挂项目」的决策点不列打造项目 */
+	const TCHAR* CraftDecision = TEXT("打造");
+
+	// ---- 提示词数据（AI/Prompt_System.md、AI/Prompt_World.md、AI/Gods.csv） ----
+
+	struct FPromptData
+	{
+		FString SystemTemplate;
+		FString World;
+		/** 途径 → 呓语 */
+		TMap<FName, TArray<FString>> Murmurs;
+		bool bLoaded = false;
+	};
+
+	FPromptData& Data() { static FPromptData D; return D; }
+
+	/** 读一个文本文件，取 `---` 那行以下的部分（上面是给人看的说明） */
+	FString ReadBody(const TCHAR* File, TArray<FString>& OutErrors)
+	{
+		FString Text;
+		if (!FFileHelper::LoadFileToString(Text, *(XWData::GetDataDir() / File))) { OutErrors.Add(FString::Printf(TEXT("%s 读不到"), File)); return FString(); }
+		Text.ReplaceInline(TEXT("\r\n"), TEXT("\n"));
+		const int32 Sep = Text.Find(TEXT("\n---\n"));
+		if (Sep == INDEX_NONE) { OutErrors.Add(FString::Printf(TEXT("%s 缺「---」分隔行（它以下的内容才发给大模型）"), File)); return FString(); }
+		return Text.Mid(Sep + 5).TrimStartAndEnd();
+	}
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		FPromptData Out;
+		Out.bLoaded = true;
+		Out.SystemTemplate = ReadBody(TEXT("AI/Prompt_System.md"), OutErrors);
+		Out.World = ReadBody(TEXT("AI/Prompt_World.md"), OutErrors);
+		static const TArray<FString> Required = { TEXT("Pathway"), TEXT("Murmurs") };
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("AI/Gods.csv"), Required, T, OutErrors))
+		{
+			const int32 PathCol = T.FindColumn(TEXT("Pathway"));
+			const int32 MurCol = T.FindColumn(TEXT("Murmurs"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				TArray<FString> Lines;
+				XWData::SplitList(T.Get(Row, MurCol), Lines);
+				Out.Murmurs.Add(FName(*T.Get(Row, PathCol).TrimStartAndEnd()), Lines);
+			}
+		}
+		Data() = MoveTemp(Out);
+	}
+
+	FXWDataTableRegistrar GTable(TEXT("AIPrompt"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+
+	const FPromptData& Get()
+	{
+		if (!Data().bLoaded)
+		{
+			TArray<FString> Errors;
+			Load(Errors);
+			XWData::LogErrors(TEXT("AIPrompt"), Errors);
+		}
+		return Data();
+	}
+
+	// ---- 局面 JSON → Markdown 摘要 ----
+
+	bool IsScalar(const TSharedPtr<FJsonValue>& V)
+	{
+		return V.IsValid() && (V->Type == EJson::String || V->Type == EJson::Number || V->Type == EJson::Boolean);
+	}
+
+	FString Scalar(const TSharedPtr<FJsonValue>& V)
+	{
+		switch (V->Type)
+		{
+		case EJson::String: return V->AsString();
+		case EJson::Boolean: return V->AsBool() ? TEXT("是") : TEXT("否");
+		case EJson::Number:
+		{
+			const double D = V->AsNumber();
+			return FMath::IsNearlyEqual(D, FMath::RoundToDouble(D)) ? FString::Printf(TEXT("%lld"), (int64)FMath::RoundToDouble(D)) : FString::Printf(TEXT("%.1f"), D);
+		}
+		default: return FString();
+		}
+	}
+
+	bool AllScalarFields(const TSharedPtr<FJsonObject>& O)
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values) { if (!IsScalar(P.Value)) { return false; } }
+		return true;
+	}
+
+	FString InlineObject(const TSharedPtr<FJsonObject>& O)
+	{
+		TArray<FString> Parts;
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values) { Parts.Add(P.Key + TEXT("：") + Scalar(P.Value)); }
+		return FString::Join(Parts, TEXT("；"));
+	}
+
+	/** 对象逐字段写成缩进的列表；全是标量的小对象写成一行；`Skip` 里的字段不写（候选、格子等另外列或太长） */
+	void RenderObject(const TSharedPtr<FJsonObject>& O, int32 Depth, const TSet<FString>& Skip, FString& Out)
+	{
+		const FString Indent = FString::ChrN(Depth * 2, TEXT(' '));
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values)
+		{
+			const TSharedPtr<FJsonValue>& V = P.Value;
+			if (Skip.Contains(P.Key) || !V.IsValid() || V->Type == EJson::Null) { continue; }
+			if (IsScalar(V)) { Out += Indent + TEXT("- ") + P.Key + TEXT("：") + Scalar(V) + TEXT("\n"); continue; }
+			if (V->Type == EJson::Object)
+			{
+				const TSharedPtr<FJsonObject> Child = V->AsObject();
+				if (!Child.IsValid() || Child->Values.Num() == 0) { continue; }
+				if (AllScalarFields(Child)) { Out += Indent + TEXT("- ") + P.Key + TEXT("：") + InlineObject(Child) + TEXT("\n"); }
+				else { Out += Indent + TEXT("- ") + P.Key + TEXT("：\n"); RenderObject(Child, Depth + 1, Skip, Out); }
+				continue;
+			}
+			if (V->Type != EJson::Array) { continue; }
+			const TArray<TSharedPtr<FJsonValue>>& Arr = V->AsArray();
+			if (Arr.Num() == 0) { continue; }
+			bool bAllScalar = true;
+			for (const TSharedPtr<FJsonValue>& E : Arr) { bAllScalar &= IsScalar(E); }
+			if (bAllScalar)
+			{
+				TArray<FString> Items;
+				for (const TSharedPtr<FJsonValue>& E : Arr) { Items.Add(Scalar(E)); }
+				Out += Indent + TEXT("- ") + P.Key + TEXT("：") + FString::Join(Items, TEXT("、")) + TEXT("\n");
+				continue;
+			}
+			Out += Indent + TEXT("- ") + P.Key + TEXT("：\n");
+			for (const TSharedPtr<FJsonValue>& E : Arr)
+			{
+				if (IsScalar(E)) { Out += Indent + TEXT("  - ") + Scalar(E) + TEXT("\n"); continue; }
+				const TSharedPtr<FJsonObject> EO = E.IsValid() && E->Type == EJson::Object ? E->AsObject() : nullptr;
+				if (!EO.IsValid()) { continue; }
+				if (AllScalarFields(EO)) { Out += Indent + TEXT("  - ") + InlineObject(EO) + TEXT("\n"); }
+				else { Out += Indent + TEXT("  -\n"); RenderObject(EO, Depth + 2, Skip, Out); }
+			}
+		}
+	}
+
+	FString JsonToMarkdown(const FString& Json, const TSet<FString>& Skip)
+	{
+		TSharedPtr<FJsonObject> Root;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Json);
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { return TEXT("（局面读不出来）\n"); }
+		FString Out;
+		RenderObject(Root, 0, Skip, Out);
+		return Out;
+	}
+
+	// ---- 人设 ----
+
+	/** 由现有四根性格轴推出的四个字母（临时；人格模拟等用户按荣格八维重定） */
+	FString Letters(const FPersonality& P)
+	{
+		FString S;
+		S += P.Get(EPersonalityAxis::ExtraversionIntroversion) > 0.0f ? TEXT("E") : TEXT("I");
+		S += P.Get(EPersonalityAxis::SensingIntuition) > 0.0f ? TEXT("N") : TEXT("S");
+		S += P.Get(EPersonalityAxis::ThinkingFeeling) > 0.0f ? TEXT("F") : TEXT("T");
+		S += P.Get(EPersonalityAxis::JudgingPerceiving) > 0.0f ? TEXT("P") : TEXT("J");
+		return S;
+	}
+
+	FString Persona(const FXWWorld& World, FPersonHandle H, const FString& GodName)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return TEXT("（这个人不在了）"); }
+		return FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。性格（临时，只有四个字母，人格模拟待重定）：%s"),
+			*P->Name, GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), *GodName, *Letters(P->Personality));
+	}
+
+	FString CivName(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		return C ? C->Name : TEXT("?");
+	}
+
+	// ---- 候选 ----
+
+	/** 往请求里加候选，统一编号 */
+	struct FBuilder
+	{
+		FModelRequest& Request;
+		int32 Next = 1;
+
+		/** 加一个候选，返回「A5 说明」 */
+		FString Add(FModelCandidate C)
+		{
+			C.Id = FString::Printf(TEXT("A%d"), Next++);
+			const FString Line = C.Id + TEXT(" ") + C.Text;
+			Request.Candidates.Add(MoveTemp(C));
+			return Line;
+		}
+	};
+
+	FModelCandidate Whole(const FString& Who, const FString& Decision, const FXWCommand& Command, const FString& Text)
+	{
+		FModelCandidate C;
+		C.Who = Who;
+		C.Decision = Decision;
+		C.Part = FModelCandidate::EPart::Whole;
+		C.Command = Command;
+		C.Text = Text;
+		return C;
+	}
+
+	FModelCandidate PartOf(const FString& Who, const FString& Decision, FModelCandidate::EPart Part, const FXWCommand& Template, const FString& Text)
+	{
+		FModelCandidate C = Whole(Who, Decision, Template, Text);
+		C.Part = Part;
+		return C;
+	}
+
+	/** 一个决策点的标题和候选行；没候选返回空串 */
+	FString DecisionBlock(const XWAITree::FDecisionInfo& D, const TArray<FString>& Lines)
+	{
+		if (Lines.Num() == 0) { return FString(); }
+		FString Out = FString::Printf(TEXT("#### 决策点「%s」：%s\n"), *D.Name, *D.Note);
+		for (const FString& L : Lines) { Out += L + TEXT("\n"); }
+		return Out + TEXT("\n");
+	}
+
+	/** 王：研究、外交、信条（决策表里王的决策点） */
+	FString KingSection(const FXWWorld& World, FCivilizationHandle Civ, const FString& GodName, FBuilder& B)
+	{
+		const FCivObservation Obs = XWObserve::ObserveCivilization(World, Civ);
+		if (!Obs.Issuer.IsSet()) { return FString(); }
+		const FString Who = TEXT("王");
+		TArray<XWAITree::FDecisionInfo> Decisions;
+		XWAITree::GetDecisions(EAITreeKind::King, Decisions);
+		FString Body;
+		for (const XWAITree::FDecisionInfo& D : Decisions)
+		{
+			TArray<FString> Lines;
+			for (const FXWCommand& C : Obs.Actions)
+			{
+				if (!D.Verbs.Contains(C.Verb) || C.Verb == ECommandVerb::ProposeDeal) { continue; }
+				Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, XWObserve::DescribeCommand(World, C))));
+			}
+			if (D.Verbs.Contains(ECommandVerb::ProposeDeal))
+			{
+				for (const FDealParts& Parts : Obs.DealParts)
+				{
+					if (Parts.CanGive.Num() == 0 && Parts.CanAsk.Num() == 0) { continue; }
+					const FString Partner = CivName(World, Parts.Partner);
+					FXWCommand T;
+					T.Verb = ECommandVerb::ProposeDeal;
+					T.Issuer = Obs.Issuer;
+					T.TargetCiv = Parts.Partner;
+					Lines.Add(FString::Printf(TEXT("- 对「%s」提交易（给什么、要什么都从这一组里选）："), *Partner));
+					for (const FDealItem& Item : Parts.CanGive)
+					{
+						FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::DealGive, T, TEXT("给：") + XWObserve::DescribeDealItem(World, Item));
+						C.DealItem = Item;
+						Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
+					}
+					for (const FDealItem& Item : Parts.CanAsk)
+					{
+						FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::DealWant, T, TEXT("要：") + XWObserve::DescribeDealItem(World, Item));
+						C.DealItem = Item;
+						Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
+					}
+				}
+			}
+			const FString Block = DecisionBlock(D, Lines);
+			if (Block.IsEmpty()) { continue; }
+			B.Request.Questions.Add(Who + TEXT("|") + D.Name, XWRules::ModelAnswerKey(EAITreeKind::King, Civ, D.Name));
+			Body += Block;
+		}
+		if (Body.IsEmpty()) { return FString(); }
+		return FString::Printf(TEXT("### %s\n人设：%s\n\n%s"), *Who, *Persona(World, Obs.Issuer, GodName), *Body);
+	}
+
+	/** 城主：排产、购买、项目、买地、开商路、打造（决策表里城主的决策点） */
+	FString GovernorSection(const FXWWorld& World, FCityHandle CityHandle, const FString& Who, const FString& GodName, FBuilder& B)
+	{
+		const FCityObservation Obs = XWObserve::ObserveCity(World, CityHandle);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		if (!City || !Civ || !Obs.Issuer.IsSet()) { return FString(); }
+		const int32 MaxTiles = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("候选格子上限")));
+		const bool bCraft = Obs.Craft.bListed;
+
+		TArray<XWAITree::FDecisionInfo> Decisions;
+		XWAITree::GetDecisions(EAITreeKind::Governor, Decisions);
+		FString Body;
+		for (const XWAITree::FDecisionInfo& D : Decisions)
+		{
+			TArray<FString> Lines;
+			const bool bCraftDecision = D.Name == CraftDecision;
+			if (!bCraftDecision)
+			{
+				for (int32 I = 0; I < Obs.Actions.Num(); ++I)
+				{
+					const FXWCommand& C = Obs.Actions[I];
+					if (!D.Verbs.Contains(C.Verb)) { continue; }
+					if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::EnqueueWonder) { continue; }   // 按格子另外列
+					if (C.Verb == ECommandVerb::StartProject && bCraft && C.Id == Obs.Craft.Project) { continue; }   // 打造另外列
+					FString Text = XWObserve::DescribeCommand(World, C);
+					if (const float* Cost = Obs.ActionCosts.Find(I)) { Text += FString::Printf(TEXT("（要 %g）"), *Cost); }
+					Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, Text)));
+				}
+			}
+			// 排区域：每种区域挑相邻加成高的几格
+			if (D.Verbs.Contains(ECommandVerb::EnqueueDistrict))
+			{
+				for (const FPlacementParts& Parts : Obs.DistrictSites)
+				{
+					struct FSite { int32 Tile; FYields Adj; float Value; };
+					TArray<FSite> Sites;
+					for (int32 Tile : Parts.Tiles)
+					{
+						FDistrict Probe;
+						Probe.Type = Parts.DistrictType;
+						Probe.TileIndex = Tile;
+						Probe.City = CityHandle;
+						const FYields Adj = XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts());
+						Sites.Add({ Tile, Adj, XWAIRules::WeightedYield(Adj) });
+					}
+					Sites.Sort([](const FSite& A, const FSite& Bb) { return A.Value != Bb.Value ? A.Value > Bb.Value : A.Tile < Bb.Tile; });
+					for (int32 S = 0; S < Sites.Num() && S < MaxTiles; ++S)
+					{
+						FXWCommand C;
+						C.Verb = ECommandVerb::EnqueueDistrict;
+						C.Issuer = Obs.Issuer;
+						C.City = CityHandle;
+						C.Id = FName(GetDistrictTypeId(Parts.DistrictType));
+						C.Tile = Sites[S].Tile;
+						const FString AdjText = XWData::FormatYields(Sites[S].Adj);
+						Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, FString::Printf(TEXT("%s %s，相邻加成：%s"), *XWObserve::DescribeCommand(World, C),
+							GetDistrictTypeName(Parts.DistrictType), AdjText.IsEmpty() ? TEXT("无") : *AdjText))));
+					}
+				}
+			}
+			// 排构筑神迹：每个神迹列几格
+			if (D.Verbs.Contains(ECommandVerb::EnqueueWonder))
+			{
+				for (const FPlacementParts& Parts : Obs.WonderSites)
+				{
+					TArray<int32> Tiles = Parts.Tiles;
+					Tiles.Sort();
+					const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
+					for (int32 S = 0; S < Tiles.Num() && S < MaxTiles; ++S)
+					{
+						FXWCommand C;
+						C.Verb = ECommandVerb::EnqueueWonder;
+						C.Issuer = Obs.Issuer;
+						C.City = CityHandle;
+						C.Id = Parts.Wonder;
+						C.Tile = Tiles[S];
+						Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, FString::Printf(TEXT("%s %s"), *XWObserve::DescribeCommand(World, C), Def ? *Def->DisplayName : *Parts.Wonder.ToString()))));
+					}
+				}
+			}
+			// 打造：装备 / 安抚物 / 奇珍三种部件
+			if (bCraftDecision && bCraft && Obs.Craft.Equipment.Num() > 0)
+			{
+				FXWCommand T;
+				T.Verb = ECommandVerb::StartProject;
+				T.Issuer = Obs.Issuer;
+				T.City = CityHandle;
+				T.Id = Obs.Craft.Project;
+				Lines.Add(TEXT("- 装备（选 1 个）："));
+				for (FName Id : Obs.Craft.Equipment)
+				{
+					const FEquipmentDef* Def = XWEquipment::Find(Id);
+					if (!Def) { continue; }
+					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftEquipment, T, FString::Printf(TEXT("%s：要安抚物「%s」共 %d 件，奇珍 %d 份，金币 %g"),
+						*Def->Name, *FString::Join(Def->AppeasementKinds, TEXT("、")), Def->Appeasements, Def->LuxuryUnits, Def->GoldCost));
+					C.PartId = Id;
+					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
+				}
+				Lines.Add(TEXT("- 安抚物（按装备要的种类和件数选）："));
+				for (FItemHandle H : Obs.Craft.Appeasements)
+				{
+					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftAppeasement, T, XWObserve::DescribeItem(World, H));
+					C.PartItem = H;
+					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
+				}
+				Lines.Add(TEXT("- 奇珍（选 1 个）："));
+				for (FName L : Obs.Craft.Luxuries)
+				{
+					const FResourceDefinition* Res = XWResources::Find(L);
+					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftLuxury, T, FString::Printf(TEXT("%s（存 %g 份）"), Res ? *Res->DisplayName : *L.ToString(), Civ->GetStockpile(L)));
+					C.PartId = L;
+					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
+				}
+			}
+			const FString Block = DecisionBlock(D, Lines);
+			if (Block.IsEmpty()) { continue; }
+			B.Request.Questions.Add(Who + TEXT("|") + D.Name, XWRules::ModelAnswerKey(EAITreeKind::Governor, CityHandle, D.Name));
+			Body += Block;
+		}
+		if (Body.IsEmpty()) { return FString(); }
+		static const TSet<FString> CitySkip = { TEXT("tiles"), TEXT("people"), TEXT("cities"), TEXT("actions"), TEXT("unavailable"), TEXT("districtSites"),
+			TEXT("wonderSites"), TEXT("craft"), TEXT("citizens") };
+		const FString CityText = JsonToMarkdown(XWObserve::ToJson(World, Obs), CitySkip);
+		return FString::Printf(TEXT("### %s%s\n人设：%s\n\n本城局面：\n%s\n%s"), *Who, Obs.bIssuerIsKing ? TEXT("（没有城主，王代管）") : TEXT(""),
+			*Persona(World, Obs.Issuer, GodName), *CityText, *Body);
+	}
+}
+
+FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, bool bKing, const TArray<FCityHandle>& Governors)
+{
+	FModelRequest R;
+	R.Civ = Civ;
+	R.Turn = World.GetCurrentTurn();
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!C) { return R; }
+	const FPromptData& P = Get();
+
+	// 主神：名字、呓语
+	FString GodName = TEXT("（没有主神）");
+	FString Murmurs;
+	if (const FGod* God = World.GetGods().Find(C->PrimaryGod))
+	{
+		GodName = God->Name;
+		if (const TArray<FString>* Lines = P.Murmurs.Find(God->Pathway)) { for (const FString& L : *Lines) { Murmurs += TEXT("「") + L + TEXT("」\n"); } }
+	}
+
+	R.System = P.SystemTemplate;
+	R.System.ReplaceInline(TEXT("{文明}"), *C->Name);
+	R.System.ReplaceInline(TEXT("{世界观}"), *P.World);
+	R.System.ReplaceInline(TEXT("{神名}"), *GodName);
+	R.System.ReplaceInline(TEXT("{呓语}"), *Murmurs.TrimEnd());
+	R.System.ReplaceInline(TEXT("{独白字数}"), *FString::FromInt((int32)XWAIRules::GetThreshold(TEXT("心理活动字数"))));
+
+	FBuilder B{ R };
+	FString People;
+	if (bKing) { People += KingSection(World, Civ, GodName, B); }
+	// 城主的称呼：「城主·城名」，同名城加序号
+	TMap<FString, int32> SeenNames;
+	for (FCityHandle CityHandle : Governors)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
+		int32& Count = SeenNames.FindOrAdd(City->Name);
+		++Count;
+		const FString Who = Count == 1 ? FString::Printf(TEXT("城主·%s"), *City->Name) : FString::Printf(TEXT("城主·%s（%d）"), *City->Name, Count);
+		People += GovernorSection(World, CityHandle, Who, GodName, B);
+	}
+
+	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
+	const FString CivText = JsonToMarkdown(XWObserve::ToJson(World, XWObserve::ObserveCivilization(World, Civ)), CivSkip);
+	R.User = FString::Printf(TEXT("# 第 %d 回合 · %s\n\n## 本国局面\n%s\n## 这回合要你决定的\n\n%s"), R.Turn, *C->Name, *CivText, *People);
+	return R;
+}
+
+const TCHAR* GetToolName()
+{
+	return TEXT("issue_orders");
+}
+
+FString GetToolDescription()
+{
+	return TEXT("一次答完所有决策点：每条写清是谁、哪个决策点、选了哪些候选编号（可以不选）、理由、心理活动");
+}
+
+TSharedRef<FJsonObject> GetToolParameters()
+{
+	auto Str = [](const TCHAR* Desc)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("type"), TEXT("string"));
+		O->SetStringField(TEXT("description"), Desc);
+		return O;
+	};
+	TSharedRef<FJsonObject> ChoiceItem = MakeShared<FJsonObject>();
+	ChoiceItem->SetStringField(TEXT("type"), TEXT("string"));
+	TSharedRef<FJsonObject> Choices = MakeShared<FJsonObject>();
+	Choices->SetStringField(TEXT("type"), TEXT("array"));
+	Choices->SetObjectField(TEXT("items"), ChoiceItem);
+	Choices->SetStringField(TEXT("description"), TEXT("选的候选编号，例如 [\"A3\", \"A7\"]；不选 = 这回合这件事不做"));
+
+	TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+	Props->SetObjectField(TEXT("who"), Str(TEXT("谁：照题目里写的，「王」或「城主·城名」")));
+	Props->SetObjectField(TEXT("decision"), Str(TEXT("决策点名，例如「研究」")));
+	Props->SetObjectField(TEXT("choices"), Choices);
+	Props->SetObjectField(TEXT("reason"), Str(TEXT("一句话：为什么这么做")));
+	Props->SetObjectField(TEXT("monologue"), Str(TEXT("这个人的心理活动，第一人称，符合人设和世界观")));
+	TSharedRef<FJsonObject> Answer = MakeShared<FJsonObject>();
+	Answer->SetStringField(TEXT("type"), TEXT("object"));
+	Answer->SetObjectField(TEXT("properties"), Props);
+	Answer->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("who")), MakeShared<FJsonValueString>(TEXT("decision")),
+		MakeShared<FJsonValueString>(TEXT("choices")), MakeShared<FJsonValueString>(TEXT("reason")), MakeShared<FJsonValueString>(TEXT("monologue")) });
+
+	TSharedRef<FJsonObject> Answers = MakeShared<FJsonObject>();
+	Answers->SetStringField(TEXT("type"), TEXT("array"));
+	Answers->SetObjectField(TEXT("items"), Answer);
+	TSharedRef<FJsonObject> RootProps = MakeShared<FJsonObject>();
+	RootProps->SetObjectField(TEXT("answers"), Answers);
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetStringField(TEXT("type"), TEXT("object"));
+	Root->SetObjectField(TEXT("properties"), RootProps);
+	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("answers")) });
+	return Root;
+}
+
+void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& ArgumentsJson,
+	FRuleSkip& OutAnswers, TArray<FModelParsedAnswer>& OutParsed, TArray<FString>& OutIssues)
+{
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ArgumentsJson);
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { OutIssues.Add(TEXT("回答不是 JSON")); return; }
+	const TArray<TSharedPtr<FJsonValue>>* Answers = nullptr;
+	if (!Root->TryGetArrayField(TEXT("answers"), Answers)) { OutIssues.Add(TEXT("回答里没有 answers")); return; }
+
+	for (const TSharedPtr<FJsonValue>& V : *Answers)
+	{
+		const TSharedPtr<FJsonObject> A = V.IsValid() ? V->AsObject() : nullptr;
+		if (!A.IsValid()) { OutIssues.Add(TEXT("有一条回答不是对象")); continue; }
+		FModelParsedAnswer Parsed;
+		A->TryGetStringField(TEXT("who"), Parsed.Who);
+		A->TryGetStringField(TEXT("decision"), Parsed.Decision);
+		A->TryGetStringField(TEXT("reason"), Parsed.Reason);
+		A->TryGetStringField(TEXT("monologue"), Parsed.Monologue);
+		Parsed.Who.TrimStartAndEndInline();
+		Parsed.Decision.TrimStartAndEndInline();
+		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
+		if (A->TryGetArrayField(TEXT("choices"), Choices))
+		{
+			for (const TSharedPtr<FJsonValue>& C : *Choices) { if (C.IsValid()) { Parsed.Choices.Add(C->AsString().TrimStartAndEnd()); } }
+		}
+
+		const FString* Key = Request.Questions.Find(Parsed.Who + TEXT("|") + Parsed.Decision);
+		if (!Key) { OutIssues.Add(FString::Printf(TEXT("没问过「%s」的「%s」"), *Parsed.Who, *Parsed.Decision)); continue; }
+		if (OutAnswers.Answers.Contains(*Key)) { OutIssues.Add(FString::Printf(TEXT("「%s」的「%s」答了不止一次，用第一次的"), *Parsed.Who, *Parsed.Decision)); continue; }
+
+		FModelAnswer Answer;
+		Answer.Reason = Parsed.Reason;
+		Answer.Monologue = Parsed.Monologue;
+		// 打造、提交易的部件先攒起来，最后各拼成一条令
+		const FModelCandidate* CraftTemplate = nullptr;
+		FName Equipment, Luxury;
+		TArray<FItemHandle> Appeasements;
+		const FModelCandidate* DealTemplate = nullptr;
+		TArray<FDealItem> Gives, Wants;
+		for (const FString& Id : Parsed.Choices)
+		{
+			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
+			if (!C || C->Who != Parsed.Who || C->Decision != Parsed.Decision)
+			{
+				OutIssues.Add(FString::Printf(TEXT("「%s」不是「%s」的「%s」的候选"), *Id, *Parsed.Who, *Parsed.Decision));
+				continue;
+			}
+			switch (C->Part)
+			{
+			case FModelCandidate::EPart::Whole: Answer.Commands.Add(C->Command); break;
+			case FModelCandidate::EPart::CraftEquipment:
+				if (!Equipment.IsNone()) { OutIssues.Add(TEXT("打造选了不止一个装备，用第一个")); break; }
+				Equipment = C->PartId; CraftTemplate = C; break;
+			case FModelCandidate::EPart::CraftLuxury:
+				if (!Luxury.IsNone()) { OutIssues.Add(TEXT("打造选了不止一个奇珍，用第一个")); break; }
+				Luxury = C->PartId; CraftTemplate = C; break;
+			case FModelCandidate::EPart::CraftAppeasement: Appeasements.Add(C->PartItem); CraftTemplate = C; break;
+			case FModelCandidate::EPart::DealGive:
+			case FModelCandidate::EPart::DealWant:
+				if (DealTemplate && DealTemplate->Command.TargetCiv != C->Command.TargetCiv) { OutIssues.Add(FString::Printf(TEXT("「%s」和前面的不是同一个对象国，丢掉"), *Id)); break; }
+				DealTemplate = C;
+				(C->Part == FModelCandidate::EPart::DealGive ? Gives : Wants).Add(C->DealItem);
+				break;
+			}
+		}
+		if (CraftTemplate)
+		{
+			if (Equipment.IsNone()) { OutIssues.Add(FString::Printf(TEXT("「%s」打造没选装备，不打"), *Parsed.Who)); }
+			else
+			{
+				FXWCommand Craft = CraftTemplate->Command;
+				Craft.Ids = { Equipment, Luxury };
+				Craft.Items = Appeasements;
+				Answer.Commands.Add(Craft);
+			}
+		}
+		if (DealTemplate)
+		{
+			FXWCommand Deal = DealTemplate->Command;
+			Deal.Gives = Gives;
+			Deal.Wants = Wants;
+			Answer.Commands.Add(Deal);
+		}
+		Parsed.Commands = Answer.Commands;
+		OutAnswers.Answers.Add(*Key, MoveTemp(Answer));
+		OutParsed.Add(MoveTemp(Parsed));
+	}
+}
+
+} // namespace XWModelPrompt

@@ -2,6 +2,10 @@
 
 #include "LLM/XWLLMClient.h"
 
+#include "Engine/World.h"
+#include "Game/XWDemoGameMode.h"
+#include "LLM/XWLLMAsk.h"
+
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
 
@@ -13,6 +17,7 @@
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
  * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
+ * | `XW.LLM.Ask <文明序号> [城主数=2]` | 干跑（g5b）：用当前局面给这个文明组请求、真问一次、打印读回来的答案，不下令；提示词和回复写进 `Saved/XW/LLMLogs/` |
  */
 namespace
 {
@@ -81,10 +86,24 @@ namespace
 		});
 	}
 
+	void Ask(const TArray<FString>& Args)
+	{
+		UWorld* LevelWorld = GWorld;
+		AXWDemoGameMode* Mode = LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+		if (!World) { XW_LLM_LOG(TEXT("没开游戏。无头时先 XW.Sim.AskCiv <文明序号>，再 XW.Sim.Run <回合数>：长跑跑完问一次")); return; }
+		const int32 Civ = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+		const int32 Governors = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 2;
+		TWeakObjectPtr<AXWDemoGameMode> WeakMode(Mode);
+		XWLLMAsk::Run(*World, Civ, Governors, /*bBlocking*/ false, [WeakMode]() -> const FXWWorld* { return WeakMode.IsValid() ? WeakMode->GetSimWorld() : nullptr; });
+	}
+
 	#undef XW_LLM_LOG
 
 	FAutoConsoleCommand GXWLLMPing(TEXT("XW.LLM.Ping"), TEXT("测大模型连通和延迟：发一个小请求（带假工具 report）。用法：XW.LLM.Ping [一句话]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ping));
+	FAutoConsoleCommand GXWLLMAsk(TEXT("XW.LLM.Ask"), TEXT("大模型干跑：给一个文明组请求、真问一次、打印答案，不下令。用法：XW.LLM.Ask <文明序号> [城主数=2]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Ask));
 	FAutoConsoleCommand GXWLLMOn(TEXT("XW.LLM.On"), TEXT("开 / 关大模型（默认关，不进存档）。用法：XW.LLM.On [1/0]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&On));
 	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("看大模型设置、密钥从哪来、路上和排队的请求数（不打印密钥）"),

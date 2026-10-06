@@ -10,6 +10,7 @@
 #include "World/EquipmentTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
+#include "LLM/XWLLMAsk.h"
 #include "LLM/XWModelTurn.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
@@ -120,6 +121,12 @@ void GenerateCharacters(const TArray<FString>& Args)
 /** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，经大模型调度（g2 里谁都不管）再补跑规则；读数应和不开时完全一样 */
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
+
+/** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
+TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
+	TEXT(">= 0：XW.Sim.Run 跑完以后，给这个序号的文明组请求、真问一次大模型、打印答案（不下令）；-1 = 不问"));
+TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
+	TEXT("XW.Sim.AskCiv 问的时候带几个城主"));
 
 void RunSimulation(const TArray<FString>& Args)
 {
@@ -463,6 +470,12 @@ void RunSimulation(const TArray<FString>& Args)
 
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
+
+		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数
+		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
+		{
+			XWLLMAsk::Run(World, AskCiv, CVarSimAskGovernors.GetValueOnGameThread(), /*bBlocking*/ true, [&World]() -> const FXWWorld* { return &World; });
+		}
 	}
 }
 
