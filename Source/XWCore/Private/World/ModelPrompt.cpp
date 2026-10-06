@@ -258,13 +258,21 @@ namespace
 		const FString Who = TEXT("王");
 		TArray<XWAITree::FDecisionInfo> Decisions;
 		XWAITree::GetDecisions(EAITreeKind::King, Decisions);
+		// 方针候选按「文明 + 回合」打乱（g5d 补，用户 2026-10-06 定甲：模型总挑排在前面的）；用自己的随机数，不动世界的随机流
+		TArray<const FXWCommand*> Actions, DirectionActions;
+		for (const FXWCommand& C : Obs.Actions) { (C.Verb == ECommandVerb::SetDirection ? DirectionActions : Actions).Add(&C); }
+		FRandomStream Shuffle((int32)HashCombine(GetTypeHash(Civ.Index), GetTypeHash(World.GetCurrentTurn())));
+		for (int32 I = DirectionActions.Num() - 1; I > 0; --I) { DirectionActions.Swap(I, Shuffle.RandRange(0, I)); }
+		Actions.Append(DirectionActions);
+
 		FString Body;
 		for (const XWAITree::FDecisionInfo& D : Decisions)
 		{
 			if (!Asked.Contains(D.Name)) { continue; }
 			TArray<FString> Lines;
-			for (const FXWCommand& C : Obs.Actions)
+			for (const FXWCommand* Action : Actions)
 			{
+				const FXWCommand& C = *Action;
 				if (!D.Verbs.Contains(C.Verb) || C.Verb == ECommandVerb::ProposeDeal) { continue; }
 				if (C.Verb == ECommandVerb::SetDirection)   // 方针（g5d）：每条一个部件，写清调什么；现在定着的标出来
 				{
@@ -708,7 +716,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				(C->Part == FModelCandidate::EPart::DealGive ? Gives : Wants).Add(C->DealItem);
 				break;
 			case FModelCandidate::EPart::Direction:
-				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，「%s」丢掉"), *Id)); break; }
+				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，只取前面的，「%s」丢掉"), *Id)); break; }   // 用户 2026-10-06 定：选超了取前几条
 				DirectionTemplate = C;
 				Directions.AddUnique(C->PartId);
 				break;

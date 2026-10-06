@@ -86,6 +86,8 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			FString Name;
 			TSharedRef<FModelRequest> Request;
 			TArray<FCityHandle> Governors;
+			/** 这回合问不问方针（g5d 补：限量时优先排上，否则要再等一整轮） */
+			bool bDirection = false;
 		};
 		TArray<FPending> Pending;
 		TArray<FCivilizationHandle> Civs;
@@ -134,11 +136,21 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
 			TArray<FCityHandle> Asked;
 			for (const FModelGovernorAsk& G : Governors) { Asked.Add(G.City); }
-			Pending.Add({ Civ, CivData->Name, Request, Asked });
+			Pending.Add({ Civ, CivData->Name, Request, Asked, KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D)
+				{
+					return D.When == TEXT("定期") && King.Contains(D.Name);
+				}) });
 		}
 
 		// 每回合限量：最久没问过的文明先，其余这回合走规则
-		Algo::StableSortBy(Pending, [this](const FPending& P) { const int32* T = LastAskedCiv.Find(P.Civ); return T ? *T : MIN_int32; });
+		// 带方针的先（g5d 补，用户 2026-10-06 定甲；同一回合最多一个文明轮到方针），再按最久没问过的文明先
+		Algo::StableSort(Pending, [this](const FPending& A, const FPending& Bb)
+		{
+			if (A.bDirection != Bb.bDirection) { return A.bDirection; }
+			const int32* TA = LastAskedCiv.Find(A.Civ);
+			const int32* TB = LastAskedCiv.Find(Bb.Civ);
+			return (TA ? *TA : MIN_int32) < (TB ? *TB : MIN_int32);
+		});
 		const int32 Cap = FMath::Max(0, Config.RequestsPerTurn);
 		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
 
