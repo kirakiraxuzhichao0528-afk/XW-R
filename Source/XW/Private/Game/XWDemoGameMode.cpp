@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
+#include "World/ModelPrompt.h"
+#include "World/Replay.h"
 #include "World/Commands.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -286,6 +288,7 @@ void AXWDemoGameMode::BeginCommandLogFile(int32 Seed)
 	CommandLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("CommandLogs"),
 		FString::Printf(TEXT("%s_%d.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S")), Seed));
 	CommandLogFlushed = World.IsValid() ? World->CommandLog.Num() : 0;
+	CommandLogFileStart = CommandLogFlushed;
 	ModelTurn.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));   // 大模型调用日志放在指令日志旁边（g5c）
 }
 
@@ -353,10 +356,13 @@ void AXWDemoGameMode::StepTurn()
 
 	const double T0 = FPlatformTime::Seconds();
 	// 开着大模型：回合开始先停在规则之前（g2）；关着照旧一口气跑完
+	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：不问大模型，答案从回放日志读
+
 	World->bHoldRuleAI = XWLLM::IsEnabled();
 	World->AdvanceTurn();
 	if (!World->bRuleAIPending)
 	{
+		WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完：这回合没有大模型的答案（g7 回放日志照样一行）
 		FinishTurn(T0);
 		return;
 	}
@@ -366,6 +372,7 @@ void AXWDemoGameMode::StepTurn()
 	{
 		AXWDemoGameMode* Mode = WeakThis.Get();
 		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
+		Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Skip);   // g7：这回合交给规则的那份进回放日志
 		Mode->World->RunHeldRules(Skip);
 		Mode->FinishTurn(T0);
 		Mode->PumpTurns();
@@ -412,13 +419,139 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 	TryAutosave();
 }
 
+void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
+{
+	if (!World.IsValid() || CommandLogPath.IsEmpty()) { return; }
+	const FString Path = FPaths::ChangeExtension(CommandLogPath, TEXT("replay.jsonl"));
+	FFileHelper::SaveStringToFile(XWReplay::SkipToJson(*World, Turn, Skip) + TEXT("\n"), *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+		&IFileManager::Get(), FILEWRITE_Append);
+}
+
+bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
+{
+	if (IsModelThinking()) { OutError = TEXT("大模型思考中，等这回合结束再重放"); return false; }
+	const FString SavePath = XWSaveFile::GetSlotPath(SlotName);
+	FXWSaveSummary Summary;
+	if (!XWSaveFile::ReadSummary(SavePath, Summary) || !Summary.IsLoadable()) { OutError = TEXT("读不了这个存档：") + SavePath; return false; }
+	if (Summary.CommandLog.IsEmpty()) { OutError = TEXT("这个存档没记指令日志（g7 之前存的），重放不了"); return false; }
+	const FString LogDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("CommandLogs"));
+	const FString SourceLogPath = FPaths::Combine(LogDir, Summary.CommandLog);
+	TArray<FString> LogLines, ReplayLines;
+	if (!FFileHelper::LoadFileToStringArray(LogLines, *SourceLogPath)) { OutError = TEXT("指令日志读不到：") + SourceLogPath; return false; }
+	FFileHelper::LoadFileToStringArray(ReplayLines, *FPaths::ChangeExtension(SourceLogPath, TEXT("replay.jsonl")));   // 没有 = 每回合都是空的
+
+	if (!LoadGameFrom(SavePath)) { OutError = TEXT("读档失败：") + SavePath; return false; }
+	const int32 SaveTurn = World->GetCurrentTurn();
+
+	ReplaySkips.Reset();
+	ReplayCommands.Reset();
+	ReplayExpected.Reset();
+	ReplayEndTurn = SaveTurn;
+	for (const FString& Line : ReplayLines)
+	{
+		int32 Turn = 0;
+		FRuleSkip Ignored;
+		FString Error;
+		if (Line.TrimStartAndEnd().IsEmpty() || !XWReplay::SkipFromJson(*World, Line, Turn, Ignored, Error)) { continue; }
+		if (Turn > SaveTurn) { ReplaySkips.Add(Turn, Line); ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn); }
+	}
+	for (int32 I = FMath::Max(0, Summary.CommandLogLines); I < LogLines.Num(); ++I)
+	{
+		if (LogLines[I].TrimStartAndEnd().IsEmpty()) { continue; }
+		int32 Turn = 0;
+		FString Source, Json;
+		if (!XWReplay::ParseLogLine(LogLines[I], Turn, Source, Json)) { continue; }
+		ReplayExpected.Add(XWReplay::NormalizeLogLine(LogLines[I]));
+		if (Source == GetCommandSourceName(ECommandSource::Player) || Source == GetCommandSourceName(ECommandSource::Dev)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }
+		ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn);
+	}
+	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("存档之后日志里没有东西可重放"); return false; }
+
+	bReplaying = true;
+	ReplayLogStart = World->CommandLog.Num();
+	UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 从第 %d 回合重放到第 %d 回合：回放日志 %d 回合、原来的指令 %d 条（%s）"),
+		SaveTurn, ReplayEndTurn, ReplaySkips.Num(), ReplayExpected.Num(), *Summary.CommandLog);
+	IssueReplayCommands(SaveTurn);   // 存档之后、同一回合里下的令
+	if (ReplayEndTurn <= SaveTurn) { FinishReplay(); return true; }
+	StepTurns(ReplayEndTurn - SaveTurn);
+	return true;
+}
+
+void AXWDemoGameMode::StepReplayTurn()
+{
+	const double T0 = FPlatformTime::Seconds();
+	World->bHoldRuleAI = true;   // 先停再补（g2 的长跑验证过：和不停逐行一致）
+	World->AdvanceTurn();
+	const int32 Turn = World->GetCurrentTurn();
+	FRuleSkip Skip;
+	if (const FString* Line = ReplaySkips.Find(Turn))
+	{
+		int32 LineTurn = 0;
+		FString Error;
+		if (!XWReplay::SkipFromJson(*World, *Line, LineTurn, Skip, Error))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 回合的回放日志读不回来：%s（这回合按没有答案跑）"), Turn, *Error);
+			Skip = FRuleSkip();
+		}
+	}
+	XWModelPrompt::ApplyMemory(*World, Skip.MemoryWrites);   // 原来记忆是在补跑规则之前写的
+	WriteReplayLine(Turn, Skip);
+	if (World->bRuleAIPending) { World->RunHeldRules(Skip); }
+	IssueReplayCommands(Turn);
+	FinishTurn(T0);
+	if (Turn >= ReplayEndTurn) { FinishReplay(); }
+}
+
+void AXWDemoGameMode::IssueReplayCommands(int32 Turn)
+{
+	const TArray<FString>* Commands = ReplayCommands.Find(Turn);
+	if (!Commands) { return; }
+	for (const FString& Json : *Commands)
+	{
+		FXWCommand Command;
+		FString Error;
+		if (!XWCommand::FromJson(*World, Json, Command, Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 回合有一条令读不回来：%s"), Turn, *Error); continue; }
+		XWCommand::Issue(*World, Command);
+	}
+}
+
+void AXWDemoGameMode::FinishReplay()
+{
+	bReplaying = false;
+	QueuedTurns = 0;
+	FlushCommandLog();
+	TArray<FString> Got;
+	for (int32 I = ReplayLogStart; I < World->CommandLog.Num(); ++I) { Got.Add(XWReplay::NormalizeLogLine(XWCommand::LogEntryToJson(World->CommandLog[I]))); }
+	int32 Diff = INDEX_NONE;
+	for (int32 I = 0; I < FMath::Max(Got.Num(), ReplayExpected.Num()); ++I)
+	{
+		if (!Got.IsValidIndex(I) || !ReplayExpected.IsValidIndex(I) || Got[I] != ReplayExpected[I]) { Diff = I; break; }
+	}
+	FText Toast;
+	if (Diff == INDEX_NONE)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 重放到第 %d 回合：指令逐条一致（%d 条）"), World->GetCurrentTurn(), Got.Num());
+		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayOk", "重放完：到第 {0} 回合，指令逐条一致（{1} 条）"), FText::AsNumber(World->GetCurrentTurn()), FText::AsNumber(Got.Num()));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 条起对不上（重放 %d 条、原来 %d 条）\n  原来：%s\n  重放：%s"), Diff + 1, Got.Num(), ReplayExpected.Num(),
+			ReplayExpected.IsValidIndex(Diff) ? *ReplayExpected[Diff] : TEXT("（没有了）"), Got.IsValidIndex(Diff) ? *Got[Diff] : TEXT("（没有了）"));
+		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayDiff", "重放完：第 {0} 条指令起对不上，详情看日志 [XW.Replay]"), FText::AsNumber(Diff + 1));
+	}
+	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController())) { PC->ShowToast(Toast, Diff != INDEX_NONE); }
+	ReplaySkips.Reset();
+	ReplayCommands.Reset();
+	ReplayExpected.Reset();
+}
+
 void AXWDemoGameMode::NotifyChronicle()
 {
 	if (!World.IsValid()) { return; }
 	const TArray<FChronicleEntry>& Entries = World->GetChronicle().GetEntries();
 	const int32 From = FMath::Clamp(ChronicleNotified, 0, Entries.Num());
 	ChronicleNotified = Entries.Num();
-	if (bInSetup) { return; }   // 开局准备时记的不弹
+	if (bInSetup || bReplaying) { return; }   // 开局准备时记的不弹；重放时原来弹过了，不再弹（g7）
 	AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController());
 	if (!PC) { return; }
 	const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*World);   // 玩家是犹格的文明（用户 2026-10-06）
@@ -433,7 +566,7 @@ void AXWDemoGameMode::TryAutosave(bool bOpening)
 {
 	const UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
 	const int32 Interval = Settings ? Settings->GetAutosaveIntervalTurns() : 0;
-	if (Interval <= 0 || !World.IsValid() || bInSetup)
+	if (Interval <= 0 || !World.IsValid() || bInSetup || bReplaying)   // 重放时不自动存档（g7）
 	{
 		return;
 	}
@@ -484,7 +617,8 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，不能存档"));
 		return false;
 	}
-	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog);
+	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
+	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart);
 }
 
 bool AXWDemoGameMode::HasShownNotice(const FString& NoticeId) const

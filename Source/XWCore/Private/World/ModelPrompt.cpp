@@ -718,9 +718,23 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	return R;
 }
 
-void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed)
+void ApplyMemory(FXWWorld& World, const TArray<TPair<FPersonHandle, FModelMemory>>& Writes)
 {
 	const int32 Keep = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("每人记几条")));
+	for (const TPair<FPersonHandle, FModelMemory>& W : Writes)
+	{
+		TArray<FModelMemory>& List = World.ModelMemory.FindOrAdd(W.Key);
+		List.Add(W.Value);
+		if (List.Num() > Keep) { List.RemoveAt(0, List.Num() - Keep); }
+	}
+	for (auto It = World.ModelMemory.CreateIterator(); It; ++It)   // 已经不在的人：记忆跟着清掉
+	{
+		if (!World.GetEntities().FindPerson(It.Key())) { It.RemoveCurrent(); }
+	}
+}
+
+void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed, TArray<TPair<FPersonHandle, FModelMemory>>* OutWrites)
+{
 	const int32 Cut = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("记忆截几个字")));
 	auto Clip = [Cut](const FString& S) { return S.Len() > Cut ? S.Left(Cut) + TEXT("…") : S; };
 
@@ -753,20 +767,17 @@ void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModel
 		while (Reason.EndsWith(TEXT("。")) || Reason.EndsWith(TEXT("."))) { Reason.LeftChopInline(1); }   // 句号去掉，免得和分隔的「；」挤在一起
 		if (!Reason.IsEmpty()) { M.Reason += (M.Reason.IsEmpty() ? TEXT("") : TEXT("；")) + Reason; }
 	}
+	TArray<TPair<FPersonHandle, FModelMemory>> Writes;
 	for (FPersonHandle H : Order)
 	{
 		FModelMemory M = ByPerson[H];
 		M.Did = Clip(M.Did);
 		M.Reason = Clip(M.Reason);
 		M.Monologue = Clip(M.Monologue);
-		TArray<FModelMemory>& List = World.ModelMemory.FindOrAdd(H);
-		List.Add(MoveTemp(M));
-		if (List.Num() > Keep) { List.RemoveAt(0, List.Num() - Keep); }
+		Writes.Add(TPair<FPersonHandle, FModelMemory>(H, MoveTemp(M)));
 	}
-	for (auto It = World.ModelMemory.CreateIterator(); It; ++It)   // 已经不在的人：记忆跟着清掉
-	{
-		if (!World.GetEntities().FindPerson(It.Key())) { It.RemoveCurrent(); }
-	}
+	ApplyMemory(World, Writes);
+	if (OutWrites) { OutWrites->Append(Writes); }   // g7：跟着这回合的答案一起记进回放日志
 }
 
 const TCHAR* GetToolName()

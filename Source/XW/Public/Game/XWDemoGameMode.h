@@ -181,6 +181,23 @@ private:
 	/** 这回合新记的编年史里，犹格文明看得见、该弹的，交给 PlayerController 弹（编年史重构 C2） */
 	void NotifyChronicle();
 
+	// ---- 重放（AI g7）----
+	/** 这回合交给规则的那份写进回放日志（每回合一行，每局都写） */
+	void WriteReplayLine(int32 Turn, const FRuleSkip& Skip);
+	/** 重放模式下走一回合：不问大模型，答案从回放日志读，规则跑完再照原样下玩家 / 开发命令的令 */
+	void StepReplayTurn();
+	/** 把这一回合记下的玩家 / 开发命令的令再下一遍 */
+	void IssueReplayCommands(int32 Turn);
+	/** 走完了：比对重放时写的指令日志和原来的，报告一致与否，退出重放模式 */
+	void FinishReplay();
+
+public:
+	/** `XW.Replay <存档名>`：读档，照存档时那份指令日志和回放日志往下走到日志末尾，然后停下（用户 2026-10-06 定甲）。出错返回 false 并写原因 */
+	bool StartReplay(const FString& SlotName, FString& OutError);
+	bool IsReplaying() const { return bReplaying; }
+
+private:
+
 	TUniquePtr<FXWWorld> World;
 
 	/** 这一回合的大模型调度（g2；g5c 起真问） */
@@ -218,4 +235,14 @@ private:
 
 	/** 编年史已经看过（弹过或不用弹）的条数：换世界、读档时对齐到当时的条数，免得把旧事重弹一遍（C2） */
 	int32 ChronicleNotified = 0;
+
+	/** 这份指令日志文件开头对应 `World->CommandLog` 的第几条（存档时算「写到第几行」用，g7） */
+	int32 CommandLogFileStart = 0;
+	/** 重放（g7）：在不在重放、每回合的答案（回放日志原文）、每回合要再下的玩家 / 开发命令（指令 JSON）、原来那份日志（去掉序号）、走到哪一回合停、重放开始时 `World->CommandLog` 的条数 */
+	bool bReplaying = false;
+	TMap<int32, FString> ReplaySkips;
+	TMap<int32, TArray<FString>> ReplayCommands;
+	TArray<FString> ReplayExpected;
+	int32 ReplayEndTurn = 0;
+	int32 ReplayLogStart = 0;
 };

@@ -261,7 +261,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				else
 				{
 					XWModelPrompt::Parse(W, *Request, Args, S->Skip, Parsed, Issues);
-					XWModelPrompt::Remember(W, *Request, Parsed);   // 记忆（g6c）：答了就记，进存档
+					XWModelPrompt::Remember(W, *Request, Parsed, &S->Skip.MemoryWrites);   // 记忆（g6c）：答了就记，进存档；g7 跟着答案进回放日志
 				}
 				if (!Error.IsEmpty()) { ++Stats.ModelFailed; }
 				Stats.ModelAnswered += Parsed.Num();

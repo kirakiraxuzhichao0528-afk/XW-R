@@ -1,6 +1,9 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
+#include "Misc/FileHelper.h"
+#include "World/ModelPrompt.h"
+#include "World/Replay.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/AuthoredCharacter.h"
 #include "Entity/NameTable.h"
@@ -128,6 +131,9 @@ TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
 
 /** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
+TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
+	TEXT("XW.Sim.Run 不问大模型，照这份回放日志（*.replay.jsonl，XW.Sim.LLMTurns 那局写下的）重跑同一局，跑完和旁边的指令日志逐条比对（AI g7）"));
+
 TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
 	TEXT(">= 0：XW.Sim.Run 跑完以后，给这个序号的文明组请求、真问一次大模型、打印答案（不下令）；-1 = 不问"));
 TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
@@ -176,22 +182,54 @@ void RunSimulation(const TArray<FString>& Args)
 	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
 	FXWModelTurn ModelTurn;
 	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 规则先停再补（g2）")); }
+	// 重放（g7）：真问的那局把每回合交给规则的那份写进回放日志、指令全写进指令日志；XW.Sim.Replay 照回放日志离线重跑
+	FString RecordBase;   // 不带扩展名
 	if (LLMTurns > 0)
 	{
-		const FString ModelLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s.llm.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
+		RecordBase = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
+		const FString ModelLogPath = RecordBase + TEXT(".llm.jsonl");
 		ModelTurn.SetLogPath(ModelLogPath);
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 最后 %d 回合开着大模型真问（g5c），调用日志 %s"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath));
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 最后 %d 回合开着大模型真问（g5c），调用日志 %s，回放日志 %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
 	}
+	const FString ReplayPath = CVarSimReplay.GetValueOnGameThread();
+	TMap<int32, FString> ReplaySkips;
+	if (!ReplayPath.IsEmpty())
+	{
+		TArray<FString> Lines;
+		if (!FFileHelper::LoadFileToStringArray(Lines, *ReplayPath)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 回放日志读不到：%s"), *ReplayPath); return; }
+		for (const FString& Line : Lines)
+		{
+			int32 Turn = 0;
+			FRuleSkip Ignored;
+			FString Error;
+			if (!Line.TrimStartAndEnd().IsEmpty() && XWReplay::SkipFromJson(World, Line, Turn, Ignored, Error)) { ReplaySkips.Add(Turn, Line); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 照回放日志重跑（g7）：%d 回合有记录（%s）"), ReplaySkips.Num(), *ReplayPath);
+	}
+	FString ReplayRecord;
 	int32 TotalBorn = 0;
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
-		const bool bAsk = Turn >= Turns - LLMTurns;
-		World.bHoldRuleAI = bHoldRules || bAsk;
+		const bool bAsk = ReplayPath.IsEmpty() && Turn >= Turns - LLMTurns;
+		World.bHoldRuleAI = bHoldRules || bAsk || !ReplayPath.IsEmpty();
 		World.AdvanceTurn();
-		if (World.bRuleAIPending)
+		if (World.bRuleAIPending && !ReplayPath.IsEmpty())   // 重放：答案从回放日志读，不问大模型
 		{
-			ModelTurn.Begin(World, bAsk, [&World](const FRuleSkip& Skip) { World.RunHeldRules(Skip); });
+			FRuleSkip Skip;
+			int32 LineTurn = 0;
+			FString Error;
+			if (const FString* Line = ReplaySkips.Find(World.GetCurrentTurn())) { XWReplay::SkipFromJson(World, *Line, LineTurn, Skip, Error); }
+			XWModelPrompt::ApplyMemory(World, Skip.MemoryWrites);
+			World.RunHeldRules(Skip);
+		}
+		else if (World.bRuleAIPending)
+		{
+			ModelTurn.Begin(World, bAsk, [&World, &ReplayRecord, bAsk](const FRuleSkip& Skip)
+			{
+				if (bAsk) { ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Skip) + TEXT("\n"); }
+				World.RunHeldRules(Skip);
+			});
 			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有结束，规则没补跑"), World.GetCurrentTurn()); }
 		}
@@ -493,6 +531,32 @@ void RunSimulation(const TArray<FString>& Args)
 			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] 共 %d 条：%s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT("、")));
 		}
 
+		// 重放（g7）：真问的那局写下回放日志和指令日志；照回放日志重跑的那局和旁边的指令日志逐条比对
+		if (!RecordBase.IsEmpty())
+		{
+			FString CommandLines;
+			for (const FCommandLogEntry& E : World.CommandLog) { CommandLines += XWCommand::LogEntryToJson(E) + TEXT("\n"); }
+			FFileHelper::SaveStringToFile(ReplayRecord, *(RecordBase + TEXT(".replay.jsonl")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+			FFileHelper::SaveStringToFile(CommandLines, *(RecordBase + TEXT(".jsonl")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		}
+		if (!ReplayPath.IsEmpty())
+		{
+			FString Expected = ReplayPath;
+			Expected.RemoveFromEnd(TEXT(".replay.jsonl"));
+			TArray<FString> Lines;
+			FFileHelper::LoadFileToStringArray(Lines, *(Expected + TEXT(".jsonl")));
+			Lines.RemoveAll([](const FString& L) { return L.TrimStartAndEnd().IsEmpty(); });
+			int32 Diff = INDEX_NONE;
+			for (int32 I = 0; I < FMath::Max(Lines.Num(), World.CommandLog.Num()); ++I)
+			{
+				const FString Got = World.CommandLog.IsValidIndex(I) ? XWReplay::NormalizeLogLine(XWCommand::LogEntryToJson(World.CommandLog[I])) : FString();
+				const FString Want = Lines.IsValidIndex(I) ? XWReplay::NormalizeLogLine(Lines[I]) : FString();
+				if (Got != Want) { Diff = I; UE_LOG(LogTemp, Display, TEXT("[XW.Sim]   原来：%s\n[XW.Sim]   重放：%s"), *Want, *Got); break; }
+			}
+			if (Diff == INDEX_NONE) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 重放：指令日志逐条一致（%d 条）"), Lines.Num()); }
+			else { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 重放：第 %d 条起对不上（原来 %d 条、重放 %d 条）"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
+		}
+
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 
@@ -676,6 +740,22 @@ static FAutoConsoleCommand GXWRunSimulation(
 	TEXT("XW.Sim.Run"),
 	TEXT("无头跑一局真开局并打印统计。用法：XW.Sim.Run [回合=60] [种子] [宽] [高]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulation));
+
+/** XW.Replay <存档名>（AI g7）：读档，照存档时那份指令日志和回放日志往下走到日志末尾，报告和原来是否逐条一致 */
+static void ReplayFromSave(const TArray<FString>& Args)
+{
+	UWorld* World = GWorld;
+	AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+	if (!Mode) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] ⚠️ 当前关卡没有 XWDemoGameMode —— 只在游戏关卡里有用")); return; }
+	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 用法：XW.Replay <存档名>（存档目录里的文件名，不带扩展名，例如 Quick、Auto_0010）")); return; }
+	FString Error;
+	if (!Mode->StartReplay(Args[0], Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] %s"), *Error); }
+}
+
+static FAutoConsoleCommand GXWReplay(
+	TEXT("XW.Replay"),
+	TEXT("从存档重放（AI g7）：读档，大模型的答案和玩家的令照日志来，走到日志末尾停下并比对指令。用法：XW.Replay <存档名>"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&ReplayFromSave));
 
 static FAutoConsoleCommand GXWStepTurns(
 	TEXT("XW.Turn.Step"),

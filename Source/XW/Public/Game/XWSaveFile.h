@@ -68,6 +68,10 @@ struct XW_API FXWSaveSummary
 	 */
 	TArray<FXWNoticeRecord> NoticeLog;
 
+	/** 存档时正在写的指令日志文件名（`Saved/XW/CommandLogs/` 下）、那时它写到了第几行（AI g7 重放：从这一行往后读）。旧存档缺 = 空 */
+	FString CommandLog;
+	int32 CommandLogLines = 0;
+
 	// --- 以下不在文件里，读摘要时填 ---------------------------------------------------
 	FString Path;
 	/** 文件名去掉扩展名（Quick / Auto_0010 ……） */
@@ -100,7 +104,8 @@ namespace XWSaveFile
 	inline constexpr int32 MaxNameLength = 24;
 
 	XW_API bool Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
-		const FString& Name = FString(), const TArray<FXWNoticeRecord>& NoticeLog = TArray<FXWNoticeRecord>());
+		const FString& Name = FString(), const TArray<FXWNoticeRecord>& NoticeLog = TArray<FXWNoticeRecord>(),
+		const FString& CommandLog = FString(), int32 CommandLogLines = 0);
 
 	/**
 	 * 读整个存档。OutWorld 必须是**全新构造**的世界（见 FXWWorld::SerializeState）。

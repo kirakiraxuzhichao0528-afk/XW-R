@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "World/ModelMemory.h"
 #include "Entity/EntityHandles.h"
 #include "World/Commands.h"
 #include "World/BehaviorTree.h"
@@ -182,6 +183,9 @@ struct FRuleSkip
 
 	/** 精英选了「留在城里」（g6b）：派人树的各个叶子这回合不派他们出去 */
 	TSet<FPersonHandle> Reserved;
+
+	/** 这回合写进的记忆（g6c；g7 重放时照原样写回，提示词才对得上）。规则不读它 */
+	TArray<TPair<FPersonHandle, FModelMemory>> MemoryWrites;
 };
 
 

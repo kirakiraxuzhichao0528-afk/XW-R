@@ -136,7 +136,11 @@ namespace XWModelPrompt
 	 * 答完记下来（g6c，编年史重构 C3）：按称呼找到人，他这回合每个决策点选的合成一句，连同理由、心理活动截短后
 	 * 记进 `FXWWorld::ModelMemory`，每人留最近几条；顺手清掉已经不在的人
 	 */
-	XWCORE_API void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed);
+	XWCORE_API void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed,
+		TArray<TPair<FPersonHandle, FModelMemory>>* OutWrites = nullptr);
+
+	/** 把几条记忆写进 `FXWWorld::ModelMemory`：每人只留最近几条，再清掉已经不在的人（`Remember` 和 g7 重放共用） */
+	XWCORE_API void ApplyMemory(FXWWorld& World, const TArray<TPair<FPersonHandle, FModelMemory>>& Writes);
 
 	/** 回答工具的名字、说明、参数（JSON Schema） */
 	XWCORE_API const TCHAR* GetToolName();
