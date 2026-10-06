@@ -38,6 +38,9 @@ struct FXWLLMConfig
 	TArray<FString> DiplomacyEvents;
 	/** 上回合以来这座城的这些事 → 问城主的排产（即使队列没空） */
 	TArray<FString> CityEvents;
+	/** 王的方针（g5d）定期问：文明 i 在 (回合 + i) % 这个数 == 「方针错开回合」时问 */
+	int32 DirectionPeriod = 20;
+	int32 DirectionOffset = 5;
 	/** 读表时有没有出错（出错就不发请求） */
 	bool bValid = false;
 };

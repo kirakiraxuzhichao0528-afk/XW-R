@@ -368,6 +368,9 @@ struct FCivObservation
 	TArray<FPolicySlot> PolicySlots;
 	/** 已选的信条（按层） */
 	TArray<FName> Creeds;
+	/** 王定的方针（g5d）与定下的回合 */
+	TArray<FName> Directions;
+	int32 DirectionTurn = 0;
 	TArray<FSkillBlueprint> Blueprints;
 	TArray<TPair<FName, float>> Stockpile;
 	TArray<FCitySummary> Cities;

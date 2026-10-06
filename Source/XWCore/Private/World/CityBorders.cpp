@@ -33,6 +33,8 @@ namespace
 	{
 		const FCivilizationProgress* Progress = nullptr;
 		const FCivilizationKnowledge* Knowledge = nullptr;
+		/** 产出权重按它的方针调（AI g5d） */
+		const FCivilization* Civ = nullptr;
 	};
 
 	FEyes EyesOf(const FXWWorld& World, const FCity& City)
@@ -41,6 +43,7 @@ namespace
 		if (const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization))
 		{
 			Eyes.Progress = &Civ->Progress;
+			Eyes.Civ = Civ;
 		}
 		Eyes.Knowledge = World.GetKnowledge(City.Civilization);
 		return Eyes;
@@ -74,7 +77,7 @@ namespace
 			SeenMap, TileIndex, Eyes.Progress);
 
 		// 按「产出权重」折算（H-20，2026-10-04：原先七项直接相加，1 点神性 = 1 点食物）
-		return XWAIRules::WeightedYield(Yields);
+		return XWAIRules::WeightedYield(Yields, Eyes.Civ);
 	}
 
 	/** 这一格现在有主吗（任何一座城都算） */

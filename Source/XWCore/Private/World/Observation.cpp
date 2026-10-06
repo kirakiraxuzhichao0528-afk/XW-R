@@ -23,6 +23,7 @@
 #include "World/CityDefense.h"
 #include "World/CityGrowth.h"
 #include "World/Crafting.h"
+#include "World/AIRules.h"
 #include "World/Creeds.h"
 #include "World/EquipmentTypes.h"
 #include "World/Improving.h"
@@ -1103,6 +1104,7 @@ namespace
 			ListDiplomacy();
 			ListDealAnswers();
 			ListDealParts();
+			ListDirections();
 		}
 
 	private:
@@ -1154,6 +1156,18 @@ namespace
 				Try(C, T);
 			}
 			CloseMostCommon(ECommandVerb::ChooseCreed, T, TEXT("NothingToChoose"), TEXT("没有能选的信条"));
+		}
+
+		/** 定方针（g5d）：方针表每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
+		void ListDirections()
+		{
+			FTry T;
+			for (const XWAIRules::FDirectionDef& Def : XWAIRules::GetDirections())
+			{
+				FXWCommand C = Make(ECommandVerb::SetDirection);
+				C.Ids = { Def.Id };
+				Try(C, T);
+			}
 		}
 
 		void ListBlueprints()
@@ -1451,6 +1465,8 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	{
 		if (const FCreedDef* Creed = XWCreeds::GetChosen(World, CivHandle, Layer)) { Out.Creeds.Add(Creed->Id); }
 	}
+	Out.Directions = Civ->Directions;
+	Out.DirectionTurn = Civ->DirectionTurn;
 	Out.Blueprints = Civ->SkillBlueprints;
 	SortedStockpile(*Civ, Out.Stockpile);
 	TArray<FCityHandle> Cities;
@@ -1599,6 +1615,7 @@ namespace
 	/** 指令里一个 Id 的中文名：按指令种类先猜是哪张表，再挨个表查；查不到返回空串（g5b：给大模型列候选要看得懂） */
 	FString IdDisplayName(const FXWWorld& World, const FXWCommand& C, FName Id)
 	{
+		if (C.Verb == ECommandVerb::SetDirection) { if (const XWAIRules::FDirectionDef* D = XWAIRules::FindDirection(Id)) { return D->Name; } }
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::Trial) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::Purchase)
@@ -2266,6 +2283,16 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		Creeds.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->Name, Id) : Id.ToString()));
 	}
 	Me->SetArrayField(TEXT("creeds"), Creeds);
+	{
+		TArray<FString> Names;
+		for (FName Id : Obs.Directions)
+		{
+			const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
+			Names.Add(Def ? NameAndId(Def->Name, Id) : Id.ToString());
+		}
+		Me->SetStringField(TEXT("directions"), Names.Num() > 0
+			? FString::Printf(TEXT("%s（第 %d 回合定）"), *FString::Join(Names, TEXT("、")), Obs.DirectionTurn) : FString(TEXT("还没定")));
+	}
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)
 	{

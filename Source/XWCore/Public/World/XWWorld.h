@@ -1228,7 +1228,8 @@ public:
 	// ⭐ 同日（外交 w4）：`FCivilization::DealOffers` / `Agreements`（交易），`FOpinionMemory` 4 类 → 8 类 —— 63 → 64。
 	// ⭐ 2026-10-04（AI d2）：改良瞬间建好，删掉在建工程表 `ImprovementWorks`；外派的工作 `PersonJobs` 进存档 —— 64 → 65。
 	// ⭐ 同日（AI d7）：`FPersonJob::Misses`（闯神迹连败次数）—— 65 → 66。
-	static constexpr int32 SaveStateVersion = 66;
+	// ⭐ 2026-10-06（AI g5d）：`FCivilization::Directions` / `DirectionTurn`（王的方针）—— 66 → 67。
+	static constexpr int32 SaveStateVersion = 67;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

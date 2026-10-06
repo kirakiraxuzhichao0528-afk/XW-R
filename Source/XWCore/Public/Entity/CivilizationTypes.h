@@ -304,6 +304,11 @@ struct FCivilization
 	/** 本国作为给出方的 30 回合协议（外交 w4）。两国开战就作废 */
 	TArray<FDealAgreement> Agreements;
 
+	/** 王定的方针（AI g5d，`AI/Directions.csv` 的 Id，最多「方针最多几条」条）：本国规则兜底的权重、阈值按它调；空 = 不调 */
+	TArray<FName> Directions;
+	/** 方针定下的回合 */
+	int32 DirectionTurn = 0;
+
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
 	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
@@ -418,6 +423,8 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.DelegationsSent);  // ⭐ 同日（外交 w3）—— 62 → 63
 		XWArchive::SerializeSorted(Ar, Civ.DealOffers);       // ⭐ 同日（外交 w4）—— 63 → 64（FOpinionMemory 也从 4 类变 8 类）
 		Ar << Civ.Agreements;                                 // ⭐ 同日（外交 w4）—— 63 → 64
+		Ar << Civ.Directions;                                 // ⭐ 2026-10-06（AI g5d）—— 66 → 67
+		Ar << Civ.DirectionTurn;
 		return Ar;
 	}
 };

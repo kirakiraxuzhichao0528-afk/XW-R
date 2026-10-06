@@ -100,10 +100,13 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const bool bDiplomacy = (Turn + I) % FMath::Max(1, Config.DiplomacyPeriod) == 0
 				|| (WearinessLine > 0.0f && CivData->WarWeariness >= WearinessLine)
 				|| Happened(Config.DiplomacyEvents, [Civ](const FWorldEvent& E) { return E.Civ == Civ || E.OtherCiv == Civ; });
+			// 方针（g5d）：自己的周期，和外交的定期错开
+			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);
+			const bool bDirection = (Turn + I) % DirectionPeriod == ((Config.DirectionOffset % DirectionPeriod) + DirectionPeriod) % DirectionPeriod;
 			TSet<FString> King;
 			for (const XWAITree::FDecisionInfo& D : KingDecisions)
 			{
-				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy)) { King.Add(D.Name); }
+				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)) { King.Add(D.Name); }
 			}
 
 			// 城主：队列空了或城出事；最久没问过的城先，每个请求最多几个

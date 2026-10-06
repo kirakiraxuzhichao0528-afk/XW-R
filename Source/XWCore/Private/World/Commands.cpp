@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/AIRules.h"
 #include "World/CityYields.h"
 #include "Movement/MovementRules.h"
 
@@ -117,6 +118,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SendDelegation:      return TEXT("派代表团");
 	case ECommandVerb::ProposeDeal:         return TEXT("提交易");
 	case ECommandVerb::AnswerDeal:          return TEXT("答复交易");
+	case ECommandVerb::SetDirection:        return TEXT("定方针");
 	default:                                return TEXT("?");
 	}
 }
@@ -144,6 +146,19 @@ namespace
 
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), TEXT("可以")); }
+
+	/** 定方针（g5d）：每条都在方针表里、不重复、不超过「方针最多几条」；空 = 不要方针 */
+	FCommandResult CheckDirections(const TArray<FName>& Ids)
+	{
+		const int32 Max = (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"));
+		if (Ids.Num() > Max) { return Fail(TEXT("TooMany"), FString::Printf(TEXT("方针最多 %d 条"), Max)); }
+		for (int32 I = 0; I < Ids.Num(); ++I)
+		{
+			if (!XWAIRules::FindDirection(Ids[I])) { return Fail(TEXT("NoDirection"), TEXT("方针表里没有：") + Ids[I].ToString()); }
+			for (int32 J = 0; J < I; ++J) { if (Ids[J] == Ids[I]) { return Fail(TEXT("Duplicate"), TEXT("方针重复：") + Ids[I].ToString()); } }
+		}
+		return Ok();
+	}
 
 	FPersonHandle ActorOf(const FXWCommand& C) { return C.Actor.IsSet() ? C.Actor : C.Issuer; }
 
@@ -573,6 +588,7 @@ namespace
 		}
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
+		case ECommandVerb::SetDirection: return CheckDirections(C.Ids);
 		default:
 		{
 			EDiploOrder Order;
@@ -679,6 +695,15 @@ namespace
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), TEXT("本文明没有这张图纸"));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
+		case ECommandVerb::SetDirection:
+		{
+			const FCommandResult R = CheckDirections(C.Ids);
+			if (!R.bOk) { return R; }
+			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			Civ->Directions = C.Ids;
+			Civ->DirectionTurn = World.GetCurrentTurn();
+			return Ok();
+		}
 		default:
 		{
 			EDiploOrder Order;

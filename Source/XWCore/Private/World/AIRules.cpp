@@ -3,6 +3,8 @@
 #include "World/AIRules.h"
 
 #include "Core/XWData.h"
+#include "Entity/CivilizationTypes.h"
+#include "Misc/DefaultValueHelper.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTypes.h"
 #include "World/Creeds.h"
@@ -30,7 +32,7 @@ namespace
 		TEXT("出征人数一档"), TEXT("出征人数二档"), TEXT("出征人数三档"), TEXT("敌群范围"),
 		TEXT("同时救助上限"), TEXT("救助最远距离"),
 		TEXT("同时出征队数"), TEXT("出征最远距离"), TEXT("城边怪范围"), TEXT("出征最多回合"), TEXT("出征集合距离"), TEXT("远征巢母守墓者"),
-		TEXT("心理活动字数"), TEXT("候选格子上限") };
+		TEXT("心理活动字数"), TEXT("候选格子上限"), TEXT("方针最多几条") };
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -105,25 +107,143 @@ namespace
 		}
 		return Storage();
 	}
+
+	// ---- 方针表（AI/Directions.csv，g5d） ----
+
+	const TCHAR* DirectionFile = TEXT("AI/Directions.csv");
+
+	TArray<FDirectionDef>& DirectionStorage() { static TArray<FDirectionDef> Table; return Table; }
+	bool& DirectionsLoaded() { static bool b = false; return b; }
+
+	/** 「产出权重 食物 ×1.3」→ 一项调整；不对返回 false 并写原因 */
+	bool ParseAdjust(const FString& Text, FDirectionAdjust& Out, FString& OutWhy)
+	{
+		TArray<FString> Parts;
+		Text.ParseIntoArrayWS(Parts);
+		if (Parts.Num() != 3) { OutWhy = TEXT("要写成「类别 键 ×系数」或「阈值 键 +数」，三段用空格隔开"); return false; }
+		Out.Kind = Parts[0];
+		Out.Key = FName(*Parts[1]);
+		FString Number = Parts[2];
+		if (Number.StartsWith(TEXT("×")) || Number.StartsWith(TEXT("*"))) { Out.bMultiply = true; Number.RightChopInline(1); }
+		else if (Number.StartsWith(TEXT("+"))) { Out.bMultiply = false; Number.RightChopInline(1); }
+		else if (Number.StartsWith(TEXT("-"))) { Out.bMultiply = false; }
+		else { OutWhy = TEXT("第三段要以 × / + / - 开头"); return false; }
+		if (!FDefaultValueHelper::ParseFloat(Number, Out.Value)) { OutWhy = TEXT("不是数：") + Parts[2]; return false; }
+
+		bool bKnownKind = false;
+		for (const TCHAR* K : Kinds) { if (Out.Kind == K) { bKnownKind = true; } }
+		if (!bKnownKind) { OutWhy = TEXT("不认识的类别：") + Out.Kind; return false; }
+		if (Out.Kind == TEXT("阈值") && !GetDirectionThresholds().Contains(Parts[1]))
+		{
+			OutWhy = TEXT("这个阈值不能被方针调：") + Parts[1] + TEXT("（能调的：") + FString::Join(GetDirectionThresholds(), TEXT(" / ")) + TEXT("）");
+			return false;
+		}
+		const TMap<FName, float>* Section = Get().Find(Out.Kind);
+		if (!Section || !Section->Contains(Out.Key)) { OutWhy = FString::Printf(TEXT("AIRules.csv 里没有「%s」「%s」"), *Out.Kind, *Parts[1]); return false; }
+		return true;
+	}
+
+	void LoadDirections(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Note"), TEXT("Adjust") };
+		TArray<FDirectionDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(DirectionFile, Required, T, OutErrors);
+		const int32 IdCol = T.FindColumn(TEXT("Id"));
+		const int32 NameCol = T.FindColumn(TEXT("Name"));
+		const int32 NoteCol = T.FindColumn(TEXT("Note"));
+		const int32 AdjustCol = T.FindColumn(TEXT("Adjust"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FDirectionDef Def;
+			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
+			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Note = T.Get(Row, NoteCol);
+			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id、Name 不能空")); continue; }
+			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复：") + Def.Id.ToString()); continue; }
+			TArray<FString> Items;
+			XWData::SplitList(T.Get(Row, AdjustCol), Items);
+			bool bOk = Items.Num() > 0;
+			if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" 至少写一项")); }
+			for (const FString& Item : Items)
+			{
+				FDirectionAdjust A;
+				FString Why;
+				if (!ParseAdjust(Item, A, Why)) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" 「") + Item + TEXT("」") + Why); bOk = false; continue; }
+				Def.Adjusts.Add(A);
+			}
+			if (!bOk) { continue; }
+			Def.AdjustText = FString::Join(Items, TEXT("、"));
+			Out.Add(MoveTemp(Def));
+		}
+		DirectionStorage() = MoveTemp(Out);
+		DirectionsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GDirectionTable(TEXT("AIDirections"), [](TArray<FString>& OutErrors) { LoadDirections(OutErrors); });
+
+	/** 按文明的方针调一个值：没定方针、或方针里没有这一项，原样返回（长跑不开大模型时一个字都不变） */
+	float Adjust(const TCHAR* Kind, FName Key, float Base, const FCivilization* Civ)
+	{
+		if (!Civ || Civ->Directions.Num() == 0) { return Base; }
+		float Mul = 1.0f, Add = 0.0f;
+		bool bAny = false;
+		for (FName Id : Civ->Directions)
+		{
+			const FDirectionDef* Def = FindDirection(Id);
+			if (!Def) { continue; }
+			for (const FDirectionAdjust& A : Def->Adjusts)
+			{
+				if (A.Key != Key || A.Kind != Kind) { continue; }
+				bAny = true;
+				if (A.bMultiply) { Mul *= A.Value; } else { Add += A.Value; }
+			}
+		}
+		return bAny ? Base * Mul + Add : Base;
+	}
 }
 
-float GetWeight(const TCHAR* Kind, FName Key, float Default)
+float GetWeight(const TCHAR* Kind, FName Key, float Default, const FCivilization* Civ)
 {
 	const TMap<FName, float>* Section = Get().Find(Kind);
 	const float* Value = Section ? Section->Find(Key) : nullptr;
-	return Value ? *Value : Default;
+	return Adjust(Kind, Key, Value ? *Value : Default, Civ);
 }
 
-float WeightedYield(const FYields& Yields)
+float WeightedYield(const FYields& Yields, const FCivilization* Civ)
 {
 	float V = 0.0f;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("产出权重"), FName(GetYieldName((EYieldType)Y)), 0.0f); }
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("产出权重"), FName(GetYieldName((EYieldType)Y)), 0.0f, Civ); }
 	return V;
 }
 
-float GetThreshold(const TCHAR* Key)
+float GetThreshold(const TCHAR* Key, const FCivilization* Civ)
 {
-	return GetWeight(TEXT("阈值"), FName(Key), 0.0f);   // 缺了加载时已报错
+	return GetWeight(TEXT("阈值"), FName(Key), 0.0f, Civ);   // 缺了加载时已报错
+}
+
+const TArray<FDirectionDef>& GetDirections()
+{
+	if (!DirectionsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadDirections(Errors);
+		XWData::LogErrors(TEXT("AIDirections"), Errors);
+	}
+	return DirectionStorage();
+}
+
+const FDirectionDef* FindDirection(FName Id)
+{
+	return GetDirections().FindByPredicate([Id](const FDirectionDef& D) { return D.Id == Id; });
+}
+
+const TArray<FString>& GetDirectionThresholds()
+{
+	// 调用点传了文明的那几条（Rules.cpp）；要加先去调用点传文明
+	static const TArray<FString> Keys = { TEXT("开拓最少人口"), TEXT("同时开拓上限"), TEXT("同时传教上限"), TEXT("买地留钱"),
+		TEXT("同时出征队数"), TEXT("装备存量上限"), TEXT("城墙加分") };
+	return Keys;
 }
 
 } // namespace XWAIRules

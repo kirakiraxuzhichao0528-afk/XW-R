@@ -170,8 +170,8 @@ namespace
 				FString Why;
 				for (const FProgressUnlock& U : Node->Unlocks)
 				{
-					const float W = XWAIRules::GetWeight(TEXT("研究解锁"), FName(GetUnlockTypeName(U.Type)), 0.0f)
-						+ XWAIRules::GetWeight(TEXT("研究加分"), U.Id, 0.0f);
+					const float W = XWAIRules::GetWeight(TEXT("研究解锁"), FName(GetUnlockTypeName(U.Type)), 0.0f, &Civ)
+						+ XWAIRules::GetWeight(TEXT("研究加分"), U.Id, 0.0f, &Civ);
 					Value += W;
 					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString()); }
 				}
@@ -248,12 +248,14 @@ namespace
 		return City ? City->Civilization : FCivilizationHandle();
 	}
 
-	float YieldValue(const FYields& Y) { return XWAIRules::WeightedYield(Y); }
+	/** 产出按本国的产出权重折算（定了方针就按方针调，g5d） */
+	float YieldValue(const FYields& Y, const FCivilization* Civ) { return XWAIRules::WeightedYield(Y, Civ); }
 
 	/** 排产：队列空了才排一项（用户定甲）。修复固定高分；建筑、区域、神迹按价值 ÷ 生产力花费 */
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
 	{
 		if (Obs.Queue.Num() > 0) { return; }
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
 		FXWCommand Best;
 		float BestScore = -1.0f;
 		FString BestWhy;
@@ -275,11 +277,11 @@ namespace
 			if (C.Verb != ECommandVerb::EnqueueBuilding) { continue; }
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
 			if (!Def || Def->ProductionCost <= 0.0f) { continue; }
-			float Value = YieldValue(Def->Yields) + Def->Housing * HousingWeight;
+			float Value = YieldValue(Def->Yields, Civ) + Def->Housing * HousingWeight;
 			FString Why = FString::Printf(TEXT("%s：产出与住房值 %.1f"), *Def->DisplayName, Value);
 			if (bThreat && Def->WallDamageReductionPercent > 0.0f)
 			{
-				Value += XWAIRules::GetThreshold(TEXT("城墙加分"));
+				Value += XWAIRules::GetThreshold(TEXT("城墙加分"), Civ);
 				Why += TEXT("；附近有敌人，要城墙");
 			}
 			if (bHousingTight && Def->Housing > 0.0f) { Why += FString::Printf(TEXT("；人口 %d 住房 %.0f，住房紧"), Obs.Population, Obs.Housing); }
@@ -290,7 +292,7 @@ namespace
 		for (const FPlacementParts& Parts : Obs.DistrictSites)
 		{
 			const FName Id(GetDistrictTypeId(Parts.DistrictType));
-			const float Base = XWAIRules::GetWeight(TEXT("排产区域"), Id, 0.0f);
+			const float Base = XWAIRules::GetWeight(TEXT("排产区域"), Id, 0.0f, Civ);
 			if (Base <= 0.0f || Parts.Tiles.Num() == 0) { continue; }
 			// 格子挑相邻加成最高的（按产出权重折算），同分取格号小的
 			int32 BestTile = INDEX_NONE;
@@ -303,7 +305,7 @@ namespace
 				Probe.Type = Parts.DistrictType;
 				Probe.TileIndex = Tile;
 				Probe.City = Obs.City;
-				const float Adj = YieldValue(XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts()));
+				const float Adj = YieldValue(XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts()), Civ);
 				if (Adj > BestAdj) { BestAdj = Adj; BestTile = Tile; }
 			}
 			FXWCommand C;
@@ -399,7 +401,7 @@ namespace
 	{
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Obs_Civ(World, Obs));
 		if (!Knowledge) { return; }
-		const float Reserve = XWAIRules::GetThreshold(TEXT("买地留钱"));
+		const float Reserve = XWAIRules::GetThreshold(TEXT("买地留钱"), &Civ);
 		const float MinValue = XWAIRules::GetThreshold(TEXT("买地最低分"));
 		const float ResourceBonus = XWAIRules::GetThreshold(TEXT("资源加分"));
 		const float Gold = Civ.Treasury.Get(EYieldType::Gold);
@@ -412,7 +414,7 @@ namespace
 			const float* Cost = Obs.ActionCosts.Find(I);
 			if (!Cost || Gold - *Cost < Reserve) { continue; }
 			const FObservedTile* Seen = Obs.Tiles.FindByPredicate([&C](const FObservedTile& T) { return T.Tile == C.Tile; });
-			float Value = YieldValue(FYieldTable::GetPlaceholder().ComputeTileYields(Knowledge->GetBelievedMap(), C.Tile, &Civ.Progress));
+			float Value = YieldValue(FYieldTable::GetPlaceholder().ComputeTileYields(Knowledge->GetBelievedMap(), C.Tile, &Civ.Progress), &Civ);
 			if (Seen && !Seen->Resource.IsNone()) { Value += ResourceBonus; }
 			if (Value > BestValue) { Best = &C; BestValue = Value; BestCost = *Cost; }
 		}
@@ -464,7 +466,7 @@ namespace
 namespace
 {
 	/** 选信条（e1）：每一层能选的三条里，按「信条方向」的分取最高的（同分按 产出 > 城市 > 信仰，再按表顺序）；一回合能选几层就选几层 */
-	void DecideCreeds(const FCivObservation& Obs, TArray<FXWCommand>& Out)
+	void DecideCreeds(const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		TMap<int32, const FXWCommand*> BestByLayer;
 		TMap<int32, float> ScoreByLayer;
@@ -474,7 +476,7 @@ namespace
 			if (C.Verb != ECommandVerb::ChooseCreed) { continue; }
 			const FCreedDef* Def = XWCreeds::Find(C.Id);
 			if (!Def) { continue; }
-			const float Score = XWAIRules::GetWeight(TEXT("信条方向"), FName(GetCreedDirectionName(Def->Direction)), 1.0f);
+			const float Score = XWAIRules::GetWeight(TEXT("信条方向"), FName(GetCreedDirectionName(Def->Direction)), 1.0f, &Civ);
 			const int32 Dir = (int32)Def->Direction;
 			const float* Old = ScoreByLayer.Find(Def->Layer);
 			if (Old && (*Old > Score || (*Old == Score && DirByLayer[Def->Layer] <= Dir))) { continue; }
@@ -522,7 +524,7 @@ namespace
 		const FRuleSkip* Skip = nullptr;
 	};
 
-	/** 王树的 3 个叶子：每个都是原来那一段原样调用；「做成」= 这一步多出了要下的令 */
+	/** 王树的叶子：研究、外交、信条是原来那一段原样调用，保持方针什么都不做（g5d）；「做成」= 这一步多出了要下的令 */
 	struct FKingLeaves
 	{
 		FKingLeaves()
@@ -539,7 +541,8 @@ namespace
 			};
 			Add(TEXT("研究"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("选研究：解锁 ÷ 花费（c2）"));
 			Add(TEXT("外交"), [](FKingTreeContext& X) { DecideDiplomacy(X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
-			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
+			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
+			Add(TEXT("保持方针"), [](FKingTreeContext&) {}, TEXT("规则兜底不定方针，什么都不做（g5d：方针只由大模型定）"));
 		}
 	};
 	FKingLeaves GKingLeaves;
@@ -628,7 +631,7 @@ namespace
 			const FItemInstance* It = World.Items.Find(H);
 			if (It && XWEquipment::Find(It->DefId)) { ++Unworn; }
 		}
-		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("装备存量上限"))) { return; }
+		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("装备存量上限"), &Civ)) { return; }
 		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock);
 		FDistrictHandle District;
 		XWProject::CanStart(World, Obs.City, Parts.Project, &District);
@@ -1175,14 +1178,14 @@ namespace
 			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
 			if (!XWMovement::IsStandable(World.GetMap(), Tile, Walk)) { continue; }
 			const FTile& Seen = Knowledge->GetBelievedMap().GetTile(Tile);
-			const float Before = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(Seen, &Civ->Progress));
+			const float Before = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(Seen, &Civ->Progress), Civ);
 			for (const FImprovementDef& Def : XWImprovements::GetAll())
 			{
 				if (XWImprove::CanBuildAt(World, CivHandle, Tile, Def.Id) != EImproveResult::Ok) { continue; }
 				FTile After = Seen;
 				After.Improvement = XWImprovements::FindId(Def.Id);
 				After.bImprovementPillaged = false;
-				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress)) - Before;
+				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress), Civ) - Before;
 				const bool bWorked = Worked.Contains(Tile);
 				const float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
 				Candidates.Add({ Tile, Def.Id, Score, Gain, bWorked });
@@ -1215,7 +1218,7 @@ namespace
 			if (!P || !P->IsStanding() || H == City.Governor || H == King) { continue; }
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
-			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress)) : -1.0f;
+			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress), &Civ) : -1.0f;
 			if (Value < PickValue) { Pick = H; PickValue = Value; }
 		}
 		return Pick;
@@ -1316,9 +1319,9 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (P && P->Civilization == CivHandle && J.Value.Kind == EPersonJobKind::FoundCity) { ++Settlers; }
 		}
-		if (Settlers >= (int32)XWAIRules::GetThreshold(TEXT("同时开拓上限"))) { return; }
+		if (Settlers >= (int32)XWAIRules::GetThreshold(TEXT("同时开拓上限"), Civ)) { return; }
 
-		const int32 MinPop = (int32)XWAIRules::GetThreshold(TEXT("开拓最少人口"));
+		const int32 MinPop = (int32)XWAIRules::GetThreshold(TEXT("开拓最少人口"), Civ);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		const FCity* From = nullptr;
@@ -1725,7 +1728,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Preach && P && P->Civilization == CivHandle) { ++Preachers; }
 		}
-		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("同时传教上限"))) { return; }
+		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("同时传教上限"), Civ)) { return; }
 
 		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
 		FCityHandle BestCity;
@@ -2582,7 +2585,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Expedition && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); Targeted.Add(J.Value.TargetTile); }
 		}
-		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("同时出征队数"))) { return; }
+		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("同时出征队数"), Civ)) { return; }
 
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -2778,15 +2781,15 @@ namespace
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
 	{
-		return XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), Tile, &Civ.Progress));
+		return XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), Tile, &Civ.Progress), &Civ);
 	}
 
 	/** 一个专家在这种区域值多少：专家产出 + 每个专家额外的信仰（按产出权重） */
-	float SpecialistValue(const FXWWorld& World, EDistrictType Type)
+	float SpecialistValue(const FXWWorld& World, EDistrictType Type, const FCivilization& Civ)
 	{
 		FYields Y = XWSpecialist::GetYieldPerSpecialist(Type);
 		Y.Add(EYieldType::Faith, World.SpecialistParams.FaithPerSpecialist);
-		return XWAIRules::WeightedYield(Y);
+		return XWAIRules::WeightedYield(Y, &Civ);
 	}
 
 	/** 本城领土里能耕、没人耕的格里最好的一格值多少（口径同市民分配；没有就 0） */
@@ -2866,12 +2869,12 @@ namespace
 			TArray<FDistrictHandle> Posts;
 			World.GetDistricts().GetDistrictsOf(CityHandle, Posts);
 			Posts.RemoveAll([&World](FDistrictHandle DH) { const FDistrict* D = World.GetDistricts().Find(DH); return !D || !XWSpecialist::AcceptsSpecialists(D->Type); });
-			Algo::StableSortBy(Posts, [&World](FDistrictHandle DH) { return -SpecialistValue(World, World.GetDistricts().Find(DH)->Type); });   // 专家值高的先填
+			Algo::StableSortBy(Posts, [&World, Civ](FDistrictHandle DH) { return -SpecialistValue(World, World.GetDistricts().Find(DH)->Type, *Civ); });   // 专家值高的先填
 			TSet<FPersonHandle> LeftThisTurn;
 			for (FDistrictHandle DH : Posts)
 			{
 				const EDistrictType Type = World.GetDistricts().Find(DH)->Type;
-				const float Value = SpecialistValue(World, Type);
+				const float Value = SpecialistValue(World, Type, *Civ);
 				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神谕：圣地先给没有信仰的人
 
 				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
@@ -3222,6 +3225,16 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」大模型：问 %d 次（失败 %d），决策点 %d 个、答了 %d 个（漏 %d），下令 %d 条、成 %d 条，平均 %.1f 秒"),
 				C ? *C->Name : TEXT("?"), Stats->ModelAsked, Stats->ModelFailed, Stats->ModelQuestions, Stats->ModelAnswered, Stats->ModelQuestions - Stats->ModelAnswered,
 				Stats->ModelIssued, Stats->ModelSucceeded, Stats->ModelSeconds / Stats->ModelAsked));
+		}
+		if (C && C->Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
+		{
+			TArray<FString> Names;
+			for (FName Id : C->Directions)
+			{
+				const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
+				Names.Add(Def ? Def->Name : Id.ToString());
+			}
+			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」方针：%s（第 %d 回合定）"), *C->Name, *FString::Join(Names, TEXT("、")), C->DirectionTurn));
 		}
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{

@@ -266,6 +266,17 @@ namespace
 			for (const FXWCommand& C : Obs.Actions)
 			{
 				if (!D.Verbs.Contains(C.Verb) || C.Verb == ECommandVerb::ProposeDeal) { continue; }
+				if (C.Verb == ECommandVerb::SetDirection)   // 方针（g5d）：每条一个部件，写清调什么；现在定着的标出来
+				{
+					const FName Id = C.Ids.IsValidIndex(0) ? C.Ids[0] : NAME_None;
+					const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
+					if (!Def) { continue; }
+					FModelCandidate P = PartOf(Who, D.Name, FModelCandidate::EPart::Direction, C, FString::Printf(TEXT("%s（%s）：%s。调整：%s%s"),
+						*Def->Name, *Id.ToString(), *Def->Note, *Def->AdjustText, Obs.Directions.Contains(Id) ? TEXT("【现在定着】") : TEXT("")));
+					P.PartId = Id;
+					Lines.Add(TEXT("- ") + B.Add(MoveTemp(P)));
+					continue;
+				}
 				if (C.Verb == ECommandVerb::SetResearch)   // 研究只列空着的那棵树（g5c 补：有选择才问）
 				{
 					const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
@@ -354,7 +365,7 @@ namespace
 						Probe.TileIndex = Tile;
 						Probe.City = CityHandle;
 						const FYields Adj = XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts());
-						Sites.Add({ Tile, Adj, XWAIRules::WeightedYield(Adj) });
+						Sites.Add({ Tile, Adj, XWAIRules::WeightedYield(Adj, World.GetEntities().FindCivilization(City->Civilization)) });
 					}
 					Sites.Sort([](const FSite& A, const FSite& Bb) { return A.Value != Bb.Value ? A.Value > Bb.Value : A.Tile < Bb.Tile; });
 					for (int32 S = 0; S < Sites.Num() && S < MaxTiles; ++S)
@@ -670,6 +681,8 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 		TArray<FItemHandle> Appeasements;
 		const FModelCandidate* DealTemplate = nullptr;
 		TArray<FDealItem> Gives, Wants;
+		const FModelCandidate* DirectionTemplate = nullptr;
+		TArray<FName> Directions;
 		for (const FString& Id : Parsed.Choices)
 		{
 			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
@@ -694,6 +707,11 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				DealTemplate = C;
 				(C->Part == FModelCandidate::EPart::DealGive ? Gives : Wants).Add(C->DealItem);
 				break;
+			case FModelCandidate::EPart::Direction:
+				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，「%s」丢掉"), *Id)); break; }
+				DirectionTemplate = C;
+				Directions.AddUnique(C->PartId);
+				break;
 			}
 		}
 		if (CraftTemplate)
@@ -706,6 +724,12 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				Craft.Items = Appeasements;
 				Answer.Commands.Add(Craft);
 			}
+		}
+		if (DirectionTemplate)
+		{
+			FXWCommand Direction = DirectionTemplate->Command;
+			Direction.Ids = Directions;
+			Answer.Commands.Add(Direction);
 		}
 		if (DealTemplate)
 		{

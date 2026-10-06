@@ -38,7 +38,9 @@ struct FModelCandidate
 		CraftAppeasement,
 		CraftLuxury,
 		DealGive,
-		DealWant
+		DealWant,
+		/** 一条方针（g5d）：选中的几条拼成一条「定方针」 */
+		Direction
 	};
 
 	/** 编号（一个请求里唯一：A1、A2……） */

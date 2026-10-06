@@ -101,6 +101,7 @@ enum class ECommandVerb : uint8
 	SendDelegation,  // 派代表团：TargetCiv
 	ProposeDeal,     // 提交易 / 索要：TargetCiv · Gives · Wants · bFlag（true = 索要）
 	AnswerDeal,      // 答复交易：TargetCiv（提议的一方）· bFlag（true = 同意）
+	SetDirection,    // 定方针：Ids（方针，`AI/Directions.csv`，最多「方针最多几条」条；空 = 不要方针）（AI g5d）
 
 	Num
 };
