@@ -15,6 +15,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Render/XWMapModels.h"
+#include "World/ProductionItem.h"
 #include "World/ImprovementTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
@@ -187,14 +188,15 @@ void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
 		return;
 	}
 
-	// ⚠️ 下标 2（区域与改良）：BV-6 起区域是 `District_*` 层、BV-7 起改良是 `Improvement_*` 层（KayKit 模型），白膜层只兜底找不到模型的区域，一起切
+	// ⚠️ 下标 2（区域与改良）：BV-6 起区域是 `District_*` 层、BV-7 起改良是 `Improvement_*` 层、BV-8 起工地是 `Construction_*` 层（KayKit 模型），白膜层只兜底找不到模型的区域，一起切
 	if (LayerIndex == 2)
 	{
 		bDistrictMarkersVisible = !bDistrictMarkersVisible;
 		if (DistrictMarkers) { DistrictMarkers->SetVisibility(bDistrictMarkersVisible); }
 		for (auto& Pair : KayKitLayers)
 		{
-			if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("District_")) || Pair.Key.ToString().StartsWith(TEXT("Improvement_"))))
+			if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("District_")) || Pair.Key.ToString().StartsWith(TEXT("Improvement_"))
+				|| Pair.Key.ToString().StartsWith(TEXT("Construction_"))))
 			{
 				Pair.Value->SetVisibility(bDistrictMarkersVisible);
 			}
@@ -720,7 +722,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	for (auto& Pair : KayKitLayers)
 	{
 		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))
-			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_"))))
+			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_")) || Pair.Key.ToString().StartsWith(TEXT("Construction_"))))
 		{
 			Pair.Value->ClearInstances();
 		}
@@ -822,7 +824,8 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	// --- ⭐⭐ 区域、改良 —— KayKit 真模型（BV-6 / BV-7，2026-10-07）---
 	//
 	//   对照表 `Content/XW/Data/MapModels.csv`（`XWMapModels`）：区域按种类挑，区域里有那栋楼就换成那一行
-	//   （圣地建了祭坛 → 教堂）；改良按改良 Id 挑，被破坏了一律用「状态 / 被破坏」那一行。
+	//   （圣地建了祭坛 → 教堂）；改良按改良 Id 挑，被破坏了一律用「状态 / 被破坏」那一行；
+	//   生产队列里还没建成的区域、构筑神迹按进度画「状态 / 在建N」工地（BV-8）。
 	//   模型路径里的 {Color} 换成这座城（改良 = 这一格归属的城）所属文明的颜色。
 	//   ⚠️ 摆法同城市：底部对齐、贴着格子顶面（水上的贴水面）。每格按格子编号转 60° 的倍数，同类不全朝一个方向，每次刷新一样。
 	//   ⚠️ 表里没有、或模型找不到：区域退回白膜，改良不画（各打一次警告），不会整格消失。
@@ -901,6 +904,36 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("表里没有")); continue; }
 			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
+		}
+
+		// 在建（BV-8）：生产队列里定了格子的区域、构筑神迹，按进度挑「状态 / 在建1 … 在建N」（N 行平分进度）。
+		// ⚠️ 区域、神迹投满才落地，在那之前这一格只有队列里记的目标格；生产力只投给队首，排在后面的进度都是 0 → 第一档
+		TArray<const FXWMapModelRow*> Stages;
+		for (int32 N = 1; N <= 16; ++N)
+		{
+			const FXWMapModelRow* Stage = XWMapModels::Find(TEXT("状态"), FName(*FString::Printf(TEXT("在建%d"), N)));
+			if (!Stage) { break; }
+			Stages.Add(Stage);
+		}
+		if (Stages.Num() > 0)
+		{
+			TArray<FCityHandle> Cities;
+			InWorld.GetCities().GetAllCities(Cities);
+			TSet<int32> Placed;
+			for (FCityHandle Handle : Cities)   // 按槽位序 —— 确定性
+			{
+				const FCity* City = InWorld.GetCities().Find(Handle);
+				if (!City) { continue; }
+				for (const FProductionItem& Item : City->ProductionQueue)
+				{
+					if (Item.Type != EProductionItemType::District && Item.Type != EProductionItemType::Wonder) { continue; }
+					if (Item.TargetTile == INDEX_NONE || Placed.Contains(Item.TargetTile)) { continue; }
+					Placed.Add(Item.TargetTile);
+					const float Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
+					const int32 Index = FMath::Clamp(FMath::FloorToInt(Progress * Stages.Num()), 0, Stages.Num() - 1);
+					PlaceRow(*Stages[Index], Item.TargetTile, City->Civilization, TEXT("Construction_"), bDistrictMarkersVisible);
+				}
+			}
 		}
 	}
 
