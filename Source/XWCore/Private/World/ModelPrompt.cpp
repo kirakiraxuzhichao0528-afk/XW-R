@@ -12,6 +12,8 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "Misc/FileHelper.h"
+#include "Progress/ProgressTree.h"
+#include "Progress/ProgressTypes.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "World/AIRules.h"
@@ -249,7 +251,7 @@ namespace
 	}
 
 	/** 王：研究、外交、信条（决策表里王的决策点） */
-	FString KingSection(const FXWWorld& World, FCivilizationHandle Civ, const FString& GodName, FBuilder& B)
+	FString KingSection(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& Asked, const FString& GodName, FBuilder& B)
 	{
 		const FCivObservation Obs = XWObserve::ObserveCivilization(World, Civ);
 		if (!Obs.Issuer.IsSet()) { return FString(); }
@@ -259,10 +261,16 @@ namespace
 		FString Body;
 		for (const XWAITree::FDecisionInfo& D : Decisions)
 		{
+			if (!Asked.Contains(D.Name)) { continue; }
 			TArray<FString> Lines;
 			for (const FXWCommand& C : Obs.Actions)
 			{
 				if (!D.Verbs.Contains(C.Verb) || C.Verb == ECommandVerb::ProposeDeal) { continue; }
+				if (C.Verb == ECommandVerb::SetResearch)   // 研究只列空着的那棵树（g5c 补：有选择才问）
+				{
+					const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
+					if (Node && Obs.Research.IsValidIndex((int32)Node->Tree) && !Obs.Research[(int32)Node->Tree].IsNone()) { continue; }
+				}
 				Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, XWObserve::DescribeCommand(World, C))));
 			}
 			if (D.Verbs.Contains(ECommandVerb::ProposeDeal))
@@ -302,7 +310,7 @@ namespace
 	}
 
 	/** 城主：排产、购买、项目、买地、开商路、打造（决策表里城主的决策点） */
-	FString GovernorSection(const FXWWorld& World, FCityHandle CityHandle, const FString& Who, const FString& GodName, FBuilder& B)
+	FString GovernorSection(const FXWWorld& World, FCityHandle CityHandle, const TSet<FString>& Asked, const FString& Who, const FString& GodName, FBuilder& B)
 	{
 		const FCityObservation Obs = XWObserve::ObserveCity(World, CityHandle);
 		const FCity* City = World.GetCities().Find(CityHandle);
@@ -316,6 +324,7 @@ namespace
 		FString Body;
 		for (const XWAITree::FDecisionInfo& D : Decisions)
 		{
+			if (!Asked.Contains(D.Name)) { continue; }
 			TArray<FString> Lines;
 			const bool bCraftDecision = D.Name == CraftDecision;
 			if (!bCraftDecision)
@@ -433,7 +442,7 @@ namespace
 	}
 }
 
-FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, bool bKing, const TArray<FCityHandle>& Governors)
+FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -460,17 +469,18 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, bool bKing, 
 
 	FBuilder B{ R };
 	FString People;
-	if (bKing) { People += KingSection(World, Civ, GodName, B); }
+	if (KingDecisions.Num() > 0) { People += KingSection(World, Civ, KingDecisions, GodName, B); }
 	// 城主的称呼：「城主·城名」，同名城加序号
 	TMap<FString, int32> SeenNames;
-	for (FCityHandle CityHandle : Governors)
+	for (const FModelGovernorAsk& Ask : Governors)
 	{
+		const FCityHandle CityHandle = Ask.City;
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { continue; }
 		int32& Count = SeenNames.FindOrAdd(City->Name);
 		++Count;
 		const FString Who = Count == 1 ? FString::Printf(TEXT("城主·%s"), *City->Name) : FString::Printf(TEXT("城主·%s（%d）"), *City->Name, Count);
-		People += GovernorSection(World, CityHandle, Who, GodName, B);
+		People += GovernorSection(World, CityHandle, Ask.Decisions, Who, GodName, B);
 	}
 
 	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
@@ -486,7 +496,7 @@ const TCHAR* GetToolName()
 
 FString GetToolDescription()
 {
-	return TEXT("一次答完所有决策点：每条写清是谁、哪个决策点、选了哪些候选编号（可以不选）、理由、心理活动");
+	return TEXT("一次答完所有人的所有决策点：每个人一条，写清是谁、这个人此刻的心理活动、他每个决策点选了哪些候选编号（可以不选）和理由");
 }
 
 TSharedRef<FJsonObject> GetToolParameters()
@@ -505,17 +515,28 @@ TSharedRef<FJsonObject> GetToolParameters()
 	Choices->SetObjectField(TEXT("items"), ChoiceItem);
 	Choices->SetStringField(TEXT("description"), TEXT("选的候选编号，例如 [\"A3\", \"A7\"]；不选 = 这回合这件事不做"));
 
+	// 一个决策点：决策点名、选的编号、理由
+	TSharedRef<FJsonObject> DecisionProps = MakeShared<FJsonObject>();
+	DecisionProps->SetObjectField(TEXT("decision"), Str(TEXT("决策点名，照题目里写的，例如「研究」")));
+	DecisionProps->SetObjectField(TEXT("choices"), Choices);
+	DecisionProps->SetObjectField(TEXT("reason"), Str(TEXT("一句话：为什么这么做")));
+	TSharedRef<FJsonObject> DecisionItem = MakeShared<FJsonObject>();
+	DecisionItem->SetStringField(TEXT("type"), TEXT("object"));
+	DecisionItem->SetObjectField(TEXT("properties"), DecisionProps);
+	DecisionItem->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("decision")), MakeShared<FJsonValueString>(TEXT("choices")), MakeShared<FJsonValueString>(TEXT("reason")) });
+	TSharedRef<FJsonObject> DecisionsArr = MakeShared<FJsonObject>();
+	DecisionsArr->SetStringField(TEXT("type"), TEXT("array"));
+	DecisionsArr->SetObjectField(TEXT("items"), DecisionItem);
+
+	// 一个人：谁、心理活动（每人一段，g5c 补）、各决策点
 	TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
-	Props->SetObjectField(TEXT("who"), Str(TEXT("谁：照题目里写的，「王」或「城主·城名」")));
-	Props->SetObjectField(TEXT("decision"), Str(TEXT("决策点名，例如「研究」")));
-	Props->SetObjectField(TEXT("choices"), Choices);
-	Props->SetObjectField(TEXT("reason"), Str(TEXT("一句话：为什么这么做")));
-	Props->SetObjectField(TEXT("monologue"), Str(TEXT("这个人的心理活动，第一人称，符合人设和世界观")));
+	Props->SetObjectField(TEXT("who"), Str(TEXT("谁：照题目标题里写的称呼，「王」或「城主·城名」，不要写人名")));
+	Props->SetObjectField(TEXT("monologue"), Str(TEXT("这个人此刻的心理活动，第一人称，一段，符合人设和世界观")));
+	Props->SetObjectField(TEXT("decisions"), DecisionsArr);
 	TSharedRef<FJsonObject> Answer = MakeShared<FJsonObject>();
 	Answer->SetStringField(TEXT("type"), TEXT("object"));
 	Answer->SetObjectField(TEXT("properties"), Props);
-	Answer->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("who")), MakeShared<FJsonValueString>(TEXT("decision")),
-		MakeShared<FJsonValueString>(TEXT("choices")), MakeShared<FJsonValueString>(TEXT("reason")), MakeShared<FJsonValueString>(TEXT("monologue")) });
+	Answer->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("who")), MakeShared<FJsonValueString>(TEXT("monologue")), MakeShared<FJsonValueString>(TEXT("decisions")) });
 
 	TSharedRef<FJsonObject> Answers = MakeShared<FJsonObject>();
 	Answers->SetStringField(TEXT("type"), TEXT("array"));
@@ -565,15 +586,42 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 	const TArray<TSharedPtr<FJsonValue>>* Answers = nullptr;
 	if (!Root->TryGetArrayField(TEXT("answers"), Answers)) { OutIssues.Add(TEXT("回答里没有 answers")); return; }
 
+	// 每个人一条 {who, monologue, decisions: [{decision, choices, reason}]}（g5c 补）；也认旧的平铺写法 {who, decision, choices, reason, monologue}
+	struct FFlat
+	{
+		TSharedPtr<FJsonObject> Decision;
+		FString Who;
+		FString Monologue;
+	};
+	TArray<FFlat> Flat;
 	for (const TSharedPtr<FJsonValue>& V : *Answers)
 	{
 		const TSharedPtr<FJsonObject> A = V.IsValid() ? V->AsObject() : nullptr;
 		if (!A.IsValid()) { OutIssues.Add(TEXT("有一条回答不是对象")); continue; }
+		FString Who, Monologue;
+		A->TryGetStringField(TEXT("who"), Who);
+		A->TryGetStringField(TEXT("monologue"), Monologue);
+		const TArray<TSharedPtr<FJsonValue>>* Decisions = nullptr;
+		if (A->TryGetArrayField(TEXT("decisions"), Decisions))
+		{
+			for (const TSharedPtr<FJsonValue>& D : *Decisions)
+			{
+				const TSharedPtr<FJsonObject> DO = D.IsValid() ? D->AsObject() : nullptr;
+				if (DO.IsValid()) { Flat.Add({ DO, Who, Monologue }); }
+			}
+		}
+		else { Flat.Add({ A, Who, Monologue }); }
+	}
+
+	for (const FFlat& F : Flat)
+	{
+		const TSharedPtr<FJsonObject>& A = F.Decision;
 		FModelParsedAnswer Parsed;
-		A->TryGetStringField(TEXT("who"), Parsed.Who);
+		Parsed.Who = F.Who;
+		Parsed.Monologue = F.Monologue;
 		A->TryGetStringField(TEXT("decision"), Parsed.Decision);
 		A->TryGetStringField(TEXT("reason"), Parsed.Reason);
-		A->TryGetStringField(TEXT("monologue"), Parsed.Monologue);
+		if (Parsed.Monologue.IsEmpty()) { A->TryGetStringField(TEXT("monologue"), Parsed.Monologue); }
 		Parsed.Who.TrimStartAndEndInline();
 		Parsed.Decision.TrimStartAndEndInline();
 		Parsed.Who = ResolveWho(Request, Parsed.Who, Parsed.Decision);

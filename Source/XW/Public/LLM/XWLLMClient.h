@@ -28,15 +28,16 @@ struct FXWLLMConfig
 	FString Model;
 	float TimeoutSeconds = 60.0f;
 	int32 MaxConcurrent = 10;
-	/** 错峰（g5c）：一轮几回合，文明 i 在 (回合 + i) % 一轮 == 0 问王、== 1 问城主、== 2 留给精英（g6） */
-	int32 KingPeriod = 3;
-	/** 轮到问城主的回合，每个文明最多问几个（最久没问过的先） */
-	int32 GovernorsPerTurn = 2;
-	/** 急事插队：每回合每个文明最多插几个 */
-	int32 UrgentCap = 2;
-	/** 上回合以来发生了这些事就插队问王 / 问这座城的城主（事件种类的中文名） */
-	TArray<FString> UrgentKing;
-	TArray<FString> UrgentGovernor;
+	/** 有选择才问 + 每回合限量（g5c 补）：每回合全世界最多发几个请求（一个文明一个），超了最久没问过的文明先 */
+	int32 RequestsPerTurn = 2;
+	/** 一个请求里最多问几个城主（队列空了、城出事的；最久没问过的城先） */
+	int32 GovernorsPerRequest = 3;
+	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */
+	int32 DiplomacyPeriod = 10;
+	/** 上回合以来牵涉本国的这些事 → 问王的外交（事件种类的中文名） */
+	TArray<FString> DiplomacyEvents;
+	/** 上回合以来这座城的这些事 → 问城主的排产（即使队列没空） */
+	TArray<FString> CityEvents;
 	/** 读表时有没有出错（出错就不发请求） */
 	bool bValid = false;
 };
@@ -62,6 +63,8 @@ struct FXWLLMReply
 	FString Reasoning;
 	TArray<FXWLLMToolCall> ToolCalls;
 	FString FinishReason;
+	/** 200 时的原始回复体（排查用） */
+	FString RawBody;
 	int32 PromptTokens = 0;
 	int32 CompletionTokens = 0;
 	/** 从真正发出到收完 */
@@ -95,6 +98,12 @@ namespace XWLLM
 	 * 设置有错或没密钥时不发请求，当场回调失败
 	 */
 	void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone);
+
+	/**
+	 * 取工具 `ToolName` 的参数（JSON 字符串）。模型没调用工具、而是把 JSON 写进正文（常包着 ```json 代码块）时，
+	 * 从正文里取第一个 `{` 到最后一个 `}`，能解析、且含 `RequiredField` 才算。都取不到时返回空串
+	 */
+	FString FindToolArguments(const FXWLLMReply& Reply, const FString& ToolName, const FString& RequiredField);
 
 	/** 大模型开没开（AI 第 g2 步）：默认关，不进存档，每次开游戏都是关的；`XW.LLM.On 1/0` 切换。长跑和场景永远只走规则 */
 	bool IsEnabled();

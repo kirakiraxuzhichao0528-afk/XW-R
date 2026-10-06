@@ -107,7 +107,15 @@ namespace XWAITree
 		TArray<ECommandVerb> Verbs;
 		/** 给大模型的说明 */
 		FString Note;
+		/**
+		 * 什么时候问（g5c 补）：不问（交给规则）/ 有候选就问 / 外交大事或定期 / 队列空或城出事。
+		 * 后两种由大模型调度（`XW` 的 `FXWModelTurn`）判断；「有候选就问」由出题时有没有候选决定
+		 */
+		FString When;
 	};
+
+	/** 「什么时候问」能填的值 */
+	XWCORE_API const TArray<FString>& GetDecisionWhenValues();
 
 	/** 这种树有哪些决策点（`AI/Decisions.csv`，按文件里的顺序） */
 	XWCORE_API void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out);

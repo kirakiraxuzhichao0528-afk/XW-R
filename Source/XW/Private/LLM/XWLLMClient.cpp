@@ -46,20 +46,20 @@ namespace
 			else if (Key == TEXT("模型")) { Out.Model = Value; }
 			else if (Key == TEXT("超时秒")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
 			else if (Key == TEXT("最多并发")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
-			else if (Key == TEXT("一轮几回合")) { XWData::ParseInt(T, Row, ValueCol, Out.KingPeriod, OutErrors); }
-			else if (Key == TEXT("每回合问几个城主")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerTurn, OutErrors); }
-			else if (Key == TEXT("插队上限")) { XWData::ParseInt(T, Row, ValueCol, Out.UrgentCap, OutErrors); }
-			else if (Key == TEXT("插队问王")) { XWData::SplitList(Value, Out.UrgentKing); }
-			else if (Key == TEXT("插队问城主")) { XWData::SplitList(Value, Out.UrgentGovernor); }
+			else if (Key == TEXT("每回合最多请求")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerTurn, OutErrors); }
+			else if (Key == TEXT("每次最多问几个城主")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerRequest, OutErrors); }
+			else if (Key == TEXT("外交定期回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DiplomacyPeriod, OutErrors); }
+			else if (Key == TEXT("外交大事")) { XWData::SplitList(Value, Out.DiplomacyEvents); }
+			else if (Key == TEXT("城出事")) { XWData::SplitList(Value, Out.CityEvents); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("一轮几回合"), TEXT("每回合问几个城主"), TEXT("插队上限"), TEXT("插队问王"), TEXT("插队问城主") })
+		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 缺设置「%s」"), File, Key)); }
 		}
 		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s「超时秒」要大于 0"), File)); }
 		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s「最多并发」至少 1"), File)); }
-		if (Out.KingPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「一轮几回合」至少 1"), File)); }
+		if (Out.DiplomacyPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「外交定期回合」至少 1"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
@@ -95,6 +95,7 @@ namespace
 	/** 解析 200 的回复体：choices[0].message 的文字、思考、工具调用，finish_reason，usage */
 	void ParseBody(const FString& Body, FXWLLMReply& Reply)
 	{
+		Reply.RawBody = Body;
 		TSharedPtr<FJsonObject> Root;
 		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Body);
 		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { Reply.Error = TEXT("回复不是 JSON：") + Clip(Body); return; }
@@ -123,7 +124,11 @@ namespace
 				if (C->TryGetObjectField(TEXT("function"), Fn))
 				{
 					(*Fn)->TryGetStringField(TEXT("name"), Call.Name);
-					(*Fn)->TryGetStringField(TEXT("arguments"), Call.Arguments);
+					const TSharedPtr<FJsonObject>* ArgsObject = nullptr;
+					if (!(*Fn)->TryGetStringField(TEXT("arguments"), Call.Arguments) && (*Fn)->TryGetObjectField(TEXT("arguments"), ArgsObject))
+					{
+						Call.Arguments = ToJsonString(ArgsObject->ToSharedRef());   // 有的实现给的是对象不是字符串
+					}
 				}
 				Reply.ToolCalls.Add(MoveTemp(Call));
 			}
@@ -283,6 +288,23 @@ void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TShar
 	Pending.EnqueuedAt = FPlatformTime::Seconds();
 	Queue().Add(MoveTemp(Pending));
 	Pump();
+}
+
+FString FindToolArguments(const FXWLLMReply& Reply, const FString& ToolName, const FString& RequiredField)
+{
+	for (const FXWLLMToolCall& Call : Reply.ToolCalls)
+	{
+		if (Call.Name == ToolName && !Call.Arguments.IsEmpty()) { return Call.Arguments; }
+	}
+	// 没调用工具：glm-4-flash 常把同样的 JSON 写进正文
+	const int32 First = Reply.Content.Find(TEXT("{"));
+	const int32 Last = Reply.Content.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+	if (First == INDEX_NONE || Last <= First) { return FString(); }
+	const FString Text = Reply.Content.Mid(First, Last - First + 1);
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid() || !Root->HasField(RequiredField)) { return FString(); }
+	return Text;
 }
 
 namespace

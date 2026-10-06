@@ -21,7 +21,8 @@ class FXWWorld;
  * | 系统提示 | `AI/Prompt_System.md` 模板：世界观（`AI/Prompt_World.md`）、主神和呓语（`AI/Gods.csv`）、回答规矩 |
  * | 用户消息 | Markdown：本国局面摘要 → 每个要问的人（人设 + 城主的本城局面 + 每个决策点的候选编号） |
  * | 候选 | 决策表（`AI/Decisions.csv`）的动词从局面的候选行动里筛；排区域、排构筑神迹按格子拆（每种挑相邻加成高的几格）；打造拆成装备 / 安抚物 / 奇珍三种部件；提交易按对象国拆成「给 / 要」部件（用户 2026-10-06 定：格子、配料、交易物都让大模型选） |
- * | 回答 | 只有一个工具 `issue_orders`：每条「谁、决策点、选的编号、理由、心理活动」；编号对不上的丢掉并记下 |
+ * | 问哪些 | 调度（`XW` 的 `FXWModelTurn`）按决策表的「什么时候问」挑好王和各城主这回合问哪些决策点；没候选的不问（研究只列空着的那棵树） |
+ * | 回答 | 只有一个工具 `issue_orders`：每个人一条「谁、心理活动、各决策点（编号、理由）」（g5c 补：心理活动按人写一段）；编号对不上的丢掉并记下 |
  * | 人设 | 名字、性别、年龄、序列、信奉；性格先给由四根轴推出的四个字母（临时，人格模拟等用户按荣格八维重定） |
  * ============================================================================
  */
@@ -81,10 +82,17 @@ struct FModelParsedAnswer
 	TArray<FXWCommand> Commands;
 };
 
+/** 一座城的城主这回合问哪些决策点 */
+struct FModelGovernorAsk
+{
+	FCityHandle City;
+	TSet<FString> Decisions;
+};
+
 namespace XWModelPrompt
 {
-	/** 组一个文明的请求：`bKing` 问不问王，`Governors` 问哪几座城的城主。没东西可问时 `Questions` 是空的 */
-	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, bool bKing, const TArray<FCityHandle>& Governors);
+	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
+	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors);
 
 	/** 回答工具的名字、说明、参数（JSON Schema） */
 	XWCORE_API const TCHAR* GetToolName();

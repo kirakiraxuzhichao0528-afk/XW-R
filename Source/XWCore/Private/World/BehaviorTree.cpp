@@ -87,13 +87,14 @@ namespace
 	{
 		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { DecisionTable((EAITreeKind)K).Reset(); }
 		DecisionsLoaded() = true;
-		static const TArray<FString> Required = { TEXT("Tree"), TEXT("Id"), TEXT("Verbs"), TEXT("Note") };
+		static const TArray<FString> Required = { TEXT("Tree"), TEXT("Id"), TEXT("Verbs"), TEXT("Note"), TEXT("When") };
 		FXWCsvTable T;
 		if (!XWData::LoadCsv(DecisionFile, Required, T, OutErrors)) { return; }
 		const int32 TreeCol = T.FindColumn(TEXT("Tree"));
 		const int32 IdCol = T.FindColumn(TEXT("Id"));
 		const int32 VerbsCol = T.FindColumn(TEXT("Verbs"));
 		const int32 NoteCol = T.FindColumn(TEXT("Note"));
+		const int32 WhenCol = T.FindColumn(TEXT("When"));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			EAITreeKind Kind;
@@ -105,6 +106,12 @@ namespace
 			FDecisionInfo Info;
 			Info.Name = T.Get(Row, IdCol).TrimStartAndEnd();
 			Info.Note = T.Get(Row, NoteCol);
+			Info.When = T.Get(Row, WhenCol).TrimStartAndEnd();
+			if (!GetDecisionWhenValues().Contains(Info.When))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("When")) + TEXT(" 不认识：") + Info.When + TEXT("（") + FString::Join(GetDecisionWhenValues(), TEXT(" / ")) + TEXT("）"));
+				continue;
+			}
 			if (Info.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 是空的")); continue; }
 			if (DecisionTable(Kind).ContainsByPredicate([&Info](const FDecisionInfo& D) { return D.Name == Info.Name; }))
 			{
@@ -369,6 +376,12 @@ void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 {
 	check(!DecisionHandler(Kind));
 	DecisionHandler(Kind) = MoveTemp(Fn);
+}
+
+const TArray<FString>& GetDecisionWhenValues()
+{
+	static const TArray<FString> Values = { TEXT("不问"), TEXT("有候选就问"), TEXT("外交大事或定期"), TEXT("队列空或城出事") };
+	return Values;
 }
 
 void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out)

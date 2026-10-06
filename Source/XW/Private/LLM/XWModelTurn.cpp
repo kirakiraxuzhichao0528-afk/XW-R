@@ -16,6 +16,8 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "World/Chronicle.h"
+#include "World/AIRules.h"
+#include "World/BehaviorTree.h"
 #include "World/ModelPrompt.h"
 #include "World/Observation.h"
 #include "World/WorldEvents.h"
@@ -67,7 +69,25 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 	if (bAsk && Config.bValid)
 	{
 		const int32 Turn = World.GetCurrentTurn();
-		const int32 Period = FMath::Max(1, Config.KingPeriod);
+		TArray<XWAITree::FDecisionInfo> KingDecisions, GovernorDecisions;
+		XWAITree::GetDecisions(EAITreeKind::King, KingDecisions);
+		XWAITree::GetDecisions(EAITreeKind::Governor, GovernorDecisions);
+		const float WearinessLine = XWAIRules::GetThreshold(TEXT("议和厌战线"));
+		auto Happened = [&World, Turn](const TArray<FString>& Kinds, TFunctionRef<bool(const FWorldEvent&)> About)
+		{
+			for (const FWorldEvent& E : World.RecentEvents) { if (E.Turn >= Turn - 1 && Kinds.Contains(EventName(E)) && About(E)) { return true; } }
+			return false;
+		};
+
+		// 每个文明这回合有选择的决策点 → 一个请求（还没发）
+		struct FPending
+		{
+			FCivilizationHandle Civ;
+			FString Name;
+			TSharedRef<FModelRequest> Request;
+			TArray<FCityHandle> Governors;
+		};
+		TArray<FPending> Pending;
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);   // 注册表序：确定
 		for (int32 I = 0; I < Civs.Num(); ++I)
@@ -75,33 +95,56 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const FCivilizationHandle Civ = Civs[I];
 			const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
 			if (!CivData) { continue; }
+
+			// 王：有候选就问的照列（没候选出题时自然不问）；外交看大事或定期
+			const bool bDiplomacy = (Turn + I) % FMath::Max(1, Config.DiplomacyPeriod) == 0
+				|| (WearinessLine > 0.0f && CivData->WarWeariness >= WearinessLine)
+				|| Happened(Config.DiplomacyEvents, [Civ](const FWorldEvent& E) { return E.Civ == Civ || E.OtherCiv == Civ; });
+			TSet<FString> King;
+			for (const XWAITree::FDecisionInfo& D : KingDecisions)
+			{
+				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy)) { King.Add(D.Name); }
+			}
+
+			// 城主：队列空了或城出事；最久没问过的城先，每个请求最多几个
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(Civ, Cities);
-
-			// 错峰：余 0 问王，余 1 问城主（最久没问过的先），余 2 留给精英（g6）
-			const int32 Slot = (Turn + I) % Period;
-			bool bKing = Slot == 0;
-			TArray<FCityHandle> Governors;
-			if (Period > 1 && Slot == 1)
+			Algo::StableSortBy(Cities, [this](FCityHandle C) { const int32* T = LastAsked.Find(C); return T ? *T : MIN_int32; });
+			TArray<FModelGovernorAsk> Governors;
+			for (FCityHandle CityHandle : Cities)
 			{
-				TArray<FCityHandle> Order = Cities;
-				Algo::StableSortBy(Order, [this](FCityHandle C) { const int32* T = LastAsked.Find(C); return T ? *T : MIN_int32; });
-				for (int32 C = 0; C < Order.Num() && C < Config.GovernorsPerTurn; ++C) { Governors.Add(Order[C]); }
+				if (Governors.Num() >= Config.GovernorsPerRequest) { break; }
+				const FCity* City = World.GetCities().Find(CityHandle);
+				if (!City) { continue; }
+				const bool bBusy = City->ProductionQueue.Num() == 0
+					|| Happened(Config.CityEvents, [CityHandle](const FWorldEvent& E) { return E.City == CityHandle; });
+				FModelGovernorAsk Ask;
+				Ask.City = CityHandle;
+				for (const XWAITree::FDecisionInfo& D : GovernorDecisions)
+				{
+					if (D.When == TEXT("有候选就问") || (D.When == TEXT("队列空或城出事") && bBusy)) { Ask.Decisions.Add(D.Name); }
+				}
+				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
 			}
-			// 急事插队：上回合以来牵涉本国 / 这座城的事
-			int32 Urgent = 0;
-			for (const FWorldEvent& E : World.RecentEvents)
-			{
-				if (E.Turn < Turn - 1 || Urgent >= Config.UrgentCap) { continue; }
-				const FString Name = EventName(E);
-				if (!bKing && Config.UrgentKing.Contains(Name) && (E.Civ == Civ || E.OtherCiv == Civ)) { bKing = true; ++Urgent; continue; }
-				if (Config.UrgentGovernor.Contains(Name) && E.City.IsSet() && Cities.Contains(E.City) && !Governors.Contains(E.City)) { Governors.Add(E.City); ++Urgent; }
-			}
-			if (!bKing && Governors.Num() == 0) { continue; }
-			for (FCityHandle C : Governors) { LastAsked.Add(C, Turn); }
+			if (King.Num() == 0 && Governors.Num() == 0) { continue; }
+			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors));
+			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
+			TArray<FCityHandle> Asked;
+			for (const FModelGovernorAsk& G : Governors) { Asked.Add(G.City); }
+			Pending.Add({ Civ, CivData->Name, Request, Asked });
+		}
 
-			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, bKing, Governors));
-			if (Request->Questions.Num() == 0) { continue; }
+		// 每回合限量：最久没问过的文明先，其余这回合走规则
+		Algo::StableSortBy(Pending, [this](const FPending& P) { const int32* T = LastAskedCiv.Find(P.Civ); return T ? *T : MIN_int32; });
+		const int32 Cap = FMath::Max(0, Config.RequestsPerTurn);
+		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
+
+		for (const FPending& P : Pending)
+		{
+			const FCivilizationHandle Civ = P.Civ;
+			const TSharedRef<FModelRequest> Request = P.Request;
+			LastAskedCiv.Add(Civ, Turn);
+			for (FCityHandle C : P.Governors) { LastAsked.Add(C, Turn); }
 			++State->Outstanding;
 
 			TArray<TSharedPtr<FJsonValue>> Messages;
@@ -110,7 +153,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			TArray<TSharedPtr<FJsonValue>> Tools;
 			Tools.Add(XWLLM::MakeTool(XWModelPrompt::GetToolName(), XWModelPrompt::GetToolDescription(), XWModelPrompt::GetToolParameters()));
 			const TWeakPtr<FTurnState> Weak = State;
-			const FString CivName = CivData->Name;
+			const FString CivName = P.Name;
 			XWLLM::SendChat(Messages, Tools, [Weak, Request, Civ, CivName](const FXWLLMReply& Reply)
 			{
 				const TSharedPtr<FTurnState> S = Weak.Pin();
@@ -122,8 +165,8 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				Stats.ModelSeconds += Reply.Seconds;
 				Stats.ModelQuestions += Request->Questions.Num();
 
-				FString Args;
-				for (const FXWLLMToolCall& Call : Reply.ToolCalls) { if (Call.Name == XWModelPrompt::GetToolName()) { Args = Call.Arguments; break; } }
+				const FString Args = XWLLM::FindToolArguments(Reply, XWModelPrompt::GetToolName(), TEXT("answers"));
+				const bool bFromText = !Args.IsEmpty() && !Reply.ToolCalls.ContainsByPredicate([](const FXWLLMToolCall& C) { return C.Name == XWModelPrompt::GetToolName(); });
 				FString Error;
 				TArray<FModelParsedAnswer> Parsed;
 				TArray<FString> Issues;
@@ -178,6 +221,17 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				Line->SetNumberField(TEXT("questions"), Request->Questions.Num());
 				Line->SetBoolField(TEXT("ok"), Error.IsEmpty());
 				if (!Error.IsEmpty()) { Line->SetStringField(TEXT("error"), Error); }
+				if (bFromText) { Line->SetBoolField(TEXT("fromText"), true); }   // 没调用工具，答案是从正文里取的
+				if (Reply.bOk && Args.IsEmpty())   // 取不到答案：留下模型说了什么
+				{
+					TArray<FString> CallNames;
+					for (const FXWLLMToolCall& C : Reply.ToolCalls) { CallNames.Add(C.Name); }
+					Line->SetStringField(TEXT("finishReason"), Reply.FinishReason);
+					Line->SetArrayField(TEXT("toolCalls"), Strings(CallNames));
+					Line->SetStringField(TEXT("reply"), Reply.Content.Left(600));
+					if (!Reply.Reasoning.IsEmpty()) { Line->SetStringField(TEXT("reasoning"), Reply.Reasoning.Left(600)); }
+					if (Reply.Content.IsEmpty() && Reply.Reasoning.IsEmpty()) { Line->SetStringField(TEXT("rawBody"), Reply.RawBody.Left(1500)); }
+				}
 				Line->SetNumberField(TEXT("seconds"), FMath::RoundToDouble(Reply.Seconds * 100.0) / 100.0);
 				Line->SetNumberField(TEXT("queuedSeconds"), FMath::RoundToDouble(Reply.QueuedSeconds * 100.0) / 100.0);
 				Line->SetNumberField(TEXT("promptTokens"), Reply.PromptTokens);
@@ -188,7 +242,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				S->Owner->WriteLog(JsonLine(Line));
 				UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合「%s」：%s，%.1f 秒，答 %d / %d 个决策点%s"), Request->Turn, *CivName,
 					Error.IsEmpty() ? TEXT("成功") : *(TEXT("失败：") + Error), Reply.Seconds, Parsed.Num(), Request->Questions.Num(),
-					Issues.Num() > 0 ? *FString::Printf(TEXT("，%d 处对不上"), Issues.Num()) : TEXT(""));
+					*(FString(bFromText ? TEXT("（没调工具，从正文取）") : TEXT("")) + (Issues.Num() > 0 ? FString::Printf(TEXT("，%d 处对不上"), Issues.Num()) : FString())));
 
 				if (--S->Outstanding <= 0) { Finish(S); }
 			});

@@ -113,11 +113,17 @@ namespace
 			if (CivFilter.IsEmpty() || Mind[I].Civ == CivFilter) { Picked.Insert(&Mind[I], 0); }
 		}
 		if (Picked.Num() == 0) { XW_LLM_LOG(TEXT("还没有心理活动（大模型开着、问过才有：XW.LLM.On 1 再走回合）")); return; }
+		const FXWModelTurn::FMindEntry* Prev = nullptr;
 		for (const FXWModelTurn::FMindEntry* M : Picked)
 		{
-			XW_LLM_LOG(TEXT("第 %d 回合 ·「%s」· %s ·「%s」选 %s"), M->Turn, *M->Civ, *M->Who, *M->Decision, M->Choices.Num() > 0 ? *FString::Join(M->Choices, TEXT("、")) : TEXT("（不做）"));
-			XW_LLM_LOG(TEXT("    理由：%s"), *M->Reason);
-			XW_LLM_LOG(TEXT("    心理活动：%s"), *M->Monologue);
+			// 心理活动按人写一段（g5c 补）：同一回合同一个人只打一次
+			if (!Prev || Prev->Turn != M->Turn || Prev->Civ != M->Civ || Prev->Who != M->Who)
+			{
+				XW_LLM_LOG(TEXT("第 %d 回合 ·「%s」· %s"), M->Turn, *M->Civ, *M->Who);
+				XW_LLM_LOG(TEXT("  心理活动：%s"), *M->Monologue);
+			}
+			Prev = M;
+			XW_LLM_LOG(TEXT("  「%s」选 %s：%s"), *M->Decision, M->Choices.Num() > 0 ? *FString::Join(M->Choices, TEXT("、")) : TEXT("（不做）"), *M->Reason);
 			for (const FString& C : M->Commands) { XW_LLM_LOG(TEXT("    令：%s"), *C); }
 		}
 	}

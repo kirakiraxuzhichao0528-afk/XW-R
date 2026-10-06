@@ -13,6 +13,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
+#include "World/BehaviorTree.h"
 #include "World/Commands.h"
 #include "World/ModelPrompt.h"
 #include "World/Observation.h"
@@ -53,7 +54,18 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	if (Cities.Num() > GovernorCount) { Cities.SetNum(FMath::Max(0, GovernorCount)); }
 
-	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, /*bKing*/ true, Cities));
+	// 干跑：不看「有没有选择」，把决策表里所有要问的（不是「不问」的）都列出来
+	TSet<FString> King;
+	TSet<FString> GovernorSet;
+	TArray<XWAITree::FDecisionInfo> Decisions;
+	XWAITree::GetDecisions(EAITreeKind::King, Decisions);
+	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("不问")) { King.Add(D.Name); } }
+	Decisions.Reset();
+	XWAITree::GetDecisions(EAITreeKind::Governor, Decisions);
+	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("不问")) { GovernorSet.Add(D.Name); } }
+	TArray<FModelGovernorAsk> Governors;
+	for (FCityHandle C : Cities) { Governors.Add({ C, GovernorSet }); }
+	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors));
 	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("「%s」这回合没有可问的决策点"), *CivName); return; }
 	XW_ASK_LOG(TEXT("问「%s」第 %d 回合：王 + %d 个城主，%d 个决策点、%d 个候选；系统提示 %d 字，用户消息 %d 字"),
 		*CivName, Request->Turn, Cities.Num(), Request->Questions.Num(), Request->Candidates.Num(), Request->System.Len(), Request->User.Len());
@@ -78,8 +90,7 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 			Reply.bOk ? TEXT("成功") : *(TEXT("失败：") + Reply.Error), Reply.Seconds, Reply.QueuedSeconds, Reply.PromptTokens, Reply.CompletionTokens,
 			*Reply.FinishReason, Request->Questions.Num(), Request->Candidates.Num());
 
-		FString Args;
-		for (const FXWLLMToolCall& Call : Reply.ToolCalls) { if (Call.Name == XWModelPrompt::GetToolName()) { Args = Call.Arguments; break; } }
+		const FString Args = XWLLM::FindToolArguments(Reply, XWModelPrompt::GetToolName(), TEXT("answers"));
 
 		FString Answers;
 		if (!Reply.bOk) { XW_ASK_LOG(TEXT("失败：%s（%.2f 秒）"), *Reply.Error, Reply.Seconds); }
