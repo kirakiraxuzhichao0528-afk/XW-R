@@ -14,6 +14,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
+#include "Render/XWMapModels.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "World/XWWorld.h"
@@ -180,6 +181,21 @@ void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
 			if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("City_")))
 			{
 				Pair.Value->SetVisibility(bCityMarkersVisible);
+			}
+		}
+		return;
+	}
+
+	// ⚠️ 下标 2（区域）：BV-6 起区域是 `District_*` 层（KayKit 模型），白膜层只兜底找不到模型的，两样一起切
+	if (LayerIndex == 2)
+	{
+		bDistrictMarkersVisible = !bDistrictMarkersVisible;
+		if (DistrictMarkers) { DistrictMarkers->SetVisibility(bDistrictMarkersVisible); }
+		for (auto& Pair : KayKitLayers)
+		{
+			if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("District_")))
+			{
+				Pair.Value->SetVisibility(bDistrictMarkersVisible);
 			}
 		}
 		return;
@@ -702,7 +718,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	//    新一轮在下面「城市」那段边放边建。
 	for (auto& Pair : KayKitLayers)
 	{
-		if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("City_")))
+		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))))
 		{
 			Pair.Value->ClearInstances();
 		}
@@ -750,23 +766,29 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	//      人口的视觉提示以后另外靠「都市蔓延」小房子群解决，不在本线）。
 	//   ⚠️ 模型原点是**底部对齐**（KayKit 全系素材的通例，装饰层同款摆法），
 	//      不能套白膜那套「+半个身量」的居中垫高，否则会陷进地里。
+	struct FCityColor { const TCHAR* Folder; const TCHAR* Suffix; };
+	static const FCityColor CityColors[4] =
 	{
-		struct FCityColor { const TCHAR* Folder; const TCHAR* Suffix; };
-		static const FCityColor CityColors[4] =
-		{
-			{ TEXT("Blue"),   TEXT("blue")   },
-			{ TEXT("Green"),  TEXT("green")  },
-			{ TEXT("Red"),    TEXT("red")    },
-			{ TEXT("Yellow"), TEXT("yellow") },
-		};
+		{ TEXT("Blue"),   TEXT("blue")   },
+		{ TEXT("Green"),  TEXT("green")  },
+		{ TEXT("Red"),    TEXT("red")    },
+		{ TEXT("Yellow"), TEXT("yellow") },
+	};
+	// ⚠️ 先按 4 色循环顶着——超过 4 个文明会撞色，用户已知情，这次不解决。城和区域共用（BV-6）
+	auto ColorOf = [](FCivilizationHandle Civ) -> const FCityColor&
+	{
+		return CityColors[Civ.IsSet() ? ((Civ.Index % 4) + 4) % 4 : 0];
+	};
 
-		// ⚠️ 只用于城市模型的局部加载——不借用 XWKayKit::LoadMesh，
-		//    那个是本函数之后才定义的文件内 static 函数，定义顺序够不到这里。
-		auto LoadCityMesh = [](const FString& RelPath) -> UStaticMesh*
-		{
-			return LoadObject<UStaticMesh>(nullptr,
-				*FString::Printf(TEXT("/Game/XW/KayKit/%s"), *RelPath));
-		};
+	// ⚠️ 城市、区域模型的局部加载——不借用 XWKayKit::LoadMesh，
+	//    那个是本函数之后才定义的文件内 static 函数，定义顺序够不到这里。
+	auto LoadCityMesh = [](const FString& RelPath) -> UStaticMesh*
+	{
+		return LoadObject<UStaticMesh>(nullptr,
+			*FString::Printf(TEXT("/Game/XW/KayKit/%s"), *RelPath));
+	};
+
+	{
 
 		TArray<FCityHandle> Cities;
 		InWorld.GetCities().GetAllCities(Cities);
@@ -776,10 +798,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FCity* City = InWorld.GetCities().Find(Handle);
 			if (!City || City->CenterTile == INDEX_NONE) { continue; }
 
-			// ⚠️ 先按 4 色循环顶着——超过 4 个文明会撞色，用户已知情，这次不解决。
-			const int32 ColorIdx = City->Civilization.IsSet()
-				? ((City->Civilization.Index % 4) + 4) % 4 : 0;
-			const FCityColor& Color = CityColors[ColorIdx];
+			const FCityColor& Color = ColorOf(City->Civilization);
 			const TCHAR* TypeName = City->bIsCapital ? TEXT("castle") : TEXT("townhall");
 
 			UStaticMesh* Mesh = LoadCityMesh(FString::Printf(
@@ -798,16 +817,64 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		}
 	}
 
-	// --- ⭐ 区域 —— ⏳ 全部一个样子，⚠️ 先只回答「建起来了没有」 ---
+	// --- ⭐⭐ 区域 —— KayKit 真模型（BV-6，2026-10-07）---
+	//
+	//   对照表 `Content/XW/Data/MapModels.csv`（`XWMapModels`）：按区域种类挑，区域里有那栋楼就换成那一行
+	//   （圣地建了祭坛 → 教堂）；模型路径里的 {Color} 换成这座城所属文明的颜色。
+	//   ⚠️ 摆法同城市：底部对齐、贴着格子顶面。每格按格子编号转 60° 的倍数，同类不全朝一个方向，每次刷新一样。
+	//   ⚠️ 表里没有、或模型找不到：退回白膜（打一次警告），不会整格消失。
 	{
+		static TSet<FString> Warned;
+		UMaterialInterface* DecorMaterial = nullptr;
+		bool bDecorMaterialLoaded = false;
+
 		TArray<FDistrictHandle> Districts;
 		InWorld.GetDistricts().GetAllDistricts(Districts);
 
 		for (FDistrictHandle Handle : Districts)
 		{
 			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
-			if (!District) { continue; }
-			Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
+			if (!District || District->TileIndex == INDEX_NONE) { continue; }
+
+			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
+			const FCityColor& Color = ColorOf(OwnerCity ? OwnerCity->Civilization : FCivilizationHandle());
+			const FXWMapModelRow* Row = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)),
+				[District](FName Id) { return District->HasBuilding(Id); });
+			const FString Path = Row ? XWMapModels::ResolvePath(Row->Model, Color.Folder, Color.Suffix) : FString();
+			UStaticMesh* Mesh = Row ? LoadCityMesh(Path) : nullptr;
+
+			// 装饰（树林之类）要套装饰材质：地形材质会横移 UV 把它染色（同地图装饰层）
+			UMaterialInterface* Material = nullptr;
+			if (Mesh && Row->Model.StartsWith(TEXT("Decoration/")))
+			{
+				if (!bDecorMaterialLoaded)
+				{
+					bDecorMaterialLoaded = true;
+					DecorMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/KayKit/Materials/MI_KayKit_Decor_Opaque"));
+					if (!DecorMaterial) { DecorMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/KayKit/Materials/MI_KayKit_Decor")); }
+				}
+				Material = DecorMaterial;
+			}
+
+			UHierarchicalInstancedStaticMeshComponent* Layer = Mesh
+				? GetOrCreateKayKitLayer(FName(*(FString(TEXT("District_")) + Mesh->GetName())), Mesh, Material) : nullptr;
+			if (!Layer)
+			{
+				const FString What = Row ? Path : FString(GetDistrictTypeId(District->Type));
+				if (!Warned.Contains(What))
+				{
+					Warned.Add(What);
+					UE_LOG(LogTemp, Warning, TEXT("[XW.Render] 区域模型%s：%s，这一类退回白膜（MapModels.csv）"), Row ? TEXT("找不到") : TEXT("表里没有"), *What);
+				}
+				Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
+				continue;
+			}
+			Layer->SetVisibility(bDistrictMarkersVisible);
+
+			FVector Location = GetTileWorldLocation(District->TileIndex, LastMapWidth, LastMapHeight);
+			Location.Z = Ground(District->TileIndex);
+			const float Yaw = 60.0f * (float)((((uint32)District->TileIndex * 2654435761u) >> 16) % 6u);
+			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Location, FVector(Row->Scale)));
 		}
 	}
 

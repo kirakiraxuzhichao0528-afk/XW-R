@@ -686,6 +686,9 @@ private:
 	 */
 	bool bCityMarkersVisible = true;
 
+	/** 区域图层开关（BV-6：区域换成 `KayKitLayers` 里的 `District_*` 层，和白膜兜底层一起切） */
+	bool bDistrictMarkersVisible = true;
+
 	/** ⭐ 人 / 区域 / 神 —— ⚠️ 顺序即 `ToggleLayer` 的下标（城市已从这组白膜挪出，见上） */
 	UPROPERTY()
 	TObjectPtr<class UInstancedStaticMeshComponent> PersonMarkers;
