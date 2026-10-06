@@ -32,7 +32,7 @@ namespace
 		TEXT("出征人数一档"), TEXT("出征人数二档"), TEXT("出征人数三档"), TEXT("敌群范围"),
 		TEXT("同时救助上限"), TEXT("救助最远距离"),
 		TEXT("同时出征队数"), TEXT("出征最远距离"), TEXT("城边怪范围"), TEXT("出征最多回合"), TEXT("出征集合距离"), TEXT("远征巢母守墓者"),
-		TEXT("心理活动字数"), TEXT("候选格子上限"), TEXT("方针最多几条"), TEXT("每城精英数"), TEXT("精英每种候选数") };
+		TEXT("心理活动字数"), TEXT("候选格子上限"), TEXT("方针最多几条"), TEXT("每城精英数"), TEXT("精英每种候选数"), TEXT("每人记几条"), TEXT("大事记几条"), TEXT("记忆截几个字") };
 
 	void Load(TArray<FString>& OutErrors)
 	{

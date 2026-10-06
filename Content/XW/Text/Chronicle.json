@@ -1,0 +1,22 @@
+﻿{
+  "_说明": "编年史每一类的句子（2026-10-06 编年史重构 C3，占位文案，待用户改定）。键 = 种类的中文名（和 ChronicleKinds.csv 一致，一类不能少）；值是一句，或一个对象：键为数字时按记录的 Count 取（宣战 0 正式 / 1 突袭 / 2 圣战），Text 是取不到时的默认。占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」。现在给大模型的「本国最近的大事」用，以后编年史面板和布告也用这一份",
+  "建城": "第 {Turn} 回合，「{Civ}」建起新城「{Subject}」，开国者是{Other}。",
+  "城易主": "第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。",
+  "摧毁城": "第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。",
+  "文明覆灭": "第 {Turn} 回合，「{Subject}」覆灭了。",
+  "宣战": {
+    "0": "第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。",
+    "1": "第 {Turn} 回合，「{Subject}」突袭「{Other}」，不宣而战。",
+    "2": "第 {Turn} 回合，「{Subject}」向「{Other}」发动圣战。",
+    "Text": "第 {Turn} 回合，「{Subject}」向「{Other}」宣战。"
+  },
+  "议和": "第 {Turn} 回合，「{Subject}」与「{Other}」议和。",
+  "王更替": "第 {Turn} 回合，{Subject}成为「{Civ}」的王。",
+  "改方针": "第 {Turn} 回合，「{Civ}」的王把方针定为：{Other}。",
+  "时代更替": "第 {Turn} 回合，「{Civ}」从{OldEra}走进了{Era}。",
+  "重要人物死去": "第 {Turn} 回合，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。",
+  "晋升": "第 {Turn} 回合，「{Civ}」的{Subject}晋升为{Rank}。",
+  "神迹通关": "第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。",
+  "构筑神迹建成": "第 {Turn} 回合，「{Civ}」在「{Subject}」建成了神迹「{Other}」。",
+  "屏障撤去": "第 {Turn} 回合，犹格撤去了屏障（{Subject}），外神从此可以降临。"
+}

@@ -6,6 +6,8 @@
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/SequenceTable.h"
+#include "Dom/JsonObject.h"
+#include "Progress/EraTypes.h"
 #include "World/Diplomacy.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -123,6 +125,96 @@ namespace
 	FXWDataTableRegistrar GKindTable(TEXT("ChronicleKinds"), [](TArray<FString>& OutErrors) { LoadKinds(OutErrors); });
 }
 
+namespace
+{
+	// ---- 文本表（Content/XW/Text/Chronicle.json，C3） ----
+
+	const TCHAR* TextFile = TEXT("../Text/Chronicle.json");   // 相对 Content/XW/Data
+
+	/** 一类的句子：Text；ByCount 非空时按 Count 取（取不到用 Text） */
+	struct FKindText
+	{
+		FString Text;
+		TMap<int32, FString> ByCount;
+	};
+
+	TArray<FKindText>& TextTable() { static TArray<FKindText> Table; return Table; }
+	bool& TextLoaded() { static bool b = false; return b; }
+
+	void LoadText(TArray<FString>& OutErrors)
+	{
+		TArray<FKindText> Out;
+		Out.SetNum((int32)EChronicleKind::Num);
+		TextTable() = Out;
+		TextLoaded() = true;
+		TSharedPtr<FJsonObject> Root;
+		if (!XWData::LoadJson(TextFile, Root, OutErrors)) { return; }
+		TArray<bool> Seen;
+		Seen.Init(false, (int32)EChronicleKind::Num);
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Root->Values)
+		{
+			if (Field.Key.StartsWith(TEXT("_"))) { continue; }   // 说明
+			EChronicleKind Kind;
+			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindName, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 不认识的种类：%s"), *Field.Key)); continue; }
+			FKindText& T = Out[(int32)Kind];
+			Seen[(int32)Kind] = true;
+			FString Text;
+			const TSharedPtr<FJsonObject>* Obj = nullptr;
+			if (Field.Value->TryGetString(Text)) { T.Text = Text; }
+			else if (Field.Value->TryGetObject(Obj))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& V : (*Obj)->Values)
+				{
+					FString Line;
+					if (!V.Value->TryGetString(Line)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」的「%s」不是字符串"), *Field.Key, *V.Key)); continue; }
+					if (V.Key == TEXT("Text")) { T.Text = Line; }
+					else if (V.Key.IsNumeric()) { T.ByCount.Add(FCString::Atoi(*V.Key), Line); }
+					else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」的键要是数字（按 Count 取）或 Text：%s"), *Field.Key, *V.Key)); }
+				}
+			}
+			else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」要是字符串或对象"), *Field.Key)); }
+		}
+		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+		{
+			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 缺种类「%s」"), GetChronicleKindName((EChronicleKind)K))); }
+		}
+		TextTable() = MoveTemp(Out);
+	}
+
+	FXWDataTableRegistrar GTextTable(TEXT("ChronicleText"), [](TArray<FString>& OutErrors) { LoadText(OutErrors); });
+}
+
+FString Describe(const FChronicleEntry& Entry)
+{
+	if (!TextLoaded())
+	{
+		TArray<FString> Errors;
+		LoadText(Errors);
+		XWData::LogErrors(TEXT("ChronicleText"), Errors);
+	}
+	FString Text;
+	if (TextTable().IsValidIndex((int32)Entry.Kind))
+	{
+		const FKindText& T = TextTable()[(int32)Entry.Kind];
+		const FString* ByCount = T.ByCount.Find(Entry.Count);
+		Text = ByCount ? *ByCount : T.Text;
+	}
+	if (Text.IsEmpty()) { Text = FString::Printf(TEXT("第 {Turn} 回合：%s {Subject}"), GetChronicleKindName(Entry.Kind)); }
+	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
+	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : FString::Printf(TEXT("第 %d 个时代"), V + 1); };
+	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
+	Text.ReplaceInline(TEXT("{Civ}"), *Entry.CivName);
+	Text.ReplaceInline(TEXT("{Subject}"), *Entry.SubjectName);
+	Text.ReplaceInline(TEXT("{Other}"), *Entry.OtherName);
+	Text.ReplaceInline(TEXT("{Count}"), *FString::FromInt(Entry.Count));
+	Text.ReplaceInline(TEXT("{Id}"), Entry.Id.IsNone() ? TEXT("") : *Entry.Id.ToString());
+	Text.ReplaceInline(TEXT("{Rank}"), *RankName(Entry.Count));
+	Text.ReplaceInline(TEXT("{Era}"), *EraName(Entry.Count));
+	Text.ReplaceInline(TEXT("{OldEra}"), *EraName(FMath::RoundToInt(Entry.Amount)));
+	Text.ReplaceInline(TEXT("{Killer}"), Entry.OtherName.IsEmpty() ? TEXT("") : *(TEXT("，死于") + Entry.OtherName));
+	return Text;
+}
+
 const FKindInfo& GetKindInfo(EChronicleKind Kind)
 {
 	if (!KindsLoaded())
@@ -171,6 +263,10 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 {
 	Entry.Turn = World.GetCurrentTurn();
+	if (Entry.CivName.IsEmpty() && Entry.Civ.IsSet())   // 文明名快照（C3）
+	{
+		if (const FCivilization* Civ = World.GetEntities().FindCivilization(Entry.Civ)) { Entry.CivName = Civ->Name; }
+	}
 
 	// --- ⚠️⚠️ **名字当场快照** ---
 	//

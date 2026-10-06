@@ -6,6 +6,7 @@
 #include "Entity/AuthoredCharacter.h"   // ⭐ 出生池
 #include "Entity/CityRegistry.h"
 #include "World/Chronicle.h"
+#include "World/ModelMemory.h"
 #include "World/ProductionLedger.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -871,6 +872,8 @@ public:
 	int32 RuleTurns = 0;
 	/** 外派的人身上的工作（AI 第 d 步；进存档） */
 	TMap<FPersonHandle, FPersonJob> PersonJobs;
+	/** 每个人答过大模型的最近几条记忆（AI g6c / 编年史重构 C3；进存档，只进提示词） */
+	TMap<FPersonHandle, TArray<FModelMemory>> ModelMemory;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 
@@ -1232,7 +1235,8 @@ public:
 	// ⭐ 同日（AI d7）：`FPersonJob::Misses`（闯神迹连败次数）—— 65 → 66。
 	// ⭐ 2026-10-06（AI g5d）：`FCivilization::Directions` / `DirectionTurn`（王的方针）—— 66 → 67。
 	// ⭐ 同日（编年史重构 C1）：`EChronicleKind` 重排（删 6 类、加 8 类），`FChronicleEntry` 加 `Id` / `Tile` —— 67 → 68。
-	static constexpr int32 SaveStateVersion = 68;
+	// ⭐ 同日（编年史重构 C3）：`FXWWorld::ModelMemory`（个人记忆）、`FChronicleEntry::CivName` —— 68 → 69。
+	static constexpr int32 SaveStateVersion = 69;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

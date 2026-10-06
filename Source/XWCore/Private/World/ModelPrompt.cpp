@@ -193,12 +193,24 @@ namespace
 		return S;
 	}
 
-	FString Persona(const FXWWorld& World, FPersonHandle H, const FString& GodName)
+	/** 人设；`Shown` 非空时同一个请求里每人的记忆只写一次（王同时是首都城主，两段都会有他） */
+	FString Persona(const FXWWorld& World, FPersonHandle H, const FString& GodName, TSet<FPersonHandle>* Shown = nullptr)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return TEXT("（这个人不在了）"); }
-		return FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。性格（临时，只有四个字母，人格模拟待重定）：%s"),
+		FString Out = FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。性格（临时，只有四个字母，人格模拟待重定）：%s"),
 			*P->Name, GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), *GodName, *Letters(P->Personality));
+		if (const TArray<FModelMemory>* Memory = World.ModelMemory.Find(H); Memory && Memory->Num() > 0)   // 记忆（g6c）
+		{
+			if (Shown && Shown->Contains(H)) { return Out + TEXT("\n你最近的决定：见上面这个人的那一段"); }
+			if (Shown) { Shown->Add(H); }
+			Out += TEXT("\n你最近的决定（旧的在前）：");
+			for (const FModelMemory& M : *Memory)
+			{
+				Out += FString::Printf(TEXT("\n- 第 %d 回合：%s；理由：%s；当时在想：%s"), M.Turn, *M.Did, *M.Reason, *M.Monologue);
+			}
+		}
+		return Out;
 	}
 
 	FString CivName(const FXWWorld& World, FCivilizationHandle Civ)
@@ -214,6 +226,8 @@ namespace
 	{
 		FModelRequest& Request;
 		int32 Next = 1;
+		/** 这个请求里已经写过记忆的人（g6c） */
+		TSet<FPersonHandle> MemoryShown;
 
 		/** 加一个候选，返回「A5 说明」 */
 		FString Add(FModelCandidate C)
@@ -327,7 +341,8 @@ namespace
 		if (Body.IsEmpty()) { return FString(); }
 		const FPerson* King = World.GetEntities().FindPerson(Obs.Issuer);
 		if (King) { B.Request.WhoAliases.FindOrAdd(King->Name).AddUnique(Who); }
-		return FString::Printf(TEXT("### %s · %s（回答时 who 写「%s」）\n人设：%s\n\n%s"), *Who, King ? *King->Name : TEXT("?"), *Who, *Persona(World, Obs.Issuer, GodName), *Body);
+		B.Request.WhoPerson.Add(Who, Obs.Issuer);
+		return FString::Printf(TEXT("### %s · %s（回答时 who 写「%s」）\n人设：%s\n\n%s"), *Who, King ? *King->Name : TEXT("?"), *Who, *Persona(World, Obs.Issuer, GodName, &B.MemoryShown), *Body);
 	}
 
 	/** 城主：排产、购买、项目、买地、开商路、打造（决策表里城主的决策点） */
@@ -457,9 +472,10 @@ namespace
 		const FString CityText = JsonToMarkdown(XWObserve::ToJson(World, Obs), CitySkip);
 		const FPerson* Governor = World.GetEntities().FindPerson(Obs.Issuer);
 		if (Governor) { B.Request.WhoAliases.FindOrAdd(Governor->Name).AddUnique(Who); }
+		B.Request.WhoPerson.Add(Who, Obs.Issuer);
 		B.Request.WhoAliases.FindOrAdd(City->Name).AddUnique(Who);
 		return FString::Printf(TEXT("### %s · %s%s（回答时 who 写「%s」）\n人设：%s\n\n本城局面：\n%s\n%s"), *Who, Governor ? *Governor->Name : TEXT("?"),
-			Obs.bIssuerIsKing ? TEXT("，没有城主，王代管") : TEXT(""), *Who, *Persona(World, Obs.Issuer, GodName), *CityText, *Body);
+			Obs.bIssuerIsKing ? TEXT("，没有城主，王代管") : TEXT(""), *Who, *Persona(World, Obs.Issuer, GodName, &B.MemoryShown), *CityText, *Body);
 	}
 }
 
@@ -534,8 +550,9 @@ namespace
 		B.Request.Questions.Add(Who + TEXT("|") + D.Name, Key);
 		B.Request.Battles.Add(Key, Ask);
 		B.Request.WhoAliases.FindOrAdd(Leader->Name).AddUnique(Who);
+		B.Request.WhoPerson.Add(Who, Ask.Leader);
 		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n战场：本国在场 %d 人：%s。\n看得见的敌人：%s。\n最近的本国城：%s。\n\n%s"),
-			*Who, *Who, *Persona(World, Ask.Leader, GodName), Own.Num(), *FString::Join(Own, TEXT("、")),
+			*Who, *Who, *Persona(World, Ask.Leader, GodName, &B.MemoryShown), Own.Num(), *FString::Join(Own, TEXT("、")),
 			EnemyText.Num() > 0 ? *FString::Join(EnemyText, TEXT("、")) : TEXT("看不见"), *Nearest, *DecisionBlock(D, Lines));
 	}
 }
@@ -571,8 +588,9 @@ namespace
 		B.Request.Questions.Add(Who + TEXT("|") + D->Name, Key);
 		B.Request.Elites.Add(Key, Elite);
 		B.Request.WhoAliases.FindOrAdd(P->Name).AddUnique(Who);
+		B.Request.WhoPerson.Add(Who, Elite);
 		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n现在：在「%s」，%s，神性 %.0f / 上限 %.0f，%s。\n\n%s"),
-			*Who, *Who, *Persona(World, Elite, GodName), *City->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(),
+			*Who, *Who, *Persona(World, Elite, GodName, &B.MemoryShown), *City->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(),
 			*FString::Join(Attrs, TEXT("、")), *DecisionBlock(*D, Lines));
 	}
 }
@@ -681,8 +699,74 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 
 	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
 	const FString CivText = JsonToMarkdown(XWObserve::ToJson(World, XWObserve::ObserveCivilization(World, Civ)), CivSkip);
-	R.User = FString::Printf(TEXT("# 第 %d 回合 · %s\n\n## 本国局面\n%s\n## 这回合要你决定的\n\n%s"), R.Turn, *C->Name, *CivText, *People);
+	// 本国最近的大事（g6c，编年史重构 C3）：编年史里本国当事或全世界都知道的、标了进大事记的最近几条
+	FString Digest;
+	{
+		const int32 Max = FMath::Max(0, (int32)XWAIRules::GetThreshold(TEXT("大事记几条")));
+		TArray<FString> Lines;
+		const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+		for (int32 I = Entries.Num() - 1; I >= 0 && Lines.Num() < Max; --I)
+		{
+			const FChronicleEntry& E = Entries[I];
+			const XWChronicle::FKindInfo& Info = XWChronicle::GetKindInfo(E.Kind);
+			if (!Info.bDigest || !(Info.bWorldWide || E.Civ == Civ || E.OtherCiv == Civ)) { continue; }
+			Lines.Insert(TEXT("- ") + XWChronicle::Describe(E), 0);
+		}
+		if (Lines.Num() > 0) { Digest = TEXT("\n## 本国最近的大事\n") + FString::Join(Lines, TEXT("\n")) + TEXT("\n"); }
+	}
+	R.User = FString::Printf(TEXT("# 第 %d 回合 · %s\n\n## 本国局面\n%s%s\n## 这回合要你决定的\n\n%s"), R.Turn, *C->Name, *CivText, *Digest, *People);
 	return R;
+}
+
+void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed)
+{
+	const int32 Keep = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("每人记几条")));
+	const int32 Cut = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("记忆截几个字")));
+	auto Clip = [Cut](const FString& S) { return S.Len() > Cut ? S.Left(Cut) + TEXT("…") : S; };
+
+	// 同一个人这回合的几个决策点合成一条：做了什么用「；」连，理由也连，心理活动取第一段（每人一段）
+	TArray<FPersonHandle> Order;
+	TMap<FPersonHandle, FModelMemory> ByPerson;
+	for (const FModelParsedAnswer& A : Parsed)
+	{
+		const FPersonHandle* H = Request.WhoPerson.Find(A.Who);
+		if (!H || !H->IsSet()) { continue; }
+		FModelMemory& M = ByPerson.FindOrAdd(*H);
+		if (!Order.Contains(*H)) { Order.Add(*H); M.Turn = Request.Turn; M.Monologue = A.Monologue; }
+		FString What;
+		if (!A.Action.IsEmpty()) { What = A.Action; }
+		else if (!A.Tactic.IsNone())
+		{
+			const XWAIRules::FTacticDef* T = XWAIRules::FindTactic(A.Tactic);
+			const FPerson* F = A.Focus.IsSet() ? World.GetEntities().FindPerson(A.Focus) : nullptr;
+			What = FString::Printf(TEXT("姿态「%s」%s"), T ? *T->Name : *A.Tactic.ToString(), F ? *(TEXT("，集火") + F->Name) : TEXT(""));
+		}
+		else if (A.Commands.Num() > 0)
+		{
+			TArray<FString> Parts;
+			for (const FXWCommand& C : A.Commands) { Parts.Add(XWObserve::DescribeCommand(World, C)); }
+			What = FString::Join(Parts, TEXT("、"));
+		}
+		else { What = TEXT("这回合不做"); }
+		M.Did += (M.Did.IsEmpty() ? TEXT("") : TEXT("；")) + A.Decision + TEXT("：") + What;
+		FString Reason = A.Reason.TrimStartAndEnd();
+		while (Reason.EndsWith(TEXT("。")) || Reason.EndsWith(TEXT("."))) { Reason.LeftChopInline(1); }   // 句号去掉，免得和分隔的「；」挤在一起
+		if (!Reason.IsEmpty()) { M.Reason += (M.Reason.IsEmpty() ? TEXT("") : TEXT("；")) + Reason; }
+	}
+	for (FPersonHandle H : Order)
+	{
+		FModelMemory M = ByPerson[H];
+		M.Did = Clip(M.Did);
+		M.Reason = Clip(M.Reason);
+		M.Monologue = Clip(M.Monologue);
+		TArray<FModelMemory>& List = World.ModelMemory.FindOrAdd(H);
+		List.Add(MoveTemp(M));
+		if (List.Num() > Keep) { List.RemoveAt(0, List.Num() - Keep); }
+	}
+	for (auto It = World.ModelMemory.CreateIterator(); It; ++It)   // 已经不在的人：记忆跟着清掉
+	{
+		if (!World.GetEntities().FindPerson(It.Key())) { It.RemoveCurrent(); }
+	}
 }
 
 const TCHAR* GetToolName()

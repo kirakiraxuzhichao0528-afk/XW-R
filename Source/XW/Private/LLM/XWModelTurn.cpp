@@ -258,7 +258,11 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				TArray<FString> Issues;
 				if (!Reply.bOk) { Error = Reply.Error; }
 				else if (Args.IsEmpty()) { Error = TEXT("没有调用工具"); }
-				else { XWModelPrompt::Parse(W, *Request, Args, S->Skip, Parsed, Issues); }
+				else
+				{
+					XWModelPrompt::Parse(W, *Request, Args, S->Skip, Parsed, Issues);
+					XWModelPrompt::Remember(W, *Request, Parsed);   // 记忆（g6c）：答了就记，进存档
+				}
 				if (!Error.IsEmpty()) { ++Stats.ModelFailed; }
 				Stats.ModelAnswered += Parsed.Num();
 

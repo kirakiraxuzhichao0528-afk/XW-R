@@ -107,6 +107,9 @@ struct FChronicleEntry
 	/** 在哪发生（没有就 INDEX_NONE，C1） */
 	int32 Tile = INDEX_NONE;
 
+	/** 文明名快照（`Civ` 的名字，记的那一刻由 `Note` 填；C3：主角不是文明的那几类，句子里也要说是哪国） */
+	FString CivName;
+
 	friend FArchive& operator<<(FArchive& Ar, FChronicleEntry& E)
 	{
 		Ar << E.Turn;
@@ -122,6 +125,7 @@ struct FChronicleEntry
 		Ar << E.Count;
 		Ar << E.Id;     // 2026-10-06（编年史 C1）—— 67 → 68
 		Ar << E.Tile;
+		Ar << E.CivName;   // 同日（编年史 C3）—— 68 → 69
 		return Ar;
 	}
 };
@@ -200,6 +204,12 @@ namespace XWChronicle
 
 	/** 这一条的重要度（晋升到门槛序列及以上按 3） */
 	XWCORE_API int32 GetImportance(const FChronicleEntry& Entry);
+
+	/**
+	 * 一条转成句子（C3）：文本表 `Content/XW/Text/Chronicle.json`，一类一句（宣战按 Count 分正式 / 突袭 / 圣战）。
+	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）
+	 */
+	XWCORE_API FString Describe(const FChronicleEntry& Entry);
 
 	// ---- 各类的写入（C1）：调用方只管在发生的那一刻调 ----
 

@@ -95,6 +95,8 @@ struct FModelRequest
 	TMap<FString, FModelBattleAsk> Battles;
 	/** 问了哪些精英（g6b）：答案键 → 精英 */
 	TMap<FString, FPersonHandle> Elites;
+	/** 称呼 → 是哪个人（g6c：答完把记忆写到这个人身上） */
+	TMap<FString, FPersonHandle> WhoPerson;
 };
 
 /** 读回来的一条回答（打印、写日志用） */
@@ -129,6 +131,12 @@ namespace XWModelPrompt
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
 	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);
+
+	/**
+	 * 答完记下来（g6c，编年史重构 C3）：按称呼找到人，他这回合每个决策点选的合成一句，连同理由、心理活动截短后
+	 * 记进 `FXWWorld::ModelMemory`，每人留最近几条；顺手清掉已经不在的人
+	 */
+	XWCORE_API void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed);
 
 	/** 回答工具的名字、说明、参数（JSON Schema） */
 	XWCORE_API const TCHAR* GetToolName();

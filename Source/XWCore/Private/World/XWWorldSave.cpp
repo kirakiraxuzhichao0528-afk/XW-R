@@ -132,6 +132,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << TradeRoutes;
 	Mark(TEXT("PersonJobs"));
 	XWArchive::SerializeSorted(Ar, PersonJobs);
+	Mark(TEXT("ModelMemory"));   // 编年史重构 C3 —— 68 → 69
+	XWArchive::SerializeSorted(Ar, ModelMemory);
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));
