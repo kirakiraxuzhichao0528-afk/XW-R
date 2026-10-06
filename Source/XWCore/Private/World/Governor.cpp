@@ -2,6 +2,7 @@
 
 #include "World/Governor.h"
 
+#include "World/Chronicle.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/PolicyContent.h"
@@ -215,6 +216,16 @@ int32 TickSuccession(FXWWorld& World)
 			{
 				City->Governor = Successor;
 				++Filled;
+				if (World.GetCities().GetCapitalOf(City->Civilization) == CityHandle)   // 首都城主就是王：编年史「王更替」（C1）
+				{
+					FChronicleEntry Entry;
+					Entry.Kind = EChronicleKind::KingChanged;
+					Entry.Civ = City->Civilization;
+					Entry.City = CityHandle;
+					Entry.Person = Successor;
+					if (const FPerson* King = World.GetEntities().FindPerson(Successor)) { Entry.SubjectName = King->Name; }
+					XWChronicle::Note(World, MoveTemp(Entry));
+				}
 			}
 		}
 	}

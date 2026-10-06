@@ -37,53 +37,33 @@ class FXWWorld;
  *   ⭐⭐ 而历史里那句「克图格亚陨落」**不能因为它死了就显示不出来**。
  *      ⚠️ 所以名字在**记录的那一刻**就存下来，不靠事后回查。
  *
- * 【⭐ 记什么 / 不记什么】（2026-09-07 用户定）
- *
- *   ✅ 神的状态变化 / 文明生灭 / 城市易主 / 神死 / 准神诞生 /
- *      屏障 / 大规模失控
- *   ❌ 每回合的产出、每一次采集 —— ⚠️ **那是流水账，不是历史**
+ * 【记什么 / 不记什么】2026-10-06 编年史重构 C1 用户逐条重定（旧表设计得早，有些已过时），见 `EChronicleKind`。
+ *   不记每回合的产出、每一次采集 —— 那是流水账，不是历史
  * ============================================================================
  */
 
 
-/** ⭐ 一条记录属于哪一类 */
+/**
+ * 一条记录属于哪一类（2026-10-06 编年史重构 C1，用户逐条定）。
+ * 每一类的属性（分组、重要度、谁知道、弹不弹布告、进不进大事记）在 `Content/XW/Data/ChronicleKinds.csv`，按中文名对；
+ * 种类本身留在代码里：每一类都要在代码里发生的那一刻去写。⚠️ 存档里存的是数值，改顺序要升存档版本。
+ */
 enum class EChronicleKind : uint8
 {
-	/** ⭐ 建城 */
-	CityFounded = 0,
-
-	/** ⭐⭐ 城易主 —— ⚠️ 人跟着城走 */
-	CityCaptured,
-
-	/** ⭐ 新文明诞生（无主之城信奉 / 无主之地建国） */
-	CivilizationBorn,
-
-	/** ⚠️ 文明覆灭 —— ⭐ 人死完了 */
-	CivilizationFell,
-
-	/** ⭐⭐ 旧日晋升古神 */
-	GodAscended,
-
-	/** ⭐⭐⭐ 神死 —— ⚠️ 带弑神者 */
-	GodFell,
-
-	/** ⭐⭐ 犹格撤去屏障 */
-	BarrierLifted,
-
-	/** ⭐⭐ 准神诞生 */
-	QuasiGodRose,
-
-	/** ⭐ 准神登临神位 —— ⚠️ 成为旧日 */
-	QuasiGodAscended,
-
-	/** ⭐ 一个文明改了主意（M8.2 的战略层） */
-	StrategyChanged,
-
-	/** 宣战（外交 w2）：Civ 宣战方、OtherCiv 被宣战方；Count：0 正式宣战、1 突袭宣战、2 圣战。w3 的关系值会读它 */
-	WarDeclared,
-
-	/** 议和（外交 w2）：Civ 提议方、OtherCiv 同意方 */
-	PeaceMade,
+	CityFounded = 0,   // 建城：City、Civ、Person = 开国者、Tile
+	CityCaptured,      // 城易主（f5 占城）：City、Civ 新主、OtherCiv 原主
+	CityRazed,         // 摧毁城：Civ 动手的（城的主人）、主角名 = 城名、Tile
+	CivilizationFell,  // 文明覆灭：Civ
+	WarDeclared,       // 宣战（外交 w2）：Civ 宣战方、OtherCiv 被宣战方；Count：0 正式、1 突袭、2 圣战。w3 的关系值会读它
+	PeaceMade,         // 议和（外交 w2）：Civ 提议方、OtherCiv 同意方
+	KingChanged,       // 王更替：首都城主继承；Civ、City = 首都、Person = 新王
+	DirectionChanged,  // 改方针（AI g5d）：Civ、Id = 第一条方针、对方名 = 方针名（几条用「、」连）、Count = 条数
+	EraChanged,        // 时代更替：Civ、Count = 新时代、Amount = 旧时代
+	NotableDied,       // 重要人物死去（王、城主、初阶及以上）：Person、Civ、Id = 身份（王 / 城主 / 空）、Count = 序列、对方名 = 凶手
+	Promoted,          // 晋升到初阶及以上（准神也在这里）：Person、Civ、Count = 新序列
+	LandmarkCleared,   // 神迹通关：Civ、Id = 神迹、Tile、对方名 = 神迹名
+	WonderBuilt,       // 构筑神迹建成：Civ、City、Id = 神迹、Tile、对方名 = 神迹名
+	BarrierLifted,     // 犹格撤去屏障：全世界
 
 	Num
 };
@@ -121,6 +101,12 @@ struct FChronicleEntry
 	float Amount = 0.0f;
 	int32 Count = 0;
 
+	/** 哪一个东西（方针、神迹、身份…）—— ⚠️ 按类别解释（C1） */
+	FName Id;
+
+	/** 在哪发生（没有就 INDEX_NONE，C1） */
+	int32 Tile = INDEX_NONE;
+
 	friend FArchive& operator<<(FArchive& Ar, FChronicleEntry& E)
 	{
 		Ar << E.Turn;
@@ -134,6 +120,8 @@ struct FChronicleEntry
 		Ar << E.OtherName;
 		Ar << E.Amount;
 		Ar << E.Count;
+		Ar << E.Id;     // 2026-10-06（编年史 C1）—— 67 → 68
+		Ar << E.Tile;
 		return Ar;
 	}
 };
@@ -184,7 +172,38 @@ namespace XWChronicle
 	//    但没有任何一处把它画给人看。⭐ 已挂起（见重构日志挂起总表）。
 	// ⭐ `GetChronicleKindName()` 保留 —— ⚠️ 它是**枚举的名字**，不是句子。
 
-	/** ⭐ 记一条 —— ⚠️ 名字在这一刻快照 */
-	XWCORE_API void Note(FXWWorld& World, FChronicleEntry&& Entry);
+	/**
+	 * 记一条 —— 名字在这一刻快照。`bToEvents`：同时转一份给 AI 的「最近发生的事」
+	 * （建城不转：它已经有自己的「建城」事件）
+	 */
+	XWCORE_API void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents = true);
+
+	/** 一类记录的属性（`ChronicleKinds.csv`，C1） */
+	struct FKindInfo
+	{
+		/** 文明 / 人物 / 世界 / 神 */
+		FString Group;
+		/** 1~3，3 = 改变世界格局 */
+		int32 Importance = 1;
+		/** 全世界都知道；false = 当事国知道 */
+		bool bWorldWide = false;
+		/** 弹布告（C2 用） */
+		bool bNotice = false;
+		/** 进大模型的「本国最近的大事」（C3 用） */
+		bool bDigest = false;
+		/** 门槛：晋升 = 升到这一档序列及以上按重要度 3（准神） */
+		int32 Threshold = INDEX_NONE;
+	};
+
+	/** 这一类的属性（表读坏了返回默认值） */
+	XWCORE_API const FKindInfo& GetKindInfo(EChronicleKind Kind);
+
+	/** 这一条的重要度（晋升到门槛序列及以上按 3） */
+	XWCORE_API int32 GetImportance(const FChronicleEntry& Entry);
+
+	// ---- 各类的写入（C1）：调用方只管在发生的那一刻调 ----
+
+	/** 重要人物死去：王、城主、初阶及以上才记；必须在人被移除之前调 */
+	XWCORE_API void NotePersonDied(FXWWorld& World, FPersonHandle Person, FPersonHandle Slayer);
 
 }

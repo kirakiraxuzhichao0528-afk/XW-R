@@ -162,14 +162,7 @@ int32 AscendToElder(FGodHandle GodHandle, FXWWorld& World)
 
 	God->State = EGodState::Elder;
 
-	// ⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「古神」，也是特质分化的那一刻
-	{
-		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::GodAscended;
-		Entry.God = GodHandle;
-		Entry.SubjectName = God->Name;
-		XWChronicle::Note(World, MoveTemp(Entry));
-	}
+	// 旧日晋升古神不进编年史（2026-10-06 编年史重构 C1，用户定：不要）
 	God->bHasBeenElder = true;
 
 	// ⚠️⚠️ 这里原本把 `Presence` 推到 `Walking` 并造出化身 ——

@@ -666,15 +666,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 		*FounderName, Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 		*CivName, God ? *God->Name : TEXT("⚠️ 一位查不到的神"));
 
-	{
-		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::CivilizationBorn;
-		Entry.Civ = Civ;
-		Entry.God = GodHandle;
-		Entry.OtherName = God ? God->Name : FString();
-		Entry.Count = 1;
-		XWChronicle::Note(World, MoveTemp(Entry));
-	}
+	// 新文明诞生不进编年史（2026-10-06 编年史重构 C1，用户定：不用了）
 
 	return true;
 }

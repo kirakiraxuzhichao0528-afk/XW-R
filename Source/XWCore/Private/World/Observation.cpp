@@ -939,17 +939,7 @@ namespace
 	bool IsWorldWide(const FWorldEvent& E)
 	{
 		if (E.Kind != EWorldEventKind::Chronicle) { return false; }
-		switch ((EChronicleKind)E.ChronicleKind)
-		{
-		case EChronicleKind::GodAscended:
-		case EChronicleKind::GodFell:
-		case EChronicleKind::BarrierLifted:
-		case EChronicleKind::QuasiGodRose:
-		case EChronicleKind::QuasiGodAscended:
-			return true;
-		default:
-			return false;
-		}
+		return XWChronicle::GetKindInfo((EChronicleKind)E.ChronicleKind).bWorldWide;   // 种类表的「谁知道」（编年史重构 C1）
 	}
 
 	void EventsForPerson(const FXWWorld& World, FPersonHandle Me, const FPerson& P, TArray<FWorldEvent>& Out)

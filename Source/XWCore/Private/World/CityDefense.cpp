@@ -253,6 +253,14 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FString CityName = City->Name;
 	const int32 Center = City->CenterTile;
+	{
+		FChronicleEntry Entry;   // 编年史：摧毁城（C1）
+		Entry.Kind = EChronicleKind::CityRazed;
+		Entry.Civ = City->Civilization;
+		Entry.SubjectName = CityName;
+		Entry.Tile = Center;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
 
 	// 城里的人：变成无文明的人，站到附近空格（最多 5 圈），找不到就算死亡
 	TArray<FPersonHandle> People = City->Citizens;

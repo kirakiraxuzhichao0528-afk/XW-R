@@ -3,7 +3,10 @@
 #include "World/Chronicle.h"
 #include "World/WorldEvents.h"
 
+#include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
+#include "Entity/SequenceTable.h"
+#include "World/Diplomacy.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
@@ -14,19 +17,21 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 {
 	switch (Kind)
 	{
-	case EChronicleKind::CityFounded:       return TEXT("建城");
-	case EChronicleKind::CityCaptured:      return TEXT("城易主");
-	case EChronicleKind::CivilizationBorn:  return TEXT("文明诞生");
-	case EChronicleKind::CivilizationFell:  return TEXT("文明覆灭");
-	case EChronicleKind::GodAscended:       return TEXT("晋升古神");
-	case EChronicleKind::GodFell:           return TEXT("神死");
-	case EChronicleKind::BarrierLifted:     return TEXT("屏障撤去");
-	case EChronicleKind::QuasiGodRose:     return TEXT("准神");
-	case EChronicleKind::QuasiGodAscended: return TEXT("登临神位");
-	case EChronicleKind::StrategyChanged:   return TEXT("改主意");
-	case EChronicleKind::WarDeclared:       return TEXT("宣战");
-	case EChronicleKind::PeaceMade:         return TEXT("议和");
-	default:                                return TEXT("?");
+	case EChronicleKind::CityFounded:      return TEXT("建城");
+	case EChronicleKind::CityCaptured:     return TEXT("城易主");
+	case EChronicleKind::CityRazed:        return TEXT("摧毁城");
+	case EChronicleKind::CivilizationFell: return TEXT("文明覆灭");
+	case EChronicleKind::WarDeclared:      return TEXT("宣战");
+	case EChronicleKind::PeaceMade:        return TEXT("议和");
+	case EChronicleKind::KingChanged:      return TEXT("王更替");
+	case EChronicleKind::DirectionChanged: return TEXT("改方针");
+	case EChronicleKind::EraChanged:       return TEXT("时代更替");
+	case EChronicleKind::NotableDied:      return TEXT("重要人物死去");
+	case EChronicleKind::Promoted:         return TEXT("晋升");
+	case EChronicleKind::LandmarkCleared:  return TEXT("神迹通关");
+	case EChronicleKind::WonderBuilt:      return TEXT("构筑神迹建成");
+	case EChronicleKind::BarrierLifted:    return TEXT("屏障撤去");
+	default:                               return TEXT("?");
 	}
 }
 
@@ -43,7 +48,127 @@ int32 FChronicle::CountOf(EChronicleKind Kind) const
 namespace XWChronicle
 {
 
-void Note(FXWWorld& World, FChronicleEntry&& Entry)
+namespace
+{
+	// ---- 种类表（ChronicleKinds.csv，C1） ----
+
+	const TCHAR* KindFile = TEXT("ChronicleKinds.csv");
+
+	TArray<FKindInfo>& KindTable() { static TArray<FKindInfo> Table; return Table; }
+	bool& KindsLoaded() { static bool b = false; return b; }
+
+	bool ParseYesNo(const FXWCsvTable& T, int32 Row, int32 Col, const TCHAR* Column, bool& Out, TArray<FString>& OutErrors)
+	{
+		const FString V = T.Get(Row, Col).TrimStartAndEnd();
+		if (V == TEXT("是")) { Out = true; return true; }
+		if (V == TEXT("否")) { Out = false; return true; }
+		OutErrors.Add(T.Where(Row, Column) + TEXT(" 要填 是 / 否：") + V);
+		return false;
+	}
+
+	void LoadKinds(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Group"), TEXT("Importance"), TEXT("Audience"), TEXT("Notice"), TEXT("Digest"), TEXT("Threshold") };
+		static const TArray<FString> Groups = { TEXT("文明"), TEXT("人物"), TEXT("世界"), TEXT("神") };
+		TArray<FKindInfo> Out;
+		Out.SetNum((int32)EChronicleKind::Num);
+		TArray<bool> Seen;
+		Seen.Init(false, (int32)EChronicleKind::Num);
+		FXWCsvTable T;
+		XWData::LoadCsv(KindFile, Required, T, OutErrors);
+		const int32 KindCol = T.FindColumn(TEXT("Kind"));
+		const int32 GroupCol = T.FindColumn(TEXT("Group"));
+		const int32 ImportanceCol = T.FindColumn(TEXT("Importance"));
+		const int32 AudienceCol = T.FindColumn(TEXT("Audience"));
+		const int32 NoticeCol = T.FindColumn(TEXT("Notice"));
+		const int32 DigestCol = T.FindColumn(TEXT("Digest"));
+		const int32 ThresholdCol = T.FindColumn(TEXT("Threshold"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			EChronicleKind Kind;
+			if (!XWData::FindEnumByName(T.Get(Row, KindCol).TrimStartAndEnd(), &GetChronicleKindName, Kind))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 不认识的种类：") + T.Get(Row, KindCol));
+				continue;
+			}
+			if (Seen[(int32)Kind]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 重复：") + GetChronicleKindName(Kind)); continue; }
+			FKindInfo Info;
+			Info.Group = T.Get(Row, GroupCol).TrimStartAndEnd();
+			if (!Groups.Contains(Info.Group)) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" 要填 文明 / 人物 / 世界 / 神：") + Info.Group); continue; }
+			if (!XWData::ParseInt(T, Row, ImportanceCol, Info.Importance, OutErrors)) { continue; }
+			if (Info.Importance < 1 || Info.Importance > 3) { OutErrors.Add(T.Where(Row, TEXT("Importance")) + TEXT(" 要在 1~3")); continue; }
+			const FString Audience = T.Get(Row, AudienceCol).TrimStartAndEnd();
+			if (Audience == TEXT("全世界")) { Info.bWorldWide = true; }
+			else if (Audience != TEXT("当事国")) { OutErrors.Add(T.Where(Row, TEXT("Audience")) + TEXT(" 要填 全世界 / 当事国：") + Audience); continue; }
+			if (!ParseYesNo(T, Row, NoticeCol, TEXT("Notice"), Info.bNotice, OutErrors) || !ParseYesNo(T, Row, DigestCol, TEXT("Digest"), Info.bDigest, OutErrors)) { continue; }
+			const FString Threshold = T.Get(Row, ThresholdCol).TrimStartAndEnd();
+			if (!Threshold.IsEmpty())
+			{
+				ESequenceRank Rank;
+				if (Kind != EChronicleKind::Promoted) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 这一类不用门槛（现在只有「晋升」用：填序列名）")); continue; }
+				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankName, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 不是序列名：") + Threshold); continue; }
+				Info.Threshold = (int32)Rank;
+			}
+			Out[(int32)Kind] = Info;
+			Seen[(int32)Kind] = true;
+		}
+		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+		{
+			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("%s 缺种类「%s」"), KindFile, GetChronicleKindName((EChronicleKind)K))); }
+		}
+		KindTable() = MoveTemp(Out);
+		KindsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GKindTable(TEXT("ChronicleKinds"), [](TArray<FString>& OutErrors) { LoadKinds(OutErrors); });
+}
+
+const FKindInfo& GetKindInfo(EChronicleKind Kind)
+{
+	if (!KindsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadKinds(Errors);
+		XWData::LogErrors(TEXT("ChronicleKinds"), Errors);
+	}
+	static const FKindInfo Default;
+	return KindTable().IsValidIndex((int32)Kind) ? KindTable()[(int32)Kind] : Default;
+}
+
+int32 GetImportance(const FChronicleEntry& Entry)
+{
+	const FKindInfo& Info = GetKindInfo(Entry.Kind);
+	if (Entry.Kind == EChronicleKind::Promoted && Info.Threshold != INDEX_NONE && Entry.Count >= Info.Threshold) { return 3; }
+	return Info.Importance;
+}
+
+void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return; }
+	const bool bKing = XWDiplomacy::GetKing(World, P->Civilization) == Handle;
+	bool bGovernor = false;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(P->Civilization, Cities);
+	for (FCityHandle C : Cities)
+	{
+		const FCity* City = World.GetCities().Find(C);
+		if (City && City->Governor == Handle) { bGovernor = true; }
+	}
+	if (!bKing && !bGovernor && P->Rank < ESequenceRank::LowExtraordinary) { return; }   // 重要人物：王、城主、初阶及以上（用户 2026-10-06 定甲）
+	FChronicleEntry Entry;
+	Entry.Kind = EChronicleKind::NotableDied;
+	Entry.Person = Handle;
+	Entry.Civ = P->Civilization;
+	Entry.SubjectName = P->Name;
+	Entry.Count = (int32)P->Rank;
+	Entry.Id = bKing ? FName(TEXT("王")) : (bGovernor ? FName(TEXT("城主")) : NAME_None);
+	Entry.Tile = P->IsOnMap() ? P->TileIndex : INDEX_NONE;
+	if (const FPerson* S = Slayer.IsSet() ? World.GetEntities().FindPerson(Slayer) : nullptr) { Entry.OtherName = S->Name; }
+	Note(World, MoveTemp(Entry));
+}
+
+void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 {
 	Entry.Turn = World.GetCurrentTurn();
 
@@ -92,6 +217,7 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry)
 		}
 	}
 
+	if (bToEvents)
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）：大事转一份
 		E.Kind = EWorldEventKind::Chronicle;

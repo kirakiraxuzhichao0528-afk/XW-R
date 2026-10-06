@@ -2002,6 +2002,18 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		// 建城者离开了地图，视野随之改变
 		RefreshKnowledge(Civ);
 
+		{
+			FChronicleEntry Entry;   // 编年史（C1）：不再转 AI 事件，下面已经有「建城」事件
+			Entry.Kind = EChronicleKind::CityFounded;
+			Entry.City = City;
+			Entry.Civ = Civ;
+			Entry.Person = Founder;
+			Entry.SubjectName = CityName;
+			if (const FPerson* F = Entities.FindPerson(Founder)) { Entry.OtherName = F->Name; }
+			if (const FCity* C = Cities.Find(City)) { Entry.Tile = C->CenterTile; }
+			XWChronicle::Note(*this, MoveTemp(Entry), false);
+		}
+
 		FWorldEvent Founded;   // 最近发生的事（AI b5）
 		Founded.Kind = EWorldEventKind::CityFounded;
 		Founded.City = City;
@@ -2021,6 +2033,8 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 	{
 		return false;
 	}
+
+	XWChronicle::NotePersonDied(*this, PersonHandle, Slayer);   // 编年史：王、城主、初阶及以上（C1），要在移除之前记
 
 	Effects.RemoveAllOn(PersonHandle);   // 身上的术式状态跟着人一起没（ER-6-11d d2-c）
 
@@ -2835,9 +2849,16 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	// --- ⭐ 时代由三棵树综合推进，且可逆 ---
 	Civ = Entities.FindCivilization(CivHandle);
+	const int32 EraBefore = Civ->Progress.Era;
 	if (XWProgress::RecomputeEra(Civ->Progress, Trees, ProgressParams))
 	{
 		LastResearchReport.EraChanged.Add(CivHandle);
+		FChronicleEntry Entry;   // 编年史：时代更替（C1）
+		Entry.Kind = EChronicleKind::EraChanged;
+		Entry.Civ = CivHandle;
+		Entry.Count = Civ->Progress.Era;
+		Entry.Amount = (float)EraBefore;
+		XWChronicle::Note(*this, MoveTemp(Entry));
 	}
 }
 

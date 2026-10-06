@@ -2,6 +2,7 @@
 
 #include "World/Wonders.h"
 
+#include "World/Chronicle.h"
 #include "Core/XWData.h"
 
 #include "Entity/CityRegistry.h"
@@ -190,6 +191,18 @@ namespace
 	{
 		World.GetMapMutable().SetConstructedWonder(Tile, Id);
 		const FWonderDef* Def = Find(Id);
+		if (const FCity* Builder = World.GetCities().Find(CityHandle))
+		{
+			FChronicleEntry Entry;   // 编年史：构筑神迹建成（C1）
+			Entry.Kind = EChronicleKind::WonderBuilt;
+			Entry.Civ = Builder->Civilization;
+			Entry.City = CityHandle;
+			Entry.Id = Id;
+			Entry.Tile = Tile;
+			Entry.SubjectName = Builder->Name;
+			if (Def) { Entry.OtherName = Def->DisplayName; }
+			XWChronicle::Note(World, MoveTemp(Entry));
+		}
 
 		// 别城在建的同一座：撤下并补偿（按注册表序 —— 确定性）
 		TArray<FCityHandle> Cities;

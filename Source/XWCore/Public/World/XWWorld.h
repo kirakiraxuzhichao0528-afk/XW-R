@@ -1231,7 +1231,8 @@ public:
 	// ⭐ 2026-10-04（AI d2）：改良瞬间建好，删掉在建工程表 `ImprovementWorks`；外派的工作 `PersonJobs` 进存档 —— 64 → 65。
 	// ⭐ 同日（AI d7）：`FPersonJob::Misses`（闯神迹连败次数）—— 65 → 66。
 	// ⭐ 2026-10-06（AI g5d）：`FCivilization::Directions` / `DirectionTurn`（王的方针）—— 66 → 67。
-	static constexpr int32 SaveStateVersion = 67;
+	// ⭐ 同日（编年史重构 C1）：`EChronicleKind` 重排（删 6 类、加 8 类），`FChronicleEntry` 加 `Id` / `Tile` —— 67 → 68。
+	static constexpr int32 SaveStateVersion = 68;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

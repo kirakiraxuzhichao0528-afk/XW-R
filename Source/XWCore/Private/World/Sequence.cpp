@@ -245,6 +245,19 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	//         ⚠️ 到时严的那个会赢（拒绝晋升），是安全的方向。
 	World.GetEntities().PromotePerson(Handle, Target);
 
+	// 编年史：晋升到初阶及以上（准神也在这里，编年史重构 C1）
+	if (const FPerson* After = World.GetEntities().FindPerson(Handle); After && After->Rank == Target && Target >= ESequenceRank::LowExtraordinary)
+	{
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::Promoted;
+		Entry.Person = Handle;
+		Entry.Civ = After->Civilization;
+		Entry.SubjectName = After->Name;
+		Entry.Count = (int32)Target;
+		Entry.Tile = After->IsOnMap() ? After->TileIndex : INDEX_NONE;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
 	// ⚠️ 2026-09-27（ER-6-11a d）：原来这里按途径表发主技能 / 领域（`GrantSkillsForRank`），随 `FPerson::Skills` 作废删除。
 	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式等 H-121。
 
@@ -509,23 +522,7 @@ EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Handle, FItemHandle Tra
 
 	ApplyBreakthrough(Handle, ESequenceRank::QuasiGod, World);
 
-	// ⭐⭐ M8.5：进编年史 —— ⚠️ 靶子里的「准神」
-	{
-		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::QuasiGodRose;
-		Entry.Person = Handle;
-		if (const FPerson* Who = World.GetEntities().FindPerson(Handle))
-		{
-			Entry.SubjectName = Who->Name;
-			Entry.Civ = Who->Civilization;
-			if (const FCivilization* C =
-				World.GetEntities().FindCivilization(Who->Civilization))
-			{
-				Entry.OtherName = C->Name;
-			}
-		}
-		XWChronicle::Note(World, MoveTemp(Entry));
-	}
+	// 准神进编年史并进「晋升」（2026-10-06 编年史重构 C1）：`ApplyBreakthrough` 里统一记
 	return EBreakthroughResult::Ok;
 }
 

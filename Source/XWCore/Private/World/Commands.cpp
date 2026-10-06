@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Chronicle.h"
 #include "World/AIRules.h"
 #include "World/CityYields.h"
 #include "Movement/MovementRules.h"
@@ -702,6 +703,17 @@ namespace
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			Civ->Directions = C.Ids;
 			Civ->DirectionTurn = World.GetCurrentTurn();
+			{
+				FChronicleEntry Entry;   // 编年史：改方针（C1）
+				Entry.Kind = EChronicleKind::DirectionChanged;
+				Entry.Civ = CivOf(World, C);
+				Entry.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
+				Entry.Count = C.Ids.Num();
+				TArray<FString> Names;
+				for (FName Id : C.Ids) { if (const XWAIRules::FDirectionDef* D = XWAIRules::FindDirection(Id)) { Names.Add(D->Name); } }
+				Entry.OtherName = FString::Join(Names, TEXT("、"));
+				XWChronicle::Note(World, MoveTemp(Entry));
+			}
 			return Ok();
 		}
 		default:

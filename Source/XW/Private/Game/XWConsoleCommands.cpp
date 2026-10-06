@@ -482,6 +482,17 @@ void RunSimulation(const TArray<FString>& Args)
 		XWRules::DescribeStats(World, RuleLines);
 		for (const FString& Line : RuleLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] %s"), *Line); }
 
+		// 编年史各类几条（编年史重构 C1）：前缀不是 [XW.Sim]，不进长跑基线的比较
+		{
+			TArray<FString> Parts;
+			for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+			{
+				const int32 N = World.GetChronicle().CountOf((EChronicleKind)K);
+				if (N > 0) { Parts.Add(FString::Printf(TEXT("%s %d"), GetChronicleKindName((EChronicleKind)K), N)); }
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] 共 %d 条：%s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT("、")));
+		}
+
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 

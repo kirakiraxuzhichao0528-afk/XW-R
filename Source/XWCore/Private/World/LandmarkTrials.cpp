@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/LandmarkTrials.h"
+#include "World/Chronicle.h"
 #include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
@@ -230,7 +231,17 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 	{
 		World.GetEntities().FindCivilization(CivHandle)->LandmarkTrials.Add(LandmarkId, Out.Stage + 1);
 		Out.bCleared = Out.Stage + 1 >= Out.StageCount;
-		if (Out.bCleared) { GiveReward(World, CivHandle, Out.Tier, Tile, Text); }
+		if (Out.bCleared)
+		{
+			GiveReward(World, CivHandle, Out.Tier, Tile, Text);
+			FChronicleEntry Entry;   // 编年史：神迹通关（C1）
+			Entry.Kind = EChronicleKind::LandmarkCleared;
+			Entry.Civ = CivHandle;
+			Entry.Id = LandmarkId;
+			Entry.Tile = Tile;
+			if (const FLandmarkDef* L = XWLandmarks::Find(LandmarkId)) { Entry.OtherName = L->DisplayName; }
+			XWChronicle::Note(World, MoveTemp(Entry));
+		}
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」闯神迹「%s」（%d 档，第 %d / %d 关，判%s，成功率 %.0f%%，%d 人）：%s%s"),
 		Civ ? *Civ->Name : TEXT("?"), Def ? *Def->DisplayName : TEXT("?"), Out.Tier, Out.Stage + 1, Out.StageCount,
