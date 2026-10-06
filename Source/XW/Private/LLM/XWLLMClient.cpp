@@ -53,9 +53,12 @@ namespace
 			else if (Key == TEXT("城出事")) { XWData::SplitList(Value, Out.CityEvents); }
 			else if (Key == TEXT("方针定期回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionPeriod, OutErrors); }
 			else if (Key == TEXT("方针错开回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionOffset, OutErrors); }
+			else if (Key == TEXT("每回合等待预算秒")) { XWData::ParseFloat(T, Row, ValueCol, Out.WaitBudgetSeconds, OutErrors); }
+			else if (Key == TEXT("预估每次秒数")) { XWData::ParseFloat(T, Row, ValueCol, Out.EstimatedSeconds, OutErrors); }
+			else if (Key == TEXT("每次最多问几个战场")) { XWData::ParseInt(T, Row, ValueCol, Out.BattlesPerRequest, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合") })
+		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合"), TEXT("每回合等待预算秒"), TEXT("预估每次秒数"), TEXT("每次最多问几个战场") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 缺设置「%s」"), File, Key)); }
 		}
@@ -63,6 +66,8 @@ namespace
 		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s「最多并发」至少 1"), File)); }
 		if (Out.DiplomacyPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「外交定期回合」至少 1"), File)); }
 		if (Out.DirectionPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「方针定期回合」至少 1"), File)); }
+		if (Out.WaitBudgetSeconds <= 0.0f || Out.EstimatedSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s「每回合等待预算秒」「预估每次秒数」要大于 0"), File)); }
+		if (Out.RequestsPerTurn < 1) { OutErrors.Add(FString::Printf(TEXT("%s「每回合最多请求」至少 1"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		Loaded() = true;

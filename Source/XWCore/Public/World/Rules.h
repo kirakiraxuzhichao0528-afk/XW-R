@@ -101,6 +101,8 @@ struct FRuleStats
 	int32 ModelIssued = 0;
 	int32 ModelSucceeded = 0;
 	double ModelSeconds = 0.0;
+	/** 交战中照大模型的战术意图下成的令（g6a） */
+	int32 TacticOrders = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
@@ -116,6 +118,26 @@ struct FModelAnswer
 	FString Reason;
 	/** 心理活动（符合人设、世界观；写日志） */
 	FString Monologue;
+	/** 交战的战术意图（g6a）：姿态（`AI/Tactics.csv` 的 Id，空 = 不是战术答案）、集火目标（可空） */
+	FName Tactic;
+	FPersonHandle Focus;
+};
+
+/**
+ * 一个战场上本国这回合怎么打（AI g6a）：大模型给的战术意图，交战树的「打」「撤」照它改；
+ * 轮到某人时按 `Members` 找他所在的那条。不进存档（交战区域每回合重排）
+ */
+struct FBattleIntent
+{
+	FCivilizationHandle Civ;
+	/** 这个战场上本国站着的人 */
+	TArray<FPersonHandle> Members;
+	/** 姿态（`AI/Tactics.csv` 的 Id） */
+	FName Tactic;
+	/** 集火目标（可空） */
+	FPersonHandle Focus;
+	/** 理由（写进下的令） */
+	FString Reason;
 };
 
 /**
@@ -133,6 +155,9 @@ struct FRuleSkip
 	 * 树跑到决策点时有答案就照答案下令（来源「大模型」），不跑决策点下面的规则；答案里一条令都没有 = 这回合这件事不做
 	 */
 	TMap<FString, FModelAnswer> Answers;
+
+	/** 交战的战术意图（g6a；没有 = 照规则打） */
+	TArray<FBattleIntent> BattleIntents;
 };
 
 

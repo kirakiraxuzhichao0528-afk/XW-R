@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/Ticker.h"
 #include "World/Rules.h"
 
 class FXWWorld;
@@ -17,7 +18,8 @@ class FXWWorld;
  * | 项 | 做法（g5c 补，用户 2026-10-06 定） |
  * | --- | --- |
  * | 有选择才问 | 按决策表「什么时候问」：不问（交给规则）；有候选就问（研究只列空着的那棵树、信条有新一层才有候选）；外交大事或定期（文明 i 在 (t + i) % 外交定期回合 == 0，或上回合以来牵涉本国的「外交大事」，或厌战过线）；定期（g5d 方针：(t + i) % 方针定期回合 == 方针错开回合）；队列空或城出事（生产队列空了，或上回合以来这座城的「城出事」）。一个请求里最多问几个城主，最久没问过的城先 |
- * | 每回合限量 | 有选择的文明超过「每回合最多请求」时最久没问过的文明先，其余这回合由规则决定 |
+ * | 战术（g6a） | 本国有人在里面、又有敌人的交战区域：和上次问过的战场（在场的人和城、倒没倒下）一模一样就沿用上次的意图不问，否则问（每个请求最多「每次最多问几个战场」个）。记忆不进存档，读档、关掉大模型就清空 |
+ * | 每回合限量 | 发几个 = 「每回合等待预算秒」× 并发 ÷ 最近实测的平均每次秒数（不超过「每回合最多请求」）；超了按 有交战要问的 > 有方针的 > 最久没问过的 排，其余这回合由规则决定。到了预算还没回来的请求这回合交给规则 |
  * | 设置 | `LLM.csv`：每回合最多请求、每次最多问几个城主、外交定期回合、外交大事、城出事、方针定期回合、方针错开回合 |
  * | 失败 | 超时、出错、没调用工具：这个文明的决策点全走规则，记进统计 |
  * | 作废 | `Cancel`（读档、重开）：路上的回复回来了直接丢掉 |
@@ -26,6 +28,8 @@ class FXWWorld;
 class FXWModelTurn
 {
 public:
+	~FXWModelTurn();
+
 	/** 最近的一条心理活动（`XW.LLM.Mind` 看） */
 	struct FMindEntry
 	{
@@ -74,6 +78,17 @@ private:
 	/** 每座城、每个文明上次被问的回合（轮流用；不进存档，读档后从头轮） */
 	TMap<FCityHandle, int32> LastAsked;
 	TMap<FCivilizationHandle, int32> LastAskedCiv;
+	/** 问过的战场（g6a）：在场名单一样就沿用意图 */
+	struct FBattleMemory
+	{
+		FString Signature;
+		FBattleIntent Intent;
+	};
+	TMap<FCivilizationHandle, TArray<FBattleMemory>> BattleMemory;
+	/** 最近实测的平均每次秒数（0 = 还没测过） */
+	double AvgSeconds = 0.0;
+	/** 等待预算到点就收尾 */
+	FTSTicker::FDelegateHandle DeadlineTicker;
 	TArray<FMindEntry> Mind;
 	FString LogPath;
 };

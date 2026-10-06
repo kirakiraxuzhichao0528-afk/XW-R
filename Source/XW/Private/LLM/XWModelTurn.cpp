@@ -31,7 +31,19 @@ struct FXWModelTurn::FTurnState
 	FRuleSkip Skip;
 	int32 Outstanding = 0;
 	TFunction<void(const FRuleSkip&)> OnDone;
+	/** 开始发请求的时刻、等待预算（g6a） */
+	double StartedAt = 0.0;
+	double Budget = 0.0;
+	/** 这回合问了的战场：答案键 → 哪国、哪个战场（g6a；收尾时换成意图） */
+	TMap<FString, TPair<FCivilizationHandle, FModelBattleAsk>> AskedBattles;
+	/** 这回合以后的战场记忆：沿用的 + 问到答案的 */
+	TMap<FCivilizationHandle, TArray<FBattleMemory>> NextMemory;
 };
+
+FXWModelTurn::~FXWModelTurn()
+{
+	if (DeadlineTicker.IsValid()) { FTSTicker::GetCoreTicker().RemoveTicker(DeadlineTicker); }
+}
 
 namespace
 {
@@ -66,6 +78,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 	const TSharedPtr<FTurnState> State = Current;
 
 	const FXWLLMConfig& Config = XWLLM::GetConfig();
+	if (!bAsk || !Config.bValid) { BattleMemory.Reset(); }   // 关着大模型：战场记忆清空，之后照规则打
 	if (bAsk && Config.bValid)
 	{
 		const int32 Turn = World.GetCurrentTurn();
@@ -88,6 +101,8 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			TArray<FCityHandle> Governors;
 			/** 这回合问不问方针（g5d 补：限量时优先排上，否则要再等一整轮） */
 			bool bDirection = false;
+			/** 这回合问不问战术（g6a：限量时最先排上） */
+			bool bBattle = false;
 		};
 		TArray<FPending> Pending;
 		TArray<FCivilizationHandle> Civs;
@@ -131,28 +146,55 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				}
 				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
 			}
-			if (King.Num() == 0 && Governors.Num() == 0) { continue; }
-			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors));
+			// 战场（g6a）：和上次问过的一模一样就沿用上次的意图，否则问
+			TArray<FModelBattleAsk> AllBattles, Battles;
+			XWModelPrompt::FindBattles(World, Civ, AllBattles);
+			const TArray<FBattleMemory>* OldMemory = BattleMemory.Find(Civ);
+			for (const FModelBattleAsk& Ask : AllBattles)
+			{
+				const FBattleMemory* Same = OldMemory ? OldMemory->FindByPredicate([&Ask](const FBattleMemory& M) { return M.Signature == Ask.Signature; }) : nullptr;
+				if (Same)
+				{
+					FBattleIntent Intent = Same->Intent;
+					Intent.Members = Ask.Members;
+					State->Skip.BattleIntents.Add(Intent);
+					State->NextMemory.FindOrAdd(Civ).Add(*Same);
+					continue;
+				}
+				if (Battles.Num() < Config.BattlesPerRequest) { Battles.Add(Ask); }
+			}
+
+			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0) { continue; }
+			const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles));
 			if (Request->Questions.Num() == 0) { continue; }   // 都没候选：这回合没得选
 			TArray<FCityHandle> Asked;
 			for (const FModelGovernorAsk& G : Governors) { Asked.Add(G.City); }
 			Pending.Add({ Civ, CivData->Name, Request, Asked, KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D)
 				{
 					return D.When == TEXT("定期") && King.Contains(D.Name);
-				}) });
+				}), Request->Battles.Num() > 0 });
 		}
 
-		// 每回合限量：最久没问过的文明先，其余这回合走规则
-		// 带方针的先（g5d 补，用户 2026-10-06 定甲；同一回合最多一个文明轮到方针），再按最久没问过的文明先
+		// 每回合限量：有交战要问的先（g6a），再带方针的（g5d 补；同一回合最多一个文明轮到方针），再按最久没问过的文明先，其余这回合走规则
 		Algo::StableSort(Pending, [this](const FPending& A, const FPending& Bb)
 		{
+			if (A.bBattle != Bb.bBattle) { return A.bBattle; }
 			if (A.bDirection != Bb.bDirection) { return A.bDirection; }
 			const int32* TA = LastAskedCiv.Find(A.Civ);
 			const int32* TB = LastAskedCiv.Find(Bb.Civ);
 			return (TA ? *TA : MIN_int32) < (TB ? *TB : MIN_int32);
 		});
-		const int32 Cap = FMath::Max(0, Config.RequestsPerTurn);
+		// 发几个：等待预算 × 并发 ÷ 平均每次秒数（g6a，用户定「控制在 30 秒内」），不超过硬上限
+		const double PerRequest = FMath::Max(0.5, AvgSeconds > 0.0 ? AvgSeconds : (double)Config.EstimatedSeconds);
+		const int32 Cap = FMath::Clamp(FMath::FloorToInt(Config.WaitBudgetSeconds * FMath::Max(1, Config.MaxConcurrent) / PerRequest), 1, Config.RequestsPerTurn);
+		const int32 Wanted = Pending.Num();
 		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
+		int32 BattlesAsked = 0;
+		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); }
+		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个"),
+			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked);
+		State->StartedAt = FPlatformTime::Seconds();
+		State->Budget = Config.WaitBudgetSeconds;
 
 		for (const FPending& P : Pending)
 		{
@@ -160,6 +202,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const TSharedRef<FModelRequest> Request = P.Request;
 			LastAskedCiv.Add(Civ, Turn);
 			for (FCityHandle C : P.Governors) { LastAsked.Add(C, Turn); }
+			for (const TPair<FString, FModelBattleAsk>& B : Request->Battles) { State->AskedBattles.Add(B.Key, TPair<FCivilizationHandle, FModelBattleAsk>(Civ, B.Value)); }
 			++State->Outstanding;
 
 			TArray<TSharedPtr<FJsonValue>> Messages;
@@ -178,6 +221,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 				++Stats.ModelAsked;
 				Stats.ModelSeconds += Reply.Seconds;
+				if (Reply.Seconds > 0.0) { double& Avg = S->Owner->AvgSeconds; Avg = Avg > 0.0 ? Avg * 0.7 + Reply.Seconds * 0.3 : Reply.Seconds; }   // 定下回合发几个（g6a）
 				Stats.ModelQuestions += Request->Questions.Num();
 
 				const FString Args = XWLLM::FindToolArguments(Reply, XWModelPrompt::GetToolName(), TEXT("answers"));
@@ -210,6 +254,12 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					M.Choices = A.Choices;
 					M.Reason = A.Reason;
 					M.Monologue = A.Monologue;
+					if (!A.Tactic.IsNone())   // 战术（g6a）不是令，写成一句给人看
+					{
+						const XWAIRules::FTacticDef* Tactic = XWAIRules::FindTactic(A.Tactic);
+						const FPerson* Focus = A.Focus.IsSet() ? W.GetEntities().FindPerson(A.Focus) : nullptr;
+						M.Commands.Add(FString::Printf(TEXT("战术「%s」%s"), Tactic ? *Tactic->Name : *A.Tactic.ToString(), Focus ? *(TEXT("，集火") + Focus->Name) : TEXT("")));
+					}
 					for (const FXWCommand& C : A.Commands)
 					{
 						const FCommandResult Check = XWCommand::Check(W, C);
@@ -263,12 +313,40 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			});
 		}
 	}
-	if (State->Outstanding == 0) { Finish(State); }
+	if (State->Outstanding == 0) { Finish(State); return; }
+
+	// 等待预算到点就收尾（g6a）：还没回来的这回合交给规则。只拿弱引用：调度对象没了、这回合收尾了就自己停
+	if (DeadlineTicker.IsValid()) { FTSTicker::GetCoreTicker().RemoveTicker(DeadlineTicker); }
+	const TWeakPtr<FTurnState> WeakState = State;
+	DeadlineTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakState](float)
+	{
+		const TSharedPtr<FTurnState> S = WeakState.Pin();
+		if (!S.IsValid() || !S->Owner || S->Owner->Current != S) { return false; }
+		if (FPlatformTime::Seconds() - S->StartedAt < S->Budget) { return true; }
+		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] 等了 %.0f 秒（预算）还有 %d 个请求没回来：这回合交给规则"), S->Budget, S->Outstanding);
+		Finish(S);
+		return false;
+	}), 0.25f);
 }
 
 void FXWModelTurn::Finish(const TSharedPtr<FTurnState>& State)
 {
 	if (!State.IsValid() || !State->Owner || State->Owner->Current != State) { return; }
+	// 问到的战术换成意图（g6a），连同沿用的一起记下来给下回合比
+	for (const TPair<FString, TPair<FCivilizationHandle, FModelBattleAsk>>& B : State->AskedBattles)
+	{
+		const FModelAnswer* Answer = State->Skip.Answers.Find(B.Key);
+		if (!Answer || Answer->Tactic.IsNone()) { continue; }
+		FBattleIntent Intent;
+		Intent.Civ = B.Value.Key;
+		Intent.Members = B.Value.Value.Members;
+		Intent.Tactic = Answer->Tactic;
+		Intent.Focus = Answer->Focus;
+		Intent.Reason = Answer->Reason;
+		State->Skip.BattleIntents.Add(Intent);
+		State->NextMemory.FindOrAdd(Intent.Civ).Add({ B.Value.Value.Signature, Intent });
+	}
+	State->Owner->BattleMemory = MoveTemp(State->NextMemory);
 	TFunction<void(const FRuleSkip&)> Done = MoveTemp(State->OnDone);
 	const FRuleSkip Skip = MoveTemp(State->Skip);
 	State->Owner->Current.Reset();
@@ -278,8 +356,8 @@ void FXWModelTurn::Finish(const TSharedPtr<FTurnState>& State)
 void FXWModelTurn::WaitBlocking()
 {
 	if (!Current.IsValid()) { return; }
-	// 并发是 1 时请求一个一个发：最长等「超时 × 请求数」再留点余量
-	const double Deadline = FPlatformTime::Seconds() + XWLLM::GetConfig().TimeoutSeconds * (Current->Outstanding + 1) + 10.0;
+	// 等到等待预算为止（g6a），和游戏里一样
+	const double Deadline = Current->StartedAt + Current->Budget;
 	while (Current.IsValid() && FPlatformTime::Seconds() < Deadline)
 	{
 		FHttpModule::Get().GetHttpManager().Tick(0.05f);
@@ -287,7 +365,7 @@ void FXWModelTurn::WaitBlocking()
 	}
 	if (Current.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] 等回复超时：还没回来的当作没答，走规则"));
+		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] 等了 %.0f 秒（预算）还有 %d 个请求没回来：这回合交给规则"), Current->Budget, Current->Outstanding);
 		Finish(Current);
 	}
 }
@@ -295,6 +373,7 @@ void FXWModelTurn::WaitBlocking()
 void FXWModelTurn::Cancel()
 {
 	Current.Reset();
+	BattleMemory.Reset();   // 世界换了：战场记忆作废
 }
 
 void FXWModelTurn::WriteLog(const FString& Line) const

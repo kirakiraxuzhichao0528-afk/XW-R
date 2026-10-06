@@ -28,8 +28,14 @@ struct FXWLLMConfig
 	FString Model;
 	float TimeoutSeconds = 60.0f;
 	int32 MaxConcurrent = 10;
-	/** 有选择才问 + 每回合限量（g5c 补）：每回合全世界最多发几个请求（一个文明一个），超了最久没问过的文明先 */
-	int32 RequestsPerTurn = 2;
+	/** 每回合全世界最多发几个请求（一个文明一个）的硬上限；实际按等待预算算（g6a） */
+	int32 RequestsPerTurn = 8;
+	/** 一回合最多等多久（秒）：请求数 = 预算 × 并发 ÷ 平均每次秒数；到了预算还没回来的交给规则（g6a，用户 2026-10-06 定 30） */
+	float WaitBudgetSeconds = 30.0f;
+	/** 还没实测过时按每次多少秒估 */
+	float EstimatedSeconds = 6.0f;
+	/** 一个请求里最多问几个战场的战术（g6a） */
+	int32 BattlesPerRequest = 3;
 	/** 一个请求里最多问几个城主（队列空了、城出事的；最久没问过的城先） */
 	int32 GovernorsPerRequest = 3;
 	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */

@@ -238,6 +238,71 @@ const FDirectionDef* FindDirection(FName Id)
 	return GetDirections().FindByPredicate([Id](const FDirectionDef& D) { return D.Id == Id; });
 }
 
+namespace
+{
+	// ---- 交战姿态表（AI/Tactics.csv，g6a） ----
+
+	const TCHAR* TacticFile = TEXT("AI/Tactics.csv");
+
+	TArray<FTacticDef>& TacticStorage() { static TArray<FTacticDef> Table; return Table; }
+	bool& TacticsLoaded() { static bool b = false; return b; }
+
+	void LoadTactics(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Note"), TEXT("Fight"), TEXT("Retreat"), TEXT("CityRange") };
+		TArray<FTacticDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(TacticFile, Required, T, OutErrors);
+		const int32 IdCol = T.FindColumn(TEXT("Id"));
+		const int32 NameCol = T.FindColumn(TEXT("Name"));
+		const int32 NoteCol = T.FindColumn(TEXT("Note"));
+		const int32 FightCol = T.FindColumn(TEXT("Fight"));
+		const int32 RetreatCol = T.FindColumn(TEXT("Retreat"));
+		const int32 RangeCol = T.FindColumn(TEXT("CityRange"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FTacticDef Def;
+			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
+			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Note = T.Get(Row, NoteCol);
+			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id、Name 不能空")); continue; }
+			if (Out.ContainsByPredicate([&Def](const FTacticDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复：") + Def.Id.ToString()); continue; }
+			const FString Fight = T.Get(Row, FightCol).TrimStartAndEnd();
+			if (Fight == TEXT("打")) { Def.bFight = true; }
+			else if (Fight == TEXT("不打")) { Def.bFight = false; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Fight")) + TEXT(" 要填 打 / 不打：") + Fight); continue; }
+			const FString Retreat = T.Get(Row, RetreatCol).TrimStartAndEnd();
+			if (Retreat == TEXT("规则")) { Def.Retreat = ETacticRetreat::Rule; }
+			else if (Retreat == TEXT("不撤")) { Def.Retreat = ETacticRetreat::Never; }
+			else if (Retreat == TEXT("撤")) { Def.Retreat = ETacticRetreat::Always; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Retreat")) + TEXT(" 要填 规则 / 不撤 / 撤：") + Retreat); continue; }
+			if (!T.Get(Row, RangeCol).TrimStartAndEnd().IsEmpty() && !XWData::ParseInt(T, Row, RangeCol, Def.CityRange, OutErrors)) { continue; }
+			Out.Add(MoveTemp(Def));
+		}
+		if (!Out.ContainsByPredicate([](const FTacticDef& D) { return D.Id == FName(TEXT("Rule")); })) { OutErrors.Add(FString::Printf(TEXT("%s 缺「Rule」（照规则）那一行：只选了集火目标时按它打"), TacticFile)); }
+		TacticStorage() = MoveTemp(Out);
+		TacticsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GTacticTable(TEXT("AITactics"), [](TArray<FString>& OutErrors) { LoadTactics(OutErrors); });
+}
+
+const TArray<FTacticDef>& GetTactics()
+{
+	if (!TacticsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadTactics(Errors);
+		XWData::LogErrors(TEXT("AITactics"), Errors);
+	}
+	return TacticStorage();
+}
+
+const FTacticDef* FindTactic(FName Id)
+{
+	return GetTactics().FindByPredicate([Id](const FTacticDef& D) { return D.Id == Id; });
+}
+
 const TArray<FString>& GetDirectionThresholds()
 {
 	// 调用点传了文明的那几条（Rules.cpp）；要加先去调用点传文明

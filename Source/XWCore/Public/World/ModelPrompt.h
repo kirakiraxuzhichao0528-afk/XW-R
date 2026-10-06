@@ -40,7 +40,11 @@ struct FModelCandidate
 		DealGive,
 		DealWant,
 		/** 一条方针（g5d）：选中的几条拼成一条「定方针」 */
-		Direction
+		Direction,
+		/** 交战的姿态（g6a，`PartId` = 姿态 Id） */
+		Tactic,
+		/** 交战的集火目标（g6a，`PartPerson`） */
+		Focus
 	};
 
 	/** 编号（一个请求里唯一：A1、A2……） */
@@ -53,9 +57,23 @@ struct FModelCandidate
 	FXWCommand Command;
 	FName PartId;
 	FItemHandle PartItem;
+	FPersonHandle PartPerson;
 	FDealItem DealItem;
 	/** 给大模型看的一行（不含编号） */
 	FString Text;
+};
+
+/** 一个战场（交战区域）上本国要不要问战术（g6a） */
+struct FModelBattleAsk
+{
+	/** 交战区域下标（这回合的 `FXWWorld::BattleZones`） */
+	int32 Zone = INDEX_NONE;
+	/** 领头的：本国在场神性上限最高的人，由他回答 */
+	FPersonHandle Leader;
+	/** 本国在场站着的人 */
+	TArray<FPersonHandle> Members;
+	/** 在场的人和城、各自倒没倒下（排好序拼成一串）：和上次问的一样就沿用上次的意图 */
+	FString Signature;
 };
 
 /** 一个文明一次的请求 */
@@ -70,6 +88,8 @@ struct FModelRequest
 	TMap<FString, FString> Questions;
 	/** 别名 → 称呼：大模型常把 who 写成人名或城名（2026-10-06 实测），读答案时按决策点认回称呼 */
 	TMap<FString, TArray<FString>> WhoAliases;
+	/** 问了哪些战场（g6a）：答案键 → 这个战场（回来后由调度换成 `FBattleIntent`） */
+	TMap<FString, FModelBattleAsk> Battles;
 };
 
 /** 读回来的一条回答（打印、写日志用） */
@@ -82,6 +102,9 @@ struct FModelParsedAnswer
 	FString Monologue;
 	/** 取出来要下的令 */
 	TArray<FXWCommand> Commands;
+	/** 战术意图（g6a；不是战术答案时为空） */
+	FName Tactic;
+	FPersonHandle Focus;
 };
 
 /** 一座城的城主这回合问哪些决策点 */
@@ -94,7 +117,11 @@ struct FModelGovernorAsk
 namespace XWModelPrompt
 {
 	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
-	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors);
+	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
+		const TArray<FModelBattleAsk>& Battles = {});
+
+	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
+	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);
 
 	/** 回答工具的名字、说明、参数（JSON Schema） */
 	XWCORE_API const TCHAR* GetToolName();

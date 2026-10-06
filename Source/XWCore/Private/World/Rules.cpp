@@ -80,7 +80,7 @@ namespace
 namespace
 {
 	void RunPeople(FXWWorld& World, FCivilizationHandle Civ, const FRuleSkip& Skip);
-	void RunBattles(FXWWorld& World);
+	void RunBattles(FXWWorld& World, const FRuleSkip& Skip);
 }
 
 void RunTurn(FXWWorld& World)
@@ -132,7 +132,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 
 	// 交战区域里轮到本文明的人：替他出手或撤（f1）；所有文明的普通人都动完以后统一跑
 	const double BattleStart = FPlatformTime::Seconds();
-	RunBattles(World);
+	RunBattles(World, Skip);
 	World.RuleObserveSeconds += FPlatformTime::Seconds() - BattleStart;
 	++World.RuleTurns;
 }
@@ -895,7 +895,7 @@ namespace
 	FPersonHandle FindTargetNear(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, int32* OutTile);
 	bool TryCapture(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
 	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked);
+	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked, const FBattleIntent* Intent = nullptr);
 
 	// ---- 普通人那棵树的叶子（AI g3a：原来的 DecidePerson 原样拆成五段，顺序由 Content/XW/Data/AI/Person.json 定） ----
 
@@ -2123,7 +2123,36 @@ namespace
 	}
 
 	/** 打谁：目标格上站着的敌人里剩余血知道的、少的先（怪物和不认识的人看不到血，按距离），同分近的先、再按格号 */
-	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World)
+	// ---- 战术意图（g6a）：大模型按战场给的姿态和集火目标；没有意图时下面几处和原来一样 ----
+
+	const XWAIRules::FTacticDef* TacticOf(const FBattleIntent* Intent) { return Intent ? XWAIRules::FindTactic(Intent->Tactic) : nullptr; }
+
+	/** 这一格的敌人按姿态能不能打：「守城」只打离本国城中心几格以内的 */
+	bool TacticAllows(const FXWWorld& World, const FBattleIntent* Intent, int32 Tile)
+	{
+		const XWAIRules::FTacticDef* Tactic = TacticOf(Intent);
+		if (!Tactic || Tactic->CityRange == INDEX_NONE) { return true; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Intent->Civ, Cities);
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (City && City->CenterTile != INDEX_NONE && World.GetGrid().GetDistance(City->CenterTile, Tile) <= Tactic->CityRange) { return true; }
+		}
+		return false;
+	}
+
+	/** 下令的理由：有战术意图就带上「战术「进攻」，集火 某某」 */
+	FString TacticWhy(const FXWWorld& World, const FBattleIntent* Intent, const FString& Why)
+	{
+		const XWAIRules::FTacticDef* Tactic = TacticOf(Intent);
+		if (!Intent || (!Tactic && !Intent->Focus.IsSet())) { return Why; }
+		FString Head = FString::Printf(TEXT("战术「%s」"), Tactic ? *Tactic->Name : TEXT("照规则"));
+		if (const FPerson* F = Intent->Focus.IsSet() ? World.GetEntities().FindPerson(Intent->Focus) : nullptr) { Head += TEXT("，集火") + F->Name; }
+		return Head + TEXT("：") + Why;
+	}
+
+	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World, const FBattleIntent* Intent = nullptr)
 	{
 		const FXWCommand* Best = nullptr;
 		float BestBlood = TNumericLimits<float>::Max();
@@ -2133,6 +2162,8 @@ namespace
 			if (C.Verb != ECommandVerb::Attack || C.Tile == INDEX_NONE) { continue; }
 			const FObservedPerson* Target = Obs.People.FindByPredicate([&C](const FObservedPerson& O) { return O.Tile == C.Tile && O.bHostile && !O.bDowned; });
 			if (!Target) { continue; }   // 打城归第 f5 步
+			if (Intent && Intent->Focus.IsSet() && Target->Handle == Intent->Focus) { return &C; }   // 集火目标打得着就打它
+			if (!TacticAllows(World, Intent, C.Tile)) { continue; }
 			const float Blood = Target->bDivinityKnown ? Target->Divinity : TNumericLimits<float>::Max();
 			const int32 Dist = World.GetGrid().GetDistance(From, C.Tile);
 			if (Blood < BestBlood || (Blood == BestBlood && Dist < BestDist)) { Best = &C; BestBlood = Blood; BestDist = Dist; }
@@ -2144,47 +2175,75 @@ namespace
 	 * 出手（交战中轮到、或外派遇敌人够多时）：射程内有敌人就打；没有就看这回合走得到的格里，从哪一格能打到敌人，走过去再打。
 	 * 都不行返回 false（不下令）。走了没打成也返回 true（调用方决定要不要空过）
 	 */
-	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked)
+	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked, const FBattleIntent* Intent)
 	{
 		bOutAttacked = false;
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World))
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
 		{
 			FXWCommand C = *Attack;
-			C.Reason = TEXT("射程内有敌人，打");
+			C.Reason = TacticWhy(World, Intent, TEXT("射程内有敌人，打"));
 			bOutAttacked = IssueOne(World, Stats, C);
 			return bOutAttacked;
 		}
 		// 走过去打：这回合能走到的格（移动候选）里，离某个站着的敌人在射程内的；敌人按上面的顺序，落脚格近的先
+		// 有集火目标时先只看他（g6a），走不到再看别人；「守城」只看城边的敌人
 		const int32 Range = XWCombat::GetAttackRange(World, H);
 		const FXWCommand* Step = nullptr;
-		int32 StepDist = MAX_int32;
-		for (const FObservedPerson& O : Obs.People)
+		for (int32 Pass = 0; Pass < 2 && !Step; ++Pass)
 		{
-			if (!O.bHostile || O.bDowned) { continue; }
-			for (const FXWCommand& C : Obs.Actions)
+			const bool bFocusOnly = Pass == 0;
+			if (bFocusOnly && !(Intent && Intent->Focus.IsSet())) { continue; }
+			int32 StepDist = MAX_int32;
+			for (const FObservedPerson& O : Obs.People)
 			{
-				if (C.Verb != ECommandVerb::Move || World.GetGrid().GetDistance(C.Tile, O.Tile) > Range) { continue; }
-				const int32 D = World.GetGrid().GetDistance(P->TileIndex, C.Tile);
-				if (D < StepDist) { Step = &C; StepDist = D; }
+				if (!O.bHostile || O.bDowned) { continue; }
+				if (bFocusOnly ? O.Handle != Intent->Focus : !TacticAllows(World, Intent, O.Tile)) { continue; }
+				for (const FXWCommand& C : Obs.Actions)
+				{
+					if (C.Verb != ECommandVerb::Move || World.GetGrid().GetDistance(C.Tile, O.Tile) > Range) { continue; }
+					const int32 D = World.GetGrid().GetDistance(P->TileIndex, C.Tile);
+					if (D < StepDist) { Step = &C; StepDist = D; }
+				}
 			}
 		}
 		if (!Step) { return false; }
 		FXWCommand M = *Step;
-		M.Reason = TEXT("走到能打到敌人的地方");
+		M.Reason = TacticWhy(World, Intent, TEXT("走到能打到敌人的地方"));
 		if (!IssueOne(World, Stats, M)) { return false; }
 		P = World.GetEntities().FindPerson(H);
 		if (!P) { return true; }
 		Obs = XWObserve::ObservePerson(World, H);
-		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World))
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
 		{
 			FXWCommand C = *Attack;
-			C.Reason = TEXT("走过去以后打");
+			C.Reason = TacticWhy(World, Intent, TEXT("走过去以后打"));
 			bOutAttacked = IssueOne(World, Stats, C);
 		}
 		return true;
+	}
+
+	/** 「进攻」打不着时往敌人那边走（g6a）：集火目标看得见就朝他，否则朝最近的站着的敌人。走了返回 true */
+	bool AdvanceOnEnemy(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, const FBattleIntent* Intent)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return false; }
+		const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
+		const FObservedPerson* Goal = nullptr;
+		for (const FObservedPerson& O : Obs.People)
+		{
+			if (!O.bHostile || O.bDowned) { continue; }
+			if (Intent && Intent->Focus.IsSet() && O.Handle == Intent->Focus) { Goal = &O; break; }
+			if (!Goal || World.GetGrid().GetDistance(P->TileIndex, O.Tile) < World.GetGrid().GetDistance(P->TileIndex, Goal->Tile)) { Goal = &O; }
+		}
+		if (!Goal) { return false; }
+		TArray<FXWCommand> Out;
+		if (!MoveToward(World, H, *P, Obs, Goal->Tile, TacticWhy(World, Intent, TEXT("打不着，往敌人那边走")), Out)) { return false; }
+		bool bAny = false;
+		for (const FXWCommand& Order : Out) { bAny |= IssueOne(World, Stats, Order); }
+		return bAny;
 	}
 
 	// ---- 交战那棵树的叶子（AI g3e：原来的 ActInBattle 原样拆成六段，顺序由 Content/XW/Data/AI/Battle.json 定） ----
@@ -2197,6 +2256,8 @@ namespace
 		FRuleStats& Stats;
 		/** 这回合出过手没有（占城、打到、处决会记上）：出过手就不再空过。只走过去没打到不算 */
 		bool bActed = false;
+		/** 他所在战场的战术意图（g6a；没有 = 照规则） */
+		const FBattleIntent* Intent = nullptr;
 	};
 
 	/** 交战树的六个叶子：名字就是树文件里写的 Leaf */
@@ -2215,11 +2276,16 @@ namespace
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("打"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
+				const XWAIRules::FTacticDef* Tactic = TacticOf(X.Intent);
+				if (Tactic && !Tactic->bFight) { return false; }   // 「撤退」：不打（g6a）
+				const int32 Before = X.Stats.Succeeded;
 				bool bAttacked = false;
-				const bool bFought = TryFight(X.World, X.Handle, X.Stats, bAttacked);
+				bool bFought = TryFight(X.World, X.Handle, X.Stats, bAttacked, X.Intent);
 				if (bAttacked) { ++X.Stats.BattleAttacks; X.bActed = true; }
+				if (!bFought && Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Never) { bFought = AdvanceOnEnemy(X.World, X.Handle, X.Stats, X.Intent); }   // 「进攻」：打不着也往前走
+				if (X.Intent) { X.Stats.TacticOrders += X.Stats.Succeeded - Before; }
 				return bFought;
-			}, TEXT("射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手"));
+			}, TEXT("射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手。有战术意图时先打集火目标，「守城」只打城边的，「撤退」不打，「进攻」打不着就往敌人那边走（g6a）"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("处决"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2232,17 +2298,22 @@ namespace
 				FBattleTreeContext& X = Ctx(C);
 				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
 				if (!P) { return false; }
+				const XWAIRules::FTacticDef* Tactic = TacticOf(X.Intent);
+				if (Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Never) { return false; }   // 「进攻」：不撤（g6a）
+				const bool bForce = Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Always;   // 「撤退」：出征的也撤
 				const FPersonObservation Obs = XWObserve::ObservePerson(X.World, X.Handle);
 				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
 				const FPersonJob* Job = X.World.PersonJobs.Find(X.Handle);
 				const bool bExpedition = Job && Job->Kind == EPersonJobKind::Expedition;   // 出征的人不撤，照出征的规矩接着朝目标走（f4）
-				if (!bEnemySeen || bExpedition) { return false; }
+				if (!bForce && (!bEnemySeen || bExpedition)) { return false; }
 				TArray<FXWCommand> Out;
-				ReturnHome(X.World, X.Handle, *P, Obs, TEXT("交战中打不着，撤"), Out);
+				ReturnHome(X.World, X.Handle, *P, Obs, TacticWhy(X.World, X.Intent, bForce ? TEXT("撤") : TEXT("交战中打不着，撤")), Out);
 				++X.Stats.BattleRetreats;
+				const int32 Before = X.Stats.Succeeded;
 				for (const FXWCommand& Order : Out) { IssueOne(X.World, X.Stats, Order); }
+				if (X.Intent) { X.Stats.TacticOrders += X.Stats.Succeeded - Before; }
 				return true;
-			}, TEXT("看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）"));
+			}, TEXT("看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("照普通人的规矩"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2273,9 +2344,10 @@ namespace
 	FBattleLeaves GBattleLeaves;
 
 	/** 交战中轮到这个人：跑交战那棵树（`Content/XW/Data/AI/Battle.json`；默认 占城 → 打 → 处决 → 撤 → 照普通人的规矩，再看要不要空过） */
-	void ActInBattle(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
+	void ActInBattle(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, const FBattleIntent* Intent)
 	{
 		FBattleTreeContext Context{ World, H, Stats };
+		Context.Intent = Intent;
 		XWAITree::Run(EAITreeKind::Battle, &Context);
 	}
 
@@ -2283,7 +2355,7 @@ namespace
 	 * 交战区域里轮到本文明的人（不含失控者、怪物）就替他出手或撤，直到没有区域在等本文明的人。
 	 * 轮到城（城出手归第 f3 步）先空过，免得后面的人轮不到
 	 */
-	void RunBattles(FXWWorld& World)
+	void RunBattles(FXWWorld& World, const FRuleSkip& Skip)
 	{
 		for (int32 Guard = 0; Guard < 1000; ++Guard)
 		{
@@ -2329,7 +2401,8 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(Actor);
 			FRuleStats& Stats = World.RuleStats.FindOrAdd(P->Civilization);
 			if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
-			ActInBattle(World, Actor, Stats);
+			const FBattleIntent* Intent = Skip.BattleIntents.FindByPredicate([Actor](const FBattleIntent& I) { return I.Members.Contains(Actor); });   // g6a
+			ActInBattle(World, Actor, Stats, Intent);
 			if (XWBattle::FindZoneOf(World, Actor) != INDEX_NONE && XWBattle::IsTurnOf(World, Actor))
 			{
 				XWBattle::Pass(World, Actor);   // 指令没下成（极少见）：直接空过，别让队列卡住
@@ -3225,6 +3298,10 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」大模型：问 %d 次（失败 %d），决策点 %d 个、答了 %d 个（漏 %d），下令 %d 条、成 %d 条，平均 %.1f 秒"),
 				C ? *C->Name : TEXT("?"), Stats->ModelAsked, Stats->ModelFailed, Stats->ModelQuestions, Stats->ModelAnswered, Stats->ModelQuestions - Stats->ModelAnswered,
 				Stats->ModelIssued, Stats->ModelSucceeded, Stats->ModelSeconds / Stats->ModelAsked));
+		}
+		if (Stats && Stats->TacticOrders > 0)   // 有战术意图才有（g6a；平常长跑的汇总不变）
+		{
+			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战照战术意图下成 %d 条令"), C ? *C->Name : TEXT("?"), Stats->TacticOrders));
 		}
 		if (C && C->Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
 		{

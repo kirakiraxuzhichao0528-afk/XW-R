@@ -17,6 +17,8 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "World/AIRules.h"
+#include "World/BattleZones.h"
+#include "World/Diplomacy.h"
 #include "World/BehaviorTree.h"
 #include "World/DistrictAdjacency.h"
 #include "World/EquipmentTypes.h"
@@ -461,7 +463,125 @@ namespace
 	}
 }
 
-FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors)
+namespace
+{
+	FString TileText(const FXWWorld& World, int32 Tile)
+	{
+		if (!World.GetGrid().IsValidIndex(Tile)) { return TEXT("[?]"); }
+		const FHexOffset O = World.GetGrid().ToOffset(Tile);
+		return FString::Printf(TEXT("[%d, %d]"), O.Col, O.Row);
+	}
+
+	/** 一个战场（g6a）：领头的人设、本国在场的人、看得见的敌人、最近的本国城；决策点「战术」= 姿态 + 集火目标 */
+	FString BattleSection(const FXWWorld& World, FCivilizationHandle Civ, const FModelBattleAsk& Ask, const FString& Who, const FString& GodName, FBuilder& B)
+	{
+		TArray<XWAITree::FDecisionInfo> Decisions;
+		XWAITree::GetDecisions(EAITreeKind::Battle, Decisions);
+		const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
+		if (!Leader || Decisions.Num() == 0) { return FString(); }
+		const XWAITree::FDecisionInfo& D = Decisions[0];
+
+		// 本国在场的人
+		TArray<FString> Own;
+		for (FPersonHandle H : Ask.Members)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P) { continue; }
+			Own.Add(FString::Printf(TEXT("%s（%s，神性 %.0f / 上限 %.0f，%s）"), *P->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(), *TileText(World, P->TileIndex)));
+		}
+		// 看得见的敌人（按领头的眼睛：情报不够的序列、神性不写）
+		const FPersonObservation Obs = XWObserve::ObservePerson(World, Ask.Leader);
+		TArray<const FObservedPerson*> Enemies;
+		for (const FObservedPerson& O : Obs.People) { if (O.bHostile && !O.bDowned) { Enemies.Add(&O); } }
+		TArray<FString> EnemyText;
+		for (const FObservedPerson* O : Enemies)
+		{
+			FString T = O->Name + TEXT("（") + (O->bMonster ? FString(TEXT("怪物")) : TEXT("「") + CivName(World, O->Civilization) + TEXT("」"));
+			if (O->bRankKnown) { T += TEXT("，") + FString(GetSequenceRankName(O->Rank)); }
+			if (O->bDivinityKnown) { T += FString::Printf(TEXT("，神性 %.0f"), O->Divinity); }
+			T += FString::Printf(TEXT("，%s，离领头的 %d 格）"), *TileText(World, O->Tile), World.GetGrid().GetDistance(Leader->TileIndex, O->Tile));
+			EnemyText.Add(T);
+		}
+		// 最近的本国城
+		FString Nearest = TEXT("没有");
+		int32 NearestDist = MAX_int32;
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (!City || City->CenterTile == INDEX_NONE) { continue; }
+			const int32 Dist = World.GetGrid().GetDistance(Leader->TileIndex, City->CenterTile);
+			if (Dist < NearestDist) { NearestDist = Dist; Nearest = FString::Printf(TEXT("%s（离领头的 %d 格）"), *City->Name, Dist); }
+		}
+
+		TArray<FString> Lines;
+		FXWCommand Template;
+		Template.Issuer = Ask.Leader;
+		for (const XWAIRules::FTacticDef& T : XWAIRules::GetTactics())
+		{
+			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Tactic, Template, FString::Printf(TEXT("姿态「%s」：%s"), *T.Name, *T.Note));
+			C.PartId = T.Id;
+			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
+		}
+		for (const FObservedPerson* O : Enemies)
+		{
+			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Focus, Template, TEXT("集火：") + O->Name);
+			C.PartPerson = O->Handle;
+			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
+		}
+		const FString Key = XWRules::ModelAnswerKey(EAITreeKind::Battle, Ask.Leader, D.Name);
+		B.Request.Questions.Add(Who + TEXT("|") + D.Name, Key);
+		B.Request.Battles.Add(Key, Ask);
+		B.Request.WhoAliases.FindOrAdd(Leader->Name).AddUnique(Who);
+		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n战场：本国在场 %d 人：%s。\n看得见的敌人：%s。\n最近的本国城：%s。\n\n%s"),
+			*Who, *Who, *Persona(World, Ask.Leader, GodName), Own.Num(), *FString::Join(Own, TEXT("、")),
+			EnemyText.Num() > 0 ? *FString::Join(EnemyText, TEXT("、")) : TEXT("看不见"), *Nearest, *DecisionBlock(D, Lines));
+	}
+}
+
+void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out)
+{
+	for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
+	{
+		const FBattleZone& Zone = World.BattleZones[Z];
+		FModelBattleAsk Ask;
+		Ask.Zone = Z;
+		TArray<FString> Parts;
+		bool bEnemy = false;
+		float BestCeiling = -1.0f;
+		for (int32 I = 0; I < Zone.Order.Num(); ++I)
+		{
+			if (const FCityHandle CityHandle = Zone.CityAt(I); CityHandle.IsSet())
+			{
+				Parts.Add(TEXT("C") + CityHandle.ToString());
+				continue;
+			}
+			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
+			if (!P) { continue; }
+			Parts.Add(Zone.Order[I].ToString() + (P->IsStanding() ? TEXT("") : TEXT("倒")));
+			if (P->Civilization == Civ && !P->bRogue && !P->IsMonster())
+			{
+				if (!P->IsStanding() || !P->IsOnMap()) { continue; }
+				Ask.Members.Add(Zone.Order[I]);
+				if (P->GetDivinityCeiling() > BestCeiling) { BestCeiling = P->GetDivinityCeiling(); Ask.Leader = Zone.Order[I]; }
+			}
+		}
+		for (FPersonHandle H : Zone.Order)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
+			if (P && Leader && P->IsStanding() && XWDiplomacy::AreHostile(World, *Leader, *P)) { bEnemy = true; break; }
+		}
+		if (Ask.Members.Num() == 0 || !bEnemy) { continue; }
+		Parts.Sort();
+		Ask.Signature = FString::Join(Parts, TEXT(","));
+		Out.Add(MoveTemp(Ask));
+	}
+}
+
+FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
+	const TArray<FModelBattleAsk>& Battles)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -500,6 +620,16 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 		++Count;
 		const FString Who = Count == 1 ? FString::Printf(TEXT("城主·%s"), *City->Name) : FString::Printf(TEXT("城主·%s（%d）"), *City->Name, Count);
 		People += GovernorSection(World, CityHandle, Ask.Decisions, Who, GodName, B);
+	}
+	// 战场（g6a）：领头的称呼「领头·人名」，同名加序号
+	for (const FModelBattleAsk& Ask : Battles)
+	{
+		const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
+		if (!Leader) { continue; }
+		int32& Count = SeenNames.FindOrAdd(TEXT("领头·") + Leader->Name);
+		++Count;
+		const FString Who = Count == 1 ? TEXT("领头·") + Leader->Name : FString::Printf(TEXT("领头·%s（%d）"), *Leader->Name, Count);
+		People += BattleSection(World, Civ, Ask, Who, GodName, B);
 	}
 
 	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
@@ -691,6 +821,9 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 		TArray<FDealItem> Gives, Wants;
 		const FModelCandidate* DirectionTemplate = nullptr;
 		TArray<FName> Directions;
+		bool bBattle = false;
+		FName Tactic;
+		FPersonHandle Focus;
 		for (const FString& Id : Parsed.Choices)
 		{
 			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
@@ -720,6 +853,16 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				DirectionTemplate = C;
 				Directions.AddUnique(C->PartId);
 				break;
+			case FModelCandidate::EPart::Tactic:   // 姿态选 1 个，选多了取第一个（g6a）
+				bBattle = true;
+				if (!Tactic.IsNone()) { OutIssues.Add(FString::Printf(TEXT("姿态选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
+				Tactic = C->PartId;
+				break;
+			case FModelCandidate::EPart::Focus:    // 集火目标 0~1 个
+				bBattle = true;
+				if (Focus.IsSet()) { OutIssues.Add(FString::Printf(TEXT("集火目标选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
+				Focus = C->PartPerson;
+				break;
 			}
 		}
 		if (CraftTemplate)
@@ -732,6 +875,13 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				Craft.Items = Appeasements;
 				Answer.Commands.Add(Craft);
 			}
+		}
+		if (bBattle)
+		{
+			Answer.Tactic = Tactic.IsNone() ? FName(TEXT("Rule")) : Tactic;   // 只选了集火目标：照规则打、先打他
+			Answer.Focus = Focus;
+			Parsed.Tactic = Answer.Tactic;
+			Parsed.Focus = Focus;
 		}
 		if (DirectionTemplate)
 		{

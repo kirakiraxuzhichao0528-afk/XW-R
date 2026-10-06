@@ -65,7 +65,10 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("不问")) { GovernorSet.Add(D.Name); } }
 	TArray<FModelGovernorAsk> Governors;
 	for (FCityHandle C : Cities) { Governors.Add({ C, GovernorSet }); }
-	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors));
+	TArray<FModelBattleAsk> Battles;   // 战场（g6a）：本国有人在里面的全列，不看上次问没问过
+	XWModelPrompt::FindBattles(World, Civ, Battles);
+	if (Battles.Num() > XWLLM::GetConfig().BattlesPerRequest) { Battles.SetNum(XWLLM::GetConfig().BattlesPerRequest); }
+	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles));
 	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("「%s」这回合没有可问的决策点"), *CivName); return; }
 	XW_ASK_LOG(TEXT("问「%s」第 %d 回合：王 + %d 个城主，%d 个决策点、%d 个候选；系统提示 %d 字，用户消息 %d 字"),
 		*CivName, Request->Turn, Cities.Num(), Request->Questions.Num(), Request->Candidates.Num(), Request->System.Len(), Request->User.Len());
