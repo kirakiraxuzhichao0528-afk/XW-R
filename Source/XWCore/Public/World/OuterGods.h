@@ -465,6 +465,15 @@ namespace XWOuterGods
 	/** ⭐ 呓语的总半径 = 核心半径 + 扩的环数 */
 	XWCORE_API int32 GetWhisperRadius(const FOuterGodParams& Params);
 
+	/** 按地图放大后的半径：基础半径 × √k，四舍五入，不小于基础半径（2026-10-07）。选投影点时按它隔开 */
+	XWCORE_API int32 GetScaledWhisperRadius(const FXWWorld& World);
+
+	/**
+	 * 这一局实际用的呓语半径：放大后的半径，但放大到快和别的神的圈重叠为止（用户 2026-10-07 定乙：
+	 * 不超过 (已投影的神之间最近距离 − 1) ÷ 2）；不小于基础半径
+	 */
+	XWCORE_API int32 GetWhisperRadius(const FXWWorld& World);
+
 	/**
 	 * ⭐⭐ 给一位刚到的神**挑一块投影地**（XY-4）。
 	 *

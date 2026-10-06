@@ -869,6 +869,8 @@ public:
 	double RuleObserveSeconds = 0.0;
 	/** 规则补跑时不派出去的人（精英选了「留在城里」，AI g6b）：`RunPeople` 开头从 `FRuleSkip::Reserved` 拷进来，跑完清空；不进存档 */
 	TSet<FPersonHandle> RuleReserved;
+	/** 地图放大倍数的缓存（`XWCivBirth::GetMapScale`；不进存档，读档后从同一张地图重算）；< 0 = 还没算 */
+	mutable float CachedMapScale = -1.0f;
 	int32 RuleTurns = 0;
 	/** 外派的人身上的工作（AI 第 d 步；进存档） */
 	TMap<FPersonHandle, FPersonJob> PersonJobs;

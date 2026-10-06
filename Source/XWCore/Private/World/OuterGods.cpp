@@ -2,6 +2,7 @@
 
 #include "World/OuterGods.h"
 
+#include "World/CivilizationBirth.h"
 #include "World/Chronicle.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -247,7 +248,7 @@ bool ProjectGod(FGodHandle GodHandle, FXWWorld& World)
 		Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 		1 + 3 * World.OuterGodParams.WhisperCoreRadius
 			* (World.OuterGodParams.WhisperCoreRadius + 1),
-		GetWhisperRadius(World.OuterGodParams));
+		GetScaledWhisperRadius(World));
 	return true;
 }
 
@@ -400,6 +401,28 @@ int32 GetWhisperRadius(const FOuterGodParams& Params)
 		+ FMath::Max(0, Params.WhisperExtraRings);
 }
 
+int32 GetScaledWhisperRadius(const FXWWorld& World)
+{
+	const int32 Base = GetWhisperRadius(World.OuterGodParams);
+	return FMath::Max(Base, FMath::RoundToInt(Base * FMath::Sqrt(XWCivBirth::GetMapScale(World))));
+}
+
+int32 GetWhisperRadius(const FXWWorld& World)
+{
+	const int32 Base = GetWhisperRadius(World.OuterGodParams);
+	const int32 Scaled = GetScaledWhisperRadius(World);
+	if (Scaled <= Base) { return Base; }
+	TArray<int32> Tiles;
+	World.GetGods().ForEachGod([&Tiles](FGodHandle, const FGod& G) { if (G.HasProjection() && G.IsAlive()) { Tiles.Add(G.ProjectionTile); } });
+	int32 Closest = MAX_int32;
+	for (int32 I = 0; I < Tiles.Num(); ++I)
+	{
+		for (int32 J = I + 1; J < Tiles.Num(); ++J) { Closest = FMath::Min(Closest, World.GetGrid().GetDistance(Tiles[I], Tiles[J])); }
+	}
+	const int32 Cap = Closest == MAX_int32 ? Scaled : (Closest - 1) / 2;   // 两圈不共用格子：2R + 1 ≤ 距离
+	return FMath::Max(Base, FMath::Min(Scaled, Cap));
+}
+
 bool IsInWhisperRange(const FXWWorld& World, const FGod& God, int32 TileIndex)
 {
 	if (!God.HasProjection() || TileIndex == INDEX_NONE) { return false; }
@@ -407,7 +430,7 @@ bool IsInWhisperRange(const FXWWorld& World, const FGod& God, int32 TileIndex)
 	// ⚠️ **不查通行、不查水陆** —— ⭐ 用户明说呓语范围「包括水」。
 	//    ⭐⭐ 水陆只在**选址**时当排序键用，与范围本身无关。
 	return World.GetGrid().GetDistance(God.ProjectionTile, TileIndex)
-		<= GetWhisperRadius(World.OuterGodParams);
+		<= GetWhisperRadius(World);
 }
 
 int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
@@ -416,7 +439,7 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 	const int32 TileCount = Grid.GetTileCount();
 	if (TileCount <= 0) { return INDEX_NONE; }
 
-	const int32 Radius = GetWhisperRadius(World.OuterGodParams);
+	const int32 Radius = GetScaledWhisperRadius(World);   // 大地图放大后的半径（2026-10-07）：投影点按它隔开
 
 	// ⭐⭐ 不重叠的最小间距。两个圈各占半径 R，圆心距 2R 时**边界相切**，
 	//    ⚠️ 相切就已经共用一圈格子了 —— ⭐ 所以要 2R + 1。
@@ -518,7 +541,7 @@ int32 TickWhisper(FXWWorld& World)
 
 	if (Whisperers.Num() == 0) { return 0; }
 
-	const int32 Radius = GetWhisperRadius(Params);
+	const int32 Radius = GetWhisperRadius(World);
 	const FHexGrid& Grid = World.GetGrid();
 
 	// ⚠️ 先收句柄再改 —— ⭐ 在 ForEachPerson 里改人是自找麻烦。

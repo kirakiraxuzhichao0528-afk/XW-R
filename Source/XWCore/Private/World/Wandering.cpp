@@ -144,7 +144,7 @@ static bool SeekCore(FPersonHandle Handle, const FGod& God, FXWWorld& World)
 	const FHexGrid& Grid = World.GetGrid();
 	const int32 Here = Person->TileIndex;
 	const int32 CoreRadius = FMath::Max(0, World.OuterGodParams.WhisperCoreRadius);
-	const int32 WhisperRadius = XWOuterGods::GetWhisperRadius(World.OuterGodParams);
+	const int32 WhisperRadius = XWOuterGods::GetWhisperRadius(World);
 	const int32 Distance = Grid.GetDistance(Here, God.ProjectionTile);
 
 	// ⭐ 用户原话：「进了核心区就停」

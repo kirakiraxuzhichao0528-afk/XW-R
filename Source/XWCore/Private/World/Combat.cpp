@@ -141,6 +141,19 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params)
 {
 	if (Damage <= 0.0f || Person.IsIncapacitated()) { return false; }
 
+	// 开国者受犹格索托斯注视（用户 2026-10-07 定）：选定城址、还没建国时，神性最多打到 1，不会倒下
+	if (Person.FounderSite != INDEX_NONE && !Person.Civilization.IsSet())
+	{
+		const float Floor = 1.0f;
+		const float Allowed = FMath::Max(0.0f, Person.GetHeldDivinity() - Floor);
+		if (Damage > Allowed)
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 犹格索托斯注视着开国者「%s」：%.1f 伤害只受了 %.1f，他没有倒下"), *Person.Name, Damage, Allowed);
+			Damage = Allowed;
+		}
+		if (Damage <= 0.0f) { return false; }
+	}
+
 	EnsureHealth(Person, Params);
 
 	// ⚠️ 只算**真的掉下去的那部分** —— ⭐ 打过头的溢出不该进伤兵池

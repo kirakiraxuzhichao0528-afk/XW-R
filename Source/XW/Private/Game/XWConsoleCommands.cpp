@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
+#include "Game/XWNewGameConfigIO.h"
 #include "Misc/FileHelper.h"
 #include "World/ModelPrompt.h"
 #include "World/Replay.h"
@@ -131,6 +132,9 @@ TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
 
 /** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
+TAutoConsoleVariable<int32> CVarSimUseLastConfig(TEXT("XW.Sim.UseLastConfig"), 0,
+	TEXT("1 = XW.Sim.Run 的地图照上一次开局的设置（Saved/XW/LastNewGame.json 的 MapGen：种子、尺寸、地形参数都用它，不受 200 的上限），命令里的种子和尺寸不管（2026-10-07）"));
+
 TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
 	TEXT("XW.Sim.Run 不问大模型，照这份回放日志（*.replay.jsonl，XW.Sim.LLMTurns 那局写下的）重跑同一局，跑完和旁边的指令日志逐条比对（AI g7）"));
 
@@ -151,6 +155,16 @@ void RunSimulation(const TArray<FString>& Args)
 	Params.Seed = Seed;
 	Params.HexWidth = Width;
 	Params.HexHeight = Height;
+	if (CVarSimUseLastConfig.GetValueOnGameThread() != 0)   // 照上一次开局的设置（2026-10-07）
+	{
+		FXWNewGameConfig Last;
+		if (XWNewGameConfigIO::Load(Last))
+		{
+			Params = Last.MapGen;
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 地图照上一次开局的设置：种子 %d、%d × %d"), Params.Seed, Params.HexWidth, Params.HexHeight);
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[XW.Sim] 读不到上一次开局的设置（%s），照命令里的参数"), *XWNewGameConfigIO::GetFilePath()); }
+	}
 
 	FMapGenContext Context;
 	{

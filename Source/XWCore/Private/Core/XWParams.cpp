@@ -150,6 +150,7 @@ namespace
 		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);
 		V.Field(TEXT("SiteWeights.InnerRadius"), P.SiteWeights.InnerRadius);
 		V.Field(TEXT("FirstTurnHumanCount"), P.FirstTurnHumanCount);
+		V.Field(TEXT("ScaleReferenceLand"), P.ScaleReferenceLand);
 		V.Field(TEXT("AdamPathway"), P.AdamPathway);
 	}
 

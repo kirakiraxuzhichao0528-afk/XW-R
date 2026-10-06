@@ -172,6 +172,12 @@ struct FCivBirthParams
 	//       当时是靠"单人建城"绕过去的，⚠️ 密度问题本身一直在。
 	int32 FirstTurnHumanCount;
 
+	/**
+	 * 地图放大的基准陆地格数（2026-10-07 用户定乙）：放大倍数 k = 本局陆地（非水）格数 ÷ 这个数，只放大不缩小（k ≥ 1）。
+	 * 亚当投放人数 × k，呓语圈半径 × √k（`XWOuterGods::GetWhisperRadius(World)`）。0 = 不放大
+	 */
+	float ScaleReferenceLand;
+
 	/** ⏳ 亚当那条占位途径 —— ⚠️ 莎布本体之后再设计（用户定） */
 	FName AdamPathway;
 };
@@ -209,6 +215,9 @@ struct FCivBirthResult
 
 namespace XWCivBirth
 {
+	/** 地图放大倍数 k（≥ 1；第一次用时数一遍陆地格、缓存在世界上，读档后重算出同一个数） */
+	XWCORE_API float GetMapScale(const FXWWorld& World);
+
 	// --- ⚠️ 灭 -----------------------------------------------------------
 
 	/**

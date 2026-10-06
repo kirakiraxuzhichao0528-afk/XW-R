@@ -68,6 +68,7 @@ CivBirth,SiteWeights.Ice,-3,城址评分：每格冰扣分
 CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = 城市工作范围 37 格）
 CivBirth,SiteWeights.InnerRadius,1,城址评分的「内环」半径（1 = 7 格）
 CivBirth,FirstTurnHumanCount,50,亚当只在第一回合投放这么多人（用户 2026-09-20 定）
+CivBirth,ScaleReferenceLand,5270,地图放大的基准陆地格数（2026-10-07 用户定）：k = 本局陆地格数 ÷ 这个数，只放大不缩小；亚当投放人数 × k、呓语圈半径 × √k（放大到快和别的神的圈重叠为止）。这个数是默认地图 168 × 108 量出来的陆地格数；0 = 不放大
 CivBirth,AdamPathway,Path.Shub,亚当那条占位途径 —— 莎布本体之后再设计（用户定）
 Combat,TroopBaseDamageRate,0.0211,兵力基础伤害的系数 —— 「只要有兵，我就有伤害」
 Combat,DefenseCoefficient,0.05,防守系数 k（占位）—— 耐力 10 减伤 33%、耐力 35 减伤 64%
