@@ -3284,6 +3284,38 @@ namespace
 		}
 	}
 
+	/** 本文明正在做这种工作的人数；出征、闯神迹按队数（g6b 补） */
+	int32 CivJobCount(const FXWWorld& World, FCivilizationHandle CivHandle, EPersonJobKind Kind)
+	{
+		const bool bTeams = Kind == EPersonJobKind::Trial || Kind == EPersonJobKind::Expedition;
+		TSet<FName> Teams;
+		int32 People = 0;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			if (!P || P->Civilization != CivHandle || J.Value.Kind != Kind) { continue; }
+			if (bTeams) { Teams.Add(J.Value.Id); } else { ++People; }
+		}
+		return bTeams ? Teams.Num() : People;
+	}
+
+	/** 这种工作到没到本文明的「同时……」上限（g6b 补，用户 2026-10-06 定甲：精英也受文明级上限约束；方针调过的照算） */
+	bool CivJobFull(const FXWWorld& World, const FCivilization& Civ, FCivilizationHandle CivHandle, EPersonJobKind Kind)
+	{
+		const TCHAR* Key = nullptr;
+		switch (Kind)
+		{
+		case EPersonJobKind::FoundCity:  Key = TEXT("同时开拓上限"); break;
+		case EPersonJobKind::Explore:    Key = TEXT("同时探查上限"); break;
+		case EPersonJobKind::Preach:     Key = TEXT("同时传教上限"); break;
+		case EPersonJobKind::Trial:      Key = TEXT("同时闯关队数"); break;
+		case EPersonJobKind::Expedition: Key = TEXT("同时出征队数"); break;
+		case EPersonJobKind::Rescue:     Key = TEXT("同时救助上限"); break;
+		default: return false;
+		}
+		return CivJobCount(World, CivHandle, Kind) >= (int32)XWAIRules::GetThreshold(Key, &Civ);
+	}
+
 	/** 这个精英这回合能选的事（`XWRules::ListEliteOptions`）：派人树各叶子找目标的同一套函数，每种最多 K 个；城里人不够留就只剩晋升、留在城里 */
 	void ListEliteOptionsImpl(const FXWWorld& World, FPersonHandle Elite, TArray<FEliteOption>& Out)
 	{
@@ -3315,7 +3347,8 @@ namespace
 
 		if (bCanLeave)
 		{
-			// 救人：倒下的本国人，倒得早的先（同 f2，不看同时救助上限）
+			// 救人：倒下的本国人，倒得早的先（同 f2）；到了文明的上限不列
+			if (!CivJobFull(World, *Civ, CivHandle, EPersonJobKind::Rescue))
 			{
 				const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("救助最远距离"));
 				TArray<FPersonHandle> Downed;
@@ -3337,6 +3370,7 @@ namespace
 			// 出征：已经有队在打的那一群就加入那一队；没有就带队新开一队（队友照规则配，人数按敌群算）
 			{
 				const int32 GroupRadius = (int32)XWAIRules::GetThreshold(TEXT("敌群范围"));
+				const bool bTeamsFull = CivJobFull(World, *Civ, CivHandle, EPersonJobKind::Expedition);   // 到上限只能加入已有的队
 				TSet<FName> Joined;
 				int32 Listed = 0;
 				for (const FExpeditionTarget& T : ExpeditionTargets(World, CivHandle))
@@ -3362,6 +3396,7 @@ namespace
 						++Listed;
 						continue;
 					}
+					if (bTeamsFull) { continue; }
 					bool bExtra = false;
 					const int32 Need = GroupNeed(World, CivHandle, T.Enemy, T.Tile, bExtra);
 					if (QuotaRoom(World, Home, *City) < Need) { continue; }
@@ -3373,7 +3408,7 @@ namespace
 				}
 			}
 			// 建城
-			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()))
+			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::FoundCity))
 			{
 				for (const FSiteChoice& S : CitySites(World, CivHandle, Origin, Ring, Taken, Elite, K))
 				{
@@ -3381,6 +3416,7 @@ namespace
 				}
 			}
 			// 探查：他去合适的（同 d5 的属性判定）
+			if (!CivJobFull(World, *Civ, CivHandle, EPersonJobKind::Explore))
 			{
 				int32 Listed = 0;
 				for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, Origin, Taken, Elite))
@@ -3395,7 +3431,7 @@ namespace
 				}
 			}
 			// 传教：他能传才列
-			if (Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees()) && CanPreachFor(World, Elite, *P, *Civ))
+			if (Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees()) && CanPreachFor(World, Elite, *P, *Civ) && !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::Preach))
 			{
 				for (const FPreachChoice& C : PreachTargets(World, CivHandle, Origin, Ring, Elite, FCityHandle(), K))
 				{
@@ -3405,6 +3441,7 @@ namespace
 				}
 			}
 			// 闯神迹：他带队，队友照规则配
+			if (!CivJobFull(World, *Civ, CivHandle, EPersonJobKind::Trial))
 			{
 				TSet<FName> Teams;
 				for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
@@ -3475,6 +3512,10 @@ namespace
 			return true;
 		}
 		FPersonJob Job = Choice.Job;
+		// 派之前再数一次上限：同一回合同一文明的两个精英可能选了同一种（加入已有的出征队不算新队）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const bool bJoinTeam = Job.Kind == EPersonJobKind::Expedition && ExpeditionTeam(World, Job.Id).Num() > 0;
+		if (!Civ || (!bJoinTeam && CivJobFull(World, *Civ, CivHandle, Job.Kind))) { return false; }
 		Job.Home = Home;
 		Job.SinceTurn = World.GetCurrentTurn();
 		TArray<int32> Ring;
