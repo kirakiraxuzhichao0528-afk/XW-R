@@ -1,4 +1,4 @@
-﻿# 地图上的模型对照（BV-6 起，城市与边界呈现）。Kind = 区域 / 改良 / 状态；区域的 Id 填区域英文 id（HolySite 圣地、Campus 学院、Encampment 英灵场、Preserve 保护区、GovernmentPlaza 政府广场），Building 填楼的 Id：这个区域里有这栋楼时用这一行（空 = 默认行；有楼的行优先，几行都满足取靠后的）。Model 填相对 /Game/XW/KayKit/ 的路径，{Color} / {color} 换成文明色（Blue / blue、Green、Red、Yellow），Decoration/ 下的模型套装饰材质。Scale 空 = 1。模型找不到那一格退回白膜。改完 XW.Data.Reload。2026-10-07 用户说先照推荐做，带「待定」的选型用户没逐项定
+﻿# 地图上的模型对照（BV-6 起，城市与边界呈现）。Kind = 区域 / 改良 / 状态（现在只有「被破坏」：被破坏的改良一律用它）；改良的 Id 填改良 Id（Improvements.csv）；区域的 Id 填区域英文 id（HolySite 圣地、Campus 学院、Encampment 英灵场、Preserve 保护区、GovernmentPlaza 政府广场），Building 填楼的 Id：这个区域里有这栋楼时用这一行（空 = 默认行；有楼的行优先，几行都满足取靠后的）。Model 填相对 /Game/XW/KayKit/ 的路径，{Color} / {color} 换成文明色（Blue / blue、Green、Red、Yellow），Decoration/ 下的模型套装饰材质。Scale 空 = 1。模型找不到那一格退回白膜。改完 XW.Data.Reload。2026-10-07 用户说先照推荐做，带「待定」的选型用户没逐项定
 Kind,Id,Building,Model,Scale,Note
 区域,HolySite,,Buildings/{Color}/building_shrine_{color},1,圣地：小神龛
 区域,HolySite,Shrine,Buildings/{Color}/building_church_{color},1,圣地建了祭坛：教堂
@@ -9,3 +9,13 @@ Kind,Id,Building,Model,Scale,Note
 区域,Preserve,,Decoration/Nature/trees_B_medium,1,保护区：树林（待定）
 区域,Preserve,Grove,Decoration/Nature/trees_A_large,1,保护区建了古林：大树林（待定）
 区域,GovernmentPlaza,,Buildings/{Color}/building_market_{color},1,政府广场：集市（待定，另一个候选是酒馆 tavern）
+改良,Farm,,Buildings/Neutral/building_grain,1,农场：麦田
+改良,Mine,,Buildings/{Color}/building_mine_{color},1,矿山
+改良,Quarry,,Decoration/Props/resource_stone,1,采石场：石料（待定）
+改良,Pasture,,Buildings/{Color}/building_stables_{color},1,牧场：马厩
+改良,Camp,,Buildings/{Color}/building_tent_{color},1,营地：帐篷
+改良,Plantation,,Buildings/{Color}/building_windmill_{color},1,种植园：风车（待定）
+改良,LumberMill,,Buildings/{Color}/building_lumbermill_{color},1,伐木场
+改良,FishingBoats,,Decoration/Props/boat,1,渔船：小船（摆在水面上）
+改良,OilWell,,Buildings/{Color}/building_well_{color},1,油井：水井占位（待定，远古用不到）
+状态,被破坏,,Buildings/Neutral/building_destroyed,1,被破坏的改良（不分种类）

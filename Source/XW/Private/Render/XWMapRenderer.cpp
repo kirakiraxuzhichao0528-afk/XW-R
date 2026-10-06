@@ -15,6 +15,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Render/XWMapModels.h"
+#include "World/ImprovementTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "World/XWWorld.h"
@@ -186,14 +187,14 @@ void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
 		return;
 	}
 
-	// ⚠️ 下标 2（区域）：BV-6 起区域是 `District_*` 层（KayKit 模型），白膜层只兜底找不到模型的，两样一起切
+	// ⚠️ 下标 2（区域与改良）：BV-6 起区域是 `District_*` 层、BV-7 起改良是 `Improvement_*` 层（KayKit 模型），白膜层只兜底找不到模型的区域，一起切
 	if (LayerIndex == 2)
 	{
 		bDistrictMarkersVisible = !bDistrictMarkersVisible;
 		if (DistrictMarkers) { DistrictMarkers->SetVisibility(bDistrictMarkersVisible); }
 		for (auto& Pair : KayKitLayers)
 		{
-			if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("District_")))
+			if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("District_")) || Pair.Key.ToString().StartsWith(TEXT("Improvement_"))))
 			{
 				Pair.Value->SetVisibility(bDistrictMarkersVisible);
 			}
@@ -718,7 +719,8 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	//    新一轮在下面「城市」那段边放边建。
 	for (auto& Pair : KayKitLayers)
 	{
-		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))))
+		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))
+			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_"))))
 		{
 			Pair.Value->ClearInstances();
 		}
@@ -817,35 +819,35 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		}
 	}
 
-	// --- ⭐⭐ 区域 —— KayKit 真模型（BV-6，2026-10-07）---
+	// --- ⭐⭐ 区域、改良 —— KayKit 真模型（BV-6 / BV-7，2026-10-07）---
 	//
-	//   对照表 `Content/XW/Data/MapModels.csv`（`XWMapModels`）：按区域种类挑，区域里有那栋楼就换成那一行
-	//   （圣地建了祭坛 → 教堂）；模型路径里的 {Color} 换成这座城所属文明的颜色。
-	//   ⚠️ 摆法同城市：底部对齐、贴着格子顶面。每格按格子编号转 60° 的倍数，同类不全朝一个方向，每次刷新一样。
-	//   ⚠️ 表里没有、或模型找不到：退回白膜（打一次警告），不会整格消失。
+	//   对照表 `Content/XW/Data/MapModels.csv`（`XWMapModels`）：区域按种类挑，区域里有那栋楼就换成那一行
+	//   （圣地建了祭坛 → 教堂）；改良按改良 Id 挑，被破坏了一律用「状态 / 被破坏」那一行。
+	//   模型路径里的 {Color} 换成这座城（改良 = 这一格归属的城）所属文明的颜色。
+	//   ⚠️ 摆法同城市：底部对齐、贴着格子顶面（水上的贴水面）。每格按格子编号转 60° 的倍数，同类不全朝一个方向，每次刷新一样。
+	//   ⚠️ 表里没有、或模型找不到：区域退回白膜，改良不画（各打一次警告），不会整格消失。
 	{
 		static TSet<FString> Warned;
+		auto WarnOnce = [](const FString& What, const TCHAR* Why)
+		{
+			if (Warned.Contains(What)) { return; }
+			Warned.Add(What);
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] 模型%s：%s（MapModels.csv）"), Why, *What);
+		};
 		UMaterialInterface* DecorMaterial = nullptr;
 		bool bDecorMaterialLoaded = false;
 
-		TArray<FDistrictHandle> Districts;
-		InWorld.GetDistricts().GetAllDistricts(Districts);
-
-		for (FDistrictHandle Handle : Districts)
+		// 照表里的一行摆一个模型；摆不出来返回 false
+		auto PlaceRow = [&](const FXWMapModelRow& Row, int32 TileIndex, FCivilizationHandle Civ, const TCHAR* LayerPrefix, bool bVisible) -> bool
 		{
-			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
-			if (!District || District->TileIndex == INDEX_NONE) { continue; }
+			const FCityColor& Color = ColorOf(Civ);
+			const FString Path = XWMapModels::ResolvePath(Row.Model, Color.Folder, Color.Suffix);
+			UStaticMesh* Mesh = LoadCityMesh(Path);
+			if (!Mesh) { WarnOnce(Path, TEXT("找不到")); return false; }
 
-			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
-			const FCityColor& Color = ColorOf(OwnerCity ? OwnerCity->Civilization : FCivilizationHandle());
-			const FXWMapModelRow* Row = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)),
-				[District](FName Id) { return District->HasBuilding(Id); });
-			const FString Path = Row ? XWMapModels::ResolvePath(Row->Model, Color.Folder, Color.Suffix) : FString();
-			UStaticMesh* Mesh = Row ? LoadCityMesh(Path) : nullptr;
-
-			// 装饰（树林之类）要套装饰材质：地形材质会横移 UV 把它染色（同地图装饰层）
+			// 装饰（树林、小船、石料之类）要套装饰材质：地形材质会横移 UV 把它染色（同地图装饰层）
 			UMaterialInterface* Material = nullptr;
-			if (Mesh && Row->Model.StartsWith(TEXT("Decoration/")))
+			if (Row.Model.StartsWith(TEXT("Decoration/")))
 			{
 				if (!bDecorMaterialLoaded)
 				{
@@ -856,25 +858,49 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				Material = DecorMaterial;
 			}
 
-			UHierarchicalInstancedStaticMeshComponent* Layer = Mesh
-				? GetOrCreateKayKitLayer(FName(*(FString(TEXT("District_")) + Mesh->GetName())), Mesh, Material) : nullptr;
-			if (!Layer)
-			{
-				const FString What = Row ? Path : FString(GetDistrictTypeId(District->Type));
-				if (!Warned.Contains(What))
-				{
-					Warned.Add(What);
-					UE_LOG(LogTemp, Warning, TEXT("[XW.Render] 区域模型%s：%s，这一类退回白膜（MapModels.csv）"), Row ? TEXT("找不到") : TEXT("表里没有"), *What);
-				}
-				Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
-				continue;
-			}
-			Layer->SetVisibility(bDistrictMarkersVisible);
+			UHierarchicalInstancedStaticMeshComponent* Layer =
+				GetOrCreateKayKitLayer(FName(*(FString(LayerPrefix) + Mesh->GetName())), Mesh, Material);
+			if (!Layer) { return false; }
+			Layer->SetVisibility(bVisible);
 
-			FVector Location = GetTileWorldLocation(District->TileIndex, LastMapWidth, LastMapHeight);
-			Location.Z = Ground(District->TileIndex);
-			const float Yaw = 60.0f * (float)((((uint32)District->TileIndex * 2654435761u) >> 16) % 6u);
-			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Location, FVector(Row->Scale)));
+			FVector Location = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			Location.Z = Ground(TileIndex);
+			const float Yaw = 60.0f * (float)((((uint32)TileIndex * 2654435761u) >> 16) % 6u);
+			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Location, FVector(Row.Scale)));
+			return true;
+		};
+
+		// 区域（BV-6）
+		TArray<FDistrictHandle> Districts;
+		InWorld.GetDistricts().GetAllDistricts(Districts);
+		for (FDistrictHandle Handle : Districts)
+		{
+			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
+			if (!District || District->TileIndex == INDEX_NONE) { continue; }
+
+			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
+			const FXWMapModelRow* Row = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)),
+				[District](FName Id) { return District->HasBuilding(Id); });
+			if (!Row) { WarnOnce(GetDistrictTypeId(District->Type), TEXT("表里没有")); }
+			if (!Row || !PlaceRow(*Row, District->TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible))
+			{
+				Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
+			}
+		}
+
+		// 改良（BV-7）：被破坏的用「状态 / 被破坏」那一行
+		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("状态"), FName(TEXT("被破坏")));
+		const FWorldMap& Map = InWorld.GetMap();
+		for (int32 TileIndex = 0; TileIndex < Map.GetTileCount(); ++TileIndex)
+		{
+			const FTile& Tile = Map.GetTile(TileIndex);
+			if (!Tile.Improvement.IsValid()) { continue; }
+			const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement);
+			if (!Def) { continue; }
+			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("改良"), Def->Id);
+			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("表里没有")); continue; }
+			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
+			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}
 	}
 
