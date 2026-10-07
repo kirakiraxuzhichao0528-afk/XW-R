@@ -9,6 +9,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
 #include "World/WorldMap.h"
+#include "World/ProductionQueue.h"
 
 namespace XWCityYields
 {
@@ -164,6 +165,15 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		if (IsSpecialist(Citizen)) { City->WorkAssignments.Remove(Citizen); }
 	}
 
+	// 区域格（建成的）和在建占着的格不能耕（2026-10-07 用户定）：正在耕的收回来，下面重新派
+	TSet<int32> Reserved;
+	XWProduction::GetReservedTiles(Cities, Reserved);
+	auto IsBlocked = [Districts, &Reserved](int32 TileIndex) { return Reserved.Contains(TileIndex) || (Districts && Districts->HasDistrictAt(TileIndex)); };
+	for (auto It = City->WorkAssignments.CreateIterator(); It; ++It)
+	{
+		if (IsBlocked(It->Value)) { It.RemoveCurrent(); }
+	}
+
 	// 资源显示（2026-09-26）：按这座城所属文明看得见的资源评分
 	const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
 	const FCivilizationProgress* Viewer = Civ ? &Civ->Progress : nullptr;
@@ -203,7 +213,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		}
 
 		const FTile& Tile = Map.GetTile(TileIndex);
-		if (!IsTileWorkable(Tile) || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格不能工作
+		if (!IsTileWorkable(Tile) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作
 		{
 			continue;
 		}

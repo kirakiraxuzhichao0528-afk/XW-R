@@ -14,6 +14,7 @@
 #include "World/ProductionItem.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
+#include "World/ProductionQueue.h"
 
 namespace XWWonder
 {
@@ -292,12 +293,9 @@ EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle CityHandle, FName Id
 	for (const FProductionItem& Queued : City->ProductionQueue)
 	{
 		if (Queued.Type == EProductionItemType::Wonder && Queued.BuildingId == Id) { return EWonderResult::AlreadyQueued; }
-		if (Queued.TargetTile == Tile && (Queued.Type == EProductionItemType::Wonder
-			|| Queued.Type == EProductionItemType::District))
-		{
-			return EWonderResult::TileOccupied;   // 这一格已经排给别的东西了
-		}
 	}
+	// 在建占格（2026-10-07）：这一格已经排给别的区域、神迹了——哪座城排的都算
+	if (XWProduction::IsTileReserved(World.GetCities(), Tile)) { return EWonderResult::TileOccupied; }
 	return EWonderResult::Ok;
 }
 

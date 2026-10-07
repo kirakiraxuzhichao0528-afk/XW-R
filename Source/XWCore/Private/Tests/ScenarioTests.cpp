@@ -1414,6 +1414,7 @@ namespace XWScenario
 			const EProductionResult Got = XWProduction::Enqueue(*City, XWProduction::MakeDistrictItem(Type, DT), Run.World.GetCities(), Run.World.GetDistricts(),
 				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("区域排不进队列（结果 %d）"), (int32)Got)); }
+			else { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派（2026-10-07）
 		}
 		else if (Do == TEXT("Trial"))
 		{

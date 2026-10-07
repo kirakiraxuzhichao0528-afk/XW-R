@@ -52,6 +52,7 @@ enum class EImproveResult : uint8
 	WrongTerrain,       // 地形不对
 	AlreadyImproved,    // 这块地已经有改良了
 	OccupiedByDistrict, // ⚠️ 这块地上有区域
+	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
 	Num
 };

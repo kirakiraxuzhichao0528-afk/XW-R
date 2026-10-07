@@ -54,6 +54,7 @@ const TCHAR* GetProductionResultName(EProductionResult Result)
 	case EProductionResult::NotEnoughCurrency: return TEXT("钱不够");
 	case EProductionResult::NotUnlocked:       return TEXT("三棵树还没解锁它");
 	case EProductionResult::NotImplemented:    return TEXT("这类东西还没实现");
+	case EProductionResult::TileReserved:      return TEXT("这一格已经排给别的区域或神迹了");
 	default:                                   return TEXT("未知原因");
 	}
 }
@@ -146,6 +147,45 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 	default:
 		return false;
 	}
+}
+
+void GetReservedTiles(const FCityRegistry& Cities, TSet<int32>& Out)
+{
+	Out.Reset();
+	TArray<FCityHandle> All;
+	Cities.GetAllCities(All);
+	for (FCityHandle Handle : All)
+	{
+		const FCity* City = Cities.Find(Handle);
+		if (!City) { continue; }
+		for (const FProductionItem& Item : City->ProductionQueue)
+		{
+			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile != INDEX_NONE)
+			{
+				Out.Add(Item.TargetTile);
+			}
+		}
+	}
+}
+
+bool IsTileReserved(const FCityRegistry& Cities, int32 TileIndex)
+{
+	if (TileIndex == INDEX_NONE) { return false; }
+	TArray<FCityHandle> All;
+	Cities.GetAllCities(All);
+	for (FCityHandle Handle : All)
+	{
+		const FCity* City = Cities.Find(Handle);
+		if (!City) { continue; }
+		for (const FProductionItem& Item : City->ProductionQueue)
+		{
+			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile == TileIndex)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item,
@@ -241,6 +281,12 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		{
 			return EProductionResult::AlreadyQueued;
 		}
+	}
+
+	// 在建占格（2026-10-07）：别的区域、构筑神迹已经排了这一格（哪座城排的都算）
+	if (Item.Type == EProductionItemType::District && IsTileReserved(Cities, Item.TargetTile))
+	{
+		return EProductionResult::TileReserved;
 	}
 
 	return EProductionResult::Ok;

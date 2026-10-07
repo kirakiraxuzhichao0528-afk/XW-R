@@ -14,6 +14,7 @@
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
 #include "World/Governor.h"
+#include "World/ProductionQueue.h"
 
 const TCHAR* GetImproveResultName(EImproveResult Result)
 {
@@ -28,6 +29,7 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::WrongTerrain:       return TEXT("这种地形上建不了它");
 	case EImproveResult::AlreadyImproved:    return TEXT("这块地已经改良过了");
 	case EImproveResult::OccupiedByDistrict: return TEXT("这块地上有区域");
+	case EImproveResult::TileReserved: return TEXT("这块地排给了在建的区域或神迹");
 	default:                                 return TEXT("未知原因");
 	}
 }
@@ -100,6 +102,12 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	if (World.GetDistricts().HasDistrictAt(TileIndex))
 	{
 		return EImproveResult::OccupiedByDistrict;
+	}
+
+	// 在建占格（2026-10-07）：排给了区域、构筑神迹的地也不能建改良
+	if (XWProduction::IsTileReserved(World.GetCities(), TileIndex))
+	{
+		return EImproveResult::TileReserved;
 	}
 
 	// ⭐ 地形要对得上。

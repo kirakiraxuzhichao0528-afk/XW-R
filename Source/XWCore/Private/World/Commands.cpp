@@ -230,7 +230,7 @@ namespace
 	const TCHAR* const CityPassCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
 	const TCHAR* const AttackCodes[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"), TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
 	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotEnoughAppeasement"), TEXT("NotYourTurn") };
-	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict") };
+	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved") };
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft") };
 	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
 	const TCHAR* const TrialCodes[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared") };
@@ -251,7 +251,7 @@ namespace
 	FCommandResult FromEquip(EEquipResult R) { return FromEnum(R, EquipCodes, XWEquip::GetResultName(R)); }
 	FCommandResult FromSkillSlot(ESkillSlotResult R) { return FromEnum(R, SkillSlotCodes, XWSkillSlots::GetResultName(R)); }
 
-	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented") };
+	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
 	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
@@ -662,9 +662,25 @@ namespace
 		// --- 城 ---
 		case ECommandVerb::EnqueueDistrict:
 		case ECommandVerb::EnqueueBuilding:
-			return FromProduction(XWProduction::Enqueue(C.City, MakeProductionItem(World, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
-				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees()));
-		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::Enqueue(World, C.City, C.Id, C.Tile));
+		{
+			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
+				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees());
+			// 在建占格（2026-10-07 用户定丙）：区域一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
+			if (R == EProductionResult::Ok && C.Verb == ECommandVerb::EnqueueDistrict && World.GetGrid().IsValidIndex(C.Tile)
+				&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())
+			{
+				World.GetMapMutable().SetImprovement(C.Tile, FImprovementId());
+			}
+			// 产出从排的那一刻就停：耕着这一格的人当场收回、改派（用户定甲）
+			if (R == EProductionResult::Ok && C.Verb == ECommandVerb::EnqueueDistrict) { World.ReassignCitizensNow(C.City); }
+			return FromProduction(R);
+		}
+		case ECommandVerb::EnqueueWonder:
+		{
+			const EWonderResult R = XWWonder::Enqueue(World, C.City, C.Id, C.Tile);
+			if (R == EWonderResult::Ok) { World.ReassignCitizensNow(C.City); }   // 在建占格：耕着这一格的人当场收回、改派（2026-10-07）
+			return FromWonder(R);
+		}
 		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::EnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:
 			return FromProduction(XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,

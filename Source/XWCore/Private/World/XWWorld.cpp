@@ -1645,6 +1645,12 @@ bool FXWWorld::IsCityByWater(FCityHandle CityHandle) const
 	return false;
 }
 
+void FXWWorld::ReassignCitizensNow(FCityHandle City)
+{
+	XWCityYields::AutoAssignCitizens(City, Cities, Entities, GetMap(), GetGrid(), CityParams,
+		FYieldTable::GetPlaceholder(), GrowthParams, &Districts);
+}
+
 FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 {
 	// ⚠️ 非 const：相邻加成走缓存，读一次可能要重算并写回。

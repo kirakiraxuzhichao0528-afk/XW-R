@@ -519,6 +519,12 @@ public:
 	FYields ComputeCityYields(FCityHandle City) const;
 
 	/**
+	 * 当场重新派工（在建占格，2026-10-07 用户定甲）：收回耕着区域格、在建占着的格的人，再给闲着的人派工。
+	 * 排区域、排构筑神迹成功后调，让那一格的产出从排的那一刻就停（不等回合结算）
+	 */
+	void ReassignCitizensNow(FCityHandle City);
+
+	/**
 	 * ⭐ 这座城**领土上的改良设施**一共给多少住房（2026-09-11 补）。
 	 *
 	 * ⚠️ 农场 / 牧场 / 营地 / 种植园 / 渔船各 0.5（文明6 真值），
