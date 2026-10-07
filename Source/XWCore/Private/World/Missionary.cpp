@@ -497,7 +497,8 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 
 	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
 	const FCivilizationHandle NewOwner = CivOfGod(World, God);
-	const bool bTaken = NewOwner.IsSet() && XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
+	const bool bTaken = NewOwner.IsSet() && !World.IsOneCityCivilization(NewOwner)   // 犹格文明不收城：非凡者照常迁走、城留原主（玩家介入 A-1）
+		&& XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」迁徙：%d 位非凡者去了别的城、%d 位出城成了无文明的人、%d 位找不到地方；城%s"),
 		*Name, Moved, Left, Lost, bTaken ? TEXT("易主") : TEXT("没能易主"));
 	return EUnrestOrderResult::Ok;

@@ -124,6 +124,7 @@ enum class EDealResult : uint8
 	HasBlueprint,     // 对方已经有这张图纸
 	NoRoom,           // 收方首都库放不下
 	NoOffer,          // 没有这份提议（或已过期）
+	OneCityOnly,      // 收方是只能有一座城的文明（犹格文明），不能收城（玩家介入 A-1）
 
 	Num
 };
@@ -141,6 +142,7 @@ enum class EOpinionSource : uint8
 	BrokeDeal,       // 对我违约（w4）
 	DemandedFromUs,  // 向我索要（w4）
 	RejectedDemand,  // 拒绝我的索要（w4）
+	LiberatedOurCity, // 解放了我的城（玩家介入 A-1）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团
@@ -200,6 +202,8 @@ struct FDiplomacyParams
 	float OpinionWarOnOthersSurprise = -9.0f;
 	float OpinionWarOnOthersHoly = -3.0f;
 	float OpinionCityTaken = -15.0f;
+	/** 关系值记账：把我建的城解放还给我（玩家介入 A-1） */
+	float OpinionCityLiberated = 20.0f;
 	float OpinionPeaceMade = 10.0f;
 	/** 记账部分在和平 / 戒备时每回合留下几成（交战时不回落） */
 	float OpinionRetain = 0.97f;
@@ -305,6 +309,9 @@ namespace XWDiplomacy
 
 	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
 	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);
+
+	/** 解放（玩家介入 A-1）：原主对解放者记一笔「解放了我的城」 */
+	XWCORE_API void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
 	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);

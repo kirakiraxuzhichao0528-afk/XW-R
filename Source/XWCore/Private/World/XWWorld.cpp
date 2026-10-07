@@ -1391,6 +1391,13 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 	}
 }
 
+bool FXWWorld::IsOneCityCivilization(FCivilizationHandle Civ) const
+{
+	const FCivilization* Data = Entities.FindCivilization(Civ);
+	const FGod* God = Data ? Gods.Find(Data->PrimaryGod) : nullptr;
+	return God && God->bIsPlayerGod;
+}
+
 bool FXWWorld::IsCityCenter(int32 TileIndex) const
 {
 	const FCity* City = Cities.Find(Cities.GetTileOwner(TileIndex));
@@ -1951,6 +1958,13 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		TArray<FCityHandle> Existing;
 		Cities.GetCitiesOf(Civ, Existing);
 
+		// 犹格文明只能有一座城（玩家介入 A-1）
+		if (Existing.Num() > 0 && IsOneCityCivilization(Civ))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 犹格文明只能有一座城，不能再建"));
+			return FCityHandle();
+		}
+
 		if (Existing.Num() > 0)
 		{
 			const FCivilization* CivData = Entities.FindCivilization(Civ);
@@ -2328,6 +2342,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
 	XWMissionary::TickUnrest(*this);   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
+	XWCityDefense::TickPendingDisposal(*this);   // 犹格文明这回合攻下、还没处置的城：能解放就解放，否则摧毁（玩家介入 A-1）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：

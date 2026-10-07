@@ -228,6 +228,7 @@ FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civili
 	FCity City;
 	City.Name = CityName;
 	City.Civilization = Civilization;
+	City.FoundingCivilization = Civilization;
 	City.CenterTile = TileIndex;
 
 	// 住房：城市中心自带，临淡水与临海各有加成。

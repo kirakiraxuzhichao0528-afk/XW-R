@@ -101,6 +101,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::BuyTile:             return TEXT("买地");
 	case ECommandVerb::CityAttack:          return TEXT("城出手");
 	case ECommandVerb::Raze:                return TEXT("摧毁城");
+	case ECommandVerb::Liberate:            return TEXT("解放");
 	case ECommandVerb::Purge:               return TEXT("杀光");
 	case ECommandVerb::Migrate:             return TEXT("迁徙");
 	case ECommandVerb::OpenTradeRoute:      return TEXT("开商路");
@@ -256,6 +257,7 @@ namespace
 	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
+	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NotOneCityCivilization"), TEXT("NoOriginalOwner") };
 	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
 	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded") };
 	const TCHAR* const CraftCodes[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic") };
@@ -265,6 +267,7 @@ namespace
 	FCommandResult FromRepair(ERepairResult R) { return FromEnum(R, RepairCodes, GetRepairResultName(R)); }
 	FCommandResult FromProject(EProjectResult R) { return FromEnum(R, ProjectCodes, XWProject::GetResultName(R)); }
 	FCommandResult FromRaze(XWCityDefense::ERazeResult R) { return FromEnum(R, RazeCodes, XWCityDefense::GetRazeResultName(R)); }
+	FCommandResult FromLiberate(XWCityDefense::ELiberateResult R) { return FromEnum(R, LiberateCodes, XWCityDefense::GetLiberateResultName(R)); }
 	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
@@ -446,6 +449,7 @@ namespace
 		TArray<FCityHandle> Mine;
 		World.GetCities().GetCitiesOf(P.Civilization, Mine);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
+		if (Mine.Num() > 0 && World.IsOneCityCivilization(P.Civilization)) { return Fail(TEXT("OneCityOnly"), TEXT("犹格文明只能有一座城")); }
 		if (Mine.Num() > 0 && (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())))
 		{
 			return Fail(TEXT("NotUnlocked"), TEXT("本文明已经有城，要先解开「律令」才能再建"));
@@ -560,6 +564,7 @@ namespace
 			return FromAttack(XWCombat::CanAct(World, Shooter, MakeCityActOrder(C)));
 		}
 		case ECommandVerb::Raze:         return FromRaze(XWCityDefense::CanRaze(World, C.City));
+		case ECommandVerb::Liberate:     return FromLiberate(XWCityDefense::CanLiberate(World, C.City));
 		case ECommandVerb::Purge:
 		case ECommandVerb::Migrate:
 		{
@@ -695,6 +700,7 @@ namespace
 		case ECommandVerb::BuyTile:        return FromBuyTile(XWBorders::PurchaseTile(World, C.City, C.Tile));
 		case ECommandVerb::CityAttack:     return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), MakeCityActOrder(C)));
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
+		case ECommandVerb::Liberate:       return FromLiberate(XWCityDefense::Liberate(World, C.City));
 		case ECommandVerb::Purge:          return FromUnrest(XWMissionary::Purge(World, C.City));
 		case ECommandVerb::Migrate:        return FromUnrest(XWMissionary::Migrate(World, C.City));
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, C.bFlag, World));

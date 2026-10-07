@@ -78,6 +78,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::BrokeDeal:     return TEXT("对我违约");
 	case EOpinionSource::DemandedFromUs: return TEXT("向我索要");
 	case EOpinionSource::RejectedDemand: return TEXT("拒绝我的索要");
+	case EOpinionSource::LiberatedOurCity: return TEXT("解放了我的城");
 	case EOpinionSource::AtWar:         return TEXT("正在交战");
 	case EOpinionSource::Delegation:    return TEXT("代表团");
 	case EOpinionSource::TradeRoutes:   return TEXT("商路");
@@ -118,6 +119,7 @@ const TCHAR* GetDealResultName(EDealResult Result)
 	case EDealResult::HasBlueprint:    return TEXT("HasBlueprint");
 	case EDealResult::NoRoom:          return TEXT("NoRoom");
 	case EDealResult::NoOffer:         return TEXT("NoOffer");
+	case EDealResult::OneCityOnly:     return TEXT("OneCityOnly");
 	default:                           return TEXT("?");
 	}
 }
@@ -735,6 +737,11 @@ void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizati
 	AddMemory(World, Loser, Conqueror, EOpinionSource::TookOurCities, World.DiplomacyParams.OpinionCityTaken);
 }
 
+void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver)
+{
+	AddMemory(World, Receiver, Liberator, EOpinionSource::LiberatedOurCity, World.DiplomacyParams.OpinionCityLiberated);
+}
+
 
 // --- 边界（w5）-----------------------------------------------------------------
 
@@ -851,6 +858,7 @@ namespace
 				break;
 			case EDealItemKind::City:
 			{
+				if (World.IsOneCityCivilization(Receiver)) { return EDealResult::OneCityOnly; }   // 犹格文明不收城（玩家介入 A-1）
 				const FCity* City = World.GetCities().Find(D.City);
 				if (!City || City->Civilization != Giver || City->bIsCapital || SeenCities.Contains(D.City)) { return EDealResult::BadItem; }
 				for (FPersonHandle P : D.Stay) { if (!City->Citizens.Contains(P)) { return EDealResult::BadItem; } }

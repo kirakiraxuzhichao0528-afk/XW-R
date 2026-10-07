@@ -165,7 +165,7 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 	return Standable > 0;
 }
 
-bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest)
+bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
@@ -178,6 +178,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	if (bConquest)
 	{
 		City->CapturedTurn = World.GetCurrentTurn();
+		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
 		XWDiplomacy::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
 	}
 
@@ -204,7 +205,16 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 
 	const FCivilization* To = World.GetEntities().FindCivilization(NewOwner);
 	const FCivilization* From = World.GetEntities().FindCivilization(OldOwner);
+	if (bLiberation)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被解放，还给「%s」（从「%s」手里）"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+		return true;
+	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被「%s」占领（原属「%s」）"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+	if (bConquest && World.IsOneCityCivilization(NewOwner))
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」只能有一座城：「%s」这回合内要摧毁或解放，回合结算时没处置的照规则处置"), To ? *To->Name : TEXT("?"), *CityName);
+	}
 
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::CityCaptured;
@@ -245,6 +255,58 @@ ERazeResult CanRaze(const FXWWorld& World, FCityHandle CityHandle)
 	if (City->bIsCapital) { return ERazeResult::Capital; }
 	if (City->CapturedTurn != World.GetCurrentTurn()) { return ERazeResult::NotJustCaptured; }
 	return ERazeResult::Ok;
+}
+
+const TCHAR* GetLiberateResultName(ELiberateResult Result)
+{
+	switch (Result)
+	{
+	case ELiberateResult::Ok:                     return TEXT("可以");
+	case ELiberateResult::NoCity:                 return TEXT("没有这座城");
+	case ELiberateResult::NotJustCaptured:        return TEXT("只有打下的那一回合能解放");
+	case ELiberateResult::NotOneCityCivilization: return TEXT("只有犹格文明能解放城");
+	case ELiberateResult::NoOriginalOwner:        return TEXT("建城的文明不在了，或就是这次被打的那一方");
+	default:                                      return TEXT("未知原因");
+	}
+}
+
+ELiberateResult CanLiberate(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return ELiberateResult::NoCity; }
+	if (City->CapturedTurn != World.GetCurrentTurn()) { return ELiberateResult::NotJustCaptured; }
+	if (!World.IsOneCityCivilization(City->Civilization)) { return ELiberateResult::NotOneCityCivilization; }
+	const FCivilizationHandle Original = City->FoundingCivilization;
+	if (!Original.IsSet() || !World.GetEntities().FindCivilization(Original) || Original == City->CapturedFrom || Original == City->Civilization)
+	{
+		return ELiberateResult::NoOriginalOwner;
+	}
+	return ELiberateResult::Ok;
+}
+
+ELiberateResult Liberate(FXWWorld& World, FCityHandle CityHandle)
+{
+	if (const ELiberateResult Check = CanLiberate(World, CityHandle); Check != ELiberateResult::Ok) { return Check; }
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FCivilizationHandle Liberator = City->Civilization;
+	const FCivilizationHandle Original = City->FoundingCivilization;
+	if (!Capture(World, CityHandle, Original, /*bConquest*/ false, /*bLiberation*/ true)) { return ELiberateResult::NoCity; }
+	if (FCity* After = World.GetCities().Find(CityHandle)) { After->CapturedTurn = INDEX_NONE; }
+	XWDiplomacy::OnCityLiberated(World, Liberator, Original);
+	return ELiberateResult::Ok;
+}
+
+void TickPendingDisposal(FXWWorld& World)
+{
+	TArray<FCityHandle> All;
+	World.GetCities().GetAllCities(All);
+	for (FCityHandle H : All)   // 注册表序：确定
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City || City->bIsCapital || City->CapturedTurn != World.GetCurrentTurn() || !World.IsOneCityCivilization(City->Civilization)) { continue; }
+		if (CanLiberate(World, H) == ELiberateResult::Ok) { Liberate(World, H); }
+		else { Raze(World, H); }
+	}
 }
 
 ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)

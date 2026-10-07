@@ -365,6 +365,7 @@ namespace
 		V.Field(TEXT("OpinionWarOnOthersSurprise"), P.OpinionWarOnOthersSurprise);
 		V.Field(TEXT("OpinionWarOnOthersHoly"), P.OpinionWarOnOthersHoly);
 		V.Field(TEXT("OpinionCityTaken"), P.OpinionCityTaken);
+		V.Field(TEXT("OpinionCityLiberated"), P.OpinionCityLiberated);
 		V.Field(TEXT("OpinionPeaceMade"), P.OpinionPeaceMade);
 		V.Field(TEXT("OpinionRetain"), P.OpinionRetain);
 		V.Field(TEXT("OpinionAtWar"), P.OpinionAtWar);

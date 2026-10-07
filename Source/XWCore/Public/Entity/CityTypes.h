@@ -251,6 +251,12 @@ struct FCity
 	/** 城是哪一回合被占下的（d3-d：只有占下的那一回合能选摧毁） */
 	int32 CapturedTurn = INDEX_NONE;
 
+	/** 建这座城的文明（玩家介入 A-1：解放 = 还给它） */
+	FCivilizationHandle FoundingCivilization;
+
+	/** 最近一次被打下时是从谁手里打下的（解放不能还给被打的那一方） */
+	FCivilizationHandle CapturedFrom;
+
 	/** 信仰动荡（ER-6-11e d）：主流变成了哪位神；空 = 没在动荡 */
 	FGodHandle UnrestGod;
 
@@ -288,6 +294,8 @@ struct FCity
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
 		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
 		Ar << City.UnrestTurn;
+		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70
+		Ar << City.CapturedFrom;
 		return Ar;
 	}
 };

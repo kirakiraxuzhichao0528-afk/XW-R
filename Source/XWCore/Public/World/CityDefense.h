@@ -53,7 +53,7 @@ namespace XWCityDefense
 	 * 占城（d3-d）：城归新文明（= 吞并，走 `XWLoyalty::Defect`：城和城里的人一起换文明，忠诚度降到一半），
 	 * 记占下的回合（`bConquest = false` 时不记 → 不能摧毁；信仰动荡易主走这条，ER-6-11e d）；吞的是原文明首都 → 原文明取剩下最早建的城当首都；新文明本来没首都才让它当。编年史记「城易主」。
 	 */
-	XWCORE_API bool Capture(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner, bool bConquest = true);
+	XWCORE_API bool Capture(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner, bool bConquest = true, bool bLiberation = false);
 
 	/** 打倒一个人之后：他是某座城的最后一个候选、打他的人属于某个和城敌对的文明 → 当场占城（失控者不占） */
 	XWCORE_API bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Victim);
@@ -69,4 +69,20 @@ namespace XWCityDefense
 
 	/** 摧毁的检查（不改世界；`Raze` 先调它，AI 第 b3 步抽出来） */
 	XWCORE_API ERazeResult CanRaze(const FXWWorld& World, FCityHandle City);
+
+	enum class ELiberateResult : uint8 { Ok = 0, NoCity, NotJustCaptured, NotOneCityCivilization, NoOriginalOwner, Num };
+	XWCORE_API const TCHAR* GetLiberateResultName(ELiberateResult Result);
+
+	/**
+	 * 解放（玩家介入 A-1，2026-10-08 用户定）：犹格文明（只能有一座城）这回合打下的城，还给建城的文明。
+	 * 条件：建城的文明还在、不是这次被打的那一方、也不是犹格文明自己。原主对犹格文明记一笔「解放了我的城」
+	 */
+	XWCORE_API ELiberateResult CanLiberate(const FXWWorld& World, FCityHandle City);
+	XWCORE_API ELiberateResult Liberate(FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 回合结算：只能有一座城的文明这回合打下、还没处置的城（玩家介入 A-1）——能解放就解放，否则摧毁。
+	 * 「待处置」= 城属于只能有一座城的文明、这回合被打下、不是它的首都
+	 */
+	XWCORE_API void TickPendingDisposal(FXWWorld& World);
 }

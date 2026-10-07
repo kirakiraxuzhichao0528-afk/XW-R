@@ -81,6 +81,7 @@ enum class ECommandVerb : uint8
 	BuyTile,         // 买地：Tile
 	CityAttack,      // 城出手：Tile · Tiles
 	Raze,            // 摧毁刚占下的城
+	Liberate,        // 解放刚占下的城：还给建城的文明（只有犹格文明能用，玩家介入 A-1）
 	Purge,           // 信仰动荡：杀光
 	Migrate,         // 信仰动荡：迁徙
 	OpenTradeRoute,  // 开商路：TargetCity · bFlag（要不要渗透）

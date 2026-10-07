@@ -1324,6 +1324,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
+		if (World.IsOneCityCivilization(CivHandle)) { return; }   // 犹格文明只能有一座城（玩家介入 A-1）
 		int32 Settlers = 0;
 		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
 		{
@@ -3410,7 +3411,8 @@ namespace
 				}
 			}
 			// 建城
-			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::FoundCity))
+			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !World.IsOneCityCivilization(CivHandle)
+				&& !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::FoundCity))
 			{
 				for (const FSiteChoice& S : CitySites(World, CivHandle, Origin, Ring, Taken, Elite, K))
 				{

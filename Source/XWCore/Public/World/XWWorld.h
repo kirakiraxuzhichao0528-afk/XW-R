@@ -1114,6 +1114,12 @@ public:
 	/** 这一格是不是某座城的市中心（ER-6-11d d3-0：市中心不能停、不能路过） */
 	bool IsCityCenter(int32 TileIndex) const;
 
+	/**
+	 * 只能有一座城的文明（玩家介入 A-1，2026-10-08 用户定）：主神是犹格（`FGod::bIsPlayerGod`）的那个文明。
+	 * 不论玩家在不在都认：不能建第二座城；打下的城只能摧毁或解放；交易里不能收城；别国城迁徙到它时城留原主
+	 */
+	bool IsOneCityCivilization(FCivilizationHandle Civ) const;
+
 	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
 	ECityPassResult EnterCity(FPersonHandle Person);
 
@@ -1244,7 +1250,8 @@ public:
 	// ⭐ 2026-10-06（AI g5d）：`FCivilization::Directions` / `DirectionTurn`（王的方针）—— 66 → 67。
 	// ⭐ 同日（编年史重构 C1）：`EChronicleKind` 重排（删 6 类、加 8 类），`FChronicleEntry` 加 `Id` / `Tile` —— 67 → 68。
 	// ⭐ 同日（编年史重构 C3）：`FXWWorld::ModelMemory`（个人记忆）、`FChronicleEntry::CivName` —— 68 → 69。
-	static constexpr int32 SaveStateVersion = 69;
+	// ⭐ 2026-10-08（玩家介入 A-1）：`FCity::FoundingCivilization` / `CapturedFrom`（解放要知道原主），`FOpinionMemory` 8 类 → 9 类（解放了我的城）—— 69 → 70。
+	static constexpr int32 SaveStateVersion = 70;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
