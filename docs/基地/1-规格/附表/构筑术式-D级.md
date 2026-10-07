@@ -78,5 +78,5 @@
 | --- | --- |
 | 清单与数值 | 已定（2026-09-26） |
 | 数据 | `Content/XW/Data/NeutralSkills.csv` 的 D 级 39 行（Id 用率土编号，破垣取 `Skill.200187`；兵种可写多个「阵战 \| 突袭」）。本附表是定稿记录，改数值直接改数据文件 |
-| 代码 | 读表与校验已有（`World/NeutralSkillPool.h`）；研究获取在 H-103（ER-6-11a 进行中）；效果指令在 `Content/XW/Data/SkillEffects.json`（d2-b）；执行接进出手在 ER-6-11d d2-c / d2-d |
+| 代码 | 读表与校验（`World/NeutralSkillPool.h`）；研究获取：学院项目「术式研究」抽图纸（`World/SkillResearch.h`）；效果指令在 `Content/XW/Data/SkillEffects.json`，已接进出手 |
 | 用到它的 | 凡人槽 1（成为初阶前只能装 D 级）；远古中立怪物（见 `附表/中立怪物.md`） |
