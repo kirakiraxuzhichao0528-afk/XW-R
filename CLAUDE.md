@@ -26,7 +26,8 @@
 | 还有什么没做 | `基地/2-挂起总表.md` |
 | 接下来做什么、什么顺序 | `基地/3-计划/` |
 | 文明6 / 率土原值 | `基地/4-参照/` |
-| 每一轮干了什么 | `基地/5-日志/`（按日一份） |
+| 每一轮干了什么 | `基地/5-日志/`（按日一份，10-07 起）；09-23 ~ 10-06 在 `归档/基地日志/` |
+| 怎么跑测试、长跑，现在的长跑基线 | `基地/测试与长跑脚本.md` |
 | 踩过什么坑 | `docs/踩坑日志.md` |
 | 世界观 | `docs/虚无之前-世界观设定文档.md`（可以改；与后来的决定冲突时以后来的为准） |
 
@@ -57,8 +58,8 @@
 
 | 场景 | 怎么做 |
 | --- | --- |
-| 解决一条 | 在 `基地/2-挂起总表.md` 里划掉，同时更新对应规格 |
-| 新挂一条 | **机械取 max+1**：`grep -o "H-[0-9]\+" docs/基地/2-挂起总表.md \| sed 's/H-//' \| sort -n \| tail -1` |
+| 解决一条 | 在 `基地/2-挂起总表.md` 里**直接删掉这一行**（2026-10-07 起不留划掉的行），同时更新对应规格，日志里写明解决的是哪一号 |
+| 新挂一条 | **机械取 max+1**：`grep -o "H-[0-9]\+" docs/基地/2-挂起总表.md \| sed 's/H-//' \| sort -n \| tail -1`；删掉的行不收回编号，所以新挂一条时同时改表头「现状」里的「编号用到」 |
 
 不要肉眼挑号。B 类表末尾是 H-15 而最大号在 D 类——这个陷阱是结构造成的，已经踩过两次。
 
@@ -135,7 +136,7 @@
 ## 七、测试基线
 
 **22 项全部通过**（`XW.Core.*` 11 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。其中 `XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景（规格 12「场景测试」），战斗类改动优先加场景验证，不用命令行探路
-名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。
+名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。测试、两局长跑、大模型无头跑的脚本全文与现在的长跑基线在 `docs/基地/测试与长跑脚本.md`。
 
 ```bash
 UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="Automation Test Queue Empty" -unattended -nopause -nosplash -NullRHI -abslog=<路径>
