@@ -62,6 +62,7 @@
 #include "Entity/AppearanceTypes.h"
 #include "World/ReasonPool.h"
 #include "World/Experience.h"
+#include "Story/StoryEngine.h"
 
 class FMapGenContext;
 
@@ -991,6 +992,9 @@ public:
 	/** 经历账本的数值（玩家介入 A-3e） */
 	FExperienceParams ExperienceParams;
 
+	/** 碎片剧情的状态（玩家介入 A-3f1）：剧情的随机流、待结算的触发、发生过的记录、各文明认识谁。进存档 */
+	FStoryState StoryState;
+
 	/** 观察层的范围参数（AI 第 b 步） */
 	FAIParams AIParams;
 
@@ -1268,7 +1272,8 @@ public:
 	// ⭐ 同日（编年史重构 C3）：`FXWWorld::ModelMemory`（个人记忆）、`FChronicleEntry::CivName` —— 68 → 69。
 	// ⭐ 2026-10-08（玩家介入 A-1）：`FCity::FoundingCivilization` / `CapturedFrom`（解放要知道原主），`FOpinionMemory` 8 类 → 9 类（解放了我的城）—— 69 → 70。
 	// ⭐ 同日（玩家介入 A-3e）：`FPerson::Experiences`（经历账本）—— 70 → 71。
-	static constexpr int32 SaveStateVersion = 71;
+	// ⭐ 同日（玩家介入 A-3f1）：`FXWWorld::StoryState`（碎片剧情）、`FPerson::bEverLeftCity` —— 71 → 72。
+	static constexpr int32 SaveStateVersion = 72;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

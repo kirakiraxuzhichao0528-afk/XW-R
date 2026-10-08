@@ -28,17 +28,13 @@ enum class EStoryKind : uint8
 
 XWCORE_API const TCHAR* GetStoryKindName(EStoryKind Kind);
 
-/** 只出一次的粒度 */
+/** 布告弹几次（剧情都是唯一的，一局只发生一次，不用这个；只有布告写 `Once`） */
 enum class EStoryOnce : uint8
 {
 	/** 不限 */
 	None = 0,
 	/** 一局一次 */
 	PerGame,
-	/** 每人一次（主角色） */
-	PerPerson,
-	/** 每文明一次（主角色的文明） */
-	PerCivilization,
 	Num
 };
 
@@ -53,10 +49,26 @@ enum class EStoryRoleSource : uint8
 	TriggerOther,
 	/** 从世界里挑：满足条件的人里抽一个 */
 	Pick,
+	/** 接前面某段剧情里演某个角色的人：`剧情.<Id>.<角色>`（序列剧情，A-3f1） */
+	Story,
 	Num
 };
 
 XWCORE_API const TCHAR* GetStoryRoleSourceName(EStoryRoleSource Source);
+
+/** 接过来的人不在了（死了、成了怪物）怎么办：按这段剧情的性质写在角色位上 */
+enum class EStoryIfGone : uint8
+{
+	/** 这段就不发生（默认，个人剧情） */
+	Skip = 0,
+	/** 从他当时所在的文明里另挑一个能演的（文明级剧情） */
+	SameCiv,
+	/** 从全世界另挑一个能演的 */
+	Anyone,
+	Num
+};
+
+XWCORE_API const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone);
 
 /** 条件树的节点 */
 enum class EStoryLogic : uint8
@@ -141,6 +153,10 @@ struct FStoryRole
 {
 	FString Name;
 	EStoryRoleSource Source = EStoryRoleSource::Pick;
+	/** Source = Story：接哪段剧情的哪个角色 */
+	FString SourceStory;
+	FString SourceRole;
+	EStoryIfGone IfGone = EStoryIfGone::Skip;
 	FStoryCondition Condition;
 };
 
@@ -191,9 +207,12 @@ struct FStoryDef
 	/** 角色位，按表里的先后；第一个是主角色 */
 	TArray<FStoryRole> Roles;
 	FStoryCondition Condition;
+	/** 前置（`After`）：「A」= A 发生过，「A.2」= A 第一次抉择选了第 2 项；已并进 `Condition`，这里留原文给人看 */
+	TArray<FString> After;
+	/** 布告弹几次（剧情一局只发生一次，不看它） */
 	EStoryOnce Once = EStoryOnce::None;
-	/** 冷却回合（0 = 不冷却） */
-	int32 Cooldown = 0;
+	/** 一句话摘要（记录、日志页签、报纸用；可空 = 用第一页的文字）；可以写 `{谁.字段}` */
+	FString Summary;
 	/** 属于新手指引：指引关掉时不出现 */
 	bool bTutorial = false;
 	/** 布告的轻重：弹窗 / 一行 / 只进日志（只有布告用） */

@@ -85,9 +85,9 @@ public:
 
 	/**
 	 * 播一段剧情：布告走 `ShowNotice`；开场页、对话排进剧情队列（一次一段，压暗、挡操作）；顾问排进顾问队列（左侧小卡，不挡操作）。
-	 * 不看触发点和条件（那是调用方的事）。Binding 里没绑的角色，文字里显示「？」
+	 * 不看触发点和条件（那是调用方的事）。剧情都是唯一的：这局播过的不再播（bPreview = 开发命令预览，不受限、也不记）。Binding 里没绑的角色，文字里显示「？」
 	 */
-	void PlayStory(const FString& StoryId, const FStoryBinding& Binding = FStoryBinding());
+	void PlayStory(const FString& StoryId, const FStoryBinding& Binding = FStoryBinding(), bool bPreview = false);
 
 	bool IsStoryOpen() const { return bStoryOpen; }
 
@@ -134,6 +134,8 @@ private:
 		int32 Page = 0;
 		/** 这一页显示出来的选项是表里的第几个 */
 		TArray<int32> Visible;
+		/** 开发命令预览：不看、不记「播过」 */
+		bool bPreview = false;
 	};
 
 	/** 把队头那段的当前页挂上去（bAdvisor = 顾问队列） */

@@ -98,6 +98,7 @@ void Note(FXWWorld& World, FWorldEvent&& Event)
 		else if (City) { Event.Tile = City->CenterTile; }
 	}
 	XWExperience::OnEvent(World, Event);   // 经历账本（玩家介入 A-3e）：按 Experiences.csv 给相关的人记
+	XWStoryEngine::OnEvent(World, Event);   // 碎片剧情的触发点（A-3f1）
 	World.RecentEvents.Add(MoveTemp(Event));
 }
 

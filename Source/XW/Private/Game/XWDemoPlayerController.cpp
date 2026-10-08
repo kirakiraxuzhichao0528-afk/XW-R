@@ -900,7 +900,7 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 // 剧情（玩家介入 A-3c）
 // ============================================================================
 
-void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding)
+void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding, bool bPreview)
 {
 	const FStoryDef* Story = XWStory::FindStory(StoryId);
 	if (!Story)
@@ -914,12 +914,13 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 		ShowNotice(StoryId);
 		return;
 	}
-	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && Story->Once == EStoryOnce::PerGame && Mode->HasSeenStory(StoryId))
+	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && !bPreview && Mode->HasSeenStory(StoryId))
 	{
-		return;   // 一局一次，这局播过了（A-3d）
+		return;   // 剧情都是唯一的，这局播过了（A-3d / A-3f1）
 	}
 	FStorySession Session;
 	Session.Id = StoryId;
+	Session.bPreview = bPreview;
 	Session.Binding = Binding;
 	if (Session.Binding.MainRole.IsEmpty() && Story->Roles.Num() > 0) { Session.Binding.MainRole = Story->Roles[0].Name; }
 	const bool bAdvisor = Story->Kind == EStoryKind::Advisor;
@@ -950,7 +951,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 		return;
 	}
 
-	if (Session.Page == 0 && Story->Once == EStoryOnce::PerGame && Mode) { Mode->MarkStorySeen(Story->Id); }   // 一局一次：开始播就算播过（A-3d）
+	if (Session.Page == 0 && !Session.bPreview && Mode) { Mode->MarkStorySeen(Story->Id); }   // 剧情都是唯一的：开始播就算播过（A-3d）
 
 	const FStoryPage& Page = Story->Pages[Session.Page];
 	XWStory::GetVisibleOptions(*World, Page, Session.Binding, Session.Visible);

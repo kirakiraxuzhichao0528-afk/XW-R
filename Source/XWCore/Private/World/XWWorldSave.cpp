@@ -174,6 +174,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("Chronicle"));
 	Ar << Chronicle;
 
+	// --- 碎片剧情（玩家介入 A-3f1）------------------------------------------------------
+	Mark(TEXT("StoryState"));
+	Ar << StoryState;
+
 	// --- 随机数流 ------------------------------------------------------------------
 	// ⚠️ FRandomStream 的内部种子没有 setter；用「当前种子」重新初始化，之后产出的序列一致
 	int32 StreamSeed = SimulationStream.GetCurrentSeed();

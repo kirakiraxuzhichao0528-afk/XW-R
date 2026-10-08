@@ -14,6 +14,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "World/Chronicle.h"
 #include "World/Experience.h"
+#include "Story/StoryEngine.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetStoryKindName(EStoryKind Kind)
@@ -34,8 +35,6 @@ const TCHAR* GetStoryOnceName(EStoryOnce Once)
 	{
 	case EStoryOnce::None:            return TEXT("不限");
 	case EStoryOnce::PerGame:         return TEXT("一局一次");
-	case EStoryOnce::PerPerson:       return TEXT("每人一次");
-	case EStoryOnce::PerCivilization: return TEXT("每文明一次");
 	default:                          return TEXT("?");
 	}
 }
@@ -47,7 +46,19 @@ const TCHAR* GetStoryRoleSourceName(EStoryRoleSource Source)
 	case EStoryRoleSource::Trigger:      return TEXT("触发");
 	case EStoryRoleSource::TriggerOther: return TEXT("触发.对方");
 	case EStoryRoleSource::Pick:         return TEXT("挑");
+	case EStoryRoleSource::Story:        return TEXT("剧情");
 	default:                             return TEXT("?");
+	}
+}
+
+const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone)
+{
+	switch (IfGone)
+	{
+	case EStoryIfGone::Skip:    return TEXT("不发生");
+	case EStoryIfGone::SameCiv: return TEXT("同文明换人");
+	case EStoryIfGone::Anyone:  return TEXT("任意换人");
+	default:                    return TEXT("?");
 	}
 }
 
@@ -99,6 +110,27 @@ namespace
 		/** 带参数的字段：参数写得对不对（加载时查）；空 = 不查 */
 		TFunction<bool(const FString&, FString&)> CheckParam;
 	};
+
+	/** 剧情参数：`<Id>`（发生过没有）· `<Id>.选项` / `<Id>.选项N`（第 N 次抉择选了第几项）· `<Id>.距今`。OutChoice：第几次抉择（1 起），0 = 不问选项 */
+	void SplitStoryParam(const FString& Param, FString& OutId, FString& OutSuffix, int32& OutChoice)
+	{
+		OutId = Param;
+		OutSuffix.Reset();
+		OutChoice = 0;
+		FString Head, Tail;
+		if (!Param.Split(TEXT("."), &Head, &Tail, ESearchCase::CaseSensitive, ESearchDir::FromEnd)) { return; }
+		if (Tail == TEXT("距今")) { OutId = Head; OutSuffix = Tail; return; }
+		if (Tail.StartsWith(TEXT("选项")))
+		{
+			const FString Number = Tail.RightChop(2);
+			if (Number.IsEmpty() || (Number.IsNumeric() && FCString::Atoi(*Number) >= 1))
+			{
+				OutId = Head;
+				OutSuffix = TEXT("选项");
+				OutChoice = Number.IsEmpty() ? 1 : FCString::Atoi(*Number);
+			}
+		}
+	}
 
 	/** 经历参数：`<种类名>` 或 `<种类名>.段数 / 首次 / 距今` */
 	bool SplitExperienceParam(const FString& Param, const FExperienceDef*& OutDef, FString& OutSuffix)
@@ -179,6 +211,24 @@ namespace
 				return false;
 			};
 			List.Add(MoveTemp(F));
+		}
+		{
+			FField F; F.Name = TEXT("剧情"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("剧情.<Id> = 发生过没有（只写字段即可）；.选项 = 第一次抉择选了第几项，.选项2 / .选项3 = 第二、三次；.距今 = 发生到现在几回合（没发生过时后两个取不到，算不满足）");
+			F.Get = [](const FXWWorld& W, const FPerson*, const FString& Param, FValue& V)
+			{
+				FString Id, Suffix;
+				int32 Choice = 0;
+				SplitStoryParam(Param, Id, Suffix, Choice);
+				const FStoryRecord* Record = XWStoryEngine::FindRecord(W, Id);
+				if (Suffix.IsEmpty()) { V.Number = Record ? 1.0 : 0.0; return true; }
+				if (!Record) { return false; }
+				if (Suffix == TEXT("距今")) { V.Number = W.GetCurrentTurn() - Record->Turn; return true; }
+				if (!Record->Choices.IsValidIndex(Choice - 1)) { return false; }
+				V.Number = Record->Choices[Choice - 1];
+				return true;
+			};
+			List.Add(MoveTemp(F));   // 写的 Id 在不在，读完整张表以后查（CheckStoryReferences）
 		}
 		{
 			FField F; F.Name = TEXT("回合"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("现在第几回合");
@@ -560,11 +610,28 @@ namespace
 			FStoryRole& Role = Out.Roles[R];
 			const FString From = GetString(RoleObjects[R], TEXT("From"));
 			bool bFrom = false;
-			for (int32 S = 0; S < (int32)EStoryRoleSource::Num; ++S) { if (From == GetStoryRoleSourceName((EStoryRoleSource)S)) { Role.Source = (EStoryRoleSource)S; bFrom = true; } }
-			if (!bFrom) { Ctx.Error(FString::Printf(TEXT("角色「%s」的 From「%s」不认识（触发 / 触发.对方 / 挑）"), *Role.Name, *From)); }
+			for (int32 S = 0; S < (int32)EStoryRoleSource::Story; ++S) { if (From == GetStoryRoleSourceName((EStoryRoleSource)S)) { Role.Source = (EStoryRoleSource)S; bFrom = true; } }
+			if (!bFrom && From.StartsWith(TEXT("剧情.")))   // 剧情.<Id>.<角色>：接前面那段里演那个角色的人
+			{
+				FString Rest = From.RightChop(3);
+				if (Rest.Split(TEXT("."), &Role.SourceStory, &Role.SourceRole, ESearchCase::CaseSensitive, ESearchDir::FromEnd) && !Role.SourceStory.IsEmpty() && !Role.SourceRole.IsEmpty())
+				{
+					Role.Source = EStoryRoleSource::Story;
+					bFrom = true;
+				}
+			}
+			if (!bFrom) { Ctx.Error(FString::Printf(TEXT("角色「%s」的 From「%s」不认识（触发 / 触发.对方 / 挑 / 剧情.<Id>.<角色>）"), *Role.Name, *From)); }
+			const FString IfGone = GetString(RoleObjects[R], TEXT("IfGone"));
+			if (!IfGone.IsEmpty())
+			{
+				bool bIfGone = false;
+				for (int32 G = 0; G < (int32)EStoryIfGone::Num; ++G) { if (IfGone == GetStoryIfGoneName((EStoryIfGone)G)) { Role.IfGone = (EStoryIfGone)G; bIfGone = true; } }
+				if (!bIfGone) { Ctx.Error(FString::Printf(TEXT("角色「%s」的 IfGone「%s」不认识（不发生 / 同文明换人 / 任意换人）"), *Role.Name, *IfGone)); }
+				if (Role.Source != EStoryRoleSource::Story) { Ctx.Error(FString::Printf(TEXT("角色「%s」：只有接人的角色（From = 剧情.<Id>.<角色>）写 IfGone"), *Role.Name)); }
+			}
 			if (Trigger && Role.Source == EStoryRoleSource::Trigger && !Trigger->bSubject) { Ctx.Error(FString::Printf(TEXT("角色「%s」写了「触发」，但触发点「%s」没有当事人"), *Role.Name, *Trigger->Name)); }
 			if (Trigger && Role.Source == EStoryRoleSource::TriggerOther && !Trigger->bOther) { Ctx.Error(FString::Printf(TEXT("角色「%s」写了「触发.对方」，但触发点「%s」没有对方"), *Role.Name, *Trigger->Name)); }
-			if (Role.Source != EStoryRoleSource::Pick && Out.Roles.FilterByPredicate([&Role](const FStoryRole& X) { return X.Source == Role.Source; }).Num() > 1)
+			if ((Role.Source == EStoryRoleSource::Trigger || Role.Source == EStoryRoleSource::TriggerOther) && Out.Roles.FilterByPredicate([&Role](const FStoryRole& X) { return X.Source == Role.Source; }).Num() > 1)
 			{
 				Ctx.Error(FString::Printf(TEXT("「%s」只能有一个角色"), GetStoryRoleSourceName(Role.Source)));
 			}
@@ -574,12 +641,42 @@ namespace
 
 		// 只出一次 / 冷却 / 指引 / 布告轻重
 		const FString Once = GetString(Obj, TEXT("Once"));
-		bool bOnce = Once.IsEmpty();
-		for (int32 O = 1; O < (int32)EStoryOnce::Num; ++O) { if (Once == GetStoryOnceName((EStoryOnce)O)) { Out.Once = (EStoryOnce)O; bOnce = true; } }
-		if (!bOnce) { Ctx.Error(FString::Printf(TEXT("Once「%s」不认识（一局一次 / 每人一次 / 每文明一次，不写 = 不限）"), *Once)); }
-		if ((Out.Once == EStoryOnce::PerPerson || Out.Once == EStoryOnce::PerCivilization) && Out.Roles.Num() == 0) { Ctx.Error(FString::Printf(TEXT("「%s」要有角色"), *Once)); }
-		Obj->TryGetNumberField(TEXT("Cooldown"), Out.Cooldown);
-		if (Out.Cooldown < 0) { Ctx.Error(TEXT("Cooldown 不能是负数")); }
+		if (Out.Kind == EStoryKind::Notice)
+		{
+			if (Once == GetStoryOnceName(EStoryOnce::PerGame)) { Out.Once = EStoryOnce::PerGame; }
+			else if (!Once.IsEmpty()) { Ctx.Error(FString::Printf(TEXT("布告的 Once「%s」不认识（一局一次，不写 = 不限）"), *Once)); }
+		}
+		else if (!Once.IsEmpty()) { Ctx.Error(TEXT("剧情都是唯一的（一局只发生一次），不写 Once；只有布告写")); }
+		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("剧情没有冷却了（都是唯一的）；后续隔多久用前置的「距今」写")); }
+		Out.Summary = GetString(Obj, TEXT("Summary"));
+		CheckPlaceholders(Out.Summary, Ctx);
+		// 前置（After）：并进整段的条件
+		const TArray<TSharedPtr<FJsonValue>>* AfterList = nullptr;
+		if (Obj->TryGetArrayField(TEXT("After"), AfterList))
+		{
+			if (Out.Condition.Logic != EStoryLogic::All)
+			{
+				FStoryCondition Wrapped;
+				Wrapped.Children.Add(MoveTemp(Out.Condition));
+				Out.Condition = MoveTemp(Wrapped);
+			}
+			for (const TSharedPtr<FJsonValue>& V : *AfterList)
+			{
+				FString Text;
+				if (!V->TryGetString(Text) || Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("After 里每一项要是一行字：「A」或「A.2」")); continue; }
+				Text = Text.TrimStartAndEnd();
+				Out.After.Add(Text);
+				FString Head, Tail;
+				if (Text.Split(TEXT("."), &Head, &Tail, ESearchCase::CaseSensitive, ESearchDir::FromEnd) && Tail.IsNumeric())
+				{
+					ParseLeaf(FString::Printf(TEXT("世界.剧情.%s.选项 == %s"), *Head, *Tail), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
+				}
+				else
+				{
+					ParseLeaf(FString::Printf(TEXT("世界.剧情.%s"), *Text), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
+				}
+			}
+		}
 		Obj->TryGetBoolField(TEXT("Tutorial"), Out.bTutorial);
 		Out.Level = GetString(Obj, TEXT("Level"));
 		if (Out.Kind == EStoryKind::Notice)
@@ -832,6 +929,48 @@ namespace
 	FXWDataTableRegistrar GStoryTable(TEXT("Story"), [](TArray<FString>& OutErrors) { Reload(OutErrors); });
 }
 
+namespace
+{
+	void CollectStoryRefs(const FStoryCondition& Node, TArray<FString>& Out)
+	{
+		if (Node.Logic == EStoryLogic::Leaf)
+		{
+			for (const FStoryOperand* Op : { &Node.Left, &Node.Right })
+			{
+				if (Op->bField && Op->Field == TEXT("剧情")) { FString Id, Suffix; int32 Choice = 0; SplitStoryParam(Op->Param, Id, Suffix, Choice); Out.Add(Id); }
+			}
+			return;
+		}
+		for (const FStoryCondition& Child : Node.Children) { CollectStoryRefs(Child, Out); }
+	}
+
+	/** 剧情之间的引用（条件里的「世界.剧情.<Id>」、角色的「剧情.<Id>.<角色>」）：Id、角色要存在，不能接自己 */
+	void CheckStoryReferences(const TArray<FStoryDef>& Stories, TArray<FString>& OutErrors)
+	{
+		auto Find = [&Stories](const FString& Id) { return Stories.FindByPredicate([&Id](const FStoryDef& S) { return S.Id == Id; }); };
+		for (const FStoryDef& S : Stories)
+		{
+			const FString Where = FString::Printf(TEXT("%s · %s"), *S.File, *S.Id);
+			TArray<FString> Refs;
+			CollectStoryRefs(S.Condition, Refs);
+			for (const FStoryRole& R : S.Roles) { CollectStoryRefs(R.Condition, Refs); }
+			for (const FStoryPage& P : S.Pages) { for (const FStoryOption& O : P.Options) { CollectStoryRefs(O.Condition, Refs); } }
+			for (const FString& Id : Refs)
+			{
+				if (!Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s：条件里的剧情「%s」不存在"), *Where, *Id)); }
+			}
+			for (const FStoryRole& R : S.Roles)
+			{
+				if (R.Source != EStoryRoleSource::Story) { continue; }
+				const FStoryDef* From = Find(R.SourceStory);
+				if (R.SourceStory == S.Id) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」不能接自己这段剧情的人"), *Where, *R.Name)); }
+				else if (!From) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」接的剧情「%s」不存在"), *Where, *R.Name, *R.SourceStory)); }
+				else if (!From->FindRole(R.SourceRole)) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」接的「%s」里没有角色「%s」"), *Where, *R.Name, *R.SourceStory, *R.SourceRole)); }
+			}
+		}
+	}
+}
+
 FString GetStoryDir()
 {
 	return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW") / TEXT("Text") / TEXT("Story"));
@@ -900,6 +1039,8 @@ bool Reload(TArray<FString>& OutErrors)
 			Stories.Add(MoveTemp(Def));
 		}
 	}
+
+	CheckStoryReferences(Stories, OutErrors);
 
 	if (OutErrors.Num() > ErrorsBefore && Table().bLoaded)
 	{
@@ -1003,7 +1144,10 @@ namespace
 
 void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPerson, TArray<FString>& OutLines)
 {
-	OutLines.Add(FString::Printf(TEXT("「%s」（%s，触发「%s」，%s）"), *Story.Id, GetStoryKindName(Story.Kind), *Story.Trigger, GetStoryOnceName(Story.Once)));
+	const FStoryRecord* Happened = XWStoryEngine::FindRecord(World, Story.Id);
+	OutLines.Add(FString::Printf(TEXT("「%s」（%s，触发「%s」%s%s）"), *Story.Id, GetStoryKindName(Story.Kind), *Story.Trigger,
+		Story.After.Num() > 0 ? *FString::Printf(TEXT("，前置 %s"), *FString::Join(Story.After, TEXT("、"))) : TEXT(""),
+		Happened ? *FString::Printf(TEXT("，第 %d 回合已经发生过"), Happened->Turn) : TEXT("")));
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);
 	FStoryBinding Binding;
@@ -1044,6 +1188,16 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 		for (int32 R = 1; R < Story.Roles.Num(); ++R)
 		{
 			const FStoryRole& Role = Story.Roles[R];
+			if (Role.Source == EStoryRoleSource::Story)
+			{
+				const FStoryRecord* Record = XWStoryEngine::FindRecord(World, Role.SourceStory);
+				const FStoryRoleRecord* From = Record ? Record->FindRole(Role.SourceRole) : nullptr;
+				const FPerson* P = From ? World.GetEntities().FindPerson(From->Person) : nullptr;
+				OutLines.Add(FString::Printf(TEXT("  角色「%s」（接「%s」的「%s」，接不上时%s）：%s"), *Role.Name, *Role.SourceStory, *Role.SourceRole, GetStoryIfGoneName(Role.IfGone),
+					!Record ? TEXT("那段还没发生") : P ? *FString::Printf(TEXT("是「%s」"), *P->Name) : *FString::Printf(TEXT("「%s」已经不在了"), *From->Name)));
+				if (P && !Binding.Roles.FindKey(From->Person)) { Binding.Roles.Add(Role.Name, From->Person); }
+				continue;
+			}
 			if (Role.Source != EStoryRoleSource::Pick) { OutLines.Add(FString::Printf(TEXT("  角色「%s」（%s）：要等触发给"), *Role.Name, GetStoryRoleSourceName(Role.Source))); continue; }
 			int32 Count = 0;
 			FPersonHandle First;

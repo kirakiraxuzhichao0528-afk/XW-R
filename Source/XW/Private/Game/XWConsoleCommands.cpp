@@ -11,6 +11,7 @@
 #include "Core/XWData.h"
 #include "Story/StoryTable.h"
 #include "World/Experience.h"
+#include "Story/StoryEngine.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
 #include "World/EquipmentTypes.h"
@@ -605,6 +606,9 @@ void RunSimulation(const TArray<FString>& Args)
 				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
 			}
 			{
+				TArray<FString> Records;   // 碎片剧情的记录（A-3f1）
+				XWStoryEngine::DescribeRecords(World, 30, Records);
+				for (const FString& Line : Records) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
 				TArray<FString> Lines;   // 经历账本的分布（A-3e），再把段最多的那个人的账本整本打出来
 				XWExperience::DescribeWorld(World, Lines);
 				FPersonHandle Richest;

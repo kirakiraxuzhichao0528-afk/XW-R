@@ -151,6 +151,7 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 
 	// 结算用的随机流与地图种子挂钩，保证整局可复现
 	SimulationStream.Initialize(Context.GetParams().Seed ^ 0x5EED5EED);
+	XWStoryEngine::Reset(*this, Context.GetParams().Seed);   // 碎片剧情：清空，随机流按地图种子定（A-3f1）
 	ReasonPool.Initialize(InitialTotalReason);
 
 	// 每个起始点建一个文明，并在附近放几个人
@@ -262,6 +263,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
 
 	SimulationStream.Initialize(Context.GetParams().Seed ^ 0x5EED5EED);
+	XWStoryEngine::Reset(*this, Context.GetParams().Seed);   // 碎片剧情：清空，随机流按地图种子定（A-3f1）
 	ReasonPool.Initialize(InitialTotalReason);
 
 	// ⭐⭐ 造神谱 —— ⚠️ **不绑任何文明**（开局本来就没有文明）。
@@ -1456,6 +1458,11 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 
 	Cities.RemoveCitizen(CityHandle, PersonHandle);
 	PlacePersonAt(PersonHandle, Tile);   // CanLeaveCity 已问过 CanStandAt
+	if (FPerson* Left = Entities.FindPerson(PersonHandle); Left && !Left->bEverLeftCity)
+	{
+		Left->bEverLeftCity = true;
+		XWStoryEngine::Note(*this, TEXT("第一次出城"), PersonHandle);   // 碎片剧情（A-3f1）
+	}
 	return ECityPassResult::Ok;
 }
 
@@ -1554,6 +1561,7 @@ void FXWWorld::RunHeldRules(const FRuleSkip& Skip)
 	if (!bRuleAIPending) { return; }
 	bRuleAIPending = false;
 	XWRules::RunTurn(*this, Skip);
+	XWStoryEngine::Resolve(*this, /*bTurnStart*/ true);   // 碎片剧情：补跑完规则那一刻结算（A-3f1）
 }
 
 void FXWWorld::AdvanceTurn()
@@ -2310,6 +2318,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWEvents::Note(*this, MoveTemp(Pop));
 		}
 
+		if (!bImmigrant && Newborn.IsSet()) { XWStoryEngine::Note(*this, TEXT("有人诞生"), Newborn); }   // 碎片剧情（A-3f1）
+
 		if (bImmigrant && Newborn.IsSet())
 		{
 			const FPerson* Joined = Entities.FindPerson(Newborn);
@@ -2542,7 +2552,11 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。
 	// 开着大模型时先停在这里，等大模型下完令由表现层调 `RunHeldRules` 补跑（g2）
 	if (bHoldRuleAI) { bRuleAIPending = true; }
-	else { XWRules::RunTurn(*this); }
+	else
+	{
+		XWRules::RunTurn(*this);
+		XWStoryEngine::Resolve(*this, /*bTurnStart*/ true);   // 碎片剧情：规则兜底跑完那一刻结算（A-3f1）
+	}
 }
 
 // ---------------------------------------------------------------------------

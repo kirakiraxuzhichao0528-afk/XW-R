@@ -329,6 +329,9 @@ struct FPerson
 	/** 到过回春泉（站上或挨着过一次）：之后在任何文明的城的领土里每回合回神性（ER-4-5c） */
 	bool bLandmarkRecovery = false;
 
+	/** 出过城（「第一次出城」剧情触发点用，玩家介入 A-3f1）。开局直接站在地图上的人不算出过 */
+	bool bEverLeftCity = false;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -789,6 +792,7 @@ struct FPerson
 		Ar << Person.SkillWeaponOff;     // ER-6-11g c5c —— 54 → 55
 		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
 		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
+		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
 		return Ar;
 	}
 };

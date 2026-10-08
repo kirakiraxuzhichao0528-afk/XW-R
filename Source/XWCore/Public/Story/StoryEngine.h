@@ -1,0 +1,133 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Math/RandomStream.h"
+
+class FXWWorld;
+struct FWorldEvent;
+struct FStoryDef;
+
+/**
+ * 碎片剧情引擎（玩家介入 A-3f1，2026-10-08 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 17 章）。
+ *
+ * 世界在各处报触发点（`Note`），先记进「待结算」；每回合规则兜底跑完那一刻（`Resolve`）按发生的先后结算：
+ * 这个触发点上还没发生过的剧情一段段试——选角（触发来的直接绑，「挑」的用剧情自己的随机流抽一个，「剧情.<Id>.<角色>」从记录里接人），
+ * 角色和整段的条件都满足就发生。剧情都是唯一的：每段一局只发生一次，全世界算。
+ * 现在一律由 AI 选：每次抉择选第一个能看到的选项（后果到 A-3g 才执行）。发生了就记一条，全留，进存档
+ */
+
+/** 一段剧情里一个角色是谁（当场快照） */
+struct FStoryRoleRecord
+{
+	FString Role;
+	FPersonHandle Person;
+	FString Name;
+	/** 发生时他所在的文明（「同文明换人」用） */
+	FCivilizationHandle Civ;
+
+	friend FArchive& operator<<(FArchive& Ar, FStoryRoleRecord& R)
+	{
+		Ar << R.Role << R.Person << R.Name << R.Civ;
+		return Ar;
+	}
+};
+
+/** 发生过的一段剧情 */
+struct FStoryRecord
+{
+	FString Id;
+	int32 Turn = 0;
+	/** 主角色的文明（没有主角色或他没有文明时为空） */
+	FCivilizationHandle Civ;
+	TArray<FStoryRoleRecord> Roles;
+	/** 每次抉择选的是那一页的第几个选项（从 1 数，按表里的先后） */
+	TArray<int32> Choices;
+	/** 摘要：`Summary`（没写用第一页的文字），发生时填好人名 */
+	FString Summary;
+	/** 是玩家选的（A-3f2 起） */
+	bool bByPlayer = false;
+
+	const FStoryRoleRecord* FindRole(const FString& Role) const { return Roles.FindByPredicate([&Role](const FStoryRoleRecord& R) { return R.Role == Role; }); }
+
+	friend FArchive& operator<<(FArchive& Ar, FStoryRecord& R)
+	{
+		Ar << R.Id << R.Turn << R.Civ << R.Roles << R.Choices << R.Summary << R.bByPlayer;
+		return Ar;
+	}
+};
+
+/** 报了还没结算的触发 */
+struct FStoryPendingTrigger
+{
+	FString Trigger;
+	FPersonHandle Subject;
+	FPersonHandle Other;
+	/** 有关的城（城挨打、城易主；A-3g 给条件用） */
+	FCityHandle City;
+	int32 Turn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FStoryPendingTrigger& P)
+	{
+		Ar << P.Trigger << P.Subject << P.Other << P.City << P.Turn;
+		return Ar;
+	}
+};
+
+/** 一个文明认识了哪些文明（「认识新文明」比较用） */
+struct FStoryAcquaintance
+{
+	FCivilizationHandle Civ;
+	TArray<FCivilizationHandle> Known;
+
+	friend FArchive& operator<<(FArchive& Ar, FStoryAcquaintance& A)
+	{
+		Ar << A.Civ << A.Known;
+		return Ar;
+	}
+};
+
+/** 世界里剧情的状态（进存档） */
+struct FStoryState
+{
+	/** 剧情自己的随机流（「挑」抽人）：从地图种子来，不动世界的随机流 */
+	FRandomStream Stream;
+	TArray<FStoryRecord> Records;
+	TArray<FStoryPendingTrigger> Pending;
+	/** 按文明句柄序 */
+	TArray<FStoryAcquaintance> Acquaintances;
+
+	/** Id → 记录下标（不进存档，读档后重建） */
+	TMap<FString, int32> RecordIndex;
+
+	void RebuildIndex();
+	const FStoryRecord* Find(const FString& Id) const { const int32* I = RecordIndex.Find(Id); return I ? &Records[*I] : nullptr; }
+
+	friend XWCORE_API FArchive& operator<<(FArchive& Ar, FStoryState& State);
+};
+
+namespace XWStoryEngine
+{
+	/** 新开一局：清空，随机流按地图种子定 */
+	XWCORE_API void Reset(FXWWorld& World, int32 Seed);
+
+	/** 报一次世界触发点（只记下，等 `Resolve`） */
+	XWCORE_API void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), FCityHandle City = FCityHandle());
+
+	/** 世界事件来了：倒下 / 打倒敌人、被救起、晋升、通关神迹、城挨打（每城每回合一次）、编年史.<种类>、城易主（`XWEvents::Note` 调） */
+	XWCORE_API void OnEvent(FXWWorld& World, const FWorldEvent& Event);
+
+	/**
+	 * 结算：先看各文明有没有新认识的文明（报「认识新文明」），bTurnStart 时先试「回合开始」上的剧情，再按先后结算攒下的触发。
+	 * 每回合规则兜底跑完那一刻调；开发命令手动报触发后也调（不带回合开始）
+	 */
+	XWCORE_API void Resolve(FXWWorld& World, bool bTurnStart);
+
+	/** 发生过的这段（没发生过 nullptr） */
+	XWCORE_API const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id);
+
+	/** 最近几条记录写成人话（`XW.Story.Log`） */
+	XWCORE_API void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLines);
+}

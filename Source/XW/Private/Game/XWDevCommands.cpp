@@ -19,6 +19,7 @@
 #include "Progress/ProgressTree.h"
 #include "World/Commands.h"
 #include "Story/StoryTable.h"
+#include "Story/StoryEngine.h"
 #include "World/Experience.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
@@ -1940,8 +1941,9 @@ namespace
 			TArray<FString> Roles;
 			for (const FStoryRole& R : S.Roles) { Roles.Add(FString::Printf(TEXT("%s（%s）"), *R.Name, GetStoryRoleSourceName(R.Source))); }
 			XW_DEV_LOG(TEXT("  %s｜%s｜触发「%s」｜角色 %s｜%s%s%s｜%d 页｜%s"), *S.Id, GetStoryKindName(S.Kind), *S.Trigger,
-				Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无"), GetStoryOnceName(S.Once),
-				S.Cooldown > 0 ? *FString::Printf(TEXT("、冷却 %d"), S.Cooldown) : TEXT(""), S.bTutorial ? TEXT("、新手指引") : TEXT(""), S.Pages.Num(), *S.File);
+				Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无"),
+				S.Kind == EStoryKind::Notice ? GetStoryOnceName(S.Once) : TEXT("唯一"),
+				S.After.Num() > 0 ? *FString::Printf(TEXT("、前置 %s"), *FString::Join(S.After, TEXT(" "))) : TEXT(""), S.bTutorial ? TEXT("、新手指引") : TEXT(""), S.Pages.Num(), *S.File);
 		}
 		if (Args.Num() > 0 && Args[0] == TEXT("全"))
 		{
@@ -1992,7 +1994,7 @@ namespace
 			if (!Person.IsSet()) { return; }
 			Binding.Roles.Add(Story->Roles[R].Name, Person);
 		}
-		PC->PlayStory(Story->Id, Binding);
+		PC->PlayStory(Story->Id, Binding, /*bPreview*/ true);
 		XW_DEV_LOG(TEXT("播「%s」（%s，%d 页，绑了 %d / %d 个角色）"), *Story->Id, GetStoryKindName(Story->Kind), Story->Pages.Num(), Binding.Roles.Num(), Story->Roles.Num());
 	}
 
@@ -2029,6 +2031,34 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Dev.Load <槽名>")); return; }
 		XW_DEV_LOG(TEXT("读「%s」：%s"), *Args[0], Mode->LoadGameFrom(XWSaveFile::GetSlotPath(Args[0])) ? TEXT("成了") : TEXT("失败"));
+	}
+
+	void StoryLog(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		TArray<FString> Lines;
+		XWStoryEngine::DescribeRecords(*Mode->GetSimWorldForDev(), Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 20, Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
+	void StoryFire(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Fire <触发点> [当事人] [对方]（报一次世界触发并当场结算）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FStoryTriggerDef* Trigger = XWStory::FindTrigger(Args[0]);
+		if (!Trigger || !Trigger->bWorld) { XW_DEV_LOG(TEXT("⚠️ 「%s」不是世界的触发点（XW.Story.List 全 看有哪些）"), *Args[0]); return; }
+		FPersonHandle Subject, Other;
+		if (Args.Num() >= 2) { Subject = ParsePerson(World, Args, 1); if (!Subject.IsSet()) { return; } }
+		if (Args.Num() >= 3) { Other = ParsePerson(World, Args, 2); if (!Other.IsSet()) { return; } }
+		const int32 Before = World.StoryState.Records.Num();
+		XWStoryEngine::Note(World, Args[0], Subject, Other);
+		XWStoryEngine::Resolve(World, /*bTurnStart*/ Args[0] == TEXT("回合开始"));
+		XW_DEV_LOG(TEXT("报了「%s」：发生了 %d 段"), *Args[0], World.StoryState.Records.Num() - Before);
+		TArray<FString> Lines;
+		XWStoryEngine::DescribeRecords(World, World.StoryState.Records.Num() - Before, Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
 	void StoryChoose(const TArray<FString>& Args)
@@ -2149,6 +2179,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "不看触发和条件直接播一段剧情（看界面用）。用法：XW.Story.Play <剧情 Id> [人…]（人按角色位的先后绑上）", StoryPlay)
 	XW_DEV_COMMAND(GXWDevPersonExp, "XW.Person.Exp", "看一个人的经历账本：每种经历几次、几段，每段的回合、对方、城。用法：XW.Person.Exp <人>", PersonExp)
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "看 / 设这一局的新手指引开关（属于指引的剧情只在开着时播）。用法：XW.Story.Tutorial [0 | 1]", StoryTutorial)
+	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "列最近发生的碎片剧情：回合、Id、文明、角色、选了什么、摘要。用法：XW.Story.Log [条数=20]", StoryLog)
+	XW_DEV_COMMAND(GXWDevStoryFire, "XW.Story.Fire", "报一次世界触发点并当场结算（写剧情时试用）。用法：XW.Story.Fire <触发点> [当事人] [对方]", StoryFire)
 	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [顾问]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "关掉排着的全部布告。用法：XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)
