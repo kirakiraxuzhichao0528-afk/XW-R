@@ -25,6 +25,7 @@
 #include "Render/XWMapCameraPawn.h"
 #include "UI/SXWGameUI.h"
 #include "UI/SXWNoticeCard.h"
+#include "UI/SXWStoryView.h"
 #include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
@@ -43,6 +44,9 @@ namespace
 	constexpr int32 ZOrderNotice = 150;
 	// ⭐ 日志面板压在布告之下（NB.2）—— ⚠️ 日志开着时收不到 L，也碰不到
 	constexpr int32 ZOrderNoticeLog = 140;
+	// 剧情（A-3c）：开场页、对话压在布告之下（剧情播到一半弹布告，布告先读）；顾问只在 HUD 之上
+	constexpr int32 ZOrderStory = 145;
+	constexpr int32 ZOrderAdvisor = 50;
 	constexpr int32 ZOrderToast = 200;
 
 	constexpr double ToastSeconds = 3.0;
@@ -91,6 +95,8 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(ToastRoot);
 	RemoveWidget(NoticeRoot);
 	RemoveWidget(NoticeLogRoot);
+	RemoveWidget(StoryRoot);
+	RemoveWidget(AdvisorRoot);
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(ViewpointBarRoot);
@@ -474,7 +480,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
-	if (bNoticeOpen)
+	if (bNoticeOpen || bStoryOpen)   // 剧情（开场页、对话）同样挡回合输入
 	{
 		return;
 	}
@@ -857,6 +863,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	{
 		Focus = NoticeRoot;
 	}
+	else if (bStoryOpen && StoryRoot.IsValid())
+	{
+		Focus = StoryRoot;
+	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{
 		Focus = NoticeLogRoot;
@@ -878,4 +888,156 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 
 	SetCameraLocked(false);
 	SetGameInputMode();
+}
+
+// ============================================================================
+// 剧情（玩家介入 A-3c）
+// ============================================================================
+
+void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding)
+{
+	const FStoryDef* Story = XWStory::FindStory(StoryId);
+	if (!Story)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] 剧情表里没有这段：%s"), *StoryId);
+		ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryMissing", "剧情表里没有：{0}"), FText::FromString(StoryId)), true);
+		return;
+	}
+	if (Story->Kind == EStoryKind::Notice)
+	{
+		ShowNotice(StoryId);
+		return;
+	}
+	FStorySession Session;
+	Session.Id = StoryId;
+	Session.Binding = Binding;
+	if (Session.Binding.MainRole.IsEmpty() && Story->Roles.Num() > 0) { Session.Binding.MainRole = Story->Roles[0].Name; }
+	const bool bAdvisor = Story->Kind == EStoryKind::Advisor;
+	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
+	Queue.Add(MoveTemp(Session));
+	if (Queue.Num() == 1) { ShowStoryPage(bAdvisor); }
+}
+
+void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
+{
+	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
+	TSharedPtr<SWidget>& Root = bAdvisor ? AdvisorRoot : StoryRoot;
+	RemoveWidget(Root);
+	if (Queue.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
+
+	FStorySession& Session = Queue[0];
+	const FStoryDef* Story = XWStory::FindStory(Session.Id);
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!Story || !World || !Story->Pages.IsValidIndex(Session.Page))   // 剧情表重读后没了这段 / 这一页，或者没有世界
+	{
+		Queue.RemoveAt(0);
+		if (Queue.Num() > 0) { ShowStoryPage(bAdvisor); return; }
+		if (!bAdvisor) { bStoryOpen = false; RestoreInputAfterNotice(); }
+		return;
+	}
+
+	const FStoryPage& Page = Story->Pages[Session.Page];
+	XWStory::GetVisibleOptions(*World, Page, Session.Binding, Session.Visible);
+	TArray<FText> Options;
+	for (const int32 Index : Session.Visible) { Options.Add(FText::FromString(XWStory::FormatText(*World, Page.Options[Index].Text, Session.Binding))); }
+	const bool bLast = Session.Page == Story->Pages.Num() - 1;
+	FText Continue;
+	switch (Story->Kind)
+	{
+	case EStoryKind::Opening: Continue = bLast ? NSLOCTEXT("XWDemo", "StoryBegin", "开始") : NSLOCTEXT("XWDemo", "StoryNextPage", "下一页"); break;
+	case EStoryKind::Advisor: Continue = bLast ? NSLOCTEXT("XWDemo", "StoryGotIt", "知道了") : NSLOCTEXT("XWDemo", "StoryContinue", "继续"); break;
+	default:                  Continue = bLast ? NSLOCTEXT("XWDemo", "StoryClose", "关闭") : NSLOCTEXT("XWDemo", "StoryContinue", "继续"); break;
+	}
+
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	Root = SNew(SXWStoryView)
+		.Kind(Story->Kind)
+		.Speaker(FText::FromString(XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding)))
+		.Body(FText::FromString(XWStory::FormatText(*World, Page.Text, Session.Binding)))
+		.Options(Options)
+		.ContinueText(Continue)
+		.Image(Story->Kind == EStoryKind::Opening ? Page.Image : XWStory::GetSpeakerPortrait(Page))
+		.PageIndex(Session.Page + 1)
+		.PageTotal(Story->Pages.Num())
+		.OnChoose_Lambda([WeakThis, bAdvisor](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, Index); } })
+		.OnSkip_Lambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } });
+
+	if (bAdvisor)
+	{
+		GEngine->GameViewport->AddViewportWidgetContent(Root.ToSharedRef(), ZOrderAdvisor);   // 不挡操作：不改输入
+		return;
+	}
+	GEngine->GameViewport->AddViewportWidgetContent(Root.ToSharedRef(), ZOrderStory);
+	bStoryOpen = true;
+	SetCameraLocked(true);
+	if (!bNoticeOpen)   // 布告开着时焦点留给布告，关了再回到这里（RestoreInputAfterNotice）
+	{
+		FInputModeUIOnly InputMode;
+		InputMode.SetWidgetToFocus(Root);
+		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		SetInputMode(InputMode);
+		bShowMouseCursor = true;
+	}
+}
+
+void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
+{
+	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
+	if (Queue.Num() == 0) { return; }
+	FStorySession& Session = Queue[0];
+	const FStoryDef* Story = XWStory::FindStory(Session.Id);
+	if (!Story || !Story->Pages.IsValidIndex(Session.Page)) { EndStory(bAdvisor); return; }
+
+	if (Session.Visible.IsValidIndex(VisibleIndex))
+	{
+		const FStoryOption& Option = Story->Pages[Session.Page].Options[Session.Visible[VisibleIndex]];
+		for (const FStoryEffect& Effect : Option.Effects)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[XW.Story] 「%s」选了「%s」：后果「%s」到 A-3g 才执行"), *Session.Id, *Option.Text, *Effect.Text);
+		}
+		if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场"))
+		{
+			EndStory(bAdvisor);
+			return;
+		}
+		if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）、开启 / 关闭新手指引（A-3d）
+		{
+			ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryActionPending", "「{0}」还没接上"), FText::FromString(Option.Action)));
+		}
+		if (!Option.Goto.IsEmpty())
+		{
+			const int32 Target = XWStory::FindPage(*Story, Option.Goto);
+			if (Target != INDEX_NONE)
+			{
+				Session.Page = Target;
+				ShowStoryPage(bAdvisor);
+				return;
+			}
+		}
+	}
+	if (Session.Page + 1 < Story->Pages.Num())
+	{
+		++Session.Page;
+		ShowStoryPage(bAdvisor);
+		return;
+	}
+	EndStory(bAdvisor);
+}
+
+void AXWDemoPlayerController::EndStory(bool bAdvisor)
+{
+	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
+	RemoveWidget(bAdvisor ? AdvisorRoot : StoryRoot);
+	if (Queue.Num() > 0) { Queue.RemoveAt(0); }
+	if (Queue.Num() > 0)
+	{
+		ShowStoryPage(bAdvisor);
+		return;
+	}
+	if (!bAdvisor)
+	{
+		bStoryOpen = false;
+		RestoreInputAfterNotice();
+	}
 }

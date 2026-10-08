@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Entity/EntityHandles.h"
 #include "UI/XWNoticeText.h"
+#include "Story/StoryTable.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -77,6 +78,22 @@ public:
 	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
 	void ToggleNoticeLog();
 
+	// --- 剧情（玩家介入 A-3c）---------------------------------------------
+
+	/**
+	 * 播一段剧情：布告走 `ShowNotice`；开场页、对话排进剧情队列（一次一段，压暗、挡操作）；顾问排进顾问队列（左侧小卡，不挡操作）。
+	 * 不看触发点和条件（那是调用方的事）。Binding 里没绑的角色，文字里显示「？」
+	 */
+	void PlayStory(const FString& StoryId, const FStoryBinding& Binding = FStoryBinding());
+
+	bool IsStoryOpen() const { return bStoryOpen; }
+
+	/** 开发命令用：当作点了正在播的那一页的第几个选项（-1 = 继续）；bAdvisor = 顾问那一张 */
+	void ChooseStoryOption(int32 VisibleIndex, bool bAdvisor = false) { OnStoryChoose(bAdvisor, VisibleIndex); }
+
+	/** 开发命令用：关掉排着的全部布告 */
+	void CloseAllNotices() { NoticeQueue.SetNum(FMath::Min(NoticeQueue.Num(), 1)); DismissCurrentNotice(); }
+
 	// --- ⭐ 视角（2026-09-20 用户定）--------------------------------------
 	//
 	//   自由视角（句柄未设）  看全世界的产出
@@ -105,6 +122,30 @@ private:
 
 	/** ⭐ 布告 / 日志关掉之后恢复镜头与回合输入 */
 	void RestoreInputAfterNotice();
+
+	/** 正在播的一段剧情 */
+	struct FStorySession
+	{
+		FString Id;
+		FStoryBinding Binding;
+		int32 Page = 0;
+		/** 这一页显示出来的选项是表里的第几个 */
+		TArray<int32> Visible;
+	};
+
+	/** 把队头那段的当前页挂上去（bAdvisor = 顾问队列） */
+	void ShowStoryPage(bool bAdvisor);
+	/** 点了第几个显示出来的选项（-1 = 继续 / 知道了） */
+	void OnStoryChoose(bool bAdvisor, int32 VisibleIndex);
+	/** 收掉队头那段；后面还排着就接着播 */
+	void EndStory(bool bAdvisor);
+
+	/** 队头就是正在播的 */
+	TArray<FStorySession> StoryQueue;
+	TArray<FStorySession> AdvisorQueue;
+	TSharedPtr<SWidget> StoryRoot;
+	TSharedPtr<SWidget> AdvisorRoot;
+	bool bStoryOpen = false;
 
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;

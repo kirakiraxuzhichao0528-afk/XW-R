@@ -655,7 +655,7 @@ namespace
 	{
 		switch (Field->Type)
 		{
-		case EStoryValueType::Number:       return FString::Printf(TEXT("%.1f"), V.Number);
+		case EStoryValueType::Number:       return FMath::IsNearlyEqual(V.Number, FMath::RoundToDouble(V.Number)) ? FString::Printf(TEXT("%d"), (int32)FMath::RoundToDouble(V.Number)) : FString::Printf(TEXT("%.1f"), V.Number);
 		case EStoryValueType::Rank:         return GetSequenceRankName((ESequenceRank)FMath::Clamp((int32)V.Number, 0, (int32)ESequenceRank::Num - 1));
 		case EStoryValueType::Bool:         return V.Number != 0.0 ? TEXT("是") : TEXT("否");
 		case EStoryValueType::Text:         return V.Text.IsEmpty() ? TEXT("（空）") : V.Text;
@@ -1025,6 +1025,65 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 	const EStoryTruth T = Evaluate(World, Story.Condition, Binding, &Trace);
 	OutLines.Add(FString::Printf(TEXT("  整段的条件：%s"), Story.Condition.IsEmpty() ? TEXT("没写（满足）") : TruthName(T)));
 	AddTrace(OutLines, Trace);
+}
+
+FString FormatText(const FXWWorld& World, const FString& Text, const FStoryBinding& Binding)
+{
+	FString Out;
+	int32 From = 0;
+	while (From < Text.Len())
+	{
+		const int32 Open = Text.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
+		const int32 Close = Open == INDEX_NONE ? INDEX_NONE : Text.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Open);
+		if (Open == INDEX_NONE || Close == INDEX_NONE) { Out += Text.Mid(From); break; }
+		Out += Text.Mid(From, Open - From);
+		const FString Inner = Text.Mid(Open + 1, Close - Open - 1);
+		FString Who, Path;
+		if (!Inner.Split(TEXT("."), &Who, &Path)) { Out += Text.Mid(Open, Close - Open + 1); From = Close + 1; continue; }   // 布告的参数
+		FString Param;
+		const FField* Field = FindField(Path, Param);
+		FStoryOperand Op;
+		Op.bField = true; Op.Who = Who; Op.Field = Field ? Field->Name : Path; Op.Param = Param;
+		FValue V;
+		const FField* Got = nullptr;
+		if (Field && Field->bWired && GetOperand(World, Op, Binding, Got, V) == EGet::Ok) { Out += (Got->Type == EStoryValueType::Text && V.Text.IsEmpty()) ? FString(TEXT("无")) : DescribeValue(World, Got, V); }
+		else { Out += TEXT("？"); }
+		From = Close + 1;
+	}
+	return Out;
+}
+
+void GetVisibleOptions(const FXWWorld& World, const FStoryPage& Page, const FStoryBinding& Binding, TArray<int32>& OutIndices)
+{
+	OutIndices.Reset();
+	for (int32 I = 0; I < Page.Options.Num(); ++I)
+	{
+		if (Evaluate(World, Page.Options[I].Condition, Binding) != EStoryTruth::False) { OutIndices.Add(I); }
+	}
+}
+
+FString GetSpeakerName(const FXWWorld& World, const FStoryDef& Story, const FStoryPage& Page, const FStoryBinding& Binding)
+{
+	if (Page.Speaker.IsEmpty()) { return FString(); }
+	if (Story.FindRole(Page.Speaker))
+	{
+		const FPersonHandle* H = Binding.Roles.Find(Page.Speaker);
+		const FPerson* P = H && H->IsSet() ? World.GetEntities().FindPerson(*H) : nullptr;
+		return P ? P->Name : TEXT("？");
+	}
+	const FStorySpeaker* Speaker = FindSpeaker(Page.Speaker);
+	return Speaker ? Speaker->Name : Page.Speaker;
+}
+
+FString GetSpeakerPortrait(const FStoryPage& Page)
+{
+	const FStorySpeaker* Speaker = Page.Speaker.IsEmpty() ? nullptr : FindSpeaker(Page.Speaker);
+	return Speaker ? Speaker->Portrait : FString();
+}
+
+int32 FindPage(const FStoryDef& Story, const FString& PageId)
+{
+	return PageId.IsEmpty() ? INDEX_NONE : Story.Pages.IndexOfByPredicate([&PageId](const FStoryPage& P) { return P.Id == PageId; });
 }
 
 void ListRoles(const FXWWorld& World, FPersonHandle Person, TArray<FString>& OutLines)

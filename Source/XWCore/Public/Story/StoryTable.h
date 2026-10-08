@@ -68,6 +68,21 @@ namespace XWStory
 	 */
 	XWCORE_API void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle Main, TArray<FString>& OutLines);
 
+	/** 把文字里的 `{谁.字段}` 换成值（名字、数、序列名……）；角色没定或取不到写「？」；不带点的 `{Subject}` 这类原样留着（布告的参数） */
+	XWCORE_API FString FormatText(const FXWWorld& World, const FString& Text, const FStoryBinding& Binding);
+
+	/** 这一页现在能看到的选项（出现条件不是「不满足」的），按表里的先后返回下标 */
+	XWCORE_API void GetVisibleOptions(const FXWWorld& World, const FStoryPage& Page, const FStoryBinding& Binding, TArray<int32>& OutIndices);
+
+	/** 说话人显示的名字：角色 → 演他的人的名字（没定写「？」）；说话人表里的 → 表里的 Name；空 → 空（旁白） */
+	XWCORE_API FString GetSpeakerName(const FXWWorld& World, const FStoryDef& Story, const FStoryPage& Page, const FStoryBinding& Binding);
+
+	/** 说话人的立绘（相对 `Story/` 的路径）：只有说话人表里写了的才有；角色还没有立绘 */
+	XWCORE_API FString GetSpeakerPortrait(const FStoryPage& Page);
+
+	/** 页 Id → 第几页；找不到 INDEX_NONE */
+	XWCORE_API int32 FindPage(const FStoryDef& Story, const FString& PageId);
+
 	/** 写剧情的人用（`XW.Story.Check`）：这个人现在能演哪些剧情的哪个角色位（满足的、和还看别的角色的） */
 	XWCORE_API void ListRoles(const FXWWorld& World, FPersonHandle Person, TArray<FString>& OutLines);
 }

@@ -7,6 +7,10 @@
 #include "World/CityYields.h"
 #include "Entity/EntityRegistry.h"
 #include "Game/XWDemoGameMode.h"
+#include "Game/XWDemoPlayerController.h"
+#include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "HAL/IConsoleManager.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicyContent.h"
@@ -1969,6 +1973,55 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	void StoryPlay(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Play <剧情 Id> [人…]（不看触发和条件直接播；人按角色位的先后绑上）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FStoryDef* Story = XWStory::FindStory(Args[0]);
+		if (!Story) { XW_DEV_LOG(TEXT("⚠️ 没有剧情「%s」"), *Args[0]); return; }
+		AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController());
+		if (!PC) { XW_DEV_LOG(TEXT("⚠️ 没有玩家控制器")); return; }
+		FStoryBinding Binding;
+		Binding.MainRole = Story->Roles.Num() > 0 ? Story->Roles[0].Name : FString();
+		for (int32 R = 0; R < Story->Roles.Num() && R + 1 < Args.Num(); ++R)
+		{
+			const FPersonHandle Person = ParsePerson(World, Args, R + 1);
+			if (!Person.IsSet()) { return; }
+			Binding.Roles.Add(Story->Roles[R].Name, Person);
+		}
+		PC->PlayStory(Story->Id, Binding);
+		XW_DEV_LOG(TEXT("播「%s」（%s，%d 页，绑了 %d / %d 个角色）"), *Story->Id, GetStoryKindName(Story->Kind), Story->Pages.Num(), Binding.Roles.Num(), Story->Roles.Num());
+	}
+
+	void StoryChoose(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr;
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Choose <第几个选项，从 0 数；-1 = 继续> [顾问]")); return; }
+		PC->ChooseStoryOption(FCString::Atoi(*Args[0]), Args.Num() >= 2 && Args[1] == TEXT("顾问"));
+	}
+
+	void NoticeClose(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr;
+		if (PC) { PC->CloseAllNotices(); }
+	}
+
+	/** 过几秒再执行一条控制台命令（看界面、截图用：-ExecCmds 里的命令是同一帧一起跑的） */
+	void DevLater(const TArray<FString>& Args)
+	{
+		if (Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Dev.Later <秒> <命令…>")); return; }
+		const float Seconds = FCString::Atof(*Args[0]);
+		const FString Command = FString::Join(TArrayView<const FString>(Args).RightChop(1), TEXT(" "));
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Command](float)
+		{
+			if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->ConsoleCommand(Command); }
+			return false;
+		}), Seconds);
+	}
+
 	void StoryCheck(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2056,6 +2109,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "看一格的高度层、坡、离陆地格距、四邻能不能走。用法：XW.Tile.Show <格>", TileShow)
 	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "列剧情表：每段的种类、触发点、角色、只出一次。用法：XW.Story.List [全]（全 = 连触发点和条件字段）", StoryList)
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "说明一段剧情现在为什么满足 / 不满足（逐条条件）。用法：XW.Story.Why <剧情 Id> [人]", StoryWhy)
+	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "不看触发和条件直接播一段剧情（看界面用）。用法：XW.Story.Play <剧情 Id> [人…]（人按角色位的先后绑上）", StoryPlay)
+	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [顾问]", StoryChoose)
+	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "关掉排着的全部布告。用法：XW.Notice.Close", NoticeClose)
+	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "列一个人现在能演哪些剧情的哪个角色位。用法：XW.Story.Check <人>", StoryCheck)
 	XW_DEV_COMMAND(GXWDevPlayerControl, "XW.Player.Control", "玩家操控犹格文明（王、城主、普通人不再由规则和大模型替他们决定）。用法：XW.Player.Control [0 | 1]", PlayerControl)
 
