@@ -28,6 +28,21 @@
  */
 DECLARE_DELEGATE_OneParam(FOnXWNoticeLogTab, int32);
 
+/** 「剧情」页签的一条（A-3f3）：由玩家控制器从世界的剧情记录整理好 */
+struct FXWStoryLogRow
+{
+	int32 Turn = 0;
+	/** 文明名（发生时的快照；没有文明为空） */
+	FString Civ;
+	/** 是犹格文明（玩家）的 */
+	bool bYog = false;
+	FString Summary;
+	/** 选了什么（选项原文，「 → 」连；没有抉择为空） */
+	FString Choices;
+	/** 0 = AI 选的 · 1 = 玩家选的 · 2 = 还在等玩家选 */
+	int32 Status = 0;
+};
+
 /**
  * 编年史重构 C2（2026-10-06）：面板分两页「布告」「编年史」。编年史页按分组筛选（全部 / 文明 / 人物 / 世界 / 神），
  * 句子由 `XWChronicle::Describe` 现拼（改了文本表旧存档跟着变），重要度 3 的整行换醒目的颜色。
@@ -41,7 +56,9 @@ public:
 		SLATE_ARGUMENT(TArray<FXWNoticeRecord>, Records)
 		/** 编年史（已按视角筛好，最旧的在前） */
 		SLATE_ARGUMENT(TArray<FChronicleEntry>, Chronicle)
-		/** 打开时停在哪一页：0 布告 / 1 编年史 */
+		/** 剧情记录（最旧的在前，A-3f3） */
+		SLATE_ARGUMENT(TArray<FXWStoryLogRow>, Stories)
+		/** 打开时停在哪一页：0 布告 / 1 编年史 / 2 剧情 */
 		SLATE_ARGUMENT(int32, InitialTab)
 		SLATE_EVENT(FOnXWNoticeLogTab, OnTabChanged)
 		SLATE_EVENT(FSimpleDelegate, OnClose)
@@ -61,7 +78,10 @@ private:
 	FOnXWNoticeLogTab OnTabChanged;
 	TArray<FXWNoticeRecord> Records;
 	TArray<FChronicleEntry> Chronicle;
+	TArray<FXWStoryLogRow> Stories;
 	int32 Tab = 0;
+	/** 剧情页的筛选：空 = 全部 · 犹格 · 别国 */
+	FString StoryFilter;
 	/** 编年史页的分组筛选；空 = 全部 */
 	FString Group;
 	TSharedPtr<class SScrollBox> List;

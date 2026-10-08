@@ -43,6 +43,8 @@ struct FStoryRecord
 	int32 Turn = 0;
 	/** 主角色的文明（没有主角色或他没有文明时为空） */
 	FCivilizationHandle Civ;
+	/** 那时文明的名字（文明覆灭后也看得到；A-3f3） */
+	FString CivName;
 	TArray<FStoryRoleRecord> Roles;
 	/** 每次抉择选的是那一页的第几个选项（从 1 数，按表里的先后） */
 	TArray<int32> Choices;
@@ -57,7 +59,7 @@ struct FStoryRecord
 
 	friend FArchive& operator<<(FArchive& Ar, FStoryRecord& R)
 	{
-		Ar << R.Id << R.Turn << R.Civ << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
+		Ar << R.Id << R.Turn << R.Civ << R.CivName << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
 		return Ar;
 	}
 };
@@ -157,6 +159,9 @@ namespace XWStoryEngine
 
 	/** 回合推进时还在等玩家选的：替玩家选第一项（同 AI 的走法，A-3f2 用户定甲） */
 	XWCORE_API void AutoChooseAwaiting(FXWWorld& World);
+
+	/** 这段选了什么，换回选项原文（人名照现在的填），用「 → 」连；没有抉择返回空（日志「剧情」页签用，A-3f3） */
+	XWCORE_API FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record);
 
 	/** 发生过的这段（没发生过 nullptr） */
 	XWCORE_API const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id);

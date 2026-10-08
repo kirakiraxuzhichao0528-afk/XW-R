@@ -175,6 +175,7 @@ namespace
 			R.Civ = P ? P->Civilization : FCivilizationHandle();
 		}
 		Record.Civ = Record.Roles.Num() > 0 ? Record.Roles[0].Civ : FCivilizationHandle();
+		if (const FCivilization* Civ = World.GetEntities().FindCivilization(Record.Civ)) { Record.CivName = Civ->Name; }
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
 		if (World.IsPlayerControlled(Record.Civ)) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
 		else { Record.Choices = PlayAsAI(World, Story, Binding); }
@@ -345,6 +346,28 @@ void AutoChooseAwaiting(FXWWorld& World)
 		if (const FStoryDef* Story = XWStory::FindStory(Record.Id)) { Record.Choices = PlayAsAI(World, *Story, MakeBinding(World, Record)); }
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」玩家没选，回合推进时替选第一项"), *Record.Id);
 	}
+}
+
+FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record)
+{
+	const FStoryDef* Story = XWStory::FindStory(Record.Id);
+	if (!Story || Record.Choices.Num() == 0) { return FString(); }
+	const FStoryBinding Binding = MakeBinding(World, Record);
+	TArray<FString> Texts;
+	int32 Page = 0;
+	for (int32 Guard = 0; Guard < 64 && Story->Pages.IsValidIndex(Page) && Texts.Num() < Record.Choices.Num(); ++Guard)   // 同 Walk：跟着记下的路径走
+	{
+		const FStoryPage& P = Story->Pages[Page];
+		if (P.Options.Num() == 0) { ++Page; continue; }
+		const int32 Pick = Record.Choices[Texts.Num()] - 1;
+		if (!P.Options.IsValidIndex(Pick)) { break; }   // 剧情表改过，对不上了
+		const FStoryOption& Option = P.Options[Pick];
+		Texts.Add(XWStory::FormatText(World, Option.Text, Binding));
+		if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { break; }
+		const int32 Target = XWStory::FindPage(*Story, Option.Goto);
+		Page = Target != INDEX_NONE ? Target : Page + 1;
+	}
+	return FString::Join(Texts, TEXT(" → "));
 }
 
 const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id)

@@ -2051,6 +2051,15 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	void LogOpen(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr;
+		if (!PC) { return; }
+		if (Args.Num() >= 1) { PC->SetNoticeLogTab(FMath::Clamp(FCString::Atoi(*Args[0]), 0, 2)); }
+		PC->ToggleNoticeLog();
+	}
+
 	void StoryChoose(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2171,6 +2180,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "看 / 设这一局的新手指引开关（属于指引的剧情只在开着时播）。用法：XW.Story.Tutorial [0 | 1]", StoryTutorial)
 	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "列最近发生的碎片剧情：回合、Id、文明、角色、选了什么、摘要。用法：XW.Story.Log [条数=20]", StoryLog)
 	XW_DEV_COMMAND(GXWDevStoryFire, "XW.Story.Fire", "报一次世界触发点并当场结算（写剧情时试用）。用法：XW.Story.Fire <触发点> [当事人] [对方]", StoryFire)
+	XW_DEV_COMMAND(GXWDevLogOpen, "XW.Log.Toggle", "开 / 关日志面板（同 L 键），可指定打开在第几页。用法：XW.Log.Toggle [0 布告 | 1 编年史 | 2 剧情]", LogOpen)
 	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [顾问]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "关掉排着的全部布告。用法：XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)

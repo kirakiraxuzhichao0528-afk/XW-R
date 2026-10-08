@@ -838,9 +838,26 @@ void AXWDemoPlayerController::ToggleNoticeLog()
 		}
 	}
 
+	// 剧情页（A-3f3）：全部文明的剧情记录都给（用户定：别国的剧情玩家也看得到）
+	TArray<FXWStoryLogRow> Stories;
+	if (const FXWWorld* Sim = Mode->GetSimWorld())
+	{
+		for (const FStoryRecord& R : Sim->StoryState.Records)
+		{
+			FXWStoryLogRow& Row = Stories.AddDefaulted_GetRef();
+			Row.Turn = R.Turn;
+			Row.Civ = R.CivName;
+			Row.bYog = R.Civ.IsSet() && Sim->IsOneCityCivilization(R.Civ);
+			Row.Summary = R.Summary;
+			Row.Choices = XWStoryEngine::DescribeChoices(*Sim, R);
+			Row.Status = R.bAwaitingPlayer ? 2 : R.bByPlayer ? 1 : 0;
+		}
+	}
+
 	NoticeLogRoot = SNew(SXWNoticeLog)
 		.Records(Mode->GetNoticeLog())
 		.Chronicle(MoveTemp(Chronicle))
+		.Stories(MoveTemp(Stories))
 		.InitialTab(NoticeLogTab)
 		.OnTabChanged_Lambda([WeakThis](int32 Tab)
 		{

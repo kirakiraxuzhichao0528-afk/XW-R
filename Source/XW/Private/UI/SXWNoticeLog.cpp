@@ -44,14 +44,15 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 	OnTabChanged = InArgs._OnTabChanged;
 	Records = InArgs._Records;
 	Chronicle = InArgs._Chronicle;
-	Tab = FMath::Clamp(InArgs._InitialTab, 0, 1);
+	Stories = InArgs._Stories;
+	Tab = FMath::Clamp(InArgs._InitialTab, 0, 2);
 
 	List = SNew(SScrollBox);
 
-	// 页签：布告 / 编年史
+	// 页签：布告 / 编年史 / 剧情（A-3f3）
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
-	const FText TabNames[2] = { LOCTEXT("TabNotice", "布告"), LOCTEXT("TabChronicle", "编年史") };
-	for (int32 T = 0; T < 2; ++T)
+	const FText TabNames[3] = { LOCTEXT("TabNotice", "布告"), LOCTEXT("TabChronicle", "编年史"), LOCTEXT("TabStory", "剧情") };
+	for (int32 T = 0; T < 3; ++T)
 	{
 		Tabs->AddSlot()
 		.AutoWidth()
@@ -68,7 +69,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 
 	// 编年史页的分组筛选（布告页时收起）
 	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox)
-		.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; });
+		.Visibility_Lambda([this]() { return Tab != 0 ? EVisibility::Visible : EVisibility::Collapsed; });
 	static const TCHAR* const Groups[] = { TEXT(""), TEXT("文明"), TEXT("人物"), TEXT("世界"), TEXT("神") };
 	for (const TCHAR* G : Groups)
 	{
@@ -81,8 +82,28 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 			.Text(Key.IsEmpty() ? LOCTEXT("GroupAll", "全部") : FText::FromString(Key))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
+			.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
 			.bSelected_Lambda([this, Key]() { return Group == Key; })
 			.OnClicked_Lambda([this, Key]() { Group = Key; RebuildList(); })
+		];
+	}
+
+	// 剧情页的筛选：全部 / 犹格文明 / 别的文明
+	static const TCHAR* const StoryFilters[] = { TEXT(""), TEXT("犹格"), TEXT("别国") };
+	for (const TCHAR* F : StoryFilters)
+	{
+		const FString Key(F);
+		Filters->AddSlot()
+		.AutoWidth()
+		.Padding(4.0f, 0.0f)
+		[
+			SNew(SXWButton)
+			.Text(Key.IsEmpty() ? LOCTEXT("StoryAll", "全部") : Key == TEXT("犹格") ? LOCTEXT("StoryYog", "犹格文明") : LOCTEXT("StoryOthers", "别的文明"))
+			.Kind(EXWButtonKind::ListItem)
+			.FontSize(EXWFontSize::Caption)
+			.Visibility_Lambda([this]() { return Tab == 2 ? EVisibility::Visible : EVisibility::Collapsed; })
+			.bSelected_Lambda([this, Key]() { return StoryFilter == Key; })
+			.OnClicked_Lambda([this, Key]() { StoryFilter = Key; RebuildList(); })
 		];
 	}
 
@@ -252,6 +273,26 @@ void SXWNoticeLog::RebuildList()
 			ResolveNoticeRow(Records[Index], Title, Body);
 			AddRow(Records[Index].Turn, FText::GetEmpty(), Title, Body, false);
 		}
+		return;
+	}
+
+	if (Tab == 2)   // 剧情（A-3f3）
+	{
+		int32 Shown = 0;
+		for (int32 Index = Stories.Num() - 1; Index >= 0; --Index)   // 最新的在上
+		{
+			const FXWStoryLogRow& R = Stories[Index];
+			if ((StoryFilter == TEXT("犹格") && !R.bYog) || (StoryFilter == TEXT("别国") && R.bYog)) { continue; }
+			FText Body;
+			if (R.Status == 2) { Body = LOCTEXT("StoryAwaiting", "等你选"); }
+			else if (!R.Choices.IsEmpty())
+			{
+				Body = FText::Format(R.Status == 1 ? LOCTEXT("StoryChoseYou", "你选了：{0}") : LOCTEXT("StoryChose", "选了：{0}"), FText::FromString(R.Choices));
+			}
+			AddRow(R.Turn, FText::FromString(R.Civ), FText::FromString(R.Summary), Body, R.Status == 2);
+			++Shown;
+		}
+		if (Shown == 0) { AddEmpty(LOCTEXT("EmptyStory", "还没有发生过剧情。")); }
 		return;
 	}
 

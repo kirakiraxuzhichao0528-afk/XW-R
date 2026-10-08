@@ -1272,7 +1272,8 @@ public:
 	// ⭐ 同日（玩家介入 A-3e）：`FPerson::Experiences`（经历账本）—— 70 → 71。
 	// ⭐ 同日（玩家介入 A-3f1）：`FXWWorld::StoryState`（碎片剧情）、`FPerson::bEverLeftCity` —— 71 → 72。
 	// ⭐ 同日（玩家介入 A-3f2）：`FStoryRecord::bAwaitingPlayer`（等玩家选的剧情）—— 72 → 73。
-	static constexpr int32 SaveStateVersion = 73;
+	// ⭐ 同日（玩家介入 A-3f3）：`FStoryRecord::CivName`（文明名快照）—— 73 → 74。
+	static constexpr int32 SaveStateVersion = 74;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
