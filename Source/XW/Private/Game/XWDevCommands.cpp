@@ -13,6 +13,7 @@
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "World/Commands.h"
+#include "Story/StoryTable.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -1922,6 +1923,64 @@ namespace
 		XW_DEV_LOG(TEXT("玩家操控犹格文明：%s%s"), World.bPlayerControlsYog ? TEXT("开") : TEXT("关"), World.bGameOver ? TEXT("（游戏已结束）") : TEXT(""));
 	}
 
+	// --- XW.Story.List / Why / Check（玩家介入 A-3a：写剧情的人用）-------------------------
+
+	void StoryList(const TArray<FString>& Args)
+	{
+		const TArray<FStoryDef>& Stories = XWStory::GetStories();
+		XW_DEV_LOG(TEXT("剧情表 %s：%d 段、%d 个说话人"), *XWStory::GetStoryDir(), Stories.Num(), XWStory::GetSpeakers().Num());
+		for (const FStoryDef& S : Stories)
+		{
+			TArray<FString> Roles;
+			for (const FStoryRole& R : S.Roles) { Roles.Add(FString::Printf(TEXT("%s（%s）"), *R.Name, GetStoryRoleSourceName(R.Source))); }
+			XW_DEV_LOG(TEXT("  %s｜%s｜触发「%s」｜角色 %s｜%s%s%s｜%d 页｜%s"), *S.Id, GetStoryKindName(S.Kind), *S.Trigger,
+				Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无"), GetStoryOnceName(S.Once),
+				S.Cooldown > 0 ? *FString::Printf(TEXT("、冷却 %d"), S.Cooldown) : TEXT(""), S.bTutorial ? TEXT("、新手指引") : TEXT(""), S.Pages.Num(), *S.File);
+		}
+		if (Args.Num() > 0 && Args[0] == TEXT("全"))
+		{
+			XW_DEV_LOG(TEXT("触发点："));
+			for (const FStoryTriggerDef& T : XWStory::GetTriggers())
+			{
+				XW_DEV_LOG(TEXT("  %s（%s%s%s）：%s"), *T.Name, T.bWorld ? TEXT("世界") : TEXT("表现层"), T.bSubject ? TEXT("，有当事人") : TEXT(""), T.bOther ? TEXT("，有对方") : TEXT(""), *T.Note);
+			}
+			TArray<FString> Fields;
+			XWStory::DescribeFields(Fields);
+			XW_DEV_LOG(TEXT("条件字段："));
+			for (const FString& F : Fields) { XW_DEV_LOG(TEXT("  %s"), *F); }
+		}
+		else
+		{
+			XW_DEV_LOG(TEXT("（XW.Story.List 全：连触发点和条件字段一起列）"));
+		}
+	}
+
+	void StoryWhy(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Why <剧情 Id> [人]（人 = 让他演主角色）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FStoryDef* Story = XWStory::FindStory(Args[0]);
+		if (!Story) { XW_DEV_LOG(TEXT("⚠️ 没有剧情「%s」"), *Args[0]); return; }
+		FPersonHandle Main;
+		if (Args.Num() >= 2) { Main = ParsePerson(World, Args, 1); if (!Main.IsSet()) { return; } }
+		TArray<FString> Lines;
+		XWStory::Explain(World, *Story, Main, Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
+	void StoryCheck(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Check <人>（列他现在能演哪些剧情的哪个角色）")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		if (!Person.IsSet()) { return; }
+		TArray<FString> Lines;
+		XWStory::ListRoles(World, Person, Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
@@ -1995,6 +2054,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevWonderQueue, "XW.Wonder.Queue", "把构筑神迹排进生产队列。用法：XW.Wonder.Queue <城> <神迹 Id> [格]", WonderQueue)
 	XW_DEV_COMMAND(GXWDevWonderBuild, "XW.Wonder.Build", "直接建成构筑神迹。用法：XW.Wonder.Build <城> <神迹 Id> [格]", WonderBuild)
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "看一格的高度层、坡、离陆地格距、四邻能不能走。用法：XW.Tile.Show <格>", TileShow)
+	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "列剧情表：每段的种类、触发点、角色、只出一次。用法：XW.Story.List [全]（全 = 连触发点和条件字段）", StoryList)
+	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "说明一段剧情现在为什么满足 / 不满足（逐条条件）。用法：XW.Story.Why <剧情 Id> [人]", StoryWhy)
+	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "列一个人现在能演哪些剧情的哪个角色位。用法：XW.Story.Check <人>", StoryCheck)
 	XW_DEV_COMMAND(GXWDevPlayerControl, "XW.Player.Control", "玩家操控犹格文明（王、城主、普通人不再由规则和大模型替他们决定）。用法：XW.Player.Control [0 | 1]", PlayerControl)
 
 	#undef XW_DEV_COMMAND

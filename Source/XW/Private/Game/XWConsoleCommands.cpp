@@ -9,6 +9,7 @@
 #include "Entity/AuthoredCharacter.h"
 #include "Entity/NameTable.h"
 #include "Core/XWData.h"
+#include "Story/StoryTable.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
 #include "World/EquipmentTypes.h"
@@ -130,6 +131,9 @@ TAutoConsoleVariable<int32> CVarSimLLMTurns(TEXT("XW.Sim.LLMTurns"), 0,
 
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
+
+TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
+	TEXT("XW.Sim.Run 跑完，对这几段剧情（Id 用逗号隔开，「全」= 全部）打 XW.Story.Why 的解释，并对第一个人打 XW.Story.Check（玩家介入 A-3a 验证用）"));
 
 TAutoConsoleVariable<int32> CVarSimPlayerControl(TEXT("XW.Sim.PlayerControl"), 0,
 	TEXT("1 = XW.Sim.Run 里犹格文明由玩家操控（玩家介入 A-2 验证用）：没人下令，它的王、城主、普通人什么都不做，精英照旧；覆灭了就停"));
@@ -577,6 +581,30 @@ void RunSimulation(const TArray<FString>& Args)
 			else { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 重放：第 %d 条起对不上（原来 %d 条、重放 %d 条）"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
 		}
 
+		// 剧情的解释（A-3a 验证用）：放在「商路」那行之前，等着这行的脚本才看得到；不开就什么都不打
+		if (const FString StoryIds = CVarSimStoryWhy.GetValueOnGameThread(); !StoryIds.IsEmpty())
+		{
+			TArray<FString> Ids;
+			StoryIds.ParseIntoArray(Ids, TEXT(","));
+			if (StoryIds == TEXT("全")) { Ids.Reset(); for (const FStoryDef& S : XWStory::GetStories()) { Ids.Add(S.Id); } }
+			for (const FString& Id : Ids)
+			{
+				const FStoryDef* Story = XWStory::FindStory(Id.TrimStartAndEnd());
+				if (!Story) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] 没有剧情「%s」"), *Id); continue; }
+				TArray<FString> Lines;
+				XWStory::Explain(World, *Story, FPersonHandle(), Lines);
+				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+			}
+			TArray<FPersonHandle> People;
+			World.GetEntities().GetAllPeople(People);
+			if (People.Num() > 0)
+			{
+				TArray<FString> Lines;
+				XWStory::ListRoles(World, People[0], Lines);
+				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+			}
+		}
+
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 
@@ -610,6 +638,12 @@ void ReloadNoticeText()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XW.Text] %s"), *Table.GetLoadError());
 	}
+
+	// 剧情表（玩家介入 A-3a）
+	TArray<FString> StoryErrors;
+	const bool bStoryOk = XWStory::Reload(StoryErrors);
+	XWData::LogErrors(TEXT("Story"), StoryErrors);
+	UE_LOG(LogTemp, Display, TEXT("[XW.Text] 剧情表%s：%d 段（%s）"), bStoryOk ? TEXT("重读完成") : TEXT("有错（见上，有错的段不进表；之前读过的话整份不换）"), XWStory::GetStories().Num(), *XWStory::GetStoryDir());
 }
 
 /**
