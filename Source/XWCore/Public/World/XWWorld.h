@@ -1010,6 +1010,9 @@ public:
 	/** 这回合的规则兜底还没跑（`bHoldRuleAI` 时回合开始记上，`RunHeldRules` 清掉；不进存档，有它时不让存档） */
 	bool bRuleAIPending = false;
 
+	/** 碎片剧情引擎开着（玩家介入 A-3g2；不进存档）：场景测试默认关（剧情表是游戏内容，会改场景里的人） */
+	bool bStoryEngine = true;
+
 	/** 游戏结束：犹格文明（玩家）覆灭了（A-2；不进存档）。表现层看到它就不再结束回合 */
 	bool bGameOver = false;
 

@@ -313,7 +313,7 @@ void Reset(FXWWorld& World, int32 Seed)
 
 void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ, FCivilizationHandle OtherCiv)
 {
-	if (!HasStoriesOn(Trigger)) { return; }   // 没有剧情挂在上面：不记（长跑表里没有碎片剧情时什么都不攒）
+	if (!World.bStoryEngine || !HasStoriesOn(Trigger)) { return; }   // 场景测试默认关（A-3g2）   // 没有剧情挂在上面：不记（长跑表里没有碎片剧情时什么都不攒）
 	FStoryPendingTrigger& Item = World.StoryState.Pending.AddDefaulted_GetRef();
 	Item.Trigger = Trigger;
 	Item.Subject = Subject;
@@ -351,6 +351,9 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 		if (!bAlready) { Note(World, TEXT("城挨打"), FPersonHandle(), FPersonHandle(), Event.City, Hit ? Hit->Civilization : FCivilizationHandle()); }   // 同一座城每回合只算一次
 		break;
 	}
+	case EWorldEventKind::CityFounded:   // 编年史的「建城」不转世界事件（世界事件另记了一条「建城」）：从这里报（A-3g2 补）
+		Note(World, FString(TEXT("编年史.")) + GetChronicleKindName(EChronicleKind::CityFounded), Event.Person, FPersonHandle(), Event.City, Event.Civ);
+		break;
 	case EWorldEventKind::Chronicle:
 	{
 		const EChronicleKind Kind = (EChronicleKind)Event.ChronicleKind;
@@ -365,6 +368,7 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 
 void Resolve(FXWWorld& World, bool bTurnStart)
 {
+	if (!World.bStoryEngine) { return; }
 	CheckAcquaintances(World);
 	if (bTurnStart && HasStoriesOn(TurnStart))
 	{

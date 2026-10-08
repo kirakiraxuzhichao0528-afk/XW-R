@@ -223,6 +223,10 @@ namespace XWScenario
 			bool bRuleAI = false;
 			Json.TryGetBoolField(TEXT("RuleAI"), bRuleAI);
 			Run.World.AIParams.bRuleAI = bRuleAI;
+			// 碎片剧情（玩家介入 A-3g2）：场景默认关，写 "Stories": true 才开——剧情表是游戏内容，会改场景里的人
+			bool bStories = false;
+			Json.TryGetBoolField(TEXT("Stories"), bStories);
+			Run.World.bStoryEngine = bStories;
 		}
 		// 认知从零开始（AI b4）：场景世界是真生成的，生成时各文明的人在地图上刷过认知、留着「上次看到谁」；
 		// 写 "FreshKnowledge": true 清掉，「认不认识别国」才只看场景里摆的。之后摆人时照常刷新
