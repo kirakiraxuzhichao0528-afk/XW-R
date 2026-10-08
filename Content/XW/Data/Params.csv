@@ -256,3 +256,8 @@ AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 �
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
 AI,RuleAI,是,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
+Aging,TurnsPerYear,10,几回合长一岁（玩家介入 A-3h，2026-10-09 用户定）
+Aging,MortalLifespan,80,凡人寿命的中值（岁）
+Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
+Aging,RankBonus,10 | 20 | 30 | 500 | 3000,每升一档序列加的寿命，逐档累加：初阶 · 中阶 · 高阶 · 圣徒 · 天使；准神及以上不老死
+Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）

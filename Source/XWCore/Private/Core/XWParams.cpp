@@ -37,6 +37,7 @@
 #include "Entity/SequenceTable.h"
 #include "World/Observation.h"
 #include "World/Experience.h"
+#include "World/Aging.h"
 
 namespace
 {
@@ -325,6 +326,15 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
+	void Visit(FAgingParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
+		V.Field(TEXT("MortalLifespan"), P.MortalLifespan);
+		V.Field(TEXT("MortalVariance"), P.MortalVariance);
+		V.Field(TEXT("RankBonus"), P.RankBonus);
+		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -497,6 +507,7 @@ namespace
 			MakeEntry<FPersonMovementParams>(TEXT("PersonMovement")),
 			MakeEntry<FAIParams>(TEXT("AI")),
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
+			MakeEntry<FAgingParams>(TEXT("Aging")),
 		};
 		return List;
 	}
@@ -680,3 +691,4 @@ XW_DEFINE_PARAMS(FDiplomacyParams)
 XW_DEFINE_PARAMS(FPersonMovementParams)
 XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
+XW_DEFINE_PARAMS(FAgingParams)

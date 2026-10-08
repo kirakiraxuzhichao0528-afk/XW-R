@@ -62,6 +62,7 @@ FXWWorld::FXWWorld()
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
 	ExperienceParams = XWParams::Get<FExperienceParams>();
+	AgingParams = XWParams::Get<FAgingParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2382,6 +2383,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    「文明灭亡 → 神无主 → ⭐ **诞生新文明重新信仰它**」——
 	//    ⚠️ 在此之前 `AddCivilization` 只在世界初始化时被调过，
 	//       那条循环一直是断的，⭐ 而断得**不报错**。
+	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
+	XWAging::Tick(*this);
+
 	XWCivBirth::TickCivilizationBirth(*this);
 
 	// ⭐⭐ AI 建城（M6.8）——

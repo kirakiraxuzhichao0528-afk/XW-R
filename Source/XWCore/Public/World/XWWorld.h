@@ -62,6 +62,7 @@
 #include "Entity/AppearanceTypes.h"
 #include "World/ReasonPool.h"
 #include "World/Experience.h"
+#include "World/Aging.h"
 #include "Story/StoryEngine.h"
 
 class FMapGenContext;
@@ -994,6 +995,9 @@ public:
 
 	/** 经历账本的数值（玩家介入 A-3e） */
 	FExperienceParams ExperienceParams;
+
+	/** 年龄与寿命的数值（玩家介入 A-3h） */
+	FAgingParams AgingParams;
 
 	/** 碎片剧情的状态（玩家介入 A-3f1）：剧情的随机流、待结算的触发、发生过的记录、各文明认识谁。进存档 */
 	FStoryState StoryState;
