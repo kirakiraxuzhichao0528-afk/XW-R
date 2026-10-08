@@ -1,0 +1,257 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Experience.h"
+
+#include "Core/XWData.h"
+#include "Entity/CityRegistry.h"
+#include "World/Chronicle.h"
+#include "World/XWWorld.h"
+
+namespace XWExperience
+{
+namespace
+{
+	const TCHAR* DefFile = TEXT("Experiences.csv");
+	const TCHAR* ChroniclePrefix = TEXT("编年史.");
+	const TCHAR* MonsterSlain = TEXT("杀死怪物");
+
+	TArray<FExperienceDef>& Table()
+	{
+		static TArray<FExperienceDef> List;
+		return List;
+	}
+
+	bool& Loaded()
+	{
+		static bool b = false;
+		return b;
+	}
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Event"), TEXT("Who"), TEXT("Count"), TEXT("MergeTurns"), TEXT("MergeByOther"), TEXT("Note") };
+		FXWCsvTable T;
+		TArray<FExperienceDef> Out;
+		if (!XWData::LoadCsv(DefFile, Required, T, OutErrors)) { Table().Reset(); Loaded() = true; return; }
+		const int32 IdCol = T.FindColumn(TEXT("Id")), NameCol = T.FindColumn(TEXT("Name")), EventCol = T.FindColumn(TEXT("Event")), WhoCol = T.FindColumn(TEXT("Who"));
+		const int32 CountCol = T.FindColumn(TEXT("Count")), MergeCol = T.FindColumn(TEXT("MergeTurns")), ByOtherCol = T.FindColumn(TEXT("MergeByOther")), NoteCol = T.FindColumn(TEXT("Note"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FExperienceDef Def;
+			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
+			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Note = T.Get(Row, NoteCol).TrimStartAndEnd();
+			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 要有 Id 和 Name")); continue; }
+			if (Def.Name.Contains(TEXT(".")) || Def.Name.Contains(TEXT(" "))) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 不能有点和空格：") + Def.Name); continue; }
+			if (Out.ContainsByPredicate([&Def](const FExperienceDef& X) { return X.Id == Def.Id || X.Name == Def.Name; })) { OutErrors.Add(T.Where(Row) + TEXT(" Id 或 Name 重复：") + Def.Name); continue; }
+
+			// 来源：世界事件名 / 编年史.<种类> / 杀死怪物
+			const FString Event = T.Get(Row, EventCol).TrimStartAndEnd();
+			if (Event == MonsterSlain) { Def.bMonsterSlain = true; }
+			else if (Event.StartsWith(ChroniclePrefix))
+			{
+				EChronicleKind Kind;
+				if (!XWData::FindEnumByName(Event.RightChop(FCString::Strlen(ChroniclePrefix)), &GetChronicleKindName, Kind)) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" 不认识的编年史种类：") + Event); continue; }
+				Def.bChronicle = true;
+				Def.ChronicleKind = (uint8)Kind;
+				Def.Event = EWorldEventKind::Chronicle;
+			}
+			else if (!XWData::FindEnumByName(Event, &GetWorldEventKindName, Def.Event) || Def.Event == EWorldEventKind::Chronicle)
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" 不认识的来源（世界事件名、编年史.<种类>、杀死怪物）：") + Event);
+				continue;
+			}
+
+			const FString Who = T.Get(Row, WhoCol).TrimStartAndEnd();
+			if (Who == TEXT("当事人")) { Def.Who = EExperienceWho::Subject; }
+			else if (Who == TEXT("对方")) { Def.Who = EExperienceWho::Other; }
+			else if (Who == TEXT("城里的人")) { Def.Who = EExperienceWho::CityPeople; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Who")) + TEXT(" 要填 当事人 / 对方 / 城里的人：") + Who); continue; }
+
+			// 事件 Count 的比较：空 / =N / >=N / <=N / >N / <N
+			const FString Count = T.Get(Row, CountCol).TrimStartAndEnd();
+			if (!Count.IsEmpty())
+			{
+				static const TCHAR* Ops[] = { TEXT(">="), TEXT("<="), TEXT("="), TEXT(">"), TEXT("<") };
+				for (const TCHAR* Op : Ops) { if (Count.StartsWith(Op)) { Def.CountOp = Op; break; } }
+				const FString Number = Count.RightChop(Def.CountOp.Len()).TrimStartAndEnd();
+				if (Def.CountOp.IsEmpty() || !Number.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Count")) + TEXT(" 要写成 =2、>=1 这样：") + Count); continue; }
+				Def.CountValue = FCString::Atoi(*Number);
+			}
+			if (!XWData::ParseInt(T, Row, MergeCol, Def.MergeTurns, OutErrors)) { continue; }
+			if (Def.MergeTurns < 0) { OutErrors.Add(T.Where(Row, TEXT("MergeTurns")) + TEXT(" 不能是负数")); continue; }
+			const FString ByOther = T.Get(Row, ByOtherCol).TrimStartAndEnd();
+			if (ByOther == TEXT("是")) { Def.bMergeByOther = true; }
+			else if (ByOther != TEXT("否")) { OutErrors.Add(T.Where(Row, TEXT("MergeByOther")) + TEXT(" 要填 是 / 否：") + ByOther); continue; }
+			Out.Add(MoveTemp(Def));
+		}
+		Table() = MoveTemp(Out);
+		Loaded() = true;
+	}
+
+	void EnsureLoaded()
+	{
+		if (Loaded()) { return; }
+		TArray<FString> Errors;
+		Load(Errors);
+		XWData::LogErrors(TEXT("Experiences"), Errors);
+	}
+
+	FXWDataTableRegistrar GExperienceTable(TEXT("Experiences"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+
+	bool CountMatches(const FExperienceDef& Def, int32 Count)
+	{
+		if (Def.CountOp.IsEmpty()) { return true; }
+		if (Def.CountOp == TEXT("=")) { return Count == Def.CountValue; }
+		if (Def.CountOp == TEXT(">=")) { return Count >= Def.CountValue; }
+		if (Def.CountOp == TEXT("<=")) { return Count <= Def.CountValue; }
+		if (Def.CountOp == TEXT(">")) { return Count > Def.CountValue; }
+		return Count < Def.CountValue;
+	}
+
+	/** 按表给这件事相关的人记 */
+	void Dispatch(FXWWorld& World, const FExperienceDef& Def, FPersonHandle Subject, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ)
+	{
+		switch (Def.Who)
+		{
+		case EExperienceWho::Subject:
+			if (Subject.IsSet()) { Record(World, Subject, Def, Other, City, Civ); }
+			break;
+		case EExperienceWho::Other:
+			if (Other.IsSet()) { Record(World, Other, Def, Subject, City, Civ); }
+			break;
+		case EExperienceWho::CityPeople:
+			if (const FCity* C = World.GetCities().Find(City))
+			{
+				const TArray<FPersonHandle> Citizens = C->Citizens;   // 先拷：记账不改名单，但别依赖这一点
+				for (FPersonHandle H : Citizens) { Record(World, H, Def, FPersonHandle(), City, Civ); }
+			}
+			break;
+		}
+	}
+}
+
+const TArray<FExperienceDef>& GetDefs()
+{
+	EnsureLoaded();
+	return Table();
+}
+
+const FExperienceDef* FindById(FName Id)
+{
+	return GetDefs().FindByPredicate([Id](const FExperienceDef& D) { return D.Id == Id; });
+}
+
+const FExperienceDef* FindByName(const FString& Name)
+{
+	return GetDefs().FindByPredicate([&Name](const FExperienceDef& D) { return D.Name == Name; });
+}
+
+void OnEvent(FXWWorld& World, const FWorldEvent& Event)
+{
+	for (const FExperienceDef& Def : GetDefs())
+	{
+		if (Def.bMonsterSlain || Def.Event != Event.Kind) { continue; }
+		if (Def.bChronicle && Def.ChronicleKind != Event.ChronicleKind) { continue; }
+		if (!CountMatches(Def, Event.Count)) { continue; }
+		Dispatch(World, Def, Event.Person, Event.Other, Event.City, Event.Civ);
+	}
+}
+
+void OnMonsterSlain(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer)
+{
+	for (const FExperienceDef& Def : GetDefs())
+	{
+		if (Def.bMonsterSlain) { Dispatch(World, Def, Monster, Killer, FCityHandle(), FCivilizationHandle()); }
+	}
+}
+
+void Record(FXWWorld& World, FPersonHandle PersonHandle, const FExperienceDef& Def, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ)
+{
+	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person || Person->IsMonster()) { return; }   // 怪物不记
+	FExperienceLog& Log = Person->Experiences;
+	const int32 Turn = World.GetCurrentTurn();
+
+	FExperienceTotal* Total = Log.Totals.FindByPredicate([&Def](const FExperienceTotal& T) { return T.Kind == Def.Id; });
+	if (!Total) { Total = &Log.Totals.AddDefaulted_GetRef(); Total->Kind = Def.Id; }
+	++Total->Count;
+
+	// 短时间内反复发生的同一种事：并进最后一段
+	for (int32 I = Log.Segments.Num() - 1; I >= 0; --I)
+	{
+		FExperienceSegment& Last = Log.Segments[I];
+		if (Last.Kind != Def.Id) { continue; }
+		if (Def.MergeTurns > 0 && Turn - Last.LastTurn <= Def.MergeTurns && (!Def.bMergeByOther || Last.Other == Other))
+		{
+			++Last.Count;
+			Last.LastTurn = Turn;
+			return;
+		}
+		break;
+	}
+
+	FExperienceSegment& Segment = Log.Segments.AddDefaulted_GetRef();
+	Segment.Kind = Def.Id;
+	Segment.FirstTurn = Turn;
+	Segment.LastTurn = Turn;
+	Segment.Count = 1;
+	Segment.Other = Other;
+	Segment.City = City;
+	Segment.Civ = Civ;
+	++Total->Segments;
+
+	// 保险上限：这一种满了就丢最旧的，第一段永远留
+	const int32 Max = FMath::Max(2, World.ExperienceParams.MaxSegmentsPerKind);
+	int32 Kept = 0;
+	int32 SecondOldest = INDEX_NONE;
+	for (int32 I = 0; I < Log.Segments.Num(); ++I)
+	{
+		if (Log.Segments[I].Kind != Def.Id) { continue; }
+		if (++Kept == 2) { SecondOldest = I; }
+	}
+	if (Kept > Max && SecondOldest != INDEX_NONE) { Log.Segments.RemoveAt(SecondOldest); }
+}
+
+void Describe(const FXWWorld& World, FPersonHandle PersonHandle, TArray<FString>& OutLines)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	if (!Person) { OutLines.Add(TEXT("（没有这个人）")); return; }
+	OutLines.Add(FString::Printf(TEXT("「%s」的经历：%d 种"), *Person->Name, Person->Experiences.Totals.Num()));
+	for (const FExperienceTotal& Total : Person->Experiences.Totals)
+	{
+		const FExperienceDef* Def = FindById(Total.Kind);
+		OutLines.Add(FString::Printf(TEXT("  %s：%d 次、%d 段"), Def ? *Def->Name : *Total.Kind.ToString(), Total.Count, Total.Segments));
+		for (const FExperienceSegment& S : Person->Experiences.Segments)
+		{
+			if (S.Kind != Total.Kind) { continue; }
+			const FPerson* Other = World.GetEntities().FindPerson(S.Other);
+			const FCity* City = World.GetCities().Find(S.City);
+			OutLines.Add(FString::Printf(TEXT("    第 %d%s 回合 × %d%s%s"), S.FirstTurn, S.LastTurn != S.FirstTurn ? *FString::Printf(TEXT(" ~ %d"), S.LastTurn) : TEXT(""), S.Count,
+				Other ? *FString::Printf(TEXT("，对方 %s"), *Other->Name) : (S.Other.IsSet() ? TEXT("，对方（已不在）") : TEXT("")),
+				City ? *FString::Printf(TEXT("，在 %s"), *City->Name) : TEXT("")));
+		}
+	}
+}
+
+void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
+{
+	for (const FExperienceDef& Def : GetDefs())
+	{
+		int32 Count = 0, Segments = 0, People = 0, MaxSegments = 0;
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+		{
+			const FExperienceTotal* T = P.Experiences.FindTotal(Def.Id);
+			if (!T) { return; }
+			Count += T->Count;
+			Segments += T->Segments;
+			++People;
+			int32 Kept = 0;
+			for (const FExperienceSegment& S : P.Experiences.Segments) { if (S.Kind == Def.Id) { ++Kept; } }
+			MaxSegments = FMath::Max(MaxSegments, Kept);
+		});
+		OutLines.Add(FString::Printf(TEXT("经历「%s」：活着的人里 %d 人有过，共 %d 次、%d 段（一人最多留着 %d 段）"), *Def.Name, People, Count, Segments, MaxSegments));
+	}
+}
+
+} // namespace XWExperience

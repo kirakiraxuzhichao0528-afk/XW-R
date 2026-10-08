@@ -61,6 +61,7 @@ FXWWorld::FXWWorld()
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
+	ExperienceParams = XWParams::Get<FExperienceParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();

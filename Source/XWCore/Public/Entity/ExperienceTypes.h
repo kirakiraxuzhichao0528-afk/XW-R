@@ -1,0 +1,73 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+/**
+ * 一个人的经历账本（玩家介入 A-3e，2026-10-08 用户定）。
+ *
+ * 世界在各个时刻按 `Content/XW/Data/Experiences.csv` 给人记经历（`XWExperience`）。短时间内反复发生的同一种事并成一段：
+ * 离这种经历的最后一段不超过「合并回合」、而且（要看对方的）对方相同，就并进那一段（次数 +1、结束回合改成这回合），否则新开一段。
+ * 每种经历的总次数、总段数永久累计；段每人每种最多 `Experience.MaxSegmentsPerKind` 段，满了丢最旧的，第一段永远留。
+ * 只记账，规则和 AI 都不读它；剧情的条件读（`他.经历.倒下过 >= 2`）。
+ */
+struct FExperienceSegment
+{
+	/** 经历种类（`Experiences.csv` 的 Id） */
+	FName Kind;
+	int32 FirstTurn = 0;
+	int32 LastTurn = 0;
+	/** 这一段里发生了几次 */
+	int32 Count = 0;
+	/** 第一次时的对方 / 城 / 文明 */
+	FPersonHandle Other;
+	FCityHandle City;
+	FCivilizationHandle Civ;
+
+	friend FArchive& operator<<(FArchive& Ar, FExperienceSegment& S)
+	{
+		Ar << S.Kind << S.FirstTurn << S.LastTurn << S.Count << S.Other << S.City << S.Civ;
+		return Ar;
+	}
+};
+
+/** 一种经历的永久累计（段丢了也不减） */
+struct FExperienceTotal
+{
+	FName Kind;
+	int32 Count = 0;
+	int32 Segments = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FExperienceTotal& T)
+	{
+		Ar << T.Kind << T.Count << T.Segments;
+		return Ar;
+	}
+};
+
+struct FExperienceLog
+{
+	/** 按第一次记的先后 */
+	TArray<FExperienceTotal> Totals;
+	/** 按开段的先后 */
+	TArray<FExperienceSegment> Segments;
+
+	const FExperienceTotal* FindTotal(FName Kind) const { return Totals.FindByPredicate([Kind](const FExperienceTotal& T) { return T.Kind == Kind; }); }
+	int32 GetCount(FName Kind) const { const FExperienceTotal* T = FindTotal(Kind); return T ? T->Count : 0; }
+	int32 GetSegmentCount(FName Kind) const { const FExperienceTotal* T = FindTotal(Kind); return T ? T->Segments : 0; }
+	/** 这种经历第一段 / 最后一段；没有返回 nullptr */
+	const FExperienceSegment* FindFirst(FName Kind) const { return Segments.FindByPredicate([Kind](const FExperienceSegment& S) { return S.Kind == Kind; }); }
+	const FExperienceSegment* FindLast(FName Kind) const
+	{
+		for (int32 I = Segments.Num() - 1; I >= 0; --I) { if (Segments[I].Kind == Kind) { return &Segments[I]; } }
+		return nullptr;
+	}
+
+	friend FArchive& operator<<(FArchive& Ar, FExperienceLog& Log)
+	{
+		Ar << Log.Totals << Log.Segments;
+		return Ar;
+	}
+};

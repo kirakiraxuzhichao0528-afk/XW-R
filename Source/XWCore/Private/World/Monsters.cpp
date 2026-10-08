@@ -20,6 +20,7 @@
 #include "Vision/CivilizationKnowledge.h"
 #include "World/DivinityFlow.h"
 #include "World/NeutralSkillPool.h"
+#include "World/Experience.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
@@ -794,6 +795,7 @@ int32 ResolveDeaths(FXWWorld& World)
 	{
 		const FPerson* M = World.GetEntities().FindPerson(P.Key);
 		if (!M || !M->IsMonster() || M->GetHeldDivinity() > 0.0f) { continue; }
+		XWExperience::OnMonsterSlain(World, P.Key, P.Value);   // 经历「杀过怪物」（A-3e）
 		Slay(World, P.Key, P.Value);
 		++Count;
 	}

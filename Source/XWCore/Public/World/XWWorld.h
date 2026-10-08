@@ -61,6 +61,7 @@
 #include "World/ProductionQueue.h"
 #include "Entity/AppearanceTypes.h"
 #include "World/ReasonPool.h"
+#include "World/Experience.h"
 
 class FMapGenContext;
 
@@ -987,6 +988,9 @@ public:
 	/** 人的地图移动力：有效敏捷 × 序列范围（2026-10-03） */
 	FPersonMovementParams PersonMovementParams;
 
+	/** 经历账本的数值（玩家介入 A-3e） */
+	FExperienceParams ExperienceParams;
+
 	/** 观察层的范围参数（AI 第 b 步） */
 	FAIParams AIParams;
 
@@ -1263,7 +1267,8 @@ public:
 	// ⭐ 同日（编年史重构 C1）：`EChronicleKind` 重排（删 6 类、加 8 类），`FChronicleEntry` 加 `Id` / `Tile` —— 67 → 68。
 	// ⭐ 同日（编年史重构 C3）：`FXWWorld::ModelMemory`（个人记忆）、`FChronicleEntry::CivName` —— 68 → 69。
 	// ⭐ 2026-10-08（玩家介入 A-1）：`FCity::FoundingCivilization` / `CapturedFrom`（解放要知道原主），`FOpinionMemory` 8 类 → 9 类（解放了我的城）—— 69 → 70。
-	static constexpr int32 SaveStateVersion = 70;
+	// ⭐ 同日（玩家介入 A-3e）：`FPerson::Experiences`（经历账本）—— 70 → 71。
+	static constexpr int32 SaveStateVersion = 71;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

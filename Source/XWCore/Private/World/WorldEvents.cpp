@@ -6,6 +6,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "World/Experience.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
@@ -96,6 +97,7 @@ void Note(FXWWorld& World, FWorldEvent&& Event)
 		if (Person && Person->IsOnMap()) { Event.Tile = Person->TileIndex; }
 		else if (City) { Event.Tile = City->CenterTile; }
 	}
+	XWExperience::OnEvent(World, Event);   // 经历账本（玩家介入 A-3e）：按 Experiences.csv 给相关的人记
 	World.RecentEvents.Add(MoveTemp(Event));
 }
 

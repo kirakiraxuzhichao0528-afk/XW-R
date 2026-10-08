@@ -13,6 +13,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "World/Chronicle.h"
+#include "World/Experience.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetStoryKindName(EStoryKind Kind)
@@ -95,7 +96,21 @@ namespace
 		bool bWired = true;
 		FString Note;
 		TFunction<bool(const FXWWorld&, const FPerson*, const FString&, FValue&)> Get;
+		/** 带参数的字段：参数写得对不对（加载时查）；空 = 不查 */
+		TFunction<bool(const FString&, FString&)> CheckParam;
 	};
+
+	/** 经历参数：`<种类名>` 或 `<种类名>.段数 / 首次 / 距今` */
+	bool SplitExperienceParam(const FString& Param, const FExperienceDef*& OutDef, FString& OutSuffix)
+	{
+		OutSuffix.Reset();
+		OutDef = XWExperience::FindByName(Param);
+		if (OutDef) { return true; }
+		FString Name;
+		if (!Param.Split(TEXT("."), &Name, &OutSuffix, ESearchCase::CaseSensitive, ESearchDir::FromEnd)) { return false; }
+		OutDef = XWExperience::FindByName(Name);
+		return OutDef && (OutSuffix == TEXT("段数") || OutSuffix == TEXT("首次") || OutSuffix == TEXT("距今"));
+	}
 
 	TArray<FField>& Fields()
 	{
@@ -141,9 +156,28 @@ namespace
 			Person(Axes[A], EStoryValueType::Number, TEXT("-1 ~ 1，正的一头"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Get((EPersonalityAxis)A); return true; });
 		}
 		{
-			FField F; F.Name = TEXT("经历"); F.bParam = true; F.Type = EStoryValueType::Number; F.bWired = false;
-			F.Note = TEXT("经历.<种类> = 次数（经历账本在 A-3e 接上）");
-			F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue& V) { V.Number = 0.0; return true; };
+			FField F; F.Name = TEXT("经历"); F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("经历.<种类> = 总次数；.段数 = 发生过几段；.首次 = 第一次是第几回合；.距今 = 最近一次离现在几回合（没有过时后两个取不到，算不满足）。种类名见 Experiences.csv");
+			F.Get = [](const FXWWorld& W, const FPerson* P, const FString& Param, FValue& V)
+			{
+				const FExperienceDef* Def = nullptr;
+				FString Suffix;
+				if (!SplitExperienceParam(Param, Def, Suffix)) { return false; }
+				if (Suffix.IsEmpty()) { V.Number = P->Experiences.GetCount(Def->Id); return true; }
+				if (Suffix == TEXT("段数")) { V.Number = P->Experiences.GetSegmentCount(Def->Id); return true; }
+				const FExperienceSegment* S = Suffix == TEXT("首次") ? P->Experiences.FindFirst(Def->Id) : P->Experiences.FindLast(Def->Id);
+				if (!S) { return false; }
+				V.Number = Suffix == TEXT("首次") ? S->FirstTurn : W.GetCurrentTurn() - S->LastTurn;
+				return true;
+			};
+			F.CheckParam = [](const FString& Param, FString& OutError)
+			{
+				const FExperienceDef* Def = nullptr;
+				FString Suffix;
+				if (SplitExperienceParam(Param, Def, Suffix)) { return true; }
+				OutError = FString::Printf(TEXT("「%s」不是 Experiences.csv 里的经历（后面可以接 .段数 / .首次 / .距今）"), *Param);
+				return false;
+			};
 			List.Add(MoveTemp(F));
 		}
 		{
@@ -313,6 +347,7 @@ namespace
 			return false;
 		}
 		if (Field->bParam && Param.IsEmpty()) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」后面要写参数（%s.种类）"), *Text, *Field->Name, *Field->Name)); } return false; }
+		if (FString ParamError; Field->CheckParam && !Field->CheckParam(Param, ParamError)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：%s"), *Text, *ParamError)); } return false; }
 		Out.bField = true;
 		Out.Who = Who;
 		Out.Field = Field->Name;
@@ -633,7 +668,8 @@ namespace
 
 	// ---- 求值 ----
 
-	enum class EGet : uint8 { Ok, Unbound, Gone };
+	/** Gone = 人没了；NoValue = 人在，但这个值没有（比如从没有过这种经历，问「距今」） */
+	enum class EGet : uint8 { Ok, Unbound, Gone, NoValue };
 
 	EGet GetOperand(const FXWWorld& World, const FStoryOperand& Op, const FStoryBinding& Binding, const FField*& OutField, FValue& Out)
 	{
@@ -648,7 +684,7 @@ namespace
 			Person = World.GetEntities().FindPerson(*H);
 			if (!Person) { return EGet::Gone; }
 		}
-		return OutField->Get(World, Person, Op.Param, Out) ? EGet::Ok : EGet::Gone;
+		return OutField->Get(World, Person, Op.Param, Out) ? EGet::Ok : EGet::NoValue;
 	}
 
 	FString DescribeValue(const FXWWorld& World, const FField* Field, const FValue& V)
@@ -690,6 +726,7 @@ namespace
 		const EGet LeftGet = GetOperand(World, Leaf.Left, Binding, LeftField, L);
 		if (LeftGet == EGet::Unbound) { OutNote = FString::Printf(TEXT("要等「%s」定了"), *Leaf.Left.Who); return EStoryTruth::Unknown; }
 		if (LeftGet == EGet::Gone) { OutNote = TEXT("取不到（人没了）"); return EStoryTruth::False; }
+		if (LeftGet == EGet::NoValue) { OutNote = TEXT("没有这个值（比如从没有过这种经历），算不满足"); return EStoryTruth::False; }
 		if (!LeftField->bWired)
 		{
 			OutNote = FString::Printf(TEXT("占位：「%s」还没接数据，先当不满足"), *LeftField->Name);
@@ -705,7 +742,7 @@ namespace
 			const FField* RightField = nullptr;
 			const EGet RightGet = GetOperand(World, Leaf.Right, Binding, RightField, R);
 			if (RightGet == EGet::Unbound) { OutNote += FString::Printf(TEXT("；要等「%s」定了"), *Leaf.Right.Who); return EStoryTruth::Unknown; }
-			if (RightGet == EGet::Gone) { OutNote += TEXT("；右边取不到"); return EStoryTruth::False; }
+			if (RightGet == EGet::Gone || RightGet == EGet::NoValue) { OutNote += TEXT("；右边取不到"); return EStoryTruth::False; }
 			if (!RightField->bWired) { OutNote += FString::Printf(TEXT("；占位：「%s」还没接数据"), *RightField->Name); return EStoryTruth::False; }
 			OutNote += FString::Printf(TEXT("，%s.%s = %s"), *Leaf.Right.Who, *Leaf.Right.Field, *DescribeValue(World, RightField, R));
 		}

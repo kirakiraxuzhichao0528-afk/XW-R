@@ -6,6 +6,7 @@
 #include "Core/XWArchive.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/AttributeTypes.h"
+#include "Entity/ExperienceTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/AppeasementTypes.h"
 #include "World/ThresholdAccumulator.h"
@@ -327,6 +328,9 @@ struct FPerson
 
 	/** 到过回春泉（站上或挨着过一次）：之后在任何文明的城的领土里每回合回神性（ER-4-5c） */
 	bool bLandmarkRecovery = false;
+
+	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
+	FExperienceLog Experiences;
 
 	// ⭐⭐ 这个人身上的东西归**全局道具表**管：`XWItems::GetContainedBy(World, Who, Out)`。
 	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「揣着」这一路没有了，只剩**容纳**。
@@ -784,6 +788,7 @@ struct FPerson
 		Ar << Person.EngagedSinceTurn;   // ER-6-11g c5b —— 53 → 54
 		Ar << Person.SkillWeaponOff;     // ER-6-11g c5c —— 54 → 55
 		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
+		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
 		return Ar;
 	}
 };

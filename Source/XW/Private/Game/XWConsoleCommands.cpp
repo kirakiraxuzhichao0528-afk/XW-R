@@ -10,6 +10,7 @@
 #include "Entity/NameTable.h"
 #include "Core/XWData.h"
 #include "Story/StoryTable.h"
+#include "World/Experience.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
 #include "World/EquipmentTypes.h"
@@ -601,6 +602,15 @@ void RunSimulation(const TArray<FString>& Args)
 			{
 				TArray<FString> Lines;
 				XWStory::ListRoles(World, People[0], Lines);
+				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+			}
+			{
+				TArray<FString> Lines;   // 经历账本的分布（A-3e），再把段最多的那个人的账本整本打出来
+				XWExperience::DescribeWorld(World, Lines);
+				FPersonHandle Richest;
+				int32 Most = 0;
+				World.GetEntities().ForEachPerson([&Richest, &Most](FPersonHandle H, const FPerson& P) { if (P.Experiences.Segments.Num() > Most) { Most = P.Experiences.Segments.Num(); Richest = H; } });
+				if (Richest.IsSet()) { XWExperience::Describe(World, Richest, Lines); }
 				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
 			}
 		}
