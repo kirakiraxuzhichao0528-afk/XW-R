@@ -163,6 +163,11 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 		}
 	}
 
+	if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明覆灭：游戏结束（A-2）
+	{
+		World.bGameOver = true;
+		UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」人死完了 —— 游戏结束"), *Name);
+	}
 	const bool bRemoved = World.GetEntities().RemoveCivilization(Civ);
 
 	UE_LOG(LogTemp, Log,
@@ -1130,6 +1135,11 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			//    指向它的悬挂条目 —— ⭐ `OnCivilizationLost` 两边一起清。
 			World.GetGods().OnCivilizationLost(Civ);
 
+			if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明唯一的城没了：游戏结束（A-2）
+			{
+				World.bGameOver = true;
+				UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」唯一的城没了 —— 游戏结束"), *CivName);
+			}
 			World.GetEntities().RemoveCivilization(Civ);
 
 			UE_LOG(LogTemp, Log,

@@ -344,6 +344,14 @@ void AXWDemoGameMode::StepTurn()
 	{
 		return;
 	}
+	if (World->bGameOver)   // 玩家操控的犹格文明覆灭（A-2）：不再结束回合；正式的失败画面在 E-9
+	{
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->ShowNotice(TEXT("Notice.GameOver.YogFallen"));
+		}
+		return;
+	}
 	if (IsModelThinking())
 	{
 		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，第 %d 回合还没结束"), World->GetCurrentTurn());
@@ -409,6 +417,14 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 
 	RefreshView();
 	NotifyChronicle();
+	if (World->bGameOver)   // 这回合犹格文明覆灭了（A-2）
+	{
+		QueuedTurns = 0;
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->ShowNotice(TEXT("Notice.GameOver.YogFallen"));
+		}
+	}
 
 	const double T2 = FPlatformTime::Seconds();
 	LastTurnMs = (T2 - T0) * 1000.0;

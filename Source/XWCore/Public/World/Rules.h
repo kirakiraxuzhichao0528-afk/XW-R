@@ -207,6 +207,9 @@ namespace XWRules
 	 */
 	XWCORE_API void GetElites(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle>& Out);
 
+	/** 这个文明各城的精英合在一起（玩家介入 A-2：玩家操控的犹格文明只有精英还由大模型 / 规则行动） */
+	XWCORE_API void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSet<FPersonHandle>& Out);
+
 	/** 精英闲着：在城里当市民、没有工作、站着、没罢工 */
 	XWCORE_API bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person);
 

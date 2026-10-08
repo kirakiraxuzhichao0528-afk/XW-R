@@ -999,6 +999,15 @@ public:
 	/** 这回合的规则兜底还没跑（`bHoldRuleAI` 时回合开始记上，`RunHeldRules` 清掉；不进存档，有它时不让存档） */
 	bool bRuleAIPending = false;
 
+	/**
+	 * 玩家操控犹格文明（玩家介入 A-2，2026-10-08 用户定；不进存档，默认关，由表现层打开）。
+	 * 打开时犹格文明的王、城主、普通人规则兜底和大模型都不替他们决定，等玩家下令；精英照旧问大模型、照答案做事
+	 */
+	bool bPlayerControlsYog = false;
+
+	/** 游戏结束：玩家操控的犹格文明覆灭了（A-2；不进存档）。表现层看到它就不再结束回合 */
+	bool bGameOver = false;
+
 	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
 	float ComputeMaxMovement(const FPerson& Person) const;
 
@@ -1119,6 +1128,9 @@ public:
 	 * 不论玩家在不在都认：不能建第二座城；打下的城只能摧毁或解放；交易里不能收城；别国城迁徙到它时城留原主
 	 */
 	bool IsOneCityCivilization(FCivilizationHandle Civ) const;
+
+	/** 这个文明由玩家操控（A-2）：开关打开、且是犹格文明 */
+	bool IsPlayerControlled(FCivilizationHandle Civ) const { return bPlayerControlsYog && IsOneCityCivilization(Civ); }
 
 	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
 	ECityPassResult EnterCity(FPersonHandle Person);

@@ -142,9 +142,11 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			}
 			const uint32* OldPolicy = LastPolicySignature.Find(Civ);
 			const bool bPolicy = !OldPolicy || *OldPolicy != PolicySignature;
+			const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：王、城主是玩家，不问；交战、精英照问
 			TSet<FString> King;
 			for (const XWAITree::FDecisionInfo& D : KingDecisions)
 			{
+				if (bPlayer) { break; }
 				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)
 					|| (D.When == TEXT("新政令") && bPolicy)) { King.Add(D.Name); }
 			}
@@ -159,7 +161,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			for (FCityHandle CityHandle : Cities)
 			{
 				const FCity* City = World.GetCities().Find(CityHandle);
-				if (!City) { continue; }
+				if (!City || bPlayer) { continue; }
 				const bool bBusy = City->ProductionQueue.Num() == 0
 					|| Happened(Config.CityEvents, [CityHandle](const FWorldEvent& E) { return E.City == CityHandle; });
 				const int32* LastPeriodic = LastAskedPeriodic.Find(CityHandle);
@@ -175,6 +177,16 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			// 战场（g6a）：和上次问过的一模一样就沿用上次的意图，否则问
 			TArray<FModelBattleAsk> AllBattles, Battles;
 			XWModelPrompt::FindBattles(World, Civ, AllBattles);
+			if (bPlayer)   // 玩家操控的犹格文明：只问精英的战术（普通人等玩家）；领头的不是精英就不问
+			{
+				TSet<FPersonHandle> PlayerElites;
+				XWRules::GetElitesOfCivilization(World, Civ, PlayerElites);
+				AllBattles.RemoveAll([&PlayerElites](FModelBattleAsk& Ask)
+				{
+					Ask.Members.RemoveAll([&PlayerElites](FPersonHandle M) { return !PlayerElites.Contains(M); });
+					return !PlayerElites.Contains(Ask.Leader) || Ask.Members.Num() == 0;
+				});
+			}
 			const TArray<FBattleMemory>* OldMemory = BattleMemory.Find(Civ);
 			for (const FModelBattleAsk& Ask : AllBattles)
 			{

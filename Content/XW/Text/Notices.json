@@ -41,6 +41,14 @@
       "Once": false,
       "Title": "{Subject}",
       "Body": "{Other}"
+    },
+    {
+      "Id": "Notice.GameOver.YogFallen",
+      "When": "Manual",
+      "Level": "Modal",
+      "Once": false,
+      "Title": "游戏结束",
+      "Body": "犹格文明覆灭了。"
     }
   ]
 }

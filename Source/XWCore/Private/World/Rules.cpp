@@ -102,7 +102,8 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		double Start = FPlatformTime::Seconds();
 		const FCivObservation CivObs = XWObserve::ObserveCivilization(World, Civ);
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
-		if (CivObs.Issuer.IsSet() && !Skip.Kings.Contains(Civ))   // 大模型管了的王不再替他下（g2）
+		const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：王和城主等玩家下令
+		if (CivObs.Issuer.IsSet() && !Skip.Kings.Contains(Civ) && !bPlayer)   // 大模型管了的王不再替他下（g2）
 		{
 			TArray<FXWCommand> Orders;
 			DecideKing(World, CivObs, Orders, &Skip);
@@ -114,7 +115,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
-			if (Skip.Governors.Contains(City)) { continue; }   // 大模型管了的城主（g2）
+			if (Skip.Governors.Contains(City) || bPlayer) { continue; }   // 大模型管了的城主（g2）、玩家当的城主（A-2）
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
@@ -2392,6 +2393,13 @@ namespace
 	 */
 	void RunBattles(FXWWorld& World, const FRuleSkip& Skip)
 	{
+		// 玩家操控的犹格文明（A-2）：轮到它的城、普通人就停在那儿等玩家（这个区域先不往下推），精英照旧
+		TSet<FPersonHandle> PlayerElites;
+		{
+			TArray<FCivilizationHandle> Civs;
+			World.GetEntities().GetAllCivilizations(Civs);
+			for (FCivilizationHandle Civ : Civs) { if (World.IsPlayerControlled(Civ)) { GetElitesOfCivilization(World, Civ, PlayerElites); } }
+		}
 		for (int32 Guard = 0; Guard < 1000; ++Guard)
 		{
 			FPersonHandle Actor;
@@ -2404,6 +2412,7 @@ namespace
 				{
 					// 轮到城（f3）：射程内有敌人就由城主（空缺时王）下「城出手」，打不着或下不成就空过，免得后面的人轮不到
 					const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor);
+					if (const FCity* Own = World.GetCities().Find(CityHandle); Own && World.IsPlayerControlled(Own->Civilization)) { continue; }   // 等玩家（A-2）
 					const int32 CursorBefore = Zone.Cursor;
 					const int32 ZonesBefore = World.BattleZones.Num();
 					const FCityObservation CityObs = XWObserve::ObserveCity(World, CityHandle);
@@ -2429,7 +2438,8 @@ namespace
 				}
 				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
 				const FPerson* P = World.GetEntities().FindPerson(A);
-				if (P && P->Civilization.IsSet() && !P->bRogue && !P->IsMonster() && P->IsOnMap() && P->IsStanding()) { Actor = A; }
+				if (P && P->Civilization.IsSet() && !P->bRogue && !P->IsMonster() && P->IsOnMap() && P->IsStanding()
+					&& (!World.IsPlayerControlled(P->Civilization) || PlayerElites.Contains(A))) { Actor = A; }   // 玩家的普通人：等玩家（A-2）
 			}
 			if (bCityPassed) { continue; }
 			if (!Actor.IsSet()) { return; }
@@ -3575,6 +3585,19 @@ namespace
 		const FRuleSkip* Skip = nullptr;
 	};
 
+	/** 照大模型给本文明精英选的事派出去、晋升（g6b）；没有答案什么都不做 */
+	void ApplyEliteAnswers(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats, const FRuleSkip* Skip)
+	{
+		if (!Skip) { return; }
+		for (const TPair<FString, FModelAnswer>& A : Skip->Answers)
+		{
+			if (!A.Value.bElite) { continue; }
+			const FPerson* P = World.GetEntities().FindPerson(A.Value.Elite);
+			if (!P || P->Civilization != Civ) { continue; }
+			ApplyElite(World, Stats, A.Value.Elite, A.Value.EliteChoice, A.Value.Reason);
+		}
+	}
+
 	/** 派人树的叶子：精英（g6b）照大模型的答案派；其余 11 个是原来的函数原样调用；「做成」= 这一步下了至少一条令 */
 	struct FDispatchLeaves
 	{
@@ -3593,15 +3616,8 @@ namespace
 			XWAITree::RegisterLeaf(EAITreeKind::Dispatch, TEXT("精英"), EAITreeNodeType::Action, [](void* C)
 			{
 				FDispatchTreeContext& X = *static_cast<FDispatchTreeContext*>(C);
-				if (!X.Skip) { return false; }
 				const int32 Before = X.Stats.Issued;
-				for (const TPair<FString, FModelAnswer>& A : X.Skip->Answers)
-				{
-					if (!A.Value.bElite) { continue; }
-					const FPerson* P = X.World.GetEntities().FindPerson(A.Value.Elite);
-					if (!P || P->Civilization != X.Civ) { continue; }
-					ApplyElite(X.World, X.Stats, A.Value.Elite, A.Value.EliteChoice, A.Value.Reason);
-				}
+				ApplyEliteAnswers(X.World, X.Civ, X.Stats, X.Skip);
 				return X.Stats.Issued > Before;
 			}, TEXT("照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做"));
 			Add(TEXT("救人"), &DispatchRescuers, TEXT("派人救倒下的本国人（f2；人命要紧，默认最先）"));
@@ -3634,10 +3650,21 @@ namespace
 		}
 
 		// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
-		World.RuleReserved = Skip.Reserved;   // 精英选了留在城里（g6b）：派人的叶子跳过他们
-		FDispatchTreeContext Dispatch{ World, CivHandle, Stats, &Skip };
-		XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
-		World.RuleReserved.Reset();
+		// 玩家操控的犹格文明（A-2）：只派精英（照大模型的答案），其余的人等玩家下令
+		const bool bPlayer = World.IsPlayerControlled(CivHandle);
+		TSet<FPersonHandle> PlayerElites;
+		if (bPlayer)
+		{
+			ApplyEliteAnswers(World, CivHandle, Stats, &Skip);
+			GetElitesOfCivilization(World, CivHandle, PlayerElites);
+		}
+		else
+		{
+			World.RuleReserved = Skip.Reserved;   // 精英选了留在城里（g6b）：派人的叶子跳过他们
+			FDispatchTreeContext Dispatch{ World, CivHandle, Stats, &Skip };
+			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
+			World.RuleReserved.Reset();
+		}
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)
@@ -3647,6 +3674,7 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
+			if (bPlayer && !PlayerElites.Contains(H)) { continue; }   // 玩家操控的普通人（A-2）
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
@@ -3742,6 +3770,18 @@ void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHand
 	Algo::StableSortBy(Pool, [&World](FPersonHandle H) { return -World.GetEntities().FindPerson(H)->GetDivinityCeiling(); });
 	const int32 N = FMath::Max(0, (int32)XWAIRules::GetThreshold(TEXT("每城精英数")));
 	for (int32 I = 0; I < N && I < Pool.Num(); ++I) { Out.Add(Pool[I]); }
+}
+
+void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSet<FPersonHandle>& Out)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle City : Cities)
+	{
+		TArray<FPersonHandle> CityElites;
+		GetElites(World, City, CityElites);
+		Out.Append(CityElites);
+	}
 }
 
 bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person)

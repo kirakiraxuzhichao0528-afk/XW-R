@@ -2794,7 +2794,8 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
 		// 规则兜底开着、有王：研究由王下令（AI c2），这里不再替他挑
 		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(XWDiplomacy::GetKing(*this, CivHandle));
-		if (!bKingDecides && Civ->Progress.GetCurrentResearch(Tree).IsNone())
+		// 玩家操控的犹格文明（A-2）：研究空着就空着，等玩家挑
+		if (!bKingDecides && !IsPlayerControlled(CivHandle) && Civ->Progress.GetCurrentResearch(Tree).IsNone())
 		{
 			const FName Next = XWProgress::PickNextResearch(Tree, Civ->Progress, Trees);
 			if (!Next.IsNone())
@@ -2850,6 +2851,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	//
 	// ⚠️ 放在研究**之后**：这一回合刚研完的节点，其解锁的政体与卡
 	//    应当立刻可用 —— 与尤里卡放在投燃料之后是同一个理由。
+	if (!IsPlayerControlled(CivHandle))   // 玩家操控的犹格文明（A-2）：政体和政令卡由玩家换
 	{
 		Civ = Entities.FindCivilization(CivHandle);
 

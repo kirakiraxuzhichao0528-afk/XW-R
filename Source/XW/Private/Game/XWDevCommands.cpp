@@ -1911,6 +1911,17 @@ namespace
 		XW_DEV_LOG(TEXT("直接建成（第 %d 格）：%s"), Tile, XWWonder::GetResultName(Result));
 	}
 
+	// --- XW.Player.Control（玩家介入 A-2）------------------------------------------
+
+	void PlayerControl(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (Args.Num() >= 1) { World.bPlayerControlsYog = FCString::Atoi(*Args[0]) != 0; }
+		XW_DEV_LOG(TEXT("玩家操控犹格文明：%s%s"), World.bPlayerControlsYog ? TEXT("开") : TEXT("关"), World.bGameOver ? TEXT("（游戏已结束）") : TEXT(""));
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
@@ -1984,6 +1995,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevWonderQueue, "XW.Wonder.Queue", "把构筑神迹排进生产队列。用法：XW.Wonder.Queue <城> <神迹 Id> [格]", WonderQueue)
 	XW_DEV_COMMAND(GXWDevWonderBuild, "XW.Wonder.Build", "直接建成构筑神迹。用法：XW.Wonder.Build <城> <神迹 Id> [格]", WonderBuild)
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "看一格的高度层、坡、离陆地格距、四邻能不能走。用法：XW.Tile.Show <格>", TileShow)
+	XW_DEV_COMMAND(GXWDevPlayerControl, "XW.Player.Control", "玩家操控犹格文明（王、城主、普通人不再由规则和大模型替他们决定）。用法：XW.Player.Control [0 | 1]", PlayerControl)
 
 	#undef XW_DEV_COMMAND
 }
