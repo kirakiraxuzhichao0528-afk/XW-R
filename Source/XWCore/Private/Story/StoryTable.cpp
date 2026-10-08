@@ -14,6 +14,9 @@
 #include "Serialization/JsonSerializer.h"
 #include "World/Chronicle.h"
 #include "World/Experience.h"
+#include "Entity/CityRegistry.h"
+#include "World/AppeasementTypes.h"
+#include "World/ResourceTypes.h"
 #include "Story/StoryEngine.h"
 #include "World/XWWorld.h"
 
@@ -109,6 +112,8 @@ namespace
 		TFunction<bool(const FXWWorld&, const FPerson*, const FString&, FValue&)> Get;
 		/** 带参数的字段：参数写得对不对（加载时查）；空 = 不查 */
 		TFunction<bool(const FString&, FString&)> CheckParam;
+		/** 触发的城 / 文明（从绑定里取，不走 Get；A-3g）：0 不是 · 1 触发城 · 2 触发城.文明 · 3 触发文明 · 4 触发对方文明 */
+		int32 TriggerSlot = 0;
 	};
 
 	/** 剧情参数：`<Id>`（发生过没有）· `<Id>.选项` / `<Id>.选项N`（第 N 次抉择选了第几项）· `<Id>.距今`。OutChoice：第几次抉择（1 起），0 = 不问选项 */
@@ -231,6 +236,18 @@ namespace
 			List.Add(MoveTemp(F));   // 写的 Id 在不在，读完整张表以后查（CheckStoryReferences）
 		}
 		{
+			auto Trigger = [](const TCHAR* Name, EStoryValueType Type, int32 Slot, const TCHAR* Note)
+			{
+				FField F; F.Name = Name; F.bPerson = false; F.Type = Type; F.TriggerSlot = Slot; F.Note = Note;
+				F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue&) { return false; };
+				List.Add(MoveTemp(F));
+			};
+			Trigger(TEXT("触发城"), EStoryValueType::Text, 1, TEXT("城挨打、城易主的那座城（城名）；别的触发点取不到"));
+			Trigger(TEXT("触发城.文明"), EStoryValueType::Civilization, 2, TEXT("那座城现在的主人"));
+			Trigger(TEXT("触发文明"), EStoryValueType::Civilization, 3, TEXT("城挨打 = 城的主人；城易主 = 新主人；认识新文明 = 认识了别人的那个文明"));
+			Trigger(TEXT("触发对方文明"), EStoryValueType::Civilization, 4, TEXT("城易主 = 原主人；认识新文明 = 被认识的那个文明"));
+		}
+		{
 			FField F; F.Name = TEXT("回合"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("现在第几回合");
 			F.Get = [](const FXWWorld& W, const FPerson*, const FString&, FValue& V) { V.Number = W.GetCurrentTurn(); return true; };
 			List.Add(MoveTemp(F));
@@ -303,10 +320,10 @@ namespace
 		return List;
 	}
 
-	/** 后果（A-3g 接上执行；现在只认名字） */
+	/** 后果（A-3g；改神性等 D-1 理性账本改完再加） */
 	const TArray<FString>& Effects()
 	{
-		static const TArray<FString> List = { TEXT("加经历"), TEXT("改四维"), TEXT("改神性"), TEXT("给物品"), TEXT("加响动"), TEXT("改关系值") };
+		static const TArray<FString> List = { TEXT("加经历"), TEXT("改四维"), TEXT("给金币"), TEXT("给资源"), TEXT("给安抚物"), TEXT("加响动"), TEXT("改关系值"), TEXT("安排剧情") };
 		return List;
 	}
 
@@ -531,6 +548,57 @@ namespace
 		Ctx.Error(TEXT("条件要写成一行字、数组，或只有一个键（全部 / 任一 / 不）的对象"));
 	}
 
+	// ---- 后果的参数（A-3g） ----
+
+	bool IsSignedNumber(const FString& Text) { return !Text.IsEmpty() && (Text.IsNumeric() || ((Text[0] == TEXT('+') || Text[0] == TEXT('-')) && Text.RightChop(1).IsNumeric())); }
+
+	/** 后果写得对不对：谁（角色 / 世界）、参数个数和内容。「安排剧情」的 Id 在读完整张表后查 */
+	void CheckEffect(const FStoryEffect& E, const FParseContext& Ctx)
+	{
+		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("后果「%s」：%s"), *E.Text, Why)); };
+		const bool bWorld = E.Who == WorldWho;
+		const bool bWorldEffect = E.Name == TEXT("加响动") || E.Name == TEXT("安排剧情");
+		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("要写成「世界.后果」") : TEXT("要写成「角色.后果」")); return; }
+		const TArray<FString>& A = E.Args;
+		if (E.Name == TEXT("加经历"))
+		{
+			if (A.Num() != 1 || !XWExperience::FindByName(A[0])) { Bad(TEXT("写「他.加经历 <Experiences.csv 里的经历名>」")); }
+		}
+		else if (E.Name == TEXT("改四维"))
+		{
+			bool bAttr = false;
+			for (int32 I = 0; A.Num() == 2 && I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeName((EAttribute)I)) { bAttr = true; } }
+			if (!bAttr || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.改四维 <力量 / 耐力 / 智力 / 敏捷> <±数>」")); }
+		}
+		else if (E.Name == TEXT("给金币"))
+		{
+			if (A.Num() != 1 || !IsSignedNumber(A[0])) { Bad(TEXT("写「他.给金币 <数>」")); }
+		}
+		else if (E.Name == TEXT("给资源"))
+		{
+			bool bRes = false;
+			for (const FResourceDefinition& R : XWResources::GetAll()) { if (A.Num() == 2 && (R.Name.ToString() == A[0] || R.DisplayName == A[0])) { bRes = true; } }
+			if (!bRes || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.给资源 <资源名> <份>」")); }
+		}
+		else if (E.Name == TEXT("给安抚物"))
+		{
+			EAppeasementTier Tier;
+			if (A.Num() < 1 || A.Num() > 2 || !XWData::FindEnumByName(A[0], &GetAppeasementTierName, Tier)) { Bad(TEXT("写「他.给安抚物 <品级> [种类]」，品级 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话")); }
+		}
+		else if (E.Name == TEXT("加响动"))
+		{
+			if (A.Num() != 1 || !A[0].IsNumeric()) { Bad(TEXT("写「世界.加响动 <数>」")); }
+		}
+		else if (E.Name == TEXT("改关系值"))
+		{
+			if (A.Num() != 2 || !Ctx.Story || !Ctx.Story->FindRole(A[0]) || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.改关系值 <对方角色> <±数>」")); }
+		}
+		else if (E.Name == TEXT("安排剧情"))
+		{
+			if (A.Num() != 2 || A[0].IsEmpty() || !A[1].IsNumeric()) { Bad(TEXT("写「世界.安排剧情 <剧情 Id> <几回合后>」")); }
+		}
+	}
+
 	// ---- 一段剧情 ----
 
 	/** 文字里的 `{谁.字段}`：谁要是角色或「世界」，字段要登记过（不带点的占位符是布告的参数，不查） */
@@ -735,8 +803,9 @@ namespace
 									Ctx.Error(FString::Printf(TEXT("后果「%s」要写成「谁.后果 参数…」，谁 = 角色或「世界」"), *Effect.Text));
 									continue;
 								}
-								if (!Effects().Contains(Effect.Name)) { Ctx.Error(FString::Printf(TEXT("后果「%s」没登记（%s）"), *Effect.Name, *FString::Join(Effects(), TEXT(" / ")))); }
+								if (!Effects().Contains(Effect.Name)) { Ctx.Error(FString::Printf(TEXT("后果「%s」没登记（%s）"), *Effect.Name, *FString::Join(Effects(), TEXT(" / ")))); continue; }
 								Effect.Args = TArray<FString>(TArrayView<const FString>(Parts).RightChop(1));
+								CheckEffect(Effect, Ctx);
 							}
 						}
 					}
@@ -773,6 +842,17 @@ namespace
 		FString Param;
 		OutField = FindField(Op.Param.IsEmpty() ? Op.Field : Op.Field + TEXT(".") + Op.Param, Param);
 		if (!OutField) { return EGet::Gone; }
+		if (OutField->TriggerSlot > 0)   // 触发的城 / 文明：从绑定里取（A-3g）
+		{
+			const FCity* City = World.GetCities().Find(Binding.TriggerCity);
+			switch (OutField->TriggerSlot)
+			{
+			case 1: if (!City) { return EGet::NoValue; } Out.Text = City->Name; return EGet::Ok;
+			case 2: if (!City) { return EGet::NoValue; } Out.Civ = City->Civilization; return EGet::Ok;
+			case 3: if (!Binding.TriggerCiv.IsSet()) { return EGet::NoValue; } Out.Civ = Binding.TriggerCiv; return EGet::Ok;
+			default: if (!Binding.TriggerOtherCiv.IsSet()) { return EGet::NoValue; } Out.Civ = Binding.TriggerOtherCiv; return EGet::Ok;
+			}
+		}
 		const FPerson* Person = nullptr;
 		if (OutField->bPerson)
 		{
@@ -795,7 +875,7 @@ namespace
 		case EStoryValueType::Civilization:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(V.Civ);
-			return Civ ? Civ->Name : TEXT("（无文明）");
+			return Civ ? Civ->Name : V.Civ.IsSet() ? TEXT("（已覆灭的文明）") : TEXT("（无文明）");
 		}
 		case EStoryValueType::List:         return FString::Join(V.List, TEXT("、"));
 		default:                            return TEXT("?");
@@ -958,6 +1038,16 @@ namespace
 			for (const FString& Id : Refs)
 			{
 				if (!Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s：条件里的剧情「%s」不存在"), *Where, *Id)); }
+			}
+			for (const FStoryPage& P : S.Pages)
+			{
+				for (const FStoryOption& O : P.Options)
+				{
+					for (const FStoryEffect& E : O.Effects)
+					{
+						if (E.Name == TEXT("安排剧情") && E.Args.Num() > 0 && !Find(E.Args[0])) { OutErrors.Add(FString::Printf(TEXT("%s：后果「%s」安排的剧情不存在"), *Where, *E.Text)); }
+					}
+				}
 			}
 			for (const FStoryRole& R : S.Roles)
 			{

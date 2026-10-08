@@ -2,7 +2,13 @@
 
 #include "Story/StoryEngine.h"
 
+#include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
+#include "World/AppeasementKinds.h"
+#include "World/AppeasementRoll.h"
+#include "World/Experience.h"
+#include "World/Items.h"
+#include "World/ResourceTypes.h"
 #include "Story/StoryTable.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
@@ -34,7 +40,7 @@ FArchive& operator<<(FArchive& Ar, FStoryState& State)
 	int32 Seed = State.Stream.GetCurrentSeed();
 	Ar << Seed;
 	if (Ar.IsLoading()) { State.Stream.Initialize(Seed); }
-	Ar << State.Records << State.Pending << State.Acquaintances;
+	Ar << State.Records << State.Pending << State.Scheduled << State.Acquaintances;
 	if (Ar.IsLoading()) { State.RebuildIndex(); }
 	return Ar;
 }
@@ -81,6 +87,9 @@ namespace
 	{
 		OutBinding = FStoryBinding();
 		OutBinding.MainRole = Story.Roles.Num() > 0 ? Story.Roles[0].Name : FString();
+		OutBinding.TriggerCity = Item.City;
+		OutBinding.TriggerCiv = Item.Civ;
+		OutBinding.TriggerOtherCiv = Item.OtherCiv;
 		for (const FStoryRole& Role : Story.Roles)
 		{
 			FPersonHandle Person;
@@ -113,11 +122,75 @@ namespace
 		return XWStory::Evaluate(World, Story.Condition, OutBinding) == EStoryTruth::True;
 	}
 
+	FStoryRecord* FindMutable(FXWWorld& World, const FString& Id)
+	{
+		const int32* I = World.StoryState.RecordIndex.Find(Id);
+		return I ? &World.StoryState.Records[*I] : nullptr;
+	}
+
+	float ParseSigned(const FString& Text) { return FCString::Atof(Text.StartsWith(TEXT("+")) ? *Text.RightChop(1) : *Text); }
+
+	/** 执行一条后果（A-3g）。人不在了跳过并记一行 */
+	void ApplyEffect(FXWWorld& World, const FStoryDef& Story, const FStoryEffect& E, const FStoryBinding& Binding)
+	{
+		const TArray<FString>& A = E.Args;
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果：%s"), *Story.Id, *E.Text);
+		if (E.Name == TEXT("加响动")) { World.PendingStoryClamor += FCString::Atof(*A[0]); return; }
+		if (E.Name == TEXT("安排剧情"))
+		{
+			FStoryScheduled& S = World.StoryState.Scheduled.AddDefaulted_GetRef();
+			S.Id = A[0];
+			S.Turn = World.GetCurrentTurn() + FMath::Max(0, FCString::Atoi(*A[1]));
+			return;
+		}
+		const FPersonHandle Who = Binding.Roles.FindRef(E.Who);
+		FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果「%s」：「%s」不在了，跳过"), *Story.Id, *E.Text, *E.Who); return; }
+		FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
+		if (E.Name == TEXT("加经历"))
+		{
+			if (const FExperienceDef* Def = XWExperience::FindByName(A[0])) { XWExperience::Record(World, Who, *Def, FPersonHandle(), FCityHandle(), P->Civilization); }
+		}
+		else if (E.Name == TEXT("改四维"))
+		{
+			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeName((EAttribute)I)) { P->Attributes.AddBonus((EAttribute)I, ParseSigned(A[1])); } }
+		}
+		else if (E.Name == TEXT("给金币"))
+		{
+			if (Civ) { Civ->Treasury.Values[(int32)EYieldType::Gold] += ParseSigned(A[0]); }
+		}
+		else if (E.Name == TEXT("给资源"))
+		{
+			for (const FResourceDefinition& R : XWResources::GetAll())
+			{
+				if (Civ && (R.Name.ToString() == A[0] || R.DisplayName == A[0])) { float& Have = Civ->ResourceStockpile.FindOrAdd(R.Name); Have = FMath::Max(0.0f, Have + ParseSigned(A[1])); }
+			}
+		}
+		else if (E.Name == TEXT("给安抚物"))
+		{
+			EAppeasementTier Tier;
+			const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
+			const FAppeasementKindDef* Kind = A.IsValidIndex(1) ? XWAppeasementKinds::Find(FName(*A[1])) : nullptr;
+			if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
+			if (Capital.IsSet() && Kind && XWData::FindEnumByName(A[0], &GetAppeasementTierName, Tier))
+			{
+				FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
+				Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 理性从犹格池划（同开发命令发放）
+				XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+			}
+		}
+		else if (E.Name == TEXT("改关系值"))
+		{
+			const FPerson* Other = World.GetEntities().FindPerson(Binding.Roles.FindRef(A[0]));
+			if (Other) { XWDiplomacy::AddStoryOpinion(World, P->Civilization, Other->Civilization, ParseSigned(A[1])); }
+		}
+	}
+
 	/**
 	 * 顺着跳页走一遍：每次抉择用 Path 里的下一个（从 1 数，按表里的先后）；Path 为空指针 = AI，选第一个能看到的。
 	 * 走得通返回 true，OutChoices 是走过的每次抉择；玩家的路径要正好用完、每次都是看得到的选项
 	 */
-	bool Walk(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, const TArray<int32>* Path, TArray<int32>& OutChoices)
+	bool Walk(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, const TArray<int32>* Path, TArray<int32>& OutChoices, FXWWorld* ApplyTo = nullptr)
 	{
 		OutChoices.Reset();
 		int32 Page = 0;
@@ -135,10 +208,7 @@ namespace
 			}
 			const FStoryOption& Option = Story.Pages[Page].Options[Pick];
 			OutChoices.Add(Pick + 1);
-			for (const FStoryEffect& Effect : Option.Effects)
-			{
-				UE_LOG(LogTemp, Verbose, TEXT("[XW.Story] 「%s」后果「%s」到 A-3g 才执行"), *Story.Id, *Effect.Text);
-			}
+			if (ApplyTo) { for (const FStoryEffect& Effect : Option.Effects) { ApplyEffect(*ApplyTo, Story, Effect, Binding); } }   // 后果（A-3g）
 			if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { break; }
 			const int32 Target = XWStory::FindPage(Story, Option.Goto);
 			Page = Target != INDEX_NONE ? Target : Page + 1;
@@ -146,18 +216,15 @@ namespace
 		return !Path || OutChoices.Num() == Path->Num();   // 多了也不行
 	}
 
-	TArray<int32> PlayAsAI(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
+	/** AI 走一遍并执行后果 */
+	TArray<int32> PlayAsAI(FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
 	{
 		TArray<int32> Choices;
-		Walk(World, Story, Binding, nullptr, Choices);
+		Walk(World, Story, Binding, nullptr, Choices, &World);
 		return Choices;
 	}
 
-	FStoryRecord* FindMutable(FXWWorld& World, const FString& Id)
-	{
-		const int32* I = World.StoryState.RecordIndex.Find(Id);
-		return I ? &World.StoryState.Records[*I] : nullptr;
-	}
+
 
 	void Happen(FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
 	{
@@ -176,12 +243,21 @@ namespace
 		}
 		Record.Civ = Record.Roles.Num() > 0 ? Record.Roles[0].Civ : FCivilizationHandle();
 		if (const FCivilization* Civ = World.GetEntities().FindCivilization(Record.Civ)) { Record.CivName = Civ->Name; }
+		Record.TriggerCity = Binding.TriggerCity;
+		Record.TriggerCiv = Binding.TriggerCiv;
+		Record.TriggerOtherCiv = Binding.TriggerOtherCiv;
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
-		if (World.IsPlayerControlled(Record.Civ)) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
-		else { Record.Choices = PlayAsAI(World, Story, Binding); }
+		const bool bPlayer = World.IsPlayerControlled(Record.Civ);
+		if (bPlayer) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
+		const FString Id = Record.Id;
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 第 %d 回合「%s」发生：%s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
+		if (!bPlayer)   // 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
+		{
+			const TArray<int32> Choices = PlayAsAI(World, Story, Binding);
+			if (FStoryRecord* Added = FindMutable(World, Id)) { Added->Choices = Choices; }
+		}
 	}
 
 	/** 一个触发：这个触发点上还没发生过的剧情按表里的先后一段段试 */
@@ -206,7 +282,7 @@ namespace
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
 		TArray<FStoryAcquaintance> Next;
-		bool bNew = false;
+		TArray<TPair<FCivilizationHandle, FCivilizationHandle>> NewPairs;
 		for (FCivilizationHandle Civ : Civs)
 		{
 			FStoryAcquaintance& Now = Next.AddDefaulted_GetRef();
@@ -218,11 +294,14 @@ namespace
 			const FStoryAcquaintance* Before = World.StoryState.Acquaintances.FindByPredicate([Civ](const FStoryAcquaintance& A) { return A.Civ == Civ; });
 			for (FCivilizationHandle Other : Now.Known)
 			{
-				if (Before && !Before->Known.Contains(Other)) { bNew = true; }   // 文明刚出现那一回合不算（没有「以前」可比）
+				if (Before && !Before->Known.Contains(Other)) { NewPairs.Emplace(Civ, Other); }   // 文明刚出现那一回合不算（没有「以前」可比）
 			}
 		}
 		World.StoryState.Acquaintances = MoveTemp(Next);
-		if (bNew) { Note(World, MetCivilization, FPersonHandle()); }
+		for (const TPair<FCivilizationHandle, FCivilizationHandle>& Pair : NewPairs)   // 每认识一对报一次（A-3g：带上双方文明）
+		{
+			Note(World, MetCivilization, FPersonHandle(), FPersonHandle(), FCityHandle(), Pair.Key, Pair.Value);
+		}
 	}
 }
 
@@ -232,7 +311,7 @@ void Reset(FXWWorld& World, int32 Seed)
 	World.StoryState.Stream.Initialize(Seed ^ 0x5701A1);
 }
 
-void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other, FCityHandle City)
+void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ, FCivilizationHandle OtherCiv)
 {
 	if (!HasStoriesOn(Trigger)) { return; }   // 没有剧情挂在上面：不记（长跑表里没有碎片剧情时什么都不攒）
 	FStoryPendingTrigger& Item = World.StoryState.Pending.AddDefaulted_GetRef();
@@ -240,6 +319,8 @@ void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPerso
 	Item.Subject = Subject;
 	Item.Other = Other;
 	Item.City = City;
+	Item.Civ = Civ;
+	Item.OtherCiv = OtherCiv;
 	Item.Turn = World.GetCurrentTurn();
 }
 
@@ -266,14 +347,15 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 		{
 			return P.Trigger == TEXT("城挨打") && P.City == Event.City && P.Turn == Event.Turn;
 		});
-		if (!bAlready) { Note(World, TEXT("城挨打"), FPersonHandle(), FPersonHandle(), Event.City); }   // 同一座城每回合只算一次
+		const FCity* Hit = World.GetCities().Find(Event.City);
+		if (!bAlready) { Note(World, TEXT("城挨打"), FPersonHandle(), FPersonHandle(), Event.City, Hit ? Hit->Civilization : FCivilizationHandle()); }   // 同一座城每回合只算一次
 		break;
 	}
 	case EWorldEventKind::Chronicle:
 	{
 		const EChronicleKind Kind = (EChronicleKind)Event.ChronicleKind;
-		Note(World, FString(TEXT("编年史.")) + GetChronicleKindName(Kind), Event.Person, FPersonHandle(), Event.City);
-		if (Kind == EChronicleKind::CityCaptured) { Note(World, TEXT("城易主"), FPersonHandle(), FPersonHandle(), Event.City); }
+		Note(World, FString(TEXT("编年史.")) + GetChronicleKindName(Kind), Event.Person, FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv);
+		if (Kind == EChronicleKind::CityCaptured) { Note(World, TEXT("城易主"), FPersonHandle(), FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv); }
 		break;
 	}
 	default:
@@ -291,10 +373,31 @@ void Resolve(FXWWorld& World, bool bTurnStart)
 		Start.Turn = World.GetCurrentTurn();
 		Process(World, Start);
 	}
-	// 结算中途发生的剧情不会再报触发（后果在 A-3g）；保险起见每轮只处理开始时攒下的
+	// 每轮只处理开始时攒下的；这一轮里新报的（后果引起的）留到下一次结算
 	const TArray<FStoryPendingTrigger> Items = MoveTemp(World.StoryState.Pending);
 	World.StoryState.Pending.Reset();
 	for (const FStoryPendingTrigger& Item : Items) { Process(World, Item); }
+
+	// 「安排剧情」到期的（A-3g）：直接试那一段（不看它的触发点），这回合不满足就作废
+	if (bTurnStart)
+	{
+		TArray<FStoryScheduled> Due;
+		for (int32 I = World.StoryState.Scheduled.Num() - 1; I >= 0; --I)
+		{
+			if (World.StoryState.Scheduled[I].Turn <= World.GetCurrentTurn()) { Due.Insert(World.StoryState.Scheduled[I], 0); World.StoryState.Scheduled.RemoveAt(I); }
+		}
+		for (const FStoryScheduled& S : Due)
+		{
+			const FStoryDef* Story = XWStory::FindStory(S.Id);
+			if (!Story || World.StoryState.Find(S.Id)) { continue; }
+			FStoryPendingTrigger Item;
+			Item.Trigger = Story->Trigger;
+			Item.Turn = World.GetCurrentTurn();
+			FStoryBinding Binding;
+			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }
+			else { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 安排的「%s」到期时条件不满足，作废"), *S.Id); }
+		}
+	}
 }
 
 FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record)
@@ -305,6 +408,9 @@ FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record)
 	{
 		if (World.GetEntities().FindPerson(R.Person)) { Binding.Roles.Add(R.Role, R.Person); }
 	}
+	Binding.TriggerCity = Record.TriggerCity;
+	Binding.TriggerCiv = Record.TriggerCiv;
+	Binding.TriggerOtherCiv = Record.TriggerOtherCiv;
 	return Binding;
 }
 
@@ -333,6 +439,9 @@ EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FStrin
 	Record->Choices = Path;
 	Record->bByPlayer = true;
 	Record->bAwaitingPlayer = false;
+	const FStoryBinding Binding = MakeBinding(World, *Record);
+	TArray<int32> Walked;
+	Walk(World, *XWStory::FindStory(Id), Binding, &Path, Walked, &World);   // 后果（A-3g）
 	UE_LOG(LogTemp, Log, TEXT("[XW.Story] 玩家给「%s」选了 %d 次"), *Id, Path.Num());
 	return EStoryChoiceResult::Ok;
 }
@@ -343,7 +452,11 @@ void AutoChooseAwaiting(FXWWorld& World)
 	{
 		if (!Record.bAwaitingPlayer) { continue; }
 		Record.bAwaitingPlayer = false;
-		if (const FStoryDef* Story = XWStory::FindStory(Record.Id)) { Record.Choices = PlayAsAI(World, *Story, MakeBinding(World, Record)); }
+		if (const FStoryDef* Story = XWStory::FindStory(Record.Id))
+		{
+			const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, Record));   // 后果在这里执行（A-3g）
+			if (FStoryRecord* Again = FindMutable(World, Record.Id)) { Again->Choices = Choices; }
+		}
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」玩家没选，回合推进时替选第一项"), *Record.Id);
 	}
 }

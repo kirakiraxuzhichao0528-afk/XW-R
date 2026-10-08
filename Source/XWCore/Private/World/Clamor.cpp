@@ -19,6 +19,7 @@ const TCHAR* GetClamorSourceName(EClamorSource Source)
 	case EClamorSource::OracleTasks:     return TEXT("神谕任务");
 	case EClamorSource::GodPower:        return TEXT("动用神力");
 	case EClamorSource::Sacrifice:       return TEXT("献祭");
+	case EClamorSource::Story:           return TEXT("剧情");
 	default:                             return TEXT("未知来源");
 	}
 }
@@ -160,6 +161,8 @@ void TickClamor(FXWWorld& World)
 	By[(int32)EClamorSource::GodPower] =
 		XWSequence::TickMythicForms(World) + World.PendingCombatClamor;
 	World.PendingCombatClamor = 0.0f;
+	By[(int32)EClamorSource::Story] = World.PendingStoryClamor;   // 剧情的后果（A-3g），同样是流量
+	World.PendingStoryClamor = 0.0f;
 
 	// ⏳ 其余两项（神谕任务 / 献祭）的动作还不存在 —— 保持 0。
 	//    ⚠️ 别在这里写个假公式凑数：⭐ 那会让"它已经接上了"变成一句假话。

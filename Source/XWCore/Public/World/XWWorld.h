@@ -803,6 +803,9 @@ public:
 	 */
 	float PendingCombatClamor = 0.0f;
 
+	/** 剧情的后果「加响动」攒在这里，下次响动结算时取走（玩家介入 A-3g，同 `PendingCombatClamor`） */
+	float PendingStoryClamor = 0.0f;
+
 	/**
 	 * ⭐ 最小版「AI 会去打」的总开关（M7.3）。
 	 *
@@ -1273,7 +1276,9 @@ public:
 	// ⭐ 同日（玩家介入 A-3f1）：`FXWWorld::StoryState`（碎片剧情）、`FPerson::bEverLeftCity` —— 71 → 72。
 	// ⭐ 同日（玩家介入 A-3f2）：`FStoryRecord::bAwaitingPlayer`（等玩家选的剧情）—— 72 → 73。
 	// ⭐ 同日（玩家介入 A-3f3）：`FStoryRecord::CivName`（文明名快照）—— 73 → 74。
-	static constexpr int32 SaveStateVersion = 74;
+	// ⭐ 同日（玩家介入 A-3g1）：剧情的后果（响动来源「剧情」`PendingStoryClamor`、关系值来源「剧情里的事」 9 → 10 类）、
+	//    待结算触发和记录带上触发的城 / 文明、「安排剧情」—— 74 → 75。
+	static constexpr int32 SaveStateVersion = 75;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -22,6 +22,10 @@ struct FStoryBinding
 	TMap<FString, FPersonHandle> Roles;
 	/** 主角色名（「本国」= 他的文明） */
 	FString MainRole;
+	/** 触发的城 / 文明（城挨打、城易主、认识新文明；条件里的 `世界.触发城` 等，A-3g） */
+	FCityHandle TriggerCity;
+	FCivilizationHandle TriggerCiv;
+	FCivilizationHandle TriggerOtherCiv;
 };
 
 /**

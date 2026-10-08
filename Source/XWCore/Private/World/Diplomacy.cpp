@@ -79,6 +79,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::DemandedFromUs: return TEXT("向我索要");
 	case EOpinionSource::RejectedDemand: return TEXT("拒绝我的索要");
 	case EOpinionSource::LiberatedOurCity: return TEXT("解放了我的城");
+	case EOpinionSource::Story:         return TEXT("剧情里的事");
 	case EOpinionSource::AtWar:         return TEXT("正在交战");
 	case EOpinionSource::Delegation:    return TEXT("代表团");
 	case EOpinionSource::TradeRoutes:   return TEXT("商路");
@@ -740,6 +741,11 @@ void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizati
 void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver)
 {
 	AddMemory(World, Receiver, Liberator, EOpinionSource::LiberatedOurCity, World.DiplomacyParams.OpinionCityLiberated);
+}
+
+void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value)
+{
+	AddMemory(World, From, Toward, EOpinionSource::Story, Value);
 }
 
 

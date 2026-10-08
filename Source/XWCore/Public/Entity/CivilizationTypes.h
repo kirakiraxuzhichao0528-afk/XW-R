@@ -108,7 +108,7 @@ struct FDiplomaticTie
  */
 struct FOpinionMemory
 {
-	static constexpr int32 Num = 9;   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和 · 和我做过交易 · 对我违约 · 向我索要 · 拒绝我的索要（后 4 类 w4）
+	static constexpr int32 Num = 10;   // + 剧情里的事（玩家介入 A-3g）   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和 · 和我做过交易 · 对我违约 · 向我索要 · 拒绝我的索要（后 4 类 w4）
 
 	float Values[Num] = {};
 

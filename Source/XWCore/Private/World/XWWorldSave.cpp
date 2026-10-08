@@ -156,6 +156,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, Appearances);
 	Mark(TEXT("PendingCombatClamor"));
 	Ar << PendingCombatClamor;
+	Ar << PendingStoryClamor;   // 玩家介入 A-3g —— 74 → 75
 	Mark(TEXT("BattleZones"));   // ER-6-11d d2-a
 	Ar << BattleZones;
 	Mark(TEXT("Effects"));   // ER-6-11d d2-c

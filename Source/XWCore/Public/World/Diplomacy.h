@@ -143,6 +143,7 @@ enum class EOpinionSource : uint8
 	DemandedFromUs,  // 向我索要（w4）
 	RejectedDemand,  // 拒绝我的索要（w4）
 	LiberatedOurCity, // 解放了我的城（玩家介入 A-1）
+	Story,           // 剧情的后果「改关系值」（玩家介入 A-3g）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团
@@ -312,6 +313,9 @@ namespace XWDiplomacy
 
 	/** 解放（玩家介入 A-1）：原主对解放者记一笔「解放了我的城」 */
 	XWCORE_API void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver);
+
+	/** 剧情的后果「改关系值」（玩家介入 A-3g）：From 对 Toward 的关系值记一笔（来源「剧情」，同别的记账一样夹在上下限里、慢慢淡忘） */
+	XWCORE_API void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
 	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);

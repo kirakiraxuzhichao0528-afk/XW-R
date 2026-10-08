@@ -80,6 +80,9 @@ enum class EClamorSource : uint8
 	/** ⏳ 献祭 —— ⚠️ **现在恒为 0**，M11 */
 	Sacrifice,
 
+	/** 剧情的后果「加响动」（玩家介入 A-3g）：流量，同打架那份，攒在 `PendingStoryClamor` 上、结算时取走 */
+	Story,
+
 	Num
 };
 

@@ -52,6 +52,10 @@ struct FStoryRecord
 	FString Summary;
 	/** 是玩家选的（A-3f2） */
 	bool bByPlayer = false;
+	/** 触发的城 / 文明（A-3g；等玩家选时用它把绑定复原） */
+	FCityHandle TriggerCity;
+	FCivilizationHandle TriggerCiv;
+	FCivilizationHandle TriggerOtherCiv;
 	/** 还在等玩家选（主角色的文明由玩家操控时；A-3f2）。等的时候 `Choices` 是空的 */
 	bool bAwaitingPlayer = false;
 
@@ -60,6 +64,7 @@ struct FStoryRecord
 	friend FArchive& operator<<(FArchive& Ar, FStoryRecord& R)
 	{
 		Ar << R.Id << R.Turn << R.Civ << R.CivName << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
+		Ar << R.TriggerCity << R.TriggerCiv << R.TriggerOtherCiv;
 		return Ar;
 	}
 };
@@ -70,13 +75,28 @@ struct FStoryPendingTrigger
 	FString Trigger;
 	FPersonHandle Subject;
 	FPersonHandle Other;
-	/** 有关的城（城挨打、城易主；A-3g 给条件用） */
+	/** 有关的城 / 文明（城挨打、城易主、认识新文明；条件里的「世界.触发城」等） */
 	FCityHandle City;
+	FCivilizationHandle Civ;
+	FCivilizationHandle OtherCiv;
 	int32 Turn = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FStoryPendingTrigger& P)
 	{
-		Ar << P.Trigger << P.Subject << P.Other << P.City << P.Turn;
+		Ar << P.Trigger << P.Subject << P.Other << P.City << P.Civ << P.OtherCiv << P.Turn;
+		return Ar;
+	}
+};
+
+/** 后果「安排剧情」排下的（A-3g）：到 Turn 那回合直接试 Id 那段（不看它的触发点），不满足就作废 */
+struct FStoryScheduled
+{
+	FString Id;
+	int32 Turn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FStoryScheduled& S)
+	{
+		Ar << S.Id << S.Turn;
 		return Ar;
 	}
 };
@@ -101,6 +121,7 @@ struct FStoryState
 	FRandomStream Stream;
 	TArray<FStoryRecord> Records;
 	TArray<FStoryPendingTrigger> Pending;
+	TArray<FStoryScheduled> Scheduled;
 	/** 按文明句柄序 */
 	TArray<FStoryAcquaintance> Acquaintances;
 
@@ -136,7 +157,8 @@ namespace XWStoryEngine
 	XWCORE_API void Reset(FXWWorld& World, int32 Seed);
 
 	/** 报一次世界触发点（只记下，等 `Resolve`） */
-	XWCORE_API void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), FCityHandle City = FCityHandle());
+	XWCORE_API void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), FCityHandle City = FCityHandle(),
+		FCivilizationHandle Civ = FCivilizationHandle(), FCivilizationHandle OtherCiv = FCivilizationHandle());
 
 	/** 世界事件来了：倒下 / 打倒敌人、被救起、晋升、通关神迹、城挨打（每城每回合一次）、编年史.<种类>、城易主（`XWEvents::Note` 调） */
 	XWCORE_API void OnEvent(FXWWorld& World, const FWorldEvent& Event);
