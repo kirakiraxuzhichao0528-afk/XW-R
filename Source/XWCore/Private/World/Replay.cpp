@@ -98,6 +98,7 @@ FString SkipToJson(const FXWWorld& World, int32 Turn, const FRuleSkip& Skip)
 	S->SetArrayField(TEXT("governors"), HandlesJson(Skip.Governors.Array()));
 	S->SetArrayField(TEXT("people"), HandlesJson(Skip.People.Array()));
 	S->SetArrayField(TEXT("reserved"), HandlesJson(Skip.Reserved.Array()));
+	if (Skip.bModelStories) { S->SetBoolField(TEXT("modelStories"), true); }   // A-3i：这回合新发生的剧情等大模型选
 
 	TArray<TSharedPtr<FJsonValue>> Answers;
 	for (const TPair<FString, FModelAnswer>& A : Skip.Answers)   // 插入的先后
@@ -118,6 +119,15 @@ FString SkipToJson(const FXWWorld& World, int32 Turn, const FRuleSkip& Skip)
 			Choice->SetObjectField(TEXT("job"), JobJson(A.Value.EliteChoice.Job));
 			Choice->SetStringField(TEXT("text"), A.Value.EliteChoice.Text);
 			O->SetObjectField(TEXT("choice"), Choice);
+		}
+		if (A.Value.bStory)   // 剧情选的路线（A-3i）
+		{
+			TSharedRef<FJsonObject> Story = MakeShared<FJsonObject>();
+			Story->SetStringField(TEXT("id"), A.Value.StoryId);
+			TArray<TSharedPtr<FJsonValue>> Path;
+			for (int32 P : A.Value.StoryPath) { Path.Add(MakeShared<FJsonValueNumber>(P)); }
+			Story->SetArrayField(TEXT("path"), Path);
+			O->SetObjectField(TEXT("story"), Story);
 		}
 		Answers.Add(MakeShared<FJsonValueObject>(O));
 	}
@@ -176,6 +186,7 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 	ReadSet(TEXT("governors"), Out.Governors);
 	ReadSet(TEXT("people"), Out.People);
 	ReadSet(TEXT("reserved"), Out.Reserved);
+	S->TryGetBoolField(TEXT("modelStories"), Out.bModelStories);
 
 	const TArray<TSharedPtr<FJsonValue>>* Answers = nullptr;
 	if (S->TryGetArrayField(TEXT("answers"), Answers))
@@ -209,6 +220,14 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 				const TSharedPtr<FJsonObject>* Job = nullptr;
 				if ((*Choice)->TryGetObjectField(TEXT("job"), Job)) { A.EliteChoice.Job = JobFrom(*Job); }
 				A.EliteChoice.Text = (*Choice)->GetStringField(TEXT("text"));
+			}
+			const TSharedPtr<FJsonObject>* Story = nullptr;
+			if (O->TryGetObjectField(TEXT("story"), Story))
+			{
+				A.bStory = true;
+				A.StoryId = (*Story)->GetStringField(TEXT("id"));
+				const TArray<TSharedPtr<FJsonValue>>* Path = nullptr;
+				if ((*Story)->TryGetArrayField(TEXT("path"), Path)) { for (const TSharedPtr<FJsonValue>& P : *Path) { A.StoryPath.Add((int32)P->AsNumber()); } }
 			}
 			Out.Answers.Add(O->GetStringField(TEXT("key")), MoveTemp(A));
 		}

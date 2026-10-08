@@ -380,7 +380,7 @@ void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 
 const TArray<FString>& GetDecisionWhenValues()
 {
-	static const TArray<FString> Values = { TEXT("不问"), TEXT("有候选就问"), TEXT("外交大事或定期"), TEXT("队列空或城出事"), TEXT("定期"), TEXT("交战变化"), TEXT("闲下来"), TEXT("隔回合问"), TEXT("新政令") };
+	static const TArray<FString> Values = { TEXT("不问"), TEXT("有候选就问"), TEXT("外交大事或定期"), TEXT("队列空或城出事"), TEXT("定期"), TEXT("交战变化"), TEXT("闲下来"), TEXT("隔回合问"), TEXT("新政令"), TEXT("有剧情就问") };
 	return Values;
 }
 

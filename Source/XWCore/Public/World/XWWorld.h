@@ -1017,6 +1017,12 @@ public:
 	/** 碎片剧情引擎开着（玩家介入 A-3g2；不进存档）：场景测试默认关（剧情表是游戏内容，会改场景里的人） */
 	bool bStoryEngine = true;
 
+	/**
+	 * 这一轮结算里新发生的剧情等大模型选（A-3i；不进存档）：`RunHeldRules` 按 `FRuleSkip::bModelStories` 打开、结算完关掉。
+	 * 关着时剧情由 AI 当场选，长跑不变
+	 */
+	bool bModelPicksStories = false;
+
 	/** 游戏结束：犹格文明（玩家）覆灭了（A-2；不进存档）。表现层看到它就不再结束回合 */
 	bool bGameOver = false;
 
@@ -1285,7 +1291,7 @@ public:
 	// ⭐ 同日（玩家介入 A-3f3）：`FStoryRecord::CivName`（文明名快照）—— 73 → 74。
 	// ⭐ 同日（玩家介入 A-3g1）：剧情的后果（响动来源「剧情」`PendingStoryClamor`、关系值来源「剧情里的事」 9 → 10 类）、
 	//    待结算触发和记录带上触发的城 / 文明、「安排剧情」—— 74 → 75。
-	static constexpr int32 SaveStateVersion = 75;
+	static constexpr int32 SaveStateVersion = 76;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

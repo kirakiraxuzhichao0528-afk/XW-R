@@ -143,6 +143,10 @@ struct FModelAnswer
 	bool bElite = false;
 	FPersonHandle Elite;
 	FEliteOption EliteChoice;
+	/** 剧情选了哪条路线（玩家介入 A-3i）：`bStory` 时有效，补跑规则时由 `XWStoryEngine::ApplyModelAnswers` 生效 */
+	bool bStory = false;
+	FString StoryId;
+	TArray<int32> StoryPath;
 };
 
 /**
@@ -186,6 +190,9 @@ struct FRuleSkip
 
 	/** 这回合写进的记忆（g6c；g7 重放时照原样写回，提示词才对得上）。规则不读它 */
 	TArray<TPair<FPersonHandle, FModelMemory>> MemoryWrites;
+
+	/** 这回合开着大模型（玩家介入 A-3i）：这一轮新发生的剧情等它下回合选。「先停再补」不问时为 false，长跑不变 */
+	bool bModelStories = false;
 };
 
 

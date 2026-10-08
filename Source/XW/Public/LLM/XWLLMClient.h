@@ -40,6 +40,8 @@ struct FXWLLMConfig
 	int32 EliteIdlePeriod = 10;
 	/** 一个请求里最多问几个精英 */
 	int32 ElitesPerRequest = 4;
+	/** 一个文明一回合最多问几段剧情（玩家介入 A-3i；多出来的结算时替选第一项） */
+	int32 StoriesPerRequest = 2;
 	/** 一个请求里最多带几个城主：只算这回合真有题目的城，最久没问过的城先 */
 	int32 GovernorsPerRequest = 10;
 	/** 决策表「隔回合问」的那几项：同一座城隔几回合问一次 */

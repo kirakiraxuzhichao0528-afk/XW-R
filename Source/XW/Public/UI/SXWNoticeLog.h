@@ -39,8 +39,10 @@ struct FXWStoryLogRow
 	FString Summary;
 	/** 选了什么（选项原文，「 → 」连；没有抉择为空） */
 	FString Choices;
-	/** 0 = AI 选的 · 1 = 玩家选的 · 2 = 还在等玩家选 */
+	/** 0 = AI 选的 · 1 = 玩家选的 · 2 = 还在等玩家选 · 3 = 大模型选的 · 4 = 还在等大模型选（A-3i） */
 	int32 Status = 0;
+	/** 大模型给的理由（Status 3） */
+	FString Reason;
 };
 
 /**

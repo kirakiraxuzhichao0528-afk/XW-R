@@ -12,6 +12,7 @@
 #include "Story/StoryTable.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
+#include "World/Rules.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -249,14 +250,46 @@ namespace
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
 		const bool bPlayer = World.IsPlayerControlled(Record.Civ);
 		if (bPlayer) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
+		// 开着大模型（A-3i）：主角色有文明、本人还在，就等下回合由他本人选
+		const bool bModelCandidate = !bPlayer && World.bModelPicksStories && Record.Civ.IsSet() && Record.Roles.Num() > 0
+			&& World.GetEntities().FindPerson(Record.Roles[0].Person) != nullptr;
 		const FString Id = Record.Id;
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 第 %d 回合「%s」发生：%s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
-		if (!bPlayer)   // 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
+		if (bPlayer) { return; }
+		if (bModelCandidate)   // 只有一条路线（没有真的抉择）就不问
 		{
-			const TArray<int32> Choices = PlayAsAI(World, Story, Binding);
-			if (FStoryRecord* Added = FindMutable(World, Id)) { Added->Choices = Choices; }
+			TArray<FStoryRoute> Routes;
+			ListRoutes(World, Story, Binding, 2, Routes);
+			if (Routes.Num() >= 2)
+			{
+				if (FStoryRecord* Added = FindMutable(World, Id)) { Added->bAwaitingModel = true; }
+				UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」等大模型选（下回合）"), *Id);
+				return;
+			}
+		}
+		// 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
+		const TArray<int32> Choices = PlayAsAI(World, Story, Binding);
+		if (FStoryRecord* Added = FindMutable(World, Id)) { Added->Choices = Choices; }
+	}
+
+	/** 等大模型选的、而且是上回合或更早发生的（A-3i）：这一轮还没答上，替它选第一项 */
+	void AutoChooseModelOverdue(FXWWorld& World)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		for (int32 I = 0; I < World.StoryState.Records.Num(); ++I)
+		{
+			const FStoryRecord& Record = World.StoryState.Records[I];
+			if (!Record.bAwaitingModel || Record.Turn >= Turn) { continue; }
+			const FString Id = Record.Id;
+			World.StoryState.Records[I].bAwaitingModel = false;
+			if (const FStoryDef* Story = XWStory::FindStory(Id))
+			{
+				const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, World.StoryState.Records[I]));
+				if (FStoryRecord* Again = FindMutable(World, Id)) { Again->Choices = Choices; }
+			}
+			UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」大模型没答上，替选第一项"), *Id);
 		}
 	}
 
@@ -369,6 +402,7 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 void Resolve(FXWWorld& World, bool bTurnStart)
 {
 	if (!World.bStoryEngine) { return; }
+	if (bTurnStart) { AutoChooseModelOverdue(World); }   // A-3i：上回合等大模型的，这回合没答上
 	CheckAcquaintances(World);
 	if (bTurnStart && HasStoriesOn(TurnStart))
 	{
@@ -465,6 +499,83 @@ void AutoChooseAwaiting(FXWWorld& World)
 	}
 }
 
+void ListRoutes(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, int32 Max, TArray<FStoryRoute>& Out)
+{
+	Out.Reset();
+	// 深搜：(页, 已选的路径, 已选的原文)；同 Walk 的走法
+	struct FStep { int32 Page; TArray<int32> Path; TArray<FString> Texts; };
+	TArray<FStep> Stack;
+	Stack.Add({ 0, {}, {} });
+	while (Stack.Num() > 0 && Out.Num() < Max)
+	{
+		FStep Step = Stack.Pop();
+		int32 Page = Step.Page;
+		TArray<int32> Visible;
+		for (int32 Guard = 0; Guard < 64 && Story.Pages.IsValidIndex(Page); ++Guard)
+		{
+			XWStory::GetVisibleOptions(World, Story.Pages[Page], Binding, Visible);
+			if (Visible.Num() > 0) { break; }
+			++Page;
+		}
+		if (!Story.Pages.IsValidIndex(Page) || Visible.Num() == 0 || Step.Path.Num() >= 64)   // 走到头了
+		{
+			Out.Add({ Step.Path, FString::Join(Step.Texts, TEXT(" → ")) });
+			continue;
+		}
+		for (int32 V = Visible.Num() - 1; V >= 0; --V)   // 倒着压栈：先出来的是表里靠前的
+		{
+			const FStoryOption& Option = Story.Pages[Page].Options[Visible[V]];
+			FStep Next;
+			Next.Path = Step.Path;
+			Next.Path.Add(Visible[V] + 1);
+			Next.Texts = Step.Texts;
+			Next.Texts.Add(XWStory::FormatText(World, Option.Text, Binding));
+			if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { Next.Page = INDEX_NONE; }
+			else
+			{
+				const int32 Target = XWStory::FindPage(Story, Option.Goto);
+				Next.Page = Target != INDEX_NONE ? Target : Page + 1;
+			}
+			Stack.Add(MoveTemp(Next));
+		}
+	}
+}
+
+void GetAwaitingModel(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out)
+{
+	Out.Reset();
+	for (const FStoryRecord& R : World.StoryState.Records) { if (R.bAwaitingModel && R.Civ == Civ) { Out.Add(&R); } }
+}
+
+void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip)
+{
+	for (const TPair<FString, FModelAnswer>& A : Skip.Answers)   // 插入的先后：确定
+	{
+		if (!A.Value.bStory) { continue; }
+		const FString Id = A.Value.StoryId;
+		FStoryRecord* Record = FindMutable(World, Id);
+		const FStoryDef* Story = XWStory::FindStory(Id);
+		if (!Record || !Story || !Record->bAwaitingModel) { continue; }
+		Record->bAwaitingModel = false;
+		const FStoryBinding Binding = MakeBinding(World, *Record);
+		TArray<int32> Choices;
+		const bool bOk = Walk(World, *Story, Binding, &A.Value.StoryPath, Choices);   // 先干走一遍：局面变了走不通就替选第一项
+		if (bOk) { Walk(World, *Story, Binding, &A.Value.StoryPath, Choices, &World); }   // 后果
+		else
+		{
+			Choices = PlayAsAI(World, *Story, Binding);
+			UE_LOG(LogTemp, Log, TEXT("[XW.Story] 大模型给「%s」选的路线走不通了，替选第一项"), *Id);
+		}
+		if (FStoryRecord* Again = FindMutable(World, Id))
+		{
+			Again->Choices = Choices;
+			Again->bByModel = bOk;
+			Again->ModelReason = bOk ? A.Value.Reason : FString();
+		}
+		if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 大模型给「%s」选了 %d 次：%s"), *Id, Choices.Num(), *A.Value.Reason); }
+	}
+}
+
 FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record)
 {
 	const FStoryDef* Story = XWStory::FindStory(Record.Id);
@@ -504,7 +615,8 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 		TArray<FString> Choices;
 		for (int32 C : R.Choices) { Choices.Add(FString::FromInt(C)); }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(R.Civ);
-		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("（等玩家选）")) : FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), R.bByPlayer ? TEXT("（玩家）") : TEXT(""));
+		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("（等玩家选）")) : R.bAwaitingModel ? FString(TEXT("（等大模型选）"))
+			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), R.bByPlayer ? TEXT("（玩家）") : R.bByModel ? TEXT("（大模型）") : TEXT(""));
 		OutLines.Add(FString::Printf(TEXT("  第 %d 回合「%s」%s｜%s｜选了 %s｜%s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT("（%s）"), *Civ->Name) : TEXT(""),
 			Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无角色"), *Chosen, *R.Summary));
 	}

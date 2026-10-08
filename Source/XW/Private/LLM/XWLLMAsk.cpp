@@ -13,6 +13,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
+#include "Story/StoryEngine.h"
 #include "World/BehaviorTree.h"
 #include "World/Commands.h"
 #include "World/ModelPrompt.h"
@@ -75,7 +76,13 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 		XWRules::GetElites(World, C, CityElites);
 		for (FPersonHandle E : CityElites) { if (Elites.Num() < XWLLM::GetConfig().ElitesPerRequest && XWRules::IsEliteIdle(World, E)) { Elites.Add(E); } }
 	}
-	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites));
+	TArray<FString> Stories;   // 剧情（A-3i）：这个文明在等大模型选的
+	{
+		TArray<const FStoryRecord*> Awaiting;
+		XWStoryEngine::GetAwaitingModel(World, Civ, Awaiting);
+		for (const FStoryRecord* R : Awaiting) { if (Stories.Num() < XWLLM::GetConfig().StoriesPerRequest) { Stories.Add(R->Id); } }
+	}
+	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites, MAX_int32, MAX_int32, Stories));
 	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("「%s」这回合没有可问的决策点"), *CivName); return; }
 	XW_ASK_LOG(TEXT("问「%s」第 %d 回合：王 + %d 个城主，%d 个决策点、%d 个候选；系统提示 %d 字，用户消息 %d 字"),
 		*CivName, Request->Turn, Cities.Num(), Request->Questions.Num(), Request->Candidates.Num(), Request->System.Len(), Request->User.Len());

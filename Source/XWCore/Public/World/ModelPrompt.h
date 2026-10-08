@@ -24,6 +24,7 @@ class FXWWorld;
  * | 问哪些 | 调度（`XW` 的 `FXWModelTurn`）按决策表的「什么时候问」挑好王和各城主这回合问哪些决策点；没候选的不问（研究只列空着的那棵树） |
  * | 回答 | 只有一个工具 `issue_orders`：每个人一条「谁、心理活动、各决策点（编号、理由）」（g5c 补：心理活动按人写一段）；编号对不上的丢掉并记下 |
  * | 人设 | 名字、性别、年龄、序列、信奉；性格先给由四根轴推出的四个字母（临时，人格模拟等用户按荣格八维重定） |
+ * | 剧情（玩家介入 A-3i） | 上回合发生、等大模型选的剧情由主角色本人答（称呼「剧情·人名」）：摘要、各页文字，候选是整条路线（沿跳页展开的每次抉择的组合） |
  * ============================================================================
  */
 
@@ -46,7 +47,9 @@ struct FModelCandidate
 		/** 交战的集火目标（g6a，`PartPerson`） */
 		Focus,
 		/** 精英能选的一件事（g6b，`PartElite`，`PartPerson` = 精英） */
-		Elite
+		Elite,
+		/** 剧情的一条路线（玩家介入 A-3i，`PartStory` = 剧情 Id，`PartPath` = 每次抉择选第几项） */
+		StoryRoute
 	};
 
 	/** 编号（一个请求里唯一：A1、A2……） */
@@ -61,6 +64,8 @@ struct FModelCandidate
 	FItemHandle PartItem;
 	FPersonHandle PartPerson;
 	FEliteOption PartElite;
+	FString PartStory;
+	TArray<int32> PartPath;
 	FDealItem DealItem;
 	/** 给大模型看的一行（不含编号） */
 	FString Text;
@@ -95,6 +100,8 @@ struct FModelRequest
 	TMap<FString, FModelBattleAsk> Battles;
 	/** 问了哪些精英（g6b）：答案键 → 精英 */
 	TMap<FString, FPersonHandle> Elites;
+	/** 问了哪些剧情（A-3i）：答案键 → 剧情 Id */
+	TMap<FString, FString> Stories;
 	/** 真带上了题目的城主（按传进来的先后，最多 MaxGovernors 个；2026-10-07） */
 	TArray<FCityHandle> GovernorsAsked;
 	/** 称呼 → 是哪个人（g6c：答完把记忆写到这个人身上） */
@@ -127,10 +134,13 @@ struct FModelGovernorAsk
 
 namespace XWModelPrompt
 {
-	/** 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的。没候选的决策点不问；什么都没得问时 `Questions` 是空的 */
+	/**
+	 * 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的，`Stories` 是等大模型选的剧情 Id（A-3i）。
+	 * 没候选的决策点不问；什么都没得问时 `Questions` 是空的
+	 */
 	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
 		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {}, int32 MaxGovernors = MAX_int32,
-		int32 MaxQuestions = MAX_int32);
+		int32 MaxQuestions = MAX_int32, const TArray<FString>& Stories = {});
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
 	XWCORE_API void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out);

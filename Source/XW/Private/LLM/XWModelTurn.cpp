@@ -17,6 +17,7 @@
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
 #include "World/BehaviorTree.h"
@@ -87,6 +88,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 	if (!bAsk || !Config.bValid) { BattleMemory.Reset(); EliteMemory.Reset(); }   // 关着大模型：战场、精英的记忆清空，之后照规则
 	if (bAsk && Config.bValid)
 	{
+		State->Skip.bModelStories = true;   // 这一轮新发生的剧情等大模型下回合选（A-3i）
 		const int32 Turn = World.GetCurrentTurn();
 		TArray<XWAITree::FDecisionInfo> KingDecisions, GovernorDecisions;
 		XWAITree::GetDecisions(EAITreeKind::King, KingDecisions);
@@ -226,7 +228,15 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				for (FPersonHandle E : Due) { if (Elites.Num() < Config.ElitesPerRequest) { Elites.Add(E); } }
 			}
 
-			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0) { continue; }
+			// 剧情（A-3i）：上回合发生、等大模型选的，先发生的先；犹格文明的剧情等玩家，不会在这里
+			TArray<FString> Stories;
+			{
+				TArray<const FStoryRecord*> Awaiting;
+				XWStoryEngine::GetAwaitingModel(World, Civ, Awaiting);
+				for (const FStoryRecord* R : Awaiting) { if (Stories.Num() < Config.StoriesPerRequest) { Stories.Add(R->Id); } }
+			}
+
+			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { continue; }
 			// 一个请求最多几个决策点，剩下的拆进同一文明的下一个请求（2026-10-07）；城主一回合总共最多带几个
 			const bool bDirectionDue = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("定期") && King.Contains(D.Name); });
 			TSet<FString> KingPart = King;
@@ -234,7 +244,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			for (int32 Part = 0; Part < FMath::Max(1, Config.RequestsPerCiv); ++Part)
 			{
 				const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, KingPart, Governors, Battles, Elites,
-					FMath::Max(0, GovernorsLeft), FMath::Max(1, Config.QuestionsPerRequest)));
+					FMath::Max(0, GovernorsLeft), FMath::Max(1, Config.QuestionsPerRequest), Stories));
 				if (Request->Questions.Num() == 0) { break; }   // 都没候选：这回合没得选
 				const TArray<FCityHandle> Asked = Request->GovernorsAsked;
 				Pending.Add({ Civ, CivData->Name, Request, Asked, Part == 0 && bDirectionDue, Request->Battles.Num() > 0, Part, Part == 0 && bPolicyAsked, PolicySignature });
@@ -243,8 +253,9 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				Governors.RemoveAll([&Asked](const FModelGovernorAsk& G) { return Asked.Contains(G.City); });
 				Battles.RemoveAll([&Request](const FModelBattleAsk& B) { for (const TPair<FString, FModelBattleAsk>& X : Request->Battles) { if (X.Value.Zone == B.Zone) { return true; } } return false; });
 				Elites.RemoveAll([&Request](FPersonHandle E) { for (const TPair<FString, FPersonHandle>& X : Request->Elites) { if (X.Value == E) { return true; } } return false; });
+				Stories.RemoveAll([&Request](const FString& Id) { for (const TPair<FString, FString>& X : Request->Stories) { if (X.Value == Id) { return true; } } return false; });
 				KingPart.Reset();   // 王只在第一个请求里
-				if ((Governors.Num() == 0 || GovernorsLeft <= 0) && Battles.Num() == 0 && Elites.Num() == 0) { break; }
+				if ((Governors.Num() == 0 || GovernorsLeft <= 0) && Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { break; }
 			}
 		}
 
@@ -263,10 +274,10 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		const int32 Cap = FMath::Clamp(FMath::FloorToInt(Config.WaitBudgetSeconds * FMath::Max(1, Config.MaxConcurrent) / PerRequest), 1, Config.RequestsPerTurn);
 		const int32 Wanted = Pending.Num();
 		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
-		int32 BattlesAsked = 0, ElitesAsked = 0;
-		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); ElitesAsked += P.Request->Elites.Num(); }
-		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个；精英问 %d 个、留在城里 %d 个"),
-			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked, ElitesAsked, State->Skip.Reserved.Num());
+		int32 BattlesAsked = 0, ElitesAsked = 0, StoriesAsked = 0;
+		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); ElitesAsked += P.Request->Elites.Num(); StoriesAsked += P.Request->Stories.Num(); }
+		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个；精英问 %d 个、留在城里 %d 个；剧情问 %d 段"),
+			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked, ElitesAsked, State->Skip.Reserved.Num(), StoriesAsked);
 		State->StartedAt = FPlatformTime::Seconds();
 		State->Budget = Config.WaitBudgetSeconds;
 
@@ -358,7 +369,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					M.Choices = A.Choices;
 					M.Reason = A.Reason;
 					M.Monologue = A.Monologue;
-					if (!A.Action.IsEmpty()) { M.Commands.Add(TEXT("精英：") + A.Action); }   // 精英要做的事（g6b）
+					if (!A.Action.IsEmpty()) { M.Commands.Add((A.Who.StartsWith(TEXT("剧情·")) ? TEXT("剧情：") : TEXT("精英：")) + A.Action); }   // 精英要做的事（g6b）、剧情的路线（A-3i）
 					if (!A.Tactic.IsNone())   // 战术（g6a）不是令，写成一句给人看
 					{
 						const XWAIRules::FTacticDef* Tactic = XWAIRules::FindTactic(A.Tactic);

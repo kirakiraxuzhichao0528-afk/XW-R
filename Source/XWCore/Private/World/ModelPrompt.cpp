@@ -18,6 +18,8 @@
 #include "Progress/ProgressTypes.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "Story/StoryEngine.h"
+#include "Story/StoryTable.h"
 #include "World/AIRules.h"
 #include "World/BattleZones.h"
 #include "World/Diplomacy.h"
@@ -631,6 +633,51 @@ namespace
 			*Who, *Who, *Persona(World, Elite, GodName, &B.MemoryShown), *City->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(),
 			*FString::Join(Attrs, TEXT("、")), *DecisionBlock(*D, Lines));
 	}
+
+	/**
+	 * 一段等大模型选的剧情（玩家介入 A-3i）：由主角色本人答。摘要、各页文字（说话人：文字），
+	 * 决策点「剧情抉择」的候选是整条路线（`XWStoryEngine::ListRoutes`）。路线不到两条就不问（结算时替选第一项）
+	 */
+	FString StorySection(const FXWWorld& World, const FStoryRecord& Record, const FString& Who, const FString& GodName, FBuilder& B)
+	{
+		TArray<XWAITree::FDecisionInfo> Decisions;
+		XWAITree::GetDecisions(EAITreeKind::Person, Decisions);
+		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("有剧情就问"); });
+		const FStoryDef* Story = XWStory::FindStory(Record.Id);
+		const FPersonHandle Main = Record.Roles.Num() > 0 ? Record.Roles[0].Person : FPersonHandle();
+		const FPerson* P = World.GetEntities().FindPerson(Main);
+		if (!D || !Story || !P) { return FString(); }
+		const FStoryBinding Binding = XWStoryEngine::MakeBinding(World, Record);
+		TArray<FStoryRoute> Routes;
+		XWStoryEngine::ListRoutes(World, *Story, Binding, FMath::Max(2, (int32)XWAIRules::GetThreshold(TEXT("剧情路线最多几条"))), Routes);
+		if (Routes.Num() < 2) { return FString(); }
+
+		TArray<FString> Pages;
+		for (const FStoryPage& Page : Story->Pages)
+		{
+			const FString Speaker = XWStory::GetSpeakerName(World, *Story, Page, Binding);
+			const FString Text = XWStory::FormatText(World, Page.Text, Binding);
+			if (!Text.IsEmpty()) { Pages.Add(TEXT("> ") + (Speaker.IsEmpty() ? Text : Speaker + TEXT("：") + Text)); }
+		}
+		TArray<FString> Lines;
+		FXWCommand Template;
+		Template.Issuer = Main;
+		for (const FStoryRoute& R : Routes)
+		{
+			FModelCandidate C = PartOf(Who, D->Name, FModelCandidate::EPart::StoryRoute, Template, TEXT("路线：") + R.Text);
+			C.PartPerson = Main;
+			C.PartStory = Record.Id;
+			C.PartPath = R.Path;
+			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
+		}
+		const FString Key = XWRules::ModelAnswerKey(EAITreeKind::Person, Main, D->Name + TEXT("/") + Record.Id);
+		B.Request.Questions.Add(Who + TEXT("|") + D->Name, Key);
+		B.Request.Stories.Add(Key, Record.Id);
+		B.Request.WhoAliases.FindOrAdd(P->Name).AddUnique(Who);
+		B.Request.WhoPerson.Add(Who, Main);
+		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n第 %d 回合发生的事：%s\n%s\n\n%s"),
+			*Who, *Who, *Persona(World, Main, GodName, &B.MemoryShown), Record.Turn, *Record.Summary, *FString::Join(Pages, TEXT("\n")), *DecisionBlock(*D, Lines));
+	}
 }
 
 void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBattleAsk>& Out)
@@ -674,7 +721,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 }
 
 FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors, int32 MaxQuestions)
+	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors, int32 MaxQuestions, const TArray<FString>& Stories)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -740,6 +787,18 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 		++Count;
 		const FString Who = Count == 1 ? TEXT("精英·") + Person->Name : FString::Printf(TEXT("精英·%s（%d）"), *Person->Name, Count);
 		People += EliteSection(World, Elite, Who, GodName, B);
+	}
+	// 剧情（A-3i）：主角色本人答，称呼「剧情·人名」，同名加序号（同一个人两段剧情也分开）
+	for (const FString& Id : Stories)
+	{
+		if (R.Questions.Num() >= MaxQuestions) { break; }
+		const FStoryRecord* Record = XWStoryEngine::FindRecord(World, Id);
+		const FPerson* Person = Record && Record->Roles.Num() > 0 ? World.GetEntities().FindPerson(Record->Roles[0].Person) : nullptr;
+		if (!Person || !Record->bAwaitingModel) { continue; }
+		int32& Count = SeenNames.FindOrAdd(TEXT("剧情·") + Person->Name);
+		++Count;
+		const FString Who = Count == 1 ? TEXT("剧情·") + Person->Name : FString::Printf(TEXT("剧情·%s（%d）"), *Person->Name, Count);
+		People += StorySection(World, *Record, Who, GodName, B);
 	}
 
 	static const TSet<FString> CivSkip = { TEXT("actions"), TEXT("unavailable"), TEXT("dealParts"), TEXT("policySlots") };
@@ -1012,6 +1071,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 		FName Tactic;
 		FPersonHandle Focus;
 		const FModelCandidate* EliteChoice = nullptr;
+		const FModelCandidate* StoryChoice = nullptr;
 		for (const FString& Id : Parsed.Choices)
 		{
 			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
@@ -1060,6 +1120,10 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				if (EliteChoice) { OutIssues.Add(FString::Printf(TEXT("精英选了不止一件事，取第一件，「%s」丢掉"), *Id)); break; }
 				EliteChoice = C;
 				break;
+			case FModelCandidate::EPart::StoryRoute:   // 剧情路线选 1 条，选多了取第一条（A-3i）
+				if (StoryChoice) { OutIssues.Add(FString::Printf(TEXT("剧情选了不止一条路线，取第一条，「%s」丢掉"), *Id)); break; }
+				StoryChoice = C;
+				break;
 			case FModelCandidate::EPart::Focus:    // 集火目标 0~1 个
 				bBattle = true;
 				if (Focus.IsSet()) { OutIssues.Add(FString::Printf(TEXT("集火目标选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
@@ -1084,6 +1148,13 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			Answer.Elite = EliteChoice->PartPerson;
 			Answer.EliteChoice = EliteChoice->PartElite;
 			Parsed.Action = EliteChoice->PartElite.Text;
+		}
+		if (StoryChoice)
+		{
+			Answer.bStory = true;
+			Answer.StoryId = StoryChoice->PartStory;
+			Answer.StoryPath = StoryChoice->PartPath;
+			Parsed.Action = StoryChoice->Text;
 		}
 		if (bBattle)
 		{

@@ -62,6 +62,7 @@ namespace
 			else if (Key == TEXT("每次最多问几个战场")) { XWData::ParseInt(T, Row, ValueCol, Out.BattlesPerRequest, OutErrors); }
 			else if (Key == TEXT("精英闲着几回合再问")) { XWData::ParseInt(T, Row, ValueCol, Out.EliteIdlePeriod, OutErrors); }
 			else if (Key == TEXT("每次最多问几个精英")) { XWData::ParseInt(T, Row, ValueCol, Out.ElitesPerRequest, OutErrors); }
+			else if (Key == TEXT("每次最多问几段剧情")) { XWData::ParseInt(T, Row, ValueCol, Out.StoriesPerRequest, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
 		}
 		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合"), TEXT("每回合等待预算秒"), TEXT("预估每次秒数"), TEXT("每次最多问几个战场"), TEXT("精英闲着几回合再问"), TEXT("每次最多问几个精英"), TEXT("城主隔几回合问"), TEXT("每个请求最多几个决策点"), TEXT("每个文明最多拆成几个请求"), TEXT("回空重问一次") })

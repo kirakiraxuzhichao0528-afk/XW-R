@@ -285,6 +285,12 @@ void SXWNoticeLog::RebuildList()
 			if ((StoryFilter == TEXT("犹格") && !R.bYog) || (StoryFilter == TEXT("别国") && R.bYog)) { continue; }
 			FText Body;
 			if (R.Status == 2) { Body = LOCTEXT("StoryAwaiting", "等你选"); }
+			else if (R.Status == 4) { Body = LOCTEXT("StoryAwaitingModel", "（大模型）还在想"); }
+			else if (R.Status == 3 && !R.Choices.IsEmpty())   // 大模型选的（A-3i）：带上理由
+			{
+				Body = R.Reason.IsEmpty() ? FText::Format(LOCTEXT("StoryChoseModel", "（大模型）选了：{0}"), FText::FromString(R.Choices))
+					: FText::Format(LOCTEXT("StoryChoseModelWhy", "（大模型）选了：{0}\n理由：{1}"), FText::FromString(R.Choices), FText::FromString(R.Reason));
+			}
 			else if (!R.Choices.IsEmpty())
 			{
 				Body = FText::Format(R.Status == 1 ? LOCTEXT("StoryChoseYou", "你选了：{0}") : LOCTEXT("StoryChose", "选了：{0}"), FText::FromString(R.Choices));
