@@ -1919,17 +1919,6 @@ namespace
 		XW_DEV_LOG(TEXT("直接建成（第 %d 格）：%s"), Tile, XWWonder::GetResultName(Result));
 	}
 
-	// --- XW.Player.Control（玩家介入 A-2）------------------------------------------
-
-	void PlayerControl(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode) { return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		if (Args.Num() >= 1) { World.bPlayerControlsYog = FCString::Atoi(*Args[0]) != 0; }
-		XW_DEV_LOG(TEXT("玩家操控犹格文明：%s%s"), World.bPlayerControlsYog ? TEXT("开") : TEXT("关"), World.bGameOver ? TEXT("（游戏已结束）") : TEXT(""));
-	}
-
 	// --- XW.Story.List / Why / Check（玩家介入 A-3a：写剧情的人用）-------------------------
 
 	void StoryList(const TArray<FString>& Args)
@@ -2188,7 +2177,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "列一个人现在能演哪些剧情的哪个角色位。用法：XW.Story.Check <人>", StoryCheck)
-	XW_DEV_COMMAND(GXWDevPlayerControl, "XW.Player.Control", "玩家操控犹格文明（王、城主、普通人不再由规则和大模型替他们决定）。用法：XW.Player.Control [0 | 1]", PlayerControl)
 
 	#undef XW_DEV_COMMAND
 }

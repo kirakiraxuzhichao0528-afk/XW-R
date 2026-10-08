@@ -137,8 +137,6 @@ TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 	TEXT("XW.Sim.Run 跑完，对这几段剧情（Id 用逗号隔开，「全」= 全部）打 XW.Story.Why 的解释，并对第一个人打 XW.Story.Check（玩家介入 A-3a 验证用）"));
 
-TAutoConsoleVariable<int32> CVarSimPlayerControl(TEXT("XW.Sim.PlayerControl"), 0,
-	TEXT("1 = XW.Sim.Run 里犹格文明由玩家操控（玩家介入 A-2 验证用）：没人下令，它的王、城主、普通人什么都不做，精英照旧；覆灭了就停"));
 
 /** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
 TAutoConsoleVariable<int32> CVarSimUseLastConfig(TEXT("XW.Sim.UseLastConfig"), 0,
@@ -198,8 +196,6 @@ void RunSimulation(const TArray<FString>& Args)
 
 	World.InitializeNewGame(Context);
 	World.StartGame();
-	World.bPlayerControlsYog = CVarSimPlayerControl.GetValueOnGameThread() != 0;
-	if (World.bPlayerControlsYog) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 犹格文明由玩家操控（A-2，没人下令）")); }
 
 	// --- ⭐ 跑回合 ---
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
@@ -259,7 +255,7 @@ void RunSimulation(const TArray<FString>& Args)
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有结束，规则没补跑"), World.GetCurrentTurn()); }
 		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
-		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 第 %d 回合犹格文明覆灭，游戏结束"), World.GetCurrentTurn()); break; }
+		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 第 %d 回合犹格文明覆灭，游戏结束"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
 	// --- ⭐⭐ 读数 ---
