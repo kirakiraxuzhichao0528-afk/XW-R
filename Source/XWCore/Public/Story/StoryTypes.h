@@ -21,7 +21,7 @@ enum class EStoryKind : uint8
 	Advisor,
 	/** 对话：正中，左边立绘 */
 	Dialog,
-	/** 布告：世界里发生的事（A-3b 从 Notices.json 并进来） */
+	/** 布告：世界里发生的事、游戏结束这类提示（只有一页、没有选项和角色；文字里可用 {Subject} {Other} {Count} {Amount} {Turn}） */
 	Notice,
 	Num
 };
@@ -198,6 +198,8 @@ struct FStoryDef
 	bool bTutorial = false;
 	/** 布告的轻重：弹窗 / 一行 / 只进日志（只有布告用） */
 	FString Level;
+	/** 标题（布告弹窗的标题；可空） */
+	FString Title;
 	TArray<FStoryPage> Pages;
 
 	const FStoryRole* FindRole(const FString& Name) const { return Roles.FindByPredicate([&Name](const FStoryRole& R) { return R.Name == Name; }); }

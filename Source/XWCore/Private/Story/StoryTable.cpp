@@ -205,6 +205,7 @@ namespace
 		Add(TEXT("城易主"), true, false, false, TEXT("城换了主人"));
 		Add(TEXT("认识新文明"), true, false, false, TEXT("第一次认识一个文明"));
 		Add(TEXT("开局"), false, false, false, TEXT("表现层：新开一局、进地图之前"));
+		Add(TEXT("手动"), false, false, false, TEXT("表现层：代码按 Id 直接弹（游戏结束、编年史通用布告这类）"));
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
 		{
 			Add(*(FString(TEXT("编年史.")) + GetChronicleKindName((EChronicleKind)K)), true, true, false, TEXT("这一类编年史大事；当事人 = 记录里的人（有的话）"));
@@ -233,6 +234,7 @@ namespace
 		TMap<FString, int32> IdToIndex;
 		TArray<FStorySpeaker> Speakers;
 		bool bLoaded = false;
+		int32 Generation = 0;
 	};
 
 	FTable& Table()
@@ -551,6 +553,8 @@ namespace
 			if (Out.Level != TEXT("弹窗") && Out.Level != TEXT("一行") && Out.Level != TEXT("只进日志")) { Ctx.Error(FString::Printf(TEXT("Level「%s」不认识（弹窗 / 一行 / 只进日志）"), *Out.Level)); }
 		}
 		else if (!Out.Level.IsEmpty()) { Ctx.Error(TEXT("只有布告写 Level")); }
+		Out.Title = GetString(Obj, TEXT("Title"));
+		CheckPlaceholders(Out.Title, Ctx);
 
 		// 页
 		const TArray<TSharedPtr<FJsonValue>>* Pages = nullptr;
@@ -616,6 +620,13 @@ namespace
 					if (!Option.Goto.IsEmpty() && !Out.Pages.ContainsByPredicate([&Option](const FStoryPage& X) { return X.Id == Option.Goto; })) { Ctx.Error(FString::Printf(TEXT("选项「%s」跳到的页「%s」不存在"), *Option.Text, *Option.Goto)); }
 				}
 			}
+		}
+		if (Out.Kind == EStoryKind::Notice)   // 布告：一页、没有选项和角色
+		{
+			if (Out.Pages.Num() != 1) { Ctx.Error(TEXT("布告只能有一页")); }
+			if (Out.Roles.Num() > 0) { Ctx.Error(TEXT("布告不能有角色")); }
+			if (Out.Pages.ContainsByPredicate([](const FStoryPage& P) { return P.Options.Num() > 0; })) { Ctx.Error(TEXT("布告不能有选项")); }
+			if (Out.Pages.Num() == 1 && Out.Pages[0].Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("布告没写正文")); }
 		}
 		return OutErrors.Num() == ErrorsBefore;
 	}
@@ -861,8 +872,15 @@ bool Reload(TArray<FString>& OutErrors)
 	Table().Stories = MoveTemp(Stories);
 	Table().IdToIndex = MoveTemp(IdToIndex);
 	Table().bLoaded = true;
+	++Table().Generation;
 	UE_LOG(LogTemp, Log, TEXT("[XW.Story] 剧情表：%d 段、%d 个说话人（%d 个文件）"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
 	return OutErrors.Num() == ErrorsBefore;
+}
+
+int32 GetGeneration()
+{
+	EnsureLoaded();
+	return Table().Generation;
 }
 
 const TArray<FStoryDef>& GetStories()

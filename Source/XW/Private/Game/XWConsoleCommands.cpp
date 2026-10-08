@@ -618,32 +618,21 @@ void RunSimulation(const TArray<FString>& Args)
 
 
 // ---------------------------------------------------------------------------
-// ⭐ XW.Text.Reload —— 重读布告定义表
+// ⭐ XW.Text.Reload —— 重读剧情表（布告也在里面）
 // ---------------------------------------------------------------------------
 //
-//   ⚠️ 文案写在 `Content/XW/Text/Notices.json` 里，改一个字不应该要重编译。
-//   ⭐⭐ 它顺带把校验错误打出来 —— ⚠️ 写错 Id 的表现是「那段话不弹」，
-//      不当场报的话查起来最费时间。
+//   文案写在 `Content/XW/Text/Story/` 里，改一个字不应该要重编译。
+//   顺带把校验错误打出来：写错 Id 的表现是「那段话不弹」，不当场报的话查起来最费时间。
 
 void ReloadNoticeText()
 {
-	FXWNoticeText& Table = FXWNoticeText::Get();
-	const bool bOk = Table.Reload();
-
-	UE_LOG(LogTemp, Display, TEXT("[XW.Text] %s：%d 条布告（%s）"),
-		bOk ? TEXT("重读完成") : TEXT("重读有问题"),
-		Table.Num(), *FXWNoticeText::GetFilePath());
-
-	if (!bOk)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Text] %s"), *Table.GetLoadError());
-	}
-
-	// 剧情表（玩家介入 A-3a）
 	TArray<FString> StoryErrors;
 	const bool bStoryOk = XWStory::Reload(StoryErrors);
 	XWData::LogErrors(TEXT("Story"), StoryErrors);
-	UE_LOG(LogTemp, Display, TEXT("[XW.Text] 剧情表%s：%d 段（%s）"), bStoryOk ? TEXT("重读完成") : TEXT("有错（见上，有错的段不进表；之前读过的话整份不换）"), XWStory::GetStories().Num(), *XWStory::GetStoryDir());
+	FXWNoticeText& Notices = FXWNoticeText::Get();   // 剧情表换过会自己重建
+	UE_LOG(LogTemp, Display, TEXT("[XW.Text] 剧情表%s：%d 段，其中布告 %d 条（%s）"),
+		bStoryOk ? TEXT("重读完成") : TEXT("有错（见上，有错的段不进表；之前读过的话整份不换）"),
+		XWStory::GetStories().Num(), Notices.Num(), *XWStory::GetStoryDir());
 }
 
 /**
@@ -782,7 +771,7 @@ static FAutoConsoleCommand GXWListSignatureSkills(
 
 static FAutoConsoleCommand GXWReloadNoticeText(
 	TEXT("XW.Text.Reload"),
-	TEXT("重读 Content/XW/Text/Notices.json 并打印校验结果。用法：XW.Text.Reload"),
+	TEXT("重读剧情表 Content/XW/Text/Story/（布告也在里面）并打印校验结果。用法：XW.Text.Reload"),
 	FConsoleCommandDelegate::CreateStatic(&ReloadNoticeText));
 
 static FAutoConsoleCommand GXWGenerateCharacters(

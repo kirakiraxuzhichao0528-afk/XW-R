@@ -36,6 +36,9 @@ namespace XWStory
 	/** 重读（文件按名字排序读，确定）。出错写进 OutErrors，有错时整份不换 */
 	XWCORE_API bool Reload(TArray<FString>& OutErrors);
 
+	/** 表换过几次（每次成功重读 +1）：缓存了剧情内容的地方（布告视图）看它变了就重建 */
+	XWCORE_API int32 GetGeneration();
+
 	/** 第一次用时读 */
 	XWCORE_API const TArray<FStoryDef>& GetStories();
 	XWCORE_API const FStoryDef* FindStory(const FString& Id);

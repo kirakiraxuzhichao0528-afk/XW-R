@@ -58,19 +58,19 @@ public:
 	//
 	//   ⚠️ 与 `ShowToast` 的分工：**toast 管系统提示**（存档成功失败），
 	//      ⭐⭐ **布告管世界事件** —— 屏幕正中、压暗背景、要点确认。
-	//   ⭐ 句子全在 `Content/XW/Text/Notices.json` 里，这里只传 Id。
+	//   ⭐ 句子全在剧情表（`Content/XW/Text/Story/`，种类「布告」）里，这里只传 Id。
 
 	/** ⚠️ Id 是文本表里的键；⭐ 查不到会在屏幕上报错（不是默默不弹） */
 	void ShowNotice(const FString& NoticeId, const FXWNoticeArgs& Args = FXWNoticeArgs());
 
 	/**
-	 * 弹一条编年史大事（编年史重构 C2）：`Notices.json` 里有 `When` = `Chronicle.<种类>` 的布告就用它（占位符填这条记录的参数），
+	 * 弹一条编年史大事（编年史重构 C2）：剧情表里有触发点「编年史.<种类>」的布告就用它（占位符填这条记录的参数），
 	 * 没有就用通用的 `Notice.Chronicle`（标题 = 种类名，正文 = 编年史文本表那一句）
 	 */
 	void ShowChronicleNotice(const struct FChronicleEntry& Entry);
 
-	/** ⭐ 按顺序播一段剧本（文本表 `Scripts` 里的一段，例如 `Opening`） */
-	void PlayNoticeScript(const FString& ScriptName);
+	/** 按剧情表里的先后弹某个触发点上的全部布告（例如「开局」） */
+	void PlayTriggerNotices(const FString& Trigger);
 
 	bool IsNoticeOpen() const { return bNoticeOpen; }
 

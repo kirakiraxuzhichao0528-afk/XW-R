@@ -445,13 +445,12 @@ void AXWDemoPlayerController::EnterGame()
 	//    （`XWDemoGameMode.cpp` 的 `BeginPlay` 读档分支），
 	//    ⚠️ 不分辨的话**每次读档都会把屏障那条重弹一遍**。
 	//
-	// ⭐ 剧本内容在 `Content/XW/Text/Notices.json` 的 `Scripts.Opening` 里 ——
-	//    ⚠️ 以后加几段话往那个数组里加行就行，**不碰代码**。
+	// 弹什么在剧情表里：触发点「开局」上的布告，按表里的先后（A-3b）
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
 		if (Mode->IsFreshStart())
 		{
-			PlayNoticeScript(TEXT("Opening"));
+			PlayTriggerNotices(TEXT("开局"));
 		}
 	}
 }
@@ -683,7 +682,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 void AXWDemoPlayerController::ShowChronicleNotice(const FChronicleEntry& Entry)
 {
 	TArray<const FXWNoticeDef*> Defs;
-	FXWNoticeText::Get().FindByWhen(FString(TEXT("Chronicle.")) + GetChronicleKindName(Entry.Kind), Defs);
+	FXWNoticeText::Get().FindByWhen(FString(TEXT("编年史.")) + GetChronicleKindName(Entry.Kind), Defs);
 	FXWNoticeArgs Args;
 	Args.Turn = Entry.Turn;
 	if (Defs.Num() > 0 && Defs[0])   // 单独写了这一类：照它
@@ -700,9 +699,12 @@ void AXWDemoPlayerController::ShowChronicleNotice(const FChronicleEntry& Entry)
 	ShowNotice(TEXT("Notice.Chronicle"), Args);
 }
 
-void AXWDemoPlayerController::PlayNoticeScript(const FString& ScriptName)
+void AXWDemoPlayerController::PlayTriggerNotices(const FString& Trigger)
 {
-	const TArray<FString>& Ids = FXWNoticeText::Get().GetScript(ScriptName);
+	TArray<const FXWNoticeDef*> Defs;
+	FXWNoticeText::Get().FindByWhen(Trigger, Defs);
+	TArray<FString> Ids;
+	for (const FXWNoticeDef* Def : Defs) { Ids.Add(Def->Id); }   // 先拷 Id：弹的过程中剧情表若被重读，指针会失效
 	for (const FString& Id : Ids)
 	{
 		ShowNotice(Id);
