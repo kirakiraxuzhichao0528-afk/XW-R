@@ -1,13 +1,13 @@
 {
   "_说明": [
     "布告（玩家介入 A-3b 从原 Notices.json 并进剧情表）：世界里发生的事、游戏结束这类提示。格式见 docs/基地/1-规格/12-外壳与呈现.md「剧情表」。",
-    "布告只有一页、没有选项和角色。Trigger：开局（新开一局进地图时按这里的先后弹）· 手动（代码按 Id 弹）· 编年史.<种类>（那类大事要弹时用这一条，没写的用通用的 Notice.Chronicle）。",
+    "布告只有一页、没有选项和角色。Notice.Opening.Barrier 的内容已并进开场（01-开场.json），留着只为旧存档的布告日志对得上。Trigger：开局（新开一局进地图时按剧情表的先后播）· 手动（代码按 Id 弹）· 编年史.<种类>（那类大事要弹时用这一条，没写的用通用的 Notice.Chronicle）。",
     "Level：弹窗 / 一行 / 只进日志。Once 写「一局一次」= 一局只弹一次。文字里的占位符：{Subject} {Other} {Count} {Amount} {Turn}。",
     "改完在控制台敲 XW.Text.Reload 当场生效。"
   ],
   "Version": 1,
   "Stories": [
-    {"Id": "Notice.Opening.Barrier", "Kind": "布告", "Trigger": "开局", "Level": "弹窗", "Once": "一局一次", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
+    {"Id": "Notice.Opening.Barrier", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Once": "一局一次", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
     {"Id": "Notice.Chronicle", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
     {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "游戏结束", "Pages": [{"Text": "犹格文明覆灭了。"}]}
   ]

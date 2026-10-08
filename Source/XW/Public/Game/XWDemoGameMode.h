@@ -110,6 +110,12 @@ public:
 	/** ⭐⭐ `Once` 问的就是这一句 —— ⚠️ 日志跟着存档走，所以读档后仍然算数 */
 	bool HasShownNotice(const FString& NoticeId) const;
 
+	/** 剧情的表现层进度（玩家介入 A-3d）：新手指引开关、播过的「一局一次」剧情；跟着存档走 */
+	bool IsTutorialOn() const { return StoryProgress.bTutorial; }
+	void SetTutorialOn(bool bOn) { StoryProgress.bTutorial = bOn; }
+	bool HasSeenStory(const FString& StoryId) const { return StoryProgress.Seen.Contains(StoryId); }
+	void MarkStorySeen(const FString& StoryId) { StoryProgress.Seen.AddUnique(StoryId); }
+
 	/**
 	 * ⭐ 这一局的模拟世界（只读）。表现层（屏幕叠加层）要读地块产出。
 	 * ⚠️ 名字不能叫 `GetWorld` —— 那个是 `AActor` 的，返回的是关卡 `UWorld`。
@@ -230,6 +236,9 @@ private:
 
 	/** ⭐ 本局弹过的布告（NB.2）—— ⚠️ 真开局清空，读档从摘要里换上 */
 	TArray<FXWNoticeRecord> NoticeLog;
+
+	/** 剧情的表现层进度（A-3d）：真开局重置，读档从摘要里换上 */
+	FXWStoryProgress StoryProgress;
 	bool bCameraFocused = false;
 	double LastTurnMs = 0.0;
 

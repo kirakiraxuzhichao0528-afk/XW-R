@@ -72,3 +72,15 @@ namespace XWNoticeLog
 	 */
 	XW_API void FromJson(const FJsonObject& Root, TArray<FXWNoticeRecord>& OutLog);
 }
+
+/**
+ * 剧情的表现层进度（玩家介入 A-3d）：这一局的新手指引开关、播过的「一局一次」剧情。
+ * 和布告日志一样放在存档摘要里，不升 `FileVersion`；旧存档缺字段 = 指引开、什么都没播过
+ */
+struct FXWStoryProgress
+{
+	/** 新手指引开着（开场最后一页问；点「跳过」时保持开） */
+	bool bTutorial = true;
+	/** 播过的「一局一次」剧情 Id */
+	TArray<FString> Seen;
+};

@@ -26,7 +26,7 @@ namespace
 	}
 
 	FString BuildSummaryJson(const FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name,
-		const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines)
+		const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
 	{
 		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 		if (!Name.IsEmpty())
@@ -49,6 +49,15 @@ namespace
 		{
 			Root->SetStringField(TEXT("CommandLog"), CommandLog);
 			Root->SetNumberField(TEXT("CommandLogLines"), CommandLogLines);
+		}
+
+		// 剧情的表现层进度（玩家介入 A-3d）
+		Root->SetBoolField(TEXT("Tutorial"), Story.bTutorial);
+		if (Story.Seen.Num() > 0)
+		{
+			TArray<TSharedPtr<FJsonValue>> Seen;
+			for (const FString& Id : Story.Seen) { Seen.Add(MakeShared<FJsonValueString>(Id)); }
+			Root->SetArrayField(TEXT("StorySeen"), Seen);
 		}
 
 		FString Text;
@@ -80,6 +89,9 @@ namespace
 		XWNoticeLog::FromJson(*Root, Out.NoticeLog);
 		Root->TryGetStringField(TEXT("CommandLog"), Out.CommandLog);
 		Root->TryGetNumberField(TEXT("CommandLogLines"), Out.CommandLogLines);
+		Out.Story = FXWStoryProgress();   // 旧存档缺字段：指引开、什么都没播过
+		Root->TryGetBoolField(TEXT("Tutorial"), Out.Story.bTutorial);
+		Root->TryGetStringArrayField(TEXT("StorySeen"), Out.Story.Seen);
 
 		Out.Config = FXWNewGameConfig();
 		const TSharedPtr<FJsonObject>* Config = nullptr;
@@ -181,7 +193,7 @@ FString XWSaveFile::MakeManualSlotName()
 }
 
 bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
-	const FString& Name, const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines)
+	const FString& Name, const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
 {
 	const double T0 = FPlatformTime::Seconds();
 
@@ -190,7 +202,7 @@ bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConf
 
 	uint32 FileMagic = Magic;
 	int32 Version = FileVersion;
-	FString SummaryText = BuildSummaryJson(World, Config, Name, NoticeLog, CommandLog, CommandLogLines);
+	FString SummaryText = BuildSummaryJson(World, Config, Name, NoticeLog, CommandLog, CommandLogLines, Story);
 	Writer << FileMagic << Version << SummaryText;
 
 	if (!World.SerializeState(Writer))

@@ -222,6 +222,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	// ⚠️ 新的一局，日志从头开始（NB.2）
 	NoticeLog.Reset();
+	StoryProgress = FXWStoryProgress();   // 剧情进度也从头（A-3d）
 
 	const double T0 = FPlatformTime::Seconds();
 
@@ -634,7 +635,7 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 		return false;
 	}
 	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
-	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart);
+	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
 }
 
 bool AXWDemoGameMode::HasShownNotice(const FString& NoticeId) const
@@ -710,6 +711,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	// ⭐⭐ 日志换成存档里那份（NB.2）——
 	//    ⚠️ `Once` 靠它才能在读档后仍然拦住屏障那条
 	NoticeLog = Summary.NoticeLog;
+	StoryProgress = Summary.Story;   // 新手指引开关、播过的剧情（A-3d）
 
 	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
 	{

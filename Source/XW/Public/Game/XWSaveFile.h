@@ -72,6 +72,9 @@ struct XW_API FXWSaveSummary
 	FString CommandLog;
 	int32 CommandLogLines = 0;
 
+	/** 剧情的表现层进度（玩家介入 A-3d）：新手指引开关、播过的「一局一次」剧情 */
+	FXWStoryProgress Story;
+
 	// --- 以下不在文件里，读摘要时填 ---------------------------------------------------
 	FString Path;
 	/** 文件名去掉扩展名（Quick / Auto_0010 ……） */
@@ -105,7 +108,7 @@ namespace XWSaveFile
 
 	XW_API bool Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
 		const FString& Name = FString(), const TArray<FXWNoticeRecord>& NoticeLog = TArray<FXWNoticeRecord>(),
-		const FString& CommandLog = FString(), int32 CommandLogLines = 0);
+		const FString& CommandLog = FString(), int32 CommandLogLines = 0, const FXWStoryProgress& Story = FXWStoryProgress());
 
 	/**
 	 * 读整个存档。OutWorld 必须是**全新构造**的世界（见 FXWWorld::SerializeState）。

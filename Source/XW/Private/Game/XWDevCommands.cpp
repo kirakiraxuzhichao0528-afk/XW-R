@@ -8,6 +8,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Game/XWDemoGameMode.h"
 #include "Game/XWDemoPlayerController.h"
+#include "Game/XWSaveFile.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -1994,6 +1995,29 @@ namespace
 		XW_DEV_LOG(TEXT("播「%s」（%s，%d 页，绑了 %d / %d 个角色）"), *Story->Id, GetStoryKindName(Story->Kind), Story->Pages.Num(), Binding.Roles.Num(), Story->Roles.Num());
 	}
 
+	void StoryTutorial(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() >= 1) { Mode->SetTutorialOn(FCString::Atoi(*Args[0]) != 0); }
+		XW_DEV_LOG(TEXT("新手指引：%s"), Mode->IsTutorialOn() ? TEXT("开") : TEXT("关"));
+	}
+
+	/** 存到 / 读自指定的槽（验证存读档用，不碰快速存档槽） */
+	void DevSave(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Dev.Save <槽名>")); return; }
+		XW_DEV_LOG(TEXT("存到「%s」：%s"), *Args[0], Mode->SaveGameTo(XWSaveFile::GetSlotPath(Args[0])) ? TEXT("成了") : TEXT("失败"));
+	}
+
+	void DevLoad(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Dev.Load <槽名>")); return; }
+		XW_DEV_LOG(TEXT("读「%s」：%s"), *Args[0], Mode->LoadGameFrom(XWSaveFile::GetSlotPath(Args[0])) ? TEXT("成了") : TEXT("失败"));
+	}
+
 	void StoryChoose(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2110,8 +2134,11 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "列剧情表：每段的种类、触发点、角色、只出一次。用法：XW.Story.List [全]（全 = 连触发点和条件字段）", StoryList)
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "说明一段剧情现在为什么满足 / 不满足（逐条条件）。用法：XW.Story.Why <剧情 Id> [人]", StoryWhy)
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "不看触发和条件直接播一段剧情（看界面用）。用法：XW.Story.Play <剧情 Id> [人…]（人按角色位的先后绑上）", StoryPlay)
+	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "看 / 设这一局的新手指引开关（属于指引的剧情只在开着时播）。用法：XW.Story.Tutorial [0 | 1]", StoryTutorial)
 	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [顾问]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "关掉排着的全部布告。用法：XW.Notice.Close", NoticeClose)
+	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)
+	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "列一个人现在能演哪些剧情的哪个角色位。用法：XW.Story.Check <人>", StoryCheck)
 	XW_DEV_COMMAND(GXWDevPlayerControl, "XW.Player.Control", "玩家操控犹格文明（王、城主、普通人不再由规则和大模型替他们决定）。用法：XW.Player.Control [0 | 1]", PlayerControl)

@@ -451,12 +451,12 @@ void AXWDemoPlayerController::EnterGame()
 	//    （`XWDemoGameMode.cpp` 的 `BeginPlay` 读档分支），
 	//    ⚠️ 不分辨的话**每次读档都会把屏障那条重弹一遍**。
 	//
-	// 弹什么在剧情表里：触发点「开局」上的布告，按表里的先后（A-3b）
+	// 播什么在剧情表里：触发点「开局」上的剧情（开场、布告……），按表里的先后（A-3d）
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
 		if (Mode->IsFreshStart())
 		{
-			PlayTriggerNotices(TEXT("开局"));
+			PlayTriggerStories(TEXT("开局"));
 		}
 	}
 }
@@ -705,15 +705,21 @@ void AXWDemoPlayerController::ShowChronicleNotice(const FChronicleEntry& Entry)
 	ShowNotice(TEXT("Notice.Chronicle"), Args);
 }
 
-void AXWDemoPlayerController::PlayTriggerNotices(const FString& Trigger)
+void AXWDemoPlayerController::PlayTriggerStories(const FString& Trigger)
 {
-	TArray<const FXWNoticeDef*> Defs;
-	FXWNoticeText::Get().FindByWhen(Trigger, Defs);
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	TArray<const FStoryDef*> Stories;
+	XWStory::GetStoriesByTrigger(Trigger, Stories);
 	TArray<FString> Ids;
-	for (const FXWNoticeDef* Def : Defs) { Ids.Add(Def->Id); }   // 先拷 Id：弹的过程中剧情表若被重读，指针会失效
+	for (const FStoryDef* Story : Stories)
+	{
+		if (!Story->Condition.IsEmpty() && (!World || XWStory::Evaluate(*World, Story->Condition, FStoryBinding()) != EStoryTruth::True)) { continue; }
+		Ids.Add(Story->Id);   // 先拷 Id：播的过程中剧情表若被重读，指针会失效
+	}
 	for (const FString& Id : Ids)
 	{
-		ShowNotice(Id);
+		PlayStory(Id);   // 布告在 PlayStory 里转给 ShowNotice
 	}
 }
 
@@ -908,6 +914,10 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 		ShowNotice(StoryId);
 		return;
 	}
+	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && Story->Once == EStoryOnce::PerGame && Mode->HasSeenStory(StoryId))
+	{
+		return;   // 一局一次，这局播过了（A-3d）
+	}
 	FStorySession Session;
 	Session.Id = StoryId;
 	Session.Binding = Binding;
@@ -925,17 +935,22 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	RemoveWidget(Root);
 	if (Queue.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
 
+	if (bAdvisor && (bStoryOpen || StoryQueue.Num() > 0)) { return; }   // 顾问等开场页、对话播完再出（A-3d：新手指引开关还没定）
+
 	FStorySession& Session = Queue[0];
 	const FStoryDef* Story = XWStory::FindStory(Session.Id);
-	const AXWDemoGameMode* Mode = GetDemoMode();
+	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!Story || !World || !Story->Pages.IsValidIndex(Session.Page))   // 剧情表重读后没了这段 / 这一页，或者没有世界
+	const bool bTutorialOff = Story && Story->bTutorial && Mode && !Mode->IsTutorialOn();   // 新手指引关着：属于指引的不播（A-3d）
+	if (!Story || !World || !Story->Pages.IsValidIndex(Session.Page) || bTutorialOff)   // 剧情表重读后没了这段 / 这一页，或者没有世界
 	{
 		Queue.RemoveAt(0);
 		if (Queue.Num() > 0) { ShowStoryPage(bAdvisor); return; }
 		if (!bAdvisor) { bStoryOpen = false; RestoreInputAfterNotice(); }
 		return;
 	}
+
+	if (Session.Page == 0 && Story->Once == EStoryOnce::PerGame && Mode) { Mode->MarkStorySeen(Story->Id); }   // 一局一次：开始播就算播过（A-3d）
 
 	const FStoryPage& Page = Story->Pages[Session.Page];
 	XWStory::GetVisibleOptions(*World, Page, Session.Binding, Session.Visible);
@@ -1001,7 +1016,11 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 			EndStory(bAdvisor);
 			return;
 		}
-		if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）、开启 / 关闭新手指引（A-3d）
+		if (Option.Action == TEXT("开启新手指引") || Option.Action == TEXT("关闭新手指引"))   // A-3d
+		{
+			if (AXWDemoGameMode* Mode = GetDemoMode()) { Mode->SetTutorialOn(Option.Action == TEXT("开启新手指引")); }
+		}
+		else if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）
 		{
 			ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryActionPending", "「{0}」还没接上"), FText::FromString(Option.Action)));
 		}
@@ -1039,5 +1058,6 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 	{
 		bStoryOpen = false;
 		RestoreInputAfterNotice();
+		if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }   // 等着的顾问可以出了（A-3d）
 	}
 }

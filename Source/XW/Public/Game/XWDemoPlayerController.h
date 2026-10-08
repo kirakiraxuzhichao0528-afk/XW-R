@@ -70,8 +70,11 @@ public:
 	 */
 	void ShowChronicleNotice(const struct FChronicleEntry& Entry);
 
-	/** 按剧情表里的先后弹某个触发点上的全部布告（例如「开局」） */
-	void PlayTriggerNotices(const FString& Trigger);
+	/**
+	 * 表现层的触发点（「开局」这类，A-3d）：按剧情表里的先后，把这个触发点上的剧情都播一遍——布告弹布告，其余走 `PlayStory`。
+	 * 整段的条件只能看「世界」的字段（没有角色），不满足的不播
+	 */
+	void PlayTriggerStories(const FString& Trigger);
 
 	bool IsNoticeOpen() const { return bNoticeOpen; }
 
