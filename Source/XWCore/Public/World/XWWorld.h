@@ -1273,7 +1273,8 @@ public:
 	// ⭐ 2026-10-08（玩家介入 A-1）：`FCity::FoundingCivilization` / `CapturedFrom`（解放要知道原主），`FOpinionMemory` 8 类 → 9 类（解放了我的城）—— 69 → 70。
 	// ⭐ 同日（玩家介入 A-3e）：`FPerson::Experiences`（经历账本）—— 70 → 71。
 	// ⭐ 同日（玩家介入 A-3f1）：`FXWWorld::StoryState`（碎片剧情）、`FPerson::bEverLeftCity` —— 71 → 72。
-	static constexpr int32 SaveStateVersion = 72;
+	// ⭐ 同日（玩家介入 A-3f2）：`FStoryRecord::bAwaitingPlayer`（等玩家选的剧情）—— 72 → 73。
+	static constexpr int32 SaveStateVersion = 73;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -2056,6 +2056,7 @@ namespace
 		XWStoryEngine::Note(World, Args[0], Subject, Other);
 		XWStoryEngine::Resolve(World, /*bTurnStart*/ Args[0] == TEXT("回合开始"));
 		XW_DEV_LOG(TEXT("报了「%s」：发生了 %d 段"), *Args[0], World.StoryState.Records.Num() - Before);
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController())) { PC->ShowAwaitingStories(); }   // 玩家的弹出来（A-3f2）
 		TArray<FString> Lines;
 		XWStoryEngine::DescribeRecords(World, World.StoryState.Records.Num() - Before, Lines);
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }

@@ -26,6 +26,8 @@
 #include "UI/SXWGameUI.h"
 #include "UI/SXWNoticeCard.h"
 #include "UI/SXWStoryView.h"
+#include "World/Commands.h"
+#include "World/Diplomacy.h"
 #include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
@@ -900,7 +902,7 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 // 剧情（玩家介入 A-3c）
 // ============================================================================
 
-void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding, bool bPreview)
+void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding, bool bPreview, bool bWorldChoice)
 {
 	const FStoryDef* Story = XWStory::FindStory(StoryId);
 	if (!Story)
@@ -914,13 +916,14 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 		ShowNotice(StoryId);
 		return;
 	}
-	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && !bPreview && Mode->HasSeenStory(StoryId))
+	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && !bPreview && !bWorldChoice && Mode->HasSeenStory(StoryId))
 	{
 		return;   // 剧情都是唯一的，这局播过了（A-3d / A-3f1）
 	}
 	FStorySession Session;
 	Session.Id = StoryId;
 	Session.bPreview = bPreview;
+	Session.bWorldChoice = bWorldChoice;   // 世界剧情的唯一由世界的记录管，不记「播过」
 	Session.Binding = Binding;
 	if (Session.Binding.MainRole.IsEmpty() && Story->Roles.Num() > 0) { Session.Binding.MainRole = Story->Roles[0].Name; }
 	const bool bAdvisor = Story->Kind == EStoryKind::Advisor;
@@ -951,7 +954,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 		return;
 	}
 
-	if (Session.Page == 0 && !Session.bPreview && Mode) { Mode->MarkStorySeen(Story->Id); }   // 剧情都是唯一的：开始播就算播过（A-3d）
+	if (Session.Page == 0 && !Session.bPreview && !Session.bWorldChoice && Mode) { Mode->MarkStorySeen(Story->Id); }   // 剧情都是唯一的：开始播就算播过（A-3d）
 
 	const FStoryPage& Page = Story->Pages[Session.Page];
 	XWStory::GetVisibleOptions(*World, Page, Session.Binding, Session.Visible);
@@ -1008,8 +1011,10 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 	if (Session.Visible.IsValidIndex(VisibleIndex))
 	{
 		const FStoryOption& Option = Story->Pages[Session.Page].Options[Session.Visible[VisibleIndex]];
+		if (Session.bWorldChoice) { Session.Path.Add(Session.Visible[VisibleIndex] + 1); }   // 世界剧情：记下路径，走完再提交
 		for (const FStoryEffect& Effect : Option.Effects)
 		{
+			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行（A-3g）
 			UE_LOG(LogTemp, Display, TEXT("[XW.Story] 「%s」选了「%s」：后果「%s」到 A-3g 才执行"), *Session.Id, *Option.Text, *Effect.Text);
 		}
 		if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场"))
@@ -1049,6 +1054,24 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 {
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
 	RemoveWidget(bAdvisor ? AdvisorRoot : StoryRoot);
+	if (Queue.Num() > 0 && Queue[0].bWorldChoice)   // 世界剧情走完：选择路径提交给世界（A-3f2）
+	{
+		const FStorySession Done = Queue[0];
+		QueuedWorldStories.Remove(Done.Id);
+		AXWDemoGameMode* Mode = GetDemoMode();
+		const FStoryRecord* Record = Mode && Mode->GetSimWorld() ? XWStoryEngine::FindRecord(*Mode->GetSimWorld(), Done.Id) : nullptr;
+		if (Mode && Record && Record->bAwaitingPlayer)
+		{
+			FXWCommand Command;
+			Command.Verb = ECommandVerb::ChooseStory;
+			Command.Id = FName(*Done.Id);
+			for (const int32 Choice : Done.Path) { Command.Ids.Add(FName(*FString::FromInt(Choice))); }
+			Command.Reason = TEXT("玩家在剧情里的选择");
+			if (!XWDiplomacy::GetKing(*Mode->GetSimWorld(), Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
+			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Record->Civ);
+			if (!Result.bOk) { ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryChoiceFailed", "剧情选择没成：{0}"), FText::FromString(Result.Text)), true); }
+		}
+	}
 	if (Queue.Num() > 0) { Queue.RemoveAt(0); }
 	if (Queue.Num() > 0)
 	{
@@ -1060,5 +1083,24 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 		bStoryOpen = false;
 		RestoreInputAfterNotice();
 		if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }   // 等着的顾问可以出了（A-3d）
+	}
+}
+
+void AXWDemoPlayerController::ShowAwaitingStories()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	TArray<FString> Ids;
+	for (const FStoryRecord& Record : World->StoryState.Records)
+	{
+		if (Record.bAwaitingPlayer && World->IsPlayerControlled(Record.Civ) && !QueuedWorldStories.Contains(Record.Id)) { Ids.Add(Record.Id); }
+	}
+	for (const FString& Id : Ids)
+	{
+		const FStoryRecord* Record = XWStoryEngine::FindRecord(*World, Id);
+		if (!Record || !XWStory::FindStory(Id)) { continue; }
+		QueuedWorldStories.Add(Id);
+		PlayStory(Id, XWStoryEngine::MakeBinding(*World, *Record), /*bPreview*/ false, /*bWorldChoice*/ true);
 	}
 }

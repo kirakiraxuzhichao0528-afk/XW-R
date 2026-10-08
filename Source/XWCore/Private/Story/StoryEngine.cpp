@@ -9,6 +9,19 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
+const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result)
+{
+	switch (Result)
+	{
+	case EStoryChoiceResult::Ok:           return TEXT("可以");
+	case EStoryChoiceResult::NoStory:      return TEXT("没有这段剧情，或它没发生");
+	case EStoryChoiceResult::NotAwaiting:  return TEXT("这段不在等玩家选");
+	case EStoryChoiceResult::NotYourStory: return TEXT("这段是别的文明的");
+	case EStoryChoiceResult::BadPath:      return TEXT("选择路径走不通");
+	default:                               return TEXT("?");
+	}
+}
+
 void FStoryState::RebuildIndex()
 {
 	RecordIndex.Reset();
@@ -100,18 +113,28 @@ namespace
 		return XWStory::Evaluate(World, Story.Condition, OutBinding) == EStoryTruth::True;
 	}
 
-	/** AI 走一遍：每次抉择选第一个能看到的选项，顺着跳页走到底。返回每次抉择选的第几项（从 1 数） */
-	TArray<int32> PlayAsAI(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
+	/**
+	 * 顺着跳页走一遍：每次抉择用 Path 里的下一个（从 1 数，按表里的先后）；Path 为空指针 = AI，选第一个能看到的。
+	 * 走得通返回 true，OutChoices 是走过的每次抉择；玩家的路径要正好用完、每次都是看得到的选项
+	 */
+	bool Walk(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, const TArray<int32>* Path, TArray<int32>& OutChoices)
 	{
-		TArray<int32> Choices;
+		OutChoices.Reset();
 		int32 Page = 0;
 		for (int32 Guard = 0; Guard < 64 && Story.Pages.IsValidIndex(Page); ++Guard)
 		{
 			TArray<int32> Visible;
 			XWStory::GetVisibleOptions(World, Story.Pages[Page], Binding, Visible);
 			if (Visible.Num() == 0) { ++Page; continue; }
-			const FStoryOption& Option = Story.Pages[Page].Options[Visible[0]];
-			Choices.Add(Visible[0] + 1);
+			int32 Pick = Visible[0];
+			if (Path)
+			{
+				if (!Path->IsValidIndex(OutChoices.Num())) { return false; }   // 少了一次抉择
+				Pick = (*Path)[OutChoices.Num()] - 1;
+				if (!Visible.Contains(Pick)) { return false; }   // 选了看不到的
+			}
+			const FStoryOption& Option = Story.Pages[Page].Options[Pick];
+			OutChoices.Add(Pick + 1);
 			for (const FStoryEffect& Effect : Option.Effects)
 			{
 				UE_LOG(LogTemp, Verbose, TEXT("[XW.Story] 「%s」后果「%s」到 A-3g 才执行"), *Story.Id, *Effect.Text);
@@ -120,7 +143,20 @@ namespace
 			const int32 Target = XWStory::FindPage(Story, Option.Goto);
 			Page = Target != INDEX_NONE ? Target : Page + 1;
 		}
+		return !Path || OutChoices.Num() == Path->Num();   // 多了也不行
+	}
+
+	TArray<int32> PlayAsAI(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
+	{
+		TArray<int32> Choices;
+		Walk(World, Story, Binding, nullptr, Choices);
 		return Choices;
+	}
+
+	FStoryRecord* FindMutable(FXWWorld& World, const FString& Id)
+	{
+		const int32* I = World.StoryState.RecordIndex.Find(Id);
+		return I ? &World.StoryState.Records[*I] : nullptr;
 	}
 
 	void Happen(FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
@@ -140,7 +176,8 @@ namespace
 		}
 		Record.Civ = Record.Roles.Num() > 0 ? Record.Roles[0].Civ : FCivilizationHandle();
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
-		Record.Choices = PlayAsAI(World, Story, Binding);   // 玩家这一边在 A-3f2
+		if (World.IsPlayerControlled(Record.Civ)) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
+		else { Record.Choices = PlayAsAI(World, Story, Binding); }
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 第 %d 回合「%s」发生：%s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
@@ -259,6 +296,57 @@ void Resolve(FXWWorld& World, bool bTurnStart)
 	for (const FStoryPendingTrigger& Item : Items) { Process(World, Item); }
 }
 
+FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record)
+{
+	FStoryBinding Binding;
+	Binding.MainRole = Record.Roles.Num() > 0 ? Record.Roles[0].Role : FString();
+	for (const FStoryRoleRecord& R : Record.Roles)
+	{
+		if (World.GetEntities().FindPerson(R.Person)) { Binding.Roles.Add(R.Role, R.Person); }
+	}
+	return Binding;
+}
+
+void GetAwaiting(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out)
+{
+	Out.Reset();
+	for (const FStoryRecord& R : World.StoryState.Records) { if (R.bAwaitingPlayer && R.Civ == Civ) { Out.Add(&R); } }
+}
+
+EStoryChoiceResult CheckChoice(const FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path)
+{
+	const FStoryRecord* Record = World.StoryState.Find(Id);
+	const FStoryDef* Story = XWStory::FindStory(Id);
+	if (!Record || !Story) { return EStoryChoiceResult::NoStory; }
+	if (!Record->bAwaitingPlayer) { return EStoryChoiceResult::NotAwaiting; }
+	if (Record->Civ != Civ) { return EStoryChoiceResult::NotYourStory; }
+	TArray<int32> Choices;
+	return Walk(World, *Story, MakeBinding(World, *Record), &Path, Choices) ? EStoryChoiceResult::Ok : EStoryChoiceResult::BadPath;
+}
+
+EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path)
+{
+	const EStoryChoiceResult Check = CheckChoice(World, Civ, Id, Path);
+	if (Check != EStoryChoiceResult::Ok) { return Check; }
+	FStoryRecord* Record = FindMutable(World, Id);
+	Record->Choices = Path;
+	Record->bByPlayer = true;
+	Record->bAwaitingPlayer = false;
+	UE_LOG(LogTemp, Log, TEXT("[XW.Story] 玩家给「%s」选了 %d 次"), *Id, Path.Num());
+	return EStoryChoiceResult::Ok;
+}
+
+void AutoChooseAwaiting(FXWWorld& World)
+{
+	for (FStoryRecord& Record : World.StoryState.Records)
+	{
+		if (!Record.bAwaitingPlayer) { continue; }
+		Record.bAwaitingPlayer = false;
+		if (const FStoryDef* Story = XWStory::FindStory(Record.Id)) { Record.Choices = PlayAsAI(World, *Story, MakeBinding(World, Record)); }
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」玩家没选，回合推进时替选第一项"), *Record.Id);
+	}
+}
+
 const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id)
 {
 	return World.StoryState.Find(Id);
@@ -276,8 +364,9 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 		TArray<FString> Choices;
 		for (int32 C : R.Choices) { Choices.Add(FString::FromInt(C)); }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(R.Civ);
+		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("（等玩家选）")) : FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), R.bByPlayer ? TEXT("（玩家）") : TEXT(""));
 		OutLines.Add(FString::Printf(TEXT("  第 %d 回合「%s」%s｜%s｜选了 %s｜%s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT("（%s）"), *Civ->Name) : TEXT(""),
-			Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无角色"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), *R.Summary));
+			Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无角色"), *Chosen, *R.Summary));
 	}
 }
 

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Math/RandomStream.h"
+#include "Story/StoryTable.h"
 
 class FXWWorld;
 struct FWorldEvent;
@@ -47,14 +48,16 @@ struct FStoryRecord
 	TArray<int32> Choices;
 	/** 摘要：`Summary`（没写用第一页的文字），发生时填好人名 */
 	FString Summary;
-	/** 是玩家选的（A-3f2 起） */
+	/** 是玩家选的（A-3f2） */
 	bool bByPlayer = false;
+	/** 还在等玩家选（主角色的文明由玩家操控时；A-3f2）。等的时候 `Choices` 是空的 */
+	bool bAwaitingPlayer = false;
 
 	const FStoryRoleRecord* FindRole(const FString& Role) const { return Roles.FindByPredicate([&Role](const FStoryRoleRecord& R) { return R.Role == Role; }); }
 
 	friend FArchive& operator<<(FArchive& Ar, FStoryRecord& R)
 	{
-		Ar << R.Id << R.Turn << R.Civ << R.Roles << R.Choices << R.Summary << R.bByPlayer;
+		Ar << R.Id << R.Turn << R.Civ << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
 		return Ar;
 	}
 };
@@ -108,6 +111,23 @@ struct FStoryState
 	friend XWCORE_API FArchive& operator<<(FArchive& Ar, FStoryState& State);
 };
 
+/** 玩家提交的选择路径过不过得了（`剧情选择` 指令） */
+enum class EStoryChoiceResult : uint8
+{
+	Ok = 0,
+	/** 没有这段剧情，或它没发生 */
+	NoStory,
+	/** 这段不在等玩家选（选过了，或不是玩家的） */
+	NotAwaiting,
+	/** 这段是别的文明的 */
+	NotYourStory,
+	/** 选择路径走不通：选了看不到的选项、少了一次抉择或多了 */
+	BadPath,
+	Num
+};
+
+XWCORE_API const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result);
+
 namespace XWStoryEngine
 {
 	/** 新开一局：清空，随机流按地图种子定 */
@@ -124,6 +144,19 @@ namespace XWStoryEngine
 	 * 每回合规则兜底跑完那一刻调；开发命令手动报触发后也调（不带回合开始）
 	 */
 	XWCORE_API void Resolve(FXWWorld& World, bool bTurnStart);
+
+	/** 记录里的角色绑回去（表现层播「待玩家选」的剧情用；人不在了的角色不绑，文字里显示「？」） */
+	XWCORE_API FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record);
+
+	/** 这个文明在等玩家选的剧情（按发生的先后） */
+	XWCORE_API void GetAwaiting(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out);
+
+	/** 玩家的选择路径（每次抉择选了那一页的第几个选项，从 1 数）检查 / 生效（后果到 A-3g） */
+	XWCORE_API EStoryChoiceResult CheckChoice(const FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
+	XWCORE_API EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
+
+	/** 回合推进时还在等玩家选的：替玩家选第一项（同 AI 的走法，A-3f2 用户定甲） */
+	XWCORE_API void AutoChooseAwaiting(FXWWorld& World);
 
 	/** 发生过的这段（没发生过 nullptr） */
 	XWCORE_API const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id);

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
 #include "World/CityYields.h"
@@ -121,6 +122,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ProposeDeal:         return TEXT("提交易");
 	case ECommandVerb::AnswerDeal:          return TEXT("答复交易");
 	case ECommandVerb::SetDirection:        return TEXT("定方针");
+	case ECommandVerb::ChooseStory:         return TEXT("剧情选择");
 	default:                                return TEXT("?");
 	}
 }
@@ -164,7 +166,7 @@ namespace
 
 	FPersonHandle ActorOf(const FXWCommand& C) { return C.Actor.IsSet() ? C.Actor : C.Issuer; }
 
-	/** 权限：个人的只有本人；城的归城主，城主空缺时王代下；文明的归王 */
+	/** 权限：个人的只有本人；城的归城主，城主空缺时王代下；文明的归王（剧情选择例外：本文明的人都能下） */
 	FCommandResult CheckPermission(const FXWWorld& World, const FXWCommand& C)
 	{
 		const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
@@ -185,6 +187,8 @@ namespace
 		}
 		case ECommandRole::Civilization:
 		{
+			// 剧情选择（A-3f2）：本文明的人都能下——律令之前没有政体、没有王，剧情照样要选得了；是不是这个文明的剧情由 CheckChoice 查
+			if (C.Verb == ECommandVerb::ChooseStory) { return Issuer->Civilization.IsSet() ? Ok() : Fail(TEXT("NoCivilization"), TEXT("下令的人没有文明")); }
 			const FPersonHandle King = XWDiplomacy::GetKing(World, Issuer->Civilization);
 			if (!King.IsSet() || !World.GetEntities().FindPerson(King)) { return Fail(TEXT("NoKing"), TEXT("王空缺，这回合下不了文明的指令")); }
 			if (King != C.Issuer) { return Fail(TEXT("NotYours"), TEXT("文明的指令归王")); }
@@ -257,6 +261,7 @@ namespace
 	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
+	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NotOneCityCivilization"), TEXT("NoOriginalOwner") };
 	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
 	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded") };
@@ -267,6 +272,15 @@ namespace
 	FCommandResult FromRepair(ERepairResult R) { return FromEnum(R, RepairCodes, GetRepairResultName(R)); }
 	FCommandResult FromProject(EProjectResult R) { return FromEnum(R, ProjectCodes, XWProject::GetResultName(R)); }
 	FCommandResult FromRaze(XWCityDefense::ERazeResult R) { return FromEnum(R, RazeCodes, XWCityDefense::GetRazeResultName(R)); }
+	FCommandResult FromStoryChoice(EStoryChoiceResult R) { return FromEnum(R, StoryChoiceCodes, GetStoryChoiceResultName(R)); }
+
+	/** 剧情选择的路径：Ids 里写的数 */
+	TArray<int32> StoryPath(const FXWCommand& C)
+	{
+		TArray<int32> Path;
+		for (FName N : C.Ids) { Path.Add(FCString::Atoi(*N.ToString())); }
+		return Path;
+	}
 	FCommandResult FromLiberate(XWCityDefense::ELiberateResult R) { return FromEnum(R, LiberateCodes, XWCityDefense::GetLiberateResultName(R)); }
 	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
@@ -595,6 +609,7 @@ namespace
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::SetDirection: return CheckDirections(C.Ids);
+		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
 		default:
 		{
 			EDiploOrder Order;
@@ -718,6 +733,7 @@ namespace
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), TEXT("本文明没有这张图纸"));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
+		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
 		case ECommandVerb::SetDirection:
 		{
 			const FCommandResult R = CheckDirections(C.Ids);

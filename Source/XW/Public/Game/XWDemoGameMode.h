@@ -133,6 +133,12 @@ public:
 	/** MF.7：把当前这一局存到 Path。Name 是列表上显示的名字（空 = 按槽名显示）。开局设置里（还没有世界）返回 false */
 	bool SaveGameTo(const FString& Path, const FString& Name = FString());
 
+	/**
+	 * 玩家下令（玩家介入 A-3f2 起）：来源记「玩家」，下令的人不填时用玩家操控的文明的王；走 `XWCommand::Issue`（检查、执行、进指令日志，重放时照样补上）。
+	 * Civ = 哪个文明的王下（文明动词）
+	 */
+	struct FCommandResult IssuePlayerCommand(struct FXWCommand Command, FCivilizationHandle Civ);
+
 	/** MF.9：手动存档。ExistingPath 为空 = 新建一份（文件名取保存时间），否则覆盖那一份 */
 	bool SaveManual(const FString& ExistingPath, const FString& Name);
 

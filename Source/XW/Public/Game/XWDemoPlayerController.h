@@ -87,7 +87,13 @@ public:
 	 * 播一段剧情：布告走 `ShowNotice`；开场页、对话排进剧情队列（一次一段，压暗、挡操作）；顾问排进顾问队列（左侧小卡，不挡操作）。
 	 * 不看触发点和条件（那是调用方的事）。剧情都是唯一的：这局播过的不再播（bPreview = 开发命令预览，不受限、也不记）。Binding 里没绑的角色，文字里显示「？」
 	 */
-	void PlayStory(const FString& StoryId, const FStoryBinding& Binding = FStoryBinding(), bool bPreview = false);
+	void PlayStory(const FString& StoryId, const FStoryBinding& Binding = FStoryBinding(), bool bPreview = false, bool bWorldChoice = false);
+
+	/**
+	 * 世界里等玩家选的碎片剧情（A-3f2）：还没排上的按发生的先后排进队列播。玩家走完整段后，选择路径作为指令「剧情选择」提交给世界；
+	 * 没选完就结束回合，世界替选第一项。回合走完、读档后都调
+	 */
+	void ShowAwaitingStories();
 
 	bool IsStoryOpen() const { return bStoryOpen; }
 
@@ -136,6 +142,10 @@ private:
 		TArray<int32> Visible;
 		/** 开发命令预览：不看、不记「播过」 */
 		bool bPreview = false;
+		/** 世界里等玩家选的碎片剧情：选择不在这里生效，走完整段后提交「剧情选择」（A-3f2） */
+		bool bWorldChoice = false;
+		/** 一路选过的（每次抉择选了那一页的第几个选项，从 1 数） */
+		TArray<int32> Path;
 	};
 
 	/** 把队头那段的当前页挂上去（bAdvisor = 顾问队列） */
@@ -150,6 +160,8 @@ private:
 	TArray<FStorySession> AdvisorQueue;
 	TSharedPtr<SWidget> StoryRoot;
 	TSharedPtr<SWidget> AdvisorRoot;
+	/** 已经排进队列、还没提交的世界剧情 */
+	TSet<FString> QueuedWorldStories;
 	bool bStoryOpen = false;
 
 	TSharedPtr<SWidget> WizardRoot;

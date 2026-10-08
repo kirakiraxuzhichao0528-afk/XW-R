@@ -4,6 +4,7 @@
 #include "World/ModelPrompt.h"
 #include "World/Replay.h"
 #include "World/Commands.h"
+#include "World/Diplomacy.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
@@ -405,6 +406,8 @@ void AXWDemoGameMode::PumpTurns()
 {
 	while (QueuedTurns > 0 && World.IsValid() && !IsModelThinking())
 	{
+		const AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController());
+		if (StoryPC && StoryPC->IsStoryOpen()) { QueuedTurns = 0; break; }   // 弹了要玩家选的剧情：连走几回合停下（A-3f2；正式的挡回合在 A-5）
 		--QueuedTurns;
 		StepTurn();
 	}
@@ -418,6 +421,10 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 
 	RefreshView();
 	NotifyChronicle();
+	if (AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+	{
+		StoryPC->ShowAwaitingStories();   // 这回合发生的、等玩家选的剧情（A-3f2）
+	}
 	if (World->bGameOver)   // 这回合犹格文明覆灭了（A-2）
 	{
 		QueuedTurns = 0;
@@ -638,6 +645,16 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
 }
 
+FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCivilizationHandle Civ)
+{
+	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = TEXT("没有世界"); return R; }
+	Command.Source = ECommandSource::Player;
+	if (!Command.Issuer.IsSet()) { Command.Issuer = XWDiplomacy::GetKing(*World, Civ); }
+	const FCommandResult Result = XWCommand::Issue(*World, Command);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 玩家下令「%s」：%s"), GetCommandVerbName(Command.Verb), *Result.Text);
+	return Result;
+}
+
 bool AXWDemoGameMode::HasShownNotice(const FString& NoticeId) const
 {
 	for (const FXWNoticeRecord& Record : NoticeLog)
@@ -712,6 +729,10 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	//    ⚠️ `Once` 靠它才能在读档后仍然拦住屏障那条
 	NoticeLog = Summary.NoticeLog;
 	StoryProgress = Summary.Story;   // 新手指引开关、播过的剧情（A-3d）
+	if (AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+	{
+		StoryPC->ShowAwaitingStories();   // 存档里还在等玩家选的剧情：重新弹（A-3f2）
+	}
 
 	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
 	{

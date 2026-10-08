@@ -1579,6 +1579,8 @@ void FXWWorld::AdvanceTurn()
 		RunHeldRules(FRuleSkip());
 	}
 
+	XWStoryEngine::AutoChooseAwaiting(*this);   // 碎片剧情：玩家还没选的，替选第一项（A-3f2）
+
 	// M1 还没有玩家操作要提交，直接放行
 	TurnManager.SubmitPlayerActions();
 
