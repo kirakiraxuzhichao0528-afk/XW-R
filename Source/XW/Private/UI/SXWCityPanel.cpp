@@ -12,6 +12,12 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
+#include "World/Diplomacy.h"
+#include "World/NeutralSkillPool.h"
+#include "World/ProjectTypes.h"
+#include "World/Projects.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/SequenceTable.h"
 #include "World/Improving.h"
 #include "World/Observation.h"
 #include "World/ProductionQueue.h"
@@ -196,7 +202,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const float Price = XWProduction::GetPurchasePrice(R.Item, Currency, World.DistrictParams);
 				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : EYieldType::Faith;
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-				E.bBuy = true;
+				E.Page = 1;
 				E.Group = GetYieldName(Yield);
 				E.Label = FString::Printf(TEXT("%s · %s %.0f"), *R.Name, GetYieldName(Yield), Price);
 				E.bEnabled = Check.bOk;
@@ -204,6 +210,113 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				E.bHasCommand = true;
 				E.Command = C;
 			}
+		}
+	}
+
+	// 项目（A-8d，产出页）：正在挂的可以停；可以挂的挂；打造要配单，灰着（用户定甲）
+	{
+		for (const FActiveProject& A : City->Projects)
+		{
+			const FProjectDef* Def = XWProject::Find(A.ProjectId);
+			if (!Def) { continue; }
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Group = TEXT("项目");
+			E.Label = Def->Kind == EProjectKind::Continuous
+				? FString::Printf(TEXT("停：%s（每回合 %s −%.0f → %s +%.0f）"), *Def->DisplayName,
+					Def->CostYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->CostYield), XWProject::GetCostAmount(World, City->Civilization, *Def),
+					Def->GainYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->GainYield), Def->GainAmount)
+				: FString::Printf(TEXT("停：%s（第 %d / %d 回合）"), *Def->DisplayName, A.TurnsDone, Def->Turns);
+			E.bHasCommand = true;
+			E.Command.Verb = ECommandVerb::StopProject;
+			E.Command.Issuer = Obs.Issuer;
+			E.Command.City = Handle;
+			E.Command.Id = A.ProjectId;
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
+		}
+		for (const FProjectDef& Def : XWProject::GetAll())
+		{
+			if (City->Projects.ContainsByPredicate([&Def](const FActiveProject& A) { return A.ProjectId == Def.Id; })) { continue; }
+			const bool bCraft = Def.ResultId == FName(TEXT("Equipment"));
+			FXWCommand C;
+			C.Verb = ECommandVerb::StartProject;
+			C.Issuer = Obs.Issuer;
+			C.City = Handle;
+			C.Id = Def.Id;
+			const bool bCan = bCraft ? XWProject::CanStart(World, Handle, Def.Id) == EProjectResult::Ok : XWCommand::Check(World, C).bOk;
+			if (!bCan) { continue; }   // 前置不满足的不列
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Group = TEXT("项目");
+			E.Label = Def.Kind == EProjectKind::Continuous ? FString::Printf(TEXT("挂：%s（持续）"), *Def.DisplayName) : FString::Printf(TEXT("挂：%s（%d 回合）"), *Def.DisplayName, Def.Turns);
+			E.bEnabled = !bCraft;
+			E.Reason = bCraft ? FString(TEXT("打造要选材料单，打造界面以后做")) : FString();
+			E.bHasCommand = true;
+			E.Command = C;
+		}
+		// 术式研究挂着：列图纸队列（没解开的，排在第一的先解开），可「提前」（用户定乙）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		const bool bResearching = City->Projects.ContainsByPredicate([](const FActiveProject& A) { return A.ProjectId == FName(TEXT("SkillResearch")); });
+		if (Civ && bResearching)
+		{
+			const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
+			bool bFirst = true;
+			for (const FSkillBlueprint& B : Civ->SkillBlueprints)
+			{
+				if (B.bUnlocked) { continue; }
+				const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(B.Skill);
+				const FString Name = Skill ? Skill->Name : B.Skill.ToString();
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.Group = TEXT("图纸队列");
+				E.Label = bFirst ? FString::Printf(TEXT("正在解：%s"), *Name) : FString::Printf(TEXT("提前：%s"), *Name);
+				E.bHasCommand = true;
+				E.Command.Verb = ECommandVerb::PrioritizeBlueprint;
+				E.Command.Issuer = King;
+				E.Command.Id = B.Skill;
+				E.bEnabled = !bFirst;
+				E.Reason = bFirst ? FString(TEXT("已经排在第一")) : FString();
+				bFirst = false;
+			}
+		}
+	}
+
+	// 人（A-8d）：城里每人一行；「出城」选一格出去（这一步只做出城，用户定甲）
+	{
+		const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(City->CenterTile, Around);
+		Around.Sort();
+		for (const FObservedCitizen& Cz : Obs.Citizens)
+		{
+			FString Doing = TEXT("闲着");
+			if (Cz.SpecialistAt.IsSet())
+			{
+				const FDistrict* D = World.GetDistricts().Find(Cz.SpecialistAt);
+				Doing = FString::Printf(TEXT("在%s当专家"), D ? GetDistrictTypeName(D->Type) : TEXT("区域"));
+			}
+			else if (Cz.WorkTile != INDEX_NONE)
+			{
+				const FHexOffset O = World.GetGrid().ToOffset(Cz.WorkTile);
+				Doing = FString::Printf(TEXT("耕 [%d, %d]"), O.Col, O.Row);
+			}
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 2;
+			E.Group = TEXT("城里的人");
+			E.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s ——出城"), *Cz.Name, Cz.Handle == King ? TEXT("（主角）") : TEXT(""),
+				GetSequenceRankName(Cz.Rank), Cz.Divinity, *Doing);
+			E.Command.Verb = ECommandVerb::LeaveCity;
+			E.Command.Issuer = Cz.Handle;
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
+			E.bPlace = true;
+			E.bLeave = true;
+			for (int32 T : Around)
+			{
+				int32 Got = INDEX_NONE;
+				if (World.CanLeaveCity(Cz.Handle, T, &Got) == ECityPassResult::Ok && Got == T) { E.PlaceTiles.Add(T); }
+			}
+			if (E.bEnabled && E.PlaceTiles.Num() == 0) { E.bEnabled = false; E.Reason = TEXT("城周围没有能站的格"); }
 		}
 	}
 
@@ -224,7 +337,7 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.bBuy ? TEXT("购买") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
@@ -300,7 +413,7 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabYield", "产出"), 0, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), -1, LOCTEXT("TabPeopleLater", "人这一页在 A-8d 做")) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), 2, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), -1, LOCTEXT("TabDefenseLater", "城防页在 A-8e 做")) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
@@ -382,7 +495,7 @@ void SXWCityPanel::RebuildEntries()
 	for (int32 I = 0; I < D->Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D->Entries[I];
-		if (E.bBuy != (Tab == 1)) { continue; }   // 只画当前页的项（A-8c）
+		if (E.Page != Tab) { continue; }   // 只画当前页的项（A-8c / A-8d）
 		if (!Row.IsValid() || E.Group != Group)
 		{
 			Group = E.Group;
@@ -409,7 +522,7 @@ void SXWCityPanel::RebuildEntries()
 			.OnClicked_Lambda([this, I]() { OnEntry.ExecuteIfBound(I); })
 		];
 	}
-	if (Tab == 1 && !D->Entries.ContainsByPredicate([](const FXWCityPanelEntry& E) { return E.bBuy; }))
+	if (Tab == 1 && !D->Entries.ContainsByPredicate([](const FXWCityPanelEntry& E) { return E.Page == 1; }))
 	{
 		EntryBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
 		[

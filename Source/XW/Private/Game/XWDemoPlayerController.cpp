@@ -418,6 +418,7 @@ void AXWDemoPlayerController::EnterGame()
 				{
 					if (!WeakThis.IsValid() || !WeakThis->bPlacing) { return FText::GetEmpty(); }
 					const FXWCityPanelEntry& E = WeakThis->PlaceEntry;
+					if (E.bLeave) { return FText::FromString(FString::Printf(TEXT("「%s」从哪一格出城（青蓝的格）· 右键或 Esc 取消"), *E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
 					const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
 					return FText::FromString(FString::Printf(TEXT("给「%s」选一格（淡绿的格能放，数字是相邻加成）· 右键或 Esc 取消"), *What));
 				})
@@ -1671,8 +1672,8 @@ void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
 	MapHighlights->Markers.Reset();
 	for (int32 Tile : Entry.PlaceTiles)
 	{
-		MapHighlights->TileFills.Add(Tile, PlaceFill);
-		if (!Entry.PlaceWonder.IsNone()) { continue; }   // 构筑神迹没有相邻加成
+		MapHighlights->TileFills.Add(Tile, Entry.bLeave ? XWHighlightColors::Move : PlaceFill);   // 出城（A-8d）用移动那种青蓝
+		if (Entry.bLeave || !Entry.PlaceWonder.IsNone()) { continue; }   // 出城、构筑神迹没有相邻加成
 		// 只标这种区域的主产出（加得最多的那一种），越大越亮（用户 2026-10-09 定甲）
 		const FYields Y = PreviewAdjacency(*World, Entry.PlaceDistrict, Entry.Command.City, Tile);
 		float Best = 0.0f;
@@ -1724,8 +1725,13 @@ void AXWDemoPlayerController::FillPlacementLines()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City) : nullptr;
+	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City.IsSet() ? PlaceEntry.Command.City : CityPanelData.City) : nullptr;   // 出城的指令不带城（A-8d）
 	if (!City || Hover == INDEX_NONE) { return; }
+	if (PlaceEntry.bLeave)   // 出城（A-8d）
+	{
+		if (PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(TEXT("从这一格出城")); }
+		return;
+	}
 	if (PlaceEntry.PlaceTiles.Contains(Hover))
 	{
 		BattlePreviewLines.Add(TEXT("可以放在这里"));
@@ -1765,7 +1771,7 @@ void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
 		ShowToast(FText::FromString(TEXT("这一格不能放：") + Check.Text), true);   // 不退出放置模式
 		return;
 	}
-	const TArray<FString> Warnings = PlacementWarnings(Tile);
+	const TArray<FString> Warnings = PlaceEntry.bLeave ? TArray<FString>() : PlacementWarnings(Tile);   // 出城没有后果要确认
 	if (Warnings.Num() == 0) { IssuePlacement(Tile); return; }
 	// 有后果：先确认（用户 2026-10-09 定甲）
 	ClosePlaceConfirm();
@@ -1790,13 +1796,13 @@ void AXWDemoPlayerController::IssuePlacement(int32 Tile)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City) : nullptr;
+	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City.IsSet() ? PlaceEntry.Command.City : CityPanelData.City) : nullptr;   // 出城的指令不带城（A-8d）
 	if (!City) { EndPlacement(); return; }
 	FXWCommand C = PlaceEntry.Command;
 	C.Tile = Tile;
 	const FString Label = PlaceEntry.Label;
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, City->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：排进去了"), *Label.Left(Label.Find(TEXT(" · ")))) : Result.Text), !Result.bOk);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：%s"), *Label.Left(Label.Find(TEXT(" · "))), PlaceEntry.bLeave ? TEXT("出城了") : TEXT("排进去了")) : Result.Text), !Result.bOk);
 	if (!Result.bOk) { return; }   // 没成：留在放置模式
 	EndPlacement();
 	Mode->RefreshViewForDev();
