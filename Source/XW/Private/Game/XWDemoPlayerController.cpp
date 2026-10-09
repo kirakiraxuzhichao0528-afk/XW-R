@@ -70,6 +70,7 @@ namespace
 	// 提示条最上（暂停菜单里保存后也要看得见）
 	constexpr int32 ZOrderYieldLayer = 5;
 	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
+	constexpr int32 ZOrderMapBanner = 3;        // 城市横幅压在地图高亮之下：邻格的路径回合数、倒计时、飘字不被它盖住（A-6 验收）
 	constexpr int32 ZOrderCapitalBanner = 20;   // 选首都（A-4c）：横幅、悬停卡片在 HUD 之上，确认卡在布告之下
 	constexpr int32 ZOrderCapitalConfirm = 130;
 	constexpr int32 ZOrderChildPicker = 130;   // 亚当之子选人卡（A-4d），同确认卡一层
@@ -142,6 +143,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(BattleQueueRoot);
 	RemoveWidget(BattleNoteRoot);
 	RemoveWidget(MapLabelRoot);
+	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -324,20 +326,27 @@ void AXWDemoPlayerController::EnterGame()
 	GEngine->GameViewport->AddViewportWidgetContent(HighlightLayerRoot.ToSharedRef(), ZOrderHighlightLayer);
 	OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnMapTileClicked);   // 左键选人（A-6a）
 
-	// 地图文字层（A-6c）：城市横幅、倒下倒计时、飘字
+	// 地图文字层（A-6c）：城市横幅一层压在高亮之下，倒下倒计时与飘字一层在上面
 	if (!MapLabels.IsValid()) { MapLabels = MakeShared<FXWMapLabels>(); }
-	MapLabelRoot = SNew(SXWMapLabelLayer)
-		.RendererGetter([WeakThis]() -> AXWMapRenderer*
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			return Mode ? Mode->GetMapRenderer() : nullptr;
-		})
-		.WorldGetter([WeakThis]() -> const FXWWorld*
-		{
-			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			return Mode ? Mode->GetSimWorld() : nullptr;
-		})
-		.Labels(MapLabels);
+	auto MakeLabelLayer = [WeakThis, this](EXWMapLabelPart Part) -> TSharedRef<SWidget>
+	{
+		return SNew(SXWMapLabelLayer)
+			.Part(Part)
+			.RendererGetter([WeakThis]() -> AXWMapRenderer*
+			{
+				AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+				return Mode ? Mode->GetMapRenderer() : nullptr;
+			})
+			.WorldGetter([WeakThis]() -> const FXWWorld*
+			{
+				const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+				return Mode ? Mode->GetSimWorld() : nullptr;
+			})
+			.Labels(MapLabels);
+	};
+	MapBannerRoot = MakeLabelLayer(EXWMapLabelPart::Banners);
+	GEngine->GameViewport->AddViewportWidgetContent(MapBannerRoot.ToSharedRef(), ZOrderMapBanner);
+	MapLabelRoot = MakeLabelLayer(EXWMapLabelPart::Overlay);
 	GEngine->GameViewport->AddViewportWidgetContent(MapLabelRoot.ToSharedRef(), ZOrderYieldLayer);
 
 	// 战斗预览卡（A-6b）：跟着鼠标
@@ -1179,7 +1188,7 @@ void AXWDemoPlayerController::UpdatePathPreview()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	FXWHighlightPath Path;
-	if (!P || Hover == P->TileIndex) { MapHighlights->Path = Path; return; }
+	if (!P || Hover == P->TileIndex || IsEnemyTargetTile(Hover)) { MapHighlights->Path = Path; return; }   // 停在敌人上只出战斗预览（A-6 验收用户定甲）
 	const FMovePlan Plan = XWMoveOrders::Plan(*World, SelectedPerson, Hover);
 	if (!Plan.bOk)   // 走不到：目标格画红、写原因
 	{
@@ -1206,6 +1215,22 @@ void AXWDemoPlayerController::UpdatePathPreview()
 	MapHighlights->Path = Path;
 }
 
+bool AXWDemoPlayerController::IsEnemyTargetTile(int32 Tile) const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* Me = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	if (!Me || Tile == INDEX_NONE) { return false; }
+	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
+	{
+		const FPerson* O = World->GetEntities().FindPerson(H);
+		if (O && O->IsStanding() && XWDiplomacy::AreHostile(*World, *Me, *O)) { return true; }
+	}
+	const FCityHandle CityHandle = World->GetCities().GetTileOwner(Tile);
+	const FCity* City = World->GetCities().Find(CityHandle);
+	return City && City->CenterTile == Tile && XWCityDefense::IsHostileTo(*World, SelectedPerson, CityHandle);
+}
+
 FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 {
 	FCommandResult Result;
@@ -1214,14 +1239,7 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = TEXT("没有选中的人"); return Result; }
 	// 格上是敌人或敌城的市中心：「攻击」（A-6b）；射程外不自动凑过去，提示原因（用户 2026-10-09 定甲）
-	bool bEnemy = false;
-	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
-	{
-		const FPerson* O = World->GetEntities().FindPerson(H);
-		if (O && O->IsStanding() && XWDiplomacy::AreHostile(*World, *P, *O)) { bEnemy = true; }
-	}
-	if (const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(Tile)); City && City->CenterTile == Tile
-		&& XWCityDefense::IsHostileTo(*World, SelectedPerson, World->GetCities().GetTileOwner(Tile))) { bEnemy = true; }
+	const bool bEnemy = IsEnemyTargetTile(Tile);
 	// 这回合走得到：「移动」；到不了：「前往」（跨回合，A-6a 用户定甲）
 	FXWCommand C;
 	C.Issuer = SelectedPerson;

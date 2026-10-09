@@ -65,6 +65,7 @@ namespace
 
 void SXWMapLabelLayer::Construct(const FArguments& InArgs)
 {
+	Part = InArgs._Part;
 	RendererGetter = InArgs._RendererGetter;
 	WorldGetter = InArgs._WorldGetter;
 	Labels = InArgs._Labels;
@@ -78,7 +79,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const AXWMapRenderer* Renderer = RendererGetter ? RendererGetter() : nullptr;
 	const FXWWorld* World = WorldGetter ? WorldGetter() : nullptr;
 	if (!Labels.IsValid()) { return LayerId; }
-	Labels->BannerRects.Reset();
+	if (Part == EXWMapLabelPart::Banners) { Labels->BannerRects.Reset(); }
 	if (!Renderer || !World || !World->IsValid() || Renderer->GetLastMapWidth() <= 0) { return LayerId; }
 
 	UWorld* LevelWorld = Renderer->GetWorld();
@@ -110,7 +111,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	}
 
 	// --- 城市横幅 ---
-	if (bBanners && L.Viewer.IsSet())
+	if (Part == EXWMapLabelPart::Banners && bBanners && L.Viewer.IsSet())
 	{
 		const double Now = FPlatformTime::Seconds();
 		if (CachedAt < 0.0 || Now - CachedAt > 0.5)   // 本国城的生产力：每 0.5 秒重算
@@ -174,6 +175,8 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			L.BannerRects.Emplace(H, FSlateRect(Pos.X, Pos.Y, Pos.X + Width, Pos.Y + Height));
 		}
 	}
+
+	if (Part == EXWMapLabelPart::Banners) { return TextLayer + 2; }
 
 	// --- 倒下的人头顶倒计时（犹格文明正看得见的格上） ---
 	if (Knowledge)

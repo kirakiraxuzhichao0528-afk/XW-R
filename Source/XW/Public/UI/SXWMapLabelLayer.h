@@ -19,6 +19,13 @@ struct FXWFloatText
 	double Start = 0.0;
 };
 
+/** 地图文字层画哪一部分：横幅压在地图高亮之下，倒计时与飘字在高亮之上（A-6 验收用户定甲：邻格的字不被横幅盖住） */
+enum class EXWMapLabelPart : uint8
+{
+	Banners,
+	Overlay,
+};
+
 /** 地图上的字要画什么（由 PlayerController 持有） */
 struct FXWMapLabels
 {
@@ -42,7 +49,9 @@ struct FXWMapLabels
 class XW_API SXWMapLabelLayer : public SLeafWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SXWMapLabelLayer) {}
+	SLATE_BEGIN_ARGS(SXWMapLabelLayer) : _Part(EXWMapLabelPart::Overlay) {}
+		/** 这一层画横幅还是画倒计时与飘字（两层分开加进视口，横幅那层在下） */
+		SLATE_ARGUMENT(EXWMapLabelPart, Part)
 		SLATE_ARGUMENT(TFunction<AXWMapRenderer*()>, RendererGetter)
 		SLATE_ARGUMENT(TFunction<const FXWWorld*()>, WorldGetter)
 		SLATE_ARGUMENT(TSharedPtr<const FXWMapLabels>, Labels)
@@ -60,6 +69,7 @@ public:
 	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
 
 private:
+	EXWMapLabelPart Part = EXWMapLabelPart::Overlay;
 	TFunction<AXWMapRenderer*()> RendererGetter;
 	TFunction<const FXWWorld*()> WorldGetter;
 	TSharedPtr<const FXWMapLabels> Labels;

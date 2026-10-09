@@ -297,10 +297,13 @@ private:
 
 	// 横幅与飘字（A-6c）
 	TSharedPtr<SWidget> MapLabelRoot;
+	TSharedPtr<SWidget> MapBannerRoot;
 	TSharedPtr<FXWMapLabels> MapLabels;
 	TMap<FString, float> SeenEventAmounts;
 	const class FXWWorld* LastLabelWorld = nullptr;
 	void TickMapLabels();
+	/** 这一格上有选中的人能打的目标：站着的敌人，或敌城的市中心（A-6b 右键攻击、A-6 验收：停在上面不画路径） */
+	bool IsEnemyTargetTile(int32 Tile) const;
 	/** 鼠标下是哪块城市横幅 */
 	FCityHandle FindBannerAtMouse() const;
 
