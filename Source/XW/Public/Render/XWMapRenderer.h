@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "MapGen/WorldMapBuilder.h"
+#include "Hex/HexGrid.h"
 #include "XWMapRenderer.generated.h"
 
 class UProceduralMeshComponent;
@@ -552,6 +553,22 @@ public:
 	/** ⭐ 同上，但返回 Actor **局部** Z（白膜层写的是实例的相对变换）。 */
 	float GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const;
 
+	/**
+	 * 鼠标拾取（玩家介入 A-4b）：一条世界空间的射线（`DeprojectMousePositionToWorld` 给的）打到哪一格。
+	 * 地块没有碰撞，按建图时缓存的每格顶面高度沿射线步进：第一个顶面高过射线的格就是它——
+	 * 高处挡住低处时选到高处；点到断崖侧面，算那面墙所属的高处那格。打不到地图返回 INDEX_NONE
+	 */
+	int32 PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const;
+
+	/**
+	 * 一格顶面的 6 个角（世界空间，顺序同国界线：从正上方那个角起顺时针），高亮层投屏用。
+	 * 角 N → 角 N+1 那条边正对的邻格方向见 `GetEdgeDirection`。Lift = 往上抬多少（免得和地面打架）。没建过图返回 false
+	 */
+	bool GetTileTopCorners(int32 TileIndex, float Lift, FVector OutCorners[6], FVector& OutCentre) const;
+
+	/** 角 N → 角 N+1 那条边正对的邻格方向（N = 0..5） */
+	static EHexDirection GetEdgeDirection(int32 Corner);
+
 	// --- ⭐⭐ 观察者模式的**白膜层**（M8.9-4）---------------------------
 	//
 	//   > 用户 2026-09-09：「⭐ 所有都要。⚠️ 但是需要的模型**用白膜就好了**」
@@ -755,4 +772,7 @@ private:
 
 	UPROPERTY()
 	int32 LastMapHeight = 0;
+
+	/** 局部 XY → 格子（尖顶 odd-r 的逆运算）；出了地图返回 INDEX_NONE（画了左右复制时按横向环绕折回） */
+	int32 LocalPointToTile(float X, float Y) const;
 };

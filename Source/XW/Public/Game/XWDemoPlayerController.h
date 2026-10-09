@@ -13,6 +13,8 @@ class SXWPauseMenu;
 class SXWNewGameWizard;
 class SXWTileYieldLayer;
 class SXWTileResourceLayer;
+class SXWTileHighlightLayer;
+struct FXWMapHighlights;
 class SXWViewpointBar;
 class SWidget;
 class AXWDemoGameMode;
@@ -77,6 +79,24 @@ public:
 	void PlayTriggerStories(const FString& Trigger);
 
 	bool IsNoticeOpen() const { return bNoticeOpen; }
+
+	// --- 鼠标选格与地图高亮（玩家介入 A-4b）---------------------------------
+
+	/** 点了地图上的一格（左键）；参数 = 格。A-4c 选首都、A-6 选人从这里接 */
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnXWTileClicked, int32);
+	FOnXWTileClicked OnTileClicked;
+
+	/** 地图高亮：悬停、选中、范围、逐格上色（高亮层每帧照它画） */
+	FXWMapHighlights& GetMapHighlights() { return *MapHighlights; }
+
+	/** 屏幕上某个位置（视口像素）对着哪一格；打不到返回 INDEX_NONE */
+	int32 PickTileAtScreen(const FVector2D& ScreenPx) const;
+
+	/** 当作鼠标在那个位置（开发命令验证用）：设悬停，bClick 时再当作点了一下 */
+	int32 SimulatePointer(const FVector2D& ScreenPx, bool bClick);
+
+	/** 开发：鼠标下换格时打一行日志（`XW.Tile.Hover`） */
+	bool bLogHoverTile = false;
 
 	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
 	void ToggleNoticeLog();
@@ -182,6 +202,18 @@ private:
 
 	/** ⭐ 左上角的视角切换条 */
 	TSharedPtr<SWidget> ViewpointBarRoot;
+
+	/** 地图高亮层（A-4b）与它照着画的数据 */
+	TSharedPtr<SWidget> HighlightLayerRoot;
+	TSharedPtr<FXWMapHighlights> MapHighlights;
+
+	/** 每帧：鼠标下是哪一格（悬停）、左键点格（选中并广播） */
+	void UpdateMapPointer();
+	/** 鼠标在地图上（不在界面面板上） */
+	bool IsCursorOverMap() const;
+	/** `SimulatePointer` 设的悬停：真鼠标动之前不被每帧的拾取盖掉（截图验证用） */
+	bool bSimulatedPointer = false;
+	FVector2D SimulatedFromMouse = FVector2D::ZeroVector;
 
 	/** ⭐ 当前视角。⚠️ 未设 = 自由视角，⭐ 开局默认就是它 */
 	FCivilizationHandle ViewpointCiv;

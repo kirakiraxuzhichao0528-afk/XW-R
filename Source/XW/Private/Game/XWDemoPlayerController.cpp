@@ -32,6 +32,11 @@
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWTileResourceLayer.h"
+#include "UI/SXWTileHighlightLayer.h"
+#include "UI/XWMapHighlights.h"
+#include "Render/XWMapRenderer.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Layout/WidgetPath.h"
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 
@@ -40,6 +45,7 @@ namespace
 	// 视口里的层级：产出图标贴着地图最底下，回合条 / 向导在其上，暂停菜单再盖上去；
 	// 提示条最上（暂停菜单里保存后也要看得见）
 	constexpr int32 ZOrderYieldLayer = 5;
+	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
 	constexpr int32 ZOrderHud = 10;
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
@@ -101,6 +107,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(AdvisorRoot);
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
+	RemoveWidget(HighlightLayerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -265,6 +272,22 @@ void AXWDemoPlayerController::EnterGame()
 			return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(ResourceLayerRoot.ToSharedRef(), ZOrderYieldLayer);
+
+	// --- 地图高亮层（A-4b）：悬停、选中、范围、逐格上色 ---------------------------
+	if (!MapHighlights.IsValid()) { MapHighlights = MakeShared<FXWMapHighlights>(); }
+	HighlightLayerRoot = SNew(SXWTileHighlightLayer)
+		.RendererGetter([WeakThis]() -> AXWMapRenderer*
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetMapRenderer() : nullptr;
+		})
+		.WorldGetter([WeakThis]() -> const FXWWorld*
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetSimWorld() : nullptr;
+		})
+		.Highlights(MapHighlights);
+	GEngine->GameViewport->AddViewportWidgetContent(HighlightLayerRoot.ToSharedRef(), ZOrderHighlightLayer);
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -468,6 +491,81 @@ void AXWDemoPlayerController::EnterGame()
 	}
 }
 
+// ---------------------------------------------------------------------------
+// 鼠标选格（玩家介入 A-4b）
+// ---------------------------------------------------------------------------
+
+int32 AXWDemoPlayerController::PickTileAtScreen(const FVector2D& ScreenPx) const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
+	FVector Origin, Direction;
+	if (!Renderer || !DeprojectScreenPositionToWorld(ScreenPx.X, ScreenPx.Y, Origin, Direction)) { return INDEX_NONE; }
+	return Renderer->PickTile(Origin, Direction);
+}
+
+bool AXWDemoPlayerController::IsCursorOverMap() const
+{
+	if (!FSlateApplication::IsInitialized()) { return false; }
+	FSlateApplication& App = FSlateApplication::Get();
+	const FWidgetPath Path = App.LocateWindowUnderMouse(App.GetCursorPos(), App.GetInteractiveTopLevelWindows(), /*bIgnoreEnabledStatus*/ true);
+	if (!Path.IsValid()) { return false; }
+	// 地图上只有视口那一摞铺满全屏的容器（叠加层都是鼠标穿透的）；最后命中的是别的控件 = 鼠标在界面面板上
+	static const TSet<FName> MapTypes = { TEXT("SViewport"), TEXT("SGameLayerManager"), TEXT("SOverlay"), TEXT("SConstraintCanvas"),
+		TEXT("SDPIScaler"), TEXT("SVerticalBox"), TEXT("SHorizontalBox"), TEXT("SBox"), TEXT("SWindow"), TEXT("SPlayerLayer") };
+	return MapTypes.Contains(Path.GetLastWidget()->GetType());
+}
+
+int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool bClick)
+{
+	if (!MapHighlights.IsValid()) { return INDEX_NONE; }
+	const int32 Tile = PickTileAtScreen(ScreenPx);
+	MapHighlights->Hover = Tile;
+	float MouseX = 0.0f, MouseY = 0.0f;
+	GetMousePosition(MouseX, MouseY);
+	bSimulatedPointer = true;
+	SimulatedFromMouse = FVector2D(MouseX, MouseY);
+	if (bClick)
+	{
+		MapHighlights->Selected = Tile;
+		if (Tile != INDEX_NONE) { OnTileClicked.Broadcast(Tile); }
+	}
+	return Tile;
+}
+
+void AXWDemoPlayerController::UpdateMapPointer()
+{
+	if (!MapHighlights.IsValid()) { return; }
+	const int32 Before = MapHighlights->Hover;
+	// 弹窗、剧情、菜单开着，转镜头（右键）时，或鼠标在界面面板上：不拾取
+	float MouseX = 0.0f, MouseY = 0.0f;
+	if (bSimulatedPointer)   // 开发命令设的悬停：真鼠标没动就留着
+	{
+		float NowX = 0.0f, NowY = 0.0f;
+		GetMousePosition(NowX, NowY);
+		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
+		bSimulatedPointer = false;
+	}
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
+	{
+		MapHighlights->Hover = INDEX_NONE;
+	}
+	else
+	{
+		MapHighlights->Hover = PickTileAtScreen(FVector2D(MouseX, MouseY));
+		if (WasInputKeyJustPressed(EKeys::LeftMouseButton))   // 左键：选中这一格并广播；点到地图外清掉选中
+		{
+			MapHighlights->Selected = MapHighlights->Hover;
+			if (MapHighlights->Hover != INDEX_NONE) { OnTileClicked.Broadcast(MapHighlights->Hover); }
+		}
+	}
+	if (bLogHoverTile && MapHighlights->Hover != Before)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW.Tile] 鼠标下：%d"), MapHighlights->Hover);
+	}
+}
+
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -484,6 +582,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		}
 		return;
 	}
+
+	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）

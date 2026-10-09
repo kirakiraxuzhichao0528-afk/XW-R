@@ -309,6 +309,110 @@ FVector AXWMapRenderer::GetTileIconAnchor(int32 TileIndex) const
 	return GetActorTransform().TransformPosition(Local);
 }
 
+int32 AXWMapRenderer::LocalPointToTile(float X, float Y) const
+{
+	if (LastMapWidth <= 0 || LastMapHeight <= 0 || HexRadius <= 0.0f) { return INDEX_NONE; }
+	// 尖顶六边形：像素 → 轴向坐标（分数）→ 立方坐标取整 → odd-r 偏移（与 `GetTileWorldLocation` 互逆）
+	const float Qf = (FMath::Sqrt(3.0f) / 3.0f * X - Y / 3.0f) / HexRadius;
+	const float Rf = (2.0f / 3.0f * Y) / HexRadius;
+	const float Sf = -Qf - Rf;
+	int32 Q = FMath::RoundToInt(Qf), R = FMath::RoundToInt(Rf);
+	const int32 S = FMath::RoundToInt(Sf);
+	const float DQ = FMath::Abs(Q - Qf), DR = FMath::Abs(R - Rf), DS = FMath::Abs(S - Sf);
+	if (DQ > DR && DQ > DS) { Q = -R - S; }
+	else if (DR > DS) { R = -Q - S; }
+	const int32 Row = R;
+	int32 Col = Q + (R - (R & 1)) / 2;
+	if (Row < 0 || Row >= LastMapHeight) { return INDEX_NONE; }
+	if (bDrawWrapCopies) { Col = ((Col % LastMapWidth) + LastMapWidth) % LastMapWidth; }
+	if (Col < 0 || Col >= LastMapWidth) { return INDEX_NONE; }
+	return Row * LastMapWidth + Col;
+}
+
+int32 AXWMapRenderer::PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const
+{
+	if (LastMapWidth <= 0 || TileTopZCache.Num() != LastMapWidth * LastMapHeight) { return INDEX_NONE; }
+	const FTransform& Xf = GetActorTransform();
+	const FVector O = Xf.InverseTransformPosition(WorldOrigin);
+	const FVector D = Xf.InverseTransformVector(WorldDirection).GetSafeNormal();
+	if (D.Z >= -KINDA_SMALL_NUMBER) { return INDEX_NONE; }   // 朝上或水平：打不到地面
+
+	float MinZ = TNumericLimits<float>::Max(), MaxZ = TNumericLimits<float>::Lowest();
+	for (float Z : TileTopZCache) { MinZ = FMath::Min(MinZ, Z); MaxZ = FMath::Max(MaxZ, Z); }
+	// 容差：射线正好降到最低那层（水面、平地）时，浮点误差会让它「差一点没碰到」，整片拾取不到（2026-10-09 实测）
+	constexpr float Tolerance = 1.0f;
+	const float TStart = FMath::Max(0.0f, (MaxZ - O.Z) / D.Z);                 // 射线降到最高顶面那一刻
+	const float TEnd = (MinZ - Tolerance * 2.0f - O.Z) / D.Z;                 // 降到最低顶面再往下一点
+	if (TEnd < TStart) { return INDEX_NONE; }
+
+	// 某一刻射线在哪一格、是不是已经低于那一格的顶面
+	auto Under = [this, &O, &D, Tolerance](float T, int32& OutTile)
+	{
+		const FVector P = O + D * T;
+		OutTile = LocalPointToTile(P.X, P.Y);
+		return OutTile != INDEX_NONE && P.Z <= TileTopZCache[OutTile] + Tolerance;
+	};
+	// 步长：水平方向每步走四分之一个格半径，免得跨过窄格
+	const float Horizontal = FVector2D(D.X, D.Y).Size();
+	const float Step = Horizontal > KINDA_SMALL_NUMBER ? (HexRadius * 0.25f) / Horizontal : (TEnd - TStart + 1.0f);
+	float Prev = TStart;
+	for (float T = TStart; ; T = FMath::Min(T + Step, TEnd))
+	{
+		int32 Tile = INDEX_NONE;
+		if (Under(T, Tile))
+		{
+			// 在上一步和这一步之间二分，找到第一次低于顶面的那一点
+			float Lo = Prev, Hi = T;
+			for (int32 I = 0; I < 12; ++I)
+			{
+				const float Mid = (Lo + Hi) * 0.5f;
+				int32 MidTile = INDEX_NONE;
+				if (Under(Mid, MidTile)) { Hi = Mid; } else { Lo = Mid; }
+			}
+			int32 Hit = INDEX_NONE;
+			return Under(Hi, Hit) ? Hit : Tile;
+		}
+		if (T >= TEnd) { break; }
+		Prev = T;
+	}
+	return INDEX_NONE;
+}
+
+EHexDirection AXWMapRenderer::GetEdgeDirection(int32 Corner)
+{
+	// 与 `RebuildBorderHighlights` 同一套角序
+	static const EHexDirection EdgeDirections[6] =
+	{
+		EHexDirection::NorthEast, EHexDirection::East, EHexDirection::SouthEast,
+		EHexDirection::SouthWest, EHexDirection::West, EHexDirection::NorthWest
+	};
+	return EdgeDirections[((Corner % 6) + 6) % 6];
+}
+
+bool AXWMapRenderer::GetTileTopCorners(int32 TileIndex, float Lift, FVector OutCorners[6], FVector& OutCentre) const
+{
+	if (!TileTopZCache.IsValidIndex(TileIndex) || LastMapWidth <= 0) { return false; }
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2f CornerOffsets[6] =   // 同 `RebuildBorderHighlights`
+	{
+		FVector2f(0.0f,       -HexRadius),
+		FVector2f(HalfWidth,  -HexRadius * 0.5f),
+		FVector2f(HalfWidth,   HexRadius * 0.5f),
+		FVector2f(0.0f,        HexRadius),
+		FVector2f(-HalfWidth,  HexRadius * 0.5f),
+		FVector2f(-HalfWidth, -HexRadius * 0.5f),
+	};
+	FVector Local = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+	Local.Z = TileTopZCache[TileIndex] + Lift;
+	const FTransform& Xf = GetActorTransform();
+	OutCentre = Xf.TransformPosition(Local);
+	for (int32 I = 0; I < 6; ++I)
+	{
+		OutCorners[I] = Xf.TransformPosition(Local + FVector(CornerOffsets[I].X, CornerOffsets[I].Y, 0.0f));
+	}
+	return true;
+}
+
 float AXWMapRenderer::GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const
 {
 	const float ZLift = GetGeometryZLift();

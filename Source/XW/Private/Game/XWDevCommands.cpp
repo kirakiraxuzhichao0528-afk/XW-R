@@ -21,6 +21,8 @@
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
+#include "UI/XWMapHighlights.h"
+#include "Render/XWMapRenderer.h"
 #include "World/CivilizationBirth.h"
 #include "World/Experience.h"
 #include "World/BehaviorTree.h"
@@ -2110,6 +2112,97 @@ namespace
 		XW_DEV_LOG(TEXT("生下第 %d 个候选：%s"), Index, GetYogStartResultName(Result));
 	}
 
+	// --- 鼠标选格与地图高亮（玩家介入 A-4b） ---
+
+	AXWDemoPlayerController* GetPC(AXWDemoGameMode* Mode) { return Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr; }
+
+	void TileHover(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		PC->bLogHoverTile = Args.Num() >= 1 ? FCString::Atoi(*Args[0]) != 0 : !PC->bLogHoverTile;
+		XW_DEV_LOG(TEXT("鼠标下换格时打日志：%s；现在鼠标下 %d、选中 %d"), PC->bLogHoverTile ? TEXT("开") : TEXT("关"), PC->GetMapHighlights().Hover, PC->GetMapHighlights().Selected);
+	}
+
+	void TilePickAt(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Tile.PickAt <x> <y> [选]（视口像素；当作鼠标在那里，写「选」再当作点了一下）")); return; }
+		const bool bClick = Args.Num() >= 3 && Args[2] == TEXT("选");
+		const int32 Tile = PC->SimulatePointer(FVector2D(FCString::Atof(*Args[0]), FCString::Atof(*Args[1])), bClick);
+		FVector2D Back = FVector2D::ZeroVector;   // 那一格的格心顶面投回屏幕在哪（应该就在点的地方附近）
+		const AXWMapRenderer* Renderer = GetMode() ? GetMode()->GetMapRenderer() : nullptr;
+		if (Renderer && Tile != INDEX_NONE) { PC->ProjectWorldLocationToScreen(Renderer->GetTileIconAnchor(Tile), Back); }
+		XW_DEV_LOG(TEXT("(%s, %s) 对着第 %d 格%s；那一格的格心在屏幕 (%.0f, %.0f)"), *Args[0], *Args[1], Tile, bClick ? TEXT("，已选中") : TEXT(""), Back.X, Back.Y);
+	}
+
+	void TilePickCheck(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = GetPC(Mode);
+		const AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
+		if (!PC || !Renderer) { return; }
+		// 屏幕上看得见的格：把格心顶面投到屏幕，再从那个像素拾取，看是不是回到同一格
+		int32 Tried = 0, Same = 0, Shown = 0;
+		int32 SizeX = 0, SizeY = 0;
+		PC->GetViewportSize(SizeX, SizeY);
+		const int32 Count = Renderer->GetLastMapWidth() * Renderer->GetLastMapHeight();
+		for (int32 Tile = 0; Tile < Count; ++Tile)
+		{
+			FVector2D Px;
+			if (!PC->ProjectWorldLocationToScreen(Renderer->GetTileIconAnchor(Tile), Px)) { continue; }
+			if (Px.X < 20 || Px.Y < 20 || Px.X > SizeX - 20 || Px.Y > SizeY - 20) { continue; }
+			++Tried;
+			const int32 Got = PC->PickTileAtScreen(Px);
+			if (Got == Tile) { ++Same; continue; }
+			if (Shown++ < 5)
+			{
+				XW_DEV_LOG(TEXT("  第 %d 格投到 (%.0f, %.0f)，拾取到 %d（可能被前面更高的格挡住）"), Tile, Px.X, Px.Y, Got);
+			}
+		}
+		XW_DEV_LOG(TEXT("拾取自查：屏幕上 %d 格，拾取回到同一格 %d 格"), Tried, Same);
+	}
+
+	void HighlightRange(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = GetPC(Mode);
+		if (!PC || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Highlight.Range <格> <半径> [移动 | 攻击 | 放置 | 不可用 | 逐格]（试画一个范围；逐格 = 按离中心远近逐格上色）")); return; }
+		const int32 Center = FCString::Atoi(*Args[0]);
+		const int32 Radius = FMath::Max(0, FCString::Atoi(*Args[1]));
+		const FString Kind = Args.Num() >= 3 ? Args[2] : FString(TEXT("移动"));
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<int32> Tiles;
+		World.GetGrid().GetSpiral(Center, Radius, Tiles);
+		Tiles.RemoveAll([&World](int32 T) { return !World.GetGrid().IsValidIndex(T); });
+		FXWMapHighlights& H = PC->GetMapHighlights();
+		if (Kind == TEXT("逐格"))
+		{
+			for (int32 T : Tiles)
+			{
+				const float K = Radius > 0 ? 1.0f - (float)World.GetGrid().GetDistance(Center, T) / (Radius + 1) : 1.0f;
+				H.TileFills.Add(T, FLinearColor(0.2f + 0.6f * (1.0f - K), 0.3f + 0.6f * K, 0.25f, 0.45f));
+			}
+			XW_DEV_LOG(TEXT("逐格上色 %d 格"), Tiles.Num());
+			return;
+		}
+		const FLinearColor Color = Kind == TEXT("攻击") ? XWHighlightColors::Attack : Kind == TEXT("放置") ? XWHighlightColors::Place
+			: Kind == TEXT("不可用") ? XWHighlightColors::Unusable : XWHighlightColors::Move;
+		H.SetRange(FName(*Kind), Tiles, Color);
+		XW_DEV_LOG(TEXT("范围「%s」：以第 %d 格为心、半径 %d，共 %d 格"), *Kind, Center, Radius, Tiles.Num());
+	}
+
+	void HighlightClear(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		FXWMapHighlights& H = PC->GetMapHighlights();
+		H.ClearRanges();
+		H.TileFills.Reset();
+		H.Selected = INDEX_NONE;
+		XW_DEV_LOG(TEXT("高亮清掉了（范围、逐格上色、选中）"));
+	}
+
 	void LogOpen(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2245,6 +2338,11 @@ namespace
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
+	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
+	XW_DEV_COMMAND(GXWDevTilePickAt, "XW.Tile.PickAt", "当作鼠标在屏幕某处（视口像素），看对着哪一格；写「选」再当作点了一下。用法：XW.Tile.PickAt <x> <y> [选]", TilePickAt)
+	XW_DEV_COMMAND(GXWDevTilePickCheck, "XW.Tile.PickCheck", "拾取自查：屏幕上看得见的格，从格心投到的像素拾取，看是不是回到同一格。用法：XW.Tile.PickCheck", TilePickCheck)
+	XW_DEV_COMMAND(GXWDevHighlightRange, "XW.Highlight.Range", "试画一个范围高亮。用法：XW.Highlight.Range <格> <半径> [移动 | 攻击 | 放置 | 不可用 | 逐格]", HighlightRange)
+	XW_DEV_COMMAND(GXWDevHighlightClear, "XW.Highlight.Clear", "清掉范围、逐格上色和选中。用法：XW.Highlight.Clear", HighlightClear)
 	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "列推荐的首都城址（城址分最高的几格）。用法：XW.Yog.Sites", YogSites)
 	XW_DEV_COMMAND(GXWDevYogFound, "XW.Yog.Found", "开局选首都：犹格文明诞生，主角建城入城（只在新开一局还没选首都时有效）。用法：XW.Yog.Found <格 | 推荐> [城名]", YogFound)
 	XW_DEV_COMMAND(GXWDevYogChildren, "XW.Yog.Children", "列亚当之子的候选。用法：XW.Yog.Children", YogChildren)
