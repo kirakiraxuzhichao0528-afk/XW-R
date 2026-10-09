@@ -1007,6 +1007,79 @@ namespace
 		return true;
 	}
 
+	// ---------------- 托管（玩家介入 A-7d） ----------------
+
+	/** 自动探索的边缘：见过、不是水、挨着没探索过的格 */
+	bool IsScoutFrontier(const FXWWorld& World, const FCivilizationKnowledge& Known, int32 Tile)
+	{
+		if (Tile == INDEX_NONE || !Known.IsExplored(Tile) || World.GetMap().GetTile(Tile).IsWater()) { return false; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(Tile, Around);
+		return Around.ContainsByPredicate([&Known](int32 N) { return !Known.IsExplored(N); });
+	}
+
+	/** 「自动探索最远」格以内的边缘，近的在前（同距离按格序）；最多 16 个 */
+	TArray<int32> ScoutCandidates(const FXWWorld& World, const FPerson& P, int32 Exclude)
+	{
+		TArray<int32> Out;
+		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
+		if (!Known || !P.IsOnMap()) { return Out; }
+		const int32 Radius = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("自动探索最远")));
+		for (int32 R = 1; R <= Radius && Out.Num() < 16; ++R)
+		{
+			TArray<int32> Ring;
+			World.GetGrid().GetRing(P.TileIndex, R, Ring);
+			Ring.Sort();
+			for (int32 Tile : Ring) { if (Tile != Exclude && IsScoutFrontier(World, *Known, Tile) && Out.Num() < 16) { Out.Add(Tile); } }
+		}
+		return Out;
+	}
+
+	/** 自动探索这一回合：目标还是边缘就接着走；否则从近到远挑一个走得到的边缘（断崖上的高台走不上去就换下一个）；一个都走不到就停 */
+	bool DoScout(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	{
+		if (P.MovementLeft <= 0.0f) { return true; }
+		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
+		if (!Known) { OutWhyEnd = TEXT("没有认知"); return false; }
+		if (Job.TargetTile != P.TileIndex && IsScoutFrontier(World, *Known, Job.TargetTile)
+			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, TEXT("自动探索"), Out)) { return true; }
+		for (int32 Tile : ScoutCandidates(World, P, P.TileIndex))
+		{
+			if (MoveToward(World, Handle, P, Obs, Tile, TEXT("自动探索"), Out)) { Job.TargetTile = Tile; return true; }
+		}
+		OutWhyEnd = TEXT("没有能探的地方了");
+		return false;
+	}
+
+	/** 托管的人这回合做什么：遇险或做完一件就放下工作、原地停下（不回城、不打），等玩家 */
+	void RunDelegated(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
+	{
+		FPersonJob* Job = World.PersonJobs.Find(Handle);
+		if (!Job) { return; }
+		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
+		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("遇敌回撤距离"));
+		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger](const FObservedPerson& O)
+		{
+			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
+		});
+		FString WhyEnd;
+		bool bGoing = false;
+		if (bThreat) { WhyEnd = TEXT("附近有敌人，停下等你决定"); }
+		else
+		{
+			switch (Job->Kind)
+			{
+			case EPersonJobKind::Scout: bGoing = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			default: WhyEnd = TEXT("这种托管还没接"); break;
+			}
+		}
+		if (bGoing) { return; }
+		const EPersonJobKind Kind = Job->Kind;
+		World.PersonJobs.Remove(Handle);
+		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("托管%s：%s"), GetPersonJobKindName(Kind), *WhyEnd));
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」托管的「%s」停了：%s"), *P.Name, GetPersonJobKindName(Kind), *WhyEnd);
+	}
+
 	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
 	struct FPersonLeaves
 	{
@@ -3683,7 +3756,16 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
-			if (bPlayer && !PlayerElites.Contains(H)) { continue; }   // 玩家操控的普通人（A-2）
+			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家
+			{
+				if (World.PersonJobs.Contains(H))
+				{
+					TArray<FXWCommand> Orders;
+					RunDelegated(World, H, *P, Stats, Orders);
+					for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
+				}
+				continue;
+			}
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
@@ -3793,6 +3875,43 @@ void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSe
 	}
 }
 
+FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !P->IsOnMap()) { return TEXT("不在地图上"); }
+	switch (Kind)
+	{
+	case EPersonJobKind::Scout:
+		return ScoutCandidates(World, *P, INDEX_NONE).Num() > 0 ? FString()
+			: FString::Printf(TEXT("%d 格以内没有没探索过的地方"), FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("自动探索最远"))));
+	case EPersonJobKind::Explore:
+	case EPersonJobKind::Preach:
+	case EPersonJobKind::Trial:
+	case EPersonJobKind::Rescue:
+		return TEXT("这种托管还没接（A-7d2）");
+	default:
+		return TEXT("不能托管这种工作");
+	}
+}
+
+void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+{
+	FPersonJob Job;
+	Job.Kind = Kind;
+	Job.SinceTurn = World.GetCurrentTurn();   // 不记出发城：玩家托管的人不算进城的外派、精英名单
+	World.PersonJobs.Add(Person, Job);
+}
+
+void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !World.PersonJobs.Contains(Person)) { return; }
+	FRuleStats Stats;
+	TArray<FXWCommand> Orders;
+	RunDelegated(World, Person, *P, Stats, Orders);
+	for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
+}
+
 bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
@@ -3819,6 +3938,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Trial:     return TEXT("闯神迹");
 	case EPersonJobKind::Rescue:    return TEXT("救助");
 	case EPersonJobKind::Expedition: return TEXT("出征");
+	case EPersonJobKind::Scout:     return TEXT("自动探索");
 	default:                        return TEXT("?");
 	}
 }

@@ -72,6 +72,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		const FMovePlan Plan = XWMoveOrders::Plan(World, Handle, P->MoveGoal);
 		Out.Status = Plan.bOk ? FString::Printf(TEXT("前往第 %d 格 · 还要 %d 回合"), P->MoveGoal, Plan.Turns) : FString::Printf(TEXT("前往第 %d 格 · %s"), P->MoveGoal, *Plan.WhyNot);
 	}
+	else if (const FPersonJob* Job = World.PersonJobs.Find(Handle)) { Out.Status = FString::Printf(TEXT("托管中：%s"), GetPersonJobKindName(Job->Kind)); }   // A-7d
 	else if (P->bStandby) { Out.Status = TEXT("待命中 · 看见敌人才叫你"); }   // A-7c
 
 	Out.Health = XWCombat::GetHealth(*P, World.CombatParams);
@@ -128,6 +129,15 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Attack.Reason = !P->IsOnMap() ? TEXT("不在地图上") : !P->IsStanding() ? TEXT("倒下了") : TEXT("这回合攻击次数用完了");
 	}
 	AddCheck(TEXT("待命"), MakeCommand(ECommandVerb::Standby));   // A-7c：原地待着，看见敌人才回到待办（空格）
+	// 托管（A-7d）：托管中只给「取消托管」；否则每种能托管的工作一个按钮，做不了的灰着写原因
+	if (World.PersonJobs.Contains(Handle)) { AddCheck(TEXT("取消托管"), MakeCommand(ECommandVerb::Delegate)); }
+	else
+	{
+		for (const EPersonJobKind Kind : { EPersonJobKind::Scout })
+		{
+			AddCheck(FString::Printf(TEXT("托管：%s"), GetPersonJobKindName(Kind)), MakeCommand(ECommandVerb::Delegate, FName(GetPersonJobKindName(Kind))));
+		}
+	}
 	AddCheck(TEXT("进城"), MakeCommand(ECommandVerb::EnterCity));
 
 	// 建改良：研究到了的才列；地形根本不对的不列（不然一排灰按钮），其余能建亮、不能建灰着写原因

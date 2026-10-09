@@ -33,6 +33,8 @@ enum class EPersonJobKind : uint8
 	Rescue,        // 救助倒下的本国人（f2；目标 = 倒下的人那一格）
 	Expedition,    // 出征（f4；Id = 这一队的名字，目标 = 那个敌人现在站的格，每回合更新；Misses = 走到集合距离内的回合）
 
+	Scout,         // 自动探索（玩家托管，A-7d1）：朝没探索过的地方走，没地方可探就停；只有玩家的人有（加在最后，存档里按编号存）
+
 	Num
 };
 
@@ -216,6 +218,16 @@ namespace XWRules
 
 	/** 这个文明各城的精英合在一起（玩家介入 A-2：玩家操控的犹格文明只有精英还由大模型 / 规则行动） */
 	XWCORE_API void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSet<FPersonHandle>& Out);
+
+	/**
+	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.PersonJobs`（玩家文明的普通人只有托管才有工作）；
+	 * 每回合规则那一步由 `RunDelegated` 做；做完一件或遇险（「遇敌回撤距离」内看得见站着的敌人）就放下工作、原地停下、变回待办，不回城、不打。
+	 * 现在接了：自动探索
+	 */
+	XWCORE_API FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind);
+	XWCORE_API void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind);
+	/** 刚托管时立刻做这一回合的那一段（下令那一刻，像文明6 的自动探索） */
+	XWCORE_API void RunDelegatedNow(FXWWorld& World, FPersonHandle Person);
 
 	/** 精英闲着：在城里当市民、没有工作、站着、没罢工 */
 	XWCORE_API bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person);

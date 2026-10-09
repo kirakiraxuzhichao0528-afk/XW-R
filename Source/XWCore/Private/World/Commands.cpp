@@ -127,13 +127,14 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ChooseStory:         return TEXT("剧情选择");
 	case ECommandVerb::GoTo:                return TEXT("前往");
 	case ECommandVerb::Standby:             return TEXT("待命");
+	case ECommandVerb::Delegate:            return TEXT("托管");
 	default:                                return TEXT("?");
 	}
 }
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute) { return ECommandRole::City; }
 	return ECommandRole::Civilization;
 }
@@ -516,6 +517,20 @@ namespace
 			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能待命，轮到他时用空过")); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), TEXT("已经在待命了")) : Ok();
 		}
+		case ECommandVerb::Delegate:   // 托管（A-7d）
+		{
+			if (C.Id.IsNone()) { return World.PersonJobs.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), TEXT("没在托管")); }
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能托管")); }
+			TSet<FPersonHandle> Elites;
+			XWRules::GetElitesOfCivilization(World, P.Civilization, Elites);
+			if (Elites.Contains(A)) { return Fail(TEXT("Elite"), TEXT("精英自己行动，不用托管")); }
+			EPersonJobKind Kind = EPersonJobKind::Num;
+			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { return Fail(TEXT("UnknownJob"), TEXT("没有这种工作")); }
+			const FString Why = XWRules::CheckDelegate(World, A, Kind);
+			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
+		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
@@ -650,6 +665,13 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
+		case ECommandVerb::Delegate:
+		{
+			World.PersonJobs.Remove(A);
+			EPersonJobKind Kind = EPersonJobKind::Num;
+			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { XWRules::Delegate(World, A, Kind); }
+			return Ok();
+		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
@@ -943,7 +965,10 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 			{
 				if (Command.Verb != ECommandVerb::GoTo) { Actor->MoveGoal = INDEX_NONE; }
 				if (Command.Verb != ECommandVerb::Standby) { Actor->bStandby = false; }
+				// 玩家的人下了别的个人指令：托管解除（A-7d）。AI 的人的工作不在这里动
+				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.PersonJobs.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
 			}
+			if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
 		}
 		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
