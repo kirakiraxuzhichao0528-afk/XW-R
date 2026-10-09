@@ -113,6 +113,12 @@ public:
 	/** 确认卡开着时当作点了「建城」（开发命令验证用）；Name 空 = 用建议的名字 */
 	void ConfirmCapitalForDev(const FString& Name);
 
+	// --- 亚当孕育第一人（玩家介入 A-4d）---------------------------------------
+
+	/** 选人卡开着时当作选了第几个 / 点了「就是他了」（开发命令验证用）；返回卡开没开着 */
+	bool PickChildForDev(int32 Index);
+	bool ConfirmChildForDev(const FString& Name);
+
 	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
 	void ToggleNoticeLog();
 
@@ -246,6 +252,16 @@ private:
 	void FocusCameraOnTile(int32 Tile);
 	/** 一格的信息（悬停卡片、确认卡用） */
 	FXWTileInfo DescribeTileForCapital(int32 Tile) const;
+
+	// 亚当孕育第一人（A-4d）
+	bool bAdamSpoke = false;
+	bool bChildPickOpen = false;
+	TSharedPtr<SWidget> ChildPickerRoot;
+	TSharedPtr<class SXWAdamChildPicker> ChildPicker;
+	void TickChildPick();
+	void OpenChildPicker();
+	void CloseChildPicker();
+	void OnChildConfirmed(int32 Index, const FString& Name);
 	/** 鼠标在地图上（不在界面面板上） */
 	bool IsCursorOverMap() const;
 	/** `SimulatePointer` 设的悬停：真鼠标动之前不被每帧的拾取盖掉（截图验证用） */

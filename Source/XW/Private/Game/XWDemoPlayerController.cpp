@@ -34,6 +34,10 @@
 #include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWTileHighlightLayer.h"
 #include "UI/SXWCapitalPicker.h"
+#include "UI/SXWAdamChildPicker.h"
+#include "Entity/PersonTemplate.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/EntityRegistry.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "Entity/CityRegistry.h"
 #include "World/CivilizationBirth.h"
@@ -57,6 +61,7 @@ namespace
 	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
 	constexpr int32 ZOrderCapitalBanner = 20;   // 选首都（A-4c）：横幅、悬停卡片在 HUD 之上，确认卡在布告之下
 	constexpr int32 ZOrderCapitalConfirm = 130;
+	constexpr int32 ZOrderChildPicker = 130;   // 亚当之子选人卡（A-4d），同确认卡一层
 	constexpr int32 ZOrderHud = 10;
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
@@ -122,6 +127,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(CapitalBannerRoot);
 	RemoveWidget(CapitalCardRoot);
 	RemoveWidget(CapitalConfirmRoot);
+	RemoveWidget(ChildPickerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -561,7 +567,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -824,6 +830,120 @@ void AXWDemoPlayerController::TickCapitalPick()
 	CapitalCard->SetVisibility(EVisibility::HitTestInvisible);
 }
 
+// ---------------------------------------------------------------------------
+// 亚当孕育第一人（玩家介入 A-4d）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::TickChildPick()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const bool bNeed = Mode && Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Child;
+	if (!bNeed)
+	{
+		if (bChildPickOpen) { CloseChildPicker(); }   // 开发命令生过了 / 读档
+		bAdamSpoke = false;
+		return;
+	}
+	if (bChildPickOpen || bStoryOpen || bNoticeOpen || StoryQueue.Num() > 0) { return; }   // 等布告、亚当的话播完
+	if (!bAdamSpoke)
+	{
+		bAdamSpoke = true;
+		PlayStory(TEXT("亚当.第一人"));   // 亚当说一段（剧情表）；播完下一帧再弹选人卡
+		return;
+	}
+	OpenChildPicker();
+}
+
+void AXWDemoPlayerController::OpenChildPicker()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport) { return; }
+
+	// 候选（按地图种子定，永远是这几个）；百分位和普通人比（Default 模板）
+	TArray<FPerson> People;
+	XWYogStart::RollChildren(*World, People);
+	const FPersonTemplate& Ordinary = XWPersonTemplates::GetDefault();
+	TArray<FXWChildCandidate> Candidates;
+	for (const FPerson& P : People)
+	{
+		FXWChildCandidate& C = Candidates.AddDefaulted_GetRef();
+		C.Name = P.Name;
+		C.Gender = GetGenderName(P.Gender);
+		C.Age = P.Age;
+		C.ReasonCapacity = P.ReasonCapacity;
+		C.ReasonPercentile = Ordinary.ReasonCapacity.GetPercentile(P.ReasonCapacity);
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			C.AttributeNames.Add(GetAttributeName((EAttribute)A));
+			C.Growth.Add(P.Attributes.Growth[A]);
+			C.GrowthPercentile.Add(Ordinary.AttributeGrowth.GetPercentile(P.Attributes.Growth[A]));
+		}
+	}
+	if (Candidates.Num() == 0) { return; }
+
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	ChildPickerRoot = SAssignNew(ChildPicker, SXWAdamChildPicker)
+		.Candidates(Candidates)
+		.OnConfirm_Lambda([WeakThis](int32 Index, const FString& Name) { if (WeakThis.IsValid()) { WeakThis->OnChildConfirmed(Index, Name); } });
+	GEngine->GameViewport->AddViewportWidgetContent(ChildPickerRoot.ToSharedRef(), ZOrderChildPicker);
+	bChildPickOpen = true;
+	SetCameraLocked(true);
+	FInputModeUIOnly InputMode;
+	InputMode.SetWidgetToFocus(ChildPicker->GetFocusTarget());
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(InputMode);
+	bShowMouseCursor = true;
+}
+
+void AXWDemoPlayerController::CloseChildPicker()
+{
+	if (!bChildPickOpen) { return; }
+	bChildPickOpen = false;
+	RemoveWidget(ChildPickerRoot);
+	ChildPicker.Reset();
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::OnChildConfirmed(int32 Index, const FString& Name)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	if (!Mode) { return; }
+	const EYogStartResult Result = Mode->BirthAdamChild(Index, Name);
+	if (Result != EYogStartResult::Ok)
+	{
+		ShowToast(FText::FromString(GetYogStartResultName(Result)), true);
+		return;
+	}
+	CloseChildPicker();
+	// 镜头对到他（选中他留给 A-6）：犹格文明里站在地图上的那个人
+	if (const FXWWorld* World = Mode->GetSimWorld())
+	{
+		if (const FCivilization* Civ = World->GetEntities().FindCivilization(XWYogStart::FindYogCivilization(*World)))
+		{
+			for (FPersonHandle H : Civ->People)
+			{
+				const FPerson* P = World->GetEntities().FindPerson(H);
+				if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); break; }
+			}
+		}
+	}
+}
+
+bool AXWDemoPlayerController::PickChildForDev(int32 Index)
+{
+	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
+	ChildPicker->Select(Index);
+	return true;
+}
+
+bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
+{
+	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
+	ChildPicker->Confirm(Name);
+	return true;
+}
+
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -843,6 +963,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
 	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
+	TickChildPick();      // 亚当孕育第一人（A-4d）：布告关掉后亚当说话，再弹选人卡
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -1265,6 +1386,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bCapitalConfirmOpen && CapitalConfirm.IsValid())   // 选首都的确认卡（A-4c）
 	{
 		Focus = CapitalConfirm->GetFocusTarget();
+	}
+	else if (bChildPickOpen && ChildPicker.IsValid())   // 亚当之子选人卡（A-4d）
+	{
+		Focus = ChildPicker->GetFocusTarget();
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{

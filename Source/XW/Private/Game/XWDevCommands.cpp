@@ -2224,6 +2224,22 @@ namespace
 		if (PC) { PC->FocusNextCapitalSite(); }
 	}
 
+	// --- 亚当孕育第一人（玩家介入 A-4d）：截图验证用 ---
+
+	void ChildPick(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Child.Pick <n>（选人卡开着时当作选了第 n 个，从 0 数）")); return; }
+		XW_DEV_LOG(TEXT("%s"), PC->PickChildForDev(FCString::Atoi(*Args[0])) ? TEXT("选了") : TEXT("选人卡没开着"));
+	}
+
+	void ChildConfirm(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		XW_DEV_LOG(TEXT("%s"), PC->ConfirmChildForDev(Args.Num() >= 1 ? Args[0] : FString()) ? TEXT("点了「就是他了」") : TEXT("选人卡没开着"));
+	}
+
 	void HighlightClear(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2378,6 +2394,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalClick, "XW.Capital.Click", "选首都时当作点了一格（能建弹确认卡，不能建提示原因）。用法：XW.Capital.Click <格 | 推荐>", CapitalClick)
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
+	XW_DEV_COMMAND(GXWDevChildPick, "XW.Child.Pick", "亚当之子选人卡开着时当作选了第几个（从 0 数）。用法：XW.Child.Pick <n>", ChildPick)
+	XW_DEV_COMMAND(GXWDevChildConfirm, "XW.Child.Confirm", "亚当之子选人卡开着时当作点了「就是他了」。用法：XW.Child.Confirm [名字]", ChildConfirm)
 	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "列推荐的首都城址（城址分最高的几格）。用法：XW.Yog.Sites", YogSites)
 	XW_DEV_COMMAND(GXWDevYogFound, "XW.Yog.Found", "开局选首都：犹格文明诞生，主角建城入城（只在新开一局还没选首都时有效）。用法：XW.Yog.Found <格 | 推荐> [城名]", YogFound)
 	XW_DEV_COMMAND(GXWDevYogChildren, "XW.Yog.Children", "列亚当之子的候选。用法：XW.Yog.Children", YogChildren)
