@@ -176,6 +176,8 @@ public:
 	FString DescribeCityPanel();
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
 	void PressCityPanelEntry(int32 Index) { OnCityPanelEntry(Index); }
+	/** 城市面板换到第几页（0 产出 · 1 购买 · 2 人 · 3 城防；开发命令 `XW.City.Tab`，截图验收用） */
+	void OpenCityTabForDev(int32 Tab) { CityTabRequest = Tab; ++CityTabSerial; RefreshCityPanel(true); }
 	/** 放置模式里当作点了一格；bConfirm = 弹了确认框就当作点了「排下」（开发命令 `XW.City.PlaceAt`，A-8b）。返回现在的状态一句话 */
 	FString PlaceAtForDev(int32 Tile, bool bConfirm);
 

@@ -2125,6 +2125,14 @@ namespace
 		XW_DEV_LOG(TEXT("鼠标下换格时打日志：%s；现在鼠标下 %d、选中 %d"), PC->bLogHoverTile ? TEXT("开") : TEXT("关"), PC->GetMapHighlights().Hover, PC->GetMapHighlights().Selected);
 	}
 
+	void CityTab(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>")); return; }
+		PC->OpenCityTabForDev(FCString::Atoi(*Args[0]));
+		XW_DEV_LOG(TEXT("城市面板换到第 %s 页"), *Args[0]);
+	}
+
 	void CityPlaceAt(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2492,6 +2500,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
+	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "放置区域 / 构筑神迹时当作点了一格；弹确认框时写「确认」就当作点了排下。用法：XW.City.PlaceAt <格> [确认]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "打出城市面板现在的内容（每一项亮不亮、原因；先选中城）；给数字 = 先当作点了第几项（从 0 数）。用法：XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "打出人物面板现在的内容（每个按钮亮不亮、原因）；给数字 = 先当作点了第几个按钮（从 0 数）。用法：XW.Unit.Panel [n]", UnitPanel)

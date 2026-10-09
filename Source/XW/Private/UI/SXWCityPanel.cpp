@@ -365,7 +365,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			Aim.PlaceTiles.Sort();
 		}
 		Aim.bEnabled = Aim.PlaceTiles.Num() > 0;
-		Aim.Reason = Aim.bEnabled ? FString() : !Sho ? FString(TEXT("没有出手守军")) : !FirstWhy.IsEmpty() ? FirstWhy : FString(TEXT("射程里没有能打的敌人"));
+		Aim.Reason = Aim.bEnabled ? FString() : !Obs.bWalls ? FString(TEXT("没有城墙，不能出手")) : !Sho ? FString(TEXT("没有出手守军")) : !FirstWhy.IsEmpty() ? FirstWhy : FString(TEXT("射程里没有能打的敌人"));
 
 		if (bTurn)
 		{
