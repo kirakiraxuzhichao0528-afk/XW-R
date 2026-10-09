@@ -99,6 +99,55 @@ EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 	return EResearchResult::Ok;
 }
 
+int32 PlanResearchPath(FName Target, FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
+{
+	const FProgressNode* Goal = Trees.FindNode(Target);
+	if (!Goal || Progress.HasResearched(Target)) { return 0; }
+	// 深度优先、前置先放：得到「前置在前」的次序（前置按表里写的先后，确定）
+	TArray<FName> Order;
+	TSet<FName> Seen;
+	TFunction<void(FName)> Visit = [&](FName Id)
+	{
+		if (Seen.Contains(Id) || Progress.HasResearched(Id)) { return; }
+		Seen.Add(Id);
+		const FProgressNode* Node = Trees.FindNode(Id);
+		if (!Node) { return; }
+		for (const FName& Pre : Node->Prerequisites) { Visit(Pre); }
+		Order.Add(Id);
+	};
+	Visit(Target);
+	bool bTouched[(int32)EProgressTree::Num] = {};
+	for (const FName& Id : Order)
+	{
+		const int32 T = (int32)Trees.FindNode(Id)->Tree;
+		if (!bTouched[T]) { Progress.ResearchQueue[T].Reset(); bTouched[T] = true; }   // 涉及的树：队列换成这条路
+		Progress.ResearchQueue[T].Add(Id);
+	}
+	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
+	{
+		if (!bTouched[T] || Progress.ResearchQueue[T].Num() == 0) { continue; }
+		const FName Front = Progress.ResearchQueue[T][0];
+		if (CanResearch(Front, Progress, Trees) == EResearchResult::Ok)   // 队首现在能研：换成它（同文明6 换研究路线）
+		{
+			SetResearch(Front, Progress, Trees);
+			Progress.ResearchQueue[T].RemoveAt(0);
+		}
+	}
+	return Order.Num();
+}
+
+void PullQueuedResearch(EProgressTree Tree, FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
+{
+	TArray<FName>& Queue = Progress.ResearchQueue[(int32)Tree];
+	if (!Progress.GetCurrentResearch(Tree).IsNone()) { return; }
+	while (Queue.Num() > 0 && Progress.HasResearched(Queue[0])) { Queue.RemoveAt(0); }
+	if (Queue.Num() > 0 && CanResearch(Queue[0], Progress, Trees) == EResearchResult::Ok)
+	{
+		SetResearch(Queue[0], Progress, Trees);
+		Queue.RemoveAt(0);
+	}
+}
+
 EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {

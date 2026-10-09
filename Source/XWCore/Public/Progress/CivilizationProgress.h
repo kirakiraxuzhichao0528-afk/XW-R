@@ -33,6 +33,12 @@ struct FCivilizationProgress
 	/** ⭐ 三棵树各自的当前研究项（并行） */
 	FName CurrentResearch[(int32)EProgressTree::Num];
 
+	/**
+	 * 每棵树的研究队列（玩家介入 A-9b，只有玩家的文明用）：点了还锁着的节点，缺的前置按依赖先后排进各自那棵树；
+	 * 这棵树空下来时从队首取下一个能研的（`XWProgress::PullQueuedResearch`）。AI 不用，永远是空的
+	 */
+	TArray<FName> ResearchQueue[(int32)EProgressTree::Num];
+
 	/** 节点 id → 已经投进去多少燃料 */
 	TMap<FName, float> Invested;
 
@@ -71,6 +77,7 @@ struct FCivilizationProgress
 		XWArchive::SerializeSorted(Ar, P.Invested);
 		XWArchive::SerializeSorted(Ar, P.AchievedBoosts);
 		Ar << P.Era;
+		for (TArray<FName>& Queue : P.ResearchQueue) { Ar << Queue; }   // 研究队列（玩家介入 A-9b）—— 80 → 81
 		return Ar;
 	}
 };
@@ -104,6 +111,15 @@ namespace XWProgress
 	XWCORE_API float GetEffectiveCost(const FProgressNode& Node,
 		const FCivilizationProgress& Progress, const FProgressParams& Params,
 		int32 WorldEra = -1);
+
+	/**
+	 * 点了还锁着的节点（玩家介入 A-9b）：把它和所有没研完的前置按依赖先后（前置在前）排进各自那棵树的队列（覆盖原队列），
+	 * 每棵涉及的树队首现在能研就立刻换成它（已投的进度按节点存着，换来换去不丢）。返回排了几项
+	 */
+	XWCORE_API int32 PlanResearchPath(FName Target, FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
+
+	/** 这棵树空着时，从队列里取下一个能研的（研完的先丢掉；队首还缺别的树的前置就等着） */
+	XWCORE_API void PullQueuedResearch(EProgressTree Tree, FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
 	/** 能不能开始研究这个节点 */
 	XWCORE_API EResearchResult CanResearch(FName NodeId,

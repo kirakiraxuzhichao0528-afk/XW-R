@@ -14,6 +14,7 @@
 #include "UI/SXWPersonPanel.h"
 #include "UI/SXWCityPanel.h"
 #include "UI/SXWTopBar.h"
+#include "UI/SXWStarChart.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -175,6 +176,10 @@ public:
 
 	/** 城市面板现在显示的内容（开发命令 `XW.City.Panel`，A-8a）；先按世界重算一遍 */
 	FString DescribeCityPanel();
+	/** 星位图：打开 / 当作点了某个节点 / 打出内容（开发命令 `XW.Star.*`，A-9b） */
+	void OpenStarChartForDev() { OpenStarChart(3); }
+	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
+	FString DescribeStarChart();
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
 	void PressCityPanelEntry(int32 Index) { OnCityPanelEntry(Index); }
 	/** 城市面板换到第几页（0 产出 · 1 购买 · 2 人 · 3 城防；开发命令 `XW.City.Tab`，截图验收用） */
@@ -334,8 +339,21 @@ private:
 	FXWTopBarData TopBarData;
 	double TopBarAt = -1.0;
 	void RefreshTopBar();
-	/** 打开星位图（Tree = Num 不指定）；星位图在 A-9b */
+	/** 打开星位图（Tree = Num 不指定；A-9b） */
 	void OpenStarChart(int32 Tree);
+
+	// 星位图（A-9b）
+	TSharedPtr<SWidget> StarChartRoot;
+	FXWStarChartData StarChartData;
+	bool bStarChartOpen = false;
+	double StarChartAt = -1.0;
+	void RefreshStarChart(bool bForce);
+	void CloseStarChart();
+	void OnStarPick(FName NodeId);
+	/** 研究完成弹布告（犹格文明的「研究完成」事件，看过的不再弹） */
+	TSet<FString> SeenResearchDone;
+	const class FXWWorld* LastResearchWorld = nullptr;
+	void TickResearchNotices();
 
 	// 放置区域、构筑神迹（A-8b）
 	bool bPlacing = false;

@@ -663,7 +663,10 @@ namespace
 		case ECommandVerb::SetResearch:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));
+			const EResearchResult R = XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees());
+			// 玩家的文明点还锁着的节点：排路线（玩家介入 A-9b，用户定甲）；AI 照旧报缺前置
+			if (R == EResearchResult::MissingPrerequisite && World.IsPlayerControlled(CivOf(World, C))) { return Ok(); }
+			return FromResearch(R);
 		}
 		case ECommandVerb::SlotPolicy:
 		{
@@ -831,7 +834,19 @@ namespace
 
 		// --- 文明 ---
 		case ECommandVerb::SetResearch:
-			return FromResearch(XWProgress::SetResearch(C.Id, World.GetEntities().FindCivilization(CivOf(World, C))->Progress, World.GetTrees()));
+		{
+			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
+			if (XWProgress::CanResearch(C.Id, Progress, World.GetTrees()) == EResearchResult::MissingPrerequisite && World.IsPlayerControlled(CivOf(World, C)))
+			{
+				return XWProgress::PlanResearchPath(C.Id, Progress, World.GetTrees()) > 0 ? Ok() : FromResearch(EResearchResult::MissingPrerequisite);   // 排路线（A-9b）
+			}
+			const EResearchResult R = XWProgress::SetResearch(C.Id, Progress, World.GetTrees());
+			if (R == EResearchResult::Ok && World.IsPlayerControlled(CivOf(World, C)))   // 直接换研究：这棵树原来排的路线作废（A-9b）
+			{
+				if (const FProgressNode* Node = World.GetTrees().FindNode(C.Id)) { Progress.ResearchQueue[(int32)Node->Tree].Reset(); }
+			}
+			return FromResearch(R);
+		}
 		case ECommandVerb::SlotPolicy:
 		{
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));

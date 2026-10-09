@@ -2826,6 +2826,8 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 				XWProgress::SetResearch(Next, Civ->Progress, Trees);
 			}
 		}
+		// 玩家的文明：空着就从研究队列取下一个（玩家介入 A-9b）
+		if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }
 
 		// --- 算这一回合有多少燃料 ---
 		//
@@ -2856,6 +2858,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 			// ⭐ 研完一项就攒一次免费换卡（文明6 的规则；⚠️ 只有市政与神学给）
 			XWPolicy::GrantFreeSwapForCompletedNode(Tree, Civ->Policies);
+			if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }   // 研完接着排的（A-9b）
 		}
 	}
 

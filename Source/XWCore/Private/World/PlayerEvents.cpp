@@ -165,7 +165,8 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
 		const EProgressTree Tree = (EProgressTree)T;
-		if (CivData->Progress.GetCurrentResearch(Tree).IsNone() && !XWProgress::PickNextResearch(Tree, CivData->Progress, World.GetTrees()).IsNone())
+		if (CivData->Progress.GetCurrentResearch(Tree).IsNone() && CivData->Progress.ResearchQueue[T].Num() == 0   // 队列里排着、在等别的树的前置：不算空（A-9b）
+			&& !XWProgress::PickNextResearch(Tree, CivData->Progress, World.GetTrees()).IsNone())
 		{
 			Out.Add(Make(TEXT("Research"), GetProgressTreeName(Tree)));
 		}

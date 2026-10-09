@@ -28,6 +28,7 @@
 #include "UI/SXWStoryView.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
+#include "Progress/ProgressTree.h"
 #include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
@@ -153,6 +154,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
 	RemoveWidget(TopBarRoot);
+	RemoveWidget(StarChartRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
 	if (bPauseMenuOpen)
@@ -725,7 +727,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1160,6 +1162,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）：选中他
+	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
@@ -1909,9 +1912,98 @@ void AXWDemoPlayerController::RefreshTopBar()
 	XWTopBar::Build(*World, Civ, TopBarData);
 }
 
+// ---------------------------------------------------------------------------
+// 星位图（玩家介入 A-9b）
+// ---------------------------------------------------------------------------
+
 void AXWDemoPlayerController::OpenStarChart(int32 Tree)
 {
-	ShowToast(NSLOCTEXT("XWDemo", "StarChartLater", "星位图在下一步（A-9b）做"));
+	if (!GEngine || !GEngine->GameViewport) { return; }
+	RefreshStarChart(true);
+	if (!StarChartData.bValid) { return; }
+	if (!bStarChartOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		StarChartRoot = SNew(SXWStarChart)
+			.DataGetter([WeakThis]() -> const FXWStarChartData* { return WeakThis.IsValid() ? &WeakThis->StarChartData : nullptr; })
+			.OnPick_Lambda([WeakThis](FName Id) { if (WeakThis.IsValid()) { WeakThis->OnStarPick(Id); } })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseStarChart(); } });
+		GEngine->GameViewport->AddViewportWidgetContent(StarChartRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bStarChartOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();   // 焦点给星位图（Esc 关）；上面压着布告就先给布告
+}
+
+void AXWDemoPlayerController::CloseStarChart()
+{
+	if (!bStarChartOpen) { return; }
+	bStarChartOpen = false;
+	RemoveWidget(StarChartRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RefreshStarChart(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && StarChartAt >= 0.0 && Now - StarChartAt < 0.5) { return; }
+	StarChartAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { StarChartData = FXWStarChartData(); return; }
+	XWStarChart::Build(*World, Civ, StarChartData);
+}
+
+void AXWDemoPlayerController::OnStarPick(FName NodeId)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	FXWCommand C;
+	C.Verb = ECommandVerb::SetResearch;
+	C.Issuer = XWDiplomacy::GetKing(*World, Civ);
+	C.Id = NodeId;
+	const FProgressNode* Node = World->GetTrees().FindNode(NodeId);
+	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("研究：%s"), Node ? *Node->DisplayName : *NodeId.ToString()) : Result.Text), !Result.bOk);
+	RefreshStarChart(true);
+	TopBarAt = -1.0;
+}
+
+FString AXWDemoPlayerController::DescribeStarChart()
+{
+	RefreshStarChart(true);
+	FString S = StarChartData.Header;
+	for (const FXWStarNode& N : StarChartData.Nodes)
+	{
+		S += FString::Printf(TEXT("\n  [%s 第%d列] %s · %s · 按钮「%s」%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT("（灰）"));
+	}
+	return S;
+}
+
+void AXWDemoPlayerController::TickResearchNotices()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	const bool bNewWorld = World != LastResearchWorld;   // 读档、重开：现有的当看过
+	if (bNewWorld) { SeenResearchDone.Reset(); LastResearchWorld = World; }
+	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(*World);
+	for (const FWorldEvent& E : World->RecentEvents)
+	{
+		if (E.Kind != EWorldEventKind::ResearchDone || !Civ.IsSet() || E.Civ != Civ) { continue; }
+		const FString Key = FString::Printf(TEXT("%d|%s"), E.Turn, *E.Id.ToString());
+		if (SeenResearchDone.Contains(Key)) { continue; }
+		SeenResearchDone.Add(Key);
+		if (bNewWorld) { continue; }
+		const FProgressNode* Node = World->GetTrees().FindNode(E.Id);
+		FXWNoticeArgs Args;
+		Args.Subject = Node ? Node->DisplayName : E.Id.ToString();
+		Args.Other = XWStarChart::DescribeUnlocks(*World, E.Id);
+		ShowNotice(TEXT("Notice.ResearchDone"), Args);   // 研究完成弹卡（用户定甲）
+	}
 }
 
 FString AXWDemoPlayerController::DescribeCityPanel()
@@ -2009,6 +2101,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	RefreshPersonPanel(false);    // 人物面板（A-7a）
 	RefreshCityPanel(false);      // 城市面板（A-8a）
 	RefreshTopBar();              // 顶栏（A-9a）
+	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
+	TickResearchNotices();        // 研究完成弹卡（A-9b）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -2435,6 +2529,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bChildPickOpen && ChildPicker.IsValid())   // 亚当之子选人卡（A-4d）
 	{
 		Focus = ChildPicker->GetFocusTarget();
+	}
+	else if (bStarChartOpen && StarChartRoot.IsValid())   // 星位图（A-9b）
+	{
+		Focus = StarChartRoot;
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{
