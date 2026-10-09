@@ -36,6 +36,8 @@
 #include "UI/SXWCapitalPicker.h"
 #include "UI/SXWAdamChildPicker.h"
 #include "World/PlayerEvents.h"
+#include "World/MoveOrders.h"
+#include "World/Commands.h"
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -309,6 +311,7 @@ void AXWDemoPlayerController::EnterGame()
 		})
 		.Highlights(MapHighlights);
 	GEngine->GameViewport->AddViewportWidgetContent(HighlightLayerRoot.ToSharedRef(), ZOrderHighlightLayer);
+	OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnMapTileClicked);   // 左键选人（A-6a）
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -1019,6 +1022,171 @@ void AXWDemoPlayerController::PressTurnButton()
 	Mode->StepTurn();
 }
 
+// ---------------------------------------------------------------------------
+// 选人与移动（玩家介入 A-6a）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	const FName MoveRangeId(TEXT("可走范围"));
+}
+
+FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return FPersonHandle(); }
+	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
+	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
+	{
+		const FPerson* P = World->GetEntities().FindPerson(H);
+		if (P && Yog.IsSet() && P->Civilization == Yog && P->IsOnMap() && P->IsStanding()) { return H; }
+	}
+	return FPersonHandle();
+}
+
+void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
+{
+	SelectedPerson = Person;
+	PathPreviewTile = INDEX_NONE;
+	RefreshSelectionHighlights();
+}
+
+void AXWDemoPlayerController::RefreshSelectionHighlights()
+{
+	if (!MapHighlights.IsValid()) { return; }
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	if (!P || !P->IsOnMap() || !P->IsStanding())   // 选中的人不在了、进城了、倒下了：取消
+	{
+		if (SelectedPerson.IsSet()) { MapHighlights->Selected = INDEX_NONE; }
+		SelectedPerson = FPersonHandle();
+		MapHighlights->ClearRange(MoveRangeId);
+		MapHighlights->Path = FXWHighlightPath();
+		return;
+	}
+	MapHighlights->Selected = P->TileIndex;
+	// 这回合走得到的格：和「移动」令同一套检查，一格格试（只试移动力够得着的那一圈）
+	TArray<int32> Reach;
+	if (P->MovementLeft > 0.0f)
+	{
+		TArray<int32> Disk;
+		World->GetGrid().GetSpiral(P->TileIndex, FMath::CeilToInt(P->MovementLeft) + 1, Disk);
+		FXWCommand Probe;
+		Probe.Verb = ECommandVerb::Move;
+		Probe.Issuer = SelectedPerson;
+		for (int32 Tile : Disk)
+		{
+			if (Tile == P->TileIndex || !World->GetGrid().IsValidIndex(Tile)) { continue; }
+			Probe.Tile = Tile;
+			if (XWCommand::Check(*World, Probe).bOk) { Reach.Add(Tile); }
+		}
+	}
+	if (Reach.Num() > 0) { MapHighlights->SetRange(MoveRangeId, Reach, XWHighlightColors::Move); }
+	else { MapHighlights->ClearRange(MoveRangeId); }
+	SelectionRefreshedAt = FPlatformTime::Seconds();
+}
+
+void AXWDemoPlayerController::UpdatePathPreview()
+{
+	if (!MapHighlights.IsValid()) { return; }
+	const int32 Hover = MapHighlights->Hover;
+	if (!SelectedPerson.IsSet() || Hover == INDEX_NONE || bCapitalPicking)
+	{
+		MapHighlights->Path = FXWHighlightPath();
+		PathPreviewTile = INDEX_NONE;
+		return;
+	}
+	if (Hover == PathPreviewTile) { return; }
+	PathPreviewTile = Hover;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	FXWHighlightPath Path;
+	if (!P || Hover == P->TileIndex) { MapHighlights->Path = Path; return; }
+	const FMovePlan Plan = XWMoveOrders::Plan(*World, SelectedPerson, Hover);
+	if (!Plan.bOk)   // 走不到：目标格画红、写原因
+	{
+		Path.Tiles = { Hover };
+		Path.Labels = { FString() };
+		Path.Color = XWHighlightColors::Attack;
+		Path.Note = Plan.WhyNot;
+		MapHighlights->Path = Path;
+		return;
+	}
+	Path.Tiles = Plan.Tiles;
+	Path.Color = XWHighlightColors::Move;
+	Path.Labels.Init(FString(), Plan.Tiles.Num());
+	for (int32 I = 1; I < Plan.Tiles.Num(); ++I)   // 每回合走到的那一格标回合数
+	{
+		const bool bTurnEnd = I == Plan.Tiles.Num() - 1 || Plan.TurnOf[I + 1] != Plan.TurnOf[I];
+		if (bTurnEnd) { Path.Labels[I] = FString::FromInt(Plan.TurnOf[I]); }
+	}
+	if (Plan.ZocStop != INDEX_NONE)
+	{
+		FString& L = Path.Labels[Plan.ZocStop];
+		L = L.IsEmpty() ? FString(TEXT("会在这里停下")) : L + TEXT(" · 会在这里停下");
+	}
+	MapHighlights->Path = Path;
+}
+
+FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
+{
+	FCommandResult Result;
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	if (!P) { Result.Text = TEXT("没有选中的人"); return Result; }
+	// 这回合走得到：「移动」；到不了：「前往」（跨回合，A-6a 用户定甲）
+	FXWCommand C;
+	C.Issuer = SelectedPerson;
+	C.Tile = Tile;
+	C.Verb = ECommandVerb::Move;
+	if (!XWCommand::Check(*World, C).bOk) { C.Verb = ECommandVerb::GoTo; }
+	Result = Mode->IssuePlayerCommand(C, P->Civilization);
+	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
+	Mode->RefreshViewForDev();
+	PathPreviewTile = INDEX_NONE;
+	RefreshSelectionHighlights();
+	return Result;
+}
+
+void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
+{
+	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
+	const FPersonHandle Who = FindOwnPersonAt(Tile);
+	SelectPerson(Who);   // 点到自己人就选他；点别处取消
+}
+
+void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
+{
+	// 右键：按下到松开鼠标挪得很少 = 单击（下令）；挪多了是转镜头（A-6a 用户定甲）
+	if (WasInputKeyJustPressed(EKeys::RightMouseButton))
+	{
+		RightPressTile = PrevHoverTile;   // 按下前一帧鼠标下那格（按住右键时悬停会被清掉）
+		RightDrag = 0.0f;
+	}
+	if (IsInputKeyDown(EKeys::RightMouseButton))
+	{
+		float DX = 0.0f, DY = 0.0f;
+		GetInputMouseDelta(DX, DY);
+		RightDrag += FMath::Abs(DX) + FMath::Abs(DY);
+	}
+	if (WasInputKeyJustReleased(EKeys::RightMouseButton))
+	{
+		if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
+		RightPressTile = INDEX_NONE;
+	}
+	if (SelectedPerson.IsSet() && FPlatformTime::Seconds() - SelectionRefreshedAt > 0.5)   // 人走了、回合过了：范围跟着变
+	{
+		RefreshSelectionHighlights();
+		PathPreviewTile = INDEX_NONE;
+	}
+	UpdatePathPreview();
+	if (!IsInputKeyDown(EKeys::RightMouseButton)) { PrevHoverTile = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE; }
+}
+
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -1039,6 +1207,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
 	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
 	TickChildPick();      // 亚当孕育第一人（A-4d）：布告关掉后亚当说话，再弹选人卡
+	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -1055,6 +1224,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
+		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
 		OpenPauseMenu();
 		return;
 	}

@@ -1,0 +1,154 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/MoveOrders.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/BattleZones.h"
+#include "World/Combat.h"
+#include "World/Creeds.h"
+#include "World/Diplomacy.h"
+#include "World/XWWorld.h"
+
+namespace XWMoveOrders
+{
+namespace
+{
+	/** 相邻两格之间的方向（不相邻返回 Num） */
+	EHexDirection DirectionBetween(const FHexGrid& Grid, int32 From, int32 To)
+	{
+		for (int32 D = 0; D < HexDirectionCount; ++D)
+		{
+			if (Grid.GetNeighbor(From, (EHexDirection)D) == To) { return (EHexDirection)D; }
+		}
+		return EHexDirection::Num;
+	}
+}
+
+FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
+{
+	FMovePlan Out;
+	const FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || !P->IsOnMap()) { Out.WhyNot = TEXT("不在地图上"); return Out; }
+	if (P->IsIncapacitated()) { Out.WhyNot = TEXT("倒下了"); return Out; }
+	if (!World.GetGrid().IsValidIndex(Goal)) { Out.WhyNot = TEXT("没有这一格"); return Out; }
+	if (P->TileIndex == Goal) { Out.WhyNot = TEXT("已经站在这一格"); return Out; }
+	const FMovementCostParams Move = World.GetMovementParamsFor(Handle);
+	if (!XWMovement::IsStandable(World.GetMap(), Goal, Move)) { Out.WhyNot = TEXT("那里站不了人（地形）"); return Out; }
+	if (!World.CanStandAt(Handle, Goal))
+	{
+		Out.WhyNot = World.GetOccupancy().IsOccupied(Goal) ? TEXT("有人站在那一格") : TEXT("那一格进不去（别国领土不让进，或是城的市中心）");
+		return Out;
+	}
+	const FPathResult Path = World.PlanPath(Handle, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = TEXT("找不到路（断崖、孤台或水挡着）"); return Out; }
+
+	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
+	const float Full = P->MaxMovement + XWCreeds::GetEffect(World, P->Civilization, TEXT("PersonMovement"));
+	const bool bZocApplies = !XWCombat::IsNonCombatant(World, Handle);
+	float Left = P->MovementLeft;
+	int32 Turn = 1;
+	bool bMovedThisTurn = false;
+	Out.Tiles = Path.Tiles;
+	Out.TurnOf.Init(0, Path.Tiles.Num());
+	for (int32 I = 1; I < Path.Tiles.Num(); ++I)
+	{
+		const int32 From = Path.Tiles[I - 1], To = Path.Tiles[I];
+		const float Cost = XWMovement::GetMapStepCost(World.GetMap(), From, To, DirectionBetween(World.GetGrid(), From, To), Move);
+		if (Cost > Left && bMovedThisTurn)   // 这回合走不动了：下回合从这里接着走
+		{
+			++Turn;
+			Left = Full;
+			bMovedThisTurn = false;
+		}
+		Out.TurnOf[I] = Turn;
+		Left = Cost > Left ? 0.0f : Left - Cost;   // 一步比剩下的还贵：整回合只走这一步
+		bMovedThisTurn = true;
+		const bool bWater = World.GetMap().GetTile(To).IsWater() && !Move.bFlying;
+		const bool bZoc = bZocApplies && World.GetOccupancy().IsInHostileZoneOfControl(To, *P, World.GetEntities(), World.GetGrid());
+		if (bZoc && Out.ZocStop == INDEX_NONE) { Out.ZocStop = I; }
+		if (bWater || bZoc) { Left = 0.0f; }
+	}
+	Out.Turns = Turn;
+	Out.bOk = true;
+	return Out;
+}
+
+FString CheckGoTo(const FXWWorld& World, FPersonHandle Person, int32 Goal)
+{
+	return Plan(World, Person, Goal).WhyNot;
+}
+
+bool GoTo(FXWWorld& World, FPersonHandle Handle, int32 Goal)
+{
+	FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || !CheckGoTo(World, Handle, Goal).IsEmpty()) { return false; }
+	P->MoveGoal = Goal;
+	Advance(World, Handle);
+	return true;
+}
+
+bool Advance(FXWWorld& World, FPersonHandle Handle)
+{
+	FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || P->MoveGoal == INDEX_NONE) { return false; }
+	const int32 Goal = P->MoveGoal;
+	const FMovePlan MovePlan = Plan(World, Handle, Goal);
+	if (!MovePlan.bOk)   // 到了（站在目的地）或走不了：清掉
+	{
+		P->MoveGoal = INDEX_NONE;
+		return false;
+	}
+	// 这回合能走到的最远一格（路上第一回合的最后一格）
+	int32 Stop = INDEX_NONE;
+	for (int32 I = 1; I < MovePlan.Tiles.Num() && MovePlan.TurnOf[I] == 1; ++I) { Stop = MovePlan.Tiles[I]; }
+	if (Stop == INDEX_NONE) { return false; }   // 这回合一步都走不动（移动力用完了）：下回合再走
+	const bool bMoved = World.MovePersonTo(Handle, Stop);
+	if (FPerson* After = World.GetEntities().FindPerson(Handle); After && (After->TileIndex == Goal || !bMoved))
+	{
+		After->MoveGoal = INDEX_NONE;   // 到了，或这一段没走成（不该发生，别卡住）
+	}
+	return bMoved;
+}
+
+bool SeesEnemy(const FXWWorld& World, FPersonHandle Handle)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Handle);
+	const FCivilizationKnowledge* Knowledge = P ? World.GetKnowledge(P->Civilization) : nullptr;
+	if (!P || !Knowledge || !P->IsOnMap()) { return false; }
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(P->TileIndex, FMath::Max(1, World.VisionParams.BaseSightRadius), Disk);
+	for (int32 Tile : Disk)
+	{
+		if (!World.GetGrid().IsValidIndex(Tile) || !Knowledge->IsVisible(Tile)) { continue; }
+		for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Tile))
+		{
+			const FPerson* O = World.GetEntities().FindPerson(Other);
+			if (O && O->IsStanding() && XWDiplomacy::AreHostile(World, *P, *O)) { return true; }
+		}
+	}
+	return false;
+}
+
+int32 TickGoals(FXWWorld& World)
+{
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+	int32 Moved = 0;
+	for (FPersonHandle H : People)
+	{
+		FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->MoveGoal == INDEX_NONE) { continue; }
+		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
+		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」停下了，不再前往第 %d 格"), *P->Name, P->MoveGoal);
+			P->MoveGoal = INDEX_NONE;
+			continue;
+		}
+		if (Advance(World, H)) { ++Moved; }
+	}
+	return Moved;
+}
+
+} // namespace XWMoveOrders

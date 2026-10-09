@@ -148,6 +148,15 @@ public:
 	/** 回合条按钮 / 回车：等大模型时不动；有挡的事件就跳到第一件；没有就结束回合 */
 	void PressTurnButton();
 
+	// --- 选人与移动（玩家介入 A-6a）-------------------------------------------
+
+	/** 选中一个人（空句柄 = 取消）：金色选中描边、这回合走得到的格（青蓝） */
+	void SelectPerson(FPersonHandle Person);
+	FPersonHandle GetSelectedPerson() const { return SelectedPerson; }
+
+	/** 让选中的人走到这一格（同右键单击）：这回合走得到下「移动」，到不了下「前往」 */
+	struct FCommandResult OrderSelectedTo(int32 Tile);
+
 	bool IsStoryOpen() const { return bStoryOpen; }
 
 	/** 开发命令用：当作点了正在播的那一页的第几个选项（-1 = 继续）；bAdvisor = 顾问那一张 */
@@ -261,6 +270,19 @@ private:
 	void FocusCameraOnTile(int32 Tile);
 	/** 一格的信息（悬停卡片、确认卡用） */
 	FXWTileInfo DescribeTileForCapital(int32 Tile) const;
+
+	// 选人与移动（A-6a）
+	FPersonHandle SelectedPerson;
+	int32 PathPreviewTile = INDEX_NONE;
+	int32 PrevHoverTile = INDEX_NONE;
+	int32 RightPressTile = INDEX_NONE;
+	float RightDrag = 0.0f;
+	double SelectionRefreshedAt = 0.0;
+	FPersonHandle FindOwnPersonAt(int32 Tile) const;
+	void RefreshSelectionHighlights();
+	void UpdatePathPreview();
+	void OnMapTileClicked(int32 Tile);
+	void TickUnitControl(float DeltaTime);
 
 	// 事件队列（A-5）
 	FText GetTurnButtonText() const;

@@ -106,7 +106,7 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	const FXWWorld* World = WorldGetter ? WorldGetter() : nullptr;
 	if (!Renderer || !World || !World->IsValid() || !Highlights.IsValid() || Renderer->GetLastMapWidth() <= 0) { return LayerId; }
 	const FXWMapHighlights& H = *Highlights;
-	if (H.Hover == INDEX_NONE && H.Selected == INDEX_NONE && H.Ranges.Num() == 0 && H.TileFills.Num() == 0 && H.Markers.Num() == 0) { return LayerId; }
+	if (H.Hover == INDEX_NONE && H.Selected == INDEX_NONE && H.Ranges.Num() == 0 && H.TileFills.Num() == 0 && H.Markers.Num() == 0 && H.Path.Tiles.Num() == 0) { return LayerId; }
 
 	// --- 相机（同产出图标层） ---
 	UWorld* LevelWorld = Renderer->GetWorld();
@@ -185,6 +185,38 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 				AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(Centre - FVector2f(TextSize) * 0.5f)),
 				M.Label, Font, ESlateDrawEffect::None, M.Color);
 		}
+	}
+
+	// --- 路径预览（A-6a）：格心连线、每回合终点的小牌子、终点描边；走不到写原因 ---
+	if (H.Path.Tiles.Num() > 0)
+	{
+		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Caption, /*bBold*/ true);
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		auto Label = [&](const FVector2f& At, const FString& Text, const FLinearColor& Color)
+		{
+			const FVector2D TextSize = Measure->Measure(Text, Font);
+			const FVector2f BoxSize(FMath::Max(20.0f, (float)TextSize.X + 10.0f), (float)TextSize.Y + 4.0f);
+			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(At - BoxSize * 0.5f)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
+			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2, AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(At - FVector2f(TextSize) * 0.5f)),
+				Text, Font, ESlateDrawEffect::None, Color);
+		};
+		TArray<FVector2f> Line;
+		TArray<TPair<FVector2f, FString>> Labels;
+		FVector2f EndCentre;
+		FVector2f EndCorners[6];
+		bool bEnd = false;
+		for (int32 I = 0; I < H.Path.Tiles.Num(); ++I)
+		{
+			if (!ProjectTile(*Renderer, P, H.Path.Tiles[I], Centre, Corners)) { continue; }
+			Line.Add(Centre);
+			if (H.Path.Labels.IsValidIndex(I) && !H.Path.Labels[I].IsEmpty()) { Labels.Emplace(Centre, H.Path.Labels[I]); }
+			if (I == H.Path.Tiles.Num() - 1) { EndCentre = Centre; FMemory::Memcpy(EndCorners, Corners, sizeof(Corners)); bEnd = true; }
+		}
+		if (Line.Num() >= 2) { FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(), Line, ESlateDrawEffect::None, H.Path.Color, true, 3.0f); }
+		if (bEnd) { Outline(OutDrawElements, LineLayer, AllottedGeometry, EndCorners, 1.0f, EndCentre, H.Path.Color, SelectedThickness); }
+		for (const TPair<FVector2f, FString>& L : Labels) { Label(L.Key, L.Value, XWHighlightColors::Selected); }
+		if (bEnd && !H.Path.Note.IsEmpty()) { Label(EndCentre + FVector2f(0.0f, -28.0f), H.Path.Note, XWHighlightColors::Attack); }
 	}
 
 	// --- 悬停：淡金细描边（选中的那格不再描） ---

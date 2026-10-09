@@ -5,6 +5,7 @@
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
 #include "World/Rules.h"
+#include "World/MoveOrders.h"
 #include "World/CityYields.h"
 #include "Movement/MovementRules.h"
 
@@ -124,13 +125,14 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::AnswerDeal:          return TEXT("答复交易");
 	case ECommandVerb::SetDirection:        return TEXT("定方针");
 	case ECommandVerb::ChooseStory:         return TEXT("剧情选择");
+	case ECommandVerb::GoTo:                return TEXT("前往");
 	default:                                return TEXT("?");
 	}
 }
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist) { return ECommandRole::Person; }
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo) { return ECommandRole::Person; }   // 前往（A-6a）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute) { return ECommandRole::City; }
 	return ECommandRole::Civilization;
 }
@@ -611,6 +613,11 @@ namespace
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::SetDirection: return CheckDirections(C.Ids);
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
+		case ECommandVerb::GoTo:
+		{
+			const FString Why = XWMoveOrders::CheckGoTo(World, A, C.Tile);
+			return Why.IsEmpty() ? Ok() : Fail(TEXT("Unreachable"), Why);
+		}
 		default:
 		{
 			EDiploOrder Order;
@@ -735,6 +742,7 @@ namespace
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
+		case ECommandVerb::GoTo:         return XWMoveOrders::GoTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), TEXT("走不到"));
 		case ECommandVerb::SetDirection:
 		{
 			const FCommandResult R = CheckDirections(C.Ids);
@@ -917,6 +925,11 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推（A-5）。规则、大模型下的令不推（它们本来就在推的那一圈里）
 	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 	{
+		// 给这个人下了别的个人指令：原来的「前往」作废（新命令盖旧命令，A-6a）
+		if (Command.Verb != ECommandVerb::GoTo && GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
+		{
+			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer)) { Actor->MoveGoal = INDEX_NONE; }
+		}
 		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
 	}

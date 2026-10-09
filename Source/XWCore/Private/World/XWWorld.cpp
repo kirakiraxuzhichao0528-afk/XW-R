@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
 #include "World/Creeds.h"
 
@@ -2552,6 +2553,9 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	// 移动时也会即时刷新，这里是兜底 —— 地形被改变、有人死亡等
 	// 不经过移动接口的变化，靠这一次收拢。
 	RefreshAllKnowledge();
+
+	// 「前往」的人接着走（玩家介入 A-6a）：移动力已重置、视野已刷新，在规则之前（玩家下令的那个时间点）
+	XWMoveOrders::TickGoals(*this);
 
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。
 	// 开着大模型时先停在这里，等大模型下完令由表现层调 `RunHeldRules` 补跑（g2）

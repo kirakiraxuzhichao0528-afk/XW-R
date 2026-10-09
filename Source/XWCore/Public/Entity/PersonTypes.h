@@ -327,6 +327,9 @@ struct FPerson
 	/** 出过城（「第一次出城」剧情触发点用，玩家介入 A-3f1）。开局直接站在地图上的人不算出过 */
 	bool bEverLeftCity = false;
 
+	/** 跨回合目的地（「前往」令，玩家介入 A-6a）：每回合开头接着走，到了 / 走不了 / 看见敌人 / 进了交战就清掉；INDEX_NONE = 没有 */
+	int32 MoveGoal = INDEX_NONE;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -788,6 +791,7 @@ struct FPerson
 		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
 		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
 		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
+		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
 		return Ar;
 	}
 };

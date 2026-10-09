@@ -104,6 +104,7 @@ enum class ECommandVerb : uint8
 	AnswerDeal,      // 答复交易：TargetCiv（提议的一方）· bFlag（true = 同意）
 	SetDirection,    // 定方针：Ids（方针，`AI/Directions.csv`，最多「方针最多几条」条；空 = 不要方针）（AI g5d）
 	ChooseStory,     // 剧情选择：Id（剧情 Id）· Ids（选择路径：每次抉择选了那一页的第几个选项，从 1 数，写成 "1" "2"）（玩家介入 A-3f2；只有玩家下）
+	GoTo,            // 前往：Tile（跨回合目的地，这回合先走一段，之后每回合开头接着走；个人的指令，玩家介入 A-6a；只有玩家下）
 
 	Num
 };

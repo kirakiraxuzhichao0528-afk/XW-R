@@ -32,6 +32,18 @@ struct FXWHighlightMarker
 	FLinearColor Color = XWHighlightColors::Selected;
 };
 
+/**
+ * 路径预览（玩家介入 A-6a）：一条线连起格心，Labels 不空的格画小牌子（每回合走到的格标回合数、「会在这里停下」），终点描边；
+ * 走不到时只有目标一格（画红）和 Note（原因，写在目标格上）
+ */
+struct FXWHighlightPath
+{
+	TArray<int32> Tiles;
+	TArray<FString> Labels;
+	FLinearColor Color = XWHighlightColors::Move;
+	FString Note;
+};
+
 /** 一组范围：只画外轮廓，里面淡填一层同色 */
 struct FXWHighlightRange
 {
@@ -52,6 +64,8 @@ struct FXWMapHighlights
 	/** 逐格上色：格 → 颜色（带透明度） */
 	TMap<int32, FLinearColor> TileFills;
 	TArray<FXWHighlightMarker> Markers;
+	/** 路径预览（A-6a；Tiles 空 = 没有） */
+	FXWHighlightPath Path;
 
 	/** 设一组范围（同 Id 的替换掉） */
 	void SetRange(FName Id, const TArray<int32>& Tiles, const FLinearColor& Color)
