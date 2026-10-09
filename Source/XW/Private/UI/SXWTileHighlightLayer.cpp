@@ -22,7 +22,7 @@ namespace
 	/** 高亮抬离顶面多少（世界单位），免得和地面打架 */
 	constexpr float Lift = 4.0f;
 	/** 超出屏幕这么多仍然画（边缘的格子不突然消失） */
-	constexpr float ScreenMargin = 200.0f;
+	constexpr float HLScreenMargin = 200.0f;
 
 	constexpr float HoverThickness = 1.6f;
 	constexpr float SelectedThickness = 3.2f;
@@ -34,7 +34,7 @@ namespace
 	constexpr float RangeFillAlpha = 0.16f;
 
 	/** 投屏用的上下文：一帧算一次 */
-	struct FProjector
+	struct FHLProjector
 	{
 		FMatrix ViewProjection;
 		FIntRect ViewRect;
@@ -51,12 +51,12 @@ namespace
 
 		bool OnScreen(const FVector2f& P) const
 		{
-			return P.X > -ScreenMargin && P.Y > -ScreenMargin && P.X < LocalSize.X + ScreenMargin && P.Y < LocalSize.Y + ScreenMargin;
+			return P.X > -HLScreenMargin && P.Y > -HLScreenMargin && P.X < LocalSize.X + HLScreenMargin && P.Y < LocalSize.Y + HLScreenMargin;
 		}
 	};
 
 	/** 一格顶面投到屏幕上的格心和 6 个角；在镜头背后或离屏太远返回 false */
-	bool ProjectTile(const AXWMapRenderer& Renderer, const FProjector& P, int32 Tile, FVector2f& OutCentre, FVector2f OutCorners[6])
+	bool ProjectTile(const AXWMapRenderer& Renderer, const FHLProjector& P, int32 Tile, FVector2f& OutCentre, FVector2f OutCorners[6])
 	{
 		FVector Corners[6];
 		FVector Centre;
@@ -117,7 +117,7 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	const FIntPoint ViewportPx = LocalPlayer->ViewportClient->Viewport->GetSizeXY();
 	const FVector2D LocalSize = AllottedGeometry.GetLocalSize();
 	if (ViewportPx.X <= 0 || ViewportPx.Y <= 0 || LocalSize.X <= 0.0 || LocalSize.Y <= 0.0) { return LayerId; }
-	FProjector P;
+	FHLProjector P;
 	P.ViewProjection = Projection.ComputeViewProjectionMatrix();
 	P.ViewRect = Projection.GetConstrainedViewRect();
 	P.PixelToLocal = FVector2D(LocalSize.X / ViewportPx.X, LocalSize.Y / ViewportPx.Y);

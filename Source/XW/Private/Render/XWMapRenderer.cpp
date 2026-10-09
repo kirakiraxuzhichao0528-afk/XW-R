@@ -378,6 +378,11 @@ int32 AXWMapRenderer::PickTile(const FVector& WorldOrigin, const FVector& WorldD
 	return INDEX_NONE;
 }
 
+FColor AXWMapRenderer::GetCivBorderColor(int32 CivIndex)
+{
+	return GetCityColorRGB(CivIndex);
+}
+
 EHexDirection AXWMapRenderer::GetEdgeDirection(int32 Corner)
 {
 	// 与 `RebuildBorderHighlights` 同一套角序

@@ -404,6 +404,11 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」规避了一下伤害"), *Victim->Name);
 		MarkEngaged(World, A);
 		MarkEngaged(World, B);
+		FWorldEvent Evade;   // 只为飘字记（玩家介入 A-6c）
+		Evade.Kind = EWorldEventKind::Evaded;
+		Evade.Person = B;
+		Evade.Other = A;
+		XWEvents::Note(World, MoveTemp(Evade));
 		return false;
 	}
 	if (OutDealt) { *OutDealt = Damage; }

@@ -23,7 +23,7 @@ namespace
 	constexpr float GrowthBarWidth = 110.0f;
 
 	/** 百分位说成人话（同捏人面板） */
-	FString PercentileText(float Pct)
+	FString ChildPercentileText(float Pct)
 	{
 		const float P = Pct * 100.0f;
 		if (P >= 99.0f) { return FString::Printf(TEXT("高于 %.1f%% 的人 · 百里挑一"), FMath::FloorToInt(P * 10.0f) / 10.0f); }
@@ -31,7 +31,7 @@ namespace
 		return FString::Printf(TEXT("高于 %d%% 的人"), FMath::FloorToInt(P));
 	}
 
-	FLinearColor PercentileColor(float Pct)
+	FLinearColor ChildPercentileColor(float Pct)
 	{
 		if (Pct >= 0.99f) { return XWColors::CinnabarHi; }
 		if (Pct >= 0.90f) { return XWColors::GoldHi; }
@@ -200,7 +200,7 @@ TSharedRef<SWidget> SXWAdamChildPicker::MakeColumn(int32 Index)
 						[
 							SNew(SBorder)
 							.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
-							.BorderBackgroundColor(PercentileColor(Pct))
+							.BorderBackgroundColor(ChildPercentileColor(Pct))
 						]
 					]
 				]
@@ -265,9 +265,9 @@ TSharedRef<SWidget> SXWAdamChildPicker::MakeColumn(int32 Index)
 						.Padding(0.0f, 2.0f, 0.0f, 10.0f)
 						[
 							SNew(STextBlock)
-							.Text(FText::FromString(PercentileText(C.ReasonPercentile)))
+							.Text(FText::FromString(ChildPercentileText(C.ReasonPercentile)))
 							.Font(FXWStyle::Font(EXWFontSize::Caption))
-							.ColorAndOpacity(PercentileColor(C.ReasonPercentile))
+							.ColorAndOpacity(ChildPercentileColor(C.ReasonPercentile))
 						]
 						+ SVerticalBox::Slot()
 						.AutoHeight()

@@ -569,6 +569,9 @@ public:
 	/** 角 N → 角 N+1 那条边正对的邻格方向（N = 0..5） */
 	static EHexDirection GetEdgeDirection(int32 Corner);
 
+	/** 文明的国界线颜色（城市横幅的文明色条也用它，A-6c） */
+	static FColor GetCivBorderColor(int32 CivIndex);
+
 	// --- ⭐⭐ 观察者模式的**白膜层**（M8.9-4）---------------------------
 	//
 	//   > 用户 2026-09-09：「⭐ 所有都要。⚠️ 但是需要的模型**用白膜就好了**」

@@ -10,6 +10,7 @@
 #include "UI/SXWCapitalPicker.h"
 #include "World/PlayerEvents.h"
 #include "UI/SXWBattleBar.h"
+#include "UI/SXWMapLabelLayer.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -161,6 +162,9 @@ public:
 	/** 选中的人空过（空格，A-6b） */
 	struct FCommandResult PassSelected();
 
+	/** 选中一座城（A-6c：市中心金色描边、领土细轮廓、横幅描金边；城市面板在 A-8）；空句柄 = 取消 */
+	void SelectCity(FCityHandle City);
+
 	bool IsStoryOpen() const { return bStoryOpen; }
 
 	/** 开发命令用：当作点了正在播的那一页的第几个选项（-1 = 继续）；bAdvisor = 顾问那一张 */
@@ -287,6 +291,15 @@ private:
 	void UpdatePathPreview();
 	void OnMapTileClicked(int32 Tile);
 	void TickUnitControl(float DeltaTime);
+
+	// 横幅与飘字（A-6c）
+	TSharedPtr<SWidget> MapLabelRoot;
+	TSharedPtr<FXWMapLabels> MapLabels;
+	TMap<FString, float> SeenEventAmounts;
+	const class FXWWorld* LastLabelWorld = nullptr;
+	void TickMapLabels();
+	/** 鼠标下是哪块城市横幅 */
+	FCityHandle FindBannerAtMouse() const;
 
 	// 交战（A-6b）
 	TSharedPtr<SWidget> BattleQueueRoot;

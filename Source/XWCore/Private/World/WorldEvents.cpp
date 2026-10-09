@@ -45,6 +45,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::AgreementExpired:    return TEXT("协议到期");
 	case EWorldEventKind::DelegationArrived:   return TEXT("代表团到达");
 	case EWorldEventKind::Chronicle:           return TEXT("大事");
+	case EWorldEventKind::Evaded:              return TEXT("规避");
 	default:                                   return TEXT("?");
 	}
 }

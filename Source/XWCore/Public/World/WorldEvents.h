@@ -54,6 +54,9 @@ enum class EWorldEventKind : uint8
 	DelegationArrived,   // Civ 的代表团到了 OtherCiv
 	Chronicle,           // 编年史的大事转一份（ChronicleKind = EChronicleKind）
 
+	// --- 个人（后加的，排在最后免得挪动前面的编号） ---
+	Evaded,              // Person 规避了 Other 的一下（玩家介入 A-6c：只为飘字记，规则、观察层都不读）
+
 	Num
 };
 

@@ -42,6 +42,9 @@
 #include "World/CityDefense.h"
 #include "World/Combat.h"
 #include "UI/SXWBattleBar.h"
+#include "UI/SXWMapLabelLayer.h"
+#include "World/WorldEvents.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -137,6 +140,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(ChildPickerRoot);
 	RemoveWidget(BattleQueueRoot);
 	RemoveWidget(BattleNoteRoot);
+	RemoveWidget(MapLabelRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -318,6 +322,22 @@ void AXWDemoPlayerController::EnterGame()
 		.Highlights(MapHighlights);
 	GEngine->GameViewport->AddViewportWidgetContent(HighlightLayerRoot.ToSharedRef(), ZOrderHighlightLayer);
 	OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnMapTileClicked);   // 左键选人（A-6a）
+
+	// 地图文字层（A-6c）：城市横幅、倒下倒计时、飘字
+	if (!MapLabels.IsValid()) { MapLabels = MakeShared<FXWMapLabels>(); }
+	MapLabelRoot = SNew(SXWMapLabelLayer)
+		.RendererGetter([WeakThis]() -> AXWMapRenderer*
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetMapRenderer() : nullptr;
+		})
+		.WorldGetter([WeakThis]() -> const FXWWorld*
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetSimWorld() : nullptr;
+		})
+		.Labels(MapLabels);
+	GEngine->GameViewport->AddViewportWidgetContent(MapLabelRoot.ToSharedRef(), ZOrderYieldLayer);
 
 	// 战斗预览卡（A-6b）：跟着鼠标
 	BattleNoteRoot = SNew(SBox)
@@ -1187,6 +1207,17 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
+	// 点横幅或市中心格：选城（A-6c）
+	FCityHandle City = FindBannerAtMouse();
+	if (!City.IsSet())
+	{
+		const AXWDemoGameMode* Mode = GetDemoMode();
+		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+		const FCity* C = World ? World->GetCities().Find(World->GetCities().GetTileOwner(Tile)) : nullptr;
+		if (C && C->CenterTile == Tile) { City = World->GetCities().GetTileOwner(Tile); }
+	}
+	if (City.IsSet()) { SelectCity(City); return; }
+	SelectCity(FCityHandle());
 	const FPersonHandle Who = FindOwnPersonAt(Tile);
 	SelectPerson(Who);   // 点到自己人就选他；点别处取消
 }
@@ -1390,6 +1421,92 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 	return Result;
 }
 
+// ---------------------------------------------------------------------------
+// 横幅与飘字（玩家介入 A-6c）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	const FName CityTerritoryId(TEXT("选中城的领土"));
+}
+
+void AXWDemoPlayerController::SelectCity(FCityHandle City)
+{
+	if (!MapLabels.IsValid() || !MapHighlights.IsValid()) { return; }
+	MapLabels->SelectedCity = City;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCity* C = World ? World->GetCities().Find(City) : nullptr;
+	if (!C) { MapHighlights->ClearRange(CityTerritoryId); return; }
+	SelectPerson(FPersonHandle());   // 选城就不选人
+	MapHighlights->Selected = C->CenterTile;
+	MapHighlights->SetRange(CityTerritoryId, C->OwnedTiles, XWHighlightColors::Selected, /*bFill*/ false, 1.4f);
+}
+
+FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
+{
+	if (!MapLabels.IsValid()) { return FCityHandle(); }
+	float MouseX = 0.0f, MouseY = 0.0f;
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	if (SizeX <= 0 || !GetMousePosition(MouseX, MouseY)) { return FCityHandle(); }
+	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
+	const FVector2D Local(MouseX / Dpi, MouseY / Dpi);
+	for (const TPair<FCityHandle, FSlateRect>& R : MapLabels->BannerRects)
+	{
+		if (R.Value.ContainsPoint(Local)) { return R.Key; }
+	}
+	return FCityHandle();
+}
+
+void AXWDemoPlayerController::TickMapLabels()
+{
+	if (!MapLabels.IsValid()) { return; }
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	MapLabels->Viewer = XWYogStart::FindYogCivilization(*World);
+	const double Now = FPlatformTime::Seconds();
+	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
+
+	// 世界换了（读档、重开）：现有的事件都当看过，不一下子飘一大片
+	const bool bNewWorld = World != LastLabelWorld;
+	if (bNewWorld) { SeenEventAmounts.Reset(); LastLabelWorld = World; }
+	const FCivilizationKnowledge* Knowledge = MapLabels->Viewer.IsSet() ? World->GetKnowledge(MapLabels->Viewer) : nullptr;
+	for (const FWorldEvent& E : World->RecentEvents)
+	{
+		const bool bHit = E.Kind == EWorldEventKind::Attacked || E.Kind == EWorldEventKind::CityAttacked;
+		if (!bHit && E.Kind != EWorldEventKind::Downed && E.Kind != EWorldEventKind::Executed && E.Kind != EWorldEventKind::Rescued && E.Kind != EWorldEventKind::Evaded) { continue; }
+		const FString Key = FString::Printf(TEXT("%d|%d|%s|%s|%s"), E.Turn, (int32)E.Kind, *E.Person.ToString(), *E.Other.ToString(), *E.City.ToString());
+		const float* Seen = SeenEventAmounts.Find(Key);
+		const float Amount = bHit ? E.Amount : 1.0f;
+		if (Seen && *Seen >= Amount) { continue; }   // 看过了（挨打合并过的只飘多出来的那部分）
+		const float Delta = Amount - (Seen ? *Seen : 0.0f);
+		SeenEventAmounts.Add(Key, Amount);
+		if (bNewWorld || !Knowledge) { continue; }
+		// 在哪一格：人站的格；城防挨打是那座城的市中心
+		int32 Tile = INDEX_NONE;
+		if (E.Kind == EWorldEventKind::CityAttacked)
+		{
+			if (const FCity* City = World->GetCities().Find(E.City)) { Tile = City->CenterTile; }
+		}
+		else if (const FPerson* P = World->GetEntities().FindPerson(E.Person); P && P->IsOnMap()) { Tile = P->TileIndex; }
+		if (Tile == INDEX_NONE || !Knowledge->IsVisible(Tile)) { continue; }   // 只飘犹格文明正看得见的（用户 2026-10-09 定甲）
+		FXWFloatText& F = MapLabels->Floats.AddDefaulted_GetRef();
+		F.Tile = Tile;
+		F.Start = Now;
+		switch (E.Kind)
+		{
+		case EWorldEventKind::Downed:   F.Text = TEXT("倒下"); F.Color = XWColors::CinnabarHi; break;
+		case EWorldEventKind::Executed: F.Text = TEXT("处决"); F.Color = XWColors::CinnabarHi; break;
+		case EWorldEventKind::Rescued:  F.Text = TEXT("救回"); F.Color = XWColors::GoldHi; break;
+		case EWorldEventKind::Evaded:   F.Text = TEXT("规避"); F.Color = XWColors::Paper; break;
+		default:                        F.Text = FString::Printf(TEXT("-%.0f"), Delta); F.Color = XWColors::CinnabarHi; break;
+		}
+	}
+	if (MapLabels->Floats.Num() > 16) { MapLabels->Floats.RemoveAt(0, MapLabels->Floats.Num() - 16); }   // 一次最多飘十几条，多了只留最新的
+}
+
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -1411,6 +1528,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
 	TickChildPick();      // 亚当孕育第一人（A-4d）：布告关掉后亚当说话，再弹选人卡
 	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
+	TickMapLabels();              // 飘字（A-6c）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -1428,6 +1546,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
 		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
+		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
 		OpenPauseMenu();
 		return;
 	}

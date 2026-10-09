@@ -1,0 +1,210 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/SXWMapLabelLayer.h"
+
+#include "Render/XWMapRenderer.h"
+#include "UI/XWStyle.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Vision/CivilizationKnowledge.h"
+#include "World/CityYields.h"
+#include "World/XWWorld.h"
+#include "World/YieldTypes.h"
+
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "Fonts/FontMeasure.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Rendering/DrawElements.h"
+#include "SceneView.h"
+#include "Styling/CoreStyle.h"
+#include "UnrealClient.h"
+
+namespace
+{
+	/** 横幅浮在市中心顶面之上多高（世界单位） */
+	constexpr float BannerWorldZ = 220.0f;
+	/** 倒计时、飘字浮在格子顶面之上多高 */
+	constexpr float LabelWorldZ = 120.0f;
+	/** 一格在屏幕上窄于这个宽度就不画横幅（拉太远） */
+	constexpr float MinHexScreenWidth = 22.0f;
+
+	struct FLabelProjector
+	{
+		FMatrix ViewProjection;
+		FIntRect ViewRect;
+		FVector2D PixelToLocal;
+		FVector2D LocalSize;
+
+		bool Project(const FVector& World, FVector2f& Out) const
+		{
+			FVector2D Px;
+			if (!FSceneView::ProjectWorldToScreen(World, ViewRect, ViewProjection, Px)) { return false; }
+			Out = FVector2f(Px.X * PixelToLocal.X, Px.Y * PixelToLocal.Y);
+			return Out.X > -200.0f && Out.Y > -200.0f && Out.X < LocalSize.X + 200.0f && Out.Y < LocalSize.Y + 200.0f;
+		}
+	};
+
+	void LabelBox(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color)
+	{
+		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")), ESlateDrawEffect::None, Color);
+	}
+
+	void LabelText(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FVector2f& Pos, const FString& S, const FSlateFontInfo& Font, const FLinearColor& Color)
+	{
+		const FVector2D Size = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(S, Font);
+		FSlateDrawElement::MakeText(Out, Layer, G.ToPaintGeometry(FVector2f(Size), FSlateLayoutTransform(Pos)), S, Font, ESlateDrawEffect::None, Color);
+	}
+
+	FVector2f LabelMeasure(const FString& S, const FSlateFontInfo& Font)
+	{
+		return FVector2f(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(S, Font));
+	}
+}
+
+void SXWMapLabelLayer::Construct(const FArguments& InArgs)
+{
+	RendererGetter = InArgs._RendererGetter;
+	WorldGetter = InArgs._WorldGetter;
+	Labels = InArgs._Labels;
+	SetVisibility(EVisibility::HitTestInvisible);
+}
+
+int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+	const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+	int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	const AXWMapRenderer* Renderer = RendererGetter ? RendererGetter() : nullptr;
+	const FXWWorld* World = WorldGetter ? WorldGetter() : nullptr;
+	if (!Labels.IsValid()) { return LayerId; }
+	Labels->BannerRects.Reset();
+	if (!Renderer || !World || !World->IsValid() || Renderer->GetLastMapWidth() <= 0) { return LayerId; }
+
+	UWorld* LevelWorld = Renderer->GetWorld();
+	ULocalPlayer* LocalPlayer = LevelWorld ? LevelWorld->GetFirstLocalPlayerFromController() : nullptr;
+	if (!LocalPlayer || !LocalPlayer->ViewportClient || !LocalPlayer->ViewportClient->Viewport) { return LayerId; }
+	FSceneViewProjectionData Projection;
+	if (!LocalPlayer->GetProjectionData(LocalPlayer->ViewportClient->Viewport, Projection)) { return LayerId; }
+	const FIntPoint ViewportPx = LocalPlayer->ViewportClient->Viewport->GetSizeXY();
+	const FVector2D LocalSize = AllottedGeometry.GetLocalSize();
+	if (ViewportPx.X <= 0 || ViewportPx.Y <= 0 || LocalSize.X <= 0.0) { return LayerId; }
+	FLabelProjector P;
+	P.ViewProjection = Projection.ComputeViewProjectionMatrix();
+	P.ViewRect = Projection.GetConstrainedViewRect();
+	P.PixelToLocal = FVector2D(LocalSize.X / ViewportPx.X, LocalSize.Y / ViewportPx.Y);
+	P.LocalSize = LocalSize;
+
+	const FXWMapLabels& L = *Labels;
+	const FCivilizationKnowledge* Knowledge = L.Viewer.IsSet() ? World->GetKnowledge(L.Viewer) : nullptr;
+	const FSlateFontInfo NameFont = FXWStyle::Font(EXWFontSize::Body, true);
+	const FSlateFontInfo SmallFont = FXWStyle::Font(EXWFontSize::Caption);
+	const int32 BoxLayer = LayerId, TextLayer = LayerId + 1;
+
+	// 拉太远就不画横幅：量一格在屏幕上多宽
+	bool bBanners = true;
+	{
+		FVector2f A, B;
+		const FVector Probe = Renderer->GetTileIconAnchor(0);
+		if (P.Project(Probe, A) && P.Project(Probe + FVector(FMath::Sqrt(3.0f) * Renderer->HexRadius, 0.0f, 0.0f), B)) { bBanners = FMath::Abs(B.X - A.X) >= MinHexScreenWidth; }
+	}
+
+	// --- 城市横幅 ---
+	if (bBanners && L.Viewer.IsSet())
+	{
+		const double Now = FPlatformTime::Seconds();
+		if (CachedAt < 0.0 || Now - CachedAt > 0.5)   // 本国城的生产力：每 0.5 秒重算
+		{
+			CachedProduction.Reset();
+			const FCivilization* Civ = World->GetEntities().FindCivilization(L.Viewer);
+			TArray<FCityHandle> Own;
+			World->GetCities().GetCitiesOf(L.Viewer, Own);
+			for (FCityHandle H : Own)
+			{
+				const FYields Y = XWCityYields::ComputeCityYields(H, World->GetCities(), World->GetMap(), FYieldTable::GetPlaceholder(), World->GrowthParams, Civ ? &Civ->Progress : nullptr);
+				CachedProduction.Add(H, Y.Get(EYieldType::Production));
+			}
+			CachedAt = Now;
+		}
+		TArray<FCityHandle> Cities;
+		World->GetCities().GetAllCities(Cities);
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World->GetCities().Find(H);
+			if (!City || City->CenterTile == INDEX_NONE) { continue; }
+			const bool bOwn = City->Civilization == L.Viewer;
+			if (!bOwn && (!Knowledge || !Knowledge->IsExplored(City->CenterTile))) { continue; }   // 别国城：见过市中心才画
+			FVector2f Anchor;
+			if (!P.Project(Renderer->GetTileIconAnchor(City->CenterTile) + FVector(0.0f, 0.0f, BannerWorldZ), Anchor)) { continue; }
+
+			const FString Title = FString::Printf(TEXT("%d  %s"), City->Citizens.Num(), *City->Name);
+			FString Sub;
+			float Progress = -1.0f;
+			if (bOwn)
+			{
+				if (City->ProductionQueue.Num() > 0)
+				{
+					const FProductionItem& Item = City->ProductionQueue[0];
+					const float Per = FMath::Max(0.1f, CachedProduction.FindRef(H));
+					const int32 Turns = FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, Item.ProductionCost - Item.AccumulatedProduction) / Per));
+					Sub = FString::Printf(TEXT("%s · %d 回合"), *Item.Describe(), Turns);
+					Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
+				}
+				else { Sub = TEXT("没有在建的"); }
+			}
+			const FVector2f TitleSize = LabelMeasure(Title, NameFont);
+			const FVector2f SubSize = Sub.IsEmpty() ? FVector2f::ZeroVector : LabelMeasure(Sub, SmallFont);
+			const float Width = FMath::Max(TitleSize.X, SubSize.X) + 24.0f;
+			const float Height = TitleSize.Y + (Sub.IsEmpty() ? 0.0f : SubSize.Y + 2.0f) + (Progress >= 0.0f ? 5.0f : 0.0f) + 8.0f;
+			const FVector2f Pos(Anchor.X - Width * 0.5f, Anchor.Y - Height);
+			const bool bSelected = L.SelectedCity == H;
+			if (bSelected) { LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, Pos - FVector2f(2.0f, 2.0f), FVector2f(Width + 4.0f, Height + 4.0f), XWColors::GoldHi); }
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, Pos, FVector2f(Width, Height), XWColors::InkPanel);
+			const FColor CivColor = AXWMapRenderer::GetCivBorderColor(City->Civilization.Index);
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, Pos, FVector2f(5.0f, Height), bOwn ? XWColors::Gold : FLinearColor::FromSRGBColor(CivColor));
+			LabelText(OutDrawElements, TextLayer, AllottedGeometry, Pos + FVector2f(14.0f, 4.0f), Title, NameFont, bOwn ? XWColors::GoldHi : XWColors::Paper);
+			if (!Sub.IsEmpty()) { LabelText(OutDrawElements, TextLayer, AllottedGeometry, Pos + FVector2f(14.0f, 4.0f + TitleSize.Y + 2.0f), Sub, SmallFont, XWColors::Paper); }
+			if (Progress >= 0.0f)
+			{
+				const FVector2f BarPos = Pos + FVector2f(14.0f, Height - 7.0f);
+				const float BarW = Width - 24.0f;
+				LabelBox(OutDrawElements, TextLayer, AllottedGeometry, BarPos, FVector2f(BarW, 3.0f), XWColors::GoldFaint);
+				LabelBox(OutDrawElements, TextLayer + 1, AllottedGeometry, BarPos, FVector2f(BarW * Progress, 3.0f), XWColors::Gold);
+			}
+			L.BannerRects.Emplace(H, FSlateRect(Pos.X, Pos.Y, Pos.X + Width, Pos.Y + Height));
+		}
+	}
+
+	// --- 倒下的人头顶倒计时（犹格文明正看得见的格上） ---
+	if (Knowledge)
+	{
+		const int32 Limit = World->CombatParams.DownedDeathTurns;
+		World->GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& Person)
+		{
+			if (Person.DownedTurn == INDEX_NONE || !Person.IsOnMap() || !Knowledge->IsVisible(Person.TileIndex)) { return; }
+			FVector2f At;
+			if (!P.Project(Renderer->GetTileIconAnchor(Person.TileIndex) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { return; }
+			const int32 Left = FMath::Max(0, Limit - (World->GetCurrentTurn() - Person.DownedTurn));
+			const FString S = FString::Printf(TEXT("倒下 · 还剩 %d 回合"), Left);
+			const FVector2f Size = LabelMeasure(S, SmallFont);
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f + 6.0f, Size.Y + 4.0f), FVector2f(Size.X + 12.0f, Size.Y + 4.0f), XWColors::InkPanel);
+			LabelText(OutDrawElements, TextLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 2.0f), S, SmallFont, XWColors::CinnabarHi);
+		});
+	}
+
+	// --- 飘字：往上飘、淡出 ---
+	const double Now = FPlatformTime::Seconds();
+	const FSlateFontInfo FloatFont = FXWStyle::Font(EXWFontSize::Subtitle, true);
+	for (const FXWFloatText& F : L.Floats)
+	{
+		const float Age = (float)(Now - F.Start);
+		if (Age < 0.0f || Age > FloatSeconds) { continue; }
+		FVector2f At;
+		if (!P.Project(Renderer->GetTileIconAnchor(F.Tile) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { continue; }
+		FLinearColor C = F.Color;
+		C.A = 1.0f - Age / (float)FloatSeconds;
+		const FVector2f Size = LabelMeasure(F.Text, FloatFont);
+		LabelText(OutDrawElements, TextLayer + 2, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 40.0f * Age / (float)FloatSeconds), F.Text, FloatFont, C);
+	}
+	return TextLayer + 3;
+}
