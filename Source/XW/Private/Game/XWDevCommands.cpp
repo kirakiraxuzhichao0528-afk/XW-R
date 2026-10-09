@@ -2125,6 +2125,14 @@ namespace
 		XW_DEV_LOG(TEXT("鼠标下换格时打日志：%s；现在鼠标下 %d、选中 %d"), PC->bLogHoverTile ? TEXT("开") : TEXT("关"), PC->GetMapHighlights().Hover, PC->GetMapHighlights().Selected);
 	}
 
+	void CityPanel(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		if (Args.Num() >= 1) { PC->PressCityPanelEntry(FCString::Atoi(*Args[0])); }
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribeCityPanel());
+	}
+
 	void UnitPanel(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2477,6 +2485,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
+	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "打出城市面板现在的内容（每一项亮不亮、原因；先选中城）；给数字 = 先当作点了第几项（从 0 数）。用法：XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "打出人物面板现在的内容（每个按钮亮不亮、原因）；给数字 = 先当作点了第几个按钮（从 0 数）。用法：XW.Unit.Panel [n]", UnitPanel)
 	XW_DEV_COMMAND(GXWDevTileWhyNoPick, "XW.Tile.WhyNoPick", "为什么鼠标拾取不到格：挡住拾取的开关、那一点从外到里的控件、算不算在地图上。用法：XW.Tile.WhyNoPick [x y]（视口像素；不给 = 现在的鼠标）", TileWhyNoPick)
 	XW_DEV_COMMAND(GXWDevTilePickAt, "XW.Tile.PickAt", "当作鼠标在屏幕某处（视口像素），看对着哪一格；写「选」再当作点了一下。用法：XW.Tile.PickAt <x> <y> [选]", TilePickAt)

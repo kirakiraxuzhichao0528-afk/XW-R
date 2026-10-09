@@ -128,6 +128,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::GoTo:                return TEXT("前往");
 	case ECommandVerb::Standby:             return TEXT("待命");
 	case ECommandVerb::Delegate:            return TEXT("托管");
+	case ECommandVerb::Dequeue:             return TEXT("撤下");
 	default:                                return TEXT("?");
 	}
 }
@@ -135,7 +136,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute) { return ECommandRole::City; }
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue) { return ECommandRole::City; }   // 撤下（A-8a）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -497,6 +498,12 @@ namespace
 	{
 		const FPersonHandle A = ActorOf(C);
 		const FPerson& P = *World.GetEntities().FindPerson(A);
+		// 玩家的城一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；AI 的城照旧能排多项
+		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::EnqueueRepair)
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			if (City && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), TEXT("一次只排一项，造完再选（或先撤下）")); }
+		}
 		switch (C.Verb)
 		{
 		case ECommandVerb::Move:       return CheckMove(World, A, C.Tile);
@@ -516,6 +523,11 @@ namespace
 			if (!R.bOk) { return R; }
 			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能待命，轮到他时用空过")); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), TEXT("已经在待命了")) : Ok();
+		}
+		case ECommandVerb::Dequeue:   // 撤下（A-8a）
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			return City && City->ProductionQueue.IsValidIndex(C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), TEXT("队列里没有这一项"));   // 不写 Slot = 队首
 		}
 		case ECommandVerb::Delegate:   // 托管（A-7d）
 		{
@@ -665,6 +677,11 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
+		case ECommandVerb::Dequeue:
+		{
+			FCity* City = World.GetCities().Find(C.City);
+			return City && XWProduction::Shelve(*City, C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), TEXT("队列里没有这一项"));
+		}
 		case ECommandVerb::Delegate:
 		{
 			World.PersonJobs.Remove(A);
@@ -941,6 +958,11 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
 	FCommandResult Result = Check(World, Command);
 	if (Result.bOk) { Result = Execute(World, Command); }
+	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
+	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueDistrict || Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))
+	{
+		if (FCity* City = World.GetCities().Find(Command.City)) { XWProduction::RestoreShelved(*City); }
+	}
 
 	FCommandLogEntry Entry;
 	Entry.Turn = World.GetCurrentTurn();

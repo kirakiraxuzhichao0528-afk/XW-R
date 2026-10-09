@@ -231,6 +231,9 @@ struct FCity
 	 */
 	TArray<FProductionItem> ProductionQueue;
 
+	/** 撤下的生产项和它们的进度（玩家介入 A-8a，用户定丙）：以后再排同一项接着造，进度从这里拿回去。只有玩家撤下过的才有 */
+	TArray<FProductionItem> ShelvedProduction;
+
 	/**
 	 * 挂着的区域项目（2026-09-26，ER-6-6）—— 不花生产力、不进生产队列，每个区域同时一个。
 	 * 规则见 `World/ProjectTypes.h`。
@@ -296,6 +299,7 @@ struct FCity
 		Ar << City.UnrestTurn;
 		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70
 		Ar << City.CapturedFrom;
+		Ar << City.ShelvedProduction;      // 玩家介入 A-8a —— SaveStateVersion 78 → 79
 		return Ar;
 	}
 };

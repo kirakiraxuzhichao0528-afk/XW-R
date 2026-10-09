@@ -7,7 +7,7 @@ BattleTurn,轮到出手,挡,有,交战中轮到「{Subject}」出手,A-6b：选�
 Idle,有人没命令,挡,有,「{Subject}」在等你下令,A-7c：普通人站在地图上、还有移动力，没在前往、没待命、不在交战（精英自己行动，不算）；人物面板下令或待命（空格）
 BattleTurnCity,城轮到出手,挡,没有,交战中轮到城「{Subject}」出手,城出手要先能选中城（城市面板 A-8）；没动的回合收尾时空过
 Research,选研究,挡,没有,{Subject}没在研究,星位图在 A-9
-Production,选生产,挡,没有,「{Subject}」的生产队列空了,城市面板在 A-8
+Production,选生产,挡,有,「{Subject}」的生产队列空了,A-8a：城市面板「产出」页的可建列表
 DealOffer,交易提议,挡,没有,「{Subject}」提了一份交易，等你答复,外交界面未排
 PeaceOffer,议和提议,挡,没有,「{Subject}」提议议和，等你答复,外交界面未排
 FaithUnrest,信仰动荡,挡,没有,「{Subject}」信仰动荡：杀光还是迁徙,城市面板

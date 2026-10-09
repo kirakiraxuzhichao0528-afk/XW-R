@@ -12,6 +12,7 @@
 #include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
 #include "UI/SXWPersonPanel.h"
+#include "UI/SXWCityPanel.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -171,6 +172,11 @@ public:
 	/** 当作点了人物面板上的第几个按钮（从 0 数；开发命令用） */
 	void PressPersonPanelAction(int32 Index) { OnPersonPanelAction(Index); }
 
+	/** 城市面板现在显示的内容（开发命令 `XW.City.Panel`，A-8a）；先按世界重算一遍 */
+	FString DescribeCityPanel();
+	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
+	void PressCityPanelEntry(int32 Index) { OnCityPanelEntry(Index); }
+
 	/** 选中一座城（A-6c：市中心金色描边、领土细轮廓、横幅描金边；城市面板在 A-8）；空句柄 = 取消 */
 	void SelectCity(FCityHandle City);
 
@@ -317,6 +323,14 @@ private:
 	TSharedPtr<SWidget> BattleQueueRoot;
 	FString BattleQueueSignature;
 	TSharedPtr<SWidget> BattleNoteRoot;
+
+	// 城市面板（A-8a）
+	TSharedPtr<SWidget> CityPanelRoot;
+	FXWCityPanelData CityPanelData;
+	double CityPanelAt = -1.0;
+	/** 按世界重算城市面板（城主观察层，较重：选城、点了之后立刻算，平时每秒一次） */
+	void RefreshCityPanel(bool bForce);
+	void OnCityPanelEntry(int32 Index);
 
 	// 人物面板（A-7a）
 	TSharedPtr<SWidget> PersonPanelRoot;

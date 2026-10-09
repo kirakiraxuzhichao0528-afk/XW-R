@@ -1,0 +1,92 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "World/Commands.h"
+#include "Widgets/SCompoundWidget.h"
+#include "Widgets/DeclarativeSyntaxSupport.h"
+
+class FXWWorld;
+class SVerticalBox;
+
+/** 城市面板上的一项（可建列表的一个按钮，或「撤下」）（玩家介入 A-8a） */
+struct FXWCityPanelEntry
+{
+	/** 分组：在建 / 区域 / 建筑 / 构筑神迹 / 修复 */
+	FString Group;
+	FString Label;
+	bool bEnabled = false;
+	FString Reason;
+	/** 点了下哪条指令；bHasCommand = false 的只出提示（区域、构筑神迹：放置在 A-8b） */
+	bool bHasCommand = false;
+	FXWCommand Command;
+	FString Hint;
+};
+
+/** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */
+struct FXWCityPanelData
+{
+	bool bValid = false;
+	FCityHandle City;
+	FString Name;
+	int32 Population = 0;
+	bool bCapital = false;
+	/** 七种产出一行 */
+	FString Yields;
+	/** 食物存量、长人要多少、约几回合长一人 */
+	FString Growth;
+	FString Housing;
+	/** 在建那一项：名字、进度、还要几回合；没有就写「没有在建的」 */
+	FString Current;
+	/** 在建进度 0~1；没有在建为负 */
+	float CurrentProgress = -1.0f;
+	TArray<FXWCityPanelEntry> Entries;
+	/** 一项都排不了的那几类写原因（取观察层「做不了的事」） */
+	TArray<FString> Notes;
+
+	/** 按钮这一排变没变（变了才重建） */
+	FString EntrySignature() const;
+};
+
+namespace XWCityPanel
+{
+	/** 按世界现算一座城的面板；不是这个文明能管的城（别国城）bValid = false */
+	XW_API void Build(const FXWWorld& World, FCityHandle City, FCivilizationHandle Viewer, FXWCityPanelData& Out);
+
+	/** 打成几行字（开发命令 `XW.City.Panel` 用） */
+	XW_API FString Describe(const FXWCityPanelData& Data);
+}
+
+DECLARE_DELEGATE_OneParam(FOnXWCityPanelEntry, int32 /*EntryIndex*/);
+
+/**
+ * 城市面板（玩家介入 A-8a）：右侧、回合条上方，选中本国城时出现。
+ *
+ * | 区 | 内容 |
+ * | --- | --- |
+ * | 头部 | 城名、人口、首都 |
+ * | 页签 | 产出（这一步只有它）· 购买（A-8c）· 人（A-8d）· 城防（A-8e） |
+ * | 产出 | 七种产出、食物与长人、住房；在建一项与进度、撤下；可建列表按类分组 |
+ */
+class XW_API SXWCityPanel : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SXWCityPanel) {}
+		SLATE_ARGUMENT(TFunction<const FXWCityPanelData*()>, DataGetter)
+		SLATE_EVENT(FOnXWCityPanelEntry, OnEntry)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
+
+private:
+	TFunction<const FXWCityPanelData*()> DataGetter;
+	FOnXWCityPanelEntry OnEntry;
+	TSharedPtr<SVerticalBox> EntryBox;
+	FString BuiltSignature;
+
+	void RebuildEntries();
+};

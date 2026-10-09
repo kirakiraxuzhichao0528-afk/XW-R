@@ -469,6 +469,38 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 	}
 }
 
+bool IsSameShelfItem(const FProductionItem& A, const FProductionItem& B)
+{
+	return A.Type == B.Type && A.BuildingId == B.BuildingId && A.DistrictType == B.DistrictType
+		&& A.TargetTile == B.TargetTile && A.TargetDistrict == B.TargetDistrict;
+}
+
+bool Shelve(FCity& City, int32 Index)
+{
+	if (!City.ProductionQueue.IsValidIndex(Index)) { return false; }
+	const FProductionItem Item = City.ProductionQueue[Index];
+	City.ProductionQueue.RemoveAt(Index);
+	City.ShelvedProduction.RemoveAll([&Item](const FProductionItem& S) { return IsSameShelfItem(S, Item); });
+	if (Item.AccumulatedProduction > 0.0f) { City.ShelvedProduction.Add(Item); }   // 一点没投的不用存
+	return true;
+}
+
+void RestoreShelved(FCity& City)
+{
+	if (City.ProductionQueue.Num() == 0 || City.ShelvedProduction.Num() == 0) { return; }
+	FProductionItem& Last = City.ProductionQueue.Last();
+	const int32 At = City.ShelvedProduction.IndexOfByPredicate([&Last](const FProductionItem& S) { return IsSameShelfItem(S, Last); });
+	if (At == INDEX_NONE) { return; }
+	Last.AccumulatedProduction = FMath::Min(City.ShelvedProduction[At].AccumulatedProduction, Last.ProductionCost);
+	City.ShelvedProduction.RemoveAt(At);
+}
+
+float GetShelvedProgress(const FCity& City, const FProductionItem& Item)
+{
+	const FProductionItem* S = City.ShelvedProduction.FindByPredicate([&Item](const FProductionItem& X) { return IsSameShelfItem(X, Item); });
+	return S ? S->AccumulatedProduction : 0.0f;
+}
+
 float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency)
 {
 	// ⚠️⚠️ 占位公式。文明6 的购买价是按产能折算的固定倍率。

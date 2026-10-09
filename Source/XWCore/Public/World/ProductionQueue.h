@@ -8,6 +8,7 @@
 #include "World/ProductionItem.h"
 
 class FCityRegistry;
+struct FCity;
 class FDistrictRegistry;
 class FEntityRegistry;
 class FProgressTreeSet;
@@ -154,6 +155,15 @@ namespace XWProduction
 	/** 造一个「盖建筑」的队列项，成本从表里查 */
 	XWCORE_API FProductionItem MakeBuildingItem(FName BuildingId,
 		FDistrictHandle TargetDistrict);
+
+	/** 是不是同一项（种类、建筑 / 神迹 / 改良 Id、区域种类、目标格、目标区域都一样；进度、下单回合不算） */
+	XWCORE_API bool IsSameShelfItem(const FProductionItem& A, const FProductionItem& B);
+	/** 撤下队列第 Index 项，连进度存进 `ShelvedProduction`（同一项已存过就覆盖）（玩家介入 A-8a） */
+	XWCORE_API bool Shelve(FCity& City, int32 Index);
+	/** 队尾刚排进的那一项以前撤下过：把存着的进度拿回来，从存档表里删掉 */
+	XWCORE_API void RestoreShelved(FCity& City);
+	/** 这一项存着的进度（没存过为 0） */
+	XWCORE_API float GetShelvedProgress(const FCity& City, const FProductionItem& Item);
 
 	/**
 	 * 能不能把这一项排进队列。

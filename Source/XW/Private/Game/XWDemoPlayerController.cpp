@@ -143,6 +143,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(BattleQueueRoot);
 	RemoveWidget(BattleNoteRoot);
 	RemoveWidget(PersonPanelRoot);
+	RemoveWidget(CityPanelRoot);
 	RemoveWidget(MapLabelRoot);
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
@@ -378,6 +379,24 @@ void AXWDemoPlayerController::EnterGame()
 			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(PersonPanelRoot.ToSharedRef(), ZOrderHud);
+
+	// 城市面板（A-8a）：右侧、回合条上方，选中本国城时出现（选了人就收起）
+	CityPanelRoot = SNew(SBox)
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Bottom)
+		.Padding(FMargin(0.0f, 0.0f, 24.0f, 116.0f))
+		.Visibility_Lambda([WeakThis]()
+		{
+			const bool bShow = WeakThis.IsValid() && WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && !WeakThis->bCapitalPicking
+				&& WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
+			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+		})
+		[
+			SNew(SXWCityPanel)
+			.DataGetter([WeakThis]() -> const FXWCityPanelData* { return WeakThis.IsValid() ? &WeakThis->CityPanelData : nullptr; })
+			.OnEntry_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnCityPanelEntry(Index); } })
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(CityPanelRoot.ToSharedRef(), ZOrderHud);
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -1096,6 +1115,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）：选中他
+	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开城市面板（A-8a）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));
 }
@@ -1547,10 +1567,50 @@ void AXWDemoPlayerController::SelectCity(FCityHandle City)
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCity* C = World ? World->GetCities().Find(City) : nullptr;
-	if (!C) { MapHighlights->ClearRange(CityTerritoryId); return; }
+	if (!C) { MapHighlights->ClearRange(CityTerritoryId); RefreshCityPanel(true); return; }
 	SelectPerson(FPersonHandle());   // 选城就不选人
 	MapHighlights->Selected = C->CenterTile;
 	MapHighlights->SetRange(CityTerritoryId, C->OwnedTiles, XWHighlightColors::Selected, /*bFill*/ false, 1.4f);
+	RefreshCityPanel(true);   // 城市面板（A-8a）
+}
+
+// ---------------------------------------------------------------------------
+// 城市面板（玩家介入 A-8a）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::RefreshCityPanel(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && CityPanelAt >= 0.0 && Now - CityPanelAt < 1.0) { return; }   // 城主观察层要试遍可建的东西，平时每秒一次
+	CityPanelAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCityHandle City = MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle();
+	if (!World || !City.IsSet()) { CityPanelData = FXWCityPanelData(); return; }
+	XWCityPanel::Build(*World, City, XWYogStart::FindYogCivilization(*World), CityPanelData);
+}
+
+void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
+{
+	RefreshCityPanel(true);
+	if (!CityPanelData.Entries.IsValidIndex(Index)) { return; }
+	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
+	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
+	if (!Entry.bHasCommand) { ShowToast(FText::FromString(Entry.Hint), false); return; }   // 区域、构筑神迹：放置在 A-8b
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCity* City = World ? World->GetCities().Find(CityPanelData.City) : nullptr;
+	if (!City) { return; }
+	const FCommandResult Result = Mode->IssuePlayerCommand(Entry.Command, City->Civilization);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：成了"), *Entry.Label) : Result.Text), !Result.bOk);
+	Mode->RefreshViewForDev();
+	RefreshCityPanel(true);
+}
+
+FString AXWDemoPlayerController::DescribeCityPanel()
+{
+	RefreshCityPanel(true);
+	return XWCityPanel::Describe(CityPanelData);
 }
 
 FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
@@ -1640,6 +1700,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
 	TickMapLabels();              // 飘字（A-6c）
 	RefreshPersonPanel(false);    // 人物面板（A-7a）
+	RefreshCityPanel(false);      // 城市面板（A-8a）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
