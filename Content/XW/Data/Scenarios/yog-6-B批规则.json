@@ -1,0 +1,66 @@
+{
+ "Name": "yog-6 B 批规则（玩家介入 B-a ~ B-c）：甲文明改信犹格（由玩家操控）。开国者受犹格注视：两个没建国的开国者先挨一下 999 只剩 1 神性、不倒；犹格的甲兵打开甲能打倒，乙兵打开乙打不倒。神迹：独眼岩配 1 S + 2 A，乙两人先通关，拿到 3 条神迹术式，神迹关闭——甲A 再闯是 ClaimedByOther，乙A 再闯是 AlreadyCleared。信仰动荡：甲城 3 个市民改信乙的神，下回合进动荡；犹格不能迁徙（OneCityOnly），过 3 回合也不到期、城还是甲的；杀光后动荡结束",
+ "Civs": 2,
+ "CivGods": { "0": "Path.Yog" },
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "甲兵", "Civ": 0, "Tile": [ 15, 12 ], "Divinity": 100, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "开甲", "Civ": 1, "Tile": [ 16, 12 ], "Divinity": 50 },
+  { "Id": "乙兵", "Civ": 1, "Tile": [ 25, 12 ], "Divinity": 100, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "开乙", "Civ": 1, "Tile": [ 26, 12 ], "Divinity": 50 },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 9, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
+  { "Id": "乙B", "Civ": 1, "Tile": [ 11, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 19 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+
+  { "Do": "Unaffiliate", "Who": "开甲", "FounderSite": [ 16, 12 ] },
+  { "Do": "Unaffiliate", "Who": "开乙", "FounderSite": [ 26, 12 ] },
+  { "Do": "Hurt", "Who": "开甲", "Amount": 999 },
+  { "Do": "Hurt", "Who": "开乙", "Amount": 999 },
+  { "Check": "Downed", "Who": "开甲", "Is": false },
+  { "Check": "Downed", "Who": "开乙", "Is": false },
+  { "Check": "Divinity", "Who": "开甲", "Above": 0.9, "Below": 1.1 },
+  { "Do": "Attack", "Who": "甲兵", "Target": "开甲" },
+  { "Check": "Downed", "Who": "开甲" },
+  { "Do": "Attack", "Who": "乙兵", "Target": "开乙" },
+  { "Check": "Downed", "Who": "开乙", "Is": false },
+  { "Check": "Divinity", "Who": "开乙", "Above": 0.9, "Below": 1.1 },
+
+  { "Do": "Landmark", "Tile": [ 10, 20 ], "Id": "NW.LoneEye", "Skills": [ "Skill.200003", "Skill.200011", "Skill.200017" ] },
+  { "Do": "TreasureRoll", "Value": 0.0 },
+  { "Do": "Trial", "Team": [ "乙A", "乙B" ], "Landmark": "NW.LoneEye", "Passed": true, "Cleared": false },
+  { "Do": "EndTurn" },
+  { "Do": "Trial", "Team": [ "乙A", "乙B" ], "Landmark": "NW.LoneEye", "Passed": true, "Cleared": true },
+  { "Check": "LandmarkSkills", "Civ": 1, "Count": 3 },
+  { "Check": "LandmarkSkills", "Civ": 0, "Count": 0 },
+  { "Do": "Trial", "Team": [ "甲A" ], "Landmark": "NW.LoneEye", "Expect": "ClaimedByOther" },
+  { "Do": "EndTurn" },
+  { "Do": "Trial", "Team": [ "乙A" ], "Landmark": "NW.LoneEye", "Expect": "AlreadyCleared" },
+
+  { "Do": "SetFaith", "Who": "甲民1", "Civ": 1 },
+  { "Do": "SetFaith", "Who": "甲民2", "Civ": 1 },
+  { "Do": "SetFaith", "Who": "甲民3", "Civ": 1 },
+  { "Do": "EndTurn" },
+  { "Check": "Unrest", "City": "甲城", "Civ": 1 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "迁徙", "City": "甲城", "Expect": "OneCityOnly" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "Unrest", "City": "甲城", "Civ": 1 },
+  { "Check": "City", "City": "甲城", "Civ": 0 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "杀光", "City": "甲城", "Expect": "Ok" },
+  { "Check": "Unrest", "City": "甲城", "Is": false },
+  { "Check": "Conservation" }
+ ]
+}

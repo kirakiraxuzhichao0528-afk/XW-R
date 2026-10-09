@@ -218,6 +218,8 @@ public:
 
 	const FHexGrid& GetGrid() const { return GenResult.Map.GetGrid(); }
 	const FWorldGenResult& GetGenResult() const { return GenResult; }
+	/** 场景测试放神迹、给神迹配术式用（玩家介入 B-g） */
+	FWorldGenResult& GetGenResultMutable() { return GenResult; }
 
 	FEntityRegistry& GetEntities() { return Entities; }
 	const FEntityRegistry& GetEntities() const { return Entities; }

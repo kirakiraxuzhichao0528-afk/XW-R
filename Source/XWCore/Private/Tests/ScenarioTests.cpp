@@ -1406,9 +1406,21 @@ namespace XWScenario
 		else if (Do == TEXT("Landmark"))
 		{
 			// 在一格放神迹（远古收尾盘点 R3）：{"Do":"Landmark","Tile":[列,行],"Id":"NW.StillSea"}
+			// 可选 "Skills":["Skill.200003",…]：这个神迹建图分到的 S / A（通关时发，玩家介入 B-g）
 			const FLandmarkId Id = XWLandmarks::FindId(FName(*S.GetStringField(TEXT("Id"))));
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("没有这个神迹：") + S.GetStringField(TEXT("Id"))); return; }
-			Run.World.GetMapMutable().SetLandmark(TileAt(Run, S, TEXT("Tile")), Id);
+			const int32 LandmarkTile = TileAt(Run, S, TEXT("Tile"));
+			Run.World.GetMapMutable().SetLandmark(LandmarkTile, Id);
+			const TArray<TSharedPtr<FJsonValue>>* SkillList = nullptr;
+			if (S.TryGetArrayField(TEXT("Skills"), SkillList))
+			{
+				const FName DefId(*S.GetStringField(TEXT("Id")));
+				TArray<FLandmarkInstance>& Instances = Run.World.GetGenResultMutable().Landmarks;
+				FLandmarkInstance* Inst = Instances.FindByPredicate([DefId](const FLandmarkInstance& I) { return I.DefId == DefId; });
+				if (!Inst) { Inst = &Instances.AddDefaulted_GetRef(); Inst->DefId = DefId; Inst->Tiles.Add(LandmarkTile); }
+				Inst->RewardSkills.Reset();
+				for (const TSharedPtr<FJsonValue>& V : *SkillList) { Inst->RewardSkills.Add(FName(*V->AsString())); }
+			}
 		}
 		else if (Do == TEXT("EnqueueDistrict"))
 		{
@@ -1568,8 +1580,12 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Unaffiliate"))
 		{
-			// 让一个人变成无归属的人（R8）：{"Do":"Unaffiliate","Who":"甲"}
+			// 让一个人变成无归属的人（R8）：{"Do":"Unaffiliate","Who":"甲"}；可选 "FounderSite":[列,行] = 他是选定了城址的开国者（玩家介入 B-g）
 			Run.World.GetEntities().ReassignPerson(Run.Get(Who), FCivilizationHandle());
+			if (S.HasField(TEXT("FounderSite")))
+			{
+				if (FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who))) { P->FounderSite = TileAt(Run, S, TEXT("FounderSite")); }
+			}
 		}
 		else if (Do == TEXT("Evade"))
 		{
@@ -2588,6 +2604,15 @@ namespace XWScenario
 			const int32 Got = XWLandmarkTrials::GetProgress(Run.World, CivH, FName(*S.GetStringField(TEXT("Landmark"))));
 			const int32 Want = (int32)S.GetNumberField(TEXT("Stages"));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("闯关进度想要 %d 关，实际 %d"), Want, Got)); }
+		}
+		else if (Check == TEXT("LandmarkSkills"))
+		{
+			// 本文明的神迹术式数（玩家介入 B-c / B-g）：Civ、Count
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			const int32 Got = Civ ? Civ->LandmarkSkills.Num() : -1;
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("神迹术式想要 %d 条，实际 %d"), Want, Got)); }
 		}
 		else if (Check == TEXT("Blueprints"))
 		{
