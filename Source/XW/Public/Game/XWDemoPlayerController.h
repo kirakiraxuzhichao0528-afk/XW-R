@@ -13,6 +13,7 @@
 #include "UI/SXWMapLabelLayer.h"
 #include "UI/SXWPersonPanel.h"
 #include "UI/SXWCityPanel.h"
+#include "UI/SXWTopBar.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -327,6 +328,14 @@ private:
 	TSharedPtr<SWidget> BattleQueueRoot;
 	FString BattleQueueSignature;
 	TSharedPtr<SWidget> BattleNoteRoot;
+
+	// 顶栏（A-9a）
+	TSharedPtr<SWidget> TopBarRoot;
+	FXWTopBarData TopBarData;
+	double TopBarAt = -1.0;
+	void RefreshTopBar();
+	/** 打开星位图（Tree = Num 不指定）；星位图在 A-9b */
+	void OpenStarChart(int32 Tree);
 
 	// 放置区域、构筑神迹（A-8b）
 	bool bPlacing = false;

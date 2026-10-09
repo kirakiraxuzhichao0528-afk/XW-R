@@ -1,0 +1,56 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Progress/ProgressTypes.h"
+#include "Widgets/SCompoundWidget.h"
+#include "Widgets/DeclarativeSyntaxSupport.h"
+
+class FXWWorld;
+
+/** 顶栏要显示的东西（玩家介入 A-9a）：由 `XWTopBar::Build` 按世界现算 */
+struct FXWTopBarData
+{
+	bool bValid = false;
+	/** 回合 · 时代 */
+	FString TurnEra;
+	/** 国库与每回合：金币、信仰、神性；每回合科技、文化 */
+	FString Treasury;
+	/** 三棵树各自在研什么、还要几回合（没在研写「没在研究」） */
+	FString Research[(int32)EProgressTree::Num];
+	/** 资源：奇珍几种、战略资源各存多少（只显示数） */
+	FString Resources;
+};
+
+namespace XWTopBar
+{
+	XW_API void Build(const FXWWorld& World, FCivilizationHandle Civ, FXWTopBarData& Out);
+}
+
+DECLARE_DELEGATE_OneParam(FOnXWOpenStarChart, int32 /*Tree：Num = 不指定*/);
+
+/**
+ * 顶栏（玩家介入 A-9a）：屏幕顶上横一条。
+ *
+ * | 段 | 内容 |
+ * | --- | --- |
+ * | 左 | 回合 · 时代 |
+ * | 中 | 国库与每回合；三棵树在研什么（点了开星位图那棵树） |
+ * | 右 | 奇珍几种、战略资源存量；「星位图」按钮 |
+ */
+class XW_API SXWTopBar : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SXWTopBar) {}
+		SLATE_ARGUMENT(TFunction<const FXWTopBarData*()>, DataGetter)
+		SLATE_EVENT(FOnXWOpenStarChart, OnOpenStarChart)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+private:
+	TFunction<const FXWTopBarData*()> DataGetter;
+	FOnXWOpenStarChart OnOpenStarChart;
+};

@@ -152,6 +152,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(MapLabelRoot);
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
+	RemoveWidget(TopBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
 	if (bPauseMenuOpen)
@@ -429,12 +430,25 @@ void AXWDemoPlayerController::EnterGame()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(PlacePromptRoot.ToSharedRef(), ZOrderCapitalBanner);
 
-	// --- 视角切换条：左上角 ---------------------------------------------------
+	// --- 顶栏（A-9a）：顶上横一条，有犹格文明才出 --------------------------------
+	TopBarRoot =
+		SNew(SBox)
+		.HAlign(HAlign_Fill)
+		.VAlign(VAlign_Top)
+		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		[
+			SNew(SXWTopBar)
+			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
+			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
+
+	// --- 视角切换条：左上角（顶栏下面，A-9a 起往下挪） ----------------------------
 	ViewpointBarRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(24.0f, 24.0f, 0.0f, 0.0f))
+		.Padding(FMargin(24.0f, 56.0f, 0.0f, 0.0f))
 		[
 			SNew(SXWViewpointBar)
 			.WorldGetter([WeakThis]() -> const FXWWorld*
@@ -1879,6 +1893,27 @@ FString AXWDemoPlayerController::PlaceAtForDev(int32 Tile, bool bConfirm)
 	return bPlacing ? TEXT("还在放置模式（这一格不能放？看提示条）") : TEXT("排进去了，退出放置模式");
 }
 
+// ---------------------------------------------------------------------------
+// 顶栏（玩家介入 A-9a）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::RefreshTopBar()
+{
+	const double Now = FPlatformTime::Seconds();
+	if (TopBarAt >= 0.0 && Now - TopBarAt < 0.5) { return; }   // 每 0.5 秒按世界重算
+	TopBarAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { TopBarData = FXWTopBarData(); return; }
+	XWTopBar::Build(*World, Civ, TopBarData);
+}
+
+void AXWDemoPlayerController::OpenStarChart(int32 Tree)
+{
+	ShowToast(NSLOCTEXT("XWDemo", "StarChartLater", "星位图在下一步（A-9b）做"));
+}
+
 FString AXWDemoPlayerController::DescribeCityPanel()
 {
 	RefreshCityPanel(true);
@@ -1973,6 +2008,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickMapLabels();              // 飘字（A-6c）
 	RefreshPersonPanel(false);    // 人物面板（A-7a）
 	RefreshCityPanel(false);      // 城市面板（A-8a）
+	RefreshTopBar();              // 顶栏（A-9a）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
