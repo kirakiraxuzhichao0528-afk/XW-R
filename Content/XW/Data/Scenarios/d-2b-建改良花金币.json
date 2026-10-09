@@ -1,0 +1,38 @@
+{
+ "Name": "d-2b 建改良花金币（玩家介入 A-7b）：同 d-2 的甲城。国库 0 金币时过一回合，不派人出城建改良；给 100 金币再过一回合，派人出城建农场（扣 67，剩 33 加这回合进账，不够下一块）；走到下一块时钱不够，结束这件工作、回城进城",
+ "Civs": 2,
+ "FreshKnowledge": true,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 0 },
+
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Verb": "出城", "Has": false },
+  { "Check": "LogHas", "Verb": "建改良", "Has": false },
+
+  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 100 },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Verb": "出城", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Verb": "建改良", "Id": "Farm", "Source": "规则", "Ok": true },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "LogHas", "Verb": "进城", "Source": "规则", "Ok": true },
+  { "Check": "Conservation" }
+ ]
+}

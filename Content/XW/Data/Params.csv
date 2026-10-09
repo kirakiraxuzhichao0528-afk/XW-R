@@ -11,6 +11,7 @@ CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户�
 District,PopulationPerDistrict,3,每多少人口允许一个区域
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
 District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要多少生产力（所有改良一样）
+District,ImprovementGoldCost,67,建一次改良花多少金币（所有改良一样，全部文明都扣）：文明6 建造者购买 200 金币（civilopedia）÷ 能用 3 次，向上取整（用户 2026-10-09 定，玩家介入 A-7b）
 Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
 Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
 Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）

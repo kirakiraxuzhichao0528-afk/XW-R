@@ -54,6 +54,8 @@ enum class EImproveResult : uint8
 	OccupiedByDistrict, // ⚠️ 这块地上有区域
 	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
+	NotEnoughGold,      // 国库金币不够（玩家介入 A-7b：建一次花 `District.ImprovementGoldCost`）
+
 	Num
 };
 
@@ -82,11 +84,14 @@ namespace XWImprove
 	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它；AI 第 d2 步抽出来） */
 	XWCORE_API EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex, FName ImprovementId);
 
-	/** 能不能在这个人脚下开工 —— ⭐ 失败时说得出**具体**哪一条不满足 */
+	/** 建一次改良花多少金币（`District.ImprovementGoldCost`，玩家介入 A-7b） */
+	XWCORE_API float GetGoldCost(const FXWWorld& World);
+
+	/** 能不能在这个人脚下开工 —— ⭐ 失败时说得出**具体**哪一条不满足；最后查国库金币够不够（`CanBuildAt` 不查钱，AI 找目标格用它） */
 	XWCORE_API EImproveResult CanStart(FPersonHandle Person, FName ImprovementId,
 		const FXWWorld& World);
 
-	/** 建改良：瞬间建好（2026-10-04 用户定），建完这个人这回合的移动力用完 */
+	/** 建改良：瞬间建好（2026-10-04 用户定），建完这个人这回合的移动力用完，所在文明的国库扣 `GetGoldCost`（A-7b） */
 	XWCORE_API EImproveResult Start(FPersonHandle Person, FName ImprovementId,
 		FXWWorld& World);
 

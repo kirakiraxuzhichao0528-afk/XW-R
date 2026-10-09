@@ -1421,6 +1421,7 @@ namespace
 				if (J.Value.Home == CityHandle && J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
 			}
 			if (DispatchRoom(World, CityHandle, *City) <= 0 || Builders >= BuilderCap) { continue; }
+			if (Civ->GetTreasury(EYieldType::Gold) < XWImprove::GetGoldCost(World)) { continue; }   // 国库不够建一次就不派（A-7b）
 
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
@@ -1453,6 +1454,8 @@ namespace
 		}
 		if (P.TileIndex == Job.TargetTile)
 		{
+			// 走到了却没钱（A-7b，用户定甲）：结束这件工作，人回去照常安排，不占着人干等
+			if (XWImprove::CanStart(Handle, Job.Id, World) == EImproveResult::NotEnoughGold) { OutWhyEnd = TEXT("国库金币不够"); return false; }
 			if (const FXWCommand* Build = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Improve && C.Id == Job.Id; }))
 			{
 				const FImprovementDef* Def = XWImprovements::Find(Job.Id);

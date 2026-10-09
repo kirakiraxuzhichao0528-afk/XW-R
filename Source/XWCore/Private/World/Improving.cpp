@@ -30,6 +30,7 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::AlreadyImproved:    return TEXT("这块地已经改良过了");
 	case EImproveResult::OccupiedByDistrict: return TEXT("这块地上有区域");
 	case EImproveResult::TileReserved: return TEXT("这块地排给了在建的区域或神迹");
+	case EImproveResult::NotEnoughGold:      return TEXT("国库金币不够");
 	default:                                 return TEXT("未知原因");
 	}
 }
@@ -163,7 +164,23 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	{
 		return EImproveResult::UnknownImprovement;
 	}
-	return CanBuildAt(World, Person->Civilization, Person->TileIndex, ImprovementId);
+	const EImproveResult Here = CanBuildAt(World, Person->Civilization, Person->TileIndex, ImprovementId);
+	if (Here != EImproveResult::Ok)
+	{
+		return Here;
+	}
+	// 玩家介入 A-7b：建一次花金币，全部文明一样
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+	if (!Civ || Civ->GetTreasury(EYieldType::Gold) < GetGoldCost(World))
+	{
+		return EImproveResult::NotEnoughGold;
+	}
+	return EImproveResult::Ok;
+}
+
+float GetGoldCost(const FXWWorld& World)
+{
+	return FMath::Max(0.0f, World.DistrictParams.ImprovementGoldCost);
 }
 
 EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& World)
@@ -179,7 +196,14 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	World.GetMapMutable().SetImprovement(Person->TileIndex, XWImprovements::FindId(ImprovementId));
 	Person = World.GetEntities().FindPerson(PersonHandle);
-	if (Person) { Person->MovementLeft = 0.0f; }
+	if (Person)
+	{
+		Person->MovementLeft = 0.0f;
+		if (FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）
+		{
+			Civ->Treasury.Add(EYieldType::Gold, -GetGoldCost(World));
+		}
+	}
 
 	return EImproveResult::Ok;
 }

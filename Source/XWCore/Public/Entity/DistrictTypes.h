@@ -312,6 +312,9 @@ struct FDistrictParams
 
 	/** 生产队列修复一块已破坏的改良要多少生产力（ER-6-11d d4-c2，用户定一律 20，占位） */
 	float ImprovementRepairCost;
+
+	/** 建一次改良花多少金币（玩家介入 A-7b：文明6 建造者 200 金币 ÷ 3 次，向上取整 = 67；所有改良一样） */
+	float ImprovementGoldCost;
 };
 
 
