@@ -133,7 +133,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	if (World.PersonJobs.Contains(Handle)) { AddCheck(TEXT("取消托管"), MakeCommand(ECommandVerb::Delegate)); }
 	else
 	{
-		for (const EPersonJobKind Kind : { EPersonJobKind::Scout })
+		for (const EPersonJobKind Kind : { EPersonJobKind::Scout, EPersonJobKind::Explore, EPersonJobKind::Preach, EPersonJobKind::Trial, EPersonJobKind::Rescue })
 		{
 			AddCheck(FString::Printf(TEXT("托管：%s"), GetPersonJobKindName(Kind)), MakeCommand(ECommandVerb::Delegate, FName(GetPersonJobKindName(Kind))));
 		}

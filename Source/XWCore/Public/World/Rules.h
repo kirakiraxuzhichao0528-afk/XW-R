@@ -222,7 +222,8 @@ namespace XWRules
 	/**
 	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.PersonJobs`（玩家文明的普通人只有托管才有工作）；
 	 * 每回合规则那一步由 `RunDelegated` 做；做完一件或遇险（「遇敌回撤距离」内看得见站着的敌人）就放下工作、原地停下、变回待办，不回城、不打。
-	 * 现在接了：自动探索
+	 * 接了五种：自动探索（新，没地方可探才停）· 挖宝（探完一处）· 传教（判定一次）· 闯神迹（只他一个人，闯一次；同一个神迹只托管一个人）· 救人（救回一个）。
+	 * 目标在下令那一刻挑好（`CheckDelegate` 挑不到就写原因）
 	 */
 	XWCORE_API FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind);
 	XWCORE_API void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind);

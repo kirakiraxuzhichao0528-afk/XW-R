@@ -1067,9 +1067,32 @@ namespace
 		if (bThreat) { WhyEnd = TEXT("附近有敌人，停下等你决定"); }
 		else
 		{
+			const FPersonJob& J = *Job;
+			auto DoneEvent = [&World, Handle, &J](EWorldEventKind Kind) -> const FWorldEvent*
+			{
+				return World.RecentEvents.FindByPredicate([Handle, &J, Kind](const FWorldEvent& E)
+				{
+					return E.Kind == Kind && E.Person == Handle && E.Turn >= J.SinceTurn && (Kind != EWorldEventKind::TrialDone || E.Id == J.Id);
+				});
+			};
 			switch (Job->Kind)
 			{
 			case EPersonJobKind::Scout: bGoing = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
+			case EPersonJobKind::Explore:   // 挖宝：那一处结算了（站在那格上、藏宝点没了）就停
+				if (P.TileIndex == Job->TargetTile && !World.TreasureSites.ContainsByPredicate([&J](const FTreasureSite& S) { return S.Tile == J.TargetTile; })) { WhyEnd = TEXT("探完一处"); }
+				else { bGoing = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
+				break;
+			case EPersonJobKind::Preach:    // 传教：判定一次就停（AI 会接着传，托管不接着传）
+				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::PreachDone)) { WhyEnd = FString::Printf(TEXT("判定了一次：转了 %d 人"), E->Count); }
+				else { bGoing = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
+				break;
+			case EPersonJobKind::Trial:     // 闯神迹：闯一次就停（只他一个人）
+				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::TrialDone)) { WhyEnd = E->Count == 2 ? TEXT("闯了一次：通关了") : E->Count == 1 ? TEXT("闯了一次：过了一关") : TEXT("闯了一次：没过"); }
+				else { bGoing = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
+				break;
+			case EPersonJobKind::Rescue:    // 救人：那一格没有倒下的本国人了（救回或死了）就停
+				bGoing = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd);
+				break;
 			default: WhyEnd = TEXT("这种托管还没接"); break;
 			}
 		}
@@ -3875,31 +3898,104 @@ void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSe
 	}
 }
 
-FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+/** 托管下令那一刻：挑好目标填进 Job；挑不到返回 false 并写原因（检查、执行共用，玩家介入 A-7d） */
+static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FPersonJob& Job, FString& OutWhy)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsOnMap()) { return TEXT("不在地图上"); }
+	if (!P || !P->IsOnMap()) { OutWhy = TEXT("不在地图上"); return false; }
+	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P->Civilization);
+	if (!Civ || !Knowledge) { OutWhy = TEXT("没有文明"); return false; }
+	Job = FPersonJob();
+	Job.Kind = Kind;
+	Job.SinceTurn = World.GetCurrentTurn();   // 不记出发城：玩家托管的人不算进城的外派、精英名单
 	switch (Kind)
 	{
 	case EPersonJobKind::Scout:
-		return ScoutCandidates(World, *P, INDEX_NONE).Num() > 0 ? FString()
-			: FString::Printf(TEXT("%d 格以内没有没探索过的地方"), FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("自动探索最远"))));
+		if (ScoutCandidates(World, *P, INDEX_NONE).Num() > 0) { return true; }
+		OutWhy = FString::Printf(TEXT("%d 格以内没有没探索过的地方"), FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("自动探索最远"))));
+		return false;
 	case EPersonJobKind::Explore:
-	case EPersonJobKind::Preach:
-	case EPersonJobKind::Trial:
-	case EPersonJobKind::Rescue:
-		return TEXT("这种托管还没接（A-7d2）");
-	default:
-		return TEXT("不能托管这种工作");
+	{
+		const FExploreChoice C = FindExploreSite(World, P->Civilization, P->TileIndex, { P->TileIndex }, TakenTargets(World, Person), Person);
+		if (C.Tile == INDEX_NONE) { OutWhy = TEXT("附近没有能探的藏宝点（要库里有宝图、见过那一处）"); return false; }
+		Job.TargetTile = C.Tile;
+		return true;
 	}
+	case EPersonJobKind::Preach:
+	{
+		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { OutWhy = TEXT("还没解开秘传"); return false; }
+		if (!Civ->PrimaryGod.IsSet() || P->BelievedGod != Civ->PrimaryGod) { OutWhy = TEXT("他不信本文明的主神"); return false; }
+		if (!CanPreachFor(World, Person, *P, *Civ)) { OutWhy = TEXT("布道不够（要超过凡人的守信）"); return false; }
+		const FPreachChoice C = FindPreachTarget(World, P->Civilization, P->TileIndex, { P->TileIndex }, Person, FCityHandle());
+		if (!C.City.IsSet()) { OutWhy = TEXT("附近没有能传教的别国城"); return false; }
+		Job.TargetCity = C.City;
+		Job.TargetTile = C.Spot;
+		return true;
+	}
+	case EPersonJobKind::Trial:
+	{
+		bool bTaken = false, bWeak = false;
+		for (const FSeenLandmark& Inst : SeenLandmarks(World, P->Civilization, P->TileIndex, (int32)XWAIRules::GetThreshold(TEXT("闯神迹最远距离"))))   // 螺旋序：从近到远
+		{
+			const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
+			if (Tier <= 0 || XWLandmarkTrials::GetProgress(World, P->Civilization, Inst.Id) >= Tier + 1) { continue; }   // 没通关的才去
+			if (TrialTeam(World, P->Civilization, Inst.Id).Num() > 0) { bTaken = true; continue; }   // 同一个神迹只托管一个人去闯（用户 2026-10-09 定乙）
+			if (P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { bWeak = true; continue; }
+			for (int32 T : TrialSpots(World, P->Civilization, Inst, P->TileIndex, TSet<int32>(), FPersonHandle()))
+			{
+				if (XWDiplomacy::MayEnterTerritory(World, Person, T) && ReachableFrom(World, P->Civilization, { P->TileIndex }, T, Person))
+				{
+					Job.TargetTile = T;
+					Job.Id = Inst.Id;
+					return true;
+				}
+			}
+		}
+		OutWhy = bTaken ? TEXT("附近的神迹已经有人在闯") : bWeak ? TEXT("神性不够闯（要多于 档 × 10）") : TEXT("附近没有没通关、走得到的神迹");
+		return false;
+	}
+	case EPersonJobKind::Rescue:
+	{
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("救助最远距离"));
+		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const TSet<int32> Taken = TakenTargets(World, Person);
+		TArray<FPersonHandle> Downed;
+		for (FPersonHandle H : Civ->People)
+		{
+			const FPerson* D = World.GetEntities().FindPerson(H);
+			if (D && D->IsOnMap() && D->IsIncapacitated() && !Taken.Contains(D->TileIndex)) { Downed.Add(H); }
+		}
+		Algo::StableSortBy(Downed, [&World](FPersonHandle H) { return World.GetEntities().FindPerson(H)->DownedTurn; });   // 倒下得早的先
+		for (FPersonHandle H : Downed)
+		{
+			const int32 Tile = World.GetEntities().FindPerson(H)->TileIndex;
+			const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
+			if (Dist > Range || (Dist > 0 && !PathExists(World, *Knowledge, Walk, P->TileIndex, Tile, Person))) { continue; }
+			Job.TargetTile = Tile;
+			return true;
+		}
+		OutWhy = TEXT("附近没有倒下的本国人");
+		return false;
+	}
+	default:
+		OutWhy = TEXT("不能托管这种工作");
+		return false;
+	}
+}
+
+FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+{
+	FPersonJob Job;
+	FString Why;
+	return PickDelegateTarget(World, Person, Kind, Job, Why) ? FString() : Why;
 }
 
 void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
 {
 	FPersonJob Job;
-	Job.Kind = Kind;
-	Job.SinceTurn = World.GetCurrentTurn();   // 不记出发城：玩家托管的人不算进城的外派、精英名单
-	World.PersonJobs.Add(Person, Job);
+	FString Why;
+	if (PickDelegateTarget(World, Person, Kind, Job, Why)) { World.PersonJobs.Add(Person, Job); }
 }
 
 void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)

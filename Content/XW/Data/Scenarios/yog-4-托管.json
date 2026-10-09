@@ -1,0 +1,199 @@
+{
+ "Name": "yog-4 托管（玩家介入 A-7d）：打开规则兜底（托管的人在回合开头的规则那一步行动）。甲文明改信犹格（由玩家操控）。救人：甲伤倒在甲兵旁边，托管甲兵「救助」——规则替他走过去下救助，甲伤被送回城，工作停了，甲兵又成了「有人没命令」。自动探索：托管后规则当场替他下移动，托管中不算没命令；乙兵出现在他两格内，下一回合托管停下、他又成了「有人没命令」；最后下待命，托管已经不在（取消托管 = 没在托管）",
+ "Civs": 2,
+ "RuleAI": true,
+ "CivGods": {
+  "0": "Path.Yog"
+ },
+ "FreshKnowledge": true,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Id": "甲伤",
+   "Civ": 0,
+   "Tile": [
+    19,
+    10
+   ]
+  },
+  {
+   "Id": "乙兵",
+   "Civ": 1,
+   "Tile": [
+    36,
+    24
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Hurt",
+   "Who": "甲伤",
+   "Amount": 500
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Downed",
+   "Who": "甲伤"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "托管",
+   "Id": "救助"
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲兵",
+   "Verb": "托管",
+   "Source": "场景",
+   "Ok": true
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Verb": "救助",
+   "Source": "规则",
+   "Ok": true
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲伤",
+   "Is": false
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "托管",
+   "Id": "自动探索"
+  },
+  {
+   "Check": "CmdLog",
+   "Verb": "移动",
+   "Source": "规则"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "Place",
+   "Who": "甲兵",
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Do": "Place",
+   "Who": "乙兵",
+   "Tile": [
+    22,
+    10
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "托管",
+   "DryRun": true,
+   "Expect": "NotDelegated"
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}
