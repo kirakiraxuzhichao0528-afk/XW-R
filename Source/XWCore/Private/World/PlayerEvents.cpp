@@ -243,7 +243,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	{
 		if (XWCreeds::CanChoose(World, Civ, Def.Id) == ECreedResult::Ok) { Out.Add(Make(TEXT("Creed"), FString())); break; }
 	}
-	if (CivData->Policies.FreeSwaps > 0 && CivData->Policies.Slots.Num() > 0) { Out.Add(Make(TEXT("PolicySwap"), FString(), CivData->Policies.FreeSwaps)); }
+	if (CivData->Policies.bFreeSwapWindow && CivData->Policies.Slots.Num() > 0) { Out.Add(Make(TEXT("PolicySwap"), FString())); }   // 免费换卡窗口（B-e）
 
 	// 先不管的、已派人去救的：降成提醒（B-d）
 	for (FPlayerEvent& E : Out)

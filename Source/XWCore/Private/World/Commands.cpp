@@ -133,6 +133,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Dequeue:             return TEXT("撤下");
 	case ECommandVerb::Starve:              return TEXT("饿死");
 	case ECommandVerb::PutOff:              return TEXT("先不管");
+	case ECommandVerb::SetGovernment:       return TEXT("换政体");
 	case ECommandVerb::CityPass:            return TEXT("城空过");
 	default:                                return TEXT("?");
 	}
@@ -691,6 +692,15 @@ namespace
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			return FromPolicy(XWPolicy::CanSlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
 		}
+		case ECommandVerb::SetGovernment:   // 换政体（B-e）
+		{
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			const EPolicyChangeResult R = XWPolicy::CanAdoptGovernment(C.Id, Civ->Progress, World.GetTrees());
+			if (R != EPolicyChangeResult::Ok) { return FromPolicy(R); }
+			if (Civ->Policies.Government == C.Id) { return Fail(TEXT("SameGovernment"), TEXT("已经是这个政体")); }
+			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
+			return Civ->Treasury.Get(EYieldType::Gold) >= Cost ? Ok() : FromPolicy(EPolicyChangeResult::NotEnoughCurrency);
+		}
 		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::CanChoose(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 		{
@@ -881,6 +891,14 @@ namespace
 		{
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			return FromPolicy(XWPolicy::SlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
+		}
+		case ECommandVerb::SetGovernment:
+		{
+			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
+			const EPolicyChangeResult R = XWPolicy::AdoptGovernment(C.Id, Civ->Policies, Civ->Progress, World.GetTrees());
+			if (R == EPolicyChangeResult::Ok) { Civ->Treasury.Values[(int32)EYieldType::Gold] -= Cost; }
+			return FromPolicy(R);
 		}
 		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::Choose(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:

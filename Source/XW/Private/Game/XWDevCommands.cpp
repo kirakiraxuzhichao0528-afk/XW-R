@@ -268,7 +268,7 @@ namespace
 
 		const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(CivHandle, World);
 		XW_DEV_LOG(TEXT("%s｜%d 人｜国库 %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(Civ->Treasury));
-		XW_DEV_LOG(TEXT("  政体 %s｜免费换卡 %d"), Gov ? *Gov->DisplayName : TEXT("无"), Civ->Policies.FreeSwaps);
+		XW_DEV_LOG(TEXT("  政体 %s｜免费换卡窗口 %s"), Gov ? *Gov->DisplayName : TEXT("无"), Civ->Policies.bFreeSwapWindow ? TEXT("开着") : TEXT("关着"));
 		for (int32 Slot = 0; Slot < Civ->Policies.Slots.Num(); ++Slot)
 		{
 			const FPolicySlot& S = Civ->Policies.Slots[Slot];

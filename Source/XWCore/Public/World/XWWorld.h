@@ -1305,7 +1305,8 @@ public:
 	// ⭐ 同日（玩家介入 A-9b）：`FCivilizationProgress::ResearchQueue`（研究队列）—— 80 → 81。
 	// ⭐ 同日（玩家介入 B-c）：`FXWWorld::LandmarkClaims`（神迹被谁拿走）、`FCivilization::LandmarkSkills`（神迹术式）—— 81 → 82。
 	// ⭐ 同日（玩家介入 B-d）：`FCity::bStarving`（饿肚子等玩家选人）、`FCivilization::PutOffEvents`（先不管）—— 82 → 83。
-	static constexpr int32 SaveStateVersion = 83;
+	// ⭐ 同日（玩家介入 B-e）：`FCivilizationPolicies::FreeSwaps`（次数）换成 `bFreeSwapWindow`（窗口）—— 83 → 84。
+	static constexpr int32 SaveStateVersion = 84;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

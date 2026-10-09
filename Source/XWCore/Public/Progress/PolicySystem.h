@@ -39,12 +39,12 @@ namespace XWPolicy
 	XWCORE_API EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
-	/** ⚠️ 换政体本身不收费，收费的是卡 */
+	/** ⚠️ 这里不收费：AI 由系统自动换政体；玩家换政体走指令「换政体」，窗口外按换卡价收（B-e） */
 	XWCORE_API EPolicyChangeResult AdoptGovernment(FName GovernmentId,
 		FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
 		const FProgressTreeSet& Trees);
 
-	/** 这次换卡要花多少金币。⚠️ 填空位或有免费次数时返回 0 */
+	/** 这次换卡（或玩家换政体）要花多少金币。⚠️ 填空位或免费窗口开着时返回 0 */
 	XWCORE_API float GetSwapCost(const FCivilizationPolicies& Policies,
 		const FCivilizationProgress& Progress, const FPolicyParams& Params,
 		bool bSlotIsEmpty);
@@ -66,8 +66,8 @@ namespace XWPolicy
 	XWCORE_API int32 AutoFillSlots(FCivilizationPolicies& Policies,
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
-	/** 研完一个节点 → 攒一次免费改动（⚠️ 只有社会树给） */
-	XWCORE_API void GrantFreeSwapForCompletedNode(EProgressTree Tree,
+	/** 研完的节点解锁了政体或政令 → 打开免费换卡窗口（文明6 govt_3；B-e） */
+	XWCORE_API void GrantFreeSwapForCompletedNode(const struct FProgressNode& Node,
 		FCivilizationPolicies& Policies);
 
 	/** AI 该换哪个政体 —— ⏳ 占位：等级最高的，同级取槽最多的，再同取表序 */

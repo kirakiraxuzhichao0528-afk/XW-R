@@ -2823,6 +2823,9 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	const FProgressTreeSet& Trees = GetTrees();
 
+	// 上一回合开的免费换卡窗口到这里关上（玩家在它之后的那一回合里用；B-e）
+	Civ->Policies.bFreeSwapWindow = false;
+
 	// ⚠️ 按枚举顺序遍历三棵树，不按哈希 —— 保证可复现
 	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
 	{
@@ -2873,8 +2876,8 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			XWEvents::Note(*this, MoveTemp(Done));
 			Civ = Entities.FindCivilization(CivHandle);
 
-			// ⭐ 研完一项就攒一次免费换卡（文明6 的规则；⚠️ 只有市政与神学给）
-			XWPolicy::GrantFreeSwapForCompletedNode(Tree, Civ->Policies);
+			// 解锁了政体或政令就开免费换卡窗口（文明6 govt_3；B-e）
+			if (const FProgressNode* Node = Trees.FindNode(Completed)) { XWPolicy::GrantFreeSwapForCompletedNode(*Node, Civ->Policies); }
 			if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }   // 研完接着排的（A-9b）
 		}
 	}

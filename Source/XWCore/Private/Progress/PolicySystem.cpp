@@ -144,7 +144,7 @@ float GetSwapCost(const FCivilizationPolicies& Policies,
 	const FCivilizationProgress& Progress, const FPolicyParams& Params,
 	bool bSlotIsEmpty)
 {
-	if (bSlotIsEmpty || Policies.FreeSwaps > 0)
+	if (bSlotIsEmpty || Policies.bFreeSwapWindow)
 	{
 		return 0.0f;
 	}
@@ -207,18 +207,11 @@ EPolicyChangeResult SlotCard(FName CardId, int32 SlotIndex,
 
 	FPolicySlot& Slot = Policies.Slots[SlotIndex];
 
-	// ⚠️ 先结账再插卡 —— 免费次数是否消耗，取决于**插之前**这个位空不空
+	// ⚠️ 先结账再插卡 —— 收不收钱取决于**插之前**这个位空不空；窗口开着时换几张都免费（B-e）
 	if (!Slot.Card.IsNone())
 	{
-		if (Policies.FreeSwaps > 0)
-		{
-			--Policies.FreeSwaps;
-		}
-		else
-		{
-			Treasury.Values[(int32)EYieldType::Gold] -=
-				GetSwapCost(Policies, Progress, Params, false);
-		}
+		Treasury.Values[(int32)EYieldType::Gold] -=
+			GetSwapCost(Policies, Progress, Params, false);
 	}
 
 	Slot.Card = CardId;
@@ -270,12 +263,16 @@ int32 AutoFillSlots(FCivilizationPolicies& Policies,
 	return Filled;
 }
 
-void GrantFreeSwapForCompletedNode(EProgressTree Tree, FCivilizationPolicies& Policies)
+void GrantFreeSwapForCompletedNode(const FProgressNode& Node, FCivilizationPolicies& Policies)
 {
-	// ⚠️ 只有社会树给免费改动 —— 文明6 里研科技不开换卡窗口；非凡树不管政令
-	if (Tree == EProgressTree::Civic)
+	// 照文明6（civilopedia「获得政策」govt_3）：解锁新政体或新政令时开窗口，别的节点不开（B-e）
+	for (const FProgressUnlock& U : Node.Unlocks)
 	{
-		++Policies.FreeSwaps;
+		if (U.Type == EUnlockType::Government || U.Type == EUnlockType::PolicyCard)
+		{
+			Policies.bFreeSwapWindow = true;
+			return;
+		}
 	}
 }
 

@@ -366,10 +366,10 @@ namespace
 				if (PolicyLines.Num() > 0 && CivData)
 				{
 					FCivilizationPolicies NoFree = CivData->Policies;
-					NoFree.FreeSwaps = 0;
+					NoFree.bFreeSwapWindow = false;
 					const float Paid = XWPolicy::GetSwapCost(NoFree, CivData->Progress, World.PolicyParams, false);
-					Lines.Add(FString::Printf(TEXT("（免费换卡还剩 %d 次；用完后每换一张 %g 金币，现有金币 %g）"),
-						CivData->Policies.FreeSwaps, Paid, CivData->Treasury.Values[(int32)EYieldType::Gold]));
+					Lines.Add(FString::Printf(TEXT("（%s；不免费时每换一张 %g 金币，现有金币 %g）"),
+						CivData->Policies.bFreeSwapWindow ? TEXT("这一回合刚解锁了新政体或政令，换卡免费") : TEXT("这一回合换卡不免费"), Paid, CivData->Treasury.Values[(int32)EYieldType::Gold]));
 					Lines.Append(PolicyLines);
 				}
 			}

@@ -252,8 +252,11 @@ struct FCivilizationPolicies
 	/** 由政体展开的王令槽 + 城令槽。⚠️ 换政体时会重建，能留的卡留下 */
 	TArray<FPolicySlot> Slots;
 
-	/** 攒着的免费换卡次数（研完一个社会节点送一次） */
-	int32 FreeSwaps = 0;
+	/**
+	 * 免费换卡窗口（照文明6「获得政策」govt_3：解锁新政体或新政令时可免费重选政令或换政体，否则要花费；玩家介入 B-e，用户定甲）。
+	 * 研完一个解锁政体 / 政令的节点时打开，到这个文明下一次研究结算开头关上——也就是玩家接下来那一回合里换卡、换政体都免费
+	 */
+	bool bFreeSwapWindow = false;
 
 	/** ⭐⭐ 玩家施加的影响 */
 	FPolicyInfluence Influence;
@@ -283,7 +286,7 @@ struct FCivilizationPolicies
 			Ar << Slot.Card;
 		}
 
-		Ar << P.FreeSwaps;
+		Ar << P.bFreeSwapWindow;   // 玩家介入 B-e（原来的免费次数）—— 83 → 84
 		Ar << P.Influence;
 		return Ar;
 	}
