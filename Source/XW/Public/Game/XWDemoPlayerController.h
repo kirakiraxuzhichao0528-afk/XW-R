@@ -11,6 +11,7 @@
 #include "World/PlayerEvents.h"
 #include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
+#include "UI/SXWPersonPanel.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -165,6 +166,11 @@ public:
 	/** 选中的人空过（空格，A-6b） */
 	struct FCommandResult PassSelected();
 
+	/** 人物面板现在显示的内容（开发命令 `XW.Unit.Panel`，A-7a）；先按世界重算一遍 */
+	FString DescribePersonPanel();
+	/** 当作点了人物面板上的第几个按钮（从 0 数；开发命令用） */
+	void PressPersonPanelAction(int32 Index) { OnPersonPanelAction(Index); }
+
 	/** 选中一座城（A-6c：市中心金色描边、领土细轮廓、横幅描金边；城市面板在 A-8）；空句柄 = 取消 */
 	void SelectCity(FCityHandle City);
 
@@ -311,6 +317,14 @@ private:
 	TSharedPtr<SWidget> BattleQueueRoot;
 	FString BattleQueueSignature;
 	TSharedPtr<SWidget> BattleNoteRoot;
+
+	// 人物面板（A-7a）
+	TSharedPtr<SWidget> PersonPanelRoot;
+	FXWPersonPanelData PersonPanelData;
+	double PersonPanelAt = -1.0;
+	/** 按世界重算面板；bForce = 不管上次什么时候算的（选人、下令之后） */
+	void RefreshPersonPanel(bool bForce);
+	void OnPersonPanelAction(int32 Index);
 	TSharedPtr<SWidget> BattleNote;
 	TArray<FString> BattlePreviewLines;
 	void RefreshBattleHighlights(const class FXWWorld& World, const struct FPerson& Me);

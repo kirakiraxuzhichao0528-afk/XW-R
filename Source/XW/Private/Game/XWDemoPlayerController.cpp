@@ -142,6 +142,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(ChildPickerRoot);
 	RemoveWidget(BattleQueueRoot);
 	RemoveWidget(BattleNoteRoot);
+	RemoveWidget(PersonPanelRoot);
 	RemoveWidget(MapLabelRoot);
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
@@ -360,6 +361,23 @@ void AXWDemoPlayerController::EnterGame()
 		];
 	BattleNote->SetVisibility(EVisibility::Collapsed);
 	GEngine->GameViewport->AddViewportWidgetContent(BattleNoteRoot.ToSharedRef(), ZOrderCapitalBanner + 1);
+
+	// 人物面板（A-7a）：左下角，选中人时出现
+	PersonPanelRoot = SNew(SBox)
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Bottom)
+		.Padding(FMargin(24.0f, 0.0f, 0.0f, 24.0f))
+		.Visibility_Lambda([WeakThis]()
+		{
+			const bool bShow = WeakThis.IsValid() && WeakThis->SelectedPerson.IsSet() && WeakThis->PersonPanelData.bValid && !WeakThis->bCapitalPicking;
+			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+		})
+		[
+			SNew(SXWPersonPanel)
+			.DataGetter([WeakThis]() -> const FXWPersonPanelData* { return WeakThis.IsValid() ? &WeakThis->PersonPanelData : nullptr; })
+			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(PersonPanelRoot.ToSharedRef(), ZOrderHud);
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -1130,6 +1148,47 @@ void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 	SelectedPerson = Person;
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();
+	RefreshPersonPanel(true);
+}
+
+// ---------------------------------------------------------------------------
+// 人物面板（玩家介入 A-7a）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && PersonPanelAt >= 0.0 && Now - PersonPanelAt < 0.25) { return; }   // 每 0.25 秒按世界重算一次
+	PersonPanelAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !SelectedPerson.IsSet()) { PersonPanelData = FXWPersonPanelData(); return; }
+	XWPersonPanel::Build(*World, SelectedPerson, PersonPanelData);
+}
+
+void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
+{
+	RefreshPersonPanel(true);
+	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
+	const FXWPanelAction Action = PersonPanelData.Actions[Index];
+	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
+	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	if (!P) { return; }
+	const FCommandResult Result = Mode->IssuePlayerCommand(Action.Command, P->Civilization);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：成了"), *Action.Label) : Result.Text), !Result.bOk);
+	Mode->RefreshViewForDev();
+	PathPreviewTile = INDEX_NONE;
+	RefreshSelectionHighlights();   // 进城了就顺手取消选中
+	RefreshPersonPanel(true);
+}
+
+FString AXWDemoPlayerController::DescribePersonPanel()
+{
+	RefreshPersonPanel(true);
+	return XWPersonPanel::Describe(PersonPanelData);
 }
 
 void AXWDemoPlayerController::RefreshSelectionHighlights()
@@ -1579,6 +1638,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickChildPick();      // 亚当孕育第一人（A-4d）：布告关掉后亚当说话，再弹选人卡
 	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
 	TickMapLabels();              // 飘字（A-6c）
+	RefreshPersonPanel(false);    // 人物面板（A-7a）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
