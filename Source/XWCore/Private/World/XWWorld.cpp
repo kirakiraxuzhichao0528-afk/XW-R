@@ -1894,6 +1894,12 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		{
 			for (float& Value : Total.Values) { Value *= Effect.YieldMultiplier; }
 		}
+
+		// 犹格文明的城信仰动荡拖着：全部产出受罚（玩家介入 B-b）
+		if (LoyaltyCity->UnrestGod.IsSet() && IsPlayerControlled(LoyaltyCity->Civilization))
+		{
+			for (float& Value : Total.Values) { Value *= FaithParams.YogUnrestYieldMultiplier; }
+		}
 	}
 
 	return Total;

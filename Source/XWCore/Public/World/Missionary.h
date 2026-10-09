@@ -43,8 +43,12 @@ struct FFaithParams
 	float PassiveChancePerWeight;
 	float PassiveChanceCap;
 
-	/** 信仰动荡几回合没下令就按迁徙（e-d） */
+	/** 信仰动荡几回合没下令就按迁徙（e-d）；犹格文明的城不设到期（玩家介入 B-b） */
 	int32 UnrestTurns;
+
+	/** 犹格文明的城动荡期间：全部产出乘这个数、忠诚度每回合再扣这么多（受下限；B-b，占位） */
+	float YogUnrestYieldMultiplier;
+	float YogUnrestLoyaltyPerTurn;
 };
 
 /** 对信仰动荡下令的结果（e-d） */
@@ -124,7 +128,7 @@ namespace XWMissionary
 
 	/**
 	 * 信仰动荡（e-d，每回合结算、接在被动传播之后）：主流变成别的神、且那位神有文明 → 进入动荡（记神与回合）；
-	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `UnrestTurns` 没下令 → 按迁徙。
+	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `UnrestTurns` 没下令 → 按迁徙（犹格文明的城不到期，拖着受罚，B-b）。
 	 */
 	XWCORE_API void TickUnrest(FXWWorld& World);
 

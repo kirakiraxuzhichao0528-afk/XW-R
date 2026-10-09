@@ -433,6 +433,8 @@ namespace
 		V.Field(TEXT("PassiveChancePerWeight"), P.PassiveChancePerWeight);
 		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
 		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);
+		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
+		V.Field(TEXT("YogUnrestLoyaltyPerTurn"), P.YogUnrestLoyaltyPerTurn);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)

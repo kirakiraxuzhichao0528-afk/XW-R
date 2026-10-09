@@ -195,7 +195,9 @@ Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
 Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
 Faith,PassiveChancePerWeight,1,被动传播几率 = 权重和 × 这个百分数（占位；2026-09-30 用户定从 5 降到 1）
 Faith,PassiveChanceCap,50,被动传播几率封顶（百分数）
-Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）
+Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）；犹格文明的城不到期
+Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
+Faith,YogUnrestLoyaltyPerTurn,5,犹格文明的城信仰动荡期间忠诚度每回合再扣多少（受忠诚度下限；B-b，占位）
 Promotion,Building,Shrine,在哪栋楼所在的城晋升（ER-6-11g a：祭坛）；人要是这座城的市民，或站在这栋楼所在区域的格上
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话

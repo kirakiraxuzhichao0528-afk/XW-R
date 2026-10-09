@@ -464,6 +464,7 @@ int32 TickLoyalty(FXWWorld& World)
 		City->Loyalty = FMath::Clamp(City->Loyalty + Delta, 0.0f, Params.MaxLoyalty);
 		if (World.IsPlayerControlled(City->Civilization))   // 犹格唯一的城：主角坐镇，最低停在下限（B-a）
 		{
+			if (City->UnrestGod.IsSet()) { City->Loyalty -= World.FaithParams.YogUnrestLoyaltyPerTurn; }   // 信仰动荡拖着受罚（B-b）
 			City->Loyalty = FMath::Max(City->Loyalty, FMath::Min(Params.YogFloor, Params.MaxLoyalty));
 			continue;
 		}

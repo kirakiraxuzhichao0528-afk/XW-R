@@ -655,7 +655,12 @@ namespace
 		case ECommandVerb::Migrate:
 		{
 			const FCity* City = World.GetCities().Find(C.City);
-			return (City && City->UnrestGod.IsSet()) ? Ok() : FromUnrest(EUnrestOrderResult::NotInUnrest);
+			if (!City || !City->UnrestGod.IsSet()) { return FromUnrest(EUnrestOrderResult::NotInUnrest); }
+			if (C.Verb == ECommandVerb::Migrate && World.IsPlayerControlled(City->Civilization))   // 迁徙等于交出唯一的城（B-b）
+			{
+				return Fail(TEXT("OneCityOnly"), TEXT("犹格文明只有这一座城，迁徙等于交出它：只能杀光或先拖着"));
+			}
+			return Ok();
 		}
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::CanEstablish(C.City, C.TargetCity, World));
 

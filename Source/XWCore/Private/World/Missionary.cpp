@@ -411,7 +411,7 @@ void TickUnrest(FXWWorld& World)
 			City->UnrestTurn = Turn;
 			continue;
 		}
-		if (Turn - City->UnrestTurn >= FMath::Max(1, World.FaithParams.UnrestTurns))
+		if (Turn - City->UnrestTurn >= FMath::Max(1, World.FaithParams.UnrestTurns) && !World.IsPlayerControlled(City->Civilization))   // 犹格的城不到期（B-b）
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」信仰动荡到期没下令，按迁徙"), *City->Name);
 			Migrate(World, H);

@@ -327,7 +327,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
-	// 城防（A-8e）：状态几行；出手（瞄准）、空过；信仰动荡杀光 / 迁徙（先确认）
+	// 城防（A-8e）：状态几行；出手（瞄准）、空过；信仰动荡杀光（先确认；犹格不能迁徙，B-b）
 	{
 		const FPersonHandle Defender = XWCityDefense::GetDefender(World, Handle);
 		const FPersonHandle Shooter = XWCityDefense::GetShooter(World, Handle);
@@ -386,23 +386,20 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		if (City->UnrestTurn != INDEX_NONE)
 		{
 			const FGod* God = World.GetGods().Find(City->UnrestGod);
-			const int32 Left = FMath::Max(0, World.FaithParams.UnrestTurns - (World.GetCurrentTurn() - City->UnrestTurn));
-			Out.Defense.Add(FString::Printf(TEXT("信仰动荡：城里改信了「%s」· 第 %d 回合，再过 %d 回合不下令就按迁徙"), God ? *God->Name : TEXT("?"), World.GetCurrentTurn() - City->UnrestTurn + 1, Left));
-			for (const ECommandVerb Verb : { ECommandVerb::Purge, ECommandVerb::Migrate })
-			{
-				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-				E.Page = 3;
-				E.Group = TEXT("信仰动荡");
-				E.Label = Verb == ECommandVerb::Purge ? TEXT("杀光（杀掉信新神的人，城不易主）") : TEXT("迁徙（没转的非凡者迁走，城易主）");
-				E.bHasCommand = true;
-				E.Command.Verb = Verb;
-				E.Command.Issuer = Obs.Issuer;
-				E.Command.City = Handle;
-				E.Confirm = Verb == ECommandVerb::Purge ? TEXT("杀光信新神的人。死掉的人回不来，确定？") : TEXT("没转过来的非凡者迁走，这座城交给新神那边。确定？");
-				const FCommandResult Check = XWCommand::Check(World, E.Command);
-				E.bEnabled = Check.bOk;
-				E.Reason = Check.bOk ? FString() : Check.Text;
-			}
+			Out.Defense.Add(FString::Printf(TEXT("信仰动荡：城里改信了「%s」· 第 %d 回合；拖着不到期，但全部产出 × %.1f、忠诚度每回合 −%.0f"),
+				God ? *God->Name : TEXT("?"), World.GetCurrentTurn() - City->UnrestTurn + 1, World.FaithParams.YogUnrestYieldMultiplier, World.FaithParams.YogUnrestLoyaltyPerTurn));
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();   // 犹格没有迁徙（迁徙等于交出唯一的城，B-b）
+			E.Page = 3;
+			E.Group = TEXT("信仰动荡");
+			E.Label = TEXT("杀光（杀掉信新神的人，城不易主）");
+			E.bHasCommand = true;
+			E.Command.Verb = ECommandVerb::Purge;
+			E.Command.Issuer = Obs.Issuer;
+			E.Command.City = Handle;
+			E.Confirm = TEXT("杀光信新神的人。死掉的人回不来，确定？");
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
 		}
 	}
 
