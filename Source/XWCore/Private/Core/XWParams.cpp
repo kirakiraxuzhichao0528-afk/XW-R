@@ -65,6 +65,9 @@ namespace
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
 		V.Field(TEXT("ImprovementRepairCost"), P.ImprovementRepairCost);
 		V.Field(TEXT("ImprovementGoldCost"), P.ImprovementGoldCost);
+		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
+		V.Field(TEXT("PurchaseFaithPerProduction"), P.PurchaseFaithPerProduction);
+		V.Field(TEXT("PurchaseDivinityPerProduction"), P.PurchaseDivinityPerProduction);
 	}
 
 	void Visit(FSpecialistParams& P, FXWParamVisitor& V)

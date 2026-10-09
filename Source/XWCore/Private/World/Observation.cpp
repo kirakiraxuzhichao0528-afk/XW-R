@@ -753,6 +753,26 @@ namespace
 					const FDistrict* D = World.GetDistricts().Find(Q.TargetDistrict);
 					if (D) { Items.Add({ Q.BuildingId, D->TileIndex, XWProduction::MakeBuildingItem(Q.BuildingId, Q.TargetDistrict) }); }
 				}
+				else if (Q.Type == EProductionItemType::Wonder)   // 排着的构筑神迹也能买（A-8c）：按剩余生产力算价
+				{
+					Items.Add({ Q.BuildingId, Q.TargetTile, Q });
+				}
+			}
+			// 玩家的城（A-8c，用户定甲）：一次只排一项挡住了「这回合能排的建筑」，买东西不该被它挡——本城每个区域上的建筑都试一遍
+			if (World.IsPlayerControlled(City.Civilization))
+			{
+				TArray<FDistrictHandle> Districts;
+				World.GetDistricts().GetDistrictsOf(Out.City, Districts);
+				for (FDistrictHandle DH : Districts)
+				{
+					const FDistrict* D = World.GetDistricts().Find(DH);
+					if (!D) { continue; }
+					for (const FBuildingDef& Def : XWBuilding::GetAll())
+					{
+						if (Def.RequiredDistrict != D->Type || Buildable.Contains(TPair<FName, int32>(Def.Id, D->TileIndex))) { continue; }
+						Buildable.Add({ Def.Id, D->TileIndex });
+					}
+				}
 			}
 			for (const TPair<FName, int32>& B : Buildable)
 			{
@@ -769,7 +789,7 @@ namespace
 					C.Id = Ref.Id;
 					C.Tile = Ref.Tile;
 					C.Slot = Currency;
-					if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, XWProduction::GetPurchasePrice(Ref.Item, (EPurchaseCurrency)Currency)); }
+					if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, XWProduction::GetPurchasePrice(Ref.Item, (EPurchaseCurrency)Currency, World.DistrictParams)); }
 				}
 			}
 			if (T.bFailed) { CloseMostCommon(ECommandVerb::Purchase, T, TEXT(""), TEXT("")); }

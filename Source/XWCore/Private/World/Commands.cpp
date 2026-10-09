@@ -372,10 +372,34 @@ namespace
 			World.DistrictParams, World.GetEntities(), World.GetTrees()));
 	}
 
+	/** 城队列里排着的这座构筑神迹（A-8c）；Tile 不写 = 任意格 */
+	int32 FindQueuedWonder(const FCity& City, FName Id, int32 Tile)
+	{
+		return City.ProductionQueue.IndexOfByPredicate([Id, Tile](const FProductionItem& Q)
+		{
+			return Q.Type == EProductionItemType::Wonder && Q.BuildingId == Id && (Tile == INDEX_NONE || Q.TargetTile == Tile);
+		});
+	}
+
 	FCommandResult CheckPurchase(const FXWWorld& World, const FXWCommand& C)
 	{
 		if (C.Slot < 0 || C.Slot > (int32)EPurchaseCurrency::Divinity) { return Fail(TEXT("BadCurrency"), TEXT("Slot 写货币：0 金币 / 1 信仰 / 2 神性")); }
 		const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+		if (XWWonder::Find(C.Id))   // 构筑神迹（A-8c，全部文明）：只能买排进队列、选好格子的那座
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			const int32 At = City ? FindQueuedWonder(*City, C.Id, C.Tile) : INDEX_NONE;
+			if (At == INDEX_NONE) { return Fail(TEXT("NotQueued"), TEXT("构筑神迹要先排进队列、选好格子才能买")); }
+			const FProductionItem& Item = City->ProductionQueue[At];
+			if (!XWProduction::IsPurchasableWith(Item, Currency)) { return FromProduction(EProductionResult::WrongCurrency); }
+			const EWonderResult Place = XWWonder::CanPlace(World, C.City, Item.BuildingId, Item.TargetTile);
+			if (Place != EWonderResult::Ok) { return Fail(TEXT("CannotPlace"), XWWonder::GetResultName(Place)); }
+			const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+			const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+			const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
+			if (!Civ || Civ->GetTreasury(Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), FString::Printf(TEXT("%s不够（要 %.0f，现有 %.0f）"), GetYieldName(Yield), Price, Civ ? Civ->GetTreasury(Yield) : 0.0f)); }
+			return Ok();
+		}
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
 	}
@@ -761,6 +785,21 @@ namespace
 		}
 		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::EnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:
+			if (XWWonder::Find(C.Id))   // 买构筑神迹（A-8c）：扣钱、从队列拿掉、交给神迹建成的那条路（全世界唯一、别城在建的照规则退）
+			{
+				FCity* City = World.GetCities().Find(C.City);
+				const int32 At = City ? FindQueuedWonder(*City, C.Id, C.Tile) : INDEX_NONE;
+				if (At == INDEX_NONE) { return Fail(TEXT("NotQueued"), TEXT("构筑神迹要先排进队列、选好格子才能买")); }
+				FProductionItem Item = City->ProductionQueue[At];
+				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
+				City->ProductionQueue.RemoveAt(At);
+				Item.AccumulatedProduction = Item.ProductionCost;
+				if (!XWWonder::OnProductionFinished(World, C.City, Item)) { return Fail(TEXT("CannotPlace"), TEXT("建不起来")); }   // 检查过能放，正常到不了这里
+				if (FCivilization* Civ = World.GetEntities().FindCivilization(World.GetCities().Find(C.City)->Civilization)) { Civ->Treasury.Add(Yield, -Price); }
+				return Ok();
+			}
 			return FromProduction(XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,
 				World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
 		case ECommandVerb::StartProject:

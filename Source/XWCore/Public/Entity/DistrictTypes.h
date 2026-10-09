@@ -315,6 +315,11 @@ struct FDistrictParams
 
 	/** 建一次改良花多少金币（玩家介入 A-7b：文明6 建造者 200 金币 ÷ 3 次，向上取整 = 67；所有改良一样） */
 	float ImprovementGoldCost;
+
+	/** 买东西的价 = 剩余生产力 × 这几个数（玩家介入 A-8c 从代码挪进表；金币 4、信仰 2 照 civilopedia，神性 1 占位） */
+	float PurchaseGoldPerProduction;
+	float PurchaseFaithPerProduction;
+	float PurchaseDivinityPerProduction;
 };
 
 

@@ -30,6 +30,8 @@ struct FXWCityPanelEntry
 	FName PlaceWonder;
 	/** 能放的格（观察层算好的） */
 	TArray<int32> PlaceTiles;
+	/** 「购买」页的项（A-8c）：Group 是货币名 */
+	bool bBuy = false;
 };
 
 /** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */
@@ -52,6 +54,8 @@ struct FXWCityPanelData
 	TArray<FXWCityPanelEntry> Entries;
 	/** 一项都排不了的那几类写原因（取观察层「做不了的事」） */
 	TArray<FString> Notes;
+	/** 国库：金币、信仰（购买页头上，A-8c） */
+	FString Treasury;
 
 	/** 按钮这一排变没变（变了才重建） */
 	FString EntrySignature() const;
@@ -74,7 +78,8 @@ DECLARE_DELEGATE_OneParam(FOnXWCityPanelEntry, int32 /*EntryIndex*/);
  * | 区 | 内容 |
  * | --- | --- |
  * | 头部 | 城名、人口、首都 |
- * | 页签 | 产出（这一步只有它）· 购买（A-8c）· 人（A-8d）· 城防（A-8e） |
+ * | 页签 | 产出 · 购买（A-8c）· 人（A-8d）· 城防（A-8e） |
+ * | 购买 | 国库；金币 / 信仰两组，买得起的亮、买不起的灰着写差多少 |
  * | 产出 | 七种产出、食物与长人、住房；在建一项与进度、撤下；可建列表按类分组 |
  */
 class XW_API SXWCityPanel : public SCompoundWidget
@@ -94,6 +99,8 @@ private:
 	FOnXWCityPanelEntry OnEntry;
 	TSharedPtr<SVerticalBox> EntryBox;
 	FString BuiltSignature;
+	/** 0 = 产出，1 = 购买（A-8c） */
+	int32 Tab = 0;
 
 	void RebuildEntries();
 };

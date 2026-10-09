@@ -437,6 +437,8 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 	switch (Currency)
 	{
 	case EPurchaseCurrency::Gold:
+		// 构筑神迹金币、信仰都能买（玩家介入 A-8c，2026-10-07 用户定，全部文明）；只能买排进队列、选好格子的那座（指令层查）
+		if (Item.Type == EProductionItemType::Wonder) { return true; }
 		// 金币 → 建筑、单位
 		// ⚠️ 2026-09-22：原先还排除「神迹轨的东西」—— 轨道已删。
 		// ⭐ 2026-09-26：城墙不能用金币买（`bNoGoldPurchase`，文明6 原规则）
@@ -448,6 +450,7 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 		return Item.Type == EProductionItemType::Unit;
 
 	case EPurchaseCurrency::Faith:
+		if (Item.Type == EProductionItemType::Wonder) { return true; }   // 构筑神迹（A-8c）
 		// 信仰 → 宗教建筑、神迹工程
 		if (Item.Type == EProductionItemType::Building)
 		{
@@ -501,16 +504,16 @@ float GetShelvedProgress(const FCity& City, const FProductionItem& Item)
 	return S ? S->AccumulatedProduction : 0.0f;
 }
 
-float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency)
+float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency, const FDistrictParams& Params)
 {
-	// ⚠️⚠️ 占位公式。文明6 的购买价是按产能折算的固定倍率。
+	// 文明6 的购买价 = 生产力 × 固定倍率（civilopedia：建造者 50 → 200 金币，大教堂 190 → 380 信仰）；倍率在参数表（A-8c）
 	const float Remaining = Item.GetRemaining();
 
 	switch (Currency)
 	{
-	case EPurchaseCurrency::Gold:     return Remaining * 4.0f;
-	case EPurchaseCurrency::Faith:    return Remaining * 3.0f;
-	case EPurchaseCurrency::Divinity: return Remaining * 1.0f;
+	case EPurchaseCurrency::Gold:     return Remaining * Params.PurchaseGoldPerProduction;
+	case EPurchaseCurrency::Faith:    return Remaining * Params.PurchaseFaithPerProduction;
+	case EPurchaseCurrency::Divinity: return Remaining * Params.PurchaseDivinityPerProduction;
 	default:                          return 0.0f;
 	}
 }
@@ -553,7 +556,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 		(Currency == EPurchaseCurrency::Gold)  ? EYieldType::Gold  :
 		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
 
-	const float Price = GetPurchasePrice(Item, Currency);
+	const float Price = GetPurchasePrice(Item, Currency, Params);
 	if (Civ->Treasury.Get(Yield) < Price)
 	{
 		return EProductionResult::NotEnoughCurrency;
@@ -576,7 +579,7 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	const EYieldType Yield =
 		(Currency == EPurchaseCurrency::Gold)  ? EYieldType::Gold  :
 		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
-	const float Price = GetPurchasePrice(Item, Currency);
+	const float Price = GetPurchasePrice(Item, Currency, Params);
 
 	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）
 	if (!Realize(CityHandle, Item, Cities, Districts, Map, Grid, Params))

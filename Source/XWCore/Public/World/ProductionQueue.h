@@ -209,9 +209,9 @@ namespace XWProduction
 	XWCORE_API bool IsPurchasableWith(const FProductionItem& Item,
 		EPurchaseCurrency Currency);
 
-	/** 买多少钱。⚠️ 占位公式：按剩余生产力折算 */
+	/** 买多少钱：剩余生产力 × `District.Purchase*PerProduction`（金币 4、信仰 2 照 civilopedia，玩家介入 A-8c） */
 	XWCORE_API float GetPurchasePrice(const FProductionItem& Item,
-		EPurchaseCurrency Currency);
+		EPurchaseCurrency Currency, const FDistrictParams& Params);
 
 	/**
 	 * 直接买下一项 —— **立刻完成**，不是加速（文明6 的规则）。

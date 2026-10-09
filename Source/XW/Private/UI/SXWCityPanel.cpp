@@ -6,6 +6,8 @@
 #include "UI/XWWidgets.h"
 
 #include "Entity/BuildingTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/CivilizationTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
@@ -153,6 +155,58 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Command.Id = Parts.Wonder;
 		E.Hint = FString::Printf(TEXT("能放 %d 格"), Parts.Tiles.Num());
 	}
+	// 购买页（A-8c）：本城每个区域上的建筑 + 队列里排着的构筑神迹，× 购买域里的货币；买得起的亮，买不起的灰着写差多少（用户定甲），
+	// 别的原因（已建、缺前置）不列。价格同指令层：建筑按整项，排着的构筑神迹按剩余
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		Out.Treasury = Civ ? FString::Printf(TEXT("国库：金币 %.0f · 信仰 %.0f"), Civ->GetTreasury(EYieldType::Gold), Civ->GetTreasury(EYieldType::Faith)) : FString();
+		struct FBuyRef { FName Id; int32 Tile; FProductionItem Item; FString Name; };
+		TArray<FBuyRef> Refs;
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(Handle, Districts);
+		for (FDistrictHandle DH : Districts)
+		{
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			if (!D) { continue; }
+			for (const FBuildingDef& Def : XWBuilding::GetAll())
+			{
+				if (Def.RequiredDistrict == D->Type) { Refs.Add({ Def.Id, D->TileIndex, XWProduction::MakeBuildingItem(Def.Id, DH), Def.DisplayName }); }
+			}
+		}
+		for (const FProductionItem& Q : City->ProductionQueue)
+		{
+			if (Q.Type != EProductionItemType::Wonder) { continue; }
+			const FWonderDef* Def = XWWonder::Find(Q.BuildingId);
+			Refs.Add({ Q.BuildingId, Q.TargetTile, Q, Def ? Def->DisplayName : Q.BuildingId.ToString() });
+		}
+		for (const EPurchaseCurrency Currency : { EPurchaseCurrency::Gold, EPurchaseCurrency::Faith })
+		{
+			for (const FBuyRef& R : Refs)
+			{
+				if (!XWProduction::IsPurchasableWith(R.Item, Currency)) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::Purchase;
+				C.Issuer = Obs.Issuer;
+				C.City = Handle;
+				C.Id = R.Id;
+				C.Tile = R.Tile;
+				C.Slot = (int32)Currency;
+				const FCommandResult Check = XWCommand::Check(World, C);
+				if (!Check.bOk && Check.Code != TEXT("NotEnoughCurrency")) { continue; }
+				const float Price = XWProduction::GetPurchasePrice(R.Item, Currency, World.DistrictParams);
+				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : EYieldType::Faith;
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.bBuy = true;
+				E.Group = GetYieldName(Yield);
+				E.Label = FString::Printf(TEXT("%s · %s %.0f"), *R.Name, GetYieldName(Yield), Price);
+				E.bEnabled = Check.bOk;
+				E.Reason = Check.bOk ? FString() : FString::Printf(TEXT("还差 %.0f %s"), Price - (Civ ? Civ->GetTreasury(Yield) : 0.0f), GetYieldName(Yield));
+				E.bHasCommand = true;
+				E.Command = C;
+			}
+		}
+	}
+
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
@@ -166,11 +220,11 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 FString XWCityPanel::Describe(const FXWCityPanelData& D)
 {
 	if (!D.bValid) { return TEXT("没有选中本国的城"); }
-	FString S = FString::Printf(TEXT("%s｜人口 %d%s\n  %s\n  %s\n  %s\n  %s"), *D.Name, D.Population, D.bCapital ? TEXT("｜首都") : TEXT(""), *D.Yields, *D.Growth, *D.Housing, *D.Current);
+	FString S = FString::Printf(TEXT("%s｜人口 %d%s\n  %s\n  %s\n  %s\n  %s\n  %s"), *D.Name, D.Population, D.bCapital ? TEXT("｜首都") : TEXT(""), *D.Yields, *D.Growth, *D.Housing, *D.Current, *D.Treasury);
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d [%s][%s] %s%s%s"), I, *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.bBuy ? TEXT("购买") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
@@ -201,15 +255,17 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 	OnEntry = InArgs._OnEntry;
 	TFunction<const FXWCityPanelData*()> Get = DataGetter;
 	auto Field = [Get](TFunction<FString(const FXWCityPanelData&)> F) { return [Get, F]() { const FXWCityPanelData* D = Get ? Get() : nullptr; return D && D->bValid ? F(*D) : FString(); }; };
-	auto Tab = [](const FText& Label, bool bOn, const FText& Why) -> TSharedRef<SWidget>
+	auto MakeTab = [this](const FText& Label, int32 Index, const FText& Why) -> TSharedRef<SWidget>
 	{
+		const bool bReady = Index >= 0;   // 还没做的页 Index = -1：灰着写在哪一步做
 		return SNew(SXWButton)
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
 			.Text(Label)
-			.bSelected(bOn)
-			.IsEnabled(bOn)
-			.DisabledReason(Why);
+			.bSelected_Lambda([this, Index]() { return Tab == Index; })
+			.IsEnabled(bReady)
+			.DisabledReason(Why)
+			.OnClicked_Lambda([this, Index]() { if (Index >= 0 && Tab != Index) { Tab = Index; RebuildEntries(); } });
 	};
 	const FSlateBrush* White = FXWStyle::Get().GetBrush(FXWStyle::BrushWhite);
 
@@ -242,18 +298,32 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ Tab(LOCTEXT("TabYield", "产出"), true, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ Tab(LOCTEXT("TabBuy", "购买"), false, LOCTEXT("TabBuyLater", "购买页在 A-8c 做")) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ Tab(LOCTEXT("TabPeople", "人"), false, LOCTEXT("TabPeopleLater", "人这一页在 A-8d 做")) ]
-					+ SHorizontalBox::Slot().AutoWidth() [ Tab(LOCTEXT("TabDefense", "城防"), false, LOCTEXT("TabDefenseLater", "城防页在 A-8e 做")) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabYield", "产出"), 0, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), -1, LOCTEXT("TabPeopleLater", "人这一页在 A-8d 做")) ]
+					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), -1, LOCTEXT("TabDefenseLater", "城防页在 A-8e 做")) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
-				// 产出、长人、住房
-				+ SVerticalBox::Slot().AutoHeight() [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Yields; }), EXWFontSize::Caption, XWColors::Paper) ]
+				// 购买页：国库（A-8c）
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[
+						CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Treasury; }), EXWFontSize::Body, XWColors::GoldHi)
+					]
+				]
+				// 产出、长人、住房（产出页）
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SVerticalBox)
+					.Visibility_Lambda([this]() { return Tab == 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+					+ SVerticalBox::Slot().AutoHeight() [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Yields; }), EXWFontSize::Caption, XWColors::Paper) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Growth; }), EXWFontSize::Caption, XWColors::Paper) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Housing; }), EXWFontSize::Caption, XWColors::PaperDim) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
-				// 在建与进度条
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Housing; }), EXWFontSize::Caption, XWColors::PaperDim) ]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
+				]
+				// 在建与进度条（两页都看得到：买东西时也要知道在造什么）
 				+ SVerticalBox::Slot().AutoHeight() [ CityPanelLine(Field([](const FXWCityPanelData& D) { return D.Current; }), EXWFontSize::Body, XWColors::GoldHi) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 				[
@@ -312,6 +382,7 @@ void SXWCityPanel::RebuildEntries()
 	for (int32 I = 0; I < D->Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D->Entries[I];
+		if (E.bBuy != (Tab == 1)) { continue; }   // 只画当前页的项（A-8c）
 		if (!Row.IsValid() || E.Group != Group)
 		{
 			Group = E.Group;
@@ -338,7 +409,14 @@ void SXWCityPanel::RebuildEntries()
 			.OnClicked_Lambda([this, I]() { OnEntry.ExecuteIfBound(I); })
 		];
 	}
-	for (const FString& N : D->Notes)
+	if (Tab == 1 && !D->Entries.ContainsByPredicate([](const FXWCityPanelEntry& E) { return E.bBuy; }))
+	{
+		EntryBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+		[
+			SNew(STextBlock).Text(LOCTEXT("NothingToBuy", "没有能买的（区域不能买；构筑神迹要先排进队列）")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true)
+		];
+	}
+	for (const FString& N : (Tab == 0 ? D->Notes : TArray<FString>()))
 	{
 		EntryBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
 		[

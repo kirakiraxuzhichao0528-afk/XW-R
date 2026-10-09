@@ -11,6 +11,9 @@ CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户�
 District,PopulationPerDistrict,3,每多少人口允许一个区域
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
 District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要多少生产力（所有改良一样）
+District,PurchaseGoldPerProduction,4,买东西：剩余生产力 × 这个数 = 金币价（civilopedia：建造者 50 → 200、神社 70 → 280、寺庙 120 → 480）
+District,PurchaseFaithPerProduction,2,买东西：剩余生产力 × 这个数 = 信仰价（civilopedia：大教堂 190 → 380 信仰；2026-10-10 由 3 改 2，玩家介入 A-8c）
+District,PurchaseDivinityPerProduction,1,买东西：剩余生产力 × 这个数 = 神性价（只给单位提升层级用，现在用不上）
 District,ImprovementGoldCost,67,建一次改良花多少金币（所有改良一样，全部文明都扣）：文明6 建造者购买 200 金币（civilopedia）÷ 能用 3 次，向上取整（用户 2026-10-09 定，玩家介入 A-7b）
 Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
 Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
