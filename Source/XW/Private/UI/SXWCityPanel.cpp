@@ -12,6 +12,12 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
+#include "World/BattleZones.h"
+#include "World/CityDefense.h"
+#include "World/Combat.h"
+#include "World/Equipping.h"
+#include "World/Missionary.h"
+#include "Entity/GodRegistry.h"
 #include "World/Diplomacy.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProjectTypes.h"
@@ -320,6 +326,85 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
+	// 城防（A-8e）：状态几行；出手（瞄准）、空过；信仰动荡杀光 / 迁徙（先确认）
+	{
+		const FPersonHandle Defender = XWCityDefense::GetDefender(World, Handle);
+		const FPersonHandle Shooter = XWCityDefense::GetShooter(World, Handle);
+		const FPerson* Def = World.GetEntities().FindPerson(Defender);
+		const FPerson* Sho = World.GetEntities().FindPerson(Shooter);
+		Out.Defense.Add(Obs.bWalls ? FString::Printf(TEXT("城墙：有 · 减伤 %.0f%%"), XWCityDefense::GetWallReduction(World, Handle) * 100.0f) : FString(TEXT("城墙：没有（没有城墙不能出手）")));
+		Out.Defense.Add(Def ? FString::Printf(TEXT("守军：%s · 神性 %.0f"), *Def->Name, XWCombat::GetHealth(*Def, World.CombatParams)) : FString(TEXT("守军：没有（城防空了）")));
+		Out.Defense.Add(Sho ? FString::Printf(TEXT("出手守军：%s · 射程 %d"), *Sho->Name, XWEquip::GetWeaponRange(World, Shooter)) : FString(TEXT("出手守军：没有")));
+		const bool bTurn = World.BattleZones.ContainsByPredicate([Handle](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == Handle; });
+		Out.Defense.Add(FString::Printf(TEXT("%s%s%s"), XWCityDefense::IsEngaged(World, Handle) ? TEXT("交战中") : TEXT("没在交战"),
+			XWCityDefense::IsSurrounded(World, Handle) ? TEXT(" · 被围") : TEXT(""), bTurn ? TEXT(" · 正轮到这座城出手") : TEXT("")));
+
+		// 出手：射程里站着的敌人，指令层检查过的才算目标
+		FXWCityPanelEntry& Aim = Out.Entries.AddDefaulted_GetRef();
+		Aim.Page = 3;
+		Aim.Group = TEXT("出手");
+		Aim.Label = TEXT("出手（选射程里的敌人）");
+		Aim.bAim = true;
+		Aim.bPlace = true;
+		Aim.Command.Verb = ECommandVerb::CityAttack;
+		Aim.Command.Issuer = Obs.Issuer;
+		Aim.Command.City = Handle;
+		FString FirstWhy;
+		if (Sho)
+		{
+			const int32 Range = XWEquip::GetWeaponRange(World, Shooter);
+			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
+			{
+				if (!O.IsOnMap() || !O.IsStanding() || World.GetGrid().GetDistance(O.TileIndex, City->CenterTile) > Range || Aim.PlaceTiles.Contains(O.TileIndex)) { return; }
+				FXWCommand C = Aim.Command;
+				C.Tile = O.TileIndex;
+				const FCommandResult Check = XWCommand::Check(World, C);
+				if (Check.bOk) { Aim.PlaceTiles.Add(O.TileIndex); }
+				else if (FirstWhy.IsEmpty() && O.Civilization != City->Civilization) { FirstWhy = Check.Text; }
+			});
+			Aim.PlaceTiles.Sort();
+		}
+		Aim.bEnabled = Aim.PlaceTiles.Num() > 0;
+		Aim.Reason = Aim.bEnabled ? FString() : !Sho ? FString(TEXT("没有出手守军")) : !FirstWhy.IsEmpty() ? FirstWhy : FString(TEXT("射程里没有能打的敌人"));
+
+		if (bTurn)
+		{
+			FXWCityPanelEntry& Pass = Out.Entries.AddDefaulted_GetRef();
+			Pass.Page = 3;
+			Pass.Group = TEXT("出手");
+			Pass.Label = TEXT("空过（这回合不打）");
+			Pass.bHasCommand = true;
+			Pass.Command.Verb = ECommandVerb::CityPass;
+			Pass.Command.Issuer = Obs.Issuer;
+			Pass.Command.City = Handle;
+			const FCommandResult Check = XWCommand::Check(World, Pass.Command);
+			Pass.bEnabled = Check.bOk;
+			Pass.Reason = Check.bOk ? FString() : Check.Text;
+		}
+
+		if (City->UnrestTurn != INDEX_NONE)
+		{
+			const FGod* God = World.GetGods().Find(City->UnrestGod);
+			const int32 Left = FMath::Max(0, World.FaithParams.UnrestTurns - (World.GetCurrentTurn() - City->UnrestTurn));
+			Out.Defense.Add(FString::Printf(TEXT("信仰动荡：城里改信了「%s」· 第 %d 回合，再过 %d 回合不下令就按迁徙"), God ? *God->Name : TEXT("?"), World.GetCurrentTurn() - City->UnrestTurn + 1, Left));
+			for (const ECommandVerb Verb : { ECommandVerb::Purge, ECommandVerb::Migrate })
+			{
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.Page = 3;
+				E.Group = TEXT("信仰动荡");
+				E.Label = Verb == ECommandVerb::Purge ? TEXT("杀光（杀掉信新神的人，城不易主）") : TEXT("迁徙（没转的非凡者迁走，城易主）");
+				E.bHasCommand = true;
+				E.Command.Verb = Verb;
+				E.Command.Issuer = Obs.Issuer;
+				E.Command.City = Handle;
+				E.Confirm = Verb == ECommandVerb::Purge ? TEXT("杀光信新神的人。死掉的人回不来，确定？") : TEXT("没转过来的非凡者迁走，这座城交给新神那边。确定？");
+				const FCommandResult Check = XWCommand::Check(World, E.Command);
+				E.bEnabled = Check.bOk;
+				E.Reason = Check.bOk ? FString() : Check.Text;
+			}
+		}
+	}
+
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
@@ -337,10 +422,11 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
+	for (const FString& N : D.Defense) { S += TEXT("\n  城防：") + N; }
 	return S;
 }
 
@@ -414,9 +500,18 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabYield", "产出"), 0, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), 2, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), -1, LOCTEXT("TabDefenseLater", "城防页在 A-8e 做")) ]
+					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), 3, FText::GetEmpty()) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
+				// 城防页：状态几行（A-8e）
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this]() { return Tab == 3 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[
+						CityPanelLine(Field([](const FXWCityPanelData& D) { return FString::Join(D.Defense, TEXT("\n")); }), EXWFontSize::Caption, XWColors::Paper)
+					]
+				]
 				// 购买页：国库（A-8c）
 				+ SVerticalBox::Slot().AutoHeight()
 				[
@@ -479,6 +574,11 @@ void SXWCityPanel::Tick(const FGeometry& AllottedGeometry, const double InCurren
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	const FXWCityPanelData* D = DataGetter ? DataGetter() : nullptr;
+	if (D && D->bValid && D->OpenTabSerial != SeenTabSerial)   // 宿主要求换页（事件跳过来，A-8e）
+	{
+		SeenTabSerial = D->OpenTabSerial;
+		if (D->OpenTab >= 0) { Tab = D->OpenTab; RebuildEntries(); }
+	}
 	const FString Signature = D && D->bValid ? D->EntrySignature() : FString();
 	if (Signature != BuiltSignature) { RebuildEntries(); }
 }

@@ -1,0 +1,207 @@
+{
+ "Name": "yog-5 玩家的城：一次一项、撤下接着造、买东西（玩家介入 A-8）：甲文明改信犹格（由玩家操控），甲城有圣地、城边一格改成沙漠平地。排神祠后再排巨陵被拒（一次只排一项）；造一回合后撤下神祠，排巨陵；队列里排着巨陵时还能用金币买旧日方尖碑；用金币买下巨陵（构筑神迹可买）；再排神祠，进度接着撤下时的",
+ "Civs": 2,
+ "CivGods": {
+  "0": "Path.Yog"
+ },
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Tech.Astrology",
+    "Tech.Masonry"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民1",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民2",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "金币",
+   "Value": 3000
+  },
+  {
+   "Do": "District",
+   "City": "甲城",
+   "Type": "HolySite",
+   "Tile": [
+    5,
+    6
+   ]
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    6,
+    5
+   ],
+   "Terrain": "沙漠",
+   "Feature": "无",
+   "Elevation": "平地"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "排建筑",
+   "City": "甲城",
+   "Id": "Shrine",
+   "Tile": [
+    5,
+    6
+   ]
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "排构筑神迹",
+   "City": "甲城",
+   "Id": "Pyramids",
+   "Tile": [
+    6,
+    5
+   ],
+   "Expect": "OneAtATime"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "QueueProgressRatio",
+   "City": "甲城",
+   "Ratio": 1.0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "撤下",
+   "City": "甲城"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "排构筑神迹",
+   "City": "甲城",
+   "Id": "Pyramids",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "购买",
+   "City": "甲城",
+   "Id": "Monument",
+   "Tile": [
+    5,
+    5
+   ],
+   "Slot": 0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "购买",
+   "City": "甲城",
+   "Id": "Pyramids",
+   "Tile": [
+    6,
+    5
+   ],
+   "Slot": 0
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲王",
+   "Verb": "购买",
+   "Id": "Pyramids",
+   "Ok": true
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "购买",
+   "City": "甲城",
+   "Id": "Pyramids",
+   "Tile": [
+    6,
+    5
+   ],
+   "Slot": 0,
+   "Expect": "NotQueued"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "排建筑",
+   "City": "甲城",
+   "Id": "Shrine",
+   "Tile": [
+    5,
+    6
+   ]
+  },
+  {
+   "Check": "QueueProgressRatio",
+   "City": "甲城",
+   "Ratio": 1.0
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

@@ -129,6 +129,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Standby:             return TEXT("待命");
 	case ECommandVerb::Delegate:            return TEXT("托管");
 	case ECommandVerb::Dequeue:             return TEXT("撤下");
+	case ECommandVerb::CityPass:            return TEXT("城空过");
 	default:                                return TEXT("?");
 	}
 }
@@ -136,7 +137,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue) { return ECommandRole::City; }   // 撤下（A-8a）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -548,6 +549,9 @@ namespace
 			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能待命，轮到他时用空过")); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), TEXT("已经在待命了")) : Ok();
 		}
+		case ECommandVerb::CityPass:   // 城空过（A-8e）：正轮到这座城出手
+			return World.BattleZones.ContainsByPredicate([&C](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == C.City; })
+				? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
 		case ECommandVerb::Dequeue:   // 撤下（A-8a）
 		{
 			const FCity* City = World.GetCities().Find(C.City);
@@ -701,6 +705,8 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
+		case ECommandVerb::CityPass:
+			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
 		case ECommandVerb::Dequeue:
 		{
 			FCity* City = World.GetCities().Find(C.City);

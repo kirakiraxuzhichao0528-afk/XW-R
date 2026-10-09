@@ -349,6 +349,12 @@ private:
 	/** 按世界重算城市面板（城主观察层，较重：选城、点了之后立刻算，平时每秒一次） */
 	void RefreshCityPanel(bool bForce);
 	void OnCityPanelEntry(int32 Index);
+	/** 点「下一个事件」跳到城：打开哪一页（A-8e） */
+	int32 CityTabRequest = -1;
+	int32 CityTabSerial = 0;
+	/** 确认框点了「确定」做什么（杀光 / 迁徙，A-8e） */
+	TFunction<void()> PendingConfirm;
+	void OpenConfirm(const FText& Title, const FString& Message, const FText& OkText, TFunction<void()> OnOk);
 
 	// 人物面板（A-7a）
 	TSharedPtr<SWidget> PersonPanelRoot;

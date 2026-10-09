@@ -34,6 +34,10 @@ struct FXWCityPanelEntry
 	int32 Page = 0;
 	/** 人页「出城」（A-8d）：点了进选格模式，PlaceTiles 是城周围能出去的格，Command 是这个人的「出城」 */
 	bool bLeave = false;
+	/** 城防页「出手」（A-8e）：点了进瞄准模式，PlaceTiles 是能打的敌人站的格，Command 是「城出手」 */
+	bool bAim = false;
+	/** 不空 = 点了先弹确认框，这是框里的话（杀光 / 迁徙，A-8e） */
+	FString Confirm;
 };
 
 /** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */
@@ -58,6 +62,11 @@ struct FXWCityPanelData
 	TArray<FString> Notes;
 	/** 国库：金币、信仰（购买页头上，A-8c） */
 	FString Treasury;
+	/** 城防页的几行状态（A-8e） */
+	TArray<FString> Defense;
+	/** 宿主要求打开哪一页（事件跳过来时，A-8e）：序号变了才换页 */
+	int32 OpenTab = -1;
+	int32 OpenTabSerial = 0;
 
 	/** 按钮这一排变没变（变了才重建） */
 	FString EntrySignature() const;
@@ -84,6 +93,7 @@ DECLARE_DELEGATE_OneParam(FOnXWCityPanelEntry, int32 /*EntryIndex*/);
  * | 购买 | 国库；金币 / 信仰两组，买得起的亮、买不起的灰着写差多少 |
  * | 项目（产出页） | 正在挂的（停）、可以挂的（挂），打造灰着；术式研究挂着时列图纸队列，可「提前」 |
  * | 人 | 城里每人一行：名字、序列、神性、在做什么；「出城」选一格出去 |
+ * | 城防 | 城墙、守军、能不能出手；出手（瞄准）、空过；信仰动荡时杀光 / 迁徙（先确认） |
  * | 产出 | 七种产出、食物与长人、住房；在建一项与进度、撤下；可建列表按类分组 |
  */
 class XW_API SXWCityPanel : public SCompoundWidget
@@ -103,8 +113,9 @@ private:
 	FOnXWCityPanelEntry OnEntry;
 	TSharedPtr<SVerticalBox> EntryBox;
 	FString BuiltSignature;
-	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d） */
+	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d），3 = 城防（A-8e） */
 	int32 Tab = 0;
+	int32 SeenTabSerial = 0;
 
 	void RebuildEntries();
 };
