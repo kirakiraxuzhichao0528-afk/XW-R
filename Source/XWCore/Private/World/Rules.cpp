@@ -2099,7 +2099,7 @@ namespace
 			{
 				const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
 				const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
-				if (Tier <= 0 || Teams.Contains(Inst.Id) || Stage >= Tier + 1) { continue; }   // 没通关的才去
+				if (Teams.Contains(Inst.Id) || XWLandmarkTrials::IsDoneFor(World, CivHandle, Inst.Id)) { continue; }   // 没通关、没被别国拿走的才去（B-c）
 				TArray<FPersonHandle> Team;
 				TArray<int32> Spots;
 				BuildTrialTeam(World, CivHandle, City, King, Inst, Room, City->CenterTile, Ring, FPersonHandle(), Team, Spots);
@@ -2149,9 +2149,9 @@ namespace
 				Job.SinceTurn = World.GetCurrentTurn();
 			}
 		}
-		if (Tier <= 0 || XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) >= Tier + 1)
+		if (XWLandmarkTrials::IsDoneFor(World, P.Civilization, Job.Id))
 		{
-			OutWhyEnd = TEXT("通关了");
+			OutWhyEnd = World.LandmarkClaims.FindRef(Job.Id) == P.Civilization ? TEXT("通关了") : TEXT("被别的文明拿走了");
 			if (bLeader) { Disband(); }
 			return false;
 		}
@@ -3574,7 +3574,7 @@ namespace
 					if (Listed >= K) { break; }
 					const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
 					const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
-					if (Tier <= 0 || Teams.Contains(Inst.Id) || Stage >= Tier + 1) { continue; }
+					if (Teams.Contains(Inst.Id) || XWLandmarkTrials::IsDoneFor(World, CivHandle, Inst.Id)) { continue; }   // B-c
 					if (P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
 					TArray<FPersonHandle> Team;
 					TArray<int32> Spots;
@@ -3939,7 +3939,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 		for (const FSeenLandmark& Inst : SeenLandmarks(World, P->Civilization, P->TileIndex, (int32)XWAIRules::GetThreshold(TEXT("闯神迹最远距离"))))   // 螺旋序：从近到远
 		{
 			const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
-			if (Tier <= 0 || XWLandmarkTrials::GetProgress(World, P->Civilization, Inst.Id) >= Tier + 1) { continue; }   // 没通关的才去
+			if (XWLandmarkTrials::IsDoneFor(World, P->Civilization, Inst.Id)) { continue; }   // 没通关、没被别国拿走的才去（B-c）
 			if (TrialTeam(World, P->Civilization, Inst.Id).Num() > 0) { bTaken = true; continue; }   // 同一个神迹只托管一个人去闯（用户 2026-10-09 定乙）
 			if (P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { bWeak = true; continue; }
 			for (int32 T : TrialSpots(World, P->Civilization, Inst, P->TileIndex, TSet<int32>(), FPersonHandle()))

@@ -15,6 +15,7 @@
 #include "World/LandmarkTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ReasonPool.h"
+#include "World/SignatureSkills.h"
 #include "World/SkillResearch.h"
 #include "World/Treasure.h"
 #include "World/WorldMap.h"
@@ -32,6 +33,7 @@ const TCHAR* GetLandmarkTrialResultName(ELandmarkTrialResult Result)
 	case ELandmarkTrialResult::NotNear:             return TEXT("有人没站在神迹格上或挨着");
 	case ELandmarkTrialResult::NoActionLeft:        return TEXT("有人这回合已经出过手或闯过关");
 	case ELandmarkTrialResult::AlreadyCleared:      return TEXT("本文明已经通关过这个神迹");
+	case ELandmarkTrialResult::ClaimedByOther:      return TEXT("别的文明先通关拿走了，这个神迹已经关闭");
 	default:                                        return TEXT("未知");
 	}
 }
@@ -157,6 +159,13 @@ int32 GetProgress(const FXWWorld& World, FCivilizationHandle CivHandle, FName La
 	return Found ? *Found : 0;
 }
 
+bool IsDoneFor(const FXWWorld& World, FCivilizationHandle CivHandle, FName LandmarkId)
+{
+	if (World.LandmarkClaims.Contains(LandmarkId)) { return true; }   // 有人拿走了：拿走的是自己 = 通关了，是别人 = 关闭
+	const int32 Tier = GetTier(LandmarkId);
+	return Tier <= 0 || GetProgress(World, CivHandle, LandmarkId) >= Tier + 1;
+}
+
 float GetChance(const FXWWorld& World, const TArray<FPersonHandle>& Team, FName LandmarkId, int32 Stage)
 {
 	const int32 Tier = GetTier(LandmarkId);
@@ -188,6 +197,10 @@ ELandmarkTrialResult CanAttempt(const FXWWorld& World, const TArray<FPersonHandl
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (FindNearTile(World, *P, LandmarkId) == INDEX_NONE) { return ELandmarkTrialResult::NotNear; }
 		if (P->AttacksLeft <= 0) { return ELandmarkTrialResult::NoActionLeft; }
+	}
+	if (const FCivilizationHandle* By = World.LandmarkClaims.Find(LandmarkId))   // 先通关的拿走、神迹关闭（B-c）
+	{
+		return *By == Civ ? ELandmarkTrialResult::AlreadyCleared : ELandmarkTrialResult::ClaimedByOther;
 	}
 	if (GetProgress(World, Civ, LandmarkId) >= Tier + 1) { return ELandmarkTrialResult::AlreadyCleared; }
 	return ELandmarkTrialResult::Ok;
@@ -234,6 +247,19 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 		if (Out.bCleared)
 		{
 			GiveReward(World, CivHandle, Out.Tier, Tile, Text);
+			World.LandmarkClaims.Add(LandmarkId, CivHandle);   // 先通关的拿走，神迹关闭（玩家介入 B-c）
+			for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)   // 建图时分给它的 S / A 进本文明的神迹术式
+			{
+				if (Inst.DefId != LandmarkId) { continue; }
+				FCivilization* Winner = World.GetEntities().FindCivilization(CivHandle);
+				for (FName Skill : Inst.RewardSkills)
+				{
+					Winner->LandmarkSkills.AddUnique(Skill);
+					const FSignatureSkillDef* SkillDef = XWSignatureSkills::Find(Skill);
+					Text += FString::Printf(TEXT(" %s 级术式「%s」"), SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?"), SkillDef ? *SkillDef->Name : *Skill.ToString());
+				}
+				break;
+			}
 			FChronicleEntry Entry;   // 编年史：神迹通关（C1）
 			Entry.Kind = EChronicleKind::LandmarkCleared;
 			Entry.Civ = CivHandle;

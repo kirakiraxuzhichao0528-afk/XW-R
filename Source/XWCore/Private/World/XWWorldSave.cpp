@@ -206,6 +206,9 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("bAdamSeeded"));
 	Ar << bAdamSeeded;
 
+	Mark(TEXT("LandmarkClaims"));   // 玩家介入 B-c
+	XWArchive::SerializeSorted(Ar, LandmarkClaims);
+
 	if (Ar.IsLoading())
 	{
 		if (Ar.IsError())

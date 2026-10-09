@@ -989,6 +989,9 @@ public:
 	/** 神迹闯关的数值（ER-4-5b 粗做版） */
 	FLandmarkTrialParams LandmarkTrialParams;
 
+	/** 神迹被谁拿走：先通关的文明，之后神迹关闭、别的文明不能再闯（玩家介入 B-c）。那个文明没了也照样关着 */
+	TMap<FName, FCivilizationHandle> LandmarkClaims;
+
 	/** 宣战与议和的数值（外交 w2） */
 	FDiplomacyParams DiplomacyParams;
 
@@ -1300,7 +1303,8 @@ public:
 	// ⭐ 同日（玩家介入 A-8a）：`FCity::ShelvedProduction`（撤下的生产项与进度）—— 78 → 79。
 	// ⭐ 2026-10-10（玩家介入 A-8f）：`FPerson::bAdamChild`（亚当之子）—— 79 → 80。
 	// ⭐ 同日（玩家介入 A-9b）：`FCivilizationProgress::ResearchQueue`（研究队列）—— 80 → 81。
-	static constexpr int32 SaveStateVersion = 81;
+	// ⭐ 同日（玩家介入 B-c）：`FXWWorld::LandmarkClaims`（神迹被谁拿走）、`FCivilization::LandmarkSkills`（神迹术式）—— 81 → 82。
+	static constexpr int32 SaveStateVersion = 82;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

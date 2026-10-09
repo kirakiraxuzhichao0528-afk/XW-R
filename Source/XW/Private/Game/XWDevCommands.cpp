@@ -1105,6 +1105,11 @@ namespace
 				const int32 N = XWLandmarkTrials::GetProgress(World, H, Inst.DefId);
 				if (N > 0) { Progress += FString::Printf(TEXT(" %s %d/%d"), *Civ.Name, N, Tier + 1); }
 			});
+			if (const FCivilizationHandle* By = World.LandmarkClaims.Find(Inst.DefId))   // 先通关的拿走（B-c）
+			{
+				const FCivilization* Winner = World.GetEntities().FindCivilization(*By);
+				Progress += FString::Printf(TEXT(" · 已被「%s」拿走、关闭"), Winner ? *Winner->Name : TEXT("已亡的文明"));
+			}
 			const FHexOffset At = Inst.Tiles.Num() > 0 ? World.GetGrid().ToOffset(Inst.Tiles[0]) : FHexOffset();
 			XW_DEV_LOG(TEXT("  %s「%s」%s · %d 档 %d 关 · 格 (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
 				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Tier + 1, At.Col, At.Row, *Progress);

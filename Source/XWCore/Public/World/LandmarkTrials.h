@@ -40,6 +40,7 @@ enum class ELandmarkTrialResult : uint8
 	NotNear,             // 有人没站在这个神迹格上或挨着
 	NoActionLeft,        // 有人这回合已经出过手 / 闯过关
 	AlreadyCleared,      // 本文明已经通关过这个神迹
+	ClaimedByOther,      // 别的文明先通关拿走了，神迹关闭（玩家介入 B-c）
 
 	Num
 };
@@ -79,6 +80,9 @@ namespace XWLandmarkTrials
 
 	/** 本文明在这个神迹过了几关 */
 	XWCORE_API int32 GetProgress(const FXWWorld& World, FCivilizationHandle Civ, FName LandmarkId);
+
+	/** 这个神迹对本文明已经结束：本文明通关了，或别的文明先通关拿走了（B-c） */
+	XWCORE_API bool IsDoneFor(const FXWWorld& World, FCivilizationHandle Civ, FName LandmarkId);
 
 	/** 成功率（不掷）：队里这一项最高的人减档门槛，按挖宝公式，再加同伴加成，封顶 95% */
 	XWCORE_API float GetChance(const FXWWorld& World, const TArray<FPersonHandle>& Team, FName LandmarkId, int32 Stage);

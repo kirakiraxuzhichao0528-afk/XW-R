@@ -1433,7 +1433,7 @@ namespace XWScenario
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			const FString GotName = Got.Result == ELandmarkTrialResult::Ok ? FString(TEXT("Ok")) : FString(GetLandmarkTrialResultName(Got.Result));
-			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared") };
+			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared"), TEXT("ClaimedByOther") };
 			static_assert(UE_ARRAY_COUNT(Ids) == (int32)ELandmarkTrialResult::Num, "ELandmarkTrialResult 名字表要跟枚举一起改");
 			if (Want != Ids[(int32)Got.Result]) { Run.Fail(Index, FString::Printf(TEXT("闯关想要 %s，实际 %s（%s）"), *Want, Ids[(int32)Got.Result], *GotName)); return; }
 			bool bWant = false;
