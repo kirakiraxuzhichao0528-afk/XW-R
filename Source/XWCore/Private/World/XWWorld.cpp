@@ -2316,6 +2316,18 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ExternalGrowth,
 			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
+		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
+		{
+			const FPersonHandle Victim = XWCityGrowth::PickStarveVictim(*this, CityHandle);
+			if (!Victim.IsSet()) { Hungry->bStarving = false; }   // 只剩王：没人可饿死
+			else if (!IsPlayerControlled(Hungry->Civilization))   // 犹格的城留着，等玩家选谁（挡回合的「饿肚子」）
+			{
+				Hungry->bStarving = false;
+				const FPerson* Dying = Entities.FindPerson(Victim);
+				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」存粮见底，「%s」饿死了"), *Hungry->Name, Dying ? *Dying->Name : TEXT("?"));
+				KillPerson(Victim);
+			}
+		}
 		if (const FCity* Grown = Cities.Find(CityHandle); Grown && Grown->GetPopulation() != PopBefore)
 		{
 			FWorldEvent Pop;   // 最近发生的事（AI b5）

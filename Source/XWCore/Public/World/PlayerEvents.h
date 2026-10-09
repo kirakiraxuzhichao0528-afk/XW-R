@@ -35,6 +35,10 @@ struct FPlayerEvent
 	FCityHandle City;
 	/** 剧情待选时是哪一段 */
 	FString StoryId;
+	/** 能「先不管」的事件认它（倒下、别国来传教、信仰动荡；玩家介入 B-d）；空 = 不能先不管 */
+	FString PutOffKey;
+	/** 已经点过「先不管」或已派人去救：降成提醒 */
+	bool bPutOff = false;
 };
 
 /**
@@ -55,4 +59,10 @@ namespace XWPlayerEvents
 	 * 别国的交易提议 / 议和提议待答复 · 信仰动荡 · 能晋升 · 信条可选 · 能免费换政令卡。挡的在前，同类按对象的先后
 	 */
 	XWCORE_API void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent>& Out);
+
+	/** 现在有没有这件还挡着、能先不管的事（玩家介入 B-d） */
+	XWCORE_API bool CanPutOff(const FXWWorld& World, FCivilizationHandle Civ, const FString& Key);
+
+	/** 记下「先不管」；顺手清掉情况已经变了的旧记录 */
+	XWCORE_API void PutOff(FXWWorld& World, FCivilizationHandle Civ, const FString& Key);
 }

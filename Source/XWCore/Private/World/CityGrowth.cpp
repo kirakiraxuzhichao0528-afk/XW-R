@@ -8,7 +8,9 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonFactory.h"
+#include "World/Diplomacy.h"
 #include "World/ReasonPool.h"
+#include "World/XWWorld.h"
 
 namespace XWCityGrowth
 {
@@ -105,53 +107,21 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 		//
 		//   ⚠️ 与产出修正**是两件事**：⭐ 安宁度那边扣的是**非食物**产出，
 		//      ⭐⭐ 食物这一侧由这里管 —— 合成一个数一定会把其中一边算错。
-		//   ⚠️ 同样只压制**增长**，不压制罢工（罢工看的是存粮见底）。
+		//   ⚠️ 同样只压制**增长**，不管饿死（饿死看的是存粮见底）。
 		FoodSurplus *= ExternalGrowthMultiplier;
 	}
 
 	City->FoodStockpile += FoodSurplus;
 
-	// --- 缺粮：罢工与复工（M2.7）---
+	// --- 缺粮：饿死一个人（玩家介入 B-d，用户 2026-10-10 定，全部文明）---
 	//
-	// 文明6 的做法是存粮见底就掉一级人口，掉完之后存粮条**是满的**（给玩家留补救时间）。
-	// ⚠️ 那里人口是个数字；本作是统一实体，掉一级意味着一个具体的人死了 ——
-	//    「挑谁死」是设计问题，「理性怎么还」「身上的东西去哪」是两条必须走对的路径。
-	//
-	// ⭐ 用户 2026-09-10 定：**不死，只罢工**，可逆。后两个问题一并消失。
+	// 文明6 存粮见底就掉一级人口。本作的人是具体的人：这里只记「要饿死一个」，
+	// 挑谁、杀人在 `FXWWorld` 里做（AI 的城当场按 `PickStarveVictim`，犹格的城等玩家选）；
+	// 死的人理性回犹格（`KillPerson`）。存粮归零，这一回合的代价就是这个人。
+	// 以前罢工的人（`bOnStrike`）不再新出现，下面复工那一段照旧让留下来的回来。
 	if (City->FoodStockpile < 0.0f)
 	{
-		// 存粮见底 —— 让一个人罢工。⭐ 序列最低的先。
-		FPersonHandle Weakest;
-		ESequenceRank WeakestRank = ESequenceRank::Num;
-
-		for (FPersonHandle Citizen : City->Citizens)   // 数组序 —— 确定性
-		{
-			const FPerson* Person = Entities.FindPerson(Citizen);
-			if (!Person || Person->bOnStrike)
-			{
-				continue;
-			}
-			if (!Weakest.IsSet() || Person->Rank < WeakestRank)
-			{
-				Weakest = Citizen;
-				WeakestRank = Person->Rank;
-			}
-		}
-
-		if (Weakest.IsSet())
-		{
-			if (FPerson* Person = Entities.FindPerson(Weakest))
-			{
-				Person->bOnStrike = true;
-			}
-
-			// ⚠️ 解除派工 —— 不解的话他还占着一块地，
-			//    而那块地本该让给还在干活的人。
-			XWCityYields::UnassignCitizen(CityHandle, Weakest, Cities);
-		}
-
-		// ⚠️ 存粮不许为负：罢工已经是这一回合的代价了，
-		//    再背一笔负债会让复工遥遥无期。
+		City->bStarving = true;
 		City->FoodStockpile = 0.0f;
 	}
 	else if (FoodSurplus >= GrowthParams.FoodPerCitizen)
@@ -260,4 +230,30 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	return true;
 }
 
+
+bool CanStarve(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle Person)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !Person.IsSet() || !City->Citizens.Contains(Person)) { return false; }
+	return Person != XWDiplomacy::GetKing(World, City->Civilization);   // 王不挨饿（犹格文明里就是主角）
+}
+
+FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return FPersonHandle(); }
+	FPersonHandle Weakest;
+	ESequenceRank WeakestRank = ESequenceRank::Num;
+	for (FPersonHandle Citizen : City->Citizens)   // 数组序 —— 确定性；序列最低的先
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+		if (!Person || !CanStarve(World, CityHandle, Citizen)) { continue; }
+		if (!Weakest.IsSet() || Person->Rank < WeakestRank)
+		{
+			Weakest = Citizen;
+			WeakestRank = Person->Rank;
+		}
+	}
+	return Weakest;
+}
 } // namespace XWCityGrowth

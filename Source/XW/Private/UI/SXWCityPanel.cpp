@@ -286,6 +286,27 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
+	// 饿肚子（B-d）：选一个人饿死（王不在候选里），先确认
+	if (City->bStarving)
+	{
+		for (const FObservedCitizen& Cz : Obs.Citizens)
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 2;
+			E.Group = TEXT("饿肚子：选一个人饿死");
+			E.Label = FString::Printf(TEXT("%s · %s · 神性 %.0f（饿死）"), *Cz.Name, GetSequenceRankName(Cz.Rank), Cz.Divinity);
+			E.bHasCommand = true;
+			E.Command.Verb = ECommandVerb::Starve;
+			E.Command.Issuer = Obs.Issuer;
+			E.Command.City = Handle;
+			E.Command.Target = Cz.Handle;
+			E.Confirm = FString::Printf(TEXT("「%s」会饿死，理性回到犹格，人回不来。确定？"), *Cz.Name);
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
+		}
+	}
+
 	// 人（A-8d）：城里每人一行；「出城」选一格出去（这一步只做出城，用户定甲）
 	{
 		const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
@@ -400,6 +421,18 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
+
+			FXWCityPanelEntry& Wait = Out.Entries.AddDefaulted_GetRef();   // 先拖着 = 先不管（B-d）
+			Wait.Page = 3;
+			Wait.Group = TEXT("信仰动荡");
+			Wait.Label = TEXT("先拖着（不挡回合，拖着受罚）");
+			Wait.bHasCommand = true;
+			Wait.Command.Verb = ECommandVerb::PutOff;
+			Wait.Command.Issuer = Obs.Issuer;
+			Wait.Command.Id = FName(*FString::Printf(TEXT("FaithUnrest|%s|%d"), *Handle.ToString(), City->UnrestTurn));
+			const FCommandResult WaitCheck = XWCommand::Check(World, Wait.Command);
+			Wait.bEnabled = WaitCheck.bOk;
+			Wait.Reason = WaitCheck.bOk ? FString() : TEXT("已经在拖着了");
 		}
 	}
 

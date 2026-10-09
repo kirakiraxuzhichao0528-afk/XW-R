@@ -34,7 +34,7 @@ void SXWNotifyBar::Tick(const FGeometry& AllottedGeometry, const double InCurren
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	const TArray<FXWNotifyEntry>* Entries = EntriesGetter ? EntriesGetter() : nullptr;
 	FString Signature;
-	if (Entries) { for (const FXWNotifyEntry& E : *Entries) { Signature += E.Key + TEXT("|") + E.Text + TEXT("\n"); } }
+	if (Entries) { for (const FXWNotifyEntry& E : *Entries) { Signature += E.Key + TEXT("|") + E.Text + (E.bDismissable ? TEXT("|x") : TEXT("")) + TEXT("\n"); } }
 	if (Signature != BuiltSignature) { Rebuild(); }
 }
 
@@ -49,7 +49,7 @@ void SXWNotifyBar::Rebuild()
 	for (int32 I = 0; I < Entries->Num(); ++I)
 	{
 		const FXWNotifyEntry& E = (*Entries)[I];
-		BuiltSignature += E.Key + TEXT("|") + E.Text + TEXT("\n");
+		BuiltSignature += E.Key + TEXT("|") + E.Text + (E.bDismissable ? TEXT("|x") : TEXT("")) + TEXT("\n");
 		const FLinearColor Strip = E.Kind == 0 ? XWColors::Cinnabar : E.Kind == 1 ? XWColors::Gold : XWColors::PaperDim;
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()
@@ -73,10 +73,12 @@ void SXWNotifyBar::Rebuild()
 				SNew(SButton)
 				.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
 				.ContentPadding(FMargin(6.0f, 2.0f))
-				.ToolTipText(LOCTEXT("Dismiss", "划掉"))
+				.ToolTipText(E.bPutOff ? LOCTEXT("PutOffTip", "先不管：降成提醒，情况变了再挡") : LOCTEXT("Dismiss", "划掉"))
 				.OnClicked_Lambda([this, I]() { OnDismiss.ExecuteIfBound(I); return FReply::Handled(); })
 				[
-					SNew(STextBlock).Text(FText::FromString(TEXT("×"))).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(XWColors::PaperDim)
+					E.bPutOff
+						? SNew(STextBlock).Text(LOCTEXT("PutOff", "先不管")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Gold)
+						: SNew(STextBlock).Text(FText::FromString(TEXT("×"))).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(XWColors::PaperDim)
 				]
 			];
 		}

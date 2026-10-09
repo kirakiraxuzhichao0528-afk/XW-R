@@ -27,6 +27,7 @@
  "Steps": [
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Do": "Food", "City": "甲城", "Value": 170},
   {"Do": "Diplo", "A": 0, "B": 1, "State": "和平"},
   {"Do": "Terrain", "Tile": [3, 4], "Terrain": "平原", "Feature": "无", "Elevation": "平地"},
   {"Do": "Terrain", "Tile": [3, 5], "Terrain": "平原", "Feature": "无", "Elevation": "平地"},

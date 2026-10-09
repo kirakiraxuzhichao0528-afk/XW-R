@@ -1713,6 +1713,14 @@ namespace XWScenario
 			const EPreachResult Got = XWMissionary::Start(Run.World, Run.Get(Who), City ? *City : FCityHandle());
 			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("传教：想要 %s，实际 %s"), *Want, Names[(int32)Got])); }
 		}
+		else if (Do == TEXT("Food"))
+		{
+			// 直接写存粮（玩家介入 B-d：饥饿改成死人后，缺粮的老场景先给够粮）：{"Do":"Food","City":"甲城","Value":999}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FCity* C = City ? Run.World.GetCities().Find(*City) : nullptr;
+			if (!C) { Run.Fail(Index, TEXT("没有这座城")); return; }
+			C->FoodStockpile = (float)S.GetNumberField(TEXT("Value"));
+		}
 		else if (Do == TEXT("Governor"))
 		{
 			// 指定城主（ER-6-11e a）：{"Do":"Governor","City":"甲城","Who":"乙"}

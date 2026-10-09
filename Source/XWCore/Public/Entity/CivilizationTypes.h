@@ -283,6 +283,9 @@ struct FCivilization
 	/** 神迹术式：先通关神迹拿到的 S / A（武将自带池，`SignatureSkills.csv`）。效果只是文字，中阶往上的槽才用得上（H-96；玩家介入 B-c） */
 	TArray<FName> LandmarkSkills;
 
+	/** 玩家点了「先不管」的事件（`FPlayerEvent::PutOffKey`）：从挡回合降成提醒，情况变了 key 就跟着变（玩家介入 B-d） */
+	TArray<FString> PutOffEvents;
+
 	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份；外交 w1 / w2，`World/Diplomacy.h`） */
 	TMap<FCivilizationHandle, FDiplomaticTie> Relations;
 
@@ -429,6 +432,7 @@ struct FCivilization
 		Ar << Civ.Directions;                                 // ⭐ 2026-10-06（AI g5d）—— 66 → 67
 		Ar << Civ.DirectionTurn;
 		Ar << Civ.LandmarkSkills;                             // ⭐ 2026-10-10（玩家介入 B-c）—— 81 → 82
+		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83
 		return Ar;
 	}
 };

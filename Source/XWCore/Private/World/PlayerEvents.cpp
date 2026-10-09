@@ -180,8 +180,47 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		const FCity* City = World.GetCities().Find(H);
 		if (!City) { continue; }
 		if (City->ProductionQueue.Num() == 0) { Out.Add(ForCity(World, TEXT("Production"), H)); }
-		if (City->UnrestTurn != INDEX_NONE) { Out.Add(ForCity(World, TEXT("FaithUnrest"), H)); }
+		if (City->UnrestTurn != INDEX_NONE)
+		{
+			FPlayerEvent E = ForCity(World, TEXT("FaithUnrest"), H);
+			E.PutOffKey = FString::Printf(TEXT("FaithUnrest|%s|%d"), *H.ToString(), City->UnrestTurn);   // 先拖着（B-b / B-d）
+			Out.Add(MoveTemp(E));
+		}
+		if (City->bStarving) { Out.Add(ForCity(World, TEXT("Starving"), H)); }   // 饿肚子选谁死（B-d），不能先不管
 	}
+
+	// 自己人倒下（B-d）：地图上倒下的本国人（精英也算），满「倒下几回合死」没人救就死；有人托管去救的降成提醒
+	const int32 Turn = World.GetCurrentTurn();
+	for (FPersonHandle H : CivData->People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->IsOnMap() || !P->IsIncapacitated() || P->DownedTurn == INDEX_NONE) { continue; }
+		const int32 Left = FMath::Max(1, World.CombatParams.DownedDeathTurns) - (Turn - P->DownedTurn);
+		FPlayerEvent E = Make(TEXT("Downed"), P->Name, FMath::Max(0, Left));
+		E.Person = H;
+		E.Tile = P->TileIndex;
+		E.PutOffKey = FString::Printf(TEXT("Downed|%s|%d"), *H.ToString(), P->DownedTurn);
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			if (J.Value.Kind == EPersonJobKind::Rescue && J.Value.TargetTile == P->TileIndex) { E.bPutOff = true; break; }
+		}
+		Out.Add(MoveTemp(E));
+	}
+
+	// 别国来传教（B-d）：别国的人正对本国的城传教（暂停的不算）
+	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+	{
+		if (!P.PreachCity.IsSet() || P.bPreachPaused || P.Civilization == Civ) { return; }
+		const FCity* Target = World.GetCities().Find(P.PreachCity);
+		if (!Target || Target->Civilization != Civ) { return; }
+		const FCivilization* From = World.GetEntities().FindCivilization(P.Civilization);
+		FPlayerEvent E = Make(TEXT("Preached"), FString::Printf(TEXT("「%s」的「%s」正对「%s」"), From ? *From->Name : TEXT("?"), *P.Name, *Target->Name), P.PreachTurns);
+		E.Person = H;
+		E.City = P.PreachCity;
+		E.Tile = P.TileIndex;
+		E.PutOffKey = FString::Printf(TEXT("Preached|%s|%s|%d"), *H.ToString(), *P.PreachCity.ToString(), Turn - P.PreachTurns);
+		Out.Add(MoveTemp(E));
+	});
 
 	// 别国的交易提议 / 议和提议
 	TArray<FCivilizationHandle> Civs;
@@ -206,8 +245,36 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	}
 	if (CivData->Policies.FreeSwaps > 0 && CivData->Policies.Slots.Num() > 0) { Out.Add(Make(TEXT("PolicySwap"), FString(), CivData->Policies.FreeSwaps)); }
 
+	// 先不管的、已派人去救的：降成提醒（B-d）
+	for (FPlayerEvent& E : Out)
+	{
+		if (!E.PutOffKey.IsEmpty() && CivData->PutOffEvents.Contains(E.PutOffKey)) { E.bPutOff = true; }
+		if (E.bPutOff) { E.bBlocking = false; }
+	}
+
 	// 挡的在前（稳定排序：同类保持上面的先后）
 	Out.StableSort([](const FPlayerEvent& A, const FPlayerEvent& B) { return A.bBlocking && !B.bBlocking; });
+}
+
+bool CanPutOff(const FXWWorld& World, FCivilizationHandle Civ, const FString& Key)
+{
+	if (Key.IsEmpty()) { return false; }
+	TArray<FPlayerEvent> Events;
+	Collect(World, Civ, Events);
+	return Events.ContainsByPredicate([&Key](const FPlayerEvent& E) { return E.PutOffKey == Key && E.bBlocking; });
+}
+
+void PutOff(FXWWorld& World, FCivilizationHandle Civ, const FString& Key)
+{
+	TArray<FPlayerEvent> Events;
+	Collect(World, Civ, Events);
+	FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+	if (!CivData) { return; }
+	CivData->PutOffEvents.RemoveAll([&Events](const FString& Old)   // 情况已经变了的（人救起来了、传教停了、动荡结束了）清掉
+	{
+		return !Events.ContainsByPredicate([&Old](const FPlayerEvent& E) { return E.PutOffKey == Old; });
+	});
+	CivData->PutOffEvents.AddUnique(Key);
 }
 
 } // namespace XWPlayerEvents

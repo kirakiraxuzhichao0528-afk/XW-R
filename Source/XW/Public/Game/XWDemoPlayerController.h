@@ -368,6 +368,10 @@ private:
 	double NotifyAt = -1.0;
 	void AddHappening(FXWHappening Happening);
 	void TickNotifications();
+	/** 通知栏条目 Key → 事件的「先不管」key（玩家介入 B-d） */
+	TMap<FString, FString> NotifyPutOffKeys;
+	/** 对一件挡回合的事件点「先不管」：下 PutOff 指令（B-d） */
+	void PutOffEvent(const FString& PutOffKey);
 
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;

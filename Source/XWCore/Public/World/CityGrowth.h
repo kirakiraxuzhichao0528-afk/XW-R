@@ -93,6 +93,8 @@ struct FCityGrowthParams
 };
 
 
+class FXWWorld;
+
 namespace XWCityGrowth
 {
 	/** 长到下一个人口需要多少食物 */
@@ -156,4 +158,10 @@ namespace XWCityGrowth
 		FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
 		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
 		bool& bOutImmigrant);
+
+	/** 这个人能不能饿死：是这座城的市民、不是王（玩家介入 B-d） */
+	XWCORE_API bool CanStarve(const FXWWorld& World, FCityHandle City, FPersonHandle Person);
+
+	/** AI 的城饿肚子时挑谁死：序列最低的先，同序列按市民数组序；没人可挑返回空 */
+	XWCORE_API FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle City);
 }

@@ -465,6 +465,7 @@ void AXWDemoPlayerController::EnterGame()
 			.OnDismiss_Lambda([WeakThis](int32 I)
 			{
 				if (!WeakThis.IsValid() || !WeakThis->NotifyEntries.IsValidIndex(I)) { return; }
+				if (const FString* PutOffKey = WeakThis->NotifyPutOffKeys.Find(WeakThis->NotifyEntries[I].Key)) { WeakThis->PutOffEvent(*PutOffKey); return; }   // 先不管（B-d）
 				const AXWDemoGameMode* M = WeakThis->GetDemoMode();
 				const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
 				WeakThis->NotifyDismissed.Add(WeakThis->NotifyEntries[I].Key, W ? W->GetCurrentTurn() : 0);
@@ -1190,12 +1191,30 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 {
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
-	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）：选中他
+	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
+	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));
+}
+
+void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	FXWCommand C;
+	C.Verb = ECommandVerb::PutOff;
+	C.Issuer = XWDiplomacy::GetKing(*World, Civ);
+	C.Id = FName(*PutOffKey);
+	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+	ShowToast(Result.bOk ? NSLOCTEXT("XWDemo", "PutOffDone", "先不管了：这件事降成提醒，情况变了再挡") : FText::FromString(Result.Text), !Result.bOk);
+	CachedEventsAt = -1.0;
+	NotifyAt = -1.0;
+	TickNotifications();
 }
 
 void AXWDemoPlayerController::PressTurnButton()
@@ -2088,6 +2107,7 @@ void AXWDemoPlayerController::TickNotifications()
 	CollectPlayerEvents(CachedEvents);
 	CachedEventsAt = Now;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	NotifyPutOffKeys.Reset();
 	for (const FPlayerEvent& E : CachedEvents)
 	{
 		const FString Key = FString::Printf(TEXT("E|%s|%s"), *E.Kind.ToString(), *E.Text);
@@ -2095,9 +2115,11 @@ void AXWDemoPlayerController::TickNotifications()
 		if (!E.bBlocking && NotifyDismissed.Contains(Key)) { continue; }
 		FXWNotifyEntry& N = NotifyEntries.AddDefaulted_GetRef();
 		N.Kind = E.bBlocking ? 0 : 1;
-		N.Text = E.Text;
-		N.bDismissable = !E.bBlocking;
+		N.Text = E.bPutOff ? E.Text + TEXT("（先不管）") : E.Text;
+		N.bDismissable = !E.bBlocking || !E.PutOffKey.IsEmpty();
+		N.bPutOff = E.bBlocking && !E.PutOffKey.IsEmpty();   // 挡着、能先不管（B-d）
 		N.Key = Key;
+		if (N.bPutOff) { NotifyPutOffKeys.Add(Key, E.PutOffKey); }
 		const FPlayerEvent Copy = E;
 		NotifyActions.Add([WeakThis, Copy]() { if (WeakThis.IsValid()) { WeakThis->GoToEvent(Copy); } });
 	}

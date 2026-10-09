@@ -18,6 +18,8 @@ struct FXWNotifyEntry
 	bool bDismissable = false;
 	/** 宿主认它（点了跳哪、划掉记哪） */
 	FString Key;
+	/** 挡回合但能「先不管」的事件：划掉的按钮写「先不管」，交给宿主下指令（玩家介入 B-d） */
+	bool bPutOff = false;
 };
 
 DECLARE_DELEGATE_OneParam(FOnXWNotify, int32 /*Index*/);

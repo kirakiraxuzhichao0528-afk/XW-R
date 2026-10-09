@@ -38,6 +38,8 @@
 #include "World/Equipping.h"
 #include "World/Improving.h"
 #include "World/LandmarkTrials.h"
+#include "World/CityGrowth.h"
+#include "World/PlayerEvents.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
 #include "World/SkillSlots.h"
@@ -129,6 +131,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Standby:             return TEXT("待命");
 	case ECommandVerb::Delegate:            return TEXT("托管");
 	case ECommandVerb::Dequeue:             return TEXT("撤下");
+	case ECommandVerb::Starve:              return TEXT("饿死");
+	case ECommandVerb::PutOff:              return TEXT("先不管");
 	case ECommandVerb::CityPass:            return TEXT("城空过");
 	default:                                return TEXT("?");
 	}
@@ -137,7 +141,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -557,6 +561,15 @@ namespace
 			const FCity* City = World.GetCities().Find(C.City);
 			return City && City->ProductionQueue.IsValidIndex(C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), TEXT("队列里没有这一项"));   // 不写 Slot = 队首
 		}
+		case ECommandVerb::Starve:   // 饿肚子选谁死（B-d）
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			if (!City || !City->bStarving) { return Fail(TEXT("NotStarving"), TEXT("这座城没在饿肚子")); }
+			if (!City->Citizens.Contains(C.Target)) { return Fail(TEXT("NotHere"), TEXT("他不在这座城里")); }
+			return XWCityGrowth::CanStarve(World, C.City, C.Target) ? Ok() : Fail(TEXT("King"), TEXT("王不会饿死"));
+		}
+		case ECommandVerb::PutOff:   // 先不管（B-d）
+			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), TEXT("没有这件能先不管的事"));
 		case ECommandVerb::Delegate:   // 托管（A-7d）
 		{
 			if (C.Id.IsNone()) { return World.PersonJobs.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), TEXT("没在托管")); }
@@ -726,6 +739,18 @@ namespace
 			FCity* City = World.GetCities().Find(C.City);
 			return City && XWProduction::Shelve(*City, C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), TEXT("队列里没有这一项"));
 		}
+		case ECommandVerb::Starve:
+		{
+			FCity* City = World.GetCities().Find(C.City);
+			const FPerson* Dying = World.GetEntities().FindPerson(C.Target);
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」存粮见底，选了「%s」饿死"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
+			if (City) { City->bStarving = false; }
+			World.KillPerson(C.Target);   // 理性回犹格
+			return Ok();
+		}
+		case ECommandVerb::PutOff:
+			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
+			return Ok();
 		case ECommandVerb::Delegate:
 		{
 			World.PersonJobs.Remove(A);
