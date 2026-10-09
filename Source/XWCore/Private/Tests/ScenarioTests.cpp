@@ -58,6 +58,8 @@
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
+#include "World/YogStart.h"
+#include "World/Diplomacy.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -1718,6 +1720,45 @@ namespace XWScenario
 			if (!C) { Run.Fail(Index, TEXT("没有这座城")); return; }
 			C->Governor = Run.Get(Who);
 		}
+		else if (Do == TEXT("YogStart"))
+		{
+			// 开局选首都（玩家介入 A-4a）：{"Do":"YogStart","Tile":[列,行] 或 "推荐"（推荐城址的第一个）,"Name":"城名","As":"主角的 Id","Expect":"可以"}；
+			// 成了的话犹格文明接在文明序号最后、城按城名记
+			const FString Name = S.GetStringField(TEXT("Name"));
+			int32 Tile = TileAt(Run, S, TEXT("Tile"));
+			FString TileText;
+			if (S.TryGetStringField(TEXT("Tile"), TileText) && TileText == TEXT("推荐"))
+			{
+				TArray<int32> Sites;
+				XWYogStart::RecommendSites(Run.World, 1, Sites);
+				Tile = Sites.Num() > 0 ? Sites[0] : INDEX_NONE;
+			}
+			FCivilizationHandle Civ;
+			const EYogStartResult Got = XWYogStart::Found(Run.World, Tile, Name, &Civ);
+			FString Expect = GetYogStartResultName(EYogStartResult::Ok);
+			S.TryGetStringField(TEXT("Expect"), Expect);
+			if (Expect != GetYogStartResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("建首都想要「%s」，实际「%s」"), *Expect, GetYogStartResultName(Got))); return; }
+			if (Got != EYogStartResult::Ok) { return; }
+			Run.CivList.Add(Civ);
+			Run.Cities.Add(Name, Run.World.GetCities().GetCapitalOf(Civ));
+			FString As;
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, XWDiplomacy::GetKing(Run.World, Civ)); }
+		}
+		else if (Do == TEXT("YogChild"))
+		{
+			// 亚当孕育第一人（A-4a）：{"Do":"YogChild","Index":0,"Name":"名字（可省）","As":"Id","Expect":"可以"}
+			int32 Pick = 0;
+			S.TryGetNumberField(TEXT("Index"), Pick);
+			FString Name;
+			S.TryGetStringField(TEXT("Name"), Name);
+			FPersonHandle Child;
+			const EYogStartResult Got = XWYogStart::BirthChild(Run.World, Pick, Name, &Child);
+			FString Expect = GetYogStartResultName(EYogStartResult::Ok);
+			S.TryGetStringField(TEXT("Expect"), Expect);
+			if (Expect != GetYogStartResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("生亚当之子想要「%s」，实际「%s」"), *Expect, GetYogStartResultName(Got))); return; }
+			FString As;
+			if (Got == EYogStartResult::Ok && S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Child); }
+		}
 		else if (Do == TEXT("Nest"))
 		{
 			// 在一格直接建巢穴（d4-d）：{"Do":"Nest","Tile":[列,行],"Mother":"母","Scout":"探"}（后两项给巢母、斥候起场景名）
@@ -2232,6 +2273,37 @@ namespace XWScenario
 			{
 				const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 				if (!FC || City->UnrestGod != FC->PrimaryGod) { Run.Fail(Index, FString::Printf(TEXT("动荡的想要是文明 %d 的神"), CivIndex)); }
+			}
+		}
+		else if (Check == TEXT("Yog"))
+		{
+			// 犹格开局（A-4a）：{"Check":"Yog","City":"城名","Hero":"主角 Id","Child":"亚当之子 Id（可省）"}——由玩家操控、只有这一座城且是首都、
+			// 文明名 = 城名、主角在城里且是城主和王（律令之前也是）；亚当之子在城外、离市中心 1 ~ 2 格、属于犹格文明、理性容量在模板范围里
+			const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(Run.World);
+			const FCivilization* CivData = Run.World.GetEntities().FindCivilization(Civ);
+			if (!CivData) { Run.Fail(Index, TEXT("没有犹格文明")); return; }
+			const FString CityName = S.GetStringField(TEXT("City"));
+			TArray<FCityHandle> Owned;
+			Run.World.GetCities().GetCitiesOf(Civ, Owned);
+			const FCity* City = Owned.Num() == 1 ? Run.World.GetCities().Find(Owned[0]) : nullptr;
+			if (!City) { Run.Fail(Index, FString::Printf(TEXT("犹格文明想要正好一座城，实际 %d 座"), Owned.Num())); return; }
+			if (!Run.World.IsPlayerControlled(Civ)) { Run.Fail(Index, TEXT("犹格文明想要由玩家操控")); }
+			if (!City->bIsCapital) { Run.Fail(Index, TEXT("那座城想要是首都")); }
+			if (City->Name != CityName || CivData->Name != CityName) { Run.Fail(Index, FString::Printf(TEXT("城名「%s」、文明名「%s」想要都是「%s」"), *City->Name, *CivData->Name, *CityName)); }
+			const FPersonHandle Hero = Run.Get(S.GetStringField(TEXT("Hero")));
+			const FPerson* HeroP = Run.World.GetEntities().FindPerson(Hero);
+			if (!HeroP || HeroP->Name != XWYogStart::GetProtagonist().Name) { Run.Fail(Index, TEXT("主角想要是 Protagonist.json 里的那个人")); }
+			if (Run.World.GetCities().GetCityOf(Hero) != Owned[0]) { Run.Fail(Index, TEXT("主角想要在首都里")); }
+			if (City->Governor != Hero || XWDiplomacy::GetKing(Run.World, Civ) != Hero) { Run.Fail(Index, TEXT("主角想要是首都的城主和王")); }
+			FString ChildId;
+			if (S.TryGetStringField(TEXT("Child"), ChildId))
+			{
+				const FPerson* ChildP = Run.Person(ChildId);
+				if (!ChildP) { Run.Fail(Index, ChildId + TEXT(" 不在")); return; }
+				const int32 Dist = ChildP->IsOnMap() ? Run.World.GetGrid().GetDistance(ChildP->TileIndex, City->CenterTile) : -1;
+				if (Dist < 1 || Dist > 2) { Run.Fail(Index, FString::Printf(TEXT("亚当之子想要在城外离市中心 1 ~ 2 格，实际 %d"), Dist)); }
+				if (ChildP->Civilization != Civ) { Run.Fail(Index, TEXT("亚当之子想要属于犹格文明")); }
+				if (ChildP->ReasonCapacity < 2000.0f || ChildP->ReasonCapacity > 2800.0f) { Run.Fail(Index, FString::Printf(TEXT("亚当之子的理性容量想要在 2000 ~ 2800，实际 %.0f"), ChildP->ReasonCapacity)); }
 			}
 		}
 		else if (Check == TEXT("InCity"))

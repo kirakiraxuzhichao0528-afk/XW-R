@@ -261,3 +261,5 @@ Aging,MortalLifespan,80,凡人寿命的中值（岁）
 Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
 Aging,RankBonus,10 | 20 | 30 | 500 | 3000,每升一档序列加的寿命，逐档累加：初阶 · 中阶 · 高阶 · 圣徒 · 天使；准神及以上不老死
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
+YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
+YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）

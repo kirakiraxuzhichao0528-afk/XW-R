@@ -63,6 +63,7 @@ FXWWorld::FXWWorld()
 	AIParams = XWParams::Get<FAIParams>();
 	ExperienceParams = XWParams::Get<FExperienceParams>();
 	AgingParams = XWParams::Get<FAgingParams>();
+	YogStartParams = XWParams::Get<FYogStartParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
@@ -2015,7 +2016,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			{
 				// ⭐ 2026-09-26（ER-6-4）：有政体才有城主。律令之前先把建城的人记下来，
 				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
-				if (XWGovernor::GetGovernmentOf(Civ, *this))
+				if (XWGovernor::GetGovernmentOf(Civ, *this) || IsOneCityCivilization(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
 				{
 					NewCity->Governor = Founder;
 				}

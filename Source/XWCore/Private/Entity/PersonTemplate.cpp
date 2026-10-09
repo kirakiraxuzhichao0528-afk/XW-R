@@ -141,6 +141,8 @@ namespace
 	const TCHAR* TemplateFile = TEXT("PersonTemplates.json");
 
 	FPersonTemplate& DefaultStorage() { static FPersonTemplate T; return T; }
+	/** 全部模板（Id → 模板；玩家介入 A-4a） */
+	TMap<FName, FPersonTemplate>& AllStorage() { static TMap<FName, FPersonTemplate> M; return M; }
 	bool& TemplatesLoaded() { static bool b = false; return b; }
 
 	/** 一个分布：若干档 {min, max, weight, shape(均匀 / 正态 / 偏低), center, deviation, skew} */
@@ -199,6 +201,7 @@ namespace
 	{
 		FPersonTemplate Default;
 		bool bFoundDefault = false;
+		TMap<FName, FPersonTemplate> All;
 		TSharedPtr<FJsonObject> Root;
 		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
 		if (XWData::LoadJson(TemplateFile, Root, OutErrors) && Root->TryGetArrayField(TEXT("templates"), List))
@@ -243,6 +246,8 @@ namespace
 
 				FString Why;
 				if (OutErrors.Num() == Before && !T.Validate(Why)) { OutErrors.Add(FString::Printf(TEXT("%s：%s"), TemplateFile, *Why)); }
+				if (All.Contains(T.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 模板 Id 重复：%s"), TemplateFile, *Id)); }
+				All.Add(T.Id, T);
 				if (T.Id == TEXT("Default")) { Default = T; bFoundDefault = true; }
 			}
 		}
@@ -253,6 +258,7 @@ namespace
 		if (!bFoundDefault) { OutErrors.Add(FString::Printf(TEXT("%s 里没有 id 为 Default 的模板"), TemplateFile)); }
 
 		DefaultStorage() = MoveTemp(Default);
+		AllStorage() = MoveTemp(All);
 		TemplatesLoaded() = true;
 	}
 
@@ -270,6 +276,12 @@ const FPersonTemplate& GetDefault()
 	return DefaultStorage();
 }
 
+
+const FPersonTemplate* Find(FName Id)
+{
+	GetDefault();   // 没读过先读
+	return AllStorage().Find(Id);
+}
 
 FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 {

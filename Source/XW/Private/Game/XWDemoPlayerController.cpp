@@ -404,6 +404,11 @@ void AXWDemoPlayerController::EnterGame()
 				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
 				return false;
 			}
+			if (Mode && Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
+			{
+				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "SaveBeforeStart", "先选首都、让亚当孕育第一人，再存档"), true);
+				return false;
+			}
 			const bool bOk = Mode && Mode->SaveManual(ExistingPath, Name);
 			if (bOk)
 			{
@@ -507,6 +512,11 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 			if (Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
 			{
 				ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
+				return;
+			}
+			if (Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
+			{
+				ShowToast(NSLOCTEXT("XWDemo", "SaveBeforeStart", "先选首都、让亚当孕育第一人，再存档"), true);
 				return;
 			}
 			const bool bOk = Mode->SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));

@@ -96,6 +96,20 @@ public:
 	 */
 	bool IsFreshStart() const { return bFreshStart; }
 
+	/**
+	 * 开局还差哪一步（玩家介入 A-4a）：真开局从「选首都」开始，建好首都是「亚当之子」，生下来就完了。
+	 * 差着的时候不让结束回合、不让存档。不进存档：读档进来就是完了的
+	 */
+	enum class EYogStartStage : uint8 { None, Capital, Child };
+	EYogStartStage GetYogStartStage() const { return YogStartStage; }
+	bool IsYogStartPending() const { return YogStartStage != EYogStartStage::None; }
+
+	/** 选首都：犹格文明诞生（`XWYogStart::Found`），弹布告「犹格文明诞生」，进入「亚当之子」 */
+	EYogStartResult FoundYogCapital(int32 Tile, const FString& CityName);
+
+	/** 亚当孕育第一人：生下第 Index 个候选（`XWYogStart::BirthChild`），开局完了 */
+	EYogStartResult BirthAdamChild(int32 Index, const FString& Name);
+
 	// --- ⭐⭐ 布告日志（NB.2）------------------------------------------
 	//
 	//   ⚠️ 为什么在这里而不在 PlayerController：
@@ -239,6 +253,9 @@ private:
 
 	/** ⭐ 真开局 = true；⚠️ 读档换掉世界时置 false（NB.1） */
 	bool bFreshStart = false;
+
+	/** 开局还差哪一步（A-4a）：真开局置「选首都」，读档置「完了」 */
+	EYogStartStage YogStartStage = EYogStartStage::None;
 
 	/** ⭐ 本局弹过的布告（NB.2）—— ⚠️ 真开局清空，读档从摘要里换上 */
 	TArray<FXWNoticeRecord> NoticeLog;

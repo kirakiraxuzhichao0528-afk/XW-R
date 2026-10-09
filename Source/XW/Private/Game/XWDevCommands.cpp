@@ -20,6 +20,8 @@
 #include "World/Commands.h"
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
+#include "World/YogStart.h"
+#include "World/CivilizationBirth.h"
 #include "World/Experience.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
@@ -2051,6 +2053,63 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	// --- 开局（玩家介入 A-4a）：选首都、亚当孕育第一人的界面做好之前先用这几条 ---
+
+	void YogSites(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<int32> Tiles;
+		XWYogStart::RecommendSites(World, World.YogStartParams.RecommendedSites, Tiles);
+		XW_DEV_LOG(TEXT("推荐城址 %d 个（城址分从高到低）："), Tiles.Num());
+		for (int32 Tile : Tiles)
+		{
+			XW_DEV_LOG(TEXT("  格 %d（%d, %d）：城址分 %.1f"), Tile, Tile % World.GetGrid().GetWidth(), Tile / World.GetGrid().GetWidth(), XWCivBirth::ScoreCitySite(Tile, World));
+		}
+	}
+
+	void YogFound(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Yog.Found <格 | 推荐> [城名=犹格之城]（开局选首都：犹格文明诞生，主角建城入城；「推荐」= 推荐城址的第一个）")); return; }
+		int32 Tile = FCString::Atoi(*Args[0]);
+		if (Args[0] == TEXT("推荐"))
+		{
+			TArray<int32> Sites;
+			XWYogStart::RecommendSites(*Mode->GetSimWorldForDev(), 1, Sites);
+			Tile = Sites.Num() > 0 ? Sites[0] : INDEX_NONE;
+		}
+		const FString Name = Args.Num() >= 2 ? Args[1] : FString(TEXT("犹格之城"));
+		const EYogStartResult Result = Mode->FoundYogCapital(Tile, Name);
+		XW_DEV_LOG(TEXT("在格 %d 建首都「%s」：%s"), Tile, *Name, GetYogStartResultName(Result));
+	}
+
+	void YogChildren(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		TArray<FPerson> Candidates;
+		XWYogStart::RollChildren(*Mode->GetSimWorldForDev(), Candidates);
+		XW_DEV_LOG(TEXT("亚当之子的候选 %d 个："), Candidates.Num());
+		for (int32 I = 0; I < Candidates.Num(); ++I)
+		{
+			const FPerson& P = Candidates[I];
+			TArray<FString> Growth;
+			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Growth.Add(FString::Printf(TEXT("%s %.2f"), GetAttributeName((EAttribute)A), P.Attributes.Growth[A])); }
+			XW_DEV_LOG(TEXT("  %d：%s，%s，%d 岁，理性容量 %.0f，成长 %s"), I, *P.Name, GetGenderName(P.Gender), P.Age, P.ReasonCapacity, *FString::Join(Growth, TEXT("、")));
+		}
+	}
+
+	void YogChild(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Yog.Child <第几个（从 0 数）> [名字]（亚当孕育第一人：他站到首都旁边）")); return; }
+		const int32 Index = FCString::Atoi(*Args[0]);
+		const EYogStartResult Result = Mode->BirthAdamChild(Index, Args.Num() >= 2 ? Args[1] : FString());
+		XW_DEV_LOG(TEXT("生下第 %d 个候选：%s"), Index, GetYogStartResultName(Result));
+	}
+
 	void LogOpen(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2186,6 +2245,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
+	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "列推荐的首都城址（城址分最高的几格）。用法：XW.Yog.Sites", YogSites)
+	XW_DEV_COMMAND(GXWDevYogFound, "XW.Yog.Found", "开局选首都：犹格文明诞生，主角建城入城（只在新开一局还没选首都时有效）。用法：XW.Yog.Found <格 | 推荐> [城名]", YogFound)
+	XW_DEV_COMMAND(GXWDevYogChildren, "XW.Yog.Children", "列亚当之子的候选。用法：XW.Yog.Children", YogChildren)
+	XW_DEV_COMMAND(GXWDevYogChild, "XW.Yog.Child", "亚当孕育第一人：生下第几个候选（从 0 数），可改名。用法：XW.Yog.Child <n> [名字]", YogChild)
 	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "列一个人现在能演哪些剧情的哪个角色位。用法：XW.Story.Check <人>", StoryCheck)
 
 	#undef XW_DEV_COMMAND

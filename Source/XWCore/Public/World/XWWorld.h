@@ -63,6 +63,7 @@
 #include "World/ReasonPool.h"
 #include "World/Experience.h"
 #include "World/Aging.h"
+#include "World/YogStart.h"
 #include "Story/StoryEngine.h"
 
 class FMapGenContext;
@@ -474,6 +475,7 @@ public:
 	 *    而那是整个项目复现 bug 的地基。
 	 */
 	FRandomStream& GetSimulationStream() { return SimulationStream; }
+	const FRandomStream& GetSimulationStream() const { return SimulationStream; }
 
 	FReasonPool& GetReasonPool() { return ReasonPool; }
 	const FReasonPool& GetReasonPool() const { return ReasonPool; }
@@ -998,6 +1000,9 @@ public:
 
 	/** 年龄与寿命的数值（玩家介入 A-3h） */
 	FAgingParams AgingParams;
+
+	/** 开局的数值（玩家介入 A-4a：亚当之子几个候选、推荐几个城址） */
+	FYogStartParams YogStartParams;
 
 	/** 碎片剧情的状态（玩家介入 A-3f1）：剧情的随机流、待结算的触发、发生过的记录、各文明认识谁。进存档 */
 	FStoryState StoryState;

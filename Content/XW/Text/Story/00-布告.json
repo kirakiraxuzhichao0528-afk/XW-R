@@ -9,6 +9,7 @@
   "Stories": [
     {"Id": "Notice.Opening.Barrier", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Once": "一局一次", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
     {"Id": "Notice.Chronicle", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
-    {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "游戏结束", "Pages": [{"Text": "犹格文明覆灭了。"}]}
+    {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "游戏结束", "Pages": [{"Text": "犹格文明覆灭了。"}]},
+    {"Id": "Notice.YogBorn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明诞生", "Pages": [{"Text": "门开了一道缝。{Subject}——你的城，立在这里了。"}]}
   ]
 }

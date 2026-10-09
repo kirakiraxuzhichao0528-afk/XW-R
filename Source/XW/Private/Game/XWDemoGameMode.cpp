@@ -220,6 +220,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	// ⭐ 真开局走这条路 —— ⚠️ 开局剧本只在这里置位（NB.1）
 	bFreshStart = true;
+	YogStartStage = EYogStartStage::Capital;   // 开局先选首都、再让亚当孕育第一人（A-4a）
 
 	// ⚠️ 新的一局，日志从头开始（NB.2）
 	NoticeLog.Reset();
@@ -354,6 +355,15 @@ void AXWDemoGameMode::StepTurn()
 		}
 		return;
 	}
+	if (IsYogStartPending())   // 开局还没选首都 / 亚当之子还没生（A-4a）：先做完
+	{
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+		{
+			PC->ShowToast(YogStartStage == EYogStartStage::Capital ? NSLOCTEXT("XWDemo", "YogStartCapital", "先选首都") : NSLOCTEXT("XWDemo", "YogStartChild", "先让亚当孕育第一人"), true);
+		}
+		QueuedTurns = 0;
+		return;
+	}
 	if (IsModelThinking())
 	{
 		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，第 %d 回合还没结束"), World->GetCurrentTurn());
@@ -400,6 +410,40 @@ void AXWDemoGameMode::StepTurns(int32 Count)
 {
 	QueuedTurns += FMath::Max(0, Count);
 	PumpTurns();
+}
+
+EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& CityName)
+{
+	if (!World.IsValid()) { return EYogStartResult::NoCivilization; }
+	if (YogStartStage != EYogStartStage::Capital) { return EYogStartResult::AlreadyFounded; }
+	const EYogStartResult Result = XWYogStart::Found(*World, Tile, CityName);
+	if (Result != EYogStartResult::Ok) { return Result; }
+	YogStartStage = EYogStartStage::Child;
+	RefreshView();
+	// 镜头对到首都（之后亚当之子也站在这一带）
+	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
+	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
+	{
+		Pawn->SetFocusLocation(Renderer->GetTileWorldLocation(Tile, World->GetGrid().GetWidth(), World->GetGrid().GetHeight()));
+	}
+	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
+	{
+		FXWNoticeArgs Args;
+		Args.Subject = CityName.TrimStartAndEnd();
+		PC->ShowNotice(TEXT("Notice.YogBorn"), Args);
+	}
+	return Result;
+}
+
+EYogStartResult AXWDemoGameMode::BirthAdamChild(int32 Index, const FString& Name)
+{
+	if (!World.IsValid()) { return EYogStartResult::NoCivilization; }
+	if (YogStartStage == EYogStartStage::Capital) { return EYogStartResult::NoCivilization; }
+	const EYogStartResult Result = XWYogStart::BirthChild(*World, Index, Name);
+	if (Result != EYogStartResult::Ok) { return Result; }
+	YogStartStage = EYogStartStage::None;
+	RefreshView();
+	return Result;
 }
 
 void AXWDemoGameMode::PumpTurns()
@@ -641,6 +685,11 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，不能存档"));
 		return false;
 	}
+	if (IsYogStartPending())   // 开局没做完（A-4a）：存档不记这一步，读回来就接不上
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 开局还没选首都 / 亚当之子还没生，不能存档"));
+		return false;
+	}
 	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
 	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
 }
@@ -724,6 +773,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 
 	// ⚠️⚠️ 读档不是真开局 —— ⭐ 不该再把开局剧本弹一遍（NB.1）
 	bFreshStart = false;
+	YogStartStage = EYogStartStage::None;   // 存档都是开局完了以后的（A-4a：差着的时候不让存）
 
 	// ⭐⭐ 日志换成存档里那份（NB.2）——
 	//    ⚠️ `Once` 靠它才能在读档后仍然拦住屏障那条

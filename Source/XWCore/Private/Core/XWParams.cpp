@@ -38,6 +38,7 @@
 #include "World/Observation.h"
 #include "World/Experience.h"
 #include "World/Aging.h"
+#include "World/YogStart.h"
 
 namespace
 {
@@ -326,6 +327,12 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
+	void Visit(FYogStartParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
+		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
+	}
+
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
@@ -508,6 +515,7 @@ namespace
 			MakeEntry<FAIParams>(TEXT("AI")),
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
+			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 		};
 		return List;
 	}
@@ -692,3 +700,4 @@ XW_DEFINE_PARAMS(FPersonMovementParams)
 XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
+XW_DEFINE_PARAMS(FYogStartParams)

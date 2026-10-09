@@ -1,0 +1,269 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/YogStart.h"
+
+#include "Core/XWData.h"
+#include "Dom/JsonObject.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/PersonTemplate.h"
+#include "Entity/PersonTypes.h"
+#include "Movement/MovementRules.h"
+#include "Story/StoryEngine.h"
+#include "World/CivilizationBirth.h"
+#include "World/ReasonPool.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetYogStartResultName(EYogStartResult Result)
+{
+	switch (Result)
+	{
+	case EYogStartResult::Ok:             return TEXT("可以");
+	case EYogStartResult::AlreadyFounded: return TEXT("犹格文明已经有了");
+	case EYogStartResult::NoPlayerGod:    return TEXT("神谱里没有犹格");
+	case EYogStartResult::BadSite:        return TEXT("这一格不能建城");
+	case EYogStartResult::EmptyName:      return TEXT("城名是空的");
+	case EYogStartResult::NoCivilization: return TEXT("还没有犹格文明，先选首都");
+	case EYogStartResult::ChildBorn:      return TEXT("亚当之子已经生过了");
+	case EYogStartResult::BadIndex:       return TEXT("没有这个候选");
+	case EYogStartResult::NoRoom:         return TEXT("首都旁边找不到能站的空格");
+	default:                              return TEXT("?");
+	}
+}
+
+namespace XWYogStart
+{
+namespace
+{
+	const TCHAR* ProtagonistFile = TEXT("Protagonist.json");
+	/** 亚当之子的人物模板（`PersonTemplates.json`） */
+	const TCHAR* ChildTemplate = TEXT("亚当之子");
+
+	FProtagonistDef& Storage() { static FProtagonistDef D; return D; }
+	bool& Loaded() { static bool b = false; return b; }
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		FProtagonistDef Def;
+		TSharedPtr<FJsonObject> Root;
+		if (XWData::LoadJson(ProtagonistFile, Root, OutErrors))
+		{
+			if (!Root->TryGetStringField(TEXT("name"), Def.Name) || Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 缺 name"), ProtagonistFile)); }
+			FString Gender;
+			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderName, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s 的 gender 要写「男」或「女」"), ProtagonistFile)); }
+			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s 的 age 要是正整数"), ProtagonistFile)); }
+			double Capacity = 0.0;
+			if (!Root->TryGetNumberField(TEXT("reasonCapacity"), Capacity) || Capacity <= 0.0) { OutErrors.Add(FString::Printf(TEXT("%s 的 reasonCapacity 要是正数"), ProtagonistFile)); }
+			Def.ReasonCapacity = (float)Capacity;
+			const TSharedPtr<FJsonObject>* Growth = nullptr;
+			if (!Root->TryGetObjectField(TEXT("attributeGrowth"), Growth)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 attributeGrowth（按四维的中文名写）"), ProtagonistFile)); }
+			else
+			{
+				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+				{
+					double Value = 0.0;
+					if (!(*Growth)->TryGetNumberField(GetAttributeName((EAttribute)A), Value) || Value <= 0.0)
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s 的 attributeGrowth 缺「%s」或不是正数"), ProtagonistFile, GetAttributeName((EAttribute)A)));
+						continue;
+					}
+					Def.Growth[A] = (float)Value;
+				}
+			}
+		}
+		Storage() = MoveTemp(Def);
+		Loaded() = true;
+	}
+
+	FXWDataTableRegistrar GTable(TEXT("Protagonist"), [](TArray<FString>& OutErrors)
+	{
+		Load(OutErrors);
+		if (!XWPersonTemplates::Find(FName(ChildTemplate))) { OutErrors.Add(FString::Printf(TEXT("PersonTemplates.json 里没有模板「%s」（亚当之子用）"), ChildTemplate)); }
+	});
+
+	/** 开局用的随机流：按世界随机流的初始种子定（不消耗世界的随机流），Salt 区分用途 */
+	FRandomStream StartStream(const FXWWorld& World, int32 Salt)
+	{
+		return FRandomStream((int32)HashCombine(GetTypeHash(World.GetSimulationStream().GetInitialSeed()), GetTypeHash(Salt)));
+	}
+
+	/** 这一格能不能站人建城：建城的合法判定 + 站得住 + 没人 */
+	bool IsFreeSite(const FXWWorld& World, int32 Tile)
+	{
+		if (!World.GetGrid().IsValidIndex(Tile)) { return false; }
+		if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return false; }
+		if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return false; }
+		return !World.GetOccupancy().IsOccupied(Tile);
+	}
+
+	/** 首都旁边第一块能站的空格：先挨着的一圈，再往外一圈（格子序） */
+	int32 FindChildTile(const FXWWorld& World, int32 Center)
+	{
+		for (int32 Radius = 1; Radius <= 2; ++Radius)
+		{
+			TArray<int32> Ring;
+			World.GetGrid().GetSpiral(Center, Radius, Ring);
+			for (int32 Tile : Ring)
+			{
+				if (Tile == Center || !World.GetGrid().IsValidIndex(Tile) || World.GetGrid().GetDistance(Center, Tile) != Radius) { continue; }
+				if (World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile)) { continue; }
+				if (XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return Tile; }
+			}
+		}
+		return INDEX_NONE;
+	}
+}
+
+const FProtagonistDef& GetProtagonist()
+{
+	if (!Loaded())
+	{
+		TArray<FString> Errors;
+		Load(Errors);
+		XWData::LogErrors(TEXT("Protagonist"), Errors);
+	}
+	return Storage();
+}
+
+FCivilizationHandle FindYogCivilization(const FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle Civ : Civs) { if (World.IsOneCityCivilization(Civ)) { return Civ; } }
+	return FCivilizationHandle();
+}
+
+EYogStartResult CheckFound(const FXWWorld& World, int32 Tile, const FString& CityName)
+{
+	if (FindYogCivilization(World).IsSet()) { return EYogStartResult::AlreadyFounded; }
+	if (!World.GetGods().FindPlayerGod().IsSet()) { return EYogStartResult::NoPlayerGod; }
+	if (CityName.TrimStartAndEnd().IsEmpty()) { return EYogStartResult::EmptyName; }
+	if (!IsFreeSite(World, Tile)) { return EYogStartResult::BadSite; }
+	return EYogStartResult::Ok;
+}
+
+EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FCivilizationHandle* OutCiv)
+{
+	const FString CityName = InCityName.TrimStartAndEnd();
+	const EYogStartResult Check = CheckFound(World, Tile, CityName);
+	if (Check != EYogStartResult::Ok) { return Check; }
+
+	// 犹格文明：文明名 = 首都名（用户 2026-10-09 定甲），绑犹格（同开国者建国，走 `BindPrimaryFaith`）
+	FCivilization CivData;
+	CivData.Name = CityName;
+	CivData.StartTile = Tile;
+	CivData.Treasury.Set(EYieldType::Gold, World.InitialTreasuryGold);
+	const FCivilizationHandle Civ = World.GetEntities().AddCivilization(MoveTemp(CivData));
+	if (!Civ.IsSet()) { return EYogStartResult::BadSite; }
+	World.GetKnowledgeSystemMutable().InitializeCivilization(Civ, World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
+	World.GetGods().BindPrimaryFaith(World.GetGods().FindPlayerGod(), Civ, World.GetEntities());
+
+	// 主角：默认模板打底（运行时字段都有），再换成 `Protagonist.json` 的固定数据
+	FRandomStream Stream = StartStream(World, 1);
+	FPerson Person = XWPersonTemplates::RollDefault(Stream);
+	const FProtagonistDef& Def = GetProtagonist();
+	const float Base = XWPersonTemplates::GetDefault().AttributeBase;
+	Person.Name = Def.Name;
+	Person.Gender = Def.Gender;
+	Person.Age = Def.Age;
+	Person.ReasonCapacity = Def.ReasonCapacity;   // 申请额：下面按池子实付回写
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		Person.Attributes.Growth[A] = Def.Growth[A];
+		Person.Attributes.Values[A] = Base * Def.Growth[A];
+	}
+	Person.State = EPersonState::OnMap;
+	Person.TileIndex = Tile;
+	Person.MovementLeft = Person.MaxMovement;
+	const FPersonHandle Hero = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
+	if (!Hero.IsSet() || !World.PlacePersonAt(Hero, Tile))
+	{
+		if (Hero.IsSet()) { World.GetEntities().RemovePerson(Hero); }
+		World.GetGods().OnCivilizationLost(Civ);
+		World.GetEntities().RemoveCivilization(Civ);
+		return EYogStartResult::BadSite;
+	}
+	if (FPerson* Spawned = World.GetEntities().FindPerson(Hero)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
+
+	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）
+	const FCityHandle City = World.FoundCityAt(Tile, Civ, CityName, Hero);
+	if (!City.IsSet())
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XW] ⚠️ 犹格文明的首都建不成（格 %d）：检查和建城的判定对不上"), Tile);
+		World.KillPerson(Hero);   // 理性还池子
+		World.GetGods().OnCivilizationLost(Civ);
+		World.GetEntities().RemoveCivilization(Civ);
+		return EYogStartResult::BadSite;
+	}
+	World.RefreshAllKnowledge();
+	UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」诞生：%s在格 %d 建起首都"), *CityName, *Def.Name, Tile);
+	if (OutCiv) { *OutCiv = Civ; }
+	return EYogStartResult::Ok;
+}
+
+void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
+{
+	OutTiles.Reset();
+	struct FSite { int32 Tile; float Score; };
+	TArray<FSite> Sites;
+	const int32 TileCount = World.GetGrid().GetTileCount();
+	for (int32 Tile = 0; Tile < TileCount; ++Tile)
+	{
+		if (IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }
+	}
+	Sites.Sort([](const FSite& A, const FSite& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
+	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I) { OutTiles.Add(Sites[I].Tile); }
+}
+
+void RollChildren(const FXWWorld& World, TArray<FPerson>& Out)
+{
+	Out.Reset();
+	const FPersonTemplate* Template = XWPersonTemplates::Find(FName(ChildTemplate));
+	if (!Template) { return; }
+	FRandomStream Stream = StartStream(World, 2);
+	for (int32 I = 0; I < FMath::Max(1, World.YogStartParams.ChildCandidates); ++I) { Out.Add(XWPersonTemplates::Roll(*Template, Stream)); }
+}
+
+bool IsChildBorn(const FXWWorld& World)
+{
+	// 主角之外犹格文明还有人 = 亚当之子生过了（开局时只有主角；之后城里长人也算，不会再生）
+	const FCivilization* Civ = World.GetEntities().FindCivilization(FindYogCivilization(World));
+	return Civ && Civ->People.Num() >= 2;
+}
+
+EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FPersonHandle* OutPerson)
+{
+	const FCivilizationHandle Civ = FindYogCivilization(World);
+	if (!Civ.IsSet()) { return EYogStartResult::NoCivilization; }
+	if (IsChildBorn(World)) { return EYogStartResult::ChildBorn; }
+	TArray<FPerson> Candidates;
+	RollChildren(World, Candidates);
+	if (!Candidates.IsValidIndex(Index)) { return EYogStartResult::BadIndex; }
+	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+	const int32 Tile = Capital ? FindChildTile(World, Capital->CenterTile) : INDEX_NONE;
+	if (Tile == INDEX_NONE) { return EYogStartResult::NoRoom; }
+
+	FPerson Person = Candidates[Index];
+	if (!Name.TrimStartAndEnd().IsEmpty()) { Person.Name = Name.TrimStartAndEnd(); }
+	Person.State = EPersonState::OnMap;
+	Person.TileIndex = Tile;
+	Person.MovementLeft = Person.MaxMovement;
+	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
+	if (!Child.IsSet() || !World.PlacePersonAt(Child, Tile))
+	{
+		if (Child.IsSet()) { World.GetEntities().RemovePerson(Child); }
+		return EYogStartResult::NoRoom;
+	}
+	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
+	XWStoryEngine::Note(World, TEXT("有人诞生"), Child);   // 碎片剧情（同亚当生人）
+	World.RefreshAllKnowledge();
+	if (const FPerson* P = World.GetEntities().FindPerson(Child))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW] 亚当孕育了「%s」（理性容量 %.0f），站在格 %d"), *P->Name, P->ReasonCapacity, Tile);
+	}
+	if (OutPerson) { *OutPerson = Child; }
+	return EYogStartResult::Ok;
+}
+
+} // namespace XWYogStart

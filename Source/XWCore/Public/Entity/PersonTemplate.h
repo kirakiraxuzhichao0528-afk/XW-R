@@ -146,6 +146,9 @@ namespace XWPersonTemplates
 	 */
 	XWCORE_API FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream);
 
+	/** 按 Id 找模板（`PersonTemplates.json` 里的全部模板；没有 nullptr）。玩家介入 A-4a 起不只 Default，还有「亚当之子」 */
+	XWCORE_API const FPersonTemplate* Find(FName Id);
+
 	/** ⭐ 用默认模板造一个人 */
 	XWCORE_API FPerson RollDefault(FRandomStream& Stream);
 

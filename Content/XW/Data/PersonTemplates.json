@@ -1,5 +1,5 @@
 {
-	"_说明": "人物模板（ER-6-10D D-7）。规则见 docs/基地/1-规格/03-人与序列.md。每个分布是若干档：min / max / weight（相对权重）/ shape（均匀 / 正态 / 偏低）；正态另填 center / deviation，偏低另填 skew。height / weight 按性别各一套。mortalDivinity 是凡人出生带的神性（整数均匀随机）。现在只有 Default 一个模板",
+	"_说明": "人物模板（ER-6-10D D-7）。规则见 docs/基地/1-规格/03-人与序列.md。每个分布是若干档：min / max / weight（相对权重）/ shape（均匀 / 正态 / 偏低）；正态另填 center / deviation，偏低另填 skew。height / weight 按性别各一套。mortalDivinity 是凡人出生带的神性（整数均匀随机）。模板有 Default（普通人）和「亚当之子」（开局亚当孕育的第一人：理性 2000 ~ 2800、四维成长 2.5 ~ 3.5，玩家介入 A-4a，2026-10-09 用户定）",
 	"templates": [
 		{
 			"id": "Default",
@@ -48,6 +48,80 @@
 					"min": 3,
 					"max": 3.5,
 					"weight": 3,
+					"shape": "均匀"
+				}
+			],
+			"attributeBase": 10,
+			"mortalMovement": 2,
+			"femaleRatio": 0.5,
+			"birthAge": 16,
+			"height":
+			{
+				"男": [
+					{
+						"min": 158,
+						"max": 200,
+						"weight": 100,
+						"shape": "正态",
+						"center": 176,
+						"deviation": 7
+					}
+				],
+				"女": [
+					{
+						"min": 150,
+						"max": 188,
+						"weight": 100,
+						"shape": "正态",
+						"center": 166,
+						"deviation": 6
+					}
+				]
+			},
+			"weight":
+			{
+				"男": [
+					{
+						"min": 48,
+						"max": 120,
+						"weight": 100,
+						"shape": "正态",
+						"center": 70,
+						"deviation": 10
+					}
+				],
+				"女": [
+					{
+						"min": 40,
+						"max": 105,
+						"weight": 100,
+						"shape": "正态",
+						"center": 57,
+						"deviation": 9
+					}
+				]
+			},
+			"mortalDivinity":
+			{
+				"min": 1,
+				"max": 99
+			}
+		},
+		{
+			"id": "亚当之子",
+			"reasonCapacity": [
+				{
+					"min": 2000,
+					"max": 2800,
+					"weight": 100,
+					"shape": "均匀"
+				}
+			],
+			"attributeGrowth": [
+				{
+					"min": 2.5,
+					"max": 3.5,
+					"weight": 100,
 					"shape": "均匀"
 				}
 			],
