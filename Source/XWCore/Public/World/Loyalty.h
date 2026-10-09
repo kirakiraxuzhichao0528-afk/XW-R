@@ -158,6 +158,9 @@ struct FLoyaltyParams
 	 *    ⭐⭐ 而本作**每座城都有城主**，⏳ 所以这个数多半要重标。
 	 */
 	float GovernorLoyalty;
+
+	/** 犹格文明的城忠诚度最低停在这里，不会叛离（主角坐镇；玩家介入 B-a，占位） */
+	float YogFloor;
 };
 
 

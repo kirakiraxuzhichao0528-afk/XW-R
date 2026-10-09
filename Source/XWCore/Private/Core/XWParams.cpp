@@ -202,6 +202,7 @@ namespace
 		V.Field(TEXT("CitizenPressureRange"), P.CitizenPressureRange);
 		V.Field(TEXT("MaxChangePerTurn"), P.MaxChangePerTurn);
 		V.Field(TEXT("GovernorLoyalty"), P.GovernorLoyalty);
+		V.Field(TEXT("YogFloor"), P.YogFloor);
 	}
 
 	void Visit(FAppealParams& P, FXWParamVisitor& V)

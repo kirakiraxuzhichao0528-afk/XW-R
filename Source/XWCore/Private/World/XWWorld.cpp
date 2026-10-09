@@ -1860,8 +1860,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//      ⭐ 太平 / 安宁加的是**所有产出**（含食物）；
 	//      ⭐⭐ 不安以下扣的是**非食物产出** —— 食物那一侧由**增长**修正管。
 	//
-	//   ⚠️⚠️ `bEffectsEnabled` **默认是关的**（用户 2026-09-21 定）——
-	//      ⭐ 关着时安宁度照算、读数照打，但**一个数都不动**。见 `Serenity.h`。
+	//   `bEffectsEnabled` 关着时安宁度照算、读数照打，但一个数都不动（玩家介入 B-a 起打开）。见 `Serenity.h`。
 	if (SerenityParams.bEffectsEnabled)
 	{
 		const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(City, *this);

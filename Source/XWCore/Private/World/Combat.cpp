@@ -137,12 +137,13 @@ float GetHealth(const FPerson& Person, const FCombatParams& Params)
 	return FMath::Max(0.0f, Person.GetHeldDivinity());
 }
 
-bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params)
+bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, bool bByYog)
 {
 	if (Damage <= 0.0f || Person.IsIncapacitated()) { return false; }
 
-	// 开国者受犹格索托斯注视（用户 2026-10-07 定）：选定城址、还没建国时，神性最多打到 1，不会倒下
-	if (Person.FounderSite != INDEX_NONE && !Person.Civilization.IsSet())
+	// 开国者受犹格索托斯注视（用户 2026-10-07 定）：选定城址、还没建国时，神性最多打到 1，不会倒下；
+	// 犹格文明的人出手不受这条限制（玩家介入 B-a）
+	if (Person.FounderSite != INDEX_NONE && !Person.Civilization.IsSet() && !bByYog)
 	{
 		const float Floor = 1.0f;
 		const float Allowed = FMath::Max(0.0f, Person.GetHeldDivinity() - Floor);

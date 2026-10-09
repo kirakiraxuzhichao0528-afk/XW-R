@@ -109,6 +109,7 @@ Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）
 Loyalty,MaxChangePerTurn,5,每回合最多变动多少 —— 防止一回合从满到零
 Loyalty,GovernorLoyalty,8,有城主时每回合忠诚 +多少（文明6：有总督 +8）
+Loyalty,YogFloor,50,犹格文明唯一的城忠诚度最低停在多少，不会叛离（主角坐镇；玩家介入 B-a，占位）
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
 Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
@@ -120,7 +121,7 @@ Appeal,UnpleasantFeaturePenalty,-1,每个相邻的雨林 / 沼泽 / 泛滥平原
 Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
 Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
 Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
-Serenity,bEffectsEnabled,否,安宁度七档的奖惩是否生效
+Serenity,bEffectsEnabled,是,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
 Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
 Serenity,bRogueEnabled,是,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）

@@ -462,6 +462,11 @@ int32 TickLoyalty(FXWWorld& World)
 			-Params.MaxChangePerTurn, Params.MaxChangePerTurn);
 
 		City->Loyalty = FMath::Clamp(City->Loyalty + Delta, 0.0f, Params.MaxLoyalty);
+		if (World.IsPlayerControlled(City->Civilization))   // 犹格唯一的城：主角坐镇，最低停在下限（B-a）
+		{
+			City->Loyalty = FMath::Max(City->Loyalty, FMath::Min(Params.YogFloor, Params.MaxLoyalty));
+			continue;
+		}
 
 		if (bAlreadyAtZero || City->Loyalty <= 0.0f)
 		{

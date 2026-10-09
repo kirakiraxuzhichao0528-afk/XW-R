@@ -412,7 +412,9 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		return false;
 	}
 	if (OutDealt) { *OutDealt = Damage; }
-	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams);
+	const FPerson* Attacker = World.GetEntities().FindPerson(A);
+	const bool bByYog = Attacker && Attacker->Civilization.IsSet() && World.IsPlayerControlled(Attacker->Civilization);   // 开国者的注视保护不算（B-a）
+	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams, bByYog);
 	if (Damage > 0.0f)
 	{
 		// 最近发生的事（AI b5）：在城里挨打的是守军 = 城防挨打

@@ -186,10 +186,11 @@ namespace XWCombat
 
 	/**
 	 * ⭐⭐ 扣血。⚠️ 归零 = **重伤**，**不调 `KillPerson`**。
+	 * @param bByYog 打的人是犹格文明的：没建国的开国者受犹格注视的保护不算（玩家介入 B-a）
 	 * @return 这一下是不是把他**打倒了**
 	 */
 	XWCORE_API bool ApplyDamage(FPerson& Person, float Damage,
-		const FCombatParams& Params);
+		const FCombatParams& Params, bool bByYog = false);
 
 	/**
 	 * ⚠️⚠️ 这个人是**非战斗人员**吗（M7.4 被测试逼出来的）。
