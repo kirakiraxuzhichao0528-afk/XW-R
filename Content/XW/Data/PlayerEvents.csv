@@ -1,0 +1,14 @@
+﻿# 玩家事件（玩家介入 A-5）：犹格文明要处理的事。检测写在代码里（XWPlayerEvents::Collect，开局两步在表现层），这里写名字、挡不挡、处理它的界面做好没有、一句话。Blocks：挡 = 处理完才能结束回合 / 提醒 = 只提醒。Ready：有 / 没有——没有界面的事件一律只提醒不挡（用户 2026-10-09 定甲），界面做好时改成「有」。Text 里 {Subject} = 对象的名字（人、城、文明、树、剧情摘要），{Count} = 数目。改完 XW.Data.Reload
+Kind,Name,Blocks,Ready,Text,Note
+YogCapital,选首都,挡,有,选一块土地建首都,开局（A-4c）
+AdamChild,亚当之子,挡,有,亚当孕育的孩子在等你挑,开局（A-4d）
+Story,剧情待选,挡,有,{Subject},剧情对话（A-3f2）
+BattleTurn,轮到出手,挡,没有,交战中轮到「{Subject}」出手,人物面板 / 城出手的界面在 A-6 / A-7；没动的回合收尾时空过
+Research,选研究,挡,没有,{Subject}没在研究,星位图在 A-9
+Production,选生产,挡,没有,「{Subject}」的生产队列空了,城市面板在 A-8
+DealOffer,交易提议,挡,没有,「{Subject}」提了一份交易，等你答复,外交界面未排
+PeaceOffer,议和提议,挡,没有,「{Subject}」提议议和，等你答复,外交界面未排
+FaithUnrest,信仰动荡,挡,没有,「{Subject}」信仰动荡：杀光还是迁徙,城市面板
+Promote,能晋升,提醒,没有,「{Subject}」能晋升了,人物面板（A-7）
+Creed,信条可选,提醒,没有,有新一层信条可以选,信条界面未排
+PolicySwap,免费换政令,提醒,没有,还能免费换 {Count} 张政令卡,政令界面未排

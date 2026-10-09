@@ -61,6 +61,9 @@ public:
 	/** 有没有一回合正在等大模型 */
 	bool IsRunning() const { return Current.IsValid(); }
 
+	/** 正在等的这回合：发了几个请求、回来了几个（等别的文明时的进度，A-5）；没在等返回 false */
+	bool GetProgress(int32& OutDone, int32& OutTotal) const;
+
 	/** 调用日志（jsonl，一次调用一行）；空 = 不写 */
 	void SetLogPath(const FString& Path) { LogPath = Path; }
 

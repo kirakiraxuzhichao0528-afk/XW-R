@@ -29,6 +29,8 @@ class XW_API SXWTurnBar : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SXWTurnBar) {}
 		SLATE_ATTRIBUTE(int32, Turn)
+		/** 按钮上的字（A-5：下一个事件（n）/ 结束回合 / 其他文明正在行动） */
+		SLATE_ATTRIBUTE(FText, ButtonText)
 		SLATE_EVENT(FSimpleDelegate, OnNextTurn)
 	SLATE_END_ARGS()
 

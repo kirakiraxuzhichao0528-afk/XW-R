@@ -226,6 +226,13 @@ namespace XWRules
 	/** 同上，但跳过大模型已经管了的身份（名单空 = 和上面一样） */
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
+	/**
+	 * 交战接着推（玩家介入 A-5）：玩家（犹格文明）的人在交战里下完令，AI 的人照规则接着出手，
+	 * 推到下一个玩家的人（或城）或推完为止。`XWCommand::Issue` 在玩家这边的令成功后调；规则兜底关着、或这回合的规则还没补跑时不推。
+	 * 用的是空的 `FRuleSkip`：这回合大模型给的战术意图不带（照规则打）
+	 */
+	XWCORE_API void ContinueBattles(FXWWorld& World);
+
 	/** 王的决定：拿局面，给出要下的指令 */
 	XWCORE_API void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 

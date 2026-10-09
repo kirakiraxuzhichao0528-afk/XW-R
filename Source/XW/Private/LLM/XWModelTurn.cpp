@@ -33,6 +33,8 @@ struct FXWModelTurn::FTurnState
 	FXWWorld* World = nullptr;
 	FRuleSkip Skip;
 	int32 Outstanding = 0;
+	/** 这回合发出去几个请求（等别的文明时的进度，A-5） */
+	int32 Sent = 0;
 	TFunction<void(const FRuleSkip&)> OnDone;
 	/** 开始发请求的时刻、等待预算（g6a） */
 	double StartedAt = 0.0;
@@ -279,6 +281,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个；精英问 %d 个、留在城里 %d 个；剧情问 %d 段"),
 			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked, ElitesAsked, State->Skip.Reserved.Num(), StoriesAsked);
 		State->StartedAt = FPlatformTime::Seconds();
+		State->Sent = Pending.Num();
 		State->Budget = Config.WaitBudgetSeconds;
 
 		for (const FPending& P : Pending)
@@ -477,6 +480,14 @@ void FXWModelTurn::Finish(const TSharedPtr<FTurnState>& State)
 	const FRuleSkip Skip = MoveTemp(State->Skip);
 	State->Owner->Current.Reset();
 	if (Done) { Done(Skip); }
+}
+
+bool FXWModelTurn::GetProgress(int32& OutDone, int32& OutTotal) const
+{
+	if (!Current.IsValid()) { return false; }
+	OutTotal = Current->Sent;
+	OutDone = FMath::Max(0, Current->Sent - Current->Outstanding);
+	return true;
 }
 
 void FXWModelTurn::WaitBlocking()

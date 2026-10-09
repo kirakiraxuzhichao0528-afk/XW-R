@@ -4,6 +4,7 @@
 #include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
+#include "World/Rules.h"
 #include "World/CityYields.h"
 #include "Movement/MovementRules.h"
 
@@ -912,6 +913,13 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	Entry.Command = ToJson(World, Command);
 	Entry.Result = Result;
 	World.CommandLog.Add(MoveTemp(Entry));
+
+	// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推（A-5）。规则、大模型下的令不推（它们本来就在推的那一圈里）
+	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
+	{
+		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
+		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
+	}
 	return Result;
 }
 

@@ -8,6 +8,7 @@
 #include "UI/XWNoticeText.h"
 #include "Story/StoryTable.h"
 #include "UI/SXWCapitalPicker.h"
+#include "World/PlayerEvents.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -139,6 +140,14 @@ public:
 	 */
 	void ShowAwaitingStories();
 
+	// --- 事件队列（玩家介入 A-5）--------------------------------------------
+
+	/** 犹格文明现在的事件（开局两步 + `XWPlayerEvents::Collect`）；挡的在前 */
+	void CollectPlayerEvents(TArray<struct FPlayerEvent>& Out) const;
+
+	/** 回合条按钮 / 回车：等大模型时不动；有挡的事件就跳到第一件；没有就结束回合 */
+	void PressTurnButton();
+
 	bool IsStoryOpen() const { return bStoryOpen; }
 
 	/** 开发命令用：当作点了正在播的那一页的第几个选项（-1 = 继续）；bAdvisor = 顾问那一张 */
@@ -252,6 +261,13 @@ private:
 	void FocusCameraOnTile(int32 Tile);
 	/** 一格的信息（悬停卡片、确认卡用） */
 	FXWTileInfo DescribeTileForCapital(int32 Tile) const;
+
+	// 事件队列（A-5）
+	FText GetTurnButtonText() const;
+	void GoToEvent(const struct FPlayerEvent& Event);
+	/** 按钮上的字每帧要用：事件列表隔一会儿才重算一次 */
+	mutable TArray<struct FPlayerEvent> CachedEvents;
+	mutable double CachedEventsAt = -1.0;
 
 	// 亚当孕育第一人（A-4d）
 	bool bAdamSpoke = false;

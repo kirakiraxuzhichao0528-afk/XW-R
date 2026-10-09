@@ -1,0 +1,158 @@
+{
+ "Name": "yog-2 交战轮到玩家（玩家介入 A-5）：甲文明改信犹格（由玩家操控），打开规则兜底。第一回合乙的两人走过来先动手（自由攻击），交战区域成形，队列推到甲兵就停住，甲文明有一件「轮到出手」事件；第二回合按敏捷重排，甲兵（敏捷最高）排第一，又停在他身上；甲兵下令攻击乙甲以后，乙的人照规则接着出手，这个区域推完，事件没了",
+ "Civs": 2,
+ "RuleAI": true,
+ "CivGods": {
+  "0": "Path.Yog"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "Tile": [
+    20,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 15,
+    "耐力": 15,
+    "智力": 10,
+    "敏捷": 30
+   }
+  },
+  {
+   "Id": "乙甲",
+   "Civ": 1,
+   "Tile": [
+    21,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 10,
+    "敏捷": 10
+   }
+  },
+  {
+   "Id": "乙乙",
+   "Civ": 1,
+   "Tile": [
+    19,
+    10
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "力量": 12,
+    "耐力": 12,
+    "智力": 10,
+    "敏捷": 10
+   }
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲兵",
+   "Current": "甲兵"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "BattleTurn",
+   "Count": 1
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲兵",
+   "Order": [
+    "甲兵",
+    "乙乙",
+    "乙甲"
+   ],
+   "Current": "甲兵"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "BattleTurn",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "攻击",
+   "Tile": [
+    21,
+    10
+   ]
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲兵",
+   "Verb": "攻击",
+   "Source": "场景",
+   "Ok": true
+  },
+  {
+   "Check": "Queue",
+   "Of": "甲兵",
+   "Current": "（走完了）"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "BattleTurn",
+   "Count": 0
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

@@ -59,6 +59,7 @@
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
 #include "World/YogStart.h"
+#include "World/PlayerEvents.h"
 #include "World/Diplomacy.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -2274,6 +2275,18 @@ namespace XWScenario
 				const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 				if (!FC || City->UnrestGod != FC->PrimaryGod) { Run.Fail(Index, FString::Printf(TEXT("动荡的想要是文明 %d 的神"), CivIndex)); }
 			}
+		}
+		else if (Check == TEXT("Events"))
+		{
+			// 玩家事件（A-5）：{"Check":"Events","Civ":0,"Kind":"BattleTurn","Count":1}——这个文明现在这一种事件有几件
+			int32 CivIndex = 0, Want = 0;
+			S.TryGetNumberField(TEXT("Civ"), CivIndex);
+			S.TryGetNumberField(TEXT("Count"), Want);
+			const FName Kind(*S.GetStringField(TEXT("Kind")));
+			TArray<FPlayerEvent> Events;
+			if (Run.CivList.IsValidIndex(CivIndex)) { XWPlayerEvents::Collect(Run.World, Run.CivList[CivIndex], Events); }
+			const int32 Got = Events.FilterByPredicate([Kind](const FPlayerEvent& E) { return E.Kind == Kind; }).Num();
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("事件「%s」想要 %d 件，实际 %d 件"), *Kind.ToString(), Want, Got)); }
 		}
 		else if (Check == TEXT("Yog"))
 		{

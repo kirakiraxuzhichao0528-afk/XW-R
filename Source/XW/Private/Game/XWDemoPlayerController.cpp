@@ -35,6 +35,7 @@
 #include "UI/SXWTileHighlightLayer.h"
 #include "UI/SXWCapitalPicker.h"
 #include "UI/SXWAdamChildPicker.h"
+#include "World/PlayerEvents.h"
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -376,12 +377,10 @@ void AXWDemoPlayerController::EnterGame()
 				const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 				return Mode ? Mode->GetCurrentTurn() : 0;
 			})
+			.ButtonText_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->GetTurnButtonText() : FText::GetEmpty(); })
 			.OnNextTurn_Lambda([WeakThis]()
 			{
-				if (AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr)
-				{
-					Mode->StepTurn();
-				}
+				if (WeakThis.IsValid()) { WeakThis->PressTurnButton(); }   // A-5：有挡的事件先跳过去，没有才结束回合
 			})
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TurnBarRoot.ToSharedRef(), ZOrderHud);
@@ -944,6 +943,82 @@ bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
 	return true;
 }
 
+// ---------------------------------------------------------------------------
+// 事件队列（玩家介入 A-5）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::CollectPlayerEvents(TArray<FPlayerEvent>& Out) const
+{
+	Out.Reset();
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	// 开局两步在表现层
+	if (Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Capital) { Out.Add(XWPlayerEvents::Make(TEXT("YogCapital"), FString())); }
+	if (Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Child) { Out.Add(XWPlayerEvents::Make(TEXT("AdamChild"), FString())); }
+	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
+	if (Yog.IsSet())
+	{
+		TArray<FPlayerEvent> FromWorld;
+		XWPlayerEvents::Collect(*World, Yog, FromWorld);
+		Out.Append(FromWorld);
+	}
+	Out.StableSort([](const FPlayerEvent& A, const FPlayerEvent& B) { return A.bBlocking && !B.bBlocking; });
+}
+
+FText AXWDemoPlayerController::GetTurnButtonText() const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	if (!Mode) { return FText::GetEmpty(); }
+	if (Mode->IsModelThinking())   // 等别的文明：发了几个请求、回来了几个
+	{
+		int32 Done = 0, Total = 0;
+		if (Mode->GetModelProgress(Done, Total) && Total > 0)
+		{
+			return FText::Format(NSLOCTEXT("XWDemo", "OthersActingProgress", "其他文明正在行动（{0} / {1}）"), Done, Total);
+		}
+		return NSLOCTEXT("XWDemo", "OthersActing", "其他文明正在行动");
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (CachedEventsAt < 0.0 || Now - CachedEventsAt > 0.25)   // 每帧都算太贵（要观察每个人），隔一会儿算一次
+	{
+		CollectPlayerEvents(CachedEvents);
+		CachedEventsAt = Now;
+	}
+	int32 Blocking = 0;
+	for (const FPlayerEvent& E : CachedEvents) { Blocking += E.bBlocking ? 1 : 0; }
+	if (Blocking > 0) { return FText::Format(NSLOCTEXT("XWDemo", "NextEvent", "下一个事件（{0}）"), Blocking); }
+	return NSLOCTEXT("XWDemo", "EndTurn", "结束回合");
+}
+
+void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
+{
+	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
+	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
+	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
+	ShowToast(FText::FromString(Event.Text));
+}
+
+void AXWDemoPlayerController::PressTurnButton()
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	if (!Mode) { return; }
+	if (Mode->IsModelThinking())
+	{
+		ShowToast(NSLOCTEXT("XWDemo", "OthersActingWait", "其他文明正在行动，稍等"));
+		return;
+	}
+	TArray<FPlayerEvent> Events;
+	CollectPlayerEvents(Events);
+	CachedEventsAt = -1.0;
+	if (Events.Num() > 0 && Events[0].bBlocking)   // 挡的在前：还有没办的事就跳过去
+	{
+		GoToEvent(Events[0]);
+		return;
+	}
+	Mode->StepTurn();
+}
+
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -1038,12 +1113,9 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	if (WasInputKeyJustPressed(EKeys::Right))
+	if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::Enter))   // 同回合条按钮（A-5）
 	{
-		if (AXWDemoGameMode* Mode = GetDemoMode())
-		{
-			Mode->StepTurn();
-		}
+		PressTurnButton();
 	}
 }
 

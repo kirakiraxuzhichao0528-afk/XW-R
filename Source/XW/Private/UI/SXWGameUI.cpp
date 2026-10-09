@@ -64,7 +64,7 @@ void SXWTurnBar::Construct(const FArguments& InArgs)
 				.Padding(0.0f, 2.0f, 0.0f, 0.0f)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("TurnHint", "→ 下一回合　·　Esc 菜单"))
+					.Text(LOCTEXT("TurnHintEvents", "回车 / → 下一个事件　·　Esc 菜单"))
 					.Font(FXWStyle::Font(EXWFontSize::Caption))
 					.ColorAndOpacity(XWColors::PaperDim)
 				]
@@ -74,7 +74,7 @@ void SXWTurnBar::Construct(const FArguments& InArgs)
 			.VAlign(VAlign_Center)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("NextTurn", "下一回合"))
+				.Text(InArgs._ButtonText.IsSet() ? InArgs._ButtonText : TAttribute<FText>(LOCTEXT("NextTurn", "下一回合")))
 				.Kind(EXWButtonKind::Primary)
 				.FontSize(EXWFontSize::Subtitle)
 				.MinWidth(170.0f)

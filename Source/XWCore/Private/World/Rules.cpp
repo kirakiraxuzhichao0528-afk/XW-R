@@ -88,6 +88,12 @@ void RunTurn(FXWWorld& World)
 	RunTurn(World, FRuleSkip());
 }
 
+void ContinueBattles(FXWWorld& World)
+{
+	if (!World.AIParams.bRuleAI || World.bRuleAIPending) { return; }
+	RunBattles(World, FRuleSkip());
+}
+
 void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 {
 	if (!World.AIParams.bRuleAI) { return; }

@@ -21,6 +21,7 @@
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
+#include "World/PlayerEvents.h"
 #include "UI/XWMapHighlights.h"
 #include "Render/XWMapRenderer.h"
 #include "World/CivilizationBirth.h"
@@ -2240,6 +2241,29 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), PC->ConfirmChildForDev(Args.Num() >= 1 ? Args[0] : FString()) ? TEXT("点了「就是他了」") : TEXT("选人卡没开着"));
 	}
 
+	// --- 事件队列（玩家介入 A-5） ---
+
+	void EventsList(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		TArray<FPlayerEvent> Events;
+		PC->CollectPlayerEvents(Events);
+		int32 Blocking = 0;
+		for (const FPlayerEvent& E : Events) { Blocking += E.bBlocking ? 1 : 0; }
+		XW_DEV_LOG(TEXT("事件 %d 件（挡回合 %d 件）："), Events.Num(), Blocking);
+		for (const FPlayerEvent& E : Events)
+		{
+			XW_DEV_LOG(TEXT("  %s｜%s｜%s%s"), *E.Kind.ToString(), E.bBlocking ? TEXT("挡") : TEXT("提醒"), *E.Text, E.bReady ? TEXT("") : TEXT("（界面未做）"));
+		}
+	}
+
+	void TurnPress(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (PC) { PC->PressTurnButton(); }
+	}
+
 	void HighlightClear(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2394,6 +2418,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalClick, "XW.Capital.Click", "选首都时当作点了一格（能建弹确认卡，不能建提示原因）。用法：XW.Capital.Click <格 | 推荐>", CapitalClick)
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
+	XW_DEV_COMMAND(GXWDevEvents, "XW.Events", "列犹格文明现在的事件：种类、挡不挡、一句话、界面做好没有。用法：XW.Events", EventsList)
+	XW_DEV_COMMAND(GXWDevTurnPress, "XW.Turn.Press", "当作按了回合条按钮（有挡的事件就跳过去，没有才结束回合；XW.Turn.Step 是强行结束）。用法：XW.Turn.Press", TurnPress)
 	XW_DEV_COMMAND(GXWDevChildPick, "XW.Child.Pick", "亚当之子选人卡开着时当作选了第几个（从 0 数）。用法：XW.Child.Pick <n>", ChildPick)
 	XW_DEV_COMMAND(GXWDevChildConfirm, "XW.Child.Confirm", "亚当之子选人卡开着时当作点了「就是他了」。用法：XW.Child.Confirm [名字]", ChildConfirm)
 	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "列推荐的首都城址（城址分最高的几格）。用法：XW.Yog.Sites", YogSites)
