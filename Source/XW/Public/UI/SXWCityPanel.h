@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "Entity/DistrictTypes.h"
 #include "World/Commands.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
@@ -19,10 +20,16 @@ struct FXWCityPanelEntry
 	FString Label;
 	bool bEnabled = false;
 	FString Reason;
-	/** 点了下哪条指令；bHasCommand = false 的只出提示（区域、构筑神迹：放置在 A-8b） */
+	/** 点了下哪条指令；bHasCommand = false 的只出提示 */
 	bool bHasCommand = false;
 	FXWCommand Command;
 	FString Hint;
+	/** 区域、构筑神迹（A-8b）：点了进入放置模式；Command 填好动词、城、下令人、Id，格到时候再填 */
+	bool bPlace = false;
+	EDistrictType PlaceDistrict = EDistrictType::CityCenter;
+	FName PlaceWonder;
+	/** 能放的格（观察层算好的） */
+	TArray<int32> PlaceTiles;
 };
 
 /** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */

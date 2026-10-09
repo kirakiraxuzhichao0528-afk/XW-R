@@ -176,6 +176,8 @@ public:
 	FString DescribeCityPanel();
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
 	void PressCityPanelEntry(int32 Index) { OnCityPanelEntry(Index); }
+	/** 放置模式里当作点了一格；bConfirm = 弹了确认框就当作点了「排下」（开发命令 `XW.City.PlaceAt`，A-8b）。返回现在的状态一句话 */
+	FString PlaceAtForDev(int32 Tile, bool bConfirm);
 
 	/** 选中一座城（A-6c：市中心金色描边、领土细轮廓、横幅描金边；城市面板在 A-8）；空句柄 = 取消 */
 	void SelectCity(FCityHandle City);
@@ -323,6 +325,22 @@ private:
 	TSharedPtr<SWidget> BattleQueueRoot;
 	FString BattleQueueSignature;
 	TSharedPtr<SWidget> BattleNoteRoot;
+
+	// 放置区域、构筑神迹（A-8b）
+	bool bPlacing = false;
+	FXWCityPanelEntry PlaceEntry;
+	TSharedPtr<SWidget> PlacePromptRoot;
+	TSharedPtr<SWidget> PlaceConfirmRoot;
+	int32 PlaceConfirmTile = INDEX_NONE;
+	void BeginPlacement(const FXWCityPanelEntry& Entry);
+	void EndPlacement();
+	void OnPlacementClick(int32 Tile);
+	void IssuePlacement(int32 Tile);
+	void ClosePlaceConfirm();
+	/** 放在这一格会有什么后果（有改良会被拆、有人在耕会停产）；没有为空 */
+	TArray<FString> PlacementWarnings(int32 Tile) const;
+	/** 鼠标停的格：能放写相邻加成明细与后果，不能放（工作范围内）写原因 */
+	void FillPlacementLines();
 
 	// 城市面板（A-8a）
 	TSharedPtr<SWidget> CityPanelRoot;

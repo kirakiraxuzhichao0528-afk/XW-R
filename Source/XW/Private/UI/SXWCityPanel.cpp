@@ -98,7 +98,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Group = TEXT("区域");
 		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), GetDistrictTypeName(Parts.DistrictType), Item.ProductionCost, *TurnsText(Item.ProductionCost));
 		E.bEnabled = true;
-		E.Hint = FString::Printf(TEXT("区域要选格子（能放 %d 格），放置在下一步做（A-8b）"), Parts.Tiles.Num());
+		E.bPlace = true;   // 点了进入放置模式（A-8b）
+		E.PlaceDistrict = Parts.DistrictType;
+		E.PlaceTiles = Parts.Tiles;
+		E.Command.Verb = ECommandVerb::EnqueueDistrict;
+		E.Command.Issuer = Obs.Issuer;
+		E.Command.City = Handle;
+		E.Command.Id = FName(GetDistrictTypeId(Parts.DistrictType));
+		E.Hint = FString::Printf(TEXT("能放 %d 格"), Parts.Tiles.Num());
 	}
 	// 建筑、修复：直接排
 	for (const FXWCommand& C : Obs.Actions)
@@ -137,7 +144,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Group = TEXT("构筑神迹");
 		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), *Def->DisplayName, Def->ProductionCost, *TurnsText(Def->ProductionCost));
 		E.bEnabled = true;
-		E.Hint = FString::Printf(TEXT("构筑神迹要选格子（能放 %d 格），放置在下一步做（A-8b）"), Parts.Tiles.Num());
+		E.bPlace = true;   // 点了进入放置模式（A-8b）
+		E.PlaceWonder = Parts.Wonder;
+		E.PlaceTiles = Parts.Tiles;
+		E.Command.Verb = ECommandVerb::EnqueueWonder;
+		E.Command.Issuer = Obs.Issuer;
+		E.Command.City = Handle;
+		E.Command.Id = Parts.Wonder;
+		E.Hint = FString::Printf(TEXT("能放 %d 格"), Parts.Tiles.Num());
 	}
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
@@ -156,7 +170,8 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d [%s][%s] %s%s"), I, *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason));
+		S += FString::Printf(TEXT("\n  %d [%s][%s] %s%s%s"), I, *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
+			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
 	return S;

@@ -43,6 +43,8 @@
 #include "World/Combat.h"
 #include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
+#include "World/DistrictAdjacency.h"
+#include "Entity/DistrictRegistry.h"
 #include "World/WorldEvents.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Entity/PersonTemplate.h"
@@ -63,6 +65,7 @@
 #include "Widgets/SViewport.h"
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
+#include "UI/XWWidgets.h"
 
 namespace
 {
@@ -144,6 +147,8 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(BattleNoteRoot);
 	RemoveWidget(PersonPanelRoot);
 	RemoveWidget(CityPanelRoot);
+	RemoveWidget(PlacePromptRoot);
+	RemoveWidget(PlaceConfirmRoot);
 	RemoveWidget(MapLabelRoot);
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(ViewpointBarRoot);
@@ -397,6 +402,30 @@ void AXWDemoPlayerController::EnterGame()
 			.OnEntry_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnCityPanelEntry(Index); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(CityPanelRoot.ToSharedRef(), ZOrderHud);
+
+	// 放置提示条（A-8b）：顶上居中
+	PlacePromptRoot = SNew(SBox)
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Top)
+		.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))
+		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->bPlacing ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		[
+			SNew(SXWPanel)
+			.Padding(FMargin(20.0f, 10.0f))
+			[
+				SNew(STextBlock)
+				.Text_Lambda([WeakThis]()
+				{
+					if (!WeakThis.IsValid() || !WeakThis->bPlacing) { return FText::GetEmpty(); }
+					const FXWCityPanelEntry& E = WeakThis->PlaceEntry;
+					const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
+					return FText::FromString(FString::Printf(TEXT("给「%s」选一格（淡绿的格能放，数字是相邻加成）· 右键或 Esc 取消"), *What));
+				})
+				.Font(FXWStyle::Font(EXWFontSize::Body))
+				.ColorAndOpacity(XWColors::GoldHi)
+			]
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(PlacePromptRoot.ToSharedRef(), ZOrderCapitalBanner);
 
 	// --- 视角切换条：左上角 ---------------------------------------------------
 	ViewpointBarRoot =
@@ -1336,6 +1365,7 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
+	if (bPlacing) { OnPlacementClick(Tile); return; }   // 放置区域、构筑神迹时左键归放置（A-8b）
 	// 点横幅或市中心格：选城（A-6c）
 	FCityHandle City = FindBannerAtMouse();
 	if (!City.IsSet())
@@ -1367,7 +1397,8 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 	}
 	if (WasInputKeyJustReleased(EKeys::RightMouseButton))
 	{
-		if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
+		if (RightDrag < 3.0f && bPlacing) { EndPlacement(); }   // 放置模式：右键单击取消（A-8b）
+		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
 		RightPressTile = INDEX_NONE;
 	}
 	if (SelectedPerson.IsSet() && FPlatformTime::Seconds() - SelectionRefreshedAt > 0.5)   // 人走了、回合过了：范围跟着变
@@ -1491,7 +1522,8 @@ void AXWDemoPlayerController::UpdateBattlePreview()
 	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
 	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
 	const FPerson* Me = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
-	if (Me && Hover != INDEX_NONE && !bCapitalPicking)
+	if (bPlacing) { FillPlacementLines(); }   // 放置模式：这张卡写放置的明细（A-8b）
+	else if (Me && Hover != INDEX_NONE && !bCapitalPicking)
 	{
 		FPersonHandle Target;
 		FCityHandle TargetCity;
@@ -1596,7 +1628,8 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (!CityPanelData.Entries.IsValidIndex(Index)) { return; }
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
-	if (!Entry.bHasCommand) { ShowToast(FText::FromString(Entry.Hint), false); return; }   // 区域、构筑神迹：放置在 A-8b
+	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹：进入放置模式（A-8b）
+	if (!Entry.bHasCommand) { ShowToast(FText::FromString(Entry.Hint), false); return; }
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCity* City = World ? World->GetCities().Find(CityPanelData.City) : nullptr;
@@ -1605,6 +1638,183 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：成了"), *Entry.Label) : Result.Text), !Result.bOk);
 	Mode->RefreshViewForDev();
 	RefreshCityPanel(true);
+}
+
+// ---------------------------------------------------------------------------
+// 放置区域、构筑神迹（玩家介入 A-8b）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	const FLinearColor PlaceFill(0.30f, 0.72f, 0.40f, 0.32f);   // 能放的格：淡绿
+
+	/** 一种区域放在这一格的相邻加成（预览：造一个不登记的区域去算） */
+	FYields PreviewAdjacency(const FXWWorld& World, EDistrictType Type, FCityHandle City, int32 Tile, TArray<FAdjacencyBreakdownEntry>* OutBreakdown = nullptr)
+	{
+		FDistrict D;
+		D.Type = Type;
+		D.TileIndex = Tile;
+		D.City = City;
+		return XWAdjacency::Compute(D, World.GetMap(), World.GetGrid(), World.GetDistricts(), OutBreakdown);
+	}
+}
+
+void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !MapHighlights.IsValid()) { return; }
+	EndPlacement();
+	bPlacing = true;
+	PlaceEntry = Entry;
+	MapHighlights->TileFills.Reset();
+	MapHighlights->Markers.Reset();
+	for (int32 Tile : Entry.PlaceTiles)
+	{
+		MapHighlights->TileFills.Add(Tile, PlaceFill);
+		if (!Entry.PlaceWonder.IsNone()) { continue; }   // 构筑神迹没有相邻加成
+		// 只标这种区域的主产出（加得最多的那一种），越大越亮（用户 2026-10-09 定甲）
+		const FYields Y = PreviewAdjacency(*World, Entry.PlaceDistrict, Entry.Command.City, Tile);
+		float Best = 0.0f;
+		for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Best = FMath::Max(Best, Y.Get((EYieldType)I)); }
+		FXWHighlightMarker& M = MapHighlights->Markers.AddDefaulted_GetRef();
+		M.Tile = Tile;
+		M.Label = FString::Printf(TEXT("+%.0f"), Best);
+		M.Color = Best >= 3.0f ? XWColors::GoldHi : Best >= 2.0f ? XWColors::Gold : Best >= 1.0f ? XWColors::Paper : XWColors::PaperDim;
+	}
+}
+
+void AXWDemoPlayerController::EndPlacement()
+{
+	ClosePlaceConfirm();
+	if (!bPlacing) { return; }
+	bPlacing = false;
+	if (MapHighlights.IsValid())
+	{
+		MapHighlights->TileFills.Reset();
+		MapHighlights->Markers.Reset();
+	}
+}
+
+TArray<FString> AXWDemoPlayerController::PlacementWarnings(int32 Tile) const
+{
+	TArray<FString> Out;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return Out; }
+	if (World->GetMap().GetTile(Tile).Improvement.IsValid()) { Out.Add(TEXT("这一格有改良：排下后会被拆掉，撤下也不回来")); }
+	TArray<FCityHandle> Cities;
+	World->GetCities().GetAllCities(Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* C = World->GetCities().Find(H);
+		bool bWorked = false;
+		if (C) { for (const TPair<FPersonHandle, int32>& W : C->WorkAssignments) { if (W.Value == Tile) { bWorked = true; break; } } }
+		if (bWorked)
+		{
+			Out.Add(TEXT("有人在耕这一格：排下后这一格的产出就停了"));
+			break;
+		}
+	}
+	return Out;
+}
+
+void AXWDemoPlayerController::FillPlacementLines()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
+	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City) : nullptr;
+	if (!City || Hover == INDEX_NONE) { return; }
+	if (PlaceEntry.PlaceTiles.Contains(Hover))
+	{
+		BattlePreviewLines.Add(TEXT("可以放在这里"));
+		if (PlaceEntry.PlaceWonder.IsNone())
+		{
+			TArray<FAdjacencyBreakdownEntry> Breakdown;
+			const FYields Y = PreviewAdjacency(*World, PlaceEntry.PlaceDistrict, PlaceEntry.Command.City, Hover, &Breakdown);
+			FString Sum;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Y.Get((EYieldType)I) != 0.0f) { Sum += FString::Printf(TEXT("%s%s %+.0f"), Sum.IsEmpty() ? TEXT("") : TEXT(" · "), GetYieldName((EYieldType)I), Y.Get((EYieldType)I)); } }
+			BattlePreviewLines.Add(Sum.IsEmpty() ? FString(TEXT("相邻加成：没有")) : TEXT("相邻加成：") + Sum);
+			for (const FAdjacencyBreakdownEntry& B : Breakdown)
+			{
+				if (B.Amount == 0.0f) { continue; }
+				BattlePreviewLines.Add(FString::Printf(TEXT("  %s × %d → %s %+.1f"), GetAdjacencySourceName(B.Source), B.Count, GetYieldName(B.Yield), B.Amount));
+			}
+		}
+		BattlePreviewLines.Append(PlacementWarnings(Hover));
+		return;
+	}
+	if (World->GetGrid().GetDistance(City->CenterTile, Hover) > World->CityParams.WorkRadius) { return; }   // 工作范围（3 环）以内才说原因（用户定甲）
+	FXWCommand C = PlaceEntry.Command;
+	C.Tile = Hover;
+	const FCommandResult Check = XWCommand::Check(*World, C);
+	BattlePreviewLines.Add(TEXT("不能放：") + (Check.bOk ? FString(TEXT("观察层没把这一格算进去")) : Check.Text));
+}
+
+void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
+{
+	if (!bPlacing || Tile == INDEX_NONE) { return; }
+	if (!PlaceEntry.PlaceTiles.Contains(Tile))
+	{
+		const AXWDemoGameMode* Mode = GetDemoMode();
+		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+		FXWCommand C = PlaceEntry.Command;
+		C.Tile = Tile;
+		const FCommandResult Check = World ? XWCommand::Check(*World, C) : FCommandResult();
+		ShowToast(FText::FromString(TEXT("这一格不能放：") + Check.Text), true);   // 不退出放置模式
+		return;
+	}
+	const TArray<FString> Warnings = PlacementWarnings(Tile);
+	if (Warnings.Num() == 0) { IssuePlacement(Tile); return; }
+	// 有后果：先确认（用户 2026-10-09 定甲）
+	ClosePlaceConfirm();
+	PlaceConfirmTile = Tile;
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	PlaceConfirmRoot = SNew(SXWConfirmDialog)
+		.Title(NSLOCTEXT("XWDemo", "PlaceConfirmTitle", "排在这一格？"))
+		.Message(FText::FromString(FString::Join(Warnings, TEXT("\n"))))
+		.ConfirmText(NSLOCTEXT("XWDemo", "PlaceConfirmOk", "排下"))
+		.OnConfirm_Lambda([WeakThis]() { if (WeakThis.IsValid()) { const int32 T = WeakThis->PlaceConfirmTile; WeakThis->ClosePlaceConfirm(); WeakThis->IssuePlacement(T); } })
+		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePlaceConfirm(); } });
+	if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->AddViewportWidgetContent(PlaceConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm); }
+}
+
+void AXWDemoPlayerController::ClosePlaceConfirm()
+{
+	RemoveWidget(PlaceConfirmRoot);
+	PlaceConfirmTile = INDEX_NONE;
+}
+
+void AXWDemoPlayerController::IssuePlacement(int32 Tile)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City) : nullptr;
+	if (!City) { EndPlacement(); return; }
+	FXWCommand C = PlaceEntry.Command;
+	C.Tile = Tile;
+	const FString Label = PlaceEntry.Label;
+	const FCommandResult Result = Mode->IssuePlayerCommand(C, City->Civilization);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：排进去了"), *Label.Left(Label.Find(TEXT(" · ")))) : Result.Text), !Result.bOk);
+	if (!Result.bOk) { return; }   // 没成：留在放置模式
+	EndPlacement();
+	Mode->RefreshViewForDev();
+	RefreshCityPanel(true);
+}
+
+FString AXWDemoPlayerController::PlaceAtForDev(int32 Tile, bool bConfirm)
+{
+	if (!bPlacing) { return TEXT("不在放置模式（先用 XW.City.Panel n 点区域或构筑神迹）"); }
+	OnPlacementClick(Tile);
+	if (PlaceConfirmRoot.IsValid())
+	{
+		if (!bConfirm) { return TEXT("弹了确认框（加「确认」当作点了排下）"); }
+		const int32 T = PlaceConfirmTile;
+		ClosePlaceConfirm();
+		IssuePlacement(T);
+	}
+	return bPlacing ? TEXT("还在放置模式（这一格不能放？看提示条）") : TEXT("排进去了，退出放置模式");
 }
 
 FString AXWDemoPlayerController::DescribeCityPanel()
@@ -1717,6 +1927,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
+		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
 		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
 		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
 		OpenPauseMenu();
