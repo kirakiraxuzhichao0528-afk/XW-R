@@ -195,6 +195,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const FProtagonistDef& Def = GetProtagonist();
 	const float Base = XWPersonTemplates::GetDefault().AttributeBase;
 	Person.Name = Def.Name;
+	Person.bProtagonist = true;   // 门之钥（C-1a）
 	Person.Gender = Def.Gender;
 	Person.Age = Def.Age;
 	Person.ReasonCapacity = Def.ReasonCapacity;   // 申请额：下面按池子实付回写

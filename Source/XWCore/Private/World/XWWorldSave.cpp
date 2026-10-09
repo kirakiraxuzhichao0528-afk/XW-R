@@ -208,6 +208,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 	Mark(TEXT("LandmarkClaims"));   // 玩家介入 B-c
 	XWArchive::SerializeSorted(Ar, LandmarkClaims);
+	Mark(TEXT("ProtagonistCooldowns"));   // 玩家介入 C-1a
+	XWArchive::SerializeSorted(Ar, ProtagonistCooldowns);
 
 	if (Ar.IsLoading())
 	{

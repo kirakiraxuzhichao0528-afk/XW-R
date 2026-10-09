@@ -994,6 +994,9 @@ public:
 	/** 神迹被谁拿走：先通关的文明，之后神迹关闭、别的文明不能再闯（玩家介入 B-c）。那个文明没了也照样关着 */
 	TMap<FName, FCivilizationHandle> LandmarkClaims;
 
+	/** 主角能力的冷却：能力 Id → 哪一回合起能再用（玩家介入 C-1a，`XWProtagonist::StartCooldown`） */
+	TMap<FName, int32> ProtagonistCooldowns;
+
 	/** 宣战与议和的数值（外交 w2） */
 	FDiplomacyParams DiplomacyParams;
 
@@ -1308,7 +1311,8 @@ public:
 	// ⭐ 同日（玩家介入 B-c）：`FXWWorld::LandmarkClaims`（神迹被谁拿走）、`FCivilization::LandmarkSkills`（神迹术式）—— 81 → 82。
 	// ⭐ 同日（玩家介入 B-d）：`FCity::bStarving`（饿肚子等玩家选人）、`FCivilization::PutOffEvents`（先不管）—— 82 → 83。
 	// ⭐ 同日（玩家介入 B-e）：`FCivilizationPolicies::FreeSwaps`（次数）换成 `bFreeSwapWindow`（窗口）—— 83 → 84。
-	static constexpr int32 SaveStateVersion = 84;
+	// ⭐ 同日（玩家介入 C-1a）：`FPerson::bProtagonist`（主角 · 门之钥）、`FXWWorld::ProtagonistCooldowns`（能力冷却）—— 84 → 85。
+	static constexpr int32 SaveStateVersion = 85;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

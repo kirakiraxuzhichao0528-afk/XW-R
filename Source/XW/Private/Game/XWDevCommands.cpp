@@ -21,6 +21,9 @@
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
+#include "World/ProtagonistAbilities.h"
+#include "World/Sequence.h"
+#include "Entity/SequenceTable.h"
 #include "World/PlayerEvents.h"
 #include "UI/XWMapHighlights.h"
 #include "Render/XWMapRenderer.h"
@@ -2130,6 +2133,24 @@ namespace
 		XW_DEV_LOG(TEXT("鼠标下换格时打日志：%s；现在鼠标下 %d、选中 %d"), PC->bLogHoverTile ? TEXT("开") : TEXT("关"), PC->GetMapHighlights().Hover, PC->GetMapHighlights().Selected);
 	}
 
+	void ProtagonistShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
+		const FPerson* P = World.GetEntities().FindPerson(Hero);
+		if (!P) { XW_DEV_LOG(TEXT("世界上还没有主角（选首都之后才有）")); return; }
+		const FName Pathway = World.GetPathwayOf(Hero);
+		XW_DEV_LOG(TEXT("主角「%s」· 门之钥｜%s｜神性 %.0f｜理性容量 %.0f｜途径 %s 的准神名额：占用 %d / %d"), *P->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->ReasonCapacity,
+			*Pathway.ToString(), XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::QuasiGod), GetSequenceQuota(ESequenceRank::QuasiGod));
+		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
+		{
+			XW_DEV_LOG(TEXT("  %s（%s）· %s · 冷却 %d 神性 %.0f 响动 %.0f · %s"), *A.GetFullName(), *A.Id.ToString(), GetAbilityKindName(A.Kind), A.Cooldown, A.Divinity, A.Clamor,
+				A.Step.IsEmpty() ? *FString::Printf(TEXT("还要冷却 %d 回合"), XWProtagonist::GetCooldownLeft(World, A.Id)) : *FString::Printf(TEXT("在 %s 做"), *A.Step));
+		}
+	}
+
 	void StarChart(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2514,6 +2535,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
+	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、每个能力的代价与状态（玩家介入 C-1a）。用法：XW.Protagonist", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "放置区域 / 构筑神迹时当作点了一格；弹确认框时写「确认」就当作点了排下。用法：XW.City.PlaceAt <格> [确认]", CityPlaceAt)

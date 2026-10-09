@@ -92,7 +92,9 @@ int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Ran
 	World.GetEntities().ForEachPerson(
 		[&Count, &World, Pathway, Rank](FPersonHandle Handle, const FPerson& Person)
 		{
-			if (Person.Rank == Rank && World.GetPathwayOf(Handle) == Pathway)
+			// 主角「门之钥」还没到准神也占着这条途径的准神名额（玩家介入 C-1a）
+			const bool bReserved = Rank == ESequenceRank::QuasiGod && Person.bProtagonist && Person.Rank < Rank;
+			if ((Person.Rank == Rank || bReserved) && World.GetPathwayOf(Handle) == Pathway)
 			{
 				++Count;
 			}

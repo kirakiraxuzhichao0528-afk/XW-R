@@ -330,7 +330,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			E.Page = 2;
 			E.Group = TEXT("城里的人");
 			const FPerson* CzP = World.GetEntities().FindPerson(Cz.Handle);
-			E.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s ——出城"), *Cz.Name, Cz.Handle == King ? TEXT("（主角）") : CzP && CzP->bAdamChild ? TEXT("（亚当之子）") : TEXT(""),
+			E.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s ——出城"), *Cz.Name, CzP && CzP->bProtagonist ? TEXT("（门之钥）") : CzP && CzP->bAdamChild ? TEXT("（亚当之子）") : TEXT(""),
 				GetSequenceRankName(Cz.Rank), Cz.Divinity, *Doing);
 			E.Command.Verb = ECommandVerb::LeaveCity;
 			E.Command.Issuer = Cz.Handle;

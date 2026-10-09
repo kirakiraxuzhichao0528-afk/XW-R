@@ -34,6 +34,10 @@ struct FXWPersonPanelData
 	bool bElite = false;
 	/** 亚当孕育的第一人（A-8f） */
 	bool bAdamChild = false;
+	/** 主角（门之钥，C-1a） */
+	bool bProtagonist = false;
+	/** 能力（只有主角有）：一行一个，「类·名字 · 主动 / 被动 · 代价 · 状态」 */
+	FString Abilities;
 	/** 一行状态：倒下还剩几回合 › 交战中 › 前往哪格 › 托管中 › 待命中；没有就空 */
 	FString Status;
 	float Health = 0.0f;

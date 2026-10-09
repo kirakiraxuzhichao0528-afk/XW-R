@@ -18,6 +18,7 @@
 #include "World/Items.h"
 #include "World/MoveOrders.h"
 #include "World/NeutralSkillPool.h"
+#include "World/ProtagonistAbilities.h"
 #include "World/Rules.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
@@ -55,6 +56,25 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	if (P->Civilization.IsSet()) { XWRules::GetElitesOfCivilization(World, P->Civilization, Elites); }
 	Out.bElite = Elites.Contains(Handle);
 	Out.bAdamChild = P->bAdamChild;
+	Out.bProtagonist = P->bProtagonist;
+	if (P->bProtagonist)   // 能力块（C-1a 骨架：主动的这一步都还没接上）
+	{
+		TArray<FString> Lines;
+		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
+		{
+			TArray<FString> Cost;
+			if (A.Cooldown > 0) { Cost.Add(FString::Printf(TEXT("冷却 %d"), A.Cooldown)); }
+			if (A.Divinity > 0.0f) { Cost.Add(FString::Printf(TEXT("神性 %.0f"), A.Divinity)); }
+			if (A.Clamor > 0.0f) { Cost.Add(FString::Printf(TEXT("响动 %.0f"), A.Clamor)); }
+			FString State;
+			if (!A.Step.IsEmpty()) { State = FString::Printf(TEXT("在 %s 做"), *A.Step); }
+			else if (A.Kind != EAbilityKind::Active) { State = TEXT("常驻"); }
+			else if (const int32 Left = XWProtagonist::GetCooldownLeft(World, A.Id)) { State = FString::Printf(TEXT("还要冷却 %d 回合"), Left); }
+			else { State = TEXT("能用"); }
+			Lines.Add(FString::Printf(TEXT("%s · %s%s · %s"), *A.GetFullName(), GetAbilityKindName(A.Kind), Cost.Num() > 0 ? *(TEXT(" · ") + FString::Join(Cost, TEXT("、"))) : TEXT(""), *State));
+		}
+		Out.Abilities = FString::Join(Lines, TEXT("\n"));
+	}
 
 	// 状态：倒下 › 交战中 › 前往
 	const int32 Turn = World.GetCurrentTurn();
@@ -162,12 +182,13 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 {
 	if (!D.bValid) { return TEXT("没有选中的人"); }
 	FString S = FString::Printf(TEXT("%s%s｜%s%s｜%s\n  神性 %.0f 伤兵 %.0f｜移动力 %.1f / %.1f｜攻击 %d 次｜射程 %d\n  %s\n  %s\n  %s"),
-		*D.Name, D.bAdamChild ? TEXT("（亚当之子）") : TEXT(""), *D.Rank, D.bElite ? TEXT("｜精英（自己行动）") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
+		*D.Name, D.bProtagonist ? TEXT("（门之钥）") : D.bAdamChild ? TEXT("（亚当之子）") : TEXT(""), *D.Rank, D.bElite ? TEXT("｜精英（自己行动）") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
 		D.Health, D.Wounded, D.MoveLeft, D.MoveMax, D.AttacksLeft, D.Range, *D.Attributes, *D.Gear, *D.Skills);
 	for (const FXWPanelAction& A : D.Actions)
 	{
 		S += FString::Printf(TEXT("\n  [%s] %s%s"), A.bEnabled ? TEXT("亮") : TEXT("灰"), *A.Label, A.bEnabled ? TEXT("") : *(TEXT("：") + A.Reason));
 	}
+	if (!D.Abilities.IsEmpty()) { S += TEXT("\n  能力：\n    ") + D.Abilities.Replace(TEXT("\n"), TEXT("\n    ")); }
 	return S;
 }
 
@@ -240,7 +261,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[
-						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bAdamChild ? D.Rank + TEXT(" · 亚当之子") : D.Rank; }), EXWFontSize::Caption, XWColors::PaperDim)
+						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bProtagonist ? D.Rank + TEXT(" · 门之钥") : D.bAdamChild ? D.Rank + TEXT(" · 亚当之子") : D.Rank; }), EXWFontSize::Caption, XWColors::PaperDim)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[
@@ -289,6 +310,15 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
 				[
 					PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Skills; }), EXWFontSize::Caption, XWColors::PaperDim)
+				]
+				// 能力（主角 · 门之钥，C-1a）
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && !D->Abilities.IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[
+						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return TEXT("能力\n") + D.Abilities; }), EXWFontSize::Caption, XWColors::Gold)
+					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f)
 				[

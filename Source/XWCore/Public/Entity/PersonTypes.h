@@ -336,6 +336,9 @@ struct FPerson
 	/** 亚当孕育的第一人（玩家介入 A-8f）：`XWYogStart::BirthChild` 生下时打上，人页、人物面板标出来 */
 	bool bAdamChild = false;
 
+	/** 主角：犹格析出的特质「门之钥」活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
+	bool bProtagonist = false;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -800,6 +803,7 @@ struct FPerson
 		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
 		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
 		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
+		Ar << Person.bProtagonist;       // 主角 · 门之钥（C-1a）—— 84 → 85
 		return Ar;
 	}
 };
