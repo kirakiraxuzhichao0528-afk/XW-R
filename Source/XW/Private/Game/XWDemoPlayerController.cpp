@@ -60,6 +60,7 @@
 #include "Render/XWMapRenderer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Layout/WidgetPath.h"
+#include "Widgets/SViewport.h"
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 
@@ -566,14 +567,18 @@ int32 AXWDemoPlayerController::PickTileAtScreen(const FVector2D& ScreenPx) const
 
 bool AXWDemoPlayerController::IsCursorOverMap() const
 {
+	return FSlateApplication::IsInitialized() && IsScreenPointOverMap(FSlateApplication::Get().GetCursorPos());
+}
+
+bool AXWDemoPlayerController::IsScreenPointOverMap(const FVector2D& AbsolutePos) const
+{
 	if (!FSlateApplication::IsInitialized()) { return false; }
 	FSlateApplication& App = FSlateApplication::Get();
-	const FWidgetPath Path = App.LocateWindowUnderMouse(App.GetCursorPos(), App.GetInteractiveTopLevelWindows(), /*bIgnoreEnabledStatus*/ true);
-	if (!Path.IsValid()) { return false; }
-	// 地图上只有视口那一摞铺满全屏的容器（叠加层都是鼠标穿透的）；最后命中的是别的控件 = 鼠标在界面面板上
-	static const TSet<FName> MapTypes = { TEXT("SViewport"), TEXT("SGameLayerManager"), TEXT("SOverlay"), TEXT("SConstraintCanvas"),
-		TEXT("SDPIScaler"), TEXT("SVerticalBox"), TEXT("SHorizontalBox"), TEXT("SBox"), TEXT("SWindow"), TEXT("SPlayerLayer") };
-	return MapTypes.Contains(Path.GetLastWidget()->GetType());
+	const FWidgetPath Path = App.LocateWindowUnderMouse(AbsolutePos, App.GetInteractiveTopLevelWindows(), /*bIgnoreEnabledStatus*/ true);
+	if (!Path.IsValid() || !GEngine || !GEngine->GameViewport) { return false; }
+	// 最里面一层接鼠标的控件就是游戏视口本身 = 鼠标在地图上；视口里任何接鼠标的界面（面板、按钮，或忘了设穿透的整屏层）盖着 = 不在
+	const TSharedPtr<SViewport> Viewport = GEngine->GameViewport->GetGameViewportWidget();
+	return Viewport.IsValid() && Path.GetLastWidget() == Viewport.ToSharedRef();
 }
 
 int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool bClick)
@@ -594,6 +599,28 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 	return Tile;
 }
 
+FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) const
+{
+	FString Out = FString::Printf(TEXT("挡住拾取的开关：布告 %d · 剧情 %d · 菜单 %d · 首都确认卡 %d · 选人卡 %d · 右键按着 %d · 显示鼠标 %d｜选首都中 %d"),
+		bNoticeOpen, bStoryOpen, bPauseMenuOpen, bCapitalConfirmOpen, bChildPickOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
+	if (!FSlateApplication::IsInitialized()) { return Out; }
+	FSlateApplication& App = FSlateApplication::Get();
+	FVector2D Abs = App.GetCursorPos();
+	if (ViewportPx && GEngine && GEngine->GameViewport)
+	{
+		if (const TSharedPtr<SViewport> Viewport = GEngine->GameViewport->GetGameViewportWidget())
+		{
+			Abs = FVector2D(Viewport->GetTickSpaceGeometry().LocalToAbsolute(FVector2f(*ViewportPx)));
+		}
+	}
+	const FWidgetPath Path = App.LocateWindowUnderMouse(Abs, App.GetInteractiveTopLevelWindows(), /*bIgnoreEnabledStatus*/ true);
+	TArray<FString> Types;
+	for (int32 I = 0; I < Path.Widgets.Num(); ++I) { Types.Add(Path.Widgets[I].Widget->GetType().ToString()); }
+	Out += FString::Printf(TEXT("\n  点 (%.0f, %.0f)：%s\n  算在地图上：%s"), Abs.X, Abs.Y,
+		Types.Num() > 0 ? *FString::Join(Types, TEXT(" > ")) : TEXT("（没有控件）"), IsScreenPointOverMap(Abs) ? TEXT("是") : TEXT("否"));
+	return Out;
+}
+
 void AXWDemoPlayerController::UpdateMapPointer()
 {
 	if (!MapHighlights.IsValid()) { return; }
@@ -611,6 +638,11 @@ void AXWDemoPlayerController::UpdateMapPointer()
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
+		// 左键穿过界面落到了视口上，却没算在地图上（点在面板空白处也会这样）：整屏控件忘了设穿透时靠这行查
+		if (!bBlocked && WasInputKeyJustPressed(EKeys::LeftMouseButton))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW.Tile] 左键落到了视口上，但没算在地图上：%s"), *DescribePointerAt(nullptr));
+		}
 	}
 	else
 	{

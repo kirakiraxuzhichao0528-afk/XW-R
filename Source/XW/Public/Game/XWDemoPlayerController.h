@@ -102,6 +102,9 @@ public:
 	/** 开发：鼠标下换格时打一行日志（`XW.Tile.Hover`） */
 	bool bLogHoverTile = false;
 
+	/** 开发：为什么拾取不到（`XW.Tile.WhyNoPick`）：挡住拾取的开关、那个点从外到里的控件、算不算在地图上；ViewportPx 空 = 现在的鼠标 */
+	FString DescribePointerAt(const FVector2D* ViewportPx) const;
+
 	// --- 选首都（玩家介入 A-4c）---------------------------------------------
 
 	/** 正在选首都（开场播完、开局还差「选首都」时自动进入；建好首都退出） */
@@ -331,6 +334,8 @@ private:
 	void OnChildConfirmed(int32 Index, const FString& Name);
 	/** 鼠标在地图上（不在界面面板上） */
 	bool IsCursorOverMap() const;
+	/** 屏幕上一点（桌面绝对坐标）在地图上，不在界面面板上 */
+	bool IsScreenPointOverMap(const FVector2D& AbsolutePos) const;
 	/** `SimulatePointer` 设的悬停：真鼠标动之前不被每帧的拾取盖掉（截图验证用） */
 	bool bSimulatedPointer = false;
 	FVector2D SimulatedFromMouse = FVector2D::ZeroVector;

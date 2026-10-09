@@ -2125,6 +2125,14 @@ namespace
 		XW_DEV_LOG(TEXT("鼠标下换格时打日志：%s；现在鼠标下 %d、选中 %d"), PC->bLogHoverTile ? TEXT("开") : TEXT("关"), PC->GetMapHighlights().Hover, PC->GetMapHighlights().Selected);
 	}
 
+	void TileWhyNoPick(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		const FVector2D At(Args.Num() >= 2 ? FCString::Atof(*Args[0]) : 0.0f, Args.Num() >= 2 ? FCString::Atof(*Args[1]) : 0.0f);
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribePointerAt(Args.Num() >= 2 ? &At : nullptr));
+	}
+
 	void TilePickAt(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2461,6 +2469,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
+	XW_DEV_COMMAND(GXWDevTileWhyNoPick, "XW.Tile.WhyNoPick", "为什么鼠标拾取不到格：挡住拾取的开关、那一点从外到里的控件、算不算在地图上。用法：XW.Tile.WhyNoPick [x y]（视口像素；不给 = 现在的鼠标）", TileWhyNoPick)
 	XW_DEV_COMMAND(GXWDevTilePickAt, "XW.Tile.PickAt", "当作鼠标在屏幕某处（视口像素），看对着哪一格；写「选」再当作点了一下。用法：XW.Tile.PickAt <x> <y> [选]", TilePickAt)
 	XW_DEV_COMMAND(GXWDevTilePickCheck, "XW.Tile.PickCheck", "拾取自查：屏幕上看得见的格，从格心投到的像素拾取，看是不是回到同一格。用法：XW.Tile.PickCheck", TilePickCheck)
 	XW_DEV_COMMAND(GXWDevHighlightRange, "XW.Highlight.Range", "试画一个范围高亮。用法：XW.Highlight.Range <格> <半径> [移动 | 攻击 | 放置 | 不可用 | 逐格]", HighlightRange)

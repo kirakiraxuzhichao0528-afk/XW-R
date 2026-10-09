@@ -39,6 +39,8 @@ void SXWStoryView::Construct(const FArguments& InArgs)
 	case EStoryKind::Advisor: ChildSlot[BuildAdvisor(InArgs)]; break;
 	default:                  ChildSlot[BuildDialog(InArgs)]; break;
 	}
+	// 顾问不挡操作：铺满视口的这一层让鼠标穿过去，只有左下那块面板接鼠标（不然整张地图都拾取不到格）
+	if (Kind == EStoryKind::Advisor) { SetVisibility(EVisibility::SelfHitTestInvisible); }
 }
 
 bool SXWStoryView::LoadImage(const FString& RelativePath)
