@@ -15,6 +15,7 @@
 #include "UI/SXWCityPanel.h"
 #include "UI/SXWTopBar.h"
 #include "UI/SXWStarChart.h"
+#include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -341,6 +342,32 @@ private:
 	void RefreshTopBar();
 	/** 打开星位图（Tree = Num 不指定；A-9b） */
 	void OpenStarChart(int32 Tree);
+
+	// 通知栏（A-9c）
+	/** 一件这几回合发生的大事（研究完成、尤里卡、有人诞生、构筑神迹建成），3 回合后自动消失 */
+	struct FXWHappening
+	{
+		FString Key;
+		FString Text;
+		int32 Turn = 0;
+		int32 Tile = INDEX_NONE;
+		FPersonHandle Person;
+		FCityHandle City;
+		bool bStar = false;
+	};
+	TSharedPtr<SWidget> NotifyRoot;
+	TArray<FXWNotifyEntry> NotifyEntries;
+	TArray<TFunction<void()>> NotifyActions;
+	TArray<FXWHappening> Happenings;
+	/** 划掉的（键 → 划掉的回合）；那一条不再出现时清掉 */
+	TMap<FString, int32> NotifyDismissed;
+	TSet<FPersonHandle> NotifyKnownPeople;
+	TSet<FName> NotifyKnownBoosts;
+	TSet<FString> NotifySeenWonders;
+	const class FXWWorld* LastNotifyWorld = nullptr;
+	double NotifyAt = -1.0;
+	void AddHappening(FXWHappening Happening);
+	void TickNotifications();
 
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;

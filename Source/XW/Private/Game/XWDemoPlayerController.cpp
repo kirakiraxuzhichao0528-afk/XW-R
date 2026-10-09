@@ -155,6 +155,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(ViewpointBarRoot);
 	RemoveWidget(TopBarRoot);
 	RemoveWidget(StarChartRoot);
+	RemoveWidget(NotifyRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
 	if (bPauseMenuOpen)
@@ -444,6 +445,34 @@ void AXWDemoPlayerController::EnterGame()
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
+
+	// --- 通知栏（A-9c）：右侧、顶栏下面；城市面板开着、选首都、星位图开着时收起 -------------
+	NotifyRoot =
+		SNew(SBox)
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Top)
+		.Padding(FMargin(0.0f, 52.0f, 16.0f, 0.0f))
+		.Visibility_Lambda([WeakThis]()
+		{
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen) { return EVisibility::Collapsed; }
+			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
+			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+		})
+		[
+			SNew(SXWNotifyBar)
+			.EntriesGetter([WeakThis]() -> const TArray<FXWNotifyEntry>* { return WeakThis.IsValid() ? &WeakThis->NotifyEntries : nullptr; })
+			.OnClick_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid() && WeakThis->NotifyActions.IsValidIndex(I)) { TFunction<void()> A = WeakThis->NotifyActions[I]; A(); } })
+			.OnDismiss_Lambda([WeakThis](int32 I)
+			{
+				if (!WeakThis.IsValid() || !WeakThis->NotifyEntries.IsValidIndex(I)) { return; }
+				const AXWDemoGameMode* M = WeakThis->GetDemoMode();
+				const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+				WeakThis->NotifyDismissed.Add(WeakThis->NotifyEntries[I].Key, W ? W->GetCurrentTurn() : 0);
+				WeakThis->NotifyAt = -1.0;
+				WeakThis->TickNotifications();
+			})
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(NotifyRoot.ToSharedRef(), ZOrderHud);
 
 	// --- 视角切换条：左上角（顶栏下面，A-9a 起往下挪） ----------------------------
 	ViewpointBarRoot =
@@ -1972,6 +2001,132 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 	TopBarAt = -1.0;
 }
 
+// ---------------------------------------------------------------------------
+// 通知栏（玩家介入 A-9c）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::AddHappening(FXWHappening Happening)
+{
+	if (Happenings.ContainsByPredicate([&Happening](const FXWHappening& H) { return H.Key == Happening.Key; })) { return; }
+	Happenings.Insert(MoveTemp(Happening), 0);   // 新的在上
+}
+
+void AXWDemoPlayerController::TickNotifications()
+{
+	const double Now = FPlatformTime::Seconds();
+	if (NotifyAt >= 0.0 && Now - NotifyAt < 0.5) { return; }
+	NotifyAt = Now;
+	NotifyEntries.Reset();
+	NotifyActions.Reset();
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle CivHandle = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	const FCivilization* Civ = World ? World->GetEntities().FindCivilization(CivHandle) : nullptr;
+	if (!World || !Civ) { return; }
+	const int32 Turn = World->GetCurrentTurn();
+
+	// 世界换了（读档、重开）：现有的人、尤里卡、神迹都当见过
+	const bool bNewWorld = World != LastNotifyWorld;
+	if (bNewWorld)
+	{
+		LastNotifyWorld = World;
+		Happenings.Reset();
+		NotifyDismissed.Reset();
+		NotifyKnownPeople = TSet<FPersonHandle>(Civ->People);
+		NotifyKnownBoosts = Civ->Progress.AchievedBoosts;
+		NotifySeenWonders.Reset();
+	}
+	// 有人诞生（犹格文明多了的人）
+	for (FPersonHandle H : Civ->People)
+	{
+		if (NotifyKnownPeople.Contains(H)) { continue; }
+		NotifyKnownPeople.Add(H);
+		const FPerson* P = World->GetEntities().FindPerson(H);
+		const FCity* City = World->GetCities().Find(World->GetCities().GetCityOf(H));
+		FXWHappening Hp;
+		Hp.Key = FString::Printf(TEXT("P|%s"), *H.ToString());
+		Hp.Text = City ? FString::Printf(TEXT("「%s」在「%s」诞生"), P ? *P->Name : TEXT("?"), *City->Name) : FString::Printf(TEXT("「%s」加入了犹格文明"), P ? *P->Name : TEXT("?"));
+		Hp.Turn = Turn;
+		Hp.Person = H;
+		Hp.City = World->GetCities().GetCityOf(H);
+		AddHappening(MoveTemp(Hp));
+	}
+	// 尤里卡（本文明新达成的）
+	for (const FName& Id : Civ->Progress.AchievedBoosts)
+	{
+		if (NotifyKnownBoosts.Contains(Id)) { continue; }
+		NotifyKnownBoosts.Add(Id);
+		const FProgressNode* Node = World->GetTrees().FindNode(Id);
+		FXWHappening Hp;
+		Hp.Key = TEXT("B|") + Id.ToString();
+		Hp.Text = FString::Printf(TEXT("尤里卡：「%s」的研究进度大涨"), Node ? *Node->DisplayName : *Id.ToString());
+		Hp.Turn = Turn;
+		Hp.bStar = true;
+		AddHappening(MoveTemp(Hp));
+	}
+	// 构筑神迹建成（全世界的，编年史转来的那份）
+	for (const FWorldEvent& E : World->RecentEvents)
+	{
+		if (E.Kind != EWorldEventKind::Chronicle || E.ChronicleKind != (uint8)EChronicleKind::WonderBuilt) { continue; }
+		const FString Key = FString::Printf(TEXT("W|%d|%s"), E.Turn, *E.Id.ToString());
+		if (NotifySeenWonders.Contains(Key)) { continue; }
+		NotifySeenWonders.Add(Key);
+		if (bNewWorld) { continue; }
+		const FCity* City = World->GetCities().Find(E.City);
+		FXWHappening Hp;
+		Hp.Key = Key;
+		Hp.Text = FString::Printf(TEXT("「%s」建成了构筑神迹「%s」"), City ? *City->Name : TEXT("?"), *E.OtherName);
+		Hp.Turn = E.Turn;
+		Hp.Tile = E.Tile;
+		Hp.City = E.City;
+		AddHappening(MoveTemp(Hp));
+	}
+	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
+
+	// 拼条目：先事件（挡的在前），再大事（新的在上）；最多 8 条
+	TSet<FString> Present;
+	CollectPlayerEvents(CachedEvents);
+	CachedEventsAt = Now;
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	for (const FPlayerEvent& E : CachedEvents)
+	{
+		const FString Key = FString::Printf(TEXT("E|%s|%s"), *E.Kind.ToString(), *E.Text);
+		Present.Add(Key);
+		if (!E.bBlocking && NotifyDismissed.Contains(Key)) { continue; }
+		FXWNotifyEntry& N = NotifyEntries.AddDefaulted_GetRef();
+		N.Kind = E.bBlocking ? 0 : 1;
+		N.Text = E.Text;
+		N.bDismissable = !E.bBlocking;
+		N.Key = Key;
+		const FPlayerEvent Copy = E;
+		NotifyActions.Add([WeakThis, Copy]() { if (WeakThis.IsValid()) { WeakThis->GoToEvent(Copy); } });
+	}
+	for (const FXWHappening& H : Happenings)
+	{
+		Present.Add(H.Key);
+		if (NotifyDismissed.Contains(H.Key)) { continue; }
+		FXWNotifyEntry& N = NotifyEntries.AddDefaulted_GetRef();
+		N.Kind = 2;
+		N.Text = H.Text;
+		N.bDismissable = true;
+		N.Key = H.Key;
+		const FXWHappening Copy = H;
+		NotifyActions.Add([WeakThis, Copy]()
+		{
+			if (!WeakThis.IsValid()) { return; }
+			if (Copy.bStar) { WeakThis->OpenStarChart(3); return; }
+			const AXWDemoGameMode* M = WeakThis->GetDemoMode();
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			const FPerson* P = W ? W->GetEntities().FindPerson(Copy.Person) : nullptr;
+			if (P && P->IsOnMap()) { WeakThis->FocusCameraOnTile(P->TileIndex); WeakThis->SelectPerson(Copy.Person); return; }
+			if (Copy.City.IsSet()) { WeakThis->SelectCity(Copy.City); if (const FCity* C = W ? W->GetCities().Find(Copy.City) : nullptr) { WeakThis->FocusCameraOnTile(C->CenterTile); } return; }
+			if (Copy.Tile != INDEX_NONE) { WeakThis->FocusCameraOnTile(Copy.Tile); }
+		});
+	}
+	if (NotifyEntries.Num() > 8) { NotifyEntries.SetNum(8); NotifyActions.SetNum(8); }
+	for (auto It = NotifyDismissed.CreateIterator(); It; ++It) { if (!Present.Contains(It.Key())) { It.RemoveCurrent(); } }   // 那一条不在了：下次出现照样显示
+}
+
 FString AXWDemoPlayerController::DescribeStarChart()
 {
 	RefreshStarChart(true);
@@ -2003,6 +2158,12 @@ void AXWDemoPlayerController::TickResearchNotices()
 		Args.Subject = Node ? Node->DisplayName : E.Id.ToString();
 		Args.Other = XWStarChart::DescribeUnlocks(*World, E.Id);
 		ShowNotice(TEXT("Notice.ResearchDone"), Args);   // 研究完成弹卡（用户定甲）
+		FXWHappening H;   // 通知栏也记一条（A-9c）
+		H.Key = TEXT("R|") + Key;
+		H.Text = FString::Printf(TEXT("研究完成：「%s」"), *Args.Subject);
+		H.Turn = E.Turn;
+		H.bStar = true;
+		AddHappening(MoveTemp(H));
 	}
 }
 
@@ -2103,6 +2264,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	RefreshTopBar();              // 顶栏（A-9a）
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
+	TickNotifications();          // 通知栏（A-9c）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
