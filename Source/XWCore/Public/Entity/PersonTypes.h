@@ -330,6 +330,9 @@ struct FPerson
 	/** 跨回合目的地（「前往」令，玩家介入 A-6a）：每回合开头接着走，到了 / 走不了 / 看见敌人 / 进了交战就清掉；INDEX_NONE = 没有 */
 	int32 MoveGoal = INDEX_NONE;
 
+	/** 待命（「待命」令，玩家介入 A-7c）：原地待着、不算「有人没命令」；回合开头看见敌人 / 进了交战 / 倒下 / 不在地图上就解除，下了别的个人指令也解除 */
+	bool bStandby = false;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -792,6 +795,7 @@ struct FPerson
 		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
 		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
 		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
+		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
 		return Ar;
 	}
 };

@@ -138,7 +138,14 @@ int32 TickGoals(FXWWorld& World)
 	for (FPersonHandle H : People)
 	{
 		FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || P->MoveGoal == INDEX_NONE) { continue; }
+		if (!P) { continue; }
+		// 待命（A-7c）：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
+		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」不再待命"), *P->Name);
+			P->bStandby = false;
+		}
+		if (P->MoveGoal == INDEX_NONE) { continue; }
 		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
 		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
 		{

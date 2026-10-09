@@ -1,0 +1,164 @@
+{
+ "Name": "yog-3 有人没命令与待命（玩家介入 A-7c）：甲文明改信犹格（由玩家操控）。甲兵站在城外：过一回合是一件「有人没命令」；下令待命就没了，过一回合、存读档都还在待命；乙兵走到他两格内，下一回合开头他看见敌人，待命解除、又成了「有人没命令」；再待命、再下别的个人指令（移动），待命也解除",
+ "Civs": 2,
+ "CivGods": {
+  "0": "Path.Yog"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Id": "乙兵",
+   "Civ": 1,
+   "Tile": [
+    36,
+    24
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "待命"
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲兵",
+   "Verb": "待命",
+   "Source": "场景",
+   "Ok": true
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "Place",
+   "Who": "乙兵",
+   "Tile": [
+    22,
+    10
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "待命"
+  },
+  {
+   "Check": "Events",
+   "Civ": 0,
+   "Kind": "Idle",
+   "Count": 0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "移动",
+   "Tile": [
+    19,
+    10
+   ]
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲兵",
+   "Verb": "移动",
+   "Source": "场景",
+   "Ok": true
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "待命",
+   "DryRun": true,
+   "Expect": "Ok"
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

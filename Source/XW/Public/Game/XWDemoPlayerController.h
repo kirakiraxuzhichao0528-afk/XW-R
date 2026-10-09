@@ -163,7 +163,7 @@ public:
 	/** 让选中的人走到这一格（同右键单击）：格上是敌人或敌城就「攻击」（A-6b），这回合走得到下「移动」，到不了下「前往」 */
 	struct FCommandResult OrderSelectedTo(int32 Tile);
 
-	/** 选中的人空过（空格，A-6b） */
+	/** 空格：选中的人交战里空过（A-6b），平时待命（A-7c） */
 	struct FCommandResult PassSelected();
 
 	/** 人物面板现在显示的内容（开发命令 `XW.Unit.Panel`，A-7a）；先按世界重算一遍 */

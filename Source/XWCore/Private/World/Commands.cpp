@@ -126,13 +126,14 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SetDirection:        return TEXT("定方针");
 	case ECommandVerb::ChooseStory:         return TEXT("剧情选择");
 	case ECommandVerb::GoTo:                return TEXT("前往");
+	case ECommandVerb::Standby:             return TEXT("待命");
 	default:                                return TEXT("?");
 	}
 }
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo) { return ECommandRole::Person; }   // 前往（A-6a）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute) { return ECommandRole::City; }
 	return ECommandRole::Civilization;
 }
@@ -508,6 +509,13 @@ namespace
 		case ECommandVerb::Pass:
 			if (XWBattle::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), TEXT("不在交战中")); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::Standby:   // 待命（A-7c）
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能待命，轮到他时用空过")); }
+			return P.bStandby ? Fail(TEXT("AlreadyStandby"), TEXT("已经在待命了")) : Ok();
+		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
@@ -639,6 +647,9 @@ namespace
 		case ECommandVerb::Attack:     return FromAttack(XWCombat::Act(World, A, MakeActOrder(C)));
 		case ECommandVerb::Pass:
 			return XWBattle::Pass(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::Standby:
+			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
+			return Ok();
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
@@ -925,10 +936,14 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推（A-5）。规则、大模型下的令不推（它们本来就在推的那一圈里）
 	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 	{
-		// 给这个人下了别的个人指令：原来的「前往」作废（新命令盖旧命令，A-6a）
-		if (Command.Verb != ECommandVerb::GoTo && GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
+		// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令，A-6a / A-7c）
+		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
 		{
-			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer)) { Actor->MoveGoal = INDEX_NONE; }
+			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
+			{
+				if (Command.Verb != ECommandVerb::GoTo) { Actor->MoveGoal = INDEX_NONE; }
+				if (Command.Verb != ECommandVerb::Standby) { Actor->bStandby = false; }
+			}
 		}
 		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }

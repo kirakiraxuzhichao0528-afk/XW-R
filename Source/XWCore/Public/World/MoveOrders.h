@@ -45,7 +45,7 @@ namespace XWMoveOrders
 	/** 朝目的地走这一回合的那一段；到了或走不了就清掉目的地。返回动没动 */
 	XWCORE_API bool Advance(FXWWorld& World, FPersonHandle Person);
 
-	/** 回合开头：有目的地的人（注册表序）先看要不要停，再接着走。返回走了几个人 */
+	/** 回合开头：待命的人看见敌人等就解除待命（A-7c）；有目的地的人（注册表序）先看要不要停，再接着走。返回走了几个人 */
 	XWCORE_API int32 TickGoals(FXWWorld& World);
 
 	/** 他视野里有没有站着的敌人（停下的条件之一） */

@@ -1296,7 +1296,8 @@ public:
 	// ⭐ 同日（玩家介入 A-3f3）：`FStoryRecord::CivName`（文明名快照）—— 73 → 74。
 	// ⭐ 同日（玩家介入 A-3g1）：剧情的后果（响动来源「剧情」`PendingStoryClamor`、关系值来源「剧情里的事」 9 → 10 类）、
 	//    待结算触发和记录带上触发的城 / 文明、「安排剧情」—— 74 → 75。
-	static constexpr int32 SaveStateVersion = 77;
+	// ⭐ 2026-10-09（玩家介入 A-7c）：`FPerson::bStandby`（待命）—— 77 → 78。
+	static constexpr int32 SaveStateVersion = 78;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

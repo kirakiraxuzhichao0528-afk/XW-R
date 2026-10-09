@@ -1095,7 +1095,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 {
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
-	else if (Event.Kind == TEXT("BattleTurn") && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手：选中他（A-6b）
+	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）：选中他
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));
 }
@@ -1357,7 +1357,7 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 	}
 	UpdatePathPreview();
 	UpdateBattlePreview();   // 鼠标停在敌人上：战斗预览（A-6b）
-	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格 = 空过
+	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格：交战里空过，平时待命（A-7c）
 	if (!IsInputKeyDown(EKeys::RightMouseButton)) { PrevHoverTile = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE; }
 }
 
@@ -1521,12 +1521,13 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = TEXT("没有选中的人"); return Result; }
 	FXWCommand C;
-	C.Verb = ECommandVerb::Pass;
+	C.Verb = XWBattle::FindZoneOf(*World, SelectedPerson) != INDEX_NONE ? ECommandVerb::Pass : ECommandVerb::Standby;   // 不在交战就是待命（A-7c）
 	C.Issuer = SelectedPerson;
 	Result = Mode->IssuePlayerCommand(C, P->Civilization);
 	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
 	Mode->RefreshViewForDev();
 	RefreshSelectionHighlights();
+	RefreshPersonPanel(true);
 	return Result;
 }
 

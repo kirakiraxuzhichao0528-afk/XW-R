@@ -72,6 +72,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		const FMovePlan Plan = XWMoveOrders::Plan(World, Handle, P->MoveGoal);
 		Out.Status = Plan.bOk ? FString::Printf(TEXT("前往第 %d 格 · 还要 %d 回合"), P->MoveGoal, Plan.Turns) : FString::Printf(TEXT("前往第 %d 格 · %s"), P->MoveGoal, *Plan.WhyNot);
 	}
+	else if (P->bStandby) { Out.Status = TEXT("待命中 · 看见敌人才叫你"); }   // A-7c
 
 	Out.Health = XWCombat::GetHealth(*P, World.CombatParams);
 	Out.Wounded = P->WoundedTroops;
@@ -126,6 +127,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Attack.bEnabled = P->IsOnMap() && P->IsStanding() && P->AttacksLeft > 0;
 		Attack.Reason = !P->IsOnMap() ? TEXT("不在地图上") : !P->IsStanding() ? TEXT("倒下了") : TEXT("这回合攻击次数用完了");
 	}
+	AddCheck(TEXT("待命"), MakeCommand(ECommandVerb::Standby));   // A-7c：原地待着，看见敌人才回到待办（空格）
 	AddCheck(TEXT("进城"), MakeCommand(ECommandVerb::EnterCity));
 
 	// 建改良：研究到了的才列；地形根本不对的不列（不然一排灰按钮），其余能建亮、不能建灰着写原因

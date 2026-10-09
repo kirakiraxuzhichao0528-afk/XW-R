@@ -150,6 +150,17 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 	}
 
+	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战；精英自己行动，商人走商路，都不算
+	for (FPersonHandle H : CivData->People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || Elites.Contains(H)) { continue; }
+		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby) { continue; }
+		if (XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
+		Out.Add(ForPerson(World, TEXT("Idle"), H));
+	}
+
 	// 研究空了（这棵树有能研究的才算）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
