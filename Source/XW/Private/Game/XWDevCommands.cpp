@@ -2298,6 +2298,22 @@ namespace
 		XW_DEV_LOG(TEXT("走到第 %s 格：%s（%s）"), *Args[0], R.bOk ? TEXT("下令成功") : TEXT("没成"), *R.Text);
 	}
 
+	void UnitAttack(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Unit.Attack <格>（选中的人打那一格的敌人或敌城，同右键敌人）")); return; }
+		const FCommandResult R = PC->OrderSelectedTo(FCString::Atoi(*Args[0]));
+		XW_DEV_LOG(TEXT("打第 %s 格：%s（%s）"), *Args[0], R.bOk ? TEXT("成了") : TEXT("没成"), *R.Text);
+	}
+
+	void UnitPass(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		const FCommandResult R = PC->PassSelected();
+		XW_DEV_LOG(TEXT("空过：%s（%s）"), R.bOk ? TEXT("成了") : TEXT("没成"), *R.Text);
+	}
+
 	void HighlightClear(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2455,6 +2471,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明站在地图上的人（- = 取消）。用法：XW.Unit.Select <人 | ->", UnitSelect)
 	XW_DEV_COMMAND(GXWDevUnitPreview, "XW.Unit.Preview", "当作鼠标停在一格上（选中人时画路径预览）。用法：XW.Unit.Preview <格>", UnitPreview)
 	XW_DEV_COMMAND(GXWDevUnitGoTo, "XW.Unit.GoTo", "让选中的人走到一格（同右键单击：这回合走得到下移动，到不了下前往）。用法：XW.Unit.GoTo <格>", UnitGoTo)
+	XW_DEV_COMMAND(GXWDevUnitAttack, "XW.Unit.Attack", "选中的人打一格的敌人或敌城（同右键敌人）。用法：XW.Unit.Attack <格>", UnitAttack)
+	XW_DEV_COMMAND(GXWDevUnitPass, "XW.Unit.Pass", "选中的人空过（同空格）。用法：XW.Unit.Pass", UnitPass)
 	XW_DEV_COMMAND(GXWDevEvents, "XW.Events", "列犹格文明现在的事件：种类、挡不挡、一句话、界面做好没有。用法：XW.Events", EventsList)
 	XW_DEV_COMMAND(GXWDevTurnPress, "XW.Turn.Press", "当作按了回合条按钮（有挡的事件就跳过去，没有才结束回合；XW.Turn.Step 是强行结束）。用法：XW.Turn.Press", TurnPress)
 	XW_DEV_COMMAND(GXWDevChildPick, "XW.Child.Pick", "亚当之子选人卡开着时当作选了第几个（从 0 数）。用法：XW.Child.Pick <n>", ChildPick)

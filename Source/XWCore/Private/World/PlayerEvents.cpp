@@ -139,7 +139,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		if (const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor); CityHandle.IsSet())
 		{
 			const FCity* City = World.GetCities().Find(CityHandle);
-			if (City && City->Civilization == Civ) { Out.Add(ForCity(World, TEXT("BattleTurn"), CityHandle)); }
+			if (City && City->Civilization == Civ) { Out.Add(ForCity(World, TEXT("BattleTurnCity"), CityHandle)); }   // 城出手的界面在 A-8
 			continue;
 		}
 		const FPersonHandle Actor = XWBattle::GetCurrentActor(World, Z);

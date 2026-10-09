@@ -140,6 +140,7 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	}
 	for (const FXWHighlightRange& Range : H.Ranges)
 	{
+		if (!Range.bFill) { continue; }
 		FLinearColor C = Range.Color;
 		C.A = RangeFillAlpha;
 		const FColor FillColor = C.ToFColor(true);
@@ -161,7 +162,7 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 				const int32 Neighbor = Grid.GetNeighbor(Tile, AXWMapRenderer::GetEdgeDirection(Edge));
 				if (Neighbor != INDEX_NONE && Range.Tiles.Contains(Neighbor)) { continue; }
 				TArray<FVector2f> Segment = { Corners[Edge], Corners[(Edge + 1) % 6] };
-				FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(), MoveTemp(Segment), ESlateDrawEffect::None, Range.Color, true, RangeThickness);
+				FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(), MoveTemp(Segment), ESlateDrawEffect::None, Range.Color, true, Range.Thickness);
 			}
 		}
 	}

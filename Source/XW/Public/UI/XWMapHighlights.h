@@ -22,6 +22,8 @@ namespace XWHighlightColors
 	inline const FLinearColor Place    = FLinearColor::FromSRGBColor(FColor(0x5C, 0xC0, 0x5A, 0xFF));
 	/** 范围：不可用 = 灰 */
 	inline const FLinearColor Unusable = FLinearColor::FromSRGBColor(FColor(0x8A, 0x86, 0x80, 0xFF));
+	/** 交战区域 = 米白细轮廓（A-6b，用户 2026-10-09 定甲） */
+	inline const FLinearColor Zone     = FLinearColor::FromSRGBColor(FColor(0xE8, 0xDF, 0xCC, 0xD0));
 }
 
 /** 一个标记（玩家介入 A-4c）：这一格描一圈，格心画一个小牌子写字（推荐城址的名次） */
@@ -50,6 +52,9 @@ struct FXWHighlightRange
 	FName Id;
 	TSet<int32> Tiles;
 	FLinearColor Color = XWHighlightColors::Move;
+	/** 里面淡填一层（A-6b：攻击范围、交战区域只画轮廓） */
+	bool bFill = true;
+	float Thickness = 2.4f;
 };
 
 /**
@@ -68,13 +73,15 @@ struct FXWMapHighlights
 	FXWHighlightPath Path;
 
 	/** 设一组范围（同 Id 的替换掉） */
-	void SetRange(FName Id, const TArray<int32>& Tiles, const FLinearColor& Color)
+	void SetRange(FName Id, const TArray<int32>& Tiles, const FLinearColor& Color, bool bFill = true, float Thickness = 2.4f)
 	{
 		ClearRange(Id);
 		FXWHighlightRange& R = Ranges.AddDefaulted_GetRef();
 		R.Id = Id;
 		R.Tiles = TSet<int32>(Tiles);
 		R.Color = Color;
+		R.bFill = bFill;
+		R.Thickness = Thickness;
 	}
 	void ClearRange(FName Id) { Ranges.RemoveAll([Id](const FXWHighlightRange& R) { return R.Id == Id; }); }
 	void ClearRanges() { Ranges.Reset(); }

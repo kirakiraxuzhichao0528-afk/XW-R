@@ -9,6 +9,7 @@
 #include "Story/StoryTable.h"
 #include "UI/SXWCapitalPicker.h"
 #include "World/PlayerEvents.h"
+#include "UI/SXWBattleBar.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -154,8 +155,11 @@ public:
 	void SelectPerson(FPersonHandle Person);
 	FPersonHandle GetSelectedPerson() const { return SelectedPerson; }
 
-	/** 让选中的人走到这一格（同右键单击）：这回合走得到下「移动」，到不了下「前往」 */
+	/** 让选中的人走到这一格（同右键单击）：格上是敌人或敌城就「攻击」（A-6b），这回合走得到下「移动」，到不了下「前往」 */
 	struct FCommandResult OrderSelectedTo(int32 Tile);
+
+	/** 选中的人空过（空格，A-6b） */
+	struct FCommandResult PassSelected();
 
 	bool IsStoryOpen() const { return bStoryOpen; }
 
@@ -283,6 +287,18 @@ private:
 	void UpdatePathPreview();
 	void OnMapTileClicked(int32 Tile);
 	void TickUnitControl(float DeltaTime);
+
+	// 交战（A-6b）
+	TSharedPtr<SWidget> BattleQueueRoot;
+	FString BattleQueueSignature;
+	TSharedPtr<SWidget> BattleNoteRoot;
+	TSharedPtr<SWidget> BattleNote;
+	TArray<FString> BattlePreviewLines;
+	void RefreshBattleHighlights(const class FXWWorld& World, const struct FPerson& Me);
+	void ShowBattleQueue(const TArray<FXWQueueEntry>& Entries);
+	void UpdateBattlePreview();
+	/** 把一张跟鼠标走的卡摆到鼠标右下方（贴边翻到另一侧）；鼠标不在窗口里返回 false */
+	bool PlaceAtPointer(const TSharedPtr<SWidget>& Card, const FVector2f& CardSize);
 
 	// 事件队列（A-5）
 	FText GetTurnButtonText() const;
