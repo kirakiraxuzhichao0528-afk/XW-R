@@ -68,13 +68,25 @@ namespace XWYogStart
 	/** 世界里的犹格文明（没有为空） */
 	XWCORE_API FCivilizationHandle FindYogCivilization(const FXWWorld& World);
 
+	/**
+	 * 这一格为什么不能建首都（玩家介入 A-4c，悬停卡片和点格提示用）；能建返回空。
+	 * 和建首都同一套判定（普通建城的合法判定 + 站得住 + 没人），只是把原因说出来
+	 */
+	XWCORE_API FString WhyNotSite(const FXWWorld& World, int32 Tile);
+
+	/** 建议的城名：犹格那条途径的神话古文明名（同别的文明首都的起名法；玩家可以改） */
+	XWCORE_API FString SuggestCityName(const FXWWorld& World);
+
 	/** 能不能在这一格建首都（不改世界） */
 	XWCORE_API EYogStartResult CheckFound(const FXWWorld& World, int32 Tile, const FString& CityName);
 
 	/** 建首都：造主角、建犹格文明、主角在这一格建城入城 */
 	XWCORE_API EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& CityName, FCivilizationHandle* OutCiv = nullptr);
 
-	/** 推荐城址：能建首都的格子里城址分（`XWCivBirth::ScoreCitySite`）最高的几个，同分按格子序 */
+	/**
+	 * 推荐城址：能建首都的格子里按城址分（`XWCivBirth::ScoreCitySite`）从高到低挑，同分按格子序；
+	 * 后挑的要离已挑的至少建城最小间距（`MinDistanceBetweenCities`）——不然分数最高的几格总是挨在一起（A-4c 实测）
+	 */
 	XWCORE_API void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles);
 
 	/** 亚当之子的候选（还没进世界、没划理性），个数见 `FYogStartParams::ChildCandidates` */

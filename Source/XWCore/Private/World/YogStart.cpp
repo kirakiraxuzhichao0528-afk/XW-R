@@ -7,6 +7,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
 #include "Movement/MovementRules.h"
@@ -91,10 +92,7 @@ namespace
 	/** 这一格能不能站人建城：建城的合法判定 + 站得住 + 没人 */
 	bool IsFreeSite(const FXWWorld& World, int32 Tile)
 	{
-		if (!World.GetGrid().IsValidIndex(Tile)) { return false; }
-		if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return false; }
-		if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return false; }
-		return !World.GetOccupancy().IsOccupied(Tile);
+		return WhyNotSite(World, Tile).IsEmpty();
 	}
 
 	/** 首都旁边第一块能站的空格：先挨着的一圈，再往外一圈（格子序） */
@@ -124,6 +122,38 @@ const FProtagonistDef& GetProtagonist()
 		XWData::LogErrors(TEXT("Protagonist"), Errors);
 	}
 	return Storage();
+}
+
+FString WhyNotSite(const FXWWorld& World, int32 Tile)
+{
+	if (!World.GetGrid().IsValidIndex(Tile)) { return TEXT("不是地图上的格"); }
+	const FTile& T = World.GetMap().GetTile(Tile);
+	if (T.IsWater()) { return TEXT("水域不能建城"); }
+	if (T.Elevation == EElevationType::Mountains) { return TEXT("山脉不能建城"); }
+	if (T.Landmark.IsValid() || World.GetMap().HasConstructedWonder(Tile)) { return TEXT("神迹所在的格不能建城"); }
+	if (World.GetCities().GetTileOwner(Tile).IsSet()) { return TEXT("已经是别的城的领土"); }
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (City && World.GetGrid().GetDistance(Tile, City->CenterTile) < World.CityParams.MinDistanceBetweenCities)
+		{
+			return FString::Printf(TEXT("离「%s」太近（要隔 %d 格以上）"), *City->Name, World.CityParams.MinDistanceBetweenCities - 1);
+		}
+	}
+	if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return TEXT("站不住人（孤台、断崖围住的格等）"); }
+	if (World.GetOccupancy().IsOccupied(Tile)) { return TEXT("有人站在这一格"); }
+	// 上面说的原因和建城的合法判定要一致；万一判定多了新条件，至少别放过去
+	if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return TEXT("不能建城"); }
+	return FString();
+}
+
+FString SuggestCityName(const FXWWorld& World)
+{
+	const FGod* God = World.GetGods().Find(World.GetGods().FindPlayerGod());
+	const FString Name = God ? XWPantheonContent::GetAncientCivilizationName(God->Pathway) : FString();
+	return Name.IsEmpty() ? FString(TEXT("门扉")) : Name;
 }
 
 FCivilizationHandle FindYogCivilization(const FXWWorld& World)
@@ -213,7 +243,12 @@ void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
 		if (IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }
 	}
 	Sites.Sort([](const FSite& A, const FSite& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
-	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I) { OutTiles.Add(Sites[I].Tile); }
+	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I)
+	{
+		const int32 Tile = Sites[I].Tile;
+		const bool bTooClose = OutTiles.ContainsByPredicate([&World, Tile](int32 Picked) { return World.GetGrid().GetDistance(Picked, Tile) < World.CityParams.MinDistanceBetweenCities; });
+		if (!bTooClose) { OutTiles.Add(Tile); }
+	}
 }
 
 void RollChildren(const FXWWorld& World, TArray<FPerson>& Out)

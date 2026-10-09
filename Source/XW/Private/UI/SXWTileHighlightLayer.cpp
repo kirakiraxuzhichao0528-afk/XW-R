@@ -4,6 +4,8 @@
 
 #include "Render/XWMapRenderer.h"
 #include "UI/XWMapHighlights.h"
+#include "UI/XWStyle.h"
+#include "Fonts/FontMeasure.h"
 #include "World/XWWorld.h"
 
 #include "Engine/GameViewportClient.h"
@@ -104,7 +106,7 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	const FXWWorld* World = WorldGetter ? WorldGetter() : nullptr;
 	if (!Renderer || !World || !World->IsValid() || !Highlights.IsValid() || Renderer->GetLastMapWidth() <= 0) { return LayerId; }
 	const FXWMapHighlights& H = *Highlights;
-	if (H.Hover == INDEX_NONE && H.Selected == INDEX_NONE && H.Ranges.Num() == 0 && H.TileFills.Num() == 0) { return LayerId; }
+	if (H.Hover == INDEX_NONE && H.Selected == INDEX_NONE && H.Ranges.Num() == 0 && H.TileFills.Num() == 0 && H.Markers.Num() == 0) { return LayerId; }
 
 	// --- 相机（同产出图标层） ---
 	UWorld* LevelWorld = Renderer->GetWorld();
@@ -164,6 +166,27 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 		}
 	}
 
+	// --- 标记：描一圈，格心一块墨底小牌子写字（推荐城址的名次，A-4c） ---
+	if (H.Markers.Num() > 0)
+	{
+		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Body, /*bBold*/ true);
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		for (const FXWHighlightMarker& M : H.Markers)
+		{
+			if (!ProjectTile(*Renderer, P, M.Tile, Centre, Corners)) { continue; }
+			Outline(OutDrawElements, LineLayer, AllottedGeometry, Corners, 1.0f, Centre, M.Color, SelectedThickness);
+			if (M.Label.IsEmpty()) { continue; }
+			const FVector2D TextSize = Measure->Measure(M.Label, Font);
+			const FVector2f BoxSize(FMath::Max(26.0f, (float)TextSize.X + 12.0f), (float)TextSize.Y + 4.0f);
+			const FVector2f BoxPos = Centre - BoxSize * 0.5f;
+			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(BoxPos)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
+			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2,
+				AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(Centre - FVector2f(TextSize) * 0.5f)),
+				M.Label, Font, ESlateDrawEffect::None, M.Color);
+		}
+	}
+
 	// --- 悬停：淡金细描边（选中的那格不再描） ---
 	if (H.Hover != INDEX_NONE && H.Hover != H.Selected && ProjectTile(*Renderer, P, H.Hover, Centre, Corners))
 	{
@@ -178,5 +201,5 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 		Outline(OutDrawElements, LineLayer, AllottedGeometry, Corners, GlowInset, Centre, Glow, GlowThickness);
 		Outline(OutDrawElements, LineLayer + 1, AllottedGeometry, Corners, 1.0f, Centre, XWHighlightColors::Selected, SelectedThickness);
 	}
-	return LineLayer + 1;
+	return LineLayer + 2;
 }

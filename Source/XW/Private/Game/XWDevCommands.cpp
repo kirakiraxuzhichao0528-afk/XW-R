@@ -2192,6 +2192,38 @@ namespace
 		XW_DEV_LOG(TEXT("范围「%s」：以第 %d 格为心、半径 %d，共 %d 格"), *Kind, Center, Radius, Tiles.Num());
 	}
 
+	// --- 选首都（玩家介入 A-4c）：截图验证用 ---
+
+	void CapitalClick(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Capital.Click <格 | 推荐>（选首都时当作点了这一格：能建弹确认卡，不能建提示原因）")); return; }
+		if (!PC->IsPickingCapital()) { XW_DEV_LOG(TEXT("现在不在选首都")); return; }
+		int32 Tile = FCString::Atoi(*Args[0]);
+		if (Args[0] == TEXT("推荐"))
+		{
+			TArray<int32> Sites;
+			XWYogStart::RecommendSites(*GetMode()->GetSimWorldForDev(), 1, Sites);
+			Tile = Sites.Num() > 0 ? Sites[0] : INDEX_NONE;
+		}
+		PC->ClickCapitalTile(Tile);
+		XW_DEV_LOG(TEXT("选首都：点了第 %d 格（%s）"), Tile, *XWYogStart::WhyNotSite(*GetMode()->GetSimWorldForDev(), Tile));
+	}
+
+	void CapitalConfirm(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		PC->ConfirmCapitalForDev(Args.Num() >= 1 ? Args[0] : FString());
+		XW_DEV_LOG(TEXT("选首都：点了「建城」"));
+	}
+
+	void CapitalNext(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (PC) { PC->FocusNextCapitalSite(); }
+	}
+
 	void HighlightClear(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2343,6 +2375,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevTilePickCheck, "XW.Tile.PickCheck", "拾取自查：屏幕上看得见的格，从格心投到的像素拾取，看是不是回到同一格。用法：XW.Tile.PickCheck", TilePickCheck)
 	XW_DEV_COMMAND(GXWDevHighlightRange, "XW.Highlight.Range", "试画一个范围高亮。用法：XW.Highlight.Range <格> <半径> [移动 | 攻击 | 放置 | 不可用 | 逐格]", HighlightRange)
 	XW_DEV_COMMAND(GXWDevHighlightClear, "XW.Highlight.Clear", "清掉范围、逐格上色和选中。用法：XW.Highlight.Clear", HighlightClear)
+	XW_DEV_COMMAND(GXWDevCapitalClick, "XW.Capital.Click", "选首都时当作点了一格（能建弹确认卡，不能建提示原因）。用法：XW.Capital.Click <格 | 推荐>", CapitalClick)
+	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
+	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "列推荐的首都城址（城址分最高的几格）。用法：XW.Yog.Sites", YogSites)
 	XW_DEV_COMMAND(GXWDevYogFound, "XW.Yog.Found", "开局选首都：犹格文明诞生，主角建城入城（只在新开一局还没选首都时有效）。用法：XW.Yog.Found <格 | 推荐> [城名]", YogFound)
 	XW_DEV_COMMAND(GXWDevYogChildren, "XW.Yog.Children", "列亚当之子的候选。用法：XW.Yog.Children", YogChildren)

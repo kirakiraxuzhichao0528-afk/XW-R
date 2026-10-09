@@ -7,6 +7,7 @@
 #include "Entity/EntityHandles.h"
 #include "UI/XWNoticeText.h"
 #include "Story/StoryTable.h"
+#include "UI/SXWCapitalPicker.h"
 #include "XWDemoPlayerController.generated.h"
 
 class SXWPauseMenu;
@@ -97,6 +98,20 @@ public:
 
 	/** 开发：鼠标下换格时打一行日志（`XW.Tile.Hover`） */
 	bool bLogHoverTile = false;
+
+	// --- 选首都（玩家介入 A-4c）---------------------------------------------
+
+	/** 正在选首都（开场播完、开局还差「选首都」时自动进入；建好首都退出） */
+	bool IsPickingCapital() const { return bCapitalPicking; }
+
+	/** 「下一个推荐」：镜头轮流对到推荐城址 */
+	void FocusNextCapitalSite();
+
+	/** 当作在选首都时点了这一格（开发命令验证用；同左键） */
+	void ClickCapitalTile(int32 Tile) { OnCapitalTileClicked(Tile); }
+
+	/** 确认卡开着时当作点了「建城」（开发命令验证用）；Name 空 = 用建议的名字 */
+	void ConfirmCapitalForDev(const FString& Name);
 
 	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
 	void ToggleNoticeLog();
@@ -209,11 +224,35 @@ private:
 
 	/** 每帧：鼠标下是哪一格（悬停）、左键点格（选中并广播） */
 	void UpdateMapPointer();
+
+	// 选首都（A-4c）
+	bool bCapitalPicking = false;
+	bool bCapitalConfirmOpen = false;
+	TArray<int32> CapitalSites;
+	int32 CapitalSiteCursor = 0;
+	FXWTileInfo HoverInfo;
+	FXWTileInfo ConfirmInfo;
+	TSharedPtr<SWidget> CapitalBannerRoot;
+	TSharedPtr<SWidget> CapitalCardRoot;
+	TSharedPtr<SWidget> CapitalCard;
+	TSharedPtr<SWidget> CapitalConfirmRoot;
+	TSharedPtr<class SXWCapitalConfirm> CapitalConfirm;
+	FDelegateHandle CapitalClickHandle;
+	void TickCapitalPick();
+	void BeginCapitalPick();
+	void EndCapitalPick();
+	void OnCapitalTileClicked(int32 Tile);
+	void CloseCapitalConfirm();
+	void FocusCameraOnTile(int32 Tile);
+	/** 一格的信息（悬停卡片、确认卡用） */
+	FXWTileInfo DescribeTileForCapital(int32 Tile) const;
 	/** 鼠标在地图上（不在界面面板上） */
 	bool IsCursorOverMap() const;
 	/** `SimulatePointer` 设的悬停：真鼠标动之前不被每帧的拾取盖掉（截图验证用） */
 	bool bSimulatedPointer = false;
 	FVector2D SimulatedFromMouse = FVector2D::ZeroVector;
+	/** 模拟的鼠标在屏幕哪里（选首都的悬停卡片跟着它摆） */
+	FVector2D SimulatedCardAnchor = FVector2D::ZeroVector;
 
 	/** ⭐ 当前视角。⚠️ 未设 = 自由视角，⭐ 开局默认就是它 */
 	FCivilizationHandle ViewpointCiv;

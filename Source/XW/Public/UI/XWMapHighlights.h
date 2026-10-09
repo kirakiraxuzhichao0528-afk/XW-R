@@ -24,6 +24,14 @@ namespace XWHighlightColors
 	inline const FLinearColor Unusable = FLinearColor::FromSRGBColor(FColor(0x8A, 0x86, 0x80, 0xFF));
 }
 
+/** 一个标记（玩家介入 A-4c）：这一格描一圈，格心画一个小牌子写字（推荐城址的名次） */
+struct FXWHighlightMarker
+{
+	int32 Tile = INDEX_NONE;
+	FString Label;
+	FLinearColor Color = XWHighlightColors::Selected;
+};
+
 /** 一组范围：只画外轮廓，里面淡填一层同色 */
 struct FXWHighlightRange
 {
@@ -34,7 +42,7 @@ struct FXWHighlightRange
 
 /**
  * 地图上现在要高亮什么（玩家介入 A-4b）。由 `AXWDemoPlayerController` 持有，高亮层（`SXWTileHighlightLayer`）每帧照它画。
- * 四个通道互不覆盖：悬停（一格）· 选中（一格）· 范围（可以同时几组）· 逐格上色（整片滤镜，A-4c 的开拓者透镜用）
+ * 五个通道互不覆盖：悬停（一格）· 选中（一格）· 范围（可以同时几组）· 逐格上色（整片滤镜，A-4c 的开拓者透镜用）· 标记（格心写字，A-4c 推荐城址的名次）
  */
 struct FXWMapHighlights
 {
@@ -43,6 +51,7 @@ struct FXWMapHighlights
 	TArray<FXWHighlightRange> Ranges;
 	/** 逐格上色：格 → 颜色（带透明度） */
 	TMap<int32, FLinearColor> TileFills;
+	TArray<FXWHighlightMarker> Markers;
 
 	/** 设一组范围（同 Id 的替换掉） */
 	void SetRange(FName Id, const TArray<int32>& Tiles, const FLinearColor& Color)

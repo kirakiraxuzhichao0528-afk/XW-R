@@ -33,6 +33,15 @@
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWTileHighlightLayer.h"
+#include "UI/SXWCapitalPicker.h"
+#include "Engine/UserInterfaceSettings.h"
+#include "Entity/CityRegistry.h"
+#include "World/CivilizationBirth.h"
+#include "World/ResourceTypes.h"
+#include "World/YieldTypes.h"
+#include "World/YogStart.h"
+#include "Progress/CivilizationProgress.h"
+#include "Core/XWData.h"
 #include "UI/XWMapHighlights.h"
 #include "Render/XWMapRenderer.h"
 #include "Framework/Application/SlateApplication.h"
@@ -46,6 +55,8 @@ namespace
 	// 提示条最上（暂停菜单里保存后也要看得见）
 	constexpr int32 ZOrderYieldLayer = 5;
 	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
+	constexpr int32 ZOrderCapitalBanner = 20;   // 选首都（A-4c）：横幅、悬停卡片在 HUD 之上，确认卡在布告之下
+	constexpr int32 ZOrderCapitalConfirm = 130;
 	constexpr int32 ZOrderHud = 10;
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
@@ -108,6 +119,9 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(HighlightLayerRoot);
+	RemoveWidget(CapitalBannerRoot);
+	RemoveWidget(CapitalCardRoot);
+	RemoveWidget(CapitalConfirmRoot);
 	RemoveWidget(ViewpointBarRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -525,6 +539,7 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 	GetMousePosition(MouseX, MouseY);
 	bSimulatedPointer = true;
 	SimulatedFromMouse = FVector2D(MouseX, MouseY);
+	SimulatedCardAnchor = ScreenPx;
 	if (bClick)
 	{
 		MapHighlights->Selected = Tile;
@@ -546,7 +561,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -564,6 +579,249 @@ void AXWDemoPlayerController::UpdateMapPointer()
 	{
 		UE_LOG(LogTemp, Display, TEXT("[XW.Tile] 鼠标下：%d"), MapHighlights->Hover);
 	}
+}
+
+// ---------------------------------------------------------------------------
+// 选首都（玩家介入 A-4c）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** 开拓者透镜分 5 档：暗红 → 橙 → 黄 → 浅绿 → 绿（用户 2026-10-09 定甲），半透明 */
+	const FLinearColor CapitalBands[5] =
+	{
+		FLinearColor::FromSRGBColor(FColor(0x8B, 0x2A, 0x1E, 0x70)),
+		FLinearColor::FromSRGBColor(FColor(0xD0, 0x7A, 0x2A, 0x70)),
+		FLinearColor::FromSRGBColor(FColor(0xE0, 0xC0, 0x40, 0x70)),
+		FLinearColor::FromSRGBColor(FColor(0x9B, 0xCF, 0x5A, 0x70)),
+		FLinearColor::FromSRGBColor(FColor(0x3F, 0xA3, 0x4D, 0x78)),
+	};
+}
+
+FXWTileInfo AXWDemoPlayerController::DescribeTileForCapital(int32 Tile) const
+{
+	FXWTileInfo Info;
+	Info.Tile = Tile;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return Info; }
+	const FTile& T = World->GetMap().GetTile(Tile);
+	TArray<FString> Terrain = { GetTerrainName(T.Terrain), GetElevationName(T.Elevation) };
+	if (T.Feature != EFeatureType::None) { Terrain.Add(GetFeatureName(T.Feature)); }
+	Info.Terrain = FString::Join(Terrain, TEXT(" · "));
+	static const FCivilizationProgress NoProgress;   // 还没有文明：要研究才看得见的资源当作没有
+	Info.Yields = XWData::FormatYields(FYieldTable::GetPlaceholder().ComputeTileYields(World->GetMap(), Tile, &NoProgress));
+	if (T.Resource.IsValid())
+	{
+		const FResourceDefinition* Def = XWResources::Find(T.Resource);
+		if (Def && XWResources::IsVisibleTo(*Def, &NoProgress)) { Info.Resource = Def->DisplayName; }
+	}
+	TArray<FString> Water;
+	if (FCityRegistry::HasFreshWaterAt(Tile, World->GetMap(), World->GetGrid())) { Water.Add(TEXT("临淡水")); }
+	if (FCityRegistry::IsCoastalAt(Tile, World->GetMap(), World->GetGrid())) { Water.Add(TEXT("临海")); }
+	Info.Water = FString::Join(Water, TEXT("、"));
+	Info.WhyNot = XWYogStart::WhyNotSite(*World, Tile);
+	if (Info.WhyNot.IsEmpty()) { Info.Score = XWCivBirth::ScoreCitySite(Tile, *World); }
+	Info.Rank = CapitalSites.IndexOfByKey(Tile) + 1;
+	return Info;
+}
+
+void AXWDemoPlayerController::FocusCameraOnTile(int32 Tile)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
+	AXWMapCameraPawn* Camera = Cast<AXWMapCameraPawn>(GetPawn());
+	if (!Renderer || !Camera || Tile == INDEX_NONE) { return; }
+	Camera->SetFocusLocation(Renderer->GetTileWorldLocation(Tile, Renderer->GetLastMapWidth(), Renderer->GetLastMapHeight()));
+}
+
+void AXWDemoPlayerController::FocusNextCapitalSite()
+{
+	if (CapitalSites.Num() == 0) { return; }
+	CapitalSiteCursor = CapitalSiteCursor % CapitalSites.Num();
+	FocusCameraOnTile(CapitalSites[CapitalSiteCursor]);
+	++CapitalSiteCursor;
+}
+
+void AXWDemoPlayerController::BeginCapitalPick()
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !MapHighlights.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
+	bCapitalPicking = true;
+
+	// 透镜：能建首都的格按城址分分 5 档（按名次五等分），不能建的不上色
+	struct FScored { int32 Tile; float Score; };
+	TArray<FScored> Scored;
+	const int32 Count = World->GetGrid().GetTileCount();
+	for (int32 Tile = 0; Tile < Count; ++Tile)
+	{
+		if (XWYogStart::WhyNotSite(*World, Tile).IsEmpty()) { Scored.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, *World) }); }
+	}
+	Scored.Sort([](const FScored& A, const FScored& B) { return A.Score != B.Score ? A.Score < B.Score : A.Tile < B.Tile; });
+	MapHighlights->TileFills.Reset();
+	for (int32 I = 0; I < Scored.Num(); ++I) { MapHighlights->TileFills.Add(Scored[I].Tile, CapitalBands[FMath::Min(4, I * 5 / FMath::Max(1, Scored.Num()))]); }
+
+	// 推荐城址：金色描边 + 名次
+	XWYogStart::RecommendSites(*World, World->YogStartParams.RecommendedSites, CapitalSites);
+	MapHighlights->Markers.Reset();
+	for (int32 I = 0; I < CapitalSites.Num(); ++I)
+	{
+		FXWHighlightMarker& M = MapHighlights->Markers.AddDefaulted_GetRef();
+		M.Tile = CapitalSites[I];
+		M.Label = FString::FromInt(I + 1);
+		M.Color = XWHighlightColors::Selected;
+	}
+	CapitalSiteCursor = 0;
+	FocusNextCapitalSite();   // 镜头先对到第 1 处
+
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	CapitalBannerRoot = SNew(SBox)
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Top)
+		.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))   // 让出顶上提示条的位置
+		[
+			SNew(SXWCapitalBanner)
+			.NextText_Lambda([WeakThis]()
+			{
+				const int32 Total = WeakThis.IsValid() ? WeakThis->CapitalSites.Num() : 0;
+				const int32 Next = WeakThis.IsValid() && Total > 0 ? WeakThis->CapitalSiteCursor % Total + 1 : 0;
+				return FText::Format(NSLOCTEXT("XWDemo", "CapitalNext", "下一个推荐（{0} / {1}）"), Next, Total);
+			})
+			.OnNext_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->FocusNextCapitalSite(); } })
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(CapitalBannerRoot.ToSharedRef(), ZOrderCapitalBanner);
+
+	// 悬停卡片：跟着鼠标（位置每帧在 TickCapitalPick 里摆）
+	CapitalCardRoot = SNew(SBox)
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Top)
+		.Visibility(EVisibility::HitTestInvisible)
+		[
+			SAssignNew(CapitalCard, SXWTileInfoCard)
+			.InfoGetter([WeakThis]() -> const FXWTileInfo*
+			{
+				return WeakThis.IsValid() && WeakThis->HoverInfo.Tile != INDEX_NONE ? &WeakThis->HoverInfo : nullptr;
+			})
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(CapitalCardRoot.ToSharedRef(), ZOrderCapitalBanner + 1);
+	HoverInfo = FXWTileInfo();
+
+	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
+	PlayStory(TEXT("顾问.选首都"));   // 犹格说一句（新手指引关着就不说）
+	UE_LOG(LogTemp, Display, TEXT("[XW] 选首都：能建的格 %d 个，推荐 %d 处"), Scored.Num(), CapitalSites.Num());
+}
+
+void AXWDemoPlayerController::EndCapitalPick()
+{
+	if (!bCapitalPicking) { return; }
+	bCapitalPicking = false;
+	CloseCapitalConfirm();
+	OnTileClicked.Remove(CapitalClickHandle);
+	if (MapHighlights.IsValid())
+	{
+		MapHighlights->TileFills.Reset();
+		MapHighlights->Markers.Reset();
+		MapHighlights->Selected = INDEX_NONE;
+	}
+	RemoveWidget(CapitalBannerRoot);
+	RemoveWidget(CapitalCardRoot);
+	CapitalCard.Reset();
+	CapitalSites.Reset();
+}
+
+void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
+{
+	if (!bCapitalPicking || bCapitalConfirmOpen || !GEngine || !GEngine->GameViewport) { return; }
+	ConfirmInfo = DescribeTileForCapital(Tile);
+	if (!ConfirmInfo.WhyNot.IsEmpty())   // 不能建：提示原因，不弹卡，也不留选中
+	{
+		if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }
+		ShowToast(FText::FromString(ConfirmInfo.WhyNot), true);
+		return;
+	}
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	CapitalConfirmRoot = SAssignNew(CapitalConfirm, SXWCapitalConfirm)
+		.Info(ConfirmInfo)
+		.DefaultName(Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : FString())
+		.OnConfirm_Lambda([WeakThis](const FString& Name)
+		{
+			if (!WeakThis.IsValid()) { return; }
+			AXWDemoGameMode* M = WeakThis->GetDemoMode();
+			const int32 At = WeakThis->ConfirmInfo.Tile;
+			WeakThis->CloseCapitalConfirm();
+			const EYogStartResult Result = M ? M->FoundYogCapital(At, Name) : EYogStartResult::NoCivilization;
+			if (Result != EYogStartResult::Ok) { WeakThis->ShowToast(FText::FromString(GetYogStartResultName(Result)), true); }
+		})
+		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseCapitalConfirm(); } });
+	GEngine->GameViewport->AddViewportWidgetContent(CapitalConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm);
+	bCapitalConfirmOpen = true;
+	SetCameraLocked(true);
+	FInputModeUIOnly InputMode;
+	InputMode.SetWidgetToFocus(CapitalConfirm->GetFocusTarget());
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(InputMode);
+	bShowMouseCursor = true;
+}
+
+void AXWDemoPlayerController::CloseCapitalConfirm()
+{
+	if (!bCapitalConfirmOpen) { return; }
+	bCapitalConfirmOpen = false;
+	RemoveWidget(CapitalConfirmRoot);
+	CapitalConfirm.Reset();
+	if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::ConfirmCapitalForDev(const FString& Name)
+{
+	if (!bCapitalConfirmOpen) { return; }
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const int32 At = ConfirmInfo.Tile;
+	const FString Use = Name.IsEmpty() && Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : Name;
+	CloseCapitalConfirm();
+	const EYogStartResult Result = Mode ? Mode->FoundYogCapital(At, Use) : EYogStartResult::NoCivilization;
+	if (Result != EYogStartResult::Ok) { ShowToast(FText::FromString(GetYogStartResultName(Result)), true); }
+}
+
+void AXWDemoPlayerController::TickCapitalPick()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const bool bNeed = Mode && Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Capital;
+	if (!bCapitalPicking)
+	{
+		if (bNeed && !bStoryOpen && !bNoticeOpen && StoryQueue.Num() == 0) { BeginCapitalPick(); }   // 开场播完再进
+		return;
+	}
+	if (!bNeed) { EndCapitalPick(); return; }   // 建好了（或开发命令建的）
+
+	// 悬停卡片：内容跟着悬停的格换，位置放在鼠标右下方（贴边就翻到另一侧）
+	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
+	if (Hover != HoverInfo.Tile) { HoverInfo = Hover == INDEX_NONE ? FXWTileInfo() : DescribeTileForCapital(Hover); }
+	if (!CapitalCard.IsValid()) { return; }
+	float MouseX = 0.0f, MouseY = 0.0f;
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	FVector2D Anchor;
+	if (bSimulatedPointer) { Anchor = SimulatedCardAnchor; }   // 开发命令模拟的鼠标：卡片跟着模拟的位置
+	else if (GetMousePosition(MouseX, MouseY)) { Anchor = FVector2D(MouseX, MouseY); }
+	else { Anchor = FVector2D(-1.0, -1.0); }
+	if (Hover == INDEX_NONE || bCapitalConfirmOpen || SizeX <= 0 || Anchor.X < 0.0)
+	{
+		CapitalCard->SetVisibility(EVisibility::Collapsed);
+		return;
+	}
+	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
+	const FVector2f Local(Anchor.X / Dpi, Anchor.Y / Dpi);
+	const FVector2f View(SizeX / Dpi, SizeY / Dpi);
+	const FVector2f CardSize(300.0f, 190.0f);
+	FVector2f Pos = Local + FVector2f(22.0f, 22.0f);
+	if (Pos.X + CardSize.X > View.X) { Pos.X = Local.X - 22.0f - CardSize.X; }
+	if (Pos.Y + CardSize.Y > View.Y) { Pos.Y = Local.Y - 22.0f - CardSize.Y; }
+	CapitalCard->SetRenderTransform(FSlateRenderTransform(Pos));
+	CapitalCard->SetVisibility(EVisibility::HitTestInvisible);
 }
 
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
@@ -584,6 +842,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	}
 
 	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
+	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -1002,6 +1261,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bStoryOpen && StoryRoot.IsValid())
 	{
 		Focus = StoryRoot;
+	}
+	else if (bCapitalConfirmOpen && CapitalConfirm.IsValid())   // 选首都的确认卡（A-4c）
+	{
+		Focus = CapitalConfirm->GetFocusTarget();
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{
