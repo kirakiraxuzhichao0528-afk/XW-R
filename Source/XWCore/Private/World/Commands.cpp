@@ -613,7 +613,13 @@ namespace
 		{
 			EDistrictType Type;
 			if (!ParseDistrictType(C.Id, Type)) { return Fail(TEXT("UnknownDistrict"), TEXT("没有这种区域（HolySite / Campus / Encampment / Preserve / GovernmentPlaza 或中文名）")); }
-			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true));
+			const FCommandResult R = CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true));
+			if (R.Code == TEXT("ItemNotBuildable"))   // 放不下：换成区域放置检查的具体原因（玩家介入 A-8f；代码不变，AI 只看成没成）
+			{
+				const EDistrictPlacementResult Place = World.CanPlaceDistrict(C.City, C.Tile, Type);
+				if (Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }
+			}
+			return R;
 		}
 		case ECommandVerb::EnqueueBuilding:
 			if (!World.GetDistricts().GetDistrictAt(C.Tile).IsSet()) { return Fail(TEXT("NoDistrict"), TEXT("那一格没有区域")); }

@@ -333,6 +333,9 @@ struct FPerson
 	/** 待命（「待命」令，玩家介入 A-7c）：原地待着、不算「有人没命令」；回合开头看见敌人 / 进了交战 / 倒下 / 不在地图上就解除，下了别的个人指令也解除 */
 	bool bStandby = false;
 
+	/** 亚当孕育的第一人（玩家介入 A-8f）：`XWYogStart::BirthChild` 生下时打上，人页、人物面板标出来 */
+	bool bAdamChild = false;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -796,6 +799,7 @@ struct FPerson
 		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
 		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
 		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
+		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
 		return Ar;
 	}
 };

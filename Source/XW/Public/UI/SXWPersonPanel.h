@@ -32,6 +32,8 @@ struct FXWPersonPanelData
 	FString Name;
 	FString Rank;
 	bool bElite = false;
+	/** 亚当孕育的第一人（A-8f） */
+	bool bAdamChild = false;
 	/** 一行状态：倒下还剩几回合 › 交战中 › 前往哪格 › 托管中 › 待命中；没有就空 */
 	FString Status;
 	float Health = 0.0f;

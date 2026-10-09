@@ -54,6 +54,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	TSet<FPersonHandle> Elites;
 	if (P->Civilization.IsSet()) { XWRules::GetElitesOfCivilization(World, P->Civilization, Elites); }
 	Out.bElite = Elites.Contains(Handle);
+	Out.bAdamChild = P->bAdamChild;
 
 	// 状态：倒下 › 交战中 › 前往
 	const int32 Turn = World.GetCurrentTurn();
@@ -160,8 +161,8 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 {
 	if (!D.bValid) { return TEXT("没有选中的人"); }
-	FString S = FString::Printf(TEXT("%s｜%s%s｜%s\n  神性 %.0f 伤兵 %.0f｜移动力 %.1f / %.1f｜攻击 %d 次｜射程 %d\n  %s\n  %s\n  %s"),
-		*D.Name, *D.Rank, D.bElite ? TEXT("｜精英（自己行动）") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
+	FString S = FString::Printf(TEXT("%s%s｜%s%s｜%s\n  神性 %.0f 伤兵 %.0f｜移动力 %.1f / %.1f｜攻击 %d 次｜射程 %d\n  %s\n  %s\n  %s"),
+		*D.Name, D.bAdamChild ? TEXT("（亚当之子）") : TEXT(""), *D.Rank, D.bElite ? TEXT("｜精英（自己行动）") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
 		D.Health, D.Wounded, D.MoveLeft, D.MoveMax, D.AttacksLeft, D.Range, *D.Attributes, *D.Gear, *D.Skills);
 	for (const FXWPanelAction& A : D.Actions)
 	{
@@ -239,7 +240,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[
-						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Rank; }), EXWFontSize::Caption, XWColors::PaperDim)
+						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bAdamChild ? D.Rank + TEXT(" · 亚当之子") : D.Rank; }), EXWFontSize::Caption, XWColors::PaperDim)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[

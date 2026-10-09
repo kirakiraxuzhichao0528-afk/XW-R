@@ -284,6 +284,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	Person.State = EPersonState::OnMap;
 	Person.TileIndex = Tile;
 	Person.MovementLeft = Person.MaxMovement;
+	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
 	if (!Child.IsSet() || !World.PlacePersonAt(Child, Tile))
 	{

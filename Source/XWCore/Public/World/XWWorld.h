@@ -1298,7 +1298,8 @@ public:
 	//    待结算触发和记录带上触发的城 / 文明、「安排剧情」—— 74 → 75。
 	// ⭐ 2026-10-09（玩家介入 A-7c）：`FPerson::bStandby`（待命）—— 77 → 78。
 	// ⭐ 同日（玩家介入 A-8a）：`FCity::ShelvedProduction`（撤下的生产项与进度）—— 78 → 79。
-	static constexpr int32 SaveStateVersion = 79;
+	// ⭐ 2026-10-10（玩家介入 A-8f）：`FPerson::bAdamChild`（亚当之子）—— 79 → 80。
+	static constexpr int32 SaveStateVersion = 80;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
