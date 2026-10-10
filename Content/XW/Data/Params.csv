@@ -277,3 +277,5 @@ Ritual,PrayerTurnsPerDivinity,100,祈愿：祭品神性每多这么多，加成�
 Ritual,PrayerYieldPercent,20,祈愿「产出」：这座城全部产出 +百分之几
 Ritual,PrayerGrowthPercent,30,祈愿「增长」：这座城增长 +百分之几
 Ritual,PrayerSerenity,3,祈愿「安宁」：这座城安宁度 +几
+Ritual,LuxuryBonus,0.5,献祭附带奇珍：每份回报系数 +几（血饲加进国库那份、祈愿加持续回合、供奉加国库神性；玩家介入 D-3a，占位）
+Ritual,LuxuryMaxPieces,3,献祭一次最多附带几份奇珍（不能同种）

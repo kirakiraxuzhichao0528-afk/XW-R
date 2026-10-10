@@ -20,7 +20,7 @@ struct FXWCommand;
  */
 
 /** 祭品是哪一类 */
-enum class ERitualVictim : uint8 { DownedEnemy = 0, DownedRogue, DownedMonster, DownedUnaffiliated, OwnPerson, Num };
+enum class ERitualVictim : uint8 { DownedEnemy = 0, DownedRogue, DownedMonster, DownedUnaffiliated, OwnPerson, Appeasement, Equipment, Num };
 
 /** 仪式完成时给什么 */
 enum class ERitualReward : uint8 { Treasury = 0, Prayer, Num };
@@ -41,6 +41,8 @@ struct FRitualDef
 	/** 祭品神性给神的比例，其余进本国国库（血饲 0.3） */
 	float GodDivinityShare = 1.0f;
 	ERitualReward Reward = ERitualReward::Treasury;
+	/** 回报系数（D-3a）：血饲乘进国库那份、祈愿乘持续回合、供奉乘国库神性（= 凝固理性 × 这个）；每附带一份奇珍再加 `Ritual.LuxuryBonus` */
+	float RewardCoefficient = 1.0f;
 };
 
 /** 正在进行的一场仪式（进存档） */
@@ -63,11 +65,18 @@ struct FRitualRun
 	/** 祈愿：给哪座城、哪种加成（0 产出 · 1 增长 · 2 安宁；D-2b） */
 	FCityHandle TargetCity;
 	int32 Choice = 0;
+	/** 供奉的物品（D-3a；有它就没有 Victim） */
+	FItemHandle Item;
+	/** 在城里主持（D-3a：供奉、或献同一座城里的本国的人）；空 = 在地图上 */
+	FCityHandle InCity;
+	/** 附带的奇珍（开始时已从库存扣掉，D-3a） */
+	TArray<FName> Luxuries;
 
 	friend FArchive& operator<<(FArchive& Ar, FRitualRun& R)
 	{
 		Ar << R.Ritual << R.Host << R.Victim << R.Civ << R.HostTile << R.VictimTile << R.HostEngagedAtStart
-			<< R.StartTurn << R.TurnsDone << R.TurnsTotal << R.PerTurn << R.VictimDivinity << R.TargetCity << R.Choice;
+			<< R.StartTurn << R.TurnsDone << R.TurnsTotal << R.PerTurn << R.VictimDivinity << R.TargetCity << R.Choice
+			<< R.Item << R.InCity << R.Luxuries;
 		return Ar;
 	}
 };
@@ -99,6 +108,9 @@ struct FRitualParams
 	float PrayerYieldPercent = 20.0f;
 	float PrayerGrowthPercent = 30.0f;
 	float PrayerSerenity = 3.0f;
+	/** 附带奇珍（D-3a）：每份回报系数 + 这个；一次最多几份（不能同种） */
+	float LuxuryBonus = 0.5f;
+	int32 LuxuryMaxPieces = 3;
 };
 
 /** 祈愿的三种城市加成 */
@@ -117,8 +129,13 @@ namespace XWRituals
 	XWCORE_API float GetVictimDivinity(const FXWWorld& World, FPersonHandle Victim);
 
 	/** 指令「献祭」的检查与执行（`Target` = 祭品，`Id` = 仪式；祈愿另要 `TargetCity` 本国的城、`Slot` 加成种类） */
-	XWCORE_API FCommandResult CheckStart(const FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual, FCityHandle TargetCity = FCityHandle(), int32 Choice = 0);
-	XWCORE_API FCommandResult Start(FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual, FCityHandle TargetCity = FCityHandle(), int32 Choice = 0);
+	XWCORE_API FCommandResult CheckStart(const FXWWorld& World, FPersonHandle Host, const FXWCommand& C);
+	XWCORE_API FCommandResult Start(FXWWorld& World, FPersonHandle Host, const FXWCommand& C);
+
+	/** 物品能当哪种供品（安抚物 / 装备；别的返回 Num，D-3a） */
+	XWCORE_API ERitualVictim ClassifyItem(const FXWWorld& World, FItemHandle Item);
+	/** 这件东西正被供奉 */
+	XWCORE_API bool IsItemOffered(const FXWWorld& World, FItemHandle Item);
 
 	/** 这座城现在的祈愿加成（没有返回 Num） */
 	XWCORE_API EPrayerKind GetPrayer(const FXWWorld& World, FCityHandle City);
@@ -130,15 +147,17 @@ namespace XWRituals
 	/** 正在主持一场仪式（规则不动他，D-2c） */
 	XWCORE_API bool IsHost(const FXWWorld& World, FPersonHandle Person);
 
-	/** 主持者的出发城还是本国的城就是它，否则空（D-2c） */
+	/** 献祭归哪座城管（D-2c / D-3a）：主持者在本国的城里就是那座城；在地图上看出发城，还是本国的城就是它，否则空（归王） */
 	XWCORE_API FCityHandle GetDeciderCity(const FXWWorld& World, FPersonHandle Host);
 	/** 献祭由谁下令（D-2c）：出发城在城里的城主；城主空缺、出城或没有本国出发城时是王 */
 	XWCORE_API FPersonHandle GetOrderer(const FXWWorld& World, FPersonHandle Host);
-	/** 献这个祭品要几回合、每回合多少国库神性 */
-	XWCORE_API bool EstimateCost(const FXWWorld& World, FPersonHandle Victim, FName Ritual, int32& OutTurns, float& OutPerTurn);
+	/** 这条献祭令要几回合、每回合多少国库神性（祭品按神性上限，供品按凝固理性） */
+	XWCORE_API bool EstimateCost(const FXWWorld& World, const FXWCommand& C, int32& OutTurns, float& OutPerTurn);
 	/**
-	 * 一个下令范围里的献祭候选（未检查，D-2c）：本文明站在地图上、出发城 = Decider（空 = 王管的那些人）的人，
-	 * 同一格或挨着倒下的人或怪物（不含本国的人：AI 不献自己人），每种已解锁的仪式一条；祈愿给离主持者最近的本国城，三种加成各一条
+	 * 一个下令范围里的献祭候选（未检查，D-2c / D-3a）：本文明站在地图上、出发城 = Decider（空 = 王管的那些人）的人，
+	 * 同一格或挨着倒下的人或怪物，每种已解锁的仪式一条；祈愿给离主持者最近的本国城，三种加成各一条。
+	 * Decider 是城时再列城里的：一个主持者（市民里第一个有信仰、站着、没在主持的），库里的安抚物 / 装备（同种同品级只列一件）供奉，
+	 * 和神性上限最低的 `InCityOwnVictims` 个本国市民。不带奇珍
 	 */
 	XWCORE_API void GatherCandidates(const FXWWorld& World, FCivilizationHandle Civ, FCityHandle Decider, FPersonHandle Issuer, TArray<FXWCommand>& Out);
 

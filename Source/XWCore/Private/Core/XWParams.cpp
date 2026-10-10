@@ -342,6 +342,8 @@ namespace
 		V.Field(TEXT("PrayerYieldPercent"), P.PrayerYieldPercent);
 		V.Field(TEXT("PrayerGrowthPercent"), P.PrayerGrowthPercent);
 		V.Field(TEXT("PrayerSerenity"), P.PrayerSerenity);
+		V.Field(TEXT("LuxuryBonus"), P.LuxuryBonus);
+		V.Field(TEXT("LuxuryMaxPieces"), P.LuxuryMaxPieces);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

@@ -560,7 +560,7 @@ namespace
 			if (XWBattle::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), TEXT("不在交战中")); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::UseAbility: return XWProtagonist::CheckUse(World, C);   // 主角的能力（C-1d）
-		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C.Target, C.Id, C.TargetCity, C.Slot == INDEX_NONE ? 0 : C.Slot);   // 献祭（D-2a / 祈愿 D-2b）
+		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C);   // 献祭（D-2a ~ D-3a）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
 			const FCommandResult R = CheckOnMapStanding(P);
@@ -757,7 +757,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::UseAbility: return XWProtagonist::Use(World, C);
-		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C.Target, C.Id, C.TargetCity, C.Slot == INDEX_NONE ? 0 : C.Slot);
+		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C);
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
 		case ECommandVerb::Dequeue:

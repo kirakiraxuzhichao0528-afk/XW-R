@@ -1,4 +1,5 @@
-﻿# 献祭仪式（玩家介入 D-2，2026-10-10 用户定，见 docs/基地/3-计划/玩法流程.md 第 14 章「献祭」）。Unlock = 研究完哪个节点；Coefficient = 每回合花费的系数（1.0~1.5）；Victims：倒下的敌人 / 倒下的失控者 / 倒下的怪物 / 倒下的无归属的人 / 本国的人（「|」隔开）；GodDivinityShare = 祭品神性给神的比例，其余进本国国库；Reward：国库神性 / 城市加成。祭品的理性都归本文明的神。改完 XW.Data.Reload
-Id,Name,Unlock,Coefficient,Victims,GodDivinityShare,Reward
-Ritual.BloodFeed,血饲,Extra.Covenant,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,0.3,国库神性
-Ritual.Prayer,祈愿,Extra.Conversion,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,1.0,城市加成
+﻿# 献祭仪式（玩家介入 D-2，2026-10-10 用户定，见 docs/基地/3-计划/玩法流程.md 第 14 章「献祭」）。Unlock = 研究完哪个节点；Coefficient = 每回合花费的系数（1.0~1.5）；Victims：倒下的敌人 / 倒下的失控者 / 倒下的怪物 / 倒下的无归属的人 / 本国的人 / 安抚物 / 装备（「|」隔开；后两种是首都库里的物品，按凝固的理性算大小，D-3a）；GodDivinityShare = 祭品神性给神的比例，其余进本国国库；Reward：国库神性 / 城市加成；RewardCoefficient = 回报系数（血饲乘进国库那份、祈愿乘持续回合、供奉乘国库神性 = 凝固理性 × 这个），每附带一份奇珍再加 Params.csv 的 Ritual.LuxuryBonus。祭品的理性都归本文明的神。改完 XW.Data.Reload
+Id,Name,Unlock,Coefficient,Victims,GodDivinityShare,Reward,RewardCoefficient
+Ritual.BloodFeed,血饲,Extra.Covenant,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,0.3,国库神性,1.0
+Ritual.Prayer,祈愿,Extra.Conversion,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,1.0,城市加成,1.0
+Ritual.Offering,供奉,Root.PrimalWorship,1.0,安抚物|装备,1.0,国库神性,3.0

@@ -1358,7 +1358,8 @@ public:
 	// ⭐ 同日（玩家介入 D-2a）：`Rituals`（进行中的献祭）、`GroundLoot`（地上的资源堆）—— 90 → 91。
 	// ⭐ 同日（玩家介入 D-2b）：`FCity::PrayerKind / PrayerUntil`（祈愿）、`FRitualRun::TargetCity / Choice` —— 91 → 92。
 	// ⭐ 同日（玩家介入 D-2c）：`FPerson::FromCity`（出发城）—— 92 → 93。
-	static constexpr int32 SaveStateVersion = 93;
+	// ⭐ 同日（玩家介入 D-3a）：`FRitualRun::Item / InCity / Luxuries`（供奉、城里献祭、附带奇珍）—— 93 → 94。
+	static constexpr int32 SaveStateVersion = 94;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

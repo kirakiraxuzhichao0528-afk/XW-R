@@ -2,6 +2,8 @@
 
 #include "World/Observation.h"
 #include "World/Governor.h"
+#include "World/AppeasementTypes.h"
+#include "World/ItemTypes.h"
 
 #include "Dom/JsonObject.h"
 #include "Entity/AttributeTypes.h"
@@ -1683,10 +1685,23 @@ namespace
 	FString DescribeSacrifice(const FXWWorld& World, const FXWCommand& C)
 	{
 		const FRitualDef* Def = XWRituals::Find(C.Id);
-		FString S = FString::Printf(TEXT("献祭 由 %s 主持，献 %s，%s"), *PersonName(World, C.Actor.IsSet() ? C.Actor : C.Issuer), *PersonName(World, C.Target), Def ? *Def->Name : *C.Id.ToString());
+		FString VictimText = PersonName(World, C.Target);
+		const FItemInstance* Item = World.Items.Find(C.Item);
+		if (Item)   // 供奉（D-3a）
+		{
+			const FItemDef* ItemDef = XWItems::FindDef(Item->DefId);
+			VictimText = ItemDef ? ItemDef->DisplayName : Item->DefId.ToString();
+			if (ItemDef && ItemDef->Category == XWItems::GetAppeasementCategory()) { VictimText += FString::Printf(TEXT("（%s）"), GetAppeasementTierName((EAppeasementTier)Item->Tier)); }
+		}
+		else if (const FPerson* V = World.GetEntities().FindPerson(C.Target), *HostP = World.GetEntities().FindPerson(C.Actor.IsSet() ? C.Actor : C.Issuer);
+			V && HostP && V->Civilization.IsSet() && V->Civilization == HostP->Civilization)
+		{
+			VictimText = TEXT("本国的 ") + VictimText;
+		}
+		FString S = FString::Printf(TEXT("献祭 由 %s 主持，献 %s，%s"), *PersonName(World, C.Actor.IsSet() ? C.Actor : C.Issuer), *VictimText, Def ? *Def->Name : *C.Id.ToString());
 		int32 Turns = 0;
 		float PerTurn = 0.0f;
-		if (XWRituals::EstimateCost(World, C.Target, C.Id, Turns, PerTurn))
+		if (XWRituals::EstimateCost(World, C, Turns, PerTurn))
 		{
 			S += FString::Printf(TEXT("（%d 回合，国库神性共 %.0f）"), Turns, Turns * PerTurn);
 		}
@@ -1694,9 +1709,13 @@ namespace
 		{
 			S += FString::Printf(TEXT(" → %s 加成「%s」"), *CityName(World, C.TargetCity), GetPrayerKindName((EPrayerKind)FMath::Clamp(C.Slot, 0, (int32)EPrayerKind::Num - 1)));
 		}
+		else if (Def && Item)
+		{
+			S += FString::Printf(TEXT(" → 理性 %.0f 归神，国库神性得 %.0f"), Item->StoredReason, Item->StoredReason * Def->RewardCoefficient);
+		}
 		else if (Def)
 		{
-			S += FString::Printf(TEXT(" → 国库神性回 %.0f"), XWRituals::GetVictimDivinity(World, C.Target) * (1.0f - Def->GodDivinityShare));
+			S += FString::Printf(TEXT(" → 国库神性回 %.0f"), XWRituals::GetVictimDivinity(World, C.Target) * (1.0f - Def->GodDivinityShare) * Def->RewardCoefficient);
 		}
 		return S;
 	}

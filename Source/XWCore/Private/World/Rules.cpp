@@ -176,18 +176,23 @@ namespace
 		{
 			int32 Turns = 0;
 			float PerTurn = 0.0f;
-			XWRituals::EstimateCost(World, C.Target, C.Id, Turns, PerTurn);
+			XWRituals::EstimateCost(World, C, Turns, PerTurn);
 			return Turns * PerTurn;
+		};
+		auto Skipped = [&World, CivHandle](const FXWCommand& C)   // 规则兜底不供奉、不献本国的人（D-3a；神谕要求时 D-3d 再开）
+		{
+			const FPerson* V = World.GetEntities().FindPerson(C.Target);
+			return C.Item.IsSet() || !V || V->Civilization == CivHandle;
 		};
 		TSet<FPersonHandle> Hosts, Victims;
 		for (const FXWCommand& C : Actions)
 		{
-			if (C.Verb != ECommandVerb::Sacrifice || Hosts.Contains(C.Actor) || Victims.Contains(C.Target)) { continue; }
+			if (C.Verb != ECommandVerb::Sacrifice || Skipped(C) || Hosts.Contains(C.Actor) || Victims.Contains(C.Target)) { continue; }
 			const FXWCommand* Blood = nullptr;
 			TArray<const FXWCommand*> Prayers;
 			for (const FXWCommand& D : Actions)
 			{
-				if (D.Verb != ECommandVerb::Sacrifice || D.Actor != C.Actor || D.Target != C.Target) { continue; }
+				if (D.Verb != ECommandVerb::Sacrifice || Skipped(D) || D.Actor != C.Actor || D.Target != C.Target) { continue; }
 				const FRitualDef* Def = XWRituals::Find(D.Id);
 				if (!Def) { continue; }
 				if (Def->Reward == ERitualReward::Prayer) { Prayers.Add(&D); }

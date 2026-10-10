@@ -2216,12 +2216,27 @@ namespace
 			C.Target = Victim;
 			C.Id = FName(*Args[2]);
 			C.Source = ECommandSource::Dev;
-			if (Args.Num() >= 5)   // 祈愿：XW.Ritual <主持者> <祭品> Ritual.Prayer <城名> <0 产出 | 1 增长 | 2 安宁>（D-2b）
+			if (!Victim.IsSet())   // 供奉（D-3a）：祭品写成主持者所在城库里一件东西的名字或 Id
 			{
-				TArray<FCityHandle> Cities;
-				World.GetCities().GetAllCities(Cities);
-				for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->Name == Args[3]) { C.TargetCity = H; } }
-				C.Slot = FCString::Atoi(*Args[4]);
+				TArray<FItemHandle> Stored;
+				XWItems::GetStoredIn(World, World.GetCities().GetCityOf(Host), Stored);
+				for (FItemHandle I : Stored)
+				{
+					const FItemInstance* It = World.Items.Find(I);
+					const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+					if (It && (It->DefId.ToString() == Args[1] || (Def && Def->DisplayName == Args[1]))) { C.Item = I; C.Target = FPersonHandle(); break; }
+				}
+			}
+			// 其余参数（D-2b / D-3a）：城名 = 祈愿给哪座城，数字 = 加成（0 产出 · 1 增长 · 2 安宁），奇珍 Id = 附带
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetAllCities(Cities);
+			for (int32 A = 3; A < Args.Num(); ++A)
+			{
+				bool bTaken = false;
+				for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->Name == Args[A]) { C.TargetCity = H; bTaken = true; } }
+				if (bTaken) { continue; }
+				if (Args[A].IsNumeric()) { C.Slot = FCString::Atoi(*Args[A]); continue; }
+				C.Ids.Add(FName(*Args[A]));
 			}
 			const FCommandResult R = XWCommand::Issue(World, C);
 			XW_DEV_LOG(TEXT("献祭：%s（%s）"), R.bOk ? TEXT("开始了") : TEXT("没成"), *R.Text);
@@ -2623,7 +2638,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
-	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品 仪式 Id [城名 加成 0 产出 / 1 增长 / 2 安宁]]", Ritual)
+	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "放置区域 / 构筑神迹时当作点了一格；弹确认框时写「确认」就当作点了排下。用法：XW.City.PlaceAt <格> [确认]", CityPlaceAt)
