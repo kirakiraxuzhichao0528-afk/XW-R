@@ -16,14 +16,13 @@ class FXWWorld;
  */
 
 /** 主题（引导只发给犹格文明，按顺序发） */
-enum class EOracleTheme : uint8 { Tutorial = 0, Door, Restraint, Crusade, Purge, Num };
+enum class EOracleTheme : uint8 { Tutorial = 0, Restraint, Crusade, Purge, Num };
 
 /** 要求：完成一场什么样的献祭 */
 enum class EOracleRequirement : uint8
 {
 	OfferAppeasement = 0,   // 供奉一件安抚物
 	SacrificeMonster,       // 献一只倒下的怪物
-	FarSacrifice,           // 在离本国最近的城 ≥ Distance 格的地方献祭
 	SacrificeOwn,           // 献一个本国的人
 	SacrificeNestMother,    // 献一只倒下的巢母
 	SacrificeHeretic,       // 献一个信别的神的人
@@ -55,13 +54,11 @@ struct FOracleDef
 {
 	FName Id;
 	FString Name;
-	EOracleTheme Theme = EOracleTheme::Door;
+	EOracleTheme Theme = EOracleTheme::Restraint;
 	EOracleRequirement Requirement = EOracleRequirement::SacrificeMonster;
 	/** 限定哪种仪式（空 = 任意） */
 	FName Ritual;
 	int32 Count = 1;
-	/** 远处献祭：离本国最近的城至少几格（只看格距，不管高低） */
-	int32 Distance = 0;
 	/** 期限：发下来那回合起几回合 */
 	int32 Deadline = 20;
 	TArray<FOracleRewardLine> Rewards;
@@ -112,9 +109,6 @@ struct FOracleParams
 	int32 NestRange = 8;
 	/** 反噬（D-3c）：背离次数 1 只警告，之后等级 = 背离次数 − 1，封顶这个 */
 	int32 MaxLevel = 3;
-	/** 门：每级抽走国库神性的百分之几；犹格文明的主角主动能力每级锁几回合 */
-	float DrainPercentPerLevel = 20.0f;
-	int32 LockTurnsPerLevel = 3;
 	/** 节制：每级死几个人 */
 	int32 RestraintDeathsPerLevel = 1;
 	/** 讨伐：附近每个巢穴每级多刷几只怪 */
@@ -132,9 +126,9 @@ struct FOracleOffering
 	bool bNestMother = false;
 	/** 祭品信的神（人才有） */
 	FGodHandle VictimGod;
-	/** 在哪献的（地图上 = 主持者那格；城里 = 城中心） */
-	int32 Tile = INDEX_NONE;
 };
+
+struct FXWCommand;
 
 namespace XWOracles
 {
@@ -158,6 +152,17 @@ namespace XWOracles
 	/** 当场完成 / 到期（开发命令） */
 	XWCORE_API void Fulfill(FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API void Expire(FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 这个文明手上的牌（没有返回空） */
+	XWCORE_API const FOracleDef* GetCard(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 手上的牌要的是不是这一种（D-3d：规则兜底按它开口子） */
+	XWCORE_API bool HoldsRequirement(const FXWWorld& World, FCivilizationHandle Civ, EOracleRequirement Requirement);
+	/** 这条献祭令做完能不能推进手上的牌（D-3d） */
+	XWCORE_API bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
+	/** 手上的牌还差几次（扣掉本国正在进行、做完能推进它的仪式；没有牌返回 0） */
+	XWCORE_API int32 GetStillNeeded(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 这个人是不是哪个巢穴的巢母 */
+	XWCORE_API bool IsNestMother(const FXWWorld& World, FPersonHandle Person);
 
 	/** 这张牌上神的话 */
 	XWCORE_API FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def);

@@ -1699,6 +1699,7 @@ namespace
 			VictimText = TEXT("本国的 ") + VictimText;
 		}
 		FString S = FString::Printf(TEXT("献祭 由 %s 主持，献 %s，%s"), *PersonName(World, C.Actor.IsSet() ? C.Actor : C.Issuer), *VictimText, Def ? *Def->Name : *C.Id.ToString());
+		if (const FPerson* HostP = World.GetEntities().FindPerson(C.Actor.IsSet() ? C.Actor : C.Issuer); HostP && XWOracles::WouldAdvance(World, HostP->Civilization, C)) { S += TEXT("（合神谕）"); }   // D-3d
 		int32 Turns = 0;
 		float PerTurn = 0.0f;
 		if (XWRituals::EstimateCost(World, C, Turns, PerTurn))
@@ -2019,6 +2020,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	{
 		Me->SetStringField(TEXT("name"), City->Name);
 		Me->SetStringField(TEXT("civilization"), CivName(World, City->Civilization));
+		Me->SetStringField(TEXT("oracle"), XWOracles::DescribeHand(World, City->Civilization));   // 本国手上的神谕（D-3d）
 		if (City->bIsCapital) { Me->SetBoolField(TEXT("capital"), true); }
 		Me->SetField(TEXT("tile"), TileValue(World, City->CenterTile));
 		Me->SetStringField(TEXT("governor"), PersonName(World, City->Governor));
@@ -2319,6 +2321,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	{
 		Me->SetStringField(TEXT("name"), Civ->Name);
 		Me->SetStringField(TEXT("god"), GodName(World, Civ->PrimaryGod));
+		Me->SetStringField(TEXT("oracle"), XWOracles::DescribeHand(World, Obs.Civ));   // 手上的神谕（D-3d）
 		Me->SetStringField(TEXT("capital"), CityName(World, World.GetCities().GetCapitalOf(Obs.Civ)));
 	}
 	Me->SetStringField(TEXT("king"), PersonName(World, Obs.Issuer));

@@ -12,7 +12,7 @@
 #include "World/Chronicle.h"
 #include "World/Monsters.h"
 #include "World/Diplomacy.h"
-#include "World/ProtagonistAbilities.h"
+#include "World/Commands.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetOracleThemeName(EOracleTheme Theme)
@@ -20,7 +20,6 @@ const TCHAR* GetOracleThemeName(EOracleTheme Theme)
 	switch (Theme)
 	{
 	case EOracleTheme::Tutorial:  return TEXT("引导");
-	case EOracleTheme::Door:      return TEXT("门");
 	case EOracleTheme::Restraint: return TEXT("节制");
 	case EOracleTheme::Crusade:   return TEXT("讨伐");
 	case EOracleTheme::Purge:     return TEXT("清洗");
@@ -34,7 +33,6 @@ const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement)
 	{
 	case EOracleRequirement::OfferAppeasement:    return TEXT("供奉安抚物");
 	case EOracleRequirement::SacrificeMonster:    return TEXT("献倒下的怪物");
-	case EOracleRequirement::FarSacrifice:        return TEXT("远处献祭");
 	case EOracleRequirement::SacrificeOwn:        return TEXT("献本国的人");
 	case EOracleRequirement::SacrificeNestMother: return TEXT("献巢母");
 	case EOracleRequirement::SacrificeHeretic:    return TEXT("献信别的神的人");
@@ -87,7 +85,7 @@ namespace
 
 	void LoadCards(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"), TEXT("Distance"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"),
 			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial"), TEXT("Words") };
 		TArray<FOracleDef> Out;
 		FXWCsvTable T;
@@ -103,7 +101,6 @@ namespace
 			const FString Ritual = T.Get(Row, T.FindColumn(TEXT("Ritual"))).TrimStartAndEnd();
 			D.Ritual = Ritual.IsEmpty() || Ritual == TEXT("任意") ? NAME_None : FName(*Ritual);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
-			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Distance")), D.Distance, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Deadline")), D.Deadline, OutErrors);
 			ParseRewards(T, Row, TEXT("Rewards"), D.Rewards, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), D.Weight, OutErrors);
@@ -236,7 +233,6 @@ namespace
 		{
 		case EOracleRequirement::OfferAppeasement:    return O.Kind == ERitualVictim::Appeasement;
 		case EOracleRequirement::SacrificeMonster:    return O.Kind == ERitualVictim::DownedMonster;
-		case EOracleRequirement::FarSacrifice:        return O.Tile != INDEX_NONE && NearestOwnCityDistance(World, O.Civ, O.Tile) >= Def.Distance;
 		case EOracleRequirement::SacrificeOwn:        return O.Kind == ERitualVictim::OwnPerson;
 		case EOracleRequirement::SacrificeNestMother: return O.Kind == ERitualVictim::DownedMonster && O.bNestMother;
 		case EOracleRequirement::SacrificeHeretic:    return O.VictimGod.IsSet() && O.VictimGod != World.FindGodOf(O.Civ);
@@ -251,7 +247,7 @@ namespace
 
 	/**
 	 * 反噬（D-3c）：背离次数 1 只警告；之后等级 = 背离次数 − 1（封顶 `MaxLevel`），按到期那张牌的主题罚。
-	 * 门：抽走国库神性、犹格文明锁主角主动能力；节制：人口最超的城死人（王、主角不算）；讨伐：附近巢穴多刷怪去袭击；清洗：异教徒最多的城有人改信那位异神
+	 * 节制：人口最超的城死人（王、主角不算）；讨伐：附近巢穴多刷怪去袭击；清洗：异教徒最多的城有人改信那位异神
 	 */
 	void Backlash(FXWWorld& World, FCivilizationHandle CivHandle, const FOracleDef& Def, int32 Defiance)
 	{
@@ -273,25 +269,6 @@ namespace
 			World.GetCities().GetCitiesOf(CivHandle, Cities);
 			switch (Def.Theme)
 			{
-			case EOracleTheme::Door:
-			{
-				float& Divinity = Civ->Treasury.Values[(int32)EYieldType::Divinity];
-				const float Taken = FMath::Max(0.0f, Divinity) * FMath::Min(1.0f, P.DrainPercentPerLevel / 100.0f * Level);
-				Divinity -= Taken;
-				What = FString::Printf(TEXT("国库神性被抽走 %.0f"), Taken);
-				if (World.IsPlayerControlled(CivHandle))
-				{
-					const int32 Until = Turn + P.LockTurnsPerLevel * Level;
-					for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
-					{
-						if (A.Kind != EAbilityKind::Active) { continue; }
-						int32& Ready = World.ProtagonistCooldowns.FindOrAdd(A.Id);
-						Ready = FMath::Max(Ready, Until);
-					}
-					What += FString::Printf(TEXT("，主角的能力锁到第 %d 回合"), Until);
-				}
-				break;
-			}
 			case EOracleTheme::Restraint:
 			{
 				FCityHandle Pick;
@@ -481,15 +458,6 @@ float GetSituationWeight(const FXWWorld& World, FCivilizationHandle Civ, EOracle
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	switch (Theme)
 	{
-	case EOracleTheme::Door:   // 本国见过的格越少越高（至少 0.1）
-	{
-		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Civ);
-		const int32 Total = World.GetGrid().GetTileCount();
-		if (!Knowledge || Total <= 0) { return 0.0f; }
-		int32 Seen = 0;
-		for (int32 T = 0; T < Total; ++T) { if (Knowledge->IsExplored(T)) { ++Seen; } }
-		return FMath::Max(0.1f, 1.0f - (float)Seen / Total);
-	}
 	case EOracleTheme::Restraint:   // 人口超住房的人数
 	{
 		float Over = 0.0f;
@@ -608,6 +576,58 @@ void Expire(FXWWorld& World, FCivilizationHandle Civ)
 	After.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
 }
 
+const FOracleDef* GetCard(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FOracleHand* Hand = World.OracleHands.Find(Civ);
+	return Hand ? Find(Hand->Card) : nullptr;
+}
+
+bool HoldsRequirement(const FXWWorld& World, FCivilizationHandle Civ, EOracleRequirement Requirement)
+{
+	const FOracleDef* Def = GetCard(World, Civ);
+	return Def && Def->Requirement == Requirement;
+}
+
+bool IsNestMother(const FXWWorld& World, FPersonHandle Person)
+{
+	return Person.IsSet() && World.MonsterNests.ContainsByPredicate([Person](const FMonsterNest& N) { return N.Mother == Person; });
+}
+
+bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)
+{
+	const FOracleDef* Def = GetCard(World, Civ);
+	if (!Def) { return false; }
+	FOracleOffering O;
+	O.Civ = Civ;
+	O.Ritual = C.Id;
+	if (C.Item.IsSet()) { O.Kind = XWRituals::ClassifyItem(World, C.Item); }
+	else
+	{
+		O.Kind = XWRituals::ClassifyVictim(World, Civ, C.Target);
+		O.bNestMother = IsNestMother(World, C.Target);
+		if (const FPerson* V = World.GetEntities().FindPerson(C.Target)) { O.VictimGod = V->BelievedGod; }
+	}
+	return Matches(World, *Def, O);
+}
+
+int32 GetStillNeeded(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FOracleHand* Hand = World.OracleHands.Find(Civ);
+	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
+	if (!Def) { return 0; }
+	int32 Running = 0;
+	for (const FRitualRun& R : World.Rituals)
+	{
+		if (R.Civ != Civ) { continue; }
+		FXWCommand C;
+		C.Id = R.Ritual;
+		C.Item = R.Item;
+		C.Target = R.Victim;
+		if (WouldAdvance(World, Civ, C)) { ++Running; }
+	}
+	return FMath::Max(0, Def->Count - Hand->Progress - Running);
+}
+
 FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def)
 {
 	return Def.Words;
@@ -620,7 +640,6 @@ FString DescribeRequirement(const FOracleDef& Def, int32 Progress)
 	{
 	case EOracleRequirement::OfferAppeasement:    What = TEXT("供奉一件安抚物"); break;
 	case EOracleRequirement::SacrificeMonster:    What = TEXT("献祭一只倒下的怪物"); break;
-	case EOracleRequirement::FarSacrifice:        What = FString::Printf(TEXT("在离本国最近的城 %d 格以外的地方完成一次献祭"), Def.Distance); break;
 	case EOracleRequirement::SacrificeOwn:        What = TEXT("献一个本国的人"); break;
 	case EOracleRequirement::SacrificeNestMother: What = TEXT("献一只倒下的巢母"); break;
 	case EOracleRequirement::SacrificeHeretic:    What = TEXT("献一个信别的神的人"); break;

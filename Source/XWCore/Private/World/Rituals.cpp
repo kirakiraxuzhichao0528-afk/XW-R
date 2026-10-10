@@ -182,14 +182,13 @@ namespace
 			const float Reason = It->StoredReason;
 			if (God && !bYog && Reason > 0.0f)   // 别的神：理性加到神身上；犹格文明的随销毁回犹格池
 			{
-				God->Reason += Reason;
+				World.GetReasonPool().MoveIntoField(God->Reason, Reason);   // 舍入差额退回犹格池（守恒）
 				It->StoredReason = 0.0f;
 			}
 			FOracleOffering Offering;   // 神谕（D-3b）
 			Offering.Civ = Run.Civ;
 			Offering.Ritual = Run.Ritual;
 			Offering.Kind = ClassifyItem(World, Run.Item);
-			Offering.Tile = World.GetCities().Find(Run.InCity) ? World.GetCities().Find(Run.InCity)->CenterTile : INDEX_NONE;
 			XWItems::Destroy(World, Run.Item);
 			const float ToTreasury = Reason * Mult;
 			Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
@@ -205,13 +204,12 @@ namespace
 		Offering.Civ = Run.Civ;
 		Offering.Ritual = Run.Ritual;
 		Offering.Kind = ClassifyVictim(World, Run.Civ, Run.Victim);
-		Offering.bNestMother = World.MonsterNests.ContainsByPredicate([&Run](const FMonsterNest& N) { return N.Mother == Run.Victim; });
+		Offering.bNestMother = XWOracles::IsNestMother(World, Run.Victim);
 		Offering.VictimGod = Victim->BelievedGod;
-		Offering.Tile = Run.InCity.IsSet() ? (World.GetCities().Find(Run.InCity) ? World.GetCities().Find(Run.InCity)->CenterTile : INDEX_NONE) : Run.HostTile;
 		const float Reason = Victim->ReasonCapacity;
 		if (God && !bYog && Reason > 0.0f)   // 别的神：理性加到神身上（犹格的理性就是犹格池，下面死的时候照常回池）
 		{
-			God->Reason += Reason;
+			World.GetReasonPool().MoveIntoField(God->Reason, Reason);   // 舍入差额退回犹格池（守恒）
 			Victim->ReasonCapacity = 0.0f;
 		}
 		const float ToGod = Run.VictimDivinity * Def.GodDivinityShare;
@@ -434,13 +432,20 @@ void GatherCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FCit
 		if (P && H != HostHandle && !IsVictim(World, H)) { Own.Add(H); }
 	}
 	Algo::StableSort(Own, [&World](FPersonHandle A, FPersonHandle B) { return GetVictimDivinity(World, A) < GetVictimDivinity(World, B); });
-	for (int32 I = 0; I < FMath::Min(Own.Num(), InCityOwnVictims); ++I)
+	const FGodHandle OwnGod = World.FindGodOf(CivHandle);
+	TArray<FPersonHandle> Victims;
+	for (int32 I = 0; I < Own.Num(); ++I)   // 神性上限最低的几个 + 信别的神的全部（D-3d）
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Own[I]);
+		if (I < InCityOwnVictims || (P->BelievedGod.IsSet() && P->BelievedGod != OwnGod)) { Victims.Add(Own[I]); }
+	}
+	for (int32 I = 0; I < Victims.Num(); ++I)
 	{
 		for (const FRitualDef* D : Open)
 		{
 			if (!D->Victims.Contains(ERitualVictim::OwnPerson)) { continue; }
 			FXWCommand C = Make(D->Id);
-			C.Target = Own[I];
+			C.Target = Victims[I];
 			if (D->Reward != ERitualReward::Prayer) { Out.Add(C); continue; }
 			C.TargetCity = Decider;
 			for (int32 K = 0; K < (int32)EPrayerKind::Num; ++K) { C.Slot = K; Out.Add(C); }

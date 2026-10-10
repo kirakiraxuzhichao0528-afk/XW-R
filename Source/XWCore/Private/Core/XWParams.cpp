@@ -354,8 +354,6 @@ namespace
 		V.Field(TEXT("NeglectPerTurn"), P.NeglectPerTurn);
 		V.Field(TEXT("NestRange"), P.NestRange);
 		V.Field(TEXT("MaxLevel"), P.MaxLevel);
-		V.Field(TEXT("DrainPercentPerLevel"), P.DrainPercentPerLevel);
-		V.Field(TEXT("LockTurnsPerLevel"), P.LockTurnsPerLevel);
 		V.Field(TEXT("RestraintDeathsPerLevel"), P.RestraintDeathsPerLevel);
 		V.Field(TEXT("CrusadeRaidersPerLevel"), P.CrusadeRaidersPerLevel);
 		V.Field(TEXT("PurgeConvertsPerLevel"), P.PurgeConvertsPerLevel);

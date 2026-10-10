@@ -161,9 +161,11 @@ namespace
 	}
 
 	/**
-	 * 献祭（玩家介入 D-2c）：王 / 城主从自己管的候选里挑，一个主持者、一个祭品各一场。
-	 * 国库神性（减去本国进行中的仪式还要付的）够付全程才献：够祈愿全程 ×「祈愿留钱倍数」就祈愿（那座城安宁度不够需求选安宁，否则产出），
-	 * 不够就血饲；血饲没开时祈愿够付全程也献。候选里没有本国的人（AI 不献自己人）；不献的倒下的敌人照旧由普通人处决
+	 * 献祭（玩家介入 D-2c / D-3d）：王 / 城主从自己管的候选里挑，一个主持者、一个祭品各一场。
+	 * 先做手上的神谕：能推进它、国库神性（减去本国进行中的仪式还要付的）够付全程的，挑到够数为止；
+	 * 节制牌献本国的人要先挑人口超住房的城（本国都不超才随便哪座）。
+	 * 再照常：够祈愿全程 ×「祈愿留钱倍数」就祈愿（那座城安宁度不够需求选安宁，否则产出），否则血饲；血饲没开时祈愿够付全程也献。
+	 * 本国的人、供品只在神谕要时献；不带奇珍。不献的倒下的敌人照旧由普通人处决
 	 */
 	void DecideSacrifice(const FXWWorld& World, const TArray<FXWCommand>& Actions, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
 	{
@@ -179,48 +181,89 @@ namespace
 			XWRituals::EstimateCost(World, C, Turns, PerTurn);
 			return Turns * PerTurn;
 		};
-		auto Skipped = [&World, CivHandle](const FXWCommand& C)   // 规则兜底不供奉、不献本国的人（D-3a；神谕要求时 D-3d 再开）
+		auto IsOwnOrItem = [&World, CivHandle](const FXWCommand& C)
 		{
 			const FPerson* V = World.GetEntities().FindPerson(C.Target);
 			return C.Item.IsSet() || !V || V->Civilization == CivHandle;
 		};
-		TSet<FPersonHandle> Hosts, Victims;
-		for (const FXWCommand& C : Actions)
+		// 节制牌：本国有人口超住房的城时，只献那些城里的人
+		bool bAnyOver = false;
 		{
-			if (C.Verb != ECommandVerb::Sacrifice || Skipped(C) || Hosts.Contains(C.Actor) || Victims.Contains(C.Target)) { continue; }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(CivHandle, Cities);
+			for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->GetPopulation() > City->Housing) { bAnyOver = true; } }
+		}
+		auto RestraintOk = [&World, bAnyOver](const FXWCommand& C)
+		{
+			if (!bAnyOver || C.Item.IsSet()) { return true; }
+			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(C.Target));
+			return !City || City->GetPopulation() > City->Housing;
+		};
+		TSet<FPersonHandle> Hosts, Victims;
+		TSet<FItemHandle> Items;
+		auto Used = [&](const FXWCommand& C) { return Hosts.Contains(C.Actor) || (C.Target.IsSet() && Victims.Contains(C.Target)) || (C.Item.IsSet() && Items.Contains(C.Item)); };
+		auto Take = [&](const FXWCommand& C, const FString& Why)
+		{
+			Budget -= Total(C);
+			Hosts.Add(C.Actor);
+			if (C.Target.IsSet()) { Victims.Add(C.Target); }
+			if (C.Item.IsSet()) { Items.Add(C.Item); }
+			Order(Out, C, Why);
+		};
+		// 同一对（主持者、祭品 / 供品）的几条候选里按「祈愿 / 血饲」的偏好挑一条；bRelaxed = 神谕要的，够付全程就行
+		auto Choose = [&](const FXWCommand& First, bool bRelaxed, TFunctionRef<bool(const FXWCommand&)> Allowed, FString& OutWhy) -> const FXWCommand*
+		{
 			const FXWCommand* Blood = nullptr;
 			TArray<const FXWCommand*> Prayers;
 			for (const FXWCommand& D : Actions)
 			{
-				if (D.Verb != ECommandVerb::Sacrifice || Skipped(D) || D.Actor != C.Actor || D.Target != C.Target) { continue; }
+				if (D.Verb != ECommandVerb::Sacrifice || D.Actor != First.Actor || D.Target != First.Target || !(D.Item == First.Item) || !Allowed(D)) { continue; }
 				const FRitualDef* Def = XWRituals::Find(D.Id);
 				if (!Def) { continue; }
 				if (Def->Reward == ERitualReward::Prayer) { Prayers.Add(&D); }
 				else if (!Blood) { Blood = &D; }
 			}
-			const FXWCommand* Pick = nullptr;
-			FString Why;
 			if (Prayers.Num() > 0)
 			{
 				const float Cost = Total(*Prayers[0]);
-				if (Budget >= Cost * Times || (!Blood && Budget >= Cost))
+				if (Budget >= Cost * Times || ((!Blood || bRelaxed) && Budget >= Cost))
 				{
 					const bool bUneasy = XWSerenity::ComputeCitySerenity(Prayers[0]->TargetCity, World).GetSurplus() < 0.0f;
 					const int32 Want = (int32)(bUneasy ? EPrayerKind::Serenity : EPrayerKind::Yield);
+					const FXWCommand* Pick = Prayers[0];
 					for (const FXWCommand* Pr : Prayers) { if (Pr->Slot == Want) { Pick = Pr; } }
-					Why = FString::Printf(TEXT("国库神性 %.0f 够祈愿全程 %.0f，%s"), Budget, Cost, bUneasy ? TEXT("那座城安宁度不够，求安宁") : TEXT("求产出"));
+					OutWhy = FString::Printf(TEXT("国库神性 %.0f 够祈愿全程 %.0f，%s"), Budget, Cost, bUneasy ? TEXT("那座城安宁度不够，求安宁") : TEXT("求产出"));
+					return Pick;
 				}
 			}
-			if (!Pick && Blood && Budget >= Total(*Blood))
+			if (Blood && Budget >= Total(*Blood))
 			{
-				Pick = Blood;
-				Why = FString::Printf(TEXT("国库神性 %.0f 够血饲全程 %.0f，献了能回国库"), Budget, Total(*Blood));
+				OutWhy = FString::Printf(TEXT("国库神性 %.0f 够%s全程 %.0f"), Budget, *XWRituals::Find(Blood->Id)->Name, Total(*Blood));
+				return Blood;
 			}
+			return nullptr;
+		};
+
+		// ① 神谕
+		const FOracleDef* Card = XWOracles::GetCard(World, CivHandle);
+		int32 Need = XWOracles::GetStillNeeded(World, CivHandle);
+		for (const FXWCommand& C : Actions)
+		{
+			if (Need <= 0) { break; }
+			if (C.Verb != ECommandVerb::Sacrifice || Used(C) || !XWOracles::WouldAdvance(World, CivHandle, C) || !RestraintOk(C)) { continue; }
+			FString Why;
+			const FXWCommand* Pick = Choose(C, /*bRelaxed*/ true, [&World, CivHandle](const FXWCommand& D) { return XWOracles::WouldAdvance(World, CivHandle, D); }, Why);
 			if (!Pick) { continue; }
-			Budget -= Total(*Pick);
-			Hosts.Add(Pick->Actor);
-			Victims.Add(Pick->Target);
-			Order(Out, *Pick, Why);
+			Take(*Pick, FString::Printf(TEXT("完成神谕「%s」：%s"), *Card->Name, *Why));
+			--Need;
+		}
+		// ② 照常：只献倒下的别人
+		for (const FXWCommand& C : Actions)
+		{
+			if (C.Verb != ECommandVerb::Sacrifice || Used(C) || IsOwnOrItem(C)) { continue; }
+			FString Why;
+			const FXWCommand* Pick = Choose(C, /*bRelaxed*/ false, [&IsOwnOrItem](const FXWCommand& D) { return !IsOwnOrItem(D); }, Why);
+			if (Pick) { Take(*Pick, Why); }
 		}
 	}
 
@@ -2675,9 +2718,12 @@ namespace
 		});
 		if (!bAny) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		auto FindExecute = [&World, P](const FPersonObservation& O)   // 本国正在献祭的祭品不处决（D-2c）
+		// 本国正在献祭的祭品不处决（D-2c）；手上有讨伐神谕时倒下的巢母也不处决，留着献祭（D-3d）
+		const bool bKeepMother = XWOracles::HoldsRequirement(World, P->Civilization, EOracleRequirement::SacrificeNestMother);
+		auto Spare = [&World, P, bKeepMother](FPersonHandle Target) { return XWRituals::IsVictimOfCiv(World, Target, P->Civilization) || (bKeepMother && XWOracles::IsNestMother(World, Target)); };
+		auto FindExecute = [&Spare](const FPersonObservation& O)
 		{
-			return O.Actions.FindByPredicate([&World, P](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !XWRituals::IsVictimOfCiv(World, C.Target, P->Civilization); });
+			return O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });
 		};
 		if (const FXWCommand* Exec = FindExecute(Obs))
 		{
@@ -2687,7 +2733,7 @@ namespace
 		}
 		for (const FObservedPerson& O : Obs.People)
 		{
-			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1 || XWRituals::IsVictimOfCiv(World, O.Handle, P->Civilization)) { continue; }
+			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1 || Spare(O.Handle)) { continue; }
 			const FXWCommand* Step = Obs.Actions.FindByPredicate([&O](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == O.Tile; });
 			if (!Step) { continue; }
 			FXWCommand M = *Step;
@@ -2878,12 +2924,13 @@ namespace
 		};
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("出征最远距离"));
 		const bool bFar = XWAIRules::GetThreshold(TEXT("远征巢母守墓者")) > 0.0f;   // 默认关：只迎击城边的怪
+		const bool bCrusade = XWOracles::HoldsRequirement(World, CivHandle, EOracleRequirement::SacrificeNestMother);   // 讨伐神谕：打附近的巢母（D-3d）
 		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母
 		{
 			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
-			if (!bFar || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
+			if (!(bFar || bCrusade) || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
 			const int32 D = NearestCityDist(M->TileIndex);
-			if (D <= Range) { Targets.Add({ Nest.Mother, M->TileIndex, D, TEXT("清巢") }); }
+			if (D <= (bFar ? Range : World.OracleParams.NestRange)) { Targets.Add({ Nest.Mother, M->TileIndex, D, bFar ? TEXT("清巢") : TEXT("讨伐巢母（神谕）") }); }
 		}
 		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
 		{
