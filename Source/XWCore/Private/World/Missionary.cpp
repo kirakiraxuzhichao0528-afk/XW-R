@@ -318,6 +318,17 @@ int32 TickPassiveSpread(FXWWorld& World)
 			for (TPair<FGodHandle, float>& Pr : Pressure) { if (Pr.Key == Majority[S]) { Pr.Value += W; bFound = true; break; } }
 			if (!bFound) { Pressure.Emplace(Majority[S], W); }
 		}
+		// 主角坐镇犹格首都：首都给自己施压（权重照圣城），把无信仰和改信的人拉回犹格（玩家介入 D-6d，用户定乙）。主角出城就没了
+		if (World.IsPlayerControlled(Target->Civilization) && Target->Citizens.ContainsByPredicate([&World](FPersonHandle H) { const FPerson* Q = World.GetEntities().FindPerson(H); return Q && Q->bProtagonist; }))
+		{
+			const FGodHandle Own = World.FindGodOf(Target->Civilization);
+			if (Own.IsSet())
+			{
+				bool bFound = false;
+				for (TPair<FGodHandle, float>& Pr : Pressure) { if (Pr.Key == Own) { Pr.Value += P.PassiveWeightHolyCity; bFound = true; break; } }
+				if (!bFound) { Pressure.Emplace(Own, P.PassiveWeightHolyCity); }
+			}
+		}
 		if (Pressure.Num() == 0) { continue; }
 
 		// 只掷压力最大的那位（并列按句柄序）
