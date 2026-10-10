@@ -68,6 +68,7 @@ enum class EChronicleKind : uint8
 	OracleDealt,       // 神谕降下（玩家介入 D-3b）：Civ、God、主角名 = 神名、对方名 = 牌名与要求和神的话、Id = 牌、Count = 期限
 	OracleFulfilled,   // 神谕完成：同上，对方名 = 牌名与奖励、Count = 进度
 	OracleExpired,     // 神谕到期没完成：同上，对方名 = 牌名、Count = 进度
+	OracleBacklash,    // 神谕反噬（玩家介入 D-3c）：同上，对方名 = 牌名与罚了什么、Count = 等级（0 = 只警告）
 
 	Num
 };

@@ -283,3 +283,9 @@ Oracle,FirstTurn,10,神谕：第一张最早哪一回合发（玩家介入 D-3b�
 Oracle,Gap,10,神谕：完成或到期后隔几回合发下一张
 Oracle,NeglectPerTurn,0.05,神谕：一个主题每多少回合没抽到，抽它的权重 + 这个（冷落加成）
 Oracle,NestRange,8,神谕「讨伐」：巢穴离本国的城中心几格内才算附近
+Oracle,MaxLevel,3,神谕反噬（玩家介入 D-3c）：背离次数 1 只警告，之后等级 = 背离次数 − 1，封顶这个
+Oracle,DrainPercentPerLevel,20,反噬「门」：每级抽走国库神性的百分之几（占位）
+Oracle,LockTurnsPerLevel,3,反噬「门」：犹格文明的主角主动能力每级锁几回合
+Oracle,RestraintDeathsPerLevel,1,反噬「节制」：每级死几个人
+Oracle,CrusadeRaidersPerLevel,1,反噬「讨伐」：附近每个巢穴每级多刷几只怪去袭击
+Oracle,PurgeConvertsPerLevel,2,反噬「清洗」：每级几个本国神的信徒改信那位异神

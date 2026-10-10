@@ -616,8 +616,8 @@ void RunSimulation(const TArray<FString>& Args)
 		}
 
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 神谕：降下 %d · 完成 %d · 到期 %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b
-			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired));
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 神谕：降下 %d · 完成 %d · 到期 %d · 反噬 %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
+			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
 
 		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数

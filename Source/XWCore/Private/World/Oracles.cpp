@@ -11,6 +11,8 @@
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Chronicle.h"
 #include "World/Monsters.h"
+#include "World/Diplomacy.h"
+#include "World/ProtagonistAbilities.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetOracleThemeName(EOracleTheme Theme)
@@ -159,14 +161,16 @@ namespace
 		return God ? God->Name : FString(TEXT("神"));
 	}
 
-	int32 NearestOwnCityDistance(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+	int32 NearestOwnCityDistance(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FCityHandle* OutCity = nullptr)
 	{
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
 		int32 Best = MAX_int32;
 		for (FCityHandle H : Cities)
 		{
-			if (const FCity* City = World.GetCities().Find(H)) { Best = FMath::Min(Best, World.GetGrid().GetDistance(City->CenterTile, Tile)); }
+			const FCity* City = World.GetCities().Find(H);
+			const int32 D = City ? World.GetGrid().GetDistance(City->CenterTile, Tile) : MAX_int32;
+			if (D < Best) { Best = D; if (OutCity) { *OutCity = H; } }
 		}
 		return Best;
 	}
@@ -240,6 +244,158 @@ namespace
 		case EOracleRequirement::SacrificeHeretic:    return O.VictimGod.IsSet() && O.VictimGod != World.FindGodOf(O.Civ);
 		default:                                      return false;
 		}
+	}
+
+	FRandomStream RandFor(FCivilizationHandle Civ, int32 Turn, int32 Salt)
+	{
+		return FRandomStream(HashCombine(HashCombine(HashCombine(GetTypeHash(Civ.Index), GetTypeHash(Civ.Generation)), GetTypeHash(Turn)), GetTypeHash(Salt)));
+	}
+
+	/**
+	 * 反噬（D-3c）：背离次数 1 只警告；之后等级 = 背离次数 − 1（封顶 `MaxLevel`），按到期那张牌的主题罚。
+	 * 门：抽走国库神性、犹格文明锁主角主动能力；节制：人口最超的城死人（王、主角不算）；讨伐：附近巢穴多刷怪去袭击；清洗：异教徒最多的城有人改信那位异神
+	 */
+	void Backlash(FXWWorld& World, FCivilizationHandle CivHandle, const FOracleDef& Def, int32 Defiance)
+	{
+		const FOracleParams& P = World.OracleParams;
+		const int32 Level = FMath::Min(P.MaxLevel, Defiance - 1);
+		const int32 Turn = World.GetCurrentTurn();
+		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const FString CivName = Civ->Name;
+		FString What;
+		if (Level <= 0)
+		{
+			const FString Words = GetWords(World, CivHandle, Def);
+			What = Words.IsEmpty() ? FString(TEXT("这一次只是警告")) : FString::Printf(TEXT("这一次只是警告——「%s」"), *Words);
+		}
+		else
+		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(CivHandle, Cities);
+			switch (Def.Theme)
+			{
+			case EOracleTheme::Door:
+			{
+				float& Divinity = Civ->Treasury.Values[(int32)EYieldType::Divinity];
+				const float Taken = FMath::Max(0.0f, Divinity) * FMath::Min(1.0f, P.DrainPercentPerLevel / 100.0f * Level);
+				Divinity -= Taken;
+				What = FString::Printf(TEXT("国库神性被抽走 %.0f"), Taken);
+				if (World.IsPlayerControlled(CivHandle))
+				{
+					const int32 Until = Turn + P.LockTurnsPerLevel * Level;
+					for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
+					{
+						if (A.Kind != EAbilityKind::Active) { continue; }
+						int32& Ready = World.ProtagonistCooldowns.FindOrAdd(A.Id);
+						Ready = FMath::Max(Ready, Until);
+					}
+					What += FString::Printf(TEXT("，主角的能力锁到第 %d 回合"), Until);
+				}
+				break;
+			}
+			case EOracleTheme::Restraint:
+			{
+				FCityHandle Pick;
+				float BestOver = 0.0f;
+				int32 BestPop = 0;
+				for (FCityHandle H : Cities)   // 人口超住房最多的；都不超就人口最多的
+				{
+					const FCity* City = World.GetCities().Find(H);
+					if (!City) { continue; }
+					const float Over = City->GetPopulation() - City->Housing;
+					if (Over > BestOver) { BestOver = Over; Pick = H; }
+				}
+				if (!Pick.IsSet())
+				{
+					for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->GetPopulation() > BestPop) { BestPop = City->GetPopulation(); Pick = H; } }
+				}
+				const FCity* City = World.GetCities().Find(Pick);
+				if (!City) { What = TEXT("没有城可罚"); break; }
+				const FString CityName = City->Name;
+				const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+				TArray<FPersonHandle> Pool;
+				for (FPersonHandle H : City->Citizens)
+				{
+					const FPerson* Q = World.GetEntities().FindPerson(H);
+					if (Q && H != King && !Q->bProtagonist) { Pool.Add(H); }
+				}
+				FRandomStream Rand = RandFor(CivHandle, Turn, 7);
+				int32 Dead = 0;
+				for (int32 I = 0; I < P.RestraintDeathsPerLevel * Level && Pool.Num() > 0; ++I)
+				{
+					const FCity* Now = World.GetCities().Find(Pick);
+					if (!Now || Now->GetPopulation() <= 1) { break; }
+					const int32 K = Rand.RandRange(0, Pool.Num() - 1);
+					if (World.KillPerson(Pool[K])) { ++Dead; }
+					Pool.RemoveAt(K);
+				}
+				What = FString::Printf(TEXT("「%s」死了 %d 个人"), *CityName, Dead);
+				break;
+			}
+			case EOracleTheme::Crusade:
+			{
+				int32 Nests = 0, Spawned = 0;
+				for (int32 N = 0; N < World.MonsterNests.Num(); ++N)
+				{
+					FCityHandle Target;
+					if (NearestOwnCityDistance(World, CivHandle, World.MonsterNests[N].Tile, &Target) > P.NestRange || !Target.IsSet()) { continue; }
+					Spawned += XWMonsters::ForceRaid(World, N, Target, P.CrusadeRaidersPerLevel * Level);
+					++Nests;
+				}
+				What = Nests > 0 ? FString::Printf(TEXT("附近 %d 个巢穴多出 %d 只怪，袭向本国的城"), Nests, Spawned) : FString(TEXT("附近没有巢穴，这次落空了"));
+				break;
+			}
+			case EOracleTheme::Purge:
+			{
+				const FGodHandle Own = World.FindGodOf(CivHandle);
+				FCityHandle Pick;
+				FGodHandle Heretic;
+				int32 Most = 0;
+				for (FCityHandle H : Cities)   // 异教徒最多的城、城里人数最多的那位异神（同数按先遇到的）
+				{
+					const FCity* City = World.GetCities().Find(H);
+					if (!City) { continue; }
+					TArray<TPair<FGodHandle, int32>> Counts;
+					int32 Total = 0;
+					for (FPersonHandle Q : City->Citizens)
+					{
+						const FPerson* Person = World.GetEntities().FindPerson(Q);
+						if (!Person || !Person->BelievedGod.IsSet() || Person->BelievedGod == Own) { continue; }
+						++Total;
+						TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([Person](const TPair<FGodHandle, int32>& C) { return C.Key == Person->BelievedGod; });
+						if (Found) { ++Found->Value; } else { Counts.Add({ Person->BelievedGod, 1 }); }
+					}
+					if (Total <= Most) { continue; }
+					Most = Total;
+					Pick = H;
+					int32 Top = 0;
+					for (const TPair<FGodHandle, int32>& C : Counts) { if (C.Value > Top) { Top = C.Value; Heretic = C.Key; } }
+				}
+				const FCity* City = World.GetCities().Find(Pick);
+				if (!City || !Heretic.IsSet()) { What = TEXT("城里没有异教徒，这次落空了"); break; }
+				int32 Converted = 0;
+				for (FPersonHandle Q : City->Citizens)
+				{
+					if (Converted >= P.PurgeConvertsPerLevel * Level) { break; }
+					FPerson* Person = World.GetEntities().FindPerson(Q);
+					if (!Person || Person->bProtagonist || Person->BelievedGod != Own) { continue; }   // 门之钥不改信（C-1b）
+					Person->BelievedGod = Heretic;
+					Person->ConversionTurns = 0;
+					++Converted;
+				}
+				const FGod* HereticGod = World.GetGods().Find(Heretic);
+				What = FString::Printf(TEXT("「%s」有 %d 人改信了%s"), *City->Name, Converted, HereticGod ? *HereticGod->Name : TEXT("异神"));
+				break;
+			}
+			default:
+				What = TEXT("没有反噬");
+				break;
+			}
+		}
+		const FString Other = FString::Printf(TEXT("（「%s」：%s）"), *Def.Name, *What);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s对「%s」%s（背离 %d 次）%s"), *GodNameOf(World, CivHandle), *CivName, Level <= 0 ? TEXT("发出警告") : *FString::Printf(TEXT("降下第 %d 级反噬"), Level), Defiance, *Other);
+		Note(World, EChronicleKind::OracleBacklash, CivHandle, Def, Other, FMath::Max(0, Level));
 	}
 
 	/** 按局面、神的性格、冷落抽一张（不动世界的随机流：随机数由文明和回合现算） */
@@ -430,6 +586,7 @@ void Fulfill(FXWWorld& World, FCivilizationHandle Civ)
 	Hand.Card = NAME_None;
 	Hand.Progress = 0;
 	Hand.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
+	Hand.Defiance = FMath::Max(0, Hand.Defiance - 1);   // 完成一张，背离 −1（D-3c）
 }
 
 void Expire(FXWWorld& World, FCivilizationHandle Civ)
@@ -441,9 +598,16 @@ void Expire(FXWWorld& World, FCivilizationHandle Civ)
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的神谕「%s」到期没完成（%d / %d）"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, Hand.Progress, Def->Count);
 		Note(World, EChronicleKind::OracleExpired, Civ, *Def, FString::Printf(TEXT("「%s」"), *Def->Name), Hand.Progress);
 	}
-	Hand.Card = NAME_None;
-	Hand.Progress = 0;
-	Hand.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
+	if (Def && Def->Theme != EOracleTheme::Tutorial)   // 反噬（D-3c）：引导不算
+	{
+		++Hand.Defiance;
+		const int32 Defiance = Hand.Defiance;
+		Backlash(World, Civ, *Def, Defiance);
+	}
+	FOracleHand& After = HandOf(World, Civ);   // 反噬里死了人、改了表，重新取
+	After.Card = NAME_None;
+	After.Progress = 0;
+	After.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
 }
 
 FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def)
@@ -477,9 +641,9 @@ FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
 	if (!Def)
 	{
 		const int32 Next = Hand ? Hand->NextDealTurn : World.OracleParams.FirstTurn;
-		return FString::Printf(TEXT("没有神谕（下一张最早第 %d 回合）"), Next);
+		return FString::Printf(TEXT("没有神谕（下一张最早第 %d 回合；背离 %d 次）"), Next, Hand ? Hand->Defiance : 0);
 	}
-	return FString::Printf(TEXT("「%s」（%s）：%s，到第 %d 回合"), *Def->Name, GetOracleThemeName(Def->Theme), *DescribeRequirement(*Def, Hand->Progress), Hand->Deadline);
+	return FString::Printf(TEXT("「%s」（%s）：%s，到第 %d 回合；背离 %d 次"), *Def->Name, GetOracleThemeName(Def->Theme), *DescribeRequirement(*Def, Hand->Progress), Hand->Deadline, Hand->Defiance);
 }
 
 }

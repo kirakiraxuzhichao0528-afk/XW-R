@@ -22,5 +22,9 @@
   "门后归来": "第 {Turn} 回合，「{Civ}」的{Subject}倒下后从门后归来（第 {Count} 次）。",
   "神谕降下": "第 {Turn} 回合，{Subject}向「{Civ}」降下神谕{Other}。",
   "神谕完成": "第 {Turn} 回合，「{Civ}」完成了{Subject}的神谕{Other}。",
-  "神谕到期": "第 {Turn} 回合，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。"
+  "神谕到期": "第 {Turn} 回合，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。",
+  "神谕反噬": {
+    "0": "第 {Turn} 回合，{Subject}对「{Civ}」发出警告{Other}。",
+    "Text": "第 {Turn} 回合，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。"
+  }
 }

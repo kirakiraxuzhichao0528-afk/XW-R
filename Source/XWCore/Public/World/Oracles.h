@@ -89,10 +89,12 @@ struct FOracleHand
 	int32 TutorialStep = 0;
 	/** 各主题上次抽到的回合（`EOracleTheme` 下标；INDEX_NONE = 没抽到过） */
 	TArray<int32> LastDrawn;
+	/** 背离次数（D-3c）：到期没完成 +1（引导不算），完成一张 −1，最低 0 */
+	int32 Defiance = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleHand& H)
 	{
-		Ar << H.Card << H.DealtTurn << H.Deadline << H.Progress << H.NextDealTurn << H.TutorialStep << H.LastDrawn;
+		Ar << H.Card << H.DealtTurn << H.Deadline << H.Progress << H.NextDealTurn << H.TutorialStep << H.LastDrawn << H.Defiance;
 		return Ar;
 	}
 };
@@ -108,6 +110,17 @@ struct FOracleParams
 	float NeglectPerTurn = 0.05f;
 	/** 讨伐：巢穴离本国的城中心几格内才算「附近」 */
 	int32 NestRange = 8;
+	/** 反噬（D-3c）：背离次数 1 只警告，之后等级 = 背离次数 − 1，封顶这个 */
+	int32 MaxLevel = 3;
+	/** 门：每级抽走国库神性的百分之几；犹格文明的主角主动能力每级锁几回合 */
+	float DrainPercentPerLevel = 20.0f;
+	int32 LockTurnsPerLevel = 3;
+	/** 节制：每级死几个人 */
+	int32 RestraintDeathsPerLevel = 1;
+	/** 讨伐：附近每个巢穴每级多刷几只怪 */
+	int32 CrusadeRaidersPerLevel = 1;
+	/** 清洗：每级几个本国神的信徒改信那位异神 */
+	int32 PurgeConvertsPerLevel = 2;
 };
 
 /** 一场献祭完成时的情形（祭品死去之前记下，交给神谕对照） */

@@ -1366,7 +1366,8 @@ public:
 	// ⭐ 同日（玩家介入 D-2c）：`FPerson::FromCity`（出发城）—— 92 → 93。
 	// ⭐ 同日（玩家介入 D-3a）：`FRitualRun::Item / InCity / Luxuries`（供奉、城里献祭、附带奇珍）—— 93 → 94。
 	// ⭐ 同日（玩家介入 D-3b）：`OracleHands`（各文明手上的神谕）、编年史加「神谕降下 / 完成 / 到期」—— 94 → 95。
-	static constexpr int32 SaveStateVersion = 95;
+	// ⭐ 同日（玩家介入 D-3c）：`FOracleHand::Defiance`（背离次数）、编年史加「神谕反噬」—— 95 → 96。
+	static constexpr int32 SaveStateVersion = 96;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

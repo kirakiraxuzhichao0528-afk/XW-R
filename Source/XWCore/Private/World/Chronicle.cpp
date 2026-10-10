@@ -37,6 +37,7 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::OracleDealt:         return TEXT("神谕降下");
 	case EChronicleKind::OracleFulfilled:     return TEXT("神谕完成");
 	case EChronicleKind::OracleExpired:       return TEXT("神谕到期");
+	case EChronicleKind::OracleBacklash:      return TEXT("神谕反噬");
 	default:                               return TEXT("?");
 	}
 }

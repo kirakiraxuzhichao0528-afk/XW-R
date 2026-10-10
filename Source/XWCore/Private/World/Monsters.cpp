@@ -642,6 +642,27 @@ namespace
 	}
 }
 
+int32 ForceRaid(FXWWorld& World, int32 NestIndex, FCityHandle Target, int32 Extra)
+{
+	if (!World.MonsterNests.IsValidIndex(NestIndex)) { return 0; }
+	{
+		FMonsterNest& Nest = World.MonsterNests[NestIndex];
+		Nest.bRaiding = true;
+		Nest.bScoutReturning = false;
+		Nest.Target = Target;
+	}
+	int32 Spawned = 0;
+	for (int32 I = 0; I < Extra; ++I)
+	{
+		const FMonsterNest& Nest = World.MonsterNests[NestIndex];
+		const FPersonHandle Raider = SpawnNear(World, Nest.Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ false));
+		if (!Raider.IsSet()) { break; }
+		World.MonsterNests[NestIndex].Raiders.Add(Raider);
+		++Spawned;
+	}
+	return Spawned;
+}
+
 int32 CreateNest(FXWWorld& World, int32 Tile)
 {
 	FMonsterNest Nest;

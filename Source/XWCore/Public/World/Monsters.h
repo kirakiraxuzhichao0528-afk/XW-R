@@ -210,6 +210,9 @@ namespace XWMonsters
 	/** 按规则刷 Count 个巢穴：所有文明都看不见的陆地格、离城 ≥ `NestMinCityDistance`、离别的巢 ≥ `NestMinSpacing`。@return 刷了几个 */
 	XWCORE_API int32 SpawnNests(FXWWorld& World, int32 Count);
 
+	/** 神谕反噬「讨伐」（玩家介入 D-3c）：这个巢穴转入袭击、目标定成 Target，旁边当场多放 Extra 只袭击者（不看成员上限）。@return 放了几只 */
+	XWCORE_API int32 ForceRaid(FXWWorld& World, int32 NestIndex, FCityHandle Target, int32 Extra);
+
 	/** 这只怪属于哪个巢穴（下标）；不属于返回 INDEX_NONE */
 	XWCORE_API int32 FindNestOf(const FXWWorld& World, FPersonHandle Monster);
 
