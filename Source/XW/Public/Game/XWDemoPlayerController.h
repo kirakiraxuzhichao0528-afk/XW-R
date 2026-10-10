@@ -446,10 +446,15 @@ private:
 	// 亚当孕育第一人（A-4d）
 	bool bAdamSpoke = false;
 	bool bChildPickOpen = false;
+	/** 选人卡是开局之后的孕育机会打开的（能「以后再说」，开局流程不收它；C-4） */
+	bool bLaterChildPick = false;
+	/** 看孕育机会有没有变多（变多了亚当说一句，C-4） */
+	int32 LastAdamOffers = 0;
+	const class FXWWorld* LastAdamWorld = nullptr;
 	TSharedPtr<SWidget> ChildPickerRoot;
 	TSharedPtr<class SXWAdamChildPicker> ChildPicker;
 	void TickChildPick();
-	void OpenChildPicker();
+	void OpenChildPicker(bool bLater = false);
 	void CloseChildPicker();
 	void OnChildConfirmed(int32 Index, const FString& Name);
 	/** 鼠标在地图上（不在界面面板上） */

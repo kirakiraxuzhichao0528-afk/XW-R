@@ -97,4 +97,7 @@ namespace XWYogStart
 
 	/** 亚当之子生过没有 */
 	XWCORE_API bool IsChildBorn(const FXWWorld& World);
+
+	/** 亚当给一次孕育机会（这个时代给过就不再给；C-4）。返回给没给 */
+	XWCORE_API bool OfferAdamChild(FXWWorld& World, int32 Era);
 }

@@ -1034,10 +1034,16 @@ void AXWDemoPlayerController::TickCapitalPick()
 void AXWDemoPlayerController::TickChildPick()
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
+	if (const FXWWorld* AdamWorld = Mode ? Mode->GetSimWorld() : nullptr)   // 孕育机会变多了：亚当说一句（C-4）
+	{
+		if (AdamWorld == LastAdamWorld && AdamWorld->AdamOffers > LastAdamOffers && AdamWorld->AdamChildrenBorn > 0) { PlayStory(TEXT("亚当.新时代")); }
+		LastAdamOffers = AdamWorld->AdamOffers;
+		LastAdamWorld = AdamWorld;
+	}
 	const bool bNeed = Mode && Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Child;
 	if (!bNeed)
 	{
-		if (bChildPickOpen) { CloseChildPicker(); }   // 开发命令生过了 / 读档
+		if (bChildPickOpen && !bLaterChildPick) { CloseChildPicker(); }   // 开发命令生过了 / 读档（开局之后的孕育不收，C-4）
 		bAdamSpoke = false;
 		return;
 	}
@@ -1051,11 +1057,12 @@ void AXWDemoPlayerController::TickChildPick()
 	OpenChildPicker();
 }
 
-void AXWDemoPlayerController::OpenChildPicker()
+void AXWDemoPlayerController::OpenChildPicker(bool bLater)
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport) { return; }
+	if (!World || !GEngine || !GEngine->GameViewport || bChildPickOpen) { return; }
+	if (bLater && World->AdamOffers <= 0) { ShowToast(NSLOCTEXT("XWDemo", "NoAdamOffer", "亚当现在没法再孕育了（每进一个新时代能再请一次）"), true); return; }
 
 	// 候选（按地图种子定，永远是这几个）；百分位和普通人比（Default 模板）
 	TArray<FPerson> People;
@@ -1080,9 +1087,13 @@ void AXWDemoPlayerController::OpenChildPicker()
 	if (Candidates.Num() == 0) { return; }
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	bLaterChildPick = bLater;
+	FSimpleDelegate Cancel;
+	if (bLater) { Cancel.BindLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseChildPicker(); } }); }   // 以后再说（C-4）
 	ChildPickerRoot = SAssignNew(ChildPicker, SXWAdamChildPicker)
 		.Candidates(Candidates)
-		.OnConfirm_Lambda([WeakThis](int32 Index, const FString& Name) { if (WeakThis.IsValid()) { WeakThis->OnChildConfirmed(Index, Name); } });
+		.OnConfirm_Lambda([WeakThis](int32 Index, const FString& Name) { if (WeakThis.IsValid()) { WeakThis->OnChildConfirmed(Index, Name); } })
+		.OnCancel(Cancel);
 	GEngine->GameViewport->AddViewportWidgetContent(ChildPickerRoot.ToSharedRef(), ZOrderChildPicker);
 	bChildPickOpen = true;
 	SetCameraLocked(true);
@@ -1097,6 +1108,7 @@ void AXWDemoPlayerController::CloseChildPicker()
 {
 	if (!bChildPickOpen) { return; }
 	bChildPickOpen = false;
+	bLaterChildPick = false;
 	RemoveWidget(ChildPickerRoot);
 	ChildPicker.Reset();
 	RestoreInputAfterNotice();
@@ -1106,24 +1118,20 @@ void AXWDemoPlayerController::OnChildConfirmed(int32 Index, const FString& Name)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	if (!Mode) { return; }
-	const EYogStartResult Result = Mode->BirthAdamChild(Index, Name);
+	FPersonHandle Born;
+	const EYogStartResult Result = Mode->BirthAdamChild(Index, Name, &Born);
 	if (Result != EYogStartResult::Ok)
 	{
 		ShowToast(FText::FromString(GetYogStartResultName(Result)), true);
 		return;
 	}
 	CloseChildPicker();
-	// 镜头对到他（选中他留给 A-6）：犹格文明里站在地图上的那个人
+	// 镜头对到刚生下的那个人（进了城就对城）
 	if (const FXWWorld* World = Mode->GetSimWorld())
 	{
-		if (const FCivilization* Civ = World->GetEntities().FindCivilization(XWYogStart::FindYogCivilization(*World)))
-		{
-			for (FPersonHandle H : Civ->People)
-			{
-				const FPerson* P = World->GetEntities().FindPerson(H);
-				if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); break; }
-			}
-		}
+		const FPerson* P = World->GetEntities().FindPerson(Born);
+		if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); }
+		else if (const FCity* City = World->GetCities().Find(World->GetCities().GetCityOf(Born))) { FocusCameraOnTile(City->CenterTile); }
 	}
 }
 
@@ -1194,6 +1202,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
+	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
@@ -1801,6 +1810,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (!CityPanelData.Entries.IsValidIndex(Index)) { return; }
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
+	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
 	{

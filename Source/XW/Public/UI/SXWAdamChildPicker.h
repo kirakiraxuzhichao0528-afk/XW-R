@@ -35,6 +35,8 @@ public:
 	SLATE_BEGIN_ARGS(SXWAdamChildPicker) {}
 		SLATE_ARGUMENT(TArray<FXWChildCandidate>, Candidates)
 		SLATE_EVENT(FOnConfirm, OnConfirm)
+		/** 绑了才出「以后再说」（开局那一次不能不选；C-4） */
+		SLATE_EVENT(FSimpleDelegate, OnCancel)
 	SLATE_END_ARGS()
 
 	/** 名字最多几个字 */
@@ -60,4 +62,5 @@ private:
 	int32 Selected = 0;
 	TSharedPtr<SEditableTextBox> NameBox;
 	FOnConfirm OnConfirm;
+	FSimpleDelegate OnCancel;
 };

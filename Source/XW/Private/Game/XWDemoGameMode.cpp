@@ -436,15 +436,16 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	return Result;
 }
 
-EYogStartResult AXWDemoGameMode::BirthAdamChild(int32 Index, const FString& Name)
+EYogStartResult AXWDemoGameMode::BirthAdamChild(int32 Index, const FString& Name, FPersonHandle* OutPerson)
 {
 	if (!World.IsValid()) { return EYogStartResult::NoCivilization; }
 	if (YogStartStage == EYogStartStage::Capital) { return EYogStartResult::NoCivilization; }
-	const EYogStartResult Result = XWYogStart::BirthChild(*World, Index, Name);
+	const bool bOpening = YogStartStage == EYogStartStage::Child;
+	const EYogStartResult Result = XWYogStart::BirthChild(*World, Index, Name, OutPerson);
 	if (Result != EYogStartResult::Ok) { return Result; }
 	YogStartStage = EYogStartStage::None;
 	RefreshView();
-	TakeTurnSnapshot();   // 开局定下来了：第一回合的快照（C-1h）
+	if (bOpening) { TakeTurnSnapshot(); }   // 开局定下来了：第一回合的快照（C-1h）；后来几次孕育在回合中间，不重拍（C-4）
 	return Result;
 }
 

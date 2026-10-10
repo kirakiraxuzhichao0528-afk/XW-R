@@ -43,6 +43,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 {
 	Candidates = InArgs._Candidates;
 	OnConfirm = InArgs._OnConfirm;
+	OnCancel = InArgs._OnCancel;
 
 	TSharedRef<SHorizontalBox> Columns = SNew(SHorizontalBox);
 	for (int32 I = 0; I < Candidates.Num(); ++I)
@@ -143,6 +144,17 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 						.IsEnabled_Lambda([this]() { return !CleanName().IsEmpty(); })
 						.DisabledReason(LOCTEXT("NeedName", "先给他起个名字"))
 						.OnClicked_Lambda([this]() { Confirm(); })
+					]
+					+ SHorizontalBox::Slot()
+					.AutoWidth()
+					.Padding(12.0f, 0.0f, 0.0f, 0.0f)
+					[
+						SNew(SXWButton)
+						.Kind(EXWButtonKind::Secondary)
+						.MinWidth(120.0f)
+						.Text(LOCTEXT("Later", "以后再说"))
+						.Visibility(OnCancel.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
+						.OnClicked_Lambda([this]() { OnCancel.ExecuteIfBound(); })
 					]
 				]
 			]

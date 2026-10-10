@@ -1012,6 +1012,13 @@ public:
 	/** 用过逆流之门·此刻重来的回合（C-1h，算递增的神性；只留最近那个窗口里的） */
 	TArray<int32> ProtagonistRewindTurns;
 
+	/** 亚当还能孕育几次（玩家介入 C-4）：犹格文明每进一个新时代 +1（开局那一次算远古的），攒着不过期 */
+	int32 AdamOffers = 0;
+	/** 给过孕育机会的时代（时代可逆，同一个时代只给一次） */
+	TArray<int32> AdamOfferEras;
+	/** 亚当已经孕育了几个（候选按它换一批） */
+	int32 AdamChildrenBorn = 0;
+
 	/** 主角站上一格：记进 `ProtagonistVisited`（不是主角什么都不做） */
 	void NoteProtagonistTile(FPersonHandle Person, int32 Tile);
 
@@ -1337,7 +1344,8 @@ public:
 	// ⭐ 同日（玩家介入 C-1d）：`ProtagonistIntelUntil`、认知的额外视野 `FCivilizationKnowledge::ExtraSights` —— 86 → 87。
 	// ⭐ 同日（玩家介入 C-1g）：`ProtagonistVisited`（主角去过的格）、`SealedPeople`（关在门与门之间的人）—— 87 → 88。
 	// ⭐ 同日（玩家介入 C-1h）：`ProtagonistRewindTurns`（回溯用过的回合）—— 88 → 89。
-	static constexpr int32 SaveStateVersion = 89;
+	// ⭐ 同日（玩家介入 C-4）：`AdamOffers`、`AdamOfferEras`、`AdamChildrenBorn`（亚当每个时代孕育一人）—— 89 → 90。
+	static constexpr int32 SaveStateVersion = 90;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

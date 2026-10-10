@@ -111,7 +111,7 @@ public:
 	EYogStartResult FoundYogCapital(int32 Tile, const FString& CityName);
 
 	/** 亚当孕育第一人：生下第 Index 个候选（`XWYogStart::BirthChild`），开局完了 */
-	EYogStartResult BirthAdamChild(int32 Index, const FString& Name);
+	EYogStartResult BirthAdamChild(int32 Index, const FString& Name, FPersonHandle* OutPerson = nullptr);
 
 	// --- ⭐⭐ 布告日志（NB.2）------------------------------------------
 	//

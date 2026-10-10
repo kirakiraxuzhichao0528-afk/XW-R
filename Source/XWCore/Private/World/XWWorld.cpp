@@ -2,6 +2,7 @@
 
 #include "World/XWWorld.h"
 #include "World/ProtagonistAbilities.h"
+#include "World/YogStart.h"
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
 #include "World/Creeds.h"
@@ -2934,6 +2935,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	if (XWProgress::RecomputeEra(Civ->Progress, Trees, ProgressParams))
 	{
 		LastResearchReport.EraChanged.Add(CivHandle);
+		if (IsPlayerControlled(CivHandle)) { XWYogStart::OfferAdamChild(*this, Civ->Progress.Era); }   // 亚当每个时代孕育一人（C-4）
 		FChronicleEntry Entry;   // 编年史：时代更替（C1）
 		Entry.Kind = EChronicleKind::EraChanged;
 		Entry.Civ = CivHandle;

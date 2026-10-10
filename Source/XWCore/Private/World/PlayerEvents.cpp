@@ -250,6 +250,9 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	}
 	if (CivData->Policies.bFreeSwapWindow && CivData->Policies.Slots.Num() > 0) { Out.Add(Make(TEXT("PolicySwap"), FString())); }   // 免费换卡窗口（B-e）
 
+	// 亚当还能孕育（C-4）：开局那一个生过之后的机会，只提醒、攒着不过期
+	if (World.AdamChildrenBorn > 0 && World.AdamOffers > 0) { Out.Add(Make(TEXT("AdamOffer"), FString(), World.AdamOffers)); }
+
 	// 预兆（时·时隙低语·未来之影，C-1f）：有主角就一直有，只提醒
 	if (XWProtagonist::FindProtagonist(World).IsSet())
 	{
