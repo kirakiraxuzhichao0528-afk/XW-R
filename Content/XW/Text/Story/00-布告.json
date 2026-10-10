@@ -11,6 +11,10 @@
     {"Id": "Notice.Chronicle", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
     {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "游戏结束", "Pages": [{"Text": "犹格文明覆灭了。"}]},
     {"Id": "Notice.YogBorn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明诞生", "Pages": [{"Text": "门开了一道缝。{Subject}——你的城，立在这里了。"}]},
+    {"Id": "Notice.Truth.Land", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：那片土地下藏着什么", "Pages": [{"Text": "犹格：「（占位）土地记得每一样埋进去的东西。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Who", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：他是谁", "Pages": [{"Text": "犹格：「（占位）他的每一刻，门都看着。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Plans", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：他们在打算什么", "Pages": [{"Text": "犹格：「（占位）他们还没说出口的，门已经听见了。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Future", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：接下来会发生什么", "Pages": [{"Text": "犹格：「（占位）过去、现在、未来，在门后是同一件事。」\n\n{Other}"}]},
     {"Id": "Notice.Ability", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
     {"Id": "Notice.ProtagonistReturn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "门后归来：{Subject}", "Pages": [{"Text": "第 {Count} 次从门后归来，回到首都，神性回满。\n响动 +{Amount}。\n\n犹格：「（占位）门还开着，回来吧。」"}]},
     {"Id": "Notice.ResearchDone", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "研究完成：{Subject}", "Pages": [{"Text": "解锁：{Other}\n\n犹格：「（占位）又一颗星亮了。」"}]}

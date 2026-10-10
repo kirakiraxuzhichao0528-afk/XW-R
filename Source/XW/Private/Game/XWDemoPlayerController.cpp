@@ -4,6 +4,7 @@
 
 #include "World/Chronicle.h"
 #include "World/ProtagonistAbilities.h"
+#include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
 
 #include "Engine/Engine.h"
@@ -1201,21 +1202,24 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	ShowToast(FText::FromString(Event.Text));
 }
 
-void AXWDemoPlayerController::BeginAbilityTargeting(FName AbilityId)
+void AXWDemoPlayerController::BeginAbilityTargeting(FName AbilityId, FName Question)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FProtagonistAbilityDef* Def = XWProtagonist::FindAbility(AbilityId);
 	if (!World || !Def) { return; }
 	FXWCityPanelEntry E;
-	E.Label = Def->GetFullName();
+	const FTruthQuestionDef* Q = Question.IsNone() ? nullptr : XWTruth::FindQuestion(Question);
+	E.Label = Q ? FString::Printf(TEXT("有问必答：%s"), *Q->Question) : Def->GetFullName();
 	E.bPlace = true;
 	E.Ability = AbilityId;
 	E.bHasCommand = true;
 	E.Command.Verb = ECommandVerb::UseAbility;
 	E.Command.Issuer = XWProtagonist::FindProtagonist(*World);
 	E.Command.Id = AbilityId;
-	XWProtagonist::GetTargetTiles(*World, AbilityId, E.PlaceTiles, E.bAnyTile);
+	if (!Question.IsNone()) { E.Command.Ids.Add(Question); }
+	XWProtagonist::GetTargetTiles(*World, AbilityId, Question, E.PlaceTiles, E.bAnyTile);
+	if (!E.bAnyTile && E.PlaceTiles.Num() == 0 && Q && Q->Target == ETruthTarget::None) { IssueAbility(E.Command, E.Label); return; }   // 不用选目标：直接问（C-1e）
 	BeginPlacement(E);
 	ShowToast(FText::FromString(FString::Printf(TEXT("%s：%s（Esc 取消）"), *E.Label, E.bAnyTile ? TEXT("点地图上任意一格") : TEXT("点一个人，或一座别国的城"))));
 }
@@ -1232,20 +1236,31 @@ void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
 	{
 		const auto People = World->GetOccupancy().GetPeopleAt(Tile);
 		if (People.Num() > 0) { C.Target = People[0]; }
-		else if (const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(Tile)); City && City->CenterTile == Tile) { C.TargetCiv = City->Civilization; }
+		else if (const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(Tile)); City && City->CenterTile == Tile)
+		{
+			C.TargetCiv = City->Civilization;
+			C.TargetCity = World->GetCities().GetTileOwner(Tile);   // 有问必答「他是谁」= 那座城的城主（C-1e）
+		}
 	}
-	const FPerson* Hero = World->GetEntities().FindPerson(C.Issuer);
-	if (!Hero) { EndPlacement(); return; }
-	const FString Label = PlaceEntry.Label;
+	if (IssueAbility(C, PlaceEntry.Label)) { EndPlacement(); }   // 没成：留在选目标模式
+}
+
+bool AXWDemoPlayerController::IssueAbility(const FXWCommand& C, const FString& Label)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* Hero = World ? World->GetEntities().FindPerson(C.Issuer) : nullptr;
+	if (!Hero) { EndPlacement(); return false; }
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Hero->Civilization);
-	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); return; }   // 没成：留在选目标模式
-	EndPlacement();
+	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); return false; }
 	FXWNoticeArgs Args;
 	Args.Subject = Label;
 	Args.Other = Result.Text;
-	ShowNotice(TEXT("Notice.Ability"), Args);
+	const FTruthQuestionDef* Q = C.Ids.Num() > 0 ? XWTruth::FindQuestion(C.Ids[0]) : nullptr;
+	ShowNotice(Q ? Q->Notice.ToString() : FString(TEXT("Notice.Ability")), Args);
 	Mode->RefreshViewForDev();
 	RefreshPersonPanel(true);
+	return true;
 }
 
 void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
@@ -1337,7 +1352,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
-	if (!Action.Ability.IsNone()) { BeginAbilityTargeting(Action.Ability); return; }   // 主角能力：选目标（C-1d）
+	if (!Action.Ability.IsNone()) { BeginAbilityTargeting(Action.Ability, Action.Question); return; }   // 主角能力：选目标（C-1d / C-1e）
 	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;

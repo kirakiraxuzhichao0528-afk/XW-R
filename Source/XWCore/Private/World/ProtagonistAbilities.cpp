@@ -12,6 +12,7 @@
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
 #include "World/Observation.h"
+#include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetAbilityDomainName(EAbilityDomain Domain)
@@ -137,6 +138,12 @@ namespace
 
 	const FName MindSightId(TEXT("Ability.MindSight"));
 	const FName SkyEyeId(TEXT("Ability.SkyEye"));
+	const FName TruthId(TEXT("Ability.Truth"));
+
+	FName QuestionOf(const FXWCommand& C) { return C.Ids.Num() > 0 ? C.Ids[0] : FName(); }
+
+	/** 点了别国的城：认识的别国、而且是那座城的市中心 */
+	bool IsKnownForeignCity(const FXWWorld& World, FCivilizationHandle Me, FCityHandle City);
 
 	/** 本文明此刻看得见他：在地图上，而且那一格现在可见 */
 	bool CanSeePerson(const FXWWorld& World, FCivilizationHandle Viewer, const FPerson& P)
@@ -151,6 +158,12 @@ namespace
 		TArray<FCivilizationHandle> Known;
 		XWObserve::GetKnownCivilizations(World, Me, Known);
 		return Known.Contains(Other);
+	}
+
+	bool IsKnownForeignCity(const FXWWorld& World, FCivilizationHandle Me, FCityHandle City)
+	{
+		const FCity* C = World.GetCities().Find(City);
+		return C && C->Civilization != Me && KnowsCiv(World, Me, C->Civilization);
 	}
 
 	FString DescribeMemories(const FXWWorld& World, FPersonHandle H, int32 Max)
@@ -263,6 +276,36 @@ FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& C)
 	{
 		return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("选地图上的一格"));
 	}
+	if (C.Id == TruthId)   // 有问必答（C-1e）
+	{
+		const FTruthQuestionDef* Q = XWTruth::FindQuestion(QuestionOf(C));
+		if (!Q) { return MakeResult(false, TEXT("NoQuestion"), TEXT("问哪一问？")); }
+		switch (Q->Target)
+		{
+		case ETruthTarget::Tile:
+			return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("选地图上的一格"));
+		case ETruthTarget::Person:
+			if (const FPerson* T = World.GetEntities().FindPerson(C.Target))
+			{
+				return CanSeePerson(World, P->Civilization, *T) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("NotVisible"), TEXT("现在看不见他"));
+			}
+			if (IsKnownForeignCity(World, P->Civilization, C.TargetCity))
+			{
+				const FCity* City = World.GetCities().Find(C.TargetCity);
+				return World.GetEntities().FindPerson(City->Governor) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("NoGovernor"), TEXT("那座城没有城主"));
+			}
+			return MakeResult(false, TEXT("NoTarget"), TEXT("选一个人，或一座别国的城（问它的城主）"));
+		case ETruthTarget::Civilization:
+		{
+			const FCity* City = World.GetCities().Find(C.TargetCity);
+			const FCivilizationHandle Civ = C.TargetCiv.IsSet() ? C.TargetCiv : (City ? City->Civilization : FCivilizationHandle());
+			if (!Civ.IsSet() || Civ == P->Civilization) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一座别国的城")); }
+			return KnowsCiv(World, P->Civilization, Civ) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("Unknown"), TEXT("还不认识这个文明"));
+		}
+		default:
+			return MakeResult(true, TEXT("Ok"), TEXT("可以"));
+		}
+	}
 	return MakeResult(false, TEXT("NotYet"), TEXT("这个能力还没接上"));
 }
 
@@ -294,6 +337,10 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 		Stored = FMath::Max(Stored, Until);
 		Text = DescribeCiv(World, Me, C.TargetCiv, Stored);
 	}
+	else if (C.Id == TruthId)   // 有问必答（C-1e）
+	{
+		Text = XWTruth::Answer(World, Me, QuestionOf(C), C.Tile, C.Target, C.TargetCity, C.TargetCiv);
+	}
 	else if (C.Id == SkyEyeId)
 	{
 		if (FCivilizationKnowledge* K = World.GetKnowledgeSystemMutable().Find(Me)) { K->AddExtraSight(C.Tile, Def->Radius, Until); }
@@ -305,18 +352,31 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 	return MakeResult(true, TEXT("Ok"), Text);
 }
 
-void GetTargetTiles(const FXWWorld& World, FName AbilityId, TArray<int32>& OutTiles, bool& bOutAnyTile)
+void GetTargetTiles(const FXWWorld& World, FName AbilityId, FName Question, TArray<int32>& OutTiles, bool& bOutAnyTile)
 {
 	OutTiles.Reset();
 	bOutAnyTile = AbilityId == SkyEyeId;
-	if (AbilityId != MindSightId) { return; }
+	bool bPeople = AbilityId == MindSightId;
+	bool bCities = AbilityId == MindSightId;
+	if (AbilityId == TruthId)   // 有问必答：按问题的目标（C-1e）
+	{
+		const FTruthQuestionDef* Q = XWTruth::FindQuestion(Question);
+		const ETruthTarget Target = Q ? Q->Target : ETruthTarget::None;
+		bOutAnyTile = Target == ETruthTarget::Tile;
+		bPeople = Target == ETruthTarget::Person;
+		bCities = Target == ETruthTarget::Person || Target == ETruthTarget::Civilization;
+	}
+	if (!bPeople && !bCities) { return; }
 	const FPerson* Hero = World.GetEntities().FindPerson(FindProtagonist(World));
 	if (!Hero) { return; }
 	const FCivilizationHandle Me = Hero->Civilization;
-	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+	if (bPeople)
 	{
-		if (P.IsOnMap() && CanSeePerson(World, Me, P)) { OutTiles.AddUnique(P.TileIndex); }
-	});
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		{
+			if (P.IsOnMap() && CanSeePerson(World, Me, P)) { OutTiles.AddUnique(P.TileIndex); }
+		});
+	}
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 	for (FCityHandle H : Cities)

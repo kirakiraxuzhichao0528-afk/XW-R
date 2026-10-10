@@ -24,6 +24,8 @@ struct FXWPanelAction
 	FString Hint;
 	/** 主角的主动能力（C-1d）：点了进选目标模式 */
 	FName Ability;
+	/** 有问必答问哪一问（C-1e） */
+	FName Question;
 };
 
 /** 人物面板要显示的东西：由 `XWPersonPanel::Build` 按世界现算，界面只照着画 */

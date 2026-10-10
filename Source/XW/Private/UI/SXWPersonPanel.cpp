@@ -19,6 +19,7 @@
 #include "World/MoveOrders.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProtagonistAbilities.h"
+#include "World/ProtagonistTruth.h"
 #include "World/Rules.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
@@ -78,11 +79,25 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())   // 接上了的主动能力做成按钮（C-1d）
 		{
 			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
+			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
+			if (A.Id == TEXT("Ability.Truth"))   // 有问必答：一问一个按钮（C-1e）
+			{
+				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions())
+				{
+					FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
+					Act.Label = FString::Printf(TEXT("有问必答：%s"), *Q.Question);
+					Act.Ability = A.Id;
+					Act.Question = Q.Id;
+					Act.Reason = Why;
+					Act.bEnabled = Why.IsEmpty();
+				}
+				continue;
+			}
 			FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
 			Act.Label = A.GetFullName();
 			Act.Ability = A.Id;
-			Act.Reason = XWProtagonist::GetNotReadyReason(World, A.Id);
-			Act.bEnabled = Act.Reason.IsEmpty();
+			Act.Reason = Why;
+			Act.bEnabled = Why.IsEmpty();
 		}
 	}
 
