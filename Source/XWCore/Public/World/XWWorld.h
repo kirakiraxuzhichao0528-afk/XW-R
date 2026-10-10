@@ -1356,7 +1356,8 @@ public:
 	// ⭐ 同日（玩家介入 C-1h）：`ProtagonistRewindTurns`（回溯用过的回合）—— 88 → 89。
 	// ⭐ 同日（玩家介入 C-4）：`AdamOffers`、`AdamOfferEras`、`AdamChildrenBorn`（亚当每个时代孕育一人）—— 89 → 90。
 	// ⭐ 同日（玩家介入 D-2a）：`Rituals`（进行中的献祭）、`GroundLoot`（地上的资源堆）—— 90 → 91。
-	static constexpr int32 SaveStateVersion = 91;
+	// ⭐ 同日（玩家介入 D-2b）：`FCity::PrayerKind / PrayerUntil`（祈愿）、`FRitualRun::TargetCity / Choice` —— 91 → 92。
+	static constexpr int32 SaveStateVersion = 92;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

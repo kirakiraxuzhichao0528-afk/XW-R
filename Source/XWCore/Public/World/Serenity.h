@@ -148,7 +148,10 @@ struct FCitySerenity
 	/** 领土里的神迹给的（白阶泉，ER-4-5c） */
 	float FromLandmarks = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds + FromLandmarks; }
+	/** 祈愿「安宁」（玩家介入 D-2b） */
+	float FromRituals = 0.0f;
+
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds + FromLandmarks + FromRituals; }
 
 	/** ⭐ 盈余（负数 = 缺口） */
 	float GetSurplus() const { return GetTotal() - Required; }

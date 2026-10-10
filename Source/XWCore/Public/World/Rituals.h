@@ -59,11 +59,14 @@ struct FRitualRun
 	float PerTurn = 0.0f;
 	/** 祭品的神性（按上限算，开始时定下） */
 	float VictimDivinity = 0.0f;
+	/** 祈愿：给哪座城、哪种加成（0 产出 · 1 增长 · 2 安宁；D-2b） */
+	FCityHandle TargetCity;
+	int32 Choice = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FRitualRun& R)
 	{
 		Ar << R.Ritual << R.Host << R.Victim << R.Civ << R.HostTile << R.VictimTile << R.HostEngagedAtStart
-			<< R.StartTurn << R.TurnsDone << R.TurnsTotal << R.PerTurn << R.VictimDivinity;
+			<< R.StartTurn << R.TurnsDone << R.TurnsTotal << R.PerTurn << R.VictimDivinity << R.TargetCity << R.Choice;
 		return Ar;
 	}
 };
@@ -89,7 +92,17 @@ struct FRitualParams
 	float TurnsPerDivinity = 100.0f;
 	/** 每回合扣国库 = 祭品神性 × 这个 × 系数 */
 	float CostPerDivinity = 0.1f;
+	/** 祈愿（D-2b）：持续 PrayerBaseTurns + ⌈祭品神性 ÷ PrayerTurnsPerDivinity⌉ 回合；三种加成的大小 */
+	float PrayerBaseTurns = 10.0f;
+	float PrayerTurnsPerDivinity = 100.0f;
+	float PrayerYieldPercent = 20.0f;
+	float PrayerGrowthPercent = 30.0f;
+	float PrayerSerenity = 3.0f;
 };
+
+/** 祈愿的三种城市加成 */
+enum class EPrayerKind : uint8 { Yield = 0, Growth, Serenity, Num };
+XWCORE_API const TCHAR* GetPrayerKindName(EPrayerKind Kind);
 
 namespace XWRituals
 {
@@ -102,9 +115,12 @@ namespace XWRituals
 	/** 祭品的神性：怪物按物种的血量上限，人按神性上限 */
 	XWCORE_API float GetVictimDivinity(const FXWWorld& World, FPersonHandle Victim);
 
-	/** 指令「献祭」的检查与执行（`Target` = 祭品，`Id` = 仪式） */
-	XWCORE_API FCommandResult CheckStart(const FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual);
-	XWCORE_API FCommandResult Start(FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual);
+	/** 指令「献祭」的检查与执行（`Target` = 祭品，`Id` = 仪式；祈愿另要 `TargetCity` 本国的城、`Slot` 加成种类） */
+	XWCORE_API FCommandResult CheckStart(const FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual, FCityHandle TargetCity = FCityHandle(), int32 Choice = 0);
+	XWCORE_API FCommandResult Start(FXWWorld& World, FPersonHandle Host, FPersonHandle Victim, FName Ritual, FCityHandle TargetCity = FCityHandle(), int32 Choice = 0);
+
+	/** 这座城现在的祈愿加成（没有返回 Num） */
+	XWCORE_API EPrayerKind GetPrayer(const FXWWorld& World, FCityHandle City);
 
 	/** 这个人正被献祭（倒下满回合不死） */
 	XWCORE_API bool IsVictim(const FXWWorld& World, FPersonHandle Person);

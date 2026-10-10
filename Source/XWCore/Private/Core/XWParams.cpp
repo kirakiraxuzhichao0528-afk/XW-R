@@ -337,6 +337,11 @@ namespace
 	{
 		V.Field(TEXT("TurnsPerDivinity"), P.TurnsPerDivinity);
 		V.Field(TEXT("CostPerDivinity"), P.CostPerDivinity);
+		V.Field(TEXT("PrayerBaseTurns"), P.PrayerBaseTurns);
+		V.Field(TEXT("PrayerTurnsPerDivinity"), P.PrayerTurnsPerDivinity);
+		V.Field(TEXT("PrayerYieldPercent"), P.PrayerYieldPercent);
+		V.Field(TEXT("PrayerGrowthPercent"), P.PrayerGrowthPercent);
+		V.Field(TEXT("PrayerSerenity"), P.PrayerSerenity);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

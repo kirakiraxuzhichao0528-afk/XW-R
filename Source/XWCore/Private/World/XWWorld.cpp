@@ -1912,6 +1912,12 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		{
 			for (float& Value : Total.Values) { Value *= FaithParams.YogUnrestYieldMultiplier; }
 		}
+
+		// 祈愿「产出」：全部产出加成（玩家介入 D-2b）
+		if (XWRituals::GetPrayer(*this, City) == EPrayerKind::Yield)
+		{
+			for (float& Value : Total.Values) { Value *= 1.0f + RitualParams.PrayerYieldPercent / 100.0f; }
+		}
 	}
 
 	return Total;
@@ -2320,6 +2326,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		{
 			ExternalGrowth *=
 				GetLoyaltyEffect(GetLoyaltyLevel(LoyaltyCity->Loyalty)).GrowthMultiplier;
+		}
+		if (XWRituals::GetPrayer(*this, CityHandle) == EPrayerKind::Growth)   // 祈愿「增长」（D-2b）
+		{
+			ExternalGrowth *= 1.0f + RitualParams.PrayerGrowthPercent / 100.0f;
 		}
 
 		bool bImmigrant = false;

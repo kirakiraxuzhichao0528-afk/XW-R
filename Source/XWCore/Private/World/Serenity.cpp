@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/Creeds.h"
 #include "World/Wonders.h"
@@ -171,6 +172,10 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	if (XWLandmarks::AnyTileHas(World.GetMap(), City->OwnedTiles, ELandmarkEffect::Serenity))
 	{
 		Out.FromLandmarks = World.LandmarkParams.SerenityBonus;   // 神迹 · 白阶泉（ER-4-5c）
+	}
+	if (XWRituals::GetPrayer(World, CityHandle) == EPrayerKind::Serenity)
+	{
+		Out.FromRituals = World.RitualParams.PrayerSerenity;   // 祈愿「安宁」（D-2b）
 	}
 
 	return Out;

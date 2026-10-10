@@ -237,6 +237,10 @@ struct FCity
 	/** 存粮见底、要饿死一个人（玩家介入 B-d）：AI 的城当场挑人；犹格的城留着，等玩家选谁（挡回合的「饿肚子」） */
 	bool bStarving = false;
 
+	/** 祈愿的城市加成（玩家介入 D-2b）：种类（0 产出 · 1 增长 · 2 安宁，INDEX_NONE = 没有）、到哪一回合（含）。新的盖掉旧的 */
+	int32 PrayerKind = INDEX_NONE;
+	int32 PrayerUntil = INDEX_NONE;
+
 	/**
 	 * 挂着的区域项目（2026-09-26，ER-6-6）—— 不花生产力、不进生产队列，每个区域同时一个。
 	 * 规则见 `World/ProjectTypes.h`。
@@ -304,6 +308,8 @@ struct FCity
 		Ar << City.CapturedFrom;
 		Ar << City.ShelvedProduction;      // 玩家介入 A-8a —— SaveStateVersion 78 → 79
 		Ar << City.bStarving;              // 玩家介入 B-d —— SaveStateVersion 82 → 83
+		Ar << City.PrayerKind;             // 玩家介入 D-2b —— 91 → 92
+		Ar << City.PrayerUntil;
 		return Ar;
 	}
 };
