@@ -213,6 +213,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("ProtagonistReturns"));   // 玩家介入 C-1c
 	Ar << ProtagonistReturns;
 	Ar << PendingProtagonistClamor;
+	Mark(TEXT("ProtagonistIntelUntil"));   // 玩家介入 C-1d
+	XWArchive::SerializeSorted(Ar, ProtagonistIntelUntil);
 
 	if (Ar.IsLoading())
 	{

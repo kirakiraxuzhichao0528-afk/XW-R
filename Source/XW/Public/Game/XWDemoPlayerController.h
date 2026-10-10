@@ -372,6 +372,9 @@ private:
 	TMap<FString, FString> NotifyPutOffKeys;
 	/** 对一件挡回合的事件点「先不管」：下 PutOff 指令（B-d） */
 	void PutOffEvent(const FString& PutOffKey);
+	/** 主角能力：进选目标模式 / 点了一格（C-1d） */
+	void BeginAbilityTargeting(FName AbilityId);
+	void IssueAbilityAt(int32 Tile);
 
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;

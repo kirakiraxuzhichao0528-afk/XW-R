@@ -1000,6 +1000,9 @@ public:
 	/** 主角从门后归来过几次（C-1c，第 n 次加的响动按它算） */
 	int32 ProtagonistReturns = 0;
 
+	/** 心渊洞照给的情报第 4 层：对方文明 → 到哪一回合（含）；过了由 `XWProtagonist::TickTurn` 收回（C-1d） */
+	TMap<FCivilizationHandle, int32> ProtagonistIntelUntil;
+
 	/** 主角的能力、归来加的响动（流量，同 `PendingStoryClamor`；结算时进响动来源「主角」后清零，C-1c） */
 	float PendingProtagonistClamor = 0.0f;
 
@@ -1319,7 +1322,8 @@ public:
 	// ⭐ 同日（玩家介入 B-e）：`FCivilizationPolicies::FreeSwaps`（次数）换成 `bFreeSwapWindow`（窗口）—— 83 → 84。
 	// ⭐ 同日（玩家介入 C-1a）：`FPerson::bProtagonist`（主角 · 门之钥）、`FXWWorld::ProtagonistCooldowns`（能力冷却）—— 84 → 85。
 	// ⭐ 同日（玩家介入 C-1c）：`ProtagonistReturns`、`PendingProtagonistClamor`，响动来源加「主角」（`FClamorState::BySource` 多一格），编年史加「门后归来」—— 85 → 86。
-	static constexpr int32 SaveStateVersion = 86;
+	// ⭐ 同日（玩家介入 C-1d）：`ProtagonistIntelUntil`、认知的额外视野 `FCivilizationKnowledge::ExtraSights` —— 86 → 87。
+	static constexpr int32 SaveStateVersion = 87;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

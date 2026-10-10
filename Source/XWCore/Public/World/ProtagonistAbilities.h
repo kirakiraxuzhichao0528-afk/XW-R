@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/Commands.h"
 
 class FXWWorld;
 
@@ -38,6 +39,10 @@ struct FProtagonistAbilityDef
 	float Divinity = 0.0f;
 	/** 加多少响动 */
 	float Clamor = 0.0f;
+	/** 范围（格）；不用填 0 */
+	int32 Radius = 0;
+	/** 持续几回合（用的这一回合算第 1 回合）；不用填 0 */
+	int32 Turns = 0;
 	/** 哪一步接上效果（C-1b …）；空 = 已接上 */
 	FString Step;
 	FString Text;
@@ -70,4 +75,17 @@ namespace XWProtagonist
 
 	/** 下一次归来要加多少响动 */
 	XWCORE_API float GetNextReturnClamor(const FXWWorld& World);
+
+	/** 主动能力现在能不能用（不看目标）：能用返回空，否则是原因（面板按钮灰着时写这句） */
+	XWCORE_API FString GetNotReadyReason(const FXWWorld& World, FName AbilityId);
+
+	/** 指令「用能力」（`ECommandVerb::UseAbility`，C-1d）的检查与执行；执行成功时 `Text` 是结果卡的正文 */
+	XWCORE_API FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API FCommandResult Use(FXWWorld& World, const FXWCommand& Command);
+
+	/** 选目标时能点的格（界面用）：心渊洞照 = 看得见的人、本国在地图上的人、认识的别国城的市中心；bOutAnyTile = 全图任意一格（天穹之瞳） */
+	XWCORE_API void GetTargetTiles(const FXWWorld& World, FName AbilityId, TArray<int32>& OutTiles, bool& bOutAnyTile);
+
+	/** 回合结算：到期的情报授予收回（心渊洞照对文明，C-1d） */
+	XWCORE_API void TickTurn(FXWWorld& World);
 }

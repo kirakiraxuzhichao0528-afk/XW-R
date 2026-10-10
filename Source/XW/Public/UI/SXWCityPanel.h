@@ -38,6 +38,9 @@ struct FXWCityPanelEntry
 	bool bAim = false;
 	/** 不空 = 点了先弹确认框，这是框里的话（杀光 / 迁徙，A-8e） */
 	FString Confirm;
+	/** 主角能力选目标（C-1d，借用选格模式）：Command 是「用能力」；bAnyTile = 全图任意一格都能点 */
+	FName Ability;
+	bool bAnyTile = false;
 };
 
 /** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */

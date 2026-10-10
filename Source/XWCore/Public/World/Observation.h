@@ -400,6 +400,9 @@ struct FCivObservation
 
 namespace XWObserve
 {
+	/** 文明 Me 认识的别国（注册表序）：见过它的城中心或人，或已有交战 / 代表团 / 商路 / 协议 / 提议（主角能力用，C-1d） */
+	XWCORE_API void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out);
+
 	/** 普通人的局面（以自己为圆心；在城里就以城中心为圆心）。人不存在返回空的 */
 	XWCORE_API FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Person);
 

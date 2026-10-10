@@ -75,6 +75,15 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Lines.Add(FString::Printf(TEXT("%s · %s%s · %s"), *A.GetFullName(), GetAbilityKindName(A.Kind), Cost.Num() > 0 ? *(TEXT(" · ") + FString::Join(Cost, TEXT("、"))) : TEXT(""), *State));
 		}
 		Out.Abilities = FString::Join(Lines, TEXT("\n"));
+		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())   // 接上了的主动能力做成按钮（C-1d）
+		{
+			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
+			FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
+			Act.Label = A.GetFullName();
+			Act.Ability = A.Id;
+			Act.Reason = XWProtagonist::GetNotReadyReason(World, A.Id);
+			Act.bEnabled = Act.Reason.IsEmpty();
+		}
 	}
 
 	// 状态：倒下 › 交战中 › 前往

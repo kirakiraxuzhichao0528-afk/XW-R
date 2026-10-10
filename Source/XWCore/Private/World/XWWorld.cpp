@@ -2383,6 +2383,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWOuterGods::TickGodHunt(*this);
 
 	XWClamor::TickClamor(*this);
+	XWProtagonist::TickTurn(*this);   // 主角能力到期的收回（C-1d）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。

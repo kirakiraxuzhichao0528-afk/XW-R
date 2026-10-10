@@ -111,6 +111,7 @@ enum class ECommandVerb : uint8
 	Dequeue,         // 撤下：City · Slot（队列第几项，从 0 数；不写 = 队首）；进度存起来，以后再排同一项接着造（城的指令，玩家介入 A-8a；只有玩家下）
 	Starve,          // 饿肚子选谁死：City · Target（城里的人，不能是王）（城的指令，玩家介入 B-d；只有玩家下）
 	PutOff,          // 先不管：Id（事件的 PutOffKey）——这件事从挡回合降成提醒（文明的指令，玩家介入 B-d；只有玩家下）
+	UseAbility,      // 用能力：Id（`ProtagonistAbilities.csv` 的能力）· Target（人）/ TargetCiv（文明）/ Tile（格）；只有主角能下（个人的指令，玩家介入 C-1d）
 	SetGovernment,   // 换政体：Id（政体）；免费换卡窗口里免费，否则按换卡价收金币（文明的指令，玩家介入 B-e；只有玩家下，AI 由系统自动换）
 
 	Num

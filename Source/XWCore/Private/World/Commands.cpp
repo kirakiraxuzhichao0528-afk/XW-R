@@ -40,6 +40,7 @@
 #include "World/LandmarkTrials.h"
 #include "World/CityGrowth.h"
 #include "World/Governor.h"
+#include "World/ProtagonistAbilities.h"
 #include "World/PlayerEvents.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
@@ -135,6 +136,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Starve:              return TEXT("饿死");
 	case ECommandVerb::PutOff:              return TEXT("先不管");
 	case ECommandVerb::SetGovernment:       return TEXT("换政体");
+	case ECommandVerb::UseAbility:          return TEXT("用能力");
 	case ECommandVerb::CityPass:            return TEXT("城空过");
 	default:                                return TEXT("?");
 	}
@@ -142,7 +144,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -548,6 +550,7 @@ namespace
 		case ECommandVerb::Pass:
 			if (XWBattle::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), TEXT("不在交战中")); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::UseAbility: return XWProtagonist::CheckUse(World, C);   // 主角的能力（C-1d）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
 			const FCommandResult R = CheckOnMapStanding(P);
@@ -743,6 +746,7 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
+		case ECommandVerb::UseAbility: return XWProtagonist::Use(World, C);
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
 		case ECommandVerb::Dequeue:
@@ -1096,7 +1100,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 	{
 		// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令，A-6a / A-7c）
-		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
+		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::UseAbility)   // 用能力不打断他手上的事（C-1d）
 		{
 			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
 			{

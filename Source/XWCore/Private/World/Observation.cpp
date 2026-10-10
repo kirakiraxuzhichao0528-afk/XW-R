@@ -2484,3 +2484,11 @@ FString DescribeItem(const FXWWorld& World, FItemHandle Item)
 }
 
 } // namespace XWObserve
+
+namespace XWObserve
+{
+	void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
+	{
+		GetKnownCivs(World, Me, Out);
+	}
+}
