@@ -1467,10 +1467,14 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 
 	Cities.RemoveCitizen(CityHandle, PersonHandle);
 	PlacePersonAt(PersonHandle, Tile);   // CanLeaveCity 已问过 CanStandAt
-	if (FPerson* Left = Entities.FindPerson(PersonHandle); Left && !Left->bEverLeftCity)
+	if (FPerson* Left = Entities.FindPerson(PersonHandle))
 	{
-		Left->bEverLeftCity = true;
-		XWStoryEngine::Note(*this, TEXT("第一次出城"), PersonHandle);   // 碎片剧情（A-3f1）
+		Left->FromCity = CityHandle;   // 出发城（D-2c）：献祭归这座城的城主定
+		if (!Left->bEverLeftCity)
+		{
+			Left->bEverLeftCity = true;
+			XWStoryEngine::Note(*this, TEXT("第一次出城"), PersonHandle);   // 碎片剧情（A-3f1）
+		}
 	}
 	return ECityPassResult::Ok;
 }

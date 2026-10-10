@@ -53,6 +53,7 @@
 #include "World/Wonders.h"
 #include "World/YieldTypes.h"
 #include "World/Diplomacy.h"
+#include "World/Serenity.h"
 #include "World/Observation.h"
 #include "World/XWWorld.h"
 
@@ -157,6 +158,65 @@ namespace
 		FXWCommand C = Candidate;
 		C.Reason = Reason;
 		Out.Add(C);
+	}
+
+	/**
+	 * 献祭（玩家介入 D-2c）：王 / 城主从自己管的候选里挑，一个主持者、一个祭品各一场。
+	 * 国库神性（减去本国进行中的仪式还要付的）够付全程才献：够祈愿全程 ×「祈愿留钱倍数」就祈愿（那座城安宁度不够需求选安宁，否则产出），
+	 * 不够就血饲；血饲没开时祈愿够付全程也献。候选里没有本国的人（AI 不献自己人）；不献的倒下的敌人照旧由普通人处决
+	 */
+	void DecideSacrifice(const FXWWorld& World, const TArray<FXWCommand>& Actions, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ || !Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Sacrifice; })) { return; }
+		float Budget = Civ->GetTreasury(EYieldType::Divinity);
+		for (const FRitualRun& R : World.Rituals) { if (R.Civ == CivHandle) { Budget -= R.PerTurn * (R.TurnsTotal - R.TurnsDone); } }
+		const float Times = XWAIRules::GetThreshold(TEXT("祈愿留钱倍数"));
+		auto Total = [&World](const FXWCommand& C)
+		{
+			int32 Turns = 0;
+			float PerTurn = 0.0f;
+			XWRituals::EstimateCost(World, C.Target, C.Id, Turns, PerTurn);
+			return Turns * PerTurn;
+		};
+		TSet<FPersonHandle> Hosts, Victims;
+		for (const FXWCommand& C : Actions)
+		{
+			if (C.Verb != ECommandVerb::Sacrifice || Hosts.Contains(C.Actor) || Victims.Contains(C.Target)) { continue; }
+			const FXWCommand* Blood = nullptr;
+			TArray<const FXWCommand*> Prayers;
+			for (const FXWCommand& D : Actions)
+			{
+				if (D.Verb != ECommandVerb::Sacrifice || D.Actor != C.Actor || D.Target != C.Target) { continue; }
+				const FRitualDef* Def = XWRituals::Find(D.Id);
+				if (!Def) { continue; }
+				if (Def->Reward == ERitualReward::Prayer) { Prayers.Add(&D); }
+				else if (!Blood) { Blood = &D; }
+			}
+			const FXWCommand* Pick = nullptr;
+			FString Why;
+			if (Prayers.Num() > 0)
+			{
+				const float Cost = Total(*Prayers[0]);
+				if (Budget >= Cost * Times || (!Blood && Budget >= Cost))
+				{
+					const bool bUneasy = XWSerenity::ComputeCitySerenity(Prayers[0]->TargetCity, World).GetSurplus() < 0.0f;
+					const int32 Want = (int32)(bUneasy ? EPrayerKind::Serenity : EPrayerKind::Yield);
+					for (const FXWCommand* Pr : Prayers) { if (Pr->Slot == Want) { Pick = Pr; } }
+					Why = FString::Printf(TEXT("国库神性 %.0f 够祈愿全程 %.0f，%s"), Budget, Cost, bUneasy ? TEXT("那座城安宁度不够，求安宁") : TEXT("求产出"));
+				}
+			}
+			if (!Pick && Blood && Budget >= Total(*Blood))
+			{
+				Pick = Blood;
+				Why = FString::Printf(TEXT("国库神性 %.0f 够血饲全程 %.0f，献了能回国库"), Budget, Total(*Blood));
+			}
+			if (!Pick) { continue; }
+			Budget -= Total(*Pick);
+			Hosts.Add(Pick->Actor);
+			Victims.Add(Pick->Target);
+			Order(Out, *Pick, Why);
+		}
 	}
 
 	/** 研究：每棵空着的树挑分最高的节点。分 = 解锁物分之和 ÷ 实际花费（同分花费低的先，再按候选顺序） */
@@ -551,6 +611,7 @@ namespace
 			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
 			Add(TEXT("保持方针"), [](FKingTreeContext&) {}, TEXT("规则兜底不定方针，什么都不做（g5d：方针只由大模型定）"));
 			Add(TEXT("保持政令"), [](FKingTreeContext&) {}, TEXT("规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）"));
+			Add(TEXT("献祭"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）"));
 		}
 	};
 	FKingLeaves GKingLeaves;
@@ -787,6 +848,7 @@ namespace
 			Add(TEXT("动荡下令"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("信仰动荡时杀光 / 迁徙（c3）"));
 			Add(TEXT("开商路"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("开商路（c3、H-159）"));
 			Add(TEXT("打造"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("打造装备（e4）"));
+			Add(TEXT("献祭"), [](FGovernorTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.City.Civilization, X.Out); }, TEXT("献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）"));
 			Add(TEXT("城出手"), [](FGovernorTreeContext& X)
 			{
 				if (const FXWCommand* Shot = PickCityAttack(X.World, X.Obs)) { Order(X.Out, *Shot, TEXT("射程内有敌人，城出手")); }
@@ -2608,7 +2670,10 @@ namespace
 		});
 		if (!bAny) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		auto FindExecute = [](const FPersonObservation& O) { return O.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen; }); };
+		auto FindExecute = [&World, P](const FPersonObservation& O)   // 本国正在献祭的祭品不处决（D-2c）
+		{
+			return O.Actions.FindByPredicate([&World, P](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !XWRituals::IsVictimOfCiv(World, C.Target, P->Civilization); });
+		};
 		if (const FXWCommand* Exec = FindExecute(Obs))
 		{
 			FXWCommand C = *Exec;
@@ -2617,7 +2682,7 @@ namespace
 		}
 		for (const FObservedPerson& O : Obs.People)
 		{
-			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1) { continue; }
+			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1 || XWRituals::IsVictimOfCiv(World, O.Handle, P->Civilization)) { continue; }
 			const FXWCommand* Step = Obs.Actions.FindByPredicate([&O](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == O.Tile; });
 			if (!Step) { continue; }
 			FXWCommand M = *Step;
@@ -3779,6 +3844,7 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
+			if (XWRituals::IsHost(World, H)) { continue; }   // 正在主持献祭的人不动（D-2c）
 			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家
 			{
 				if (World.PersonJobs.Contains(H))

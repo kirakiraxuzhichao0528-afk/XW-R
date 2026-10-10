@@ -146,8 +146,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility || Verb == ECommandVerb::Sacrifice) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -188,6 +188,13 @@ namespace
 	{
 		const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
 		if (!Issuer) { return Fail(TEXT("NoIssuer"), TEXT("下令的人不在了")); }
+		if (C.Verb == ECommandVerb::Sacrifice)   // 献祭（D-2c）：Actor = 主持者；归他出发城在城里的城主，城主空缺、出城或没有本国出发城时归王
+		{
+			if (!World.GetEntities().FindPerson(ActorOf(C))) { return Fail(TEXT("NoActor"), TEXT("没有这个主持者")); }
+			const FPersonHandle Orderer = XWRituals::GetOrderer(World, ActorOf(C));
+			if (Orderer.IsSet() && Orderer == C.Issuer) { return Ok(); }
+			return Fail(TEXT("NotYours"), TEXT("献祭归主持者出发的那座城在城里的城主定；城主空缺、出城或没有本国的出发城时归王"));
+		}
 		switch (GetCommandVerbRole(C.Verb))
 		{
 		case ECommandRole::Person:
@@ -1114,6 +1121,10 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.PersonJobs.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
 			}
 			if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
+		}
+		if (Command.Verb == ECommandVerb::Sacrifice)   // 献祭：主持者原来的「前往」作废（D-2c）
+		{
+			if (FPerson* Host = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer)) { Host->MoveGoal = INDEX_NONE; }
 		}
 		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }

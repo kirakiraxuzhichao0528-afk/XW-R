@@ -9,6 +9,8 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
+#include "World/Diplomacy.h"
+#include "World/Governor.h"
 #include "World/Commands.h"
 #include "World/Experience.h"
 #include "World/Monsters.h"
@@ -204,6 +206,97 @@ float GetVictimDivinity(const FXWWorld& World, FPersonHandle Handle)
 bool IsVictim(const FXWWorld& World, FPersonHandle Person)
 {
 	return World.Rituals.ContainsByPredicate([Person](const FRitualRun& R) { return R.Victim == Person; });
+}
+
+bool IsVictimOfCiv(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
+{
+	return World.Rituals.ContainsByPredicate([Person, Civ](const FRitualRun& R) { return R.Victim == Person && R.Civ == Civ; });
+}
+
+bool IsHost(const FXWWorld& World, FPersonHandle Person)
+{
+	return World.Rituals.ContainsByPredicate([Person](const FRitualRun& R) { return R.Host == Person; });
+}
+
+FCityHandle GetDeciderCity(const FXWWorld& World, FPersonHandle Host)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Host);
+	if (!P || !P->Civilization.IsSet()) { return FCityHandle(); }
+	const FCity* City = World.GetCities().Find(P->FromCity);
+	return City && City->Civilization == P->Civilization ? P->FromCity : FCityHandle();
+}
+
+FPersonHandle GetOrderer(const FXWWorld& World, FPersonHandle Host)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Host);
+	if (!P || !P->Civilization.IsSet()) { return FPersonHandle(); }
+	const FCityHandle City = GetDeciderCity(World, Host);
+	if (City.IsSet() && XWGovernor::IsGovernorPresent(City, World)) { return World.GetCities().Find(City)->Governor; }
+	const FPersonHandle King = XWDiplomacy::GetKing(World, P->Civilization);
+	return World.GetEntities().FindPerson(King) ? King : FPersonHandle();
+}
+
+bool EstimateCost(const FXWWorld& World, FPersonHandle Victim, FName RitualId, int32& OutTurns, float& OutPerTurn)
+{
+	const FRitualDef* Def = Find(RitualId);
+	if (!Def) { return false; }
+	const float D = GetVictimDivinity(World, Victim);
+	OutTurns = TurnsFor(World, D);
+	OutPerTurn = PerTurnFor(World, *Def, D);
+	return true;
+}
+
+void GatherCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FCityHandle Decider, FPersonHandle Issuer, TArray<FXWCommand>& Out)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ || !Issuer.IsSet()) { return; }
+	TArray<const FRitualDef*> Open;
+	for (const FRitualDef& D : GetAll()) { if (Civ->Progress.HasResearched(D.Unlock)) { Open.Add(&D); } }
+	if (Open.Num() == 0) { return; }
+	TArray<FCityHandle> OwnCities;
+	World.GetCities().GetCitiesOf(CivHandle, OwnCities);
+	World.GetEntities().ForEachPerson([&](FPersonHandle VictimHandle, const FPerson& V)
+	{
+		if (!V.IsOnMap() || !V.IsIncapacitated() || IsVictim(World, VictimHandle)) { return; }
+		const ERitualVictim Kind = ClassifyVictim(World, CivHandle, VictimHandle);
+		if (Kind == ERitualVictim::Num || Kind == ERitualVictim::OwnPerson) { return; }   // AI 不献本国的人（D-2c，用户定）
+		TArray<int32> Tiles;
+		World.GetGrid().GetNeighbors(V.TileIndex, Tiles);
+		Tiles.Insert(V.TileIndex, 0);
+		for (int32 T : Tiles)
+		{
+			for (FPersonHandle HostHandle : World.GetOccupancy().GetPeopleAt(T))
+			{
+				const FPerson* H = World.GetEntities().FindPerson(HostHandle);
+				if (HostHandle == VictimHandle || !H || H->Civilization != CivHandle || !H->IsStanding() || H->bRogue || H->IsMonster()) { continue; }
+				if (GetDeciderCity(World, HostHandle) != Decider || IsHost(World, HostHandle)) { continue; }
+				for (const FRitualDef* D : Open)
+				{
+					if (!D->Victims.Contains(Kind)) { continue; }
+					FXWCommand C;
+					C.Verb = ECommandVerb::Sacrifice;
+					C.Issuer = Issuer;
+					C.Actor = HostHandle;
+					C.Source = ECommandSource::Rule;
+					C.Target = VictimHandle;
+					C.Id = D->Id;
+					C.City = Decider;
+					if (D->Reward != ERitualReward::Prayer) { Out.Add(C); continue; }
+					FCityHandle Near;
+					int32 Best = MAX_int32;
+					for (FCityHandle CH : OwnCities)
+					{
+						const FCity* City = World.GetCities().Find(CH);
+						const int32 Dist = City ? World.GetGrid().GetDistance(City->CenterTile, H->TileIndex) : MAX_int32;
+						if (Dist < Best) { Best = Dist; Near = CH; }
+					}
+					if (!Near.IsSet()) { continue; }
+					C.TargetCity = Near;
+					for (int32 K = 0; K < (int32)EPrayerKind::Num; ++K) { C.Slot = K; Out.Add(C); }
+				}
+			}
+		}
+	});
 }
 
 EPrayerKind GetPrayer(const FXWWorld& World, FCityHandle CityHandle)

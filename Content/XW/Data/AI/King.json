@@ -39,6 +39,13 @@
     "Children": [
      {"Type": "动作", "Leaf": "保持政令"}
     ]
+   },
+   {
+    "Type": "决策",
+    "Decision": "献祭",
+    "Children": [
+     {"Type": "动作", "Leaf": "献祭"}
+    ]
    }
   ]
  }

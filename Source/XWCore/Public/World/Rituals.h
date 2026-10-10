@@ -7,6 +7,7 @@
 
 class FXWWorld;
 struct FCommandResult;
+struct FXWCommand;
 
 /**
  * 献祭仪式（玩家介入 D-2，2026-10-10 用户定，设计见 `docs/基地/3-计划/玩法流程.md` 第 14 章「献祭」）。
@@ -124,6 +125,22 @@ namespace XWRituals
 
 	/** 这个人正被献祭（倒下满回合不死） */
 	XWCORE_API bool IsVictim(const FXWWorld& World, FPersonHandle Person);
+	/** 正被这个文明献祭（规则不去处决自己人的祭品，D-2c） */
+	XWCORE_API bool IsVictimOfCiv(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ);
+	/** 正在主持一场仪式（规则不动他，D-2c） */
+	XWCORE_API bool IsHost(const FXWWorld& World, FPersonHandle Person);
+
+	/** 主持者的出发城还是本国的城就是它，否则空（D-2c） */
+	XWCORE_API FCityHandle GetDeciderCity(const FXWWorld& World, FPersonHandle Host);
+	/** 献祭由谁下令（D-2c）：出发城在城里的城主；城主空缺、出城或没有本国出发城时是王 */
+	XWCORE_API FPersonHandle GetOrderer(const FXWWorld& World, FPersonHandle Host);
+	/** 献这个祭品要几回合、每回合多少国库神性 */
+	XWCORE_API bool EstimateCost(const FXWWorld& World, FPersonHandle Victim, FName Ritual, int32& OutTurns, float& OutPerTurn);
+	/**
+	 * 一个下令范围里的献祭候选（未检查，D-2c）：本文明站在地图上、出发城 = Decider（空 = 王管的那些人）的人，
+	 * 同一格或挨着倒下的人或怪物（不含本国的人：AI 不献自己人），每种已解锁的仪式一条；祈愿给离主持者最近的本国城，三种加成各一条
+	 */
+	XWCORE_API void GatherCandidates(const FXWWorld& World, FCivilizationHandle Civ, FCityHandle Decider, FPersonHandle Issuer, TArray<FXWCommand>& Out);
 
 	/** 回合结算：每场仪式查作废、扣国库、满回合完成 */
 	XWCORE_API void Tick(FXWWorld& World);

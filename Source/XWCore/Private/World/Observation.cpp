@@ -204,6 +204,17 @@ namespace
 		}
 
 		int32 Distance(int32 A, int32 B) const { return World.GetGrid().GetDistance(A, B); }
+
+		/** 献祭（玩家介入 D-2c）：这个下令范围里的候选（Decider = 出发城；空 = 王管的人） */
+		void ListSacrifice(FCivilizationHandle Civ, FCityHandle Decider)
+		{
+			TArray<FXWCommand> Candidates;
+			XWRituals::GatherCandidates(World, Civ, Decider, Issuer, Candidates);
+			if (Candidates.Num() == 0) { return; }
+			FTry T;
+			for (const FXWCommand& C : Candidates) { Try(C, T); }
+			CloseMostCommon(ECommandVerb::Sacrifice, T, TEXT(""), TEXT(""));
+		}
 	};
 
 	/**
@@ -634,6 +645,7 @@ namespace
 			ListRaze();
 			ListUnrest();
 			ListTradeRoutes();
+			ListSacrifice(City.Civilization, Out.City);
 		}
 
 	private:
@@ -1119,6 +1131,7 @@ namespace
 			ListDealAnswers();
 			ListDealParts();
 			ListDirections();
+			ListSacrifice(Out.Civ, FCityHandle());
 		}
 
 	private:
@@ -1666,8 +1679,31 @@ namespace
 		return Name.IsEmpty() ? Id.ToString() : FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString());
 	}
 
+	/** 献祭（D-2c）：谁主持、献谁、哪种仪式、花多少、得什么 */
+	FString DescribeSacrifice(const FXWWorld& World, const FXWCommand& C)
+	{
+		const FRitualDef* Def = XWRituals::Find(C.Id);
+		FString S = FString::Printf(TEXT("献祭 由 %s 主持，献 %s，%s"), *PersonName(World, C.Actor.IsSet() ? C.Actor : C.Issuer), *PersonName(World, C.Target), Def ? *Def->Name : *C.Id.ToString());
+		int32 Turns = 0;
+		float PerTurn = 0.0f;
+		if (XWRituals::EstimateCost(World, C.Target, C.Id, Turns, PerTurn))
+		{
+			S += FString::Printf(TEXT("（%d 回合，国库神性共 %.0f）"), Turns, Turns * PerTurn);
+		}
+		if (Def && Def->Reward == ERitualReward::Prayer)
+		{
+			S += FString::Printf(TEXT(" → %s 加成「%s」"), *CityName(World, C.TargetCity), GetPrayerKindName((EPrayerKind)FMath::Clamp(C.Slot, 0, (int32)EPrayerKind::Num - 1)));
+		}
+		else if (Def)
+		{
+			S += FString::Printf(TEXT(" → 国库神性回 %.0f"), XWRituals::GetVictimDivinity(World, C.Target) * (1.0f - Def->GodDivinityShare));
+		}
+		return S;
+	}
+
 	FString Describe(const FXWWorld& World, const FXWCommand& C)
 	{
+		if (C.Verb == ECommandVerb::Sacrifice) { return DescribeSacrifice(World, C); }
 		FString S = GetCommandVerbName(C.Verb);
 		if (World.GetGrid().IsValidIndex(C.Tile))
 		{

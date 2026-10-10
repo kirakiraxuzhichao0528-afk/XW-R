@@ -327,6 +327,9 @@ struct FPerson
 	/** 出过城（「第一次出城」剧情触发点用，玩家介入 A-3f1）。开局直接站在地图上的人不算出过 */
 	bool bEverLeftCity = false;
 
+	/** 出发城：最后一次出的那座城（`FXWWorld::LeaveCity` 记，玩家介入 D-2c）。献祭归这座城的城主定（不是本国的城了就归王） */
+	FCityHandle FromCity;
+
 	/** 跨回合目的地（「前往」令，玩家介入 A-6a）：每回合开头接着走，到了 / 走不了 / 看见敌人 / 进了交战就清掉；INDEX_NONE = 没有 */
 	int32 MoveGoal = INDEX_NONE;
 
@@ -804,6 +807,7 @@ struct FPerson
 		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
 		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
 		Ar << Person.bProtagonist;       // 主角 · 门之钥（C-1a）—— 84 → 85
+		Ar << Person.FromCity;           // 出发城（D-2c）—— 92 → 93
 		return Ar;
 	}
 };

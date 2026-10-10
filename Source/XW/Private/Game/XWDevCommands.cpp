@@ -2210,7 +2210,9 @@ namespace
 			});
 			FXWCommand C;
 			C.Verb = ECommandVerb::Sacrifice;
-			C.Issuer = Host;
+			C.Issuer = XWRituals::GetOrderer(World, Host);   // 献祭归出发城的城主或王下（D-2c）
+			C.Actor = Host;
+			C.City = XWRituals::GetDeciderCity(World, Host);
 			C.Target = Victim;
 			C.Id = FName(*Args[2]);
 			C.Source = ECommandSource::Dev;
