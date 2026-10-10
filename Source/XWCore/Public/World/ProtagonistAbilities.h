@@ -59,4 +59,15 @@ namespace XWProtagonist
 
 	/** 用了一次：按表里的冷却记下哪一回合能再用（各能力接上时调用） */
 	XWCORE_API void StartCooldown(FXWWorld& World, FName AbilityId);
+
+	/**
+	 * 门·门后归来·不灭之钥（C-1c）：主角要死的那一刻（`FXWWorld::KillPerson` 开头）拦下，送回首都城里：
+	 * 从地图、交战撤下，清掉倒下 / 前往 / 待命 / 托管 / 传教 / 身上的术式状态，神性回满、伤兵清零，装备、术式、序列、理性都不动，不换王。
+	 * 第 n 次加「门后归来」那一行的响动 × n（响动来源「主角」），记编年史「门后归来」。
+	 * 不是主角、犹格文明没有首都（开局建城失败、文明已覆灭）时返回 false，照常死
+	 */
+	XWCORE_API bool TryReturn(FXWWorld& World, FPersonHandle Person);
+
+	/** 下一次归来要加多少响动 */
+	XWCORE_API float GetNextReturnClamor(const FXWWorld& World);
 }

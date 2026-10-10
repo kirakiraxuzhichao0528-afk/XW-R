@@ -2170,6 +2170,26 @@ void AXWDemoPlayerController::TickResearchNotices()
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(*World);
 	for (const FWorldEvent& E : World->RecentEvents)
 	{
+		if (E.Kind == EWorldEventKind::Chronicle && E.ChronicleKind == (uint8)EChronicleKind::ProtagonistReturned && Civ.IsSet() && E.Civ == Civ)   // 门后归来（C-1c）
+		{
+			const FString ReturnKey = FString::Printf(TEXT("PR|%d|%d"), E.Turn, E.Count);
+			if (SeenResearchDone.Contains(ReturnKey)) { continue; }
+			SeenResearchDone.Add(ReturnKey);
+			if (bNewWorld) { continue; }
+			FXWNoticeArgs Args;
+			Args.Subject = E.SubjectName;
+			Args.Count = E.Count;
+			Args.Amount = E.Amount;
+			ShowNotice(TEXT("Notice.ProtagonistReturn"), Args);
+			FXWHappening H;
+			H.Key = ReturnKey;
+			H.Text = FString::Printf(TEXT("「%s」从门后归来（第 %d 次）"), *E.SubjectName, E.Count);
+			H.Turn = E.Turn;
+			H.Person = E.Person;
+			H.City = E.City;
+			AddHappening(MoveTemp(H));
+			continue;
+		}
 		if (E.Kind != EWorldEventKind::ResearchDone || !Civ.IsSet() || E.Civ != Civ) { continue; }
 		const FString Key = FString::Printf(TEXT("%d|%s"), E.Turn, *E.Id.ToString());
 		if (SeenResearchDone.Contains(Key)) { continue; }

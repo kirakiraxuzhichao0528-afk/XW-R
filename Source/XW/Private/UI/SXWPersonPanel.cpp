@@ -68,6 +68,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			if (A.Clamor > 0.0f) { Cost.Add(FString::Printf(TEXT("响动 %.0f"), A.Clamor)); }
 			FString State;
 			if (!A.Step.IsEmpty()) { State = FString::Printf(TEXT("在 %s 做"), *A.Step); }
+			else if (A.Kind == EAbilityKind::OnDeath) { State = FString::Printf(TEXT("已归来 %d 次，下次响动 +%.0f"), World.ProtagonistReturns, XWProtagonist::GetNextReturnClamor(World)); }
 			else if (A.Kind != EAbilityKind::Active) { State = TEXT("常驻"); }
 			else if (const int32 Left = XWProtagonist::GetCooldownLeft(World, A.Id)) { State = FString::Printf(TEXT("还要冷却 %d 回合"), Left); }
 			else { State = TEXT("能用"); }

@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/ProtagonistAbilities.h"
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
 #include "World/Creeds.h"
@@ -2069,6 +2070,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 	{
 		return false;
 	}
+	if (Person->bProtagonist && XWProtagonist::TryReturn(*this, PersonHandle)) { return false; }   // 门·门后归来·不灭之钥（C-1c）：没死，回到首都
 
 	XWChronicle::NotePersonDied(*this, PersonHandle, Slayer);   // 编年史：王、城主、初阶及以上（C1），要在移除之前记
 

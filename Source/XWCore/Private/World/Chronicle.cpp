@@ -33,6 +33,7 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::LandmarkCleared:  return TEXT("神迹通关");
 	case EChronicleKind::WonderBuilt:      return TEXT("构筑神迹建成");
 	case EChronicleKind::BarrierLifted:    return TEXT("屏障撤去");
+	case EChronicleKind::ProtagonistReturned: return TEXT("门后归来");
 	default:                               return TEXT("?");
 	}
 }

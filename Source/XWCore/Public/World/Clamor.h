@@ -83,6 +83,9 @@ enum class EClamorSource : uint8
 	/** 剧情的后果「加响动」（玩家介入 A-3g）：流量，同打架那份，攒在 `PendingStoryClamor` 上、结算时取走 */
 	Story,
 
+	/** 主角（门之钥）动用能力、从门后归来（玩家介入 C-1c）：流量，攒在 `PendingProtagonistClamor` 上 */
+	Protagonist,
+
 	Num
 };
 

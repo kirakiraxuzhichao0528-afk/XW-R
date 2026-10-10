@@ -64,6 +64,7 @@ enum class EChronicleKind : uint8
 	LandmarkCleared,   // 神迹通关：Civ、Id = 神迹、Tile、对方名 = 神迹名
 	WonderBuilt,       // 构筑神迹建成：Civ、City、Id = 神迹、Tile、对方名 = 神迹名
 	BarrierLifted,     // 犹格撤去屏障：全世界
+	ProtagonistReturned, // 主角从门后归来（玩家介入 C-1c）：Person、Civ、City = 首都、Count = 第几次、Amount = 加的响动
 
 	Num
 };

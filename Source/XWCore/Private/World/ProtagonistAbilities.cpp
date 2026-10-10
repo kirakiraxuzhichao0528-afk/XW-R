@@ -3,7 +3,10 @@
 #include "World/ProtagonistAbilities.h"
 
 #include "Core/XWData.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "World/BattleZones.h"
+#include "World/Chronicle.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetAbilityDomainName(EAbilityDomain Domain)
@@ -112,6 +115,64 @@ void StartCooldown(FXWWorld& World, FName AbilityId)
 	const FProtagonistAbilityDef* Def = FindAbility(AbilityId);
 	if (!Def || Def->Cooldown <= 0) { World.ProtagonistCooldowns.Remove(AbilityId); return; }
 	World.ProtagonistCooldowns.Add(AbilityId, World.GetCurrentTurn() + Def->Cooldown);
+}
+
+float GetNextReturnClamor(const FXWWorld& World)
+{
+	const FProtagonistAbilityDef* Def = FindAbility(TEXT("Ability.Return"));
+	return (Def ? Def->Clamor : 0.0f) * (float)(World.ProtagonistReturns + 1);
+}
+
+bool TryReturn(FXWWorld& World, FPersonHandle Handle)
+{
+	FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || !P->bProtagonist || !P->Civilization.IsSet()) { return false; }
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
+	const FCity* CapitalCity = World.GetCities().Find(Capital);
+	if (!CapitalCity || CapitalCity->Civilization != P->Civilization) { return false; }
+
+	const float Clamor = GetNextReturnClamor(World);
+	World.Effects.RemoveAllOn(Handle);
+	if (P->IsOnMap()) { World.TakePersonOffMap(Handle); }
+	const FCityHandle Now = World.GetCities().GetCityOf(Handle);
+	if (Now != Capital)
+	{
+		if (Now.IsSet()) { World.GetCities().RemoveCitizen(Now, Handle); }
+		World.GetCities().AddCitizen(Capital, Handle, World.GetEntities());
+	}
+	World.PersonJobs.Remove(Handle);
+
+	P = World.GetEntities().FindPerson(Handle);
+	P->bIncapacitated = false;
+	P->DownedTurn = INDEX_NONE;
+	P->LastEngagedTurn = INDEX_NONE;
+	P->MoveGoal = INDEX_NONE;
+	P->bStandby = false;
+	P->PreachCity = FCityHandle();
+	P->PreachTurns = 0;
+	P->bPreachPaused = false;
+	P->WoundedTroops = 0.0f;
+	P->BoundReason = P->GetDivinityCeiling();   // 神性回满（用户 10-10 定乙）
+
+	++World.ProtagonistReturns;
+	World.PendingProtagonistClamor += Clamor;
+	World.RefreshKnowledge(P->Civilization);
+
+	const FCity* Home = World.GetCities().Find(Capital);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 门之钥「%s」从门后归来，回到「%s」（第 %d 次，响动 +%.0f）"), *P->Name, Home ? *Home->Name : TEXT("?"), World.ProtagonistReturns, Clamor);
+	{
+		FChronicleEntry Entry;   // 编年史：门后归来
+		Entry.Kind = EChronicleKind::ProtagonistReturned;
+		Entry.Person = Handle;
+		Entry.Civ = P->Civilization;
+		Entry.City = Capital;
+		Entry.SubjectName = P->Name;
+		Entry.Count = World.ProtagonistReturns;
+		Entry.Amount = Clamor;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+	XWBattle::AdvanceAll(World);
+	return true;
 }
 
 } // namespace XWProtagonist
