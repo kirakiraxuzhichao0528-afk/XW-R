@@ -4021,6 +4021,17 @@ void ListEliteOptions(const FXWWorld& World, FPersonHandle Elite, TArray<FEliteO
 	ListEliteOptionsImpl(World, Elite, Out);
 }
 
+FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Attacker);
+	if (!P || !P->IsOnMap() || !P->IsStanding()) { return FPersonHandle(); }
+	const FPersonObservation Obs = XWObserve::ObservePerson(World, Attacker);
+	const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World);   // 和出手时挑目标同一套规矩（不带战术意图）
+	if (!Attack) { return FPersonHandle(); }
+	const FObservedPerson* Target = Obs.People.FindByPredicate([Attack](const FObservedPerson& O) { return O.Tile == Attack->Tile && O.bHostile && !O.bDowned; });
+	return Target ? Target->Handle : FPersonHandle();
+}
+
 } // namespace XWRules
 
 const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)

@@ -200,6 +200,9 @@ struct FRuleSkip
 
 namespace XWRules
 {
+	/** 这个人现在出手会打谁（只读预测，和规则兜底出手时挑目标同一套：够得着的、神性最低的、再比远近；不带战术意图）。打不着返回空（时·时隙低语·未来之影，C-1f） */
+	XWCORE_API FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker);
+
 	/** 决策点答案的键：树种类 + 身份（王 = 文明、城主 = 城、人 = 人）+ 决策点名，例如「王#2.1/研究」 */
 	template <typename THandle>
 	FString ModelAnswerKey(EAITreeKind Kind, THandle Who, const FString& Decision)

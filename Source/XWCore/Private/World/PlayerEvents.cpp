@@ -12,6 +12,11 @@
 #include "World/Creeds.h"
 #include "World/Observation.h"
 #include "World/Rules.h"
+#include "World/Diplomacy.h"
+#include "World/Monsters.h"
+#include "World/OuterGods.h"
+#include "World/ProtagonistAbilities.h"
+#include "Entity/GodTypes.h"
 #include "World/XWWorld.h"
 
 namespace XWPlayerEvents
@@ -244,6 +249,76 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		if (XWCreeds::CanChoose(World, Civ, Def.Id) == ECreedResult::Ok) { Out.Add(Make(TEXT("Creed"), FString())); break; }
 	}
 	if (CivData->Policies.bFreeSwapWindow && CivData->Policies.Slots.Num() > 0) { Out.Add(Make(TEXT("PolicySwap"), FString())); }   // 免费换卡窗口（B-e）
+
+	// 预兆（时·时隙低语·未来之影，C-1f）：有主角就一直有，只提醒
+	if (XWProtagonist::FindProtagonist(World).IsSet())
+	{
+		auto Omen = [&Out](const FString& Text, int32 Tile)
+		{
+			FPlayerEvent E = Make(TEXT("Omen"), Text);
+			E.Tile = Tile;
+			Out.Add(MoveTemp(E));
+		};
+		auto At = [&World](int32 Tile)
+		{
+			const FHexOffset O = World.GetGrid().ToOffset(Tile);
+			return FString::Printf(TEXT("[%d, %d]"), O.Col, O.Row);
+		};
+
+		// ① 巢穴：转入袭击、2 回合内要放怪、离犹格的城或人 10 格以内
+		TArray<int32> Mine;
+		for (FCityHandle H : Cities) { if (const FCity* C = World.GetCities().Find(H)) { Mine.Add(C->CenterTile); } }
+		for (FPersonHandle H : CivData->People) { if (const FPerson* P = World.GetEntities().FindPerson(H); P && P->IsOnMap()) { Mine.Add(P->TileIndex); } }
+		for (const FMonsterNest& Nest : World.MonsterNests)
+		{
+			if (!Nest.bRaiding || Nest.LastSpawnTurn == INDEX_NONE) { continue; }
+			const int32 Left = FMath::Max(1, World.MonsterParams.RaidSpawnInterval) - (Turn - Nest.LastSpawnTurn);
+			if (Left > 2) { continue; }
+			if (!Mine.ContainsByPredicate([&World, &Nest](int32 T) { return World.GetGrid().GetDistance(T, Nest.Tile) <= 10; })) { continue; }
+			Omen(FString::Printf(TEXT("%s 的巢穴 %d 回合内放怪"), *At(Nest.Tile), FMath::Max(1, Left)), Nest.Tile);
+		}
+
+		// ② 交战：有犹格的人在的区域，每个敌人下一手多半打谁
+		for (const FBattleZone& Zone : World.BattleZones)
+		{
+			if (!Zone.Order.ContainsByPredicate([&World, Civ](FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P && P->Civilization == Civ; })) { continue; }
+			for (FPersonHandle Enemy : Zone.Order)
+			{
+				const FPerson* E = World.GetEntities().FindPerson(Enemy);
+				if (!E || E->Civilization == Civ) { continue; }
+				const FPersonHandle Target = XWRules::PredictAttackTarget(World, Enemy);
+				const FPerson* T = World.GetEntities().FindPerson(Target);
+				if (!T || T->Civilization != Civ) { continue; }
+				Omen(FString::Printf(TEXT("「%s」下一手多半打「%s」"), *E->Name, *T->Name), T->TileIndex);
+			}
+		}
+
+		// ③ 外神：2 回合内降临
+		{
+			const float Threshold = FMath::Max(World.ClamorParams.Threshold, KINDA_SMALL_NUMBER);
+			const float Speed = World.OuterGodParams.BaseApproachPerTurn * (1.0f + World.OuterGodParams.ClamorApproachScale * FMath::Max(0.0f, World.Clamor.GetLevel() / Threshold));
+			TArray<FGodHandle> Gods;
+			World.GetGods().GetAllGods(Gods);
+			for (FGodHandle G : Gods)
+			{
+				const FGod* God = World.GetGods().Find(G);
+				if (!God || God->Presence != EGodPresence::Beyond || !God->IsAlive() || Speed <= 0.0f) { continue; }
+				const int32 Left = FMath::Max(1, FMath::CeilToInt((God->GetPantheonDistance() - World.OuterGodParams.ArrivalDistance) / Speed));
+				if (Left <= 2) { Omen(FString::Printf(TEXT("外神「%s」约 %d 回合后降临"), *God->Name, Left), INDEX_NONE); }
+			}
+		}
+
+		// ④ 谁在打我们的主意：交战、戒备，或关系值 ≤ −30
+		for (FCivilizationHandle Other : Civs)
+		{
+			if (Other == Civ || !World.GetEntities().FindCivilization(Other)) { continue; }
+			const EDiplomaticState State = XWDiplomacy::GetState(World, Other, Civ);
+			const float Opinion = XWDiplomacy::GetOpinion(World, Other, Civ);
+			if (State == EDiplomaticState::Peace && Opinion > -30.0f) { continue; }
+			Omen(FString::Printf(TEXT("「%s」对我们%s（关系值 %+.0f）"), *World.GetEntities().FindCivilization(Other)->Name,
+				State == EDiplomaticState::Peace ? TEXT("敌视") : GetDiplomaticStateName(State), Opinion), INDEX_NONE);
+		}
+	}
 
 	// 先不管的、已派人去救的：降成提醒（B-d）
 	for (FPlayerEvent& E : Out)
