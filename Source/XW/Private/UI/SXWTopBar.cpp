@@ -4,6 +4,7 @@
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "UI/SXWOraclePanel.h"
 
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -78,6 +79,7 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		else if (Def->Class == EResourceClass::Strategic) { Strategic += FString::Printf(TEXT(" · %s %.0f"), *Def->DisplayName, Amount); }
 	}
 	Out.Resources = FString::Printf(TEXT("奇珍 %d 种%s"), Luxuries, *Strategic);
+	Out.Oracle = XWOraclePanel::TopBarText(World, CivHandle);   // 玩家介入 D-6b
 }
 
 // ---------------------------------------------------------------------------
@@ -86,6 +88,7 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 {
 	DataGetter = InArgs._DataGetter;
 	OnOpenStarChart = InArgs._OnOpenStarChart;
+	OnOpenOracle = InArgs._OnOpenOracle;
 	TFunction<const FXWTopBarData*()> Get = DataGetter;
 	auto Text = [Get](TFunction<FString(const FXWTopBarData&)> F)
 	{
@@ -122,6 +125,14 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 14.0f, 0.0f)
 			[
 				SNew(STextBlock).Text(Text([](const FXWTopBarData& D) { return D.Resources; })).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 8.0f, 0.0f)
+			[
+				SNew(SXWButton)
+				.Kind(EXWButtonKind::Secondary)
+				.FontSize(EXWFontSize::Caption)
+				.Text(Text([](const FXWTopBarData& D) { return D.Oracle; }))
+				.OnClicked_Lambda([this]() { OnOpenOracle.ExecuteIfBound(); })
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[

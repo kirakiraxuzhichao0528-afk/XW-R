@@ -15,6 +15,7 @@
 #include "UI/SXWCityPanel.h"
 #include "UI/SXWTopBar.h"
 #include "UI/SXWStarChart.h"
+#include "UI/SXWOraclePanel.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
 
@@ -179,6 +180,8 @@ public:
 	FString DescribeCityPanel();
 	/** 星位图：打开 / 当作点了某个节点 / 打出内容（开发命令 `XW.Star.*`，A-9b） */
 	void OpenStarChartForDev() { OpenStarChart(3); }
+	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
+	void OpenOraclePanel();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
 	FString DescribeStarChart();
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
@@ -388,6 +391,14 @@ private:
 	double StarChartAt = -1.0;
 	void RefreshStarChart(bool bForce);
 	void CloseStarChart();
+
+	// 献祭与神谕面板（玩家介入 D-6b）
+	TSharedPtr<SWidget> OracleRoot;
+	FXWOraclePanelData OracleData;
+	bool bOracleOpen = false;
+	double OracleAt = -1.0;
+	void RefreshOraclePanel(bool bForce);
+	void CloseOraclePanel();
 	void OnStarPick(FName NodeId);
 	/** 研究完成弹布告（犹格文明的「研究完成」事件，看过的不再弹） */
 	TSet<FString> SeenResearchDone;

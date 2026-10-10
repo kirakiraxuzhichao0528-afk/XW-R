@@ -652,6 +652,43 @@ FString DescribeRequirement(const FOracleDef& Def, int32 Progress)
 	return Def.Count > 1 || Progress > 0 ? FString::Printf(TEXT("%s（%d / %d）"), *What, Progress, Def.Count) : What;
 }
 
+FString DescribeRewards(const FOracleDef& Def, bool bPlayer)
+{
+	TArray<FString> Parts;
+	for (const FOracleRewardLine& R : Def.Rewards)
+	{
+		switch (R.Kind)
+		{
+		case EOracleReward::TreasuryDivinity:     Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount)); break;
+		case EOracleReward::ResearchPush:         Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * 100.0f)); break;
+		case EOracleReward::AdamChild:            if (bPlayer) { Parts.Add(FString::Printf(TEXT("亚当多孕育 %d 次"), FMath::RoundToInt(R.Amount))); } break;
+		case EOracleReward::ProtagonistCooldowns: if (bPlayer) { Parts.Add(TEXT("主角能力冷却清零")); } break;
+		default: break;
+		}
+	}
+	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("、")) : FString(TEXT("没有奖励"));
+}
+
+FString DescribeBacklash(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FOracleHand* Hand = World.OracleHands.Find(Civ);
+	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
+	if (!Def) { return FString(); }
+	if (Def->Theme == EOracleTheme::Tutorial) { return TEXT("引导牌到期不反噬"); }
+	const FOracleParams& P = World.OracleParams;
+	const int32 Level = FMath::Min(P.MaxLevel, Hand->Defiance);   // 到期后背离 +1，等级 = 背离 − 1
+	if (Level <= 0) { return TEXT("到期只是警告（背离次数 +1）"); }
+	FString What;
+	switch (Def->Theme)
+	{
+	case EOracleTheme::Restraint: What = FString::Printf(TEXT("人口最超的城随机死 %d 人"), P.RestraintDeathsPerLevel * Level); break;
+	case EOracleTheme::Crusade:   What = FString::Printf(TEXT("附近的巢穴各多刷 %d 只怪来袭城"), P.CrusadeRaidersPerLevel * Level); break;
+	case EOracleTheme::Purge:     What = FString::Printf(TEXT("异教徒最多的城有 %d 人改信异神"), P.PurgeConvertsPerLevel * Level); break;
+	default:                      What = TEXT("反噬"); break;
+	}
+	return FString::Printf(TEXT("到期会受第 %d 级反噬：%s"), Level, *What);
+}
+
 FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FOracleHand* Hand = World.OracleHands.Find(Civ);

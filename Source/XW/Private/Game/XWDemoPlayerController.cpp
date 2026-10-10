@@ -157,6 +157,7 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(ViewpointBarRoot);
 	RemoveWidget(TopBarRoot);
 	RemoveWidget(StarChartRoot);
+	RemoveWidget(OracleRoot);
 	RemoveWidget(NotifyRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -445,6 +446,7 @@ void AXWDemoPlayerController::EnterGame()
 			SNew(SXWTopBar)
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
+			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -456,7 +458,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding(FMargin(0.0f, 52.0f, 16.0f, 0.0f))
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -759,7 +761,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -2176,6 +2178,48 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 }
 
 // ---------------------------------------------------------------------------
+// 献祭与神谕面板（玩家介入 D-6b）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenOraclePanel()
+{
+	if (!GEngine || !GEngine->GameViewport) { return; }
+	RefreshOraclePanel(true);
+	if (!OracleData.bValid) { return; }
+	if (!bOracleOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		OracleRoot = SNew(SXWOraclePanel)
+			.DataGetter([WeakThis]() -> const FXWOraclePanelData* { return WeakThis.IsValid() ? &WeakThis->OracleData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseOraclePanel(); } });
+		GEngine->GameViewport->AddViewportWidgetContent(OracleRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bOracleOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+}
+
+void AXWDemoPlayerController::CloseOraclePanel()
+{
+	if (!bOracleOpen) { return; }
+	bOracleOpen = false;
+	RemoveWidget(OracleRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RefreshOraclePanel(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && OracleAt >= 0.0 && Now - OracleAt < 0.5) { return; }
+	OracleAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { OracleData = FXWOraclePanelData(); return; }
+	XWOraclePanel::Build(*World, Civ, OracleData);
+}
+
+// ---------------------------------------------------------------------------
 // 通知栏（玩家介入 A-9c）
 // ---------------------------------------------------------------------------
 
@@ -2460,6 +2504,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	RefreshCityPanel(false);      // 城市面板（A-8a）
 	RefreshTopBar();              // 顶栏（A-9a）
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
+	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
 	TickNotifications();          // 通知栏（A-9c）
 
@@ -2892,6 +2937,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bStarChartOpen && StarChartRoot.IsValid())   // 星位图（A-9b）
 	{
 		Focus = StarChartRoot;
+	}
+	else if (bOracleOpen && OracleRoot.IsValid())   // 献祭与神谕（D-6b）
+	{
+		Focus = OracleRoot;
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{

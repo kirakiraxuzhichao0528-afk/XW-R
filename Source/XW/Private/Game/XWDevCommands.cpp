@@ -2263,7 +2263,11 @@ namespace
 		const FCivilizationHandle Player = XWChronicle::FindPlayerCiv(World);
 		if (Args.Num() >= 1 && Player.IsSet())   // 发 <牌 Id> / 完成 / 到期：只对犹格文明
 		{
-			if (Args[0] == TEXT("发") && Args.Num() >= 2) { XW_DEV_LOG(TEXT("发牌：%s"), XWOracles::Deal(World, Player, FName(*Args[1])) ? TEXT("成了") : TEXT("没有这张牌")); }
+			if (Args[0] == TEXT("开"))   // 打开献祭与神谕面板（D-6b）
+			{
+				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->OpenOraclePanel(); }
+			}
+			else if (Args[0] == TEXT("发") && Args.Num() >= 2) { XW_DEV_LOG(TEXT("发牌：%s"), XWOracles::Deal(World, Player, FName(*Args[1])) ? TEXT("成了") : TEXT("没有这张牌")); }
 			else if (Args[0] == TEXT("完成")) { XWOracles::Fulfill(World, Player); }
 			else if (Args[0] == TEXT("到期")) { XWOracles::Expire(World, Player); }
 		}
@@ -2663,7 +2667,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
-	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [发 <Id> | 完成 | 到期]", Oracle)
+	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板）", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)

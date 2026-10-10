@@ -170,4 +170,8 @@ namespace XWOracles
 	XWCORE_API FString DescribeRequirement(const FOracleDef& Def, int32 Progress);
 	/** 手上的牌写成一行（没有牌写下一张哪回合来） */
 	XWCORE_API FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 奖励写成一句（只给犹格文明的那几种在 bPlayer 为 false 时不写；D-6b 面板用） */
+	XWCORE_API FString DescribeRewards(const FOracleDef& Def, bool bPlayer);
+	/** 手上这张牌到期会怎样（按现在的背离次数 + 1 算；引导牌不反噬） */
+	XWCORE_API FString DescribeBacklash(const FXWWorld& World, FCivilizationHandle Civ);
 }
