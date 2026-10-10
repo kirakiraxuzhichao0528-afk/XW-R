@@ -61,6 +61,7 @@ FXWWorld::FXWWorld()
 	PromotionParams = XWParams::Get<FPromotionParams>();
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
+	RitualParams = XWParams::Get<FRitualParams>();   // 玩家介入 D-2a
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
@@ -2470,6 +2471,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
 	XWEquip::TickPickup(*this);
+	XWRituals::TickGroundLoot(*this);   // 地上的资源堆（D-2a）
+	XWRituals::Tick(*this);             // 献祭（D-2a）
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);

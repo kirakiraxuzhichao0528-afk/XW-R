@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
+#include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 #include "World/Treasure.h"
@@ -299,7 +300,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		}
 	}
 
-	if (Civ && Drop)
+	if (Drop)
 	{
 		FRandomStream& Stream = World.GetSimulationStream();   // ⚠️ 世界随机流 —— 确定性
 		TArray<TPair<FName, int32>> Got;
@@ -315,22 +316,20 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 			TArray<FName> Seen;
 			for (const FResourceDefinition& R : XWResources::GetAll())
 			{
-				if (R.Class == EResourceClass::Strategic && XWResources::IsVisibleTo(R, &Civ->Progress)) { Seen.Add(R.Name); }
+				if (R.Class == EResourceClass::Strategic && (!Civ || XWResources::IsVisibleTo(R, &Civ->Progress))) { Seen.Add(R.Name); }   // 掉在地上的：哪种都可能
 			}
 			for (int32 I = 0; I < Drop->StrategicCount * DropMultiplier && Seen.Num() > 0; ++I) { Add(Seen[Stream.RandRange(0, Seen.Num() - 1)]); }
 		}
 		FString Items;
 		for (const TPair<FName, int32>& G : Got)
 		{
-			Civ->ResourceStockpile.FindOrAdd(G.Key) += (float)G.Value;
+			if (Civ) { Civ->ResourceStockpile.FindOrAdd(G.Key) += (float)G.Value; }
+			else { XWRituals::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者（D-2a）：留在那一格，谁先站上去归谁
 			const FResourceDefinition* R = XWResources::Find(G.Key);
 			Items += FString::Printf(TEXT("%s%s %d"), Items.IsEmpty() ? TEXT("") : TEXT("、"), R ? *R->DisplayName : *G.Key.ToString(), G.Value);
 		}
-		Note += FString::Printf(TEXT("｜「%s」拿到 %s"), *Civ->Name, Items.IsEmpty() ? TEXT("（没掉东西）") : *Items);
-	}
-	else
-	{
-		Note += TEXT("｜不掉落（打死它的不属于任何文明）");
+		Note += Civ ? FString::Printf(TEXT("｜「%s」拿到 %s"), *Civ->Name, Items.IsEmpty() ? TEXT("（没掉东西）") : *Items)
+			: FString::Printf(TEXT("｜掉在第 %d 格：%s"), Monster->TileIndex, Items.IsEmpty() ? TEXT("（没掉东西）") : *Items);
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s"), *Note);
@@ -788,26 +787,10 @@ int32 TickFusions(FXWWorld& World)
 
 int32 ResolveDeaths(FXWWorld& World)
 {
-	int32 Count = 0;
-	TArray<TPair<FPersonHandle, FPersonHandle>> Pending = MoveTemp(World.PendingMonsterDeaths);
+	// 玩家介入 D-2a（原 B-12）起怪物也倒下：神性打空不再当场死，满回合死、被处决、被献祭时才走 `Slay`。
+	// 这里只清掉旧的待死名单（读老存档时可能还有）
 	World.PendingMonsterDeaths.Reset();
-	for (const TPair<FPersonHandle, FPersonHandle>& P : Pending)
-	{
-		const FPerson* M = World.GetEntities().FindPerson(P.Key);
-		if (!M || !M->IsMonster() || M->GetHeldDivinity() > 0.0f) { continue; }
-		XWExperience::OnMonsterSlain(World, P.Key, P.Value);   // 经历「杀过怪物」（A-3e）
-		Slay(World, P.Key, P.Value);
-		++Count;
-	}
-
-	// 没经过出手打空的（直接扣血、引爆这类）：没有击杀者，不掉
-	TArray<FPersonHandle> Empty;
-	World.GetEntities().ForEachPerson([&Empty](FPersonHandle H, const FPerson& Person)
-	{
-		if (Person.IsMonster() && Person.GetHeldDivinity() <= 0.0f) { Empty.Add(H); }
-	});
-	for (FPersonHandle H : Empty) { Slay(World, H, FPersonHandle()); ++Count; }
-	return Count;
+	return 0;
 }
 
 } // namespace XWMonsters

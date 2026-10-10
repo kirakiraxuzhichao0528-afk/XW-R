@@ -39,6 +39,7 @@
 #include "World/Experience.h"
 #include "World/Aging.h"
 #include "World/YogStart.h"
+#include "World/Rituals.h"
 
 namespace
 {
@@ -332,6 +333,12 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
+	void Visit(FRitualParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TurnsPerDivinity"), P.TurnsPerDivinity);
+		V.Field(TEXT("CostPerDivinity"), P.CostPerDivinity);
+	}
+
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
@@ -523,6 +530,7 @@ namespace
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
+			MakeEntry<FRitualParams>(TEXT("Ritual")),
 		};
 		return List;
 	}
@@ -708,3 +716,4 @@ XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FYogStartParams)
+XW_DEFINE_PARAMS(FRitualParams)

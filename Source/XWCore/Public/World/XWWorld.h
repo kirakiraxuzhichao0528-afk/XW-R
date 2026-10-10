@@ -52,6 +52,7 @@
 #include "World/DivinityFlow.h"
 #include "World/Sequence.h"
 #include "World/LandmarkTrials.h"
+#include "World/Rituals.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
@@ -991,6 +992,15 @@ public:
 	/** 神迹闯关的数值（ER-4-5b 粗做版） */
 	FLandmarkTrialParams LandmarkTrialParams;
 
+	/** 献祭的数值（玩家介入 D-2a） */
+	FRitualParams RitualParams;
+
+	/** 正在进行的献祭（D-2a，`XWRituals::Tick` 每回合结算） */
+	TArray<FRitualRun> Rituals;
+
+	/** 地上的资源堆（D-2a：没有文明的击杀者、怪物倒下满回合自己死时的掉落；谁先站上去归谁） */
+	TArray<FGroundLoot> GroundLoot;
+
 	/** 神迹被谁拿走：先通关的文明，之后神迹关闭、别的文明不能再闯（玩家介入 B-c）。那个文明没了也照样关着 */
 	TMap<FName, FCivilizationHandle> LandmarkClaims;
 
@@ -1345,7 +1355,8 @@ public:
 	// ⭐ 同日（玩家介入 C-1g）：`ProtagonistVisited`（主角去过的格）、`SealedPeople`（关在门与门之间的人）—— 87 → 88。
 	// ⭐ 同日（玩家介入 C-1h）：`ProtagonistRewindTurns`（回溯用过的回合）—— 88 → 89。
 	// ⭐ 同日（玩家介入 C-4）：`AdamOffers`、`AdamOfferEras`、`AdamChildrenBorn`（亚当每个时代孕育一人）—— 89 → 90。
-	static constexpr int32 SaveStateVersion = 90;
+	// ⭐ 同日（玩家介入 D-2a）：`Rituals`（进行中的献祭）、`GroundLoot`（地上的资源堆）—— 90 → 91。
+	static constexpr int32 SaveStateVersion = 91;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

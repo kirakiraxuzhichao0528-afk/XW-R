@@ -434,11 +434,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		Down.Other = A;
 		XWEvents::Note(World, MoveTemp(Down));
 	}
-	if (bDowned && Victim->IsMonster())
-	{
-		World.PendingMonsterDeaths.Emplace(B, A);   // 怪物没有倒下：出手收尾时当场死（d4-b）
-	}
-	else if (bDowned)
+	if (bDowned)   // 怪物也倒下（玩家介入 D-2a，原 B-12）：满回合才死，可被处决、被献祭
 	{
 		++World.LastCombatReport.DownedCount;
 		Victim->DownedTurn = World.GetCurrentTurn();

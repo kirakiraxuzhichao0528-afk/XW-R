@@ -223,6 +223,9 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << AdamOffers;
 	Ar << AdamOfferEras;
 	Ar << AdamChildrenBorn;
+	Mark(TEXT("Rituals"));   // 玩家介入 D-2a
+	Ar << Rituals;
+	Ar << GroundLoot;
 
 	if (Ar.IsLoading())
 	{

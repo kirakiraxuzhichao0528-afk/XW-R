@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Combat.h"
+#include "World/Rituals.h"
+#include "World/Experience.h"
 #include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 
@@ -220,6 +222,13 @@ bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	// ⚠️ 只对**重伤**的人生效 —— ⭐ 站着的人不能被处决，那是战斗的事
 	if (!Person || !Person->IsIncapacitated()) { return false; }
 
+	if (Person->IsMonster())   // 倒下的怪物（D-2a）：走「怪物死了」，掉落给处决者的文明
+	{
+		XWExperience::OnMonsterSlain(World, Handle, Slayer);
+		XWMonsters::Slay(World, Handle, Slayer);
+		return true;
+	}
+
 	// ⭐⭐ 走现成的 KillPerson：⚠️ 理性回归犹格、体内神性散在原地，
 	//    ⭐ 两条守恒都不破 —— 这一条路 M6.7 已经修对了，别另写一遍。
 	// ⭐⭐ `Slayer` 会顺手拿走他身上的**特质**（M7.5）——
@@ -438,10 +447,12 @@ void TickDowned(FXWWorld& World)
 		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
 		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
 	});
+	Dying.RemoveAll([&World](FPersonHandle H) { return XWRituals::IsVictim(World, H); });   // 正被献祭的不死（D-2a）
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」倒下满 %d 回合，死了"), P ? *P->Name : TEXT("?"), Limit);
+		if (P && P->IsMonster()) { XWMonsters::Slay(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
 		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
 	}
 }
