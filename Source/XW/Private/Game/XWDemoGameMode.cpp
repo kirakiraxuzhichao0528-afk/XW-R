@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
+#include "World/ProtagonistAbilities.h"
 #include "World/ModelPrompt.h"
 #include "World/Replay.h"
 #include "World/Commands.h"
@@ -443,6 +444,7 @@ EYogStartResult AXWDemoGameMode::BirthAdamChild(int32 Index, const FString& Name
 	if (Result != EYogStartResult::Ok) { return Result; }
 	YogStartStage = EYogStartStage::None;
 	RefreshView();
+	TakeTurnSnapshot();   // 开局定下来了：第一回合的快照（C-1h）
 	return Result;
 }
 
@@ -485,6 +487,7 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
 
 	TryAutosave();
+	TakeTurnSnapshot();   // 轮到玩家这一回合开始了：拍快照（C-1h）
 }
 
 void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
@@ -735,10 +738,64 @@ void AXWDemoGameMode::SetRunningLook(EXWLook Look)
 
 bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 {
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XWSave] 找不到存档：%s"), *Path);
+		return false;
+	}
+	if (!LoadWorldFromBytes(Bytes, Path, /*bRewind*/ false)) { return false; }
+	TakeTurnSnapshot();   // 读档之后就是这一回合的开头（C-1h）
+	return true;
+}
+
+void AXWDemoGameMode::TakeTurnSnapshot()
+{
+	TurnSnapshot.Reset();
+	TurnSnapshotTurn = INDEX_NONE;
+	if (!World.IsValid() || World->bGameOver || !XWProtagonist::FindProtagonist(*World).IsSet()) { return; }   // 没有主角就用不了回溯
+	if (XWSaveFile::SaveToBytes(TurnSnapshot, *World, RunningConfig, NoticeLog, StoryProgress)) { TurnSnapshotTurn = World->GetCurrentTurn(); }
+	else { TurnSnapshot.Reset(); }
+}
+
+bool AXWDemoGameMode::HasTurnSnapshot() const
+{
+	return World.IsValid() && TurnSnapshot.Num() > 0 && TurnSnapshotTurn == World->GetCurrentTurn();
+}
+
+FString AXWDemoGameMode::RewindTurn()
+{
+	if (!World.IsValid()) { return TEXT("没有正在跑的一局"); }
+	if (IsModelThinking()) { return TEXT("别的文明还在行动，等一下"); }
+	if (!HasTurnSnapshot()) { return TEXT("还没有这一回合开头的快照"); }
+	if (const FString Why = XWProtagonist::GetNotReadyReason(*World, TEXT("Ability.Rewind")); !Why.IsEmpty()) { return Why; }
+	const FPerson* Hero = World->GetEntities().FindPerson(XWProtagonist::FindProtagonist(*World));
+	if (!Hero) { return TEXT("世界上还没有主角"); }
+
+	// 不跟着退的：冷却、这回合攒下的「主角」响动、回溯次数、主角花掉的神性
+	const TMap<FName, int32> Cooldowns = World->ProtagonistCooldowns;
+	const float PendingClamor = World->PendingProtagonistClamor;
+	const TArray<int32> RewindTurns = World->ProtagonistRewindTurns;
+	const float HeldBefore = Hero->GetHeldDivinity();
+	const float Cost = XWProtagonist::GetRewindCost(*World);
+
+	const TArray<uint8> Snapshot = TurnSnapshot;
+	if (!LoadWorldFromBytes(Snapshot, TEXT("回合开头的快照"), /*bRewind*/ true)) { return TEXT("快照读不回来"); }
+
+	World->ProtagonistCooldowns = Cooldowns;
+	World->PendingProtagonistClamor = PendingClamor;
+	World->ProtagonistRewindTurns = RewindTurns;
+	XWProtagonist::RecordRewind(*World, HeldBefore, Cost);
+	RefreshView();
+	return FString();
+}
+
+bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FString& What, bool bRewind)
+{
 	// ⚠️ 先读进一个全新的世界，成功了再换：读坏了当前这一局不受影响
 	TUniquePtr<FXWWorld> Loaded = MakeUnique<FXWWorld>();
 	FXWSaveSummary Summary;
-	if (!XWSaveFile::Load(Path, *Loaded, Summary))
+	if (!XWSaveFile::LoadFromBytes(Bytes, What, *Loaded, Summary))
 	{
 		return false;
 	}
@@ -759,7 +816,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	QueuedTurns = 0;
 	World = MoveTemp(Loaded);
 	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹（C2）
-	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
+	if (!bRewind) { BeginCommandLogFile(RunningConfig.MapGen.Seed); }   // 读档：日志不进存档，从这里另起一个文件（回溯接着写原来那个）
 
 	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
 	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
@@ -798,7 +855,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	// ⭐ 白膜 + 纸娃娃一起刷（⚠️ 建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
 	RefreshView();
 
-	FocusCameraOnMap();
+	if (!bRewind) { FocusCameraOnMap(); }   // 回溯不挪镜头（C-1h）
 
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 读档完成：第 %d 回合｜重建上下文与渲染 %.0f ms"),
 		World->GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);

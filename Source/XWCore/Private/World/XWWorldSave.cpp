@@ -218,6 +218,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("ProtagonistVisited"));   // 玩家介入 C-1g
 	XWArchive::SerializeSorted(Ar, ProtagonistVisited);
 	XWArchive::SerializeSorted(Ar, SealedPeople);
+	Ar << ProtagonistRewindTurns;   // 玩家介入 C-1h
 
 	if (Ar.IsLoading())
 	{

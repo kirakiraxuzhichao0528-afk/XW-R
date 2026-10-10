@@ -219,31 +219,47 @@ bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConf
 
 bool XWSaveFile::Load(const FString& Path, FXWWorld& OutWorld, FXWSaveSummary& OutSummary)
 {
-	const double T0 = FPlatformTime::Seconds();
-
 	TArray<uint8> Bytes;
 	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XWSave] 找不到存档：%s"), *Path);
 		return false;
 	}
+	return LoadFromBytes(Bytes, Path, OutWorld, OutSummary);
+}
+
+bool XWSaveFile::LoadFromBytes(const TArray<uint8>& Bytes, const FString& What, FXWWorld& OutWorld, FXWSaveSummary& OutSummary)
+{
+	const double T0 = FPlatformTime::Seconds();
 
 	FMemoryReader Reader(Bytes);
-	if (!ReadHeader(Reader, Path, OutSummary) || !OutSummary.IsLoadable())
+	if (!ReadHeader(Reader, What, OutSummary) || !OutSummary.IsLoadable())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWSave] 拒绝读档（%s）：%s"), *GetCompatText(OutSummary.Compat).ToString(), *Path);
+		UE_LOG(LogTemp, Error, TEXT("[XWSave] 拒绝读档（%s）：%s"), *GetCompatText(OutSummary.Compat).ToString(), *What);
 		return false;
 	}
 
 	if (!OutWorld.SerializeState(Reader))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态读取失败：%s"), *Path);
+		UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态读取失败：%s"), *What);
 		return false;
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("[XWSave] 读档 %s：第 %d 回合，%.0f ms"),
-		*Path, OutWorld.GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
+		*What, OutWorld.GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
 	return true;
+}
+
+bool XWSaveFile::SaveToBytes(TArray<uint8>& OutBytes, FXWWorld& World, const FXWNewGameConfig& Config,
+	const TArray<FXWNoticeRecord>& NoticeLog, const FXWStoryProgress& Story)
+{
+	OutBytes.Reset();
+	FMemoryWriter Writer(OutBytes);
+	uint32 FileMagic = Magic;
+	int32 Version = FileVersion;
+	FString SummaryText = BuildSummaryJson(World, Config, TEXT("回合开头"), NoticeLog, FString(), 0, Story);
+	Writer << FileMagic << Version << SummaryText;
+	return World.SerializeState(Writer);
 }
 
 bool XWSaveFile::ReadSummary(const FString& Path, FXWSaveSummary& OutSummary)

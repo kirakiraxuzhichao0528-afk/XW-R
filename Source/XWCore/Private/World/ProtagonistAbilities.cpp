@@ -283,7 +283,8 @@ FString GetNotReadyReason(const FXWWorld& World, FName AbilityId)
 	if (!P) { return TEXT("世界上还没有主角"); }
 	if (P->IsIncapacitated()) { return TEXT("主角倒下了"); }
 	if (const int32 Left = GetCooldownLeft(World, AbilityId)) { return FString::Printf(TEXT("还要冷却 %d 回合"), Left); }
-	if (P->GetHeldDivinity() < Def->Divinity) { return FString::Printf(TEXT("神性不够（要 %.0f）"), Def->Divinity); }
+	const float Cost = AbilityId == TEXT("Ability.Rewind") ? GetRewindCost(World) : Def->Divinity;   // 回溯递增（C-1h）
+	if (P->GetHeldDivinity() < Cost) { return FString::Printf(TEXT("神性不够（要 %.0f）"), Cost); }
 	return FString();
 }
 
@@ -357,6 +358,7 @@ FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& C)
 			return MakeResult(true, TEXT("Ok"), TEXT("可以"));
 		}
 	}
+	if (C.Id == TEXT("Ability.Rewind")) { return MakeResult(false, TEXT("Host"), TEXT("回溯要换掉整个世界，由游戏层做（人物面板按钮或 XW.Protagonist 回溯）")); }
 	return MakeResult(false, TEXT("NotYet"), TEXT("这个能力还没接上"));
 }
 
@@ -506,6 +508,30 @@ void GetGateDestinations(const FXWWorld& World, FPersonHandle Who, TArray<int32>
 		if (CanLandOn(World, Who, Tile)) { OutTiles.Add(Tile); }
 	}
 	OutTiles.Sort();
+}
+
+float GetRewindCost(const FXWWorld& World)
+{
+	const FProtagonistAbilityDef* Def = FindAbility(TEXT("Ability.Rewind"));
+	if (!Def) { return 0.0f; }
+	const int32 Turn = World.GetCurrentTurn();
+	int32 Recent = 0;
+	for (int32 T : World.ProtagonistRewindTurns) { if (Turn - T < FMath::Max(1, Def->Turns)) { ++Recent; } }
+	return Def->Divinity * (float)(1 + Recent);
+}
+
+void RecordRewind(FXWWorld& World, float HeldBefore, float Cost)
+{
+	const FProtagonistAbilityDef* Def = FindAbility(TEXT("Ability.Rewind"));
+	const int32 Turn = World.GetCurrentTurn();
+	const int32 Window = FMath::Max(1, Def ? Def->Turns : 1);
+	World.ProtagonistRewindTurns.RemoveAll([Turn, Window](int32 T) { return Turn - T >= Window; });
+	World.ProtagonistRewindTurns.Add(Turn);
+	if (FPerson* Hero = World.GetEntities().FindPerson(FindProtagonist(World)))
+	{
+		Hero->BoundReason = FMath::Max(0.0f, HeldBefore - Cost);
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] 门之钥用了逆流之门：世界回到第 %d 回合开头，神性 −%.0f"), Turn, Cost);
 }
 
 bool CanGateTarget(const FXWWorld& World, FPersonHandle Who)

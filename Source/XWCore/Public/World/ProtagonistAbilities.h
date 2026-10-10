@@ -97,4 +97,13 @@ namespace XWProtagonist
 
 	/** 咫尺天涯能不能传这个人（看得见的人，或本国城里的人） */
 	XWCORE_API bool CanGateTarget(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 逆流之门·此刻重来（C-1h）：整个世界换回本回合开头的快照由游戏层做（`AXWDemoGameMode::RewindTurn`），这里只算代价、记次数。
+	 * 代价 = 表里的 Divinity ×（1 + 最近 Turns 回合里用过几次）
+	 */
+	XWCORE_API float GetRewindCost(const FXWWorld& World);
+
+	/** 回溯换回快照之后调用：记下这一回合用过一次，扣主角神性（HeldBefore = 换回之前他的神性，花掉的不退） */
+	XWCORE_API void RecordRewind(FXWWorld& World, float HeldBefore, float Cost);
 }

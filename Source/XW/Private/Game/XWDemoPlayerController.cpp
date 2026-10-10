@@ -1371,6 +1371,25 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
+	if (Action.Ability == TEXT("Ability.Rewind"))   // 逆流之门·此刻重来：先确认（C-1h）
+	{
+		AXWDemoGameMode* RewindMode = GetDemoMode();
+		const FXWWorld* RewindWorld = RewindMode ? RewindMode->GetSimWorld() : nullptr;
+		if (!RewindWorld) { return; }
+		if (!RewindMode->HasTurnSnapshot()) { ShowToast(NSLOCTEXT("XWDemo", "RewindNoSnapshot", "还没有这一回合开头的快照"), true); return; }
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		OpenConfirm(FText::FromString(Action.Label), FString::Printf(TEXT("整个世界回到第 %d 回合开头，重下这一回合？\n要花主角 %.0f 神性。冷却、这回合攒下的响动、已经花掉的神性不会退回。"),
+			RewindWorld->GetCurrentTurn(), XWProtagonist::GetRewindCost(*RewindWorld)), NSLOCTEXT("XWDemo", "RewindOk", "回溯"), [WeakThis]()
+		{
+			if (!WeakThis.IsValid()) { return; }
+			AXWDemoGameMode* M = WeakThis->GetDemoMode();
+			const FString Why = M ? M->RewindTurn() : FString(TEXT("没有正在跑的一局"));
+			WeakThis->ShowToast(FText::FromString(Why.IsEmpty() ? FString(TEXT("逆流之门：回到了这一回合开头")) : Why), !Why.IsEmpty());
+			WeakThis->SelectedPerson = FPersonHandle();
+			WeakThis->RefreshPersonPanel(true);
+		});
+		return;
+	}
 	if (!Action.Ability.IsNone()) { BeginAbilityTargeting(Action.Ability, Action.Question); return; }   // 主角能力：选目标（C-1d / C-1e）
 	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
 	AXWDemoGameMode* Mode = GetDemoMode();

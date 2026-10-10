@@ -1009,6 +1009,9 @@ public:
 	/** 关在门与门之间的人（逐出此界，C-1g）：人 → (原来那一格, 关到哪一回合（含）)；期间不在地图上（「悬空」：在地图状态但没有格子） */
 	TMap<FPersonHandle, FIntPoint> SealedPeople;
 
+	/** 用过逆流之门·此刻重来的回合（C-1h，算递增的神性；只留最近那个窗口里的） */
+	TArray<int32> ProtagonistRewindTurns;
+
 	/** 主角站上一格：记进 `ProtagonistVisited`（不是主角什么都不做） */
 	void NoteProtagonistTile(FPersonHandle Person, int32 Tile);
 
@@ -1333,7 +1336,8 @@ public:
 	// ⭐ 同日（玩家介入 C-1c）：`ProtagonistReturns`、`PendingProtagonistClamor`，响动来源加「主角」（`FClamorState::BySource` 多一格），编年史加「门后归来」—— 85 → 86。
 	// ⭐ 同日（玩家介入 C-1d）：`ProtagonistIntelUntil`、认知的额外视野 `FCivilizationKnowledge::ExtraSights` —— 86 → 87。
 	// ⭐ 同日（玩家介入 C-1g）：`ProtagonistVisited`（主角去过的格）、`SealedPeople`（关在门与门之间的人）—— 87 → 88。
-	static constexpr int32 SaveStateVersion = 88;
+	// ⭐ 同日（玩家介入 C-1h）：`ProtagonistRewindTurns`（回溯用过的回合）—— 88 → 89。
+	static constexpr int32 SaveStateVersion = 89;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
