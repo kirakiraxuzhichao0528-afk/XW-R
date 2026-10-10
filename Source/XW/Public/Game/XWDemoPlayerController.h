@@ -184,7 +184,8 @@ public:
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
 	void PressCityPanelEntry(int32 Index) { OnCityPanelEntry(Index); }
 	/** 城市面板换到第几页（0 产出 · 1 购买 · 2 人 · 3 城防；开发命令 `XW.City.Tab`，截图验收用） */
-	void OpenCityTabForDev(int32 Tab) { CityTabRequest = Tab; ++CityTabSerial; RefreshCityPanel(true); }
+	/** 没选城时先选犹格的首都（验收用） */
+	void OpenCityTabForDev(int32 Tab);
 	/** 放置模式里当作点了一格；bConfirm = 弹了确认框就当作点了「排下」（开发命令 `XW.City.PlaceAt`，A-8b）。返回现在的状态一句话 */
 	FString PlaceAtForDev(int32 Tile, bool bConfirm);
 
@@ -374,6 +375,8 @@ private:
 	void PutOffEvent(const FString& PutOffKey);
 	/** 主角能力：进选目标模式 / 点了一格（C-1d） */
 	void BeginAbilityTargeting(FName AbilityId, FName Question = NAME_None);
+	/** 点了一个能力按钮（人物面板或城市面板）：回溯先确认，其余进选目标（阶段三验收补） */
+	void UseAbilityFromUI(FName AbilityId, FName Question, const FString& Label);
 	void IssueAbilityAt(int32 Tile);
 	/** 下「用能力」并弹结果卡（有问必答按问题挑布告，C-1e）；成了返回 true */
 	bool IssueAbility(const FXWCommand& Command, const FString& Label);

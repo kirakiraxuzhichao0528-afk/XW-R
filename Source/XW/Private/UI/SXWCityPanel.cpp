@@ -2,6 +2,7 @@
 
 #include "UI/SXWCityPanel.h"
 #include "World/ProtagonistAbilities.h"
+#include "World/ProtagonistTruth.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -305,6 +306,32 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
+		}
+	}
+
+	// 门之钥的能力（阶段三验收补）：主角在这座城里时，人物面板选不到他，能力从这里用
+	if (const FPersonHandle Hero = XWProtagonist::FindProtagonist(World); Hero.IsSet() && City->Citizens.Contains(Hero))
+	{
+		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
+		{
+			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
+			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
+			auto Add = [&](const FString& Label, FName Question)
+			{
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.Page = 2;
+				E.Group = TEXT("门之钥的能力");
+				E.Label = Label;
+				E.Ability = A.Id;
+				E.Question = Question;
+				E.bEnabled = Why.IsEmpty();
+				E.Reason = Why;
+			};
+			if (A.Id == TEXT("Ability.Truth"))
+			{
+				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions()) { Add(FString::Printf(TEXT("有问必答：%s"), *Q.Question), Q.Id); }
+			}
+			else { Add(A.GetFullName(), NAME_None); }
 		}
 	}
 

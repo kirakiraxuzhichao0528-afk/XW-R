@@ -43,6 +43,8 @@ struct FXWCityPanelEntry
 	bool bAnyTile = false;
 	/** 请亚当孕育（C-4）：点了弹选人卡 */
 	bool bAdamPicker = false;
+	/** 主角在城里时的能力（Ability 填了、bPlace 没开）：有问必答问哪一问（阶段三验收补） */
+	FName Question;
 };
 
 /** 城市面板要显示的东西：由 `XWCityPanel::Build` 按城主观察层现算，界面只照着画 */

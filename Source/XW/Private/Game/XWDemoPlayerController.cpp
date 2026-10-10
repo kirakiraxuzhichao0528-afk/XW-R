@@ -1273,6 +1273,20 @@ void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
 	if (IssueAbility(C, PlaceEntry.Label)) { EndPlacement(); }   // 没成：留在选目标模式
 }
 
+void AXWDemoPlayerController::OpenCityTabForDev(int32 Tab)
+{
+	CityTabRequest = Tab;
+	++CityTabSerial;
+	if (!MapLabels.IsValid() || !MapLabels->SelectedCity.IsSet())
+	{
+		const AXWDemoGameMode* Mode = GetDemoMode();
+		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+		const FCityHandle Capital = World ? World->GetCities().GetCapitalOf(XWYogStart::FindYogCivilization(*World)) : FCityHandle();
+		if (Capital.IsSet()) { SelectCity(Capital); }
+	}
+	RefreshCityPanel(true);
+}
+
 bool AXWDemoPlayerController::IssueAbility(const FXWCommand& C, const FString& Label)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
@@ -1380,26 +1394,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
-	if (Action.Ability == TEXT("Ability.Rewind"))   // 逆流之门·此刻重来：先确认（C-1h）
-	{
-		AXWDemoGameMode* RewindMode = GetDemoMode();
-		const FXWWorld* RewindWorld = RewindMode ? RewindMode->GetSimWorld() : nullptr;
-		if (!RewindWorld) { return; }
-		if (!RewindMode->HasTurnSnapshot()) { ShowToast(NSLOCTEXT("XWDemo", "RewindNoSnapshot", "还没有这一回合开头的快照"), true); return; }
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		OpenConfirm(FText::FromString(Action.Label), FString::Printf(TEXT("整个世界回到第 %d 回合开头，重下这一回合？\n要花主角 %.0f 神性。冷却、这回合攒下的响动、已经花掉的神性不会退回。"),
-			RewindWorld->GetCurrentTurn(), XWProtagonist::GetRewindCost(*RewindWorld)), NSLOCTEXT("XWDemo", "RewindOk", "回溯"), [WeakThis]()
-		{
-			if (!WeakThis.IsValid()) { return; }
-			AXWDemoGameMode* M = WeakThis->GetDemoMode();
-			const FString Why = M ? M->RewindTurn() : FString(TEXT("没有正在跑的一局"));
-			WeakThis->ShowToast(FText::FromString(Why.IsEmpty() ? FString(TEXT("逆流之门：回到了这一回合开头")) : Why), !Why.IsEmpty());
-			WeakThis->SelectedPerson = FPersonHandle();
-			WeakThis->RefreshPersonPanel(true);
-		});
-		return;
-	}
-	if (!Action.Ability.IsNone()) { BeginAbilityTargeting(Action.Ability, Action.Question); return; }   // 主角能力：选目标（C-1d / C-1e）
+	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
 	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
@@ -1411,6 +1406,30 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();   // 进城了就顺手取消选中
 	RefreshPersonPanel(true);
+}
+
+void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, FName Question, const FString& Label)
+{
+	if (AbilityId == TEXT("Ability.Rewind"))   // 逆流之门·此刻重来：先确认（C-1h）
+	{
+		AXWDemoGameMode* RewindMode = GetDemoMode();
+		const FXWWorld* RewindWorld = RewindMode ? RewindMode->GetSimWorld() : nullptr;
+		if (!RewindWorld) { return; }
+		if (!RewindMode->HasTurnSnapshot()) { ShowToast(NSLOCTEXT("XWDemo", "RewindNoSnapshot", "还没有这一回合开头的快照"), true); return; }
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		OpenConfirm(FText::FromString(Label), FString::Printf(TEXT("整个世界回到第 %d 回合开头，重下这一回合？\n要花主角 %.0f 神性。冷却、这回合攒下的响动、已经花掉的神性不会退回。"),
+			RewindWorld->GetCurrentTurn(), XWProtagonist::GetRewindCost(*RewindWorld)), NSLOCTEXT("XWDemo", "RewindOk", "回溯"), [WeakThis]()
+		{
+			if (!WeakThis.IsValid()) { return; }
+			AXWDemoGameMode* M = WeakThis->GetDemoMode();
+			const FString Why = M ? M->RewindTurn() : FString(TEXT("没有正在跑的一局"));
+			WeakThis->ShowToast(FText::FromString(Why.IsEmpty() ? FString(TEXT("逆流之门：回到了这一回合开头")) : Why), !Why.IsEmpty());
+			WeakThis->SelectedPerson = FPersonHandle();
+			WeakThis->RefreshPersonPanel(true);
+		});
+		return;
+	}
+	BeginAbilityTargeting(AbilityId, Question);   // 主角能力：选目标（C-1d / C-1e）
 }
 
 FString AXWDemoPlayerController::DescribePersonPanel()
@@ -1811,6 +1830,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
+	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Question, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
 	{

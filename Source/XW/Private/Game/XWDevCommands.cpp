@@ -2160,6 +2160,11 @@ namespace
 					World.GetCities().GetAllCities(Cities);
 					for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->Name == Args2[2]) { C.TargetCiv = City->Civilization; C.TargetCity = H; } }
 				}
+				if (Args2.Num() >= 4 && Args2[3] == TEXT("城"))   // 咫尺天涯的落点：犹格的首都（C-1g）
+				{
+					if (const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(XWYogStart::FindYogCivilization(World)))) { C.Tile = Capital->CenterTile; }
+				}
+				else if (Args2.Num() >= 5 && Args2[3].IsNumeric()) { C.Tile = World.GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args2[3]), FCString::Atoi(*Args2[4]))); }
 			}
 			const FCommandResult R = XWCommand::Issue(World, C);
 			XW_DEV_LOG(TEXT("用能力「%s」：%s\n%s"), *Args[1], R.bOk ? TEXT("成了") : TEXT("没成"), *R.Text);
