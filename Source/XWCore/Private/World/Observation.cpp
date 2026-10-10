@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Observation.h"
+#include "World/Governor.h"
 
 #include "Dom/JsonObject.h"
 #include "Entity/AttributeTypes.h"
@@ -1374,8 +1375,8 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Out; }
 
-	// 下令的人：城主；空缺时是王（同指令层的权限）
-	if (City->Governor.IsSet() && World.GetEntities().FindPerson(City->Governor)) { Out.Issuer = City->Governor; }
+	// 下令的人：在任的城主；空缺或出城时是王（同指令层的权限，C-1b）
+	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = City->Governor; }
 	else if (City->Civilization.IsSet())
 	{
 		const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);

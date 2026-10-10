@@ -186,7 +186,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
 	for (FPersonHandle Citizen : City->Citizens)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-		if (Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar()) { Who = Citizen; break; }
+		if (Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist) { Who = Citizen; break; }   // 门之钥不失控（C-1b）
 	}
 	if (!Who.IsSet()) { return FPersonHandle(); }
 

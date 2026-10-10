@@ -38,6 +38,9 @@ bool WouldMaddenBy(FPersonHandle PersonHandle, FName SourcePathway,
 {
 	const FName Own = World.GetPathwayOf(PersonHandle);
 
+	// 门之钥不受精神污染（知·归一之心·万呓不侵，玩家介入 C-1b）
+	if (const FPerson* Person = World.GetEntities().FindPerson(PersonHandle); Person && Person->bProtagonist) { return false; }
+
 	// ⚠️ 没有途径 / 容纳的就是本途径的东西 —— 都不会半疯
 	if (Own.IsNone() || SourcePathway.IsNone() || Own == SourcePathway)
 	{

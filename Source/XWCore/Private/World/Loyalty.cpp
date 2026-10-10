@@ -204,8 +204,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	//      ⏳ 所以这个数多半要重标，现在先照原值。
 	//   ⏳ 空缺的**额外惩罚**用户定了要有，⚠️ 数值未定 —— 现在只是不给那 +8。
 	{
-		const bool bHasGovernor = City->Governor.IsSet()
-			&& World.GetEntities().FindPerson(City->Governor) != nullptr;
+		const bool bHasGovernor = XWGovernor::IsGovernorPresent(CityHandle, World);   // 出城的城主不算（主角例外，C-1b）
 
 		Out.Contributions[(int32)ELoyaltyPressure::Governor] =
 			bHasGovernor ? Params.GovernorLoyalty : 0.0f;

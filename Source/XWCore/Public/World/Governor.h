@@ -44,6 +44,12 @@ namespace XWGovernor
 	XWCORE_API float GetLordScale(FCityHandle City, EScalingAttribute ScaleBy, const FXWWorld& World);
 
 	/**
+	 * 城主在任：有城主、人还在，而且人在城里（出城期间不算在任：没有城主加值、忠诚度没有「城主」那一项、城的指令由王代下；玩家介入 C-1b）。
+	 * 主角例外（门·全在之身·无所不至）：出城照样在任。城主出城不算空缺，不触发继承
+	 */
+	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
+
+	/**
 	 * 这座城吃到多少这种效果：城主加成（首都 / 其他）+ 王令（按首都城主）+ 城令（按本城城主）。
 	 * ⚠️ `CapitalYield` 只对首都有意义，调用方自己判是不是首都。
 	 * @param Yield 只对 `CapitalYield` / `CityYield` / `ImprovementYield` 有意义；其余传 `Num`

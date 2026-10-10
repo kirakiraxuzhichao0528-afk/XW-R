@@ -171,6 +171,7 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	int32 Converted = 0;
 	for (const TPair<float, FPersonHandle>& T : Targets)
 	{
+		if (const FPerson* Q = World.GetEntities().FindPerson(T.Value); Q && Q->bProtagonist) { continue; }   // 门之钥不改信（知·归一之心·万呓不侵，C-1b）
 		if (Preach <= Sum + T.Key) { break; }   // 布道要大于守信之和
 		Sum += T.Key;
 		FPerson* P = World.GetEntities().FindPerson(T.Value);
@@ -335,7 +336,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 		for (FPersonHandle H : Target->Citizens)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
-			if (!Person || Person->IsMonster() || Person->BelievedGod == Top->Key) { continue; }
+			if (!Person || Person->IsMonster() || Person->bProtagonist || Person->BelievedGod == Top->Key) { continue; }   // 门之钥不改信（C-1b）
 			const float Keep = GetKeep(World, H);
 			if (Keep < PickKeep || (Keep == PickKeep && H.Index < Pick.Index)) { Pick = H; PickKeep = Keep; }
 		}

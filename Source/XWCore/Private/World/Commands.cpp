@@ -39,6 +39,7 @@
 #include "World/Improving.h"
 #include "World/LandmarkTrials.h"
 #include "World/CityGrowth.h"
+#include "World/Governor.h"
 #include "World/PlayerEvents.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
@@ -192,10 +193,10 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			if (!City) { return Fail(TEXT("NoCity"), TEXT("没有这座城")); }
-			if (City->Governor == C.Issuer) { return Ok(); }
-			const bool bVacant = !City->Governor.IsSet() || !World.GetEntities().FindPerson(City->Governor);
-			if (bVacant && City->Civilization.IsSet() && XWDiplomacy::GetKing(World, City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺：王代下
-			return Fail(TEXT("NotYours"), TEXT("城的指令归城主，城主空缺时归王"));
+			const bool bPresent = XWGovernor::IsGovernorPresent(C.City, World);   // 城主出城不算在任（主角例外，C-1b）
+			if (bPresent && City->Governor == C.Issuer) { return Ok(); }
+			if (!bPresent && City->Civilization.IsSet() && XWDiplomacy::GetKing(World, City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
+			return Fail(TEXT("NotYours"), TEXT("城的指令归在城里的城主；城主空缺或出城时归王"));
 		}
 		case ECommandRole::Civilization:
 		{

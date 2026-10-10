@@ -29,12 +29,20 @@ FString GetLordTitle(FCityHandle CityHandle, const FXWWorld& World)
 	return City->bIsCapital ? Gov->CapitalLordTitle : Gov->OtherLordTitle;
 }
 
+bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FPerson* Lord = City && City->Governor.IsSet() ? World.GetEntities().FindPerson(City->Governor) : nullptr;
+	if (!Lord) { return false; }
+	return Lord->bProtagonist || City->Citizens.Contains(City->Governor);   // 主角出城照样在任（C-1b）
+}
+
 float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWWorld& World)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || !City->Governor.IsSet())
+	if (!City || !IsGovernorPresent(CityHandle, World))
 	{
-		return 0.0f;   // ⭐ 空缺 = 拿不到（用户 2026-09-26 定）
+		return 0.0f;   // ⭐ 空缺 = 拿不到（用户 2026-09-26 定）；城主出城也拿不到（C-1b）
 	}
 
 	const FPerson* Lord = World.GetEntities().FindPerson(City->Governor);
