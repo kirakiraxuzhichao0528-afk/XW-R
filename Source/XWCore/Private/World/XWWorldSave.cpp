@@ -226,6 +226,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("Rituals"));   // 玩家介入 D-2a
 	Ar << Rituals;
 	Ar << GroundLoot;
+	Mark(TEXT("OracleHands"));   // 玩家介入 D-3b
+	XWArchive::SerializeSorted(Ar, OracleHands);
 
 	if (Ar.IsLoading())
 	{

@@ -1,0 +1,485 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Oracles.h"
+
+#include "Core/XWData.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
+#include "Vision/CivilizationKnowledge.h"
+#include "World/Chronicle.h"
+#include "World/Monsters.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetOracleThemeName(EOracleTheme Theme)
+{
+	switch (Theme)
+	{
+	case EOracleTheme::Tutorial:  return TEXT("引导");
+	case EOracleTheme::Door:      return TEXT("门");
+	case EOracleTheme::Restraint: return TEXT("节制");
+	case EOracleTheme::Crusade:   return TEXT("讨伐");
+	case EOracleTheme::Purge:     return TEXT("清洗");
+	default:                      return TEXT("未知");
+	}
+}
+
+const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement)
+{
+	switch (Requirement)
+	{
+	case EOracleRequirement::OfferAppeasement:    return TEXT("供奉安抚物");
+	case EOracleRequirement::SacrificeMonster:    return TEXT("献倒下的怪物");
+	case EOracleRequirement::FarSacrifice:        return TEXT("远处献祭");
+	case EOracleRequirement::SacrificeOwn:        return TEXT("献本国的人");
+	case EOracleRequirement::SacrificeNestMother: return TEXT("献巢母");
+	case EOracleRequirement::SacrificeHeretic:    return TEXT("献信别的神的人");
+	default:                                      return TEXT("未知");
+	}
+}
+
+const TCHAR* GetOracleRewardName(EOracleReward Reward)
+{
+	switch (Reward)
+	{
+	case EOracleReward::TreasuryDivinity:     return TEXT("国库神性");
+	case EOracleReward::ResearchPush:         return TEXT("在研推进");
+	case EOracleReward::AdamChild:            return TEXT("亚当孕育");
+	case EOracleReward::ProtagonistCooldowns: return TEXT("主角冷却清零");
+	default:                                  return TEXT("未知");
+	}
+}
+
+namespace XWOracles
+{
+
+namespace
+{
+	const TCHAR* CardFile = TEXT("Oracles.csv");
+	const TCHAR* GodFile = TEXT("OracleGods.csv");
+
+	TArray<FOracleDef>& Cards() { static TArray<FOracleDef> Table; return Table; }
+	bool& CardsLoaded() { static bool b = false; return b; }
+	/** 途径 → 各主题系数（`EOracleTheme` 下标） */
+	TMap<FName, TArray<float>>& GodTable() { static TMap<FName, TArray<float>> Table; return Table; }
+	bool& GodsLoaded() { static bool b = false; return b; }
+
+	/** 奖励一格：「国库神性 20|在研推进 0.25|主角冷却清零」 */
+	void ParseRewards(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FOracleRewardLine>& Out, TArray<FString>& OutErrors)
+	{
+		TArray<FString> Items;
+		XWData::SplitList(T.Get(Row, T.FindColumn(Column)), Items);
+		for (const FString& Item : Items)
+		{
+			FString Name = Item.TrimStartAndEnd(), Value;
+			Item.TrimStartAndEnd().Split(TEXT(" "), &Name, &Value);
+			if (Name.IsEmpty()) { Name = Item.TrimStartAndEnd(); }
+			FOracleRewardLine Line;
+			if (!XWData::FindEnumByName(Name.TrimStartAndEnd(), &GetOracleRewardName, Line.Kind)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" 不认识的奖励：") + Name); continue; }
+			Line.Amount = Value.IsEmpty() ? 1.0f : FCString::Atof(*Value.TrimStartAndEnd());
+			Out.Add(Line);
+		}
+	}
+
+	void LoadCards(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"), TEXT("Distance"),
+			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial"), TEXT("Primal"), TEXT("Restrained"), TEXT("Deliberate") };
+		TArray<FOracleDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(CardFile, Required, T, OutErrors);
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FOracleDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			XWData::ParseEnumCell(T, Row, TEXT("Theme"), &GetOracleThemeName, D.Theme, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Requirement"), &GetOracleRequirementName, D.Requirement, OutErrors);
+			const FString Ritual = T.Get(Row, T.FindColumn(TEXT("Ritual"))).TrimStartAndEnd();
+			D.Ritual = Ritual.IsEmpty() || Ritual == TEXT("任意") ? NAME_None : FName(*Ritual);
+			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
+			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Distance")), D.Distance, OutErrors);
+			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Deadline")), D.Deadline, OutErrors);
+			ParseRewards(T, Row, TEXT("Rewards"), D.Rewards, OutErrors);
+			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), D.Weight, OutErrors);
+			XWData::ParseIdList(T, Row, TEXT("Gods"), D.Gods);
+			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Tutorial")), D.TutorialOrder, OutErrors);
+			D.Words[0] = T.Get(Row, T.FindColumn(TEXT("Primal")));
+			D.Words[1] = T.Get(Row, T.FindColumn(TEXT("Restrained")));
+			D.Words[2] = T.Get(Row, T.FindColumn(TEXT("Deliberate")));
+			if (OutErrors.Num() != Before) { continue; }
+			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }
+			if (D.Count < 1 || D.Deadline < 1) { OutErrors.Add(T.Where(Row) + TEXT(" Count、Deadline 要 ≥ 1")); continue; }
+			if (!D.Ritual.IsNone() && !XWRituals::Find(D.Ritual)) { OutErrors.Add(T.Where(Row, TEXT("Ritual")) + TEXT(" 没有这种仪式：") + D.Ritual.ToString()); continue; }
+			if ((D.Theme == EOracleTheme::Tutorial) != (D.TutorialOrder > 0)) { OutErrors.Add(T.Where(Row, TEXT("Tutorial")) + TEXT(" 引导的牌要填第几张，别的牌填 0")); continue; }
+			Out.Add(MoveTemp(D));
+		}
+		Cards() = MoveTemp(Out);
+		CardsLoaded() = true;
+	}
+
+	void LoadGods(TArray<FString>& OutErrors)
+	{
+		TArray<FString> Required = { TEXT("God") };
+		for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { Required.Add(GetOracleThemeName((EOracleTheme)I)); }   // 引导不按性格
+		TMap<FName, TArray<float>> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(GodFile, Required, T, OutErrors);
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FName God = XWData::ParseIdCell(T, Row, TEXT("God"));
+			if (God.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("God")) + TEXT(" 缺途径 Id")); continue; }
+			TArray<float> Values;
+			Values.Init(1.0f, (int32)EOracleTheme::Num);
+			bool bOk = true;
+			for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { bOk &= XWData::ParseFloat(T, Row, T.FindColumn(GetOracleThemeName((EOracleTheme)I)), Values[I], OutErrors); }
+			if (bOk) { Out.Add(God, Values); }
+		}
+		GodTable() = MoveTemp(Out);
+		GodsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GCards(TEXT("Oracles"), [](TArray<FString>& OutErrors) { LoadCards(OutErrors); });
+	FXWDataTableRegistrar GGods(TEXT("OracleGods"), [](TArray<FString>& OutErrors) { LoadGods(OutErrors); });
+
+	FOracleHand& HandOf(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		FOracleHand& Hand = World.OracleHands.FindOrAdd(Civ);
+		if (Hand.LastDrawn.Num() != (int32)EOracleTheme::Num) { Hand.LastDrawn.Init(INDEX_NONE, (int32)EOracleTheme::Num); }
+		if (Hand.NextDealTurn == INDEX_NONE) { Hand.NextDealTurn = World.OracleParams.FirstTurn; }
+		return Hand;
+	}
+
+	FString GodNameOf(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FGod* God = World.GetGods().Find(World.FindGodOf(Civ));
+		return God ? God->Name : FString(TEXT("神"));
+	}
+
+	int32 NearestOwnCityDistance(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		int32 Best = MAX_int32;
+		for (FCityHandle H : Cities)
+		{
+			if (const FCity* City = World.GetCities().Find(H)) { Best = FMath::Min(Best, World.GetGrid().GetDistance(City->CenterTile, Tile)); }
+		}
+		return Best;
+	}
+
+	/** 编年史：神谕降下 / 完成 / 到期（犹格文明的会弹布告） */
+	void Note(FXWWorld& World, EChronicleKind Kind, FCivilizationHandle Civ, const FOracleDef& Def, const FString& Other, int32 Count)
+	{
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.Civ = Civ;
+		Entry.God = World.FindGodOf(Civ);
+		Entry.SubjectName = GodNameOf(World, Civ);
+		Entry.OtherName = Other;
+		Entry.Id = Def.Id;
+		Entry.Count = Count;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	void GiveRewards(FXWWorld& World, FCivilizationHandle CivHandle, const FOracleDef& Def, FString& OutText)
+	{
+		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const bool bPlayer = World.IsPlayerControlled(CivHandle);
+		TArray<FString> Parts;
+		for (const FOracleRewardLine& R : Def.Rewards)
+		{
+			switch (R.Kind)
+			{
+			case EOracleReward::TreasuryDivinity:
+				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount;
+				Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount));
+				break;
+			case EOracleReward::ResearchPush:
+			{
+				const FProgressTreeSet& Trees = World.GetTrees();
+				for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+				{
+					const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
+					const FProgressNode* Def2 = Node.IsNone() ? nullptr : Trees.FindNode(Node);
+					if (!Def2) { continue; }
+					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams, World.GetWorldEra());
+					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
+					Invested = FMath::Min(Cost, Invested + Cost * R.Amount);   // 推满了等下一次投燃料时研完
+				}
+				Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * 100.0f));
+				break;
+			}
+			case EOracleReward::AdamChild:
+				if (bPlayer) { World.AdamOffers += FMath::RoundToInt(R.Amount); Parts.Add(FString::Printf(TEXT("亚当多孕育 %d 次"), FMath::RoundToInt(R.Amount))); }
+				break;
+			case EOracleReward::ProtagonistCooldowns:
+				if (bPlayer) { World.ProtagonistCooldowns.Empty(); Parts.Add(TEXT("主角能力冷却清零")); }
+				break;
+			default:
+				break;
+			}
+		}
+		OutText = FString::Join(Parts, TEXT("、"));
+	}
+
+	bool Matches(const FXWWorld& World, const FOracleDef& Def, const FOracleOffering& O)
+	{
+		if (!Def.Ritual.IsNone() && Def.Ritual != O.Ritual) { return false; }
+		switch (Def.Requirement)
+		{
+		case EOracleRequirement::OfferAppeasement:    return O.Kind == ERitualVictim::Appeasement;
+		case EOracleRequirement::SacrificeMonster:    return O.Kind == ERitualVictim::DownedMonster;
+		case EOracleRequirement::FarSacrifice:        return O.Tile != INDEX_NONE && NearestOwnCityDistance(World, O.Civ, O.Tile) >= Def.Distance;
+		case EOracleRequirement::SacrificeOwn:        return O.Kind == ERitualVictim::OwnPerson;
+		case EOracleRequirement::SacrificeNestMother: return O.Kind == ERitualVictim::DownedMonster && O.bNestMother;
+		case EOracleRequirement::SacrificeHeretic:    return O.VictimGod.IsSet() && O.VictimGod != World.FindGodOf(O.Civ);
+		default:                                      return false;
+		}
+	}
+
+	/** 按局面、神的性格、冷落抽一张（不动世界的随机流：随机数由文明和回合现算） */
+	const FOracleDef* Draw(const FXWWorld& World, FCivilizationHandle Civ, const FOracleHand& Hand)
+	{
+		const FGod* God = World.GetGods().Find(World.FindGodOf(Civ));
+		const FName Pathway = God ? God->Pathway : NAME_None;
+		const int32 Turn = World.GetCurrentTurn();
+		TArray<const FOracleDef*> Pool;
+		TArray<float> Weights;
+		float Sum = 0.0f;
+		float Situation[(int32)EOracleTheme::Num] = {};
+		for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { Situation[I] = GetSituationWeight(World, Civ, (EOracleTheme)I); }
+		for (const FOracleDef& D : GetAll())
+		{
+			if (D.Theme == EOracleTheme::Tutorial || Situation[(int32)D.Theme] <= 0.0f) { continue; }
+			if (D.Gods.Num() > 0 && !D.Gods.Contains(Pathway)) { continue; }
+			const int32 Last = Hand.LastDrawn.IsValidIndex((int32)D.Theme) ? Hand.LastDrawn[(int32)D.Theme] : INDEX_NONE;
+			const float Neglect = 1.0f + World.OracleParams.NeglectPerTurn * (Turn - (Last == INDEX_NONE ? 0 : Last));
+			const float W = D.Weight * Situation[(int32)D.Theme] * GetGodMultiplier(Pathway, D.Theme) * Neglect;
+			if (W <= 0.0f) { continue; }
+			Pool.Add(&D);
+			Weights.Add(W);
+			Sum += W;
+		}
+		if (Pool.Num() == 0) { return nullptr; }
+		FRandomStream Rand(HashCombine(HashCombine(GetTypeHash(Civ.Index), GetTypeHash(Civ.Generation)), GetTypeHash(Turn)));
+		float Roll = Rand.FRand() * Sum;
+		for (int32 I = 0; I < Pool.Num(); ++I)
+		{
+			Roll -= Weights[I];
+			if (Roll < 0.0f) { return Pool[I]; }
+		}
+		return Pool.Last();
+	}
+
+	void Give(FXWWorld& World, FCivilizationHandle Civ, FOracleHand& Hand, const FOracleDef& Def)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		Hand.Card = Def.Id;
+		Hand.DealtTurn = Turn;
+		Hand.Deadline = Turn + Def.Deadline - 1;
+		Hand.Progress = 0;
+		Hand.LastDrawn[(int32)Def.Theme] = Turn;
+		if (Def.Theme == EOracleTheme::Tutorial) { Hand.TutorialStep = FMath::Max(Hand.TutorialStep, Def.TutorialOrder); }
+		const FString Words = GetWords(World, Civ, Def);
+		const FString Other = FString::Printf(TEXT("「%s」：%s，%d 回合内（到第 %d 回合）%s"), *Def.Name, *DescribeRequirement(Def, 0), Def.Deadline, Hand.Deadline,
+			Words.IsEmpty() ? TEXT("") : *FString::Printf(TEXT("——「%s」"), *Words));
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s向「%s」降下神谕%s"), *GodNameOf(World, Civ), *World.GetEntities().FindCivilization(Civ)->Name, *Other);
+		Note(World, EChronicleKind::OracleDealt, Civ, Def, Other, Def.Deadline);
+	}
+}
+
+const TArray<FOracleDef>& GetAll()
+{
+	if (!CardsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadCards(Errors);
+		XWData::LogErrors(TEXT("Oracles"), Errors);
+	}
+	return Cards();
+}
+
+const FOracleDef* Find(FName Id)
+{
+	return GetAll().FindByPredicate([Id](const FOracleDef& D) { return D.Id == Id; });
+}
+
+float GetGodMultiplier(FName Pathway, EOracleTheme Theme)
+{
+	if (!GodsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadGods(Errors);
+		XWData::LogErrors(TEXT("OracleGods"), Errors);
+	}
+	const TArray<float>* Values = GodTable().Find(Pathway);
+	return Values && Values->IsValidIndex((int32)Theme) ? (*Values)[(int32)Theme] : 1.0f;
+}
+
+float GetSituationWeight(const FXWWorld& World, FCivilizationHandle Civ, EOracleTheme Theme)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	switch (Theme)
+	{
+	case EOracleTheme::Door:   // 本国见过的格越少越高（至少 0.1）
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Civ);
+		const int32 Total = World.GetGrid().GetTileCount();
+		if (!Knowledge || Total <= 0) { return 0.0f; }
+		int32 Seen = 0;
+		for (int32 T = 0; T < Total; ++T) { if (Knowledge->IsExplored(T)) { ++Seen; } }
+		return FMath::Max(0.1f, 1.0f - (float)Seen / Total);
+	}
+	case EOracleTheme::Restraint:   // 人口超住房的人数
+	{
+		float Over = 0.0f;
+		for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H)) { Over += FMath::Max(0.0f, City->GetPopulation() - City->Housing); } }
+		return Over;
+	}
+	case EOracleTheme::Crusade:   // 本国城附近的巢穴数
+	{
+		int32 Near = 0;
+		for (const FMonsterNest& Nest : World.MonsterNests)
+		{
+			if (NearestOwnCityDistance(World, Civ, Nest.Tile) <= World.OracleParams.NestRange) { ++Near; }
+		}
+		return Near;
+	}
+	case EOracleTheme::Purge:   // 本国城里信别的神的人
+	{
+		const FGodHandle Own = World.FindGodOf(Civ);
+		int32 Heretics = 0;
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (!City) { continue; }
+			for (FPersonHandle P : City->Citizens)
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(P);
+				if (Person && Person->BelievedGod.IsSet() && Person->BelievedGod != Own) { ++Heretics; }
+			}
+		}
+		return Heretics;
+	}
+	default:
+		return 0.0f;
+	}
+}
+
+void Tick(FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);   // 注册表序：确定
+	for (FCivilizationHandle Civ : Civs)
+	{
+		if (!World.GetEntities().FindCivilization(Civ) || !World.FindGodOf(Civ).IsSet()) { continue; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		if (Cities.Num() == 0) { continue; }
+		FOracleHand& Hand = HandOf(World, Civ);
+		if (!Hand.Card.IsNone())
+		{
+			if (Turn > Hand.Deadline) { Expire(World, Civ); }
+			continue;
+		}
+		if (Turn < Hand.NextDealTurn) { continue; }
+		const FOracleDef* Def = nullptr;
+		if (World.IsPlayerControlled(Civ))   // 犹格文明：先按顺序发引导
+		{
+			for (const FOracleDef& D : GetAll()) { if (D.TutorialOrder == Hand.TutorialStep + 1) { Def = &D; break; } }
+		}
+		if (!Def) { Def = Draw(World, Civ, Hand); }
+		if (Def) { Give(World, Civ, Hand, *Def); }
+	}
+}
+
+void OnRitual(FXWWorld& World, const FOracleOffering& Offering)
+{
+	FOracleHand* Hand = World.OracleHands.Find(Offering.Civ);
+	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
+	if (!Def || !Matches(World, *Def, Offering)) { return; }
+	++Hand->Progress;
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的神谕「%s」进度 %d / %d"), *World.GetEntities().FindCivilization(Offering.Civ)->Name, *Def->Name, Hand->Progress, Def->Count);
+	if (Hand->Progress >= Def->Count) { Fulfill(World, Offering.Civ); }
+}
+
+bool Deal(FXWWorld& World, FCivilizationHandle Civ, FName Card)
+{
+	const FOracleDef* Def = Find(Card);
+	if (!Def || !World.GetEntities().FindCivilization(Civ)) { return false; }
+	Give(World, Civ, HandOf(World, Civ), *Def);
+	return true;
+}
+
+void Fulfill(FXWWorld& World, FCivilizationHandle Civ)
+{
+	FOracleHand& Hand = HandOf(World, Civ);
+	const FOracleDef* Def = Find(Hand.Card);
+	if (!Def) { return; }
+	FString RewardText;
+	GiveRewards(World, Civ, *Def, RewardText);
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」完成了神谕「%s」：%s"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, *RewardText);
+	Note(World, EChronicleKind::OracleFulfilled, Civ, *Def, FString::Printf(TEXT("「%s」（%s）"), *Def->Name, RewardText.IsEmpty() ? TEXT("没有奖励") : *RewardText), Hand.Progress);
+	Hand.Card = NAME_None;
+	Hand.Progress = 0;
+	Hand.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
+}
+
+void Expire(FXWWorld& World, FCivilizationHandle Civ)
+{
+	FOracleHand& Hand = HandOf(World, Civ);
+	const FOracleDef* Def = Find(Hand.Card);
+	if (Def)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的神谕「%s」到期没完成（%d / %d）"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, Hand.Progress, Def->Count);
+		Note(World, EChronicleKind::OracleExpired, Civ, *Def, FString::Printf(TEXT("「%s」"), *Def->Name), Hand.Progress);
+	}
+	Hand.Card = NAME_None;
+	Hand.Progress = 0;
+	Hand.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
+}
+
+FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def)
+{
+	const FGod* God = World.GetGods().Find(World.FindGodOf(Civ));
+	const int32 Disposition = God ? (int32)GetOracleDispositionForTier(God->GetLucidityTier()) : 0;
+	return Def.Words[FMath::Clamp(Disposition, 0, 2)];
+}
+
+FString DescribeRequirement(const FOracleDef& Def, int32 Progress)
+{
+	FString What;
+	switch (Def.Requirement)
+	{
+	case EOracleRequirement::OfferAppeasement:    What = TEXT("供奉一件安抚物"); break;
+	case EOracleRequirement::SacrificeMonster:    What = TEXT("献祭一只倒下的怪物"); break;
+	case EOracleRequirement::FarSacrifice:        What = FString::Printf(TEXT("在离本国最近的城 %d 格以外的地方完成一次献祭"), Def.Distance); break;
+	case EOracleRequirement::SacrificeOwn:        What = TEXT("献一个本国的人"); break;
+	case EOracleRequirement::SacrificeNestMother: What = TEXT("献一只倒下的巢母"); break;
+	case EOracleRequirement::SacrificeHeretic:    What = TEXT("献一个信别的神的人"); break;
+	default:                                      What = GetOracleRequirementName(Def.Requirement); break;
+	}
+	if (!Def.Ritual.IsNone()) { if (const FRitualDef* R = XWRituals::Find(Def.Ritual)) { What += FString::Printf(TEXT("（用%s）"), *R->Name); } }
+	return Def.Count > 1 || Progress > 0 ? FString::Printf(TEXT("%s（%d / %d）"), *What, Progress, Def.Count) : What;
+}
+
+FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FOracleHand* Hand = World.OracleHands.Find(Civ);
+	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
+	if (!Def)
+	{
+		const int32 Next = Hand ? Hand->NextDealTurn : World.OracleParams.FirstTurn;
+		return FString::Printf(TEXT("没有神谕（下一张最早第 %d 回合）"), Next);
+	}
+	return FString::Printf(TEXT("「%s」（%s）：%s，到第 %d 回合"), *Def->Name, GetOracleThemeName(Def->Theme), *DescribeRequirement(*Def, Hand->Progress), Hand->Deadline);
+}
+
+}

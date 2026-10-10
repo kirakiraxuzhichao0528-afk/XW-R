@@ -53,6 +53,7 @@
 #include "World/Sequence.h"
 #include "World/LandmarkTrials.h"
 #include "World/Rituals.h"
+#include "World/Oracles.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
@@ -1001,6 +1002,11 @@ public:
 	/** 地上的资源堆（D-2a：没有文明的击杀者、怪物倒下满回合自己死时的掉落；谁先站上去归谁） */
 	TArray<FGroundLoot> GroundLoot;
 
+	/** 神谕的参数（`Params.csv` 的 Oracle 段，玩家介入 D-3b） */
+	FOracleParams OracleParams;
+	/** 各文明手上的神谕（D-3b；`XWOracles::Tick` 发牌、到期） */
+	TMap<FCivilizationHandle, FOracleHand> OracleHands;
+
 	/** 神迹被谁拿走：先通关的文明，之后神迹关闭、别的文明不能再闯（玩家介入 B-c）。那个文明没了也照样关着 */
 	TMap<FName, FCivilizationHandle> LandmarkClaims;
 
@@ -1359,7 +1365,8 @@ public:
 	// ⭐ 同日（玩家介入 D-2b）：`FCity::PrayerKind / PrayerUntil`（祈愿）、`FRitualRun::TargetCity / Choice` —— 91 → 92。
 	// ⭐ 同日（玩家介入 D-2c）：`FPerson::FromCity`（出发城）—— 92 → 93。
 	// ⭐ 同日（玩家介入 D-3a）：`FRitualRun::Item / InCity / Luxuries`（供奉、城里献祭、附带奇珍）—— 93 → 94。
-	static constexpr int32 SaveStateVersion = 94;
+	// ⭐ 同日（玩家介入 D-3b）：`OracleHands`（各文明手上的神谕）、编年史加「神谕降下 / 完成 / 到期」—— 94 → 95。
+	static constexpr int32 SaveStateVersion = 95;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

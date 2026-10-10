@@ -40,6 +40,7 @@
 #include "World/Aging.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
+#include "World/Oracles.h"
 
 namespace
 {
@@ -346,6 +347,14 @@ namespace
 		V.Field(TEXT("LuxuryMaxPieces"), P.LuxuryMaxPieces);
 	}
 
+	void Visit(FOracleParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FirstTurn"), P.FirstTurn);
+		V.Field(TEXT("Gap"), P.Gap);
+		V.Field(TEXT("NeglectPerTurn"), P.NeglectPerTurn);
+		V.Field(TEXT("NestRange"), P.NestRange);
+	}
+
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
@@ -538,6 +547,7 @@ namespace
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
+			MakeEntry<FOracleParams>(TEXT("Oracle")),
 		};
 		return List;
 	}
@@ -724,3 +734,4 @@ XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
+XW_DEFINE_PARAMS(FOracleParams)

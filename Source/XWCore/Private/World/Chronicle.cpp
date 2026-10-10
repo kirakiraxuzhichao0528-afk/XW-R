@@ -34,6 +34,9 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::WonderBuilt:      return TEXT("构筑神迹建成");
 	case EChronicleKind::BarrierLifted:    return TEXT("屏障撤去");
 	case EChronicleKind::ProtagonistReturned: return TEXT("门后归来");
+	case EChronicleKind::OracleDealt:         return TEXT("神谕降下");
+	case EChronicleKind::OracleFulfilled:     return TEXT("神谕完成");
+	case EChronicleKind::OracleExpired:       return TEXT("神谕到期");
 	default:                               return TEXT("?");
 	}
 }

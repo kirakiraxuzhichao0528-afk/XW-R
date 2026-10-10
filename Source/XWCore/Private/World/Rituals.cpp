@@ -16,6 +16,7 @@
 #include "World/Commands.h"
 #include "World/Experience.h"
 #include "World/Monsters.h"
+#include "World/Oracles.h"
 #include "World/ReasonPool.h"
 #include "World/ResourceTypes.h"
 #include "World/Items.h"
@@ -184,16 +185,29 @@ namespace
 				God->Reason += Reason;
 				It->StoredReason = 0.0f;
 			}
+			FOracleOffering Offering;   // 神谕（D-3b）
+			Offering.Civ = Run.Civ;
+			Offering.Ritual = Run.Ritual;
+			Offering.Kind = ClassifyItem(World, Run.Item);
+			Offering.Tile = World.GetCities().Find(Run.InCity) ? World.GetCities().Find(Run.InCity)->CenterTile : INDEX_NONE;
 			XWItems::Destroy(World, Run.Item);
 			const float ToTreasury = Reason * Mult;
 			Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
 			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的「%s」主持%s，供奉了「%s」：理性 %.0f 归%s，国库神性 +%.0f（回报 ×%.1f）"),
 				*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *ItemName, Reason, God ? *God->Name : TEXT("?"), ToTreasury, Mult);
+			XWOracles::OnRitual(World, Offering);
 			return;
 		}
 
 		FPerson* Victim = World.GetEntities().FindPerson(Run.Victim);
 		if (!Victim) { return; }
+		FOracleOffering Offering;   // 神谕（D-3b）：死之前记下祭品是什么
+		Offering.Civ = Run.Civ;
+		Offering.Ritual = Run.Ritual;
+		Offering.Kind = ClassifyVictim(World, Run.Civ, Run.Victim);
+		Offering.bNestMother = World.MonsterNests.ContainsByPredicate([&Run](const FMonsterNest& N) { return N.Mother == Run.Victim; });
+		Offering.VictimGod = Victim->BelievedGod;
+		Offering.Tile = Run.InCity.IsSet() ? (World.GetCities().Find(Run.InCity) ? World.GetCities().Find(Run.InCity)->CenterTile : INDEX_NONE) : Run.HostTile;
 		const float Reason = Victim->ReasonCapacity;
 		if (God && !bYog && Reason > 0.0f)   // 别的神：理性加到神身上（犹格的理性就是犹格池，下面死的时候照常回池）
 		{
@@ -233,6 +247,7 @@ namespace
 		{
 			World.KillPerson(Run.Victim, Run.Host);
 		}
+		XWOracles::OnRitual(World, Offering);
 	}
 }
 

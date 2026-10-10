@@ -62,6 +62,7 @@ FXWWorld::FXWWorld()
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
 	RitualParams = XWParams::Get<FRitualParams>();   // 玩家介入 D-2a
+	OracleParams = XWParams::Get<FOracleParams>();   // 玩家介入 D-3b
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
@@ -2487,6 +2488,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWEquip::TickPickup(*this);
 	XWRituals::TickGroundLoot(*this);   // 地上的资源堆（D-2a）
 	XWRituals::Tick(*this);             // 献祭（D-2a）
+	XWOracles::Tick(*this);             // 神谕：到期、发牌（D-3b）
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);

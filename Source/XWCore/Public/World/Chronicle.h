@@ -65,6 +65,9 @@ enum class EChronicleKind : uint8
 	WonderBuilt,       // 构筑神迹建成：Civ、City、Id = 神迹、Tile、对方名 = 神迹名
 	BarrierLifted,     // 犹格撤去屏障：全世界
 	ProtagonistReturned, // 主角从门后归来（玩家介入 C-1c）：Person、Civ、City = 首都、Count = 第几次、Amount = 加的响动
+	OracleDealt,       // 神谕降下（玩家介入 D-3b）：Civ、God、主角名 = 神名、对方名 = 牌名与要求和神的话、Id = 牌、Count = 期限
+	OracleFulfilled,   // 神谕完成：同上，对方名 = 牌名与奖励、Count = 进度
+	OracleExpired,     // 神谕到期没完成：同上，对方名 = 牌名、Count = 进度
 
 	Num
 };

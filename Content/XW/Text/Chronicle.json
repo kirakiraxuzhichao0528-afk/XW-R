@@ -19,5 +19,8 @@
   "神迹通关": "第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。",
   "构筑神迹建成": "第 {Turn} 回合，「{Civ}」在「{Subject}」建成了神迹「{Other}」。",
   "屏障撤去": "第 {Turn} 回合，犹格撤去了屏障（{Subject}），外神从此可以降临。",
-  "门后归来": "第 {Turn} 回合，「{Civ}」的{Subject}倒下后从门后归来（第 {Count} 次）。"
+  "门后归来": "第 {Turn} 回合，「{Civ}」的{Subject}倒下后从门后归来（第 {Count} 次）。",
+  "神谕降下": "第 {Turn} 回合，{Subject}向「{Civ}」降下神谕{Other}。",
+  "神谕完成": "第 {Turn} 回合，「{Civ}」完成了{Subject}的神谕{Other}。",
+  "神谕到期": "第 {Turn} 回合，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。"
 }
