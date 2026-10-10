@@ -11,6 +11,8 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/AppeasementTypes.h"
 #include "World/Commands.h"
+#include "World/Diplomacy.h"
+#include "World/ResourceTypes.h"
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/Oracles.h"
@@ -21,6 +23,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -32,9 +35,10 @@ FString FXWOraclePanelData::Signature() const
 	FString S = Header + Notice + FString::Join(OracleLines, TEXT("/")) + FString::Join(RunLines, TEXT("/"));
 	for (const FXWOracleVictim& V : Victims)
 	{
-		S += V.Title + FString::Join(V.HostNames, TEXT(","));
+		S += V.Title + FString::Join(V.HostNames, TEXT(",")) + FString::FromInt(V.HostIndex);
 		for (const FXWOracleOption& O : V.Options) { S += O.Label + O.Detail + O.Why + (O.bEnabled ? TEXT("1") : TEXT("0")) + (O.bOracle ? TEXT("@") : TEXT("")); }
 	}
+	for (const FXWOracleLuxury& L : Luxuries) { S += L.Id.ToString() + FString::FromInt(L.Count) + (L.bChecked ? TEXT("+") : TEXT("-")) + (L.bEnabled ? TEXT("1") : TEXT("0")); }
 	return S;
 }
 
@@ -79,7 +83,7 @@ namespace
 	}
 
 	/** 一行祭品的仪式按钮：每种能献这一类的仪式一个（祈愿三个）；按默认主持者算花费、检查能不能下 */
-	void AddOptions(const FXWWorld& World, FCivilizationHandle Civ, FXWOracleVictim& V, ERitualVictim Kind, FCityHandle PrayerCity)
+	void AddOptions(const FXWWorld& World, FCivilizationHandle Civ, FXWOracleVictim& V, ERitualVictim Kind, FCityHandle PrayerCity, const TArray<FName>& Luxuries)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		for (const FRitualDef& Def : XWRituals::GetAll())
@@ -97,6 +101,8 @@ namespace
 				Cmd.Id = Def.Id;
 				Cmd.Target = V.Target;
 				Cmd.Item = V.Item;
+				Cmd.Ids = Luxuries;
+				const float Mult = Def.RewardCoefficient + Luxuries.Num() * World.RitualParams.LuxuryBonus;
 				if (Def.Reward == ERitualReward::Prayer)
 				{
 					O.Slot = K;
@@ -114,20 +120,20 @@ namespace
 				{
 					const FItemInstance* It = World.Items.Find(V.Item);
 					const float Reason = It ? It->StoredReason : 0.0f;
-					Gain = FString::Printf(TEXT("理性 %.0f 归神 · 国库神性 +%.0f"), Reason, Reason * Def.RewardCoefficient);
+					Gain = FString::Printf(TEXT("理性 %.0f 归神 · 国库神性 +%.0f"), Reason, Reason * Mult);
 				}
 				else if (Def.Reward == ERitualReward::Prayer)
 				{
 					const float D = XWRituals::GetVictimDivinity(World, V.Target);
 					const FRitualParams& P = World.RitualParams;
-					const int32 Lasts = FMath::Max(1, FMath::RoundToInt((FMath::RoundToInt(P.PrayerBaseTurns) + FMath::CeilToInt(D / FMath::Max(1.0f, P.PrayerTurnsPerDivinity))) * Def.RewardCoefficient));
+					const int32 Lasts = FMath::Max(1, FMath::RoundToInt((FMath::RoundToInt(P.PrayerBaseTurns) + FMath::CeilToInt(D / FMath::Max(1.0f, P.PrayerTurnsPerDivinity))) * Mult));
 					const FCity* City = World.GetCities().Find(PrayerCity);
 					Gain = FString::Printf(TEXT("「%s」%s %d 回合"), City ? *City->Name : TEXT("?"), GetPrayerKindName((EPrayerKind)K), Lasts);
 				}
 				else
 				{
 					const float D = XWRituals::GetVictimDivinity(World, V.Target);
-					Gain = FString::Printf(TEXT("神性 %.0f 给神 · 回国库 %.0f"), D * Def.GodDivinityShare, D * (1.0f - Def.GodDivinityShare) * Def.RewardCoefficient);
+					Gain = FString::Printf(TEXT("神性 %.0f 给神 · 回国库 %.0f"), D * Def.GodDivinityShare, D * (1.0f - Def.GodDivinityShare) * Mult);
 				}
 				O.Detail = FString::Printf(TEXT("%d 回合 · 共 %.0f 神性 · %s"), Turns, Turns * PerTurn, *Gain);
 				O.bOracle = XWOracles::WouldAdvance(World, Civ, Cmd);
@@ -137,19 +143,19 @@ namespace
 					const FString Node = Def.Unlock.ToString();
 					O.Why = FString::Printf(TEXT("还没研究出「%s」"), *Node);
 				}
-				else if (V.Hosts.Num() == 0) { O.Why = TEXT("没有能主持的人"); }
+				else if (!V.Hosts.IsValidIndex(V.HostIndex)) { O.Why = TEXT("没有能主持的人"); }
 				else
 				{
-					Cmd.Actor = V.Hosts[0];
-					Cmd.Issuer = XWRituals::GetOrderer(World, V.Hosts[0]);
+					Cmd.Actor = V.Hosts[V.HostIndex];
+					Cmd.Issuer = XWRituals::GetOrderer(World, Cmd.Actor);
 					if (!Cmd.Issuer.IsSet()) { O.Why = TEXT("律令之后才有王和城主下令"); }
 					else
 					{
 						const FCommandResult R = XWCommand::Check(World, Cmd);
 						if (!R.bOk) { O.Why = R.Text; }
+						else { O.bEnabled = true; }
 					}
 				}
-				O.bEnabled = false;
 				V.Options.Add(O);
 			}
 		}
@@ -164,7 +170,24 @@ FString XWOraclePanel::TopBarText(const FXWWorld& World, FCivilizationHandle Civ
 	return FString::Printf(TEXT("神谕：%s · 还剩 %d 回合"), *Def->Name, FMath::Max(0, Hand->Deadline - World.GetCurrentTurn() + 1));
 }
 
-void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWOraclePanelData& Out)
+FXWCommand XWOraclePanel::MakeCommand(const FXWWorld& World, const FXWOracleVictim& Victim, const FXWOracleOption& Option, const TArray<FName>& Luxuries)
+{
+	FXWCommand C;
+	C.Verb = ECommandVerb::Sacrifice;
+	C.Source = ECommandSource::Player;
+	C.Actor = Victim.Hosts.IsValidIndex(Victim.HostIndex) ? Victim.Hosts[Victim.HostIndex] : FPersonHandle();
+	C.Issuer = XWRituals::GetOrderer(World, C.Actor);
+	C.City = XWRituals::GetDeciderCity(World, C.Actor);
+	C.Id = Option.Ritual;
+	C.Target = Victim.Target;
+	C.Item = Victim.Item;
+	C.Slot = Option.Slot;
+	C.TargetCity = Option.TargetCity;
+	C.Ids = Luxuries;
+	return C;
+}
+
+void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, const FXWOracleSelection& Sel, FXWOraclePanelData& Out)
 {
 	Out = FXWOraclePanelData();
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -212,6 +235,33 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 
 	if (!bAnyRitual) { Out.Notice = TEXT("律令之后才能献祭：契约神谕解锁血饲和供奉，皈依神谕解锁祈愿"); }
 
+	// --- 奇珍（附带，D-6c）：库里有的，按 Id 排；勾的只留还在库里、没超份数的 ---
+	TArray<FName> LuxIds;
+	Civ->ResourceStockpile.GetKeys(LuxIds);
+	LuxIds.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+	TArray<FName> Chosen;
+	for (const FName& Id : LuxIds)
+	{
+		const FResourceDefinition* Def = XWResources::Find(Id);
+		const int32 Count = FMath::FloorToInt(Civ->GetStockpile(Id));
+		if (!Def || Def->Class != EResourceClass::Luxury || Count < 1) { continue; }
+		FXWOracleLuxury L;
+		L.Id = Id;
+		L.Name = Def->DisplayName;
+		L.Count = Count;
+		L.bChecked = Sel.Luxuries.Contains(Id) && Chosen.Num() < World.RitualParams.LuxuryMaxPieces;
+		if (L.bChecked) { Chosen.Add(Id); }
+		Out.Luxuries.Add(L);
+	}
+	for (FXWOracleLuxury& L : Out.Luxuries) { L.bEnabled = L.bChecked || Chosen.Num() < World.RitualParams.LuxuryMaxPieces; }
+	auto PickHost = [&Sel](FXWOracleVictim& V)
+	{
+		const FPersonHandle* Want = Sel.Hosts.Find(V.Key);
+		const int32 I = Want ? V.Hosts.IndexOfByKey(*Want) : INDEX_NONE;
+		V.HostIndex = I == INDEX_NONE ? 0 : I;
+	};
+	auto KeyOf = [](const TCHAR* Prefix, int32 Index, int32 Generation) { return FString::Printf(TEXT("%s%d.%d"), Prefix, Index, Generation); };
+
 	// --- 右栏：能献的 ---
 	// ① 地图上倒下的别人：身边（同一格或挨着）有本国能主持的人才列
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
@@ -232,8 +282,10 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			}
 		}
 		if (V.Hosts.Num() == 0) { return; }
+		V.Key = KeyOf(TEXT("P"), H.Index, H.Generation);
+		PickHost(V);
 		V.Title = FString::Printf(TEXT("%s（%s）"), *P.Name, GetRitualVictimName(Kind));
-		AddOptions(World, CivHandle, V, Kind, NearestOwnCity(World, CivHandle, World.GetEntities().FindPerson(V.Hosts[0])->TileIndex));
+		AddOptions(World, CivHandle, V, Kind, NearestOwnCity(World, CivHandle, World.GetEntities().FindPerson(V.Hosts[V.HostIndex])->TileIndex), Chosen);
 		Out.Victims.Add(MoveTemp(V));
 	});
 
@@ -253,8 +305,13 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			FXWOracleVictim V;
 			V.Target = H;
 			for (FPersonHandle Q : CityHosts) { if (Q != H) { V.Hosts.Add(Q); V.HostNames.Add(PersonNameOf(World, Q)); } }
-			V.Title = FString::Printf(TEXT("%s（本国的人 · 「%s」· 神性上限 %.0f）"), *P->Name, *City->Name, XWRituals::GetVictimDivinity(World, H));
-			AddOptions(World, CivHandle, V, ERitualVictim::OwnPerson, CityHandle);
+			V.Key = KeyOf(TEXT("P"), H.Index, H.Generation);
+			V.bOwnPerson = true;
+			V.bProtagonist = P->bProtagonist;
+			V.bKing = XWDiplomacy::GetKing(World, CivHandle) == H;
+			PickHost(V);
+			V.Title = FString::Printf(TEXT("%s（本国的人 · 「%s」· 神性上限 %.0f%s）"), *P->Name, *City->Name, XWRituals::GetVictimDivinity(World, H), P->bProtagonist ? TEXT(" · 主角") : V.bKing ? TEXT(" · 王") : TEXT(""));
+			AddOptions(World, CivHandle, V, ERitualVictim::OwnPerson, CityHandle, Chosen);
 			Out.Victims.Add(MoveTemp(V));
 		}
 		TArray<FItemHandle> Stored;
@@ -271,8 +328,10 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			FXWOracleVictim V;
 			V.Item = Item;
 			for (FPersonHandle Q : CityHosts) { V.Hosts.Add(Q); V.HostNames.Add(PersonNameOf(World, Q)); }
+			V.Key = KeyOf(TEXT("I"), Item.Index, Item.Generation);
+			PickHost(V);
 			V.Title = FString::Printf(TEXT("%s（%s · 理性 %.0f）"), *ItemNameOf(World, Item), GetRitualVictimName(Kind), It->StoredReason);
-			AddOptions(World, CivHandle, V, Kind, CityHandle);
+			AddOptions(World, CivHandle, V, Kind, CityHandle, Chosen);
 			Seen.Add(Key, Out.Victims.Num());
 			RowOf.SetNumZeroed(Out.Victims.Num() + 1);
 			RowOf[Out.Victims.Num()] = 1;
@@ -292,6 +351,9 @@ void SXWOraclePanel::Construct(const FArguments& InArgs)
 {
 	DataGetter = InArgs._DataGetter;
 	OnClose = InArgs._OnClose;
+	OnHost = InArgs._OnHost;
+	OnLuxury = InArgs._OnLuxury;
+	OnIssue = InArgs._OnIssue;
 	TFunction<const FXWOraclePanelData*()> Get = DataGetter;
 	auto Column = [](const FText& Title, TSharedPtr<SVerticalBox>& Box, float Width) -> TSharedRef<SWidget>
 	{
@@ -342,6 +404,7 @@ void SXWOraclePanel::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f) [ Column(LOCTEXT("Runs", "进行中的仪式"), RunBox, 280.0f) ]
 					+ SHorizontalBox::Slot().AutoWidth() [ Column(LOCTEXT("Victims", "能献的"), VictimBox, 520.0f) ]
 				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f) [ SAssignNew(LuxuryBox, SVerticalBox) ]
 			]
 		]
 	];
@@ -363,7 +426,8 @@ FReply SXWOraclePanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& I
 
 void SXWOraclePanel::Rebuild()
 {
-	if (!OracleBox.IsValid() || !RunBox.IsValid() || !VictimBox.IsValid()) { return; }
+	if (!OracleBox.IsValid() || !RunBox.IsValid() || !VictimBox.IsValid() || !LuxuryBox.IsValid()) { return; }
+	LuxuryBox->ClearChildren();
 	OracleBox->ClearChildren();
 	RunBox->ClearChildren();
 	VictimBox->ClearChildren();
@@ -380,28 +444,38 @@ void SXWOraclePanel::Rebuild()
 	for (int32 I = 0; I < D->OracleLines.Num(); ++I) { Line(OracleBox, D->OracleLines[I], I == 0 ? XWColors::GoldHi : XWColors::Paper, I == 0); }
 	for (const FString& L : D->RunLines) { Line(RunBox, L, XWColors::Paper); }
 	if (!D->Notice.IsEmpty()) { Line(VictimBox, D->Notice, XWColors::PaperDim); }
-	for (const FXWOracleVictim& V : D->Victims)
+	for (int32 VI = 0; VI < D->Victims.Num(); ++VI)
 	{
+		const FXWOracleVictim& V = D->Victims[VI];
+		TSharedRef<SWrapBox> HostRow = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(4.0f, 2.0f));
+		HostRow->AddSlot().VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text(FText::FromString(V.HostNames.Num() > 0 ? TEXT("主持：") : TEXT("主持：没有能主持的人"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+		];
+		for (int32 HI = 0; HI < V.HostNames.Num(); ++HI)   // 玩家选主持者（D-6c）：一人一个按钮，选中的高亮
+		{
+			const FString Key = V.Key;
+			HostRow->AddSlot()
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(FText::FromString(V.HostNames[HI])).bSelected(HI == V.HostIndex)
+				.OnClicked_Lambda([this, Key, HI]() { OnHost.ExecuteIfBound(Key, HI); })
+			];
+		}
 		TSharedRef<SVerticalBox> Card = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(STextBlock).Text(FText::FromString(V.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(XWColors::Paper).AutoWrapText(true)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[
-				SNew(STextBlock)
-				.Text(FText::FromString(V.HostNames.Num() > 0
-					? FString::Printf(TEXT("主持：%s%s"), *V.HostNames[0], V.HostNames.Num() > 1 ? *FString::Printf(TEXT("（另有 %d 人可选）"), V.HostNames.Num() - 1) : TEXT(""))
-					: FString(TEXT("主持：没有能主持的人"))))
-				.Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
-			];
-		for (const FXWOracleOption& O : V.Options)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f) [ HostRow ];
+		for (int32 OI = 0; OI < V.Options.Num(); ++OI)
 		{
+			const FXWOracleOption& O = V.Options[OI];
 			const FString Text = FString::Printf(TEXT("%s · %s%s"), *O.Label, *O.Detail, O.bOracle ? TEXT(" · 合神谕") : TEXT(""));
 			Card->AddSlot().AutoHeight().Padding(0.0f, 3.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 			[
 				SNew(SXWButton).Kind(EXWButtonKind::Secondary).FontSize(EXWFontSize::Caption).Text(FText::FromString(Text)).IsEnabled(O.bEnabled)
 				.DisabledReason(FText::FromString(O.Why))
+				.OnClicked_Lambda([this, VI, OI]() { OnIssue.ExecuteIfBound(VI, OI); })
 			];
 			if (!O.Why.IsEmpty())
 			{
@@ -415,6 +489,28 @@ void SXWOraclePanel::Rebuild()
 		[
 			SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).Padding(FMargin(10.0f, 8.0f)) [ Card ]
 		];
+	}
+
+	// 奇珍（D-6c）：勾了的随下一次献祭一起献上
+	if (D->Luxuries.Num() > 0)
+	{
+		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0f, 4.0f));
+		Row->AddSlot().VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text(LOCTEXT("LuxHint", "附带奇珍（每份回报 +0.5，最多 3 种、不能同种；开始时扣，作废不退）：")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+		];
+		for (const FXWOracleLuxury& L : D->Luxuries)
+		{
+			const FName Id = L.Id;
+			Row->AddSlot()
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption)
+				.Text(FText::FromString(FString::Printf(TEXT("%s%s ×%d"), L.bChecked ? TEXT("已选 · ") : TEXT(""), *L.Name, L.Count)))
+				.bSelected(L.bChecked).IsEnabled(L.bEnabled)
+				.OnClicked_Lambda([this, Id]() { OnLuxury.ExecuteIfBound(Id); })
+			];
+		}
+		LuxuryBox->AddSlot().AutoHeight() [ Row ];
 	}
 }
 

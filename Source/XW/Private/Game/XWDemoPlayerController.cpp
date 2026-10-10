@@ -2191,7 +2191,10 @@ void AXWDemoPlayerController::OpenOraclePanel()
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 		OracleRoot = SNew(SXWOraclePanel)
 			.DataGetter([WeakThis]() -> const FXWOraclePanelData* { return WeakThis.IsValid() ? &WeakThis->OracleData : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseOraclePanel(); } });
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseOraclePanel(); } })
+			.OnHost_Lambda([WeakThis](FString Key, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnOracleHost(Key, Index); } })
+			.OnLuxury_Lambda([WeakThis](FName Id) { if (WeakThis.IsValid()) { WeakThis->OnOracleLuxury(Id); } })
+			.OnIssue_Lambda([WeakThis](int32 V, int32 O) { if (WeakThis.IsValid()) { WeakThis->OnOracleIssue(V, O); } });
 		GEngine->GameViewport->AddViewportWidgetContent(OracleRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bOracleOpen = true;
 		SetCameraLocked(true);
@@ -2216,7 +2219,79 @@ void AXWDemoPlayerController::RefreshOraclePanel(bool bForce)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 	if (!World || !Civ.IsSet()) { OracleData = FXWOraclePanelData(); return; }
-	XWOraclePanel::Build(*World, Civ, OracleData);
+	XWOraclePanel::Build(*World, Civ, OracleSel, OracleData);
+}
+
+FString AXWDemoPlayerController::DescribeOraclePanelForDev()
+{
+	RefreshOraclePanel(true);
+	FString S = OracleData.Header + TEXT("\n") + FString::Join(OracleData.OracleLines, TEXT("\n")) + TEXT("\n") + FString::Join(OracleData.RunLines, TEXT("\n"));
+	if (!OracleData.Notice.IsEmpty()) { S += TEXT("\n") + OracleData.Notice; }
+	for (int32 V = 0; V < OracleData.Victims.Num(); ++V)
+	{
+		const FXWOracleVictim& Row = OracleData.Victims[V];
+		S += FString::Printf(TEXT("\n[%d] %s ｜主持：%s"), V, *Row.Title, Row.HostNames.IsValidIndex(Row.HostIndex) ? *FString::Printf(TEXT("%s（%d / %d）"), *Row.HostNames[Row.HostIndex], Row.HostIndex, Row.HostNames.Num()) : TEXT("没有"));
+		for (int32 O = 0; O < Row.Options.Num(); ++O)
+		{
+			const FXWOracleOption& B = Row.Options[O];
+			S += FString::Printf(TEXT("\n    (%d) %s · %s%s%s"), O, *B.Label, *B.Detail, B.bOracle ? TEXT(" · 合神谕") : TEXT(""), B.bEnabled ? TEXT(" ｜能点") : *(TEXT(" ｜灰：") + B.Why));
+		}
+	}
+	for (const FXWOracleLuxury& L : OracleData.Luxuries) { S += FString::Printf(TEXT("\n奇珍 %s（%s）×%d%s%s"), *L.Name, *L.Id.ToString(), L.Count, L.bChecked ? TEXT(" 已勾") : TEXT(""), L.bEnabled ? TEXT("") : TEXT(" 灰")); }
+	return S;
+}
+
+void AXWDemoPlayerController::OnOracleHost(const FString& Key, int32 HostIndex)
+{
+	const FXWOracleVictim* V = OracleData.Victims.FindByPredicate([&Key](const FXWOracleVictim& X) { return X.Key == Key; });
+	if (V && V->Hosts.IsValidIndex(HostIndex)) { OracleSel.Hosts.Add(Key, V->Hosts[HostIndex]); }
+	RefreshOraclePanel(true);
+}
+
+void AXWDemoPlayerController::OnOracleLuxury(FName Id)
+{
+	if (OracleSel.Luxuries.Contains(Id)) { OracleSel.Luxuries.Remove(Id); }
+	else
+	{
+		const AXWDemoGameMode* Mode = GetDemoMode();
+		const int32 Max = Mode && Mode->GetSimWorld() ? Mode->GetSimWorld()->RitualParams.LuxuryMaxPieces : 3;
+		if (OracleSel.Luxuries.Num() < Max) { OracleSel.Luxuries.Add(Id); }
+	}
+	RefreshOraclePanel(true);
+}
+
+void AXWDemoPlayerController::OnOracleIssue(int32 VictimIndex, int32 OptionIndex)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !OracleData.Victims.IsValidIndex(VictimIndex) || !OracleData.Victims[VictimIndex].Options.IsValidIndex(OptionIndex)) { return; }
+	const FXWOracleVictim V = OracleData.Victims[VictimIndex];
+	const FXWOracleOption O = V.Options[OptionIndex];
+	TArray<FName> Lux;
+	for (const FXWOracleLuxury& L : OracleData.Luxuries) { if (L.bChecked) { Lux.Add(L.Id); } }
+	const FXWCommand C = XWOraclePanel::MakeCommand(*World, V, O, Lux);
+	const FString What = FString::Printf(TEXT("%s：%s"), *O.Label, *V.Title.Left(V.Title.Find(TEXT("（"))));
+	if (!V.bOwnPerson) { IssueOracleCommand(C, What); return; }
+	// 本国的人：先确认（D-6c，用户定）
+	FString Message = FString::Printf(TEXT("献祭本国的「%s」？他会死去。现在强行献祭不受罚。"), *V.Title.Left(V.Title.Find(TEXT("（"))));
+	if (V.bProtagonist) { Message += TEXT("\n主角死后会门后归来。"); }
+	if (V.bKing) { Message += TEXT("\n王死后照常继承。"); }
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	OpenConfirm(NSLOCTEXT("XWDemo", "SacrificeOwnTitle", "献祭本国的人？"), Message, NSLOCTEXT("XWDemo", "SacrificeOwnOk", "献祭"),
+		[WeakThis, C, What]() { if (WeakThis.IsValid()) { WeakThis->IssueOracleCommand(C, What); } });
+}
+
+void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, const FString& What)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
+	if (Result.bOk) { OracleSel.Luxuries.Reset(); }   // 奇珍跟着这一场献上了
+	RefreshOraclePanel(true);
+	TopBarAt = -1.0;
 }
 
 // ---------------------------------------------------------------------------

@@ -1483,9 +1483,22 @@ namespace
 			XW_DEV_LOG(TEXT("⚠️ 没有「%s」这种怪物（有：%s）"), *Args[0], *Names);
 			return;
 		}
-		const FPersonHandle Who = XWMonsters::Spawn(World, Def->Id, FCString::Atoi(*Args[1]));
-		const FPerson* P = World.GetEntities().FindPerson(Who);
+		FPersonHandle Who;
+		if (Args[1].StartsWith(TEXT("旁边:")))   // 生在这个人旁边的空格（D-6c 验收用）
+		{
+			const FString Name = Args[1].RightChop(3);
+			FPersonHandle Near;
+			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& Q) { if (!Near.IsSet() && Q.Name == Name && Q.IsOnMap()) { Near = H; } });
+			const FPerson* NearP = World.GetEntities().FindPerson(Near);
+			if (!NearP) { XW_DEV_LOG(TEXT("⚠️ 地图上没有「%s」"), *Name); return; }
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(NearP->TileIndex, Around);
+			for (int32 T : Around) { if (!Who.IsSet()) { Who = XWMonsters::Spawn(World, Def->Id, T); } }
+		}
+		else { Who = XWMonsters::Spawn(World, Def->Id, FCString::Atoi(*Args[1])); }
+		FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P) { XW_DEV_LOG(TEXT("没生出来（格不能站、被占，或是市中心）")); return; }
+		if (Args.Num() >= 3 && Args[2] == TEXT("倒下")) { XWCombat::ApplyDamage(*P, 99999.0f, World.CombatParams); }   // 生出来就倒下（D-6c 验收用）
 		const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Def->Skill);
 		XW_DEV_LOG(TEXT("「%s」出现在第 %d 格｜%d 档 %s 距离 %d｜血 %.0f｜战法 %s"), *P->Name, P->TileIndex, Def->Tier,
 			GetSkillWeaponName(Def->Weapon), Def->Range, P->GetHeldDivinity(), Skill ? *Skill->Name : TEXT("无"));
@@ -2267,6 +2280,22 @@ namespace
 			{
 				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->OpenOraclePanel(); }
 			}
+			else if (Args[0] == TEXT("点") && Args.Num() >= 3)   // 点面板上第几行祭品的第几个按钮（从 0 数，D-6c 验收用）
+			{
+				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ClickOracleForDev(FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])); }
+			}
+			else if (Args[0] == TEXT("主持") && Args.Num() >= 3)   // 第几行祭品选第几个主持者
+			{
+				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->PickOracleHostForDev(FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])); }
+			}
+			else if (Args[0] == TEXT("确认"))   // 确认框开着时当作点了确认（献本国的人）
+			{
+				if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("点了确认") : TEXT("没有确认框")); }
+			}
+			else if (Args[0] == TEXT("奇珍") && Args.Num() >= 2)   // 勾 / 取消一种奇珍
+			{
+				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ToggleOracleLuxuryForDev(FName(*Args[1])); }
+			}
 			else if (Args[0] == TEXT("发") && Args.Num() >= 2) { XW_DEV_LOG(TEXT("发牌：%s"), XWOracles::Deal(World, Player, FName(*Args[1])) ? TEXT("成了") : TEXT("没有这张牌")); }
 			else if (Args[0] == TEXT("完成")) { XWOracles::Fulfill(World, Player); }
 			else if (Args[0] == TEXT("到期")) { XWOracles::Expire(World, Player); }
@@ -2278,6 +2307,7 @@ namespace
 			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 			if (C) { XW_DEV_LOG(TEXT("  %s：%s"), *C->Name, *XWOracles::DescribeHand(World, Civ)); }
 		}
+		if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("面板：\n%s"), *PC->DescribeOraclePanelForDev()); }   // D-6c
 		XW_DEV_LOG(TEXT("牌：%d 张"), XWOracles::GetAll().Num());
 		for (const FOracleDef& D : XWOracles::GetAll()) { XW_DEV_LOG(TEXT("  %s（%s）%s"), *D.Name, *D.Id.ToString(), *XWOracles::DescribeRequirement(D, 0)); }
 	}
@@ -2610,7 +2640,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "信仰动荡中杀光信新神的人（城不易主）。用法：XW.City.Purge <城>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "信仰动荡中让非凡者迁走、城易主。用法：XW.City.Migrate <城>", CityMigrate)
 	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "把修复已破坏的改良排进城的生产队列。用法：XW.City.Repair <城> <格>", CityRepair)
-	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格>", MonsterSpawn)
+	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "在一格生一只怪物。用法：XW.Monster.Spawn <种（名字或 Id）> <格 | 旁边:人名> [倒下]", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "列出地图上的怪物（血、交战状态）", MonsterList)
 	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "直接让一座城生一个失控者（不看安宁度档位与几率）。用法：XW.Rogue.Spawn <城>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "列首都库里的东西（带 #序号）。用法：XW.Vault [文明]", VaultShow)
@@ -2667,7 +2697,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "过几秒再执行一条控制台命令（截图用）。用法：XW.Dev.Later <秒> <命令…>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
-	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板）", Oracle)
+	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 点 <行> <按钮> | 确认 | 主持 <行> <第几个> | 奇珍 <Id> | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板；点 / 主持 / 奇珍 = 照面板操作，行和按钮从 0 数）", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)

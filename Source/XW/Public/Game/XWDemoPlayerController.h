@@ -182,6 +182,14 @@ public:
 	void OpenStarChartForDev() { OpenStarChart(3); }
 	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
 	void OpenOraclePanel();
+	/** 开发命令照面板操作（D-6c 验收）：点第几行的第几个按钮、选主持者、勾奇珍 */
+	void ClickOracleForDev(int32 VictimIndex, int32 OptionIndex) { RefreshOraclePanel(true); OnOracleIssue(VictimIndex, OptionIndex); }
+	void PickOracleHostForDev(int32 VictimIndex, int32 HostIndex) { RefreshOraclePanel(true); if (OracleData.Victims.IsValidIndex(VictimIndex)) { OnOracleHost(OracleData.Victims[VictimIndex].Key, HostIndex); } }
+	void ToggleOracleLuxuryForDev(FName Id) { OnOracleLuxury(Id); }
+	/** 开着的确认框当作点了确认（开发命令 `XW.Oracle 确认`）。返回有没有确认框 */
+	bool ConfirmPendingForDev() { if (!PendingConfirm) { return false; } TFunction<void()> F = MoveTemp(PendingConfirm); ClosePlaceConfirm(); F(); return true; }
+	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
+	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
 	FString DescribeStarChart();
 	/** 当作点了城市面板上的第几项（从 0 数；开发命令用） */
@@ -397,8 +405,14 @@ private:
 	FXWOraclePanelData OracleData;
 	bool bOracleOpen = false;
 	double OracleAt = -1.0;
+	/** 玩家在面板上选的主持者、勾的奇珍（D-6c） */
+	FXWOracleSelection OracleSel;
 	void RefreshOraclePanel(bool bForce);
 	void CloseOraclePanel();
+	void OnOracleHost(const FString& Key, int32 HostIndex);
+	void OnOracleLuxury(FName Id);
+	void OnOracleIssue(int32 VictimIndex, int32 OptionIndex);
+	void IssueOracleCommand(const struct FXWCommand& Command, const FString& What);
 	void OnStarPick(FName NodeId);
 	/** 研究完成弹布告（犹格文明的「研究完成」事件，看过的不再弹） */
 	TSet<FString> SeenResearchDone;
