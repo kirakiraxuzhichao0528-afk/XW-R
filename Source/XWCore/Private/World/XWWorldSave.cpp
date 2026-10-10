@@ -215,6 +215,9 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << PendingProtagonistClamor;
 	Mark(TEXT("ProtagonistIntelUntil"));   // 玩家介入 C-1d
 	XWArchive::SerializeSorted(Ar, ProtagonistIntelUntil);
+	Mark(TEXT("ProtagonistVisited"));   // 玩家介入 C-1g
+	XWArchive::SerializeSorted(Ar, ProtagonistVisited);
+	XWArchive::SerializeSorted(Ar, SealedPeople);
 
 	if (Ar.IsLoading())
 	{

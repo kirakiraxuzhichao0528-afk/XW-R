@@ -993,6 +993,7 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 				Person->TileIndex = GoalTile;
 				Person->MovementLeft = 0.0f;   // ⚠️ 走这一步把移动力全用光
 				Occupancy.OnPersonMoved(PersonHandle, FromTile, GoalTile);
+				NoteProtagonistTile(PersonHandle, GoalTile);   // 主角去过的格（C-1g）
 				RefreshKnowledge(Person->Civilization);
 				return true;
 			}
@@ -1020,6 +1021,7 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 		Person->MovementLeft = 0.0f;
 	}
 	Occupancy.OnPersonMoved(PersonHandle, FromTile, GoalTile);
+	if (Person->bProtagonist) { for (int32 Step : Path.Tiles) { NoteProtagonistTile(PersonHandle, Step); } }   // 途中经过的格也算（C-1g）
 
 	// 移动后视野会变，立刻刷新这个文明的认知。
 	// ⚠️ 只刷新它自己 —— 别的文明看不看得见他，取决于**它们**下次刷新时的视野，
@@ -1364,9 +1366,16 @@ bool FXWWorld::PlacePersonAt(FPersonHandle PersonHandle, int32 TileIndex)
 	Person->State = EPersonState::OnMap;
 	Person->TileIndex = TileIndex;
 	Occupancy.OnPersonMoved(PersonHandle, FromTile, TileIndex);
+	NoteProtagonistTile(PersonHandle, TileIndex);   // 主角去过的格（C-1g）
 
 	RefreshKnowledge(Person->Civilization);
 	return true;
+}
+
+void FXWWorld::NoteProtagonistTile(FPersonHandle PersonHandle, int32 Tile)
+{
+	const FPerson* Person = Entities.FindPerson(PersonHandle);
+	if (Person && Person->bProtagonist && GetGrid().IsValidIndex(Tile)) { ProtagonistVisited.Add(Tile); }
 }
 
 // ---------------------------------------------------------------------------

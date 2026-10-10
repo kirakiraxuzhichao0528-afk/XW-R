@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWCityPanel.h"
+#include "World/ProtagonistAbilities.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -345,6 +346,27 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				if (World.CanLeaveCity(Cz.Handle, T, &Got) == ECityPassResult::Ok && Got == T) { E.PlaceTiles.Add(T); }
 			}
 			if (E.bEnabled && E.PlaceTiles.Num() == 0) { E.bEnabled = false; E.Reason = TEXT("城周围没有能站的格"); }
+
+			// 门·万界之门·咫尺天涯（C-1g）：把城里的人直接传到主角去过或看得见的格
+			const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
+			if (Hero.IsSet() && Cz.Handle != Hero)
+			{
+				FXWCityPanelEntry& G = Out.Entries.AddDefaulted_GetRef();
+				G.Page = 2;
+				G.Group = TEXT("门·万界之门·咫尺天涯");
+				G.Label = FString::Printf(TEXT("%s ——传送出去"), *Cz.Name);
+				G.bHasCommand = true;
+				G.bPlace = true;
+				G.Ability = TEXT("Ability.Gate");
+				G.Command.Verb = ECommandVerb::UseAbility;
+				G.Command.Issuer = Hero;
+				G.Command.Id = TEXT("Ability.Gate");
+				G.Command.Target = Cz.Handle;
+				G.Reason = XWProtagonist::GetNotReadyReason(World, G.Command.Id);
+				G.bEnabled = G.Reason.IsEmpty();
+				if (G.bEnabled) { XWProtagonist::GetGateDestinations(World, Cz.Handle, G.PlaceTiles); }
+				if (G.bEnabled && G.PlaceTiles.Num() == 0) { G.bEnabled = false; G.Reason = TEXT("没有能落的格"); }
+			}
 		}
 	}
 

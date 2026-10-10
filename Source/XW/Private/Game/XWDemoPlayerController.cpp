@@ -1231,6 +1231,25 @@ void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
 	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return; }
 	if (!PlaceEntry.bAnyTile && !PlaceEntry.PlaceTiles.Contains(Tile)) { ShowToast(NSLOCTEXT("XWDemo", "AbilityNoTarget", "这一格没有能选的目标"), true); return; }
 	FXWCommand C = PlaceEntry.Command;
+	static const FName GateAbility(TEXT("Ability.Gate"));
+	if (PlaceEntry.Ability == GateAbility)   // 咫尺天涯（C-1g）：先点人，再点落点
+	{
+		if (!C.Target.IsSet())
+		{
+			const auto People = World->GetOccupancy().GetPeopleAt(Tile);
+			if (People.Num() == 0) { return; }
+			FXWCityPanelEntry Next = PlaceEntry;
+			Next.Command.Target = People[0];
+			XWProtagonist::GetGateDestinations(*World, People[0], Next.PlaceTiles);
+			const FPerson* Who = World->GetEntities().FindPerson(People[0]);
+			BeginPlacement(Next);
+			ShowToast(FText::FromString(FString::Printf(TEXT("把「%s」传到哪一格？（Esc 取消）"), Who ? *Who->Name : TEXT("?"))));
+			return;
+		}
+		C.Tile = Tile;
+		if (IssueAbility(C, PlaceEntry.Label)) { EndPlacement(); }
+		return;
+	}
 	if (PlaceEntry.bAnyTile) { C.Tile = Tile; }
 	else
 	{
@@ -1881,6 +1900,18 @@ void AXWDemoPlayerController::FillPlacementLines()
 	{
 		if (!World || Hover == INDEX_NONE) { return; }
 		BattlePreviewLines.Add(PlaceEntry.Label);
+		if (PlaceEntry.Ability == TEXT("Ability.Gate"))   // 咫尺天涯（C-1g）
+		{
+			if (!PlaceEntry.Command.Target.IsSet()) { BattlePreviewLines.Add(PlaceEntry.PlaceTiles.Contains(Hover) ? TEXT("传送这个人") : TEXT("这一格没有看得见的人")); }
+			else if (!PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(TEXT("落不到这里（要主角去过或看得见、能站的格）")); }
+			else
+			{
+				const FCity* Into = World->GetCities().Find(World->GetCities().GetTileOwner(Hover));
+				BattlePreviewLines.Add(Into && Into->CenterTile == Hover ? FString::Printf(TEXT("传回「%s」城里"), *Into->Name) : FString(TEXT("传到这一格")));
+			}
+			return;
+		}
+		if (PlaceEntry.Ability == TEXT("Ability.Seal")) { BattlePreviewLines.Add(PlaceEntry.PlaceTiles.Contains(Hover) ? TEXT("关进门与门之间") : TEXT("这一格没有看得见的人")); return; }
 		if (PlaceEntry.bAnyTile) { BattlePreviewLines.Add(TEXT("以这一格为中心揭开迷雾")); }
 		else if (!PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(TEXT("这一格没有能看的人或别国的城")); }
 		else if (World->GetOccupancy().GetPeopleAt(Hover).Num() > 0) { BattlePreviewLines.Add(TEXT("看这个人的心")); }

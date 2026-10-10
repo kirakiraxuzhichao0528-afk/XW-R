@@ -5,7 +5,9 @@
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/SequenceTable.h"
+#include "Movement/MovementRules.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/AIRules.h"
 #include "World/BattleZones.h"
@@ -139,6 +141,41 @@ namespace
 	const FName MindSightId(TEXT("Ability.MindSight"));
 	const FName SkyEyeId(TEXT("Ability.SkyEye"));
 	const FName TruthId(TEXT("Ability.Truth"));
+	const FName GateId(TEXT("Ability.Gate"));
+	const FName SealId(TEXT("Ability.Seal"));
+
+	FCivilizationHandle HeroCiv(const FXWWorld& World)
+	{
+		const FPerson* Hero = World.GetEntities().FindPerson(FindProtagonist(World));
+		return Hero ? Hero->Civilization : FCivilizationHandle();
+	}
+
+	/** 本国的市中心（传进城用） */
+	FCityHandle OwnCityAt(const FXWWorld& World, FCivilizationHandle Me, int32 Tile)
+	{
+		const FCityHandle H = World.GetCities().GetTileOwner(Tile);
+		const FCity* C = World.GetCities().Find(H);
+		return C && C->Civilization == Me && C->CenterTile == Tile ? H : FCityHandle();
+	}
+
+	bool CanLandOn(const FXWWorld& World, FPersonHandle Who, int32 Tile)
+	{
+		return World.GetGrid().IsValidIndex(Tile) && XWMovement::IsStandable(World.GetMap(), Tile, World.GetMovementParamsFor(Who)) && World.CanStandAt(Who, Tile);
+	}
+
+	/** 把一个人从地图或城里拿下来（悬空）：撤专家岗、摘市民名单、清占格 */
+	void Lift(FXWWorld& World, FPersonHandle Who)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { return; }
+		if (P->IsOnMap()) { World.TakePersonOffMap(Who); return; }
+		if (const FCityHandle City = World.GetCities().GetCityOf(Who); City.IsSet())
+		{
+			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who);
+			if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities()); }
+			World.GetCities().RemoveCitizen(City, Who);
+		}
+	}
 
 	FName QuestionOf(const FXWCommand& C) { return C.Ids.Num() > 0 ? C.Ids[0] : FName(); }
 
@@ -276,6 +313,20 @@ FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& C)
 	{
 		return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("选地图上的一格"));
 	}
+	if (C.Id == GateId)   // 咫尺天涯（C-1g）
+	{
+		if (!CanGateTarget(World, C.Target)) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一个看得见的人，或本国城里的人")); }
+		TArray<int32> Dest;
+		GetGateDestinations(World, C.Target, Dest);
+		return Dest.Contains(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("落点要是主角去过或看得见、他能站的格"));
+	}
+	if (C.Id == SealId)   // 逐出此界（C-1g）
+	{
+		const FPerson* T = World.GetEntities().FindPerson(C.Target);
+		if (!T || !T->IsOnMap() || !CanSeePerson(World, P->Civilization, *T)) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一个看得见、站在地图上的人")); }
+		if (T->bProtagonist) { return MakeResult(false, TEXT("Self"), TEXT("不能关自己")); }
+		return MakeResult(true, TEXT("Ok"), TEXT("可以"));
+	}
 	if (C.Id == TruthId)   // 有问必答（C-1e）
 	{
 		const FTruthQuestionDef* Q = XWTruth::FindQuestion(QuestionOf(C));
@@ -319,7 +370,8 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Until = Turn + FMath::Max(1, Def->Turns) - 1;
 	if (Def->Divinity > 0.0f) { P->BoundReason = FMath::Max(0.0f, P->BoundReason - Def->Divinity); }
-	World.PendingProtagonistClamor += Def->Clamor;
+	const FPerson* Target = World.GetEntities().FindPerson(C.Target);
+	if (C.Id != GateId || (Target && Target->Civilization != Me)) { World.PendingProtagonistClamor += Def->Clamor; }   // 咫尺天涯只在传的不是本国的人时加（C-1g）
 	StartCooldown(World, C.Id);
 
 	FString Text;
@@ -341,6 +393,56 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 	{
 		Text = XWTruth::Answer(World, Me, QuestionOf(C), C.Tile, C.Target, C.TargetCity, C.TargetCiv);
 	}
+	else if (C.Id == GateId)   // 咫尺天涯（C-1g）
+	{
+		FPerson* T = World.GetEntities().FindPerson(C.Target);
+		const FString From = T->IsOnMap() ? FString::Printf(TEXT("[%d, %d]"), World.GetGrid().ToOffset(T->TileIndex).Col, World.GetGrid().ToOffset(T->TileIndex).Row)
+			: (World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) ? FString::Printf(TEXT("「%s」城里"), *World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->Name) : FString(TEXT("?")));
+		const FString Name = T->Name;
+		const FCivilizationHandle TargetCiv = T->Civilization;
+		const FCityHandle Into = TargetCiv == Me ? OwnCityAt(World, Me, C.Tile) : FCityHandle();
+		Lift(World, C.Target);
+		T = World.GetEntities().FindPerson(C.Target);
+		T->MoveGoal = INDEX_NONE;
+		T->bStandby = false;
+		T->PreachCity = FCityHandle();
+		T->PreachTurns = 0;
+		World.PersonJobs.Remove(C.Target);
+		if (Into.IsSet())   // 传回本国的城：进城；倒下的算救回（同「救助」）
+		{
+			World.GetCities().AddCitizen(Into, C.Target, World.GetEntities());
+			T = World.GetEntities().FindPerson(C.Target);
+			if (T->bIncapacitated) { T->bIncapacitated = false; T->DownedTurn = INDEX_NONE; T->BoundReason = FMath::Max(T->BoundReason, 1.0f); }
+			Text = FString::Printf(TEXT("「%s」从%s穿过门，回到了「%s」城里%s"), *Name, *From, *World.GetCities().Find(Into)->Name, T->IsStanding() ? TEXT("") : TEXT(""));
+		}
+		else
+		{
+			World.PlacePersonAt(C.Target, C.Tile);
+			const FHexOffset To = World.GetGrid().ToOffset(C.Tile);
+			Text = FString::Printf(TEXT("「%s」从%s穿过门，到了 [%d, %d]"), *Name, *From, To.Col, To.Row);
+		}
+		World.RefreshKnowledge(TargetCiv);
+		World.RefreshKnowledge(Me);
+		XWBattle::AdvanceAll(World);
+	}
+	else if (C.Id == SealId)   // 逐出此界（C-1g）
+	{
+		FPerson* T = World.GetEntities().FindPerson(C.Target);
+		const FString Name = T->Name;
+		const int32 From = T->TileIndex;
+		const FCivilizationHandle TargetCiv = T->Civilization;
+		World.TakePersonOffMap(C.Target);   // 悬空：在地图状态但没有格子
+		T = World.GetEntities().FindPerson(C.Target);
+		T->MoveGoal = INDEX_NONE;
+		T->bStandby = false;
+		T->PreachCity = FCityHandle();
+		T->PreachTurns = 0;
+		World.PersonJobs.Remove(C.Target);
+		World.SealedPeople.Add(C.Target, FIntPoint(From, Until));
+		World.RefreshKnowledge(TargetCiv);
+		XWBattle::AdvanceAll(World);
+		Text = FString::Printf(TEXT("「%s」被关进门与门之间，到第 %d 回合之后放出来"), *Name, Until);
+	}
 	else if (C.Id == SkyEyeId)
 	{
 		if (FCivilizationKnowledge* K = World.GetKnowledgeSystemMutable().Find(Me)) { K->AddExtraSight(C.Tile, Def->Radius, Until); }
@@ -356,7 +458,7 @@ void GetTargetTiles(const FXWWorld& World, FName AbilityId, FName Question, TArr
 {
 	OutTiles.Reset();
 	bOutAnyTile = AbilityId == SkyEyeId;
-	bool bPeople = AbilityId == MindSightId;
+	bool bPeople = AbilityId == MindSightId || AbilityId == GateId || AbilityId == SealId;   // 咫尺天涯第一步点人、逐出此界点人（C-1g）
 	bool bCities = AbilityId == MindSightId;
 	if (AbilityId == TruthId)   // 有问必答：按问题的目标（C-1e）
 	{
@@ -387,10 +489,69 @@ void GetTargetTiles(const FXWWorld& World, FName AbilityId, FName Question, TArr
 	OutTiles.Sort();
 }
 
+void GetGateDestinations(const FXWWorld& World, FPersonHandle Who, TArray<int32>& OutTiles)
+{
+	OutTiles.Reset();
+	const FPerson* T = World.GetEntities().FindPerson(Who);
+	const FCivilizationHandle Me = HeroCiv(World);
+	const FCivilizationKnowledge* K = World.GetKnowledge(Me);
+	if (!T || !K) { return; }
+	TSet<int32> Candidates = World.ProtagonistVisited;
+	const int32 Count = World.GetGrid().GetTileCount();
+	for (int32 Tile = 0; Tile < Count; ++Tile) { if (K->IsVisible(Tile)) { Candidates.Add(Tile); } }
+	for (int32 Tile : Candidates)
+	{
+		if (Tile == T->TileIndex) { continue; }
+		if (T->Civilization == Me && OwnCityAt(World, Me, Tile).IsSet()) { OutTiles.Add(Tile); continue; }   // 进城
+		if (CanLandOn(World, Who, Tile)) { OutTiles.Add(Tile); }
+	}
+	OutTiles.Sort();
+}
+
+bool CanGateTarget(const FXWWorld& World, FPersonHandle Who)
+{
+	const FPerson* T = World.GetEntities().FindPerson(Who);
+	const FCivilizationHandle Me = HeroCiv(World);
+	if (!T || World.SealedPeople.Contains(Who)) { return false; }
+	if (T->IsOnMap()) { return CanSeePerson(World, Me, *T); }
+	return T->Civilization == Me && World.GetCities().GetCityOf(Who).IsSet();   // 本国城里的人
+}
+
 void TickTurn(FXWWorld& World)
 {
 	const int32 Turn = World.GetCurrentTurn();
 	const FPerson* Hero = World.GetEntities().FindPerson(FindProtagonist(World));
+	if (Hero && Hero->IsOnMap()) { World.ProtagonistVisited.Add(Hero->TileIndex); }   // 主角现在这一格（C-1g）
+
+	// 关满的人放出来（逐出此界，C-1g）：原来那一格，被占了放最近的空格（5 圈内），都没有就再关一回合
+	TArray<FPersonHandle> Sealed;
+	World.SealedPeople.GetKeys(Sealed);
+	Sealed.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
+	for (FPersonHandle H : Sealed)
+	{
+		const FIntPoint S = World.SealedPeople[H];
+		if (!World.GetEntities().FindPerson(H)) { World.SealedPeople.Remove(H); continue; }
+		if (Turn <= S.Y) { continue; }
+		int32 Land = INDEX_NONE;
+		for (int32 Ring = 0; Ring <= 5 && Land == INDEX_NONE; ++Ring)
+		{
+			TArray<int32> Tiles;
+			if (Ring == 0) { Tiles.Add(S.X); } else { World.GetGrid().GetRing(S.X, Ring, Tiles); }
+			Tiles.Sort();
+			for (int32 T : Tiles) { if (CanLandOn(World, H, T)) { Land = T; break; } }
+		}
+		if (Land == INDEX_NONE) { World.SealedPeople[H].Y = Turn; continue; }
+		World.SealedPeople.Remove(H);
+		if (FPerson* Back = World.GetEntities().FindPerson(H); Back && Back->DownedTurn != INDEX_NONE)   // 关着的回合不算进倒下的倒计时
+		{
+			const FProtagonistAbilityDef* SealDef = FindAbility(SealId);
+			const int32 SealedAt = S.Y - FMath::Max(1, SealDef ? SealDef->Turns : 1) + 1;
+			Back->DownedTurn += FMath::Max(0, Turn - SealedAt);
+		}
+		World.PlacePersonAt(H, Land);
+		if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」从门与门之间回来了（格 %d）"), *P->Name, Land); }
+	}
+	Hero = World.GetEntities().FindPerson(FindProtagonist(World));
 	FCivilizationKnowledge* K = Hero ? World.GetKnowledgeSystemMutable().Find(Hero->Civilization) : nullptr;
 	for (auto It = World.ProtagonistIntelUntil.CreateIterator(); It; ++It)
 	{

@@ -89,6 +89,12 @@ namespace XWProtagonist
 	 */
 	XWCORE_API void GetTargetTiles(const FXWWorld& World, FName AbilityId, FName Question, TArray<int32>& OutTiles, bool& bOutAnyTile);
 
-	/** 回合结算：到期的情报授予收回（心渊洞照对文明，C-1d） */
+	/** 回合结算：到期的情报授予收回（心渊洞照对文明，C-1d）；记主角现在这一格；关满的人放出来（逐出此界，C-1g） */
 	XWCORE_API void TickTurn(FXWWorld& World);
+
+	/** 咫尺天涯：这个人能传到哪些格（主角去过或看得见的、他能站的格；本国的人另加本国的市中心 = 进城，C-1g） */
+	XWCORE_API void GetGateDestinations(const FXWWorld& World, FPersonHandle Person, TArray<int32>& OutTiles);
+
+	/** 咫尺天涯能不能传这个人（看得见的人，或本国城里的人） */
+	XWCORE_API bool CanGateTarget(const FXWWorld& World, FPersonHandle Person);
 }
