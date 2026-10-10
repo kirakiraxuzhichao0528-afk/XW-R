@@ -486,6 +486,9 @@ void AXWDemoPlayerController::EnterGame()
 		.VAlign(VAlign_Top)
 		.Padding(FMargin(24.0f, 56.0f, 0.0f, 0.0f))
 		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
 			SNew(SXWViewpointBar)
 			.WorldGetter([WeakThis]() -> const FXWWorld*
 			{
@@ -530,6 +533,40 @@ void AXWDemoPlayerController::EnterGame()
 				CameraPawn->SetFocusLocation(Renderer->GetTileWorldLocation(
 					CapitalCity->CenterTile, Renderer->GetLastMapWidth(), Renderer->GetLastMapHeight()));
 			})
+			]
+			// 透镜（玩家介入 E-1）：关 · 改良 · 信仰，同一时间只开一种；有犹格文明才出
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+			[
+				SNew(SBorder)
+				.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid ? EVisibility::Visible : EVisibility::Collapsed; })
+				.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
+				.Padding(FMargin(10.0f, 6.0f))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 8.0f, 0.0f)
+					[
+						SNew(STextBlock).Text(NSLOCTEXT("XWDemo", "LensTitle", "透镜")).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold)
+					]
+					+ SHorizontalBox::Slot().AutoWidth()
+					[
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensOff", "关"))
+						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::None; })
+						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::None); } })
+					]
+					+ SHorizontalBox::Slot().AutoWidth()
+					[
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensImprove", "改良"))
+						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Improve; })
+						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Improve); } })
+					]
+					+ SHorizontalBox::Slot().AutoWidth()
+					[
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensFaith", "信仰"))
+						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Faith; })
+						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Faith); } })
+					]
+				]
+			]
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ViewpointBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -933,6 +970,7 @@ void AXWDemoPlayerController::EndCapitalPick()
 	RemoveWidget(CapitalCardRoot);
 	CapitalCard.Reset();
 	CapitalSites.Reset();
+	ApplyLens();   // 透镜（E-1）
 }
 
 void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
@@ -1761,6 +1799,10 @@ void AXWDemoPlayerController::UpdateBattlePreview()
 			if (!Check.bOk) { BattlePreviewLines.Add(TEXT("打不了：") + Check.Text); }
 		}
 	}
+	if (!bPlacing && BattlePreviewLines.Num() == 0 && Lens != EXWLens::None && Hover != INDEX_NONE)   // 透镜：悬停这一格的明细（E-1）
+	{
+		if (const TArray<FString>* Lines = LensData.Hover.Find(Hover)) { BattlePreviewLines = *Lines; }
+	}
 	if (!BattleNote.IsValid()) { return; }
 	const bool bShow = BattlePreviewLines.Num() > 0 && PlaceAtPointer(BattleNote, FVector2f(280.0f, 120.0f));
 	BattleNote->SetVisibility(bShow ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
@@ -1917,6 +1959,7 @@ void AXWDemoPlayerController::EndPlacement()
 		MapHighlights->TileFills.Reset();
 		MapHighlights->Markers.Reset();
 	}
+	ApplyLens();   // 透镜开着就画回来（E-1）
 }
 
 TArray<FString> AXWDemoPlayerController::PlacementWarnings(int32 Tile) const
@@ -2175,6 +2218,66 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("研究：%s"), Node ? *Node->DisplayName : *NodeId.ToString()) : Result.Text), !Result.bOk);
 	RefreshStarChart(true);
 	TopBarAt = -1.0;
+}
+
+// ---------------------------------------------------------------------------
+// 透镜（玩家介入 E-1）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::SetLens(EXWLens InLens)
+{
+	Lens = InLens;
+	if (Lens == EXWLens::None) { LensData = FXWLensData(); ClearLensDrawing(); return; }
+	RefreshLens(true);
+}
+
+void AXWDemoPlayerController::RefreshLens(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && LensAt >= 0.0 && Now - LensAt < 0.5) { return; }
+	LensAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { LensData = FXWLensData(); ClearLensDrawing(); return; }
+	XWLens::Build(*World, Civ, Lens, LensData);
+	ApplyLens();
+}
+
+void AXWDemoPlayerController::ClearLensDrawing()
+{
+	if (!MapHighlights.IsValid()) { return; }
+	for (const FName& Id : LensRingIds) { MapHighlights->ClearRange(Id); }
+	LensRingIds.Reset();
+	if (!bPlacing && !bCapitalPicking) { MapHighlights->TileFills.Reset(); MapHighlights->Markers.Reset(); }
+}
+
+void AXWDemoPlayerController::ApplyLens()
+{
+	if (!MapHighlights.IsValid() || bPlacing || bCapitalPicking) { return; }   // 放置模式、选首都自己占着填色
+	ClearLensDrawing();
+	if (Lens == EXWLens::None) { return; }
+	MapHighlights->TileFills = LensData.Fills;
+	MapHighlights->Markers = LensData.Markers;
+	for (const FXWLensRing& R : LensData.Rings)
+	{
+		MapHighlights->SetRange(R.Id, R.Tiles, R.Color, /*bFill*/ false, 1.6f);
+		LensRingIds.Add(R.Id);
+	}
+}
+
+FString AXWDemoPlayerController::DescribeLensForDev()
+{
+	if (Lens != EXWLens::None) { RefreshLens(true); }
+	FString S = FString::Printf(TEXT("透镜：%s｜填色 %d 格 · 标字 %d 个 · 圈 %d 个 · 悬停 %d 格"), GetLensName(Lens), LensData.Fills.Num(), LensData.Markers.Num(), LensData.Rings.Num(), LensData.Hover.Num());
+	int32 Shown = 0;
+	for (const FXWHighlightMarker& M : LensData.Markers)
+	{
+		if (++Shown > 12) { break; }
+		S += FString::Printf(TEXT("\n  格 %d：%s"), M.Tile, *M.Label);
+		if (const TArray<FString>* L = LensData.Hover.Find(M.Tile)) { S += TEXT("｜") + FString::Join(*L, TEXT("；")); }
+	}
+	return S;
 }
 
 // ---------------------------------------------------------------------------
@@ -2580,6 +2683,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	RefreshTopBar();              // 顶栏（A-9a）
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
 	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
+	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
 	TickNotifications();          // 通知栏（A-9c）
 

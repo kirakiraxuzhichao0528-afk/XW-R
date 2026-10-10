@@ -1,0 +1,231 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/XWLens.h"
+
+#include "UI/XWStyle.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
+#include "Vision/CivilizationKnowledge.h"
+#include "World/AIRules.h"
+#include "World/ImprovementTypes.h"
+#include "World/Improving.h"
+#include "World/Missionary.h"
+#include "World/OuterGods.h"
+#include "World/ResourceTypes.h"
+#include "World/XWWorld.h"
+#include "World/YieldTypes.h"
+
+const TCHAR* GetLensName(EXWLens Lens)
+{
+	switch (Lens)
+	{
+	case EXWLens::None:    return TEXT("关");
+	case EXWLens::Improve: return TEXT("改良");
+	case EXWLens::Faith:   return TEXT("信仰");
+	default:               return TEXT("未知");
+	}
+}
+
+namespace
+{
+	/** 两份产出的差写成「+2 食物 +1 生产力」（只写有变化的） */
+	FString DescribeDelta(const FYields& Before, const FYields& After)
+	{
+		TArray<FString> Parts;
+		for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
+		{
+			const float D = After.Get((EYieldType)I) - Before.Get((EYieldType)I);
+			if (FMath::Abs(D) >= 0.05f) { Parts.Add(FString::Printf(TEXT("%+.0f %s"), D, GetYieldName((EYieldType)I))); }
+		}
+		return Parts.Num() > 0 ? FString::Join(Parts, TEXT(" ")) : FString(TEXT("产出不变"));
+	}
+
+	/** 哪个星位图节点解锁这种改良（没有返回空） */
+	FString UnlockNodeOf(const FXWWorld& World, FName ImprovementId)
+	{
+		for (const FProgressNode& N : World.GetTrees().GetAllNodes())
+		{
+			for (const FProgressUnlock& U : N.Unlocks) { if (U.Type == EUnlockType::Improvement && U.Id == ImprovementId) { return N.DisplayName; } }
+		}
+		return FString();
+	}
+
+	/** 地形对不对得上（照 `XWImprove::CanBuildAt` 的地形那几条；还没研究的改良用它判断「研究了能不能建」） */
+	bool TerrainFits(const FXWWorld& World, const FCivilization& Civ, const FTile& Tile, int32 TileIndex, const FImprovementDef& Def)
+	{
+		if (Tile.Improvement.IsValid() || World.GetDistricts().HasDistrictAt(TileIndex)) { return false; }
+		if (Tile.Landmark.IsValid() || World.GetMap().HasConstructedWonder(TileIndex)) { return false; }
+		const FResourceDefinition* R = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
+		const bool bResource = R && XWResources::IsVisibleTo(*R, &Civ.Progress) && Def.Improves(R->Name);
+		if (Def.bRequiresResource && !bResource) { return false; }
+		return bResource || Def.MatchesTerrain(Tile.Terrain, Tile.Feature, Tile.Elevation);
+	}
+
+	void BuildImprove(const FXWWorld& World, FCivilizationHandle CivHandle, FXWLensData& Out)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Civ || !Knowledge) { return; }
+		const FYieldTable& Table = FYieldTable::GetPlaceholder();
+		const float Cost = XWImprove::GetGoldCost(World);
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			TArray<int32> Tiles = City->OwnedTiles;
+			Tiles.Sort();
+			for (int32 TileIndex : Tiles)
+			{
+				if (TileIndex == City->CenterTile || !Knowledge->IsExplored(TileIndex)) { continue; }
+				const FTile& Seen = Knowledge->GetBelievedMap().GetTile(TileIndex);
+				TArray<FString>& Lines = Out.Hover.FindOrAdd(TileIndex);
+				if (World.GetDistricts().HasDistrictAt(TileIndex)) { Lines.Add(TEXT("区域占着这一格，不能建改良")); continue; }
+				if (const FImprovementDef* Have = XWImprovements::Find(Seen.Improvement))   // 已经有改良：写名字，暗一档
+				{
+					Out.Fills.Add(TileIndex, FLinearColor(0.45f, 0.45f, 0.50f, 0.22f));
+					FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
+					M.Tile = TileIndex;
+					M.Label = Have->DisplayName;
+					M.Color = XWColors::PaperDim;
+					Lines.Add(FString::Printf(TEXT("已有改良：%s%s"), *Have->DisplayName, Seen.bImprovementPillaged ? TEXT("（已破坏，城市面板可排修复）") : TEXT("")));
+					continue;
+				}
+				const FYields Before = Table.ComputeTileYields(Seen, &Civ->Progress);
+				const float BeforeW = XWAIRules::WeightedYield(Before, Civ);
+				const FResourceDefinition* R = Seen.Resource.IsValid() ? XWResources::Find(Seen.Resource) : nullptr;
+				const bool bSeeResource = R && XWResources::IsVisibleTo(*R, &Civ->Progress);
+				const FImprovementDef* Best = nullptr;
+				float BestGain = 0.0f;
+				FString BestText;
+				for (const FImprovementDef& Def : XWImprovements::GetAll())
+				{
+					const EImproveResult Can = XWImprove::CanBuildAt(World, CivHandle, TileIndex, Def.Id);
+					const bool bForResource = bSeeResource && Def.Improves(R->Name);
+					if (Can == EImproveResult::Ok)
+					{
+						FTile After = Seen;
+						After.Improvement = XWImprovements::FindId(Def.Id);
+						After.bImprovementPillaged = false;
+						const FYields AfterY = Table.ComputeTileYields(After, &Civ->Progress);
+						const float Gain = XWAIRules::WeightedYield(AfterY, Civ) - BeforeW;
+						const FString Delta = DescribeDelta(Before, AfterY);
+						Lines.Add(FString::Printf(TEXT("%s：%s（金币 %.0f）%s"), *Def.DisplayName, *Delta, Cost, bForResource ? *FString::Printf(TEXT(" · 配「%s」"), *R->DisplayName) : TEXT("")));
+						if (!Best || Gain > BestGain) { Best = &Def; BestGain = Gain; BestText = Delta; }
+					}
+					else if (Can == EImproveResult::NotUnlocked && TerrainFits(World, *Civ, Seen, TileIndex, Def))
+					{
+						const FString Node = UnlockNodeOf(World, Def.Id);
+						Lines.Add(FString::Printf(TEXT("%s：要研究「%s」%s"), *Def.DisplayName, Node.IsEmpty() ? *Def.Id.ToString() : *Node, bForResource ? *FString::Printf(TEXT(" · 配「%s」"), *R->DisplayName) : TEXT("")));
+					}
+					else if (Can == EImproveResult::TileReserved) { Lines.AddUnique(TEXT("这一格排给了在建的区域或构筑神迹")); }
+				}
+				if (Best)
+				{
+					// 收益高低上色：≥ 3 亮金、≥ 1.5 金、> 0 米白、否则暗
+					const FLinearColor Band = BestGain >= 3.0f ? XWColors::GoldHi : BestGain >= 1.5f ? XWColors::Gold : BestGain > 0.0f ? XWColors::Paper : XWColors::PaperDim;
+					FLinearColor Fill = Band;
+					Fill.A = 0.30f;
+					Out.Fills.Add(TileIndex, Fill);
+					FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
+					M.Tile = TileIndex;
+					M.Label = FString::Printf(TEXT("%s %s"), *Best->DisplayName, *BestText);
+					M.Color = Band;
+				}
+				else if (Lines.Num() > 0)
+				{
+					Out.Fills.Add(TileIndex, FLinearColor(0.40f, 0.40f, 0.40f, 0.18f));   // 只有要研究的：灰
+				}
+				if (bSeeResource) { Lines.Insert(FString::Printf(TEXT("资源：%s"), *R->DisplayName), 0); }
+				if (Lines.Num() == 0) { Out.Hover.Remove(TileIndex); }
+			}
+		}
+	}
+
+	void BuildFaith(const FXWWorld& World, FCivilizationHandle CivHandle, FXWLensData& Out)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
+		if (!Knowledge) { return; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (!City || !Knowledge->IsExplored(City->CenterTile)) { continue; }   // 只看见过城中心的城
+			const FGodHandle Major = XWMissionary::GetMajorityGod(World, H);
+			const FGod* God = World.GetGods().Find(Major);
+			const bool bOwn = City->Civilization == CivHandle;
+			for (int32 T : City->OwnedTiles) { if (Knowledge->IsExplored(T)) { Out.Fills.Add(T, God ? XWLens::GodColor(Major, 0.22f) : FLinearColor(0.5f, 0.5f, 0.5f, 0.12f)); } }
+			FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
+			M.Tile = City->CenterTile;
+			M.Label = God ? FString::Printf(TEXT("主流：%s"), *God->Name) : FString(TEXT("没有主流"));
+			M.Color = God ? XWLens::GodColor(Major) : XWColors::PaperDim;
+			TArray<FString>& Lines = Out.Hover.FindOrAdd(City->CenterTile);
+			Lines.Add(FString::Printf(TEXT("「%s」%s"), *City->Name, God ? *FString::Printf(TEXT("主流信仰：%s"), *God->Name) : TEXT("没有主流信仰")));
+			if (bOwn) { Lines.Add(XWLens::DescribeCityFaith(World, H)); }   // 本国的城才给人数（别国等外交情报，用户 10-11 定）
+			if (City->UnrestGod.IsSet()) { if (const FGod* U = World.GetGods().Find(City->UnrestGod)) { Lines.Add(FString::Printf(TEXT("信仰动荡中：%s"), *U->Name)); } }
+		}
+		// 外神的呓语圈（犹格没有）
+		const int32 Radius = XWOuterGods::GetWhisperRadius(World);
+		World.GetGods().ForEachGod([&](FGodHandle H, const FGod& G)
+		{
+			if (G.bIsPlayerGod || !G.HasProjection() || !G.IsAlive()) { return; }
+			FXWLensRing& Ring = Out.Rings.AddDefaulted_GetRef();
+			Ring.Id = FName(*FString::Printf(TEXT("透镜.呓语.%d"), H.Index));
+			World.GetGrid().GetSpiral(G.ProjectionTile, Radius, Ring.Tiles);
+			Ring.Color = XWLens::GodColor(H, 0.8f);
+			TArray<FString>& Lines = Out.Hover.FindOrAdd(G.ProjectionTile);
+			Lines.Add(FString::Printf(TEXT("%s的呓语圈（半径 %d）"), *G.Name, Radius));
+		});
+	}
+}
+
+FLinearColor XWLens::GodColor(FGodHandle God, float Alpha)
+{
+	static const FColor Palette[] = {
+		FColor(0xD0, 0x4A, 0x36), FColor(0x3F, 0xB8, 0xD8), FColor(0x5C, 0xC0, 0x5A), FColor(0xB0, 0x6C, 0xD8), FColor(0xE6, 0xC2, 0x7A),
+		FColor(0xE0, 0x7B, 0x39), FColor(0x4A, 0x6F, 0xD8), FColor(0xD8, 0x5A, 0x9A), FColor(0x8A, 0xC8, 0xB0), FColor(0xC8, 0xC8, 0xC8) };
+	FLinearColor C = FLinearColor::FromSRGBColor(Palette[FMath::Abs(God.Index) % UE_ARRAY_COUNT(Palette)]);
+	C.A = Alpha;
+	return C;
+}
+
+FString XWLens::DescribeCityFaith(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return FString(); }
+	TArray<TPair<FGodHandle, int32>> Counts;
+	int32 None = 0;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { continue; }
+		if (!P->BelievedGod.IsSet()) { ++None; continue; }
+		TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([P](const TPair<FGodHandle, int32>& C) { return C.Key == P->BelievedGod; });
+		if (Found) { ++Found->Value; } else { Counts.Add({ P->BelievedGod, 1 }); }
+	}
+	Counts.Sort([](const TPair<FGodHandle, int32>& A, const TPair<FGodHandle, int32>& B) { return A.Value != B.Value ? A.Value > B.Value : A.Key.Index < B.Key.Index; });
+	TArray<FString> Parts;
+	for (const TPair<FGodHandle, int32>& C : Counts)
+	{
+		const FGod* G = World.GetGods().Find(C.Key);
+		Parts.Add(FString::Printf(TEXT("信%s %d"), G ? *G->Name : TEXT("?"), C.Value));
+	}
+	Parts.Add(FString::Printf(TEXT("无信仰 %d"), None));
+	return FString::Join(Parts, TEXT(" · "));
+}
+
+void XWLens::Build(const FXWWorld& World, FCivilizationHandle Civ, EXWLens Lens, FXWLensData& Out)
+{
+	Out = FXWLensData();
+	Out.Lens = Lens;
+	if (Lens == EXWLens::Improve) { BuildImprove(World, Civ, Out); }
+	else if (Lens == EXWLens::Faith) { BuildFaith(World, Civ, Out); }
+}

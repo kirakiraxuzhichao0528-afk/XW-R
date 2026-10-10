@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWCityPanel.h"
+#include "UI/XWLens.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/ProtagonistTruth.h"
 
@@ -286,6 +287,15 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				bFirst = false;
 			}
 		}
+	}
+
+	// 信仰构成（E-1）：人页最上面一行，只读
+	{
+		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+		E.Page = 2;
+		E.Group = TEXT("信仰");
+		E.Label = XWLens::DescribeCityFaith(World, Handle);
+		E.bEnabled = false;
 	}
 
 	// 饿肚子（B-d）：选一个人饿死（王不在候选里），先确认

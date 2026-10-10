@@ -16,6 +16,7 @@
 #include "UI/SXWTopBar.h"
 #include "UI/SXWStarChart.h"
 #include "UI/SXWOraclePanel.h"
+#include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
 
@@ -182,6 +183,11 @@ public:
 	void OpenStarChartForDev() { OpenStarChart(3); }
 	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
 	void OpenOraclePanel();
+	/** 透镜（玩家介入 E-1）：切到哪一种（关 = None）；开发命令 `XW.Lens` 也用 */
+	void SetLens(EXWLens InLens);
+	EXWLens GetLens() const { return Lens; }
+	/** 透镜现在画了什么（开发命令打印） */
+	FString DescribeLensForDev();
 	/** 开发命令照面板操作（D-6c 验收）：点第几行的第几个按钮、选主持者、勾奇珍 */
 	void ClickOracleForDev(int32 VictimIndex, int32 OptionIndex) { RefreshOraclePanel(true); OnOracleIssue(VictimIndex, OptionIndex); }
 	void PickOracleHostForDev(int32 VictimIndex, int32 HostIndex) { RefreshOraclePanel(true); if (OracleData.Victims.IsValidIndex(VictimIndex)) { OnOracleHost(OracleData.Victims[VictimIndex].Key, HostIndex); } }
@@ -395,6 +401,16 @@ private:
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;
 	FXWStarChartData StarChartData;
+
+	// 透镜（玩家介入 E-1）
+	EXWLens Lens = EXWLens::None;
+	FXWLensData LensData;
+	double LensAt = -1.0;
+	TArray<FName> LensRingIds;
+	void RefreshLens(bool bForce);
+	/** 把透镜画到地图高亮上（放置模式、选首都时不画，它们自己占着） */
+	void ApplyLens();
+	void ClearLensDrawing();
 	bool bStarChartOpen = false;
 	double StarChartAt = -1.0;
 	void RefreshStarChart(bool bForce);
