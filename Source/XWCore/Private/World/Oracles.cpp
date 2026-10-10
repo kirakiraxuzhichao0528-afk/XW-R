@@ -464,12 +464,13 @@ float GetSituationWeight(const FXWWorld& World, FCivilizationHandle Civ, EOracle
 		for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H)) { Over += FMath::Max(0.0f, City->GetPopulation() - City->Housing); } }
 		return Over;
 	}
-	case EOracleTheme::Crusade:   // 本国城附近的巢穴数
+	case EOracleTheme::Crusade:   // 本国城附近、本国见过的巢穴数（D-6a：没见过的出征也找不到）
 	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Civ);
 		int32 Near = 0;
 		for (const FMonsterNest& Nest : World.MonsterNests)
 		{
-			if (NearestOwnCityDistance(World, Civ, Nest.Tile) <= World.OracleParams.NestRange) { ++Near; }
+			if (Knowledge && Knowledge->IsExplored(Nest.Tile) && NearestOwnCityDistance(World, Civ, Nest.Tile) <= World.OracleParams.NestRange) { ++Near; }
 		}
 		return Near;
 	}
@@ -505,6 +506,8 @@ void Tick(FXWWorld& World)
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
 		if (Cities.Num() == 0) { continue; }
+		const FCivilization* CivPtr = World.GetEntities().FindCivilization(Civ);   // 还没解锁任何仪式就不发（D-6a：献祭在律令之后）
+		if (!XWRituals::GetAll().ContainsByPredicate([CivPtr](const FRitualDef& R) { return CivPtr->Progress.HasResearched(R.Unlock); })) { continue; }
 		FOracleHand& Hand = HandOf(World, Civ);
 		if (!Hand.Card.IsNone())
 		{

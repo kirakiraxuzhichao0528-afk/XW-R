@@ -2,4 +2,4 @@
 Id,Name,Unlock,Coefficient,Victims,GodDivinityShare,Reward,RewardCoefficient
 Ritual.BloodFeed,血饲,Extra.Covenant,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,0.3,国库神性,1.0
 Ritual.Prayer,祈愿,Extra.Conversion,1.0,倒下的敌人|倒下的失控者|倒下的怪物|倒下的无归属的人|本国的人,1.0,城市加成,1.0
-Ritual.Offering,供奉,Root.PrimalWorship,1.0,安抚物|装备,1.0,国库神性,3.0
+Ritual.Offering,供奉,Extra.Covenant,1.0,安抚物|装备,1.0,国库神性,3.0

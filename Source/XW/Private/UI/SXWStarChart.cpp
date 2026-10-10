@@ -12,6 +12,7 @@
 #include "Progress/BoostDetector.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
+#include "World/Rituals.h"
 #include "World/ImprovementTypes.h"
 #include "World/ProjectTypes.h"
 #include "World/Projects.h"
@@ -63,9 +64,12 @@ namespace
 FString XWStarChart::DescribeUnlocks(const FXWWorld& World, FName NodeId)
 {
 	const FProgressNode* Node = World.GetTrees().FindNode(NodeId);
-	if (!Node || Node->Unlocks.Num() == 0) { return TEXT("（没有直接解锁的东西）"); }
 	TArray<FString> Names;
-	for (const FProgressUnlock& U : Node->Unlocks) { Names.Add(StarUnlockName(U)); }
+	if (Node) { for (const FProgressUnlock& U : Node->Unlocks) { Names.Add(StarUnlockName(U)); } }
+	TArray<FString> Rituals;   // 仪式在 Rituals.csv 里反过来指向节点（玩家介入 D-6a）
+	for (const FRitualDef& R : XWRituals::GetAll()) { if (R.Unlock == NodeId) { Rituals.Add(R.Name); } }
+	if (Rituals.Num() > 0) { Names.Add(TEXT("献祭：") + FString::Join(Rituals, TEXT("、"))); }
+	if (Names.Num() == 0) { return TEXT("（没有直接解锁的东西）"); }
 	return FString::Join(Names, TEXT("、"));
 }
 

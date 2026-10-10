@@ -535,7 +535,8 @@
 			"cost": 25,
 			"prerequisites": [
 				"Root.PrimalWorship",
-				"Tech.Astrology"
+				"Tech.Astrology",
+				"Civic.CodeOfLaws"
 			],
 			"unlocks": [
 				{
@@ -551,7 +552,8 @@
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
-				"Root.PrimalWorship"
+				"Root.PrimalWorship",
+				"Civic.CodeOfLaws"
 			],
 			"unlocks": [
 				{
