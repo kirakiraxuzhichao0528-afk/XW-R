@@ -88,7 +88,7 @@ namespace
 	void LoadCards(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"), TEXT("Distance"),
-			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial"), TEXT("Primal"), TEXT("Restrained"), TEXT("Deliberate") };
+			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial"), TEXT("Words") };
 		TArray<FOracleDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(CardFile, Required, T, OutErrors);
@@ -109,9 +109,7 @@ namespace
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), D.Weight, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("Gods"), D.Gods);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Tutorial")), D.TutorialOrder, OutErrors);
-			D.Words[0] = T.Get(Row, T.FindColumn(TEXT("Primal")));
-			D.Words[1] = T.Get(Row, T.FindColumn(TEXT("Restrained")));
-			D.Words[2] = T.Get(Row, T.FindColumn(TEXT("Deliberate")));
+			D.Words = T.Get(Row, T.FindColumn(TEXT("Words")));
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }
 			if (D.Count < 1 || D.Deadline < 1) { OutErrors.Add(T.Where(Row) + TEXT(" Count、Deadline 要 ≥ 1")); continue; }
@@ -612,9 +610,7 @@ void Expire(FXWWorld& World, FCivilizationHandle Civ)
 
 FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def)
 {
-	const FGod* God = World.GetGods().Find(World.FindGodOf(Civ));
-	const int32 Disposition = God ? (int32)GetOracleDispositionForTier(God->GetLucidityTier()) : 0;
-	return Def.Words[FMath::Clamp(Disposition, 0, 2)];
+	return Def.Words;
 }
 
 FString DescribeRequirement(const FOracleDef& Def, int32 Progress)

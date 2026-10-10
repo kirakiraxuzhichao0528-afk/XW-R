@@ -105,13 +105,6 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 	}
 }
 
-EGodState GetGodStateForTier(int32 Tier)
-{
-	// ⭐ 只有一条分界：**它成为古神了没有**。
-	//    ⚠️ 细粒度全在九档上，状态这一层不再切中间态（用户 2026-09-04 更正）。
-	return (Tier >= GetEraCount() - 1) ? EGodState::Elder : EGodState::Outer;
-}
-
 const TCHAR* GetGodPresenceName(EGodPresence Presence)
 {
 	switch (Presence)
@@ -122,77 +115,6 @@ const TCHAR* GetGodPresenceName(EGodPresence Presence)
 	}
 }
 
-const TCHAR* GetGodSpeechName(EGodSpeech Speech)
-{
-	switch (Speech)
-	{
-	case EGodSpeech::Roar:          return TEXT("嘶吼");
-	case EGodSpeech::Glyphs:        return TEXT("字符般的话语");
-	case EGodSpeech::Words:         return TEXT("几个单词");
-	case EGodSpeech::ShortSentence: return TEXT("短句");
-	case EGodSpeech::Conversation:  return TEXT("像正常人类");
-	default:                        return TEXT("未知");
-	}
-}
-
-EGodSpeech GetGodSpeechForTier(int32 Tier)
-{
-	// ⭐⭐ 「神的理性程度 = 它的语言能力」（L5-3）。
-	//    这个函数就是那条设计的技术出口：
-	//    ⚠️ **前四阶都不需要 LLM**，推理成本只在最后一阶才上来。
-	//
-	// ⏳ 这张表是**可调的**（2026-09-04 用户定五阶，档位归属由我拟）：
-	//    九档摊到五阶，2 / 2 / 2 / 2 / 1。
-	const int32 Clamped = FMath::Clamp(Tier, 0, GetEraCount() - 1);
-
-	if (Clamped >= 8) { return EGodSpeech::Conversation; }
-	if (Clamped >= 6) { return EGodSpeech::ShortSentence; }
-	if (Clamped >= 4) { return EGodSpeech::Words; }
-	if (Clamped >= 2) { return EGodSpeech::Glyphs; }
-	return EGodSpeech::Roar;
-}
-
-const TCHAR* GetOracleDispositionName(EOracleDisposition Disposition)
-{
-	switch (Disposition)
-	{
-	case EOracleDisposition::Primal:     return TEXT("原始");
-	case EOracleDisposition::Restrained: return TEXT("收敛");
-	case EOracleDisposition::Deliberate: return TEXT("权衡");
-	default:                             return TEXT("未知");
-	}
-}
-
-EOracleDisposition GetOracleDispositionForTier(int32 Tier)
-{
-	// ⚠️ 只有三档 —— 用户原话：「三档挺好的，要不任务系统太复杂」。
-	//    ⭐ 语言分九档、任务性质分三档，是两个维度，别合并。
-	//
-	// ⭐⭐ 每档**正好覆盖三个时代**（用户定）：
-	//      档 0–2 原始 ← 远古/古典/中世纪
-	//      档 3–5 收敛 ← 文艺复兴/工业/现代
-	//      档 6–8 权衡 ← 原子/信息/未来
-	const int32 Clamped = FMath::Clamp(Tier, 0, GetEraCount() - 1);
-
-	if (Clamped >= 6) { return EOracleDisposition::Deliberate; }
-	if (Clamped >= 3) { return EOracleDisposition::Restrained; }
-	return EOracleDisposition::Primal;
-}
-
-int32 FGod::GetLucidityTier() const
-{
-	// ⭐⭐ 比值 1.0 = 古神 = 顶档（用户定：理性等于神性时成为古神）。
-	//    ⚠️ 顶档以下**八等分**，于是恰好九档，与九个时代同刻度。
-	const float Lucidity = GetLucidity();
-	const int32 TopTier = GetEraCount() - 1;   // 8
-
-	if (Lucidity >= 1.0f) { return TopTier; }
-
-	// ⚠️ 只在 [0, 1) 上分 8 档 —— 用 TopTier 而不是 GetEraCount()，
-	//    ⭐ 否则 0.99 会落到第 8 档，古神线就形同虚设了。
-	const int32 Tier = (int32)FMath::FloorToInt(Lucidity * (float)TopTier);
-	return FMath::Clamp(Tier, 0, TopTier - 1);
-}
 
 
 namespace XWPantheonContent

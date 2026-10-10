@@ -70,8 +70,8 @@ struct FOracleDef
 	TArray<FName> Gods;
 	/** 引导的第几张（1 起；0 = 不是引导） */
 	int32 TutorialOrder = 0;
-	/** 神的话：原始 / 收敛 / 权衡（`EOracleDisposition` 顺序） */
-	FString Words[3];
+	/** 神的话（一句；清醒度不分档，口气以后交给大模型） */
+	FString Words;
 };
 
 /** 一个文明手上的神谕（进存档） */
@@ -159,7 +159,7 @@ namespace XWOracles
 	XWCORE_API void Fulfill(FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API void Expire(FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 这张牌现在这位神说的话（按神的清醒度档位取口气） */
+	/** 这张牌上神的话 */
 	XWCORE_API FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def);
 	/** 要求写成一句话（「献一只倒下的巢母（0 / 1）」） */
 	XWCORE_API FString DescribeRequirement(const FOracleDef& Def, int32 Progress);

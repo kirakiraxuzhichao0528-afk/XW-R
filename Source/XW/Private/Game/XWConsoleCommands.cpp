@@ -380,9 +380,8 @@ void RunSimulation(const TArray<FString>& Args)
 
 			UE_LOG(LogTemp, Display,
 				TEXT("[XW.Sim] ⭐ 犹格：理性 %.0f（= 池余额）｜神性 %.0f｜"
-					 "清醒度 %.2f｜档 %d／8%s"),
+					 "清醒度 %.2f%s"),
 				God->Reason, God->Divinity, God->GetLucidity(),
-				God->GetLucidityTier(),
 				God->GetLucidity() < 1.0f
 					? TEXT("  ⚠️⚠️ **跌出古神** —— 池子被抽干了")
 					: TEXT(""));

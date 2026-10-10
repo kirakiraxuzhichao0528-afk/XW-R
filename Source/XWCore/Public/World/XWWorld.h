@@ -396,8 +396,7 @@ public:
 	 *      ⚠️ 他能当古神纯粹是靠 `GetLucidity()` 里
 	 *         「**神性为 0 按完全清醒算**」那条兜底。
 	 *   ⚠️⚠️ 2026-09-20 给他发了 9000 神性之后**兜底就失效了**：
-	 *      `GetLucidityTier()` 会当场掉到档 0（嘶吼），
-	 *      ⭐ 而 `GetGodUtterance` / `GetOracleDispositionForTier` 读的正是档位。
+	 *      清醒度会当场掉到接近 0，读数就错了。
 	 *
 	 * 【⭐ 为什么是同步，不是特判】
 	 *
@@ -1367,7 +1366,8 @@ public:
 	// ⭐ 同日（玩家介入 D-3a）：`FRitualRun::Item / InCity / Luxuries`（供奉、城里献祭、附带奇珍）—— 93 → 94。
 	// ⭐ 同日（玩家介入 D-3b）：`OracleHands`（各文明手上的神谕）、编年史加「神谕降下 / 完成 / 到期」—— 94 → 95。
 	// ⭐ 同日（玩家介入 D-3c）：`FOracleHand::Defiance`（背离次数）、编年史加「神谕反噬」—— 95 → 96。
-	static constexpr int32 SaveStateVersion = 96;
+	// ⭐ 同日：清醒度不分档、古神跌回旧日不再自爆（用户定）——`FGod` 删 `OracleCount / bBurnedOut / bHasBeenElder / DeathCountdown` —— 96 → 97。
+	static constexpr int32 SaveStateVersion = 97;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
