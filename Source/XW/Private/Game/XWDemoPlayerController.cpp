@@ -448,6 +448,7 @@ void AXWDemoPlayerController::EnterGame()
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
+			.OnOpenCreed_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -1247,6 +1248,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("PolicySwap")) { OpenPolicyPanel(0); }   // 免费换政令：打开神令页（E-3b）
+	else if (Event.Kind == TEXT("Creed")) { OpenPolicyPanel(2); }   // 信条可选：打开信条页（E-3c）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
@@ -2407,7 +2409,7 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
-	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	PolicySel.Page = FMath::Clamp(Page, 0, 2);
 	RefreshPolicyPanel(true);
 	if (!PolicyData.bValid) { return; }
 	if (!bPolicyOpen)
@@ -2419,7 +2421,8 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
 			.OnSlot_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicySlot(I); } })
 			.OnDecree_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyDecree(I); } })
-			.OnGovernment_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyGovernment(I); } });
+			.OnGovernment_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyGovernment(I); } })
+			.OnCreed_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCreed(L, I); } });
 		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bPolicyOpen = true;
 		SetCameraLocked(true);
@@ -2450,21 +2453,26 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT("｜页 %s"), PolicyData.Page == 0 ? TEXT("神令") : TEXT("政体"));
+	FString S = PolicyData.Header + FString::Printf(TEXT("｜页 %s"), PolicyData.Page == 0 ? TEXT("神令") : PolicyData.Page == 1 ? TEXT("政体") : TEXT("信条"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
 	for (int32 I = 0; I < PolicyData.Slots.Num(); ++I) { S += FString::Printf(TEXT("\n槽[%d]%s %s · %s"), I, I == PolicyData.SelectedSlot ? TEXT("★") : TEXT(""), *PolicyData.Slots[I].Category, *PolicyData.Slots[I].Card); }
-	const TArray<FXWPolicyChoice>& List = PolicyData.Page == 0 ? PolicyData.Decrees : PolicyData.Governments;
-	for (const FXWPolicyChoice& C : List)
+	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
 	{
-		S += FString::Printf(TEXT("\n  %s%s ｜%s ｜「%s」%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" 能点") : *(TEXT(" 灰：") + C.Why));
-	}
+		for (const FXWPolicyChoice& C : List)
+		{
+			S += FString::Printf(TEXT("\n  %s%s ｜%s ｜「%s」%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" 能点") : *(TEXT(" 灰：") + C.Why));
+		}
+	};
+	if (PolicyData.Page == 0) { Print(PolicyData.Decrees); }
+	else if (PolicyData.Page == 1) { Print(PolicyData.Governments); }
+	else { for (const FXWCreedLayerView& L : PolicyData.Creeds) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
 	return S;
 }
 
 void AXWDemoPlayerController::OnPolicyPage(int32 Page)
 {
-	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	PolicySel.Page = FMath::Clamp(Page, 0, 2);
 	RefreshPolicyPanel(true);
 }
 
@@ -2482,6 +2490,11 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	if (PolicyData.Page == 0 && D != INDEX_NONE) { OnPolicyDecree(D); return true; }
 	const int32 G = PolicyData.Governments.IndexOfByPredicate(Match);
 	if (PolicyData.Page == 1 && G != INDEX_NONE) { OnPolicyGovernment(G); return true; }
+	for (int32 L = 0; PolicyData.Page == 2 && L < PolicyData.Creeds.Num(); ++L)   // 信条（E-3c）：Id 或名字
+	{
+		const int32 I = PolicyData.Creeds[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title.EndsWith(TEXT(" · ") + IdOrName); });
+		if (I != INDEX_NONE) { OnPolicyCreed(L, I); return true; }
+	}
 	return false;
 }
 
@@ -2508,6 +2521,20 @@ void AXWDemoPlayerController::OnPolicyGovernment(int32 Index)
 	const FXWCommand Cmd = XWPolicyPanel::MakeGovernmentCommand(*World, Civ, C.Id);
 	ConfirmPolicyCommand(Cmd, FString::Printf(TEXT("换成「%s」"), *C.Title), C.Cost,
 		FString::Printf(TEXT("政体换成「%s」，花 %.0f 金币？插着的神令能留的留下，留不下的取下。"), *C.Title, C.Cost));
+}
+
+void AXWDemoPlayerController::OnPolicyCreed(int32 Layer, int32 Index)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet() || !PolicyData.Creeds.IsValidIndex(Layer) || !PolicyData.Creeds[Layer].Choices.IsValidIndex(Index)) { return; }
+	const FXWPolicyChoice C = PolicyData.Creeds[Layer].Choices[Index];
+	const FXWCommand Cmd = XWPolicyPanel::MakeCreedCommand(*World, Civ, C.Id);
+	const FString Name = C.Title.Mid(C.Title.Find(TEXT(" · ")) + 3);
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	OpenConfirm(NSLOCTEXT("XWDemo", "CreedTitle", "选这条信条？"), FString::Printf(TEXT("选「%s」？这一层另外两条以后不能再选。"), *Name), NSLOCTEXT("XWDemo", "CreedOk", "选定"),
+		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, FString::Printf(TEXT("信条「%s」"), *Name)); } });
 }
 
 void AXWDemoPlayerController::ConfirmPolicyCommand(const FXWCommand& Command, const FString& What, float Cost, const FString& ConfirmText)

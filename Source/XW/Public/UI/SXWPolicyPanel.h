@@ -39,10 +39,21 @@ struct FXWPolicyChoice
 	bool bCurrent = false;
 };
 
+/** 信条页的一层（E-3c） */
+struct FXWCreedLayerView
+{
+	int32 Layer = 1;
+	/** 「层 1 · 要契约神谕、国库信仰 ≥ 20 · 已解锁」 */
+	FString Title;
+	bool bUnlocked = false;
+	/** 三张卡（产出 / 城市 / 信仰）；这一层没内容就空 */
+	TArray<FXWPolicyChoice> Choices;
+};
+
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 神令 · 1 政体（E-3c 加信条） */
+	/** 0 神令 · 1 政体 · 2 信条 */
 	int32 Page = 0;
 	/** 选中的槽（`Slots` 的下标）；INDEX_NONE = 按默认挑 */
 	int32 Slot = INDEX_NONE;
@@ -65,6 +76,8 @@ struct FXWPolicyPanelData
 	TArray<FXWPolicyChoice> Decrees;
 	/** 政体页 */
 	TArray<FXWPolicyChoice> Governments;
+	/** 信条页（E-3c）：七层 */
+	TArray<FXWCreedLayerView> Creeds;
 
 	FString Signature() const;
 };
@@ -79,14 +92,20 @@ namespace XWPolicyPanel
 	XW_API FXWCommand MakeGovernmentCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Government);
 	/** 顶栏按钮上的字：「政令」/「政令：可免费换」/「政令：有空槽」 */
 	XW_API FString TopBarText(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 选信条的指令（下令人是王，E-3c） */
+	XW_API FXWCommand MakeCreedCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Creed);
+	/** 顶栏「信条」按钮上的字：有能选的写「信条：可选」 */
+	XW_API FString CreedTopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 }
 
 DECLARE_DELEGATE_OneParam(FOnXWPolicyIndex, int32);
+DECLARE_DELEGATE_TwoParams(FOnXWPolicyCreed, int32 /*Layer 下标*/, int32 /*Choice*/);
 
 /**
  * 政令面板（玩家介入 E-3b）：全屏压暗、模态，Esc 或「关闭」退出。页签：神令 / 政体。
  * 神令页：上面一排神令槽（点了选中），下面列选中的槽同类的神令，点了插进去（要花金币的先确认，由 PlayerController 管）。
  * 政体页：神权政体一张一张，现行的标出来，其余能采用的点了换。
+ * 信条页（E-3c）：本国主神的信条树七层，每层三张，能选的点了选（先确认，选定不能换）。
  */
 class XW_API SXWPolicyPanel : public SCompoundWidget
 {
@@ -98,6 +117,7 @@ public:
 		SLATE_EVENT(FOnXWPolicyIndex, OnSlot)
 		SLATE_EVENT(FOnXWPolicyIndex, OnDecree)
 		SLATE_EVENT(FOnXWPolicyIndex, OnGovernment)
+		SLATE_EVENT(FOnXWPolicyCreed, OnCreed)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -112,6 +132,7 @@ private:
 	FOnXWPolicyIndex OnSlot;
 	FOnXWPolicyIndex OnDecree;
 	FOnXWPolicyIndex OnGovernment;
+	FOnXWPolicyCreed OnCreed;
 	TSharedPtr<SHorizontalBox> TabRow;
 	TSharedPtr<SVerticalBox> Body;
 	FString BuiltSignature;

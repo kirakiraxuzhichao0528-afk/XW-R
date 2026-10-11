@@ -184,7 +184,7 @@ public:
 	void OpenStarChartForDev() { OpenStarChart(3); }
 	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
 	void OpenOraclePanel();
-	/** 政令面板（玩家介入 E-3b）：Page 0 神令 · 1 政体；开发命令 `XW.Policy 开` 也用 */
+	/** 政令面板（玩家介入 E-3b）：Page 0 神令 · 1 政体 · 2 信条（E-3c）；开发命令 `XW.Policy 开` 也用 */
 	void OpenPolicyPanel(int32 Page = 0);
 	/** 开发命令照面板操作（E-3b）：切页、点第几个槽、点哪张神令 / 哪个政体（Id 或名字） */
 	void SetPolicyPageForDev(int32 Page) { OnPolicyPage(Page); }
@@ -450,6 +450,8 @@ private:
 	void OnPolicySlot(int32 SlotView);
 	void OnPolicyDecree(int32 Index);
 	void OnPolicyGovernment(int32 Index);
+	/** 选信条：选定不能换，每次都先确认（E-3c） */
+	void OnPolicyCreed(int32 Layer, int32 Index);
 	/** 要花金币的先确认（E-3b 用户定），免费的直接下 */
 	void ConfirmPolicyCommand(const struct FXWCommand& Command, const FString& What, float Cost, const FString& ConfirmText);
 	void IssuePolicyCommand(const struct FXWCommand& Command, const FString& What);

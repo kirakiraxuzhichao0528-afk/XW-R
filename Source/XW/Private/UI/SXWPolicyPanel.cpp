@@ -12,7 +12,11 @@
 #include "Progress/PolicyContent.h"
 #include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
+#include "Entity/SequenceTable.h"
 #include "World/Commands.h"
+#include "World/Creeds.h"
 #include "World/Decrees.h"
 #include "World/Diplomacy.h"
 #include "World/XWWorld.h"
@@ -32,10 +36,13 @@ FString FXWPolicyPanelData::Signature() const
 {
 	FString S = FString::FromInt(Page) + Header + PriceLine + Notice + FString::FromInt(SelectedSlot);
 	for (const FXWPolicySlotView& V : Slots) { S += V.Category + V.Card; }
-	for (const TArray<FXWPolicyChoice>* List : { &Decrees, &Governments })
+	auto Add = [&S](const TArray<FXWPolicyChoice>& List)
 	{
-		for (const FXWPolicyChoice& C : *List) { S += C.Title + FString::Join(C.Lines, TEXT("/")) + C.Button + C.Why + (C.bEnabled ? TEXT("1") : TEXT("0")); }
-	}
+		for (const FXWPolicyChoice& C : List) { S += C.Title + FString::Join(C.Lines, TEXT("/")) + C.Button + C.Why + (C.bEnabled ? TEXT("1") : TEXT("0")); }
+	};
+	Add(Decrees);
+	Add(Governments);
+	for (const FXWCreedLayerView& L : Creeds) { S += L.Title; Add(L.Choices); }
 	return S;
 }
 
@@ -92,6 +99,25 @@ FXWCommand XWPolicyPanel::MakeGovernmentCommand(const FXWWorld& World, FCiviliza
 	C.Source = ECommandSource::Player;
 	C.Id = Government;
 	return C;
+}
+
+FXWCommand XWPolicyPanel::MakeCreedCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Creed)
+{
+	FXWCommand C;
+	C.Verb = ECommandVerb::ChooseCreed;
+	C.Issuer = XWDiplomacy::GetKing(World, Civ);
+	C.Source = ECommandSource::Player;
+	C.Id = Creed;
+	return C;
+}
+
+FString XWPolicyPanel::CreedTopBarText(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	for (const FCreedDef& D : XWCreeds::GetAll())
+	{
+		if (XWCreeds::CanChoose(World, Civ, D.Id) == ECreedResult::Ok) { return TEXT("信条：可选"); }
+	}
+	return TEXT("信条");
 }
 
 FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle CivHandle)
@@ -226,6 +252,57 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		}
 		Out.Governments.Add(MoveTemp(C));
 	}
+
+	// --- 信条（E-3c）：本国主神那棵树，七层 ---
+	if (Out.Page == 2)
+	{
+		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
+		const float Faith = Civ->GetTreasury(EYieldType::Faith);
+		Out.Header = FString::Printf(TEXT("信条 · %s的信条树 · 国库信仰 %.0f"), God ? *God->Name : TEXT("（没有主神）"), Faith);
+		Out.PriceLine = TEXT("每层三选一，选定不能换");
+		Out.Notice = God ? FString() : FString(TEXT("文明没有主神，点不了信条"));
+		const FName Path = XWCreeds::GetPathwayOf(World, CivHandle);
+		for (int32 Layer = 1; Layer <= XWCreeds::LayerCount; ++Layer)
+		{
+			FXWCreedLayerView L;
+			L.Layer = Layer;
+			ECreedResult Why = ECreedResult::Ok;
+			L.bUnlocked = XWCreeds::IsLayerUnlocked(World, CivHandle, Layer, &Why);
+			const FString Need = Layer == 1 ? FString::Printf(TEXT("要契约神谕、国库信仰 ≥ %.0f"), XWCreeds::FirstLayerFaith)
+				: FString::Printf(TEXT("要本国有人到过%s"), GetSequenceRankName((ESequenceRank)FMath::Min(Layer - 1, (int32)ESequenceRank::QuasiGod)));
+			FString State = TEXT("已解锁");
+			if (!L.bUnlocked)
+			{
+				State = Why == ECreedResult::NoCovenant ? FString(TEXT("还没研究契约神谕"))
+					: Why == ECreedResult::NotEnoughFaith ? FString::Printf(TEXT("国库信仰 %.0f / %.0f"), Faith, XWCreeds::FirstLayerFaith)
+					: Why == ECreedResult::RankNotReached ? FString(TEXT("本国还没人到过"))
+					: FString(GetCreedResultName(Why));
+			}
+			const FCreedDef* Chosen = XWCreeds::GetChosen(World, CivHandle, Layer);
+			TArray<const FCreedDef*> Defs;
+			for (const FCreedDef& D : XWCreeds::GetAll()) { if (D.Pathway == Path && D.Layer == Layer) { Defs.Add(&D); } }
+			Defs.Sort([](const FCreedDef& A, const FCreedDef& B) { return A.Direction < B.Direction; });
+			L.Title = FString::Printf(TEXT("层 %d · %s · %s%s"), Layer, *Need, *State, Defs.Num() == 0 ? TEXT(" · 这一层还没有内容") : TEXT(""));
+			for (const FCreedDef* D : Defs)
+			{
+				FXWPolicyChoice C;
+				C.Id = D->Id;
+				C.Title = FString::Printf(TEXT("%s · %s"), GetCreedDirectionName(D->Direction), *D->Name);
+				C.Lines.Add(D->Description);
+				C.Button = TEXT("选这条");
+				if (Chosen == D) { C.bCurrent = true; C.Button = TEXT("已选"); }
+				else if (Chosen) { C.Why = FString::Printf(TEXT("这一层已选「%s」"), *Chosen->Name); }
+				else if (!L.bUnlocked) { C.Why = State; }
+				else
+				{
+					const FCommandResult R = XWCommand::Check(World, MakeCreedCommand(World, CivHandle, D->Id));
+					if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
+				}
+				L.Choices.Add(MoveTemp(C));
+			}
+			Out.Creeds.Add(MoveTemp(L));
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -238,6 +315,7 @@ void SXWPolicyPanel::Construct(const FArguments& InArgs)
 	OnSlot = InArgs._OnSlot;
 	OnDecree = InArgs._OnDecree;
 	OnGovernment = InArgs._OnGovernment;
+	OnCreed = InArgs._OnCreed;
 	TFunction<const FXWPolicyPanelData*()> Get = DataGetter;
 
 	ChildSlot
@@ -305,7 +383,7 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("神令"), TEXT("政体") };
+	static const TCHAR* const Tabs[] = { TEXT("神令"), TEXT("政体"), TEXT("信条") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
@@ -379,9 +457,22 @@ void SXWPolicyPanel::Rebuild()
 		}
 		for (int32 I = 0; I < D->Decrees.Num(); ++I) { Card(D->Decrees[I], [this, I]() { OnDecree.ExecuteIfBound(I); }); }
 	}
-	else   // 政体页
+	else if (D->Page == 1)   // 政体页
 	{
 		for (int32 I = 0; I < D->Governments.Num(); ++I) { Card(D->Governments[I], [this, I]() { OnGovernment.ExecuteIfBound(I); }); }
+	}
+	else   // 信条页（E-3c）
+	{
+		for (int32 L = 0; L < D->Creeds.Num(); ++L)
+		{
+			const FXWCreedLayerView& Layer = D->Creeds[L];
+			Body->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 4.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(Layer.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true))
+				.ColorAndOpacity(Layer.bUnlocked ? XWColors::Gold : XWColors::PaperDim).AutoWrapText(true)
+			];
+			for (int32 I = 0; I < Layer.Choices.Num(); ++I) { Card(Layer.Choices[I], [this, L, I]() { OnCreed.ExecuteIfBound(L, I); }); }
+		}
 	}
 }
 

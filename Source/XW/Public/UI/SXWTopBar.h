@@ -26,6 +26,8 @@ struct FXWTopBarData
 	FString Oracle;
 	/** 「政令」按钮上的字（玩家介入 E-3b）：可免费换 / 有空槽时写出来 */
 	FString Policy;
+	/** 「信条」按钮上的字（玩家介入 E-3c）：有能选的写「信条：可选」 */
+	FString Creed;
 };
 
 namespace XWTopBar
@@ -42,7 +44,7 @@ DECLARE_DELEGATE_OneParam(FOnXWOpenStarChart, int32 /*Tree：Num = 不指定*/);
  * | --- | --- |
  * | 左 | 回合 · 时代 |
  * | 中 | 国库与每回合；三棵树在研什么（点了开星位图那棵树） |
- * | 右 | 奇珍几种、战略资源存量；「政令」按钮（开政令面板，E-3b）；「神谕」按钮（开献祭与神谕面板，D-6b）；「星位图」按钮 |
+ * | 右 | 奇珍几种、战略资源存量；「政令」「信条」按钮（开政令面板的神令页 / 信条页，E-3b / E-3c）；「神谕」按钮（开献祭与神谕面板，D-6b）；「星位图」按钮 |
  */
 class XW_API SXWTopBar : public SCompoundWidget
 {
@@ -52,6 +54,7 @@ public:
 		SLATE_EVENT(FOnXWOpenStarChart, OnOpenStarChart)
 		SLATE_EVENT(FSimpleDelegate, OnOpenOracle)
 		SLATE_EVENT(FSimpleDelegate, OnOpenPolicy)
+		SLATE_EVENT(FSimpleDelegate, OnOpenCreed)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -61,4 +64,5 @@ private:
 	FOnXWOpenStarChart OnOpenStarChart;
 	FSimpleDelegate OnOpenOracle;
 	FSimpleDelegate OnOpenPolicy;
+	FSimpleDelegate OnOpenCreed;
 };
