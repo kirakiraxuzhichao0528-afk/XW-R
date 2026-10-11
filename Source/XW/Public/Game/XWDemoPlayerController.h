@@ -18,6 +18,7 @@
 #include "UI/SXWOraclePanel.h"
 #include "UI/SXWPolicyPanel.h"
 #include "UI/SXWDiploPanel.h"
+#include "UI/SXWDealTable.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
@@ -193,8 +194,14 @@ public:
 	bool ClickPolicyChoiceForDev(const FString& IdOrName);
 	/** 面板现在的内容写成几行（开发命令 `XW.Policy` 打印） */
 	FString DescribePolicyPanelForDev();
-	/** 外交面板（玩家介入 E-4c）：领袖条、事件、点别国城横幅、开发命令 `XW.Diplo.Panel` 都走这里 */
-	void OpenDiploPanel(FCivilizationHandle Target);
+	/** 外交面板（玩家介入 E-4c）：领袖条、事件、点别国城横幅、开发命令 `XW.Diplo.Panel` 都走这里；Moment = 对方说哪一类话（`XWLeaderLines`，E-4d） */
+	void OpenDiploPanel(FCivilizationHandle Target, const FString& Moment = TEXT("问候"));
+	/** 谈判桌（玩家介入 E-4d）：我方提交易 / 索要；看别国提来的那份 */
+	void OpenDealTable(FCivilizationHandle Partner, bool bDemand);
+	void OpenIncomingDeal(FCivilizationHandle Partner);
+	/** 开发命令照桌子操作（代码见 `FOnXWDealAction`）、打出桌面 */
+	void DealActionForDev(int32 Code, int32 Index) { RefreshDealTable(true); OnDealAction(Code, Index); }
+	FString DescribeDealTableForDev();
 	/** 开发命令照面板操作：点第几个按钮（0.. 外交指令，100.. 议和答复，200.. 交易答复） */
 	void ClickDiploForDev(int32 Index) { RefreshDiploPanel(true); OnDiploAction(Index); }
 	/** 领袖条、面板、头像的情况写成几行（开发命令 `XW.Diplo.Panel` 打印） */
@@ -462,6 +469,23 @@ private:
 	void CloseDiploPanel();
 	void OnDiploAction(int32 Index);
 	void IssueDiploCommand(const struct FXWCommand& Command, const FString& What);
+	/** 对方的王说的话（按时机挑好，面板显示，E-4d） */
+	FString DiploLine;
+	// 谈判桌（玩家介入 E-4d）
+	TSharedPtr<SWidget> DealRoot;
+	FXWDealTableState DealState;
+	FXWDealTableData DealData;
+	bool bDealOpen = false;
+	double DealAt = -1.0;
+	void ShowDealTable();
+	void CloseDealTable();
+	void RefreshDealTable(bool bForce);
+	void OnDealAction(int32 Code, int32 Index);
+	/** 初次认识、被宣战：自动打开外交面板（E-4d）；读档 / 重开时现有的当见过 */
+	const FXWWorld* LeaderWorld = nullptr;
+	TSet<FCivilizationHandle> KnownLeaderCivs;
+	int32 SeenChronicle = 0;
+	void CheckLeaderMoments(const FXWWorld& World, FCivilizationHandle Yog);
 	// 政令面板（玩家介入 E-3b）
 	TSharedPtr<SWidget> PolicyRoot;
 	FXWPolicyPanelData PolicyData;

@@ -2316,6 +2316,20 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeLensForDev());
 	}
 
+	/** 谈判桌（玩家介入 E-4d）：照桌子操作 */
+	void DealTableCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = GetPC(Mode);
+		if (!PC) { return; }
+		static const TMap<FString, int32> Codes = { { TEXT("给"), 0 }, { TEXT("要"), 1 }, { TEXT("拿给"), 2 }, { TEXT("拿要"), 3 }, { TEXT("提交"), 10 }, { TEXT("公平"), 11 },
+			{ TEXT("清空"), 12 }, { TEXT("同意"), 20 }, { TEXT("拒绝"), 21 }, { TEXT("改"), 22 } };
+		if (Args.Num() >= 2 && Args[0] == TEXT("开")) { PC->OpenDealTable(ParseCiv(*Mode->GetSimWorldForDev(), Args, 1), Args.Num() >= 3 && Args[2] == TEXT("索要")); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("看")) { PC->OpenIncomingDeal(ParseCiv(*Mode->GetSimWorldForDev(), Args, 1)); }
+		else if (Args.Num() >= 1 && Codes.Contains(Args[0])) { PC->DealActionForDev(Codes[Args[0]], Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0); }
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribeDealTableForDev());
+	}
+
 	/** 外交面板（玩家介入 E-4c）：照面板操作 */
 	void DiploPanelCmd(const TArray<FString>& Args)
 	{
@@ -2777,6 +2791,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "透镜（玩家介入 E-1）：不给参数打出现在的透镜画了什么；给「关 / 改良 / 信仰」= 切过去。用法：XW.Lens [关 | 改良 | 信仰]", Lens)
+	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "谈判桌（玩家介入 E-4d）：不给参数打出桌面；开 <文明> [索要] · 看 <文明>（别国提来的那份）· 给 / 要 n（从能放的第 n 行加）· 拿给 / 拿要 n · 提交 · 公平 · 清空 · 同意 · 拒绝 · 改。用法：XW.Diplo.Table [开 文明 [索要] | 看 文明 | 给 n | 要 n | 拿给 n | 拿要 n | 提交 | 公平 | 清空 | 同意 | 拒绝 | 改]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "外交面板（玩家介入 E-4c）：不给参数打出领袖条、头像和面板内容；开 <文明序号> = 打开那个文明的面板；点 n = 点第几个按钮（0.. 外交指令，100.. 议和答复，200.. 交易答复）；确认 = 点开着的确认框。用法：XW.Diplo.Panel [开 文明 | 点 n | 确认]", DiploPanelCmd)
 	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "政令面板（玩家介入 E-3b）：不给参数打出面板内容；开 = 打开；页 神令 / 政体 / 信条；槽 n = 点第几个神令槽（从 0 数）；插 <神令 Id 或名字> = 点那张神令；采用 <政体 Id 或名字>；选 <信条 Id 或名字>（E-3c）；确认 = 点开着的确认框。用法：XW.Policy [开 | 页 神令/政体/信条 | 槽 n | 插 X | 采用 X | 选 X | 确认]", PolicyPanel)
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 点 <行> <按钮> | 确认 | 主持 <行> <第几个> | 奇珍 <Id> | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板；点 / 主持 / 奇珍 = 照面板操作，行和按钮从 0 数）", Oracle)

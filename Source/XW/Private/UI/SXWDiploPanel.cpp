@@ -89,7 +89,7 @@ FString FXWLeaderBarData::Signature() const
 
 FString FXWDiploPanelData::Signature() const
 {
-	FString S = Title + Subtitle + FString::Join(OpinionLines, TEXT("/")) + FString::Join(InfoLines, TEXT("/")) + FString::Join(Recent, TEXT("/")) + FString::Join(DealLines, TEXT("/"));
+	FString S = Title + Subtitle + LeaderLine + FString::Join(OpinionLines, TEXT("/")) + FString::Join(InfoLines, TEXT("/")) + FString::Join(Recent, TEXT("/")) + FString::Join(DealLines, TEXT("/"));
 	for (const TArray<FXWDiploAction>* List : { &Actions, &PeaceAnswers, &DealAnswers })
 	{
 		for (const FXWDiploAction& A : *List) { S += A.Label + A.Why + (A.bEnabled ? TEXT("1") : TEXT("0")); }
@@ -202,6 +202,23 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	Add(Out.Actions, ECommandVerb::HolyWar, TEXT("圣战"), false, true, WarText(TEXT("宣圣战"), P.WearinessFormalWar * P.HolyWarWearinessScale, P.WearinessPerWarTurn * P.HolyWarWearinessScale, P.OpinionWarOnUsHoly, P.OpinionWarOnOthersHoly));
 	Add(Out.Actions, ECommandVerb::ProposePeace, TEXT("提议议和"), false, true, FString());
 	Add(Out.Actions, ECommandVerb::SendDelegation, TEXT("派代表团"), false, true, FString());
+	{
+		// 交易、索要：开谈判桌（E-4d）。没有商路的灰着；索要还要关系值到敌视
+		const bool bRoute = XWDiplomacy::HasTradeRouteBetween(World, Viewer, Target);
+		FXWDiploAction Deal;
+		Deal.Verb = ECommandVerb::ProposeDeal;
+		Deal.Label = TEXT("交易");
+		Deal.bEnabled = bRoute;
+		Deal.Why = bRoute ? FString() : FString(TEXT("两国之间没有商路，交易不了"));
+		Out.Actions.Add(Deal);
+		FXWDiploAction Demand = Deal;
+		Demand.Label = TEXT("索要");
+		Demand.bFlag = true;
+		const float Opinion = XWDiplomacy::GetOpinion(World, Viewer, Target);
+		Demand.bEnabled = bRoute && Opinion <= P.OpinionHostileLine;
+		Demand.Why = !bRoute ? Deal.Why : Demand.bEnabled ? FString() : FString::Printf(TEXT("我们对它的关系值 %.0f，到 %.0f（敌视）才能索要"), Opinion, P.OpinionHostileLine);
+		Out.Actions.Add(Demand);
+	}
 
 	// 它的议和提议
 	if (O && O->bTheyOfferPeace)
@@ -221,14 +238,18 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 		Out.DealLines.Add(TEXT("它要：") + (W.Num() > 0 ? FString::Join(W, TEXT("、")) : FString(TEXT("（无）"))));
 		const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Viewer, Target, Offer->Gives, Offer->Wants, false);
 		Out.DealLines.Add(FString::Printf(TEXT("按估价：我们收到值 %.0f、给出值 %.0f，%s %.0f"), V.Received, V.Given, V.Received >= V.Given ? TEXT("赚") : TEXT("亏"), FMath::Abs(V.Received - V.Given)));
-		Add(Out.DealAnswers, ECommandVerb::AnswerDeal, TEXT("同意"), true, false, FString());
-		Add(Out.DealAnswers, ECommandVerb::AnswerDeal, TEXT("拒绝"), false, false, FString());
+		FXWDiploAction Look;   // 在谈判桌上看、答（E-4d）
+		Look.Verb = ECommandVerb::AnswerDeal;
+		Look.Label = TEXT("看交易");
+		Look.bEnabled = true;
+		Out.DealAnswers.Add(Look);
 	}
 }
 
 FString XWDiploPanel::Describe(const FXWDiploPanelData& D)
 {
 	FString S = D.Title + TEXT("｜") + D.Subtitle;
+	if (!D.LeaderLine.IsEmpty()) { S += TEXT("\n对方说：「") + D.LeaderLine + TEXT("」"); }
 	for (const FString& L : D.OpinionLines) { S += TEXT("\n") + L; }
 	for (const FString& L : D.InfoLines) { S += TEXT("\n") + L; }
 	for (const FString& L : D.Recent) { S += TEXT("\n最近：") + L; }
@@ -437,6 +458,10 @@ void SXWDiploPanel::Rebuild()
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 			[
 				SNew(STextBlock).Text(FText::FromString(D->Subtitle)).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(D->Border).AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(D->LeaderLine.IsEmpty() ? FString() : TEXT("「") + D->LeaderLine + TEXT("」"))).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(XWColors::Gold).AutoWrapText(true)
 			]
 		]
 	];

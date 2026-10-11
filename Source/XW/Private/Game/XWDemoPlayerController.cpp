@@ -7,6 +7,8 @@
 #include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
+#include "UI/XWLeaderLines.h"
+#include "World/Rules.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -480,7 +482,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -820,7 +822,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -2615,12 +2617,17 @@ void AXWDemoPlayerController::RefreshLeaderBar()
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 	if (!World || !Civ.IsSet()) { LeaderBarData = FXWLeaderBarData(); return; }
 	XWDiploPanel::BuildLeaderBar(*World, Civ, LeaderBarData);
+	CheckLeaderMoments(*World, Civ);   // 初次认识、被宣战（E-4d）
 }
 
-void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target)
+void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target, const FString& Moment)
 {
 	if (!GEngine || !GEngine->GameViewport || !Target.IsSet()) { return; }
 	DiploCiv = Target;
+	if (const AXWDemoGameMode* M = GetDemoMode(); M && M->GetSimWorld())   // 对方开口说一句（E-4d）
+	{
+		DiploLine = XWLeaderLines::Pick(*M->GetSimWorld(), Moment, Target, XWYogStart::FindYogCivilization(*M->GetSimWorld()));
+	}
 	RefreshDiploPanel(true);
 	if (!DiploData.bValid) { return; }
 	if (!bDiploOpen)
@@ -2656,6 +2663,7 @@ void AXWDemoPlayerController::RefreshDiploPanel(bool bForce)
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 	if (!World || !Civ.IsSet()) { DiploData = FXWDiploPanelData(); return; }
 	XWDiploPanel::Build(*World, Civ, DiploCiv, DiploData);
+	DiploData.LeaderLine = DiploLine;
 }
 
 FString AXWDemoPlayerController::DescribeDiploPanelForDev()
@@ -2679,6 +2687,8 @@ void AXWDemoPlayerController::OnDiploAction(int32 Index)
 	const int32 I = Index >= 200 ? Index - 200 : Index >= 100 ? Index - 100 : Index;
 	if (!List.IsValidIndex(I)) { return; }
 	const FXWDiploAction A = List[I];
+	if (A.Verb == ECommandVerb::ProposeDeal) { OpenDealTable(DiploCiv, A.bFlag); return; }   // 交易 / 索要：开谈判桌（E-4d）
+	if (Index >= 200) { OpenIncomingDeal(DiploCiv); return; }                              // 看交易（E-4d）
 	const FXWCommand Cmd = XWDiploPanel::MakeCommand(*World, Civ, DiploCiv, A);
 	const FString What = FString::Printf(TEXT("%s · %s"), *DiploData.Title, *A.Label);
 	if (A.ConfirmText.IsEmpty()) { IssueDiploCommand(Cmd, What); return; }
@@ -2695,9 +2705,194 @@ void AXWDemoPlayerController::IssueDiploCommand(const FXWCommand& Command, const
 	if (!Civ.IsSet()) { return; }
 	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
 	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
+	if (Result.bOk)   // 对方的反应（E-4d）
+	{
+		const TCHAR* Moment = Command.Verb == ECommandVerb::FormalWar || Command.Verb == ECommandVerb::SurpriseWar || Command.Verb == ECommandVerb::HolyWar ? TEXT("我宣战")
+			: Command.Verb == ECommandVerb::AcceptPeace ? TEXT("应答.同意") : Command.Verb == ECommandVerb::RejectPeace ? TEXT("应答.拒绝") : nullptr;
+		if (Moment) { DiploLine = XWLeaderLines::Pick(*World, Moment, Command.TargetCiv, Civ); }
+	}
 	RefreshDiploPanel(true);
 	RefreshLeaderBar();
 	TopBarAt = -1.0;
+}
+
+// ---------------------------------------------------------------------------
+// 谈判桌与领袖说话（玩家介入 E-4d）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenDealTable(FCivilizationHandle Partner, bool bDemand)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Yog.IsSet() || !Partner.IsSet()) { return; }
+	DealState = FXWDealTableState();
+	DealState.Partner = Partner;
+	DealState.bDemand = bDemand;
+	DealState.LeaderLine = XWLeaderLines::Pick(*World, TEXT("问候"), Partner, Yog);
+	ShowDealTable();
+}
+
+void AXWDemoPlayerController::OpenIncomingDeal(FCivilizationHandle Partner)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Yog.IsSet() || !XWDealTable::LoadIncoming(*World, Yog, Partner, DealState)) { ShowToast(NSLOCTEXT("XWDemo", "NoIncomingDeal", "这份提议已经不在了"), true); return; }
+	ShowDealTable();
+}
+
+void AXWDemoPlayerController::ShowDealTable()
+{
+	if (!GEngine || !GEngine->GameViewport) { return; }
+	RefreshDealTable(true);
+	if (!DealData.bValid) { return; }
+	if (!bDealOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		DealRoot = SNew(SXWDealTable)
+			.DataGetter([WeakThis]() -> const FXWDealTableData* { return WeakThis.IsValid() ? &WeakThis->DealData : nullptr; })
+			.PortraitGetter([WeakThis](FPersonHandle H) -> const FSlateBrush* { return WeakThis.IsValid() ? WeakThis->GetPortraitBrush(H) : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseDealTable(); } })
+			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnDealAction(Code, Index); } });
+		GEngine->GameViewport->AddViewportWidgetContent(DealRoot.ToSharedRef(), ZOrderPauseMenu - 4);   // 压在外交面板上面
+		bDealOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::CloseDealTable()
+{
+	if (!bDealOpen) { return; }
+	bDealOpen = false;
+	RemoveWidget(DealRoot);
+	RefreshDiploPanel(true);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RefreshDealTable(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && DealAt >= 0.0 && Now - DealAt < 0.5) { return; }
+	DealAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Yog.IsSet()) { DealData = FXWDealTableData(); return; }
+	XWDealTable::Build(*World, Yog, DealState, DealData);
+}
+
+FString AXWDemoPlayerController::DescribeDealTableForDev()
+{
+	RefreshDealTable(true);
+	return bDealOpen ? XWDealTable::Describe(DealData) : FString(TEXT("谈判桌没开"));
+}
+
+void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Yog.IsSet()) { return; }
+	const FCivilizationHandle Partner = DealState.Partner;
+	auto Line = [&](const TCHAR* Moment) { return XWLeaderLines::Pick(*World, Moment, Partner, Yog); };
+	auto Answer = [&](bool bAccept) -> FCommandResult
+	{
+		FXWCommand C;
+		C.Verb = ECommandVerb::AnswerDeal;
+		C.TargetCiv = Partner;
+		C.bFlag = bAccept;
+		return Mode->IssuePlayerCommand(C, Yog);
+	};
+	switch (Code)
+	{
+	case 0: case 1: XWDealTable::AddFromPool(*World, Yog, DealState, Code == 0, Index); DealState.Note.Reset(); break;
+	case 2: case 3: XWDealTable::RemoveAt(DealState, Code == 2, Index); DealState.Note.Reset(); break;
+	case 12: DealState.Gives.Reset(); DealState.Wants.Reset(); DealState.Note.Reset(); break;
+	case 10:   // 提交：对方当场按估价答（E-4a）
+	{
+		FXWCommand C;
+		C.Verb = ECommandVerb::ProposeDeal;
+		C.TargetCiv = Partner;
+		C.Gives = DealState.Gives;
+		C.Wants = DealState.Wants;
+		C.bFlag = DealState.bDemand;
+		const FCommandResult Proposed = Mode->IssuePlayerCommand(C, Yog);
+		if (!Proposed.bOk) { DealState.Note = XWDealTable::DealWhy(XWDiplomacy::CanProposeDeal(*World, Yog, Partner, DealState.Gives, DealState.Wants, DealState.bDemand)); break; }
+		FDealValuation V;
+		const FCommandResult R = XWRules::AnswerDealNow(*World, Partner, Yog, V);
+		if (R.bOk && V.bAccept)
+		{
+			ShowToast(FText::FromString(FString::Printf(TEXT("和「%s」成交"), *DealData.TheirName)), false);
+			DiploLine = Line(TEXT("交易.同意"));
+			CloseDealTable();
+			TopBarAt = -1.0;
+			return;
+		}
+		DealState.LeaderLine = Line(TEXT("交易.拒绝"));
+		DealState.Note = DealState.bDemand ? TEXT("对方拒绝了索要") : TEXT("对方拒绝了这份交易；可以点「让这一交易更公平」看看他们要什么");
+		break;
+	}
+	case 11:   // 让这一交易更公平（E-4a 的还价）
+	{
+		TArray<FDealItem> G, W;
+		FString Why;
+		if (XWDiplomacy::MakeFairer(*World, Partner, Yog, DealState.Gives, DealState.Wants, DealState.bDemand, G, W, Why))
+		{
+			DealState.Gives = MoveTemp(G);
+			DealState.Wants = MoveTemp(W);
+			DealState.LeaderLine = Line(TEXT("交易.还价"));
+		}
+		else { DealState.LeaderLine = Line(TEXT("交易.凑不出")); }
+		DealState.Note = Why;
+		break;
+	}
+	case 20: case 21:   // 答复别国提来的那份
+	{
+		const FCommandResult R = Answer(Code == 20);
+		ShowToast(FText::FromString(R.bOk ? FString::Printf(TEXT("%s了「%s」的提议"), Code == 20 ? TEXT("同意") : TEXT("拒绝"), *DealData.TheirName) : R.Text), !R.bOk);
+		if (R.bOk) { DiploLine = Line(Code == 20 ? TEXT("应答.同意") : TEXT("应答.拒绝")); CloseDealTable(); TopBarAt = -1.0; return; }
+		break;
+	}
+	case 22:   // 改一改再提：原来那份拒掉，翻成我方提议
+		Answer(false);
+		XWDealTable::Reverse(DealState);
+		DealState.Note = TEXT("原来那份已经拒掉；改好了再提交");
+		break;
+	default: break;
+	}
+	RefreshDealTable(true);
+}
+
+void AXWDemoPlayerController::CheckLeaderMoments(const FXWWorld& World, FCivilizationHandle Yog)
+{
+	// 初次认识、被宣战：自动打开那一国的外交面板（E-4d 用户定，照文明6）。读档、重开时现有的当见过
+	const int32 ChronicleNum = World.GetChronicle().Num();
+	if (LeaderWorld != &World)
+	{
+		LeaderWorld = &World;
+		KnownLeaderCivs.Reset();
+		for (const FXWLeaderEntry& E : LeaderBarData.Entries) { KnownLeaderCivs.Add(E.Civ); }
+		SeenChronicle = ChronicleNum;
+		return;
+	}
+	FCivilizationHandle Pop;
+	FString Moment;
+	for (const FXWLeaderEntry& E : LeaderBarData.Entries)
+	{
+		if (KnownLeaderCivs.Contains(E.Civ)) { continue; }
+		KnownLeaderCivs.Add(E.Civ);
+		Pop = E.Civ;
+		Moment = TEXT("初识");
+	}
+	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+	for (int32 I = FMath::Clamp(SeenChronicle, 0, Entries.Num()); I < Entries.Num(); ++I)
+	{
+		if (Entries[I].Kind == EChronicleKind::WarDeclared && Entries[I].OtherCiv == Yog) { Pop = Entries[I].Civ; Moment = TEXT("它宣战"); }
+	}
+	SeenChronicle = ChronicleNum;
+	if (Pop.IsSet() && !bCapitalPicking && !bDealOpen) { OpenDiploPanel(Pop, Moment); }
 }
 
 // ---------------------------------------------------------------------------
@@ -2994,6 +3189,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
 	if (bPolicyOpen) { RefreshPolicyPanel(false); }    // 政令（E-3b）
 	if (bDiploOpen) { RefreshDiploPanel(false); }      // 外交（E-4c）
+	if (bDealOpen) { RefreshDealTable(false); }        // 谈判桌（E-4d）
 	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
 	TickNotifications();          // 通知栏（A-9c）
@@ -3435,6 +3631,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bPolicyOpen && PolicyRoot.IsValid())   // 政令（E-3b）
 	{
 		Focus = PolicyRoot;
+	}
+	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
+	{
+		Focus = DealRoot;
 	}
 	else if (bDiploOpen && DiploRoot.IsValid())   // 外交（E-4c）
 	{

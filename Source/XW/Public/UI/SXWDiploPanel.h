@@ -72,9 +72,11 @@ struct FXWDiploPanelData
 	TArray<FXWDiploAction> Actions;
 	/** 它的议和提议（同意 / 拒绝两个按钮） */
 	TArray<FXWDiploAction> PeaceAnswers;
-	/** 它的交易提议：清单与我的估价（E-4d 换成谈判桌） */
+	/** 它的交易提议：清单与我的估价，按钮「看交易」开谈判桌（E-4d） */
 	TArray<FString> DealLines;
 	TArray<FXWDiploAction> DealAnswers;
+	/** 对方的王说的话（PlayerController 按时机挑好填进来，E-4d） */
+	FString LeaderLine;
 
 	FString Signature() const;
 };

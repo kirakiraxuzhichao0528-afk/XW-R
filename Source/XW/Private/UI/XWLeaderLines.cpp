@@ -1,0 +1,67 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/XWLeaderLines.h"
+
+#include "Core/XWData.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "World/Diplomacy.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	struct FLine
+	{
+		FString Moment;
+		FString Mood;
+		FString Text;
+	};
+
+	TArray<FLine>& Lines() { static TArray<FLine> T; return T; }
+	bool& Loaded() { static bool b = false; return b; }
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		TArray<FLine> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("LeaderLines.csv"), { TEXT("Moment"), TEXT("Mood"), TEXT("Text") }, T, OutErrors);
+		const int32 MomentCol = T.FindColumn(TEXT("Moment")), MoodCol = T.FindColumn(TEXT("Mood")), TextCol = T.FindColumn(TEXT("Text"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FLine L{ T.Get(Row, MomentCol).TrimStartAndEnd(), T.Get(Row, MoodCol).TrimStartAndEnd(), T.Get(Row, TextCol).TrimStartAndEnd() };
+			if (L.Moment.IsEmpty() || L.Text.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 时机和句子不能空")); continue; }
+			if (L.Mood != TEXT("友好") && L.Mood != TEXT("中立") && L.Mood != TEXT("敌视") && L.Mood != TEXT("任意")) { OutErrors.Add(T.Where(Row, TEXT("Mood")) + TEXT(" 只能填 友好 / 中立 / 敌视 / 任意")); continue; }
+			Out.Add(MoveTemp(L));
+		}
+		Lines() = MoveTemp(Out);
+		Loaded() = true;
+	}
+
+	FXWDataTableRegistrar GTable(TEXT("LeaderLines"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+}
+
+FString XWLeaderLines::Pick(const FXWWorld& World, const FString& Moment, FCivilizationHandle Speaker, FCivilizationHandle Listener)
+{
+	if (!Loaded())
+	{
+		TArray<FString> Errors;
+		Load(Errors);
+		XWData::LogErrors(TEXT("LeaderLines"), Errors);
+	}
+	const FCivilization* S = World.GetEntities().FindCivilization(Speaker);
+	const FCivilization* L = World.GetEntities().FindCivilization(Listener);
+	if (!S) { return FString(); }
+	const float Opinion = XWDiplomacy::GetOpinion(World, Speaker, Listener);
+	const FString Mood = Opinion >= World.DiplomacyParams.OpinionFriendlyLine ? TEXT("友好") : Opinion <= World.DiplomacyParams.OpinionHostileLine ? TEXT("敌视") : TEXT("中立");
+	TArray<const FLine*> Pool;
+	for (const FLine& Line : Lines()) { if (Line.Moment == Moment && Line.Mood == Mood) { Pool.Add(&Line); } }
+	if (Pool.Num() == 0) { for (const FLine& Line : Lines()) { if (Line.Moment == Moment && Line.Mood == TEXT("任意")) { Pool.Add(&Line); } } }
+	if (Pool.Num() == 0) { return FString(); }
+	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(Speaker), ::GetTypeHash(World.GetCurrentTurn())), GetTypeHash(Moment));
+	FString Text = Pool[Hash % (uint32)Pool.Num()]->Text;
+	const FPerson* King = World.GetEntities().FindPerson(XWDiplomacy::GetKing(World, Speaker));
+	Text.ReplaceInline(TEXT("{王}"), King ? *King->Name : TEXT("王"));
+	Text.ReplaceInline(TEXT("{文明}"), *S->Name);
+	Text.ReplaceInline(TEXT("{我方}"), L ? *L->Name : TEXT("你们"));
+	return Text;
+}

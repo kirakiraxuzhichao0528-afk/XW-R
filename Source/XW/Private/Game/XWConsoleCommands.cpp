@@ -31,6 +31,8 @@
 #include "World/Diplomacy.h"
 #include "World/Rules.h"
 #include "UI/SXWDiploPanel.h"
+#include "UI/SXWDealTable.h"
+#include "UI/XWLeaderLines.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
@@ -715,6 +717,31 @@ void RunSimulation(const TArray<FString>& Args)
 				const float Half = FMath::FloorToFloat(CB->Treasury.Get(EYieldType::Gold) * 0.5f);
 				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("④ 给 1 金币、要 %.0f 金币（对方国库的一半）"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
 				Show(TEXT("⑤ 白送 20 金币"), { Gold(20.0f) }, None, false);
+				// 谈判桌的数据层走一遍（E-4d）：从能放的里摆一份，看态度、还价、提交后的答复和对方的话
+				{
+					FXWDealTableState State;
+					State.Partner = B;
+					TArray<FDealItem> Theirs, Mine;
+					XWDealTable::GetPool(World, A, B, false, Theirs);
+					XWDealTable::GetPool(World, A, B, true, Mine);
+					const int32 LuxRow = Theirs.IndexOfByPredicate([](const FDealItem& D) { const FResourceDefinition* R = (EDealItemKind)D.Kind == EDealItemKind::Resource ? XWResources::Find(D.Id) : nullptr; return R && R->Class == EResourceClass::Luxury; });
+					const int32 GoldRow = Mine.IndexOfByPredicate([](const FDealItem& D) { return (EDealItemKind)D.Kind == EDealItemKind::Gold; });
+					if (LuxRow != INDEX_NONE) { XWDealTable::AddFromPool(World, A, State, false, LuxRow); }
+					if (GoldRow != INDEX_NONE) { XWDealTable::AddFromPool(World, A, State, true, GoldRow); }
+					FXWDealTableData Table;
+					XWDealTable::Build(World, A, State, Table);
+					TArray<FString> TableLines;
+					XWDealTable::Describe(Table).ParseIntoArrayLines(TableLines);
+					for (const FString& L : TableLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 桌 %s"), *L); }
+					TArray<FDealItem> G2, W2;
+					FString Why;
+					if (XWDiplomacy::MakeFairer(World, B, A, State.Gives, State.Wants, false, G2, W2, Why)) { State.Gives = G2; State.Wants = W2; }
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 桌 还价：%s → 态度「%s」"), *Why, *XWDealTable::Attitude(World, A, State));
+					for (const TCHAR* Moment : { TEXT("问候"), TEXT("初识"), TEXT("它宣战"), TEXT("我宣战"), TEXT("交易.同意"), TEXT("交易.拒绝"), TEXT("交易.还价"), TEXT("交易.凑不出"), TEXT("应答.同意"), TEXT("应答.拒绝") })
+					{
+						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 说话 %s：%s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));
+					}
+				}
 				// 当场答复走一遍（提议 → 规则按估价答）
 				if (!Lux.IsNone() && XWDiplomacy::ProposeDeal(World, A, B, { Gold(30.0f) }, { Res(Lux) }, false) == EDealResult::Ok)
 				{
