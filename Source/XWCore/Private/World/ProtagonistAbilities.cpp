@@ -15,6 +15,7 @@
 #include "World/Diplomacy.h"
 #include "World/Observation.h"
 #include "World/ProtagonistTruth.h"
+#include "World/Decrees.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetAbilityDomainName(EAbilityDomain Domain)
@@ -124,7 +125,12 @@ void StartCooldown(FXWWorld& World, FName AbilityId)
 {
 	const FProtagonistAbilityDef* Def = FindAbility(AbilityId);
 	if (!Def || Def->Cooldown <= 0) { World.ProtagonistCooldowns.Remove(AbilityId); return; }
-	World.ProtagonistCooldowns.Add(AbilityId, World.GetCurrentTurn() + Def->Cooldown);
+	int32 Cooldown = Def->Cooldown;
+	if (const FPerson* P = World.GetEntities().FindPerson(FindProtagonist(World)))   // 神令 · 门扉余荫（E-3a）：向零取整，最少 1
+	{
+		Cooldown = FMath::Max(1, Cooldown + (int32)XWDecrees::GetEffect(World, P->Civilization, TEXT("AbilityCooldownDelta")));
+	}
+	World.ProtagonistCooldowns.Add(AbilityId, World.GetCurrentTurn() + Cooldown);
 }
 
 namespace

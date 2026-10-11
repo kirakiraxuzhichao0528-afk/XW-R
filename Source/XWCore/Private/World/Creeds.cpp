@@ -8,6 +8,7 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Entity/PersonTypes.h"
+#include "World/Decrees.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetCreedDirectionName(ECreedDirection Direction)
@@ -247,7 +248,12 @@ float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle CivHandle, 
 
 float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effect)
 {
-	return GetEffect(World.GetEntities(), CivHandle, Effect);
+	return GetEffect(World.GetEntities(), CivHandle, Effect) + XWDecrees::GetEffect(World, CivHandle, Effect);   // 神令（E-3a）
+}
+
+bool IsKnownEffect(FName Effect)
+{
+	return KnownEffects().Contains(Effect);
 }
 
 } // namespace XWCreeds

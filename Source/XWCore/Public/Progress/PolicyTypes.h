@@ -36,11 +36,18 @@ enum class EPolicySlotType : uint8
 {
 	Royal = 0,   // 王令 —— 全国生效，按首都城主缩放
 	City,        // 城令 —— 每座城各自生效，按该城城主缩放
+	// --- 神令（犹格文明的神权政体专用，玩家介入 E-3a）：按主角四维缩放 ---
+	Agrarian,    // 工农 —— 粮食、生产力、人口、营造
+	Learning,    // 科文 —— 科技、文化、研究、城界
+	Mystic,      // 秘仪 —— 信仰、神性、献祭、神谕、主角
 
 	Num
 };
 
 XWCORE_API const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type);
+
+/** 是神令槽（工农 / 科文 / 秘仪）吗 */
+inline bool IsDecreeSlot(EPolicySlotType Type) { return Type >= EPolicySlotType::Agrarian && Type < EPolicySlotType::Num; }
 
 
 /**
@@ -109,6 +116,9 @@ enum class ESuccessionRule : uint8
 	/** 城里智力 + 力量（实际值）最高的人，同分取先入城的（部族） */
 	HighestIntellectPlusStrength = 0,
 
+	/** 城里信本国主神、持有神性最高的人；没人信就看全城神性最高的，同分取先入城的（巫祝部族「神选」，E-3a） */
+	DivineChoice,
+
 	Num
 };
 
@@ -139,6 +149,13 @@ struct FGovernmentDef
 
 	/** 给人看的一句话。⚠️ **不是**规则 —— 规则在上面几项 */
 	FString Legacy;
+
+	/**
+	 * 神权政体（玩家介入 E-3a）：只给玩家操控的犹格文明，槽全是神令槽（工农 / 科文 / 秘仪），
+	 * 和 `Counterpart` 那个 AI 政体由同一个节点解锁、等级相同；首都城主加成只在主角人在首都时生效。AI 用不了神权政体，犹格文明也用不了 AI 政体
+	 */
+	bool bTheocracy = false;
+	FName Counterpart;
 
 	int32 GetTotalSlots() const
 	{
@@ -189,6 +206,7 @@ enum class EPolicyChangeResult : uint8
 	SlotTypeMismatch,    // 王令 / 城令对不上
 	AlreadySlotted,      // ⚠️ 同一张不能插两份
 	NotEnoughCurrency,   // 金币不够
+	WrongGovernmentKind, // 神权政体只给犹格文明、AI 政体犹格文明用不了；神令只能插神令槽（E-3a）
 
 	Num
 };

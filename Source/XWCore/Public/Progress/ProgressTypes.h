@@ -78,6 +78,7 @@ enum class EUnlockType : uint8
 	Project,           // 区域项目（2026-09-26）
 	Wonder,            // 构筑神迹 = 人造奇观（2026-09-26）
 	Equipment,         // 装备图纸（2026-09-26）
+	DivineDecree,      // 神令（犹格文明的神权政体用，玩家介入 E-3a）
 
 	Num
 };

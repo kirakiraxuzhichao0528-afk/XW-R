@@ -111,7 +111,10 @@ float SumCityEffect(FCityHandle CityHandle, EPolicyEffectType Type,
 
 	float Total = 0.0f;
 
-	// ① 城主加成：首都城主拿首都那一份，其他城城主拿其他那一份
+	// ① 城主加成：首都城主拿首都那一份，其他城城主拿其他那一份。
+	//    神权政体（E-3a）：只有城主是主角、而且他人在城里时才有（大巫）
+	const FPerson* LordPerson = City->Governor.IsSet() ? World.GetEntities().FindPerson(City->Governor) : nullptr;
+	if (!Gov->bTheocracy || (LordPerson && LordPerson->bProtagonist && City->Citizens.Contains(City->Governor)))
 	{
 		const TArray<FPolicyEffect>& LordEffects =
 			City->bIsCapital ? Gov->CapitalLordEffects : Gov->OtherLordEffects;
@@ -159,6 +162,25 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 
 	switch (Gov->Succession)
 	{
+	case ESuccessionRule::DivineChoice:
+	{
+		// ⭐ 巫祝部族「神选」（E-3a）：城里信本国主神、持有神性最高的人；没人信就看全城神性最高的。同分取先入城的
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		const FGodHandle God = Civ ? Civ->PrimaryGod : FGodHandle();
+		FPersonHandle Best;
+		float BestScore = -1.0f;
+		for (int32 Pass = 0; Pass < 2 && !Best.IsSet(); ++Pass)
+		{
+			for (FPersonHandle Citizen : City->Citizens)
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
+				if (!Person || (Pass == 0 && (!God.IsSet() || Person->BelievedGod != God))) { continue; }
+				const float Score = Person->GetHeldDivinity();
+				if (Score > BestScore) { Best = Citizen; BestScore = Score; }
+			}
+		}
+		return Best;
+	}
 	case ESuccessionRule::HighestIntellectPlusStrength:
 	default:
 	{

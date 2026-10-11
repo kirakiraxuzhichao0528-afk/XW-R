@@ -16,6 +16,7 @@
 #include "Progress/PolicyContent.h"
 #include "Progress/PolicyTypes.h"
 #include "Progress/ProgressTree.h"
+#include "World/Decrees.h"
 #include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/ProjectTypes.h"
@@ -125,6 +126,9 @@ namespace
 			break;
 		case EUnlockType::PolicyCard:
 			if (const FPolicyCardDef* D = XWPolicy::FindCard(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("政令：") + D->Effect; }
+			break;
+		case EUnlockType::DivineDecree:   // 神令（E-3a）
+			if (const FDecreeDef* D = XWDecrees::Find(U.Id)) { Out.Name = TEXT("神令：") + D->Name; Out.Text = FString::Printf(TEXT("神令（%s，按主角%s缩放）：%s"), GetPolicySlotTypeName(D->Category), GetDecreeScaleName(D->ScaleBy), *D->Text); }
 			break;
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = FString::Printf(TEXT("装备图纸：可以打造「%s」"), *D->Name); }

@@ -103,6 +103,17 @@ namespace
 						}
 					}
 					O.TryGetStringField(TEXT("legacy"), G.Legacy);
+					// 神权政体（E-3a）：只给神令槽，写明对应哪个 AI 政体；AI 政体只给王令 / 城令槽
+					O.TryGetBoolField(TEXT("theocracy"), G.bTheocracy);
+					if (O.TryGetStringField(TEXT("counterpart"), Text)) { G.Counterpart = FName(*Text); }
+					if (G.bTheocracy && G.Counterpart.IsNone()) { OutErrors.Add(Where + TEXT(" 神权政体要写 counterpart（对应哪个 AI 政体）")); }
+					for (int32 I = 0; I < (int32)EPolicySlotType::Num; ++I)
+					{
+						if (G.SlotCounts[I] > 0 && IsDecreeSlot((EPolicySlotType)I) != G.bTheocracy)
+						{
+							OutErrors.Add(Where + FString::Printf(TEXT(" 槽「%s」不对：神权政体只给 工农 / 科文 / 秘仪，AI 政体只给 王令 / 城令"), GetPolicySlotTypeName((EPolicySlotType)I)));
+						}
+					}
 					if (OutErrors.Num() == Before) { Ids.Add(G.Id); Govs.Add(MoveTemp(G)); }
 				}
 			}
@@ -123,7 +134,8 @@ namespace
 					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
 					O.TryGetStringField(TEXT("name"), C.DisplayName);
 					if (!O.TryGetStringField(TEXT("slot"), Text)
-						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeName, C.Slot))
+						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeName, C.Slot)
+						|| IsDecreeSlot(C.Slot))
 					{
 						OutErrors.Add(Where + FString::Printf(TEXT(" slot 只能填 王令 / 城令，写的是「%s」"), *Text));
 					}
@@ -135,6 +147,13 @@ namespace
 					if (OutErrors.Num() == Before) { Ids.Add(C.Id); Cards.Add(MoveTemp(C)); }
 				}
 			}
+		}
+
+		for (const FGovernmentDef& G : Govs)   // 对应的 AI 政体要在表里、而且不是神权政体
+		{
+			if (!G.bTheocracy) { continue; }
+			const FGovernmentDef* C = Govs.FindByPredicate([&G](const FGovernmentDef& X) { return X.Id == G.Counterpart; });
+			if (!C || C->bTheocracy) { OutErrors.Add(FString::Printf(TEXT("%s 神权政体「%s」的 counterpart「%s」不是表里的 AI 政体"), PolicyFile, *G.Id.ToString(), *G.Counterpart.ToString())); }
 		}
 
 		GovStorage() = MoveTemp(Govs);

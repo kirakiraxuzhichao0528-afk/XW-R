@@ -311,7 +311,7 @@ namespace
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
 	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("TreeLocked") };
 	const TCHAR* const ResearchTexts[] = { TEXT("可以"), TEXT("没有这个节点"), TEXT("已经研究过"), TEXT("前置还没研究"), TEXT("这棵树还没开放") };
-	const TCHAR* const PolicyCodes[] = { TEXT("Ok"), TEXT("UnknownGovernment"), TEXT("UnknownCard"), TEXT("GovernmentLocked"), TEXT("CardLocked"), TEXT("NoSuchSlot"), TEXT("SlotTypeMismatch"), TEXT("AlreadySlotted"), TEXT("NotEnoughCurrency") };
+	const TCHAR* const PolicyCodes[] = { TEXT("Ok"), TEXT("UnknownGovernment"), TEXT("UnknownCard"), TEXT("GovernmentLocked"), TEXT("CardLocked"), TEXT("NoSuchSlot"), TEXT("SlotTypeMismatch"), TEXT("AlreadySlotted"), TEXT("NotEnoughCurrency"), TEXT("WrongGovernmentKind") };
 	const TCHAR* const CreedCodes[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
 
 	FCommandResult FromResearch(EResearchResult R)
@@ -709,7 +709,7 @@ namespace
 		case ECommandVerb::SetGovernment:   // 换政体（B-e）
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			const EPolicyChangeResult R = XWPolicy::CanAdoptGovernment(C.Id, Civ->Progress, World.GetTrees());
+			const EPolicyChangeResult R = XWPolicy::CanAdoptGovernment(C.Id, Civ->Progress, World.GetTrees(), World.IsPlayerControlled(CivOf(World, C)));
 			if (R != EPolicyChangeResult::Ok) { return FromPolicy(R); }
 			if (Civ->Policies.Government == C.Id) { return Fail(TEXT("SameGovernment"), TEXT("已经是这个政体")); }
 			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
@@ -912,7 +912,7 @@ namespace
 		{
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
-			const EPolicyChangeResult R = XWPolicy::AdoptGovernment(C.Id, Civ->Policies, Civ->Progress, World.GetTrees());
+			const EPolicyChangeResult R = XWPolicy::AdoptGovernment(C.Id, Civ->Policies, Civ->Progress, World.GetTrees(), World.IsPlayerControlled(CivOf(World, C)));
 			if (R == EPolicyChangeResult::Ok) { Civ->Treasury.Values[(int32)EYieldType::Gold] -= Cost; }
 			return FromPolicy(R);
 		}

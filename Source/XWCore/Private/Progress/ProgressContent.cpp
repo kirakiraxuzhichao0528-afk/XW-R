@@ -7,6 +7,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/PolicyContent.h"
+#include "World/Decrees.h"
 #include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/Projects.h"
@@ -214,6 +215,7 @@ namespace
 				case EUnlockType::Project:     bOk = XWProject::Find(U.Id) != nullptr; break;
 				case EUnlockType::Wonder:      bOk = XWWonder::Find(U.Id) != nullptr; break;
 				case EUnlockType::Equipment:   bOk = XWEquipment::Find(U.Id) != nullptr; break;
+				case EUnlockType::DivineDecree: bOk = XWDecrees::Find(U.Id) != nullptr; break;
 				default: break;
 				}
 				if (!bOk)

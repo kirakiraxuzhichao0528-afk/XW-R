@@ -13,6 +13,7 @@
 #include "World/Monsters.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
+#include "World/Decrees.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetOracleThemeName(EOracleTheme Theme)
@@ -189,14 +190,15 @@ namespace
 		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const bool bPlayer = World.IsPlayerControlled(CivHandle);
+		const float Mult = 1.0f + XWDecrees::GetEffect(World, CivHandle, TEXT("OracleRewardPercent")) / 100.0f;   // 神令 · 神谕宽限（E-3a）
 		TArray<FString> Parts;
 		for (const FOracleRewardLine& R : Def.Rewards)
 		{
 			switch (R.Kind)
 			{
 			case EOracleReward::TreasuryDivinity:
-				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount;
-				Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount));
+				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount * Mult;
+				Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount * Mult));
 				break;
 			case EOracleReward::ResearchPush:
 			{
@@ -208,9 +210,9 @@ namespace
 					if (!Def2) { continue; }
 					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams, World.GetWorldEra());
 					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
-					Invested = FMath::Min(Cost, Invested + Cost * R.Amount);   // 推满了等下一次投燃料时研完
+					Invested = FMath::Min(Cost, Invested + Cost * R.Amount * Mult);   // 推满了等下一次投燃料时研完
 				}
-				Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * 100.0f));
+				Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * Mult * 100.0f));
 				break;
 			}
 			case EOracleReward::AdamChild:
@@ -412,15 +414,16 @@ namespace
 		const int32 Turn = World.GetCurrentTurn();
 		Hand.Card = Def.Id;
 		Hand.DealtTurn = Turn;
-		Hand.Deadline = Turn + Def.Deadline - 1;
+		const int32 Days = Def.Deadline + FMath::RoundToInt(XWDecrees::GetEffect(World, Civ, TEXT("OracleDeadlineBonus")));   // 神令 · 神谕宽限（E-3a）
+		Hand.Deadline = Turn + Days - 1;
 		Hand.Progress = 0;
 		Hand.LastDrawn[(int32)Def.Theme] = Turn;
 		if (Def.Theme == EOracleTheme::Tutorial) { Hand.TutorialStep = FMath::Max(Hand.TutorialStep, Def.TutorialOrder); }
 		const FString Words = GetWords(World, Civ, Def);
-		const FString Other = FString::Printf(TEXT("「%s」：%s，%d 回合内（到第 %d 回合）%s"), *Def.Name, *DescribeRequirement(Def, 0), Def.Deadline, Hand.Deadline,
+		const FString Other = FString::Printf(TEXT("「%s」：%s，%d 回合内（到第 %d 回合）%s"), *Def.Name, *DescribeRequirement(Def, 0), Days, Hand.Deadline,
 			Words.IsEmpty() ? TEXT("") : *FString::Printf(TEXT("——「%s」"), *Words));
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s向「%s」降下神谕%s"), *GodNameOf(World, Civ), *World.GetEntities().FindCivilization(Civ)->Name, *Other);
-		Note(World, EChronicleKind::OracleDealt, Civ, Def, Other, Def.Deadline);
+		Note(World, EChronicleKind::OracleDealt, Civ, Def, Other, Days);
 	}
 }
 

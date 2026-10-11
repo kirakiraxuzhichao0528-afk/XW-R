@@ -6,6 +6,7 @@
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
 #include "World/Creeds.h"
+#include "World/Decrees.h"
 
 #include "World/CityDefense.h"
 
@@ -1841,6 +1842,18 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		Total.Add(EYieldType::Culture, Effect(TEXT("CityCulture")));          // 信条 · 不可名状（ER-6-11g d）
 		Total.Add(EYieldType::Production, Effect(TEXT("CityProduction")));    // 信条 · 不熄
 		if (const float V = Effect(TEXT("WaterCityFood")); V != 0.0f && IsCityByWater(City)) { Total.Add(EYieldType::Food, V); }   // 信条 · 渔获
+		{
+			// 神令（玩家介入 E-3a）：信徒劳作 / 信徒供奉按城里信本国主神的市民数算；神性涌流加在首都
+			const float BelieverProd = XWDecrees::GetEffect(*this, CreedCiv, TEXT("BelieverProduction"));
+			const float BelieverDiv = XWDecrees::GetEffect(*this, CreedCiv, TEXT("BelieverDivinity"));
+			if (BelieverProd != 0.0f || BelieverDiv != 0.0f)
+			{
+				const int32 Believers = XWDecrees::CountBelievers(*this, City);
+				Total.Add(EYieldType::Production, BelieverProd * Believers);
+				Total.Add(EYieldType::Divinity, BelieverDiv * Believers);
+			}
+			if (CreedCity->bIsCapital) { Total.Add(EYieldType::Divinity, XWDecrees::GetEffect(*this, CreedCiv, TEXT("CapitalDivinity"))); }
+		}
 		if (CreedCity->bIsCapital)
 		{
 			Total.Add(EYieldType::Culture, Effect(TEXT("CapitalCulture")));
@@ -2909,7 +2922,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			Civ = Entities.FindCivilization(CivHandle);
 
 			// 解锁了政体或政令就开免费换卡窗口（文明6 govt_3；B-e）
-			if (const FProgressNode* Node = Trees.FindNode(Completed)) { XWPolicy::GrantFreeSwapForCompletedNode(*Node, Civ->Policies); }
+			if (const FProgressNode* Node = Trees.FindNode(Completed)) { XWPolicy::GrantFreeSwapForCompletedNode(*Node, Civ->Policies, IsPlayerControlled(CivHandle)); }
 			if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }   // 研完接着排的（A-9b）
 		}
 	}
@@ -2934,10 +2947,10 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		Civ = Entities.FindCivilization(CivHandle);
 
 		// ⏳ AI 现在只会「等级最高、槽最多」的政体。律令一研出来就换上部族（2026-09-26）。
-		const FName Wanted = XWPolicy::PickBestGovernment(Civ->Progress, Trees);
+		const FName Wanted = XWPolicy::PickBestGovernment(Civ->Progress, Trees, false);
 		if (!Wanted.IsNone() && Wanted != Civ->Policies.Government)
 		{
-			XWPolicy::AdoptGovernment(Wanted, Civ->Policies, Civ->Progress, Trees);
+			XWPolicy::AdoptGovernment(Wanted, Civ->Policies, Civ->Progress, Trees, false);
 			LastResearchReport.GovernmentChanged.Add(CivHandle);
 		}
 
@@ -2946,6 +2959,15 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		// ⭐⭐ AI 自己填空位。玩家只能通过 Influence 的权重影响它（原则 7）
 		LastResearchReport.CardsSlotted +=
 			XWPolicy::AutoFillSlots(Civ->Policies, Civ->Progress, Trees);
+	}
+	else if (FCivilization* PlayerCiv = Entities.FindCivilization(CivHandle); PlayerCiv && PlayerCiv->Policies.Government.IsNone())
+	{
+		// 玩家的犹格文明：第一个神权政体一解锁就自动换上（用户定乙，E-3a），以后由玩家自己换；神令不替玩家插
+		const FName Wanted = XWPolicy::PickBestGovernment(PlayerCiv->Progress, Trees, true);
+		if (!Wanted.IsNone() && XWPolicy::AdoptGovernment(Wanted, PlayerCiv->Policies, PlayerCiv->Progress, Trees, true) == EPolicyChangeResult::Ok)
+		{
+			LastResearchReport.GovernmentChanged.Add(CivHandle);
+		}
 	}
 
 	// --- ⭐ 时代由三棵树综合推进，且可逆 ---

@@ -39,6 +39,7 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::Project:      return TEXT("项目");
 	case EUnlockType::Wonder:       return TEXT("构筑神迹");
 	case EUnlockType::Equipment:    return TEXT("装备图纸");
+	case EUnlockType::DivineDecree: return TEXT("神令");
 	default:                        return TEXT("其他");
 	}
 }

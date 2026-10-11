@@ -1368,7 +1368,8 @@ public:
 	// ⭐ 同日（玩家介入 D-3c）：`FOracleHand::Defiance`（背离次数）、编年史加「神谕反噬」—— 95 → 96。
 	// ⭐ 同日：清醒度不分档、古神跌回旧日不再自爆（用户定）——`FGod` 删 `OracleCount / bBurnedOut / bHasBeenElder / DeathCountdown` —— 96 → 97。
 	// ⭐ 同日（玩家介入 D-3d）：神谕删「门」，`EOracleTheme` 少一格（`FOracleHand::LastDrawn` 跟着变）—— 97 → 98。
-	static constexpr int32 SaveStateVersion = 98;
+	// ⭐ 同日（玩家介入 E-3a）：政令槽多了工农 / 科文 / 秘仪三类神令槽，`FPolicyInfluence::SlotBias` 跟着变长 —— 98 → 99。
+	static constexpr int32 SaveStateVersion = 99;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -356,6 +356,18 @@
 				{
 					"type": "政策卡",
 					"id": "Card.Survey"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.Harvest"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.Craft"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.DivineFlow"
 				}
 			]
 		},
@@ -376,6 +388,10 @@
 				{
 					"type": "政策卡",
 					"id": "Card.Agoge"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.BelieverLabor"
 				}
 			],
 			"boost":
@@ -490,6 +506,10 @@
 				{
 					"type": "政策卡",
 					"id": "Card.Conscription"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.Fertility"
 				}
 			],
 			"boost":
@@ -542,6 +562,10 @@
 				{
 					"type": "规则或能力",
 					"id": "ConvertFaithless"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.BelieverOffering"
 				}
 			]
 		},
@@ -559,6 +583,10 @@
 				{
 					"type": "规则或能力",
 					"id": "PantheonTier1"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.FrugalRite"
 				}
 			]
 		},
@@ -576,6 +604,10 @@
 				{
 					"type": "项目",
 					"id": "HiddenOracle"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.OracleGrace"
 				}
 			]
 		},
@@ -596,6 +628,10 @@
 				{
 					"type": "规则或能力",
 					"id": "GiftedSkillChoice"
+				},
+				{
+					"type": "神令",
+					"id": "Decree.GateShade"
 				}
 			]
 		}

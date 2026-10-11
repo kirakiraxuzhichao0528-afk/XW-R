@@ -35,21 +35,21 @@ namespace XWPolicy
 	/** 按当前政体重建插槽。⭐ 已插的卡**能留则留** */
 	XWCORE_API void RebuildSlots(FCivilizationPolicies& Policies);
 
-	/** 能不能改用这个政体 */
+	/** 能不能改用这个政体。bTheocracy = 犹格文明（只能用神权政体，E-3a），AI 传 false（只能用 AI 政体） */
 	XWCORE_API EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
-		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
+		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees, bool bTheocracy);
 
 	/** ⚠️ 这里不收费：AI 由系统自动换政体；玩家换政体走指令「换政体」，窗口外按换卡价收（B-e） */
 	XWCORE_API EPolicyChangeResult AdoptGovernment(FName GovernmentId,
 		FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
-		const FProgressTreeSet& Trees);
+		const FProgressTreeSet& Trees, bool bTheocracy);
 
 	/** 这次换卡（或玩家换政体）要花多少金币。⚠️ 填空位或免费窗口开着时返回 0 */
 	XWCORE_API float GetSwapCost(const FCivilizationPolicies& Policies,
 		const FCivilizationProgress& Progress, const FPolicyParams& Params,
 		bool bSlotIsEmpty);
 
-	/** 能不能把这张卡插进去 —— 失败时说得出具体哪一条不满足 */
+	/** 能不能把这张卡插进去 —— 失败时说得出具体哪一条不满足。卡可以是政令，也可以是神令（`XWDecrees`，只进神令槽，E-3a） */
 	XWCORE_API EPolicyChangeResult CanSlotCard(FName CardId, int32 SlotIndex,
 		const FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
 		const FProgressTreeSet& Trees, const FYields& Treasury, const FPolicyParams& Params);
@@ -68,9 +68,9 @@ namespace XWPolicy
 
 	/** 研完的节点解锁了政体或政令 → 打开免费换卡窗口（文明6 govt_3；B-e） */
 	XWCORE_API void GrantFreeSwapForCompletedNode(const struct FProgressNode& Node,
-		FCivilizationPolicies& Policies);
+		FCivilizationPolicies& Policies, bool bTheocracy);
 
 	/** AI 该换哪个政体 —— ⏳ 占位：等级最高的，同级取槽最多的，再同取表序 */
 	XWCORE_API FName PickBestGovernment(const FCivilizationProgress& Progress,
-		const FProgressTreeSet& Trees);
+		const FProgressTreeSet& Trees, bool bTheocracy);
 }

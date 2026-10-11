@@ -1,5 +1,5 @@
 {
-	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 首都产出 / 本城产出 / 本城忠诚 / 有守军时忠诚 / 商路金币 / 每处改良产出 / 维护费减免 / 买地折扣百分比 / 新城城主加成翻倍，yield 填产出中文名（首都产出、本城产出、每处改良产出要写；不涉及产出就不写），scaleBy 填 无 / 力量 / 耐力 / 智力 / 敏捷；slot 填 王令 / 城令；awaitingSystem = 效果还没有系统接",
+	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 首都产出 / 本城产出 / 本城忠诚 / 有守军时忠诚 / 商路金币 / 每处改良产出 / 维护费减免 / 买地折扣百分比 / 新城城主加成翻倍，yield 填产出中文名（首都产出、本城产出、每处改良产出要写；不涉及产出就不写），scaleBy 填 无 / 力量 / 耐力 / 智力 / 敏捷；slot 填 王令 / 城令；awaitingSystem = 效果还没有系统接。神权政体（犹格文明专用，玩家介入 E-3a）：theocracy = true，counterpart 填对应的 AI 政体 Id（同一个节点解锁），slots 只填 工农 / 科文 / 秘仪（神令槽，神令在 DivineDecrees.csv），首都城主加成只在主角人在首都时生效",
 	"governments": [
 		{
 			"id": "Gov.Tribe",
@@ -29,6 +29,37 @@
 				"城令": 1
 			},
 			"legacy": "族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）"
+		},
+		{
+			"id": "Gov.Shaman",
+			"name": "巫祝部族",
+			"tier": 0,
+			"theocracy": true,
+			"counterpart": "Gov.Tribe",
+			"capitalLordTitle": "大巫",
+			"otherLordTitle": "",
+			"capitalLordEffects": [
+				{
+					"type": "本城产出",
+					"value": 1,
+					"yield": "生产力",
+					"scaleBy": "力量"
+				},
+				{
+					"type": "本城产出",
+					"value": 1,
+					"yield": "神性",
+					"scaleBy": "智力"
+				}
+			],
+			"otherLordEffects": [],
+			"succession": "神选",
+			"slots":
+			{
+				"工农": 1,
+				"秘仪": 1
+			},
+			"legacy": "大巫（主角人在首都时）：首都 +1 生产力（按力量）、+1 神性（按智力）；城主空缺时由城里信本国主神、神性最高的人接任（神选）"
 		}
 	],
 	"cards": [

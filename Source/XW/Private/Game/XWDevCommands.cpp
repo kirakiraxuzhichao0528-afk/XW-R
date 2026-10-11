@@ -60,6 +60,7 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
+#include "World/Decrees.h"
 #include "World/Diplomacy.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
@@ -274,13 +275,15 @@ namespace
 
 		const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(CivHandle, World);
 		XW_DEV_LOG(TEXT("%s｜%d 人｜国库 %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(Civ->Treasury));
-		XW_DEV_LOG(TEXT("  政体 %s｜免费换卡窗口 %s"), Gov ? *Gov->DisplayName : TEXT("无"), Civ->Policies.bFreeSwapWindow ? TEXT("开着") : TEXT("关着"));
+		XW_DEV_LOG(TEXT("  政体 %s%s｜免费换卡窗口 %s"), Gov ? *Gov->DisplayName : TEXT("无"), Gov && Gov->bTheocracy ? TEXT("（神权）") : TEXT(""),
+			Civ->Policies.bFreeSwapWindow ? TEXT("开着") : TEXT("关着"));
 		for (int32 Slot = 0; Slot < Civ->Policies.Slots.Num(); ++Slot)
 		{
 			const FPolicySlot& S = Civ->Policies.Slots[Slot];
 			const FPolicyCardDef* Card = XWPolicy::FindCard(S.Card);
-			XW_DEV_LOG(TEXT("    槽 %d（%s）：%s"), Slot, S.Type == EPolicySlotType::Royal ? TEXT("王令") : TEXT("城令"),
-				Card ? *Card->DisplayName : TEXT("空"));
+			const FDecreeDef* Decree = Card ? nullptr : XWDecrees::Find(S.Card);
+			XW_DEV_LOG(TEXT("    槽 %d（%s）：%s"), Slot, GetPolicySlotTypeName(S.Type),
+				Card ? *Card->DisplayName : Decree ? *FString::Printf(TEXT("%s（%s ×%.2f）"), *Decree->Name, *Decree->Text, XWDecrees::GetScale(World, CivHandle, Decree->ScaleBy)) : TEXT("空"));
 		}
 		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 		{
@@ -1575,9 +1578,16 @@ namespace
 		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
 		if (!Civ) { return; }
 
-		const EPolicyChangeResult Result = XWPolicy::SlotCard(FName(*Args[0]), FCString::Atoi(*Args[1]),
-			Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams);
-		XW_DEV_LOG(TEXT("%s 插卡「%s」到槽 %s：%s"), *Civ->Name, *Args[0], *Args[1], GetPolicyChangeResultName(Result));
+		// 走指令层（E-3a）：下令人是王；卡可以是政令，也可以是神令（Id 或名字）
+		FXWCommand C;
+		C.Verb = ECommandVerb::SlotPolicy;
+		C.Issuer = XWDiplomacy::GetKing(World, ParseCiv(World, Args, 2));
+		C.Source = ECommandSource::Dev;
+		const FDecreeDef* Decree = XWDecrees::Find(FName(*Args[0]));
+		C.Id = Decree ? Decree->Id : FName(*Args[0]);
+		C.Slot = FCString::Atoi(*Args[1]);
+		const FCommandResult R = XWCommand::Issue(World, C);
+		XW_DEV_LOG(TEXT("%s 插卡「%s」到槽 %s：%s %s"), *Civ->Name, *Args[0], *Args[1], R.bOk ? TEXT("成了") : TEXT("没成"), *R.Text);
 	}
 
 	// --- XW.Person.List / Hurt / Place --------------------------------------------
@@ -2677,7 +2687,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "往首都库塞一件安抚物。用法：XW.Appeasement.Give <品级> [文明] [种类]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "加资源存量。用法：XW.Stock.Add <资源> <份> [文明]", StockAdd)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
-	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
+	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "插政令卡或神令（走指令层，下令人是王；神令可写名字）。用法：XW.Policy.Slot <卡 Id> <槽序号> [文明]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "列一个文明的人（序号、位置、神性、四维）。用法：XW.Person.List [文明]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "扣人的神性。用法：XW.Person.Hurt <人> <伤害>", PersonHurt)
 	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "把城外的人传送到某格。用法：XW.Person.Place <人> <格>", PersonPlace)

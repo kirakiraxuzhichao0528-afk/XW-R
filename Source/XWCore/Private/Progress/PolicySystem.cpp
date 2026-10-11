@@ -4,6 +4,7 @@
 
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicyContent.h"
+#include "World/Decrees.h"
 
 const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type)
 {
@@ -28,6 +29,7 @@ const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule)
 	switch (Rule)
 	{
 	case ESuccessionRule::HighestIntellectPlusStrength: return TEXT("智力加力量最高");
+	case ESuccessionRule::DivineChoice:                 return TEXT("神选");
 	default:                                            return TEXT("?");
 	}
 }
@@ -38,6 +40,9 @@ const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type)
 	{
 	case EPolicySlotType::Royal: return TEXT("王令");
 	case EPolicySlotType::City:  return TEXT("城令");
+	case EPolicySlotType::Agrarian: return TEXT("工农");
+	case EPolicySlotType::Learning: return TEXT("科文");
+	case EPolicySlotType::Mystic:   return TEXT("秘仪");
 	default:                     return TEXT("未知插槽");
 	}
 }
@@ -55,6 +60,7 @@ const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
 	case EPolicyChangeResult::SlotTypeMismatch:   return TEXT("王令 / 城令对不上");
 	case EPolicyChangeResult::AlreadySlotted:     return TEXT("这张政令已经插着了");
 	case EPolicyChangeResult::NotEnoughCurrency:  return TEXT("换卡的金币不够");
+	case EPolicyChangeResult::WrongGovernmentKind: return TEXT("神权政体与神令只给犹格文明，AI 政体与政令犹格文明用不了");
 	default:                                      return TEXT("未知原因");
 	}
 }
@@ -62,6 +68,17 @@ const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
 
 namespace XWPolicy
 {
+
+namespace
+{
+	/** 一张卡（政令或神令）插哪类槽、靠哪种解锁；都不是返回 false */
+	bool DescribeCard(FName CardId, EPolicySlotType& OutSlot, EUnlockType& OutUnlock)
+	{
+		if (const FPolicyCardDef* Card = FindCard(CardId)) { OutSlot = Card->Slot; OutUnlock = EUnlockType::PolicyCard; return true; }
+		if (const FDecreeDef* Decree = XWDecrees::Find(CardId)) { OutSlot = Decree->Category; OutUnlock = EUnlockType::DivineDecree; return true; }
+		return false;
+	}
+}
 
 void RebuildSlots(FCivilizationPolicies& Policies)
 {
@@ -94,12 +111,13 @@ void RebuildSlots(FCivilizationPolicies& Policies)
 
 	for (FName CardId : Kept)
 	{
-		const FPolicyCardDef* Card = FindCard(CardId);
-		if (!Card) { continue; }
+		EPolicySlotType CardSlot;
+		EUnlockType Unlock;
+		if (!DescribeCard(CardId, CardSlot, Unlock)) { continue; }
 
 		for (FPolicySlot& Slot : Policies.Slots)
 		{
-			if (Slot.Card.IsNone() && Slot.Type == Card->Slot)
+			if (Slot.Card.IsNone() && Slot.Type == CardSlot)
 			{
 				Slot.Card = CardId;
 				break;
@@ -109,11 +127,24 @@ void RebuildSlots(FCivilizationPolicies& Policies)
 }
 
 EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
-	const FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
+	const FCivilizationProgress& Progress, const FProgressTreeSet& Trees, bool bTheocracy)
 {
-	if (!FindGovernment(GovernmentId))
+	const FGovernmentDef* Gov = FindGovernment(GovernmentId);
+	if (!Gov)
 	{
 		return EPolicyChangeResult::UnknownGovernment;
+	}
+
+	if (Gov->bTheocracy != bTheocracy)
+	{
+		return EPolicyChangeResult::WrongGovernmentKind;
+	}
+
+	// 神权政体和它对应的 AI 政体由同一个节点解锁（E-3a）
+	if (Gov->bTheocracy)
+	{
+		return XWProgress::IsUnlocked(EUnlockType::Government, Gov->Counterpart, Progress, Trees)
+			? EPolicyChangeResult::Ok : EPolicyChangeResult::GovernmentLocked;
 	}
 
 	// ⭐ 2026-09-26：没有「开局就有」的政体了——每个政体都要节点解锁（部族 = 律令）
@@ -127,9 +158,9 @@ EPolicyChangeResult CanAdoptGovernment(FName GovernmentId,
 
 EPolicyChangeResult AdoptGovernment(FName GovernmentId,
 	FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees)
+	const FProgressTreeSet& Trees, bool bTheocracy)
 {
-	const EPolicyChangeResult Result = CanAdoptGovernment(GovernmentId, Progress, Trees);
+	const EPolicyChangeResult Result = CanAdoptGovernment(GovernmentId, Progress, Trees, bTheocracy);
 	if (Result != EPolicyChangeResult::Ok)
 	{
 		return Result;
@@ -157,8 +188,9 @@ EPolicyChangeResult CanSlotCard(FName CardId, int32 SlotIndex,
 	const FCivilizationPolicies& Policies, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees, const FYields& Treasury, const FPolicyParams& Params)
 {
-	const FPolicyCardDef* Card = FindCard(CardId);
-	if (!Card)
+	EPolicySlotType CardSlot;
+	EUnlockType Unlock;
+	if (!DescribeCard(CardId, CardSlot, Unlock))
 	{
 		return EPolicyChangeResult::UnknownCard;
 	}
@@ -169,12 +201,16 @@ EPolicyChangeResult CanSlotCard(FName CardId, int32 SlotIndex,
 	}
 
 	const FPolicySlot& Slot = Policies.Slots[SlotIndex];
-	if (Slot.Type != Card->Slot)
+	if (IsDecreeSlot(Slot.Type) != IsDecreeSlot(CardSlot))
+	{
+		return EPolicyChangeResult::WrongGovernmentKind;   // 神令插政令槽、政令插神令槽（E-3a）
+	}
+	if (Slot.Type != CardSlot)
 	{
 		return EPolicyChangeResult::SlotTypeMismatch;
 	}
 
-	if (!XWProgress::IsUnlocked(EUnlockType::PolicyCard, CardId, Progress, Trees))
+	if (!XWProgress::IsUnlocked(Unlock, CardId, Progress, Trees))
 	{
 		return EPolicyChangeResult::CardLocked;
 	}
@@ -263,12 +299,15 @@ int32 AutoFillSlots(FCivilizationPolicies& Policies,
 	return Filled;
 }
 
-void GrantFreeSwapForCompletedNode(const FProgressNode& Node, FCivilizationPolicies& Policies)
+void GrantFreeSwapForCompletedNode(const FProgressNode& Node, FCivilizationPolicies& Policies, bool bTheocracy)
 {
-	// 照文明6（civilopedia「获得政策」govt_3）：解锁新政体或新政令时开窗口，别的节点不开（B-e）
+	// 照文明6（civilopedia「获得政策」govt_3）：解锁新政体或新政令时开窗口，别的节点不开（B-e）；
+	// 神权的犹格文明看新神令，AI 看新政令（E-3a）
 	for (const FProgressUnlock& U : Node.Unlocks)
 	{
-		if (U.Type == EUnlockType::Government || U.Type == EUnlockType::PolicyCard)
+		if (U.Type == EUnlockType::Government
+			|| (U.Type == EUnlockType::PolicyCard && !bTheocracy)
+			|| (U.Type == EUnlockType::DivineDecree && bTheocracy))
 		{
 			Policies.bFreeSwapWindow = true;
 			return;
@@ -277,7 +316,7 @@ void GrantFreeSwapForCompletedNode(const FProgressNode& Node, FCivilizationPolic
 }
 
 FName PickBestGovernment(const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees)
+	const FProgressTreeSet& Trees, bool bTheocracy)
 {
 	// ⏳ 占位：等级最高的；同级取槽最多的；再同取表序（严格大于 —— 确定性）。
 	//    真正的选择（集权还是分封）等 AI 重做。
@@ -287,7 +326,7 @@ FName PickBestGovernment(const FCivilizationProgress& Progress,
 
 	for (const FGovernmentDef& Gov : GetGovernments())
 	{
-		if (CanAdoptGovernment(Gov.Id, Progress, Trees) != EPolicyChangeResult::Ok)
+		if (CanAdoptGovernment(Gov.Id, Progress, Trees, bTheocracy) != EPolicyChangeResult::Ok)
 		{
 			continue;
 		}
