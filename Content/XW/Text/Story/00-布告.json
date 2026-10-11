@@ -17,6 +17,7 @@
     {"Id": "Notice.Truth.Future", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：接下来会发生什么", "Pages": [{"Text": "犹格：「（占位）过去、现在、未来，在门后是同一件事。」\n\n{Other}"}]},
     {"Id": "Notice.Ability", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
     {"Id": "Notice.ProtagonistReturn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "门后归来：{Subject}", "Pages": [{"Text": "第 {Count} 次从门后归来，回到首都，神性回满。\n响动 +{Amount}。\n\n犹格：「（占位）门还开着，回来吧。」"}]},
-    {"Id": "Notice.ResearchDone", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "研究完成：{Subject}", "Pages": [{"Text": "解锁：{Other}\n\n犹格：「（占位）又一颗星亮了。」"}]}
+    {"Id": "Notice.ResearchDone", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "研究完成：{Subject}", "Pages": [{"Text": "解锁：{Other}\n\n犹格：「（占位）又一颗星亮了。」"}]},
+    {"Id": "Notice.Eureka", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "尤里卡：{Subject}", "Pages": [{"Text": "达成：{Other}\n\n这项研究的花费减少 {Amount}%。\n\n犹格：「（占位）看见了就近了。」"}]}
   ]
 }

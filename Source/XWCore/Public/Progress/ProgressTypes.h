@@ -175,7 +175,7 @@ struct FBoostTrigger
 	 * ⭐ 人话描述 —— 给 UI 与 **LLM 的行为提示**用。
 	 * ⚠️ 从结构化字段生成，不是手写的字符串，所以改数值时它会自动跟着变。
 	 */
-	FString Describe() const;
+	XWCORE_API FString Describe() const;
 };
 
 

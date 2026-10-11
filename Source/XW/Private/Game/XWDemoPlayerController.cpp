@@ -2174,6 +2174,7 @@ void AXWDemoPlayerController::OpenStarChart(int32 Tree)
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 		StarChartRoot = SNew(SXWStarChart)
 			.DataGetter([WeakThis]() -> const FXWStarChartData* { return WeakThis.IsValid() ? &WeakThis->StarChartData : nullptr; })
+			.FocusTree(Tree)
 			.OnPick_Lambda([WeakThis](FName Id) { if (WeakThis.IsValid()) { WeakThis->OnStarPick(Id); } })
 			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseStarChart(); } });
 		GEngine->GameViewport->AddViewportWidgetContent(StarChartRoot.ToSharedRef(), ZOrderPauseMenu - 5);
@@ -2459,6 +2460,12 @@ void AXWDemoPlayerController::TickNotifications()
 		Hp.Turn = Turn;
 		Hp.bStar = true;
 		AddHappening(MoveTemp(Hp));
+		if (bNewWorld) { continue; }
+		FXWNoticeArgs Args;   // 尤里卡弹卡（E-2）
+		Args.Subject = Node ? Node->DisplayName : Id.ToString();
+		Args.Other = Node ? Node->Boost.Describe() : FString();
+		Args.Amount = World->ProgressParams.BoostDiscount * 100.0f;
+		ShowNotice(TEXT("Notice.Eureka"), Args);
 	}
 	// 构筑神迹建成（全世界的，编年史转来的那份）
 	for (const FWorldEvent& E : World->RecentEvents)
@@ -2532,7 +2539,7 @@ FString AXWDemoPlayerController::DescribeStarChart()
 	FString S = StarChartData.Header;
 	for (const FXWStarNode& N : StarChartData.Nodes)
 	{
-		S += FString::Printf(TEXT("\n  [%s 第%d列] %s · %s · 按钮「%s」%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT("（灰）"));
+		S += FString::Printf(TEXT("\n  [%s 第%d圈 %.0f°] %s · %s · 按钮「%s」%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, FMath::RadiansToDegrees(N.Angle), *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT("（灰）"));
 	}
 	return S;
 }
