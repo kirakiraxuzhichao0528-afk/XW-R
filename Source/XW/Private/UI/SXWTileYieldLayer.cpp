@@ -36,7 +36,7 @@ namespace
 	 * ⭐ 一格在屏幕上窄于这个宽度就整层不画 —— 拉远之后图标会糊成一片噪点。
 	 * ⏳ 初值是拍的，实机再调。
 	 */
-	constexpr float MinHexScreenWidth = 46.0f;
+	constexpr float YieldMinHexScreenWidth = 46.0f;
 
 	/** 超出屏幕这么多仍然画（免得边缘格子的图标半截被切时突然消失） */
 	constexpr float ScreenMargin = 64.0f;
@@ -194,7 +194,7 @@ int32 SXWTileYieldLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allott
 			/*bShouldCalcOutsideViewPosition*/ true);
 
 		const double HexScreenWidth = FMath::Abs((ScreenB.X - ScreenA.X) * PixelToLocal.X);
-		if (HexScreenWidth < MinHexScreenWidth)
+		if (HexScreenWidth < YieldMinHexScreenWidth)
 		{
 			return LayerId;
 		}

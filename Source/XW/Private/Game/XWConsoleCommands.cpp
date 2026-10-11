@@ -30,6 +30,7 @@
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
 #include "World/Rules.h"
+#include "UI/SXWDiploPanel.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
@@ -151,6 +152,8 @@ TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
 	TEXT(">= 0：XW.Sim.Run 跑完以后，给这个序号的文明组请求、真问一次大模型、打印答案（不下令）；-1 = 不问"));
 TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
 	TEXT("XW.Sim.AskCiv 问的时候带几个城主"));
+TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
+	TEXT("1 = XW.Sim.Run 跑完以后，站在第一个认识别国的文明的角度打出领袖条和它对第一个认识的文明的外交面板（[XW.Diplo]，玩家介入 E-4c 诊断用）"));
 TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
 	TEXT("1 = XW.Sim.Run 跑完以后挑第一对有商路的文明，打出几份交易的估价、当场答复和「让这一交易更公平」的还价（[XW.Deal]，玩家介入 E-4a 诊断用）"));
 
@@ -627,6 +630,34 @@ void RunSimulation(const TArray<FString>& Args)
 		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
 		{
 			XWLLMAsk::Run(World, AskCiv, CVarSimAskGovernors.GetValueOnGameThread(), /*bBlocking*/ true, [&World]() -> const FXWWorld* { return &World; });
+		}
+
+		// 外交面板诊断（玩家介入 E-4c）：第 0 个文明的领袖条和面板；只读，不改世界
+		if (CVarSimDiploProbe.GetValueOnGameThread() > 0)
+		{
+			TArray<FCivilizationHandle> ProbeCivs;
+			World.GetEntities().GetAllCivilizations(ProbeCivs);
+			FXWLeaderBarData Bar;
+			int32 Viewer = 0;   // 挑第一个认识别国的文明
+			for (; Viewer < ProbeCivs.Num(); ++Viewer)
+			{
+				XWDiploPanel::BuildLeaderBar(World, ProbeCivs[Viewer], Bar);
+				if (Bar.Entries.Num() > 0) { break; }
+			}
+			if (ProbeCivs.IsValidIndex(Viewer))
+			{
+				const FCivilization* V = World.GetEntities().FindCivilization(ProbeCivs[Viewer]);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] 「%s」的领袖条 %d 个"), V ? *V->Name : TEXT("?"), Bar.Entries.Num());
+				for (const FXWLeaderEntry& E : Bar.Entries) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s（首字 %s）"), *E.Tooltip, *E.Initial); }
+				if (Bar.Entries.Num() > 0)
+				{
+					FXWDiploPanelData Panel;
+					XWDiploPanel::Build(World, ProbeCivs[Viewer], Bar.Entries[0].Civ, Panel);
+					TArray<FString> Lines;
+					XWDiploPanel::Describe(Panel).ParseIntoArrayLines(Lines);
+					for (const FString& L : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s"), *L); }
+				}
+			}
 		}
 
 		// 交易估价诊断（玩家介入 E-4a）：挑第一对有商路的文明，打出几份交易的估价、当场答复、还价；用 [XW.Deal]，不进长跑读数

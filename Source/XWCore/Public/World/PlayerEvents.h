@@ -33,6 +33,8 @@ struct FPlayerEvent
 	int32 Tile = INDEX_NONE;
 	FPersonHandle Person;
 	FCityHandle City;
+	/** 对象文明（交易提议、议和提议：提议的一方；玩家介入 E-4c） */
+	FCivilizationHandle Civ;
 	/** 剧情待选时是哪一段 */
 	FString StoryId;
 	/** 能「先不管」的事件认它（倒下、别国来传教、信仰动荡；玩家介入 B-d）；空 = 不能先不管 */

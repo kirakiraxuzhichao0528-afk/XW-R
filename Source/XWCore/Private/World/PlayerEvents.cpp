@@ -89,7 +89,9 @@ namespace
 	FPlayerEvent ForCiv(const FXWWorld& World, FName Kind, FCivilizationHandle Other)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Other);
-		return Make(Kind, C ? C->Name : FString());
+		FPlayerEvent E = Make(Kind, C ? C->Name : FString());
+		E.Civ = Other;
+		return E;
 	}
 }
 

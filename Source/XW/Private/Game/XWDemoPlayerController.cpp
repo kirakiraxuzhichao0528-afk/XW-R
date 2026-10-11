@@ -6,6 +6,7 @@
 #include "World/ProtagonistAbilities.h"
 #include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
+#include "UI/XWPortraitStudio.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -452,15 +453,34 @@ void AXWDemoPlayerController::EnterGame()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
+	// --- 领袖条（E-4c）：右上角、顶栏下面；认识的文明一个纸娃娃头像，点了开外交面板 -------------
+	LeaderBarRoot =
+		SNew(SBox)
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Top)
+		.Padding(FMargin(0.0f, 44.0f, 16.0f, 0.0f))
+		.Visibility_Lambda([WeakThis]()
+		{
+			if (!WeakThis.IsValid() || WeakThis->LeaderBarData.Entries.Num() == 0 || WeakThis->bCapitalPicking) { return EVisibility::Collapsed; }
+			return EVisibility::SelfHitTestInvisible;
+		})
+		[
+			SNew(SXWLeaderBar)
+			.DataGetter([WeakThis]() -> const FXWLeaderBarData* { return WeakThis.IsValid() ? &WeakThis->LeaderBarData : nullptr; })
+			.PortraitGetter([WeakThis](FPersonHandle H) -> const FSlateBrush* { return WeakThis.IsValid() ? WeakThis->GetPortraitBrush(H) : nullptr; })
+			.OnClick_Lambda([WeakThis](FCivilizationHandle Civ) { if (WeakThis.IsValid()) { WeakThis->OpenDiploPanel(Civ); } })
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(LeaderBarRoot.ToSharedRef(), ZOrderHud);
+
 	// --- 通知栏（A-9c）：右侧、顶栏下面；城市面板开着、选首都、星位图开着时收起 -------------
 	NotifyRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 52.0f, 16.0f, 0.0f))
+		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -800,7 +820,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1249,6 +1269,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("PolicySwap")) { OpenPolicyPanel(0); }   // 免费换政令：打开神令页（E-3b）
 	else if (Event.Kind == TEXT("Creed")) { OpenPolicyPanel(2); }   // 信条可选：打开信条页（E-3c）
+	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
@@ -1617,7 +1638,16 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 		const FCity* C = World ? World->GetCities().Find(World->GetCities().GetTileOwner(Tile)) : nullptr;
 		if (C && C->CenterTile == Tile) { City = World->GetCities().GetTileOwner(Tile); }
 	}
-	if (City.IsSet()) { SelectCity(City); return; }
+	if (City.IsSet())
+	{
+		SelectCity(City);
+		const AXWDemoGameMode* Mode = GetDemoMode();   // 点别国的城横幅：开它的外交面板（E-4c）
+		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+		const FCity* C = World ? World->GetCities().Find(City) : nullptr;
+		const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+		if (C && C->Civilization.IsSet() && C->Civilization != Yog && FindBannerAtMouse() == City) { OpenDiploPanel(C->Civilization); }
+		return;
+	}
 	SelectCity(FCityHandle());
 	const FPersonHandle Who = FindOwnPersonAt(Tile);
 	SelectPerson(Who);   // 点到自己人就选他；点别处取消
@@ -2162,6 +2192,7 @@ void AXWDemoPlayerController::RefreshTopBar()
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 	if (!World || !Civ.IsSet()) { TopBarData = FXWTopBarData(); return; }
 	XWTopBar::Build(*World, Civ, TopBarData);
+	RefreshLeaderBar();   // 领袖条跟顶栏一起每 0.5 秒重算（E-4c）
 }
 
 // ---------------------------------------------------------------------------
@@ -2558,6 +2589,118 @@ void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, cons
 }
 
 // ---------------------------------------------------------------------------
+// 领袖条与外交面板（玩家介入 E-4c）
+// ---------------------------------------------------------------------------
+
+const FSlateBrush* AXWDemoPlayerController::GetPortraitBrush(FPersonHandle Person)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+	if (!World || !Person.IsSet() || !GetWorld()) { return nullptr; }
+	if (!IsValid(PortraitStudio))
+	{
+		FActorSpawnParameters Params;
+		Params.ObjectFlags |= RF_Transient;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		PortraitStudio = GetWorld()->SpawnActor<AXWPortraitStudio>(AXWPortraitStudio::StaticClass(), FTransform::Identity, Params);
+		if (!IsValid(PortraitStudio)) { return nullptr; }
+	}
+	return PortraitStudio->GetPortrait(*World, Person);
+}
+
+void AXWDemoPlayerController::RefreshLeaderBar()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { LeaderBarData = FXWLeaderBarData(); return; }
+	XWDiploPanel::BuildLeaderBar(*World, Civ, LeaderBarData);
+}
+
+void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target)
+{
+	if (!GEngine || !GEngine->GameViewport || !Target.IsSet()) { return; }
+	DiploCiv = Target;
+	RefreshDiploPanel(true);
+	if (!DiploData.bValid) { return; }
+	if (!bDiploOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		DiploRoot = SNew(SXWDiploPanel)
+			.DataGetter([WeakThis]() -> const FXWDiploPanelData* { return WeakThis.IsValid() ? &WeakThis->DiploData : nullptr; })
+			.PortraitGetter([WeakThis](FPersonHandle H) -> const FSlateBrush* { return WeakThis.IsValid() ? WeakThis->GetPortraitBrush(H) : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseDiploPanel(); } })
+			.OnAction_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnDiploAction(I); } });
+		GEngine->GameViewport->AddViewportWidgetContent(DiploRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bDiploOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+}
+
+void AXWDemoPlayerController::CloseDiploPanel()
+{
+	if (!bDiploOpen) { return; }
+	bDiploOpen = false;
+	RemoveWidget(DiploRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RefreshDiploPanel(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && DiploAt >= 0.0 && Now - DiploAt < 0.5) { return; }
+	DiploAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { DiploData = FXWDiploPanelData(); return; }
+	XWDiploPanel::Build(*World, Civ, DiploCiv, DiploData);
+}
+
+FString AXWDemoPlayerController::DescribeDiploPanelForDev()
+{
+	RefreshDiploPanel(true);
+	RefreshLeaderBar();
+	FString S = FString::Printf(TEXT("领袖条 %d 个"), LeaderBarData.Entries.Num());
+	for (const FXWLeaderEntry& E : LeaderBarData.Entries) { S += TEXT("\n  ") + E.Tooltip; }
+	if (IsValid(PortraitStudio)) { S += TEXT("\n") + PortraitStudio->Describe(); }
+	if (DiploData.bValid) { S += TEXT("\n") + XWDiploPanel::Describe(DiploData); }
+	return S;
+}
+
+void AXWDemoPlayerController::OnDiploAction(int32 Index)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	const TArray<FXWDiploAction>& List = Index >= 200 ? DiploData.DealAnswers : Index >= 100 ? DiploData.PeaceAnswers : DiploData.Actions;
+	const int32 I = Index >= 200 ? Index - 200 : Index >= 100 ? Index - 100 : Index;
+	if (!List.IsValidIndex(I)) { return; }
+	const FXWDiploAction A = List[I];
+	const FXWCommand Cmd = XWDiploPanel::MakeCommand(*World, Civ, DiploCiv, A);
+	const FString What = FString::Printf(TEXT("%s · %s"), *DiploData.Title, *A.Label);
+	if (A.ConfirmText.IsEmpty()) { IssueDiploCommand(Cmd, What); return; }
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);   // 宣战先确认（E-4c 用户定）
+	OpenConfirm(FText::FromString(A.Label + TEXT("？")), A.ConfirmText, FText::FromString(A.Label),
+		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssueDiploCommand(Cmd, What); } });
+}
+
+void AXWDemoPlayerController::IssueDiploCommand(const FXWCommand& Command, const FString& What)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
+	RefreshDiploPanel(true);
+	RefreshLeaderBar();
+	TopBarAt = -1.0;
+}
+
+// ---------------------------------------------------------------------------
 // 通知栏（玩家介入 A-9c）
 // ---------------------------------------------------------------------------
 
@@ -2850,6 +2993,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
 	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
 	if (bPolicyOpen) { RefreshPolicyPanel(false); }    // 政令（E-3b）
+	if (bDiploOpen) { RefreshDiploPanel(false); }      // 外交（E-4c）
 	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
 	TickNotifications();          // 通知栏（A-9c）
@@ -3291,6 +3435,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bPolicyOpen && PolicyRoot.IsValid())   // 政令（E-3b）
 	{
 		Focus = PolicyRoot;
+	}
+	else if (bDiploOpen && DiploRoot.IsValid())   // 外交（E-4c）
+	{
+		Focus = DiploRoot;
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{

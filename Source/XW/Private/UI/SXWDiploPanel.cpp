@@ -1,0 +1,480 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/SXWDiploPanel.h"
+
+#include "UI/XWLens.h"
+#include "UI/XWStyle.h"
+#include "UI/XWWidgets.h"
+
+#include "Entity/CityRegistry.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
+#include "Vision/VisionTypes.h"
+#include "World/Chronicle.h"
+#include "World/Diplomacy.h"
+#include "World/Observation.h"
+#include "World/XWWorld.h"
+
+#include "Styling/CoreStyle.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+#define LOCTEXT_NAMESPACE "XWDiploPanel"
+
+namespace
+{
+	FLinearColor StateColor(uint8 State)
+	{
+		switch ((EDiplomaticState)State)
+		{
+		case EDiplomaticState::Guarded: return XWColors::Gold;
+		case EDiplomaticState::War:     return XWColors::CinnabarHi;
+		default:                        return XWColors::Paper;
+		}
+	}
+
+	FString FirstChar(const FString& S) { return S.IsEmpty() ? FString(TEXT("?")) : S.Left(1); }
+
+	/** 关系值一行：「它对我们 +12（中立）：和我议和 +10 · 代表团 +5」 */
+	FString OpinionLine(const FXWWorld& World, const TCHAR* Who, const FOpinionBreakdown& B)
+	{
+		TArray<FString> Parts;
+		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+		{
+			if (FMath::Abs(B.Contributions[I]) >= 0.5f) { Parts.Add(FString::Printf(TEXT("%s %+.0f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I])); }
+		}
+		return FString::Printf(TEXT("%s %+.0f（%s）%s%s"), Who, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total),
+			Parts.Num() > 0 ? TEXT("：") : TEXT(""), *FString::Join(Parts, TEXT(" · ")));
+	}
+
+	/** 外交指令做不了的原因写成人话（指令层只给代码和一句笼统的话） */
+	FString DiploWhy(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target, const FCommandResult& R)
+	{
+		const FDiplomacyParams& P = World.DiplomacyParams;
+		if (R.Code == TEXT("WrongState"))    { return TEXT("现在的关系下不能这样做"); }
+		if (R.Code == TEXT("InTruce"))       { return TEXT("停战期里不能宣战"); }
+		if (R.Code == TEXT("GuardTooShort")) { return FString::Printf(TEXT("要先戒备满 %d 回合才能正式宣战"), P.GuardTurnsBeforeWar); }
+		if (R.Code == TEXT("NotUnlocked"))   { return TEXT("要先研究「拓疆」才能正式宣战"); }
+		if (R.Code == TEXT("NoOffer"))       { return TEXT("对方没有提议（或已过期）"); }
+		if (R.Code == TEXT("FaithConflict")) { return FString::Printf(TEXT("两国的信仰摩擦还在 %.0f 以上，解不了戒备"), P.FrictionGuardLine); }
+		if (R.Code == TEXT("FaithTooLow"))   { return FString::Printf(TEXT("我们对它的信仰摩擦 %.1f，到 %.0f 才能宣圣战"), XWDiplomacy::GetFaithFriction(World.GetEntities(), Viewer, Target), P.FrictionHolyWarLine); }
+		if (R.Code == TEXT("NotExplored"))   { return TEXT("还没探到过它的首都"); }
+		if (R.Code == TEXT("NoGold"))        { return FString::Printf(TEXT("国库金币不够（要 %.0f）"), P.DelegationGold); }
+		if (R.Code == TEXT("AlreadySent"))   { return TEXT("已经派过代表团"); }
+		if (R.Code == TEXT("NoKing"))        { return TEXT("首都没有城主，没有王下令"); }
+		return R.Text;
+	}
+
+	const FObservedCiv* FindOther(const FCivObservation& Obs, FCivilizationHandle Target)
+	{
+		return Obs.Others.FindByPredicate([Target](const FObservedCiv& O) { return O.Handle == Target; });
+	}
+}
+
+FString FXWLeaderBarData::Signature() const
+{
+	FString S;
+	for (const FXWLeaderEntry& E : Entries) { S += E.Tooltip + E.Initial + (E.bPending ? TEXT("!") : TEXT("")) + E.Border.ToString() + E.King.ToString(); }
+	return S;
+}
+
+FString FXWDiploPanelData::Signature() const
+{
+	FString S = Title + Subtitle + FString::Join(OpinionLines, TEXT("/")) + FString::Join(InfoLines, TEXT("/")) + FString::Join(Recent, TEXT("/")) + FString::Join(DealLines, TEXT("/"));
+	for (const TArray<FXWDiploAction>* List : { &Actions, &PeaceAnswers, &DealAnswers })
+	{
+		for (const FXWDiploAction& A : *List) { S += A.Label + A.Why + (A.bEnabled ? TEXT("1") : TEXT("0")); }
+	}
+	return S;
+}
+
+void XWDiploPanel::BuildLeaderBar(const FXWWorld& World, FCivilizationHandle Viewer, FXWLeaderBarData& Out)
+{
+	Out = FXWLeaderBarData();
+	if (!World.GetEntities().FindCivilization(Viewer)) { return; }
+	Out.bValid = true;
+	const FCivObservation Obs = XWObserve::ObserveCivilization(World, Viewer);
+	for (const FObservedCiv& O : Obs.Others)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(O.Handle);
+		if (!C) { continue; }
+		FXWLeaderEntry E;
+		E.Civ = O.Handle;
+		E.King = XWDiplomacy::GetKing(World, O.Handle);
+		const FPerson* King = World.GetEntities().FindPerson(E.King);
+		E.Initial = FirstChar(King ? King->Name : C->Name);
+		E.Color = XWLens::GodColor(World.FindGodOf(O.Handle));
+		E.Border = StateColor(O.State);
+		E.bPending = O.bTheyOfferPeace || C->DealOffers.Contains(Viewer);
+		E.Tooltip = FString::Printf(TEXT("%s · %s · %s · 关系值 %+.0f（%s）%s"), *C->Name, King ? *King->Name : TEXT("王空缺"), GetDiplomaticStateName((EDiplomaticState)O.State),
+			O.MyOpinion.Total, XWDiplomacy::GetOpinionLevelName(World, O.MyOpinion.Total), E.bPending ? TEXT(" · 有提议等你答复") : TEXT(""));
+		Out.Entries.Add(MoveTemp(E));
+	}
+}
+
+FXWCommand XWDiploPanel::MakeCommand(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target, const FXWDiploAction& Action)
+{
+	FXWCommand C;
+	C.Verb = Action.Verb;
+	C.Issuer = XWDiplomacy::GetKing(World, Viewer);
+	C.Source = ECommandSource::Player;
+	C.TargetCiv = Target;
+	C.bFlag = Action.bFlag;
+	return C;
+}
+
+void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target, FXWDiploPanelData& Out)
+{
+	Out = FXWDiploPanelData();
+	const FCivilization* Them = World.GetEntities().FindCivilization(Target);
+	if (!Them || !World.GetEntities().FindCivilization(Viewer)) { return; }
+	const FCivObservation Obs = XWObserve::ObserveCivilization(World, Viewer);
+	const FObservedCiv* O = FindOther(Obs, Target);
+	const FDiplomacyParams& P = World.DiplomacyParams;
+	Out.bValid = true;
+	Out.Civ = Target;
+	Out.King = XWDiplomacy::GetKing(World, Target);
+	const FPerson* King = World.GetEntities().FindPerson(Out.King);
+	const FGod* God = World.GetGods().Find(World.FindGodOf(Target));
+	const uint8 State = (uint8)XWDiplomacy::GetState(World, Viewer, Target);
+	Out.Initial = FirstChar(King ? King->Name : Them->Name);
+	Out.Color = XWLens::GodColor(World.FindGodOf(Target));
+	Out.Border = StateColor(State);
+	Out.Title = Them->Name;
+	FString Truce;
+	if (O && O->TruceUntil != INDEX_NONE) { Truce = FString::Printf(TEXT(" · 停战还剩 %d 回合"), FMath::Max(0, O->TruceUntil - World.GetCurrentTurn())); }
+	Out.Subtitle = FString::Printf(TEXT("王 %s · 信%s · %s%s"), King ? *King->Name : TEXT("空缺"), God ? *God->Name : TEXT("（没有主神）"), GetDiplomaticStateName((EDiplomaticState)State), *Truce);
+
+	// 关系值、情报
+	Out.OpinionLines.Add(OpinionLine(World, TEXT("它对我们"), XWDiplomacy::ComputeOpinion(World, Target, Viewer)));
+	Out.OpinionLines.Add(OpinionLine(World, TEXT("我们对它"), XWDiplomacy::ComputeOpinion(World, Viewer, Target)));
+	Out.InfoLines.Add(FString::Printf(TEXT("情报：%s"), GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, Viewer, Target))));
+	Out.InfoLines.Add(FString::Printf(TEXT("信仰摩擦：我们对它 %.1f · 它对我们 %.1f（%.0f 自动戒备、%.0f 能宣圣战）"),
+		XWDiplomacy::GetFaithFriction(World.GetEntities(), Viewer, Target), XWDiplomacy::GetFaithFriction(World.GetEntities(), Target, Viewer), P.FrictionGuardLine, P.FrictionHolyWarLine));
+	if (O)
+	{
+		Out.InfoLines.Add(FString::Printf(TEXT("代表团：我们派了%s · 它派了%s · 商路：%s"), O->bDelegationSent ? TEXT("") : TEXT("没"), O->bDelegationReceived ? TEXT("") : TEXT("没"), O->bTradeRoute ? TEXT("有") : TEXT("没有")));
+	}
+
+	// 最近的事：编年史里两国之间的
+	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+	for (int32 I = Entries.Num() - 1; I >= 0 && Out.Recent.Num() < 5; --I)
+	{
+		const FChronicleEntry& E = Entries[I];
+		if ((E.Civ == Target && E.OtherCiv == Viewer) || (E.Civ == Viewer && E.OtherCiv == Target))
+		{
+			Out.Recent.Add(FString::Printf(TEXT("第 %d 回合 · %s"), E.Turn, *XWChronicle::Describe(E)));
+		}
+	}
+
+	// 外交指令：关系不对的不列，其余问指令层，三种宣战先确认
+	auto Add = [&](TArray<FXWDiploAction>& List, ECommandVerb Verb, const TCHAR* Label, bool bFlag, bool bHideWrongState, const FString& Confirm)
+	{
+		FXWDiploAction A;
+		A.Verb = Verb;
+		A.bFlag = bFlag;
+		A.Label = Label;
+		A.ConfirmText = Confirm;
+		const FCommandResult R = XWCommand::Check(World, MakeCommand(World, Viewer, Target, A));
+		if (!R.bOk && bHideWrongState && (R.Code == TEXT("WrongState") || R.Code == TEXT("NoOffer"))) { return; }
+		A.bEnabled = R.bOk;
+		A.Why = R.bOk ? FString() : DiploWhy(World, Viewer, Target, R);
+		List.Add(MoveTemp(A));
+	};
+	auto WarText = [&](const TCHAR* Kind, float Weariness, float PerTurn, float OnUs, float OnOthers)
+	{
+		return FString::Printf(TEXT("对「%s」%s？\n本国厌战 +%.1f（之后这场仗每打一回合 +%.2f，每城每回合忠诚度扣厌战值）；「%s」对我们关系值 %.0f，其余文明对我们 %.0f；两国之间的交易协议全部作废、代表团撤回。"),
+			*Them->Name, Kind, Weariness, PerTurn, *Them->Name, OnUs, OnOthers);
+	};
+	Add(Out.Actions, ECommandVerb::Guard, TEXT("宣布戒备"), false, true, FString());
+	Add(Out.Actions, ECommandVerb::LiftGuard, TEXT("解除戒备"), false, true, FString());
+	Add(Out.Actions, ECommandVerb::FormalWar, TEXT("正式宣战"), false, true, WarText(TEXT("正式宣战"), P.WearinessFormalWar, P.WearinessPerWarTurn, P.OpinionWarOnUsFormal, P.OpinionWarOnOthersFormal));
+	Add(Out.Actions, ECommandVerb::SurpriseWar, TEXT("突袭宣战"), false, true, WarText(TEXT("突袭宣战"), P.WearinessSurpriseWar, P.WearinessPerWarTurn, P.OpinionWarOnUsSurprise, P.OpinionWarOnOthersSurprise));
+	Add(Out.Actions, ECommandVerb::HolyWar, TEXT("圣战"), false, true, WarText(TEXT("宣圣战"), P.WearinessFormalWar * P.HolyWarWearinessScale, P.WearinessPerWarTurn * P.HolyWarWearinessScale, P.OpinionWarOnUsHoly, P.OpinionWarOnOthersHoly));
+	Add(Out.Actions, ECommandVerb::ProposePeace, TEXT("提议议和"), false, true, FString());
+	Add(Out.Actions, ECommandVerb::SendDelegation, TEXT("派代表团"), false, true, FString());
+
+	// 它的议和提议
+	if (O && O->bTheyOfferPeace)
+	{
+		Add(Out.PeaceAnswers, ECommandVerb::AcceptPeace, TEXT("同意议和"), false, false, FString());
+		Add(Out.PeaceAnswers, ECommandVerb::RejectPeace, TEXT("拒绝议和"), false, false, FString());
+	}
+
+	// 它的交易提议：清单与我的估价
+	if (const FDealOffer* Offer = Them->DealOffers.Find(Viewer))
+	{
+		TArray<FString> G, W;
+		for (const FDealItem& D : Offer->Gives) { G.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+		for (const FDealItem& D : Offer->Wants) { W.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+		Out.DealLines.Add(FString::Printf(TEXT("%s（第 %d 回合提的）"), Offer->bDemand ? TEXT("它向我们索要") : TEXT("它提了一份交易"), Offer->Turn));
+		if (!Offer->bDemand) { Out.DealLines.Add(TEXT("它给：") + (G.Num() > 0 ? FString::Join(G, TEXT("、")) : FString(TEXT("（无）")))); }
+		Out.DealLines.Add(TEXT("它要：") + (W.Num() > 0 ? FString::Join(W, TEXT("、")) : FString(TEXT("（无）"))));
+		const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Viewer, Target, Offer->Gives, Offer->Wants, false);
+		Out.DealLines.Add(FString::Printf(TEXT("按估价：我们收到值 %.0f、给出值 %.0f，%s %.0f"), V.Received, V.Given, V.Received >= V.Given ? TEXT("赚") : TEXT("亏"), FMath::Abs(V.Received - V.Given)));
+		Add(Out.DealAnswers, ECommandVerb::AnswerDeal, TEXT("同意"), true, false, FString());
+		Add(Out.DealAnswers, ECommandVerb::AnswerDeal, TEXT("拒绝"), false, false, FString());
+	}
+}
+
+FString XWDiploPanel::Describe(const FXWDiploPanelData& D)
+{
+	FString S = D.Title + TEXT("｜") + D.Subtitle;
+	for (const FString& L : D.OpinionLines) { S += TEXT("\n") + L; }
+	for (const FString& L : D.InfoLines) { S += TEXT("\n") + L; }
+	for (const FString& L : D.Recent) { S += TEXT("\n最近：") + L; }
+	auto List = [&S](const TCHAR* Title, const TArray<FXWDiploAction>& Actions, int32 Base)
+	{
+		for (int32 I = 0; I < Actions.Num(); ++I)
+		{
+			const FXWDiploAction& A = Actions[I];
+			S += FString::Printf(TEXT("\n%s (%d) %s%s%s"), Title, Base + I, *A.Label, A.bEnabled ? TEXT(" ｜能点") : *(TEXT(" ｜灰：") + A.Why), A.ConfirmText.IsEmpty() ? TEXT("") : TEXT(" ｜先确认"));
+		}
+	};
+	List(TEXT("按钮"), D.Actions, 0);
+	List(TEXT("议和"), D.PeaceAnswers, 100);
+	for (const FString& L : D.DealLines) { S += TEXT("\n交易：") + L; }
+	List(TEXT("交易"), D.DealAnswers, 200);
+	return S;
+}
+
+// ---------------------------------------------------------------------------
+// 头像
+// ---------------------------------------------------------------------------
+
+TSharedRef<SWidget> XWMakePortrait(float Size, FPersonHandle King, const FString& Initial, const FLinearColor& Color, const FLinearColor& Border,
+	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter, bool bPending)
+{
+	auto Brush = [PortraitGetter, King]() -> const FSlateBrush* { return PortraitGetter ? PortraitGetter(King) : nullptr; };
+	return SNew(SBox).WidthOverride(Size).HeightOverride(Size)
+	[
+		SNew(SBorder)
+		.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
+		.BorderBackgroundColor(Border)
+		.Padding(2.0f)
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				SNew(SBorder)   // 占位：主神色底 + 首字（头像拍好之前 / 拍不出来时）
+				.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
+				.BorderBackgroundColor(Color)
+				.HAlign(HAlign_Center).VAlign(VAlign_Center)
+				.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::Collapsed : EVisibility::Visible; })
+				[
+					SNew(STextBlock).Text(FText::FromString(Initial)).Font(FXWStyle::Font(Size >= 80.0f ? EXWFontSize::Display : EXWFontSize::Title, true)).ColorAndOpacity(XWColors::Paper)
+				]
+			]
+			+ SOverlay::Slot()
+			[
+				SNew(SImage)
+				.Image_Lambda([Brush]() { return Brush(); })
+				.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			]
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
+			[
+				SNew(SBox).WidthOverride(10.0f).HeightOverride(10.0f).Visibility(bPending ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+				[
+					SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).BorderBackgroundColor(XWColors::CinnabarHi)
+				]
+			]
+		]
+	];
+}
+
+// ---------------------------------------------------------------------------
+// 领袖条
+// ---------------------------------------------------------------------------
+
+void SXWLeaderBar::Construct(const FArguments& InArgs)
+{
+	DataGetter = InArgs._DataGetter;
+	PortraitGetter = InArgs._PortraitGetter;
+	OnClick = InArgs._OnClick;
+	ChildSlot [ SAssignNew(Row, SHorizontalBox) ];
+	Rebuild();
+}
+
+void SXWLeaderBar::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	const FXWLeaderBarData* D = DataGetter ? DataGetter() : nullptr;
+	if (D && D->Signature() != BuiltSignature) { Rebuild(); }
+}
+
+void SXWLeaderBar::Rebuild()
+{
+	if (!Row.IsValid()) { return; }
+	Row->ClearChildren();
+	const FXWLeaderBarData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltSignature = D ? D->Signature() : FString();
+	if (!D || !D->bValid) { return; }
+	for (const FXWLeaderEntry& E : D->Entries)
+	{
+		const FCivilizationHandle Civ = E.Civ;
+		Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f)
+		[
+			SNew(SButton)
+			.ButtonStyle(FCoreStyle::Get(), "NoBorder")
+			.ToolTipText(FText::FromString(E.Tooltip))
+			.OnClicked_Lambda([this, Civ]() { OnClick.ExecuteIfBound(Civ); return FReply::Handled(); })
+			[
+				XWMakePortrait(52.0f, E.King, E.Initial, E.Color, E.Border, PortraitGetter, E.bPending)
+			]
+		];
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 外交面板
+// ---------------------------------------------------------------------------
+
+void SXWDiploPanel::Construct(const FArguments& InArgs)
+{
+	DataGetter = InArgs._DataGetter;
+	PortraitGetter = InArgs._PortraitGetter;
+	OnClose = InArgs._OnClose;
+	OnAction = InArgs._OnAction;
+
+	ChildSlot
+	[
+		SNew(SOverlay)
+		+ SOverlay::Slot() [ SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushDim)) ]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(40.0f, 70.0f, 40.0f, 40.0f))
+		[
+			SNew(SXWPanel)
+			.Padding(FMargin(20.0f, 14.0f))
+			[
+				SNew(SBox).WidthOverride(900.0f).MaxDesiredHeight(680.0f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+					[
+						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+					]
+					+ SVerticalBox::Slot().FillHeight(1.0f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0.0f, 0.0f, 16.0f, 0.0f)
+						[
+							SNew(SScrollBox) + SScrollBox::Slot() [ SAssignNew(Left, SVerticalBox) ]
+						]
+						+ SHorizontalBox::Slot().AutoWidth()
+						[
+							SNew(SBox).WidthOverride(320.0f)
+							[
+								SNew(SScrollBox) + SScrollBox::Slot() [ SAssignNew(Right, SVerticalBox) ]
+							]
+						]
+					]
+				]
+			]
+		]
+	];
+	Rebuild();
+}
+
+void SXWDiploPanel::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	const FXWDiploPanelData* D = DataGetter ? DataGetter() : nullptr;
+	if (D && D->Signature() != BuiltSignature) { Rebuild(); }
+}
+
+FReply SXWDiploPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+	if (InKeyEvent.GetKey() == EKeys::Escape) { OnClose.ExecuteIfBound(); return FReply::Handled(); }
+	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+}
+
+void SXWDiploPanel::Rebuild()
+{
+	if (!Left.IsValid() || !Right.IsValid()) { return; }
+	Left->ClearChildren();
+	Right->ClearChildren();
+	const FXWDiploPanelData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltSignature = D ? D->Signature() : FString();
+	if (!D || !D->bValid) { return; }
+	auto Line = [](TSharedPtr<SVerticalBox>& Box, const FString& Text, const FLinearColor& Color, bool bBold = false)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Text)).Font(FXWStyle::Font(EXWFontSize::Caption, bBold)).ColorAndOpacity(Color).AutoWrapText(true)
+		];
+	};
+	auto Section = [](TSharedPtr<SVerticalBox>& Box, const FText& Title)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)
+		[
+			SNew(STextBlock).Text(Title).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::Gold)
+		];
+	};
+
+	// 左：头像、名字、关系
+	Left->AddSlot().AutoHeight()
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			XWMakePortrait(128.0f, D->King, D->Initial, D->Color, D->Border, PortraitGetter)
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(14.0f, 0.0f, 0.0f, 0.0f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(STextBlock).Text(FText::FromString(D->Title)).Font(FXWStyle::Font(EXWFontSize::Title, true)).ColorAndOpacity(XWColors::GoldHi)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(D->Subtitle)).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(D->Border).AutoWrapText(true)
+			]
+		]
+	];
+	Section(Left, LOCTEXT("Opinion", "关系"));
+	for (const FString& L : D->OpinionLines) { Line(Left, L, XWColors::Paper); }
+	for (const FString& L : D->InfoLines) { Line(Left, L, XWColors::PaperDim); }
+	Section(Left, LOCTEXT("Recent", "最近的事"));
+	if (D->Recent.Num() == 0) { Line(Left, TEXT("（两国之间还没有记下什么事）"), XWColors::PaperDim); }
+	for (const FString& L : D->Recent) { Line(Left, L, XWColors::Paper); }
+
+	// 右：按钮
+	auto Buttons = [this, &Line](TSharedPtr<SVerticalBox>& Box, const TArray<FXWDiploAction>& List, int32 Base)
+	{
+		for (int32 I = 0; I < List.Num(); ++I)
+		{
+			const FXWDiploAction& A = List[I];
+			const int32 Index = Base + I;
+			Box->AddSlot().AutoHeight().Padding(0.0f, 3.0f).HAlign(HAlign_Left)
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(FText::FromString(A.Label)).IsEnabled(A.bEnabled).DisabledReason(FText::FromString(A.Why))
+				.OnClicked_Lambda([this, Index]() { OnAction.ExecuteIfBound(Index); })
+			];
+			if (!A.Why.IsEmpty()) { Line(Box, A.Why, XWColors::PaperDim); }
+		}
+	};
+	Section(Right, LOCTEXT("Orders", "外交"));
+	Buttons(Right, D->Actions, 0);
+	if (D->PeaceAnswers.Num() > 0)
+	{
+		Section(Right, LOCTEXT("PeaceOffer", "它提议议和"));
+		Buttons(Right, D->PeaceAnswers, 100);
+	}
+	if (D->DealLines.Num() > 0)
+	{
+		Section(Right, LOCTEXT("DealOffer", "它的交易提议"));
+		for (const FString& L : D->DealLines) { Line(Right, L, XWColors::Paper); }
+		Buttons(Right, D->DealAnswers, 200);
+	}
+}
+
+#undef LOCTEXT_NAMESPACE
