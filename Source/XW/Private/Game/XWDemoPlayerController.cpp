@@ -489,7 +489,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -829,7 +829,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1278,6 +1278,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("PolicySwap")) { OpenPolicyPanel(0); }   // 免费换政令：打开神令页（E-3b）
 	else if (Event.Kind == TEXT("Creed")) { OpenPolicyPanel(2); }   // 信条可选：打开信条页（E-3c）
+	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
 	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
@@ -1463,6 +1464,112 @@ void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
 	XWPersonPanel::Build(*World, SelectedPerson, PersonPanelData, PersonChooserKind, PersonChooserSlot);
 }
 
+// ---------------------------------------------------------------------------
+// 晋升弹窗（玩家介入 E-6b）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenPromote(FPersonHandle Person)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport || !Person.IsSet()) { return; }
+	bool bShow = false;
+	const FString Why = XWPromotePanel::CanOpen(*World, Person, bShow);
+	if (!Why.IsEmpty()) { ShowToast(FText::FromString(Why), true); return; }
+	PromoteState = FXWPromoteState();
+	PromoteState.Person = Person;
+	XWPromotePanel::AutoPick(*World, PromoteState);   // 按配方先挑好品级正好的（用户定）
+	RefreshPromote();
+	if (!PromoteData.bValid) { return; }
+	if (!bPromoteOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		PromoteRoot = SNew(SXWPromotePanel)
+			.DataGetter([WeakThis]() -> const FXWPromoteData* { return WeakThis.IsValid() ? &WeakThis->PromoteData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePromote(); } })
+			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPromoteAction(Code, Index); } });
+		GEngine->GameViewport->AddViewportWidgetContent(PromoteRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bPromoteOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::ClosePromote()
+{
+	if (!bPromoteOpen) { return; }
+	bPromoteOpen = false;
+	RemoveWidget(PromoteRoot);
+	RestoreInputAfterNotice();
+	RefreshPersonPanel(true);
+}
+
+void AXWDemoPlayerController::RefreshPromote()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { PromoteData = FXWPromoteData(); return; }
+	XWPromotePanel::Build(*World, PromoteState, PromoteData);
+}
+
+FString AXWDemoPlayerController::DescribePromoteForDev()
+{
+	RefreshPromote();
+	return bPromoteOpen ? XWPromotePanel::Describe(PromoteData) : FString(TEXT("晋升弹窗没开"));
+}
+
+void AXWDemoPlayerController::OnPromoteAction(int32 Code, int32 Index)
+{
+	RefreshPromote();
+	switch (Code)
+	{
+	case 0:   // 展开 / 收起第 n 件的「换…」
+		PromoteState.OpenSlot = PromoteState.OpenSlot == Index ? INDEX_NONE : Index;
+		break;
+	case 1:   // 换上列表第 n 项
+		if (PromoteData.Options.IsValidIndex(Index) && PromoteState.Picks.IsValidIndex(PromoteState.OpenSlot))
+		{
+			PromoteState.Picks[PromoteState.OpenSlot] = PromoteData.Options[Index].Item;
+			PromoteState.OpenSlot = INDEX_NONE;
+		}
+		break;
+	case 2:   // 选第 n 条神赐术式
+		if (PromoteData.Skills.IsValidIndex(Index)) { PromoteState.GodSkill = PromoteData.Skills[Index].Id; }
+		break;
+	case 10:   // 晋升：成功率不到 100% 先确认（用户定）
+	{
+		if (!PromoteData.bCanPromote) { ShowToast(FText::FromString(PromoteData.Why), true); break; }
+		const FXWCommand Cmd = XWPromotePanel::MakeCommand(PromoteState, PromoteData.City);
+		if (PromoteData.Chance < 1.0f)
+		{
+			TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+			OpenConfirm(NSLOCTEXT("XWDemo", "PromoteRiskTitle", "完美晋升？"),
+				FString::Printf(TEXT("用了高一档的安抚物，成功率 %.0f%%。\n失败的话：这几件安抚物没了（理性还给犹格），神性照扣，人不升。"), PromoteData.Chance * 100.0f),
+				NSLOCTEXT("XWDemo", "PromoteRiskOk", "晋升"), [WeakThis, Cmd]() { if (WeakThis.IsValid()) { WeakThis->IssuePromote(Cmd); } });
+			break;
+		}
+		IssuePromote(Cmd);
+		return;
+	}
+	default: break;
+	}
+	RefreshPromote();
+}
+
+void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(Command.Issuer) : nullptr;
+	if (!P) { return; }
+	const FString Name = P->Name;
+	const FCommandResult Result = Mode->IssuePlayerCommand(Command, P->Civilization);
+	if (Result.bOk) { ShowToast(FText::FromString(FString::Printf(TEXT("%s晋升了"), *Name)), false); ClosePromote(); }
+	else if (Result.Code == TEXT("PromotionFailed")) { ShowToast(FText::FromString(FString::Printf(TEXT("%s晋升失败：安抚物没了，神性照扣"), *Name)), true); ClosePromote(); }
+	else { ShowToast(FText::FromString(Result.Text), true); RefreshPromote(); }
+	Mode->RefreshViewForDev();
+}
+
 void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
 {
 	RefreshPersonPanel(true);
@@ -1504,6 +1611,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
 	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
+	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
 	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
 	{
 		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });
@@ -3691,6 +3799,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bPolicyOpen && PolicyRoot.IsValid())   // 政令（E-3b）
 	{
 		Focus = PolicyRoot;
+	}
+	else if (bPromoteOpen && PromoteRoot.IsValid())   // 晋升弹窗（E-6b）
+	{
+		Focus = PromoteRoot;
 	}
 	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
 	{

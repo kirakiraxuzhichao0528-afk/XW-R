@@ -21,6 +21,7 @@
 #include "World/ProtagonistAbilities.h"
 #include "World/ProtagonistTruth.h"
 #include "World/Rules.h"
+#include "UI/SXWPromotePanel.h"
 #include "World/SignatureSkills.h"
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
@@ -286,6 +287,18 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		C.Id = Id;
 		return C;
 	};
+	{
+		bool bShow = false;   // 晋升…（E-6b）：这一阶开放才出，不在有祭坛的城时灰着写原因
+		const FString Why = XWPromotePanel::CanOpen(World, Handle, bShow);
+		if (bShow)
+		{
+			FXWPanelAction& Promote = Out.Actions.AddDefaulted_GetRef();
+			Promote.Label = TEXT("晋升…");
+			Promote.bPromote = true;
+			Promote.bEnabled = Why.IsEmpty();
+			Promote.Reason = Why;
+		}
+	}
 	if (Out.bInCity)   // 城里的人（E-6a）：地图上的按钮不出，只给「出城」（照城市面板的出城走，选格）
 	{
 		FXWPanelAction Leave = AddCheckResult(World, TEXT("出城"), MakeCommand(ECommandVerb::LeaveCity));

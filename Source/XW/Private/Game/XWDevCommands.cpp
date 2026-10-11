@@ -2469,6 +2469,19 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePersonPanel());
 	}
 	void UnitGear(const TArray<FString>& Args) { UnitSlotCmd(Args, true); }
+	/** 晋升弹窗（E-6b）：开 = 对选中的人打开；换 n = 展开 / 收起第 n 件（从 0 数）；选 n = 换上列表第 n 项；术式 n；确认 = 点「晋升」；确认框 = 点确认框 */
+	void UnitPromote(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		if (Args.Num() >= 1 && Args[0] == TEXT("开")) { PC->OpenPromote(PC->GetSelectedPerson()); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("换")) { PC->OnPromoteAction(0, FCString::Atoi(*Args[1])); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("选")) { PC->OnPromoteAction(1, FCString::Atoi(*Args[1])); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("术式")) { PC->OnPromoteAction(2, FCString::Atoi(*Args[1])); }
+		else if (Args.Num() >= 1 && Args[0] == TEXT("确认")) { PC->OnPromoteAction(10, 0); }
+		else if (Args.Num() >= 1 && Args[0] == TEXT("确认框")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("点了确认") : TEXT("没有确认框")); }
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
+	}
 	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
 
 	void UnitPanel(const TArray<FString>& Args)
@@ -2846,6 +2859,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明的人：站在地图上的，或本国城里的（E-6a）；- = 取消。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevUnitPromote, "XW.Unit.Promote", "晋升弹窗（E-6b）：开 = 对选中的人打开；换 n = 展开 / 收起第 n 件的列表（从 0 数）；选 n = 换上列表第 n 项；术式 n = 选第 n 条神赐术式；确认 = 点「晋升」（成功率不到 100% 时会弹确认框）；确认框 = 点确认框上的「晋升」。用法：XW.Unit.Promote [开 | 换 n | 选 n | 术式 n | 确认 | 确认框]", UnitPromote)
 	XW_DEV_COMMAND(GXWDevUnitGear, "XW.Unit.Gear", "人物面板的装备槽（E-6a）：换 n = 展开 / 收起第 n 槽的列表（0 主手 / 1 副手 / 2 防具）· 选 n = 点列表第 n 项 · 脱 n。用法：XW.Unit.Gear [换 n | 选 n | 脱 n]", UnitGear)
 	XW_DEV_COMMAND(GXWDevUnitSkill, "XW.Unit.Skill", "人物面板的术式槽（E-6a）：换 n = 展开 / 收起槽 n 的列表（1~4）· 选 n = 点列表第 n 项（从 0 数）· 卸 n。用法：XW.Unit.Skill [换 n | 选 n | 卸 n]", UnitSkill)
 	XW_DEV_COMMAND(GXWDevUnitPreview, "XW.Unit.Preview", "当作鼠标停在一格上（选中人时画路径预览）。用法：XW.Unit.Preview <格>", UnitPreview)

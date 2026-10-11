@@ -28,6 +28,8 @@ struct FXWPanelAction
 	FName Question;
 	/** 城里的人「出城」（E-6a）：点了照城市面板的出城走（选格模式） */
 	bool bLeaveCity = false;
+	/** 「晋升…」（E-6b）：点了打开晋升弹窗 */
+	bool bPromote = false;
 };
 
 /** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「主手：青铜剑」+ 脱 / 卸 + 换… */
