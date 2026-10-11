@@ -43,6 +43,8 @@ struct FXWCityPanelEntry
 	bool bAnyTile = false;
 	/** 请亚当孕育（C-4）：点了弹选人卡 */
 	bool bAdamPicker = false;
+	/** 点了选中这个人、打开人物面板（城里的人，玩家介入 E-6a） */
+	FPersonHandle ViewPerson;
 	/** 主角在城里时的能力（Ability 填了、bPlace 没开）：有问必答问哪一问（阶段三验收补） */
 	FName Question;
 };

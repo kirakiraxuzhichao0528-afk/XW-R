@@ -376,12 +376,20 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FHexOffset O = World.GetGrid().ToOffset(Cz.WorkTile);
 				Doing = FString::Printf(TEXT("耕 [%d, %d]"), O.Col, O.Row);
 			}
+			const FPerson* CzP = World.GetEntities().FindPerson(Cz.Handle);
+			{
+				FXWCityPanelEntry& View = Out.Entries.AddDefaulted_GetRef();   // 点名字：选中他、打开人物面板（E-6a）
+				View.Page = 2;
+				View.Group = TEXT("城里的人");
+				View.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s"), *Cz.Name, CzP && CzP->bProtagonist ? TEXT("（门之钥）") : CzP && CzP->bAdamChild ? TEXT("（亚当之子）") : TEXT(""),
+					GetSequenceRankName(Cz.Rank), Cz.Divinity, *Doing);
+				View.ViewPerson = Cz.Handle;
+				View.bEnabled = true;
+			}
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 2;
 			E.Group = TEXT("城里的人");
-			const FPerson* CzP = World.GetEntities().FindPerson(Cz.Handle);
-			E.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s ——出城"), *Cz.Name, CzP && CzP->bProtagonist ? TEXT("（门之钥）") : CzP && CzP->bAdamChild ? TEXT("（亚当之子）") : TEXT(""),
-				GetSequenceRankName(Cz.Rank), Cz.Divinity, *Doing);
+			E.Label = FString::Printf(TEXT("%s ——出城"), *Cz.Name);
 			E.Command.Verb = ECommandVerb::LeaveCity;
 			E.Command.Issuer = Cz.Handle;
 			const FCommandResult Check = XWCommand::Check(World, E.Command);

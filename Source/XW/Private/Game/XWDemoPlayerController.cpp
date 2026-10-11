@@ -398,6 +398,7 @@ void AXWDemoPlayerController::EnterGame()
 			SNew(SXWPersonPanel)
 			.DataGetter([WeakThis]() -> const FXWPersonPanelData* { return WeakThis.IsValid() ? &WeakThis->PersonPanelData : nullptr; })
 			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
+			.OnSlot_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelSlot(Code, Index); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(PersonPanelRoot.ToSharedRef(), ZOrderHud);
 
@@ -1440,6 +1441,7 @@ FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
 
 void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 {
+	if (Person != SelectedPerson) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; }   // 换了人，「换…」列表收起（E-6a）
 	SelectedPerson = Person;
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();
@@ -1458,7 +1460,41 @@ void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World || !SelectedPerson.IsSet()) { PersonPanelData = FXWPersonPanelData(); return; }
-	XWPersonPanel::Build(*World, SelectedPerson, PersonPanelData);
+	XWPersonPanel::Build(*World, SelectedPerson, PersonPanelData, PersonChooserKind, PersonChooserSlot);
+}
+
+void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
+{
+	RefreshPersonPanel(true);
+	const FXWPanelAction* Do = nullptr;
+	switch (Code)
+	{
+	case 0: if (PersonPanelData.GearRows.IsValidIndex(Index)) { Do = &PersonPanelData.GearRows[Index].Remove; } break;
+	case 2: if (PersonPanelData.SkillRows.IsValidIndex(Index)) { Do = &PersonPanelData.SkillRows[Index].Remove; } break;
+	case 1: case 3:   // 展开 / 收起「换…」
+	{
+		const int32 Kind = Code == 1 ? 1 : 2;
+		const bool bSame = PersonChooserKind == Kind && PersonChooserSlot == Index;
+		PersonChooserKind = bSame ? 0 : Kind;
+		PersonChooserSlot = bSame ? INDEX_NONE : Index;
+		RefreshPersonPanel(true);
+		return;
+	}
+	case 4: if (PersonPanelData.ChooserOptions.IsValidIndex(Index)) { Do = &PersonPanelData.ChooserOptions[Index]; } break;
+	default: break;
+	}
+	if (!Do || !Do->bHasCommand) { return; }
+	if (!Do->bEnabled) { ShowToast(FText::FromString(Do->Reason), true); return; }
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	if (!P) { return; }
+	const FXWPanelAction Copy = *Do;
+	const FCommandResult Result = Mode->IssuePlayerCommand(Copy.Command, P->Civilization);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：成了"), *Copy.Label) : Result.Text), !Result.bOk);
+	if (Result.bOk && Code == 4) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; }
+	Mode->RefreshViewForDev();
+	RefreshPersonPanel(true);
 }
 
 void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
@@ -1468,6 +1504,13 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
 	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
+	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
+	{
+		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });
+		if (Entry == INDEX_NONE) { ShowToast(NSLOCTEXT("XWDemo", "LeaveNeedsCity", "先在城市面板里选中他所在的城"), true); return; }
+		OnCityPanelEntry(Entry);
+		return;
+	}
 	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
@@ -1517,7 +1560,17 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
-	if (!P || !P->IsOnMap() || !P->IsStanding())   // 选中的人不在了、进城了、倒下了：取消
+	const FCity* InCity = P && !P->IsOnMap() ? World->GetCities().Find(World->GetCities().GetCityOf(SelectedPerson)) : nullptr;
+	if (InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World))   // 本国城里的人（E-6a）：保持选中，地图上的范围、路线都收掉
+	{
+		MapHighlights->Selected = INDEX_NONE;
+		MapHighlights->ClearRange(MoveRangeId);
+		MapHighlights->ClearRange(FName(TEXT("攻击范围")));
+		MapHighlights->ClearRange(FName(TEXT("交战区域")));
+		MapHighlights->Path = FXWHighlightPath();
+		return;
+	}
+	if (!P || !P->IsOnMap() || !P->IsStanding())   // 选中的人不在了、出了本国的城、倒下了：取消
 	{
 		if (SelectedPerson.IsSet()) { MapHighlights->Selected = INDEX_NONE; }
 		SelectedPerson = FPersonHandle();
@@ -1916,6 +1969,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
+	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
 	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Question, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）

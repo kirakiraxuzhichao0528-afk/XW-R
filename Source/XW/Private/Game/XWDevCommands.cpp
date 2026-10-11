@@ -2453,6 +2453,24 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeCityPanel());
 	}
 
+	/** 人物面板的装备 / 术式槽（E-6a）：bGear = 装备（槽号 0 主手 / 1 副手 / 2 防具），否则术式（槽号 1~4）；选 n = 列表第 n 项（从 0 数） */
+	void UnitSlotCmd(const TArray<FString>& Args, bool bGear)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		if (Args.Num() >= 2)
+		{
+			const int32 N = FCString::Atoi(*Args[1]);
+			const int32 Slot = bGear ? N : N - 1;
+			if (Args[0] == TEXT("换")) { PC->OnPersonPanelSlot(bGear ? 1 : 3, Slot); }
+			else if (Args[0] == TEXT("脱") || Args[0] == TEXT("卸")) { PC->OnPersonPanelSlot(bGear ? 0 : 2, Slot); }
+			else if (Args[0] == TEXT("选")) { PC->OnPersonPanelSlot(4, N); }
+		}
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribePersonPanel());
+	}
+	void UnitGear(const TArray<FString>& Args) { UnitSlotCmd(Args, true); }
+	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
+
 	void UnitPanel(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -2619,7 +2637,7 @@ namespace
 		const FPersonHandle Who = ParsePerson(*Mode->GetSimWorldForDev(), Args, 0);
 		if (!Who.IsSet()) { return; }
 		PC->SelectPerson(Who);
-		XW_DEV_LOG(TEXT("选中了：%s"), PC->GetSelectedPerson().IsSet() ? TEXT("是") : TEXT("没选上（不是犹格文明站在地图上的人）"));
+		XW_DEV_LOG(TEXT("选中了：%s"), PC->GetSelectedPerson().IsSet() ? TEXT("是") : TEXT("没选上（不是犹格文明站在地图上或本国城里的人）"));
 	}
 
 	void UnitPreview(const TArray<FString>& Args)
@@ -2827,7 +2845,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalClick, "XW.Capital.Click", "选首都时当作点了一格（能建弹确认卡，不能建提示原因）。用法：XW.Capital.Click <格 | 推荐>", CapitalClick)
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
-	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明站在地图上的人（- = 取消）。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明的人：站在地图上的，或本国城里的（E-6a）；- = 取消。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevUnitGear, "XW.Unit.Gear", "人物面板的装备槽（E-6a）：换 n = 展开 / 收起第 n 槽的列表（0 主手 / 1 副手 / 2 防具）· 选 n = 点列表第 n 项 · 脱 n。用法：XW.Unit.Gear [换 n | 选 n | 脱 n]", UnitGear)
+	XW_DEV_COMMAND(GXWDevUnitSkill, "XW.Unit.Skill", "人物面板的术式槽（E-6a）：换 n = 展开 / 收起槽 n 的列表（1~4）· 选 n = 点列表第 n 项（从 0 数）· 卸 n。用法：XW.Unit.Skill [换 n | 选 n | 卸 n]", UnitSkill)
 	XW_DEV_COMMAND(GXWDevUnitPreview, "XW.Unit.Preview", "当作鼠标停在一格上（选中人时画路径预览）。用法：XW.Unit.Preview <格>", UnitPreview)
 	XW_DEV_COMMAND(GXWDevUnitGoTo, "XW.Unit.GoTo", "让选中的人走到一格（同右键单击：这回合走得到下移动，到不了下前往）。用法：XW.Unit.GoTo <格>", UnitGoTo)
 	XW_DEV_COMMAND(GXWDevUnitAttack, "XW.Unit.Attack", "选中的人打一格的敌人或敌城（同右键敌人）。用法：XW.Unit.Attack <格>", UnitAttack)

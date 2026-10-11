@@ -194,6 +194,8 @@ public:
 	bool ClickPolicyChoiceForDev(const FString& IdOrName);
 	/** 面板现在的内容写成几行（开发命令 `XW.Policy` 打印） */
 	FString DescribePolicyPanelForDev();
+	/** 人物面板的装备 / 术式槽操作（E-6a，代码见 `FOnXWPanelSlot`）；开发命令也用 */
+	void OnPersonPanelSlot(int32 Code, int32 Index);
 	/** 外交面板（玩家介入 E-4c）：领袖条、事件、点别国城横幅、开发命令 `XW.Diplo.Panel` 都走这里；Moment = 对方说哪一类话（`XWLeaderLines`，E-4d） */
 	void OpenDiploPanel(FCivilizationHandle Target, const FString& Moment = TEXT("问候"));
 	/** 谈判桌（玩家介入 E-4d）：我方提交易 / 索要；看别国提来的那份 */
@@ -471,6 +473,9 @@ private:
 	void IssueDiploCommand(const struct FXWCommand& Command, const FString& What);
 	/** 对方的王说的话（按时机挑好，面板显示，E-4d） */
 	FString DiploLine;
+	/** 人物面板展开着的「换…」列表（E-6a）：1 装备 · 2 术式（0 没展开）、哪一槽 */
+	int32 PersonChooserKind = 0;
+	int32 PersonChooserSlot = INDEX_NONE;
 	// 谈判桌（玩家介入 E-4d）
 	TSharedPtr<SWidget> DealRoot;
 	FXWDealTableState DealState;

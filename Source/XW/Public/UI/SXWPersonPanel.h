@@ -26,6 +26,22 @@ struct FXWPanelAction
 	FName Ability;
 	/** 有问必答问哪一问（C-1e） */
 	FName Question;
+	/** 城里的人「出城」（E-6a）：点了照城市面板的出城走（选格模式） */
+	bool bLeaveCity = false;
+};
+
+/** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「主手：青铜剑」+ 脱 / 卸 + 换… */
+struct FXWPanelSlotRow
+{
+	/** 「主手」「槽 1」 */
+	FString Slot;
+	/** 现在装着的；空写「空」 */
+	FString Content;
+	/** 脱 / 卸：没装东西或不能卸时 bHasCommand = false；Reason 写为什么不能（「神赐术式，不能换」「还没开放」） */
+	FXWPanelAction Remove;
+	/** 能不能展开「换…」列表（槽没开放、神赐术式不给） */
+	bool bCanChoose = false;
+	FString Note;
 };
 
 /** 人物面板要显示的东西：由 `XWPersonPanel::Build` 按世界现算，界面只照着画 */
@@ -54,6 +70,19 @@ struct FXWPersonPanelData
 	FString Gear;
 	FString Skills;
 	TArray<FXWPanelAction> Actions;
+	/** 在城里（E-6a）：不在地图上，地图上的按钮换成「出城」 */
+	bool bInCity = false;
+	/** 装备三槽、术式四槽（E-6a） */
+	TArray<FXWPanelSlotRow> GearRows;
+	TArray<FXWPanelSlotRow> SkillRows;
+	/** 展开着的「换…」列表：1 装备 · 2 术式（0 没展开）、哪一槽、列表标题与选项（每项一条指令） */
+	int32 ChooserKind = 0;
+	int32 ChooserSlot = INDEX_NONE;
+	FString ChooserTitle;
+	TArray<FXWPanelAction> ChooserOptions;
+
+	/** 槽与列表这一块变没变 */
+	FString SlotSignature() const;
 
 	/** 按钮这一排变没变（变了才重建按钮） */
 	FString ActionSignature() const;
@@ -61,14 +90,16 @@ struct FXWPersonPanelData
 
 namespace XWPersonPanel
 {
-	/** 按世界现算一个人的面板（精英看他所在文明的精英名单） */
-	XW_API void Build(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out);
+	/** 按世界现算一个人的面板（精英看他所在文明的精英名单）；ChooserKind / ChooserSlot = 展开着的「换…」列表（E-6a） */
+	XW_API void Build(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out, int32 ChooserKind = 0, int32 ChooserSlot = INDEX_NONE);
 
 	/** 打成几行字（开发命令 `XW.Unit.Panel` 用） */
 	XW_API FString Describe(const FXWPersonPanelData& Data);
 }
 
 DECLARE_DELEGATE_OneParam(FOnXWPanelAction, int32 /*ActionIndex*/);
+/** 槽的操作（E-6a）：0 脱装备 · 1 换装备（展开 / 收起）· 2 卸术式 · 3 换术式 · 4 选列表里第 Index 项 */
+DECLARE_DELEGATE_TwoParams(FOnXWPanelSlot, int32 /*Code*/, int32 /*Index*/);
 
 /**
  * 人物面板（玩家介入 A-7a）：左下角，选中犹格文明的人时出现。
@@ -87,6 +118,7 @@ public:
 	SLATE_BEGIN_ARGS(SXWPersonPanel) {}
 		SLATE_ARGUMENT(TFunction<const FXWPersonPanelData*()>, DataGetter)
 		SLATE_EVENT(FOnXWPanelAction, OnAction)
+		SLATE_EVENT(FOnXWPanelSlot, OnSlot)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -96,8 +128,12 @@ public:
 private:
 	TFunction<const FXWPersonPanelData*()> DataGetter;
 	FOnXWPanelAction OnAction;
+	FOnXWPanelSlot OnSlot;
 	TSharedPtr<SWrapBox> ActionBox;
+	TSharedPtr<class SVerticalBox> SlotBox;
 	FString BuiltSignature;
+	FString BuiltSlotSignature;
 
 	void RebuildActions();
+	void RebuildSlots();
 };

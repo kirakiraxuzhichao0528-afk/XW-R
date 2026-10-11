@@ -21,6 +21,12 @@
 #include "World/ProtagonistAbilities.h"
 #include "World/ProtagonistTruth.h"
 #include "World/Rules.h"
+#include "World/SignatureSkills.h"
+#include "World/SkillResearch.h"
+#include "World/SkillSlots.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "World/ItemTypes.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 
@@ -33,6 +39,17 @@
 
 #define LOCTEXT_NAMESPACE "XWPersonPanel"
 
+FString FXWPersonPanelData::SlotSignature() const
+{
+	FString S = Person.ToString() + FString::Printf(TEXT("#%d:%d:%s"), ChooserKind, ChooserSlot, *ChooserTitle);
+	for (const TArray<FXWPanelSlotRow>* Rows : { &GearRows, &SkillRows })
+	{
+		for (const FXWPanelSlotRow& R : *Rows) { S += FString::Printf(TEXT("|%s:%s:%s:%d:%s:%d"), *R.Slot, *R.Content, *R.Note, R.bCanChoose ? 1 : 0, *R.Remove.Reason, R.Remove.bEnabled ? 1 : 0); }
+	}
+	for (const FXWPanelAction& A : ChooserOptions) { S += FString::Printf(TEXT("|%s:%d:%s"), *A.Label, A.bEnabled ? 1 : 0, *A.Reason); }
+	return S;
+}
+
 FString FXWPersonPanelData::ActionSignature() const
 {
 	FString S = Person.ToString();
@@ -44,7 +61,23 @@ FString FXWPersonPanelData::ActionSignature() const
 // 现算面板
 // ---------------------------------------------------------------------------
 
-void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPersonPanelData& Out)
+namespace
+{
+	/** 按指令层检查做一个按钮（亮不亮、灰着的原因） */
+	FXWPanelAction AddCheckResult(const FXWWorld& World, const FString& Label, FXWCommand Command)
+	{
+		FXWPanelAction A;
+		A.Label = Label;
+		A.bHasCommand = true;
+		A.Command = MoveTemp(Command);
+		const FCommandResult Check = XWCommand::Check(World, A.Command);
+		A.bEnabled = Check.bOk;
+		A.Reason = Check.bOk ? FString() : Check.Text;
+		return A;
+	}
+}
+
+void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPersonPanelData& Out, int32 ChooserKind, int32 ChooserSlot)
 {
 	Out = FXWPersonPanelData();
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -120,6 +153,15 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	}
 	else if (const FPersonJob* Job = World.PersonJobs.Find(Handle)) { Out.Status = FString::Printf(TEXT("托管中：%s"), GetPersonJobKindName(Job->Kind)); }   // A-7d
 	else if (P->bStandby) { Out.Status = TEXT("待命中 · 看见敌人才叫你"); }   // A-7c
+	const FCityHandle InCity = P->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(Handle);
+	if (const FCity* City = World.GetCities().Find(InCity))   // 城里的人（E-6a）
+	{
+		Out.bInCity = true;
+		FString Doing = TEXT("闲着");
+		if (const int32* Work = City->WorkAssignments.Find(Handle)) { const FHexOffset O = World.GetGrid().ToOffset(*Work); Doing = FString::Printf(TEXT("耕 [%d, %d]"), O.Col, O.Row); }
+		else if (World.GetDistricts().GetSpecialistDistrict(Handle).IsSet()) { Doing = TEXT("当专家"); }
+		Out.Status = FString::Printf(TEXT("在「%s」里 · %s"), *City->Name, *Doing);
+	}
 
 	Out.Health = XWCombat::GetHealth(*P, World.CombatParams);
 	Out.Wounded = P->WoundedTroops;
@@ -143,6 +185,88 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Def ? *Def->Name : (P->SkillSlots[S].IsNone() ? TEXT("空") : *P->SkillSlots[S].ToString()));
 	}
 
+	// --- 装备三槽、术式四槽、展开的「换…」列表（E-6a）---
+	auto SlotCommand = [Handle](ECommandVerb Verb, int32 Slot, FName Id = NAME_None, FItemHandle Item = FItemHandle())
+	{
+		FXWCommand C;
+		C.Verb = Verb;
+		C.Issuer = Handle;
+		C.Slot = Slot;
+		C.Id = Id;
+		C.Item = Item;
+		return C;
+	};
+	auto Checked = [&World](const FString& Label, FXWCommand Command)
+	{
+		FXWPanelAction A;
+		A.Label = Label;
+		A.bHasCommand = true;
+		A.Command = MoveTemp(Command);
+		const FCommandResult Check = XWCommand::Check(World, A.Command);
+		A.bEnabled = Check.bOk;
+		A.Reason = Check.bOk ? FString() : Check.Text;
+		return A;
+	};
+	for (int32 S = 0; S < FPerson::EquipSlotCount; ++S)
+	{
+		FXWPanelSlotRow& Row = Out.GearRows.AddDefaulted_GetRef();
+		Row.Slot = GetEquipSlotName((EEquipSlot)S);
+		Row.Content = P->EquipSlots[S].IsSet() ? XWItems::Describe(World, P->EquipSlots[S]) : FString(TEXT("空"));
+		if (P->EquipSlots[S].IsSet()) { Row.Remove = Checked(TEXT("脱"), SlotCommand(ECommandVerb::Unequip, S)); }
+		Row.bCanChoose = true;
+	}
+	for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
+	{
+		FXWPanelSlotRow& Row = Out.SkillRows.AddDefaulted_GetRef();
+		Row.Slot = FString::Printf(TEXT("槽 %d"), S + 1);
+		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(P->SkillSlots[S]);
+		Row.Content = Def ? FString::Printf(TEXT("%s（%s）"), *Def->Name, GetSkillGradeName(Def->Grade)) : (P->SkillSlots[S].IsNone() ? FString(TEXT("空")) : P->SkillSlots[S].ToString());
+		const ESkillSlotResult Open = XWSkillSlots::CanEquip(World, Handle, S, NAME_None);   // 槽开没开、是不是神赐术式，在查术式之前就判定
+		if (Open == ESkillSlotResult::SlotClosed) { Row.Note = TEXT("还没开放"); continue; }
+		if (Open == ESkillSlotResult::NotMortal) { Row.Note = TEXT("神赐术式，不能换"); continue; }
+		Row.bCanChoose = true;
+		if (!P->SkillSlots[S].IsNone()) { Row.Remove = Checked(TEXT("卸"), SlotCommand(ECommandVerb::UnslotSkill, S)); }
+	}
+	Out.ChooserKind = ChooserKind;
+	Out.ChooserSlot = ChooserSlot;
+	if (ChooserKind == 1 && Out.GearRows.IsValidIndex(ChooserSlot))   // 换装备：首都库里这个槽能用的，同种同品级合成一行
+	{
+		Out.ChooserTitle = FString::Printf(TEXT("换%s：首都库里的装备"), *Out.GearRows[ChooserSlot].Slot);
+		TArray<FItemHandle> Stored;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stored);
+		TMap<FString, int32> Seen;
+		TArray<int32> Counts;
+		for (FItemHandle Item : Stored)
+		{
+			const FItemInstance* It = World.Items.Find(Item);
+			const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
+			if (!Def || (int32)Def->Slot != ChooserSlot) { continue; }
+			const FString Key = FString::Printf(TEXT("%s|%d"), *It->DefId.ToString(), It->Tier);
+			if (const int32* Row = Seen.Find(Key)) { ++Counts[*Row]; continue; }
+			Seen.Add(Key, Out.ChooserOptions.Num());
+			Counts.Add(1);
+			Out.ChooserOptions.Add(Checked(XWItems::Describe(World, Item), SlotCommand(ECommandVerb::Equip, ChooserSlot, NAME_None, Item)));
+		}
+		for (int32 I = 0; I < Out.ChooserOptions.Num(); ++I)
+		{
+			if (Counts[I] > 1) { Out.ChooserOptions[I].Label += FString::Printf(TEXT(" ×%d"), Counts[I]); }
+		}
+		if (Out.ChooserOptions.Num() == 0) { Out.ChooserTitle += TEXT("（没有这个槽能用的）"); }
+	}
+	else if (ChooserKind == 2 && Out.SkillRows.IsValidIndex(ChooserSlot) && Out.SkillRows[ChooserSlot].bCanChoose)   // 换术式：本国解开过的
+	{
+		Out.ChooserTitle = FString::Printf(TEXT("装进%s：本国解开过的术式"), *Out.SkillRows[ChooserSlot].Slot);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
+		for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
+		{
+			if (!Civ || !Def.IsConverted() || !XWSkillResearch::Knows(*Civ, Def.Id) || P->SkillSlots[ChooserSlot] == Def.Id) { continue; }
+			Out.ChooserOptions.Add(Checked(FString::Printf(TEXT("%s（%s）"), *Def.Name, GetSkillGradeName(Def.Grade)), SlotCommand(ECommandVerb::SlotSkill, ChooserSlot, Def.Id)));
+		}
+		Out.ChooserOptions.StableSort([](const FXWPanelAction& A, const FXWPanelAction& B) { return A.bEnabled && !B.bEnabled; });   // 能装的在前
+		if (Out.ChooserOptions.Num() == 0) { Out.ChooserTitle += TEXT("（还没有别的能装）"); }
+	}
+	else { Out.ChooserKind = 0; Out.ChooserSlot = INDEX_NONE; }
+
 	// --- 动作 ---
 	auto AddCheck = [&World, &Out](const FString& Label, FXWCommand Command)
 	{
@@ -162,6 +286,14 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		C.Id = Id;
 		return C;
 	};
+	if (Out.bInCity)   // 城里的人（E-6a）：地图上的按钮不出，只给「出城」（照城市面板的出城走，选格）
+	{
+		FXWPanelAction Leave = AddCheckResult(World, TEXT("出城"), MakeCommand(ECommandVerb::LeaveCity));
+		Leave.bHasCommand = false;
+		Leave.bLeaveCity = true;
+		Out.Actions.Add(MoveTemp(Leave));
+		return;
+	}
 	{
 		FXWPanelAction& Move = Out.Actions.AddDefaulted_GetRef();
 		Move.Label = TEXT("移动");
@@ -209,6 +341,26 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 	FString S = FString::Printf(TEXT("%s%s｜%s%s｜%s\n  神性 %.0f 伤兵 %.0f｜移动力 %.1f / %.1f｜攻击 %d 次｜射程 %d\n  %s\n  %s\n  %s"),
 		*D.Name, D.bProtagonist ? TEXT("（门之钥）") : D.bAdamChild ? TEXT("（亚当之子）") : TEXT(""), *D.Rank, D.bElite ? TEXT("｜精英（自己行动）") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
 		D.Health, D.Wounded, D.MoveLeft, D.MoveMax, D.AttacksLeft, D.Range, *D.Attributes, *D.Gear, *D.Skills);
+	auto Rows = [&S](const TArray<FXWPanelSlotRow>& List)   // 装备、术式槽（E-6a）
+	{
+		for (const FXWPanelSlotRow& R : List)
+		{
+			S += FString::Printf(TEXT("\n  · %s：%s%s%s%s"), *R.Slot, *R.Content, R.Note.IsEmpty() ? TEXT("") : *(TEXT("（") + R.Note + TEXT("）")),
+				R.Remove.bHasCommand ? *FString::Printf(TEXT(" [%s %s]"), *R.Remove.Label, R.Remove.bEnabled ? TEXT("亮") : *(TEXT("灰：") + R.Remove.Reason)) : TEXT(""),
+				R.bCanChoose ? TEXT(" [换…]") : TEXT(""));
+		}
+	};
+	Rows(D.GearRows);
+	Rows(D.SkillRows);
+	if (D.ChooserKind != 0)
+	{
+		S += TEXT("\n  ") + D.ChooserTitle;
+		for (int32 I = 0; I < D.ChooserOptions.Num(); ++I)
+		{
+			const FXWPanelAction& A = D.ChooserOptions[I];
+			S += FString::Printf(TEXT("\n    (%d) %s%s"), I, *A.Label, A.bEnabled ? TEXT(" ｜能选") : *(TEXT(" ｜灰：") + A.Reason));
+		}
+	}
 	for (const FXWPanelAction& A : D.Actions)
 	{
 		S += FString::Printf(TEXT("\n  [%s] %s%s"), A.bEnabled ? TEXT("亮") : TEXT("灰"), *A.Label, A.bEnabled ? TEXT("") : *(TEXT("：") + A.Reason));
@@ -261,6 +413,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 {
 	DataGetter = InArgs._DataGetter;
 	OnAction = InArgs._OnAction;
+	OnSlot = InArgs._OnSlot;
 	TFunction<const FXWPersonPanelData*()> Get = DataGetter;
 	auto Field = [Get](TFunction<FString(const FXWPersonPanelData&)> F) { return [Get, F]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bValid ? F(*D) : FString(); }; };
 
@@ -323,18 +476,14 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 				[
 					PersonPanelBar([Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->MoveMax > 0.0f ? D->MoveLeft / D->MoveMax : 0.0f; }, XWColors::Gold)
 				]
-				// 属性、装备、术式
+				// 属性；装备三槽、术式四槽（各带脱 / 卸、换…，E-6a）
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Attributes; }), EXWFontSize::Caption, XWColors::Paper)
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 				[
-					PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Gear; }), EXWFontSize::Caption, XWColors::PaperDim)
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
-				[
-					PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Skills; }), EXWFontSize::Caption, XWColors::PaperDim)
+					SAssignNew(SlotBox, SVerticalBox)
 				]
 				// 能力（主角 · 门之钥，C-1a）
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
@@ -360,6 +509,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 		]
 	];
 	RebuildActions();
+	RebuildSlots();
 }
 
 void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
@@ -368,6 +518,61 @@ void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	const FXWPersonPanelData* D = DataGetter ? DataGetter() : nullptr;
 	const FString Signature = D && D->bValid ? D->ActionSignature() : FString();
 	if (Signature != BuiltSignature) { RebuildActions(); }
+	if ((D && D->bValid ? D->SlotSignature() : FString()) != BuiltSlotSignature) { RebuildSlots(); }
+}
+
+void SXWPersonPanel::RebuildSlots()
+{
+	if (!SlotBox.IsValid()) { return; }
+	SlotBox->ClearChildren();
+	const FXWPersonPanelData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltSlotSignature = D && D->bValid ? D->SlotSignature() : FString();
+	if (!D || !D->bValid) { return; }
+	auto Small = [this](const FText& Label, bool bEnabled, const FString& Why, bool bSelected, int32 Code, int32 Index) -> TSharedRef<SWidget>
+	{
+		return SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(Label).IsEnabled(bEnabled).DisabledReason(FText::FromString(Why)).bSelected(bSelected)
+			.OnClicked_Lambda([this, Code, Index]() { OnSlot.ExecuteIfBound(Code, Index); });
+	};
+	auto Rows = [&](const TArray<FXWPanelSlotRow>& List, int32 RemoveCode, int32 ChooseCode, int32 Kind)
+	{
+		for (int32 I = 0; I < List.Num(); ++I)
+		{
+			const FXWPanelSlotRow& R = List[I];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				[
+					SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("%s：%s%s"), *R.Slot, *R.Content, R.Note.IsEmpty() ? TEXT("") : *(TEXT("（") + R.Note + TEXT("）")))))
+					.Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(R.Note.IsEmpty() ? XWColors::Paper : XWColors::PaperDim).AutoWrapText(true)
+				];
+			if (R.Remove.bHasCommand) { Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f, 0.0f, 0.0f) [ Small(FText::FromString(R.Remove.Label), R.Remove.bEnabled, R.Remove.Reason, false, RemoveCode, I) ]; }
+			if (R.bCanChoose) { Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f, 0.0f, 0.0f) [ Small(LOCTEXT("Choose", "换…"), true, FString(), D->ChooserKind == Kind && D->ChooserSlot == I, ChooseCode, I) ]; }
+			SlotBox->AddSlot().AutoHeight().Padding(0.0f, 1.0f) [ Row ];
+		}
+	};
+	Rows(D->GearRows, 0, 1, 1);
+	Rows(D->SkillRows, 2, 3, 2);
+	if (D->ChooserKind == 0) { return; }
+	TSharedRef<SVerticalBox> List = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(STextBlock).Text(FText::FromString(D->ChooserTitle)).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold).AutoWrapText(true)
+		];
+	for (int32 I = 0; I < D->ChooserOptions.Num(); ++I)
+	{
+		const FXWPanelAction& A = D->ChooserOptions[I];
+		List->AddSlot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f).HAlign(HAlign_Left) [ Small(FText::FromString(A.Label), A.bEnabled, A.Reason, false, 4, I) ];
+		if (!A.bEnabled && !A.Reason.IsEmpty())
+		{
+			List->AddSlot().AutoHeight().Padding(10.0f, 0.0f, 0.0f, 0.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(A.Reason)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true)
+			];
+		}
+	}
+	SlotBox->AddSlot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
+	[
+		SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).Padding(FMargin(8.0f, 6.0f)) [ List ]
+	];
 }
 
 void SXWPersonPanel::RebuildActions()
