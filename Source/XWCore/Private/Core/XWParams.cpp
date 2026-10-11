@@ -438,6 +438,24 @@ namespace
 		V.Field(TEXT("OpinionBrokeDeal"), P.OpinionBrokeDeal);
 		V.Field(TEXT("OpinionDemanded"), P.OpinionDemanded);
 		V.Field(TEXT("OpinionDemandRejected"), P.OpinionDemandRejected);
+		V.Field(TEXT("DealPerTurnDiscount"), P.DealPerTurnDiscount);   // 交易估价（玩家介入 E-4a）
+		V.Field(TEXT("DealLuxuryNewValue"), P.DealLuxuryNewValue);
+		V.Field(TEXT("DealLuxuryOwnedValue"), P.DealLuxuryOwnedValue);
+		V.Field(TEXT("DealStrategicValue"), P.DealStrategicValue);
+		V.Field(TEXT("DealItemBaseValue"), P.DealItemBaseValue);
+		V.Field(TEXT("DealItemReasonValue"), P.DealItemReasonValue);
+		V.Field(TEXT("DealBlueprintValues"), P.DealBlueprintValues);
+		V.Field(TEXT("DealCityBase"), P.DealCityBase);
+		V.Field(TEXT("DealCityPerPop"), P.DealCityPerPop);
+		V.Field(TEXT("DealOpenBordersGain"), P.DealOpenBordersGain);
+		V.Field(TEXT("DealOpenBordersCost"), P.DealOpenBordersCost);
+		V.Field(TEXT("DealNoPreachGain"), P.DealNoPreachGain);
+		V.Field(TEXT("DealNoPreachCost"), P.DealNoPreachCost);
+		V.Field(TEXT("DealNoPreachCostPreaching"), P.DealNoPreachCostPreaching);
+		V.Field(TEXT("DealMarginNeutralPercent"), P.DealMarginNeutralPercent);
+		V.Field(TEXT("DealMarginNeutralFlat"), P.DealMarginNeutralFlat);
+		V.Field(TEXT("DealMarginHostilePercent"), P.DealMarginHostilePercent);
+		V.Field(TEXT("DealMarginHostileFlat"), P.DealMarginHostileFlat);
 	}
 
 	void Visit(FAppearanceParams& P, FXWParamVisitor& V)

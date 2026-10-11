@@ -11,6 +11,7 @@
 class FXWWorld;
 struct FCivObservation;
 struct FCityObservation;
+struct FDealValuation;
 
 /**
  * 规则兜底（AI 第 c 步起，计划 `docs/基地/3-计划/AI.md`，规格 `14-AI与指令`「规则兜底」）。
@@ -202,6 +203,13 @@ namespace XWRules
 {
 	/** 这个人现在出手会打谁（只读预测，和规则兜底出手时挑目标同一套：够得着的、神性最低的、再比远近；不带战术意图）。打不着返回空（时·时隙低语·未来之影，C-1f） */
 	XWCORE_API FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker);
+
+	/**
+	 * 玩家提的交易当场由对方的王按估价答（玩家介入 E-4a，规则兜底；开着大模型时由 E-4b 接管）：
+	 * 找 Proposer 挂给 Answerer 的那份，`XWDiplomacy::EvaluateDeal` 够门槛就下「同意」（同意过不了检查就改下「拒绝」），否则「拒绝」。
+	 * OutValuation = 估价明细；没有这份提议返回 NoOffer
+	 */
+	XWCORE_API FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCivilizationHandle Proposer, FDealValuation& OutValuation);
 
 	/** 决策点答案的键：树种类 + 身份（王 = 文明、城主 = 城、人 = 人）+ 决策点名，例如「王#2.1/研究」 */
 	template <typename THandle>

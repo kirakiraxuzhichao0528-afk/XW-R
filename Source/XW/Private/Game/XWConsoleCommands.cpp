@@ -28,6 +28,8 @@
 #include "World/ResourceTypes.h"
 #include "Progress/PolicyContent.h"
 #include "World/Governor.h"
+#include "World/Diplomacy.h"
+#include "World/Rules.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
@@ -149,6 +151,8 @@ TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
 	TEXT(">= 0：XW.Sim.Run 跑完以后，给这个序号的文明组请求、真问一次大模型、打印答案（不下令）；-1 = 不问"));
 TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
 	TEXT("XW.Sim.AskCiv 问的时候带几个城主"));
+TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
+	TEXT("1 = XW.Sim.Run 跑完以后挑第一对有商路的文明，打出几份交易的估价、当场答复和「让这一交易更公平」的还价（[XW.Deal]，玩家介入 E-4a 诊断用）"));
 
 void RunSimulation(const TArray<FString>& Args)
 {
@@ -623,6 +627,71 @@ void RunSimulation(const TArray<FString>& Args)
 		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
 		{
 			XWLLMAsk::Run(World, AskCiv, CVarSimAskGovernors.GetValueOnGameThread(), /*bBlocking*/ true, [&World]() -> const FXWWorld* { return &World; });
+		}
+
+		// 交易估价诊断（玩家介入 E-4a）：挑第一对有商路的文明，打出几份交易的估价、当场答复、还价；用 [XW.Deal]，不进长跑读数
+		if (CVarSimDealProbe.GetValueOnGameThread() > 0)
+		{
+			TArray<FCivilizationHandle> DealCivs;
+			World.GetEntities().GetAllCivilizations(DealCivs);
+			FCivilizationHandle A, B;
+			bool bFoundLux = false;
+			for (int32 I = 0; I < DealCivs.Num() && !bFoundLux; ++I)
+			{
+				for (int32 J = 0; J < DealCivs.Num(); ++J)
+				{
+					if (I == J || !XWDiplomacy::HasTradeRouteBetween(World, DealCivs[I], DealCivs[J])) { continue; }
+					const FCivilization* Owner = World.GetEntities().FindCivilization(DealCivs[J]);   // 挑对方手里有奇珍的一对
+					bool bLux = false;
+					for (const TPair<FName, float>& S : Owner->ResourceStockpile) { const FResourceDefinition* R = XWResources::Find(S.Key); bLux |= R && R->Class == EResourceClass::Luxury && S.Value >= 1.0f; }
+					if (bLux || !A.IsSet()) { A = DealCivs[I]; B = DealCivs[J]; }
+					if (bLux) { bFoundLux = true; break; }
+				}
+			}
+			const FCivilization* CA = World.GetEntities().FindCivilization(A);
+			const FCivilization* CB = World.GetEntities().FindCivilization(B);
+			if (!CA || !CB) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 没有有商路的两个文明")); }
+			else
+			{
+				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 「%s」提给「%s」；对方对它的关系值 %.0f；「%s」金币 %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, CA->Treasury.Get(EYieldType::Gold));
+				FName Lux;
+				TArray<FName> Keys;
+				CB->ResourceStockpile.GetKeys(Keys);
+				Keys.Sort([](const FName& X, const FName& Y) { return X.LexicalLess(Y); });
+				for (const FName& K : Keys) { const FResourceDefinition* R = XWResources::Find(K); if (R && R->Class == EResourceClass::Luxury && CB->ResourceStockpile.FindRef(K) >= 1.0f) { Lux = K; break; } }
+				auto Gold = [](float N) { FDealItem D; D.Kind = (uint8)EDealItemKind::Gold; D.Amount = N; return D; };
+				auto Res = [](FName Id) { FDealItem D; D.Kind = (uint8)EDealItemKind::Resource; D.Id = Id; D.Amount = 1.0f; return D; };
+				auto Show = [&World, A, B](const TCHAR* Title, const TArray<FDealItem>& G, const TArray<FDealItem>& W, bool bDemand)
+				{
+					const FDealValuation V = XWDiplomacy::EvaluateDeal(World, B, A, G, W, bDemand);
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s：%s｜%s"), Title, V.bAccept ? TEXT("接受") : TEXT("不接受"), *V.Why);
+					for (const FString& L : V.Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal]     %s"), *L); }
+					TArray<FDealItem> G2, W2;
+					FString Why;
+					const bool bOk = XWDiplomacy::MakeFairer(World, B, A, G, W, bDemand, G2, W2, Why);
+					TArray<FString> GN, WN;
+					for (const FDealItem& D : G2) { GN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+					for (const FDealItem& D : W2) { WN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal]   更公平：%s｜%s｜给 %s｜要 %s"), bOk ? TEXT("有还价") : TEXT("凑不出"), *Why, *FString::Join(GN, TEXT("、")), *FString::Join(WN, TEXT("、")));
+				};
+				TArray<FDealItem> None;
+				if (!Lux.IsNone())
+				{
+					Show(TEXT("① 给 30 金币、要 1 份奇珍"), { Gold(30.0f) }, { Res(Lux) }, false);
+					Show(TEXT("② 给 5 金币、要 1 份奇珍"), { Gold(5.0f) }, { Res(Lux) }, false);
+					Show(TEXT("③ 索要 1 份奇珍"), None, { Res(Lux) }, true);
+				}
+				const float Half = FMath::FloorToFloat(CB->Treasury.Get(EYieldType::Gold) * 0.5f);
+				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("④ 给 1 金币、要 %.0f 金币（对方国库的一半）"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
+				Show(TEXT("⑤ 白送 20 金币"), { Gold(20.0f) }, None, false);
+				// 当场答复走一遍（提议 → 规则按估价答）
+				if (!Lux.IsNone() && XWDiplomacy::ProposeDeal(World, A, B, { Gold(30.0f) }, { Res(Lux) }, false) == EDealResult::Ok)
+				{
+					FDealValuation V;
+					const FCommandResult R = XWRules::AnswerDealNow(World, B, A, V);
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 提 ① 后当场答：%s（%s）"), *R.Text, *V.Why);
+				}
+			}
 		}
 	}
 }

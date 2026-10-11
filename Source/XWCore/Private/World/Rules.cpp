@@ -310,9 +310,9 @@ namespace
 	/**
 	 * 外交第一版（用户 2026-10-04 定）：不宣战、不戒备；交战中厌战过线就提议和；
 	 * 对方提议和：不是自己宣的仗就同意，自己宣的厌战过线才同意，否则拒绝；
-	 * 能派代表团就派（派完国库留够钱）；交易不主动提，别人提的一律拒绝。
+	 * 能派代表团就派（派完国库留够钱）；交易不主动提，别人提的按估价答（玩家介入 E-4a：收到 − 给出够门槛就同意，索要一律拒绝）。
 	 */
-	void DecideDiplomacy(const FCivObservation& Obs, const FCivilization& Civ, float DelegationGold, TArray<FXWCommand>& Out)
+	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, float DelegationGold, TArray<FXWCommand>& Out)
 	{
 		const float Line = XWAIRules::GetThreshold(TEXT("议和厌战线"));
 		const bool bWeary = Civ.WarWeariness >= Line;
@@ -348,10 +348,13 @@ namespace
 			Order(Out, C, FString::Printf(TEXT("和平、认识，派完还剩 %.0f 金币"), Gold));
 		}
 
-		// 交易：别人提的一律拒绝（第一版不做估值）
-		for (const FXWCommand& C : Obs.Actions)
+		// 交易：别人提的按估价答（E-4a）
+		for (const TPair<FCivilizationHandle, FDealOffer>& Offer : Obs.OffersToMe)
 		{
-			if (C.Verb == ECommandVerb::AnswerDeal && !C.bFlag) { Order(Out, C, TEXT("第一版不做交易估值，一律拒绝")); }
+			const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Obs.Civ, Offer.Key, Offer.Value.Gives, Offer.Value.Wants, Offer.Value.bDemand);
+			const FXWCommand* C = Obs.Actions.FindByPredicate([&](const FXWCommand& X) { return X.Verb == ECommandVerb::AnswerDeal && X.TargetCiv == Offer.Key && X.bFlag == V.bAccept; });
+			if (!C && V.bAccept) { C = Obs.Actions.FindByPredicate([&](const FXWCommand& X) { return X.Verb == ECommandVerb::AnswerDeal && X.TargetCiv == Offer.Key && !X.bFlag; }); }   // 同意过不了检查就拒绝
+			if (C) { Order(Out, *C, V.Why); }
 		}
 	}
 
@@ -655,7 +658,7 @@ namespace
 				}, Note);
 			};
 			Add(TEXT("研究"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("选研究：解锁 ÷ 花费（c2）"));
-			Add(TEXT("外交"), [](FKingTreeContext& X) { DecideDiplomacy(X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
+			Add(TEXT("外交"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
 			Add(TEXT("信条"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
 			Add(TEXT("保持方针"), [](FKingTreeContext&) {}, TEXT("规则兜底不定方针，什么都不做（g5d：方针只由大模型定）"));
 			Add(TEXT("保持政令"), [](FKingTreeContext&) {}, TEXT("规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）"));
@@ -4137,6 +4140,29 @@ void ListEliteOptions(const FXWWorld& World, FPersonHandle Elite, TArray<FEliteO
 {
 	Out.Reset();
 	ListEliteOptionsImpl(World, Elite, Out);
+}
+
+FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCivilizationHandle Proposer, FDealValuation& OutValuation)
+{
+	OutValuation = FDealValuation();
+	const FCivilization* Prop = World.GetEntities().FindCivilization(Proposer);
+	const FDealOffer* Offer = Prop ? Prop->DealOffers.Find(Answerer) : nullptr;
+	if (!Offer)
+	{
+		FCommandResult R;
+		R.Code = TEXT("NoOffer");
+		R.Text = GetDealResultName(EDealResult::NoOffer);
+		return R;
+	}
+	OutValuation = XWDiplomacy::EvaluateDeal(World, Answerer, Proposer, Offer->Gives, Offer->Wants, Offer->bDemand);
+	FXWCommand C;
+	C.Verb = ECommandVerb::AnswerDeal;
+	C.Issuer = XWDiplomacy::GetKing(World, Answerer);
+	C.Source = ECommandSource::Rule;
+	C.TargetCiv = Proposer;
+	C.bFlag = OutValuation.bAccept;
+	if (C.bFlag && !XWCommand::Check(World, C).bOk) { C.bFlag = false; }   // 同意过不了检查（东西不在了等）就拒绝
+	return XWCommand::Issue(World, C);
 }
 
 FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker)

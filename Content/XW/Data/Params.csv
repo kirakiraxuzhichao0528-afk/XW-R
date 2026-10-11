@@ -253,6 +253,24 @@ Diplomacy,OpinionTraded,5,关系值记账：做成一份交易，双方各记多
 Diplomacy,OpinionBrokeDeal,-30,关系值记账：对我违约（每回合金币付不起、承诺期间对我传教）
 Diplomacy,OpinionDemanded,-10,关系值记账：向我索要（被索要方记，不管答没答应）
 Diplomacy,OpinionDemandRejected,-10,关系值记账：拒绝我的索要（索要方记）
+Diplomacy,DealPerTurnDiscount,0.7,交易估价（玩家介入 E-4a，全是占位）：每回合金币按 每回合数 × 协议回合 × 这个折扣 算（怕违约）
+Diplomacy,DealLuxuryNewValue,20,交易估价：奇珍每份，答复方一份都没有时值多少（给出去时给到一份不剩的那一份也按这个）
+Diplomacy,DealLuxuryOwnedValue,8,交易估价：奇珍每份，答复方已经有了时值多少
+Diplomacy,DealStrategicValue,10,交易估价：战略资源每份
+Diplomacy,DealItemBaseValue,10,交易估价：物品（安抚物、装备、宝图、特质）每件底价
+Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）
+Diplomacy,DealBlueprintValues,20 | 30 | 45 | 68 | 100,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0
+Diplomacy,DealCityBase,300,交易估价：城的底价
+Diplomacy,DealCityPerPop,50,交易估价：城每个人口再值多少
+Diplomacy,DealOpenBordersGain,10,交易估价：别人对我开放边界值多少
+Diplomacy,DealOpenBordersCost,15,交易估价：我对别人开放边界的成本（对方的人正在我的城传教时翻倍）
+Diplomacy,DealNoPreachGain,10,交易估价：对方承诺不对我传教值多少（再加我对它的信仰摩擦）
+Diplomacy,DealNoPreachCost,10,交易估价：我承诺不对对方传教的成本
+Diplomacy,DealNoPreachCostPreaching,40,交易估价：我承诺不对对方传教、而我的人正在对它的城传教时的成本
+Diplomacy,DealMarginNeutralPercent,10,交易接受门槛：关系中立时，收到 − 给出要 ≥ 给出 × 这个百分比 + 定额（友好时门槛 0）
+Diplomacy,DealMarginNeutralFlat,5,交易接受门槛：关系中立时的定额
+Diplomacy,DealMarginHostilePercent,50,交易接受门槛：关系敌视时的百分比
+Diplomacy,DealMarginHostileFlat,20,交易接受门槛：关系敌视时的定额
 PersonMovement,AgilityThresholds,8 | 30 | 55 | 85,人的地图移动力：有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5（再夹进序列范围；2026-10-03 用户定）
 PersonMovement,RankMin,1 | 2 | 2 | 3 | 4 | 5,各序列移动力下限：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使（准神、神照天使）
 PersonMovement,RankMax,2 | 3 | 4 | 4 | 5 | 5,各序列移动力上限（凡人只有 1~2，圣徒才能到 5，往上封顶 5）

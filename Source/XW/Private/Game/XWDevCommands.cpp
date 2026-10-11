@@ -62,6 +62,7 @@
 #include "World/Wonders.h"
 #include "World/Decrees.h"
 #include "World/Diplomacy.h"
+#include "World/Rules.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
@@ -1248,7 +1249,12 @@ namespace
 		return false;
 	}
 
-	void DealCmd(const TArray<FString>& Args)
+	void DealCmdImpl(const TArray<FString>& Args, bool bFairerOnly);
+	void DealCmd(const TArray<FString>& Args) { DealCmdImpl(Args, false); }
+	void FairerCmd(const TArray<FString>& Args) { DealCmdImpl(Args, true); }
+
+	/** 提交易（玩家的犹格文明提给 AI 时当场按估价答，E-4a）；bFairerOnly = 不提，只看估价和「让这一交易更公平」的还价 */
+	void DealCmdImpl(const TArray<FString>& Args, bool bFairerOnly)
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
@@ -1274,7 +1280,27 @@ namespace
 			if (!ParseDealItem(World, Side == &Gives ? By : Target, Args[I], Item)) { XW_DEV_LOG(TEXT("⚠️ 看不懂「%s」"), *Args[I]); return; }
 			Side->Add(MoveTemp(Item));
 		}
-		XW_DEV_LOG(TEXT("%s：%s"), bDemand ? TEXT("索要") : TEXT("提交易"), GetDealResultName(XWDiplomacy::ProposeDeal(World, By, Target, Gives, Wants, bDemand)));
+		if (bFairerOnly)
+		{
+			const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Target, By, Gives, Wants, bDemand);
+			XW_DEV_LOG(TEXT("对方估价：%s\n  %s"), *V.Why, *FString::Join(V.Lines, TEXT("\n  ")));
+			TArray<FDealItem> G2, W2;
+			FString Why;
+			const bool bOk = XWDiplomacy::MakeFairer(World, Target, By, Gives, Wants, bDemand, G2, W2, Why);
+			TArray<FString> GN, WN;
+			for (const FDealItem& D : G2) { GN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+			for (const FDealItem& D : W2) { WN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+			XW_DEV_LOG(TEXT("让这一交易更公平：%s｜%s\n  给：%s\n  要：%s"), bOk ? TEXT("有还价") : TEXT("凑不出"), *Why, *FString::Join(GN, TEXT("、")), *FString::Join(WN, TEXT("、")));
+			return;
+		}
+		const EDealResult Proposed = XWDiplomacy::ProposeDeal(World, By, Target, Gives, Wants, bDemand);
+		XW_DEV_LOG(TEXT("%s：%s"), bDemand ? TEXT("索要") : TEXT("提交易"), GetDealResultName(Proposed));
+		if (Proposed == EDealResult::Ok && World.IsPlayerControlled(By) && !World.IsPlayerControlled(Target))   // 玩家提的当场答（E-4a）
+		{
+			FDealValuation V;
+			const FCommandResult R = XWRules::AnswerDealNow(World, Target, By, V);
+			XW_DEV_LOG(TEXT("对方当场答：%s（%s）\n  %s"), *R.Text, *V.Why, *FString::Join(V.Lines, TEXT("\n  ")));
+		}
 	}
 
 	void DealAnswerCmd(const TArray<FString>& Args)
@@ -2696,6 +2722,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevRulesStats, "XW.Rules.Stats", "打印规则兜底的统计（每个文明下了几条令、观察层耗时）", RulesStatsCmd)
 	XW_DEV_COMMAND(GXWDevCmdLog, "XW.Cmd.Log", "看最近的指令日志。用法：XW.Cmd.Log [条数，默认 10]", CmdLogCmd)
 	XW_DEV_COMMAND(GXWDevDiploDeal, "XW.Diplo.Deal", "提交易 / 索要。用法：XW.Diplo.Deal <文明> <对方文明> [索要] 给 <项…> 要 <项…>（不带参数看项的写法）", DealCmd)
+	XW_DEV_COMMAND(GXWDevDiploFairer, "XW.Diplo.Fairer", "交易估价与还价（玩家介入 E-4a）：不提交易，只看对方怎么估、「让这一交易更公平」会怎么还价。用法同 XW.Diplo.Deal", FairerCmd)
 	XW_DEV_COMMAND(GXWDevDiploDealAnswer, "XW.Diplo.DealAnswer", "答复交易。用法：XW.Diplo.DealAnswer <文明> <提议方文明> <同意 | 拒绝>", DealAnswerCmd)
 	XW_DEV_COMMAND(GXWDevDiploOrder, "XW.Diplo.Order", "王下外交指令。用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>", DiploOrderCmd)
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "列出某人途径的神赐术式。用法：XW.GodSkills <人>", GodSkillsCmd)

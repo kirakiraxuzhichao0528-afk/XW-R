@@ -131,6 +131,25 @@ enum class EDealResult : uint8
 
 XWCORE_API const TCHAR* GetDealResultName(EDealResult Result);
 
+/**
+ * 一份交易在答复方（AI 的王）眼里值多少（玩家介入 E-4a，`XWDiplomacy::EvaluateDeal`）。
+ * 收到 − 给出 ≥ 要求就接受；要求按答复方对提议方的关系值：友好 0，中立 / 敌视按给出的百分比加定额。索要一律不接受。
+ */
+struct FDealValuation
+{
+	/** 答复方收到的总值 / 给出的总值 / 收到 − 给出至少要到多少 */
+	float Received = 0.0f;
+	float Given = 0.0f;
+	float Required = 0.0f;
+	bool bAccept = false;
+	/** 每一项一行：「收到 金币 50：值 50」 */
+	TArray<FString> Lines;
+	/** 一句话的理由 */
+	FString Why;
+
+	float Shortfall() const { return FMath::Max(0.0f, Required - (Received - Given)); }
+};
+
 /** 关系值的来源（w3 / w4）。前 8 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
 enum class EOpinionSource : uint8
 {
@@ -230,6 +249,30 @@ struct FDiplomacyParams
 	float OpinionBrokeDeal = -30.0f;
 	float OpinionDemanded = -10.0f;
 	float OpinionDemandRejected = -10.0f;
+
+	/** 交易估价（玩家介入 E-4a，全是占位）：每回合金币打几折、奇珍（自己没有 / 已有）每份、战略资源每份、物品底价与每点凝固理性、图纸按品级 D~S */
+	float DealPerTurnDiscount = 0.7f;
+	float DealLuxuryNewValue = 20.0f;
+	float DealLuxuryOwnedValue = 8.0f;
+	float DealStrategicValue = 10.0f;
+	float DealItemBaseValue = 10.0f;
+	float DealItemReasonValue = 0.1f;
+	float DealBlueprintValues[5] = { 20.0f, 30.0f, 45.0f, 68.0f, 100.0f };
+	/** 城：底价 + 每人口 */
+	float DealCityBase = 300.0f;
+	float DealCityPerPop = 50.0f;
+	/** 开放边界：别人对我开放值多少 / 我对别人开放的成本（对方的人正在我这里传教时翻倍） */
+	float DealOpenBordersGain = 10.0f;
+	float DealOpenBordersCost = 15.0f;
+	/** 不传教承诺：对方承诺值多少（再加我对它的信仰摩擦） / 我承诺的成本 / 我正在对它传教时的成本 */
+	float DealNoPreachGain = 10.0f;
+	float DealNoPreachCost = 10.0f;
+	float DealNoPreachCostPreaching = 40.0f;
+	/** 接受门槛：收到 − 给出 ≥ 给出 × 百分比 + 定额；友好 0，中立、敌视各一档 */
+	float DealMarginNeutralPercent = 10.0f;
+	float DealMarginNeutralFlat = 5.0f;
+	float DealMarginHostilePercent = 50.0f;
+	float DealMarginHostileFlat = 20.0f;
 };
 
 namespace XWDiplomacy
@@ -304,6 +347,21 @@ namespace XWDiplomacy
 
 	/** 这件东西能不能拿来交易：在给出方某座城的库里，种类是安抚物 / 装备 / 宝图 / 特质 */
 	XWCORE_API bool CanTradeItem(const FXWWorld& World, FItemHandle Item, FCivilizationHandle Giver);
+
+	/** 交易里一项在 Evaluator 眼里值多少（E-4a）：bReceives = Evaluator 收到这一项（否则是它给出去） */
+	XWCORE_API float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Other, const FDealItem& Item, bool bReceives);
+	/** Proposer 提给 Evaluator 的一份交易（`Gives` = Proposer 给、`Wants` = Proposer 要），Evaluator 怎么看（E-4a） */
+	XWCORE_API FDealValuation EvaluateDeal(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Proposer,
+		const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand);
+	/**
+	 * 「让这一交易更公平」（E-4a）：Evaluator 不接受时依次试 ① 向 Proposer 多要金币 ② 从 Proposer 能交的东西里按估价从小到大加
+	 * ③ 从 Evaluator 给的那边按估价从大到小拿掉（至少留一项）。凑得出返回 true 并给还价清单（每一步都过 `CanProposeDeal`），凑不出 false、OutWhy 写原因
+	 */
+	XWCORE_API bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Proposer,
+		const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand,
+		TArray<FDealItem>& OutGives, TArray<FDealItem>& OutWants, FString& OutWhy);
+	/** 一项写成中文（「金币 50」「奇珍 柑橘 ×2」「图纸 某术式」…） */
+	XWCORE_API FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item);
 
 	/** 某人开始对某城传教（w4）：查「承诺不对我传教」，违约就记账、作废承诺。传教那边开始成功后调 */
 	XWCORE_API void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner);

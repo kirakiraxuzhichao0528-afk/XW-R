@@ -11,6 +11,8 @@
 #include "World/Chronicle.h"
 #include "World/CityDefense.h"
 #include "World/Items.h"
+#include "World/ItemTypes.h"
+#include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "Movement/MovementRules.h"
 #include "Entity/DistrictRegistry.h"
@@ -1099,6 +1101,285 @@ void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizatio
 	AddMemory(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
 	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
 	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」违约：承诺期间对对方的城传教"), *World.GetEntities().FindCivilization(Preacher)->Name);
+}
+
+
+// ---------------------------------------------------------------------------
+// 交易估价与还价（玩家介入 E-4a）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** Civ 的人正在对 Target 的城传教（没暂停）几个 */
+	int32 CountPreachersInto(const FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Target)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return 0; }
+		int32 Count = 0;
+		for (FPersonHandle H : C->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FCity* City = P && P->PreachCity.IsSet() && !P->bPreachPaused ? World.GetCities().Find(P->PreachCity) : nullptr;
+			if (City && City->Civilization == Target) { ++Count; }
+		}
+		return Count;
+	}
+
+	float SumSide(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Other, const TArray<FDealItem>& Items, bool bReceives)
+	{
+		float Sum = 0.0f;
+		for (const FDealItem& D : Items) { Sum += ValueDealItem(World, Evaluator, Other, D, bReceives); }
+		return Sum;
+	}
+
+	/** Giver 能拿出来、Receiver 还没有的单件东西（还价时一件一件往上加）：奇珍 / 战略资源每份、城库里能交的物品、对方没有的图纸 */
+	void ListAddable(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, TArray<FDealItem>& Out)
+	{
+		const FCivilization* G = World.GetEntities().FindCivilization(Giver);
+		const FCivilization* R = World.GetEntities().FindCivilization(Receiver);
+		if (!G || !R) { return; }
+		TArray<FName> Keys;
+		G->ResourceStockpile.GetKeys(Keys);
+		Keys.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+		for (const FName& Id : Keys)
+		{
+			const FResourceDefinition* Def = XWResources::Find(Id);
+			if (!Def || (Def->Class != EResourceClass::Luxury && Def->Class != EResourceClass::Strategic) || G->ResourceStockpile.FindRef(Id) < 1.0f) { continue; }
+			FDealItem D;
+			D.Kind = (uint8)EDealItemKind::Resource;
+			D.Id = Id;
+			D.Amount = 1.0f;
+			Out.Add(D);
+		}
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Giver, Cities);
+		for (FCityHandle H : Cities)
+		{
+			TArray<FItemHandle> Stored;
+			XWItems::GetStoredIn(World, H, Stored);
+			for (FItemHandle Item : Stored)
+			{
+				if (!CanTradeItem(World, Item, Giver)) { continue; }
+				FDealItem D;
+				D.Kind = (uint8)EDealItemKind::Item;
+				D.Item = Item;
+				D.Amount = 1.0f;
+				Out.Add(D);
+			}
+		}
+		for (const FSkillBlueprint& B : G->SkillBlueprints)
+		{
+			if (!B.bUnlocked || R->SkillBlueprints.ContainsByPredicate([&B](const FSkillBlueprint& X) { return X.Skill == B.Skill; })) { continue; }
+			FDealItem D;
+			D.Kind = (uint8)EDealItemKind::Blueprint;
+			D.Id = B.Skill;
+			Out.Add(D);
+		}
+	}
+
+	/** 往清单里加一项：资源同种的合并份数 */
+	void AddItem(TArray<FDealItem>& Items, const FDealItem& Add)
+	{
+		if ((EDealItemKind)Add.Kind == EDealItemKind::Resource || (EDealItemKind)Add.Kind == EDealItemKind::Gold)
+		{
+			for (FDealItem& D : Items)
+			{
+				if (D.Kind == Add.Kind && D.Id == Add.Id) { D.Amount += Add.Amount; return; }
+			}
+		}
+		Items.Add(Add);
+	}
+}
+
+float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Other, const FDealItem& D, bool bReceives)
+{
+	const FDiplomacyParams& P = World.DiplomacyParams;
+	const FCivilization* E = World.GetEntities().FindCivilization(Evaluator);
+	if (!E) { return 0.0f; }
+	switch ((EDealItemKind)D.Kind)
+	{
+	case EDealItemKind::Gold:        return D.Amount;
+	case EDealItemKind::GoldPerTurn: return D.Amount * P.DealTurns * P.DealPerTurnDiscount;
+	case EDealItemKind::Resource:
+	{
+		const FResourceDefinition* Def = XWResources::Find(D.Id);
+		if (!Def) { return 0.0f; }
+		if (Def->Class == EResourceClass::Strategic) { return D.Amount * P.DealStrategicValue; }
+		const float Have = E->ResourceStockpile.FindRef(D.Id);
+		const int32 Pieces = FMath::Max(0, FMath::RoundToInt(D.Amount));
+		if (bReceives)   // 第一份补上「没有」才值 New，其余按 Owned
+		{
+			return Have < 1.0f ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue;
+		}
+		return Pieces >= FMath::RoundToInt(Have) ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue;   // 给到一份不剩
+	}
+	case EDealItemKind::Item:
+	{
+		const FItemInstance* It = World.Items.Find(D.Item);
+		return It ? P.DealItemBaseValue + It->StoredReason * P.DealItemReasonValue : 0.0f;
+	}
+	case EDealItemKind::Blueprint:
+	{
+		if (bReceives && E->SkillBlueprints.ContainsByPredicate([&D](const FSkillBlueprint& B) { return B.Skill == D.Id; })) { return 0.0f; }
+		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(D.Id);
+		return P.DealBlueprintValues[FMath::Clamp(Def ? (int32)Def->Grade : 0, 0, 4)];
+	}
+	case EDealItemKind::City:
+	{
+		const FCity* City = World.GetCities().Find(D.City);
+		return City ? P.DealCityBase + City->GetPopulation() * P.DealCityPerPop : 0.0f;
+	}
+	case EDealItemKind::OpenBorders:
+		if (bReceives) { return P.DealOpenBordersGain; }
+		return P.DealOpenBordersCost * (CountPreachersInto(World, Other, Evaluator) > 0 ? 2.0f : 1.0f);
+	case EDealItemKind::NoPreachPromise:
+		if (bReceives) { return P.DealNoPreachGain + GetFaithFriction(World.GetEntities(), Evaluator, Other); }
+		return CountPreachersInto(World, Evaluator, Other) > 0 ? P.DealNoPreachCostPreaching : P.DealNoPreachCost;
+	default:
+		return 0.0f;
+	}
+}
+
+FString DescribeDealItem(const FXWWorld& World, const FDealItem& D)
+{
+	switch ((EDealItemKind)D.Kind)
+	{
+	case EDealItemKind::Gold:        return FString::Printf(TEXT("金币 %.0f"), D.Amount);
+	case EDealItemKind::GoldPerTurn: return FString::Printf(TEXT("每回合金币 %.0f（%d 回合）"), D.Amount, World.DiplomacyParams.DealTurns);
+	case EDealItemKind::Resource:
+	{
+		const FResourceDefinition* Def = XWResources::Find(D.Id);
+		return FString::Printf(TEXT("%s %s ×%.0f"), Def && Def->Class == EResourceClass::Strategic ? TEXT("战略资源") : TEXT("奇珍"), Def ? *Def->DisplayName : *D.Id.ToString(), D.Amount);
+	}
+	case EDealItemKind::Item:
+	{
+		const FItemInstance* It = World.Items.Find(D.Item);
+		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+		return FString::Printf(TEXT("物品 %s"), Def ? *Def->DisplayName : TEXT("?"));
+	}
+	case EDealItemKind::Blueprint:
+	{
+		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(D.Id);
+		return FString::Printf(TEXT("图纸 %s"), Def ? *Def->Name : *D.Id.ToString());
+	}
+	case EDealItemKind::City:
+	{
+		const FCity* City = World.GetCities().Find(D.City);
+		return FString::Printf(TEXT("城 %s"), City ? *City->Name : TEXT("?"));
+	}
+	case EDealItemKind::NoPreachPromise: return FString::Printf(TEXT("承诺不传教（%d 回合）"), World.DiplomacyParams.DealTurns);
+	case EDealItemKind::OpenBorders:     return FString::Printf(TEXT("开放边界（%d 回合）"), World.DiplomacyParams.DealTurns);
+	default:                             return TEXT("?");
+	}
+}
+
+FDealValuation EvaluateDeal(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Proposer,
+	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand)
+{
+	const FDiplomacyParams& P = World.DiplomacyParams;
+	FDealValuation V;
+	for (const FDealItem& D : Gives)
+	{
+		const float X = ValueDealItem(World, Evaluator, Proposer, D, true);
+		V.Received += X;
+		V.Lines.Add(FString::Printf(TEXT("收到 %s：值 %.0f"), *DescribeDealItem(World, D), X));
+	}
+	for (const FDealItem& D : Wants)
+	{
+		const float X = ValueDealItem(World, Evaluator, Proposer, D, false);
+		V.Given += X;
+		V.Lines.Add(FString::Printf(TEXT("给出 %s：值 %.0f"), *DescribeDealItem(World, D), X));
+	}
+	const float Opinion = GetOpinion(World, Evaluator, Proposer);
+	if (Opinion >= P.OpinionFriendlyLine) { V.Required = 0.0f; }
+	else if (Opinion <= P.OpinionHostileLine) { V.Required = V.Given * P.DealMarginHostilePercent / 100.0f + P.DealMarginHostileFlat; }
+	else { V.Required = V.Given * P.DealMarginNeutralPercent / 100.0f + P.DealMarginNeutralFlat; }
+	if (bDemand)
+	{
+		V.bAccept = false;
+		V.Why = TEXT("索要：规则一律拒绝");
+		return V;
+	}
+	V.bAccept = V.Received - V.Given >= V.Required;
+	V.Why = V.bAccept ? FString::Printf(TEXT("收到 %.0f、给出 %.0f，够门槛 %.0f（关系值 %.0f）"), V.Received, V.Given, V.Required, Opinion)
+		: FString::Printf(TEXT("收到 %.0f、给出 %.0f，还差 %.0f（门槛 %.0f，关系值 %.0f）"), V.Received, V.Given, V.Shortfall(), V.Required, Opinion);
+	return V;
+}
+
+bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Proposer,
+	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand,
+	TArray<FDealItem>& OutGives, TArray<FDealItem>& OutWants, FString& OutWhy)
+{
+	OutGives = Gives;
+	OutWants = Wants;
+	if (bDemand) { OutWhy = TEXT("索要不还价"); return false; }
+	auto Valid = [&](const TArray<FDealItem>& G, const TArray<FDealItem>& W) { return CanProposeDeal(World, Proposer, Evaluator, G, W, false) == EDealResult::Ok; };
+	auto Short = [&](const TArray<FDealItem>& G, const TArray<FDealItem>& W) { return EvaluateDeal(World, Evaluator, Proposer, G, W, false).Shortfall(); };
+	if (const EDealResult R = CanProposeDeal(World, Proposer, Evaluator, Gives, Wants, false); R != EDealResult::Ok)
+	{
+		OutWhy = FString::Printf(TEXT("这份清单本身就提不了：%s"), GetDealResultName(R));
+		return false;
+	}
+	float Gap = Short(OutGives, OutWants);
+	if (Gap <= 0.0f) { OutWhy = TEXT("这样已经能接受"); return true; }
+
+	// ① 向提议方多要金币
+	if (const FCivilization* Prop = World.GetEntities().FindCivilization(Proposer))
+	{
+		float Already = 0.0f;
+		for (const FDealItem& D : Gives) { if ((EDealItemKind)D.Kind == EDealItemKind::Gold) { Already += D.Amount; } }
+		const float Need = FMath::CeilToFloat(Gap);
+		if (Prop->Treasury.Get(EYieldType::Gold) - Already >= Need)
+		{
+			TArray<FDealItem> G = Gives;
+			FDealItem Gold;
+			Gold.Kind = (uint8)EDealItemKind::Gold;
+			Gold.Amount = Need;
+			AddItem(G, Gold);
+			if (Valid(G, Wants) && Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = FString::Printf(TEXT("再给 %.0f 金币就成交"), Need); return true; }
+		}
+	}
+
+	// ② 从提议方能交的东西里按估价从小到大加
+	{
+		TArray<FDealItem> Pool;
+		ListAddable(World, Proposer, Evaluator, Pool);
+		Pool.StableSort([&](const FDealItem& A, const FDealItem& B) { return ValueDealItem(World, Evaluator, Proposer, A, true) < ValueDealItem(World, Evaluator, Proposer, B, true); });
+		TArray<FDealItem> G = Gives;
+		TArray<FString> Added;
+		for (const FDealItem& D : Pool)
+		{
+			if (ValueDealItem(World, Evaluator, Proposer, D, true) <= 0.0f) { continue; }
+			TArray<FDealItem> Try = G;
+			AddItem(Try, D);
+			if (!Valid(Try, Wants)) { continue; }
+			G = MoveTemp(Try);
+			Added.Add(DescribeDealItem(World, D));
+			if (Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = TEXT("再加上 ") + FString::Join(Added, TEXT("、")) + TEXT(" 就成交"); return true; }
+		}
+	}
+
+	// ③ 从答复方给的那边按估价从大到小拿掉（至少留一项）
+	{
+		TArray<FDealItem> W = Wants;
+		TArray<FString> Removed;
+		while (W.Num() > 1)
+		{
+			int32 Best = 0;
+			for (int32 I = 1; I < W.Num(); ++I)
+			{
+				if (ValueDealItem(World, Evaluator, Proposer, W[I], false) > ValueDealItem(World, Evaluator, Proposer, W[Best], false)) { Best = I; }
+			}
+			Removed.Add(DescribeDealItem(World, W[Best]));
+			W.RemoveAt(Best);
+			if (Valid(Gives, W) && Short(Gives, W) <= 0.0f) { OutGives = Gives; OutWants = W; OutWhy = TEXT("去掉 ") + FString::Join(Removed, TEXT("、")) + TEXT(" 就成交"); return true; }
+		}
+	}
+
+	OutGives = Gives;
+	OutWants = Wants;
+	OutWhy = FString::Printf(TEXT("这样凑不出来（还差 %.0f）"), Gap);
+	return false;
 }
 
 } // namespace XWDiplomacy
