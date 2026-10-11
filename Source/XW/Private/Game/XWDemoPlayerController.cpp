@@ -297,7 +297,10 @@ void AXWDemoPlayerController::EnterGame()
 		})
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
-			return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
+			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
+			if (WeakThis->GetViewpointCivilization().IsSet()) { return WeakThis->GetViewpointCivilization(); }
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 没选视角时跟着战争迷雾走（E-5）：只显示犹格文明探索过的格
+			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(YieldLayerRoot.ToSharedRef(), ZOrderYieldLayer);
 
@@ -322,7 +325,10 @@ void AXWDemoPlayerController::EnterGame()
 		})
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
-			return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
+			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
+			if (WeakThis->GetViewpointCivilization().IsSet()) { return WeakThis->GetViewpointCivilization(); }
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 没选视角时跟着战争迷雾走（E-5）：只显示犹格文明探索过的格
+			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(ResourceLayerRoot.ToSharedRef(), ZOrderYieldLayer);
 

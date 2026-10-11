@@ -85,6 +85,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
 	FName IdleClip = FName(TEXT("Idle"));
 
+	/** 战争迷雾的视角（玩家介入 E-5）：设了就只画这个文明自己的人和它正看得见的格上的人；空 = 全画 */
+	FCivilizationHandle FogViewer;
+
 private:
 	/** ⚠️ 池子里空闲的（藏起来的）。⭐ 与 `ActiveByPerson` 的并集 = 所有生出来的 Actor */
 	UPROPERTY(Transient)

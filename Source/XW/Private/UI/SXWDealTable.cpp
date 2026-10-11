@@ -33,7 +33,7 @@ FString FXWDealTableData::Signature() const
 
 namespace
 {
-	FString FirstChar(const FString& S) { return S.IsEmpty() ? FString(TEXT("?")) : S.Left(1); }
+	FString DealFirstChar(const FString& S) { return S.IsEmpty() ? FString(TEXT("?")) : S.Left(1); }
 
 	/** 能放的一行写什么：「金币（有 120）」；数量不知道写「数量不知道」 */
 	FString PoolLabel(const FXWWorld& World, const FDealItem& D)
@@ -199,8 +199,8 @@ void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const
 	Out.TheirKing = XWDiplomacy::GetKing(World, State.Partner);
 	const FPerson* MyKing = World.GetEntities().FindPerson(Out.MyKing);
 	const FPerson* TheirKing = World.GetEntities().FindPerson(Out.TheirKing);
-	Out.MyInitial = FirstChar(MyKing ? MyKing->Name : Me->Name);
-	Out.TheirInitial = FirstChar(TheirKing ? TheirKing->Name : Them->Name);
+	Out.MyInitial = DealFirstChar(MyKing ? MyKing->Name : Me->Name);
+	Out.TheirInitial = DealFirstChar(TheirKing ? TheirKing->Name : Them->Name);
 	Out.MyColor = XWLens::GodColor(World.FindGodOf(Viewer));
 	Out.TheirColor = XWLens::GodColor(World.FindGodOf(State.Partner));
 	const EDiplomaticState Rel = XWDiplomacy::GetState(World, Viewer, State.Partner);

@@ -20,6 +20,8 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "World/XWWorld.h"
+#include "Core/XWData.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "EngineUtils.h"
 // 天空与灯光全部由关卡负责；这里只需要读关卡那盏日光的朝向，
 // 转给 Stylized Water 的全局材质参数集合。
@@ -127,6 +129,13 @@ AXWMapRenderer::AXWMapRenderer()
 	BorderMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BorderMeshComponent->SetCastShadow(false);
 	BorderMeshComponent->bUseAsyncCooking = false;
+
+	// 战争迷雾（E-5）：盖在地块上面的一层，视野变了才重建
+	FogMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FogMesh"));
+	FogMeshComponent->SetupAttachment(RootComponent);
+	FogMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FogMeshComponent->SetCastShadow(false);
+	FogMeshComponent->bUseAsyncCooking = false;
 
 	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
 	LandmarkMeshComponent->SetupAttachment(RootComponent);
@@ -1056,10 +1065,12 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	//      ⭐⭐ 那正是我们要的：退回白膜，而不是整张图一个人都没有。
 	if (bDrawPersonMarkers)
 	{
+		const FCivilizationKnowledge* FogKnowledge = FogViewer.IsSet() ? InWorld.GetKnowledge(FogViewer) : nullptr;
 		InWorld.GetEntities().ForEachPerson(
 			[&](FPersonHandle, const FPerson& Person)
 			{
 				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+				if (FogKnowledge && Person.Civilization != FogViewer && !FogKnowledge->IsVisible(Person.TileIndex)) { return; }   // 迷雾里的别人不画（E-5）
 
 				// --- ⚠️⚠️ 高度要**跟着脚下那一格**（2026-09-19 / 2026-09-21 改对）---
 				//
@@ -2440,3 +2451,174 @@ void AXWMapRenderer::HideLevelSkyActors()
 	}
 }
 
+// ---------------------------------------------------------------------------
+// 战争迷雾（玩家介入 E-5）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** `Content/XW/Data/Fog.csv` */
+	struct FXWFogConfig
+	{
+		float BlockHeight = 260.0f;
+		float SolidGrey = 0.06f;
+		float VeilLift = 40.0f;
+		float VeilGrey = 0.12f;
+		float VeilAlpha = 0.55f;
+	};
+
+	FXWFogConfig& FogConfigStorage() { static FXWFogConfig C; return C; }
+	bool& FogConfigLoaded() { static bool b = false; return b; }
+
+	void LoadFogConfig(TArray<FString>& OutErrors)
+	{
+		FXWFogConfig C;
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("Fog.csv"), { TEXT("Key"), TEXT("Value") }, T, OutErrors);
+		const int32 KeyCol = T.FindColumn(TEXT("Key")), ValueCol = T.FindColumn(TEXT("Value"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString Key = T.Get(Row, KeyCol);
+			float V = 0.0f;
+			if (!XWData::ParseFloat(T, Row, ValueCol, V, OutErrors)) { continue; }
+			if (Key == TEXT("BlockHeight")) { C.BlockHeight = FMath::Max(V, 1.0f); }
+			else if (Key == TEXT("SolidGrey")) { C.SolidGrey = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("VeilLift")) { C.VeilLift = V; }
+			else if (Key == TEXT("VeilGrey")) { C.VeilGrey = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("VeilAlpha")) { C.VeilAlpha = FMath::Clamp(V, 0.0f, 1.0f); }
+			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识：") + Key); }
+		}
+		FogConfigStorage() = C;
+		FogConfigLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GFogTable(TEXT("Fog"), [](TArray<FString>& OutErrors) { LoadFogConfig(OutErrors); });
+
+	const FXWFogConfig& GetFogConfig()
+	{
+		if (!FogConfigLoaded())
+		{
+			TArray<FString> Errors;
+			LoadFogConfig(Errors);
+			XWData::LogErrors(TEXT("Fog"), Errors);
+		}
+		return FogConfigStorage();
+	}
+}
+
+void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Viewer)
+{
+	if (!FogMeshComponent) { return; }
+	const int32 TileCount = TileTopZCache.Num();
+	const FCivilizationKnowledge* Knowledge = Viewer.IsSet() ? InWorld.GetKnowledge(Viewer) : nullptr;
+
+	// 每格一档：0 不盖 · 1 深色块（没探索过）· 2 灰纱（探索过、现在看不见）；和上次一样就不重建
+	TArray<uint8> State;
+	State.SetNumZeroed(TileCount);
+	if (Knowledge)
+	{
+		for (int32 I = 0; I < TileCount; ++I) { State[I] = !Knowledge->IsExplored(I) ? 1 : (Knowledge->IsVisible(I) ? 0 : 2); }
+	}
+	if (State == FogState) { return; }
+	FogState = MoveTemp(State);
+	FogMeshComponent->ClearAllMeshSections();
+	if (!Knowledge || TileCount == 0 || LastMapWidth <= 0) { return; }
+
+	const FXWFogConfig& C = GetFogConfig();
+	const double FogStart = FPlatformTime::Seconds();
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D Corner[6] =   // 同 `GetTileTopCorners`
+	{
+		FVector2D(0.0f, -HexRadius), FVector2D(HalfWidth, -HexRadius * 0.5f), FVector2D(HalfWidth, HexRadius * 0.5f),
+		FVector2D(0.0f, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5f), FVector2D(-HalfWidth, -HexRadius * 0.5f),
+	};
+	float MinZ = TNumericLimits<float>::Max();
+	for (float Z : TileTopZCache) { MinZ = FMath::Min(MinZ, Z); }
+	const float SkirtBottom = MinZ - 50.0f;   // 围边一直垂到全图最低处：斜着看也看不到块下面的东西
+
+	struct FSection
+	{
+		TArray<FVector> V;
+		TArray<int32> T;
+		TArray<FVector> N;
+		TArray<FVector2D> UV;
+		TArray<FColor> Col;
+		TArray<FProcMeshTangent> Tan;
+		void Hex(const FVector& Centre, const FVector2D (&Corners)[6], const FColor& Color)
+		{
+			const int32 Base = V.Num();
+			V.Add(Centre);
+			for (int32 K = 0; K < 6; ++K) { V.Add(Centre + FVector(Corners[K].X, Corners[K].Y, 0.0f)); }
+			for (int32 K = 0; K < 7; ++K) { N.Add(FVector::UpVector); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
+			for (int32 K = 0; K < 6; ++K) { T.Append({ Base, Base + 1 + (K + 1) % 6, Base + 1 + K }); }
+		}
+		void Skirt(const FVector& Centre, const FVector2D (&Corners)[6], float Bottom, const FColor& Color, const bool (&Need)[6])
+		{
+			for (int32 K = 0; K < 6; ++K)
+			{
+				if (!Need[K]) { continue; }
+				const FVector2D A = Corners[K], B = Corners[(K + 1) % 6];
+				const int32 Base = V.Num();
+				V.Append({ Centre + FVector(A.X, A.Y, 0.0f), Centre + FVector(B.X, B.Y, 0.0f), FVector(Centre.X + B.X, Centre.Y + B.Y, Bottom), FVector(Centre.X + A.X, Centre.Y + A.Y, Bottom) });
+				const FVector Out = FVector((A.X + B.X) * 0.5f, (A.Y + B.Y) * 0.5f, 0.0f).GetSafeNormal();
+				for (int32 J = 0; J < 4; ++J) { N.Add(Out); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
+				T.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 });
+			}
+		}
+	};
+	FSection Solid, Veil;
+	FVector2D EdgeDir[6];   // 第 K 条边（角 K 到角 K+1）中点的方向
+	for (int32 K = 0; K < 6; ++K) { EdgeDir[K] = ((Corner[K] + Corner[(K + 1) % 6]) * 0.5f).GetSafeNormal(); }
+	TArray<int32> Neighbors;
+	const FColor SolidColor = FLinearColor(C.SolidGrey, C.SolidGrey, C.SolidGrey * 1.15f, 1.0f).ToFColor(true);
+	const FColor VeilColor = FLinearColor(C.VeilGrey, C.VeilGrey, C.VeilGrey * 1.1f, C.VeilAlpha).ToFColor(true);
+	for (int32 I = 0; I < TileCount; ++I)
+	{
+		if (FogState[I] == 0) { continue; }
+		FVector Centre = GetTileWorldLocation(I, LastMapWidth, LastMapHeight);   // 局部坐标；顶面高度含整图抬升，水格是水面
+		if (FogState[I] == 1)
+		{
+			// 围边只画在隔壁不是深色块的边上：大片相连的深色块之间不用围边（开局几乎全图都是，省下大半顶点）
+			bool Need[6] = { true, true, true, true, true, true };
+			Neighbors.Reset();
+			InWorld.GetGrid().GetNeighbors(I, Neighbors);
+			for (int32 N : Neighbors)
+			{
+				if (!FogState.IsValidIndex(N) || FogState[N] != 1) { continue; }
+				const FVector D3 = GetTileWorldLocation(N, LastMapWidth, LastMapHeight) - Centre;
+				const FVector2D D = FVector2D(D3.X, D3.Y).GetSafeNormal();
+				int32 Best = INDEX_NONE;
+				float BestDot = 0.85f;   // 卷边地图另一头的邻格方向对不上，照样画围边
+				for (int32 K = 0; K < 6; ++K)
+				{
+					const float Dot = FVector2D::DotProduct(D, EdgeDir[K]);
+					if (Dot > BestDot) { BestDot = Dot; Best = K; }
+				}
+				if (Best != INDEX_NONE) { Need[Best] = false; }
+			}
+			Centre.Z = TileTopZCache[I] + C.BlockHeight;
+			Solid.Hex(Centre, Corner, SolidColor);
+			Solid.Skirt(Centre, Corner, SkirtBottom, SolidColor, Need);
+		}
+		else
+		{
+			Centre.Z = TileTopZCache[I] + C.VeilLift;
+			Veil.Hex(Centre, Corner, VeilColor);
+		}
+	}
+	if (Solid.V.Num() > 0)
+	{
+		FogMeshComponent->CreateMeshSection(0, Solid.V, Solid.T, Solid.N, Solid.UV, Solid.Col, Solid.Tan, false);
+		UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFogSolid.M_XWFogSolid"));
+		if (!M) { M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly")); }
+		if (M) { FogMeshComponent->SetMaterial(0, M); }
+	}
+	if (Veil.V.Num() > 0)
+	{
+		FogMeshComponent->CreateMeshSection(1, Veil.V, Veil.T, Veil.N, Veil.UV, Veil.Col, Veil.Tan, false);
+		if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFog.M_XWFog"))) { FogMeshComponent->SetMaterial(1, M); }
+		else { FogMeshComponent->SetMeshSectionVisible(1, false); UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] 找不到 M_XWFog，灰纱不画（跑 Scripts/create_xw_fog_material.py）")); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XWFog] 重建：块 %d 格 · 纱 %d 格 · 顶点 %d · 用时 %.1f 毫秒"), FogState.Num() - FogState.FilterByPredicate([](uint8 X) { return X != 1; }).Num(),
+		FogState.FilterByPredicate([](uint8 X) { return X == 2; }).Num(), Solid.V.Num() + Veil.V.Num(), (FPlatformTime::Seconds() - FogStart) * 1000.0);
+}

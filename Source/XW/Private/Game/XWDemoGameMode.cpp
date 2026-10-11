@@ -6,6 +6,7 @@
 #include "World/Replay.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
+#include "World/YogStart.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
@@ -165,11 +166,20 @@ void AXWDemoGameMode::RefreshView()
 
 	// ⭐⭐ 顺序要紧：先摆纸娃娃、再刷白膜 ——
 	//    ⚠️ 白膜那一层要读 `bDrawPersonMarkers`，而那个开关由纸娃娃层的结果定。
+	const FCivilizationHandle FogViewer = GetFogViewer();   // 战争迷雾（E-5）
+	if (CharacterLayer) { CharacterLayer->FogViewer = FogViewer; }
+	Renderer->FogViewer = FogViewer;
 	const bool bCharactersShown =
 		CharacterLayer && CharacterLayer->RefreshFromWorld(*World, *Renderer);
 
 	Renderer->bDrawPersonMarkers = !bCharactersShown;
 	Renderer->RefreshMarkers(*World);
+	Renderer->RefreshFog(*World, FogViewer);
+}
+
+FCivilizationHandle AXWDemoGameMode::GetFogViewer() const
+{
+	return bFogOfWar && World.IsValid() ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 }
 
 void AXWDemoGameMode::RebuildPreview(const FMapGenContext& Context, const FXWRenderSettings& Settings)

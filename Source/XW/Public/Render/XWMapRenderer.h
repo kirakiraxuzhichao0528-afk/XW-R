@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "MapGen/WorldMapBuilder.h"
 #include "Hex/HexGrid.h"
+#include "Entity/EntityHandles.h"
 #include "XWMapRenderer.generated.h"
 
 class UProceduralMeshComponent;
@@ -593,6 +594,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "XW|标记")
 	bool bDrawPersonMarkers = true;
 
+	/** 战争迷雾的视角（玩家介入 E-5）：设了就只画这个文明自己的人和它正看得见的格上的人（白膜人标）；空 = 全画 */
+	FCivilizationHandle FogViewer;
+
+	/**
+	 * 战争迷雾（玩家介入 E-5）：按 Viewer 的认知在地块上面盖一层——没探索过的格盖不透明的深色块（从这一格地面 / 水面往上立，四边围边垂到全图最低处），
+	 * 探索过但看不见的格盖半透明灰纱。数值在 `Content/XW/Data/Fog.csv`，材质 `M_XWFogSolid` / `M_XWFog`（`Scripts/create_xw_fog_material.py`）。
+	 * Viewer 空 = 不盖。视野和上次一样就不重建
+	 */
+	void RefreshFog(const class FXWWorld& InWorld, FCivilizationHandle Viewer);
+
 	/** ⭐ 切某一层的显隐（快捷键用） */
 	void ToggleLayer(int32 LayerIndex);
 
@@ -640,6 +651,12 @@ private:
 	 */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> BorderMeshComponent;
+
+	/** 战争迷雾的网格（E-5）：区 0 深色块、区 1 灰纱 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> FogMeshComponent;
+	/** 上一次盖的每格一档（0 不盖 · 1 块 · 2 纱） */
+	TArray<uint8> FogState;
 
 	/** 上一次画边界时看到的 `FCityRegistry::GetBorderVersion()`。−1 保证首次必建 */
 	int32 LastBorderVersion = -1;

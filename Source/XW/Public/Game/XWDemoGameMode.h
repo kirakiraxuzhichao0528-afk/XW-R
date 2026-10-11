@@ -142,6 +142,12 @@ public:
 
 	/** 开发用控制台命令改世界用（2026-09-26，ER-6-7 · `XWDevCommands.cpp`）。改完调 `RefreshViewForDev` */
 	FXWWorld* GetSimWorldForDev() { return World.Get(); }
+
+	/** 战争迷雾（玩家介入 E-5）：开着时按犹格文明的认知盖雾、藏迷雾里的别人；选首都时（还没有犹格文明）自然不盖。`XW.Fog 开 / 关` 切 */
+	bool IsFogOfWarOn() const { return bFogOfWar; }
+	void SetFogOfWar(bool bOn) { bFogOfWar = bOn; RefreshView(); }
+	/** 迷雾按谁的认知：开着且有犹格文明时是犹格文明，否则空（全图） */
+	FCivilizationHandle GetFogViewer() const;
 	void RefreshViewForDev() { RefreshView(); }
 
 	/** ⭐ 地图渲染器。⚠️ 同样别存 —— 重开 / 读档可能换 Actor */
@@ -295,4 +301,7 @@ private:
 	TArray<FString> ReplayExpected;
 	int32 ReplayEndTurn = 0;
 	int32 ReplayLogStart = 0;
+
+	/** 战争迷雾开关（E-5，默认开，不进存档） */
+	bool bFogOfWar = true;
 };

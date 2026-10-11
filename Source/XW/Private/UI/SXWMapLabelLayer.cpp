@@ -138,7 +138,9 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			FVector2f Anchor;
 			if (!P.Project(Renderer->GetTileIconAnchor(City->CenterTile) + FVector(0.0f, 0.0f, BannerWorldZ), Anchor)) { continue; }
 
-			const FString Title = FString::Printf(TEXT("%d  %s"), City->Citizens.Num(), *City->Name);
+			// 记忆中的别国城（探索过、现在看不见）只写城名：人口是现在的真相，玩家不该知道（E-5 用户定）
+			const bool bRemembered = !bOwn && Knowledge && !Knowledge->IsVisible(City->CenterTile);
+			const FString Title = bRemembered ? City->Name : FString::Printf(TEXT("%d  %s"), City->Citizens.Num(), *City->Name);
 			FString Sub;
 			float Progress = -1.0f;
 			if (bOwn)

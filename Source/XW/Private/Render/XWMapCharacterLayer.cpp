@@ -9,6 +9,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Render/XWMapRenderer.h"
 #include "World/XWWorld.h"
+#include "Vision/CivilizationKnowledge.h"
 
 AXWMapCharacterLayer::AXWMapCharacterLayer()
 {
@@ -34,10 +35,12 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	int32 PlacedCount = 0;
 	bool bAcquireFailed = false;
 
+	const FCivilizationKnowledge* FogKnowledge = FogViewer.IsSet() ? InWorld.GetKnowledge(FogViewer) : nullptr;   // 战争迷雾（E-5）
 	InWorld.GetEntities().ForEachPerson(
 		[&](FPersonHandle Handle, const FPerson& Person)
 		{
 			if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+			if (FogKnowledge && Person.Civilization != FogViewer && !FogKnowledge->IsVisible(Person.TileIndex)) { return; }   // 迷雾里的别人不画
 
 			++OnMapCount;
 

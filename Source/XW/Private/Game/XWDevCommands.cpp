@@ -21,6 +21,7 @@
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -2316,6 +2317,22 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeLensForDev());
 	}
 
+	/** 战争迷雾（玩家介入 E-5）：开 / 关；不给参数打出犹格文明三档各几格 */
+	void FogCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() >= 1 && (Args[0] == TEXT("开") || Args[0] == TEXT("关"))) { Mode->SetFogOfWar(Args[0] == TEXT("开")); }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(World);
+		const FCivilizationKnowledge* K = Yog.IsSet() ? World.GetKnowledge(Yog) : nullptr;
+		int32 Counts[3] = {};
+		const int32 Tiles = World.GetGrid().GetTileCount();
+		for (int32 I = 0; K && I < Tiles; ++I) { ++Counts[!K->IsExplored(I) ? 0 : (K->IsVisible(I) ? 2 : 1)]; }
+		XW_DEV_LOG(TEXT("战争迷雾：%s｜犹格文明%s｜没探索过 %d 格 · 探索过看不见 %d 格 · 看得见 %d 格（共 %d）"), Mode->IsFogOfWarOn() ? TEXT("开") : TEXT("关"),
+			Yog.IsSet() ? TEXT("在") : TEXT("还没有（选首都前全图可见）"), Counts[0], Counts[1], Counts[2], Tiles);
+	}
+
 	/** 谈判桌（玩家介入 E-4d）：照桌子操作 */
 	void DealTableCmd(const TArray<FString>& Args)
 	{
@@ -2791,6 +2808,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "透镜（玩家介入 E-1）：不给参数打出现在的透镜画了什么；给「关 / 改良 / 信仰」= 切过去。用法：XW.Lens [关 | 改良 | 信仰]", Lens)
+	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "战争迷雾（玩家介入 E-5）：开 / 关（调试时看全图）；不给参数打出犹格文明没探索过 / 探索过看不见 / 看得见各几格。用法：XW.Fog [开 | 关]", FogCmd)
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "谈判桌（玩家介入 E-4d）：不给参数打出桌面；开 <文明> [索要] · 看 <文明>（别国提来的那份）· 给 / 要 n（从能放的第 n 行加）· 拿给 / 拿要 n · 提交 · 公平 · 清空 · 同意 · 拒绝 · 改。用法：XW.Diplo.Table [开 文明 [索要] | 看 文明 | 给 n | 要 n | 拿给 n | 拿要 n | 提交 | 公平 | 清空 | 同意 | 拒绝 | 改]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "外交面板（玩家介入 E-4c）：不给参数打出领袖条、头像和面板内容；开 <文明序号> = 打开那个文明的面板；点 n = 点第几个按钮（0.. 外交指令，100.. 议和答复，200.. 交易答复）；确认 = 点开着的确认框。用法：XW.Diplo.Panel [开 文明 | 点 n | 确认]", DiploPanelCmd)
 	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "政令面板（玩家介入 E-3b）：不给参数打出面板内容；开 = 打开；页 神令 / 政体 / 信条；槽 n = 点第几个神令槽（从 0 数）；插 <神令 Id 或名字> = 点那张神令；采用 <政体 Id 或名字>；选 <信条 Id 或名字>（E-3c）；确认 = 点开着的确认框。用法：XW.Policy [开 | 页 神令/政体/信条 | 槽 n | 插 X | 采用 X | 选 X | 确认]", PolicyPanel)
