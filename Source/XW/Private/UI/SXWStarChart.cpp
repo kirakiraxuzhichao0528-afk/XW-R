@@ -25,6 +25,7 @@
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
+#include "World/YogStart.h"
 
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Fonts/FontMeasure.h"
@@ -156,7 +157,29 @@ namespace
 void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStarUnlock>& Out)
 {
 	Out.Reset();
-	if (const FProgressNode* Node = World.GetTrees().FindNode(NodeId)) { for (const FProgressUnlock& U : Node->Unlocks) { Out.Add(DescribeUnlock(U)); } }
+	const bool bPlayer = XWYogStart::FindYogCivilization(World).IsSet();
+	if (const FProgressNode* Node = World.GetTrees().FindNode(NodeId))
+	{
+		for (const FProgressUnlock& U : Node->Unlocks)
+		{
+			if (U.Type == EUnlockType::PolicyCard && bPlayer) { continue; }   // 犹格文明用神令，AI 的政令对玩家不列（E-3b）
+			FXWStarUnlock Item = DescribeUnlock(U);
+			if (U.Type == EUnlockType::Government && bPlayer)   // 对玩家写对应的神权政体（E-3b）
+			{
+				for (const FGovernmentDef& G : XWPolicy::GetGovernments())
+				{
+					if (G.bTheocracy && G.Counterpart == U.Id)
+					{
+						Item.Name = G.DisplayName;
+						TArray<FString> Slots;
+						for (int32 T = 0; T < (int32)EPolicySlotType::Num; ++T) { if (G.SlotCounts[T] > 0) { Slots.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)T), G.SlotCounts[T])); } }
+						Item.Text = TEXT("神权政体：神令槽 ") + FString::Join(Slots, TEXT(" · ")) + TEXT("；") + G.Legacy;
+					}
+				}
+			}
+			Out.Add(Item);
+		}
+	}
 	for (const FRitualDef& R : XWRituals::GetAll())   // 仪式在 Rituals.csv 里反过来指向节点（D-6a）
 	{
 		if (R.Unlock != NodeId) { continue; }

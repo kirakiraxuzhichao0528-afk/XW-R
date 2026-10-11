@@ -447,6 +447,7 @@ void AXWDemoPlayerController::EnterGame()
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
+			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -458,7 +459,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding(FMargin(0.0f, 52.0f, 16.0f, 0.0f))
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -798,7 +799,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1245,6 +1246,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
+	else if (Event.Kind == TEXT("PolicySwap")) { OpenPolicyPanel(0); }   // 免费换政令：打开神令页（E-3b）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
@@ -2399,6 +2401,136 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 }
 
 // ---------------------------------------------------------------------------
+// 政令面板（玩家介入 E-3b）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
+{
+	if (!GEngine || !GEngine->GameViewport) { return; }
+	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	RefreshPolicyPanel(true);
+	if (!PolicyData.bValid) { return; }
+	if (!bPolicyOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		PolicyRoot = SNew(SXWPolicyPanel)
+			.DataGetter([WeakThis]() -> const FXWPolicyPanelData* { return WeakThis.IsValid() ? &WeakThis->PolicyData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePolicyPanel(); } })
+			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
+			.OnSlot_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicySlot(I); } })
+			.OnDecree_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyDecree(I); } })
+			.OnGovernment_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyGovernment(I); } });
+		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bPolicyOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+}
+
+void AXWDemoPlayerController::ClosePolicyPanel()
+{
+	if (!bPolicyOpen) { return; }
+	bPolicyOpen = false;
+	RemoveWidget(PolicyRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bForce && PolicyAt >= 0.0 && Now - PolicyAt < 0.5) { return; }
+	PolicyAt = Now;
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!World || !Civ.IsSet()) { PolicyData = FXWPolicyPanelData(); return; }
+	XWPolicyPanel::Build(*World, Civ, PolicySel, PolicyData);
+}
+
+FString AXWDemoPlayerController::DescribePolicyPanelForDev()
+{
+	RefreshPolicyPanel(true);
+	FString S = PolicyData.Header + FString::Printf(TEXT("｜页 %s"), PolicyData.Page == 0 ? TEXT("神令") : TEXT("政体"));
+	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
+	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
+	for (int32 I = 0; I < PolicyData.Slots.Num(); ++I) { S += FString::Printf(TEXT("\n槽[%d]%s %s · %s"), I, I == PolicyData.SelectedSlot ? TEXT("★") : TEXT(""), *PolicyData.Slots[I].Category, *PolicyData.Slots[I].Card); }
+	const TArray<FXWPolicyChoice>& List = PolicyData.Page == 0 ? PolicyData.Decrees : PolicyData.Governments;
+	for (const FXWPolicyChoice& C : List)
+	{
+		S += FString::Printf(TEXT("\n  %s%s ｜%s ｜「%s」%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" 能点") : *(TEXT(" 灰：") + C.Why));
+	}
+	return S;
+}
+
+void AXWDemoPlayerController::OnPolicyPage(int32 Page)
+{
+	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	RefreshPolicyPanel(true);
+}
+
+void AXWDemoPlayerController::OnPolicySlot(int32 SlotView)
+{
+	if (PolicyData.Slots.IsValidIndex(SlotView)) { PolicySel.Slot = PolicyData.Slots[SlotView].Index; }
+	RefreshPolicyPanel(true);
+}
+
+bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
+{
+	RefreshPolicyPanel(true);
+	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
+	const int32 D = PolicyData.Decrees.IndexOfByPredicate(Match);
+	if (PolicyData.Page == 0 && D != INDEX_NONE) { OnPolicyDecree(D); return true; }
+	const int32 G = PolicyData.Governments.IndexOfByPredicate(Match);
+	if (PolicyData.Page == 1 && G != INDEX_NONE) { OnPolicyGovernment(G); return true; }
+	return false;
+}
+
+void AXWDemoPlayerController::OnPolicyDecree(int32 Index)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet() || !PolicyData.Decrees.IsValidIndex(Index) || !PolicyData.Slots.IsValidIndex(PolicyData.SelectedSlot)) { return; }
+	const FXWPolicyChoice C = PolicyData.Decrees[Index];
+	const FXWPolicySlotView Slot = PolicyData.Slots[PolicyData.SelectedSlot];
+	const FXWCommand Cmd = XWPolicyPanel::MakeSlotCommand(*World, Civ, C.Id, Slot.Index);
+	ConfirmPolicyCommand(Cmd, FString::Printf(TEXT("「%s」插进%s槽"), *C.Title, *Slot.Category), C.Cost,
+		FString::Printf(TEXT("把%s槽的「%s」换成「%s」，花 %.0f 金币？"), *Slot.Category, *Slot.Card, *C.Title, C.Cost));
+}
+
+void AXWDemoPlayerController::OnPolicyGovernment(int32 Index)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet() || !PolicyData.Governments.IsValidIndex(Index)) { return; }
+	const FXWPolicyChoice C = PolicyData.Governments[Index];
+	const FXWCommand Cmd = XWPolicyPanel::MakeGovernmentCommand(*World, Civ, C.Id);
+	ConfirmPolicyCommand(Cmd, FString::Printf(TEXT("换成「%s」"), *C.Title), C.Cost,
+		FString::Printf(TEXT("政体换成「%s」，花 %.0f 金币？插着的神令能留的留下，留不下的取下。"), *C.Title, C.Cost));
+}
+
+void AXWDemoPlayerController::ConfirmPolicyCommand(const FXWCommand& Command, const FString& What, float Cost, const FString& ConfirmText)
+{
+	if (Cost <= 0.0f) { IssuePolicyCommand(Command, What); return; }
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	OpenConfirm(NSLOCTEXT("XWDemo", "PolicyPayTitle", "花金币换？"), ConfirmText, NSLOCTEXT("XWDemo", "PolicyPayOk", "换"),
+		[WeakThis, Command, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Command, What); } });
+}
+
+void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
+	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
+	RefreshPolicyPanel(true);
+	TopBarAt = -1.0;
+}
+
+// ---------------------------------------------------------------------------
 // 通知栏（玩家介入 A-9c）
 // ---------------------------------------------------------------------------
 
@@ -2690,6 +2822,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	RefreshTopBar();              // 顶栏（A-9a）
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
 	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
+	if (bPolicyOpen) { RefreshPolicyPanel(false); }    // 政令（E-3b）
 	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
 	TickNotifications();          // 通知栏（A-9c）
@@ -3127,6 +3260,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bOracleOpen && OracleRoot.IsValid())   // 献祭与神谕（D-6b）
 	{
 		Focus = OracleRoot;
+	}
+	else if (bPolicyOpen && PolicyRoot.IsValid())   // 政令（E-3b）
+	{
+		Focus = PolicyRoot;
 	}
 	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
 	{

@@ -2290,6 +2290,23 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeLensForDev());
 	}
 
+	/** 政令面板（玩家介入 E-3b）：照面板操作 */
+	void PolicyPanel(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		if (Args.Num() >= 1 && Args[0] == TEXT("开")) { PC->OpenPolicyPanel(0); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("页")) { PC->SetPolicyPageForDev(Args[1] == TEXT("政体") ? 1 : 0); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("槽")) { PC->ClickPolicySlotForDev(FCString::Atoi(*Args[1])); }
+		else if (Args.Num() >= 2 && (Args[0] == TEXT("插") || Args[0] == TEXT("采用")))
+		{
+			if (Args[0] == TEXT("采用")) { PC->SetPolicyPageForDev(1); }
+			if (!PC->ClickPolicyChoiceForDev(Args[1])) { XW_DEV_LOG(TEXT("面板上没有「%s」"), *Args[1]); }
+		}
+		else if (Args.Num() >= 1 && Args[0] == TEXT("确认")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("点了确认") : TEXT("没有确认框")); }
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribePolicyPanelForDev());
+	}
+
 	void Oracle(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2720,6 +2737,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "开 / 关「鼠标下换格时打日志」，并打现在鼠标下和选中的格。用法：XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "主角（门之钥）：是谁、序列、准神名额占用、归来次数、每个能力的代价与状态（玩家介入 C-1a）；「死」= 当场让主角死一次看他归来（C-1c）；「用」= 用能力（C-1d）。用法：XW.Protagonist [死 | 回溯 | 用 <能力 Id> [问题 Id] [人名 | 城名 | 列 行]]", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "透镜（玩家介入 E-1）：不给参数打出现在的透镜画了什么；给「关 / 改良 / 信仰」= 切过去。用法：XW.Lens [关 | 改良 | 信仰]", Lens)
+	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "政令面板（玩家介入 E-3b）：不给参数打出面板内容；开 = 打开；页 神令 / 政体；槽 n = 点第几个神令槽（从 0 数）；插 <神令 Id 或名字> = 点那张神令；采用 <政体 Id 或名字>；确认 = 点开着的确认框。用法：XW.Policy [开 | 页 神令/政体 | 槽 n | 插 X | 采用 X | 确认]", PolicyPanel)
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 点 <行> <按钮> | 确认 | 主持 <行> <第几个> | 奇珍 <Id> | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板；点 / 主持 / 奇珍 = 照面板操作，行和按钮从 0 数）", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)

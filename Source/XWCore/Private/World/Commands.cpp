@@ -22,6 +22,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicySystem.h"
 #include "World/Creeds.h"
+#include "World/Decrees.h"
 #include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
@@ -320,6 +321,12 @@ namespace
 		return FromEnum(R, ResearchCodes, ResearchTexts[(int32)R]);
 	}
 	FCommandResult FromPolicy(EPolicyChangeResult R) { return FromEnum(R, PolicyCodes, GetPolicyChangeResultName(R)); }
+	/** 插卡的结果：神令没解锁时说「神令」（E-3b） */
+	FCommandResult FromSlot(EPolicyChangeResult R, FName Card)
+	{
+		if (R == EPolicyChangeResult::CardLocked && XWDecrees::Find(Card)) { return FromEnum(R, PolicyCodes, TEXT("这张神令还没解锁")); }
+		return FromPolicy(R);
+	}
 	FCommandResult FromCreed(ECreedResult R) { return FromEnum(R, CreedCodes, GetCreedResultName(R)); }
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), R == EDiploOrderResult::Ok ? TEXT("可以") : TEXT("外交指令下不了（见规格 13）")); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), R == EDealResult::Ok ? TEXT("可以") : TEXT("交易下不了（见规格 13）")); }
@@ -704,7 +711,7 @@ namespace
 		case ECommandVerb::SlotPolicy:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromPolicy(XWPolicy::CanSlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
+			return FromSlot(XWPolicy::CanSlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams), C.Id);
 		}
 		case ECommandVerb::SetGovernment:   // 换政体（B-e）
 		{
@@ -906,7 +913,7 @@ namespace
 		case ECommandVerb::SlotPolicy:
 		{
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromPolicy(XWPolicy::SlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams));
+			return FromSlot(XWPolicy::SlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams), C.Id);
 		}
 		case ECommandVerb::SetGovernment:
 		{
