@@ -570,6 +570,9 @@ private:
 	void OnCityPanelEntry(int32 Index);
 	/** 点「下一个事件」跳到城：打开哪一页（A-8e） */
 	int32 CityTabRequest = -1;
+	/** 城市面板库页展开着的那一件、是哪座城的（E-7c） */
+	FItemHandle CityLibraryOpen;
+	FCityHandle CityLibraryCity;
 	int32 CityTabSerial = 0;
 	/** 确认框点了「确定」做什么（杀光 / 迁徙，A-8e） */
 	TFunction<void()> PendingConfirm;

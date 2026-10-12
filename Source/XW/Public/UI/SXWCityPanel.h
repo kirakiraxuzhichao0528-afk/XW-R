@@ -30,12 +30,14 @@ struct FXWCityPanelEntry
 	FName PlaceWonder;
 	/** 能放的格（观察层算好的） */
 	TArray<int32> PlaceTiles;
-	/** 在哪一页：0 产出 · 1 购买（A-8c，Group 是货币名）· 2 人（A-8d）· 3 城防（A-8e）· 4 区域（E-7a） */
+	/** 在哪一页：0 产出 · 1 购买（A-8c，Group 是货币名）· 2 人（A-8d）· 3 城防（A-8e）· 4 区域（E-7a）· 5 库（E-7c） */
 	int32 Page = 0;
 	/** 只是一行字，不是按钮（区域页的相邻加成、已建、专家位等，E-7a） */
 	bool bInfo = false;
 	/** 点了镜头对到这一格（区域页「看位置」，E-7a） */
 	int32 FocusTile = INDEX_NONE;
+	/** 库页「给…穿上」「交给…」（E-7c）：点了展开 / 收起这一件下面的人 */
+	FItemHandle LibraryToggle;
 	/** 人页「出城」（A-8d）：点了进选格模式，PlaceTiles 是城周围能出去的格，Command 是这个人的「出城」 */
 	bool bLeave = false;
 	/** 城防页「出手」（A-8e）：点了进瞄准模式，PlaceTiles 是能打的敌人站的格，Command 是「城出手」 */
@@ -87,8 +89,8 @@ struct FXWCityPanelData
 
 namespace XWCityPanel
 {
-	/** 按世界现算一座城的面板；不是这个文明能管的城（别国城）bValid = false */
-	XW_API void Build(const FXWWorld& World, FCityHandle City, FCivilizationHandle Viewer, FXWCityPanelData& Out);
+	/** 按世界现算一座城的面板；不是这个文明能管的城（别国城）bValid = false。LibraryOpen = 库页展开着的那一件（E-7c） */
+	XW_API void Build(const FXWWorld& World, FCityHandle City, FCivilizationHandle Viewer, FXWCityPanelData& Out, FItemHandle LibraryOpen = FItemHandle());
 
 	/** 打成几行字（开发命令 `XW.City.Panel` 用） */
 	XW_API FString Describe(const FXWCityPanelData& Data);
@@ -104,6 +106,7 @@ DECLARE_DELEGATE_OneParam(FOnXWCityPanelEntry, int32 /*EntryIndex*/);
  * | 头部 | 城名、人口、首都 |
  * | 页签 | 产出 · 区域（E-7a）· 购买（A-8c）· 人（A-8d）· 城防（A-8e） |
  * | 区域 | 每个区域一块：格与「看位置」、相邻加成与明细、已建 / 在建 / 能排的建筑、专家位；本城的构筑神迹 |
+ * | 库（E-7c） | 城库按类分组：装备「给…穿上」、安抚物、宝图「看位置」「交给…」、特质 |
  * | 购买 | 国库；金币 / 信仰两组，买得起的亮、买不起的灰着写差多少 |
  * | 项目（产出页） | 正在挂的（停）、可以挂的（挂），打造灰着；术式研究挂着时列图纸队列，可「提前」 |
  * | 人 | 城里每人一行：名字、序列、神性、在做什么；「出城」选一格出去 |
@@ -127,7 +130,7 @@ private:
 	FOnXWCityPanelEntry OnEntry;
 	TSharedPtr<SVerticalBox> EntryBox;
 	FString BuiltSignature;
-	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d），3 = 城防（A-8e），4 = 区域（E-7a） */
+	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d），3 = 城防（A-8e），4 = 区域（E-7a），5 = 库（E-7c） */
 	int32 Tab = 0;
 	int32 SeenTabSerial = 0;
 

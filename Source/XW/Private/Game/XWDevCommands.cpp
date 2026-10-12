@@ -53,6 +53,7 @@
 #include "World/AppeasementRoll.h"
 #include "World/Crafting.h"
 #include "World/Equipping.h"
+#include "World/EquipmentTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "World/SkillResearch.h"
@@ -713,6 +714,24 @@ namespace
 		const FName Source = Kind->Id;
 		FItemInstance Item = XWAppeasement::MakeAtTier(Source, Tier);
 		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
+		const FItemHandle H = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+		XW_DEV_LOG(TEXT("首都库多了一件「%s」"), *XWItems::Describe(World, H));
+	}
+
+	/** 往首都库塞一件普通品级的装备（不掷属性、不凝固理性，走查库页用，玩家介入 E-7c） */
+	void EquipmentGive(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Equipment.Give <装备 Id> [文明]（普通品级，进首都库）")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FEquipmentDef* Def = XWEquipment::Find(FName(*Args[0]));
+		if (!Def) { XW_DEV_LOG(TEXT("⚠️ 没有这件装备：%s（Id 见 Equipment.csv）"), *Args[0]); return; }
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(ParseCiv(World, Args, 1));
+		if (!Capital.IsSet()) { XW_DEV_LOG(TEXT("⚠️ 这个文明没有首都")); return; }
+		FItemInstance Item;
+		Item.DefId = Def->Id;
+		Item.Tier = 0;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Item.EquipmentBonus[A] = Def->Bonus[A] * World.EquipmentParams.TierMultiplier[0]; }
 		const FItemHandle H = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
 		XW_DEV_LOG(TEXT("首都库多了一件「%s」"), *XWItems::Describe(World, H));
 	}
@@ -2433,7 +2452,7 @@ namespace
 	void CityTab(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 3 城防>")); return; }
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 5 库 | 3 城防>")); return; }
 		PC->OpenCityTabForDev(FCString::Atoi(*Args[0]));
 		XW_DEV_LOG(TEXT("城市面板换到第 %s 页"), *Args[0]);
 	}
@@ -2817,6 +2836,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "挂打造。用法：XW.Craft <城> <装备 Id> <奇珍> <#安抚物…> [战略资源…]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "给人穿装备。用法：XW.Equip <人> <#装备>", EquipCmd)
 	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "脱装备。用法：XW.Unequip <人> <主手 | 副手 | 防具>", UnequipCmd)
+	XW_DEV_COMMAND(GXWDevEquipmentGive, "XW.Equipment.Give", "往首都库塞一件普通品级的装备（走查用）。用法：XW.Equipment.Give <装备 Id> [文明]", EquipmentGive)
 	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "往首都库塞一件安抚物。用法：XW.Appeasement.Give <品级> [文明] [种类]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "加资源存量。用法：XW.Stock.Add <资源> <份> [文明]", StockAdd)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "派市民当专家。用法：XW.Specialist <城> <区域> [人]", Specialist)
@@ -2860,7 +2880,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 点 <行> <按钮> | 确认 | 主持 <行> <第几个> | 奇珍 <Id> | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板；点 / 主持 / 奇珍 = 照面板操作，行和按钮从 0 数）", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
-	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 3 城防>", CityTab)
+	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 5 库 | 3 城防>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "放置区域 / 构筑神迹时当作点了一格；弹确认框时写「确认」就当作点了排下。用法：XW.City.PlaceAt <格> [确认]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "打出城市面板现在的内容（每一项亮不亮、原因；先选中城）；给数字 = 先当作点了第几项（从 0 数）。用法：XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "打出人物面板现在的内容（每个按钮亮不亮、原因）；给数字 = 先当作点了第几个按钮（从 0 数）。用法：XW.Unit.Panel [n]", UnitPanel)

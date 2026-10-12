@@ -603,7 +603,8 @@ namespace
 			if (Elites.Contains(A)) { return Fail(TEXT("Elite"), TEXT("精英自己行动，不用托管")); }
 			EPersonJobKind Kind = EPersonJobKind::Num;
 			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { return Fail(TEXT("UnknownJob"), TEXT("没有这种工作")); }
-			const FString Why = XWRules::CheckDelegate(World, A, Kind);
+			if (C.Item.IsSet() && Kind != EPersonJobKind::Explore) { return Fail(TEXT("MapOnlyForExplore"), TEXT("只有探查藏宝点能指定宝图")); }
+			const FString Why = XWRules::CheckDelegate(World, A, Kind, C.Item);
 			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
@@ -788,7 +789,7 @@ namespace
 		{
 			World.PersonJobs.Remove(A);
 			EPersonJobKind Kind = EPersonJobKind::Num;
-			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { XWRules::Delegate(World, A, Kind); }
+			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
 			return Ok();
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));

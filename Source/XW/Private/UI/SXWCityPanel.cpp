@@ -16,6 +16,12 @@
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
 #include "World/DistrictAdjacency.h"
+#include "World/AppeasementTypes.h"
+#include "World/EquipmentTypes.h"
+#include "World/ItemTypes.h"
+#include "World/Items.h"
+#include "World/Rules.h"
+#include "World/Treasure.h"
 #include "World/WorldMap.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -58,7 +64,7 @@ FString FXWCityPanelData::EntrySignature() const
 // 现算面板
 // ---------------------------------------------------------------------------
 
-void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilizationHandle Viewer, FXWCityPanelData& Out)
+void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilizationHandle Viewer, FXWCityPanelData& Out, FItemHandle LibraryOpen)
 {
 	Out = FXWCityPanelData();
 	const FCity* City = World.GetCities().Find(Handle);
@@ -665,6 +671,121 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
+	// 库页（E-7c）：城库按类分组（犹格只有一座城，就是首都库）；装备、安抚物同种同品级合成一行
+	{
+		struct FLibRow { FItemHandle First; int32 Count = 0; int32 Order = 0; FString Group; };
+		TArray<FLibRow> Rows;
+		TMap<FString, int32> Merged;
+		TArray<FItemHandle> Stored;
+		XWItems::GetStoredIn(World, Handle, Stored);
+		for (FItemHandle H : Stored)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			if (!It) { continue; }
+			const FItemDef* Def = XWItems::FindDef(It->DefId);
+			const bool bMap = World.TreasureSites.ContainsByPredicate([H](const FTreasureSite& S) { return S.Map == H; });
+			int32 Order = 4;
+			FString Group = TEXT("其他");
+			if (bMap) { Order = 2; Group = TEXT("宝图"); }
+			else if (Def && Def->Category == XWItems::GetEquipmentCategory()) { Order = 0; Group = TEXT("装备"); }
+			else if (Def && Def->Category == XWItems::GetAppeasementCategory()) { Order = 1; Group = TEXT("安抚物"); }
+			else if (Def && Def->Category == XWItems::GetTraitCategory()) { Order = 3; Group = TEXT("特质"); }
+			const FString Key = Order <= 1 ? FString::Printf(TEXT("%d|%s|%d"), Order, *It->DefId.ToString(), (int32)It->Tier) : H.ToString();
+			if (const int32* At = Merged.Find(Key)) { ++Rows[*At].Count; continue; }
+			Merged.Add(Key, Rows.Num());
+			Rows.Add({ H, 1, Order, Group });
+		}
+		Rows.StableSort([](const FLibRow& A, const FLibRow& B) { return A.Order < B.Order; });
+		auto LibInfo = [&Out](const FString& Group, const FString& Label)
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 5;
+			E.Group = Group;
+			E.Label = Label;
+			E.bInfo = true;
+			E.bEnabled = true;
+		};
+		auto LibButton = [&Out](const FString& Group, const FString& Label) -> FXWCityPanelEntry&
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 5;
+			E.Group = Group;
+			E.Label = Label;
+			E.bEnabled = true;
+			return E;
+		};
+		auto LibCommand = [&World](FXWCityPanelEntry& E, FXWCommand C)
+		{
+			E.bHasCommand = true;
+			E.Command = MoveTemp(C);
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
+		};
+		if (Rows.Num() == 0) { LibInfo(TEXT("库"), TEXT("库里没有东西")); }
+		for (const FLibRow& Row : Rows)
+		{
+			const FItemInstance* It = World.Items.Find(Row.First);
+			const FString Name = XWItems::Describe(World, Row.First) + (Row.Count > 1 ? FString::Printf(TEXT(" ×%d"), Row.Count) : FString());
+			const bool bOpen = LibraryOpen == Row.First;
+			if (Row.Group == TEXT("装备"))   // 给…穿上：本城的人，亮灰取指令层「穿装备」
+			{
+				const FEquipmentDef* Eq = XWEquipment::Find(It->DefId);
+				LibInfo(Row.Group, Eq ? FString::Printf(TEXT("%s · %s"), *Name, GetEquipSlotName(Eq->Slot)) : Name);
+				LibButton(Row.Group, bOpen ? TEXT("收起") : TEXT("给…穿上")).LibraryToggle = Row.First;
+				if (!bOpen) { continue; }
+				for (const FObservedCitizen& Cz : Obs.Citizens)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(Cz.Handle);
+					const FItemHandle Worn = P && Eq ? P->EquipSlots[(int32)Eq->Slot] : FItemHandle();
+					FXWCommand C;
+					C.Verb = ECommandVerb::Equip;
+					C.Issuer = Cz.Handle;
+					C.Item = Row.First;
+					LibCommand(LibButton(Row.Group, FString::Printf(TEXT("→ %s（%s现在：%s）"), *Cz.Name, Eq ? GetEquipSlotName(Eq->Slot) : TEXT(""),
+						Worn.IsSet() ? *XWItems::Describe(World, Worn) : TEXT("空"))), C);
+				}
+				if (Obs.Citizens.Num() == 0) { LibInfo(Row.Group, TEXT("  城里没有人")); }
+			}
+			else if (Row.Group == TEXT("安抚物"))
+			{
+				LibInfo(Row.Group, FString::Printf(TEXT("%s · %s · 每件凝固理性 %.0f"), *Name, GetAppeasementTierName((EAppeasementTier)It->Tier), It->StoredReason));
+			}
+			else if (Row.Group == TEXT("宝图"))   // 看位置；交给…：地图上本国的人，托管去探这一卷
+			{
+				const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Row](const FTreasureSite& S) { return S.Map == Row.First; });
+				const FHexOffset O = World.GetGrid().ToOffset(Site->Tile);
+				const FPerson* Explorer = World.GetEntities().FindPerson(Site->Explorer);
+				const FPerson* Sent = nullptr;   // 托管去探这一处、还没走到的人
+				for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+				{
+					if (J.Value.Kind == EPersonJobKind::Explore && J.Value.TargetTile == Site->Tile) { Sent = World.GetEntities().FindPerson(J.Key); break; }
+				}
+				LibInfo(Row.Group, FString::Printf(TEXT("%s → %s · [%d, %d]%s"), *Name, GetTreasureKindName(Site->Kind), O.Col, O.Row,
+					Explorer ? *FString::Printf(TEXT("（%s在探）"), *Explorer->Name) : Sent ? *FString::Printf(TEXT("（交给了%s）"), *Sent->Name) : TEXT("")));
+				LibButton(Row.Group, TEXT("看位置")).FocusTile = Site->Tile;
+				LibButton(Row.Group, bOpen ? TEXT("收起") : TEXT("交给…")).LibraryToggle = Row.First;
+				if (!bOpen) { continue; }
+				const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+				int32 Listed = 0;
+				for (FPersonHandle H : Civ ? Civ->People : TArray<FPersonHandle>())
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || !P->IsOnMap()) { continue; }
+					FXWCommand C;
+					C.Verb = ECommandVerb::Delegate;
+					C.Issuer = H;
+					C.Id = FName(GetPersonJobKindName(EPersonJobKind::Explore));
+					C.Item = Row.First;
+					LibCommand(LibButton(Row.Group, FString::Printf(TEXT("→ %s · 离那处 %d 格"), *P->Name, World.GetGrid().GetDistance(P->TileIndex, Site->Tile))), C);
+					++Listed;
+				}
+				if (Listed == 0) { LibInfo(Row.Group, TEXT("  地图上没有本国的人（要先出城）")); }
+			}
+			else { LibInfo(Row.Group, Name); }
+		}
+	}
+
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
@@ -682,7 +803,7 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : E.Page == 4 ? TEXT("区域") : TEXT(""), *E.Group,
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : E.Page == 4 ? TEXT("区域") : E.Page == 5 ? TEXT("库") : TEXT(""), *E.Group,
 			E.bInfo ? TEXT("字") : E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
@@ -762,6 +883,7 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabDistricts", "区域"), 4, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), 2, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabLibrary", "库"), 5, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), 3, FText::GetEmpty()) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]

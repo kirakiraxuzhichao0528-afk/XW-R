@@ -4020,7 +4020,7 @@ void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSe
 }
 
 /** 托管下令那一刻：挑好目标填进 Job；挑不到返回 false 并写原因（检查、执行共用，玩家介入 A-7d） */
-static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FPersonJob& Job, FString& OutWhy)
+static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FPersonJob& Job, FString& OutWhy, FItemHandle Map)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->IsOnMap()) { OutWhy = TEXT("不在地图上"); return false; }
@@ -4038,6 +4038,15 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 		return false;
 	case EPersonJobKind::Explore:
 	{
+		if (Map.IsSet())   // 指定了哪一卷（玩家介入 E-7c，库页「交给…」）
+		{
+			const FTreasureSite* Site = World.TreasureSites.FindByPredicate([Map](const FTreasureSite& S) { return S.Map == Map; });
+			if (!Site || !IsMapOf(World, Map, P->Civilization)) { OutWhy = TEXT("这不是本文明库里的宝图"); return false; }
+			if (TakenTargets(World, Person).Contains(Site->Tile)) { OutWhy = TEXT("这一处已经托管给别人去探了"); return false; }
+			if (Site->Explorer.IsSet() && Site->Explorer != Person && World.GetEntities().FindPerson(Site->Explorer)) { OutWhy = TEXT("那一处已经有人在探"); return false; }
+			Job.TargetTile = Site->Tile;
+			return true;
+		}
 		const FExploreChoice C = FindExploreSite(World, P->Civilization, P->TileIndex, { P->TileIndex }, TakenTargets(World, Person), Person);
 		if (C.Tile == INDEX_NONE) { OutWhy = TEXT("附近没有能探的藏宝点（要库里有宝图、见过那一处）"); return false; }
 		Job.TargetTile = C.Tile;
@@ -4105,18 +4114,18 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	}
 }
 
-FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FItemHandle Map)
 {
 	FPersonJob Job;
 	FString Why;
-	return PickDelegateTarget(World, Person, Kind, Job, Why) ? FString() : Why;
+	return PickDelegateTarget(World, Person, Kind, Job, Why, Map) ? FString() : Why;
 }
 
-void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind)
+void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FItemHandle Map)
 {
 	FPersonJob Job;
 	FString Why;
-	if (PickDelegateTarget(World, Person, Kind, Job, Why)) { World.PersonJobs.Add(Person, Job); }
+	if (PickDelegateTarget(World, Person, Kind, Job, Why, Map)) { World.PersonJobs.Add(Person, Job); }
 }
 
 void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)

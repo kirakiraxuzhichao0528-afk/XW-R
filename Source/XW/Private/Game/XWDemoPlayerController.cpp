@@ -2242,7 +2242,8 @@ void AXWDemoPlayerController::RefreshCityPanel(bool bForce)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCityHandle City = MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle();
 	if (!World || !City.IsSet()) { CityPanelData = FXWCityPanelData(); return; }
-	XWCityPanel::Build(*World, City, XWYogStart::FindYogCivilization(*World), CityPanelData);
+	if (City != CityLibraryCity) { CityLibraryOpen = FItemHandle(); CityLibraryCity = City; }   // 换了城：库页收起
+	XWCityPanel::Build(*World, City, XWYogStart::FindYogCivilization(*World), CityPanelData, CityLibraryOpen);
 	CityPanelData.OpenTab = CityTabRequest;   // 事件跳过来要开哪一页（A-8e）
 	CityPanelData.OpenTabSerial = CityTabSerial;
 }
@@ -2254,6 +2255,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
 	if (Entry.bInfo) { return; }   // 区域页的一行字（E-7a）
+	if (Entry.LibraryToggle.IsSet()) { CityLibraryOpen = CityLibraryOpen == Entry.LibraryToggle ? FItemHandle() : Entry.LibraryToggle; RefreshCityPanel(true); return; }   // 库页展开 / 收起（E-7c）
 	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
@@ -2284,6 +2286,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (!City) { return; }
 	const FCommandResult Result = Mode->IssuePlayerCommand(Entry.Command, City->Civilization);
 	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：成了"), *Entry.Label) : Result.Text), !Result.bOk);
+	if (Result.bOk && Entry.Page == 5) { CityLibraryOpen = FItemHandle(); }   // 库页：穿上了 / 交出去了就收起（E-7c）
 	Mode->RefreshViewForDev();
 	RefreshCityPanel(true);
 }
