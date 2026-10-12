@@ -450,6 +450,34 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				AddPost(FString::Printf(TEXT("%s ——离岗"), *Cz.Name), C);
 			}
 
+			// 耕…（E-7e）：进选格模式，能耕的格（指令层检查过的，有人在耕的也算——两人对调）亮起
+			{
+				FXWCityPanelEntry& Work = Out.Entries.AddDefaulted_GetRef();
+				Work.Page = 2;
+				Work.Group = TEXT("城里的人");
+				Work.Label = FString::Printf(TEXT("%s ——耕…"), *Cz.Name);
+				Work.Command.Verb = ECommandVerb::WorkTile;
+				Work.Command.Issuer = Cz.Handle;
+				Work.bPlace = true;
+				Work.bWork = true;
+				const FCommandResult First = XWCommand::Check(World, Work.Command);   // 不带格：人这一头的原因（在当专家、罢工）先出来
+				if (!First.bOk && First.Code != TEXT("CannotWork")) { Work.bEnabled = false; Work.Reason = First.Text; }
+				else
+				{
+					TArray<int32> Workable;
+					World.GetCities().GetWorkableTiles(Handle, World.GetGrid(), World.CityParams, Workable);
+					Workable.Sort();
+					for (int32 T : Workable)
+					{
+						FXWCommand C = Work.Command;
+						C.Tile = T;
+						if (XWCommand::Check(World, C).bOk) { Work.PlaceTiles.Add(T); }
+					}
+					Work.bEnabled = Work.PlaceTiles.Num() > 0;
+					Work.Reason = Work.bEnabled ? FString() : TEXT("没有能耕的格");
+				}
+			}
+
 			// 门·万界之门·咫尺天涯（C-1g）：把城里的人直接传到主角去过或看得见的格
 			const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
 			if (Hero.IsSet() && Cz.Handle != Hero)

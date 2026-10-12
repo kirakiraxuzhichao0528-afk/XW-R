@@ -88,6 +88,13 @@ namespace XWCityYields
 		const FCityGrowthParams& GrowthParams,
 		const FDistrictRegistry* Districts = nullptr);   // 给了就跳过专家、收回专家手上的地（当专家不耕地，AI d4 补）
 
+	/**
+	 * 这座城的市民能不能被指定去耕这一格（玩家介入 E-7e，指令「耕这一格」）：与自动分配同一套条件——
+	 * 在工作范围里、本城领土、不是市中心、地形能耕、不是构筑神迹格 / 区域格 / 在建占着的格。@return 不能的原因；空 = 能
+	 */
+	XWCORE_API FString CheckWorkTile(FCityHandle City, int32 Tile, const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
+		const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts);
+
 	/** 这一格能不能被市民工作（山脉与水域不能） */
 	XWCORE_API bool IsTileWorkable(const FTile& Tile);
 }

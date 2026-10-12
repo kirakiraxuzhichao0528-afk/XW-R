@@ -439,6 +439,7 @@ void AXWDemoPlayerController::EnterGame()
 					const FXWCityPanelEntry& E = WeakThis->PlaceEntry;
 					if (E.bLeave) { return FText::FromString(FString::Printf(TEXT("「%s」从哪一格出城（青蓝的格）· 右键或 Esc 取消"), *E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
 					if (E.bAim) { return FText::FromString(TEXT("城出手：点朱砂格上的敌人（左键或右键）· Esc 取消")); }   // A-8e
+					if (E.bWork) { return FText::FromString(FString::Printf(TEXT("「%s」耕哪一格（赤金的格）· 右键或 Esc 取消"), *E.Label.Left(E.Label.Find(TEXT(" ——"))))); }   // E-7e
 					const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
 					return FText::FromString(FString::Printf(TEXT("给「%s」选一格（淡绿的格能放，数字是相邻加成）· 右键或 Esc 取消"), *What));
 				})
@@ -2322,8 +2323,8 @@ void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
 	MapHighlights->Markers.Reset();
 	for (int32 Tile : Entry.PlaceTiles)
 	{
-		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : !Entry.Ability.IsNone() ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂、主角能力（C-1d）赤金
-		if (Entry.bLeave || Entry.bAim || !Entry.PlaceWonder.IsNone() || !Entry.Ability.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
+		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : Entry.bWork ? XWHighlightColors::Selected : !Entry.Ability.IsNone() ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂、主角能力（C-1d）赤金
+		if (Entry.bLeave || Entry.bAim || Entry.bWork || !Entry.PlaceWonder.IsNone() || !Entry.Ability.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
 		// 只标这种区域的主产出（加得最多的那一种），越大越亮（用户 2026-10-09 定甲）
 		const FYields Y = PreviewAdjacency(*World, Entry.PlaceDistrict, Entry.Command.City, Tile);
 		float Best = 0.0f;
@@ -2423,6 +2424,19 @@ void AXWDemoPlayerController::FillPlacementLines()
 		if (PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(TEXT("从这一格出城")); }
 		return;
 	}
+	if (PlaceEntry.bWork)   // 耕…（E-7e）：这一格的产出；有人在耕写两人对调
+	{
+		if (!PlaceEntry.PlaceTiles.Contains(Hover)) { return; }
+		const FCivilization* Civ = World->GetEntities().FindCivilization(City->Civilization);
+		const FCivilizationProgress NoProgress;
+		BattlePreviewLines.Add(TEXT("耕这一格：") + XWData::FormatYields(FYieldTable::GetPlaceholder().ComputeTileYields(World->GetMap(), Hover, Civ ? &Civ->Progress : &NoProgress)));
+		for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments)
+		{
+			const FPerson* Q = W.Value == Hover ? World->GetEntities().FindPerson(W.Key) : nullptr;
+			if (Q && W.Key != PlaceEntry.Command.Issuer) { BattlePreviewLines.Add(FString::Printf(TEXT("现在是「%s」在耕，两人对调"), *Q->Name)); }
+		}
+		return;
+	}
 	if (PlaceEntry.PlaceTiles.Contains(Hover))
 	{
 		BattlePreviewLines.Add(TEXT("可以放在这里"));
@@ -2463,7 +2477,7 @@ void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
 		ShowToast(FText::FromString(TEXT("这一格不能放：") + Check.Text), true);   // 不退出放置模式
 		return;
 	}
-	const TArray<FString> Warnings = (PlaceEntry.bLeave || PlaceEntry.bAim) ? TArray<FString>() : PlacementWarnings(Tile);   // 出城、城出手没有后果要确认
+	const TArray<FString> Warnings = (PlaceEntry.bLeave || PlaceEntry.bAim || PlaceEntry.bWork) ? TArray<FString>() : PlacementWarnings(Tile);   // 出城、城出手没有后果要确认
 	if (Warnings.Num() == 0) { IssuePlacement(Tile); return; }
 	// 有后果：先确认（用户 2026-10-09 定甲）
 	ClosePlaceConfirm();
@@ -2511,7 +2525,7 @@ void AXWDemoPlayerController::IssuePlacement(int32 Tile)
 	C.Tile = Tile;
 	const FString Label = PlaceEntry.Label;
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, City->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? (PlaceEntry.bAim ? FString(TEXT("城出手：打了")) : FString::Printf(TEXT("%s：%s"), *Label.Left(Label.Find(TEXT(" · "))), PlaceEntry.bLeave ? TEXT("出城了") : TEXT("排进去了"))) : Result.Text), !Result.bOk);
+	ShowToast(FText::FromString(Result.bOk ? (PlaceEntry.bAim ? FString(TEXT("城出手：打了")) : FString::Printf(TEXT("%s：%s"), *Label.Left(Label.Find(TEXT(" · "))), PlaceEntry.bLeave ? TEXT("出城了") : PlaceEntry.bWork ? TEXT("耕上了") : TEXT("排进去了"))) : Result.Text), !Result.bOk);
 	if (!Result.bOk) { return; }   // 没成：留在放置模式
 	EndPlacement();
 	Mode->RefreshViewForDev();

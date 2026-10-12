@@ -36,6 +36,8 @@ struct FXWCityPanelEntry
 	bool bInfo = false;
 	/** 点了镜头对到这一格（区域页「看位置」，E-7a） */
 	int32 FocusTile = INDEX_NONE;
+	/** 人页「耕…」（E-7e）：点了进选格模式，PlaceTiles 是他能耕的格，Command 是这个人的「耕这一格」 */
+	bool bWork = false;
 	/** 库页「给…穿上」「交给…」（E-7c）：点了展开 / 收起这一件下面的人 */
 	FItemHandle LibraryToggle;
 	/** 人页「出城」（A-8d）：点了进选格模式，PlaceTiles 是城周围能出去的格，Command 是这个人的「出城」 */

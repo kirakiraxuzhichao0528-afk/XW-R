@@ -141,13 +141,14 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::UseAbility:          return TEXT("用能力");
 	case ECommandVerb::Sacrifice:           return TEXT("献祭");
 	case ECommandVerb::CityPass:            return TEXT("城空过");
+	case ECommandVerb::WorkTile:            return TEXT("耕这一格");
 	default:                                return TEXT("?");
 	}
 }
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -575,6 +576,17 @@ namespace
 			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("交战中不能待命，轮到他时用空过")); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), TEXT("已经在待命了")) : Ok();
 		}
+		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：城里的人、没罢工、没在当专家；格的条件同自动分配
+		{
+			const FCityHandle Home = World.GetCities().GetCityOf(A);
+			if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), TEXT("要在城里")); }
+			if (P.bOnStrike) { return Fail(TEXT("OnStrike"), TEXT("在罢工，不耕地")); }
+			if (World.GetDistricts().GetSpecialistDistrict(A).IsSet()) { return Fail(TEXT("IsSpecialist"), TEXT("在当专家，先离岗")); }
+			const FCity* City = World.GetCities().Find(Home);
+			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), TEXT("已经在耕这一格")); }
+			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts());
+			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotWork"), Why);
+		}
 		case ECommandVerb::CityPass:   // 城空过（A-8e）：正轮到这座城出手
 			return World.BattleZones.ContainsByPredicate([&C](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == C.City; })
 				? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
@@ -768,6 +780,24 @@ namespace
 		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C);
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), TEXT("没轮到这座城出手"));
+		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：那一格有人就两人对调；他原来闲着，那人当场重新自动派地
+		{
+			const FCityHandle Home = World.GetCities().GetCityOf(A);
+			FCity* City = World.GetCities().Find(Home);
+			if (!City) { return Fail(TEXT("NotInCity"), TEXT("要在城里")); }
+			const int32* Old = City->WorkAssignments.Find(A);
+			const int32 OldTile = Old ? *Old : INDEX_NONE;
+			FPersonHandle Other;
+			for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments) { if (W.Value == C.Tile && W.Key != A) { Other = W.Key; break; } }
+			City->WorkAssignments.Add(A, C.Tile);
+			if (Other.IsSet())
+			{
+				if (OldTile != INDEX_NONE) { City->WorkAssignments.Add(Other, OldTile); }
+				else { City->WorkAssignments.Remove(Other); }
+			}
+			World.ReassignCitizensNow(Home);
+			return Ok();
+		}
 		case ECommandVerb::Dequeue:
 		{
 			FCity* City = World.GetCities().Find(C.City);

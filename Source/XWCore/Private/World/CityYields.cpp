@@ -146,6 +146,26 @@ void UnassignCitizen(FCityHandle CityHandle, FPersonHandle Citizen, FCityRegistr
 	}
 }
 
+FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
+	const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts)
+{
+	const FCity* City = Cities.Find(CityHandle);
+	if (!City) { return TEXT("没有这座城"); }
+	if (!Grid.IsValidIndex(TileIndex)) { return TEXT("没有这一格"); }
+	if (TileIndex == City->CenterTile) { return TEXT("市中心不用人耕"); }
+	TArray<int32> Workable;
+	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
+	if (!Workable.Contains(TileIndex)) { return TEXT("不在这座城的工作范围里"); }
+	if (Cities.GetTileOwner(TileIndex) != CityHandle) { return TEXT("不是这座城的领土"); }
+	if (!IsTileWorkable(Map.GetTile(TileIndex))) { return TEXT("这种地形耕不了（山脉、水域）"); }
+	if (Map.HasConstructedWonder(TileIndex)) { return TEXT("构筑神迹占着这一格"); }
+	if (Districts.HasDistrictAt(TileIndex)) { return TEXT("区域占着这一格"); }
+	TSet<int32> Reserved;
+	XWProduction::GetReservedTiles(Cities, Reserved);
+	if (Reserved.Contains(TileIndex)) { return TEXT("在建的区域或构筑神迹占着这一格"); }
+	return FString();
+}
+
 void AutoAssignCitizens(FCityHandle CityHandle,
 	FCityRegistry& Cities, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid,
