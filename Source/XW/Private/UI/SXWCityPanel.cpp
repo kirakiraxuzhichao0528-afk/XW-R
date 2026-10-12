@@ -480,11 +480,53 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const FPerson* Def = World.GetEntities().FindPerson(Defender);
 		const FPerson* Sho = World.GetEntities().FindPerson(Shooter);
 		Out.Defense.Add(Obs.bWalls ? FString::Printf(TEXT("城墙：有 · 减伤 %.0f%%"), XWCityDefense::GetWallReduction(World, Handle) * 100.0f) : FString(TEXT("城墙：没有（没有城墙不能出手）")));
-		Out.Defense.Add(Def ? FString::Printf(TEXT("守军：%s · 神性 %.0f"), *Def->Name, XWCombat::GetHealth(*Def, World.CombatParams)) : FString(TEXT("守军：没有（城防空了）")));
-		Out.Defense.Add(Sho ? FString::Printf(TEXT("出手守军：%s · 射程 %d"), *Sho->Name, XWEquip::GetWeaponRange(World, Shooter)) : FString(TEXT("出手守军：没有")));
+		// 守军候选全列（E-7d）：挨打按有效耐力 + 智力、出手按有效力量 + 智力从高到低（同分按候选序）；标记以规则选出的那个人为准
+		TArray<FPersonHandle> Candidates;
+		XWCityDefense::GetCandidates(World, Handle, Candidates);
+		auto Ranked = [&World, &Candidates](EAttribute A, EAttribute B)
+		{
+			TArray<FPersonHandle> Sorted = Candidates;
+			Sorted.StableSort([&World, A, B](const FPersonHandle& X, const FPersonHandle& Y)
+			{
+				const FPerson* PX = World.GetEntities().FindPerson(X);
+				const FPerson* PY = World.GetEntities().FindPerson(Y);
+				return PX && PY && PX->GetEffectiveAttribute(A) + PX->GetEffectiveAttribute(B) > PY->GetEffectiveAttribute(A) + PY->GetEffectiveAttribute(B);
+			});
+			return Sorted;
+		};
+		if (Candidates.Num() == 0) { Out.Defense.Add(TEXT("挨打的守军：没有（城防空了）")); }
+		else
+		{
+			Out.Defense.Add(TEXT("挨打的守军（耐力 + 智力从高到低）："));
+			for (FPersonHandle H : Ranked(EAttribute::Endurance, EAttribute::Intelligence))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				Out.Defense.Add(FString::Printf(TEXT("  %s · 耐力+智力 %.0f · 神性 %.0f%s"), *P->Name, P->GetEffectiveAttribute(EAttribute::Endurance) + P->GetEffectiveAttribute(EAttribute::Intelligence),
+					XWCombat::GetHealth(*P, World.CombatParams), H == Defender ? TEXT("（下一个挨打）") : TEXT("")));
+			}
+			Out.Defense.Add(Obs.bWalls ? FString(TEXT("出手的守军（力量 + 智力从高到低）：")) : FString(TEXT("出手的守军（力量 + 智力从高到低；没有城墙，不能出手）：")));
+			for (FPersonHandle H : Ranked(EAttribute::Strength, EAttribute::Intelligence))
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				Out.Defense.Add(FString::Printf(TEXT("  %s · 力量+智力 %.0f · 射程 %d%s"), *P->Name, P->GetEffectiveAttribute(EAttribute::Strength) + P->GetEffectiveAttribute(EAttribute::Intelligence),
+					XWEquip::GetWeaponRange(World, H), H == Shooter && Obs.bWalls ? TEXT("（出手）") : TEXT("")));
+			}
+		}
 		const bool bTurn = World.BattleZones.ContainsByPredicate([Handle](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == Handle; });
-		Out.Defense.Add(FString::Printf(TEXT("%s%s%s"), XWCityDefense::IsEngaged(World, Handle) ? TEXT("交战中") : TEXT("没在交战"),
-			XWCityDefense::IsSurrounded(World, Handle) ? TEXT(" · 被围") : TEXT(""), bTurn ? TEXT(" · 正轮到这座城出手") : TEXT("")));
+		const bool bEngaged = XWCityDefense::IsEngaged(World, Handle);
+		const bool bSurrounded = XWCityDefense::IsSurrounded(World, Handle);
+		Out.Defense.Add(FString::Printf(TEXT("%s%s%s"), bEngaged ? TEXT("交战中") : TEXT("没在交战"), bSurrounded ? TEXT(" · 被围") : TEXT(""), bTurn ? TEXT(" · 正轮到这座城出手") : TEXT("")));
+		Out.Defense.Add(bSurrounded ? FString(TEXT("恢复：被围，城里的人不回"))
+			: bEngaged ? FString::Printf(TEXT("恢复：交战期间城里的人合计每回合最多回 %.0f（先给挨打的守军，再按市民顺序）"), XWCombat::GetCityEngagedRecovery(World, Handle))
+			: FString(TEXT("恢复：没在交战，照常恢复")));
+		{
+			TSet<int32> EnemyTiles;   // 城周围一格站着的敌人（能站人的格全被站满才算被围，以上面的判断为准）
+			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
+			{
+				if (O.IsOnMap() && O.IsStanding() && World.GetGrid().GetDistance(O.TileIndex, City->CenterTile) == 1 && XWCityDefense::IsHostileTo(World, H, Handle)) { EnemyTiles.Add(O.TileIndex); }
+			});
+			Out.Defense.Add(FString::Printf(TEXT("城周围有 %d 格站着敌人"), EnemyTiles.Num()));
+		}
 
 		// 出手：射程里站着的敌人，指令层检查过的才算目标
 		FXWCityPanelEntry& Aim = Out.Entries.AddDefaulted_GetRef();
