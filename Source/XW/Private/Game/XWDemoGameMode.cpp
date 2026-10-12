@@ -358,11 +358,11 @@ void AXWDemoGameMode::StepTurn()
 	{
 		return;
 	}
-	if (World->bGameOver)   // 玩家操控的犹格文明覆灭（A-2）：不再结束回合；正式的失败画面在 E-9
+	if (World->bGameOver)   // 玩家操控的犹格文明覆灭（A-2）：不再结束回合，再弹一次失败画面（E-9）
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowNotice(TEXT("Notice.GameOver.YogFallen"));
+			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面（E-9）；苏醒随 F-1 接
 		}
 		return;
 	}
@@ -487,7 +487,7 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 		QueuedTurns = 0;
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowNotice(TEXT("Notice.GameOver.YogFallen"));
+			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面（E-9）；苏醒随 F-1 接
 		}
 	}
 

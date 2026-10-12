@@ -1578,6 +1578,44 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 }
 
 // ---------------------------------------------------------------------------
+// 失败画面（玩家介入 E-9）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport) { return; }
+	const FCivilizationHandle Viewer = XWYogStart::FindYogCivilization(*World).IsSet() ? XWYogStart::FindYogCivilization(*World) : KnownYogCiv;
+	XWGameOver::Build(*World, Viewer, bAwakening, GameOverData);
+	CloseGameOver();
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	GameOverRoot = SNew(SXWGameOverPanel)
+		.Data(GameOverData)
+		.OnLoad_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseGameOver(); WeakThis->OpenLoadPage(); } })
+		.OnMainMenu_Lambda([WeakThis]() { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->ReturnToFrontEnd(); } })
+		.OnStay_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseGameOver(); } });   // 留下来看地图：回合已经不能再过
+	GEngine->GameViewport->AddViewportWidgetContent(GameOverRoot.ToSharedRef(), ZOrderPauseMenu - 4);
+	bGameOverOpen = true;
+	SetCameraLocked(true);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::CloseGameOver()
+{
+	if (!bGameOverOpen) { return; }
+	bGameOverOpen = false;
+	RemoveWidget(GameOverRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::OpenLoadPage()
+{
+	OpenPauseMenu();
+	if (bPauseMenuOpen && PauseMenu.IsValid()) { PauseMenu->ShowLoadPage(); }
+}
+
+// ---------------------------------------------------------------------------
 // 打造弹窗（玩家介入 E-7f）
 // ---------------------------------------------------------------------------
 
@@ -3405,6 +3443,7 @@ void AXWDemoPlayerController::TickNotifications()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle CivHandle = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
 	const FCivilization* Civ = World ? World->GetEntities().FindCivilization(CivHandle) : nullptr;
+	if (Civ) { KnownYogCiv = CivHandle; }   // 失败画面（E-9）：覆灭之后文明删了，靠这里记着的筛编年史
 	if (!World || !Civ) { return; }
 	const int32 Turn = World->GetCurrentTurn();
 
@@ -3803,7 +3842,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 bool AXWDemoPlayerController::IsHotkeyBlocked() const
 {
-	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen
+	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
 		|| bCapitalPicking || bChildPickOpen || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
 }
 
@@ -4232,6 +4271,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bCraftOpen && CraftRoot.IsValid())   // 打造弹窗（E-7f）
 	{
 		Focus = CraftRoot;
+	}
+	else if (bGameOverOpen && GameOverRoot.IsValid())   // 失败画面（E-9）
+	{
+		Focus = GameOverRoot;
 	}
 	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
 	{

@@ -22,6 +22,7 @@
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
 #include "UI/SXWCraftPanel.h"
+#include "UI/SXWGameOverPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
@@ -243,6 +244,12 @@ public:
 	/** 照打造弹窗操作（代码见 `FOnXWCraftAction`）；开发命令：Op = 开 / 装备 n / 换 n / 选 n / 奇珍 n / 确认；空 = 打出弹窗 */
 	void OnCraftAction(int32 Code, int32 Index);
 	FString CraftForDev(const FString& Op, int32 N);
+	/** 失败画面（E-9）：bAwakening = 阿撒托斯苏醒，否则犹格文明覆灭。GameMode 结算出覆灭时调，开发命令 `XW.Dev.GameOver` 也走这里（只弹画面，不改世界） */
+	void OpenGameOver(bool bAwakening);
+	void CloseGameOver();
+	FString DescribeGameOverForDev() const { return bGameOverOpen ? XWGameOver::Describe(GameOverData) : FString(TEXT("失败画面没开")); }
+	/** 打开暂停菜单并翻到读档页 */
+	void OpenLoadPage();
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
@@ -505,6 +512,12 @@ private:
 	void ClosePromote();
 	void RefreshPromote();
 	void IssuePromote(const struct FXWCommand& Command);
+	// 失败画面（玩家介入 E-9）
+	TSharedPtr<SWidget> GameOverRoot;
+	FXWGameOverData GameOverData;
+	bool bGameOverOpen = false;
+	/** 犹格文明的句柄：覆灭后文明就删了，失败画面要靠这里记着的筛编年史 */
+	FCivilizationHandle KnownYogCiv;
 	// 打造弹窗（玩家介入 E-7f）
 	TSharedPtr<SWidget> CraftRoot;
 	FXWCraftState CraftState;

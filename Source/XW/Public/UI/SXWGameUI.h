@@ -70,6 +70,8 @@ public:
 
 	/** 每次打开时回到主页 */
 	void ResetToMainPage();
+	/** 直接翻到读档页（失败画面「读档」，E-9） */
+	void ShowLoadPage() { ShowPage(EPage::Load); }
 
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;

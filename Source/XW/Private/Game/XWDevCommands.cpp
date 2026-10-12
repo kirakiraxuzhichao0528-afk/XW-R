@@ -2504,6 +2504,15 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
 	}
 	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
+	/** 失败画面（E-9）：覆灭 / 苏醒 = 只弹画面看样子（不改世界）；关 = 当作点了「留下来看地图」；不带参数打出画面内容 */
+	void DevGameOver(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		if (Args.Num() >= 1 && Args[0] == TEXT("关")) { PC->CloseGameOver(); }
+		else if (Args.Num() >= 1) { PC->OpenGameOver(Args[0] == TEXT("苏醒")); }
+		XW_DEV_LOG(TEXT("%s"), *PC->DescribeGameOverForDev());
+	}
 	/** 快捷键（E-8b）：当作按了这个键（T / P / R / K / C / N），走同一个处理函数 */
 	void DevKey(const TArray<FString>& Args)
 	{
@@ -2930,6 +2939,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明的人：站在地图上的，或本国城里的（E-6a）；- = 取消。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevGameOver, "XW.Dev.GameOver", "失败画面（E-9）：覆灭 / 苏醒 = 只弹画面看样子，不改世界；关 = 当作点了「留下来看地图」；不带参数打出画面内容。用法：XW.Dev.GameOver [覆灭 | 苏醒 | 关]", DevGameOver)
 	XW_DEV_COMMAND(GXWDevKey, "XW.Dev.Key", "快捷键（E-8b）：当作按了这个键，走和键盘同一个处理函数。用法：XW.Dev.Key <T 星位图 | P 政令 | R 信条 | K 外交 | C 首都 | N 下一个没命令的人>", DevKey)
 	XW_DEV_COMMAND(GXWDevSettings, "XW.Settings", "设置（E-8a）：大模型 开 / 关（存进设置文件、当场生效）；指引 开 / 关（这一局的新手指引）；不带参数打出现在的设置（密钥只说有没有、来自哪里）。用法：XW.Settings [大模型 开 | 大模型 关 | 指引 开 | 指引 关]", SettingsCmd)
 	XW_DEV_COMMAND(GXWDevCityCraft, "XW.City.Craft", "打造弹窗（E-7f）：开 = 对选中的城（没选中选首都）当作点了产出页「挂：打造…」；装备 n = 选第 n 件装备（从 0 数）；换 n = 展开 / 收起第 n 件安抚物；选 n = 换上列表第 n 项；奇珍 n = 选第 n 种奇珍；确认 = 点「挂上」，打出结果和城市面板；不带参数 = 打出弹窗。用法：XW.City.Craft [开 | 装备 n | 换 n | 选 n | 奇珍 n | 确认]", CityCraft)
