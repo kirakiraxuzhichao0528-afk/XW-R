@@ -94,6 +94,7 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 	OnOpenOracle = InArgs._OnOpenOracle;
 	OnOpenPolicy = InArgs._OnOpenPolicy;
 	OnOpenCreed = InArgs._OnOpenCreed;
+	OnOpenNewspaper = InArgs._OnOpenNewspaper;
 	TFunction<const FXWTopBarData*()> Get = DataGetter;
 	auto Text = [Get](TFunction<FString(const FXWTopBarData&)> F)
 	{
@@ -162,6 +163,14 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 				.FontSize(EXWFontSize::Caption)
 				.Text(LOCTEXT("StarChart", "星位图"))
 				.OnClicked_Lambda([this]() { OnOpenStarChart.ExecuteIfBound((int32)EProgressTree::Num); })
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.0f, 0.0f, 0.0f, 0.0f)
+			[
+				SNew(SXWButton)
+				.Kind(EXWButtonKind::Secondary)
+				.FontSize(EXWFontSize::Caption)
+				.Text(LOCTEXT("Newspaper", "报纸"))
+				.OnClicked_Lambda([this]() { OnOpenNewspaper.ExecuteIfBound(); })
 			]
 		]
 	];

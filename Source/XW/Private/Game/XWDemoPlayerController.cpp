@@ -26,6 +26,7 @@
 #include "Game/XWDemoGameMode.h"
 #include "Game/XWGameUserSettings.h"
 #include "LLM/XWLLMClient.h"
+#include "World/Newspaper.h"
 #include "Game/XWSaveFile.h"
 #include "Game/XWSessionSubsystem.h"
 #include "Look/XWLookSubsystem.h"
@@ -464,6 +465,7 @@ void AXWDemoPlayerController::EnterGame()
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
 			.OnOpenCreed_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
+			.OnOpenNewspaper_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenNewspaper(0); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -494,7 +496,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen || WeakThis->bNewspaperOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -836,7 +838,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNewspaperOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1607,6 +1609,42 @@ void AXWDemoPlayerController::CloseGameOver()
 	bGameOverOpen = false;
 	RemoveWidget(GameOverRoot);
 	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::OpenNewspaper(int32 Number)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport) { return; }
+	XWNewspaperPanel::Build(*World, Number, NewspaperData);
+	if (!bNewspaperOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		NewspaperRoot = SNew(SXWNewspaperPanel)
+			.DataGetter([WeakThis]() -> const FXWNewspaperData* { return WeakThis.IsValid() ? &WeakThis->NewspaperData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseNewspaper(); } })
+			.OnAction_Lambda([WeakThis](int32 Code) { if (WeakThis.IsValid()) { WeakThis->OnNewspaperAction(Code); } });
+		GEngine->GameViewport->AddViewportWidgetContent(NewspaperRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bNewspaperOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::CloseNewspaper()
+{
+	if (!bNewspaperOpen) { return; }
+	bNewspaperOpen = false;
+	RemoveWidget(NewspaperRoot);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::OnNewspaperAction(int32 Code)
+{
+	if (!bNewspaperOpen || NewspaperData.Published == 0) { return; }
+	const int32 Want = NewspaperData.Number + (Code == 0 ? -1 : 1);
+	if (Want < 1 || Want > NewspaperData.Published) { return; }
+	OpenNewspaper(Want);
 }
 
 void AXWDemoPlayerController::OpenLoadPage()
@@ -3534,6 +3572,22 @@ void AXWDemoPlayerController::TickNotifications()
 			AddHappening(MoveTemp(Hp));
 		}
 	}
+	// 报纸（E-10）：出了新的一期，大事里一行，点了打开那一期；读档、重开时已经出过的当看过
+	for (int32 N = 1, Published = XWNewspaper::GetPublishedCount(*World); N <= Published; ++N)
+	{
+		const FString Key = FString::Printf(TEXT("NP|%d"), N);
+		if (NotifySeenWonders.Contains(Key)) { continue; }
+		NotifySeenWonders.Add(Key);
+		if (bNewWorld) { continue; }
+		FNewspaperIssue Issue;
+		XWNewspaper::BuildIssue(*World, N, Issue);
+		FXWHappening Hp;
+		Hp.Key = Key;
+		Hp.Text = FString::Printf(TEXT("第 %d 期报纸出了（第 %d ~ %d 回合，%d 件事）"), N, Issue.FirstTurn, Issue.LastTurn, Issue.Items.Num());
+		Hp.Turn = Turn;
+		Hp.Newspaper = N;
+		AddHappening(MoveTemp(Hp));
+	}
 	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
 
 	// 拼条目：先事件（挡的在前），再大事（新的在上）；最多 8 条
@@ -3570,6 +3624,7 @@ void AXWDemoPlayerController::TickNotifications()
 		NotifyActions.Add([WeakThis, Copy]()
 		{
 			if (!WeakThis.IsValid()) { return; }
+			if (Copy.Newspaper > 0) { WeakThis->OpenNewspaper(Copy.Newspaper); return; }   // 报纸（E-10）
 			if (Copy.bStar) { WeakThis->OpenStarChart(3); return; }
 			const AXWDemoGameMode* M = WeakThis->GetDemoMode();
 			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
@@ -3842,7 +3897,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 bool AXWDemoPlayerController::IsHotkeyBlocked() const
 {
-	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
+	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen || bNewspaperOpen
 		|| bCapitalPicking || bChildPickOpen || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
 }
 
@@ -4275,6 +4330,10 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bGameOverOpen && GameOverRoot.IsValid())   // 失败画面（E-9）
 	{
 		Focus = GameOverRoot;
+	}
+	else if (bNewspaperOpen && NewspaperRoot.IsValid())   // 报纸（E-10）
+	{
+		Focus = NewspaperRoot;
 	}
 	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
 	{

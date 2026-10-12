@@ -41,6 +41,7 @@
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
+#include "World/Newspaper.h"
 
 namespace
 {
@@ -347,6 +348,12 @@ namespace
 		V.Field(TEXT("LuxuryMaxPieces"), P.LuxuryMaxPieces);
 	}
 
+	void Visit(FNewspaperParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("PeriodTurns"), P.PeriodTurns);
+		V.Field(TEXT("MaxItems"), P.MaxItems);
+	}
+
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FirstTurn"), P.FirstTurn);
@@ -570,6 +577,7 @@ namespace
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
+			MakeEntry<FNewspaperParams>(TEXT("Newspaper")),
 		};
 		return List;
 	}
@@ -757,3 +765,4 @@ XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)
+XW_DEFINE_PARAMS(FNewspaperParams)

@@ -305,3 +305,5 @@ Oracle,MaxLevel,3,神谕反噬（玩家介入 D-3c）：背离次数 1 只警告
 Oracle,RestraintDeathsPerLevel,1,反噬「节制」：每级死几个人
 Oracle,CrusadeRaidersPerLevel,1,反噬「讨伐」：附近每个巢穴每级多刷几只怪去袭击
 Oracle,PurgeConvertsPerLevel,2,反噬「清洗」：每级几个本国神的信徒改信那位异神
+Newspaper,PeriodTurns,20,报纸：几回合一期（玩家介入 E-10，占位）
+Newspaper,MaxItems,12,报纸：每期最多几条（重要度高的在前，同重要度先排旧的；占位）

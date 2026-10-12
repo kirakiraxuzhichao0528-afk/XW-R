@@ -23,6 +23,7 @@
 #include "UI/SXWTrialPanel.h"
 #include "UI/SXWCraftPanel.h"
 #include "UI/SXWGameOverPanel.h"
+#include "UI/SXWNewspaperPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
@@ -250,6 +251,12 @@ public:
 	FString DescribeGameOverForDev() const { return bGameOverOpen ? XWGameOver::Describe(GameOverData) : FString(TEXT("失败画面没开")); }
 	/** 打开暂停菜单并翻到读档页 */
 	void OpenLoadPage();
+	/** 报纸（E-10）：Number ≤ 0 = 最新一期；顶栏「报纸」、通知栏那一行、开发命令 `XW.Newspaper` 都走这里 */
+	void OpenNewspaper(int32 Number);
+	void CloseNewspaper();
+	/** 0 上一期 · 1 下一期 */
+	void OnNewspaperAction(int32 Code);
+	FString DescribeNewspaperForDev() const { return bNewspaperOpen ? XWNewspaperPanel::Describe(NewspaperData) : FString(TEXT("报纸面板没开")); }
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
@@ -428,6 +435,8 @@ private:
 		FPersonHandle Person;
 		FCityHandle City;
 		bool bStar = false;
+		/** 报纸第几期（E-10）：点了打开那一期；0 = 不是报纸 */
+		int32 Newspaper = 0;
 	};
 	TSharedPtr<SWidget> NotifyRoot;
 	TArray<FXWNotifyEntry> NotifyEntries;
@@ -512,6 +521,10 @@ private:
 	void ClosePromote();
 	void RefreshPromote();
 	void IssuePromote(const struct FXWCommand& Command);
+	// 报纸（玩家介入 E-10）
+	TSharedPtr<SWidget> NewspaperRoot;
+	FXWNewspaperData NewspaperData;
+	bool bNewspaperOpen = false;
 	// 失败画面（玩家介入 E-9）
 	TSharedPtr<SWidget> GameOverRoot;
 	FXWGameOverData GameOverData;

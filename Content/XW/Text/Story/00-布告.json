@@ -10,6 +10,7 @@
     {"Id": "Notice.Opening.Barrier", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Once": "一局一次", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
     {"Id": "Notice.Chronicle", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
     {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明覆灭", "Pages": [{"Text": "犹格文明覆灭了。门又合上了，这一次没有人在门外等。（占位）"}]},
+    {"Id": "Notice.Newspaper", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "门后的回声", "Pages": [{"Text": "犹格：「（占位）这些天门外又发生了这些事。我都看见了，现在讲给你听。」"}]},
     {"Id": "Notice.GameOver.Awakening", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "阿撒托斯苏醒", "Pages": [{"Text": "响动终于大到吵醒了做梦的那一位。梦醒了，梦里的一切也就散了。（占位）"}]},
     {"Id": "Notice.YogBorn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明诞生", "Pages": [{"Text": "门开了一道缝。{Subject}——你的城，立在这里了。"}]},
     {"Id": "Notice.Truth.Land", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：那片土地下藏着什么", "Pages": [{"Text": "犹格：「（占位）土地记得每一样埋进去的东西。」\n\n{Other}"}]},
