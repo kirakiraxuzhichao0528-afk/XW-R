@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWGameUserSettings.h"
+#include "Core/XWText.h"
 
 #include "Engine/Engine.h"
 #include "Engine/UserInterfaceSettings.h"
@@ -103,6 +104,7 @@ void UXWGameUserSettings::RestoreEditorUIScale()
 
 void UXWGameUserSettings::ApplyLanguage() const
 {
+	XWText::SetLanguage(Language);   // 文字表（日语版 T-0）
 	if (GIsEditor)
 	{
 		// ⚠️ 选原文语言时引擎自己会把预览视为关闭

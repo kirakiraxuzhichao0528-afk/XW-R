@@ -22,6 +22,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
+#include "Core/XWText.h"
+
 #define LOCTEXT_NAMESPACE "XWTopBar"
 
 namespace
@@ -169,7 +171,7 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 				SNew(SXWButton)
 				.Kind(EXWButtonKind::Secondary)
 				.FontSize(EXWFontSize::Caption)
-				.Text(LOCTEXT("Newspaper", "报纸"))
+				.Text(XWText::Get(TEXT("Newspaper.TopBar")))
 				.OnClicked_Lambda([this]() { OnOpenNewspaper.ExecuteIfBound(); })
 			]
 		]

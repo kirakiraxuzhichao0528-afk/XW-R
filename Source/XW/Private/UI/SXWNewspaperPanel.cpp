@@ -6,6 +6,7 @@
 #include "UI/XWWidgets.h"
 
 #include "Core/XWParams.h"
+#include "Core/XWText.h"
 #include "Story/StoryTable.h"
 #include "Story/StoryTypes.h"
 #include "World/Newspaper.h"
@@ -32,26 +33,35 @@ void XWNewspaperPanel::Build(const FXWWorld& World, int32 Number, FXWNewspaperDa
 	Out.Published = XWNewspaper::GetPublishedCount(World);
 	const FStoryDef* Story = XWStory::FindStory(TEXT("Notice.Newspaper"));
 	Out.Opening = Story && Story->Pages.Num() > 0 ? Story->Pages[0].Text : FString();
+	const FString Title = Story && !Story->Title.IsEmpty() ? Story->Title : XWText::Str(TEXT("Newspaper.TitleFallback"));
 	if (Out.Published == 0)
 	{
-		Out.Header = Story && !Story->Title.IsEmpty() ? Story->Title : FString(TEXT("报纸"));
-		Out.Note = FString::Printf(TEXT("第 %d 回合出第一期"), FMath::Max(1, XWParams::Get<FNewspaperParams>().PeriodTurns));
+		Out.Header = Title;
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("Turn"), XWText::Int(FMath::Max(1, XWParams::Get<FNewspaperParams>().PeriodTurns)));
+		Out.Note = XWText::StrF(TEXT("Newspaper.FirstIssueAt"), Args);
 		return;
 	}
 	Out.Number = Number <= 0 ? Out.Published : FMath::Clamp(Number, 1, Out.Published);
 	FNewspaperIssue Issue;
 	XWNewspaper::BuildIssue(World, Out.Number, Issue);
-	Out.Header = FString::Printf(TEXT("%s · 第 %d 期 · 第 %d ~ %d 回合"), Story && !Story->Title.IsEmpty() ? *Story->Title : TEXT("报纸"), Issue.Number, Issue.FirstTurn, Issue.LastTurn);
+	FFormatNamedArguments Head;
+	Head.Add(TEXT("Title"), FText::FromString(Title));
+	Head.Add(TEXT("Number"), XWText::Int(Issue.Number));
+	Head.Add(TEXT("First"), XWText::Int(Issue.FirstTurn));
+	Head.Add(TEXT("Last"), XWText::Int(Issue.LastTurn));
+	Out.Header = XWText::StrF(TEXT("Newspaper.Header"), Head);
 	for (const FNewspaperItem& Item : Issue.Items) { Out.Items.Add(Item.Text); }
-	Out.Note = Issue.Candidates == 0 ? FString(TEXT("这一段没有记下什么事"))
-		: Issue.Candidates > Issue.Items.Num() ? FString::Printf(TEXT("这一段一共 %d 件事，挑了重要的 %d 件"), Issue.Candidates, Issue.Items.Num())
-		: FString::Printf(TEXT("这一段一共 %d 件事"), Issue.Candidates);
+	FFormatNamedArguments Note;
+	Note.Add(TEXT("Total"), XWText::Int(Issue.Candidates));
+	Note.Add(TEXT("Picked"), XWText::Int(Issue.Items.Num()));
+	Out.Note = XWText::StrF(Issue.Candidates == 0 ? TEXT("Newspaper.NoteEmpty") : Issue.Candidates > Issue.Items.Num() ? TEXT("Newspaper.NotePicked") : TEXT("Newspaper.NoteAll"), Note);
 }
 
 FString XWNewspaperPanel::Describe(const FXWNewspaperData& D)
 {
-	if (!D.bValid) { return TEXT("报纸面板没开"); }
-	FString S = FString::Printf(TEXT("%s（共 %d 期）\n%s"), *D.Header, D.Published, *D.Opening);
+	if (!D.bValid) { return TEXT("Newspaper panel is not open"); }
+	FString S = FString::Printf(TEXT("%s (published: %d)\n%s"), *D.Header, D.Published, *D.Opening);
 	for (const FString& Item : D.Items) { S += TEXT("\n  · ") + Item; }
 	S += TEXT("\n") + D.Note;
 	return S;
@@ -112,7 +122,7 @@ void SXWNewspaperPanel::Rebuild()
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("Newspaper.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 		]
 	];
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 6.0f)
@@ -138,7 +148,7 @@ void SXWNewspaperPanel::Rebuild()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f)
 			[
-				SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Prev", "‹ 上一期")).IsEnabled(D->Number > 1).OnClicked_Lambda([this]() { OnAction.ExecuteIfBound(0); })
+				SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("Newspaper.Prev"))).IsEnabled(D->Number > 1).OnClicked_Lambda([this]() { OnAction.ExecuteIfBound(0); })
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.0f, 0.0f)
 			[
@@ -146,7 +156,7 @@ void SXWNewspaperPanel::Rebuild()
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f)
 			[
-				SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Next", "下一期 ›")).IsEnabled(D->Number < D->Published).OnClicked_Lambda([this]() { OnAction.ExecuteIfBound(1); })
+				SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("Newspaper.Next"))).IsEnabled(D->Number < D->Published).OnClicked_Lambda([this]() { OnAction.ExecuteIfBound(1); })
 			]
 		];
 	}

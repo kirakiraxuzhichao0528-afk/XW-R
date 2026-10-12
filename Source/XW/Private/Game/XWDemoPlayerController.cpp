@@ -27,6 +27,7 @@
 #include "Game/XWGameUserSettings.h"
 #include "LLM/XWLLMClient.h"
 #include "World/Newspaper.h"
+#include "Core/XWText.h"
 #include "Game/XWSaveFile.h"
 #include "Game/XWSessionSubsystem.h"
 #include "Look/XWLookSubsystem.h"
@@ -3583,7 +3584,12 @@ void AXWDemoPlayerController::TickNotifications()
 		XWNewspaper::BuildIssue(*World, N, Issue);
 		FXWHappening Hp;
 		Hp.Key = Key;
-		Hp.Text = FString::Printf(TEXT("第 %d 期报纸出了（第 %d ~ %d 回合，%d 件事）"), N, Issue.FirstTurn, Issue.LastTurn, Issue.Items.Num());
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("Number"), XWText::Int(N));
+		Args.Add(TEXT("First"), XWText::Int(Issue.FirstTurn));
+		Args.Add(TEXT("Last"), XWText::Int(Issue.LastTurn));
+		Args.Add(TEXT("Count"), XWText::Int(Issue.Items.Num()));
+		Hp.Text = XWText::StrF(TEXT("Newspaper.Notify"), Args);
 		Hp.Turn = Turn;
 		Hp.Newspaper = N;
 		AddHappening(MoveTemp(Hp));

@@ -3,6 +3,7 @@
 #include "World/Newspaper.h"
 
 #include "Core/XWParams.h"
+#include "Core/XWText.h"
 #include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/XWWorld.h"
@@ -42,7 +43,11 @@ bool BuildIssue(const FXWWorld& World, int32 Number, FNewspaperIssue& Out)
 		Item.Turn = R.Turn;
 		Item.Importance = 1;
 		Item.bStory = true;
-		Item.Text = R.CivName.IsEmpty() ? FString::Printf(TEXT("第 %d 回合，%s"), R.Turn, *R.Summary) : FString::Printf(TEXT("第 %d 回合，「%s」：%s"), R.Turn, *R.CivName, *R.Summary);
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("Turn"), XWText::Int(R.Turn));
+		Args.Add(TEXT("Civ"), FText::FromString(R.CivName));
+		Args.Add(TEXT("Summary"), FText::FromString(R.Summary));
+		Item.Text = XWText::StrF(R.CivName.IsEmpty() ? TEXT("Newspaper.StoryItemNoCiv") : TEXT("Newspaper.StoryItem"), Args);
 	}
 	Out.Candidates = All.Num();
 	All.StableSort([](const FNewspaperItem& A, const FNewspaperItem& B)

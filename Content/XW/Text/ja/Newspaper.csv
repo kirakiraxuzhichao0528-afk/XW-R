@@ -1,0 +1,15 @@
+﻿Key,Text
+# 新聞（プレイヤー介入 E-10；文字表の試行 T-0）
+Newspaper.TitleFallback,新聞
+Newspaper.Header,{Title} · 第 {Number} 号 · 第 {First} ～ {Last} ターン
+Newspaper.FirstIssueAt,第 {Turn} ターンに創刊号が出ます
+Newspaper.NoteEmpty,この期間に記録された出来事はありません
+Newspaper.NotePicked,この期間の出来事は全部で {Total} 件、重要な {Picked} 件を選びました
+Newspaper.NoteAll,この期間の出来事は全部で {Total} 件
+Newspaper.Close,閉じる（Esc）
+Newspaper.Prev,‹ 前の号
+Newspaper.Next,次の号 ›
+Newspaper.TopBar,新聞
+Newspaper.Notify,第 {Number} 号の新聞が出ました（第 {First} ～ {Last} ターン、{Count} 件）
+Newspaper.StoryItem,第 {Turn} ターン、「{Civ}」：{Summary}
+Newspaper.StoryItemNoCiv,第 {Turn} ターン、{Summary}

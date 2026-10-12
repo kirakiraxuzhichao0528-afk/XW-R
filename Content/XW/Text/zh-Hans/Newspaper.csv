@@ -1,0 +1,15 @@
+﻿Key,Text
+# 报纸（玩家介入 E-10；文字表试点 T-0）。占位符用 {Name}，两种语言要一致
+Newspaper.TitleFallback,报纸
+Newspaper.Header,{Title} · 第 {Number} 期 · 第 {First} ~ {Last} 回合
+Newspaper.FirstIssueAt,第 {Turn} 回合出第一期
+Newspaper.NoteEmpty,这一段没有记下什么事
+Newspaper.NotePicked,这一段一共 {Total} 件事，挑了重要的 {Picked} 件
+Newspaper.NoteAll,这一段一共 {Total} 件事
+Newspaper.Close,关闭（Esc）
+Newspaper.Prev,‹ 上一期
+Newspaper.Next,下一期 ›
+Newspaper.TopBar,报纸
+Newspaper.Notify,第 {Number} 期报纸出了（第 {First} ~ {Last} 回合，{Count} 件事）
+Newspaper.StoryItem,第 {Turn} 回合，「{Civ}」：{Summary}
+Newspaper.StoryItemNoCiv,第 {Turn} 回合，{Summary}
