@@ -492,7 +492,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -832,7 +832,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1574,6 +1574,124 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 }
 
 // ---------------------------------------------------------------------------
+// 打造弹窗（玩家介入 E-7f）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenCraft(FCityHandle City)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport || !City.IsSet()) { return; }
+	const FString Why = XWCraftPanel::CanOpen(*World, City);
+	if (!Why.IsEmpty()) { ShowToast(FText::FromString(Why), true); return; }
+	CraftState = FXWCraftState();
+	CraftState.City = City;
+	RefreshCraft();
+	if (!CraftData.bValid) { return; }
+	const FXWCraftCard* First = CraftData.Cards.FindByPredicate([](const FXWCraftCard& C) { return C.bReady; });   // 先选第一件凑得出单子的
+	if (!First && CraftData.Cards.Num() > 0) { First = &CraftData.Cards[0]; }
+	if (First) { XWCraftPanel::SelectEquipment(*World, CraftState, First->Id); RefreshCraft(); }
+	if (!bCraftOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		CraftRoot = SNew(SXWCraftPanel)
+			.DataGetter([WeakThis]() -> const FXWCraftData* { return WeakThis.IsValid() ? &WeakThis->CraftData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseCraft(); } })
+			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnCraftAction(Code, Index); } });
+		GEngine->GameViewport->AddViewportWidgetContent(CraftRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bCraftOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::CloseCraft()
+{
+	if (!bCraftOpen) { return; }
+	bCraftOpen = false;
+	RemoveWidget(CraftRoot);
+	RestoreInputAfterNotice();
+	RefreshCityPanel(true);
+}
+
+void AXWDemoPlayerController::RefreshCraft()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { CraftData = FXWCraftData(); return; }
+	XWCraftPanel::Build(*World, CraftState, CraftData);
+}
+
+void AXWDemoPlayerController::OnCraftAction(int32 Code, int32 Index)
+{
+	if (!bCraftOpen) { return; }
+	RefreshCraft();
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	switch (Code)
+	{
+	case 0:   // 选第 n 件装备：安抚物、奇珍按默认重新挑
+		if (CraftData.Cards.IsValidIndex(Index)) { XWCraftPanel::SelectEquipment(*World, CraftState, CraftData.Cards[Index].Id); }
+		break;
+	case 1:   // 展开 / 收起第 n 件安抚物的「换…」
+		CraftState.OpenSlot = CraftState.OpenSlot == Index ? INDEX_NONE : Index;
+		break;
+	case 2:   // 换上列表第 n 项
+		if (CraftData.Options.IsValidIndex(Index) && CraftState.Picks.IsValidIndex(CraftState.OpenSlot))
+		{
+			CraftState.Picks[CraftState.OpenSlot] = CraftData.Options[Index].Item;
+			CraftState.OpenSlot = INDEX_NONE;
+		}
+		break;
+	case 3:   // 选第 n 种奇珍
+		if (CraftData.Luxuries.IsValidIndex(Index)) { CraftState.Luxury = CraftData.Luxuries[Index].Id; }
+		break;
+	case 10:   // 挂上
+	{
+		if (!CraftData.bCanStart) { LastCraftResult = CraftData.Why; ShowToast(FText::FromString(CraftData.Why), true); return; }
+		const FCity* City = World->GetCities().Find(CraftState.City);
+		if (!City) { return; }
+		AXWDemoGameMode* M = GetDemoMode();
+		const FCommandResult Result = M->IssuePlayerCommand(CraftData.Command, City->Civilization);
+		const FXWCraftCard* Card = CraftData.Cards.FindByPredicate([this](const FXWCraftCard& C) { return C.Id == CraftState.Equipment; });
+		LastCraftResult = Result.bOk ? FString::Printf(TEXT("打造：挂上了（%s）"), Card ? *Card->Title : TEXT("?")) : Result.Text;
+		ShowToast(FText::FromString(LastCraftResult), !Result.bOk);
+		if (Result.bOk) { CloseCraft(); }
+		M->RefreshViewForDev();
+		return;
+	}
+	default: break;
+	}
+	RefreshCraft();
+}
+
+FString AXWDemoPlayerController::CraftForDev(const FString& Op, int32 N)
+{
+	if (Op == TEXT("开"))
+	{
+		OpenCityTabForDev(0);
+		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([](const FXWCityPanelEntry& E) { return E.bCraft; });
+		if (Entry == INDEX_NONE) { return TEXT("产出页没有「挂：打造…」（这座城挂不了打造）"); }
+		OnCityPanelEntry(Entry);
+	}
+	else if (Op == TEXT("装备")) { OnCraftAction(0, N); }
+	else if (Op == TEXT("换")) { OnCraftAction(1, N); }
+	else if (Op == TEXT("选")) { OnCraftAction(2, N); }
+	else if (Op == TEXT("奇珍")) { OnCraftAction(3, N); }
+	else if (Op == TEXT("确认"))
+	{
+		if (!bCraftOpen) { return TEXT("打造弹窗没开"); }
+		LastCraftResult.Reset();
+		OnCraftAction(10, 0);
+		RefreshCityPanel(true);
+		return LastCraftResult + TEXT("\n") + XWCityPanel::Describe(CityPanelData);
+	}
+	RefreshCraft();
+	return bCraftOpen ? XWCraftPanel::Describe(CraftData) : FString(TEXT("打造弹窗没开"));
+}
+
+// ---------------------------------------------------------------------------
 // 闯关弹窗（玩家介入 E-6c2）
 // ---------------------------------------------------------------------------
 
@@ -2256,6 +2374,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
 	if (Entry.bInfo) { return; }   // 区域页的一行字（E-7a）
+	if (Entry.bCraft) { OpenCraft(CityPanelData.City); return; }   // 挂打造：打开打造弹窗（E-7f）
 	if (Entry.LibraryToggle.IsSet()) { CityLibraryOpen = CityLibraryOpen == Entry.LibraryToggle ? FItemHandle() : Entry.LibraryToggle; RefreshCityPanel(true); return; }   // 库页展开 / 收起（E-7c）
 	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
@@ -4026,6 +4145,14 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bPromoteOpen && PromoteRoot.IsValid())   // 晋升弹窗（E-6b）
 	{
 		Focus = PromoteRoot;
+	}
+	else if (bTrialOpen && TrialRoot.IsValid())   // 闯关弹窗（E-6c2）
+	{
+		Focus = TrialRoot;
+	}
+	else if (bCraftOpen && CraftRoot.IsValid())   // 打造弹窗（E-7f）
+	{
+		Focus = CraftRoot;
 	}
 	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
 	{

@@ -2502,6 +2502,13 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
 	}
 	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
+	/** 打造弹窗（E-7f）：开 = 当作点了产出页「挂：打造…」；装备 n / 换 n / 选 n / 奇珍 n；确认 = 点「挂上」 */
+	void CityCraft(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC) { return; }
+		XW_DEV_LOG(TEXT("%s"), *PC->CraftForDev(Args.Num() >= 1 ? Args[0] : FString(), Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0));
+	}
 	/** 闯关弹窗（E-6c2）：开 n = 按人物面板第 n 个「闯关：神迹名…」（从 0 数）；人 n = 勾 / 取消第 n 个候选；确认 = 闯这一关 */
 	void UnitTrial(const TArray<FString>& Args)
 	{
@@ -2893,6 +2900,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明的人：站在地图上的，或本国城里的（E-6a）；- = 取消。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevCityCraft, "XW.City.Craft", "打造弹窗（E-7f）：开 = 对选中的城（没选中选首都）当作点了产出页「挂：打造…」；装备 n = 选第 n 件装备（从 0 数）；换 n = 展开 / 收起第 n 件安抚物；选 n = 换上列表第 n 项；奇珍 n = 选第 n 种奇珍；确认 = 点「挂上」，打出结果和城市面板；不带参数 = 打出弹窗。用法：XW.City.Craft [开 | 装备 n | 换 n | 选 n | 奇珍 n | 确认]", CityCraft)
 	XW_DEV_COMMAND(GXWDevUnitTrial, "XW.Unit.Trial", "闯关弹窗（E-6c2）：开 n = 按选中的人面板上第 n 个「闯关：神迹名…」（从 0 数），打开弹窗；人 n = 勾 / 取消第 n 个候选（0 是领队，不能取消）；确认 = 点「闯这一关」，打出结果和人物面板；不带参数 = 打出弹窗。用法：XW.Unit.Trial [开 n | 人 n | 确认]", UnitTrial)
 	XW_DEV_COMMAND(GXWDevUnitPreach, "XW.Unit.Preach", "传教（E-6c1）：城 n = 按选中的人面板上第 n 个「传教：城名…」（从 0 数），打出确认卡；确认 = 点确认卡上的「开始传教」；中止 = 按「中止传教」；不带参数 = 打出人物面板。用法：XW.Unit.Preach [城 n | 确认 | 中止]", UnitPreach)
 	XW_DEV_COMMAND(GXWDevUnitPromote, "XW.Unit.Promote", "晋升弹窗（E-6b）：开 = 对选中的人打开；换 n = 展开 / 收起第 n 件的列表（从 0 数）；选 n = 换上列表第 n 项；术式 n = 选第 n 条神赐术式；确认 = 点「晋升」（成功率不到 100% 时会弹确认框）；确认框 = 点确认框上的「晋升」。用法：XW.Unit.Promote [开 | 换 n | 选 n | 术式 n | 确认 | 确认框]", UnitPromote)

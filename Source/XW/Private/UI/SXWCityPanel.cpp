@@ -242,7 +242,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				? FString::Printf(TEXT("停：%s（每回合 %s −%.0f → %s +%.0f）"), *Def->DisplayName,
 					Def->CostYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->CostYield), XWProject::GetCostAmount(World, City->Civilization, *Def),
 					Def->GainYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->GainYield), Def->GainAmount)
-				: FString::Printf(TEXT("停：%s（第 %d / %d 回合）"), *Def->DisplayName, A.TurnsDone, Def->Turns);
+				: FString::Printf(TEXT("停：%s%s（第 %d / %d 回合）"), *Def->DisplayName,
+					XWEquipment::Find(A.Target) ? *(TEXT(" ") + XWEquipment::Find(A.Target)->Name) : TEXT(""), A.TurnsDone, Def->Turns);   // 打造写打的是哪件（E-7f）
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::StopProject;
 			E.Command.Issuer = Obs.Issuer;
@@ -265,10 +266,10 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			if (!bCan) { continue; }   // 前置不满足的不列
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Group = TEXT("项目");
-			E.Label = Def.Kind == EProjectKind::Continuous ? FString::Printf(TEXT("挂：%s（持续）"), *Def.DisplayName) : FString::Printf(TEXT("挂：%s（%d 回合）"), *Def.DisplayName, Def.Turns);
-			E.bEnabled = !bCraft;
-			E.Reason = bCraft ? FString(TEXT("打造要选材料单，打造界面以后做")) : FString();
-			E.bHasCommand = true;
+			E.Label = Def.Kind == EProjectKind::Continuous ? FString::Printf(TEXT("挂：%s（持续）"), *Def.DisplayName) : FString::Printf(TEXT("挂：%s%s（%d 回合）"), *Def.DisplayName, bCraft ? TEXT("…") : TEXT(""), Def.Turns);
+			E.bEnabled = true;
+			E.bCraft = bCraft;   // 打造：点了打开打造弹窗选单子（E-7f）
+			E.bHasCommand = !bCraft;
 			E.Command = C;
 		}
 		// 术式研究挂着：列图纸队列（没解开的，排在第一的先解开），可「提前」（用户定乙）

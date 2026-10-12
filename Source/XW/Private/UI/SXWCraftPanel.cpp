@@ -1,0 +1,460 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/SXWCraftPanel.h"
+
+#include "UI/XWStyle.h"
+#include "UI/XWWidgets.h"
+
+#include "Entity/AttributeTypes.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "World/AppeasementKinds.h"
+#include "World/AppeasementTypes.h"
+#include "World/Crafting.h"
+#include "World/EquipmentTypes.h"
+#include "World/ItemTypes.h"
+#include "World/Items.h"
+#include "World/Observation.h"
+#include "World/ProjectTypes.h"
+#include "World/Projects.h"
+#include "World/ResourceTypes.h"
+#include "World/XWWorld.h"
+
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+#define LOCTEXT_NAMESPACE "XWCraftPanel"
+
+FString FXWCraftData::Signature() const
+{
+	FString S = Title + Need + Strategic + Preview + Why + FString::Printf(TEXT("%d%d%.3f"), bCanStart ? 1 : 0, OpenSlot, Chance);
+	for (const FXWCraftCard& C : Cards) { S += C.Title + (C.bSelected ? TEXT("*") : TEXT("")) + (C.bReady ? TEXT("") : TEXT("x")); }
+	for (const TArray<FXWCraftItemRow>* List : { &Picks, &Options }) { for (const FXWCraftItemRow& R : *List) { S += R.Label + TEXT("|"); } }
+	for (const FXWCraftLuxury& L : Luxuries) { S += L.Label + (L.bSelected ? TEXT("*") : TEXT("")); }
+	return S;
+}
+
+namespace
+{
+	/** 安抚物的种类名（种类表中文名）；不是安抚物返回空 */
+	FString CraftKindOf(const FXWWorld& World, FItemHandle H)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		const FAppeasementKindDef* K = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
+		return K ? K->Name : FString();
+	}
+
+	/** 首都库里能顶第 Slot 件的：种类对得上、品级是保底或高一档、别的件没挑的；保底的在前 */
+	void CraftCandidates(const FXWWorld& World, const FCraftParts& Parts, const FEquipmentDef& Def, const TArray<FItemHandle>& Picks, int32 Slot, TArray<FItemHandle>& Out)
+	{
+		Out.Reset();
+		if (!Def.AppeasementKinds.IsValidIndex(Slot)) { return; }
+		for (FItemHandle H : Parts.Appeasements)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			if (!It || CraftKindOf(World, H) != Def.AppeasementKinds[Slot]) { continue; }
+			const int32 Over = (int32)It->Tier - Parts.BaseTier;
+			if (Over < 0 || Over > 1) { continue; }
+			if (Picks.Contains(H) && Picks.IndexOfByKey(H) != Slot) { continue; }
+			Out.Add(H);
+		}
+		Out.StableSort([&World](const FItemHandle& A, const FItemHandle& B) { return World.Items.Find(A)->Tier < World.Items.Find(B)->Tier; });
+	}
+
+	EAttribute CraftTopAttribute(const FEquipmentDef& Def)
+	{
+		int32 Best = 0;
+		for (int32 A = 1; A < (int32)EAttribute::Num; ++A) { if (Def.Bonus[A] > Def.Bonus[Best]) { Best = A; } }
+		return (EAttribute)Best;
+	}
+
+	FString CraftResourceName(FName Id)
+	{
+		const FResourceDefinition* R = XWResources::Find(Id);
+		return R ? R->DisplayName : Id.ToString();
+	}
+
+	/** 默认的单子：安抚物按种类挑保底品级的，奇珍挑偏向对得上的、没有就存量最多的（同 AI，`Rules.cpp` 打造） */
+	void CraftDefaultOrder(const FXWWorld& World, const FCraftParts& Parts, const FCivilization& Civ, const FEquipmentDef& Def, TArray<FItemHandle>& OutPicks, FName& OutLuxury)
+	{
+		OutPicks.Reset();
+		OutPicks.SetNum(Def.AppeasementKinds.Num());
+		for (int32 Slot = 0; Slot < OutPicks.Num(); ++Slot)
+		{
+			TArray<FItemHandle> Can;
+			CraftCandidates(World, Parts, Def, OutPicks, Slot, Can);
+			for (FItemHandle H : Can)
+			{
+				if ((int32)World.Items.Find(H)->Tier == Parts.BaseTier && !OutPicks.Contains(H)) { OutPicks[Slot] = H; break; }
+			}
+		}
+		const EAttribute Top = CraftTopAttribute(Def);
+		OutLuxury = NAME_None;
+		bool bMatch = false;
+		float Stock = -1.0f;
+		for (FName L : Parts.Luxuries)
+		{
+			const float Have = Civ.GetStockpile(L);
+			if (Have < Def.LuxuryUnits) { continue; }
+			const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
+			const bool bThis = Set && Set->BiasAttribute == Top;
+			if (OutLuxury.IsNone() || (bThis && !bMatch) || (bThis == bMatch && Have > Stock)) { OutLuxury = L; bMatch = bThis; Stock = Have; }
+		}
+	}
+
+	FCraftOrder CraftOrderOf(FName Equipment, const TArray<FItemHandle>& Picks, FName Luxury)
+	{
+		FCraftOrder Order;
+		Order.Equipment = Equipment;
+		Order.Appeasements = Picks;
+		Order.Luxury = Luxury;
+		return Order;
+	}
+}
+
+FString XWCraftPanel::CanOpen(const FXWWorld& World, FCityHandle City)
+{
+	const FCityObservation Obs = XWObserve::ObserveCity(World, City);
+	return Obs.Craft.bListed ? FString() : FString(TEXT("这座城现在挂不了打造（要英灵场上有远古密修所、没在打造）"));
+}
+
+void XWCraftPanel::SelectEquipment(const FXWWorld& World, FXWCraftState& State, FName Equipment)
+{
+	State.Equipment = Equipment;
+	State.OpenSlot = INDEX_NONE;
+	State.Picks.Reset();
+	State.Luxury = NAME_None;
+	const FCity* City = World.GetCities().Find(State.City);
+	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+	const FEquipmentDef* Def = XWEquipment::Find(Equipment);
+	if (!Civ || !Def) { return; }
+	const FCityObservation Obs = XWObserve::ObserveCity(World, State.City);
+	CraftDefaultOrder(World, Obs.Craft, *Civ, *Def, State.Picks, State.Luxury);
+}
+
+void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWCraftData& Out)
+{
+	Out = FXWCraftData();
+	const FCity* City = World.GetCities().Find(State.City);
+	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+	if (!Civ) { return; }
+	const FCityObservation Obs = XWObserve::ObserveCity(World, State.City);
+	const FCraftParts& Parts = Obs.Craft;
+	if (!Parts.bListed) { return; }
+	Out.bValid = true;
+	FDistrictHandle District;
+	XWProject::CanStart(World, State.City, Parts.Project, &District);
+	const FProjectDef* Project = XWProject::Find(Parts.Project);
+	const FString TierName = GetAppeasementTierName((EAppeasementTier)FMath::Max(0, Parts.BaseTier));
+	Out.Title = FString::Printf(TEXT("打造 · 在「%s」的英灵场 · 保底「%s」档 · %d 回合"), *City->Name, *TierName, Project ? Project->Turns : 0);
+
+	// 装备卡：解锁了的图纸，按默认挑法凑一张单子检查，凑不出的灰着写原因
+	for (FName Id : Parts.Equipment)
+	{
+		const FEquipmentDef* Def = XWEquipment::Find(Id);
+		if (!Def) { continue; }
+		FXWCraftCard Card;
+		Card.Id = Id;
+		Card.bSelected = Id == State.Equipment;
+		Card.Title = FString::Printf(TEXT("%s · %s"), *Def->Name, GetEquipSlotName(Def->Slot));
+		FString Bonus;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (Def->Bonus[A] != 0.0f) { Bonus += FString::Printf(TEXT("%s%s %.1f"), Bonus.IsEmpty() ? TEXT("") : TEXT(" "), GetAttributeName((EAttribute)A), Def->Bonus[A]); }
+		}
+		Card.Detail = FString::Printf(TEXT("加值（品级倍率前）%s · 要安抚物 %d 件（%s）· 奇珍 %d 份 · 战略资源 %d 份 · 金币 %.0f"), *Bonus, Def->Appeasements,
+			*FString::Join(Def->AppeasementKinds, TEXT("、")), Def->LuxuryUnits, Def->StrategicUnits, XWCrafting::GetGoldCost(Id));
+		TArray<FItemHandle> Picks;
+		FName Luxury;
+		CraftDefaultOrder(World, Parts, *Civ, *Def, Picks, Luxury);
+		TArray<FString> Missing;   // 凑不出先说缺什么：哪种安抚物、奇珍
+		for (int32 Slot = 0; Slot < Picks.Num(); ++Slot) { if (!Picks[Slot].IsSet() && Def->AppeasementKinds.IsValidIndex(Slot)) { Missing.AddUnique(FString::Printf(TEXT("「%s」"), *Def->AppeasementKinds[Slot])); } }
+		if (Missing.Num() > 0) { Card.Why = FString::Printf(TEXT("首都库里没有%s（%s或高一档）"), *FString::Join(Missing, TEXT("、")), *TierName); }
+		else if (Luxury.IsNone()) { Card.Why = FString::Printf(TEXT("没有存量够 %d 份的成套奇珍"), Def->LuxuryUnits); }
+		else
+		{
+			const ECraftCheck Check = XWCrafting::Check(World, State.City, District, CraftOrderOf(Id, Picks, Luxury));
+			Card.Why = Check == ECraftCheck::Ok ? FString() : FString(XWCrafting::GetCheckName(Check));
+		}
+		Card.bReady = Card.Why.IsEmpty();
+		Out.Cards.Add(Card);
+	}
+	const FEquipmentDef* Def = XWEquipment::Find(State.Equipment);
+	if (!Def) { Out.Why = Out.Cards.Num() > 0 ? TEXT("选一件装备") : TEXT("还没有解锁的装备图纸"); return; }
+
+	// 安抚物
+	Out.Need = FString::Printf(TEXT("要 %d 件：%s（保底「%s」；高一档算越级：成功率降，成了加值更高）"), Def->Appeasements, *FString::Join(Def->AppeasementKinds, TEXT("、")), *TierName);
+	int32 Over = 0;
+	for (int32 Slot = 0; Slot < State.Picks.Num(); ++Slot)
+	{
+		FXWCraftItemRow Row;
+		Row.Item = State.Picks[Slot];
+		if (const FItemInstance* It = World.Items.Find(Row.Item))
+		{
+			Row.bOvertier = (int32)It->Tier > Parts.BaseTier;
+			Over += Row.bOvertier ? 1 : 0;
+			Row.Label = FString::Printf(TEXT("%s（%s）%s"), *CraftKindOf(World, Row.Item), GetAppeasementTierName((EAppeasementTier)It->Tier), Row.bOvertier ? TEXT(" · 越级") : TEXT(""));
+		}
+		else { Row.Label = FString::Printf(TEXT("（空）首都库里没有「%s」（%s或高一档）"), Def->AppeasementKinds.IsValidIndex(Slot) ? *Def->AppeasementKinds[Slot] : TEXT("?"), *TierName); }
+		Out.Picks.Add(Row);
+	}
+	Out.OpenSlot = State.Picks.IsValidIndex(State.OpenSlot) ? State.OpenSlot : INDEX_NONE;
+	if (Out.OpenSlot != INDEX_NONE)
+	{
+		TArray<FItemHandle> Can;
+		CraftCandidates(World, Parts, *Def, State.Picks, Out.OpenSlot, Can);
+		TArray<int32> Counts;   // 同种同品级合成一行写 ×n；这一件挑的就在里面时用它（好标「已选」）
+		for (FItemHandle H : Can)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const int32 Same = Out.Options.IndexOfByPredicate([&World, It](const FXWCraftItemRow& R)
+				{ const FItemInstance* O = World.Items.Find(R.Item); return O->DefId == It->DefId && O->Tier == It->Tier; });
+			if (Same != INDEX_NONE)
+			{
+				++Counts[Same];
+				if (H == State.Picks[Out.OpenSlot]) { Out.Options[Same].Item = H; }
+				continue;
+			}
+			FXWCraftItemRow Row;
+			Row.Item = H;
+			Row.bOvertier = (int32)It->Tier > Parts.BaseTier;
+			Out.Options.Add(Row);
+			Counts.Add(1);
+		}
+		for (int32 I = 0; I < Out.Options.Num(); ++I)
+		{
+			FXWCraftItemRow& Row = Out.Options[I];
+			const FItemInstance* It = World.Items.Find(Row.Item);
+			Row.Label = FString::Printf(TEXT("%s（%s）%s%s"), *CraftKindOf(World, Row.Item), GetAppeasementTierName((EAppeasementTier)It->Tier),
+				Counts[I] > 1 ? *FString::Printf(TEXT(" ×%d"), Counts[I]) : TEXT(""), Row.bOvertier ? TEXT(" · 越级") : TEXT(""));
+		}
+	}
+
+	// 奇珍：存量够的每种一项
+	for (FName L : Parts.Luxuries)
+	{
+		const float Have = Civ->GetStockpile(L);
+		if (Have < Def->LuxuryUnits) { continue; }
+		const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
+		FXWCraftLuxury Lux;
+		Lux.Id = L;
+		Lux.bSelected = L == State.Luxury;
+		Lux.Label = FString::Printf(TEXT("%s · %s套%s · 存量 %.0f"), *CraftResourceName(L), Set ? *Set->Name : TEXT("?"),
+			Set && Set->BiasAttribute != EAttribute::Num ? *FString::Printf(TEXT("（偏%s +%.0f%%）"), GetAttributeName(Set->BiasAttribute), Set->BiasPercent) : TEXT("（无偏向）"), Have);
+		Out.Luxuries.Add(Lux);
+	}
+
+	// 战略资源：从存量最多的依次扣
+	TArray<FString> Stocks;
+	for (FName S : Parts.Strategics) { Stocks.Add(FString::Printf(TEXT("%s %.0f"), *CraftResourceName(S), Civ->GetStockpile(S))); }
+	Out.Strategic = Def->StrategicUnits > 0 ? FString::Printf(TEXT("战略资源：要 %d 份，结算时从存量最多的依次扣（现有：%s）"), Def->StrategicUnits, Stocks.Num() > 0 ? *FString::Join(Stocks, TEXT("、")) : TEXT("没有"))
+		: FString(TEXT("战略资源：不要"));
+
+	// 预计：成功率、各维加值范围、金币
+	const FCraftOrder Order = CraftOrderOf(State.Equipment, State.Picks, State.Luxury);
+	Out.Chance = XWCrafting::GetSuccessChance(World, District, Order);
+	const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(State.Luxury);
+	const float TierMult = World.EquipmentParams.TierMultiplier[FMath::Clamp(Parts.BaseTier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
+	const float OverMult = 1.0f + World.CraftingParams.OvertierBonusPerPiece * Over;
+	const float Spread = Set ? Set->SpreadPercent * 0.01f : 0.0f;
+	FString Range;
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		if (Def->Bonus[A] == 0.0f) { continue; }
+		const float Bias = Set && (int32)Set->BiasAttribute == A ? Set->BiasPercent * 0.01f : 0.0f;
+		const float Mid = Def->Bonus[A] * TierMult * (1.0f + Bias) * OverMult;
+		Range += FString::Printf(TEXT("%s%s %.1f~%.1f"), Range.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), Mid * (1.0f - Spread), Mid * (1.0f + Spread));
+	}
+	Out.Preview = FString::Printf(TEXT("品级「%s」· 成功率 %s · 加值 %s · 结算时扣金币 %.0f（不够就等着）；失败的话材料全没"), *TierName,
+		Out.Chance >= 1.0f ? TEXT("必成") : *FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f), *Range, XWCrafting::GetGoldCost(State.Equipment));
+
+	// 挂上：走「挂区域项目」，带单子
+	Out.Command.Verb = ECommandVerb::StartProject;
+	Out.Command.Issuer = Obs.Issuer;
+	Out.Command.City = State.City;
+	Out.Command.Id = Parts.Project;
+	Out.Command.Ids = { State.Equipment, State.Luxury };
+	Out.Command.Items = State.Picks;
+	if (State.Picks.Contains(FItemHandle())) { Out.Why = TEXT("安抚物还没挑齐"); return; }
+	if (State.Luxury.IsNone()) { Out.Why = TEXT("没有存量够的奇珍"); return; }
+	const FCommandResult Check = XWCommand::Check(World, Out.Command);
+	Out.bCanStart = Check.bOk;
+	Out.Why = Check.bOk ? FString() : Check.Text;
+}
+
+FString XWCraftPanel::Describe(const FXWCraftData& D)
+{
+	if (!D.bValid) { return TEXT("打造弹窗没开（或这座城挂不了打造）"); }
+	FString S = D.Title;
+	for (int32 I = 0; I < D.Cards.Num(); ++I)
+	{
+		const FXWCraftCard& C = D.Cards[I];
+		S += FString::Printf(TEXT("\n装备[%d]%s %s：%s%s"), I, C.bSelected ? TEXT("★") : TEXT(""), *C.Title, *C.Detail, C.bReady ? TEXT("") : *(TEXT("（凑不出：") + C.Why + TEXT("）")));
+	}
+	if (!D.Need.IsEmpty()) { S += TEXT("\n") + D.Need; }
+	for (int32 I = 0; I < D.Picks.Num(); ++I) { S += FString::Printf(TEXT("\n第 %d 件：%s%s"), I, *D.Picks[I].Label, I == D.OpenSlot ? TEXT(" ★展开") : TEXT("")); }
+	for (int32 I = 0; I < D.Options.Num(); ++I) { S += FString::Printf(TEXT("\n    (%d) %s"), I, *D.Options[I].Label); }
+	for (int32 I = 0; I < D.Luxuries.Num(); ++I) { S += FString::Printf(TEXT("\n奇珍[%d]%s %s"), I, D.Luxuries[I].bSelected ? TEXT("★") : TEXT(""), *D.Luxuries[I].Label); }
+	if (!D.Strategic.IsEmpty()) { S += TEXT("\n") + D.Strategic; }
+	if (!D.Preview.IsEmpty()) { S += TEXT("\n") + D.Preview; }
+	S += D.bCanStart ? FString(TEXT("\n挂上：能点")) : TEXT("\n挂上：灰：") + D.Why;
+	return S;
+}
+
+// ---------------------------------------------------------------------------
+
+void SXWCraftPanel::Construct(const FArguments& InArgs)
+{
+	DataGetter = InArgs._DataGetter;
+	OnClose = InArgs._OnClose;
+	OnAction = InArgs._OnAction;
+	ChildSlot
+	[
+		SNew(SOverlay)
+		+ SOverlay::Slot() [ SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushDim)) ]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(40.0f, 70.0f, 40.0f, 40.0f))
+		[
+			SNew(SXWPanel)
+			.Padding(FMargin(20.0f, 14.0f))
+			[
+				SNew(SBox).WidthOverride(760.0f).MaxDesiredHeight(700.0f)
+				[
+					SNew(SScrollBox) + SScrollBox::Slot() [ SAssignNew(Body, SVerticalBox) ]
+				]
+			]
+		]
+	];
+	Rebuild();
+}
+
+void SXWCraftPanel::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	const FXWCraftData* D = DataGetter ? DataGetter() : nullptr;
+	if (D && D->Signature() != BuiltSignature) { Rebuild(); }
+}
+
+FReply SXWCraftPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+	if (InKeyEvent.GetKey() == EKeys::Escape) { OnClose.ExecuteIfBound(); return FReply::Handled(); }
+	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+}
+
+void SXWCraftPanel::Rebuild()
+{
+	if (!Body.IsValid()) { return; }
+	Body->ClearChildren();
+	const FXWCraftData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltSignature = D ? D->Signature() : FString();
+	if (!D || !D->bValid) { return; }
+	auto Line = [this](const FString& Text, const FLinearColor& Color, EXWFontSize Size = EXWFontSize::Caption)
+	{
+		Body->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Text)).Font(FXWStyle::Font(Size)).ColorAndOpacity(Color).AutoWrapText(true)
+		];
+	};
+	auto Section = [this](const FText& Title)
+	{
+		Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)
+		[
+			SNew(STextBlock).Text(Title).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::Gold)
+		];
+	};
+	auto Button = [this](const FText& Label, int32 Code, int32 Index, bool bEnabled, bool bSelected, EXWButtonKind Kind, const FString& Why = FString()) -> TSharedRef<SWidget>
+	{
+		return SNew(SXWButton).Kind(Kind).FontSize(EXWFontSize::Caption).Text(Label).IsEnabled(bEnabled).bSelected(bSelected).DisabledReason(FText::FromString(Why))
+			.OnClicked_Lambda([this, Code, Index]() { OnAction.ExecuteIfBound(Code, Index); });
+	};
+
+	Body->AddSlot().AutoHeight()
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text(FText::FromString(D->Title)).Font(FXWStyle::Font(EXWFontSize::Title, true)).ColorAndOpacity(XWColors::GoldHi).AutoWrapText(true)
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Cancel", "取消（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+		]
+	];
+
+	Section(LOCTEXT("Equipment", "装备"));
+	for (int32 I = 0; I < D->Cards.Num(); ++I)
+	{
+		const FXWCraftCard& C = D->Cards[I];
+		Body->AddSlot().AutoHeight().Padding(0.0f, 3.0f)
+		[
+			SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).BorderBackgroundColor(C.bSelected ? XWColors::Gold : FLinearColor::White).Padding(FMargin(10.0f, 6.0f))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(C.bSelected ? XWColors::GoldHi : C.bReady ? XWColors::Paper : XWColors::PaperDim) ]
+					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.bReady ? C.Detail : C.Detail + TEXT("\n凑不出：") + C.Why)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true) ]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? LOCTEXT("Picked", "已选") : LOCTEXT("Pick", "选这件"), 0, I, true, C.bSelected, EXWButtonKind::ListItem) ]
+			]
+		];
+	}
+	if (D->Cards.Num() == 0) { Line(TEXT("还没有解锁的装备图纸（星位图里解锁）"), XWColors::PaperDim); }
+
+	if (!D->Need.IsEmpty())
+	{
+		Section(LOCTEXT("Appeasements", "安抚物"));
+		Line(D->Need, XWColors::PaperDim);
+		for (int32 I = 0; I < D->Picks.Num(); ++I)
+		{
+			const FXWCraftItemRow& R = D->Picks[I];
+			Body->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				[
+					SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("第 %d 件：%s"), I + 1, *R.Label))).Font(FXWStyle::Font(EXWFontSize::Body))
+					.ColorAndOpacity(R.Item.IsSet() ? (R.bOvertier ? XWColors::GoldHi : XWColors::Paper) : XWColors::PaperDim).AutoWrapText(true)
+				]
+				+ SHorizontalBox::Slot().AutoWidth() [ Button(LOCTEXT("Swap", "换…"), 1, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
+			];
+			if (D->OpenSlot == I)
+			{
+				TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+				if (D->Options.Num() == 0) { List->AddSlot().AutoHeight() [ SNew(STextBlock).Text(LOCTEXT("NoOption", "首都库里没有能顶这一件的")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ]; }
+				for (int32 O = 0; O < D->Options.Num(); ++O)
+				{
+					List->AddSlot().AutoHeight().Padding(0.0f, 1.0f).HAlign(HAlign_Left) [ Button(FText::FromString(D->Options[O].Label), 2, O, true, D->Options[O].Item == R.Item, EXWButtonKind::ListItem) ];
+				}
+				Body->AddSlot().AutoHeight().Padding(16.0f, 2.0f, 0.0f, 4.0f)
+				[
+					SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).Padding(FMargin(8.0f, 6.0f)) [ List ]
+				];
+			}
+		}
+
+		Section(LOCTEXT("Luxury", "奇珍（决定这件属于哪一套、偏哪一维）"));
+		for (int32 I = 0; I < D->Luxuries.Num(); ++I)
+		{
+			const FXWCraftLuxury& L = D->Luxuries[I];
+			Body->AddSlot().AutoHeight().Padding(0.0f, 1.0f).HAlign(HAlign_Left) [ Button(FText::FromString(L.Label), 3, I, true, L.bSelected, EXWButtonKind::ListItem) ];
+		}
+		if (D->Luxuries.Num() == 0) { Line(TEXT("没有存量够的奇珍"), XWColors::CinnabarHi); }
+		Line(D->Strategic, XWColors::PaperDim);
+
+		Section(LOCTEXT("Preview", "预计"));
+		Line(D->Preview, D->Chance < 1.0f ? XWColors::GoldHi : XWColors::Paper, EXWFontSize::Body);
+	}
+	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
+	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
+	[
+		Button(LOCTEXT("Start", "挂上"), 10, 0, D->bCanStart, false, EXWButtonKind::Primary, D->Why)
+	];
+}
+
+#undef LOCTEXT_NAMESPACE

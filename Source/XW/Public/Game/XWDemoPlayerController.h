@@ -21,6 +21,7 @@
 #include "UI/SXWDealTable.h"
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
+#include "UI/SXWCraftPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
@@ -233,6 +234,11 @@ public:
 	/** 照闯关弹窗操作（代码见 `FOnXWTrialAction`）；开发命令：Op = 开（按第 N 个「闯关：…」）/ 人（勾 / 取消第 N 个候选）/ 确认（闯这一关）；空 = 打出弹窗 */
 	void OnTrialAction(int32 Code, int32 Index);
 	FString TrialForDev(const FString& Op, int32 N);
+	/** 打造弹窗（E-7f）：城市面板「挂：打造…」、开发命令 `XW.City.Craft` 都走这里 */
+	void OpenCraft(FCityHandle City);
+	/** 照打造弹窗操作（代码见 `FOnXWCraftAction`）；开发命令：Op = 开 / 装备 n / 换 n / 选 n / 奇珍 n / 确认；空 = 打出弹窗 */
+	void OnCraftAction(int32 Code, int32 Index);
+	FString CraftForDev(const FString& Op, int32 N);
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
@@ -495,6 +501,14 @@ private:
 	void ClosePromote();
 	void RefreshPromote();
 	void IssuePromote(const struct FXWCommand& Command);
+	// 打造弹窗（玩家介入 E-7f）
+	TSharedPtr<SWidget> CraftRoot;
+	FXWCraftState CraftState;
+	FXWCraftData CraftData;
+	bool bCraftOpen = false;
+	FString LastCraftResult;
+	void CloseCraft();
+	void RefreshCraft();
 	// 闯关弹窗（玩家介入 E-6c2）
 	TSharedPtr<SWidget> TrialRoot;
 	FXWTrialState TrialState;
