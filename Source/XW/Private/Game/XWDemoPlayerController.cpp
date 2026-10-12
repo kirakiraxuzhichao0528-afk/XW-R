@@ -1612,6 +1612,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
 	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
 	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
+	if (Action.bPreach) { OpenPreachConfirm(Action); return; }   // 传教（E-6c1）：先弹确认卡
 	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
 	{
 		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });
@@ -1654,6 +1655,69 @@ void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, FName Question, 
 		return;
 	}
 	BeginAbilityTargeting(AbilityId, Question);   // 主角能力：选目标（C-1d / C-1e）
+}
+
+void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return; }
+	const FString Label = Action.Label.EndsWith(TEXT("…")) ? Action.Label.LeftChop(1) : Action.Label;
+	const FXWCommand Command = Action.Command;
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	OpenConfirm(FText::FromString(Label + TEXT("？")), XWPersonPanel::DescribePreach(*World, Command.Issuer, Command.City), NSLOCTEXT("XWDemo", "PreachOk", "开始传教"), [WeakThis, Command, Label]()
+	{
+		if (!WeakThis.IsValid()) { return; }
+		AXWDemoGameMode* M = WeakThis->GetDemoMode();
+		const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+		const FPerson* P = W ? W->GetEntities().FindPerson(Command.Issuer) : nullptr;
+		if (!P) { return; }
+		const FCommandResult Result = M->IssuePlayerCommand(Command, P->Civilization);
+		WeakThis->ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s：开始了"), *Label) : Result.Text), !Result.bOk);
+		M->RefreshViewForDev();
+		WeakThis->RefreshPersonPanel(true);
+	});
+}
+
+FString AXWDemoPlayerController::PreachForDev(const FString& Op, int32 N)
+{
+	if (Op == TEXT("确认")) { const bool bDid = ConfirmPendingForDev(); return FString(bDid ? TEXT("点了确认\n") : TEXT("没有确认框\n")) + DescribePersonPanel(); }
+	RefreshPersonPanel(true);
+	TArray<int32> Preach;
+	int32 Stop = INDEX_NONE;
+	for (int32 I = 0; I < PersonPanelData.Actions.Num(); ++I)
+	{
+		const FXWPanelAction& A = PersonPanelData.Actions[I];
+		if (A.bPreach) { Preach.Add(I); }
+		else if (A.bHasCommand && A.Command.Verb == ECommandVerb::StopPreach) { Stop = I; }
+	}
+	if (Op == TEXT("中止"))
+	{
+		if (Stop == INDEX_NONE) { return TEXT("没有「中止传教」按钮"); }
+		OnPersonPanelAction(Stop);
+		return DescribePersonPanel();
+	}
+	if (Op == TEXT("城"))
+	{
+		if (!Preach.IsValidIndex(N)) { return FString::Printf(TEXT("没有第 %d 个传教按钮（共 %d 个）"), N, Preach.Num()); }
+		const FXWPanelAction A = PersonPanelData.Actions[Preach[N]];
+		OnPersonPanelAction(Preach[N]);
+		return PendingConfirm ? FString::Printf(TEXT("确认框「%s？」：\n%s"), *A.Label.LeftChop(1), *PendingConfirmText) : FString::Printf(TEXT("没弹确认框：%s"), *A.Reason);
+	}
+	FString S = DescribePersonPanel();   // 不带参数：面板，再加通知栏里传教的几条和最近 5 回合的编年史「传教」
+	for (const FXWHappening& H : Happenings)
+	{
+		if (H.Key.StartsWith(TEXT("M|"))) { S += TEXT("\n  通知栏：") + H.Text; }
+	}
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	if (const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr)
+	{
+		for (const FChronicleEntry& E : World->GetChronicle().GetEntries())
+		{
+			if (E.Kind == EChronicleKind::Preached && E.Turn >= World->GetCurrentTurn() - 5) { S += TEXT("\n  编年史：") + XWChronicle::Describe(E); }
+		}
+	}
+	return S;
 }
 
 FString AXWDemoPlayerController::DescribePersonPanel()
@@ -2301,12 +2365,14 @@ void AXWDemoPlayerController::ClosePlaceConfirm()
 	RemoveWidget(PlaceConfirmRoot);
 	PlaceConfirmTile = INDEX_NONE;
 	PendingConfirm = nullptr;
+	PendingConfirmText.Reset();
 }
 
 void AXWDemoPlayerController::OpenConfirm(const FText& Title, const FString& Message, const FText& OkText, TFunction<void()> OnOk)
 {
 	ClosePlaceConfirm();
 	PendingConfirm = MoveTemp(OnOk);
+	PendingConfirmText = Message;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	PlaceConfirmRoot = SNew(SXWConfirmDialog)
 		.Title(Title)
@@ -3148,6 +3214,31 @@ void AXWDemoPlayerController::TickNotifications()
 		Hp.Tile = E.Tile;
 		Hp.City = E.City;
 		AddHappening(MoveTemp(Hp));
+	}
+	// 传教（E-6c1，读编年史「传教」）：犹格的人传完 / 被打断、别国的人对犹格的城传完 / 被打断，各一条
+	{
+		const TArray<FChronicleEntry>& Entries = World->GetChronicle().GetEntries();
+		for (int32 I = Entries.Num() - 1; I >= 0 && Entries[I].Turn >= Turn - 2; --I)
+		{
+			const FChronicleEntry& C = Entries[I];
+			if (C.Kind != EChronicleKind::Preached || (C.Civ != CivHandle && C.OtherCiv != CivHandle)) { continue; }
+			const FString Key = FString::Printf(TEXT("M|%d|%s|%s|%d"), C.Turn, *C.Person.ToString(), *C.City.ToString(), C.Count);
+			if (NotifySeenWonders.Contains(Key)) { continue; }   // 和构筑神迹共用一个「见过」集合：读档、重开时现有的当见过
+			NotifySeenWonders.Add(Key);
+			if (bNewWorld) { continue; }
+			const bool bOurs = C.Civ == CivHandle;
+			const FString Who = bOurs ? FString::Printf(TEXT("「%s」"), *C.SubjectName) : FString::Printf(TEXT("「%s」的「%s」"), *C.CivName, *C.SubjectName);
+			FXWHappening Hp;
+			Hp.Key = Key;
+			Hp.Text = C.Count < 0 ? FString::Printf(TEXT("%s对「%s」的传教被打断（%s）"), *Who, *C.OtherName, *C.Id.ToString())
+				: bOurs ? FString::Printf(TEXT("%s对「%s」传教完成：转过来 %d 人"), *Who, *C.OtherName, C.Count)
+				: FString::Printf(TEXT("%s对我们的城「%s」传教：转走 %d 人"), *Who, *C.OtherName, C.Count);
+			Hp.Turn = C.Turn;
+			Hp.Person = bOurs ? C.Person : FPersonHandle();
+			Hp.City = C.City;
+			Hp.Tile = C.Tile;
+			AddHappening(MoveTemp(Hp));
+		}
 	}
 	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
 

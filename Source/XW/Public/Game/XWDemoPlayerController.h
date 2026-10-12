@@ -225,6 +225,8 @@ public:
 	void ToggleOracleLuxuryForDev(FName Id) { OnOracleLuxury(Id); }
 	/** 开着的确认框当作点了确认（开发命令 `XW.Oracle 确认`）。返回有没有确认框 */
 	bool ConfirmPendingForDev() { if (!PendingConfirm) { return false; } TFunction<void()> F = MoveTemp(PendingConfirm); ClosePlaceConfirm(); F(); return true; }
+	/** 传教（E-6c1，开发命令 `XW.Unit.Preach`）：Op = 城（按第 N 个「传教：城名…」，打出确认卡）/ 中止 / 确认（点确认卡）；空 = 打出面板 */
+	FString PreachForDev(const FString& Op, int32 N);
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
@@ -556,6 +558,10 @@ private:
 	int32 CityTabSerial = 0;
 	/** 确认框点了「确定」做什么（杀光 / 迁徙，A-8e） */
 	TFunction<void()> PendingConfirm;
+	/** 确认框的正文（开发命令打出来看） */
+	FString PendingConfirmText;
+	/** 传教确认卡（E-6c1）：人物面板「传教：城名…」点了先弹这个，确认了才下指令 */
+	void OpenPreachConfirm(const struct FXWPanelAction& Action);
 	void OpenConfirm(const FText& Title, const FString& Message, const FText& OkText, TFunction<void()> OnOk);
 
 	// 人物面板（A-7a）

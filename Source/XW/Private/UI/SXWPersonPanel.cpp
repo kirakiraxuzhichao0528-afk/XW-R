@@ -11,11 +11,13 @@
 #include "Entity/SequenceTable.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
+#include "World/Creeds.h"
 #include "World/EquipmentTypes.h"
 #include "World/Equipping.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/Items.h"
+#include "World/Missionary.h"
 #include "World/MoveOrders.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProtagonistAbilities.h"
@@ -146,6 +148,11 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		|| (P->LastEngagedTurn != INDEX_NONE && Turn - P->LastEngagedTurn < World.CombatParams.DisengageTurns)))
 	{
 		Out.Status = TEXT("交战中");
+	}
+	else if (const FCity* Target = P->PreachCity.IsSet() ? World.GetCities().Find(P->PreachCity) : nullptr)   // 传教（E-6c1）
+	{
+		Out.Status = FString::Printf(TEXT("传教%s：对「%s」 已 %d / %d 回合%s"), P->bPreachPaused ? TEXT("暂停") : TEXT("中"), *Target->Name,
+			P->PreachTurns, XWMissionary::GetMissionTurns(World, Handle), P->bPreachPaused ? TEXT(" · 站回城边点「继续传教」") : TEXT(""));
 	}
 	else if (P->MoveGoal != INDEX_NONE)
 	{
@@ -319,6 +326,22 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Attack.bEnabled = P->IsOnMap() && P->IsStanding() && P->AttacksLeft > 0;
 		Attack.Reason = !P->IsOnMap() ? TEXT("不在地图上") : !P->IsStanding() ? TEXT("倒下了") : TEXT("这回合攻击次数用完了");
 	}
+	// 传教（E-6c1）：传着的只给「中止传教」；否则城周围一格的别国城每座一个「传教：城名…」（暂停着的那座写「继续传教」），点了先弹确认卡
+	if (P->PreachCity.IsSet() && !P->bPreachPaused) { AddCheck(TEXT("中止传教"), MakeCommand(ECommandVerb::StopPreach)); }
+	else if (P->IsOnMap())
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		for (FCityHandle C : Cities)
+		{
+			const FCity* City = World.GetCities().Find(C);
+			if (!City || City->Civilization == P->Civilization || World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { continue; }
+			FXWCommand Preach = MakeCommand(ECommandVerb::Preach);
+			Preach.City = C;
+			AddCheck(FString::Printf(TEXT("%s：%s…"), P->bPreachPaused && P->PreachCity == C ? TEXT("继续传教") : TEXT("传教"), *City->Name), MoveTemp(Preach));
+			Out.Actions.Last().bPreach = true;
+		}
+	}
 	AddCheck(TEXT("待命"), MakeCommand(ECommandVerb::Standby));   // A-7c：原地待着，看见敌人才回到待办（空格）
 	// 托管（A-7d）：托管中只给「取消托管」；否则每种能托管的工作一个按钮，做不了的灰着写原因
 	if (World.PersonJobs.Contains(Handle)) { AddCheck(TEXT("取消托管"), MakeCommand(ECommandVerb::Delegate)); }
@@ -346,6 +369,26 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		if (R == EUnitActionResult::NotUnlocked || R == EUnitActionResult::WrongTileHere) { continue; }
 		AddCheck(GetUnitActionName(Action), MakeCommand(ECommandVerb::TileAction, FName(GetUnitActionName(Action))));
 	}
+}
+
+FString XWPersonPanel::DescribePreach(const FXWWorld& World, FPersonHandle Person, FCityHandle CityHandle)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!P || !City) { return FString(); }
+	const FCivilization* Owner = World.GetEntities().FindCivilization(City->Civilization);
+	const FPreachPreview V = XWMissionary::Preview(World, Person, CityHandle);
+	const bool bResume = P->bPreachPaused && P->PreachCity == CityHandle;
+	FString S = FString::Printf(TEXT("「%s」对「%s」（%s）传教。\n布道 %.1f · 要 %d 回合%s，到期按那时的布道判定。\n"),
+		*P->Name, *City->Name, Owner ? *Owner->Name : TEXT("?"), V.Preach, XWMissionary::GetMissionTurns(World, Person),
+		bResume ? *FString::Printf(TEXT("（已传 %d 回合，接着算）"), P->PreachTurns) : TEXT(""));
+	S += V.Unbelievers == 0 ? FString(TEXT("城里的人都已信你的神，转不了人。"))
+		: FString::Printf(TEXT("预计转 %d 人（城里不信的共 %d 人）"), V.Converted, V.Unbelievers);
+	if (V.NextGap >= 0.0f) { S += FString::Printf(TEXT("；再多转一个，布道还差 %.1f。"), V.NextGap); }
+	else if (V.Unbelievers > 0) { S += TEXT("。"); }
+	S += TEXT("\n开始后这一回合的行动用完。离开城边、倒下、进入战斗都会打断");
+	S += XWCreeds::GetEffect(World, P->Civilization, TEXT("PreachKeepProgress")) > 0.0f ? TEXT("（进度保留，站回城边再继续）。") : TEXT("（进度清零）。");
+	return S;
 }
 
 FString XWPersonPanel::Describe(const FXWPersonPanelData& D)

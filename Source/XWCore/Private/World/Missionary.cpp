@@ -3,6 +3,7 @@
 #include "World/Missionary.h"
 #include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
+#include "World/Chronicle.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
@@ -63,6 +64,61 @@ namespace
 			if (City && City->Governor == Person) { return true; }
 		}
 		return false;
+	}
+
+	/**
+	 * 判定会转谁（`Resolve` 与 `Preview` 共用）：城里不信这位神的人（没信仰的也算；门之钥不改信，知·归一之心·万呓不侵，C-1b），
+	 * 按守信从低到高、同分按句柄序累加，累加和小于布道的转过来
+	 */
+	FPreachPreview PlanPreach(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, TArray<FPersonHandle>* OutConverts)
+	{
+		FPreachPreview Out;
+		const FPerson* Preacher = World.GetEntities().FindPerson(Handle);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!Preacher || !City || !Preacher->BelievedGod.IsSet()) { return Out; }
+		const FGodHandle God = Preacher->BelievedGod;
+		Out.Preach = GetPreach(World, Handle);
+		TArray<TPair<float, FPersonHandle>> Targets;
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->bProtagonist || P->BelievedGod == God) { continue; }
+			Targets.Emplace(GetKeep(World, H), H);
+		}
+		Targets.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B)
+		{
+			return A.Key != B.Key ? A.Key < B.Key : A.Value.Index < B.Value.Index;
+		});
+		Out.Unbelievers = Targets.Num();
+		float Sum = 0.0f;
+		for (const TPair<float, FPersonHandle>& T : Targets)
+		{
+			if (Out.Preach <= Sum + T.Key) { Out.NextGap = Sum + T.Key - Out.Preach; break; }   // 布道要大于守信之和
+			Sum += T.Key;
+			++Out.Converted;
+			if (OutConverts) { OutConverts->Add(T.Value); }
+		}
+		return Out;
+	}
+
+	/** 编年史「传教」（玩家介入 E-6c1）：Count = 转过来几人；打断记 -1、Id = 原因 */
+	void NotePreachChronicle(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, int32 Count, const FString& Why)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Handle);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!P) { return; }
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::Preached;
+		Entry.Civ = P->Civilization;
+		Entry.OtherCiv = City ? City->Civilization : FCivilizationHandle();
+		Entry.Person = Handle;
+		Entry.City = CityHandle;
+		Entry.SubjectName = P->Name;
+		Entry.OtherName = City ? City->Name : FString();
+		Entry.Count = Count;
+		Entry.Id = Why.IsEmpty() ? NAME_None : FName(*Why);
+		Entry.Tile = City ? City->CenterTile : INDEX_NONE;
+		XWChronicle::Note(World, MoveTemp(Entry), /*bToEvents*/ false);   // 最近发生的事已有「传教完成 / 传教被打断」，不再转一份
 	}
 }
 
@@ -133,7 +189,10 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 		XWEvents::Note(World, MoveTemp(E));
 		Person = World.GetEntities().FindPerson(Handle);
 	}
-	if (XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f)
+	const bool bKeep = XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f;
+	NotePreachChronicle(World, Handle, Person->PreachCity, -1, bKeep ? FString(Why) + TEXT("，进度保留") : FString(Why));
+	Person = World.GetEntities().FindPerson(Handle);
+	if (bKeep)
 	{
 		// 信条 · 注视（ER-6-11f b3）：进度暂停，不清零
 		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度 %d 回合保留"), *Person->Name, Why, Person->PreachTurns);
@@ -152,34 +211,16 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!Preacher || !City || !Preacher->BelievedGod.IsSet()) { return 0; }
 	const FGodHandle God = Preacher->BelievedGod;
-	const float Preach = GetPreach(World, Handle);
-
-	// 城里不信这位神的人（没信仰的也算），按守信从低到高、同分按句柄序
-	TArray<TPair<float, FPersonHandle>> Targets;
-	for (FPersonHandle H : City->Citizens)
+	TArray<FPersonHandle> Converts;
+	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Converts);
+	for (FPersonHandle H : Converts)
 	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || P->IsMonster() || P->BelievedGod == God) { continue; }
-		Targets.Emplace(GetKeep(World, H), H);
-	}
-	Targets.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B)
-	{
-		return A.Key != B.Key ? A.Key < B.Key : A.Value.Index < B.Value.Index;
-	});
-
-	float Sum = 0.0f;
-	int32 Converted = 0;
-	for (const TPair<float, FPersonHandle>& T : Targets)
-	{
-		if (const FPerson* Q = World.GetEntities().FindPerson(T.Value); Q && Q->bProtagonist) { continue; }   // 门之钥不改信（知·归一之心·万呓不侵，C-1b）
-		if (Preach <= Sum + T.Key) { break; }   // 布道要大于守信之和
-		Sum += T.Key;
-		FPerson* P = World.GetEntities().FindPerson(T.Value);
+		FPerson* P = World.GetEntities().FindPerson(H);
 		P->BelievedGod = God;
 		P->ConversionTurns = 0;
-		++Converted;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」对「%s」传教完成（布道 %.1f）：转过来 %d 人"), *Preacher->Name, *City->Name, Preach, Converted);
+	const int32 Converted = Converts.Num();
+	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」对「%s」传教完成（布道 %.1f）：转过来 %d 人"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachDone;
@@ -188,7 +229,13 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 		E.Count = Converted;
 		XWEvents::Note(World, MoveTemp(E));
 	}
+	NotePreachChronicle(World, Handle, CityHandle, Converted, FString());
 	return Converted;
+}
+
+FPreachPreview Preview(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
+{
+	return PlanPreach(World, Handle, CityHandle, nullptr);
 }
 
 void TickPreaching(FXWWorld& World)

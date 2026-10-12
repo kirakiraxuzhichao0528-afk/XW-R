@@ -26,5 +26,10 @@
   "神谕反噬": {
     "0": "第 {Turn} 回合，{Subject}对「{Civ}」发出警告{Other}。",
     "Text": "第 {Turn} 回合，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。"
+  },
+  "传教": {
+    "-1": "第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。",
+    "0": "第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。",
+    "Text": "第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。"
   }
 }

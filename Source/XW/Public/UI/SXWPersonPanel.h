@@ -30,6 +30,8 @@ struct FXWPanelAction
 	bool bLeaveCity = false;
 	/** 「晋升…」（E-6b）：点了打开晋升弹窗 */
 	bool bPromote = false;
+	/** 「传教：城名…」（E-6c1）：点了先弹确认卡（预计转几个人），确认了才下 `Command` */
+	bool bPreach = false;
 };
 
 /** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「主手：青铜剑」+ 脱 / 卸 + 换… */
@@ -60,7 +62,7 @@ struct FXWPersonPanelData
 	bool bProtagonist = false;
 	/** 能力（只有主角有）：一行一个，「类·名字 · 主动 / 被动 · 代价 · 状态」 */
 	FString Abilities;
-	/** 一行状态：倒下还剩几回合 › 交战中 › 前往哪格 › 托管中 › 待命中；没有就空 */
+	/** 一行状态：倒下还剩几回合 › 交战中 › 传教中 / 传教暂停 › 前往哪格 › 托管中 › 待命中；没有就空 */
 	FString Status;
 	float Health = 0.0f;
 	float Wounded = 0.0f;
@@ -94,6 +96,9 @@ namespace XWPersonPanel
 {
 	/** 按世界现算一个人的面板（精英看他所在文明的精英名单）；ChooserKind / ChooserSlot = 展开着的「换…」列表（E-6a） */
 	XW_API void Build(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out, int32 ChooserKind = 0, int32 ChooserSlot = INDEX_NONE);
+
+	/** 传教确认卡的正文（E-6c1）：布道、几回合、预计转几个人（不信的共几人）、再多转一个还差多少、打断条件 */
+	XW_API FString DescribePreach(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
 	/** 打成几行字（开发命令 `XW.Unit.Panel` 用） */
 	XW_API FString Describe(const FXWPersonPanelData& Data);
