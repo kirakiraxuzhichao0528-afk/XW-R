@@ -15,6 +15,8 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
+#include "World/DistrictAdjacency.h"
+#include "World/WorldMap.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Combat.h"
@@ -515,6 +517,116 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
+	// 区域页（E-7a）：每个区域一块（市中心在前）——格与「看位置」、相邻加成与明细、建筑（已建 / 在建 / 能排）、专家位；本城的构筑神迹另列
+	{
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(Handle, Districts);
+		Districts.StableSort([&World](const FDistrictHandle& A, const FDistrictHandle& B)
+		{
+			const FDistrict* DA = World.GetDistricts().Find(A);
+			const FDistrict* DB = World.GetDistricts().Find(B);
+			return DA && DB && DA->Type == EDistrictType::CityCenter && DB->Type != EDistrictType::CityCenter;
+		});
+		auto Info = [&Out](const FString& Group, const FString& Label)
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 4;
+			E.Group = Group;
+			E.Label = Label;
+			E.bInfo = true;
+			E.bEnabled = true;
+		};
+		auto Look = [&Out](const FString& Group, const FString& Label, int32 Tile)
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 4;
+			E.Group = Group;
+			E.Label = Label;
+			E.FocusTile = Tile;
+			E.bEnabled = true;
+		};
+		for (FDistrictHandle DH : Districts)
+		{
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			if (!D) { continue; }
+			const FHexOffset O = World.GetGrid().ToOffset(D->TileIndex);
+			const FString Group = FString::Printf(TEXT("%s · [%d, %d]%s"), GetDistrictTypeName(D->Type), O.Col, O.Row,
+				D->IsUniqueDistrict() ? *FString::Printf(TEXT(" · 途径 %s"), *D->Pathway.ToString()) : TEXT(""));
+			Look(Group, TEXT("看位置"), D->TileIndex);
+			if (D->Type != EDistrictType::CityCenter)   // 相邻加成：与放置时的悬停卡同一套算法、同一种写法
+			{
+				TArray<FAdjacencyBreakdownEntry> Breakdown;
+				const FYields Y = XWAdjacency::Compute(*D, World.GetMap(), World.GetGrid(), World.GetDistricts(), &Breakdown);
+				FString Sum;
+				for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
+				{
+					if (Y.Get((EYieldType)I) != 0.0f) { Sum += FString::Printf(TEXT("%s%s %+.0f"), Sum.IsEmpty() ? TEXT("") : TEXT(" · "), GetYieldName((EYieldType)I), Y.Get((EYieldType)I)); }
+				}
+				Info(Group, Sum.IsEmpty() ? FString(TEXT("相邻加成：没有")) : TEXT("相邻加成：") + Sum);
+				for (const FAdjacencyBreakdownEntry& B : Breakdown)
+				{
+					if (B.Amount != 0.0f) { Info(Group, FString::Printf(TEXT("  %s × %d → %s %+.1f"), GetAdjacencySourceName(B.Source), B.Count, GetYieldName(B.Yield), B.Amount)); }
+				}
+			}
+			TArray<FString> Built;
+			for (const FDistrictBuilding& B : D->Buildings)
+			{
+				const FBuildingDef* Def = XWBuilding::Find(B.Id);
+				Built.Add(Def ? Def->DisplayName : B.Id.ToString());
+			}
+			Info(Group, Built.Num() > 0 ? TEXT("已建：") + FString::Join(Built, TEXT("、")) : FString(TEXT("已建：还没有建筑")));
+			auto IsHere = [D](const FProductionItem& Item)
+			{
+				const FBuildingDef* Def = Item.Type == EProductionItemType::Building ? XWBuilding::Find(Item.BuildingId) : nullptr;
+				return Def && Def->RequiredDistrict == D->Type;   // 每城每种区域一个，按区域种类对
+			};
+			for (int32 Q = 0; Q < City->ProductionQueue.Num(); ++Q)
+			{
+				const FProductionItem& Item = City->ProductionQueue[Q];
+				if (!IsHere(Item)) { continue; }
+				Info(Group, FString::Printf(TEXT("%s：%s（%.0f / %.0f）"), Q == 0 ? TEXT("在建") : TEXT("排着"), *Item.Describe(), Item.AccumulatedProduction, Item.ProductionCost));
+			}
+			for (const FBuildingDef& Def : XWBuilding::GetAll())   // 能排的：检查过的亮；只差「一次只排一项」的灰着写原因；前置不满足的不列
+			{
+				if (Def.RequiredDistrict != D->Type || D->HasBuilding(Def.Id)) { continue; }
+				if (City->ProductionQueue.ContainsByPredicate([&Def, &IsHere](const FProductionItem& I) { return IsHere(I) && I.BuildingId == Def.Id; })) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::EnqueueBuilding;
+				C.Issuer = Obs.Issuer;
+				C.City = Handle;
+				C.Id = Def.Id;
+				C.Tile = D->TileIndex;
+				const FCommandResult Check = XWCommand::Check(World, C);
+				if (!Check.bOk && Check.Code != TEXT("OneAtATime")) { continue; }
+				const FProductionItem Item = XWProduction::MakeBuildingItem(Def.Id, DH);
+				if (!Check.bOk && XWProduction::CanEnqueue(Handle, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
+					World.DistrictParams, World.GetEntities(), World.GetTrees()) != EProductionResult::Ok) { continue; }   // 指令层先查「一次只排一项」：前置本来就不满足的别灰着冒出来
+				const float Saved = XWProduction::GetShelvedProgress(*City, Item);
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.Page = 4;
+				E.Group = Group;
+				E.Label = FString::Printf(TEXT("排：%s · %.0f · %s%s"), *Def.DisplayName, Item.ProductionCost, *TurnsText(Item.ProductionCost - Saved),
+					Saved > 0.0f ? *FString::Printf(TEXT("（存着 %.0f）"), Saved) : TEXT(""));
+				E.bHasCommand = true;
+				E.Command = C;
+				E.bEnabled = Check.bOk;
+				E.Reason = Check.bOk ? FString() : Check.Text;
+			}
+			const int32 Slots = World.GetDistricts().GetSpecialistSlots(DH);
+			TArray<FString> Names;
+			for (FPersonHandle S : D->Specialists) { if (const FPerson* P = World.GetEntities().FindPerson(S)) { Names.Add(P->Name); } }
+			Info(Group, Slots > 0 ? FString::Printf(TEXT("专家 %d / %d 位%s"), D->Specialists.Num(), Slots, Names.Num() > 0 ? *(TEXT("：") + FString::Join(Names, TEXT("、"))) : TEXT(""))
+				: FString(TEXT("专家：没有专家位")));
+		}
+		for (const FWonderDef& W : XWWonder::GetAll())
+		{
+			const int32 Tile = World.GetMap().FindConstructedWonder(W.Id);
+			if (Tile == INDEX_NONE || World.GetCities().GetTileOwner(Tile) != Handle) { continue; }
+			const FHexOffset O = World.GetGrid().ToOffset(Tile);
+			Look(TEXT("构筑神迹"), FString::Printf(TEXT("%s · [%d, %d]"), *W.DisplayName, O.Col, O.Row), Tile);
+		}
+	}
+
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
@@ -532,7 +644,8 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : TEXT(""), *E.Group, E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : E.Page == 4 ? TEXT("区域") : TEXT(""), *E.Group,
+			E.bInfo ? TEXT("字") : E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
@@ -603,11 +716,12 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 						CityPanelLine(Field([](const FXWCityPanelData& D) { return FString::Printf(TEXT("人口 %d%s"), D.Population, D.bCapital ? TEXT(" · 首都") : TEXT("")); }), EXWFontSize::Caption, XWColors::PaperDim)
 					]
 				]
-				// 页签：这一步只有「产出」
+				// 页签：产出 · 区域（E-7a）· 购买 · 人 · 城防
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabYield", "产出"), 0, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabDistricts", "区域"), 4, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), 2, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), 3, FText::GetEmpty()) ]
@@ -702,13 +816,16 @@ void SXWCityPanel::RebuildEntries()
 	if (!D || !D->bValid) { return; }
 	TSharedPtr<SWrapBox> Row;
 	FString Group;
+	bool bFirst = true;
 	for (int32 I = 0; I < D->Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D->Entries[I];
 		if (E.Page != Tab) { continue; }   // 只画当前页的项（A-8c / A-8d）
-		if (!Row.IsValid() || E.Group != Group)
+		if (bFirst || E.Group != Group)
 		{
+			bFirst = false;
 			Group = E.Group;
+			Row.Reset();
 			if (Group != TEXT("在建"))   // 撤下紧跟在在建那一行下面，不另起标题
 			{
 				EntryBox->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 2.0f)
@@ -716,7 +833,19 @@ void SXWCityPanel::RebuildEntries()
 					SNew(STextBlock).Text(FText::FromString(Group)).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold)
 				];
 			}
-			EntryBox->AddSlot().AutoHeight()
+		}
+		if (E.bInfo)   // 一行字（区域页，E-7a）：之后的按钮另起一排
+		{
+			EntryBox->AddSlot().AutoHeight().Padding(0.0f, 1.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(E.Label)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(E.Label.StartsWith(TEXT("  ")) ? XWColors::PaperDim : XWColors::Paper).AutoWrapText(true)
+			];
+			Row.Reset();
+			continue;
+		}
+		if (!Row.IsValid())
+		{
+			EntryBox->AddSlot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
 			[
 				SAssignNew(Row, SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0f, 6.0f))
 			];

@@ -2253,6 +2253,8 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (!CityPanelData.Entries.IsValidIndex(Index)) { return; }
 	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
 	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
+	if (Entry.bInfo) { return; }   // 区域页的一行字（E-7a）
+	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
 	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Question, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）

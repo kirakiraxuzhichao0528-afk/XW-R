@@ -2433,7 +2433,7 @@ namespace
 	void CityTab(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>")); return; }
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 3 城防>")); return; }
 		PC->OpenCityTabForDev(FCString::Atoi(*Args[0]));
 		XW_DEV_LOG(TEXT("城市面板换到第 %s 页"), *Args[0]);
 	}
@@ -2860,7 +2860,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "神谕（玩家介入 D-3b）：不给参数列出各文明手上的神谕和全部牌；发 <牌 Id> / 完成 / 到期 = 对犹格文明当场操作。用法：XW.Oracle [开 | 点 <行> <按钮> | 确认 | 主持 <行> <第几个> | 奇珍 <Id> | 发 <Id> | 完成 | 到期]（开 = 打开献祭与神谕面板；点 / 主持 / 奇珍 = 照面板操作，行和按钮从 0 数）", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "献祭（玩家介入 D-2a）：不给参数列出进行中的仪式与地上的资源堆；给三个 = 开始一场。用法：XW.Ritual [主持者 祭品或供品 仪式 Id [城名] [加成 0 产出 / 1 增长 / 2 安宁] [奇珍 Id…]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "星位图：不给参数打出每个节点的状态；「开」= 打开星位图；给节点 Id = 当作点了它（能研就研，锁着的排路线）。用法：XW.Star [开 | 节点 Id]", StarChart)
-	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 1 购买 | 2 人 | 3 城防>", CityTab)
+	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "城市面板换页（截图验收用）。用法：XW.City.Tab <0 产出 | 4 区域 | 1 购买 | 2 人 | 3 城防>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "放置区域 / 构筑神迹时当作点了一格；弹确认框时写「确认」就当作点了排下。用法：XW.City.PlaceAt <格> [确认]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "打出城市面板现在的内容（每一项亮不亮、原因；先选中城）；给数字 = 先当作点了第几项（从 0 数）。用法：XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "打出人物面板现在的内容（每个按钮亮不亮、原因）；给数字 = 先当作点了第几个按钮（从 0 数）。用法：XW.Unit.Panel [n]", UnitPanel)
