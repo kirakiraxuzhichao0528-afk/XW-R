@@ -365,6 +365,12 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		TArray<int32> Around;
 		World.GetGrid().GetNeighbors(City->CenterTile, Around);
 		Around.Sort();
+		TArray<FDistrictHandle> SpecialistDistricts;   // 有专家位的区域（E-7b）：没有专家位的不列，免得一排灰按钮
+		{
+			TArray<FDistrictHandle> All;
+			World.GetDistricts().GetDistrictsOf(Handle, All);
+			for (FDistrictHandle DH : All) { if (World.GetDistricts().GetSpecialistSlots(DH) > 0) { SpecialistDistricts.Add(DH); } }
+		}
 		for (const FObservedCitizen& Cz : Obs.Citizens)
 		{
 			FString Doing = TEXT("闲着");
@@ -405,6 +411,38 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				if (World.CanLeaveCity(Cz.Handle, T, &Got) == ECityPassResult::Ok && Got == T) { E.PlaceTiles.Add(T); }
 			}
 			if (E.bEnabled && E.PlaceTiles.Num() == 0) { E.bEnabled = false; E.Reason = TEXT("城周围没有能站的格"); }
+
+			// 当专家 / 离岗（E-7b）：亮灰取指令层的检查
+			auto AddPost = [&](const FString& Label, FXWCommand Command)
+			{
+				FXWCityPanelEntry& Post = Out.Entries.AddDefaulted_GetRef();
+				Post.Page = 2;
+				Post.Group = TEXT("城里的人");
+				Post.Label = Label;
+				Post.bHasCommand = true;
+				Post.Command = MoveTemp(Command);
+				const FCommandResult PostCheck = XWCommand::Check(World, Post.Command);
+				Post.bEnabled = PostCheck.bOk;
+				Post.Reason = PostCheck.bOk ? FString() : PostCheck.Text;
+			};
+			for (FDistrictHandle DH : SpecialistDistricts)
+			{
+				const FDistrict* D = World.GetDistricts().Find(DH);
+				if (!D || DH == Cz.SpecialistAt) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::Specialist;
+				C.Issuer = Cz.Handle;
+				C.City = Handle;
+				C.Tile = D->TileIndex;
+				AddPost(FString::Printf(TEXT("%s ——当专家：%s"), *Cz.Name, GetDistrictTypeName(D->Type)), C);
+			}
+			if (Cz.SpecialistAt.IsSet())
+			{
+				FXWCommand C;
+				C.Verb = ECommandVerb::LeaveSpecialist;
+				C.Issuer = Cz.Handle;
+				AddPost(FString::Printf(TEXT("%s ——离岗"), *Cz.Name), C);
+			}
 
 			// 门·万界之门·咫尺天涯（C-1g）：把城里的人直接传到主角去过或看得见的格
 			const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
