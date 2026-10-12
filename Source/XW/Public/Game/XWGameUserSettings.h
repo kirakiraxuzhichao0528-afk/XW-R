@@ -15,7 +15,8 @@
  * 这里只加本作自己的几项：
  *
  *   界面缩放        75% / 90% / 100% / 110% / 125% / 150%，默认 100%
- *   自动存档间隔    关闭 / 每 1 / 2 / 5 / 10 回合，⭐ 默认每 10 回合（用户定）
+ *   自动存档间隔    关闭 / 每 1 / 2 / 5 / 10 回合，⭐ 默认每 5 回合（玩家介入 E-8a 用户定；原默认 10，已存过的设置不动）
+ *   大模型          开 / 关，默认关（E-8a）：进游戏关卡时照这个开关大模型；控制台 XW.LLM.On 照旧能临时切
  *   自动存档保留数  ⭐ 默认 5（用户定）；⏳ 界面上暂不开放，MF.8 真正存档时用
  *   语言            zh-Hans / ja，默认 zh-Hans（日语版 JP-1）
  *
@@ -59,6 +60,10 @@ public:
 	int32 GetAutosaveKeepCount() const { return AutosaveKeepCount; }
 
 	const FString& GetLanguage() const { return Language; }
+
+	/** 大模型开没开（E-8a）：存进设置文件；生效靠 `XWLLM::SetEnabled`（进关卡时、设置面板「应用」时） */
+	bool IsLLMEnabled() const { return bLLMEnabled; }
+	void SetLLMEnabled(bool bOn) { bLLMEnabled = bOn; }
 	/** 不在可选范围内的值落回默认 */
 	void SetLanguage(const FString& Value);
 
@@ -91,6 +96,9 @@ private:
 
 	UPROPERTY(config)
 	FString Language = TEXT("zh-Hans");
+
+	UPROPERTY(config)
+	bool bLLMEnabled = false;
 
 	void SetXWDefaults();
 	void SanitizeXW();

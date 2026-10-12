@@ -97,6 +97,8 @@ void SXWPauseMenu::Construct(const FArguments& InArgs)
 	OnLoadSave = InArgs._OnLoadSave;
 	OnSelectLook = InArgs._OnSelectLook;
 	OnReturnToFrontEnd = InArgs._OnReturnToFrontEnd;
+	TutorialGetter = InArgs._TutorialGetter;
+	TutorialSetter = InArgs._TutorialSetter;
 	OnQuit = InArgs._OnQuit;
 
 	ChildSlot
@@ -178,6 +180,8 @@ void SXWPauseMenu::ShowPage(EPage Page)
 				[
 					SAssignNew(SettingsPanel, SXWSettingsPanel)
 					.OnClose_Lambda([this]() { ShowPage(EPage::Main); })
+					.TutorialGetter(TutorialGetter)
+					.TutorialSetter(TutorialSetter)
 				]
 			]);
 		break;

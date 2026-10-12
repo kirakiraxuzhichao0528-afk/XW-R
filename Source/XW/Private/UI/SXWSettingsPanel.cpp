@@ -13,6 +13,8 @@
 #include "Widgets/Text/STextBlock.h"
 
 #include "Game/XWGameUserSettings.h"
+#include "LLM/XWLLMClient.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
 
@@ -68,12 +70,16 @@ bool SXWSettingsPanel::FPending::operator==(const FPending& Other) const
 		&& bVSync == Other.bVSync
 		&& FMath::IsNearlyEqual(UIScale, Other.UIScale)
 		&& AutosaveInterval == Other.AutosaveInterval
-		&& Language == Other.Language;
+		&& Language == Other.Language
+		&& bLLM == Other.bLLM
+		&& bTutorial == Other.bTutorial;
 }
 
 void SXWSettingsPanel::Construct(const FArguments& InArgs)
 {
 	OnClose = InArgs._OnClose;
+	TutorialGetter = InArgs._TutorialGetter;
+	TutorialSetter = InArgs._TutorialSetter;
 
 	LoadFromSettings();
 
@@ -206,7 +212,9 @@ void SXWSettingsPanel::LoadFromSettings()
 		Pending.UIScale = Settings->GetUIScale();
 		Pending.AutosaveInterval = Settings->GetAutosaveIntervalTurns();
 		Pending.Language = Settings->GetLanguage();
+		Pending.bLLM = Settings->IsLLMEnabled();
 	}
+	Pending.bTutorial = TutorialGetter ? TutorialGetter() : true;
 	Applied = Pending;
 	RefreshResolutionList();
 }
@@ -414,13 +422,84 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 				FSimpleDelegate::CreateLambda([this]() { CycleAutosave(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleAutosave(+1); }))
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 0.0f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("AutosaveNote", "保留最近 5 个自动存档。⏳ 存档系统在 MF.7 ~ 8 接入，现在只保存这一项设置。"))
+			.Text(LOCTEXT("AutosaveNote", "保留最近 5 个自动存档。"))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
+		]
+		// 新手指引：这一局（E-8a，暂停菜单里才有）
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SBox)
+			.Visibility(TutorialSetter ? EVisibility::Visible : EVisibility::Collapsed)
+			[
+				MakeRow(LOCTEXT("Tutorial", "新手指引（这一局）"),
+					TAttribute<FText>::CreateLambda([this]() { return Pending.bTutorial ? LOCTEXT("On", "开") : LOCTEXT("Off", "关"); }),
+					FSimpleDelegate::CreateLambda([this]() { Pending.bTutorial = !Pending.bTutorial; }),
+					FSimpleDelegate::CreateLambda([this]() { Pending.bTutorial = !Pending.bTutorial; }))
+			]
+		]
+		// 大模型（E-8a）：开关记进设置文件；密钥打码输入、只写进 LLM.ini，任何地方都不显示密钥本身
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			MakeRow(LOCTEXT("LLM", "大模型"),
+				TAttribute<FText>::CreateLambda([this]() { return Pending.bLLM ? LOCTEXT("On", "开") : LOCTEXT("Off", "关"); }),
+				FSimpleDelegate::CreateLambda([this]() { Pending.bLLM = !Pending.bLLM; }),
+				FSimpleDelegate::CreateLambda([this]() { Pending.bLLM = !Pending.bLLM; }))
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock)
+				.Text(LOCTEXT("ApiKey", "密钥"))
+				.Font(FXWStyle::Font(EXWFontSize::Subtitle))
+				.ColorAndOpacity(XWColors::Paper)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 8.0f, 0.0f)
+			[
+				SNew(SBox).WidthOverride(300.0f)
+				[
+					SAssignNew(KeyBox, SEditableTextBox)
+					.IsPassword(true)
+					.HintText(LOCTEXT("KeyHint", "粘贴密钥，点「保存密钥」"))
+					.Font(FXWStyle::Font(EXWFontSize::Body))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SXWButton)
+				.Text(LOCTEXT("SaveKey", "保存密钥"))
+				.OnClicked_Lambda([this]() { SaveKey(); })
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
+		[
+			SNew(STextBlock)
+			.Text_Lambda([this]()
+			{
+				FString Where;
+				const bool bHave = !XWLLM::FindApiKey(Where).IsEmpty();   // 只看有没有，密钥本身不显示
+				const FText Status = !bHave ? LOCTEXT("KeyNone", "密钥：没配置")
+					: Where.StartsWith(TEXT("环境变量")) ? FText::Format(LOCTEXT("KeyEnv", "密钥：已配置（来自{0}，优先于文件）"), FText::FromString(Where))
+					: FText::Format(LOCTEXT("KeyFile", "密钥：已配置（来自 {0}）"), FText::FromString(Where));
+				return KeyMessage.IsEmpty() ? Status : FText::Format(LOCTEXT("KeyStatusMsg", "{0} · {1}"), Status, KeyMessage);
+			})
+			.Font(FXWStyle::Font(EXWFontSize::Caption))
+			.ColorAndOpacity(XWColors::PaperDim)
+			.AutoWrapText(true)
 		];
+}
+
+void SXWSettingsPanel::SaveKey()
+{
+	if (!KeyBox.IsValid()) { return; }
+	const FString Why = XWLLM::SaveApiKey(KeyBox->GetText().ToString());
+	KeyBox->SetText(FText::GetEmpty());   // 存完就清掉输入框
+	KeyMessage = Why.IsEmpty() ? LOCTEXT("KeySaved", "已保存") : FText::FromString(Why);
 }
 
 void SXWSettingsPanel::CycleResolution(int32 Delta)
@@ -511,7 +590,8 @@ void SXWSettingsPanel::RestoreDefaults()
 	Pending.Quality = 3;
 	Pending.bVSync = false;
 	Pending.UIScale = 1.0f;
-	Pending.AutosaveInterval = 10;
+	Pending.AutosaveInterval = 5;   // 同 UXWGameUserSettings 的默认（E-8a）
+	Pending.bLLM = false;
 	// ⭐ 语言不跟着恢复（用户定）：日语玩家点一下就被切回中文会看不懂界面
 	RefreshResolutionList();
 	if (Pending.Resolution.X <= 0 && Resolutions.Num() > 0)
@@ -540,6 +620,9 @@ void SXWSettingsPanel::Apply()
 	Settings->SetUIScale(Pending.UIScale);
 	Settings->SetAutosaveIntervalTurns(Pending.AutosaveInterval);
 	Settings->SetLanguage(Pending.Language);   // 下面的 Apply*Settings 里生效
+	Settings->SetLLMEnabled(Pending.bLLM);
+	XWLLM::SetEnabled(Pending.bLLM);   // 当场生效（E-8a）
+	if (TutorialSetter) { TutorialSetter(Pending.bTutorial); }   // 这一局的新手指引
 
 	if (GIsEditor)
 	{

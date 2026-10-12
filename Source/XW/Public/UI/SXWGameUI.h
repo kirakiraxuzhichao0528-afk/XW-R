@@ -61,6 +61,9 @@ public:
 		SLATE_EVENT(FOnXWLookSelected, OnSelectLook)
 		SLATE_EVENT(FSimpleDelegate, OnReturnToFrontEnd)
 		SLATE_EVENT(FSimpleDelegate, OnQuit)
+		/** 这一局的新手指引（E-8a，传给设置面板） */
+		SLATE_ARGUMENT(TFunction<bool()>, TutorialGetter)
+		SLATE_ARGUMENT(TFunction<void(bool)>, TutorialSetter)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -87,6 +90,8 @@ private:
 	FOnXWLookSelected OnSelectLook;
 	FSimpleDelegate OnReturnToFrontEnd;
 	FSimpleDelegate OnQuit;
+	TFunction<bool()> TutorialGetter;
+	TFunction<void(bool)> TutorialSetter;
 
 	EPage CurrentPage = EPage::Main;
 	TSharedPtr<SBox> PageHost;

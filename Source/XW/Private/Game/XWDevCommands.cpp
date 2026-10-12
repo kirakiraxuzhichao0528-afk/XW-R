@@ -54,6 +54,8 @@
 #include "World/Crafting.h"
 #include "World/Equipping.h"
 #include "World/EquipmentTypes.h"
+#include "Game/XWGameUserSettings.h"
+#include "LLM/XWLLMClient.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "World/SkillResearch.h"
@@ -2502,6 +2504,25 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
 	}
 	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
+	/** 设置（E-8a）：大模型 开 / 关（存进设置文件、当场生效）· 指引 开 / 关（这一局）；不带参数打状态。密钥只说有没有 */
+	void SettingsCmd(const TArray<FString>& Args)
+	{
+		UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
+		AXWDemoGameMode* Mode = GetMode();
+		if (Args.Num() >= 2 && Settings && Args[0] == TEXT("大模型"))
+		{
+			Settings->SetLLMEnabled(Args[1] == TEXT("开"));
+			Settings->SaveSettings();
+			XWLLM::SetEnabled(Settings->IsLLMEnabled());
+		}
+		else if (Args.Num() >= 2 && Mode && Args[0] == TEXT("指引")) { Mode->SetTutorialOn(Args[1] == TEXT("开")); }
+		FString Where;
+		const bool bKey = !XWLLM::FindApiKey(Where).IsEmpty();
+		XW_DEV_LOG(TEXT("设置：大模型 %s（设置文件 %s）· 自动存档 每 %d 回合 · 新手指引（这一局）%s · 密钥 %s"),
+			XWLLM::IsEnabled() ? TEXT("开") : TEXT("关"), Settings && Settings->IsLLMEnabled() ? TEXT("开") : TEXT("关"),
+			Settings ? Settings->GetAutosaveIntervalTurns() : -1, Mode ? (Mode->IsTutorialOn() ? TEXT("开") : TEXT("关")) : TEXT("—"),
+			bKey ? *FString::Printf(TEXT("已配置（来自 %s）"), *Where) : TEXT("没配置"));
+	}
 	/** 打造弹窗（E-7f）：开 = 当作点了产出页「挂：打造…」；装备 n / 换 n / 选 n / 奇珍 n；确认 = 点「挂上」 */
 	void CityCraft(const TArray<FString>& Args)
 	{
@@ -2900,6 +2921,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "选首都的确认卡开着时当作点了「建城」。用法：XW.Capital.Confirm [城名=建议名]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "选首都时镜头对到下一个推荐城址。用法：XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "选中犹格文明的人：站在地图上的，或本国城里的（E-6a）；- = 取消。用法：XW.Unit.Select <人 | ->", UnitSelect)
+	XW_DEV_COMMAND(GXWDevSettings, "XW.Settings", "设置（E-8a）：大模型 开 / 关（存进设置文件、当场生效）；指引 开 / 关（这一局的新手指引）；不带参数打出现在的设置（密钥只说有没有、来自哪里）。用法：XW.Settings [大模型 开 | 大模型 关 | 指引 开 | 指引 关]", SettingsCmd)
 	XW_DEV_COMMAND(GXWDevCityCraft, "XW.City.Craft", "打造弹窗（E-7f）：开 = 对选中的城（没选中选首都）当作点了产出页「挂：打造…」；装备 n = 选第 n 件装备（从 0 数）；换 n = 展开 / 收起第 n 件安抚物；选 n = 换上列表第 n 项；奇珍 n = 选第 n 种奇珍；确认 = 点「挂上」，打出结果和城市面板；不带参数 = 打出弹窗。用法：XW.City.Craft [开 | 装备 n | 换 n | 选 n | 奇珍 n | 确认]", CityCraft)
 	XW_DEV_COMMAND(GXWDevUnitTrial, "XW.Unit.Trial", "闯关弹窗（E-6c2）：开 n = 按选中的人面板上第 n 个「闯关：神迹名…」（从 0 数），打开弹窗；人 n = 勾 / 取消第 n 个候选（0 是领队，不能取消）；确认 = 点「闯这一关」，打出结果和人物面板；不带参数 = 打出弹窗。用法：XW.Unit.Trial [开 n | 人 n | 确认]", UnitTrial)
 	XW_DEV_COMMAND(GXWDevUnitPreach, "XW.Unit.Preach", "传教（E-6c1）：城 n = 按选中的人面板上第 n 个「传教：城名…」（从 0 数），打出确认卡；确认 = 点确认卡上的「开始传教」；中止 = 按「中止传教」；不带参数 = 打出人物面板。用法：XW.Unit.Preach [城 n | 确认 | 中止]", UnitPreach)

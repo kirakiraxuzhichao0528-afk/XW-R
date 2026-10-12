@@ -107,6 +107,12 @@ namespace XWLLM
 	/** `Saved/XW/LLM.ini` 的绝对路径 */
 	FString GetKeyFilePath();
 
+	/**
+	 * 把密钥写进 `LLM.ini`（玩家介入 E-8a，设置面板「保存密钥」）：只改 `ApiKey=` 那一行（没有就加一行，多出来的同名行清空），
+	 * 别的行原样留着。密钥本身不进日志、不回显。@return 不成功的原因；空 = 成了
+	 */
+	FString SaveApiKey(const FString& Key);
+
 	/** 一条消息 `{"role": …, "content": …}` */
 	TSharedPtr<FJsonValue> MakeMessage(const FString& Role, const FString& Content);
 

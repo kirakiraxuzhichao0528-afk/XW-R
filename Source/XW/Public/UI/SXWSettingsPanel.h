@@ -34,6 +34,9 @@ class XW_API SXWSettingsPanel : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SXWSettingsPanel) {}
 		SLATE_EVENT(FSimpleDelegate, OnClose)
+		/** 这一局的新手指引（E-8a）：暂停菜单里给，主菜单不给（不给就不出这一行） */
+		SLATE_ARGUMENT(TFunction<bool()>, TutorialGetter)
+		SLATE_ARGUMENT(TFunction<void(bool)>, TutorialSetter)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -49,8 +52,10 @@ private:
 		int32 Quality = 3;          // -1 = 自定义（引擎里被单项改过）
 		bool bVSync = false;
 		float UIScale = 1.0f;
-		int32 AutosaveInterval = 10;
+		int32 AutosaveInterval = 5;
 		FString Language = TEXT("zh-Hans");
+		bool bLLM = false;
+		bool bTutorial = true;
 
 		bool operator==(const FPending& Other) const;
 	};
@@ -58,6 +63,12 @@ private:
 	enum class ETab : uint8 { Display, Interface, Game };
 
 	void LoadFromSettings();
+	TFunction<bool()> TutorialGetter;
+	TFunction<void(bool)> TutorialSetter;
+	/** 密钥输入框（打码）与保存后的提示 */
+	TSharedPtr<class SEditableTextBox> KeyBox;
+	FText KeyMessage;
+	void SaveKey();
 	void RefreshResolutionList();
 	void ShowTab(ETab Tab);
 

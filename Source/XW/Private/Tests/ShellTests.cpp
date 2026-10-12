@@ -116,7 +116,8 @@ bool FXWShellSettingsTest::RunTest(const FString& Parameters)
 
 	UXWGameUserSettings* Settings = NewObject<UXWGameUserSettings>(GetTransientPackage());
 	TestEqual(TEXT("默认界面缩放 100%"), Settings->GetUIScale(), 1.0f);
-	TestEqual(TEXT("默认每 10 回合自动存档（用户定）"), Settings->GetAutosaveIntervalTurns(), 10);
+	// 新建的设置对象会读本机的 GameUserSettings.ini（存过就是存的值），所以这里只查读出来的在可选档位里；默认值看下面「恢复默认」
+	TestTrue(TEXT("存档间隔在可选档位里（0 = 关闭）"), Settings->GetAutosaveIntervalTurns() == 0 || UXWGameUserSettings::GetAutosaveIntervalSteps().Contains(Settings->GetAutosaveIntervalTurns()));
 	TestEqual(TEXT("默认保留 5 个自动存档（用户定）"), Settings->GetAutosaveKeepCount(), 5);
 
 	Settings->SetUIScale(1.3f);
@@ -133,7 +134,7 @@ bool FXWShellSettingsTest::RunTest(const FString& Parameters)
 
 	Settings->SetToDefaults();
 	TestEqual(TEXT("恢复默认后缩放回 100%"), Settings->GetUIScale(), 1.0f);
-	TestEqual(TEXT("恢复默认后存档间隔回 10"), Settings->GetAutosaveIntervalTurns(), 10);
+	TestEqual(TEXT("恢复默认后存档间隔回 5（玩家介入 E-8a 用户定）"), Settings->GetAutosaveIntervalTurns(), 5);
 	return true;
 }
 

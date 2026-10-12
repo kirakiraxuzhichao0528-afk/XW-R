@@ -236,6 +236,31 @@ FString GetKeyFilePath()
 	return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLM.ini")));
 }
 
+FString SaveApiKey(const FString& Key)
+{
+	const FString Clean = Key.TrimStartAndEnd();
+	if (Clean.IsEmpty()) { return TEXT("密钥是空的"); }
+	if (Clean.Contains(TEXT("\n")) || Clean.Contains(TEXT("\r"))) { return TEXT("密钥里不能有换行"); }
+	const FString Path = GetKeyFilePath();
+	TArray<FString> Lines;
+	FFileHelper::LoadFileToStringArray(Lines, *Path);   // 没有文件就从空的开始
+	bool bWritten = false;
+	for (FString& Raw : Lines)
+	{
+		const FString Line = Raw.TrimStartAndEnd();
+		if (Line.StartsWith(TEXT(";")) || Line.StartsWith(TEXT("#"))) { continue; }
+		FString Name, Value;
+		if (!Line.Split(TEXT("="), &Name, &Value) || Name.TrimStartAndEnd() != TEXT("ApiKey")) { continue; }
+		Raw = bWritten ? FString() : TEXT("ApiKey=") + Clean;   // 只留一行，FindApiKey 认第一行
+		bWritten = true;
+	}
+	if (!bWritten) { Lines.Add(TEXT("ApiKey=") + Clean); }
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), /*Tree*/ true);
+	if (!FFileHelper::SaveStringArrayToFile(Lines, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return TEXT("写不进 LLM.ini"); }
+	UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 密钥已写进 %s（内容不打印）"), *Path);
+	return FString();
+}
+
 FString FindApiKey(FString& OutWhere)
 {
 	OutWhere.Reset();

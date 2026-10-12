@@ -14,7 +14,7 @@ namespace
 	const TCHAR* const LanguageOptions[] = { TEXT("zh-Hans"), TEXT("ja") };
 
 	constexpr float DefaultUIScale = 1.0f;
-	constexpr int32 DefaultAutosaveInterval = 10;   // ⭐ 用户 2026-09-16 定
+	constexpr int32 DefaultAutosaveInterval = 5;   // ⭐ 玩家介入 E-8a 用户定（原 10，2026-09-16）
 	constexpr int32 DefaultAutosaveKeep = 5;        // ⭐ 用户 2026-09-16 定
 
 	template <typename T>
@@ -148,6 +148,7 @@ void UXWGameUserSettings::SetXWDefaults()
 	AutosaveIntervalTurns = DefaultAutosaveInterval;
 	AutosaveKeepCount = DefaultAutosaveKeep;
 	Language = LanguageOptions[0];
+	bLLMEnabled = false;
 }
 
 void UXWGameUserSettings::SanitizeXW()

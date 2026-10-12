@@ -25,6 +25,7 @@
 
 #include "Game/XWDemoGameMode.h"
 #include "Game/XWGameUserSettings.h"
+#include "LLM/XWLLMClient.h"
 #include "Game/XWSaveFile.h"
 #include "Game/XWSessionSubsystem.h"
 #include "Look/XWLookSubsystem.h"
@@ -118,6 +119,7 @@ void AXWDemoPlayerController::BeginPlay()
 	{
 		Settings->ApplyUIScale();
 		Settings->ApplyLanguage();
+		XWLLM::SetEnabled(Settings->IsLLMEnabled());   // E-8a：大模型照设置开关（控制台 XW.LLM.On 照旧能临时切）
 	}
 
 	// ⚠️ 挂哪套界面等 GameMode 通知（EnterSetup / EnterGame）。
@@ -655,6 +657,8 @@ void AXWDemoPlayerController::EnterGame()
 	// --- 暂停菜单：建好但先不挂 ----------------------------------------------
 	PauseMenuRoot =
 		SAssignNew(PauseMenu, SXWPauseMenu)
+		.TutorialGetter([WeakThis]() { const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr; return M ? M->IsTutorialOn() : true; })
+		.TutorialSetter([WeakThis](bool bOn) { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->SetTutorialOn(bOn); } })
 		.CurrentLook_Lambda([WeakThis]()
 		{
 			const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
