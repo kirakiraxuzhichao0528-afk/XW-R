@@ -75,6 +75,7 @@ enum class EChronicleKind : uint8
 };
 
 XWCORE_API const TCHAR* GetChronicleKindName(EChronicleKind Kind);
+XWCORE_API const TCHAR* GetChronicleKindId(EChronicleKind Kind);   // 英文 Id（日语版 T-1a）
 
 
 /**

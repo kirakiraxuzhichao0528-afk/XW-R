@@ -23,7 +23,9 @@ enum class EAbilityDomain : uint8 { Know = 0, Time, Gate, Num };
 enum class EAbilityKind : uint8 { Active = 0, Passive, OnDeath, Num };
 
 XWCORE_API const TCHAR* GetAbilityDomainName(EAbilityDomain Domain);
+XWCORE_API const TCHAR* GetAbilityDomainId(EAbilityDomain Domain);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetAbilityKindName(EAbilityKind Kind);
+XWCORE_API const TCHAR* GetAbilityKindId(EAbilityKind Kind);   // 英文 Id（日语版 T-1a）
 
 /** 表里的一行 */
 struct FProtagonistAbilityDef

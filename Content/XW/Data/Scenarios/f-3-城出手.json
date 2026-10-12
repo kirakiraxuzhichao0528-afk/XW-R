@@ -9,7 +9,7 @@
   { "Name": "乙城", "Civ": 1, "Tile": [ 25, 5 ] }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": { "Strength": 15, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
   { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
   { "Id": "甲二主", "Civ": 0, "InCity": "甲二城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
@@ -21,8 +21,8 @@
   { "Do": "Governor", "City": "甲二城", "Who": "甲二主" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "城出手", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲二主", "Verb": "城出手", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "CityAttack", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲二主", "Verb": "CityAttack", "Has": false },
   { "Check": "Conservation" }
  ]
 }

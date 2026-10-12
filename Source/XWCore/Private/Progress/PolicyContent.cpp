@@ -37,19 +37,19 @@ namespace
 			double Value = 0.0;
 			FPolicyEffect E;
 			if (!V->TryGetObject(EO) || !(*EO)->TryGetStringField(TEXT("type"), Type)
-				|| !ParseEnumName<EPolicyEffectType>(Type, (int32)EPolicyEffectType::Num, &GetPolicyEffectTypeName, E.Type))
+				|| !ParseEnumName<EPolicyEffectType>(Type, (int32)EPolicyEffectType::Num, &GetPolicyEffectTypeId, E.Type))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s %s 里有一条 type 写错了「%s」"), *Where, Field, *Type));
 				continue;
 			}
 			if ((*EO)->TryGetNumberField(TEXT("value"), Value)) { E.Value = (float)Value; }
 			if ((*EO)->TryGetStringField(TEXT("yield"), Yield) && !Yield.IsEmpty()
-				&& !ParseEnumName<EYieldType>(Yield, (int32)EYieldType::Num, &GetYieldName, E.Yield))
+				&& !ParseEnumName<EYieldType>(Yield, (int32)EYieldType::Num, &GetYieldId, E.Yield))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s %s 里 yield 写错了「%s」"), *Where, Field, *Yield));
 			}
 			if ((*EO)->TryGetStringField(TEXT("scaleBy"), ScaleBy)
-				&& !ParseEnumName<EScalingAttribute>(ScaleBy, (int32)EScalingAttribute::Num, &GetScalingAttributeName, E.ScaleBy))
+				&& !ParseEnumName<EScalingAttribute>(ScaleBy, (int32)EScalingAttribute::Num, &GetScalingAttributeId, E.ScaleBy))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s %s 里 scaleBy 写错了「%s」"), *Where, Field, *ScaleBy));
 			}
@@ -90,7 +90,7 @@ namespace
 					ParseEffects(O, TEXT("capitalLordEffects"), Where, G.CapitalLordEffects, OutErrors);
 					ParseEffects(O, TEXT("otherLordEffects"), Where, G.OtherLordEffects, OutErrors);
 					if (O.TryGetStringField(TEXT("succession"), Text)
-						&& !ParseEnumName<ESuccessionRule>(Text, (int32)ESuccessionRule::Num, &GetSuccessionRuleName, G.Succession))
+						&& !ParseEnumName<ESuccessionRule>(Text, (int32)ESuccessionRule::Num, &GetSuccessionRuleId, G.Succession))
 					{
 						OutErrors.Add(Where + FString::Printf(TEXT(" succession 写错了「%s」"), *Text));
 					}
@@ -99,7 +99,7 @@ namespace
 					{
 						for (int32 I = 0; I < (int32)EPolicySlotType::Num; ++I)
 						{
-							if ((*Slots)->TryGetNumberField(GetPolicySlotTypeName((EPolicySlotType)I), Number)) { G.SlotCounts[I] = (int32)Number; }
+							if ((*Slots)->TryGetNumberField(GetPolicySlotTypeId((EPolicySlotType)I), Number)) { G.SlotCounts[I] = (int32)Number; }
 						}
 					}
 					O.TryGetStringField(TEXT("legacy"), G.Legacy);
@@ -134,7 +134,7 @@ namespace
 					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
 					O.TryGetStringField(TEXT("name"), C.DisplayName);
 					if (!O.TryGetStringField(TEXT("slot"), Text)
-						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeName, C.Slot)
+						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeId, C.Slot)
 						|| IsDecreeSlot(C.Slot))
 					{
 						OutErrors.Add(Where + FString::Printf(TEXT(" slot 只能填 王令 / 城令，写的是「%s」"), *Text));

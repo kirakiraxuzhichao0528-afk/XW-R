@@ -18,10 +18,10 @@
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200108" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200110" },
-  { "Do": "Cmd", "Who": "甲有", "Verb": "装术式", "Slot": 0, "Id": "Skill.200110" },
+  { "Do": "Cmd", "Who": "甲有", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200110" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲空", "Verb": "装术式", "Source": "规则", "Id": "Skill.200108", "Ok": true },
-  { "Check": "LogHas", "Who": "甲有", "Verb": "装术式", "Source": "规则", "Has": false },
+  { "Check": "LogHas", "Who": "甲空", "Verb": "SlotSkill", "Source": "Rule", "Id": "Skill.200108", "Ok": true },
+  { "Check": "LogHas", "Who": "甲有", "Verb": "SlotSkill", "Source": "Rule", "Has": false },
   { "Do": "EndTurn" },
   { "Check": "Conservation" }
  ]

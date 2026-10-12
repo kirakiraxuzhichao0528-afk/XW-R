@@ -21,21 +21,21 @@
  "Steps": [
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
-  {"Do": "Terrain", "Tile": [5, 7], "Terrain": "平原", "Feature": "无", "Elevation": "平地"},
-  {"Do": "TreasureSite", "City": "甲城", "Tile": [5, 7], "Kind": "土穴", "Map": "图1"},
+  {"Do": "Terrain", "Tile": [5, 7], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat"},
+  {"Do": "TreasureSite", "City": "甲城", "Tile": [5, 7], "Kind": "Pit", "Map": "图1"},
   {"Check": "VaultAppeasements", "Civ": 0, "Is": 0},
   {"Do": "EndTurn"},
-  {"Check": "LogHas", "Verb": "出城", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
-  {"Check": "LogHas", "Verb": "探查藏宝点", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Verb": "Explore", "Source": "Rule", "Ok": true},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Check": "VaultAppeasements", "Civ": 0, "Is": 1},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
-  {"Check": "LogHas", "Verb": "进城", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Verb": "EnterCity", "Source": "Rule", "Ok": true},
   {"Check": "Conservation"}
  ]
 }

@@ -92,9 +92,9 @@
     6,
     5
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Terrain",
@@ -102,9 +102,9 @@
     7,
     5
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Terrain",
@@ -112,9 +112,9 @@
     6,
     4
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Terrain",
@@ -122,9 +122,9 @@
     6,
     6
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -176,7 +176,7 @@
     7,
     5
    ],
-   "Elevation": "山脉"
+   "Elevation": "Mountains"
   },
   {
    "Check": "Adjacency",
@@ -184,7 +184,7 @@
     6,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 1
   },
   {
@@ -196,7 +196,7 @@
     6,
     4
    ],
-   "Feature": "森林"
+   "Feature": "Forest"
   },
   {
    "Check": "Adjacency",
@@ -204,7 +204,7 @@
     6,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 0
   },
   {
@@ -213,7 +213,7 @@
     6,
     6
    ],
-   "Feature": "森林"
+   "Feature": "Forest"
   },
   {
    "Check": "Adjacency",
@@ -221,7 +221,7 @@
     6,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 1
   },
   {
@@ -241,7 +241,7 @@
     6,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": -1
   },
   {
@@ -258,7 +258,7 @@
     6,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 0
   },
   {
@@ -267,9 +267,9 @@
     16,
     5
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -329,7 +329,7 @@
     16,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 2
   },
   {
@@ -357,7 +357,7 @@
     16,
     5
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 6
   },
   {
@@ -366,9 +366,9 @@
     26,
     5
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -428,7 +428,7 @@
     26,
     5
    ],
-   "Yield": "科技",
+   "Yield": "Science",
    "Gain": 2
   },
   {
@@ -448,7 +448,7 @@
     26,
     5
    ],
-   "Yield": "科技",
+   "Yield": "Science",
    "Gain": 2
   },
   {
@@ -468,7 +468,7 @@
     26,
     5
    ],
-   "Yield": "科技",
+   "Yield": "Science",
    "Gain": 0
   },
   {
@@ -477,9 +477,9 @@
     36,
     12
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Terrain",
@@ -487,9 +487,9 @@
     36,
     11
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -542,7 +542,7 @@
     36,
     12
    ],
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 2
   },
   {
@@ -551,9 +551,9 @@
     17,
     14
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -569,9 +569,9 @@
     17,
     15
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -587,9 +587,9 @@
     17,
     16
    ],
-   "Terrain": "草原",
-   "Elevation": "平地",
-   "Feature": "无"
+   "Terrain": "Grassland",
+   "Elevation": "Flat",
+   "Feature": "None"
   },
   {
    "Do": "Tier",
@@ -632,7 +632,7 @@
     17,
     15
    ],
-   "Yield": "生产力",
+   "Yield": "Production",
    "Value": 0
   }
  ]

@@ -31,40 +31,40 @@
   {
    "Do": "Treasury",
    "Civ": 1,
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Value": 30
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 1,
-   "Dir": "产出",
+   "Dir": "Output",
    "Expect": "NoCovenant"
   },
   {
    "Do": "Treasury",
    "Civ": 0,
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Value": 19
   },
   {
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "产出",
+   "Dir": "Output",
    "Expect": "NotEnoughFaith"
   },
   {
    "Do": "Treasury",
    "Civ": 0,
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Value": 20
   },
   {
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市",
+   "Dir": "City",
    "OtherGod": true,
    "Expect": "WrongGod"
   },
@@ -75,25 +75,25 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Check": "Treasury",
    "Civ": 0,
-   "Yield": "信仰",
+   "Yield": "Faith",
    "Gain": 0
   },
   {
    "Check": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "产出",
+   "Dir": "Output",
    "Expect": "AlreadyChosen"
   },
   {
@@ -103,7 +103,7 @@
    "Check": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Check": "Creed",

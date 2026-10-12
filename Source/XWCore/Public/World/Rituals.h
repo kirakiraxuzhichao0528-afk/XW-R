@@ -26,7 +26,9 @@ enum class ERitualVictim : uint8 { DownedEnemy = 0, DownedRogue, DownedMonster, 
 enum class ERitualReward : uint8 { Treasury = 0, Prayer, Num };
 
 XWCORE_API const TCHAR* GetRitualVictimName(ERitualVictim Kind);
+XWCORE_API const TCHAR* GetRitualVictimId(ERitualVictim Kind);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetRitualRewardName(ERitualReward Kind);
+XWCORE_API const TCHAR* GetRitualRewardId(ERitualReward Kind);   // 英文 Id（日语版 T-1a）
 
 /** 仪式表的一行 */
 struct FRitualDef

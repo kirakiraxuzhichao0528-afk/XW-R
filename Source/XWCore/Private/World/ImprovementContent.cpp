@@ -44,10 +44,10 @@ namespace
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.AllowedTerrains, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureName, D.AllowedFeatures, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationName, D.AllowedElevations, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("TerrainOverrideFeatures"), &GetFeatureName, D.TerrainOverrideFeatures, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainId, D.AllowedTerrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureId, D.AllowedFeatures, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationId, D.AllowedElevations, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("TerrainOverrideFeatures"), &GetFeatureId, D.TerrainOverrideFeatures, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresResource")), D.bRequiresResource, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("AppealDelta")), D.AppealDelta, OutErrors);

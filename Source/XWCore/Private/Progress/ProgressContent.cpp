@@ -120,7 +120,7 @@ namespace
 				OutErrors.Add(Where() + TEXT(" 没有 name"));
 			}
 			if (!O.TryGetStringField(TEXT("tree"), Text)
-				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeName, Node.Tree))
+				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeId, Node.Tree))
 			{
 				OutErrors.Add(Where() + FString::Printf(TEXT(" tree 只能填 知识 / 社会 / 非凡，写的是「%s」"), *Text));
 			}
@@ -145,7 +145,7 @@ namespace
 					FString Type, Id;
 					EUnlockType UnlockType = EUnlockType::Other;
 					if (!V->TryGetObject(UO) || !(*UO)->TryGetStringField(TEXT("type"), Type) || !(*UO)->TryGetStringField(TEXT("id"), Id)
-						|| !ParseName<EUnlockType>(Type, (int32)EUnlockType::Num, &GetUnlockTypeName, UnlockType) || Id.IsEmpty())
+						|| !ParseName<EUnlockType>(Type, (int32)EUnlockType::Num, &GetUnlockTypeId, UnlockType) || Id.IsEmpty())
 					{
 						OutErrors.Add(Where() + FString::Printf(TEXT(" 有一条解锁写错了（type「%s」id「%s」）"), *Type, *Id));
 						continue;
@@ -165,7 +165,7 @@ namespace
 				FString Type, Target;
 				(*Boost)->TryGetStringField(TEXT("type"), Type);
 				(*Boost)->TryGetStringField(TEXT("target"), Target);
-				if (!ParseName<EBoostConditionType>(Type, (int32)EBoostConditionType::Num, &GetBoostConditionName, Node.Boost.Type))
+				if (!ParseName<EBoostConditionType>(Type, (int32)EBoostConditionType::Num, &GetBoostConditionId, Node.Boost.Type))
 				{
 					OutErrors.Add(Where() + FString::Printf(TEXT(" boost.type 写错了「%s」"), *Type));
 				}

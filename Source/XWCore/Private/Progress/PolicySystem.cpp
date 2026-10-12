@@ -24,6 +24,25 @@ const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPolicyEffectTypeName */
+const TCHAR* GetPolicyEffectTypeId(EPolicyEffectType Value)
+{
+	switch (Value)
+	{
+	case EPolicyEffectType::None: return TEXT("None");
+	case EPolicyEffectType::CapitalYield: return TEXT("CapitalYield");
+	case EPolicyEffectType::CityYield: return TEXT("CityYield");
+	case EPolicyEffectType::CityLoyalty: return TEXT("CityLoyalty");
+	case EPolicyEffectType::GarrisonLoyalty: return TEXT("GarrisonLoyalty");
+	case EPolicyEffectType::TradeRouteGold: return TEXT("TradeRouteGold");
+	case EPolicyEffectType::ImprovementYield: return TEXT("ImprovementYield");
+	case EPolicyEffectType::UnitUpkeepReduction: return TEXT("UnitUpkeepReduction");
+	case EPolicyEffectType::TilePurchaseDiscountPercent: return TEXT("TilePurchaseDiscountPercent");
+	case EPolicyEffectType::NewCityLordBonusDouble: return TEXT("NewCityLordBonusDouble");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule)
 {
 	switch (Rule)
@@ -31,6 +50,17 @@ const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule)
 	case ESuccessionRule::HighestIntellectPlusStrength: return TEXT("智力加力量最高");
 	case ESuccessionRule::DivineChoice:                 return TEXT("神选");
 	default:                                            return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSuccessionRuleName */
+const TCHAR* GetSuccessionRuleId(ESuccessionRule Value)
+{
+	switch (Value)
+	{
+	case ESuccessionRule::HighestIntellectPlusStrength: return TEXT("HighestIntellectPlusStrength");
+	case ESuccessionRule::DivineChoice: return TEXT("DivineChoice");
+	default: return TEXT("?");
 	}
 }
 
@@ -44,6 +74,20 @@ const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type)
 	case EPolicySlotType::Learning: return TEXT("科文");
 	case EPolicySlotType::Mystic:   return TEXT("秘仪");
 	default:                     return TEXT("未知插槽");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPolicySlotTypeName */
+const TCHAR* GetPolicySlotTypeId(EPolicySlotType Value)
+{
+	switch (Value)
+	{
+	case EPolicySlotType::Royal: return TEXT("Royal");
+	case EPolicySlotType::City: return TEXT("City");
+	case EPolicySlotType::Agrarian: return TEXT("Agrarian");
+	case EPolicySlotType::Learning: return TEXT("Learning");
+	case EPolicySlotType::Mystic: return TEXT("Mystic");
+	default: return TEXT("?");
 	}
 }
 

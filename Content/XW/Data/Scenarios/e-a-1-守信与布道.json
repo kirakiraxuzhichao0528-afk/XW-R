@@ -20,10 +20,10 @@
     10
    ],
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 12,
+    "Agility": 10
    }
   },
   {
@@ -33,12 +33,12 @@
     22,
     10
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -48,15 +48,15 @@
     24,
     10
    ],
-   "Rank": "中阶非凡者",
+   "Rank": "MidExtraordinary",
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 15,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 15,
+    "Agility": 10
    },
    "EquipBonus": {
-    "智力": 5
+    "Intelligence": 5
    }
   },
   {
@@ -64,10 +64,10 @@
    "Civ": 0,
    "InCity": "甲城",
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   }
  ],

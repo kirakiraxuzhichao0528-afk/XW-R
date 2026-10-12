@@ -18,23 +18,23 @@
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
-  { "Do": "Treasury", "Civ": 0, "Yield": "信仰", "Value": 500 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 500 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Faith", "Value": 500 },
 
   { "Check": "ObsCity", "City": "甲城", "Issuer": "甲王" },
   { "Check": "ObsCity", "City": "甲二城", "Issuer": "甲王" },
   { "Check": "ObsCity", "City": "甲城", "Person": "乙兵", "Seen": true },
   { "Check": "ObsCity", "City": "甲城", "DistrictSite": "HolySite" },
-  { "Check": "ObsCity", "City": "甲城", "Action": "买地" },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "摧毁城", "Has": false },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "杀光", "Has": false },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "停项目", "Has": false },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "城出手", "Code": "CityCannotShoot" },
+  { "Check": "ObsCity", "City": "甲城", "Action": "BuyTile" },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "Raze", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "Purge", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "StopProject", "Has": false },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "CityAttack", "Code": "CityCannotShoot" },
   { "Check": "ObsCity", "City": "甲城", "Craft": false },
 
   { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
-  { "Check": "ObsCity", "City": "甲城", "Action": "排建筑", "ActionId": "Shrine" },
-  { "Check": "ObsCity", "City": "甲城", "Action": "购买", "ActionId": "Shrine" },
+  { "Check": "ObsCity", "City": "甲城", "Action": "EnqueueBuilding", "ActionId": "Shrine" },
+  { "Check": "ObsCity", "City": "甲城", "Action": "Purchase", "ActionId": "Shrine" },
   { "Check": "Conservation" }
  ]
 }

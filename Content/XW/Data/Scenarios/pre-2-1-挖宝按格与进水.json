@@ -37,10 +37,10 @@
     11
    ],
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -51,10 +51,10 @@
     11
    ],
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -65,10 +65,10 @@
     9
    ],
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -79,10 +79,10 @@
     9
    ],
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -93,10 +93,10 @@
     10
    ],
    "Attr": {
-    "力量": 8,
-    "耐力": 8,
-    "智力": 8,
-    "敏捷": 8
+    "Strength": 8,
+    "Endurance": 8,
+    "Intelligence": 8,
+    "Agility": 8
    }
   },
   {
@@ -115,7 +115,7 @@
     12,
     10
    ],
-   "Feature": "森林"
+   "Feature": "Forest"
   },
   {
    "Do": "Terrain",
@@ -123,7 +123,7 @@
     10,
     12
    ],
-   "Elevation": "丘陵"
+   "Elevation": "Hills"
   },
   {
    "Do": "Terrain",
@@ -131,7 +131,7 @@
     13,
     10
    ],
-   "Terrain": "海岸"
+   "Terrain": "Coast"
   },
   {
    "Do": "Terrain",
@@ -139,8 +139,8 @@
     14,
     10
    ],
-   "Terrain": "海岸",
-   "Feature": "冰"
+   "Terrain": "Coast",
+   "Feature": "Ice"
   },
   {
    "Do": "Terrain",
@@ -148,7 +148,7 @@
     13,
     11
    ],
-   "Terrain": "海岸"
+   "Terrain": "Coast"
   },
   {
    "Do": "Terrain",
@@ -156,7 +156,7 @@
     27,
     10
    ],
-   "Terrain": "海岸"
+   "Terrain": "Coast"
   },
   {
    "Check": "TreasureCandidate",
@@ -195,7 +195,7 @@
   {
    "Check": "TreasureKind",
    "Map": "随",
-   "Is": "沉船"
+   "Is": "Wreck"
   },
   {
    "Do": "TreasureSite",
@@ -204,7 +204,7 @@
     12,
     10
    ],
-   "Kind": "土穴",
+   "Kind": "Pit",
    "Map": "林图"
   },
   {
@@ -214,7 +214,7 @@
     10,
     12
    ],
-   "Kind": "土穴",
+   "Kind": "Pit",
    "Map": "山图"
   },
   {
@@ -224,7 +224,7 @@
     13,
     10
    ],
-   "Kind": "沉船",
+   "Kind": "Wreck",
    "Map": "潜图"
   },
   {
@@ -234,7 +234,7 @@
     8,
     10
    ],
-   "Kind": "弃村",
+   "Kind": "Village",
    "Map": "弱图"
   },
   {
@@ -297,21 +297,21 @@
    "Check": "VaultAppeasements",
    "Civ": 0,
    "Kind": "木髓",
-   "Tier": "普通",
+   "Tier": "Common",
    "Is": 1
   },
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
    "Kind": "静默矿",
-   "Tier": "普通",
+   "Tier": "Common",
    "Is": 1
   },
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
    "Kind": "潮骨",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Is": 1
   },
   {
@@ -330,7 +330,7 @@
     14,
     10
    ],
-   "Kind": "沉船",
+   "Kind": "Wreck",
    "Map": "冰图"
   },
   {
@@ -354,7 +354,7 @@
    "Check": "VaultAppeasements",
    "Civ": 0,
    "Kind": "寒魄",
-   "Tier": "普通",
+   "Tier": "Common",
    "Is": 1
   },
   {

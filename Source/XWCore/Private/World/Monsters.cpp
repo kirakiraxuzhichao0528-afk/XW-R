@@ -37,6 +37,20 @@ const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetMonsterHabitatName */
+const TCHAR* GetMonsterHabitatId(EMonsterHabitat Value)
+{
+	switch (Value)
+	{
+	case EMonsterHabitat::Woods: return TEXT("Woods");
+	case EMonsterHabitat::Plains: return TEXT("Plains");
+	case EMonsterHabitat::Hills: return TEXT("Hills");
+	case EMonsterHabitat::Anywhere: return TEXT("Anywhere");
+	case EMonsterHabitat::Barrow: return TEXT("Barrow");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWMonsters
 {
 
@@ -68,13 +82,13 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), D.Tier, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponName, D.Weapon, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Range")), D.Range, OutErrors);
 			for (int32 A = 0; A < 4; ++A) { XWData::ParseFloat(T, Row, T.FindColumn(AttrColumns[A]), D.Attributes[A], OutErrors); }
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Blood")), D.Blood, OutErrors);
 			D.Skill = XWData::ParseIdCell(T, Row, TEXT("Skill"));
 			D.LuxurySet = XWData::ParseIdCell(T, Row, TEXT("LuxurySet"));
-			XWData::ParseEnumCell(T, Row, TEXT("Habitat"), &GetMonsterHabitatName, D.Habitat, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Habitat"), &GetMonsterHabitatId, D.Habitat, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }

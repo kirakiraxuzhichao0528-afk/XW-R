@@ -16,14 +16,14 @@
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 500 },
   { "Do": "EndTurn" },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "戒备" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城", "Expect": "Guarded" },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "开商路", "Code": "Guarded" },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "和平" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "开商路", "City": "甲城", "TargetCity": "乙城" },
-  { "Check": "CmdLog", "Who": "甲王", "Verb": "开商路", "Code": "Ok", "Role": "城" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城", "Expect": "Guarded" },
+  { "Check": "ObsCity", "City": "甲城", "Unavailable": "OpenTradeRoute", "Code": "Guarded" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "Peace" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城" },
+  { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "城" },
   { "Check": "Conservation" }
  ]
 }

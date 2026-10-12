@@ -13,6 +13,18 @@ const TCHAR* GetRollShapeName(ERollShape Shape)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetRollShapeName */
+const TCHAR* GetRollShapeId(ERollShape Value)
+{
+	switch (Value)
+	{
+	case ERollShape::Uniform: return TEXT("Uniform");
+	case ERollShape::Normal: return TEXT("Normal");
+	case ERollShape::PowerLow: return TEXT("PowerLow");
+	default: return TEXT("?");
+	}
+}
+
 namespace
 {
 	/**

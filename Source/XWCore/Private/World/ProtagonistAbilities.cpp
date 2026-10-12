@@ -29,6 +29,18 @@ const TCHAR* GetAbilityDomainName(EAbilityDomain Domain)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAbilityDomainName */
+const TCHAR* GetAbilityDomainId(EAbilityDomain Value)
+{
+	switch (Value)
+	{
+	case EAbilityDomain::Know: return TEXT("Know");
+	case EAbilityDomain::Time: return TEXT("Time");
+	case EAbilityDomain::Gate: return TEXT("Gate");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetAbilityKindName(EAbilityKind Kind)
 {
 	switch (Kind)
@@ -37,6 +49,18 @@ const TCHAR* GetAbilityKindName(EAbilityKind Kind)
 	case EAbilityKind::Passive: return TEXT("被动");
 	case EAbilityKind::OnDeath: return TEXT("死亡时");
 	default:                    return TEXT("未知");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAbilityKindName */
+const TCHAR* GetAbilityKindId(EAbilityKind Value)
+{
+	switch (Value)
+	{
+	case EAbilityKind::Active: return TEXT("Active");
+	case EAbilityKind::Passive: return TEXT("Passive");
+	case EAbilityKind::OnDeath: return TEXT("OnDeath");
+	default: return TEXT("?");
 	}
 }
 
@@ -66,9 +90,9 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FProtagonistAbilityDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			XWData::ParseEnumCell(T, Row, TEXT("Domain"), &GetAbilityDomainName, D.Domain, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Domain"), &GetAbilityDomainId, D.Domain, OutErrors);
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
-			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetAbilityKindName, D.Kind, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetAbilityKindId, D.Kind, OutErrors);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Cooldown")), D.Cooldown, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Divinity")), D.Divinity, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Clamor")), D.Clamor, OutErrors);

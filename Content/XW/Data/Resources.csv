@@ -1,54 +1,54 @@
-﻿# 资源（一种一行）。规则见 docs/基地/1-规格/01-世界与地图.md 与 附表/资源表.md；Class 填 奖励 / 安抚物 / 战略 / 奇珍；Terrains / Features / Elevations 是旧式投放条件（空 = 不限）；Placements 是文明6 式投放规则，每一项写成「地形+起伏+地貌」——地形、起伏不写 = 不限，地貌不写 = 必须没有地貌；RevealedBy 填星位图节点 Id（后面时代的节点现在还不存在，不查）
+﻿# 资源（一种一行）。规则见 docs/基地/1-规格/01-世界与地图.md 与 附表/资源表.md；Class 填 Bonus / Appeasement / Strategic / Luxury；Terrains / Features / Elevations 是旧式投放条件（空 = 不限）；Placements 是文明6 式投放规则，每一项写成「地形+起伏+地貌」（都写英文 Id，如 Plains+Hills）——地形、起伏不写 = 不限，地貌不写 = 必须没有地貌；RevealedBy 填星位图节点 Id（后面时代的节点现在还不存在，不查）
 Id,Name,Class,Weight,Yields,StockpilePerTurn,RevealedBy,Serenity,AppeasementRarityBoost,Terrains,Features,Elevations,Placements
-Wheat,小麦,奖励,1,食物 1,,,,1,,,,平原+平地 | 平原+泛滥平原 | 沙漠+泛滥平原
-Rice,稻米,奖励,1,食物 1,,,,1,,,,沼泽 | 草原+平地 | 草原+泛滥平原
-Maize,玉米,奖励,0.8,金币 2,,,,1,,,,平原+平地 | 平原+泛滥平原 | 草原+平地 | 草原+泛滥平原
-Bananas,香蕉,奖励,0.8,食物 1,,,,1,,,,雨林
-Cattle,牛,奖励,1,食物 1,,,,1,,,,草原+平地
-Sheep,绵羊,奖励,1,食物 1,,,,1,,,,苔原+丘陵 | 平原+丘陵 | 沙漠+丘陵 | 草原+丘陵
-Deer,鹿,奖励,0.9,生产力 1,,,,1,,,,苔原+平地 | 苔原+丘陵 | 森林
-Fish,鱼,奖励,1.2,食物 1,,,,1,,,,海岸 | 礁石
-Crabs,螃蟹,奖励,1,金币 2,,,,1,,,,海岸
-Stone,石材,奖励,1,生产力 1,,,,1,,,,草原+平地 | 草原+丘陵
-Copper,铜,奖励,0.9,金币 2,,,,1,,,,苔原+丘陵 | 平原+丘陵 | 沙漠+丘陵 | 草原+丘陵 | 雪原+丘陵
-Horses,马,战略,1,食物 1 · 生产力 1,2,Tech.AnimalHusbandry,,1,,,,平原+平地 | 草原+平地
-Iron,铁,战略,1,科技 1,2,Tech.BronzeWorking,,1,,,,苔原+丘陵 | 平原+丘陵 | 沙漠+丘陵 | 草原+丘陵
-Niter,硝石,战略,0.8,食物 1 · 生产力 1,2,Tech.MilitaryEngineering,,1,,,,苔原+平地 | 平原+平地 | 平原+泛滥平原 | 沙漠+平地 | 草原+平地 | 草原+泛滥平原
-Coal,煤炭,战略,0.8,生产力 2,3,Tech.Industrialization,,1,,,,平原+丘陵 | 森林 | 草原+丘陵
-Oil,石油,战略,0.7,生产力 3,3,Tech.Refining,,1,,,,苔原+平地 | 沙漠+平地 | 沙漠+泛滥平原 | 沼泽 | 海岸 | 雪原+平地
-Aluminum,铝,战略,0.7,科技 1,2,Tech.Radio,,1,,,,平原+平地 | 沙漠+平地 | 沙漠+丘陵 | 雨林
-Uranium,铀,战略,0.5,生产力 2,3,Tech.CombinedArms,,1,,,,苔原+平地 | 苔原+丘陵 | 平原+平地 | 平原+丘陵 | 森林 | 沙漠+平地 | 沙漠+丘陵 | 草原+平地 | 草原+丘陵 | 雨林 | 雪原+平地 | 雪原+丘陵
-Lux.Citrus,柑橘,奇珍,1,食物 2,1,,1,1,,,,平原+平地 | 草原+平地
-Lux.Cocoa,可可,奇珍,1,金币 3,1,,1,1,,,,雨林
-Lux.Coffee,咖啡,奇珍,1,文化 1,1,,1,1,,,,草原+平地 | 雨林
-Lux.Cotton,棉花,奇珍,1,金币 3,1,,1,1,,,,平原+平地 | 平原+泛滥平原 | 沙漠+泛滥平原 | 草原+平地 | 草原+泛滥平原
-Lux.Dyes,染料,奇珍,1,信仰 1,1,,1,1,,,,森林 | 雨林
-Lux.Incense,熏香,奇珍,1,信仰 1,1,,1,1,,,,平原+平地 | 沙漠+平地
-Lux.Olives,橄榄,奇珍,1,生产力 1 · 金币 1,1,,1,1,,,,草原+平地
-Lux.Silk,丝绸,奇珍,1,文化 1,1,,1,1,,,,森林
-Lux.Spices,香料,奇珍,1,食物 2,1,,1,1,,,,森林 | 雨林
-Lux.Sugar,糖,奇珍,1,食物 2,1,,1,1,,,,平原+泛滥平原 | 沙漠+泛滥平原 | 沼泽 | 草原+泛滥平原
-Lux.Tea,茶叶,奇珍,1,科技 1,1,,1,1,,,,草原+平地 | 草原+丘陵
-Lux.Tobacco,烟草,奇珍,1,信仰 1,1,,1,1,,,,平原+平地 | 森林 | 草原+平地 | 雨林
-Lux.Wine,葡萄酒,奇珍,1,食物 1 · 金币 1,1,,1,1,,,,平原+平地 | 森林 | 草原+平地
-Lux.Amber,琥珀,奇珍,1,文化 1,1,,1,1,,,,森林 | 海岸 | 雨林
-Lux.Diamonds,钻石,奇珍,1,金币 3,1,,1,1,,,,苔原+丘陵 | 平原+丘陵 | 沙漠+丘陵 | 草原+丘陵 | 雨林
-Lux.Jade,玉石,奇珍,1,文化 1,1,,1,1,,,,苔原+平地 | 平原+平地 | 草原+平地
-Lux.Mercury,汞,奇珍,1,科技 1,1,,1,1,,,,平原+平地
-Lux.Salt,盐,奇珍,1,食物 1 · 金币 1,1,,1,1,,,,苔原+平地 | 平原+平地 | 沙漠+平地
-Lux.Silver,白银,奇珍,1,金币 3,1,,1,1,,,,苔原+平地 | 苔原+丘陵 | 沙漠+平地 | 沙漠+丘陵
-Lux.Furs,毛皮,奇珍,1,食物 1 · 金币 1,1,,1,1,,,,苔原+平地 | 森林
-Lux.Honey,蜂蜜,奇珍,1,食物 2,1,,1,1,,,,平原+平地 | 草原+平地
-Lux.Ivory,象牙,奇珍,1,生产力 1 · 金币 1,1,,1,1,,,,平原+平地 | 平原+丘陵 | 森林 | 沙漠+平地 | 雨林
-Lux.Truffles,松露,奇珍,1,金币 3,1,,1,1,,,,森林 | 沼泽 | 雨林
-Lux.Gypsum,石膏,奇珍,1,生产力 1 · 金币 1,1,,1,1,,,,苔原+丘陵 | 平原+平地 | 平原+丘陵 | 沙漠+丘陵
-Lux.Marble,大理石,奇珍,1,文化 1,1,,1,1,,,,平原+丘陵 | 草原+平地 | 草原+丘陵
-Lux.Pearls,珍珠,奇珍,1,信仰 1,1,,1,1,,,,海岸
-Lux.Turtles,海龟,奇珍,1,科技 1,1,,1,1,,,,礁石
-Lux.Whales,鲸鱼,奇珍,1,生产力 1 · 金币 1,1,,1,1,,,,海岸
-Lux.Musk,麝香,奇珍,1,金币 3,1,,1,1,草原 | 平原,,,
-Lux.Flax,亚麻,奇珍,1,生产力 1 · 金币 1,1,,1,1,草原 | 平原,,,
-Lux.Sandalwood,檀香,奇珍,1,信仰 1,1,,1,1,,森林,,
-Lux.Perfume,香水,奇珍,1,文化 1,1,,2,1,草原 | 平原,,,
-Lux.Cinnamon,肉桂,奇珍,1,食物 2,1,,2,1,,雨林,,
-Lux.Cloves,丁香,奇珍,1,科技 1,1,,2,1,,雨林,,
+Wheat,小麦,Bonus,1,Food 1,,,,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains
+Rice,稻米,Bonus,1,Food 1,,,,1,,,,Marsh | Grassland+Flat | Grassland+Floodplains
+Maize,玉米,Bonus,0.8,Gold 2,,,,1,,,,Plains+Flat | Plains+Floodplains | Grassland+Flat | Grassland+Floodplains
+Bananas,香蕉,Bonus,0.8,Food 1,,,,1,,,,Rainforest
+Cattle,牛,Bonus,1,Food 1,,,,1,,,,Grassland+Flat
+Sheep,绵羊,Bonus,1,Food 1,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
+Deer,鹿,Bonus,0.9,Production 1,,,,1,,,,Tundra+Flat | Tundra+Hills | Forest
+Fish,鱼,Bonus,1.2,Food 1,,,,1,,,,Coast | Reef
+Crabs,螃蟹,Bonus,1,Gold 2,,,,1,,,,Coast
+Stone,石材,Bonus,1,Production 1,,,,1,,,,Grassland+Flat | Grassland+Hills
+Copper,铜,Bonus,0.9,Gold 2,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
+Horses,马,Strategic,1,Food 1 · Production 1,2,Tech.AnimalHusbandry,,1,,,,Plains+Flat | Grassland+Flat
+Iron,铁,Strategic,1,Science 1,2,Tech.BronzeWorking,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
+Niter,硝石,Strategic,0.8,Food 1 · Production 1,2,Tech.MilitaryEngineering,,1,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
+Coal,煤炭,Strategic,0.8,Production 2,3,Tech.Industrialization,,1,,,,Plains+Hills | Forest | Grassland+Hills
+Oil,石油,Strategic,0.7,Production 3,3,Tech.Refining,,1,,,,Tundra+Flat | Desert+Flat | Desert+Floodplains | Marsh | Coast | Snow+Flat
+Aluminum,铝,Strategic,0.7,Science 1,2,Tech.Radio,,1,,,,Plains+Flat | Desert+Flat | Desert+Hills | Rainforest
+Uranium,铀,Strategic,0.5,Production 2,3,Tech.CombinedArms,,1,,,,Tundra+Flat | Tundra+Hills | Plains+Flat | Plains+Hills | Forest | Desert+Flat | Desert+Hills | Grassland+Flat | Grassland+Hills | Rainforest | Snow+Flat | Snow+Hills
+Lux.Citrus,柑橘,Luxury,1,Food 2,1,,1,1,,,,Plains+Flat | Grassland+Flat
+Lux.Cocoa,可可,Luxury,1,Gold 3,1,,1,1,,,,Rainforest
+Lux.Coffee,咖啡,Luxury,1,Culture 1,1,,1,1,,,,Grassland+Flat | Rainforest
+Lux.Cotton,棉花,Luxury,1,Gold 3,1,,1,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains | Grassland+Flat | Grassland+Floodplains
+Lux.Dyes,染料,Luxury,1,Faith 1,1,,1,1,,,,Forest | Rainforest
+Lux.Incense,熏香,Luxury,1,Faith 1,1,,1,1,,,,Plains+Flat | Desert+Flat
+Lux.Olives,橄榄,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Grassland+Flat
+Lux.Silk,丝绸,Luxury,1,Culture 1,1,,1,1,,,,Forest
+Lux.Spices,香料,Luxury,1,Food 2,1,,1,1,,,,Forest | Rainforest
+Lux.Sugar,糖,Luxury,1,Food 2,1,,1,1,,,,Plains+Floodplains | Desert+Floodplains | Marsh | Grassland+Floodplains
+Lux.Tea,茶叶,Luxury,1,Science 1,1,,1,1,,,,Grassland+Flat | Grassland+Hills
+Lux.Tobacco,烟草,Luxury,1,Faith 1,1,,1,1,,,,Plains+Flat | Forest | Grassland+Flat | Rainforest
+Lux.Wine,葡萄酒,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Plains+Flat | Forest | Grassland+Flat
+Lux.Amber,琥珀,Luxury,1,Culture 1,1,,1,1,,,,Forest | Coast | Rainforest
+Lux.Diamonds,钻石,Luxury,1,Gold 3,1,,1,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Rainforest
+Lux.Jade,玉石,Luxury,1,Culture 1,1,,1,1,,,,Tundra+Flat | Plains+Flat | Grassland+Flat
+Lux.Mercury,汞,Luxury,1,Science 1,1,,1,1,,,,Plains+Flat
+Lux.Salt,盐,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Tundra+Flat | Plains+Flat | Desert+Flat
+Lux.Silver,白银,Luxury,1,Gold 3,1,,1,1,,,,Tundra+Flat | Tundra+Hills | Desert+Flat | Desert+Hills
+Lux.Furs,毛皮,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Tundra+Flat | Forest
+Lux.Honey,蜂蜜,Luxury,1,Food 2,1,,1,1,,,,Plains+Flat | Grassland+Flat
+Lux.Ivory,象牙,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Plains+Flat | Plains+Hills | Forest | Desert+Flat | Rainforest
+Lux.Truffles,松露,Luxury,1,Gold 3,1,,1,1,,,,Forest | Marsh | Rainforest
+Lux.Gypsum,石膏,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Tundra+Hills | Plains+Flat | Plains+Hills | Desert+Hills
+Lux.Marble,大理石,Luxury,1,Culture 1,1,,1,1,,,,Plains+Hills | Grassland+Flat | Grassland+Hills
+Lux.Pearls,珍珠,Luxury,1,Faith 1,1,,1,1,,,,Coast
+Lux.Turtles,海龟,Luxury,1,Science 1,1,,1,1,,,,Reef
+Lux.Whales,鲸鱼,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Coast
+Lux.Musk,麝香,Luxury,1,Gold 3,1,,1,1,Grassland | Plains,,,
+Lux.Flax,亚麻,Luxury,1,Production 1 · Gold 1,1,,1,1,Grassland | Plains,,,
+Lux.Sandalwood,檀香,Luxury,1,Faith 1,1,,1,1,,Forest,,
+Lux.Perfume,香水,Luxury,1,Culture 1,1,,2,1,Grassland | Plains,,,
+Lux.Cinnamon,肉桂,Luxury,1,Food 2,1,,2,1,,Rainforest,,
+Lux.Cloves,丁香,Luxury,1,Science 1,1,,2,1,,Rainforest,,

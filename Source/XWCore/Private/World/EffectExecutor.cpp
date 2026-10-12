@@ -444,7 +444,7 @@ namespace
 		{
 			// 触发它的那一下是某类伤害（ER-6-11g c3a）：攻击 / 策略看类型，其余看来源
 			EDamageFilter Want = EDamageFilter::Num;
-			XWData::FindEnumByName(C.Tag.ToString(), &GetDamageFilterName, Want);
+			XWData::FindEnumByName(C.Tag.ToString(), &GetDamageFilterId, Want);
 			if (Ctx.TriggerHitSource == EDamageFilter::Num) { bPass = false; }
 			else if (Want == EDamageFilter::Physical) { bPass = !Ctx.bTriggerStrategy; }
 			else if (Want == EDamageFilter::Strategy) { bPass = Ctx.bTriggerStrategy; }

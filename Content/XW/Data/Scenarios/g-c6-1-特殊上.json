@@ -9,14 +9,14 @@
    "Id": "黄甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "恩威并施·天下归心"
    ],
@@ -29,10 +29,10 @@
    "Id": "友甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 5,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 5,
+    "Agility": 10
    },
    "Divinity": 200,
    "Capacity": 1000,
@@ -45,10 +45,10 @@
    "Id": "友乙",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 20,
+    "Agility": 10
    },
    "Divinity": 200,
    "Capacity": 1000,
@@ -61,14 +61,14 @@
    "Id": "敌A",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     6,
     5
@@ -78,14 +78,14 @@
    "Id": "黄乙",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "随心搅局"
    ],
@@ -98,10 +98,10 @@
    "Id": "友丙",
    "Civ": 0,
    "Attr": {
-    "力量": 20,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 20,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 200,
    "Capacity": 1000,
@@ -114,14 +114,14 @@
    "Id": "敌B",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     17,
     5
@@ -131,14 +131,14 @@
    "Id": "余甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "焚仓火计"
    ],
@@ -151,14 +151,14 @@
    "Id": "敌C",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     26,
     5
@@ -168,14 +168,14 @@
    "Id": "敌D",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     29,
     5
@@ -185,14 +185,14 @@
    "Id": "石甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "夺元余音"
    ],
@@ -205,10 +205,10 @@
    "Id": "友丁",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 200,
    "Capacity": 1000,
@@ -221,14 +221,14 @@
    "Id": "敌E",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     36,
     5
@@ -379,7 +379,7 @@
    "Check": "Status",
    "Who": "敌D",
    "Tag": "Taken",
-   "Filter": "主动术式",
+   "Filter": "ActiveSkill",
    "Magnitude": 0.075,
    "Turns": 2
   },

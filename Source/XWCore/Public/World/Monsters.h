@@ -24,6 +24,7 @@ class FXWWorld;
 enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Barrow, Num };   // 林沼 · 原野 · 丘陵 · 各处
 
 XWCORE_API const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat);
+XWCORE_API const TCHAR* GetMonsterHabitatId(EMonsterHabitat Habitat);   // 英文 Id（日语版 T-1a）
 
 /** 一种怪物（CSV 一行） */
 struct FMonsterDef

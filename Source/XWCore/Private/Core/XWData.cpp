@@ -330,7 +330,7 @@ bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields&
 		int32 Found = INDEX_NONE;
 		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
 		{
-			if (Name == GetYieldName((EYieldType)Index)) { Found = Index; break; }
+			if (Name == GetYieldId((EYieldType)Index)) { Found = Index; break; }
 		}
 		if (Found == INDEX_NONE || Number.IsEmpty() || !Number.IsNumeric())
 		{

@@ -4202,3 +4202,20 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	default:                        return TEXT("?");
 	}
 }
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPersonJobKindName */
+const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
+{
+	switch (Value)
+	{
+	case EPersonJobKind::Improve: return TEXT("Improve");
+	case EPersonJobKind::FoundCity: return TEXT("FoundCity");
+	case EPersonJobKind::Explore: return TEXT("Explore");
+	case EPersonJobKind::Preach: return TEXT("Preach");
+	case EPersonJobKind::Trial: return TEXT("Trial");
+	case EPersonJobKind::Rescue: return TEXT("Rescue");
+	case EPersonJobKind::Expedition: return TEXT("Expedition");
+	case EPersonJobKind::Scout: return TEXT("Scout");
+	default: return TEXT("?");
+	}
+}

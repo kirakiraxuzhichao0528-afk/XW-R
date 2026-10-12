@@ -6,10 +6,10 @@
  ],
  "People": [
   { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲", "Civ": 0, "Tile": [ 10, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 15, "耐力": 30, "智力": 12, "敏捷": 12 } }
+  { "Id": "甲", "Civ": 0, "Tile": [ 10, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 15, "Endurance": 30, "Intelligence": 12, "Agility": 12 } }
  ],
  "Steps": [
-  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 10, 10 ], "Kind": "古冢", "Map": "图1" },
+  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 10, 10 ], "Kind": "Barrow", "Map": "图1" },
   { "Do": "Explore", "Who": "甲", "Map": "图1" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
@@ -25,7 +25,7 @@
   { "Do": "Explore", "Who": "甲", "Map": "图1" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 1, "Tier": "优秀" },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 1, "Tier": "Fine" },
   { "Check": "Conservation" }
  ]
 }

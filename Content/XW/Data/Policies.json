@@ -1,5 +1,5 @@
 {
-	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 首都产出 / 本城产出 / 本城忠诚 / 有守军时忠诚 / 商路金币 / 每处改良产出 / 维护费减免 / 买地折扣百分比 / 新城城主加成翻倍，yield 填产出中文名（首都产出、本城产出、每处改良产出要写；不涉及产出就不写），scaleBy 填 无 / 力量 / 耐力 / 智力 / 敏捷；slot 填 王令 / 城令；awaitingSystem = 效果还没有系统接。神权政体（犹格文明专用，玩家介入 E-3a）：theocracy = true，counterpart 填对应的 AI 政体 Id（同一个节点解锁），slots 只填 工农 / 科文 / 秘仪（神令槽，神令在 DivineDecrees.csv），首都城主加成只在主角人在首都时生效",
+	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 CapitalYield / CityYield / CityLoyalty / GarrisonLoyalty / TradeRouteGold / ImprovementYield / UnitUpkeepReduction / TilePurchaseDiscountPercent / NewCityLordBonusDouble，yield 填产出英文 Id（CapitalYield、CityYield、ImprovementYield 要写；不涉及产出就不写），scaleBy 填 None / Strength / Endurance / Intelligence / Agility；slot 填 Royal / City；succession 填 HighestIntellectPlusStrength / DivineChoice；awaitingSystem = 效果还没有系统接。神权政体（犹格文明专用，玩家介入 E-3a）：theocracy = true，counterpart 填对应的 AI 政体 Id（同一个节点解锁），slots 只填 Agrarian / Learning / Mystic（神令槽，神令在 DivineDecrees.csv），首都城主加成只在主角人在首都时生效",
 	"governments": [
 		{
 			"id": "Gov.Tribe",
@@ -9,24 +9,24 @@
 			"otherLordTitle": "头人",
 			"capitalLordEffects": [
 				{
-					"type": "本城产出",
+					"type": "CityYield",
 					"value": 1,
-					"yield": "生产力",
-					"scaleBy": "力量"
+					"yield": "Production",
+					"scaleBy": "Strength"
 				}
 			],
 			"otherLordEffects": [
 				{
-					"type": "本城忠诚",
+					"type": "CityLoyalty",
 					"value": 1,
-					"scaleBy": "力量"
+					"scaleBy": "Strength"
 				}
 			],
-			"succession": "智力加力量最高",
+			"succession": "HighestIntellectPlusStrength",
 			"slots":
 			{
-				"王令": 1,
-				"城令": 1
+				"Royal": 1,
+				"City": 1
 			},
 			"legacy": "族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）"
 		},
@@ -40,24 +40,24 @@
 			"otherLordTitle": "",
 			"capitalLordEffects": [
 				{
-					"type": "本城产出",
+					"type": "CityYield",
 					"value": 1,
-					"yield": "生产力",
-					"scaleBy": "力量"
+					"yield": "Production",
+					"scaleBy": "Strength"
 				},
 				{
-					"type": "本城产出",
+					"type": "CityYield",
 					"value": 1,
-					"yield": "神性",
-					"scaleBy": "智力"
+					"yield": "Divinity",
+					"scaleBy": "Intelligence"
 				}
 			],
 			"otherLordEffects": [],
-			"succession": "神选",
+			"succession": "DivineChoice",
 			"slots":
 			{
-				"工农": 1,
-				"秘仪": 1
+				"Agrarian": 1,
+				"Mystic": 1
 			},
 			"legacy": "大巫（主角人在首都时）：首都 +1 生产力（按力量）、+1 神性（按智力）；城主空缺时由城里信本国主神、神性最高的人接任（神选）"
 		}
@@ -66,20 +66,20 @@
 		{
 			"id": "Card.GodKing",
 			"name": "天赋王权",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "首都 +1 金币 +1 信仰（按智力）",
 			"effects": [
 				{
-					"type": "首都产出",
+					"type": "CapitalYield",
 					"value": 1,
-					"yield": "金币",
-					"scaleBy": "智力"
+					"yield": "Gold",
+					"scaleBy": "Intelligence"
 				},
 				{
-					"type": "首都产出",
+					"type": "CapitalYield",
 					"value": 1,
-					"yield": "信仰",
-					"scaleBy": "智力"
+					"yield": "Faith",
+					"scaleBy": "Intelligence"
 				}
 			],
 			"awaitingSystem": false,
@@ -88,14 +88,14 @@
 		{
 			"id": "Card.UrbanPlanning",
 			"name": "城镇建设",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "每座城 +1 生产力（按该城城主智力）",
 			"effects": [
 				{
-					"type": "本城产出",
+					"type": "CityYield",
 					"value": 1,
-					"yield": "生产力",
-					"scaleBy": "智力"
+					"yield": "Production",
+					"scaleBy": "Intelligence"
 				}
 			],
 			"awaitingSystem": false,
@@ -104,7 +104,7 @@
 		{
 			"id": "Card.Discipline",
 			"name": "猎兽经验",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "所有人对中立单位的伤害 +10%（按力量）—— 等中立单位",
 			"effects": [],
 			"awaitingSystem": true,
@@ -113,7 +113,7 @@
 		{
 			"id": "Card.Survey",
 			"name": "寻宝向导",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝",
 			"effects": [],
 			"awaitingSystem": true,
@@ -122,14 +122,14 @@
 		{
 			"id": "Card.Ilkum",
 			"name": "徭役",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "本城领土上每处改良 +1 生产力（按该城城主智力）",
 			"effects": [
 				{
-					"type": "每处改良产出",
+					"type": "ImprovementYield",
 					"value": 1,
-					"yield": "生产力",
-					"scaleBy": "智力"
+					"yield": "Production",
+					"scaleBy": "Intelligence"
 				}
 			],
 			"awaitingSystem": false,
@@ -138,7 +138,7 @@
 		{
 			"id": "Card.Agoge",
 			"name": "武艺训练",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "所有人近战、远射攻击 +10%（按力量）—— 等战斗重构",
 			"effects": [],
 			"awaitingSystem": true,
@@ -147,13 +147,13 @@
 		{
 			"id": "Card.Caravansaries",
 			"name": "商队驿站",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "每条从本城出发的商路 +2 金币（按该城城主智力）",
 			"effects": [
 				{
-					"type": "商路金币",
+					"type": "TradeRouteGold",
 					"value": 2,
-					"scaleBy": "智力"
+					"scaleBy": "Intelligence"
 				}
 			],
 			"awaitingSystem": false,
@@ -162,7 +162,7 @@
 		{
 			"id": "Card.MaritimeIndustries",
 			"name": "划船技术",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "所有人水上移动力 +1（按力量）—— 等涉水",
 			"effects": [],
 			"awaitingSystem": true,
@@ -171,7 +171,7 @@
 		{
 			"id": "Card.Maneuver",
 			"name": "快步行军",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "用突袭系武器的人移动力 +1（按力量）—— 等装备",
 			"effects": [],
 			"awaitingSystem": true,
@@ -180,7 +180,7 @@
 		{
 			"id": "Card.ForcedLabor",
 			"name": "集中人力",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹",
 			"effects": [],
 			"awaitingSystem": true,
@@ -189,13 +189,13 @@
 		{
 			"id": "Card.Conscription",
 			"name": "征兵制",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "每人维护费 −1 金币（按力量）",
 			"effects": [
 				{
-					"type": "维护费减免",
+					"type": "UnitUpkeepReduction",
 					"value": 1,
-					"scaleBy": "力量"
+					"scaleBy": "Strength"
 				}
 			],
 			"awaitingSystem": false,
@@ -204,13 +204,13 @@
 		{
 			"id": "Card.LandSurveyors",
 			"name": "丈量土地",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "本城买地块便宜 20%（按该城城主智力）",
 			"effects": [
 				{
-					"type": "买地折扣百分比",
+					"type": "TilePurchaseDiscountPercent",
 					"value": 20,
-					"scaleBy": "智力"
+					"scaleBy": "Intelligence"
 				}
 			],
 			"awaitingSystem": false,
@@ -219,13 +219,13 @@
 		{
 			"id": "Card.Colonization",
 			"name": "扶持新城",
-			"slot": "王令",
+			"slot": "Royal",
 			"effect": "新城建成后前 10 回合，城主加成翻倍（回合数按力量）",
 			"effects": [
 				{
-					"type": "新城城主加成翻倍",
+					"type": "NewCityLordBonusDouble",
 					"value": 10,
-					"scaleBy": "力量"
+					"scaleBy": "Strength"
 				}
 			],
 			"awaitingSystem": false,
@@ -234,13 +234,13 @@
 		{
 			"id": "Card.Limitanei",
 			"name": "驻军守城",
-			"slot": "城令",
+			"slot": "City",
 			"effect": "城里有守军时每回合 +2 忠诚度（按该城城主力量）",
 			"effects": [
 				{
-					"type": "有守军时忠诚",
+					"type": "GarrisonLoyalty",
 					"value": 2,
-					"scaleBy": "力量"
+					"scaleBy": "Strength"
 				}
 			],
 			"awaitingSystem": false,

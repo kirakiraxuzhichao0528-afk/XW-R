@@ -696,17 +696,17 @@ namespace
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		EEquipSlot Slot;
 		if (!Who.IsSet()) { return; }
-		if (!XWData::FindEnumByName(Args[1], &GetEquipSlotName, Slot)) { XW_DEV_LOG(TEXT("⚠️ 槽要写 主手 / 副手 / 防具")); return; }
+		if (!XWData::FindEnumByName(Args[1], &GetEquipSlotId, Slot)) { XW_DEV_LOG(TEXT("Slot must be MainHand / OffHand / Armor")); return; }
 		XW_DEV_LOG(TEXT("「%s」脱%s：%s"), *Args[0], *Args[1], XWEquip::GetResultName(XWEquip::Unequip(World, Who, Slot)));
 	}
 
 	void AppeasementGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Appeasement.Give <品级：普通 | 优秀 | …> [文明] [种类]（进首都库，理性从犹格池划走）")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Appeasement.Give <Tier: Common | Fine | ...> [civ] [kind] (into the capital store; reason comes from the Yog pool)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		EAppeasementTier Tier;
-		if (!XWData::FindEnumByName(Args[0], &GetAppeasementTierName, Tier)) { XW_DEV_LOG(TEXT("⚠️ 品级要写 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话")); return; }
+		if (!XWData::FindEnumByName(Args[0], &GetAppeasementTierId, Tier)) { XW_DEV_LOG(TEXT("Tier must be Common / Fine / Flawless / Perfect / Legendary / Mythic")); return; }
 		const FCivilizationHandle CivH = ParseCiv(World, Args, 1);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
 		if (!Capital.IsSet()) { XW_DEV_LOG(TEXT("⚠️ 这个文明没有首都")); return; }
@@ -1417,7 +1417,7 @@ namespace
 		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
 		{
 			const EAITreeKind Kind = (EAITreeKind)K;
-			if (Args.Num() > 0 && Args[0] != GetAITreeKindName(Kind)) { continue; }
+			if (Args.Num() > 0 && Args[0] != GetAITreeKindId(Kind)) { continue; }
 			bAny = true;
 			TArray<FString> Lines;
 			XWAITree::Describe(Kind, Lines);
@@ -1447,9 +1447,9 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		EDiploOrder Order = EDiploOrder::Num;
-		if (Args.Num() < 3 || !XWData::FindEnumByName(Args[2], &GetDiploOrderName, Order))
+		if (Args.Num() < 3 || !XWData::FindEnumByName(Args[2], &GetDiploOrderId, Order))
 		{
-			XW_DEV_LOG(TEXT("用法：XW.Diplo.Order <文明> <对方文明> <宣布戒备 | 解除戒备 | 正式宣战 | 突袭宣战 | 圣战 | 提议议和 | 同意议和 | 拒绝议和 | 派代表团>（同意 / 拒绝时「对方」是提议的一方）"));
+			XW_DEV_LOG(TEXT("Usage: XW.Diplo.Order <civ> <other civ> <Guard | LiftGuard | FormalWar | SurpriseWar | HolyWar | ProposePeace | AcceptPeace | RejectPeace | SendDelegation> (for Accept / Reject the other civ is the proposer)"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();

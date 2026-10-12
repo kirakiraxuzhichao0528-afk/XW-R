@@ -846,7 +846,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 					FXWCommand C;
 					C.Verb = ECommandVerb::Delegate;
 					C.Issuer = H;
-					C.Id = FName(GetPersonJobKindName(EPersonJobKind::Explore));
+					C.Id = FName(GetPersonJobKindId(EPersonJobKind::Explore));
 					C.Item = Row.First;
 					LibCommand(LibButton(Row.Group, FString::Printf(TEXT("→ %s · 离那处 %d 格"), *P->Name, World.GetGrid().GetDistance(P->TileIndex, Site->Tile))), C);
 					++Listed;

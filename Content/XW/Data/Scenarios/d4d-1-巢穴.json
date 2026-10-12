@@ -19,10 +19,10 @@
    "InCity": "甲城",
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 30,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 30,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -34,10 +34,10 @@
    ],
    "Divinity": 90,
    "Attr": {
-    "力量": 30,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 30,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   }
  ],
@@ -60,7 +60,7 @@
    "Index": 0,
    "Raiding": false,
    "Members": 1,
-   "Habitat": "各处"
+   "Habitat": "Anywhere"
   },
   {
    "Do": "EndTurn"
@@ -139,7 +139,7 @@
   {
    "Check": "Treasury",
    "Civ": 0,
-   "Yield": "金币",
+   "Yield": "Gold",
    "Gain": 50
   },
   {

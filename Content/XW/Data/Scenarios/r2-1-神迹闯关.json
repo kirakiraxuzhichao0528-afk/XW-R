@@ -8,14 +8,14 @@
  "People": [
   { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
   { "Id": "乙民", "Civ": 1, "InCity": "乙城" },
-  { "Id": "甲A", "Civ": 0, "Tile": [ 9, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "甲B", "Civ": 0, "Tile": [ 11, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "甲C", "Civ": 0, "Tile": [ 10, 9 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "甲D", "Civ": 0, "Tile": [ 15, 18 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "乙A", "Civ": 1, "Tile": [ 10, 11 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "乙B", "Civ": 1, "Tile": [ 24, 15 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
-  { "Id": "乙C", "Civ": 1, "Tile": [ 26, 15 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
-  { "Id": "乙D", "Civ": 1, "Tile": [ 25, 14 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } }
+  { "Id": "甲A", "Civ": 0, "Tile": [ 9, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "甲B", "Civ": 0, "Tile": [ 11, 10 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "甲C", "Civ": 0, "Tile": [ 10, 9 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "甲D", "Civ": 0, "Tile": [ 15, 18 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 10, 11 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "乙B", "Civ": 1, "Tile": [ 24, 15 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 30, "Endurance": 30, "Intelligence": 30, "Agility": 30 } },
+  { "Id": "乙C", "Civ": 1, "Tile": [ 26, 15 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 30, "Endurance": 30, "Intelligence": 30, "Agility": 30 } },
+  { "Id": "乙D", "Civ": 1, "Tile": [ 25, 14 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } }
  ],
  "Steps": [
   { "Do": "Landmark", "Tile": [ 10, 10 ], "Id": "NW.LoneEye" },

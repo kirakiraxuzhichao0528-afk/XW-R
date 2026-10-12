@@ -1,16 +1,16 @@
 {
-	"_comment": "星位图（知识 · 社会 · 非凡）。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/星位图-远古.md；tree 填 知识 / 社会 / 非凡，unlocks.type 填 区域 / 建筑 / 改良设施 / 单位 / 政体 / 政策卡 / 序列 / 规则或能力 / 项目 / 构筑神迹 / 装备图纸，boost.type 见附表。节点顺序就是树里的排列顺序",
+	"_comment": "星位图（知识 · 社会 · 非凡）。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/星位图-远古.md；tree 填 Technology / Civic / Extraordinary，unlocks.type 填 District / Building / Improvement / Unit / Government / PolicyCard / SequenceRank / Other / Project / Wonder / Equipment / DivineDecree，boost.type 填 EBoostConditionType 的枚举名（BuildDistricts …）。节点顺序就是树里的排列顺序",
 	"nodes": [
 		{
 			"id": "Root.PrimalWorship",
 			"name": "原始崇拜",
-			"tree": "非凡",
+			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 0,
 			"prerequisites": [],
 			"unlocks": [
 				{
-					"type": "项目",
+					"type": "Project",
 					"id": "Sacrifice"
 				}
 			]
@@ -18,7 +18,7 @@
 		{
 			"id": "Tech.Mining",
 			"name": "矿业",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
@@ -26,25 +26,25 @@
 			],
 			"unlocks": [
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "Mine"
 				},
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "Quarry"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "ClearWoods"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "HarvestCopper"
 				}
 			],
 			"boost":
 			{
-				"type": "改良地块",
+				"type": "ImproveTiles",
 				"target": "",
 				"count": 1
 			}
@@ -52,7 +52,7 @@
 		{
 			"id": "Tech.AnimalHusbandry",
 			"name": "放牧",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
@@ -60,15 +60,15 @@
 			],
 			"unlocks": [
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "Pasture"
 				},
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "Camp"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "LeatherArmor"
 				}
 			]
@@ -76,7 +76,7 @@
 		{
 			"id": "Tech.Pottery",
 			"name": "制陶",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
@@ -84,15 +84,15 @@
 			],
 			"unlocks": [
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "Granary"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "GreatBath"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "HarvestFarmBonus"
 				}
 			]
@@ -100,7 +100,7 @@
 		{
 			"id": "Tech.Sailing",
 			"name": "航海",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -108,11 +108,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "FishingBoats"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "CoastalWading"
 				}
 			]
@@ -120,7 +120,7 @@
 		{
 			"id": "Tech.Astrology",
 			"name": "占卜",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -128,19 +128,19 @@
 			],
 			"unlocks": [
 				{
-					"type": "区域",
+					"type": "District",
 					"id": "HolySite"
 				},
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "Shrine"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "Stonehenge"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "ManaCrystal"
 				}
 			]
@@ -148,7 +148,7 @@
 		{
 			"id": "Tech.Irrigation",
 			"name": "灌溉",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -156,19 +156,19 @@
 			],
 			"unlocks": [
 				{
-					"type": "改良设施",
+					"type": "Improvement",
 					"id": "Plantation"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "HangingGardens"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "DrainMarsh"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "ClothArmor"
 				}
 			]
@@ -176,7 +176,7 @@
 		{
 			"id": "Tech.Writing",
 			"name": "铭文",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -184,29 +184,29 @@
 			],
 			"unlocks": [
 				{
-					"type": "区域",
+					"type": "District",
 					"id": "Campus"
 				},
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "Library"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "Etemenanki"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "Spellbook"
 				},
 				{
-					"type": "项目",
+					"type": "Project",
 					"id": "SkillResearch"
 				}
 			],
 			"boost":
 			{
-				"type": "遇见文明",
+				"type": "MeetCivilizations",
 				"target": "",
 				"count": 1
 			}
@@ -214,7 +214,7 @@
 		{
 			"id": "Tech.Archery",
 			"name": "弓术",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -222,11 +222,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "TempleOfArtemis"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "Bow"
 				}
 			]
@@ -234,7 +234,7 @@
 		{
 			"id": "Tech.TheWheel",
 			"name": "造车",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
 			"prerequisites": [
@@ -242,11 +242,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "WaterMill"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "FlatlandDash"
 				}
 			]
@@ -254,7 +254,7 @@
 		{
 			"id": "Tech.Masonry",
 			"name": "垒石",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
 			"prerequisites": [
@@ -262,23 +262,23 @@
 			],
 			"unlocks": [
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "AncientWalls"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "Pyramids"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "HarvestStone"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "Siege"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "HeavyShield"
 				}
 			]
@@ -286,7 +286,7 @@
 		{
 			"id": "Tech.BronzeWorking",
 			"name": "冶铜",
-			"tree": "知识",
+			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
 			"prerequisites": [
@@ -294,27 +294,27 @@
 			],
 			"unlocks": [
 				{
-					"type": "区域",
+					"type": "District",
 					"id": "Encampment"
 				},
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "Barracks"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "ClearRainforest"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "Handaxe"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "Spear"
 				},
 				{
-					"type": "项目",
+					"type": "Project",
 					"id": "Craft"
 				}
 			]
@@ -322,7 +322,7 @@
 		{
 			"id": "Civic.CodeOfLaws",
 			"name": "律令",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 20,
 			"prerequisites": [
@@ -330,43 +330,43 @@
 			],
 			"unlocks": [
 				{
-					"type": "政体",
+					"type": "Government",
 					"id": "Gov.Tribe"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "CityLords"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "FoundMoreCities"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.GodKing"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.UrbanPlanning"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Discipline"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Survey"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.Harvest"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.Craft"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.DivineFlow"
 				}
 			]
@@ -374,7 +374,7 @@
 		{
 			"id": "Civic.Craftsmanship",
 			"name": "百工",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 40,
 			"prerequisites": [
@@ -382,21 +382,21 @@
 			],
 			"unlocks": [
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Ilkum"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Agoge"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.BelieverLabor"
 				}
 			],
 			"boost":
 			{
-				"type": "改良地块",
+				"type": "ImproveTiles",
 				"target": "",
 				"count": 3
 			}
@@ -404,7 +404,7 @@
 		{
 			"id": "Civic.ForeignTrade",
 			"name": "通商",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 40,
 			"prerequisites": [
@@ -412,21 +412,21 @@
 			],
 			"unlocks": [
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "TradeRoute"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Caravansaries"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.MaritimeIndustries"
 				}
 			],
 			"boost":
 			{
-				"type": "遇见文明",
+				"type": "MeetCivilizations",
 				"target": "",
 				"count": 1
 			}
@@ -434,7 +434,7 @@
 		{
 			"id": "Civic.MilitaryTradition",
 			"name": "尚武",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -442,11 +442,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Maneuver"
 				},
 				{
-					"type": "装备图纸",
+					"type": "Equipment",
 					"id": "Dagger"
 				}
 			]
@@ -454,7 +454,7 @@
 		{
 			"id": "Civic.Mysticism",
 			"name": "秘传",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 50,
 			"prerequisites": [
@@ -462,25 +462,25 @@
 			],
 			"unlocks": [
 				{
-					"type": "区域",
+					"type": "District",
 					"id": "Preserve"
 				},
 				{
-					"type": "建筑",
+					"type": "Building",
 					"id": "Grove"
 				},
 				{
-					"type": "构筑神迹",
+					"type": "Wonder",
 					"id": "Oracle"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "Missionary"
 				}
 			],
 			"boost":
 			{
-				"type": "建区域",
+				"type": "BuildDistricts",
 				"target": "HolySite",
 				"count": 1
 			}
@@ -488,7 +488,7 @@
 		{
 			"id": "Civic.StateWorkforce",
 			"name": "丁役",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 70,
 			"prerequisites": [
@@ -496,25 +496,25 @@
 			],
 			"unlocks": [
 				{
-					"type": "区域",
+					"type": "District",
 					"id": "GovernmentPlaza"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.ForcedLabor"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Conscription"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.Fertility"
 				}
 			],
 			"boost":
 			{
-				"type": "建区域",
+				"type": "BuildDistricts",
 				"target": "",
 				"count": 3
 			}
@@ -522,7 +522,7 @@
 		{
 			"id": "Civic.EarlyEmpire",
 			"name": "拓疆",
-			"tree": "社会",
+			"tree": "Civic",
 			"era": 0,
 			"cost": 70,
 			"prerequisites": [
@@ -530,19 +530,19 @@
 			],
 			"unlocks": [
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "BorderControl"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.LandSurveyors"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Colonization"
 				},
 				{
-					"type": "政策卡",
+					"type": "PolicyCard",
 					"id": "Card.Limitanei"
 				}
 			]
@@ -550,7 +550,7 @@
 		{
 			"id": "Extra.Conversion",
 			"name": "皈依神谕",
-			"tree": "非凡",
+			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
@@ -560,11 +560,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "ConvertFaithless"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.BelieverOffering"
 				}
 			]
@@ -572,7 +572,7 @@
 		{
 			"id": "Extra.Covenant",
 			"name": "契约神谕",
-			"tree": "非凡",
+			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 25,
 			"prerequisites": [
@@ -581,11 +581,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "PantheonTier1"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.FrugalRite"
 				}
 			]
@@ -593,7 +593,7 @@
 		{
 			"id": "Extra.HiddenOracle",
 			"name": "秘藏神谕",
-			"tree": "非凡",
+			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 40,
 			"prerequisites": [
@@ -602,11 +602,11 @@
 			],
 			"unlocks": [
 				{
-					"type": "项目",
+					"type": "Project",
 					"id": "HiddenOracle"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.OracleGrace"
 				}
 			]
@@ -614,7 +614,7 @@
 		{
 			"id": "Extra.Revelation",
 			"name": "天启神谕",
-			"tree": "非凡",
+			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 80,
 			"prerequisites": [
@@ -622,15 +622,15 @@
 			],
 			"unlocks": [
 				{
-					"type": "序列",
+					"type": "SequenceRank",
 					"id": "LowExtraordinary"
 				},
 				{
-					"type": "规则或能力",
+					"type": "Other",
 					"id": "GiftedSkillChoice"
 				},
 				{
-					"type": "神令",
+					"type": "DivineDecree",
 					"id": "Decree.GateShade"
 				}
 			]

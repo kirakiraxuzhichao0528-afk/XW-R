@@ -15,6 +15,19 @@ const TCHAR* GetAttributeName(EAttribute Attribute)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAttributeName */
+const TCHAR* GetAttributeId(EAttribute Value)
+{
+	switch (Value)
+	{
+	case EAttribute::Strength: return TEXT("Strength");
+	case EAttribute::Endurance: return TEXT("Endurance");
+	case EAttribute::Intelligence: return TEXT("Intelligence");
+	case EAttribute::Agility: return TEXT("Agility");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute)
 {
 	switch (Attribute)
@@ -25,6 +38,20 @@ const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute)
 	case EScalingAttribute::Intelligence: return TEXT("智力");
 	case EScalingAttribute::Agility:      return TEXT("敏捷");
 	default:                              return TEXT("未知");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetScalingAttributeName */
+const TCHAR* GetScalingAttributeId(EScalingAttribute Value)
+{
+	switch (Value)
+	{
+	case EScalingAttribute::None: return TEXT("None");
+	case EScalingAttribute::Strength: return TEXT("Strength");
+	case EScalingAttribute::Endurance: return TEXT("Endurance");
+	case EScalingAttribute::Intelligence: return TEXT("Intelligence");
+	case EScalingAttribute::Agility: return TEXT("Agility");
+	default: return TEXT("?");
 	}
 }
 
@@ -47,5 +74,16 @@ const TCHAR* GetGenderName(EGender Gender)
 	case EGender::Male:   return TEXT("男");
 	case EGender::Female: return TEXT("女");
 	default:              return TEXT("未知性别");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetGenderName */
+const TCHAR* GetGenderId(EGender Value)
+{
+	switch (Value)
+	{
+	case EGender::Male: return TEXT("Male");
+	case EGender::Female: return TEXT("Female");
+	default: return TEXT("?");
 	}
 }

@@ -61,6 +61,7 @@ enum class EWorldEventKind : uint8
 };
 
 XWCORE_API const TCHAR* GetWorldEventKindName(EWorldEventKind Kind);
+XWCORE_API const TCHAR* GetWorldEventKindId(EWorldEventKind Kind);   // 英文 Id（日语版 T-1a）
 
 struct FWorldEvent
 {

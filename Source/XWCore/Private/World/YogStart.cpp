@@ -52,7 +52,7 @@ namespace
 		{
 			if (!Root->TryGetStringField(TEXT("name"), Def.Name) || Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 缺 name"), ProtagonistFile)); }
 			FString Gender;
-			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderName, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s 的 gender 要写「男」或「女」"), ProtagonistFile)); }
+			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderId, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s 的 gender 要写「男」或「女」"), ProtagonistFile)); }
 			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s 的 age 要是正整数"), ProtagonistFile)); }
 			double Capacity = 0.0;
 			if (!Root->TryGetNumberField(TEXT("reasonCapacity"), Capacity) || Capacity <= 0.0) { OutErrors.Add(FString::Printf(TEXT("%s 的 reasonCapacity 要是正数"), ProtagonistFile)); }
@@ -64,7 +64,7 @@ namespace
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 				{
 					double Value = 0.0;
-					if (!(*Growth)->TryGetNumberField(GetAttributeName((EAttribute)A), Value) || Value <= 0.0)
+					if (!(*Growth)->TryGetNumberField(GetAttributeId((EAttribute)A), Value) || Value <= 0.0)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s 的 attributeGrowth 缺「%s」或不是正数"), ProtagonistFile, GetAttributeName((EAttribute)A)));
 						continue;

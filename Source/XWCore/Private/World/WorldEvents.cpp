@@ -50,6 +50,48 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetWorldEventKindName */
+const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
+{
+	switch (Value)
+	{
+	case EWorldEventKind::Attacked: return TEXT("Attacked");
+	case EWorldEventKind::Downed: return TEXT("Downed");
+	case EWorldEventKind::Rescued: return TEXT("Rescued");
+	case EWorldEventKind::Executed: return TEXT("Executed");
+	case EWorldEventKind::EnteredBattle: return TEXT("EnteredBattle");
+	case EWorldEventKind::LeftBattle: return TEXT("LeftBattle");
+	case EWorldEventKind::Promoted: return TEXT("Promoted");
+	case EWorldEventKind::PreachDone: return TEXT("PreachDone");
+	case EWorldEventKind::PreachInterrupted: return TEXT("PreachInterrupted");
+	case EWorldEventKind::ExploreDone: return TEXT("ExploreDone");
+	case EWorldEventKind::TrialDone: return TEXT("TrialDone");
+	case EWorldEventKind::Deported: return TEXT("Deported");
+	case EWorldEventKind::PickedUp: return TEXT("PickedUp");
+	case EWorldEventKind::Built: return TEXT("Built");
+	case EWorldEventKind::ProjectDelivered: return TEXT("ProjectDelivered");
+	case EWorldEventKind::PopulationChanged: return TEXT("PopulationChanged");
+	case EWorldEventKind::BorderGrew: return TEXT("BorderGrew");
+	case EWorldEventKind::CityAttacked: return TEXT("CityAttacked");
+	case EWorldEventKind::ImprovementPillaged: return TEXT("ImprovementPillaged");
+	case EWorldEventKind::UnrestStarted: return TEXT("UnrestStarted");
+	case EWorldEventKind::UnrestEnded: return TEXT("UnrestEnded");
+	case EWorldEventKind::TradeRouteOpened: return TEXT("TradeRouteOpened");
+	case EWorldEventKind::TradeRouteEnded: return TEXT("TradeRouteEnded");
+	case EWorldEventKind::RogueSpawned: return TEXT("RogueSpawned");
+	case EWorldEventKind::CityFounded: return TEXT("CityFounded");
+	case EWorldEventKind::ResearchDone: return TEXT("ResearchDone");
+	case EWorldEventKind::DealOffered: return TEXT("DealOffered");
+	case EWorldEventKind::DealAccepted: return TEXT("DealAccepted");
+	case EWorldEventKind::DealBroken: return TEXT("DealBroken");
+	case EWorldEventKind::AgreementExpired: return TEXT("AgreementExpired");
+	case EWorldEventKind::DelegationArrived: return TEXT("DelegationArrived");
+	case EWorldEventKind::Chronicle: return TEXT("Chronicle");
+	case EWorldEventKind::Evaded: return TEXT("Evaded");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWEvents
 {
 

@@ -21,16 +21,16 @@
    "Divinity": 100,
    "Capacity": 400,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Growth": {
-    "力量": 1,
-    "耐力": 1,
-    "智力": 1.2,
-    "敏捷": 1
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
    },
    "InCity": "沉城"
   },
@@ -40,16 +40,16 @@
    "Divinity": 100,
    "Capacity": 400,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Growth": {
-    "力量": 1,
-    "耐力": 1,
-    "智力": 1.2,
-    "敏捷": 1
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
    },
    "InCity": "沉城"
   },
@@ -59,16 +59,16 @@
    "Divinity": 100,
    "Capacity": 400,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Growth": {
-    "力量": 1,
-    "耐力": 1,
-    "智力": 1.2,
-    "敏捷": 1
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
    },
    "InCity": "沉城"
   },
@@ -78,16 +78,16 @@
    "Divinity": 100,
    "Capacity": 400,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Growth": {
-    "力量": 1,
-    "耐力": 1,
-    "智力": 1.2,
-    "敏捷": 1
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
    },
    "InCity": "沉城"
   },
@@ -97,16 +97,16 @@
    "Divinity": 100,
    "Capacity": 400,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Growth": {
-    "力量": 1,
-    "耐力": 1,
-    "智力": 1.2,
-    "敏捷": 1
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
    },
    "InCity": "沉城"
   }
@@ -130,70 +130,70 @@
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "梦脂",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Id": "梦优1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "珊泪",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "珊1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "梦脂",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Id": "梦优2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "珊泪",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Id": "珊优2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "梦脂",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Id": "梦优3"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "珊泪",
-   "Tier": "优秀",
+   "Tier": "Fine",
    "Id": "珊优3"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "梦脂",
-   "Tier": "无暇",
+   "Tier": "Flawless",
    "Id": "梦无"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "珊泪",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "珊2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "梦脂",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "梦4"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "珊泪",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "珊4"
   },
   {
@@ -214,30 +214,30 @@
   {
    "Check": "Rank",
    "Who": "甲",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "智力",
+   "Attr": "Intelligence",
    "Value": 66
   },
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "敏捷",
+   "Attr": "Agility",
    "Value": 23.25
   },
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "耐力",
+   "Attr": "Endurance",
    "Value": 12
   },
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "力量",
+   "Attr": "Strength",
    "Value": 12
   },
   {
@@ -265,18 +265,18 @@
   {
    "Check": "Rank",
    "Who": "乙",
-   "Rank": "凡人"
+   "Rank": "Mortal"
   },
   {
    "Check": "Attr",
    "Who": "乙",
-   "Attr": "智力",
+   "Attr": "Intelligence",
    "Value": 12
   },
   {
    "Check": "Attr",
    "Who": "乙",
-   "Attr": "敏捷",
+   "Attr": "Agility",
    "Value": 12
   },
   {
@@ -316,25 +316,25 @@
   {
    "Check": "Attr",
    "Who": "丙",
-   "Attr": "智力",
+   "Attr": "Intelligence",
    "Value": 72
   },
   {
    "Check": "Attr",
    "Who": "丙",
-   "Attr": "敏捷",
+   "Attr": "Agility",
    "Value": 24.5
   },
   {
    "Check": "Attr",
    "Who": "丙",
-   "Attr": "耐力",
+   "Attr": "Endurance",
    "Value": 24.5
   },
   {
    "Check": "Attr",
    "Who": "丙",
-   "Attr": "力量",
+   "Attr": "Strength",
    "Value": 12
   },
   {
@@ -370,7 +370,7 @@
   {
    "Check": "Attr",
    "Who": "戊",
-   "Attr": "智力",
+   "Attr": "Intelligence",
    "Value": 60
   },
   {

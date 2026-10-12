@@ -544,7 +544,7 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 		FString Source, Json;
 		if (!XWReplay::ParseLogLine(LogLines[I], Turn, Source, Json)) { continue; }
 		ReplayExpected.Add(XWReplay::NormalizeLogLine(LogLines[I]));
-		if (Source == GetCommandSourceName(ECommandSource::Player) || Source == GetCommandSourceName(ECommandSource::Dev)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }
+		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }
 		ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn);
 	}
 	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("存档之后日志里没有东西可重放"); return false; }

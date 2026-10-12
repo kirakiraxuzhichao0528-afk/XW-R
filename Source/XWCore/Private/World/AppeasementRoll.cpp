@@ -19,6 +19,21 @@ const TCHAR* GetAppeasementTierName(EAppeasementTier Tier)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAppeasementTierName */
+const TCHAR* GetAppeasementTierId(EAppeasementTier Value)
+{
+	switch (Value)
+	{
+	case EAppeasementTier::Common: return TEXT("Common");
+	case EAppeasementTier::Fine: return TEXT("Fine");
+	case EAppeasementTier::Flawless: return TEXT("Flawless");
+	case EAppeasementTier::Perfect: return TEXT("Perfect");
+	case EAppeasementTier::Legendary: return TEXT("Legendary");
+	case EAppeasementTier::Mythic: return TEXT("Mythic");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWAppeasement
 {
 

@@ -174,8 +174,11 @@ ENUM_CLASS_FLAGS(ETileChangeFlags);
 // ---------------------------------------------------------------------------
 /** 地形 / 起伏 / 地貌的中文名（数据表里填这个，2026-09-26 ER-6-10D）。三种名字互不重名 */
 XWCORE_API const TCHAR* GetTerrainName(ETerrainType Terrain);
+XWCORE_API const TCHAR* GetTerrainId(ETerrainType Terrain);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetElevationName(EElevationType Elevation);
+XWCORE_API const TCHAR* GetElevationId(EElevationType Elevation);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetFeatureName(EFeatureType Feature);
+XWCORE_API const TCHAR* GetFeatureId(EFeatureType Feature);   // 英文 Id（日语版 T-1a）
 
 /**
  * 【布局：AoS，不是 SoA】

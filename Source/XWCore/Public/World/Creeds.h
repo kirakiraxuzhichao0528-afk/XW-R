@@ -19,6 +19,7 @@ class FEntityRegistry;
 enum class ECreedDirection : uint8 { Output = 0, City, Faith, Num };   // A 产出 · B 城市 · C 信仰
 
 XWCORE_API const TCHAR* GetCreedDirectionName(ECreedDirection Direction);
+XWCORE_API const TCHAR* GetCreedDirectionId(ECreedDirection Direction);   // 英文 Id（日语版 T-1a）
 
 /** 一条信条（CSV 一行） */
 struct FCreedDef

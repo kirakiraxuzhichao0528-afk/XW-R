@@ -84,6 +84,7 @@ enum class EAppeasementTier : uint8
 };
 
 XWCORE_API const TCHAR* GetAppeasementTierName(EAppeasementTier Tier);
+XWCORE_API const TCHAR* GetAppeasementTierId(EAppeasementTier Tier);   // 英文 Id（日语版 T-1a）
 
 
 // ⚠️⚠️ 2026-09-22：`EAppeasementAffix`（容纳 / 厚重）与 `GetAppeasementAffixName`

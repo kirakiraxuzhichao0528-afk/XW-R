@@ -1,6 +1,6 @@
-﻿# 知·真理源点·有问必答的问题（玩家介入 C-1e，2026-10-10 用户定）。Target：格 / 人 / 文明 / 无；Radius 只给「格」用；Notice = 答案卡用剧情表里哪条布告（正文 {Other} 是规则拼的答案）。答法按 Id 写在 World/ProtagonistTruth.cpp，加问题要两边一起加。改完 XW.Data.Reload
+﻿# 知·真理源点·有问必答的问题（玩家介入 C-1e，2026-10-10 用户定）。Target：Tile / Person / Civilization / None；Radius 只给 Tile 用；Notice = 答案卡用剧情表里哪条布告（正文 {Other} 是规则拼的答案）。答法按 Id 写在 World/ProtagonistTruth.cpp，加问题要两边一起加。改完 XW.Data.Reload
 Id,Question,Target,Radius,Notice
-Truth.Land,那片土地下藏着什么,格,3,Notice.Truth.Land
-Truth.Who,他是谁,人,0,Notice.Truth.Who
-Truth.Plans,他们在打算什么,文明,0,Notice.Truth.Plans
-Truth.Future,接下来会发生什么,无,0,Notice.Truth.Future
+Truth.Land,那片土地下藏着什么,Tile,3,Notice.Truth.Land
+Truth.Who,他是谁,Person,0,Notice.Truth.Who
+Truth.Plans,他们在打算什么,Civilization,0,Notice.Truth.Plans
+Truth.Future,接下来会发生什么,None,0,Notice.Truth.Future

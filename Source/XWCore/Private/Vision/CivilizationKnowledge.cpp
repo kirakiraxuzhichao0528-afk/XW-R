@@ -23,6 +23,20 @@ const TCHAR* GetIntelLayerName(EIntelLayer Layer)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetIntelLayerName */
+const TCHAR* GetIntelLayerId(EIntelLayer Value)
+{
+	switch (Value)
+	{
+	case EIntelLayer::Geography: return TEXT("Geography");
+	case EIntelLayer::Surface: return TEXT("Surface");
+	case EIntelLayer::Domestic: return TEXT("Domestic");
+	case EIntelLayer::Mind: return TEXT("Mind");
+	case EIntelLayer::Omen: return TEXT("Omen");
+	default: return TEXT("?");
+	}
+}
+
 // ===========================================================================
 // FCivilizationKnowledge
 // ===========================================================================

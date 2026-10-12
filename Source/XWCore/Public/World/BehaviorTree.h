@@ -40,6 +40,7 @@ enum class EAITreeKind : uint8
 
 /** 中文名，例如「普通人」 */
 XWCORE_API const TCHAR* GetAITreeKindName(EAITreeKind Kind);
+XWCORE_API const TCHAR* GetAITreeKindId(EAITreeKind Kind);   // 英文 Id（日语版 T-1a）
 
 /** 树文件，相对 `Content/XW/Data/`，例如 `AI/Person.json` */
 XWCORE_API const TCHAR* GetAITreeFile(EAITreeKind Kind);
@@ -59,6 +60,7 @@ enum class EAITreeNodeType : uint8
 
 /** 中文名：选择 / 依次 / 全做 / 动作 / 条件 / 决策 */
 XWCORE_API const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type);
+XWCORE_API const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Type);   // 英文 Id（日语版 T-1a）
 
 /**
  * 叶子函数。`Context` 是这种树自己的上下文结构（由跑树的那段代码定义、传进来），返回「做成 / 成立」没有。

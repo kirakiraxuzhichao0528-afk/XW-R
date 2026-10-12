@@ -23,7 +23,7 @@ namespace
 	ESkillGrade GlobalUniqueFrom(const FSkillResearchParams& Params)
 	{
 		ESkillGrade Grade = ESkillGrade::Num;
-		XWData::FindEnumByName(Params.GlobalUniqueFrom.ToString(), &GetSkillGradeName, Grade);
+		XWData::FindEnumByName(Params.GlobalUniqueFrom.ToString(), &GetSkillGradeId, Grade);
 		return Grade;
 	}
 

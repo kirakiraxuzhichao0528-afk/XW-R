@@ -161,7 +161,7 @@ namespace
 			if (O.TryGetNumberField(TEXT("weight"), Number)) { Band.Weight = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 weight"), *Where, Index + 1)); }
 			FString Shape;
 			O.TryGetStringField(TEXT("shape"), Shape);
-			if (!XWData::FindEnumByName(Shape, &GetRollShapeName, Band.Shape))
+			if (!XWData::FindEnumByName(Shape, &GetRollShapeId, Band.Shape))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档 shape 只能填 均匀 / 正态 / 偏低，写的是「%s」"), *Where, Index + 1, *Shape));
 			}

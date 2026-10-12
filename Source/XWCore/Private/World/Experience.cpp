@@ -12,8 +12,8 @@ namespace XWExperience
 namespace
 {
 	const TCHAR* DefFile = TEXT("Experiences.csv");
-	const TCHAR* ChroniclePrefix = TEXT("编年史.");
-	const TCHAR* MonsterSlain = TEXT("杀死怪物");
+	const TCHAR* ChroniclePrefix = TEXT("Chronicle.");
+	const TCHAR* MonsterSlain = TEXT("MonsterSlain");
 
 	TArray<FExperienceDef>& Table()
 	{
@@ -45,20 +45,20 @@ namespace
 			if (Def.Name.Contains(TEXT(".")) || Def.Name.Contains(TEXT(" "))) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 不能有点和空格：") + Def.Name); continue; }
 			if (Out.ContainsByPredicate([&Def](const FExperienceDef& X) { return X.Id == Def.Id || X.Name == Def.Name; })) { OutErrors.Add(T.Where(Row) + TEXT(" Id 或 Name 重复：") + Def.Name); continue; }
 
-			// 来源：世界事件名 / 编年史.<种类> / 杀死怪物
+			// 来源：世界事件 Id / Chronicle.<种类 Id> / MonsterSlain
 			const FString Event = T.Get(Row, EventCol).TrimStartAndEnd();
 			if (Event == MonsterSlain) { Def.bMonsterSlain = true; }
 			else if (Event.StartsWith(ChroniclePrefix))
 			{
 				EChronicleKind Kind;
-				if (!XWData::FindEnumByName(Event.RightChop(FCString::Strlen(ChroniclePrefix)), &GetChronicleKindName, Kind)) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" 不认识的编年史种类：") + Event); continue; }
+				if (!XWData::FindEnumByName(Event.RightChop(FCString::Strlen(ChroniclePrefix)), &GetChronicleKindId, Kind)) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown chronicle kind: ") + Event); continue; }
 				Def.bChronicle = true;
 				Def.ChronicleKind = (uint8)Kind;
 				Def.Event = EWorldEventKind::Chronicle;
 			}
-			else if (!XWData::FindEnumByName(Event, &GetWorldEventKindName, Def.Event) || Def.Event == EWorldEventKind::Chronicle)
+			else if (!XWData::FindEnumByName(Event, &GetWorldEventKindId, Def.Event) || Def.Event == EWorldEventKind::Chronicle)
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" 不认识的来源（世界事件名、编年史.<种类>、杀死怪物）：") + Event);
+				OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown source (world event Id, Chronicle.<kind Id>, MonsterSlain): ") + Event);
 				continue;
 			}
 

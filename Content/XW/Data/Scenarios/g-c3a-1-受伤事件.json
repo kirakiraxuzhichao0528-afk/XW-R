@@ -14,12 +14,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "智锁追锋"
    ]
@@ -31,13 +31,13 @@
     6,
     5
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -47,13 +47,13 @@
     30,
     15
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -65,12 +65,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "惊魇游说"
    ]
@@ -82,13 +82,13 @@
     16,
     5
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -100,12 +100,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "登坛惊魂"
    ]
@@ -119,10 +119,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Skills": [
     "心击"
@@ -135,13 +135,13 @@
     26,
     5
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -151,13 +151,13 @@
     26,
     6
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -169,12 +169,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "风卷业火燎原"
    ]
@@ -188,10 +188,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    }
   },
   {
@@ -201,13 +201,13 @@
     36,
     5
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -219,12 +219,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "断钢无念一闪"
    ]
@@ -238,10 +238,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    }
   },
   {
@@ -251,13 +251,13 @@
     6,
     15
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -269,12 +269,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "断钢无念一闪"
    ]
@@ -286,13 +286,13 @@
     16,
     15
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 300,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -304,12 +304,12 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "扬威挑阵"
    ]
@@ -344,23 +344,23 @@
    "Check": "HitRatio",
    "Who": "敌A",
    "Target": "石甲",
-   "Source": "追击术式",
-   "Over": "普攻",
+   "Source": "PursuitSkill",
+   "Over": "BasicAttack",
    "Ratio": 0.835
   },
   {
    "Do": "AddModifier",
    "Who": "敌B",
    "Dir": "Dealt",
-   "Filter": "普攻",
+   "Filter": "BasicAttack",
    "Value": -0.5
   },
   {
    "Check": "HitRatio",
    "Who": "敌B",
    "Target": "石甲",
-   "Source": "反击",
-   "Over": "普攻",
+   "Source": "Counter",
+   "Over": "BasicAttack",
    "Ratio": 2.0
   },
   {

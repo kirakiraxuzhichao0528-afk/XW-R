@@ -18,6 +18,20 @@ const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAITreeKindName */
+const TCHAR* GetAITreeKindId(EAITreeKind Value)
+{
+	switch (Value)
+	{
+	case EAITreeKind::Person: return TEXT("Person");
+	case EAITreeKind::Dispatch: return TEXT("Dispatch");
+	case EAITreeKind::Governor: return TEXT("Governor");
+	case EAITreeKind::King: return TEXT("King");
+	case EAITreeKind::Battle: return TEXT("Battle");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetAITreeFile(EAITreeKind Kind)
 {
 	switch (Kind)
@@ -41,6 +55,21 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 	case EAITreeNodeType::Action:    return TEXT("动作");
 	case EAITreeNodeType::Condition: return TEXT("条件");
 	case EAITreeNodeType::Decision:  return TEXT("决策");
+	default: return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAITreeNodeTypeName */
+const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Value)
+{
+	switch (Value)
+	{
+	case EAITreeNodeType::Selector: return TEXT("Selector");
+	case EAITreeNodeType::Sequence: return TEXT("Sequence");
+	case EAITreeNodeType::All: return TEXT("All");
+	case EAITreeNodeType::Action: return TEXT("Action");
+	case EAITreeNodeType::Condition: return TEXT("Condition");
+	case EAITreeNodeType::Decision: return TEXT("Decision");
 	default: return TEXT("?");
 	}
 }
@@ -98,7 +127,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			EAITreeKind Kind;
-			if (!XWData::FindEnumByName(T.Get(Row, TreeCol), &GetAITreeKindName, Kind))
+			if (!XWData::FindEnumByName(T.Get(Row, TreeCol), &GetAITreeKindId, Kind))
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Tree")) + TEXT(" 不认识的树：") + T.Get(Row, TreeCol));
 				continue;
@@ -123,7 +152,7 @@ namespace
 			for (const FString& V : Verbs)
 			{
 				ECommandVerb Verb;
-				if (XWData::FindEnumByName(V, &GetCommandVerbName, Verb)) { Info.Verbs.Add(Verb); }
+				if (XWData::FindEnumByName(V, &GetCommandVerbId, Verb)) { Info.Verbs.Add(Verb); }
 				else { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 不认识的动词：") + V); }
 			}
 			if (Info.Verbs.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 没有动词")); continue; }
@@ -193,7 +222,7 @@ namespace
 		FNode Node;
 		FString TypeName;
 		Json->TryGetStringField(TEXT("Type"), TypeName);
-		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeName, Node.Type))
+		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeId, Node.Type))
 		{
 			Sink.Add(Path, FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件 / 决策）"), *File, *Path, *TypeName));
 			return INDEX_NONE;

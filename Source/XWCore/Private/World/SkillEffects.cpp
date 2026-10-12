@@ -92,11 +92,11 @@ namespace
 		}
 
 		FString Text;
-		if (!O.TryGetStringField(TEXT("动作"), Text) || !XWData::FindEnumByName(Text, &GetEffectVerbName, Op.Verb))
+		if (!O.TryGetStringField(TEXT("动作"), Text) || !XWData::FindEnumByName(Text, &GetEffectVerbId, Op.Verb))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 动作「%s」认不出（要写 GetEffectVerbName 的中文名，如「造成伤害」）"), *Where, *Text));
 		}
-		if (O.TryGetStringField(TEXT("目标"), Text) && !XWData::FindEnumByName(Text, &GetOpTargetName, Op.Target))
+		if (O.TryGetStringField(TEXT("目标"), Text) && !XWData::FindEnumByName(Text, &GetOpTargetId, Op.Target))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 目标「%s」认不出（如「敌军单体」「我军群体」「自己」「攻击目标」「相邻」）"), *Where, *Text));
 		}
@@ -116,8 +116,9 @@ namespace
 		if (O.TryGetStringField(TEXT("属性"), Text))
 		{
 			EAttribute A;
-			if (!XWData::FindEnumByName(Text, &GetAttributeName, A)) { OutErrors.Add(FString::Printf(TEXT("%s 属性「%s」认不出"), *Where, *Text)); }
-			Op.Tag = FName(*Text);
+			// 表里写英文 Id；内部的状态名仍是中文名（状态名改英文归 T-1d）
+			if (XWData::FindEnumByName(Text, &GetAttributeId, A)) { Op.Tag = FName(GetAttributeName(A)); }
+			else { OutErrors.Add(FString::Printf(TEXT("%s 属性「%s」认不出"), *Where, *Text)); Op.Tag = FName(*Text); }
 			++Tags;
 		}
 		if (O.TryGetStringField(TEXT("距离"), Text))
@@ -129,13 +130,13 @@ namespace
 		}
 		if (Tags > 1) { OutErrors.Add(Where + TEXT(" 状态 / 属性 / 距离只能写一个")); }
 
-		if (O.TryGetStringField(TEXT("伤害类型"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterName, Op.Filter))
+		if (O.TryGetStringField(TEXT("伤害类型"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterId, Op.Filter))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 伤害类型「%s」认不出（全部 / 普攻 / 主动术式 / 追击术式 / 攻击 / 策略 / 持续伤害）"), *Where, *Text));
 		}
 		bool bFlag = false;
 		if (O.TryGetBoolField(TEXT("策略"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IsStrategy; }
-		if (O.TryGetStringField(TEXT("缩放"), Text) && !XWData::FindEnumByName(Text, &GetScalingAttributeName, Op.Scaling))
+		if (O.TryGetStringField(TEXT("缩放"), Text) && !XWData::FindEnumByName(Text, &GetScalingAttributeId, Op.Scaling))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 缩放「%s」认不出（力量 / 耐力 / 智力 / 敏捷）"), *Where, *Text));
 		}
@@ -145,7 +146,7 @@ namespace
 		if (O.TryGetStringField(TEXT("监听"), Text))
 		{
 			EBattleEvent Event;
-			if (!XWData::FindEnumByName(Text, &GetBattleEventName, Event)) { OutErrors.Add(FString::Printf(TEXT("%s 监听「%s」认不出（如「普攻完成」「伤害之后」）"), *Where, *Text)); }
+			if (!XWData::FindEnumByName(Text, &GetBattleEventId, Event)) { OutErrors.Add(FString::Printf(TEXT("%s 监听「%s」认不出（如「普攻完成」「伤害之后」）"), *Where, *Text)); }
 			else { Op.ListenEvent = (uint8)Event; }
 		}
 		// ER-6-11g c2：几率 / 条件（占指令的两个条件位）、每跳几率
@@ -205,7 +206,7 @@ namespace
 			}
 			else if ((*CondObj)->TryGetStringField(TEXT("伤害"), HitName))
 			{
-				if (!XWData::FindEnumByName(HitName, &GetDamageFilterName, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
+				if (!XWData::FindEnumByName(HitName, &GetDamageFilterId, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
 				C->Kind = EOpCondition::TriggerDamageIs;
 				C->Tag = FName(*HitName);
 				(*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate);

@@ -9,7 +9,7 @@
  "People": [
   {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
   {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
-  {"Id": "甲兵", "Civ": 0, "Tile": [8, 10], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "甲兵", "Civ": 0, "Tile": [8, 10], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "狼", "Monster": "腐鬃狼", "Tile": [9, 10]},
   {"Id": "乙甲", "Civ": 1, "Tile": [20, 10], "Divinity": 100},
   {"Id": "甲A", "Civ": 0, "Tile": [22, 10], "Divinity": 100},
@@ -25,16 +25,16 @@
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Check": "Obs", "Who": "甲B", "Person": "乙甲", "Seen": true},
-  {"Check": "Obs", "Who": "甲B", "Action": "攻击"},
+  {"Check": "Obs", "Who": "甲B", "Action": "Attack"},
   {"Check": "Obs", "Who": "甲C", "Person": "乙C", "Seen": true},
   {"Check": "Obs", "Who": "甲D", "Person": "乙D", "Seen": true},
   {"Do": "EndTurn"},
-  {"Check": "LogHas", "Who": "甲兵", "Verb": "攻击", "Source": "规则", "Ok": true},
-  {"Check": "LogHas", "Who": "甲A", "Verb": "攻击", "Source": "规则", "Ok": true},
-  {"Check": "LogHas", "Who": "甲B", "Verb": "攻击", "Source": "规则", "Ok": true},
-  {"Check": "LogHas", "Who": "甲独", "Verb": "攻击", "Has": false},
-  {"Check": "LogHas", "Who": "甲C", "Verb": "攻击", "Has": false},
-  {"Check": "LogHas", "Who": "甲D", "Verb": "攻击", "Has": false},
+  {"Check": "LogHas", "Who": "甲兵", "Verb": "Attack", "Source": "Rule", "Ok": true},
+  {"Check": "LogHas", "Who": "甲A", "Verb": "Attack", "Source": "Rule", "Ok": true},
+  {"Check": "LogHas", "Who": "甲B", "Verb": "Attack", "Source": "Rule", "Ok": true},
+  {"Check": "LogHas", "Who": "甲独", "Verb": "Attack", "Has": false},
+  {"Check": "LogHas", "Who": "甲C", "Verb": "Attack", "Has": false},
+  {"Check": "LogHas", "Who": "甲D", "Verb": "Attack", "Has": false},
   {"Check": "Conservation"}
  ]
 }

@@ -44,6 +44,23 @@ const TCHAR* GetDamageFilterName(EDamageFilter Filter)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDamageFilterName */
+const TCHAR* GetDamageFilterId(EDamageFilter Value)
+{
+	switch (Value)
+	{
+	case EDamageFilter::All: return TEXT("All");
+	case EDamageFilter::BasicAttack: return TEXT("BasicAttack");
+	case EDamageFilter::ActiveSkill: return TEXT("ActiveSkill");
+	case EDamageFilter::PursuitSkill: return TEXT("PursuitSkill");
+	case EDamageFilter::Physical: return TEXT("Physical");
+	case EDamageFilter::Strategy: return TEXT("Strategy");
+	case EDamageFilter::DamageOverTime: return TEXT("DamageOverTime");
+	case EDamageFilter::Counter: return TEXT("Counter");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 {
 	switch (Verb)
@@ -76,6 +93,40 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetEffectVerbName */
+const TCHAR* GetEffectVerbId(EEffectVerb Value)
+{
+	switch (Value)
+	{
+	case EEffectVerb::None: return TEXT("None");
+	case EEffectVerb::Damage: return TEXT("Damage");
+	case EEffectVerb::Heal: return TEXT("Heal");
+	case EEffectVerb::ApplyStatus: return TEXT("ApplyStatus");
+	case EEffectVerb::RemoveStatus: return TEXT("RemoveStatus");
+	case EEffectVerb::ConsumeStatus: return TEXT("ConsumeStatus");
+	case EEffectVerb::DetonateStatus: return TEXT("DetonateStatus");
+	case EEffectVerb::ModifyAttribute: return TEXT("ModifyAttribute");
+	case EEffectVerb::ModifyDamageDealt: return TEXT("ModifyDamageDealt");
+	case EEffectVerb::ModifyDamageTaken: return TEXT("ModifyDamageTaken");
+	case EEffectVerb::ModifyHealingTaken: return TEXT("ModifyHealingTaken");
+	case EEffectVerb::ModifyStatusDuration: return TEXT("ModifyStatusDuration");
+	case EEffectVerb::IgnoreAttribute: return TEXT("IgnoreAttribute");
+	case EEffectVerb::ModifyRange: return TEXT("ModifyRange");
+	case EEffectVerb::ExtraAction: return TEXT("ExtraAction");
+	case EEffectVerb::Recast: return TEXT("Recast");
+	case EEffectVerb::AddTrigger: return TEXT("AddTrigger");
+	case EEffectVerb::Counter: return TEXT("Counter");
+	case EEffectVerb::BasicAttack: return TEXT("BasicAttack");
+	case EEffectVerb::PickRandom: return TEXT("PickRandom");
+	case EEffectVerb::ModifySkillChance: return TEXT("ModifySkillChance");
+	case EEffectVerb::ModifySkillRate: return TEXT("ModifySkillRate");
+	case EEffectVerb::AllyAttack: return TEXT("AllyAttack");
+	case EEffectVerb::CastSkill: return TEXT("CastSkill");
+	case EEffectVerb::Borrow: return TEXT("Borrow");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetOpTargetName(EOpTarget Target)
 {
 	switch (Target)
@@ -98,6 +149,32 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::FarthestEnemy:    return TEXT("最远的敌人");
 	case EOpTarget::BeyondAttackRange:return TEXT("攻击距离外的敌人");
 	default:                          return TEXT("未知目标");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOpTargetName */
+const TCHAR* GetOpTargetId(EOpTarget Value)
+{
+	switch (Value)
+	{
+	case EOpTarget::Self: return TEXT("Self");
+	case EOpTarget::AllySingle: return TEXT("AllySingle");
+	case EOpTarget::AllyGroup: return TEXT("AllyGroup");
+	case EOpTarget::EnemySingle: return TEXT("EnemySingle");
+	case EOpTarget::EnemyGroup: return TEXT("EnemyGroup");
+	case EOpTarget::AttackTarget: return TEXT("AttackTarget");
+	case EOpTarget::Adjacent: return TEXT("Adjacent");
+	case EOpTarget::HighestAttribute: return TEXT("HighestAttribute");
+	case EOpTarget::LowestTroops: return TEXT("LowestTroops");
+	case EOpTarget::TriggerSource: return TEXT("TriggerSource");
+	case EOpTarget::TriggerTarget: return TEXT("TriggerTarget");
+	case EOpTarget::EnemyFront: return TEXT("EnemyFront");
+	case EOpTarget::EnemyMiddle: return TEXT("EnemyMiddle");
+	case EOpTarget::EnemyBack: return TEXT("EnemyBack");
+	case EOpTarget::AnyOther: return TEXT("AnyOther");
+	case EOpTarget::FarthestEnemy: return TEXT("FarthestEnemy");
+	case EOpTarget::BeyondAttackRange: return TEXT("BeyondAttackRange");
+	default: return TEXT("?");
 	}
 }
 

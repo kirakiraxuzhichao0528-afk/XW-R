@@ -40,6 +40,22 @@ const TCHAR* GetRitualVictimName(ERitualVictim Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetRitualVictimName */
+const TCHAR* GetRitualVictimId(ERitualVictim Value)
+{
+	switch (Value)
+	{
+	case ERitualVictim::DownedEnemy: return TEXT("DownedEnemy");
+	case ERitualVictim::DownedRogue: return TEXT("DownedRogue");
+	case ERitualVictim::DownedMonster: return TEXT("DownedMonster");
+	case ERitualVictim::DownedUnaffiliated: return TEXT("DownedUnaffiliated");
+	case ERitualVictim::OwnPerson: return TEXT("OwnPerson");
+	case ERitualVictim::Appeasement: return TEXT("Appeasement");
+	case ERitualVictim::Equipment: return TEXT("Equipment");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetPrayerKindName(EPrayerKind Kind)
 {
 	switch (Kind)
@@ -58,6 +74,17 @@ const TCHAR* GetRitualRewardName(ERitualReward Kind)
 	case ERitualReward::Treasury: return TEXT("国库神性");
 	case ERitualReward::Prayer:   return TEXT("城市加成");
 	default:                      return TEXT("未知");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetRitualRewardName */
+const TCHAR* GetRitualRewardId(ERitualReward Value)
+{
+	switch (Value)
+	{
+	case ERitualReward::Treasury: return TEXT("Treasury");
+	case ERitualReward::Prayer: return TEXT("Prayer");
+	default: return TEXT("?");
 	}
 }
 
@@ -87,9 +114,9 @@ namespace
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
 			D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Coefficient")), D.Coefficient, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Victims"), &GetRitualVictimName, D.Victims, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Victims"), &GetRitualVictimId, D.Victims, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("GodDivinityShare")), D.GodDivinityShare, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetRitualRewardName, D.Reward, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetRitualRewardId, D.Reward, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("RewardCoefficient")), D.RewardCoefficient, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }

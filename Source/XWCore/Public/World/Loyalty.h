@@ -112,6 +112,7 @@ enum class ELoyaltyPressure : uint8
 };
 
 XWCORE_API const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure);
+XWCORE_API const TCHAR* GetLoyaltyPressureId(ELoyaltyPressure Pressure);   // 英文 Id（日语版 T-1a）
 
 
 /** 一座城这一回合的忠诚度账 —— ⭐ 逐条可见，给面板与调试 */

@@ -19,7 +19,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -28,7 +28,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -37,7 +37,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -46,7 +46,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -55,7 +55,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -64,7 +64,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -73,7 +73,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -84,7 +84,7 @@
     "Tech.Masonry"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -93,7 +93,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   }
  ],
@@ -236,7 +236,7 @@
     26,
     5
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Do": "Mark"
@@ -245,55 +245,55 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 2,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 3,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 4,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 5,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 6,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 7,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 8,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Check": "CityStatGain",

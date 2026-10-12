@@ -27,6 +27,17 @@ const TCHAR* GetProjectKindName(EProjectKind Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetProjectKindName */
+const TCHAR* GetProjectKindId(EProjectKind Value)
+{
+	switch (Value)
+	{
+	case EProjectKind::Continuous: return TEXT("Continuous");
+	case EProjectKind::Timed: return TEXT("Timed");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWProject
 {
 
@@ -56,13 +67,13 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
-			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeName, D.District, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, D.District, OutErrors);
 			D.RequiredBuilding = XWData::ParseIdCell(T, Row, TEXT("RequiredBuilding"));
-			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetProjectKindName, D.Kind, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetProjectKindId, D.Kind, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Turns")), D.Turns, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("CostYield"), &GetYieldName, D.CostYield, OutErrors, true);
+			XWData::ParseEnumCell(T, Row, TEXT("CostYield"), &GetYieldId, D.CostYield, OutErrors, true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("CostAmount")), D.CostAmount, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("GainYield"), &GetYieldName, D.GainYield, OutErrors, true);
+			XWData::ParseEnumCell(T, Row, TEXT("GainYield"), &GetYieldId, D.GainYield, OutErrors, true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GainAmount")), D.GainAmount, OutErrors);
 			D.ResultId = XWData::ParseIdCell(T, Row, TEXT("ResultId"));
 			if (D.Kind == EProjectKind::Timed && D.Turns <= 0) { OutErrors.Add(T.Where(Row, TEXT("Turns")) + TEXT(" 有结果型要填回合数")); }

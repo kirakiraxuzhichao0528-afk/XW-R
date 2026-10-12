@@ -16,6 +16,19 @@ const TCHAR* GetResourceClassName(EResourceClass Class)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetResourceClassName */
+const TCHAR* GetResourceClassId(EResourceClass Value)
+{
+	switch (Value)
+	{
+	case EResourceClass::Bonus: return TEXT("Bonus");
+	case EResourceClass::Appeasement: return TEXT("Appeasement");
+	case EResourceClass::Strategic: return TEXT("Strategic");
+	case EResourceClass::Luxury: return TEXT("Luxury");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWResources
 {
 
@@ -45,9 +58,9 @@ namespace
 		for (FString Part : Parts)
 		{
 			Part.TrimStartAndEndInline();
-			if (FindByName<ETerrainType>(Part, (int32)ETerrainType::Num, &GetTerrainName, Out.Terrain)) { continue; }
-			if (FindByName<EElevationType>(Part, (int32)EElevationType::Num, &GetElevationName, Out.Elevation)) { continue; }
-			if (FindByName<EFeatureType>(Part, (int32)EFeatureType::Num, &GetFeatureName, Out.Feature)) { continue; }
+			if (FindByName<ETerrainType>(Part, (int32)ETerrainType::Num, &GetTerrainId, Out.Terrain)) { continue; }
+			if (FindByName<EElevationType>(Part, (int32)EElevationType::Num, &GetElevationId, Out.Elevation)) { continue; }
+			if (FindByName<EFeatureType>(Part, (int32)EFeatureType::Num, &GetFeatureId, Out.Feature)) { continue; }
 			return false;
 		}
 		return Parts.Num() > 0;
@@ -60,7 +73,7 @@ namespace
 			TEXT("StockpilePerTurn"), TEXT("RevealedBy"), TEXT("Serenity"), TEXT("AppeasementRarityBoost"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Placements") };
 		TArray<FString> Classes;
-		for (int32 Index = 0; Index < (int32)EResourceClass::Num; ++Index) { Classes.Add(GetResourceClassName((EResourceClass)Index)); }
+		for (int32 Index = 0; Index < (int32)EResourceClass::Num; ++Index) { Classes.Add(GetResourceClassId((EResourceClass)Index)); }
 
 		TArray<FResourceDefinition> Out;
 		FXWCsvTable T;
@@ -91,21 +104,21 @@ namespace
 			for (const FString& Name : List)
 			{
 				ETerrainType V;
-				if (FindByName<ETerrainType>(Name, (int32)ETerrainType::Num, &GetTerrainName, V)) { D.AllowedTerrains.Add(V); }
+				if (FindByName<ETerrainType>(Name, (int32)ETerrainType::Num, &GetTerrainId, V)) { D.AllowedTerrains.Add(V); }
 				else { OutErrors.Add(FString::Printf(TEXT("%s 没有地形「%s」"), *T.Where(Row, TEXT("Terrains")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Features"))), List);
 			for (const FString& Name : List)
 			{
 				EFeatureType V;
-				if (FindByName<EFeatureType>(Name, (int32)EFeatureType::Num, &GetFeatureName, V)) { D.AllowedFeatures.Add(V); }
+				if (FindByName<EFeatureType>(Name, (int32)EFeatureType::Num, &GetFeatureId, V)) { D.AllowedFeatures.Add(V); }
 				else { OutErrors.Add(FString::Printf(TEXT("%s 没有地貌「%s」"), *T.Where(Row, TEXT("Features")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Elevations"))), List);
 			for (const FString& Name : List)
 			{
 				EElevationType V;
-				if (FindByName<EElevationType>(Name, (int32)EElevationType::Num, &GetElevationName, V)) { D.AllowedElevations.Add(V); }
+				if (FindByName<EElevationType>(Name, (int32)EElevationType::Num, &GetElevationId, V)) { D.AllowedElevations.Add(V); }
 				else { OutErrors.Add(FString::Printf(TEXT("%s 没有起伏「%s」"), *T.Where(Row, TEXT("Elevations")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Placements"))), List);

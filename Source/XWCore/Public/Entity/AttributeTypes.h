@@ -27,6 +27,7 @@ enum class EGender : uint8
 };
 
 XWCORE_API const TCHAR* GetGenderName(EGender Gender);
+XWCORE_API const TCHAR* GetGenderId(EGender Gender);   // 英文 Id（日语版 T-1a）
 
 
 
@@ -71,6 +72,7 @@ enum class EAttribute : uint8
 };
 
 XWCORE_API const TCHAR* GetAttributeName(EAttribute Attribute);
+XWCORE_API const TCHAR* GetAttributeId(EAttribute Attribute);   // 英文 Id（日语版 T-1a）
 
 
 /**
@@ -97,6 +99,7 @@ enum class EScalingAttribute : uint8
 };
 
 XWCORE_API const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute);
+XWCORE_API const TCHAR* GetScalingAttributeId(EScalingAttribute Attribute);   // 英文 Id（日语版 T-1a）
 
 /** ⭐ 转成 `EAttribute`。⚠️ `None` 返回 `EAttribute::Num` */
 inline constexpr EAttribute ToAttribute(EScalingAttribute Scaling)

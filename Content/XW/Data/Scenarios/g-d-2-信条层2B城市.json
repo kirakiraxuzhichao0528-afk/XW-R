@@ -19,7 +19,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -29,7 +29,7 @@
     "Civic.CodeOfLaws"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -38,7 +38,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -47,7 +47,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -58,7 +58,7 @@
     "Civic.CodeOfLaws"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -67,7 +67,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -76,7 +76,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -87,7 +87,7 @@
     "Tech.Masonry"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -96,7 +96,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   }
  ],
@@ -261,55 +261,55 @@
    "Id": "梦非",
    "Civ": 0,
    "InCity": "梦城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "黄非",
    "Civ": 1,
    "InCity": "黄城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "潮非",
    "Civ": 2,
    "InCity": "潮城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "风非",
    "Civ": 3,
    "InCity": "风城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "烬非",
    "Civ": 4,
    "InCity": "烬城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "蛰非",
    "Civ": 5,
    "InCity": "蛰城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "鳞非",
    "Civ": 6,
    "InCity": "鳞城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "瞳非",
    "Civ": 7,
    "InCity": "瞳城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "门非",
    "Civ": 8,
    "InCity": "门城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   }
  ],
  "Steps": [
@@ -346,7 +346,7 @@
     26,
     5
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Do": "Terrain",
@@ -354,7 +354,7 @@
     36,
     5
    ],
-   "Terrain": "平原"
+   "Terrain": "Plains"
   },
   {
    "Do": "Work",
@@ -368,55 +368,55 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 2,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 3,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 4,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 5,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 6,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 7,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 8,
    "Layer": 1,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Enqueue",
@@ -435,55 +435,55 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 2,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 3,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 4,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 5,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 6,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 7,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Do": "Creed",
    "Civ": 8,
    "Layer": 2,
-   "Dir": "城市"
+   "Dir": "City"
   },
   {
    "Check": "CityStatGain",
@@ -517,7 +517,7 @@
   {
    "Check": "CityYieldGain",
    "City": "风城",
-   "Yield": "生产力",
+   "Yield": "Production",
    "Gain": 1
   },
   {

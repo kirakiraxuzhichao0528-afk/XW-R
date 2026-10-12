@@ -71,12 +71,12 @@ namespace XWData
 	XWCORE_API bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
 		const TArray<FString>& Allowed, int32& OutIndex, TArray<FString>& OutErrors);
 
-	// --- 常用格子写法（用户 2026-09-26 定：格子里取值用中文）---------------
+	// --- 常用格子写法（日语版 T-1a 起：枚举值写英文 Id，即枚举名）------------
 	//
 	//   | 写法 | 例 |
 	//   | --- | --- |
-	//   | 产出 | 「食物 2 · 信仰 1」（空 = 全 0） |
-	//   | 列表 | 「草原 | 平原」 |
+	//   | 产出 | 「Food 2 · Faith 1」（空 = 全 0） |
+	//   | 列表 | 「Grassland | Plains」 |
 	//   | 开关 | 「是」；空或「否」= 否 |
 	//   | 数值 | 空 = 0 |
 
@@ -85,7 +85,7 @@ namespace XWData
 	XWCORE_API bool ParseIntOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Out, TArray<FString>& OutErrors);
 	XWCORE_API bool ParseBoolCell(const FXWCsvTable& Table, int32 Row, int32 Column, bool& Out, TArray<FString>& OutErrors);
 
-	/** 「食物 2 · 信仰 1」→ FYields；产出名用 `GetYieldName` 的中文名 */
+	/** 「Food 2 · Faith 1」→ FYields；产出名用 `GetYieldId` 的英文 Id */
 	XWCORE_API bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields& Out, TArray<FString>& OutErrors);
 	XWCORE_API FString FormatYields(const FYields& Yields);
 
@@ -106,7 +106,7 @@ namespace XWData
 		return false;
 	}
 
-	/** 「A | B」按中文名读成枚举数组；写错的每项记一条错 */
+	/** 「A | B」按英文 Id 读成枚举数组；写错的每项记一条错 */
 	template <typename TEnum>
 	void ParseEnumList(const FXWCsvTable& Table, int32 Row, const TCHAR* Column, const TCHAR* (*NameOf)(TEnum),
 		TArray<TEnum>& Out, TArray<FString>& OutErrors)
@@ -121,7 +121,7 @@ namespace XWData
 		}
 	}
 
-	/** 单格按中文名读成枚举；bAllowEmpty 时空格子给 Empty */
+	/** 单格按英文 Id 读成枚举；bAllowEmpty 时空格子给 Empty */
 	template <typename TEnum>
 	bool ParseEnumCell(const FXWCsvTable& Table, int32 Row, const TCHAR* Column, const TCHAR* (*NameOf)(TEnum),
 		TEnum& Out, TArray<FString>& OutErrors, bool bAllowEmpty = false, TEnum Empty = TEnum::Num)

@@ -10,8 +10,8 @@
  "People": [
   { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "甲闲", "Civ": 0, "Tile": [ 5, 9 ], "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
-  { "Id": "甲哨", "Civ": 0, "Tile": [ 8, 5 ], "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲闲", "Civ": 0, "Tile": [ 5, 9 ], "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
+  { "Id": "甲哨", "Civ": 0, "Tile": [ 8, 5 ], "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
   { "Id": "乙兵", "Civ": 1, "Tile": [ 10, 5 ] }
  ],
  "Steps": [
@@ -19,13 +19,13 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
 
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲闲", "Verb": "移动", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲哨", "Verb": "移动", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲闲", "Verb": "Move", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲哨", "Verb": "Move", "Source": "Rule", "Ok": true },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲闲", "Verb": "进城", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Who": "甲闲", "Verb": "EnterCity", "Source": "Rule", "Ok": true },
   { "Check": "InCity", "Who": "甲闲", "City": "甲城", "Is": true },
   { "Check": "Conservation" }
  ]

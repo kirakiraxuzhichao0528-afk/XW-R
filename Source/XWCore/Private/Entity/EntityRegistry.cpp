@@ -19,6 +19,23 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSequenceRankName */
+const TCHAR* GetSequenceRankId(ESequenceRank Value)
+{
+	switch (Value)
+	{
+	case ESequenceRank::Mortal: return TEXT("Mortal");
+	case ESequenceRank::LowExtraordinary: return TEXT("LowExtraordinary");
+	case ESequenceRank::MidExtraordinary: return TEXT("MidExtraordinary");
+	case ESequenceRank::HighExtraordinary: return TEXT("HighExtraordinary");
+	case ESequenceRank::Saint: return TEXT("Saint");
+	case ESequenceRank::Angel: return TEXT("Angel");
+	case ESequenceRank::QuasiGod: return TEXT("QuasiGod");
+	case ESequenceRank::God: return TEXT("God");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis)
 {
 	// ⚠️ 占位：当前用 MBTI 八维（四条有符号轴）。真实维度待设计。
@@ -29,6 +46,19 @@ const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis)
 	case EPersonalityAxis::ThinkingFeeling:          return TEXT("思考↔情感");
 	case EPersonalityAxis::JudgingPerceiving:        return TEXT("判断↔知觉");
 	default:                                         return TEXT("未知");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPersonalityAxisName */
+const TCHAR* GetPersonalityAxisId(EPersonalityAxis Value)
+{
+	switch (Value)
+	{
+	case EPersonalityAxis::ExtraversionIntroversion: return TEXT("ExtraversionIntroversion");
+	case EPersonalityAxis::SensingIntuition: return TEXT("SensingIntuition");
+	case EPersonalityAxis::ThinkingFeeling: return TEXT("ThinkingFeeling");
+	case EPersonalityAxis::JudgingPerceiving: return TEXT("JudgingPerceiving");
+	default: return TEXT("?");
 	}
 }
 

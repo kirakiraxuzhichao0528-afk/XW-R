@@ -92,14 +92,14 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "托管",
-   "Id": "救助"
+   "Verb": "Delegate",
+   "Id": "Rescue"
   },
   {
    "Check": "LogHas",
    "Who": "甲兵",
-   "Verb": "托管",
-   "Source": "场景",
+   "Verb": "Delegate",
+   "Source": "Scenario",
    "Ok": true
   },
   {
@@ -119,8 +119,8 @@
   },
   {
    "Check": "LogHas",
-   "Verb": "救助",
-   "Source": "规则",
+   "Verb": "RescueFallen",
+   "Source": "Rule",
    "Ok": true
   },
   {
@@ -137,13 +137,13 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "托管",
-   "Id": "自动探索"
+   "Verb": "Delegate",
+   "Id": "Scout"
   },
   {
    "Check": "CmdLog",
-   "Verb": "移动",
-   "Source": "规则"
+   "Verb": "Move",
+   "Source": "Rule"
   },
   {
    "Check": "Events",
@@ -188,7 +188,7 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "托管",
+   "Verb": "Delegate",
    "DryRun": true,
    "Expect": "NotDelegated"
   },

@@ -19,6 +19,20 @@ const TCHAR* GetLandmarkClassName(ELandmarkClass Class)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkClassName */
+const TCHAR* GetLandmarkClassId(ELandmarkClass Value)
+{
+	switch (Value)
+	{
+	case ELandmarkClass::Bounty: return TEXT("Bounty");
+	case ELandmarkClass::Afterglow: return TEXT("Afterglow");
+	case ELandmarkClass::Revelation: return TEXT("Revelation");
+	case ELandmarkClass::Sanctuary: return TEXT("Sanctuary");
+	case ELandmarkClass::Calamity: return TEXT("Calamity");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetLandmarkSiteName(ELandmarkSite Site)
 {
 	switch (Site)
@@ -45,6 +59,33 @@ const TCHAR* GetLandmarkSiteName(ELandmarkSite Site)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkSiteName */
+const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
+{
+	switch (Value)
+	{
+	case ELandmarkSite::Coast: return TEXT("Coast");
+	case ELandmarkSite::Ocean: return TEXT("Ocean");
+	case ELandmarkSite::Lake: return TEXT("Lake");
+	case ELandmarkSite::FlatGrassland: return TEXT("FlatGrassland");
+	case ELandmarkSite::FlatDesert: return TEXT("FlatDesert");
+	case ELandmarkSite::Desert: return TEXT("Desert");
+	case ELandmarkSite::Hills: return TEXT("Hills");
+	case ELandmarkSite::Flat: return TEXT("Flat");
+	case ELandmarkSite::AnyLand: return TEXT("AnyLand");
+	case ELandmarkSite::CoastalLand: return TEXT("CoastalLand");
+	case ELandmarkSite::WaterfrontLand: return TEXT("WaterfrontLand");
+	case ELandmarkSite::NearForest: return TEXT("NearForest");
+	case ELandmarkSite::NearMountain: return TEXT("NearMountain");
+	case ELandmarkSite::Mountains: return TEXT("Mountains");
+	case ELandmarkSite::FlatDesertOrPlains: return TEXT("FlatDesertOrPlains");
+	case ELandmarkSite::PlainsOrGrassland: return TEXT("PlainsOrGrassland");
+	case ELandmarkSite::Rainforest: return TEXT("Rainforest");
+	case ELandmarkSite::Volcano: return TEXT("Volcano");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward)
 {
 	switch (Reward)
@@ -52,6 +93,17 @@ const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward)
 	case ELandmarkReward::DoubleS:   return TEXT("两个S");
 	case ELandmarkReward::SPlusTwoA: return TEXT("一个S两个A");
 	default:                         return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkRewardName */
+const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
+{
+	switch (Value)
+	{
+	case ELandmarkReward::DoubleS: return TEXT("DoubleS");
+	case ELandmarkReward::SPlusTwoA: return TEXT("SPlusTwoA");
+	default: return TEXT("?");
 	}
 }
 
@@ -79,6 +131,34 @@ const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect)
 	case ELandmarkEffect::Eruption:                   return TEXT("喷发");
 	case ELandmarkEffect::SweepAway:                  return TEXT("卷走");
 	default:                                          return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkEffectName */
+const TCHAR* GetLandmarkEffectId(ELandmarkEffect Value)
+{
+	switch (Value)
+	{
+	case ELandmarkEffect::FreshWater: return TEXT("FreshWater");
+	case ELandmarkEffect::NoFreshWater: return TEXT("NoFreshWater");
+	case ELandmarkEffect::MovePlusOne: return TEXT("MovePlusOne");
+	case ELandmarkEffect::DefensePlus3: return TEXT("DefensePlus3");
+	case ELandmarkEffect::DefenseMinus2: return TEXT("DefenseMinus2");
+	case ELandmarkEffect::DefensePlus15: return TEXT("DefensePlus15");
+	case ELandmarkEffect::FullHealAdjacent: return TEXT("FullHealAdjacent");
+	case ELandmarkEffect::HealAnywhereOnVisit: return TEXT("HealAnywhereOnVisit");
+	case ELandmarkEffect::AdjacentDistrictProduction: return TEXT("AdjacentDistrictProduction");
+	case ELandmarkEffect::Serenity: return TEXT("Serenity");
+	case ELandmarkEffect::CampusAdjacency: return TEXT("CampusAdjacency");
+	case ELandmarkEffect::TheaterAdjacency: return TEXT("TheaterAdjacency");
+	case ELandmarkEffect::CommercialAdjacency: return TEXT("CommercialAdjacency");
+	case ELandmarkEffect::TradeRouteGold: return TEXT("TradeRouteGold");
+	case ELandmarkEffect::DoubleAdjacentTerrain: return TEXT("DoubleAdjacentTerrain");
+	case ELandmarkEffect::AtomicEraBonus: return TEXT("AtomicEraBonus");
+	case ELandmarkEffect::NoImprovements: return TEXT("NoImprovements");
+	case ELandmarkEffect::Eruption: return TEXT("Eruption");
+	case ELandmarkEffect::SweepAway: return TEXT("SweepAway");
+	default: return TEXT("?");
 	}
 }
 
@@ -118,16 +198,16 @@ namespace
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			D.Prototype = T.Get(Row, C(TEXT("Prototype")));
-			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetLandmarkClassName, D.Class, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetLandmarkClassId, D.Class, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("TileCount")), D.TileCount, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Site"), &GetLandmarkSiteName, D.Site, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Site"), &GetLandmarkSiteId, D.Site, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Workable")), D.bWorkable, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("TileYields")), D.TileYields, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("AdjacentYields")), D.AdjacentYields, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("AdjacentAppeal")), D.AdjacentAppeal, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardName, D.Reward, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardId, D.Reward, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("ExtraReward")), D.bExtraReward, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectName, D.Effects, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);
 			D.EffectText = T.Get(Row, C(TEXT("EffectText")));
 			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" 至少 1 格")); }
 

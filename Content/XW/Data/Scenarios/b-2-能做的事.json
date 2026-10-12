@@ -13,22 +13,22 @@
   { "Id": "甲B", "Civ": 0, "Tile": [ 22, 14 ] }
  ],
  "Steps": [
-  { "Check": "Obs", "Who": "甲A", "Action": "移动", "ActionTile": [ 9, 10 ] },
-  { "Check": "Obs", "Who": "甲A", "Action": "攻击", "ActionTile": [ 11, 10 ] },
-  { "Check": "Obs", "Who": "甲A", "Unavailable": "空过", "Has": false },
-  { "Check": "Obs", "Who": "甲A", "Unavailable": "中止传教", "Has": false },
-  { "Check": "Obs", "Who": "甲A", "Unavailable": "建城", "Code": "NotUnlocked" },
-  { "Check": "Obs", "Who": "甲王", "Action": "出城" },
-  { "Check": "Obs", "Who": "甲王", "Action": "移动", "Has": false },
-  { "Check": "Obs", "Who": "甲王", "Unavailable": "移动", "Has": false },
-  { "Check": "Obs", "Who": "甲B", "Action": "攻击", "Has": false },
-  { "Check": "Obs", "Who": "甲B", "Unavailable": "攻击", "Has": false },
+  { "Check": "Obs", "Who": "甲A", "Action": "Move", "ActionTile": [ 9, 10 ] },
+  { "Check": "Obs", "Who": "甲A", "Action": "Attack", "ActionTile": [ 11, 10 ] },
+  { "Check": "Obs", "Who": "甲A", "Unavailable": "Pass", "Has": false },
+  { "Check": "Obs", "Who": "甲A", "Unavailable": "StopPreach", "Has": false },
+  { "Check": "Obs", "Who": "甲A", "Unavailable": "FoundCity", "Code": "NotUnlocked" },
+  { "Check": "Obs", "Who": "甲王", "Action": "LeaveCity" },
+  { "Check": "Obs", "Who": "甲王", "Action": "Move", "Has": false },
+  { "Check": "Obs", "Who": "甲王", "Unavailable": "Move", "Has": false },
+  { "Check": "Obs", "Who": "甲B", "Action": "Attack", "Has": false },
+  { "Check": "Obs", "Who": "甲B", "Unavailable": "Attack", "Has": false },
 
   { "Do": "Hurt", "Who": "乙A", "Amount": 100000 },
   { "Do": "Place", "Who": "甲A", "Tile": [ 11, 10 ] },
-  { "Check": "Obs", "Who": "甲A", "Action": "处决", "ActionTarget": "乙A" },
-  { "Check": "Obs", "Who": "甲A", "Action": "救助", "Has": false },
-  { "Check": "Obs", "Who": "甲A", "Unavailable": "救助", "Has": false },
+  { "Check": "Obs", "Who": "甲A", "Action": "ExecuteFallen", "ActionTarget": "乙A" },
+  { "Check": "Obs", "Who": "甲A", "Action": "RescueFallen", "Has": false },
+  { "Check": "Obs", "Who": "甲A", "Unavailable": "RescueFallen", "Has": false },
   { "Check": "Conservation" }
  ]
 }

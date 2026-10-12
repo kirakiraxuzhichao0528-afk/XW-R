@@ -41,10 +41,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 15,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 15
+    "Strength": 15,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 15
    }
   },
   {
@@ -56,10 +56,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 15,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 15
+    "Strength": 15,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 15
    },
    "Skills": [
     "破垣"
@@ -71,10 +71,10 @@
    "InCity": "城甲",
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -83,10 +83,10 @@
    "InCity": "城丙",
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   }
  ],

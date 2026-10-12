@@ -27,8 +27,8 @@ namespace
 		{
 			const int32 Before = OutErrors.Num();
 			FSequencePromotionDef D;
-			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankName, D.From, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Tier"), &GetAppeasementTierName, D.Tier, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankId, D.From, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Tier"), &GetAppeasementTierId, D.Tier, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 

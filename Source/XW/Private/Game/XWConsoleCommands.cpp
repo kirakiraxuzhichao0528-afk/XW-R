@@ -828,7 +828,7 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 	int32 Shown = 0;
 	for (const FNeutralSkillDef& Def : All)
 	{
-		if (Args.Num() > 1 && Args[1] != GetSkillGradeName(Def.Grade)) { continue; }
+		if (Args.Num() > 1 && Args[1] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
 		if (!Def.IsConverted())
 		{
@@ -858,7 +858,7 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	int32 Shown = 0;
 	for (const FSignatureSkillDef& Def : All)
 	{
-		if (Args.Num() > 0 && Args[0] != GetSkillGradeName(Def.Grade)) { continue; }
+		if (Args.Num() > 0 && Args[0] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
 		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s%s · %s · 距离 %s · %s · %s｜%s｜%s%s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
@@ -876,7 +876,7 @@ static void ListEquipment(const TArray<FString>& Args)
 	int32 Shown = 0;
 	for (const FEquipmentDef& D : XWEquipment::GetAll())
 	{
-		if (Args.Num() > 0 && Args[0] != GetEquipSlotName(D.Slot)) { continue; }
+		if (Args.Num() > 0 && Args[0] != GetEquipSlotId(D.Slot)) { continue; }
 		++Shown;
 		FString Bonus;
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)

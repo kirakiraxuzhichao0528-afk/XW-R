@@ -12,10 +12,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 12,
-    "耐力": 10,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 10,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Skills": [
     "猛击",
@@ -31,10 +31,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 12,
-    "耐力": 10,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 10,
+    "Intelligence": 12,
+    "Agility": 12
    }
   }
  ],

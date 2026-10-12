@@ -13,14 +13,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "玄谋定鼎·锁国"
    ]
@@ -33,14 +33,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "裂创"
    ]
@@ -53,14 +53,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 275,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "百战不灭之躯"
    ]
@@ -73,14 +73,14 @@
     5
    ],
    "Attr": {
-    "力量": 60,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 60,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "潮甲",
@@ -90,14 +90,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "千疮铁骨"
    ]
@@ -110,14 +110,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   }
  ],
  "Steps": [
@@ -136,7 +136,7 @@
    "Check": "Status",
    "Who": "石甲",
    "Tag": "Dealt",
-   "Filter": "策略",
+   "Filter": "Strategy",
    "Magnitude": 0.025,
    "Stacks": 1
   },
@@ -169,7 +169,7 @@
    "Do": "AddModifier",
    "Who": "鳞甲",
    "Dir": "Dealt",
-   "Filter": "普攻",
+   "Filter": "BasicAttack",
    "Value": -1.0
   },
   {
@@ -222,14 +222,14 @@
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
-   "Filter": "攻击",
+   "Filter": "Physical",
    "Magnitude": -0.385
   },
   {
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
-   "Filter": "策略",
+   "Filter": "Strategy",
    "Magnitude": -0.42
   },
   {
@@ -250,14 +250,14 @@
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
-   "Filter": "攻击",
+   "Filter": "Physical",
    "Magnitude": -0.385
   },
   {
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
-   "Filter": "策略",
+   "Filter": "Strategy",
    "Magnitude": -0.385
   },
   {
@@ -272,7 +272,7 @@
    "Check": "Status",
    "Who": "石甲",
    "Tag": "Dealt",
-   "Filter": "策略",
+   "Filter": "Strategy",
    "Stacks": 2
   },
   {
@@ -299,7 +299,7 @@
    "Check": "Status",
    "Who": "石甲",
    "Tag": "Dealt",
-   "Filter": "策略",
+   "Filter": "Strategy",
    "Is": false
   },
   {

@@ -18,21 +18,21 @@
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 0 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
 
   { "Check": "ObsCiv", "Civ": 0, "Issuer": "甲王" },
   { "Check": "ObsCiv", "Civ": 0, "Knows": 1 },
   { "Check": "ObsCiv", "Civ": 0, "Knows": 2, "Has": false },
-  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Intel": "L2 表层" },
-  { "Check": "ObsCiv", "Civ": 0, "Action": "选研究" },
-  { "Check": "ObsCiv", "Civ": 0, "Action": "宣布戒备" },
-  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "派代表团", "Code": "NoGold" },
-  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "正式宣战", "Has": false },
-  { "Check": "ObsCiv", "Civ": 0, "Unavailable": "提交易", "Code": "NoTradeRoute" },
+  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Intel": "Surface" },
+  { "Check": "ObsCiv", "Civ": 0, "Action": "SetResearch" },
+  { "Check": "ObsCiv", "Civ": 0, "Action": "Guard" },
+  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "SendDelegation", "Code": "NoGold" },
+  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "FormalWar", "Has": false },
+  { "Check": "ObsCiv", "Civ": 0, "Unavailable": "ProposeDeal", "Code": "NoTradeRoute" },
   { "Check": "ObsCiv", "Civ": 0, "DealWith": 1, "Has": false },
 
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 100 },
-  { "Check": "ObsCiv", "Civ": 0, "Action": "派代表团" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 100 },
+  { "Check": "ObsCiv", "Civ": 0, "Action": "SendDelegation" },
   { "Check": "Conservation" }
  ]
 }

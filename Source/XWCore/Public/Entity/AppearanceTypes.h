@@ -94,6 +94,7 @@ enum class EAppearanceColor : uint8
 };
 
 XWCORE_API const TCHAR* GetAppearanceColorName(EAppearanceColor Target);
+XWCORE_API const TCHAR* GetAppearanceColorId(EAppearanceColor Target);   // 英文 Id（日语版 T-1a）
 
 
 /**

@@ -74,10 +74,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 12,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -86,10 +86,10 @@
    "InCity": "城乙",
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -98,10 +98,10 @@
    "InCity": "城丙",
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -110,10 +110,10 @@
    "InCity": "城丁",
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {

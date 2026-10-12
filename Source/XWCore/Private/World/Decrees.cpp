@@ -21,6 +21,19 @@ const TCHAR* GetDecreeScaleName(EDecreeScale Scale)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDecreeScaleName */
+const TCHAR* GetDecreeScaleId(EDecreeScale Value)
+{
+	switch (Value)
+	{
+	case EDecreeScale::Strength: return TEXT("Strength");
+	case EDecreeScale::Endurance: return TEXT("Endurance");
+	case EDecreeScale::Intelligence: return TEXT("Intelligence");
+	case EDecreeScale::Average: return TEXT("Average");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWDecrees
 {
 
@@ -60,8 +73,8 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
 			D.Text = T.Get(Row, T.FindColumn(TEXT("Text")));
-			XWData::ParseEnumCell(T, Row, TEXT("Category"), &GetPolicySlotTypeName, D.Category, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("ScaleBy"), &GetDecreeScaleName, D.ScaleBy, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Category"), &GetPolicySlotTypeId, D.Category, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("ScaleBy"), &GetDecreeScaleId, D.ScaleBy, OutErrors);
 			TArray<FString> EffectCells, ValueCells;
 			T.Get(Row, T.FindColumn(TEXT("Effect"))).ParseIntoArray(EffectCells, TEXT("|"), true);
 			T.Get(Row, T.FindColumn(TEXT("Value"))).ParseIntoArray(ValueCells, TEXT("|"), true);

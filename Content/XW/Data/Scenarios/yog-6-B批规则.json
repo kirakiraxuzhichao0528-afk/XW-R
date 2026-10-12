@@ -12,13 +12,13 @@
   { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
   { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "甲兵", "Civ": 0, "Tile": [ 15, 12 ], "Divinity": 100, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "甲兵", "Civ": 0, "Tile": [ 15, 12 ], "Divinity": 100, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
   { "Id": "开甲", "Civ": 1, "Tile": [ 16, 12 ], "Divinity": 50 },
-  { "Id": "乙兵", "Civ": 1, "Tile": [ 25, 12 ], "Divinity": 100, "Attr": { "力量": 12, "耐力": 12, "智力": 12, "敏捷": 12 } },
+  { "Id": "乙兵", "Civ": 1, "Tile": [ 25, 12 ], "Divinity": 100, "Attr": { "Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
   { "Id": "开乙", "Civ": 1, "Tile": [ 26, 12 ], "Divinity": 50 },
-  { "Id": "乙A", "Civ": 1, "Tile": [ 9, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
-  { "Id": "乙B", "Civ": 1, "Tile": [ 11, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } },
-  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 19 ], "Divinity": 100, "Capacity": 400, "Attr": { "力量": 30, "耐力": 30, "智力": 30, "敏捷": 30 } }
+  { "Id": "乙A", "Civ": 1, "Tile": [ 9, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 30, "Endurance": 30, "Intelligence": 30, "Agility": 30 } },
+  { "Id": "乙B", "Civ": 1, "Tile": [ 11, 20 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 30, "Endurance": 30, "Intelligence": 30, "Agility": 30 } },
+  { "Id": "甲A", "Civ": 0, "Tile": [ 10, 19 ], "Divinity": 100, "Capacity": 400, "Attr": { "Strength": 30, "Endurance": 30, "Intelligence": 30, "Agility": 30 } }
  ],
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
@@ -53,13 +53,13 @@
   { "Do": "SetFaith", "Who": "甲民3", "Civ": 1 },
   { "Do": "EndTurn" },
   { "Check": "Unrest", "City": "甲城", "Civ": 1 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "迁徙", "City": "甲城", "Expect": "OneCityOnly" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "Migrate", "City": "甲城", "Expect": "OneCityOnly" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Check": "Unrest", "City": "甲城", "Civ": 1 },
   { "Check": "City", "City": "甲城", "Civ": 0 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "杀光", "City": "甲城", "Expect": "Ok" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "Purge", "City": "甲城", "Expect": "Ok" },
   { "Check": "Unrest", "City": "甲城", "Is": false },
   { "Check": "Conservation" }
  ]

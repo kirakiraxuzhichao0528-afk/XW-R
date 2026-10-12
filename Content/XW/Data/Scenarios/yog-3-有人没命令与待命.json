@@ -73,13 +73,13 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "待命"
+   "Verb": "Standby"
   },
   {
    "Check": "LogHas",
    "Who": "甲兵",
-   "Verb": "待命",
-   "Source": "场景",
+   "Verb": "Standby",
+   "Source": "Scenario",
    "Ok": true
   },
   {
@@ -126,7 +126,7 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "待命"
+   "Verb": "Standby"
   },
   {
    "Check": "Events",
@@ -137,7 +137,7 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "移动",
+   "Verb": "Move",
    "Tile": [
     19,
     10
@@ -146,14 +146,14 @@
   {
    "Check": "LogHas",
    "Who": "甲兵",
-   "Verb": "移动",
-   "Source": "场景",
+   "Verb": "Move",
+   "Source": "Scenario",
    "Ok": true
   },
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "待命",
+   "Verb": "Standby",
    "DryRun": true,
    "Expect": "Ok"
   },

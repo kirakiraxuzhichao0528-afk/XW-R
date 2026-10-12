@@ -29,6 +29,20 @@ const TCHAR* GetTreasureKindName(ETreasureKind Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetTreasureKindName */
+const TCHAR* GetTreasureKindId(ETreasureKind Value)
+{
+	switch (Value)
+	{
+	case ETreasureKind::Pit: return TEXT("Pit");
+	case ETreasureKind::Village: return TEXT("Village");
+	case ETreasureKind::Grotto: return TEXT("Grotto");
+	case ETreasureKind::Wreck: return TEXT("Wreck");
+	case ETreasureKind::Barrow: return TEXT("Barrow");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWTreasure
 {
 

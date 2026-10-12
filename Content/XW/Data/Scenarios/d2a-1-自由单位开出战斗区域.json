@@ -11,10 +11,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 18
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 18
    }
   },
   {
@@ -26,10 +26,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 16
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 16
    }
   }
  ],

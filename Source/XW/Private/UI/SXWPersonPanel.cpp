@@ -362,7 +362,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	{
 		for (const EPersonJobKind Kind : { EPersonJobKind::Scout, EPersonJobKind::Explore, EPersonJobKind::Preach, EPersonJobKind::Trial, EPersonJobKind::Rescue })
 		{
-			AddCheck(FString::Printf(TEXT("托管：%s"), GetPersonJobKindName(Kind)), MakeCommand(ECommandVerb::Delegate, FName(GetPersonJobKindName(Kind))));
+			AddCheck(FString::Printf(TEXT("托管：%s"), GetPersonJobKindName(Kind)), MakeCommand(ECommandVerb::Delegate, FName(GetPersonJobKindId(Kind))));
 		}
 	}
 	AddCheck(TEXT("进城"), MakeCommand(ECommandVerb::EnterCity));
@@ -380,7 +380,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		const EUnitAction Action = (EUnitAction)I;
 		const EUnitActionResult R = XWUnitAction::CanDo(Handle, Action, World);
 		if (R == EUnitActionResult::NotUnlocked || R == EUnitActionResult::WrongTileHere) { continue; }
-		AddCheck(GetUnitActionName(Action), MakeCommand(ECommandVerb::TileAction, FName(GetUnitActionName(Action))));
+		AddCheck(GetUnitActionName(Action), MakeCommand(ECommandVerb::TileAction, FName(GetUnitActionId(Action))));
 	}
 }
 

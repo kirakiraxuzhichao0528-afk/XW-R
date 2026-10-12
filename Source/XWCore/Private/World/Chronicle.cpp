@@ -43,6 +43,35 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetChronicleKindName */
+const TCHAR* GetChronicleKindId(EChronicleKind Value)
+{
+	switch (Value)
+	{
+	case EChronicleKind::CityFounded: return TEXT("CityFounded");
+	case EChronicleKind::CityCaptured: return TEXT("CityCaptured");
+	case EChronicleKind::CityRazed: return TEXT("CityRazed");
+	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");
+	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");
+	case EChronicleKind::PeaceMade: return TEXT("PeaceMade");
+	case EChronicleKind::KingChanged: return TEXT("KingChanged");
+	case EChronicleKind::DirectionChanged: return TEXT("DirectionChanged");
+	case EChronicleKind::EraChanged: return TEXT("EraChanged");
+	case EChronicleKind::NotableDied: return TEXT("NotableDied");
+	case EChronicleKind::Promoted: return TEXT("Promoted");
+	case EChronicleKind::LandmarkCleared: return TEXT("LandmarkCleared");
+	case EChronicleKind::WonderBuilt: return TEXT("WonderBuilt");
+	case EChronicleKind::BarrierLifted: return TEXT("BarrierLifted");
+	case EChronicleKind::ProtagonistReturned: return TEXT("ProtagonistReturned");
+	case EChronicleKind::OracleDealt: return TEXT("OracleDealt");
+	case EChronicleKind::OracleFulfilled: return TEXT("OracleFulfilled");
+	case EChronicleKind::OracleExpired: return TEXT("OracleExpired");
+	case EChronicleKind::OracleBacklash: return TEXT("OracleBacklash");
+	case EChronicleKind::Preached: return TEXT("Preached");
+	default: return TEXT("?");
+	}
+}
+
 int32 FChronicle::CountOf(EChronicleKind Kind) const
 {
 	int32 Count = 0;
@@ -94,7 +123,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			EChronicleKind Kind;
-			if (!XWData::FindEnumByName(T.Get(Row, KindCol).TrimStartAndEnd(), &GetChronicleKindName, Kind))
+			if (!XWData::FindEnumByName(T.Get(Row, KindCol).TrimStartAndEnd(), &GetChronicleKindId, Kind))
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 不认识的种类：") + T.Get(Row, KindCol));
 				continue;
@@ -114,7 +143,7 @@ namespace
 			{
 				ESequenceRank Rank;
 				if (Kind != EChronicleKind::Promoted) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 这一类不用门槛（现在只有「晋升」用：填序列名）")); continue; }
-				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankName, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 不是序列名：") + Threshold); continue; }
+				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankId, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 不是序列名：") + Threshold); continue; }
 				Info.Threshold = (int32)Rank;
 			}
 			Out[(int32)Kind] = Info;
@@ -161,7 +190,7 @@ namespace
 		{
 			if (Field.Key.StartsWith(TEXT("_"))) { continue; }   // 说明
 			EChronicleKind Kind;
-			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindName, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 不认识的种类：%s"), *Field.Key)); continue; }
+			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindId, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 不认识的种类：%s"), *Field.Key)); continue; }
 			FKindText& T = Out[(int32)Kind];
 			Seen[(int32)Kind] = true;
 			FString Text;

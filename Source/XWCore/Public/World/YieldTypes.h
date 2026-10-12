@@ -58,6 +58,7 @@ enum class EYieldType : uint8
 class FWorldMap;
 
 XWCORE_API const TCHAR* GetYieldName(EYieldType Yield);
+XWCORE_API const TCHAR* GetYieldId(EYieldType Yield);   // 英文 Id（日语版 T-1a）
 
 
 /**

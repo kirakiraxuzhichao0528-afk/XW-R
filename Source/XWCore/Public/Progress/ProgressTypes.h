@@ -53,6 +53,7 @@ enum class EProgressTree : uint8
 };
 
 XWCORE_API const TCHAR* GetProgressTreeName(EProgressTree Tree);
+XWCORE_API const TCHAR* GetProgressTreeId(EProgressTree Tree);   // 英文 Id（日语版 T-1a）
 
 /** 这条树烧哪种产出（每回合的产出，不存储） */
 XWCORE_API EYieldType GetTreeFuel(EProgressTree Tree);
@@ -84,6 +85,7 @@ enum class EUnlockType : uint8
 };
 
 XWCORE_API const TCHAR* GetUnlockTypeName(EUnlockType Type);
+XWCORE_API const TCHAR* GetUnlockTypeId(EUnlockType Type);   // 英文 Id（日语版 T-1a）
 
 
 struct FProgressUnlock
@@ -157,6 +159,7 @@ enum class EBoostConditionType : uint8
 
 /** 鼓舞条件的短名（数据表里填这个，2026-09-26 ER-6-10D） */
 XWCORE_API const TCHAR* GetBoostConditionName(EBoostConditionType Type);
+XWCORE_API const TCHAR* GetBoostConditionId(EBoostConditionType Type);   // 英文 Id（日语版 T-1a）
 
 
 

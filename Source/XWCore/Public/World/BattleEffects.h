@@ -151,6 +151,7 @@ enum class EBattleEvent : uint8
 };
 
 XWCORE_API const TCHAR* GetBattleEventName(EBattleEvent Event);
+XWCORE_API const TCHAR* GetBattleEventId(EBattleEvent Event);   // 英文 Id（日语版 T-1a）
 
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
  "Name": "e-1 选信条（e1）：打开规则兜底，甲点亮契约神谕、国库信仰 30（层 1 要 ≥ 20，不扣），乙什么都没有。过一回合甲的王按「信条方向」的分选层 1（三个方向同分，取产出方向那一条），乙不选；再过一回合甲不再选（层 2 要本文明有人到过初阶）",
  "Civs": 2,
  "RuleAI": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Extra.Covenant" ], "Treasury": { "信仰": 30 } } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Extra.Covenant" ], "Treasury": { "Faith": 30 } } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
@@ -15,9 +15,9 @@
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "选信条", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "乙王", "Verb": "选信条", "Has": false },
-  { "Check": "ObsCiv", "Civ": 0, "Unavailable": "选信条" },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "ChooseCreed", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "乙王", "Verb": "ChooseCreed", "Has": false },
+  { "Check": "ObsCiv", "Civ": 0, "Unavailable": "ChooseCreed" },
   { "Do": "EndTurn" },
   { "Check": "Conservation" }
  ]

@@ -11,10 +11,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 20
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 20
    }
   },
   {
@@ -26,10 +26,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 16
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 16
    }
   },
   {
@@ -41,10 +41,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 5
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 5
    }
   },
   {
@@ -56,10 +56,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 9.5
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 9.5
    }
   }
  ],

@@ -22,6 +22,22 @@ const TCHAR* GetYieldName(EYieldType Yield)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetYieldName */
+const TCHAR* GetYieldId(EYieldType Value)
+{
+	switch (Value)
+	{
+	case EYieldType::Food: return TEXT("Food");
+	case EYieldType::Production: return TEXT("Production");
+	case EYieldType::Gold: return TEXT("Gold");
+	case EYieldType::Science: return TEXT("Science");
+	case EYieldType::Culture: return TEXT("Culture");
+	case EYieldType::Faith: return TEXT("Faith");
+	case EYieldType::Divinity: return TEXT("Divinity");
+	default: return TEXT("?");
+	}
+}
+
 FString FYields::ToString() const
 {
 	TArray<FString> Parts;

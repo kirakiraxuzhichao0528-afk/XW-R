@@ -18,14 +18,14 @@
    "Id": "九甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "九征不休",
     "威压断念"
@@ -36,14 +36,14 @@
    "Id": "敌F",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     21,
     10
@@ -53,14 +53,14 @@
    "Id": "敌G",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Tile": [
     20,
     11
@@ -70,10 +70,10 @@
    "Id": "攻乙",
    "Civ": 0,
    "Attr": {
-    "力量": 15,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 15,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Divinity": 100,
    "Capacity": 400,
@@ -86,10 +86,10 @@
    "Id": "敌H",
    "Civ": 1,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    },
    "Divinity": 100,
    "Capacity": 400,

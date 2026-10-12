@@ -39,7 +39,7 @@ namespace
 		FReadNode Node;
 		FString TypeName;
 		Json->TryGetStringField(TEXT("Type"), TypeName);
-		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeName, Node.Type))
+		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeId, Node.Type))
 		{
 			Node.Type = EAITreeNodeType::Action;
 			Node.Leaf = FString::Printf(TEXT("（不认识的类型「%s」）"), *TypeName);
@@ -125,7 +125,7 @@ namespace
 	FString NodeText(const UXWAITreeGraphNode& Node, int32 Depth, bool bWithPos, const FString& Path, TMap<FString, const UXWAITreeGraphNode*>* OutPaths)
 	{
 		if (OutPaths) { OutPaths->Add(Path, &Node); }
-		const FString Type = Quote(GetAITreeNodeTypeName((EAITreeNodeType)Node.NodeType));
+		const FString Type = Quote(GetAITreeNodeTypeId((EAITreeNodeType)Node.NodeType));
 		const FString Pos = FString::Printf(TEXT("\"Pos\": [%d, %d]"), Node.NodePosX, Node.NodePosY);
 		if (!Node.IsComposite())
 		{

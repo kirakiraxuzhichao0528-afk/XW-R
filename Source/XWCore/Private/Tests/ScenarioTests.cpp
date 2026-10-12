@@ -330,7 +330,7 @@ namespace XWScenario
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 				{
 					double Value = 0.0;
-					if ((*Attr)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { P.Attributes.Values[A] = (float)Value; }
+					if ((*Attr)->TryGetNumberField(GetAttributeId((EAttribute)A), Value)) { P.Attributes.Values[A] = (float)Value; }
 				}
 			}
 			double Divinity = 50.0;
@@ -344,7 +344,7 @@ namespace XWScenario
 			O.TryGetBoolField(TEXT("Rogue"), bRogue);
 			P.bRogue = bRogue;
 			FString RankName;   // 序列中文名（凡人 / 初阶非凡者 …；ER-6-11e a）
-			if (O.TryGetStringField(TEXT("Rank"), RankName) && !XWData::FindEnumByName(RankName, &GetSequenceRankName, P.Rank))
+			if (O.TryGetStringField(TEXT("Rank"), RankName) && !XWData::FindEnumByName(RankName, &GetSequenceRankId, P.Rank))
 			{
 				Run.Errors.Add(Run.Name + TEXT("：不认识序列 ") + RankName); return false;
 			}
@@ -361,7 +361,7 @@ namespace XWScenario
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 				{
 					double Value = 0.0;
-					if ((*Growth)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { P.Attributes.Growth[A] = (float)Value; }
+					if ((*Growth)->TryGetNumberField(GetAttributeId((EAttribute)A), Value)) { P.Attributes.Growth[A] = (float)Value; }
 				}
 			}
 			double Capacity = 0.0;   // 理性容量（差额从犹格池里取 / 还回去，守恒；ER-6-11g a）
@@ -377,7 +377,7 @@ namespace XWScenario
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 				{
 					double Value = 0.0;
-					if ((*Gear)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { P.EquipBonus[A] = (float)Value; }
+					if ((*Gear)->TryGetNumberField(GetAttributeId((EAttribute)A), Value)) { P.EquipBonus[A] = (float)Value; }
 				}
 			}
 			for (int32 I = 0; I < FPerson::SkillSlotCount; ++I) { P.SkillSlots[I] = NAME_None; }
@@ -443,7 +443,7 @@ namespace XWScenario
 					for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 					{
 						double Amount = 0.0;
-						if ((*Treasury)->TryGetNumberField(GetYieldName((EYieldType)Y), Amount)) { Civ->Treasury.Values[Y] = (float)Amount; }
+						if ((*Treasury)->TryGetNumberField(GetYieldId((EYieldType)Y), Amount)) { Civ->Treasury.Values[Y] = (float)Amount; }
 					}
 				}
 			}
@@ -552,7 +552,7 @@ namespace XWScenario
 			const bool bId = S.TryGetStringField(TEXT("ActionId"), IdText);
 			const bool bGot = Actions.ContainsByPredicate([&](const FXWCommand& C)
 			{
-				return Text == GetCommandVerbName(C.Verb) && (!bTile || C.Tile == Tile) && (!bTarget || C.Target == Target) && (!bId || C.Id == FName(*IdText));
+				return Text == GetCommandVerbId(C.Verb) && (!bTile || C.Tile == Tile) && (!bTarget || C.Target == Target) && (!bId || C.Id == FName(*IdText));
 			});
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Has"), bWant);
@@ -562,7 +562,7 @@ namespace XWScenario
 		{
 			const FObservedUnavailable* U = Unavailable.FindByPredicate([&Text](const FObservedUnavailable& X)
 			{
-				return X.Verb != ECommandVerb::Num && Text == GetCommandVerbName(X.Verb);
+				return X.Verb != ECommandVerb::Num && Text == GetCommandVerbId(X.Verb);
 			});
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Has"), bWant);
@@ -585,7 +585,7 @@ namespace XWScenario
 		const FPersonHandle WhoHandle = bWho ? Run.Get(WhoName) : FPersonHandle();
 		const bool bGot = Events.ContainsByPredicate([&](const FWorldEvent& E)
 		{
-			const FString Name = E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindName(E.Kind));
+			const FString Name = E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindId((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindId(E.Kind));
 			return Name == Kind && (!bOther || E.OtherName == OtherName) && (!bWho || E.Person == WhoHandle);
 		});
 		bool bWant = true;
@@ -602,7 +602,7 @@ namespace XWScenario
 			//   "City":"城","TargetCity":"城","TargetCiv":文明序号,"Id":"…","Slot":0,"Amount":1,"Flag":true,"DryRun":true（只检查）,"Expect":"Ok"}
 			// 每条都先转成 JSON 再读回来用（顺带验证 JSON 来回不丢东西）
 			FXWCommand C;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Verb")), &GetCommandVerbName, C.Verb)) { Run.Fail(Index, TEXT("Cmd 的 Verb 不认识")); return true; }
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Verb")), &GetCommandVerbId, C.Verb)) { Run.Fail(Index, TEXT("Cmd 的 Verb 不认识")); return true; }
 			C.Issuer = Run.Get(Who);
 			C.Source = ECommandSource::Scenario;
 			FString Text;
@@ -639,7 +639,7 @@ namespace XWScenario
 					const FJsonObject& O = *V->AsObject();
 					FDealItem D;
 					EDealItemKind Kind = EDealItemKind::Num;
-					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindName, Kind)) { Run.Fail(Index, TEXT("Cmd 交易项的 Kind 写错了")); return true; }
+					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindId, Kind)) { Run.Fail(Index, TEXT("Cmd 交易项的 Kind 写错了")); return true; }
 					D.Kind = (uint8)Kind;
 					double DealAmount = 0.0;
 					O.TryGetNumberField(TEXT("Amount"), DealAmount);
@@ -722,7 +722,7 @@ namespace XWScenario
 			{
 				const bool bGot = Obs.DistrictSites.ContainsByPredicate([&Text](const FPlacementParts& P)
 				{
-					return Text == GetDistrictTypeName(P.DistrictType) || Text == GetDistrictTypeId(P.DistrictType);
+					return Text == GetDistrictTypeId(P.DistrictType);
 				});
 				bool bWant = true;
 				S.TryGetBoolField(TEXT("Has"), bWant);
@@ -747,7 +747,7 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("KingOrder"), Text))
 			{
 				// 王这回合下了什么（b5）：KingOrder = 动词中文名；Has（默认 true）
-				const bool bGot = Obs.KingOrders.ContainsByPredicate([&Text](const FCommandLogEntry& E) { return Text == GetCommandVerbName(E.Verb); });
+				const bool bGot = Obs.KingOrders.ContainsByPredicate([&Text](const FCommandLogEntry& E) { return Text == GetCommandVerbId(E.Verb); });
 				bool bWant = true;
 				S.TryGetBoolField(TEXT("Has"), bWant);
 				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("「%s」的王的指令里想要%s「%s」"), *CityName, bWant ? TEXT("有") : TEXT("没有"), *Text)); }
@@ -778,10 +778,10 @@ namespace XWScenario
 				S.TryGetBoolField(TEXT("Has"), bWant);
 				if (Obs.Others.ContainsByPredicate([H](const FObservedCiv& C) { return C.Handle == H; }) != bWant) { Run.Fail(Index, FString::Printf(TEXT("王想要%s认识那个国家"), bWant ? TEXT("") : TEXT("不"))); }
 			}
-			if (Of && S.TryGetStringField(TEXT("Intel"), Text) && Text != GetIntelLayerName(Of->Intel)) { Run.Fail(Index, FString::Printf(TEXT("情报层想要 %s，实际 %s"), *Text, GetIntelLayerName(Of->Intel))); }
+			if (Of && S.TryGetStringField(TEXT("Intel"), Text) && Text != GetIntelLayerId(Of->Intel)) { Run.Fail(Index, FString::Printf(TEXT("情报层想要 %s，实际 %s"), *Text, GetIntelLayerName(Of->Intel))); }
 			if (Of && S.TryGetStringField(TEXT("Blocked"), Text))
 			{
-				const FObservedUnavailable* U = Of->Blocked.FindByPredicate([&Text](const FObservedUnavailable& X) { return Text == GetCommandVerbName(X.Verb); });
+				const FObservedUnavailable* U = Of->Blocked.FindByPredicate([&Text](const FObservedUnavailable& X) { return Text == GetCommandVerbId(X.Verb); });
 				FString Code;
 				bool bWant = true;
 				S.TryGetBoolField(TEXT("Has"), bWant);
@@ -812,7 +812,7 @@ namespace XWScenario
 			const FPersonHandle WhoHandle = Who.IsEmpty() ? FPersonHandle() : Run.Get(Who);
 			const bool bGot = Run.World.CommandLog.ContainsByPredicate([&](const FCommandLogEntry& E)
 			{
-				return (Verb.IsEmpty() || Verb == GetCommandVerbName(E.Verb)) && (Source.IsEmpty() || Source == GetCommandSourceName(E.Source))
+				return (Verb.IsEmpty() || Verb == GetCommandVerbId(E.Verb)) && (Source.IsEmpty() || Source == GetCommandSourceId(E.Source))
 					&& (!WhoHandle.IsSet() || E.Issuer == WhoHandle) && (!bOk || E.Result.bOk == bOkWant)
 					&& (!bId || E.Command.Contains(FString::Printf(TEXT("\"Id\":\"%s\""), *IdText)));
 			});
@@ -830,9 +830,9 @@ namespace XWScenario
 			if (Log.Num() == 0) { Run.Fail(Index, TEXT("指令日志是空的")); return true; }
 			const FCommandLogEntry& Last = Log.Last();
 			FString Text;
-			if (S.TryGetStringField(TEXT("Verb"), Text) && Text != GetCommandVerbName(Last.Verb)) { Run.Fail(Index, FString::Printf(TEXT("最后一条想要「%s」，实际「%s」"), *Text, GetCommandVerbName(Last.Verb))); }
+			if (S.TryGetStringField(TEXT("Verb"), Text) && Text != GetCommandVerbId(Last.Verb)) { Run.Fail(Index, FString::Printf(TEXT("最后一条想要「%s」，实际「%s」"), *Text, GetCommandVerbName(Last.Verb))); }
 			if (S.TryGetStringField(TEXT("Code"), Text) && Text != Last.Result.Code) { Run.Fail(Index, FString::Printf(TEXT("最后一条结果想要 %s，实际 %s"), *Text, *Last.Result.Code)); }
-			if (S.TryGetStringField(TEXT("Source"), Text) && Text != GetCommandSourceName(Last.Source)) { Run.Fail(Index, FString::Printf(TEXT("最后一条来源想要「%s」，实际「%s」"), *Text, GetCommandSourceName(Last.Source))); }
+			if (S.TryGetStringField(TEXT("Source"), Text) && Text != GetCommandSourceId(Last.Source)) { Run.Fail(Index, FString::Printf(TEXT("最后一条来源想要「%s」，实际「%s」"), *Text, GetCommandSourceName(Last.Source))); }
 			if (S.TryGetStringField(TEXT("Role"), Text) && Text != GetCommandRoleName(Last.Role)) { Run.Fail(Index, FString::Printf(TEXT("最后一条身份想要「%s」，实际「%s」"), *Text, GetCommandRoleName(Last.Role))); }
 			if (!Who.IsEmpty() && Run.Get(Who) != Last.Issuer) { Run.Fail(Index, FString::Printf(TEXT("最后一条想要是 %s 下的"), *Who)); }
 		}
@@ -848,7 +848,7 @@ namespace XWScenario
 			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}
 			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
 			EDiplomaticState State = EDiplomaticState::Num;
-			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateName, State))
+			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateId, State))
 			{
 				Run.Fail(Index, TEXT("Diplo 的文明序号或关系写错了")); return true;
 			}
@@ -859,7 +859,7 @@ namespace XWScenario
 			// 王下外交指令（外交 w2）：{"Do":"DiploOrder","By":0,"Target":1,"Order":"宣布戒备" | "解除戒备" | "正式宣战" | "突袭宣战" | "提议议和" | "同意议和" | "拒绝议和","Expect":"Ok"}
 			const int32 By = (int32)S.GetNumberField(TEXT("By")), Target = (int32)S.GetNumberField(TEXT("Target"));
 			EDiploOrder Order = EDiploOrder::Num;
-			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Order")), &GetDiploOrderName, Order))
+			if (!Run.CivList.IsValidIndex(By) || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Order")), &GetDiploOrderId, Order))
 			{
 				Run.Fail(Index, TEXT("DiploOrder 的文明序号或指令写错了")); return true;
 			}
@@ -882,7 +882,7 @@ namespace XWScenario
 			const int32 Viewer = (int32)S.GetNumberField(TEXT("Viewer")), Target = (int32)S.GetNumberField(TEXT("Target"));
 			EIntelLayer Layer = EIntelLayer::Num;
 			FCivilizationKnowledge* Knowledge = Run.CivList.IsValidIndex(Viewer) ? Run.World.GetKnowledgeSystemMutable().Find(Run.CivList[Viewer]) : nullptr;
-			if (!Knowledge || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Layer")), &GetIntelLayerName, Layer))
+			if (!Knowledge || !Run.CivList.IsValidIndex(Target) || !XWData::FindEnumByName(S.GetStringField(TEXT("Layer")), &GetIntelLayerId, Layer))
 			{
 				Run.Fail(Index, TEXT("IntelGrant 的文明序号或层名写错了")); return true;
 			}
@@ -906,7 +906,7 @@ namespace XWScenario
 					const FJsonObject& O = *V->AsObject();
 					FDealItem D;
 					EDealItemKind Kind = EDealItemKind::Num;
-					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindName, Kind)) { Run.Fail(Index, TEXT("Deal 的 Kind 写错了")); return true; }
+					if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindId, Kind)) { Run.Fail(Index, TEXT("Deal 的 Kind 写错了")); return true; }
 					D.Kind = (uint8)Kind;
 					double Amount = 0.0;
 					O.TryGetNumberField(TEXT("Amount"), Amount);
@@ -974,7 +974,7 @@ namespace XWScenario
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 				{
 					double Value = 0.0;
-					if (It && (*Bonus)->TryGetNumberField(GetAttributeName((EAttribute)A), Value)) { It->EquipmentBonus[A] = (float)Value; }
+					if (It && (*Bonus)->TryGetNumberField(GetAttributeId((EAttribute)A), Value)) { It->EquipmentBonus[A] = (float)Value; }
 				}
 			}
 			Run.Items.Add(S.GetStringField(TEXT("Id")), H);
@@ -1016,7 +1016,7 @@ namespace XWScenario
 			// 两个文明的关系（外交 w1）：A、B、State
 			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
 			const FString Want = S.GetStringField(TEXT("State"));
-			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateName(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
+			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateId(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("关系想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("ZOC"))
@@ -1032,7 +1032,7 @@ namespace XWScenario
 		{
 			// 编年史某一类有几条（外交 w2）：Kind（名字，如「宣战」）、Count
 			EChronicleKind Kind = EChronicleKind::Num;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetChronicleKindName, Kind)) { Run.Fail(Index, TEXT("Chronicle 的类别名写错了")); return true; }
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetChronicleKindId, Kind)) { Run.Fail(Index, TEXT("Chronicle 的类别名写错了")); return true; }
 			const int32 Got = Run.World.GetChronicle().CountOf(Kind);
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("编年史「%s」想要 %d 条，实际 %d"), GetChronicleKindName(Kind), Want, Got)); }
@@ -1053,7 +1053,7 @@ namespace XWScenario
 			// 一座城这回合某一项忠诚度压力（外交 w2）：City、Pressure（名字，如「厌战」）、Above / Below
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			ELoyaltyPressure Pressure = ELoyaltyPressure::Num;
-			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureName, Pressure)) { Run.Fail(Index, TEXT("LoyaltyPressure 的城或压力名写错了")); return true; }
+			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureId, Pressure)) { Run.Fail(Index, TEXT("LoyaltyPressure 的城或压力名写错了")); return true; }
 			const float Got = XWLoyalty::Compute(*City, Run.World).Contributions[(int32)Pressure];
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
@@ -1071,7 +1071,7 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Source"), SourceName))
 			{
 				EOpinionSource Source = EOpinionSource::Num;
-				if (!XWData::FindEnumByName(SourceName, &GetOpinionSourceName, Source)) { Run.Fail(Index, TEXT("Opinion 的来源名写错了")); return true; }
+				if (!XWData::FindEnumByName(SourceName, &GetOpinionSourceId, Source)) { Run.Fail(Index, TEXT("Opinion 的来源名写错了")); return true; }
 				Got = B.Contributions[(int32)Source];
 			}
 			else { SourceName = TEXT("总数"); }
@@ -1091,7 +1091,7 @@ namespace XWScenario
 			const int32 Viewer = (int32)S.GetNumberField(TEXT("Viewer")), Target = (int32)S.GetNumberField(TEXT("Target"));
 			if (!Run.CivList.IsValidIndex(Viewer) || !Run.CivList.IsValidIndex(Target)) { Run.Fail(Index, TEXT("Intel 的文明序号写错了")); return true; }
 			const FString Want = S.GetStringField(TEXT("Layer"));
-			const FString Got = GetIntelLayerName(XWDiplomacy::GetIntelLevel(Run.World, Run.CivList[Viewer], Run.CivList[Target]));
+			const FString Got = GetIntelLayerId(XWDiplomacy::GetIntelLevel(Run.World, Run.CivList[Viewer], Run.CivList[Target]));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("情报层想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("MayEnter"))
@@ -1121,7 +1121,7 @@ namespace XWScenario
 			if (!Civ || !Run.CivList.IsValidIndex(Receiver)) { Run.Fail(Index, TEXT("Agreements 的文明序号写错了")); return true; }
 			EDealItemKind Kind = EDealItemKind::Num;
 			FString KindText;
-			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText) && XWData::FindEnumByName(KindText, &GetDealItemKindName, Kind);
+			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText) && XWData::FindEnumByName(KindText, &GetDealItemKindId, Kind);
 			int32 Got = 0;
 			for (const FDealAgreement& Ag : Civ->Agreements) { if (Ag.Receiver == Run.CivList[Receiver] && (!bKind || Ag.Kind == (uint8)Kind)) { ++Got; } }
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
@@ -1322,7 +1322,7 @@ namespace XWScenario
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			ETreasureKind Kind = ETreasureKind::Num;
 			FString KindText;
-			if (S.TryGetStringField(TEXT("Kind"), KindText) && !XWData::FindEnumByName(KindText, &GetTreasureKindName, Kind)) { Run.Fail(Index, TEXT("不认识藏宝点种类：") + KindText); return; }
+			if (S.TryGetStringField(TEXT("Kind"), KindText) && !XWData::FindEnumByName(KindText, &GetTreasureKindId, Kind)) { Run.Fail(Index, TEXT("不认识藏宝点种类：") + KindText); return; }
 			const FItemHandle Map = City ? XWTreasure::CreateMapAt(Run.World, *City, TileAt(Run, S, TEXT("Tile")), Kind) : FItemHandle();
 			if (!Map.IsSet()) { Run.Fail(Index, TEXT("藏宝点放不下")); return; }
 			Run.Maps.Add(S.GetStringField(TEXT("Map")), Map);
@@ -1356,7 +1356,7 @@ namespace XWScenario
 			const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(FName(*S.GetStringField(TEXT("Kind"))));
 			EAppeasementTier Tier = EAppeasementTier::Common;
 			FString TierText;
-			if (S.TryGetStringField(TEXT("Tier"), TierText) && !XWData::FindEnumByName(TierText, &GetAppeasementTierName, Tier)) { Run.Fail(Index, TEXT("品级写错了")); return; }
+			if (S.TryGetStringField(TEXT("Tier"), TierText) && !XWData::FindEnumByName(TierText, &GetAppeasementTierId, Tier)) { Run.Fail(Index, TEXT("品级写错了")); return; }
 			if (!Capital.IsSet() || !Kind) { Run.Fail(Index, TEXT("GiveAppeasement 的文明或种类写错了")); return; }
 			FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
 			Item.StoredReason = Run.World.GetReasonPool().Withdraw(Item.StoredReason);
@@ -1550,7 +1550,7 @@ namespace XWScenario
 		{
 			// 直接挂一条伤害修正（ER-6-11g c3a）：{"Do":"AddModifier","Who":"甲","Dir":"Dealt","Filter":"普攻","Value":-0.5,"Turns":2}
 			EDamageFilter Filter = EDamageFilter::All;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Filter")), &GetDamageFilterName, Filter)) { Run.Fail(Index, TEXT("AddModifier 的 Filter 认不出")); return; }
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Filter")), &GetDamageFilterId, Filter)) { Run.Fail(Index, TEXT("AddModifier 的 Filter 认不出")); return; }
 			FEffectInstance E;
 			E.Source = E.Owner = Run.Get(Who);
 			E.Category = EEffectCategory::DamageModifier;
@@ -1633,19 +1633,19 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Terrain"), Text))
 			{
 				ETerrainType Terrain = ETerrainType::Num;
-				if (!XWData::FindEnumByName(Text, &GetTerrainName, Terrain)) { Run.Fail(Index, TEXT("不认识这个地形")); return; }
+				if (!XWData::FindEnumByName(Text, &GetTerrainId, Terrain)) { Run.Fail(Index, TEXT("不认识这个地形")); return; }
 				Run.World.GetMapMutable().SetTerrain(T, Terrain);
 			}
 			if (S.TryGetStringField(TEXT("Feature"), Text))
 			{
 				EFeatureType Feature = EFeatureType::Num;
-				if (!XWData::FindEnumByName(Text, &GetFeatureName, Feature)) { Run.Fail(Index, TEXT("不认识这个地貌")); return; }
+				if (!XWData::FindEnumByName(Text, &GetFeatureId, Feature)) { Run.Fail(Index, TEXT("不认识这个地貌")); return; }
 				Run.World.GetMapMutable().SetFeature(T, Feature);
 			}
 			if (S.TryGetStringField(TEXT("Elevation"), Text))
 			{
 				EElevationType Elevation = EElevationType::Num;
-				if (!XWData::FindEnumByName(Text, &GetElevationName, Elevation)) { Run.Fail(Index, TEXT("不认识这个起伏")); return; }
+				if (!XWData::FindEnumByName(Text, &GetElevationId, Elevation)) { Run.Fail(Index, TEXT("不认识这个起伏")); return; }
 				Run.World.GetMapMutable().SetElevation(T, Elevation);
 			}
 		}
@@ -1664,7 +1664,7 @@ namespace XWScenario
 			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			const FString Name = S.GetStringField(TEXT("Yield"));
 			EYieldType Yield = EYieldType::Num;
-			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Treasury 的 Civ 或 Yield 写错了")); return; }
 			Civ->Treasury.Values[(int32)Yield] = (float)S.GetNumberField(TEXT("Value"));
 		}
@@ -1686,7 +1686,7 @@ namespace XWScenario
 				S.TryGetBoolField(TEXT("OtherGod"), bOther);
 				for (const FCreedDef& D : XWCreeds::GetAll())
 				{
-					if (D.Layer == Layer && Dir == GetCreedDirectionName(D.Direction) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
+					if (D.Layer == Layer && Dir == GetCreedDirectionId(D.Direction) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
 				}
 				if (Id.IsNone()) { Run.Fail(Index, TEXT("找不到这样的信条")); return; }
 			}
@@ -1834,7 +1834,7 @@ namespace XWScenario
 			for (const TPair<FString, FCityHandle>& C : Run.Cities)
 			{
 				const FYields Y = Run.World.ComputeCityYields(C.Value);
-				for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#城产出%s%s"), *C.Key, GetYieldName((EYieldType)I)), Y.Values[I]); }
+				for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#城产出%s%s"), *C.Key, GetYieldId((EYieldType)I)), Y.Values[I]); }
 				Run.Marks.Add(TEXT("#成长") + C.Key, FoodToGrow(Run, C.Value));
 				for (const TCHAR* Stat : CityStatNames()) { Run.Marks.Add(FString::Printf(TEXT("#城%s%s"), Stat, *C.Key), CityStat(Run, C.Value, Stat)); }
 				for (const TPair<FString, FCityHandle>& D : Run.Cities)
@@ -1850,7 +1850,7 @@ namespace XWScenario
 					const FDistrict* D = Run.World.GetDistricts().Find(DH);
 					if (!D) { continue; }
 					const FYields Adj = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid());
-					for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#相邻%d%s"), D->TileIndex, GetYieldName((EYieldType)I)), Adj.Values[I]); }
+					for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#相邻%d%s"), D->TileIndex, GetYieldId((EYieldType)I)), Adj.Values[I]); }
 				}
 			}
 			for (const TPair<FString, FPersonHandle>& Pp : Run.People)   // 人的几项数（ER-6-11f b3）
@@ -1865,7 +1865,7 @@ namespace XWScenario
 			{
 				const FCivilization* Civ = Run.World.GetEntities().FindCivilization(Run.CivList[C]);
 				if (!Civ) { continue; }
-				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Run.Marks.Add(FString::Printf(TEXT("#国库%d%s"), C, GetYieldName((EYieldType)Y)), Civ->GetTreasury((EYieldType)Y)); }
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Run.Marks.Add(FString::Printf(TEXT("#国库%d%s"), C, GetYieldId((EYieldType)Y)), Civ->GetTreasury((EYieldType)Y)); }
 			}
 		}
 		else if (Do == TEXT("SaveLoad"))
@@ -1947,7 +1947,7 @@ namespace XWScenario
 			for (const FEffectInstance& E : Run.World.Effects.GetAll())
 			{
 				if (E.Owner == Run.Get(Who) && E.Tags.Contains(Tag) && (From.IsEmpty() || E.Source == Run.Get(From))
-					&& (FilterText.IsEmpty() || FilterText == GetDamageFilterName(E.Filter))) { Found = &E; break; }
+					&& (FilterText.IsEmpty() || FilterText == GetDamageFilterId(E.Filter))) { Found = &E; break; }
 			}
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
@@ -2111,7 +2111,7 @@ namespace XWScenario
 				const FCityHandle* City = Run.Cities.Find(Text);
 				if (!City || Nest.Target != *City) { Run.Fail(Index, TEXT("巢穴的目标城不是 ") + Text); }
 			}
-			if (S.TryGetStringField(TEXT("Habitat"), Text) && Text != GetMonsterHabitatName(Nest.Habitat)) { Run.Fail(Index, FString::Printf(TEXT("巢穴地形想要 %s，实际 %s"), *Text, GetMonsterHabitatName(Nest.Habitat))); }
+			if (S.TryGetStringField(TEXT("Habitat"), Text) && Text != GetMonsterHabitatId(Nest.Habitat)) { Run.Fail(Index, FString::Printf(TEXT("巢穴地形想要 %s，实际 %s"), *Text, GetMonsterHabitatName(Nest.Habitat))); }
 		}
 		else if (Check == TEXT("Monster"))
 		{
@@ -2148,7 +2148,7 @@ namespace XWScenario
 			const FCityHandle* City = Run.Cities.Find(CityName);
 			const FString Name = S.GetStringField(TEXT("Yield"));
 			EYieldType Yield = EYieldType::Num;
-			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城产出%s%s"), *CityName, *Name));
 			if (!City || Yield == EYieldType::Num || !Marked) { Run.Fail(Index, TEXT("CityYieldGain 写错了或没 Mark")); return; }
 			const float Gain = Run.World.ComputeCityYields(*City).Get(Yield) - *Marked;
@@ -2167,7 +2167,7 @@ namespace XWScenario
 			if (bKind && !Kind) { Run.Fail(Index, TEXT("没有这种安抚物：") + KindText); return; }
 			FString TierText;   // 可选 Tier（普通 / 优秀 …）
 			EAppeasementTier Tier = EAppeasementTier::Common;
-			const bool bTier = S.TryGetStringField(TEXT("Tier"), TierText) && XWData::FindEnumByName(TierText, &GetAppeasementTierName, Tier);
+			const bool bTier = S.TryGetStringField(TEXT("Tier"), TierText) && XWData::FindEnumByName(TierText, &GetAppeasementTierId, Tier);
 			TArray<FItemHandle> Stock;
 			if (Capital.IsSet()) { XWItems::GetStoredIn(Run.World, Capital, Stock); }
 			int32 Count = 0;
@@ -2196,7 +2196,7 @@ namespace XWScenario
 			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
 			const FTreasureSite* Site = Map ? XWTreasure::FindSiteOfMap(Run.World, *Map) : nullptr;
 			const FString Want = S.GetStringField(TEXT("Is"));
-			if (!Site || Want != GetTreasureKindName(Site->Kind)) { Run.Fail(Index, FString::Printf(TEXT("藏宝点想要「%s」，实际「%s」"), *Want, Site ? GetTreasureKindName(Site->Kind) : TEXT("（没有）"))); }
+			if (!Site || Want != GetTreasureKindId(Site->Kind)) { Run.Fail(Index, FString::Printf(TEXT("藏宝点想要「%s」，实际「%s」"), *Want, Site ? GetTreasureKindName(Site->Kind) : TEXT("（没有）"))); }
 		}
 		else if (Check == TEXT("AppeasementKinds"))
 		{
@@ -2281,7 +2281,7 @@ namespace XWScenario
 			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
 			const FCreedDef* Chosen = XWCreeds::GetChosen(Run.World, CivH, (int32)S.GetNumberField(TEXT("Layer")));
 			const FString Want = S.GetStringField(TEXT("Dir"));
-			const FString Got = Chosen ? GetCreedDirectionName(Chosen->Direction) : TEXT("");
+			const FString Got = Chosen ? GetCreedDirectionId(Chosen->Direction) : TEXT("");
 			if (Want != Got) { Run.Fail(Index, FString::Printf(TEXT("已选信条想要「%s」，实际「%s」"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("Unrest"))
@@ -2414,7 +2414,7 @@ namespace XWScenario
 			const FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			const FString Name = S.GetStringField(TEXT("Yield"));
 			EYieldType Yield = EYieldType::Num;
-			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Treasury 的 Civ 或 Yield 写错了")); return; }
 			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#国库%d%s"), CivIndex, *Name));
 			const float Gain = Civ->GetTreasury(Yield) - (Marked ? *Marked : 0.0f);
@@ -2434,7 +2434,7 @@ namespace XWScenario
 			// 一格的产出（按地图真实数据）：Tile、Yield（食物 / 生产力 / 金币 …）、Is
 			const FString Name = S.GetStringField(TEXT("Yield"));
 			EYieldType Yield = EYieldType::Num;
-			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldName((EYieldType)I)) { Yield = (EYieldType)I; } }
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			if (Yield == EYieldType::Num) { Run.Fail(Index, TEXT("Yield 写错了：") + Name); return; }
 			const float Have = FYieldTable::GetPlaceholder().ComputeTileYields(Run.World.GetMap(), TileAt(Run, S, TEXT("Tile"))).Get(Yield);
 			const float Want = (float)S.GetNumberField(TEXT("Is"));
@@ -2515,7 +2515,7 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			EAttribute A = EAttribute::Num;
 			const FString Name = S.GetStringField(TEXT("Attr"));
-			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (Name == GetAttributeName((EAttribute)I)) { A = (EAttribute)I; } }
+			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (Name == GetAttributeId((EAttribute)I)) { A = (EAttribute)I; } }
 			if (!P || A == EAttribute::Num) { Run.Fail(Index, TEXT("Attr 写错了或人不在了")); return; }
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(P->GetEffectiveAttribute(A), Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s 有效%s 想要 %.2f，实际 %.2f"), *Who, *Name, Want, P->GetEffectiveAttribute(A))); }
@@ -2524,8 +2524,8 @@ namespace XWScenario
 		{
 			// 换算后伤害之比（ER-6-11g c3a）：Who 打 Target，来源 Source 比来源 Over（同为攻击，掷点取中值）= Ratio
 			EDamageFilter Src = EDamageFilter::All, Over = EDamageFilter::All;
-			XWData::FindEnumByName(S.GetStringField(TEXT("Source")), &GetDamageFilterName, Src);
-			XWData::FindEnumByName(S.GetStringField(TEXT("Over")), &GetDamageFilterName, Over);
+			XWData::FindEnumByName(S.GetStringField(TEXT("Source")), &GetDamageFilterId, Src);
+			XWData::FindEnumByName(S.GetStringField(TEXT("Over")), &GetDamageFilterId, Over);
 			const FPersonHandle T = Run.Get(S.GetStringField(TEXT("Target")));
 			const float A = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Src);
 			const float B = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Over);
@@ -2574,7 +2574,7 @@ namespace XWScenario
 			// 序列（ER-6-11g a）：Who、Rank（中文名）
 			const FPerson* P = Run.Person(Who);
 			const FString Want = S.GetStringField(TEXT("Rank"));
-			if (!P || Want != GetSequenceRankName(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
+			if (!P || Want != GetSequenceRankId(P->Rank)) { Run.Fail(Index, FString::Printf(TEXT("%s 想要是%s，实际 %s"), *Who, *Want, P ? GetSequenceRankName(P->Rank) : TEXT("（不在了）"))); }
 		}
 		else if (Check == TEXT("LossVsPreview"))
 		{
@@ -2629,7 +2629,7 @@ namespace XWScenario
 			const int32 AT = TileAt(Run, S, TEXT("Tile"));
 			const FDistrictHandle DH = Run.World.GetDistricts().GetDistrictAt(AT);
 			EYieldType Yield = EYieldType::Food;
-			if (!DH.IsSet() || !XWData::FindEnumByName(S.GetStringField(TEXT("Yield")), &GetYieldName, Yield)) { Run.Fail(Index, TEXT("这一格没有区域，或产出名写错了")); return; }
+			if (!DH.IsSet() || !XWData::FindEnumByName(S.GetStringField(TEXT("Yield")), &GetYieldId, Yield)) { Run.Fail(Index, TEXT("这一格没有区域，或产出名写错了")); return; }
 			const float Got = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid()).Values[(int32)Yield];
 			double Want = 0.0;
 			if (S.TryGetNumberField(TEXT("Value"), Want))
@@ -2638,7 +2638,7 @@ namespace XWScenario
 			}
 			else
 			{
-				const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#相邻%d%s"), AT, GetYieldName(Yield)));
+				const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#相邻%d%s"), AT, GetYieldId(Yield)));
 				Want = S.GetNumberField(TEXT("Gain"));
 				const float Gain = Marked ? Got - *Marked : Got;
 				if (!FMath::IsNearlyEqual(Gain, (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("相邻加成想要 +%.2f，实际 +%.2f（现在 %.2f）"), Want, Gain, Got)); }
@@ -2666,7 +2666,7 @@ namespace XWScenario
 			const FString CityName = S.GetStringField(TEXT("City"));
 			const FCityHandle* CityH = Run.Cities.Find(CityName);
 			const FCity* C = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
-			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城产出%s%s"), *CityName, GetYieldName(EYieldType::Production)));
+			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#城产出%s%s"), *CityName, GetYieldId(EYieldType::Production)));
 			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
 			const float Got = (C && C->ProductionQueue.Num() > 0 && Marked && *Marked > 0.0f) ? C->ProductionQueue[0].AccumulatedProduction / *Marked : -1.0f;
 			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("「%s」队首投入 / 生产力想要 ×%.3f，实际 ×%.3f"), *CityName, Want, Got)); }

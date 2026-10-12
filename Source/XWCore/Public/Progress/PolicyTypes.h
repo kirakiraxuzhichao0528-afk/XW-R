@@ -45,6 +45,7 @@ enum class EPolicySlotType : uint8
 };
 
 XWCORE_API const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type);
+XWCORE_API const TCHAR* GetPolicySlotTypeId(EPolicySlotType Type);   // 英文 Id（日语版 T-1a）
 
 /** 是神令槽（工农 / 科文 / 秘仪）吗 */
 inline bool IsDecreeSlot(EPolicySlotType Type) { return Type >= EPolicySlotType::Agrarian && Type < EPolicySlotType::Num; }
@@ -92,6 +93,7 @@ enum class EPolicyEffectType : uint8
 
 /** 政令效果种类的短名（数据表里填这个，2026-09-26 ER-6-10D） */
 XWCORE_API const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type);
+XWCORE_API const TCHAR* GetPolicyEffectTypeId(EPolicyEffectType Type);   // 英文 Id（日语版 T-1a）
 
 
 /** 一条效果 —— 类型 + 数值 + 产出轴 + 按城主哪一维缩放 */
@@ -124,6 +126,7 @@ enum class ESuccessionRule : uint8
 
 /** 城主继承规则的短名（数据表里填这个） */
 XWCORE_API const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule);
+XWCORE_API const TCHAR* GetSuccessionRuleId(ESuccessionRule Rule);   // 英文 Id（日语版 T-1a）
 
 /** 一种政体 */
 struct FGovernmentDef

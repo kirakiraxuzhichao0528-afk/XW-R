@@ -36,6 +36,34 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetBattleEventName */
+const TCHAR* GetBattleEventId(EBattleEvent Value)
+{
+	switch (Value)
+	{
+	case EBattleEvent::Setup: return TEXT("Setup");
+	case EBattleEvent::PrepareRound: return TEXT("PrepareRound");
+	case EBattleEvent::RoundBegin: return TEXT("RoundBegin");
+	case EBattleEvent::ActorTurnBegin: return TEXT("ActorTurnBegin");
+	case EBattleEvent::ActiveSkillRolled: return TEXT("ActiveSkillRolled");
+	case EBattleEvent::AttackDeclared: return TEXT("AttackDeclared");
+	case EBattleEvent::TargetSelected: return TEXT("TargetSelected");
+	case EBattleEvent::BeforeDamage: return TEXT("BeforeDamage");
+	case EBattleEvent::DamageApplied: return TEXT("DamageApplied");
+	case EBattleEvent::AfterDamage: return TEXT("AfterDamage");
+	case EBattleEvent::BasicAttackCompleted: return TEXT("BasicAttackCompleted");
+	case EBattleEvent::UnitBecameWounded: return TEXT("UnitBecameWounded");
+	case EBattleEvent::StatusConsumed: return TEXT("StatusConsumed");
+	case EBattleEvent::PursuitAttempted: return TEXT("PursuitAttempted");
+	case EBattleEvent::ActorTurnEnd: return TEXT("ActorTurnEnd");
+	case EBattleEvent::RoundEnd: return TEXT("RoundEnd");
+	case EBattleEvent::BattleEnd: return TEXT("BattleEnd");
+	case EBattleEvent::ActiveSkillFired: return TEXT("ActiveSkillFired");
+	case EBattleEvent::PursuitFired: return TEXT("PursuitFired");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetEffectCategoryName(EEffectCategory Category)
 {
 	switch (Category)

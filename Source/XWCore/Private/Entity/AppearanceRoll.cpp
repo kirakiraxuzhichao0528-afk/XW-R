@@ -44,6 +44,19 @@ const TCHAR* GetAppearanceColorName(EAppearanceColor Target)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAppearanceColorName */
+const TCHAR* GetAppearanceColorId(EAppearanceColor Value)
+{
+	switch (Value)
+	{
+	case EAppearanceColor::Skin: return TEXT("Skin");
+	case EAppearanceColor::Hair: return TEXT("Hair");
+	case EAppearanceColor::Eye: return TEXT("Eye");
+	case EAppearanceColor::Beard: return TEXT("Beard");
+	default: return TEXT("?");
+	}
+}
+
 FString FAppearance::ToString() const
 {
 	TArray<FString> Parts_;
@@ -107,8 +120,8 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString& Which = T.Get(Row, T.FindColumn(TEXT("Palette")));
-			FPalette* Target = Which == GetAppearanceColorName(EAppearanceColor::Skin) ? &Skin
-				: Which == GetAppearanceColorName(EAppearanceColor::Hair) ? &Hair : nullptr;
+			FPalette* Target = Which == GetAppearanceColorId(EAppearanceColor::Skin) ? &Skin
+				: Which == GetAppearanceColorId(EAppearanceColor::Hair) ? &Hair : nullptr;
 			if (!Target)
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s 只能填 肤色 / 发色，写的是「%s」"), *T.Where(Row, TEXT("Palette")), *Which));

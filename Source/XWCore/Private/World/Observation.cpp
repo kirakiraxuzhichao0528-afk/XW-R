@@ -372,7 +372,7 @@ namespace
 			for (EUnitAction A : Available)
 			{
 				FXWCommand C = Make(ECommandVerb::TileAction);
-				C.Id = FName(GetUnitActionName(A));
+				C.Id = FName(GetUnitActionId(A));
 				Try(C, T);
 			}
 			// 没有可做的就是无关（这一格没东西可砍可采）
@@ -1839,7 +1839,7 @@ namespace
 		for (const FObservedUnavailable& U : InUnavailable)
 		{
 			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-			O->SetStringField(TEXT("verb"), U.Verb == ECommandVerb::Num ? FString(TEXT("全部")) : FString(GetCommandVerbName(U.Verb)));
+			O->SetStringField(TEXT("verb"), U.Verb == ECommandVerb::Num ? FString(TEXT("All")) : FString(GetCommandVerbId(U.Verb)));
 			O->SetStringField(TEXT("code"), U.Code);
 			O->SetStringField(TEXT("why"), U.Text);
 			Unavailable.Add(MakeShared<FJsonValueObject>(O));
@@ -2127,7 +2127,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (const FCommandLogEntry& Entry : Obs.KingOrders)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("verb"), GetCommandVerbName(Entry.Verb));
+		O->SetStringField(TEXT("verb"), GetCommandVerbId(Entry.Verb));
 		O->SetBoolField(TEXT("ok"), Entry.Result.bOk);
 		if (!Entry.Result.bOk) { O->SetStringField(TEXT("code"), Entry.Result.Code); O->SetStringField(TEXT("why"), Entry.Result.Text); }
 		TSharedPtr<FJsonObject> Parsed;
@@ -2259,7 +2259,7 @@ namespace
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		const EDealItemKind Kind = (EDealItemKind)D.Kind;
-		O->SetStringField(TEXT("kind"), GetDealItemKindName(Kind));
+		O->SetStringField(TEXT("kind"), GetDealItemKindId(Kind));
 		if (Kind == EDealItemKind::Gold || Kind == EDealItemKind::GoldPerTurn || Kind == EDealItemKind::Resource)
 		{
 			if (D.Amount < 0.0f) { O->SetStringField(TEXT("amount"), TEXT("不知道")); }
@@ -2302,7 +2302,7 @@ namespace
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("with"), CivName(World, With));
-		O->SetStringField(TEXT("kind"), GetDealItemKindName((EDealItemKind)A.Kind));
+		O->SetStringField(TEXT("kind"), GetDealItemKindId((EDealItemKind)A.Kind));
 		if (A.Amount != 0.0f) { O->SetNumberField(TEXT("amount"), A.Amount); }
 		O->SetNumberField(TEXT("untilTurn"), A.UntilTurn);
 		return O;

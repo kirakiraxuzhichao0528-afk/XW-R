@@ -34,6 +34,7 @@ enum class EProjectKind : uint8
 };
 
 XWCORE_API const TCHAR* GetProjectKindName(EProjectKind Kind);
+XWCORE_API const TCHAR* GetProjectKindId(EProjectKind Kind);   // 英文 Id（日语版 T-1a）
 
 /** 区域项目的可调参数（数值在 `Params.csv` 的 Project 段） */
 struct FProjectParams

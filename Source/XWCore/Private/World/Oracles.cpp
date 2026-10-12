@@ -28,6 +28,19 @@ const TCHAR* GetOracleThemeName(EOracleTheme Theme)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOracleThemeName */
+const TCHAR* GetOracleThemeId(EOracleTheme Value)
+{
+	switch (Value)
+	{
+	case EOracleTheme::Tutorial: return TEXT("Tutorial");
+	case EOracleTheme::Restraint: return TEXT("Restraint");
+	case EOracleTheme::Crusade: return TEXT("Crusade");
+	case EOracleTheme::Purge: return TEXT("Purge");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement)
 {
 	switch (Requirement)
@@ -41,6 +54,20 @@ const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOracleRequirementName */
+const TCHAR* GetOracleRequirementId(EOracleRequirement Value)
+{
+	switch (Value)
+	{
+	case EOracleRequirement::OfferAppeasement: return TEXT("OfferAppeasement");
+	case EOracleRequirement::SacrificeMonster: return TEXT("SacrificeMonster");
+	case EOracleRequirement::SacrificeOwn: return TEXT("SacrificeOwn");
+	case EOracleRequirement::SacrificeNestMother: return TEXT("SacrificeNestMother");
+	case EOracleRequirement::SacrificeHeretic: return TEXT("SacrificeHeretic");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetOracleRewardName(EOracleReward Reward)
 {
 	switch (Reward)
@@ -50,6 +77,19 @@ const TCHAR* GetOracleRewardName(EOracleReward Reward)
 	case EOracleReward::AdamChild:            return TEXT("亚当孕育");
 	case EOracleReward::ProtagonistCooldowns: return TEXT("主角冷却清零");
 	default:                                  return TEXT("未知");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOracleRewardName */
+const TCHAR* GetOracleRewardId(EOracleReward Value)
+{
+	switch (Value)
+	{
+	case EOracleReward::TreasuryDivinity: return TEXT("TreasuryDivinity");
+	case EOracleReward::ResearchPush: return TEXT("ResearchPush");
+	case EOracleReward::AdamChild: return TEXT("AdamChild");
+	case EOracleReward::ProtagonistCooldowns: return TEXT("ProtagonistCooldowns");
+	default: return TEXT("?");
 	}
 }
 
@@ -78,7 +118,7 @@ namespace
 			Item.TrimStartAndEnd().Split(TEXT(" "), &Name, &Value);
 			if (Name.IsEmpty()) { Name = Item.TrimStartAndEnd(); }
 			FOracleRewardLine Line;
-			if (!XWData::FindEnumByName(Name.TrimStartAndEnd(), &GetOracleRewardName, Line.Kind)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" 不认识的奖励：") + Name); continue; }
+			if (!XWData::FindEnumByName(Name.TrimStartAndEnd(), &GetOracleRewardId, Line.Kind)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" 不认识的奖励：") + Name); continue; }
 			Line.Amount = Value.IsEmpty() ? 1.0f : FCString::Atof(*Value.TrimStartAndEnd());
 			Out.Add(Line);
 		}
@@ -97,8 +137,8 @@ namespace
 			FOracleDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
-			XWData::ParseEnumCell(T, Row, TEXT("Theme"), &GetOracleThemeName, D.Theme, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Requirement"), &GetOracleRequirementName, D.Requirement, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Theme"), &GetOracleThemeId, D.Theme, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Requirement"), &GetOracleRequirementId, D.Requirement, OutErrors);
 			const FString Ritual = T.Get(Row, T.FindColumn(TEXT("Ritual"))).TrimStartAndEnd();
 			D.Ritual = Ritual.IsEmpty() || Ritual == TEXT("任意") ? NAME_None : FName(*Ritual);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
@@ -122,7 +162,7 @@ namespace
 	void LoadGods(TArray<FString>& OutErrors)
 	{
 		TArray<FString> Required = { TEXT("God") };
-		for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { Required.Add(GetOracleThemeName((EOracleTheme)I)); }   // 引导不按性格
+		for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { Required.Add(GetOracleThemeId((EOracleTheme)I)); }   // 引导不按性格
 		TMap<FName, TArray<float>> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(GodFile, Required, T, OutErrors);
@@ -133,7 +173,7 @@ namespace
 			TArray<float> Values;
 			Values.Init(1.0f, (int32)EOracleTheme::Num);
 			bool bOk = true;
-			for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { bOk &= XWData::ParseFloat(T, Row, T.FindColumn(GetOracleThemeName((EOracleTheme)I)), Values[I], OutErrors); }
+			for (int32 I = 1; I < (int32)EOracleTheme::Num; ++I) { bOk &= XWData::ParseFloat(T, Row, T.FindColumn(GetOracleThemeId((EOracleTheme)I)), Values[I], OutErrors); }
 			if (bOk) { Out.Add(God, Values); }
 		}
 		GodTable() = MoveTemp(Out);

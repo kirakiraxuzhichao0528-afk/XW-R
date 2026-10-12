@@ -43,10 +43,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 15,
-    "耐力": 15,
-    "智力": 10,
-    "敏捷": 30
+    "Strength": 15,
+    "Endurance": 15,
+    "Intelligence": 10,
+    "Agility": 30
    }
   },
   {
@@ -58,10 +58,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -73,10 +73,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 10,
+    "Agility": 10
    }
   }
  ],
@@ -127,7 +127,7 @@
   {
    "Do": "Cmd",
    "Who": "甲兵",
-   "Verb": "攻击",
+   "Verb": "Attack",
    "Tile": [
     21,
     10
@@ -136,8 +136,8 @@
   {
    "Check": "LogHas",
    "Who": "甲兵",
-   "Verb": "攻击",
-   "Source": "场景",
+   "Verb": "Attack",
+   "Source": "Scenario",
    "Ok": true
   },
   {

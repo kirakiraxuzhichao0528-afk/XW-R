@@ -46,14 +46,14 @@
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "风絮",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "风"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
    "Kind": "土心",
-   "Tier": "普通",
+   "Tier": "Common",
    "Id": "土"
   },
   {

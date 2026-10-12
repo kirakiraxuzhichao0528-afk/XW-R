@@ -33,6 +33,7 @@ enum class ETreasureKind : uint8
 };
 
 XWCORE_API const TCHAR* GetTreasureKindName(ETreasureKind Kind);
+XWCORE_API const TCHAR* GetTreasureKindId(ETreasureKind Kind);   // 英文 Id（日语版 T-1a）
 
 /** 一处藏宝点。一卷图对一处；图用掉，这一处就没了 */
 struct FTreasureSite

@@ -13,6 +13,18 @@ const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 	return (int32)Slot < UE_ARRAY_COUNT(Names) ? Names[(int32)Slot] : TEXT("?");
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetEquipSlotName */
+const TCHAR* GetEquipSlotId(EEquipSlot Value)
+{
+	switch (Value)
+	{
+	case EEquipSlot::MainHand: return TEXT("MainHand");
+	case EEquipSlot::OffHand: return TEXT("OffHand");
+	case EEquipSlot::Armor: return TEXT("Armor");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWEquipment
 {
 
@@ -44,7 +56,7 @@ namespace
 			Name.TrimStartAndEndInline();
 			Number.TrimStartAndEndInline();
 			EAttribute Attr;
-			if (!XWData::FindEnumByName(Name, &GetAttributeName, Attr) || Number.IsEmpty() || !Number.IsNumeric())
+			if (!XWData::FindEnumByName(Name, &GetAttributeId, Attr) || Number.IsEmpty() || !Number.IsNumeric())
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s 加值要写成「敏捷 1.9 · 力量 0.9」，这一段写的是「%s」"), *T.Where(Row, TEXT("Bonus")), *Part));
 				continue;
@@ -76,7 +88,7 @@ namespace
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); }
 
-			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotName, D.Slot, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
 
 			// 主手专有栏：主手必填，别的槽必空
 			const bool bMain = D.Slot == EEquipSlot::MainHand;
@@ -93,7 +105,7 @@ namespace
 				const FString& Hands = Cell(Row, TEXT("Hands"));
 				if (Hands != HandsName(false) && Hands != HandsName(true)) { OutErrors.Add(T.Where(Row, TEXT("Hands")) + TEXT(" 要填 单 / 双")); }
 				D.bTwoHanded = Hands == HandsName(true);
-				XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponName, D.Weapon, OutErrors);
+				XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
 				if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" 武器要落在突袭 / 阵战 / 远射之一，不能填「全」")); }
 				if (!Cell(Row, TEXT("Range")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("Range")), D.Range, OutErrors) && D.Range <= 0)
 				{
@@ -156,7 +168,7 @@ namespace
 			D.Name = T.Get(Row, C(TEXT("Name")));
 			if (D.Improvement.IsNone() || Improvements.Contains(D.Improvement)) { OutErrors.Add(T.Where(Row, TEXT("Improvement")) + TEXT(" 没填或重复")); }
 			if (D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填")); }
-			XWData::ParseEnumCell(T, Row, TEXT("BiasAttribute"), &GetAttributeName, D.BiasAttribute, OutErrors, /*bAllowEmpty=*/true);
+			XWData::ParseEnumCell(T, Row, TEXT("BiasAttribute"), &GetAttributeId, D.BiasAttribute, OutErrors, /*bAllowEmpty=*/true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("BiasPercent")), D.BiasPercent, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("SpreadPercent")), D.SpreadPercent, OutErrors);
 			if ((D.BiasAttribute == EAttribute::Num) != (D.BiasPercent == 0.0f))

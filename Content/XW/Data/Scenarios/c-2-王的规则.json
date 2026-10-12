@@ -19,17 +19,17 @@
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 45 },
-  { "Do": "Diplo", "A": 0, "B": 2, "State": "交战" },
-  { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "提议议和" },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 45 },
+  { "Do": "Diplo", "A": 0, "B": 2, "State": "War" },
+  { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "ProposePeace" },
 
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Mining", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "选研究", "Id": "Civic.CodeOfLaws", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "派代表团", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "同意议和", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "宣布戒备", "Has": false },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "正式宣战", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Mining", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Civic.CodeOfLaws", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SendDelegation", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "AcceptPeace", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "Guard", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "FormalWar", "Has": false },
   { "Check": "Conservation" }
  ]
 }

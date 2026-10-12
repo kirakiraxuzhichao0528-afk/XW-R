@@ -28,9 +28,9 @@
   { "Do": "Place", "Who": "乙C", "Tile": [ 25, 20 ] },
   { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "记忆中", "Remembered": 1 },
 
-  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "L2 表层" },
+  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "Surface" },
   { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Rank": true, "Divinity": false },
-  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "L3 内政" },
+  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "Domestic" },
   { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Rank": true, "Divinity": true },
   { "Check": "Conservation" }
  ]

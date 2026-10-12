@@ -13,14 +13,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "乱世百厄"
    ]
@@ -33,14 +33,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "潮甲",
@@ -50,14 +50,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "银鳞苍龙破阵"
    ]
@@ -70,14 +70,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "余甲",
@@ -87,14 +87,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "废立双咒"
    ]
@@ -107,14 +107,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "步甲",
@@ -124,14 +124,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "关西连锋"
    ]
@@ -144,14 +144,14 @@
     5
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "门甲",
@@ -161,14 +161,14 @@
     15
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "清浊分明"
    ]
@@ -181,14 +181,14 @@
     15
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "门乙",
@@ -198,14 +198,14 @@
     15
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "清浊分明"
    ]
@@ -218,14 +218,14 @@
     15
    ],
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 20
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   }
  ],
  "Steps": [

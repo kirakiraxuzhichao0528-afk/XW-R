@@ -1,11 +1,11 @@
-﻿# 神令（犹格文明的神权政体专用，玩家介入 E-3a，2026-10-11 用户定）。规则见 docs/基地/1-规格/11-进步与政体.md「神权政体与神令」。Category 填 工农 / 科文 / 秘仪（插同类的槽）；Effect / Value 是效果名与底数（`|` 分隔可写多个，个数相等），实际值 = 底数 × 主角缩放（ScaleBy 填 力量 / 耐力 / 智力 / 四维平均，公式同政令）；百分比类（名字以 Percent 结尾）合计封顶 −50%；效果名可用信条已接的（CityFood、CityProduction、GrowthFoodPercent …，BuildingCostPercent 除外）和神令自己的（CapitalDivinity、BelieverProduction、BelieverDivinity、RitualCostPercent、OracleDeadlineBonus、OracleRewardPercent、AbilityCooldownDelta）；解锁挂在 ProgressTree.json（解锁种类「神令」）。数值全是占位。改完 XW.Data.Reload
+﻿# 神令（犹格文明的神权政体专用，玩家介入 E-3a，2026-10-11 用户定）。规则见 docs/基地/1-规格/11-进步与政体.md「神权政体与神令」。Category 填 Agrarian / Learning / Mystic（插同类的槽）；Effect / Value 是效果名与底数（`|` 分隔可写多个，个数相等），实际值 = 底数 × 主角缩放（ScaleBy 填 Strength / Endurance / Intelligence / Average，公式同政令）；百分比类（名字以 Percent 结尾）合计封顶 −50%；效果名可用信条已接的（CityFood、CityProduction、GrowthFoodPercent …，BuildingCostPercent 除外）和神令自己的（CapitalDivinity、BelieverProduction、BelieverDivinity、RitualCostPercent、OracleDeadlineBonus、OracleRewardPercent、AbilityCooldownDelta）；解锁挂在 ProgressTree.json（解锁种类 DivineDecree）。数值全是占位。改完 XW.Data.Reload
 Id,Name,Category,Effect,Value,ScaleBy,Text
-Decree.Harvest,神赐丰收,工农,CityFood,3,耐力,城 +3 食物
-Decree.Craft,神工之手,工农,CityProduction,3,力量,城 +3 生产力
-Decree.Fertility,神佑繁衍,工农,GrowthFoodPercent,-20,耐力,人口增长所需食物 −20%
-Decree.BelieverLabor,信徒劳作,工农,BelieverProduction,0.5,力量,城里每个信犹格的市民 +0.5 生产力
-Decree.DivineFlow,神性涌流,秘仪,CapitalDivinity,4,四维平均,首都 +4 神性
-Decree.BelieverOffering,信徒供奉,秘仪,BelieverDivinity,0.5,四维平均,城里每个信犹格的市民 +0.5 神性
-Decree.FrugalRite,祭礼从简,秘仪,RitualCostPercent,-25,四维平均,献祭仪式每回合花的国库神性 −25%
-Decree.OracleGrace,神谕宽限,秘仪,OracleDeadlineBonus|OracleRewardPercent,3|25,四维平均,神谕期限 +3 回合，完成时国库神性与在研推进奖励 +25%
-Decree.GateShade,门扉余荫,秘仪,AbilityCooldownDelta,-1,四维平均,主角能力冷却 −1 回合（最少 1 回合）
+Decree.Harvest,神赐丰收,Agrarian,CityFood,3,Endurance,城 +3 食物
+Decree.Craft,神工之手,Agrarian,CityProduction,3,Strength,城 +3 生产力
+Decree.Fertility,神佑繁衍,Agrarian,GrowthFoodPercent,-20,Endurance,人口增长所需食物 −20%
+Decree.BelieverLabor,信徒劳作,Agrarian,BelieverProduction,0.5,Strength,城里每个信犹格的市民 +0.5 生产力
+Decree.DivineFlow,神性涌流,Mystic,CapitalDivinity,4,Average,首都 +4 神性
+Decree.BelieverOffering,信徒供奉,Mystic,BelieverDivinity,0.5,Average,城里每个信犹格的市民 +0.5 神性
+Decree.FrugalRite,祭礼从简,Mystic,RitualCostPercent,-25,Average,献祭仪式每回合花的国库神性 −25%
+Decree.OracleGrace,神谕宽限,Mystic,OracleDeadlineBonus|OracleRewardPercent,3|25,Average,神谕期限 +3 回合，完成时国库神性与在研推进奖励 +25%
+Decree.GateShade,门扉余荫,Mystic,AbilityCooldownDelta,-1,Average,主角能力冷却 −1 回合（最少 1 回合）

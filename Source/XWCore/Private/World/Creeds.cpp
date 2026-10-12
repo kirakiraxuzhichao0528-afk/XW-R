@@ -22,6 +22,18 @@ const TCHAR* GetCreedDirectionName(ECreedDirection Direction)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetCreedDirectionName */
+const TCHAR* GetCreedDirectionId(ECreedDirection Value)
+{
+	switch (Value)
+	{
+	case ECreedDirection::Output: return TEXT("Output");
+	case ECreedDirection::City: return TEXT("City");
+	case ECreedDirection::Faith: return TEXT("Faith");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetCreedResultName(ECreedResult Result)
 {
 	switch (Result)
@@ -83,7 +95,7 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Layer")), D.Layer, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Direction"), &GetCreedDirectionName, D.Direction, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Direction"), &GetCreedDirectionId, D.Direction, OutErrors);
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
 			D.Description = T.Get(Row, T.FindColumn(TEXT("Description")));
 			// 效果 / 数值：`|` 分隔可写多个（不醒之夜；ER-6-11g d）

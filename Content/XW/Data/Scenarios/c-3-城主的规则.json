@@ -20,16 +20,16 @@
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "甲二城", "Who": "甲二民" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "金币", "Value": 500 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 500 },
   { "Do": "Improve", "Tile": [ 5, 15 ], "Improvement": "Farm" },
   { "Do": "Pillage", "Tile": [ 5, 15 ] },
 
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "排建筑", "Id": "AncientWalls", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "购买", "Has": false },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "买地", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲二民", "Verb": "排修复", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲二民", "Verb": "购买", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "EnqueueBuilding", "Id": "AncientWalls", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "Purchase", "Has": false },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "BuyTile", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲二民", "Verb": "EnqueueRepair", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲二民", "Verb": "Purchase", "Has": false },
   { "Check": "Conservation" }
  ]
 }

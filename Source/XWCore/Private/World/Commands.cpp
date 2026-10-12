@@ -75,6 +75,20 @@ const TCHAR* GetCommandSourceName(ECommandSource Source)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetCommandSourceName */
+const TCHAR* GetCommandSourceId(ECommandSource Value)
+{
+	switch (Value)
+	{
+	case ECommandSource::Rule: return TEXT("Rule");
+	case ECommandSource::Model: return TEXT("Model");
+	case ECommandSource::Player: return TEXT("Player");
+	case ECommandSource::Scenario: return TEXT("Scenario");
+	case ECommandSource::Dev: return TEXT("Dev");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 {
 	switch (Verb)
@@ -143,6 +157,78 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::CityPass:            return TEXT("城空过");
 	case ECommandVerb::WorkTile:            return TEXT("耕这一格");
 	default:                                return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetCommandVerbName */
+const TCHAR* GetCommandVerbId(ECommandVerb Value)
+{
+	switch (Value)
+	{
+	case ECommandVerb::Move: return TEXT("Move");
+	case ECommandVerb::LeaveCity: return TEXT("LeaveCity");
+	case ECommandVerb::EnterCity: return TEXT("EnterCity");
+	case ECommandVerb::Attack: return TEXT("Attack");
+	case ECommandVerb::Pass: return TEXT("Pass");
+	case ECommandVerb::ExecuteFallen: return TEXT("ExecuteFallen");
+	case ECommandVerb::RescueFallen: return TEXT("RescueFallen");
+	case ECommandVerb::Improve: return TEXT("Improve");
+	case ECommandVerb::TileAction: return TEXT("TileAction");
+	case ECommandVerb::Explore: return TEXT("Explore");
+	case ECommandVerb::Trial: return TEXT("Trial");
+	case ECommandVerb::Specialist: return TEXT("Specialist");
+	case ECommandVerb::Preach: return TEXT("Preach");
+	case ECommandVerb::StopPreach: return TEXT("StopPreach");
+	case ECommandVerb::Promote: return TEXT("Promote");
+	case ECommandVerb::Equip: return TEXT("Equip");
+	case ECommandVerb::Unequip: return TEXT("Unequip");
+	case ECommandVerb::SlotSkill: return TEXT("SlotSkill");
+	case ECommandVerb::UnslotSkill: return TEXT("UnslotSkill");
+	case ECommandVerb::FoundCity: return TEXT("FoundCity");
+	case ECommandVerb::LeaveSpecialist: return TEXT("LeaveSpecialist");
+	case ECommandVerb::EnqueueDistrict: return TEXT("EnqueueDistrict");
+	case ECommandVerb::EnqueueBuilding: return TEXT("EnqueueBuilding");
+	case ECommandVerb::EnqueueWonder: return TEXT("EnqueueWonder");
+	case ECommandVerb::EnqueueRepair: return TEXT("EnqueueRepair");
+	case ECommandVerb::Purchase: return TEXT("Purchase");
+	case ECommandVerb::StartProject: return TEXT("StartProject");
+	case ECommandVerb::StopProject: return TEXT("StopProject");
+	case ECommandVerb::BuyTile: return TEXT("BuyTile");
+	case ECommandVerb::CityAttack: return TEXT("CityAttack");
+	case ECommandVerb::Raze: return TEXT("Raze");
+	case ECommandVerb::Liberate: return TEXT("Liberate");
+	case ECommandVerb::Purge: return TEXT("Purge");
+	case ECommandVerb::Migrate: return TEXT("Migrate");
+	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
+	case ECommandVerb::SetResearch: return TEXT("SetResearch");
+	case ECommandVerb::SlotPolicy: return TEXT("SlotPolicy");
+	case ECommandVerb::ChooseCreed: return TEXT("ChooseCreed");
+	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
+	case ECommandVerb::Guard: return TEXT("Guard");
+	case ECommandVerb::LiftGuard: return TEXT("LiftGuard");
+	case ECommandVerb::FormalWar: return TEXT("FormalWar");
+	case ECommandVerb::SurpriseWar: return TEXT("SurpriseWar");
+	case ECommandVerb::HolyWar: return TEXT("HolyWar");
+	case ECommandVerb::ProposePeace: return TEXT("ProposePeace");
+	case ECommandVerb::AcceptPeace: return TEXT("AcceptPeace");
+	case ECommandVerb::RejectPeace: return TEXT("RejectPeace");
+	case ECommandVerb::SendDelegation: return TEXT("SendDelegation");
+	case ECommandVerb::ProposeDeal: return TEXT("ProposeDeal");
+	case ECommandVerb::AnswerDeal: return TEXT("AnswerDeal");
+	case ECommandVerb::SetDirection: return TEXT("SetDirection");
+	case ECommandVerb::ChooseStory: return TEXT("ChooseStory");
+	case ECommandVerb::GoTo: return TEXT("GoTo");
+	case ECommandVerb::Standby: return TEXT("Standby");
+	case ECommandVerb::Delegate: return TEXT("Delegate");
+	case ECommandVerb::CityPass: return TEXT("CityPass");
+	case ECommandVerb::Dequeue: return TEXT("Dequeue");
+	case ECommandVerb::Starve: return TEXT("Starve");
+	case ECommandVerb::PutOff: return TEXT("PutOff");
+	case ECommandVerb::Sacrifice: return TEXT("Sacrifice");
+	case ECommandVerb::UseAbility: return TEXT("UseAbility");
+	case ECommandVerb::SetGovernment: return TEXT("SetGovernment");
+	case ECommandVerb::WorkTile: return TEXT("WorkTile");
+	default: return TEXT("?");
 	}
 }
 
@@ -364,13 +450,10 @@ namespace
 		return Make(R == XWBorders::EPurchaseResult::Ok, (I >= 0 && I < UE_ARRAY_COUNT(Codes)) ? Codes[I] : TEXT("?"), XWBorders::GetPurchaseResultName(R));
 	}
 
-	/** 区域种类：英文 Id（HolySite）或中文名（圣地） */
+	/** 区域种类：英文 Id（HolySite） */
 	bool ParseDistrictType(FName Id, EDistrictType& Out)
 	{
-		static const TCHAR* const Ids[] = { TEXT("CityCenter"), TEXT("HolySite"), TEXT("Campus"), TEXT("Encampment"), TEXT("Preserve"), TEXT("GovernmentPlaza") };
-		static_assert(UE_ARRAY_COUNT(Ids) == (int32)EDistrictType::Num, "区域种类名字表要跟枚举一起改");
-		for (int32 I = 0; I < UE_ARRAY_COUNT(Ids); ++I) { if (Id == FName(Ids[I])) { Out = (EDistrictType)I; return true; } }
-		return XWData::FindEnumByName(Id.ToString(), &GetDistrictTypeName, Out);
+		return XWData::FindEnumByName(Id.ToString(), &GetDistrictTypeId, Out);
 	}
 
 	/** 排区域 / 排建筑 / 购买共用：Id 是区域种类就是区域（目标格 = Tile），否则是建筑（所在区域 = Tile 上的区域） */
@@ -440,13 +523,10 @@ namespace
 		return FromCraft(XWCrafting::Check(World, C.City, District, MakeCraftOrder(C)));   // 打造：单子也要合规
 	}
 
-	/** 地块动作：Id 写动作名（ClearWoods…）或中文名（观察层的候选写中文名） */
+	/** 地块动作：Id 写动作的英文 Id（ClearWoods…） */
 	bool ParseUnitAction(FName Id, EUnitAction& Out)
 	{
-		static const TCHAR* const Names[] = { TEXT("ClearWoods"), TEXT("ClearRainforest"), TEXT("DrainMarsh"), TEXT("HarvestCopper"), TEXT("HarvestStone"), TEXT("HarvestFarmBonus") };
-		static_assert(UE_ARRAY_COUNT(Names) == (int32)EUnitAction::Num, "地块动作名字表要跟枚举一起改");
-		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Id == FName(Names[I])) { Out = (EUnitAction)I; return true; } }
-		return XWData::FindEnumByName(Id.ToString(), &GetUnitActionName, Out);
+		return XWData::FindEnumByName(Id.ToString(), &GetUnitActionId, Out);
 	}
 
 	XWCombat::FActOrder MakeActOrder(const FXWCommand& C)
@@ -614,7 +694,7 @@ namespace
 			XWRules::GetElitesOfCivilization(World, P.Civilization, Elites);
 			if (Elites.Contains(A)) { return Fail(TEXT("Elite"), TEXT("精英自己行动，不用托管")); }
 			EPersonJobKind Kind = EPersonJobKind::Num;
-			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { return Fail(TEXT("UnknownJob"), TEXT("没有这种工作")); }
+			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { return Fail(TEXT("UnknownJob"), TEXT("没有这种工作")); }
 			if (C.Item.IsSet() && Kind != EPersonJobKind::Explore) { return Fail(TEXT("MapOnlyForExplore"), TEXT("只有探查藏宝点能指定宝图")); }
 			const FString Why = XWRules::CheckDelegate(World, A, Kind, C.Item);
 			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
@@ -819,7 +899,7 @@ namespace
 		{
 			World.PersonJobs.Remove(A);
 			EPersonJobKind Kind = EPersonJobKind::Num;
-			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindName, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
+			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
 			return Ok();
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
@@ -1066,7 +1146,7 @@ namespace
 	TSharedRef<FJsonObject> DealItemToJson(const FDealItem& D)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("Kind"), GetDealItemKindName((EDealItemKind)D.Kind));
+		O->SetStringField(TEXT("Kind"), GetDealItemKindId((EDealItemKind)D.Kind));
 		if (D.Amount != 0.0f) { O->SetNumberField(TEXT("Amount"), D.Amount); }
 		if (!D.Id.IsNone()) { O->SetStringField(TEXT("Id"), D.Id.ToString()); }
 		if (D.Item.IsSet()) { O->SetStringField(TEXT("Item"), HandleText(D.Item)); }
@@ -1083,7 +1163,7 @@ namespace
 	bool DealItemFromJson(const FXWWorld& World, const FJsonObject& O, FDealItem& D, FString& Error)
 	{
 		EDealItemKind Kind = EDealItemKind::Num;
-		if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindName, Kind)) { Error = TEXT("交易项的 Kind 不认识"); return false; }
+		if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindId, Kind)) { Error = TEXT("交易项的 Kind 不认识"); return false; }
 		D.Kind = (uint8)Kind;
 		double Amount = 0.0;
 		O.TryGetNumberField(TEXT("Amount"), Amount);
@@ -1178,10 +1258,10 @@ FString ToJson(const FXWWorld& World, const FXWCommand& C)
 TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 {
 	TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-	O->SetStringField(TEXT("Verb"), GetCommandVerbName(C.Verb));
+	O->SetStringField(TEXT("Verb"), GetCommandVerbId(C.Verb));
 	O->SetStringField(TEXT("Issuer"), HandleText(C.Issuer));
 	if (C.Actor.IsSet()) { O->SetStringField(TEXT("Actor"), HandleText(C.Actor)); }
-	O->SetStringField(TEXT("Source"), GetCommandSourceName(C.Source));
+	O->SetStringField(TEXT("Source"), GetCommandSourceId(C.Source));
 	if (World.GetGrid().IsValidIndex(C.Tile)) { O->SetField(TEXT("Tile"), TileValue(World, C.Tile)); }
 	if (C.Tiles.Num() > 0)
 	{
@@ -1235,10 +1315,10 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 
 	Out = FXWCommand();
 	FString Text;
-	if (!O->TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetCommandVerbName, Out.Verb)) { OutError = TEXT("Verb 不认识：") + Text; return false; }
+	if (!O->TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetCommandVerbId, Out.Verb)) { OutError = TEXT("Verb 不认识：") + Text; return false; }
 	if (!O->TryGetStringField(TEXT("Issuer"), Text) || !ParsePerson(World, Text, Out.Issuer)) { OutError = TEXT("Issuer 不认识：") + Text; return false; }
 	if (O->TryGetStringField(TEXT("Actor"), Text) && !ParsePerson(World, Text, Out.Actor)) { OutError = TEXT("Actor 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("Source"), Text) && !XWData::FindEnumByName(Text, &GetCommandSourceName, Out.Source)) { OutError = TEXT("Source 不认识：") + Text; return false; }
+	if (O->TryGetStringField(TEXT("Source"), Text) && !XWData::FindEnumByName(Text, &GetCommandSourceId, Out.Source)) { OutError = TEXT("Source 不认识：") + Text; return false; }
 	if (O->HasField(TEXT("Tile")) && !ParseTile(World, O->TryGetField(TEXT("Tile")), Out.Tile)) { OutError = TEXT("Tile 要写成 [列, 行]"); return false; }
 	const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
 	if (O->TryGetArrayField(TEXT("Tiles"), A))
@@ -1301,8 +1381,8 @@ FString LogEntryToJson(const FCommandLogEntry& E)
 	O->SetStringField(TEXT("Issuer"), HandleText(E.Issuer));
 	O->SetStringField(TEXT("IssuerName"), E.IssuerName);
 	O->SetStringField(TEXT("Role"), GetCommandRoleName(E.Role));
-	O->SetStringField(TEXT("Source"), GetCommandSourceName(E.Source));
-	O->SetStringField(TEXT("Verb"), GetCommandVerbName(E.Verb));
+	O->SetStringField(TEXT("Source"), GetCommandSourceId(E.Source));
+	O->SetStringField(TEXT("Verb"), GetCommandVerbId(E.Verb));
 	TSharedPtr<FJsonObject> Command;
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(E.Command);
 	if (FJsonSerializer::Deserialize(Reader, Command) && Command.IsValid()) { O->SetObjectField(TEXT("Command"), Command); }

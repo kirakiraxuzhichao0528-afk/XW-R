@@ -36,6 +36,19 @@ const TCHAR* GetTruthTargetName(ETruthTarget Target)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetTruthTargetName */
+const TCHAR* GetTruthTargetId(ETruthTarget Value)
+{
+	switch (Value)
+	{
+	case ETruthTarget::Tile: return TEXT("Tile");
+	case ETruthTarget::Person: return TEXT("Person");
+	case ETruthTarget::Civilization: return TEXT("Civilization");
+	case ETruthTarget::None: return TEXT("None");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWTruth
 {
 
@@ -58,7 +71,7 @@ namespace
 			FTruthQuestionDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Question = T.Get(Row, T.FindColumn(TEXT("Question")));
-			XWData::ParseEnumCell(T, Row, TEXT("Target"), &GetTruthTargetName, D.Target, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Target"), &GetTruthTargetId, D.Target, OutErrors);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Radius")), D.Radius, OutErrors);
 			D.Notice = XWData::ParseIdCell(T, Row, TEXT("Notice"));
 			if (OutErrors.Num() != Before) { continue; }

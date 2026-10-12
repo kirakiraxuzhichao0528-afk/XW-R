@@ -40,7 +40,7 @@
    "Civ": 1,
    "InCity": "乙城",
    "Faith": 1,
-   "Rank": "中阶非凡者"
+   "Rank": "MidExtraordinary"
   },
   {
    "Id": "甲",
@@ -51,10 +51,10 @@
    ],
    "Faith": 0,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 25,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
    }
   },
   {
@@ -66,10 +66,10 @@
    ],
    "Faith": 0,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 25,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
    }
   },
   {
@@ -81,10 +81,10 @@
    ],
    "Faith": 0,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 25,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
    }
   },
   {
@@ -96,10 +96,10 @@
    ],
    "Faith": 1,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {

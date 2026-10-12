@@ -18,14 +18,14 @@
    "Id": "鳞甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 100,
    "InCity": "甲城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "九霄龙诏·涤尘"
    ]
@@ -34,10 +34,10 @@
    "Id": "友甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 10
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
    },
    "Divinity": 100,
    "Tile": [
@@ -49,46 +49,46 @@
    "Id": "敌甲",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 26
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 26
    },
    "Divinity": 300,
    "Tile": [
     12,
     10
    ],
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "敌乙",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Divinity": 300,
    "Tile": [
     10,
     10
    ],
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "久甲",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "InCity": "甲城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "断首之怒·不动明王"
    ]
@@ -97,17 +97,17 @@
    "Id": "敌丙",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Divinity": 300,
    "Tile": [
     21,
     10
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "心击"
    ]
@@ -116,17 +116,17 @@
    "Id": "久乙",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 200,
    "Tile": [
     30,
     10
    ],
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "断首之怒·不动明王"
    ]
@@ -135,26 +135,26 @@
    "Id": "敌丁",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Divinity": 300,
    "Tile": [
     31,
     10
    ],
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "甲A",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Divinity": 100,
    "Tile": [
@@ -169,10 +169,10 @@
    "Id": "甲B",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 28
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 28
    },
    "Divinity": 100,
    "Tile": [
@@ -187,14 +187,14 @@
    "Id": "石X",
    "Civ": 0,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 26
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 26
    },
    "Divinity": 100,
    "InCity": "甲城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Skills": [
     "威压断念"
    ]
@@ -203,17 +203,17 @@
    "Id": "敌戊",
    "Civ": 1,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    },
    "Divinity": 300,
    "Tile": [
     6,
     15
    ],
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   }
  ],
  "Steps": [
@@ -284,7 +284,7 @@
    "Do": "AddModifier",
    "Who": "友甲",
    "Dir": "Taken",
-   "Filter": "全部",
+   "Filter": "All",
    "Value": 0.5,
    "Turns": 3
   },
@@ -452,7 +452,7 @@
    "Do": "AddModifier",
    "Who": "敌戊",
    "Dir": "Dealt",
-   "Filter": "攻击",
+   "Filter": "Physical",
    "Value": -0.1
   },
   {

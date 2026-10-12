@@ -22,7 +22,7 @@ namespace
 	ESkillGrade MortalMaxGrade(const FSkillSlotParams& Params)
 	{
 		ESkillGrade Grade = ESkillGrade::Num;
-		XWData::FindEnumByName(Params.MortalMaxGrade.ToString(), &GetSkillGradeName, Grade);
+		XWData::FindEnumByName(Params.MortalMaxGrade.ToString(), &GetSkillGradeId, Grade);
 		return Grade;
 	}
 

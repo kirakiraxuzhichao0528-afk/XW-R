@@ -40,6 +40,7 @@ enum class EPersonJobKind : uint8
 };
 
 XWCORE_API const TCHAR* GetPersonJobKindName(EPersonJobKind Kind);
+XWCORE_API const TCHAR* GetPersonJobKindId(EPersonJobKind Kind);   // 英文 Id（日语版 T-1a）
 
 struct FPersonJob
 {

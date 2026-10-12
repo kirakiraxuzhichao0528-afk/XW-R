@@ -30,6 +30,18 @@ const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDiplomaticStateName */
+const TCHAR* GetDiplomaticStateId(EDiplomaticState Value)
+{
+	switch (Value)
+	{
+	case EDiplomaticState::Peace: return TEXT("Peace");
+	case EDiplomaticState::Guarded: return TEXT("Guarded");
+	case EDiplomaticState::War: return TEXT("War");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetDiploOrderName(EDiploOrder Order)
 {
 	switch (Order)
@@ -44,6 +56,24 @@ const TCHAR* GetDiploOrderName(EDiploOrder Order)
 	case EDiploOrder::RejectPeace:  return TEXT("拒绝议和");
 	case EDiploOrder::SendDelegation: return TEXT("派代表团");
 	default:                        return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDiploOrderName */
+const TCHAR* GetDiploOrderId(EDiploOrder Value)
+{
+	switch (Value)
+	{
+	case EDiploOrder::Guard: return TEXT("Guard");
+	case EDiploOrder::LiftGuard: return TEXT("LiftGuard");
+	case EDiploOrder::FormalWar: return TEXT("FormalWar");
+	case EDiploOrder::SurpriseWar: return TEXT("SurpriseWar");
+	case EDiploOrder::HolyWar: return TEXT("HolyWar");
+	case EDiploOrder::ProposePeace: return TEXT("ProposePeace");
+	case EDiploOrder::AcceptPeace: return TEXT("AcceptPeace");
+	case EDiploOrder::RejectPeace: return TEXT("RejectPeace");
+	case EDiploOrder::SendDelegation: return TEXT("SendDelegation");
+	default: return TEXT("?");
 	}
 }
 
@@ -90,6 +120,29 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOpinionSourceName */
+const TCHAR* GetOpinionSourceId(EOpinionSource Value)
+{
+	switch (Value)
+	{
+	case EOpinionSource::WarOnUs: return TEXT("WarOnUs");
+	case EOpinionSource::WarOnOthers: return TEXT("WarOnOthers");
+	case EOpinionSource::TookOurCities: return TEXT("TookOurCities");
+	case EOpinionSource::MadePeace: return TEXT("MadePeace");
+	case EOpinionSource::TradedWithUs: return TEXT("TradedWithUs");
+	case EOpinionSource::BrokeDeal: return TEXT("BrokeDeal");
+	case EOpinionSource::DemandedFromUs: return TEXT("DemandedFromUs");
+	case EOpinionSource::RejectedDemand: return TEXT("RejectedDemand");
+	case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
+	case EOpinionSource::Story: return TEXT("Story");
+	case EOpinionSource::AtWar: return TEXT("AtWar");
+	case EOpinionSource::Delegation: return TEXT("Delegation");
+	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
+	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
+	default: return TEXT("?");
+	}
+}
+
 static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "记账部分的类数要和 EOpinionSource 前几项对上");
 
 const TCHAR* GetDealItemKindName(EDealItemKind Kind)
@@ -105,6 +158,23 @@ const TCHAR* GetDealItemKindName(EDealItemKind Kind)
 	case EDealItemKind::NoPreachPromise: return TEXT("承诺不传教");
 	case EDealItemKind::OpenBorders:     return TEXT("开放边界");
 	default:                             return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDealItemKindName */
+const TCHAR* GetDealItemKindId(EDealItemKind Value)
+{
+	switch (Value)
+	{
+	case EDealItemKind::Gold: return TEXT("Gold");
+	case EDealItemKind::GoldPerTurn: return TEXT("GoldPerTurn");
+	case EDealItemKind::Resource: return TEXT("Resource");
+	case EDealItemKind::Item: return TEXT("Item");
+	case EDealItemKind::Blueprint: return TEXT("Blueprint");
+	case EDealItemKind::City: return TEXT("City");
+	case EDealItemKind::NoPreachPromise: return TEXT("NoPreachPromise");
+	case EDealItemKind::OpenBorders: return TEXT("OpenBorders");
+	default: return TEXT("?");
 	}
 }
 

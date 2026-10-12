@@ -29,6 +29,23 @@ const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLoyaltyPressureName */
+const TCHAR* GetLoyaltyPressureId(ELoyaltyPressure Value)
+{
+	switch (Value)
+	{
+	case ELoyaltyPressure::CitizenPressure: return TEXT("CitizenPressure");
+	case ELoyaltyPressure::Serenity: return TEXT("Serenity");
+	case ELoyaltyPressure::Governor: return TEXT("Governor");
+	case ELoyaltyPressure::FaithBalance: return TEXT("FaithBalance");
+	case ELoyaltyPressure::Buildings: return TEXT("Buildings");
+	case ELoyaltyPressure::Governance: return TEXT("Governance");
+	case ELoyaltyPressure::Creeds: return TEXT("Creeds");
+	case ELoyaltyPressure::WarWeariness: return TEXT("WarWeariness");
+	default: return TEXT("?");
+	}
+}
+
 
 const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level)
 {

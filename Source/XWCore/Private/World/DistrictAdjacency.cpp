@@ -33,6 +33,31 @@ const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAdjacencySourceName */
+const TCHAR* GetAdjacencySourceId(EAdjacencySource Value)
+{
+	switch (Value)
+	{
+	case EAdjacencySource::Mountain: return TEXT("Mountain");
+	case EAdjacencySource::Woods: return TEXT("Woods");
+	case EAdjacencySource::Rainforest: return TEXT("Rainforest");
+	case EAdjacencySource::Reef: return TEXT("Reef");
+	case EAdjacencySource::River: return TEXT("River");
+	case EAdjacencySource::AnyDistrict: return TEXT("AnyDistrict");
+	case EAdjacencySource::CityCenterDistrict: return TEXT("CityCenterDistrict");
+	case EAdjacencySource::HarborDistrict: return TEXT("HarborDistrict");
+	case EAdjacencySource::WaterInfrastructureDistrict: return TEXT("WaterInfrastructureDistrict");
+	case EAdjacencySource::GovernmentPlazaDistrict: return TEXT("GovernmentPlazaDistrict");
+	case EAdjacencySource::SpecificLandmark: return TEXT("SpecificLandmark");
+	case EAdjacencySource::NaturalWonder: return TEXT("NaturalWonder");
+	case EAdjacencySource::GeothermalFissure: return TEXT("GeothermalFissure");
+	case EAdjacencySource::Wonder: return TEXT("Wonder");
+	case EAdjacencySource::SeaResource: return TEXT("SeaResource");
+	case EAdjacencySource::MineOrQuarry: return TEXT("MineOrQuarry");
+	default: return TEXT("?");
+	}
+}
+
 bool IsAdjacencySourceImplemented(EAdjacencySource Source)
 {
 	switch (Source)
@@ -76,8 +101,8 @@ namespace
 			EDistrictType District = EDistrictType::CityCenter;
 			FAdjacencyRule Rule;
 			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, District, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Source"), &GetAdjacencySourceName, Rule.Source, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldName, Rule.Yield, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Source"), &GetAdjacencySourceId, Rule.Source, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldId, Rule.Yield, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Amount")), Rule.Amount, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerCount")), Rule.PerCount, OutErrors);
 			Rule.Landmark = XWData::ParseIdCell(T, Row, TEXT("Landmark"));

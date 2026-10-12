@@ -20,7 +20,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -30,7 +30,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -40,7 +40,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -50,7 +50,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -60,7 +60,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -70,7 +70,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -80,7 +80,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -90,7 +90,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -100,7 +100,7 @@
     "Civic.Mysticism"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   }
  ],
@@ -243,10 +243,10 @@
    ],
    "Faith": 0,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -258,10 +258,10 @@
    ],
    "Faith": 1,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -291,10 +291,10 @@
    ],
    "Faith": 8,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 20,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 20,
+    "Agility": 10
    }
   },
   {
@@ -306,10 +306,10 @@
    ],
    "Faith": 7,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 25,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
    }
   }
  ],
@@ -320,7 +320,7 @@
     26,
     5
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Do": "Mark"
@@ -329,55 +329,55 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 2,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 3,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 4,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 5,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 6,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 7,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Do": "Creed",
    "Civ": 8,
    "Layer": 1,
-   "Dir": "信仰"
+   "Dir": "Faith"
   },
   {
    "Check": "PersonStatRatio",

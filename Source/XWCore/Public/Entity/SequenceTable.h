@@ -56,6 +56,7 @@ enum class ESequenceRank : uint8
 };
 
 XWCORE_API const TCHAR* GetSequenceRankName(ESequenceRank Rank);
+XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）
 
 /**
  * 人在地图上的移动力（2026-10-03 用户定）：先按**有效敏捷**算出 1~5，再夹进这个序列的范围；

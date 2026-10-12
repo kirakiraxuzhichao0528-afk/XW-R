@@ -30,7 +30,7 @@ namespace
 		{
 			const int32 Before = OutErrors.Num();
 			FPromotionRecipeDef D;
-			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankName, D.From, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankId, D.From, OutErrors);
 			D.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
 			TArray<FName> Names;
 			XWData::ParseIdList(T, Row, TEXT("Kinds"), Names);

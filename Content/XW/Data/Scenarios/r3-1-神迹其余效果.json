@@ -85,10 +85,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 15,
-    "耐力": 15,
-    "智力": 15,
-    "敏捷": 15
+    "Strength": 15,
+    "Endurance": 15,
+    "Intelligence": 15,
+    "Agility": 15
    }
   },
   {
@@ -100,10 +100,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -115,10 +115,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -130,10 +130,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -205,7 +205,7 @@
     20,
     5
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Do": "Landmark",
@@ -229,7 +229,7 @@
     25,
     5
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Check": "FreshWater",
@@ -384,7 +384,7 @@
     30,
     11
    ],
-   "Terrain": "湖泊"
+   "Terrain": "Lake"
   },
   {
    "Do": "Landmark",

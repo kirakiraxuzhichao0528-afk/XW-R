@@ -63,9 +63,9 @@ namespace
 			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 没填"), *Table.Where(Row, TEXT("Name")))); }
 			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s 名字重复「%s」"), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
 
-			XWData::ParseEnumCell(Table, Row, TEXT("Grade"), &GetSkillGradeName, Def.Grade, OutErrors);
-			XWData::ParseEnumCell(Table, Row, TEXT("Kind"), &GetSkillKindName, Def.Kind, OutErrors, /*bAllowEmpty=*/true);
-			XWData::ParseEnumList(Table, Row, TEXT("Weapon"), &GetSkillWeaponName, Def.Weapons, OutErrors);
+			XWData::ParseEnumCell(Table, Row, TEXT("Grade"), &GetSkillGradeId, Def.Grade, OutErrors);
+			XWData::ParseEnumCell(Table, Row, TEXT("Kind"), &GetSkillKindId, Def.Kind, OutErrors, /*bAllowEmpty=*/true);
+			XWData::ParseEnumList(Table, Row, TEXT("Weapon"), &GetSkillWeaponId, Def.Weapons, OutErrors);
 			if (!Table.Get(Row, CRange).IsEmpty())
 			{
 				XWData::ParseInt(Table, Row, CRange, Def.Range, OutErrors);

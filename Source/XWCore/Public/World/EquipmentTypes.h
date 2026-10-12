@@ -25,6 +25,7 @@
 enum class EEquipSlot : uint8 { MainHand = 0, OffHand, Armor, Num };   // 主手 · 副手 · 防具
 
 XWCORE_API const TCHAR* GetEquipSlotName(EEquipSlot Slot);
+XWCORE_API const TCHAR* GetEquipSlotId(EEquipSlot Slot);   // 英文 Id（日语版 T-1a）
 
 /** 装备品级倍率的可调参数（数值在 `Params.csv` 的 Equipment 段） */
 struct FEquipmentParams

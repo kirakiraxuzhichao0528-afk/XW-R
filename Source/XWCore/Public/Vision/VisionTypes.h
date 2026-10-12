@@ -54,6 +54,7 @@ enum class EIntelLayer : uint8
 };
 
 XWCORE_API const TCHAR* GetIntelLayerName(EIntelLayer Layer);
+XWCORE_API const TCHAR* GetIntelLayerId(EIntelLayer Layer);   // 英文 Id（日语版 T-1a）
 
 
 /** 视野参数 */

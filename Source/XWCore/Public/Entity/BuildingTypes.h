@@ -59,6 +59,7 @@ enum class EBuildingAbility : uint8
 };
 
 XWCORE_API const TCHAR* GetBuildingAbilityName(EBuildingAbility Ability);
+XWCORE_API const TCHAR* GetBuildingAbilityId(EBuildingAbility Ability);   // 英文 Id（日语版 T-1a）
 
 
 /**

@@ -40,8 +40,11 @@ enum class EOracleReward : uint8
 };
 
 XWCORE_API const TCHAR* GetOracleThemeName(EOracleTheme Theme);
+XWCORE_API const TCHAR* GetOracleThemeId(EOracleTheme Theme);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement);
+XWCORE_API const TCHAR* GetOracleRequirementId(EOracleRequirement Requirement);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetOracleRewardName(EOracleReward Reward);
+XWCORE_API const TCHAR* GetOracleRewardId(EOracleReward Reward);   // 英文 Id（日语版 T-1a）
 
 struct FOracleRewardLine
 {

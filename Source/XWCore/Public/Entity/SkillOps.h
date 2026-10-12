@@ -194,6 +194,7 @@ enum class EEffectVerb : uint8
 };
 
 XWCORE_API const TCHAR* GetEffectVerbName(EEffectVerb Verb);
+XWCORE_API const TCHAR* GetEffectVerbId(EEffectVerb Verb);   // 英文 Id（日语版 T-1a）
 
 
 // ---------------------------------------------------------------------------
@@ -257,6 +258,7 @@ enum class EOpTarget : uint8
 };
 
 XWCORE_API const TCHAR* GetOpTargetName(EOpTarget Target);
+XWCORE_API const TCHAR* GetOpTargetId(EOpTarget Target);   // 英文 Id（日语版 T-1a）
 
 
 // ---------------------------------------------------------------------------
@@ -481,6 +483,7 @@ enum class EDamageFilter : uint8
 
 /** 伤害类型的中文名（`SkillEffects.json` 的「伤害类型」栏按它认） */
 XWCORE_API const TCHAR* GetDamageFilterName(EDamageFilter Filter);
+XWCORE_API const TCHAR* GetDamageFilterId(EDamageFilter Filter);   // 英文 Id（日语版 T-1a）
 
 
 /** ⭐ 作用在「造成」还是「受到」—— ⚠️ 参照 §2-7 点名这两个必须分开 */

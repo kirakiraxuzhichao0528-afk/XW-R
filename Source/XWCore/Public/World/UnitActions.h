@@ -98,6 +98,7 @@ enum class EUnitActionResult : uint8
 };
 
 XWCORE_API const TCHAR* GetUnitActionName(EUnitAction Action);
+XWCORE_API const TCHAR* GetUnitActionId(EUnitAction Action);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetUnitActionResultName(EUnitActionResult Result);
 
 

@@ -14,8 +14,8 @@
   {"Id": "甲民4", "Civ": 0, "InCity": "甲城"},
   {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
   {"Id": "甲伤2", "Civ": 0, "Tile": [10, 8], "Divinity": 50},
-  {"Id": "甲护1", "Civ": 0, "Tile": [10, 9], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
-  {"Id": "甲护2", "Civ": 0, "Tile": [9, 8], "Divinity": 100, "Attr": {"力量": 15, "耐力": 15, "智力": 10, "敏捷": 12}},
+  {"Id": "甲护1", "Civ": 0, "Tile": [10, 9], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
+  {"Id": "甲护2", "Civ": 0, "Tile": [9, 8], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "弱狼", "Monster": "腐鬃狼", "Tile": [11, 8], "Divinity": 5}
  ],
  "Steps": [
@@ -28,7 +28,7 @@
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Check": "Dead", "Who": "弱狼"},
-  {"Check": "LogHas", "Verb": "救助", "Source": "规则", "Ok": true},
+  {"Check": "LogHas", "Verb": "RescueFallen", "Source": "Rule", "Ok": true},
   {"Check": "Dead", "Who": "甲伤2", "Is": false},
   {"Check": "OnMap", "Who": "甲伤2", "Is": false},
   {"Check": "Conservation"}

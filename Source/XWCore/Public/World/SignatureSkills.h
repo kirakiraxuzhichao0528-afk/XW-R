@@ -22,8 +22,11 @@ enum class ESkillKind : uint8 { Active = 0, Passive, Pursuit, Domain, Num };    
 enum class ESkillWeapon : uint8 { Raid = 0, Melee, Ranged, Any, Num };          // 突袭 · 阵战 · 远射 · 全
 
 XWCORE_API const TCHAR* GetSkillGradeName(ESkillGrade Grade);
+XWCORE_API const TCHAR* GetSkillGradeId(ESkillGrade Grade);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetSkillKindName(ESkillKind Kind);
+XWCORE_API const TCHAR* GetSkillKindId(ESkillKind Kind);   // 英文 Id（日语版 T-1a）
 XWCORE_API const TCHAR* GetSkillWeaponName(ESkillWeapon Weapon);
+XWCORE_API const TCHAR* GetSkillWeaponId(ESkillWeapon Weapon);   // 英文 Id（日语版 T-1a）
 
 /** 一条自带术式（CSV 一行） */
 struct FSignatureSkillDef

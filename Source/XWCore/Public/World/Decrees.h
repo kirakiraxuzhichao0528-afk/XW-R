@@ -21,6 +21,7 @@ class FXWWorld;
 enum class EDecreeScale : uint8 { Strength = 0, Endurance, Intelligence, Average, Num };
 
 XWCORE_API const TCHAR* GetDecreeScaleName(EDecreeScale Scale);
+XWCORE_API const TCHAR* GetDecreeScaleId(EDecreeScale Scale);   // 英文 Id（日语版 T-1a）
 
 /** 一张神令（CSV 一行） */
 struct FDecreeDef

@@ -23,14 +23,14 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
 
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "出城", "Source": "规则", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "出城", "Has": false },
+  { "Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "LeaveCity", "Has": false },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "建城", "Source": "规则", "Ok": true },
+  { "Check": "LogHas", "Verb": "FoundCity", "Source": "Rule", "Ok": true },
   { "Check": "Conservation" }
  ]
 }

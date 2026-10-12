@@ -36,6 +36,7 @@ enum class ELandmarkClass : uint8
 };
 
 XWCORE_API const TCHAR* GetLandmarkClassName(ELandmarkClass Class);
+XWCORE_API const TCHAR* GetLandmarkClassId(ELandmarkClass Class);   // 英文 Id（日语版 T-1a）
 
 /** 放在哪（神迹表第三节）。多格神迹的每一格都要满足，且连成一片 */
 enum class ELandmarkSite : uint8
@@ -63,6 +64,7 @@ enum class ELandmarkSite : uint8
 };
 
 XWCORE_API const TCHAR* GetLandmarkSiteName(ELandmarkSite Site);
+XWCORE_API const TCHAR* GetLandmarkSiteId(ELandmarkSite Site);   // 英文 Id（日语版 T-1a）
 
 /** 奖励形状：双 S，或一个 S + 两个 A */
 enum class ELandmarkReward : uint8
@@ -74,6 +76,7 @@ enum class ELandmarkReward : uint8
 };
 
 XWCORE_API const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward);
+XWCORE_API const TCHAR* GetLandmarkRewardId(ELandmarkReward Reward);   // 英文 Id（日语版 T-1a）
 
 /**
  * 组合进来的文明6 原有效果。
@@ -107,6 +110,7 @@ enum class ELandmarkEffect : uint8
 };
 
 XWCORE_API const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect);
+XWCORE_API const TCHAR* GetLandmarkEffectId(ELandmarkEffect Effect);   // 英文 Id（日语版 T-1a）
 
 struct FLandmarkDef
 {

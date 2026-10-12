@@ -67,7 +67,7 @@
   {
    "Do": "Treasury",
    "Civ": 0,
-   "Yield": "金币",
+   "Yield": "Gold",
    "Value": 3000
   },
   {
@@ -85,14 +85,14 @@
     6,
     5
    ],
-   "Terrain": "沙漠",
-   "Feature": "无",
-   "Elevation": "平地"
+   "Terrain": "Desert",
+   "Feature": "None",
+   "Elevation": "Flat"
   },
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "排建筑",
+   "Verb": "EnqueueBuilding",
    "City": "甲城",
    "Id": "Shrine",
    "Tile": [
@@ -103,7 +103,7 @@
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "排构筑神迹",
+   "Verb": "EnqueueWonder",
    "City": "甲城",
    "Id": "Pyramids",
    "Tile": [
@@ -126,13 +126,13 @@
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "撤下",
+   "Verb": "Dequeue",
    "City": "甲城"
   },
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "排构筑神迹",
+   "Verb": "EnqueueWonder",
    "City": "甲城",
    "Id": "Pyramids",
    "Tile": [
@@ -143,7 +143,7 @@
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "购买",
+   "Verb": "Purchase",
    "City": "甲城",
    "Id": "Monument",
    "Tile": [
@@ -155,7 +155,7 @@
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "购买",
+   "Verb": "Purchase",
    "City": "甲城",
    "Id": "Pyramids",
    "Tile": [
@@ -167,14 +167,14 @@
   {
    "Check": "LogHas",
    "Who": "甲王",
-   "Verb": "购买",
+   "Verb": "Purchase",
    "Id": "Pyramids",
    "Ok": true
   },
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "购买",
+   "Verb": "Purchase",
    "City": "甲城",
    "Id": "Pyramids",
    "Tile": [
@@ -187,7 +187,7 @@
   {
    "Do": "Cmd",
    "Who": "甲王",
-   "Verb": "排建筑",
+   "Verb": "EnqueueBuilding",
    "City": "甲城",
    "Id": "Shrine",
    "Tile": [

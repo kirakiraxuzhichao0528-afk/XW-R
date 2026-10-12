@@ -12,7 +12,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   },
   {
@@ -21,7 +21,7 @@
     "Extra.Covenant"
    ],
    "Treasury": {
-    "信仰": 20
+    "Faith": 20
    }
   }
  ],
@@ -48,7 +48,7 @@
    "Id": "甲非",
    "Civ": 0,
    "InCity": "甲城",
-   "Rank": "初阶非凡者"
+   "Rank": "LowExtraordinary"
   },
   {
    "Id": "甲民",
@@ -66,19 +66,19 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 1,
-   "Dir": "产出"
+   "Dir": "Output"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 1,
-   "Dir": "产出"
+   "Dir": "Output"
   },
   {
    "Do": "Creed",
    "Civ": 1,
    "Layer": 2,
-   "Dir": "产出",
+   "Dir": "Output",
    "Expect": "RankNotReached"
   },
   {
@@ -99,13 +99,13 @@
    "Do": "Creed",
    "Civ": 0,
    "Layer": 2,
-   "Dir": "产出"
+   "Dir": "Output"
   },
   {
    "Check": "Creed",
    "Civ": 0,
    "Layer": 2,
-   "Dir": "产出"
+   "Dir": "Output"
   }
  ]
 }

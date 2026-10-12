@@ -1,16 +1,16 @@
-﻿# 区域相邻加成（一条一行）。规则见 docs/基地/1-规格/10-建筑与改良.md「相邻加成」；照文明6 真值（docs/基地/4-参照/参照-文明6区域与改良.md）。District 填区域英文 id；Source 填 山脉 / 森林 / 雨林 / 礁石 / 河流 / 区域 / 城市中心 / 政府广场 / 自然奇观 / 指定神迹 / 地热裂缝 / 矿场/采石场 …；Landmark 只在「指定神迹」时填神迹 Id；每 PerCount 个算一次（向下取整）；邻格按格数，和区域高度层差两层以上（断崖）的不算；英灵场、保护区、政府广场、市中心没有相邻加成
+﻿# 区域相邻加成（一条一行）。规则见 docs/基地/1-规格/10-建筑与改良.md「相邻加成」；照文明6 真值（docs/基地/4-参照/参照-文明6区域与改良.md）。District 填区域英文 id；Source 填 Mountain / Woods / Rainforest / Reef / River / AnyDistrict / CityCenterDistrict / GovernmentPlazaDistrict / NaturalWonder / SpecificLandmark / GeothermalFissure / MineOrQuarry …；Yield 填产出英文 Id；Landmark 只在 SpecificLandmark 时填神迹 Id；每 PerCount 个算一次（向下取整）；邻格按格数，和区域高度层差两层以上（断崖）的不算；英灵场、保护区、政府广场、市中心没有相邻加成
 District,Source,Landmark,Yield,Amount,PerCount
-HolySite,自然奇观,,信仰,2,1
-HolySite,山脉,,信仰,1,1
-HolySite,森林,,信仰,1,2
-HolySite,区域,,信仰,1,2
-HolySite,政府广场,,信仰,1,1
-HolySite,指定神迹,NW.WhiteTerrace,信仰,1,1
-Campus,山脉,,科技,1,1
-Campus,雨林,,科技,1,2
-Campus,区域,,科技,1,2
-Campus,礁石,,科技,2,1
-Campus,地热裂缝,,科技,2,1
-Campus,政府广场,,科技,1,1
-Campus,指定神迹,NW.BoneReef,科技,2,1
-Campus,指定神迹,NW.WhiteTerrace,科技,2,1
+HolySite,NaturalWonder,,Faith,2,1
+HolySite,Mountain,,Faith,1,1
+HolySite,Woods,,Faith,1,2
+HolySite,AnyDistrict,,Faith,1,2
+HolySite,GovernmentPlazaDistrict,,Faith,1,1
+HolySite,SpecificLandmark,NW.WhiteTerrace,Faith,1,1
+Campus,Mountain,,Science,1,1
+Campus,Rainforest,,Science,1,2
+Campus,AnyDistrict,,Science,1,2
+Campus,Reef,,Science,2,1
+Campus,GeothermalFissure,,Science,2,1
+Campus,GovernmentPlazaDistrict,,Science,1,1
+Campus,SpecificLandmark,NW.BoneReef,Science,2,1
+Campus,SpecificLandmark,NW.WhiteTerrace,Science,2,1

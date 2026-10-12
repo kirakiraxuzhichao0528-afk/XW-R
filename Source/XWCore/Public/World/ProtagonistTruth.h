@@ -18,6 +18,7 @@ class FXWWorld;
 enum class ETruthTarget : uint8 { Tile = 0, Person, Civilization, None, Num };
 
 XWCORE_API const TCHAR* GetTruthTargetName(ETruthTarget Target);
+XWCORE_API const TCHAR* GetTruthTargetId(ETruthTarget Target);   // 英文 Id（日语版 T-1a）
 
 struct FTruthQuestionDef
 {

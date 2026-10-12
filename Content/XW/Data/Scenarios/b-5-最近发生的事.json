@@ -14,8 +14,8 @@
   { "Id": "甲二民", "Civ": 0, "InCity": "甲二城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
   { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
-  { "Id": "甲兵", "Civ": 0, "Tile": [ 14, 10 ], "Divinity": 100, "Attr": { "力量": 15, "耐力": 12, "智力": 12, "敏捷": 12 } },
-  { "Id": "乙A", "Civ": 1, "Tile": [ 15, 10 ], "Divinity": 100, "Attr": { "力量": 10, "耐力": 10, "智力": 10, "敏捷": 10 } },
+  { "Id": "甲兵", "Civ": 0, "Tile": [ 14, 10 ], "Divinity": 100, "Attr": { "Strength": 15, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
+  { "Id": "乙A", "Civ": 1, "Tile": [ 15, 10 ], "Divinity": 100, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
   { "Id": "甲观", "Civ": 0, "Tile": [ 13, 11 ] },
   { "Id": "丙远", "Civ": 2, "Tile": [ 28, 4 ] },
   { "Id": "甲开", "Civ": 0, "Tile": [ 14, 16 ] }
@@ -26,26 +26,26 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
 
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "攻击", "Tile": [ 15, 10 ] },
-  { "Check": "Obs", "Who": "乙A", "Event": "挨打", "EventOther": "甲兵" },
-  { "Check": "Obs", "Who": "甲观", "Event": "挨打" },
-  { "Check": "Obs", "Who": "丙远", "Event": "挨打", "Has": false },
-  { "Check": "Obs", "Who": "甲兵", "Event": "进入交战" },
+  { "Do": "Cmd", "Who": "甲兵", "Verb": "Attack", "Tile": [ 15, 10 ] },
+  { "Check": "Obs", "Who": "乙A", "Event": "Attacked", "EventOther": "甲兵" },
+  { "Check": "Obs", "Who": "甲观", "Event": "Attacked" },
+  { "Check": "Obs", "Who": "丙远", "Event": "Attacked", "Has": false },
+  { "Check": "Obs", "Who": "甲兵", "Event": "EnteredBattle" },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Pottery", "ExpectFail": false },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "选研究", "Id": "Tech.Bogus", "ExpectFail": true },
-  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "选研究" },
-  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "买地", "Has": false },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery", "ExpectFail": false },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "ExpectFail": true },
+  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "SetResearch" },
+  { "Check": "ObsCity", "City": "甲二城", "KingOrder": "BuyTile", "Has": false },
 
-  { "Do": "Cmd", "Who": "甲开", "Verb": "建城" },
-  { "Check": "ObsCiv", "Civ": 0, "Event": "建城", "EventWho": "甲开" },
-  { "Check": "ObsCiv", "Civ": 1, "Of": 0, "Intel": "L1 地理" },
-  { "Check": "ObsCiv", "Civ": 1, "Event": "建城", "EventWho": "甲开", "Has": false },
+  { "Do": "Cmd", "Who": "甲开", "Verb": "FoundCity" },
+  { "Check": "ObsCiv", "Civ": 0, "Event": "CityFounded", "EventWho": "甲开" },
+  { "Check": "ObsCiv", "Civ": 1, "Of": 0, "Intel": "Geography" },
+  { "Check": "ObsCiv", "Civ": 1, "Event": "CityFounded", "EventWho": "甲开", "Has": false },
 
   { "Do": "EndTurn" },
-  { "Check": "Obs", "Who": "乙A", "Event": "挨打" },
+  { "Check": "Obs", "Who": "乙A", "Event": "Attacked" },
   { "Do": "EndTurn" },
-  { "Check": "Obs", "Who": "乙A", "Event": "挨打", "Has": false },
+  { "Check": "Obs", "Who": "乙A", "Event": "Attacked", "Has": false },
   { "Check": "Conservation" }
  ]
 }

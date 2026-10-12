@@ -22,10 +22,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -45,10 +45,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -81,10 +81,10 @@
    "InCity": "乙城",
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -119,7 +119,7 @@
     36,
     10
    ],
-   "Yield": "食物",
+   "Yield": "Food",
    "Is": 4
   },
   {
@@ -170,7 +170,7 @@
     36,
     10
    ],
-   "Yield": "食物",
+   "Yield": "Food",
    "Is": 3
   },
   {

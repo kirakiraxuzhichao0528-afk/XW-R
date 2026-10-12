@@ -23,6 +23,21 @@ const TCHAR* GetUnitActionName(EUnitAction Action)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetUnitActionName */
+const TCHAR* GetUnitActionId(EUnitAction Value)
+{
+	switch (Value)
+	{
+	case EUnitAction::ClearWoods: return TEXT("ClearWoods");
+	case EUnitAction::ClearRainforest: return TEXT("ClearRainforest");
+	case EUnitAction::DrainMarsh: return TEXT("DrainMarsh");
+	case EUnitAction::HarvestCopper: return TEXT("HarvestCopper");
+	case EUnitAction::HarvestStone: return TEXT("HarvestStone");
+	case EUnitAction::HarvestFarmBonus: return TEXT("HarvestFarmBonus");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetUnitActionResultName(EUnitActionResult Result)
 {
 	switch (Result)

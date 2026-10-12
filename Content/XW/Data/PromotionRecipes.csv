@@ -1,11 +1,11 @@
-﻿# 晋升配方：每条途径从这一阶晋升要吃哪几种安抚物（ER-6-11g a）。规则见 docs/基地/1-规格/附表/资源表.md §三；From 填序列中文名，Pathway 填途径 Id，Kinds 填安抚物种类名（「A | B」，件数要等于 SequencePromotion.csv 那一阶的 Count，不看顺序；空 = 任意几种不同的）；品级看 SequencePromotion.csv；现在只有凡人这一阶
+﻿# 晋升配方：每条途径从这一阶晋升要吃哪几种安抚物（ER-6-11g a）。规则见 docs/基地/1-规格/附表/资源表.md §三；From 填序列英文 Id，Pathway 填途径 Id，Kinds 填安抚物种类名（「A | B」，件数要等于 SequencePromotion.csv 那一阶的 Count，不看顺序；空 = 任意几种不同的）；品级看 SequencePromotion.csv；现在只有凡人这一阶
 From,Pathway,Kinds
-凡人,Path.Slumber,梦脂 | 珊泪
-凡人,Path.Yellow,冢花 | 灰盐
-凡人,Path.Deep,潮骨 | 河泥珀
-凡人,Path.Wind,风絮 | 静水珠
-凡人,Path.Ember,熔心 | 风絮
-凡人,Path.Torpor,止息霜 | 寒魄
-凡人,Path.Scale,冢花 | 木髓
-凡人,Path.Gaze,泉晶 | 寒魄
-凡人,Path.Yog,
+Mortal,Path.Slumber,梦脂 | 珊泪
+Mortal,Path.Yellow,冢花 | 灰盐
+Mortal,Path.Deep,潮骨 | 河泥珀
+Mortal,Path.Wind,风絮 | 静水珠
+Mortal,Path.Ember,熔心 | 风絮
+Mortal,Path.Torpor,止息霜 | 寒魄
+Mortal,Path.Scale,冢花 | 木髓
+Mortal,Path.Gaze,泉晶 | 寒魄
+Mortal,Path.Yog,

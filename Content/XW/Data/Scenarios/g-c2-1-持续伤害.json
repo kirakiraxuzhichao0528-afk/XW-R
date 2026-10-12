@@ -31,13 +31,13 @@
    "Id": "余甲",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Skills": [
     "焚天业火·归墟"
@@ -47,13 +47,13 @@
    "Id": "余乙",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Skills": [
     "奇计迭火"
@@ -63,13 +63,13 @@
    "Id": "余丙",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 30,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 30,
+    "Agility": 30
    },
    "Skills": [
     "焚天业火·归墟"
@@ -79,13 +79,13 @@
    "Id": "余丁",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 25
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 25
    },
    "Skills": [
     "焚天业火·归墟"
@@ -95,13 +95,13 @@
    "Id": "余戊",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 60,
-    "敏捷": 20
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 60,
+    "Agility": 20
    },
    "Skills": [
     "焚天业火·归墟"
@@ -111,13 +111,13 @@
    "Id": "鳞甲",
    "Civ": 1,
    "InCity": "鳞城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Skills": [
     "天罚咒蚀"
@@ -127,13 +127,13 @@
    "Id": "鳞乙",
    "Civ": 1,
    "InCity": "鳞城",
-   "Rank": "初阶非凡者",
+   "Rank": "LowExtraordinary",
    "Divinity": 200,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 30
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 30
    },
    "Skills": [
     "逆毒慑心"
@@ -148,10 +148,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -163,10 +163,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -178,10 +178,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -193,10 +193,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -208,10 +208,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -223,10 +223,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   },
   {
@@ -238,10 +238,10 @@
    ],
    "Divinity": 100,
    "Attr": {
-    "力量": 12,
-    "耐力": 12,
-    "智力": 12,
-    "敏捷": 12
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
    }
   }
  ],

@@ -38,10 +38,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 15,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 15,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    },
    "Rogue": true
   },
@@ -54,10 +54,10 @@
    ],
    "Divinity": 60,
    "Attr": {
-    "力量": 15,
-    "耐力": 10,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 15,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
    }
   },
   {
@@ -75,10 +75,10 @@
    "InCity": "乙城",
    "Divinity": 60,
    "Attr": {
-    "力量": 10,
-    "耐力": 20,
-    "智力": 10,
-    "敏捷": 10
+    "Strength": 10,
+    "Endurance": 20,
+    "Intelligence": 10,
+    "Agility": 10
    }
   }
  ],

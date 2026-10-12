@@ -54,7 +54,7 @@ namespace
 			FQuestionnaireItem Item;
 			Item.Prompt = T.Get(Row, T.FindColumn(TEXT("Prompt")));
 			if (Item.Prompt.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Prompt")) + TEXT(" 没填")); }
-			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisName, Item.Axis, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisId, Item.Axis, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), Item.Weight, OutErrors);
 			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(Item)); }
 		}

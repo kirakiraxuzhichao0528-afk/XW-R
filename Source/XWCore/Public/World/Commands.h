@@ -43,6 +43,7 @@ enum class ECommandSource : uint8
 };
 
 XWCORE_API const TCHAR* GetCommandSourceName(ECommandSource Source);
+XWCORE_API const TCHAR* GetCommandSourceId(ECommandSource Source);   // 英文 Id（日语版 T-1a）
 
 /** 动词：行动清单（`3-计划/AI-行动清单.md`）里的每一条。⚠️ 只往末尾加，日志里记的是中文名，不是数值 */
 enum class ECommandVerb : uint8
@@ -120,6 +121,7 @@ enum class ECommandVerb : uint8
 };
 
 XWCORE_API const TCHAR* GetCommandVerbName(ECommandVerb Verb);
+XWCORE_API const TCHAR* GetCommandVerbId(ECommandVerb Verb);   // 英文 Id（日语版 T-1a）
 XWCORE_API ECommandRole GetCommandVerbRole(ECommandVerb Verb);
 
 /** 一条指令。参数按动词取用（见上面每个动词的注释），用不到的留空 */

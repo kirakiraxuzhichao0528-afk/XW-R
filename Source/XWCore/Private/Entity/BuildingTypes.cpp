@@ -29,6 +29,16 @@ const TCHAR* GetBuildingAbilityName(EBuildingAbility Ability)
 	}
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetBuildingAbilityName */
+const TCHAR* GetBuildingAbilityId(EBuildingAbility Value)
+{
+	switch (Value)
+	{
+	case EBuildingAbility::None: return TEXT("None");
+	default: return TEXT("?");
+	}
+}
+
 namespace XWBuilding
 {
 
@@ -62,7 +72,7 @@ namespace
 			TEXT("BreathtakingNeighborYields"), TEXT("SkillGrades") };
 
 		TArray<FString> Districts;
-		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeName((EDistrictType)Index)); }
+		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
 
 		TArray<FBuildingDef> Out;
 		FXWCsvTable T;
@@ -93,7 +103,7 @@ namespace
 				bool bFound = false;
 				for (int32 Index = 0; Index < (int32)EBuildingAbility::Num; ++Index)
 				{
-					if (Name == GetBuildingAbilityName((EBuildingAbility)Index)) { D.Abilities.Add((EBuildingAbility)Index); bFound = true; break; }
+					if (Name == GetBuildingAbilityId((EBuildingAbility)Index)) { D.Abilities.Add((EBuildingAbility)Index); bFound = true; break; }
 				}
 				if (!bFound) { OutErrors.Add(FString::Printf(TEXT("%s 没有能力「%s」"), *T.Where(Row, TEXT("Abilities")), *Name)); }
 			}
@@ -141,7 +151,7 @@ namespace
 			if (XWData::ParseIntOrZero(T, Row, C(TEXT("MaxCraftTier")), Tier, OutErrors)) { D.MaxCraftTier = (uint8)FMath::Clamp(Tier, 0, 255); }
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("WallDamageReductionPercent")), D.WallDamageReductionPercent, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("SkillGrades"), &GetSkillGradeName, D.SkillGrades, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("SkillGrades"), &GetSkillGradeId, D.SkillGrades, OutErrors);
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{

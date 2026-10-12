@@ -12,16 +12,56 @@ const TCHAR* GetSkillGradeName(ESkillGrade Grade)
 	return (int32)Grade < UE_ARRAY_COUNT(Names) ? Names[(int32)Grade] : TEXT("?");
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillGradeName */
+const TCHAR* GetSkillGradeId(ESkillGrade Value)
+{
+	switch (Value)
+	{
+	case ESkillGrade::D: return TEXT("D");
+	case ESkillGrade::C: return TEXT("C");
+	case ESkillGrade::B: return TEXT("B");
+	case ESkillGrade::A: return TEXT("A");
+	case ESkillGrade::S: return TEXT("S");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetSkillKindName(ESkillKind Kind)
 {
 	static const TCHAR* Names[] = { TEXT("主动"), TEXT("被动"), TEXT("追击"), TEXT("领域") };
 	return (int32)Kind < UE_ARRAY_COUNT(Names) ? Names[(int32)Kind] : TEXT("?");
 }
 
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillKindName */
+const TCHAR* GetSkillKindId(ESkillKind Value)
+{
+	switch (Value)
+	{
+	case ESkillKind::Active: return TEXT("Active");
+	case ESkillKind::Passive: return TEXT("Passive");
+	case ESkillKind::Pursuit: return TEXT("Pursuit");
+	case ESkillKind::Domain: return TEXT("Domain");
+	default: return TEXT("?");
+	}
+}
+
 const TCHAR* GetSkillWeaponName(ESkillWeapon Weapon)
 {
 	static const TCHAR* Names[] = { TEXT("突袭"), TEXT("阵战"), TEXT("远射"), TEXT("全") };
 	return (int32)Weapon < UE_ARRAY_COUNT(Names) ? Names[(int32)Weapon] : TEXT("?");
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillWeaponName */
+const TCHAR* GetSkillWeaponId(ESkillWeapon Value)
+{
+	switch (Value)
+	{
+	case ESkillWeapon::Raid: return TEXT("Raid");
+	case ESkillWeapon::Melee: return TEXT("Melee");
+	case ESkillWeapon::Ranged: return TEXT("Ranged");
+	case ESkillWeapon::Any: return TEXT("Any");
+	default: return TEXT("?");
+	}
 }
 
 namespace XWSignatureSkills
@@ -83,9 +123,11 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("SourceName"), TEXT("Grade"),
 			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Duration"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
 			TEXT("Scaling"), TEXT("Pathway"), TEXT("Notes") };
-		static const TArray<FString> Grades = { TEXT("D"), TEXT("C"), TEXT("B"), TEXT("A"), TEXT("S") };
-		static const TArray<FString> Kinds = { TEXT("主动"), TEXT("被动"), TEXT("追击"), TEXT("领域") };
-		static const TArray<FString> Weapons = { TEXT("突袭"), TEXT("阵战"), TEXT("远射"), TEXT("全") };
+		// 格子里写英文 Id（日语版 T-1a）
+		TArray<FString> Grades, Kinds, Weapons;
+		for (int32 I = 0; I < (int32)ESkillGrade::Num; ++I) { Grades.Add(GetSkillGradeId((ESkillGrade)I)); }
+		for (int32 I = 0; I < (int32)ESkillKind::Num; ++I) { Kinds.Add(GetSkillKindId((ESkillKind)I)); }
+		for (int32 I = 0; I < (int32)ESkillWeapon::Num; ++I) { Weapons.Add(GetSkillWeaponId((ESkillWeapon)I)); }
 
 		TArray<FSignatureSkillDef> Out;
 		FXWCsvTable Table;

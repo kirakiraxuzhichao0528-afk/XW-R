@@ -63,6 +63,7 @@ enum class EResourceClass : uint8
 
 /** 资源类别的中文名（数据表里填这个）：奖励 · 安抚物 · 战略 · 奇珍 */
 XWCORE_API const TCHAR* GetResourceClassName(EResourceClass Class);
+XWCORE_API const TCHAR* GetResourceClassId(EResourceClass Class);   // 英文 Id（日语版 T-1a）
 
 /**
  * ⭐ 一条放置条目（2026-09-24，照 civilopedia 资源页「放置」栏）。

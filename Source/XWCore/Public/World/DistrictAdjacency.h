@@ -101,6 +101,7 @@ enum class EAdjacencySource : uint8
 };
 
 XWCORE_API const TCHAR* GetAdjacencySourceName(EAdjacencySource Source);
+XWCORE_API const TCHAR* GetAdjacencySourceId(EAdjacencySource Source);   // 英文 Id（日语版 T-1a）
 
 /** 这种相邻源当前有没有内容支撑。false 的会被跳过，且面板上应当标注 */
 XWCORE_API bool IsAdjacencySourceImplemented(EAdjacencySource Source);

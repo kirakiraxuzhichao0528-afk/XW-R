@@ -1,9 +1,9 @@
 ﻿# 构筑神迹（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；这里只有名字、造价、自带产出 / 住房和给人看的放置要求——放置规则与特殊效果在代码里（World/Wonders.cpp），加新行要同时补代码
 Id,Name,Civ6Name,ProductionCost,Yields,Housing,Placement
 GreatBath,洗礼池,大浴场,180,,3,沙漠 / 草原 / 平原上的泛滥平原
-Stonehenge,巨石阵,巨石阵,180,信仰 2,,草原或平原，邻接石材
+Stonehenge,巨石阵,巨石阵,180,Faith 2,,草原或平原，邻接石材
 HangingGardens,悬圃,空中花园,180,,2,临河
-Etemenanki,通天塔,埃特曼安吉神庙,220,科技 2,,沼泽，或沙漠 / 草原上的泛滥平原
-TempleOfArtemis,月狩祠,阿耳忒弥斯神庙,180,食物 4,3,邻接营地
-Pyramids,巨陵,金字塔,220,文化 2,,沙漠（含泛滥平原），不能是丘陵
-Oracle,占星台,神谕,290,文化 1 · 信仰 1,,草原 / 平原 / 冻土上的丘陵
+Etemenanki,通天塔,埃特曼安吉神庙,220,Science 2,,沼泽，或沙漠 / 草原上的泛滥平原
+TempleOfArtemis,月狩祠,阿耳忒弥斯神庙,180,Food 4,3,邻接营地
+Pyramids,巨陵,金字塔,220,Culture 2,,沙漠（含泛滥平原），不能是丘陵
+Oracle,占星台,神谕,290,Culture 1 · Faith 1,,草原 / 平原 / 冻土上的丘陵

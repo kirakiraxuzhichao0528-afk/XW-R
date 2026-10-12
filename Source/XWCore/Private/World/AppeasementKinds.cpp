@@ -32,10 +32,10 @@ namespace
 			FAppeasementKindDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
-			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureName, D.Features, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationName, D.Elevations, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainName, D.Terrains, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("Attributes"), &GetAttributeName, D.Attributes, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureId, D.Features, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationId, D.Elevations, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainId, D.Terrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Attributes"), &GetAttributeId, D.Attributes, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			{
 				TSet<EAttribute> Distinct(D.Attributes);

@@ -55,6 +55,7 @@ enum class EDiplomaticState : uint8
 };
 
 XWCORE_API const TCHAR* GetDiplomaticStateName(EDiplomaticState State);
+XWCORE_API const TCHAR* GetDiplomaticStateId(EDiplomaticState State);   // 英文 Id（日语版 T-1a）
 
 /** 王的外交指令（w2） */
 enum class EDiploOrder : uint8
@@ -73,6 +74,7 @@ enum class EDiploOrder : uint8
 };
 
 XWCORE_API const TCHAR* GetDiploOrderName(EDiploOrder Order);
+XWCORE_API const TCHAR* GetDiploOrderId(EDiploOrder Order);   // 英文 Id（日语版 T-1a）
 
 enum class EDiploOrderResult : uint8
 {
@@ -111,6 +113,7 @@ enum class EDealItemKind : uint8
 };
 
 XWCORE_API const TCHAR* GetDealItemKindName(EDealItemKind Kind);
+XWCORE_API const TCHAR* GetDealItemKindId(EDealItemKind Kind);   // 英文 Id（日语版 T-1a）
 
 enum class EDealResult : uint8
 {
@@ -173,6 +176,7 @@ enum class EOpinionSource : uint8
 };
 
 XWCORE_API const TCHAR* GetOpinionSourceName(EOpinionSource Source);
+XWCORE_API const TCHAR* GetOpinionSourceId(EOpinionSource Source);   // 英文 Id（日语版 T-1a）
 
 /** 一个文明对另一个文明的关系值，逐项可见 */
 struct FOpinionBreakdown
