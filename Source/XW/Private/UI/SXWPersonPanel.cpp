@@ -24,6 +24,8 @@
 #include "World/ProtagonistTruth.h"
 #include "World/Rules.h"
 #include "UI/SXWPromotePanel.h"
+#include "UI/SXWTrialPanel.h"
+#include "World/LandmarkTypes.h"
 #include "World/SignatureSkills.h"
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
@@ -340,6 +342,17 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Preach.City = C;
 			AddCheck(FString::Printf(TEXT("%s：%s…"), P->bPreachPaused && P->PreachCity == C ? TEXT("继续传教") : TEXT("传教"), *City->Name), MoveTemp(Preach));
 			Out.Actions.Last().bPreach = true;
+		}
+	}
+	// 闯关（E-6c2）：脚下或周围一格的神迹每个一个「闯关：神迹名…」，亮灰取他一个人闯的检查（已通关、被别国拿走、这回合行动过……灰着写原因）；点了打开闯关弹窗
+	{
+		TArray<FName> Landmarks;
+		XWTrialPanel::ListNear(World, Handle, Landmarks);
+		for (const FName& Id : Landmarks)
+		{
+			const FLandmarkDef* Def = XWLandmarks::Find(Id);
+			AddCheck(FString::Printf(TEXT("闯关：%s…"), Def ? *Def->DisplayName : *Id.ToString()), MakeCommand(ECommandVerb::Trial, Id));
+			Out.Actions.Last().bTrial = true;
 		}
 	}
 	AddCheck(TEXT("待命"), MakeCommand(ECommandVerb::Standby));   // A-7c：原地待着，看见敌人才回到待办（空格）

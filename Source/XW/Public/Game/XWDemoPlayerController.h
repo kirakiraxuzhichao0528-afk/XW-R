@@ -20,6 +20,7 @@
 #include "UI/SXWDiploPanel.h"
 #include "UI/SXWDealTable.h"
 #include "UI/SXWPromotePanel.h"
+#include "UI/SXWTrialPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
@@ -227,6 +228,11 @@ public:
 	bool ConfirmPendingForDev() { if (!PendingConfirm) { return false; } TFunction<void()> F = MoveTemp(PendingConfirm); ClosePlaceConfirm(); F(); return true; }
 	/** 传教（E-6c1，开发命令 `XW.Unit.Preach`）：Op = 城（按第 N 个「传教：城名…」，打出确认卡）/ 中止 / 确认（点确认卡）；空 = 打出面板 */
 	FString PreachForDev(const FString& Op, int32 N);
+	/** 闯关弹窗（E-6c2）：人物面板「闯关：神迹名…」、开发命令 `XW.Unit.Trial` 都走这里 */
+	void OpenTrial(FPersonHandle Person, FName Landmark);
+	/** 照闯关弹窗操作（代码见 `FOnXWTrialAction`）；开发命令：Op = 开（按第 N 个「闯关：…」）/ 人（勾 / 取消第 N 个候选）/ 确认（闯这一关）；空 = 打出弹窗 */
+	void OnTrialAction(int32 Code, int32 Index);
+	FString TrialForDev(const FString& Op, int32 N);
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }
@@ -489,6 +495,15 @@ private:
 	void ClosePromote();
 	void RefreshPromote();
 	void IssuePromote(const struct FXWCommand& Command);
+	// 闯关弹窗（玩家介入 E-6c2）
+	TSharedPtr<SWidget> TrialRoot;
+	FXWTrialState TrialState;
+	FXWTrialData TrialData;
+	bool bTrialOpen = false;
+	/** 上一次闯关的结果（飘字那句，开发命令打出来看） */
+	FString LastTrialResult;
+	void CloseTrial();
+	void RefreshTrial();
 	/** 人物面板展开着的「换…」列表（E-6a）：1 装备 · 2 术式（0 没展开）、哪一槽 */
 	int32 PersonChooserKind = 0;
 	int32 PersonChooserSlot = INDEX_NONE;

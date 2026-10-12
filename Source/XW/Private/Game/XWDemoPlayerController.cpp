@@ -3,6 +3,8 @@
 #include "Game/XWDemoPlayerController.h"
 
 #include "World/Chronicle.h"
+#include "World/LandmarkTrials.h"
+#include "World/LandmarkTypes.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
@@ -489,7 +491,7 @@ void AXWDemoPlayerController::EnterGame()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -829,7 +831,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1570,6 +1572,116 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 	Mode->RefreshViewForDev();
 }
 
+// ---------------------------------------------------------------------------
+// 闯关弹窗（玩家介入 E-6c2）
+// ---------------------------------------------------------------------------
+
+void AXWDemoPlayerController::OpenTrial(FPersonHandle Person, FName Landmark)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport || !Person.IsSet() || Landmark.IsNone()) { return; }
+	TrialState = FXWTrialState();
+	TrialState.Person = Person;
+	TrialState.Landmark = Landmark;
+	XWTrialPanel::AutoPick(*World, TrialState);   // 同伴按这一关判定的四维从高到低挑满（用户定）
+	RefreshTrial();
+	if (!TrialData.bValid) { return; }
+	if (!bTrialOpen)
+	{
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		TrialRoot = SNew(SXWTrialPanel)
+			.DataGetter([WeakThis]() -> const FXWTrialData* { return WeakThis.IsValid() ? &WeakThis->TrialData : nullptr; })
+			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseTrial(); } })
+			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnTrialAction(Code, Index); } });
+		GEngine->GameViewport->AddViewportWidgetContent(TrialRoot.ToSharedRef(), ZOrderPauseMenu - 5);
+		bTrialOpen = true;
+		SetCameraLocked(true);
+	}
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::CloseTrial()
+{
+	if (!bTrialOpen) { return; }
+	bTrialOpen = false;
+	RemoveWidget(TrialRoot);
+	RestoreInputAfterNotice();
+	RefreshPersonPanel(true);
+}
+
+void AXWDemoPlayerController::RefreshTrial()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { TrialData = FXWTrialData(); return; }
+	XWTrialPanel::Build(*World, TrialState, TrialData);
+}
+
+FString AXWDemoPlayerController::TrialForDev(const FString& Op, int32 N)
+{
+	if (Op == TEXT("开"))
+	{
+		RefreshPersonPanel(true);
+		TArray<int32> Buttons;
+		for (int32 I = 0; I < PersonPanelData.Actions.Num(); ++I) { if (PersonPanelData.Actions[I].bTrial) { Buttons.Add(I); } }
+		if (!Buttons.IsValidIndex(N)) { return FString::Printf(TEXT("没有第 %d 个闯关按钮（共 %d 个）"), N, Buttons.Num()); }
+		const FXWPanelAction A = PersonPanelData.Actions[Buttons[N]];
+		if (!A.bEnabled) { return FString::Printf(TEXT("「%s」灰着：%s"), *A.Label, *A.Reason); }
+		OnPersonPanelAction(Buttons[N]);
+	}
+	else if (Op == TEXT("人")) { OnTrialAction(0, N); }
+	else if (Op == TEXT("确认"))
+	{
+		if (!bTrialOpen) { return TEXT("闯关弹窗没开"); }
+		LastTrialResult.Reset();
+		OnTrialAction(10, 0);
+		return (LastTrialResult.IsEmpty() ? TrialData.Why : LastTrialResult) + TEXT("\n") + DescribePersonPanel();
+	}
+	RefreshTrial();
+	return bTrialOpen ? XWTrialPanel::Describe(TrialData) : FString(TEXT("闯关弹窗没开"));
+}
+
+void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
+{
+	if (!bTrialOpen) { return; }
+	RefreshTrial();
+	if (Code == 0)   // 勾 / 取消第 n 个候选
+	{
+		if (!TrialData.Members.IsValidIndex(Index)) { return; }
+		const FXWTrialMember& M = TrialData.Members[Index];
+		if (M.bLeader) { return; }
+		if (TrialState.Companions.Contains(M.Person)) { TrialState.Companions.Remove(M.Person); }
+		else if (!M.bCanPick) { ShowToast(FText::FromString(M.Why), true); }
+		else if (TrialState.Companions.Num() >= 2) { ShowToast(NSLOCTEXT("XWDemo", "TrialFull", "最多 3 人（含领队）：先取消一个"), true); }
+		else { TrialState.Companions.Add(M.Person); }
+		RefreshTrial();
+		return;
+	}
+	if (Code != 10) { return; }
+	if (!TrialData.bCanTry) { ShowToast(FText::FromString(TrialData.Why), true); return; }
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(TrialState.Person) : nullptr;
+	const FLandmarkDef* Def = XWLandmarks::Find(TrialState.Landmark);
+	if (!P || !Def) { return; }
+	const FCivilizationHandle Civ = P->Civilization;
+	const FString Name = Def->DisplayName;
+	const int32 Before = XWLandmarkTrials::GetProgress(*World, Civ, TrialState.Landmark);
+	const int32 StageCount = XWLandmarkTrials::GetTier(TrialState.Landmark) + 1;
+	const float Lost = World->LandmarkTrialParams.FailDivinityPerTier * (float)(StageCount - 1);
+	const FCommandResult Result = Mode->IssuePlayerCommand(XWTrialPanel::MakeCommand(TrialState), Civ);
+	if (!Result.bOk) { LastTrialResult = Result.Text; ShowToast(FText::FromString(Result.Text), true); RefreshTrial(); return; }
+	// 过没过看进度：闯关指令只回「成了」，结果按前后进度判断
+	const int32 After = XWLandmarkTrials::GetProgress(*World, Civ, TrialState.Landmark);
+	if (After >= StageCount) { LastTrialResult = FString::Printf(TEXT("通关「%s」：奖励进了首都库"), *Name); }
+	else if (After > Before) { LastTrialResult = FString::Printf(TEXT("「%s」第 %d 关过了，还剩 %d 关"), *Name, After, StageCount - After); }
+	else { LastTrialResult = FString::Printf(TEXT("「%s」第 %d 关没过：每人掉了至多 %.0f 神性，下回合再试"), *Name, Before + 1, Lost); }
+	ShowToast(FText::FromString(LastTrialResult), After <= Before);
+	CloseTrial();   // 闯关的人这回合行动用完，弹窗没什么可点了
+	Mode->RefreshViewForDev();
+}
+
 void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
 {
 	RefreshPersonPanel(true);
@@ -1613,6 +1725,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
 	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
 	if (Action.bPreach) { OpenPreachConfirm(Action); return; }   // 传教（E-6c1）：先弹确认卡
+	if (Action.bTrial) { OpenTrial(SelectedPerson, Action.Command.Id); return; }   // 闯关弹窗（E-6c2）
 	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
 	{
 		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });

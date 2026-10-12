@@ -32,6 +32,8 @@ struct FXWPanelAction
 	bool bPromote = false;
 	/** 「传教：城名…」（E-6c1）：点了先弹确认卡（预计转几个人），确认了才下 `Command` */
 	bool bPreach = false;
+	/** 「闯关：神迹名…」（E-6c2）：点了打开闯关弹窗（`Command.Id` = 神迹） */
+	bool bTrial = false;
 };
 
 /** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「主手：青铜剑」+ 脱 / 卸 + 换… */
