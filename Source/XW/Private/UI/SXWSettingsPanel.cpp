@@ -248,6 +248,7 @@ void SXWSettingsPanel::ShowTab(ETab Tab)
 	{
 	case ETab::Interface: TabHost->SetContent(BuildInterfaceTab()); break;
 	case ETab::Game:      TabHost->SetContent(BuildGameTab()); break;
+	case ETab::Keys:      TabHost->SetContent(BuildKeysTab()); break;
 	default:              TabHost->SetContent(BuildDisplayTab()); break;
 	}
 }
@@ -274,6 +275,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildTabHeader()
 	AddTab(ETab::Display, LOCTEXT("TabDisplay", "画面"));
 	AddTab(ETab::Interface, LOCTEXT("TabInterface", "界面"));
 	AddTab(ETab::Game, LOCTEXT("TabGame", "游戏"));
+	AddTab(ETab::Keys, LOCTEXT("TabKeys", "快捷键"));
 	return Row;
 }
 
@@ -492,6 +494,51 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)
 		];
+}
+
+TSharedRef<SWidget> SXWSettingsPanel::BuildKeysTab()
+{
+	struct FKeyRow { const TCHAR* Key; FText What; };
+	const FKeyRow Rows[] =
+	{
+		{ TEXT("W A S D / 方向键"), LOCTEXT("KeyCamera", "移动镜头（右键拖动、中键、滚轮也能动镜头）") },
+		{ TEXT("Enter"),            LOCTEXT("KeyNext", "下一个事件（同右下角回合按钮）") },
+		{ TEXT("空格"),             LOCTEXT("KeySpace", "选中的人待命；交战中轮到他时空过") },
+		{ TEXT("T"),                LOCTEXT("KeyT", "星位图（研究）") },
+		{ TEXT("P"),                LOCTEXT("KeyP", "政令") },
+		{ TEXT("R"),                LOCTEXT("KeyR", "信条") },
+		{ TEXT("K"),                LOCTEXT("KeyK", "外交（领袖条上第一个文明）") },
+		{ TEXT("C"),                LOCTEXT("KeyC", "选中首都、打开城市面板") },
+		{ TEXT("N"),                LOCTEXT("KeyN", "下一个没命令的人") },
+		{ TEXT("L"),                LOCTEXT("KeyL", "布告日志") },
+		{ TEXT("Y"),                LOCTEXT("KeyY", "地块产出图标显隐") },
+		{ TEXT("F5 / F9"),          LOCTEXT("KeyF5", "快速存档 / 快速读档") },
+		{ TEXT("Esc"),              LOCTEXT("KeyEsc", "退出选格模式 / 取消选中 / 暂停菜单") },
+	};
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
+	for (const FKeyRow& Row : Rows)
+	{
+		Box->AddSlot().AutoHeight().Padding(8.0f, 4.0f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(200.0f)
+				[
+					SNew(STextBlock).Text(FText::AsCultureInvariant(Row.Key)).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::GoldHi)
+				]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text(Row.What).Font(FXWStyle::Font(EXWFontSize::Subtitle)).ColorAndOpacity(XWColors::Paper).AutoWrapText(true)
+			]
+		];
+	}
+	Box->AddSlot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 0.0f)
+	[
+		SNew(STextBlock).Text(LOCTEXT("KeysNote", "有面板或弹窗开着、或在输入框里打字时，字母快捷键不触发。现在不能改键。")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+	];
+	return Box;
 }
 
 void SXWSettingsPanel::SaveKey()

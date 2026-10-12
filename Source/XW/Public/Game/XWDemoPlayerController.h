@@ -165,6 +165,10 @@ public:
 
 	/** 回合条按钮 / 回车：等大模型时不动；有挡的事件就跳到第一件；没有就结束回合 */
 	void PressTurnButton();
+	/** 快捷键（E-8b）：T 星位图 · P 政令 · R 信条 · K 外交 · C 首都 · N 下一个没命令的人。返回做了什么（不成写原因），开发命令 `XW.Dev.Key` 也走这里 */
+	FString HandleHotkey(FName Key, bool& bOutOk);
+	/** 有面板、弹窗或选格模式开着：快捷键不触发 */
+	bool IsHotkeyBlocked() const;
 
 	// --- 选人与移动（玩家介入 A-6a）-------------------------------------------
 

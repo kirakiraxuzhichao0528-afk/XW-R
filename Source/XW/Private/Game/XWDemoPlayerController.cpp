@@ -3784,10 +3784,85 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::Enter))   // 同回合条按钮（A-5）
+	// 快捷键（E-8b）：T 星位图 · P 政令 · R 信条 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
+	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C, EKeys::N })
+	{
+		if (!WasInputKeyJustPressed(Key)) { continue; }
+		if (IsHotkeyBlocked()) { return; }
+		bool bOk = false;
+		const FString Note = HandleHotkey(Key.GetFName(), bOk);
+		if (!bOk && !Note.IsEmpty()) { ShowToast(FText::FromString(Note), true); }
+		return;
+	}
+
+	if (WasInputKeyJustPressed(EKeys::Enter))   // 同回合条按钮（A-5）；→ 只管镜头（E-8b 用户定）
 	{
 		PressTurnButton();
 	}
+}
+
+bool AXWDemoPlayerController::IsHotkeyBlocked() const
+{
+	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen
+		|| bCapitalPicking || bChildPickOpen || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
+}
+
+FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
+{
+	bOutOk = false;
+	if (IsHotkeyBlocked()) { return TEXT("有面板或选格模式开着，快捷键不触发"); }
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World) { return TEXT("没有正在跑的一局"); }
+	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
+	if (Key == FName(TEXT("T")))
+	{
+		OpenStarChart(3);
+		bOutOk = bStarChartOpen;
+		return bOutOk ? FString(TEXT("打开星位图")) : FString(TEXT("星位图现在打不开"));
+	}
+	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))
+	{
+		const bool bCreed = Key == FName(TEXT("R"));
+		OpenPolicyPanel(bCreed ? 2 : 0);
+		bOutOk = bPolicyOpen;
+		return bOutOk ? FString(bCreed ? TEXT("打开信条页") : TEXT("打开政令（神令页）")) : FString(TEXT("政令面板现在打不开"));
+	}
+	if (Key == FName(TEXT("K")))
+	{
+		RefreshLeaderBar();
+		if (LeaderBarData.Entries.Num() == 0) { return TEXT("还没认识别的文明"); }
+		const FCivilizationHandle Target = LeaderBarData.Entries[0].Civ;   // 领袖条上第一个；面板里照旧能换
+		OpenDiploPanel(Target);
+		bOutOk = bDiploOpen;
+		const FCivilization* Civ = World->GetEntities().FindCivilization(Target);
+		return bOutOk ? FString::Printf(TEXT("打开外交：%s"), Civ ? *Civ->Name : TEXT("?")) : FString(TEXT("外交面板现在打不开"));
+	}
+	if (Key == FName(TEXT("C")))
+	{
+		const FCityHandle Capital = World->GetCities().GetCapitalOf(Yog);
+		const FCity* City = World->GetCities().Find(Capital);
+		if (!City) { return TEXT("还没有首都"); }
+		SelectCity(Capital);
+		FocusCameraOnTile(City->CenterTile);
+		bOutOk = true;
+		return FString::Printf(TEXT("选中首都「%s」"), *City->Name);
+	}
+	if (Key == FName(TEXT("N")))   // 在「有人没命令」的名单里轮着挑：从当前选中的那个往后
+	{
+		CollectPlayerEvents(CachedEvents);
+		TArray<FPersonHandle> Idle;
+		for (const FPlayerEvent& E : CachedEvents) { if (E.Kind == FName(TEXT("Idle")) && E.Person.IsSet()) { Idle.AddUnique(E.Person); } }
+		if (Idle.Num() == 0) { return TEXT("没有没命令的人"); }
+		const int32 At = Idle.IndexOfByKey(SelectedPerson);
+		const int32 Pick = At == INDEX_NONE ? 0 : (At + 1) % Idle.Num();
+		const FPerson* P = World->GetEntities().FindPerson(Idle[Pick]);
+		SelectPerson(Idle[Pick]);
+		if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); }
+		bOutOk = true;
+		return FString::Printf(TEXT("选中「%s」（没命令的 %d 人里第 %d 个）"), P ? *P->Name : TEXT("?"), Idle.Num(), Pick + 1);
+	}
+	return TEXT("不是快捷键（T / P / R / K / C / N）");
 }
 
 void AXWDemoPlayerController::OpenPauseMenu()

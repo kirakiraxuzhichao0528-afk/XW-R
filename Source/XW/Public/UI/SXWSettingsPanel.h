@@ -60,7 +60,7 @@ private:
 		bool operator==(const FPending& Other) const;
 	};
 
-	enum class ETab : uint8 { Display, Interface, Game };
+	enum class ETab : uint8 { Display, Interface, Game, Keys };
 
 	void LoadFromSettings();
 	TFunction<bool()> TutorialGetter;
@@ -76,6 +76,8 @@ private:
 	TSharedRef<SWidget> BuildDisplayTab();
 	TSharedRef<SWidget> BuildInterfaceTab();
 	TSharedRef<SWidget> BuildGameTab();
+	/** 快捷键一览（E-8b）：只列，不能改 */
+	TSharedRef<SWidget> BuildKeysTab();
 
 	/** 一行设置：标签 ……… ‹ 值 › */
 	TSharedRef<SWidget> MakeRow(const FText& Label, TAttribute<FText> Value,
