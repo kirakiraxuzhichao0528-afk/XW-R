@@ -7,8 +7,8 @@
 #include "EngineUtils.h"
 
 #include "Render/XWMapRenderer.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWLook"
 
 namespace XWLooks
 {
@@ -17,15 +17,15 @@ namespace XWLooks
 		// 中文名按「时段 · 特征」起，与 Scripts/create_xw_look_levels.py 的九张一一对应
 		static const TArray<FXWLookInfo> Looks =
 		{
-			{ EXWLook::DaySunny,         TEXT("XWLook_DaySunny"),         LOCTEXT("DaySunny",         "白昼 · 晴") },
-			{ EXWLook::DaySoft,          TEXT("XWLook_DaySoft"),          LOCTEXT("DaySoft",          "白昼 · 柔光") },
-			{ EXWLook::DayBackLit,       TEXT("XWLook_DayBackLit"),       LOCTEXT("DayBackLit",       "白昼 · 逆光") },
-			{ EXWLook::DaySunnyDimBloom, TEXT("XWLook_DaySunnyDimBloom"), LOCTEXT("DaySunnyDimBloom", "白昼 · 晴（弱泛光）") },
-			{ EXWLook::DuskWarm,         TEXT("XWLook_DuskWarm"),         LOCTEXT("DuskWarm",         "黄昏 · 暖") },
-			{ EXWLook::DuskDeepOrange,   TEXT("XWLook_DuskDeepOrange"),   LOCTEXT("DuskDeepOrange",   "黄昏 · 深橙") },
-			{ EXWLook::DuskGreen,        TEXT("XWLook_DuskGreen"),        LOCTEXT("DuskGreen",        "黄昏 · 青绿") },
-			{ EXWLook::NightDark,        TEXT("XWLook_NightDark"),        LOCTEXT("NightDark",        "夜 · 暗") },
-			{ EXWLook::NightBright,      TEXT("XWLook_NightBright"),      LOCTEXT("NightBright",      "夜 · 亮") },
+			{ EXWLook::DaySunny,         TEXT("XWLook_DaySunny"),         XWText::Get(TEXT("Look.DaySunny")) },
+			{ EXWLook::DaySoft,          TEXT("XWLook_DaySoft"),          XWText::Get(TEXT("Look.DaySoft")) },
+			{ EXWLook::DayBackLit,       TEXT("XWLook_DayBackLit"),       XWText::Get(TEXT("Look.DayBackLit")) },
+			{ EXWLook::DaySunnyDimBloom, TEXT("XWLook_DaySunnyDimBloom"), XWText::Get(TEXT("Look.DaySunnyDimBloom")) },
+			{ EXWLook::DuskWarm,         TEXT("XWLook_DuskWarm"),         XWText::Get(TEXT("Look.DuskWarm")) },
+			{ EXWLook::DuskDeepOrange,   TEXT("XWLook_DuskDeepOrange"),   XWText::Get(TEXT("Look.DuskDeepOrange")) },
+			{ EXWLook::DuskGreen,        TEXT("XWLook_DuskGreen"),        XWText::Get(TEXT("Look.DuskGreen")) },
+			{ EXWLook::NightDark,        TEXT("XWLook_NightDark"),        XWText::Get(TEXT("Look.NightDark")) },
+			{ EXWLook::NightBright,      TEXT("XWLook_NightBright"),      XWText::Get(TEXT("Look.NightBright")) },
 		};
 		return Looks;
 	}
@@ -120,4 +120,3 @@ void UXWLookSubsystem::HandleLevelShown()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

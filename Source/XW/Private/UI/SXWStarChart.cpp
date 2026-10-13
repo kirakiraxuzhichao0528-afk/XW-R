@@ -39,8 +39,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWStarChart"
 
 FString FXWStarChartData::Signature() const
 {
@@ -583,11 +583,11 @@ void SXWStarChart::Construct(const FArguments& InArgs)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 16.0f, 0.0f)
 					[
-						SNew(STextBlock).Text(LOCTEXT("Hint", "滚轮缩放 · 拖动平移 · 点星点看详情")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+						SNew(STextBlock).Text(XWText::Get(TEXT("StarChart.Hint"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("StarChart.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
@@ -706,4 +706,3 @@ void SXWStarChart::RebuildDetail()
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

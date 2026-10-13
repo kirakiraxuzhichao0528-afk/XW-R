@@ -21,6 +21,11 @@ namespace XWText
 	/** 切当前语言（文化名：zh-Hans / ja）并重读；设置里切语言时调 */
 	XWCORE_API void SetLanguage(const FString& Culture);
 	XWCORE_API const FString& GetLanguage();
+	/**
+	 * 修订号：每次重读表、切语言都 +1。
+	 * Get 给的文字不会自己跟着换语言：缓存了文字的地方（参数表的标签、建好的界面）比一下修订号，变了就重建。
+	 */
+	XWCORE_API uint32 GetRevision();
 
 	/** 这个键的文字（当前语言 → 中文 → `{键}`） */
 	XWCORE_API FText Get(const TCHAR* Key);

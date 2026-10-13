@@ -269,16 +269,8 @@ void AXWDemoPlayerController::EnterSetup()
 // 一局进行中
 // ---------------------------------------------------------------------------
 
-void AXWDemoPlayerController::EnterGame()
+void AXWDemoPlayerController::BuildGameHud()
 {
-	if (!IsLocalController() || !GEngine || !GEngine->GameViewport || TurnBarRoot.IsValid())
-	{
-		return;
-	}
-
-	bInSetup = false;
-	RemoveWidget(WizardRoot);
-
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 
 	// --- 地块产出图标：铺满视口，压在 HUD 之下（Y 键切显隐）--------------------
@@ -584,23 +576,23 @@ void AXWDemoPlayerController::EnterGame()
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 8.0f, 0.0f)
 					[
-						SNew(STextBlock).Text(NSLOCTEXT("XWDemo", "LensTitle", "透镜")).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold)
+						SNew(STextBlock).Text(XWText::Get(TEXT("Demo.LensTitle"))).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold)
 					]
 					+ SHorizontalBox::Slot().AutoWidth()
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensOff", "关"))
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensOff")))
 						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::None; })
 						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::None); } })
 					]
 					+ SHorizontalBox::Slot().AutoWidth()
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensImprove", "改良"))
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensImprove")))
 						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Improve; })
 						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Improve); } })
 					]
 					+ SHorizontalBox::Slot().AutoWidth()
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(NSLOCTEXT("XWDemo", "LensFaith", "信仰"))
+						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensFaith")))
 						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Faith; })
 						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Faith); } })
 					]
@@ -690,18 +682,18 @@ void AXWDemoPlayerController::EnterGame()
 			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 			if (Mode && Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
 			{
-				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
+				WeakThis->ShowToast(XWText::Get(TEXT("Demo.SaveWhileThinking")), true);
 				return false;
 			}
 			if (Mode && Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
 			{
-				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "SaveBeforeStart", "先选首都、让亚当孕育第一人，再存档"), true);
+				WeakThis->ShowToast(XWText::Get(TEXT("Demo.SaveBeforeStart")), true);
 				return false;
 			}
 			const bool bOk = Mode && Mode->SaveManual(ExistingPath, Name);
 			if (bOk)
 			{
-				WeakThis->ShowToast(FText::Format(NSLOCTEXT("XWDemo", "Saved", "已保存：{0}"), FText::FromString(Name)));
+				WeakThis->ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.Saved")), TEXT("Name"), FText::FromString(Name)));
 			}
 			return bOk;
 		})
@@ -716,11 +708,11 @@ void AXWDemoPlayerController::EnterGame()
 			if (Mode->LoadGameFrom(SavePath))
 			{
 				WeakThis->ClosePauseMenu();
-				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "Loaded", "已读取存档"));
+				WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded")));
 			}
 			else
 			{
-				WeakThis->ShowToast(NSLOCTEXT("XWDemo", "LoadFailedInGame", "读档失败：存档已损坏或不兼容"), true);
+				WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true);
 			}
 		})
 		.OnReturnToFrontEnd_Lambda([WeakThis]()
@@ -737,6 +729,74 @@ void AXWDemoPlayerController::EnterGame()
 				UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false);
 			}
 		});
+
+	BuiltTextRevision = XWText::GetRevision();
+}
+
+void AXWDemoPlayerController::RemoveGameHud()
+{
+	RemoveWidget(YieldLayerRoot);
+	RemoveWidget(ResourceLayerRoot);
+	RemoveWidget(HighlightLayerRoot);
+	RemoveWidget(MapBannerRoot);
+	RemoveWidget(MapLabelRoot);
+	RemoveWidget(BattleNoteRoot);
+	RemoveWidget(PersonPanelRoot);
+	RemoveWidget(CityPanelRoot);
+	RemoveWidget(PlacePromptRoot);
+	RemoveWidget(TopBarRoot);
+	RemoveWidget(LeaderBarRoot);
+	RemoveWidget(NotifyRoot);
+	RemoveWidget(ViewpointBarRoot);
+	RemoveWidget(TurnBarRoot);
+	RemoveWidget(ToastRoot);
+	YieldLayer.Reset();
+	ResourceLayer.Reset();
+	if (bPauseMenuOpen)
+	{
+		RemoveWidget(PauseMenuRoot);
+		bPauseMenuOpen = false;
+	}
+	PauseMenuRoot.Reset();
+	PauseMenu.Reset();
+}
+
+void AXWDemoPlayerController::RebuildForLanguage()
+{
+	const bool bPause = bPauseMenuOpen;
+	const bool bSettings = bPause && PauseMenu.IsValid() && PauseMenu->IsOnSettingsPage();
+	// 按需打开的面板直接关掉（重开时用新语言）；布告、剧情、失败画面不动
+	ClosePromote();
+	CloseNewspaper();
+	CloseCraft();
+	CloseTrial();
+	CloseStarChart();
+	CloseOraclePanel();
+	ClosePolicyPanel();
+	CloseDealTable();
+	CloseDiploPanel();
+	RemoveGameHud();
+	BuildGameHud();
+	RefreshPersonPanel(true);
+	RefreshCityPanel(true);
+	if (bPause)
+	{
+		OpenPauseMenu();
+		if (bSettings && PauseMenu.IsValid()) { PauseMenu->ShowSettingsPage(); }
+	}
+}
+
+void AXWDemoPlayerController::EnterGame()
+{
+	if (!IsLocalController() || !GEngine || !GEngine->GameViewport || TurnBarRoot.IsValid())
+	{
+		return;
+	}
+
+	bInSetup = false;
+	RemoveWidget(WizardRoot);
+
+	BuildGameHud();
 
 	SetCameraLocked(false);
 	SetGameInputMode();
@@ -969,7 +1029,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 			{
 				const int32 Total = WeakThis.IsValid() ? WeakThis->CapitalSites.Num() : 0;
 				const int32 Next = WeakThis.IsValid() && Total > 0 ? WeakThis->CapitalSiteCursor % Total + 1 : 0;
-				return FText::Format(NSLOCTEXT("XWDemo", "CapitalNext", "下一个推荐（{0} / {1}）"), Next, Total);
+				return FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Next, TEXT("Total"), Total);
 			})
 			.OnNext_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->FocusNextCapitalSite(); } })
 		];
@@ -1143,7 +1203,7 @@ void AXWDemoPlayerController::OpenChildPicker(bool bLater)
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World || !GEngine || !GEngine->GameViewport || bChildPickOpen) { return; }
-	if (bLater && World->AdamOffers <= 0) { ShowToast(NSLOCTEXT("XWDemo", "NoAdamOffer", "亚当现在没法再孕育了（每进一个新时代能再请一次）"), true); return; }
+	if (bLater && World->AdamOffers <= 0) { ShowToast(XWText::Get(TEXT("Demo.NoAdamOffer")), true); return; }
 
 	// 候选（按地图种子定，永远是这几个）；百分位和普通人比（Default 模板）
 	TArray<FPerson> People;
@@ -1262,9 +1322,9 @@ FText AXWDemoPlayerController::GetTurnButtonText() const
 		int32 Done = 0, Total = 0;
 		if (Mode->GetModelProgress(Done, Total) && Total > 0)
 		{
-			return FText::Format(NSLOCTEXT("XWDemo", "OthersActingProgress", "其他文明正在行动（{0} / {1}）"), Done, Total);
+			return FText::FormatNamed(XWText::Get(TEXT("Demo.OthersActingProgress")), TEXT("Done"), Done, TEXT("Total"), Total);
 		}
-		return NSLOCTEXT("XWDemo", "OthersActing", "其他文明正在行动");
+		return XWText::Get(TEXT("Demo.OthersActing"));
 	}
 	const double Now = FPlatformTime::Seconds();
 	if (CachedEventsAt < 0.0 || Now - CachedEventsAt > 0.25)   // 每帧都算太贵（要观察每个人），隔一会儿算一次
@@ -1274,8 +1334,8 @@ FText AXWDemoPlayerController::GetTurnButtonText() const
 	}
 	int32 Blocking = 0;
 	for (const FPlayerEvent& E : CachedEvents) { Blocking += E.bBlocking ? 1 : 0; }
-	if (Blocking > 0) { return FText::Format(NSLOCTEXT("XWDemo", "NextEvent", "下一个事件（{0}）"), Blocking); }
-	return NSLOCTEXT("XWDemo", "EndTurn", "结束回合");
+	if (Blocking > 0) { return FText::FormatNamed(XWText::Get(TEXT("Demo.NextEvent")), TEXT("Count"), Blocking); }
+	return XWText::Get(TEXT("Demo.EndTurn"));
 }
 
 void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
@@ -1323,7 +1383,7 @@ void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return; }
-	if (!PlaceEntry.bAnyTile && !PlaceEntry.PlaceTiles.Contains(Tile)) { ShowToast(NSLOCTEXT("XWDemo", "AbilityNoTarget", "这一格没有能选的目标"), true); return; }
+	if (!PlaceEntry.bAnyTile && !PlaceEntry.PlaceTiles.Contains(Tile)) { ShowToast(XWText::Get(TEXT("Demo.AbilityNoTarget")), true); return; }
 	FXWCommand C = PlaceEntry.Command;
 	static const FName GateAbility(TEXT("Ability.Gate"));
 	if (PlaceEntry.Ability == GateAbility)   // 咫尺天涯（C-1g）：先点人，再点落点
@@ -1401,7 +1461,7 @@ void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
 	C.Issuer = XWDiplomacy::GetKing(*World, Civ);
 	C.Id = FName(*PutOffKey);
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
-	ShowToast(Result.bOk ? NSLOCTEXT("XWDemo", "PutOffDone", "先不管了：这件事降成提醒，情况变了再挡") : FText::FromString(Result.Text), !Result.bOk);
+	ShowToast(Result.bOk ? XWText::Get(TEXT("Demo.PutOffDone")) : FText::FromString(Result.Text), !Result.bOk);
 	CachedEventsAt = -1.0;
 	NotifyAt = -1.0;
 	TickNotifications();
@@ -1413,7 +1473,7 @@ void AXWDemoPlayerController::PressTurnButton()
 	if (!Mode) { return; }
 	if (Mode->IsModelThinking())
 	{
-		ShowToast(NSLOCTEXT("XWDemo", "OthersActingWait", "其他文明正在行动，稍等"));
+		ShowToast(XWText::Get(TEXT("Demo.OthersActingWait")));
 		return;
 	}
 	TArray<FPlayerEvent> Events;
@@ -1553,9 +1613,9 @@ void AXWDemoPlayerController::OnPromoteAction(int32 Code, int32 Index)
 		if (PromoteData.Chance < 1.0f)
 		{
 			TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-			OpenConfirm(NSLOCTEXT("XWDemo", "PromoteRiskTitle", "完美晋升？"),
+			OpenConfirm(XWText::Get(TEXT("Demo.PromoteRiskTitle")),
 				FString::Printf(TEXT("用了高一档的安抚物，成功率 %.0f%%。\n失败的话：这几件安抚物没了（理性还给犹格），神性照扣，人不升。"), PromoteData.Chance * 100.0f),
-				NSLOCTEXT("XWDemo", "PromoteRiskOk", "晋升"), [WeakThis, Cmd]() { if (WeakThis.IsValid()) { WeakThis->IssuePromote(Cmd); } });
+				XWText::Get(TEXT("Demo.PromoteRiskOk")), [WeakThis, Cmd]() { if (WeakThis.IsValid()) { WeakThis->IssuePromote(Cmd); } });
 			break;
 		}
 		IssuePromote(Cmd);
@@ -1853,7 +1913,7 @@ void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
 		if (M.bLeader) { return; }
 		if (TrialState.Companions.Contains(M.Person)) { TrialState.Companions.Remove(M.Person); }
 		else if (!M.bCanPick) { ShowToast(FText::FromString(M.Why), true); }
-		else if (TrialState.Companions.Num() >= 2) { ShowToast(NSLOCTEXT("XWDemo", "TrialFull", "最多 3 人（含领队）：先取消一个"), true); }
+		else if (TrialState.Companions.Num() >= 2) { ShowToast(XWText::Get(TEXT("Demo.TrialFull")), true); }
 		else { TrialState.Companions.Add(M.Person); }
 		RefreshTrial();
 		return;
@@ -1929,7 +1989,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
 	{
 		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });
-		if (Entry == INDEX_NONE) { ShowToast(NSLOCTEXT("XWDemo", "LeaveNeedsCity", "先在城市面板里选中他所在的城"), true); return; }
+		if (Entry == INDEX_NONE) { ShowToast(XWText::Get(TEXT("Demo.LeaveNeedsCity")), true); return; }
 		OnCityPanelEntry(Entry);
 		return;
 	}
@@ -1953,10 +2013,10 @@ void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, FName Question, 
 		AXWDemoGameMode* RewindMode = GetDemoMode();
 		const FXWWorld* RewindWorld = RewindMode ? RewindMode->GetSimWorld() : nullptr;
 		if (!RewindWorld) { return; }
-		if (!RewindMode->HasTurnSnapshot()) { ShowToast(NSLOCTEXT("XWDemo", "RewindNoSnapshot", "还没有这一回合开头的快照"), true); return; }
+		if (!RewindMode->HasTurnSnapshot()) { ShowToast(XWText::Get(TEXT("Demo.RewindNoSnapshot")), true); return; }
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 		OpenConfirm(FText::FromString(Label), FString::Printf(TEXT("整个世界回到第 %d 回合开头，重下这一回合？\n要花主角 %.0f 神性。冷却、这回合攒下的响动、已经花掉的神性不会退回。"),
-			RewindWorld->GetCurrentTurn(), XWProtagonist::GetRewindCost(*RewindWorld)), NSLOCTEXT("XWDemo", "RewindOk", "回溯"), [WeakThis]()
+			RewindWorld->GetCurrentTurn(), XWProtagonist::GetRewindCost(*RewindWorld)), XWText::Get(TEXT("Demo.RewindOk")), [WeakThis]()
 		{
 			if (!WeakThis.IsValid()) { return; }
 			AXWDemoGameMode* M = WeakThis->GetDemoMode();
@@ -1978,7 +2038,7 @@ void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
 	const FString Label = Action.Label.EndsWith(TEXT("…")) ? Action.Label.LeftChop(1) : Action.Label;
 	const FXWCommand Command = Action.Command;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(FText::FromString(Label + TEXT("？")), XWPersonPanel::DescribePreach(*World, Command.Issuer, Command.City), NSLOCTEXT("XWDemo", "PreachOk", "开始传教"), [WeakThis, Command, Label]()
+	OpenConfirm(FText::FromString(Label + TEXT("？")), XWPersonPanel::DescribePreach(*World, Command.Issuer, Command.City), XWText::Get(TEXT("Demo.PreachOk")), [WeakThis, Command, Label]()
 	{
 		if (!WeakThis.IsValid()) { return; }
 		AXWDemoGameMode* M = WeakThis->GetDemoMode();
@@ -2466,7 +2526,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	{
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 		const FXWCityPanelEntry Copy = Entry;
-		OpenConfirm(FText::FromString(Copy.Label.Left(Copy.Label.Find(TEXT("（")))), Copy.Confirm, NSLOCTEXT("XWDemo", "ConfirmDo", "确定"), [WeakThis, Copy]()
+		OpenConfirm(FText::FromString(Copy.Label.Left(Copy.Label.Find(TEXT("（")))), Copy.Confirm, XWText::Get(TEXT("Demo.ConfirmDo")), [WeakThis, Copy]()
 		{
 			if (!WeakThis.IsValid()) { return; }
 			AXWDemoGameMode* M = WeakThis->GetDemoMode();
@@ -2684,9 +2744,9 @@ void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
 	PlaceConfirmTile = Tile;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	PlaceConfirmRoot = SNew(SXWConfirmDialog)
-		.Title(NSLOCTEXT("XWDemo", "PlaceConfirmTitle", "排在这一格？"))
+		.Title(XWText::Get(TEXT("Demo.PlaceConfirmTitle")))
 		.Message(FText::FromString(FString::Join(Warnings, TEXT("\n"))))
-		.ConfirmText(NSLOCTEXT("XWDemo", "PlaceConfirmOk", "排下"))
+		.ConfirmText(XWText::Get(TEXT("Demo.PlaceConfirmOk")))
 		.OnConfirm_Lambda([WeakThis]() { if (WeakThis.IsValid()) { const int32 T = WeakThis->PlaceConfirmTile; WeakThis->ClosePlaceConfirm(); WeakThis->IssuePlacement(T); } })
 		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePlaceConfirm(); } });
 	if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->AddViewportWidgetContent(PlaceConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm); }
@@ -2984,7 +3044,7 @@ void AXWDemoPlayerController::OnOracleIssue(int32 VictimIndex, int32 OptionIndex
 	if (V.bProtagonist) { Message += TEXT("\n主角死后会门后归来。"); }
 	if (V.bKing) { Message += TEXT("\n王死后照常继承。"); }
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(NSLOCTEXT("XWDemo", "SacrificeOwnTitle", "献祭本国的人？"), Message, NSLOCTEXT("XWDemo", "SacrificeOwnOk", "献祭"),
+	OpenConfirm(XWText::Get(TEXT("Demo.SacrificeOwnTitle")), Message, XWText::Get(TEXT("Demo.SacrificeOwnOk")),
 		[WeakThis, C, What]() { if (WeakThis.IsValid()) { WeakThis->IssueOracleCommand(C, What); } });
 }
 
@@ -3132,7 +3192,7 @@ void AXWDemoPlayerController::OnPolicyCreed(int32 Layer, int32 Index)
 	const FXWCommand Cmd = XWPolicyPanel::MakeCreedCommand(*World, Civ, C.Id);
 	const FString Name = C.Title.Mid(C.Title.Find(TEXT(" · ")) + 3);
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(NSLOCTEXT("XWDemo", "CreedTitle", "选这条信条？"), FString::Printf(TEXT("选「%s」？这一层另外两条以后不能再选。"), *Name), NSLOCTEXT("XWDemo", "CreedOk", "选定"),
+	OpenConfirm(XWText::Get(TEXT("Demo.CreedTitle")), FString::Printf(TEXT("选「%s」？这一层另外两条以后不能再选。"), *Name), XWText::Get(TEXT("Demo.CreedOk")),
 		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, FString::Printf(TEXT("信条「%s」"), *Name)); } });
 }
 
@@ -3140,7 +3200,7 @@ void AXWDemoPlayerController::ConfirmPolicyCommand(const FXWCommand& Command, co
 {
 	if (Cost <= 0.0f) { IssuePolicyCommand(Command, What); return; }
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(NSLOCTEXT("XWDemo", "PolicyPayTitle", "花金币换？"), ConfirmText, NSLOCTEXT("XWDemo", "PolicyPayOk", "换"),
+	OpenConfirm(XWText::Get(TEXT("Demo.PolicyPayTitle")), ConfirmText, XWText::Get(TEXT("Demo.PolicyPayOk")),
 		[WeakThis, Command, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Command, What); } });
 }
 
@@ -3304,7 +3364,7 @@ void AXWDemoPlayerController::OpenIncomingDeal(FCivilizationHandle Partner)
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Yog.IsSet() || !XWDealTable::LoadIncoming(*World, Yog, Partner, DealState)) { ShowToast(NSLOCTEXT("XWDemo", "NoIncomingDeal", "这份提议已经不在了"), true); return; }
+	if (!World || !Yog.IsSet() || !XWDealTable::LoadIncoming(*World, Yog, Partner, DealState)) { ShowToast(XWText::Get(TEXT("Demo.NoIncomingDeal")), true); return; }
 	ShowDealTable();
 }
 
@@ -3778,6 +3838,9 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 
+	// 切语言或重读文字表后重建界面（日语版 T-3）：放在 Tick 里，避开设置面板自己的按钮回调
+	if (!bInSetup && TurnBarRoot.IsValid() && BuiltTextRevision != XWText::GetRevision()) { RebuildForLanguage(); }
+
 	if (bInSetup)
 	{
 		// 开局设置：Esc = 返回主菜单；→ 不推进回合
@@ -3837,17 +3900,17 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		{
 			if (Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
 			{
-				ShowToast(NSLOCTEXT("XWDemo", "SaveWhileThinking", "大模型思考中，稍后再存"), true);
+				ShowToast(XWText::Get(TEXT("Demo.SaveWhileThinking")), true);
 				return;
 			}
 			if (Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
 			{
-				ShowToast(NSLOCTEXT("XWDemo", "SaveBeforeStart", "先选首都、让亚当孕育第一人，再存档"), true);
+				ShowToast(XWText::Get(TEXT("Demo.SaveBeforeStart")), true);
 				return;
 			}
 			const bool bOk = Mode->SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
-			ShowToast(bOk ? NSLOCTEXT("XWDemo", "QuickSaved", "已快速存档（F9 读取）")
-				: NSLOCTEXT("XWDemo", "QuickSaveFailed", "快速存档失败"), !bOk);
+			ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickSaved"))
+				: XWText::Get(TEXT("Demo.QuickSaveFailed")), !bOk);
 		}
 		return;
 	}
@@ -3856,8 +3919,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (AXWDemoGameMode* Mode = GetDemoMode())
 		{
 			const bool bOk = Mode->LoadGameFrom(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
-			ShowToast(bOk ? NSLOCTEXT("XWDemo", "QuickLoaded", "已快速读档")
-				: NSLOCTEXT("XWDemo", "QuickLoadFailed", "快速读档失败：没有快速存档，或存档不兼容"), !bOk);
+			ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickLoaded"))
+				: XWText::Get(TEXT("Demo.QuickLoadFailed")), !bOk);
 		}
 		return;
 	}
@@ -4039,8 +4102,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 		// ⚠️⚠️ 写错 Id **必须看得见** —— ⭐ 默默不弹的话，
 		//    「那段话没出来」的原因有十几种，查起来最费时间。
 		UE_LOG(LogTemp, Warning, TEXT("[XWNotice] Notice not in the table: %s"), *NoticeId);
-		ShowToast(FText::Format(
-			NSLOCTEXT("XWDemo", "NoticeMissing", "布告表里没有：{0}"), FText::FromString(NoticeId)), true);
+		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.NoticeMissing")), TEXT("Id"), FText::FromString(NoticeId)), true);
 		return;
 	}
 
@@ -4382,7 +4444,7 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 	if (!Story)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] Story not in the table: %s"), *StoryId);
-		ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryMissing", "剧情表里没有：{0}"), FText::FromString(StoryId)), true);
+		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryMissing")), TEXT("Id"), FText::FromString(StoryId)), true);
 		return;
 	}
 	if (Story->Kind == EStoryKind::Notice)
@@ -4438,9 +4500,9 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	FText Continue;
 	switch (Story->Kind)
 	{
-	case EStoryKind::Opening: Continue = bLast ? NSLOCTEXT("XWDemo", "StoryBegin", "开始") : NSLOCTEXT("XWDemo", "StoryNextPage", "下一页"); break;
-	case EStoryKind::Advisor: Continue = bLast ? NSLOCTEXT("XWDemo", "StoryGotIt", "知道了") : NSLOCTEXT("XWDemo", "StoryContinue", "继续"); break;
-	default:                  Continue = bLast ? NSLOCTEXT("XWDemo", "StoryClose", "关闭") : NSLOCTEXT("XWDemo", "StoryContinue", "继续"); break;
+	case EStoryKind::Opening: Continue = bLast ? XWText::Get(TEXT("Demo.StoryBegin")) : XWText::Get(TEXT("Demo.StoryNextPage")); break;
+	case EStoryKind::Advisor: Continue = bLast ? XWText::Get(TEXT("Demo.StoryGotIt")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
+	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
@@ -4502,7 +4564,7 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 		}
 		else if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）
 		{
-			ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryActionPending", "「{0}」还没接上"), FText::FromString(Option.Action)));
+			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryActionPending")), TEXT("Action"), FText::FromString(Option.Action)));
 		}
 		if (!Option.Goto.IsEmpty())
 		{
@@ -4543,7 +4605,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 			Command.Reason = TEXT("玩家在剧情里的选择");
 			if (!XWDiplomacy::GetKing(*Mode->GetSimWorld(), Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
 			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Record->Civ);
-			if (!Result.bOk) { ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryChoiceFailed", "剧情选择没成：{0}"), FText::FromString(Result.Text)), true); }
+			if (!Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryChoiceFailed")), TEXT("Reason"), FText::FromString(Result.Text)), true); }
 		}
 	}
 	if (Queue.Num() > 0) { Queue.RemoveAt(0); }

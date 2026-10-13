@@ -15,8 +15,8 @@
 #include "UI/SXWLoadPage.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWSavePage"
 
 namespace
 {
@@ -44,7 +44,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("Title", "保存游戏"))
+					.Text(XWText::Get(TEXT("SavePage.Title")))
 					.Font(FXWStyle::Font(EXWFontSize::Title, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 				]
@@ -66,7 +66,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 16.0f, 0.0f)
 					[
 						SNew(STextBlock)
-						.Text(LOCTEXT("NameLabel", "存档名"))
+						.Text(XWText::Get(TEXT("SavePage.NameLabel")))
 						.Font(FXWStyle::Font(EXWFontSize::Body))
 						.ColorAndOpacity(XWColors::Paper)
 					]
@@ -135,7 +135,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Delete", "删除"))
+						.Text(XWText::Get(TEXT("SavePage.Delete")))
 						.MinWidth(150.0f)
 						.IsEnabled_Lambda([this]() { return GetSelected() != nullptr; })
 						.OnClicked_Lambda([this]() { Confirm = EConfirm::Delete; })
@@ -155,7 +155,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 16.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Back", "返回"))
+						.Text(XWText::Get(TEXT("SavePage.Back")))
 						.MinWidth(150.0f)
 						.OnClicked(OnClose)
 					]
@@ -165,7 +165,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 						SNew(SXWButton)
 						.Text_Lambda([this]()
 						{
-							return GetSelected() ? LOCTEXT("Overwrite", "覆盖") : LOCTEXT("Save", "保存");
+							return GetSelected() ? XWText::Get(TEXT("SavePage.Overwrite")) : XWText::Get(TEXT("SavePage.Save"));
 						})
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(150.0f)
@@ -182,7 +182,7 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this]() { return Confirm != EConfirm::None ? EVisibility::Visible : EVisibility::Collapsed; })
 			[
 				SNew(SXWConfirmDialog)
-				.Title(LOCTEXT("ConfirmTitle", "确认"))
+				.Title(XWText::Get(TEXT("SavePage.ConfirmTitle")))
 				.Message_Lambda([this]()
 				{
 					const FXWSaveSummary* Selected = GetSelected();
@@ -190,13 +190,14 @@ void SXWSavePage::Construct(const FArguments& InArgs)
 					{
 						return FText::GetEmpty();
 					}
-					const FText Target = FText::Format(LOCTEXT("Target", "{0} · 第 {1} 回合"),
-						XWSaveFile::GetDisplayName(*Selected), FText::AsNumber(Selected->Turn));
+					const FText Target = FText::FormatNamed(XWText::Get(TEXT("SavePage.Target")),
+						TEXT("Name"), XWSaveFile::GetDisplayName(*Selected),
+						TEXT("Turn"), FText::AsNumber(Selected->Turn));
 					return Confirm == EConfirm::Delete
-						? FText::Format(LOCTEXT("DeleteMsg", "删除「{0}」？删除后无法恢复。"), Target)
-						: FText::Format(LOCTEXT("OverwriteMsg", "用当前进度覆盖「{0}」？"), Target);
+						? FText::FormatNamed(XWText::Get(TEXT("SavePage.DeleteMsg")), TEXT("Target"), Target)
+						: FText::FormatNamed(XWText::Get(TEXT("SavePage.OverwriteMsg")), TEXT("Target"), Target);
 				})
-				.ConfirmText(LOCTEXT("ConfirmOk", "确定"))
+				.ConfirmText(XWText::Get(TEXT("SavePage.ConfirmOk")))
 				.OnConfirm_Lambda([this]()
 				{
 					const EConfirm Was = Confirm;
@@ -265,7 +266,7 @@ void SXWSavePage::RefreshList()
 			.VAlign(VAlign_Center)
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("NewSave", "＋ 新建存档"))
+				.Text(XWText::Get(TEXT("SavePage.NewSave")))
 				.Font(FXWStyle::Font(EXWFontSize::Body, true))
 				.ColorAndOpacity_Lambda([this]()
 				{
@@ -322,7 +323,7 @@ const FXWSaveSummary* SXWSavePage::GetSelected() const
 
 FString SXWSavePage::GetDefaultName() const
 {
-	return FText::Format(LOCTEXT("DefaultName", "第 {0} 回合"), FText::AsNumber(CurrentTurn)).ToString();
+	return FText::FormatNamed(XWText::Get(TEXT("SavePage.DefaultName")), TEXT("Turn"), FText::AsNumber(CurrentTurn)).ToString();
 }
 
 FString SXWSavePage::GetEnteredName() const
@@ -357,7 +358,7 @@ void SXWSavePage::DoSave()
 	const bool bOk = OnSave.IsBound() && OnSave.Execute(ExistingPath, GetEnteredName());
 	if (!bOk)
 	{
-		ErrorText = LOCTEXT("SaveFailed", "保存失败");
+		ErrorText = XWText::Get(TEXT("SavePage.SaveFailed"));
 	}
 }
 
@@ -380,4 +381,3 @@ void SXWSavePage::HandleEscape()
 	OnClose.ExecuteIfBound();
 }
 
-#undef LOCTEXT_NAMESPACE

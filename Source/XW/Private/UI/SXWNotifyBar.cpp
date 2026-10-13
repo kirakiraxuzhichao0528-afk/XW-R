@@ -10,8 +10,8 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWNotifyBar"
 
 void SXWNotifyBar::Construct(const FArguments& InArgs)
 {
@@ -73,11 +73,11 @@ void SXWNotifyBar::Rebuild()
 				SNew(SButton)
 				.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
 				.ContentPadding(FMargin(6.0f, 2.0f))
-				.ToolTipText(E.bPutOff ? LOCTEXT("PutOffTip", "先不管：降成提醒，情况变了再挡") : LOCTEXT("Dismiss", "划掉"))
+				.ToolTipText(E.bPutOff ? XWText::Get(TEXT("NotifyBar.PutOffTip")) : XWText::Get(TEXT("NotifyBar.Dismiss")))
 				.OnClicked_Lambda([this, I]() { OnDismiss.ExecuteIfBound(I); return FReply::Handled(); })
 				[
 					E.bPutOff
-						? SNew(STextBlock).Text(LOCTEXT("PutOff", "先不管")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Gold)
+						? SNew(STextBlock).Text(XWText::Get(TEXT("NotifyBar.PutOff"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Gold)
 						: SNew(STextBlock).Text(FText::FromString(TEXT("×"))).Font(FXWStyle::Font(EXWFontSize::Body)).ColorAndOpacity(XWColors::PaperDim)
 				]
 			];
@@ -89,4 +89,3 @@ void SXWNotifyBar::Rebuild()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

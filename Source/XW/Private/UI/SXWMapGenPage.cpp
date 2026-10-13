@@ -22,8 +22,8 @@
 #include "MapGen/WorldMapBuilder.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWMapGenPage"
 
 namespace
 {
@@ -114,8 +114,9 @@ TSharedRef<SWidget> SXWMapGenPage::BuildParamColumn()
 				.FontSize(EXWFontSize::Subtitle)
 				.Text_Lambda([this, GroupIndex, Title]()
 				{
-					return FText::Format(LOCTEXT("GroupFmt", "{0}  {1}"),
-						FText::FromString(GroupExpanded[GroupIndex] ? TEXT("▾") : TEXT("▸")), Title);
+					return FText::FormatNamed(XWText::Get(TEXT("MapGenPage.GroupFmt")),
+						TEXT("Arrow"), FText::FromString(GroupExpanded[GroupIndex] ? TEXT("▾") : TEXT("▸")),
+						TEXT("Title"), Title);
 				})
 				.OnClicked_Lambda([this, GroupIndex]()
 				{
@@ -148,7 +149,7 @@ TSharedRef<SWidget> SXWMapGenPage::BuildParamColumn()
 			.Padding(0.0f, 0.0f, 8.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("RandomSeed", "换个种子"))
+				.Text(XWText::Get(TEXT("MapGenPage.RandomSeed")))
 				.OnClicked_Lambda([this]()
 				{
 					// 种子输入框的上限是 100000，随机值也落在里面
@@ -160,7 +161,7 @@ TSharedRef<SWidget> SXWMapGenPage::BuildParamColumn()
 			.FillWidth(1.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Regenerate", "重新生成"))
+				.Text(XWText::Get(TEXT("MapGenPage.Regenerate")))
 				.OnClicked_Lambda([this]()
 				{
 					MarkDirty();
@@ -172,7 +173,7 @@ TSharedRef<SWidget> SXWMapGenPage::BuildParamColumn()
 			.Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("ResetDefaults", "恢复默认"))
+				.Text(XWText::Get(TEXT("MapGenPage.ResetDefaults")))
 				.OnClicked_Lambda([this]()
 				{
 					// MF.6：只恢复本页（地图参数），种子也回到默认的 0（照抄默认值）
@@ -297,11 +298,12 @@ TSharedRef<SWidget> SXWMapGenPage::BuildPreviewColumn()
 				{
 					if (bGenerating || Revision != LaunchedRevision)
 					{
-						return LOCTEXT("Generating", "生成中……");
+						return XWText::Get(TEXT("MapGenPage.Generating"));
 					}
-					return FText::Format(LOCTEXT("GenMs", "{0}×{1} · 生成 {2} ms"),
-						FText::AsNumber(Params->HexWidth), FText::AsNumber(Params->HexHeight),
-						FText::AsNumber(FMath::RoundToInt(Latest.Milliseconds)));
+					return FText::FormatNamed(XWText::Get(TEXT("MapGenPage.GenMs")),
+						TEXT("Width"), FText::AsNumber(Params->HexWidth),
+						TEXT("Height"), FText::AsNumber(Params->HexHeight),
+						TEXT("Ms"), FText::AsNumber(FMath::RoundToInt(Latest.Milliseconds)));
 				})
 			]
 		]
@@ -330,7 +332,7 @@ TSharedRef<SWidget> SXWMapGenPage::BuildPreviewColumn()
 				.VAlign(VAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("FirstGen", "生成中……"))
+					.Text(XWText::Get(TEXT("MapGenPage.FirstGen")))
 					.Font(FXWStyle::Font(EXWFontSize::Subtitle))
 					.ColorAndOpacity(XWColors::PaperDim)
 					.Visibility_Lambda([this]() { return bHasResult ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
@@ -364,7 +366,7 @@ TSharedRef<SWidget> SXWMapGenPage::BuildPreviewColumn()
 			})
 			.Text_Lambda([this]()
 			{
-				return IsValidForStart() ? LOCTEXT("ValidOk", "✓ 可以开局") : GetBlockReason();
+				return IsValidForStart() ? XWText::Get(TEXT("MapGenPage.ValidOk")) : GetBlockReason();
 			})
 		];
 }
@@ -515,16 +517,15 @@ FText SXWMapGenPage::GetBlockReason() const
 {
 	if (!bHasResult || bGenerating || Revision != Latest.Revision)
 	{
-		return LOCTEXT("BlockGenerating", "地图生成中，稍等……");
+		return XWText::Get(TEXT("MapGenPage.BlockGenerating"));
 	}
 	if (!Latest.bValid)
 	{
-		return FText::Format(LOCTEXT("BlockInvalid", "✗ 这张图开不了局：{0}"), FText::FromString(Latest.Reason));
+		return FText::FormatNamed(XWText::Get(TEXT("MapGenPage.BlockInvalid")), TEXT("Reason"), FText::FromString(Latest.Reason));
 	}
 	return FText::GetEmpty();
 }
 
-#undef LOCTEXT_NAMESPACE
 
 void SXWMapGenPage::FlushPendingGeneration()
 {

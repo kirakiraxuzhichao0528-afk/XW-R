@@ -20,6 +20,7 @@
 #include "Look/XWLookSubsystem.h"
 #include "UI/SXWMainMenu.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
 // ============================================================================
 // AXWFrontGameMode
@@ -84,40 +85,7 @@ void AXWFrontPlayerController::BeginPlay()
 
 	if (GEngine && GEngine->GameViewport)
 	{
-		RootWidget =
-			SNew(SOverlay)
-			+ SOverlay::Slot()
-			[
-				SAssignNew(MainMenu, SXWMainMenu)
-				.OnNewGame_Lambda([WeakThis]()
-				{
-					if (WeakThis.IsValid()) { WeakThis->StartNewGame(); }
-				})
-				.OnLoadSave_Lambda([WeakThis](const FString& SavePath)
-				{
-					if (WeakThis.IsValid()) { WeakThis->LoadGame(SavePath); }
-				})
-				.OnOpenCharacterMaker_Lambda([WeakThis]()
-				{
-					if (WeakThis.IsValid()) { WeakThis->OpenCharacterMaker(); }
-				})
-				.OnQuit_Lambda([WeakThis]()
-				{
-					if (WeakThis.IsValid())
-					{
-						UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false);
-					}
-				})
-			]
-			+ SOverlay::Slot()
-			.HAlign(HAlign_Right)
-			.VAlign(VAlign_Bottom)
-			.Padding(FMargin(0.0f, 0.0f, 28.0f, 20.0f))
-			[
-				SNew(SXWVersionLabel)
-				.Visibility(EVisibility::HitTestInvisible)
-			];
-		GEngine->GameViewport->AddViewportWidgetContent(RootWidget.ToSharedRef(), 10);
+		BuildMenu();
 
 		// MF.8：从游戏关卡退回来时带的提示（读档失败的原因）
 		UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
@@ -139,6 +107,47 @@ void AXWFrontPlayerController::BeginPlay()
 		Mode.SetWidgetToFocus(MainMenu);
 	}
 	SetInputMode(Mode);
+}
+
+void AXWFrontPlayerController::BuildMenu()
+{
+	if (!GEngine || !GEngine->GameViewport) { return; }
+	TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
+	RootWidget =
+		SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			SAssignNew(MainMenu, SXWMainMenu)
+			.OnNewGame_Lambda([WeakThis]()
+			{
+				if (WeakThis.IsValid()) { WeakThis->StartNewGame(); }
+			})
+			.OnLoadSave_Lambda([WeakThis](const FString& SavePath)
+			{
+				if (WeakThis.IsValid()) { WeakThis->LoadGame(SavePath); }
+			})
+			.OnOpenCharacterMaker_Lambda([WeakThis]()
+			{
+				if (WeakThis.IsValid()) { WeakThis->OpenCharacterMaker(); }
+			})
+			.OnQuit_Lambda([WeakThis]()
+			{
+				if (WeakThis.IsValid())
+				{
+					UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false);
+				}
+			})
+		]
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Bottom)
+		.Padding(FMargin(0.0f, 0.0f, 28.0f, 20.0f))
+		[
+			SNew(SXWVersionLabel)
+			.Visibility(EVisibility::HitTestInvisible)
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(RootWidget.ToSharedRef(), 10);
+	BuiltTextRevision = XWText::GetRevision();
 }
 
 /** ER-6-10D D-0：开局前统一检查数据表；有错就弹错误列表，返回 false（不开局） */
@@ -187,7 +196,7 @@ void AXWFrontPlayerController::LoadGame(const FString& SavePath)
 		}
 	}
 
-	OpenGameLevel(NSLOCTEXT("XWFront", "LoadingSave", "正在读取……"));
+	OpenGameLevel(XWText::Get(TEXT("Front.LoadingSave")));
 }
 
 void AXWFrontPlayerController::OpenCharacterMaker()
@@ -201,7 +210,7 @@ void AXWFrontPlayerController::OpenCharacterMaker()
 	// ⚠️ 刻意**不置任何会话标记** —— ⭐ 捏人台与一局游戏无关，
 	//    不生成世界、不跑回合。置了标记反而会让捏完回来时多一个脏状态。
 	OpenLevelDeferred(XWMaps::MakerStage,
-		NSLOCTEXT("XWFront", "EnteringMaker", "正在进入角色制作……"));
+		XWText::Get(TEXT("Front.EnteringMaker")));
 }
 
 void AXWFrontPlayerController::OpenLevelDeferred(const TCHAR* LevelName, const FText& LoadingText)
@@ -248,6 +257,24 @@ void AXWFrontPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AXWFrontPlayerController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	// 切语言或重读文字表后重建主菜单（日语版 T-3）：放在 Tick 里，避开设置页自己的按钮回调；正在切关卡时不动
+	if (RootWidget.IsValid() && !bStarting && BuiltTextRevision != XWText::GetRevision() && GEngine && GEngine->GameViewport)
+	{
+		const bool bSettings = MainMenu.IsValid() && MainMenu->IsOnSettingsPage();
+		GEngine->GameViewport->RemoveViewportWidgetContent(RootWidget.ToSharedRef());
+		RootWidget.Reset();
+		MainMenu.Reset();
+		BuildMenu();
+		if (MainMenu.IsValid())
+		{
+			if (bSettings) { MainMenu->ShowSettingsPage(); }
+			FInputModeUIOnly Mode;
+			Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+			Mode.SetWidgetToFocus(MainMenu);
+			SetInputMode(Mode);
+		}
+	}
 
 	if (BackgroundCamera)
 	{

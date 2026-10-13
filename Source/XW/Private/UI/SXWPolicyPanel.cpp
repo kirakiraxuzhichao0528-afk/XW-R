@@ -29,8 +29,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWPolicyPanel"
 
 FString FXWPolicyPanelData::Signature() const
 {
@@ -342,7 +342,7 @@ void SXWPolicyPanel::Construct(const FArguments& InArgs)
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 						[
-							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("PolicyPanel.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f) [ SAssignNew(TabRow, SHorizontalBox) ]
@@ -476,4 +476,3 @@ void SXWPolicyPanel::Rebuild()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

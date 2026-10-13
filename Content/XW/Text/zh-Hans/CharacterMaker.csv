@@ -1,0 +1,64 @@
+﻿Key,Text
+# 捏人台（日语版 T-3 从 LOCTEXT 迁来）
+CharacterMaker.Age,年龄
+CharacterMaker.Back,返回
+CharacterMaker.BaseTip,{Base} · {Count} 种配色
+CharacterMaker.BatchNote,⭐ 按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。
+CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成长 {Growth}
+CharacterMaker.CatBeard,胡子
+CharacterMaker.CatChest,衣甲
+CharacterMaker.CatEye,眼睛
+CharacterMaker.CatHair,头发
+CharacterMaker.CatHandL,左手
+CharacterMaker.CatHandR,右手
+CharacterMaker.CatHelmet,头盔
+CharacterMaker.CatNoParts,⚠️ 这一类没有可选的部件。
+CharacterMaker.CatNone,—
+CharacterMaker.CatSkin,肤色
+CharacterMaker.DelFail,⚠️ 删不掉：{Error}
+CharacterMaker.Delete,删
+CharacterMaker.FreeNote,⚠️ 自由设定不受分布约束。右边的百分位会告诉你这个人有多罕见。
+CharacterMaker.Gender,性别
+CharacterMaker.GenderNote,⚠️ 改性别会重滚身高体重
+CharacterMaker.GrowthOf,{Attribute}成长
+CharacterMaker.Height,身高
+CharacterMaker.InitAttrs,初始四维（= 基准 10 × 成长）：{Values}
+CharacterMaker.Loaded,⭐ 读回了「{Name}」—— 现在改的是它
+CharacterMaker.Minus,−
+CharacterMaker.ModeBatch,随机生成
+CharacterMaker.ModeFree,自由设定
+CharacterMaker.MoreColors,更多…
+CharacterMaker.Name,姓名
+CharacterMaker.NoSaved,还没存过角色。做好之后在下面起个名字点保存。
+CharacterMaker.PctHigh,高于 {Percent}% 的人 · 少见
+CharacterMaker.PctLow,高于 {Percent}% 的人 · 偏低
+CharacterMaker.PctMid,高于 {Percent}% 的人
+CharacterMaker.PctTop,⭐ 高于 {Percent}% 的人 · 百里挑一
+CharacterMaker.Plus,+
+CharacterMaker.ReasonCap,理性容量
+CharacterMaker.Reroll,换一批
+CharacterMaker.RollName,换个名
+CharacterMaker.Save,保存
+CharacterMaker.SaveFail,⚠️ 保存失败：{Error}
+CharacterMaker.SaveHint,存成什么名字
+CharacterMaker.SaveNoName,⚠️ 得先有个名字
+CharacterMaker.SaveOk,⭐ 已保存「{Name}」
+CharacterMaker.SavedCount,已存 {Count} 个角色
+CharacterMaker.SavedHint,点一个读回来接着改。⚠️ 同名保存会覆盖。文件：{Path}
+CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 岁 · 理性 {Reason}（{Percent}%）
+CharacterMaker.SkinNoParts,⚠️ 肤色没有可换的部件图 —— 这套美术的皮肤只换颜色。\n上面那排色块就是肤色。
+CharacterMaker.TabLook,二 外观
+CharacterMaker.TabSaved,三 已存
+CharacterMaker.TabStats,一 数值
+CharacterMaker.TintOf,{Target} · 染色
+CharacterMaker.Title,角色制作
+CharacterMaker.Unequip,脱下
+CharacterMaker.VariantsOf,配色 · {Base}
+CharacterMaker.Weight,体重
+
+Maker.ErrNoName,请先起个名字
+Maker.ErrNotBuilt,角色还没建好
+Maker.ErrSerialize,序列化失败
+Maker.ErrToJson,写不出 JSON
+Maker.ErrWriteFile,写不进文件：{Path}
+Maker.ErrWriteTo,写不进 {Path}

@@ -24,7 +24,6 @@
 
 #include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWTopBar"
 
 namespace
 {
@@ -163,7 +162,7 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 				SNew(SXWButton)
 				.Kind(EXWButtonKind::Secondary)
 				.FontSize(EXWFontSize::Caption)
-				.Text(LOCTEXT("StarChart", "星位图"))
+				.Text(XWText::Get(TEXT("TopBar.StarChart")))
 				.OnClicked_Lambda([this]() { OnOpenStarChart.ExecuteIfBound((int32)EProgressTree::Num); })
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.0f, 0.0f, 0.0f, 0.0f)
@@ -178,4 +177,3 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -79,9 +79,14 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACameraActor> BackgroundCamera;
 
+	/** 建主菜单并挂到视口（BeginPlay 与切语言后重建共用） */
+	void BuildMenu();
+
 	TSharedPtr<SWidget> RootWidget;
 	TSharedPtr<class SXWMainMenu> MainMenu;
 	bool bStarting = false;
+	/** 建主菜单时文字表的修订号：变了（切语言、重读表）就重建（日语版 T-3） */
+	uint32 BuiltTextRevision = 0;
 
 	float CurrentYaw = 0.0f;
 };

@@ -27,8 +27,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWDiploPanel"
 
 namespace
 {
@@ -380,7 +380,7 @@ void SXWDiploPanel::Construct(const FArguments& InArgs)
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("DiploPanel.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 					]
 					+ SVerticalBox::Slot().FillHeight(1.0f)
 					[
@@ -465,10 +465,10 @@ void SXWDiploPanel::Rebuild()
 			]
 		]
 	];
-	Section(Left, LOCTEXT("Opinion", "关系"));
+	Section(Left, XWText::Get(TEXT("DiploPanel.Opinion")));
 	for (const FString& L : D->OpinionLines) { Line(Left, L, XWColors::Paper); }
 	for (const FString& L : D->InfoLines) { Line(Left, L, XWColors::PaperDim); }
-	Section(Left, LOCTEXT("Recent", "最近的事"));
+	Section(Left, XWText::Get(TEXT("DiploPanel.Recent")));
 	if (D->Recent.Num() == 0) { Line(Left, TEXT("（两国之间还没有记下什么事）"), XWColors::PaperDim); }
 	for (const FString& L : D->Recent) { Line(Left, L, XWColors::Paper); }
 
@@ -487,19 +487,18 @@ void SXWDiploPanel::Rebuild()
 			if (!A.Why.IsEmpty()) { Line(Box, A.Why, XWColors::PaperDim); }
 		}
 	};
-	Section(Right, LOCTEXT("Orders", "外交"));
+	Section(Right, XWText::Get(TEXT("DiploPanel.Orders")));
 	Buttons(Right, D->Actions, 0);
 	if (D->PeaceAnswers.Num() > 0)
 	{
-		Section(Right, LOCTEXT("PeaceOffer", "它提议议和"));
+		Section(Right, XWText::Get(TEXT("DiploPanel.PeaceOffer")));
 		Buttons(Right, D->PeaceAnswers, 100);
 	}
 	if (D->DealLines.Num() > 0)
 	{
-		Section(Right, LOCTEXT("DealOffer", "它的交易提议"));
+		Section(Right, XWText::Get(TEXT("DiploPanel.DealOffer")));
 		for (const FString& L : D->DealLines) { Line(Right, L, XWColors::Paper); }
 		Buttons(Right, D->DealAnswers, 200);
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

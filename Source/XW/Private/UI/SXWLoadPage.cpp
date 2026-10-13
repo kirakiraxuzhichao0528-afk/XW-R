@@ -13,8 +13,8 @@
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWLoadPage"
 
 namespace
 {
@@ -50,7 +50,7 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("Title", "读取存档"))
+					.Text(XWText::Get(TEXT("LoadPage.Title")))
 					.Font(FXWStyle::Font(EXWFontSize::Title, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 				]
@@ -90,7 +90,7 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Delete", "删除"))
+						.Text(XWText::Get(TEXT("LoadPage.Delete")))
 						.MinWidth(150.0f)
 						.IsEnabled_Lambda([this]() { return GetSelected() != nullptr; })
 						.OnClicked_Lambda([this]() { bConfirmingDelete = true; })
@@ -102,7 +102,7 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 16.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Back", "返回"))
+						.Text(XWText::Get(TEXT("LoadPage.Back")))
 						.MinWidth(150.0f)
 						.OnClicked(OnClose)
 					]
@@ -110,7 +110,7 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Load", "读取"))
+						.Text(XWText::Get(TEXT("LoadPage.Load")))
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(150.0f)
 						.IsEnabled_Lambda([this]()
@@ -131,16 +131,17 @@ void SXWLoadPage::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this]() { return bConfirmingDelete ? EVisibility::Visible : EVisibility::Collapsed; })
 			[
 				SNew(SXWConfirmDialog)
-				.Title(LOCTEXT("DeleteTitle", "删除存档"))
+				.Title(XWText::Get(TEXT("LoadPage.DeleteTitle")))
 				.Message_Lambda([this]()
 				{
 					const FXWSaveSummary* Selected = GetSelected();
 					return Selected
-						? FText::Format(LOCTEXT("DeleteMsg", "删除「{0} · 第 {1} 回合」？删除后无法恢复。"),
-							XWSaveFile::GetDisplayName(*Selected), FText::AsNumber(Selected->Turn))
+						? FText::FormatNamed(XWText::Get(TEXT("LoadPage.DeleteMsg")),
+							TEXT("Name"), XWSaveFile::GetDisplayName(*Selected),
+							TEXT("Turn"), FText::AsNumber(Selected->Turn))
 						: FText::GetEmpty();
 				})
-				.ConfirmText(LOCTEXT("DeleteConfirm", "删除"))
+				.ConfirmText(XWText::Get(TEXT("LoadPage.DeleteConfirm")))
 				.OnConfirm_Lambda([this]() { DeleteSelected(); })
 				.OnCancel_Lambda([this]() { bConfirmingDelete = false; })
 			]
@@ -166,7 +167,7 @@ void SXWLoadPage::RefreshList()
 		.Padding(0.0f, 24.0f)
 		.HAlign(HAlign_Center)
 		[
-			MakeCell(LOCTEXT("Empty", "还没有存档"), EXWFontSize::Body, XWColors::PaperDim)
+			MakeCell(XWText::Get(TEXT("LoadPage.Empty")), EXWFontSize::Body, XWColors::PaperDim)
 		];
 		return;
 	}
@@ -208,13 +209,16 @@ TSharedRef<SWidget> SXWLoadPage::MakeSaveRow(const FXWSaveSummary& Save, TAttrib
 	else
 	{
 		Info = bLoadable
-			? FText::Format(LOCTEXT("TurnInfo", "第 {0} 回合 · {1} 个文明"),
-				FText::AsNumber(Save.Turn), FText::AsNumber(Save.CivilizationCount))
-			: FText::Format(LOCTEXT("TurnInfoIncompatible", "第 {0} 回合 · {1}"),
-				FText::AsNumber(Save.Turn), XWSaveFile::GetCompatText(Save.Compat));
-		MapInfo = FText::Format(LOCTEXT("MapInfo", "{0}×{1} · 种子 {2}"),
-			FText::AsNumber(Save.Config.MapGen.HexWidth), FText::AsNumber(Save.Config.MapGen.HexHeight),
-			FText::AsNumber(Save.Config.MapGen.Seed, &FNumberFormattingOptions::DefaultNoGrouping()));
+			? FText::FormatNamed(XWText::Get(TEXT("LoadPage.TurnInfo")),
+				TEXT("Turn"), FText::AsNumber(Save.Turn),
+				TEXT("Civs"), FText::AsNumber(Save.CivilizationCount))
+			: FText::FormatNamed(XWText::Get(TEXT("LoadPage.TurnInfoIncompatible")),
+				TEXT("Turn"), FText::AsNumber(Save.Turn),
+				TEXT("Compat"), XWSaveFile::GetCompatText(Save.Compat));
+		MapInfo = FText::FormatNamed(XWText::Get(TEXT("LoadPage.MapInfo")),
+			TEXT("Width"), FText::AsNumber(Save.Config.MapGen.HexWidth),
+			TEXT("Height"), FText::AsNumber(Save.Config.MapGen.HexHeight),
+			TEXT("Seed"), FText::AsNumber(Save.Config.MapGen.Seed, &FNumberFormattingOptions::DefaultNoGrouping()));
 	}
 
 	const FText TimeText = FText::FromString(Save.SavedAt.ToString(TEXT("%Y-%m-%d %H:%M")));
@@ -339,4 +343,3 @@ void SXWLoadPage::HandleEscape()
 	OnClose.ExecuteIfBound();
 }
 
-#undef LOCTEXT_NAMESPACE

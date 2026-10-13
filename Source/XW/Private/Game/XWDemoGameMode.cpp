@@ -30,6 +30,7 @@
 #include "Render/XWMapCharacterLayer.h"
 #include "Render/XWMapRenderer.h"
 #include "Render/XWRenderParamTable.h"
+#include "Core/XWText.h"
 
 AXWDemoGameMode::AXWDemoGameMode()
 {
@@ -74,7 +75,7 @@ void AXWDemoGameMode::BeginPlay()
 		// 读失败：退回主菜单，带上原因（摘要判定不兼容就用那个原因，否则按损坏算）
 		const FText Reason = XWSaveFile::GetCompatText(
 			Summary.Compat != EXWSaveCompat::Ok ? Summary.Compat : EXWSaveCompat::Corrupt);
-		Session->SetFrontEndNotice(FText::Format(NSLOCTEXT("XWDemo", "LoadFailed", "读档失败：{0}"), Reason));
+		Session->SetFrontEndNotice(FText::FormatNamed(XWText::Get(TEXT("Demo.LoadFailed")), TEXT("Reason"), Reason));
 		ReturnToFrontEnd();
 		return;
 	}
@@ -370,7 +371,7 @@ void AXWDemoGameMode::StepTurn()
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowToast(YogStartStage == EYogStartStage::Capital ? NSLOCTEXT("XWDemo", "YogStartCapital", "先选首都") : NSLOCTEXT("XWDemo", "YogStartChild", "先让亚当孕育第一人"), true);
+			PC->ShowToast(YogStartStage == EYogStartStage::Capital ? XWText::Get(TEXT("Demo.YogStartCapital")) : XWText::Get(TEXT("Demo.YogStartChild")), true);
 		}
 		QueuedTurns = 0;
 		return;
@@ -380,7 +381,7 @@ void AXWDemoGameMode::StepTurn()
 		UE_LOG(LogTemp, Display, TEXT("[XWDemo] Model is thinking, turn %d not finished yet"), World->GetCurrentTurn());
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowToast(NSLOCTEXT("XWDemo", "ModelThinking", "大模型思考中…"));
+			PC->ShowToast(XWText::Get(TEXT("Demo.ModelThinking")));
 		}
 		return;
 	}
@@ -412,7 +413,7 @@ void AXWDemoGameMode::StepTurn()
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowToast(NSLOCTEXT("XWDemo", "ModelThinkingStart", "大模型思考中…"));
+			PC->ShowToast(XWText::Get(TEXT("Demo.ModelThinkingStart")));
 		}
 	}
 }
@@ -613,13 +614,13 @@ void AXWDemoGameMode::FinishReplay()
 	if (Diff == INDEX_NONE)
 	{
 		UE_LOG(LogTemp, Display, TEXT("[XW.Replay] Replayed to turn %d: commands match one by one (%d)"), World->GetCurrentTurn(), Got.Num());
-		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayOk", "重放完：到第 {0} 回合，指令逐条一致（{1} 条）"), FText::AsNumber(World->GetCurrentTurn()), FText::AsNumber(Got.Num()));
+		Toast = FText::FormatNamed(XWText::Get(TEXT("Demo.ReplayOk")), TEXT("Turn"), FText::AsNumber(World->GetCurrentTurn()), TEXT("Count"), FText::AsNumber(Got.Num()));
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] Mismatch from command %d (replayed %d, original %d)\n  original: %s\n  replayed: %s"), Diff + 1, Got.Num(), ReplayExpected.Num(),
 			ReplayExpected.IsValidIndex(Diff) ? *ReplayExpected[Diff] : TEXT("(none)"), Got.IsValidIndex(Diff) ? *Got[Diff] : TEXT("(none)"));
-		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayDiff", "重放完：第 {0} 条指令起对不上，详情看日志 [XW.Replay]"), FText::AsNumber(Diff + 1));
+		Toast = FText::FormatNamed(XWText::Get(TEXT("Demo.ReplayDiff")), TEXT("Index"), FText::AsNumber(Diff + 1));
 	}
 	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController())) { PC->ShowToast(Toast, Diff != INDEX_NONE); }
 	ReplaySkips.Reset();
@@ -669,8 +670,8 @@ void AXWDemoGameMode::TryAutosave(bool bOpening)
 	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 	{
 		PC->ShowToast(bOk
-			? FText::Format(NSLOCTEXT("XWDemo", "Autosaved", "已自动存档（第 {0} 回合）"), FText::AsNumber(Turn))
-			: NSLOCTEXT("XWDemo", "AutosaveFailed", "自动存档失败"), !bOk);
+			? FText::FormatNamed(XWText::Get(TEXT("Demo.Autosaved")), TEXT("Turn"), FText::AsNumber(Turn))
+			: XWText::Get(TEXT("Demo.AutosaveFailed")), !bOk);
 	}
 }
 

@@ -11,6 +11,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Core/XWText.h"
 
 namespace XWAuthoredCharacterIO
 {
@@ -277,13 +278,13 @@ bool WriteAll(const TArray<FAuthoredCharacter>& All, FString& OutError)
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = NSLOCTEXT("XWMaker", "ErrToJson", "写不出 JSON").ToString();
+		OutError = XWText::Get(TEXT("Maker.ErrToJson")).ToString();
 		return false;
 	}
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
+		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 
@@ -324,13 +325,13 @@ bool SaveOne(const FAuthoredCharacter& Character, FString& OutError)
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = NSLOCTEXT("XWMaker", "ErrToJson", "写不出 JSON").ToString();
+		OutError = XWText::Get(TEXT("Maker.ErrToJson")).ToString();
 		return false;
 	}
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
+		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 
@@ -369,7 +370,7 @@ bool DeleteOne(const FString& Id, FString& OutError)
 
 	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
 	{
-		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteTo", "写不进 {0}"), FText::FromString(GetFilePath())).ToString();
+		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;
 	}
 

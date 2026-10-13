@@ -22,8 +22,8 @@
 #include "Entity/PersonTemplate.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWCharacterMaker"
 
 namespace
 {
@@ -49,15 +49,15 @@ namespace
 	{
 		switch (Category)
 		{
-		case EXWCM2DUICategory::Hair:      return LOCTEXT("CatHair", "头发");
-		case EXWCM2DUICategory::Eye:       return LOCTEXT("CatEye", "眼睛");
-		case EXWCM2DUICategory::Beard:     return LOCTEXT("CatBeard", "胡子");
-		case EXWCM2DUICategory::Skin:      return LOCTEXT("CatSkin", "肤色");
-		case EXWCM2DUICategory::Helmet:    return LOCTEXT("CatHelmet", "头盔");
-		case EXWCM2DUICategory::Chest:     return LOCTEXT("CatChest", "衣甲");
-		case EXWCM2DUICategory::HandRight: return LOCTEXT("CatHandR", "右手");
-		case EXWCM2DUICategory::HandLeft:  return LOCTEXT("CatHandL", "左手");
-		default:                           return LOCTEXT("CatNone", "—");
+		case EXWCM2DUICategory::Hair:      return XWText::Get(TEXT("CharacterMaker.CatHair"));
+		case EXWCM2DUICategory::Eye:       return XWText::Get(TEXT("CharacterMaker.CatEye"));
+		case EXWCM2DUICategory::Beard:     return XWText::Get(TEXT("CharacterMaker.CatBeard"));
+		case EXWCM2DUICategory::Skin:      return XWText::Get(TEXT("CharacterMaker.CatSkin"));
+		case EXWCM2DUICategory::Helmet:    return XWText::Get(TEXT("CharacterMaker.CatHelmet"));
+		case EXWCM2DUICategory::Chest:     return XWText::Get(TEXT("CharacterMaker.CatChest"));
+		case EXWCM2DUICategory::HandRight: return XWText::Get(TEXT("CharacterMaker.CatHandR"));
+		case EXWCM2DUICategory::HandLeft:  return XWText::Get(TEXT("CharacterMaker.CatHandL"));
+		default:                           return XWText::Get(TEXT("CharacterMaker.CatNone"));
 		}
 	}
 
@@ -73,21 +73,21 @@ namespace
 
 		if (P >= 99.0f)
 		{
-			return FText::Format(LOCTEXT("PctTop", "⭐ 高于 {0}% 的人 · 百里挑一"),
-				FText::AsNumber(FMath::FloorToInt(P * 10.0f) / 10.0f));
+			return FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PctTop")),
+				TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(P * 10.0f) / 10.0f));
 		}
 		if (P >= 90.0f)
 		{
-			return FText::Format(LOCTEXT("PctHigh", "高于 {0}% 的人 · 少见"),
-				FText::AsNumber(FMath::FloorToInt(P)));
+			return FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PctHigh")),
+				TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(P)));
 		}
 		if (P >= 40.0f)
 		{
-			return FText::Format(LOCTEXT("PctMid", "高于 {0}% 的人"),
-				FText::AsNumber(FMath::FloorToInt(P)));
+			return FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PctMid")),
+				TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(P)));
 		}
-		return FText::Format(LOCTEXT("PctLow", "高于 {0}% 的人 · 偏低"),
-			FText::AsNumber(FMath::FloorToInt(P)));
+		return FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PctLow")),
+			TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(P)));
 	}
 
 	/** ⭐ 按小数位四舍五入 —— ⚠️ 只读和可填两条路要用**同一个**取整 */
@@ -173,7 +173,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("Title", "角色制作"))
+			.Text(XWText::Get(TEXT("CharacterMaker.Title")))
 			.Font(FXWStyle::Font(EXWFontSize::Title, /*bBold*/ true))
 			.ColorAndOpacity(XWColors::Gold)
 		]
@@ -185,7 +185,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("TabStats", "一 数值"))
+				.Text(XWText::Get(TEXT("CharacterMaker.TabStats")))
 				.Kind(EXWButtonKind::ListItem)
 				.MinWidth(110.0f)
 				.bSelected_Lambda([this]() { return Page == EPage::Stats; })
@@ -195,7 +195,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("TabLook", "二 外观"))
+				.Text(XWText::Get(TEXT("CharacterMaker.TabLook")))
 				.Kind(EXWButtonKind::ListItem)
 				.MinWidth(110.0f)
 				.bSelected_Lambda([this]() { return Page == EPage::Appearance; })
@@ -205,7 +205,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("TabSaved", "三 已存"))
+				.Text(XWText::Get(TEXT("CharacterMaker.TabSaved")))
 				.Kind(EXWButtonKind::ListItem)
 				.MinWidth(110.0f)
 				.bSelected_Lambda([this]() { return Page == EPage::Saved; })
@@ -215,7 +215,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Right)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Back", "返回"))
+				.Text(XWText::Get(TEXT("CharacterMaker.Back")))
 				.MinWidth(90.0f)
 				.OnClicked_Lambda([this]() { OnBack.ExecuteIfBound(); })
 			]
@@ -312,14 +312,13 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildBatchList()
 			if (P.Attributes.Growth[Axis] > P.Attributes.Growth[BestAxis]) { BestAxis = Axis; }
 		}
 
-		const FText Summary = FText::Format(
-			LOCTEXT("BatchRow", "{0}　{1} · 理性 {2}（{3}%）· {4}成长 {5}"),
-			FText::FromString(P.Name),
-			FText::FromString(GetGenderName(P.Gender)),
-			FText::AsNumber(FMath::RoundToInt(P.ReasonCapacity)),
-			FText::AsNumber(FMath::FloorToInt(Pct * 100.0f)),
-			FText::FromString(GetAttributeName((EAttribute)BestAxis)),
-			FText::AsNumber(FMath::RoundToInt(P.Attributes.Growth[BestAxis] * 100.0f) / 100.0f));
+		const FText Summary = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.BatchRow")),
+			TEXT("Name"), FText::FromString(P.Name),
+			TEXT("Gender"), FText::FromString(GetGenderName(P.Gender)),
+			TEXT("Reason"), FText::AsNumber(FMath::RoundToInt(P.ReasonCapacity)),
+			TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(Pct * 100.0f)),
+			TEXT("Attribute"), FText::FromString(GetAttributeName((EAttribute)BestAxis)),
+			TEXT("Growth"), FText::AsNumber(FMath::RoundToInt(P.Attributes.Growth[BestAxis] * 100.0f) / 100.0f));
 
 		const int32 Captured = Index;
 		List->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
@@ -430,7 +429,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::MakeStatRow(const FText& Label,
 		Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Minus", "−"))
+			.Text(XWText::Get(TEXT("CharacterMaker.Minus")))
 			.MinWidth(30.0f)
 			.OnClicked_Lambda([this, Get, Set, Step]()
 			{
@@ -441,7 +440,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::MakeStatRow(const FText& Label,
 		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4.0f, 0.0f, 0.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Plus", "+"))
+			.Text(XWText::Get(TEXT("CharacterMaker.Plus")))
 			.MinWidth(30.0f)
 			.OnClicked_Lambda([this, Get, Set, Step]()
 			{
@@ -485,7 +484,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		[
 			SNew(SBox).WidthOverride(90.0f).VAlign(VAlign_Center)
 			[
-				SNew(STextBlock).Text(LOCTEXT("Gender", "性别"))
+				SNew(STextBlock).Text(XWText::Get(TEXT("CharacterMaker.Gender")))
 				.Font(FXWStyle::Font(EXWFontSize::Body))
 				.ColorAndOpacity(XWColors::Paper)
 			]
@@ -517,7 +516,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		.Padding(12.0f, 0.0f, 0.0f, 0.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("GenderNote", "⚠️ 改性别会重滚身高体重"))
+			.Text(XWText::Get(TEXT("CharacterMaker.GenderNote")))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.Visibility(Mode == EMode::Freehand ? EVisibility::Visible : EVisibility::Collapsed)
@@ -526,7 +525,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 
 	Fields->AddSlot().AutoHeight()
 	[
-		MakeStatRow(LOCTEXT("Age", "年龄"),
+		MakeStatRow(XWText::Get(TEXT("CharacterMaker.Age")),
 			[this]() { return (float)Working.Age; },
 			[this](float V) { Working.Age = FMath::Clamp(FMath::RoundToInt(V), 1, 200); },
 			nullptr, 0, 1.0f)
@@ -534,7 +533,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 
 	Fields->AddSlot().AutoHeight()
 	[
-		MakeStatRow(LOCTEXT("Height", "身高"),
+		MakeStatRow(XWText::Get(TEXT("CharacterMaker.Height")),
 			[this]() { return Working.Height; },
 			[this](float V) { Working.Height = FMath::Clamp(V, 120.0f, 230.0f); },
 			&Template.Height[G], 0, 1.0f)
@@ -542,7 +541,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 
 	Fields->AddSlot().AutoHeight()
 	[
-		MakeStatRow(LOCTEXT("Weight", "体重"),
+		MakeStatRow(XWText::Get(TEXT("CharacterMaker.Weight")),
 			[this]() { return Working.Weight; },
 			[this](float V) { Working.Weight = FMath::Clamp(V, 25.0f, 200.0f); },
 			&Template.Weight[G], 0, 1.0f)
@@ -552,7 +551,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 
 	Fields->AddSlot().AutoHeight()
 	[
-		MakeStatRow(LOCTEXT("ReasonCap", "理性容量"),
+		MakeStatRow(XWText::Get(TEXT("CharacterMaker.ReasonCap")),
 			[this]() { return Working.ReasonCapacity; },
 			[this](float V) { Working.ReasonCapacity = FMath::Clamp(V, 0.0f, 5000.0f); },
 			&Template.ReasonCapacity, 0, 25.0f)
@@ -567,8 +566,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		Fields->AddSlot().AutoHeight()
 		[
 			MakeStatRow(
-				FText::Format(LOCTEXT("GrowthOf", "{0}成长"),
-					FText::FromString(GetAttributeName(A))),
+				FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.GrowthOf")),
+					TEXT("Attribute"), FText::FromString(GetAttributeName(A))),
 				[this, Axis]() { return Working.Attributes.Growth[Axis]; },
 				[this, Axis](float V)
 				{
@@ -595,8 +594,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		Fields->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
 		[
 			SNew(STextBlock)
-			.Text(FText::Format(LOCTEXT("InitAttrs", "初始四维（= 基准 10 × 成长）：{0}"),
-				FText::FromString(FString::Join(Parts, TEXT("　")))))
+			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.InitAttrs")),
+				TEXT("Values"), FText::FromString(FString::Join(Parts, TEXT("　")))))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)
@@ -619,7 +618,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("ModeBatch", "随机生成"))
+				.Text(XWText::Get(TEXT("CharacterMaker.ModeBatch")))
 				.Kind(EXWButtonKind::ListItem)
 				.MinWidth(110.0f)
 				.bSelected_Lambda([this]() { return Mode == EMode::Batch; })
@@ -629,7 +628,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("ModeFree", "自由设定"))
+				.Text(XWText::Get(TEXT("CharacterMaker.ModeFree")))
 				.Kind(EXWButtonKind::ListItem)
 				.MinWidth(110.0f)
 				.bSelected_Lambda([this]() { return Mode == EMode::Freehand; })
@@ -639,7 +638,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Right)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Reroll", "换一批"))
+				.Text(XWText::Get(TEXT("CharacterMaker.Reroll")))
 				.MinWidth(100.0f)
 				.Visibility(Mode == EMode::Batch ? EVisibility::Visible : EVisibility::Collapsed)
 				.OnClicked_Lambda([this]()
@@ -657,10 +656,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			.Text_Lambda([this]()
 			{
 				return Mode == EMode::Batch
-					? LOCTEXT("BatchNote",
-						"⭐ 按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。")
-					: LOCTEXT("FreeNote",
-						"⚠️ 自由设定不受分布约束。右边的百分位会告诉你这个人有多罕见。");
+					? XWText::Get(TEXT("CharacterMaker.BatchNote"))
+					: XWText::Get(TEXT("CharacterMaker.FreeNote"));
 			})
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
@@ -691,7 +688,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			[
 				SNew(SBox).WidthOverride(90.0f).VAlign(VAlign_Center)
 				[
-					SNew(STextBlock).Text(LOCTEXT("Name", "姓名"))
+					SNew(STextBlock).Text(XWText::Get(TEXT("CharacterMaker.Name")))
 					.Font(FXWStyle::Font(EXWFontSize::Body))
 					.ColorAndOpacity(XWColors::Paper)
 				]
@@ -712,7 +709,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("RollName", "换个名"))
+				.Text(XWText::Get(TEXT("CharacterMaker.RollName")))
 				.MinWidth(90.0f)
 				.OnClicked_Lambda([this]()
 				{
@@ -926,8 +923,9 @@ void SXWCharacterMakerPanel::RefreshPartGrid()
 				.OnClicked(this, &SXWCharacterMakerPanel::OnBaseClicked, Type, CapturedBase)
 				.ContentPadding(2.0f)
 				.ToolTipText(VariantCount > 1
-					? FText::Format(LOCTEXT("BaseTip", "{0} · {1} 种配色"),
-						FText::FromName(CapturedBase), FText::AsNumber(VariantCount))
+					? FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.BaseTip")),
+						TEXT("Base"), FText::FromName(CapturedBase),
+						TEXT("Count"), FText::AsNumber(VariantCount))
 					: FText::FromName(CapturedBase))
 				[
 					SNew(SOverlay)
@@ -978,10 +976,8 @@ void SXWCharacterMakerPanel::RefreshPartGrid()
 			[
 				SNew(STextBlock)
 				.Text(CurrentCategory == EXWCM2DUICategory::Skin
-					? LOCTEXT("SkinNoParts",
-						"⚠️ 肤色没有可换的部件图 —— 这套美术的皮肤只换颜色。\n"
-						"上面那排色块就是肤色。")
-					: LOCTEXT("CatNoParts", "⚠️ 这一类没有可选的部件。"))
+					? XWText::Get(TEXT("CharacterMaker.SkinNoParts"))
+					: XWText::Get(TEXT("CharacterMaker.CatNoParts")))
 				.Font(FXWStyle::Font(EXWFontSize::Caption))
 				.ColorAndOpacity(XWColors::PaperDim)
 				.AutoWrapText(true)
@@ -994,7 +990,7 @@ void SXWCharacterMakerPanel::RefreshPartGrid()
 		PartGrid->AddSlot().Padding(3.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Unequip", "脱下"))
+			.Text(XWText::Get(TEXT("CharacterMaker.Unequip")))
 			.MinWidth(ThumbSize)
 			.OnClicked_Lambda([this]() { OnUnequipClicked(); })
 		];
@@ -1108,8 +1104,8 @@ void SXWCharacterMakerPanel::RefreshVariantStrip()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 4.0f)
 		[
 			SNew(STextBlock)
-			.Text(FText::Format(LOCTEXT("VariantsOf", "配色 · {0}"),
-				FText::FromName(ExpandedBase)))
+			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.VariantsOf")),
+				TEXT("Base"), FText::FromName(ExpandedBase)))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::GoldDim)
 		]
@@ -1215,7 +1211,7 @@ void SXWCharacterMakerPanel::RefreshTintStrip()
 		Strip->AddSlot().Padding(3.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("MoreColors", "更多…"))
+			.Text(XWText::Get(TEXT("CharacterMaker.MoreColors")))
 			.FontSize(EXWFontSize::Caption)
 			.MinWidth(46.0f)
 			.OnClicked_Lambda([this]() { OnOpenColorWheel(EAppearanceColor::Hair); })
@@ -1229,8 +1225,8 @@ void SXWCharacterMakerPanel::RefreshTintStrip()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 4.0f)
 		[
 			SNew(STextBlock)
-			.Text(FText::Format(LOCTEXT("TintOf", "{0} · 染色"),
-				FText::FromString(GetAppearanceColorName(Target))))
+			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.TintOf")),
+				TEXT("Target"), FText::FromString(GetAppearanceColorName(Target))))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::GoldDim)
 		]
@@ -1411,13 +1407,13 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSaveBar()
 				SAssignNew(SaveNameBox, SEditableTextBox)
 				.Style(&FXWStyle::Get().GetWidgetStyle<FEditableTextBoxStyle>(
 					FXWStyle::EditableTextBox))
-				.HintText(LOCTEXT("SaveHint", "存成什么名字"))
+				.HintText(XWText::Get(TEXT("CharacterMaker.SaveHint")))
 			]
 
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Save", "保存"))
+				.Text(XWText::Get(TEXT("CharacterMaker.Save")))
 				.Kind(EXWButtonKind::Primary)
 				.MinWidth(100.0f)
 				.OnClicked_Lambda([this]() { OnSaveClicked(); })
@@ -1430,8 +1426,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSaveBar()
 			.Text_Lambda([this]()
 			{
 				if (!SaveMessage.IsEmpty()) { return SaveMessage; }
-				return FText::Format(LOCTEXT("SavedCount", "已存 {0} 个角色"),
-					FText::AsNumber(XWAuthoredCharacterIO::Count()));
+				return FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SavedCount")),
+					TEXT("Count"), FText::AsNumber(XWAuthoredCharacterIO::Count()));
 			})
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
@@ -1450,7 +1446,7 @@ FReply SXWCharacterMakerPanel::OnSaveClicked()
 
 	if (Name.IsEmpty())
 	{
-		SaveMessage = LOCTEXT("SaveNoName", "⚠️ 得先有个名字");
+		SaveMessage = XWText::Get(TEXT("CharacterMaker.SaveNoName"));
 		return FReply::Handled();
 	}
 
@@ -1471,8 +1467,8 @@ FReply SXWCharacterMakerPanel::OnSaveClicked()
 	}
 
 	SaveMessage = bOk
-		? FText::Format(LOCTEXT("SaveOk", "⭐ 已保存「{0}」"), FText::FromString(Name))
-		: FText::Format(LOCTEXT("SaveFail", "⚠️ 保存失败：{0}"), FText::FromString(Error));
+		? FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SaveOk")), TEXT("Name"), FText::FromString(Name))
+		: FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SaveFail")), TEXT("Error"), FText::FromString(Error));
 
 	return FReply::Handled();
 }
@@ -1502,9 +1498,8 @@ void SXWCharacterMakerPanel::LoadSaved(int32 Index)
 		SaveNameBox->SetText(FText::FromString(Saved[Index].Name));
 	}
 
-	SaveMessage = FText::Format(
-		LOCTEXT("Loaded", "⭐ 读回了「{0}」—— 现在改的是它"),
-		FText::FromString(Saved[Index].Name));
+	SaveMessage = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.Loaded")),
+		TEXT("Name"), FText::FromString(Saved[Index].Name));
 
 	// ⚠️ 读回来之后**切到自由设定** —— ⭐ 否则回到数值页会看到随机生成的列表，
 	//    而那一批跟刚读回来的人毫无关系。
@@ -1520,8 +1515,8 @@ void SXWCharacterMakerPanel::DeleteSaved(int32 Index)
 	FString Error;
 	if (!XWAuthoredCharacterIO::DeleteOne(Saved[Index].Id, Error))
 	{
-		SaveMessage = FText::Format(LOCTEXT("DelFail", "⚠️ 删不掉：{0}"),
-			FText::FromString(Error));
+		SaveMessage = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.DelFail")),
+			TEXT("Error"), FText::FromString(Error));
 		return;
 	}
 
@@ -1534,7 +1529,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSavedPage()
 	if (Saved.Num() == 0)
 	{
 		return SNew(STextBlock)
-			.Text(LOCTEXT("NoSaved", "还没存过角色。做好之后在下面起个名字点保存。"))
+			.Text(XWText::Get(TEXT("CharacterMaker.NoSaved")))
 			.Font(FXWStyle::Font(EXWFontSize::Body))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true);
@@ -1557,13 +1552,12 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSavedPage()
 			+ SHorizontalBox::Slot().FillWidth(1.0f)
 			[
 				SNew(SXWButton)
-				.Text(FText::Format(
-					LOCTEXT("SavedRow", "{0}　{1} · {2} 岁 · 理性 {3}（{4}%）"),
-					FText::FromString(C.Name),
-					FText::FromString(GetGenderName(C.Gender)),
-					FText::AsNumber(C.Age),
-					FText::AsNumber(FMath::RoundToInt(C.ReasonCapacity)),
-					FText::AsNumber(FMath::FloorToInt(Pct * 100.0f))))
+				.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SavedRow")),
+					TEXT("Name"), FText::FromString(C.Name),
+					TEXT("Gender"), FText::FromString(GetGenderName(C.Gender)),
+					TEXT("Age"), FText::AsNumber(C.Age),
+					TEXT("Reason"), FText::AsNumber(FMath::RoundToInt(C.ReasonCapacity)),
+					TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(Pct * 100.0f))))
 				.Kind(EXWButtonKind::ListItem)
 				.FontSize(EXWFontSize::Caption)
 				.HAlign(HAlign_Left)
@@ -1573,7 +1567,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSavedPage()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Delete", "删"))
+				.Text(XWText::Get(TEXT("CharacterMaker.Delete")))
 				.MinWidth(44.0f)
 				.FontSize(EXWFontSize::Caption)
 				.OnClicked_Lambda([this, Captured]() { DeleteSaved(Captured); })
@@ -1586,10 +1580,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSavedPage()
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(STextBlock)
-			.Text(FText::Format(LOCTEXT("SavedHint",
-				"点一个读回来接着改。⚠️ 同名保存会覆盖。"
-				"文件：{0}"),
-				FText::FromString(XWAuthoredCharacterIO::GetFilePath())))
+			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SavedHint")),
+				TEXT("Path"), FText::FromString(XWAuthoredCharacterIO::GetFilePath())))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)
@@ -1619,4 +1611,3 @@ FReply SXWCharacterMakerPanel::OnKeyDown(const FGeometry& MyGeometry, const FKey
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

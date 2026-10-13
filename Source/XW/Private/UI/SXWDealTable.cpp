@@ -17,8 +17,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWDealTable"
 
 FString FXWDealTableData::Signature() const
 {
@@ -297,7 +297,7 @@ void SXWDealTable::Rebuild()
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center) [ Text(D->Title, XWColors::GoldHi, EXWFontSize::Title, true) ]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("DealTable.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 		]
 	];
 	// 两边头像，对方的话在他头像下面
@@ -346,7 +346,7 @@ void SXWDealTable::Rebuild()
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center) [ Text(Rows[I].Label, XWColors::Paper, EXWFontSize::Body) ]
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
-					SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(LOCTEXT("Remove", "拿下")).IsEnabled(!D->bIncoming)
+					SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("DealTable.Remove"))).IsEnabled(!D->bIncoming)
 					.OnClicked_Lambda([this, Code, I]() { OnAction.ExecuteIfBound(Code, I); })
 				]
 			];
@@ -390,17 +390,16 @@ void SXWDealTable::Rebuild()
 	};
 	if (D->bIncoming)
 	{
-		Button(LOCTEXT("Accept", "同意"), 20, true, FString(), EXWButtonKind::Primary);
-		Button(LOCTEXT("Reject", "拒绝"), 21, true, FString(), EXWButtonKind::Secondary);
-		Button(LOCTEXT("Revise", "改一改再提"), 22, true, FString(), EXWButtonKind::Secondary);
+		Button(XWText::Get(TEXT("DealTable.Accept")), 20, true, FString(), EXWButtonKind::Primary);
+		Button(XWText::Get(TEXT("DealTable.Reject")), 21, true, FString(), EXWButtonKind::Secondary);
+		Button(XWText::Get(TEXT("DealTable.Revise")), 22, true, FString(), EXWButtonKind::Secondary);
 	}
 	else
 	{
-		Button(LOCTEXT("Submit", "提交"), 10, D->bCanSubmit, D->SubmitWhy, EXWButtonKind::Primary);
-		Button(LOCTEXT("Fairer", "让这一交易更公平"), 11, D->bCanSubmit && !D->bDemand, D->bDemand ? FString(TEXT("索要不还价")) : D->SubmitWhy, EXWButtonKind::Secondary);
-		Button(LOCTEXT("Clear", "清空"), 12, D->GiveRows.Num() + D->WantRows.Num() > 0, FString(), EXWButtonKind::Secondary);
+		Button(XWText::Get(TEXT("DealTable.Submit")), 10, D->bCanSubmit, D->SubmitWhy, EXWButtonKind::Primary);
+		Button(XWText::Get(TEXT("DealTable.Fairer")), 11, D->bCanSubmit && !D->bDemand, D->bDemand ? FString(TEXT("索要不还价")) : D->SubmitWhy, EXWButtonKind::Secondary);
+		Button(XWText::Get(TEXT("DealTable.Clear")), 12, D->GiveRows.Num() + D->WantRows.Num() > 0, FString(), EXWButtonKind::Secondary);
 	}
 	Body->AddSlot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 0.0f) [ Buttons ];
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -24,8 +24,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWTrialPanel"
 
 FString FXWTrialData::Signature() const
 {
@@ -265,16 +265,16 @@ void SXWTrialPanel::Rebuild()
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Cancel", "取消（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("TrialPanel.Cancel"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 		]
 	];
 	Line(D->Stage, XWColors::PaperDim);
 
-	Section(LOCTEXT("Team", "队伍（最多 3 人，同格和挨着的本国人）"));
+	Section(XWText::Get(TEXT("TrialPanel.Team")));
 	for (int32 I = 0; I < D->Members.Num(); ++I)
 	{
 		const FXWTrialMember& M = D->Members[I];
-		const FText Label = M.bLeader ? LOCTEXT("Leader", "领队") : M.bSelected ? LOCTEXT("Picked", "已带上") : LOCTEXT("Pick", "带上");
+		const FText Label = M.bLeader ? XWText::Get(TEXT("TrialPanel.Leader")) : M.bSelected ? XWText::Get(TEXT("TrialPanel.Picked")) : XWText::Get(TEXT("TrialPanel.Pick"));
 		Body->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
 		[
 			SNew(SHorizontalBox)
@@ -292,16 +292,15 @@ void SXWTrialPanel::Rebuild()
 		];
 	}
 
-	Section(LOCTEXT("Odds", "预计"));
+	Section(XWText::Get(TEXT("TrialPanel.Odds")));
 	Line(D->ChanceText, XWColors::GoldHi, EXWFontSize::Body);
 	Line(D->Fail, XWColors::Paper);
 	Line(TEXT("通关奖励：") + D->Reward, XWColors::Paper);
 	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 	[
-		SNew(SXWButton).Kind(EXWButtonKind::Primary).FontSize(EXWFontSize::Caption).Text(LOCTEXT("Try", "闯这一关")).IsEnabled(D->bCanTry).DisabledReason(FText::FromString(D->Why))
+		SNew(SXWButton).Kind(EXWButtonKind::Primary).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("TrialPanel.Try"))).IsEnabled(D->bCanTry).DisabledReason(FText::FromString(D->Why))
 		.OnClicked_Lambda([this]() { OnAction.ExecuteIfBound(10, 0); })
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

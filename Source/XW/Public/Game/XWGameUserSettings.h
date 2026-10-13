@@ -28,9 +28,9 @@
  *    ⚠️ 它是 CDO 上的值，编辑器 PIE 里改了会留在编辑器进程里：
  *    所以编辑器内退出游戏时要调 RestoreEditorUIScale() 还原。
  *
- * 【⚠️ 语言怎么生效】打包版直接切 FInternationalization 的当前语言；
- *    编辑器内改走「游戏语言预览」—— 直接切当前语言会把编辑器本身也切掉。
- *    所以编辑器内退出游戏时要调 RestoreEditorLanguage() 关掉预览。
+ * 【⚠️ 语言怎么生效】界面文字切 XWText 的当前语言（文字表，日语版 T-3 起不用 locres）；
+ *    打包版另外切 FInternationalization 的当前语言（数字、日期格式），编辑器内不切 —— 会把编辑器本身也切掉。
+ *    XWText 的语言是进程里的全局状态，编辑器内退出游戏时要调 RestoreEditorLanguage() 切回原文语言。
  * ============================================================================
  */
 UCLASS(config = GameUserSettings, configdonotcheckdefaults)
@@ -76,7 +76,7 @@ public:
 	/** 把语言设置生效（进入关卡时由 GameMode / PlayerController 调，点「应用」时也会调） */
 	void ApplyLanguage() const;
 
-	/** 编辑器内退出游戏时关掉游戏语言预览 */
+	/** 编辑器内退出游戏时把 XWText 切回原文语言 */
 	static void RestoreEditorLanguage();
 
 	// --- UGameUserSettings ---------------------------------------------------

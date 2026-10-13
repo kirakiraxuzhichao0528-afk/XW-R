@@ -1,0 +1,104 @@
+﻿Key,Text
+# 地图生成参数的分组名、参数名、调试视图名（日语版 T-3 从 LOCTEXT 迁来）
+MapGenDebug.BaseRain,陸地の基礎降雨
+MapGenDebug.BonusDensity,ボーナス資源の密度
+MapGenDebug.BoundaryFalloff,境界の影響の減衰
+MapGenDebug.BoundaryJitter,境界の揺らぎ
+MapGenDebug.CoastDist,海岸判定の距離（マス）
+MapGenDebug.ContHeight,大陸プレートの基礎高さ
+MapGenDebug.ContinentalRatio,大陸プレートの割合
+MapGenDebug.Convective,対流性降雨
+MapGenDebug.DownsampleBias,ダウンサンプル時に最大値寄り
+MapGenDebug.Evaporation,水面蒸発率
+MapGenDebug.Floodplain,氾濫原確率
+MapGenDebug.GroupBasic,基本
+MapGenDebug.GroupBiome,バイオーム · 区分の閾値
+MapGenDebug.GroupCoast,海岸と地形
+MapGenDebug.GroupHydro,水文
+MapGenDebug.GroupLand,海陸とプレート
+MapGenDebug.GroupLandmark,神跡（内容は設計待ち）
+MapGenDebug.GroupNoise,地形の細部
+MapGenDebug.GroupNoiseFine,地形の細部 · 詳細
+MapGenDebug.GroupPlateFine,プレート · 詳細
+MapGenDebug.GroupRain,降水
+MapGenDebug.GroupRainFine,降水 · 詳細
+MapGenDebug.GroupResource,資源
+MapGenDebug.GroupStart,開始地点
+MapGenDebug.GroupStartFine,開始地点 · 評価と候補帯
+MapGenDebug.GroupTempWind,気温と風帯
+MapGenDebug.GroupWindFine,風帯 · 風力
+MapGenDebug.HexHeight,マップの高さ（マス）
+MapGenDebug.HexWidth,マップの幅（マス）
+MapGenDebug.HillRatio,陸地に占める丘陵
+MapGenDebug.HumidCold,寒気の保水上限
+MapGenDebug.HumidWarm,暖気の保水上限
+MapGenDebug.IceLat,結氷緯度
+MapGenDebug.LakeDepth,湖になる閾値
+MapGenDebug.LandRatio,陸地の割合
+MapGenDebug.LandmarkAttempts,配置の再試行上限
+MapGenDebug.LandmarkContSize,制約対象となる大陸の最小マス数
+MapGenDebug.LandmarkCount,神跡の数
+MapGenDebug.LandmarkDist,神跡の最小間隔
+MapGenDebug.LandmarkPerCont,大陸ごとの最少神跡数
+MapGenDebug.Laps,湿度輸送の周回数
+MapGenDebug.Lapse,標高による気温減率
+MapGenDebug.LatExp,緯度気温カーブ
+MapGenDebug.MountainRatio,陸地に占める山脈
+MapGenDebug.NoiseAmp,ノイズ振幅
+MapGenDebug.NoiseFreq,ノイズ周波数
+MapGenDebug.NoiseLacun,ノイズ周波数の倍率
+MapGenDebug.NoiseOctaves,ノイズのオクターブ数
+MapGenDebug.NoisePersist,ノイズの減衰
+MapGenDebug.Oasis,オアシス確率
+MapGenDebug.OceanHeight,海洋プレートの基礎高さ
+MapGenDebug.Orographic,地形性降雨（雨陰）
+MapGenDebug.PlateBlur,プレート縁のぼかし半径
+MapGenDebug.PlateBlurPasses,プレートのぼかし回数
+MapGenDebug.PlateCount,プレート数
+MapGenDebug.PolarCap,極冠の割合
+MapGenDebug.PolarStr,高緯度の極東風の強さ（西向き）
+MapGenDebug.RainArid,乾燥の上限
+MapGenDebug.RainCurve,降水カーブ補正
+MapGenDebug.RainHumid,湿潤の上限（超えると多雨）
+MapGenDebug.RainNorm,降水正規化の分位
+MapGenDebug.RainSemi,半乾燥の上限
+MapGenDebug.Recycling,陸地の蒸散による還元
+MapGenDebug.Reef,岩礁確率
+MapGenDebug.ResSpacing,同種資源の最小間隔
+MapGenDebug.Resolution,グリッド倍率
+MapGenDebug.RiverPercentile,川の密度（分位）
+MapGenDebug.Seed,乱数シード
+MapGenDebug.Shelf,大陸棚の深さの割合
+MapGenDebug.StartDist,開始地点の最小間隔
+MapGenDebug.StartHigh,候補分位の上限
+MapGenDebug.StartLow,候補分位の下限
+MapGenDebug.TempCold,寒冷の上限
+MapGenDebug.TempFrigid,極寒の上限
+MapGenDebug.TempTemperate,温和の上限
+MapGenDebug.TempWarm,温暖の上限（超えると酷暑）
+MapGenDebug.TradeLat,貿易風帯の終わりの緯度
+MapGenDebug.TradeStr,低緯度の貿易風の強さ（西向き）
+MapGenDebug.Uplift,地殻隆起
+MapGenDebug.VesselDensity,神性媒体素材の密度
+MapGenDebug.ViewBoundary,プレート境界からの距離
+MapGenDebug.ViewConvergence,衝突と拡大
+MapGenDebug.ViewHeightRaw,元の高さ
+MapGenDebug.ViewHexBiome,六角形 · バイオーム
+MapGenDebug.ViewHexContinents,六角形 · 大陸
+MapGenDebug.ViewHexFinal,最終マップ
+MapGenDebug.ViewHexRainfall,六角形 · 降水
+MapGenDebug.ViewHexTemperature,六角形 · 気温
+MapGenDebug.ViewHexTerrain,六角形 · 起伏
+MapGenDebug.ViewPlates,プレート
+MapGenDebug.ViewRainfall,降水
+MapGenDebug.ViewTemperature,気温
+MapGenDebug.ViewTerrain,海陸の高さ
+MapGenDebug.ViewWind,風向き
+MapGenDebug.WFood,評価の重み · 食料
+MapGenDebug.WProd,評価の重み · 生産力
+MapGenDebug.WRes,評価の重み · 資源
+MapGenDebug.WWater,評価の重み · 淡水
+MapGenDebug.Warp,ドメインワープ強度
+MapGenDebug.WarpFreq,ドメインワープ周波数
+MapGenDebug.WesterlyLat,偏西風帯の終わりの緯度
+MapGenDebug.WesterlyStr,中緯度の偏西風の強さ（東向き）

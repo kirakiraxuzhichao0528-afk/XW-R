@@ -343,6 +343,13 @@ private:
 
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;
+	/** 建 HUD 时文字表的修订号：变了（切语言、重读表）就重建（日语版 T-3） */
+	uint32 BuiltTextRevision = 0;
+	/** EnterGame 里纯建界面的那部分：地图层、面板外框、顶栏、视角条、回合条、提示条、暂停菜单 */
+	void BuildGameHud();
+	void RemoveGameHud();
+	/** 关掉按需打开的面板，拆掉 HUD 再建；暂停菜单开着就重新打开并翻回设置页 */
+	void RebuildForLanguage();
 	TSharedPtr<SWidget> PauseMenuRoot;
 	TSharedPtr<SWidget> ToastRoot;
 

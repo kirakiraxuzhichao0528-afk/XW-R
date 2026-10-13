@@ -1,0 +1,103 @@
+﻿Key,Text
+# 主菜单、开局向导、地图生成页、存读档页、工坊、外观页（日语版 T-3 从 LOCTEXT 迁来）
+Front.EnteringMaker,キャラクター作成に移動中……
+Front.LoadingSave,読み込み中……
+
+LoadPage.Back,戻る
+LoadPage.Delete,削除
+LoadPage.DeleteConfirm,削除
+LoadPage.DeleteMsg,「{Name} · ターン {Turn}」を削除しますか？削除すると元に戻せません。
+LoadPage.DeleteTitle,セーブを削除
+LoadPage.Empty,セーブデータがありません
+LoadPage.Load,ロード
+LoadPage.MapInfo,{Width}×{Height} · シード {Seed}
+LoadPage.Title,セーブをロード
+LoadPage.TurnInfo,ターン {Turn} · 文明 {Civs}
+LoadPage.TurnInfoIncompatible,ターン {Turn} · {Compat}
+
+Look.DayBackLit,昼 · 逆光
+Look.DaySoft,昼 · やわらかな光
+Look.DaySunny,昼 · 晴れ
+Look.DaySunnyDimBloom,昼 · 晴れ（ブルーム弱）
+Look.DuskDeepOrange,夕暮れ · 深い橙
+Look.DuskGreen,夕暮れ · 青緑
+Look.DuskWarm,夕暮れ · 暖色
+Look.NightBright,夜 · 明るい
+Look.NightDark,夜 · 暗い
+
+LookPage.GroupFmt,{Arrow}  {Title}
+LookPage.Look,光と空
+LookPage.Off,オフ
+LookPage.On,オン
+LookPage.ResetDefaults,初期設定に戻す
+
+MainMenu.Continue,続きから
+MainMenu.ContinueHint,{Name} · ターン {Turn} · {Time}
+MainMenu.GameTitle,虚無之前
+MainMenu.Load,セーブをロード
+MainMenu.Loading,移動中……
+MainMenu.NewGame,ニューゲーム
+MainMenu.NoSaves,セーブデータがありません
+MainMenu.Quit,ゲーム終了
+MainMenu.QuitConfirm,終了
+MainMenu.QuitMsg,『虚無之前』を終了しますか？
+MainMenu.QuitTitle,ゲーム終了
+MainMenu.SealGlyph,虚
+MainMenu.Settings,設定
+MainMenu.Workshop,工房
+MainMenu.WorkshopHint,キャラクター作成：ランダム生成または自由設定。保存すれば次回続きから編集できます
+
+MapGenPage.BlockGenerating,マップ生成中、お待ちください……
+MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
+MapGenPage.FirstGen,生成中……
+MapGenPage.GenMs,{Width}×{Height} · 生成 {Ms} ms
+MapGenPage.Generating,生成中……
+MapGenPage.GroupFmt,{Arrow}  {Title}
+MapGenPage.RandomSeed,シード変更
+MapGenPage.Regenerate,再生成
+MapGenPage.ResetDefaults,初期設定に戻す
+MapGenPage.ValidOk,✓ 開始できます
+
+NewGameWizard.Back,戻る
+NewGameWizard.Next,次へ
+NewGameWizard.Prev,前へ
+NewGameWizard.PreviewHint,右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム
+NewGameWizard.Rebuilding,再構築中……
+NewGameWizard.RulesBody,MF.6 で接続：ルール設定（現在調整できる項目は少なく、仮置きです）。\n開始方式：本開始 —— ターン 0 の地上には犹格と亚当しかいません。
+NewGameWizard.RulesTitle,ルール
+NewGameWizard.Start,ゲーム開始
+NewGameWizard.StepLook,三　アート
+NewGameWizard.StepMap,一　マップ
+NewGameWizard.StepRules,二　ルール
+NewGameWizard.WizardTitle,ニューゲーム
+
+SaveFile.Auto,オートセーブ
+SaveFile.Corrupt,セーブデータが破損しています
+SaveFile.FileVersion,セーブファイルの形式が変わりました
+SaveFile.Quick,クイックセーブ
+SaveFile.RuleParams,ルール構造が変わりました
+SaveFile.StateVersion,セーブ形式が変わりました
+
+SavePage.Back,戻る
+SavePage.ConfirmOk,OK
+SavePage.ConfirmTitle,確認
+SavePage.DefaultName,ターン {Turn}
+SavePage.Delete,削除
+SavePage.DeleteMsg,「{Target}」を削除しますか？削除すると元に戻せません。
+SavePage.NameLabel,セーブ名
+SavePage.NewSave,＋ 新規セーブ
+SavePage.Overwrite,上書き
+SavePage.OverwriteMsg,現在の進行で「{Target}」を上書きしますか？
+SavePage.Save,保存
+SavePage.SaveFailed,保存に失敗しました
+SavePage.Target,{Name} · ターン {Turn}
+SavePage.Title,ゲームを保存
+
+Workshop.Back,戻る
+Workshop.CharacterMaker,キャラクター作成
+Workshop.Enter,キャラクター作成へ
+Workshop.MakerDesc,ランダムに生成した候補から一人を選ぶか、最初から自由に設定します。\n作ったキャラクターは保存して、あとで読み込んで続きを編集できます。
+Workshop.MakerNotice,⚠️ 移動するとキャラクター作成に切り替わり、現在の画面は閉じます。
+Workshop.MakerTitle,キャラクター作成
+Workshop.MoreComing,その他の内容は開発中
+Workshop.Title,工房

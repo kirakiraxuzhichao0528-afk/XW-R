@@ -12,8 +12,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWGameUI"
 
 namespace
 {
@@ -54,7 +54,7 @@ void SXWTurnBar::Construct(const FArguments& InArgs)
 					SNew(STextBlock)
 					.Text_Lambda([Turn]()
 					{
-						return FText::Format(LOCTEXT("TurnFmt", "第 {0} 回合"), FText::AsNumber(Turn.Get(0)));
+						return FText::FormatNamed(XWText::Get(TEXT("GameUI.TurnFmt")), TEXT("Turn"), FText::AsNumber(Turn.Get(0)));
 					})
 					.Font(FXWStyle::Font(EXWFontSize::Subtitle, true))
 					.ColorAndOpacity(XWColors::GoldHi)
@@ -64,7 +64,7 @@ void SXWTurnBar::Construct(const FArguments& InArgs)
 				.Padding(0.0f, 2.0f, 0.0f, 0.0f)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("TurnHintEvents", "回车 / → 下一个事件　·　Esc 菜单"))
+					.Text(XWText::Get(TEXT("GameUI.TurnHintEvents")))
 					.Font(FXWStyle::Font(EXWFontSize::Caption))
 					.ColorAndOpacity(XWColors::PaperDim)
 				]
@@ -74,7 +74,7 @@ void SXWTurnBar::Construct(const FArguments& InArgs)
 			.VAlign(VAlign_Center)
 			[
 				SNew(SXWButton)
-				.Text(InArgs._ButtonText.IsSet() ? InArgs._ButtonText : TAttribute<FText>(LOCTEXT("NextTurn", "下一回合")))
+				.Text(InArgs._ButtonText.IsSet() ? InArgs._ButtonText : TAttribute<FText>(XWText::Get(TEXT("GameUI.NextTurn"))))
 				.Kind(EXWButtonKind::Primary)
 				.FontSize(EXWFontSize::Subtitle)
 				.MinWidth(170.0f)
@@ -199,33 +199,33 @@ TSharedRef<SWidget> SXWPauseMenu::BuildMainPage()
 	};
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Resume", "继续"))
+		.Text(XWText::Get(TEXT("GameUI.Resume")))
 		.Kind(EXWButtonKind::Primary)
 		.FontSize(EXWFontSize::Subtitle)
 		.OnClicked(OnResume), 18.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Save", "保存游戏"))
+		.Text(XWText::Get(TEXT("GameUI.Save")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Save); }));
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Load", "读取存档"))
+		.Text(XWText::Get(TEXT("GameUI.Load")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Load); }));
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Looks", "切换光照与天空"))
+		.Text(XWText::Get(TEXT("GameUI.Looks")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Looks); }));
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Settings", "设置"))
+		.Text(XWText::Get(TEXT("GameUI.Settings")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Settings); }), 18.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("ToFront", "回主菜单"))
+		.Text(XWText::Get(TEXT("GameUI.ToFront")))
 		.OnClicked(OnReturnToFrontEnd));
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Quit", "退出游戏"))
+		.Text(XWText::Get(TEXT("GameUI.Quit")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::ConfirmQuit); }), 0.0f);
 
 	return SNew(SBox)
@@ -241,7 +241,7 @@ TSharedRef<SWidget> SXWPauseMenu::BuildMainPage()
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()
 					[
-						MakeMenuTitle(LOCTEXT("PauseTitle", "暂　停"))
+						MakeMenuTitle(XWText::Get(TEXT("GameUI.PauseTitle")))
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 22.0f)
 					[
@@ -293,7 +293,7 @@ TSharedRef<SWidget> SXWPauseMenu::BuildLooksPage()
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()
 					[
-						MakeMenuTitle(LOCTEXT("LooksTitle", "光照与天空"))
+						MakeMenuTitle(XWText::Get(TEXT("GameUI.LooksTitle")))
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 16.0f)
 					[
@@ -306,7 +306,7 @@ TSharedRef<SWidget> SXWPauseMenu::BuildLooksPage()
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Back", "返回"))
+						.Text(XWText::Get(TEXT("GameUI.Back")))
 						.OnClicked_Lambda([this]() { ShowPage(EPage::Main); })
 					]
 				]
@@ -317,9 +317,9 @@ TSharedRef<SWidget> SXWPauseMenu::BuildLooksPage()
 TSharedRef<SWidget> SXWPauseMenu::BuildConfirmQuit()
 {
 	return SNew(SXWConfirmDialog)
-		.Title(LOCTEXT("QuitTitle", "退出游戏"))
-		.Message(LOCTEXT("QuitMsg", "确定要退出吗？\n上次保存之后的进度不会保留。"))
-		.ConfirmText(LOCTEXT("QuitConfirm", "退出"))
+		.Title(XWText::Get(TEXT("GameUI.QuitTitle")))
+		.Message(XWText::Get(TEXT("GameUI.QuitMsg")))
+		.ConfirmText(XWText::Get(TEXT("GameUI.QuitConfirm")))
 		.OnConfirm(OnQuit)
 		.OnCancel_Lambda([this]() { ShowPage(EPage::Main); });
 }
@@ -350,4 +350,3 @@ FReply SXWPauseMenu::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InK
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -15,8 +15,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWStoryView"
 
 namespace
 {
@@ -98,7 +98,7 @@ TSharedRef<SWidget> SXWStoryView::BuildButtons(const FArguments& InArgs)
 
 TSharedRef<SWidget> SXWStoryView::BuildOpening(const FArguments& InArgs)
 {
-	const FText Progress = FText::Format(LOCTEXT("Progress", "{0} / {1}"), FText::AsNumber(InArgs._PageIndex), FText::AsNumber(InArgs._PageTotal));
+	const FText Progress = FText::FormatNamed(XWText::Get(TEXT("StoryView.Progress")), TEXT("Index"), FText::AsNumber(InArgs._PageIndex), TEXT("Total"), FText::AsNumber(InArgs._PageTotal));
 	TWeakPtr<SXWStoryView> Weak = SharedThis(this);
 	return SNew(SOverlay)
 		// 底：黑
@@ -195,7 +195,7 @@ TSharedRef<SWidget> SXWStoryView::BuildOpening(const FArguments& InArgs)
 		.Padding(24.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Skip", "跳过"))
+			.Text(XWText::Get(TEXT("StoryView.Skip")))
 			.Kind(EXWButtonKind::Secondary)
 			.MinWidth(100.0f)
 			.OnClicked_Lambda([Weak]() { if (TSharedPtr<SXWStoryView> Self = Weak.Pin()) { Self->OnSkip.ExecuteIfBound(); } })
@@ -214,7 +214,7 @@ TSharedRef<SWidget> SXWStoryView::BuildDialog(const FArguments& InArgs)
 			.VAlign(VAlign_Center)
 			[
 				SNew(STextBlock)
-				.Text(InArgs._Speaker.IsEmpty() ? LOCTEXT("Narrator", "旁白") : InArgs._Speaker)
+				.Text(InArgs._Speaker.IsEmpty() ? XWText::Get(TEXT("StoryView.Narrator")) : InArgs._Speaker)
 				.Font(FXWStyle::Font(EXWFontSize::Title, true))
 				.ColorAndOpacity(XWColors::Paper)
 				.AutoWrapText(true)
@@ -258,7 +258,7 @@ TSharedRef<SWidget> SXWStoryView::BuildDialog(const FArguments& InArgs)
 						.AutoHeight()
 						[
 							SNew(STextBlock)
-							.Text(InArgs._Speaker.IsEmpty() ? LOCTEXT("Narrator", "旁白") : InArgs._Speaker)
+							.Text(InArgs._Speaker.IsEmpty() ? XWText::Get(TEXT("StoryView.Narrator")) : InArgs._Speaker)
 							.Font(FXWStyle::Font(EXWFontSize::Title, true))
 							.ColorAndOpacity(XWColors::GoldHi)
 						]
@@ -309,7 +309,7 @@ TSharedRef<SWidget> SXWStoryView::BuildAdvisor(const FArguments& InArgs)
 					.AutoHeight()
 					[
 						SNew(STextBlock)
-						.Text(InArgs._Speaker.IsEmpty() ? LOCTEXT("Advisor", "顾问") : InArgs._Speaker)
+						.Text(InArgs._Speaker.IsEmpty() ? XWText::Get(TEXT("StoryView.Advisor")) : InArgs._Speaker)
 						.Font(FXWStyle::Font(EXWFontSize::Subtitle, true))
 						.ColorAndOpacity(XWColors::Gold)
 					]
@@ -351,4 +351,3 @@ FReply SXWStoryView::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InK
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

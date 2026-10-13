@@ -26,8 +26,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWPromotePanel"
 
 FString FXWPromoteData::Signature() const
 {
@@ -337,13 +337,13 @@ void SXWPromotePanel::Rebuild()
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Cancel", "取消（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("PromotePanel.Cancel"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 		]
 	];
-	Section(LOCTEXT("Gates", "两道闸"));
+	Section(XWText::Get(TEXT("PromotePanel.Gates")));
 	for (int32 I = 0; I < D->Gates.Num(); ++I) { Line((D->GateOk[I] ? TEXT("够 · ") : TEXT("不够 · ")) + D->Gates[I], D->GateOk[I] ? XWColors::Paper : XWColors::CinnabarHi); }
 
-	Section(LOCTEXT("Appeasements", "安抚物"));
+	Section(XWText::Get(TEXT("PromotePanel.Appeasements")));
 	Line(D->Need, XWColors::PaperDim);
 	for (int32 I = 0; I < D->Picks.Num(); ++I)
 	{
@@ -356,12 +356,12 @@ void SXWPromotePanel::Rebuild()
 				SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("第 %d 件：%s"), I + 1, *R.Label))).Font(FXWStyle::Font(EXWFontSize::Body))
 				.ColorAndOpacity(R.Item.IsSet() ? (R.bOvertier ? XWColors::GoldHi : XWColors::Paper) : XWColors::PaperDim).AutoWrapText(true)
 			]
-			+ SHorizontalBox::Slot().AutoWidth() [ Button(LOCTEXT("Swap", "换…"), 0, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
+			+ SHorizontalBox::Slot().AutoWidth() [ Button(XWText::Get(TEXT("PromotePanel.Swap")), 0, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
 		];
 		if (D->OpenSlot == I)
 		{
 			TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
-			if (D->Options.Num() == 0) { List->AddSlot().AutoHeight() [ SNew(STextBlock).Text(LOCTEXT("NoOption", "首都库里没有能顶这一件的")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ]; }
+			if (D->Options.Num() == 0) { List->AddSlot().AutoHeight() [ SNew(STextBlock).Text(XWText::Get(TEXT("PromotePanel.NoOption"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ]; }
 			for (int32 O = 0; O < D->Options.Num(); ++O)
 			{
 				List->AddSlot().AutoHeight().Padding(0.0f, 1.0f).HAlign(HAlign_Left) [ Button(FText::FromString(D->Options[O].Label), 1, O, true, D->Options[O].Item == R.Item, EXWButtonKind::ListItem) ];
@@ -373,7 +373,7 @@ void SXWPromotePanel::Rebuild()
 		}
 	}
 
-	Section(LOCTEXT("GodSkill", "神赐术式（选一条，选定不能换）"));
+	Section(XWText::Get(TEXT("PromotePanel.GodSkill")));
 	for (int32 I = 0; I < D->Skills.Num(); ++I)
 	{
 		const FXWPromoteSkillCard& C = D->Skills[I];
@@ -388,18 +388,17 @@ void SXWPromotePanel::Rebuild()
 					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(C.bSelected ? XWColors::GoldHi : XWColors::Paper) ]
 					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Detail)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true) ]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? LOCTEXT("Picked", "已选") : LOCTEXT("Pick", "选这条"), 2, I, true, C.bSelected, EXWButtonKind::ListItem) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? XWText::Get(TEXT("PromotePanel.Picked")) : XWText::Get(TEXT("PromotePanel.Pick")), 2, I, true, C.bSelected, EXWButtonKind::ListItem) ]
 			]
 		];
 	}
 
-	Section(LOCTEXT("Preview", "预览"));
+	Section(XWText::Get(TEXT("PromotePanel.Preview")));
 	Line(D->Preview, D->Chance < 1.0f ? XWColors::GoldHi : XWColors::Paper, EXWFontSize::Body);
 	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 	[
-		Button(LOCTEXT("Promote", "晋升"), 10, 0, D->bCanPromote, false, EXWButtonKind::Primary, D->Why)
+		Button(XWText::Get(TEXT("PromotePanel.Promote")), 10, 0, D->bCanPromote, false, EXWButtonKind::Primary, D->Why)
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

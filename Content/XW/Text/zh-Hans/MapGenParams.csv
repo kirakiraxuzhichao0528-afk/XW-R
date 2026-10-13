@@ -1,0 +1,115 @@
+﻿Key,Text
+# 地图生成参数的分组名、参数名、调试视图名（日语版 T-3 从 LOCTEXT 迁来）
+MapGenDebug.BaseRain,陆地基础降雨
+MapGenDebug.BonusDensity,奖励资源密度
+MapGenDebug.BoundaryFalloff,边界影响衰减
+MapGenDebug.BoundaryJitter,边界抖动
+MapGenDebug.CoastDist,海岸判定距离（格）
+MapGenDebug.ContHeight,大陆板块基础高度
+MapGenDebug.ContinentalRatio,大陆板块占比
+MapGenDebug.Convective,对流降雨
+MapGenDebug.DownsampleBias,降采样偏最大值
+MapGenDebug.Evaporation,水面蒸发率
+MapGenDebug.Floodplain,泛滥平原概率
+MapGenDebug.GroupBasic,基本
+MapGenDebug.GroupBiome,生物群系 · 分档阈值
+MapGenDebug.GroupCoast,海岸与地貌
+MapGenDebug.GroupHydro,水文
+MapGenDebug.GroupLand,海陆与板块
+MapGenDebug.GroupLandmark,神迹（内容待设计）
+MapGenDebug.GroupNoise,地形细节
+MapGenDebug.GroupNoiseFine,地形细节 · 细调
+MapGenDebug.GroupPlateFine,板块 · 细调
+MapGenDebug.GroupRain,降水
+MapGenDebug.GroupRainFine,降水 · 细调
+MapGenDebug.GroupResource,资源
+MapGenDebug.GroupStart,起始点
+MapGenDebug.GroupStartFine,起始点 · 评分与选带
+MapGenDebug.GroupTempWind,温度与风带
+MapGenDebug.GroupTerrace,高度层与坡
+MapGenDebug.GroupWindFine,风带 · 风力
+MapGenDebug.HexHeight,地图高（格）
+MapGenDebug.HexWidth,地图宽（格）
+MapGenDebug.HillRatio,丘陵占陆地
+MapGenDebug.HumidCold,冷空气持水上限
+MapGenDebug.HumidWarm,暖空气持水上限
+MapGenDebug.IceLat,结冰纬度
+MapGenDebug.LakeDepth,成湖阈值
+MapGenDebug.LandRatio,陆地占比
+MapGenDebug.LandmarkAttempts,投放重试上限
+MapGenDebug.LandmarkContSize,纳入约束的大陆最小格数
+MapGenDebug.LandmarkCount,神迹数量
+MapGenDebug.LandmarkDist,神迹最小间距
+MapGenDebug.LandmarkPerCont,每大陆最少神迹
+MapGenDebug.Laps,湿度输送圈数
+MapGenDebug.Lapse,海拔递减率
+MapGenDebug.LatExp,纬度温度曲线
+MapGenDebug.LuxuryDensity,奇珍点位密度
+MapGenDebug.MountainRatio,山脉占陆地
+MapGenDebug.NoiseAmp,噪声幅度
+MapGenDebug.NoiseFreq,噪声频率
+MapGenDebug.NoiseLacun,噪声频率倍增
+MapGenDebug.NoiseOctaves,噪声倍频层数
+MapGenDebug.NoisePersist,噪声衰减
+MapGenDebug.Oasis,绿洲概率
+MapGenDebug.OceanHeight,海洋板块基础高度
+MapGenDebug.Orographic,抬升降雨（雨影）
+MapGenDebug.PlateBlur,板块边缘模糊半径
+MapGenDebug.PlateBlurPasses,板块模糊遍数
+MapGenDebug.PlateCount,板块数量
+MapGenDebug.PolarCap,极冠比例
+MapGenDebug.PolarStr,高纬东风强度（吹向西）
+MapGenDebug.RainArid,干旱上限
+MapGenDebug.RainCurve,降水曲线校正
+MapGenDebug.RainHumid,湿润上限（以上多雨）
+MapGenDebug.RainNorm,降水归一化分位
+MapGenDebug.RainSemi,半干上限
+MapGenDebug.Recycling,陆地蒸腾回收
+MapGenDebug.Reef,礁石概率
+MapGenDebug.ResSpacing,同类资源最小间距
+MapGenDebug.Resolution,栅格倍率
+MapGenDebug.RiverPercentile,河流密度（分位）
+MapGenDebug.Seed,随机种子
+MapGenDebug.Shelf,大陆架深度比例
+MapGenDebug.StartDist,起始点最小间距
+MapGenDebug.StartHigh,候选分位上限
+MapGenDebug.StartLow,候选分位下限
+MapGenDebug.TempCold,寒冷上限
+MapGenDebug.TempFrigid,极寒上限
+MapGenDebug.TempTemperate,温和上限
+MapGenDebug.TempWarm,温暖上限（以上炎热）
+MapGenDebug.TerraceBlur,分层前模糊半径（格）
+MapGenDebug.TerraceHeightExp,高度曲线（<1 更饱满）
+MapGenDebug.TerraceMaxStep,相邻最多差几层（0 不限）
+MapGenDebug.TerraceMaxTiers,最高层数
+MapGenDebug.TerraceSlopeChance,放坡比例（0~1）
+MapGenDebug.TerraceSlopeSpacing,不同层的坡至少隔几格
+MapGenDebug.TerraceSmooth,分层后平滑轮数
+MapGenDebug.TerraceStranded,孤台上限（格）
+MapGenDebug.TradeLat,信风带结束纬度
+MapGenDebug.TradeStr,低纬信风强度（吹向西）
+MapGenDebug.Uplift,构造抬升
+MapGenDebug.VesselDensity,神性载体材料密度
+MapGenDebug.ViewBoundary,板块边界距离
+MapGenDebug.ViewConvergence,碰撞与张裂
+MapGenDebug.ViewHeightRaw,原始高度
+MapGenDebug.ViewHexBiome,六边形 · 生物群系
+MapGenDebug.ViewHexContinents,六边形 · 大陆
+MapGenDebug.ViewHexFinal,最终地图
+MapGenDebug.ViewHexRainfall,六边形 · 降水
+MapGenDebug.ViewHexTemperature,六边形 · 气温
+MapGenDebug.ViewHexTerrain,六边形 · 起伏
+MapGenDebug.ViewPlates,板块
+MapGenDebug.ViewRainfall,降水
+MapGenDebug.ViewTemperature,气温
+MapGenDebug.ViewTerrain,海陆高度
+MapGenDebug.ViewWind,风向
+MapGenDebug.WFood,评分权重 · 食物
+MapGenDebug.WProd,评分权重 · 生产力
+MapGenDebug.WRes,评分权重 · 资源
+MapGenDebug.WSeparate,走不出去的高地评分乘
+MapGenDebug.WWater,评分权重 · 淡水
+MapGenDebug.Warp,域扭曲强度
+MapGenDebug.WarpFreq,域扭曲频率
+MapGenDebug.WesterlyLat,西风带结束纬度
+MapGenDebug.WesterlyStr,中纬西风强度（吹向东）

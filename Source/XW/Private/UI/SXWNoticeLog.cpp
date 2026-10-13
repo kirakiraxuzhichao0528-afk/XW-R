@@ -15,7 +15,6 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "XWNoticeLog"
 
 namespace
 {
@@ -27,8 +26,7 @@ void ResolveNoticeRow(const FXWNoticeRecord& Record, FText& OutTitle, FText& Out
 	if (Def == nullptr)
 	{
 		OutTitle = FText::GetEmpty();
-		OutBody = FText::Format(
-			LOCTEXT("MissingText", "（文本已不存在：{0}）"), FText::FromString(Record.NoticeId));
+		OutBody = FText::FormatNamed(XWText::Get(TEXT("NoticeLog.MissingText")), TEXT("Id"), FText::FromString(Record.NoticeId));
 		return;
 	}
 
@@ -53,7 +51,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 
 	// 页签：布告 / 编年史 / 剧情（A-3f3）
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
-	const FText TabNames[3] = { LOCTEXT("TabNotice", "布告"), LOCTEXT("TabChronicle", "编年史"), LOCTEXT("TabStory", "剧情") };
+	const FText TabNames[3] = { XWText::Get(TEXT("NoticeLog.TabNotice")), XWText::Get(TEXT("NoticeLog.TabChronicle")), XWText::Get(TEXT("NoticeLog.TabStory")) };
 	for (int32 T = 0; T < 3; ++T)
 	{
 		Tabs->AddSlot()
@@ -81,7 +79,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 		.Padding(4.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(Key.IsEmpty() ? LOCTEXT("GroupAll", "全部") : XWText::Get(*(FString(TEXT("Chronicle.Group.")) + Key)))
+			.Text(Key.IsEmpty() ? XWText::Get(TEXT("NoticeLog.GroupAll")) : XWText::Get(*(FString(TEXT("Chronicle.Group.")) + Key)))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
 			.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
@@ -100,7 +98,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 		.Padding(4.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(Key.IsEmpty() ? LOCTEXT("StoryAll", "全部") : Key == TEXT("犹格") ? LOCTEXT("StoryYog", "犹格文明") : LOCTEXT("StoryOthers", "别的文明"))
+			.Text(Key.IsEmpty() ? XWText::Get(TEXT("NoticeLog.StoryAll")) : Key == TEXT("犹格") ? XWText::Get(TEXT("NoticeLog.StoryYog")) : XWText::Get(TEXT("NoticeLog.StoryOthers")))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
 			.Visibility_Lambda([this]() { return Tab == 2 ? EVisibility::Visible : EVisibility::Collapsed; })
@@ -171,7 +169,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 22.0f, 0.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Close", "关闭（L）"))
+						.Text(XWText::Get(TEXT("NoticeLog.Close")))
 						.Kind(EXWButtonKind::Secondary)
 						.MinWidth(180.0f)
 						.OnClicked(OnClose)
@@ -223,8 +221,8 @@ void SXWNoticeLog::RebuildList()
 				.Padding(0.0f, 0.0f, 14.0f, 0.0f)
 				[
 					SNew(STextBlock)
-					.Text(FText::Format(LOCTEXT("TurnLabel", "第 {0} 回合"),
-						FText::AsNumber(Turn, &FNumberFormattingOptions::DefaultNoGrouping())))
+					.Text(FText::FormatNamed(XWText::Get(TEXT("NoticeLog.TurnLabel")),
+						TEXT("Turn"), FText::AsNumber(Turn, &FNumberFormattingOptions::DefaultNoGrouping())))
 					.Font(FXWStyle::Font(EXWFontSize::Caption))
 					.ColorAndOpacity(XWColors::PaperDim)
 				]
@@ -267,7 +265,7 @@ void SXWNoticeLog::RebuildList()
 
 	if (Tab == 0)
 	{
-		if (Records.Num() == 0) { AddEmpty(LOCTEXT("Empty", "还没有布告。")); return; }
+		if (Records.Num() == 0) { AddEmpty(XWText::Get(TEXT("NoticeLog.Empty"))); return; }
 		for (int32 Index = Records.Num() - 1; Index >= 0; --Index)   // ⭐ 倒序：最新的在上
 		{
 			FText Title;
@@ -286,21 +284,21 @@ void SXWNoticeLog::RebuildList()
 			const FXWStoryLogRow& R = Stories[Index];
 			if ((StoryFilter == TEXT("犹格") && !R.bYog) || (StoryFilter == TEXT("别国") && R.bYog)) { continue; }
 			FText Body;
-			if (R.Status == 2) { Body = LOCTEXT("StoryAwaiting", "等你选"); }
-			else if (R.Status == 4) { Body = LOCTEXT("StoryAwaitingModel", "（大模型）还在想"); }
+			if (R.Status == 2) { Body = XWText::Get(TEXT("NoticeLog.StoryAwaiting")); }
+			else if (R.Status == 4) { Body = XWText::Get(TEXT("NoticeLog.StoryAwaitingModel")); }
 			else if (R.Status == 3 && !R.Choices.IsEmpty())   // 大模型选的（A-3i）：带上理由
 			{
-				Body = R.Reason.IsEmpty() ? FText::Format(LOCTEXT("StoryChoseModel", "（大模型）选了：{0}"), FText::FromString(R.Choices))
-					: FText::Format(LOCTEXT("StoryChoseModelWhy", "（大模型）选了：{0}\n理由：{1}"), FText::FromString(R.Choices), FText::FromString(R.Reason));
+				Body = R.Reason.IsEmpty() ? FText::FormatNamed(XWText::Get(TEXT("NoticeLog.StoryChoseModel")), TEXT("Choices"), FText::FromString(R.Choices))
+					: FText::FormatNamed(XWText::Get(TEXT("NoticeLog.StoryChoseModelWhy")), TEXT("Choices"), FText::FromString(R.Choices), TEXT("Reason"), FText::FromString(R.Reason));
 			}
 			else if (!R.Choices.IsEmpty())
 			{
-				Body = FText::Format(R.Status == 1 ? LOCTEXT("StoryChoseYou", "你选了：{0}") : LOCTEXT("StoryChose", "选了：{0}"), FText::FromString(R.Choices));
+				Body = FText::FormatNamed(R.Status == 1 ? XWText::Get(TEXT("NoticeLog.StoryChoseYou")) : XWText::Get(TEXT("NoticeLog.StoryChose")), TEXT("Choices"), FText::FromString(R.Choices));
 			}
 			AddRow(R.Turn, FText::FromString(R.Civ), FText::FromString(R.Summary), Body, R.Status == 2);
 			++Shown;
 		}
-		if (Shown == 0) { AddEmpty(LOCTEXT("EmptyStory", "还没有发生过剧情。")); }
+		if (Shown == 0) { AddEmpty(XWText::Get(TEXT("NoticeLog.EmptyStory"))); }
 		return;
 	}
 
@@ -313,7 +311,7 @@ void SXWNoticeLog::RebuildList()
 		AddRow(E.Turn, XWText::Get(*(FString(TEXT("Chronicle.Group.")) + Info.Group)), FText::GetEmpty(), FText::FromString(XWChronicle::Describe(E)), XWChronicle::GetImportance(E) >= 3);
 		++Shown;
 	}
-	if (Shown == 0) { AddEmpty(LOCTEXT("EmptyChronicle", "还没有这类大事。")); }
+	if (Shown == 0) { AddEmpty(XWText::Get(TEXT("NoticeLog.EmptyChronicle"))); }
 }
 
 FReply SXWNoticeLog::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
@@ -329,4 +327,3 @@ FReply SXWNoticeLog::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InK
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -41,8 +41,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWPersonPanel"
 
 FString FXWPersonPanelData::SlotSignature() const
 {
@@ -614,7 +614,7 @@ void SXWPersonPanel::RebuildSlots()
 					.Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(R.Note.IsEmpty() ? XWColors::Paper : XWColors::PaperDim).AutoWrapText(true)
 				];
 			if (R.Remove.bHasCommand) { Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f, 0.0f, 0.0f) [ Small(FText::FromString(R.Remove.Label), R.Remove.bEnabled, R.Remove.Reason, false, RemoveCode, I) ]; }
-			if (R.bCanChoose) { Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f, 0.0f, 0.0f) [ Small(LOCTEXT("Choose", "换…"), true, FString(), D->ChooserKind == Kind && D->ChooserSlot == I, ChooseCode, I) ]; }
+			if (R.bCanChoose) { Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f, 0.0f, 0.0f) [ Small(XWText::Get(TEXT("PersonPanel.Choose")), true, FString(), D->ChooserKind == Kind && D->ChooserSlot == I, ChooseCode, I) ]; }
 			SlotBox->AddSlot().AutoHeight().Padding(0.0f, 1.0f) [ Row ];
 		}
 	};
@@ -667,4 +667,3 @@ void SXWPersonPanel::RebuildActions()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

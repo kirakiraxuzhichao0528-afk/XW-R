@@ -1,0 +1,132 @@
+﻿Key,Text
+# 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
+BattleBar.Title,出手顺序
+
+Demo.AbilityNoTarget,这一格没有能选的目标
+Demo.AutosaveFailed,自动存档失败
+Demo.Autosaved,已自动存档（第 {Turn} 回合）
+Demo.CapitalNext,下一个推荐（{Index} / {Total}）
+Demo.ConfirmDo,确定
+Demo.CreedOk,选定
+Demo.CreedTitle,选这条信条？
+Demo.EndTurn,结束回合
+Demo.LeaveNeedsCity,先在城市面板里选中他所在的城
+Demo.LensFaith,信仰
+Demo.LensImprove,改良
+Demo.LensOff,关
+Demo.LensTitle,透镜
+Demo.LoadFailed,读档失败：{Reason}
+Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
+Demo.Loaded,已读取存档
+Demo.ModelThinking,大模型思考中…
+Demo.ModelThinkingStart,大模型思考中…
+Demo.NextEvent,下一个事件（{Count}）
+Demo.NoAdamOffer,亚当现在没法再孕育了（每进一个新时代能再请一次）
+Demo.NoIncomingDeal,这份提议已经不在了
+Demo.NoticeMissing,布告表里没有：{Id}
+Demo.OthersActing,其他文明正在行动
+Demo.OthersActingProgress,其他文明正在行动（{Done} / {Total}）
+Demo.OthersActingWait,其他文明正在行动，稍等
+Demo.PlaceConfirmOk,排下
+Demo.PlaceConfirmTitle,排在这一格？
+Demo.PolicyPayOk,换
+Demo.PolicyPayTitle,花金币换？
+Demo.PreachOk,开始传教
+Demo.PromoteRiskOk,晋升
+Demo.PromoteRiskTitle,完美晋升？
+Demo.PutOffDone,先不管了：这件事降成提醒，情况变了再挡
+Demo.QuickLoadFailed,快速读档失败：没有快速存档，或存档不兼容
+Demo.QuickLoaded,已快速读档
+Demo.QuickSaveFailed,快速存档失败
+Demo.QuickSaved,已快速存档（F9 读取）
+Demo.ReplayDiff,重放完：第 {Index} 条指令起对不上，详情看日志 [XW.Replay]
+Demo.ReplayOk,重放完：到第 {Turn} 回合，指令逐条一致（{Count} 条）
+Demo.RewindNoSnapshot,还没有这一回合开头的快照
+Demo.RewindOk,回溯
+Demo.SacrificeOwnOk,献祭
+Demo.SacrificeOwnTitle,献祭本国的人？
+Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
+Demo.SaveWhileThinking,大模型思考中，稍后再存
+Demo.Saved,已保存：{Name}
+Demo.StoryActionPending,「{Action}」还没接上
+Demo.StoryBegin,开始
+Demo.StoryChoiceFailed,剧情选择没成：{Reason}
+Demo.StoryClose,关闭
+Demo.StoryContinue,继续
+Demo.StoryGotIt,知道了
+Demo.StoryMissing,剧情表里没有：{Id}
+Demo.StoryNextPage,下一页
+Demo.TrialFull,最多 3 人（含领队）：先取消一个
+Demo.YogStartCapital,先选首都
+Demo.YogStartChild,先让亚当孕育第一人
+
+GameOver.LastEvents,最后的大事
+GameOver.Load,读档
+GameOver.Menu,回主菜单
+GameOver.NoEvents,没有记下什么大事
+GameOver.Stay,留下来看地图
+
+GameUI.Back,返回
+GameUI.Load,读取存档
+GameUI.Looks,切换光照与天空
+GameUI.LooksTitle,光照与天空
+GameUI.NextTurn,下一回合
+GameUI.PauseTitle,暂　停
+GameUI.Quit,退出游戏
+GameUI.QuitConfirm,退出
+GameUI.QuitMsg,确定要退出吗？\n上次保存之后的进度不会保留。
+GameUI.QuitTitle,退出游戏
+GameUI.Resume,继续
+GameUI.Save,保存游戏
+GameUI.Settings,设置
+GameUI.ToFront,回主菜单
+GameUI.TurnFmt,第 {Turn} 回合
+GameUI.TurnHintEvents,回车 / → 下一个事件　·　Esc 菜单
+
+NoticeCard.Dismiss,知道了
+NoticeCard.Progress,{Index} / {Total}
+
+NoticeLog.Close,关闭（L）
+NoticeLog.Empty,还没有布告。
+NoticeLog.EmptyChronicle,还没有这类大事。
+NoticeLog.EmptyStory,还没有发生过剧情。
+NoticeLog.GroupAll,全部
+NoticeLog.MissingText,（文本已不存在：{Id}）
+NoticeLog.StoryAll,全部
+NoticeLog.StoryAwaiting,等你选
+NoticeLog.StoryAwaitingModel,（大模型）还在想
+NoticeLog.StoryChose,选了：{Choices}
+NoticeLog.StoryChoseModel,（大模型）选了：{Choices}
+NoticeLog.StoryChoseModelWhy,（大模型）选了：{Choices}\n理由：{Reason}
+NoticeLog.StoryChoseYou,你选了：{Choices}
+NoticeLog.StoryOthers,别的文明
+NoticeLog.StoryYog,犹格文明
+NoticeLog.TabChronicle,编年史
+NoticeLog.TabNotice,布告
+NoticeLog.TabStory,剧情
+NoticeLog.TurnLabel,第 {Turn} 回合
+
+NotifyBar.Dismiss,划掉
+NotifyBar.PutOff,先不管
+NotifyBar.PutOffTip,先不管：降成提醒，情况变了再挡
+
+StoryView.Advisor,顾问
+StoryView.Narrator,旁白
+StoryView.Progress,{Index} / {Total}
+StoryView.Skip,跳过
+
+TileYield.Many,多
+
+TopBar.StarChart,星位图
+
+Viewpoint.CivWithGod,{Civ}（{God}）
+Viewpoint.CivWithPlayerGod,{Civ}（{God}·玩家的神）
+Viewpoint.Collapse,折叠
+Viewpoint.Expand,展开
+Viewpoint.Free,自由视角（看全世界）
+Viewpoint.Title,视角
+Viewpoint.UnknownCiv,（已不存在）
+
+Widgets.Cancel,取消
+Widgets.Confirm,确认
+Widgets.VersionFmt,虚无之前  v{Version}

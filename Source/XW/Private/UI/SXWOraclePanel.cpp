@@ -27,8 +27,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWOraclePanel"
 
 FString FXWOraclePanelData::Signature() const
 {
@@ -393,16 +393,16 @@ void SXWOraclePanel::Construct(const FArguments& InArgs)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Close", "关闭（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+						SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("OraclePanel.Close"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
 				+ SVerticalBox::Slot().FillHeight(1.0f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f) [ Column(LOCTEXT("Oracle", "神谕"), OracleBox, 300.0f) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f) [ Column(LOCTEXT("Runs", "进行中的仪式"), RunBox, 280.0f) ]
-					+ SHorizontalBox::Slot().AutoWidth() [ Column(LOCTEXT("Victims", "能献的"), VictimBox, 520.0f) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f) [ Column(XWText::Get(TEXT("OraclePanel.Oracle")), OracleBox, 300.0f) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 16.0f, 0.0f) [ Column(XWText::Get(TEXT("OraclePanel.Runs")), RunBox, 280.0f) ]
+					+ SHorizontalBox::Slot().AutoWidth() [ Column(XWText::Get(TEXT("OraclePanel.Victims")), VictimBox, 520.0f) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f) [ SAssignNew(LuxuryBox, SVerticalBox) ]
 			]
@@ -497,7 +497,7 @@ void SXWOraclePanel::Rebuild()
 		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0f, 4.0f));
 		Row->AddSlot().VAlign(VAlign_Center)
 		[
-			SNew(STextBlock).Text(LOCTEXT("LuxHint", "附带奇珍（每份回报 +0.5，最多 3 种、不能同种；开始时扣，作废不退）：")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+			SNew(STextBlock).Text(XWText::Get(TEXT("OraclePanel.LuxHint"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
 		];
 		for (const FXWOracleLuxury& L : D->Luxuries)
 		{
@@ -514,4 +514,3 @@ void SXWOraclePanel::Rebuild()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

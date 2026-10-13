@@ -27,8 +27,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWCraftPanel"
 
 FString FXWCraftData::Signature() const
 {
@@ -389,11 +389,11 @@ void SXWCraftPanel::Rebuild()
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Cancel", "取消（Esc）")).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
+			SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("CraftPanel.Cancel"))).OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 		]
 	];
 
-	Section(LOCTEXT("Equipment", "装备"));
+	Section(XWText::Get(TEXT("CraftPanel.Equipment")));
 	for (int32 I = 0; I < D->Cards.Num(); ++I)
 	{
 		const FXWCraftCard& C = D->Cards[I];
@@ -408,7 +408,7 @@ void SXWCraftPanel::Rebuild()
 					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(C.bSelected ? XWColors::GoldHi : C.bReady ? XWColors::Paper : XWColors::PaperDim) ]
 					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.bReady ? C.Detail : C.Detail + TEXT("\n凑不出：") + C.Why)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true) ]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? LOCTEXT("Picked", "已选") : LOCTEXT("Pick", "选这件"), 0, I, true, C.bSelected, EXWButtonKind::ListItem) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? XWText::Get(TEXT("CraftPanel.Picked")) : XWText::Get(TEXT("CraftPanel.Pick")), 0, I, true, C.bSelected, EXWButtonKind::ListItem) ]
 			]
 		];
 	}
@@ -416,7 +416,7 @@ void SXWCraftPanel::Rebuild()
 
 	if (!D->Need.IsEmpty())
 	{
-		Section(LOCTEXT("Appeasements", "安抚物"));
+		Section(XWText::Get(TEXT("CraftPanel.Appeasements")));
 		Line(D->Need, XWColors::PaperDim);
 		for (int32 I = 0; I < D->Picks.Num(); ++I)
 		{
@@ -429,12 +429,12 @@ void SXWCraftPanel::Rebuild()
 					SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("第 %d 件：%s"), I + 1, *R.Label))).Font(FXWStyle::Font(EXWFontSize::Body))
 					.ColorAndOpacity(R.Item.IsSet() ? (R.bOvertier ? XWColors::GoldHi : XWColors::Paper) : XWColors::PaperDim).AutoWrapText(true)
 				]
-				+ SHorizontalBox::Slot().AutoWidth() [ Button(LOCTEXT("Swap", "换…"), 1, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
+				+ SHorizontalBox::Slot().AutoWidth() [ Button(XWText::Get(TEXT("CraftPanel.Swap")), 1, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
 			];
 			if (D->OpenSlot == I)
 			{
 				TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
-				if (D->Options.Num() == 0) { List->AddSlot().AutoHeight() [ SNew(STextBlock).Text(LOCTEXT("NoOption", "首都库里没有能顶这一件的")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ]; }
+				if (D->Options.Num() == 0) { List->AddSlot().AutoHeight() [ SNew(STextBlock).Text(XWText::Get(TEXT("CraftPanel.NoOption"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ]; }
 				for (int32 O = 0; O < D->Options.Num(); ++O)
 				{
 					List->AddSlot().AutoHeight().Padding(0.0f, 1.0f).HAlign(HAlign_Left) [ Button(FText::FromString(D->Options[O].Label), 2, O, true, D->Options[O].Item == R.Item, EXWButtonKind::ListItem) ];
@@ -446,7 +446,7 @@ void SXWCraftPanel::Rebuild()
 			}
 		}
 
-		Section(LOCTEXT("Luxury", "奇珍（决定这件属于哪一套、偏哪一维）"));
+		Section(XWText::Get(TEXT("CraftPanel.Luxury")));
 		for (int32 I = 0; I < D->Luxuries.Num(); ++I)
 		{
 			const FXWCraftLuxury& L = D->Luxuries[I];
@@ -455,14 +455,13 @@ void SXWCraftPanel::Rebuild()
 		if (D->Luxuries.Num() == 0) { Line(TEXT("没有存量够的奇珍"), XWColors::CinnabarHi); }
 		Line(D->Strategic, XWColors::PaperDim);
 
-		Section(LOCTEXT("Preview", "预计"));
+		Section(XWText::Get(TEXT("CraftPanel.Preview")));
 		Line(D->Preview, D->Chance < 1.0f ? XWColors::GoldHi : XWColors::Paper, EXWFontSize::Body);
 	}
 	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 	[
-		Button(LOCTEXT("Start", "挂上"), 10, 0, D->bCanStart, false, EXWButtonKind::Primary, D->Why)
+		Button(XWText::Get(TEXT("CraftPanel.Start")), 10, 0, D->bCanStart, false, EXWButtonKind::Primary, D->Why)
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

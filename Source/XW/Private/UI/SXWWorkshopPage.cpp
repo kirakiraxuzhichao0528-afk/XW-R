@@ -9,8 +9,8 @@
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWWorkshop"
 
 namespace
 {
@@ -35,7 +35,7 @@ void SXWWorkshopPage::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("Title", "工坊"))
+				.Text(XWText::Get(TEXT("Workshop.Title")))
 				.Font(FXWStyle::Font(EXWFontSize::Title, /*bBold*/ true))
 				.ColorAndOpacity(XWColors::Gold)
 			]
@@ -90,7 +90,7 @@ void SXWWorkshopPage::Construct(const FArguments& InArgs)
 			.HAlign(HAlign_Left)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Back", "返回"))
+				.Text(XWText::Get(TEXT("Workshop.Back")))
 				.MinWidth(120.0f)
 				.OnClicked_Lambda([this]() { OnClose.ExecuteIfBound(); })
 			]
@@ -109,7 +109,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildSidebar()
 		.AutoHeight()
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("CharacterMaker", "角色制作"))
+			.Text(XWText::Get(TEXT("Workshop.CharacterMaker")))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Subtitle)
 			.HAlign(HAlign_Left)
@@ -128,7 +128,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildSidebar()
 		.Padding(8.0f, 24.0f, 8.0f, 0.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("MoreComing", "更多内容开发中"))
+			.Text(XWText::Get(TEXT("Workshop.MoreComing")))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)
@@ -145,7 +145,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 		.AutoHeight()
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("MakerTitle", "角色制作"))
+			.Text(XWText::Get(TEXT("Workshop.MakerTitle")))
 			.Font(FXWStyle::Font(EXWFontSize::Subtitle, /*bBold*/ true))
 			.ColorAndOpacity(XWColors::Gold)
 		]
@@ -155,9 +155,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 		.Padding(0.0f, 14.0f, 0.0f, 0.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("MakerDesc",
-				"随机生成一批角色挑一个留下，或者从头自由设定一个。\n"
-				"捏好的角色存下来，之后可以读回来接着改。"))
+			.Text(XWText::Get(TEXT("Workshop.MakerDesc")))
 			.Font(FXWStyle::Font(EXWFontSize::Body))
 			.ColorAndOpacity(XWColors::Paper)
 			.AutoWrapText(true)
@@ -169,7 +167,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 		.Padding(0.0f, 10.0f, 0.0f, 0.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("MakerNotice", "⚠️ 进入后会切换到角色制作，当前界面会关闭。"))
+			.Text(XWText::Get(TEXT("Workshop.MakerNotice")))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)
@@ -181,7 +179,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 		.HAlign(HAlign_Left)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Enter", "进入角色制作"))
+			.Text(XWText::Get(TEXT("Workshop.Enter")))
 			.Kind(EXWButtonKind::Primary)
 			.FontSize(EXWFontSize::Subtitle)
 			.MinWidth(200.0f)
@@ -211,4 +209,3 @@ FReply SXWWorkshopPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& 
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

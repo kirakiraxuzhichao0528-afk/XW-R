@@ -13,8 +13,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWWidgets"
 
 TSharedRef<SWidget> XWMakeDivider()
 {
@@ -242,7 +242,7 @@ FText SXWVersionLabel::GetVersionText()
 	const UGeneralProjectSettings* Settings = GetDefault<UGeneralProjectSettings>();
 	const FString Version = (Settings && !Settings->ProjectVersion.IsEmpty())
 		? Settings->ProjectVersion : FString(TEXT("?"));
-	return FText::Format(LOCTEXT("VersionFmt", "虚无之前  v{0}"), FText::FromString(Version));
+	return FText::FormatNamed(XWText::Get(TEXT("Widgets.VersionFmt")), TEXT("Version"), FText::FromString(Version));
 }
 
 void SXWVersionLabel::Construct(const FArguments& InArgs)
@@ -265,8 +265,8 @@ void SXWConfirmDialog::Construct(const FArguments& InArgs)
 	OnConfirm = InArgs._OnConfirm;
 	OnCancel = InArgs._OnCancel;
 
-	const FText ConfirmText = InArgs._ConfirmText.IsEmpty() ? LOCTEXT("Confirm", "确认") : InArgs._ConfirmText;
-	const FText CancelText = InArgs._CancelText.IsEmpty() ? LOCTEXT("Cancel", "取消") : InArgs._CancelText;
+	const FText ConfirmText = InArgs._ConfirmText.IsEmpty() ? XWText::Get(TEXT("Widgets.Confirm")) : InArgs._ConfirmText;
+	const FText CancelText = InArgs._CancelText.IsEmpty() ? XWText::Get(TEXT("Widgets.Cancel")) : InArgs._CancelText;
 
 	ChildSlot
 	[
@@ -353,4 +353,3 @@ FReply SXWConfirmDialog::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent&
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

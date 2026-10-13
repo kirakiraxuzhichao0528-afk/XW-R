@@ -9,8 +9,8 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWCapitalPicker"
 
 namespace
 {
@@ -45,15 +45,15 @@ namespace
 		auto Field = [Get](TFunction<FString(const FXWTileInfo&)> F) { return [Get, F]() { const FXWTileInfo* I = Get(); return I ? F(*I) : FString(); }; };
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(LOCTEXT("Terrain", "地形"), Field([](const FXWTileInfo& I) { return I.Terrain; })) ]
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Terrain")), Field([](const FXWTileInfo& I) { return I.Terrain; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(LOCTEXT("Yields", "产出"), Field([](const FXWTileInfo& I) { return I.Yields.IsEmpty() ? FString(TEXT("无")) : I.Yields; })) ]
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Yields")), Field([](const FXWTileInfo& I) { return I.Yields.IsEmpty() ? FString(TEXT("无")) : I.Yields; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(LOCTEXT("Resource", "资源"), Field([](const FXWTileInfo& I) { return I.Resource; })) ]
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Resource")), Field([](const FXWTileInfo& I) { return I.Resource; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(LOCTEXT("Water", "水"), Field([](const FXWTileInfo& I) { return I.Water; })) ]
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Water")), Field([](const FXWTileInfo& I) { return I.Water; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(LOCTEXT("Score", "城址分"), Field([](const FXWTileInfo& I)
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Score")), Field([](const FXWTileInfo& I)
 				{
 					if (!I.WhyNot.IsEmpty()) { return FString(); }
 					return I.Rank > 0 ? FString::Printf(TEXT("%.0f（推荐第 %d）"), I.Score, I.Rank) : FString::Printf(TEXT("%.0f"), I.Score);
@@ -80,7 +80,7 @@ void SXWCapitalBanner::Construct(const FArguments& InArgs)
 				.AutoHeight()
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("BannerTitle", "选一块土地建首都"))
+					.Text(XWText::Get(TEXT("CapitalPicker.BannerTitle")))
 					.Font(FXWStyle::Font(EXWFontSize::Title, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 				]
@@ -89,7 +89,7 @@ void SXWCapitalBanner::Construct(const FArguments& InArgs)
 				.Padding(0.0f, 4.0f, 0.0f, 0.0f)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("BannerHint", "颜色越绿土地越好，数字 1 ~ 5 是推荐的城址。点一块能建的土地。"))
+					.Text(XWText::Get(TEXT("CapitalPicker.BannerHint")))
 					.Font(FXWStyle::Font(EXWFontSize::Caption))
 					.ColorAndOpacity(XWColors::Paper)
 				]
@@ -133,7 +133,7 @@ void SXWTileInfoCard::Construct(const FArguments& InArgs)
 					{
 						const FXWTileInfo* I = Get ? Get() : nullptr;
 						if (!I) { return FText::GetEmpty(); }
-						return I->WhyNot.IsEmpty() ? LOCTEXT("CanBuild", "可以建首都") : FText::FromString(I->WhyNot);
+						return I->WhyNot.IsEmpty() ? XWText::Get(TEXT("CapitalPicker.CanBuild")) : FText::FromString(I->WhyNot);
 					})
 					.Font(FXWStyle::Font(EXWFontSize::Body, true))
 					.ColorAndOpacity_Lambda([Get]()
@@ -177,7 +177,7 @@ void SXWCapitalConfirm::Construct(const FArguments& InArgs)
 				.HAlign(HAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("ConfirmTitle", "在这里建首都？"))
+					.Text(XWText::Get(TEXT("CapitalPicker.ConfirmTitle")))
 					.Font(FXWStyle::Font(EXWFontSize::Title, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 				]
@@ -203,7 +203,7 @@ void SXWCapitalConfirm::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 14.0f, 0.0f)
 					[
 						SNew(STextBlock)
-						.Text(LOCTEXT("NameLabel", "城名"))
+						.Text(XWText::Get(TEXT("CapitalPicker.NameLabel")))
 						.Font(FXWStyle::Font(EXWFontSize::Body))
 						.ColorAndOpacity(XWColors::Paper)
 					]
@@ -215,7 +215,7 @@ void SXWCapitalConfirm::Construct(const FArguments& InArgs)
 						.Font(FXWStyle::Font(EXWFontSize::Body))
 						.Text(FText::FromString(InArgs._DefaultName))
 						.SelectAllTextWhenFocused(true)
-						.HintText(LOCTEXT("NameHint", "给你的城起个名字"))
+						.HintText(XWText::Get(TEXT("CapitalPicker.NameHint")))
 						.OnTextChanged_Lambda([this](const FText& Text)
 						{
 							if (Text.ToString().Len() > MaxNameLength) { NameBox->SetText(FText::FromString(Text.ToString().Left(MaxNameLength))); }   // 超长截断
@@ -236,9 +236,9 @@ void SXWCapitalConfirm::Construct(const FArguments& InArgs)
 						SNew(SXWButton)
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(140.0f)
-						.Text(LOCTEXT("Build", "建城"))
+						.Text(XWText::Get(TEXT("CapitalPicker.Build")))
 						.IsEnabled_Lambda([this]() { return !CleanName().IsEmpty(); })
-						.DisabledReason(LOCTEXT("NeedName", "先给城起个名字"))
+						.DisabledReason(XWText::Get(TEXT("CapitalPicker.NeedName")))
 						.OnClicked(FSimpleDelegate::CreateSP(this, &SXWCapitalConfirm::Confirm))
 					]
 					+ SHorizontalBox::Slot()
@@ -247,7 +247,7 @@ void SXWCapitalConfirm::Construct(const FArguments& InArgs)
 						SNew(SXWButton)
 						.Kind(EXWButtonKind::Secondary)
 						.MinWidth(140.0f)
-						.Text(LOCTEXT("Other", "换一块"))
+						.Text(XWText::Get(TEXT("CapitalPicker.Other")))
 						.OnClicked_Lambda([this]() { OnCancel.ExecuteIfBound(); })
 					]
 				]
@@ -283,4 +283,3 @@ TSharedPtr<SWidget> SXWCapitalConfirm::GetFocusTarget() const
 	return NameBox;
 }
 
-#undef LOCTEXT_NAMESPACE

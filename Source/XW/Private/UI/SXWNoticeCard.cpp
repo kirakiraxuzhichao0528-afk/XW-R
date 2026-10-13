@@ -10,8 +10,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWNoticeCard"
 
 void SXWNoticeCard::Construct(const FArguments& InArgs)
 {
@@ -91,7 +91,7 @@ void SXWNoticeCard::Construct(const FArguments& InArgs)
 						.HAlign(HAlign_Center)
 						[
 							SNew(SXWButton)
-							.Text(LOCTEXT("Dismiss", "知道了"))
+							.Text(XWText::Get(TEXT("NoticeCard.Dismiss")))
 							.Kind(EXWButtonKind::Primary)
 							.MinWidth(180.0f)
 							.OnClicked(OnDismiss)
@@ -111,8 +111,9 @@ void SXWNoticeCard::Construct(const FArguments& InArgs)
 							})
 							.Text_Lambda([this]()
 							{
-								return FText::Format(LOCTEXT("Progress", "{0} / {1}"),
-									FText::AsNumber(Index.Get(0)), FText::AsNumber(Total.Get(0)));
+								return FText::FormatNamed(XWText::Get(TEXT("NoticeCard.Progress")),
+									TEXT("Index"), FText::AsNumber(Index.Get(0)),
+									TEXT("Total"), FText::AsNumber(Total.Get(0)));
 							})
 						]
 					]
@@ -135,4 +136,3 @@ FReply SXWNoticeCard::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& In
 	return FReply::Unhandled();
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -17,8 +17,8 @@
 #include "UI/SXWMapGenPage.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWNewGameWizard"
 
 namespace
 {
@@ -31,7 +31,7 @@ namespace
 	TSharedRef<SWidget> MakeTitle()
 	{
 		return SNew(STextBlock)
-			.Text(LOCTEXT("WizardTitle", "新游戏"))
+			.Text(XWText::Get(TEXT("NewGameWizard.WizardTitle")))
 			.Font(FXWStyle::Font(EXWFontSize::Title, true))
 			.ColorAndOpacity(XWColors::GoldHi);
 	}
@@ -213,9 +213,9 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildStepHeader()
 	// ⭐ 页序：地图 · 规则 · 美术（用户 2026-09-17 定）
 	static const FText Labels[PageCount] =
 	{
-		LOCTEXT("StepMap", "一　地图"),
-		LOCTEXT("StepRules", "二　规则"),
-		LOCTEXT("StepLook", "三　美术"),
+		XWText::Get(TEXT("NewGameWizard.StepMap")),
+		XWText::Get(TEXT("NewGameWizard.StepRules")),
+		XWText::Get(TEXT("NewGameWizard.StepLook")),
 	};
 
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
@@ -261,7 +261,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildFooter()
 		.AutoWidth()
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Back", "返回"))
+			.Text(XWText::Get(TEXT("NewGameWizard.Back")))
 			.MinWidth(160.0f)
 			.OnClicked(OnBack)
 		]
@@ -272,7 +272,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildFooter()
 		.Padding(0.0f, 0.0f, 16.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("Prev", "上一步"))
+			.Text(XWText::Get(TEXT("NewGameWizard.Prev")))
 			.MinWidth(160.0f)
 			.IsEnabled_Lambda([this]() { return Page > 0; })
 			.OnClicked_Lambda([this]() { SetPage(Page - 1); })
@@ -284,7 +284,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildFooter()
 			.Visibility_Lambda([this]() { return Page < PageCount - 1 ? EVisibility::Visible : EVisibility::Collapsed; })
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Next", "下一步"))
+				.Text(XWText::Get(TEXT("NewGameWizard.Next")))
 				.MinWidth(180.0f)
 				.OnClicked_Lambda([this]() { SetPage(Page + 1); })
 			]
@@ -296,7 +296,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildFooter()
 			.Visibility_Lambda([this]() { return Page == PageCount - 1 ? EVisibility::Visible : EVisibility::Collapsed; })
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("Start", "开始游戏"))
+				.Text(XWText::Get(TEXT("NewGameWizard.Start")))
 				.Kind(EXWButtonKind::Primary)
 				.MinWidth(180.0f)
 				.IsEnabled_Lambda([this]() { return CanStart(); })
@@ -329,7 +329,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildRulesPlaceholder() const
 				.Padding(0.0f, 0.0f, 0.0f, 16.0f)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("RulesTitle", "规则"))
+					.Text(XWText::Get(TEXT("NewGameWizard.RulesTitle")))
 					.Font(FXWStyle::Font(EXWFontSize::Title))
 					.ColorAndOpacity(XWColors::Paper)
 				]
@@ -337,7 +337,7 @@ TSharedRef<SWidget> SXWNewGameWizard::BuildRulesPlaceholder() const
 				.AutoHeight()
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("RulesBody", "MF.6 接入：规则设置（目前能调的不多，先占位）。\n开局方式：真开局 —— 回合 0 地球上只有犹格与亚当。"))
+					.Text(XWText::Get(TEXT("NewGameWizard.RulesBody")))
 					.Font(FXWStyle::Font(EXWFontSize::Body))
 					.ColorAndOpacity(XWColors::PaperDim)
 					.AutoWrapText(true)
@@ -428,13 +428,12 @@ FText SXWNewGameWizard::GetPreviewStatus() const
 {
 	if (bRebuildPending)
 	{
-		return LOCTEXT("Rebuilding", "重建中……");
+		return XWText::Get(TEXT("NewGameWizard.Rebuilding"));
 	}
 	if (MapPage.IsValid() && !MapPage->IsValidForStart())
 	{
 		return MapPage->GetBlockReason();
 	}
-	return LOCTEXT("PreviewHint", "右侧是 3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放");
+	return XWText::Get(TEXT("NewGameWizard.PreviewHint"));
 }
 
-#undef LOCTEXT_NAMESPACE

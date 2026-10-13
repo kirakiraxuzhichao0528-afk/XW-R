@@ -17,8 +17,8 @@
 #include "Widgets/Input/SEditableTextBox.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWSettings"
 
 namespace
 {
@@ -29,9 +29,9 @@ namespace
 	{
 		switch (Mode)
 		{
-		case EWindowMode::Fullscreen:         return LOCTEXT("ModeFullscreen", "全屏");
-		case EWindowMode::WindowedFullscreen: return LOCTEXT("ModeBorderless", "无边框窗口");
-		default:                              return LOCTEXT("ModeWindowed", "窗口");
+		case EWindowMode::Fullscreen:         return XWText::Get(TEXT("Settings.ModeFullscreen"));
+		case EWindowMode::WindowedFullscreen: return XWText::Get(TEXT("Settings.ModeBorderless"));
+		default:                              return XWText::Get(TEXT("Settings.ModeWindowed"));
 		}
 	}
 
@@ -39,12 +39,12 @@ namespace
 	{
 		switch (Level)
 		{
-		case 0:  return LOCTEXT("QLow", "低");
-		case 1:  return LOCTEXT("QMedium", "中");
-		case 2:  return LOCTEXT("QHigh", "高");
-		case 3:  return LOCTEXT("QEpic", "极高");
-		case 4:  return LOCTEXT("QCinematic", "电影");
-		default: return LOCTEXT("QCustom", "自定义");
+		case 0:  return XWText::Get(TEXT("Settings.QLow"));
+		case 1:  return XWText::Get(TEXT("Settings.QMedium"));
+		case 2:  return XWText::Get(TEXT("Settings.QHigh"));
+		case 3:  return XWText::Get(TEXT("Settings.QEpic"));
+		case 4:  return XWText::Get(TEXT("Settings.QCinematic"));
+		default: return XWText::Get(TEXT("Settings.QCustom"));
 		}
 	}
 
@@ -105,7 +105,7 @@ void SXWSettingsPanel::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 48.0f, 0.0f)
 					[
 						SNew(STextBlock)
-						.Text(LOCTEXT("Title", "设置"))
+						.Text(XWText::Get(TEXT("Settings.Title")))
 						.Font(FXWStyle::Font(EXWFontSize::Title, true))
 						.ColorAndOpacity(XWColors::GoldHi)
 					]
@@ -148,7 +148,7 @@ void SXWSettingsPanel::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Defaults", "恢复默认"))
+						.Text(XWText::Get(TEXT("Settings.Defaults")))
 						.MinWidth(150.0f)
 						.OnClicked_Lambda([this]() { RestoreDefaults(); })
 					]
@@ -159,7 +159,7 @@ void SXWSettingsPanel::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 16.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Back", "返回"))
+						.Text(XWText::Get(TEXT("Settings.Back")))
 						.MinWidth(150.0f)
 						.OnClicked(OnClose)
 					]
@@ -167,7 +167,7 @@ void SXWSettingsPanel::Construct(const FArguments& InArgs)
 					.AutoWidth()
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("Apply", "应用"))
+						.Text(XWText::Get(TEXT("Settings.Apply")))
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(150.0f)
 						.IsEnabled_Lambda([this]() { return IsDirty(); })
@@ -184,14 +184,14 @@ void SXWSettingsPanel::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this]() { return bConfirmingVideo ? EVisibility::Visible : EVisibility::Collapsed; })
 			[
 				SNew(SXWConfirmDialog)
-				.Title(LOCTEXT("KeepTitle", "保留此显示设置？"))
+				.Title(XWText::Get(TEXT("Settings.KeepTitle")))
 				.Message_Lambda([this]()
 				{
 					const int32 Left = FMath::Max(0, FMath::CeilToInt(ConfirmDeadline - FPlatformTime::Seconds()));
-					return FText::Format(LOCTEXT("KeepMsg", "{0} 秒后自动还原"), FText::AsNumber(Left));
+					return FText::FormatNamed(XWText::Get(TEXT("Settings.KeepMsg")), TEXT("Seconds"), FText::AsNumber(Left));
 				})
-				.ConfirmText(LOCTEXT("Keep", "保留"))
-				.CancelText(LOCTEXT("Revert", "还原"))
+				.ConfirmText(XWText::Get(TEXT("Settings.Keep")))
+				.CancelText(XWText::Get(TEXT("Settings.Revert")))
 				.OnConfirm_Lambda([this]() { KeepVideoMode(); })
 				.OnCancel_Lambda([this]() { RevertVideoMode(); })
 			]
@@ -272,10 +272,10 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildTabHeader()
 		];
 	};
 
-	AddTab(ETab::Display, LOCTEXT("TabDisplay", "画面"));
-	AddTab(ETab::Interface, LOCTEXT("TabInterface", "界面"));
-	AddTab(ETab::Game, LOCTEXT("TabGame", "游戏"));
-	AddTab(ETab::Keys, LOCTEXT("TabKeys", "快捷键"));
+	AddTab(ETab::Display, XWText::Get(TEXT("Settings.TabDisplay")));
+	AddTab(ETab::Interface, XWText::Get(TEXT("Settings.TabInterface")));
+	AddTab(ETab::Game, XWText::Get(TEXT("Settings.TabGame")));
+	AddTab(ETab::Keys, XWText::Get(TEXT("Settings.TabKeys")));
 	return Row;
 }
 
@@ -337,16 +337,16 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildDisplayTab()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("Resolution", "分辨率"),
+			MakeRow(XWText::Get(TEXT("Settings.Resolution")),
 				TAttribute<FText>::CreateLambda([this]()
 				{
 					if (Pending.WindowMode == EWindowMode::WindowedFullscreen)
 					{
-						return LOCTEXT("ResDesktop", "跟随桌面");
+						return XWText::Get(TEXT("Settings.ResDesktop"));
 					}
-					return FText::Format(LOCTEXT("ResFmt", "{0} × {1}"),
-						FText::AsNumber(Pending.Resolution.X, &FNumberFormattingOptions::DefaultNoGrouping()),
-						FText::AsNumber(Pending.Resolution.Y, &FNumberFormattingOptions::DefaultNoGrouping()));
+					return FText::FormatNamed(XWText::Get(TEXT("Settings.ResFmt")),
+						TEXT("Width"), FText::AsNumber(Pending.Resolution.X, &FNumberFormattingOptions::DefaultNoGrouping()),
+						TEXT("Height"), FText::AsNumber(Pending.Resolution.Y, &FNumberFormattingOptions::DefaultNoGrouping()));
 				}),
 				FSimpleDelegate::CreateLambda([this]() { CycleResolution(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleResolution(+1); }),
@@ -358,22 +358,22 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildDisplayTab()
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("WindowMode", "窗口模式"),
+			MakeRow(XWText::Get(TEXT("Settings.WindowMode")),
 				TAttribute<FText>::CreateLambda([this]() { return WindowModeText(Pending.WindowMode); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleWindowMode(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleWindowMode(+1); }))
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("Quality", "画质"),
+			MakeRow(XWText::Get(TEXT("Settings.Quality")),
 				TAttribute<FText>::CreateLambda([this]() { return QualityText(Pending.Quality); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleQuality(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleQuality(+1); }))
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("VSync", "垂直同步"),
-				TAttribute<FText>::CreateLambda([this]() { return Pending.bVSync ? LOCTEXT("On", "开") : LOCTEXT("Off", "关"); }),
+			MakeRow(XWText::Get(TEXT("Settings.VSync")),
+				TAttribute<FText>::CreateLambda([this]() { return Pending.bVSync ? XWText::Get(TEXT("Settings.On")) : XWText::Get(TEXT("Settings.Off")); }),
 				FSimpleDelegate::CreateLambda([this]() { Pending.bVSync = !Pending.bVSync; }),
 				FSimpleDelegate::CreateLambda([this]() { Pending.bVSync = !Pending.bVSync; }))
 		]
@@ -381,7 +381,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildDisplayTab()
 		[
 			SNew(STextBlock)
 			.Visibility(GIsEditor ? EVisibility::Visible : EVisibility::Collapsed)
-			.Text(LOCTEXT("EditorNote", "编辑器内运行：分辨率与窗口模式不会生效，请用独立进程测试。"))
+			.Text(XWText::Get(TEXT("Settings.EditorNote")))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 		];
@@ -392,17 +392,17 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildInterfaceTab()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("UIScale", "界面缩放"),
+			MakeRow(XWText::Get(TEXT("Settings.UIScale")),
 				TAttribute<FText>::CreateLambda([this]()
 				{
-					return FText::Format(LOCTEXT("PercentFmt", "{0}%"), FText::AsNumber(FMath::RoundToInt(Pending.UIScale * 100.0f)));
+					return FText::FormatNamed(XWText::Get(TEXT("Settings.PercentFmt")), TEXT("Percent"), FText::AsNumber(FMath::RoundToInt(Pending.UIScale * 100.0f)));
 				}),
 				FSimpleDelegate::CreateLambda([this]() { CycleUIScale(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleUIScale(+1); }))
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("Language", "语言"),
+			MakeRow(XWText::Get(TEXT("Settings.Language")),
 				TAttribute<FText>::CreateLambda([this]() { return LanguageText(Pending.Language); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleLanguage(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleLanguage(+1); }))
@@ -414,12 +414,12 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("Autosave", "自动存档"),
+			MakeRow(XWText::Get(TEXT("Settings.Autosave")),
 				TAttribute<FText>::CreateLambda([this]()
 				{
 					return Pending.AutosaveInterval <= 0
-						? LOCTEXT("AutosaveOff", "关闭")
-						: FText::Format(LOCTEXT("AutosaveFmt", "每 {0} 回合"), FText::AsNumber(Pending.AutosaveInterval));
+						? XWText::Get(TEXT("Settings.AutosaveOff"))
+						: FText::FormatNamed(XWText::Get(TEXT("Settings.AutosaveFmt")), TEXT("Turns"), FText::AsNumber(Pending.AutosaveInterval));
 				}),
 				FSimpleDelegate::CreateLambda([this]() { CycleAutosave(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleAutosave(+1); }))
@@ -427,7 +427,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 		+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("AutosaveNote", "保留最近 5 个自动存档。"))
+			.Text(XWText::Get(TEXT("Settings.AutosaveNote")))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 		]
@@ -437,8 +437,8 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 			SNew(SBox)
 			.Visibility(TutorialSetter ? EVisibility::Visible : EVisibility::Collapsed)
 			[
-				MakeRow(LOCTEXT("Tutorial", "新手指引（这一局）"),
-					TAttribute<FText>::CreateLambda([this]() { return Pending.bTutorial ? LOCTEXT("On", "开") : LOCTEXT("Off", "关"); }),
+				MakeRow(XWText::Get(TEXT("Settings.Tutorial")),
+					TAttribute<FText>::CreateLambda([this]() { return Pending.bTutorial ? XWText::Get(TEXT("Settings.On")) : XWText::Get(TEXT("Settings.Off")); }),
 					FSimpleDelegate::CreateLambda([this]() { Pending.bTutorial = !Pending.bTutorial; }),
 					FSimpleDelegate::CreateLambda([this]() { Pending.bTutorial = !Pending.bTutorial; }))
 			]
@@ -446,8 +446,8 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 		// 大模型（E-8a）：开关记进设置文件；密钥打码输入、只写进 LLM.ini，任何地方都不显示密钥本身
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeRow(LOCTEXT("LLM", "大模型"),
-				TAttribute<FText>::CreateLambda([this]() { return Pending.bLLM ? LOCTEXT("On", "开") : LOCTEXT("Off", "关"); }),
+			MakeRow(XWText::Get(TEXT("Settings.LLM")),
+				TAttribute<FText>::CreateLambda([this]() { return Pending.bLLM ? XWText::Get(TEXT("Settings.On")) : XWText::Get(TEXT("Settings.Off")); }),
 				FSimpleDelegate::CreateLambda([this]() { Pending.bLLM = !Pending.bLLM; }),
 				FSimpleDelegate::CreateLambda([this]() { Pending.bLLM = !Pending.bLLM; }))
 		]
@@ -457,7 +457,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("ApiKey", "密钥"))
+				.Text(XWText::Get(TEXT("Settings.ApiKey")))
 				.Font(FXWStyle::Font(EXWFontSize::Subtitle))
 				.ColorAndOpacity(XWColors::Paper)
 			]
@@ -467,14 +467,14 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 				[
 					SAssignNew(KeyBox, SEditableTextBox)
 					.IsPassword(true)
-					.HintText(LOCTEXT("KeyHint", "粘贴密钥，点「保存密钥」"))
+					.HintText(XWText::Get(TEXT("Settings.KeyHint")))
 					.Font(FXWStyle::Font(EXWFontSize::Body))
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				SNew(SXWButton)
-				.Text(LOCTEXT("SaveKey", "保存密钥"))
+				.Text(XWText::Get(TEXT("Settings.SaveKey")))
 				.OnClicked_Lambda([this]() { SaveKey(); })
 			]
 		]
@@ -485,10 +485,10 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 			{
 				FString Where;
 				const bool bHave = !XWLLM::FindApiKey(Where).IsEmpty();   // 只看有没有，密钥本身不显示
-				const FText Status = !bHave ? LOCTEXT("KeyNone", "密钥：没配置")
-					: XWLLM::IsEnvKeySource(Where) ? FText::Format(LOCTEXT("KeyEnv", "密钥：已配置（来自环境变量 {0}，优先于文件）"), FText::FromString(Where))
-					: FText::Format(LOCTEXT("KeyFile", "密钥：已配置（来自 {0}）"), FText::FromString(Where));
-				return KeyMessage.IsEmpty() ? Status : FText::Format(LOCTEXT("KeyStatusMsg", "{0} · {1}"), Status, KeyMessage);
+				const FText Status = !bHave ? XWText::Get(TEXT("Settings.KeyNone"))
+					: XWLLM::IsEnvKeySource(Where) ? FText::FormatNamed(XWText::Get(TEXT("Settings.KeyEnv")), TEXT("Source"), FText::FromString(Where))
+					: FText::FormatNamed(XWText::Get(TEXT("Settings.KeyFile")), TEXT("Source"), FText::FromString(Where));
+				return KeyMessage.IsEmpty() ? Status : FText::FormatNamed(XWText::Get(TEXT("Settings.KeyStatusMsg")), TEXT("Status"), Status, TEXT("Message"), KeyMessage);
 			})
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
@@ -501,19 +501,19 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildKeysTab()
 	struct FKeyRow { const TCHAR* Key; FText What; };
 	const FKeyRow Rows[] =
 	{
-		{ TEXT("W A S D / 方向键"), LOCTEXT("KeyCamera", "移动镜头（右键拖动、中键、滚轮也能动镜头）") },
-		{ TEXT("Enter"),            LOCTEXT("KeyNext", "下一个事件（同右下角回合按钮）") },
-		{ TEXT("空格"),             LOCTEXT("KeySpace", "选中的人待命；交战中轮到他时空过") },
-		{ TEXT("T"),                LOCTEXT("KeyT", "星位图（研究）") },
-		{ TEXT("P"),                LOCTEXT("KeyP", "政令") },
-		{ TEXT("R"),                LOCTEXT("KeyR", "信条") },
-		{ TEXT("K"),                LOCTEXT("KeyK", "外交（领袖条上第一个文明）") },
-		{ TEXT("C"),                LOCTEXT("KeyC", "选中首都、打开城市面板") },
-		{ TEXT("N"),                LOCTEXT("KeyN", "下一个没命令的人") },
-		{ TEXT("L"),                LOCTEXT("KeyL", "布告日志") },
-		{ TEXT("Y"),                LOCTEXT("KeyY", "地块产出图标显隐") },
-		{ TEXT("F5 / F9"),          LOCTEXT("KeyF5", "快速存档 / 快速读档") },
-		{ TEXT("Esc"),              LOCTEXT("KeyEsc", "退出选格模式 / 取消选中 / 暂停菜单") },
+		{ TEXT("W A S D / 方向键"), XWText::Get(TEXT("Settings.KeyCamera")) },
+		{ TEXT("Enter"),            XWText::Get(TEXT("Settings.KeyNext")) },
+		{ TEXT("空格"),             XWText::Get(TEXT("Settings.KeySpace")) },
+		{ TEXT("T"),                XWText::Get(TEXT("Settings.KeyT")) },
+		{ TEXT("P"),                XWText::Get(TEXT("Settings.KeyP")) },
+		{ TEXT("R"),                XWText::Get(TEXT("Settings.KeyR")) },
+		{ TEXT("K"),                XWText::Get(TEXT("Settings.KeyK")) },
+		{ TEXT("C"),                XWText::Get(TEXT("Settings.KeyC")) },
+		{ TEXT("N"),                XWText::Get(TEXT("Settings.KeyN")) },
+		{ TEXT("L"),                XWText::Get(TEXT("Settings.KeyL")) },
+		{ TEXT("Y"),                XWText::Get(TEXT("Settings.KeyY")) },
+		{ TEXT("F5 / F9"),          XWText::Get(TEXT("Settings.KeyF5")) },
+		{ TEXT("Esc"),              XWText::Get(TEXT("Settings.KeyEsc")) },
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	for (const FKeyRow& Row : Rows)
@@ -536,7 +536,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildKeysTab()
 	}
 	Box->AddSlot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 0.0f)
 	[
-		SNew(STextBlock).Text(LOCTEXT("KeysNote", "有面板或弹窗开着、或在输入框里打字时，字母快捷键不触发。现在不能改键。")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+		SNew(STextBlock).Text(XWText::Get(TEXT("Settings.KeysNote"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
 	];
 	return Box;
 }
@@ -546,7 +546,7 @@ void SXWSettingsPanel::SaveKey()
 	if (!KeyBox.IsValid()) { return; }
 	const FString Why = XWLLM::SaveApiKey(KeyBox->GetText().ToString());
 	KeyBox->SetText(FText::GetEmpty());   // 存完就清掉输入框
-	KeyMessage = Why.IsEmpty() ? LOCTEXT("KeySaved", "已保存") : FText::FromString(Why);
+	KeyMessage = Why.IsEmpty() ? XWText::Get(TEXT("Settings.KeySaved")) : FText::FromString(Why);
 }
 
 void SXWSettingsPanel::CycleResolution(int32 Delta)
@@ -745,4 +745,3 @@ void SXWSettingsPanel::HandleEscape()
 	OnClose.ExecuteIfBound();
 }
 
-#undef LOCTEXT_NAMESPACE

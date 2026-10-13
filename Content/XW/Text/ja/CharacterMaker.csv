@@ -1,0 +1,64 @@
+﻿Key,Text
+# 捏人台（日语版 T-3 从 LOCTEXT 迁来）
+CharacterMaker.Age,年齢
+CharacterMaker.Back,戻る
+CharacterMaker.BaseTip,{Base} · 配色 {Count} 種
+CharacterMaker.BatchNote,⭐ 人口分布に従って抽選 —— 理性 2800 の人はもともと百人に一人しかいません。
+CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成長 {Growth}
+CharacterMaker.CatBeard,ひげ
+CharacterMaker.CatChest,衣・鎧
+CharacterMaker.CatEye,目
+CharacterMaker.CatHair,髪
+CharacterMaker.CatHandL,左手
+CharacterMaker.CatHandR,右手
+CharacterMaker.CatHelmet,兜
+CharacterMaker.CatNoParts,⚠️ この分類には選べるパーツがありません。
+CharacterMaker.CatNone,—
+CharacterMaker.CatSkin,肌の色
+CharacterMaker.DelFail,⚠️ 削除できません：{Error}
+CharacterMaker.Delete,削除
+CharacterMaker.FreeNote,⚠️ 自由設定は分布の制約を受けません。右のパーセンタイルでこの人の希少さがわかります。
+CharacterMaker.Gender,性別
+CharacterMaker.GenderNote,⚠️ 性別を変えると身長と体重が再抽選されます
+CharacterMaker.GrowthOf,{Attribute}成長
+CharacterMaker.Height,身長
+CharacterMaker.InitAttrs,初期能力値（= 基準 10 × 成長）：{Values}
+CharacterMaker.Loaded,⭐「{Name}」を読み込みました —— 現在これを編集中
+CharacterMaker.Minus,−
+CharacterMaker.ModeBatch,ランダム生成
+CharacterMaker.ModeFree,自由設定
+CharacterMaker.MoreColors,もっと…
+CharacterMaker.Name,氏名
+CharacterMaker.NoSaved,保存済みのキャラクターはまだありません。完成したら下で名前を付けて保存してください。
+CharacterMaker.PctHigh,{Percent}% の人より上 · 珍しい
+CharacterMaker.PctLow,{Percent}% の人より上 · やや低い
+CharacterMaker.PctMid,{Percent}% の人より上
+CharacterMaker.PctTop,⭐ {Percent}% の人より上 · 百人に一人
+CharacterMaker.Plus,+
+CharacterMaker.ReasonCap,理性容量
+CharacterMaker.Reroll,別の候補
+CharacterMaker.RollName,別の名前
+CharacterMaker.Save,保存
+CharacterMaker.SaveFail,⚠️ 保存に失敗：{Error}
+CharacterMaker.SaveHint,保存名
+CharacterMaker.SaveNoName,⚠️ 先に名前を付けてください
+CharacterMaker.SaveOk,⭐「{Name}」を保存しました
+CharacterMaker.SavedCount,保存済み {Count} 人
+CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠️ 同名で保存すると上書きされます。ファイル：{Path}
+CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 歳 · 理性 {Reason}（{Percent}%）
+CharacterMaker.SkinNoParts,⚠️ 肌には差し替えパーツがありません —— この素材では肌は色だけを変えます。\n上の色の列が肌の色です。
+CharacterMaker.TabLook,二 外見
+CharacterMaker.TabSaved,三 保存済み
+CharacterMaker.TabStats,一 能力値
+CharacterMaker.TintOf,{Target} · 染色
+CharacterMaker.Title,キャラクター作成
+CharacterMaker.Unequip,外す
+CharacterMaker.VariantsOf,配色 · {Base}
+CharacterMaker.Weight,体重
+
+Maker.ErrNoName,先に名前を付けてください
+Maker.ErrNotBuilt,キャラクターがまだ構築されていません
+Maker.ErrSerialize,シリアライズに失敗しました
+Maker.ErrToJson,JSON を書き出せません
+Maker.ErrWriteFile,ファイルに書き込めません：{Path}
+Maker.ErrWriteTo,{Path} に書き込めません

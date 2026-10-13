@@ -23,6 +23,7 @@
 #include "Serialization/JsonWriter.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Core/XWText.h"
 
 namespace
 {
@@ -259,12 +260,12 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 {
 	if (!Character || !Character->Character || !Character->Character->IsBuilt())
 	{
-		OutError = NSLOCTEXT("XWMaker", "ErrNotBuilt", "角色还没建好").ToString();
+		OutError = XWText::Get(TEXT("Maker.ErrNotBuilt")).ToString();
 		return false;
 	}
 	if (CharacterName.IsEmpty())
 	{
-		OutError = NSLOCTEXT("XWMaker", "ErrNoName", "请先起个名字").ToString();
+		OutError = XWText::Get(TEXT("Maker.ErrNoName")).ToString();
 		return false;
 	}
 
@@ -338,13 +339,13 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 		TJsonWriterFactory<TCHAR, TPrettyJsonPrintPolicy<TCHAR>>::Create(&Out);
 	if (!FJsonSerializer::Serialize(Root, Writer))
 	{
-		OutError = NSLOCTEXT("XWMaker", "ErrSerialize", "序列化失败").ToString();
+		OutError = XWText::Get(TEXT("Maker.ErrSerialize")).ToString();
 		return false;
 	}
 	if (!FFileHelper::SaveStringToFile(Out, *Path,
 		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
-		OutError = FText::Format(NSLOCTEXT("XWMaker", "ErrWriteFile", "写不进文件：{0}"), FText::FromString(Path)).ToString();
+		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteFile")), TEXT("Path"), FText::FromString(Path)).ToString();
 		return false;
 	}
 

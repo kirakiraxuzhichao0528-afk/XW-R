@@ -15,8 +15,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWGameOver"
 
 void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool bAwakening, FXWGameOverData& Out)
 {
@@ -76,7 +76,7 @@ void SXWGameOverPanel::Construct(const FArguments& InArgs)
 	}
 	if (D.Events.Num() == 0)
 	{
-		Events->AddSlot().AutoHeight() [ SNew(STextBlock).Text(LOCTEXT("NoEvents", "没有记下什么大事")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ];
+		Events->AddSlot().AutoHeight() [ SNew(STextBlock).Text(XWText::Get(TEXT("GameOver.NoEvents"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim) ];
 	}
 	const FSimpleDelegate OnLoad = InArgs._OnLoad;
 	const FSimpleDelegate OnMainMenu = InArgs._OnMainMenu;
@@ -107,7 +107,7 @@ void SXWGameOverPanel::Construct(const FArguments& InArgs)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 4.0f) [ XWMakeDivider() ]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f)
 					[
-						SNew(STextBlock).Text(LOCTEXT("LastEvents", "最后的大事")).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::Gold)
+						SNew(STextBlock).Text(XWText::Get(TEXT("GameOver.LastEvents"))).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::Gold)
 					]
 					+ SVerticalBox::Slot().AutoHeight() [ Events ]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)
@@ -119,15 +119,15 @@ void SXWGameOverPanel::Construct(const FArguments& InArgs)
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f)
 						[
-							SNew(SXWButton).Kind(EXWButtonKind::Primary).Text(LOCTEXT("Load", "读档")).MinWidth(150.0f).OnClicked_Lambda([OnLoad]() { OnLoad.ExecuteIfBound(); })
+							SNew(SXWButton).Kind(EXWButtonKind::Primary).Text(XWText::Get(TEXT("GameOver.Load"))).MinWidth(150.0f).OnClicked_Lambda([OnLoad]() { OnLoad.ExecuteIfBound(); })
 						]
 						+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f)
 						[
-							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Menu", "回主菜单")).MinWidth(150.0f).OnClicked_Lambda([OnMainMenu]() { OnMainMenu.ExecuteIfBound(); })
+							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("GameOver.Menu"))).MinWidth(150.0f).OnClicked_Lambda([OnMainMenu]() { OnMainMenu.ExecuteIfBound(); })
 						]
 						+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f)
 						[
-							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(LOCTEXT("Stay", "留下来看地图")).MinWidth(150.0f).OnClicked_Lambda([this]() { OnStay.ExecuteIfBound(); })
+							SNew(SXWButton).Kind(EXWButtonKind::Secondary).Text(XWText::Get(TEXT("GameOver.Stay"))).MinWidth(150.0f).OnClicked_Lambda([this]() { OnStay.ExecuteIfBound(); })
 						]
 					]
 				]
@@ -142,4 +142,3 @@ FReply SXWGameOverPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent&
 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
 }
 
-#undef LOCTEXT_NAMESPACE

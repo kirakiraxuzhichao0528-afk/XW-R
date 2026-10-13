@@ -15,6 +15,7 @@
 
 #include "Game/XWNewGameConfigIO.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace
 {
@@ -338,7 +339,6 @@ void XWSaveFile::PruneAutosaves(int32 KeepCount)
 	}
 }
 
-#define LOCTEXT_NAMESPACE "XWSaveFile"
 
 FText XWSaveFile::GetDisplayName(const FXWSaveSummary& Summary)
 {
@@ -348,11 +348,11 @@ FText XWSaveFile::GetDisplayName(const FXWSaveSummary& Summary)
 	}
 	if (Summary.SlotName == QuickSlot)
 	{
-		return LOCTEXT("Quick", "快速存档");
+		return XWText::Get(TEXT("SaveFile.Quick"));
 	}
 	if (Summary.SlotName.StartsWith(AutosavePrefix))
 	{
-		return LOCTEXT("Auto", "自动存档");
+		return XWText::Get(TEXT("SaveFile.Auto"));
 	}
 	return FText::FromString(Summary.SlotName);
 }
@@ -362,11 +362,10 @@ FText XWSaveFile::GetCompatText(EXWSaveCompat Compat)
 	switch (Compat)
 	{
 	case EXWSaveCompat::Ok:           return FText::GetEmpty();
-	case EXWSaveCompat::FileVersion:  return LOCTEXT("FileVersion", "存档文件格式已变");
-	case EXWSaveCompat::StateVersion: return LOCTEXT("StateVersion", "存档格式已变");
-	case EXWSaveCompat::RuleParams:   return LOCTEXT("RuleParams", "规则结构已变");
-	default:                          return LOCTEXT("Corrupt", "存档已损坏");
+	case EXWSaveCompat::FileVersion:  return XWText::Get(TEXT("SaveFile.FileVersion"));
+	case EXWSaveCompat::StateVersion: return XWText::Get(TEXT("SaveFile.StateVersion"));
+	case EXWSaveCompat::RuleParams:   return XWText::Get(TEXT("SaveFile.RuleParams"));
+	default:                          return XWText::Get(TEXT("SaveFile.Corrupt"));
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

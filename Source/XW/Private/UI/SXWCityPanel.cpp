@@ -43,6 +43,7 @@
 #include "World/YieldTypes.h"
 
 #include "Widgets/Layout/SBorder.h"
+#include "Core/XWText.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -50,7 +51,6 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "XWCityPanel"
 
 FString FXWCityPanelData::EntrySignature() const
 {
@@ -950,12 +950,12 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabYield", "产出"), 0, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabDistricts", "区域"), 4, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabBuy", "购买"), 1, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabPeople", "人"), 2, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(LOCTEXT("TabLibrary", "库"), 5, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(LOCTEXT("TabDefense", "城防"), 3, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabYield")), 0, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabDistricts")), 4, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabBuy")), 1, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabPeople")), 2, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabLibrary")), 5, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("CityPanel.TabDefense")), 3, FText::GetEmpty()) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
 				// 城防页：状态几行（A-8e）
@@ -1096,7 +1096,7 @@ void SXWCityPanel::RebuildEntries()
 	{
 		EntryBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
 		[
-			SNew(STextBlock).Text(LOCTEXT("NothingToBuy", "没有能买的（区域不能买；构筑神迹要先排进队列）")).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true)
+			SNew(STextBlock).Text(XWText::Get(TEXT("CityPanel.NothingToBuy"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true)
 		];
 	}
 	for (const FString& N : (Tab == 0 ? D->Notes : TArray<FString>()))
@@ -1108,4 +1108,3 @@ void SXWCityPanel::RebuildEntries()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

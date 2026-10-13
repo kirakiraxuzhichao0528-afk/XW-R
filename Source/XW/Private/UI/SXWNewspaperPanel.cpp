@@ -19,7 +19,6 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "XWNewspaper"
 
 FString FXWNewspaperData::Signature() const
 {
@@ -162,4 +161,3 @@ void SXWNewspaperPanel::Rebuild()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

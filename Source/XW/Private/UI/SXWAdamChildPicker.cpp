@@ -13,8 +13,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWAdamChildPicker"
 
 namespace
 {
@@ -72,7 +72,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 				.HAlign(HAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("Title", "亚当孕育的孩子"))
+					.Text(XWText::Get(TEXT("AdamChildPicker.Title")))
 					.Font(FXWStyle::Font(EXWFontSize::Title, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 				]
@@ -82,7 +82,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 				.Padding(0.0f, 6.0f, 0.0f, 0.0f)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("Hint", "选一个。他会站在你的城外，等你吩咐。"))
+					.Text(XWText::Get(TEXT("AdamChildPicker.Hint")))
 					.Font(FXWStyle::Font(EXWFontSize::Caption))
 					.ColorAndOpacity(XWColors::Paper)
 				]
@@ -110,7 +110,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 					.Padding(0.0f, 0.0f, 14.0f, 0.0f)
 					[
 						SNew(STextBlock)
-						.Text(LOCTEXT("NameLabel", "名字"))
+						.Text(XWText::Get(TEXT("AdamChildPicker.NameLabel")))
 						.Font(FXWStyle::Font(EXWFontSize::Body))
 						.ColorAndOpacity(XWColors::Paper)
 					]
@@ -125,7 +125,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 							.Font(FXWStyle::Font(EXWFontSize::Body))
 							.Text(FText::FromString(Candidates.IsValidIndex(0) ? Candidates[0].Name : FString()))
 							.SelectAllTextWhenFocused(true)
-							.HintText(LOCTEXT("NameHint", "给他起个名字"))
+							.HintText(XWText::Get(TEXT("AdamChildPicker.NameHint")))
 							.OnTextChanged_Lambda([this](const FText& Text)
 							{
 								if (Text.ToString().Len() > MaxNameLength) { NameBox->SetText(FText::FromString(Text.ToString().Left(MaxNameLength))); }
@@ -140,9 +140,9 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 						SNew(SXWButton)
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(150.0f)
-						.Text(LOCTEXT("Confirm", "就是他了"))
+						.Text(XWText::Get(TEXT("AdamChildPicker.Confirm")))
 						.IsEnabled_Lambda([this]() { return !CleanName().IsEmpty(); })
-						.DisabledReason(LOCTEXT("NeedName", "先给他起个名字"))
+						.DisabledReason(XWText::Get(TEXT("AdamChildPicker.NeedName")))
 						.OnClicked_Lambda([this]() { Confirm(); })
 					]
 					+ SHorizontalBox::Slot()
@@ -152,7 +152,7 @@ void SXWAdamChildPicker::Construct(const FArguments& InArgs)
 						SNew(SXWButton)
 						.Kind(EXWButtonKind::Secondary)
 						.MinWidth(120.0f)
-						.Text(LOCTEXT("Later", "以后再说"))
+						.Text(XWText::Get(TEXT("AdamChildPicker.Later")))
 						.Visibility(OnCancel.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
 						.OnClicked_Lambda([this]() { OnCancel.ExecuteIfBound(); })
 					]
@@ -285,7 +285,7 @@ TSharedRef<SWidget> SXWAdamChildPicker::MakeColumn(int32 Index)
 						.AutoHeight()
 						[
 							SNew(STextBlock)
-							.Text(LOCTEXT("GrowthTitle", "四维成长"))
+							.Text(XWText::Get(TEXT("AdamChildPicker.GrowthTitle")))
 							.Font(FXWStyle::Font(EXWFontSize::Caption))
 							.ColorAndOpacity(XWColors::PaperDim)
 						]
@@ -325,4 +325,3 @@ TSharedPtr<SWidget> SXWAdamChildPicker::GetFocusTarget() const
 	return NameBox;
 }
 
-#undef LOCTEXT_NAMESPACE

@@ -19,6 +19,7 @@ namespace
 	TMap<FString, FTextTableMap>& Tables() { static TMap<FString, FTextTableMap> T; return T; }
 	FString& Current() { static FString C = SourceLanguage; return C; }
 	bool& Loaded() { static bool b = false; return b; }
+	uint32& Revision() { static uint32 R = 0; return R; }
 	TSet<FString>& Warned() { static TSet<FString> S; return S; }
 
 	FString TextRoot() { return FPaths::ProjectContentDir() / TEXT("XW") / TEXT("Text"); }
@@ -107,6 +108,7 @@ void Reload(TArray<FString>& OutErrors)
 		if (Map.Num() > 0 || Culture == SourceLanguage) { Tables().Add(Culture, MoveTemp(Map)); }
 	}
 	Loaded() = true;
+	++Revision();
 	// 别的语言对中文：多出来的键、占位符对不上
 	const FTextTableMap* Src = Tables().Find(SourceLanguage);
 	for (const TPair<FString, FTextTableMap>& Lang : Tables())
@@ -126,8 +128,17 @@ void Reload(TArray<FString>& OutErrors)
 
 void SetLanguage(const FString& Culture)
 {
-	Current() = Culture.IsEmpty() ? FString(SourceLanguage) : Culture;
+	const FString Next = Culture.IsEmpty() ? FString(SourceLanguage) : Culture;
+	const bool bChanged = Next != Current();
+	Current() = Next;
 	if (!Loaded()) { TArray<FString> Errors; Reload(Errors); XWData::LogErrors(TEXT("Text"), Errors); }
+	else if (bChanged) { ++Revision(); }
+}
+
+uint32 GetRevision()
+{
+	if (!Loaded()) { TArray<FString> Errors; Reload(Errors); XWData::LogErrors(TEXT("Text"), Errors); }
+	return Revision();
 }
 
 const FString& GetLanguage() { return Current(); }

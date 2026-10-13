@@ -16,8 +16,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWMainMenu"
 
 namespace
 {
@@ -163,47 +163,48 @@ TSharedRef<SWidget> SXWMainMenu::BuildMainPage()
 	const FString LatestPath = Latest.Path;
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Continue", "继续游戏"))
+		.Text(XWText::Get(TEXT("MainMenu.Continue")))
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
 		.IsEnabled(bHasLatest)
 		.ToolTipText(bHasLatest
-			? FText::Format(LOCTEXT("ContinueHint", "{0} · 第 {1} 回合 · {2}"),
-				XWSaveFile::GetDisplayName(Latest), FText::AsNumber(Latest.Turn),
-				FText::FromString(Latest.SavedAt.ToString(TEXT("%Y-%m-%d %H:%M"))))
+			? FText::FormatNamed(XWText::Get(TEXT("MainMenu.ContinueHint")),
+				TEXT("Name"), XWSaveFile::GetDisplayName(Latest),
+				TEXT("Turn"), FText::AsNumber(Latest.Turn),
+				TEXT("Time"), FText::FromString(Latest.SavedAt.ToString(TEXT("%Y-%m-%d %H:%M"))))
 			: FText::GetEmpty())
-		.DisabledReason(LOCTEXT("NoSaves", "还没有存档"))
+		.DisabledReason(XWText::Get(TEXT("MainMenu.NoSaves")))
 		.OnClicked_Lambda([this, LatestPath]() { OnLoadSave.ExecuteIfBound(LatestPath); }), 0.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("NewGame", "新游戏"))
+		.Text(XWText::Get(TEXT("MainMenu.NewGame")))
 		.Kind(EXWButtonKind::Primary)
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
 		.OnClicked_Lambda([this]() { OnNewGame.ExecuteIfBound(); }), 16.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Load", "读取存档"))
+		.Text(XWText::Get(TEXT("MainMenu.Load")))
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Load); }), 16.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Workshop", "工坊"))
+		.Text(XWText::Get(TEXT("MainMenu.Workshop")))
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
-		.ToolTipText(LOCTEXT("WorkshopHint", "角色制作：随机生成或自由设定，存下来下次接着改"))
+		.ToolTipText(XWText::Get(TEXT("MainMenu.WorkshopHint")))
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Workshop); }), 16.0f);
 
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Settings", "设置"))
+		.Text(XWText::Get(TEXT("MainMenu.Settings")))
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
 		.OnClicked_Lambda([this]() { ShowPage(EPage::Settings); }), 16.0f);
 
 	// 「退出」与前四个隔开一点，避免误点
 	AddButton(SNew(SXWButton)
-		.Text(LOCTEXT("Quit", "退出游戏"))
+		.Text(XWText::Get(TEXT("MainMenu.Quit")))
 		.FontSize(EXWFontSize::Subtitle)
 		.MinWidth(MenuButtonWidth)
 		.OnClicked_Lambda([this]() { ShowPage(EPage::ConfirmQuit); }), 40.0f);
@@ -226,14 +227,14 @@ TSharedRef<SWidget> SXWMainMenu::BuildMainPage()
 				.VAlign(VAlign_Center)
 				.Padding(0.0f, 0.0f, 20.0f, 0.0f)
 				[
-					MakeSeal(LOCTEXT("SealGlyph", "虚"), 64.0f, EXWFontSize::Title)
+					MakeSeal(XWText::Get(TEXT("MainMenu.SealGlyph")), 64.0f, EXWFontSize::Title)
 				]
 				+ SHorizontalBox::Slot()
 				.AutoWidth()
 				.VAlign(VAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("GameTitle", "虚无之前"))
+					.Text(XWText::Get(TEXT("MainMenu.GameTitle")))
 					.Font(FXWStyle::Font(EXWFontSize::Display, true))
 					.ColorAndOpacity(XWColors::GoldHi)
 					.ShadowOffset(FVector2D(0.0f, 2.0f))
@@ -281,9 +282,9 @@ TSharedRef<SWidget> SXWMainMenu::BuildConfirmQuit()
 		+ SOverlay::Slot()
 		[
 			SNew(SXWConfirmDialog)
-			.Title(LOCTEXT("QuitTitle", "退出游戏"))
-			.Message(LOCTEXT("QuitMsg", "确定要退出《虚无之前》吗？"))
-			.ConfirmText(LOCTEXT("QuitConfirm", "退出"))
+			.Title(XWText::Get(TEXT("MainMenu.QuitTitle")))
+			.Message(XWText::Get(TEXT("MainMenu.QuitMsg")))
+			.ConfirmText(XWText::Get(TEXT("MainMenu.QuitConfirm")))
 			.OnConfirm(OnQuit)
 			.OnCancel_Lambda([this]() { ShowPage(EPage::Main); })
 		];
@@ -332,7 +333,7 @@ TSharedRef<SWidget> SXWMainMenu::BuildDataErrors()
 					.HAlign(HAlign_Center)
 					[
 						SNew(STextBlock)
-						.Text(LOCTEXT("DataErrorsTitle", "数据表有错，不能开局"))
+						.Text(XWText::Get(TEXT("MainMenu.DataErrorsTitle")))
 						.Font(FXWStyle::Font(EXWFontSize::Title, true))
 						.ColorAndOpacity(XWColors::CinnabarHi)
 					]
@@ -342,9 +343,8 @@ TSharedRef<SWidget> SXWMainMenu::BuildDataErrors()
 					.Padding(0.0f, 12.0f, 0.0f, 12.0f)
 					[
 						SNew(STextBlock)
-						.Text(FText::Format(LOCTEXT("DataErrorsHint",
-							"共 {0} 处。改好 Content/XW/Data 里的表后再开局（编辑器里也可以先用 XW.Data.Reload 看）"),
-							FText::AsNumber(DataErrors.Num())))
+						.Text(FText::FormatNamed(XWText::Get(TEXT("MainMenu.DataErrorsHint")),
+							TEXT("Count"), FText::AsNumber(DataErrors.Num())))
 						.Font(FXWStyle::Font(EXWFontSize::Body))
 						.ColorAndOpacity(XWColors::GoldHi)
 					]
@@ -363,7 +363,7 @@ TSharedRef<SWidget> SXWMainMenu::BuildDataErrors()
 					.Padding(0.0f, 20.0f, 0.0f, 0.0f)
 					[
 						SNew(SXWButton)
-						.Text(LOCTEXT("DataErrorsBack", "返回"))
+						.Text(XWText::Get(TEXT("MainMenu.DataErrorsBack")))
 						.Kind(EXWButtonKind::Primary)
 						.MinWidth(150.0f)
 						.OnClicked_Lambda([this]() { ShowPage(EPage::Main); })
@@ -386,7 +386,7 @@ TSharedRef<SWidget> SXWMainMenu::BuildLoading()
 		.VAlign(VAlign_Center)
 		[
 			SNew(STextBlock)
-			.Text(LoadingText.IsEmpty() ? LOCTEXT("Loading", "正在进入……") : LoadingText)
+			.Text(LoadingText.IsEmpty() ? XWText::Get(TEXT("MainMenu.Loading")) : LoadingText)
 			.Font(FXWStyle::Font(EXWFontSize::Title))
 			.ColorAndOpacity(XWColors::GoldHi)
 		];
@@ -451,4 +451,3 @@ int32 SXWMainMenu::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeom
 		LayerId + 1, InWidgetStyle, bParentEnabled);
 }
 
-#undef LOCTEXT_NAMESPACE

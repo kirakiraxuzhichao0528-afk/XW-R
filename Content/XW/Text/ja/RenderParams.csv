@@ -1,0 +1,29 @@
+﻿Key,Text
+# 外观（渲染）参数的分组名、参数名、选项（日语版 T-3 从 LOCTEXT 迁来）
+RenderParams.Clouds,雲のまばらさ（N マスに一つ、0=置かない）
+RenderParams.Decorations,装飾レイヤーを有効化
+RenderParams.FoliageMax,1 マスの植生上限
+RenderParams.FoliageMin,1 マスの植生下限
+RenderParams.GroupDecor,装飾
+RenderParams.GroupTiles,タイル
+RenderParams.GroupWater,水域
+RenderParams.PresetClassic,クラシック
+RenderParams.PresetFantasy,ファンタジー
+RenderParams.PresetLight,軽量
+RenderParams.PresetPirate,海賊
+RenderParams.PresetRetro,レトロ
+RenderParams.RiverDepth,川の深さ（cm）
+RenderParams.RiverDrop,川面の持ち上げ（cm）
+RenderParams.RiverEdge,縁に沿う水帯
+RenderParams.RiverFeather,川岸のぼかし（cm）
+RenderParams.RiverMode,川の描き方
+RenderParams.RiverOff,描かない
+RenderParams.RiverThrough,川の水を積層の底まで通す
+RenderParams.RiverVariant,川に _River 変種を使う（縞の向きが乱れる）
+RenderParams.RiverWidth,川幅の半分（cm）
+RenderParams.SeaBed,海底を敷く（水の表現に必要）
+RenderParams.SeaBedDepth,水深（cm）
+RenderParams.TileScale,タイルの縮尺（小さいほど隙間が大きい）
+RenderParams.WaterPreset,水の表現
+RenderParams.WaterSurface,水面の高さ（負の値で下がる）
+RenderParams.WrapCopies,地図を左右に複製（横方向ループ）

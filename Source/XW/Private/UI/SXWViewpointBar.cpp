@@ -12,8 +12,8 @@
 
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWViewpoint"
 
 namespace
 {
@@ -28,7 +28,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Handle);
 		if (!Civ)
 		{
-			return LOCTEXT("UnknownCiv", "（已不存在）");
+			return XWText::Get(TEXT("Viewpoint.UnknownCiv"));
 		}
 
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
@@ -39,10 +39,12 @@ namespace
 
 		// ⭐ 玩家的神（犹格）单独标一下：用户要找的就是这一行
 		return God->bIsPlayerGod
-			? FText::Format(LOCTEXT("CivWithPlayerGod", "{0}（{1}·玩家的神）"),
-				FText::FromString(Civ->Name), FText::FromString(God->Name))
-			: FText::Format(LOCTEXT("CivWithGod", "{0}（{1}）"),
-				FText::FromString(Civ->Name), FText::FromString(God->Name));
+			? FText::FormatNamed(XWText::Get(TEXT("Viewpoint.CivWithPlayerGod")),
+				TEXT("Civ"), FText::FromString(Civ->Name),
+				TEXT("God"), FText::FromString(God->Name))
+			: FText::FormatNamed(XWText::Get(TEXT("Viewpoint.CivWithGod")),
+				TEXT("Civ"), FText::FromString(Civ->Name),
+				TEXT("God"), FText::FromString(God->Name));
 	}
 }
 
@@ -71,7 +73,7 @@ void SXWViewpointBar::Construct(const FArguments& InArgs)
 				.VAlign(VAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text(LOCTEXT("Title", "视角"))
+					.Text(XWText::Get(TEXT("Viewpoint.Title")))
 					.Font(FXWStyle::Font(EXWFontSize::Subtitle, /*bBold*/ true))
 					.ColorAndOpacity(XWColors::Gold)
 				]
@@ -98,7 +100,7 @@ void SXWViewpointBar::Construct(const FArguments& InArgs)
 					SNew(SXWButton)
 					.Text_Lambda([this]()
 					{
-						return bCollapsed ? LOCTEXT("Expand", "展开") : LOCTEXT("Collapse", "折叠");
+						return bCollapsed ? XWText::Get(TEXT("Viewpoint.Expand")) : XWText::Get(TEXT("Viewpoint.Collapse"));
 					})
 					.Kind(EXWButtonKind::Secondary)
 					.OnClicked_Lambda([this]()
@@ -185,11 +187,11 @@ FText SXWViewpointBar::GetCurrentLabel() const
 	const FCivilizationHandle Now = Current.Get(FCivilizationHandle());
 	if (!Now.IsSet())
 	{
-		return LOCTEXT("Free", "自由视角（看全世界）");
+		return XWText::Get(TEXT("Viewpoint.Free"));
 	}
 
 	const int32 Index = CachedCivs.IndexOfByKey(Now);
-	return CachedLabels.IsValidIndex(Index) ? CachedLabels[Index] : LOCTEXT("UnknownCiv", "（已不存在）");
+	return CachedLabels.IsValidIndex(Index) ? CachedLabels[Index] : XWText::Get(TEXT("Viewpoint.UnknownCiv"));
 }
 
 void SXWViewpointBar::Rebuild()
@@ -224,7 +226,7 @@ void SXWViewpointBar::Rebuild()
 	};
 
 	// ⭐ 自由视角永远在第一行，且**永远在**（世界还没建好时它是唯一一行）
-	AddRow(LOCTEXT("Free", "自由视角（看全世界）"), FCivilizationHandle());
+	AddRow(XWText::Get(TEXT("Viewpoint.Free")), FCivilizationHandle());
 
 	for (int32 Index = 0; Index < CachedCivs.Num(); ++Index)
 	{
@@ -232,4 +234,3 @@ void SXWViewpointBar::Rebuild()
 	}
 }
 
-#undef LOCTEXT_NAMESPACE

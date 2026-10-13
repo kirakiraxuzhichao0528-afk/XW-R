@@ -9,8 +9,8 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWBattleBar"
 
 void SXWBattleQueueBar::Construct(const FArguments& InArgs)
 {
@@ -22,7 +22,7 @@ void SXWBattleQueueBar::Construct(const FArguments& InArgs)
 	.Padding(0.0f, 0.0f, 12.0f, 0.0f)
 	[
 		SNew(STextBlock)
-		.Text(LOCTEXT("Title", "出手顺序"))
+		.Text(XWText::Get(TEXT("BattleBar.Title")))
 		.Font(FXWStyle::Font(EXWFontSize::Caption))
 		.ColorAndOpacity(XWColors::PaperDim)
 	];
@@ -104,4 +104,3 @@ void SXWPointerNote::Construct(const FArguments& InArgs)
 	];
 }
 
-#undef LOCTEXT_NAMESPACE

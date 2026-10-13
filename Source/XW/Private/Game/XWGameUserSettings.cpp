@@ -6,7 +6,6 @@
 #include "Engine/Engine.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "Internationalization/Internationalization.h"
-#include "Internationalization/TextLocalizationManager.h"
 
 namespace
 {
@@ -104,14 +103,10 @@ void UXWGameUserSettings::RestoreEditorUIScale()
 
 void UXWGameUserSettings::ApplyLanguage() const
 {
-	XWText::SetLanguage(Language);   // 文字表（日语版 T-0）
-	if (GIsEditor)
+	XWText::SetLanguage(Language);   // 界面文字全在文字表里（日语版 T-3 起不再用 locres）
+	if (!GIsEditor)
 	{
-		// ⚠️ 选原文语言时引擎自己会把预览视为关闭
-		FTextLocalizationManager::Get().EnableGameLocalizationPreview(Language);
-	}
-	else
-	{
+		// 数字、日期的格式跟着语言走；编辑器里不切，免得把编辑器本身也切掉
 		FInternationalization::Get().SetCurrentLanguage(Language);
 	}
 }
@@ -120,7 +115,7 @@ void UXWGameUserSettings::RestoreEditorLanguage()
 {
 	if (GIsEditor)
 	{
-		FTextLocalizationManager::Get().DisableGameLocalizationPreview();
+		XWText::SetLanguage(XWText::SourceLanguage);
 	}
 }
 

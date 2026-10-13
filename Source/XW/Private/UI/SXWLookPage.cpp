@@ -14,8 +14,8 @@
 #include "Render/XWRenderParamTable.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWLookPage"
 
 namespace
 {
@@ -63,8 +63,9 @@ void SXWLookPage::Construct(const FArguments& InArgs)
 				.FontSize(EXWFontSize::Subtitle)
 				.Text_Lambda([this, GroupIndex, Title]()
 				{
-					return FText::Format(LOCTEXT("GroupFmt", "{0}  {1}"),
-						FText::FromString(GroupExpanded[GroupIndex] ? TEXT("▾") : TEXT("▸")), Title);
+					return FText::FormatNamed(XWText::Get(TEXT("LookPage.GroupFmt")),
+						TEXT("Arrow"), FText::FromString(GroupExpanded[GroupIndex] ? TEXT("▾") : TEXT("▸")),
+						TEXT("Title"), Title);
 				})
 				.OnClicked_Lambda([this, GroupIndex]() { GroupExpanded[GroupIndex] = !GroupExpanded[GroupIndex]; })
 			]
@@ -94,7 +95,7 @@ void SXWLookPage::Construct(const FArguments& InArgs)
 		.Padding(0.0f, 0.0f, 0.0f, 10.0f)
 		[
 			SNew(SXWButton)
-			.Text(LOCTEXT("ResetDefaults", "恢复默认"))
+			.Text(XWText::Get(TEXT("LookPage.ResetDefaults")))
 			.MinWidth(150.0f)
 			.OnClicked_Lambda([this]()
 			{
@@ -109,7 +110,7 @@ void SXWLookPage::Construct(const FArguments& InArgs)
 		+ SVerticalBox::Slot()
 		.AutoHeight()
 		[
-			MakeCycler(LOCTEXT("Look", "光照与天空"),
+			MakeCycler(XWText::Get(TEXT("LookPage.Look")),
 				TAttribute<FText>::CreateLambda([this]() { return XWLooks::GetInfo(Config->Look).DisplayName; }),
 				FSimpleDelegate::CreateLambda([this]() { CycleLook(-1); }),
 				FSimpleDelegate::CreateLambda([this]() { CycleLook(+1); }))
@@ -207,7 +208,7 @@ TSharedRef<SWidget> SXWLookPage::MakeRow(int32 GroupIndex, int32 EntryIndex)
 				const int32 Index = FMath::RoundToInt(E.Get(Config->Render));
 				if (E.Kind == EXWRenderParamKind::Bool)
 				{
-					return Index != 0 ? LOCTEXT("On", "开") : LOCTEXT("Off", "关");
+					return Index != 0 ? XWText::Get(TEXT("LookPage.On")) : XWText::Get(TEXT("LookPage.Off"));
 				}
 				return E.Options.IsValidIndex(Index) ? E.Options[Index] : FText::AsNumber(Index);
 			}),
@@ -286,4 +287,3 @@ void SXWLookPage::CycleLook(int32 Delta)
 	OnSelectLook.ExecuteIfBound(Config->Look);
 }
 
-#undef LOCTEXT_NAMESPACE

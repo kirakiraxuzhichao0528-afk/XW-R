@@ -1,8 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Render/XWRenderParamTable.h"
+#include "Core/XWText.h"
 
-#define LOCTEXT_NAMESPACE "XWRenderParams"
 
 // ============================================================================
 // FXWRenderSettings
@@ -102,57 +102,57 @@ namespace
 			E.Options = MoveTemp(Options);
 		};
 
-#define XW_R_FLOAT(G, KEY, LABEL, FIELD, MIN, MAX) \
-		Add(G, TEXT(KEY), LOCTEXT(KEY, LABEL), EXWRenderParamKind::Float, \
+#define XW_R_FLOAT(G, KEY, FIELD, MIN, MAX) \
+		Add(G, TEXT(KEY), XWText::Get(TEXT("RenderParams." KEY)), EXWRenderParamKind::Float, \
 			[](const FXWRenderSettings& S) { return S.FIELD; }, \
 			[](FXWRenderSettings& S, float V) { S.FIELD = V; }, MIN, MAX)
 
-#define XW_R_INT(G, KEY, LABEL, FIELD, MIN, MAX) \
-		Add(G, TEXT(KEY), LOCTEXT(KEY, LABEL), EXWRenderParamKind::Int, \
+#define XW_R_INT(G, KEY, FIELD, MIN, MAX) \
+		Add(G, TEXT(KEY), XWText::Get(TEXT("RenderParams." KEY)), EXWRenderParamKind::Int, \
 			[](const FXWRenderSettings& S) { return (float)S.FIELD; }, \
 			[](FXWRenderSettings& S, float V) { S.FIELD = FMath::RoundToInt(V); }, MIN, MAX)
 
-#define XW_R_BOOL(G, KEY, LABEL, FIELD) \
-		Add(G, TEXT(KEY), LOCTEXT(KEY, LABEL), EXWRenderParamKind::Bool, \
+#define XW_R_BOOL(G, KEY, FIELD) \
+		Add(G, TEXT(KEY), XWText::Get(TEXT("RenderParams." KEY)), EXWRenderParamKind::Bool, \
 			[](const FXWRenderSettings& S) { return S.FIELD ? 1.0f : 0.0f; }, \
 			[](FXWRenderSettings& S, float V) { S.FIELD = V > 0.5f; }, 0.0f, 1.0f)
 
 		// 显示名沿用 AXWMapRenderer 面板上的 DisplayName（美术定稿里的叫法）
 		// ⚠️ 2026-09-26：「起伏」一组七项移走（高度层与坡进模拟层，三项改成地图生成参数）
 		{
-			FXWRenderParamGroup& G = AddGroup(LOCTEXT("GroupWater", "水域"));
-			Add(G, TEXT("WaterPreset"), LOCTEXT("WaterPreset", "水体风格"), EXWRenderParamKind::Enum,
+			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupWater")));
+			Add(G, TEXT("WaterPreset"), XWText::Get(TEXT("RenderParams.WaterPreset")), EXWRenderParamKind::Enum,
 				[](const FXWRenderSettings& S) { return (float)(int32)S.WaterPreset; },
 				[](FXWRenderSettings& S, float V) { S.WaterPreset = (EXWWaterPreset)FMath::Clamp(FMath::RoundToInt(V), 0, 4); },
 				0.0f, 4.0f,
-				{ LOCTEXT("PresetLight", "轻量"), LOCTEXT("PresetClassic", "经典"), LOCTEXT("PresetFantasy", "奇幻"),
-				  LOCTEXT("PresetPirate", "海盗"), LOCTEXT("PresetRetro", "复古") });
-			XW_R_FLOAT(G, "SeaBedDepth", "水深（厘米）", SeaBedDepth, 5.0f, 1000.0f);
-			XW_R_BOOL(G, "SeaBed", "铺海底（水体效果所需）", bSeaBed);
-			XW_R_FLOAT(G, "WaterSurface", "水面高度（负值下凹）", WaterSurfaceHeight, -100.0f, 0.0f);
-			Add(G, TEXT("RiverMode"), LOCTEXT("RiverMode", "河流画法"), EXWRenderParamKind::Enum,
+				{ XWText::Get(TEXT("RenderParams.PresetLight")), XWText::Get(TEXT("RenderParams.PresetClassic")), XWText::Get(TEXT("RenderParams.PresetFantasy")),
+				  XWText::Get(TEXT("RenderParams.PresetPirate")), XWText::Get(TEXT("RenderParams.PresetRetro")) });
+			XW_R_FLOAT(G, "SeaBedDepth", SeaBedDepth, 5.0f, 1000.0f);
+			XW_R_BOOL(G, "SeaBed", bSeaBed);
+			XW_R_FLOAT(G, "WaterSurface", WaterSurfaceHeight, -100.0f, 0.0f);
+			Add(G, TEXT("RiverMode"), XWText::Get(TEXT("RenderParams.RiverMode")), EXWRenderParamKind::Enum,
 				[](const FXWRenderSettings& S) { return (float)(int32)S.RiverMode; },
 				[](FXWRenderSettings& S, float V) { S.RiverMode = (EKayKitRiverMode)FMath::Clamp(FMath::RoundToInt(V), 0, 1); },
 				0.0f, 1.0f,
-				{ LOCTEXT("RiverOff", "不画"), LOCTEXT("RiverEdge", "沿边水带") });
-			XW_R_FLOAT(G, "RiverWidth", "河带半宽（厘米）", RiverWidth, 2.0f, 90.0f);
-			XW_R_FLOAT(G, "RiverFeather", "河岸羽化（厘米）", RiverFeather, 0.0f, 40.0f);
-			XW_R_BOOL(G, "RiverThrough", "河水贯穿堆叠（到底）", bRiverThroughStack);
-			XW_R_FLOAT(G, "RiverDepth", "河水深度（厘米）", RiverDepth, 2.0f, 120.0f);
-			XW_R_FLOAT(G, "RiverDrop", "河面抬升（厘米）", RiverSurfaceDrop, 0.1f, 30.0f);
-			XW_R_BOOL(G, "RiverVariant", "河流用 _River 变体（条纹方向会乱）", bWaterUseRiverVariant);
+				{ XWText::Get(TEXT("RenderParams.RiverOff")), XWText::Get(TEXT("RenderParams.RiverEdge")) });
+			XW_R_FLOAT(G, "RiverWidth", RiverWidth, 2.0f, 90.0f);
+			XW_R_FLOAT(G, "RiverFeather", RiverFeather, 0.0f, 40.0f);
+			XW_R_BOOL(G, "RiverThrough", bRiverThroughStack);
+			XW_R_FLOAT(G, "RiverDepth", RiverDepth, 2.0f, 120.0f);
+			XW_R_FLOAT(G, "RiverDrop", RiverSurfaceDrop, 0.1f, 30.0f);
+			XW_R_BOOL(G, "RiverVariant", bWaterUseRiverVariant);
 		}
 		{
-			FXWRenderParamGroup& G = AddGroup(LOCTEXT("GroupDecor", "装饰"));
-			XW_R_BOOL(G, "Decorations", "启用装饰层", bDecorations);
-			XW_R_INT(G, "FoliageMin", "每格植被下限", FoliageMin, 0.0f, 8.0f);
-			XW_R_INT(G, "FoliageMax", "每格植被上限", FoliageMax, 0.0f, 8.0f);
-			XW_R_INT(G, "Clouds", "云稀疏度（每 N 格一朵，0=不放）", CloudSparsity, 0.0f, 200.0f);
+			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupDecor")));
+			XW_R_BOOL(G, "Decorations", bDecorations);
+			XW_R_INT(G, "FoliageMin", FoliageMin, 0.0f, 8.0f);
+			XW_R_INT(G, "FoliageMax", FoliageMax, 0.0f, 8.0f);
+			XW_R_INT(G, "Clouds", CloudSparsity, 0.0f, 200.0f);
 		}
 		{
-			FXWRenderParamGroup& G = AddGroup(LOCTEXT("GroupTiles", "地块"));
-			XW_R_FLOAT(G, "TileScale", "地块缩放（越小缝越大）", TileScale, 0.7f, 1.05f);
-			XW_R_BOOL(G, "WrapCopies", "左右复制地图（横向环绕）", bDrawWrapCopies);
+			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupTiles")));
+			XW_R_FLOAT(G, "TileScale", TileScale, 0.7f, 1.05f);
+			XW_R_BOOL(G, "WrapCopies", bDrawWrapCopies);
 		}
 
 #undef XW_R_FLOAT
@@ -164,9 +164,13 @@ namespace
 const TArray<FXWRenderParamGroup>& XWRenderParams::GetGroups()
 {
 	static TArray<FXWRenderParamGroup> Groups;
-	if (Groups.Num() == 0)
+	static uint32 BuiltRevision = 0;
+	// 标签是文字表里的字：重读表或切语言后重建（日语版 T-3）
+	if (Groups.Num() == 0 || BuiltRevision != XWText::GetRevision())
 	{
+		Groups.Reset();
 		BuildGroups(Groups);
+		BuiltRevision = XWText::GetRevision();
 	}
 	return Groups;
 }
@@ -181,4 +185,3 @@ int32 XWRenderParams::CountEntries()
 	return Count;
 }
 
-#undef LOCTEXT_NAMESPACE

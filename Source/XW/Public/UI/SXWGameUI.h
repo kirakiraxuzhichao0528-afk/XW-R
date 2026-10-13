@@ -72,6 +72,9 @@ public:
 	void ResetToMainPage();
 	/** 直接翻到读档页（失败画面「读档」，E-9） */
 	void ShowLoadPage() { ShowPage(EPage::Load); }
+	/** 切语言后重建界面时用：重建前在不在设置页、重建后翻回去（日语版 T-3） */
+	bool IsOnSettingsPage() const { return CurrentPage == EPage::Settings; }
+	void ShowSettingsPage() { ShowPage(EPage::Settings); }
 
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;

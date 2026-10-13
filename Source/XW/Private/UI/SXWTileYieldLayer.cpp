@@ -20,6 +20,7 @@
 
 #include "Rendering/DrawElements.h"
 #include "Styling/SlateBrush.h"
+#include "Core/XWText.h"
 
 namespace
 {
@@ -296,7 +297,7 @@ int32 SXWTileYieldLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allott
 			// ⭐ 6~11 叠准确数字，≥12 叠「多」（Civ6 的 `Yield_Variation_Many`）
 			if (Amount > 5)
 			{
-				const FString Badge = (Amount > 11) ? NSLOCTEXT("XWTileYield", "Many", "多").ToString() : FString::FromInt(Amount);
+				const FString Badge = (Amount > 11) ? XWText::Get(TEXT("TileYield.Many")).ToString() : FString::FromInt(Amount);
 
 				const FVector2f BadgeTopLeft(
 					AxisX + PipSize * 0.30f,
