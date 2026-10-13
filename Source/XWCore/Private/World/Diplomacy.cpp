@@ -773,6 +773,14 @@ float GetOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationH
 	return ComputeOpinion(World, From, Toward).Total;
 }
 
+/** 英文 Id（日语版 T-1e）：Friendly / Neutral / Hostile */
+const TCHAR* GetOpinionLevelId(const FXWWorld& World, float Opinion)
+{
+	if (Opinion >= World.DiplomacyParams.OpinionFriendlyLine) { return TEXT("Friendly"); }
+	if (Opinion <= World.DiplomacyParams.OpinionHostileLine) { return TEXT("Hostile"); }
+	return TEXT("Neutral");
+}
+
 const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion)
 {
 	if (Opinion >= World.DiplomacyParams.OpinionFriendlyLine) { return TEXT("友好"); }

@@ -90,7 +90,7 @@
     "Agility": 10
    },
    "Skills": [
-    "反击"
+    "Skill.200221"
    ]
   }
  ],
@@ -153,7 +153,7 @@
   {
    "Do": "Cast",
    "Who": "守C",
-   "Skill": "反击"
+   "Skill": "Skill.200221"
   },
   {
    "Do": "EndTurn"
@@ -191,7 +191,7 @@
   {
    "Check": "Defender",
    "City": "城甲",
-   "Is": "（空）"
+   "Is": "(none)"
   },
   {
    "Do": "EndTurn"

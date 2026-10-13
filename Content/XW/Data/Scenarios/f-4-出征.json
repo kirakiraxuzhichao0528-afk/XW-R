@@ -17,7 +17,7 @@
   {"Id": "甲民7", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
   {"Id": "甲民8", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
   {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
-  {"Id": "狼", "Monster": "腐鬃狼", "Tile": [5, 7], "Divinity": 10}
+  {"Id": "狼", "Monster": "Monster.RotWolf", "Tile": [5, 7], "Divinity": 10}
  ],
  "Steps": [
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},

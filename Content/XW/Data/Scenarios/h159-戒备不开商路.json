@@ -23,7 +23,7 @@
   { "Check": "ObsCity", "City": "甲城", "Unavailable": "OpenTradeRoute", "Code": "Guarded" },
   { "Do": "Diplo", "A": 0, "B": 1, "State": "Peace" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城" },
-  { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "城" },
+  { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "City" },
   { "Check": "Conservation" }
  ]
 }

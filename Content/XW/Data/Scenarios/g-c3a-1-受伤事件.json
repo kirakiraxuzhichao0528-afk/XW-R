@@ -21,7 +21,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "智锁追锋"
+    "Skill.200712"
    ]
   },
   {
@@ -72,7 +72,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "惊魇游说"
+    "Skill.200973"
    ]
   },
   {
@@ -107,7 +107,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "登坛惊魂"
+    "Skill.200974"
    ]
   },
   {
@@ -125,7 +125,7 @@
     "Agility": 25
    },
    "Skills": [
-    "心击"
+    "Skill.200639"
    ]
   },
   {
@@ -176,7 +176,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "风卷业火燎原"
+    "Skill.200694"
    ]
   },
   {
@@ -226,7 +226,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "断钢无念一闪"
+    "Skill.200268"
    ]
   },
   {
@@ -276,7 +276,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "断钢无念一闪"
+    "Skill.200268"
    ]
   },
   {
@@ -311,7 +311,7 @@
    },
    "Rank": "LowExtraordinary",
    "Skills": [
-    "扬威挑阵"
+    "Skill.200680"
    ]
   }
  ],
@@ -324,7 +324,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "智锁追锋"
+    "Skill.200712"
    ]
   },
   {
@@ -371,7 +371,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "惊魇游说"
+    "Skill.200973"
    ]
   },
   {
@@ -382,7 +382,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "风卷业火燎原"
+    "Skill.200694"
    ]
   },
   {
@@ -393,7 +393,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "登坛惊魂"
+    "Skill.200974"
    ]
   },
   {
@@ -424,7 +424,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "心击"
+    "Skill.200639"
    ]
   },
   {
@@ -441,7 +441,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "断钢无念一闪"
+    "Skill.200268"
    ]
   },
   {
@@ -480,13 +480,13 @@
   {
    "Check": "SkillChance",
    "Who": "黄甲",
-   "Skill": "扬威挑阵",
+   "Skill": "Skill.200680",
    "Value": 1.0
   },
   {
    "Check": "SkillChance",
    "Who": "黄甲",
-   "Skill": "八门锁兵",
+   "Skill": "Skill.200083",
    "Value": 0.18
   },
   {
@@ -500,7 +500,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "惊魇游说"
+    "Skill.200973"
    ]
   },
   {
@@ -536,7 +536,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "风卷业火燎原"
+    "Skill.200694"
    ]
   },
   {

@@ -312,6 +312,7 @@ namespace XWDiplomacy
 
 	/** 关系值的档位名：友好 / 中立 / 敌视 */
 	XWCORE_API const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion);
+	XWCORE_API const TCHAR* GetOpinionLevelId(const FXWWorld& World, float Opinion);   // 英文 Id（日语版 T-1e）
 
 	/**
 	 * Viewer 对 Target 的**实际情报层**（w3）——全工程只认这一个入口。

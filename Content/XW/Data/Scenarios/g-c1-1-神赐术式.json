@@ -43,7 +43,7 @@
    "Rank": "LowExtraordinary",
    "Divinity": 100,
    "Skills": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {
@@ -62,7 +62,7 @@
    "Rank": "LowExtraordinary",
    "Divinity": 100,
    "Skills": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {
@@ -78,7 +78,7 @@
    "Rank": "LowExtraordinary",
    "Divinity": 100,
    "Skills": [
-    "夺元余音"
+    "Skill.200685"
    ]
   },
   {
@@ -160,7 +160,7 @@
    "Do": "Promote",
    "Who": "石甲",
    "City": "瞳城",
-   "GodSkill": "鬼算千机",
+   "GodSkill": "Skill.200692",
    "Appeasements": [
     "泉",
     "寒"
@@ -186,7 +186,7 @@
    "Do": "Promote",
    "Who": "石甲",
    "City": "瞳城",
-   "GodSkill": "威压断念",
+   "GodSkill": "Skill.200029",
    "Appeasements": [
     "泉",
     "寒"
@@ -202,7 +202,7 @@
    "Check": "SlotSkill",
    "Who": "石甲",
    "Slot": 1,
-   "Skill": "威压断念"
+   "Skill": "Skill.200029"
   },
   {
    "Do": "ValidateSlots",
@@ -212,18 +212,18 @@
    "Check": "SlotSkill",
    "Who": "石甲",
    "Slot": 1,
-   "Skill": "威压断念"
+   "Skill": "Skill.200029"
   },
   {
    "Check": "SkillChance",
    "Who": "石甲",
-   "Skill": "威压断念",
+   "Skill": "Skill.200029",
    "Value": 0.2
   },
   {
    "Check": "SkillChance",
    "Who": "石甲",
-   "Skill": "八门锁兵",
+   "Skill": "Skill.200083",
    "Value": 0.18
   },
   {
@@ -247,7 +247,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {
@@ -282,7 +282,7 @@
    "Check": "SlotSkill",
    "Who": "石丙",
    "Slot": 1,
-   "Skill": "威压断念"
+   "Skill": "Skill.200029"
   },
   {
    "Do": "Wear",
@@ -313,7 +313,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "夺元余音"
+    "Skill.200685"
    ]
   },
   {

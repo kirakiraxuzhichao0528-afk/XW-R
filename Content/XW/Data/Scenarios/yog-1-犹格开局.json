@@ -21,9 +21,9 @@
  "Steps": [
   {
    "Do": "YogStart",
-   "Tile": "推荐",
+   "Tile": "Recommended",
    "Name": " ",
-   "Expect": "城名是空的"
+   "Expect": "EmptyName"
   },
   {
    "Do": "YogStart",
@@ -32,16 +32,16 @@
     20
    ],
    "Name": "门扉",
-   "Expect": "这一格不能建城"
+   "Expect": "BadSite"
   },
   {
    "Do": "YogChild",
    "Index": 0,
-   "Expect": "还没有犹格文明，先选首都"
+   "Expect": "NoCivilization"
   },
   {
    "Do": "YogStart",
-   "Tile": "推荐",
+   "Tile": "Recommended",
    "Name": "门扉",
    "As": "主角"
   },
@@ -52,14 +52,14 @@
   },
   {
    "Do": "YogStart",
-   "Tile": "推荐",
+   "Tile": "Recommended",
    "Name": "又一座",
-   "Expect": "犹格文明已经有了"
+   "Expect": "AlreadyFounded"
   },
   {
    "Do": "YogChild",
    "Index": 3,
-   "Expect": "没有这个候选"
+   "Expect": "BadIndex"
   },
   {
    "Do": "YogChild",
@@ -76,7 +76,7 @@
   {
    "Do": "YogChild",
    "Index": 0,
-   "Expect": "亚当之子已经生过了"
+   "Expect": "ChildBorn"
   },
   {
    "Check": "Conservation"

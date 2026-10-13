@@ -16,6 +16,24 @@
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
 
+/** 英文 Id（日语版 T-1e）：场景的 Expect 写它 */
+const TCHAR* GetYogStartResultId(EYogStartResult Result)
+{
+	switch (Result)
+	{
+	case EYogStartResult::Ok:             return TEXT("Ok");
+	case EYogStartResult::AlreadyFounded: return TEXT("AlreadyFounded");
+	case EYogStartResult::NoPlayerGod:    return TEXT("NoPlayerGod");
+	case EYogStartResult::BadSite:        return TEXT("BadSite");
+	case EYogStartResult::EmptyName:      return TEXT("EmptyName");
+	case EYogStartResult::NoCivilization: return TEXT("NoCivilization");
+	case EYogStartResult::ChildBorn:      return TEXT("ChildBorn");
+	case EYogStartResult::BadIndex:       return TEXT("BadIndex");
+	case EYogStartResult::NoRoom:         return TEXT("NoRoom");
+	default:                              return TEXT("?");
+	}
+}
+
 const TCHAR* GetYogStartResultName(EYogStartResult Result)
 {
 	switch (Result)

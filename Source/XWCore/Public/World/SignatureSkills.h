@@ -72,7 +72,7 @@ namespace XWSignatureSkills
 	 * 神赐术式（`Pathway` 填了、不是领域的）按构筑术式的格式（ER-6-11g c1）：出手、校验、效果表和构筑术式共用。
 	 * Id 或名字都认；不是神赐术式返回 nullptr。重读表后旧指针作废。
 	 */
-	XWCORE_API const FNeutralSkillDef* FindGodSkill(FName IdOrName);
+	XWCORE_API const FNeutralSkillDef* FindGodSkill(FName Id);   // 只认 Id（日语版 T-1e）
 
 	/** 这条是哪条途径的神赐术式；不是返回 NAME_None */
 	XWCORE_API FName GetGodSkillPathway(FName Id);

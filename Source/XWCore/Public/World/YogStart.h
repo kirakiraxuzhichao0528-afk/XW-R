@@ -52,6 +52,7 @@ enum class EYogStartResult : uint8
 };
 
 XWCORE_API const TCHAR* GetYogStartResultName(EYogStartResult Result);
+XWCORE_API const TCHAR* GetYogStartResultId(EYogStartResult Result);   // 英文 Id（日语版 T-1e）
 
 /**
  * 开局：犹格文明诞生（玩家介入 A-4a，设计见 docs/基地/3-计划/玩法流程.md 第 1 章）。

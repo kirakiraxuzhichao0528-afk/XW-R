@@ -18,7 +18,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "恩威并施·天下归心"
+    "Skill.200984"
    ],
    "Tile": [
     5,
@@ -87,7 +87,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "随心搅局"
+    "Skill.200273"
    ],
    "Tile": [
     15,
@@ -140,7 +140,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "焚仓火计"
+    "Skill.200247"
    ],
    "Tile": [
     25,
@@ -194,7 +194,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "夺元余音"
+    "Skill.200685"
    ],
    "Tile": [
     35,
@@ -246,7 +246,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "恩威并施·天下归心"
+    "Skill.200984"
    ]
   },
   {
@@ -272,7 +272,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "随心搅局"
+    "Skill.200273"
    ]
   },
   {
@@ -300,7 +300,7 @@
   {
    "Do": "Cast",
    "Who": "黄乙",
-   "Skill": "随心搅局"
+   "Skill": "Skill.200273"
   },
   {
    "Check": "Status",
@@ -318,7 +318,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "焚仓火计"
+    "Skill.200247"
    ]
   },
   {
@@ -331,7 +331,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "夺元余音"
+    "Skill.200685"
    ]
   },
   {
@@ -372,7 +372,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "焚仓火计"
+    "Skill.200247"
    ]
   },
   {

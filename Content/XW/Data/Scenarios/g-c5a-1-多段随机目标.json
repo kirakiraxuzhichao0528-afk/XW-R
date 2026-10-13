@@ -22,7 +22,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "乱世百厄"
+    "Skill.200002"
    ]
   },
   {
@@ -59,7 +59,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "银鳞苍龙破阵"
+    "Skill.200021"
    ]
   },
   {
@@ -96,7 +96,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "废立双咒"
+    "Skill.200857"
    ]
   },
   {
@@ -133,7 +133,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "关西连锋"
+    "Skill.200927"
    ]
   },
   {
@@ -170,7 +170,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {
@@ -207,7 +207,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {
@@ -243,7 +243,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "乱世百厄"
+    "Skill.200002"
    ]
   },
   {
@@ -267,7 +267,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "银鳞苍龙破阵"
+    "Skill.200021"
    ]
   },
   {
@@ -309,7 +309,7 @@
   {
    "Do": "Cast",
    "Who": "敌D",
-   "Skill": "九霄龙诏·涤尘",
+   "Skill": "Skill.200030",
    "Targets": [
     "敌D"
    ]
@@ -336,7 +336,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "关西连锋"
+    "Skill.200927"
    ]
   },
   {
@@ -367,7 +367,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {
@@ -377,7 +377,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {
@@ -407,7 +407,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {
@@ -422,7 +422,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "清浊分明"
+    "Skill.200999"
    ]
   },
   {

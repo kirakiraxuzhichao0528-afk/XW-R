@@ -18,7 +18,7 @@
     "Agility": 20
    },
    "Skills": [
-    "乱击"
+    "Skill.200104"
    ]
   },
   {
@@ -46,7 +46,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "乱击"
+    "Skill.200104"
    ],
    "Fired": []
   },
@@ -71,7 +71,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "乱击"
+    "Skill.200104"
    ],
    "Prepared": []
   },

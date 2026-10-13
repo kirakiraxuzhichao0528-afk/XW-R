@@ -18,8 +18,8 @@
     "Agility": 12
    },
    "Skills": [
-    "猛击",
-    "裂创"
+    "Skill.200638",
+    "Skill.200108"
    ]
   },
   {
@@ -47,8 +47,8 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "猛击",
-    "裂创"
+    "Skill.200638",
+    "Skill.200108"
    ],
    "Target": "乙"
   },

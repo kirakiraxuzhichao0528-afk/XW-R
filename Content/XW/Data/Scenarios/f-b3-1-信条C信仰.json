@@ -382,67 +382,67 @@
   {
    "Check": "PersonStatRatio",
    "Who": "梦人",
-   "Stat": "布道",
+   "Stat": "Preach",
    "Ratio": 1.1
   },
   {
    "Check": "PersonStatRatio",
    "Who": "黄人",
-   "Stat": "布道",
+   "Stat": "Preach",
    "Ratio": 1.0
   },
   {
    "Check": "CityStatGain",
    "City": "黄城",
-   "Stat": "被动权重",
+   "Stat": "PassiveWeight",
    "Gain": 0.5
   },
   {
    "Check": "CityStatGain",
    "City": "潮城",
-   "Stat": "被动权重",
+   "Stat": "PassiveWeight",
    "Gain": 1
   },
   {
    "Check": "CityStatGain",
    "City": "风城",
-   "Stat": "被动半径",
+   "Stat": "PassiveRadius",
    "Gain": 2
   },
   {
    "Check": "PersonStatGain",
    "Who": "烬人",
-   "Stat": "传教回合",
+   "Stat": "MissionTurns",
    "Gain": -1
   },
   {
    "Check": "PersonStatRatio",
    "Who": "蛰人",
-   "Stat": "守信",
+   "Stat": "Keep",
    "Ratio": 1.1
   },
   {
    "Check": "CityStatRatio",
    "City": "鳞城",
-   "Stat": "本国神几率",
+   "Stat": "OwnGodChance",
    "Ratio": 1.5
   },
   {
    "Check": "CityStatRatio",
    "City": "梦城",
-   "Stat": "本国神几率",
+   "Stat": "OwnGodChance",
    "Ratio": 1.0
   },
   {
    "Check": "PersonStatRatio",
    "Who": "门人",
-   "Stat": "布道",
+   "Stat": "Preach",
    "Ratio": 1.05
   },
   {
    "Check": "PersonStatRatio",
    "Who": "门人",
-   "Stat": "守信",
+   "Stat": "Keep",
    "Ratio": 1.05
   },
   {

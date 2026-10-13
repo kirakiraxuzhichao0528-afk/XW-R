@@ -151,8 +151,8 @@ namespace XWMonsters
 {
 	XWCORE_API const TArray<FMonsterDef>& GetAll();
 
-	/** 按 Id 或中文名找；查不到返回 nullptr */
-	XWCORE_API const FMonsterDef* Find(FName IdOrName);
+	/** 按 Id 找（日语版 T-1e 起不认中文名）；查不到返回 nullptr */
+	XWCORE_API const FMonsterDef* Find(FName Id);
 
 	/** 这个人是怪物的话，他的物种；否则 nullptr */
 	XWCORE_API const FMonsterDef* FindFor(const FXWWorld& World, FPersonHandle Person);

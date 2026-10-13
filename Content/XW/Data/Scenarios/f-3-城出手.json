@@ -13,8 +13,8 @@
   { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
   { "Id": "甲二主", "Civ": 0, "InCity": "甲二城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "狼一", "Monster": "腐鬃狼", "Tile": [ 6, 5 ] },
-  { "Id": "狼二", "Monster": "腐鬃狼", "Tile": [ 6, 15 ] }
+  { "Id": "狼一", "Monster": "Monster.RotWolf", "Tile": [ 6, 5 ] },
+  { "Id": "狼二", "Monster": "Monster.RotWolf", "Tile": [ 6, 15 ] }
  ],
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },

@@ -22,7 +22,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "万军取首·天诛"
+    "Skill.200292"
    ]
   },
   {
@@ -76,7 +76,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "宣威连斩"
+    "Skill.200885"
    ]
   },
   {
@@ -130,7 +130,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "怒涛袭矢"
+    "Skill.200948"
    ]
   },
   {
@@ -167,7 +167,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "疾雷破空·万钧"
+    "Skill.200955"
    ]
   },
   {
@@ -186,7 +186,7 @@
    "Divinity": 200,
    "Capacity": 1000,
    "Skills": [
-    "裂创"
+    "Skill.200108"
    ]
   },
   {
@@ -223,8 +223,8 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "陷阵不屈",
-    "鸷狼噬击"
+    "Skill.200939",
+    "Skill.200944"
    ]
   },
   {
@@ -261,7 +261,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "独断江天"
+    "Skill.200283"
    ]
   },
   {
@@ -315,7 +315,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "凌霄盛怒斩"
+    "Skill.200986"
    ]
   },
   {
@@ -352,7 +352,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "凌霄盛怒斩"
+    "Skill.200986"
    ]
   },
   {
@@ -389,7 +389,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "鸷狼噬击"
+    "Skill.200944"
    ]
   },
   {
@@ -433,7 +433,7 @@
   {
    "Check": "SkillChance",
    "Who": "弓甲",
-   "Skill": "怒涛袭矢",
+   "Skill": "Skill.200948",
    "Value": 0.2
   },
   {
@@ -444,7 +444,7 @@
   {
    "Check": "SkillChance",
    "Who": "弓甲",
-   "Skill": "怒涛袭矢",
+   "Skill": "Skill.200948",
    "Value": 0.25
   },
   {
@@ -457,7 +457,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "疾雷破空·万钧"
+    "Skill.200955"
    ]
   },
   {
@@ -492,13 +492,13 @@
   {
    "Check": "SkillChance",
    "Who": "步丁",
-   "Skill": "鸷狼噬击",
+   "Skill": "Skill.200944",
    "Value": 0.8
   },
   {
    "Do": "Cast",
    "Who": "敌E",
-   "Skill": "威压断念",
+   "Skill": "Skill.200029",
    "Targets": [
     "步丁"
    ]
@@ -517,13 +517,13 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "鸷狼噬击"
+    "Skill.200944"
    ]
   },
   {
    "Check": "SkillChance",
    "Who": "步丁",
-   "Skill": "鸷狼噬击",
+   "Skill": "Skill.200944",
    "Value": 0.2
   },
   {
@@ -539,7 +539,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "独断江天"
+    "Skill.200283"
    ]
   },
   {
@@ -615,7 +615,7 @@
   {
    "Check": "SkillChance",
    "Who": "弓甲",
-   "Skill": "怒涛袭矢",
+   "Skill": "Skill.200948",
    "Value": 0.3
   },
   {
@@ -650,13 +650,13 @@
   {
    "Check": "PersonStatGain",
    "Who": "敌A2",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
    "Check": "PersonStatGain",
    "Who": "敌B2",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {

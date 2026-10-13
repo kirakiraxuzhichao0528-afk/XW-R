@@ -16,7 +16,7 @@
   { "Id": "甲开", "Civ": 0, "Tile": [ 5, 15 ] },
   { "Id": "甲近", "Civ": 0, "Tile": [ 6, 6 ] },
   { "Id": "乙开", "Civ": 1, "Tile": [ 15, 18 ] },
-  { "Id": "甲非凡", "Civ": 0, "Tile": [ 20, 20 ], "Rank": "LowExtraordinary", "Skills": [ "威压断念" ] }
+  { "Id": "甲非凡", "Civ": 0, "Tile": [ 20, 20 ], "Rank": "LowExtraordinary", "Skills": [ "Skill.200029" ] }
  ],
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
@@ -48,7 +48,7 @@
   { "Do": "Cmd", "Who": "甲信", "Verb": "StopPreach", "Expect": "NotPreaching" },
 
   { "Do": "Cmd", "Who": "甲民", "Verb": "Promote", "City": "甲城", "ExpectFail": true },
-  { "Do": "GiveItem", "Civ": 0, "Category": "装备", "Def": "Bow", "Id": "甲弓" },
+  { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Bow", "Id": "甲弓" },
   { "Do": "Cmd", "Who": "甲民", "Verb": "Equip", "Item": "甲弓" },
   { "Do": "Cmd", "Who": "甲民", "Verb": "Unequip", "Slot": 0 },
   { "Do": "Cmd", "Who": "甲民", "Verb": "Unequip", "Slot": 7, "Expect": "BadSlot" },
@@ -62,7 +62,7 @@
   { "Do": "Cmd", "Who": "乙开", "Verb": "FoundCity", "Expect": "NotUnlocked" },
   { "Do": "Cmd", "Who": "甲开", "Verb": "FoundCity" },
   { "Check": "OnMap", "Who": "甲开", "Is": false },
-  { "Check": "CmdLog", "Who": "甲开", "Verb": "FoundCity", "Code": "Ok", "Role": "个人" },
+  { "Check": "CmdLog", "Who": "甲开", "Verb": "FoundCity", "Code": "Ok", "Role": "Person" },
   { "Check": "Conservation" }
  ]
 }

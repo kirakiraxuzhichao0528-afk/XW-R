@@ -40,7 +40,7 @@
     "Agility": 30
    },
    "Skills": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -56,7 +56,7 @@
     "Agility": 30
    },
    "Skills": [
-    "奇计迭火"
+    "Skill.200090"
    ]
   },
   {
@@ -72,7 +72,7 @@
     "Agility": 30
    },
    "Skills": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -88,7 +88,7 @@
     "Agility": 25
    },
    "Skills": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -104,7 +104,7 @@
     "Agility": 20
    },
    "Skills": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -120,7 +120,7 @@
     "Agility": 30
    },
    "Skills": [
-    "天罚咒蚀"
+    "Skill.200008"
    ]
   },
   {
@@ -136,7 +136,7 @@
     "Agility": 30
    },
    "Skills": [
-    "逆毒慑心"
+    "Skill.200610"
    ]
   },
   {
@@ -401,7 +401,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -426,7 +426,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "奇计迭火"
+    "Skill.200090"
    ]
   },
   {
@@ -442,7 +442,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "天罚咒蚀"
+    "Skill.200008"
    ]
   },
   {
@@ -534,7 +534,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "焚天业火·归墟"
+    "Skill.200251"
    ]
   },
   {
@@ -565,7 +565,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "奇计迭火"
+    "Skill.200090"
    ]
   },
   {
@@ -583,7 +583,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "天罚咒蚀"
+    "Skill.200008"
    ]
   },
   {
@@ -613,7 +613,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "敌丙",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {

@@ -232,14 +232,13 @@ const FSignatureSkillDef* Find(FName Id)
 	return nullptr;
 }
 
-const FNeutralSkillDef* FindGodSkill(FName IdOrName)
+const FNeutralSkillDef* FindGodSkill(FName Id)
 {
-	if (IdOrName.IsNone()) { return nullptr; }
+	if (Id.IsNone()) { return nullptr; }
 	GetAll();
-	const FString Text = IdOrName.ToString();
 	for (const FNeutralSkillDef& D : GodSkills())
 	{
-		if (D.Id == IdOrName || D.Name == Text) { return &D; }
+		if (D.Id == Id) { return &D; }
 	}
 	return nullptr;
 }

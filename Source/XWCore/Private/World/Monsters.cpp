@@ -204,12 +204,11 @@ const TArray<FMonsterDef>& GetAll()
 	return Storage();
 }
 
-const FMonsterDef* Find(FName IdOrName)
+const FMonsterDef* Find(FName Id)
 {
-	const FString Text = IdOrName.ToString();
 	for (const FMonsterDef& D : GetAll())
 	{
-		if (D.Id == IdOrName || D.Name == Text) { return &D; }
+		if (D.Id == Id) { return &D; }
 	}
 	return nullptr;
 }

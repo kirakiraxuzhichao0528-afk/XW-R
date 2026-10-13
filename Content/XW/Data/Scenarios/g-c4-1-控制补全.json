@@ -22,7 +22,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "双姝乱心"
+    "Skill.200652"
    ]
   },
   {
@@ -76,7 +76,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "扬威挑阵"
+    "Skill.200680"
    ]
   },
   {
@@ -130,7 +130,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "鬼算千机"
+    "Skill.200692"
    ]
   },
   {
@@ -184,7 +184,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "举旗讨逆"
+    "Skill.200287"
    ]
   },
   {
@@ -221,7 +221,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "锦驹惊敌"
+    "Skill.200623"
    ]
   },
   {
@@ -258,7 +258,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "破阵狂澜"
+    "Skill.200065"
    ]
   },
   {
@@ -295,7 +295,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "未酬之智·天问"
+    "Skill.200805"
    ]
   },
   {
@@ -349,7 +349,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "绯蝶愈焰"
+    "Skill.200092"
    ]
   },
   {
@@ -391,7 +391,7 @@
   {
    "Do": "Cast",
    "Who": "沉甲",
-   "Skill": "双姝乱心",
+   "Skill": "Skill.200652",
    "Targets": [
     "敌A"
    ]
@@ -428,7 +428,7 @@
   {
    "Do": "Cast",
    "Who": "沉甲",
-   "Skill": "双姝乱心",
+   "Skill": "Skill.200652",
    "Targets": [
     "敌C"
    ]
@@ -436,7 +436,7 @@
   {
    "Do": "Cast",
    "Who": "黄甲",
-   "Skill": "扬威挑阵",
+   "Skill": "Skill.200680",
    "Targets": [
     "敌C"
    ]
@@ -462,7 +462,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "鬼算千机"
+    "Skill.200692"
    ]
   },
   {
@@ -497,7 +497,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "举旗讨逆"
+    "Skill.200287"
    ]
   },
   {
@@ -515,7 +515,7 @@
   {
    "Do": "Cast",
    "Who": "黄乙",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "敌E"
    ]
@@ -544,7 +544,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "锦驹惊敌"
+    "Skill.200623"
    ]
   },
   {
@@ -583,7 +583,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "破阵狂澜"
+    "Skill.200065"
    ]
   },
   {
@@ -606,7 +606,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "未酬之智·天问"
+    "Skill.200805"
    ]
   },
   {
@@ -630,7 +630,7 @@
   {
    "Do": "Cast",
    "Who": "敌H",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "友丙"
    ]
@@ -644,7 +644,7 @@
   {
    "Do": "Cast",
    "Who": "敌H",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "友丙"
    ]
@@ -674,7 +674,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "绯蝶愈焰"
+    "Skill.200092"
    ]
   },
   {

@@ -22,7 +22,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "玄谋定鼎·锁国"
+    "Skill.200693"
    ]
   },
   {
@@ -42,7 +42,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "裂创"
+    "Skill.200108"
    ]
   },
   {
@@ -62,7 +62,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "百战不灭之躯"
+    "Skill.200288"
    ]
   },
   {
@@ -99,7 +99,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "千疮铁骨"
+    "Skill.200843"
    ]
   },
   {
@@ -129,7 +129,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "玄谋定鼎·锁国"
+    "Skill.200693"
    ]
   },
   {
@@ -235,7 +235,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "潮甲"
    ]

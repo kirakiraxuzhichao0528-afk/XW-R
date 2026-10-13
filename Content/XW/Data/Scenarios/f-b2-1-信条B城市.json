@@ -298,67 +298,67 @@
   {
    "Check": "CityStatGain",
    "City": "梦城",
-   "Stat": "安宁",
+   "Stat": "Serenity",
    "Gain": 1
   },
   {
    "Check": "CityStatGain",
    "City": "黄城",
-   "Stat": "忠诚",
+   "Stat": "Loyalty",
    "Gain": 1
   },
   {
    "Check": "CityStatGain",
    "City": "黄城",
-   "Stat": "住房",
+   "Stat": "Housing",
    "Gain": 0
   },
   {
    "Check": "CityStatGain",
    "City": "潮城",
-   "Stat": "住房",
+   "Stat": "Housing",
    "Gain": 1
   },
   {
    "Check": "CityStatRatio",
    "City": "风城",
-   "Stat": "城界文化",
+   "Stat": "BorderCulture",
    "Ratio": 0.85
   },
   {
    "Check": "CityStatGain",
    "City": "烬城",
-   "Stat": "安宁",
+   "Stat": "Serenity",
    "Gain": 2
   },
   {
    "Check": "CityStatGain",
    "City": "蛰城",
-   "Stat": "交战恢复",
+   "Stat": "EngagedRecovery",
    "Gain": 5
   },
   {
    "Check": "CityStatRatio",
    "City": "鳞城",
-   "Stat": "修复",
+   "Stat": "Repair",
    "Ratio": 0.5
   },
   {
    "Check": "CityStatGain",
    "City": "瞳城",
-   "Stat": "城墙减伤",
+   "Stat": "WallReduction",
    "Gain": 5
   },
   {
    "Check": "CityStatGain",
    "City": "瞳二",
-   "Stat": "城墙减伤",
+   "Stat": "WallReduction",
    "Gain": 0
   },
   {
    "Check": "CityStatGain",
    "City": "门城",
-   "Stat": "住房",
+   "Stat": "Housing",
    "Gain": 1
   }
  ]

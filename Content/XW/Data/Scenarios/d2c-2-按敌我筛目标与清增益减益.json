@@ -67,7 +67,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "休整",
+   "Skill": "Skill.200134",
    "Targets": [
     "丙",
     "乙"
@@ -92,7 +92,7 @@
   {
    "Do": "Cast",
    "Who": "乙",
-   "Skill": "反击"
+   "Skill": "Skill.200221"
   },
   {
    "Check": "Status",
@@ -102,7 +102,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "看破",
+   "Skill": "Skill.200218",
    "Targets": [
     "乙"
    ]
@@ -122,7 +122,7 @@
   {
    "Do": "Cast",
    "Who": "乙",
-   "Skill": "顽抗",
+   "Skill": "Skill.200729",
    "Targets": [
     "甲"
    ]
@@ -141,7 +141,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "索敌",
+   "Skill": "Skill.200735",
    "Targets": [
     "乙",
     "丁"

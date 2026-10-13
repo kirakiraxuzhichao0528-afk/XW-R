@@ -17,16 +17,16 @@
  "Steps": [
   { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Seen": true, "Rank": false, "Divinity": false },
   { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": false },
-  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "没有" },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "None" },
   { "Check": "Obs", "Who": "甲A", "Person": "甲B", "Seen": true, "Rank": true, "Divinity": true },
 
   { "Do": "Place", "Who": "甲A", "Tile": [ 15, 10 ] },
   { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": true },
   { "Do": "Place", "Who": "甲A", "Tile": [ 10, 10 ] },
-  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "记忆中", "Remembered": 1 },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "Remembered", "Remembered": 1 },
   { "Check": "Obs", "Who": "甲A", "Person": "乙C", "Seen": false },
   { "Do": "Place", "Who": "乙C", "Tile": [ 25, 20 ] },
-  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "记忆中", "Remembered": 1 },
+  { "Check": "Obs", "Who": "甲A", "Tile": [ 13, 10 ], "Known": "Remembered", "Remembered": 1 },
 
   { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "Surface" },
   { "Check": "Obs", "Who": "甲A", "Person": "乙A", "Rank": true, "Divinity": false },

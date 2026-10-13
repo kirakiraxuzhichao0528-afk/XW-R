@@ -51,6 +51,18 @@
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 
+/** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
+const TCHAR* GetCommandRoleId(ECommandRole Role)
+{
+	switch (Role)
+	{
+	case ECommandRole::Person:       return TEXT("Person");
+	case ECommandRole::City:         return TEXT("City");
+	case ECommandRole::Civilization: return TEXT("Civilization");
+	default:                         return TEXT("?");
+	}
+}
+
 const TCHAR* GetCommandRoleName(ECommandRole Role)
 {
 	switch (Role)
@@ -1380,7 +1392,7 @@ FString LogEntryToJson(const FCommandLogEntry& E)
 	O->SetNumberField(TEXT("Seq"), E.Seq);
 	O->SetStringField(TEXT("Issuer"), HandleText(E.Issuer));
 	O->SetStringField(TEXT("IssuerName"), E.IssuerName);
-	O->SetStringField(TEXT("Role"), GetCommandRoleName(E.Role));
+	O->SetStringField(TEXT("Role"), GetCommandRoleId(E.Role));
 	O->SetStringField(TEXT("Source"), GetCommandSourceId(E.Source));
 	O->SetStringField(TEXT("Verb"), GetCommandVerbId(E.Verb));
 	TSharedPtr<FJsonObject> Command;

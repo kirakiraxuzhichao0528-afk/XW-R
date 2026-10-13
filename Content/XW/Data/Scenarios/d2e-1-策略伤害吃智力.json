@@ -52,7 +52,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "乙"
    ]
@@ -60,7 +60,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "迫近",
+   "Skill": "Skill.200097",
    "Targets": [
     "丙"
    ]

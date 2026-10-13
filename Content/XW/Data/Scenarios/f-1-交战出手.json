@@ -10,7 +10,7 @@
   {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
   {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
   {"Id": "甲兵", "Civ": 0, "Tile": [8, 10], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
-  {"Id": "狼", "Monster": "腐鬃狼", "Tile": [9, 10]},
+  {"Id": "狼", "Monster": "Monster.RotWolf", "Tile": [9, 10]},
   {"Id": "乙甲", "Civ": 1, "Tile": [20, 10], "Divinity": 100},
   {"Id": "甲A", "Civ": 0, "Tile": [22, 10], "Divinity": 100},
   {"Id": "甲B", "Civ": 0, "Tile": [21, 10], "Divinity": 100},

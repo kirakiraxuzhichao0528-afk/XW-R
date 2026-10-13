@@ -28,7 +28,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "千军夺帅·天罚之矢"
+    "Skill.200987"
    ],
    "Tile": [
     5,
@@ -82,7 +82,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "奇门借术"
+    "Skill.200279"
    ],
    "Tile": [
     15,
@@ -106,7 +106,7 @@
     15
    ],
    "Skills": [
-    "心击"
+    "Skill.200639"
    ]
   },
   {
@@ -122,7 +122,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "三环连计"
+    "Skill.200968"
    ],
    "Tile": [
     25,
@@ -159,7 +159,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "雪刃近身"
+    "Skill.200258"
    ],
    "InCity": "甲城"
   },
@@ -252,7 +252,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "奇门借术"
+    "Skill.200279"
    ]
   },
   {
@@ -270,7 +270,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "三环连计"
+    "Skill.200968"
    ]
   },
   {
@@ -310,7 +310,7 @@
   {
    "Do": "Cast",
    "Who": "敌I",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]
@@ -318,7 +318,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "久甲",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -328,7 +328,7 @@
   {
    "Do": "Cast",
    "Who": "敌I",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]
@@ -357,7 +357,7 @@
   {
    "Do": "Cast",
    "Who": "敌I",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]

@@ -480,7 +480,7 @@
   {
    "Check": "CityStatGain",
    "City": "蛰城",
-   "Stat": "住房",
+   "Stat": "Housing",
    "Gain": 1
   },
   {

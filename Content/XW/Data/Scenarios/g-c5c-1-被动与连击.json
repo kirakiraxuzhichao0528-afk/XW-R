@@ -27,7 +27,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "岿然如山"
+    "Skill.200689"
    ],
    "InCity": "甲城"
   },
@@ -44,7 +44,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "红颜连斩"
+    "Skill.200019"
    ],
    "InCity": "甲城"
   },
@@ -78,7 +78,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "勤王守心"
+    "Skill.200975"
    ],
    "InCity": "甲城"
   },
@@ -128,7 +128,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "蛮王铁躯"
+    "Skill.200297"
    ],
    "Tile": [
     30,
@@ -181,8 +181,8 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "九征不休",
-    "威压断念"
+    "Skill.200290",
+    "Skill.200029"
    ],
    "InCity": "甲城"
   },
@@ -216,7 +216,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "舍身护主·不坏金身"
+    "Skill.200993"
    ],
    "InCity": "甲城"
   },
@@ -283,7 +283,7 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "千刃红莲阵"
+    "Skill.200070"
    ],
    "InCity": "甲城"
   },
@@ -489,7 +489,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "蛮甲"
    ]
@@ -508,7 +508,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "蛮甲"
    ]
@@ -516,7 +516,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "蛮甲"
    ]
@@ -524,7 +524,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "蛮甲"
    ]
@@ -535,7 +535,7 @@
   {
    "Do": "Cast",
    "Who": "敌C",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "蛮甲"
    ]
@@ -551,7 +551,7 @@
   {
    "Do": "Cast",
    "Who": "敌E",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "舍甲"
    ]
@@ -559,7 +559,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "敌E",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -568,7 +568,7 @@
   {
    "Do": "Cast",
    "Who": "敌D",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "舍甲"
    ]
@@ -598,7 +598,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "友丙",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -617,7 +617,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "千刃红莲阵"
+    "Skill.200070"
    ]
   },
   {
@@ -663,7 +663,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {

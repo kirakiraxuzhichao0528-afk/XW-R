@@ -76,15 +76,15 @@ namespace
 	 */
 	bool ParseOp(const FJsonObject& O, const FString& Where, FEffectOp& Op, TArray<FString>& OutErrors, bool bAllowTrigger)
 	{
-		static const TSet<FString> Known = { TEXT("动作"), TEXT("目标"), TEXT("数值"), TEXT("回合"), TEXT("状态"), TEXT("属性"), TEXT("距离"),
-			TEXT("伤害类型"), TEXT("策略"), TEXT("缩放"), TEXT("对抗"), TEXT("监听"), TEXT("触发后"),
-			TEXT("几率"), TEXT("条件"), TEXT("成功后"), TEXT("每跳后"), TEXT("每跳几率"),
-			TEXT("次数"), TEXT("到施法者下次行动前"), TEXT("无视防御"), TEXT("每受一次少"),
-			TEXT("叠层"), TEXT("叠层上限"), TEXT("加几层"), TEXT("直到脱离交战"), TEXT("血线"),
-			TEXT("百分比"), TEXT("没掷中也算次数"), TEXT("无视免伤"), TEXT("对挑中的人"),
-			TEXT("挑人距离"), TEXT("只算本术式"), TEXT("只算带伤害的"),
-			TEXT("二选一"), TEXT("不限次数"), TEXT("每下几率"), TEXT("攻击距离大于时才有效"), TEXT("术式"),
-			TEXT("挑最低的"), TEXT("出手者是被伤害者"), TEXT("按力智较高"), TEXT("打随机敌人"), TEXT("打几个") };
+		static const TSet<FString> Known = { TEXT("Verb"), TEXT("Target"), TEXT("Value"), TEXT("Turns"), TEXT("Status"), TEXT("Attribute"), TEXT("Range"),
+			TEXT("DamageType"), TEXT("Strategy"), TEXT("Scaling"), TEXT("Contested"), TEXT("Listen"), TEXT("Then"),
+			TEXT("Chance"), TEXT("If"), TEXT("OnSuccess"), TEXT("OnTick"), TEXT("TickChance"),
+			TEXT("Uses"), TEXT("UntilCasterNextTurn"), TEXT("IgnoreDefense"), TEXT("DecayPerHit"),
+			TEXT("Stacks"), TEXT("StackCap"), TEXT("AddStacks"), TEXT("UntilDisengaged"), TEXT("HpLine"),
+			TEXT("Percent"), TEXT("CountMisses"), TEXT("IgnoreEvasion"), TEXT("OnPicked"),
+			TEXT("PickRange"), TEXT("SameSkillOnly"), TEXT("DamageSkillsOnly"),
+			TEXT("TwoBranches"), TEXT("Unlimited"), TEXT("HitChance"), TEXT("MinAttackRange"), TEXT("Skill"),
+			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -92,35 +92,35 @@ namespace
 		}
 
 		FString Text;
-		if (!O.TryGetStringField(TEXT("动作"), Text) || !XWData::FindEnumByName(Text, &GetEffectVerbId, Op.Verb))
+		if (!O.TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetEffectVerbId, Op.Verb))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 动作「%s」认不出（要写 GetEffectVerbName 的中文名，如「造成伤害」）"), *Where, *Text));
 		}
-		if (O.TryGetStringField(TEXT("目标"), Text) && !XWData::FindEnumByName(Text, &GetOpTargetId, Op.Target))
+		if (O.TryGetStringField(TEXT("Target"), Text) && !XWData::FindEnumByName(Text, &GetOpTargetId, Op.Target))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 目标「%s」认不出（如「敌军单体」「我军群体」「自己」「攻击目标」「相邻」）"), *Where, *Text));
 		}
 		double Number = 0.0;
-		if (O.TryGetNumberField(TEXT("数值"), Number)) { Op.Magnitude = (float)Number; }
+		if (O.TryGetNumberField(TEXT("Value"), Number)) { Op.Magnitude = (float)Number; }
 		const TArray<TSharedPtr<FJsonValue>>* RateRange = nullptr;
-		if (O.TryGetArrayField(TEXT("数值"), RateRange) && RateRange->Num() == 2)   // 区间：每次均匀掷（c5b）
+		if (O.TryGetArrayField(TEXT("Value"), RateRange) && RateRange->Num() == 2)   // 区间：每次均匀掷（c5b）
 		{
 			Op.Magnitude = (float)(*RateRange)[0]->AsNumber();
 			Op.MagnitudeMax = (float)(*RateRange)[1]->AsNumber();
 		}
-		if (O.TryGetNumberField(TEXT("回合"), Number)) { Op.Count = (int32)Number; }
+		if (O.TryGetNumberField(TEXT("Turns"), Number)) { Op.Count = (int32)Number; }
 
 		// Tag：状态名 / 属性名 / 距离种类，三选一
 		int32 Tags = 0;
-		if (O.TryGetStringField(TEXT("状态"), Text)) { Op.Tag = FName(*Text); ++Tags; }
-		if (O.TryGetStringField(TEXT("属性"), Text))
+		if (O.TryGetStringField(TEXT("Status"), Text)) { Op.Tag = FName(*Text); ++Tags; }
+		if (O.TryGetStringField(TEXT("Attribute"), Text))
 		{
 			EAttribute A;
 			if (!XWData::FindEnumByName(Text, &GetAttributeId, A) && Text != TEXT("AllAttributes")) { OutErrors.Add(FString::Printf(TEXT("%s unknown attribute \"%s\" (Strength / Endurance / Intelligence / Agility / AllAttributes)"), *Where, *Text)); }
 			Op.Tag = FName(*Text);   // 状态名就是属性 Id（日语版 T-1d）
 			++Tags;
 		}
-		if (O.TryGetStringField(TEXT("距离"), Text))
+		if (O.TryGetStringField(TEXT("Range"), Text))
 		{
 			if (Text == TEXT("AttackRange") || Text == TEXT("SkillRange")) { Op.Tag = FName(*Text); }
 			else { OutErrors.Add(FString::Printf(TEXT("%s range \"%s\" must be AttackRange or SkillRange"), *Where, *Text)); }
@@ -128,20 +128,20 @@ namespace
 		}
 		if (Tags > 1) { OutErrors.Add(Where + TEXT(" 状态 / 属性 / 距离只能写一个")); }
 
-		if (O.TryGetStringField(TEXT("伤害类型"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterId, Op.Filter))
+		if (O.TryGetStringField(TEXT("DamageType"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterId, Op.Filter))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 伤害类型「%s」认不出（全部 / 普攻 / 主动术式 / 追击术式 / 攻击 / 策略 / 持续伤害）"), *Where, *Text));
 		}
 		bool bFlag = false;
-		if (O.TryGetBoolField(TEXT("策略"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IsStrategy; }
-		if (O.TryGetStringField(TEXT("缩放"), Text) && !XWData::FindEnumByName(Text, &GetScalingAttributeId, Op.Scaling))
+		if (O.TryGetBoolField(TEXT("Strategy"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IsStrategy; }
+		if (O.TryGetStringField(TEXT("Scaling"), Text) && !XWData::FindEnumByName(Text, &GetScalingAttributeId, Op.Scaling))
 		{
 			OutErrors.Add(FString::Printf(TEXT("%s 缩放「%s」认不出（力量 / 耐力 / 智力 / 敏捷）"), *Where, *Text));
 		}
-		O.TryGetBoolField(TEXT("对抗"), Op.bContested);
+		O.TryGetBoolField(TEXT("Contested"), Op.bContested);
 		if (Op.bContested && Op.Scaling == EScalingAttribute::None) { OutErrors.Add(Where + TEXT(" 写了对抗但没写缩放")); }
 
-		if (O.TryGetStringField(TEXT("监听"), Text))
+		if (O.TryGetStringField(TEXT("Listen"), Text))
 		{
 			EBattleEvent Event;
 			if (!XWData::FindEnumByName(Text, &GetBattleEventId, Event)) { OutErrors.Add(FString::Printf(TEXT("%s 监听「%s」认不出（如「普攻完成」「伤害之后」）"), *Where, *Text)); }
@@ -149,19 +149,19 @@ namespace
 		}
 		// ER-6-11g c2：几率 / 条件（占指令的两个条件位）、每跳几率
 		auto FreeCond = [&Op]() -> FOpCondition* { return !Op.Cond[0].IsSet() ? &Op.Cond[0] : !Op.Cond[1].IsSet() ? &Op.Cond[1] : nullptr; };
-		if (O.TryGetNumberField(TEXT("几率"), Number))
+		if (O.TryGetNumberField(TEXT("Chance"), Number))
 		{
 			FOpCondition* C = FreeCond();
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
 			else { C->Kind = EOpCondition::Chance; C->Value = (float)Number; }
 		}
 		const TSharedPtr<FJsonObject>* CondObj = nullptr;
-		if (O.TryGetObjectField(TEXT("条件"), CondObj))
+		if (O.TryGetObjectField(TEXT("If"), CondObj))
 		{
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
-			static const TSet<FString> CondKeys = { TEXT("状态"), TEXT("本术式"), TEXT("取反"), TEXT("伤害"), TEXT("还没触发过"), TEXT("第几下"), TEXT("目标是"),
-				TEXT("交战第几回合起"), TEXT("交战前几回合"), TEXT("目标神性低于"), TEXT("目标神性不低于"), TEXT("每第几次"), TEXT("伤害来源距离不超过"),
-				TEXT("本次被打中至少"), TEXT("分支"), TEXT("攻击距离大于"), TEXT("连环目标智力低于自己"), TEXT("连环目标处于") };
+			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
+				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
+				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
@@ -173,86 +173,86 @@ namespace
 			double Nth = 0.0;
 			FString Side;
 			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
-			else if ((*CondObj)->TryGetNumberField(TEXT("交战第几回合起"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
-			else if ((*CondObj)->TryGetNumberField(TEXT("每第几次"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
-			else if ((*CondObj)->TryGetNumberField(TEXT("本次被打中至少"), Nth)) { C->Kind = EOpCondition::HitThisCastAtLeast; C->Value = (float)Nth; }   // c6
-			else if ((*CondObj)->TryGetNumberField(TEXT("分支"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
-			else if ((*CondObj)->TryGetNumberField(TEXT("攻击距离大于"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate); }
-			else if ((*CondObj)->TryGetBoolField(TEXT("连环目标智力低于自己"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
-			else if ((*CondObj)->TryGetStringField(TEXT("连环目标处于"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
-			else if ((*CondObj)->TryGetNumberField(TEXT("伤害来源距离不超过"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
-			else if ((*CondObj)->TryGetNumberField(TEXT("交战前几回合"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
-			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
-			else if ((*CondObj)->TryGetNumberField(TEXT("目标神性不低于"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; C->bNegate = true; }
-			else if ((*CondObj)->TryGetNumberField(TEXT("第几下"), Nth))
+			else if ((*CondObj)->TryGetNumberField(TEXT("FromBattleRound"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
+			else if ((*CondObj)->TryGetNumberField(TEXT("EveryNth"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
+			else if ((*CondObj)->TryGetNumberField(TEXT("HitThisCastAtLeast"), Nth)) { C->Kind = EOpCondition::HitThisCastAtLeast; C->Value = (float)Nth; }   // c6
+			else if ((*CondObj)->TryGetNumberField(TEXT("Branch"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("AttackRangeAbove"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }
+			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
+			else if ((*CondObj)->TryGetStringField(TEXT("ChosenHasStatus"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
+			else if ((*CondObj)->TryGetNumberField(TEXT("SourceWithin"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("FirstBattleRounds"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("TargetDivinityBelow"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("TargetDivinityAtLeast"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; C->bNegate = true; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("RepeatIs"), Nth))
 			{
 				C->Kind = EOpCondition::RepeatIs;   // 随机挑人的第几下（c5a）
 				C->Value = (float)Nth;
 			}
-			else if ((*CondObj)->TryGetStringField(TEXT("目标是"), Side))
+			else if ((*CondObj)->TryGetStringField(TEXT("TargetSide"), Side))
 			{
 				if (Side != TEXT("Enemy") && Side != TEXT("Ally")) { OutErrors.Add(FString::Printf(TEXT("%s condition target side must be Enemy or Ally, got \"%s\""), *Where, *Side)); }
 				C->Kind = EOpCondition::TargetIsEnemy;   // 目标是敌人 / 友方（c5a）
 				C->bNegate = Side == TEXT("Ally");
 			}
-			else if ((*CondObj)->TryGetBoolField(TEXT("还没触发过"), bNotYet))
+			else if ((*CondObj)->TryGetBoolField(TEXT("NotYetTriggered"), bNotYet))
 			{
 				// 这个触发器还没触发过（true）/ 已经触发过（false）（千疮铁骨的第一次受伤；ER-6-11g c3c）
 				C->Kind = EOpCondition::CumulativeCount;
 				C->Value = 1.0f;
 				C->bNegate = bNotYet;
 			}
-			else if ((*CondObj)->TryGetStringField(TEXT("伤害"), HitName))
+			else if ((*CondObj)->TryGetStringField(TEXT("Damage"), HitName))
 			{
 				if (!XWData::FindEnumByName(HitName, &GetDamageFilterId, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
 				C->Kind = EOpCondition::TriggerDamageIs;
 				C->Tag = FName(*HitName);
-				(*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate);
+				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
 			}
-			else if (!(*CondObj)->TryGetStringField(TEXT("状态"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」或「伤害」")); }
+			else if (!(*CondObj)->TryGetStringField(TEXT("Status"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」或「伤害」")); }
 			else
 			{
 				C->Kind = EOpCondition::TargetHasStatus;
 				C->Tag = FName(*StatusName);
-				(*CondObj)->TryGetBoolField(TEXT("本术式"), C->bSameSkill);
-				(*CondObj)->TryGetBoolField(TEXT("取反"), C->bNegate);
+				(*CondObj)->TryGetBoolField(TEXT("SameSkill"), C->bSameSkill);
+				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
 			}
 		}
-		if (O.TryGetNumberField(TEXT("每跳几率"), Number)) { Op.TickChance = (float)Number; }
-		if (O.TryGetNumberField(TEXT("次数"), Number)) { Op.Uses = (int32)Number; }   // 最多触发几次 / 免几次 / 作用几下（ER-6-11g c3a；c3c 起存 Uses）
+		if (O.TryGetNumberField(TEXT("TickChance"), Number)) { Op.TickChance = (float)Number; }
+		if (O.TryGetNumberField(TEXT("Uses"), Number)) { Op.Uses = (int32)Number; }   // 最多触发几次 / 免几次 / 作用几下（ER-6-11g c3a；c3c 起存 Uses）
 		const TArray<TSharedPtr<FJsonValue>>* UsesRange = nullptr;
-		if (O.TryGetArrayField(TEXT("次数"), UsesRange) && UsesRange->Num() == 2)   // [最少, 最多]：掷骰（c4）
+		if (O.TryGetArrayField(TEXT("Uses"), UsesRange) && UsesRange->Num() == 2)   // [最少, 最多]：掷骰（c4）
 		{
 			Op.Uses = (int32)(*UsesRange)[0]->AsNumber();
 			Op.UsesMax = (int32)(*UsesRange)[1]->AsNumber();
 		}
-		if (O.TryGetBoolField(TEXT("百分比"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfAttribute; }   // 目标自己那一项的百分比（c4）
-		if (O.TryGetBoolField(TEXT("没掷中也算次数"), bFlag) && bFlag) { Op.Flags |= EOpFlags::CountMisses; }
-		if (O.TryGetBoolField(TEXT("无视免伤"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreEvasion; }   // 这一下不吃规避（c5a）
-		if (O.TryGetNumberField(TEXT("挑人距离"), Number)) { Op.PickRange = (int32)Number; }   // c5b
-		if (O.TryGetBoolField(TEXT("只算本术式"), bFlag) && bFlag) { Op.Flags |= EOpFlags::SameSkillOnly; }
-		if (O.TryGetBoolField(TEXT("只算带伤害的"), bFlag) && bFlag) { Op.Flags |= EOpFlags::DamageSkillsOnly; }
+		if (O.TryGetBoolField(TEXT("Percent"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfAttribute; }   // 目标自己那一项的百分比（c4）
+		if (O.TryGetBoolField(TEXT("CountMisses"), bFlag) && bFlag) { Op.Flags |= EOpFlags::CountMisses; }
+		if (O.TryGetBoolField(TEXT("IgnoreEvasion"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreEvasion; }   // 这一下不吃规避（c5a）
+		if (O.TryGetNumberField(TEXT("PickRange"), Number)) { Op.PickRange = (int32)Number; }   // c5b
+		if (O.TryGetBoolField(TEXT("SameSkillOnly"), bFlag) && bFlag) { Op.Flags |= EOpFlags::SameSkillOnly; }
+		if (O.TryGetBoolField(TEXT("DamageSkillsOnly"), bFlag) && bFlag) { Op.Flags |= EOpFlags::DamageSkillsOnly; }
 		// c6
-		if (O.TryGetBoolField(TEXT("二选一"), bFlag) && bFlag) { Op.Flags |= EOpFlags::TwoBranches; }
-		if (O.TryGetBoolField(TEXT("不限次数"), bFlag) && bFlag) { Op.Uses = -1; }
-		if (O.TryGetNumberField(TEXT("每下几率"), Number)) { Op.TickChance = (float)Number; }
-		if (O.TryGetNumberField(TEXT("攻击距离大于时才有效"), Number)) { Op.PickRange = (int32)Number; }
-		if (O.TryGetStringField(TEXT("术式"), Text)) { Op.Tag = FName(*Text); }   // 发动术式：写 Id
-		if (O.TryGetBoolField(TEXT("挑最低的"), bFlag) && bFlag) { Op.MaxStacks |= 1; }   // 让友方出手的模式位（存在 MaxStacks）
-		if (O.TryGetBoolField(TEXT("出手者是被伤害者"), bFlag) && bFlag) { Op.MaxStacks |= 2; }
-		if (O.TryGetBoolField(TEXT("按力智较高"), bFlag) && bFlag) { Op.MaxStacks |= 4; }
-		if (O.TryGetBoolField(TEXT("打随机敌人"), bFlag) && bFlag) { Op.MaxStacks |= 8; }
-		if (O.TryGetNumberField(TEXT("打几个"), Number)) { Op.Uses = (int32)Number; }
-		if (O.TryGetBoolField(TEXT("叠层"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
-		if (O.TryGetNumberField(TEXT("叠层上限"), Number)) { Op.MaxStacks = (int32)Number; }
-		if (O.TryGetNumberField(TEXT("加几层"), Number)) { Op.AddStacks = (int32)Number; }
-		if (O.TryGetBoolField(TEXT("直到脱离交战"), bFlag) && bFlag) { Op.Flags |= EOpFlags::PersistToEnd; }
+		if (O.TryGetBoolField(TEXT("TwoBranches"), bFlag) && bFlag) { Op.Flags |= EOpFlags::TwoBranches; }
+		if (O.TryGetBoolField(TEXT("Unlimited"), bFlag) && bFlag) { Op.Uses = -1; }
+		if (O.TryGetNumberField(TEXT("HitChance"), Number)) { Op.TickChance = (float)Number; }
+		if (O.TryGetNumberField(TEXT("MinAttackRange"), Number)) { Op.PickRange = (int32)Number; }
+		if (O.TryGetStringField(TEXT("Skill"), Text)) { Op.Tag = FName(*Text); }   // 发动术式：写 Id
+		if (O.TryGetBoolField(TEXT("PickLowest"), bFlag) && bFlag) { Op.MaxStacks |= 1; }   // 让友方出手的模式位（存在 MaxStacks）
+		if (O.TryGetBoolField(TEXT("ActorIsVictim"), bFlag) && bFlag) { Op.MaxStacks |= 2; }
+		if (O.TryGetBoolField(TEXT("ByHigherStrInt"), bFlag) && bFlag) { Op.MaxStacks |= 4; }
+		if (O.TryGetBoolField(TEXT("RandomEnemy"), bFlag) && bFlag) { Op.MaxStacks |= 8; }
+		if (O.TryGetNumberField(TEXT("HitCount"), Number)) { Op.Uses = (int32)Number; }
+		if (O.TryGetBoolField(TEXT("Stacks"), bFlag) && bFlag) { Op.MaxStacks = 9999; }   // 叠层不封顶（c3c）
+		if (O.TryGetNumberField(TEXT("StackCap"), Number)) { Op.MaxStacks = (int32)Number; }
+		if (O.TryGetNumberField(TEXT("AddStacks"), Number)) { Op.AddStacks = (int32)Number; }
+		if (O.TryGetBoolField(TEXT("UntilDisengaged"), bFlag) && bFlag) { Op.Flags |= EOpFlags::PersistToEnd; }
 		const TArray<TSharedPtr<FJsonValue>>* Lines = nullptr;
-		if (O.TryGetArrayField(TEXT("血线"), Lines)) { for (const TSharedPtr<FJsonValue>& L : *Lines) { Op.HpLines.Add((float)L->AsNumber()); } }
-		if (O.TryGetBoolField(TEXT("到施法者下次行动前"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
-		if (O.TryGetBoolField(TEXT("无视防御"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
-		if (O.TryGetNumberField(TEXT("每受一次少"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
-		for (const TCHAR* Key : { TEXT("成功后"), TEXT("每跳后"), TEXT("对挑中的人") })
+		if (O.TryGetArrayField(TEXT("HpLine"), Lines)) { for (const TSharedPtr<FJsonValue>& L : *Lines) { Op.HpLines.Add((float)L->AsNumber()); } }
+		if (O.TryGetBoolField(TEXT("UntilCasterNextTurn"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
+		if (O.TryGetBoolField(TEXT("IgnoreDefense"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
+		if (O.TryGetNumberField(TEXT("DecayPerHit"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
+		for (const TCHAR* Key : { TEXT("OnSuccess"), TEXT("OnTick"), TEXT("OnPicked") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
 			if (!O.TryGetArrayField(Key, Then)) { continue; }
@@ -266,7 +266,7 @@ namespace
 		}
 
 		const TArray<TSharedPtr<FJsonValue>>* Subs = nullptr;
-		if (O.TryGetArrayField(TEXT("触发后"), Subs))
+		if (O.TryGetArrayField(TEXT("Then"), Subs))
 		{
 			if (!bAllowTrigger) { OutErrors.Add(Where + TEXT(" 触发器里不能再挂触发器")); }
 			for (int32 I = 0; I < Subs->Num(); ++I)
@@ -285,7 +285,7 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(File, Root, OutErrors))
 		{
-			static const TSet<FString> KnownSkillKeys = { TEXT("效果"), TEXT("准备"), TEXT("目标数"), TEXT("待接"), TEXT("攻城忽视"), TEXT("备注"), TEXT("不能普攻") };
+			static const TSet<FString> KnownSkillKeys = { TEXT("Ops"), TEXT("Prepare"), TEXT("TargetCount"), TEXT("Pending"), TEXT("SiegeIgnore"), TEXT("Note"), TEXT("NoBasicAttack") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : Root->Values)
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
@@ -301,21 +301,21 @@ namespace
 				FSkillEffectDef D;
 				D.Id = FName(*Entry.Key);
 				double Number = 0.0;
-				if (O->TryGetNumberField(TEXT("准备"), Number)) { D.Prepare = (int32)Number; }
+				if (O->TryGetNumberField(TEXT("Prepare"), Number)) { D.Prepare = (int32)Number; }
 				const TArray<TSharedPtr<FJsonValue>>* Count = nullptr;
-				if (O->TryGetArrayField(TEXT("目标数"), Count) && Count->Num() == 2)
+				if (O->TryGetArrayField(TEXT("TargetCount"), Count) && Count->Num() == 2)
 				{
 					D.TargetsMin = (int32)(*Count)[0]->AsNumber();
 					D.TargetsMax = (int32)(*Count)[1]->AsNumber();
 				}
-				else if (O->TryGetNumberField(TEXT("目标数"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
+				else if (O->TryGetNumberField(TEXT("TargetCount"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
 				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" 目标数要写 N 或 [最少, 最多]，且至少 1")); }
-				O->TryGetStringField(TEXT("待接"), D.Pending);
-				if (O->TryGetNumberField(TEXT("攻城忽视"), Number)) { D.SiegeIgnorePercent = (float)Number; }
-				O->TryGetBoolField(TEXT("不能普攻"), D.bNoBasicAttack);   // 装着就不能普攻（千刃红莲阵；c5c）
+				O->TryGetStringField(TEXT("Pending"), D.Pending);
+				if (O->TryGetNumberField(TEXT("SiegeIgnore"), Number)) { D.SiegeIgnorePercent = (float)Number; }
+				O->TryGetBoolField(TEXT("NoBasicAttack"), D.bNoBasicAttack);   // 装着就不能普攻（千刃红莲阵；c5c）
 
 				const TArray<TSharedPtr<FJsonValue>>* Ops = nullptr;
-				if (O->TryGetArrayField(TEXT("效果"), Ops))
+				if (O->TryGetArrayField(TEXT("Ops"), Ops))
 				{
 					for (int32 I = 0; I < Ops->Num(); ++I)
 					{

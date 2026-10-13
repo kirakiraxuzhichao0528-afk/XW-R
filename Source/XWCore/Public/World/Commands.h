@@ -29,6 +29,7 @@ enum class ECommandRole : uint8
 };
 
 XWCORE_API const TCHAR* GetCommandRoleName(ECommandRole Role);
+XWCORE_API const TCHAR* GetCommandRoleId(ECommandRole Role);   // 英文 Id（日语版 T-1e）
 
 /** 指令从哪来——只记录，不影响权限 */
 enum class ECommandSource : uint8

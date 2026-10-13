@@ -33,7 +33,7 @@
     "Agility": 12
    },
    "Skills": [
-    "反击"
+    "Skill.200221"
    ]
   },
   {
@@ -65,7 +65,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "反击"
+    "Skill.200221"
    ]
   },
   {

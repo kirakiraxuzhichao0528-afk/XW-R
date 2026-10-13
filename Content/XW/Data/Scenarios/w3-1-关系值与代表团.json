@@ -41,7 +41,7 @@
   { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Domestic" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "AlreadySent" },
   { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Delegation", "Above": 4.99, "Below": 5.01 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Above": 4.99, "Below": 5.01, "Level": "中立" },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Above": 4.99, "Below": 5.01, "Level": "Neutral" },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Above": -0.01, "Below": 0.01 },
   { "Do": "Place", "Who": "甲探", "Tile": [ 10, 6 ] },
 
@@ -50,7 +50,7 @@
   { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Surface" },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -45.01, "Below": -44.99 },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "AtWar", "Above": -20.01, "Below": -19.99 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Above": -65.01, "Below": -64.99, "Level": "敌视" },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Above": -65.01, "Below": -64.99, "Level": "Hostile" },
   { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnOthers", "Above": -9.01, "Below": -8.99 },
   { "Check": "Opinion", "From": 1, "Toward": 0, "Above": -20.01, "Below": -19.99 },
   { "Do": "EndTurn" },

@@ -27,8 +27,8 @@
    "Capacity": 1000,
    "Rank": "LowExtraordinary",
    "Skills": [
-    "九征不休",
-    "威压断念"
+    "Skill.200290",
+    "Skill.200029"
    ],
    "InCity": "甲城"
   },
@@ -140,7 +140,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {

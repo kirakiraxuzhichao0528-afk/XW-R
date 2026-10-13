@@ -1059,6 +1059,7 @@ namespace
 		TArray<FItemHandle> Vault;
 		VaultOf(World, Person->Civilization, Vault);
 		const FNeutralSkillDef* GodSkill = XWSignatureSkills::FindGodSkill(FName(*Args[2]));
+		if (!GodSkill) { for (const FSignatureSkillDef& D : XWSignatureSkills::GetAll()) { if (D.Name == Args[2]) { GodSkill = XWSignatureSkills::FindGodSkill(D.Id); if (GodSkill) { break; } } } }   // 开发命令也认名字（T-2 再定）
 		if (!GodSkill) { XW_DEV_LOG(TEXT("⚠️ 不认识神赐术式「%s」（XW.GodSkills <人> 看可选的）"), *Args[2]); return; }
 		TArray<FItemHandle> Pieces;
 		for (int32 i = 3; i < Args.Num(); ++i)
@@ -1528,6 +1529,7 @@ namespace
 		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("用法：XW.Monster.Spawn <种（名字或 Id）> <格>")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FMonsterDef* Def = XWMonsters::Find(FName(*Args[0]));
+		if (!Def) { for (const FMonsterDef& M : XWMonsters::GetAll()) { if (M.Name == Args[0]) { Def = &M; break; } } }   // 开发命令也认名字（T-2 再定）
 		if (!Def)
 		{
 			FString Names;

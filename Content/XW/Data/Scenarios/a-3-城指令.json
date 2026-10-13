@@ -40,7 +40,7 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "Migrate", "City": "甲城", "Expect": "NotInUnrest" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城" },
-  { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "城" },
+  { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "City" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城", "ExpectFail": true },
   { "Do": "Cmd", "Who": "乙王", "Verb": "OpenTradeRoute", "City": "乙城", "TargetCity": "甲城", "Expect": "NotUnlocked" },
   { "Check": "Conservation" }

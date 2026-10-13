@@ -397,13 +397,13 @@
   {
    "Check": "CityStatGain",
    "City": "丁城",
-   "Stat": "安宁",
+   "Stat": "Serenity",
    "Gain": 1
   },
   {
    "Check": "CityStatGain",
    "City": "丁二",
-   "Stat": "安宁",
+   "Stat": "Serenity",
    "Gain": 0
   },
   {
@@ -445,13 +445,13 @@
   {
    "Check": "PersonStatGain",
    "Who": "春甲",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
    "Check": "PersonStatGain",
    "Who": "远春",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -489,13 +489,13 @@
   {
    "Check": "PersonStatGain",
    "Who": "春甲",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 10
   },
   {
    "Check": "PersonStatGain",
    "Who": "远春",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   }
  ]

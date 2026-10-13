@@ -49,7 +49,7 @@
   { "Do": "Cmd", "Who": "乙王", "Verb": "AnswerDeal", "TargetCiv": 0, "Flag": true },
   { "Check": "Treasury", "Civ": 1, "Yield": "Gold", "Gain": 5 },
   { "Do": "Cmd", "Who": "乙王", "Verb": "AnswerDeal", "TargetCiv": 0, "Flag": true, "Expect": "NoOffer" },
-  { "Check": "CmdLog", "Who": "乙王", "Verb": "AnswerDeal", "Role": "文明", "Code": "NoOffer" },
+  { "Check": "CmdLog", "Who": "乙王", "Verb": "AnswerDeal", "Role": "Civilization", "Code": "NoOffer" },
   { "Check": "Conservation" }
  ]
 }

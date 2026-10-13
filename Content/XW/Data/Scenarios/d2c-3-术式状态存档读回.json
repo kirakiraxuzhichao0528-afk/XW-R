@@ -37,7 +37,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "流矢",
+   "Skill": "Skill.200100",
    "Targets": [
     "乙"
    ]

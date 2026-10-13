@@ -21,7 +21,7 @@
   { "Check": "CmdLog", "Count": 0 },
 
   { "Do": "Cmd", "Who": "甲A", "Verb": "Move", "Actor": "甲B", "Tile": [ 13, 10 ], "Expect": "NotYours" },
-  { "Check": "CmdLog", "Count": 1, "Who": "甲A", "Verb": "Move", "Code": "NotYours", "Source": "Scenario", "Role": "个人" },
+  { "Check": "CmdLog", "Count": 1, "Who": "甲A", "Verb": "Move", "Code": "NotYours", "Source": "Scenario", "Role": "Person" },
   { "Do": "Cmd", "Who": "甲A", "Verb": "Move", "Tile": [ 11, 10 ], "DryRun": true },
   { "Check": "Near", "Who": "甲A", "Of": [ 10, 10 ], "Distance": 0 },
   { "Check": "CmdLog", "Count": 1 },
@@ -34,14 +34,14 @@
 
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲城", "Tile": [ 7, 5 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲城", "Tile": [ 7, 5 ] },
-  { "Check": "CmdLog", "Role": "城", "Code": "Ok" },
+  { "Check": "CmdLog", "Role": "City", "Code": "Ok" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ] },
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "乙王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
 
   { "Do": "Cmd", "Who": "甲A", "Verb": "SetResearch", "Id": "Tech.Pottery", "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery" },
-  { "Check": "CmdLog", "Role": "文明" },
+  { "Check": "CmdLog", "Role": "Civilization" },
   { "Do": "Governor", "City": "甲城", "Who": "" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery", "Expect": "NoKing" },
   { "Check": "CmdLog", "Count": 13, "Who": "甲王", "Code": "NoKing" },

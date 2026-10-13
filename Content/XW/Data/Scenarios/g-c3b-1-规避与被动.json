@@ -27,7 +27,7 @@
    "InCity": "甲城",
    "Rank": "LowExtraordinary",
    "Skills": [
-    "九霄龙诏·涤尘"
+    "Skill.200030"
    ]
   },
   {
@@ -90,7 +90,7 @@
    "InCity": "甲城",
    "Rank": "LowExtraordinary",
    "Skills": [
-    "断首之怒·不动明王"
+    "Skill.200899"
    ]
   },
   {
@@ -109,7 +109,7 @@
    ],
    "Rank": "LowExtraordinary",
    "Skills": [
-    "心击"
+    "Skill.200639"
    ]
   },
   {
@@ -128,7 +128,7 @@
    ],
    "Rank": "LowExtraordinary",
    "Skills": [
-    "断首之怒·不动明王"
+    "Skill.200899"
    ]
   },
   {
@@ -162,7 +162,7 @@
     15
    ],
    "Skills": [
-    "慑服"
+    "Skill.200199"
    ]
   },
   {
@@ -180,7 +180,7 @@
     15
    ],
    "Skills": [
-    "慑服"
+    "Skill.200199"
    ]
   },
   {
@@ -196,7 +196,7 @@
    "InCity": "甲城",
    "Rank": "LowExtraordinary",
    "Skills": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {
@@ -298,7 +298,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "九霄龙诏·涤尘"
+    "Skill.200030"
    ]
   },
   {
@@ -324,7 +324,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "友甲",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -335,7 +335,7 @@
   {
    "Check": "PersonStatGain",
    "Who": "友甲",
-   "Stat": "神性",
+   "Stat": "Divinity",
    "Gain": 0
   },
   {
@@ -350,7 +350,7 @@
   {
    "Do": "Cast",
    "Who": "敌甲",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "友甲"
    ]
@@ -433,7 +433,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "威压断念"
+    "Skill.200029"
    ]
   },
   {
@@ -500,7 +500,7 @@
   {
    "Do": "Cast",
    "Who": "敌丙",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]
@@ -508,7 +508,7 @@
   {
    "Do": "Cast",
    "Who": "敌丙",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]
@@ -516,7 +516,7 @@
   {
    "Do": "Cast",
    "Who": "敌丙",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]
@@ -524,7 +524,7 @@
   {
    "Do": "Cast",
    "Who": "敌丙",
-   "Skill": "心击",
+   "Skill": "Skill.200639",
    "Targets": [
     "久甲"
    ]

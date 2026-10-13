@@ -65,7 +65,7 @@
   {
    "Check": "Queue",
    "Of": "甲",
-   "Current": "（走完了）"
+   "Current": "(done)"
   },
   {
    "Do": "EndTurn"
@@ -111,7 +111,7 @@
   {
    "Check": "Queue",
    "Of": "甲",
-   "Current": "（走完了）"
+   "Current": "(done)"
   }
  ]
 }

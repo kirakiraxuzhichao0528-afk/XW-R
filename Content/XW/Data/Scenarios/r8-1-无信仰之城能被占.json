@@ -84,12 +84,12 @@
   {
    "Do": "CityState",
    "City": "乙城",
-   "State": "无主"
+   "State": "Unclaimed"
   },
   {
    "Do": "CityState",
    "City": "丙城",
-   "State": "无信仰"
+   "State": "Faithless"
   },
   {
    "Check": "City",
