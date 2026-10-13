@@ -7,6 +7,32 @@
 #include "Algo/AllOf.h"
 #include "Core/XWText.h"
 
+const TCHAR* GetAppearanceSlotId(EAppearanceSlot Slot)
+{
+	switch (Slot)
+	{
+	case EAppearanceSlot::Eye:        return TEXT("Eye");
+	case EAppearanceSlot::Hair:       return TEXT("Hair");
+	case EAppearanceSlot::Helmet:     return TEXT("Helmet");
+	case EAppearanceSlot::Beard:      return TEXT("Beard");
+	case EAppearanceSlot::Chest:      return TEXT("Chest");
+	case EAppearanceSlot::Sword:      return TEXT("Sword");
+	case EAppearanceSlot::Axe:        return TEXT("Axe");
+	case EAppearanceSlot::Bow:        return TEXT("Bow");
+	case EAppearanceSlot::Shield:     return TEXT("Shield");
+	case EAppearanceSlot::Wand:       return TEXT("Wand");
+	case EAppearanceSlot::Staff:      return TEXT("Staff");
+	case EAppearanceSlot::Spear:      return TEXT("Spear");
+	case EAppearanceSlot::Blunt:      return TEXT("Blunt");
+	case EAppearanceSlot::Crossbow:   return TEXT("Crossbow");
+	case EAppearanceSlot::SubItem:    return TEXT("SubItem");
+	case EAppearanceSlot::Arrow:      return TEXT("Arrow");
+	case EAppearanceSlot::HelmetHair: return TEXT("HelmetHair");
+	case EAppearanceSlot::Skin:       return TEXT("Skin");
+	default:                          return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetAppearanceSlotName(EAppearanceSlot Slot)
 {
 	switch (Slot)

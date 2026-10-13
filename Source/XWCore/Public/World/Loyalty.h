@@ -177,6 +177,7 @@ enum class ELoyaltyLevel : uint8
 };
 
 XWCORE_API const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level);
+XWCORE_API const TCHAR* GetLoyaltyLevelId(ELoyaltyLevel Level);   // 英文 Id（日志、长跑读数用，日语版 T-5d）
 
 /** ⭐ 这个忠诚度值属于哪一档 */
 XWCORE_API ELoyaltyLevel GetLoyaltyLevel(float Loyalty);

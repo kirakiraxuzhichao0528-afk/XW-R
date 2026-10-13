@@ -181,7 +181,7 @@ namespace
 	{
 		FBuildingCheckRegistrar()
 		{
-			XWData::RegisterCheck(TEXT("Buildings 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("Buildings references"), [](TArray<FString>& OutErrors)
 			{
 				for (const FBuildingDef& D : BuildingStorage())
 				{

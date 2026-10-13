@@ -3,6 +3,21 @@
 #include "Turn/TurnManager.h"
 #include "Core/XWText.h"
 
+const TCHAR* GetTurnPhaseId(ETurnPhase Phase)
+{
+	switch (Phase)
+	{
+	case ETurnPhase::TurnBegin:              return TEXT("TurnBegin");
+	case ETurnPhase::GlobalResolution:       return TEXT("GlobalResolution");
+	case ETurnPhase::CivilizationResolution: return TEXT("CivilizationResolution");
+	case ETurnPhase::EventCheck:             return TEXT("EventCheck");
+	case ETurnPhase::PlayerAction:           return TEXT("PlayerAction");
+	case ETurnPhase::AIAction:               return TEXT("AIAction");
+	case ETurnPhase::TurnEnd:                return TEXT("TurnEnd");
+	default:                                 return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetTurnPhaseName(ETurnPhase Phase)
 {
 	switch (Phase)
@@ -183,7 +198,7 @@ void FTurnManager::ScheduleEffect(FDelayedEffect Effect, int32 DelayTurns,
 		UE_LOG(LogTemp, Warning,
 			TEXT("[TurnManager] Effect \"%s\" was queued for a phase already passed this turn (%s <= current %s); it will not fire"),
 			*Effect.EffectType.ToString(),
-			GetTurnPhaseName(TriggerPhase), GetTurnPhaseName(CurrentPhase));
+			GetTurnPhaseId(TriggerPhase), GetTurnPhaseId(CurrentPhase));
 	}
 
 	PendingEffects.Add(MoveTemp(Effect));

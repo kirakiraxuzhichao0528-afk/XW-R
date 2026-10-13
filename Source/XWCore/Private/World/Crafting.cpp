@@ -31,7 +31,7 @@ namespace
 	{
 		FCraftingCheck()
 		{
-			XWData::RegisterCheck(TEXT("Crafting 参数"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("Crafting parameters"), [](TArray<FString>& OutErrors)
 			{
 				const FCraftingParams& P = XWParams::Get<FCraftingParams>();
 				const FEquipmentParams& E = XWParams::Get<FEquipmentParams>();
@@ -276,7 +276,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
 
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s%s (%s, %d over-tier pieces)"), *City->Name, Set ? *Set->Name : TEXT(""), *Def->Name,
-		GetAppeasementTierName((EAppeasementTier)BaseTier), Overtier);
+		GetAppeasementTierId((EAppeasementTier)BaseTier), Overtier);
 	return true;
 }
 

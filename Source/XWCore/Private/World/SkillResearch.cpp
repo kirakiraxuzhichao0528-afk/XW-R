@@ -31,7 +31,7 @@ namespace
 	{
 		FSkillResearchCheck()
 		{
-			XWData::RegisterCheck(TEXT("SkillResearch 参数"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("SkillResearch parameters"), [](TArray<FString>& OutErrors)
 			{
 				if (GlobalUniqueFrom(XWParams::Get<FSkillResearchParams>()) == ESkillGrade::Num)
 				{

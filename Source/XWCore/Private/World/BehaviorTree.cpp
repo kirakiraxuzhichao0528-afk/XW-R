@@ -249,7 +249,7 @@ namespace
 				FString Elsewhere;
 				for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
 				{
-					if (K != (int32)Kind && Leaves((EAITreeKind)K).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT("（它是「%s」树的叶子）"), GetAITreeKindName((EAITreeKind)K)); }
+					if (K != (int32)Kind && Leaves((EAITreeKind)K).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT(" (it is a leaf of the %s tree)"), GetAITreeKindId((EAITreeKind)K)); }
 				}
 				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no leaf \"%s\"%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
 			}
@@ -276,7 +276,7 @@ namespace
 				{
 					if (K != (int32)Kind && Decisions((EAITreeKind)K).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
 					{
-						Elsewhere = FString::Printf(TEXT("（它是「%s」树的决策点）"), GetAITreeKindName((EAITreeKind)K));
+						Elsewhere = FString::Printf(TEXT(" (it is a decision point of the %s tree)"), GetAITreeKindId((EAITreeKind)K));
 					}
 				}
 				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no decision point \"%s\"%s (decision points are registered in %s)"), *File, *Path, GetAITreeKindName(Kind), *Decision, *Elsewhere, DecisionFile));
@@ -396,7 +396,7 @@ namespace
 			const FDecisionInfo* Info = Decisions(Kind).FindByPredicate([&Node](const FDecisionInfo& D) { return D.Name == Node.DecisionName; });
 			if (Info && !Info->Note.IsEmpty()) { Line += TEXT(" —— ") + Info->Note; }
 		}
-		if (!Node.Name.IsEmpty()) { Line += FString::Printf(TEXT("「%s」"), *Node.Name); }
+		if (!Node.Name.IsEmpty()) { Line += FString::Printf(TEXT(" \"%s\""), *Node.Name); }
 		Out.Add(Line);
 		for (int32 C : Node.Children) { DescribeNode(Kind, T, C, Depth + 1, Out); }
 	}

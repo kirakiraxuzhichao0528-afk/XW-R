@@ -272,7 +272,7 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s challenges landmark %s (tier %d, stage %d / %d, check %s, success %.0f%%, %d people): %s%s"),
 		Civ ? *Civ->Name : TEXT("?"), Def ? *Def->DisplayName : TEXT("?"), Out.Tier, Out.Stage + 1, Out.StageCount,
-		GetAttributeName(Out.Attribute), Out.Chance * 100.0f, Team.Num(),
+		GetAttributeId(Out.Attribute), Out.Chance * 100.0f, Team.Num(),
 		Out.bPassed ? (Out.bCleared ? TEXT("cleared, rewards: ") : TEXT("passed")) : TEXT("failed"), *Text);
 	{
 		FWorldEvent E;

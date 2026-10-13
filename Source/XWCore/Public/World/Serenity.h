@@ -96,6 +96,7 @@ enum class ESerenityLevel : uint8
 };
 
 XWCORE_API const TCHAR* GetSerenityLevelName(ESerenityLevel Level);
+XWCORE_API const TCHAR* GetSerenityLevelId(ESerenityLevel Level);   // 英文 Id（日志、长跑读数用，日语版 T-5d）
 
 
 /**

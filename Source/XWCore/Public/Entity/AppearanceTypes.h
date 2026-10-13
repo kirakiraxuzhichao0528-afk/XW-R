@@ -80,6 +80,7 @@ enum class EAppearanceSlot : uint8
 };
 
 XWCORE_API const TCHAR* GetAppearanceSlotName(EAppearanceSlot Slot);
+XWCORE_API const TCHAR* GetAppearanceSlotId(EAppearanceSlot Slot);   // 英文 Id（日志用，日语版 T-5d）
 
 
 /** 染色目标。⚠️ 序号与 `EXWCM2DColorTarget` 一致。 */

@@ -58,9 +58,17 @@ def scan_file(path):
     return [(no, line) for no, line in enumerate(code.split('\n'), 1) if CJK.search(EDITOR_META.sub('', line))]
 
 
+# The XWEditorTools module (behavior tree editor) only runs in the editor and is never packaged
+# (user decision 2026-10-13, Japanese edition T-5, 5-A): the whole module is skipped.
+EDITOR_ONLY_MODULES = ('XWEditorTools',)
+
+
 def source_files():
     for base in ('Source',):
         for dp, _, fs in os.walk(os.path.join(ROOT, base)):
+            rel = os.path.relpath(dp, os.path.join(ROOT, base)).replace('\\', '/')
+            if rel.split('/')[0] in EDITOR_ONLY_MODULES:
+                continue
             for f in fs:
                 if f.endswith(('.h', '.cpp', '.inl')):
                     yield os.path.join(dp, f)

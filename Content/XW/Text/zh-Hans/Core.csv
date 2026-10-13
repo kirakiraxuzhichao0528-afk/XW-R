@@ -275,6 +275,47 @@ Ritual.VoidVictimCity,祭品不在城里了
 Ritual.VoidVictimGone,祭品被救走、被处决或不在原地了
 Ritual.WithLuxury,，附带奇珍 {Count} 份
 
+Rule.JobEnd.CannotFoundHere,到了却建不了城
+Rule.JobEnd.CannotMoveThisTurn,这回合一格都走不了
+Rule.JobEnd.ClaimedByOther,被别的文明拿走了
+Rule.JobEnd.Cleared,通关了
+Rule.JobEnd.DelegateNotImplemented,这种托管还没接
+Rule.JobEnd.DivinityTooLow,有人神性不够再掉了
+Rule.JobEnd.ExploredOne,探完一处
+Rule.JobEnd.FaithChanged,不能再传了（信仰变了）
+Rule.JobEnd.HomeCityLost,派出的城没了
+Rule.JobEnd.LossStreak,连败到上限
+Rule.JobEnd.NoGold,国库金币不够
+Rule.JobEnd.NoKnowledge,没有认知
+Rule.JobEnd.NoOtherCity,转不动了，附近没有别的城
+Rule.JobEnd.NoPath,找不到路
+Rule.JobEnd.NoPathToSite,走不到城址（{Why}）
+Rule.JobEnd.NoPathToTarget,走不到目标格（{Why}）
+Rule.JobEnd.NoSiteNearby,附近没有能建城的格了
+Rule.JobEnd.NotImplemented,这种工作还没做
+Rule.JobEnd.NothingToExplore,附近没有能探的了
+Rule.JobEnd.NothingToScout,没有能探的地方了
+Rule.JobEnd.NothingWorthBuilding,本城没有值得建的格了
+Rule.JobEnd.PathBlocked,路上的格这回合进不去
+Rule.JobEnd.PreachChecked,判定了一次：转了 {Count} 人
+Rule.JobEnd.RescueTargetGone,那一格没有倒下的本国人了（救回或死了）
+Rule.JobEnd.TargetCityClosed,目标城不能传了，附近没有别的城
+Rule.JobEnd.TargetGone,目标没了（打掉或走掉）
+Rule.JobEnd.TeamBroken,队伍散了
+Rule.JobEnd.ThreatNearby,附近有敌人，停下等你决定
+Rule.JobEnd.TooFewLeft,人不够了，收队
+Rule.JobEnd.TooLong,出征太久，收队
+Rule.JobEnd.TriedCleared,闯了一次：通关了
+Rule.JobEnd.TriedFailed,闯了一次：没过
+Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
+
+Story.Value.Empty,（空）
+Story.Value.FallenCiv,（已覆灭的文明）
+Story.Value.No,否
+Story.Value.NoCiv,（无文明）
+Story.Value.None,无
+Story.Value.Yes,是
+
 Treasure.CheckBoth,耐力 {End}（{EndPercent}%）{EndResult}，敏捷 {Agi}（{AgiPercent}%）{AgiResult}
 Treasure.CheckEndInt,耐力 / 智力取高 {Value}，成功率 {Percent}%，{Result}
 Treasure.CheckStrAgi,力量 / 敏捷取高 {Value}，成功率 {Percent}%，{Result}
@@ -349,6 +390,7 @@ WorldGen.NoDeepSea,地图上没有深海，亚当的囚笼无处安放（海洋�
 WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比是不是调成了 0？）
 WorldGen.NoMap,地图本体没有成形
 WorldGen.SharedStart,有两个文明被分到了同一格
+WorldGen.Stats,生成耗时 {Ms} ms   |   共 {Tiles} 格，陆地 {Land} ({LandPct}%)   丘陵 {Hills}%  山脉 {Mountains}%\n临河陆地 {River}%   湖泊 {Lakes} 格   资源 {Resources} 格\n大陆 {Continents} 块   神迹 {Landmarks} 处（重试 {Retries} 次）   起始点 {Starts} 个   语义标签 {Tags} 条
 WorldGen.TooFewStarts,起始点不足：需要 {Need} 个，只分到 {Got} 个。多半是文明数超过了这张图能放下的数量。
 
 Yield.None,无产出

@@ -31,7 +31,7 @@ FString FXWCsvTable::Where(int32 Row, const TCHAR* Column) const
 {
 	const int32 Line = RowLines.IsValidIndex(Row) ? RowLines[Row] : 0;
 	return Column
-		? FString::Printf(TEXT("%s:%d 栏「%s」"), *FileName, Line, Column)
+		? FString::Printf(TEXT("%s:%d column \"%s\""), *FileName, Line, Column)
 		: FString::Printf(TEXT("%s:%d"), *FileName, Line);
 }
 

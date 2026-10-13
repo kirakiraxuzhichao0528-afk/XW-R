@@ -265,7 +265,7 @@ namespace
 		if (!bGot)
 		{
 			// 没过：什么都没拿到，图用掉、藏宝点删掉（用户定甲）
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s explored a %s (%s): found nothing."), *Person->Name, GetTreasureKindName(Site.Kind), *Detail);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s explored a %s (%s): found nothing."), *Person->Name, GetTreasureKindId(Site.Kind), *Detail);
 			NoteExplore(World, Site.Explorer, Site.Tile, 0, FString());
 			XWItems::Destroy(World, Site.Map);
 			World.TreasureSites.RemoveAt(SiteIndex);
@@ -297,7 +297,7 @@ namespace
 		const FItemHandle Placed = XWItems::PlaceInstance(World, MoveTemp(Item), Where);
 
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s explored a %s (%s): found %s, %s."),
-			*Person->Name, GetTreasureKindName(Site.Kind), *Detail,
+			*Person->Name, GetTreasureKindId(Site.Kind), *Detail,
 			*XWItems::Describe(World, Placed), bToCapital ? TEXT("sent to the capital vault") : TEXT("capital vault full, left on site"));
 		NoteExplore(World, Site.Explorer, Site.Tile, 1, XWItems::Describe(World, Placed));
 

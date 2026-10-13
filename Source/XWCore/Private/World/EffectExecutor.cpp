@@ -20,7 +20,7 @@
 FString FRunReport::ToString() const
 {
 	return FString::Printf(
-		TEXT("执行 %d｜条件未过 %d｜无目标 %d｜⚠️未接线 %d｜伤害 %.1f｜恢复 %.1f"),
+		TEXT("executed %d | condition failed %d | no target %d | not wired %d | damage %.1f | healing %.1f"),
 		Executed, ConditionFailed, NoTarget, NotWired, TotalDamage, TotalHealing);
 }
 

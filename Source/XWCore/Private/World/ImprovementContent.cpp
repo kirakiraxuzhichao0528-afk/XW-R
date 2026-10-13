@@ -96,7 +96,7 @@ namespace
 	{
 		FImprovementCheckRegistrar()
 		{
-			XWData::RegisterCheck(TEXT("Improvements 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("Improvements references"), [](TArray<FString>& OutErrors)
 			{
 				for (const FImprovementDef& D : ImprovementStorage())
 				{

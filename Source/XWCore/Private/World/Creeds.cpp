@@ -237,7 +237,7 @@ ECreedResult Choose(FXWWorld& World, FCivilizationHandle CivHandle, FName CreedI
 	const FCreedDef* Def = Find(CreedId);
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	Civ->Creeds[Def->Layer - 1] = Def->Id;
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose creed %s (layer %d, %s)"), *Civ->Name, *Def->Name, Def->Layer, GetCreedDirectionName(Def->Direction));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose creed %s (layer %d, %s)"), *Civ->Name, *Def->Name, Def->Layer, GetCreedDirectionId(Def->Direction));
 	return Result;
 }
 

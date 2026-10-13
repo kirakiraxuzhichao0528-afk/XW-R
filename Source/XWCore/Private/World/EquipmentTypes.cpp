@@ -210,7 +210,7 @@ namespace
 	{
 		FEquipmentCheck()
 		{
-			XWData::RegisterCheck(TEXT("EquipmentSets 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("EquipmentSets references"), [](TArray<FString>& OutErrors)
 			{
 				// 装备要的安抚物种类要在种类表里（ER-6-11g pre-3）
 				for (const FEquipmentDef& E : GetAll())

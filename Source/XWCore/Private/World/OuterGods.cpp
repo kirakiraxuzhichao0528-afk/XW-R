@@ -24,6 +24,17 @@ const TCHAR* GetYogPowerUseName(EYogPowerUse Use)
 	}
 }
 
+const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason)
+{
+	switch (Reason)
+	{
+	case EBarrierLiftReason::None:          return TEXT("None");
+	case EBarrierLiftReason::FirstElderGod: return TEXT("FirstElderGod");
+	case EBarrierLiftReason::FallbackEra:   return TEXT("FallbackEra");
+	default:                                return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 {
 	switch (Reason)
@@ -197,7 +208,7 @@ static FNegotiationOutcome DefaultJudge(FGodHandle GodHandle, FXWWorld& World)
 	// ⭐ 把三项分别写出来 —— ⚠️ 只给一个成功率的话，
 	//    调参的人看不出到底是"它太疯"还是"世界太吵"。
 	Outcome.Note = FString::Printf(
-		TEXT("⏳占位判定：清醒 %.2f / 邻居耦合 %.2f / 响动 %.2f → 成功率 %.0f%%（掷 %.2f）"),
+		TEXT("Placeholder check: lucidity %.2f / neighbour coupling %.2f / clamor %.2f -> chance %.0f%% (roll %.2f)"),
 		Lucidity, Coupling, ClamorRatio, Outcome.Chance * 100.0f, Outcome.Roll);
 
 	return Outcome;
@@ -276,7 +287,7 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 		Outcome.bAccepted = true;
 		Outcome.Chance = 1.0f;
 		Outcome.Note = FString::Printf(
-			TEXT("⭐ 犹格的屏障挡住了 %s —— 它只能挂在天空（⚠️ 未经交涉）"),
+			TEXT("Yog's barrier stopped %s; it can only hang in the sky (no negotiation yet)"),
 			*God->Name);
 
 		// ⭐⭐ XY-4：挂在天上就开始发呓语 —— ⚠️ 挡住的是**落地**，不是影响。
@@ -378,7 +389,7 @@ bool TickBarrier(FXWWorld& World)
 	//       ⭐ 它正好把世界观里那句「犹格**默许**极少数外神降临地球」落到了实处。
 	UE_LOG(LogTemp, Log,
 		TEXT("[XW] Turn %d: Yog lifted the barrier (%s)."),
-		Barrier.LiftedTurn, GetBarrierLiftReasonName(Reason));
+		Barrier.LiftedTurn, GetBarrierLiftReasonId(Reason));
 
 	// ⭐⭐ M8.5：进编年史 —— ⚠️ 这是全局节奏的分界点
 	{

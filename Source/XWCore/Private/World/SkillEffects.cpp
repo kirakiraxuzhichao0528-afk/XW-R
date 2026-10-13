@@ -260,7 +260,7 @@ namespace
 			for (int32 I = 0; I < Then->Num(); ++I)
 			{
 				FEffectOp Sub;
-				ParseOp(*(*Then)[I]->AsObject(), FString::Printf(TEXT("%s %s第 %d 条"), *Where, Key, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
+				ParseOp(*(*Then)[I]->AsObject(), FString::Printf(TEXT("%s %s #%d"), *Where, Key, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
 				Op.SubOps.Add(MoveTemp(Sub));
 			}
 		}
@@ -272,7 +272,7 @@ namespace
 			for (int32 I = 0; I < Subs->Num(); ++I)
 			{
 				FEffectOp Sub;
-				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s 触发后第 %d 条"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
+				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s after trigger #%d"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
 				Op.SubOps.Add(MoveTemp(Sub));
 			}
 		}
@@ -290,7 +290,7 @@ namespace
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
 				const TSharedPtr<FJsonObject> O = Entry.Value->AsObject();
-				const FString Where = FString::Printf(TEXT("%s「%s」"), File, *Entry.Key);
+				const FString Where = FString::Printf(TEXT("%s \"%s\""), File, *Entry.Key);
 				if (!O.IsValid()) { OutErrors.Add(Where + TEXT(" is not an object")); continue; }
 				const int32 Before = OutErrors.Num();
 				for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O->Values)
@@ -320,7 +320,7 @@ namespace
 					for (int32 I = 0; I < Ops->Num(); ++I)
 					{
 						FEffectOp Op;
-						ParseOp(*(*Ops)[I]->AsObject(), FString::Printf(TEXT("%s 效果第 %d 条"), *Where, I + 1), Op, OutErrors, /*bAllowTrigger*/ true);
+						ParseOp(*(*Ops)[I]->AsObject(), FString::Printf(TEXT("%s effect #%d"), *Where, I + 1), Op, OutErrors, /*bAllowTrigger*/ true);
 						D.Ops.Add(MoveTemp(Op));
 					}
 				}
@@ -347,7 +347,7 @@ namespace
 	{
 		FCheck()
 		{
-			XWData::RegisterCheck(TEXT("SkillEffects 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("SkillEffects references"), [](TArray<FString>& OutErrors)
 			{
 				PassiveCacheBuilt() = false;   // 术式表或效果表重读过，被动缓存作废
 				TSet<FName> Have;

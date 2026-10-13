@@ -48,6 +48,18 @@ const TCHAR* GetLoyaltyPressureId(ELoyaltyPressure Value)
 }
 
 
+const TCHAR* GetLoyaltyLevelId(ELoyaltyLevel Level)
+{
+	switch (Level)
+	{
+	case ELoyaltyLevel::Loyal:    return TEXT("Loyal");
+	case ELoyaltyLevel::Wavering: return TEXT("Wavering");
+	case ELoyaltyLevel::Disloyal: return TEXT("Disloyal");
+	case ELoyaltyLevel::Unrest:   return TEXT("Unrest");
+	default:                      return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level)
 {
 	switch (Level)

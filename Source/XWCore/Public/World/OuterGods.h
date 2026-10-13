@@ -191,6 +191,7 @@ enum class EBarrierLiftReason : uint8
 };
 
 XWCORE_API const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason);
+XWCORE_API const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason);   // 英文 Id（日志用，日语版 T-5d）
 
 
 

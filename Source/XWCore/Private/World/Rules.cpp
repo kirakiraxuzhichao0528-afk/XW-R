@@ -949,7 +949,33 @@ namespace
 	 * 按本人移动规则、不穿城、不进不让进的领土、控制区同 `PlanPath`；
 	 * 然后在这回合的「移动」候选里挑路上最远的那一格。走不了返回 false
 	 */
-	bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, int32 Goal, const FString& Why, TArray<FXWCommand>& Out, FString* OutFail = nullptr)
+	/**
+	 * 收工原因（日语版 T-5d）：Code 是英文，进长跑读数「jobs ended」和日志；Text 是给人看的句子（文字表 `Rule.JobEnd.<Code>`），
+	 * 跟着回城那条指令的理由进指令日志（主角「读心」看得见）。带内层原因的，Code 写成 `外层(内层)`
+	 */
+	struct FJobEnd
+	{
+		FString Code;
+		FString Text;
+
+		void Set(const TCHAR* InCode)
+		{
+			Code = InCode;
+			Text = XWText::Str(*(FString(TEXT("Rule.JobEnd.")) + InCode));
+		}
+		void SetWith(const TCHAR* InCode, const FJobEnd& Inner)
+		{
+			Code = FString::Printf(TEXT("%s(%s)"), InCode, *Inner.Code);
+			Text = XWText::Fmt(*(FString(TEXT("Rule.JobEnd.")) + InCode), TEXT("Why"), FText::FromString(Inner.Text));
+		}
+		void SetCount(const TCHAR* InCode, int32 Count)
+		{
+			Code = FString::Printf(TEXT("%s(%d)"), InCode, Count);
+			Text = XWText::Fmt(*(FString(TEXT("Rule.JobEnd.")) + InCode), TEXT("Count"), XWText::Int(Count));
+		}
+	};
+
+	bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, int32 Goal, const FString& Why, TArray<FXWCommand>& Out, FJobEnd* OutFail = nullptr)
 	{
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P.Civilization);
 		if (!Knowledge || !World.GetGrid().IsValidIndex(Goal)) { return false; }
@@ -975,13 +1001,13 @@ namespace
 			});
 		}
 		const FPathResult Path = Pathfinder.FindPath(Request);
-		if (!Path.bSuccess) { if (OutFail) { *OutFail = TEXT("找不到路"); } return false; }
+		if (!Path.bSuccess) { if (OutFail) { OutFail->Set(TEXT("NoPath")); } return false; }
 		for (int32 I = Path.Tiles.Num() - 1; I > 0; --I)
 		{
 			const FXWCommand* Move = Obs.Actions.FindByPredicate([Tile = Path.Tiles[I]](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == Tile; });
 			if (Move) { Order(Out, *Move, Why); return true; }
 		}
-		if (OutFail) { *OutFail = Path.Tiles.Num() > 1 && !Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Move; }) ? TEXT("这回合一格都走不了") : TEXT("路上的格这回合进不去"); }
+		if (OutFail) { OutFail->Set(Path.Tiles.Num() > 1 && !Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Move; }) ? TEXT("CannotMoveThisTurn") : TEXT("PathBlocked")); }
 		return false;
 	}
 
@@ -1006,17 +1032,17 @@ namespace
 		if (Nearest) { MoveToward(World, Handle, P, Obs, Nearest->CenterTile, FString::Printf(TEXT("%s，回「%s」"), *Why, *Nearest->Name), Out); }
 	}
 
-	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
-	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
+	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
+	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
+	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
+	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
 	bool EnoughToFight(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Enemy, int32 EnemyTile);
 	bool TryExecute(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
-	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
 	FPersonHandle FindTargetNear(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, int32* OutTile);
 	bool TryCapture(FXWWorld& World, FPersonHandle H, FRuleStats& Stats);
-	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd);
+	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
 	bool TryFight(FXWWorld& World, FPersonHandle H, FRuleStats& Stats, bool& bOutAttacked, const FBattleIntent* Intent = nullptr);
 
 	// ---- 普通人那棵树的叶子（AI g3a：原来的 DecidePerson 原样拆成五段，顺序由 Content/XW/Data/AI/Person.json 定） ----
@@ -1102,7 +1128,8 @@ namespace
 		const FPersonObservation& Obs = C.GetObs();
 		const EPersonJobKind Job_KindCopy = Job->Kind;
 		bool bHandled = false;
-		FString WhyEnd = TEXT("这种工作还没做");
+		FJobEnd WhyEnd;
+		WhyEnd.Set(TEXT("NotImplemented"));
 		switch (Job->Kind)
 		{
 		case EPersonJobKind::Improve:   bHandled = DoImprove(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
@@ -1116,8 +1143,8 @@ namespace
 		}
 		if (bHandled) { return true; }
 		World.PersonJobs.Remove(Handle);   // 做完或做不了：放下工作回城
-		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("%s：%s"), GetPersonJobKindName(Job_KindCopy), *WhyEnd));
-		ReturnHome(World, Handle, P, Obs, WhyEnd, Out);
+		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("%s: %s"), GetPersonJobKindId(Job_KindCopy), *WhyEnd.Code));
+		ReturnHome(World, Handle, P, Obs, WhyEnd.Text, Out);
 		return true;
 	}
 
@@ -1150,18 +1177,18 @@ namespace
 	}
 
 	/** 自动探索这一回合：目标还是边缘就接着走；否则从近到远挑一个走得到的边缘（断崖上的高台走不上去就换下一个）；一个都走不到就停 */
-	bool DoScout(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoScout(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
-		if (!Known) { OutWhyEnd = TEXT("没有认知"); return false; }
+		if (!Known) { OutWhyEnd.Set(TEXT("NoKnowledge")); return false; }
 		if (Job.TargetTile != P.TileIndex && IsScoutFrontier(World, *Known, Job.TargetTile)
 			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, TEXT("自动探索"), Out)) { return true; }
 		for (int32 Tile : ScoutCandidates(World, P, P.TileIndex))
 		{
 			if (MoveToward(World, Handle, P, Obs, Tile, TEXT("自动探索"), Out)) { Job.TargetTile = Tile; return true; }
 		}
-		OutWhyEnd = TEXT("没有能探的地方了");
+		OutWhyEnd.Set(TEXT("NothingToScout"));
 		return false;
 	}
 
@@ -1176,9 +1203,9 @@ namespace
 		{
 			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
 		});
-		FString WhyEnd;
+		FJobEnd WhyEnd;
 		bool bGoing = false;
-		if (bThreat) { WhyEnd = TEXT("附近有敌人，停下等你决定"); }
+		if (bThreat) { WhyEnd.Set(TEXT("ThreatNearby")); }
 		else
 		{
 			const FPersonJob& J = *Job;
@@ -1193,28 +1220,28 @@ namespace
 			{
 			case EPersonJobKind::Scout: bGoing = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::Explore:   // 挖宝：那一处结算了（站在那格上、藏宝点没了）就停
-				if (P.TileIndex == Job->TargetTile && !World.TreasureSites.ContainsByPredicate([&J](const FTreasureSite& S) { return S.Tile == J.TargetTile; })) { WhyEnd = TEXT("探完一处"); }
+				if (P.TileIndex == Job->TargetTile && !World.TreasureSites.ContainsByPredicate([&J](const FTreasureSite& S) { return S.Tile == J.TargetTile; })) { WhyEnd.Set(TEXT("ExploredOne")); }
 				else { bGoing = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
 				break;
 			case EPersonJobKind::Preach:    // 传教：判定一次就停（AI 会接着传，托管不接着传）
-				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::PreachDone)) { WhyEnd = FString::Printf(TEXT("判定了一次：转了 %d 人"), E->Count); }
+				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::PreachDone)) { WhyEnd.SetCount(TEXT("PreachChecked"), E->Count); }
 				else { bGoing = DoPreach(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
 				break;
 			case EPersonJobKind::Trial:     // 闯神迹：闯一次就停（只他一个人）
-				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::TrialDone)) { WhyEnd = E->Count == 2 ? TEXT("闯了一次：通关了") : E->Count == 1 ? TEXT("闯了一次：过了一关") : TEXT("闯了一次：没过"); }
+				if (const FWorldEvent* E = DoneEvent(EWorldEventKind::TrialDone)) { WhyEnd.Set(E->Count == 2 ? TEXT("TriedCleared") : E->Count == 1 ? TEXT("TriedPassedStage") : TEXT("TriedFailed")); }
 				else { bGoing = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
 				break;
 			case EPersonJobKind::Rescue:    // 救人：那一格没有倒下的本国人了（救回或死了）就停
 				bGoing = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd);
 				break;
-			default: WhyEnd = TEXT("这种托管还没接"); break;
+			default: WhyEnd.Set(TEXT("DelegateNotImplemented")); break;
 			}
 		}
 		if (bGoing) { return; }
 		const EPersonJobKind Kind = Job->Kind;
 		World.PersonJobs.Remove(Handle);
-		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("托管%s：%s"), GetPersonJobKindName(Kind), *WhyEnd));
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s delegated job %s stopped: %s"), *P.Name, GetPersonJobKindName(Kind), *WhyEnd);
+		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("Delegated %s: %s"), GetPersonJobKindId(Kind), *WhyEnd.Code));
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s delegated job %s stopped: %s"), *P.Name, GetPersonJobKindId(Kind), *WhyEnd.Code);
 	}
 
 	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
@@ -1578,12 +1605,12 @@ namespace
 	}
 
 	/** 准备建城的人这回合做什么：目标还能建、到了就建城；目标不能建了就从当前位置重挑；没到就走 */
-	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		if (!IsFoundableNow(World, Job.TargetTile))
 		{
 			const FSiteChoice Next = FindCitySite(World, P.Civilization, P.TileIndex, { P.TileIndex }, TakenTargets(World, Handle), Handle);
-			if (Next.Tile == INDEX_NONE) { OutWhyEnd = TEXT("附近没有能建城的格了"); return false; }
+			if (Next.Tile == INDEX_NONE) { OutWhyEnd.Set(TEXT("NoSiteNearby")); return false; }
 			Job.TargetTile = Next.Tile;
 			Job.SinceTurn = World.GetCurrentTurn();
 		}
@@ -1594,17 +1621,17 @@ namespace
 				Order(Out, *Found, TEXT("到了，建城"));
 				return true;
 			}
-			OutWhyEnd = TEXT("到了却建不了城");
+			OutWhyEnd.Set(TEXT("CannotFoundHere"));
 			return false;
 		}
 		if (P.MovementLeft <= 0.0f) { return true; }
-		FString Fail;
+		FJobEnd Fail;
 		FSiteChoice Shown;
 		Shown.Tile = Job.TargetTile;
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 建城"), O.Col, O.Row), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到城址（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToSite"), Fail);
 		return false;
 	}
 
@@ -1650,14 +1677,14 @@ namespace
 	}
 
 	/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块（用户定甲）；到了就建（瞬间建好）；没到就走。干不了返回 false */
-	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const FCity* Home = World.GetCities().Find(Job.Home);
-		if (!Home || Home->Civilization != P.Civilization) { OutWhyEnd = TEXT("派出的城没了"); return false; }
+		if (!Home || Home->Civilization != P.Civilization) { OutWhyEnd.Set(TEXT("HomeCityLost")); return false; }
 		if (XWImprove::CanBuildAt(World, P.Civilization, Job.TargetTile, Job.Id) != EImproveResult::Ok)
 		{
 			const FImproveTarget Next = FindImproveTarget(World, P.Civilization, *Home, TakenTargets(World, Handle));
-			if (Next.Tile == INDEX_NONE || Next.Score < XWAIRules::GetThreshold(TEXT("ImproveMinGain"))) { OutWhyEnd = TEXT("本城没有值得建的格了"); return false; }
+			if (Next.Tile == INDEX_NONE || Next.Score < XWAIRules::GetThreshold(TEXT("ImproveMinGain"))) { OutWhyEnd.Set(TEXT("NothingWorthBuilding")); return false; }
 			Job.TargetTile = Next.Tile;
 			Job.Id = Next.Id;
 			Job.SinceTurn = World.GetCurrentTurn();   // 换目标：等待从这回合重新算
@@ -1665,7 +1692,7 @@ namespace
 		if (P.TileIndex == Job.TargetTile)
 		{
 			// 走到了却没钱（A-7b，用户定甲）：结束这件工作，人回去照常安排，不占着人干等
-			if (XWImprove::CanStart(Handle, Job.Id, World) == EImproveResult::NotEnoughGold) { OutWhyEnd = TEXT("国库金币不够"); return false; }
+			if (XWImprove::CanStart(Handle, Job.Id, World) == EImproveResult::NotEnoughGold) { OutWhyEnd.Set(TEXT("NoGold")); return false; }
 			if (const FXWCommand* Build = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Improve && C.Id == Job.Id; }))
 			{
 				const FImprovementDef* Def = XWImprovements::Find(Job.Id);
@@ -1677,11 +1704,11 @@ namespace
 		FImproveTarget Shown;
 		Shown.Tile = Job.TargetTile;
 		Shown.Id = Job.Id;
-		FString Fail;
+		FJobEnd Fail;
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, ImproveWhy(World, Shown).Replace(TEXT("：收益 +0.0"), TEXT("")), Out, &Fail)) { return true; }
 		// 一时走不了（被人堵着）先原地等；从派出或换目标起等够「工作最多等」回合才放弃
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
 	}
 
@@ -1833,7 +1860,7 @@ namespace
 	}
 
 	/** 探查的人这回合做什么：那一处结算了就记结果、同一趟找下一处；到了就下令探查、然后站着等；没到就走 */
-	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
 		const bool bMine = Site && Site->Explorer == Handle;
@@ -1849,11 +1876,11 @@ namespace
 					return E.Kind == EWorldEventKind::ExploreDone && E.Person == Handle && E.Tile == Job.TargetTile && E.Count > 0;
 				});
 				if (bGot) { ++Stats.ExploreGot; }
-				++Stats.JobEnds.FindOrAdd(bGot ? TEXT("探查藏宝点：探完，拿到了") : TEXT("探查藏宝点：探完，没拿到"));
+				++Stats.JobEnds.FindOrAdd(bGot ? TEXT("Explore: Done(Found)") : TEXT("Explore: Done(Nothing)"));
 			}
 			// 同一趟找离自己最近的下一处
 			const FExploreChoice Next = FindExploreSite(World, P.Civilization, P.TileIndex, { P.TileIndex }, TakenTargets(World, Handle), Handle);
-			if (Next.Tile == INDEX_NONE) { OutWhyEnd = TEXT("附近没有能探的了"); return false; }
+			if (Next.Tile == INDEX_NONE) { OutWhyEnd.Set(TEXT("NothingToExplore")); return false; }
 			Job.TargetTile = Next.Tile;
 			Job.SinceTurn = World.GetCurrentTurn();   // 换目标：等待从这回合重新算
 			Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
@@ -1869,10 +1896,10 @@ namespace
 		}
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
-		FString Fail;
+		FJobEnd Fail;
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 探查藏宝点"), O.Col, O.Row), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
 	}
 
@@ -2012,10 +2039,10 @@ namespace
 	 * 传教的人这回合做什么：正在传就站着等；上一次判定结束了就记结果——一个都没转过来就换附近下一座城；
 	 * 挨着目标城就下令传教；没到就走（落脚格被占了就换一格）
 	 */
-	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
-		if (!Civ || !CanPreachFor(World, Handle, P, *Civ)) { OutWhyEnd = TEXT("不能再传了（信仰变了）"); return false; }
+		if (!Civ || !CanPreachFor(World, Handle, P, *Civ)) { OutWhyEnd.Set(TEXT("FaithChanged")); return false; }
 		if (P.PreachCity == Job.TargetCity && !P.bPreachPaused) { return true; }   // 在传：站着等判定
 
 		// 上一次判定的结果（从下令那回合起的「传教完成」）：记统计；一个都没转过来就换城
@@ -2035,7 +2062,7 @@ namespace
 		if (bSwitch || bInvalid)
 		{
 			const FPreachChoice Next = FindPreachTarget(World, P.Civilization, P.TileIndex, { P.TileIndex }, Handle, Job.TargetCity);
-			if (!Next.City.IsSet()) { OutWhyEnd = bSwitch ? TEXT("转不动了，附近没有别的城") : TEXT("目标城不能传了，附近没有别的城"); return false; }
+			if (!Next.City.IsSet()) { OutWhyEnd.Set(bSwitch ? TEXT("NoOtherCity") : TEXT("TargetCityClosed")); return false; }
 			Job.TargetCity = Next.City;
 			Job.TargetTile = Next.Spot;
 			Job.SinceTurn = World.GetCurrentTurn();
@@ -2057,10 +2084,10 @@ namespace
 			const FPreachChoice Again = FindPreachTarget(World, P.Civilization, P.TileIndex, { P.TileIndex }, Handle, FCityHandle());
 			if (Again.City == Job.TargetCity) { Job.TargetTile = Again.Spot; }   // 同一座城换一格落脚
 		}
-		FString Fail;
+		FJobEnd Fail;
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去「%s」传教"), *Target->Name), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
 	}
 
@@ -2242,7 +2269,7 @@ namespace
 	 * 闯神迹的人这回合做什么。领队（队里句柄最小的）：读上一次闯关的结果（没过记连败）；通关、连败到上限、或有人神性不多于 档 × 10
 	 * 就整队散掉；人到齐（或等满「工作最多等」回合）就带上已到的人下令闯关。队员：没到就走，到了站着等；领队散了就回城
 	 */
-	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const int32 Tier = XWLandmarkTrials::GetTier(Job.Id);
 		const TArray<FPersonHandle> Team = TrialTeam(World, P.Civilization, Job.Id);
@@ -2265,12 +2292,12 @@ namespace
 		}
 		if (XWLandmarkTrials::IsDoneFor(World, P.Civilization, Job.Id))
 		{
-			OutWhyEnd = World.LandmarkClaims.FindRef(Job.Id) == P.Civilization ? TEXT("通关了") : TEXT("被别的文明拿走了");
+			OutWhyEnd.Set(World.LandmarkClaims.FindRef(Job.Id) == P.Civilization ? TEXT("Cleared") : TEXT("ClaimedByOther"));
 			if (bLeader) { Disband(); }
 			return false;
 		}
-		if (!Team.Contains(Handle) || (!bLeader && !World.PersonJobs.Contains(Team[0]))) { OutWhyEnd = TEXT("队伍散了"); return false; }
-		if (bLeader && Job.Misses >= (int32)XWAIRules::GetThreshold(TEXT("TrialMaxLossStreak"))) { OutWhyEnd = TEXT("连败到上限"); Disband(); return false; }
+		if (!Team.Contains(Handle) || (!bLeader && !World.PersonJobs.Contains(Team[0]))) { OutWhyEnd.Set(TEXT("TeamBroken")); return false; }
+		if (bLeader && Job.Misses >= (int32)XWAIRules::GetThreshold(TEXT("TrialMaxLossStreak"))) { OutWhyEnd.Set(TEXT("LossStreak")); Disband(); return false; }
 
 		const TArray<FSeenLandmark> Found = SeenLandmarks(World, P.Civilization, Job.TargetTile, 4, Job.Id);   // 落脚格挨着神迹，4 格内够找全它的格
 		const FSeenLandmark* Inst = Found.Num() > 0 ? &Found[0] : nullptr;
@@ -2292,7 +2319,7 @@ namespace
 			for (FPersonHandle H : Here)
 			{
 				const FPerson* X = World.GetEntities().FindPerson(H);
-				if (X && X->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { OutWhyEnd = TEXT("有人神性不够再掉了"); Disband(); return false; }
+				if (X && X->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { OutWhyEnd.Set(TEXT("DivinityTooLow")); Disband(); return false; }
 			}
 			if (!bAll && World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }   // 等人到齐
 			if (const FXWCommand* Trial = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Trial && C.Id == Job.Id; }))
@@ -2314,10 +2341,10 @@ namespace
 			if (Spots.Num() > 0) { Job.TargetTile = Spots[0]; }   // 落脚格被别人站了换一格
 		}
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
-		FString Fail;
+		FJobEnd Fail;
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 闯神迹"), O.Col, O.Row), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		if (bLeader) { Disband(); }
 		return false;
 	}
@@ -2853,10 +2880,10 @@ namespace
 	}
 
 	/** 救人的这回合做什么：那一格已经没有倒下的本国人（救回去了或死了）就结束；到了就下「救助」；没到就走 */
-	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoRescue(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const FPersonHandle Target = DownedOwnAt(World, P.Civilization, Job.TargetTile);
-		if (!Target.IsSet()) { OutWhyEnd = TEXT("那一格没有倒下的本国人了（救回或死了）"); return false; }
+		if (!Target.IsSet()) { OutWhyEnd.Set(TEXT("RescueTargetGone")); return false; }
 		if (P.TileIndex == Job.TargetTile)
 		{
 			if (const FXWCommand* Rescue = Obs.Actions.FindByPredicate([Target](const FXWCommand& C) { return C.Verb == ECommandVerb::RescueFallen && C.Target == Target; }))
@@ -2867,10 +2894,10 @@ namespace
 		}
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
-		FString Fail;
+		FJobEnd Fail;
 		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 救人"), O.Col, O.Row), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
-		OutWhyEnd = TEXT("走不到目标格（") + Fail + TEXT("）");
+		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
 	}
 
@@ -3073,7 +3100,7 @@ namespace
 	 * 出征的人这回合做什么：按目标最新的位置更新；目标没了收队；活着站着的队员少于所需人数、或超过「出征最多回合」就收队。
 	 * 离目标远就朝它旁边走；到了「出征集合距离」内先停下，全队都到（或等满「工作最多等」）再出手（射程内打、否则走过去打）
 	 */
-	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FString& OutWhyEnd)
+	bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const TArray<FPersonHandle> Team = ExpeditionTeam(World, Job.Id);
 		const bool bLeader = Team.Num() > 0 && Team[0] == Handle;
@@ -3083,7 +3110,7 @@ namespace
 		const FPersonHandle Target = FindTargetNear(World, P.Civilization, Job.TargetTile, &TargetTile);
 		if (!Target.IsSet())
 		{
-			OutWhyEnd = TEXT("目标没了（打掉或走掉）");
+			OutWhyEnd.Set(TEXT("TargetGone"));
 			if (bLeader) { ++Stats.ExpeditionDone; Disband(); }
 			return false;
 		}
@@ -3100,13 +3127,13 @@ namespace
 		bool bNeedExtraordinary = false;   // 每回合按目标最新的位置重算那一群要几个人（用户 2026-10-05 定甲）
 		if (Alive < GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) || (bNeedExtraordinary && !bExtraordinary))
 		{
-			OutWhyEnd = TEXT("人不够了，收队");
+			OutWhyEnd.Set(TEXT("TooFewLeft"));
 			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
 			return false;
 		}
 		if (World.GetCurrentTurn() - Job.SinceTurn > (int32)XWAIRules::GetThreshold(TEXT("ExpeditionMaxTurns")))
 		{
-			OutWhyEnd = TEXT("出征太久，收队");
+			OutWhyEnd.Set(TEXT("TooLong"));
 			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
 			return false;
 		}
@@ -3136,7 +3163,7 @@ namespace
 		for (int32 T : Around)
 		{
 			if (T == INDEX_NONE || T == P.TileIndex) { continue; }
-			FString Fail;
+			FJobEnd Fail;
 			if (MoveToward(World, Handle, *Self, Obs, T, FString::Printf(TEXT("出征，朝目标走（离它 %d 格）"), Dist), Out, &Fail)) { return true; }
 		}
 		return true;   // 一时走不了：原地等（超时会收队）
@@ -3938,7 +3965,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		{
 			for (int32 V = 0; V < Stats->ByVerb.Num(); ++V)
 			{
-				if (Stats->ByVerb[V] > 0) { Verbs += FString::Printf(TEXT(" %s %d"), GetCommandVerbName((ECommandVerb)V), Stats->ByVerb[V]); }
+				if (Stats->ByVerb[V] > 0) { Verbs += FString::Printf(TEXT(" %s %d"), GetCommandVerbId((ECommandVerb)V), Stats->ByVerb[V]); }
 			}
 		}
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s: orders %d, succeeded %d%s%s | sent out %d, returned %d, retreated %d"), C ? *C->Name : TEXT("?"),

@@ -31,7 +31,7 @@ namespace
 	{
 		FSkillSlotCheck()
 		{
-			XWData::RegisterCheck(TEXT("SkillSlot 参数"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("SkillSlot parameters"), [](TArray<FString>& OutErrors)
 			{
 				if (MortalMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
 				{
@@ -41,6 +41,25 @@ namespace
 			});
 		}
 	} GSkillSlotCheck;
+}
+
+const TCHAR* GetResultId(ESkillSlotResult Result)
+{
+	switch (Result)
+	{
+	case ESkillSlotResult::Ok:             return TEXT("Ok");
+	case ESkillSlotResult::NoPerson:       return TEXT("NoPerson");
+	case ESkillSlotResult::NoCivilization: return TEXT("NoCivilization");
+	case ESkillSlotResult::BadSlot:        return TEXT("BadSlot");
+	case ESkillSlotResult::SlotClosed:     return TEXT("SlotClosed");
+	case ESkillSlotResult::NotMortal:      return TEXT("NotMortal");
+	case ESkillSlotResult::UnknownSkill:   return TEXT("UnknownSkill");
+	case ESkillSlotResult::GradeTooHigh:   return TEXT("GradeTooHigh");
+	case ESkillSlotResult::NotUnlocked:    return TEXT("NotUnlocked");
+	case ESkillSlotResult::WrongWeapon:    return TEXT("WrongWeapon");
+	case ESkillSlotResult::EmptySlot:      return TEXT("EmptySlot");
+	default:                               return TEXT("Unknown");
+	}
 }
 
 const TCHAR* GetResultName(ESkillSlotResult Result)
@@ -132,7 +151,7 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 		++Removed;
 		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s slot %d skill %s removed: %s"),
-			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
+			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultId(Result));
 	}
 	return Removed;
 }

@@ -325,12 +325,12 @@ namespace
 	{
 		switch (Type)
 		{
-		case EStoryValueType::Number:       return TEXT("数");
-		case EStoryValueType::Rank:         return TEXT("序列");
-		case EStoryValueType::Text:         return TEXT("文字");
-		case EStoryValueType::Bool:         return TEXT("是否");
-		case EStoryValueType::Civilization: return TEXT("文明");
-		case EStoryValueType::List:         return TEXT("列表");
+		case EStoryValueType::Number:       return TEXT("number");
+		case EStoryValueType::Rank:         return TEXT("rank");
+		case EStoryValueType::Text:         return TEXT("text");
+		case EStoryValueType::Bool:         return TEXT("yes/no");
+		case EStoryValueType::Civilization: return TEXT("civilization");
+		case EStoryValueType::List:         return TEXT("list");
 		default:                            return TEXT("?");
 		}
 	}
@@ -446,7 +446,7 @@ namespace
 		const FStoryDef* Story = nullptr;
 		TArray<FString>* Errors = nullptr;
 
-		void Error(const FString& Text) const { Errors->Add(FString::Printf(TEXT("%s：%s"), *Where, *Text)); }
+		void Error(const FString& Text) const { Errors->Add(FString::Printf(TEXT("%s: %s"), *Where, *Text)); }
 		bool IsWho(const FString& Who) const { return Who == WorldWho || (Story && Story->FindRole(Who)); }
 	};
 
@@ -689,7 +689,7 @@ namespace
 		Out.File = File;
 		Out.Id = GetString(Obj, TEXT("Id"));
 		FParseContext Ctx;
-		Ctx.Where = FString::Printf(TEXT("%s · %s"), *File, Out.Id.IsEmpty() ? TEXT("(没写 Id)") : *Out.Id);
+		Ctx.Where = FString::Printf(TEXT("%s · %s"), *File, Out.Id.IsEmpty() ? TEXT("(no Id)") : *Out.Id);
 		Ctx.Story = &Out;
 		Ctx.Errors = &OutErrors;
 		const int32 ErrorsBefore = OutErrors.Num();
@@ -922,14 +922,14 @@ namespace
 		{
 		case EStoryValueType::Number:       return FMath::IsNearlyEqual(V.Number, FMath::RoundToDouble(V.Number)) ? FString::Printf(TEXT("%d"), (int32)FMath::RoundToDouble(V.Number)) : FString::Printf(TEXT("%.1f"), V.Number);
 		case EStoryValueType::Rank:         return GetSequenceRankName((ESequenceRank)FMath::Clamp((int32)V.Number, 0, (int32)ESequenceRank::Num - 1));
-		case EStoryValueType::Bool:         return V.Number != 0.0 ? TEXT("是") : TEXT("否");
-		case EStoryValueType::Text:         return V.Text.IsEmpty() ? TEXT("（空）") : V.Text;
+		case EStoryValueType::Bool:         return XWText::Str(V.Number != 0.0 ? TEXT("Story.Value.Yes") : TEXT("Story.Value.No"));
+		case EStoryValueType::Text:         return V.Text.IsEmpty() ? XWText::Str(TEXT("Story.Value.Empty")) : V.Text;
 		case EStoryValueType::Civilization:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(V.Civ);
-			return Civ ? Civ->Name : V.Civ.IsSet() ? TEXT("（已覆灭的文明）") : TEXT("（无文明）");
+			return Civ ? Civ->Name : XWText::Str(V.Civ.IsSet() ? TEXT("Story.Value.FallenCiv") : TEXT("Story.Value.NoCiv"));
 		}
-		case EStoryValueType::List:         return FString::Join(V.List, TEXT("、"));
+		case EStoryValueType::List:         return FString::Join(V.List, *XWText::Str(TEXT("Common.ListSep")));
 		default:                            return TEXT("?");
 		}
 	}
@@ -953,12 +953,12 @@ namespace
 		const FField* LeftField = nullptr;
 		FValue L;
 		const EGet LeftGet = GetOperand(World, Leaf.Left, Binding, LeftField, L);
-		if (LeftGet == EGet::Unbound) { OutNote = FString::Printf(TEXT("要等「%s」定了"), *Leaf.Left.Who); return EStoryTruth::Unknown; }
-		if (LeftGet == EGet::Gone) { OutNote = TEXT("取不到（人没了）"); return EStoryTruth::False; }
-		if (LeftGet == EGet::NoValue) { OutNote = TEXT("没有这个值（比如从没有过这种经历），算不满足"); return EStoryTruth::False; }
+		if (LeftGet == EGet::Unbound) { OutNote = FString::Printf(TEXT("waiting for \"%s\" to be bound"), *Leaf.Left.Who); return EStoryTruth::Unknown; }
+		if (LeftGet == EGet::Gone) { OutNote = TEXT("cannot read (person gone)"); return EStoryTruth::False; }
+		if (LeftGet == EGet::NoValue) { OutNote = TEXT("no such value (e.g. never had this experience), counts as false"); return EStoryTruth::False; }
 		if (!LeftField->bWired)
 		{
-			OutNote = FString::Printf(TEXT("占位：「%s」还没接数据，先当不满足"), *LeftField->Name);
+			OutNote = FString::Printf(TEXT("placeholder: \"%s\" is not wired yet, counts as false"), *LeftField->Name);
 			UE_LOG(LogTemp, Verbose, TEXT("[XW.Story] %s"), *OutNote);
 			return EStoryTruth::False;
 		}
@@ -970,10 +970,10 @@ namespace
 		{
 			const FField* RightField = nullptr;
 			const EGet RightGet = GetOperand(World, Leaf.Right, Binding, RightField, R);
-			if (RightGet == EGet::Unbound) { OutNote += FString::Printf(TEXT("；要等「%s」定了"), *Leaf.Right.Who); return EStoryTruth::Unknown; }
-			if (RightGet == EGet::Gone || RightGet == EGet::NoValue) { OutNote += TEXT("；右边取不到"); return EStoryTruth::False; }
-			if (!RightField->bWired) { OutNote += FString::Printf(TEXT("；占位：「%s」还没接数据"), *RightField->Name); return EStoryTruth::False; }
-			OutNote += FString::Printf(TEXT("，%s.%s = %s"), *Leaf.Right.Who, *Leaf.Right.Field, *DescribeValue(World, RightField, R));
+			if (RightGet == EGet::Unbound) { OutNote += FString::Printf(TEXT("; waiting for \"%s\" to be bound"), *Leaf.Right.Who); return EStoryTruth::Unknown; }
+			if (RightGet == EGet::Gone || RightGet == EGet::NoValue) { OutNote += TEXT("; right side cannot be read"); return EStoryTruth::False; }
+			if (!RightField->bWired) { OutNote += FString::Printf(TEXT("; placeholder: \"%s\" is not wired yet"), *RightField->Name); return EStoryTruth::False; }
+			OutNote += FString::Printf(TEXT(", %s.%s = %s"), *Leaf.Right.Who, *Leaf.Right.Field, *DescribeValue(World, RightField, R));
 		}
 		else
 		{
@@ -1008,7 +1008,7 @@ namespace
 			{
 				const FPersonHandle* Main = Binding.Roles.Find(Binding.MainRole);
 				const FPerson* MainPerson = Main && Main->IsSet() ? World.GetEntities().FindPerson(*Main) : nullptr;
-				if (!MainPerson) { OutNote += FString::Printf(TEXT("；「本国」要等主角色「%s」定了"), *Binding.MainRole); return EStoryTruth::Unknown; }
+				if (!MainPerson) { OutNote += FString::Printf(TEXT("; \"Own\" waits for the main role \"%s\" to be bound"), *Binding.MainRole); return EStoryTruth::Unknown; }
 				bSame = L.Civ.IsSet() && L.Civ == MainPerson->Civilization;
 			}
 			else if (Leaf.Right.Literal == TEXT("YogCiv")) { bSame = L.Civ.IsSet() && World.IsOneCityCivilization(L.Civ); }
@@ -1029,22 +1029,22 @@ namespace
 	EStoryTruth EvaluateNode(const FXWWorld& World, const FStoryCondition& Node, const FStoryBinding& Binding, TArray<FString>* Trace, int32 Depth)
 	{
 		const FString Indent = FString::ChrN(Depth * 2, TEXT(' '));
-		auto Mark = [](EStoryTruth T) { return T == EStoryTruth::True ? TEXT("✓") : T == EStoryTruth::False ? TEXT("✗") : TEXT("？"); };
+		auto Mark = [](EStoryTruth T) { return T == EStoryTruth::True ? TEXT("✓") : T == EStoryTruth::False ? TEXT("✗") : TEXT("?"); };
 		if (Node.Logic == EStoryLogic::Leaf)
 		{
 			FString Note;
 			const EStoryTruth T = EvaluateLeaf(World, Node, Binding, Note);
-			if (Trace) { Trace->Add(FString::Printf(TEXT("%s%s %s（%s）"), *Indent, Mark(T), *Node.Text, *Note)); }
+			if (Trace) { Trace->Add(FString::Printf(TEXT("%s%s %s (%s)"), *Indent, Mark(T), *Node.Text, *Note)); }
 			return T;
 		}
 		if (Node.Logic == EStoryLogic::Not)
 		{
-			if (Trace) { Trace->Add(Indent + TEXT("不：")); }
+			if (Trace) { Trace->Add(Indent + TEXT("not:")); }
 			const EStoryTruth T = Node.Children.Num() > 0 ? EvaluateNode(World, Node.Children[0], Binding, Trace, Depth + 1) : EStoryTruth::True;
 			return T == EStoryTruth::Unknown ? T : (T == EStoryTruth::True ? EStoryTruth::False : EStoryTruth::True);
 		}
 		const bool bAll = Node.Logic == EStoryLogic::All;
-		if (Trace && (Depth > 0 || !bAll)) { Trace->Add(Indent + (bAll ? TEXT("全部：") : TEXT("任一："))); }
+		if (Trace && (Depth > 0 || !bAll)) { Trace->Add(Indent + (bAll ? TEXT("all:") : TEXT("any:"))); }
 		bool bUnknown = false;
 		bool bDecided = false;
 		for (const FStoryCondition& Child : Node.Children)
@@ -1269,7 +1269,7 @@ namespace
 {
 	const TCHAR* TruthName(EStoryTruth T)
 	{
-		return T == EStoryTruth::True ? TEXT("满足") : T == EStoryTruth::False ? TEXT("不满足") : TEXT("未定");
+		return T == EStoryTruth::True ? TEXT("true") : T == EStoryTruth::False ? TEXT("false") : TEXT("unknown");
 	}
 
 	void AddTrace(TArray<FString>& OutLines, const TArray<FString>& Trace)
@@ -1379,8 +1379,8 @@ FString FormatText(const FXWWorld& World, const FString& Text, const FStoryBindi
 		Op.bField = true; Op.Who = Who; Op.Field = Field ? Field->Name : Path; Op.Param = Param;
 		FValue V;
 		const FField* Got = nullptr;
-		if (Field && Field->bWired && GetOperand(World, Op, Binding, Got, V) == EGet::Ok) { Out += (Got->Type == EStoryValueType::Text && V.Text.IsEmpty()) ? FString(TEXT("无")) : DescribeValue(World, Got, V); }
-		else { Out += TEXT("？"); }
+		if (Field && Field->bWired && GetOperand(World, Op, Binding, Got, V) == EGet::Ok) { Out += (Got->Type == EStoryValueType::Text && V.Text.IsEmpty()) ? XWText::Str(TEXT("Story.Value.None")) : DescribeValue(World, Got, V); }
+		else { Out += XWText::Str(TEXT("Common.QuestionMark")); }
 		From = Close + 1;
 	}
 	return Out;

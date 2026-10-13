@@ -105,7 +105,7 @@ namespace
 			FProgressNode Node;
 			FString Text;
 			const int32 ErrorsBefore = OutErrors.Num();
-			auto Where = [&]() { return FString::Printf(TEXT("%s 第 %d 个节点「%s」"), ProgressFile, Index + 1, *Node.Id.ToString()); };
+			auto Where = [&]() { return FString::Printf(TEXT("%s node #%d \"%s\""), ProgressFile, Index + 1, *Node.Id.ToString()); };
 
 			if (!O.TryGetStringField(TEXT("id"), Text) || Text.IsEmpty())
 			{
@@ -237,7 +237,7 @@ namespace
 
 	struct FTreeCheckRegistrar
 	{
-		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree 引用"), &CheckTreeReferences); }
+		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree references"), &CheckTreeReferences); }
 	} GTreeCheck;
 }
 

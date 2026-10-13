@@ -616,8 +616,8 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 		TArray<FString> Choices;
 		for (int32 C : R.Choices) { Choices.Add(FString::FromInt(C)); }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(R.Civ);
-		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("（等玩家选）")) : R.bAwaitingModel ? FString(TEXT("（等大模型选）"))
-			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), R.bByPlayer ? TEXT("（玩家）") : R.bByModel ? TEXT("（大模型）") : TEXT(""));
+		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("(waiting for the player)")) : R.bAwaitingModel ? FString(TEXT("(waiting for the model)"))
+			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" -> ")) : TEXT("(no choice)"), R.bByPlayer ? TEXT(" (player)") : R.bByModel ? TEXT(" (model)") : TEXT(""));
 		OutLines.Add(FString::Printf(TEXT("  turn %d %s%s | %s | chose %s | %s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT(" (%s)"), *Civ->Name) : TEXT(""),
 			Roles.Num() > 0 ? *FString::Join(Roles, TEXT(", ")) : TEXT("no roles"), *Chosen, *R.Summary));
 	}

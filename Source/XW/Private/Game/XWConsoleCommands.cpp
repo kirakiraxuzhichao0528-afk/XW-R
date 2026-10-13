@@ -457,14 +457,13 @@ void RunSimulation(const TArray<FString>& Args)
 					World.GetEntities().FindPerson(City->Governor);
 
 				CityText += FString::Printf(
-					TEXT("%s%s(pop %d @ %d,%d | serenity %.0f/%.0f=%+.0f %s | %s %s)"),
+					TEXT("%s%s(pop %d @ %d,%d | serenity %.0f/%.0f=%+.0f %s | lord %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
 					City->CenterTile / World.GetGrid().GetWidth(),
 					Serenity.GetTotal(), Serenity.Required, Serenity.GetSurplus(),
-					GetSerenityLevelName(Serenity.GetLevel()),
-					*XWGovernor::GetLordTitle(CityHandle, World),
+					GetSerenityLevelId(Serenity.GetLevel()),
 					Governor ? *Governor->Name
 						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
 							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));
@@ -476,7 +475,7 @@ void RunSimulation(const TArray<FString>& Args)
 				CityText += FString::Printf(
 					TEXT("(loyalty %.0f %s | citizens%+.1f serenity%+.0f governor%+.0f faith%+.0f buildings%+.0f government%+.1f)"),
 					City->Loyalty,
-					GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty)),
+					GetLoyaltyLevelId(GetLoyaltyLevel(City->Loyalty)),
 					Pressure.Contributions[(int32)ELoyaltyPressure::CitizenPressure],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Serenity],
 					Pressure.Contributions[(int32)ELoyaltyPressure::Governor],
@@ -494,7 +493,7 @@ void RunSimulation(const TArray<FString>& Args)
 				*Civ->Name,
 				God ? *God->Name : TEXT("NO GOD"),
 				(God && God->bIsPlayerGod) ? TEXT(" (player god)") : TEXT(""),
-				Gov ? *Gov->DisplayName : TEXT("none"),
+				Gov ? *Gov->Id.ToString() : TEXT("none"),
 				Gov ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("none") : *CityText);

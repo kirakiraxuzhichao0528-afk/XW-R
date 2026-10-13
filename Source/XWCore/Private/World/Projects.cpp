@@ -92,7 +92,7 @@ namespace
 	{
 		FProjectCheckRegistrar()
 		{
-			XWData::RegisterCheck(TEXT("Projects 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("Projects references"), [](TArray<FString>& OutErrors)
 			{
 				for (const FProjectDef& D : ProjectStorage())
 				{

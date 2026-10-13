@@ -79,7 +79,7 @@ namespace
 					FString Text;
 					O.TryGetStringField(TEXT("id"), Text);
 					G.Id = FName(*Text);
-					const FString Where = FString::Printf(TEXT("%s 政体「%s」"), PolicyFile, *Text);
+					const FString Where = FString::Printf(TEXT("%s government \"%s\""), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
 					if (Text.IsEmpty() || Ids.Contains(G.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
 					O.TryGetStringField(TEXT("name"), G.DisplayName);
@@ -129,7 +129,7 @@ namespace
 					FString Text;
 					O.TryGetStringField(TEXT("id"), Text);
 					C.Id = FName(*Text);
-					const FString Where = FString::Printf(TEXT("%s 政令「%s」"), PolicyFile, *Text);
+					const FString Where = FString::Printf(TEXT("%s policy \"%s\""), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
 					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
 					O.TryGetStringField(TEXT("name"), C.DisplayName);

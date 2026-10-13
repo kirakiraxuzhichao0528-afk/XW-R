@@ -181,7 +181,7 @@ int32 ApplyToCharacter(UXWCM2DCharacterComponent* Character, const FAppearance& 
 			//    会表现为"这批人怎么都不戴头盔"，⭐ 查不到这儿来。
 			UE_LOG(LogTemp, Warning,
 				TEXT("[XW] Appearance bridge cannot resolve part %s in slot %s; treated as empty. Are the XWCore catalog and the asset table out of sync?"),
-				GetAppearanceSlotName(Slot), *PartName.ToString());
+				GetAppearanceSlotId(Slot), *PartName.ToString());
 
 			Character->UnequipPart(Type);
 			++Unresolved;

@@ -19,6 +19,21 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
+const TCHAR* GetSerenityLevelId(ESerenityLevel Level)
+{
+	switch (Level)
+	{
+	case ESerenityLevel::Peace:   return TEXT("Peace");
+	case ESerenityLevel::Serene:  return TEXT("Serene");
+	case ESerenityLevel::Calm:    return TEXT("Calm");
+	case ESerenityLevel::Uneasy:  return TEXT("Uneasy");
+	case ESerenityLevel::Fearful: return TEXT("Fearful");
+	case ESerenityLevel::Turmoil: return TEXT("Turmoil");
+	case ESerenityLevel::Frenzy:  return TEXT("Frenzy");
+	default:                      return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetSerenityLevelName(ESerenityLevel Level)
 {
 	switch (Level)

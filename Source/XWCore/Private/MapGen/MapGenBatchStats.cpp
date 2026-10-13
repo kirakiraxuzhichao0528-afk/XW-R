@@ -178,7 +178,7 @@ FString FMapGenBatchStats::ToReport() const
 {
 	if (MapCount <= 0)
 	{
-		return TEXT("没有统计到任何地图。");
+		return TEXT("No maps were measured.");
 	}
 
 	const double Maps = (double)MapCount;
@@ -191,76 +191,76 @@ FString FMapGenBatchStats::ToReport() const
 	};
 
 	FString Out;
-	Out += FString::Printf(TEXT("=== 地图生成批量统计 · %d 张 ===\n\n"), MapCount);
+	Out += FString::Printf(TEXT("=== Map generation batch stats: %d maps ===\n\n"), MapCount);
 
 	Out += FString::Printf(
-		TEXT("耗时      平均 %.1f ms   最慢 %.1f ms   合计 %.1f s\n"),
+		TEXT("Time         average %.1f ms   slowest %.1f ms   total %.1f s\n"),
 		TotalMs / Maps, MaxMs, TotalMs / 1000.0);
 
 	if (MalformedMaps > 0)
 	{
 		Out += FString::Printf(
-			TEXT("⚠️⚠️ 结构不完整的图 %d 张 —— 这一项应恒为 0\n"), MalformedMaps);
+			TEXT("Malformed maps %d (must always be 0)\n"), MalformedMaps);
 	}
 
-	Out += TEXT("\n--- 海陆 ---\n");
+	Out += TEXT("\n--- Land and sea ---\n");
 	Out += FString::Printf(
-		TEXT("陆地占比  平均 %.1f%%   最低 %.1f%%   最高 %.1f%%   目标 %.1f%%\n"),
+		TEXT("Land ratio   average %.1f%%   min %.1f%%   max %.1f%%   target %.1f%%\n"),
 		100.0 * LandRatioSum / Maps, 100.0 * LandRatioMin, 100.0 * LandRatioMax,
 		100.0 * TargetLandRatio);
 	Out += FString::Printf(
-		TEXT("起伏      丘陵占陆地 %.1f%%   山脉占陆地 %.1f%%\n"),
+		TEXT("Relief       hills %.1f%% of land   mountains %.1f%% of land\n"),
 		Pct((double)HillCells, Land), Pct((double)MountainCells, Land));
 
-	Out += TEXT("\n--- 基础地形（占全图） ---\n");
+	Out += TEXT("\n--- Terrain (of all tiles) ---\n");
 	for (int32 i = 0; i < (int32)ETerrainType::Num; ++i)
 	{
 		if (TerrainCells[i] == 0) { continue; }
 		Out += FString::Printf(TEXT("  %-8s %5.1f%%\n"),
-			GetTerrainName((ETerrainType)i), Pct((double)TerrainCells[i], Cells));
+			GetTerrainId((ETerrainType)i), Pct((double)TerrainCells[i], Cells));
 	}
 
-	Out += TEXT("\n--- 地貌（占陆地） ---\n");
+	Out += TEXT("\n--- Features (of land) ---\n");
 	for (int32 i = 1; i < (int32)EFeatureType::Num; ++i)   // 跳过 None
 	{
 		if (FeatureCells[i] == 0) { continue; }
 		Out += FString::Printf(TEXT("  %-10s %5.1f%%\n"),
-			GetFeatureName((EFeatureType)i), Pct((double)FeatureCells[i], Land));
+			GetFeatureId((EFeatureType)i), Pct((double)FeatureCells[i], Land));
 	}
 
-	Out += TEXT("\n--- 水文 ---\n");
+	Out += TEXT("\n--- Water ---\n");
 	Out += FString::Printf(
-		TEXT("河段      平均 %.0f 条 / 图\n"), (RiverEdgeHalves / 2.0) / Maps);
+		TEXT("River edges  average %.0f per map\n"), (RiverEdgeHalves / 2.0) / Maps);
 	Out += FString::Printf(
-		TEXT("临河陆地  %.1f%% 的陆地\n"), Pct((double)LandNextToRiverCells, Land));
+		TEXT("Riverside    %.1f%% of land\n"), Pct((double)LandNextToRiverCells, Land));
 	Out += FString::Printf(
-		TEXT("湖泊      平均 %.1f 格 / 图\n"), (double)LakeCells / Maps);
+		TEXT("Lakes        average %.1f tiles per map\n"), (double)LakeCells / Maps);
 
-	Out += TEXT("\n--- 内容投放 ---\n");
+	Out += TEXT("\n--- Content ---\n");
 	Out += FString::Printf(
-		TEXT("资源      %.1f%% 的陆地   平均 %.0f 处 / 图\n"),
+		TEXT("Resources    %.1f%% of land   average %.0f per map\n"),
 		Pct((double)ResourceCells, Land), (double)ResourceCells / Maps);
 
 	const double LandmarkRate = 100.0 * LandmarkConstraintOkMaps / Maps;
 	Out += FString::Printf(
-		TEXT("神迹      硬约束满足率 %.2f%%（%d / %d）%s\n"),
+		TEXT("Landmarks    hard constraint met %.2f%% (%d / %d)%s\n"),
 		LandmarkRate, LandmarkConstraintOkMaps, MapCount,
-		LandmarkConstraintOkMaps == MapCount ? TEXT("") : TEXT("   ⏳ 神迹内容待设计，未升级为硬失败"));
+		LandmarkConstraintOkMaps == MapCount ? TEXT("") : TEXT("   (landmark content not designed yet; not a hard failure)"));
 	Out += FString::Printf(
-		TEXT("          平均 %.1f 处 / 图   重试 平均 %.0f 次、最多 %d 次\n"),
+		TEXT("             average %.1f per map   retries average %.0f, max %d\n"),
 		(double)LandmarkTotal / Maps, (double)LandmarkRetryTotal / Maps, LandmarkRetryMax);
 
 	const double StartRate = 100.0 * StartConstraintOkMaps / Maps;
 	Out += FString::Printf(
-		TEXT("起始点    满足率 %.2f%%（%d / %d）%s\n"),
+		TEXT("Start points met %.2f%% (%d / %d)%s\n"),
 		StartRate, StartConstraintOkMaps, MapCount,
-		StartConstraintOkMaps == MapCount ? TEXT("   ★ 这一项必须是 100%") : TEXT("   ⚠️⚠️ 未达 100%，是缺陷"));
+		StartConstraintOkMaps == MapCount ? TEXT("   (must be 100%)") : TEXT("   BELOW 100%: this is a bug"));
 	Out += FString::Printf(
-		TEXT("          图内评分方差 平均 %.1f（越小越公平）\n"),
+		TEXT("             score variance within a map average %.1f (lower is fairer)\n"),
 		StartScoreVarianceSum / Maps);
 
 	Out += FString::Printf(
-		TEXT("语义地标  存在率 %.2f%%   平均 %.1f 条 / 图\n"),
+		TEXT("Semantic tags present %.2f%%   average %.1f per map\n"),
 		100.0 * SemanticTagPresentMaps / Maps, (double)SemanticTagTotal / Maps);
 
 	return Out;

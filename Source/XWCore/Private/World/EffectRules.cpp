@@ -169,7 +169,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Incoming.SourceRelation = ESourceRelation::SameSource;
 			Rule.Resolution = EStackPolicy::RefreshDuration;
 			Rule.DurationResolution = EDurationResolution::KeepIncoming;
-			Rule.Why = TEXT("⭐ 自己重复点火 = 续烧，不是烧两倍");
+			Rule.Why = TEXT("The same caster igniting again renews the burn instead of burning twice");
 		}
 
 		// --- ⑦ 免疫：同类只留一个 ------------------------------------------
@@ -180,7 +180,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Resolution = EStackPolicy::KeepStronger;
 			Rule.ComparisonBasis = EComparisonBasis::RemainingDuration;
 			Rule.DurationResolution = EDurationResolution::KeepLonger;
-			Rule.Why = TEXT("⭐ 两个洞察没有意义，留久的那个");
+			Rule.Why = TEXT("Two insights mean nothing; keep the longer one");
 		}
 
 		// --- ⑧ 兜底 --------------------------------------------------------

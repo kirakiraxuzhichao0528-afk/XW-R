@@ -56,6 +56,7 @@ enum class ESkillSlotResult : uint8
 namespace XWSkillSlots
 {
 	XWCORE_API const TCHAR* GetResultName(ESkillSlotResult Result);
+XWCORE_API const TCHAR* GetResultId(ESkillSlotResult Result);   // 英文 Id（日志用，日语版 T-5d）
 
 	/** @param Slot 0 起（0 = 槽 1） */
 	XWCORE_API ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle Person, int32 Slot, FName Skill);

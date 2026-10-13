@@ -715,7 +715,7 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	Command.Source = ECommandSource::Player;
 	if (!Command.Issuer.IsSet()) { Command.Issuer = XWDiplomacy::GetKing(*World, Civ); }
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbName(Command.Verb), *Result.Text);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
 }
 

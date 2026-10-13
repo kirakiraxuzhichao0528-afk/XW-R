@@ -283,15 +283,13 @@ FString XWMapGenParams::BuildStatsSummary(const FMapGenContext& Context, double 
 		return Land > 0 ? 100.0f * Count / Land : 0.0f;
 	};
 
-	return FString::Printf(
-		TEXT("生成耗时 %.1f ms   |   共 %d 格，陆地 %d (%.1f%%)   丘陵 %.1f%%  山脉 %.1f%%\n")
-		TEXT("临河陆地 %.1f%%   湖泊 %d 格   资源 %d 格\n")
-		TEXT("大陆 %d 块   神迹 %d 处（重试 %d 次）   起始点 %d 个   语义标签 %d 条"),
-		GenerationMs, HexCount, Land, LandPercent,
-		OfLand(Hills), OfLand(Mountains), OfLand(RiverAdjacent), Lakes, Resources,
-		Context.ContinentSizes.Num(), Context.LandmarkTiles.Num(),
-		Context.LandmarkPlacementRetries, Context.StartPositions.Num(),
-		Context.SemanticTags.Num());
+	return XWText::Fmt(TEXT("WorldGen.Stats"),
+		TEXT("Ms"), XWText::Num(GenerationMs, 1), TEXT("Tiles"), XWText::Int(HexCount), TEXT("Land"), XWText::Int(Land), TEXT("LandPct"), XWText::Num(LandPercent, 1),
+		TEXT("Hills"), XWText::Num(OfLand(Hills), 1), TEXT("Mountains"), XWText::Num(OfLand(Mountains), 1), TEXT("River"), XWText::Num(OfLand(RiverAdjacent), 1),
+		TEXT("Lakes"), XWText::Int(Lakes), TEXT("Resources"), XWText::Int(Resources),
+		TEXT("Continents"), XWText::Int(Context.ContinentSizes.Num()), TEXT("Landmarks"), XWText::Int(Context.LandmarkTiles.Num()),
+		TEXT("Retries"), XWText::Int(Context.LandmarkPlacementRetries), TEXT("Starts"), XWText::Int(Context.StartPositions.Num()),
+		TEXT("Tags"), XWText::Int(Context.SemanticTags.Num()));
 }
 
 FText XWMapGenDebug::GetViewDisplayName(EMapGenDebugView View)

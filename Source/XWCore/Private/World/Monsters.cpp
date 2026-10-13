@@ -686,7 +686,7 @@ int32 CreateNest(FXWWorld& World, int32 Tile)
 	if (!Nest.Mother.IsSet()) { return INDEX_NONE; }
 	Nest.Scout = SpawnNear(World, Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ true));
 	Nest.LastSpawnTurn = World.GetCurrentTurn();
-	UE_LOG(LogTemp, Log, TEXT("[XW] Nest appeared at tile %d (%s)"), Tile, GetMonsterHabitatName(Nest.Habitat));
+	UE_LOG(LogTemp, Log, TEXT("[XW] Nest appeared at tile %d (%s)"), Tile, GetMonsterHabitatId(Nest.Habitat));
 	return World.MonsterNests.Add(MoveTemp(Nest));
 }
 

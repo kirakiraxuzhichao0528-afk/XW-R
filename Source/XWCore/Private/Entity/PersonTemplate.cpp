@@ -215,7 +215,7 @@ namespace
 				FString Id;
 				O.TryGetStringField(TEXT("id"), Id);
 				T.Id = FName(*Id);
-				const FString Where = FString::Printf(TEXT("%s 模板「%s」"), TemplateFile, *Id);
+				const FString Where = FString::Printf(TEXT("%s template \"%s\""), TemplateFile, *Id);
 				const int32 Before = OutErrors.Num();
 
 				ParseDistribution(O, TEXT("reasonCapacity"), Where, T.ReasonCapacity, OutErrors);
