@@ -2168,7 +2168,7 @@ namespace
 			XWYogStart::RecommendSites(*Mode->GetSimWorldForDev(), 1, Sites);
 			Tile = Sites.Num() > 0 ? Sites[0] : INDEX_NONE;
 		}
-		const FString Name = Args.Num() >= 2 ? Args[1] : FString(TEXT("犹格之城"));
+		const FString Name = Args.Num() >= 2 ? Args[1] : XWText::Str(TEXT("Demo.DefaultCapitalName"));
 		const EYogStartResult Result = Mode->FoundYogCapital(Tile, Name);
 		XW_DEV_LOG(TEXT("Found capital at tile %d, %s: %s"), Tile, *Name, GetYogStartResultName(Result));
 	}

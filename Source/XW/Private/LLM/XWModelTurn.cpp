@@ -343,7 +343,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				TArray<FModelParsedAnswer> Parsed;
 				TArray<FString> Issues;
 				if (!Reply.bOk) { Error = Reply.Error; }
-				else if (Args.IsEmpty()) { Error = TEXT("没有调用工具"); }
+				else if (Args.IsEmpty()) { Error = TEXT("the tool was not called"); }
 				else
 				{
 					XWModelPrompt::Parse(W, *Request, Args, S->Skip, Parsed, Issues);

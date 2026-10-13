@@ -220,6 +220,17 @@ namespace
 	FXWDataTableRegistrar GTextTable(TEXT("ChronicleText"), [](TArray<FString>& OutErrors) { LoadText(OutErrors); });
 }
 
+FString DescribeId(FName Id)
+{
+	if (Id.IsNone()) { return FString(); }
+	FString Base = Id.ToString();
+	const bool bKept = Base.RemoveFromEnd(TEXT(".Kept"));
+	const FString Key = TEXT("Chronicle.Id.") + Base;
+	FString Out = XWText::Has(*Key) ? XWText::Str(*Key) : Base;
+	if (bKept) { Out += XWText::Str(TEXT("Chronicle.Id.Kept")); }
+	return Out;
+}
+
 FString Describe(const FChronicleEntry& Entry)
 {
 	if (!TextLoaded())
@@ -237,16 +248,7 @@ FString Describe(const FChronicleEntry& Entry)
 	}
 	if (Text.IsEmpty()) { Text = FString::Printf(TEXT("第 {Turn} 回合：%s {Subject}"), GetChronicleKindName(Entry.Kind)); }
 	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
-	auto DescribeId = [](FName Id) -> FString
-	{
-		if (Id.IsNone()) { return FString(); }
-		FString Base = Id.ToString();
-		const bool bKept = Base.RemoveFromEnd(TEXT(".Kept"));
-		const FString Key = TEXT("Chronicle.Id.") + Base;
-		FString Out = XWText::Has(*Key) ? XWText::Str(*Key) : Base;
-		if (bKept) { Out += XWText::Str(TEXT("Chronicle.Id.Kept")); }
-		return Out;
-	};
+	auto DescribeId = [](FName Id) { return XWChronicle::DescribeId(Id); };
 	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
 	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : FString::Printf(TEXT("第 %d 个时代"), V + 1); };
 	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));

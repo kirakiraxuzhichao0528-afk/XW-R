@@ -226,6 +226,8 @@ namespace XWChronicle
 	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）
 	 */
 	XWCORE_API FString Describe(const FChronicleEntry& Entry);
+	/** 记录里的英文 Id（身份、传教打断原因…）的显示名：查文字表 `Chronicle.Id.<Id>`，`<原因>.Kept` 加「进度保留」；表里没有的照原样（日语版 T-1d / T-4e） */
+	XWCORE_API FString DescribeId(FName Id);
 
 	// ---- 各类的写入（C1）：调用方只管在发生的那一刻调 ----
 
