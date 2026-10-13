@@ -9,6 +9,7 @@
 #include "Progress/ProgressTypes.h"
 #include "World/Creeds.h"
 #include "World/YieldTypes.h"
+#include "Core/XWText.h"
 
 namespace XWAIRules
 {
@@ -173,7 +174,7 @@ namespace
 				Def.Adjusts.Add(A);
 			}
 			if (!bOk) { continue; }
-			Def.AdjustText = FString::Join(Items, TEXT("、"));
+			Def.AdjustText = FString::Join(Items, *XWText::Str(TEXT("Common.ListSep")));
 			Out.Add(MoveTemp(Def));
 		}
 		DirectionStorage() = MoveTemp(Out);

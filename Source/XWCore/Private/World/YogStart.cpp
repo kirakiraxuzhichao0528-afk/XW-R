@@ -145,12 +145,12 @@ const FProtagonistDef& GetProtagonist()
 
 FString WhyNotSite(const FXWWorld& World, int32 Tile)
 {
-	if (!World.GetGrid().IsValidIndex(Tile)) { return TEXT("不是地图上的格"); }
+	if (!World.GetGrid().IsValidIndex(Tile)) { return XWText::Str(TEXT("YogStart.NotOnMap")); }
 	const FTile& T = World.GetMap().GetTile(Tile);
-	if (T.IsWater()) { return TEXT("水域不能建城"); }
-	if (T.Elevation == EElevationType::Mountains) { return TEXT("山脉不能建城"); }
-	if (T.Landmark.IsValid() || World.GetMap().HasConstructedWonder(Tile)) { return TEXT("神迹所在的格不能建城"); }
-	if (World.GetCities().GetTileOwner(Tile).IsSet()) { return TEXT("已经是别的城的领土"); }
+	if (T.IsWater()) { return XWText::Str(TEXT("YogStart.Water")); }
+	if (T.Elevation == EElevationType::Mountains) { return XWText::Str(TEXT("YogStart.Mountains")); }
+	if (T.Landmark.IsValid() || World.GetMap().HasConstructedWonder(Tile)) { return XWText::Str(TEXT("YogStart.Landmark")); }
+	if (World.GetCities().GetTileOwner(Tile).IsSet()) { return XWText::Str(TEXT("YogStart.Territory")); }
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 	for (FCityHandle H : Cities)
@@ -158,13 +158,13 @@ FString WhyNotSite(const FXWWorld& World, int32 Tile)
 		const FCity* City = World.GetCities().Find(H);
 		if (City && World.GetGrid().GetDistance(Tile, City->CenterTile) < World.CityParams.MinDistanceBetweenCities)
 		{
-			return FString::Printf(TEXT("离「%s」太近（要隔 %d 格以上）"), *City->Name, World.CityParams.MinDistanceBetweenCities - 1);
+			return XWText::Fmt(TEXT("YogStart.TooClose"), TEXT("City"), FText::FromString(City->Name), TEXT("Gap"), XWText::Int(World.CityParams.MinDistanceBetweenCities - 1));
 		}
 	}
-	if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return TEXT("站不住人（孤台、断崖围住的格等）"); }
-	if (World.GetOccupancy().IsOccupied(Tile)) { return TEXT("有人站在这一格"); }
+	if (!XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return XWText::Str(TEXT("YogStart.NotStandable")); }
+	if (World.GetOccupancy().IsOccupied(Tile)) { return XWText::Str(TEXT("YogStart.Occupied")); }
 	// 上面说的原因和建城的合法判定要一致；万一判定多了新条件，至少别放过去
-	if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return TEXT("不能建城"); }
+	if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return XWText::Str(TEXT("YogStart.Invalid")); }
 	return FString();
 }
 

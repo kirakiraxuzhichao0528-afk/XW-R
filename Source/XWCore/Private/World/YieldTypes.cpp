@@ -50,7 +50,7 @@ FString FYields::ToString() const
 				GetYieldName((EYieldType)Index), Values[Index]));
 		}
 	}
-	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("  ")) : TEXT("无产出");
+	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("  ")) : XWText::Str(TEXT("Yield.None"));
 }
 
 FYields FYieldTable::ComputeTileYields(const FTile& Tile,

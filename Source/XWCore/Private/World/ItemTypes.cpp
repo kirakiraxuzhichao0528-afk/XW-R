@@ -36,7 +36,7 @@ FString FItemInstance::Describe() const
 			if (Index > 0) { Text += TEXT("·"); }
 			Text += Affixes[Index].ToString();
 		}
-		Result += FString::Printf(TEXT("（%s）"), *Text);
+		Result += XWText::Fmt(TEXT("PersonPanel.SlotNote"), TEXT("Note"), FText::FromString(Text));
 	}
 
 	return Result;

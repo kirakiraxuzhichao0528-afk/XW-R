@@ -9,6 +9,7 @@
 #include "World/Creeds.h"
 #include "World/Diplomacy.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWMoveOrders
 {
@@ -29,19 +30,19 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 {
 	FMovePlan Out;
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
-	if (!P || !P->IsOnMap()) { Out.WhyNot = TEXT("不在地图上"); return Out; }
-	if (P->IsIncapacitated()) { Out.WhyNot = TEXT("倒下了"); return Out; }
-	if (!World.GetGrid().IsValidIndex(Goal)) { Out.WhyNot = TEXT("没有这一格"); return Out; }
-	if (P->TileIndex == Goal) { Out.WhyNot = TEXT("已经站在这一格"); return Out; }
+	if (!P || !P->IsOnMap()) { Out.WhyNot = XWText::Str(TEXT("Move.NotOnMap")); return Out; }
+	if (P->IsIncapacitated()) { Out.WhyNot = XWText::Str(TEXT("Move.Downed")); return Out; }
+	if (!World.GetGrid().IsValidIndex(Goal)) { Out.WhyNot = XWText::Str(TEXT("Move.NoTile")); return Out; }
+	if (P->TileIndex == Goal) { Out.WhyNot = XWText::Str(TEXT("Move.Already")); return Out; }
 	const FMovementCostParams Move = World.GetMovementParamsFor(Handle);
-	if (!XWMovement::IsStandable(World.GetMap(), Goal, Move)) { Out.WhyNot = TEXT("那里站不了人（地形）"); return Out; }
+	if (!XWMovement::IsStandable(World.GetMap(), Goal, Move)) { Out.WhyNot = XWText::Str(TEXT("Move.Unstandable")); return Out; }
 	if (!World.CanStandAt(Handle, Goal))
 	{
-		Out.WhyNot = World.GetOccupancy().IsOccupied(Goal) ? TEXT("有人站在那一格") : TEXT("那一格进不去（别国领土不让进，或是城的市中心）");
+		Out.WhyNot = World.GetOccupancy().IsOccupied(Goal) ? XWText::Str(TEXT("Move.Occupied")) : XWText::Str(TEXT("Move.Blocked"));
 		return Out;
 	}
 	const FPathResult Path = World.PlanPath(Handle, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
-	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = TEXT("找不到路（断崖、孤台或水挡着）"); return Out; }
+	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT("Move.NoPath")); return Out; }
 
 	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
 	const float Full = P->MaxMovement + XWCreeds::GetEffect(World, P->Civilization, TEXT("PersonMovement"));

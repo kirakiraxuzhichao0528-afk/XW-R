@@ -10,6 +10,7 @@
 #include "World/AppeasementTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWItems
 {
@@ -384,7 +385,7 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 FString Describe(const FXWWorld& World, FItemHandle Handle)
 {
 	const FItemInstance* Item = World.Items.Find(Handle);
-	if (!Item) { return TEXT("（没有这件东西）"); }
+	if (!Item) { return XWText::Str(TEXT("Item.Missing")); }
 
 	const FItemDef* Def = FindDef(Item->DefId);
 	const FString Name = Def ? Def->DisplayName : Item->DefId.ToString();
@@ -393,9 +394,9 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 	if (Def && Def->Category == GetEquipmentCategory())
 	{
 		const FEquipmentSetDef* Set = XWEquipment::FindSet(Item->EquipmentSet);
-		FString Out = FString::Printf(TEXT("%s%s（%s%s）"), Set ? *Set->Name : TEXT(""), *Name,
-			GetAppeasementTierName((EAppeasementTier)Item->Tier),
-			Item->OvertierPieces > 0 ? *FString::Printf(TEXT("·越级 %d"), Item->OvertierPieces) : TEXT(""));
+		FString Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Set"), FText::FromString(Set ? Set->Name : FString()), TEXT("Name"), FText::FromString(Name),
+			TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)Item->Tier)),
+			TEXT("Over"), FText::FromString(Item->OvertierPieces > 0 ? XWText::Fmt(TEXT("Item.Overtier"), TEXT("Count"), XWText::Int(Item->OvertierPieces)) : FString()));
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 		{
 			if (Item->EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item->EquipmentBonus[A]); }
@@ -422,7 +423,7 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 			if (Index > 0) { Affixes += TEXT("·"); }
 			Affixes += Item->Affixes[Index].ToString();
 		}
-		Result += FString::Printf(TEXT("（%s）"), *Affixes);
+		Result += XWText::Fmt(TEXT("PersonPanel.SlotNote"), TEXT("Note"), FText::FromString(Affixes));
 	}
 
 	return Result;

@@ -222,8 +222,8 @@ namespace
 			const float Attr = FMath::Max(Person->GetEffectiveAttribute(EAttribute::Strength),
 				Person->GetEffectiveAttribute(EAttribute::Agility));
 			bGot = Check(Attr, World);
-			Detail = FString::Printf(TEXT("力量 / 敏捷取高 %.1f，成功率 %.0f%%，%s"),
-				Attr, GetCheckChance(Attr) * 100.0f, bGot ? TEXT("过了") : TEXT("没过"));
+			Detail = XWText::Fmt(TEXT("Treasure.CheckStrAgi"),
+				TEXT("Value"), XWText::Num(Attr, 1), TEXT("Percent"), XWText::Num(GetCheckChance(Attr) * 100.0f), TEXT("Result"), FText::FromString(XWText::Str(bGot ? TEXT("Treasure.Passed") : TEXT("Treasure.Failed"))));
 			break;
 		}
 		case ETreasureKind::Wreck:
@@ -231,8 +231,8 @@ namespace
 			const float Attr = FMath::Max(Person->GetEffectiveAttribute(EAttribute::Endurance),
 				Person->GetEffectiveAttribute(EAttribute::Intelligence));
 			bGot = Check(Attr, World);
-			Detail = FString::Printf(TEXT("耐力 / 智力取高 %.1f，成功率 %.0f%%，%s"),
-				Attr, GetCheckChance(Attr) * 100.0f, bGot ? TEXT("过了") : TEXT("没过"));
+			Detail = XWText::Fmt(TEXT("Treasure.CheckEndInt"),
+				TEXT("Value"), XWText::Num(Attr, 1), TEXT("Percent"), XWText::Num(GetCheckChance(Attr) * 100.0f), TEXT("Result"), FText::FromString(XWText::Str(bGot ? TEXT("Treasure.Passed") : TEXT("Treasure.Failed"))));
 			break;
 		}
 		case ETreasureKind::Grotto:
@@ -241,9 +241,9 @@ namespace
 			const float Agi = Person->GetEffectiveAttribute(EAttribute::Agility);
 			const bool bEnd = Check(End, World);
 			const bool bAgi = Check(Agi, World);
-			Detail = FString::Printf(TEXT("耐力 %.1f（%.0f%%）%s，敏捷 %.1f（%.0f%%）%s"),
-				End, GetCheckChance(End) * 100.0f, bEnd ? TEXT("过") : TEXT("没过"),
-				Agi, GetCheckChance(Agi) * 100.0f, bAgi ? TEXT("过") : TEXT("没过"));
+			Detail = XWText::Fmt(TEXT("Treasure.CheckBoth"),
+				TEXT("End"), XWText::Num(End, 1), TEXT("EndPercent"), XWText::Num(GetCheckChance(End) * 100.0f), TEXT("EndResult"), FText::FromString(XWText::Str(bEnd ? TEXT("Treasure.Pass") : TEXT("Treasure.Failed"))),
+				TEXT("Agi"), XWText::Num(Agi, 1), TEXT("AgiPercent"), XWText::Num(GetCheckChance(Agi) * 100.0f), TEXT("AgiResult"), FText::FromString(XWText::Str(bAgi ? TEXT("Treasure.Pass") : TEXT("Treasure.Failed"))));
 
 			bGot = bEnd && bAgi;
 			if (!bGot)
@@ -253,12 +253,12 @@ namespace
 				Person->BoundReason = FMath::Max(0.0f, Person->BoundReason - Lost);
 				Person->WoundedTroops += Lost;
 				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
-				Detail += FString::Printf(TEXT("，掉 %.0f 神性进伤兵池"), Lost);
+				Detail += XWText::Fmt(TEXT("Treasure.Lost"), TEXT("Amount"), XWText::Num(Lost));
 			}
 			break;
 		}
 		default:
-			Detail = TEXT("不判定");
+			Detail = XWText::Str(TEXT("Treasure.NoCheck"));
 			break;
 		}
 
@@ -280,7 +280,7 @@ namespace
 			const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 			const bool bFlawlessEra = Civ && Civ->Progress.Era >= World.TreasureParams.BarrowFlawlessFromEra;
 			Tier = (bFlawlessEra && Roll(World) < World.TreasureParams.BarrowFlawlessChance / 100.0f) ? EAppeasementTier::Flawless : EAppeasementTier::Fine;
-			Detail = TEXT("守墓者已死，不判定");
+			Detail = XWText::Str(TEXT("Treasure.GuardianDead"));
 		}
 		else if (Site.Kind != ETreasureKind::Pit && Roll(World) < World.TreasureParams.FineChance / 100.0f) { Tier = EAppeasementTier::Fine; }
 

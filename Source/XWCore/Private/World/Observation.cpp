@@ -51,6 +51,7 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWObserve
 {
@@ -234,7 +235,7 @@ namespace
 		{
 			if (P.IsIncapacitated())
 			{
-				Out.Unavailable.Add({ ECommandVerb::Num, TEXT("Incapacitated"), TEXT("倒下了，什么都做不了") });
+				Out.Unavailable.Add({ ECommandVerb::Num, TEXT("Incapacitated"), XWText::Str(TEXT("Obs.Incapacitated")) });
 				return;
 			}
 			if (P.IsOnMap()) { ListOnMap(); }
@@ -268,7 +269,7 @@ namespace
 			FTry T;
 			if (P.MovementLeft <= 0.0f)
 			{
-				Out.Unavailable.Add({ ECommandVerb::Move, TEXT("NoMovementLeft"), TEXT("这回合移动力用完了") });
+				Out.Unavailable.Add({ ECommandVerb::Move, TEXT("NoMovementLeft"), XWText::Str(TEXT("Obs.NoMovementLeft")) });
 				return;
 			}
 			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P.Civilization);
@@ -288,7 +289,7 @@ namespace
 				Try(C, T);
 				if (T.Passed >= Limit) { break; }
 			}
-			Close(ECommandVerb::Move, T, TEXT("Unreachable"), TEXT("周围没有这回合走得到的格"), false);
+			Close(ECommandVerb::Move, T, TEXT("Unreachable"), XWText::Str(TEXT("Obs.Unreachable")), false);
 		}
 
 		void ListEnterCity()
@@ -327,7 +328,7 @@ namespace
 				C.Tile = Tile;
 				Try(C, T);
 			}
-			Close(ECommandVerb::Attack, T, TEXT("NoTargetInRange"), FString::Printf(TEXT("射程 %d 格内没有能打的目标"), Range));
+			Close(ECommandVerb::Attack, T, TEXT("NoTargetInRange"), XWText::Fmt(TEXT("Obs.NoTargetInRange"), TEXT("Range"), XWText::Int(Range)));
 		}
 
 		void ListFallen()
@@ -361,7 +362,7 @@ namespace
 				C.Id = Def.Id;
 				Try(C, T);
 			}
-			Close(ECommandVerb::Improve, T, TEXT("NothingToBuild"), TEXT("这一格现在没有能建的改良"), false);
+			Close(ECommandVerb::Improve, T, TEXT("NothingToBuild"), XWText::Str(TEXT("Obs.NothingToBuild")), false);
 		}
 
 		void ListTileActions()
@@ -483,7 +484,7 @@ namespace
 					C.Tile = D->TileIndex;
 					Try(C, T);
 				}
-				Close(ECommandVerb::Specialist, T, TEXT("NoDistrict"), TEXT("这座城没有能放专家的区域"));
+				Close(ECommandVerb::Specialist, T, TEXT("NoDistrict"), XWText::Str(TEXT("Obs.NoDistrict")));
 			}
 
 			// 离岗：在当专家才相关
@@ -567,7 +568,7 @@ namespace
 			}
 			if (Out.SlotSkills.Num() == 0)
 			{
-				Out.Unavailable.Add({ ECommandVerb::SlotSkill, TEXT("NothingToSlot"), TEXT("没有能装的术式（槽没开、图纸没解开或兵种不对）") });
+				Out.Unavailable.Add({ ECommandVerb::SlotSkill, TEXT("NothingToSlot"), XWText::Str(TEXT("Obs.NothingToSlot")) });
 			}
 
 			// 卸：装着的槽，每个一条（非凡者槽 1 的神赐术式由检查拦下）
@@ -690,7 +691,7 @@ namespace
 				}
 				if (Parts.Tiles.Num() > 0) { Out.DistrictSites.Add(MoveTemp(Parts)); }
 			}
-			CloseMostCommon(ECommandVerb::EnqueueDistrict, T, TEXT("NothingToPlace"), TEXT("没有能排的区域"));
+			CloseMostCommon(ECommandVerb::EnqueueDistrict, T, TEXT("NothingToPlace"), XWText::Str(TEXT("Obs.NothingToPlace")));
 		}
 
 		void ListBuildings()
@@ -712,7 +713,7 @@ namespace
 					if (Try(C, T)) { Buildable.Add({ Def.Id, D->TileIndex }); }
 				}
 			}
-			CloseMostCommon(ECommandVerb::EnqueueBuilding, T, TEXT("NothingToBuild"), TEXT("没有能排的建筑"));
+			CloseMostCommon(ECommandVerb::EnqueueBuilding, T, TEXT("NothingToBuild"), XWText::Str(TEXT("Obs.NothingToBuild2")));
 		}
 
 		void ListWonders()
@@ -822,7 +823,7 @@ namespace
 				if (Def.ResultId == XWCrafting::EquipmentResultId) { ListCraft(C, T); }
 				else { Try(C, T); }
 			}
-			if (!Out.Craft.bListed) { CloseMostCommon(ECommandVerb::StartProject, T, TEXT("NothingToStart"), TEXT("没有能挂的项目")); }
+			if (!Out.Craft.bListed) { CloseMostCommon(ECommandVerb::StartProject, T, TEXT("NothingToStart"), XWText::Str(TEXT("Obs.NothingToStart"))); }
 
 			// 停：在做的项目每个一条
 			FTry Stop;
@@ -1150,7 +1151,7 @@ namespace
 				C.Id = Node.Id;
 				Try(C, T);
 			}
-			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), TEXT("没有能研究的节点"));
+			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
 
 		void ListPolicies()
@@ -1172,7 +1173,7 @@ namespace
 				}
 				if (Parts.Cards.Num() > 0) { Out.PolicyParts.Add(MoveTemp(Parts)); }
 			}
-			if (Out.PolicyParts.Num() == 0) { CloseMostCommon(ECommandVerb::SlotPolicy, T, TEXT("NothingToSlot"), TEXT("没有能插的政令卡")); }
+			if (Out.PolicyParts.Num() == 0) { CloseMostCommon(ECommandVerb::SlotPolicy, T, TEXT("NothingToSlot"), XWText::Str(TEXT("Obs.NothingToSlot2"))); }
 		}
 
 		void ListCreeds()
@@ -1184,7 +1185,7 @@ namespace
 				C.Id = Def.Id;
 				Try(C, T);
 			}
-			CloseMostCommon(ECommandVerb::ChooseCreed, T, TEXT("NothingToChoose"), TEXT("没有能选的信条"));
+			CloseMostCommon(ECommandVerb::ChooseCreed, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
 		}
 
 		/** 定方针（g5d）：方针表每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
@@ -1246,7 +1247,7 @@ namespace
 					else
 					{
 						const FCivilization* From = World.GetEntities().FindCivilization(Offer.Key);
-						Unavailables.Add({ ECommandVerb::AnswerDeal, R.Code, FString::Printf(TEXT("%s「%s」的提议：%s"), bAccept ? TEXT("同意") : TEXT("拒绝"), From ? *From->Name : TEXT(""), *R.Text) });
+						Unavailables.Add({ ECommandVerb::AnswerDeal, R.Code, XWText::Fmt(bAccept ? TEXT("Obs.AcceptOffer") : TEXT("Obs.RejectOffer"), TEXT("Civ"), FText::FromString(From ? From->Name : FString()), TEXT("Reason"), FText::FromString(R.Text)) });
 					}
 				}
 			}
@@ -1275,7 +1276,7 @@ namespace
 			}
 			if (!bAnyPartner && Out.Others.Num() > 0)
 			{
-				Unavailables.Add({ ECommandVerb::ProposeDeal, TEXT("NoTradeRoute"), TEXT("和认识的国家都没有商路，交易不了") });
+				Unavailables.Add({ ECommandVerb::ProposeDeal, TEXT("NoTradeRoute"), XWText::Str(TEXT("Obs.NoTradeRoute")) });
 			}
 		}
 

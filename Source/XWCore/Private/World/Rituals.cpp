@@ -169,7 +169,7 @@ namespace
 		if (!It) { return TEXT("?"); }
 		const FItemDef* Def = XWItems::FindDef(It->DefId);
 		const FString Name = Def ? Def->DisplayName : It->DefId.ToString();
-		if (Def && Def->Category == XWItems::GetAppeasementCategory()) { return FString::Printf(TEXT("%s（%s）"), *Name, GetAppeasementTierName((EAppeasementTier)It->Tier)); }
+		if (Def && Def->Category == XWItems::GetAppeasementCategory()) { return XWText::Fmt(TEXT("OraclePanel.ItemTier"), TEXT("Name"), FText::FromString(Name), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier))); }
 		return Name;
 	}
 
@@ -260,10 +260,10 @@ namespace
 				const int32 Turns = FMath::Max(1, FMath::RoundToInt(BaseTurns * Mult));
 				City->PrayerKind = FMath::Clamp(Run.Choice, 0, (int32)EPrayerKind::Num - 1);
 				City->PrayerUntil = World.GetCurrentTurn() + Turns - 1;
-				Extra = FString::Printf(TEXT("；「%s」得到祈愿「%s」到第 %d 回合"), *City->Name, GetPrayerKindName((EPrayerKind)City->PrayerKind), City->PrayerUntil);
+				Extra = XWText::Fmt(TEXT("Ritual.PrayerGranted"), TEXT("City"), FText::FromString(City->Name), TEXT("Prayer"), FText::FromString(GetPrayerKindName((EPrayerKind)City->PrayerKind)), TEXT("Turn"), XWText::Int(City->PrayerUntil));
 			}
 		}
-		if (Run.Luxuries.Num() > 0) { Extra += FString::Printf(TEXT("；附带奇珍 %d 份，回报 ×%.1f"), Run.Luxuries.Num(), Mult); }
+		if (Run.Luxuries.Num() > 0) { Extra += XWText::Fmt(TEXT("Ritual.LuxuryBonus"), TEXT("Count"), XWText::Int(Run.Luxuries.Num()), TEXT("Mult"), XWText::Num(Mult, 1)); }
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s performs %s, sacrificing %s: reason %.0f to %s, divinity %.0f to the god, %.0f to the treasury%s"),
 			*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *VictimName, Reason, God ? *God->Name : TEXT("?"), ToGod, ToTreasury, *Extra);
 		if (Victim->IsMonster())
@@ -509,66 +509,66 @@ bool IsItemOffered(const FXWWorld& World, FItemHandle Item)
 FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const FXWCommand& C)
 {
 	const FRitualDef* Def = Find(C.Id);
-	if (!Def) { return Result(false, TEXT("UnknownRitual"), TEXT("没有这种仪式")); }
+	if (!Def) { return Result(false, TEXT("UnknownRitual"), XWText::Str(TEXT("Ritual.UnknownRitual"))); }
 	const FPerson* Host = World.GetEntities().FindPerson(HostHandle);
-	if (!Host || !Host->Civilization.IsSet() || !Host->BelievedGod.IsSet()) { return Result(false, TEXT("NoFaith"), TEXT("主持者要是本文明有信仰的人")); }
+	if (!Host || !Host->Civilization.IsSet() || !Host->BelievedGod.IsSet()) { return Result(false, TEXT("NoFaith"), XWText::Str(TEXT("Ritual.NoFaith"))); }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Host->Civilization);
-	if (!Civ || !Civ->Progress.HasResearched(Def->Unlock)) { return Result(false, TEXT("NotUnlocked"), FString::Printf(TEXT("还没研究出「%s」"), *Def->Unlock.ToString())); }
+	if (!Civ || !Civ->Progress.HasResearched(Def->Unlock)) { return Result(false, TEXT("NotUnlocked"), XWText::Fmt(TEXT("OraclePanel.NeedNode"), TEXT("Node"), FText::FromString(Def->Unlock.ToString()))); }
 	// 主持者在地图上，或在本国的城里（城里只能供奉、献同城的本国的人，D-3a）
 	const FCityHandle HostCity = Host->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(HostHandle);
 	const FCity* HostCityPtr = World.GetCities().Find(HostCity);
 	if (!Host->IsStanding() || (!Host->IsOnMap() && (!HostCityPtr || HostCityPtr->Civilization != Host->Civilization)))
 	{
-		return Result(false, TEXT("NotOnMap"), TEXT("主持者要站在地图上，或在本国的城里"));
+		return Result(false, TEXT("NotOnMap"), XWText::Str(TEXT("Ritual.NotOnMap")));
 	}
-	if (Host->IsOnMap() && XWBattle::FindZoneOf(World, HostHandle) != INDEX_NONE) { return Result(false, TEXT("InBattle"), TEXT("交战中不能主持")); }
-	if (IsHost(World, HostHandle)) { return Result(false, TEXT("Busy"), TEXT("他已经在主持一场仪式")); }
+	if (Host->IsOnMap() && XWBattle::FindZoneOf(World, HostHandle) != INDEX_NONE) { return Result(false, TEXT("InBattle"), XWText::Str(TEXT("Ritual.InBattle"))); }
+	if (IsHost(World, HostHandle)) { return Result(false, TEXT("Busy"), XWText::Str(TEXT("Ritual.Busy"))); }
 
 	if (C.Item.IsSet())   // 供奉（D-3a）
 	{
-		if (!HostCity.IsSet()) { return Result(false, TEXT("NotInCity"), TEXT("供奉要在存放供品的城里主持")); }
-		if (!IsStoredIn(World, C.Item, HostCity)) { return Result(false, TEXT("NoItem"), TEXT("这座城的库里没有这件东西")); }
-		if (IsItemOffered(World, C.Item)) { return Result(false, TEXT("Taken"), TEXT("这件东西已经在别的仪式里")); }
+		if (!HostCity.IsSet()) { return Result(false, TEXT("NotInCity"), XWText::Str(TEXT("Ritual.NotInCity"))); }
+		if (!IsStoredIn(World, C.Item, HostCity)) { return Result(false, TEXT("NoItem"), XWText::Str(TEXT("Ritual.NoItem"))); }
+		if (IsItemOffered(World, C.Item)) { return Result(false, TEXT("Taken"), XWText::Str(TEXT("Ritual.Taken"))); }
 		const ERitualVictim Kind = ClassifyItem(World, C.Item);
-		if (Kind == ERitualVictim::Num || !Def->Victims.Contains(Kind)) { return Result(false, TEXT("BadVictim"), FString::Printf(TEXT("%s不能献这个"), *Def->Name)); }
+		if (Kind == ERitualVictim::Num || !Def->Victims.Contains(Kind)) { return Result(false, TEXT("BadVictim"), XWText::Fmt(TEXT("Ritual.BadVictim"), TEXT("Ritual"), FText::FromString(Def->Name))); }
 	}
 	else
 	{
 		const FPerson* Victim = World.GetEntities().FindPerson(C.Target);
-		if (!Victim || C.Target == HostHandle) { return Result(false, TEXT("NoVictim"), TEXT("没有这个祭品")); }
-		if (IsVictim(World, C.Target)) { return Result(false, TEXT("Taken"), TEXT("他已经在别的仪式里")); }
+		if (!Victim || C.Target == HostHandle) { return Result(false, TEXT("NoVictim"), XWText::Str(TEXT("Ritual.NoVictim"))); }
+		if (IsVictim(World, C.Target)) { return Result(false, TEXT("Taken"), XWText::Str(TEXT("Ritual.Taken2"))); }
 		const ERitualVictim Kind = ClassifyVictim(World, Host->Civilization, C.Target);
-		if (Kind == ERitualVictim::Num || !Def->Victims.Contains(Kind)) { return Result(false, TEXT("BadVictim"), FString::Printf(TEXT("%s不能献这个"), *Def->Name)); }
+		if (Kind == ERitualVictim::Num || !Def->Victims.Contains(Kind)) { return Result(false, TEXT("BadVictim"), XWText::Fmt(TEXT("Ritual.BadVictim"), TEXT("Ritual"), FText::FromString(Def->Name))); }
 		if (HostCity.IsSet())
 		{
-			if (Kind != ERitualVictim::OwnPerson || World.GetCities().GetCityOf(C.Target) != HostCity) { return Result(false, TEXT("NotNear"), TEXT("在城里只能献同一座城里的本国的人")); }
+			if (Kind != ERitualVictim::OwnPerson || World.GetCities().GetCityOf(C.Target) != HostCity) { return Result(false, TEXT("NotNear"), XWText::Str(TEXT("Ritual.NotNear"))); }
 		}
 		else if (!Victim->IsOnMap() || World.GetGrid().GetDistance(Host->TileIndex, Victim->TileIndex) > 1)
 		{
-			return Result(false, TEXT("NotNear"), TEXT("主持者要站在祭品格上或挨着（城里的本国的人，主持者在同一座城里就能献）"));
+			return Result(false, TEXT("NotNear"), XWText::Str(TEXT("Ritual.NotNear2")));
 		}
 	}
 	if (Def->Reward == ERitualReward::Prayer)   // 祈愿：本国的城、三种加成之一（D-2b）
 	{
 		const FCity* City = World.GetCities().Find(C.TargetCity);
 		const int32 Choice = C.Slot == INDEX_NONE ? 0 : C.Slot;
-		if (!City || City->Civilization != Host->Civilization) { return Result(false, TEXT("NoCity"), TEXT("祈愿要选一座本国的城")); }
-		if (Choice < 0 || Choice >= (int32)EPrayerKind::Num) { return Result(false, TEXT("BadChoice"), TEXT("加成要选产出、增长或安宁")); }
+		if (!City || City->Civilization != Host->Civilization) { return Result(false, TEXT("NoCity"), XWText::Str(TEXT("Ritual.NoCity"))); }
+		if (Choice < 0 || Choice >= (int32)EPrayerKind::Num) { return Result(false, TEXT("BadChoice"), XWText::Str(TEXT("Ritual.BadChoice"))); }
 	}
 	// 附带的奇珍（D-3a）：最多几份、不能同种、库里要有
-	if (C.Ids.Num() > World.RitualParams.LuxuryMaxPieces) { return Result(false, TEXT("TooManyLuxuries"), FString::Printf(TEXT("最多附带 %d 份奇珍"), World.RitualParams.LuxuryMaxPieces)); }
+	if (C.Ids.Num() > World.RitualParams.LuxuryMaxPieces) { return Result(false, TEXT("TooManyLuxuries"), XWText::Fmt(TEXT("Ritual.TooManyLuxuries"), TEXT("Max"), XWText::Int(World.RitualParams.LuxuryMaxPieces))); }
 	TSet<FName> Seen;
 	for (FName Lux : C.Ids)
 	{
 		const FResourceDefinition* R = XWResources::Find(Lux);
-		if (!R || R->Class != EResourceClass::Luxury) { return Result(false, TEXT("NotLuxury"), FString::Printf(TEXT("「%s」不是奇珍"), *Lux.ToString())); }
-		if (Seen.Contains(Lux)) { return Result(false, TEXT("DuplicateLuxury"), TEXT("附带的奇珍不能同种")); }
+		if (!R || R->Class != EResourceClass::Luxury) { return Result(false, TEXT("NotLuxury"), XWText::Fmt(TEXT("Ritual.NotLuxury"), TEXT("Name"), FText::FromString(Lux.ToString()))); }
+		if (Seen.Contains(Lux)) { return Result(false, TEXT("DuplicateLuxury"), XWText::Str(TEXT("Ritual.DuplicateLuxury"))); }
 		Seen.Add(Lux);
-		if (Civ->ResourceStockpile.FindRef(Lux) < 1.0f) { return Result(false, TEXT("NoLuxury"), FString::Printf(TEXT("库里没有「%s」"), *R->DisplayName)); }
+		if (Civ->ResourceStockpile.FindRef(Lux) < 1.0f) { return Result(false, TEXT("NoLuxury"), XWText::Fmt(TEXT("Ritual.NoLuxury"), TEXT("Name"), FText::FromString(R->DisplayName))); }
 	}
 	const float PerTurn = PerTurnFor(World, *Def, SizeOf(World, C), Host->Civilization);
-	if (Civ->GetTreasury(EYieldType::Divinity) < PerTurn) { return Result(false, TEXT("NoDivinity"), FString::Printf(TEXT("国库神性不够（每回合要 %.0f）"), PerTurn)); }
-	return Result(true, TEXT("Ok"), TEXT("可以"));
+	if (Civ->GetTreasury(EYieldType::Divinity) < PerTurn) { return Result(false, TEXT("NoDivinity"), XWText::Fmt(TEXT("Ritual.NoDivinity"), TEXT("PerTurn"), XWText::Num(PerTurn))); }
+	return Result(true, TEXT("Ok"), XWText::Str(TEXT("Ritual.Ok")));
 }
 
 FCommandResult Start(FXWWorld& World, FPersonHandle HostHandle, const FXWCommand& C)
@@ -609,9 +609,9 @@ FCommandResult Start(FXWWorld& World, FPersonHandle HostHandle, const FXWCommand
 	Host->MovementLeft = 0.0f;
 	Host->AttacksLeft = 0;
 	World.Rituals.Add(Run);
-	const FString LuxText = C.Ids.Num() > 0 ? FString::Printf(TEXT("，附带奇珍 %d 份"), C.Ids.Num()) : FString();
+	const FString LuxText = C.Ids.Num() > 0 ? XWText::Fmt(TEXT("Ritual.WithLuxury"), TEXT("Count"), XWText::Int(C.Ids.Num())) : FString();
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s starts %s, sacrificing %s: %d turns, treasury divinity -%.0f per turn%s"), *Host->Name, *Def->Name, *VictimName, Run.TurnsTotal, Run.PerTurn, *LuxText);
-	return Result(true, TEXT("Ok"), FString::Printf(TEXT("%s开始了：共 %d 回合，每回合国库神性 −%.0f%s"), *Def->Name, Run.TurnsTotal, Run.PerTurn, *LuxText));
+	return Result(true, TEXT("Ok"), XWText::Fmt(TEXT("Ritual.Started"), TEXT("Ritual"), FText::FromString(Def->Name), TEXT("Turns"), XWText::Int(Run.TurnsTotal), TEXT("PerTurn"), XWText::Num(Run.PerTurn), TEXT("Luxury"), FText::FromString(LuxText)));
 }
 
 void Tick(FXWWorld& World)
@@ -626,16 +626,16 @@ void Tick(FXWWorld& World)
 		FCivilization* Civ = World.GetEntities().FindCivilization(Run.Civ);
 		const bool bInCity = Run.InCity.IsSet();
 		FString Why;
-		if (!Def || !Civ) { Why = TEXT("仪式或文明不在了"); }
-		else if (!Host || !Host->IsStanding() || (!bInCity && !Host->IsOnMap())) { Why = TEXT("主持者倒下或不在了"); }
-		else if (bInCity ? World.GetCities().GetCityOf(Run.Host) != Run.InCity : Host->TileIndex != Run.HostTile) { Why = TEXT("主持者走开了"); }
-		else if (!bInCity && Host->LastEngagedTurn != Run.HostEngagedAtStart) { Why = TEXT("主持者进入了战斗"); }
-		else if (Run.Item.IsSet() && !IsStoredIn(World, Run.Item, Run.InCity)) { Why = TEXT("供品不在库里了"); }
-		else if (!Run.Item.IsSet() && bInCity && (!Victim || World.GetCities().GetCityOf(Run.Victim) != Run.InCity)) { Why = TEXT("祭品不在城里了"); }
-		else if (!Run.Item.IsSet() && !bInCity && (!Victim || !Victim->IsOnMap() || Victim->TileIndex != Run.VictimTile)) { Why = TEXT("祭品被救走、被处决或不在原地了"); }
+		if (!Def || !Civ) { Why = XWText::Str(TEXT("Ritual.VoidGone")); }
+		else if (!Host || !Host->IsStanding() || (!bInCity && !Host->IsOnMap())) { Why = XWText::Str(TEXT("Ritual.VoidHostDown")); }
+		else if (bInCity ? World.GetCities().GetCityOf(Run.Host) != Run.InCity : Host->TileIndex != Run.HostTile) { Why = XWText::Str(TEXT("Ritual.VoidHostLeft")); }
+		else if (!bInCity && Host->LastEngagedTurn != Run.HostEngagedAtStart) { Why = XWText::Str(TEXT("Ritual.VoidHostBattle")); }
+		else if (Run.Item.IsSet() && !IsStoredIn(World, Run.Item, Run.InCity)) { Why = XWText::Str(TEXT("Ritual.VoidOffering")); }
+		else if (!Run.Item.IsSet() && bInCity && (!Victim || World.GetCities().GetCityOf(Run.Victim) != Run.InCity)) { Why = XWText::Str(TEXT("Ritual.VoidVictimCity")); }
+		else if (!Run.Item.IsSet() && !bInCity && (!Victim || !Victim->IsOnMap() || Victim->TileIndex != Run.VictimTile)) { Why = XWText::Str(TEXT("Ritual.VoidVictimGone")); }
 		else if (Def->Reward == ERitualReward::Prayer
-			&& (!World.GetCities().Find(Run.TargetCity) || World.GetCities().Find(Run.TargetCity)->Civilization != Run.Civ)) { Why = TEXT("祈愿的城不在本国手里了"); }
-		else if (Run.TurnsDone < Run.TurnsTotal && Civ->GetTreasury(EYieldType::Divinity) < Run.PerTurn) { Why = TEXT("国库神性付不起"); }
+			&& (!World.GetCities().Find(Run.TargetCity) || World.GetCities().Find(Run.TargetCity)->Civilization != Run.Civ)) { Why = XWText::Str(TEXT("Ritual.VoidPrayerCity")); }
+		else if (Run.TurnsDone < Run.TurnsTotal && Civ->GetTreasury(EYieldType::Divinity) < Run.PerTurn) { Why = XWText::Str(TEXT("Ritual.VoidNoDivinity")); }
 		if (!Why.IsEmpty())
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s cancelled: %s (spent costs not refunded)"), *NameOf(World, Run.Host), Def ? *Def->Name : TEXT("ritual"), *Why);
@@ -682,7 +682,7 @@ void TickGroundLoot(FXWWorld& World)
 		{
 			Civ->ResourceStockpile.FindOrAdd(Pile.Resources[R]) += (float)Pile.Counts[R];
 			const FResourceDefinition* Def = XWResources::Find(Pile.Resources[R]);
-			Got += FString::Printf(TEXT("%s%s %d"), Got.IsEmpty() ? TEXT("") : TEXT("、"), Def ? *Def->DisplayName : *Pile.Resources[R].ToString(), Pile.Counts[R]);
+			Got += FString::Printf(TEXT("%s%s %d"), Got.IsEmpty() ? TEXT("") : *XWText::Str(TEXT("Common.ListSep")), Def ? *Def->DisplayName : *Pile.Resources[R].ToString(), Pile.Counts[R]);
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s at tile %d picked up %s for %s"), *Finder, Pile.Tile, *Got, *Civ->Name);
 		World.GroundLoot.RemoveAt(I);

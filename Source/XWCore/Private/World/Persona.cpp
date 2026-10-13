@@ -100,10 +100,10 @@ static FPersonaOutcome DefaultJudge(FPersonHandle Challenger, FPersonHandle Defe
 	Out.bChallengerWon = (Out.Roll < Out.Chance);
 	Out.bResolved = true;
 
-	Out.Note = FString::Printf(TEXT("%s：%.1f vs %.1f（%.0f%%），掷 %.2f → %s"),
+	Out.Note = FString::Printf(TEXT("%s: %.1f vs %.1f (%.0f%%), roll %.2f -> %s"),
 		GetPersonaContestName(Kind),
 		Out.ChallengerScore, Out.DefenderScore, Out.Chance * 100.0f, Out.Roll,
-		Out.bChallengerWon ? TEXT("挑战者胜") : TEXT("守方胜"));
+		Out.bChallengerWon ? TEXT("challenger wins") : TEXT("defender wins"));
 
 	return Out;
 }

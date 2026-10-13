@@ -1,0 +1,314 @@
+﻿Key,Text
+# 核心给玩家的句子：指令结果、做不了的原因、各系统的说明（日语版 T-5b 起）
+Ability.BadCiv,要选别的文明
+Ability.BadTile,选地图上的一格
+Ability.BadTile2,落点要是主角去过或看得见、他能站的格
+Ability.DecisionLine,第 {Turn} 回合 {Verb}：{Result}{Why}
+Ability.FailedWhy,没成，{Reason}
+Ability.GateHome,「{Name}」从{From}穿过门，回到了「{City}」城里
+Ability.GateTile,"「{Name}」从{From}穿过门，到了 [{Col}, {Row}]"
+Ability.HeroDowned,主角倒下了
+Ability.Host,回溯要换掉整个世界，由游戏层做（人物面板按钮或 XW.Protagonist 回溯）
+Ability.InCity,「{City}」城里
+Ability.IntelUntil,\n对它的情报第 4 层（心智）到第 {Turn} 回合
+Ability.KingMind,\n王的心声：\n
+Ability.MemoryReason,。理由：{Reason}
+Ability.MemoryThought,。心里想：「{Thought}」
+Ability.MemoryTurn,第 {Turn} 回合：{Did}
+Ability.MindHeader,「{Name}」· {Civ} · {Rank} · 神性 {Divinity} / {Ceiling}\n\n心声：\n
+Ability.NeedDivinity,神性不够（要 {Cost}）
+Ability.NoCiv,无文明
+Ability.NoDecisions,最近没有下过指令
+Ability.NoDirections,没定方针
+Ability.NoGovernor,那座城没有城主
+Ability.NoMemories,他只按规矩行事，没有心声
+Ability.NoQuestion,问哪一问？
+Ability.NoTarget,没有这个人
+Ability.NoTarget2,选一个人，或一座别国的城
+Ability.NoTarget3,选一个看得见的人，或本国城里的人
+Ability.NoTarget4,选一个看得见、站在地图上的人
+Ability.NoTarget5,选一个人，或一座别国的城（问它的城主）
+Ability.NoTarget6,选一座别国的城
+Ability.NotProtagonist,只有门之钥能用
+Ability.NotVisible,现在看不见他
+Ability.NotYet,这个能力还没接上
+Ability.Ok,可以
+Ability.Passive,这是被动，不用下令
+Ability.PlansHeader,「{Civ}」· 信 {God} · 王「{King}」\n\n方针：
+Ability.RecentDecisions,\n最近的决定：\n
+Ability.Revealed,"以 [{Col}, {Row}] 为中心、半径 {Radius} 格的地方，到第 {Turn} 回合都看得见（不看视线和高低差）"
+Ability.Sealed,「{Name}」被关进门与门之间，到第 {Turn} 回合之后放出来
+Ability.Self,不能关自己
+Ability.Succeeded,成了
+Ability.ThatIsUs,← 我们
+Ability.TowardLine,「{Civ}」{State} · 关系值 {Opinion}（{Level}）{Us}
+Ability.TowardOthers,\n\n对各国：\n
+Ability.Unknown,还不认识这个文明
+Ability.UnknownAbility,没有这个能力
+
+Boost.BuildBuildings,建造 {Count} 栋{Target}
+Boost.BuildDistricts,建造 {Count} 座{Target}
+Boost.HoldDivinity,让某人体内承载 {Count} 点神性
+Boost.Improve,改良 {Count} 块地
+Boost.MeetCivs,遇见 {Count} 个文明
+Boost.Sacrifices,完成 {Count} 次献祭
+Boost.StoreDivinity,储存 {Count} 点神性
+Boost.TradeRoutes,建立 {Count} 条贸易路线
+Boost.TreeNodes,在{Target}上研完 {Count} 个节点
+
+Chronicle.EraN,第 {Index} 个时代
+Chronicle.Fallback,第 {Turn} 回合：{Kind} {Subject}
+Chronicle.Killer,，死于{Killer}
+
+Command.AlreadyHere,已经在这个区域当专家
+Command.AlreadyHere2,已经在耕这一格
+Command.AlreadyResearched,已经研究过
+Command.AlreadyStandby,已经在待命了
+Command.AlreadyUnlocked,这张图纸已经解开了
+Command.BadCurrency,Slot 写货币：0 金币 / 1 信仰 / 2 神性
+Command.BadSite,这一格不能建城（水、山、神迹、构筑神迹）
+Command.BadSite2,建不起来
+Command.BadSlot,槽位写 0 主手 / 1 副手 / 2 防具
+Command.BadTile,没有这一格
+Command.BadVerb,不认识的动词
+Command.Blocked,那一格站不了（被占、别国领土不让进或地形不行）
+Command.CannotPlace,建不起来
+Command.DealFailed,交易下不了（见规格 13）
+Command.DecreeLocked,这张神令还没解锁
+Command.DiploFailed,外交指令下不了（见规格 13）
+Command.Duplicate,方针重复：
+Command.Elite,精英自己行动，不用托管
+Command.InBattle,交战中不能待命，轮到他时用空过
+Command.InBattle2,交战中不能托管
+Command.InTerritory,城的领土里不能建城（自己的也不行）
+Command.Incapacitated,倒下了
+Command.IsSpecialist,在当专家，先离岗
+Command.King,王不会饿死
+Command.MapOnlyForExplore,只有探查藏宝点能指定宝图
+Command.MissingPrerequisite,前置还没研究
+Command.NoActor,没有这个主持者
+Command.NoBlueprint,本文明没有这张图纸
+Command.NoCity,没有这座城
+Command.NoCivilization,下令的人没有文明
+Command.NoCivilization2,没有文明的人不能用这条建城（无文明的人照旧聚集建国）
+Command.NoDirection,方针表里没有：
+Command.NoDistrict,这座城的这一格没有区域
+Command.NoDistrict2,那一格没有区域
+Command.NoIssuer,下令的人不在了
+Command.NoKing,王空缺，这回合下不了文明的指令
+Command.NoShooter,没有出手守军（城防已空）
+Command.NoSlot,这个区域的专家位满了
+Command.NotCitizen,要是这座城的市民
+Command.NotDelegated,没在托管
+Command.NotEnoughCurrency,{Yield}不够（要 {Price}，现有 {Have}）
+Command.NotHere,他不在这座城里
+Command.NotImplemented,还没接
+Command.NotInBattle,不在交战中
+Command.NotInCity,要在城里
+Command.NotOnMap,不在地图上（在城里要先出城）
+Command.NotOnMap2,不在地图上
+Command.NotPreaching,没在传教
+Command.NotPurchasable,这一格买不了（已有主、太远或不挨着本城领土）
+Command.NotQueued,构筑神迹要先排进队列、选好格子才能买
+Command.NotRunning,这座城没在做这个项目
+Command.NotSpecialist,没在当专家
+Command.NotStarving,这座城没在饿肚子
+Command.NotUnlocked,本文明已经有城，要先解开「律令」才能再建
+Command.NotWired,「{Verb}」还没接进指令层
+Command.NotYourTurn,没轮到这座城出手
+Command.NotYours,献祭归主持者出发的那座城在城里的城主定；城主空缺、出城或没有本国的出发城时归王
+Command.NotYours2,个人的指令只有本人能下
+Command.NotYours3,城的指令归在城里的城主；城主空缺或出城时归王
+Command.NotYours4,文明的指令归王
+Command.NothingThere,队列里没有这一项
+Command.NothingToPutOff,没有这件能先不管的事
+Command.Ok,可以
+Command.OnStrike,在罢工，不耕地
+Command.OneAtATime,一次只排一项，造完再选（或先撤下）
+Command.OneCityOnly,犹格文明只能有一座城
+Command.OneCityOnly2,犹格文明只有这一座城，迁徙等于交出它：只能杀光或先拖着
+Command.SameGovernment,已经是这个政体
+Command.SameTile,已经站在那一格
+Command.TooClose,离「{City}」不到 {Distance} 格
+Command.TooMany,方针最多 {Max} 条
+Command.TreeLocked,这棵树还没开放
+Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
+Command.UnknownDistrict,没有这种区域（HolySite / Campus / Encampment / Preserve / GovernmentPlaza 或中文名）
+Command.UnknownJob,没有这种工作
+Command.UnknownNode,没有这个节点
+Command.Unreachable,这回合走不到
+Command.Unreachable2,走不到
+
+Deal.AddGold,再给 {Gold} 金币就成交
+Deal.AddItems,再加上 {Items} 就成交
+Deal.AlreadyOk,这样已经能接受
+Deal.Blueprint,图纸 {Name}
+Deal.CannotMeet,这样凑不出来（还差 {Gap}）
+Deal.CannotPropose,这份清单本身就提不了：{Reason}
+Deal.City,城 {Name}
+Deal.DemandRule,索要：规则一律拒绝
+Deal.Enough,收到 {Received}、给出 {Given}，够门槛 {Required}（关系值 {Opinion}）
+Deal.GiveValue,给出 {Item}：值 {Value}
+Deal.Gold,金币 {Amount}
+Deal.GoldPerTurn,每回合金币 {Amount}（{Turns} 回合）
+Deal.Item,物品 {Name}
+Deal.Luxury,奇珍 {Name} ×{Amount}
+Deal.NoPreach,承诺不传教（{Turns} 回合）
+Deal.OpenBorders,开放边界（{Turns} 回合）
+Deal.ReceiveValue,收到 {Item}：值 {Value}
+Deal.RemoveItems,去掉 {Items} 就成交
+Deal.Short,收到 {Received}、给出 {Given}，还差 {Short}（门槛 {Required}，关系值 {Opinion}）
+Deal.Strategic,战略资源 {Name} ×{Amount}
+
+Event.Hostile,「{Civ}」对我们{State}（关系值 {Opinion}）
+Event.NestSoon,{At} 的巢穴 {Turns} 回合内放怪
+Event.NextTarget,「{Enemy}」下一手多半打「{Target}」
+Event.OuterGod,外神「{God}」约 {Turns} 回合后降临
+Event.Preached,「{Civ}」的「{Name}」正对「{City}」
+
+Governor.DefaultTitle,城主
+
+Item.Equipment,{Set}{Name}（{Tier}{Over}）
+Item.Missing,（没有这件东西）
+Item.Overtier,·越级 {Count}
+
+Move.Already,已经站在这一格
+Move.Blocked,那一格进不去（别国领土不让进，或是城的市中心）
+Move.Downed,倒下了
+Move.NoPath,找不到路（断崖、孤台或水挡着）
+Move.NoTile,没有这一格
+Move.NotOnMap,不在地图上
+Move.Occupied,有人站在那一格
+Move.Unstandable,那里站不了人（地形）
+
+Obs.AcceptOffer,同意「{Civ}」的提议：{Reason}
+Obs.Incapacitated,倒下了，什么都做不了
+Obs.NoDistrict,这座城没有能放专家的区域
+Obs.NoMovementLeft,这回合移动力用完了
+Obs.NoTargetInRange,射程 {Range} 格内没有能打的目标
+Obs.NoTradeRoute,和认识的国家都没有商路，交易不了
+Obs.NothingToBuild,这一格现在没有能建的改良
+Obs.NothingToBuild2,没有能排的建筑
+Obs.NothingToChoose,没有能选的信条
+Obs.NothingToPlace,没有能排的区域
+Obs.NothingToResearch,没有能研究的节点
+Obs.NothingToSlot,没有能装的术式（槽没开、图纸没解开或兵种不对）
+Obs.NothingToSlot2,没有能插的政令卡
+Obs.NothingToStart,没有能挂的项目
+Obs.RejectOffer,拒绝「{Civ}」的提议：{Reason}
+Obs.Unreachable,周围没有这回合走得到的格
+
+Oracle.Backlash,反噬
+Oracle.BacklashCrusade,附近的巢穴各多刷 {Count} 只怪来袭城
+Oracle.BacklashLevel,到期会受第 {Level} 级反噬：{What}
+Oracle.BacklashNote,（「{Card}」：{What}）
+Oracle.BacklashPurge,异教徒最多的城有 {Count} 人改信异神
+Oracle.BacklashRestraint,人口最超的城随机死 {Count} 人
+Oracle.Converted,「{City}」有 {Count} 人改信了{God}
+Oracle.Deaths,「{City}」死了 {Count} 个人
+Oracle.Fulfilled,「{Card}」（{Rewards}）
+Oracle.God,神
+Oracle.HereticGod,异神
+Oracle.Holding,「{Card}」（{Theme}）：{Requirement}，到第 {Turn} 回合；背离 {Defiance} 次
+Oracle.NoBacklash,没有反噬
+Oracle.NoCityToPunish,没有城可罚
+Oracle.NoHeretic,城里没有异教徒，这次落空了
+Oracle.NoNest,附近没有巢穴，这次落空了
+Oracle.NoReward,没有奖励
+Oracle.NoneYet,没有神谕（下一张最早第 {Turn} 回合；背离 {Defiance} 次）
+Oracle.Progress,{What}（{Done} / {Count}）
+Oracle.Raid,附近 {Nests} 个巢穴多出 {Count} 只怪，袭向本国的城
+Oracle.ReqHeretic,献一个信别的神的人
+Oracle.ReqMonster,献祭一只倒下的怪物
+Oracle.ReqNestMother,献一只倒下的巢母
+Oracle.ReqOffer,供奉一件安抚物
+Oracle.ReqOwn,献一个本国的人
+Oracle.RewardAdam,亚当多孕育 {Count} 次
+Oracle.RewardCooldowns,主角能力冷却清零
+Oracle.RewardDivinity,国库神性 +{Amount}
+Oracle.RewardResearch,在研节点各推进 {Percent}%
+Oracle.Sent,「{Card}」：{Requirement}，{Days} 回合内（到第 {Turn} 回合）{Words}
+Oracle.SentWords,——「{Words}」
+Oracle.TutorialNoBacklash,引导牌到期不反噬
+Oracle.WarnOnExpire,到期只是警告（背离次数 +1）
+Oracle.WarningOnly,这一次只是警告
+Oracle.WarningWords,这一次只是警告——「{Words}」
+Oracle.WithRitual,（用{Ritual}）
+
+Production.AtTile,{Name}（格 {Tile}）
+Production.NotImplemented,{Name}（未实现）
+Production.Repair,修复{Name}（格 {Tile}）
+Production.Wonder,构筑神迹·{Name}（格 {Tile}）
+
+Ritual.BadChoice,加成要选产出、增长或安宁
+Ritual.BadVictim,{Ritual}不能献这个
+Ritual.Busy,他已经在主持一场仪式
+Ritual.DuplicateLuxury,附带的奇珍不能同种
+Ritual.InBattle,交战中不能主持
+Ritual.LuxuryBonus,；附带奇珍 {Count} 份，回报 ×{Mult}
+Ritual.NoCity,祈愿要选一座本国的城
+Ritual.NoDivinity,国库神性不够（每回合要 {PerTurn}）
+Ritual.NoFaith,主持者要是本文明有信仰的人
+Ritual.NoItem,这座城的库里没有这件东西
+Ritual.NoLuxury,库里没有「{Name}」
+Ritual.NoVictim,没有这个祭品
+Ritual.NotInCity,供奉要在存放供品的城里主持
+Ritual.NotLuxury,「{Name}」不是奇珍
+Ritual.NotNear,在城里只能献同一座城里的本国的人
+Ritual.NotNear2,主持者要站在祭品格上或挨着（城里的本国的人，主持者在同一座城里就能献）
+Ritual.NotOnMap,主持者要站在地图上，或在本国的城里
+Ritual.Ok,可以
+Ritual.PrayerGranted,；「{City}」得到祈愿「{Prayer}」到第 {Turn} 回合
+Ritual.Started,{Ritual}开始了：共 {Turns} 回合，每回合国库神性 −{PerTurn}{Luxury}
+Ritual.Taken,这件东西已经在别的仪式里
+Ritual.Taken2,他已经在别的仪式里
+Ritual.TooManyLuxuries,最多附带 {Max} 份奇珍
+Ritual.UnknownRitual,没有这种仪式
+Ritual.VoidGone,仪式或文明不在了
+Ritual.VoidHostBattle,主持者进入了战斗
+Ritual.VoidHostDown,主持者倒下或不在了
+Ritual.VoidHostLeft,主持者走开了
+Ritual.VoidNoDivinity,国库神性付不起
+Ritual.VoidOffering,供品不在库里了
+Ritual.VoidPrayerCity,祈愿的城不在本国手里了
+Ritual.VoidVictimCity,祭品不在城里了
+Ritual.VoidVictimGone,祭品被救走、被处决或不在原地了
+Ritual.WithLuxury,，附带奇珍 {Count} 份
+
+Treasure.CheckBoth,耐力 {End}（{EndPercent}%）{EndResult}，敏捷 {Agi}（{AgiPercent}%）{AgiResult}
+Treasure.CheckEndInt,耐力 / 智力取高 {Value}，成功率 {Percent}%，{Result}
+Treasure.CheckStrAgi,力量 / 敏捷取高 {Value}，成功率 {Percent}%，{Result}
+Treasure.Failed,没过
+Treasure.GuardianDead,守墓者已死，不判定
+Treasure.Lost,，掉 {Amount} 神性进伤兵池
+Treasure.NoCheck,不判定
+Treasure.Pass,过
+Treasure.Passed,过了
+
+Trial.NoRewardTable,这个时代没有奖励表
+Trial.RewardBlueprint," 图纸「{Name}」"
+
+Wonder.Failed,{Name}没建成（{Reason}）
+Wonder.Lost,没抢到{Name}
+
+Work.Center,市中心不用人耕
+Work.District,区域占着这一格
+Work.NoCity,没有这座城
+Work.NoTile,没有这一格
+Work.NotOwned,不是这座城的领土
+Work.OutOfRange,不在这座城的工作范围里
+Work.Reserved,在建的区域或构筑神迹占着这一格
+Work.Unworkable,这种地形耕不了（山脉、水域）
+Work.Wonder,构筑神迹占着这一格
+
+Yield.None,无产出
+
+YogStart.Invalid,不能建城
+YogStart.Landmark,神迹所在的格不能建城
+YogStart.Mountains,山脉不能建城
+YogStart.NotOnMap,不是地图上的格
+YogStart.NotStandable,站不住人（孤台、断崖围住的格等）
+YogStart.Occupied,有人站在这一格
+YogStart.Territory,已经是别的城的领土
+YogStart.TooClose,离「{City}」太近（要隔 {Gap} 格以上）
+YogStart.Water,水域不能建城

@@ -237,14 +237,14 @@ namespace
 	FString DescribeMemories(const FXWWorld& World, FPersonHandle H, int32 Max)
 	{
 		const TArray<FModelMemory>* Mem = World.ModelMemory.Find(H);
-		if (!Mem || Mem->Num() == 0) { return TEXT("  他只按规矩行事，没有心声\n"); }
+		if (!Mem || Mem->Num() == 0) { return TEXT("  ") + XWText::Str(TEXT("Ability.NoMemories")) + TEXT("\n"); }
 		FString S;
 		for (int32 I = Mem->Num() - 1, N = 0; I >= 0 && N < Max; --I, ++N)
 		{
 			const FModelMemory& M = (*Mem)[I];
-			S += FString::Printf(TEXT("  第 %d 回合：%s"), M.Turn, *M.Did);
-			if (!M.Reason.IsEmpty()) { S += TEXT("。理由：") + M.Reason; }
-			if (!M.Monologue.IsEmpty()) { S += TEXT("。心里想：「") + M.Monologue + TEXT("」"); }
+			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.MemoryTurn"), TEXT("Turn"), XWText::Int(M.Turn), TEXT("Did"), FText::FromString(M.Did));
+			if (!M.Reason.IsEmpty()) { S += XWText::Fmt(TEXT("Ability.MemoryReason"), TEXT("Reason"), FText::FromString(M.Reason)); }
+			if (!M.Monologue.IsEmpty()) { S += XWText::Fmt(TEXT("Ability.MemoryThought"), TEXT("Thought"), FText::FromString(M.Monologue)); }
 			S += TEXT("\n");
 		}
 		return S;
@@ -255,10 +255,10 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return FString(); }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
-		FString S = FString::Printf(TEXT("「%s」· %s · %s · 神性 %.0f / %.0f\n\n心声：\n"), *P->Name, Civ ? *Civ->Name : TEXT("无文明"),
-			GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling());
+		FString S = XWText::Fmt(TEXT("Ability.MindHeader"), TEXT("Name"), FText::FromString(P->Name), TEXT("Civ"), FText::FromString(Civ ? Civ->Name : XWText::Str(TEXT("Ability.NoCiv"))),
+			TEXT("Rank"), FText::FromString(GetSequenceRankName(P->Rank)), TEXT("Divinity"), XWText::Num(P->GetHeldDivinity()), TEXT("Ceiling"), XWText::Num(P->GetDivinityCeiling()));
 		S += DescribeMemories(World, H, 3);
-		S += TEXT("\n最近的决定：\n");
+		S += XWText::Str(TEXT("Ability.RecentDecisions"));
 		int32 N = 0;
 		for (int32 I = World.CommandLog.Num() - 1; I >= 0 && N < 5; --I)
 		{
@@ -267,11 +267,11 @@ namespace
 			FXWCommand Parsed;
 			FString Error;
 			const FString Reason = XWCommand::FromJson(World, E.Command, Parsed, Error) ? Parsed.Reason : FString();
-			S += FString::Printf(TEXT("  第 %d 回合 %s：%s%s\n"), E.Turn, GetCommandVerbName(E.Verb), E.Result.bOk ? TEXT("成了") : *(TEXT("没成，") + E.Result.Text),
-				Reason.IsEmpty() ? TEXT("") : *(TEXT("（") + Reason + TEXT("）")));
+			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.DecisionLine"), TEXT("Turn"), XWText::Int(E.Turn), TEXT("Verb"), FText::FromString(GetCommandVerbName(E.Verb)), TEXT("Result"), FText::FromString(E.Result.bOk ? XWText::Str(TEXT("Ability.Succeeded")) : XWText::Fmt(TEXT("Ability.FailedWhy"), TEXT("Reason"), FText::FromString(E.Result.Text))),
+				TEXT("Why"), FText::FromString(Reason.IsEmpty() ? FString() : XWText::Fmt(TEXT("PersonPanel.SlotNote"), TEXT("Note"), FText::FromString(Reason)))) + TEXT("\n");
 			++N;
 		}
-		if (N == 0) { S += TEXT("  最近没有下过指令\n"); }
+		if (N == 0) { S += TEXT("  ") + XWText::Str(TEXT("Ability.NoDecisions")) + TEXT("\n"); }
 		return S;
 	}
 
@@ -282,11 +282,11 @@ namespace
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 		const FPersonHandle King = XWDiplomacy::GetKing(World, Target);
 		const FPerson* K = World.GetEntities().FindPerson(King);
-		FString S = FString::Printf(TEXT("「%s」· 信 %s · 王「%s」\n\n方针："), *Civ->Name, God ? *God->Name : TEXT("?"), K ? *K->Name : TEXT("空缺"));
+		FString S = XWText::Fmt(TEXT("Ability.PlansHeader"), TEXT("Civ"), FText::FromString(Civ->Name), TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("King"), FText::FromString(K ? K->Name : XWText::Str(TEXT("DiploPanel.Vacant"))));
 		TArray<FString> Dirs;
 		for (FName D : Civ->Directions) { const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(D); Dirs.Add(Def ? Def->Name : D.ToString()); }
-		S += Dirs.Num() > 0 ? FString::Join(Dirs, TEXT("、")) : FString(TEXT("没定方针"));
-		S += TEXT("\n\n对各国：\n");
+		S += Dirs.Num() > 0 ? FString::Join(Dirs, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("Ability.NoDirections"));
+		S += XWText::Str(TEXT("Ability.TowardOthers"));
 		TArray<FCivilizationHandle> All;
 		World.GetEntities().GetAllCivilizations(All);
 		for (FCivilizationHandle O : All)
@@ -294,12 +294,12 @@ namespace
 			const FCivilization* Other = World.GetEntities().FindCivilization(O);
 			if (!Other || O == Target) { continue; }
 			const float Opinion = XWDiplomacy::GetOpinion(World, Target, O);
-			S += FString::Printf(TEXT("  「%s」%s · 关系值 %+.0f（%s）%s\n"), *Other->Name, GetDiplomaticStateName(XWDiplomacy::GetState(World, Target, O)),
-				Opinion, XWDiplomacy::GetOpinionLevelName(World, Opinion), O == Me ? TEXT("← 我们") : TEXT(""));
+			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.TowardLine"), TEXT("Civ"), FText::FromString(Other->Name), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWDiplomacy::GetState(World, Target, O))),
+				TEXT("Opinion"), XWText::Signed(Opinion), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, Opinion)), TEXT("Us"), FText::FromString(O == Me ? XWText::Str(TEXT("Ability.ThatIsUs")) : FString())) + TEXT("\n");
 		}
-		S += TEXT("\n王的心声：\n");
-		S += King.IsSet() ? DescribeMemories(World, King, 3) : FString(TEXT("  王空缺\n"));
-		S += FString::Printf(TEXT("\n对它的情报第 4 层（心智）到第 %d 回合"), UntilTurn);
+		S += XWText::Str(TEXT("Ability.KingMind"));
+		S += King.IsSet() ? DescribeMemories(World, King, 3) : TEXT("  ") + XWText::Str(TEXT("DiploPanel.KingVacant")) + TEXT("\n");
+		S += XWText::Fmt(TEXT("Ability.IntelUntil"), TEXT("Turn"), XWText::Int(UntilTurn));
 		return S;
 	}
 }
@@ -307,90 +307,90 @@ namespace
 FString GetNotReadyReason(const FXWWorld& World, FName AbilityId)
 {
 	const FProtagonistAbilityDef* Def = FindAbility(AbilityId);
-	if (!Def) { return TEXT("没有这个能力"); }
-	if (Def->Kind != EAbilityKind::Active) { return TEXT("这是被动，不用下令"); }
-	if (!Def->Step.IsEmpty()) { return FString::Printf(TEXT("在 %s 做"), *Def->Step); }
+	if (!Def) { return XWText::Str(TEXT("Ability.UnknownAbility")); }
+	if (Def->Kind != EAbilityKind::Active) { return XWText::Str(TEXT("Ability.Passive")); }
+	if (!Def->Step.IsEmpty()) { return XWText::Fmt(TEXT("PersonPanel.AbilityStep"), TEXT("Step"), FText::FromString(Def->Step)); }
 	const FPerson* P = World.GetEntities().FindPerson(FindProtagonist(World));
-	if (!P) { return TEXT("世界上还没有主角"); }
-	if (P->IsIncapacitated()) { return TEXT("主角倒下了"); }
-	if (const int32 Left = GetCooldownLeft(World, AbilityId)) { return FString::Printf(TEXT("还要冷却 %d 回合"), Left); }
+	if (!P) { return XWText::Str(TEXT("Demo.RewindNoHero")); }
+	if (P->IsIncapacitated()) { return XWText::Str(TEXT("Ability.HeroDowned")); }
+	if (const int32 Left = GetCooldownLeft(World, AbilityId)) { return XWText::Fmt(TEXT("PersonPanel.CooldownLeft"), TEXT("Turns"), XWText::Int(Left)); }
 	const float Cost = AbilityId == TEXT("Ability.Rewind") ? GetRewindCost(World) : Def->Divinity;   // 回溯递增（C-1h）
-	if (P->GetHeldDivinity() < Cost) { return FString::Printf(TEXT("神性不够（要 %.0f）"), Cost); }
+	if (P->GetHeldDivinity() < Cost) { return XWText::Fmt(TEXT("Ability.NeedDivinity"), TEXT("Cost"), XWText::Num(Cost)); }
 	return FString();
 }
 
 FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& C)
 {
 	const FProtagonistAbilityDef* Def = FindAbility(C.Id);
-	if (!Def) { return MakeResult(false, TEXT("UnknownAbility"), TEXT("没有这个能力")); }
+	if (!Def) { return MakeResult(false, TEXT("UnknownAbility"), XWText::Str(TEXT("Ability.UnknownAbility"))); }
 	const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
-	if (!P || !P->bProtagonist) { return MakeResult(false, TEXT("NotProtagonist"), TEXT("只有门之钥能用")); }
+	if (!P || !P->bProtagonist) { return MakeResult(false, TEXT("NotProtagonist"), XWText::Str(TEXT("Ability.NotProtagonist"))); }
 	if (const FString Why = GetNotReadyReason(World, C.Id); !Why.IsEmpty()) { return MakeResult(false, TEXT("NotReady"), Why); }
 	if (C.Id == MindSightId)
 	{
 		if (C.Target.IsSet())
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
-			if (!T) { return MakeResult(false, TEXT("NoTarget"), TEXT("没有这个人")); }
-			return CanSeePerson(World, P->Civilization, *T) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("NotVisible"), TEXT("现在看不见他"));
+			if (!T) { return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget"))); }
+			return CanSeePerson(World, P->Civilization, *T) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("NotVisible"), XWText::Str(TEXT("Ability.NotVisible")));
 		}
 		if (C.TargetCiv.IsSet())
 		{
-			if (C.TargetCiv == P->Civilization || !World.GetEntities().FindCivilization(C.TargetCiv)) { return MakeResult(false, TEXT("BadCiv"), TEXT("要选别的文明")); }
-			return KnowsCiv(World, P->Civilization, C.TargetCiv) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("Unknown"), TEXT("还不认识这个文明"));
+			if (C.TargetCiv == P->Civilization || !World.GetEntities().FindCivilization(C.TargetCiv)) { return MakeResult(false, TEXT("BadCiv"), XWText::Str(TEXT("Ability.BadCiv"))); }
+			return KnowsCiv(World, P->Civilization, C.TargetCiv) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("Unknown"), XWText::Str(TEXT("Ability.Unknown")));
 		}
-		return MakeResult(false, TEXT("NoTarget"), TEXT("选一个人，或一座别国的城"));
+		return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget2")));
 	}
 	if (C.Id == SkyEyeId)
 	{
-		return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("选地图上的一格"));
+		return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("BadTile"), XWText::Str(TEXT("Ability.BadTile")));
 	}
 	if (C.Id == GateId)   // 咫尺天涯（C-1g）
 	{
-		if (!CanGateTarget(World, C.Target)) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一个看得见的人，或本国城里的人")); }
+		if (!CanGateTarget(World, C.Target)) { return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget3"))); }
 		TArray<int32> Dest;
 		GetGateDestinations(World, C.Target, Dest);
-		return Dest.Contains(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("落点要是主角去过或看得见、他能站的格"));
+		return Dest.Contains(C.Tile) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("BadTile"), XWText::Str(TEXT("Ability.BadTile2")));
 	}
 	if (C.Id == SealId)   // 逐出此界（C-1g）
 	{
 		const FPerson* T = World.GetEntities().FindPerson(C.Target);
-		if (!T || !T->IsOnMap() || !CanSeePerson(World, P->Civilization, *T)) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一个看得见、站在地图上的人")); }
-		if (T->bProtagonist) { return MakeResult(false, TEXT("Self"), TEXT("不能关自己")); }
-		return MakeResult(true, TEXT("Ok"), TEXT("可以"));
+		if (!T || !T->IsOnMap() || !CanSeePerson(World, P->Civilization, *T)) { return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget4"))); }
+		if (T->bProtagonist) { return MakeResult(false, TEXT("Self"), XWText::Str(TEXT("Ability.Self"))); }
+		return MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok")));
 	}
 	if (C.Id == TruthId)   // 有问必答（C-1e）
 	{
 		const FTruthQuestionDef* Q = XWTruth::FindQuestion(QuestionOf(C));
-		if (!Q) { return MakeResult(false, TEXT("NoQuestion"), TEXT("问哪一问？")); }
+		if (!Q) { return MakeResult(false, TEXT("NoQuestion"), XWText::Str(TEXT("Ability.NoQuestion"))); }
 		switch (Q->Target)
 		{
 		case ETruthTarget::Tile:
-			return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("BadTile"), TEXT("选地图上的一格"));
+			return World.GetGrid().IsValidIndex(C.Tile) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("BadTile"), XWText::Str(TEXT("Ability.BadTile")));
 		case ETruthTarget::Person:
 			if (const FPerson* T = World.GetEntities().FindPerson(C.Target))
 			{
-				return CanSeePerson(World, P->Civilization, *T) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("NotVisible"), TEXT("现在看不见他"));
+				return CanSeePerson(World, P->Civilization, *T) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("NotVisible"), XWText::Str(TEXT("Ability.NotVisible")));
 			}
 			if (IsKnownForeignCity(World, P->Civilization, C.TargetCity))
 			{
 				const FCity* City = World.GetCities().Find(C.TargetCity);
-				return World.GetEntities().FindPerson(City->Governor) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("NoGovernor"), TEXT("那座城没有城主"));
+				return World.GetEntities().FindPerson(City->Governor) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("NoGovernor"), XWText::Str(TEXT("Ability.NoGovernor")));
 			}
-			return MakeResult(false, TEXT("NoTarget"), TEXT("选一个人，或一座别国的城（问它的城主）"));
+			return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget5")));
 		case ETruthTarget::Civilization:
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			const FCivilizationHandle Civ = C.TargetCiv.IsSet() ? C.TargetCiv : (City ? City->Civilization : FCivilizationHandle());
-			if (!Civ.IsSet() || Civ == P->Civilization) { return MakeResult(false, TEXT("NoTarget"), TEXT("选一座别国的城")); }
-			return KnowsCiv(World, P->Civilization, Civ) ? MakeResult(true, TEXT("Ok"), TEXT("可以")) : MakeResult(false, TEXT("Unknown"), TEXT("还不认识这个文明"));
+			if (!Civ.IsSet() || Civ == P->Civilization) { return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget6"))); }
+			return KnowsCiv(World, P->Civilization, Civ) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("Unknown"), XWText::Str(TEXT("Ability.Unknown")));
 		}
 		default:
-			return MakeResult(true, TEXT("Ok"), TEXT("可以"));
+			return MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok")));
 		}
 	}
-	if (C.Id == TEXT("Ability.Rewind")) { return MakeResult(false, TEXT("Host"), TEXT("回溯要换掉整个世界，由游戏层做（人物面板按钮或 XW.Protagonist 回溯）")); }
-	return MakeResult(false, TEXT("NotYet"), TEXT("这个能力还没接上"));
+	if (C.Id == TEXT("Ability.Rewind")) { return MakeResult(false, TEXT("Host"), XWText::Str(TEXT("Ability.Host"))); }
+	return MakeResult(false, TEXT("NotYet"), XWText::Str(TEXT("Ability.NotYet")));
 }
 
 FCommandResult Use(FXWWorld& World, const FXWCommand& C)
@@ -430,7 +430,7 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 	{
 		FPerson* T = World.GetEntities().FindPerson(C.Target);
 		const FString From = T->IsOnMap() ? FString::Printf(TEXT("[%d, %d]"), World.GetGrid().ToOffset(T->TileIndex).Col, World.GetGrid().ToOffset(T->TileIndex).Row)
-			: (World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) ? FString::Printf(TEXT("「%s」城里"), *World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->Name) : FString(TEXT("?")));
+			: (World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) ? XWText::Fmt(TEXT("Ability.InCity"), TEXT("City"), FText::FromString(World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->Name)) : FString(TEXT("?")));
 		const FString Name = T->Name;
 		const FCivilizationHandle TargetCiv = T->Civilization;
 		const FCityHandle Into = TargetCiv == Me ? OwnCityAt(World, Me, C.Tile) : FCityHandle();
@@ -446,13 +446,13 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 			World.GetCities().AddCitizen(Into, C.Target, World.GetEntities());
 			T = World.GetEntities().FindPerson(C.Target);
 			if (T->bIncapacitated) { T->bIncapacitated = false; T->DownedTurn = INDEX_NONE; T->BoundReason = FMath::Max(T->BoundReason, 1.0f); }
-			Text = FString::Printf(TEXT("「%s」从%s穿过门，回到了「%s」城里%s"), *Name, *From, *World.GetCities().Find(Into)->Name, T->IsStanding() ? TEXT("") : TEXT(""));
+			Text = XWText::Fmt(TEXT("Ability.GateHome"), TEXT("Name"), FText::FromString(Name), TEXT("From"), FText::FromString(From), TEXT("City"), FText::FromString(World.GetCities().Find(Into)->Name));
 		}
 		else
 		{
 			World.PlacePersonAt(C.Target, C.Tile);
 			const FHexOffset To = World.GetGrid().ToOffset(C.Tile);
-			Text = FString::Printf(TEXT("「%s」从%s穿过门，到了 [%d, %d]"), *Name, *From, To.Col, To.Row);
+			Text = XWText::Fmt(TEXT("Ability.GateTile"), TEXT("Name"), FText::FromString(Name), TEXT("From"), FText::FromString(From), TEXT("Col"), XWText::Int(To.Col), TEXT("Row"), XWText::Int(To.Row));
 		}
 		World.RefreshKnowledge(TargetCiv);
 		World.RefreshKnowledge(Me);
@@ -474,14 +474,14 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 		World.SealedPeople.Add(C.Target, FIntPoint(From, Until));
 		World.RefreshKnowledge(TargetCiv);
 		XWBattle::AdvanceAll(World);
-		Text = FString::Printf(TEXT("「%s」被关进门与门之间，到第 %d 回合之后放出来"), *Name, Until);
+		Text = XWText::Fmt(TEXT("Ability.Sealed"), TEXT("Name"), FText::FromString(Name), TEXT("Turn"), XWText::Int(Until));
 	}
 	else if (C.Id == SkyEyeId)
 	{
 		if (FCivilizationKnowledge* K = World.GetKnowledgeSystemMutable().Find(Me)) { K->AddExtraSight(C.Tile, Def->Radius, Until); }
 		World.RefreshKnowledge(Me);
 		const FHexOffset At = World.GetGrid().ToOffset(C.Tile);
-		Text = FString::Printf(TEXT("以 [%d, %d] 为中心、半径 %d 格的地方，到第 %d 回合都看得见（不看视线和高低差）"), At.Col, At.Row, Def->Radius, Until);
+		Text = XWText::Fmt(TEXT("Ability.Revealed"), TEXT("Col"), XWText::Int(At.Col), TEXT("Row"), XWText::Int(At.Row), TEXT("Radius"), XWText::Int(Def->Radius), TEXT("Turn"), XWText::Int(Until));
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] The Key of the Gate used %s"), *Def->GetFullName());
 	return MakeResult(true, TEXT("Ok"), Text);

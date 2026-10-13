@@ -18,6 +18,7 @@
 #include "World/ProtagonistAbilities.h"
 #include "Entity/GodTypes.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWPlayerEvents
 {
@@ -221,7 +222,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		const FCity* Target = World.GetCities().Find(P.PreachCity);
 		if (!Target || Target->Civilization != Civ) { return; }
 		const FCivilization* From = World.GetEntities().FindCivilization(P.Civilization);
-		FPlayerEvent E = Make(TEXT("Preached"), FString::Printf(TEXT("「%s」的「%s」正对「%s」"), From ? *From->Name : TEXT("?"), *P.Name, *Target->Name), P.PreachTurns);
+		FPlayerEvent E = Make(TEXT("Preached"), XWText::Fmt(TEXT("Event.Preached"), TEXT("Civ"), FText::FromString(From ? From->Name : FString(TEXT("?"))), TEXT("Name"), FText::FromString(P.Name), TEXT("City"), FText::FromString(Target->Name)), P.PreachTurns);
 		E.Person = H;
 		E.City = P.PreachCity;
 		E.Tile = P.TileIndex;
@@ -280,7 +281,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 			const int32 Left = FMath::Max(1, World.MonsterParams.RaidSpawnInterval) - (Turn - Nest.LastSpawnTurn);
 			if (Left > 2) { continue; }
 			if (!Mine.ContainsByPredicate([&World, &Nest](int32 T) { return World.GetGrid().GetDistance(T, Nest.Tile) <= 10; })) { continue; }
-			Omen(FString::Printf(TEXT("%s 的巢穴 %d 回合内放怪"), *At(Nest.Tile), FMath::Max(1, Left)), Nest.Tile);
+			Omen(XWText::Fmt(TEXT("Event.NestSoon"), TEXT("At"), FText::FromString(At(Nest.Tile)), TEXT("Turns"), XWText::Int(FMath::Max(1, Left))), Nest.Tile);
 		}
 
 		// ② 交战：有犹格的人在的区域，每个敌人下一手多半打谁
@@ -294,7 +295,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 				const FPersonHandle Target = XWRules::PredictAttackTarget(World, Enemy);
 				const FPerson* T = World.GetEntities().FindPerson(Target);
 				if (!T || T->Civilization != Civ) { continue; }
-				Omen(FString::Printf(TEXT("「%s」下一手多半打「%s」"), *E->Name, *T->Name), T->TileIndex);
+				Omen(XWText::Fmt(TEXT("Event.NextTarget"), TEXT("Enemy"), FText::FromString(E->Name), TEXT("Target"), FText::FromString(T->Name)), T->TileIndex);
 			}
 		}
 
@@ -309,7 +310,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 				const FGod* God = World.GetGods().Find(G);
 				if (!God || God->Presence != EGodPresence::Beyond || !God->IsAlive() || Speed <= 0.0f) { continue; }
 				const int32 Left = FMath::Max(1, FMath::CeilToInt((God->GetPantheonDistance() - World.OuterGodParams.ArrivalDistance) / Speed));
-				if (Left <= 2) { Omen(FString::Printf(TEXT("外神「%s」约 %d 回合后降临"), *God->Name, Left), INDEX_NONE); }
+				if (Left <= 2) { Omen(XWText::Fmt(TEXT("Event.OuterGod"), TEXT("God"), FText::FromString(God->Name), TEXT("Turns"), XWText::Int(Left)), INDEX_NONE); }
 			}
 		}
 
@@ -320,8 +321,8 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 			const EDiplomaticState State = XWDiplomacy::GetState(World, Other, Civ);
 			const float Opinion = XWDiplomacy::GetOpinion(World, Other, Civ);
 			if (State == EDiplomaticState::Peace && Opinion > -30.0f) { continue; }
-			Omen(FString::Printf(TEXT("「%s」对我们%s（关系值 %+.0f）"), *World.GetEntities().FindCivilization(Other)->Name,
-				State == EDiplomaticState::Peace ? TEXT("敌视") : GetDiplomaticStateName(State), Opinion), INDEX_NONE);
+			Omen(XWText::Fmt(TEXT("Event.Hostile"), TEXT("Civ"), FText::FromString(World.GetEntities().FindCivilization(Other)->Name),
+				TEXT("State"), FText::FromString(State == EDiplomaticState::Peace ? FString(XWText::Ptr(TEXT("Enum.OpinionLevel.Hostile"))) : FString(GetDiplomaticStateName(State))), TEXT("Opinion"), XWText::Signed(Opinion)), INDEX_NONE);
 		}
 	}
 

@@ -195,7 +195,7 @@ namespace
 	FString GodNameOf(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FGod* God = World.GetGods().Find(World.FindGodOf(Civ));
-		return God ? God->Name : FString(TEXT("神"));
+		return God ? God->Name : XWText::Str(TEXT("Oracle.God"));
 	}
 
 	int32 NearestOwnCityDistance(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FCityHandle* OutCity = nullptr)
@@ -239,7 +239,7 @@ namespace
 			{
 			case EOracleReward::TreasuryDivinity:
 				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount * Mult;
-				Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount * Mult));
+				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount * Mult)));
 				break;
 			case EOracleReward::ResearchPush:
 			{
@@ -253,20 +253,20 @@ namespace
 					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
 					Invested = FMath::Min(Cost, Invested + Cost * R.Amount * Mult);   // 推满了等下一次投燃料时研完
 				}
-				Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * Mult * 100.0f));
+				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardResearch"), TEXT("Percent"), XWText::Num(R.Amount * Mult * 100.0f)));
 				break;
 			}
 			case EOracleReward::AdamChild:
-				if (bPlayer) { World.AdamOffers += FMath::RoundToInt(R.Amount); Parts.Add(FString::Printf(TEXT("亚当多孕育 %d 次"), FMath::RoundToInt(R.Amount))); }
+				if (bPlayer) { World.AdamOffers += FMath::RoundToInt(R.Amount); Parts.Add(XWText::Fmt(TEXT("Oracle.RewardAdam"), TEXT("Count"), XWText::Int(FMath::RoundToInt(R.Amount)))); }
 				break;
 			case EOracleReward::ProtagonistCooldowns:
-				if (bPlayer) { World.ProtagonistCooldowns.Empty(); Parts.Add(TEXT("主角能力冷却清零")); }
+				if (bPlayer) { World.ProtagonistCooldowns.Empty(); Parts.Add(XWText::Str(TEXT("Oracle.RewardCooldowns"))); }
 				break;
 			default:
 				break;
 			}
 		}
-		OutText = FString::Join(Parts, TEXT("、"));
+		OutText = FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
 	}
 
 	bool Matches(const FXWWorld& World, const FOracleDef& Def, const FOracleOffering& O)
@@ -304,7 +304,7 @@ namespace
 		if (Level <= 0)
 		{
 			const FString Words = GetWords(World, CivHandle, Def);
-			What = Words.IsEmpty() ? FString(TEXT("这一次只是警告")) : FString::Printf(TEXT("这一次只是警告——「%s」"), *Words);
+			What = Words.IsEmpty() ? XWText::Str(TEXT("Oracle.WarningOnly")) : XWText::Fmt(TEXT("Oracle.WarningWords"), TEXT("Words"), FText::FromString(Words));
 		}
 		else
 		{
@@ -329,7 +329,7 @@ namespace
 					for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->GetPopulation() > BestPop) { BestPop = City->GetPopulation(); Pick = H; } }
 				}
 				const FCity* City = World.GetCities().Find(Pick);
-				if (!City) { What = TEXT("没有城可罚"); break; }
+				if (!City) { What = XWText::Str(TEXT("Oracle.NoCityToPunish")); break; }
 				const FString CityName = City->Name;
 				const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
 				TArray<FPersonHandle> Pool;
@@ -348,7 +348,7 @@ namespace
 					if (World.KillPerson(Pool[K])) { ++Dead; }
 					Pool.RemoveAt(K);
 				}
-				What = FString::Printf(TEXT("「%s」死了 %d 个人"), *CityName, Dead);
+				What = XWText::Fmt(TEXT("Oracle.Deaths"), TEXT("City"), FText::FromString(CityName), TEXT("Count"), XWText::Int(Dead));
 				break;
 			}
 			case EOracleTheme::Crusade:
@@ -361,7 +361,7 @@ namespace
 					Spawned += XWMonsters::ForceRaid(World, N, Target, P.CrusadeRaidersPerLevel * Level);
 					++Nests;
 				}
-				What = Nests > 0 ? FString::Printf(TEXT("附近 %d 个巢穴多出 %d 只怪，袭向本国的城"), Nests, Spawned) : FString(TEXT("附近没有巢穴，这次落空了"));
+				What = Nests > 0 ? XWText::Fmt(TEXT("Oracle.Raid"), TEXT("Nests"), XWText::Int(Nests), TEXT("Count"), XWText::Int(Spawned)) : XWText::Str(TEXT("Oracle.NoNest"));
 				break;
 			}
 			case EOracleTheme::Purge:
@@ -391,7 +391,7 @@ namespace
 					for (const TPair<FGodHandle, int32>& C : Counts) { if (C.Value > Top) { Top = C.Value; Heretic = C.Key; } }
 				}
 				const FCity* City = World.GetCities().Find(Pick);
-				if (!City || !Heretic.IsSet()) { What = TEXT("城里没有异教徒，这次落空了"); break; }
+				if (!City || !Heretic.IsSet()) { What = XWText::Str(TEXT("Oracle.NoHeretic")); break; }
 				int32 Converted = 0;
 				for (FPersonHandle Q : City->Citizens)
 				{
@@ -403,15 +403,15 @@ namespace
 					++Converted;
 				}
 				const FGod* HereticGod = World.GetGods().Find(Heretic);
-				What = FString::Printf(TEXT("「%s」有 %d 人改信了%s"), *City->Name, Converted, HereticGod ? *HereticGod->Name : TEXT("异神"));
+				What = XWText::Fmt(TEXT("Oracle.Converted"), TEXT("City"), FText::FromString(City->Name), TEXT("Count"), XWText::Int(Converted), TEXT("God"), FText::FromString(HereticGod ? HereticGod->Name : XWText::Str(TEXT("Oracle.HereticGod"))));
 				break;
 			}
 			default:
-				What = TEXT("没有反噬");
+				What = XWText::Str(TEXT("Oracle.NoBacklash"));
 				break;
 			}
 		}
-		const FString Other = FString::Printf(TEXT("（「%s」：%s）"), *Def.Name, *What);
+		const FString Other = XWText::Fmt(TEXT("Oracle.BacklashNote"), TEXT("Card"), FText::FromString(Def.Name), TEXT("What"), FText::FromString(What));
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s to %s: %s (defiance %d)%s"), *GodNameOf(World, CivHandle), *CivName, Level <= 0 ? TEXT("issues a warning") : *FString::Printf(TEXT("inflicts backlash level %d"), Level), Defiance, *Other);
 		Note(World, EChronicleKind::OracleBacklash, CivHandle, Def, Other, FMath::Max(0, Level));
 	}
@@ -461,8 +461,8 @@ namespace
 		Hand.LastDrawn[(int32)Def.Theme] = Turn;
 		if (Def.Theme == EOracleTheme::Tutorial) { Hand.TutorialStep = FMath::Max(Hand.TutorialStep, Def.TutorialOrder); }
 		const FString Words = GetWords(World, Civ, Def);
-		const FString Other = FString::Printf(TEXT("「%s」：%s，%d 回合内（到第 %d 回合）%s"), *Def.Name, *DescribeRequirement(Def, 0), Days, Hand.Deadline,
-			Words.IsEmpty() ? TEXT("") : *FString::Printf(TEXT("——「%s」"), *Words));
+		const FString Other = XWText::Fmt(TEXT("Oracle.Sent"), TEXT("Card"), FText::FromString(Def.Name), TEXT("Requirement"), FText::FromString(DescribeRequirement(Def, 0)), TEXT("Days"), XWText::Int(Days), TEXT("Turn"), XWText::Int(Hand.Deadline),
+			TEXT("Words"), FText::FromString(Words.IsEmpty() ? FString() : XWText::Fmt(TEXT("Oracle.SentWords"), TEXT("Words"), FText::FromString(Words))));
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s sends an oracle to %s%s"), *GodNameOf(World, Civ), *World.GetEntities().FindCivilization(Civ)->Name, *Other);
 		Note(World, EChronicleKind::OracleDealt, Civ, Def, Other, Days);
 	}
@@ -595,7 +595,7 @@ void Fulfill(FXWWorld& World, FCivilizationHandle Civ)
 	FString RewardText;
 	GiveRewards(World, Civ, *Def, RewardText);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s fulfilled oracle %s: %s"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, *RewardText);
-	Note(World, EChronicleKind::OracleFulfilled, Civ, *Def, FString::Printf(TEXT("「%s」（%s）"), *Def->Name, RewardText.IsEmpty() ? TEXT("没有奖励") : *RewardText), Hand.Progress);
+	Note(World, EChronicleKind::OracleFulfilled, Civ, *Def, XWText::Fmt(TEXT("Oracle.Fulfilled"), TEXT("Card"), FText::FromString(Def->Name), TEXT("Rewards"), FText::FromString(RewardText.IsEmpty() ? XWText::Str(TEXT("Oracle.NoReward")) : RewardText)), Hand.Progress);
 	Hand.Card = NAME_None;
 	Hand.Progress = 0;
 	Hand.NextDealTurn = World.GetCurrentTurn() + World.OracleParams.Gap;
@@ -609,7 +609,7 @@ void Expire(FXWWorld& World, FCivilizationHandle Civ)
 	if (Def)
 	{
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s oracle %s expired unfulfilled (%d / %d)"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, Hand.Progress, Def->Count);
-		Note(World, EChronicleKind::OracleExpired, Civ, *Def, FString::Printf(TEXT("「%s」"), *Def->Name), Hand.Progress);
+		Note(World, EChronicleKind::OracleExpired, Civ, *Def, XWText::Fmt(TEXT("CraftPanel.Quoted"), TEXT("Name"), FText::FromString(Def->Name)), Hand.Progress);
 	}
 	if (Def && Def->Theme != EOracleTheme::Tutorial)   // 反噬（D-3c）：引导不算
 	{
@@ -685,15 +685,15 @@ FString DescribeRequirement(const FOracleDef& Def, int32 Progress)
 	FString What;
 	switch (Def.Requirement)
 	{
-	case EOracleRequirement::OfferAppeasement:    What = TEXT("供奉一件安抚物"); break;
-	case EOracleRequirement::SacrificeMonster:    What = TEXT("献祭一只倒下的怪物"); break;
-	case EOracleRequirement::SacrificeOwn:        What = TEXT("献一个本国的人"); break;
-	case EOracleRequirement::SacrificeNestMother: What = TEXT("献一只倒下的巢母"); break;
-	case EOracleRequirement::SacrificeHeretic:    What = TEXT("献一个信别的神的人"); break;
+	case EOracleRequirement::OfferAppeasement:    What = XWText::Str(TEXT("Oracle.ReqOffer")); break;
+	case EOracleRequirement::SacrificeMonster:    What = XWText::Str(TEXT("Oracle.ReqMonster")); break;
+	case EOracleRequirement::SacrificeOwn:        What = XWText::Str(TEXT("Oracle.ReqOwn")); break;
+	case EOracleRequirement::SacrificeNestMother: What = XWText::Str(TEXT("Oracle.ReqNestMother")); break;
+	case EOracleRequirement::SacrificeHeretic:    What = XWText::Str(TEXT("Oracle.ReqHeretic")); break;
 	default:                                      What = GetOracleRequirementName(Def.Requirement); break;
 	}
-	if (!Def.Ritual.IsNone()) { if (const FRitualDef* R = XWRituals::Find(Def.Ritual)) { What += FString::Printf(TEXT("（用%s）"), *R->Name); } }
-	return Def.Count > 1 || Progress > 0 ? FString::Printf(TEXT("%s（%d / %d）"), *What, Progress, Def.Count) : What;
+	if (!Def.Ritual.IsNone()) { if (const FRitualDef* R = XWRituals::Find(Def.Ritual)) { What += XWText::Fmt(TEXT("Oracle.WithRitual"), TEXT("Ritual"), FText::FromString(R->Name)); } }
+	return Def.Count > 1 || Progress > 0 ? XWText::Fmt(TEXT("Oracle.Progress"), TEXT("What"), FText::FromString(What), TEXT("Done"), XWText::Int(Progress), TEXT("Count"), XWText::Int(Def.Count)) : What;
 }
 
 FString DescribeRewards(const FOracleDef& Def, bool bPlayer)
@@ -703,14 +703,14 @@ FString DescribeRewards(const FOracleDef& Def, bool bPlayer)
 	{
 		switch (R.Kind)
 		{
-		case EOracleReward::TreasuryDivinity:     Parts.Add(FString::Printf(TEXT("国库神性 +%.0f"), R.Amount)); break;
-		case EOracleReward::ResearchPush:         Parts.Add(FString::Printf(TEXT("在研节点各推进 %.0f%%"), R.Amount * 100.0f)); break;
-		case EOracleReward::AdamChild:            if (bPlayer) { Parts.Add(FString::Printf(TEXT("亚当多孕育 %d 次"), FMath::RoundToInt(R.Amount))); } break;
-		case EOracleReward::ProtagonistCooldowns: if (bPlayer) { Parts.Add(TEXT("主角能力冷却清零")); } break;
+		case EOracleReward::TreasuryDivinity:     Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount))); break;
+		case EOracleReward::ResearchPush:         Parts.Add(XWText::Fmt(TEXT("Oracle.RewardResearch"), TEXT("Percent"), XWText::Num(R.Amount * 100.0f))); break;
+		case EOracleReward::AdamChild:            if (bPlayer) { Parts.Add(XWText::Fmt(TEXT("Oracle.RewardAdam"), TEXT("Count"), XWText::Int(FMath::RoundToInt(R.Amount)))); } break;
+		case EOracleReward::ProtagonistCooldowns: if (bPlayer) { Parts.Add(XWText::Str(TEXT("Oracle.RewardCooldowns"))); } break;
 		default: break;
 		}
 	}
-	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("、")) : FString(TEXT("没有奖励"));
+	return Parts.Num() > 0 ? FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("Oracle.NoReward"));
 }
 
 FString DescribeBacklash(const FXWWorld& World, FCivilizationHandle Civ)
@@ -718,19 +718,19 @@ FString DescribeBacklash(const FXWWorld& World, FCivilizationHandle Civ)
 	const FOracleHand* Hand = World.OracleHands.Find(Civ);
 	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
 	if (!Def) { return FString(); }
-	if (Def->Theme == EOracleTheme::Tutorial) { return TEXT("引导牌到期不反噬"); }
+	if (Def->Theme == EOracleTheme::Tutorial) { return XWText::Str(TEXT("Oracle.TutorialNoBacklash")); }
 	const FOracleParams& P = World.OracleParams;
 	const int32 Level = FMath::Min(P.MaxLevel, Hand->Defiance);   // 到期后背离 +1，等级 = 背离 − 1
-	if (Level <= 0) { return TEXT("到期只是警告（背离次数 +1）"); }
+	if (Level <= 0) { return XWText::Str(TEXT("Oracle.WarnOnExpire")); }
 	FString What;
 	switch (Def->Theme)
 	{
-	case EOracleTheme::Restraint: What = FString::Printf(TEXT("人口最超的城随机死 %d 人"), P.RestraintDeathsPerLevel * Level); break;
-	case EOracleTheme::Crusade:   What = FString::Printf(TEXT("附近的巢穴各多刷 %d 只怪来袭城"), P.CrusadeRaidersPerLevel * Level); break;
-	case EOracleTheme::Purge:     What = FString::Printf(TEXT("异教徒最多的城有 %d 人改信异神"), P.PurgeConvertsPerLevel * Level); break;
-	default:                      What = TEXT("反噬"); break;
+	case EOracleTheme::Restraint: What = XWText::Fmt(TEXT("Oracle.BacklashRestraint"), TEXT("Count"), XWText::Int(P.RestraintDeathsPerLevel * Level)); break;
+	case EOracleTheme::Crusade:   What = XWText::Fmt(TEXT("Oracle.BacklashCrusade"), TEXT("Count"), XWText::Int(P.CrusadeRaidersPerLevel * Level)); break;
+	case EOracleTheme::Purge:     What = XWText::Fmt(TEXT("Oracle.BacklashPurge"), TEXT("Count"), XWText::Int(P.PurgeConvertsPerLevel * Level)); break;
+	default:                      What = XWText::Str(TEXT("Oracle.Backlash")); break;
 	}
-	return FString::Printf(TEXT("到期会受第 %d 级反噬：%s"), Level, *What);
+	return XWText::Fmt(TEXT("Oracle.BacklashLevel"), TEXT("Level"), XWText::Int(Level), TEXT("What"), FText::FromString(What));
 }
 
 FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
@@ -740,9 +740,9 @@ FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
 	if (!Def)
 	{
 		const int32 Next = Hand ? Hand->NextDealTurn : World.OracleParams.FirstTurn;
-		return FString::Printf(TEXT("没有神谕（下一张最早第 %d 回合；背离 %d 次）"), Next, Hand ? Hand->Defiance : 0);
+		return XWText::Fmt(TEXT("Oracle.NoneYet"), TEXT("Turn"), XWText::Int(Next), TEXT("Defiance"), XWText::Int(Hand ? Hand->Defiance : 0));
 	}
-	return FString::Printf(TEXT("「%s」（%s）：%s，到第 %d 回合；背离 %d 次"), *Def->Name, GetOracleThemeName(Def->Theme), *DescribeRequirement(*Def, Hand->Progress), Hand->Deadline, Hand->Defiance);
+	return XWText::Fmt(TEXT("Oracle.Holding"), TEXT("Card"), FText::FromString(Def->Name), TEXT("Theme"), FText::FromString(GetOracleThemeName(Def->Theme)), TEXT("Requirement"), FText::FromString(DescribeRequirement(*Def, Hand->Progress)), TEXT("Turn"), XWText::Int(Hand->Deadline), TEXT("Defiance"), XWText::Int(Hand->Defiance));
 }
 
 }

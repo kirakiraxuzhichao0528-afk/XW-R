@@ -246,11 +246,11 @@ FString Describe(const FChronicleEntry& Entry)
 		const FString* ByCount = T.ByCount.Find(Entry.Count);
 		Text = ByCount ? *ByCount : T.Text;
 	}
-	if (Text.IsEmpty()) { Text = FString::Printf(TEXT("第 {Turn} 回合：%s {Subject}"), GetChronicleKindName(Entry.Kind)); }
+	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
 	auto DescribeId = [](FName Id) { return XWChronicle::DescribeId(Id); };
 	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
-	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : FString::Printf(TEXT("第 %d 个时代"), V + 1); };
+	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
 	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
 	Text.ReplaceInline(TEXT("{Civ}"), *Entry.CivName);
 	Text.ReplaceInline(TEXT("{Subject}"), *Entry.SubjectName);
@@ -260,7 +260,7 @@ FString Describe(const FChronicleEntry& Entry)
 	Text.ReplaceInline(TEXT("{Rank}"), *RankName(Entry.Count));
 	Text.ReplaceInline(TEXT("{Era}"), *EraName(Entry.Count));
 	Text.ReplaceInline(TEXT("{OldEra}"), *EraName(FMath::RoundToInt(Entry.Amount)));
-	Text.ReplaceInline(TEXT("{Killer}"), Entry.OtherName.IsEmpty() ? TEXT("") : *(TEXT("，死于") + Entry.OtherName));
+	Text.ReplaceInline(TEXT("{Killer}"), Entry.OtherName.IsEmpty() ? TEXT("") : *XWText::Fmt(TEXT("Chronicle.Killer"), TEXT("Killer"), FText::FromString(Entry.OtherName)));
 	return Text;
 }
 

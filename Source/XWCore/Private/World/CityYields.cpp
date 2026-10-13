@@ -10,6 +10,7 @@
 #include "Hex/HexGrid.h"
 #include "World/WorldMap.h"
 #include "World/ProductionQueue.h"
+#include "Core/XWText.h"
 
 namespace XWCityYields
 {
@@ -150,19 +151,19 @@ FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegist
 	const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts)
 {
 	const FCity* City = Cities.Find(CityHandle);
-	if (!City) { return TEXT("没有这座城"); }
-	if (!Grid.IsValidIndex(TileIndex)) { return TEXT("没有这一格"); }
-	if (TileIndex == City->CenterTile) { return TEXT("市中心不用人耕"); }
+	if (!City) { return XWText::Str(TEXT("Work.NoCity")); }
+	if (!Grid.IsValidIndex(TileIndex)) { return XWText::Str(TEXT("Work.NoTile")); }
+	if (TileIndex == City->CenterTile) { return XWText::Str(TEXT("Work.Center")); }
 	TArray<int32> Workable;
 	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
-	if (!Workable.Contains(TileIndex)) { return TEXT("不在这座城的工作范围里"); }
-	if (Cities.GetTileOwner(TileIndex) != CityHandle) { return TEXT("不是这座城的领土"); }
-	if (!IsTileWorkable(Map.GetTile(TileIndex))) { return TEXT("这种地形耕不了（山脉、水域）"); }
-	if (Map.HasConstructedWonder(TileIndex)) { return TEXT("构筑神迹占着这一格"); }
-	if (Districts.HasDistrictAt(TileIndex)) { return TEXT("区域占着这一格"); }
+	if (!Workable.Contains(TileIndex)) { return XWText::Str(TEXT("Work.OutOfRange")); }
+	if (Cities.GetTileOwner(TileIndex) != CityHandle) { return XWText::Str(TEXT("Work.NotOwned")); }
+	if (!IsTileWorkable(Map.GetTile(TileIndex))) { return XWText::Str(TEXT("Work.Unworkable")); }
+	if (Map.HasConstructedWonder(TileIndex)) { return XWText::Str(TEXT("Work.Wonder")); }
+	if (Districts.HasDistrictAt(TileIndex)) { return XWText::Str(TEXT("Work.District")); }
 	TSet<int32> Reserved;
 	XWProduction::GetReservedTiles(Cities, Reserved);
-	if (Reserved.Contains(TileIndex)) { return TEXT("在建的区域或构筑神迹占着这一格"); }
+	if (Reserved.Contains(TileIndex)) { return XWText::Str(TEXT("Work.Reserved")); }
 	return FString();
 }
 

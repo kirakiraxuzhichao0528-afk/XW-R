@@ -8,6 +8,7 @@
 #include "Progress/PolicyContent.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWGovernor
 {
@@ -24,7 +25,7 @@ FString GetLordTitle(FCityHandle CityHandle, const FXWWorld& World)
 	const FGovernmentDef* Gov = City ? GetGovernmentOf(City->Civilization, World) : nullptr;
 	if (!Gov)
 	{
-		return TEXT("城主");
+		return XWText::Str(TEXT("Governor.DefaultTitle"));
 	}
 	return City->bIsCapital ? Gov->CapitalLordTitle : Gov->OtherLordTitle;
 }

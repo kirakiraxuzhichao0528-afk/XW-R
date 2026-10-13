@@ -65,8 +65,8 @@ FString FProductionItem::Describe() const
 	switch (Type)
 	{
 	case EProductionItemType::District:
-		return FString::Printf(TEXT("%s（格 %d）"),
-			GetDistrictTypeName(DistrictType), TargetTile);
+		return XWText::Fmt(TEXT("Production.AtTile"),
+			TEXT("Name"), FText::FromString(GetDistrictTypeName(DistrictType)), TEXT("Tile"), XWText::Int(TargetTile));
 
 	case EProductionItemType::Building:
 	{
@@ -77,15 +77,15 @@ FString FProductionItem::Describe() const
 	case EProductionItemType::Wonder:
 	{
 		const FWonderDef* Def = XWWonder::Find(BuildingId);
-		return FString::Printf(TEXT("构筑神迹·%s（格 %d）"), Def ? *Def->DisplayName : *BuildingId.ToString(), TargetTile);
+		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
 	}
 	case EProductionItemType::Repair:
 	{
 		const FImprovementDef* Def = XWImprovements::Find(BuildingId);
-		return FString::Printf(TEXT("修复%s（格 %d）"), Def ? *Def->DisplayName : *BuildingId.ToString(), TargetTile);
+		return XWText::Fmt(TEXT("Production.Repair"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
 	}
 	default:
-		return FString::Printf(TEXT("%s（未实现）"), GetProductionItemTypeName(Type));
+		return XWText::Fmt(TEXT("Production.NotImplemented"), TEXT("Name"), FText::FromString(GetProductionItemTypeName(Type)));
 	}
 }
 

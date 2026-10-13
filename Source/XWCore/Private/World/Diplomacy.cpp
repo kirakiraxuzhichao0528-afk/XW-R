@@ -1323,31 +1323,31 @@ FString DescribeDealItem(const FXWWorld& World, const FDealItem& D)
 {
 	switch ((EDealItemKind)D.Kind)
 	{
-	case EDealItemKind::Gold:        return FString::Printf(TEXT("金币 %.0f"), D.Amount);
-	case EDealItemKind::GoldPerTurn: return FString::Printf(TEXT("每回合金币 %.0f（%d 回合）"), D.Amount, World.DiplomacyParams.DealTurns);
+	case EDealItemKind::Gold:        return XWText::Fmt(TEXT("Deal.Gold"), TEXT("Amount"), XWText::Num(D.Amount));
+	case EDealItemKind::GoldPerTurn: return XWText::Fmt(TEXT("Deal.GoldPerTurn"), TEXT("Amount"), XWText::Num(D.Amount), TEXT("Turns"), XWText::Int(World.DiplomacyParams.DealTurns));
 	case EDealItemKind::Resource:
 	{
 		const FResourceDefinition* Def = XWResources::Find(D.Id);
-		return FString::Printf(TEXT("%s %s ×%.0f"), Def && Def->Class == EResourceClass::Strategic ? TEXT("战略资源") : TEXT("奇珍"), Def ? *Def->DisplayName : *D.Id.ToString(), D.Amount);
+		return XWText::Fmt(Def && Def->Class == EResourceClass::Strategic ? TEXT("Deal.Strategic") : TEXT("Deal.Luxury"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : D.Id.ToString()), TEXT("Amount"), XWText::Num(D.Amount));
 	}
 	case EDealItemKind::Item:
 	{
 		const FItemInstance* It = World.Items.Find(D.Item);
 		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-		return FString::Printf(TEXT("物品 %s"), Def ? *Def->DisplayName : TEXT("?"));
+		return XWText::Fmt(TEXT("Deal.Item"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : FString(TEXT("?"))));
 	}
 	case EDealItemKind::Blueprint:
 	{
 		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(D.Id);
-		return FString::Printf(TEXT("图纸 %s"), Def ? *Def->Name : *D.Id.ToString());
+		return XWText::Fmt(TEXT("Deal.Blueprint"), TEXT("Name"), FText::FromString(Def ? Def->Name : D.Id.ToString()));
 	}
 	case EDealItemKind::City:
 	{
 		const FCity* City = World.GetCities().Find(D.City);
-		return FString::Printf(TEXT("城 %s"), City ? *City->Name : TEXT("?"));
+		return XWText::Fmt(TEXT("Deal.City"), TEXT("Name"), FText::FromString(City ? City->Name : FString(TEXT("?"))));
 	}
-	case EDealItemKind::NoPreachPromise: return FString::Printf(TEXT("承诺不传教（%d 回合）"), World.DiplomacyParams.DealTurns);
-	case EDealItemKind::OpenBorders:     return FString::Printf(TEXT("开放边界（%d 回合）"), World.DiplomacyParams.DealTurns);
+	case EDealItemKind::NoPreachPromise: return XWText::Fmt(TEXT("Deal.NoPreach"), TEXT("Turns"), XWText::Int(World.DiplomacyParams.DealTurns));
+	case EDealItemKind::OpenBorders:     return XWText::Fmt(TEXT("Deal.OpenBorders"), TEXT("Turns"), XWText::Int(World.DiplomacyParams.DealTurns));
 	default:                             return TEXT("?");
 	}
 }
@@ -1361,13 +1361,13 @@ FDealValuation EvaluateDeal(const FXWWorld& World, FCivilizationHandle Evaluator
 	{
 		const float X = ValueDealItem(World, Evaluator, Proposer, D, true);
 		V.Received += X;
-		V.Lines.Add(FString::Printf(TEXT("收到 %s：值 %.0f"), *DescribeDealItem(World, D), X));
+		V.Lines.Add(XWText::Fmt(TEXT("Deal.ReceiveValue"), TEXT("Item"), FText::FromString(DescribeDealItem(World, D)), TEXT("Value"), XWText::Num(X)));
 	}
 	for (const FDealItem& D : Wants)
 	{
 		const float X = ValueDealItem(World, Evaluator, Proposer, D, false);
 		V.Given += X;
-		V.Lines.Add(FString::Printf(TEXT("给出 %s：值 %.0f"), *DescribeDealItem(World, D), X));
+		V.Lines.Add(XWText::Fmt(TEXT("Deal.GiveValue"), TEXT("Item"), FText::FromString(DescribeDealItem(World, D)), TEXT("Value"), XWText::Num(X)));
 	}
 	const float Opinion = GetOpinion(World, Evaluator, Proposer);
 	if (Opinion >= P.OpinionFriendlyLine) { V.Required = 0.0f; }
@@ -1376,12 +1376,12 @@ FDealValuation EvaluateDeal(const FXWWorld& World, FCivilizationHandle Evaluator
 	if (bDemand)
 	{
 		V.bAccept = false;
-		V.Why = TEXT("索要：规则一律拒绝");
+		V.Why = XWText::Str(TEXT("Deal.DemandRule"));
 		return V;
 	}
 	V.bAccept = V.Received - V.Given >= V.Required;
-	V.Why = V.bAccept ? FString::Printf(TEXT("收到 %.0f、给出 %.0f，够门槛 %.0f（关系值 %.0f）"), V.Received, V.Given, V.Required, Opinion)
-		: FString::Printf(TEXT("收到 %.0f、给出 %.0f，还差 %.0f（门槛 %.0f，关系值 %.0f）"), V.Received, V.Given, V.Shortfall(), V.Required, Opinion);
+	V.Why = V.bAccept ? XWText::Fmt(TEXT("Deal.Enough"), TEXT("Received"), XWText::Num(V.Received), TEXT("Given"), XWText::Num(V.Given), TEXT("Required"), XWText::Num(V.Required), TEXT("Opinion"), XWText::Num(Opinion))
+		: XWText::Fmt(TEXT("Deal.Short"), TEXT("Received"), XWText::Num(V.Received), TEXT("Given"), XWText::Num(V.Given), TEXT("Short"), XWText::Num(V.Shortfall()), TEXT("Required"), XWText::Num(V.Required), TEXT("Opinion"), XWText::Num(Opinion));
 	return V;
 }
 
@@ -1391,16 +1391,16 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 {
 	OutGives = Gives;
 	OutWants = Wants;
-	if (bDemand) { OutWhy = TEXT("索要不还价"); return false; }
+	if (bDemand) { OutWhy = XWText::Str(TEXT("DealTable.NoCounterOnDemand")); return false; }
 	auto Valid = [&](const TArray<FDealItem>& G, const TArray<FDealItem>& W) { return CanProposeDeal(World, Proposer, Evaluator, G, W, false) == EDealResult::Ok; };
 	auto Short = [&](const TArray<FDealItem>& G, const TArray<FDealItem>& W) { return EvaluateDeal(World, Evaluator, Proposer, G, W, false).Shortfall(); };
 	if (const EDealResult R = CanProposeDeal(World, Proposer, Evaluator, Gives, Wants, false); R != EDealResult::Ok)
 	{
-		OutWhy = FString::Printf(TEXT("这份清单本身就提不了：%s"), GetDealResultName(R));
+		OutWhy = XWText::Fmt(TEXT("Deal.CannotPropose"), TEXT("Reason"), FText::FromString(GetDealResultName(R)));
 		return false;
 	}
 	float Gap = Short(OutGives, OutWants);
-	if (Gap <= 0.0f) { OutWhy = TEXT("这样已经能接受"); return true; }
+	if (Gap <= 0.0f) { OutWhy = XWText::Str(TEXT("Deal.AlreadyOk")); return true; }
 
 	// ① 向提议方多要金币
 	if (const FCivilization* Prop = World.GetEntities().FindCivilization(Proposer))
@@ -1415,7 +1415,7 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 			Gold.Kind = (uint8)EDealItemKind::Gold;
 			Gold.Amount = Need;
 			AddItem(G, Gold);
-			if (Valid(G, Wants) && Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = FString::Printf(TEXT("再给 %.0f 金币就成交"), Need); return true; }
+			if (Valid(G, Wants) && Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = XWText::Fmt(TEXT("Deal.AddGold"), TEXT("Gold"), XWText::Num(Need)); return true; }
 		}
 	}
 
@@ -1434,7 +1434,7 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 			if (!Valid(Try, Wants)) { continue; }
 			G = MoveTemp(Try);
 			Added.Add(DescribeDealItem(World, D));
-			if (Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = TEXT("再加上 ") + FString::Join(Added, TEXT("、")) + TEXT(" 就成交"); return true; }
+			if (Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = XWText::Fmt(TEXT("Deal.AddItems"), TEXT("Items"), FText::FromString(FString::Join(Added, *XWText::Str(TEXT("Common.ListSep"))))); return true; }
 		}
 	}
 
@@ -1451,13 +1451,13 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 			}
 			Removed.Add(DescribeDealItem(World, W[Best]));
 			W.RemoveAt(Best);
-			if (Valid(Gives, W) && Short(Gives, W) <= 0.0f) { OutGives = Gives; OutWants = W; OutWhy = TEXT("去掉 ") + FString::Join(Removed, TEXT("、")) + TEXT(" 就成交"); return true; }
+			if (Valid(Gives, W) && Short(Gives, W) <= 0.0f) { OutGives = Gives; OutWants = W; OutWhy = XWText::Fmt(TEXT("Deal.RemoveItems"), TEXT("Items"), FText::FromString(FString::Join(Removed, *XWText::Str(TEXT("Common.ListSep"))))); return true; }
 		}
 	}
 
 	OutGives = Gives;
 	OutWants = Wants;
-	OutWhy = FString::Printf(TEXT("这样凑不出来（还差 %.0f）"), Gap);
+	OutWhy = XWText::Fmt(TEXT("Deal.CannotMeet"), TEXT("Gap"), XWText::Num(Gap));
 	return false;
 }
 

@@ -220,7 +220,7 @@ namespace
 				const float Invested = Item.AccumulatedProduction;
 				OtherCity->ProductionQueue.RemoveAt(Index);
 				Compensate(World, Other, Invested, Index,
-					FString::Printf(TEXT("没抢到%s"), Def ? *Def->DisplayName : *Id.ToString()));
+					XWText::Fmt(TEXT("Wonder.Lost"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : Id.ToString())));
 				OtherCity = World.GetCities().Find(Other);
 			}
 		}
@@ -325,7 +325,7 @@ bool OnProductionFinished(FXWWorld& World, FCityHandle CityHandle, const FProduc
 		// 同一回合别的城先建成了、或者格子排队期间失效了 —— 照补偿规则退（队首已经撤下，下一项就是新队首）
 		const FWonderDef* Def = Find(Item.BuildingId);
 		Compensate(World, CityHandle, Item.AccumulatedProduction, 0,
-			FString::Printf(TEXT("%s没建成（%s）"), Def ? *Def->DisplayName : *Item.BuildingId.ToString(), GetResultName(Result)));
+			XWText::Fmt(TEXT("Wonder.Failed"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : Item.BuildingId.ToString()), TEXT("Reason"), FText::FromString(GetResultName(Result))));
 		return false;
 	}
 

@@ -101,7 +101,7 @@ namespace
 		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const FLandmarkTrialReward* Reward = FindReward(Civ->Progress.Era, Tier);
-		if (!Reward) { OutText = TEXT("这个时代没有奖励表"); return; }
+		if (!Reward) { OutText = XWText::Str(TEXT("Trial.NoRewardTable")); return; }
 
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
 		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile));
@@ -125,7 +125,7 @@ namespace
 		{
 			const int32 Pick = World.GetSimulationStream().RandRange(0, Pool.Num() - 1);
 			XWSkillResearch::AddBlueprint(*Civ, Pool[Pick]->Id);
-			OutText += FString::Printf(TEXT(" 图纸「%s」"), *Pool[Pick]->Name);
+			OutText += XWText::Fmt(TEXT("Trial.RewardBlueprint"), TEXT("Name"), FText::FromString(Pool[Pick]->Name));
 			Pool.RemoveAt(Pick);
 		}
 	}
@@ -257,7 +257,7 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 				{
 					Winner->LandmarkSkills.AddUnique(Skill);
 					const FSignatureSkillDef* SkillDef = XWSignatureSkills::Find(Skill);
-					Text += FString::Printf(TEXT(" %s 级术式「%s」"), SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?"), SkillDef ? *SkillDef->Name : *Skill.ToString());
+					Text += TEXT(" ") + XWText::Fmt(TEXT("TrialPanel.RewardSkill"), TEXT("Grade"), FText::FromString(SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?")), TEXT("Skill"), FText::FromString(SkillDef ? SkillDef->Name : Skill.ToString()));
 				}
 				break;
 			}

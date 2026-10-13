@@ -92,31 +92,31 @@ FString FBoostTrigger::Describe() const
 	switch (Type)
 	{
 	case EBoostConditionType::BuildDistricts:
-		return FString::Printf(TEXT("建造 %d 座%s"), Count, *Target);
+		return XWText::Fmt(TEXT("Boost.BuildDistricts"), TEXT("Count"), XWText::Int(Count), TEXT("Target"), FText::FromString(Target));
 
 	case EBoostConditionType::BuildBuildings:
-		return FString::Printf(TEXT("建造 %d 栋%s"), Count, *Target);
+		return XWText::Fmt(TEXT("Boost.BuildBuildings"), TEXT("Count"), XWText::Int(Count), TEXT("Target"), FText::FromString(Target));
 
 	case EBoostConditionType::MeetCivilizations:
-		return FString::Printf(TEXT("遇见 %d 个文明"), Count);
+		return XWText::Fmt(TEXT("Boost.MeetCivs"), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::ImproveTiles:
-		return FString::Printf(TEXT("改良 %d 块地"), Count);
+		return XWText::Fmt(TEXT("Boost.Improve"), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::EstablishTradeRoutes:
-		return FString::Printf(TEXT("建立 %d 条贸易路线"), Count);
+		return XWText::Fmt(TEXT("Boost.TradeRoutes"), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::StoreDivinity:
-		return FString::Printf(TEXT("储存 %d 点神性"), Count);
+		return XWText::Fmt(TEXT("Boost.StoreDivinity"), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::PerformSacrifices:
-		return FString::Printf(TEXT("完成 %d 次献祭"), Count);
+		return XWText::Fmt(TEXT("Boost.Sacrifices"), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::ResearchNodes:
-		return FString::Printf(TEXT("在%s上研完 %d 个节点"), *Target, Count);
+		return XWText::Fmt(TEXT("Boost.TreeNodes"), TEXT("Target"), FText::FromString(Target), TEXT("Count"), XWText::Int(Count));
 
 	case EBoostConditionType::PersonHoldsDivinity:
-		return FString::Printf(TEXT("让某人体内承载 %d 点神性"), Count);
+		return XWText::Fmt(TEXT("Boost.HoldDivinity"), TEXT("Count"), XWText::Int(Count));
 
 	default:
 		return FString();

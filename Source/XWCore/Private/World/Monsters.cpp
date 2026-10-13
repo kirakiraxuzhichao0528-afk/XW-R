@@ -171,7 +171,7 @@ namespace
 	{
 		FCheck()
 		{
-			XWData::RegisterCheck(TEXT("Monsters 引用"), [](TArray<FString>& OutErrors)
+			XWData::RegisterCheck(TEXT("Monsters references"), [](TArray<FString>& OutErrors)
 			{
 				for (const FMonsterDef& D : GetAll())
 				{
@@ -292,7 +292,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	const FPerson* Monster = World.GetEntities().FindPerson(MonsterHandle);
 	if (!Monster || !Monster->IsMonster()) { return FString(); }
 	const FMonsterDef* Def = Find(Monster->MonsterSpecies);
-	FString Note = FString::Printf(TEXT("「%s」死了"), *Monster->Name);
+	FString Note = FString::Printf(TEXT("%s died"), *Monster->Name);
 
 	// --- 掉落：击杀者有文明才掉（失控者、没文明的人、没有击杀者都不掉）---
 	const FPerson* By = World.GetEntities().FindPerson(Killer);
@@ -304,13 +304,13 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	for (int32 N = World.MonsterNests.Num() - 1; N >= 0; --N)
 	{
 		if (World.MonsterNests[N].Mother != MonsterHandle) { continue; }
-		Note += FString::Printf(TEXT("｜第 %d 格的巢穴清掉了"), World.MonsterNests[N].Tile);
+		Note += FString::Printf(TEXT(" | nest at tile %d cleared"), World.MonsterNests[N].Tile);
 		World.MonsterNests.RemoveAt(N);
 		if (Civ)
 		{
 			DropMultiplier = FMath::Max(1, World.MonsterParams.ClearDropMultiplier);
 			Civ->Treasury.Values[(int32)EYieldType::Gold] += World.MonsterParams.ClearGold;
-			Note += FString::Printf(TEXT("｜「%s」拿到 %.0f 金币"), *Civ->Name, World.MonsterParams.ClearGold);
+			Note += FString::Printf(TEXT(" | %s got %.0f gold"), *Civ->Name, World.MonsterParams.ClearGold);
 		}
 	}
 
@@ -340,10 +340,10 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 			if (Civ) { Civ->ResourceStockpile.FindOrAdd(G.Key) += (float)G.Value; }
 			else { XWRituals::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者（D-2a）：留在那一格，谁先站上去归谁
 			const FResourceDefinition* R = XWResources::Find(G.Key);
-			Items += FString::Printf(TEXT("%s%s %d"), Items.IsEmpty() ? TEXT("") : TEXT("、"), R ? *R->DisplayName : *G.Key.ToString(), G.Value);
+			Items += FString::Printf(TEXT("%s%s %d"), Items.IsEmpty() ? TEXT("") : TEXT(", "), R ? *R->DisplayName : *G.Key.ToString(), G.Value);
 		}
-		Note += Civ ? FString::Printf(TEXT("｜「%s」拿到 %s"), *Civ->Name, Items.IsEmpty() ? TEXT("（没掉东西）") : *Items)
-			: FString::Printf(TEXT("｜掉在第 %d 格：%s"), Monster->TileIndex, Items.IsEmpty() ? TEXT("（没掉东西）") : *Items);
+		Note += Civ ? FString::Printf(TEXT(" | %s got %s"), *Civ->Name, Items.IsEmpty() ? TEXT("(no drops)") : *Items)
+			: FString::Printf(TEXT(" | dropped at tile %d: %s"), Monster->TileIndex, Items.IsEmpty() ? TEXT("(no drops)") : *Items);
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s"), *Note);
