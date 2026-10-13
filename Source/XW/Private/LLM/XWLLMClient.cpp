@@ -40,41 +40,41 @@ namespace
 		{
 			const FString Key = T.Get(Row, KeyCol);
 			const FString Value = T.Get(Row, ValueCol).TrimStartAndEnd();
-			if (Seen.Contains(Key)) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 重复：") + Key); continue; }
+			if (Seen.Contains(Key)) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" duplicate: ") + Key); continue; }
 			Seen.Add(Key);
-			if (Key == TEXT("地址")) { Out.Endpoint = Value; }
-			else if (Key == TEXT("模型")) { Out.Model = Value; }
-			else if (Key == TEXT("超时秒")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
-			else if (Key == TEXT("最多并发")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
-			else if (Key == TEXT("每回合最多请求")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerTurn, OutErrors); }
-			else if (Key == TEXT("每次最多问几个城主")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerRequest, OutErrors); }
-			else if (Key == TEXT("城主隔几回合问")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorInterval, OutErrors); }
-			else if (Key == TEXT("每个请求最多几个决策点")) { XWData::ParseInt(T, Row, ValueCol, Out.QuestionsPerRequest, OutErrors); }
-			else if (Key == TEXT("每个文明最多拆成几个请求")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerCiv, OutErrors); }
-			else if (Key == TEXT("回空重问一次")) { int32 V = 1; XWData::ParseInt(T, Row, ValueCol, V, OutErrors); Out.bRetryEmpty = V != 0; }
-			else if (Key == TEXT("外交定期回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DiplomacyPeriod, OutErrors); }
-			else if (Key == TEXT("外交大事")) { XWData::SplitList(Value, Out.DiplomacyEvents); }
-			else if (Key == TEXT("城出事")) { XWData::SplitList(Value, Out.CityEvents); }
-			else if (Key == TEXT("方针定期回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionPeriod, OutErrors); }
-			else if (Key == TEXT("方针错开回合")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionOffset, OutErrors); }
-			else if (Key == TEXT("每回合等待预算秒")) { XWData::ParseFloat(T, Row, ValueCol, Out.WaitBudgetSeconds, OutErrors); }
-			else if (Key == TEXT("预估每次秒数")) { XWData::ParseFloat(T, Row, ValueCol, Out.EstimatedSeconds, OutErrors); }
-			else if (Key == TEXT("每次最多问几个战场")) { XWData::ParseInt(T, Row, ValueCol, Out.BattlesPerRequest, OutErrors); }
-			else if (Key == TEXT("精英闲着几回合再问")) { XWData::ParseInt(T, Row, ValueCol, Out.EliteIdlePeriod, OutErrors); }
-			else if (Key == TEXT("每次最多问几个精英")) { XWData::ParseInt(T, Row, ValueCol, Out.ElitesPerRequest, OutErrors); }
-			else if (Key == TEXT("每次最多问几段剧情")) { XWData::ParseInt(T, Row, ValueCol, Out.StoriesPerRequest, OutErrors); }
-			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识的设置：") + Key); }
+			if (Key == TEXT("Endpoint")) { Out.Endpoint = Value; }
+			else if (Key == TEXT("Model")) { Out.Model = Value; }
+			else if (Key == TEXT("TimeoutSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
+			else if (Key == TEXT("MaxConcurrent")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
+			else if (Key == TEXT("RequestsPerTurn")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerTurn, OutErrors); }
+			else if (Key == TEXT("GovernorsPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerRequest, OutErrors); }
+			else if (Key == TEXT("GovernorInterval")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorInterval, OutErrors); }
+			else if (Key == TEXT("QuestionsPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.QuestionsPerRequest, OutErrors); }
+			else if (Key == TEXT("RequestsPerCiv")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerCiv, OutErrors); }
+			else if (Key == TEXT("RetryEmpty")) { int32 V = 1; XWData::ParseInt(T, Row, ValueCol, V, OutErrors); Out.bRetryEmpty = V != 0; }
+			else if (Key == TEXT("DiplomacyPeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.DiplomacyPeriod, OutErrors); }
+			else if (Key == TEXT("DiplomacyEvents")) { XWData::SplitList(Value, Out.DiplomacyEvents); }
+			else if (Key == TEXT("CityEvents")) { XWData::SplitList(Value, Out.CityEvents); }
+			else if (Key == TEXT("DirectionPeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionPeriod, OutErrors); }
+			else if (Key == TEXT("DirectionOffset")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionOffset, OutErrors); }
+			else if (Key == TEXT("WaitBudgetSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.WaitBudgetSeconds, OutErrors); }
+			else if (Key == TEXT("EstimatedSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.EstimatedSeconds, OutErrors); }
+			else if (Key == TEXT("BattlesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.BattlesPerRequest, OutErrors); }
+			else if (Key == TEXT("EliteIdlePeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.EliteIdlePeriod, OutErrors); }
+			else if (Key == TEXT("ElitesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.ElitesPerRequest, OutErrors); }
+			else if (Key == TEXT("StoriesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.StoriesPerRequest, OutErrors); }
+			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown setting: ") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("地址"), TEXT("模型"), TEXT("超时秒"), TEXT("最多并发"), TEXT("每回合最多请求"), TEXT("每次最多问几个城主"), TEXT("外交定期回合"), TEXT("外交大事"), TEXT("城出事"), TEXT("方针定期回合"), TEXT("方针错开回合"), TEXT("每回合等待预算秒"), TEXT("预估每次秒数"), TEXT("每次最多问几个战场"), TEXT("精英闲着几回合再问"), TEXT("每次最多问几个精英"), TEXT("城主隔几回合问"), TEXT("每个请求最多几个决策点"), TEXT("每个文明最多拆成几个请求"), TEXT("回空重问一次") })
+		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("RequestsPerTurn"), TEXT("GovernorsPerRequest"), TEXT("DiplomacyPeriod"), TEXT("DiplomacyEvents"), TEXT("CityEvents"), TEXT("DirectionPeriod"), TEXT("DirectionOffset"), TEXT("WaitBudgetSeconds"), TEXT("EstimatedSeconds"), TEXT("BattlesPerRequest"), TEXT("EliteIdlePeriod"), TEXT("ElitesPerRequest"), TEXT("GovernorInterval"), TEXT("QuestionsPerRequest"), TEXT("RequestsPerCiv"), TEXT("RetryEmpty") })
 		{
-			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 缺设置「%s」"), File, Key)); }
+			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s missing setting %s"), File, Key)); }
 		}
-		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s「超时秒」要大于 0"), File)); }
-		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s「最多并发」至少 1"), File)); }
-		if (Out.DiplomacyPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「外交定期回合」至少 1"), File)); }
-		if (Out.DirectionPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s「方针定期回合」至少 1"), File)); }
-		if (Out.WaitBudgetSeconds <= 0.0f || Out.EstimatedSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s「每回合等待预算秒」「预估每次秒数」要大于 0"), File)); }
-		if (Out.RequestsPerTurn < 1) { OutErrors.Add(FString::Printf(TEXT("%s「每回合最多请求」至少 1"), File)); }
+		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s TimeoutSeconds must be > 0"), File)); }
+		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s MaxConcurrent must be >= 1"), File)); }
+		if (Out.DiplomacyPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s DiplomacyPeriod must be >= 1"), File)); }
+		if (Out.DirectionPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s DirectionPeriod must be >= 1"), File)); }
+		if (Out.WaitBudgetSeconds <= 0.0f || Out.EstimatedSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s WaitBudgetSeconds and EstimatedSeconds must be > 0"), File)); }
+		if (Out.RequestsPerTurn < 1) { OutErrors.Add(FString::Printf(TEXT("%s RequestsPerTurn must be >= 1"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		Loaded() = true;

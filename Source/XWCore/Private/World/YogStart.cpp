@@ -39,7 +39,7 @@ namespace
 {
 	const TCHAR* ProtagonistFile = TEXT("Protagonist.json");
 	/** 亚当之子的人物模板（`PersonTemplates.json`） */
-	const TCHAR* ChildTemplate = TEXT("亚当之子");
+	const TCHAR* ChildTemplate = TEXT("AdamChild");
 
 	FProtagonistDef& Storage() { static FProtagonistDef D; return D; }
 	bool& Loaded() { static bool b = false; return b; }

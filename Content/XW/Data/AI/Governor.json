@@ -7,61 +7,61 @@
   "Children": [
    {
     "Type": "Decision",
-    "Decision": "排产",
+    "Decision": "Production",
     "Children": [
-     {"Type": "Action", "Leaf": "排产"}
+     {"Type": "Action", "Leaf": "Production"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "购买",
+    "Decision": "Purchase",
     "Children": [
-     {"Type": "Action", "Leaf": "购买"}
+     {"Type": "Action", "Leaf": "Purchase"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "项目",
+    "Decision": "Projects",
     "Children": [
-     {"Type": "Action", "Leaf": "项目"}
+     {"Type": "Action", "Leaf": "Projects"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "买地",
+    "Decision": "BuyTile",
     "Children": [
-     {"Type": "Action", "Leaf": "买地"}
+     {"Type": "Action", "Leaf": "BuyTile"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "信仰动荡",
+    "Decision": "Unrest",
     "Children": [
-     {"Type": "Action", "Leaf": "动荡下令"}
+     {"Type": "Action", "Leaf": "UnrestOrders"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "开商路",
+    "Decision": "TradeRoute",
     "Children": [
-     {"Type": "Action", "Leaf": "开商路"}
+     {"Type": "Action", "Leaf": "TradeRoute"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "打造",
+    "Decision": "Craft",
     "Children": [
-     {"Type": "Action", "Leaf": "打造"}
+     {"Type": "Action", "Leaf": "Craft"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "献祭",
+    "Decision": "Sacrifice",
     "Children": [
-     {"Type": "Action", "Leaf": "献祭"}
+     {"Type": "Action", "Leaf": "Sacrifice"}
     ]
    },
-   {"Type": "Action", "Leaf": "城出手"}
+   {"Type": "Action", "Leaf": "CityAttack"}
   ]
  }
 }

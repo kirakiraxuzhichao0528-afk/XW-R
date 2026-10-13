@@ -290,9 +290,9 @@ bool ParseIntOrZero(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Ou
 bool ParseBoolCell(const FXWCsvTable& Table, int32 Row, int32 Column, bool& Out, TArray<FString>& OutErrors)
 {
 	const FString& Cell = Table.Get(Row, Column);
-	if (Cell.IsEmpty() || Cell == TEXT("否")) { Out = false; return true; }
-	if (Cell == TEXT("是")) { Out = true; return true; }
-	OutErrors.Add(FString::Printf(TEXT("%s 只能填「是」或留空，写的是「%s」"), *Table.Where(Row, *ColumnName(Table, Column)), *Cell));
+	if (Cell.IsEmpty() || Cell == TEXT("No")) { Out = false; return true; }
+	if (Cell == TEXT("Yes")) { Out = true; return true; }
+	OutErrors.Add(FString::Printf(TEXT("%s must be Yes, No or empty, got \"%s\""), *Table.Where(Row, *ColumnName(Table, Column)), *Cell));
 	return false;
 }
 

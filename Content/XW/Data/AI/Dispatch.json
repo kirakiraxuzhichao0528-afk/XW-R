@@ -5,18 +5,18 @@
   "Type": "All",
   "Name": "这回合派人",
   "Children": [
-   {"Type": "Action", "Leaf": "精英"},
-   {"Type": "Action", "Leaf": "救人"},
-   {"Type": "Action", "Leaf": "出征"},
-   {"Type": "Action", "Leaf": "建城"},
-   {"Type": "Action", "Leaf": "建改良"},
-   {"Type": "Action", "Leaf": "探查"},
-   {"Type": "Action", "Leaf": "传教"},
-   {"Type": "Action", "Leaf": "闯神迹"},
-   {"Type": "Action", "Leaf": "当专家"},
-   {"Type": "Action", "Leaf": "晋升"},
-   {"Type": "Action", "Leaf": "装术式"},
-   {"Type": "Action", "Leaf": "穿装备"}
+   {"Type": "Action", "Leaf": "Elites"},
+   {"Type": "Action", "Leaf": "Rescue"},
+   {"Type": "Action", "Leaf": "Expedition"},
+   {"Type": "Action", "Leaf": "FoundCity"},
+   {"Type": "Action", "Leaf": "Improve"},
+   {"Type": "Action", "Leaf": "Explore"},
+   {"Type": "Action", "Leaf": "Preach"},
+   {"Type": "Action", "Leaf": "Trial"},
+   {"Type": "Action", "Leaf": "Specialist"},
+   {"Type": "Action", "Leaf": "Promote"},
+   {"Type": "Action", "Leaf": "SlotSkills"},
+   {"Type": "Action", "Leaf": "Equip"}
   ]
  }
 }

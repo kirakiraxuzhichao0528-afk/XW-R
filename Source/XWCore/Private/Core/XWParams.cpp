@@ -612,9 +612,9 @@ namespace
 			const int32 Row = FindRow(Name);
 			if (Row == INDEX_NONE) { return; }
 			const FString& Text = Table.Get(Row, ValueColumn);
-			if (Text == TEXT("是")) { Value = true; }
-			else if (Text == TEXT("否")) { Value = false; }
-			else { Errors.Add(FString::Printf(TEXT("%s 只能填 是 / 否，写的是「%s」"), *Table.Where(Row, TEXT("Value")), *Text)); }
+			if (Text == TEXT("Yes")) { Value = true; }
+			else if (Text == TEXT("No")) { Value = false; }
+			else { Errors.Add(FString::Printf(TEXT("%s must be Yes / No, got \"%s\""), *Table.Where(Row, TEXT("Value")), *Text)); }
 		}
 
 		virtual void Field(const TCHAR* Name, FName& Value) override

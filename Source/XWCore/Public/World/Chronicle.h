@@ -192,7 +192,7 @@ namespace XWChronicle
 	/** 一类记录的属性（`ChronicleKinds.csv`，C1） */
 	struct FKindInfo
 	{
-		/** 文明 / 人物 / 世界 / 神 */
+		/** Civ / Person / World / God（显示名在文字表 `Chronicle.Group.<Id>`） */
 		FString Group;
 		/** 1~3，3 = 改变世界格局 */
 		int32 Importance = 1;

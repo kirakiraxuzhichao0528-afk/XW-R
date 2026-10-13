@@ -97,16 +97,16 @@ namespace
 	bool ParseYesNo(const FXWCsvTable& T, int32 Row, int32 Col, const TCHAR* Column, bool& Out, TArray<FString>& OutErrors)
 	{
 		const FString V = T.Get(Row, Col).TrimStartAndEnd();
-		if (V == TEXT("是")) { Out = true; return true; }
-		if (V == TEXT("否")) { Out = false; return true; }
-		OutErrors.Add(T.Where(Row, Column) + TEXT(" 要填 是 / 否：") + V);
+		if (V == TEXT("Yes")) { Out = true; return true; }
+		if (V == TEXT("No")) { Out = false; return true; }
+		OutErrors.Add(T.Where(Row, Column) + TEXT(" must be Yes / No: ") + V);
 		return false;
 	}
 
 	void LoadKinds(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Group"), TEXT("Importance"), TEXT("Audience"), TEXT("Notice"), TEXT("Digest"), TEXT("Threshold") };
-		static const TArray<FString> Groups = { TEXT("文明"), TEXT("人物"), TEXT("世界"), TEXT("神") };
+		static const TArray<FString> Groups = { TEXT("Civ"), TEXT("Person"), TEXT("World"), TEXT("God") };
 		TArray<FKindInfo> Out;
 		Out.SetNum((int32)EChronicleKind::Num);
 		TArray<bool> Seen;
@@ -131,12 +131,12 @@ namespace
 			if (Seen[(int32)Kind]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 重复：") + GetChronicleKindName(Kind)); continue; }
 			FKindInfo Info;
 			Info.Group = T.Get(Row, GroupCol).TrimStartAndEnd();
-			if (!Groups.Contains(Info.Group)) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" 要填 文明 / 人物 / 世界 / 神：") + Info.Group); continue; }
+			if (!Groups.Contains(Info.Group)) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" must be Civ / Person / World / God: ") + Info.Group); continue; }
 			if (!XWData::ParseInt(T, Row, ImportanceCol, Info.Importance, OutErrors)) { continue; }
 			if (Info.Importance < 1 || Info.Importance > 3) { OutErrors.Add(T.Where(Row, TEXT("Importance")) + TEXT(" 要在 1~3")); continue; }
 			const FString Audience = T.Get(Row, AudienceCol).TrimStartAndEnd();
-			if (Audience == TEXT("全世界")) { Info.bWorldWide = true; }
-			else if (Audience != TEXT("当事国")) { OutErrors.Add(T.Where(Row, TEXT("Audience")) + TEXT(" 要填 全世界 / 当事国：") + Audience); continue; }
+			if (Audience == TEXT("World")) { Info.bWorldWide = true; }
+			else if (Audience != TEXT("Involved")) { OutErrors.Add(T.Where(Row, TEXT("Audience")) + TEXT(" must be World / Involved: ") + Audience); continue; }
 			if (!ParseYesNo(T, Row, NoticeCol, TEXT("Notice"), Info.bNotice, OutErrors) || !ParseYesNo(T, Row, DigestCol, TEXT("Digest"), Info.bDigest, OutErrors)) { continue; }
 			const FString Threshold = T.Get(Row, ThresholdCol).TrimStartAndEnd();
 			if (!Threshold.IsEmpty())

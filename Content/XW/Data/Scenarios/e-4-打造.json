@@ -21,8 +21,8 @@
   { "Do": "SetStock", "Civ": 0, "Resource": "Iron", "Value": 5 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Furs", "Value": 1 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Citrus", "Value": 5 },
-  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "风絮", "Tier": "Common", "Id": "风普" },
-  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "风絮", "Tier": "Fine", "Id": "风优" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "风普" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Fine", "Id": "风优" },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "StartProject", "Source": "Rule", "Id": "Craft", "Ok": true },
   { "Do": "EndTurn" },
@@ -33,8 +33,8 @@
   { "Do": "EndTurn" },
   { "Check": "Stock", "Civ": 0, "Resource": "Lux.Furs", "Is": 0 },
   { "Check": "Stock", "Civ": 0, "Resource": "Lux.Citrus", "Is": 5 },
-  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "风絮", "Tier": "Common", "Is": 1 },
-  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "风絮", "Tier": "Fine", "Is": 0 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Is": 1 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Fine", "Is": 0 },
   { "Check": "Conservation" }
  ]
 }

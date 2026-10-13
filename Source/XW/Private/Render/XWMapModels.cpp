@@ -39,18 +39,18 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, ScaleCol, R.Scale, OutErrors);
 			if (R.Scale <= 0.0f) { R.Scale = 1.0f; }
 
-			if (R.Kind == TEXT("区域"))
+			if (R.Kind == TEXT("District"))
 			{
 				if (!DistrictIds.Contains(R.Id.ToString())) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没有这种区域：") + R.Id.ToString()); continue; }
 				if (!R.Building.IsNone() && !XWBuilding::Find(R.Building)) { OutErrors.Add(T.Where(Row, TEXT("Building")) + TEXT(" 没有这栋楼：") + R.Building.ToString()); continue; }
 			}
-			else if (R.Kind == TEXT("改良"))
+			else if (R.Kind == TEXT("Improvement"))
 			{
 				if (!XWImprovements::Find(R.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没有这种改良：") + R.Id.ToString()); continue; }
 			}
-			else if (R.Kind != TEXT("状态"))
+			else if (R.Kind != TEXT("State"))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 只能是 区域 / 改良 / 状态：") + R.Kind);
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / Improvement / State: ") + R.Kind);
 				continue;
 			}
 			if (R.Model.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" 不能空")); continue; }
@@ -82,7 +82,7 @@ namespace XWMapModels
 		const FXWMapModelRow* WithBuilding = nullptr;
 		for (const FXWMapModelRow& R : GetRows())
 		{
-			if (R.Kind != TEXT("区域") || R.Id != DistrictId) { continue; }
+			if (R.Kind != TEXT("District") || R.Id != DistrictId) { continue; }
 			if (R.Building.IsNone()) { Default = &R; }
 			else if (HasBuilding(R.Building)) { WithBuilding = &R; }
 		}

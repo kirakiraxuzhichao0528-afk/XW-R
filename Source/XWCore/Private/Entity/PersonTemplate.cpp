@@ -192,7 +192,7 @@ namespace
 		if (!O.TryGetObjectField(Field, GO)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field)); return; }
 		for (int32 G = 0; G < (int32)EGender::Num; ++G)
 		{
-			ParseDistribution(**GO, GetGenderName((EGender)G), FString::Printf(TEXT("%s %s"), *Where, Field), Out[G], OutErrors);
+			ParseDistribution(**GO, GetGenderId((EGender)G), FString::Printf(TEXT("%s %s"), *Where, Field), Out[G], OutErrors);
 		}
 	}
 

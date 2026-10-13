@@ -45,14 +45,14 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "风絮",
+   "Kind": "Balm.Windfluff",
    "Tier": "Common",
    "Id": "风"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "土心",
+   "Kind": "Balm.Earthcore",
    "Tier": "Common",
    "Id": "土"
   },

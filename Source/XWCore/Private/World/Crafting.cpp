@@ -158,9 +158,10 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 		for (FItemHandle H : Order.Appeasements)
 		{
 			const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(World.Items.Find(H)->DefId);
-			Got.Add(Kind ? Kind->Name : FString());
+			Got.Add(Kind ? Kind->Id.ToString() : FString());
 		}
-		TArray<FString> Want = Def->AppeasementKinds;
+		TArray<FString> Want;
+		for (FName KindId : Def->AppeasementKindIds) { Want.Add(KindId.ToString()); }
 		Got.Sort();
 		Want.Sort();
 		if (Got != Want) { return ECraftCheck::WrongAppeasementKind; }

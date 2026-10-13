@@ -57,7 +57,7 @@
 			"birthAge": 16,
 			"height":
 			{
-				"男": [
+				"Male": [
 					{
 						"min": 158,
 						"max": 200,
@@ -67,7 +67,7 @@
 						"deviation": 7
 					}
 				],
-				"女": [
+				"Female": [
 					{
 						"min": 150,
 						"max": 188,
@@ -80,7 +80,7 @@
 			},
 			"weight":
 			{
-				"男": [
+				"Male": [
 					{
 						"min": 48,
 						"max": 120,
@@ -90,7 +90,7 @@
 						"deviation": 10
 					}
 				],
-				"女": [
+				"Female": [
 					{
 						"min": 40,
 						"max": 105,
@@ -108,7 +108,7 @@
 			}
 		},
 		{
-			"id": "亚当之子",
+			"id": "AdamChild",
 			"reasonCapacity": [
 				{
 					"min": 2000,
@@ -131,7 +131,7 @@
 			"birthAge": 16,
 			"height":
 			{
-				"男": [
+				"Male": [
 					{
 						"min": 158,
 						"max": 200,
@@ -141,7 +141,7 @@
 						"deviation": 7
 					}
 				],
-				"女": [
+				"Female": [
 					{
 						"min": 150,
 						"max": 188,
@@ -154,7 +154,7 @@
 			},
 			"weight":
 			{
-				"男": [
+				"Male": [
 					{
 						"min": 48,
 						"max": 120,
@@ -164,7 +164,7 @@
 						"deviation": 10
 					}
 				],
-				"女": [
+				"Female": [
 					{
 						"min": 40,
 						"max": 105,

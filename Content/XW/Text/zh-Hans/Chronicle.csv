@@ -1,0 +1,6 @@
+﻿Key,Text
+# 编年史（日语版 T-1b）：分组标签。编年史种类表 Group 列写 Id（Civ / Person / World / God），这里给显示名
+Chronicle.Group.Civ,文明
+Chronicle.Group.Person,人物
+Chronicle.Group.World,世界
+Chronicle.Group.God,神

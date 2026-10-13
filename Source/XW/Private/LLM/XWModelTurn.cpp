@@ -74,7 +74,7 @@ namespace
 	/** 事件种类的中文名（大事按编年史种类） */
 	FString EventName(const FWorldEvent& E)
 	{
-		return E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindName(E.Kind));
+		return E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindId((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindId(E.Kind));   // LLM.csv 里写英文 Id
 	}
 }
 
@@ -95,7 +95,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		TArray<XWAITree::FDecisionInfo> KingDecisions, GovernorDecisions;
 		XWAITree::GetDecisions(EAITreeKind::King, KingDecisions);
 		XWAITree::GetDecisions(EAITreeKind::Governor, GovernorDecisions);
-		const float WearinessLine = XWAIRules::GetThreshold(TEXT("议和厌战线"));
+		const float WearinessLine = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
 		auto Happened = [&World, Turn](const TArray<FString>& Kinds, TFunctionRef<bool(const FWorldEvent&)> About)
 		{
 			for (const FWorldEvent& E : World.RecentEvents) { if (E.Turn >= Turn - 1 && Kinds.Contains(EventName(E)) && About(E)) { return true; } }
@@ -151,10 +151,10 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			for (const XWAITree::FDecisionInfo& D : KingDecisions)
 			{
 				if (bPlayer) { break; }
-				if (D.When == TEXT("有候选就问") || (D.When == TEXT("外交大事或定期") && bDiplomacy) || (D.When == TEXT("定期") && bDirection)
-					|| (D.When == TEXT("新政令") && bPolicy)) { King.Add(D.Name); }
+				if (D.When == TEXT("HasCandidates") || (D.When == TEXT("DiplomacyEventOrPeriodic") && bDiplomacy) || (D.When == TEXT("Periodic") && bDirection)
+					|| (D.When == TEXT("NewPolicies") && bPolicy)) { King.Add(D.Name); }
 			}
-			const bool bPolicyAsked = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("新政令") && King.Contains(D.Name); });
+			const bool bPolicyAsked = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("NewPolicies") && King.Contains(D.Name); });
 
 			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
 			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
@@ -174,7 +174,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				Ask.City = CityHandle;
 				for (const XWAITree::FDecisionInfo& D : GovernorDecisions)
 				{
-					if (D.When == TEXT("有候选就问") || (D.When == TEXT("队列空或城出事") && bBusy) || (D.When == TEXT("隔回合问") && bPeriodic)) { Ask.Decisions.Add(D.Name); }
+					if (D.When == TEXT("HasCandidates") || (D.When == TEXT("QueueEmptyOrCityEvent") && bBusy) || (D.When == TEXT("EveryFewTurns") && bPeriodic)) { Ask.Decisions.Add(D.Name); }
 				}
 				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
 			}
@@ -240,7 +240,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 
 			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { continue; }
 			// 一个请求最多几个决策点，剩下的拆进同一文明的下一个请求（2026-10-07）；城主一回合总共最多带几个
-			const bool bDirectionDue = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("定期") && King.Contains(D.Name); });
+			const bool bDirectionDue = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("Periodic") && King.Contains(D.Name); });
 			TSet<FString> KingPart = King;
 			int32 GovernorsLeft = Config.GovernorsPerRequest;
 			for (int32 Part = 0; Part < FMath::Max(1, Config.RequestsPerCiv); ++Part)

@@ -21,18 +21,18 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("研究解锁"), TEXT("研究加分"), TEXT("产出权重"), TEXT("排产区域"), TEXT("信条方向"), TEXT("阈值") };
-	const TCHAR* const Thresholds[] = { TEXT("议和厌战线"), TEXT("代表团留钱"), TEXT("修复分"), TEXT("构筑神迹分"), TEXT("住房紧张权重"),
-		TEXT("住房宽松权重"), TEXT("城墙加分"), TEXT("项目留钱倍数"), TEXT("买地留钱"), TEXT("买地最低分"), TEXT("资源加分"), TEXT("杀光上限比例"),
-		TEXT("外派人口比"), TEXT("城里至少留"), TEXT("遇敌回撤距离"), TEXT("建改良最低收益"), TEXT("在耕加成"), TEXT("每城工匠上限"), TEXT("工作最多等"),
-		TEXT("开拓最少人口"), TEXT("开拓最远距离"), TEXT("建城距离折扣"), TEXT("建城最低分"), TEXT("同时开拓上限"), TEXT("当专家最低净收益"),
-		TEXT("同时探查上限"), TEXT("探查最远距离"), TEXT("秘藏神谕存量上限"), TEXT("丘陵探查最低神性"),
-		TEXT("同时传教上限"), TEXT("传教最远距离"),
-		TEXT("同时闯关队数"), TEXT("闯神迹最远距离"), TEXT("闯关最低成功率"), TEXT("闯关连败上限"), TEXT("装备存量上限"),
-		TEXT("出征人数一档"), TEXT("出征人数二档"), TEXT("出征人数三档"), TEXT("敌群范围"),
-		TEXT("同时救助上限"), TEXT("救助最远距离"),
-		TEXT("同时出征队数"), TEXT("出征最远距离"), TEXT("城边怪范围"), TEXT("出征最多回合"), TEXT("出征集合距离"), TEXT("远征巢母守墓者"),
-		TEXT("心理活动字数"), TEXT("候选格子上限"), TEXT("方针最多几条"), TEXT("每城精英数"), TEXT("精英每种候选数"), TEXT("每人记几条"), TEXT("大事记几条"), TEXT("记忆截几个字"), TEXT("剧情路线最多几条"), TEXT("祈愿留钱倍数") };
+	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("CreedDirection"), TEXT("Threshold") };
+	const TCHAR* const Thresholds[] = { TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"),
+		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
+		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
+		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),
+		TEXT("MaxExplorers"), TEXT("ExploreMaxDistance"), TEXT("TreasureMapStockCap"), TEXT("HillExploreMinDivinity"),
+		TEXT("MaxPreachers"), TEXT("PreachMaxDistance"),
+		TEXT("MaxTrialTeams"), TEXT("TrialMaxDistance"), TEXT("TrialMinSuccessRate"), TEXT("TrialMaxLossStreak"), TEXT("EquipmentStockCap"),
+		TEXT("ExpeditionSizeTier1"), TEXT("ExpeditionSizeTier2"), TEXT("ExpeditionSizeTier3"), TEXT("EnemyGroupRange"),
+		TEXT("MaxRescuers"), TEXT("RescueMaxDistance"),
+		TEXT("MaxExpeditions"), TEXT("ExpeditionMaxDistance"), TEXT("CityMonsterRange"), TEXT("ExpeditionMaxTurns"), TEXT("ExpeditionGatherDistance"), TEXT("ExpeditionHuntNestMothers"),
+		TEXT("ThoughtMaxChars"), TEXT("CandidateTileCap"), TEXT("MaxDirections"), TEXT("ElitesPerCity"), TEXT("EliteCandidatesPerKind"), TEXT("MemoriesPerPerson"), TEXT("DigestEntries"), TEXT("MemoryMaxChars"), TEXT("MaxStoryRoutes"), TEXT("PrayerReserveMultiple") };
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -51,45 +51,45 @@ namespace
 			if (!XWData::ParseFloat(T, Row, ValueCol, Value, OutErrors)) { continue; }
 			bool bKnownKind = false;
 			for (const TCHAR* K : Kinds) { if (Kind == K) { bKnownKind = true; } }
-			if (!bKnownKind) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 不认识的类别：") + Kind); continue; }
-			if (Kind == TEXT("研究解锁"))
+			if (!bKnownKind) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown kind: ") + Kind); continue; }
+			if (Kind == TEXT("ResearchUnlock"))
 			{
 				bool bType = false;
-				for (int32 U = 0; U < (int32)EUnlockType::Num; ++U) { if (Key == GetUnlockTypeName((EUnlockType)U)) { bType = true; } }
-				if (!bType) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是解锁种类的中文名：") + Key); continue; }
+				for (int32 U = 0; U < (int32)EUnlockType::Num; ++U) { if (Key == GetUnlockTypeId((EUnlockType)U)) { bType = true; } }
+				if (!bType) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not an unlock type Id: ") + Key); continue; }
 			}
-			if (Kind == TEXT("产出权重"))
+			if (Kind == TEXT("YieldWeight"))
 			{
 				bool bYield = false;
-				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Key == GetYieldName((EYieldType)Y)) { bYield = true; } }
-				if (!bYield) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是产出的中文名：") + Key); continue; }
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Key == GetYieldId((EYieldType)Y)) { bYield = true; } }
+				if (!bYield) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a yield Id: ") + Key); continue; }
 			}
-			if (Kind == TEXT("排产区域"))
+			if (Kind == TEXT("DistrictPriority"))
 			{
 				bool bDistrict = false;
 				for (int32 D = 0; D < (int32)EDistrictType::Num; ++D) { if (Key == GetDistrictTypeId((EDistrictType)D)) { bDistrict = true; } }
-				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是区域 Id：") + Key); continue; }
+				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a district Id: ") + Key); continue; }
 			}
-			if (Kind == TEXT("信条方向"))
+			if (Kind == TEXT("CreedDirection"))
 			{
 				bool bDirection = false;
-				for (int32 D = 0; D < (int32)ECreedDirection::Num; ++D) { if (Key == GetCreedDirectionName((ECreedDirection)D)) { bDirection = true; } }
-				if (!bDirection) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不是信条方向（产出 / 城市 / 信仰）：") + Key); continue; }
+				for (int32 D = 0; D < (int32)ECreedDirection::Num; ++D) { if (Key == GetCreedDirectionId((ECreedDirection)D)) { bDirection = true; } }
+				if (!bDirection) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a creed direction (Output / City / Faith): ") + Key); continue; }
 			}
-			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 是空的")); continue; }
+			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is empty")); continue; }
 			TMap<FName, float>& Section = Out.FindOrAdd(Kind);
-			if (Section.Contains(FName(*Key))) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 重复：") + Key); continue; }
+			if (Section.Contains(FName(*Key))) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" duplicate: ") + Key); continue; }
 			Section.Add(FName(*Key), Value);
 		}
 		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它，H-20）
 		{
-			const TMap<FName, float>* Section = Out.Find(TEXT("产出权重"));
-			if (!Section || !Section->Contains(FName(GetYieldName((EYieldType)Y)))) { OutErrors.Add(FString::Printf(TEXT("%s 缺产出权重「%s」"), File, GetYieldName((EYieldType)Y))); }
+			const TMap<FName, float>* Section = Out.Find(TEXT("YieldWeight"));
+			if (!Section || !Section->Contains(FName(GetYieldId((EYieldType)Y)))) { OutErrors.Add(FString::Printf(TEXT("%s missing YieldWeight %s"), File, GetYieldId((EYieldType)Y))); }
 		}
 		for (const TCHAR* Key : Thresholds)
 		{
-			const TMap<FName, float>* Section = Out.Find(TEXT("阈值"));
-			if (!Section || !Section->Contains(FName(Key))) { OutErrors.Add(FString::Printf(TEXT("%s 缺阈值「%s」"), File, Key)); }
+			const TMap<FName, float>* Section = Out.Find(TEXT("Threshold"));
+			if (!Section || !Section->Contains(FName(Key))) { OutErrors.Add(FString::Printf(TEXT("%s missing Threshold %s"), File, Key)); }
 		}
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
@@ -120,26 +120,26 @@ namespace
 	{
 		TArray<FString> Parts;
 		Text.ParseIntoArrayWS(Parts);
-		if (Parts.Num() != 3) { OutWhy = TEXT("要写成「类别 键 ×系数」或「阈值 键 +数」，三段用空格隔开"); return false; }
+		if (Parts.Num() != 3) { OutWhy = TEXT("write it as \"Kind Key ×1.3\" or \"Threshold Key +1\", three parts separated by spaces"); return false; }
 		Out.Kind = Parts[0];
 		Out.Key = FName(*Parts[1]);
 		FString Number = Parts[2];
 		if (Number.StartsWith(TEXT("×")) || Number.StartsWith(TEXT("*"))) { Out.bMultiply = true; Number.RightChopInline(1); }
 		else if (Number.StartsWith(TEXT("+"))) { Out.bMultiply = false; Number.RightChopInline(1); }
 		else if (Number.StartsWith(TEXT("-"))) { Out.bMultiply = false; }
-		else { OutWhy = TEXT("第三段要以 × / + / - 开头"); return false; }
-		if (!FDefaultValueHelper::ParseFloat(Number, Out.Value)) { OutWhy = TEXT("不是数：") + Parts[2]; return false; }
+		else { OutWhy = TEXT("the third part must start with × / * / + / -"); return false; }
+		if (!FDefaultValueHelper::ParseFloat(Number, Out.Value)) { OutWhy = TEXT("not a number: ") + Parts[2]; return false; }
 
 		bool bKnownKind = false;
 		for (const TCHAR* K : Kinds) { if (Out.Kind == K) { bKnownKind = true; } }
-		if (!bKnownKind) { OutWhy = TEXT("不认识的类别：") + Out.Kind; return false; }
-		if (Out.Kind == TEXT("阈值") && !GetDirectionThresholds().Contains(Parts[1]))
+		if (!bKnownKind) { OutWhy = TEXT("unknown kind: ") + Out.Kind; return false; }
+		if (Out.Kind == TEXT("Threshold") && !GetDirectionThresholds().Contains(Parts[1]))
 		{
-			OutWhy = TEXT("这个阈值不能被方针调：") + Parts[1] + TEXT("（能调的：") + FString::Join(GetDirectionThresholds(), TEXT(" / ")) + TEXT("）");
+			OutWhy = TEXT("this threshold cannot be adjusted by a direction: ") + Parts[1] + TEXT(" (allowed: ") + FString::Join(GetDirectionThresholds(), TEXT(" / ")) + TEXT(")");
 			return false;
 		}
 		const TMap<FName, float>* Section = Get().Find(Out.Kind);
-		if (!Section || !Section->Contains(Out.Key)) { OutWhy = FString::Printf(TEXT("AIRules.csv 里没有「%s」「%s」"), *Out.Kind, *Parts[1]); return false; }
+		if (!Section || !Section->Contains(Out.Key)) { OutWhy = FString::Printf(TEXT("AIRules.csv has no %s %s"), *Out.Kind, *Parts[1]); return false; }
 		return true;
 	}
 
@@ -213,13 +213,13 @@ float GetWeight(const TCHAR* Kind, FName Key, float Default, const FCivilization
 float WeightedYield(const FYields& Yields, const FCivilization* Civ)
 {
 	float V = 0.0f;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("产出权重"), FName(GetYieldName((EYieldType)Y)), 0.0f, Civ); }
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("YieldWeight"), FName(GetYieldId((EYieldType)Y)), 0.0f, Civ); }
 	return V;
 }
 
 float GetThreshold(const TCHAR* Key, const FCivilization* Civ)
 {
-	return GetWeight(TEXT("阈值"), FName(Key), 0.0f, Civ);   // 缺了加载时已报错
+	return GetWeight(TEXT("Threshold"), FName(Key), 0.0f, Civ);   // 缺了加载时已报错
 }
 
 const TArray<FDirectionDef>& GetDirections()
@@ -268,14 +268,14 @@ namespace
 			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id、Name 不能空")); continue; }
 			if (Out.ContainsByPredicate([&Def](const FTacticDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复：") + Def.Id.ToString()); continue; }
 			const FString Fight = T.Get(Row, FightCol).TrimStartAndEnd();
-			if (Fight == TEXT("打")) { Def.bFight = true; }
-			else if (Fight == TEXT("不打")) { Def.bFight = false; }
-			else { OutErrors.Add(T.Where(Row, TEXT("Fight")) + TEXT(" 要填 打 / 不打：") + Fight); continue; }
+			if (Fight == TEXT("Yes")) { Def.bFight = true; }
+			else if (Fight == TEXT("No")) { Def.bFight = false; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Fight")) + TEXT(" must be Yes / No: ") + Fight); continue; }
 			const FString Retreat = T.Get(Row, RetreatCol).TrimStartAndEnd();
-			if (Retreat == TEXT("规则")) { Def.Retreat = ETacticRetreat::Rule; }
-			else if (Retreat == TEXT("不撤")) { Def.Retreat = ETacticRetreat::Never; }
-			else if (Retreat == TEXT("撤")) { Def.Retreat = ETacticRetreat::Always; }
-			else { OutErrors.Add(T.Where(Row, TEXT("Retreat")) + TEXT(" 要填 规则 / 不撤 / 撤：") + Retreat); continue; }
+			if (Retreat == TEXT("Rule")) { Def.Retreat = ETacticRetreat::Rule; }
+			else if (Retreat == TEXT("Never")) { Def.Retreat = ETacticRetreat::Never; }
+			else if (Retreat == TEXT("Always")) { Def.Retreat = ETacticRetreat::Always; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Retreat")) + TEXT(" must be Rule / Never / Always: ") + Retreat); continue; }
 			if (!T.Get(Row, RangeCol).TrimStartAndEnd().IsEmpty() && !XWData::ParseInt(T, Row, RangeCol, Def.CityRange, OutErrors)) { continue; }
 			Out.Add(MoveTemp(Def));
 		}
@@ -306,8 +306,8 @@ const FTacticDef* FindTactic(FName Id)
 const TArray<FString>& GetDirectionThresholds()
 {
 	// 调用点传了文明的那几条（Rules.cpp）；要加先去调用点传文明
-	static const TArray<FString> Keys = { TEXT("开拓最少人口"), TEXT("同时开拓上限"), TEXT("同时传教上限"), TEXT("买地留钱"),
-		TEXT("同时出征队数"), TEXT("装备存量上限"), TEXT("城墙加分") };
+	static const TArray<FString> Keys = { TEXT("SettleMinPopulation"), TEXT("MaxSettlers"), TEXT("MaxPreachers"), TEXT("BuyTileGoldReserve"),
+		TEXT("MaxExpeditions"), TEXT("EquipmentStockCap"), TEXT("WallBonus") };
 	return Keys;
 }
 

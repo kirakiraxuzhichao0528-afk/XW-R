@@ -5,11 +5,11 @@
   "Type": "Selector",
   "Name": "这回合做什么",
   "Children": [
-   {"Type": "Action", "Leaf": "处决"},
-   {"Type": "Action", "Leaf": "占城"},
-   {"Type": "Action", "Leaf": "遇敌应对"},
-   {"Type": "Action", "Leaf": "按工作做"},
-   {"Type": "Action", "Leaf": "回城"}
+   {"Type": "Action", "Leaf": "Execute"},
+   {"Type": "Action", "Leaf": "CaptureCity"},
+   {"Type": "Action", "Leaf": "OnEnemyNear"},
+   {"Type": "Action", "Leaf": "DoJob"},
+   {"Type": "Action", "Leaf": "ReturnToCity"}
   ]
  }
 }

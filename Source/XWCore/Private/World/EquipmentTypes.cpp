@@ -38,7 +38,7 @@ namespace
 	bool& Loaded() { static bool b = false; return b; }
 	bool& SetsLoaded() { static bool b = false; return b; }
 
-	const TCHAR* HandsName(bool bTwo) { return bTwo ? TEXT("双") : TEXT("单"); }
+	const TCHAR* HandsId(bool bTwo) { return bTwo ? TEXT("Two") : TEXT("One"); }   // Hands 列的取值
 
 	/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
 	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[(int32)EAttribute::Num], TArray<FString>& OutErrors)
@@ -103,8 +103,8 @@ namespace
 			if (bMain)
 			{
 				const FString& Hands = Cell(Row, TEXT("Hands"));
-				if (Hands != HandsName(false) && Hands != HandsName(true)) { OutErrors.Add(T.Where(Row, TEXT("Hands")) + TEXT(" 要填 单 / 双")); }
-				D.bTwoHanded = Hands == HandsName(true);
+				if (Hands != HandsId(false) && Hands != HandsId(true)) { OutErrors.Add(T.Where(Row, TEXT("Hands")) + TEXT(" must be One / Two")); }
+				D.bTwoHanded = Hands == HandsId(true);
 				XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
 				if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" 武器要落在突袭 / 阵战 / 远射之一，不能填「全」")); }
 				if (!Cell(Row, TEXT("Range")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("Range")), D.Range, OutErrors) && D.Range <= 0)
@@ -134,8 +134,13 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
 			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" 至少 1 件（品级取最低那件）")); }
-			XWData::SplitList(Cell(Row, TEXT("AppeasementKinds")), D.AppeasementKinds);
-			if (D.AppeasementKinds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" 种类个数要和 Appeasements 一样")); }
+			XWData::ParseIdList(T, Row, TEXT("AppeasementKinds"), D.AppeasementKindIds);
+			for (FName KindId : D.AppeasementKindIds)
+			{
+				const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(KindId);
+				D.AppeasementKinds.Add(Kind ? Kind->Name : KindId.ToString());
+			}
+			if (D.AppeasementKindIds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" 种类个数要和 Appeasements 一样")); }
 
 			if (OutErrors.Num() == Before)
 			{
@@ -209,9 +214,9 @@ namespace
 				// 装备要的安抚物种类要在种类表里（ER-6-11g pre-3）
 				for (const FEquipmentDef& E : GetAll())
 				{
-					for (const FString& K : E.AppeasementKinds)
+					for (FName K : E.AppeasementKindIds)
 					{
-						if (!XWAppeasementKinds::Find(FName(*K))) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv「%s」要的安抚物种类「%s」不在 AppeasementKinds.csv 里"), *E.Name, *K)); }
+						if (!XWAppeasementKinds::Find(K)) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv「%s」要的安抚物种类「%s」不在 AppeasementKinds.csv 里"), *E.Name, *K.ToString())); }
 					}
 				}
 				for (const FEquipmentSetDef& D : SetStorage())

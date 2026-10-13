@@ -140,7 +140,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Theme"), &GetOracleThemeId, D.Theme, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Requirement"), &GetOracleRequirementId, D.Requirement, OutErrors);
 			const FString Ritual = T.Get(Row, T.FindColumn(TEXT("Ritual"))).TrimStartAndEnd();
-			D.Ritual = Ritual.IsEmpty() || Ritual == TEXT("任意") ? NAME_None : FName(*Ritual);
+			D.Ritual = Ritual.IsEmpty() || Ritual == TEXT("Any") ? NAME_None : FName(*Ritual);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Deadline")), D.Deadline, OutErrors);
 			ParseRewards(T, Row, TEXT("Rewards"), D.Rewards, OutErrors);

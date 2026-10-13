@@ -198,42 +198,42 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Common",
    "Id": "梦1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Common",
    "Id": "珊1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "潮骨",
+   "Kind": "Balm.Tidebone",
    "Tier": "Common",
    "Id": "潮1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Flawless",
    "Id": "梦优"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Common",
    "Id": "梦2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Common",
    "Id": "珊2"
   },
@@ -408,14 +408,14 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 1,
-   "Kind": "冢花",
+   "Kind": "Balm.Graveflower",
    "Tier": "Common",
    "Id": "冢"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 1,
-   "Kind": "灰盐",
+   "Kind": "Balm.Ashsalt",
    "Tier": "Common",
    "Id": "灰"
   },
@@ -471,21 +471,21 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 2,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Common",
    "Id": "门梦1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 2,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Common",
    "Id": "门梦2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 2,
-   "Kind": "风絮",
+   "Kind": "Balm.Windfluff",
    "Tier": "Common",
    "Id": "门风"
   },

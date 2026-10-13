@@ -1010,7 +1010,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		}
 
 		// 改良（BV-7）：被破坏的用「状态 / 被破坏」那一行
-		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("状态"), FName(TEXT("被破坏")));
+		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("State"), FName(TEXT("Pillaged")));
 		const FWorldMap& Map = InWorld.GetMap();
 		for (int32 TileIndex = 0; TileIndex < Map.GetTileCount(); ++TileIndex)
 		{
@@ -1018,7 +1018,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			if (!Tile.Improvement.IsValid()) { continue; }
 			const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement);
 			if (!Def) { continue; }
-			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("改良"), Def->Id);
+			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("Improvement"), Def->Id);
 			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("表里没有")); continue; }
 			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
@@ -1029,7 +1029,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		TArray<const FXWMapModelRow*> Stages;
 		for (int32 N = 1; N <= 16; ++N)
 		{
-			const FXWMapModelRow* Stage = XWMapModels::Find(TEXT("状态"), FName(*FString::Printf(TEXT("在建%d"), N)));
+			const FXWMapModelRow* Stage = XWMapModels::Find(TEXT("State"), FName(*FString::Printf(TEXT("Building%d"), N)));
 			if (!Stage) { break; }
 			Stages.Add(Stage);
 		}

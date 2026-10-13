@@ -63,10 +63,10 @@ namespace
 			}
 
 			const FString Who = T.Get(Row, WhoCol).TrimStartAndEnd();
-			if (Who == TEXT("当事人")) { Def.Who = EExperienceWho::Subject; }
-			else if (Who == TEXT("对方")) { Def.Who = EExperienceWho::Other; }
-			else if (Who == TEXT("城里的人")) { Def.Who = EExperienceWho::CityPeople; }
-			else { OutErrors.Add(T.Where(Row, TEXT("Who")) + TEXT(" 要填 当事人 / 对方 / 城里的人：") + Who); continue; }
+			if (Who == TEXT("Subject")) { Def.Who = EExperienceWho::Subject; }
+			else if (Who == TEXT("Other")) { Def.Who = EExperienceWho::Other; }
+			else if (Who == TEXT("CityPeople")) { Def.Who = EExperienceWho::CityPeople; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Who")) + TEXT(" must be Subject / Other / CityPeople: ") + Who); continue; }
 
 			// 事件 Count 的比较：空 / =N / >=N / <=N / >N / <N
 			const FString Count = T.Get(Row, CountCol).TrimStartAndEnd();
@@ -81,8 +81,8 @@ namespace
 			if (!XWData::ParseInt(T, Row, MergeCol, Def.MergeTurns, OutErrors)) { continue; }
 			if (Def.MergeTurns < 0) { OutErrors.Add(T.Where(Row, TEXT("MergeTurns")) + TEXT(" 不能是负数")); continue; }
 			const FString ByOther = T.Get(Row, ByOtherCol).TrimStartAndEnd();
-			if (ByOther == TEXT("是")) { Def.bMergeByOther = true; }
-			else if (ByOther != TEXT("否")) { OutErrors.Add(T.Where(Row, TEXT("MergeByOther")) + TEXT(" 要填 是 / 否：") + ByOther); continue; }
+			if (ByOther == TEXT("Yes")) { Def.bMergeByOther = true; }
+			else if (ByOther != TEXT("No")) { OutErrors.Add(T.Where(Row, TEXT("MergeByOther")) + TEXT(" must be Yes / No: ") + ByOther); continue; }
 			Out.Add(MoveTemp(Def));
 		}
 		Table() = MoveTemp(Out);

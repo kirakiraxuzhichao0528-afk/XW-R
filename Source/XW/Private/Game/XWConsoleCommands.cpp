@@ -737,7 +737,7 @@ void RunSimulation(const TArray<FString>& Args)
 					FString Why;
 					if (XWDiplomacy::MakeFairer(World, B, A, State.Gives, State.Wants, false, G2, W2, Why)) { State.Gives = G2; State.Wants = W2; }
 					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 桌 还价：%s → 态度「%s」"), *Why, *XWDealTable::Attitude(World, A, State));
-					for (const TCHAR* Moment : { TEXT("问候"), TEXT("初识"), TEXT("它宣战"), TEXT("我宣战"), TEXT("交易.同意"), TEXT("交易.拒绝"), TEXT("交易.还价"), TEXT("交易.凑不出"), TEXT("应答.同意"), TEXT("应答.拒绝") })
+					for (const TCHAR* Moment : { TEXT("Greeting"), TEXT("FirstMeet"), TEXT("TheyDeclaredWar"), TEXT("WeDeclaredWar"), TEXT("Deal.Accept"), TEXT("Deal.Reject"), TEXT("Deal.Counter"), TEXT("Deal.CannotMeet"), TEXT("Reply.Accept"), TEXT("Reply.Reject") })
 					{
 						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 说话 %s：%s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));
 					}

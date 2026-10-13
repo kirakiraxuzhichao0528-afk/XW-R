@@ -129,70 +129,70 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Fine",
    "Id": "梦优1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Common",
    "Id": "珊1"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Fine",
    "Id": "梦优2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Fine",
    "Id": "珊优2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Fine",
    "Id": "梦优3"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Fine",
    "Id": "珊优3"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Flawless",
    "Id": "梦无"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Common",
    "Id": "珊2"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "梦脂",
+   "Kind": "Balm.Dreamresin",
    "Tier": "Common",
    "Id": "梦4"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "珊泪",
+   "Kind": "Balm.Coraltear",
    "Tier": "Common",
    "Id": "珊4"
   },

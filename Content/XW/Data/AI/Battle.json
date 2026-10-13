@@ -9,14 +9,14 @@
     "Type": "Selector",
     "Name": "出手",
     "Children": [
-     {"Type": "Action", "Leaf": "占城"},
-     {"Type": "Action", "Leaf": "打"},
-     {"Type": "Action", "Leaf": "处决"},
-     {"Type": "Action", "Leaf": "撤"},
-     {"Type": "Action", "Leaf": "照普通人的规矩"}
+     {"Type": "Action", "Leaf": "CaptureCity"},
+     {"Type": "Action", "Leaf": "Fight"},
+     {"Type": "Action", "Leaf": "Execute"},
+     {"Type": "Action", "Leaf": "Retreat"},
+     {"Type": "Action", "Leaf": "AsPerson"}
     ]
    },
-   {"Type": "Action", "Leaf": "空过"}
+   {"Type": "Action", "Leaf": "Pass"}
   ]
  }
 }

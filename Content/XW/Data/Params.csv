@@ -1,4 +1,4 @@
-﻿# 规则数值参数（一行一个）。规则见 docs/基地/1-规格/ 各系统那一份；System · Field 对应代码里的参数结构与字段，不能改名；Value：数字照写，开关填 是 / 否，一组数用 | 隔开；Note 只给人看。缺行、多行、写错都会在开局前拦下
+﻿# 规则数值参数（一行一个）。规则见 docs/基地/1-规格/ 各系统那一份；System · Field 对应代码里的参数结构与字段，不能改名；Value：数字照写，开关填 Yes / No，一组数用 | 隔开；Note 只给人看。缺行、多行、写错都会在开局前拦下
 System,Field,Value,Note
 CityFounding,RequiredFounders,1,建城需要多少人站在同一格 —— 1（用户 2026-09-20 定：「现在可以单人建城了」）
 CityFounding,MinDistanceBetweenCities,4,城市之间的最小间距
@@ -49,9 +49,9 @@ CityGrowth,CityCenterFoodFloor,3,城市中心的保底食物
 CityGrowth,CityCenterProductionFloor,1,城市中心的保底生产力 —— 建在雪原上的城也不该什么都造不了
 CityGrowth,GrowthAtOneHeadroom,0.5,住房只剩 1 格时的增长速度（文明6 住房阶梯）
 CityGrowth,GrowthAtHousingCap,0.25,住房满了时的增长速度（文明6 住房阶梯）
-CityGrowth,bHardStopAtHousing,是,住房满了是否完全停止增长（否 = 按 GrowthAtHousingCap 的速度继续爬）
+CityGrowth,bHardStopAtHousing,Yes,住房满了是否完全停止增长（否 = 按 GrowthAtHousingCap 的速度继续爬）
 CityGrowth,FoodPerCitizen,2,每个市民每回合消耗多少食物
-CivBirth,bAllowWildlandBirth,是,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
+CivBirth,bAllowWildlandBirth,Yes,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
 CivBirth,FounderSearchExtraRings,4,开国者在呓语圈边缘往外几格以内找城址（XY-7，用户定 4）
 CivBirth,FounderWaitTurns,5,城址被外人占着时开国者最多等几回合再重选（占位；同一边的人会让路，用户 2026-09-27 定）
 CivBirth,SiteWeights.RegionalProduction,2,城址评分：区域内（半径 RegionalRadius）生产力的权重
@@ -121,9 +121,9 @@ Appeal,UnpleasantFeaturePenalty,-1,每个相邻的雨林 / 沼泽 / 泛滥平原
 Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
 Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
 Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
-Serenity,bEffectsEnabled,是,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
+Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
 Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
-Serenity,bRogueEnabled,是,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
+Serenity,bRogueEnabled,Yes,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由
@@ -279,7 +279,7 @@ AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格�
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
 AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
-AI,RuleAI,是,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
+AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
 Aging,TurnsPerYear,10,几回合长一岁（玩家介入 A-3h，2026-10-09 用户定）
 Aging,MortalLifespan,80,凡人寿命的中值（岁）

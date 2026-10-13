@@ -60,10 +60,10 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 	TSet<FString> GovernorSet;
 	TArray<XWAITree::FDecisionInfo> Decisions;
 	XWAITree::GetDecisions(EAITreeKind::King, Decisions);
-	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("不问")) { King.Add(D.Name); } }
+	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("Never")) { King.Add(D.Name); } }
 	Decisions.Reset();
 	XWAITree::GetDecisions(EAITreeKind::Governor, Decisions);
-	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("不问")) { GovernorSet.Add(D.Name); } }
+	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("Never")) { GovernorSet.Add(D.Name); } }
 	TArray<FModelGovernorAsk> Governors;
 	for (FCityHandle C : Cities) { Governors.Add({ C, GovernorSet }); }
 	TArray<FModelBattleAsk> Battles;   // 战场（g6a）：本国有人在里面的全列，不看上次问没问过

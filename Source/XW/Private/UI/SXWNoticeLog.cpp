@@ -2,6 +2,8 @@
 
 #include "UI/SXWNoticeLog.h"
 
+#include "Core/XWText.h"
+
 #include "UI/XWNoticeText.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -70,7 +72,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 	// 编年史页的分组筛选（布告页时收起）
 	TSharedRef<SHorizontalBox> Filters = SNew(SHorizontalBox)
 		.Visibility_Lambda([this]() { return Tab != 0 ? EVisibility::Visible : EVisibility::Collapsed; });
-	static const TCHAR* const Groups[] = { TEXT(""), TEXT("文明"), TEXT("人物"), TEXT("世界"), TEXT("神") };
+	static const TCHAR* const Groups[] = { TEXT(""), TEXT("Civ"), TEXT("Person"), TEXT("World"), TEXT("God") };   // 编年史种类表的 Group（T-1b 起是 Id）
 	for (const TCHAR* G : Groups)
 	{
 		const FString Key(G);
@@ -79,7 +81,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 		.Padding(4.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(Key.IsEmpty() ? LOCTEXT("GroupAll", "全部") : FText::FromString(Key))
+			.Text(Key.IsEmpty() ? LOCTEXT("GroupAll", "全部") : XWText::Get(*(FString(TEXT("Chronicle.Group.")) + Key)))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
 			.Visibility_Lambda([this]() { return Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
@@ -308,7 +310,7 @@ void SXWNoticeLog::RebuildList()
 		const FChronicleEntry& E = Chronicle[Index];
 		const XWChronicle::FKindInfo& Info = XWChronicle::GetKindInfo(E.Kind);
 		if (!Group.IsEmpty() && Info.Group != Group) { continue; }
-		AddRow(E.Turn, FText::FromString(Info.Group), FText::GetEmpty(), FText::FromString(XWChronicle::Describe(E)), XWChronicle::GetImportance(E) >= 3);
+		AddRow(E.Turn, XWText::Get(*(FString(TEXT("Chronicle.Group.")) + Info.Group)), FText::GetEmpty(), FText::FromString(XWChronicle::Describe(E)), XWChronicle::GetImportance(E) >= 3);
 		++Shown;
 	}
 	if (Shown == 0) { AddEmpty(LOCTEXT("EmptyChronicle", "还没有这类大事。")); }

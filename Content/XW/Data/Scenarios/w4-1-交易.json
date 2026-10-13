@@ -30,7 +30,7 @@
   { "Do": "SetStock", "Civ": 0, "Resource": "Iron", "Value": 3 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Citrus", "Value": 2 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Wheat", "Value": 2 },
-  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "风絮", "Tier": "Common", "Id": "甲件" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "甲件" },
   { "Do": "GiveItem", "Civ": 0, "Category": "装备", "Def": "Bow", "Id": "甲弓" },
   { "Do": "GiveItem", "Civ": 0, "Category": "特质", "Id": "甲特质" },
   { "Do": "TreasureSite", "City": "甲城", "Tile": [ 8, 8 ], "Map": "图1" },

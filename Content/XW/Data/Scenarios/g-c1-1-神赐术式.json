@@ -145,14 +145,14 @@
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "泉晶",
+   "Kind": "Balm.Springgem",
    "Tier": "Common",
    "Id": "泉"
   },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,
-   "Kind": "寒魄",
+   "Kind": "Balm.Frostsoul",
    "Tier": "Common",
    "Id": "寒"
   },

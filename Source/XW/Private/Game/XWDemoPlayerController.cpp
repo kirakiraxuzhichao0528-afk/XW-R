@@ -3273,7 +3273,7 @@ void AXWDemoPlayerController::IssueDiploCommand(const FXWCommand& Command, const
 	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
 	if (Result.bOk)   // 对方的反应（E-4d）
 	{
-		const TCHAR* Moment = Command.Verb == ECommandVerb::FormalWar || Command.Verb == ECommandVerb::SurpriseWar || Command.Verb == ECommandVerb::HolyWar ? TEXT("我宣战")
+		const TCHAR* Moment = Command.Verb == ECommandVerb::FormalWar || Command.Verb == ECommandVerb::SurpriseWar || Command.Verb == ECommandVerb::HolyWar ? TEXT("WeDeclaredWar")
 			: Command.Verb == ECommandVerb::AcceptPeace ? TEXT("应答.同意") : Command.Verb == ECommandVerb::RejectPeace ? TEXT("应答.拒绝") : nullptr;
 		if (Moment) { DiploLine = XWLeaderLines::Pick(*World, Moment, Command.TargetCiv, Civ); }
 	}
@@ -3295,7 +3295,7 @@ void AXWDemoPlayerController::OpenDealTable(FCivilizationHandle Partner, bool bD
 	DealState = FXWDealTableState();
 	DealState.Partner = Partner;
 	DealState.bDemand = bDemand;
-	DealState.LeaderLine = XWLeaderLines::Pick(*World, TEXT("问候"), Partner, Yog);
+	DealState.LeaderLine = XWLeaderLines::Pick(*World, TEXT("Greeting"), Partner, Yog);
 	ShowDealTable();
 }
 
@@ -3391,12 +3391,12 @@ void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
 		if (R.bOk && V.bAccept)
 		{
 			ShowToast(FText::FromString(FString::Printf(TEXT("和「%s」成交"), *DealData.TheirName)), false);
-			DiploLine = Line(TEXT("交易.同意"));
+			DiploLine = Line(TEXT("Deal.Accept"));
 			CloseDealTable();
 			TopBarAt = -1.0;
 			return;
 		}
-		DealState.LeaderLine = Line(TEXT("交易.拒绝"));
+		DealState.LeaderLine = Line(TEXT("Deal.Reject"));
 		DealState.Note = DealState.bDemand ? TEXT("对方拒绝了索要") : TEXT("对方拒绝了这份交易；可以点「让这一交易更公平」看看他们要什么");
 		break;
 	}
@@ -3408,9 +3408,9 @@ void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
 		{
 			DealState.Gives = MoveTemp(G);
 			DealState.Wants = MoveTemp(W);
-			DealState.LeaderLine = Line(TEXT("交易.还价"));
+			DealState.LeaderLine = Line(TEXT("Deal.Counter"));
 		}
-		else { DealState.LeaderLine = Line(TEXT("交易.凑不出")); }
+		else { DealState.LeaderLine = Line(TEXT("Deal.CannotMeet")); }
 		DealState.Note = Why;
 		break;
 	}
@@ -3418,7 +3418,7 @@ void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
 	{
 		const FCommandResult R = Answer(Code == 20);
 		ShowToast(FText::FromString(R.bOk ? FString::Printf(TEXT("%s了「%s」的提议"), Code == 20 ? TEXT("同意") : TEXT("拒绝"), *DealData.TheirName) : R.Text), !R.bOk);
-		if (R.bOk) { DiploLine = Line(Code == 20 ? TEXT("应答.同意") : TEXT("应答.拒绝")); CloseDealTable(); TopBarAt = -1.0; return; }
+		if (R.bOk) { DiploLine = Line(Code == 20 ? TEXT("Reply.Accept") : TEXT("Reply.Reject")); CloseDealTable(); TopBarAt = -1.0; return; }
 		break;
 	}
 	case 22:   // 改一改再提：原来那份拒掉，翻成我方提议
@@ -3450,12 +3450,12 @@ void AXWDemoPlayerController::CheckLeaderMoments(const FXWWorld& World, FCiviliz
 		if (KnownLeaderCivs.Contains(E.Civ)) { continue; }
 		KnownLeaderCivs.Add(E.Civ);
 		Pop = E.Civ;
-		Moment = TEXT("初识");
+		Moment = TEXT("FirstMeet");
 	}
 	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
 	for (int32 I = FMath::Clamp(SeenChronicle, 0, Entries.Num()); I < Entries.Num(); ++I)
 	{
-		if (Entries[I].Kind == EChronicleKind::WarDeclared && Entries[I].OtherCiv == Yog) { Pop = Entries[I].Civ; Moment = TEXT("它宣战"); }
+		if (Entries[I].Kind == EChronicleKind::WarDeclared && Entries[I].OtherCiv == Yog) { Pop = Entries[I].Civ; Moment = TEXT("TheyDeclaredWar"); }
 	}
 	SeenChronicle = ChronicleNum;
 	if (Pop.IsSet() && !bCapitalPicking && !bDealOpen) { OpenDiploPanel(Pop, Moment); }

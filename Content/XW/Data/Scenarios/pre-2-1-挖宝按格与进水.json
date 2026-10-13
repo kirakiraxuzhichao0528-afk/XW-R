@@ -296,21 +296,21 @@
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
-   "Kind": "木髓",
+   "Kind": "Balm.Woodmarrow",
    "Tier": "Common",
    "Is": 1
   },
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
-   "Kind": "静默矿",
+   "Kind": "Balm.Quietore",
    "Tier": "Common",
    "Is": 1
   },
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
-   "Kind": "潮骨",
+   "Kind": "Balm.Tidebone",
    "Tier": "Fine",
    "Is": 1
   },
@@ -353,7 +353,7 @@
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
-   "Kind": "寒魄",
+   "Kind": "Balm.Frostsoul",
    "Tier": "Common",
    "Is": 1
   },

@@ -259,7 +259,7 @@ namespace
 	/** 定方针（g5d）：每条都在方针表里、不重复、不超过「方针最多几条」；空 = 不要方针 */
 	FCommandResult CheckDirections(const TArray<FName>& Ids)
 	{
-		const int32 Max = (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"));
+		const int32 Max = (int32)XWAIRules::GetThreshold(TEXT("MaxDirections"));
 		if (Ids.Num() > Max) { return Fail(TEXT("TooMany"), FString::Printf(TEXT("方针最多 %d 条"), Max)); }
 		for (int32 I = 0; I < Ids.Num(); ++I)
 		{

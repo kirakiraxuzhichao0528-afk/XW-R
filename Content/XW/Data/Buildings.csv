@@ -1,10 +1,10 @@
-﻿# 建筑（一栋一行）。规则见 docs/基地/1-规格/10-建筑与改良.md 与 附表/建筑核定表.md；District 填区域英文 Id（HolySite），产出写「Food 2 · Faith 1」（英文 Id，T-1a），Points 写「点数Id 数值 | …」，SkillGrades 写这栋楼让学院「术式研究」能抽哪几级「D | C」，开关填「是」或留空，数值留空 = 0
+﻿# 建筑（一栋一行）。规则见 docs/基地/1-规格/10-建筑与改良.md 与 附表/建筑核定表.md；District 填区域英文 Id（HolySite），产出写「Food 2 · Faith 1」（英文 Id，T-1a），Points 写「点数Id 数值 | …」，SkillGrades 写这栋楼让学院「术式研究」能抽哪几级「D | C」，开关填 Yes 或留空，数值留空 = 0
 Id,Name,District,Prerequisite,MutexGroup,Abilities,Points,Yields,Housing,SpecialistSlots,Serenity,LoyaltyPerTurn,CultureAtFullLoyalty,StorageSlots,EffectRange,RangedYields,RangedSerenity,ProductionCost,GoldMaintenance,PowerCost,PowerOutput,PowerPerFuel,FuelResource,PoweredYields,PoweredSerenity,PoweredRangedSerenity,TradeRouteCapacity,GovernorBonus,StrategicCapacityBonus,DivinityRecoveryBonus,AngelSlots,SquadCap,RequiresRiver,MaxCraftTier,NoGoldPurchase,WallDamageReductionPercent,CharmingNeighborYields,BreathtakingNeighborYields,SkillGrades
 Palace,王庭,CityCenter,,,,,Production 2 · Gold 5 · Science 2 · Culture 1 · Divinity 2,1,,1,,,80,,,,,,,,,,,,,,,,,,,,,,,,,
 Monument,旧日方尖碑,CityCenter,,,,,Culture 1 · Faith 4 · Divinity 3,,,,1,1,,,,,60,,,,,,,,,,,,,,,,,,,,,
 Granary,粮仓,CityCenter,,,,,Food 1,2,,,,,,,,,65,,,,,,,,,,,,,,,,,,,,,
-WaterMill,水磨,CityCenter,,,,,Food 1 · Production 1,,,,,,,,,,80,,,,,,,,,,,,,,,是,,,,,,
-AncientWalls,远古城墙,CityCenter,,,,,,,,,,,,,,,80,,,,,,,,,,,,,,,,,是,20,,,
+WaterMill,水磨,CityCenter,,,,,Food 1 · Production 1,,,,,,,,,,80,,,,,,,,,,,,,,,Yes,,,,,,
+AncientWalls,远古城墙,CityCenter,,,,,,,,,,,,,,,80,,,,,,,,,,,,,,,,,Yes,20,,,
 Shrine,祭坛,HolySite,,,,,Faith 2,,1,,,,,,,,70,1,,,,,,,,,,,,,,,,,,,,
 Library,图书馆,Campus,,,,SkillResearch 1,Science 2,,1,,,,,,,,90,1,,,,,,,,,,,,,,,,,,,,D | C
 Barracks,远古密修所,Encampment,,,,,Production 1,1,1,,,,,,,,120,1,,,,,,,,,,10,20,,,,1,,,,,

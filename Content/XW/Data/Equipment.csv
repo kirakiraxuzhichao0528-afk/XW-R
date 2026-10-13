@@ -1,19 +1,19 @@
-﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 MainHand / OffHand / Armor；Hands / Weapon（兵种：Raid / Melee / Ranged）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「Agility 1.9 · Strength 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）；AppeasementKinds 填这件要的安抚物种类（中文名，用 | 隔开，件数要和 Appeasements 对上；ER-6-11g pre-3）
+﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 MainHand / OffHand / Armor；Hands（One 单手 / Two 双手）/ Weapon（兵种：Raid / Melee / Ranged）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「Agility 1.9 · Strength 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）；AppeasementKinds 填这件要的安抚物种类 Id（AppeasementKinds.csv 的 Id，用 | 隔开，件数要和 Appeasements 对上；ER-6-11g pre-3）
 Id,Name,Slot,Hands,Weapon,Range,MaxArmorTier,ArmorTier,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost,AppeasementKinds
-Dagger,匕首,MainHand,单,Raid,1,5,,Agility 1.9 · Strength 0.9,1,3,1,20,风絮
-Saber,马刀,MainHand,单,Raid,2,4,,Agility 1.6 · Strength 1,1,3,1,20,土心
-Spear,矛,MainHand,双,Raid,3,3,,Strength 3.6 · Agility 2,2,6,2,40,木髓 | 风絮
-Handaxe,手斧,MainHand,单,Melee,1,5,,Strength 1.5 · Endurance 1.3,1,3,1,20,木髓
-OneHandedSword,单手剑,MainHand,单,Melee,2,4,,Intelligence 1.6 · Strength 1,1,3,1,20,静默矿
-Greatsword,大剑,MainHand,双,Melee,2,4,,Strength 3.5 · Endurance 2.5,2,6,2,40,静默矿 | 熔心
-ManaCrystal,魔力水晶,MainHand,单,Ranged,3,3,,Intelligence 2.4,1,3,1,20,泉晶
-Bow,弓,MainHand,双,Ranged,4,2,,Strength 5.2,2,6,2,40,木髓 | 冢花
-Staff,魔杖,MainHand,双,Ranged,5,1,,Intelligence 4.8,2,6,2,40,梦脂 | 静水珠
-KnightShield,骑士盾,OffHand,,,,,,Endurance 2.6,1,3,1,20,土心
-HeavyShield,重盾,OffHand,,,,,,Endurance 4.4 · Agility -1.6,1,3,1,20,静默矿
-Spellbook,魔法书,OffHand,,,,,,Intelligence 2.4,1,3,1,20,梦脂
-ClothArmor,布甲,Armor,,,,,1,Endurance 2.8 · Intelligence 1.6,2,6,2,40,风絮 | 冢花
-LeatherArmor,皮甲,Armor,,,,,2,Endurance 3.1 · Agility 1.6,2,6,2,40,土心 | 河泥珀
-LightArmor,轻甲,Armor,,,,,3,Endurance 3.4,2,6,2,40,灰盐 | 潮骨
-HeavyArmor,重甲,Armor,,,,,4,Endurance 3.7 · Agility -1.6,2,6,2,40,静默矿 | 止息霜
-PlateArmor,板甲,Armor,,,,,5,Endurance 4 · Agility -2.4,2,6,2,40,熔心 | 寒魄
+Dagger,匕首,MainHand,One,Raid,1,5,,Agility 1.9 · Strength 0.9,1,3,1,20,Balm.Windfluff
+Saber,马刀,MainHand,One,Raid,2,4,,Agility 1.6 · Strength 1,1,3,1,20,Balm.Earthcore
+Spear,矛,MainHand,Two,Raid,3,3,,Strength 3.6 · Agility 2,2,6,2,40,Balm.Woodmarrow | Balm.Windfluff
+Handaxe,手斧,MainHand,One,Melee,1,5,,Strength 1.5 · Endurance 1.3,1,3,1,20,Balm.Woodmarrow
+OneHandedSword,单手剑,MainHand,One,Melee,2,4,,Intelligence 1.6 · Strength 1,1,3,1,20,Balm.Quietore
+Greatsword,大剑,MainHand,Two,Melee,2,4,,Strength 3.5 · Endurance 2.5,2,6,2,40,Balm.Quietore | Balm.Moltenheart
+ManaCrystal,魔力水晶,MainHand,One,Ranged,3,3,,Intelligence 2.4,1,3,1,20,Balm.Springgem
+Bow,弓,MainHand,Two,Ranged,4,2,,Strength 5.2,2,6,2,40,Balm.Woodmarrow | Balm.Graveflower
+Staff,魔杖,MainHand,Two,Ranged,5,1,,Intelligence 4.8,2,6,2,40,Balm.Dreamresin | Balm.Stillpearl
+KnightShield,骑士盾,OffHand,,,,,,Endurance 2.6,1,3,1,20,Balm.Earthcore
+HeavyShield,重盾,OffHand,,,,,,Endurance 4.4 · Agility -1.6,1,3,1,20,Balm.Quietore
+Spellbook,魔法书,OffHand,,,,,,Intelligence 2.4,1,3,1,20,Balm.Dreamresin
+ClothArmor,布甲,Armor,,,,,1,Endurance 2.8 · Intelligence 1.6,2,6,2,40,Balm.Windfluff | Balm.Graveflower
+LeatherArmor,皮甲,Armor,,,,,2,Endurance 3.1 · Agility 1.6,2,6,2,40,Balm.Earthcore | Balm.Riveramber
+LightArmor,轻甲,Armor,,,,,3,Endurance 3.4,2,6,2,40,Balm.Ashsalt | Balm.Tidebone
+HeavyArmor,重甲,Armor,,,,,4,Endurance 3.7 · Agility -1.6,2,6,2,40,Balm.Quietore | Balm.Stillfrost
+PlateArmor,板甲,Armor,,,,,5,Endurance 4 · Agility -2.4,2,6,2,40,Balm.Moltenheart | Balm.Frostsoul

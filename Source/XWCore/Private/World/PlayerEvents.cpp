@@ -45,11 +45,11 @@ namespace
 				const FString Blocks = T.Get(Row, BlockCol).TrimStartAndEnd();
 				const FString Ready = T.Get(Row, ReadyCol).TrimStartAndEnd();
 				D.Text = T.Get(Row, TextCol).TrimStartAndEnd();
-				if (Blocks != TEXT("挡") && Blocks != TEXT("提醒")) { OutErrors.Add(T.Where(Row, TEXT("Blocks")) + TEXT(" 要写「挡」或「提醒」")); continue; }
-				if (Ready != TEXT("有") && Ready != TEXT("没有")) { OutErrors.Add(T.Where(Row, TEXT("Ready")) + TEXT(" 要写「有」或「没有」")); continue; }
+				if (Blocks != TEXT("Block") && Blocks != TEXT("Remind")) { OutErrors.Add(T.Where(Row, TEXT("Blocks")) + TEXT(" must be Block or Remind")); continue; }
+				if (Ready != TEXT("Yes") && Ready != TEXT("No")) { OutErrors.Add(T.Where(Row, TEXT("Ready")) + TEXT(" must be Yes or No")); continue; }
 				if (D.Kind.IsNone() || Out.Contains(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 是空的或重复")); continue; }
-				D.bBlocks = Blocks == TEXT("挡");
-				D.bReady = Ready == TEXT("有");
+				D.bBlocks = Blocks == TEXT("Block");
+				D.bReady = Ready == TEXT("Yes");
 				Out.Add(D.Kind, MoveTemp(D));
 			}
 		}

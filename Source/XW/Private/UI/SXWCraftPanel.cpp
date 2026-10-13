@@ -49,15 +49,23 @@ namespace
 		return K ? K->Name : FString();
 	}
 
+	/** 同上，种类 Id（比对用） */
+	FName CraftKindIdOf(const FXWWorld& World, FItemHandle H)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		const FAppeasementKindDef* K = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
+		return K ? K->Id : NAME_None;
+	}
+
 	/** 首都库里能顶第 Slot 件的：种类对得上、品级是保底或高一档、别的件没挑的；保底的在前 */
 	void CraftCandidates(const FXWWorld& World, const FCraftParts& Parts, const FEquipmentDef& Def, const TArray<FItemHandle>& Picks, int32 Slot, TArray<FItemHandle>& Out)
 	{
 		Out.Reset();
-		if (!Def.AppeasementKinds.IsValidIndex(Slot)) { return; }
+		if (!Def.AppeasementKindIds.IsValidIndex(Slot)) { return; }
 		for (FItemHandle H : Parts.Appeasements)
 		{
 			const FItemInstance* It = World.Items.Find(H);
-			if (!It || CraftKindOf(World, H) != Def.AppeasementKinds[Slot]) { continue; }
+			if (!It || CraftKindIdOf(World, H) != Def.AppeasementKindIds[Slot]) { continue; }
 			const int32 Over = (int32)It->Tier - Parts.BaseTier;
 			if (Over < 0 || Over > 1) { continue; }
 			if (Picks.Contains(H) && Picks.IndexOfByKey(H) != Slot) { continue; }

@@ -62,7 +62,9 @@ struct FEquipmentDef
 	// --- 材料 ---
 	int32 Appeasements = 0;
 
-	/** 要的安抚物种类（中文名，件数 = `Appeasements`；不看顺序；ER-6-11g pre-3） */
+	/** 要的安抚物种类 Id（件数 = `Appeasements`；不看顺序；ER-6-11g pre-3）。表里写种类 Id（日语版 T-1b），比对都用它 */
+	TArray<FName> AppeasementKindIds;
+	/** 同上的显示名（读表时按 Id 查种类表填上，只给人看、给大模型看） */
 	TArray<FString> AppeasementKinds;
 	int32 StrategicUnits = 0;
 	int32 LuxuryUnits = 0;

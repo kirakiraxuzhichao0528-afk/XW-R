@@ -37,7 +37,7 @@ namespace XWModelPrompt
 namespace
 {
 	/** 「打造」这个决策点按部件拆（装备 / 安抚物 / 奇珍），别的含「挂项目」的决策点不列打造项目 */
-	const TCHAR* CraftDecision = TEXT("打造");
+	const TCHAR* CraftDecision = TEXT("Craft");
 
 	// ---- 提示词数据（AI/Prompt_System.md、AI/Prompt_World.md、AI/Gods.csv） ----
 
@@ -392,7 +392,7 @@ namespace
 		const FCity* City = World.GetCities().Find(CityHandle);
 		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 		if (!City || !Civ || !Obs.Issuer.IsSet()) { return FString(); }
-		const int32 MaxTiles = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("候选格子上限")));
+		const int32 MaxTiles = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("CandidateTileCap")));
 		const bool bCraft = Obs.Craft.bListed;
 
 		TArray<XWAITree::FDecisionInfo> Decisions;
@@ -604,7 +604,7 @@ namespace
 	{
 		TArray<XWAITree::FDecisionInfo> Decisions;
 		XWAITree::GetDecisions(EAITreeKind::Dispatch, Decisions);
-		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("闲下来"); });
+		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("Idle"); });
 		const FPerson* P = World.GetEntities().FindPerson(Elite);
 		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Elite));
 		if (!D || !P || !City) { return FString(); }
@@ -642,14 +642,14 @@ namespace
 	{
 		TArray<XWAITree::FDecisionInfo> Decisions;
 		XWAITree::GetDecisions(EAITreeKind::Person, Decisions);
-		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("有剧情就问"); });
+		const XWAITree::FDecisionInfo* D = Decisions.FindByPredicate([](const XWAITree::FDecisionInfo& X) { return X.When == TEXT("HasStory"); });
 		const FStoryDef* Story = XWStory::FindStory(Record.Id);
 		const FPersonHandle Main = Record.Roles.Num() > 0 ? Record.Roles[0].Person : FPersonHandle();
 		const FPerson* P = World.GetEntities().FindPerson(Main);
 		if (!D || !Story || !P) { return FString(); }
 		const FStoryBinding Binding = XWStoryEngine::MakeBinding(World, Record);
 		TArray<FStoryRoute> Routes;
-		XWStoryEngine::ListRoutes(World, *Story, Binding, FMath::Max(2, (int32)XWAIRules::GetThreshold(TEXT("剧情路线最多几条"))), Routes);
+		XWStoryEngine::ListRoutes(World, *Story, Binding, FMath::Max(2, (int32)XWAIRules::GetThreshold(TEXT("MaxStoryRoutes"))), Routes);
 		if (Routes.Num() < 2) { return FString(); }
 
 		TArray<FString> Pages;
@@ -744,7 +744,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	R.System.ReplaceInline(TEXT("{世界观}"), *P.World);
 	R.System.ReplaceInline(TEXT("{神名}"), *GodName);
 	R.System.ReplaceInline(TEXT("{呓语}"), *Murmurs.TrimEnd());
-	R.System.ReplaceInline(TEXT("{独白字数}"), *FString::FromInt((int32)XWAIRules::GetThreshold(TEXT("心理活动字数"))));
+	R.System.ReplaceInline(TEXT("{独白字数}"), *FString::FromInt((int32)XWAIRules::GetThreshold(TEXT("ThoughtMaxChars"))));
 
 	FBuilder B{ R };
 	FString People;
@@ -806,7 +806,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	// 本国最近的大事（g6c，编年史重构 C3）：编年史里本国当事或全世界都知道的、标了进大事记的最近几条
 	FString Digest;
 	{
-		const int32 Max = FMath::Max(0, (int32)XWAIRules::GetThreshold(TEXT("大事记几条")));
+		const int32 Max = FMath::Max(0, (int32)XWAIRules::GetThreshold(TEXT("DigestEntries")));
 		TArray<FString> Lines;
 		const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
 		for (int32 I = Entries.Num() - 1; I >= 0 && Lines.Num() < Max; --I)
@@ -824,7 +824,7 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 
 void ApplyMemory(FXWWorld& World, const TArray<TPair<FPersonHandle, FModelMemory>>& Writes)
 {
-	const int32 Keep = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("每人记几条")));
+	const int32 Keep = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("MemoriesPerPerson")));
 	for (const TPair<FPersonHandle, FModelMemory>& W : Writes)
 	{
 		TArray<FModelMemory>& List = World.ModelMemory.FindOrAdd(W.Key);
@@ -839,7 +839,7 @@ void ApplyMemory(FXWWorld& World, const TArray<TPair<FPersonHandle, FModelMemory
 
 void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModelParsedAnswer>& Parsed, TArray<TPair<FPersonHandle, FModelMemory>>* OutWrites)
 {
-	const int32 Cut = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("记忆截几个字")));
+	const int32 Cut = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("MemoryMaxChars")));
 	auto Clip = [Cut](const FString& S) { return S.Len() > Cut ? S.Left(Cut) + TEXT("…") : S; };
 
 	// 同一个人这回合的几个决策点合成一条：做了什么用「；」连，理由也连，心理活动取第一段（每人一段）
@@ -1107,7 +1107,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 				(C->Part == FModelCandidate::EPart::DealGive ? Gives : Wants).Add(C->DealItem);
 				break;
 			case FModelCandidate::EPart::Direction:
-				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("方针最多几条"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，只取前面的，「%s」丢掉"), *Id)); break; }   // 用户 2026-10-06 定：选超了取前几条
+				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxDirections"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，只取前面的，「%s」丢掉"), *Id)); break; }   // 用户 2026-10-06 定：选超了取前几条
 				DirectionTemplate = C;
 				Directions.AddUnique(C->PartId);
 				break;

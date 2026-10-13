@@ -7,44 +7,44 @@
   "Children": [
    {
     "Type": "Decision",
-    "Decision": "方针",
+    "Decision": "Directions",
     "Children": [
-     {"Type": "Action", "Leaf": "保持方针"}
+     {"Type": "Action", "Leaf": "KeepDirections"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "研究",
+    "Decision": "Research",
     "Children": [
-     {"Type": "Action", "Leaf": "研究"}
+     {"Type": "Action", "Leaf": "Research"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "外交",
+    "Decision": "Diplomacy",
     "Children": [
-     {"Type": "Action", "Leaf": "外交"}
+     {"Type": "Action", "Leaf": "Diplomacy"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "信条",
+    "Decision": "Creeds",
     "Children": [
-     {"Type": "Action", "Leaf": "信条"}
+     {"Type": "Action", "Leaf": "Creeds"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "政令",
+    "Decision": "Policies",
     "Children": [
-     {"Type": "Action", "Leaf": "保持政令"}
+     {"Type": "Action", "Leaf": "KeepPolicies"}
     ]
    },
    {
     "Type": "Decision",
-    "Decision": "献祭",
+    "Decision": "Sacrifice",
     "Children": [
-     {"Type": "Action", "Leaf": "献祭"}
+     {"Type": "Action", "Leaf": "Sacrifice"}
     ]
    }
   ]
