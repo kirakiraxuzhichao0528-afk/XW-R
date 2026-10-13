@@ -15,18 +15,19 @@
 #include "Progress/ProgressTree.h"
 #include "World/Wonders.h"
 #include "World/WorldMap.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 {
 	switch (Type)
 	{
-	case EProductionItemType::District: return TEXT("区域");
-	case EProductionItemType::Building: return TEXT("建筑");
-	case EProductionItemType::Unit:     return TEXT("单位");
-	case EProductionItemType::Project:  return TEXT("工程");
-	case EProductionItemType::Wonder:   return TEXT("构筑神迹");
-	case EProductionItemType::Repair:   return TEXT("修复改良");
-	default:                            return TEXT("未知");
+	case EProductionItemType::District: return XWText::Ptr(TEXT("Enum.EProductionItemType.District"));
+	case EProductionItemType::Building: return XWText::Ptr(TEXT("Enum.EProductionItemType.Building"));
+	case EProductionItemType::Unit:     return XWText::Ptr(TEXT("Enum.EProductionItemType.Unit"));
+	case EProductionItemType::Project:  return XWText::Ptr(TEXT("Enum.EProductionItemType.Project"));
+	case EProductionItemType::Wonder:   return XWText::Ptr(TEXT("Enum.EProductionItemType.Wonder"));
+	case EProductionItemType::Repair:   return XWText::Ptr(TEXT("Enum.EProductionItemType.Repair"));
+	default:                            return XWText::Ptr(TEXT("Enum.EProductionItemType.Default"));
 	}
 }
 
@@ -34,10 +35,10 @@ const TCHAR* GetPurchaseCurrencyName(EPurchaseCurrency Currency)
 {
 	switch (Currency)
 	{
-	case EPurchaseCurrency::Gold:     return TEXT("金币");
-	case EPurchaseCurrency::Faith:    return TEXT("信仰");
-	case EPurchaseCurrency::Divinity: return TEXT("神性");
-	default:                          return TEXT("未知");
+	case EPurchaseCurrency::Gold:     return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Gold"));
+	case EPurchaseCurrency::Faith:    return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Faith"));
+	case EPurchaseCurrency::Divinity: return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Divinity"));
+	default:                          return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Default"));
 	}
 }
 
@@ -45,17 +46,17 @@ const TCHAR* GetProductionResultName(EProductionResult Result)
 {
 	switch (Result)
 	{
-	case EProductionResult::Ok:                return TEXT("可以");
-	case EProductionResult::InvalidCity:       return TEXT("城市无效");
-	case EProductionResult::InvalidItem:       return TEXT("条目无效");
-	case EProductionResult::ItemNotBuildable:  return TEXT("这一项现在建不了");
-	case EProductionResult::AlreadyQueued:     return TEXT("队列里已经有了");
-	case EProductionResult::WrongCurrency:     return TEXT("这种货币买不了这种东西");
-	case EProductionResult::NotEnoughCurrency: return TEXT("钱不够");
-	case EProductionResult::NotUnlocked:       return TEXT("三棵树还没解锁它");
-	case EProductionResult::NotImplemented:    return TEXT("这类东西还没实现");
-	case EProductionResult::TileReserved:      return TEXT("这一格已经排给别的区域或神迹了");
-	default:                                   return TEXT("未知原因");
+	case EProductionResult::Ok:                return XWText::Ptr(TEXT("Enum.EProductionResult.Ok"));
+	case EProductionResult::InvalidCity:       return XWText::Ptr(TEXT("Enum.EProductionResult.InvalidCity"));
+	case EProductionResult::InvalidItem:       return XWText::Ptr(TEXT("Enum.EProductionResult.InvalidItem"));
+	case EProductionResult::ItemNotBuildable:  return XWText::Ptr(TEXT("Enum.EProductionResult.ItemNotBuildable"));
+	case EProductionResult::AlreadyQueued:     return XWText::Ptr(TEXT("Enum.EProductionResult.AlreadyQueued"));
+	case EProductionResult::WrongCurrency:     return XWText::Ptr(TEXT("Enum.EProductionResult.WrongCurrency"));
+	case EProductionResult::NotEnoughCurrency: return XWText::Ptr(TEXT("Enum.EProductionResult.NotEnoughCurrency"));
+	case EProductionResult::NotUnlocked:       return XWText::Ptr(TEXT("Enum.EProductionResult.NotUnlocked"));
+	case EProductionResult::NotImplemented:    return XWText::Ptr(TEXT("Enum.EProductionResult.NotImplemented"));
+	case EProductionResult::TileReserved:      return XWText::Ptr(TEXT("Enum.EProductionResult.TileReserved"));
+	default:                                   return XWText::Ptr(TEXT("Enum.EProductionResult.Default"));
 	}
 }
 

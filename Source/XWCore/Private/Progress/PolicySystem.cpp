@@ -5,21 +5,22 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/PolicyContent.h"
 #include "World/Decrees.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type)
 {
 	switch (Type)
 	{
-	case EPolicyEffectType::None:                        return TEXT("无");
-	case EPolicyEffectType::CapitalYield:                return TEXT("首都产出");
-	case EPolicyEffectType::CityYield:                   return TEXT("本城产出");
-	case EPolicyEffectType::CityLoyalty:                 return TEXT("本城忠诚");
-	case EPolicyEffectType::GarrisonLoyalty:             return TEXT("有守军时忠诚");
-	case EPolicyEffectType::TradeRouteGold:              return TEXT("商路金币");
-	case EPolicyEffectType::ImprovementYield:            return TEXT("每处改良产出");
-	case EPolicyEffectType::UnitUpkeepReduction:         return TEXT("维护费减免");
-	case EPolicyEffectType::TilePurchaseDiscountPercent: return TEXT("买地折扣百分比");
-	case EPolicyEffectType::NewCityLordBonusDouble:      return TEXT("新城城主加成翻倍");
+	case EPolicyEffectType::None:                        return XWText::Ptr(TEXT("Enum.EPolicyEffectType.None"));
+	case EPolicyEffectType::CapitalYield:                return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CapitalYield"));
+	case EPolicyEffectType::CityYield:                   return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CityYield"));
+	case EPolicyEffectType::CityLoyalty:                 return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CityLoyalty"));
+	case EPolicyEffectType::GarrisonLoyalty:             return XWText::Ptr(TEXT("Enum.EPolicyEffectType.GarrisonLoyalty"));
+	case EPolicyEffectType::TradeRouteGold:              return XWText::Ptr(TEXT("Enum.EPolicyEffectType.TradeRouteGold"));
+	case EPolicyEffectType::ImprovementYield:            return XWText::Ptr(TEXT("Enum.EPolicyEffectType.ImprovementYield"));
+	case EPolicyEffectType::UnitUpkeepReduction:         return XWText::Ptr(TEXT("Enum.EPolicyEffectType.UnitUpkeepReduction"));
+	case EPolicyEffectType::TilePurchaseDiscountPercent: return XWText::Ptr(TEXT("Enum.EPolicyEffectType.TilePurchaseDiscountPercent"));
+	case EPolicyEffectType::NewCityLordBonusDouble:      return XWText::Ptr(TEXT("Enum.EPolicyEffectType.NewCityLordBonusDouble"));
 	default:                                             return TEXT("?");
 	}
 }
@@ -47,8 +48,8 @@ const TCHAR* GetSuccessionRuleName(ESuccessionRule Rule)
 {
 	switch (Rule)
 	{
-	case ESuccessionRule::HighestIntellectPlusStrength: return TEXT("智力加力量最高");
-	case ESuccessionRule::DivineChoice:                 return TEXT("神选");
+	case ESuccessionRule::HighestIntellectPlusStrength: return XWText::Ptr(TEXT("Enum.ESuccessionRule.HighestIntellectPlusStrength"));
+	case ESuccessionRule::DivineChoice:                 return XWText::Ptr(TEXT("Enum.ESuccessionRule.DivineChoice"));
 	default:                                            return TEXT("?");
 	}
 }
@@ -68,12 +69,12 @@ const TCHAR* GetPolicySlotTypeName(EPolicySlotType Type)
 {
 	switch (Type)
 	{
-	case EPolicySlotType::Royal: return TEXT("王令");
-	case EPolicySlotType::City:  return TEXT("城令");
-	case EPolicySlotType::Agrarian: return TEXT("工农");
-	case EPolicySlotType::Learning: return TEXT("科文");
-	case EPolicySlotType::Mystic:   return TEXT("秘仪");
-	default:                     return TEXT("未知插槽");
+	case EPolicySlotType::Royal: return XWText::Ptr(TEXT("Enum.EPolicySlotType.Royal"));
+	case EPolicySlotType::City:  return XWText::Ptr(TEXT("Enum.EPolicySlotType.City"));
+	case EPolicySlotType::Agrarian: return XWText::Ptr(TEXT("Enum.EPolicySlotType.Agrarian"));
+	case EPolicySlotType::Learning: return XWText::Ptr(TEXT("Enum.EPolicySlotType.Learning"));
+	case EPolicySlotType::Mystic:   return XWText::Ptr(TEXT("Enum.EPolicySlotType.Mystic"));
+	default:                     return XWText::Ptr(TEXT("Enum.EPolicySlotType.Default"));
 	}
 }
 
@@ -95,17 +96,17 @@ const TCHAR* GetPolicyChangeResultName(EPolicyChangeResult Result)
 {
 	switch (Result)
 	{
-	case EPolicyChangeResult::Ok:                 return TEXT("可以");
-	case EPolicyChangeResult::UnknownGovernment:  return TEXT("没有这个政体");
-	case EPolicyChangeResult::UnknownCard:        return TEXT("没有这张政令");
-	case EPolicyChangeResult::GovernmentLocked:   return TEXT("这个政体还没解锁");
-	case EPolicyChangeResult::CardLocked:         return TEXT("这张政令还没解锁");
-	case EPolicyChangeResult::NoSuchSlot:         return TEXT("没有这个插槽");
-	case EPolicyChangeResult::SlotTypeMismatch:   return TEXT("王令 / 城令对不上");
-	case EPolicyChangeResult::AlreadySlotted:     return TEXT("这张政令已经插着了");
-	case EPolicyChangeResult::NotEnoughCurrency:  return TEXT("换卡的金币不够");
-	case EPolicyChangeResult::WrongGovernmentKind: return TEXT("神权政体与神令只给犹格文明，AI 政体与政令犹格文明用不了");
-	default:                                      return TEXT("未知原因");
+	case EPolicyChangeResult::Ok:                 return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.Ok"));
+	case EPolicyChangeResult::UnknownGovernment:  return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.UnknownGovernment"));
+	case EPolicyChangeResult::UnknownCard:        return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.UnknownCard"));
+	case EPolicyChangeResult::GovernmentLocked:   return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.GovernmentLocked"));
+	case EPolicyChangeResult::CardLocked:         return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.CardLocked"));
+	case EPolicyChangeResult::NoSuchSlot:         return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.NoSuchSlot"));
+	case EPolicyChangeResult::SlotTypeMismatch:   return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.SlotTypeMismatch"));
+	case EPolicyChangeResult::AlreadySlotted:     return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.AlreadySlotted"));
+	case EPolicyChangeResult::NotEnoughCurrency:  return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.NotEnoughCurrency"));
+	case EPolicyChangeResult::WrongGovernmentKind: return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.WrongGovernmentKind"));
+	default:                                      return XWText::Ptr(TEXT("Enum.EPolicyChangeResult.Default"));
 	}
 }
 

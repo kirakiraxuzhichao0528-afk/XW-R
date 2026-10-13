@@ -18,6 +18,7 @@
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWCityDefense
 {
@@ -240,11 +241,11 @@ const TCHAR* GetRazeResultName(ERazeResult Result)
 {
 	switch (Result)
 	{
-	case ERazeResult::Ok:              return TEXT("可以");
-	case ERazeResult::NoCity:          return TEXT("没有这座城");
-	case ERazeResult::Capital:         return TEXT("首都不能摧毁");
-	case ERazeResult::NotJustCaptured: return TEXT("只有占下的那一回合能摧毁");
-	default:                           return TEXT("未知原因");
+	case ERazeResult::Ok:              return XWText::Ptr(TEXT("Enum.ERazeResult.Ok"));
+	case ERazeResult::NoCity:          return XWText::Ptr(TEXT("Enum.ERazeResult.NoCity"));
+	case ERazeResult::Capital:         return XWText::Ptr(TEXT("Enum.ERazeResult.Capital"));
+	case ERazeResult::NotJustCaptured: return XWText::Ptr(TEXT("Enum.ERazeResult.NotJustCaptured"));
+	default:                           return XWText::Ptr(TEXT("Enum.ERazeResult.Default"));
 	}
 }
 
@@ -261,12 +262,12 @@ const TCHAR* GetLiberateResultName(ELiberateResult Result)
 {
 	switch (Result)
 	{
-	case ELiberateResult::Ok:                     return TEXT("可以");
-	case ELiberateResult::NoCity:                 return TEXT("没有这座城");
-	case ELiberateResult::NotJustCaptured:        return TEXT("只有打下的那一回合能解放");
-	case ELiberateResult::NotOneCityCivilization: return TEXT("只有犹格文明能解放城");
-	case ELiberateResult::NoOriginalOwner:        return TEXT("建城的文明不在了，或就是这次被打的那一方");
-	default:                                      return TEXT("未知原因");
+	case ELiberateResult::Ok:                     return XWText::Ptr(TEXT("Enum.ELiberateResult.Ok"));
+	case ELiberateResult::NoCity:                 return XWText::Ptr(TEXT("Enum.ELiberateResult.NoCity"));
+	case ELiberateResult::NotJustCaptured:        return XWText::Ptr(TEXT("Enum.ELiberateResult.NotJustCaptured"));
+	case ELiberateResult::NotOneCityCivilization: return XWText::Ptr(TEXT("Enum.ELiberateResult.NotOneCityCivilization"));
+	case ELiberateResult::NoOriginalOwner:        return XWText::Ptr(TEXT("Enum.ELiberateResult.NoOriginalOwner"));
+	default:                                      return XWText::Ptr(TEXT("Enum.ELiberateResult.Default"));
 	}
 }
 

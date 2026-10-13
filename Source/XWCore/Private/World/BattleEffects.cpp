@@ -8,31 +8,32 @@
 #include "Entity/PersonTypes.h"
 #include "World/XWWorld.h"
 #include "World/EffectExecutor.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetBattleEventName(EBattleEvent Event)
 {
 	switch (Event)
 	{
-	case EBattleEvent::Setup:                return TEXT("布阵");
-	case EBattleEvent::PrepareRound:         return TEXT("准备回合");
-	case EBattleEvent::RoundBegin:           return TEXT("回合开始");
-	case EBattleEvent::ActorTurnBegin:       return TEXT("行动开始");
-	case EBattleEvent::ActiveSkillRolled:    return TEXT("主动术式判定");
-	case EBattleEvent::AttackDeclared:       return TEXT("宣告攻击");
-	case EBattleEvent::TargetSelected:       return TEXT("目标已选定");
-	case EBattleEvent::BeforeDamage:         return TEXT("伤害落下前");
-	case EBattleEvent::DamageApplied:        return TEXT("伤害已落下");
-	case EBattleEvent::AfterDamage:          return TEXT("伤害之后");
-	case EBattleEvent::BasicAttackCompleted: return TEXT("普攻完成");
-	case EBattleEvent::UnitBecameWounded:    return TEXT("有人倒下");
-	case EBattleEvent::StatusConsumed:       return TEXT("状态被消耗");
-	case EBattleEvent::PursuitAttempted:     return TEXT("试图发动追击");
-	case EBattleEvent::ActorTurnEnd:         return TEXT("行动结束");
-	case EBattleEvent::RoundEnd:             return TEXT("回合结束");
-	case EBattleEvent::BattleEnd:            return TEXT("战斗结束");
-	case EBattleEvent::ActiveSkillFired:     return TEXT("主动术式发动后");
-	case EBattleEvent::PursuitFired:         return TEXT("追击术式发动后");
-	default:                                 return TEXT("未知节点");
+	case EBattleEvent::Setup:                return XWText::Ptr(TEXT("Enum.EBattleEvent.Setup"));
+	case EBattleEvent::PrepareRound:         return XWText::Ptr(TEXT("Enum.EBattleEvent.PrepareRound"));
+	case EBattleEvent::RoundBegin:           return XWText::Ptr(TEXT("Enum.EBattleEvent.RoundBegin"));
+	case EBattleEvent::ActorTurnBegin:       return XWText::Ptr(TEXT("Enum.EBattleEvent.ActorTurnBegin"));
+	case EBattleEvent::ActiveSkillRolled:    return XWText::Ptr(TEXT("Enum.EBattleEvent.ActiveSkillRolled"));
+	case EBattleEvent::AttackDeclared:       return XWText::Ptr(TEXT("Enum.EBattleEvent.AttackDeclared"));
+	case EBattleEvent::TargetSelected:       return XWText::Ptr(TEXT("Enum.EBattleEvent.TargetSelected"));
+	case EBattleEvent::BeforeDamage:         return XWText::Ptr(TEXT("Enum.EBattleEvent.BeforeDamage"));
+	case EBattleEvent::DamageApplied:        return XWText::Ptr(TEXT("Enum.EBattleEvent.DamageApplied"));
+	case EBattleEvent::AfterDamage:          return XWText::Ptr(TEXT("Enum.EBattleEvent.AfterDamage"));
+	case EBattleEvent::BasicAttackCompleted: return XWText::Ptr(TEXT("Enum.EBattleEvent.BasicAttackCompleted"));
+	case EBattleEvent::UnitBecameWounded:    return XWText::Ptr(TEXT("Enum.EBattleEvent.UnitBecameWounded"));
+	case EBattleEvent::StatusConsumed:       return XWText::Ptr(TEXT("Enum.EBattleEvent.StatusConsumed"));
+	case EBattleEvent::PursuitAttempted:     return XWText::Ptr(TEXT("Enum.EBattleEvent.PursuitAttempted"));
+	case EBattleEvent::ActorTurnEnd:         return XWText::Ptr(TEXT("Enum.EBattleEvent.ActorTurnEnd"));
+	case EBattleEvent::RoundEnd:             return XWText::Ptr(TEXT("Enum.EBattleEvent.RoundEnd"));
+	case EBattleEvent::BattleEnd:            return XWText::Ptr(TEXT("Enum.EBattleEvent.BattleEnd"));
+	case EBattleEvent::ActiveSkillFired:     return XWText::Ptr(TEXT("Enum.EBattleEvent.ActiveSkillFired"));
+	case EBattleEvent::PursuitFired:         return XWText::Ptr(TEXT("Enum.EBattleEvent.PursuitFired"));
+	default:                                 return XWText::Ptr(TEXT("Enum.EBattleEvent.Default"));
 	}
 }
 
@@ -68,19 +69,19 @@ const TCHAR* GetEffectCategoryName(EEffectCategory Category)
 {
 	switch (Category)
 	{
-	case EEffectCategory::AttributeModifier: return TEXT("属性修正");
-	case EEffectCategory::DamageModifier:    return TEXT("伤害修正");
-	case EEffectCategory::HealingModifier:   return TEXT("恢复修正");
-	case EEffectCategory::ActionRestriction: return TEXT("行动限制");
-	case EEffectCategory::TargetOverride:    return TEXT("目标干预");
-	case EEffectCategory::ExtraAction:       return TEXT("行动扩展");
-	case EEffectCategory::Trigger:           return TEXT("触发器");
-	case EEffectCategory::Periodic:          return TEXT("周期效果");
-	case EEffectCategory::Interceptor:       return TEXT("次数拦截");
-	case EEffectCategory::Immunity:          return TEXT("免疫");
-	case EEffectCategory::RuleOverride:      return TEXT("规则改变");
-	case EEffectCategory::Marker:            return TEXT("标记");
-	default:                                 return TEXT("未知类别");
+	case EEffectCategory::AttributeModifier: return XWText::Ptr(TEXT("Enum.EEffectCategory.AttributeModifier"));
+	case EEffectCategory::DamageModifier:    return XWText::Ptr(TEXT("Enum.EEffectCategory.DamageModifier"));
+	case EEffectCategory::HealingModifier:   return XWText::Ptr(TEXT("Enum.EEffectCategory.HealingModifier"));
+	case EEffectCategory::ActionRestriction: return XWText::Ptr(TEXT("Enum.EEffectCategory.ActionRestriction"));
+	case EEffectCategory::TargetOverride:    return XWText::Ptr(TEXT("Enum.EEffectCategory.TargetOverride"));
+	case EEffectCategory::ExtraAction:       return XWText::Ptr(TEXT("Enum.EEffectCategory.ExtraAction"));
+	case EEffectCategory::Trigger:           return XWText::Ptr(TEXT("Enum.EEffectCategory.Trigger"));
+	case EEffectCategory::Periodic:          return XWText::Ptr(TEXT("Enum.EEffectCategory.Periodic"));
+	case EEffectCategory::Interceptor:       return XWText::Ptr(TEXT("Enum.EEffectCategory.Interceptor"));
+	case EEffectCategory::Immunity:          return XWText::Ptr(TEXT("Enum.EEffectCategory.Immunity"));
+	case EEffectCategory::RuleOverride:      return XWText::Ptr(TEXT("Enum.EEffectCategory.RuleOverride"));
+	case EEffectCategory::Marker:            return XWText::Ptr(TEXT("Enum.EEffectCategory.Marker"));
+	default:                                 return XWText::Ptr(TEXT("Enum.EEffectCategory.Default"));
 	}
 }
 

@@ -2,16 +2,17 @@
 
 #include "Entity/AttributeTypes.h"
 #include "Entity/PersonTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAttributeName(EAttribute Attribute)
 {
 	switch (Attribute)
 	{
-	case EAttribute::Strength:     return TEXT("力量");
-	case EAttribute::Endurance:    return TEXT("耐力");
-	case EAttribute::Intelligence: return TEXT("智力");
-	case EAttribute::Agility:      return TEXT("敏捷");
-	default:                       return TEXT("未知属性");
+	case EAttribute::Strength:     return XWText::Ptr(TEXT("Enum.EAttribute.Strength"));
+	case EAttribute::Endurance:    return XWText::Ptr(TEXT("Enum.EAttribute.Endurance"));
+	case EAttribute::Intelligence: return XWText::Ptr(TEXT("Enum.EAttribute.Intelligence"));
+	case EAttribute::Agility:      return XWText::Ptr(TEXT("Enum.EAttribute.Agility"));
+	default:                       return XWText::Ptr(TEXT("Enum.EAttribute.Default"));
 	}
 }
 
@@ -32,12 +33,12 @@ const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute)
 {
 	switch (Attribute)
 	{
-	case EScalingAttribute::None:         return TEXT("无");
-	case EScalingAttribute::Strength:     return TEXT("力量");
-	case EScalingAttribute::Endurance:    return TEXT("耐力");
-	case EScalingAttribute::Intelligence: return TEXT("智力");
-	case EScalingAttribute::Agility:      return TEXT("敏捷");
-	default:                              return TEXT("未知");
+	case EScalingAttribute::None:         return XWText::Ptr(TEXT("Enum.EScalingAttribute.None"));
+	case EScalingAttribute::Strength:     return XWText::Ptr(TEXT("Enum.EScalingAttribute.Strength"));
+	case EScalingAttribute::Endurance:    return XWText::Ptr(TEXT("Enum.EScalingAttribute.Endurance"));
+	case EScalingAttribute::Intelligence: return XWText::Ptr(TEXT("Enum.EScalingAttribute.Intelligence"));
+	case EScalingAttribute::Agility:      return XWText::Ptr(TEXT("Enum.EScalingAttribute.Agility"));
+	default:                              return XWText::Ptr(TEXT("Enum.EScalingAttribute.Default"));
 	}
 }
 
@@ -71,9 +72,9 @@ const TCHAR* GetGenderName(EGender Gender)
 {
 	switch (Gender)
 	{
-	case EGender::Male:   return TEXT("男");
-	case EGender::Female: return TEXT("女");
-	default:              return TEXT("未知性别");
+	case EGender::Male:   return XWText::Ptr(TEXT("Enum.EGender.Male"));
+	case EGender::Female: return XWText::Ptr(TEXT("Enum.EGender.Female"));
+	default:              return XWText::Ptr(TEXT("Enum.EGender.Default"));
 	}
 }
 

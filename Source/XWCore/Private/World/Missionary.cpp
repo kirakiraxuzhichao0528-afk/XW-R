@@ -18,22 +18,23 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetPreachResultName(EPreachResult Result)
 {
 	switch (Result)
 	{
-	case EPreachResult::Ok:            return TEXT("开始传教");
-	case EPreachResult::NoPerson:      return TEXT("没有这个人");
-	case EPreachResult::NotOnMap:      return TEXT("要站在地图上");
-	case EPreachResult::Incapacitated: return TEXT("倒下了");
-	case EPreachResult::NotEligible:   return TEXT("怪物、失控者、没文明或没信仰的人不能传教");
-	case EPreachResult::NotUnlocked:   return TEXT("文明还没解开「秘传」");
-	case EPreachResult::NoCity:        return TEXT("没有这座城");
-	case EPreachResult::OwnCity:       return TEXT("只能对别的文明的城传教");
-	case EPreachResult::NotAdjacent:   return TEXT("要站在城周围一格");
-	case EPreachResult::AlreadyActed:  return TEXT("这回合已经行动过");
-	default:                           return TEXT("未知原因");
+	case EPreachResult::Ok:            return XWText::Ptr(TEXT("Enum.EPreachResult.Ok"));
+	case EPreachResult::NoPerson:      return XWText::Ptr(TEXT("Enum.EPreachResult.NoPerson"));
+	case EPreachResult::NotOnMap:      return XWText::Ptr(TEXT("Enum.EPreachResult.NotOnMap"));
+	case EPreachResult::Incapacitated: return XWText::Ptr(TEXT("Enum.EPreachResult.Incapacitated"));
+	case EPreachResult::NotEligible:   return XWText::Ptr(TEXT("Enum.EPreachResult.NotEligible"));
+	case EPreachResult::NotUnlocked:   return XWText::Ptr(TEXT("Enum.EPreachResult.NotUnlocked"));
+	case EPreachResult::NoCity:        return XWText::Ptr(TEXT("Enum.EPreachResult.NoCity"));
+	case EPreachResult::OwnCity:       return XWText::Ptr(TEXT("Enum.EPreachResult.OwnCity"));
+	case EPreachResult::NotAdjacent:   return XWText::Ptr(TEXT("Enum.EPreachResult.NotAdjacent"));
+	case EPreachResult::AlreadyActed:  return XWText::Ptr(TEXT("Enum.EPreachResult.AlreadyActed"));
+	default:                           return XWText::Ptr(TEXT("Enum.EPreachResult.Default"));
 	}
 }
 
@@ -41,10 +42,10 @@ const TCHAR* GetUnrestOrderResultName(EUnrestOrderResult Result)
 {
 	switch (Result)
 	{
-	case EUnrestOrderResult::Ok:          return TEXT("可以");
-	case EUnrestOrderResult::NoCity:      return TEXT("没有这座城");
-	case EUnrestOrderResult::NotInUnrest: return TEXT("这座城没在信仰动荡");
-	default:                              return TEXT("未知原因");
+	case EUnrestOrderResult::Ok:          return XWText::Ptr(TEXT("Enum.EUnrestOrderResult.Ok"));
+	case EUnrestOrderResult::NoCity:      return XWText::Ptr(TEXT("Enum.EUnrestOrderResult.NoCity"));
+	case EUnrestOrderResult::NotInUnrest: return XWText::Ptr(TEXT("Enum.EUnrestOrderResult.NotInUnrest"));
+	default:                              return XWText::Ptr(TEXT("Enum.EUnrestOrderResult.Default"));
 	}
 }
 

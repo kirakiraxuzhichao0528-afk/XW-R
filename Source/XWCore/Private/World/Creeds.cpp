@@ -10,15 +10,16 @@
 #include "Entity/PersonTypes.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetCreedDirectionName(ECreedDirection Direction)
 {
 	switch (Direction)
 	{
-	case ECreedDirection::Output: return TEXT("产出");
-	case ECreedDirection::City:   return TEXT("城市");
-	case ECreedDirection::Faith:  return TEXT("信仰");
-	default:                      return TEXT("未知");
+	case ECreedDirection::Output: return XWText::Ptr(TEXT("Enum.ECreedDirection.Output"));
+	case ECreedDirection::City:   return XWText::Ptr(TEXT("Enum.ECreedDirection.City"));
+	case ECreedDirection::Faith:  return XWText::Ptr(TEXT("Enum.ECreedDirection.Faith"));
+	default:                      return XWText::Ptr(TEXT("Enum.ECreedDirection.Default"));
 	}
 }
 
@@ -38,16 +39,16 @@ const TCHAR* GetCreedResultName(ECreedResult Result)
 {
 	switch (Result)
 	{
-	case ECreedResult::Ok:             return TEXT("选定");
-	case ECreedResult::NoCivilization: return TEXT("没有这个文明");
-	case ECreedResult::NoGod:          return TEXT("文明没有主神");
-	case ECreedResult::UnknownCreed:   return TEXT("没有这条信条");
-	case ECreedResult::WrongGod:       return TEXT("不是本文明那位神的树");
-	case ECreedResult::NoCovenant:     return TEXT("还没点亮契约神谕");
-	case ECreedResult::NotEnoughFaith: return TEXT("国库信仰不到 20");
-	case ECreedResult::RankNotReached: return TEXT("本文明还没有人到这一层要的序列");
-	case ECreedResult::AlreadyChosen:  return TEXT("这一层已经选过（选定不能换）");
-	default:                           return TEXT("未知原因");
+	case ECreedResult::Ok:             return XWText::Ptr(TEXT("Enum.ECreedResult.Ok"));
+	case ECreedResult::NoCivilization: return XWText::Ptr(TEXT("Enum.ECreedResult.NoCivilization"));
+	case ECreedResult::NoGod:          return XWText::Ptr(TEXT("Enum.ECreedResult.NoGod"));
+	case ECreedResult::UnknownCreed:   return XWText::Ptr(TEXT("Enum.ECreedResult.UnknownCreed"));
+	case ECreedResult::WrongGod:       return XWText::Ptr(TEXT("Enum.ECreedResult.WrongGod"));
+	case ECreedResult::NoCovenant:     return XWText::Ptr(TEXT("Enum.ECreedResult.NoCovenant"));
+	case ECreedResult::NotEnoughFaith: return XWText::Ptr(TEXT("Enum.ECreedResult.NotEnoughFaith"));
+	case ECreedResult::RankNotReached: return XWText::Ptr(TEXT("Enum.ECreedResult.RankNotReached"));
+	case ECreedResult::AlreadyChosen:  return XWText::Ptr(TEXT("Enum.ECreedResult.AlreadyChosen"));
+	default:                           return XWText::Ptr(TEXT("Enum.ECreedResult.Default"));
 	}
 }
 

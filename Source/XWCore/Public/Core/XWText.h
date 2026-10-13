@@ -30,6 +30,11 @@ namespace XWText
 	/** 这个键的文字（当前语言 → 中文 → `{键}`） */
 	XWCORE_API FText Get(const TCHAR* Key);
 	XWCORE_API FString Str(const TCHAR* Key);
+	/**
+	 * 同 Str，但给 `const TCHAR*`：每种文字只存一份、重读表也不释放，指针一直有效。
+	 * 给签名是 `const TCHAR*` 的老接口用（各 `Get…Name` 枚举显示名，日语版 T-5a）；新代码用 Str / Get。
+	 */
+	XWCORE_API const TCHAR* Ptr(const TCHAR* Key);
 
 	/** 带命名占位符的文字 */
 	XWCORE_API FText Format(const TCHAR* Key, const FFormatNamedArguments& Args);

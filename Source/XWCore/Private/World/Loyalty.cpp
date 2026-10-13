@@ -12,20 +12,21 @@
 #include "World/Items.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetLoyaltyPressureName(ELoyaltyPressure Pressure)
 {
 	switch (Pressure)
 	{
-	case ELoyaltyPressure::CitizenPressure: return TEXT("公民压力");
-	case ELoyaltyPressure::Serenity:        return TEXT("安宁度");
-	case ELoyaltyPressure::Governor:        return TEXT("城主");
-	case ELoyaltyPressure::FaithBalance:    return TEXT("信仰平衡");
-	case ELoyaltyPressure::Buildings:       return TEXT("建筑");
-	case ELoyaltyPressure::Governance:      return TEXT("政体与政令");
-	case ELoyaltyPressure::Creeds:          return TEXT("信条");
-	case ELoyaltyPressure::WarWeariness:    return TEXT("厌战");
-	default:                                return TEXT("未知压力源");
+	case ELoyaltyPressure::CitizenPressure: return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.CitizenPressure"));
+	case ELoyaltyPressure::Serenity:        return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Serenity"));
+	case ELoyaltyPressure::Governor:        return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Governor"));
+	case ELoyaltyPressure::FaithBalance:    return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.FaithBalance"));
+	case ELoyaltyPressure::Buildings:       return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Buildings"));
+	case ELoyaltyPressure::Governance:      return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Governance"));
+	case ELoyaltyPressure::Creeds:          return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Creeds"));
+	case ELoyaltyPressure::WarWeariness:    return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.WarWeariness"));
+	default:                                return XWText::Ptr(TEXT("Enum.ELoyaltyPressure.Default"));
 	}
 }
 
@@ -51,11 +52,11 @@ const TCHAR* GetLoyaltyLevelName(ELoyaltyLevel Level)
 {
 	switch (Level)
 	{
-	case ELoyaltyLevel::Loyal:    return TEXT("忠诚");
-	case ELoyaltyLevel::Wavering: return TEXT("动摇");
-	case ELoyaltyLevel::Disloyal: return TEXT("离心");
-	case ELoyaltyLevel::Unrest:   return TEXT("失序");
-	default:                      return TEXT("未知");
+	case ELoyaltyLevel::Loyal:    return XWText::Ptr(TEXT("Enum.ELoyaltyLevel.Loyal"));
+	case ELoyaltyLevel::Wavering: return XWText::Ptr(TEXT("Enum.ELoyaltyLevel.Wavering"));
+	case ELoyaltyLevel::Disloyal: return XWText::Ptr(TEXT("Enum.ELoyaltyLevel.Disloyal"));
+	case ELoyaltyLevel::Unrest:   return XWText::Ptr(TEXT("Enum.ELoyaltyLevel.Unrest"));
+	default:                      return XWText::Ptr(TEXT("Enum.ELoyaltyLevel.Default"));
 	}
 }
 

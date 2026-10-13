@@ -8,15 +8,16 @@
 #include "World/CombatStats.h"
 #include "World/Creeds.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetDecreeScaleName(EDecreeScale Scale)
 {
 	switch (Scale)
 	{
-	case EDecreeScale::Strength:     return TEXT("力量");
-	case EDecreeScale::Endurance:    return TEXT("耐力");
-	case EDecreeScale::Intelligence: return TEXT("智力");
-	case EDecreeScale::Average:      return TEXT("四维平均");
+	case EDecreeScale::Strength:     return XWText::Ptr(TEXT("Enum.EDecreeScale.Strength"));
+	case EDecreeScale::Endurance:    return XWText::Ptr(TEXT("Enum.EDecreeScale.Endurance"));
+	case EDecreeScale::Intelligence: return XWText::Ptr(TEXT("Enum.EDecreeScale.Intelligence"));
+	case EDecreeScale::Average:      return XWText::Ptr(TEXT("Enum.EDecreeScale.Average"));
 	default:                         return TEXT("?");
 	}
 }

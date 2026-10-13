@@ -17,6 +17,7 @@
 #include "World/ProjectTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWCrafting
 {
@@ -92,19 +93,19 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 {
 	switch (Result)
 	{
-	case ECraftCheck::Ok:                    return TEXT("可以");
-	case ECraftCheck::UnknownEquipment:      return TEXT("装备表里没有这件");
-	case ECraftCheck::NotUnlocked:           return TEXT("星位图还没解锁这张图纸");
-	case ECraftCheck::NoCraftBuilding:       return TEXT("这个区域上没有能打造的楼");
-	case ECraftCheck::WrongAppeasementCount: return TEXT("安抚物件数不对");
-	case ECraftCheck::BadAppeasement:        return TEXT("安抚物要是本文明首都库里的、不能重复");
-	case ECraftCheck::TierTooHigh:           return TEXT("安抚物最多只能高出这栋楼的保底一档");
-	case ECraftCheck::WrongAppeasementKind:  return TEXT("安抚物种类不对");
-	case ECraftCheck::BadLuxury:             return TEXT("不是奇珍，或这种奇珍没有套");
-	case ECraftCheck::NotEnoughLuxury:       return TEXT("奇珍不够");
-	case ECraftCheck::BadStrategic:          return TEXT("指定的不是战略资源");
-	case ECraftCheck::NotEnoughStrategic:    return TEXT("战略资源不够");
-	default:                                 return TEXT("未知原因");
+	case ECraftCheck::Ok:                    return XWText::Ptr(TEXT("Enum.ECraftCheck.Ok"));
+	case ECraftCheck::UnknownEquipment:      return XWText::Ptr(TEXT("Enum.ECraftCheck.UnknownEquipment"));
+	case ECraftCheck::NotUnlocked:           return XWText::Ptr(TEXT("Enum.ECraftCheck.NotUnlocked"));
+	case ECraftCheck::NoCraftBuilding:       return XWText::Ptr(TEXT("Enum.ECraftCheck.NoCraftBuilding"));
+	case ECraftCheck::WrongAppeasementCount: return XWText::Ptr(TEXT("Enum.ECraftCheck.WrongAppeasementCount"));
+	case ECraftCheck::BadAppeasement:        return XWText::Ptr(TEXT("Enum.ECraftCheck.BadAppeasement"));
+	case ECraftCheck::TierTooHigh:           return XWText::Ptr(TEXT("Enum.ECraftCheck.TierTooHigh"));
+	case ECraftCheck::WrongAppeasementKind:  return XWText::Ptr(TEXT("Enum.ECraftCheck.WrongAppeasementKind"));
+	case ECraftCheck::BadLuxury:             return XWText::Ptr(TEXT("Enum.ECraftCheck.BadLuxury"));
+	case ECraftCheck::NotEnoughLuxury:       return XWText::Ptr(TEXT("Enum.ECraftCheck.NotEnoughLuxury"));
+	case ECraftCheck::BadStrategic:          return XWText::Ptr(TEXT("Enum.ECraftCheck.BadStrategic"));
+	case ECraftCheck::NotEnoughStrategic:    return XWText::Ptr(TEXT("Enum.ECraftCheck.NotEnoughStrategic"));
+	default:                                 return XWText::Ptr(TEXT("Enum.ECraftCheck.Default"));
 	}
 }
 

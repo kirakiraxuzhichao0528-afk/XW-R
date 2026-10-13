@@ -6,19 +6,20 @@
 #include "World/LandmarkTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/WorldMap.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetYieldName(EYieldType Yield)
 {
 	switch (Yield)
 	{
-	case EYieldType::Food:       return TEXT("食物");
-	case EYieldType::Production: return TEXT("生产力");
-	case EYieldType::Gold:       return TEXT("金币");
-	case EYieldType::Science:    return TEXT("科技");
-	case EYieldType::Culture:    return TEXT("文化");
-	case EYieldType::Faith:      return TEXT("信仰");
-	case EYieldType::Divinity:   return TEXT("神性");
-	default:                     return TEXT("未知");
+	case EYieldType::Food:       return XWText::Ptr(TEXT("Enum.EYieldType.Food"));
+	case EYieldType::Production: return XWText::Ptr(TEXT("Enum.EYieldType.Production"));
+	case EYieldType::Gold:       return XWText::Ptr(TEXT("Enum.EYieldType.Gold"));
+	case EYieldType::Science:    return XWText::Ptr(TEXT("Enum.EYieldType.Science"));
+	case EYieldType::Culture:    return XWText::Ptr(TEXT("Enum.EYieldType.Culture"));
+	case EYieldType::Faith:      return XWText::Ptr(TEXT("Enum.EYieldType.Faith"));
+	case EYieldType::Divinity:   return XWText::Ptr(TEXT("Enum.EYieldType.Divinity"));
+	default:                     return XWText::Ptr(TEXT("Enum.EYieldType.Default"));
 	}
 }
 

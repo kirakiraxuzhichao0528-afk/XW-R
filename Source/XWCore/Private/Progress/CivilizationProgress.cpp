@@ -1,21 +1,22 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Progress/CivilizationProgress.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetEraName(EEra Era)
 {
 	switch (Era)
 	{
-	case EEra::Ancient:     return TEXT("远古");
-	case EEra::Classical:   return TEXT("古典");
-	case EEra::Medieval:    return TEXT("中世纪");
-	case EEra::Renaissance: return TEXT("文艺复兴");
-	case EEra::Industrial:  return TEXT("工业");
-	case EEra::Modern:      return TEXT("现代");
-	case EEra::Atomic:      return TEXT("原子");
-	case EEra::Information: return TEXT("信息");
-	case EEra::Future:      return TEXT("未来");
-	default:                return TEXT("未知时代");
+	case EEra::Ancient:     return XWText::Ptr(TEXT("Enum.EEra.Ancient"));
+	case EEra::Classical:   return XWText::Ptr(TEXT("Enum.EEra.Classical"));
+	case EEra::Medieval:    return XWText::Ptr(TEXT("Enum.EEra.Medieval"));
+	case EEra::Renaissance: return XWText::Ptr(TEXT("Enum.EEra.Renaissance"));
+	case EEra::Industrial:  return XWText::Ptr(TEXT("Enum.EEra.Industrial"));
+	case EEra::Modern:      return XWText::Ptr(TEXT("Enum.EEra.Modern"));
+	case EEra::Atomic:      return XWText::Ptr(TEXT("Enum.EEra.Atomic"));
+	case EEra::Information: return XWText::Ptr(TEXT("Enum.EEra.Information"));
+	case EEra::Future:      return XWText::Ptr(TEXT("Enum.EEra.Future"));
+	default:                return XWText::Ptr(TEXT("Enum.EEra.Default"));
 	}
 }
 

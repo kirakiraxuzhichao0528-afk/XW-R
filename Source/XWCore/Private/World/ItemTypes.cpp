@@ -1,16 +1,17 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ItemTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetItemPlaceName(EItemPlace Place)
 {
 	switch (Place)
 	{
-	case EItemPlace::Nowhere:   return TEXT("无主");
-	case EItemPlace::City:      return TEXT("城市国库");
-	case EItemPlace::Tile:      return TEXT("掉在地上");
-	case EItemPlace::Contained: return TEXT("已容纳");
-	case EItemPlace::Equipped:  return TEXT("穿在身上");
+	case EItemPlace::Nowhere:   return XWText::Ptr(TEXT("Enum.EItemPlace.Nowhere"));
+	case EItemPlace::City:      return XWText::Ptr(TEXT("Enum.EItemPlace.City"));
+	case EItemPlace::Tile:      return XWText::Ptr(TEXT("Enum.EItemPlace.Tile"));
+	case EItemPlace::Contained: return XWText::Ptr(TEXT("Enum.EItemPlace.Contained"));
+	case EItemPlace::Equipped:  return XWText::Ptr(TEXT("Enum.EItemPlace.Equipped"));
 	default:                    return TEXT("?");
 	}
 }

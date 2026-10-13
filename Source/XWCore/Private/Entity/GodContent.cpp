@@ -10,16 +10,17 @@
 #include "Entity/StatusTable.h"
 
 #include <initializer_list>
+#include "Core/XWText.h"
 
 
 const TCHAR* GetGodStateName(EGodState State)
 {
 	switch (State)
 	{
-	case EGodState::Outer:  return TEXT("外神/旧日");
-	case EGodState::Elder:  return TEXT("古神");
-	case EGodState::Fallen: return TEXT("已陨落");
-	default:                return TEXT("未知状态");
+	case EGodState::Outer:  return XWText::Ptr(TEXT("Enum.EGodState.Outer"));
+	case EGodState::Elder:  return XWText::Ptr(TEXT("Enum.EGodState.Elder"));
+	case EGodState::Fallen: return XWText::Ptr(TEXT("Enum.EGodState.Fallen"));
+	default:                return XWText::Ptr(TEXT("Enum.EGodState.Default"));
 	}
 }
 
@@ -109,9 +110,9 @@ const TCHAR* GetGodPresenceName(EGodPresence Presence)
 {
 	switch (Presence)
 	{
-	case EGodPresence::Beyond:  return TEXT("场外");
-	case EGodPresence::Star:    return TEXT("寄居天空");
-	default:                    return TEXT("未知位置");
+	case EGodPresence::Beyond:  return XWText::Ptr(TEXT("Enum.EGodPresence.Beyond"));
+	case EGodPresence::Star:    return XWText::Ptr(TEXT("Enum.EGodPresence.Star"));
+	default:                    return XWText::Ptr(TEXT("Enum.EGodPresence.Default"));
 	}
 }
 

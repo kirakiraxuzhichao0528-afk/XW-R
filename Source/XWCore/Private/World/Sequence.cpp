@@ -20,15 +20,16 @@
 #include "World/SkillSlots.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTrialName(ETrial Trial)
 {
 	switch (Trial)
 	{
-	case ETrial::Saint:     return TEXT("圣徒试炼");
-	case ETrial::Angel:     return TEXT("天使试炼");
-	case ETrial::QuasiGod: return TEXT("准神试炼");
-	default:                return TEXT("无需试炼");
+	case ETrial::Saint:     return XWText::Ptr(TEXT("Enum.ETrial.Saint"));
+	case ETrial::Angel:     return XWText::Ptr(TEXT("Enum.ETrial.Angel"));
+	case ETrial::QuasiGod: return XWText::Ptr(TEXT("Enum.ETrial.QuasiGod"));
+	default:                return XWText::Ptr(TEXT("Enum.ETrial.Default"));
 	}
 }
 
@@ -52,26 +53,26 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 {
 	switch (Result)
 	{
-	case EBreakthroughResult::Ok:                return TEXT("突破成功");
-	case EBreakthroughResult::InvalidPerson:     return TEXT("没有这个人");
-	case EBreakthroughResult::NoPathway:         return TEXT("他没有途径（文明无主）");
-	case EBreakthroughResult::AtMaxRank:         return TEXT("已经到顶了");
-	case EBreakthroughResult::NotEnoughDivinity: return TEXT("体内神性不够");
-	case EBreakthroughResult::NotEnoughReason:   return TEXT("理性不够");
-	case EBreakthroughResult::TrialNotPassed:    return TEXT("还没通过对应的试炼");
-	case EBreakthroughResult::QuotaFull:         return TEXT("这条途径的这一级名额满了");
-	case EBreakthroughResult::NeedsTrait:        return TEXT("准神必须容纳一份特质");
-	case EBreakthroughResult::NoTraitAvailable:  return TEXT("没有可容纳的特质（没有古神就没有特质）");
-	case EBreakthroughResult::NotOpenYet:        return TEXT("这一阶的晋升还没开放");
-	case EBreakthroughResult::NoShrine:          return TEXT("不是本文明有祭坛的城");
-	case EBreakthroughResult::NotAtShrine:       return TEXT("人不在这座城里，也不在祭坛那一格");
-	case EBreakthroughResult::WrongAppeasementCount: return TEXT("安抚物件数不对");
-	case EBreakthroughResult::BadAppeasement:    return TEXT("不是本文明首都库里的安抚物，或重复");
-	case EBreakthroughResult::WrongAppeasementTier: return TEXT("安抚物品级不对");
-	case EBreakthroughResult::WrongAppeasementKind: return TEXT("安抚物种类和配方不一样");
-	case EBreakthroughResult::PromotionFailed:   return TEXT("完美晋升失败：安抚物没了，神性照扣");
-	case EBreakthroughResult::WrongGodSkill:     return TEXT("没选神赐术式，或不是本途径的");
-	default:                                     return TEXT("未知原因");
+	case EBreakthroughResult::Ok:                return XWText::Ptr(TEXT("Enum.EBreakthroughResult.Ok"));
+	case EBreakthroughResult::InvalidPerson:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.InvalidPerson"));
+	case EBreakthroughResult::NoPathway:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoPathway"));
+	case EBreakthroughResult::AtMaxRank:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.AtMaxRank"));
+	case EBreakthroughResult::NotEnoughDivinity: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotEnoughDivinity"));
+	case EBreakthroughResult::NotEnoughReason:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotEnoughReason"));
+	case EBreakthroughResult::TrialNotPassed:    return XWText::Ptr(TEXT("Enum.EBreakthroughResult.TrialNotPassed"));
+	case EBreakthroughResult::QuotaFull:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.QuotaFull"));
+	case EBreakthroughResult::NeedsTrait:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NeedsTrait"));
+	case EBreakthroughResult::NoTraitAvailable:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoTraitAvailable"));
+	case EBreakthroughResult::NotOpenYet:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotOpenYet"));
+	case EBreakthroughResult::NoShrine:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoShrine"));
+	case EBreakthroughResult::NotAtShrine:       return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotAtShrine"));
+	case EBreakthroughResult::WrongAppeasementCount: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementCount"));
+	case EBreakthroughResult::BadAppeasement:    return XWText::Ptr(TEXT("Enum.EBreakthroughResult.BadAppeasement"));
+	case EBreakthroughResult::WrongAppeasementTier: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementTier"));
+	case EBreakthroughResult::WrongAppeasementKind: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementKind"));
+	case EBreakthroughResult::PromotionFailed:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.PromotionFailed"));
+	case EBreakthroughResult::WrongGodSkill:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongGodSkill"));
+	default:                                     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.Default"));
 	}
 }
 

@@ -15,17 +15,18 @@
 #include "World/ReasonPool.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTreasureKindName(ETreasureKind Kind)
 {
 	switch (Kind)
 	{
-	case ETreasureKind::Pit:     return TEXT("土穴");
-	case ETreasureKind::Village: return TEXT("弃村");
-	case ETreasureKind::Grotto:  return TEXT("浅窟");
-	case ETreasureKind::Wreck:   return TEXT("沉船");
-	case ETreasureKind::Barrow:  return TEXT("古冢");
-	default:                     return TEXT("未知藏宝点");
+	case ETreasureKind::Pit:     return XWText::Ptr(TEXT("Enum.ETreasureKind.Pit"));
+	case ETreasureKind::Village: return XWText::Ptr(TEXT("Enum.ETreasureKind.Village"));
+	case ETreasureKind::Grotto:  return XWText::Ptr(TEXT("Enum.ETreasureKind.Grotto"));
+	case ETreasureKind::Wreck:   return XWText::Ptr(TEXT("Enum.ETreasureKind.Wreck"));
+	case ETreasureKind::Barrow:  return XWText::Ptr(TEXT("Enum.ETreasureKind.Barrow"));
+	default:                     return XWText::Ptr(TEXT("Enum.ETreasureKind.Default"));
 	}
 }
 
@@ -60,14 +61,14 @@ const TCHAR* GetExploreResultName(EExploreResult Result)
 {
 	switch (Result)
 	{
-	case EExploreResult::Ok:               return TEXT("可以");
-	case EExploreResult::NoPerson:         return TEXT("人不存在或已倒下");
-	case EExploreResult::NotAMap:          return TEXT("这不是秘藏神谕，或找不到它指的藏宝点");
-	case EExploreResult::NotYourMap:       return TEXT("图不在这个人所属文明的城里");
-	case EExploreResult::NotOnSite:        return TEXT("人没站在藏宝点上");
-	case EExploreResult::AlreadyExploring: return TEXT("已经有别人在探查");
-	case EExploreResult::GuardianAlive:    return TEXT("古冢的守墓者还活着");
-	default:                               return TEXT("未知原因");
+	case EExploreResult::Ok:               return XWText::Ptr(TEXT("Enum.EExploreResult.Ok"));
+	case EExploreResult::NoPerson:         return XWText::Ptr(TEXT("Enum.EExploreResult.NoPerson"));
+	case EExploreResult::NotAMap:          return XWText::Ptr(TEXT("Enum.EExploreResult.NotAMap"));
+	case EExploreResult::NotYourMap:       return XWText::Ptr(TEXT("Enum.EExploreResult.NotYourMap"));
+	case EExploreResult::NotOnSite:        return XWText::Ptr(TEXT("Enum.EExploreResult.NotOnSite"));
+	case EExploreResult::AlreadyExploring: return XWText::Ptr(TEXT("Enum.EExploreResult.AlreadyExploring"));
+	case EExploreResult::GuardianAlive:    return XWText::Ptr(TEXT("Enum.EExploreResult.GuardianAlive"));
+	default:                               return XWText::Ptr(TEXT("Enum.EExploreResult.Default"));
 	}
 }
 

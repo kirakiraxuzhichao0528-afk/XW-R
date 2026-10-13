@@ -15,16 +15,17 @@
 #include "World/Rules.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result)
 {
 	switch (Result)
 	{
-	case EStoryChoiceResult::Ok:           return TEXT("可以");
-	case EStoryChoiceResult::NoStory:      return TEXT("没有这段剧情，或它没发生");
-	case EStoryChoiceResult::NotAwaiting:  return TEXT("这段不在等玩家选");
-	case EStoryChoiceResult::NotYourStory: return TEXT("这段是别的文明的");
-	case EStoryChoiceResult::BadPath:      return TEXT("选择路径走不通");
+	case EStoryChoiceResult::Ok:           return XWText::Ptr(TEXT("Enum.EStoryChoiceResult.Ok"));
+	case EStoryChoiceResult::NoStory:      return XWText::Ptr(TEXT("Enum.EStoryChoiceResult.NoStory"));
+	case EStoryChoiceResult::NotAwaiting:  return XWText::Ptr(TEXT("Enum.EStoryChoiceResult.NotAwaiting"));
+	case EStoryChoiceResult::NotYourStory: return XWText::Ptr(TEXT("Enum.EStoryChoiceResult.NotYourStory"));
+	case EStoryChoiceResult::BadPath:      return XWText::Ptr(TEXT("Enum.EStoryChoiceResult.BadPath"));
 	default:                               return TEXT("?");
 	}
 }

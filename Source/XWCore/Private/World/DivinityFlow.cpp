@@ -11,6 +11,7 @@
 #include "Entity/PersonTypes.h"
 #include "Movement/MapOccupancy.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWDivinityFlow
 {
@@ -151,12 +152,12 @@ const TCHAR* GetApotheosisResultName(EApotheosisResult Result)
 {
 	switch (Result)
 	{
-	case EApotheosisResult::Done:                 return TEXT("登临神位");
-	case EApotheosisResult::NotQuasiGod:         return TEXT("不是准神");
-	case EApotheosisResult::NoPathway:            return TEXT("没有途径");
-	case EApotheosisResult::PathwayGodStillAlive: return TEXT("那条途径的神还活着");
-	case EApotheosisResult::NotEnoughDivinity:    return TEXT("汲取不到足够的神性");
-	default:                                      return TEXT("未知结果");
+	case EApotheosisResult::Done:                 return XWText::Ptr(TEXT("Enum.EApotheosisResult.Done"));
+	case EApotheosisResult::NotQuasiGod:         return XWText::Ptr(TEXT("Enum.EApotheosisResult.NotQuasiGod"));
+	case EApotheosisResult::NoPathway:            return XWText::Ptr(TEXT("Enum.EApotheosisResult.NoPathway"));
+	case EApotheosisResult::PathwayGodStillAlive: return XWText::Ptr(TEXT("Enum.EApotheosisResult.PathwayGodStillAlive"));
+	case EApotheosisResult::NotEnoughDivinity:    return XWText::Ptr(TEXT("Enum.EApotheosisResult.NotEnoughDivinity"));
+	default:                                      return XWText::Ptr(TEXT("Enum.EApotheosisResult.Default"));
 	}
 }
 

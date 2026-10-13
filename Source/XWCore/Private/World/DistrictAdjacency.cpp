@@ -8,28 +8,29 @@
 #include "World/WorldMap.h"
 #include "Core/XWData.h"
 #include "World/LandmarkTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 {
 	switch (Source)
 	{
-	case EAdjacencySource::Mountain:                    return TEXT("山脉");
-	case EAdjacencySource::Woods:                       return TEXT("森林");
-	case EAdjacencySource::Rainforest:                  return TEXT("雨林");
-	case EAdjacencySource::Reef:                        return TEXT("礁石");
-	case EAdjacencySource::River:                       return TEXT("河流");
-	case EAdjacencySource::AnyDistrict:                 return TEXT("区域");
-	case EAdjacencySource::CityCenterDistrict:          return TEXT("城市中心");
-	case EAdjacencySource::HarborDistrict:              return TEXT("港口");
-	case EAdjacencySource::WaterInfrastructureDistrict: return TEXT("水渠/堤坝/运河");
-	case EAdjacencySource::GovernmentPlazaDistrict:     return TEXT("政府广场");
-	case EAdjacencySource::SpecificLandmark:            return TEXT("指定神迹");
-	case EAdjacencySource::NaturalWonder:               return TEXT("自然奇观");
-	case EAdjacencySource::GeothermalFissure:           return TEXT("地热裂缝");
-	case EAdjacencySource::Wonder:                      return TEXT("奇观");
-	case EAdjacencySource::SeaResource:                 return TEXT("海洋资源");
-	case EAdjacencySource::MineOrQuarry:                return TEXT("矿场/采石场");
-	default:                                            return TEXT("未知");
+	case EAdjacencySource::Mountain:                    return XWText::Ptr(TEXT("Enum.EAdjacencySource.Mountain"));
+	case EAdjacencySource::Woods:                       return XWText::Ptr(TEXT("Enum.EAdjacencySource.Woods"));
+	case EAdjacencySource::Rainforest:                  return XWText::Ptr(TEXT("Enum.EAdjacencySource.Rainforest"));
+	case EAdjacencySource::Reef:                        return XWText::Ptr(TEXT("Enum.EAdjacencySource.Reef"));
+	case EAdjacencySource::River:                       return XWText::Ptr(TEXT("Enum.EAdjacencySource.River"));
+	case EAdjacencySource::AnyDistrict:                 return XWText::Ptr(TEXT("Enum.EAdjacencySource.AnyDistrict"));
+	case EAdjacencySource::CityCenterDistrict:          return XWText::Ptr(TEXT("Enum.EAdjacencySource.CityCenterDistrict"));
+	case EAdjacencySource::HarborDistrict:              return XWText::Ptr(TEXT("Enum.EAdjacencySource.HarborDistrict"));
+	case EAdjacencySource::WaterInfrastructureDistrict: return XWText::Ptr(TEXT("Enum.EAdjacencySource.WaterInfrastructureDistrict"));
+	case EAdjacencySource::GovernmentPlazaDistrict:     return XWText::Ptr(TEXT("Enum.EAdjacencySource.GovernmentPlazaDistrict"));
+	case EAdjacencySource::SpecificLandmark:            return XWText::Ptr(TEXT("Enum.EAdjacencySource.SpecificLandmark"));
+	case EAdjacencySource::NaturalWonder:               return XWText::Ptr(TEXT("Enum.EAdjacencySource.NaturalWonder"));
+	case EAdjacencySource::GeothermalFissure:           return XWText::Ptr(TEXT("Enum.EAdjacencySource.GeothermalFissure"));
+	case EAdjacencySource::Wonder:                      return XWText::Ptr(TEXT("Enum.EAdjacencySource.Wonder"));
+	case EAdjacencySource::SeaResource:                 return XWText::Ptr(TEXT("Enum.EAdjacencySource.SeaResource"));
+	case EAdjacencySource::MineOrQuarry:                return XWText::Ptr(TEXT("Enum.EAdjacencySource.MineOrQuarry"));
+	default:                                            return XWText::Ptr(TEXT("Enum.EAdjacencySource.Default"));
 	}
 }
 

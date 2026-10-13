@@ -1,15 +1,16 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ThresholdAccumulator.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetThresholdBandName(EThresholdBand Band)
 {
 	switch (Band)
 	{
-	case EThresholdBand::Calm:     return TEXT("平静");
-	case EThresholdBand::Uneasy:   return TEXT("不安");
-	case EThresholdBand::Critical: return TEXT("危急");
-	case EThresholdBand::Over:     return TEXT("越界");
-	default:                       return TEXT("未知");
+	case EThresholdBand::Calm:     return XWText::Ptr(TEXT("Enum.EThresholdBand.Calm"));
+	case EThresholdBand::Uneasy:   return XWText::Ptr(TEXT("Enum.EThresholdBand.Uneasy"));
+	case EThresholdBand::Critical: return XWText::Ptr(TEXT("Enum.EThresholdBand.Critical"));
+	case EThresholdBand::Over:     return XWText::Ptr(TEXT("Enum.EThresholdBand.Over"));
+	default:                       return XWText::Ptr(TEXT("Enum.EThresholdBand.Default"));
 	}
 }

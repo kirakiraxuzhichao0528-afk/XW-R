@@ -24,19 +24,20 @@
 #include "World/AppeasementTypes.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetRitualVictimName(ERitualVictim Kind)
 {
 	switch (Kind)
 	{
-	case ERitualVictim::DownedEnemy:        return TEXT("倒下的敌人");
-	case ERitualVictim::DownedRogue:        return TEXT("倒下的失控者");
-	case ERitualVictim::DownedMonster:      return TEXT("倒下的怪物");
-	case ERitualVictim::DownedUnaffiliated: return TEXT("倒下的无归属的人");
-	case ERitualVictim::OwnPerson:          return TEXT("本国的人");
-	case ERitualVictim::Appeasement:        return TEXT("安抚物");
-	case ERitualVictim::Equipment:          return TEXT("装备");
-	default:                                return TEXT("未知");
+	case ERitualVictim::DownedEnemy:        return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedEnemy"));
+	case ERitualVictim::DownedRogue:        return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedRogue"));
+	case ERitualVictim::DownedMonster:      return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedMonster"));
+	case ERitualVictim::DownedUnaffiliated: return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedUnaffiliated"));
+	case ERitualVictim::OwnPerson:          return XWText::Ptr(TEXT("Enum.ERitualVictim.OwnPerson"));
+	case ERitualVictim::Appeasement:        return XWText::Ptr(TEXT("Enum.ERitualVictim.Appeasement"));
+	case ERitualVictim::Equipment:          return XWText::Ptr(TEXT("Enum.ERitualVictim.Equipment"));
+	default:                                return XWText::Ptr(TEXT("Enum.ERitualVictim.Default"));
 	}
 }
 
@@ -60,10 +61,10 @@ const TCHAR* GetPrayerKindName(EPrayerKind Kind)
 {
 	switch (Kind)
 	{
-	case EPrayerKind::Yield:    return TEXT("产出");
-	case EPrayerKind::Growth:   return TEXT("增长");
-	case EPrayerKind::Serenity: return TEXT("安宁");
-	default:                    return TEXT("未知");
+	case EPrayerKind::Yield:    return XWText::Ptr(TEXT("Enum.EPrayerKind.Yield"));
+	case EPrayerKind::Growth:   return XWText::Ptr(TEXT("Enum.EPrayerKind.Growth"));
+	case EPrayerKind::Serenity: return XWText::Ptr(TEXT("Enum.EPrayerKind.Serenity"));
+	default:                    return XWText::Ptr(TEXT("Enum.EPrayerKind.Default"));
 	}
 }
 
@@ -71,9 +72,9 @@ const TCHAR* GetRitualRewardName(ERitualReward Kind)
 {
 	switch (Kind)
 	{
-	case ERitualReward::Treasury: return TEXT("国库神性");
-	case ERitualReward::Prayer:   return TEXT("城市加成");
-	default:                      return TEXT("未知");
+	case ERitualReward::Treasury: return XWText::Ptr(TEXT("Enum.ERitualReward.Treasury"));
+	case ERitualReward::Prayer:   return XWText::Ptr(TEXT("Enum.ERitualReward.Prayer"));
+	default:                      return XWText::Ptr(TEXT("Enum.ERitualReward.Default"));
 	}
 }
 

@@ -20,26 +20,26 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 {
 	switch (Kind)
 	{
-	case EChronicleKind::CityFounded:      return TEXT("建城");
-	case EChronicleKind::CityCaptured:     return TEXT("城易主");
-	case EChronicleKind::CityRazed:        return TEXT("摧毁城");
-	case EChronicleKind::CivilizationFell: return TEXT("文明覆灭");
-	case EChronicleKind::WarDeclared:      return TEXT("宣战");
-	case EChronicleKind::PeaceMade:        return TEXT("议和");
-	case EChronicleKind::KingChanged:      return TEXT("王更替");
-	case EChronicleKind::DirectionChanged: return TEXT("改方针");
-	case EChronicleKind::EraChanged:       return TEXT("时代更替");
-	case EChronicleKind::NotableDied:      return TEXT("重要人物死去");
-	case EChronicleKind::Promoted:         return TEXT("晋升");
-	case EChronicleKind::LandmarkCleared:  return TEXT("神迹通关");
-	case EChronicleKind::WonderBuilt:      return TEXT("构筑神迹建成");
-	case EChronicleKind::BarrierLifted:    return TEXT("屏障撤去");
-	case EChronicleKind::ProtagonistReturned: return TEXT("门后归来");
-	case EChronicleKind::OracleDealt:         return TEXT("神谕降下");
-	case EChronicleKind::OracleFulfilled:     return TEXT("神谕完成");
-	case EChronicleKind::OracleExpired:       return TEXT("神谕到期");
-	case EChronicleKind::OracleBacklash:      return TEXT("神谕反噬");
-	case EChronicleKind::Preached:            return TEXT("传教");
+	case EChronicleKind::CityFounded:      return XWText::Ptr(TEXT("Enum.EChronicleKind.CityFounded"));
+	case EChronicleKind::CityCaptured:     return XWText::Ptr(TEXT("Enum.EChronicleKind.CityCaptured"));
+	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
+	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
+	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
+	case EChronicleKind::PeaceMade:        return XWText::Ptr(TEXT("Enum.EChronicleKind.PeaceMade"));
+	case EChronicleKind::KingChanged:      return XWText::Ptr(TEXT("Enum.EChronicleKind.KingChanged"));
+	case EChronicleKind::DirectionChanged: return XWText::Ptr(TEXT("Enum.EChronicleKind.DirectionChanged"));
+	case EChronicleKind::EraChanged:       return XWText::Ptr(TEXT("Enum.EChronicleKind.EraChanged"));
+	case EChronicleKind::NotableDied:      return XWText::Ptr(TEXT("Enum.EChronicleKind.NotableDied"));
+	case EChronicleKind::Promoted:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Promoted"));
+	case EChronicleKind::LandmarkCleared:  return XWText::Ptr(TEXT("Enum.EChronicleKind.LandmarkCleared"));
+	case EChronicleKind::WonderBuilt:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WonderBuilt"));
+	case EChronicleKind::BarrierLifted:    return XWText::Ptr(TEXT("Enum.EChronicleKind.BarrierLifted"));
+	case EChronicleKind::ProtagonistReturned: return XWText::Ptr(TEXT("Enum.EChronicleKind.ProtagonistReturned"));
+	case EChronicleKind::OracleDealt:         return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleDealt"));
+	case EChronicleKind::OracleFulfilled:     return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleFulfilled"));
+	case EChronicleKind::OracleExpired:       return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleExpired"));
+	case EChronicleKind::OracleBacklash:      return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleBacklash"));
+	case EChronicleKind::Preached:            return XWText::Ptr(TEXT("Enum.EChronicleKind.Preached"));
 	default:                               return TEXT("?");
 	}
 }

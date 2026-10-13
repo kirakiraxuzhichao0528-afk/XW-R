@@ -9,17 +9,18 @@
 #include "Movement/MapOccupancy.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetIntelLayerName(EIntelLayer Layer)
 {
 	switch (Layer)
 	{
-	case EIntelLayer::Geography: return TEXT("L1 地理");
-	case EIntelLayer::Surface:   return TEXT("L2 表层");
-	case EIntelLayer::Domestic:  return TEXT("L3 内政");
-	case EIntelLayer::Mind:      return TEXT("L4 心智");
-	case EIntelLayer::Omen:      return TEXT("L5 预兆");
-	default:                     return TEXT("未知");
+	case EIntelLayer::Geography: return XWText::Ptr(TEXT("Enum.EIntelLayer.Geography"));
+	case EIntelLayer::Surface:   return XWText::Ptr(TEXT("Enum.EIntelLayer.Surface"));
+	case EIntelLayer::Domestic:  return XWText::Ptr(TEXT("Enum.EIntelLayer.Domestic"));
+	case EIntelLayer::Mind:      return XWText::Ptr(TEXT("Enum.EIntelLayer.Mind"));
+	case EIntelLayer::Omen:      return XWText::Ptr(TEXT("Enum.EIntelLayer.Omen"));
+	default:                     return XWText::Ptr(TEXT("Enum.EIntelLayer.Default"));
 	}
 }
 

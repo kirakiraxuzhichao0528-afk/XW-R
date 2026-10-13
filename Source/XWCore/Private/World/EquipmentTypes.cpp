@@ -6,11 +6,12 @@
 #include "Core/XWData.h"
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
-	static const TCHAR* Names[] = { TEXT("主手"), TEXT("副手"), TEXT("防具") };
-	return (int32)Slot < UE_ARRAY_COUNT(Names) ? Names[(int32)Slot] : TEXT("?");
+	static const TCHAR* Names[] = { TEXT("Enum.EEquipSlot.MainHand"), TEXT("Enum.EEquipSlot.OffHand"), TEXT("Enum.EEquipSlot.Armor") };
+	return (int32)Slot < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Slot]) : TEXT("?");
 }
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetEquipSlotName */

@@ -4,18 +4,19 @@
 
 #include "Math/RandomStream.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAppeasementTierName(EAppeasementTier Tier)
 {
 	switch (Tier)
 	{
-	case EAppeasementTier::Common:    return TEXT("普通");
-	case EAppeasementTier::Fine:      return TEXT("优秀");
-	case EAppeasementTier::Flawless:  return TEXT("无暇");
-	case EAppeasementTier::Perfect:   return TEXT("完美");
-	case EAppeasementTier::Legendary: return TEXT("传说");
-	case EAppeasementTier::Mythic:    return TEXT("神话");
-	default:                          return TEXT("未知品级");
+	case EAppeasementTier::Common:    return XWText::Ptr(TEXT("Enum.EAppeasementTier.Common"));
+	case EAppeasementTier::Fine:      return XWText::Ptr(TEXT("Enum.EAppeasementTier.Fine"));
+	case EAppeasementTier::Flawless:  return XWText::Ptr(TEXT("Enum.EAppeasementTier.Flawless"));
+	case EAppeasementTier::Perfect:   return XWText::Ptr(TEXT("Enum.EAppeasementTier.Perfect"));
+	case EAppeasementTier::Legendary: return XWText::Ptr(TEXT("Enum.EAppeasementTier.Legendary"));
+	case EAppeasementTier::Mythic:    return XWText::Ptr(TEXT("Enum.EAppeasementTier.Mythic"));
+	default:                          return XWText::Ptr(TEXT("Enum.EAppeasementTier.Default"));
 	}
 }
 

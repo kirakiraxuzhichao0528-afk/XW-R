@@ -15,6 +15,7 @@
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
 #include "World/ProductionQueue.h"
+#include "Core/XWText.h"
 
 namespace XWWonder
 {
@@ -88,17 +89,17 @@ const TCHAR* GetResultName(EWonderResult Result)
 {
 	switch (Result)
 	{
-	case EWonderResult::Ok:                return TEXT("可以");
-	case EWonderResult::UnknownWonder:     return TEXT("没有这座构筑神迹");
-	case EWonderResult::InvalidCity:       return TEXT("城市无效");
-	case EWonderResult::NotUnlocked:       return TEXT("星位图还没解锁");
-	case EWonderResult::AlreadyBuilt:      return TEXT("世界上已经有这一座了");
-	case EWonderResult::AlreadyQueued:     return TEXT("本城队列里已经有了");
-	case EWonderResult::TooFarFromCenter:  return TEXT("离市中心超过 3 格");
-	case EWonderResult::NotOwnedByCity:    return TEXT("不在本城领土内");
-	case EWonderResult::TileOccupied:      return TEXT("这一格占不了（市中心 / 区域 / 改良 / 神迹 / 水 / 山 / 孤台）");
-	case EWonderResult::TerrainNotAllowed: return TEXT("不合这一座的地形要求");
-	default:                               return TEXT("未知原因");
+	case EWonderResult::Ok:                return XWText::Ptr(TEXT("Enum.EWonderResult.Ok"));
+	case EWonderResult::UnknownWonder:     return XWText::Ptr(TEXT("Enum.EWonderResult.UnknownWonder"));
+	case EWonderResult::InvalidCity:       return XWText::Ptr(TEXT("Enum.EWonderResult.InvalidCity"));
+	case EWonderResult::NotUnlocked:       return XWText::Ptr(TEXT("Enum.EWonderResult.NotUnlocked"));
+	case EWonderResult::AlreadyBuilt:      return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyBuilt"));
+	case EWonderResult::AlreadyQueued:     return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyQueued"));
+	case EWonderResult::TooFarFromCenter:  return XWText::Ptr(TEXT("Enum.EWonderResult.TooFarFromCenter"));
+	case EWonderResult::NotOwnedByCity:    return XWText::Ptr(TEXT("Enum.EWonderResult.NotOwnedByCity"));
+	case EWonderResult::TileOccupied:      return XWText::Ptr(TEXT("Enum.EWonderResult.TileOccupied"));
+	case EWonderResult::TerrainNotAllowed: return XWText::Ptr(TEXT("Enum.EWonderResult.TerrainNotAllowed"));
+	default:                               return XWText::Ptr(TEXT("Enum.EWonderResult.Default"));
 	}
 }
 

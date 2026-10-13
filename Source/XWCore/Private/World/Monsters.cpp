@@ -23,17 +23,18 @@
 #include "World/NeutralSkillPool.h"
 #include "World/Experience.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 {
 	switch (Habitat)
 	{
-	case EMonsterHabitat::Woods:    return TEXT("林沼");
-	case EMonsterHabitat::Plains:   return TEXT("原野");
-	case EMonsterHabitat::Hills:    return TEXT("丘陵");
-	case EMonsterHabitat::Anywhere: return TEXT("各处");
-	case EMonsterHabitat::Barrow:   return TEXT("古冢");   // 只在古冢旁出现，巢穴刷不出（R4）
-	default:                        return TEXT("未知");
+	case EMonsterHabitat::Woods:    return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Woods"));
+	case EMonsterHabitat::Plains:   return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Plains"));
+	case EMonsterHabitat::Hills:    return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Hills"));
+	case EMonsterHabitat::Anywhere: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Anywhere"));
+	case EMonsterHabitat::Barrow:   return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Barrow"));   // 只在古冢旁出现，巢穴刷不出（R4）
+	default:                        return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Default"));
 	}
 }
 

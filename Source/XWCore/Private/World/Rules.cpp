@@ -56,6 +56,7 @@
 #include "World/Serenity.h"
 #include "World/Observation.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWRules
 {
@@ -4191,14 +4192,14 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 {
 	switch (Kind)
 	{
-	case EPersonJobKind::Improve:   return TEXT("建改良");
-	case EPersonJobKind::FoundCity: return TEXT("建城");
-	case EPersonJobKind::Explore:   return TEXT("探查藏宝点");
-	case EPersonJobKind::Preach:    return TEXT("传教");
-	case EPersonJobKind::Trial:     return TEXT("闯神迹");
-	case EPersonJobKind::Rescue:    return TEXT("救助");
-	case EPersonJobKind::Expedition: return TEXT("出征");
-	case EPersonJobKind::Scout:     return TEXT("自动探索");
+	case EPersonJobKind::Improve:   return XWText::Ptr(TEXT("Enum.EPersonJobKind.Improve"));
+	case EPersonJobKind::FoundCity: return XWText::Ptr(TEXT("Enum.EPersonJobKind.FoundCity"));
+	case EPersonJobKind::Explore:   return XWText::Ptr(TEXT("Enum.EPersonJobKind.Explore"));
+	case EPersonJobKind::Preach:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Preach"));
+	case EPersonJobKind::Trial:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Trial"));
+	case EPersonJobKind::Rescue:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Rescue"));
+	case EPersonJobKind::Expedition: return XWText::Ptr(TEXT("Enum.EPersonJobKind.Expedition"));
+	case EPersonJobKind::Scout:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Scout"));
 	default:                        return TEXT("?");
 	}
 }

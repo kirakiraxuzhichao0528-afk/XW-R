@@ -23,16 +23,17 @@
 #include "World/Treasure.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTruthTargetName(ETruthTarget Target)
 {
 	switch (Target)
 	{
-	case ETruthTarget::Tile:         return TEXT("格");
-	case ETruthTarget::Person:       return TEXT("人");
-	case ETruthTarget::Civilization: return TEXT("文明");
-	case ETruthTarget::None:         return TEXT("无");
-	default:                         return TEXT("未知");
+	case ETruthTarget::Tile:         return XWText::Ptr(TEXT("Enum.ETruthTarget.Tile"));
+	case ETruthTarget::Person:       return XWText::Ptr(TEXT("Enum.ETruthTarget.Person"));
+	case ETruthTarget::Civilization: return XWText::Ptr(TEXT("Enum.ETruthTarget.Civilization"));
+	case ETruthTarget::None:         return XWText::Ptr(TEXT("Enum.ETruthTarget.None"));
+	default:                         return XWText::Ptr(TEXT("Enum.ETruthTarget.Default"));
 	}
 }
 

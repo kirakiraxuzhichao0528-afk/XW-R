@@ -20,21 +20,22 @@
 #include "World/Treasure.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetLandmarkTrialResultName(ELandmarkTrialResult Result)
 {
 	switch (Result)
 	{
 	case ELandmarkTrialResult::Ok:                  return TEXT("Ok");
-	case ELandmarkTrialResult::NoLandmark:          return TEXT("没有这个神迹");
-	case ELandmarkTrialResult::NoPeople:            return TEXT("要 1~3 个人");
-	case ELandmarkTrialResult::InvalidPerson:       return TEXT("有人不在地图上或倒下了");
-	case ELandmarkTrialResult::NotSameCivilization: return TEXT("要同一个文明的人");
-	case ELandmarkTrialResult::NotNear:             return TEXT("有人没站在神迹格上或挨着");
-	case ELandmarkTrialResult::NoActionLeft:        return TEXT("有人这回合已经出过手或闯过关");
-	case ELandmarkTrialResult::AlreadyCleared:      return TEXT("本文明已经通关过这个神迹");
-	case ELandmarkTrialResult::ClaimedByOther:      return TEXT("别的文明先通关拿走了，这个神迹已经关闭");
-	default:                                        return TEXT("未知");
+	case ELandmarkTrialResult::NoLandmark:          return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.NoLandmark"));
+	case ELandmarkTrialResult::NoPeople:            return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.NoPeople"));
+	case ELandmarkTrialResult::InvalidPerson:       return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.InvalidPerson"));
+	case ELandmarkTrialResult::NotSameCivilization: return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.NotSameCivilization"));
+	case ELandmarkTrialResult::NotNear:             return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.NotNear"));
+	case ELandmarkTrialResult::NoActionLeft:        return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.NoActionLeft"));
+	case ELandmarkTrialResult::AlreadyCleared:      return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.AlreadyCleared"));
+	case ELandmarkTrialResult::ClaimedByOther:      return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.ClaimedByOther"));
+	default:                                        return XWText::Ptr(TEXT("Enum.ELandmarkTrialResult.Default"));
 	}
 }
 

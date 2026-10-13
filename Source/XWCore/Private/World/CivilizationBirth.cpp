@@ -24,14 +24,15 @@
 #include "Entity/GodTypes.h"
 #include "Hex/HexGrid.h"
 #include "Movement/HexPathfinder.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
 {
 	switch (Seed)
 	{
-	case ECivBirthSeed::Wildland:      return TEXT("无主之地");
-	case ECivBirthSeed::FaithlessCity: return TEXT("无信仰之城");
-	default:                           return TEXT("未知种子");
+	case ECivBirthSeed::Wildland:      return XWText::Ptr(TEXT("Enum.ECivBirthSeed.Wildland"));
+	case ECivBirthSeed::FaithlessCity: return XWText::Ptr(TEXT("Enum.ECivBirthSeed.FaithlessCity"));
+	default:                           return XWText::Ptr(TEXT("Enum.ECivBirthSeed.Default"));
 	}
 }
 

@@ -11,6 +11,7 @@
 #include "World/Items.h"
 #include "World/SkillSlots.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWEquip
 {
@@ -70,18 +71,18 @@ const TCHAR* GetResultName(EEquipResult Result)
 {
 	switch (Result)
 	{
-	case EEquipResult::Ok:              return TEXT("可以");
-	case EEquipResult::NoPerson:        return TEXT("没有这个人");
-	case EEquipResult::NoCivilization:  return TEXT("这个人没有文明");
-	case EEquipResult::NotInOwnCity:    return TEXT("要在本文明的城里（或站在本文明的市中心格上）");
-	case EEquipResult::NoItem:          return TEXT("没有这件东西 / 这个槽是空的");
-	case EEquipResult::NotEquipment:    return TEXT("不是装备");
-	case EEquipResult::NotInVault:      return TEXT("装备要在本文明首都库里");
-	case EEquipResult::TierTooHigh:     return TEXT("这个序列穿不了这么高的品级");
-	case EEquipResult::OffHandOccupied: return TEXT("双手武器要先脱副手");
-	case EEquipResult::TwoHandedWeapon: return TEXT("拿着双手武器，穿不了副手");
-	case EEquipResult::ArmorTooHeavy:   return TEXT("主手射程太远，配不上这档防具");
-	default:                            return TEXT("未知原因");
+	case EEquipResult::Ok:              return XWText::Ptr(TEXT("Enum.EEquipResult.Ok"));
+	case EEquipResult::NoPerson:        return XWText::Ptr(TEXT("Enum.EEquipResult.NoPerson"));
+	case EEquipResult::NoCivilization:  return XWText::Ptr(TEXT("Enum.EEquipResult.NoCivilization"));
+	case EEquipResult::NotInOwnCity:    return XWText::Ptr(TEXT("Enum.EEquipResult.NotInOwnCity"));
+	case EEquipResult::NoItem:          return XWText::Ptr(TEXT("Enum.EEquipResult.NoItem"));
+	case EEquipResult::NotEquipment:    return XWText::Ptr(TEXT("Enum.EEquipResult.NotEquipment"));
+	case EEquipResult::NotInVault:      return XWText::Ptr(TEXT("Enum.EEquipResult.NotInVault"));
+	case EEquipResult::TierTooHigh:     return XWText::Ptr(TEXT("Enum.EEquipResult.TierTooHigh"));
+	case EEquipResult::OffHandOccupied: return XWText::Ptr(TEXT("Enum.EEquipResult.OffHandOccupied"));
+	case EEquipResult::TwoHandedWeapon: return XWText::Ptr(TEXT("Enum.EEquipResult.TwoHandedWeapon"));
+	case EEquipResult::ArmorTooHeavy:   return XWText::Ptr(TEXT("Enum.EEquipResult.ArmorTooHeavy"));
+	default:                            return XWText::Ptr(TEXT("Enum.EEquipResult.Default"));
 	}
 }
 

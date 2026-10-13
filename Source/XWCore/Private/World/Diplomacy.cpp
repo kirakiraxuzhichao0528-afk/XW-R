@@ -18,14 +18,15 @@
 #include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
 {
 	switch (State)
 	{
-	case EDiplomaticState::Peace:   return TEXT("和平");
-	case EDiplomaticState::Guarded: return TEXT("戒备");
-	case EDiplomaticState::War:     return TEXT("交战");
+	case EDiplomaticState::Peace:   return XWText::Ptr(TEXT("Enum.EDiplomaticState.Peace"));
+	case EDiplomaticState::Guarded: return XWText::Ptr(TEXT("Enum.EDiplomaticState.Guarded"));
+	case EDiplomaticState::War:     return XWText::Ptr(TEXT("Enum.EDiplomaticState.War"));
 	default:                        return TEXT("?");
 	}
 }
@@ -46,15 +47,15 @@ const TCHAR* GetDiploOrderName(EDiploOrder Order)
 {
 	switch (Order)
 	{
-	case EDiploOrder::Guard:        return TEXT("宣布戒备");
-	case EDiploOrder::LiftGuard:    return TEXT("解除戒备");
-	case EDiploOrder::FormalWar:    return TEXT("正式宣战");
-	case EDiploOrder::SurpriseWar:  return TEXT("突袭宣战");
-	case EDiploOrder::HolyWar:      return TEXT("圣战");
-	case EDiploOrder::ProposePeace: return TEXT("提议议和");
-	case EDiploOrder::AcceptPeace:  return TEXT("同意议和");
-	case EDiploOrder::RejectPeace:  return TEXT("拒绝议和");
-	case EDiploOrder::SendDelegation: return TEXT("派代表团");
+	case EDiploOrder::Guard:        return XWText::Ptr(TEXT("Enum.EDiploOrder.Guard"));
+	case EDiploOrder::LiftGuard:    return XWText::Ptr(TEXT("Enum.EDiploOrder.LiftGuard"));
+	case EDiploOrder::FormalWar:    return XWText::Ptr(TEXT("Enum.EDiploOrder.FormalWar"));
+	case EDiploOrder::SurpriseWar:  return XWText::Ptr(TEXT("Enum.EDiploOrder.SurpriseWar"));
+	case EDiploOrder::HolyWar:      return XWText::Ptr(TEXT("Enum.EDiploOrder.HolyWar"));
+	case EDiploOrder::ProposePeace: return XWText::Ptr(TEXT("Enum.EDiploOrder.ProposePeace"));
+	case EDiploOrder::AcceptPeace:  return XWText::Ptr(TEXT("Enum.EDiploOrder.AcceptPeace"));
+	case EDiploOrder::RejectPeace:  return XWText::Ptr(TEXT("Enum.EDiploOrder.RejectPeace"));
+	case EDiploOrder::SendDelegation: return XWText::Ptr(TEXT("Enum.EDiploOrder.SendDelegation"));
 	default:                        return TEXT("?");
 	}
 }
@@ -102,20 +103,20 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 {
 	switch (Source)
 	{
-	case EOpinionSource::WarOnUs:       return TEXT("对我宣战");
-	case EOpinionSource::WarOnOthers:   return TEXT("对别国宣战");
-	case EOpinionSource::TookOurCities: return TEXT("占了我的城");
-	case EOpinionSource::MadePeace:     return TEXT("和我议和");
-	case EOpinionSource::TradedWithUs:  return TEXT("和我做过交易");
-	case EOpinionSource::BrokeDeal:     return TEXT("对我违约");
-	case EOpinionSource::DemandedFromUs: return TEXT("向我索要");
-	case EOpinionSource::RejectedDemand: return TEXT("拒绝我的索要");
-	case EOpinionSource::LiberatedOurCity: return TEXT("解放了我的城");
-	case EOpinionSource::Story:         return TEXT("剧情里的事");
-	case EOpinionSource::AtWar:         return TEXT("正在交战");
-	case EOpinionSource::Delegation:    return TEXT("代表团");
-	case EOpinionSource::TradeRoutes:   return TEXT("商路");
-	case EOpinionSource::FaithFriction: return TEXT("信仰摩擦");
+	case EOpinionSource::WarOnUs:       return XWText::Ptr(TEXT("Enum.EOpinionSource.WarOnUs"));
+	case EOpinionSource::WarOnOthers:   return XWText::Ptr(TEXT("Enum.EOpinionSource.WarOnOthers"));
+	case EOpinionSource::TookOurCities: return XWText::Ptr(TEXT("Enum.EOpinionSource.TookOurCities"));
+	case EOpinionSource::MadePeace:     return XWText::Ptr(TEXT("Enum.EOpinionSource.MadePeace"));
+	case EOpinionSource::TradedWithUs:  return XWText::Ptr(TEXT("Enum.EOpinionSource.TradedWithUs"));
+	case EOpinionSource::BrokeDeal:     return XWText::Ptr(TEXT("Enum.EOpinionSource.BrokeDeal"));
+	case EOpinionSource::DemandedFromUs: return XWText::Ptr(TEXT("Enum.EOpinionSource.DemandedFromUs"));
+	case EOpinionSource::RejectedDemand: return XWText::Ptr(TEXT("Enum.EOpinionSource.RejectedDemand"));
+	case EOpinionSource::LiberatedOurCity: return XWText::Ptr(TEXT("Enum.EOpinionSource.LiberatedOurCity"));
+	case EOpinionSource::Story:         return XWText::Ptr(TEXT("Enum.EOpinionSource.Story"));
+	case EOpinionSource::AtWar:         return XWText::Ptr(TEXT("Enum.EOpinionSource.AtWar"));
+	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
+	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
+	case EOpinionSource::FaithFriction: return XWText::Ptr(TEXT("Enum.EOpinionSource.FaithFriction"));
 	default:                            return TEXT("?");
 	}
 }
@@ -149,14 +150,14 @@ const TCHAR* GetDealItemKindName(EDealItemKind Kind)
 {
 	switch (Kind)
 	{
-	case EDealItemKind::Gold:            return TEXT("金币");
-	case EDealItemKind::GoldPerTurn:     return TEXT("每回合金币");
-	case EDealItemKind::Resource:        return TEXT("资源");
-	case EDealItemKind::Item:            return TEXT("物品");
-	case EDealItemKind::Blueprint:       return TEXT("图纸");
-	case EDealItemKind::City:            return TEXT("城市");
-	case EDealItemKind::NoPreachPromise: return TEXT("承诺不传教");
-	case EDealItemKind::OpenBorders:     return TEXT("开放边界");
+	case EDealItemKind::Gold:            return XWText::Ptr(TEXT("Enum.EDealItemKind.Gold"));
+	case EDealItemKind::GoldPerTurn:     return XWText::Ptr(TEXT("Enum.EDealItemKind.GoldPerTurn"));
+	case EDealItemKind::Resource:        return XWText::Ptr(TEXT("Enum.EDealItemKind.Resource"));
+	case EDealItemKind::Item:            return XWText::Ptr(TEXT("Enum.EDealItemKind.Item"));
+	case EDealItemKind::Blueprint:       return XWText::Ptr(TEXT("Enum.EDealItemKind.Blueprint"));
+	case EDealItemKind::City:            return XWText::Ptr(TEXT("Enum.EDealItemKind.City"));
+	case EDealItemKind::NoPreachPromise: return XWText::Ptr(TEXT("Enum.EDealItemKind.NoPreachPromise"));
+	case EDealItemKind::OpenBorders:     return XWText::Ptr(TEXT("Enum.EDealItemKind.OpenBorders"));
 	default:                             return TEXT("?");
 	}
 }
@@ -783,9 +784,9 @@ const TCHAR* GetOpinionLevelId(const FXWWorld& World, float Opinion)
 
 const TCHAR* GetOpinionLevelName(const FXWWorld& World, float Opinion)
 {
-	if (Opinion >= World.DiplomacyParams.OpinionFriendlyLine) { return TEXT("友好"); }
-	if (Opinion <= World.DiplomacyParams.OpinionHostileLine) { return TEXT("敌视"); }
-	return TEXT("中立");
+	if (Opinion >= World.DiplomacyParams.OpinionFriendlyLine) { return XWText::Ptr(TEXT("Enum.OpinionLevel.Friendly")); }
+	if (Opinion <= World.DiplomacyParams.OpinionHostileLine) { return XWText::Ptr(TEXT("Enum.OpinionLevel.Hostile")); }
+	return XWText::Ptr(TEXT("Enum.OpinionLevel.Neutral"));
 }
 
 EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target)

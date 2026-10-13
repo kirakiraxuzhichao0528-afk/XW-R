@@ -25,6 +25,7 @@
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWCombat
 {
@@ -270,20 +271,20 @@ const TCHAR* GetFallenActionResultName(EFallenActionResult Result)
 {
 	switch (Result)
 	{
-	case EFallenActionResult::Ok:            return TEXT("可以");
-	case EFallenActionResult::NoActor:       return TEXT("没有动手的人");
-	case EFallenActionResult::NotOnMap:      return TEXT("动手的人要站在地图上");
-	case EFallenActionResult::ActorDown:     return TEXT("动手的人自己倒下了");
-	case EFallenActionResult::NoAttacksLeft: return TEXT("本回合次数用完了");
-	case EFallenActionResult::NoFallen:      return TEXT("没有这个人");
-	case EFallenActionResult::NotDowned:     return TEXT("他没倒下");
-	case EFallenActionResult::NotSameTile:   return TEXT("要站在同一格");
-	case EFallenActionResult::NotHostile:    return TEXT("处决只能对敌对者");
-	case EFallenActionResult::NotFriendly:   return TEXT("只能救同一边的人");
-	case EFallenActionResult::NoCity:        return TEXT("没有能送回的城（没文明，信的神也没文明）");
-	case EFallenActionResult::NotEnoughAppeasement: return TEXT("首都库里够格的安抚物不够");
-	case EFallenActionResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
-	default:                                 return TEXT("未知原因");
+	case EFallenActionResult::Ok:            return XWText::Ptr(TEXT("Enum.EFallenActionResult.Ok"));
+	case EFallenActionResult::NoActor:       return XWText::Ptr(TEXT("Enum.EFallenActionResult.NoActor"));
+	case EFallenActionResult::NotOnMap:      return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotOnMap"));
+	case EFallenActionResult::ActorDown:     return XWText::Ptr(TEXT("Enum.EFallenActionResult.ActorDown"));
+	case EFallenActionResult::NoAttacksLeft: return XWText::Ptr(TEXT("Enum.EFallenActionResult.NoAttacksLeft"));
+	case EFallenActionResult::NoFallen:      return XWText::Ptr(TEXT("Enum.EFallenActionResult.NoFallen"));
+	case EFallenActionResult::NotDowned:     return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotDowned"));
+	case EFallenActionResult::NotSameTile:   return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotSameTile"));
+	case EFallenActionResult::NotHostile:    return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotHostile"));
+	case EFallenActionResult::NotFriendly:   return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotFriendly"));
+	case EFallenActionResult::NoCity:        return XWText::Ptr(TEXT("Enum.EFallenActionResult.NoCity"));
+	case EFallenActionResult::NotEnoughAppeasement: return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotEnoughAppeasement"));
+	case EFallenActionResult::NotYourTurn:   return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotYourTurn"));
+	default:                                 return XWText::Ptr(TEXT("Enum.EFallenActionResult.Default"));
 	}
 }
 
@@ -622,20 +623,20 @@ const TCHAR* GetAttackResultName(EAttackResult Result)
 {
 	switch (Result)
 	{
-	case EAttackResult::Ok:            return TEXT("打中了");
-	case EAttackResult::NoAttacker:    return TEXT("没有这个人");
-	case EAttackResult::NotOnMap:      return TEXT("攻方要站在地图上");
-	case EAttackResult::Incapacitated: return TEXT("攻方倒下了");
-	case EAttackResult::NoAttacksLeft: return TEXT("本回合攻击次数用完了");
-	case EAttackResult::NoTarget:      return TEXT("那一格没有站着的人（倒下的人要走处决）");
-	case EAttackResult::NotHostile:    return TEXT("是友方");
-	case EAttackResult::OutOfRange:    return TEXT("超出射程");
-	case EAttackResult::CliffBlocked:  return TEXT("近战打不到断崖上下（高度差两层以上）");
-	case EAttackResult::NotYourTurn:   return TEXT("交战中，还没轮到他");
-	case EAttackResult::NothingToDo:   return TEXT("没有能打的目标，也没有能放的主动术式");
-	case EAttackResult::CityDefenseEmpty: return TEXT("这座城的城防已经打空了");
-	case EAttackResult::CityCannotShoot:  return TEXT("这座城现在不能出手（没城墙 / 没出手守军 / 本回合打过了）");
-	default:                           return TEXT("未知原因");
+	case EAttackResult::Ok:            return XWText::Ptr(TEXT("Enum.EAttackResult.Ok"));
+	case EAttackResult::NoAttacker:    return XWText::Ptr(TEXT("Enum.EAttackResult.NoAttacker"));
+	case EAttackResult::NotOnMap:      return XWText::Ptr(TEXT("Enum.EAttackResult.NotOnMap"));
+	case EAttackResult::Incapacitated: return XWText::Ptr(TEXT("Enum.EAttackResult.Incapacitated"));
+	case EAttackResult::NoAttacksLeft: return XWText::Ptr(TEXT("Enum.EAttackResult.NoAttacksLeft"));
+	case EAttackResult::NoTarget:      return XWText::Ptr(TEXT("Enum.EAttackResult.NoTarget"));
+	case EAttackResult::NotHostile:    return XWText::Ptr(TEXT("Enum.EAttackResult.NotHostile"));
+	case EAttackResult::OutOfRange:    return XWText::Ptr(TEXT("Enum.EAttackResult.OutOfRange"));
+	case EAttackResult::CliffBlocked:  return XWText::Ptr(TEXT("Enum.EAttackResult.CliffBlocked"));
+	case EAttackResult::NotYourTurn:   return XWText::Ptr(TEXT("Enum.EAttackResult.NotYourTurn"));
+	case EAttackResult::NothingToDo:   return XWText::Ptr(TEXT("Enum.EAttackResult.NothingToDo"));
+	case EAttackResult::CityDefenseEmpty: return XWText::Ptr(TEXT("Enum.EAttackResult.CityDefenseEmpty"));
+	case EAttackResult::CityCannotShoot:  return XWText::Ptr(TEXT("Enum.EAttackResult.CityCannotShoot"));
+	default:                           return XWText::Ptr(TEXT("Enum.EAttackResult.Default"));
 	}
 }
 

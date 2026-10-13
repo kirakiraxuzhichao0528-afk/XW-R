@@ -2,20 +2,21 @@
 
 #include "Entity/EntityRegistry.h"
 #include "Progress/ProgressTree.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 {
 	switch (Rank)
 	{
-	case ESequenceRank::Mortal:            return TEXT("凡人");
-	case ESequenceRank::LowExtraordinary:  return TEXT("初阶非凡者");
-	case ESequenceRank::MidExtraordinary:  return TEXT("中阶非凡者");
-	case ESequenceRank::HighExtraordinary: return TEXT("高阶非凡者");
-	case ESequenceRank::Saint:             return TEXT("圣徒");
-	case ESequenceRank::Angel:             return TEXT("天使");
-	case ESequenceRank::QuasiGod:          return TEXT("准神");   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（H-107）
-	case ESequenceRank::God:               return TEXT("神");
-	default:                               return TEXT("未知");
+	case ESequenceRank::Mortal:            return XWText::Ptr(TEXT("Enum.ESequenceRank.Mortal"));
+	case ESequenceRank::LowExtraordinary:  return XWText::Ptr(TEXT("Enum.ESequenceRank.LowExtraordinary"));
+	case ESequenceRank::MidExtraordinary:  return XWText::Ptr(TEXT("Enum.ESequenceRank.MidExtraordinary"));
+	case ESequenceRank::HighExtraordinary: return XWText::Ptr(TEXT("Enum.ESequenceRank.HighExtraordinary"));
+	case ESequenceRank::Saint:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Saint"));
+	case ESequenceRank::Angel:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Angel"));
+	case ESequenceRank::QuasiGod:          return XWText::Ptr(TEXT("Enum.ESequenceRank.QuasiGod"));   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（H-107）
+	case ESequenceRank::God:               return XWText::Ptr(TEXT("Enum.ESequenceRank.God"));
+	default:                               return XWText::Ptr(TEXT("Enum.ESequenceRank.Default"));
 	}
 }
 
@@ -41,11 +42,11 @@ const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis)
 	// ⚠️ 占位：当前用 MBTI 八维（四条有符号轴）。真实维度待设计。
 	switch (Axis)
 	{
-	case EPersonalityAxis::ExtraversionIntroversion: return TEXT("内向↔外向");
-	case EPersonalityAxis::SensingIntuition:         return TEXT("实感↔直觉");
-	case EPersonalityAxis::ThinkingFeeling:          return TEXT("思考↔情感");
-	case EPersonalityAxis::JudgingPerceiving:        return TEXT("判断↔知觉");
-	default:                                         return TEXT("未知");
+	case EPersonalityAxis::ExtraversionIntroversion: return XWText::Ptr(TEXT("Enum.EPersonalityAxis.ExtraversionIntroversion"));
+	case EPersonalityAxis::SensingIntuition:         return XWText::Ptr(TEXT("Enum.EPersonalityAxis.SensingIntuition"));
+	case EPersonalityAxis::ThinkingFeeling:          return XWText::Ptr(TEXT("Enum.EPersonalityAxis.ThinkingFeeling"));
+	case EPersonalityAxis::JudgingPerceiving:        return XWText::Ptr(TEXT("Enum.EPersonalityAxis.JudgingPerceiving"));
+	default:                                         return XWText::Ptr(TEXT("Enum.EPersonalityAxis.Default"));
 	}
 }
 

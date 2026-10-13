@@ -8,20 +8,21 @@
 #include "Entity/GodRegistry.h"
 #include "World/Sequence.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetClamorSourceName(EClamorSource Source)
 {
 	switch (Source)
 	{
-	case EClamorSource::Pantheon:        return TEXT("神的存在");
-	case EClamorSource::Rogue:           return TEXT("失控者");
-	case EClamorSource::QuasiGods:      return TEXT("准神");
-	case EClamorSource::OracleTasks:     return TEXT("神谕任务");
-	case EClamorSource::GodPower:        return TEXT("动用神力");
-	case EClamorSource::Sacrifice:       return TEXT("献祭");
-	case EClamorSource::Story:           return TEXT("剧情");
-	case EClamorSource::Protagonist:     return TEXT("主角");
-	default:                             return TEXT("未知来源");
+	case EClamorSource::Pantheon:        return XWText::Ptr(TEXT("Enum.EClamorSource.Pantheon"));
+	case EClamorSource::Rogue:           return XWText::Ptr(TEXT("Enum.EClamorSource.Rogue"));
+	case EClamorSource::QuasiGods:      return XWText::Ptr(TEXT("Enum.EClamorSource.QuasiGods"));
+	case EClamorSource::OracleTasks:     return XWText::Ptr(TEXT("Enum.EClamorSource.OracleTasks"));
+	case EClamorSource::GodPower:        return XWText::Ptr(TEXT("Enum.EClamorSource.GodPower"));
+	case EClamorSource::Sacrifice:       return XWText::Ptr(TEXT("Enum.EClamorSource.Sacrifice"));
+	case EClamorSource::Story:           return XWText::Ptr(TEXT("Enum.EClamorSource.Story"));
+	case EClamorSource::Protagonist:     return XWText::Ptr(TEXT("Enum.EClamorSource.Protagonist"));
+	default:                             return XWText::Ptr(TEXT("Enum.EClamorSource.Default"));
 	}
 }
 

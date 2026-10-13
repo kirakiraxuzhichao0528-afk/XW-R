@@ -17,19 +17,20 @@
 #include "World/ResourceTypes.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetSerenityLevelName(ESerenityLevel Level)
 {
 	switch (Level)
 	{
-	case ESerenityLevel::Peace:   return TEXT("太平");
-	case ESerenityLevel::Serene:  return TEXT("安宁");
-	case ESerenityLevel::Calm:    return TEXT("平静");
-	case ESerenityLevel::Uneasy:  return TEXT("不安");
-	case ESerenityLevel::Fearful: return TEXT("惶惑");
-	case ESerenityLevel::Turmoil: return TEXT("骚动");
-	case ESerenityLevel::Frenzy:  return TEXT("疯乱");
-	default:                      return TEXT("未知");
+	case ESerenityLevel::Peace:   return XWText::Ptr(TEXT("Enum.ESerenityLevel.Peace"));
+	case ESerenityLevel::Serene:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Serene"));
+	case ESerenityLevel::Calm:    return XWText::Ptr(TEXT("Enum.ESerenityLevel.Calm"));
+	case ESerenityLevel::Uneasy:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Uneasy"));
+	case ESerenityLevel::Fearful: return XWText::Ptr(TEXT("Enum.ESerenityLevel.Fearful"));
+	case ESerenityLevel::Turmoil: return XWText::Ptr(TEXT("Enum.ESerenityLevel.Turmoil"));
+	case ESerenityLevel::Frenzy:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Frenzy"));
+	default:                      return XWText::Ptr(TEXT("Enum.ESerenityLevel.Default"));
 	}
 }
 

@@ -3,19 +3,20 @@
 #include "World/ProductionLedger.h"
 
 #include "Algo/Sort.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetBuildBlockReasonName(EBuildBlockReason Reason)
 {
 	switch (Reason)
 	{
-	case EBuildBlockReason::None:          return TEXT("可行");
-	case EBuildBlockReason::DistrictSlots: return TEXT("区域名额不够");
-	case EBuildBlockReason::Prerequisite:  return TEXT("前置缺失");
-	case EBuildBlockReason::NotUnlocked:   return TEXT("科技没到");
-	case EBuildBlockReason::Resources:     return TEXT("资源不够");
-	case EBuildBlockReason::Placement:     return TEXT("位置不合法");
-	case EBuildBlockReason::AlreadyHave:   return TEXT("已经有了");
-	case EBuildBlockReason::Other:         return TEXT("⚠️ 其他");
+	case EBuildBlockReason::None:          return XWText::Ptr(TEXT("Enum.EBuildBlockReason.None"));
+	case EBuildBlockReason::DistrictSlots: return XWText::Ptr(TEXT("Enum.EBuildBlockReason.DistrictSlots"));
+	case EBuildBlockReason::Prerequisite:  return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Prerequisite"));
+	case EBuildBlockReason::NotUnlocked:   return XWText::Ptr(TEXT("Enum.EBuildBlockReason.NotUnlocked"));
+	case EBuildBlockReason::Resources:     return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Resources"));
+	case EBuildBlockReason::Placement:     return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Placement"));
+	case EBuildBlockReason::AlreadyHave:   return XWText::Ptr(TEXT("Enum.EBuildBlockReason.AlreadyHave"));
+	case EBuildBlockReason::Other:         return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Other"));
 	default:                               return TEXT("?");
 	}
 }

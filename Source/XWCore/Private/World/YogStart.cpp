@@ -15,6 +15,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：场景的 Expect 写它 */
 const TCHAR* GetYogStartResultId(EYogStartResult Result)
@@ -38,15 +39,15 @@ const TCHAR* GetYogStartResultName(EYogStartResult Result)
 {
 	switch (Result)
 	{
-	case EYogStartResult::Ok:             return TEXT("可以");
-	case EYogStartResult::AlreadyFounded: return TEXT("犹格文明已经有了");
-	case EYogStartResult::NoPlayerGod:    return TEXT("神谱里没有犹格");
-	case EYogStartResult::BadSite:        return TEXT("这一格不能建城");
-	case EYogStartResult::EmptyName:      return TEXT("城名是空的");
-	case EYogStartResult::NoCivilization: return TEXT("还没有犹格文明，先选首都");
-	case EYogStartResult::ChildBorn:      return TEXT("亚当之子已经生过了");
-	case EYogStartResult::BadIndex:       return TEXT("没有这个候选");
-	case EYogStartResult::NoRoom:         return TEXT("首都旁边找不到能站的空格");
+	case EYogStartResult::Ok:             return XWText::Ptr(TEXT("Enum.EYogStartResult.Ok"));
+	case EYogStartResult::AlreadyFounded: return XWText::Ptr(TEXT("Enum.EYogStartResult.AlreadyFounded"));
+	case EYogStartResult::NoPlayerGod:    return XWText::Ptr(TEXT("Enum.EYogStartResult.NoPlayerGod"));
+	case EYogStartResult::BadSite:        return XWText::Ptr(TEXT("Enum.EYogStartResult.BadSite"));
+	case EYogStartResult::EmptyName:      return XWText::Ptr(TEXT("Enum.EYogStartResult.EmptyName"));
+	case EYogStartResult::NoCivilization: return XWText::Ptr(TEXT("Enum.EYogStartResult.NoCivilization"));
+	case EYogStartResult::ChildBorn:      return XWText::Ptr(TEXT("Enum.EYogStartResult.ChildBorn"));
+	case EYogStartResult::BadIndex:       return XWText::Ptr(TEXT("Enum.EYogStartResult.BadIndex"));
+	case EYogStartResult::NoRoom:         return XWText::Ptr(TEXT("Enum.EYogStartResult.NoRoom"));
 	default:                              return TEXT("?");
 	}
 }

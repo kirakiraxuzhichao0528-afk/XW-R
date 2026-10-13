@@ -15,23 +15,24 @@
 #include "World/XWWorld.h"
 #include "World/Governor.h"
 #include "World/ProductionQueue.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetImproveResultName(EImproveResult Result)
 {
 	switch (Result)
 	{
-	case EImproveResult::Ok:                 return TEXT("可以开工");
-	case EImproveResult::InvalidPerson:      return TEXT("没有这个人");
-	case EImproveResult::NotOnMap:           return TEXT("这个人不在地图上");
-	case EImproveResult::OutsideTerritory:   return TEXT("这块地不在自己的领土里");
-	case EImproveResult::UnknownImprovement: return TEXT("没有这种改良设施");
-	case EImproveResult::NotUnlocked:        return TEXT("这个文明还没研出这种改良");
-	case EImproveResult::WrongTerrain:       return TEXT("这种地形上建不了它");
-	case EImproveResult::AlreadyImproved:    return TEXT("这块地已经改良过了");
-	case EImproveResult::OccupiedByDistrict: return TEXT("这块地上有区域");
-	case EImproveResult::TileReserved: return TEXT("这块地排给了在建的区域或神迹");
-	case EImproveResult::NotEnoughGold:      return TEXT("国库金币不够");
-	default:                                 return TEXT("未知原因");
+	case EImproveResult::Ok:                 return XWText::Ptr(TEXT("Enum.EImproveResult.Ok"));
+	case EImproveResult::InvalidPerson:      return XWText::Ptr(TEXT("Enum.EImproveResult.InvalidPerson"));
+	case EImproveResult::NotOnMap:           return XWText::Ptr(TEXT("Enum.EImproveResult.NotOnMap"));
+	case EImproveResult::OutsideTerritory:   return XWText::Ptr(TEXT("Enum.EImproveResult.OutsideTerritory"));
+	case EImproveResult::UnknownImprovement: return XWText::Ptr(TEXT("Enum.EImproveResult.UnknownImprovement"));
+	case EImproveResult::NotUnlocked:        return XWText::Ptr(TEXT("Enum.EImproveResult.NotUnlocked"));
+	case EImproveResult::WrongTerrain:       return XWText::Ptr(TEXT("Enum.EImproveResult.WrongTerrain"));
+	case EImproveResult::AlreadyImproved:    return XWText::Ptr(TEXT("Enum.EImproveResult.AlreadyImproved"));
+	case EImproveResult::OccupiedByDistrict: return XWText::Ptr(TEXT("Enum.EImproveResult.OccupiedByDistrict"));
+	case EImproveResult::TileReserved: return XWText::Ptr(TEXT("Enum.EImproveResult.TileReserved"));
+	case EImproveResult::NotEnoughGold:      return XWText::Ptr(TEXT("Enum.EImproveResult.NotEnoughGold"));
+	default:                                 return XWText::Ptr(TEXT("Enum.EImproveResult.Default"));
 	}
 }
 
@@ -39,12 +40,12 @@ const TCHAR* GetRepairResultName(ERepairResult Result)
 {
 	switch (Result)
 	{
-	case ERepairResult::Ok:             return TEXT("排进了");
-	case ERepairResult::NoCity:         return TEXT("没有这座城");
-	case ERepairResult::NotOwnedByCity: return TEXT("这一格不是这座城的领地");
-	case ERepairResult::NotPillaged:    return TEXT("这一格没有已破坏的改良");
-	case ERepairResult::AlreadyQueued:  return TEXT("已经排着修这一格");
-	default:                            return TEXT("未知原因");
+	case ERepairResult::Ok:             return XWText::Ptr(TEXT("Enum.ERepairResult.Ok"));
+	case ERepairResult::NoCity:         return XWText::Ptr(TEXT("Enum.ERepairResult.NoCity"));
+	case ERepairResult::NotOwnedByCity: return XWText::Ptr(TEXT("Enum.ERepairResult.NotOwnedByCity"));
+	case ERepairResult::NotPillaged:    return XWText::Ptr(TEXT("Enum.ERepairResult.NotPillaged"));
+	case ERepairResult::AlreadyQueued:  return XWText::Ptr(TEXT("Enum.ERepairResult.AlreadyQueued"));
+	default:                            return XWText::Ptr(TEXT("Enum.ERepairResult.Default"));
 	}
 }
 

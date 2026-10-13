@@ -3,15 +3,16 @@
 #include "World/ResourceTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetResourceClassName(EResourceClass Class)
 {
 	switch (Class)
 	{
-	case EResourceClass::Bonus:       return TEXT("奖励");
-	case EResourceClass::Appeasement: return TEXT("安抚物");
-	case EResourceClass::Strategic:   return TEXT("战略");
-	case EResourceClass::Luxury:      return TEXT("奇珍");
+	case EResourceClass::Bonus:       return XWText::Ptr(TEXT("Enum.EResourceClass.Bonus"));
+	case EResourceClass::Appeasement: return XWText::Ptr(TEXT("Enum.EResourceClass.Appeasement"));
+	case EResourceClass::Strategic:   return XWText::Ptr(TEXT("Enum.EResourceClass.Strategic"));
+	case EResourceClass::Luxury:      return XWText::Ptr(TEXT("Enum.EResourceClass.Luxury"));
 	default:                          return TEXT("?");
 	}
 }

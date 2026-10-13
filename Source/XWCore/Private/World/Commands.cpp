@@ -50,6 +50,7 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
 const TCHAR* GetCommandRoleId(ECommandRole Role)
@@ -67,9 +68,9 @@ const TCHAR* GetCommandRoleName(ECommandRole Role)
 {
 	switch (Role)
 	{
-	case ECommandRole::Person:       return TEXT("个人");
-	case ECommandRole::City:         return TEXT("城");
-	case ECommandRole::Civilization: return TEXT("文明");
+	case ECommandRole::Person:       return XWText::Ptr(TEXT("Enum.ECommandRole.Person"));
+	case ECommandRole::City:         return XWText::Ptr(TEXT("Enum.ECommandRole.City"));
+	case ECommandRole::Civilization: return XWText::Ptr(TEXT("Enum.ECommandRole.Civilization"));
 	default:                         return TEXT("?");
 	}
 }
@@ -78,11 +79,11 @@ const TCHAR* GetCommandSourceName(ECommandSource Source)
 {
 	switch (Source)
 	{
-	case ECommandSource::Rule:     return TEXT("规则");
-	case ECommandSource::Model:    return TEXT("大模型");
-	case ECommandSource::Player:   return TEXT("玩家");
-	case ECommandSource::Scenario: return TEXT("场景");
-	case ECommandSource::Dev:      return TEXT("开发命令");
+	case ECommandSource::Rule:     return XWText::Ptr(TEXT("Enum.ECommandSource.Rule"));
+	case ECommandSource::Model:    return XWText::Ptr(TEXT("Enum.ECommandSource.Model"));
+	case ECommandSource::Player:   return XWText::Ptr(TEXT("Enum.ECommandSource.Player"));
+	case ECommandSource::Scenario: return XWText::Ptr(TEXT("Enum.ECommandSource.Scenario"));
+	case ECommandSource::Dev:      return XWText::Ptr(TEXT("Enum.ECommandSource.Dev"));
 	default:                       return TEXT("?");
 	}
 }
@@ -105,69 +106,69 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 {
 	switch (Verb)
 	{
-	case ECommandVerb::Move:                return TEXT("移动");
-	case ECommandVerb::LeaveCity:           return TEXT("出城");
-	case ECommandVerb::EnterCity:           return TEXT("进城");
-	case ECommandVerb::Attack:              return TEXT("攻击");
-	case ECommandVerb::Pass:                return TEXT("空过");
-	case ECommandVerb::ExecuteFallen:       return TEXT("处决");
-	case ECommandVerb::RescueFallen:        return TEXT("救助");
-	case ECommandVerb::Improve:             return TEXT("建改良");
-	case ECommandVerb::TileAction:          return TEXT("地块动作");
-	case ECommandVerb::Explore:             return TEXT("探查藏宝点");
-	case ECommandVerb::Trial:               return TEXT("神迹闯关");
-	case ECommandVerb::Specialist:          return TEXT("当专家");
-	case ECommandVerb::Preach:              return TEXT("传教");
-	case ECommandVerb::StopPreach:          return TEXT("中止传教");
-	case ECommandVerb::Promote:             return TEXT("晋升");
-	case ECommandVerb::Equip:               return TEXT("穿装备");
-	case ECommandVerb::Unequip:             return TEXT("脱装备");
-	case ECommandVerb::SlotSkill:           return TEXT("装术式");
-	case ECommandVerb::UnslotSkill:         return TEXT("卸术式");
-	case ECommandVerb::FoundCity:           return TEXT("建城");
-	case ECommandVerb::LeaveSpecialist:     return TEXT("离岗");
-	case ECommandVerb::EnqueueDistrict:     return TEXT("排区域");
-	case ECommandVerb::EnqueueBuilding:     return TEXT("排建筑");
-	case ECommandVerb::EnqueueWonder:       return TEXT("排构筑神迹");
-	case ECommandVerb::EnqueueRepair:       return TEXT("排修复");
-	case ECommandVerb::Purchase:            return TEXT("购买");
-	case ECommandVerb::StartProject:        return TEXT("挂项目");
-	case ECommandVerb::StopProject:         return TEXT("停项目");
-	case ECommandVerb::BuyTile:             return TEXT("买地");
-	case ECommandVerb::CityAttack:          return TEXT("城出手");
-	case ECommandVerb::Raze:                return TEXT("摧毁城");
-	case ECommandVerb::Liberate:            return TEXT("解放");
-	case ECommandVerb::Purge:               return TEXT("杀光");
-	case ECommandVerb::Migrate:             return TEXT("迁徙");
-	case ECommandVerb::OpenTradeRoute:      return TEXT("开商路");
-	case ECommandVerb::SetResearch:         return TEXT("选研究");
-	case ECommandVerb::SlotPolicy:          return TEXT("插政令");
-	case ECommandVerb::ChooseCreed:         return TEXT("选信条");
-	case ECommandVerb::PrioritizeBlueprint: return TEXT("图纸提前");
-	case ECommandVerb::Guard:               return TEXT("宣布戒备");
-	case ECommandVerb::LiftGuard:           return TEXT("解除戒备");
-	case ECommandVerb::FormalWar:           return TEXT("正式宣战");
-	case ECommandVerb::SurpriseWar:         return TEXT("突袭宣战");
-	case ECommandVerb::HolyWar:             return TEXT("圣战");
-	case ECommandVerb::ProposePeace:        return TEXT("提议议和");
-	case ECommandVerb::AcceptPeace:         return TEXT("同意议和");
-	case ECommandVerb::RejectPeace:         return TEXT("拒绝议和");
-	case ECommandVerb::SendDelegation:      return TEXT("派代表团");
-	case ECommandVerb::ProposeDeal:         return TEXT("提交易");
-	case ECommandVerb::AnswerDeal:          return TEXT("答复交易");
-	case ECommandVerb::SetDirection:        return TEXT("定方针");
-	case ECommandVerb::ChooseStory:         return TEXT("剧情选择");
-	case ECommandVerb::GoTo:                return TEXT("前往");
-	case ECommandVerb::Standby:             return TEXT("待命");
-	case ECommandVerb::Delegate:            return TEXT("托管");
-	case ECommandVerb::Dequeue:             return TEXT("撤下");
-	case ECommandVerb::Starve:              return TEXT("饿死");
-	case ECommandVerb::PutOff:              return TEXT("先不管");
-	case ECommandVerb::SetGovernment:       return TEXT("换政体");
-	case ECommandVerb::UseAbility:          return TEXT("用能力");
-	case ECommandVerb::Sacrifice:           return TEXT("献祭");
-	case ECommandVerb::CityPass:            return TEXT("城空过");
-	case ECommandVerb::WorkTile:            return TEXT("耕这一格");
+	case ECommandVerb::Move:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Move"));
+	case ECommandVerb::LeaveCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.LeaveCity"));
+	case ECommandVerb::EnterCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.EnterCity"));
+	case ECommandVerb::Attack:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Attack"));
+	case ECommandVerb::Pass:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Pass"));
+	case ECommandVerb::ExecuteFallen:       return XWText::Ptr(TEXT("Enum.ECommandVerb.ExecuteFallen"));
+	case ECommandVerb::RescueFallen:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RescueFallen"));
+	case ECommandVerb::Improve:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Improve"));
+	case ECommandVerb::TileAction:          return XWText::Ptr(TEXT("Enum.ECommandVerb.TileAction"));
+	case ECommandVerb::Explore:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Explore"));
+	case ECommandVerb::Trial:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Trial"));
+	case ECommandVerb::Specialist:          return XWText::Ptr(TEXT("Enum.ECommandVerb.Specialist"));
+	case ECommandVerb::Preach:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Preach"));
+	case ECommandVerb::StopPreach:          return XWText::Ptr(TEXT("Enum.ECommandVerb.StopPreach"));
+	case ECommandVerb::Promote:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Promote"));
+	case ECommandVerb::Equip:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Equip"));
+	case ECommandVerb::Unequip:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Unequip"));
+	case ECommandVerb::SlotSkill:           return XWText::Ptr(TEXT("Enum.ECommandVerb.SlotSkill"));
+	case ECommandVerb::UnslotSkill:         return XWText::Ptr(TEXT("Enum.ECommandVerb.UnslotSkill"));
+	case ECommandVerb::FoundCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FoundCity"));
+	case ECommandVerb::LeaveSpecialist:     return XWText::Ptr(TEXT("Enum.ECommandVerb.LeaveSpecialist"));
+	case ECommandVerb::EnqueueDistrict:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueDistrict"));
+	case ECommandVerb::EnqueueBuilding:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueBuilding"));
+	case ECommandVerb::EnqueueWonder:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueWonder"));
+	case ECommandVerb::EnqueueRepair:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueRepair"));
+	case ECommandVerb::Purchase:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Purchase"));
+	case ECommandVerb::StartProject:        return XWText::Ptr(TEXT("Enum.ECommandVerb.StartProject"));
+	case ECommandVerb::StopProject:         return XWText::Ptr(TEXT("Enum.ECommandVerb.StopProject"));
+	case ECommandVerb::BuyTile:             return XWText::Ptr(TEXT("Enum.ECommandVerb.BuyTile"));
+	case ECommandVerb::CityAttack:          return XWText::Ptr(TEXT("Enum.ECommandVerb.CityAttack"));
+	case ECommandVerb::Raze:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Raze"));
+	case ECommandVerb::Liberate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Liberate"));
+	case ECommandVerb::Purge:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Purge"));
+	case ECommandVerb::Migrate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Migrate"));
+	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
+	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
+	case ECommandVerb::SlotPolicy:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SlotPolicy"));
+	case ECommandVerb::ChooseCreed:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseCreed"));
+	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
+	case ECommandVerb::Guard:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Guard"));
+	case ECommandVerb::LiftGuard:           return XWText::Ptr(TEXT("Enum.ECommandVerb.LiftGuard"));
+	case ECommandVerb::FormalWar:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FormalWar"));
+	case ECommandVerb::SurpriseWar:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SurpriseWar"));
+	case ECommandVerb::HolyWar:             return XWText::Ptr(TEXT("Enum.ECommandVerb.HolyWar"));
+	case ECommandVerb::ProposePeace:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ProposePeace"));
+	case ECommandVerb::AcceptPeace:         return XWText::Ptr(TEXT("Enum.ECommandVerb.AcceptPeace"));
+	case ECommandVerb::RejectPeace:         return XWText::Ptr(TEXT("Enum.ECommandVerb.RejectPeace"));
+	case ECommandVerb::SendDelegation:      return XWText::Ptr(TEXT("Enum.ECommandVerb.SendDelegation"));
+	case ECommandVerb::ProposeDeal:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ProposeDeal"));
+	case ECommandVerb::AnswerDeal:          return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerDeal"));
+	case ECommandVerb::SetDirection:        return XWText::Ptr(TEXT("Enum.ECommandVerb.SetDirection"));
+	case ECommandVerb::ChooseStory:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseStory"));
+	case ECommandVerb::GoTo:                return XWText::Ptr(TEXT("Enum.ECommandVerb.GoTo"));
+	case ECommandVerb::Standby:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Standby"));
+	case ECommandVerb::Delegate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Delegate"));
+	case ECommandVerb::Dequeue:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Dequeue"));
+	case ECommandVerb::Starve:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Starve"));
+	case ECommandVerb::PutOff:              return XWText::Ptr(TEXT("Enum.ECommandVerb.PutOff"));
+	case ECommandVerb::SetGovernment:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetGovernment"));
+	case ECommandVerb::UseAbility:          return XWText::Ptr(TEXT("Enum.ECommandVerb.UseAbility"));
+	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
+	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
+	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
 	default:                                return TEXT("?");
 	}
 }

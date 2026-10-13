@@ -12,6 +12,7 @@
 #include "World/YieldTypes.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Governor.h"
+#include "Core/XWText.h"
 
 namespace XWBorders
 {
@@ -120,14 +121,14 @@ const TCHAR* GetPurchaseResultName(EPurchaseResult Result)
 {
 	switch (Result)
 	{
-	case EPurchaseResult::Ok:           return TEXT("成交");
-	case EPurchaseResult::NoCity:       return TEXT("没有这座城");
-	case EPurchaseResult::InvalidTile:  return TEXT("格子无效");
-	case EPurchaseResult::AlreadyOwned: return TEXT("这格已经有主");
-	case EPurchaseResult::TooFar:       return TEXT("超出购买半径");
-	case EPurchaseResult::NotAdjacent:  return TEXT("不与本城领土相邻");
-	case EPurchaseResult::NotEnoughGold:return TEXT("金币不够");
-	default:                            return TEXT("？");
+	case EPurchaseResult::Ok:           return XWText::Ptr(TEXT("Enum.EPurchaseResult.Ok"));
+	case EPurchaseResult::NoCity:       return XWText::Ptr(TEXT("Enum.EPurchaseResult.NoCity"));
+	case EPurchaseResult::InvalidTile:  return XWText::Ptr(TEXT("Enum.EPurchaseResult.InvalidTile"));
+	case EPurchaseResult::AlreadyOwned: return XWText::Ptr(TEXT("Enum.EPurchaseResult.AlreadyOwned"));
+	case EPurchaseResult::TooFar:       return XWText::Ptr(TEXT("Enum.EPurchaseResult.TooFar"));
+	case EPurchaseResult::NotAdjacent:  return XWText::Ptr(TEXT("Enum.EPurchaseResult.NotAdjacent"));
+	case EPurchaseResult::NotEnoughGold:return XWText::Ptr(TEXT("Enum.EPurchaseResult.NotEnoughGold"));
+	default:                            return XWText::Ptr(TEXT("Enum.EPurchaseResult.Default"));
 	}
 }
 

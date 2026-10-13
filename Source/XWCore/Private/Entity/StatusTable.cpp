@@ -1,19 +1,20 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Entity/StatusTable.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetStatusKindName(EStatusKind Kind)
 {
 	switch (Kind)
 	{
-	case EStatusKind::Control:      return TEXT("控制与行动限制");
-	case EStatusKind::DamageState:  return TEXT("伤害状态");
-	case EStatusKind::DamageTag:    return TEXT("伤害标签");
-	case EStatusKind::ActionOutput: return TEXT("行动·输出·防护");
-	case EStatusKind::Recovery:     return TEXT("恢复与清除");
-	case EStatusKind::Marker:       return TEXT("专属标记");
-	case EStatusKind::Group:        return TEXT("状态组");
-	default:                        return TEXT("未知类别");
+	case EStatusKind::Control:      return XWText::Ptr(TEXT("Enum.EStatusKind.Control"));
+	case EStatusKind::DamageState:  return XWText::Ptr(TEXT("Enum.EStatusKind.DamageState"));
+	case EStatusKind::DamageTag:    return XWText::Ptr(TEXT("Enum.EStatusKind.DamageTag"));
+	case EStatusKind::ActionOutput: return XWText::Ptr(TEXT("Enum.EStatusKind.ActionOutput"));
+	case EStatusKind::Recovery:     return XWText::Ptr(TEXT("Enum.EStatusKind.Recovery"));
+	case EStatusKind::Marker:       return XWText::Ptr(TEXT("Enum.EStatusKind.Marker"));
+	case EStatusKind::Group:        return XWText::Ptr(TEXT("Enum.EStatusKind.Group"));
+	default:                        return XWText::Ptr(TEXT("Enum.EStatusKind.Default"));
 	}
 }
 

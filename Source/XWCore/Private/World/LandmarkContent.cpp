@@ -5,17 +5,18 @@
 #include "Core/XWData.h"
 #include "Hex/HexGrid.h"
 #include "World/WorldMap.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetLandmarkClassName(ELandmarkClass Class)
 {
 	switch (Class)
 	{
-	case ELandmarkClass::Bounty:     return TEXT("丰饶");
-	case ELandmarkClass::Afterglow:  return TEXT("余辉");
-	case ELandmarkClass::Revelation: return TEXT("启示");
-	case ELandmarkClass::Sanctuary:  return TEXT("庇护");
-	case ELandmarkClass::Calamity:   return TEXT("灾厄");
-	default:                         return TEXT("未知");
+	case ELandmarkClass::Bounty:     return XWText::Ptr(TEXT("Enum.ELandmarkClass.Bounty"));
+	case ELandmarkClass::Afterglow:  return XWText::Ptr(TEXT("Enum.ELandmarkClass.Afterglow"));
+	case ELandmarkClass::Revelation: return XWText::Ptr(TEXT("Enum.ELandmarkClass.Revelation"));
+	case ELandmarkClass::Sanctuary:  return XWText::Ptr(TEXT("Enum.ELandmarkClass.Sanctuary"));
+	case ELandmarkClass::Calamity:   return XWText::Ptr(TEXT("Enum.ELandmarkClass.Calamity"));
+	default:                         return XWText::Ptr(TEXT("Enum.ELandmarkClass.Default"));
 	}
 }
 
@@ -37,24 +38,24 @@ const TCHAR* GetLandmarkSiteName(ELandmarkSite Site)
 {
 	switch (Site)
 	{
-	case ELandmarkSite::Coast:              return TEXT("海岸");
-	case ELandmarkSite::Ocean:              return TEXT("大洋");
-	case ELandmarkSite::Lake:               return TEXT("湖泊");
-	case ELandmarkSite::FlatGrassland:      return TEXT("平地草原");
-	case ELandmarkSite::FlatDesert:         return TEXT("平地沙漠");
-	case ELandmarkSite::Desert:             return TEXT("沙漠");
-	case ELandmarkSite::Hills:              return TEXT("丘陵");
-	case ELandmarkSite::Flat:               return TEXT("平地");
-	case ELandmarkSite::AnyLand:            return TEXT("陆地");
-	case ELandmarkSite::CoastalLand:        return TEXT("挨海的陆地");
-	case ELandmarkSite::WaterfrontLand:     return TEXT("挨水的陆地");
-	case ELandmarkSite::NearForest:         return TEXT("挨森林的陆地");
-	case ELandmarkSite::NearMountain:       return TEXT("挨山脉的陆地");
-	case ELandmarkSite::Mountains:          return TEXT("山脉");
-	case ELandmarkSite::FlatDesertOrPlains: return TEXT("平地沙漠或平原");
-	case ELandmarkSite::PlainsOrGrassland:  return TEXT("平原或草原");
-	case ELandmarkSite::Rainforest:         return TEXT("雨林");
-	case ELandmarkSite::Volcano:            return TEXT("火山");
+	case ELandmarkSite::Coast:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Coast"));
+	case ELandmarkSite::Ocean:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Ocean"));
+	case ELandmarkSite::Lake:               return XWText::Ptr(TEXT("Enum.ELandmarkSite.Lake"));
+	case ELandmarkSite::FlatGrassland:      return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatGrassland"));
+	case ELandmarkSite::FlatDesert:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatDesert"));
+	case ELandmarkSite::Desert:             return XWText::Ptr(TEXT("Enum.ELandmarkSite.Desert"));
+	case ELandmarkSite::Hills:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Hills"));
+	case ELandmarkSite::Flat:               return XWText::Ptr(TEXT("Enum.ELandmarkSite.Flat"));
+	case ELandmarkSite::AnyLand:            return XWText::Ptr(TEXT("Enum.ELandmarkSite.AnyLand"));
+	case ELandmarkSite::CoastalLand:        return XWText::Ptr(TEXT("Enum.ELandmarkSite.CoastalLand"));
+	case ELandmarkSite::WaterfrontLand:     return XWText::Ptr(TEXT("Enum.ELandmarkSite.WaterfrontLand"));
+	case ELandmarkSite::NearForest:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.NearForest"));
+	case ELandmarkSite::NearMountain:       return XWText::Ptr(TEXT("Enum.ELandmarkSite.NearMountain"));
+	case ELandmarkSite::Mountains:          return XWText::Ptr(TEXT("Enum.ELandmarkSite.Mountains"));
+	case ELandmarkSite::FlatDesertOrPlains: return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatDesertOrPlains"));
+	case ELandmarkSite::PlainsOrGrassland:  return XWText::Ptr(TEXT("Enum.ELandmarkSite.PlainsOrGrassland"));
+	case ELandmarkSite::Rainforest:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.Rainforest"));
+	case ELandmarkSite::Volcano:            return XWText::Ptr(TEXT("Enum.ELandmarkSite.Volcano"));
 	default:                                return TEXT("?");
 	}
 }
@@ -90,8 +91,8 @@ const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward)
 {
 	switch (Reward)
 	{
-	case ELandmarkReward::DoubleS:   return TEXT("两个S");
-	case ELandmarkReward::SPlusTwoA: return TEXT("一个S两个A");
+	case ELandmarkReward::DoubleS:   return XWText::Ptr(TEXT("Enum.ELandmarkReward.DoubleS"));
+	case ELandmarkReward::SPlusTwoA: return XWText::Ptr(TEXT("Enum.ELandmarkReward.SPlusTwoA"));
 	default:                         return TEXT("?");
 	}
 }
@@ -111,25 +112,25 @@ const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect)
 {
 	switch (Effect)
 	{
-	case ELandmarkEffect::FreshWater:                 return TEXT("淡水");
-	case ELandmarkEffect::NoFreshWater:               return TEXT("不给淡水");
-	case ELandmarkEffect::MovePlusOne:                return TEXT("移动加一");
-	case ELandmarkEffect::DefensePlus3:               return TEXT("防御加三");
-	case ELandmarkEffect::DefenseMinus2:              return TEXT("防御减二");
-	case ELandmarkEffect::DefensePlus15:              return TEXT("在此防御加十五");
-	case ELandmarkEffect::FullHealAdjacent:           return TEXT("相邻休整满血");
-	case ELandmarkEffect::HealAnywhereOnVisit:        return TEXT("到过就能回复");
-	case ELandmarkEffect::AdjacentDistrictProduction: return TEXT("相邻建区域加速");
-	case ELandmarkEffect::Serenity:                   return TEXT("安宁度");
-	case ELandmarkEffect::CampusAdjacency:            return TEXT("学院相邻加成");
-	case ELandmarkEffect::TheaterAdjacency:           return TEXT("剧院广场相邻加成");
-	case ELandmarkEffect::CommercialAdjacency:        return TEXT("商业中心相邻加成");
-	case ELandmarkEffect::TradeRouteGold:             return TEXT("商路金币");
-	case ELandmarkEffect::DoubleAdjacentTerrain:      return TEXT("相邻地形翻倍");
-	case ELandmarkEffect::AtomicEraBonus:             return TEXT("原子能时代加成");
-	case ELandmarkEffect::NoImprovements:             return TEXT("不能放改良");
-	case ELandmarkEffect::Eruption:                   return TEXT("喷发");
-	case ELandmarkEffect::SweepAway:                  return TEXT("卷走");
+	case ELandmarkEffect::FreshWater:                 return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FreshWater"));
+	case ELandmarkEffect::NoFreshWater:               return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoFreshWater"));
+	case ELandmarkEffect::MovePlusOne:                return XWText::Ptr(TEXT("Enum.ELandmarkEffect.MovePlusOne"));
+	case ELandmarkEffect::DefensePlus3:               return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefensePlus3"));
+	case ELandmarkEffect::DefenseMinus2:              return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefenseMinus2"));
+	case ELandmarkEffect::DefensePlus15:              return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefensePlus15"));
+	case ELandmarkEffect::FullHealAdjacent:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FullHealAdjacent"));
+	case ELandmarkEffect::HealAnywhereOnVisit:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.HealAnywhereOnVisit"));
+	case ELandmarkEffect::AdjacentDistrictProduction: return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AdjacentDistrictProduction"));
+	case ELandmarkEffect::Serenity:                   return XWText::Ptr(TEXT("Enum.ELandmarkEffect.Serenity"));
+	case ELandmarkEffect::CampusAdjacency:            return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CampusAdjacency"));
+	case ELandmarkEffect::TheaterAdjacency:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.TheaterAdjacency"));
+	case ELandmarkEffect::CommercialAdjacency:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CommercialAdjacency"));
+	case ELandmarkEffect::TradeRouteGold:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.TradeRouteGold"));
+	case ELandmarkEffect::DoubleAdjacentTerrain:      return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DoubleAdjacentTerrain"));
+	case ELandmarkEffect::AtomicEraBonus:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AtomicEraBonus"));
+	case ELandmarkEffect::NoImprovements:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoImprovements"));
+	case ELandmarkEffect::Eruption:                   return XWText::Ptr(TEXT("Enum.ELandmarkEffect.Eruption"));
+	case ELandmarkEffect::SweepAway:                  return XWText::Ptr(TEXT("Enum.ELandmarkEffect.SweepAway"));
 	default:                                          return TEXT("?");
 	}
 }

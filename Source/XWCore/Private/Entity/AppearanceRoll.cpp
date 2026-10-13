@@ -5,30 +5,31 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Algo/AllOf.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAppearanceSlotName(EAppearanceSlot Slot)
 {
 	switch (Slot)
 	{
-	case EAppearanceSlot::Eye:        return TEXT("眼睛");
-	case EAppearanceSlot::Hair:       return TEXT("头发");
-	case EAppearanceSlot::Helmet:     return TEXT("头盔");
-	case EAppearanceSlot::Beard:      return TEXT("胡须");
-	case EAppearanceSlot::Chest:      return TEXT("上身");
-	case EAppearanceSlot::Sword:      return TEXT("剑");
-	case EAppearanceSlot::Axe:        return TEXT("斧");
-	case EAppearanceSlot::Bow:        return TEXT("弓");
-	case EAppearanceSlot::Shield:     return TEXT("盾");
-	case EAppearanceSlot::Wand:       return TEXT("短杖");
-	case EAppearanceSlot::Staff:      return TEXT("法杖");
-	case EAppearanceSlot::Spear:      return TEXT("矛");
-	case EAppearanceSlot::Blunt:      return TEXT("钝器");
-	case EAppearanceSlot::Crossbow:   return TEXT("弩");
-	case EAppearanceSlot::SubItem:    return TEXT("副手物件");
-	case EAppearanceSlot::Arrow:      return TEXT("箭");
-	case EAppearanceSlot::HelmetHair: return TEXT("盔下发");
-	case EAppearanceSlot::Skin:       return TEXT("肤色");
-	default:                          return TEXT("未知槽位");
+	case EAppearanceSlot::Eye:        return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Eye"));
+	case EAppearanceSlot::Hair:       return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Hair"));
+	case EAppearanceSlot::Helmet:     return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Helmet"));
+	case EAppearanceSlot::Beard:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Beard"));
+	case EAppearanceSlot::Chest:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Chest"));
+	case EAppearanceSlot::Sword:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Sword"));
+	case EAppearanceSlot::Axe:        return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Axe"));
+	case EAppearanceSlot::Bow:        return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Bow"));
+	case EAppearanceSlot::Shield:     return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Shield"));
+	case EAppearanceSlot::Wand:       return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Wand"));
+	case EAppearanceSlot::Staff:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Staff"));
+	case EAppearanceSlot::Spear:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Spear"));
+	case EAppearanceSlot::Blunt:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Blunt"));
+	case EAppearanceSlot::Crossbow:   return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Crossbow"));
+	case EAppearanceSlot::SubItem:    return XWText::Ptr(TEXT("Enum.EAppearanceSlot.SubItem"));
+	case EAppearanceSlot::Arrow:      return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Arrow"));
+	case EAppearanceSlot::HelmetHair: return XWText::Ptr(TEXT("Enum.EAppearanceSlot.HelmetHair"));
+	case EAppearanceSlot::Skin:       return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Skin"));
+	default:                          return XWText::Ptr(TEXT("Enum.EAppearanceSlot.Default"));
 	}
 }
 
@@ -36,11 +37,11 @@ const TCHAR* GetAppearanceColorName(EAppearanceColor Target)
 {
 	switch (Target)
 	{
-	case EAppearanceColor::Skin:  return TEXT("肤色");
-	case EAppearanceColor::Hair:  return TEXT("发色");
-	case EAppearanceColor::Eye:   return TEXT("瞳色");
-	case EAppearanceColor::Beard: return TEXT("须色");
-	default:                      return TEXT("未知染色目标");
+	case EAppearanceColor::Skin:  return XWText::Ptr(TEXT("Enum.EAppearanceColor.Skin"));
+	case EAppearanceColor::Hair:  return XWText::Ptr(TEXT("Enum.EAppearanceColor.Hair"));
+	case EAppearanceColor::Eye:   return XWText::Ptr(TEXT("Enum.EAppearanceColor.Eye"));
+	case EAppearanceColor::Beard: return XWText::Ptr(TEXT("Enum.EAppearanceColor.Beard"));
+	default:                      return XWText::Ptr(TEXT("Enum.EAppearanceColor.Default"));
 	}
 }
 

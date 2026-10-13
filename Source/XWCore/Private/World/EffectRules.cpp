@@ -1,19 +1,20 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectRules.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetExpireReasonName(EExpireReason Reason)
 {
 	switch (Reason)
 	{
-	case EExpireReason::NaturalExpiry:     return TEXT("自然到期");
-	case EExpireReason::UsesExhausted:     return TEXT("次数用尽");
-	case EExpireReason::Dispelled:         return TEXT("被移除");
-	case EExpireReason::Overwritten:       return TEXT("被覆盖");
-	case EExpireReason::SourceInvalidated: return TEXT("来源失效");
-	case EExpireReason::TargetWounded:     return TEXT("目标重伤");
-	case EExpireReason::BattleEnd:         return TEXT("战斗结束");
-	default:                               return TEXT("未知原因");
+	case EExpireReason::NaturalExpiry:     return XWText::Ptr(TEXT("Enum.EExpireReason.NaturalExpiry"));
+	case EExpireReason::UsesExhausted:     return XWText::Ptr(TEXT("Enum.EExpireReason.UsesExhausted"));
+	case EExpireReason::Dispelled:         return XWText::Ptr(TEXT("Enum.EExpireReason.Dispelled"));
+	case EExpireReason::Overwritten:       return XWText::Ptr(TEXT("Enum.EExpireReason.Overwritten"));
+	case EExpireReason::SourceInvalidated: return XWText::Ptr(TEXT("Enum.EExpireReason.SourceInvalidated"));
+	case EExpireReason::TargetWounded:     return XWText::Ptr(TEXT("Enum.EExpireReason.TargetWounded"));
+	case EExpireReason::BattleEnd:         return XWText::Ptr(TEXT("Enum.EExpireReason.BattleEnd"));
+	default:                               return XWText::Ptr(TEXT("Enum.EExpireReason.Default"));
 	}
 }
 
@@ -33,16 +34,16 @@ const TCHAR* GetApplyResultName(EApplyResult Result)
 {
 	switch (Result)
 	{
-	case EApplyResult::Applied:            return TEXT("已施加");
-	case EApplyResult::Refreshed:          return TEXT("已刷新");
-	case EApplyResult::Stacked:            return TEXT("已叠加");
-	case EApplyResult::Replaced:           return TEXT("已替换");
-	case EApplyResult::Suppressed:         return TEXT("被压制");
-	case EApplyResult::RejectedByImmunity: return TEXT("被免疫拒绝");
-	case EApplyResult::RejectedByConflict: return TEXT("被冲突拒绝");
-	case EApplyResult::FailedProbability:  return TEXT("概率未通过");
-	case EApplyResult::IllegalTarget:      return TEXT("目标不合法");
-	default:                               return TEXT("未知结果");
+	case EApplyResult::Applied:            return XWText::Ptr(TEXT("Enum.EApplyResult.Applied"));
+	case EApplyResult::Refreshed:          return XWText::Ptr(TEXT("Enum.EApplyResult.Refreshed"));
+	case EApplyResult::Stacked:            return XWText::Ptr(TEXT("Enum.EApplyResult.Stacked"));
+	case EApplyResult::Replaced:           return XWText::Ptr(TEXT("Enum.EApplyResult.Replaced"));
+	case EApplyResult::Suppressed:         return XWText::Ptr(TEXT("Enum.EApplyResult.Suppressed"));
+	case EApplyResult::RejectedByImmunity: return XWText::Ptr(TEXT("Enum.EApplyResult.RejectedByImmunity"));
+	case EApplyResult::RejectedByConflict: return XWText::Ptr(TEXT("Enum.EApplyResult.RejectedByConflict"));
+	case EApplyResult::FailedProbability:  return XWText::Ptr(TEXT("Enum.EApplyResult.FailedProbability"));
+	case EApplyResult::IllegalTarget:      return XWText::Ptr(TEXT("Enum.EApplyResult.IllegalTarget"));
+	default:                               return XWText::Ptr(TEXT("Enum.EApplyResult.Default"));
 	}
 }
 

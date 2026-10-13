@@ -16,13 +16,14 @@
 #include "World/Treasure.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetProjectKindName(EProjectKind Kind)
 {
 	switch (Kind)
 	{
-	case EProjectKind::Continuous: return TEXT("持续");
-	case EProjectKind::Timed:      return TEXT("有结果");
+	case EProjectKind::Continuous: return XWText::Ptr(TEXT("Enum.EProjectKind.Continuous"));
+	case EProjectKind::Timed:      return XWText::Ptr(TEXT("Enum.EProjectKind.Timed"));
 	default:                       return TEXT("?");
 	}
 }
@@ -134,16 +135,16 @@ const TCHAR* GetResultName(EProjectResult Result)
 {
 	switch (Result)
 	{
-	case EProjectResult::Ok:              return TEXT("可以");
-	case EProjectResult::InvalidCity:     return TEXT("城市无效");
-	case EProjectResult::UnknownProject:  return TEXT("没有这个项目");
-	case EProjectResult::NotUnlocked:     return TEXT("星位图还没解锁");
-	case EProjectResult::NoDistrict:      return TEXT("城里没有这种区域");
-	case EProjectResult::MissingBuilding: return TEXT("区域上缺前置建筑");
-	case EProjectResult::DistrictBusy:    return TEXT("这个区域已经挂着别的项目");
-	case EProjectResult::PoolExhausted:   return TEXT("能抽的术式都抽过了");
-	case EProjectResult::BadCraftOrder:   return TEXT("打造的单子不对");
-	default:                              return TEXT("未知原因");
+	case EProjectResult::Ok:              return XWText::Ptr(TEXT("Enum.EProjectResult.Ok"));
+	case EProjectResult::InvalidCity:     return XWText::Ptr(TEXT("Enum.EProjectResult.InvalidCity"));
+	case EProjectResult::UnknownProject:  return XWText::Ptr(TEXT("Enum.EProjectResult.UnknownProject"));
+	case EProjectResult::NotUnlocked:     return XWText::Ptr(TEXT("Enum.EProjectResult.NotUnlocked"));
+	case EProjectResult::NoDistrict:      return XWText::Ptr(TEXT("Enum.EProjectResult.NoDistrict"));
+	case EProjectResult::MissingBuilding: return XWText::Ptr(TEXT("Enum.EProjectResult.MissingBuilding"));
+	case EProjectResult::DistrictBusy:    return XWText::Ptr(TEXT("Enum.EProjectResult.DistrictBusy"));
+	case EProjectResult::PoolExhausted:   return XWText::Ptr(TEXT("Enum.EProjectResult.PoolExhausted"));
+	case EProjectResult::BadCraftOrder:   return XWText::Ptr(TEXT("Enum.EProjectResult.BadCraftOrder"));
+	default:                              return XWText::Ptr(TEXT("Enum.EProjectResult.Default"));
 	}
 }
 

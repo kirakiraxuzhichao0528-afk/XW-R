@@ -7,17 +7,18 @@
 #include "Hex/HexGrid.h"
 #include "World/ImprovementTypes.h"
 #include "World/WorldMap.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAppealBandName(EAppealBand Band)
 {
 	switch (Band)
 	{
-	case EAppealBand::Disgusting:   return TEXT("恶心");
-	case EAppealBand::Uninviting:   return TEXT("不宜");
-	case EAppealBand::Average:      return TEXT("一般");
-	case EAppealBand::Charming:     return TEXT("迷人");
-	case EAppealBand::Breathtaking: return TEXT("惊艳");
-	default:                        return TEXT("未知");
+	case EAppealBand::Disgusting:   return XWText::Ptr(TEXT("Enum.EAppealBand.Disgusting"));
+	case EAppealBand::Uninviting:   return XWText::Ptr(TEXT("Enum.EAppealBand.Uninviting"));
+	case EAppealBand::Average:      return XWText::Ptr(TEXT("Enum.EAppealBand.Average"));
+	case EAppealBand::Charming:     return XWText::Ptr(TEXT("Enum.EAppealBand.Charming"));
+	case EAppealBand::Breathtaking: return XWText::Ptr(TEXT("Enum.EAppealBand.Breathtaking"));
+	default:                        return XWText::Ptr(TEXT("Enum.EAppealBand.Default"));
 	}
 }
 

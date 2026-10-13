@@ -13,15 +13,16 @@
 #include "World/XWWorld.h"
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTradeLegStateName(ETradeLegState State)
 {
 	switch (State)
 	{
-	case ETradeLegState::Outbound:  return TEXT("在去的路上");
-	case ETradeLegState::Staying:   return TEXT("在对方城里");
-	case ETradeLegState::Returning: return TEXT("在回来的路上");
-	default:                        return TEXT("未知");
+	case ETradeLegState::Outbound:  return XWText::Ptr(TEXT("Enum.ETradeLegState.Outbound"));
+	case ETradeLegState::Staying:   return XWText::Ptr(TEXT("Enum.ETradeLegState.Staying"));
+	case ETradeLegState::Returning: return XWText::Ptr(TEXT("Enum.ETradeLegState.Returning"));
+	default:                        return XWText::Ptr(TEXT("Enum.ETradeLegState.Default"));
 	}
 }
 
@@ -29,16 +30,16 @@ const TCHAR* GetTradeResultName(ETradeResult Result)
 {
 	switch (Result)
 	{
-	case ETradeResult::Ok:              return TEXT("可以开");
-	case ETradeResult::InvalidCity:     return TEXT("城市无效");
-	case ETradeResult::NotUnlocked:     return TEXT("这个文明还不会经商（要研市政的「对外贸易」）");
-	case ETradeResult::SameCity:        return TEXT("起点和终点是同一座城");
-	case ETradeResult::AlreadyHasRoute: return TEXT("这两座城之间已经有商路了");
-	case ETradeResult::TooManyRoutes:   return TEXT("这座城的商路名额满了");
-	case ETradeResult::NoCitizenToSend: return TEXT("城里没人可派");
-	case ETradeResult::Unreachable:     return TEXT("走不到那座城");
-	case ETradeResult::Guarded:         return TEXT("对方对本国戒备，商队进不去");
-	default:                            return TEXT("未知原因");
+	case ETradeResult::Ok:              return XWText::Ptr(TEXT("Enum.ETradeResult.Ok"));
+	case ETradeResult::InvalidCity:     return XWText::Ptr(TEXT("Enum.ETradeResult.InvalidCity"));
+	case ETradeResult::NotUnlocked:     return XWText::Ptr(TEXT("Enum.ETradeResult.NotUnlocked"));
+	case ETradeResult::SameCity:        return XWText::Ptr(TEXT("Enum.ETradeResult.SameCity"));
+	case ETradeResult::AlreadyHasRoute: return XWText::Ptr(TEXT("Enum.ETradeResult.AlreadyHasRoute"));
+	case ETradeResult::TooManyRoutes:   return XWText::Ptr(TEXT("Enum.ETradeResult.TooManyRoutes"));
+	case ETradeResult::NoCitizenToSend: return XWText::Ptr(TEXT("Enum.ETradeResult.NoCitizenToSend"));
+	case ETradeResult::Unreachable:     return XWText::Ptr(TEXT("Enum.ETradeResult.Unreachable"));
+	case ETradeResult::Guarded:         return XWText::Ptr(TEXT("Enum.ETradeResult.Guarded"));
+	default:                            return XWText::Ptr(TEXT("Enum.ETradeResult.Default"));
 	}
 }
 

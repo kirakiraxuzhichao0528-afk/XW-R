@@ -6,14 +6,15 @@
 #include "Entity/EntityRegistry.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetPersonaContestName(EPersonaContest Kind)
 {
 	switch (Kind)
 	{
-	case EPersonaContest::Temptation: return TEXT("诱惑");
-	case EPersonaContest::Debate:     return TEXT("辩论");
-	case EPersonaContest::Domination: return TEXT("意志压制");
+	case EPersonaContest::Temptation: return XWText::Ptr(TEXT("Enum.EPersonaContest.Temptation"));
+	case EPersonaContest::Debate:     return XWText::Ptr(TEXT("Enum.EPersonaContest.Debate"));
+	case EPersonaContest::Domination: return XWText::Ptr(TEXT("Enum.EPersonaContest.Domination"));
 	default:                          return TEXT("?");
 	}
 }

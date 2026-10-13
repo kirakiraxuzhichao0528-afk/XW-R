@@ -17,15 +17,16 @@
 #include "World/ProtagonistTruth.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAbilityDomainName(EAbilityDomain Domain)
 {
 	switch (Domain)
 	{
-	case EAbilityDomain::Know: return TEXT("知");
-	case EAbilityDomain::Time: return TEXT("时");
-	case EAbilityDomain::Gate: return TEXT("门");
-	default:                   return TEXT("未知");
+	case EAbilityDomain::Know: return XWText::Ptr(TEXT("Enum.EAbilityDomain.Know"));
+	case EAbilityDomain::Time: return XWText::Ptr(TEXT("Enum.EAbilityDomain.Time"));
+	case EAbilityDomain::Gate: return XWText::Ptr(TEXT("Enum.EAbilityDomain.Gate"));
+	default:                   return XWText::Ptr(TEXT("Enum.EAbilityDomain.Default"));
 	}
 }
 
@@ -45,10 +46,10 @@ const TCHAR* GetAbilityKindName(EAbilityKind Kind)
 {
 	switch (Kind)
 	{
-	case EAbilityKind::Active:  return TEXT("主动");
-	case EAbilityKind::Passive: return TEXT("被动");
-	case EAbilityKind::OnDeath: return TEXT("死亡时");
-	default:                    return TEXT("未知");
+	case EAbilityKind::Active:  return XWText::Ptr(TEXT("Enum.EAbilityKind.Active"));
+	case EAbilityKind::Passive: return XWText::Ptr(TEXT("Enum.EAbilityKind.Passive"));
+	case EAbilityKind::OnDeath: return XWText::Ptr(TEXT("Enum.EAbilityKind.OnDeath"));
+	default:                    return XWText::Ptr(TEXT("Enum.EAbilityKind.Default"));
 	}
 }
 

@@ -15,16 +15,17 @@
 #include "World/Commands.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetOracleThemeName(EOracleTheme Theme)
 {
 	switch (Theme)
 	{
-	case EOracleTheme::Tutorial:  return TEXT("引导");
-	case EOracleTheme::Restraint: return TEXT("节制");
-	case EOracleTheme::Crusade:   return TEXT("讨伐");
-	case EOracleTheme::Purge:     return TEXT("清洗");
-	default:                      return TEXT("未知");
+	case EOracleTheme::Tutorial:  return XWText::Ptr(TEXT("Enum.EOracleTheme.Tutorial"));
+	case EOracleTheme::Restraint: return XWText::Ptr(TEXT("Enum.EOracleTheme.Restraint"));
+	case EOracleTheme::Crusade:   return XWText::Ptr(TEXT("Enum.EOracleTheme.Crusade"));
+	case EOracleTheme::Purge:     return XWText::Ptr(TEXT("Enum.EOracleTheme.Purge"));
+	default:                      return XWText::Ptr(TEXT("Enum.EOracleTheme.Default"));
 	}
 }
 
@@ -45,12 +46,12 @@ const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement)
 {
 	switch (Requirement)
 	{
-	case EOracleRequirement::OfferAppeasement:    return TEXT("供奉安抚物");
-	case EOracleRequirement::SacrificeMonster:    return TEXT("献倒下的怪物");
-	case EOracleRequirement::SacrificeOwn:        return TEXT("献本国的人");
-	case EOracleRequirement::SacrificeNestMother: return TEXT("献巢母");
-	case EOracleRequirement::SacrificeHeretic:    return TEXT("献信别的神的人");
-	default:                                      return TEXT("未知");
+	case EOracleRequirement::OfferAppeasement:    return XWText::Ptr(TEXT("Enum.EOracleRequirement.OfferAppeasement"));
+	case EOracleRequirement::SacrificeMonster:    return XWText::Ptr(TEXT("Enum.EOracleRequirement.SacrificeMonster"));
+	case EOracleRequirement::SacrificeOwn:        return XWText::Ptr(TEXT("Enum.EOracleRequirement.SacrificeOwn"));
+	case EOracleRequirement::SacrificeNestMother: return XWText::Ptr(TEXT("Enum.EOracleRequirement.SacrificeNestMother"));
+	case EOracleRequirement::SacrificeHeretic:    return XWText::Ptr(TEXT("Enum.EOracleRequirement.SacrificeHeretic"));
+	default:                                      return XWText::Ptr(TEXT("Enum.EOracleRequirement.Default"));
 	}
 }
 
@@ -72,11 +73,11 @@ const TCHAR* GetOracleRewardName(EOracleReward Reward)
 {
 	switch (Reward)
 	{
-	case EOracleReward::TreasuryDivinity:     return TEXT("国库神性");
-	case EOracleReward::ResearchPush:         return TEXT("在研推进");
-	case EOracleReward::AdamChild:            return TEXT("亚当孕育");
-	case EOracleReward::ProtagonistCooldowns: return TEXT("主角冷却清零");
-	default:                                  return TEXT("未知");
+	case EOracleReward::TreasuryDivinity:     return XWText::Ptr(TEXT("Enum.EOracleReward.TreasuryDivinity"));
+	case EOracleReward::ResearchPush:         return XWText::Ptr(TEXT("Enum.EOracleReward.ResearchPush"));
+	case EOracleReward::AdamChild:            return XWText::Ptr(TEXT("Enum.EOracleReward.AdamChild"));
+	case EOracleReward::ProtagonistCooldowns: return XWText::Ptr(TEXT("Enum.EOracleReward.ProtagonistCooldowns"));
+	default:                                  return XWText::Ptr(TEXT("Enum.EOracleReward.Default"));
 	}
 }
 

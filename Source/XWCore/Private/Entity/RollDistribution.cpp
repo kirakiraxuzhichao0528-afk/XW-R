@@ -1,14 +1,15 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Entity/RollDistribution.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetRollShapeName(ERollShape Shape)
 {
 	switch (Shape)
 	{
-	case ERollShape::Uniform:  return TEXT("均匀");
-	case ERollShape::Normal:   return TEXT("正态");
-	case ERollShape::PowerLow: return TEXT("偏低");
+	case ERollShape::Uniform:  return XWText::Ptr(TEXT("Enum.ERollShape.Uniform"));
+	case ERollShape::Normal:   return XWText::Ptr(TEXT("Enum.ERollShape.Normal"));
+	case ERollShape::PowerLow: return XWText::Ptr(TEXT("Enum.ERollShape.PowerLow"));
 	default:                   return TEXT("?");
 	}
 }

@@ -1,15 +1,16 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Progress/ProgressTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetProgressTreeName(EProgressTree Tree)
 {
 	switch (Tree)
 	{
-	case EProgressTree::Technology:    return TEXT("知识");
-	case EProgressTree::Civic:         return TEXT("社会");
-	case EProgressTree::Extraordinary: return TEXT("非凡");
-	default:                           return TEXT("未知");
+	case EProgressTree::Technology:    return XWText::Ptr(TEXT("Enum.EProgressTree.Technology"));
+	case EProgressTree::Civic:         return XWText::Ptr(TEXT("Enum.EProgressTree.Civic"));
+	case EProgressTree::Extraordinary: return XWText::Ptr(TEXT("Enum.EProgressTree.Extraordinary"));
+	default:                           return XWText::Ptr(TEXT("Enum.EProgressTree.Default"));
 	}
 }
 
@@ -40,19 +41,19 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 {
 	switch (Type)
 	{
-	case EUnlockType::District:     return TEXT("区域");
-	case EUnlockType::Building:     return TEXT("建筑");
-	case EUnlockType::Improvement:  return TEXT("改良设施");
-	case EUnlockType::Unit:         return TEXT("单位");
-	case EUnlockType::Government:   return TEXT("政体");
-	case EUnlockType::PolicyCard:   return TEXT("政策卡");
-	case EUnlockType::SequenceRank: return TEXT("序列");
-	case EUnlockType::Other:        return TEXT("规则或能力");
-	case EUnlockType::Project:      return TEXT("项目");
-	case EUnlockType::Wonder:       return TEXT("构筑神迹");
-	case EUnlockType::Equipment:    return TEXT("装备图纸");
-	case EUnlockType::DivineDecree: return TEXT("神令");
-	default:                        return TEXT("其他");
+	case EUnlockType::District:     return XWText::Ptr(TEXT("Enum.EUnlockType.District"));
+	case EUnlockType::Building:     return XWText::Ptr(TEXT("Enum.EUnlockType.Building"));
+	case EUnlockType::Improvement:  return XWText::Ptr(TEXT("Enum.EUnlockType.Improvement"));
+	case EUnlockType::Unit:         return XWText::Ptr(TEXT("Enum.EUnlockType.Unit"));
+	case EUnlockType::Government:   return XWText::Ptr(TEXT("Enum.EUnlockType.Government"));
+	case EUnlockType::PolicyCard:   return XWText::Ptr(TEXT("Enum.EUnlockType.PolicyCard"));
+	case EUnlockType::SequenceRank: return XWText::Ptr(TEXT("Enum.EUnlockType.SequenceRank"));
+	case EUnlockType::Other:        return XWText::Ptr(TEXT("Enum.EUnlockType.Other"));
+	case EUnlockType::Project:      return XWText::Ptr(TEXT("Enum.EUnlockType.Project"));
+	case EUnlockType::Wonder:       return XWText::Ptr(TEXT("Enum.EUnlockType.Wonder"));
+	case EUnlockType::Equipment:    return XWText::Ptr(TEXT("Enum.EUnlockType.Equipment"));
+	case EUnlockType::DivineDecree: return XWText::Ptr(TEXT("Enum.EUnlockType.DivineDecree"));
+	default:                        return XWText::Ptr(TEXT("Enum.EUnlockType.Default"));
 	}
 }
 
@@ -126,16 +127,16 @@ const TCHAR* GetBoostConditionName(EBoostConditionType Type)
 {
 	switch (Type)
 	{
-	case EBoostConditionType::None:                 return TEXT("无");
-	case EBoostConditionType::BuildDistricts:       return TEXT("建区域");
-	case EBoostConditionType::BuildBuildings:       return TEXT("建建筑");
-	case EBoostConditionType::MeetCivilizations:    return TEXT("遇见文明");
-	case EBoostConditionType::ImproveTiles:         return TEXT("改良地块");
-	case EBoostConditionType::EstablishTradeRoutes: return TEXT("建商路");
-	case EBoostConditionType::StoreDivinity:        return TEXT("储存神性");
-	case EBoostConditionType::PerformSacrifices:    return TEXT("献祭");
-	case EBoostConditionType::ResearchNodes:        return TEXT("研究节点");
-	case EBoostConditionType::PersonHoldsDivinity:  return TEXT("有人持有神性");
+	case EBoostConditionType::None:                 return XWText::Ptr(TEXT("Enum.EBoostConditionType.None"));
+	case EBoostConditionType::BuildDistricts:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.BuildDistricts"));
+	case EBoostConditionType::BuildBuildings:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.BuildBuildings"));
+	case EBoostConditionType::MeetCivilizations:    return XWText::Ptr(TEXT("Enum.EBoostConditionType.MeetCivilizations"));
+	case EBoostConditionType::ImproveTiles:         return XWText::Ptr(TEXT("Enum.EBoostConditionType.ImproveTiles"));
+	case EBoostConditionType::EstablishTradeRoutes: return XWText::Ptr(TEXT("Enum.EBoostConditionType.EstablishTradeRoutes"));
+	case EBoostConditionType::StoreDivinity:        return XWText::Ptr(TEXT("Enum.EBoostConditionType.StoreDivinity"));
+	case EBoostConditionType::PerformSacrifices:    return XWText::Ptr(TEXT("Enum.EBoostConditionType.PerformSacrifices"));
+	case EBoostConditionType::ResearchNodes:        return XWText::Ptr(TEXT("Enum.EBoostConditionType.ResearchNodes"));
+	case EBoostConditionType::PersonHoldsDivinity:  return XWText::Ptr(TEXT("Enum.EBoostConditionType.PersonHoldsDivinity"));
 	default:                                        return TEXT("?");
 	}
 }

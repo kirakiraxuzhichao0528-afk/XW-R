@@ -1,19 +1,20 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TileTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTerrainName(ETerrainType Terrain)
 {
 	switch (Terrain)
 	{
-	case ETerrainType::Grassland: return TEXT("草原");
-	case ETerrainType::Plains:    return TEXT("平原");
-	case ETerrainType::Desert:    return TEXT("沙漠");
-	case ETerrainType::Tundra:    return TEXT("苔原");
-	case ETerrainType::Snow:      return TEXT("雪原");
-	case ETerrainType::Coast:     return TEXT("海岸");
-	case ETerrainType::Ocean:     return TEXT("大洋");
-	case ETerrainType::Lake:      return TEXT("湖泊");
+	case ETerrainType::Grassland: return XWText::Ptr(TEXT("Enum.ETerrainType.Grassland"));
+	case ETerrainType::Plains:    return XWText::Ptr(TEXT("Enum.ETerrainType.Plains"));
+	case ETerrainType::Desert:    return XWText::Ptr(TEXT("Enum.ETerrainType.Desert"));
+	case ETerrainType::Tundra:    return XWText::Ptr(TEXT("Enum.ETerrainType.Tundra"));
+	case ETerrainType::Snow:      return XWText::Ptr(TEXT("Enum.ETerrainType.Snow"));
+	case ETerrainType::Coast:     return XWText::Ptr(TEXT("Enum.ETerrainType.Coast"));
+	case ETerrainType::Ocean:     return XWText::Ptr(TEXT("Enum.ETerrainType.Ocean"));
+	case ETerrainType::Lake:      return XWText::Ptr(TEXT("Enum.ETerrainType.Lake"));
 	default:                      return TEXT("?");
 	}
 }
@@ -39,9 +40,9 @@ const TCHAR* GetElevationName(EElevationType Elevation)
 {
 	switch (Elevation)
 	{
-	case EElevationType::Flat:      return TEXT("平地");
-	case EElevationType::Hills:     return TEXT("丘陵");
-	case EElevationType::Mountains: return TEXT("山脉");
+	case EElevationType::Flat:      return XWText::Ptr(TEXT("Enum.EElevationType.Flat"));
+	case EElevationType::Hills:     return XWText::Ptr(TEXT("Enum.EElevationType.Hills"));
+	case EElevationType::Mountains: return XWText::Ptr(TEXT("Enum.EElevationType.Mountains"));
 	default:                        return TEXT("?");
 	}
 }
@@ -62,17 +63,17 @@ const TCHAR* GetFeatureName(EFeatureType Feature)
 {
 	switch (Feature)
 	{
-	case EFeatureType::None:              return TEXT("无");
-	case EFeatureType::Forest:            return TEXT("森林");
-	case EFeatureType::Rainforest:        return TEXT("雨林");
-	case EFeatureType::Marsh:             return TEXT("沼泽");
-	case EFeatureType::Oasis:             return TEXT("绿洲");
-	case EFeatureType::Ice:               return TEXT("冰");
-	case EFeatureType::Floodplains:       return TEXT("泛滥平原");
-	case EFeatureType::Reef:              return TEXT("礁石");
-	case EFeatureType::Volcano:           return TEXT("火山");
-	case EFeatureType::VolcanicSoil:      return TEXT("火山土");
-	case EFeatureType::GeothermalFissure: return TEXT("地热裂缝");
+	case EFeatureType::None:              return XWText::Ptr(TEXT("Enum.EFeatureType.None"));
+	case EFeatureType::Forest:            return XWText::Ptr(TEXT("Enum.EFeatureType.Forest"));
+	case EFeatureType::Rainforest:        return XWText::Ptr(TEXT("Enum.EFeatureType.Rainforest"));
+	case EFeatureType::Marsh:             return XWText::Ptr(TEXT("Enum.EFeatureType.Marsh"));
+	case EFeatureType::Oasis:             return XWText::Ptr(TEXT("Enum.EFeatureType.Oasis"));
+	case EFeatureType::Ice:               return XWText::Ptr(TEXT("Enum.EFeatureType.Ice"));
+	case EFeatureType::Floodplains:       return XWText::Ptr(TEXT("Enum.EFeatureType.Floodplains"));
+	case EFeatureType::Reef:              return XWText::Ptr(TEXT("Enum.EFeatureType.Reef"));
+	case EFeatureType::Volcano:           return XWText::Ptr(TEXT("Enum.EFeatureType.Volcano"));
+	case EFeatureType::VolcanicSoil:      return XWText::Ptr(TEXT("Enum.EFeatureType.VolcanicSoil"));
+	case EFeatureType::GeothermalFissure: return XWText::Ptr(TEXT("Enum.EFeatureType.GeothermalFissure"));
 	default:                              return TEXT("?");
 	}
 }

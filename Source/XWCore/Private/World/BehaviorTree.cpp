@@ -4,16 +4,17 @@
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 {
 	switch (Kind)
 	{
-	case EAITreeKind::Person: return TEXT("普通人");
-	case EAITreeKind::Dispatch: return TEXT("派人");
-	case EAITreeKind::Governor: return TEXT("城主");
-	case EAITreeKind::King: return TEXT("王");
-	case EAITreeKind::Battle: return TEXT("交战");
+	case EAITreeKind::Person: return XWText::Ptr(TEXT("Enum.EAITreeKind.Person"));
+	case EAITreeKind::Dispatch: return XWText::Ptr(TEXT("Enum.EAITreeKind.Dispatch"));
+	case EAITreeKind::Governor: return XWText::Ptr(TEXT("Enum.EAITreeKind.Governor"));
+	case EAITreeKind::King: return XWText::Ptr(TEXT("Enum.EAITreeKind.King"));
+	case EAITreeKind::Battle: return XWText::Ptr(TEXT("Enum.EAITreeKind.Battle"));
 	default: return TEXT("?");
 	}
 }
@@ -49,12 +50,12 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 {
 	switch (Type)
 	{
-	case EAITreeNodeType::Selector:  return TEXT("选择");
-	case EAITreeNodeType::Sequence:  return TEXT("依次");
-	case EAITreeNodeType::All:       return TEXT("全做");
-	case EAITreeNodeType::Action:    return TEXT("动作");
-	case EAITreeNodeType::Condition: return TEXT("条件");
-	case EAITreeNodeType::Decision:  return TEXT("决策");
+	case EAITreeNodeType::Selector:  return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Selector"));
+	case EAITreeNodeType::Sequence:  return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Sequence"));
+	case EAITreeNodeType::All:       return XWText::Ptr(TEXT("Enum.EAITreeNodeType.All"));
+	case EAITreeNodeType::Action:    return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Action"));
+	case EAITreeNodeType::Condition: return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Condition"));
+	case EAITreeNodeType::Decision:  return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Decision"));
 	default: return TEXT("?");
 	}
 }

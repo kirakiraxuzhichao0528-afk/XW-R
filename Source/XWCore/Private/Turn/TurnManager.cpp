@@ -1,19 +1,20 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Turn/TurnManager.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetTurnPhaseName(ETurnPhase Phase)
 {
 	switch (Phase)
 	{
-	case ETurnPhase::TurnBegin:              return TEXT("① 回合开始");
-	case ETurnPhase::GlobalResolution:       return TEXT("② 全局结算");
-	case ETurnPhase::CivilizationResolution: return TEXT("③ 各文明结算");
-	case ETurnPhase::EventCheck:             return TEXT("④ 事件判定");
-	case ETurnPhase::PlayerAction:           return TEXT("⑤ 玩家操作");
-	case ETurnPhase::AIAction:               return TEXT("⑥ AI 行动");
-	case ETurnPhase::TurnEnd:                return TEXT("⑦ 回合结束");
-	default:                                 return TEXT("未知阶段");
+	case ETurnPhase::TurnBegin:              return XWText::Ptr(TEXT("Enum.ETurnPhase.TurnBegin"));
+	case ETurnPhase::GlobalResolution:       return XWText::Ptr(TEXT("Enum.ETurnPhase.GlobalResolution"));
+	case ETurnPhase::CivilizationResolution: return XWText::Ptr(TEXT("Enum.ETurnPhase.CivilizationResolution"));
+	case ETurnPhase::EventCheck:             return XWText::Ptr(TEXT("Enum.ETurnPhase.EventCheck"));
+	case ETurnPhase::PlayerAction:           return XWText::Ptr(TEXT("Enum.ETurnPhase.PlayerAction"));
+	case ETurnPhase::AIAction:               return XWText::Ptr(TEXT("Enum.ETurnPhase.AIAction"));
+	case ETurnPhase::TurnEnd:                return XWText::Ptr(TEXT("Enum.ETurnPhase.TurnEnd"));
+	default:                                 return XWText::Ptr(TEXT("Enum.ETurnPhase.Default"));
 	}
 }
 

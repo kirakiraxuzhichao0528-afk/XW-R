@@ -19,15 +19,16 @@
 #include "World/ResourceTypes.h"
 #include "Story/StoryEngine.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetStoryKindName(EStoryKind Kind)
 {
 	switch (Kind)
 	{
-	case EStoryKind::Opening: return TEXT("开场页");
-	case EStoryKind::Advisor: return TEXT("顾问");
-	case EStoryKind::Dialog:  return TEXT("对话");
-	case EStoryKind::Notice:  return TEXT("布告");
+	case EStoryKind::Opening: return XWText::Ptr(TEXT("Enum.EStoryKind.Opening"));
+	case EStoryKind::Advisor: return XWText::Ptr(TEXT("Enum.EStoryKind.Advisor"));
+	case EStoryKind::Dialog:  return XWText::Ptr(TEXT("Enum.EStoryKind.Dialog"));
+	case EStoryKind::Notice:  return XWText::Ptr(TEXT("Enum.EStoryKind.Notice"));
 	default:                  return TEXT("?");
 	}
 }
@@ -36,8 +37,8 @@ const TCHAR* GetStoryOnceName(EStoryOnce Once)
 {
 	switch (Once)
 	{
-	case EStoryOnce::None:            return TEXT("不限");
-	case EStoryOnce::PerGame:         return TEXT("一局一次");
+	case EStoryOnce::None:            return XWText::Ptr(TEXT("Enum.EStoryOnce.None"));
+	case EStoryOnce::PerGame:         return XWText::Ptr(TEXT("Enum.EStoryOnce.PerGame"));
 	default:                          return TEXT("?");
 	}
 }
@@ -46,10 +47,10 @@ const TCHAR* GetStoryRoleSourceName(EStoryRoleSource Source)
 {
 	switch (Source)
 	{
-	case EStoryRoleSource::Trigger:      return TEXT("触发");
-	case EStoryRoleSource::TriggerOther: return TEXT("触发.对方");
-	case EStoryRoleSource::Pick:         return TEXT("挑");
-	case EStoryRoleSource::Story:        return TEXT("剧情");
+	case EStoryRoleSource::Trigger:      return XWText::Ptr(TEXT("Enum.EStoryRoleSource.Trigger"));
+	case EStoryRoleSource::TriggerOther: return XWText::Ptr(TEXT("Enum.EStoryRoleSource.TriggerOther"));
+	case EStoryRoleSource::Pick:         return XWText::Ptr(TEXT("Enum.EStoryRoleSource.Pick"));
+	case EStoryRoleSource::Story:        return XWText::Ptr(TEXT("Enum.EStoryRoleSource.Story"));
 	default:                             return TEXT("?");
 	}
 }
@@ -58,9 +59,9 @@ const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone)
 {
 	switch (IfGone)
 	{
-	case EStoryIfGone::Skip:    return TEXT("不发生");
-	case EStoryIfGone::SameCiv: return TEXT("同文明换人");
-	case EStoryIfGone::Anyone:  return TEXT("任意换人");
+	case EStoryIfGone::Skip:    return XWText::Ptr(TEXT("Enum.EStoryIfGone.Skip"));
+	case EStoryIfGone::SameCiv: return XWText::Ptr(TEXT("Enum.EStoryIfGone.SameCiv"));
+	case EStoryIfGone::Anyone:  return XWText::Ptr(TEXT("Enum.EStoryIfGone.Anyone"));
 	default:                    return TEXT("?");
 	}
 }
@@ -1401,7 +1402,7 @@ FString GetSpeakerName(const FXWWorld& World, const FStoryDef& Story, const FSto
 	{
 		const FPersonHandle* H = Binding.Roles.Find(Page.Speaker);
 		const FPerson* P = H && H->IsSet() ? World.GetEntities().FindPerson(*H) : nullptr;
-		return P ? P->Name : TEXT("？");
+		return P ? P->Name : XWText::Str(TEXT("Common.QuestionMark"));
 	}
 	const FStorySpeaker* Speaker = FindSpeaker(Page.Speaker);
 	return Speaker ? Speaker->Name : Page.Speaker;

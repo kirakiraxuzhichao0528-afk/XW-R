@@ -12,6 +12,7 @@
 #include "World/NeutralSkillPool.h"
 #include "World/SkillResearch.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWSkillSlots
 {
@@ -46,18 +47,18 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 {
 	switch (Result)
 	{
-	case ESkillSlotResult::Ok:             return TEXT("可以");
-	case ESkillSlotResult::NoPerson:       return TEXT("没有这个人");
-	case ESkillSlotResult::NoCivilization: return TEXT("这个人没有文明");
-	case ESkillSlotResult::BadSlot:        return TEXT("槽号要在 1 ~ 4");
-	case ESkillSlotResult::SlotClosed:     return TEXT("这个槽还没开放");
-	case ESkillSlotResult::NotMortal:      return TEXT("非凡者的槽 1 是晋升时选的神赐术式，不能换");
-	case ESkillSlotResult::UnknownSkill:   return TEXT("中立构筑池里没有这条");
-	case ESkillSlotResult::GradeTooHigh:   return TEXT("等级太高");
-	case ESkillSlotResult::NotUnlocked:    return TEXT("本文明还没解开这条");
-	case ESkillSlotResult::WrongWeapon:    return TEXT("主手武器的兵种不对（空手只能装「全」）");
-	case ESkillSlotResult::EmptySlot:      return TEXT("这个槽没装术式");
-	default:                               return TEXT("未知原因");
+	case ESkillSlotResult::Ok:             return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Ok"));
+	case ESkillSlotResult::NoPerson:       return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NoPerson"));
+	case ESkillSlotResult::NoCivilization: return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NoCivilization"));
+	case ESkillSlotResult::BadSlot:        return XWText::Ptr(TEXT("Enum.ESkillSlotResult.BadSlot"));
+	case ESkillSlotResult::SlotClosed:     return XWText::Ptr(TEXT("Enum.ESkillSlotResult.SlotClosed"));
+	case ESkillSlotResult::NotMortal:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotMortal"));
+	case ESkillSlotResult::UnknownSkill:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.UnknownSkill"));
+	case ESkillSlotResult::GradeTooHigh:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.GradeTooHigh"));
+	case ESkillSlotResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotUnlocked"));
+	case ESkillSlotResult::WrongWeapon:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.WrongWeapon"));
+	case ESkillSlotResult::EmptySlot:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.EmptySlot"));
+	default:                               return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Default"));
 	}
 }
 

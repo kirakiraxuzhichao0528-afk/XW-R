@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Entity/GodTypes.h"
 #include "World/NeutralSkillPool.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetSkillGradeName(ESkillGrade Grade)
 {
@@ -28,8 +29,8 @@ const TCHAR* GetSkillGradeId(ESkillGrade Value)
 
 const TCHAR* GetSkillKindName(ESkillKind Kind)
 {
-	static const TCHAR* Names[] = { TEXT("主动"), TEXT("被动"), TEXT("追击"), TEXT("领域") };
-	return (int32)Kind < UE_ARRAY_COUNT(Names) ? Names[(int32)Kind] : TEXT("?");
+	static const TCHAR* Names[] = { TEXT("Enum.ESkillKind.Active"), TEXT("Enum.ESkillKind.Passive"), TEXT("Enum.ESkillKind.Pursuit"), TEXT("Enum.ESkillKind.Domain") };
+	return (int32)Kind < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Kind]) : TEXT("?");
 }
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillKindName */
@@ -47,8 +48,8 @@ const TCHAR* GetSkillKindId(ESkillKind Value)
 
 const TCHAR* GetSkillWeaponName(ESkillWeapon Weapon)
 {
-	static const TCHAR* Names[] = { TEXT("突袭"), TEXT("阵战"), TEXT("远射"), TEXT("全") };
-	return (int32)Weapon < UE_ARRAY_COUNT(Names) ? Names[(int32)Weapon] : TEXT("?");
+	static const TCHAR* Names[] = { TEXT("Enum.ESkillWeapon.Raid"), TEXT("Enum.ESkillWeapon.Melee"), TEXT("Enum.ESkillWeapon.Ranged"), TEXT("Enum.ESkillWeapon.Any") };
+	return (int32)Weapon < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Weapon]) : TEXT("?");
 }
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillWeaponName */

@@ -8,44 +8,45 @@
 #include "Entity/PersonTypes.h"
 #include "World/Experience.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 {
 	switch (Kind)
 	{
-	case EWorldEventKind::Attacked:            return TEXT("挨打");
-	case EWorldEventKind::Downed:              return TEXT("倒下");
-	case EWorldEventKind::Rescued:             return TEXT("被救");
-	case EWorldEventKind::Executed:            return TEXT("被处决");
-	case EWorldEventKind::EnteredBattle:       return TEXT("进入交战");
-	case EWorldEventKind::LeftBattle:          return TEXT("离开交战");
-	case EWorldEventKind::Promoted:            return TEXT("晋升");
-	case EWorldEventKind::PreachDone:          return TEXT("传教完成");
-	case EWorldEventKind::PreachInterrupted:   return TEXT("传教被打断");
-	case EWorldEventKind::ExploreDone:         return TEXT("探查完");
-	case EWorldEventKind::TrialDone:           return TEXT("闯神迹");
-	case EWorldEventKind::Deported:            return TEXT("被送出境");
-	case EWorldEventKind::PickedUp:            return TEXT("捡到东西");
-	case EWorldEventKind::Built:               return TEXT("建成");
-	case EWorldEventKind::ProjectDelivered:    return TEXT("项目交付");
-	case EWorldEventKind::PopulationChanged:   return TEXT("人口变化");
-	case EWorldEventKind::BorderGrew:          return TEXT("扩边");
-	case EWorldEventKind::CityAttacked:        return TEXT("城防挨打");
-	case EWorldEventKind::ImprovementPillaged: return TEXT("改良被破坏");
-	case EWorldEventKind::UnrestStarted:       return TEXT("信仰动荡开始");
-	case EWorldEventKind::UnrestEnded:         return TEXT("信仰动荡结束");
-	case EWorldEventKind::TradeRouteOpened:    return TEXT("商路建立");
-	case EWorldEventKind::TradeRouteEnded:     return TEXT("商路结束");
-	case EWorldEventKind::RogueSpawned:        return TEXT("冒出失控者");
-	case EWorldEventKind::CityFounded:         return TEXT("建城");
-	case EWorldEventKind::ResearchDone:        return TEXT("研究完成");
-	case EWorldEventKind::DealOffered:         return TEXT("交易提议");
-	case EWorldEventKind::DealAccepted:        return TEXT("交易成交");
-	case EWorldEventKind::DealBroken:          return TEXT("违约");
-	case EWorldEventKind::AgreementExpired:    return TEXT("协议到期");
-	case EWorldEventKind::DelegationArrived:   return TEXT("代表团到达");
-	case EWorldEventKind::Chronicle:           return TEXT("大事");
-	case EWorldEventKind::Evaded:              return TEXT("规避");
+	case EWorldEventKind::Attacked:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Attacked"));
+	case EWorldEventKind::Downed:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.Downed"));
+	case EWorldEventKind::Rescued:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Rescued"));
+	case EWorldEventKind::Executed:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Executed"));
+	case EWorldEventKind::EnteredBattle:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.EnteredBattle"));
+	case EWorldEventKind::LeftBattle:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.LeftBattle"));
+	case EWorldEventKind::Promoted:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Promoted"));
+	case EWorldEventKind::PreachDone:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.PreachDone"));
+	case EWorldEventKind::PreachInterrupted:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.PreachInterrupted"));
+	case EWorldEventKind::ExploreDone:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.ExploreDone"));
+	case EWorldEventKind::TrialDone:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.TrialDone"));
+	case EWorldEventKind::Deported:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Deported"));
+	case EWorldEventKind::PickedUp:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.PickedUp"));
+	case EWorldEventKind::Built:               return XWText::Ptr(TEXT("Enum.EWorldEventKind.Built"));
+	case EWorldEventKind::ProjectDelivered:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.ProjectDelivered"));
+	case EWorldEventKind::PopulationChanged:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.PopulationChanged"));
+	case EWorldEventKind::BorderGrew:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.BorderGrew"));
+	case EWorldEventKind::CityAttacked:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityAttacked"));
+	case EWorldEventKind::ImprovementPillaged: return XWText::Ptr(TEXT("Enum.EWorldEventKind.ImprovementPillaged"));
+	case EWorldEventKind::UnrestStarted:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.UnrestStarted"));
+	case EWorldEventKind::UnrestEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.UnrestEnded"));
+	case EWorldEventKind::TradeRouteOpened:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteOpened"));
+	case EWorldEventKind::TradeRouteEnded:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteEnded"));
+	case EWorldEventKind::RogueSpawned:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.RogueSpawned"));
+	case EWorldEventKind::CityFounded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityFounded"));
+	case EWorldEventKind::ResearchDone:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.ResearchDone"));
+	case EWorldEventKind::DealOffered:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.DealOffered"));
+	case EWorldEventKind::DealAccepted:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.DealAccepted"));
+	case EWorldEventKind::DealBroken:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.DealBroken"));
+	case EWorldEventKind::AgreementExpired:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.AgreementExpired"));
+	case EWorldEventKind::DelegationArrived:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.DelegationArrived"));
+	case EWorldEventKind::Chronicle:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.Chronicle"));
+	case EWorldEventKind::Evaded:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.Evaded"));
 	default:                                   return TEXT("?");
 	}
 }

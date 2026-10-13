@@ -37,6 +37,7 @@
 #include "Progress/PolicyContent.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
+#include "Core/XWText.h"
 
 FXWWorld::FXWWorld()
 {
@@ -1393,15 +1394,15 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 {
 	switch (Result)
 	{
-	case ECityPassResult::Ok:            return TEXT("可以");
-	case ECityPassResult::NoPerson:      return TEXT("人不存在");
-	case ECityPassResult::Incapacitated: return TEXT("重伤走不了");
-	case ECityPassResult::NotInCity:     return TEXT("不在任何城里");
-	case ECityPassResult::NotOnMap:      return TEXT("不在地图上");
-	case ECityPassResult::NotAtOwnCity:  return TEXT("没站在自家文明的城周围一格");
-	case ECityPassResult::CenterFull:    return TEXT("城周围一格都站不了");
-	case ECityPassResult::BadTile:       return TEXT("指定的格子不在城周围一格，或站不了");
-	default:                             return TEXT("未知原因");
+	case ECityPassResult::Ok:            return XWText::Ptr(TEXT("Enum.ECityPassResult.Ok"));
+	case ECityPassResult::NoPerson:      return XWText::Ptr(TEXT("Enum.ECityPassResult.NoPerson"));
+	case ECityPassResult::Incapacitated: return XWText::Ptr(TEXT("Enum.ECityPassResult.Incapacitated"));
+	case ECityPassResult::NotInCity:     return XWText::Ptr(TEXT("Enum.ECityPassResult.NotInCity"));
+	case ECityPassResult::NotOnMap:      return XWText::Ptr(TEXT("Enum.ECityPassResult.NotOnMap"));
+	case ECityPassResult::NotAtOwnCity:  return XWText::Ptr(TEXT("Enum.ECityPassResult.NotAtOwnCity"));
+	case ECityPassResult::CenterFull:    return XWText::Ptr(TEXT("Enum.ECityPassResult.CenterFull"));
+	case ECityPassResult::BadTile:       return XWText::Ptr(TEXT("Enum.ECityPassResult.BadTile"));
+	default:                             return XWText::Ptr(TEXT("Enum.ECityPassResult.Default"));
 	}
 }
 

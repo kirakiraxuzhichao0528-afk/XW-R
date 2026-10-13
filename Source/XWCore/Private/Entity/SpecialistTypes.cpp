@@ -3,6 +3,7 @@
 #include "Entity/SpecialistTypes.h"
 
 #include "Entity/DistrictTypes.h"
+#include "Core/XWText.h"
 
 namespace XWSpecialist
 {
@@ -39,11 +40,11 @@ const TCHAR* GetSpecialistName(EDistrictType District)
 	// ⭐ 名字照文明6 的默认叫法（用户 2026-09-04：「专家名一般可以用默认的」）
 	switch (District)
 	{
-	case EDistrictType::Campus:         return TEXT("科学家");
-	case EDistrictType::HolySite:       return TEXT("祭司");
-	case EDistrictType::Encampment:     return TEXT("指挥官");
+	case EDistrictType::Campus:         return XWText::Ptr(TEXT("Enum.Specialist.Campus"));
+	case EDistrictType::HolySite:       return XWText::Ptr(TEXT("Enum.Specialist.HolySite"));
+	case EDistrictType::Encampment:     return XWText::Ptr(TEXT("Enum.Specialist.Encampment"));
 
-	default:                            return TEXT("（不收专家）");
+	default:                            return XWText::Ptr(TEXT("Enum.Specialist.Default"));
 	}
 }
 

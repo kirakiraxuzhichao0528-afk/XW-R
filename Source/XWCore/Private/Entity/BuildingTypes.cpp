@@ -4,19 +4,20 @@
 
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetBuildingResultName(EBuildingPlacementResult Result)
 {
 	switch (Result)
 	{
-	case EBuildingPlacementResult::Ok:                  return TEXT("可以建造");
-	case EBuildingPlacementResult::UnknownBuilding:     return TEXT("没有这种建筑");
-	case EBuildingPlacementResult::InvalidDistrict:     return TEXT("区域无效");
-	case EBuildingPlacementResult::WrongDistrictType:   return TEXT("不能建在这种区域上");
-	case EBuildingPlacementResult::AlreadyBuilt:        return TEXT("已经建过了");
-	case EBuildingPlacementResult::MissingPrerequisite: return TEXT("缺少前置建筑");
-	case EBuildingPlacementResult::MutexConflict:       return TEXT("这座城已经有同类的另一栋了");
-	default:                                            return TEXT("未知原因");
+	case EBuildingPlacementResult::Ok:                  return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.Ok"));
+	case EBuildingPlacementResult::UnknownBuilding:     return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.UnknownBuilding"));
+	case EBuildingPlacementResult::InvalidDistrict:     return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.InvalidDistrict"));
+	case EBuildingPlacementResult::WrongDistrictType:   return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.WrongDistrictType"));
+	case EBuildingPlacementResult::AlreadyBuilt:        return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.AlreadyBuilt"));
+	case EBuildingPlacementResult::MissingPrerequisite: return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.MissingPrerequisite"));
+	case EBuildingPlacementResult::MutexConflict:       return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.MutexConflict"));
+	default:                                            return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.Default"));
 	}
 }
 
@@ -24,8 +25,8 @@ const TCHAR* GetBuildingAbilityName(EBuildingAbility Ability)
 {
 	switch (Ability)
 	{
-	case EBuildingAbility::None:         return TEXT("无");
-	default:                             return TEXT("未知能力");
+	case EBuildingAbility::None:         return XWText::Ptr(TEXT("Enum.EBuildingAbility.None"));
+	default:                             return XWText::Ptr(TEXT("Enum.EBuildingAbility.Default"));
 	}
 }
 

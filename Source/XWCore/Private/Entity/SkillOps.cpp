@@ -1,16 +1,17 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Entity/SkillOps.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetSkillTypeName(ESkillType Type)
 {
 	switch (Type)
 	{
-	case ESkillType::Command: return TEXT("指挥");   // ⭐ 本作叫「领域」
-	case ESkillType::Active:  return TEXT("主动");
-	case ESkillType::Passive: return TEXT("被动");
-	case ESkillType::Pursuit: return TEXT("追击");
-	default:                  return TEXT("未知");
+	case ESkillType::Command: return XWText::Ptr(TEXT("Enum.ESkillType.Command"));   // ⭐ 本作叫「领域」
+	case ESkillType::Active:  return XWText::Ptr(TEXT("Enum.ESkillType.Active"));
+	case ESkillType::Passive: return XWText::Ptr(TEXT("Enum.ESkillType.Passive"));
+	case ESkillType::Pursuit: return XWText::Ptr(TEXT("Enum.ESkillType.Pursuit"));
+	default:                  return XWText::Ptr(TEXT("Enum.ESkillType.Default"));
 	}
 }
 
@@ -18,13 +19,13 @@ const TCHAR* GetTargetGroupName(ETargetGroup Group)
 {
 	switch (Group)
 	{
-	case ETargetGroup::Self:         return TEXT("自己");
-	case ETargetGroup::AllySingle:   return TEXT("我军单体");
-	case ETargetGroup::AllyGroup:    return TEXT("我军群体");
-	case ETargetGroup::EnemySingle:  return TEXT("敌军单体");
-	case ETargetGroup::EnemyGroup:   return TEXT("敌军群体");
-	case ETargetGroup::AttackTarget: return TEXT("攻击目标");
-	default:                         return TEXT("未知");
+	case ETargetGroup::Self:         return XWText::Ptr(TEXT("Enum.ETargetGroup.Self"));
+	case ETargetGroup::AllySingle:   return XWText::Ptr(TEXT("Enum.ETargetGroup.AllySingle"));
+	case ETargetGroup::AllyGroup:    return XWText::Ptr(TEXT("Enum.ETargetGroup.AllyGroup"));
+	case ETargetGroup::EnemySingle:  return XWText::Ptr(TEXT("Enum.ETargetGroup.EnemySingle"));
+	case ETargetGroup::EnemyGroup:   return XWText::Ptr(TEXT("Enum.ETargetGroup.EnemyGroup"));
+	case ETargetGroup::AttackTarget: return XWText::Ptr(TEXT("Enum.ETargetGroup.AttackTarget"));
+	default:                         return XWText::Ptr(TEXT("Enum.ETargetGroup.Default"));
 	}
 }
 
@@ -32,15 +33,15 @@ const TCHAR* GetDamageFilterName(EDamageFilter Filter)
 {
 	switch (Filter)
 	{
-	case EDamageFilter::All:            return TEXT("全部");
-	case EDamageFilter::BasicAttack:    return TEXT("普攻");
-	case EDamageFilter::ActiveSkill:    return TEXT("主动术式");
-	case EDamageFilter::PursuitSkill:   return TEXT("追击术式");
-	case EDamageFilter::Physical:       return TEXT("攻击");
-	case EDamageFilter::Strategy:       return TEXT("策略");
-	case EDamageFilter::DamageOverTime: return TEXT("持续伤害");
-	case EDamageFilter::Counter:        return TEXT("反击");
-	default:                            return TEXT("未知");
+	case EDamageFilter::All:            return XWText::Ptr(TEXT("Enum.EDamageFilter.All"));
+	case EDamageFilter::BasicAttack:    return XWText::Ptr(TEXT("Enum.EDamageFilter.BasicAttack"));
+	case EDamageFilter::ActiveSkill:    return XWText::Ptr(TEXT("Enum.EDamageFilter.ActiveSkill"));
+	case EDamageFilter::PursuitSkill:   return XWText::Ptr(TEXT("Enum.EDamageFilter.PursuitSkill"));
+	case EDamageFilter::Physical:       return XWText::Ptr(TEXT("Enum.EDamageFilter.Physical"));
+	case EDamageFilter::Strategy:       return XWText::Ptr(TEXT("Enum.EDamageFilter.Strategy"));
+	case EDamageFilter::DamageOverTime: return XWText::Ptr(TEXT("Enum.EDamageFilter.DamageOverTime"));
+	case EDamageFilter::Counter:        return XWText::Ptr(TEXT("Enum.EDamageFilter.Counter"));
+	default:                            return XWText::Ptr(TEXT("Enum.EDamageFilter.Default"));
 	}
 }
 
@@ -65,31 +66,31 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 {
 	switch (Verb)
 	{
-	case EEffectVerb::Damage:            return TEXT("造成伤害");
-	case EEffectVerb::Heal:              return TEXT("恢复兵力");
-	case EEffectVerb::ApplyStatus:       return TEXT("施加状态");
-	case EEffectVerb::RemoveStatus:      return TEXT("移除效果");
-	case EEffectVerb::ConsumeStatus:     return TEXT("消耗状态");
-	case EEffectVerb::DetonateStatus:    return TEXT("引爆状态");
-	case EEffectVerb::ModifyAttribute:   return TEXT("修改属性");
-	case EEffectVerb::ModifyDamageDealt: return TEXT("修改造成的伤害");
-	case EEffectVerb::ModifyDamageTaken: return TEXT("修改受到的伤害");
-	case EEffectVerb::ModifyHealingTaken:  return TEXT("修改受到的恢复");
-	case EEffectVerb::ModifyStatusDuration:return TEXT("修改状态持续");
-	case EEffectVerb::IgnoreAttribute:   return TEXT("无视目标属性");
-	case EEffectVerb::ModifyRange:       return TEXT("修改距离");
-	case EEffectVerb::ExtraAction:       return TEXT("额外行动");
-	case EEffectVerb::Recast:            return TEXT("再次发动");
-	case EEffectVerb::AddTrigger:        return TEXT("挂触发器");
-	case EEffectVerb::Counter:           return TEXT("反击");
-	case EEffectVerb::BasicAttack:       return TEXT("普攻");
-	case EEffectVerb::PickRandom:        return TEXT("随机挑人");
-	case EEffectVerb::ModifySkillChance: return TEXT("修改发动率");
-	case EEffectVerb::ModifySkillRate:   return TEXT("修改伤害率");
-	case EEffectVerb::AllyAttack:        return TEXT("让友方出手");
-	case EEffectVerb::CastSkill:         return TEXT("发动术式");
-	case EEffectVerb::Borrow:            return TEXT("借术");
-	default:                             return TEXT("无");
+	case EEffectVerb::Damage:            return XWText::Ptr(TEXT("Enum.EEffectVerb.Damage"));
+	case EEffectVerb::Heal:              return XWText::Ptr(TEXT("Enum.EEffectVerb.Heal"));
+	case EEffectVerb::ApplyStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.ApplyStatus"));
+	case EEffectVerb::RemoveStatus:      return XWText::Ptr(TEXT("Enum.EEffectVerb.RemoveStatus"));
+	case EEffectVerb::ConsumeStatus:     return XWText::Ptr(TEXT("Enum.EEffectVerb.ConsumeStatus"));
+	case EEffectVerb::DetonateStatus:    return XWText::Ptr(TEXT("Enum.EEffectVerb.DetonateStatus"));
+	case EEffectVerb::ModifyAttribute:   return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyAttribute"));
+	case EEffectVerb::ModifyDamageDealt: return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyDamageDealt"));
+	case EEffectVerb::ModifyDamageTaken: return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyDamageTaken"));
+	case EEffectVerb::ModifyHealingTaken:  return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyHealingTaken"));
+	case EEffectVerb::ModifyStatusDuration:return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyStatusDuration"));
+	case EEffectVerb::IgnoreAttribute:   return XWText::Ptr(TEXT("Enum.EEffectVerb.IgnoreAttribute"));
+	case EEffectVerb::ModifyRange:       return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyRange"));
+	case EEffectVerb::ExtraAction:       return XWText::Ptr(TEXT("Enum.EEffectVerb.ExtraAction"));
+	case EEffectVerb::Recast:            return XWText::Ptr(TEXT("Enum.EEffectVerb.Recast"));
+	case EEffectVerb::AddTrigger:        return XWText::Ptr(TEXT("Enum.EEffectVerb.AddTrigger"));
+	case EEffectVerb::Counter:           return XWText::Ptr(TEXT("Enum.EEffectVerb.Counter"));
+	case EEffectVerb::BasicAttack:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BasicAttack"));
+	case EEffectVerb::PickRandom:        return XWText::Ptr(TEXT("Enum.EEffectVerb.PickRandom"));
+	case EEffectVerb::ModifySkillChance: return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifySkillChance"));
+	case EEffectVerb::ModifySkillRate:   return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifySkillRate"));
+	case EEffectVerb::AllyAttack:        return XWText::Ptr(TEXT("Enum.EEffectVerb.AllyAttack"));
+	case EEffectVerb::CastSkill:         return XWText::Ptr(TEXT("Enum.EEffectVerb.CastSkill"));
+	case EEffectVerb::Borrow:            return XWText::Ptr(TEXT("Enum.EEffectVerb.Borrow"));
+	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
 }
 
@@ -131,24 +132,24 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 {
 	switch (Target)
 	{
-	case EOpTarget::Self:             return TEXT("自己");
-	case EOpTarget::AllySingle:       return TEXT("我军单体");
-	case EOpTarget::AllyGroup:        return TEXT("我军群体");
-	case EOpTarget::EnemySingle:      return TEXT("敌军单体");
-	case EOpTarget::EnemyGroup:       return TEXT("敌军群体");
-	case EOpTarget::AttackTarget:     return TEXT("攻击目标");
-	case EOpTarget::Adjacent:         return TEXT("相邻");
-	case EOpTarget::HighestAttribute: return TEXT("属性最高者");
-	case EOpTarget::LowestTroops:     return TEXT("兵力最低者");
-	case EOpTarget::TriggerSource:    return TEXT("伤害来源");
-	case EOpTarget::TriggerTarget:    return TEXT("被伤害者");
-	case EOpTarget::EnemyFront:       return TEXT("敌方前军");
-	case EOpTarget::EnemyMiddle:      return TEXT("敌方中军");
-	case EOpTarget::EnemyBack:        return TEXT("敌方后军");
-	case EOpTarget::AnyOther:         return TEXT("任意一人");
-	case EOpTarget::FarthestEnemy:    return TEXT("最远的敌人");
-	case EOpTarget::BeyondAttackRange:return TEXT("攻击距离外的敌人");
-	default:                          return TEXT("未知目标");
+	case EOpTarget::Self:             return XWText::Ptr(TEXT("Enum.EOpTarget.Self"));
+	case EOpTarget::AllySingle:       return XWText::Ptr(TEXT("Enum.EOpTarget.AllySingle"));
+	case EOpTarget::AllyGroup:        return XWText::Ptr(TEXT("Enum.EOpTarget.AllyGroup"));
+	case EOpTarget::EnemySingle:      return XWText::Ptr(TEXT("Enum.EOpTarget.EnemySingle"));
+	case EOpTarget::EnemyGroup:       return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyGroup"));
+	case EOpTarget::AttackTarget:     return XWText::Ptr(TEXT("Enum.EOpTarget.AttackTarget"));
+	case EOpTarget::Adjacent:         return XWText::Ptr(TEXT("Enum.EOpTarget.Adjacent"));
+	case EOpTarget::HighestAttribute: return XWText::Ptr(TEXT("Enum.EOpTarget.HighestAttribute"));
+	case EOpTarget::LowestTroops:     return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroops"));
+	case EOpTarget::TriggerSource:    return XWText::Ptr(TEXT("Enum.EOpTarget.TriggerSource"));
+	case EOpTarget::TriggerTarget:    return XWText::Ptr(TEXT("Enum.EOpTarget.TriggerTarget"));
+	case EOpTarget::EnemyFront:       return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyFront"));
+	case EOpTarget::EnemyMiddle:      return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyMiddle"));
+	case EOpTarget::EnemyBack:        return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyBack"));
+	case EOpTarget::AnyOther:         return XWText::Ptr(TEXT("Enum.EOpTarget.AnyOther"));
+	case EOpTarget::FarthestEnemy:    return XWText::Ptr(TEXT("Enum.EOpTarget.FarthestEnemy"));
+	case EOpTarget::BeyondAttackRange:return XWText::Ptr(TEXT("Enum.EOpTarget.BeyondAttackRange"));
+	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
 
@@ -182,27 +183,27 @@ const TCHAR* GetOpConditionName(EOpCondition Cond)
 {
 	switch (Cond)
 	{
-	case EOpCondition::None:             return TEXT("无条件");
-	case EOpCondition::Chance:           return TEXT("概率");
-	case EOpCondition::RoundAtLeast:     return TEXT("第N回合起");
-	case EOpCondition::RoundAtMost:      return TEXT("前N回合");
-	case EOpCondition::TargetHasStatus:  return TEXT("目标有状态");
-	case EOpCondition::SelfHasStatus:    return TEXT("自身有状态");
-	case EOpCondition::AttributeHighest: return TEXT("属性场上最高");
-	case EOpCondition::TroopsBelowRatio: return TEXT("兵力低于比例");
-	case EOpCondition::CumulativeCount:  return TEXT("累计次数");
-	case EOpCondition::TargetHasActed:   return TEXT("目标本回合已行动");
-	case EOpCondition::TriggerDamageIs:  return TEXT("触发伤害是");
-	case EOpCondition::RepeatIs:         return TEXT("第几下");
-	case EOpCondition::TargetIsEnemy:    return TEXT("目标是敌人");
-	case EOpCondition::EveryNth:         return TEXT("每第几次");
-	case EOpCondition::SourceWithin:     return TEXT("伤害来源距离不超过");
-	case EOpCondition::HitThisCastAtLeast:return TEXT("本次被打中至少");
-	case EOpCondition::BranchIs:         return TEXT("分支");
-	case EOpCondition::AttackRangeAbove: return TEXT("攻击距离大于");
-	case EOpCondition::ChosenIntLower:   return TEXT("连环目标智力低于自己");
-	case EOpCondition::ChosenHasStatus:  return TEXT("连环目标处于");
-	default:                             return TEXT("未知条件");
+	case EOpCondition::None:             return XWText::Ptr(TEXT("Enum.EOpCondition.None"));
+	case EOpCondition::Chance:           return XWText::Ptr(TEXT("Enum.EOpCondition.Chance"));
+	case EOpCondition::RoundAtLeast:     return XWText::Ptr(TEXT("Enum.EOpCondition.RoundAtLeast"));
+	case EOpCondition::RoundAtMost:      return XWText::Ptr(TEXT("Enum.EOpCondition.RoundAtMost"));
+	case EOpCondition::TargetHasStatus:  return XWText::Ptr(TEXT("Enum.EOpCondition.TargetHasStatus"));
+	case EOpCondition::SelfHasStatus:    return XWText::Ptr(TEXT("Enum.EOpCondition.SelfHasStatus"));
+	case EOpCondition::AttributeHighest: return XWText::Ptr(TEXT("Enum.EOpCondition.AttributeHighest"));
+	case EOpCondition::TroopsBelowRatio: return XWText::Ptr(TEXT("Enum.EOpCondition.TroopsBelowRatio"));
+	case EOpCondition::CumulativeCount:  return XWText::Ptr(TEXT("Enum.EOpCondition.CumulativeCount"));
+	case EOpCondition::TargetHasActed:   return XWText::Ptr(TEXT("Enum.EOpCondition.TargetHasActed"));
+	case EOpCondition::TriggerDamageIs:  return XWText::Ptr(TEXT("Enum.EOpCondition.TriggerDamageIs"));
+	case EOpCondition::RepeatIs:         return XWText::Ptr(TEXT("Enum.EOpCondition.RepeatIs"));
+	case EOpCondition::TargetIsEnemy:    return XWText::Ptr(TEXT("Enum.EOpCondition.TargetIsEnemy"));
+	case EOpCondition::EveryNth:         return XWText::Ptr(TEXT("Enum.EOpCondition.EveryNth"));
+	case EOpCondition::SourceWithin:     return XWText::Ptr(TEXT("Enum.EOpCondition.SourceWithin"));
+	case EOpCondition::HitThisCastAtLeast:return XWText::Ptr(TEXT("Enum.EOpCondition.HitThisCastAtLeast"));
+	case EOpCondition::BranchIs:         return XWText::Ptr(TEXT("Enum.EOpCondition.BranchIs"));
+	case EOpCondition::AttackRangeAbove: return XWText::Ptr(TEXT("Enum.EOpCondition.AttackRangeAbove"));
+	case EOpCondition::ChosenIntLower:   return XWText::Ptr(TEXT("Enum.EOpCondition.ChosenIntLower"));
+	case EOpCondition::ChosenHasStatus:  return XWText::Ptr(TEXT("Enum.EOpCondition.ChosenHasStatus"));
+	default:                             return XWText::Ptr(TEXT("Enum.EOpCondition.Default"));
 	}
 }
 

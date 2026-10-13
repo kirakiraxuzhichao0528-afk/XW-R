@@ -2,18 +2,19 @@
 
 #include "Entity/DistrictTypes.h"
 #include "World/TileAppeal.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetDistrictTypeName(EDistrictType Type)
 {
 	switch (Type)
 	{
-	case EDistrictType::CityCenter:      return TEXT("市中心");
-	case EDistrictType::HolySite:        return TEXT("圣地");
-	case EDistrictType::Campus:          return TEXT("学院");
-	case EDistrictType::Encampment:      return TEXT("英灵场");
-	case EDistrictType::Preserve:        return TEXT("保护区");
-	case EDistrictType::GovernmentPlaza: return TEXT("政府广场");
-	default:                             return TEXT("未知区域");
+	case EDistrictType::CityCenter:      return XWText::Ptr(TEXT("Enum.EDistrictType.CityCenter"));
+	case EDistrictType::HolySite:        return XWText::Ptr(TEXT("Enum.EDistrictType.HolySite"));
+	case EDistrictType::Campus:          return XWText::Ptr(TEXT("Enum.EDistrictType.Campus"));
+	case EDistrictType::Encampment:      return XWText::Ptr(TEXT("Enum.EDistrictType.Encampment"));
+	case EDistrictType::Preserve:        return XWText::Ptr(TEXT("Enum.EDistrictType.Preserve"));
+	case EDistrictType::GovernmentPlaza: return XWText::Ptr(TEXT("Enum.EDistrictType.GovernmentPlaza"));
+	default:                             return XWText::Ptr(TEXT("Enum.EDistrictType.Default"));
 	}
 }
 
@@ -58,29 +59,29 @@ const TCHAR* GetPlacementResultName(EDistrictPlacementResult Result)
 {
 	switch (Result)
 	{
-	case EDistrictPlacementResult::Ok:                        return TEXT("可以建造");
-	case EDistrictPlacementResult::InvalidCity:               return TEXT("城市无效");
-	case EDistrictPlacementResult::InvalidTile:               return TEXT("地块无效");
-	case EDistrictPlacementResult::TooFarFromCenter:          return TEXT("离城市中心太远");
-	case EDistrictPlacementResult::NotOwnedByCity:            return TEXT("不是这座城的领土");
-	case EDistrictPlacementResult::TileAlreadyHasDistrict:    return TEXT("这一格已经有区域了");
-	case EDistrictPlacementResult::TileHasWonder:             return TEXT("这一格是构筑神迹");
+	case EDistrictPlacementResult::Ok:                        return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.Ok"));
+	case EDistrictPlacementResult::InvalidCity:               return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.InvalidCity"));
+	case EDistrictPlacementResult::InvalidTile:               return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.InvalidTile"));
+	case EDistrictPlacementResult::TooFarFromCenter:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.TooFarFromCenter"));
+	case EDistrictPlacementResult::NotOwnedByCity:            return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NotOwnedByCity"));
+	case EDistrictPlacementResult::TileAlreadyHasDistrict:    return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.TileAlreadyHasDistrict"));
+	case EDistrictPlacementResult::TileHasWonder:             return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.TileHasWonder"));
 	case EDistrictPlacementResult::CityAlreadyHasThisDistrict:
-		return TEXT("这座城已经有这种区域了");
-	case EDistrictPlacementResult::TileIsCityCenter:          return TEXT("不能建在城市中心上");
-	case EDistrictPlacementResult::TerrainNotAllowed:         return TEXT("地形不允许");
-	case EDistrictPlacementResult::NeedsWater:                return TEXT("必须建在水上");
-	case EDistrictPlacementResult::NeedsAdjacentLand:         return TEXT("必须邻接陆地");
-	case EDistrictPlacementResult::NeedsWaterSource:          return TEXT("必须邻接河流/湖泊/绿洲/山脉");
-	case EDistrictPlacementResult::NeedsOpenWater:            return TEXT("必须邻接海岸或湖泊");
-	case EDistrictPlacementResult::NeedsAdjacentCityCenter:   return TEXT("必须邻接城市中心");
-	case EDistrictPlacementResult::ForbiddenNextToCityCenter: return TEXT("不能紧挨城市中心");
-	case EDistrictPlacementResult::NeedsFloodplains:          return TEXT("必须建在泛滥平原上");
-	case EDistrictPlacementResult::NeedsFlatTerrain:          return TEXT("必须建在平地上");
+		return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict"));
+	case EDistrictPlacementResult::TileIsCityCenter:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.TileIsCityCenter"));
+	case EDistrictPlacementResult::TerrainNotAllowed:         return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.TerrainNotAllowed"));
+	case EDistrictPlacementResult::NeedsWater:                return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsWater"));
+	case EDistrictPlacementResult::NeedsAdjacentLand:         return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsAdjacentLand"));
+	case EDistrictPlacementResult::NeedsWaterSource:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsWaterSource"));
+	case EDistrictPlacementResult::NeedsOpenWater:            return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsOpenWater"));
+	case EDistrictPlacementResult::NeedsAdjacentCityCenter:   return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter"));
+	case EDistrictPlacementResult::ForbiddenNextToCityCenter: return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter"));
+	case EDistrictPlacementResult::NeedsFloodplains:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsFloodplains"));
+	case EDistrictPlacementResult::NeedsFlatTerrain:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.NeedsFlatTerrain"));
 	case EDistrictPlacementResult::AlreadyHasOnePerCivilization:
-		return TEXT("每个文明只能有一个");
-	case EDistrictPlacementResult::PopulationTooLow:          return TEXT("人口不足，区域名额已满");
-	default:                                                  return TEXT("未知原因");
+		return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization"));
+	case EDistrictPlacementResult::PopulationTooLow:          return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.PopulationTooLow"));
+	default:                                                  return XWText::Ptr(TEXT("Enum.EDistrictPlacementResult.Default"));
 	}
 }
 

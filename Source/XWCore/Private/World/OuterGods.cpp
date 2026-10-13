@@ -13,13 +13,14 @@
 #include "World/Clamor.h"
 #include "World/Pantheon.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetYogPowerUseName(EYogPowerUse Use)
 {
 	switch (Use)
 	{
-	case EYogPowerUse::Banish: return TEXT("驱逐");
-	default:                   return TEXT("未知用途");
+	case EYogPowerUse::Banish: return XWText::Ptr(TEXT("Enum.EYogPowerUse.Banish"));
+	default:                   return XWText::Ptr(TEXT("Enum.EYogPowerUse.Default"));
 	}
 }
 
@@ -27,10 +28,10 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 {
 	switch (Reason)
 	{
-	case EBarrierLiftReason::None:          return TEXT("还立着");
-	case EBarrierLiftReason::FirstElderGod: return TEXT("首位古神诞生");
-	case EBarrierLiftReason::FallbackEra:   return TEXT("兜底时代到了");
-	default:                                return TEXT("未知原因");
+	case EBarrierLiftReason::None:          return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.None"));
+	case EBarrierLiftReason::FirstElderGod: return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FirstElderGod"));
+	case EBarrierLiftReason::FallbackEra:   return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FallbackEra"));
+	default:                                return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.Default"));
 	}
 }
 
@@ -38,9 +39,9 @@ const TCHAR* GetExpulsionName(EExpulsion Kind)
 {
 	switch (Kind)
 	{
-	case EExpulsion::Banish:    return TEXT("驱逐");
-	case EExpulsion::Intercept: return TEXT("拦截");
-	default:                    return TEXT("未知手段");
+	case EExpulsion::Banish:    return XWText::Ptr(TEXT("Enum.EExpulsion.Banish"));
+	case EExpulsion::Intercept: return XWText::Ptr(TEXT("Enum.EExpulsion.Intercept"));
+	default:                    return XWText::Ptr(TEXT("Enum.EExpulsion.Default"));
 	}
 }
 
@@ -48,15 +49,15 @@ const TCHAR* GetExpulsionResultName(EExpulsionResult Result)
 {
 	switch (Result)
 	{
-	case EExpulsionResult::Done:          return TEXT("成功");
-	case EExpulsionResult::NoSuchGod:     return TEXT("没有这位神");
-	case EExpulsionResult::NotUnlocked:   return TEXT("实力不够");
-	case EExpulsionResult::NoYogPower:    return TEXT("犹格之力已用尽");
-	case EExpulsionResult::WrongPresence: return TEXT("它不在能被这么处置的位置上");
-	case EExpulsionResult::NoAttackers:   return TEXT("没带人去");
-	case EExpulsionResult::AttackFailed:  return TEXT("打输了 —— 它还站在那儿");
-	case EExpulsionResult::Suspended:     return TEXT("打神挂起（H-142，等星空地图）");
-	default:                              return TEXT("未知结果");
+	case EExpulsionResult::Done:          return XWText::Ptr(TEXT("Enum.EExpulsionResult.Done"));
+	case EExpulsionResult::NoSuchGod:     return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoSuchGod"));
+	case EExpulsionResult::NotUnlocked:   return XWText::Ptr(TEXT("Enum.EExpulsionResult.NotUnlocked"));
+	case EExpulsionResult::NoYogPower:    return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoYogPower"));
+	case EExpulsionResult::WrongPresence: return XWText::Ptr(TEXT("Enum.EExpulsionResult.WrongPresence"));
+	case EExpulsionResult::NoAttackers:   return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoAttackers"));
+	case EExpulsionResult::AttackFailed:  return XWText::Ptr(TEXT("Enum.EExpulsionResult.AttackFailed"));
+	case EExpulsionResult::Suspended:     return XWText::Ptr(TEXT("Enum.EExpulsionResult.Suspended"));
+	default:                              return XWText::Ptr(TEXT("Enum.EExpulsionResult.Default"));
 	}
 }
 

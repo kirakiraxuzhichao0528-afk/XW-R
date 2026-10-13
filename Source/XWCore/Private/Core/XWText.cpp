@@ -169,6 +169,14 @@ FString StrF(const TCHAR* Key, const FFormatNamedArguments& Args)
 
 bool Has(const TCHAR* Key) { return Find(Key) != nullptr; }
 
+const TCHAR* Ptr(const TCHAR* Key)
+{
+	static TMap<FString, TUniquePtr<FString>> Pool;   // 按文字去重；TUniquePtr 里的 FString 不随 TMap 扩容搬家
+	const FString Value = Str(Key);
+	if (const TUniquePtr<FString>* Found = Pool.Find(Value)) { return **(*Found); }
+	return **Pool.Add(Value, MakeUnique<FString>(Value));
+}
+
 FText Int(int32 Value) { return FText::FromString(FString::FromInt(Value)); }
 
 FText Num(double Value, int32 Decimals) { return FText::FromString(FString::Printf(TEXT("%.*f"), FMath::Clamp(Decimals, 0, 6), Value)); }

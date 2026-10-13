@@ -8,18 +8,19 @@
 #include "World/ResourceTypes.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 const TCHAR* GetUnitActionName(EUnitAction Action)
 {
 	switch (Action)
 	{
-	case EUnitAction::ClearWoods:       return TEXT("砍伐森林");
-	case EUnitAction::ClearRainforest:  return TEXT("砍伐雨林");
-	case EUnitAction::DrainMarsh:       return TEXT("排干沼泽");
-	case EUnitAction::HarvestCopper:    return TEXT("收获铜");
-	case EUnitAction::HarvestStone:     return TEXT("收获石材");
-	case EUnitAction::HarvestFarmBonus: return TEXT("收获农场加成资源");
-	default:                            return TEXT("未知动作");
+	case EUnitAction::ClearWoods:       return XWText::Ptr(TEXT("Enum.EUnitAction.ClearWoods"));
+	case EUnitAction::ClearRainforest:  return XWText::Ptr(TEXT("Enum.EUnitAction.ClearRainforest"));
+	case EUnitAction::DrainMarsh:       return XWText::Ptr(TEXT("Enum.EUnitAction.DrainMarsh"));
+	case EUnitAction::HarvestCopper:    return XWText::Ptr(TEXT("Enum.EUnitAction.HarvestCopper"));
+	case EUnitAction::HarvestStone:     return XWText::Ptr(TEXT("Enum.EUnitAction.HarvestStone"));
+	case EUnitAction::HarvestFarmBonus: return XWText::Ptr(TEXT("Enum.EUnitAction.HarvestFarmBonus"));
+	default:                            return XWText::Ptr(TEXT("Enum.EUnitAction.Default"));
 	}
 }
 
@@ -42,14 +43,14 @@ const TCHAR* GetUnitActionResultName(EUnitActionResult Result)
 {
 	switch (Result)
 	{
-	case EUnitActionResult::Ok:             return TEXT("可以做");
-	case EUnitActionResult::InvalidPerson:  return TEXT("没有这个人");
-	case EUnitActionResult::NotOnMap:       return TEXT("这个人不在地图上");
-	case EUnitActionResult::NotUnlocked:    return TEXT("这个文明还不会这个动作");
-	case EUnitActionResult::WrongTileHere:  return TEXT("脚下这一格没有可做的对象");
-	case EUnitActionResult::NotInTerritory: return TEXT("不在本文明领土内");
-	case EUnitActionResult::NoMovementLeft: return TEXT("本回合移动力已经用光");
-	default:                                return TEXT("未知原因");
+	case EUnitActionResult::Ok:             return XWText::Ptr(TEXT("Enum.EUnitActionResult.Ok"));
+	case EUnitActionResult::InvalidPerson:  return XWText::Ptr(TEXT("Enum.EUnitActionResult.InvalidPerson"));
+	case EUnitActionResult::NotOnMap:       return XWText::Ptr(TEXT("Enum.EUnitActionResult.NotOnMap"));
+	case EUnitActionResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.EUnitActionResult.NotUnlocked"));
+	case EUnitActionResult::WrongTileHere:  return XWText::Ptr(TEXT("Enum.EUnitActionResult.WrongTileHere"));
+	case EUnitActionResult::NotInTerritory: return XWText::Ptr(TEXT("Enum.EUnitActionResult.NotInTerritory"));
+	case EUnitActionResult::NoMovementLeft: return XWText::Ptr(TEXT("Enum.EUnitActionResult.NoMovementLeft"));
+	default:                                return XWText::Ptr(TEXT("Enum.EUnitActionResult.Default"));
 	}
 }
 
