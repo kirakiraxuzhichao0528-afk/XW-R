@@ -126,10 +126,10 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	const int32 StageCount = Tier + 1;
 	const int32 Stage = FMath::Min(XWLandmarkTrials::GetProgress(World, P->Civilization, State.Landmark), StageCount - 1);
 	const EAttribute Attr = XWLandmarkTrials::GetStageAttribute(State.Landmark, Stage);
-	Out.Title = FString::Printf(TEXT("闯关：%s · %d 档 · 第 %d / %d 关"), *Def->DisplayName, Tier, Stage + 1, StageCount);
+	Out.Title = XWText::Fmt(TEXT("TrialPanel.Title"), TEXT("Landmark"), FText::FromString(Def->DisplayName), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Stages"), XWText::Int(StageCount));
 	const float Minus = World.LandmarkTrialParams.ThresholdPerTier * (float)(Tier - 1);
-	Out.Stage = FString::Printf(TEXT("这一关判%s：按队里%s最高的人算%s；每多一个同伴成功率 +%.0f%%（封顶 95%%）"), GetAttributeName(Attr), GetAttributeName(Attr),
-		Minus > 0.0f ? *FString::Printf(TEXT("，先减 %.0f"), Minus) : TEXT(""), World.LandmarkTrialParams.CompanionBonus);
+	Out.Stage = XWText::Fmt(TEXT("TrialPanel.Stage"), TEXT("Attribute"), FText::FromString(GetAttributeName(Attr)),
+		TEXT("Minus"), FText::FromString(Minus > 0.0f ? XWText::Fmt(TEXT("TrialPanel.Minus"), TEXT("Amount"), XWText::Num(Minus)) : FString()), TEXT("Bonus"), XWText::Num(World.LandmarkTrialParams.CompanionBonus));
 
 	// 队伍：打开的人固定在第一行，候选按这一维从高到低
 	auto Row = [&World, Attr](FPersonHandle H, bool bLeader, bool bSelected)
@@ -139,8 +139,8 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 		M.Person = H;
 		M.bLeader = bLeader;
 		M.bSelected = bSelected;
-		M.Label = FString::Printf(TEXT("%s%s · %s %.0f · 神性 %.0f"), *Q->Name, bLeader ? TEXT("（他自己）") : TEXT(""), GetAttributeName(Attr), Q->GetEffectiveAttribute(Attr), Q->GetHeldDivinity());
-		if (Q->AttacksLeft <= 0) { M.bCanPick = false; M.Why = TEXT("这回合已经行动过"); }
+		M.Label = XWText::Fmt(TEXT("TrialPanel.Member"), TEXT("Name"), FText::FromString(Q->Name), TEXT("Self"), FText::FromString(bLeader ? XWText::Str(TEXT("TrialPanel.Self")) : FString()), TEXT("Attribute"), FText::FromString(GetAttributeName(Attr)), TEXT("Value"), XWText::Num(Q->GetEffectiveAttribute(Attr)), TEXT("Divinity"), XWText::Num(Q->GetHeldDivinity()));
+		if (Q->AttacksLeft <= 0) { M.bCanPick = false; M.Why = XWText::Str(TEXT("TrialPanel.Acted")); }
 		return M;
 	};
 	Out.Members.Add(Row(State.Person, true, true));
@@ -152,17 +152,17 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	TArray<FPersonHandle> Team = { State.Person };
 	Team.Append(State.Companions);
 	Out.Chance = XWLandmarkTrials::GetChance(World, Team, State.Landmark, Stage);
-	Out.ChanceText = FString::Printf(TEXT("成功率 %.0f%%（%d 人）"), Out.Chance * 100.0f, Team.Num());
-	Out.Fail = FString::Printf(TEXT("没过：队里每人掉 %.0f 神性进伤兵池（最少留 1，不会倒下），进度不丢，下回合再试。闯关的人这回合的行动都用完"),
-		World.LandmarkTrialParams.FailDivinityPerTier * (float)Tier);
+	Out.ChanceText = XWText::Fmt(TEXT("TrialPanel.Chance"), TEXT("Percent"), XWText::Num(Out.Chance * 100.0f), TEXT("Count"), XWText::Int(Team.Num()));
+	Out.Fail = XWText::Fmt(TEXT("TrialPanel.Fail"), TEXT("Amount"),
+		XWText::Num(World.LandmarkTrialParams.FailDivinityPerTier * (float)Tier));
 	TArray<FString> Gifts;
 	if (const FLandmarkTrialReward* Reward = Civ ? XWLandmarkTrials::FindReward(Civ->Progress.Era, Tier) : nullptr)
 	{
 		const int32 Tile = TrialNearTile(World, *P, State.Landmark);
 		FName Kind = Tile != INDEX_NONE ? XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile)) : NAME_None;
 		if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
-		if (Reward->Appeasements > 0) { Gifts.Add(FString::Printf(TEXT("安抚物「%s」%d 件（每件 %.0f%% 是优秀）"), *TrialKindName(Kind), Reward->Appeasements, Reward->FineChance)); }
-		if (Reward->Blueprints > 0) { Gifts.Add(FString::Printf(TEXT("本国还没有的 D 级构筑术式图纸 %d 张"), Reward->Blueprints)); }
+		if (Reward->Appeasements > 0) { Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardAppeasement"), TEXT("Kind"), FText::FromString(TrialKindName(Kind)), TEXT("Count"), XWText::Int(Reward->Appeasements), TEXT("Fine"), XWText::Num(Reward->FineChance))); }
+		if (Reward->Blueprints > 0) { Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardBlueprints"), TEXT("Count"), XWText::Int(Reward->Blueprints))); }
 	}
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 	{
@@ -170,11 +170,11 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 		for (FName Skill : Inst.RewardSkills)
 		{
 			const FSignatureSkillDef* SkillDef = XWSignatureSkills::Find(Skill);
-			Gifts.Add(FString::Printf(TEXT("%s 级术式「%s」"), SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?"), SkillDef ? *SkillDef->Name : *Skill.ToString()));
+			Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardSkill"), TEXT("Grade"), FText::FromString(SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?")), TEXT("Skill"), FText::FromString(SkillDef ? SkillDef->Name : Skill.ToString())));
 		}
 		break;
 	}
-	Out.Reward = FString::Printf(TEXT("全部 %d 关过完才给，先通关的文明拿走、神迹随即关闭：%s"), StageCount, Gifts.Num() > 0 ? *FString::Join(Gifts, TEXT("、")) : TEXT("这个时代没有奖励"));
+	Out.Reward = XWText::Fmt(TEXT("TrialPanel.Reward"), TEXT("Stages"), XWText::Int(StageCount), TEXT("Gifts"), FText::FromString(Gifts.Num() > 0 ? FString::Join(Gifts, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("TrialPanel.NoReward"))));
 
 	const ELandmarkTrialResult R = XWLandmarkTrials::CanAttempt(World, Team, State.Landmark);
 	Out.bCanTry = R == ELandmarkTrialResult::Ok;
@@ -183,15 +183,15 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 
 FString XWTrialPanel::Describe(const FXWTrialData& D)
 {
-	if (!D.bValid) { return TEXT("闯关弹窗没开"); }
+	if (!D.bValid) { return TEXT("trial dialog is not open"); }
 	FString S = D.Title + TEXT("\n") + D.Stage;
 	for (int32 I = 0; I < D.Members.Num(); ++I)
 	{
 		const FXWTrialMember& M = D.Members[I];
-		S += FString::Printf(TEXT("\n[%d]%s %s%s"), I, M.bSelected ? TEXT("★") : TEXT("　"), *M.Label, M.bCanPick ? TEXT("") : *(TEXT("（灰：") + M.Why + TEXT("）")));
+		S += FString::Printf(TEXT("\n[%d]%s %s%s"), I, M.bSelected ? TEXT("*") : TEXT(" "), *M.Label, M.bCanPick ? TEXT("") : *(TEXT(" (off: ") + M.Why + TEXT(")")));
 	}
-	S += TEXT("\n") + D.ChanceText + TEXT("\n") + D.Fail + TEXT("\n通关奖励：") + D.Reward;
-	S += D.bCanTry ? FString(TEXT("\n闯这一关：能点")) : TEXT("\n闯这一关：灰：") + D.Why;
+	S += TEXT("\n") + D.ChanceText + TEXT("\n") + D.Fail + TEXT("\nreward: ") + D.Reward;
+	S += D.bCanTry ? FString(TEXT("\nattempt: on")) : TEXT("\nattempt: off: ") + D.Why;
 	return S;
 }
 
@@ -280,13 +280,13 @@ void SXWTrialPanel::Rebuild()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 			[
-				SNew(STextBlock).Text(FText::FromString(M.bCanPick ? M.Label : M.Label + TEXT("（") + M.Why + TEXT("）"))).Font(FXWStyle::Font(EXWFontSize::Body))
+				SNew(STextBlock).Text(FText::FromString(M.bCanPick ? M.Label : M.Label + XWText::Fmt(TEXT("PersonPanel.SlotNote"), TEXT("Note"), FText::FromString(M.Why)))).Font(FXWStyle::Font(EXWFontSize::Body))
 				.ColorAndOpacity(M.bSelected ? XWColors::Paper : XWColors::PaperDim).AutoWrapText(true)
 			]
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(Label).IsEnabled(!M.bLeader && M.bCanPick).bSelected(M.bSelected)
-				.DisabledReason(FText::FromString(M.bLeader ? FString(TEXT("打开的人固定在队里")) : M.Why))
+				.DisabledReason(FText::FromString(M.bLeader ? XWText::Str(TEXT("TrialPanel.LeaderFixed")) : M.Why))
 				.OnClicked_Lambda([this, I]() { OnAction.ExecuteIfBound(0, I); })
 			]
 		];
@@ -295,7 +295,7 @@ void SXWTrialPanel::Rebuild()
 	Section(XWText::Get(TEXT("TrialPanel.Odds")));
 	Line(D->ChanceText, XWColors::GoldHi, EXWFontSize::Body);
 	Line(D->Fail, XWColors::Paper);
-	Line(TEXT("通关奖励：") + D->Reward, XWColors::Paper);
+	Line(XWText::Fmt(TEXT("TrialPanel.RewardLine"), TEXT("Reward"), FText::FromString(D->Reward)), XWColors::Paper);
 	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 	[

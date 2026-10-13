@@ -156,15 +156,40 @@ CityPanel.Work,{Name} ——耕…
 CityPanel.Working,"耕 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,安抚物
+CraftPanel.Bias,（偏{Attribute} +{Percent}%）
 CraftPanel.Cancel,取消（Esc）
+CraftPanel.CannotCraft,这座城现在挂不了打造（要英灵场上有远古密修所、没在打造）
+CraftPanel.CardDetail,加值（品级倍率前）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
+CraftPanel.Certain,必成
+CraftPanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}或高一档）
 CraftPanel.Equipment,装备
 CraftPanel.Luxury,奇珍（决定这件属于哪一套、偏哪一维）
+CraftPanel.LuxuryRow,{Resource} · {Set}套{Bias} · 存量 {Stock}
+CraftPanel.MissingKinds,首都库里没有{Kinds}（{Tier}或高一档）
+CraftPanel.Need,要 {Count} 件：{Kinds}（保底「{Tier}」；高一档算越级：成功率降，成了加值更高）
+CraftPanel.NoBias,（无偏向）
+CraftPanel.NoBlueprint,还没有解锁的装备图纸
+CraftPanel.NoBlueprintHint,还没有解锁的装备图纸（星位图里解锁）
+CraftPanel.NoLuxury,没有存量够的奇珍
+CraftPanel.NoLuxurySet,没有存量够 {Units} 份的成套奇珍
 CraftPanel.NoOption,首都库里没有能顶这一件的
+CraftPanel.None,没有
+CraftPanel.NotReady,凑不出：{Reason}
+CraftPanel.Overtier,越级
 CraftPanel.Pick,选这件
+CraftPanel.PickEquipment,选一件装备
+CraftPanel.PickNumbered,第 {Index} 件：{Label}
+CraftPanel.PickRow,{Kind}（{Tier}）{Count}{Over}
 CraftPanel.Picked,已选
+CraftPanel.PicksIncomplete,安抚物还没挑齐
 CraftPanel.Preview,预计
+CraftPanel.PreviewLine,品级「{Tier}」· 成功率 {Chance} · 加值 {Range} · 结算时扣金币 {Gold}（不够就等着）；失败的话材料全没
+CraftPanel.Quoted,「{Name}」
 CraftPanel.Start,挂上
+CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
+CraftPanel.StrategicNone,战略资源：不要
 CraftPanel.Swap,换…
+CraftPanel.Title,打造 · 在「{City}」的英灵场 · 保底「{Tier}」档 · {Turns} 回合
 
 DealTable.Accept,同意
 DealTable.Clear,清空
@@ -190,28 +215,129 @@ OraclePanel.Oracle,神谕
 OraclePanel.Runs,进行中的仪式
 OraclePanel.Victims,能献的
 
+PersonPanel.Abilities,能力
+PersonPanel.AbilityStep,在 {Step} 做
+PersonPanel.AdamChild,亚当之子
+PersonPanel.Attack,攻击
+PersonPanel.AttackHint,右键点朱砂范围里的敌人或敌城
+PersonPanel.CancelDelegate,取消托管
 PersonPanel.Choose,换…
+PersonPanel.ChooseGear,换{Slot}：首都库里的装备
+PersonPanel.ChooseSkill,装进{Slot}：本国解开过的术式
+PersonPanel.Cooldown,冷却 {Turns}
+PersonPanel.CooldownLeft,还要冷却 {Turns} 回合
+PersonPanel.CostClamor,响动 {Amount}
+PersonPanel.CostDivinity,神性 {Amount}
+PersonPanel.Delegate,托管：{Job}
+PersonPanel.Delegated,托管中：{Job}
+PersonPanel.Downed,倒下
+PersonPanel.Elite,精英（自己行动）
+PersonPanel.EnterCity,进城
+PersonPanel.GodSkillFixed,神赐术式，不能换
+PersonPanel.GoingBlocked,前往第 {Tile} 格 · {Reason}
+PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 回合
+PersonPanel.Health,神性 {Divinity} · 伤兵池 {Wounded}
+PersonPanel.Improve,建{Improvement}
+PersonPanel.InCity,在「{City}」里 · {Doing}
+PersonPanel.IsDowned,倒下了
+PersonPanel.KeyOfGate,门之钥
+PersonPanel.LeaveCity,出城
+PersonPanel.Move,移动
+PersonPanel.MoveHint,右键点一格：走过去，一回合到不了就记成目的地
+PersonPanel.Movement,移动力 {Left} / {Max} · 攻击 {Attacks} 次 · 射程 {Range}
+PersonPanel.NoAttackLeft,这回合攻击次数用完了
+PersonPanel.NoGearForSlot,（没有这个槽能用的）
+PersonPanel.NoMoveLeft,这回合移动力用完了
+PersonPanel.NoOtherSkill,（还没有别的能装）
+PersonPanel.NotOnMap,不在地图上
+PersonPanel.Passive,常驻
+PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
+PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合{Resume}，到期按那时的布道判定。\n
+PersonPanel.PreachEstimate,预计转 {Converted} 人（城里不信的共 {Unbelievers} 人）
+PersonPanel.PreachInterrupt,开始后这一回合的行动用完。离开城边、倒下、进入战斗都会打断
+PersonPanel.PreachKeep,（进度保留，站回城边再继续）。
+PersonPanel.PreachNextGap,；再多转一个，布道还差 {Gap}。
+PersonPanel.PreachPaused,传教暂停：对「{City}」 已 {Done} / {Turns} 回合 · 站回城边点「继续传教」
+PersonPanel.PreachReset,（进度清零）。
+PersonPanel.PreachResume,（已传 {Turns} 回合，接着算）
+PersonPanel.PreachTo,传教：{City}…
+PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 回合
+PersonPanel.Promote,晋升…
+PersonPanel.Ready,能用
+PersonPanel.ResumePreachTo,继续传教：{City}…
+PersonPanel.Returned,已归来 {Count} 次，下次响动 +{Clamor}
+PersonPanel.SentenceEnd,。
+PersonPanel.SkillGrade,{Skill}（{Grade}）
+PersonPanel.SkillSlot,槽 {Slot} {Skill}
+PersonPanel.Slot,槽 {Slot}
+PersonPanel.SlotClosed,还没开放
+PersonPanel.SlotNote,（{Note}）
+PersonPanel.SlotRow,{Slot}：{Content}{Note}
+PersonPanel.Specialist,当专家
+PersonPanel.Standby,待命
+PersonPanel.StandingBy,待命中 · 看见敌人才叫你
+PersonPanel.StopPreach,中止传教
+PersonPanel.TrialAt,闯关：{Landmark}…
+PersonPanel.Unequip,脱
+PersonPanel.Unslot,卸
 
 PolicyPanel.Close,关闭（Esc）
 
+PromotePanel.AnyKinds,任意几种不同的
 PromotePanel.Appeasements,安抚物
+PromotePanel.BonusLater,（挑好安抚物后显示）
 PromotePanel.Cancel,取消（Esc）
+PromotePanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}）
+PromotePanel.GateDivinity,持有神性：{Have}，门槛 {Threshold}（晋升会扣掉一半）{Lack}
+PromotePanel.GateDivinityLack,——不够：再攒一阵
+PromotePanel.GateOk,够
+PromotePanel.GateReason,理性容量：现有 {Have} + 吃下去的 {Stored} = {Total}，门槛 {Threshold}{Lack}
+PromotePanel.GateReasonLack,——不够：这辈子升不上去，除非吃凝固理性更多的安抚物
+PromotePanel.GateShort,不够
 PromotePanel.Gates,两道闸
 PromotePanel.GodSkill,神赐术式（选一条，选定不能换）
+PromotePanel.InCity," · 在「{City}」"
+PromotePanel.Need,要 {Count} 件「{Tier}」：{Kinds}（高一档的算完美晋升，四维给得多，但会降成功率）
+PromotePanel.NeedShrine,要在本国有祭坛的城里（或站在祭坛那格上）
 PromotePanel.NoOption,首都库里没有能顶这一件的
+PromotePanel.NoPerson,没有这个人
+PromotePanel.NotOpen,这一阶的晋升还没开放
+PromotePanel.OtherKind,别的种类
+PromotePanel.Perfect,（完美晋升）
 PromotePanel.Pick,选这条
+PromotePanel.PickGodSkill,选一条神赐术式（选定不能换）
 PromotePanel.Picked,已选
 PromotePanel.Preview,预览
+PromotePanel.PreviewLine,成功率：{Chance} · 四维：{Bonus}
 PromotePanel.Promote,晋升
+PromotePanel.QuotaFull,名额：这条途径的这一阶满了
+PromotePanel.QuotaOk,名额：还有
+PromotePanel.SkillTitle,{Skill}（{Grade} · {Weapons}）
 PromotePanel.Swap,换…
+PromotePanel.Title,晋升：{Name} · {From} → {To}{Where}
 
 StarChart.Close,关闭（Esc）
 StarChart.Hint,滚轮缩放 · 拖动平移 · 点星点看详情
 
+TrialPanel.Acted,这回合已经行动过
 TrialPanel.Cancel,取消（Esc）
+TrialPanel.Chance,成功率 {Percent}%（{Count} 人）
+TrialPanel.Fail,没过：队里每人掉 {Amount} 神性进伤兵池（最少留 1，不会倒下），进度不丢，下回合再试。闯关的人这回合的行动都用完
 TrialPanel.Leader,领队
+TrialPanel.LeaderFixed,打开的人固定在队里
+TrialPanel.Member,{Name}{Self} · {Attribute} {Value} · 神性 {Divinity}
+TrialPanel.Minus,，先减 {Amount}
+TrialPanel.NoReward,这个时代没有奖励
 TrialPanel.Odds,预计
 TrialPanel.Pick,带上
 TrialPanel.Picked,已带上
+TrialPanel.Reward,全部 {Stages} 关过完才给，先通关的文明拿走、神迹随即关闭：{Gifts}
+TrialPanel.RewardAppeasement,安抚物「{Kind}」{Count} 件（每件 {Fine}% 是优秀）
+TrialPanel.RewardBlueprints,本国还没有的 D 级构筑术式图纸 {Count} 张
+TrialPanel.RewardLine,通关奖励：{Reward}
+TrialPanel.RewardSkill,{Grade} 级术式「{Skill}」
+TrialPanel.Self,（他自己）
+TrialPanel.Stage,这一关判{Attribute}：按队里{Attribute}最高的人算{Minus}；每多一个同伴成功率 +{Bonus}%（封顶 95%）
 TrialPanel.Team,队伍（最多 3 人，同格和挨着的本国人）
+TrialPanel.Title,闯关：{Landmark} · {Tier} 档 · 第 {Stage} / {Stages} 关
 TrialPanel.Try,闯这一关

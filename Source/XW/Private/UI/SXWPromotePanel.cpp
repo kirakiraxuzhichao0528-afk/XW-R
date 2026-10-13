@@ -91,12 +91,12 @@ FString XWPromotePanel::CanOpen(const FXWWorld& World, FPersonHandle H, bool& Ou
 {
 	OutShow = false;
 	const FPerson* P = World.GetEntities().FindPerson(H);
-	if (!P) { return TEXT("没有这个人"); }
+	if (!P) { return XWText::Str(TEXT("PromotePanel.NoPerson")); }
 	const FName Pathway = World.GetPathwayOf(H);
-	if (Pathway.IsNone() || P->Rank >= ESequenceRank::QuasiGod || !XWPromotionRecipes::Find(P->Rank, Pathway) || !XWSequencePromotion::FindFor(P->Rank)) { return TEXT("这一阶的晋升还没开放"); }
+	if (Pathway.IsNone() || P->Rank >= ESequenceRank::QuasiGod || !XWPromotionRecipes::Find(P->Rank, Pathway) || !XWSequencePromotion::FindFor(P->Rank)) { return XWText::Str(TEXT("PromotePanel.NotOpen")); }
 	OutShow = true;
 	const EBreakthroughResult R = XWSequence::CanPromote(World, H, PromoteCityOf(World, *P, H), NAME_None, TArray<FItemHandle>());
-	if (R == EBreakthroughResult::NoShrine || R == EBreakthroughResult::NotAtShrine) { return TEXT("要在本国有祭坛的城里（或站在祭坛那格上）"); }
+	if (R == EBreakthroughResult::NoShrine || R == EBreakthroughResult::NotAtShrine) { return XWText::Str(TEXT("PromotePanel.NeedShrine")); }
 	return FString();
 }
 
@@ -143,8 +143,8 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	const ESequenceRank Target = (ESequenceRank)FMath::Min((int32)P->Rank + 1, (int32)ESequenceRank::QuasiGod);
 	Out.City = PromoteCityOf(World, *P, State.Person);
 	const FCity* City = World.GetCities().Find(Out.City);
-	Out.Title = FString::Printf(TEXT("晋升：%s · %s → %s%s"), *P->Name, GetSequenceRankName(P->Rank), GetSequenceRankName(Target),
-		City ? *FString::Printf(TEXT(" · 在「%s」"), *City->Name) : TEXT(""));
+	Out.Title = XWText::Fmt(TEXT("PromotePanel.Title"), TEXT("Name"), FText::FromString(P->Name), TEXT("From"), FText::FromString(GetSequenceRankName(P->Rank)), TEXT("To"), FText::FromString(GetSequenceRankName(Target)),
+		TEXT("Where"), FText::FromString(City ? XWText::Fmt(TEXT("PromotePanel.InCity"), TEXT("City"), FText::FromString(City->Name)) : FString()));
 
 	// 两道闸 + 名额：容量算上挑好的这几件凝固的理性
 	float Stored = 0.0f;
@@ -152,21 +152,21 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	for (FItemHandle H : State.Picks) { if (const FItemInstance* It = World.Items.Find(H)) { Stored += It->StoredReason; Valid.Add(H); } }
 	const float Threshold = GetDivinityThreshold(Target);
 	const bool bReason = P->ReasonCapacity + Stored >= Threshold;
-	Out.Gates.Add(FString::Printf(TEXT("理性容量：现有 %.0f + 吃下去的 %.0f = %.0f，门槛 %.0f%s"), P->ReasonCapacity, Stored, P->ReasonCapacity + Stored, Threshold,
-		bReason ? TEXT("") : TEXT("——不够：这辈子升不上去，除非吃凝固理性更多的安抚物")));
+	Out.Gates.Add(XWText::Fmt(TEXT("PromotePanel.GateReason"), TEXT("Have"), XWText::Num(P->ReasonCapacity), TEXT("Stored"), XWText::Num(Stored), TEXT("Total"), XWText::Num(P->ReasonCapacity + Stored), TEXT("Threshold"), XWText::Num(Threshold),
+		TEXT("Lack"), FText::FromString(bReason ? FString() : XWText::Str(TEXT("PromotePanel.GateReasonLack")))));
 	Out.GateOk.Add(bReason);
 	const bool bDivinity = P->GetHeldDivinity() >= Threshold;
-	Out.Gates.Add(FString::Printf(TEXT("持有神性：%.0f，门槛 %.0f（晋升会扣掉一半）%s"), P->GetHeldDivinity(), Threshold, bDivinity ? TEXT("") : TEXT("——不够：再攒一阵")));
+	Out.Gates.Add(XWText::Fmt(TEXT("PromotePanel.GateDivinity"), TEXT("Have"), XWText::Num(P->GetHeldDivinity()), TEXT("Threshold"), XWText::Num(Threshold), TEXT("Lack"), FText::FromString(bDivinity ? FString() : XWText::Str(TEXT("PromotePanel.GateDivinityLack")))));
 	Out.GateOk.Add(bDivinity);
 	const bool bQuota = XWSequence::HasQuotaOnPathway(World, Pathway, Target);
-	Out.Gates.Add(bQuota ? FString(TEXT("名额：还有")) : FString(TEXT("名额：这条途径的这一阶满了")));
+	Out.Gates.Add(bQuota ? XWText::Str(TEXT("PromotePanel.QuotaOk")) : XWText::Str(TEXT("PromotePanel.QuotaFull")));
 	Out.GateOk.Add(bQuota);
 
 	// 安抚物
 	TArray<FString> Kinds;
 	for (const FName& K : Recipe->Kinds) { Kinds.Add(KindName(K)); }
-	Out.Need = FString::Printf(TEXT("要 %d 件「%s」：%s（高一档的算完美晋升，四维给得多，但会降成功率）"), Cost->Count, GetAppeasementTierName(Cost->Tier),
-		Kinds.Num() > 0 ? *FString::Join(Kinds, TEXT("、")) : TEXT("任意几种不同的"));
+	Out.Need = XWText::Fmt(TEXT("PromotePanel.Need"), TEXT("Count"), XWText::Int(Cost->Count), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Cost->Tier)),
+		TEXT("Kinds"), FText::FromString(Kinds.Num() > 0 ? FString::Join(Kinds, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PromotePanel.AnyKinds"))));
 	for (int32 Slot = 0; Slot < State.Picks.Num(); ++Slot)
 	{
 		FXWPromoteItemRow Row;
@@ -174,12 +174,12 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		if (const FItemInstance* It = World.Items.Find(Row.Item))
 		{
 			Row.bOvertier = (int32)It->Tier > (int32)Cost->Tier;
-			Row.Label = XWItems::Describe(World, Row.Item) + (Row.bOvertier ? TEXT("（完美晋升）") : TEXT(""));
+			Row.Label = XWItems::Describe(World, Row.Item) + (Row.bOvertier ? XWText::Str(TEXT("PromotePanel.Perfect")) : FString());
 		}
 		else
 		{
 			const FName Kind = KindOfSlot(*Recipe, Slot);
-			Row.Label = FString::Printf(TEXT("（空）首都库里没有「%s」（%s）"), Kind.IsNone() ? TEXT("别的种类") : *KindName(Kind), GetAppeasementTierName(Cost->Tier));
+			Row.Label = XWText::Fmt(TEXT("PromotePanel.EmptyPick"), TEXT("Kind"), FText::FromString(Kind.IsNone() ? XWText::Str(TEXT("PromotePanel.OtherKind")) : KindName(Kind)), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Cost->Tier)));
 		}
 		Out.Picks.Add(Row);
 	}
@@ -210,7 +210,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		{
 			FXWPromoteItemRow& Row = Out.Options[I];
 			Row.Label = XWItems::Describe(World, Row.Item) + (Counts[I] > 1 ? FString::Printf(TEXT(" ×%d"), Counts[I]) : FString())
-				+ (Row.bOvertier ? TEXT("（完美晋升）") : TEXT(""));
+				+ (Row.bOvertier ? XWText::Str(TEXT("PromotePanel.Perfect")) : FString());
 		}
 	}
 
@@ -223,7 +223,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		Card.Id = S->Id;
 		TArray<FString> Weapons;
 		for (ESkillWeapon W : S->Weapons) { Weapons.Add(GetSkillWeaponName(W)); }
-		Card.Title = FString::Printf(TEXT("%s（%s · %s）"), *S->Name, GetSkillGradeName(S->Grade), *FString::Join(Weapons, TEXT(" / ")));
+		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Grade"), FText::FromString(GetSkillGradeName(S->Grade)), TEXT("Weapons"), FText::FromString(FString::Join(Weapons, TEXT(" / "))));
 		Card.Detail = S->Effect;
 		Card.bSelected = S->Id == State.GodSkill;
 		Out.Skills.Add(Card);
@@ -239,10 +239,10 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		const float V = Raw[A] * P->Attributes.GetGrowth((EAttribute)A);
 		if (V > 0.0f) { Bonus.Add(FString::Printf(TEXT("%s +%.1f"), GetAttributeName((EAttribute)A), V)); }
 	}
-	Out.Preview = FString::Printf(TEXT("成功率：%s · 四维：%s"), Out.Chance >= 1.0f ? TEXT("必成") : *FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f),
-		Bonus.Num() > 0 ? *FString::Join(Bonus, TEXT("、")) : TEXT("（挑好安抚物后显示）"));
-	if (Valid.Num() < State.Picks.Num()) { Out.Why = TEXT("安抚物还没挑齐"); return; }
-	if (State.GodSkill.IsNone()) { Out.Why = TEXT("选一条神赐术式（选定不能换）"); return; }
+	Out.Preview = XWText::Fmt(TEXT("PromotePanel.PreviewLine"), TEXT("Chance"), FText::FromString(Out.Chance >= 1.0f ? XWText::Str(TEXT("CraftPanel.Certain")) : FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f)),
+		TEXT("Bonus"), FText::FromString(Bonus.Num() > 0 ? FString::Join(Bonus, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PromotePanel.BonusLater"))));
+	if (Valid.Num() < State.Picks.Num()) { Out.Why = XWText::Str(TEXT("CraftPanel.PicksIncomplete")); return; }
+	if (State.GodSkill.IsNone()) { Out.Why = XWText::Str(TEXT("PromotePanel.PickGodSkill")); return; }
 	const EBreakthroughResult R = XWSequence::CanPromote(World, State.Person, Out.City, State.GodSkill, State.Picks);
 	Out.bCanPromote = R == EBreakthroughResult::Ok;
 	Out.Why = Out.bCanPromote ? FString() : GetBreakthroughResultName(R);
@@ -250,15 +250,15 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 
 FString XWPromotePanel::Describe(const FXWPromoteData& D)
 {
-	if (!D.bValid) { return TEXT("晋升弹窗没开（或这一阶没开放）"); }
+	if (!D.bValid) { return TEXT("promote dialog is not open (or this rank is not open)"); }
 	FString S = D.Title;
-	for (int32 I = 0; I < D.Gates.Num(); ++I) { S += FString::Printf(TEXT("\n%s %s"), D.GateOk[I] ? TEXT("[够]") : TEXT("[不够]"), *D.Gates[I]); }
+	for (int32 I = 0; I < D.Gates.Num(); ++I) { S += FString::Printf(TEXT("\n%s %s"), D.GateOk[I] ? TEXT("[ok]") : TEXT("[short]"), *D.Gates[I]); }
 	S += TEXT("\n") + D.Need;
-	for (int32 I = 0; I < D.Picks.Num(); ++I) { S += FString::Printf(TEXT("\n第 %d 件：%s%s"), I, *D.Picks[I].Label, I == D.OpenSlot ? TEXT(" ★展开") : TEXT("")); }
+	for (int32 I = 0; I < D.Picks.Num(); ++I) { S += FString::Printf(TEXT("\npick %d: %s%s"), I, *D.Picks[I].Label, I == D.OpenSlot ? TEXT(" *open") : TEXT("")); }
 	for (int32 I = 0; I < D.Options.Num(); ++I) { S += FString::Printf(TEXT("\n    (%d) %s"), I, *D.Options[I].Label); }
-	for (int32 I = 0; I < D.Skills.Num(); ++I) { S += FString::Printf(TEXT("\n术式[%d]%s %s：%s"), I, D.Skills[I].bSelected ? TEXT("★") : TEXT(""), *D.Skills[I].Title, *D.Skills[I].Detail); }
+	for (int32 I = 0; I < D.Skills.Num(); ++I) { S += FString::Printf(TEXT("\nskill[%d]%s %s: %s"), I, D.Skills[I].bSelected ? TEXT("*") : TEXT(""), *D.Skills[I].Title, *D.Skills[I].Detail); }
 	S += TEXT("\n") + D.Preview;
-	S += D.bCanPromote ? FString(TEXT("\n晋升：能点")) : TEXT("\n晋升：灰：") + D.Why;
+	S += D.bCanPromote ? FString(TEXT("\npromote: on")) : TEXT("\npromote: off: ") + D.Why;
 	return S;
 }
 
@@ -341,7 +341,7 @@ void SXWPromotePanel::Rebuild()
 		]
 	];
 	Section(XWText::Get(TEXT("PromotePanel.Gates")));
-	for (int32 I = 0; I < D->Gates.Num(); ++I) { Line((D->GateOk[I] ? TEXT("够 · ") : TEXT("不够 · ")) + D->Gates[I], D->GateOk[I] ? XWColors::Paper : XWColors::CinnabarHi); }
+	for (int32 I = 0; I < D->Gates.Num(); ++I) { Line((D->GateOk[I] ? XWText::Str(TEXT("PromotePanel.GateOk")) : XWText::Str(TEXT("PromotePanel.GateShort"))) + TEXT(" · ") + D->Gates[I], D->GateOk[I] ? XWColors::Paper : XWColors::CinnabarHi); }
 
 	Section(XWText::Get(TEXT("PromotePanel.Appeasements")));
 	Line(D->Need, XWColors::PaperDim);
@@ -353,7 +353,7 @@ void SXWPromotePanel::Rebuild()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 			[
-				SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("第 %d 件：%s"), I + 1, *R.Label))).Font(FXWStyle::Font(EXWFontSize::Body))
+				SNew(STextBlock).Text(FText::FromString(XWText::Fmt(TEXT("CraftPanel.PickNumbered"), TEXT("Index"), XWText::Int(I + 1), TEXT("Label"), FText::FromString(R.Label)))).Font(FXWStyle::Font(EXWFontSize::Body))
 				.ColorAndOpacity(R.Item.IsSet() ? (R.bOvertier ? XWColors::GoldHi : XWColors::Paper) : XWColors::PaperDim).AutoWrapText(true)
 			]
 			+ SHorizontalBox::Slot().AutoWidth() [ Button(XWText::Get(TEXT("PromotePanel.Swap")), 0, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
