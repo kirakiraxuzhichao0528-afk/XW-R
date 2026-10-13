@@ -37,41 +37,42 @@ FString GetTraitNameFor(FName Pathway, int32 Index)
 	// ⭐ 每位神只有**一份**特质（用户改：2 → 1），所以 Index 正常总是 0。
 	//    ⚠️ 留着编号只是为了将来某位神真的分出多份时不至于重名。
 	//    ⭐⭐ 一份特质对一个准神名额（`GetSequenceQuota(QuasiGod) == 1`）—— 自洽。
-	struct FEntry { const TCHAR* Path; const TCHAR* Name; };
+	struct FEntry { const TCHAR* Path; const TCHAR* Key; };
 	static const FEntry Table[] = {
 		// 犹格索托斯 —— 没有开头也没有尽头，万门共一枢
-		{ TEXT("Path.Yog"),     TEXT("无始无终·万门同枢") },
+		{ TEXT("Path.Yog"),     TEXT("God.Yog.Trait") },
 		// 克苏鲁 —— 它睡着的时候，梦是真的
-		{ TEXT("Path.Slumber"), TEXT("长眠不醒·万梦归真") },
+		{ TEXT("Path.Slumber"), TEXT("God.Slumber.Trait") },
 		// 哈斯塔 —— 读过它名字的人会不停重复它
-		{ TEXT("Path.Yellow"),  TEXT("读之不忘·印随言生") },
+		{ TEXT("Path.Yellow"),  TEXT("God.Yellow.Trait") },
 		// 达贡 —— 血里涨落着不属于自己的海
-		{ TEXT("Path.Deep"),    TEXT("潮起不落·万血归海") },
+		{ TEXT("Path.Deep"),    TEXT("God.Deep.Trait") },
 		// 伊塔库亚 —— 走过的地方留不下脚印
-		{ TEXT("Path.Wind"),    TEXT("行无踪迹·至处即终") },
+		{ TEXT("Path.Wind"),    TEXT("God.Wind.Trait") },
 		// 克图格亚 —— 熄灭之后仍然在烧
-		{ TEXT("Path.Ember"),   TEXT("熄而不灭·烬中重燃") },
+		{ TEXT("Path.Ember"),   TEXT("God.Ember.Trait") },
 		// 察陶古亚 —— 停下来的那段时间不算时间
-		{ TEXT("Path.Torpor"),  TEXT("蛰而不死·时不我行") },
+		{ TEXT("Path.Torpor"),  TEXT("God.Torpor.Trait") },
 		// 伊格 —— 舍掉一层自己才能往前
-		{ TEXT("Path.Scale"),   TEXT("舍身不死·蜕尽还生") },
+		{ TEXT("Path.Scale"),   TEXT("God.Scale.Trait") },
 		// 格赫罗斯 —— 被它看着的东西会慢下来
-		{ TEXT("Path.Gaze"),    TEXT("目及即止·视之成石") },
+		{ TEXT("Path.Gaze"),    TEXT("God.Gaze.Trait") },
 	};
 
 	for (const FEntry& Entry : Table)
 	{
 		if (Pathway == FName(Entry.Path))
 		{
+			const FString Name = XWText::Str(Entry.Key);
 			return Index == 0
-				? FString(Entry.Name)
-				: FString::Printf(TEXT("%s·其%d"), Entry.Name, Index + 1);
+				? Name
+				: XWText::Fmt(TEXT("God.TraitNumbered"), TEXT("Name"), FText::FromString(Name), TEXT("Index"), XWText::Int(Index + 1));
 		}
 	}
 
 	// ⚠️ 表里没有的途径（将来新加的神）——
 	//    ⭐ 退回一个**看得出是没配名字**的串，别静悄悄地给个漂亮名字。
-	return FString::Printf(TEXT("⏳未命名特质(%s)"), *Pathway.ToString());
+	return FString::Printf(TEXT("Unnamed trait (%s)"), *Pathway.ToString());
 }
 
 FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
@@ -84,15 +85,15 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 	switch (Rank)
 	{
 	case ESequenceRank::LowExtraordinary:
-		return FString::Printf(TEXT("初阶%s"), *Pathway.PathwayWord);
+		return XWText::Fmt(TEXT("God.Title.Low"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
 	case ESequenceRank::MidExtraordinary:
-		return FString::Printf(TEXT("中阶%s"), *Pathway.PathwayWord);
+		return XWText::Fmt(TEXT("God.Title.Mid"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
 	case ESequenceRank::HighExtraordinary:
-		return FString::Printf(TEXT("高阶%s"), *Pathway.PathwayWord);
+		return XWText::Fmt(TEXT("God.Title.High"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
 	case ESequenceRank::Saint:
 		return Pathway.SaintTitle;
 	case ESequenceRank::Angel:
-		return FString::Printf(TEXT("%s天使"), *Pathway.AngelWord);
+		return XWText::Fmt(TEXT("God.Title.Angel"), TEXT("Word"), FText::FromString(Pathway.AngelWord));
 
 	case ESequenceRank::QuasiGod:
 		// ⭐⭐⭐ 准神**没有固定称号** —— 它 = 所容纳特质的名字，因人而异。
@@ -100,7 +101,7 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 		//       一张晋升门票。
 		return GetTraitNameFor(Pathway.Id, 0);
 
-	case ESequenceRank::Mortal: return TEXT("凡人");
+	case ESequenceRank::Mortal: return XWText::Str(TEXT("Enum.ESequenceRank.Mortal"));
 	case ESequenceRank::God:    return Pathway.GodName;
 	default:                    return FString();
 	}
@@ -247,10 +248,10 @@ const TArray<FPathwayDef>& GetPathways()
 		//   ⚠️ 这一条是**模板的第一个实例**，其余八条照它的形状填。
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Yog"), TEXT("门之钥"), TEXT("犹格索托斯"),
-				TEXT("一切门扉的看守者，一切道路的终点，无处不在的门之钥"),
-				TEXT("旅行家"), TEXT("记录官"), TEXT("智"),
-				TEXT("光翼"), TEXT("两扇由门缝里漏出来的光凝成的翼"),
+				TEXT("Path.Yog"), XWText::Ptr(TEXT("God.Yog.Name")), XWText::Ptr(TEXT("God.Yog.God")),
+				XWText::Ptr(TEXT("God.Yog.Flavor")),
+				XWText::Ptr(TEXT("God.Yog.PathwayWord")), XWText::Ptr(TEXT("God.Yog.SaintTitle")), XWText::Ptr(TEXT("God.Yog.AngelWord")),
+				XWText::Ptr(TEXT("God.Yog.WingName")), XWText::Ptr(TEXT("God.Yog.WingDesc")),
 				0.35f, 0.10f, 0.35f, 0.20f, 2);
 
 			// ⭐ 照搬率土 `奇门遁甲`（id 200279）：A 级 / 主动 / 距 5 /
@@ -264,12 +265,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⏳ 「跳过全部准备回合」现在**无物可跳**（🔗 H-58）。
 			//    ⭐ 用户：「之后会有啊术式库里很多」——**留着**。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Yog.Signature"), TEXT("无锁之门·汝之所持即吾所持"),
+				TEXT("Skill.Yog.Signature"), XWText::Ptr(TEXT("God.Yog.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::Self, 0.65f,
 				EScalingAttribute::None,
-				TEXT("使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，"
-					 "跳过全部准备回合。⚠️ 不能选中与本术式同名的术式。"
-					 "【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备"));
+				XWText::Ptr(TEXT("God.Yog.Signature.Effect")));
 
 			// ⭐ 翻成指令（阶段 7b-3）。⚠️ 与上面的 `Effect` 原文**并排读**。
 			//    ⚠️⚠️ 池名 `RandomActiveOnField` **按定义就排除同名术式** ——
@@ -282,11 +281,10 @@ const TArray<FPathwayDef>& GetPathways()
 			//    ⚠️ 原页面把两个版本并排放（另一版是「攻击距离 +1」），用户选了这一版。
 			//    ⭐ 原始：S / 指挥 / 距 5 / 敌军群体 3 目标 / 发动 `--` / 15% 受谋略影响。
 			D.Domain = Skill(
-				TEXT("Skill.Yog.Domain"), TEXT("万门之庭"),
+				TEXT("Skill.Yog.Domain"), XWText::Ptr(TEXT("God.Yog.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("本场战斗中，使敌军全体力量、耐力、智力、敏捷各降低 15%（受智力影响）；"
-					 "并使我军全体主动术式距离 +1"));
+				XWText::Ptr(TEXT("God.Yog.Domain.Effect")));
 
 			D.Domain.Ops = {
 				Flag(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("AllAttributes"), -0.15f),
@@ -295,13 +293,12 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::PersistToEnd),
 			};
 
-			D.SaintMutation.Name = TEXT("黄金瞳");
-			D.SaintMutation.Entries[0] = Entry(TEXT("天资"), TEXT("智力属性提高 25%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("颖悟"),
-				TEXT("造成的策略伤害无视目标 10% 的智力"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("洞见"),
-				TEXT("每回合开始时看穿一名敌军的下一次行动：使其本回合造成的伤害降低 20%，"
-					 "且我方对其的首次攻击无视规避"),
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yog.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yog.Saint1.Name")), XWText::Ptr(TEXT("God.Yog.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Yog.Saint2.Name")),
+				XWText::Ptr(TEXT("God.Yog.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Yog.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Yog.Saint3.Effect")),
 				EScalingAttribute::Intelligence);
 
 			// ⭐ 翻成指令（R24）。⚠️ 与上面每条 `Effect` 原文并排读。
@@ -325,10 +322,8 @@ const TArray<FPathwayDef>& GetPathways()
 				}),
 			};
 
-			D.MythicForm.Name = TEXT("万门之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：自身攻击距离与术式距离视为全场，且每回合额外行动一次；"
-				"敌军全体攻击距离 -1、四维 -12%");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Yog.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Yog.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -346,12 +341,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("在地图上留下传送门，最多 2 扇"),
-				TEXT("在地图上留下传送门，最多 3 扇"),
-				TEXT("在地图上留下传送门，最多 6 扇"),
-				TEXT("门可以承载他人通过（此前只能自己走）"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；门之钥的翼是光翼）"),
-				TEXT("瞬移到地图上任意可以站单位的位置"));
+				XWText::Ptr(TEXT("God.Yog.Outside1")),
+				XWText::Ptr(TEXT("God.Yog.Outside2")),
+				XWText::Ptr(TEXT("God.Yog.Outside3")),
+				XWText::Ptr(TEXT("God.Yog.Outside4")),
+				XWText::Ptr(TEXT("God.Yog.Outside5")),
+				XWText::Ptr(TEXT("God.Yog.Outside6")));
 		}
 
 		// ===================================================================
@@ -359,10 +354,10 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Slumber"), TEXT("沉梦"), TEXT("克苏鲁"),
-				TEXT("海底的沉眠者，梦境的执笔人，醒来即末日的沉梦之主"),
-				TEXT("梦游者"), TEXT("筑梦师"), TEXT("寐"),
-				TEXT("梦翼"), TEXT("像水一样晃、看久了会睡着的两扇翼"),
+				TEXT("Path.Slumber"), XWText::Ptr(TEXT("God.Slumber.Name")), XWText::Ptr(TEXT("God.Slumber.God")),
+				XWText::Ptr(TEXT("God.Slumber.Flavor")),
+				XWText::Ptr(TEXT("God.Slumber.PathwayWord")), XWText::Ptr(TEXT("God.Slumber.SaintTitle")), XWText::Ptr(TEXT("God.Slumber.AngelWord")),
+				XWText::Ptr(TEXT("God.Slumber.WingName")), XWText::Ptr(TEXT("God.Slumber.WingDesc")),
 				0.10f, 0.20f, 0.55f, 0.15f, 1);
 
 			// ⭐ 照搬 `奇佐鬼谋`（200692）：S / **自带** / 主动 / 距 5 /
@@ -370,11 +365,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 原先选的是 `浑水摸鱼`，⭐ 2026-09-20 用户定「自带的才能当主技能」，
 			//    而那一条是**拆解**出来的 —— 换掉。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Slumber.Signature"), TEXT("沉梦式·汝等所见皆非真物"),
+				TEXT("Skill.Slumber.Signature"), XWText::Ptr(TEXT("God.Slumber.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::EnemyGroup, 0.35f,
 				EScalingAttribute::Intelligence,
-				TEXT("使自身和友军单体智力属性提高 22%；"
-					 "并使敌军群体随机陷入混乱、暴走、怯战、犹豫状态中的 1 种，持续 2 回合"));
+				XWText::Ptr(TEXT("God.Slumber.Signature.Effect")));
 
 			// ⚠️ 「随机陷入四种控制之一」用**状态组名**表达（缺口 ②）——
 			//    ⭐ `控制组.混乱暴走怯战犹豫` 是一组，执行器从组里随机抽一个。
@@ -389,11 +383,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 原先选的是 `反计之策`（拆解），同上换掉。
 			//    ⭐ 换来的这条**更贴**：它多了「每回合叠加的智力侵蚀」——**越睡越深**。
 			D.Domain = Skill(
-				TEXT("Skill.Slumber.Domain"), TEXT("无醒之梦"),
+				TEXT("Skill.Slumber.Domain"), XWText::Ptr(TEXT("God.Slumber.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("战斗中，使敌军全体智力降低 6%，此效果每回合叠加一次；"
-					 "并在前 3 回合使敌军群体陷入犹豫状态，无法发动主动术式"));
+				XWText::Ptr(TEXT("God.Slumber.Domain.Effect")));
 
 			D.Domain.Ops = {
 				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.06f),
@@ -403,11 +396,11 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::RoundAtMost, 3.0f),
 			};
 
-			D.SaintMutation.Name = TEXT("第三睑");
-			D.SaintMutation.Entries[0] = Entry(TEXT("先知"), TEXT("受策略伤害降低 10%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("天资"), TEXT("智力属性提高 25%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("呓语"),
-				TEXT("每回合开始时，使一名处于控制状态的敌军额外损失其神性上限 5% 的兵力"),
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Slumber.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint1.Name")), XWText::Ptr(TEXT("God.Slumber.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint2.Name")), XWText::Ptr(TEXT("God.Slumber.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Slumber.Saint3.Effect")),
 				EScalingAttribute::Intelligence);
 
 			D.SaintMutation.Entries[0].Ops = {
@@ -428,9 +421,8 @@ const TArray<FPathwayDef>& GetPathways()
 				};
 			}
 
-			D.MythicForm.Name = TEXT("旧日之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：敌军全体每回合开始时有 50% 几率陷入混乱；敌军全体智力 -25%");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Slumber.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Slumber.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.08f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -442,12 +434,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("睡着时可窥视地图上 2 格（无需视野）"),
-				TEXT("睡着时可窥视地图上 3 格"),
-				TEXT("睡着时可窥视地图上 6 格"),
-				TEXT("窥视所见可共享给同文明"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；沉梦的翼是梦翼）"),
-				TEXT("可在任一已窥视过的格子上「醒来」"));
+				XWText::Ptr(TEXT("God.Slumber.Outside1")),
+				XWText::Ptr(TEXT("God.Slumber.Outside2")),
+				XWText::Ptr(TEXT("God.Slumber.Outside3")),
+				XWText::Ptr(TEXT("God.Slumber.Outside4")),
+				XWText::Ptr(TEXT("God.Slumber.Outside5")),
+				XWText::Ptr(TEXT("God.Slumber.Outside6")));
 		}
 
 		// ===================================================================
@@ -455,20 +447,18 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Yellow"), TEXT("黄印"), TEXT("哈斯塔"),
-				TEXT("不可名状者的名字，读过一次就再也放不下的黄印之主"),
-				TEXT("诵读者"), TEXT("传谕官"), TEXT("黄"),
-				TEXT("褴褛之翼"), TEXT("两片破布一样的黄翼，边缘一直在往下掉"),
+				TEXT("Path.Yellow"), XWText::Ptr(TEXT("God.Yellow.Name")), XWText::Ptr(TEXT("God.Yellow.God")),
+				XWText::Ptr(TEXT("God.Yellow.Flavor")),
+				XWText::Ptr(TEXT("God.Yellow.PathwayWord")), XWText::Ptr(TEXT("God.Yellow.SaintTitle")), XWText::Ptr(TEXT("God.Yellow.AngelWord")),
+				XWText::Ptr(TEXT("God.Yellow.WingName")), XWText::Ptr(TEXT("God.Yellow.WingDesc")),
 				0.40f, 0.10f, 0.20f, 0.30f, 2);
 
 			// ⭐ 照搬 `银龙冲阵`（200021）：S / 主动 / 距 5 / 敌军单体 / 发动 50%
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Yellow.Signature"), TEXT("黄印式·汝之名已被念出"),
+				TEXT("Skill.Yellow.Signature"), XWText::Ptr(TEXT("God.Yellow.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::EnemySingle, 0.50f,
 				EScalingAttribute::Strength,
-				TEXT("随机对敌军单体发动 2 次攻击（伤害率 150%），每次目标独立判断；"
-					 "并使首次受到攻击的敌军单体受到攻击与策略攻击伤害提高 20%（受力量影响），"
-					 "持续至战斗结束，最多叠加 3 次"));
+				XWText::Ptr(TEXT("God.Yellow.Signature.Effect")));
 
 			D.SignatureSkill.Ops = {
 				Damage(EOpTarget::EnemySingle, 1.50f, 2, EOpFlags::IndependentTargets),
@@ -483,12 +473,10 @@ const TArray<FPathwayDef>& GetPathways()
 			//       领域是**传染**（溢到相邻）——「读过它名字的人会不停重复它，
 			//       而且会传给旁边的人」。
 			D.Domain = Skill(
-				TEXT("Skill.Yellow.Domain"), TEXT("回声不绝"),
+				TEXT("Skill.Yellow.Domain"), XWText::Ptr(TEXT("God.Yellow.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::AllyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("我军全体施加的策略伤害在生效时，会对目标相邻的敌军额外造成一次策略伤害"
-					 "（伤害率为原伤害率的 15%，受智力影响）；"
-					 "此比例每回合结束时额外提升 5%（受智力影响），可叠加，持续至战斗结束"));
+				XWText::Ptr(TEXT("God.Yellow.Domain.Effect")));
 
 			// ⭐ 「我军策略伤害生效时溢到相邻」= 挂一个触发器。
 			//    ⚠️ `Filter=Strategy` 就是缺口 ⑦ 要的**事件过滤器**。
@@ -507,13 +495,12 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Domain.Ops = { Grow(T, EValueGrowth::PerRound, +0.05f) };
 			}
 
-			D.SaintMutation.Name = TEXT("复诵之口");
-			D.SaintMutation.Entries[0] = Entry(TEXT("亢厉"),
-				TEXT("主动及追击主术式伤害提高 10%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("骁锐"), TEXT("力量属性提高 20%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("不可名状"),
-				TEXT("自身造成伤害后使目标叠 1 层【印】；每层使其受到的所有伤害 +3%，"
-					 "持续至战斗结束，最多 8 层"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yellow.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint1.Name")),
+				XWText::Ptr(TEXT("God.Yellow.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint2.Name")), XWText::Ptr(TEXT("God.Yellow.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Yellow.Saint3.Effect")));
 
 			// ⚠️ 「主动**及**追击」是**两个**过滤器 —— ⭐ 条件不做「或」，
 			//    所以**拆成两条 op**（模板 §1.2b 之外的那条同样规矩）。
@@ -535,10 +522,8 @@ const TArray<FPathwayDef>& GetPathways()
 					ETriggerCountUnit::PerHitTarget),
 			};
 
-			D.MythicForm.Name = TEXT("黄衣之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：自身每次造成伤害后立刻再发动一次同源攻击（每回合最多 3 次）；"
-				"自身造成的所有伤害 +30%");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Yellow.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Yellow.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.12f;
 			D.MythicForm.AutoReleaseRatio    = 0.25f;
 
@@ -556,12 +541,12 @@ const TArray<FPathwayDef>& GetPathways()
 			}
 
 			Outside(D,
-				TEXT("在地图上留下【黄印】，最多 2 格；印上的单位持续暴露"),
-				TEXT("在地图上留下【黄印】，最多 3 格"),
-				TEXT("在地图上留下【黄印】，最多 6 格"),
-				TEXT("黄印会自己传染给经过的单位"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；黄印的翼是褴褛之翼）"),
-				TEXT("任一带黄印的单位可被强制召唤到身边"));
+				XWText::Ptr(TEXT("God.Yellow.Outside1")),
+				XWText::Ptr(TEXT("God.Yellow.Outside2")),
+				XWText::Ptr(TEXT("God.Yellow.Outside3")),
+				XWText::Ptr(TEXT("God.Yellow.Outside4")),
+				XWText::Ptr(TEXT("God.Yellow.Outside5")),
+				XWText::Ptr(TEXT("God.Yellow.Outside6")));
 		}
 
 		// ===================================================================
@@ -569,21 +554,19 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Deep"), TEXT("潮汐"), TEXT("达贡"),
-				TEXT("深海的父亲，涨落的主人，血里有海的潮汐之神"),
-				TEXT("泅水者"), TEXT("引潮官"), TEXT("渊"),
-				TEXT("鳍翼"), TEXT("两片半透明、张开时有水流下来的鳍"),
+				TEXT("Path.Deep"), XWText::Ptr(TEXT("God.Deep.Name")), XWText::Ptr(TEXT("God.Deep.God")),
+				XWText::Ptr(TEXT("God.Deep.Flavor")),
+				XWText::Ptr(TEXT("God.Deep.PathwayWord")), XWText::Ptr(TEXT("God.Deep.SaintTitle")), XWText::Ptr(TEXT("God.Deep.AngelWord")),
+				XWText::Ptr(TEXT("God.Deep.WingName")), XWText::Ptr(TEXT("God.Deep.WingDesc")),
 				0.30f, 0.40f, 0.20f, 0.10f, 2);
 
 			// ⭐ 照搬 `自擅江表`（200283）：S / 主动 / 距 5 / 敌我群体 / 发动 50%
 			//    ⚠️ 「对友军群体发动攻击」是原文就有的**代价** —— 涨潮先淹自己人。照留。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Deep.Signature"), TEXT("涨潮式·万血终归此海"),
+				TEXT("Skill.Deep.Signature"), XWText::Ptr(TEXT("God.Deep.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::EnemyGroup, 0.50f,
 				EScalingAttribute::Intelligence,
-				TEXT("对友军群体发动一次攻击（伤害率 60%）并恢复自身兵力（恢复率 120%，受智力影响）；"
-					 "随后对敌军群体发动一次猛烈策略攻击（伤害率 160%，受智力影响），"
-					 "每次发动后该策略攻击伤害率 +30%，可叠加至战斗结束"));
+				XWText::Ptr(TEXT("God.Deep.Signature.Effect")));
 
 			// ⚠️ 第一条**打自己人** —— ⭐ 原文如此（涨潮先淹自己人），不是笔误。
 			D.SignatureSkill.Ops = {
@@ -596,10 +579,10 @@ const TArray<FPathwayDef>& GetPathways()
 
 			// ⭐ 照搬 `洛水佳人`（200015）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
 			D.Domain = Skill(
-				TEXT("Skill.Deep.Domain"), TEXT("涨潮不退"),
+				TEXT("Skill.Deep.Domain"), XWText::Ptr(TEXT("God.Deep.Domain.Name")),
 				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("本场战斗中，我军全体每回合有 80% 几率恢复兵力（恢复率 90%，受智力影响）"));
+				XWText::Ptr(TEXT("God.Deep.Domain.Effect")));
 
 			{
 				FEffectOp H = If(Heal(EOpTarget::AllyGroup, 0.90f),
@@ -608,11 +591,11 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Domain.Ops = { H };
 			}
 
-			D.SaintMutation.Name = TEXT("鳃与蹼");
-			D.SaintMutation.Entries[0] = Entry(TEXT("稳固"), TEXT("耐力属性提高 25%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("抖擞"), TEXT("自身受到的恢复效果提高 25%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("涨落"),
-				TEXT("自身兵力每低于上限 10%，造成的所有伤害 +6%，最多 5 层"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Deep.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Deep.Saint1.Name")), XWText::Ptr(TEXT("God.Deep.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Deep.Saint2.Name")), XWText::Ptr(TEXT("God.Deep.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Deep.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Deep.Saint3.Effect")));
 
 			D.SaintMutation.Entries[0].Ops = {
 				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Endurance"), +0.25f),
@@ -634,10 +617,8 @@ const TArray<FPathwayDef>& GetPathways()
 			//    ⭐⭐ **代价就不成其为代价**，这个形态会变成「开着不下线」。
 			//    ⭐ 15% 之后净 -5%/回合，它仍是九条里**撑得最久**的那一个 ——
 			//       正合达贡：不是打得猛，是**泡得久**。
-			D.MythicForm.Name = TEXT("深潜之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：自身受到的所有伤害 -40%；每次受到伤害后对伤害来源反击（伤害率 150%）；"
-				"每回合开始时恢复神性上限 10% 的兵力");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Deep.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Deep.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.15f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -655,12 +636,12 @@ const TArray<FPathwayDef>& GetPathways()
 			}
 
 			Outside(D,
-				TEXT("沿水域移动不消耗移动力，每回合最多 2 格"),
-				TEXT("沿水域移动不消耗移动力，每回合最多 3 格"),
-				TEXT("沿水域移动不消耗移动力，每回合最多 6 格"),
-				TEXT("可带整支队伍一起走水路"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；潮汐的翼是鳍翼）"),
-				TEXT("可在任意相连水域之间瞬移"));
+				XWText::Ptr(TEXT("God.Deep.Outside1")),
+				XWText::Ptr(TEXT("God.Deep.Outside2")),
+				XWText::Ptr(TEXT("God.Deep.Outside3")),
+				XWText::Ptr(TEXT("God.Deep.Outside4")),
+				XWText::Ptr(TEXT("God.Deep.Outside5")),
+				XWText::Ptr(TEXT("God.Deep.Outside6")));
 		}
 
 		// ===================================================================
@@ -668,21 +649,19 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Wind"), TEXT("步风"), TEXT("伊塔库亚"),
-				TEXT("走在风里的猎手，留不下脚印的那一位，追上即终结的步风之主"),
-				TEXT("疾行者"), TEXT("追猎官"), TEXT("疾"),
-				TEXT("风翼"), TEXT("看不见，只看得见它经过时空气的扭曲"),
+				TEXT("Path.Wind"), XWText::Ptr(TEXT("God.Wind.Name")), XWText::Ptr(TEXT("God.Wind.God")),
+				XWText::Ptr(TEXT("God.Wind.Flavor")),
+				XWText::Ptr(TEXT("God.Wind.PathwayWord")), XWText::Ptr(TEXT("God.Wind.SaintTitle")), XWText::Ptr(TEXT("God.Wind.AngelWord")),
+				XWText::Ptr(TEXT("God.Wind.WingName")), XWText::Ptr(TEXT("God.Wind.WingDesc")),
 				0.25f, 0.10f, 0.15f, 0.50f, 1);
 
 			// ⭐ 照搬 `万军取首`（200292）：S / 追击 / **无距离** / 攻击目标 / 发动 40%
 			//    ⚠️ 原文打「敌方**大营**」—— ⭐ 本作站位是前/中/后，映射为**后军位**。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Wind.Signature"), TEXT("踏风式·汝逃不出这阵风"),
+				TEXT("Skill.Wind.Signature"), XWText::Ptr(TEXT("God.Wind.Signature.Name")),
 				ESkillType::Pursuit, 0, ETargetGroup::AttackTarget, 0.40f,
 				EScalingAttribute::Agility,
-				TEXT("普通攻击后，对攻击目标再次发动猛烈攻击（伤害率 160%）；"
-					 "第 4 回合起，额外对 5 距离内敌军单体发动一次攻击（伤害率 100%），"
-					 "同时有 50% 几率额外对敌方后军再发动一次猛烈攻击（伤害率 160%）"));
+				XWText::Ptr(TEXT("God.Wind.Signature.Effect")));
 
 			// ⭐ 第三条用**两个条件**（缺口 ③：与关系）+ **位序目标**（缺口 ④）。
 			D.SignatureSkill.Ops = {
@@ -698,11 +677,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 原文「敏捷 +41」是率土量纲（四维 100~300），本作 1~120 ——
 			//    ⭐ 用户 2026-09-20 定重算为 **+12**（约等于凡人中位四维的一倍）。
 			D.Domain = Skill(
-				TEXT("Skill.Wind.Domain"), TEXT("风起无阻"),
+				TEXT("Skill.Wind.Domain"), XWText::Ptr(TEXT("God.Wind.Domain.Name")),
 				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("前 3 回合，我军全体敏捷属性提高 12（受智力影响），"
-					 "并使其每回合有 70% 几率可以进行两次普通攻击"));
+				XWText::Ptr(TEXT("God.Wind.Domain.Effect")));
 
 			D.Domain.Ops = {
 				// ⚠️ +12 是**点数**不是百分比 —— ⭐ 所以 `Source = Literal`
@@ -714,11 +692,11 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::Chance, 0.70f),
 			};
 
-			D.SaintMutation.Name = TEXT("无踵之足");
-			D.SaintMutation.Entries[0] = Entry(TEXT("灵动"), TEXT("敏捷属性提高 25%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("穿杨"), TEXT("攻击距离 +1"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("不落地"),
-				TEXT("自身行动时若敏捷高于场上所有人，则本回合额外行动一次"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Wind.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Wind.Saint1.Name")), XWText::Ptr(TEXT("God.Wind.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Wind.Saint2.Name")), XWText::Ptr(TEXT("God.Wind.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Wind.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Wind.Saint3.Effect")));
 
 			D.SaintMutation.Entries[0].Ops = {
 				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Agility"), +0.25f),
@@ -735,9 +713,8 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::AttributeHighest, 0.0f, TEXT("Agility")),
 			};
 
-			D.MythicForm.Name = TEXT("风行之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：自身每回合额外行动两次；自身普通攻击必定触发追击");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Wind.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Wind.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.12f;
 			D.MythicForm.AutoReleaseRatio    = 0.25f;
 
@@ -750,12 +727,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("移动力 +2，且无视地形消耗"),
-				TEXT("移动力 +3，且无视地形消耗"),
-				TEXT("移动力 +6，且无视地形消耗"),
-				TEXT("可带一支队伍共享移动力"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；步风的翼是风翼）"),
-				TEXT("一回合内可移动到视野内任意位置"));
+				XWText::Ptr(TEXT("God.Wind.Outside1")),
+				XWText::Ptr(TEXT("God.Wind.Outside2")),
+				XWText::Ptr(TEXT("God.Wind.Outside3")),
+				XWText::Ptr(TEXT("God.Wind.Outside4")),
+				XWText::Ptr(TEXT("God.Wind.Outside5")),
+				XWText::Ptr(TEXT("God.Wind.Outside6")));
 		}
 
 		// ===================================================================
@@ -763,10 +740,10 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Ember"), TEXT("余烬"), TEXT("克图格亚"),
-				TEXT("熄灭之后仍在烧的那一簇，从不回头的余烬之主"),
-				TEXT("持炬者"), TEXT("焚书官"), TEXT("炎"),
-				TEXT("灰翼"), TEXT("一直在掉灰、掉完又长出来的两扇翼"),
+				TEXT("Path.Ember"), XWText::Ptr(TEXT("God.Ember.Name")), XWText::Ptr(TEXT("God.Ember.God")),
+				XWText::Ptr(TEXT("God.Ember.Flavor")),
+				XWText::Ptr(TEXT("God.Ember.PathwayWord")), XWText::Ptr(TEXT("God.Ember.SaintTitle")), XWText::Ptr(TEXT("God.Ember.AngelWord")),
+				XWText::Ptr(TEXT("God.Ember.WingName")), XWText::Ptr(TEXT("God.Ember.WingDesc")),
 				0.20f, 0.10f, 0.40f, 0.30f, 2);
 
 			// ⭐ 照搬 `烈火焚舟`（200251）：S / 追击 / 无距离 / 攻击目标。
@@ -775,12 +752,10 @@ const TArray<FPathwayDef>& GetPathways()
 			//       ⭐ **本作没有士气**（六条自觉偏离之一），**这半句删掉**。
 			//    ② 发动几率原值 **120%** —— ⚠️ 本作概率钳在 [0,1]，取 **100%**。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Ember.Signature"), TEXT("余烬式·此火自汝骨中起"),
+				TEXT("Skill.Ember.Signature"), XWText::Ptr(TEXT("God.Ember.Signature.Name")),
 				ESkillType::Pursuit, 0, ETargetGroup::AttackTarget, 1.00f,
 				EScalingAttribute::Intelligence,
-				TEXT("普通攻击后，使攻击目标陷入燃烧（伤害率 150%，受智力影响），持续 2 回合；"
-					 "若目标已处于本术式的燃烧状态，则立即引爆其剩余燃烧伤害，"
-					 "并使其与相邻的敌军陷入燃烧（伤害率 270%，受智力影响），持续 1 回合"));
+				XWText::Ptr(TEXT("God.Ember.Signature.Effect")));
 
 			// ⭐ 「若目标**未**燃烧 → 点燃；**已**燃烧 → 引爆并烧到相邻」
 			//    ⚠️ 前一条要**条件取反**（缺口 ⑤ 的 `bNegate`）。
@@ -798,13 +773,10 @@ const TArray<FPathwayDef>& GetPathways()
 
 			// ⭐ 照搬 `疲兵沮意`（200264）：S / 指挥 / 距 5 / 我军群体 / 不掷
 			D.Domain = Skill(
-				TEXT("Skill.Ember.Domain"), TEXT("星火不熄"),
+				TEXT("Skill.Ember.Domain"), XWText::Ptr(TEXT("God.Ember.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::AllyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("每回合开始时为我军群体叠 2 层【避锐】；受到伤害前消耗 1 层令该次伤害降低 10%"
-					 "（受智力影响）；避锐生效后有 50% 几率令敌军单体陷入燃烧"
-					 "（伤害率 150%，受智力影响）持续 1 回合，"
-					 "并使其后续受本领域的燃烧伤害率 +80%，可叠加至战斗结束"));
+				XWText::Ptr(TEXT("God.Ember.Domain.Effect")));
 
 			// ⭐⭐ 三段：每回合叠避锐 → 受伤前花掉一层减伤 → 花掉那一刻点火。
 			//    ⚠️ 第三段监听 `StatusConsumed` —— ⭐ 那正是缺口 ⑥ 加的节点之一。
@@ -831,12 +803,12 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Domain.Ops = { Stack, Soak, Ignite };
 			}
 
-			D.SaintMutation.Name = TEXT("焦骨");
-			D.SaintMutation.Entries[0] = Entry(TEXT("炎势"), TEXT("燃烧伤害提高 20%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("睚眦"),
-				TEXT("恐慌、妖术、燃烧、火攻伤害提高 10%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("回燃"),
-				TEXT("自身施加的燃烧每回合首次造成伤害后，自身恢复兵力（恢复率 120%）"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Ember.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Ember.Saint1.Name")), XWText::Ptr(TEXT("God.Ember.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Ember.Saint2.Name")),
+				XWText::Ptr(TEXT("God.Ember.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Ember.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Ember.Saint3.Effect")));
 
 			// ⚠️ 「燃烧」比 `DamageOverTime` 窄 —— ⭐ 用 `Filter` 定大类、`Tag` 收窄。
 			{
@@ -862,10 +834,8 @@ const TArray<FPathwayDef>& GetPathways()
 				D.SaintMutation.Entries[2].Ops = { Back };
 			}
 
-			D.MythicForm.Name = TEXT("炽芒之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：敌军全体每回合开始时陷入燃烧（伤害率 200%，受智力影响），"
-				"且该燃烧无法被移除");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Ember.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Ember.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -876,12 +846,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("可点燃地图上 2 格，燃烧数回合，敌人无法通过"),
-				TEXT("可点燃地图上 3 格"),
-				TEXT("可点燃地图上 6 格"),
-				TEXT("火不会自己熄灭，需人为扑灭"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；余烬的翼是灰翼）"),
-				TEXT("可把一整座城市点燃"));
+				XWText::Ptr(TEXT("God.Ember.Outside1")),
+				XWText::Ptr(TEXT("God.Ember.Outside2")),
+				XWText::Ptr(TEXT("God.Ember.Outside3")),
+				XWText::Ptr(TEXT("God.Ember.Outside4")),
+				XWText::Ptr(TEXT("God.Ember.Outside5")),
+				XWText::Ptr(TEXT("God.Ember.Outside6")));
 		}
 
 		// ===================================================================
@@ -889,10 +859,10 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Torpor"), TEXT("久蛰"), TEXT("察陶古亚"),
-				TEXT("停在冰里的那一位，睡着的时间不算时间，久蛰之主"),
-				TEXT("蛰伏者"), TEXT("守时官"), TEXT("寒"),
-				TEXT("冰翼"), TEXT("不会动，也不需要动的两片冰"),
+				TEXT("Path.Torpor"), XWText::Ptr(TEXT("God.Torpor.Name")), XWText::Ptr(TEXT("God.Torpor.God")),
+				XWText::Ptr(TEXT("God.Torpor.Flavor")),
+				XWText::Ptr(TEXT("God.Torpor.PathwayWord")), XWText::Ptr(TEXT("God.Torpor.SaintTitle")), XWText::Ptr(TEXT("God.Torpor.AngelWord")),
+				XWText::Ptr(TEXT("God.Torpor.WingName")), XWText::Ptr(TEXT("God.Torpor.WingDesc")),
 				0.15f, 0.55f, 0.20f, 0.10f, 1);
 
 			// ⭐ 照搬 `樊渊泅囚`（200769）：S / **自带** / 主动 / 距 5 /
@@ -901,11 +871,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⭐ 「1 回合准备」正是**蛰伏**，⚠️ 而它是**物理**猛攻不是策略 ——
 			//    这对久蛰反而合理：耐力专精，冰不是法术，是压上来的重量。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Torpor.Signature"), TEXT("久蛰式·汝之下一步已被冻住"),
+				TEXT("Skill.Torpor.Signature"), XWText::Ptr(TEXT("God.Torpor.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::EnemyGroup, 0.40f,
 				EScalingAttribute::Endurance,
-				TEXT("1 回合准备，对敌军全体发动一次猛攻（伤害率 190%），"
-					 "并使其陷入犹豫状态，持续 1 回合"));
+				XWText::Ptr(TEXT("God.Torpor.Signature.Effect")));
 
 			D.SignatureSkill.PrepareRounds = 1;   // ⭐ 1 回合准备 = 蛰伏
 			D.SignatureSkill.Ops = {
@@ -919,12 +888,10 @@ const TArray<FPathwayDef>& GetPathways()
 			//    ⭐⭐ 换来的这条**更贴**：冻两回合，解冻那一下**总爆发** ——
 			//       冰封之后突然碎裂。
 			D.Domain = Skill(
-				TEXT("Skill.Torpor.Domain"), TEXT("万物噤声"),
+				TEXT("Skill.Torpor.Domain"), XWText::Ptr(TEXT("God.Torpor.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("战斗开始后前 2 回合，使敌军群体无法进行普通攻击；"
-					 "此效果结束后，对敌军全体发动一次强力策略攻击"
-					 "（伤害率 215%，受智力影响），造成的伤害无视规避"));
+				XWText::Ptr(TEXT("God.Torpor.Domain.Effect")));
 
 			// ⭐ 冻两回合 → 第 3 回合总爆发。⚠️ 爆发那一下**每场只来一次**。
 			D.Domain.Ops = {
@@ -939,11 +906,11 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::RoundAtLeast, 3.0f),
 			};
 
-			D.SaintMutation.Name = TEXT("霜壳");
-			D.SaintMutation.Entries[0] = Entry(TEXT("强韧"), TEXT("受到的普通攻击伤害降低 15%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("安贞"), TEXT("控制状态下受到的伤害降低 15%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("停滞"),
-				TEXT("自身施加的控制效果持续时间 +1 回合"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Torpor.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint1.Name")), XWText::Ptr(TEXT("God.Torpor.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint2.Name")), XWText::Ptr(TEXT("God.Torpor.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Torpor.Saint3.Effect")));
 
 			D.SaintMutation.Entries[0].Ops = {
 				Flag(ModifyDamageTaken(EOpTarget::Self, -0.15f, EDamageFilter::BasicAttack),
@@ -960,9 +927,8 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 
-			D.MythicForm.Name = TEXT("亘古之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：敌军全体敏捷 -50%；每回合开始时有 40% 几率被跳过行动");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Torpor.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Torpor.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.12f;
 			D.MythicForm.AutoReleaseRatio    = 0.25f;
 
@@ -974,12 +940,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("可冻结地图上 2 格，敌人通过需多花一回合"),
-				TEXT("可冻结地图上 3 格"),
-				TEXT("可冻结地图上 6 格"),
-				TEXT("被冻结格内的单位停止一切行动（含建造）"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；久蛰的翼是冰翼）"),
-				TEXT("可让自己蛰伏若干回合，期间不被发现、不消耗维护费"));
+				XWText::Ptr(TEXT("God.Torpor.Outside1")),
+				XWText::Ptr(TEXT("God.Torpor.Outside2")),
+				XWText::Ptr(TEXT("God.Torpor.Outside3")),
+				XWText::Ptr(TEXT("God.Torpor.Outside4")),
+				XWText::Ptr(TEXT("God.Torpor.Outside5")),
+				XWText::Ptr(TEXT("God.Torpor.Outside6")));
 		}
 
 		// ===================================================================
@@ -987,19 +953,19 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Scale"), TEXT("褪鳞"), TEXT("伊格"),
-				TEXT("舍下一层才能往前的那一位，永远在换皮的褪鳞之神"),
-				TEXT("蜕皮者"), TEXT("剥皮师"), TEXT("蜕"),
-				TEXT("膜翼"), TEXT("半透明、每隔一阵整片换掉的两扇翼"),
+				TEXT("Path.Scale"), XWText::Ptr(TEXT("God.Scale.Name")), XWText::Ptr(TEXT("God.Scale.God")),
+				XWText::Ptr(TEXT("God.Scale.Flavor")),
+				XWText::Ptr(TEXT("God.Scale.PathwayWord")), XWText::Ptr(TEXT("God.Scale.SaintTitle")), XWText::Ptr(TEXT("God.Scale.AngelWord")),
+				XWText::Ptr(TEXT("God.Scale.WingName")), XWText::Ptr(TEXT("God.Scale.WingDesc")),
 				0.20f, 0.35f, 0.15f, 0.30f, 2);
 
 			// ⭐ 照搬 `九锡黄龙`（200030）：S / 主动 / 距 3 / 我军群体 3 目标 / 发动 25%~35%
 			//    ⭐ 缩放属性是**无** —— 它既不造伤害也不产生数值，只移除与免疫。
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Scale.Signature"), TEXT("褪鳞式·舍此一层即可再起"),
+				TEXT("Skill.Scale.Signature"), XWText::Ptr(TEXT("God.Scale.Signature.Name")),
 				ESkillType::Active, 3, ETargetGroup::AllyGroup, 0.35f,
 				EScalingAttribute::None,
-				TEXT("移除我军全体有害效果，并使其进入规避状态，免疫接下来受到的 2 次伤害"));
+				XWText::Ptr(TEXT("God.Scale.Signature.Effect")));
 
 			D.SignatureSkill.Ops = {
 				RemoveStatus(EOpTarget::AllyGroup, TEXT("Harmful")),
@@ -1008,11 +974,10 @@ const TArray<FPathwayDef>& GetPathways()
 
 			// ⭐ 照搬 `皇裔流离`（200016）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
 			D.Domain = Skill(
-				TEXT("Skill.Scale.Domain"), TEXT("旧皮尽褪"),
+				TEXT("Skill.Scale.Domain"), XWText::Ptr(TEXT("God.Scale.Domain.Name")),
 				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("本场战斗中，我军全体受到伤害时有 50% 几率恢复兵力（恢复率 68%，受智力影响）；"
-					 "该效果每生效 3 次后，生效几率 +5%，可叠加"));
+				XWText::Ptr(TEXT("God.Scale.Domain.Effect")));
 
 			// ⚠️ 这一条的 `Grow` 长的是**概率**不是数值（缺口 ⑨）。
 			{
@@ -1025,12 +990,11 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Domain.Ops = { T };
 			}
 
-			D.SaintMutation.Name = TEXT("新鳞");
-			D.SaintMutation.Entries[0] = Entry(TEXT("不移"), TEXT("受所有伤害降低 10%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("坚忍"), TEXT("受到的主动术式伤害降低 15%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("蜕"),
-				TEXT("每场战斗首次兵力降至上限 30% 以下时，立即移除全部有害效果"
-					 "并恢复上限 25% 的兵力（每场一次）"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Scale.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Scale.Saint1.Name")), XWText::Ptr(TEXT("God.Scale.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Scale.Saint2.Name")), XWText::Ptr(TEXT("God.Scale.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Scale.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Scale.Saint3.Effect")));
 
 			D.SaintMutation.Entries[0].Ops = {
 				Flag(ModifyDamageTaken(EOpTarget::Self, -0.10f, EDamageFilter::All),
@@ -1052,9 +1016,8 @@ const TArray<FPathwayDef>& GetPathways()
 				D.SaintMutation.Entries[2].Ops = { Flag(Shed, EOpFlags::OncePerBattle) };
 			}
 
-			D.MythicForm.Name = TEXT("万蜕之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：自身每回合开始时移除全部有害效果；自身受到的所有伤害 -35%");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Scale.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Scale.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -1065,12 +1028,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("在地图上被围住时可脱身，每局 2 次"),
-				TEXT("在地图上被围住时可脱身，每局 3 次"),
-				TEXT("在地图上被围住时可脱身，每局 6 次"),
-				TEXT("脱身时可带走相邻的己方单位"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；褪鳞的翼是膜翼）"),
-				TEXT("可舍弃当前身体，在任意己方城市重生（⚠️ 保留序列，丢失当前位置与随身物）"));
+				XWText::Ptr(TEXT("God.Scale.Outside1")),
+				XWText::Ptr(TEXT("God.Scale.Outside2")),
+				XWText::Ptr(TEXT("God.Scale.Outside3")),
+				XWText::Ptr(TEXT("God.Scale.Outside4")),
+				XWText::Ptr(TEXT("God.Scale.Outside5")),
+				XWText::Ptr(TEXT("God.Scale.Outside6")));
 		}
 
 		// ===================================================================
@@ -1078,21 +1041,18 @@ const TArray<FPathwayDef>& GetPathways()
 		// ===================================================================
 		{
 			FPathwayDef& D = Add(
-				TEXT("Path.Gaze"), TEXT("石瞳"), TEXT("格赫罗斯"),
-				TEXT("不必动手的那一位，被它看着的东西会慢下来，石瞳之主"),
-				TEXT("凝视者"), TEXT("监察官"), TEXT("石"),
-				TEXT("石翼"), TEXT("沉得飞不起来、但确实在飞的两扇石板"),
+				TEXT("Path.Gaze"), XWText::Ptr(TEXT("God.Gaze.Name")), XWText::Ptr(TEXT("God.Gaze.God")),
+				XWText::Ptr(TEXT("God.Gaze.Flavor")),
+				XWText::Ptr(TEXT("God.Gaze.PathwayWord")), XWText::Ptr(TEXT("God.Gaze.SaintTitle")), XWText::Ptr(TEXT("God.Gaze.AngelWord")),
+				XWText::Ptr(TEXT("God.Gaze.WingName")), XWText::Ptr(TEXT("God.Gaze.WingDesc")),
 				0.10f, 0.30f, 0.40f, 0.20f, 2);
 
 			// ⭐ 照搬 `密谋定蜀`（200693）：S / 主动 / 距 5 / 敌军群体 2 目标 / 发动 35%
 			D.SignatureSkill = Skill(
-				TEXT("Skill.Gaze.Signature"), TEXT("石瞳式·汝已在吾目中停下"),
+				TEXT("Skill.Gaze.Signature"), XWText::Ptr(TEXT("God.Gaze.Signature.Name")),
 				ESkillType::Active, 5, ETargetGroup::EnemyGroup, 0.35f,
 				EScalingAttribute::Intelligence,
-				TEXT("使敌军群体进行攻击和策略攻击的伤害降低 30%（受智力影响），"
-					 "并陷入恐慌（伤害率 143%，受智力影响）；"
-					 "每当其试图发动追击术式，将额外受到妖术诅咒（伤害率 133%，受智力影响），持续 2 回合；"
-					 "每次发动后自身造成的策略攻击伤害提升 5%（受智力影响），可叠加至战斗结束"));
+				XWText::Ptr(TEXT("God.Gaze.Signature.Effect")));
 
 			// ⭐ 第三条监听 `PursuitAttempted` —— ⚠️ 「**试图**发动追击」，
 			//    发没发出来都算，⭐ 所以消耗时机是 `OnAttempt`（参照 §3-十三）。
@@ -1118,12 +1078,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 原文「四维各下降 20 点」是率土量纲 ——
 			//    ⭐ 用户 2026-09-20 定重算为 **各 6 点**。
 			D.Domain = Skill(
-				TEXT("Skill.Gaze.Domain"), TEXT("目下无活物"),
+				TEXT("Skill.Gaze.Domain"), XWText::Ptr(TEXT("God.Gaze.Domain.Name")),
 				ESkillType::Command, 5, ETargetGroup::Self, 1.0f,
 				EScalingAttribute::Intelligence,
-				TEXT("战斗中每回合，已行动的敌军群体受到伤害后，有 50% 几率（受智力影响）"
-					 "令目标力量、耐力、智力、敏捷各下降 6 点，重复两次，每次概率独立判定，"
-					 "可叠加至战斗结束"));
+				XWText::Ptr(TEXT("God.Gaze.Domain.Effect")));
 
 			// ⭐ 「已行动的敌军受伤后」→ 条件 `TargetHasActed`；
 			//    「重复两次，每次独立判定」→ `Count = 2`，⚠️ 条件逐次判。
@@ -1143,11 +1101,11 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Domain.Ops = { T };
 			}
 
-			D.SaintMutation.Name = TEXT("重瞳");
-			D.SaintMutation.Entries[0] = Entry(TEXT("明镜"), TEXT("智力属性提高 20%"));
-			D.SaintMutation.Entries[1] = Entry(TEXT("先知"), TEXT("受策略伤害降低 10%"));
-			D.SaintMutation.Entries[2] = Entry(TEXT("凝视"),
-				TEXT("每回合开始时锁定一名敌军，其本回合敏捷视为 0（最后行动）"));
+			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Gaze.Saint.Name"));
+			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint1.Name")), XWText::Ptr(TEXT("God.Gaze.Saint1.Effect")));
+			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint2.Name")), XWText::Ptr(TEXT("God.Gaze.Saint2.Effect")));
+			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint3.Name")),
+				XWText::Ptr(TEXT("God.Gaze.Saint3.Effect")));
 
 			D.SaintMutation.Entries[0].Ops = {
 				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.20f),
@@ -1165,9 +1123,8 @@ const TArray<FPathwayDef>& GetPathways()
 						   EOpFlags::SetInsteadOfAdd) }),
 			};
 
-			D.MythicForm.Name = TEXT("石化之相");
-			D.MythicForm.Effect = TEXT(
-				"展开期间：敌军全体四维每回合开始时各 -8%，可叠加至战斗结束");
+			D.MythicForm.Name = XWText::Ptr(TEXT("God.Gaze.Mythic.Name"));
+			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Gaze.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
@@ -1178,12 +1135,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			Outside(D,
-				TEXT("在地图上 2 格布下【注视】，进入的敌方单位移动力减半"),
-				TEXT("在地图上 3 格布下【注视】"),
-				TEXT("在地图上 6 格布下【注视】"),
-				TEXT("注视范围内的敌方单位无法隐藏"),
-				TEXT("获得飞行与双翼（⭐ 全途径通用；石瞳的翼是石翼）"),
-				TEXT("可将视野内一个敌方单位石化 1 回合（完全无法行动）"));
+				XWText::Ptr(TEXT("God.Gaze.Outside1")),
+				XWText::Ptr(TEXT("God.Gaze.Outside2")),
+				XWText::Ptr(TEXT("God.Gaze.Outside3")),
+				XWText::Ptr(TEXT("God.Gaze.Outside4")),
+				XWText::Ptr(TEXT("God.Gaze.Outside5")),
+				XWText::Ptr(TEXT("God.Gaze.Outside6")));
 		}
 
 		// ===================================================================
@@ -1235,12 +1192,12 @@ const TArray<FPathwayDef>& GetPathways()
 					TEXT("pathway %s %s: %s"), *Def.Id.ToString(), Where, *TagWhy);
 			};
 
-			CheckTags(Def.SignatureSkill.Ops, TEXT("主技能"));
-			CheckTags(Def.Domain.Ops,         TEXT("领域"));
-			CheckTags(Def.MythicForm.Ops,     TEXT("神话形态"));
+			CheckTags(Def.SignatureSkill.Ops, TEXT("signature"));
+			CheckTags(Def.Domain.Ops,         TEXT("domain"));
+			CheckTags(Def.MythicForm.Ops,     TEXT("mythic form"));
 			for (int32 E = 0; E < 3; ++E)
 			{
-				CheckTags(Def.SaintMutation.Entries[E].Ops, TEXT("异化词条"));
+				CheckTags(Def.SaintMutation.Entries[E].Ops, TEXT("mutation entry"));
 			}
 		}
 
@@ -1276,23 +1233,23 @@ const TArray<FPantheonRelation>& GetRelations()
 	//    位置全固定的话，每一局外神到达的顺序都一样，
 	//    ⭐ 那张星图就退化成一张背景图。
 	//
-	// ⚠️ 这张表按**神名**匹配（`FindRelation` 比的是 `FGod::Name`）——
-	//    ⭐ 所以它跟着途径表走：途径表里没有的神，这里写了也永远匹配不上。
+	// ⚠️ 这张表按**途径 Id** 匹配（`FindRelation` 比的是 `FGod::Pathway`）——
+	//    ⭐ 神名会随语言变，Id 不会。途径表里没有的神，这里写了也永远匹配不上。
 	static const TArray<FPantheonRelation> Table = {
-		{ TEXT("克苏鲁"),   TEXT("达贡"),       true,
-		  TEXT("达贡是克苏鲁的臣属，同属海渊") },
-		{ TEXT("克苏鲁"),   TEXT("格赫罗斯"),   true,
-		  TEXT("格赫罗斯是克苏鲁之子") },
-		{ TEXT("哈斯塔"),   TEXT("伊塔库亚"),   true,
-		  TEXT("同属风与天空") },
-		{ TEXT("察陶古亚"), TEXT("伊格"),       true,
-		  TEXT("同属地底与爬行之物") },
+		{ TEXT("Path.Slumber"),   TEXT("Path.Deep"),       true,
+		  TEXT("Dagon serves Cthulhu; both of the deep sea") },
+		{ TEXT("Path.Slumber"),   TEXT("Path.Gaze"),   true,
+		  TEXT("Ghroth is a child of Cthulhu") },
+		{ TEXT("Path.Yellow"),   TEXT("Path.Wind"),   true,
+		  TEXT("both of wind and sky") },
+		{ TEXT("Path.Torpor"), TEXT("Path.Scale"),       true,
+		  TEXT("both of the underground and crawling things") },
 
 		// ⚠️ 刻意拉远的
-		{ TEXT("哈斯塔"),   TEXT("克苏鲁"),     false,
-		  TEXT("神话里的宿敌") },
-		{ TEXT("克图格亚"), TEXT("察陶古亚"),   false,
-		  TEXT("活火与湿泥") },
+		{ TEXT("Path.Yellow"),   TEXT("Path.Slumber"),     false,
+		  TEXT("sworn enemies in the mythos") },
+		{ TEXT("Path.Ember"), TEXT("Path.Torpor"),   false,
+		  TEXT("living fire against wet mud") },
 	};
 
 	return Table;
@@ -1408,23 +1365,23 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 FString GetAncientCivilizationName(FName PathwayId)
 {
 	// ⭐ 按神话原典配（XY-8，2026-09-21 用户定稿）
-	static const TMap<FName, FString> Names = []()
+	static const TMap<FName, const TCHAR*> Names = []()
 	{
-		TMap<FName, FString> Out;
-		Out.Add(TEXT("Path.Yog"),     TEXT("亚狄斯"));             // ⏳ 暂用 —— 原典里犹格没有固定居所
-		Out.Add(TEXT("Path.Slumber"), TEXT("拉莱耶"));             // 克苏鲁沉睡的海底之城（用户点名）
-		Out.Add(TEXT("Path.Yellow"),  TEXT("卡尔克萨"));           // 黄衣之王的城
-		Out.Add(TEXT("Path.Deep"),    TEXT("伊哈·恩斯雷"));        // 深潜者的海底之城
-		Out.Add(TEXT("Path.Wind"),    TEXT("波瑞亚"));             // 伊塔库亚行走的极北之地
-		Out.Add(TEXT("Path.Ember"),   TEXT("福马尔哈特"));         // 克图格亚居住的那颗星
-		Out.Add(TEXT("Path.Torpor"),  TEXT("恩盖伊"));             // 察陶古亚栖身的黑暗地窟
-		Out.Add(TEXT("Path.Scale"),   TEXT("瓦卢西亚"));           // 伊格：蛇人的古国
-		Out.Add(TEXT("Path.Gaze"),    TEXT("斯特雷戈伊卡瓦尔"));   // 格赫罗斯：供奉它的黑石之地
+		TMap<FName, const TCHAR*> Out;
+		Out.Add(TEXT("Path.Yog"),     TEXT("God.Yog.AncientCiv"));             // ⏳ 暂用 —— 原典里犹格没有固定居所
+		Out.Add(TEXT("Path.Slumber"), TEXT("God.Slumber.AncientCiv"));             // 克苏鲁沉睡的海底之城（用户点名）
+		Out.Add(TEXT("Path.Yellow"),  TEXT("God.Yellow.AncientCiv"));           // 黄衣之王的城
+		Out.Add(TEXT("Path.Deep"),    TEXT("God.Deep.AncientCiv"));        // 深潜者的海底之城
+		Out.Add(TEXT("Path.Wind"),    TEXT("God.Wind.AncientCiv"));             // 伊塔库亚行走的极北之地
+		Out.Add(TEXT("Path.Ember"),   TEXT("God.Ember.AncientCiv"));         // 克图格亚居住的那颗星
+		Out.Add(TEXT("Path.Torpor"),  TEXT("God.Torpor.AncientCiv"));             // 察陶古亚栖身的黑暗地窟
+		Out.Add(TEXT("Path.Scale"),   TEXT("God.Scale.AncientCiv"));           // 伊格：蛇人的古国
+		Out.Add(TEXT("Path.Gaze"),    TEXT("God.Gaze.AncientCiv"));   // 格赫罗斯：供奉它的黑石之地
 		return Out;
 	}();
 
-	const FString* Found = Names.Find(PathwayId);
-	return Found ? *Found : FString();
+	const TCHAR* const* Found = Names.Find(PathwayId);
+	return Found ? XWText::Str(*Found) : FString();
 }
 
 } // namespace XWPantheonContent

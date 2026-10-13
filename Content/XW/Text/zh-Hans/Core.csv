@@ -288,6 +288,50 @@ Treasure.Passed,过了
 Trial.NoRewardTable,这个时代没有奖励表
 Trial.RewardBlueprint," 图纸「{Name}」"
 
+Truth.AllMemories,\n\n全部心声：\n
+Truth.Attribute,{Sep}{Name} {Value}（成长 {Growth}）
+Truth.Away,\n派在外面的人：\n
+Truth.Building,\n各城在造：\n
+Truth.Empty,空
+Truth.Equipment,\n装备：
+Truth.Experience,\n经历：
+Truth.FutureDowned,"  「{Name}」（{Civ}）倒下了，{Turns} 回合内没人救就会死\n"
+Truth.FutureGod,"  外神「{God}」约 {Turns} 回合后降临\n"
+Truth.FutureHead,接下来两回合：\n
+Truth.FutureNest,"  {Tile} 的巢穴 {Turns} 回合内要放怪\n"
+Truth.FutureNothing,接下来两回合，看不出有什么大事
+Truth.FutureResearch,"  「{Civ}」约 {Turns} 回合研究完「{Node}」\n"
+Truth.FutureUnrest,"  「{City}」信仰动荡 {Turns} 回合后到期，没人下令就按迁徙易主\n"
+Truth.FutureWonder,"  「{City}」的{Item}约 {Turns} 回合建成\n"
+Truth.JobCity," →「{City}」"
+Truth.KingMemories,\n\n王的心声：\n
+Truth.Land,以 {Center} 为中心、半径 {Radius} 格：\n\n资源：\n{Resources}\n藏宝点：\n{Treasures}\n神迹：\n{Marvels}
+Truth.LandMarvel,"  {Tile} 神迹「{Name}」\n"
+Truth.LandResource,"  {Tile} {Resource}（{Class}）\n"
+Truth.LandTreasure,"  {Tile} {Kind}{Revealed}\n"
+Truth.Line,"  「{Name}」{What}\n"
+Truth.MemoryReason,。理由：{Reason}
+Truth.MemoryThought,。心里想：「{Thought}」
+Truth.MemoryTurn,"  第 {Turn} 回合：{Did}"
+Truth.NoCiv,无文明
+Truth.NoDirection,没定方针
+Truth.NoKing,"  王空缺\n"
+Truth.NoMemories,"  他只按规矩行事，没有心声\n"
+Truth.None,"  没有\n"
+Truth.NoneYet,还没有
+Truth.NotResearching,没在研究
+Truth.NothingBuilt,什么都没造
+Truth.PlansHead,「{Civ}」\n\n方针：
+Truth.Producing,{Item}（{Done} / {Cost}）
+Truth.Relation,"  「{Civ}」{State} · 关系值 {Opinion}（{Level}）\n"
+Truth.ResearchTree,{Sep}{Tree}：{Node}
+Truth.Researching,\n在研究：
+Truth.Revealed,（已揭晓）
+Truth.SkillSlot,{Sep}槽 {Slot} {Skill}
+Truth.Skills,\n术式：
+Truth.TowardOthers,\n\n对各国：\n
+Truth.WhoHead,「{Name}」· {Civ} · {Gender} · {Age} 岁 · {Rank}\n神性 {Divinity} / {Ceiling} · 理性容量 {Reason}\n\n四维：
+
 Wonder.Failed,{Name}没建成（{Reason}）
 Wonder.Lost,没抢到{Name}
 
@@ -300,6 +344,12 @@ Work.OutOfRange,不在这座城的工作范围里
 Work.Reserved,在建的区域或构筑神迹占着这一格
 Work.Unworkable,这种地形耕不了（山脉、水域）
 Work.Wonder,构筑神迹占着这一格
+
+WorldGen.NoDeepSea,地图上没有深海，亚当的囚笼无处安放（海洋占比是不是太低？）
+WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比是不是调成了 0？）
+WorldGen.NoMap,地图本体没有成形
+WorldGen.SharedStart,有两个文明被分到了同一格
+WorldGen.TooFewStarts,起始点不足：需要 {Need} 个，只分到 {Got} 个。多半是文明数超过了这张图能放下的数量。
 
 Yield.None,无产出
 

@@ -821,6 +821,7 @@ XWCORE_API FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Ra
  */
 struct FPantheonRelation
 {
+	/** 两条途径的 Id（`Path.X`）—— 不用神名：神名随语言变 */
 	FString A;
 	FString B;
 

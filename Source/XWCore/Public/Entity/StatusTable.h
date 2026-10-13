@@ -92,7 +92,7 @@ struct FStatusDef
 
 	EStatusKind Kind = EStatusKind::Marker;
 
-	/** ⭐ 核心行为，一句话 */
+	/** ⭐ 核心行为，一句话（设计备注，不给玩家看，写英文） */
 	const TCHAR* Behavior = TEXT("");
 
 	/** ⭐ **作用位置** —— ⚠️ 参照那一列，它决定执行器在哪儿读它 */

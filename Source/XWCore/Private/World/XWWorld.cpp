@@ -171,7 +171,7 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 		const int32 StartTile = GenResult.StartPositions[CivIndex];
 
 		FCivilization Civ;
-		Civ.Name = FString::Printf(TEXT("文明%d"), CivIndex + 1);
+		Civ.Name = XWText::Fmt(TEXT("Name.DefaultCiv"), TEXT("Index"), XWText::Int(CivIndex + 1));
 		Civ.StartTile = StartTile;
 
 		Civ.Treasury.Set(EYieldType::Gold, InitialTreasuryGold);
@@ -337,7 +337,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 					AdamPerson.Attributes.Growth[2], AdamPerson.Attributes.Growth[3]);
 			}
 
-			AdamPerson.Name = AdamName;
+			AdamPerson.Name = XWText::Str(AdamNameKey);
 			AdamPerson.Rank = ESequenceRank::QuasiGod;
 			AdamPerson.AssignedPathway = CivBirthParams.AdamPathway;
 			AdamPerson.State = EPersonState::OnMap;
@@ -437,7 +437,7 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 
 	for (FAuthoredCharacter& Character : Characters)
 	{
-		if (Character.Name == AdamName)
+		if (Character.Name == XWText::Str(AdamNameKey))
 		{
 			if (!AuthoredAdam.IsSet())
 			{
@@ -463,7 +463,7 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 	{
 		UE_LOG(LogTemp, Warning,
 			TEXT("[XW] The list has %d extra \"%s\"; dropped, only the first is used."),
-			ExtraAdams, AdamName);
+			ExtraAdams, *XWText::Str(AdamNameKey));
 	}
 }
 
@@ -647,7 +647,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 	//    ⚠️ 它是**唯一**开局就在场的神。
 	{
 		FGod Yog;
-		Yog.Name = TEXT("犹格索托斯");
+		Yog.Name = XWText::Str(TEXT("God.Yog.God"));
 		Yog.Pathway = TEXT("Path.Yog");
 		Yog.State = EGodState::Elder;   // ⭐ 玩家的神是能对话的
 		Yog.Presence = EGodPresence::Star;

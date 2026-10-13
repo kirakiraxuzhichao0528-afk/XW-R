@@ -67,7 +67,7 @@ FString FAppearance::ToString() const
 		Parts_.Add(FString::Printf(TEXT("%s=%s"),
 			GetAppearanceSlotName((EAppearanceSlot)Index), *Parts[Index].ToString()));
 	}
-	return Parts_.Num() > 0 ? FString::Join(Parts_, TEXT(" ")) : TEXT("（空外观）");
+	return Parts_.Num() > 0 ? FString::Join(Parts_, TEXT(" ")) : TEXT("(no appearance)");
 }
 
 

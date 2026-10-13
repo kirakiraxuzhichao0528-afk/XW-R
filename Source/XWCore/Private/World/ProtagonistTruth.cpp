@@ -94,7 +94,7 @@ namespace
 	FString CivName(const FXWWorld& World, FCivilizationHandle H)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(H);
-		return C ? C->Name : FString(TEXT("无文明"));
+		return C ? C->Name : XWText::Str(TEXT("Truth.NoCiv"));
 	}
 
 	FString PersonName(const FXWWorld& World, FPersonHandle H)
@@ -106,14 +106,14 @@ namespace
 	FString Memories(const FXWWorld& World, FPersonHandle H, int32 Max)
 	{
 		const TArray<FModelMemory>* Mem = World.ModelMemory.Find(H);
-		if (!Mem || Mem->Num() == 0) { return TEXT("  他只按规矩行事，没有心声\n"); }
+		if (!Mem || Mem->Num() == 0) { return XWText::Str(TEXT("Truth.NoMemories")); }
 		FString S;
 		for (int32 I = Mem->Num() - 1, N = 0; I >= 0 && (Max <= 0 || N < Max); --I, ++N)
 		{
 			const FModelMemory& M = (*Mem)[I];
-			S += FString::Printf(TEXT("  第 %d 回合：%s"), M.Turn, *M.Did);
-			if (!M.Reason.IsEmpty()) { S += TEXT("。理由：") + M.Reason; }
-			if (!M.Monologue.IsEmpty()) { S += TEXT("。心里想：「") + M.Monologue + TEXT("」"); }
+			S += XWText::Fmt(TEXT("Truth.MemoryTurn"), TEXT("Turn"), XWText::Int(M.Turn), TEXT("Did"), FText::FromString(M.Did));
+			if (!M.Reason.IsEmpty()) { S += XWText::Fmt(TEXT("Truth.MemoryReason"), TEXT("Reason"), FText::FromString(M.Reason)); }
+			if (!M.Monologue.IsEmpty()) { S += XWText::Fmt(TEXT("Truth.MemoryThought"), TEXT("Thought"), FText::FromString(M.Monologue)); }
 			S += TEXT("\n");
 		}
 		return S;
@@ -132,19 +132,19 @@ namespace
 			const FTile& T = World.GetMap().GetTile(Tile);
 			if (const FResourceDefinition* R = T.Resource.IsValid() ? XWResources::Find(T.Resource) : nullptr)
 			{
-				Res += FString::Printf(TEXT("  %s %s（%s）\n"), *At(World, Tile), *R->DisplayName, GetResourceClassName(R->Class));
+				Res += XWText::Fmt(TEXT("Truth.LandResource"), TEXT("Tile"), FText::FromString(At(World, Tile)), TEXT("Resource"), FText::FromString(R->DisplayName), TEXT("Class"), FText::FromString(GetResourceClassName(R->Class)));
 			}
 			if (const FLandmarkDef* L = XWLandmarks::FindAt(World.GetMap(), Tile))
 			{
-				Marvel += FString::Printf(TEXT("  %s 神迹「%s」\n"), *At(World, Tile), *L->DisplayName);
+				Marvel += XWText::Fmt(TEXT("Truth.LandMarvel"), TEXT("Tile"), FText::FromString(At(World, Tile)), TEXT("Name"), FText::FromString(L->DisplayName));
 			}
 		}
 		for (const FTreasureSite& Site : World.TreasureSites)
 		{
-			if (Tiles.Contains(Site.Tile)) { Treasure += FString::Printf(TEXT("  %s %s%s\n"), *At(World, Site.Tile), GetTreasureKindName(Site.Kind), Site.bRevealed ? TEXT("（已揭晓）") : TEXT("")); }
+			if (Tiles.Contains(Site.Tile)) { Treasure += XWText::Fmt(TEXT("Truth.LandTreasure"), TEXT("Tile"), FText::FromString(At(World, Site.Tile)), TEXT("Kind"), FText::FromString(GetTreasureKindName(Site.Kind)), TEXT("Revealed"), FText::FromString(Site.bRevealed ? XWText::Str(TEXT("Truth.Revealed")) : FString())); }
 		}
-		return FString::Printf(TEXT("以 %s 为中心、半径 %d 格：\n\n资源：\n%s\n藏宝点：\n%s\n神迹：\n%s"), *At(World, Center), Radius,
-			Res.IsEmpty() ? TEXT("  没有\n") : *Res, Treasure.IsEmpty() ? TEXT("  没有\n") : *Treasure, Marvel.IsEmpty() ? TEXT("  没有\n") : *Marvel);
+		return XWText::Fmt(TEXT("Truth.Land"), TEXT("Center"), FText::FromString(At(World, Center)), TEXT("Radius"), XWText::Int(Radius),
+			TEXT("Resources"), FText::FromString(Res.IsEmpty() ? XWText::Str(TEXT("Truth.None")) : Res), TEXT("Treasures"), FText::FromString(Treasure.IsEmpty() ? XWText::Str(TEXT("Truth.None")) : Treasure), TEXT("Marvels"), FText::FromString(Marvel.IsEmpty() ? XWText::Str(TEXT("Truth.None")) : Marvel));
 	}
 
 	// --- 他是谁 ---
@@ -152,32 +152,32 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return FString(); }
-		FString S = FString::Printf(TEXT("「%s」· %s · %s · %d 岁 · %s\n神性 %.0f / %.0f · 理性容量 %.0f\n\n四维："), *P->Name, *CivName(World, P->Civilization),
-			GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(), P->ReasonCapacity);
+		FString S = XWText::Fmt(TEXT("Truth.WhoHead"), TEXT("Name"), FText::FromString(P->Name), TEXT("Civ"), FText::FromString(CivName(World, P->Civilization)),
+			TEXT("Gender"), FText::FromString(GetGenderName(P->Gender)), TEXT("Age"), XWText::Int(P->Age), TEXT("Rank"), FText::FromString(GetSequenceRankName(P->Rank)), TEXT("Divinity"), XWText::Num(P->GetHeldDivinity(), 0), TEXT("Ceiling"), XWText::Num(P->GetDivinityCeiling(), 0), TEXT("Reason"), XWText::Num(P->ReasonCapacity, 0));
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 		{
-			S += FString::Printf(TEXT("%s%s %.0f（成长 %.1f）"), A == 0 ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), P->GetEffectiveAttribute((EAttribute)A), P->Attributes.Growth[A]);
+			S += XWText::Fmt(TEXT("Truth.Attribute"), TEXT("Sep"), FText::FromString(A == 0 ? TEXT("") : TEXT(" · ")), TEXT("Name"), FText::FromString(GetAttributeName((EAttribute)A)), TEXT("Value"), XWText::Num(P->GetEffectiveAttribute((EAttribute)A), 0), TEXT("Growth"), XWText::Num(P->Attributes.Growth[A], 1));
 		}
-		S += TEXT("\n装备：");
+		S += XWText::Str(TEXT("Truth.Equipment"));
 		for (int32 Slot = 0; Slot < FPerson::EquipSlotCount; ++Slot)
 		{
-			S += FString::Printf(TEXT("%s%s %s"), Slot == 0 ? TEXT("") : TEXT(" · "), GetEquipSlotName((EEquipSlot)Slot), P->EquipSlots[Slot].IsSet() ? *XWItems::Describe(World, P->EquipSlots[Slot]) : TEXT("空"));
+			S += FString::Printf(TEXT("%s%s %s"), Slot == 0 ? TEXT("") : TEXT(" · "), GetEquipSlotName((EEquipSlot)Slot), P->EquipSlots[Slot].IsSet() ? *XWItems::Describe(World, P->EquipSlots[Slot]) : *XWText::Str(TEXT("Truth.Empty")));
 		}
-		S += TEXT("\n术式：");
+		S += XWText::Str(TEXT("Truth.Skills"));
 		for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
 		{
 			const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(P->SkillSlots[Slot]);
-			S += FString::Printf(TEXT("%s槽 %d %s"), Slot == 0 ? TEXT("") : TEXT(" · "), Slot + 1, Def ? *Def->Name : (P->SkillSlots[Slot].IsNone() ? TEXT("空") : *P->SkillSlots[Slot].ToString()));
+			S += XWText::Fmt(TEXT("Truth.SkillSlot"), TEXT("Sep"), FText::FromString(Slot == 0 ? TEXT("") : TEXT(" · ")), TEXT("Slot"), XWText::Int(Slot + 1), TEXT("Skill"), FText::FromString(Def ? Def->Name : (P->SkillSlots[Slot].IsNone() ? XWText::Str(TEXT("Truth.Empty")) : P->SkillSlots[Slot].ToString())));
 		}
-		S += TEXT("\n经历：");
+		S += XWText::Str(TEXT("Truth.Experience"));
 		TArray<FString> Exp;
 		for (const FExperienceTotal& T : P->Experiences.Totals)
 		{
 			const FExperienceDef* Def = XWExperience::FindById(T.Kind);
 			Exp.Add(FString::Printf(TEXT("%s × %d"), Def ? *Def->Name : *T.Kind.ToString(), T.Count));
 		}
-		S += Exp.Num() > 0 ? FString::Join(Exp, TEXT("、")) : FString(TEXT("还没有"));
-		S += TEXT("\n\n全部心声：\n") + Memories(World, H, 0);
+		S += Exp.Num() > 0 ? FString::Join(Exp, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("Truth.NoneYet"));
+		S += XWText::Str(TEXT("Truth.AllMemories")) + Memories(World, H, 0);
 		return S;
 	}
 
@@ -186,56 +186,56 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivH);
 		if (!Civ) { return FString(); }
-		FString S = FString::Printf(TEXT("「%s」\n\n方针："), *Civ->Name);
+		FString S = XWText::Fmt(TEXT("Truth.PlansHead"), TEXT("Civ"), FText::FromString(Civ->Name));
 		TArray<FString> Dirs;
 		for (FName D : Civ->Directions) { const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(D); Dirs.Add(Def ? Def->Name : D.ToString()); }
-		S += Dirs.Num() > 0 ? FString::Join(Dirs, TEXT("、")) : FString(TEXT("没定方针"));
+		S += Dirs.Num() > 0 ? FString::Join(Dirs, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("Truth.NoDirection"));
 
-		S += TEXT("\n\n对各国：\n");
+		S += XWText::Str(TEXT("Truth.TowardOthers"));
 		TArray<FCivilizationHandle> All;
 		World.GetEntities().GetAllCivilizations(All);
 		for (FCivilizationHandle O : All)
 		{
 			if (O == CivH || !World.GetEntities().FindCivilization(O)) { continue; }
 			const float Opinion = XWDiplomacy::GetOpinion(World, CivH, O);
-			S += FString::Printf(TEXT("  「%s」%s · 关系值 %+.0f（%s）\n"), *CivName(World, O), GetDiplomaticStateName(XWDiplomacy::GetState(World, CivH, O)), Opinion, XWDiplomacy::GetOpinionLevelName(World, Opinion));
+			S += XWText::Fmt(TEXT("Truth.Relation"), TEXT("Civ"), FText::FromString(CivName(World, O)), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWDiplomacy::GetState(World, CivH, O))), TEXT("Opinion"), XWText::Signed(Opinion, 0), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, Opinion)));
 		}
 
-		S += TEXT("\n派在外面的人：\n");
+		S += XWText::Str(TEXT("Truth.Away"));
 		FString Jobs;
 		for (FPersonHandle H : Civ->People)
 		{
 			const FPersonJob* J = World.PersonJobs.Find(H);
 			if (!J) { continue; }
 			FString What = GetPersonJobKindName(J->Kind);
-			if (J->TargetCity.IsSet()) { if (const FCity* C = World.GetCities().Find(J->TargetCity)) { What += FString::Printf(TEXT(" →「%s」"), *C->Name); } }
+			if (J->TargetCity.IsSet()) { if (const FCity* C = World.GetCities().Find(J->TargetCity)) { What += XWText::Fmt(TEXT("Truth.JobCity"), TEXT("City"), FText::FromString(C->Name)); } }
 			else if (J->TargetTile != INDEX_NONE) { What += TEXT(" → ") + At(World, J->TargetTile); }
-			if (J->Kind == EPersonJobKind::Trial) { if (const FLandmarkDef* L = XWLandmarks::Find(J->Id)) { What += FString::Printf(TEXT("「%s」"), *L->DisplayName); } }
-			Jobs += FString::Printf(TEXT("  「%s」%s\n"), *PersonName(World, H), *What);
+			if (J->Kind == EPersonJobKind::Trial) { if (const FLandmarkDef* L = XWLandmarks::Find(J->Id)) { What += XWText::Fmt(TEXT("CraftPanel.Quoted"), TEXT("Name"), FText::FromString(L->DisplayName)); } }
+			Jobs += XWText::Fmt(TEXT("Truth.Line"), TEXT("Name"), FText::FromString(PersonName(World, H)), TEXT("What"), FText::FromString(What));
 		}
-		S += Jobs.IsEmpty() ? FString(TEXT("  没有\n")) : Jobs;
+		S += Jobs.IsEmpty() ? XWText::Str(TEXT("Truth.None")) : Jobs;
 
-		S += TEXT("\n各城在造：\n");
+		S += XWText::Str(TEXT("Truth.Building"));
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivH, Cities);
 		for (FCityHandle H : Cities)
 		{
 			const FCity* C = World.GetCities().Find(H);
 			if (!C) { continue; }
-			S += FString::Printf(TEXT("  「%s」%s\n"), *C->Name, C->ProductionQueue.Num() > 0
-				? *FString::Printf(TEXT("%s（%.0f / %.0f）"), *C->ProductionQueue[0].Describe(), C->ProductionQueue[0].AccumulatedProduction, C->ProductionQueue[0].ProductionCost)
-				: TEXT("什么都没造"));
+			S += XWText::Fmt(TEXT("Truth.Line"), TEXT("Name"), FText::FromString(C->Name), TEXT("What"), FText::FromString(C->ProductionQueue.Num() > 0
+				? XWText::Fmt(TEXT("Truth.Producing"), TEXT("Item"), FText::FromString(C->ProductionQueue[0].Describe()), TEXT("Done"), XWText::Num(C->ProductionQueue[0].AccumulatedProduction, 0), TEXT("Cost"), XWText::Num(C->ProductionQueue[0].ProductionCost, 0))
+				: XWText::Str(TEXT("Truth.NothingBuilt"))));
 		}
 
-		S += TEXT("\n在研究：");
+		S += XWText::Str(TEXT("Truth.Researching"));
 		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 		{
 			const FName Current = Civ->Progress.GetCurrentResearch((EProgressTree)T);
 			const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
-			S += FString::Printf(TEXT("%s%s：%s"), T == 0 ? TEXT("") : TEXT(" · "), GetProgressTreeName((EProgressTree)T), Node ? *Node->DisplayName : TEXT("没在研究"));
+			S += XWText::Fmt(TEXT("Truth.ResearchTree"), TEXT("Sep"), FText::FromString(T == 0 ? TEXT("") : TEXT(" · ")), TEXT("Tree"), FText::FromString(GetProgressTreeName((EProgressTree)T)), TEXT("Node"), FText::FromString(Node ? Node->DisplayName : XWText::Str(TEXT("Truth.NotResearching"))));
 		}
 		const FPersonHandle King = XWDiplomacy::GetKing(World, CivH);
-		S += TEXT("\n\n王的心声：\n") + (King.IsSet() ? Memories(World, King, 3) : FString(TEXT("  王空缺\n")));
+		S += XWText::Str(TEXT("Truth.KingMemories")) + (King.IsSet() ? Memories(World, King, 3) : XWText::Str(TEXT("Truth.NoKing")));
 		return S;
 	}
 
@@ -250,7 +250,7 @@ namespace
 		{
 			if (!Nest.bRaiding || Nest.LastSpawnTurn == INDEX_NONE) { continue; }
 			const int32 Left = FMath::Max(1, World.MonsterParams.RaidSpawnInterval) - (Turn - Nest.LastSpawnTurn);
-			if (Left <= Horizon) { S += FString::Printf(TEXT("  %s 的巢穴 %d 回合内要放怪\n"), *At(World, Nest.Tile), FMath::Max(1, Left)); }
+			if (Left <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureNest"), TEXT("Tile"), FText::FromString(At(World, Nest.Tile)), TEXT("Turns"), XWText::Int(FMath::Max(1, Left))); }
 		}
 
 		{
@@ -263,7 +263,7 @@ namespace
 				const FGod* God = World.GetGods().Find(G);
 				if (!God || God->Presence != EGodPresence::Beyond || !God->IsAlive() || Speed <= 0.0f) { continue; }
 				const int32 Left = FMath::Max(1, FMath::CeilToInt((God->GetPantheonDistance() - World.OuterGodParams.ArrivalDistance) / Speed));
-				if (Left <= Horizon) { S += FString::Printf(TEXT("  外神「%s」约 %d 回合后降临\n"), *God->Name, Left); }
+				if (Left <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureGod"), TEXT("God"), FText::FromString(God->Name), TEXT("Turns"), XWText::Int(Left)); }
 			}
 		}
 
@@ -271,7 +271,7 @@ namespace
 		{
 			if (!P.IsOnMap() || !P.IsIncapacitated() || P.DownedTurn == INDEX_NONE || P.IsMonster()) { return; }
 			const int32 Left = FMath::Max(1, World.CombatParams.DownedDeathTurns) - (Turn - P.DownedTurn);
-			if (Left <= Horizon) { S += FString::Printf(TEXT("  「%s」（%s）倒下了，%d 回合内没人救就会死\n"), *P.Name, *CivName(World, P.Civilization), FMath::Max(0, Left)); }
+			if (Left <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureDowned"), TEXT("Name"), FText::FromString(P.Name), TEXT("Civ"), FText::FromString(CivName(World, P.Civilization)), TEXT("Turns"), XWText::Int(FMath::Max(0, Left))); }
 		});
 
 		TArray<FCityHandle> Cities;
@@ -284,12 +284,12 @@ namespace
 			{
 				const float Production = World.ComputeCityYields(H).Get(EYieldType::Production);
 				const int32 Left = Production > 0.0f ? FMath::Max(1, FMath::CeilToInt(C->ProductionQueue[0].GetRemaining() / Production)) : 999;
-				if (Left <= Horizon) { S += FString::Printf(TEXT("  「%s」的%s约 %d 回合建成\n"), *C->Name, *C->ProductionQueue[0].Describe(), Left); }
+				if (Left <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureWonder"), TEXT("City"), FText::FromString(C->Name), TEXT("Item"), FText::FromString(C->ProductionQueue[0].Describe()), TEXT("Turns"), XWText::Int(Left)); }
 			}
 			if (C->UnrestTurn != INDEX_NONE && !World.IsPlayerControlled(C->Civilization))
 			{
 				const int32 Left = FMath::Max(1, World.FaithParams.UnrestTurns) - (Turn - C->UnrestTurn);
-				if (Left <= Horizon) { S += FString::Printf(TEXT("  「%s」信仰动荡 %d 回合后到期，没人下令就按迁徙易主\n"), *C->Name, FMath::Max(0, Left)); }
+				if (Left <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureUnrest"), TEXT("City"), FText::FromString(C->Name), TEXT("Turns"), XWText::Int(FMath::Max(0, Left))); }
 			}
 		}
 
@@ -309,10 +309,10 @@ namespace
 				const float Left = FMath::Max(0.0f, XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, World.GetWorldEra()) - Civ->Progress.GetInvested(Current));
 				const float Fuel = PerTurn.Get(Tree == EProgressTree::Technology ? EYieldType::Science : Tree == EProgressTree::Civic ? EYieldType::Culture : EYieldType::Divinity);
 				const int32 Turns = Fuel > 0.0f ? FMath::Max(1, FMath::CeilToInt(Left / Fuel)) : 999;
-				if (Turns <= Horizon) { S += FString::Printf(TEXT("  「%s」约 %d 回合研究完「%s」\n"), *Civ->Name, Turns, *Node->DisplayName); }
+				if (Turns <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureResearch"), TEXT("Civ"), FText::FromString(Civ->Name), TEXT("Turns"), XWText::Int(Turns), TEXT("Node"), FText::FromString(Node->DisplayName)); }
 			}
 		}
-		return S.IsEmpty() ? FString(TEXT("接下来两回合，看不出有什么大事")) : TEXT("接下来两回合：\n") + S;
+		return S.IsEmpty() ? XWText::Str(TEXT("Truth.FutureNothing")) : XWText::Str(TEXT("Truth.FutureHead")) + S;
 	}
 }
 

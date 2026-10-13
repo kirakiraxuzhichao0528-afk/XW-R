@@ -417,8 +417,7 @@ static FString MakeNewCivilizationName(const FGod& God, ECivBirthSeed Seed)
 	UE_LOG(LogTemp, Warning,
 		TEXT("[XW] %s (%s) has no ancient civilization name; using a placeholder."),
 		*God.Name, *God.Pathway.ToString());
-	return FString::Printf(TEXT("%s之民（%s）"),
-		*God.Name, GetCivBirthSeedName(Seed));
+	return XWText::Fmt(TEXT("Name.PeopleOf"), TEXT("God"), FText::FromString(God.Name), TEXT("Seed"), FText::FromString(GetCivBirthSeedName(Seed)));
 }
 
 /** ⭐ 建一个空文明并绑上那位无主之神 */

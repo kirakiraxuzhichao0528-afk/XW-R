@@ -581,27 +581,27 @@ namespace
 
 	FString MakeCityName(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		// 用户 2026-10-03 定甲：「文明名 + 序号」，比如「拉莱耶二城」；重名就往后数
-		static const TCHAR* const Digits[] = { TEXT("零"), TEXT("一"), TEXT("二"), TEXT("三"), TEXT("四"), TEXT("五"), TEXT("六"), TEXT("七"), TEXT("八"), TEXT("九") };
+		// 用户 2026-10-03 定甲：「文明名 + 序号」，比如「拉莱耶二城」；重名就往后数。数字和格式都在 Content.csv（Name.*）
+		static const TCHAR* const Digits[] = { TEXT("Name.Digit0"), TEXT("Name.Digit1"), TEXT("Name.Digit2"), TEXT("Name.Digit3"), TEXT("Name.Digit4"), TEXT("Name.Digit5"), TEXT("Name.Digit6"), TEXT("Name.Digit7"), TEXT("Name.Digit8"), TEXT("Name.Digit9") };
 		auto Chinese = [](int32 N)
 		{
-			if (N < 10) { return FString(Digits[N]); }
+			if (N < 10) { return XWText::Str(Digits[N]); }
 			const int32 Tens = N / 10, Ones = N % 10;
-			return (Tens == 1 ? FString() : FString(Digits[Tens])) + TEXT("十") + (Ones == 0 ? FString() : FString(Digits[Ones]));
+			return (Tens == 1 ? FString() : XWText::Str(Digits[Tens])) + XWText::Str(TEXT("Name.Ten")) + (Ones == 0 ? FString() : XWText::Str(Digits[Ones]));
 		};
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-		const FString Base = C ? C->Name : FString(TEXT("新"));
+		const FString Base = C ? C->Name : XWText::Str(TEXT("Name.NewCityBase"));
 		TArray<FCityHandle> All;
 		World.GetCities().GetAllCities(All);
 		TArray<FCityHandle> Mine;
 		World.GetCities().GetCitiesOf(Civ, Mine);
 		for (int32 N = Mine.Num() + 1; N < 100; ++N)
 		{
-			const FString Name = Base + Chinese(N) + TEXT("城");
+			const FString Name = XWText::Fmt(TEXT("Name.CityNumbered"), TEXT("Civ"), FText::FromString(Base), TEXT("Number"), FText::FromString(Chinese(N)));
 			const bool bTaken = All.ContainsByPredicate([&World, &Name](FCityHandle H) { const FCity* X = World.GetCities().Find(H); return X && X->Name == Name; });
 			if (!bTaken) { return Name; }
 		}
-		return Base + TEXT("新城");
+		return XWText::Fmt(TEXT("Name.CityNew"), TEXT("Civ"), FText::FromString(Base));
 	}
 
 	FCommandResult CheckFoundCity(const FXWWorld& World, const FPerson& P)

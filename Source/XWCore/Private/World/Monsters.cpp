@@ -811,7 +811,7 @@ int32 TickFusions(FXWWorld& World)
 		World.ScatteredSince.Remove(Tile);
 		FPerson* Fusion = World.GetEntities().FindPerson(H);
 		const FMonsterDef* Def = Find(Species);
-		Fusion->Name = FString::Printf(TEXT("骸%s·%d"), Def ? *Def->Name.RightChop(1) : TEXT("?"), H.Index);
+		Fusion->Name = XWText::Fmt(TEXT("Name.Fusion"), TEXT("Species"), FText::FromString(Def ? Def->Name.RightChop(1) : FString(TEXT("?"))), TEXT("Index"), XWText::Int(H.Index));
 		Fusion->MonsterMaxBlood = Eaten;
 		Fusion->BoundReason = Eaten;
 		UE_LOG(LogTemp, Log, TEXT("[XW] Scattered divinity at tile %d spawned %s (blood %.1f)"), Tile, *Fusion->Name, Eaten);

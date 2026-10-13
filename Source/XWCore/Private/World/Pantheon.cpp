@@ -8,7 +8,7 @@
 namespace XWPantheon
 {
 
-/** 这两位神之间有没有一条**设计好的**关系 */
+/** 这两位神之间有没有一条**设计好的**关系（A、B 是途径 Id） */
 static const FPantheonRelation* FindRelation(const FString& A, const FString& B)
 {
 	for (const FPantheonRelation& Relation : XWPantheonContent::GetRelations())
@@ -40,7 +40,7 @@ void Layout(FGodRegistry& Gods, FRandomStream& Stream, const FPantheonParams& Pa
 	for (FGodHandle Handle : Handles)
 	{
 		const FGod* God = Gods.Find(Handle);
-		Names.Add(God ? God->Name : FString());
+		Names.Add(God ? God->Pathway.ToString() : FString());   // 按途径 Id 配关系：神名随语言变
 
 		// ⭐⭐ 犹格**钉在原点**。
 		//    「与所有外神都是相邻途径」在这个模型里是几何事实，

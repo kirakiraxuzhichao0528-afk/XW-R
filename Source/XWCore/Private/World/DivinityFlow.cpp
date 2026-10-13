@@ -252,7 +252,7 @@ EApotheosisResult AscendToGodhood(FPersonHandle PersonHandle, FXWWorld& World,
 
 	// --- ⭐ 造新神 ---
 	FGod NewGod;
-	NewGod.Name = FString::Printf(TEXT("%s（登神）"), *Name);
+	NewGod.Name = XWText::Fmt(TEXT("Name.Ascended"), TEXT("Name"), FText::FromString(Name));
 	NewGod.Pathway = Pathway;   // ⭐ **继承同一条途径**（用户定：甲）
 
 	// ⚠️⚠️ 他带上去的理性**转给新神**，⭐ 不还给犹格的池子 ——

@@ -7,6 +7,7 @@
 #include "World/EquipmentTypes.h"
 #include "World/AppeasementKinds.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWText.h"
 
 /**
  * ============================================================================
@@ -48,7 +49,7 @@ const TArray<FItemDef>& GetAllDefs()
 		{
 			FItemDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = FName(TEXT("Appeasement.Generic"));
-			Def.DisplayName = TEXT("安抚物");
+			Def.DisplayName = XWText::Str(TEXT("Item.Appeasement.Generic"));
 			Def.Category = GetAppeasementCategory();
 			Def.Tags.Add(FName(TEXT("Lootable")));
 			Def.SlotCost = 1;
@@ -124,7 +125,7 @@ const TArray<FItemDef>& GetAllDefs()
 		{
 			FItemDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = FName(TEXT("TreasureMap"));
-			Def.DisplayName = TEXT("秘藏神谕");
+			Def.DisplayName = XWText::Str(TEXT("Item.TreasureMap"));
 			Def.Category = FName(TEXT("TreasureMap"));
 			Def.bStorable = true;
 			Def.bDroppable = true;

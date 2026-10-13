@@ -12,7 +12,7 @@ struct FPerson;
 /** 主角（代行者本人）的固定数据（`Content/XW/Data/Protagonist.json`；玩家介入 A-4a，2026-10-09 用户定：名字先占位「代行者」） */
 struct FProtagonistDef
 {
-	FString Name = TEXT("代行者");
+	FString Name = TEXT("Protagonist");   // 读表失败时的占位；名字在 Protagonist.json
 	EGender Gender = EGender::Male;
 	int32 Age = 20;
 	float Growth[(int32)EAttribute::Num] = { 3.0f, 3.0f, 3.0f, 3.0f };

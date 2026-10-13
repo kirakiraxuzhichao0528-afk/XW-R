@@ -62,7 +62,7 @@ FString FAttributes::ToString() const
 	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
 	{
 		// ⭐ 成长一并显示 —— ⚠️ 只看当前值分不出「天赋好」还是「练得久」
-		Parts.Add(FString::Printf(TEXT("%s %.1f（成长 %.2f）"),
+		Parts.Add(FString::Printf(TEXT("%s %.1f (growth %.2f)"),
 			GetAttributeName((EAttribute)Index), Values[Index], Growth[Index]));
 	}
 	return FString::Join(Parts, TEXT("  "));

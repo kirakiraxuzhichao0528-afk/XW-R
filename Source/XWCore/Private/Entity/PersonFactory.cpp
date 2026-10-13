@@ -3,29 +3,31 @@
 #include "Entity/PersonFactory.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 
 namespace XWPersonFactory
 {
 namespace
 {
 	// ⚠️ 全部为占位内容。真实命名风格与世界观强相关，待设计。
+	// 表里是文字表的键（Content.csv），取的时候走 XWText；个数在这里定，抽签结果不随语言变。
 	const TCHAR* NamePrefixes[] =
 	{
-		TEXT("卡"), TEXT("瓦"), TEXT("塞"), TEXT("莱"), TEXT("多"),
-		TEXT("希"), TEXT("诺"), TEXT("兰"), TEXT("德"), TEXT("赫"),
-		TEXT("伊"), TEXT("欧"),
+		TEXT("Person.NamePrefix01"), TEXT("Person.NamePrefix02"), TEXT("Person.NamePrefix03"), TEXT("Person.NamePrefix04"), TEXT("Person.NamePrefix05"),
+		TEXT("Person.NamePrefix06"), TEXT("Person.NamePrefix07"), TEXT("Person.NamePrefix08"), TEXT("Person.NamePrefix09"), TEXT("Person.NamePrefix10"),
+		TEXT("Person.NamePrefix11"), TEXT("Person.NamePrefix12"),
 	};
 
 	const TCHAR* NameSuffixes[] =
 	{
-		TEXT("尔"), TEXT("恩"), TEXT("特"), TEXT("斯"), TEXT("拉"),
-		TEXT("温"), TEXT("森"), TEXT("因"), TEXT("洛"), TEXT("图"),
+		TEXT("Person.NameSuffix01"), TEXT("Person.NameSuffix02"), TEXT("Person.NameSuffix03"), TEXT("Person.NameSuffix04"), TEXT("Person.NameSuffix05"),
+		TEXT("Person.NameSuffix06"), TEXT("Person.NameSuffix07"), TEXT("Person.NameSuffix08"), TEXT("Person.NameSuffix09"), TEXT("Person.NameSuffix10"),
 	};
 
 	const TCHAR* Origins[] =
 	{
-		TEXT("农户"), TEXT("匠人"), TEXT("渔民"), TEXT("牧人"), TEXT("商贩"),
-		TEXT("守卫"), TEXT("书吏"), TEXT("流浪者"), TEXT("矿工"), TEXT("祭祀助手"),
+		TEXT("Person.Origin01"), TEXT("Person.Origin02"), TEXT("Person.Origin03"), TEXT("Person.Origin04"), TEXT("Person.Origin05"),
+		TEXT("Person.Origin06"), TEXT("Person.Origin07"), TEXT("Person.Origin08"), TEXT("Person.Origin09"), TEXT("Person.Origin10"),
 	};
 }
 
@@ -130,14 +132,14 @@ FPersonality RollPersonality(FRandomStream& Stream)
 
 FString RollName(FRandomStream& Stream)
 {
-	const FString Prefix = NamePrefixes[Stream.RandRange(0, UE_ARRAY_COUNT(NamePrefixes) - 1)];
-	const FString Suffix = NameSuffixes[Stream.RandRange(0, UE_ARRAY_COUNT(NameSuffixes) - 1)];
+	const FString Prefix = XWText::Str(NamePrefixes[Stream.RandRange(0, UE_ARRAY_COUNT(NamePrefixes) - 1)]);
+	const FString Suffix = XWText::Str(NameSuffixes[Stream.RandRange(0, UE_ARRAY_COUNT(NameSuffixes) - 1)]);
 
 	// 三分之一的概率插一个中缀，让长度有变化
 	if (Stream.FRand() < 0.34f)
 	{
 		const FString Middle =
-			NamePrefixes[Stream.RandRange(0, UE_ARRAY_COUNT(NamePrefixes) - 1)];
+			XWText::Str(NamePrefixes[Stream.RandRange(0, UE_ARRAY_COUNT(NamePrefixes) - 1)]);
 		return Prefix + Middle + Suffix;
 	}
 
@@ -146,7 +148,7 @@ FString RollName(FRandomStream& Stream)
 
 FString RollOrigin(FRandomStream& Stream)
 {
-	return Origins[Stream.RandRange(0, UE_ARRAY_COUNT(Origins) - 1)];
+	return XWText::Str(Origins[Stream.RandRange(0, UE_ARRAY_COUNT(Origins) - 1)]);
 }
 
 // 🗑️ 待删（2026-09-19 重构）—— 造人已收到

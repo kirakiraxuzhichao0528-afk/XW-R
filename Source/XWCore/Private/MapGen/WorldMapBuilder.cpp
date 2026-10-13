@@ -5,6 +5,7 @@
 #include "MapGen/MapGenContext.h"
 #include "Movement/MovementRules.h"
 #include "Core/XWParams.h"
+#include "Core/XWText.h"
 
 namespace XWWorldMapBuilder
 {
@@ -139,7 +140,7 @@ FWorldGenValidation FWorldGenResult::Validate() const
 	if (!Map.IsValid())
 	{
 		Out.bOk = false;
-		Out.Reason = TEXT("地图本体没有成形");
+		Out.Reason = XWText::Str(TEXT("WorldGen.NoMap"));
 		return Out;
 	}
 
@@ -149,10 +150,8 @@ FWorldGenValidation FWorldGenResult::Validate() const
 	if (StartPositions.Num() < ExpectedCivilizationCount)
 	{
 		Out.bOk = false;
-		Out.Reason = FString::Printf(
-			TEXT("起始点不足：需要 %d 个，只分到 %d 个。"
-				 "多半是文明数超过了这张图能放下的数量。"),
-			ExpectedCivilizationCount, StartPositions.Num());
+		Out.Reason = XWText::Fmt(TEXT("WorldGen.TooFewStarts"),
+			TEXT("Need"), XWText::Int(ExpectedCivilizationCount), TEXT("Got"), XWText::Int(StartPositions.Num()));
 		return Out;
 	}
 
@@ -161,7 +160,7 @@ FWorldGenValidation FWorldGenResult::Validate() const
 	if (Unique.Num() != StartPositions.Num())
 	{
 		Out.bOk = false;
-		Out.Reason = TEXT("有两个文明被分到了同一格");
+		Out.Reason = XWText::Str(TEXT("WorldGen.SharedStart"));
 		return Out;
 	}
 
@@ -175,7 +174,7 @@ FWorldGenValidation FWorldGenResult::ValidateForNewGame(const FMovementCostParam
 	if (!Map.IsValid())
 	{
 		Out.bOk = false;
-		Out.Reason = TEXT("地图本体没有成形");
+		Out.Reason = XWText::Str(TEXT("WorldGen.NoMap"));
 		return Out;
 	}
 
@@ -209,11 +208,11 @@ FWorldGenValidation FWorldGenResult::ValidateForNewGame(const FMovementCostParam
 	Out.bOk = false;
 	if (!bHasDeepSea)
 	{
-		Out.Reason = TEXT("地图上没有深海，亚当的囚笼无处安放（海洋占比是不是太低？）");
+		Out.Reason = XWText::Str(TEXT("WorldGen.NoDeepSea"));
 	}
 	else
 	{
-		Out.Reason = TEXT("地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比是不是调成了 0？）");
+		Out.Reason = XWText::Str(TEXT("WorldGen.NoLand"));
 	}
 	return Out;
 }

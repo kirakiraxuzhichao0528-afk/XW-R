@@ -3,6 +3,7 @@
 #include "Entity/NameTable.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 
 /**
  * ⭐ 名字内容表 —— 各神话中的**凡人**（英雄、王、匠人、先知、旅人）。
@@ -50,7 +51,7 @@ namespace
 			const FString& Name = T.Get(Row, NameColumn);
 			if (Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); continue; }
 			// ⚠️⚠️ 亚当是准神 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
-			if (Name == TEXT("亚当") || Name == TEXT("夏娃"))
+			if (Name == XWText::Str(TEXT("Name.Adam")) || Name == XWText::Str(TEXT("Name.Eve")))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s cannot use \"%s\" (Adam is a demigod; the name pool must not contain another)"), *T.Where(Row, TEXT("Name")), *Name));
 				continue;
@@ -88,7 +89,7 @@ FString Roll(FRandomStream& Stream)
 	//       而那看着像显示层的 bug，查不到内容表这边来。
 	if (Names.Num() == 0)
 	{
-		return TEXT("⏳未命名");
+		return TEXT("(unnamed)");
 	}
 
 	return Names[Stream.RandRange(0, Names.Num() - 1)];

@@ -64,14 +64,14 @@ const TArray<FStatusDef>& GetAll()
 		//   ⭐⭐ 这六个里**只有五个**被洞察免疫 —— ⚠️ 围困**不在**免疫集合里。
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Hesitate"), EStatusKind::Control,
-				TEXT("无法发动主动术式"), TEXT("主动术式资格检查"), /*bInUse*/ true));
+				TEXT("cannot cast active skills"), TEXT("active skill eligibility check"), /*bInUse*/ true));
 			S.RestrictedRight = TEXT("NoActive");
 			S.bWardedByInsight = true;
 			// ⚠️ 参照：不直接禁普攻；⏳ 准备中的术式怎么处理**需单独验证**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Cowed"), EStatusKind::Control,
-				TEXT("无法进行普通攻击"), TEXT("普攻资格检查"), true));
+				TEXT("cannot make basic attacks"), TEXT("basic attack eligibility check"), true));
 			S.RestrictedRight = TEXT("NoBasicAttack");
 			S.bWardedByInsight = true;
 			// ⭐ 普攻不发生 → **间接**阻断依赖普攻的追击
@@ -79,28 +79,28 @@ const TArray<FStatusDef>& GetAll()
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Confusion"), EStatusKind::Control,
-				TEXT("无法行动"), TEXT("行动权限检查"), true));
+				TEXT("cannot act"), TEXT("action permission check"), true));
 			S.RestrictedRight = TEXT("NoBasicAttack|NoActive");
 			S.bWardedByInsight = true;
 			// ⚠️⚠️ 参照：**不能因此删除**已建立的指挥、被动和持续效果
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Rampage"), EStatusKind::Control,
-				TEXT("无差别攻击，可能攻击友军"), TEXT("目标选择"), false));
+				TEXT("attacks indiscriminately, may hit allies"), TEXT("target selection"), false));
 			S.RestrictedRight = TEXT("NoOwnTarget");
 			S.bWardedByInsight = true;
 			// ⚠️ 参照：**不等于必定攻击友军**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Taunt"), EStatusKind::Control,
-				TEXT("迫使目标攻击施加者"), TEXT("普攻目标干预"), false));
+				TEXT("forces the target to attack the applier"), TEXT("basic attack target override"), false));
 			S.RestrictedRight = TEXT("NoOwnTarget");
 			S.bWardedByInsight = true;
 			// ⚠️ 参照：与**援护不同**；⏳ 距离不足、多挑衅并存的规则需测试
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Siege"), EStatusKind::Control,
-				TEXT("无法恢复兵力（禁疗）"), TEXT("恢复资格检查"), false));
+				TEXT("cannot recover troops (no healing)"), TEXT("recovery eligibility check"), false));
 			S.RestrictedRight = TEXT("NoHealing");
 			// ⚠️⚠️ **洞察挡不住它** —— ⭐ 参照点名：不能据洞察自动免疫围困
 			S.bWardedByInsight = false;
@@ -112,25 +112,25 @@ const TArray<FStatusDef>& GetAll()
 		// =================================================================
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Waver"), EStatusKind::DamageState,
-				TEXT("产生逃兵、损失兵力"), TEXT("状态伤害"), false));
+				TEXT("causes desertion and troop loss"), TEXT("status damage"), false));
 			(void)S;
 			// ⚠️ 参照：可能按回合触发，**也可能绑定普攻等事件** ——
 			//    ⭐ 所以触发节点写在 op 上，不在这儿。
 		}
 		T.Add(Make(TEXT("Panic"), EStatusKind::DamageState,
-			TEXT("按术式规则持续损失兵力"), TEXT("状态伤害"), true));
+			TEXT("loses troops over time per skill rules"), TEXT("status damage"), true));
 			// ⚠️⚠️ 参照：恐慌**不附带**禁止主动术式 —— ⭐ 它不是控制类
 
 		T.Add(Make(TEXT("Burn"), EStatusKind::DamageState,
-			TEXT("持续的火焰相关伤害状态"), TEXT("状态伤害"), true));
+			TEXT("fire-related damage over time"), TEXT("status damage"), true));
 			// ⭐ 保留「燃烧」标签供增伤 / 追加 / 联动（焦骨·炎势就读它）
 
 		T.Add(Make(TEXT("Hex"), EStatusKind::DamageState,
-			TEXT("诅咒类伤害状态"), TEXT("状态伤害"), true));
+			TEXT("curse-type damage over time"), TEXT("status damage"), true));
 			// ⚠️⚠️ 参照点名：必须与**名叫「妖术」的术式**分开，别共享 ID
 
 		T.Add(Make(TEXT("FireAttack"), EStatusKind::DamageTag,
-			TEXT("火焰相关的攻击 / 伤害描述"), TEXT("伤害标签，非状态"), false));
+			TEXT("fire-related attack / damage descriptor"), TEXT("damage tag, not a status"), false));
 			// ⚠️⚠️ 参照：**不能自动等同于燃烧状态**
 			//    ⭐ 「复誓业火」同时有「发动火攻」和「使目标燃烧」——两者不是一件事
 
@@ -139,51 +139,51 @@ const TArray<FStatusDef>& GetAll()
 		// =================================================================
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Initiative"), EStatusKind::ActionOutput,
-				TEXT("优先行动资格"), TEXT("行动排序标签"), false));
+				TEXT("acts first"), TEXT("action order tag"), false));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照：**不应实现为直接加大量速度**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Combo"), EStatusKind::ActionOutput,
-				TEXT("增加普攻次数"), TEXT("额外普攻机会"), false));
+				TEXT("extra basic attacks"), TEXT("extra basic attack chance"), false));
 			S.bBeneficial = true;
 			// ⭐ 每次普攻产生**独立的后续事件**（追击要分别判）
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Split"), EStatusKind::ActionOutput,
-				TEXT("普攻时对目标附近敌军额外伤害"), TEXT("普攻关联范围伤害"), false));
+				TEXT("basic attacks also damage enemies near the target"), TEXT("basic attack splash damage"), false));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照：**不是多一次普攻，也不是额外追击**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Counter"), EStatusKind::ActionOutput,
-				TEXT("受规定攻击后反击攻击者"), TEXT("受击触发器"), false));
+				TEXT("strikes back after taking the given attacks"), TEXT("on-hit trigger"), false));
 			S.bBeneficial = true;
 			// ⚠️ 参照：触发范围读术式，**别默认「受到任何伤害」**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Cover"), EStatusKind::ActionOutput,
-				TEXT("为友军承担规定范围的攻击"), TEXT("承伤目标重定向"), false));
+				TEXT("takes the given attacks for allies"), TEXT("damage target redirect"), false));
 			S.bBeneficial = true;
 			// ⚠️ 参照：**不等于挑衅**；⭐ 要保留原目标与实际承伤者
 			//    （`FDamageRouting` 那三个目标就是为它留的）
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Evade"), EStatusKind::ActionOutput,
-				TEXT("使符合条件的一次伤害无效"), TEXT("次数型伤害拦截"), true));
+				TEXT("negates one matching hit"), TEXT("charge-based damage block"), true));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照：**不是百分比减伤**
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Insight"), EStatusKind::ActionOutput,
-				TEXT("免疫指定的控制状态"), TEXT("状态免疫过滤器"), false));
+				TEXT("immune to the given control statuses"), TEXT("status immunity filter"), false));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照：**不等于免疫所有负面效果** ——
 			//    ⭐ 它挡的正好是本表里 `bWardedByInsight == true` 的那五个
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Sidestep"), EStatusKind::ActionOutput,
-				TEXT("消耗次数降低一次所受伤害"), TEXT("次数型减伤"), true));
+				TEXT("spends a charge to reduce one hit"), TEXT("charge-based damage reduction"), true));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照：**与完全规避分开** —— 规避是免掉，避锐是减少
 		}
@@ -193,25 +193,25 @@ const TArray<FStatusDef>& GetAll()
 		// =================================================================
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Rest"), EStatusKind::Recovery,
-				TEXT("在规定周期恢复兵力"), TEXT("周期性恢复"), false));
+				TEXT("recovers troops on a schedule"), TEXT("periodic recovery"), false));
 			S.bBeneficial = true;
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("FirstAid"), EStatusKind::Recovery,
-				TEXT("满足条件时执行一次恢复"), TEXT("即时恢复"), false));
+				TEXT("recovers once when the condition holds"), TEXT("instant recovery"), false));
 			S.bBeneficial = true;
 			S.bInstant = true;
 			// ⚠️ 参照：**不限定「受伤后回血」**，也可能直接发动
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("MindAssault"), EStatusKind::Recovery,
-				TEXT("按造成的伤害恢复兵力"), TEXT("伤害监听 + 恢复"), false));
+				TEXT("recovers troops by damage dealt"), TEXT("damage listener + recovery"), false));
 			S.bBeneficial = true;
 			// ⚠️⚠️ 参照点名：必须与**名叫「攻心」的追击术式**分开，别共享 ID
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Calm"), EStatusKind::Recovery,
-				TEXT("移除符合条件的有害效果"), TEXT("即时清除"), false));
+				TEXT("removes matching harmful effects"), TEXT("instant cleanse"), false));
 			S.bInstant = true;
 			// ⚠️ 参照：不等于获得持续免疫，**也不保证清除所有负面**
 			//    ⭐ 官方修过「忠克猛烈」的追加伤害被镇静错误移除 ——
@@ -219,7 +219,7 @@ const TArray<FStatusDef>& GetAll()
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("SeeThrough"), EStatusKind::Recovery,
-				TEXT("移除符合条件的有益效果"), TEXT("即时清除"), false));
+				TEXT("removes matching beneficial effects"), TEXT("instant cleanse"), false));
 			S.bInstant = true;
 		}
 
@@ -231,20 +231,20 @@ const TArray<FStatusDef>& GetAll()
 		//      ⭐ 术式侧只贴一个标记，规则写在这儿。
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Mark.Exposed"), EStatusKind::Marker,
-				TEXT("我方对它的首次攻击无视规避"),
-				TEXT("伤害规则标记（黄金瞳·洞见）"), true));
+				TEXT("our first attack on it ignores evasion"),
+				TEXT("damage rule marker (Golden Eye: Insight)"), true));
 			(void)S;
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Mark.PursuitCertain"), EStatusKind::Marker,
-				TEXT("自身普通攻击必定触发追击"),
-				TEXT("追击发动率规则（风行之相）"), true));
+				TEXT("own basic attacks always trigger pursuit"),
+				TEXT("pursuit rate rule (Windwalker Form)"), true));
 			S.bBeneficial = true;
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("Mark.SkipTurn"), EStatusKind::Marker,
-				TEXT("本回合不行动"),
-				TEXT("行动权限（亘古之相）"), true));
+				TEXT("does not act this round"),
+				TEXT("action permission (Aeon Form)"), true));
 			S.RestrictedRight = TEXT("NoBasicAttack|NoActive");
 			// ⚠️ 它**不是**混乱 —— ⭐ 混乱可被洞察挡，这一条是神话形态强加的
 			S.bWardedByInsight = false;
@@ -255,23 +255,23 @@ const TArray<FStatusDef>& GetAll()
 		// =================================================================
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("ControlGroup.Any"), EStatusKind::Group,
-				TEXT("任意一种控制类状态"),
-				TEXT("条件判定（霜壳·安贞 / 第三睑·呓语）"), true));
+				TEXT("any control status"),
+				TEXT("condition check (Frost Shell / Third Eyelid: Murmur)"), true));
 			S.Members = { TEXT("Hesitate"), TEXT("Cowed"), TEXT("Confusion"),
 						  TEXT("Rampage"), TEXT("Taunt"), TEXT("Siege") };
 		}
 		{
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("ControlGroup.ConfusionRampageCowedHesitate"),
-				EStatusKind::Group, TEXT("从这四种里随机施加一种"),
-				TEXT("施加时随机抽取（沉梦主技能）"), true));
+				EStatusKind::Group, TEXT("applies one of these four at random"),
+				TEXT("drawn at random when applied (Slumber signature)"), true));
 			S.Members = { TEXT("Confusion"), TEXT("Rampage"), TEXT("Cowed"), TEXT("Hesitate") };
 			// ⚠️ 它**不含围困** —— ⭐ 原文就是这四个，别顺手补全
 		}
 		{
 			// 乱世百厄（ER-6-11g c5a）：动摇 · 恐慌 · 燃烧 · 诅咒 · 混乱 · 封技 · 暴走 · 缴械 · 嘲讽 · 禁疗
 			FStatusDef& S = T.Add_GetRef(Make(TEXT("NegativeGroup.Ten"),
-				EStatusKind::Group, TEXT("从这十种里随机施加一种"),
-				TEXT("施加时随机抽取（乱世百厄）"), true));
+				EStatusKind::Group, TEXT("applies one of these ten at random"),
+				TEXT("drawn at random when applied (Hundred Woes)"), true));
 			S.Members = { TEXT("Waver"), TEXT("Panic"), TEXT("Burn"), TEXT("Hex"), TEXT("Confusion"),
 						  TEXT("Hesitate"), TEXT("Rampage"), TEXT("Cowed"), TEXT("Taunt"), TEXT("Siege") };
 		}
@@ -362,7 +362,7 @@ namespace
 		case EEffectVerb::ConsumeStatus:
 		case EEffectVerb::DetonateStatus:
 		case EEffectVerb::ModifyStatusDuration:
-			if (!Verify(Op.Tag, TEXT("目标状态"))) { return false; }
+			if (!Verify(Op.Tag, TEXT("target status"))) { return false; }
 			break;
 		default:
 			break;
@@ -374,7 +374,7 @@ namespace
 			if (C.Kind == EOpCondition::TargetHasStatus
 			 || C.Kind == EOpCondition::SelfHasStatus)
 			{
-				if (!Verify(C.Tag, TEXT("条件"))) { return false; }
+				if (!Verify(C.Tag, TEXT("condition"))) { return false; }
 			}
 		}
 

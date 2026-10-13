@@ -349,7 +349,7 @@ public:
 	 *    以及名字表的排除断言。⭐ 写成三个字面量的话，
 	 *    改了一处忘了另一处**不会报错** —— 只会表现为"世界上有两个亚当"。
 	 */
-	static constexpr const TCHAR* AdamName = TEXT("亚当");
+	static constexpr const TCHAR* AdamNameKey = TEXT("Name.Adam");   // 文字表的键（Content.csv）；名字表那边写的是同一个键
 
 	/** ⭐ 灌入出生池。⚠️ 会**清空**原有的池子与游标 */
 	void SetBirthPool(TArray<FAuthoredCharacter>&& Characters);

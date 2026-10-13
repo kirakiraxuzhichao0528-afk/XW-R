@@ -172,7 +172,7 @@ FString SuggestCityName(const FXWWorld& World)
 {
 	const FGod* God = World.GetGods().Find(World.GetGods().FindPlayerGod());
 	const FString Name = God ? XWPantheonContent::GetAncientCivilizationName(God->Pathway) : FString();
-	return Name.IsEmpty() ? FString(TEXT("门扉")) : Name;
+	return Name.IsEmpty() ? XWText::Str(TEXT("Name.DefaultCapital")) : Name;
 }
 
 FCivilizationHandle FindYogCivilization(const FXWWorld& World)
