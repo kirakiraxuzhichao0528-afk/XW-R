@@ -53,9 +53,9 @@ namespace
 	{
 		if (Culture == TEXT("ja"))
 		{
-			return FText::AsCultureInvariant(TEXT("日本語"));
+			return XWText::Get(TEXT("Settings.LanguageJa"));
 		}
-		return FText::AsCultureInvariant(TEXT("中文"));
+		return XWText::Get(TEXT("Settings.LanguageZh"));
 	}
 
 	/** 窗口模式的切换顺序 */
@@ -498,22 +498,22 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 
 TSharedRef<SWidget> SXWSettingsPanel::BuildKeysTab()
 {
-	struct FKeyRow { const TCHAR* Key; FText What; };
+	struct FKeyRow { FText Key; FText What; };   // 键名两种语言各写各的（方向键、空格）；字母键原样
 	const FKeyRow Rows[] =
 	{
-		{ TEXT("W A S D / 方向键"), XWText::Get(TEXT("Settings.KeyCamera")) },
-		{ TEXT("Enter"),            XWText::Get(TEXT("Settings.KeyNext")) },
-		{ TEXT("空格"),             XWText::Get(TEXT("Settings.KeySpace")) },
-		{ TEXT("T"),                XWText::Get(TEXT("Settings.KeyT")) },
-		{ TEXT("P"),                XWText::Get(TEXT("Settings.KeyP")) },
-		{ TEXT("R"),                XWText::Get(TEXT("Settings.KeyR")) },
-		{ TEXT("K"),                XWText::Get(TEXT("Settings.KeyK")) },
-		{ TEXT("C"),                XWText::Get(TEXT("Settings.KeyC")) },
-		{ TEXT("N"),                XWText::Get(TEXT("Settings.KeyN")) },
-		{ TEXT("L"),                XWText::Get(TEXT("Settings.KeyL")) },
-		{ TEXT("Y"),                XWText::Get(TEXT("Settings.KeyY")) },
-		{ TEXT("F5 / F9"),          XWText::Get(TEXT("Settings.KeyF5")) },
-		{ TEXT("Esc"),              XWText::Get(TEXT("Settings.KeyEsc")) },
+		{ XWText::Get(TEXT("Settings.KeyNameMove")), XWText::Get(TEXT("Settings.KeyCamera")) },
+		{ FText::AsCultureInvariant(TEXT("Enter")), XWText::Get(TEXT("Settings.KeyNext")) },
+		{ XWText::Get(TEXT("Settings.KeyNameSpace")), XWText::Get(TEXT("Settings.KeySpace")) },
+		{ FText::AsCultureInvariant(TEXT("T")), XWText::Get(TEXT("Settings.KeyT")) },
+		{ FText::AsCultureInvariant(TEXT("P")), XWText::Get(TEXT("Settings.KeyP")) },
+		{ FText::AsCultureInvariant(TEXT("R")), XWText::Get(TEXT("Settings.KeyR")) },
+		{ FText::AsCultureInvariant(TEXT("K")), XWText::Get(TEXT("Settings.KeyK")) },
+		{ FText::AsCultureInvariant(TEXT("C")), XWText::Get(TEXT("Settings.KeyC")) },
+		{ FText::AsCultureInvariant(TEXT("N")), XWText::Get(TEXT("Settings.KeyN")) },
+		{ FText::AsCultureInvariant(TEXT("L")), XWText::Get(TEXT("Settings.KeyL")) },
+		{ FText::AsCultureInvariant(TEXT("Y")), XWText::Get(TEXT("Settings.KeyY")) },
+		{ FText::AsCultureInvariant(TEXT("F5 / F9")), XWText::Get(TEXT("Settings.KeyF5")) },
+		{ FText::AsCultureInvariant(TEXT("Esc")), XWText::Get(TEXT("Settings.KeyEsc")) },
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	for (const FKeyRow& Row : Rows)
@@ -525,7 +525,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildKeysTab()
 			[
 				SNew(SBox).WidthOverride(200.0f)
 				[
-					SNew(STextBlock).Text(FText::AsCultureInvariant(Row.Key)).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::GoldHi)
+					SNew(STextBlock).Text(Row.Key).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(XWColors::GoldHi)
 				]
 			]
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)

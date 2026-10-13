@@ -2,6 +2,7 @@
 # 捏人台（日语版 T-3 从 LOCTEXT 迁来）
 CharacterMaker.Age,年龄
 CharacterMaker.Back,返回
+CharacterMaker.AttrSeparator,"　"
 CharacterMaker.BaseTip,{Base} · {Count} 种配色
 CharacterMaker.BatchNote,⭐ 按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。
 CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成长 {Growth}

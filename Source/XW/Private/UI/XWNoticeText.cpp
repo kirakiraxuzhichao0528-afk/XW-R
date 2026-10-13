@@ -8,9 +8,9 @@ const TCHAR* GetXWNoticeLevelName(EXWNoticeLevel Level)
 {
 	switch (Level)
 	{
-	case EXWNoticeLevel::Modal:  return TEXT("弹窗");
-	case EXWNoticeLevel::Toast:  return TEXT("一行");
-	case EXWNoticeLevel::Silent: return TEXT("只进日志");
+	case EXWNoticeLevel::Modal:  return TEXT("Modal");
+	case EXWNoticeLevel::Toast:  return TEXT("Toast");
+	case EXWNoticeLevel::Silent: return TEXT("Silent");
 	default:                     return TEXT("?");
 	}
 }

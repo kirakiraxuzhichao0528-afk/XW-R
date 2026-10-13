@@ -52,7 +52,7 @@ void SXWBattleQueueBar::Construct(const FArguments& InArgs)
 				.Padding(FMargin(8.0f, 3.0f))
 				[
 					SNew(STextBlock)
-					.Text(FText::FromString(E.bCity ? FString::Printf(TEXT("城·%s"), *E.Name) : E.Name))
+					.Text(E.bCity ? FText::FormatNamed(XWText::Get(TEXT("BattleBar.City")), TEXT("Name"), FText::FromString(E.Name)) : FText::FromString(E.Name))
 					.Font(FXWStyle::Font(EXWFontSize::Caption, E.bCurrent))
 					.ColorAndOpacity(Color)
 				]

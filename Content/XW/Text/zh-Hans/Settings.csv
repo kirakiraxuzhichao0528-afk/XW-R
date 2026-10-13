@@ -14,6 +14,7 @@ Settings.KeepMsg,{Seconds} 秒后自动还原
 Settings.KeepTitle,保留此显示设置？
 Settings.KeyC,选中首都、打开城市面板
 Settings.KeyCamera,移动镜头（右键拖动、中键、滚轮也能动镜头）
+Settings.KeyEmpty,密钥是空的
 Settings.KeyEnv,密钥：已配置（来自环境变量 {Source}，优先于文件）
 Settings.KeyEsc,退出选格模式 / 取消选中 / 暂停菜单
 Settings.KeyF5,快速存档 / 快速读档
@@ -22,6 +23,9 @@ Settings.KeyHint,粘贴密钥，点「保存密钥」
 Settings.KeyK,外交（领袖条上第一个文明）
 Settings.KeyL,布告日志
 Settings.KeyN,下一个没命令的人
+Settings.KeyNameMove,W A S D / 方向键
+Settings.KeyNameSpace,空格
+Settings.KeyNewline,密钥里不能有换行
 Settings.KeyNext,下一个事件（同右下角回合按钮）
 Settings.KeyNone,密钥：没配置
 Settings.KeyP,政令
@@ -30,10 +34,13 @@ Settings.KeySaved,已保存
 Settings.KeySpace,选中的人待命；交战中轮到他时空过
 Settings.KeyStatusMsg,{Status} · {Message}
 Settings.KeyT,星位图（研究）
+Settings.KeyWriteFailed,写不进 LLM.ini
 Settings.KeyY,地块产出图标显隐
 Settings.KeysNote,有面板或弹窗开着、或在输入框里打字时，字母快捷键不触发。现在不能改键。
 Settings.LLM,大模型
 Settings.Language,语言
+Settings.LanguageJa,日本語
+Settings.LanguageZh,中文
 Settings.ModeBorderless,无边框窗口
 Settings.ModeFullscreen,全屏
 Settings.ModeWindowed,窗口

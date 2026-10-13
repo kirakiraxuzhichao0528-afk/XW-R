@@ -711,7 +711,7 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 
 FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCivilizationHandle Civ)
 {
-	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = TEXT("没有世界"); return R; }
+	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = XWText::Str(TEXT("Demo.NoWorld")); return R; }
 	Command.Source = ECommandSource::Player;
 	if (!Command.Issuer.IsSet()) { Command.Issuer = XWDiplomacy::GetKing(*World, Civ); }
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
@@ -777,12 +777,12 @@ bool AXWDemoGameMode::HasTurnSnapshot() const
 
 FString AXWDemoGameMode::RewindTurn()
 {
-	if (!World.IsValid()) { return TEXT("没有正在跑的一局"); }
-	if (IsModelThinking()) { return TEXT("别的文明还在行动，等一下"); }
-	if (!HasTurnSnapshot()) { return TEXT("还没有这一回合开头的快照"); }
+	if (!World.IsValid()) { return XWText::Str(TEXT("Demo.RewindNoGame")); }
+	if (IsModelThinking()) { return XWText::Str(TEXT("Demo.RewindThinking")); }
+	if (!HasTurnSnapshot()) { return XWText::Str(TEXT("Demo.RewindNoSnapshot")); }
 	if (const FString Why = XWProtagonist::GetNotReadyReason(*World, TEXT("Ability.Rewind")); !Why.IsEmpty()) { return Why; }
 	const FPerson* Hero = World->GetEntities().FindPerson(XWProtagonist::FindProtagonist(*World));
-	if (!Hero) { return TEXT("世界上还没有主角"); }
+	if (!Hero) { return XWText::Str(TEXT("Demo.RewindNoHero")); }
 
 	// 不跟着退的：冷却、这回合攒下的「主角」响动、回溯次数、主角花掉的神性
 	const TMap<FName, int32> Cooldowns = World->ProtagonistCooldowns;
@@ -792,7 +792,7 @@ FString AXWDemoGameMode::RewindTurn()
 	const float Cost = XWProtagonist::GetRewindCost(*World);
 
 	const TArray<uint8> Snapshot = TurnSnapshot;
-	if (!LoadWorldFromBytes(Snapshot, TEXT("回合开头的快照"), /*bRewind*/ true)) { return TEXT("快照读不回来"); }
+	if (!LoadWorldFromBytes(Snapshot, TEXT("turn-start snapshot"), /*bRewind*/ true)) { return XWText::Str(TEXT("Demo.RewindLoadFailed")); }
 
 	World->ProtagonistCooldowns = Cooldowns;
 	World->PendingProtagonistClamor = PendingClamor;

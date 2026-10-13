@@ -595,7 +595,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		[
 			SNew(STextBlock)
 			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.InitAttrs")),
-				TEXT("Values"), FText::FromString(FString::Join(Parts, TEXT("　")))))
+				TEXT("Values"), FText::FromString(FString::Join(Parts, *XWText::Str(TEXT("CharacterMaker.AttrSeparator"))))))
 			.Font(FXWStyle::Font(EXWFontSize::Caption))
 			.ColorAndOpacity(XWColors::PaperDim)
 			.AutoWrapText(true)

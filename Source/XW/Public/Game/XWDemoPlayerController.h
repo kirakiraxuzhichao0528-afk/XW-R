@@ -211,7 +211,7 @@ public:
 	void OnPromoteAction(int32 Code, int32 Index);
 	FString DescribePromoteForDev();
 	/** 外交面板（玩家介入 E-4c）：领袖条、事件、点别国城横幅、开发命令 `XW.Diplo.Panel` 都走这里；Moment = 对方说哪一类话（`XWLeaderLines`，E-4d） */
-	void OpenDiploPanel(FCivilizationHandle Target, const FString& Moment = TEXT("问候"));
+	void OpenDiploPanel(FCivilizationHandle Target, const FString& Moment = TEXT("Greeting"));
 	/** 谈判桌（玩家介入 E-4d）：我方提交易 / 索要；看别国提来的那份 */
 	void OpenDealTable(FCivilizationHandle Partner, bool bDemand);
 	void OpenIncomingDeal(FCivilizationHandle Partner);
@@ -248,7 +248,7 @@ public:
 	/** 失败画面（E-9）：bAwakening = 阿撒托斯苏醒，否则犹格文明覆灭。GameMode 结算出覆灭时调，开发命令 `XW.Dev.GameOver` 也走这里（只弹画面，不改世界） */
 	void OpenGameOver(bool bAwakening);
 	void CloseGameOver();
-	FString DescribeGameOverForDev() const { return bGameOverOpen ? XWGameOver::Describe(GameOverData) : FString(TEXT("失败画面没开")); }
+	FString DescribeGameOverForDev() const { return bGameOverOpen ? XWGameOver::Describe(GameOverData) : FString(TEXT("game over screen is not open")); }
 	/** 打开暂停菜单并翻到读档页 */
 	void OpenLoadPage();
 	/** 报纸（E-10）：Number ≤ 0 = 最新一期；顶栏「报纸」、通知栏那一行、开发命令 `XW.Newspaper` 都走这里 */
@@ -256,7 +256,7 @@ public:
 	void CloseNewspaper();
 	/** 0 上一期 · 1 下一期 */
 	void OnNewspaperAction(int32 Code);
-	FString DescribeNewspaperForDev() const { return bNewspaperOpen ? XWNewspaperPanel::Describe(NewspaperData) : FString(TEXT("报纸面板没开")); }
+	FString DescribeNewspaperForDev() const { return bNewspaperOpen ? XWNewspaperPanel::Describe(NewspaperData) : FString(TEXT("newspaper panel is not open")); }
 	/** 面板现在的内容写成几行（开发命令 `XW.Oracle` 打印：行号、主持者、按钮号与能不能点） */
 	FString DescribeOraclePanelForDev();
 	void PickStarForDev(FName NodeId) { OnStarPick(NodeId); }

@@ -20,6 +20,7 @@
 #include "SceneView.h"
 #include "Styling/CoreStyle.h"
 #include "UnrealClient.h"
+#include "Core/XWText.h"
 
 namespace
 {
@@ -150,10 +151,10 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 					const FProductionItem& Item = City->ProductionQueue[0];
 					const float Per = FMath::Max(0.1f, CachedProduction.FindRef(H));
 					const int32 Turns = FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, Item.ProductionCost - Item.AccumulatedProduction) / Per));
-					Sub = FString::Printf(TEXT("%s · %d 回合"), *Item.Describe(), Turns);
+					Sub = XWText::Fmt(TEXT("MapLabel.Building"), TEXT("Item"), FText::FromString(Item.Describe()), TEXT("Turns"), XWText::Int(Turns));
 					Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
 				}
-				else { Sub = TEXT("没有在建的"); }
+				else { Sub = XWText::Str(TEXT("MapLabel.NothingBuilding")); }
 			}
 			const FVector2f TitleSize = LabelMeasure(Title, NameFont);
 			const FVector2f SubSize = Sub.IsEmpty() ? FVector2f::ZeroVector : LabelMeasure(Sub, SmallFont);
@@ -190,7 +191,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			FVector2f At;
 			if (!P.Project(Renderer->GetTileIconAnchor(Person.TileIndex) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { return; }
 			const int32 Left = FMath::Max(0, Limit - (World->GetCurrentTurn() - Person.DownedTurn));
-			const FString S = FString::Printf(TEXT("倒下 · 还剩 %d 回合"), Left);
+			const FString S = XWText::Fmt(TEXT("MapLabel.Downed"), TEXT("Turns"), XWText::Int(Left));
 			const FVector2f Size = LabelMeasure(S, SmallFont);
 			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f + 6.0f, Size.Y + 4.0f), FVector2f(Size.X + 12.0f, Size.Y + 4.0f), XWColors::InkPanel);
 			LabelText(OutDrawElements, TextLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 2.0f), S, SmallFont, XWColors::CinnabarHi);

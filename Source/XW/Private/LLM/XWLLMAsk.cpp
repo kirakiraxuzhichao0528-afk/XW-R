@@ -40,11 +40,11 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 	World.GetEntities().GetAllCivilizations(Civs);
 	if (!Civs.IsValidIndex(CivIndex))
 	{
-		XW_ASK_LOG(TEXT("没有第 %d 个文明。现有："), CivIndex);
+		XW_ASK_LOG(TEXT("No civilization #%d. Existing:"), CivIndex);
 		for (int32 I = 0; I < Civs.Num(); ++I)
 		{
 			const FCivilization* C = World.GetEntities().FindCivilization(Civs[I]);
-			XW_ASK_LOG(TEXT("  %d：%s"), I, C ? *C->Name : TEXT("?"));
+			XW_ASK_LOG(TEXT("  %d: %s"), I, C ? *C->Name : TEXT("?"));
 		}
 		return;
 	}
@@ -83,8 +83,8 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 		for (const FStoryRecord* R : Awaiting) { if (Stories.Num() < XWLLM::GetConfig().StoriesPerRequest) { Stories.Add(R->Id); } }
 	}
 	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites, MAX_int32, MAX_int32, Stories));
-	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("「%s」这回合没有可问的决策点"), *CivName); return; }
-	XW_ASK_LOG(TEXT("问「%s」第 %d 回合：王 + %d 个城主，%d 个决策点、%d 个候选；系统提示 %d 字，用户消息 %d 字"),
+	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("%s has no decision points to ask this turn"), *CivName); return; }
+	XW_ASK_LOG(TEXT("Asking %s, turn %d: king + %d governors, %d decision points, %d candidates; system prompt %d chars, user message %d chars"),
 		*CivName, Request->Turn, Cities.Num(), Request->Questions.Num(), Request->Candidates.Num(), Request->System.Len(), Request->User.Len());
 
 	TArray<TSharedPtr<FJsonValue>> Messages;
@@ -102,50 +102,50 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 		const FXWWorld* W = CurrentWorld ? CurrentWorld() : nullptr;
 		if (W != StartWorld) { W = nullptr; }   // 世界换了：只打印，不做指令检查
 
-		FString Md = FString::Printf(TEXT("# 大模型干跑：%s 第 %d 回合\n\n"), *CivName, Request->Turn);
-		Md += FString::Printf(TEXT("- 结果：%s\n- 耗时 %.2f 秒（排队 %.2f 秒）；输入 %d token、输出 %d token；结束原因 %s\n- 决策点 %d 个、候选 %d 个\n\n"),
-			Reply.bOk ? TEXT("成功") : *(TEXT("失败：") + Reply.Error), Reply.Seconds, Reply.QueuedSeconds, Reply.PromptTokens, Reply.CompletionTokens,
+		FString Md = FString::Printf(TEXT("# Model dry run: %s, turn %d\n\n"), *CivName, Request->Turn);
+		Md += FString::Printf(TEXT("- Result: %s\n- Took %.2f s (queued %.2f s); %d input tokens, %d output tokens; finish reason %s\n- %d decision points, %d candidates\n\n"),
+			Reply.bOk ? TEXT("ok") : *(TEXT("failed: ") + Reply.Error), Reply.Seconds, Reply.QueuedSeconds, Reply.PromptTokens, Reply.CompletionTokens,
 			*Reply.FinishReason, Request->Questions.Num(), Request->Candidates.Num());
 
 		const FString Args = XWLLM::FindToolArguments(Reply, XWModelPrompt::GetToolName(), TEXT("answers"));
 
 		FString Answers;
-		if (!Reply.bOk) { XW_ASK_LOG(TEXT("失败：%s（%.2f 秒）"), *Reply.Error, Reply.Seconds); }
-		else if (Args.IsEmpty()) { XW_ASK_LOG(TEXT("没有调用 %s 工具；文字回复：%s"), XWModelPrompt::GetToolName(), *Reply.Content.Left(300)); }
-		else if (!W) { XW_ASK_LOG(TEXT("回复回来时世界已经换了，只记原文")); }
+		if (!Reply.bOk) { XW_ASK_LOG(TEXT("Failed: %s (%.2f s)"), *Reply.Error, Reply.Seconds); }
+		else if (Args.IsEmpty()) { XW_ASK_LOG(TEXT("The %s tool was not called; text reply: %s"), XWModelPrompt::GetToolName(), *Reply.Content.Left(300)); }
+		else if (!W) { XW_ASK_LOG(TEXT("The world changed before the reply arrived; recording the raw text only")); }
 		else
 		{
 			FRuleSkip Out;
 			TArray<FModelParsedAnswer> Parsed;
 			TArray<FString> Issues;
 			XWModelPrompt::Parse(*W, *Request, Args, Out, Parsed, Issues);
-			XW_ASK_LOG(TEXT("成功：%.2f 秒，输入 %d / 输出 %d token；读回 %d 条回答，%d 处对不上"), Reply.Seconds, Reply.PromptTokens, Reply.CompletionTokens, Parsed.Num(), Issues.Num());
+			XW_ASK_LOG(TEXT("Ok: %.2f s, %d input / %d output tokens; %d answers read back, %d issues"), Reply.Seconds, Reply.PromptTokens, Reply.CompletionTokens, Parsed.Num(), Issues.Num());
 			for (const FModelParsedAnswer& A : Parsed)
 			{
-				XW_ASK_LOG(TEXT("%s ·「%s」选 %s"), *A.Who, *A.Decision, A.Choices.Num() > 0 ? *FString::Join(A.Choices, TEXT("、")) : TEXT("（不做）"));
-				XW_ASK_LOG(TEXT("    理由：%s"), *A.Reason);
-				XW_ASK_LOG(TEXT("    心理活动：%s"), *A.Monologue);
-				Answers += FString::Printf(TEXT("### %s ·「%s」\n\n- 选：%s\n- 理由：%s\n- 心理活动：%s\n"), *A.Who, *A.Decision,
-					A.Choices.Num() > 0 ? *FString::Join(A.Choices, TEXT("、")) : TEXT("（不做）"), *A.Reason, *A.Monologue);
+				XW_ASK_LOG(TEXT("%s / %s chose %s"), *A.Who, *A.Decision, A.Choices.Num() > 0 ? *FString::Join(A.Choices, TEXT(", ")) : TEXT("(nothing)"));
+				XW_ASK_LOG(TEXT("    reason: %s"), *A.Reason);
+				XW_ASK_LOG(TEXT("    monologue: %s"), *A.Monologue);
+				Answers += FString::Printf(TEXT("### %s / %s\n\n- Chose: %s\n- Reason: %s\n- Monologue: %s\n"), *A.Who, *A.Decision,
+					A.Choices.Num() > 0 ? *FString::Join(A.Choices, TEXT(", ")) : TEXT("(nothing)"), *A.Reason, *A.Monologue);
 				for (const FXWCommand& C : A.Commands)
 				{
 					const FCommandResult Check = XWCommand::Check(*W, C);
-					const FString Line = FString::Printf(TEXT("%s ——检查：%s"), *XWObserve::DescribeCommand(*W, C), Check.bOk ? TEXT("能下") : *FString::Printf(TEXT("下不了 %s（%s）"), *Check.Code, *Check.Text));
-					XW_ASK_LOG(TEXT("    令：%s"), *Line);
-					Answers += TEXT("- 令：") + Line + TEXT("\n");
+					const FString Line = FString::Printf(TEXT("%s | check: %s"), *XWObserve::DescribeCommand(*W, C), Check.bOk ? TEXT("ok") : *FString::Printf(TEXT("cannot issue %s (%s)"), *Check.Code, *Check.Text));
+					XW_ASK_LOG(TEXT("    order: %s"), *Line);
+					Answers += TEXT("- Order: ") + Line + TEXT("\n");
 				}
 				Answers += TEXT("\n");
 			}
-			for (const FString& I : Issues) { XW_ASK_LOG(TEXT("对不上：%s"), *I); Answers += TEXT("- 对不上：") + I + TEXT("\n"); }
+			for (const FString& I : Issues) { XW_ASK_LOG(TEXT("Issue: %s"), *I); Answers += TEXT("- Issue: ") + I + TEXT("\n"); }
 		}
 
-		Md += TEXT("## 读回来的答案（不下令）\n\n") + (Answers.IsEmpty() ? FString(TEXT("（没有）\n")) : Answers);
-		Md += TEXT("\n## 工具参数原文\n\n```json\n") + Args + TEXT("\n```\n");
-		if (!Reply.Content.IsEmpty()) { Md += TEXT("\n## 文字回复\n\n") + Reply.Content + TEXT("\n"); }
-		if (!Reply.Reasoning.IsEmpty()) { Md += TEXT("\n## 思考\n\n") + Reply.Reasoning + TEXT("\n"); }
-		Md += TEXT("\n## 系统提示\n\n") + Request->System + TEXT("\n\n## 用户消息\n\n") + Request->User + TEXT("\n");
+		Md += TEXT("## Answers read back (not issued)\n\n") + (Answers.IsEmpty() ? FString(TEXT("(none)\n")) : Answers);
+		Md += TEXT("\n## Raw tool arguments\n\n```json\n") + Args + TEXT("\n```\n");
+		if (!Reply.Content.IsEmpty()) { Md += TEXT("\n## Text reply\n\n") + Reply.Content + TEXT("\n"); }
+		if (!Reply.Reasoning.IsEmpty()) { Md += TEXT("\n## Reasoning\n\n") + Reply.Reasoning + TEXT("\n"); }
+		Md += TEXT("\n## System prompt\n\n") + Request->System + TEXT("\n\n## User message\n\n") + Request->User + TEXT("\n");
 		FFileHelper::SaveStringToFile(Md, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-		XW_ASK_LOG(TEXT("完：提示词和回复写在 %s"), *FPaths::ConvertRelativePathToFull(Path));
+		XW_ASK_LOG(TEXT("Done: prompt and reply written to %s"), *FPaths::ConvertRelativePathToFull(Path));
 	});
 
 	if (!bBlocking) { return; }
@@ -156,7 +156,7 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 		FHttpModule::Get().GetHttpManager().Tick(0.05f);
 		FPlatformProcess::Sleep(0.05f);
 	}
-	if (!*bDone) { XW_ASK_LOG(TEXT("等回复超时")); }
+	if (!*bDone) { XW_ASK_LOG(TEXT("Timed out waiting for the reply")); }
 }
 
 } // namespace XWLLMAsk

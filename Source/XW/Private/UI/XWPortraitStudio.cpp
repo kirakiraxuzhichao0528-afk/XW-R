@@ -163,6 +163,6 @@ void AXWPortraitStudio::Tick(float DeltaSeconds)
 
 FString AXWPortraitStudio::Describe() const
 {
-	return FString::Printf(TEXT("头像：拍好 %d 张 · 拍不出 %d 个 · %s%s"), Done.Num(), Failed.Num(),
-		Posing.IsSet() ? TEXT("正在拍一张") : TEXT("空闲"), FApp::CanEverRender() ? TEXT("") : TEXT(" · 没有渲染（无头），头像全走占位"));
+	return FString::Printf(TEXT("Portraits: %d done, %d failed, %s%s"), Done.Num(), Failed.Num(),
+		Posing.IsSet() ? TEXT("posing one") : TEXT("idle"), FApp::CanEverRender() ? TEXT("") : TEXT(" | no rendering (headless), all portraits are placeholders"));
 }

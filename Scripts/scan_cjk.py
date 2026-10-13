@@ -47,10 +47,15 @@ def strip_comments(text):
     return ''.join(out)
 
 
+# Editor-only metadata may stay Chinese (user decision 2026-10-13, Japanese edition T-4, 1-B):
+# UMETA(...), Category = "...", DisplayName / ToolTip / ShortTooltip = "..." are not packaged.
+EDITOR_META = re.compile(r'UMETA\([^)]*\)|\b(?:Category|DisplayName|ToolTip|ShortTooltip)\s*=\s*"(?:[^"\\]|\\.)*"')
+
+
 def scan_file(path):
     text = open(path, encoding='utf-8-sig', errors='replace').read()
     code = strip_comments(text)
-    return [(no, line) for no, line in enumerate(code.split('\n'), 1) if CJK.search(line)]
+    return [(no, line) for no, line in enumerate(code.split('\n'), 1) if CJK.search(EDITOR_META.sub('', line))]
 
 
 def source_files():

@@ -45,11 +45,13 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
 	Out.bValid = true;
-	Out.TurnEra = FString::Printf(TEXT("第 %d 回合 · %s"), World.GetCurrentTurn(), GetEraName((EEra)FMath::Clamp(Civ->Progress.Era, 0, 255)));
+	Out.TurnEra = XWText::Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()), TEXT("Era"), FText::FromString(GetEraName((EEra)FMath::Clamp(Civ->Progress.Era, 0, 255))));
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
-	Out.Treasury = FString::Printf(TEXT("金币 %.0f（%+.0f）· 信仰 %.0f（%+.0f）· 神性 %.0f（%+.0f）· 科技 %+.0f · 文化 %+.0f"),
-		Civ->GetTreasury(EYieldType::Gold), PerTurn.Get(EYieldType::Gold), Civ->GetTreasury(EYieldType::Faith), PerTurn.Get(EYieldType::Faith),
-		Civ->GetTreasury(EYieldType::Divinity), PerTurn.Get(EYieldType::Divinity), PerTurn.Get(EYieldType::Science), PerTurn.Get(EYieldType::Culture));
+	Out.Treasury = XWText::Fmt(TEXT("TopBar.Treasury"),
+		TEXT("Gold"), XWText::Num(Civ->GetTreasury(EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
+		TEXT("Faith"), XWText::Num(Civ->GetTreasury(EYieldType::Faith)), TEXT("FaithPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Faith)),
+		TEXT("Divinity"), XWText::Num(Civ->GetTreasury(EYieldType::Divinity)), TEXT("DivinityPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)),
+		TEXT("Science"), XWText::Signed(PerTurn.Get(EYieldType::Science)), TEXT("Culture"), XWText::Signed(PerTurn.Get(EYieldType::Culture)));
 
 	// 三棵树：在研什么、还要几回合（剩余造价 ÷ 每回合燃料，向上取整）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
@@ -57,13 +59,13 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		const EProgressTree Tree = (EProgressTree)T;
 		const FName Current = Civ->Progress.GetCurrentResearch(Tree);
 		const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
-		if (!Node) { Out.Research[T] = FString::Printf(TEXT("%s：没在研究"), GetProgressTreeName(Tree)); continue; }
+		if (!Node) { Out.Research[T] = XWText::Fmt(TEXT("TopBar.ResearchNone"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree))); continue; }
 		const float Cost = XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, World.GetWorldEra());
 		const float Left = FMath::Max(0.0f, Cost - Civ->Progress.GetInvested(Current));
 		const float Fuel = PerTurn.Get(TopBarTreeFuel(Tree));
 		Out.Research[T] = Fuel > 0.0f
-			? FString::Printf(TEXT("%s：%s · %d 回合"), GetProgressTreeName(Tree), *Node->DisplayName, FMath::Max(1, FMath::CeilToInt(Left / Fuel)))
-			: FString::Printf(TEXT("%s：%s · 没有进度"), GetProgressTreeName(Tree), *Node->DisplayName);
+			? XWText::Fmt(TEXT("TopBar.ResearchTurns"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree)), TEXT("Node"), FText::FromString(Node->DisplayName), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(Left / Fuel))))
+			: XWText::Fmt(TEXT("TopBar.ResearchStalled"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree)), TEXT("Node"), FText::FromString(Node->DisplayName));
 	}
 
 	// 资源：奇珍几种（有存量的种数）、战略资源各存多少
@@ -80,7 +82,7 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		if (Def->Class == EResourceClass::Luxury) { ++Luxuries; }
 		else if (Def->Class == EResourceClass::Strategic) { Strategic += FString::Printf(TEXT(" · %s %.0f"), *Def->DisplayName, Amount); }
 	}
-	Out.Resources = FString::Printf(TEXT("奇珍 %d 种%s"), Luxuries, *Strategic);
+	Out.Resources = XWText::Fmt(TEXT("TopBar.Luxuries"), TEXT("Count"), XWText::Int(Luxuries)) + Strategic;
 	Out.Oracle = XWOraclePanel::TopBarText(World, CivHandle);   // 玩家介入 D-6b
 	Out.Policy = XWPolicyPanel::TopBarText(World, CivHandle);   // 玩家介入 E-3b
 	Out.Creed = XWPolicyPanel::CreedTopBarText(World, CivHandle);   // 玩家介入 E-3c

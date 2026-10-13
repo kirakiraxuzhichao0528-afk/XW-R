@@ -171,6 +171,10 @@ bool Has(const TCHAR* Key) { return Find(Key) != nullptr; }
 
 FText Int(int32 Value) { return FText::FromString(FString::FromInt(Value)); }
 
+FText Num(double Value, int32 Decimals) { return FText::FromString(FString::Printf(TEXT("%.*f"), FMath::Clamp(Decimals, 0, 6), Value)); }
+
+FText Signed(double Value, int32 Decimals) { return FText::FromString(FString::Printf(TEXT("%+.*f"), FMath::Clamp(Decimals, 0, 6), Value)); }
+
 int32 CountOf(const FString& Culture)
 {
 	if (!Loaded()) { TArray<FString> Errors; Reload(Errors); }

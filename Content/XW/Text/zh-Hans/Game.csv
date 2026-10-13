@@ -1,5 +1,6 @@
 ﻿Key,Text
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
+BattleBar.City,城·{Name}
 BattleBar.Title,出手顺序
 
 Demo.AbilityNoTarget,这一格没有能选的目标
@@ -23,6 +24,7 @@ Demo.ModelThinkingStart,大模型思考中…
 Demo.NextEvent,下一个事件（{Count}）
 Demo.NoAdamOffer,亚当现在没法再孕育了（每进一个新时代能再请一次）
 Demo.NoIncomingDeal,这份提议已经不在了
+Demo.NoWorld,没有世界
 Demo.NoticeMissing,布告表里没有：{Id}
 Demo.OthersActing,其他文明正在行动
 Demo.OthersActingProgress,其他文明正在行动（{Done} / {Total}）
@@ -41,8 +43,12 @@ Demo.QuickSaveFailed,快速存档失败
 Demo.QuickSaved,已快速存档（F9 读取）
 Demo.ReplayDiff,重放完：第 {Index} 条指令起对不上，详情看日志 [XW.Replay]
 Demo.ReplayOk,重放完：到第 {Turn} 回合，指令逐条一致（{Count} 条）
+Demo.RewindLoadFailed,快照读不回来
+Demo.RewindNoGame,没有正在跑的一局
+Demo.RewindNoHero,世界上还没有主角
 Demo.RewindNoSnapshot,还没有这一回合开头的快照
 Demo.RewindOk,回溯
+Demo.RewindThinking,别的文明还在行动，等一下
 Demo.SacrificeOwnOk,献祭
 Demo.SacrificeOwnTitle,献祭本国的人？
 Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
@@ -60,11 +66,16 @@ Demo.TrialFull,最多 3 人（含领队）：先取消一个
 Demo.YogStartCapital,先选首都
 Demo.YogStartChild,先让亚当孕育第一人
 
+GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座 · 主角从门后归来 {Returns} 次
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档
 GameOver.Menu,回主菜单
 GameOver.NoEvents,没有记下什么大事
 GameOver.Stay,留下来看地图
+GameOver.TitleAwakening,阿撒托斯苏醒
+GameOver.TitleFallen,犹格文明覆灭
+GameOver.TurnLine,第 {Turn} 回合
+GameOver.TurnLineFounded,从第 {Founded} 回合建起「{City}」，到第 {Turn} 回合
 
 GameUI.Back,返回
 GameUI.Load,读取存档
@@ -82,6 +93,10 @@ GameUI.Settings,设置
 GameUI.ToFront,回主菜单
 GameUI.TurnFmt,第 {Turn} 回合
 GameUI.TurnHintEvents,回车 / → 下一个事件　·　Esc 菜单
+
+MapLabel.Building,{Item} · {Turns} 回合
+MapLabel.Downed,倒下 · 还剩 {Turns} 回合
+MapLabel.NothingBuilding,没有在建的
 
 NoticeCard.Dismiss,知道了
 NoticeCard.Progress,{Index} / {Total}
@@ -117,7 +132,13 @@ StoryView.Skip,跳过
 
 TileYield.Many,多
 
+TopBar.Luxuries,奇珍 {Count} 种
+TopBar.ResearchNone,{Tree}：没在研究
+TopBar.ResearchStalled,{Tree}：{Node} · 没有进度
+TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 回合
 TopBar.StarChart,星位图
+TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
+TopBar.TurnEra,第 {Turn} 回合 · {Era}
 
 Viewpoint.CivWithGod,{Civ}（{God}）
 Viewpoint.CivWithPlayerGod,{Civ}（{God}·玩家的神）

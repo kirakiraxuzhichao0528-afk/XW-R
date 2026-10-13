@@ -258,7 +258,7 @@ bool XWSaveFile::SaveToBytes(TArray<uint8>& OutBytes, FXWWorld& World, const FXW
 	FMemoryWriter Writer(OutBytes);
 	uint32 FileMagic = Magic;
 	int32 Version = FileVersion;
-	FString SummaryText = BuildSummaryJson(World, Config, TEXT("回合开头"), NoticeLog, FString(), 0, Story);
+	FString SummaryText = BuildSummaryJson(World, Config, XWText::Str(TEXT("SaveFile.TurnStartName")), NoticeLog, FString(), 0, Story);
 	Writer << FileMagic << Version << SummaryText;
 	return World.SerializeState(Writer);
 }

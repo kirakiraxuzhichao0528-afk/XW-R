@@ -23,15 +23,15 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 	Out = FXWGameOverData();
 	Out.bValid = true;
 	const FStoryDef* Story = XWStory::FindStory(bAwakening ? TEXT("Notice.GameOver.Awakening") : TEXT("Notice.GameOver.YogFallen"));
-	Out.Title = Story && !Story->Title.IsEmpty() ? Story->Title : FString(bAwakening ? TEXT("阿撒托斯苏醒") : TEXT("犹格文明覆灭"));
+	Out.Title = Story && !Story->Title.IsEmpty() ? Story->Title : XWText::Str(bAwakening ? TEXT("GameOver.TitleAwakening") : TEXT("GameOver.TitleFallen"));
 	Out.Message = Story && Story->Pages.Num() > 0 ? Story->Pages[0].Text : FString();
 
 	// 坚持了几回合：本文明第一条「建城」到现在
 	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
 	const FChronicleEntry* Founded = Entries.FindByPredicate([Viewer](const FChronicleEntry& E) { return E.Kind == EChronicleKind::CityFounded && E.Civ == Viewer; });
 	Out.TurnLine = Founded
-		? FString::Printf(TEXT("从第 %d 回合建起「%s」，到第 %d 回合"), Founded->Turn, *Founded->SubjectName, World.GetCurrentTurn())
-		: FString::Printf(TEXT("第 %d 回合"), World.GetCurrentTurn());
+		? XWText::Fmt(TEXT("GameOver.TurnLineFounded"), TEXT("Founded"), XWText::Int(Founded->Turn), TEXT("City"), FText::FromString(Founded->SubjectName), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()))
+		: XWText::Fmt(TEXT("GameOver.TurnLine"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()));
 
 	// 犹格看得见的最近 8 条（旧的在上）
 	for (int32 I = Entries.Num() - 1; I >= 0 && Out.Events.Num() < 8; --I)
@@ -47,16 +47,17 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 		for (const FChronicleEntry& E : Entries) { if (E.Kind == Kind && E.Civ == Viewer) { ++N; } }
 		return N;
 	};
-	Out.Counts = FString::Printf(TEXT("晋升 %d 次 · 神迹通关 %d 个 · 构筑神迹建成 %d 座 · 主角从门后归来 %d 次"),
-		Count(EChronicleKind::Promoted), Count(EChronicleKind::LandmarkCleared), Count(EChronicleKind::WonderBuilt), Count(EChronicleKind::ProtagonistReturned));
+	Out.Counts = XWText::Fmt(TEXT("GameOver.Counts"),
+		TEXT("Promoted"), XWText::Int(Count(EChronicleKind::Promoted)), TEXT("Landmarks"), XWText::Int(Count(EChronicleKind::LandmarkCleared)),
+		TEXT("Wonders"), XWText::Int(Count(EChronicleKind::WonderBuilt)), TEXT("Returns"), XWText::Int(Count(EChronicleKind::ProtagonistReturned)));
 }
 
 FString XWGameOver::Describe(const FXWGameOverData& D)
 {
-	if (!D.bValid) { return TEXT("失败画面没开"); }
+	if (!D.bValid) { return TEXT("game over screen is not open"); }
 	FString S = D.Title + TEXT("\n") + D.Message + TEXT("\n") + D.TurnLine;
 	for (const FString& E : D.Events) { S += TEXT("\n  · ") + E; }
-	S += TEXT("\n") + D.Counts + TEXT("\n按钮：读档 · 回主菜单 · 留下来看地图");
+	S += TEXT("\n") + D.Counts + TEXT("\nButtons: ") + XWText::Str(TEXT("GameOver.Load")) + TEXT(" / ") + XWText::Str(TEXT("GameOver.Menu")) + TEXT(" / ") + XWText::Str(TEXT("GameOver.Stay"));
 	return S;
 }
 

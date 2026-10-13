@@ -1,12 +1,17 @@
 ﻿Key,Text
 # 各面板与弹窗（日语版 T-3 从 LOCTEXT 迁来）
 AdamChildPicker.Confirm,就是他了
+AdamChildPicker.GenderAge,{Gender} · {Age} 岁
 AdamChildPicker.GrowthTitle,四维成长
 AdamChildPicker.Hint,选一个。他会站在你的城外，等你吩咐。
 AdamChildPicker.Later,以后再说
 AdamChildPicker.NameHint,给他起个名字
 AdamChildPicker.NameLabel,名字
 AdamChildPicker.NeedName,先给他起个名字
+AdamChildPicker.PctHigh,高于 {Percent}% 的人 · 少见
+AdamChildPicker.PctMid,高于 {Percent}% 的人
+AdamChildPicker.PctTop,高于 {Percent}% 的人 · 百里挑一
+AdamChildPicker.Reason,理性容量 {Reason}
 AdamChildPicker.Title,亚当孕育的孩子
 
 CapitalPicker.BannerHint,颜色越绿土地越好，数字 1 ~ 5 是推荐的城址。点一块能建的土地。
@@ -17,9 +22,11 @@ CapitalPicker.ConfirmTitle,在这里建首都？
 CapitalPicker.NameHint,给你的城起个名字
 CapitalPicker.NameLabel,城名
 CapitalPicker.NeedName,先给城起个名字
+CapitalPicker.None,无
 CapitalPicker.Other,换一块
 CapitalPicker.Resource,资源
 CapitalPicker.Score,城址分
+CapitalPicker.ScoreRank,{Score}（推荐第 {Rank}）
 CapitalPicker.Terrain,地形
 CapitalPicker.Water,水
 CapitalPicker.Yields,产出
@@ -54,6 +61,8 @@ DealTable.Submit,提交
 
 DiploPanel.Close,关闭（Esc）
 DiploPanel.DealOffer,它的交易提议
+DiploPanel.FallbackKing,王
+DiploPanel.FallbackUs,你们
 DiploPanel.Opinion,关系
 DiploPanel.Orders,外交
 DiploPanel.PeaceOffer,它提议议和

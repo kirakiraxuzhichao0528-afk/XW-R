@@ -26,9 +26,9 @@ namespace
 	FString ChildPercentileText(float Pct)
 	{
 		const float P = Pct * 100.0f;
-		if (P >= 99.0f) { return FString::Printf(TEXT("高于 %.1f%% 的人 · 百里挑一"), FMath::FloorToInt(P * 10.0f) / 10.0f); }
-		if (P >= 90.0f) { return FString::Printf(TEXT("高于 %d%% 的人 · 少见"), FMath::FloorToInt(P)); }
-		return FString::Printf(TEXT("高于 %d%% 的人"), FMath::FloorToInt(P));
+		if (P >= 99.0f) { return XWText::Fmt(TEXT("AdamChildPicker.PctTop"), TEXT("Percent"), XWText::Num(FMath::FloorToInt(P * 10.0f) / 10.0f, 1)); }
+		if (P >= 90.0f) { return XWText::Fmt(TEXT("AdamChildPicker.PctHigh"), TEXT("Percent"), XWText::Int(FMath::FloorToInt(P))); }
+		return XWText::Fmt(TEXT("AdamChildPicker.PctMid"), TEXT("Percent"), XWText::Int(FMath::FloorToInt(P)));
 	}
 
 	FLinearColor ChildPercentileColor(float Pct)
@@ -260,7 +260,7 @@ TSharedRef<SWidget> SXWAdamChildPicker::MakeColumn(int32 Index)
 						.Padding(0.0f, 4.0f, 0.0f, 10.0f)
 						[
 							SNew(STextBlock)
-							.Text(FText::FromString(FString::Printf(TEXT("%s · %d 岁"), *C.Gender, C.Age)))
+							.Text(FText::FormatNamed(XWText::Get(TEXT("AdamChildPicker.GenderAge")), TEXT("Gender"), FText::FromString(C.Gender), TEXT("Age"), XWText::Int(C.Age)))
 							.Font(FXWStyle::Font(EXWFontSize::Caption))
 							.ColorAndOpacity(XWColors::PaperDim)
 						]
@@ -268,7 +268,7 @@ TSharedRef<SWidget> SXWAdamChildPicker::MakeColumn(int32 Index)
 						.AutoHeight()
 						[
 							SNew(STextBlock)
-							.Text(FText::FromString(FString::Printf(TEXT("理性容量 %.0f"), C.ReasonCapacity)))
+							.Text(FText::FormatNamed(XWText::Get(TEXT("AdamChildPicker.Reason")), TEXT("Reason"), XWText::Num(C.ReasonCapacity)))
 							.Font(FXWStyle::Font(EXWFontSize::Body))
 							.ColorAndOpacity(XWColors::Paper)
 						]

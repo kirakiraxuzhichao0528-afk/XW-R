@@ -7,6 +7,7 @@
 #include "Entity/EntityRegistry.h"
 #include "World/Diplomacy.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace
 {
@@ -60,8 +61,8 @@ FString XWLeaderLines::Pick(const FXWWorld& World, const FString& Moment, FCivil
 	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(Speaker), ::GetTypeHash(World.GetCurrentTurn())), GetTypeHash(Moment));
 	FString Text = Pool[Hash % (uint32)Pool.Num()]->Text;
 	const FPerson* King = World.GetEntities().FindPerson(XWDiplomacy::GetKing(World, Speaker));
-	Text.ReplaceInline(TEXT("{王}"), King ? *King->Name : TEXT("王"));
-	Text.ReplaceInline(TEXT("{文明}"), *S->Name);
-	Text.ReplaceInline(TEXT("{我方}"), L ? *L->Name : TEXT("你们"));
+	Text.ReplaceInline(TEXT("{King}"), King ? *King->Name : *XWText::Str(TEXT("DiploPanel.FallbackKing")));
+	Text.ReplaceInline(TEXT("{Civ}"), *S->Name);
+	Text.ReplaceInline(TEXT("{Us}"), L ? *L->Name : *XWText::Str(TEXT("DiploPanel.FallbackUs")));
 	return Text;
 }

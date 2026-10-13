@@ -964,7 +964,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FCityColor& Color = ColorOf(Civ);
 			const FString Path = XWMapModels::ResolvePath(Row.Model, Color.Folder, Color.Suffix);
 			UStaticMesh* Mesh = LoadCityMesh(Path);
-			if (!Mesh) { WarnOnce(Path, TEXT("找不到")); return false; }
+			if (!Mesh) { WarnOnce(Path, TEXT("not found")); return false; }
 
 			// 装饰（树林、小船、石料之类）要套装饰材质：地形材质会横移 UV 把它染色（同地图装饰层）
 			UMaterialInterface* Material = nullptr;
@@ -1002,7 +1002,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
 			const FXWMapModelRow* Row = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)),
 				[District](FName Id) { return District->HasBuilding(Id); });
-			if (!Row) { WarnOnce(GetDistrictTypeId(District->Type), TEXT("表里没有")); }
+			if (!Row) { WarnOnce(GetDistrictTypeId(District->Type), TEXT("not in the table")); }
 			if (!Row || !PlaceRow(*Row, District->TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible))
 			{
 				Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
@@ -1019,7 +1019,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement);
 			if (!Def) { continue; }
 			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("Improvement"), Def->Id);
-			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("表里没有")); continue; }
+			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
 			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}

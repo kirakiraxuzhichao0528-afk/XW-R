@@ -47,7 +47,7 @@ namespace
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
 			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Terrain")), Field([](const FXWTileInfo& I) { return I.Terrain; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
-			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Yields")), Field([](const FXWTileInfo& I) { return I.Yields.IsEmpty() ? FString(TEXT("无")) : I.Yields; })) ]
+			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Yields")), Field([](const FXWTileInfo& I) { return I.Yields.IsEmpty() ? XWText::Str(TEXT("CapitalPicker.None")) : I.Yields; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
 			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Resource")), Field([](const FXWTileInfo& I) { return I.Resource; })) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
@@ -56,7 +56,7 @@ namespace
 			[ InfoLine(XWText::Get(TEXT("CapitalPicker.Score")), Field([](const FXWTileInfo& I)
 				{
 					if (!I.WhyNot.IsEmpty()) { return FString(); }
-					return I.Rank > 0 ? FString::Printf(TEXT("%.0f（推荐第 %d）"), I.Score, I.Rank) : FString::Printf(TEXT("%.0f"), I.Score);
+					return I.Rank > 0 ? XWText::Fmt(TEXT("CapitalPicker.ScoreRank"), TEXT("Score"), XWText::Num(I.Score), TEXT("Rank"), XWText::Int(I.Rank)) : FString::Printf(TEXT("%.0f"), I.Score);
 				})) ];
 	}
 }

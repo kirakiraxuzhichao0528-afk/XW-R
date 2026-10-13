@@ -37,6 +37,16 @@ namespace XWText
 
 	/** 整数参数（不加千分位：回合 1000 写 1000 不写 1,000） */
 	XWCORE_API FText Int(int32 Value);
+	/** 小数参数：固定 Decimals 位，不加千分位（同 %.0f / %.1f） */
+	XWCORE_API FText Num(double Value, int32 Decimals = 0);
+	/** 带正负号的小数参数（同 %+.0f / %+.1f） */
+	XWCORE_API FText Signed(double Value, int32 Decimals = 0);
+	/**
+	 * 带命名参数取文字、直接给 FString：Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(T), TEXT("Era"), FText::FromString(E))。
+	 * 参数值和 FText::FormatNamed 一样（FText、整数会按区域加千分位，所以数字一般先过 Int / Num）。
+	 */
+	template <typename... ArgTypes>
+	FString Fmt(const TCHAR* Key, ArgTypes&&... Args) { return FText::FormatNamed(Get(Key), Forward<ArgTypes>(Args)...).ToString(); }
 
 	/** 有没有这个键（任一语言） */
 	XWCORE_API bool Has(const TCHAR* Key);

@@ -89,7 +89,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 	}
 
 	// 剧情页的筛选：全部 / 犹格文明 / 别的文明
-	static const TCHAR* const StoryFilters[] = { TEXT(""), TEXT("犹格"), TEXT("别国") };
+	static const TCHAR* const StoryFilters[] = { TEXT(""), TEXT("Yog"), TEXT("Others") };
 	for (const TCHAR* F : StoryFilters)
 	{
 		const FString Key(F);
@@ -98,7 +98,7 @@ void SXWNoticeLog::Construct(const FArguments& InArgs)
 		.Padding(4.0f, 0.0f)
 		[
 			SNew(SXWButton)
-			.Text(Key.IsEmpty() ? XWText::Get(TEXT("NoticeLog.StoryAll")) : Key == TEXT("犹格") ? XWText::Get(TEXT("NoticeLog.StoryYog")) : XWText::Get(TEXT("NoticeLog.StoryOthers")))
+			.Text(Key.IsEmpty() ? XWText::Get(TEXT("NoticeLog.StoryAll")) : Key == TEXT("Yog") ? XWText::Get(TEXT("NoticeLog.StoryYog")) : XWText::Get(TEXT("NoticeLog.StoryOthers")))
 			.Kind(EXWButtonKind::ListItem)
 			.FontSize(EXWFontSize::Caption)
 			.Visibility_Lambda([this]() { return Tab == 2 ? EVisibility::Visible : EVisibility::Collapsed; })
@@ -282,7 +282,7 @@ void SXWNoticeLog::RebuildList()
 		for (int32 Index = Stories.Num() - 1; Index >= 0; --Index)   // 最新的在上
 		{
 			const FXWStoryLogRow& R = Stories[Index];
-			if ((StoryFilter == TEXT("犹格") && !R.bYog) || (StoryFilter == TEXT("别国") && R.bYog)) { continue; }
+			if ((StoryFilter == TEXT("Yog") && !R.bYog) || (StoryFilter == TEXT("Others") && R.bYog)) { continue; }
 			FText Body;
 			if (R.Status == 2) { Body = XWText::Get(TEXT("NoticeLog.StoryAwaiting")); }
 			else if (R.Status == 4) { Body = XWText::Get(TEXT("NoticeLog.StoryAwaitingModel")); }

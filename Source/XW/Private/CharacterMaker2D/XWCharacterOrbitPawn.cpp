@@ -267,7 +267,7 @@ void AXWCharacterOrbitPawn::Tick(float DeltaSeconds)
 				SpringArm ? SpringArm->TargetArmLength : -1.0f,
 				Camera ? Camera->FieldOfView : -1.0f);
 		}
-		LogDiagnostics(TEXT("第5帧"));
+		LogDiagnostics(TEXT("frame 5"));
 	}
 
 

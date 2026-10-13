@@ -14,6 +14,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Core/XWText.h"
 
 namespace XWLLM
 {
@@ -113,17 +114,17 @@ namespace
 		Reply.RawBody = Body;
 		TSharedPtr<FJsonObject> Root;
 		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Body);
-		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { Reply.Error = TEXT("回复不是 JSON：") + Clip(Body); return; }
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { Reply.Error = TEXT("reply is not JSON: ") + Clip(Body); return; }
 		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
 		if (!Root->TryGetArrayField(TEXT("choices"), Choices) || Choices->Num() == 0 || !(*Choices)[0]->AsObject().IsValid())
 		{
-			Reply.Error = TEXT("回复里没有 choices：") + Clip(Body);
+			Reply.Error = TEXT("no choices in the reply: ") + Clip(Body);
 			return;
 		}
 		const TSharedPtr<FJsonObject> Choice = (*Choices)[0]->AsObject();
 		Choice->TryGetStringField(TEXT("finish_reason"), Reply.FinishReason);
 		const TSharedPtr<FJsonObject>* Message = nullptr;
-		if (!Choice->TryGetObjectField(TEXT("message"), Message)) { Reply.Error = TEXT("回复里没有 message：") + Clip(Body); return; }
+		if (!Choice->TryGetObjectField(TEXT("message"), Message)) { Reply.Error = TEXT("no message in the reply: ") + Clip(Body); return; }
 		(*Message)->TryGetStringField(TEXT("content"), Reply.Content);
 		(*Message)->TryGetStringField(TEXT("reasoning_content"), Reply.Reasoning);
 		const TArray<TSharedPtr<FJsonValue>>* Calls = nullptr;
@@ -169,7 +170,7 @@ namespace
 		if (Key.IsEmpty())   // 排队期间密钥被删了
 		{
 			FXWLLMReply Reply;
-			Reply.Error = TEXT("没配置密钥");
+			Reply.Error = TEXT("no API key configured");
 			Reply.QueuedSeconds = Now - Pending.EnqueuedAt;
 			Pending.OnDone(Reply);
 			return;
@@ -193,12 +194,12 @@ namespace
 				Reply.QueuedSeconds = QueuedSeconds;
 				if (!bConnected || !Response.IsValid())
 				{
-					Reply.Error = FString::Printf(TEXT("没收到回复（%s）"), Req.IsValid() ? LexToString(Req->GetFailureReason()) : TEXT("?"));
+					Reply.Error = FString::Printf(TEXT("no reply (%s)"), Req.IsValid() ? LexToString(Req->GetFailureReason()) : TEXT("?"));
 				}
 				else
 				{
 					Reply.HttpCode = Response->GetResponseCode();
-					if (Reply.HttpCode != 200) { Reply.Error = FString::Printf(TEXT("HTTP %d：%s"), Reply.HttpCode, *Clip(Response->GetContentAsString())); }
+					if (Reply.HttpCode != 200) { Reply.Error = FString::Printf(TEXT("HTTP %d: %s"), Reply.HttpCode, *Clip(Response->GetContentAsString())); }
 					else { ParseBody(Response->GetContentAsString(), Reply); }
 				}
 				--InFlight();
@@ -239,8 +240,8 @@ FString GetKeyFilePath()
 FString SaveApiKey(const FString& Key)
 {
 	const FString Clean = Key.TrimStartAndEnd();
-	if (Clean.IsEmpty()) { return TEXT("密钥是空的"); }
-	if (Clean.Contains(TEXT("\n")) || Clean.Contains(TEXT("\r"))) { return TEXT("密钥里不能有换行"); }
+	if (Clean.IsEmpty()) { return XWText::Str(TEXT("Settings.KeyEmpty")); }
+	if (Clean.Contains(TEXT("\n")) || Clean.Contains(TEXT("\r"))) { return XWText::Str(TEXT("Settings.KeyNewline")); }
 	const FString Path = GetKeyFilePath();
 	TArray<FString> Lines;
 	FFileHelper::LoadFileToStringArray(Lines, *Path);   // 没有文件就从空的开始
@@ -256,7 +257,7 @@ FString SaveApiKey(const FString& Key)
 	}
 	if (!bWritten) { Lines.Add(TEXT("ApiKey=") + Clean); }
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), /*Tree*/ true);
-	if (!FFileHelper::SaveStringArrayToFile(Lines, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return TEXT("写不进 LLM.ini"); }
+	if (!FFileHelper::SaveStringArrayToFile(Lines, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return XWText::Str(TEXT("Settings.KeyWriteFailed")); }
 	UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Key written to %s (content not printed)"), *Path);
 	return FString();
 }

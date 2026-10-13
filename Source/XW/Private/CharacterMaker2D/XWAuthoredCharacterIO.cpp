@@ -413,7 +413,7 @@ int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError)
 		// ⚠️⚠️ Id 用序号盖掉 `FromPerson` 里的名字 ——
 		//    ⭐⭐ 名字会撞，而 `SaveOne` / 这里的去重都是**同名覆盖**：
 		//    不换 Id 的话生 300 个只会剩一百来个，⚠️ 而且不报错。
-		Character.Id = FString::Printf(TEXT("亚当之子#%04d"), Before + Index + 1);
+		Character.Id = FString::Printf(TEXT("AdamChild#%04d"), Before + Index + 1);
 		Character.SavedAt = Now;
 
 		FString Why;
