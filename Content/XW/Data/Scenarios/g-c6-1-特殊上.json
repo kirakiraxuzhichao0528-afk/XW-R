@@ -252,7 +252,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Turns": 1
   },
   {
@@ -305,7 +305,7 @@
   {
    "Check": "Status",
    "Who": "敌B",
-   "Tag": "犹豫",
+   "Tag": "Hesitate",
    "Turns": 1
   },
   {
@@ -337,21 +337,21 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Magnitude": -1.3,
    "Turns": 1
   },
   {
    "Check": "Status",
    "Who": "石甲",
-   "Tag": "智力",
+   "Tag": "Intelligence",
    "Magnitude": 1.3,
    "Turns": 1
   },
   {
    "Check": "Status",
    "Who": "友丁",
-   "Tag": "敏捷",
+   "Tag": "Agility",
    "Magnitude": 1.3,
    "Turns": 1
   },
@@ -386,14 +386,14 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "Magnitude": 0.6,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "Is": false
   },
   {

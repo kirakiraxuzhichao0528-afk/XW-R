@@ -486,7 +486,7 @@ TSharedRef<SWidget> SXWSettingsPanel::BuildGameTab()
 				FString Where;
 				const bool bHave = !XWLLM::FindApiKey(Where).IsEmpty();   // 只看有没有，密钥本身不显示
 				const FText Status = !bHave ? LOCTEXT("KeyNone", "密钥：没配置")
-					: Where.StartsWith(TEXT("环境变量")) ? FText::Format(LOCTEXT("KeyEnv", "密钥：已配置（来自{0}，优先于文件）"), FText::FromString(Where))
+					: XWLLM::IsEnvKeySource(Where) ? FText::Format(LOCTEXT("KeyEnv", "密钥：已配置（来自环境变量 {0}，优先于文件）"), FText::FromString(Where))
 					: FText::Format(LOCTEXT("KeyFile", "密钥：已配置（来自 {0}）"), FText::FromString(Where));
 				return KeyMessage.IsEmpty() ? Status : FText::Format(LOCTEXT("KeyStatusMsg", "{0} · {1}"), Status, KeyMessage);
 			})

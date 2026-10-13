@@ -4,3 +4,14 @@ Chronicle.Group.Civ,文明
 Chronicle.Group.Person,人物
 Chronicle.Group.World,世界
 Chronicle.Group.God,神
+# 年代記の記録 Id（日本語版 T-1d）
+Chronicle.Id.King,王
+Chronicle.Id.Governor,城主
+Chronicle.Id.Attacked,攻撃した
+Chronicle.Id.SelfStopped,自ら中止
+Chronicle.Id.Moved,移動した
+Chronicle.Id.CityLost,都市が失われたか自国のものになった
+Chronicle.Id.Gone,マップにいないか倒れた
+Chronicle.Id.LeftArea,都市の周囲を離れた
+Chronicle.Id.EnteredBattle,戦闘に入った
+Chronicle.Id.Kept,、進捗は保持

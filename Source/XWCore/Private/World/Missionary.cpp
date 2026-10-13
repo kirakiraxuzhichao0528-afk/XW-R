@@ -190,7 +190,7 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 		Person = World.GetEntities().FindPerson(Handle);
 	}
 	const bool bKeep = XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f;
-	NotePreachChronicle(World, Handle, Person->PreachCity, -1, bKeep ? FString(Why) + TEXT("，进度保留") : FString(Why));
+	NotePreachChronicle(World, Handle, Person->PreachCity, -1, bKeep ? FString(Why) + TEXT(".Kept") : FString(Why));
 	Person = World.GetEntities().FindPerson(Handle);
 	if (bKeep)
 	{
@@ -251,10 +251,10 @@ void TickPreaching(FXWWorld& World)
 		FPerson* P = World.GetEntities().FindPerson(H);
 		const FCity* City = P ? World.GetCities().Find(P->PreachCity) : nullptr;
 		if (!P) { continue; }
-		if (!City || City->Civilization == P->Civilization) { Interrupt(World, H, TEXT("城没了或已归本文明")); continue; }
-		if (!P->IsOnMap() || P->IsIncapacitated()) { Interrupt(World, H, TEXT("不在地图上或倒下了")); continue; }
-		if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { Interrupt(World, H, TEXT("离开了城周围")); continue; }
-		if (P->LastEngagedTurn == Turn) { Interrupt(World, H, TEXT("进入战斗")); continue; }
+		if (!City || City->Civilization == P->Civilization) { Interrupt(World, H, TEXT("CityLost")); continue; }
+		if (!P->IsOnMap() || P->IsIncapacitated()) { Interrupt(World, H, TEXT("Gone")); continue; }
+		if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { Interrupt(World, H, TEXT("LeftArea")); continue; }
+		if (P->LastEngagedTurn == Turn) { Interrupt(World, H, TEXT("EnteredBattle")); continue; }
 		if (++P->PreachTurns < GetMissionTurns(World, H)) { continue; }
 		const FCityHandle Target = P->PreachCity;
 		P->PreachCity = FCityHandle();

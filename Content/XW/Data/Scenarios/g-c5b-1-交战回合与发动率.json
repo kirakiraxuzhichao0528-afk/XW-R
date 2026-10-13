@@ -482,12 +482,12 @@
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "洞察"
+   "Tag": "Insight"
   },
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "规避"
+   "Tag": "Evade"
   },
   {
    "Check": "SkillChance",
@@ -506,7 +506,7 @@
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "犹豫",
+   "Tag": "Hesitate",
    "Is": false
   },
   {
@@ -567,7 +567,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Turns": 1
   },
   {
@@ -578,7 +578,7 @@
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Is": false
   },
   {
@@ -591,7 +591,7 @@
   {
    "Check": "Status",
    "Who": "敌I",
-   "Tag": "围困",
+   "Tag": "Siege",
    "Turns": 2
   },
   {

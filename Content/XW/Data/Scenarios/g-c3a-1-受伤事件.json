@@ -337,7 +337,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "犹豫",
+   "Tag": "Hesitate",
    "Turns": 2
   },
   {
@@ -399,7 +399,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Magnitude": 0.215,
    "Turns": 1
   },
@@ -411,7 +411,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Is": false
   },
   {
@@ -430,7 +430,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Is": false
   },
   {
@@ -447,7 +447,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "犹豫",
+   "Tag": "Hesitate",
    "Turns": 1
   },
   {
@@ -506,7 +506,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Magnitude": 0.49,
    "Turns": 2
   },
@@ -542,7 +542,7 @@
   {
    "Check": "Status",
    "Who": "敌F",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余甲",
    "Magnitude": 1.105,
    "Turns": 1

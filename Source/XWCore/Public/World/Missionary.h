@@ -105,7 +105,7 @@ namespace XWMissionary
 	XWCORE_API EPreachResult Start(FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
 	/** 打断（清零）；没在传返回 false */
-	XWCORE_API bool Interrupt(FXWWorld& World, FPersonHandle Person, const TCHAR* Why);
+	XWCORE_API bool Interrupt(FXWWorld& World, FPersonHandle Person, const TCHAR* Why);   // Why = 原因代码（Attacked / SelfStopped / Moved / CityLost / Gone / LeftArea / EnteredBattle），记进编年史的 Id，显示名在文字表
 
 	/**
 	 * 判定一次（e-b）：城里不信传教者那位神的人（没信仰的也算），按守信从低到高逐个累加，

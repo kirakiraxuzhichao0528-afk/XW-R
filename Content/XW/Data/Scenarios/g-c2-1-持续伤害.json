@@ -407,7 +407,7 @@
   {
    "Check": "Status",
    "Who": "敌甲",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余甲",
    "Magnitude": 0.75,
    "Turns": 2
@@ -415,7 +415,7 @@
   {
    "Check": "Status",
    "Who": "敌乙",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "Is": false
   },
   {
@@ -453,14 +453,14 @@
   {
    "Check": "Status",
    "Who": "敌己",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Magnitude": 0.415,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌己",
-   "Tag": "怯战",
+   "Tag": "Cowed",
    "Turns": 2
   },
   {
@@ -471,7 +471,7 @@
   {
    "Check": "Status",
    "Who": "敌庚",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余丙"
   },
   {
@@ -482,13 +482,13 @@
   {
    "Check": "Status",
    "Who": "敌庚",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余丙"
   },
   {
    "Check": "Status",
    "Who": "敌庚",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余丁",
    "Is": false
   },
@@ -500,13 +500,13 @@
   {
    "Check": "Status",
    "Who": "敌庚",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余戊"
   },
   {
    "Check": "Status",
    "Who": "敌庚",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余丙",
    "Is": false
   },
@@ -540,7 +540,7 @@
   {
    "Check": "Status",
    "Who": "敌甲",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余甲",
    "Magnitude": 1.35,
    "Turns": 1
@@ -548,7 +548,7 @@
   {
    "Check": "Status",
    "Who": "敌乙",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余甲",
    "Magnitude": 1.35,
    "Turns": 1
@@ -571,7 +571,7 @@
   {
    "Check": "Status",
    "Who": "敌丙",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "Magnitude": 0.38,
    "Turns": 2
   },
@@ -589,14 +589,14 @@
   {
    "Check": "Status",
    "Who": "敌丁",
-   "Tag": "妖术",
+   "Tag": "Hex",
    "Magnitude": 0.9,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌戊",
-   "Tag": "妖术",
+   "Tag": "Hex",
    "Magnitude": 0.9,
    "Turns": 2
   },

@@ -310,7 +310,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "规避",
+   "Tag": "Evade",
    "Turns": 2
   },
   {
@@ -341,7 +341,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "规避",
+   "Tag": "Evade",
    "Is": false
   },
   {

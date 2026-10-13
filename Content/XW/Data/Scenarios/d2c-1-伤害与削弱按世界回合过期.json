@@ -55,7 +55,7 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Turns": 2
   },
   {
@@ -64,7 +64,7 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Turns": 1
   },
   {
@@ -73,7 +73,7 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Is": false
   }
  ]

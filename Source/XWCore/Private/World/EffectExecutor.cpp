@@ -100,7 +100,7 @@ namespace
 	/** 援护（c5c）：被保护者挨追击时，援护者站着、在他 2 格内、和打人的敌对，就改打援护者 */
 	FPersonHandle CoverRedirect(const FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 	{
-		static const FName Cover(TEXT("援护"));
+		static const FName Cover(TEXT("Cover"));
 		const FPerson* A = World.GetEntities().FindPerson(Attacker);
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!A || !T || !T->IsOnMap()) { return Target; }
@@ -161,11 +161,11 @@ namespace
 
 	EAttribute AttrFromTag(FName Tag)
 	{
-		if (Tag == TEXT("力量")) { return EAttribute::Strength; }
-		if (Tag == TEXT("耐力")) { return EAttribute::Endurance; }
-		if (Tag == TEXT("智力")) { return EAttribute::Intelligence; }
-		if (Tag == TEXT("敏捷")) { return EAttribute::Agility; }
-		return EAttribute::Num;   // ⭐ 「四维」或别的 → 四项一起
+		if (Tag == TEXT("Strength")) { return EAttribute::Strength; }
+		if (Tag == TEXT("Endurance")) { return EAttribute::Endurance; }
+		if (Tag == TEXT("Intelligence")) { return EAttribute::Intelligence; }
+		if (Tag == TEXT("Agility")) { return EAttribute::Agility; }
+		return EAttribute::Num;   // ⭐ AllAttributes（四维）或别的 → 四项一起
 	}
 }
 
@@ -865,9 +865,9 @@ namespace
 			// ⭐ 即时类（看破 = 清增益、镇静 = 清减益）不留实例，当场清（ER-6-11d d2-c）
 			if (const FStatusDef* Def = XWStatusTable::Find(Tag); Def && Def->bInstant)
 			{
-				if (Tag == TEXT("看破") || Tag == TEXT("镇静"))
+				if (Tag == TEXT("SeeThrough") || Tag == TEXT("Calm"))
 				{
-					const bool bClearBeneficial = (Tag == TEXT("看破"));
+					const bool bClearBeneficial = (Tag == TEXT("SeeThrough"));
 					Ctx.Effects->Remove([Target, bClearBeneficial](const FEffectInstance& E)
 					{
 						return E.Owner == Target && E.bBeneficial == bClearBeneficial;
@@ -883,7 +883,7 @@ namespace
 
 			// ⚠️⚠️ 洞察只挡表里声明的那五个 —— ⭐ 不是「所有负面」
 			if (XWStatusTable::IsWardedByInsight(Tag)
-				&& Ctx.Effects->HasStatus(Target, TEXT("洞察")))
+				&& Ctx.Effects->HasStatus(Target, TEXT("Insight")))
 			{
 				++Report.ConditionFailed;
 				return;
@@ -927,7 +927,7 @@ namespace
 			}
 
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }   // 次数（规避：免几次；ER-6-11g c3b；c4 可掷骰）
-			if (Tag == TEXT("规避"))   // 每下几率、不限次数、只在攻击距离大于某值时有效（雪刃近身；c6）
+			if (Tag == TEXT("Evade"))   // 每下几率、不限次数、只在攻击距离大于某值时有效（雪刃近身；c6）
 			{
 				if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }
 				if (Op.Uses < 0) { E.Snapshot.Add(TEXT("Unlimited"), 1.0f); }

@@ -80,13 +80,13 @@
   {
    "Check": "Status",
    "Who": "丙",
-   "Tag": "休整",
+   "Tag": "Rest",
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "休整",
+   "Tag": "Rest",
    "Is": false
   },
   {
@@ -97,7 +97,7 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "反击"
+   "Tag": "Counter"
   },
   {
    "Do": "Cast",
@@ -110,13 +110,13 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "反击",
+   "Tag": "Counter",
    "Is": false
   },
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "耐力",
+   "Tag": "Endurance",
    "Turns": 1
   },
   {
@@ -130,7 +130,7 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "耐力",
+   "Tag": "Endurance",
    "Is": false
   },
   {

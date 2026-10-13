@@ -261,13 +261,18 @@ FString SaveApiKey(const FString& Key)
 	return FString();
 }
 
+bool IsEnvKeySource(const FString& Where)
+{
+	return Where == KeyEnv;
+}
+
 FString FindApiKey(FString& OutWhere)
 {
 	OutWhere.Reset();
 	const FString FromEnv = FPlatformMisc::GetEnvironmentVariable(KeyEnv).TrimStartAndEnd();
 	if (!FromEnv.IsEmpty())
 	{
-		OutWhere = FString::Printf(TEXT("环境变量 %s"), KeyEnv);
+		OutWhere = KeyEnv;   // 来源 = 环境变量名（IsEnvKeySource 认它）
 		return FromEnv;
 	}
 	// 每次现读：改了文件不用重开编辑器（环境变量要重开才看得到）

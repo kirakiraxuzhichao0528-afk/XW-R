@@ -926,7 +926,7 @@ bool FXWWorld::MovePersonTo(FPersonHandle PersonHandle, int32 GoalTile)
 	const FCivilizationHandle Civ = Before->Civilization;
 
 	if (!MovePersonToInternal(PersonHandle, GoalTile)) { return false; }
-	XWMissionary::Interrupt(*this, PersonHandle, TEXT("移动"));   // 传教中一动就打断（ER-6-11e b）
+	XWMissionary::Interrupt(*this, PersonHandle, TEXT("Moved"));   // 传教中一动就打断（ER-6-11e b）
 
 	if (const FPerson* After = Entities.FindPerson(PersonHandle))
 	{

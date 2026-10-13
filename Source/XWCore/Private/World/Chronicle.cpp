@@ -4,6 +4,7 @@
 #include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/SequenceTable.h"
 #include "Dom/JsonObject.h"
@@ -235,6 +236,17 @@ FString Describe(const FChronicleEntry& Entry)
 		Text = ByCount ? *ByCount : T.Text;
 	}
 	if (Text.IsEmpty()) { Text = FString::Printf(TEXT("第 {Turn} 回合：%s {Subject}"), GetChronicleKindName(Entry.Kind)); }
+	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
+	auto DescribeId = [](FName Id) -> FString
+	{
+		if (Id.IsNone()) { return FString(); }
+		FString Base = Id.ToString();
+		const bool bKept = Base.RemoveFromEnd(TEXT(".Kept"));
+		const FString Key = TEXT("Chronicle.Id.") + Base;
+		FString Out = XWText::Has(*Key) ? XWText::Str(*Key) : Base;
+		if (bKept) { Out += XWText::Str(TEXT("Chronicle.Id.Kept")); }
+		return Out;
+	};
 	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
 	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : FString::Printf(TEXT("第 %d 个时代"), V + 1); };
 	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
@@ -242,7 +254,7 @@ FString Describe(const FChronicleEntry& Entry)
 	Text.ReplaceInline(TEXT("{Subject}"), *Entry.SubjectName);
 	Text.ReplaceInline(TEXT("{Other}"), *Entry.OtherName);
 	Text.ReplaceInline(TEXT("{Count}"), *FString::FromInt(Entry.Count));
-	Text.ReplaceInline(TEXT("{Id}"), Entry.Id.IsNone() ? TEXT("") : *Entry.Id.ToString());
+	Text.ReplaceInline(TEXT("{Id}"), *DescribeId(Entry.Id));
 	Text.ReplaceInline(TEXT("{Rank}"), *RankName(Entry.Count));
 	Text.ReplaceInline(TEXT("{Era}"), *EraName(Entry.Count));
 	Text.ReplaceInline(TEXT("{OldEra}"), *EraName(FMath::RoundToInt(Entry.Amount)));
@@ -313,7 +325,7 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	Entry.Civ = P->Civilization;
 	Entry.SubjectName = P->Name;
 	Entry.Count = (int32)P->Rank;
-	Entry.Id = bKing ? FName(TEXT("王")) : (bGovernor ? FName(TEXT("城主")) : NAME_None);
+	Entry.Id = bKing ? FName(TEXT("King")) : (bGovernor ? FName(TEXT("Governor")) : NAME_None);   // 显示名在文字表 Chronicle.Id.<Id>
 	Entry.Tile = P->IsOnMap() ? P->TileIndex : INDEX_NONE;
 	if (const FPerson* S = Slayer.IsSet() ? World.GetEntities().FindPerson(Slayer) : nullptr) { Entry.OtherName = S->Name; }
 	Note(World, MoveTemp(Entry));

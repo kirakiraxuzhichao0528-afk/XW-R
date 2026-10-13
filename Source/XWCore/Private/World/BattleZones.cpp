@@ -322,7 +322,7 @@ void BeginRound(FXWWorld& World)
 		// 先手（先驱）：按数值的几率进先攻组（d2-d）
 		for (const FEffectInstance& E : World.Effects.GetAll())
 		{
-			if (E.Owner == Engaged[I] && E.Tags.Contains(FName(TEXT("先手"))))
+			if (E.Owner == Engaged[I] && E.Tags.Contains(FName(TEXT("Initiative"))))
 			{
 				Key.bFirst = World.bDebugSkillsAlwaysFire || World.GetSimulationStream().FRand() < E.Magnitude;
 				break;

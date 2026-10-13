@@ -101,8 +101,10 @@ namespace XWLLM
 	/** 当前设置（第一次用时读表，`XW.Data.Reload` 重读） */
 	const FXWLLMConfig& GetConfig();
 
-	/** 找密钥：空串表示没配置。`OutWhere` 写来源（「环境变量 XW_LLM_API_KEY」或文件路径），不含密钥本身 */
+	/** 找密钥：空串表示没配置。`OutWhere` 写来源（环境变量名 `XW_LLM_API_KEY` 或文件路径），不含密钥本身 */
 	FString FindApiKey(FString& OutWhere);
+	/** `FindApiKey` 给的来源是不是环境变量 */
+	bool IsEnvKeySource(const FString& Where);
 
 	/** `Saved/XW/LLM.ini` 的绝对路径 */
 	FString GetKeyFilePath();

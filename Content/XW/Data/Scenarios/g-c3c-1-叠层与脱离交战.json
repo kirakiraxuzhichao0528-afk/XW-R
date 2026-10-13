@@ -143,7 +143,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "Magnitude": 0.715,
    "Turns": 2
   },
@@ -160,7 +160,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "妖术",
+   "Tag": "Hex",
    "From": "石甲",
    "Magnitude": 0.665,
    "Turns": 1
@@ -214,7 +214,7 @@
   {
    "Check": "Status",
    "Who": "潮甲",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Stacks": 2,
    "Magnitude": 1.0
   },
@@ -243,7 +243,7 @@
   {
    "Check": "Status",
    "Who": "潮甲",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Stacks": 3
   },
   {
@@ -317,7 +317,7 @@
   {
    "Check": "Status",
    "Who": "潮甲",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Is": false
   },
   {
@@ -344,7 +344,7 @@
   {
    "Check": "Status",
    "Who": "潮甲",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Stacks": 2
   },
   {

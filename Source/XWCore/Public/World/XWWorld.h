@@ -1370,7 +1370,8 @@ public:
 	// ⭐ 同日（玩家介入 D-3d）：神谕删「门」，`EOracleTheme` 少一格（`FOracleHand::LastDrawn` 跟着变）—— 97 → 98。
 	// ⭐ 同日（玩家介入 E-3a）：政令槽多了工农 / 科文 / 秘仪三类神令槽，`FPolicyInfluence::SlotBias` 跟着变长 —— 98 → 99。
 	// ⭐ 2026-10-13（日语版 T-1c）：剧情记录、待结算的触发、安排的剧情里存的剧情 Id、角色名、触发点改成英文 —— 99 → 100（旧存档作废，用户定）。
-	static constexpr int32 SaveStateVersion = 100;
+	// ⭐ 同日（日语版 T-1d）：战斗状态名、编年史记录里的身份与传教打断原因改成英文 Id —— 100 → 101。
+	static constexpr int32 SaveStateVersion = 101;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -237,7 +237,7 @@
   {
    "Check": "Status",
    "Who": "门甲",
-   "Tag": "力量",
+   "Tag": "Strength",
    "From": "门甲",
    "Magnitude": 0.5,
    "Stacks": 1
@@ -276,19 +276,19 @@
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Magnitude": -5.22,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "暴走"
+   "Tag": "Rampage"
   },
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "混乱"
+   "Tag": "Confusion"
   },
   {
    "Do": "Attack",
@@ -298,7 +298,7 @@
   {
    "Check": "Status",
    "Who": "久甲",
-   "Tag": "规避"
+   "Tag": "Evade"
   },
   {
    "Do": "OpRoll",
@@ -379,7 +379,7 @@
   {
    "Check": "Status",
    "Who": "敌F2",
-   "Tag": "智力",
+   "Tag": "Intelligence",
    "From": "门甲",
    "Magnitude": -0.25,
    "Stacks": 1
@@ -403,7 +403,7 @@
   {
    "Check": "Status",
    "Who": "敌I2",
-   "Tag": "动摇",
+   "Tag": "Waver",
    "From": "久甲",
    "Magnitude": 0.9,
    "Turns": 1

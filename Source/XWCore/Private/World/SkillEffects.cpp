@@ -51,7 +51,7 @@ namespace
 				if (Op.Verb == EEffectVerb::ModifyAttribute && Op.Target == EOpTarget::Self)
 				{
 					EAttribute A;
-					if (XWData::FindEnumByName(Op.Tag.ToString(), &GetAttributeName, A)) { C.Attr[(int32)A] += Op.Magnitude; }
+					if (XWData::FindEnumByName(Op.Tag.ToString(), &GetAttributeId, A)) { C.Attr[(int32)A] += Op.Magnitude; }
 				}
 				else if (Op.Verb == EEffectVerb::ModifyDamageDealt || Op.Verb == EEffectVerb::ModifyDamageTaken)
 				{
@@ -116,16 +116,14 @@ namespace
 		if (O.TryGetStringField(TEXT("属性"), Text))
 		{
 			EAttribute A;
-			// 表里写英文 Id；内部的状态名仍是中文名（状态名改英文归 T-1d）
-			if (XWData::FindEnumByName(Text, &GetAttributeId, A)) { Op.Tag = FName(GetAttributeName(A)); }
-			else { OutErrors.Add(FString::Printf(TEXT("%s 属性「%s」认不出"), *Where, *Text)); Op.Tag = FName(*Text); }
+			if (!XWData::FindEnumByName(Text, &GetAttributeId, A) && Text != TEXT("AllAttributes")) { OutErrors.Add(FString::Printf(TEXT("%s unknown attribute \"%s\" (Strength / Endurance / Intelligence / Agility / AllAttributes)"), *Where, *Text)); }
+			Op.Tag = FName(*Text);   // 状态名就是属性 Id（日语版 T-1d）
 			++Tags;
 		}
 		if (O.TryGetStringField(TEXT("距离"), Text))
 		{
-			if (Text == TEXT("攻击距离")) { Op.Tag = TEXT("AttackRange"); }
-			else if (Text == TEXT("术式距离")) { Op.Tag = TEXT("SkillRange"); }
-			else { OutErrors.Add(FString::Printf(TEXT("%s 距离「%s」只能写「攻击距离」或「术式距离」"), *Where, *Text)); }
+			if (Text == TEXT("AttackRange") || Text == TEXT("SkillRange")) { Op.Tag = FName(*Text); }
+			else { OutErrors.Add(FString::Printf(TEXT("%s range \"%s\" must be AttackRange or SkillRange"), *Where, *Text)); }
 			++Tags;
 		}
 		if (Tags > 1) { OutErrors.Add(Where + TEXT(" 状态 / 属性 / 距离只能写一个")); }
@@ -193,9 +191,9 @@ namespace
 			}
 			else if ((*CondObj)->TryGetStringField(TEXT("目标是"), Side))
 			{
-				if (Side != TEXT("敌人") && Side != TEXT("友方")) { OutErrors.Add(FString::Printf(TEXT("%s 条件「目标是」只能写敌人或友方，写的是「%s」"), *Where, *Side)); }
+				if (Side != TEXT("Enemy") && Side != TEXT("Ally")) { OutErrors.Add(FString::Printf(TEXT("%s condition target side must be Enemy or Ally, got \"%s\""), *Where, *Side)); }
 				C->Kind = EOpCondition::TargetIsEnemy;   // 目标是敌人 / 友方（c5a）
-				C->bNegate = Side == TEXT("友方");
+				C->bNegate = Side == TEXT("Ally");
 			}
 			else if ((*CondObj)->TryGetBoolField(TEXT("还没触发过"), bNotYet))
 			{
@@ -413,7 +411,7 @@ float GetChance(const FNeutralSkillDef& Skill)
 void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 {
 	// 数值是「率」的状态：持续伤害、周期恢复、反击伤害率
-	static const TSet<FName> RateStatuses = { TEXT("动摇"), TEXT("恐慌"), TEXT("燃烧"), TEXT("妖术"), TEXT("休整"), TEXT("急救"), TEXT("反击"), TEXT("攻心") };
+	static const TSet<FName> RateStatuses = { TEXT("Waver"), TEXT("Panic"), TEXT("Burn"), TEXT("Hex"), TEXT("Rest"), TEXT("FirstAid"), TEXT("Counter"), TEXT("MindAssault") };
 	for (FEffectOp& Op : Ops)
 	{
 		switch (Op.Verb)

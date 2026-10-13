@@ -28,14 +28,14 @@ namespace XWCombat
 
 namespace
 {
-	const FName TagPrepare(TEXT("准备"));
-	const FName TagTaunt(TEXT("挑衅"));
-	const FName TagCover(TEXT("援护"));
-	const FName TagCounter(TEXT("反击"));
-	const FName TagWaver(TEXT("动摇"));
-	const FName TagRest(TEXT("休整"));
-	const FName TagRampage(TEXT("暴走"));
-	const FName TagCombo(TEXT("连击"));
+	const FName TagPrepare(TEXT("Prepare"));
+	const FName TagTaunt(TEXT("Taunt"));
+	const FName TagCover(TEXT("Cover"));
+	const FName TagCounter(TEXT("Counter"));
+	const FName TagWaver(TEXT("Waver"));
+	const FName TagRest(TEXT("Rest"));
+	const FName TagRampage(TEXT("Rampage"));
+	const FName TagCombo(TEXT("Combo"));
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -717,7 +717,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	FActReport& Report = OutReport ? *OutReport : Local;
 	Report = FActReport();
 	World.MonsterDeathNotes.Reset();
-	XWMissionary::Interrupt(World, ActorHandle, TEXT("出手"));   // 传教中出手就打断（ER-6-11e b）
+	XWMissionary::Interrupt(World, ActorHandle, TEXT("Attacked"));   // 传教中出手就打断（ER-6-11e b）
 
 	if (const EAttackResult Ready = CheckActorReady(World, ActorHandle, Order); Ready != EAttackResult::Ok) { return Ready; }
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);

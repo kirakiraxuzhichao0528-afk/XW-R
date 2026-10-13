@@ -447,7 +447,7 @@
   {
    "Check": "Status",
    "Who": "红甲",
-   "Tag": "连击"
+   "Tag": "Combo"
   },
   {
    "Check": "Divinity",
@@ -497,7 +497,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "援护",
+   "Tag": "Cover",
    "From": "蛮甲",
    "Turns": 2
   },
@@ -581,7 +581,7 @@
   {
    "Check": "Status",
    "Who": "友丙",
-   "Tag": "援护",
+   "Tag": "Cover",
    "From": "舍甲",
    "Turns": 3
   },

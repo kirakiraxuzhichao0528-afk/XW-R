@@ -97,7 +97,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AttackTarget",
-    "状态": "动摇",
+    "状态": "Waver",
     "数值": 0.75,
     "回合": 2,
     "缩放": "Agility"
@@ -116,7 +116,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AttackTarget",
-    "状态": "看破"
+    "状态": "SeeThrough"
    }
   ]
  },
@@ -126,7 +126,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllySingle",
-    "状态": "休整",
+    "状态": "Rest",
     "数值": 0.82,
     "回合": 2,
     "缩放": "Intelligence"
@@ -143,7 +143,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllyGroup",
-    "状态": "休整",
+    "状态": "Rest",
     "数值": 0.87,
     "回合": 2,
     "缩放": "Intelligence"
@@ -408,7 +408,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "挑衅",
+    "状态": "Taunt",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -430,7 +430,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "看破"
+    "状态": "SeeThrough"
    },
    {
     "动作": "ModifyAttribute",
@@ -449,7 +449,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "反击",
+    "状态": "Counter",
     "数值": 0.75,
     "回合": 2,
     "缩放": "Endurance"
@@ -491,7 +491,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "先手",
+    "状态": "Initiative",
     "数值": 0.7,
     "回合": 2,
     "缩放": "Agility"
@@ -504,7 +504,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllySingle",
-    "状态": "援护",
+    "状态": "Cover",
     "回合": 2,
     "缩放": "Endurance"
    }
@@ -537,7 +537,7 @@
    {
     "动作": "ModifyRange",
     "目标": "EnemySingle",
-    "距离": "攻击距离",
+    "距离": "AttackRange",
     "数值": -1,
     "回合": 3,
     "缩放": "Intelligence",
@@ -574,7 +574,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "镇静"
+    "状态": "Calm"
    },
    {
     "动作": "Damage",
@@ -590,7 +590,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "看破"
+    "状态": "SeeThrough"
    },
    {
     "动作": "Damage",
@@ -610,7 +610,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "负面组.十种",
+      "状态": "NegativeGroup.Ten",
       "数值": 1.0,
       "回合": 2
      }
@@ -626,7 +626,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "妖术",
+    "状态": "Hex",
     "数值": 1.8,
     "回合": 2,
     "每跳后": [
@@ -652,7 +652,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "连击",
+    "状态": "Combo",
     "直到脱离交战": true
    },
    {
@@ -717,7 +717,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "犹豫",
+    "状态": "Hesitate",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -731,12 +731,12 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllyGroup",
-    "状态": "镇静"
+    "状态": "Calm"
    },
    {
     "动作": "ApplyStatus",
     "目标": "AllyGroup",
-    "状态": "规避",
+    "状态": "Evade",
     "次数": 2,
     "回合": 2
    }
@@ -756,7 +756,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "怯战",
+    "状态": "Cowed",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -775,7 +775,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AttackTarget",
-    "状态": "暴走",
+    "状态": "Rampage",
     "回合": 1,
     "几率": 0.4
    }
@@ -807,7 +807,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "怯战",
+    "状态": "Cowed",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -835,7 +835,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "燃烧",
+      "状态": "Burn",
       "数值": 0.76,
       "回合": 2,
       "每跳几率": 0.5
@@ -884,7 +884,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "FarthestEnemy",
-    "状态": "燃烧",
+    "状态": "Burn",
     "数值": 1.2,
     "回合": 2,
     "几率": 0.5
@@ -897,23 +897,23 @@
    {
     "动作": "DetonateStatus",
     "目标": "AttackTarget",
-    "状态": "燃烧",
+    "状态": "Burn",
     "条件": {
-     "状态": "燃烧",
+     "状态": "Burn",
      "本术式": true
     },
     "成功后": [
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "燃烧",
+      "状态": "Burn",
       "数值": 2.7,
       "回合": 1
      },
      {
       "动作": "ApplyStatus",
       "目标": "Adjacent",
-      "状态": "燃烧",
+      "状态": "Burn",
       "数值": 2.7,
       "回合": 1
      }
@@ -922,11 +922,11 @@
    {
     "动作": "ApplyStatus",
     "目标": "AttackTarget",
-    "状态": "燃烧",
+    "状态": "Burn",
     "数值": 1.5,
     "回合": 2,
     "条件": {
-     "状态": "燃烧",
+     "状态": "Burn",
      "本术式": true,
      "取反": true
     }
@@ -939,7 +939,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "规避",
+    "状态": "Evade",
     "每下几率": 0.5,
     "不限次数": true,
     "攻击距离大于时才有效": 1,
@@ -953,7 +953,7 @@
      {
       "动作": "ModifyRange",
       "目标": "Self",
-      "距离": "攻击距离",
+      "距离": "AttackRange",
       "数值": -1,
       "叠层": true,
       "直到脱离交战": true,
@@ -981,7 +981,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "BeyondAttackRange",
-      "状态": "动摇",
+      "状态": "Waver",
       "数值": 1.8,
       "回合": 1,
       "几率": 0.7,
@@ -1007,7 +1007,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "犹豫",
+    "状态": "Hesitate",
     "回合": 1,
     "缩放": "Intelligence",
     "对抗": true
@@ -1052,7 +1052,7 @@
       "伤害类型": "All",
       "回合": 1,
       "条件": {
-       "目标是": "友方"
+       "目标是": "Ally"
       }
      },
      {
@@ -1061,16 +1061,16 @@
       "按力智较高": true,
       "数值": 1.8,
       "条件": {
-       "目标是": "友方"
+       "目标是": "Ally"
       }
      },
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "控制组.混乱暴走怯战犹豫",
+      "状态": "ControlGroup.ConfusionRampageCowedHesitate",
       "回合": 1,
       "条件": {
-       "目标是": "敌人"
+       "目标是": "Enemy"
       },
       "缩放": "Intelligence",
       "对抗": true
@@ -1180,7 +1180,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "控制组.混乱暴走怯战犹豫",
+      "状态": "ControlGroup.ConfusionRampageCowedHesitate",
       "回合": 1,
       "几率": 0.5
      }
@@ -1323,7 +1323,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllyGroup",
-    "状态": "援护",
+    "状态": "Cover",
     "回合": 2
    },
    {
@@ -1356,14 +1356,14 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "恐慌",
+    "状态": "Panic",
     "数值": 0.83,
     "回合": 2
    },
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "怯战",
+    "状态": "Cowed",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -1380,7 +1380,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "动摇",
+    "状态": "Waver",
     "数值": 1.4,
     "回合": 2
    },
@@ -1393,7 +1393,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "混乱",
+      "状态": "Confusion",
       "回合": 1,
       "几率": 0.5
      }
@@ -1408,7 +1408,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "暴走",
+    "状态": "Rampage",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -1416,7 +1416,7 @@
    {
     "动作": "ModifyRange",
     "目标": "EnemyGroup",
-    "距离": "攻击距离",
+    "距离": "AttackRange",
     "数值": -1,
     "回合": 2
    }
@@ -1437,7 +1437,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "挑衅",
+    "状态": "Taunt",
     "回合": 1
    },
    {
@@ -1582,7 +1582,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "Self",
-      "状态": "镇静"
+      "状态": "Calm"
      }
     ]
    }
@@ -1611,7 +1611,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "控制组.混乱暴走怯战犹豫",
+    "状态": "ControlGroup.ConfusionRampageCowedHesitate",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -1634,7 +1634,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "恐慌",
+    "状态": "Panic",
     "数值": 1.43,
     "回合": 2
    },
@@ -1647,7 +1647,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerSource",
-      "状态": "妖术",
+      "状态": "Hex",
       "数值": 1.33,
       "回合": 1
      }
@@ -1684,7 +1684,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "燃烧",
+      "状态": "Burn",
       "数值": 2.21,
       "回合": 1
      }
@@ -1708,7 +1708,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "犹豫",
+    "状态": "Hesitate",
     "回合": 2,
     "缩放": "Intelligence",
     "对抗": true
@@ -1855,7 +1855,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "恐慌",
+      "状态": "Panic",
       "数值": 1.56,
       "回合": 2,
       "条件": {
@@ -1865,7 +1865,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "燃烧",
+      "状态": "Burn",
       "数值": 1.56,
       "回合": 2,
       "条件": {
@@ -2000,7 +2000,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "围困",
+      "状态": "Siege",
       "回合": 2
      }
     ]
@@ -2013,7 +2013,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "Self",
-    "状态": "洞察",
+    "状态": "Insight",
     "直到脱离交战": true
    },
    {
@@ -2030,7 +2030,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "Self",
-      "状态": "规避",
+      "状态": "Evade",
       "次数": 1,
       "直到脱离交战": true
      },
@@ -2059,7 +2059,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "围困",
+    "状态": "Siege",
     "回合": 2
    },
    {
@@ -2141,7 +2141,7 @@
     "目标": "EnemyGroup",
     "次数": 1,
     "条件": {
-     "连环目标处于": "暴走"
+     "连环目标处于": "Rampage"
     },
     "对挑中的人": [
      {
@@ -2161,7 +2161,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "恐慌",
+    "状态": "Panic",
     "数值": 0.98,
     "回合": 2
    },
@@ -2200,7 +2200,7 @@
      {
       "动作": "ApplyStatus",
       "目标": "TriggerTarget",
-      "状态": "恐慌",
+      "状态": "Panic",
       "数值": 0.43,
       "回合": 1,
       "条件": {
@@ -2277,7 +2277,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemyGroup",
-    "状态": "混乱",
+    "状态": "Confusion",
     "回合": 1,
     "条件": {
      "本次被打中至少": 2
@@ -2298,7 +2298,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AttackTarget",
-    "状态": "混乱",
+    "状态": "Confusion",
     "回合": 1,
     "条件": {
      "目标神性不低于": 0.5
@@ -2494,7 +2494,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "AllyGroup",
-    "状态": "援护",
+    "状态": "Cover",
     "回合": 3
    }
   ]
@@ -2526,7 +2526,7 @@
       "数值": 1.75,
       "策略": true,
       "条件": {
-       "目标是": "敌人"
+       "目标是": "Enemy"
       }
      },
      {
@@ -2535,7 +2535,7 @@
       "数值": 1.75,
       "缩放": "Intelligence",
       "条件": {
-       "目标是": "友方"
+       "目标是": "Ally"
       }
      }
     ]
@@ -2583,7 +2583,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "暴走",
+    "状态": "Rampage",
     "回合": 1,
     "缩放": "Intelligence",
     "对抗": true
@@ -2602,7 +2602,7 @@
    {
     "动作": "ApplyStatus",
     "目标": "EnemySingle",
-    "状态": "混乱",
+    "状态": "Confusion",
     "回合": 1,
     "缩放": "Intelligence",
     "对抗": true

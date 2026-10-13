@@ -533,7 +533,7 @@ float FBattleEffects::GetSkillRateBonus(FPersonHandle Person, FName SkillId, boo
 
 bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 {
-	static const FName Evade(TEXT("规避"));
+	static const FName Evade(TEXT("Evade"));
 	for (int32 I = 0; I < Effects.Num(); ++I)
 	{
 		FEffectInstance& E = Effects[I];
@@ -635,7 +635,7 @@ void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribut
 	OutFlat = 0.0f;
 	OutPercent = 0.0f;
 
-	const FName Wanted = FName(GetAttributeName(Attribute));
+	const FName Wanted = FName(GetAttributeId(Attribute));
 
 	for (const FEffectInstance& E : Effects)
 	{
@@ -643,7 +643,7 @@ void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribut
 		if (E.Category != EEffectCategory::AttributeModifier) { continue; }
 
 		// ⭐ 「四维」= 四项一起；⚠️ 否则要对上具体那一项
-		const bool bAll = E.Tags.Contains(FName(TEXT("四维")));
+		const bool bAll = E.Tags.Contains(FName(TEXT("AllAttributes")));
 		if (!bAll && !E.Tags.Contains(Wanted)) { continue; }
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
@@ -662,7 +662,7 @@ float FBattleEffects::GetIgnoreAttributeRatio(FPersonHandle Person,
 	// ⚠️ 多条**取最大**不叠加 —— ⭐ 两个「无视 10%」不该变成无视 20%，
 	//    那会让「无视防御」很快堆到 100%。
 	float Best = 0.0f;
-	const FName Wanted = FName(GetAttributeName(Attribute));
+	const FName Wanted = FName(GetAttributeId(Attribute));
 
 	for (const FEffectInstance& E : Effects)
 	{

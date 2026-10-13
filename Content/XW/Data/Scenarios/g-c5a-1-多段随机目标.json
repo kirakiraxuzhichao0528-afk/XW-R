@@ -249,7 +249,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "From": "沉甲",
    "Magnitude": 0.5,
    "Turns": 2
@@ -293,7 +293,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "恐慌",
+   "Tag": "Panic",
    "From": "余甲",
    "Magnitude": 0.78,
    "Turns": 2
@@ -301,7 +301,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "燃烧",
+   "Tag": "Burn",
    "From": "余甲",
    "Magnitude": 0.78,
    "Turns": 2
@@ -317,7 +317,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "规避"
+   "Tag": "Evade"
   },
   {
    "Do": "OpRoll",
@@ -347,12 +347,12 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "规避"
+   "Tag": "Evade"
   },
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "围困",
+   "Tag": "Siege",
    "Turns": 2
   },
   {

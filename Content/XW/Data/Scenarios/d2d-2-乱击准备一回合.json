@@ -53,7 +53,7 @@
   {
    "Check": "Status",
    "Who": "甲",
-   "Tag": "准备"
+   "Tag": "Prepare"
   },
   {
    "Do": "EndTurn"
@@ -78,13 +78,13 @@
   {
    "Check": "Status",
    "Who": "甲",
-   "Tag": "准备",
+   "Tag": "Prepare",
    "Is": false
   },
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "耐力",
+   "Tag": "Endurance",
    "Turns": 2
   }
  ]

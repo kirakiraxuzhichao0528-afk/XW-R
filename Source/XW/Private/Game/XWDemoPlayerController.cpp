@@ -1433,7 +1433,7 @@ void AXWDemoPlayerController::PressTurnButton()
 
 namespace
 {
-	const FName MoveRangeId(TEXT("可走范围"));
+	const FName MoveRangeId(TEXT("MoveRange"));
 }
 
 FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
@@ -2050,8 +2050,8 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	{
 		MapHighlights->Selected = INDEX_NONE;
 		MapHighlights->ClearRange(MoveRangeId);
-		MapHighlights->ClearRange(FName(TEXT("攻击范围")));
-		MapHighlights->ClearRange(FName(TEXT("交战区域")));
+		MapHighlights->ClearRange(FName(TEXT("AttackRange")));
+		MapHighlights->ClearRange(FName(TEXT("BattleZone")));
 		MapHighlights->Path = FXWHighlightPath();
 		return;
 	}
@@ -2060,8 +2060,8 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 		if (SelectedPerson.IsSet()) { MapHighlights->Selected = INDEX_NONE; }
 		SelectedPerson = FPersonHandle();
 		MapHighlights->ClearRange(MoveRangeId);
-		MapHighlights->ClearRange(FName(TEXT("攻击范围")));
-		MapHighlights->ClearRange(FName(TEXT("交战区域")));
+		MapHighlights->ClearRange(FName(TEXT("AttackRange")));
+		MapHighlights->ClearRange(FName(TEXT("BattleZone")));
 		MapHighlights->Path = FXWHighlightPath();
 		ShowBattleQueue(TArray<FXWQueueEntry>());
 		return;
@@ -2237,8 +2237,8 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 
 namespace
 {
-	const FName AttackRangeId(TEXT("攻击范围"));
-	const FName BattleZoneId(TEXT("交战区域"));
+	const FName AttackRangeId(TEXT("AttackRange"));
+	const FName BattleZoneId(TEXT("BattleZone"));
 }
 
 bool AXWDemoPlayerController::PlaceAtPointer(const TSharedPtr<SWidget>& Card, const FVector2f& CardSize)
@@ -2412,7 +2412,7 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 
 namespace
 {
-	const FName CityTerritoryId(TEXT("选中城的领土"));
+	const FName CityTerritoryId(TEXT("CityTerritory"));
 }
 
 void AXWDemoPlayerController::SelectCity(FCityHandle City)

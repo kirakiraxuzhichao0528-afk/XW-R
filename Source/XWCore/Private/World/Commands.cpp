@@ -936,7 +936,7 @@ namespace
 		}
 		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));
 		case ECommandVerb::StopPreach:
-			return XWMissionary::Interrupt(World, A, TEXT("自己中止")) ? Ok() : Fail(TEXT("NotPreaching"), TEXT("没在传教"));
+			return XWMissionary::Interrupt(World, A, TEXT("SelfStopped")) ? Ok() : Fail(TEXT("NotPreaching"), TEXT("没在传教"));
 		case ECommandVerb::Promote:    return FromPromote(XWSequence::Promote(World, A, C.City, C.Id, C.Items));
 		case ECommandVerb::Equip:      return FromEquip(XWEquip::Equip(World, A, C.Item));
 		case ECommandVerb::Unequip:    return FromEquip(XWEquip::Unequip(World, A, (EEquipSlot)C.Slot));

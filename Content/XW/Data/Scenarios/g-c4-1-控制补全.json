@@ -399,7 +399,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "暴走",
+   "Tag": "Rampage",
    "Turns": 2
   },
   {
@@ -468,21 +468,21 @@
   {
    "Check": "Status",
    "Who": "沉乙",
-   "Tag": "智力",
+   "Tag": "Intelligence",
    "Magnitude": 1.32,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "友乙",
-   "Tag": "智力",
+   "Tag": "Intelligence",
    "Magnitude": 1.32,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Turns": 2
   },
   {
@@ -503,7 +503,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "力量",
+   "Tag": "Strength",
    "Magnitude": -0.3,
    "Turns": 2
   },
@@ -528,7 +528,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Is": false
   },
   {
@@ -555,7 +555,7 @@
   {
    "Check": "Status",
    "Who": "敌F",
-   "Tag": "动摇",
+   "Tag": "Waver",
    "Magnitude": 0.7,
    "Turns": 2
   },
@@ -572,7 +572,7 @@
   {
    "Check": "Status",
    "Who": "敌F",
-   "Tag": "混乱",
+   "Tag": "Confusion",
    "Turns": 1
   },
   {
@@ -589,7 +589,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "暴走",
+   "Tag": "Rampage",
    "Turns": 1
   },
   {

@@ -288,7 +288,7 @@ const TArray<FPathwayDef>& GetPathways()
 					 "并使我军全体主动术式距离 +1"));
 
 			D.Domain.Ops = {
-				Flag(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("四维"), -0.15f),
+				Flag(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("AllAttributes"), -0.15f),
 					 EOpFlags::PersistToEnd),
 				Flag(ModifyRange(EOpTarget::AllyGroup, +1, TEXT("SkillRange")),
 					 EOpFlags::PersistToEnd),
@@ -305,12 +305,12 @@ const TArray<FPathwayDef>& GetPathways()
 
 			// ⭐ 翻成指令（R24）。⚠️ 与上面每条 `Effect` 原文并排读。
 			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("智力"), +0.25f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.25f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			// ⭐⭐ `IgnoreAttribute` 的**第一个使用者** —— R23 时它还是零调用。
 			D.SaintMutation.Entries[1].Ops = {
-				Flag(IgnoreAttribute(EOpTarget::Self, TEXT("智力"), 0.10f,
+				Flag(IgnoreAttribute(EOpTarget::Self, TEXT("Intelligence"), 0.10f,
 									 EDamageFilter::Strategy),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
@@ -320,7 +320,7 @@ const TArray<FPathwayDef>& GetPathways()
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
 				{
 					ModifyDamageDealt(EOpTarget::EnemySingle, -0.20f),
-					ApplyStatus(EOpTarget::EnemySingle, TEXT("标记.被洞见"), 0.0f, 1),
+					ApplyStatus(EOpTarget::EnemySingle, TEXT("Mark.Exposed"), 0.0f, 1),
 				}),
 			};
 
@@ -341,7 +341,7 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::SetInsteadOfAdd),
 				ExtraAction(EOpTarget::Self, 1, TEXT("FullTurn")),
 				ModifyRange(EOpTarget::EnemyGroup, -1, TEXT("AttackRange")),
-				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("四维"), -0.12f),
+				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("AllAttributes"), -0.12f),
 			};
 
 			Outside(D,
@@ -378,9 +378,9 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 「随机陷入四种控制之一」用**状态组名**表达（缺口 ②）——
 			//    ⭐ `控制组.混乱暴走怯战犹豫` 是一组，执行器从组里随机抽一个。
 			D.SignatureSkill.Ops = {
-				ModifyAttribute(EOpTarget::Self,       TEXT("智力"), +0.22f),
-				ModifyAttribute(EOpTarget::AllySingle, TEXT("智力"), +0.22f),
-				ApplyStatus(EOpTarget::EnemyGroup, TEXT("控制组.混乱暴走怯战犹豫"), 0.0f, 2),
+				ModifyAttribute(EOpTarget::Self,       TEXT("Intelligence"), +0.22f),
+				ModifyAttribute(EOpTarget::AllySingle, TEXT("Intelligence"), +0.22f),
+				ApplyStatus(EOpTarget::EnemyGroup, TEXT("ControlGroup.ConfusionRampageCowedHesitate"), 0.0f, 2),
 			};
 
 			// ⭐ 照搬 `明其虚实`（200737）：S / **自带** / 指挥 / 距 5 /
@@ -395,10 +395,10 @@ const TArray<FPathwayDef>& GetPathways()
 					 "并在前 3 回合使敌军群体陷入犹豫状态，无法发动主动术式"));
 
 			D.Domain.Ops = {
-				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("智力"), -0.06f),
+				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.06f),
 						  EValueGrowth::PerRound, -0.06f),
 					 EOpFlags::PersistToEnd),
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("犹豫")),
+				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Hesitate")),
 				   EOpCondition::RoundAtMost, 3.0f),
 			};
 
@@ -414,13 +414,13 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("智力"), +0.25f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.25f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			{
 				FEffectOp Bleed = Damage(EOpTarget::EnemySingle, 0.05f);
 				Bleed.Source = EMagnitudeSource::PercentOfMaxTroops;
-				Bleed = If(Bleed, EOpCondition::TargetHasStatus, 0.0f, TEXT("控制组.任意"));
+				Bleed = If(Bleed, EOpCondition::TargetHasStatus, 0.0f, TEXT("ControlGroup.Any"));
 
 				D.SaintMutation.Entries[2].Ops = {
 					Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin, { Bleed }),
@@ -435,9 +435,9 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.MythicForm.Ops = {
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("混乱"), 0.0f, 1),
+					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Confusion"), 0.0f, 1),
 						 EOpCondition::Chance, 0.50f) }),
-				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("智力"), -0.25f),
+				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.25f),
 			};
 
 			Outside(D,
@@ -523,7 +523,7 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("力量"), +0.20f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Strength"), +0.20f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			// ⭐ 「叠印」—— ⚠️ 目标是**被打的那一个**（`TriggerTarget`），不是来源。
@@ -614,7 +614,7 @@ const TArray<FPathwayDef>& GetPathways()
 				TEXT("自身兵力每低于上限 10%，造成的所有伤害 +6%，最多 5 层"));
 
 			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("耐力"), +0.25f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Endurance"), +0.25f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			// ⭐⭐ `ModifyHealingTaken` 的**唯一使用者** —— R24 为它加的动词。
@@ -705,7 +705,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.Domain.Ops = {
 				// ⚠️ +12 是**点数**不是百分比 —— ⭐ 所以 `Source = Literal`
-				If(ModifyAttribute(EOpTarget::AllyGroup, TEXT("敏捷"), +12.0f,
+				If(ModifyAttribute(EOpTarget::AllyGroup, TEXT("Agility"), +12.0f,
 								   EMagnitudeSource::Literal),
 				   EOpCondition::RoundAtMost, 3.0f),
 				If(If(ExtraAction(EOpTarget::AllyGroup, 1, TEXT("BasicAttack")),
@@ -720,7 +720,7 @@ const TArray<FPathwayDef>& GetPathways()
 				TEXT("自身行动时若敏捷高于场上所有人，则本回合额外行动一次"));
 
 			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("敏捷"), +0.25f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Agility"), +0.25f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			D.SaintMutation.Entries[1].Ops = {
@@ -731,7 +731,7 @@ const TArray<FPathwayDef>& GetPathways()
 				If(Trigger(EOpTarget::Self, (uint8)EBattleEvent::ActorTurnBegin,
 						   { ExtraAction(EOpTarget::Self, 1, TEXT("FullTurn")) },
 						   ETriggerCountUnit::PerAction),
-				   EOpCondition::AttributeHighest, 0.0f, TEXT("敏捷")),
+				   EOpCondition::AttributeHighest, 0.0f, TEXT("Agility")),
 			};
 
 			D.MythicForm.Name = TEXT("风行之相");
@@ -744,7 +744,7 @@ const TArray<FPathwayDef>& GetPathways()
 			//    ⭐ 用标记状态表达，规则写在状态定义里（⏳ 那张表还没建）。
 			D.MythicForm.Ops = {
 				ExtraAction(EOpTarget::Self, 2, TEXT("FullTurn")),
-				ApplyStatus(EOpTarget::Self, TEXT("标记.追击必定触发"), 0.0f, 1,
+				ApplyStatus(EOpTarget::Self, TEXT("Mark.PursuitCertain"), 0.0f, 1,
 							EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 
@@ -784,15 +784,15 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⭐ 「若目标**未**燃烧 → 点燃；**已**燃烧 → 引爆并烧到相邻」
 			//    ⚠️ 前一条要**条件取反**（缺口 ⑤ 的 `bNegate`）。
 			D.SignatureSkill.Ops = {
-				If(ApplyStatus(EOpTarget::AttackTarget, TEXT("燃烧.余烬"), 1.50f, 2),
-				   EOpCondition::TargetHasStatus, 0.0f, TEXT("燃烧.余烬"), /*bNegate*/ true),
+				If(ApplyStatus(EOpTarget::AttackTarget, TEXT("Burn.Ember"), 1.50f, 2),
+				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember"), /*bNegate*/ true),
 
-				If(DetonateStatus(EOpTarget::AttackTarget, TEXT("燃烧.余烬")),
-				   EOpCondition::TargetHasStatus, 0.0f, TEXT("燃烧.余烬")),
-				If(ApplyStatus(EOpTarget::AttackTarget, TEXT("燃烧.余烬"), 2.70f, 1),
-				   EOpCondition::TargetHasStatus, 0.0f, TEXT("燃烧.余烬")),
-				If(ApplyStatus(EOpTarget::Adjacent, TEXT("燃烧.余烬"), 2.70f, 1),
-				   EOpCondition::TargetHasStatus, 0.0f, TEXT("燃烧.余烬")),
+				If(DetonateStatus(EOpTarget::AttackTarget, TEXT("Burn.Ember")),
+				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember")),
+				If(ApplyStatus(EOpTarget::AttackTarget, TEXT("Burn.Ember"), 2.70f, 1),
+				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember")),
+				If(ApplyStatus(EOpTarget::Adjacent, TEXT("Burn.Ember"), 2.70f, 1),
+				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember")),
 			};
 
 			// ⭐ 照搬 `疲兵沮意`（200264）：S / 指挥 / 距 5 / 我军群体 / 不掷
@@ -808,22 +808,22 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⭐⭐ 三段：每回合叠避锐 → 受伤前花掉一层减伤 → 花掉那一刻点火。
 			//    ⚠️ 第三段监听 `StatusConsumed` —— ⭐ 那正是缺口 ⑥ 加的节点之一。
 			{
-				FEffectOp Stack = ApplyStatus(EOpTarget::AllyGroup, TEXT("避锐"), 0.0f, 1);
+				FEffectOp Stack = ApplyStatus(EOpTarget::AllyGroup, TEXT("Sidestep"), 0.0f, 1);
 				Stack.Count = 2;
 				Stack.ListenEvent = (uint8)EBattleEvent::RoundBegin;
 
 				FEffectOp Soak = Trigger(EOpTarget::AllyGroup,
 					(uint8)EBattleEvent::BeforeDamage,
 					{
-						ConsumeStatus(EOpTarget::Self, TEXT("避锐"), 1),
+						ConsumeStatus(EOpTarget::Self, TEXT("Sidestep"), 1),
 						ModifyDamageTaken(EOpTarget::Self, -0.10f),
 					});
-				Soak = If(Soak, EOpCondition::SelfHasStatus, 0.0f, TEXT("避锐"));
+				Soak = If(Soak, EOpCondition::SelfHasStatus, 0.0f, TEXT("Sidestep"));
 
 				FEffectOp Ignite = Trigger(EOpTarget::Self,
 					(uint8)EBattleEvent::StatusConsumed,
-					{ ApplyStatus(EOpTarget::EnemySingle, TEXT("燃烧.星火"), 1.50f, 1) });
-				Ignite.Tag = TEXT("避锐");
+					{ ApplyStatus(EOpTarget::EnemySingle, TEXT("Burn.Spark"), 1.50f, 1) });
+				Ignite.Tag = TEXT("Sidestep");
 				Ignite = If(Ignite, EOpCondition::Chance, 0.50f);
 				Ignite = Grow(Ignite, EValueGrowth::PerCast, +0.80f);
 
@@ -841,7 +841,7 @@ const TArray<FPathwayDef>& GetPathways()
 			{
 				FEffectOp Burn = ModifyDamageDealt(EOpTarget::Self, +0.20f,
 												   EDamageFilter::DamageOverTime);
-				Burn.Tag = TEXT("燃烧");
+				Burn.Tag = TEXT("Burn");
 				D.SaintMutation.Entries[0].Ops = {
 					Flag(Burn, EOpFlags::PersistToEnd | EOpFlags::Beneficial) };
 			}
@@ -857,7 +857,7 @@ const TArray<FPathwayDef>& GetPathways()
 					{ Heal(EOpTarget::Self, 1.20f) },
 					ETriggerCountUnit::PerRound);
 				Back.Filter = EDamageFilter::DamageOverTime;
-				Back.Tag = TEXT("燃烧");
+				Back.Tag = TEXT("Burn");
 				D.SaintMutation.Entries[2].Ops = { Back };
 			}
 
@@ -870,7 +870,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.MythicForm.Ops = {
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ Flag(ApplyStatus(EOpTarget::EnemyGroup, TEXT("燃烧.炽芒"), 2.00f, 1),
+					{ Flag(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Burn.Blaze"), 2.00f, 1),
 						   EOpFlags::Undispellable) }),
 			};
 
@@ -909,7 +909,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.SignatureSkill.PrepareRounds = 1;   // ⭐ 1 回合准备 = 蛰伏
 			D.SignatureSkill.Ops = {
 				Damage(EOpTarget::EnemyGroup, 1.90f),
-				ApplyStatus(EOpTarget::EnemyGroup, TEXT("犹豫"), 0.0f, 1),
+				ApplyStatus(EOpTarget::EnemyGroup, TEXT("Hesitate"), 0.0f, 1),
 			};
 
 			// ⭐ 照搬 `白衣渡江`（200648）：S / **自带** / 指挥 / 距 5 /
@@ -931,7 +931,7 @@ const TArray<FPathwayDef>& GetPathways()
 				//    参照 §4-一 里它有**正名**：**怯战**（无法进行普通攻击）。
 				//    ⭐⭐ 2026-09-20 建状态定义表时当场逮到，
 				//       现在加载校验会拒绝表外的状态名。
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("怯战")),
+				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Cowed")),
 				   EOpCondition::RoundAtMost, 2.0f),
 				If(Flag(Damage(EOpTarget::EnemyGroup, 2.15f),
 						EOpFlags::IsStrategy | EOpFlags::IgnoreEvasion | EOpFlags::OncePerBattle),
@@ -950,12 +950,12 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 			D.SaintMutation.Entries[1].Ops = {
 				Flag(If(ModifyDamageTaken(EOpTarget::Self, -0.15f),
-						EOpCondition::SelfHasStatus, 0.0f, TEXT("控制组.任意")),
+						EOpCondition::SelfHasStatus, 0.0f, TEXT("ControlGroup.Any")),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			// ⭐⭐ `ModifyStatusDuration` 的**唯一使用者** —— R24 为它加的动词。
 			D.SaintMutation.Entries[2].Ops = {
-				Flag(ModifyStatusDuration(EOpTarget::Self, +1, TEXT("控制组.任意")),
+				Flag(ModifyStatusDuration(EOpTarget::Self, +1, TEXT("ControlGroup.Any")),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 
@@ -966,9 +966,9 @@ const TArray<FPathwayDef>& GetPathways()
 			D.MythicForm.AutoReleaseRatio    = 0.25f;
 
 			D.MythicForm.Ops = {
-				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("敏捷"), -0.50f),
+				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Agility"), -0.50f),
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("标记.跳过行动"), 0.0f, 1),
+					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Mark.SkipTurn"), 0.0f, 1),
 						 EOpCondition::Chance, 0.40f) }),
 			};
 
@@ -1002,7 +1002,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.SignatureSkill.Ops = {
 				RemoveStatus(EOpTarget::AllyGroup, TEXT("Harmful")),
-				ApplyStatus(EOpTarget::AllyGroup, TEXT("规避"), 0.0f, 2),
+				ApplyStatus(EOpTarget::AllyGroup, TEXT("Evade"), 0.0f, 2),
 			};
 
 			// ⭐ 照搬 `皇裔流离`（200016）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
@@ -1099,13 +1099,13 @@ const TArray<FPathwayDef>& GetPathways()
 				FEffectOp Curse = Trigger(EOpTarget::EnemyGroup,
 					(uint8)EBattleEvent::PursuitAttempted,
 					{ Flag(Damage(EOpTarget::TriggerSource, 1.33f), EOpFlags::IsStrategy) });
-				Curse.Tag = TEXT("妖术");
+				Curse.Tag = TEXT("Hex");
 				Curse.Count = 2;
 				Curse.Consume = ETriggerConsume::OnAttempt;
 
 				D.SignatureSkill.Ops = {
 					ModifyDamageDealt(EOpTarget::EnemyGroup, -0.30f),
-					ApplyStatus(EOpTarget::EnemyGroup, TEXT("恐慌"), 1.43f, 2),
+					ApplyStatus(EOpTarget::EnemyGroup, TEXT("Panic"), 1.43f, 2),
 					Curse,
 					Flag(Grow(ModifyDamageDealt(EOpTarget::Self, +0.05f, EDamageFilter::Strategy),
 							  EValueGrowth::PerCast, +0.05f),
@@ -1133,7 +1133,7 @@ const TArray<FPathwayDef>& GetPathways()
 				//    ⭐ 原文是「已行动的敌军受到伤害后，令**目标**属性下降」，
 				//       那个「目标」是**挨打的敌人**。⭐⭐ 写成来源的话它会去削自己人。
 				//    ⭐ 2026-09-20 翻异化时逮到，同一轮补了 `TriggerTarget`。
-				{ ModifyAttribute(EOpTarget::TriggerTarget, TEXT("四维"), -6.0f,
+				{ ModifyAttribute(EOpTarget::TriggerTarget, TEXT("AllAttributes"), -6.0f,
 									  EMagnitudeSource::Literal) });
 				T = If(T, EOpCondition::Chance, 0.50f);
 				T = If(T, EOpCondition::TargetHasActed);
@@ -1149,7 +1149,7 @@ const TArray<FPathwayDef>& GetPathways()
 				TEXT("每回合开始时锁定一名敌军，其本回合敏捷视为 0（最后行动）"));
 
 			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("智力"), +0.20f),
+				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.20f),
 					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
 			};
 			D.SaintMutation.Entries[1].Ops = {
@@ -1159,7 +1159,7 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⚠️ 「敏捷**视为** 0」是赋值不是增减 —— ⭐ 又一处 `SetInsteadOfAdd`
 			D.SaintMutation.Entries[2].Ops = {
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ Flag(ModifyAttribute(EOpTarget::EnemySingle, TEXT("敏捷"), 0.0f,
+					{ Flag(ModifyAttribute(EOpTarget::EnemySingle, TEXT("Agility"), 0.0f,
 										   EMagnitudeSource::Literal),
 						   EOpFlags::SetInsteadOfAdd) }),
 			};
@@ -1171,7 +1171,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.MythicForm.AutoReleaseRatio    = 0.20f;
 
 			D.MythicForm.Ops = {
-				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("四维"), -0.08f),
+				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("AllAttributes"), -0.08f),
 						  EValueGrowth::PerRound, -0.08f),
 					 EOpFlags::PersistToEnd),
 			};

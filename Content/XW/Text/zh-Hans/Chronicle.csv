@@ -4,3 +4,14 @@ Chronicle.Group.Civ,文明
 Chronicle.Group.Person,人物
 Chronicle.Group.World,世界
 Chronicle.Group.God,神
+# 编年史记录里的 Id（日语版 T-1d）：重要人物死去时的身份、传教被打断的原因；.Kept = 进度保留
+Chronicle.Id.King,王
+Chronicle.Id.Governor,城主
+Chronicle.Id.Attacked,出手
+Chronicle.Id.SelfStopped,自己中止
+Chronicle.Id.Moved,移动
+Chronicle.Id.CityLost,城没了或已归本文明
+Chronicle.Id.Gone,不在地图上或倒下了
+Chronicle.Id.LeftArea,离开了城周围
+Chronicle.Id.EnteredBattle,进入战斗
+Chronicle.Id.Kept,，进度保留
