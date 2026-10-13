@@ -65,11 +65,11 @@ namespace
 			const FString Name = D.Effects[I].ToString();
 			float V = D.Values[I] * Scale;
 			if (Name.EndsWith(TEXT("Percent"))) { Parts.Add(FString::Printf(TEXT("%+.0f%%"), FMath::Max(V, XWDecrees::PercentFloor))); }
-			else if (Name == TEXT("OracleDeadlineBonus")) { Parts.Add(FString::Printf(TEXT("%+d 回合"), FMath::RoundToInt(V))); }
-			else if (Name == TEXT("AbilityCooldownDelta")) { Parts.Add(FString::Printf(TEXT("%+d 回合"), (int32)V)); }
+			else if (Name == TEXT("OracleDeadlineBonus")) { Parts.Add(XWText::Fmt(TEXT("PolicyPanel.TurnsDelta"), TEXT("Turns"), FText::FromString(FString::Printf(TEXT("%+d"), FMath::RoundToInt(V))))); }
+			else if (Name == TEXT("AbilityCooldownDelta")) { Parts.Add(XWText::Fmt(TEXT("PolicyPanel.TurnsDelta"), TEXT("Turns"), FText::FromString(FString::Printf(TEXT("%+d"), (int32)V)))); }
 			else { Parts.Add(FString::Printf(TEXT("%+.1f"), V)); }
 		}
-		return FString::Join(Parts, TEXT("、"));
+		return FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
 	}
 
 	bool IsProtagonistInCapital(const FXWWorld& World, FCivilizationHandle Civ)
@@ -115,16 +115,16 @@ FString XWPolicyPanel::CreedTopBarText(const FXWWorld& World, FCivilizationHandl
 {
 	for (const FCreedDef& D : XWCreeds::GetAll())
 	{
-		if (XWCreeds::CanChoose(World, Civ, D.Id) == ECreedResult::Ok) { return TEXT("信条：可选"); }
+		if (XWCreeds::CanChoose(World, Civ, D.Id) == ECreedResult::Ok) { return XWText::Str(TEXT("PolicyPanel.TopCreedAvailable")); }
 	}
-	return TEXT("信条");
+	return XWText::Str(TEXT("PolicyPanel.TopCreed"));
 }
 
 FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ || Civ->Policies.Government.IsNone()) { return TEXT("政令"); }
-	if (Civ->Policies.bFreeSwapWindow) { return TEXT("政令：可免费换"); }
+	if (!Civ || Civ->Policies.Government.IsNone()) { return XWText::Str(TEXT("PolicyPanel.TopPolicy")); }
+	if (Civ->Policies.bFreeSwapWindow) { return XWText::Str(TEXT("PolicyPanel.TopPolicyFree")); }
 	for (const FPolicySlot& Slot : Civ->Policies.Slots)   // 有空槽、而且有解锁了没插的同类神令
 	{
 		if (!IsDecreeSlot(Slot.Type) || !Slot.Card.IsNone()) { continue; }
@@ -133,11 +133,11 @@ FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle Civ
 			if (D.Category == Slot.Type && !Civ->Policies.IsCardSlotted(D.Id)
 				&& XWProgress::IsUnlocked(EUnlockType::DivineDecree, D.Id, Civ->Progress, World.GetTrees()))
 			{
-				return TEXT("政令：有空槽");
+				return XWText::Str(TEXT("PolicyPanel.TopPolicyEmptySlot"));
 			}
 		}
 	}
-	return TEXT("政令");
+	return XWText::Str(TEXT("PolicyPanel.TopPolicy"));
 }
 
 void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out)
@@ -150,13 +150,13 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	const FCivilizationPolicies& P = Civ->Policies;
 	const FGovernmentDef* Gov = XWPolicy::FindGovernment(P.Government);
 	const float SwapCost = XWPolicy::GetSwapCost(P, Civ->Progress, World.PolicyParams, false);
-	Out.Header = FString::Printf(TEXT("政令 · %s · 国库金币 %.0f"),
-		Gov ? *(Gov->DisplayName + (Gov->bTheocracy ? TEXT("（神权）") : TEXT(""))) : TEXT("还没有政体"), Civ->GetTreasury(EYieldType::Gold));
-	if (!Gov) { Out.Notice = TEXT("研完律令后，下一次研究结算时自动换上第一个神权政体"); }
+	Out.Header = XWText::Fmt(TEXT("PolicyPanel.Header"), TEXT("Government"),
+		FText::FromString(Gov ? Gov->DisplayName + (Gov->bTheocracy ? XWText::Str(TEXT("PolicyPanel.Theocracy")) : FString()) : XWText::Str(TEXT("PolicyPanel.NoGovernment"))), TEXT("Gold"), XWText::Num(Civ->GetTreasury(EYieldType::Gold)));
+	if (!Gov) { Out.Notice = XWText::Str(TEXT("PolicyPanel.FirstGovernmentNotice")); }
 	else
 	{
-		Out.PriceLine = P.bFreeSwapWindow ? FString(TEXT("免费换卡窗口开着：这回合换神令、换政体都免费"))
-			: FString::Printf(TEXT("往空槽插神令免费；换掉插着的、换政体每次 %.0f 金币"), SwapCost);
+		Out.PriceLine = P.bFreeSwapWindow ? XWText::Str(TEXT("PolicyPanel.FreeSwap"))
+			: XWText::Fmt(TEXT("PolicyPanel.SwapCost"), TEXT("Gold"), XWText::Num(SwapCost));
 	}
 
 	// --- 神令槽 ---
@@ -169,7 +169,7 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		V.Category = GetPolicySlotTypeName(S.Type);
 		const FDecreeDef* D = S.Card.IsNone() ? nullptr : XWDecrees::Find(S.Card);
 		V.bEmpty = D == nullptr;
-		V.Card = D ? D->Name : FString(TEXT("空"));
+		V.Card = D ? D->Name : XWText::Str(TEXT("CityPanel.Empty"));
 		Out.Slots.Add(V);
 	}
 	Out.SelectedSlot = Out.Slots.IndexOfByPredicate([&Sel](const FXWPolicySlotView& V) { return V.Index == Sel.Slot; });
@@ -190,19 +190,19 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			C.Title = D.Name;
 			const float Scale = XWDecrees::GetScale(World, CivHandle, D.ScaleBy);
 			C.Lines.Add(D.Text);
-			C.Lines.Add(FString::Printf(TEXT("按主角%s ×%.2f → 实际 %s"), GetDecreeScaleName(D.ScaleBy), Scale, *ActualValues(D, Scale)));
+			C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.Scaled"), TEXT("By"), FText::FromString(GetDecreeScaleName(D.ScaleBy)), TEXT("Scale"), XWText::Num(Scale, 2), TEXT("Values"), FText::FromString(ActualValues(D, Scale))));
 			const int32 Elsewhere = P.Slots.IndexOfByPredicate([&D](const FPolicySlot& X) { return X.Card == D.Id; });
 			const bool bUnlocked = XWProgress::IsUnlocked(EUnlockType::DivineDecree, D.Id, Civ->Progress, World.GetTrees());
-			if (Elsewhere == SlotIndex) { C.bCurrent = true; C.Button = TEXT("插在这个槽"); }
-			else if (Elsewhere != INDEX_NONE) { C.Button = FString::Printf(TEXT("插在槽 %d"), Elsewhere); C.Why = TEXT("已经插在别的槽，同一张不能插两份"); }
+			if (Elsewhere == SlotIndex) { C.bCurrent = true; C.Button = XWText::Str(TEXT("PolicyPanel.InThisSlot")); }
+			else if (Elsewhere != INDEX_NONE) { C.Button = XWText::Fmt(TEXT("PolicyPanel.InSlot"), TEXT("Slot"), XWText::Int(Elsewhere)); C.Why = XWText::Str(TEXT("PolicyPanel.InOtherSlot")); }
 			else
 			{
 				C.Cost = S.Card.IsNone() ? 0.0f : SwapCost;
-				C.Button = C.Cost > 0.0f ? FString::Printf(TEXT("插进这个槽（%.0f 金币）"), C.Cost) : FString(TEXT("插进这个槽（免费）"));
+				C.Button = C.Cost > 0.0f ? XWText::Fmt(TEXT("PolicyPanel.InsertCost"), TEXT("Gold"), XWText::Num(C.Cost)) : XWText::Str(TEXT("PolicyPanel.InsertFree"));
 				if (!bUnlocked)
 				{
 					const FString Node = UnlockingNodeName(World, EUnlockType::DivineDecree, D.Id);
-					C.Why = Node.IsEmpty() ? FString(TEXT("还没解锁")) : FString::Printf(TEXT("要先研究「%s」"), *Node);
+					C.Why = Node.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Locked")) : XWText::Fmt(TEXT("PolicyPanel.NeedResearch"), TEXT("Node"), FText::FromString(Node));
 				}
 				else
 				{
@@ -221,28 +221,28 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		if (!G.bTheocracy) { continue; }
 		FXWPolicyChoice C;
 		C.Id = G.Id;
-		C.Title = FString::Printf(TEXT("%s · %d 级"), *G.DisplayName, G.Tier);
-		if (const FGovernmentDef* AI = XWPolicy::FindGovernment(G.Counterpart)) { C.Lines.Add(FString::Printf(TEXT("对应 AI 政体：%s"), *AI->DisplayName)); }
+		C.Title = XWText::Fmt(TEXT("PolicyPanel.GovernmentTitle"), TEXT("Name"), FText::FromString(G.DisplayName), TEXT("Tier"), XWText::Int(G.Tier));
+		if (const FGovernmentDef* AI = XWPolicy::FindGovernment(G.Counterpart)) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.Counterpart"), TEXT("Name"), FText::FromString(AI->DisplayName))); }
 		TArray<FString> SlotParts;
 		for (int32 T = 0; T < (int32)EPolicySlotType::Num; ++T) { if (G.SlotCounts[T] > 0) { SlotParts.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)T), G.SlotCounts[T])); } }
-		C.Lines.Add(TEXT("神令槽：") + FString::Join(SlotParts, TEXT(" · ")));
+		C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.DecreeSlots"), TEXT("Slots"), FText::FromString(FString::Join(SlotParts, TEXT(" · ")))));
 		C.Lines.Add(G.Legacy);
-		C.Lines.Add(FString::Printf(TEXT("继承：%s"), GetSuccessionRuleName(G.Succession)));
+		C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.Succession"), TEXT("Rule"), FText::FromString(GetSuccessionRuleName(G.Succession))));
 		if (G.Id == P.Government)
 		{
 			C.bCurrent = true;
-			C.Button = TEXT("现行");
-			C.Lines.Add(IsProtagonistInCapital(World, CivHandle) ? FString::Printf(TEXT("%s加成现在生效（主角在首都）"), *G.CapitalLordTitle)
-				: FString::Printf(TEXT("%s加成现在不生效（主角不在首都）"), *G.CapitalLordTitle));
+			C.Button = XWText::Str(TEXT("PolicyPanel.Current"));
+			C.Lines.Add(IsProtagonistInCapital(World, CivHandle) ? XWText::Fmt(TEXT("PolicyPanel.LordActive"), TEXT("Title"), FText::FromString(G.CapitalLordTitle))
+				: XWText::Fmt(TEXT("PolicyPanel.LordInactive"), TEXT("Title"), FText::FromString(G.CapitalLordTitle)));
 		}
 		else
 		{
 			C.Cost = P.Government.IsNone() ? 0.0f : SwapCost;
-			C.Button = C.Cost > 0.0f ? FString::Printf(TEXT("采用（%.0f 金币）"), C.Cost) : FString(TEXT("采用（免费）"));
+			C.Button = C.Cost > 0.0f ? XWText::Fmt(TEXT("PolicyPanel.AdoptCost"), TEXT("Gold"), XWText::Num(C.Cost)) : XWText::Str(TEXT("PolicyPanel.AdoptFree"));
 			if (!XWProgress::IsUnlocked(EUnlockType::Government, G.Counterpart, Civ->Progress, World.GetTrees()))
 			{
 				const FString Node = UnlockingNodeName(World, EUnlockType::Government, G.Counterpart);
-				C.Why = Node.IsEmpty() ? FString(TEXT("还没解锁")) : FString::Printf(TEXT("要先研究「%s」"), *Node);
+				C.Why = Node.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Locked")) : XWText::Fmt(TEXT("PolicyPanel.NeedResearch"), TEXT("Node"), FText::FromString(Node));
 			}
 			else
 			{
@@ -258,9 +258,9 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	{
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 		const float Faith = Civ->GetTreasury(EYieldType::Faith);
-		Out.Header = FString::Printf(TEXT("信条 · %s的信条树 · 国库信仰 %.0f"), God ? *God->Name : TEXT("（没有主神）"), Faith);
-		Out.PriceLine = TEXT("每层三选一，选定不能换");
-		Out.Notice = God ? FString() : FString(TEXT("文明没有主神，点不了信条"));
+		Out.Header = XWText::Fmt(TEXT("PolicyPanel.CreedHeader"), TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("DiploPanel.NoGod"))), TEXT("Faith"), XWText::Num(Faith));
+		Out.PriceLine = XWText::Str(TEXT("PolicyPanel.CreedRule"));
+		Out.Notice = God ? FString() : XWText::Str(TEXT("PolicyPanel.CreedNoGod"));
 		const FName Path = XWCreeds::GetPathwayOf(World, CivHandle);
 		for (int32 Layer = 1; Layer <= XWCreeds::LayerCount; ++Layer)
 		{
@@ -268,30 +268,30 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			L.Layer = Layer;
 			ECreedResult Why = ECreedResult::Ok;
 			L.bUnlocked = XWCreeds::IsLayerUnlocked(World, CivHandle, Layer, &Why);
-			const FString Need = Layer == 1 ? FString::Printf(TEXT("要契约神谕、国库信仰 ≥ %.0f"), XWCreeds::FirstLayerFaith)
-				: FString::Printf(TEXT("要本国有人到过%s"), GetSequenceRankName((ESequenceRank)FMath::Min(Layer - 1, (int32)ESequenceRank::QuasiGod)));
-			FString State = TEXT("已解锁");
+			const FString Need = Layer == 1 ? XWText::Fmt(TEXT("PolicyPanel.LayerNeedFirst"), TEXT("Faith"), XWText::Num(XWCreeds::FirstLayerFaith))
+				: XWText::Fmt(TEXT("PolicyPanel.LayerNeedRank"), TEXT("Rank"), FText::FromString(GetSequenceRankName((ESequenceRank)FMath::Min(Layer - 1, (int32)ESequenceRank::QuasiGod))));
+			FString State = XWText::Str(TEXT("PolicyPanel.Unlocked"));
 			if (!L.bUnlocked)
 			{
-				State = Why == ECreedResult::NoCovenant ? FString(TEXT("还没研究契约神谕"))
-					: Why == ECreedResult::NotEnoughFaith ? FString::Printf(TEXT("国库信仰 %.0f / %.0f"), Faith, XWCreeds::FirstLayerFaith)
-					: Why == ECreedResult::RankNotReached ? FString(TEXT("本国还没人到过"))
+				State = Why == ECreedResult::NoCovenant ? XWText::Str(TEXT("PolicyPanel.NoCovenant"))
+					: Why == ECreedResult::NotEnoughFaith ? XWText::Fmt(TEXT("PolicyPanel.FaithProgress"), TEXT("Faith"), XWText::Num(Faith), TEXT("Need"), XWText::Num(XWCreeds::FirstLayerFaith))
+					: Why == ECreedResult::RankNotReached ? XWText::Str(TEXT("PolicyPanel.RankNotReached"))
 					: FString(GetCreedResultName(Why));
 			}
 			const FCreedDef* Chosen = XWCreeds::GetChosen(World, CivHandle, Layer);
 			TArray<const FCreedDef*> Defs;
 			for (const FCreedDef& D : XWCreeds::GetAll()) { if (D.Pathway == Path && D.Layer == Layer) { Defs.Add(&D); } }
 			Defs.Sort([](const FCreedDef& A, const FCreedDef& B) { return A.Direction < B.Direction; });
-			L.Title = FString::Printf(TEXT("层 %d · %s · %s%s"), Layer, *Need, *State, Defs.Num() == 0 ? TEXT(" · 这一层还没有内容") : TEXT(""));
+			L.Title = XWText::Fmt(TEXT("PolicyPanel.LayerTitle"), TEXT("Layer"), XWText::Int(Layer), TEXT("Need"), FText::FromString(Need), TEXT("State"), FText::FromString(State), TEXT("Empty"), FText::FromString(Defs.Num() == 0 ? TEXT(" · ") + XWText::Str(TEXT("PolicyPanel.LayerEmpty")) : FString()));
 			for (const FCreedDef* D : Defs)
 			{
 				FXWPolicyChoice C;
 				C.Id = D->Id;
 				C.Title = FString::Printf(TEXT("%s · %s"), GetCreedDirectionName(D->Direction), *D->Name);
 				C.Lines.Add(D->Description);
-				C.Button = TEXT("选这条");
-				if (Chosen == D) { C.bCurrent = true; C.Button = TEXT("已选"); }
-				else if (Chosen) { C.Why = FString::Printf(TEXT("这一层已选「%s」"), *Chosen->Name); }
+				C.Button = XWText::Str(TEXT("PolicyPanel.Choose"));
+				if (Chosen == D) { C.bCurrent = true; C.Button = XWText::Str(TEXT("PolicyPanel.Chosen")); }
+				else if (Chosen) { C.Why = XWText::Fmt(TEXT("PolicyPanel.LayerChosen"), TEXT("Creed"), FText::FromString(Chosen->Name)); }
 				else if (!L.bUnlocked) { C.Why = State; }
 				else
 				{
@@ -383,12 +383,12 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("神令"), TEXT("政体"), TEXT("信条") };
+	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabDecrees"), TEXT("PolicyPanel.TabGovernment"), TEXT("PolicyPanel.TabCreeds") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
 		[
-			SNew(SXWButton).Kind(EXWButtonKind::ListItem).Text(FText::FromString(Tabs[T])).bSelected(D->Page == T)
+			SNew(SXWButton).Kind(EXWButtonKind::ListItem).Text(XWText::Get(Tabs[T])).bSelected(D->Page == T)
 			.OnClicked_Lambda([this, T]() { OnPage.ExecuteIfBound(T); })
 		];
 	}
@@ -439,7 +439,7 @@ void SXWPolicyPanel::Rebuild()
 
 	if (D->Page == 0)   // 神令页
 	{
-		if (D->Slots.Num() == 0) { if (D->Notice.IsEmpty()) { Line(TEXT("现在的政体没有神令槽"), XWColors::PaperDim); } return; }
+		if (D->Slots.Num() == 0) { if (D->Notice.IsEmpty()) { Line(XWText::Str(TEXT("PolicyPanel.NoDecreeSlots")), XWColors::PaperDim); } return; }
 		TSharedRef<SWrapBox> SlotRow = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0f, 6.0f));
 		for (int32 I = 0; I < D->Slots.Num(); ++I)
 		{
@@ -453,7 +453,7 @@ void SXWPolicyPanel::Rebuild()
 		Body->AddSlot().AutoHeight().Padding(0.0f, 6.0f) [ SlotRow ];
 		if (D->Slots.IsValidIndex(D->SelectedSlot))
 		{
-			Line(FString::Printf(TEXT("能插进「%s」槽的神令："), *D->Slots[D->SelectedSlot].Category), XWColors::Gold, true);
+			Line(XWText::Fmt(TEXT("PolicyPanel.SlotOptions"), TEXT("Category"), FText::FromString(D->Slots[D->SelectedSlot].Category)), XWColors::Gold, true);
 		}
 		for (int32 I = 0; I < D->Decrees.Num(); ++I) { Card(D->Decrees[I], [this, I]() { OnDecree.ExecuteIfBound(I); }); }
 	}

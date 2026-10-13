@@ -41,15 +41,15 @@ namespace
 		switch ((EDealItemKind)D.Kind)
 		{
 		case EDealItemKind::Gold:
-			return D.Amount < 0.0f ? FString(TEXT("金币（数量不知道）")) : FString::Printf(TEXT("金币（有 %.0f）"), D.Amount);
+			return D.Amount < 0.0f ? XWText::Str(TEXT("DealTable.GoldUnknown")) : XWText::Fmt(TEXT("DealTable.GoldHave"), TEXT("Amount"), XWText::Num(D.Amount));
 		case EDealItemKind::GoldPerTurn:
-			return D.Amount < 0.0f ? FString(TEXT("每回合金币（数量不知道）")) : FString::Printf(TEXT("每回合金币（每回合进账 %.0f）"), D.Amount);
+			return D.Amount < 0.0f ? XWText::Str(TEXT("DealTable.GoldPerTurnUnknown")) : XWText::Fmt(TEXT("DealTable.GoldPerTurnHave"), TEXT("Amount"), XWText::Num(D.Amount));
 		case EDealItemKind::Resource:
 		{
 			FDealItem One = D;
 			One.Amount = 1.0f;
 			const FString Name = XWDiplomacy::DescribeDealItem(World, One);
-			return FString::Printf(TEXT("%s（有 %.0f）"), *Name.LeftChop(3), D.Amount);   // 去掉「 ×1」
+			return XWText::Fmt(TEXT("DealTable.ResourceHave"), TEXT("Name"), FText::FromString(Name.LeftChop(3)), TEXT("Amount"), XWText::Num(D.Amount));   // 去掉「 ×1」
 		}
 		default:
 			return XWDiplomacy::DescribeDealItem(World, D);
@@ -62,8 +62,8 @@ namespace
 		{
 		case EDealItemKind::Gold:        return TEXT("+10");
 		case EDealItemKind::GoldPerTurn: return TEXT("+1");
-		case EDealItemKind::Resource:    return TEXT("+1 份");
-		default:                         return TEXT("放上");
+		case EDealItemKind::Resource:    return XWText::Str(TEXT("DealTable.StepUnit"));
+		default:                         return XWText::Str(TEXT("DealTable.StepPlace"));
 		}
 	}
 
@@ -145,18 +145,18 @@ FString XWDealTable::DealWhy(EDealResult Result)
 {
 	switch (Result)
 	{
-	case EDealResult::Ok:              return TEXT("可以");
-	case EDealResult::BadCivilization: return TEXT("对方不在了");
-	case EDealResult::NoKing:          return TEXT("首都没有城主，没有王来谈");
-	case EDealResult::NoTradeRoute:    return TEXT("两国之间没有商路，交易不了");
-	case EDealResult::Empty:           return TEXT("桌上是空的（索要时我们给的那边要空着）");
-	case EDealResult::NotHostile:      return TEXT("关系值到敌视（≤ −30）才能索要");
-	case EDealResult::BadItem:         return TEXT("有一项不合规：东西不在、不够或不能交");
-	case EDealResult::HasBlueprint:    return TEXT("对方已经有这张图纸");
-	case EDealResult::NoRoom:          return TEXT("收的一方首都库放不下");
-	case EDealResult::NoOffer:         return TEXT("没有这份提议（或已过期）");
-	case EDealResult::OneCityOnly:     return TEXT("犹格文明只能有一座城，不能收城");
-	default:                           return TEXT("交易不了");
+	case EDealResult::Ok:              return XWText::Str(TEXT("DealTable.WhyOk"));
+	case EDealResult::BadCivilization: return XWText::Str(TEXT("DealTable.WhyBadCiv"));
+	case EDealResult::NoKing:          return XWText::Str(TEXT("DealTable.WhyNoKing"));
+	case EDealResult::NoTradeRoute:    return XWText::Str(TEXT("DealTable.WhyNoRoute"));
+	case EDealResult::Empty:           return XWText::Str(TEXT("DealTable.WhyEmpty"));
+	case EDealResult::NotHostile:      return XWText::Str(TEXT("DealTable.WhyNotHostile"));
+	case EDealResult::BadItem:         return XWText::Str(TEXT("DealTable.WhyBadItem"));
+	case EDealResult::HasBlueprint:    return XWText::Str(TEXT("DealTable.WhyHasBlueprint"));
+	case EDealResult::NoRoom:          return XWText::Str(TEXT("DealTable.WhyNoRoom"));
+	case EDealResult::NoOffer:         return XWText::Str(TEXT("DealTable.WhyNoOffer"));
+	case EDealResult::OneCityOnly:     return XWText::Str(TEXT("DealTable.WhyOneCity"));
+	default:                           return XWText::Str(TEXT("DealTable.WhyOther"));
 	}
 }
 
@@ -166,20 +166,20 @@ FString XWDealTable::Attitude(const FXWWorld& World, FCivilizationHandle Viewer,
 	if (State.bIncoming)
 	{
 		const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Viewer, State.Partner, State.Wants, State.Gives, false);   // 站在我们这边：收到 = 我们要的
-		return FString::Printf(TEXT("按估价：我们收到值 %.0f、给出值 %.0f，%s %.0f"), V.Received, V.Given, V.Received >= V.Given ? TEXT("赚") : TEXT("亏"), FMath::Abs(V.Received - V.Given));
+		return XWText::Fmt(V.Received >= V.Given ? TEXT("DiploPanel.ValueGain") : TEXT("DiploPanel.ValueLoss"), TEXT("Received"), XWText::Num(V.Received), TEXT("Given"), XWText::Num(V.Given), TEXT("Diff"), XWText::Num(FMath::Abs(V.Received - V.Given)));
 	}
-	if (State.Gives.Num() == 0 && State.Wants.Num() == 0) { if (OutWhy) { *OutWhy = TEXT("桌上还是空的"); } return TEXT("桌上还是空的"); }
+	if (State.Gives.Num() == 0 && State.Wants.Num() == 0) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("DealTable.TableEmpty")); } return XWText::Str(TEXT("DealTable.TableEmpty")); }
 	const EDealResult R = XWDiplomacy::CanProposeDeal(World, Viewer, State.Partner, State.Gives, State.Wants, State.bDemand);
 	if (R != EDealResult::Ok)
 	{
 		if (OutWhy) { *OutWhy = DealWhy(R); }
-		return TEXT("这份清单提不了：") + DealWhy(R);
+		return XWText::Fmt(TEXT("DealTable.CannotPropose"), TEXT("Reason"), FText::FromString(DealWhy(R)));
 	}
 	if (OutCanSubmit) { *OutCanSubmit = true; }
-	if (State.bDemand) { return TEXT("他们多半不会答应索要"); }
+	if (State.bDemand) { return XWText::Str(TEXT("DealTable.DemandUnlikely")); }
 	const FDealValuation V = XWDiplomacy::EvaluateDeal(World, State.Partner, Viewer, State.Gives, State.Wants, false);
-	if (V.bAccept) { return TEXT("他们会接受"); }
-	return V.Shortfall() <= FMath::Max(10.0f, 0.25f * FMath::Max(V.Given, V.Received)) ? TEXT("还差一些") : TEXT("差很多");
+	if (V.bAccept) { return XWText::Str(TEXT("DealTable.WillAccept")); }
+	return V.Shortfall() <= FMath::Max(10.0f, 0.25f * FMath::Max(V.Given, V.Received)) ? XWText::Str(TEXT("DealTable.ShortSome")) : XWText::Str(TEXT("DealTable.ShortMuch"));
 }
 
 void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const FXWDealTableState& State, FXWDealTableData& Out)
@@ -191,8 +191,8 @@ void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const
 	Out.bValid = true;
 	Out.bDemand = State.bDemand;
 	Out.bIncoming = State.bIncoming;
-	Out.Title = State.bIncoming ? FString::Printf(TEXT("「%s」%s"), *Them->Name, State.bDemand ? TEXT("向我们索要") : TEXT("提来的交易"))
-		: FString::Printf(TEXT("和「%s」%s"), *Them->Name, State.bDemand ? TEXT("索要") : TEXT("交易"));
+	Out.Title = State.bIncoming ? XWText::Fmt(State.bDemand ? TEXT("DealTable.TitleIncomingDemand") : TEXT("DealTable.TitleIncomingDeal"), TEXT("Civ"), FText::FromString(Them->Name))
+		: XWText::Fmt(State.bDemand ? TEXT("DealTable.TitleDemand") : TEXT("DealTable.TitleDeal"), TEXT("Civ"), FText::FromString(Them->Name));
 	Out.MyName = Me->Name;
 	Out.TheirName = Them->Name;
 	Out.MyKing = XWDiplomacy::GetKing(World, Viewer);
@@ -223,18 +223,18 @@ void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const
 
 FString XWDealTable::Describe(const FXWDealTableData& D)
 {
-	FString S = D.Title + TEXT("｜") + D.Attitude;
-	if (!D.LeaderLine.IsEmpty()) { S += TEXT("\n对方说：「") + D.LeaderLine + TEXT("」"); }
-	if (!D.Note.IsEmpty()) { S += TEXT("\n说明：") + D.Note; }
+	FString S = D.Title + TEXT(" | ") + D.Attitude;
+	if (!D.LeaderLine.IsEmpty()) { S += TEXT("\nthey say: ") + D.LeaderLine; }
+	if (!D.Note.IsEmpty()) { S += TEXT("\nnote: ") + D.Note; }
 	auto List = [&S](const TCHAR* Title, const TArray<FXWDealRow>& Rows)
 	{
-		for (int32 I = 0; I < Rows.Num(); ++I) { S += FString::Printf(TEXT("\n%s[%d] %s%s"), Title, I, *Rows[I].Label, Rows[I].Step.IsEmpty() ? TEXT("") : *(TEXT(" （") + Rows[I].Step + TEXT("）"))); }
+		for (int32 I = 0; I < Rows.Num(); ++I) { S += FString::Printf(TEXT("\n%s[%d] %s%s"), Title, I, *Rows[I].Label, Rows[I].Step.IsEmpty() ? TEXT("") : *(TEXT(" (") + Rows[I].Step + TEXT(")"))); }
 	};
-	List(TEXT("桌上·我们给"), D.GiveRows);
-	List(TEXT("桌上·我们要"), D.WantRows);
-	List(TEXT("能放·我们给"), D.GivePool);
-	List(TEXT("能放·我们要"), D.WantPool);
-	S += D.bIncoming ? TEXT("\n按钮：同意 / 拒绝 / 改一改再提") : FString::Printf(TEXT("\n提交：%s"), D.bCanSubmit ? TEXT("能点") : *(TEXT("灰：") + D.SubmitWhy));
+	List(TEXT("table/give"), D.GiveRows);
+	List(TEXT("table/want"), D.WantRows);
+	List(TEXT("pool/give"), D.GivePool);
+	List(TEXT("pool/want"), D.WantPool);
+	S += D.bIncoming ? TEXT("\nbuttons: accept / reject / edit") : FString::Printf(TEXT("\nsubmit: %s"), D.bCanSubmit ? TEXT("on") : *(TEXT("off: ") + D.SubmitWhy));
 	return S;
 }
 
@@ -323,7 +323,7 @@ void SXWDealTable::Rebuild()
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, 4.0f) [ Text(D->TheirName, XWColors::Paper, EXWFontSize::Body, true) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f)
 			[
-				SNew(SBox).WidthOverride(260.0f) [ Text(D->LeaderLine.IsEmpty() ? FString() : TEXT("「") + D->LeaderLine + TEXT("」"), XWColors::Gold) ]
+				SNew(SBox).WidthOverride(260.0f) [ Text(D->LeaderLine.IsEmpty() ? FString() : XWText::Fmt(TEXT("DiploPanel.LeaderQuote"), TEXT("Line"), FText::FromString(D->LeaderLine)), XWColors::Gold) ]
 			]
 		]
 	];
@@ -335,8 +335,8 @@ void SXWDealTable::Rebuild()
 		TSharedRef<SVerticalBox> Col = SNew(SVerticalBox);
 		const TArray<FXWDealRow>& Rows = bMine ? D->GiveRows : D->WantRows;
 		const TArray<FXWDealRow>& Pool = bMine ? D->GivePool : D->WantPool;
-		Col->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 4.0f) [ Text(bMine ? TEXT("我们给") : TEXT("我们要"), XWColors::Gold, EXWFontSize::Subtitle, true) ];
-		if (Rows.Num() == 0) { Col->AddSlot().AutoHeight() [ Text(TEXT("（空）"), XWColors::PaperDim) ]; }
+		Col->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 4.0f) [ Text(bMine ? XWText::Str(TEXT("DealTable.WeGive")) : XWText::Str(TEXT("DealTable.WeWant")), XWColors::Gold, EXWFontSize::Subtitle, true) ];
+		if (Rows.Num() == 0) { Col->AddSlot().AutoHeight() [ Text(XWText::Str(TEXT("DealTable.Empty")), XWColors::PaperDim) ]; }
 		for (int32 I = 0; I < Rows.Num(); ++I)
 		{
 			const int32 Code = bMine ? 2 : 3;
@@ -353,7 +353,7 @@ void SXWDealTable::Rebuild()
 		}
 		if (Pool.Num() > 0)
 		{
-			Col->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f) [ Text(bMine ? TEXT("我们能拿出来的") : TEXT("对方能拿出来的"), XWColors::PaperDim, EXWFontSize::Caption, true) ];
+			Col->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f) [ Text(bMine ? XWText::Str(TEXT("DealTable.OurPool")) : XWText::Str(TEXT("DealTable.TheirPool")), XWColors::PaperDim, EXWFontSize::Caption, true) ];
 			for (int32 I = 0; I < Pool.Num(); ++I)
 			{
 				const int32 Code = bMine ? 0 : 1;
@@ -397,7 +397,7 @@ void SXWDealTable::Rebuild()
 	else
 	{
 		Button(XWText::Get(TEXT("DealTable.Submit")), 10, D->bCanSubmit, D->SubmitWhy, EXWButtonKind::Primary);
-		Button(XWText::Get(TEXT("DealTable.Fairer")), 11, D->bCanSubmit && !D->bDemand, D->bDemand ? FString(TEXT("索要不还价")) : D->SubmitWhy, EXWButtonKind::Secondary);
+		Button(XWText::Get(TEXT("DealTable.Fairer")), 11, D->bCanSubmit && !D->bDemand, D->bDemand ? XWText::Str(TEXT("DealTable.NoCounterOnDemand")) : D->SubmitWhy, EXWButtonKind::Secondary);
 		Button(XWText::Get(TEXT("DealTable.Clear")), 12, D->GiveRows.Num() + D->WantRows.Num() > 0, FString(), EXWButtonKind::Secondary);
 	}
 	Body->AddSlot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 0.0f) [ Buttons ];

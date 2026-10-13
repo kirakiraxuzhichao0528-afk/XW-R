@@ -56,7 +56,7 @@ namespace
 		if (!It) { return TEXT("?"); }
 		const FItemDef* Def = XWItems::FindDef(It->DefId);
 		const FString Name = Def ? Def->DisplayName : It->DefId.ToString();
-		if (Def && Def->Category == XWItems::GetAppeasementCategory()) { return FString::Printf(TEXT("%s（%s）"), *Name, GetAppeasementTierName((EAppeasementTier)It->Tier)); }
+		if (Def && Def->Category == XWItems::GetAppeasementCategory()) { return XWText::Fmt(TEXT("OraclePanel.ItemTier"), TEXT("Name"), FText::FromString(Name), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier))); }
 		return Name;
 	}
 
@@ -120,7 +120,7 @@ namespace
 				{
 					const FItemInstance* It = World.Items.Find(V.Item);
 					const float Reason = It ? It->StoredReason : 0.0f;
-					Gain = FString::Printf(TEXT("理性 %.0f 归神 · 国库神性 +%.0f"), Reason, Reason * Mult);
+					Gain = XWText::Fmt(TEXT("OraclePanel.GainReason"), TEXT("Reason"), XWText::Num(Reason), TEXT("Divinity"), XWText::Num(Reason * Mult));
 				}
 				else if (Def.Reward == ERitualReward::Prayer)
 				{
@@ -128,27 +128,27 @@ namespace
 					const FRitualParams& P = World.RitualParams;
 					const int32 Lasts = FMath::Max(1, FMath::RoundToInt((FMath::RoundToInt(P.PrayerBaseTurns) + FMath::CeilToInt(D / FMath::Max(1.0f, P.PrayerTurnsPerDivinity))) * Mult));
 					const FCity* City = World.GetCities().Find(PrayerCity);
-					Gain = FString::Printf(TEXT("「%s」%s %d 回合"), City ? *City->Name : TEXT("?"), GetPrayerKindName((EPrayerKind)K), Lasts);
+					Gain = XWText::Fmt(TEXT("OraclePanel.GainPrayer"), TEXT("City"), FText::FromString(City ? City->Name : FString(TEXT("?"))), TEXT("Kind"), FText::FromString(GetPrayerKindName((EPrayerKind)K)), TEXT("Turns"), XWText::Int(Lasts));
 				}
 				else
 				{
 					const float D = XWRituals::GetVictimDivinity(World, V.Target);
-					Gain = FString::Printf(TEXT("神性 %.0f 给神 · 回国库 %.0f"), D * Def.GodDivinityShare, D * (1.0f - Def.GodDivinityShare) * Mult);
+					Gain = XWText::Fmt(TEXT("OraclePanel.GainSplit"), TEXT("God"), XWText::Num(D * Def.GodDivinityShare), TEXT("Back"), XWText::Num(D * (1.0f - Def.GodDivinityShare) * Mult));
 				}
-				O.Detail = FString::Printf(TEXT("%d 回合 · 共 %.0f 神性 · %s"), Turns, Turns * PerTurn, *Gain);
+				O.Detail = XWText::Fmt(TEXT("OraclePanel.RitualDetail"), TEXT("Turns"), XWText::Int(Turns), TEXT("Total"), XWText::Num(Turns * PerTurn), TEXT("Gain"), FText::FromString(Gain));
 				O.bOracle = XWOracles::WouldAdvance(World, Civ, Cmd);
 				// 能不能下：按默认主持者问一遍指令层（D-6b 按钮先全灰，只把原因写出来）
 				if (C && !C->Progress.HasResearched(Def.Unlock))
 				{
 					const FString Node = Def.Unlock.ToString();
-					O.Why = FString::Printf(TEXT("还没研究出「%s」"), *Node);
+					O.Why = XWText::Fmt(TEXT("OraclePanel.NeedNode"), TEXT("Node"), FText::FromString(Node));
 				}
-				else if (!V.Hosts.IsValidIndex(V.HostIndex)) { O.Why = TEXT("没有能主持的人"); }
+				else if (!V.Hosts.IsValidIndex(V.HostIndex)) { O.Why = XWText::Str(TEXT("OraclePanel.NoHost")); }
 				else
 				{
 					Cmd.Actor = V.Hosts[V.HostIndex];
 					Cmd.Issuer = XWRituals::GetOrderer(World, Cmd.Actor);
-					if (!Cmd.Issuer.IsSet()) { O.Why = TEXT("律令之后才有王和城主下令"); }
+					if (!Cmd.Issuer.IsSet()) { O.Why = XWText::Str(TEXT("OraclePanel.NoIssuer")); }
 					else
 					{
 						const FCommandResult R = XWCommand::Check(World, Cmd);
@@ -166,8 +166,8 @@ FString XWOraclePanel::TopBarText(const FXWWorld& World, FCivilizationHandle Civ
 {
 	const FOracleHand* Hand = World.OracleHands.Find(Civ);
 	const FOracleDef* Def = Hand ? XWOracles::Find(Hand->Card) : nullptr;
-	if (!Def) { return TEXT("神谕"); }
-	return FString::Printf(TEXT("神谕：%s · 还剩 %d 回合"), *Def->Name, FMath::Max(0, Hand->Deadline - World.GetCurrentTurn() + 1));
+	if (!Def) { return XWText::Str(TEXT("OraclePanel.TopOracle")); }
+	return XWText::Fmt(TEXT("OraclePanel.TopOracleCard"), TEXT("Card"), FText::FromString(Def->Name), TEXT("Turns"), XWText::Int(FMath::Max(0, Hand->Deadline - World.GetCurrentTurn() + 1)));
 }
 
 FXWCommand XWOraclePanel::MakeCommand(const FXWWorld& World, const FXWOracleVictim& Victim, const FXWOracleOption& Option, const TArray<FName>& Luxuries)
@@ -194,7 +194,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	if (!Civ) { return; }
 	Out.bValid = true;
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
-	Out.Header = FString::Printf(TEXT("献祭与神谕 · 国库神性 %.0f（每回合 %+.0f）"), Civ->GetTreasury(EYieldType::Divinity), PerTurn.Get(EYieldType::Divinity));
+	Out.Header = XWText::Fmt(TEXT("OraclePanel.Header"), TEXT("Divinity"), XWText::Num(Civ->GetTreasury(EYieldType::Divinity)), TEXT("PerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)));
 	Out.TopBarText = TopBarText(World, CivHandle);
 	const bool bAnyRitual = XWRituals::GetAll().ContainsByPredicate([Civ](const FRitualDef& R) { return Civ->Progress.HasResearched(R.Unlock); });
 
@@ -203,22 +203,22 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	const FOracleDef* Card = Hand ? XWOracles::Find(Hand->Card) : nullptr;
 	if (Card)
 	{
-		Out.OracleLines.Add(FString::Printf(TEXT("「%s」· %s"), *Card->Name, GetOracleThemeName(Card->Theme)));
-		Out.OracleLines.Add(TEXT("要求：") + XWOracles::DescribeRequirement(*Card, Hand->Progress));
-		Out.OracleLines.Add(FString::Printf(TEXT("还剩 %d 回合（到第 %d 回合）"), FMath::Max(0, Hand->Deadline - World.GetCurrentTurn() + 1), Hand->Deadline));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.CardTitle"), TEXT("Card"), FText::FromString(Card->Name), TEXT("Theme"), FText::FromString(GetOracleThemeName(Card->Theme))));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.Requirement"), TEXT("Text"), FText::FromString(XWOracles::DescribeRequirement(*Card, Hand->Progress))));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.Deadline"), TEXT("Turns"), XWText::Int(FMath::Max(0, Hand->Deadline - World.GetCurrentTurn() + 1)), TEXT("Turn"), XWText::Int(Hand->Deadline)));
 		const FString Words = XWOracles::GetWords(World, CivHandle, *Card);
-		if (!Words.IsEmpty()) { Out.OracleLines.Add(FString::Printf(TEXT("神的话：「%s」"), *Words)); }
-		Out.OracleLines.Add(TEXT("完成：") + XWOracles::DescribeRewards(*Card, World.IsPlayerControlled(CivHandle)));
-		Out.OracleLines.Add(FString::Printf(TEXT("背离 %d 次；%s"), Hand->Defiance, *XWOracles::DescribeBacklash(World, CivHandle)));
+		if (!Words.IsEmpty()) { Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.GodWords"), TEXT("Words"), FText::FromString(Words))); }
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.Rewards"), TEXT("Text"), FText::FromString(XWOracles::DescribeRewards(*Card, World.IsPlayerControlled(CivHandle)))));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.DefianceBacklash"), TEXT("Count"), XWText::Int(Hand->Defiance), TEXT("Backlash"), FText::FromString(XWOracles::DescribeBacklash(World, CivHandle))));
 	}
 	else if (!bAnyRitual)
 	{
-		Out.OracleLines.Add(TEXT("解锁献祭之后，神才会降下神谕"));
+		Out.OracleLines.Add(XWText::Str(TEXT("OraclePanel.LockedHint")));
 	}
 	else
 	{
-		Out.OracleLines.Add(FString::Printf(TEXT("没有神谕：下一张最早第 %d 回合"), Hand ? Hand->NextDealTurn : World.OracleParams.FirstTurn));
-		Out.OracleLines.Add(FString::Printf(TEXT("背离 %d 次"), Hand ? Hand->Defiance : 0));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.NoOracle"), TEXT("Turn"), XWText::Int(Hand ? Hand->NextDealTurn : World.OracleParams.FirstTurn)));
+		Out.OracleLines.Add(XWText::Fmt(TEXT("OraclePanel.Defiance"), TEXT("Count"), XWText::Int(Hand ? Hand->Defiance : 0)));
 	}
 
 	// --- 中栏：进行中的仪式 ---
@@ -227,13 +227,13 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		if (R.Civ != CivHandle) { continue; }
 		const FRitualDef* Def = XWRituals::Find(R.Ritual);
 		const FString What = R.Item.IsSet() ? ItemNameOf(World, R.Item) : PersonNameOf(World, R.Victim);
-		Out.RunLines.Add(FString::Printf(TEXT("%s：%s 主持，献 %s · 第 %d / %d 回合 · 每回合国库神性 −%.0f%s"), Def ? *Def->Name : *R.Ritual.ToString(),
-			*PersonNameOf(World, R.Host), *What, R.TurnsDone, R.TurnsTotal, R.PerTurn, R.Luxuries.Num() > 0 ? *FString::Printf(TEXT(" · 带奇珍 %d 份"), R.Luxuries.Num()) : TEXT("")));
+		Out.RunLines.Add(XWText::Fmt(TEXT("OraclePanel.RunLine"), TEXT("Ritual"), FText::FromString(Def ? Def->Name : R.Ritual.ToString()),
+			TEXT("Host"), FText::FromString(PersonNameOf(World, R.Host)), TEXT("What"), FText::FromString(What), TEXT("Done"), XWText::Int(R.TurnsDone), TEXT("Total"), XWText::Int(R.TurnsTotal), TEXT("PerTurn"), XWText::Num(R.PerTurn), TEXT("Luxury"), FText::FromString(R.Luxuries.Num() > 0 ? XWText::Fmt(TEXT("OraclePanel.WithLuxury"), TEXT("Count"), XWText::Int(R.Luxuries.Num())) : FString())));
 	}
-	if (Out.RunLines.Num() == 0) { Out.RunLines.Add(TEXT("没有进行中的仪式")); }
-	Out.RunLines.Add(TEXT("主持者走开或交战、祭品被救走或不在了、供品不在库里、国库付不起，仪式就作废，已花的不退"));
+	if (Out.RunLines.Num() == 0) { Out.RunLines.Add(XWText::Str(TEXT("OraclePanel.NoRitual"))); }
+	Out.RunLines.Add(XWText::Str(TEXT("OraclePanel.VoidRule")));
 
-	if (!bAnyRitual) { Out.Notice = TEXT("律令之后才能献祭：契约神谕解锁血饲和供奉，皈依神谕解锁祈愿"); }
+	if (!bAnyRitual) { Out.Notice = XWText::Str(TEXT("OraclePanel.RitualLocked")); }
 
 	// --- 奇珍（附带，D-6c）：库里有的，按 Id 排；勾的只留还在库里、没超份数的 ---
 	TArray<FName> LuxIds;
@@ -284,7 +284,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		if (V.Hosts.Num() == 0) { return; }
 		V.Key = KeyOf(TEXT("P"), H.Index, H.Generation);
 		PickHost(V);
-		V.Title = FString::Printf(TEXT("%s（%s）"), *P.Name, GetRitualVictimName(Kind));
+		V.Title = XWText::Fmt(TEXT("OraclePanel.ItemTier"), TEXT("Name"), FText::FromString(P.Name), TEXT("Tier"), FText::FromString(GetRitualVictimName(Kind)));
 		AddOptions(World, CivHandle, V, Kind, NearestOwnCity(World, CivHandle, World.GetEntities().FindPerson(V.Hosts[V.HostIndex])->TileIndex), Chosen);
 		Out.Victims.Add(MoveTemp(V));
 	});
@@ -310,7 +310,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			V.bProtagonist = P->bProtagonist;
 			V.bKing = XWDiplomacy::GetKing(World, CivHandle) == H;
 			PickHost(V);
-			V.Title = FString::Printf(TEXT("%s（本国的人 · 「%s」· 神性上限 %.0f%s）"), *P->Name, *City->Name, XWRituals::GetVictimDivinity(World, H), P->bProtagonist ? TEXT(" · 主角") : V.bKing ? TEXT(" · 王") : TEXT(""));
+			V.Title = XWText::Fmt(TEXT("OraclePanel.OwnVictim"), TEXT("Name"), FText::FromString(P->Name), TEXT("City"), FText::FromString(City->Name), TEXT("Divinity"), XWText::Num(XWRituals::GetVictimDivinity(World, H)), TEXT("Tag"), FText::FromString(P->bProtagonist ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagProtagonist")) : V.bKing ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagKing")) : FString()));
 			AddOptions(World, CivHandle, V, ERitualVictim::OwnPerson, CityHandle, Chosen);
 			Out.Victims.Add(MoveTemp(V));
 		}
@@ -330,7 +330,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			for (FPersonHandle Q : CityHosts) { V.Hosts.Add(Q); V.HostNames.Add(PersonNameOf(World, Q)); }
 			V.Key = KeyOf(TEXT("I"), Item.Index, Item.Generation);
 			PickHost(V);
-			V.Title = FString::Printf(TEXT("%s（%s · 理性 %.0f）"), *ItemNameOf(World, Item), GetRitualVictimName(Kind), It->StoredReason);
+			V.Title = XWText::Fmt(TEXT("OraclePanel.ItemVictim"), TEXT("Name"), FText::FromString(ItemNameOf(World, Item)), TEXT("Kind"), FText::FromString(GetRitualVictimName(Kind)), TEXT("Reason"), XWText::Num(It->StoredReason));
 			AddOptions(World, CivHandle, V, Kind, CityHandle, Chosen);
 			Seen.Add(Key, Out.Victims.Num());
 			RowOf.SetNumZeroed(Out.Victims.Num() + 1);
@@ -342,7 +342,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			if (RowOf[I] > 1 && Out.Victims.IsValidIndex(I)) { Out.Victims[I].Title += FString::Printf(TEXT(" ×%d"), RowOf[I]); }
 		}
 	}
-	if (Out.Notice.IsEmpty() && Out.Victims.Num() == 0) { Out.Notice = TEXT("现在没有能献的：倒下的人或怪物要有本国的人站在旁边"); }
+	if (Out.Notice.IsEmpty() && Out.Victims.Num() == 0) { Out.Notice = XWText::Str(TEXT("OraclePanel.NoVictim")); }
 }
 
 // ---------------------------------------------------------------------------
@@ -450,7 +450,7 @@ void SXWOraclePanel::Rebuild()
 		TSharedRef<SWrapBox> HostRow = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(4.0f, 2.0f));
 		HostRow->AddSlot().VAlign(VAlign_Center)
 		[
-			SNew(STextBlock).Text(FText::FromString(V.HostNames.Num() > 0 ? TEXT("主持：") : TEXT("主持：没有能主持的人"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+			SNew(STextBlock).Text(FText::FromString(V.HostNames.Num() > 0 ? XWText::Str(TEXT("OraclePanel.HostLabel")) : XWText::Str(TEXT("OraclePanel.HostNone")))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
 		];
 		for (int32 HI = 0; HI < V.HostNames.Num(); ++HI)   // 玩家选主持者（D-6c）：一人一个按钮，选中的高亮
 		{
@@ -470,7 +470,7 @@ void SXWOraclePanel::Rebuild()
 		for (int32 OI = 0; OI < V.Options.Num(); ++OI)
 		{
 			const FXWOracleOption& O = V.Options[OI];
-			const FString Text = FString::Printf(TEXT("%s · %s%s"), *O.Label, *O.Detail, O.bOracle ? TEXT(" · 合神谕") : TEXT(""));
+			const FString Text = O.Label + TEXT(" · ") + O.Detail + (O.bOracle ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.MatchesOracle")) : FString());
 			Card->AddSlot().AutoHeight().Padding(0.0f, 3.0f, 0.0f, 0.0f).HAlign(HAlign_Left)
 			[
 				SNew(SXWButton).Kind(EXWButtonKind::Secondary).FontSize(EXWFontSize::Caption).Text(FText::FromString(Text)).IsEnabled(O.bEnabled)
@@ -505,7 +505,7 @@ void SXWOraclePanel::Rebuild()
 			Row->AddSlot()
 			[
 				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption)
-				.Text(FText::FromString(FString::Printf(TEXT("%s%s ×%d"), L.bChecked ? TEXT("已选 · ") : TEXT(""), *L.Name, L.Count)))
+				.Text(FText::FromString((L.bChecked ? XWText::Str(TEXT("OraclePanel.CheckedPrefix")) + TEXT(" · ") : FString()) + FString::Printf(TEXT("%s ×%d"), *L.Name, L.Count)))
 				.bSelected(L.bChecked).IsEnabled(L.bEnabled)
 				.OnClicked_Lambda([this, Id]() { OnLuxury.ExecuteIfBound(Id); })
 			];

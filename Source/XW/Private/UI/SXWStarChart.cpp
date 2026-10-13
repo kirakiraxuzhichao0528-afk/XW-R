@@ -102,19 +102,19 @@ namespace
 		{
 		case EUnlockType::District:
 			for (int32 T = 0; T < (int32)EDistrictType::Num; ++T) { if (U.Id == FName(GetDistrictTypeId((EDistrictType)T))) { Out.Name = GetDistrictTypeName((EDistrictType)T); } }
-			Out.Text = TEXT("区域：放在城周 3 格以内，按相邻加成给产出，上面可以盖建筑");
+			Out.Text = XWText::Str(TEXT("StarChart.UnlockDistrict"));
 			break;
 		case EUnlockType::Building:
-			if (const FBuildingDef* D = XWBuilding::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("建筑：") + XWData::FormatYields(D->Yields); }
+			if (const FBuildingDef* D = XWBuilding::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockBuilding"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }
 			break;
 		case EUnlockType::Improvement:
-			if (const FImprovementDef* D = XWImprovements::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("改良：本国领土里派人去建，产出 ") + XWData::FormatYields(D->Yields); }
+			if (const FImprovementDef* D = XWImprovements::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockImprovement"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }
 			break;
 		case EUnlockType::Wonder:
-			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("构筑神迹：") + XWData::FormatYields(D->Yields) + (D->PlacementText.IsEmpty() ? FString() : TEXT("；") + D->PlacementText); }
+			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockWonder"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields)), TEXT("Placement"), FText::FromString(D->PlacementText.IsEmpty() ? FString() : XWText::Str(TEXT("StarChart.Semicolon")) + D->PlacementText)); }
 			break;
 		case EUnlockType::Project:
-			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("区域项目：在城里挂着做"); }
+			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Str(TEXT("StarChart.UnlockProject")); }
 			break;
 		case EUnlockType::Government:
 			if (const FGovernmentDef* D = XWPolicy::FindGovernment(U.Id))
@@ -122,17 +122,17 @@ namespace
 				Out.Name = D->DisplayName;
 				TArray<FString> Slots;
 				for (int32 S = 0; S < (int32)EPolicySlotType::Num; ++S) { if (D->SlotCounts[S] > 0) { Slots.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)S), D->SlotCounts[S])); } }
-				Out.Text = TEXT("政体：政令槽 ") + FString::Join(Slots, TEXT(" · "));
+				Out.Text = XWText::Fmt(TEXT("StarChart.UnlockGovernment"), TEXT("Slots"), FText::FromString(FString::Join(Slots, TEXT(" · "))));
 			}
 			break;
 		case EUnlockType::PolicyCard:
-			if (const FPolicyCardDef* D = XWPolicy::FindCard(U.Id)) { Out.Name = D->DisplayName; Out.Text = TEXT("政令：") + D->Effect; }
+			if (const FPolicyCardDef* D = XWPolicy::FindCard(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockPolicy"), TEXT("Effect"), FText::FromString(D->Effect)); }
 			break;
 		case EUnlockType::DivineDecree:   // 神令（E-3a）
-			if (const FDecreeDef* D = XWDecrees::Find(U.Id)) { Out.Name = TEXT("神令：") + D->Name; Out.Text = FString::Printf(TEXT("神令（%s，按主角%s缩放）：%s"), GetPolicySlotTypeName(D->Category), GetDecreeScaleName(D->ScaleBy), *D->Text); }
+			if (const FDecreeDef* D = XWDecrees::Find(U.Id)) { Out.Name = XWText::Fmt(TEXT("StarChart.DecreeName"), TEXT("Name"), FText::FromString(D->Name)); Out.Text = XWText::Fmt(TEXT("StarChart.UnlockDecree"), TEXT("Category"), FText::FromString(GetPolicySlotTypeName(D->Category)), TEXT("By"), FText::FromString(GetDecreeScaleName(D->ScaleBy)), TEXT("Text"), FText::FromString(D->Text)); }
 			break;
 		case EUnlockType::Equipment:
-			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = FString::Printf(TEXT("装备图纸：可以打造「%s」"), *D->Name); }
+			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
 			break;
 		default:
 			break;
@@ -173,7 +173,7 @@ void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStar
 						Item.Name = G.DisplayName;
 						TArray<FString> Slots;
 						for (int32 T = 0; T < (int32)EPolicySlotType::Num; ++T) { if (G.SlotCounts[T] > 0) { Slots.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)T), G.SlotCounts[T])); } }
-						Item.Text = TEXT("神权政体：神令槽 ") + FString::Join(Slots, TEXT(" · ")) + TEXT("；") + G.Legacy;
+						Item.Text = XWText::Fmt(TEXT("StarChart.UnlockTheocracy"), TEXT("Slots"), FText::FromString(FString::Join(Slots, TEXT(" · "))), TEXT("Legacy"), FText::FromString(G.Legacy));
 					}
 				}
 			}
@@ -185,7 +185,7 @@ void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStar
 		if (R.Unlock != NodeId) { continue; }
 		TArray<FString> Victims;
 		for (ERitualVictim V : R.Victims) { Victims.Add(GetRitualVictimName(V)); }
-		Out.Add({ TEXT("献祭：") + R.Name, FString::Printf(TEXT("献祭仪式：能献 %s；花国库神性，回报 %s"), *FString::Join(Victims, TEXT("、")), GetRitualRewardName(R.Reward)) });
+		Out.Add({ XWText::Fmt(TEXT("StarChart.RitualName"), TEXT("Name"), FText::FromString(R.Name)), XWText::Fmt(TEXT("StarChart.UnlockRitual"), TEXT("Victims"), FText::FromString(FString::Join(Victims, *XWText::Str(TEXT("Common.ListSep")))), TEXT("Reward"), FText::FromString(GetRitualRewardName(R.Reward))) });
 	}
 }
 
@@ -193,10 +193,10 @@ FString XWStarChart::DescribeUnlocks(const FXWWorld& World, FName NodeId)
 {
 	TArray<FXWStarUnlock> Unlocks;
 	GetUnlocks(World, NodeId, Unlocks);
-	if (Unlocks.Num() == 0) { return TEXT("（没有直接解锁的东西）"); }
+	if (Unlocks.Num() == 0) { return XWText::Str(TEXT("StarChart.NoUnlocks")); }
 	TArray<FString> Names;
 	for (const FXWStarUnlock& U : Unlocks) { Names.Add(U.Name); }
-	return FString::Join(Names, TEXT("、"));
+	return FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")));
 }
 
 void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWStarChartData& Out)
@@ -208,7 +208,7 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 	const FCivilizationProgress& P = Civ->Progress;
 	const FProgressTreeSet& Trees = World.GetTrees();
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
-	Out.Header = FString::Printf(TEXT("星位图 · 每回合 科技 %+.0f · 文化 %+.0f · 神性 %+.0f"), PerTurn.Get(EYieldType::Science), PerTurn.Get(EYieldType::Culture), PerTurn.Get(EYieldType::Divinity));
+	Out.Header = XWText::Fmt(TEXT("StarChart.Header"), TEXT("Science"), XWText::Signed(PerTurn.Get(EYieldType::Science)), TEXT("Culture"), XWText::Signed(PerTurn.Get(EYieldType::Culture)), TEXT("Divinity"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)));
 	const FName Root = XWProgress::GetRootNodeId();
 
 	// 圈数 = 最长前置链（跨树也算），记忆化
@@ -237,27 +237,27 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams, World.GetWorldEra());
 		S.Invested = P.GetInvested(N.Id);
 		const float Fuel = PerTurn.Get(StarTreeFuel(N.Tree));
-		S.Turns = Fuel > 0.0f ? FString::Printf(TEXT("%d 回合"), FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel))) : FString(TEXT("没有进度"));
-		if (P.HasResearched(N.Id)) { S.State = TEXT("研完"); S.Look = 0; S.Button = TEXT("已研完"); }
-		else if (P.GetCurrentResearch(N.Tree) == N.Id) { S.State = TEXT("在研"); S.Look = 1; S.Button = TEXT("正在研究"); S.bOnPath = true; }
+		S.Turns = Fuel > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel)))) : XWText::Str(TEXT("StarChart.NoProgress"));
+		if (P.HasResearched(N.Id)) { S.State = XWText::Str(TEXT("StarChart.StateDone")); S.Look = 0; S.Button = XWText::Str(TEXT("StarChart.ButtonDone")); }
+		else if (P.GetCurrentResearch(N.Tree) == N.Id) { S.State = XWText::Str(TEXT("StarChart.StateCurrent")); S.Look = 1; S.Button = XWText::Str(TEXT("StarChart.ButtonCurrent")); S.bOnPath = true; }
 		else
 		{
 			const EResearchResult R = XWProgress::CanResearch(N.Id, P, Trees);
-			if (R == EResearchResult::Ok) { S.State = bQueued ? TEXT("排着") : TEXT("能研"); S.Look = bQueued ? 2 : 3; S.Button = TEXT("研究这个"); S.bEnabled = true; }
-			else if (R == EResearchResult::MissingPrerequisite) { S.State = bQueued ? TEXT("排着") : TEXT("锁着"); S.Look = bQueued ? 2 : 4; S.Button = TEXT("排进路线"); S.bEnabled = true; }
-			else { S.State = TEXT("锁着"); S.Look = 4; S.Button = TEXT("现在研不了"); }
+			if (R == EResearchResult::Ok) { S.State = bQueued ? XWText::Str(TEXT("StarChart.StateQueued")) : XWText::Str(TEXT("StarChart.StateAvailable")); S.Look = bQueued ? 2 : 3; S.Button = XWText::Str(TEXT("StarChart.ButtonResearch")); S.bEnabled = true; }
+			else if (R == EResearchResult::MissingPrerequisite) { S.State = bQueued ? XWText::Str(TEXT("StarChart.StateQueued")) : XWText::Str(TEXT("StarChart.StateLocked")); S.Look = bQueued ? 2 : 4; S.Button = XWText::Str(TEXT("StarChart.ButtonRoute")); S.bEnabled = true; }
+			else { S.State = XWText::Str(TEXT("StarChart.StateLocked")); S.Look = 4; S.Button = XWText::Str(TEXT("StarChart.ButtonCannot")); }
 			S.bOnPath = bQueued;
 		}
-		if (!P.HasResearched(N.Id)) { S.Lines.Add(FString::Printf(TEXT("造价 %.0f · 已投 %.0f · %s"), S.Cost, S.Invested, *S.Turns)); }
+		if (!P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.CostLine"), TEXT("Cost"), XWText::Num(S.Cost), TEXT("Invested"), XWText::Num(S.Invested), TEXT("Turns"), FText::FromString(S.Turns))); }
 		for (const FName& Pre : N.Prerequisites)
 		{
 			if (P.HasResearched(Pre)) { continue; }
 			const FProgressNode* PN = Trees.FindNode(Pre);
 			S.Missing.Add(PN ? PN->DisplayName : Pre.ToString());
 		}
-		if (S.Missing.Num() > 0 && !P.HasResearched(N.Id)) { S.Lines.Add(TEXT("缺：") + FString::Join(S.Missing, TEXT("、"))); }
+		if (S.Missing.Num() > 0 && !P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(S.Missing, *XWText::Str(TEXT("Common.ListSep")))))); }
 		XWStarChart::GetUnlocks(World, N.Id, S.Unlocks);
-		S.Lines.Add(TEXT("解锁：") + DescribeUnlocks(World, N.Id));
+		S.Lines.Add(XWText::Fmt(TEXT("StarChart.Unlocks"), TEXT("Items"), FText::FromString(DescribeUnlocks(World, N.Id))));
 		if (N.Boost.IsSet())
 		{
 			const FBoostProgress B = XWBoost::Evaluate(N.Boost, CivHandle, World, P, Trees);
@@ -265,8 +265,8 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 			S.BoostCur = B.Current;
 			S.BoostReq = B.Required;
 			S.bBoostDone = P.HasBoost(N.Id);
-			S.BoostText = FString::Printf(TEXT("尤里卡：%s %d / %d%s"), GetBoostConditionName(N.Boost.Type), B.Current, B.Required,
-				S.bBoostDone ? TEXT("（已达成）") : !B.bImplemented ? TEXT("（还判不了）") : TEXT(""));
+			S.BoostText = XWText::Fmt(TEXT("StarChart.Boost"), TEXT("Condition"), FText::FromString(GetBoostConditionName(N.Boost.Type)), TEXT("Current"), XWText::Int(B.Current), TEXT("Required"), XWText::Int(B.Required),
+				TEXT("State"), FText::FromString(S.bBoostDone ? XWText::Str(TEXT("StarChart.BoostDone")) : !B.bImplemented ? XWText::Str(TEXT("StarChart.BoostUnknown")) : FString()));
 			S.Lines.Add(S.BoostText);
 		}
 	}
@@ -491,9 +491,9 @@ int32 SXWStarCanvas::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGe
 	{
 		const FXWStarNode& N = **HN;
 		TArray<FString> Lines = { FString::Printf(TEXT("%s · %s"), *N.Title, *N.State) };
-		if (N.Look != 0) { Lines.Add(FString::Printf(TEXT("进度 %.0f / %.0f · %s"), N.Invested, N.Cost, *N.Turns)); }
+		if (N.Look != 0) { Lines.Add(XWText::Fmt(TEXT("StarChart.Progress"), TEXT("Invested"), XWText::Num(N.Invested), TEXT("Cost"), XWText::Num(N.Cost), TEXT("Turns"), FText::FromString(N.Turns))); }
 		if (N.bBoost) { Lines.Add(N.BoostText); }
-		if (N.Missing.Num() > 0 && N.Look != 0) { Lines.Add(TEXT("缺：") + FString::Join(N.Missing, TEXT("、"))); }
+		if (N.Missing.Num() > 0 && N.Look != 0) { Lines.Add(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(N.Missing, *XWText::Str(TEXT("Common.ListSep")))))); }
 		float W = 0.0f;
 		for (const FString& L : Lines) { W = FMath::Max(W, (float)Measure->Measure(L, Small).X); }
 		const FVector2D Box(W + 20.0f, Lines.Num() * 18.0f + 14.0f);
@@ -675,13 +675,13 @@ void SXWStarChart::RebuildDetail()
 		[
 			SNew(SBox).HeightOverride(8.0f) [ SNew(SProgressBar).Percent(Frac).FillColorAndOpacity(XWColors::GoldHi) ]
 		];
-		Line(FString::Printf(TEXT("造价 %.0f · 已投 %.0f · %s"), N->Cost, N->Invested, *N->Turns), XWColors::Paper);
+		Line(XWText::Fmt(TEXT("StarChart.CostLine"), TEXT("Cost"), XWText::Num(N->Cost), TEXT("Invested"), XWText::Num(N->Invested), TEXT("Turns"), FText::FromString(N->Turns)), XWColors::Paper);
 	}
-	if (N->Missing.Num() > 0 && N->Look != 0) { Line(TEXT("缺：") + FString::Join(N->Missing, TEXT("、")), XWColors::Paper); }
+	if (N->Missing.Num() > 0 && N->Look != 0) { Line(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(N->Missing, *XWText::Str(TEXT("Common.ListSep"))))), XWColors::Paper); }
 	if (N->bBoost) { Line(N->BoostText, N->bBoostDone ? XWColors::GoldHi : XWColors::Paper); }
 	if (N->Unlocks.Num() > 0)
 	{
-		Line(TEXT("解锁（悬停看说明）："), XWColors::Gold);
+		Line(XWText::Str(TEXT("StarChart.UnlocksHover")), XWColors::Gold);
 		TSharedRef<SWrapBox> Chips = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0f, 6.0f));
 		for (const FXWStarUnlock& U : N->Unlocks)
 		{

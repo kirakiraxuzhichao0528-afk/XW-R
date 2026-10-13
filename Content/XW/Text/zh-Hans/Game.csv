@@ -3,6 +3,7 @@
 BattleBar.City,城·{Name}
 BattleBar.Title,出手顺序
 
+Common.Colon,：
 Common.ListSep,、
 
 Demo.AbilityNoTarget,这一格没有能选的目标
