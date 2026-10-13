@@ -17,6 +17,8 @@ struct FXWCityPanelEntry
 {
 	/** 分组：在建 / 区域 / 建筑 / 构筑神迹 / 修复 */
 	FString Group;
+	/** 分组 Id（英文）：代码比较与开发转储用；Group 是给人看的标题（日语版 T-4b） */
+	FString GroupId;
 	FString Label;
 	bool bEnabled = false;
 	FString Reason;

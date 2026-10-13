@@ -31,13 +31,129 @@ CapitalPicker.Terrain,地形
 CapitalPicker.Water,水
 CapitalPicker.Yields,产出
 
+CityPanel.AdamOffer,请亚当孕育一个人（还有 {Count} 次）
+CityPanel.AdamUnavailable,亚当现在没法再孕育了（每进一个新时代能再请一次）
+CityPanel.Adjacency,相邻加成：{Bonus}
+CityPanel.AdjacencyNone,相邻加成：没有
+CityPanel.AimLabel,出手（选射程里的敌人）
+CityPanel.AlreadyFirst,已经排在第一
+CityPanel.AlreadyPutOff,已经在拖着了
+CityPanel.AppeasementRow,{Name} · {Tier} · 每件凝固理性 {Reason}
+CityPanel.BlueprintCurrent,正在解：{Skill}
+CityPanel.BlueprintFirst,提前：{Skill}
+CityPanel.Built,已建：{Buildings}
+CityPanel.BuiltNone,已建：还没有建筑
+CityPanel.Capital,首都
+CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
+CityPanel.CityTurn,正轮到这座城出手
+CityPanel.Collapse,收起
+CityPanel.Current,在建：{Item}（{Done} / {Cost}）· 还要 {Turns}
+CityPanel.DefenderRow,{Name} · 耐力+智力 {Value} · 神性 {Divinity}{Tag}
+CityPanel.DefendersHeader,挨打的守军（耐力 + 智力从高到低）：
+CityPanel.Dequeue,撤下（进度存着，以后再排接着造）
+CityPanel.DistrictBuilding,在建：{Item}（{Done} / {Cost}）
+CityPanel.DistrictQueued,排着：{Item}（{Done} / {Cost}）
+CityPanel.Empty,空
+CityPanel.EnemyTiles,城周围有 {Count} 格站着敌人
+CityPanel.Engaged,交战中
+CityPanel.EquipTarget,→ {Name}（{Slot}现在：{Worn}）
+CityPanel.EquipTo,给…穿上
+CityPanel.Exploring,（{Name}在探）
+CityPanel.Group.Abilities,门之钥的能力
+CityPanel.Group.Adam,亚当
+CityPanel.Group.Blueprints,图纸队列
+CityPanel.Group.Building,建筑
+CityPanel.Group.Citizens,城里的人
+CityPanel.Group.District,区域
+CityPanel.Group.Faith,信仰
+CityPanel.Group.Project,项目
+CityPanel.Group.Queue,在建
+CityPanel.Group.Repair,修复
+CityPanel.Group.Starve,饿肚子：选一个人饿死
+CityPanel.Group.Strike,出手
+CityPanel.Group.Teleport,门·万界之门·咫尺天涯
+CityPanel.Group.Unrest,信仰动荡
+CityPanel.Group.Vault.Appeasement,安抚物
+CityPanel.Group.Vault.Empty,库
+CityPanel.Group.Vault.Equipment,装备
+CityPanel.Group.Vault.Map,宝图
+CityPanel.Group.Vault.Other,其他
+CityPanel.Group.Vault.Trait,特质
+CityPanel.Group.Wonder,构筑神迹
+CityPanel.Growth,食物 {Food} / {Needed} · 每回合 {Surplus}
+CityPanel.GrowthTurns,约 {Turns} 回合长一人
+CityPanel.HandTo,交给…
+CityPanel.HandToRow,→ {Name} · 离那处 {Distance} 格
+CityPanel.Housing,住房 {Housing} · 人口 {Population}
+CityPanel.Idle,闲着
+CityPanel.Leave,{Name} ——出城
+CityPanel.LeavePost,{Name} ——离岗
+CityPanel.Locate,看位置
+CityPanel.NoCitizens,城里没有人
+CityPanel.NoDefenders,挨打的守军：没有（城防空了）
+CityPanel.NoGrowth,不长人
+CityPanel.NoLandTile,没有能落的格
+CityPanel.NoProduction,生产力为 0
+CityPanel.NoShooter,没有出手守军
+CityPanel.NoStandTile,城周围没有能站的格
+CityPanel.NoTargetInRange,射程里没有能打的敌人
+CityPanel.NoWalls,城墙：没有（没有城墙不能出手）
+CityPanel.NoWallsShort,没有城墙，不能出手
+CityPanel.NoWorkTile,没有能耕的格
+CityPanel.NoneOnMap,地图上没有本国的人（要先出城）
+CityPanel.NotEngaged,没在交战
+CityPanel.NothingBuilding,没有在建的
 CityPanel.NothingToBuy,没有能买的（区域不能买；构筑神迹要先排进队列）
+CityPanel.PassLabel,空过（这回合不打）
+CityPanel.Pathway,途径 {Pathway}
+CityPanel.PlaceableTiles,能放 {Count} 格
+CityPanel.Population,人口 {Population}
+CityPanel.PostSpecialist,{Name} ——当专家：{District}
+CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
+CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
+CityPanel.PutOffLabel,先拖着（不挡回合，拖着受罚）
+CityPanel.QueueBuilding,排：{Building} · {Cost} · {Turns}{Saved}
+CityPanel.RecoverEngaged,恢复：交战期间城里的人合计每回合最多回 {Amount}（先给挨打的守军，再按市民顺序）
+CityPanel.RecoverNormal,恢复：没在交战，照常恢复
+CityPanel.RecoverSurrounded,恢复：被围，城里的人不回
+CityPanel.Repair,"修 [{Col}, {Row}] 的改良 · {Cost} · {Turns}"
+CityPanel.Saved,（存着 {Saved}）
+CityPanel.SentTo,（交给了{Name}）
+CityPanel.ShooterRow,{Name} · 力量+智力 {Value} · 射程 {Range}{Tag}
+CityPanel.ShootersHeader,出手的守军（力量 + 智力从高到低）：
+CityPanel.ShootersHeaderNoWalls,出手的守军（力量 + 智力从高到低；没有城墙，不能出手）：
+CityPanel.Short,还差 {Amount} {Yield}
+CityPanel.SpecialistAt,在{District}当专家
+CityPanel.SpecialistNames,：{Names}
+CityPanel.Specialists,专家 {Count} / {Slots} 位{Names}
+CityPanel.SpecialistsNone,专家：没有专家位
+CityPanel.StartContinuous,挂：{Project}（持续）
+CityPanel.StartTimed,挂：{Project}{More}（{Turns} 回合）
+CityPanel.StarveConfirm,「{Name}」会饿死，理性回到犹格，人回不来。确定？
+CityPanel.StarveRow,{Name} · {Rank} · 神性 {Divinity}（饿死）
+CityPanel.Starving,存粮在减少
+CityPanel.StopContinuous,停：{Project}（每回合 {CostYield} −{Cost} → {GainYield} +{Gain}）
+CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 回合）
+CityPanel.Surrounded,被围
 CityPanel.TabBuy,购买
 CityPanel.TabDefense,城防
 CityPanel.TabDistricts,区域
 CityPanel.TabLibrary,库
 CityPanel.TabPeople,人
 CityPanel.TabYield,产出
+CityPanel.TagAdamChild,（亚当之子）
+CityPanel.TagNextHit,（下一个挨打）
+CityPanel.TagProtagonist,（门之钥）
+CityPanel.TagShooting,（出手）
+CityPanel.Teleport,{Name} ——传送出去
+CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
+CityPanel.TruthQuestion,有问必答：{Question}
+CityPanel.Turns,{Turns} 回合
+CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、忠诚度每回合 −{Loyalty}
+CityPanel.VaultEmpty,库里没有东西
+CityPanel.Walls,城墙：有 · 减伤 {Percent}%
+CityPanel.Work,{Name} ——耕…
+CityPanel.Working,"耕 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,安抚物
 CraftPanel.Cancel,取消（Esc）

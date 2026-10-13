@@ -52,6 +52,16 @@
 #include "Widgets/Text/STextBlock.h"
 
 
+namespace
+{
+	/** 固定分组：Id 给代码比较、开发转储用，标题从文字表取（CityPanel.Group.<Id>） */
+	void SetGroup(FXWCityPanelEntry& E, const TCHAR* Id)
+	{
+		E.GroupId = Id;
+		E.Group = XWText::Str(*(FString(TEXT("CityPanel.Group.")) + Id));
+	}
+}
+
 FString FXWCityPanelData::EntrySignature() const
 {
 	FString S = City.ToString();
@@ -84,25 +94,25 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	// 长人：余粮 = 食物 − 人口 × 每人吃的，有余粮再乘住房倍率（安宁度、忠诚度的倍率不算，所以写「约」）
 	float Surplus = Obs.Yields.Get(EYieldType::Food) - Obs.Population * World.GrowthParams.FoodPerCitizen;
 	if (Surplus > 0.0f) { Surplus *= XWCityGrowth::GetHousingGrowthMultiplier(Obs.Population, Obs.Housing, World.GrowthParams); }
-	Out.Growth = FString::Printf(TEXT("食物 %.0f / %.0f · 每回合 %+.1f"), Obs.Food, Obs.FoodNeeded, Surplus);
-	Out.Growth += Surplus > 0.0f ? FString::Printf(TEXT(" · 约 %d 回合长一人"), FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, Obs.FoodNeeded - Obs.Food) / Surplus)))
-		: Surplus < 0.0f ? FString(TEXT(" · 存粮在减少")) : FString(TEXT(" · 不长人"));
-	Out.Housing = FString::Printf(TEXT("住房 %.0f · 人口 %d"), Obs.Housing, Obs.Population);
+	Out.Growth = XWText::Fmt(TEXT("CityPanel.Growth"), TEXT("Food"), XWText::Num(Obs.Food), TEXT("Needed"), XWText::Num(Obs.FoodNeeded), TEXT("Surplus"), XWText::Signed(Surplus, 1));
+	Out.Growth += Surplus > 0.0f ? (TEXT(" · ") + XWText::Fmt(TEXT("CityPanel.GrowthTurns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, Obs.FoodNeeded - Obs.Food) / Surplus)))))
+		: Surplus < 0.0f ? (TEXT(" · ") + XWText::Str(TEXT("CityPanel.Starving"))) : (TEXT(" · ") + XWText::Str(TEXT("CityPanel.NoGrowth")));
+	Out.Housing = XWText::Fmt(TEXT("CityPanel.Housing"), TEXT("Housing"), XWText::Num(Obs.Housing), TEXT("Population"), XWText::Int(Obs.Population));
 
 	auto TurnsText = [Production](float Remaining)
 	{
-		return Production > 0.0f ? FString::Printf(TEXT("%d 回合"), FMath::Max(1, FMath::CeilToInt(Remaining / Production))) : FString(TEXT("生产力为 0"));
+		return Production > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(Remaining / Production)))) : XWText::Str(TEXT("CityPanel.NoProduction"));
 	};
 
 	// 在建（队首）与撤下
 	if (Obs.Queue.Num() > 0)
 	{
 		const FProductionItem& Item = Obs.Queue[0];
-		Out.Current = FString::Printf(TEXT("在建：%s（%.0f / %.0f）· 还要 %s"), *Item.Describe(), Item.AccumulatedProduction, Item.ProductionCost, *TurnsText(Item.GetRemaining()));
+		Out.Current = XWText::Fmt(TEXT("CityPanel.Current"), TEXT("Item"), FText::FromString(Item.Describe()), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost), TEXT("Turns"), FText::FromString(TurnsText(Item.GetRemaining())));
 		Out.CurrentProgress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
 		FXWCityPanelEntry& Dequeue = Out.Entries.AddDefaulted_GetRef();
-		Dequeue.Group = TEXT("在建");
-		Dequeue.Label = TEXT("撤下（进度存着，以后再排接着造）");
+		SetGroup(Dequeue, TEXT("Queue"));
+		Dequeue.Label = XWText::Str(TEXT("CityPanel.Dequeue"));
 		Dequeue.bHasCommand = true;
 		Dequeue.Command.Verb = ECommandVerb::Dequeue;
 		Dequeue.Command.Issuer = Obs.Issuer;
@@ -112,7 +122,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		Dequeue.bEnabled = Check.bOk;
 		Dequeue.Reason = Check.bOk ? FString() : Check.Text;
 	}
-	else { Out.Current = TEXT("没有在建的"); }
+	else { Out.Current = XWText::Str(TEXT("CityPanel.NothingBuilding")); }
 
 	// 可建列表：区域（放置在 A-8b）
 	for (const FPlacementParts& Parts : Obs.DistrictSites)
@@ -120,7 +130,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		if (Parts.Tiles.Num() == 0) { continue; }
 		const FProductionItem Item = XWProduction::MakeDistrictItem(Parts.DistrictType, Parts.Tiles[0]);
 		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-		E.Group = TEXT("区域");
+		SetGroup(E, TEXT("District"));
 		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), GetDistrictTypeName(Parts.DistrictType), Item.ProductionCost, *TurnsText(Item.ProductionCost));
 		E.bEnabled = true;
 		E.bPlace = true;   // 点了进入放置模式（A-8b）
@@ -130,7 +140,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Command.Issuer = Obs.Issuer;
 		E.Command.City = Handle;
 		E.Command.Id = FName(GetDistrictTypeId(Parts.DistrictType));
-		E.Hint = FString::Printf(TEXT("能放 %d 格"), Parts.Tiles.Num());
+		E.Hint = XWText::Fmt(TEXT("CityPanel.PlaceableTiles"), TEXT("Count"), XWText::Int(Parts.Tiles.Num()));
 	}
 	// 建筑、修复：直接排
 	for (const FXWCommand& C : Obs.Actions)
@@ -141,9 +151,9 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FProductionItem Item = XWProduction::MakeBuildingItem(C.Id, World.GetDistricts().GetDistrictAt(C.Tile));
 			const float Saved = XWProduction::GetShelvedProgress(*City, Item);
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Group = TEXT("建筑");
+			SetGroup(E, TEXT("Building"));
 			E.Label = FString::Printf(TEXT("%s · %.0f · %s%s"), Def ? *Def->DisplayName : *C.Id.ToString(), Item.ProductionCost, *TurnsText(Item.ProductionCost - Saved),
-				Saved > 0.0f ? *FString::Printf(TEXT("（存着 %.0f）"), Saved) : TEXT(""));
+				Saved > 0.0f ? *XWText::Fmt(TEXT("CityPanel.Saved"), TEXT("Saved"), XWText::Num(Saved)) : TEXT(""));
 			E.bEnabled = true;
 			E.bHasCommand = true;
 			E.Command = C;
@@ -153,8 +163,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const float Cost = XWImprove::GetRepairCost(World, Handle);
 			const FHexOffset O = World.GetGrid().ToOffset(C.Tile);
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Group = TEXT("修复");
-			E.Label = FString::Printf(TEXT("修 [%d, %d] 的改良 · %.0f · %s"), O.Col, O.Row, Cost, *TurnsText(Cost));
+			SetGroup(E, TEXT("Repair"));
+			E.Label = XWText::Fmt(TEXT("CityPanel.Repair"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Cost"), XWText::Num(Cost), TEXT("Turns"), FText::FromString(TurnsText(Cost)));
 			E.bEnabled = true;
 			E.bHasCommand = true;
 			E.Command = C;
@@ -166,7 +176,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
 		if (!Def || Parts.Tiles.Num() == 0) { continue; }
 		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-		E.Group = TEXT("构筑神迹");
+		SetGroup(E, TEXT("Wonder"));
 		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), *Def->DisplayName, Def->ProductionCost, *TurnsText(Def->ProductionCost));
 		E.bEnabled = true;
 		E.bPlace = true;   // 点了进入放置模式（A-8b）
@@ -176,13 +186,13 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Command.Issuer = Obs.Issuer;
 		E.Command.City = Handle;
 		E.Command.Id = Parts.Wonder;
-		E.Hint = FString::Printf(TEXT("能放 %d 格"), Parts.Tiles.Num());
+		E.Hint = XWText::Fmt(TEXT("CityPanel.PlaceableTiles"), TEXT("Count"), XWText::Int(Parts.Tiles.Num()));
 	}
 	// 购买页（A-8c）：本城每个区域上的建筑 + 队列里排着的构筑神迹，× 购买域里的货币；买得起的亮，买不起的灰着写差多少（用户定甲），
 	// 别的原因（已建、缺前置）不列。价格同指令层：建筑按整项，排着的构筑神迹按剩余
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		Out.Treasury = Civ ? FString::Printf(TEXT("国库：金币 %.0f · 信仰 %.0f"), Civ->GetTreasury(EYieldType::Gold), Civ->GetTreasury(EYieldType::Faith)) : FString();
+		Out.Treasury = Civ ? XWText::Fmt(TEXT("CityPanel.Treasury"), TEXT("Gold"), XWText::Num(Civ->GetTreasury(EYieldType::Gold)), TEXT("Faith"), XWText::Num(Civ->GetTreasury(EYieldType::Faith))) : FString();
 		struct FBuyRef { FName Id; int32 Tile; FProductionItem Item; FString Name; };
 		TArray<FBuyRef> Refs;
 		TArray<FDistrictHandle> Districts;
@@ -220,10 +230,11 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : EYieldType::Faith;
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 				E.Page = 1;
+				E.GroupId = FString(TEXT("Buy.")) + GetYieldId(Yield);
 				E.Group = GetYieldName(Yield);
 				E.Label = FString::Printf(TEXT("%s · %s %.0f"), *R.Name, GetYieldName(Yield), Price);
 				E.bEnabled = Check.bOk;
-				E.Reason = Check.bOk ? FString() : FString::Printf(TEXT("还差 %.0f %s"), Price - (Civ ? Civ->GetTreasury(Yield) : 0.0f), GetYieldName(Yield));
+				E.Reason = Check.bOk ? FString() : XWText::Fmt(TEXT("CityPanel.Short"), TEXT("Amount"), XWText::Num(Price - (Civ ? Civ->GetTreasury(Yield) : 0.0f)), TEXT("Yield"), FText::FromString(GetYieldName(Yield)));
 				E.bHasCommand = true;
 				E.Command = C;
 			}
@@ -237,13 +248,13 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FProjectDef* Def = XWProject::Find(A.ProjectId);
 			if (!Def) { continue; }
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Group = TEXT("项目");
+			SetGroup(E, TEXT("Project"));
 			E.Label = Def->Kind == EProjectKind::Continuous
-				? FString::Printf(TEXT("停：%s（每回合 %s −%.0f → %s +%.0f）"), *Def->DisplayName,
-					Def->CostYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->CostYield), XWProject::GetCostAmount(World, City->Civilization, *Def),
-					Def->GainYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->GainYield), Def->GainAmount)
-				: FString::Printf(TEXT("停：%s%s（第 %d / %d 回合）"), *Def->DisplayName,
-					XWEquipment::Find(A.Target) ? *(TEXT(" ") + XWEquipment::Find(A.Target)->Name) : TEXT(""), A.TurnsDone, Def->Turns);   // 打造写打的是哪件（E-7f）
+				? XWText::Fmt(TEXT("CityPanel.StopContinuous"), TEXT("Project"), FText::FromString(Def->DisplayName),
+					TEXT("CostYield"), FText::FromString(Def->CostYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->CostYield)), TEXT("Cost"), XWText::Num(XWProject::GetCostAmount(World, City->Civilization, *Def)),
+					TEXT("GainYield"), FText::FromString(Def->GainYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->GainYield)), TEXT("Gain"), XWText::Num(Def->GainAmount))
+				: XWText::Fmt(TEXT("CityPanel.StopTimed"), TEXT("Project"), FText::FromString(Def->DisplayName),
+					TEXT("Target"), FText::FromString(XWEquipment::Find(A.Target) ? TEXT(" ") + XWEquipment::Find(A.Target)->Name : FString()), TEXT("Done"), XWText::Int(A.TurnsDone), TEXT("Turns"), XWText::Int(Def->Turns));   // 打造写打的是哪件（E-7f）
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::StopProject;
 			E.Command.Issuer = Obs.Issuer;
@@ -265,8 +276,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const bool bCan = bCraft ? XWProject::CanStart(World, Handle, Def.Id) == EProjectResult::Ok : XWCommand::Check(World, C).bOk;
 			if (!bCan) { continue; }   // 前置不满足的不列
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Group = TEXT("项目");
-			E.Label = Def.Kind == EProjectKind::Continuous ? FString::Printf(TEXT("挂：%s（持续）"), *Def.DisplayName) : FString::Printf(TEXT("挂：%s%s（%d 回合）"), *Def.DisplayName, bCraft ? TEXT("…") : TEXT(""), Def.Turns);
+			SetGroup(E, TEXT("Project"));
+			E.Label = Def.Kind == EProjectKind::Continuous ? XWText::Fmt(TEXT("CityPanel.StartContinuous"), TEXT("Project"), FText::FromString(Def.DisplayName)) : XWText::Fmt(TEXT("CityPanel.StartTimed"), TEXT("Project"), FText::FromString(Def.DisplayName), TEXT("More"), FText::FromString(bCraft ? TEXT("…") : TEXT("")), TEXT("Turns"), XWText::Int(Def.Turns));
 			E.bEnabled = true;
 			E.bCraft = bCraft;   // 打造：点了打开打造弹窗选单子（E-7f）
 			E.bHasCommand = !bCraft;
@@ -285,14 +296,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(B.Skill);
 				const FString Name = Skill ? Skill->Name : B.Skill.ToString();
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-				E.Group = TEXT("图纸队列");
-				E.Label = bFirst ? FString::Printf(TEXT("正在解：%s"), *Name) : FString::Printf(TEXT("提前：%s"), *Name);
+				SetGroup(E, TEXT("Blueprints"));
+				E.Label = bFirst ? XWText::Fmt(TEXT("CityPanel.BlueprintCurrent"), TEXT("Skill"), FText::FromString(Name)) : XWText::Fmt(TEXT("CityPanel.BlueprintFirst"), TEXT("Skill"), FText::FromString(Name));
 				E.bHasCommand = true;
 				E.Command.Verb = ECommandVerb::PrioritizeBlueprint;
 				E.Command.Issuer = King;
 				E.Command.Id = B.Skill;
 				E.bEnabled = !bFirst;
-				E.Reason = bFirst ? FString(TEXT("已经排在第一")) : FString();
+				E.Reason = bFirst ? XWText::Str(TEXT("CityPanel.AlreadyFirst")) : FString();
 				bFirst = false;
 			}
 		}
@@ -302,7 +313,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	{
 		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 		E.Page = 2;
-		E.Group = TEXT("信仰");
+		SetGroup(E, TEXT("Faith"));
 		E.Label = XWLens::DescribeCityFaith(World, Handle);
 		E.bEnabled = false;
 	}
@@ -314,14 +325,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		{
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 2;
-			E.Group = TEXT("饿肚子：选一个人饿死");
-			E.Label = FString::Printf(TEXT("%s · %s · 神性 %.0f（饿死）"), *Cz.Name, GetSequenceRankName(Cz.Rank), Cz.Divinity);
+			SetGroup(E, TEXT("Starve"));
+			E.Label = XWText::Fmt(TEXT("CityPanel.StarveRow"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("Rank"), FText::FromString(GetSequenceRankName(Cz.Rank)), TEXT("Divinity"), XWText::Num(Cz.Divinity));
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::Starve;
 			E.Command.Issuer = Obs.Issuer;
 			E.Command.City = Handle;
 			E.Command.Target = Cz.Handle;
-			E.Confirm = FString::Printf(TEXT("「%s」会饿死，理性回到犹格，人回不来。确定？"), *Cz.Name);
+			E.Confirm = XWText::Fmt(TEXT("CityPanel.StarveConfirm"), TEXT("Name"), FText::FromString(Cz.Name));
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
@@ -339,7 +350,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			{
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 				E.Page = 2;
-				E.Group = TEXT("门之钥的能力");
+				SetGroup(E, TEXT("Abilities"));
 				E.Label = Label;
 				E.Ability = A.Id;
 				E.Question = Question;
@@ -348,7 +359,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			};
 			if (A.Id == TEXT("Ability.Truth"))
 			{
-				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions()) { Add(FString::Printf(TEXT("有问必答：%s"), *Q.Question), Q.Id); }
+				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions()) { Add(XWText::Fmt(TEXT("CityPanel.TruthQuestion"), TEXT("Question"), FText::FromString(Q.Question)), Q.Id); }
 			}
 			else { Add(A.GetFullName(), NAME_None); }
 		}
@@ -359,11 +370,11 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	{
 		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 		E.Page = 2;
-		E.Group = TEXT("亚当");
-		E.Label = FString::Printf(TEXT("请亚当孕育一个人（还有 %d 次）"), World.AdamOffers);
+		SetGroup(E, TEXT("Adam"));
+		E.Label = XWText::Fmt(TEXT("CityPanel.AdamOffer"), TEXT("Count"), XWText::Int(World.AdamOffers));
 		E.bAdamPicker = true;
 		E.bEnabled = World.AdamOffers > 0;
-		E.Reason = E.bEnabled ? FString() : TEXT("亚当现在没法再孕育了（每进一个新时代能再请一次）");
+		E.Reason = E.bEnabled ? FString() : XWText::Str(TEXT("CityPanel.AdamUnavailable"));
 	}
 
 	// 人（A-8d）：城里每人一行；「出城」选一格出去（这一步只做出城，用户定甲）
@@ -380,31 +391,31 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 		for (const FObservedCitizen& Cz : Obs.Citizens)
 		{
-			FString Doing = TEXT("闲着");
+			FString Doing = XWText::Str(TEXT("CityPanel.Idle"));
 			if (Cz.SpecialistAt.IsSet())
 			{
 				const FDistrict* D = World.GetDistricts().Find(Cz.SpecialistAt);
-				Doing = FString::Printf(TEXT("在%s当专家"), D ? GetDistrictTypeName(D->Type) : TEXT("区域"));
+				Doing = XWText::Fmt(TEXT("CityPanel.SpecialistAt"), TEXT("District"), FText::FromString(D ? FString(GetDistrictTypeName(D->Type)) : XWText::Str(TEXT("CityPanel.Group.District"))));
 			}
 			else if (Cz.WorkTile != INDEX_NONE)
 			{
 				const FHexOffset O = World.GetGrid().ToOffset(Cz.WorkTile);
-				Doing = FString::Printf(TEXT("耕 [%d, %d]"), O.Col, O.Row);
+				Doing = XWText::Fmt(TEXT("CityPanel.Working"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row));
 			}
 			const FPerson* CzP = World.GetEntities().FindPerson(Cz.Handle);
 			{
 				FXWCityPanelEntry& View = Out.Entries.AddDefaulted_GetRef();   // 点名字：选中他、打开人物面板（E-6a）
 				View.Page = 2;
-				View.Group = TEXT("城里的人");
-				View.Label = FString::Printf(TEXT("%s%s · %s · 神性 %.0f · %s"), *Cz.Name, CzP && CzP->bProtagonist ? TEXT("（门之钥）") : CzP && CzP->bAdamChild ? TEXT("（亚当之子）") : TEXT(""),
-					GetSequenceRankName(Cz.Rank), Cz.Divinity, *Doing);
+				SetGroup(View, TEXT("Citizens"));
+				View.Label = XWText::Fmt(TEXT("CityPanel.CitizenRow"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("Tag"), FText::FromString(CzP && CzP->bProtagonist ? XWText::Str(TEXT("CityPanel.TagProtagonist")) : CzP && CzP->bAdamChild ? XWText::Str(TEXT("CityPanel.TagAdamChild")) : FString()),
+					TEXT("Rank"), FText::FromString(GetSequenceRankName(Cz.Rank)), TEXT("Divinity"), XWText::Num(Cz.Divinity), TEXT("Doing"), FText::FromString(Doing));
 				View.ViewPerson = Cz.Handle;
 				View.bEnabled = true;
 			}
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 2;
-			E.Group = TEXT("城里的人");
-			E.Label = FString::Printf(TEXT("%s ——出城"), *Cz.Name);
+			SetGroup(E, TEXT("Citizens"));
+			E.Label = XWText::Fmt(TEXT("CityPanel.Leave"), TEXT("Name"), FText::FromString(Cz.Name));
 			E.Command.Verb = ECommandVerb::LeaveCity;
 			E.Command.Issuer = Cz.Handle;
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
@@ -417,14 +428,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				int32 Got = INDEX_NONE;
 				if (World.CanLeaveCity(Cz.Handle, T, &Got) == ECityPassResult::Ok && Got == T) { E.PlaceTiles.Add(T); }
 			}
-			if (E.bEnabled && E.PlaceTiles.Num() == 0) { E.bEnabled = false; E.Reason = TEXT("城周围没有能站的格"); }
+			if (E.bEnabled && E.PlaceTiles.Num() == 0) { E.bEnabled = false; E.Reason = XWText::Str(TEXT("CityPanel.NoStandTile")); }
 
 			// 当专家 / 离岗（E-7b）：亮灰取指令层的检查
 			auto AddPost = [&](const FString& Label, FXWCommand Command)
 			{
 				FXWCityPanelEntry& Post = Out.Entries.AddDefaulted_GetRef();
 				Post.Page = 2;
-				Post.Group = TEXT("城里的人");
+				SetGroup(Post, TEXT("Citizens"));
 				Post.Label = Label;
 				Post.bHasCommand = true;
 				Post.Command = MoveTemp(Command);
@@ -441,22 +452,22 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				C.Issuer = Cz.Handle;
 				C.City = Handle;
 				C.Tile = D->TileIndex;
-				AddPost(FString::Printf(TEXT("%s ——当专家：%s"), *Cz.Name, GetDistrictTypeName(D->Type)), C);
+				AddPost(XWText::Fmt(TEXT("CityPanel.PostSpecialist"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("District"), FText::FromString(GetDistrictTypeName(D->Type))), C);
 			}
 			if (Cz.SpecialistAt.IsSet())
 			{
 				FXWCommand C;
 				C.Verb = ECommandVerb::LeaveSpecialist;
 				C.Issuer = Cz.Handle;
-				AddPost(FString::Printf(TEXT("%s ——离岗"), *Cz.Name), C);
+				AddPost(XWText::Fmt(TEXT("CityPanel.LeavePost"), TEXT("Name"), FText::FromString(Cz.Name)), C);
 			}
 
 			// 耕…（E-7e）：进选格模式，能耕的格（指令层检查过的，有人在耕的也算——两人对调）亮起
 			{
 				FXWCityPanelEntry& Work = Out.Entries.AddDefaulted_GetRef();
 				Work.Page = 2;
-				Work.Group = TEXT("城里的人");
-				Work.Label = FString::Printf(TEXT("%s ——耕…"), *Cz.Name);
+				SetGroup(Work, TEXT("Citizens"));
+				Work.Label = XWText::Fmt(TEXT("CityPanel.Work"), TEXT("Name"), FText::FromString(Cz.Name));
 				Work.Command.Verb = ECommandVerb::WorkTile;
 				Work.Command.Issuer = Cz.Handle;
 				Work.bPlace = true;
@@ -475,7 +486,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 						if (XWCommand::Check(World, C).bOk) { Work.PlaceTiles.Add(T); }
 					}
 					Work.bEnabled = Work.PlaceTiles.Num() > 0;
-					Work.Reason = Work.bEnabled ? FString() : TEXT("没有能耕的格");
+					Work.Reason = Work.bEnabled ? FString() : XWText::Str(TEXT("CityPanel.NoWorkTile"));
 				}
 			}
 
@@ -485,8 +496,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			{
 				FXWCityPanelEntry& G = Out.Entries.AddDefaulted_GetRef();
 				G.Page = 2;
-				G.Group = TEXT("门·万界之门·咫尺天涯");
-				G.Label = FString::Printf(TEXT("%s ——传送出去"), *Cz.Name);
+				SetGroup(G, TEXT("Teleport"));
+				G.Label = XWText::Fmt(TEXT("CityPanel.Teleport"), TEXT("Name"), FText::FromString(Cz.Name));
 				G.bHasCommand = true;
 				G.bPlace = true;
 				G.Ability = TEXT("Ability.Gate");
@@ -497,7 +508,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				G.Reason = XWProtagonist::GetNotReadyReason(World, G.Command.Id);
 				G.bEnabled = G.Reason.IsEmpty();
 				if (G.bEnabled) { XWProtagonist::GetGateDestinations(World, Cz.Handle, G.PlaceTiles); }
-				if (G.bEnabled && G.PlaceTiles.Num() == 0) { G.bEnabled = false; G.Reason = TEXT("没有能落的格"); }
+				if (G.bEnabled && G.PlaceTiles.Num() == 0) { G.bEnabled = false; G.Reason = XWText::Str(TEXT("CityPanel.NoLandTile")); }
 			}
 		}
 	}
@@ -508,7 +519,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const FPersonHandle Shooter = XWCityDefense::GetShooter(World, Handle);
 		const FPerson* Def = World.GetEntities().FindPerson(Defender);
 		const FPerson* Sho = World.GetEntities().FindPerson(Shooter);
-		Out.Defense.Add(Obs.bWalls ? FString::Printf(TEXT("城墙：有 · 减伤 %.0f%%"), XWCityDefense::GetWallReduction(World, Handle) * 100.0f) : FString(TEXT("城墙：没有（没有城墙不能出手）")));
+		Out.Defense.Add(Obs.bWalls ? XWText::Fmt(TEXT("CityPanel.Walls"), TEXT("Percent"), XWText::Num(XWCityDefense::GetWallReduction(World, Handle) * 100.0f)) : XWText::Str(TEXT("CityPanel.NoWalls")));
 		// 守军候选全列（E-7d）：挨打按有效耐力 + 智力、出手按有效力量 + 智力从高到低（同分按候选序）；标记以规则选出的那个人为准
 		TArray<FPersonHandle> Candidates;
 		XWCityDefense::GetCandidates(World, Handle, Candidates);
@@ -523,45 +534,45 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			});
 			return Sorted;
 		};
-		if (Candidates.Num() == 0) { Out.Defense.Add(TEXT("挨打的守军：没有（城防空了）")); }
+		if (Candidates.Num() == 0) { Out.Defense.Add(XWText::Str(TEXT("CityPanel.NoDefenders"))); }
 		else
 		{
-			Out.Defense.Add(TEXT("挨打的守军（耐力 + 智力从高到低）："));
+			Out.Defense.Add(XWText::Str(TEXT("CityPanel.DefendersHeader")));
 			for (FPersonHandle H : Ranked(EAttribute::Endurance, EAttribute::Intelligence))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				Out.Defense.Add(FString::Printf(TEXT("  %s · 耐力+智力 %.0f · 神性 %.0f%s"), *P->Name, P->GetEffectiveAttribute(EAttribute::Endurance) + P->GetEffectiveAttribute(EAttribute::Intelligence),
-					XWCombat::GetHealth(*P, World.CombatParams), H == Defender ? TEXT("（下一个挨打）") : TEXT("")));
+				Out.Defense.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.DefenderRow"), TEXT("Name"), FText::FromString(P->Name), TEXT("Value"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Endurance) + P->GetEffectiveAttribute(EAttribute::Intelligence)),
+					TEXT("Divinity"), XWText::Num(XWCombat::GetHealth(*P, World.CombatParams)), TEXT("Tag"), FText::FromString(H == Defender ? XWText::Str(TEXT("CityPanel.TagNextHit")) : FString())));
 			}
-			Out.Defense.Add(Obs.bWalls ? FString(TEXT("出手的守军（力量 + 智力从高到低）：")) : FString(TEXT("出手的守军（力量 + 智力从高到低；没有城墙，不能出手）：")));
+			Out.Defense.Add(Obs.bWalls ? XWText::Str(TEXT("CityPanel.ShootersHeader")) : XWText::Str(TEXT("CityPanel.ShootersHeaderNoWalls")));
 			for (FPersonHandle H : Ranked(EAttribute::Strength, EAttribute::Intelligence))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				Out.Defense.Add(FString::Printf(TEXT("  %s · 力量+智力 %.0f · 射程 %d%s"), *P->Name, P->GetEffectiveAttribute(EAttribute::Strength) + P->GetEffectiveAttribute(EAttribute::Intelligence),
-					XWEquip::GetWeaponRange(World, H), H == Shooter && Obs.bWalls ? TEXT("（出手）") : TEXT("")));
+				Out.Defense.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.ShooterRow"), TEXT("Name"), FText::FromString(P->Name), TEXT("Value"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Strength) + P->GetEffectiveAttribute(EAttribute::Intelligence)),
+					TEXT("Range"), XWText::Int(XWEquip::GetWeaponRange(World, H)), TEXT("Tag"), FText::FromString(H == Shooter && Obs.bWalls ? XWText::Str(TEXT("CityPanel.TagShooting")) : FString())));
 			}
 		}
 		const bool bTurn = World.BattleZones.ContainsByPredicate([Handle](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == Handle; });
 		const bool bEngaged = XWCityDefense::IsEngaged(World, Handle);
 		const bool bSurrounded = XWCityDefense::IsSurrounded(World, Handle);
-		Out.Defense.Add(FString::Printf(TEXT("%s%s%s"), bEngaged ? TEXT("交战中") : TEXT("没在交战"), bSurrounded ? TEXT(" · 被围") : TEXT(""), bTurn ? TEXT(" · 正轮到这座城出手") : TEXT("")));
-		Out.Defense.Add(bSurrounded ? FString(TEXT("恢复：被围，城里的人不回"))
-			: bEngaged ? FString::Printf(TEXT("恢复：交战期间城里的人合计每回合最多回 %.0f（先给挨打的守军，再按市民顺序）"), XWCombat::GetCityEngagedRecovery(World, Handle))
-			: FString(TEXT("恢复：没在交战，照常恢复")));
+		Out.Defense.Add(XWText::Str(bEngaged ? TEXT("CityPanel.Engaged") : TEXT("CityPanel.NotEngaged")) + (bSurrounded ? TEXT(" · ") + XWText::Str(TEXT("CityPanel.Surrounded")) : FString()) + (bTurn ? TEXT(" · ") + XWText::Str(TEXT("CityPanel.CityTurn")) : FString()));
+		Out.Defense.Add(bSurrounded ? XWText::Str(TEXT("CityPanel.RecoverSurrounded"))
+			: bEngaged ? XWText::Fmt(TEXT("CityPanel.RecoverEngaged"), TEXT("Amount"), XWText::Num(XWCombat::GetCityEngagedRecovery(World, Handle)))
+			: XWText::Str(TEXT("CityPanel.RecoverNormal")));
 		{
 			TSet<int32> EnemyTiles;   // 城周围一格站着的敌人（能站人的格全被站满才算被围，以上面的判断为准）
 			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
 			{
 				if (O.IsOnMap() && O.IsStanding() && World.GetGrid().GetDistance(O.TileIndex, City->CenterTile) == 1 && XWCityDefense::IsHostileTo(World, H, Handle)) { EnemyTiles.Add(O.TileIndex); }
 			});
-			Out.Defense.Add(FString::Printf(TEXT("城周围有 %d 格站着敌人"), EnemyTiles.Num()));
+			Out.Defense.Add(XWText::Fmt(TEXT("CityPanel.EnemyTiles"), TEXT("Count"), XWText::Int(EnemyTiles.Num())));
 		}
 
 		// 出手：射程里站着的敌人，指令层检查过的才算目标
 		FXWCityPanelEntry& Aim = Out.Entries.AddDefaulted_GetRef();
 		Aim.Page = 3;
-		Aim.Group = TEXT("出手");
-		Aim.Label = TEXT("出手（选射程里的敌人）");
+		SetGroup(Aim, TEXT("Strike"));
+		Aim.Label = XWText::Str(TEXT("CityPanel.AimLabel"));
 		Aim.bAim = true;
 		Aim.bPlace = true;
 		Aim.Command.Verb = ECommandVerb::CityAttack;
@@ -583,14 +594,14 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			Aim.PlaceTiles.Sort();
 		}
 		Aim.bEnabled = Aim.PlaceTiles.Num() > 0;
-		Aim.Reason = Aim.bEnabled ? FString() : !Obs.bWalls ? FString(TEXT("没有城墙，不能出手")) : !Sho ? FString(TEXT("没有出手守军")) : !FirstWhy.IsEmpty() ? FirstWhy : FString(TEXT("射程里没有能打的敌人"));
+		Aim.Reason = Aim.bEnabled ? FString() : !Obs.bWalls ? XWText::Str(TEXT("CityPanel.NoWallsShort")) : !Sho ? XWText::Str(TEXT("CityPanel.NoShooter")) : !FirstWhy.IsEmpty() ? FirstWhy : XWText::Str(TEXT("CityPanel.NoTargetInRange"));
 
 		if (bTurn)
 		{
 			FXWCityPanelEntry& Pass = Out.Entries.AddDefaulted_GetRef();
 			Pass.Page = 3;
-			Pass.Group = TEXT("出手");
-			Pass.Label = TEXT("空过（这回合不打）");
+			SetGroup(Pass, TEXT("Strike"));
+			Pass.Label = XWText::Str(TEXT("CityPanel.PassLabel"));
 			Pass.bHasCommand = true;
 			Pass.Command.Verb = ECommandVerb::CityPass;
 			Pass.Command.Issuer = Obs.Issuer;
@@ -603,32 +614,32 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		if (City->UnrestTurn != INDEX_NONE)
 		{
 			const FGod* God = World.GetGods().Find(City->UnrestGod);
-			Out.Defense.Add(FString::Printf(TEXT("信仰动荡：城里改信了「%s」· 第 %d 回合；拖着不到期，但全部产出 × %.1f、忠诚度每回合 −%.0f"),
-				God ? *God->Name : TEXT("?"), World.GetCurrentTurn() - City->UnrestTurn + 1, World.FaithParams.YogUnrestYieldMultiplier, World.FaithParams.YogUnrestLoyaltyPerTurn));
+			Out.Defense.Add(XWText::Fmt(TEXT("CityPanel.Unrest"),
+				TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("Turn"), XWText::Int(World.GetCurrentTurn() - City->UnrestTurn + 1), TEXT("Multiplier"), XWText::Num(World.FaithParams.YogUnrestYieldMultiplier, 1), TEXT("Loyalty"), XWText::Num(World.FaithParams.YogUnrestLoyaltyPerTurn)));
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();   // 犹格没有迁徙（迁徙等于交出唯一的城，B-b）
 			E.Page = 3;
-			E.Group = TEXT("信仰动荡");
-			E.Label = TEXT("杀光（杀掉信新神的人，城不易主）");
+			SetGroup(E, TEXT("Unrest"));
+			E.Label = XWText::Str(TEXT("CityPanel.PurgeLabel"));
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::Purge;
 			E.Command.Issuer = Obs.Issuer;
 			E.Command.City = Handle;
-			E.Confirm = TEXT("杀光信新神的人。死掉的人回不来，确定？");
+			E.Confirm = XWText::Str(TEXT("CityPanel.PurgeConfirm"));
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
 
 			FXWCityPanelEntry& Wait = Out.Entries.AddDefaulted_GetRef();   // 先拖着 = 先不管（B-d）
 			Wait.Page = 3;
-			Wait.Group = TEXT("信仰动荡");
-			Wait.Label = TEXT("先拖着（不挡回合，拖着受罚）");
+			SetGroup(Wait, TEXT("Unrest"));
+			Wait.Label = XWText::Str(TEXT("CityPanel.PutOffLabel"));
 			Wait.bHasCommand = true;
 			Wait.Command.Verb = ECommandVerb::PutOff;
 			Wait.Command.Issuer = Obs.Issuer;
 			Wait.Command.Id = FName(*FString::Printf(TEXT("FaithUnrest|%s|%d"), *Handle.ToString(), City->UnrestTurn));
 			const FCommandResult WaitCheck = XWCommand::Check(World, Wait.Command);
 			Wait.bEnabled = WaitCheck.bOk;
-			Wait.Reason = WaitCheck.bOk ? FString() : TEXT("已经在拖着了");
+			Wait.Reason = WaitCheck.bOk ? FString() : XWText::Str(TEXT("CityPanel.AlreadyPutOff"));
 		}
 	}
 
@@ -642,20 +653,23 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FDistrict* DB = World.GetDistricts().Find(B);
 			return DA && DB && DA->Type == EDistrictType::CityCenter && DB->Type != EDistrictType::CityCenter;
 		});
-		auto Info = [&Out](const FString& Group, const FString& Label)
+		FString GroupId;   // 区域页的分组 Id：District.<区域 Id>、Wonder
+		auto Info = [&Out, &GroupId](const FString& Group, const FString& Label)
 		{
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 4;
 			E.Group = Group;
+			E.GroupId = GroupId;
 			E.Label = Label;
 			E.bInfo = true;
 			E.bEnabled = true;
 		};
-		auto Look = [&Out](const FString& Group, const FString& Label, int32 Tile)
+		auto Look = [&Out, &GroupId](const FString& Group, const FString& Label, int32 Tile)
 		{
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 4;
 			E.Group = Group;
+			E.GroupId = GroupId;
 			E.Label = Label;
 			E.FocusTile = Tile;
 			E.bEnabled = true;
@@ -665,9 +679,10 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FDistrict* D = World.GetDistricts().Find(DH);
 			if (!D) { continue; }
 			const FHexOffset O = World.GetGrid().ToOffset(D->TileIndex);
+			GroupId = FString(TEXT("District.")) + GetDistrictTypeId(D->Type);
 			const FString Group = FString::Printf(TEXT("%s · [%d, %d]%s"), GetDistrictTypeName(D->Type), O.Col, O.Row,
-				D->IsUniqueDistrict() ? *FString::Printf(TEXT(" · 途径 %s"), *D->Pathway.ToString()) : TEXT(""));
-			Look(Group, TEXT("看位置"), D->TileIndex);
+				D->IsUniqueDistrict() ? *(TEXT(" · ") + XWText::Fmt(TEXT("CityPanel.Pathway"), TEXT("Pathway"), FText::FromString(D->Pathway.ToString()))) : TEXT(""));
+			Look(Group, XWText::Str(TEXT("CityPanel.Locate")), D->TileIndex);
 			if (D->Type != EDistrictType::CityCenter)   // 相邻加成：与放置时的悬停卡同一套算法、同一种写法
 			{
 				TArray<FAdjacencyBreakdownEntry> Breakdown;
@@ -677,7 +692,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				{
 					if (Y.Get((EYieldType)I) != 0.0f) { Sum += FString::Printf(TEXT("%s%s %+.0f"), Sum.IsEmpty() ? TEXT("") : TEXT(" · "), GetYieldName((EYieldType)I), Y.Get((EYieldType)I)); }
 				}
-				Info(Group, Sum.IsEmpty() ? FString(TEXT("相邻加成：没有")) : TEXT("相邻加成：") + Sum);
+				Info(Group, Sum.IsEmpty() ? XWText::Str(TEXT("CityPanel.AdjacencyNone")) : XWText::Fmt(TEXT("CityPanel.Adjacency"), TEXT("Bonus"), FText::FromString(Sum)));
 				for (const FAdjacencyBreakdownEntry& B : Breakdown)
 				{
 					if (B.Amount != 0.0f) { Info(Group, FString::Printf(TEXT("  %s × %d → %s %+.1f"), GetAdjacencySourceName(B.Source), B.Count, GetYieldName(B.Yield), B.Amount)); }
@@ -689,7 +704,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FBuildingDef* Def = XWBuilding::Find(B.Id);
 				Built.Add(Def ? Def->DisplayName : B.Id.ToString());
 			}
-			Info(Group, Built.Num() > 0 ? TEXT("已建：") + FString::Join(Built, TEXT("、")) : FString(TEXT("已建：还没有建筑")));
+			Info(Group, Built.Num() > 0 ? XWText::Fmt(TEXT("CityPanel.Built"), TEXT("Buildings"), FText::FromString(FString::Join(Built, *XWText::Str(TEXT("Common.ListSep"))))) : XWText::Str(TEXT("CityPanel.BuiltNone")));
 			auto IsHere = [D](const FProductionItem& Item)
 			{
 				const FBuildingDef* Def = Item.Type == EProductionItemType::Building ? XWBuilding::Find(Item.BuildingId) : nullptr;
@@ -699,7 +714,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			{
 				const FProductionItem& Item = City->ProductionQueue[Q];
 				if (!IsHere(Item)) { continue; }
-				Info(Group, FString::Printf(TEXT("%s：%s（%.0f / %.0f）"), Q == 0 ? TEXT("在建") : TEXT("排着"), *Item.Describe(), Item.AccumulatedProduction, Item.ProductionCost));
+				Info(Group, XWText::Fmt(Q == 0 ? TEXT("CityPanel.DistrictBuilding") : TEXT("CityPanel.DistrictQueued"), TEXT("Item"), FText::FromString(Item.Describe()), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost)));
 			}
 			for (const FBuildingDef& Def : XWBuilding::GetAll())   // 能排的：检查过的亮；只差「一次只排一项」的灰着写原因；前置不满足的不列
 			{
@@ -720,8 +735,9 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 				E.Page = 4;
 				E.Group = Group;
-				E.Label = FString::Printf(TEXT("排：%s · %.0f · %s%s"), *Def.DisplayName, Item.ProductionCost, *TurnsText(Item.ProductionCost - Saved),
-					Saved > 0.0f ? *FString::Printf(TEXT("（存着 %.0f）"), Saved) : TEXT(""));
+				E.GroupId = GroupId;
+				E.Label = XWText::Fmt(TEXT("CityPanel.QueueBuilding"), TEXT("Building"), FText::FromString(Def.DisplayName), TEXT("Cost"), XWText::Num(Item.ProductionCost), TEXT("Turns"), FText::FromString(TurnsText(Item.ProductionCost - Saved)),
+					TEXT("Saved"), FText::FromString(Saved > 0.0f ? XWText::Fmt(TEXT("CityPanel.Saved"), TEXT("Saved"), XWText::Num(Saved)) : FString()));
 				E.bHasCommand = true;
 				E.Command = C;
 				E.bEnabled = Check.bOk;
@@ -730,15 +746,16 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const int32 Slots = World.GetDistricts().GetSpecialistSlots(DH);
 			TArray<FString> Names;
 			for (FPersonHandle S : D->Specialists) { if (const FPerson* P = World.GetEntities().FindPerson(S)) { Names.Add(P->Name); } }
-			Info(Group, Slots > 0 ? FString::Printf(TEXT("专家 %d / %d 位%s"), D->Specialists.Num(), Slots, Names.Num() > 0 ? *(TEXT("：") + FString::Join(Names, TEXT("、"))) : TEXT(""))
-				: FString(TEXT("专家：没有专家位")));
+			Info(Group, Slots > 0 ? XWText::Fmt(TEXT("CityPanel.Specialists"), TEXT("Count"), XWText::Int(D->Specialists.Num()), TEXT("Slots"), XWText::Int(Slots), TEXT("Names"), FText::FromString(Names.Num() > 0 ? XWText::Fmt(TEXT("CityPanel.SpecialistNames"), TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))))) : FString()))
+				: XWText::Str(TEXT("CityPanel.SpecialistsNone")));
 		}
 		for (const FWonderDef& W : XWWonder::GetAll())
 		{
 			const int32 Tile = World.GetMap().FindConstructedWonder(W.Id);
 			if (Tile == INDEX_NONE || World.GetCities().GetTileOwner(Tile) != Handle) { continue; }
 			const FHexOffset O = World.GetGrid().ToOffset(Tile);
-			Look(TEXT("构筑神迹"), FString::Printf(TEXT("%s · [%d, %d]"), *W.DisplayName, O.Col, O.Row), Tile);
+			GroupId = TEXT("Wonder");
+			Look(XWText::Str(TEXT("CityPanel.Group.Wonder")), FString::Printf(TEXT("%s · [%d, %d]"), *W.DisplayName, O.Col, O.Row), Tile);
 		}
 	}
 
@@ -756,11 +773,11 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FItemDef* Def = XWItems::FindDef(It->DefId);
 			const bool bMap = World.TreasureSites.ContainsByPredicate([H](const FTreasureSite& S) { return S.Map == H; });
 			int32 Order = 4;
-			FString Group = TEXT("其他");
-			if (bMap) { Order = 2; Group = TEXT("宝图"); }
-			else if (Def && Def->Category == XWItems::GetEquipmentCategory()) { Order = 0; Group = TEXT("装备"); }
-			else if (Def && Def->Category == XWItems::GetAppeasementCategory()) { Order = 1; Group = TEXT("安抚物"); }
-			else if (Def && Def->Category == XWItems::GetTraitCategory()) { Order = 3; Group = TEXT("特质"); }
+			FString Group = TEXT("Other");
+			if (bMap) { Order = 2; Group = TEXT("Map"); }
+			else if (Def && Def->Category == XWItems::GetEquipmentCategory()) { Order = 0; Group = TEXT("Equipment"); }
+			else if (Def && Def->Category == XWItems::GetAppeasementCategory()) { Order = 1; Group = TEXT("Appeasement"); }
+			else if (Def && Def->Category == XWItems::GetTraitCategory()) { Order = 3; Group = TEXT("Trait"); }
 			const FString Key = Order <= 1 ? FString::Printf(TEXT("%d|%s|%d"), Order, *It->DefId.ToString(), (int32)It->Tier) : H.ToString();
 			if (const int32* At = Merged.Find(Key)) { ++Rows[*At].Count; continue; }
 			Merged.Add(Key, Rows.Num());
@@ -771,7 +788,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		{
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 5;
-			E.Group = Group;
+			E.GroupId = TEXT("Vault.") + Group;
+			E.Group = XWText::Str(*(TEXT("CityPanel.Group.Vault.") + Group));
 			E.Label = Label;
 			E.bInfo = true;
 			E.bEnabled = true;
@@ -780,7 +798,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		{
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 5;
-			E.Group = Group;
+			E.GroupId = TEXT("Vault.") + Group;
+			E.Group = XWText::Str(*(TEXT("CityPanel.Group.Vault.") + Group));
 			E.Label = Label;
 			E.bEnabled = true;
 			return E;
@@ -793,17 +812,17 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
 		};
-		if (Rows.Num() == 0) { LibInfo(TEXT("库"), TEXT("库里没有东西")); }
+		if (Rows.Num() == 0) { LibInfo(TEXT("Empty"), XWText::Str(TEXT("CityPanel.VaultEmpty"))); }
 		for (const FLibRow& Row : Rows)
 		{
 			const FItemInstance* It = World.Items.Find(Row.First);
 			const FString Name = XWItems::Describe(World, Row.First) + (Row.Count > 1 ? FString::Printf(TEXT(" ×%d"), Row.Count) : FString());
 			const bool bOpen = LibraryOpen == Row.First;
-			if (Row.Group == TEXT("装备"))   // 给…穿上：本城的人，亮灰取指令层「穿装备」
+			if (Row.Group == TEXT("Equipment"))   // 给…穿上：本城的人，亮灰取指令层「穿装备」
 			{
 				const FEquipmentDef* Eq = XWEquipment::Find(It->DefId);
 				LibInfo(Row.Group, Eq ? FString::Printf(TEXT("%s · %s"), *Name, GetEquipSlotName(Eq->Slot)) : Name);
-				LibButton(Row.Group, bOpen ? TEXT("收起") : TEXT("给…穿上")).LibraryToggle = Row.First;
+				LibButton(Row.Group, XWText::Str(bOpen ? TEXT("CityPanel.Collapse") : TEXT("CityPanel.EquipTo"))).LibraryToggle = Row.First;
 				if (!bOpen) { continue; }
 				for (const FObservedCitizen& Cz : Obs.Citizens)
 				{
@@ -813,16 +832,16 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 					C.Verb = ECommandVerb::Equip;
 					C.Issuer = Cz.Handle;
 					C.Item = Row.First;
-					LibCommand(LibButton(Row.Group, FString::Printf(TEXT("→ %s（%s现在：%s）"), *Cz.Name, Eq ? GetEquipSlotName(Eq->Slot) : TEXT(""),
-						Worn.IsSet() ? *XWItems::Describe(World, Worn) : TEXT("空"))), C);
+					LibCommand(LibButton(Row.Group, XWText::Fmt(TEXT("CityPanel.EquipTarget"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("Slot"), FText::FromString(Eq ? GetEquipSlotName(Eq->Slot) : TEXT("")),
+						TEXT("Worn"), FText::FromString(Worn.IsSet() ? XWItems::Describe(World, Worn) : XWText::Str(TEXT("CityPanel.Empty"))))), C);
 				}
-				if (Obs.Citizens.Num() == 0) { LibInfo(Row.Group, TEXT("  城里没有人")); }
+				if (Obs.Citizens.Num() == 0) { LibInfo(Row.Group, TEXT("  ") + XWText::Str(TEXT("CityPanel.NoCitizens"))); }
 			}
-			else if (Row.Group == TEXT("安抚物"))
+			else if (Row.Group == TEXT("Appeasement"))
 			{
-				LibInfo(Row.Group, FString::Printf(TEXT("%s · %s · 每件凝固理性 %.0f"), *Name, GetAppeasementTierName((EAppeasementTier)It->Tier), It->StoredReason));
+				LibInfo(Row.Group, XWText::Fmt(TEXT("CityPanel.AppeasementRow"), TEXT("Name"), FText::FromString(Name), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier)), TEXT("Reason"), XWText::Num(It->StoredReason)));
 			}
-			else if (Row.Group == TEXT("宝图"))   // 看位置；交给…：地图上本国的人，托管去探这一卷
+			else if (Row.Group == TEXT("Map"))   // 看位置；交给…：地图上本国的人，托管去探这一卷
 			{
 				const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Row](const FTreasureSite& S) { return S.Map == Row.First; });
 				const FHexOffset O = World.GetGrid().ToOffset(Site->Tile);
@@ -833,9 +852,9 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 					if (J.Value.Kind == EPersonJobKind::Explore && J.Value.TargetTile == Site->Tile) { Sent = World.GetEntities().FindPerson(J.Key); break; }
 				}
 				LibInfo(Row.Group, FString::Printf(TEXT("%s → %s · [%d, %d]%s"), *Name, GetTreasureKindName(Site->Kind), O.Col, O.Row,
-					Explorer ? *FString::Printf(TEXT("（%s在探）"), *Explorer->Name) : Sent ? *FString::Printf(TEXT("（交给了%s）"), *Sent->Name) : TEXT("")));
-				LibButton(Row.Group, TEXT("看位置")).FocusTile = Site->Tile;
-				LibButton(Row.Group, bOpen ? TEXT("收起") : TEXT("交给…")).LibraryToggle = Row.First;
+					Explorer ? *XWText::Fmt(TEXT("CityPanel.Exploring"), TEXT("Name"), FText::FromString(Explorer->Name)) : Sent ? *XWText::Fmt(TEXT("CityPanel.SentTo"), TEXT("Name"), FText::FromString(Sent->Name)) : TEXT("")));
+				LibButton(Row.Group, XWText::Str(TEXT("CityPanel.Locate"))).FocusTile = Site->Tile;
+				LibButton(Row.Group, XWText::Str(bOpen ? TEXT("CityPanel.Collapse") : TEXT("CityPanel.HandTo"))).LibraryToggle = Row.First;
 				if (!bOpen) { continue; }
 				const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 				int32 Listed = 0;
@@ -848,10 +867,10 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 					C.Issuer = H;
 					C.Id = FName(GetPersonJobKindId(EPersonJobKind::Explore));
 					C.Item = Row.First;
-					LibCommand(LibButton(Row.Group, FString::Printf(TEXT("→ %s · 离那处 %d 格"), *P->Name, World.GetGrid().GetDistance(P->TileIndex, Site->Tile))), C);
+					LibCommand(LibButton(Row.Group, XWText::Fmt(TEXT("CityPanel.HandToRow"), TEXT("Name"), FText::FromString(P->Name), TEXT("Distance"), XWText::Int(World.GetGrid().GetDistance(P->TileIndex, Site->Tile)))), C);
 					++Listed;
 				}
-				if (Listed == 0) { LibInfo(Row.Group, TEXT("  地图上没有本国的人（要先出城）")); }
+				if (Listed == 0) { LibInfo(Row.Group, TEXT("  ") + XWText::Str(TEXT("CityPanel.NoneOnMap"))); }
 			}
 			else { LibInfo(Row.Group, Name); }
 		}
@@ -869,17 +888,17 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 
 FString XWCityPanel::Describe(const FXWCityPanelData& D)
 {
-	if (!D.bValid) { return TEXT("没有选中本国的城"); }
-	FString S = FString::Printf(TEXT("%s｜人口 %d%s\n  %s\n  %s\n  %s\n  %s\n  %s"), *D.Name, D.Population, D.bCapital ? TEXT("｜首都") : TEXT(""), *D.Yields, *D.Growth, *D.Housing, *D.Current, *D.Treasury);
+	if (!D.bValid) { return TEXT("no own city selected"); }
+	FString S = FString::Printf(TEXT("%s | population %d%s\n  %s\n  %s\n  %s\n  %s\n  %s"), *D.Name, D.Population, D.bCapital ? TEXT(" | capital") : TEXT(""), *D.Yields, *D.Growth, *D.Housing, *D.Current, *D.Treasury);
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("购买") : E.Page == 2 ? TEXT("人") : E.Page == 3 ? TEXT("城防") : E.Page == 4 ? TEXT("区域") : E.Page == 5 ? TEXT("库") : TEXT(""), *E.Group,
-			E.bInfo ? TEXT("字") : E.bEnabled ? TEXT("亮") : TEXT("灰"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT("：") + E.Reason),
-			E.bPlace ? *FString::Printf(TEXT("（选格：%s）"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("buy ") : E.Page == 2 ? TEXT("people ") : E.Page == 3 ? TEXT("defense ") : E.Page == 4 ? TEXT("districts ") : E.Page == 5 ? TEXT("vault ") : TEXT(""), E.GroupId.IsEmpty() ? *E.Group : *E.GroupId,
+			E.bInfo ? TEXT("text") : E.bEnabled ? TEXT("on") : TEXT("off"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT(": ") + E.Reason),
+			E.bPlace ? *FString::Printf(TEXT(" (tiles: %s)"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
-	for (const FString& N : D.Defense) { S += TEXT("\n  城防：") + N; }
+	for (const FString& N : D.Defense) { S += TEXT("\n  defense: ") + N; }
 	return S;
 }
 
@@ -943,7 +962,7 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[
-						CityPanelLine(Field([](const FXWCityPanelData& D) { return FString::Printf(TEXT("人口 %d%s"), D.Population, D.bCapital ? TEXT(" · 首都") : TEXT("")); }), EXWFontSize::Caption, XWColors::PaperDim)
+						CityPanelLine(Field([](const FXWCityPanelData& D) { return XWText::Fmt(TEXT("CityPanel.Population"), TEXT("Population"), XWText::Int(D.Population)) + (D.bCapital ? TEXT(" · ") + XWText::Str(TEXT("CityPanel.Capital")) : FString()); }), EXWFontSize::Caption, XWColors::PaperDim)
 					]
 				]
 				// 页签：产出 · 区域（E-7a）· 购买 · 人 · 城防
@@ -1057,7 +1076,7 @@ void SXWCityPanel::RebuildEntries()
 			bFirst = false;
 			Group = E.Group;
 			Row.Reset();
-			if (Group != TEXT("在建"))   // 撤下紧跟在在建那一行下面，不另起标题
+			if (E.GroupId != TEXT("Queue"))   // 撤下紧跟在在建那一行下面，不另起标题
 			{
 				EntryBox->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 2.0f)
 				[
