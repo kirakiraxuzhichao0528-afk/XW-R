@@ -997,7 +997,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		const FPersonHandle Handle =
 			World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Person));
 		if (!Handle.IsSet()) { continue; }
-		XWStoryEngine::Note(World, TEXT("有人诞生"), Handle);   // 碎片剧情（A-3f1）
+		XWStoryEngine::Note(World, TEXT("Born"), Handle);   // 碎片剧情（A-3f1）
 
 		World.PlacePersonAt(Handle, TileIndex);
 

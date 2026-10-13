@@ -37,8 +37,8 @@ namespace XWAppeasementKinds
 {
 	XWCORE_API const TArray<FAppeasementKindDef>& GetAll();
 
-	/** 按 Id 或名字找 */
-	XWCORE_API const FAppeasementKindDef* Find(FName IdOrName);
+	/** 按 Id 找（日语版 T-1c 起不认中文名） */
+	XWCORE_API const FAppeasementKindDef* Find(FName Id);
 
 	/** 这一格开出来是哪一种：地貌 → 起伏 → 地形；对不上返回 NAME_None */
 	XWCORE_API FName FindForTile(const FTile& Tile);

@@ -41,7 +41,7 @@ bool FXWNoticeText::Reload()
 		FXWNoticeDef Def;
 		Def.Id = Story.Id;
 		Def.When = Story.Trigger;
-		Def.Level = Story.Level == TEXT("一行") ? EXWNoticeLevel::Toast : Story.Level == TEXT("只进日志") ? EXWNoticeLevel::Silent : EXWNoticeLevel::Modal;
+		Def.Level = Story.Level == TEXT("Line") ? EXWNoticeLevel::Toast : Story.Level == TEXT("LogOnly") ? EXWNoticeLevel::Silent : EXWNoticeLevel::Modal;
 		Def.bOnce = Story.Once == EStoryOnce::PerGame;
 		Def.Title = FText::FromString(Story.Title);
 		Def.Body = FText::FromString(Story.Pages[0].Text);

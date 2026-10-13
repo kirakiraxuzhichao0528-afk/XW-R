@@ -1,25 +1,25 @@
 {
   "_说明": [
     "布告（玩家介入 A-3b 从原 Notices.json 并进剧情表）：世界里发生的事、游戏结束这类提示。格式见 docs/基地/1-规格/12-外壳与呈现.md「剧情表」。",
-    "布告只有一页、没有选项和角色。Notice.Opening.Barrier 的内容已并进开场（01-开场.json），留着只为旧存档的布告日志对得上。Trigger：开局（新开一局进地图时按剧情表的先后播）· 手动（代码按 Id 弹）· 编年史.<种类>（那类大事要弹时用这一条，没写的用通用的 Notice.Chronicle）。",
-    "Level：弹窗 / 一行 / 只进日志。Once 写「一局一次」= 一局只弹一次。文字里的占位符：{Subject} {Other} {Count} {Amount} {Turn}。",
+    "布告只有一页、没有选项和角色。Notice.Opening.Barrier 的内容已并进开场（01-开场.json），留着只为旧存档的布告日志对得上。结构字段写英文 Id（日语版 T-1c）。Trigger：GameStart（新开一局进地图时按剧情表的先后播）· Manual（代码按 Id 弹）· Chronicle.<种类 Id>（那类大事要弹时用这一条，没写的用通用的 Notice.Chronicle）。",
+    "Level：Popup / Line / LogOnly。Once 写 PerGame = 一局只弹一次。文字里的占位符：{Subject} {Other} {Count} {Amount} {Turn}。",
     "改完在控制台敲 XW.Text.Reload 当场生效。"
   ],
   "Version": 1,
   "Stories": [
-    {"Id": "Notice.Opening.Barrier", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Once": "一局一次", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
-    {"Id": "Notice.Chronicle", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
-    {"Id": "Notice.GameOver.YogFallen", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明覆灭", "Pages": [{"Text": "犹格文明覆灭了。门又合上了，这一次没有人在门外等。（占位）"}]},
-    {"Id": "Notice.Newspaper", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "门后的回声", "Pages": [{"Text": "犹格：「（占位）这些天门外又发生了这些事。我都看见了，现在讲给你听。」"}]},
-    {"Id": "Notice.GameOver.Awakening", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "阿撒托斯苏醒", "Pages": [{"Text": "响动终于大到吵醒了做梦的那一位。梦醒了，梦里的一切也就散了。（占位）"}]},
-    {"Id": "Notice.YogBorn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "犹格文明诞生", "Pages": [{"Text": "门开了一道缝。{Subject}——你的城，立在这里了。"}]},
-    {"Id": "Notice.Truth.Land", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：那片土地下藏着什么", "Pages": [{"Text": "犹格：「（占位）土地记得每一样埋进去的东西。」\n\n{Other}"}]},
-    {"Id": "Notice.Truth.Who", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：他是谁", "Pages": [{"Text": "犹格：「（占位）他的每一刻，门都看着。」\n\n{Other}"}]},
-    {"Id": "Notice.Truth.Plans", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：他们在打算什么", "Pages": [{"Text": "犹格：「（占位）他们还没说出口的，门已经听见了。」\n\n{Other}"}]},
-    {"Id": "Notice.Truth.Future", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "有问必答：接下来会发生什么", "Pages": [{"Text": "犹格：「（占位）过去、现在、未来，在门后是同一件事。」\n\n{Other}"}]},
-    {"Id": "Notice.Ability", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
-    {"Id": "Notice.ProtagonistReturn", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "门后归来：{Subject}", "Pages": [{"Text": "第 {Count} 次从门后归来，回到首都，神性回满。\n响动 +{Amount}。\n\n犹格：「（占位）门还开着，回来吧。」"}]},
-    {"Id": "Notice.ResearchDone", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "研究完成：{Subject}", "Pages": [{"Text": "解锁：{Other}\n\n犹格：「（占位）又一颗星亮了。」"}]},
-    {"Id": "Notice.Eureka", "Kind": "布告", "Trigger": "手动", "Level": "弹窗", "Title": "尤里卡：{Subject}", "Pages": [{"Text": "达成：{Other}\n\n这项研究的花费减少 {Amount}%。\n\n犹格：「（占位）看见了就近了。」"}]}
+    {"Id": "Notice.Opening.Barrier", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Once": "PerGame", "Title": "屏障", "Pages": [{"Text": "地球的上空展开了屏障，外神无法降临大地。"}]},
+    {"Id": "Notice.Chronicle", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
+    {"Id": "Notice.GameOver.YogFallen", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "犹格文明覆灭", "Pages": [{"Text": "犹格文明覆灭了。门又合上了，这一次没有人在门外等。（占位）"}]},
+    {"Id": "Notice.Newspaper", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "门后的回声", "Pages": [{"Text": "犹格：「（占位）这些天门外又发生了这些事。我都看见了，现在讲给你听。」"}]},
+    {"Id": "Notice.GameOver.Awakening", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "阿撒托斯苏醒", "Pages": [{"Text": "响动终于大到吵醒了做梦的那一位。梦醒了，梦里的一切也就散了。（占位）"}]},
+    {"Id": "Notice.YogBorn", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "犹格文明诞生", "Pages": [{"Text": "门开了一道缝。{Subject}——你的城，立在这里了。"}]},
+    {"Id": "Notice.Truth.Land", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "有问必答：那片土地下藏着什么", "Pages": [{"Text": "犹格：「（占位）土地记得每一样埋进去的东西。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Who", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "有问必答：他是谁", "Pages": [{"Text": "犹格：「（占位）他的每一刻，门都看着。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Plans", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "有问必答：他们在打算什么", "Pages": [{"Text": "犹格：「（占位）他们还没说出口的，门已经听见了。」\n\n{Other}"}]},
+    {"Id": "Notice.Truth.Future", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "有问必答：接下来会发生什么", "Pages": [{"Text": "犹格：「（占位）过去、现在、未来，在门后是同一件事。」\n\n{Other}"}]},
+    {"Id": "Notice.Ability", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "{Subject}", "Pages": [{"Text": "{Other}"}]},
+    {"Id": "Notice.ProtagonistReturn", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "门后归来：{Subject}", "Pages": [{"Text": "第 {Count} 次从门后归来，回到首都，神性回满。\n响动 +{Amount}。\n\n犹格：「（占位）门还开着，回来吧。」"}]},
+    {"Id": "Notice.ResearchDone", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "研究完成：{Subject}", "Pages": [{"Text": "解锁：{Other}\n\n犹格：「（占位）又一颗星亮了。」"}]},
+    {"Id": "Notice.Eureka", "Kind": "Notice", "Trigger": "Manual", "Level": "Popup", "Title": "尤里卡：{Subject}", "Pages": [{"Text": "达成：{Other}\n\n这项研究的花费减少 {Amount}%。\n\n犹格：「（占位）看见了就近了。」"}]}
   ]
 }

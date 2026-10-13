@@ -1,12 +1,12 @@
 {
   "_说明": [
-    "剧情表的说话人（玩家介入 A-3a）。页的 Speaker 写角色名（这段剧情里的「他」「救他的人」）或这里的 Id；不写 = 旁白。",
+    "剧情表的说话人（玩家介入 A-3a）。页的 Speaker 写角色名（这段剧情里的 Hero、Rescuer）或这里的 Id（Yog、Adam）；不写 = 旁白。",
     "字段：Id（页里引用的名字）· Name（显示的名字）· Portrait（立绘，相对 Content/XW/Text/Story/ 的路径；不写 = 显示名字牌）。",
     "剧情表的格式见 docs/基地/1-规格/12-外壳与呈现.md「剧情表」。改完在控制台敲 XW.Text.Reload。"
   ],
   "Version": 1,
   "Speakers": [
-    { "Id": "犹格", "Name": "犹格索托斯", "Portrait": "" },
-    { "Id": "亚当", "Name": "亚当", "Portrait": "" }
+    { "Id": "Yog", "Name": "犹格索托斯", "Portrait": "" },
+    { "Id": "Adam", "Name": "亚当", "Portrait": "" }
   ]
 }

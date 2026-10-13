@@ -752,7 +752,7 @@ void AXWDemoPlayerController::EnterGame()
 	{
 		if (Mode->IsFreshStart())
 		{
-			PlayTriggerStories(TEXT("开局"));
+			PlayTriggerStories(TEXT("GameStart"));
 		}
 	}
 }
@@ -991,7 +991,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	HoverInfo = FXWTileInfo();
 
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
-	PlayStory(TEXT("顾问.选首都"));   // 犹格说一句（新手指引关着就不说）
+	PlayStory(TEXT("Advisor.PickCapital"));   // 犹格说一句（新手指引关着就不说）
 	UE_LOG(LogTemp, Display, TEXT("[XW] 选首都：能建的格 %d 个，推荐 %d 处"), Scored.Num(), CapitalSites.Num());
 }
 
@@ -1117,7 +1117,7 @@ void AXWDemoPlayerController::TickChildPick()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	if (const FXWWorld* AdamWorld = Mode ? Mode->GetSimWorld() : nullptr)   // 孕育机会变多了：亚当说一句（C-4）
 	{
-		if (AdamWorld == LastAdamWorld && AdamWorld->AdamOffers > LastAdamOffers && AdamWorld->AdamChildrenBorn > 0) { PlayStory(TEXT("亚当.新时代")); }
+		if (AdamWorld == LastAdamWorld && AdamWorld->AdamOffers > LastAdamOffers && AdamWorld->AdamChildrenBorn > 0) { PlayStory(TEXT("Adam.NewEra")); }
 		LastAdamOffers = AdamWorld->AdamOffers;
 		LastAdamWorld = AdamWorld;
 	}
@@ -1132,7 +1132,7 @@ void AXWDemoPlayerController::TickChildPick()
 	if (!bAdamSpoke)
 	{
 		bAdamSpoke = true;
-		PlayStory(TEXT("亚当.第一人"));   // 亚当说一段（剧情表）；播完下一帧再弹选人卡
+		PlayStory(TEXT("Adam.FirstPerson"));   // 亚当说一段（剧情表）；播完下一帧再弹选人卡
 		return;
 	}
 	OpenChildPicker();
@@ -4098,7 +4098,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 void AXWDemoPlayerController::ShowChronicleNotice(const FChronicleEntry& Entry)
 {
 	TArray<const FXWNoticeDef*> Defs;
-	FXWNoticeText::Get().FindByWhen(FString(TEXT("编年史.")) + GetChronicleKindName(Entry.Kind), Defs);
+	FXWNoticeText::Get().FindByWhen(FString(TEXT("Chronicle.")) + GetChronicleKindId(Entry.Kind), Defs);
 	FXWNoticeArgs Args;
 	Args.Turn = Entry.Turn;
 	if (Defs.Num() > 0 && Defs[0])   // 单独写了这一类：照它
@@ -4491,14 +4491,14 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行（A-3g）
 			UE_LOG(LogTemp, Display, TEXT("[XW.Story] 「%s」选了「%s」：后果「%s」到 A-3g 才执行"), *Session.Id, *Option.Text, *Effect.Text);
 		}
-		if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场"))
+		if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening"))
 		{
 			EndStory(bAdvisor);
 			return;
 		}
-		if (Option.Action == TEXT("开启新手指引") || Option.Action == TEXT("关闭新手指引"))   // A-3d
+		if (Option.Action == TEXT("TutorialOn") || Option.Action == TEXT("TutorialOff"))   // A-3d
 		{
-			if (AXWDemoGameMode* Mode = GetDemoMode()) { Mode->SetTutorialOn(Option.Action == TEXT("开启新手指引")); }
+			if (AXWDemoGameMode* Mode = GetDemoMode()) { Mode->SetTutorialOn(Option.Action == TEXT("TutorialOn")); }
 		}
 		else if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）
 		{

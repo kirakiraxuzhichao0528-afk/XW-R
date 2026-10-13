@@ -98,12 +98,11 @@ const TArray<FAppeasementKindDef>& GetAll()
 	return Storage();
 }
 
-const FAppeasementKindDef* Find(FName IdOrName)
+const FAppeasementKindDef* Find(FName Id)
 {
-	const FString Text = IdOrName.ToString();
 	for (const FAppeasementKindDef& D : GetAll())
 	{
-		if (D.Id == IdOrName || D.Name == Text) { return &D; }
+		if (D.Id == Id) { return &D; }   // 日语版 T-1c 起只认 Id（数据、剧情、场景都写 Id）
 	}
 	return nullptr;
 }

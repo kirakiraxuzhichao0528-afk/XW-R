@@ -140,7 +140,7 @@ TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
 
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
-	TEXT("XW.Sim.Run 跑完，对这几段剧情（Id 用逗号隔开，「全」= 全部）打 XW.Story.Why 的解释，并对第一个人打 XW.Story.Check（玩家介入 A-3a 验证用）"));
+	TEXT("After XW.Sim.Run, print XW.Story.Why for these stories (comma-separated Ids, All = every story) and XW.Story.Check for the first person"));
 
 
 /** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
@@ -592,7 +592,7 @@ void RunSimulation(const TArray<FString>& Args)
 		{
 			TArray<FString> Ids;
 			StoryIds.ParseIntoArray(Ids, TEXT(","));
-			if (StoryIds == TEXT("全")) { Ids.Reset(); for (const FStoryDef& S : XWStory::GetStories()) { Ids.Add(S.Id); } }
+			if (StoryIds == TEXT("All")) { Ids.Reset(); for (const FStoryDef& S : XWStory::GetStories()) { Ids.Add(S.Id); } }
 			for (const FString& Id : Ids)
 			{
 				const FStoryDef* Story = XWStory::FindStory(Id.TrimStartAndEnd());

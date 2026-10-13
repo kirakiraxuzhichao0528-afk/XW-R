@@ -2131,7 +2131,7 @@ namespace
 		if (Args.Num() >= 3) { Other = ParsePerson(World, Args, 2); if (!Other.IsSet()) { return; } }
 		const int32 Before = World.StoryState.Records.Num();
 		XWStoryEngine::Note(World, Args[0], Subject, Other);
-		XWStoryEngine::Resolve(World, /*bTurnStart*/ Args[0] == TEXT("回合开始"));
+		XWStoryEngine::Resolve(World, /*bTurnStart*/ Args[0] == TEXT("TurnStart"));
 		XW_DEV_LOG(TEXT("报了「%s」：发生了 %d 段"), *Args[0], World.StoryState.Records.Num() - Before);
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController())) { PC->ShowAwaitingStories(); }   // 玩家的弹出来（A-3f2）
 		TArray<FString> Lines;
@@ -2824,8 +2824,8 @@ namespace
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		AXWDemoPlayerController* PC = Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr;
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("用法：XW.Story.Choose <第几个选项，从 0 数；-1 = 继续> [顾问]")); return; }
-		PC->ChooseStoryOption(FCString::Atoi(*Args[0]), Args.Num() >= 2 && Args[1] == TEXT("顾问"));
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Story.Choose <option index from 0; -1 = continue> [Advisor]")); return; }
+		PC->ChooseStoryOption(FCString::Atoi(*Args[0]), Args.Num() >= 2 && Args[1] == TEXT("Advisor"));
 	}
 
 	void NoticeClose(const TArray<FString>& Args)
@@ -2943,7 +2943,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "列最近发生的碎片剧情：回合、Id、文明、角色、选了什么、摘要。用法：XW.Story.Log [条数=20]", StoryLog)
 	XW_DEV_COMMAND(GXWDevStoryFire, "XW.Story.Fire", "报一次世界触发点并当场结算（写剧情时试用）。用法：XW.Story.Fire <触发点> [当事人] [对方]", StoryFire)
 	XW_DEV_COMMAND(GXWDevLogOpen, "XW.Log.Toggle", "开 / 关日志面板（同 L 键），可指定打开在第几页。用法：XW.Log.Toggle [0 布告 | 1 编年史 | 2 剧情]", LogOpen)
-	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [顾问]", StoryChoose)
+	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "当作点了正在播的剧情的第几个选项（从 0 数，-1 = 继续）。用法：XW.Story.Choose <n> [Advisor]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "关掉排着的全部布告。用法：XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "存到指定的槽（不碰快速存档槽）。用法：XW.Dev.Save <槽名>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "读指定的槽。用法：XW.Dev.Load <槽名>", DevLoad)

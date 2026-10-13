@@ -1475,7 +1475,7 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 		if (!Left->bEverLeftCity)
 		{
 			Left->bEverLeftCity = true;
-			XWStoryEngine::Note(*this, TEXT("第一次出城"), PersonHandle);   // 碎片剧情（A-3f1）
+			XWStoryEngine::Note(*this, TEXT("FirstOut"), PersonHandle);   // 碎片剧情（A-3f1）
 		}
 	}
 	return ECityPassResult::Ok;
@@ -2378,7 +2378,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWEvents::Note(*this, MoveTemp(Pop));
 		}
 
-		if (!bImmigrant && Newborn.IsSet()) { XWStoryEngine::Note(*this, TEXT("有人诞生"), Newborn); }   // 碎片剧情（A-3f1）
+		if (!bImmigrant && Newborn.IsSet()) { XWStoryEngine::Note(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）
 
 		if (bImmigrant && Newborn.IsSet())
 		{

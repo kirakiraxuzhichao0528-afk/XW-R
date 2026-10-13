@@ -311,7 +311,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	--World.AdamOffers;
 	++World.AdamChildrenBorn;
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
-	XWStoryEngine::Note(World, TEXT("有人诞生"), Child);   // 碎片剧情（同亚当生人）
+	XWStoryEngine::Note(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
 	World.RefreshAllKnowledge();
 	if (const FPerson* P = World.GetEntities().FindPerson(Child))
 	{

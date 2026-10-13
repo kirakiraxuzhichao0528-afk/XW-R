@@ -27,6 +27,7 @@ enum class EStoryKind : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryKindName(EStoryKind Kind);
+XWCORE_API const TCHAR* GetStoryKindId(EStoryKind Kind);   // 英文 Id（日语版 T-1c）：剧情表里写它
 
 /** 布告弹几次（剧情都是唯一的，一局只发生一次，不用这个；只有布告写 `Once`） */
 enum class EStoryOnce : uint8
@@ -39,6 +40,7 @@ enum class EStoryOnce : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryOnceName(EStoryOnce Once);
+XWCORE_API const TCHAR* GetStoryOnceId(EStoryOnce Once);   // 英文 Id（日语版 T-1c）
 
 /** 角色位的人从哪来 */
 enum class EStoryRoleSource : uint8
@@ -55,6 +57,7 @@ enum class EStoryRoleSource : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryRoleSourceName(EStoryRoleSource Source);
+XWCORE_API const TCHAR* GetStoryRoleSourceId(EStoryRoleSource Source);   // 英文 Id（日语版 T-1c）
 
 /** 接过来的人不在了（死了、成了怪物）怎么办：按这段剧情的性质写在角色位上 */
 enum class EStoryIfGone : uint8
@@ -69,6 +72,7 @@ enum class EStoryIfGone : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone);
+XWCORE_API const TCHAR* GetStoryIfGoneId(EStoryIfGone IfGone);   // 英文 Id（日语版 T-1c）
 
 /** 条件树的节点 */
 enum class EStoryLogic : uint8

@@ -65,6 +65,52 @@ const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone)
 	}
 }
 
+/** 英文 Id（日语版 T-1c）：剧情表里认这几个；中文名只给人看 */
+const TCHAR* GetStoryKindId(EStoryKind Kind)
+{
+	switch (Kind)
+	{
+	case EStoryKind::Opening: return TEXT("Opening");
+	case EStoryKind::Advisor: return TEXT("Advisor");
+	case EStoryKind::Dialog:  return TEXT("Dialog");
+	case EStoryKind::Notice:  return TEXT("Notice");
+	default:                  return TEXT("?");
+	}
+}
+
+const TCHAR* GetStoryOnceId(EStoryOnce Once)
+{
+	switch (Once)
+	{
+	case EStoryOnce::None:    return TEXT("None");
+	case EStoryOnce::PerGame: return TEXT("PerGame");
+	default:                  return TEXT("?");
+	}
+}
+
+const TCHAR* GetStoryRoleSourceId(EStoryRoleSource Source)
+{
+	switch (Source)
+	{
+	case EStoryRoleSource::Trigger:      return TEXT("Trigger");
+	case EStoryRoleSource::TriggerOther: return TEXT("Trigger.Other");
+	case EStoryRoleSource::Pick:         return TEXT("Pick");
+	case EStoryRoleSource::Story:        return TEXT("Story");
+	default:                             return TEXT("?");
+	}
+}
+
+const TCHAR* GetStoryIfGoneId(EStoryIfGone IfGone)
+{
+	switch (IfGone)
+	{
+	case EStoryIfGone::Skip:    return TEXT("Skip");
+	case EStoryIfGone::SameCiv: return TEXT("SameCiv");
+	case EStoryIfGone::Anyone:  return TEXT("Anyone");
+	default:                    return TEXT("?");
+	}
+}
+
 const TCHAR* GetStoryCompareText(EStoryCompare Compare)
 {
 	switch (Compare)
@@ -75,7 +121,7 @@ const TCHAR* GetStoryCompareText(EStoryCompare Compare)
 	case EStoryCompare::Le:       return TEXT("<=");
 	case EStoryCompare::Gt:       return TEXT(">");
 	case EStoryCompare::Lt:       return TEXT("<");
-	case EStoryCompare::Contains: return TEXT("含");
+	case EStoryCompare::Contains: return TEXT("contains");
 	default:                      return TEXT("");
 	}
 }
@@ -84,7 +130,7 @@ namespace XWStory
 {
 namespace
 {
-	const TCHAR* WorldWho = TEXT("世界");
+	const TCHAR* WorldWho = TEXT("World");
 
 	// ---- 字段 ----
 
@@ -92,7 +138,10 @@ namespace
 	struct FValue
 	{
 		double Number = 0.0;
+		/** 显示用（占位符、解释） */
 		FString Text;
+		/** 比较用的英文 Id（性别、信仰、途径）；空 = 拿 Text 比 */
+		FString Key;
 		FCivilizationHandle Civ;
 		TArray<FString> List;
 	};
@@ -116,7 +165,7 @@ namespace
 		int32 TriggerSlot = 0;
 	};
 
-	/** 剧情参数：`<Id>`（发生过没有）· `<Id>.选项` / `<Id>.选项N`（第 N 次抉择选了第几项）· `<Id>.距今`。OutChoice：第几次抉择（1 起），0 = 不问选项 */
+	/** 剧情参数：`<Id>`（发生过没有）· `<Id>.Choice` / `<Id>.ChoiceN`（第 N 次抉择选了第几项）· `<Id>.TurnsAgo`。OutChoice：第几次抉择（1 起），0 = 不问选项 */
 	void SplitStoryParam(const FString& Param, FString& OutId, FString& OutSuffix, int32& OutChoice)
 	{
 		OutId = Param;
@@ -124,29 +173,29 @@ namespace
 		OutChoice = 0;
 		FString Head, Tail;
 		if (!Param.Split(TEXT("."), &Head, &Tail, ESearchCase::CaseSensitive, ESearchDir::FromEnd)) { return; }
-		if (Tail == TEXT("距今")) { OutId = Head; OutSuffix = Tail; return; }
-		if (Tail.StartsWith(TEXT("选项")))
+		if (Tail == TEXT("TurnsAgo")) { OutId = Head; OutSuffix = Tail; return; }
+		if (Tail.StartsWith(TEXT("Choice")))
 		{
-			const FString Number = Tail.RightChop(2);
+			const FString Number = Tail.RightChop(6);
 			if (Number.IsEmpty() || (Number.IsNumeric() && FCString::Atoi(*Number) >= 1))
 			{
 				OutId = Head;
-				OutSuffix = TEXT("选项");
+				OutSuffix = TEXT("Choice");
 				OutChoice = Number.IsEmpty() ? 1 : FCString::Atoi(*Number);
 			}
 		}
 	}
 
-	/** 经历参数：`<种类名>` 或 `<种类名>.段数 / 首次 / 距今` */
+	/** 经历参数：`<经历 Id>` 或 `<经历 Id>.Segments / First / TurnsAgo` */
 	bool SplitExperienceParam(const FString& Param, const FExperienceDef*& OutDef, FString& OutSuffix)
 	{
 		OutSuffix.Reset();
-		OutDef = XWExperience::FindByName(Param);
+		OutDef = XWExperience::FindById(FName(*Param));
 		if (OutDef) { return true; }
 		FString Name;
 		if (!Param.Split(TEXT("."), &Name, &OutSuffix, ESearchCase::CaseSensitive, ESearchDir::FromEnd)) { return false; }
-		OutDef = XWExperience::FindByName(Name);
-		return OutDef && (OutSuffix == TEXT("段数") || OutSuffix == TEXT("首次") || OutSuffix == TEXT("距今"));
+		OutDef = XWExperience::FindById(FName(*Name));
+		return OutDef && (OutSuffix == TEXT("Segments") || OutSuffix == TEXT("First") || OutSuffix == TEXT("TurnsAgo"));
 	}
 
 	TArray<FField>& Fields()
@@ -158,53 +207,55 @@ namespace
 			FField F; F.Name = Name; F.Type = Type; F.Note = Note; F.Get = MoveTemp(Get);
 			List.Add(MoveTemp(F));
 		};
-		Person(TEXT("名字"), EStoryValueType::Text, TEXT("人的名字"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = P->Name; return true; });
+		Person(TEXT("Name"), EStoryValueType::Text, TEXT("name"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = P->Name; return true; });
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 		{
-			Person(GetAttributeName((EAttribute)A), EStoryValueType::Number, TEXT("四维当前值"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Attributes.Values[A]; return true; });
+			Person(GetAttributeId((EAttribute)A), EStoryValueType::Number, TEXT("current attribute value"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Attributes.Values[A]; return true; });
 		}
-		Person(TEXT("序列"), EStoryValueType::Rank, TEXT("凡人 / 初阶非凡者 / … / 神，按档比大小"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = (double)P->Rank; return true; });
-		Person(TEXT("途径"), EStoryValueType::Text, TEXT("途径名；没有为空"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V)
+		Person(TEXT("Rank"), EStoryValueType::Rank, TEXT("Mortal / LowExtraordinary / ... / God, compared by rank"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = (double)P->Rank; return true; });
+		Person(TEXT("Pathway"), EStoryValueType::Text, TEXT("pathway Id (Path.Slumber ...); empty = none"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V)
 		{
 			const FPathwayDef* Def = P->AssignedPathway.IsNone() ? nullptr : XWPantheonContent::FindPathway(P->AssignedPathway);
 			V.Text = Def ? Def->DisplayName : FString();
+			V.Key = Def ? P->AssignedPathway.ToString() : FString();
 			return true;
 		});
-		Person(TEXT("信仰"), EStoryValueType::Text, TEXT("信的神的名字；没有为空"), [](const FXWWorld& W, const FPerson* P, const FString&, FValue& V)
+		Person(TEXT("Faith"), EStoryValueType::Text, TEXT("believed god's pathway Id (Path.Slumber ...); empty = none"), [](const FXWWorld& W, const FPerson* P, const FString&, FValue& V)
 		{
 			const FGod* God = P->BelievedGod.IsSet() ? W.GetGods().Find(P->BelievedGod) : nullptr;
 			V.Text = God ? God->Name : FString();
+			V.Key = God ? God->Pathway.ToString() : FString();
 			return true;
 		});
-		Person(TEXT("性别"), EStoryValueType::Text, TEXT("男 / 女"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = GetGenderName(P->Gender); return true; });
-		Person(TEXT("年龄"), EStoryValueType::Number, TEXT("岁"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Age; return true; });
-		Person(TEXT("文明"), EStoryValueType::Civilization, TEXT("比「本国」（主角色的文明）、「犹格文明」、文明名，或别的角色的文明"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Civ = P->Civilization; return true; });
-		Person(TEXT("在城里"), EStoryValueType::Bool, TEXT("当市民"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->State == EPersonState::InCity ? 1.0 : 0.0; return true; });
-		Person(TEXT("在地图上"), EStoryValueType::Bool, TEXT("站在地图上"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsOnMap() ? 1.0 : 0.0; return true; });
-		Person(TEXT("倒下"), EStoryValueType::Bool, TEXT("倒下了"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsIncapacitated() ? 1.0 : 0.0; return true; });
-		Person(TEXT("失控"), EStoryValueType::Bool, TEXT("失控者"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->bRogue ? 1.0 : 0.0; return true; });
-		Person(TEXT("是怪物"), EStoryValueType::Bool, TEXT("中立怪物"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsMonster() ? 1.0 : 0.0; return true; });
-		Person(TEXT("神性"), EStoryValueType::Number, TEXT("身上的神性"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetHeldDivinity(); return true; });
-		Person(TEXT("神性上限"), EStoryValueType::Number, TEXT("神性上限"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetDivinityCeiling(); return true; });
-		Person(TEXT("理性容量"), EStoryValueType::Number, TEXT("理性容量"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->ReasonCapacity; return true; });
-		const TCHAR* Axes[(int32)EPersonalityAxis::Num] = { TEXT("性格.外向"), TEXT("性格.直觉"), TEXT("性格.情感"), TEXT("性格.知觉") };
+		Person(TEXT("Gender"), EStoryValueType::Text, TEXT("Male / Female"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = GetGenderName(P->Gender); V.Key = GetGenderId(P->Gender); return true; });
+		Person(TEXT("Age"), EStoryValueType::Number, TEXT("years"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Age; return true; });
+		Person(TEXT("Civ"), EStoryValueType::Civilization, TEXT("compare with Own (main role's civ), YogCiv, a civ name, or another role's civ"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Civ = P->Civilization; return true; });
+		Person(TEXT("InCity"), EStoryValueType::Bool, TEXT("is a citizen"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->State == EPersonState::InCity ? 1.0 : 0.0; return true; });
+		Person(TEXT("OnMap"), EStoryValueType::Bool, TEXT("standing on the map"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsOnMap() ? 1.0 : 0.0; return true; });
+		Person(TEXT("Downed"), EStoryValueType::Bool, TEXT("downed"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsIncapacitated() ? 1.0 : 0.0; return true; });
+		Person(TEXT("Rogue"), EStoryValueType::Bool, TEXT("rogue"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->bRogue ? 1.0 : 0.0; return true; });
+		Person(TEXT("IsMonster"), EStoryValueType::Bool, TEXT("neutral monster"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsMonster() ? 1.0 : 0.0; return true; });
+		Person(TEXT("Divinity"), EStoryValueType::Number, TEXT("held divinity"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetHeldDivinity(); return true; });
+		Person(TEXT("DivinityCap"), EStoryValueType::Number, TEXT("divinity ceiling"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetDivinityCeiling(); return true; });
+		Person(TEXT("ReasonCapacity"), EStoryValueType::Number, TEXT("reason capacity"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->ReasonCapacity; return true; });
+		const TCHAR* Axes[(int32)EPersonalityAxis::Num] = { TEXT("Personality.Extraversion"), TEXT("Personality.Intuition"), TEXT("Personality.Feeling"), TEXT("Personality.Perceiving") };
 		for (int32 A = 0; A < (int32)EPersonalityAxis::Num; ++A)
 		{
-			Person(Axes[A], EStoryValueType::Number, TEXT("-1 ~ 1，正的一头"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Get((EPersonalityAxis)A); return true; });
+			Person(Axes[A], EStoryValueType::Number, TEXT("-1 ~ 1, positive end"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Get((EPersonalityAxis)A); return true; });
 		}
 		{
-			FField F; F.Name = TEXT("经历"); F.bParam = true; F.Type = EStoryValueType::Number;
-			F.Note = TEXT("经历.<种类> = 总次数；.段数 = 发生过几段；.首次 = 第一次是第几回合；.距今 = 最近一次离现在几回合（没有过时后两个取不到，算不满足）。种类名见 Experiences.csv");
+			FField F; F.Name = TEXT("Experience"); F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("Experience.<Id> = total count; .Segments = segments; .First = turn of the first one; .TurnsAgo = turns since the last one (the last two are unavailable when it never happened). Ids are in Experiences.csv");
 			F.Get = [](const FXWWorld& W, const FPerson* P, const FString& Param, FValue& V)
 			{
 				const FExperienceDef* Def = nullptr;
 				FString Suffix;
 				if (!SplitExperienceParam(Param, Def, Suffix)) { return false; }
 				if (Suffix.IsEmpty()) { V.Number = P->Experiences.GetCount(Def->Id); return true; }
-				if (Suffix == TEXT("段数")) { V.Number = P->Experiences.GetSegmentCount(Def->Id); return true; }
-				const FExperienceSegment* S = Suffix == TEXT("首次") ? P->Experiences.FindFirst(Def->Id) : P->Experiences.FindLast(Def->Id);
+				if (Suffix == TEXT("Segments")) { V.Number = P->Experiences.GetSegmentCount(Def->Id); return true; }
+				const FExperienceSegment* S = Suffix == TEXT("First") ? P->Experiences.FindFirst(Def->Id) : P->Experiences.FindLast(Def->Id);
 				if (!S) { return false; }
-				V.Number = Suffix == TEXT("首次") ? S->FirstTurn : W.GetCurrentTurn() - S->LastTurn;
+				V.Number = Suffix == TEXT("First") ? S->FirstTurn : W.GetCurrentTurn() - S->LastTurn;
 				return true;
 			};
 			F.CheckParam = [](const FString& Param, FString& OutError)
@@ -212,14 +263,14 @@ namespace
 				const FExperienceDef* Def = nullptr;
 				FString Suffix;
 				if (SplitExperienceParam(Param, Def, Suffix)) { return true; }
-				OutError = FString::Printf(TEXT("「%s」不是 Experiences.csv 里的经历（后面可以接 .段数 / .首次 / .距今）"), *Param);
+				OutError = FString::Printf(TEXT("\"%s\" is not an experience Id in Experiences.csv (may end with .Segments / .First / .TurnsAgo)"), *Param);
 				return false;
 			};
 			List.Add(MoveTemp(F));
 		}
 		{
-			FField F; F.Name = TEXT("剧情"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
-			F.Note = TEXT("剧情.<Id> = 发生过没有（只写字段即可）；.选项 = 第一次抉择选了第几项，.选项2 / .选项3 = 第二、三次；.距今 = 发生到现在几回合（没发生过时后两个取不到，算不满足）");
+			FField F; F.Name = TEXT("Story"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("Story.<Id> = happened or not (write the field alone); .Choice = option picked at the first choice, .Choice2 / .Choice3 = second, third; .TurnsAgo = turns since it happened (unavailable when it never happened)");
 			F.Get = [](const FXWWorld& W, const FPerson*, const FString& Param, FValue& V)
 			{
 				FString Id, Suffix;
@@ -228,7 +279,7 @@ namespace
 				const FStoryRecord* Record = XWStoryEngine::FindRecord(W, Id);
 				if (Suffix.IsEmpty()) { V.Number = Record ? 1.0 : 0.0; return true; }
 				if (!Record) { return false; }
-				if (Suffix == TEXT("距今")) { V.Number = W.GetCurrentTurn() - Record->Turn; return true; }
+				if (Suffix == TEXT("TurnsAgo")) { V.Number = W.GetCurrentTurn() - Record->Turn; return true; }
 				if (!Record->Choices.IsValidIndex(Choice - 1)) { return false; }
 				V.Number = Record->Choices[Choice - 1];
 				return true;
@@ -242,13 +293,13 @@ namespace
 				F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue&) { return false; };
 				List.Add(MoveTemp(F));
 			};
-			Trigger(TEXT("触发城"), EStoryValueType::Text, 1, TEXT("城挨打、城易主的那座城（城名）；别的触发点取不到"));
-			Trigger(TEXT("触发城.文明"), EStoryValueType::Civilization, 2, TEXT("那座城现在的主人"));
-			Trigger(TEXT("触发文明"), EStoryValueType::Civilization, 3, TEXT("城挨打 = 城的主人；城易主 = 新主人；认识新文明 = 认识了别人的那个文明"));
-			Trigger(TEXT("触发对方文明"), EStoryValueType::Civilization, 4, TEXT("城易主 = 原主人；认识新文明 = 被认识的那个文明"));
+			Trigger(TEXT("TriggerCity"), EStoryValueType::Text, 1, TEXT("the city of CityAttacked / CityCaptured (name); unavailable for other triggers"));
+			Trigger(TEXT("TriggerCity.Civ"), EStoryValueType::Civilization, 2, TEXT("that city's current owner"));
+			Trigger(TEXT("TriggerCiv"), EStoryValueType::Civilization, 3, TEXT("CityAttacked = owner; CityCaptured = new owner; MetCiv = the civ that met the other"));
+			Trigger(TEXT("TriggerOtherCiv"), EStoryValueType::Civilization, 4, TEXT("CityCaptured = former owner; MetCiv = the civ that was met"));
 		}
 		{
-			FField F; F.Name = TEXT("回合"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("现在第几回合");
+			FField F; F.Name = TEXT("Turn"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("current turn");
 			F.Get = [](const FXWWorld& W, const FPerson*, const FString&, FValue& V) { V.Number = W.GetCurrentTurn(); return true; };
 			List.Add(MoveTemp(F));
 		}
@@ -294,36 +345,36 @@ namespace
 			FStoryTriggerDef T; T.Name = Name; T.bWorld = bWorld; T.bSubject = bSubject; T.bOther = bOther; T.Note = Note;
 			List.Add(MoveTemp(T));
 		};
-		Add(TEXT("回合开始"), true, false, false, TEXT("每回合开始；主角色从世界里挑"));
-		Add(TEXT("有人诞生"), true, true, false, TEXT("当事人 = 新生的人"));
-		Add(TEXT("晋升"), true, true, false, TEXT("当事人 = 晋升的人"));
-		Add(TEXT("倒下"), true, true, true, TEXT("当事人 = 倒下的人，对方 = 打倒他的"));
-		Add(TEXT("被救起"), true, true, true, TEXT("当事人 = 被救的人，对方 = 救他的人"));
-		Add(TEXT("打倒敌人"), true, true, true, TEXT("当事人 = 出手的人，对方 = 被打倒的"));
-		Add(TEXT("第一次出城"), true, true, false, TEXT("当事人 = 第一次站到地图上的人"));
-		Add(TEXT("通关神迹"), true, true, false, TEXT("当事人 = 带队的人"));
-		Add(TEXT("城挨打"), true, false, false, TEXT("城防挨打"));
-		Add(TEXT("城易主"), true, false, false, TEXT("城换了主人"));
-		Add(TEXT("认识新文明"), true, false, false, TEXT("第一次认识一个文明"));
-		Add(TEXT("开局"), false, false, false, TEXT("表现层：新开一局、进地图之前"));
-		Add(TEXT("手动"), false, false, false, TEXT("表现层：代码按 Id 直接弹（游戏结束、编年史通用布告这类）"));
+		Add(TEXT("TurnStart"), true, false, false, TEXT("every turn start; the main role is picked from the world"));
+		Add(TEXT("Born"), true, true, false, TEXT("subject = the newborn"));
+		Add(TEXT("Promoted"), true, true, false, TEXT("subject = the promoted person"));
+		Add(TEXT("Downed"), true, true, true, TEXT("subject = the downed person, other = who downed them"));
+		Add(TEXT("Rescued"), true, true, true, TEXT("subject = the rescued person, other = the rescuer"));
+		Add(TEXT("Felled"), true, true, true, TEXT("subject = the attacker, other = who was downed"));
+		Add(TEXT("FirstOut"), true, true, false, TEXT("subject = who first stood on the map"));
+		Add(TEXT("TrialCleared"), true, true, false, TEXT("subject = the team leader"));
+		Add(TEXT("CityAttacked"), true, false, false, TEXT("city defense hit"));
+		Add(TEXT("CityCaptured"), true, false, false, TEXT("city changed owner"));
+		Add(TEXT("MetCiv"), true, false, false, TEXT("first contact with a civ"));
+		Add(TEXT("GameStart"), false, false, false, TEXT("presentation: a new game, before entering the map"));
+		Add(TEXT("Manual"), false, false, false, TEXT("presentation: shown by Id from code (game over, generic chronicle notice ...)"));
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
 		{
-			Add(*(FString(TEXT("编年史.")) + GetChronicleKindName((EChronicleKind)K)), true, true, false, TEXT("这一类编年史大事；当事人 = 记录里的人（有的话）"));
+			Add(*(FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K)), true, true, false, TEXT("this chronicle kind; subject = the record's person (if any)"));
 		}
 		return List;
 	}
 
 	const TArray<FString>& Actions()
 	{
-		static const TArray<FString> List = { TEXT("关闭"), TEXT("跳过开场"), TEXT("打开捏人界面"), TEXT("开启新手指引"), TEXT("关闭新手指引") };
+		static const TArray<FString> List = { TEXT("Close"), TEXT("SkipOpening"), TEXT("OpenCharacterMaker"), TEXT("TutorialOn"), TEXT("TutorialOff") };
 		return List;
 	}
 
 	/** 后果（A-3g；改神性等 D-1 理性账本改完再加） */
 	const TArray<FString>& Effects()
 	{
-		static const TArray<FString> List = { TEXT("加经历"), TEXT("改四维"), TEXT("给金币"), TEXT("给资源"), TEXT("给安抚物"), TEXT("加响动"), TEXT("改关系值"), TEXT("安排剧情") };
+		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("AddClamor"), TEXT("ModifyOpinion"), TEXT("ScheduleStory") };
 		return List;
 	}
 
@@ -353,7 +404,7 @@ namespace
 	}
 
 	constexpr int32 FormatVersion = 1;
-	const TCHAR* SpeakerFile = TEXT("_说话人.json");
+	const TCHAR* SpeakerFile = TEXT("_Speakers.json");
 
 	bool ReadJsonFile(const FString& Path, const FString& Name, TSharedPtr<FJsonObject>& Out, TArray<FString>& OutErrors)
 	{
@@ -410,7 +461,7 @@ namespace
 		if (!Field) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」里的字段「%s」没登记"), *Text, *Path)); } return false; }
 		if (Field->bPerson != (Who != WorldWho))
 		{
-			if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」是%s的字段"), *Text, *Field->Name, Field->bPerson ? TEXT("人") : TEXT("世界"))); }
+			if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」是%s的字段"), *Text, *Field->Name, Field->bPerson ? TEXT("人") : TEXT("World"))); }
 			return false;
 		}
 		if (Field->bParam && Param.IsEmpty()) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」后面要写参数（%s.种类）"), *Text, *Field->Name, *Field->Name)); } return false; }
@@ -427,7 +478,7 @@ namespace
 	{
 		for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R)
 		{
-			if (Text == GetSequenceRankName((ESequenceRank)R)) { Out = R; return true; }
+			if (Text == GetSequenceRankId((ESequenceRank)R)) { Out = R; return true; }
 		}
 		if (Text.IsNumeric()) { Out = FCString::Atod(*Text); return true; }
 		return false;
@@ -466,10 +517,10 @@ namespace
 		{
 			static const TPair<const TCHAR*, EStoryCompare> Ops[] = {
 				{ TEXT("=="), EStoryCompare::Eq }, { TEXT("!="), EStoryCompare::Ne }, { TEXT(">="), EStoryCompare::Ge }, { TEXT("<="), EStoryCompare::Le },
-				{ TEXT(">"), EStoryCompare::Gt }, { TEXT("<"), EStoryCompare::Lt }, { TEXT("含"), EStoryCompare::Contains } };
+				{ TEXT(">"), EStoryCompare::Gt }, { TEXT("<"), EStoryCompare::Lt }, { TEXT("contains"), EStoryCompare::Contains } };
 			bool bFound = false;
 			for (const TPair<const TCHAR*, EStoryCompare>& Op : Ops) { if (Parts[1] == Op.Key) { Out.Compare = Op.Value; bFound = true; break; } }
-			if (!bFound) { Ctx.Error(FString::Printf(TEXT("「%s」：比较「%s」不认识（== != >= <= > < 含）"), *Out.Text, *Parts[1])); return; }
+			if (!bFound) { Ctx.Error(FString::Printf(TEXT("\"%s\": unknown comparison \"%s\" (== != >= <= > < contains)"), *Out.Text, *Parts[1])); return; }
 			if (Parts.Num() < 3) { Ctx.Error(FString::Printf(TEXT("「%s」：比较后面少了值"), *Out.Text)); return; }
 		}
 		if (!CompareAllowed(LeftField->Type, Out.Compare))
@@ -501,10 +552,10 @@ namespace
 			if (!RightText.IsNumeric()) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」要比数，写的是「%s」"), *Out.Text, *LeftField->Name, *RightText)); }
 			break;
 		case EStoryValueType::Rank:
-			if (!ParseRank(RightText, Number)) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」不是序列名（凡人、初阶非凡者 … 神）"), *Out.Text, *RightText)); }
+			if (!ParseRank(RightText, Number)) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is not a rank Id (Mortal, LowExtraordinary ... God)"), *Out.Text, *RightText)); }
 			break;
 		case EStoryValueType::Bool:
-			if (RightText != TEXT("是") && RightText != TEXT("否")) { Ctx.Error(FString::Printf(TEXT("「%s」：要写「是」或「否」"), *Out.Text)); }
+			if (RightText != TEXT("Yes") && RightText != TEXT("No")) { Ctx.Error(FString::Printf(TEXT("\"%s\": must be Yes or No"), *Out.Text)); }
 			break;
 		default:
 			break;
@@ -529,23 +580,23 @@ namespace
 		if (Value->TryGetObject(Object) && (*Object)->Values.Num() == 1)
 		{
 			const TPair<FString, TSharedPtr<FJsonValue>>& Only = *(*Object)->Values.CreateConstIterator();
-			if (Only.Key == TEXT("全部") || Only.Key == TEXT("任一"))
+			if (Only.Key == TEXT("All") || Only.Key == TEXT("Any"))
 			{
-				Out.Logic = Only.Key == TEXT("全部") ? EStoryLogic::All : EStoryLogic::Any;
+				Out.Logic = Only.Key == TEXT("All") ? EStoryLogic::All : EStoryLogic::Any;
 				const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
-				if (!Only.Value->TryGetArray(Items)) { Ctx.Error(FString::Printf(TEXT("「%s」后面要是数组"), *Only.Key)); return; }
+				if (!Only.Value->TryGetArray(Items)) { Ctx.Error(FString::Printf(TEXT("%s must be followed by an array"), *Only.Key)); return; }
 				for (const TSharedPtr<FJsonValue>& Child : *Items) { ParseCondition(Child, Out.Children.AddDefaulted_GetRef(), Ctx); }
-				if (Out.Logic == EStoryLogic::Any && Out.Children.Num() == 0) { Ctx.Error(TEXT("「任一」是空的")); }
+				if (Out.Logic == EStoryLogic::Any && Out.Children.Num() == 0) { Ctx.Error(TEXT("Any is empty")); }
 				return;
 			}
-			if (Only.Key == TEXT("不"))
+			if (Only.Key == TEXT("Not"))
 			{
 				Out.Logic = EStoryLogic::Not;
 				ParseCondition(Only.Value, Out.Children.AddDefaulted_GetRef(), Ctx);
 				return;
 			}
 		}
-		Ctx.Error(TEXT("条件要写成一行字、数组，或只有一个键（全部 / 任一 / 不）的对象"));
+		Ctx.Error(TEXT("a condition must be a string, an array, or an object with one key (All / Any / Not)"));
 	}
 
 	// ---- 后果的参数（A-3g） ----
@@ -557,45 +608,45 @@ namespace
 	{
 		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("后果「%s」：%s"), *E.Text, Why)); };
 		const bool bWorld = E.Who == WorldWho;
-		const bool bWorldEffect = E.Name == TEXT("加响动") || E.Name == TEXT("安排剧情");
-		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("要写成「世界.后果」") : TEXT("要写成「角色.后果」")); return; }
+		const bool bWorldEffect = E.Name == TEXT("AddClamor") || E.Name == TEXT("ScheduleStory");
+		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("write it as World.<effect>") : TEXT("write it as <role>.<effect>")); return; }
 		const TArray<FString>& A = E.Args;
-		if (E.Name == TEXT("加经历"))
+		if (E.Name == TEXT("AddExperience"))
 		{
-			if (A.Num() != 1 || !XWExperience::FindByName(A[0])) { Bad(TEXT("写「他.加经历 <Experiences.csv 里的经历名>」")); }
+			if (A.Num() != 1 || !XWExperience::FindById(FName(*A[0]))) { Bad(TEXT("write <role>.AddExperience <experience Id from Experiences.csv>")); }
 		}
-		else if (E.Name == TEXT("改四维"))
+		else if (E.Name == TEXT("ModifyAttribute"))
 		{
 			bool bAttr = false;
-			for (int32 I = 0; A.Num() == 2 && I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeName((EAttribute)I)) { bAttr = true; } }
-			if (!bAttr || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.改四维 <力量 / 耐力 / 智力 / 敏捷> <±数>」")); }
+			for (int32 I = 0; A.Num() == 2 && I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeId((EAttribute)I)) { bAttr = true; } }
+			if (!bAttr || !IsSignedNumber(A[1])) { Bad(TEXT("write <role>.ModifyAttribute <Strength / Endurance / Intelligence / Agility> <+-n>")); }
 		}
-		else if (E.Name == TEXT("给金币"))
+		else if (E.Name == TEXT("GiveGold"))
 		{
-			if (A.Num() != 1 || !IsSignedNumber(A[0])) { Bad(TEXT("写「他.给金币 <数>」")); }
+			if (A.Num() != 1 || !IsSignedNumber(A[0])) { Bad(TEXT("write <role>.GiveGold <n>")); }
 		}
-		else if (E.Name == TEXT("给资源"))
+		else if (E.Name == TEXT("GiveResource"))
 		{
 			bool bRes = false;
-			for (const FResourceDefinition& R : XWResources::GetAll()) { if (A.Num() == 2 && (R.Name.ToString() == A[0] || R.DisplayName == A[0])) { bRes = true; } }
-			if (!bRes || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.给资源 <资源名> <份>」")); }
+			for (const FResourceDefinition& R : XWResources::GetAll()) { if (A.Num() == 2 && R.Name.ToString() == A[0]) { bRes = true; } }
+			if (!bRes || !IsSignedNumber(A[1])) { Bad(TEXT("write <role>.GiveResource <resource Id> <units>")); }
 		}
-		else if (E.Name == TEXT("给安抚物"))
+		else if (E.Name == TEXT("GiveAppeasement"))
 		{
 			EAppeasementTier Tier;
-			if (A.Num() < 1 || A.Num() > 2 || !XWData::FindEnumByName(A[0], &GetAppeasementTierName, Tier)) { Bad(TEXT("写「他.给安抚物 <品级> [种类]」，品级 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话")); }
+			if (A.Num() < 1 || A.Num() > 2 || !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)) { Bad(TEXT("write <role>.GiveAppeasement <tier> [kind Id], tier Common / Fine / Flawless / Perfect / Legendary / Mythic")); }
 		}
-		else if (E.Name == TEXT("加响动"))
+		else if (E.Name == TEXT("AddClamor"))
 		{
-			if (A.Num() != 1 || !A[0].IsNumeric()) { Bad(TEXT("写「世界.加响动 <数>」")); }
+			if (A.Num() != 1 || !A[0].IsNumeric()) { Bad(TEXT("write World.AddClamor <n>")); }
 		}
-		else if (E.Name == TEXT("改关系值"))
+		else if (E.Name == TEXT("ModifyOpinion"))
 		{
-			if (A.Num() != 2 || !Ctx.Story || !Ctx.Story->FindRole(A[0]) || !IsSignedNumber(A[1])) { Bad(TEXT("写「他.改关系值 <对方角色> <±数>」")); }
+			if (A.Num() != 2 || !Ctx.Story || !Ctx.Story->FindRole(A[0]) || !IsSignedNumber(A[1])) { Bad(TEXT("write <role>.ModifyOpinion <other role> <+-n>")); }
 		}
-		else if (E.Name == TEXT("安排剧情"))
+		else if (E.Name == TEXT("ScheduleStory"))
 		{
-			if (A.Num() != 2 || A[0].IsEmpty() || !A[1].IsNumeric()) { Bad(TEXT("写「世界.安排剧情 <剧情 Id> <几回合后>」")); }
+			if (A.Num() != 2 || A[0].IsEmpty() || !A[1].IsNumeric()) { Bad(TEXT("write World.ScheduleStory <story Id> <turns later>")); }
 		}
 	}
 
@@ -646,8 +697,8 @@ namespace
 		// 种类
 		const FString Kind = GetString(Obj, TEXT("Kind"));
 		bool bKind = false;
-		for (int32 K = 0; K < (int32)EStoryKind::Num; ++K) { if (Kind == GetStoryKindName((EStoryKind)K)) { Out.Kind = (EStoryKind)K; bKind = true; } }
-		if (!bKind) { Ctx.Error(FString::Printf(TEXT("Kind「%s」不认识（开场页 / 顾问 / 对话 / 布告）"), *Kind)); }
+		for (int32 K = 0; K < (int32)EStoryKind::Num; ++K) { if (Kind == GetStoryKindId((EStoryKind)K)) { Out.Kind = (EStoryKind)K; bKind = true; } }
+		if (!bKind) { Ctx.Error(FString::Printf(TEXT("unknown Kind \"%s\" (Opening / Advisor / Dialog / Notice)"), *Kind)); }
 
 		// 触发点
 		Out.Trigger = GetString(Obj, TEXT("Trigger"));
@@ -678,30 +729,30 @@ namespace
 			FStoryRole& Role = Out.Roles[R];
 			const FString From = GetString(RoleObjects[R], TEXT("From"));
 			bool bFrom = false;
-			for (int32 S = 0; S < (int32)EStoryRoleSource::Story; ++S) { if (From == GetStoryRoleSourceName((EStoryRoleSource)S)) { Role.Source = (EStoryRoleSource)S; bFrom = true; } }
-			if (!bFrom && From.StartsWith(TEXT("剧情.")))   // 剧情.<Id>.<角色>：接前面那段里演那个角色的人
+			for (int32 S = 0; S < (int32)EStoryRoleSource::Story; ++S) { if (From == GetStoryRoleSourceId((EStoryRoleSource)S)) { Role.Source = (EStoryRoleSource)S; bFrom = true; } }
+			if (!bFrom && From.StartsWith(TEXT("Story.")))   // Story.<Id>.<角色>：接前面那段里演那个角色的人
 			{
-				FString Rest = From.RightChop(3);
+				FString Rest = From.RightChop(6);
 				if (Rest.Split(TEXT("."), &Role.SourceStory, &Role.SourceRole, ESearchCase::CaseSensitive, ESearchDir::FromEnd) && !Role.SourceStory.IsEmpty() && !Role.SourceRole.IsEmpty())
 				{
 					Role.Source = EStoryRoleSource::Story;
 					bFrom = true;
 				}
 			}
-			if (!bFrom) { Ctx.Error(FString::Printf(TEXT("角色「%s」的 From「%s」不认识（触发 / 触发.对方 / 挑 / 剧情.<Id>.<角色>）"), *Role.Name, *From)); }
+			if (!bFrom) { Ctx.Error(FString::Printf(TEXT("role %s: unknown From \"%s\" (Trigger / Trigger.Other / Pick / Story.<Id>.<role>)"), *Role.Name, *From)); }
 			const FString IfGone = GetString(RoleObjects[R], TEXT("IfGone"));
 			if (!IfGone.IsEmpty())
 			{
 				bool bIfGone = false;
-				for (int32 G = 0; G < (int32)EStoryIfGone::Num; ++G) { if (IfGone == GetStoryIfGoneName((EStoryIfGone)G)) { Role.IfGone = (EStoryIfGone)G; bIfGone = true; } }
-				if (!bIfGone) { Ctx.Error(FString::Printf(TEXT("角色「%s」的 IfGone「%s」不认识（不发生 / 同文明换人 / 任意换人）"), *Role.Name, *IfGone)); }
-				if (Role.Source != EStoryRoleSource::Story) { Ctx.Error(FString::Printf(TEXT("角色「%s」：只有接人的角色（From = 剧情.<Id>.<角色>）写 IfGone"), *Role.Name)); }
+				for (int32 G = 0; G < (int32)EStoryIfGone::Num; ++G) { if (IfGone == GetStoryIfGoneId((EStoryIfGone)G)) { Role.IfGone = (EStoryIfGone)G; bIfGone = true; } }
+				if (!bIfGone) { Ctx.Error(FString::Printf(TEXT("role %s: unknown IfGone \"%s\" (Skip / SameCiv / Anyone)"), *Role.Name, *IfGone)); }
+				if (Role.Source != EStoryRoleSource::Story) { Ctx.Error(FString::Printf(TEXT("role %s: only a carried-over role (From = Story.<Id>.<role>) takes IfGone"), *Role.Name)); }
 			}
-			if (Trigger && Role.Source == EStoryRoleSource::Trigger && !Trigger->bSubject) { Ctx.Error(FString::Printf(TEXT("角色「%s」写了「触发」，但触发点「%s」没有当事人"), *Role.Name, *Trigger->Name)); }
-			if (Trigger && Role.Source == EStoryRoleSource::TriggerOther && !Trigger->bOther) { Ctx.Error(FString::Printf(TEXT("角色「%s」写了「触发.对方」，但触发点「%s」没有对方"), *Role.Name, *Trigger->Name)); }
+			if (Trigger && Role.Source == EStoryRoleSource::Trigger && !Trigger->bSubject) { Ctx.Error(FString::Printf(TEXT("role %s uses Trigger, but trigger %s has no subject"), *Role.Name, *Trigger->Name)); }
+			if (Trigger && Role.Source == EStoryRoleSource::TriggerOther && !Trigger->bOther) { Ctx.Error(FString::Printf(TEXT("role %s uses Trigger.Other, but trigger %s has no other"), *Role.Name, *Trigger->Name)); }
 			if ((Role.Source == EStoryRoleSource::Trigger || Role.Source == EStoryRoleSource::TriggerOther) && Out.Roles.FilterByPredicate([&Role](const FStoryRole& X) { return X.Source == Role.Source; }).Num() > 1)
 			{
-				Ctx.Error(FString::Printf(TEXT("「%s」只能有一个角色"), GetStoryRoleSourceName(Role.Source)));
+				Ctx.Error(FString::Printf(TEXT("only one role may use %s"), GetStoryRoleSourceId(Role.Source)));
 			}
 			ParseCondition(RoleObjects[R]->TryGetField(TEXT("Condition")), Role.Condition, Ctx);
 		}
@@ -711,8 +762,8 @@ namespace
 		const FString Once = GetString(Obj, TEXT("Once"));
 		if (Out.Kind == EStoryKind::Notice)
 		{
-			if (Once == GetStoryOnceName(EStoryOnce::PerGame)) { Out.Once = EStoryOnce::PerGame; }
-			else if (!Once.IsEmpty()) { Ctx.Error(FString::Printf(TEXT("布告的 Once「%s」不认识（一局一次，不写 = 不限）"), *Once)); }
+			if (Once == GetStoryOnceId(EStoryOnce::PerGame)) { Out.Once = EStoryOnce::PerGame; }
+			else if (!Once.IsEmpty()) { Ctx.Error(FString::Printf(TEXT("unknown notice Once \"%s\" (PerGame; empty = no limit)"), *Once)); }
 		}
 		else if (!Once.IsEmpty()) { Ctx.Error(TEXT("剧情都是唯一的（一局只发生一次），不写 Once；只有布告写")); }
 		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("剧情没有冷却了（都是唯一的）；后续隔多久用前置的「距今」写")); }
@@ -737,11 +788,11 @@ namespace
 				FString Head, Tail;
 				if (Text.Split(TEXT("."), &Head, &Tail, ESearchCase::CaseSensitive, ESearchDir::FromEnd) && Tail.IsNumeric())
 				{
-					ParseLeaf(FString::Printf(TEXT("世界.剧情.%s.选项 == %s"), *Head, *Tail), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
+					ParseLeaf(FString::Printf(TEXT("World.Story.%s.Choice == %s"), *Head, *Tail), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
 				}
 				else
 				{
-					ParseLeaf(FString::Printf(TEXT("世界.剧情.%s"), *Text), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
+					ParseLeaf(FString::Printf(TEXT("World.Story.%s"), *Text), Out.Condition.Children.AddDefaulted_GetRef(), Ctx);
 				}
 			}
 		}
@@ -749,8 +800,8 @@ namespace
 		Out.Level = GetString(Obj, TEXT("Level"));
 		if (Out.Kind == EStoryKind::Notice)
 		{
-			if (Out.Level.IsEmpty()) { Out.Level = TEXT("弹窗"); }
-			if (Out.Level != TEXT("弹窗") && Out.Level != TEXT("一行") && Out.Level != TEXT("只进日志")) { Ctx.Error(FString::Printf(TEXT("Level「%s」不认识（弹窗 / 一行 / 只进日志）"), *Out.Level)); }
+			if (Out.Level.IsEmpty()) { Out.Level = TEXT("Popup"); }
+			if (Out.Level != TEXT("Popup") && Out.Level != TEXT("Line") && Out.Level != TEXT("LogOnly")) { Ctx.Error(FString::Printf(TEXT("unknown Level \"%s\" (Popup / Line / LogOnly)"), *Out.Level)); }
 		}
 		else if (!Out.Level.IsEmpty()) { Ctx.Error(TEXT("只有布告写 Level")); }
 		Out.Title = GetString(Obj, TEXT("Title"));
@@ -929,8 +980,8 @@ namespace
 			{
 			case EStoryValueType::Number: R.Number = FCString::Atod(*Leaf.Right.Literal); break;
 			case EStoryValueType::Rank:   ParseRank(Leaf.Right.Literal, R.Number); break;
-			case EStoryValueType::Bool:   R.Number = Leaf.Right.Literal == TEXT("是") ? 1.0 : 0.0; break;
-			default:                      R.Text = Leaf.Right.Literal; break;
+			case EStoryValueType::Bool:   R.Number = Leaf.Right.Literal == TEXT("Yes") ? 1.0 : 0.0; break;
+			default:                      R.Key = Leaf.Right.Literal; break;
 			}
 		}
 
@@ -943,7 +994,7 @@ namespace
 			bResult = CompareNumbers(L.Number, Leaf.Compare, R.Number);
 			break;
 		case EStoryValueType::Text:
-			bResult = (L.Text == R.Text) == (Leaf.Compare == EStoryCompare::Eq);
+			bResult = ((L.Key.IsEmpty() ? L.Text : L.Key) == (R.Key.IsEmpty() ? R.Text : R.Key)) == (Leaf.Compare == EStoryCompare::Eq);   // 有英文 Id 的按 Id 比
 			break;
 		case EStoryValueType::List:
 			bResult = L.List.Contains(Leaf.Right.bField ? R.Text : Leaf.Right.Literal);
@@ -952,14 +1003,14 @@ namespace
 		{
 			bool bSame = false;
 			if (Leaf.Right.bField) { bSame = L.Civ == R.Civ; }
-			else if (Leaf.Right.Literal == TEXT("本国"))
+			else if (Leaf.Right.Literal == TEXT("Own"))
 			{
 				const FPersonHandle* Main = Binding.Roles.Find(Binding.MainRole);
 				const FPerson* MainPerson = Main && Main->IsSet() ? World.GetEntities().FindPerson(*Main) : nullptr;
 				if (!MainPerson) { OutNote += FString::Printf(TEXT("；「本国」要等主角色「%s」定了"), *Binding.MainRole); return EStoryTruth::Unknown; }
 				bSame = L.Civ.IsSet() && L.Civ == MainPerson->Civilization;
 			}
-			else if (Leaf.Right.Literal == TEXT("犹格文明")) { bSame = L.Civ.IsSet() && World.IsOneCityCivilization(L.Civ); }
+			else if (Leaf.Right.Literal == TEXT("YogCiv")) { bSame = L.Civ.IsSet() && World.IsOneCityCivilization(L.Civ); }
 			else
 			{
 				const FCivilization* Civ = World.GetEntities().FindCivilization(L.Civ);
@@ -1017,7 +1068,7 @@ namespace
 		{
 			for (const FStoryOperand* Op : { &Node.Left, &Node.Right })
 			{
-				if (Op->bField && Op->Field == TEXT("剧情")) { FString Id, Suffix; int32 Choice = 0; SplitStoryParam(Op->Param, Id, Suffix, Choice); Out.Add(Id); }
+				if (Op->bField && Op->Field == TEXT("Story")) { FString Id, Suffix; int32 Choice = 0; SplitStoryParam(Op->Param, Id, Suffix, Choice); Out.Add(Id); }
 			}
 			return;
 		}
@@ -1045,7 +1096,7 @@ namespace
 				{
 					for (const FStoryEffect& E : O.Effects)
 					{
-						if (E.Name == TEXT("安排剧情") && E.Args.Num() > 0 && !Find(E.Args[0])) { OutErrors.Add(FString::Printf(TEXT("%s：后果「%s」安排的剧情不存在"), *Where, *E.Text)); }
+						if (E.Name == TEXT("ScheduleStory") && E.Args.Num() > 0 && !Find(E.Args[0])) { OutErrors.Add(FString::Printf(TEXT("%s：后果「%s」安排的剧情不存在"), *Where, *E.Text)); }
 					}
 				}
 			}
@@ -1194,7 +1245,7 @@ void DescribeFields(TArray<FString>& OutLines)
 {
 	for (const FField& F : Fields())
 	{
-		OutLines.Add(FString::Printf(TEXT("%s%s（%s，%s%s）：%s"), *F.Name, F.bParam ? TEXT(".<参数>") : TEXT(""), F.bPerson ? TEXT("人") : TEXT("世界"),
+		OutLines.Add(FString::Printf(TEXT("%s%s（%s，%s%s）：%s"), *F.Name, F.bParam ? TEXT(".<参数>") : TEXT(""), F.bPerson ? TEXT("人") : TEXT("World"),
 			ValueTypeName(F.Type), F.bWired ? TEXT("") : TEXT("，占位"), *F.Note));
 	}
 }

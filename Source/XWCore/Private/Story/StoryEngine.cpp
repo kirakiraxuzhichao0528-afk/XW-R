@@ -50,8 +50,8 @@ namespace XWStoryEngine
 {
 namespace
 {
-	const TCHAR* TurnStart = TEXT("回合开始");
-	const TCHAR* MetCivilization = TEXT("认识新文明");
+	const TCHAR* TurnStart = TEXT("TurnStart");
+	const TCHAR* MetCivilization = TEXT("MetCiv");
 
 	bool HasStoriesOn(const FString& Trigger)
 	{
@@ -136,8 +136,8 @@ namespace
 	{
 		const TArray<FString>& A = E.Args;
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果：%s"), *Story.Id, *E.Text);
-		if (E.Name == TEXT("加响动")) { World.PendingStoryClamor += FCString::Atof(*A[0]); return; }
-		if (E.Name == TEXT("安排剧情"))
+		if (E.Name == TEXT("AddClamor")) { World.PendingStoryClamor += FCString::Atof(*A[0]); return; }
+		if (E.Name == TEXT("ScheduleStory"))
 		{
 			FStoryScheduled& S = World.StoryState.Scheduled.AddDefaulted_GetRef();
 			S.Id = A[0];
@@ -148,39 +148,39 @@ namespace
 		FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果「%s」：「%s」不在了，跳过"), *Story.Id, *E.Text, *E.Who); return; }
 		FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
-		if (E.Name == TEXT("加经历"))
+		if (E.Name == TEXT("AddExperience"))
 		{
-			if (const FExperienceDef* Def = XWExperience::FindByName(A[0])) { XWExperience::Record(World, Who, *Def, FPersonHandle(), FCityHandle(), P->Civilization); }
+			if (const FExperienceDef* Def = XWExperience::FindById(FName(*A[0]))) { XWExperience::Record(World, Who, *Def, FPersonHandle(), FCityHandle(), P->Civilization); }
 		}
-		else if (E.Name == TEXT("改四维"))
+		else if (E.Name == TEXT("ModifyAttribute"))
 		{
-			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeName((EAttribute)I)) { P->Attributes.AddBonus((EAttribute)I, ParseSigned(A[1])); } }
+			for (int32 I = 0; I < (int32)EAttribute::Num; ++I) { if (A[0] == GetAttributeId((EAttribute)I)) { P->Attributes.AddBonus((EAttribute)I, ParseSigned(A[1])); } }
 		}
-		else if (E.Name == TEXT("给金币"))
+		else if (E.Name == TEXT("GiveGold"))
 		{
 			if (Civ) { Civ->Treasury.Values[(int32)EYieldType::Gold] += ParseSigned(A[0]); }
 		}
-		else if (E.Name == TEXT("给资源"))
+		else if (E.Name == TEXT("GiveResource"))
 		{
 			for (const FResourceDefinition& R : XWResources::GetAll())
 			{
-				if (Civ && (R.Name.ToString() == A[0] || R.DisplayName == A[0])) { float& Have = Civ->ResourceStockpile.FindOrAdd(R.Name); Have = FMath::Max(0.0f, Have + ParseSigned(A[1])); }
+				if (Civ && R.Name.ToString() == A[0]) { float& Have = Civ->ResourceStockpile.FindOrAdd(R.Name); Have = FMath::Max(0.0f, Have + ParseSigned(A[1])); }
 			}
 		}
-		else if (E.Name == TEXT("给安抚物"))
+		else if (E.Name == TEXT("GiveAppeasement"))
 		{
 			EAppeasementTier Tier;
 			const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
 			const FAppeasementKindDef* Kind = A.IsValidIndex(1) ? XWAppeasementKinds::Find(FName(*A[1])) : nullptr;
 			if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
-			if (Capital.IsSet() && Kind && XWData::FindEnumByName(A[0], &GetAppeasementTierName, Tier))
+			if (Capital.IsSet() && Kind && XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))
 			{
 				FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
 				Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 理性从犹格池划（同开发命令发放）
 				XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
 			}
 		}
-		else if (E.Name == TEXT("改关系值"))
+		else if (E.Name == TEXT("ModifyOpinion"))
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Binding.Roles.FindRef(A[0]));
 			if (Other) { XWDiplomacy::AddStoryOpinion(World, P->Civilization, Other->Civilization, ParseSigned(A[1])); }
@@ -210,7 +210,7 @@ namespace
 			const FStoryOption& Option = Story.Pages[Page].Options[Pick];
 			OutChoices.Add(Pick + 1);
 			if (ApplyTo) { for (const FStoryEffect& Effect : Option.Effects) { ApplyEffect(*ApplyTo, Story, Effect, Binding); } }   // 后果（A-3g）
-			if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { break; }
+			if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening")) { break; }
 			const int32 Target = XWStory::FindPage(Story, Option.Goto);
 			Page = Target != INDEX_NONE ? Target : Page + 1;
 		}
@@ -362,36 +362,36 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	switch (Event.Kind)
 	{
 	case EWorldEventKind::Downed:
-		Note(World, TEXT("倒下"), Event.Person, Event.Other);
-		Note(World, TEXT("打倒敌人"), Event.Other, Event.Person);
+		Note(World, TEXT("Downed"), Event.Person, Event.Other);
+		Note(World, TEXT("Felled"), Event.Other, Event.Person);
 		break;
 	case EWorldEventKind::Rescued:
-		Note(World, TEXT("被救起"), Event.Person, Event.Other);
+		Note(World, TEXT("Rescued"), Event.Person, Event.Other);
 		break;
 	case EWorldEventKind::Promoted:
-		Note(World, TEXT("晋升"), Event.Person);
+		Note(World, TEXT("Promoted"), Event.Person);
 		break;
 	case EWorldEventKind::TrialDone:
-		if (Event.Count == 2) { Note(World, TEXT("通关神迹"), Event.Person); }
+		if (Event.Count == 2) { Note(World, TEXT("TrialCleared"), Event.Person); }
 		break;
 	case EWorldEventKind::CityAttacked:
 	{
 		const bool bAlready = World.StoryState.Pending.ContainsByPredicate([&Event](const FStoryPendingTrigger& P)
 		{
-			return P.Trigger == TEXT("城挨打") && P.City == Event.City && P.Turn == Event.Turn;
+			return P.Trigger == TEXT("CityAttacked") && P.City == Event.City && P.Turn == Event.Turn;
 		});
 		const FCity* Hit = World.GetCities().Find(Event.City);
-		if (!bAlready) { Note(World, TEXT("城挨打"), FPersonHandle(), FPersonHandle(), Event.City, Hit ? Hit->Civilization : FCivilizationHandle()); }   // 同一座城每回合只算一次
+		if (!bAlready) { Note(World, TEXT("CityAttacked"), FPersonHandle(), FPersonHandle(), Event.City, Hit ? Hit->Civilization : FCivilizationHandle()); }   // 同一座城每回合只算一次
 		break;
 	}
 	case EWorldEventKind::CityFounded:   // 编年史的「建城」不转世界事件（世界事件另记了一条「建城」）：从这里报（A-3g2 补）
-		Note(World, FString(TEXT("编年史.")) + GetChronicleKindName(EChronicleKind::CityFounded), Event.Person, FPersonHandle(), Event.City, Event.Civ);
+		Note(World, FString(TEXT("Chronicle.")) + GetChronicleKindId(EChronicleKind::CityFounded), Event.Person, FPersonHandle(), Event.City, Event.Civ);
 		break;
 	case EWorldEventKind::Chronicle:
 	{
 		const EChronicleKind Kind = (EChronicleKind)Event.ChronicleKind;
-		Note(World, FString(TEXT("编年史.")) + GetChronicleKindName(Kind), Event.Person, FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv);
-		if (Kind == EChronicleKind::CityCaptured) { Note(World, TEXT("城易主"), FPersonHandle(), FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv); }
+		Note(World, FString(TEXT("Chronicle.")) + GetChronicleKindId(Kind), Event.Person, FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv);
+		if (Kind == EChronicleKind::CityCaptured) { Note(World, TEXT("CityCaptured"), FPersonHandle(), FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv); }
 		break;
 	}
 	default:
@@ -530,7 +530,7 @@ void ListRoutes(const FXWWorld& World, const FStoryDef& Story, const FStoryBindi
 			Next.Path.Add(Visible[V] + 1);
 			Next.Texts = Step.Texts;
 			Next.Texts.Add(XWStory::FormatText(World, Option.Text, Binding));
-			if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { Next.Page = INDEX_NONE; }
+			if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening")) { Next.Page = INDEX_NONE; }
 			else
 			{
 				const int32 Target = XWStory::FindPage(Story, Option.Goto);
@@ -591,7 +591,7 @@ FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record)
 		if (!P.Options.IsValidIndex(Pick)) { break; }   // 剧情表改过，对不上了
 		const FStoryOption& Option = P.Options[Pick];
 		Texts.Add(XWStory::FormatText(World, Option.Text, Binding));
-		if (Option.Action == TEXT("关闭") || Option.Action == TEXT("跳过开场")) { break; }
+		if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening")) { break; }
 		const int32 Target = XWStory::FindPage(*Story, Option.Goto);
 		Page = Target != INDEX_NONE ? Target : Page + 1;
 	}
