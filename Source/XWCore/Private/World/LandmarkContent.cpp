@@ -195,7 +195,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FLandmarkDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			D.Prototype = T.Get(Row, C(TEXT("Prototype")));
 			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetLandmarkClassId, D.Class, OutErrors);
@@ -209,7 +209,7 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("ExtraReward")), D.bExtraReward, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);
 			D.EffectText = T.Get(Row, C(TEXT("EffectText")));
-			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" 至少 1 格")); }
+			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" at least 1 tile")); }
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}

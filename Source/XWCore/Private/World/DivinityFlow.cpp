@@ -137,8 +137,7 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World)
 	Scatter(World, Site, ToScatter);
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐ %s 陨落，释放神性 %.1f —— "
-			 "散落 %.1f｜留给原文明 %.1f"),
+		TEXT("[XW] %s fell, releasing %.1f divinity: scattered %.1f | left to the original civilization %.1f"),
 		*GodName, Total, ToScatter, ToTreasury);
 
 	return Total;
@@ -301,8 +300,7 @@ EApotheosisResult AscendToGodhood(FPersonHandle PersonHandle, FXWWorld& World,
 	}
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐ 准神「%s」**登临神位** —— 汲取神性 %.1f，"
-			 "理性 %.1f，清醒度 %.2f（⚠️ 成为**旧日**，不是古神）。"),
+		TEXT("[XW] Quasi-god %s ascended: drew %.1f divinity, reason %.1f, lucidity %.2f (became an Old One, not an Elder God)."),
 		*Name, Drawn, Reason, Drawn > 0.0f ? Reason / Drawn : 1.0f);
 
 	return EApotheosisResult::Done;

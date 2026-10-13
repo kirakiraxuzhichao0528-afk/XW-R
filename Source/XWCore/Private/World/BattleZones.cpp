@@ -339,7 +339,7 @@ void BeginRound(FXWWorld& World)
 
 	if (World.BattleZones.Num() > 0)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 回合：%d 个战斗区域、%d 个交战中的人"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %d battle zones, %d people engaged"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
 	}
 	AdvanceAll(World);
 

@@ -278,7 +278,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		if (Pending.Num() > Cap) { Pending.RemoveAt(Cap, Pending.Num() - Cap); }
 		int32 BattlesAsked = 0, ElitesAsked = 0, StoriesAsked = 0;
 		for (const FPending& P : Pending) { BattlesAsked += P.Request->Battles.Num(); ElitesAsked += P.Request->Elites.Num(); StoriesAsked += P.Request->Stories.Num(); }
-		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合调度：请求发 %d / 想发 %d（按平均 %.1f 秒算能发 %d 个）；战场沿用 %d 个、问 %d 个；精英问 %d 个、留在城里 %d 个；剧情问 %d 段"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Turn %d schedule: sent %d / wanted %d (at %.1f s average, %d fit); battles reused %d, asked %d; elites asked %d, staying in city %d; stories asked %d"),
 			Turn, Pending.Num(), Wanted, PerRequest, Cap, State->Skip.BattleIntents.Num(), BattlesAsked, ElitesAsked, State->Skip.Reserved.Num(), StoriesAsked);
 		State->StartedAt = FPlatformTime::Seconds();
 		State->Sent = Pending.Num();
@@ -324,7 +324,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					if (Self.IsValid() && Left > FMath::Max(3.0, S->Owner->AvgSeconds))
 					{
 						++*Attempt;
-						UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合「%s」：服务器回空（%.1f 秒），重问一次"), Request->Turn, *CivName, Reply.Seconds);
+						UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Turn %d %s: empty reply (%.1f s), asking again"), Request->Turn, *CivName, Reply.Seconds);
 						XWLLM::SendChat(Messages, Tools, *Self);
 						return;
 					}
@@ -424,9 +424,9 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				Line->SetArrayField(TEXT("missed"), Strings(Missed));
 				Line->SetArrayField(TEXT("issues"), Strings(Issues));
 				S->Owner->WriteLog(JsonLine(Line));
-				UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 第 %d 回合「%s」：%s，%.1f 秒，答 %d / %d 个决策点%s"), Request->Turn, *CivName,
-					Error.IsEmpty() ? TEXT("成功") : *(TEXT("失败：") + Error), Reply.Seconds, Parsed.Num(), Request->Questions.Num(),
-					*(FString(bFromText ? TEXT("（没调工具，从正文取）") : TEXT("")) + (Issues.Num() > 0 ? FString::Printf(TEXT("，%d 处对不上"), Issues.Num()) : FString())));
+				UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Turn %d %s: %s, %.1f s, answered %d / %d decision points%s"), Request->Turn, *CivName,
+					Error.IsEmpty() ? TEXT("ok") : *(TEXT("failed: ") + Error), Reply.Seconds, Parsed.Num(), Request->Questions.Num(),
+					*(FString(bFromText ? TEXT(" (no tool call, parsed from text)") : TEXT("")) + (Issues.Num() > 0 ? FString::Printf(TEXT(", %d mismatches"), Issues.Num()) : FString())));
 
 				if (--S->Outstanding <= 0) { Finish(S); }
 			};
@@ -443,7 +443,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 		const TSharedPtr<FTurnState> S = WeakState.Pin();
 		if (!S.IsValid() || !S->Owner || S->Owner->Current != S) { return false; }
 		if (FPlatformTime::Seconds() - S->StartedAt < S->Budget) { return true; }
-		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] 等了 %.0f 秒（预算）还有 %d 个请求没回来：这回合交给规则"), S->Budget, S->Outstanding);
+		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] Waited %.0f s (budget), %d requests still pending: rules take this turn"), S->Budget, S->Outstanding);
 		Finish(S);
 		return false;
 	}), 0.25f);
@@ -502,7 +502,7 @@ void FXWModelTurn::WaitBlocking()
 	}
 	if (Current.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] 等了 %.0f 秒（预算）还有 %d 个请求没回来：这回合交给规则"), Current->Budget, Current->Outstanding);
+		UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] Waited %.0f s (budget), %d requests still pending: rules take this turn"), Current->Budget, Current->Outstanding);
 		Finish(Current);
 	}
 }

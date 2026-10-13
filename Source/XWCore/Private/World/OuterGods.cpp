@@ -233,8 +233,7 @@ bool ProjectGod(FGodHandle GodHandle, FXWWorld& World)
 		//    而那与「它还没到」在画面上和日志里**完全一样**。
 		//    ⏳ 下一回合它还在 Star，会再试一次。
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️ %s 到了，但图上找不到与已有呓语**不重叠**的落点 —— "
-				 "它这一回合不投影、不发呓语（下回合再试）。"),
+			TEXT("[XW] %s arrived, but no spot on the map avoids overlapping existing murmurs; no projection or murmur this turn (retry next turn)."),
 			*God->Name);
 		return false;
 	}
@@ -243,7 +242,7 @@ bool ProjectGod(FGodHandle GodHandle, FXWWorld& World)
 
 	const FHexGrid& Grid = World.GetGrid();
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐ %s 的呓语投在地块 %d（%d, %d）—— 核心 %d 格、呓语半径 %d。"),
+		TEXT("[XW] %s murmur placed at tile %d (%d, %d): core %d tiles, murmur radius %d."),
 		*God->Name, Site,
 		Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 		1 + 3 * World.OuterGodParams.WhisperCoreRadius
@@ -377,7 +376,7 @@ bool TickBarrier(FXWWorld& World)
 	//    ⭐ 这是犹格的一次主动决策：**堵不如疏**。
 	//       ⭐ 它正好把世界观里那句「犹格**默许**极少数外神降临地球」落到了实处。
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐ 第 %d 回合，犹格**撤去**了屏障（%s）—— 堵不如疏。"),
+		TEXT("[XW] Turn %d: Yog lifted the barrier (%s)."),
 		Barrier.LiftedTurn, GetBarrierLiftReasonName(Reason));
 
 	// ⭐⭐ M8.5：进编年史 —— ⚠️ 这是全局节奏的分界点
@@ -615,9 +614,9 @@ int32 TickWhisper(FXWWorld& World)
 
 		const FGod* God = World.GetGods().Find(Person->BelievedGod);
 		UE_LOG(LogTemp, Log,
-			TEXT("[XW] ⭐⭐ 「%s」听了 %d 个回合的呓语 —— 他开始信奉 %s。"),
+			TEXT("[XW] %s heard the murmur for %d turns and now believes in %s."),
 			*Person->Name, Person->WhisperTurns,
-			God ? *God->Name : TEXT("⚠️ 一位查不到的神"));
+			God ? *God->Name : TEXT("an unknown god"));
 	}
 
 	return Converted;
@@ -753,7 +752,7 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 		// ⚠️ 2026-09-27（ER-6-11d d1-d）：打神挂起（H-142）—— 旧的「临时场外替身 + 3v3 演算器」随演算器退役删除；
 		//    以后做星空地图，照地面战斗的准则打（用户定）。现在拦截不开打。
 		(void)GodHandle;
-		UE_LOG(LogTemp, Log, TEXT("[XW] 拦截「%s」：打神挂起（H-142，等星空地图），这次不开打"), *God->Name);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Intercepted %s: god fights on hold (H-142, waiting for the star map); no fight this time"), *God->Name);
 		return EExpulsionResult::Suspended;
 	}
 

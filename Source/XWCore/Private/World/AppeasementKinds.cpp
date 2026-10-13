@@ -41,17 +41,17 @@ namespace
 				TSet<EAttribute> Distinct(D.Attributes);
 				if (D.Attributes.Num() != (int32)EAttribute::Num || Distinct.Num() != (int32)EAttribute::Num)
 				{
-					OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" 要把四维各写一次"));
+					OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" must list each attribute once"));
 					continue;
 				}
 			}
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
-			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
 			bool bDup = false;
 			for (EFeatureType F : D.Features) { if (SeenFeatures.Contains(F)) { bDup = true; } SeenFeatures.Add(F); }
 			for (EElevationType E : D.Elevations) { if (SeenElevations.Contains(E)) { bDup = true; } SeenElevations.Add(E); }
 			for (ETerrainType Te : D.Terrains) { if (SeenTerrains.Contains(Te)) { bDup = true; } SeenTerrains.Add(Te); }
-			if (bDup) { OutErrors.Add(T.Where(Row) + TEXT(" 有一种格已经归别的种类了（一种格只能开出一种）")); continue; }
+			if (bDup) { OutErrors.Add(T.Where(Row) + TEXT(" a tile type already belongs to another kind (each tile type yields one kind)")); continue; }
 			Ids.Add(D.Id);
 			Names.Add(D.Name);
 			Out.Add(MoveTemp(D));
@@ -62,21 +62,21 @@ namespace
 		{
 			if ((EFeatureType)F != EFeatureType::None && !SeenFeatures.Contains((EFeatureType)F))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 缺地貌「%s」对应的种类"), File, GetFeatureName((EFeatureType)F)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for feature \"%s\""), File, GetFeatureName((EFeatureType)F)));
 			}
 		}
 		for (int32 E = 0; E < (int32)EElevationType::Num; ++E)
 		{
 			if ((EElevationType)E != EElevationType::Flat && !SeenElevations.Contains((EElevationType)E))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 缺起伏「%s」对应的种类"), File, GetElevationName((EElevationType)E)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for elevation \"%s\""), File, GetElevationName((EElevationType)E)));
 			}
 		}
 		for (int32 Te = 0; Te < (int32)ETerrainType::Num; ++Te)
 		{
 			if ((ETerrainType)Te != ETerrainType::Ocean && !SeenTerrains.Contains((ETerrainType)Te))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 缺地形「%s」对应的种类"), File, GetTerrainName((ETerrainType)Te)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for terrain \"%s\""), File, GetTerrainName((ETerrainType)Te)));
 			}
 		}
 

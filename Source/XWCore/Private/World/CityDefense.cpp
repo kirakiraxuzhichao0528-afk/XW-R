@@ -207,13 +207,13 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	const FCivilization* From = World.GetEntities().FindCivilization(OldOwner);
 	if (bLiberation)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被解放，还给「%s」（从「%s」手里）"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s liberated, returned to %s (from %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
 		return true;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被「%s」占领（原属「%s」）"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s captured by %s (formerly %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
 	if (bConquest && World.IsOneCityCivilization(NewOwner))
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」只能有一座城：「%s」这回合内要摧毁或解放，回合结算时没处置的照规则处置"), To ? *To->Name : TEXT("?"), *CityName);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s can only have one city: %s must be razed or liberated this turn; otherwise rules decide at turn end"), To ? *To->Name : TEXT("?"), *CityName);
 	}
 
 	FChronicleEntry Entry;
@@ -359,7 +359,7 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
 		for (FDistrictHandle H : Handles) { World.GetDistricts().RemoveDistrict(H); }
 	}
 	World.GetCities().DestroyCity(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」被摧毁：%d 人变成无文明的人站到附近，%d 人找不到地方"), *CityName, Placed, Lost);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s razed: %d people became unaffiliated nearby, %d found no place"), *CityName, Placed, Lost);
 	return ERazeResult::Ok;
 }
 

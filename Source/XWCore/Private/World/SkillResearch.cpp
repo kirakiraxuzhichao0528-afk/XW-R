@@ -35,7 +35,7 @@ namespace
 			{
 				if (GlobalUniqueFrom(XWParams::Get<FSkillResearchParams>()) == ESkillGrade::Num)
 				{
-					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillResearch.GlobalUniqueFrom 要填 D / C / B / A / S，写的是「%s」"),
+					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillResearch.GlobalUniqueFrom must be D / C / B / A / S, got \"%s\""),
 						*XWParams::Get<FSkillResearchParams>().GlobalUniqueFrom.ToString()));
 				}
 			});
@@ -93,7 +93,7 @@ FName DrawBlueprint(FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHan
 	AddBlueprint(*Civ, Skill);
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s 抽到术式图纸「%s」（%s 级，候选 %d）"),
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s drew skill blueprint %s (grade %s, %d candidates)"),
 		*Civ->Name, Def ? *Def->Name : *Skill.ToString(), Def ? GetSkillGradeName(Def->Grade) : TEXT("?"), Candidates.Num());
 	return Skill;
 }
@@ -130,7 +130,7 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 		*Stock -= Cost;
 		Blueprint.bUnlocked = true;
 		OutUnlocked.Add(Blueprint.Skill);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s 解开了术式「%s」（%s 级，花 %.0f 点）"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s unlocked skill %s (grade %s, %.0f points)"),
 			*Civ->Name, *Def->Name, GetSkillGradeName(Def->Grade), Cost);
 	}
 }

@@ -52,7 +52,7 @@ int32 Tick(FXWWorld& World)
 	{
 		if (const FPerson* Person = World.GetEntities().FindPerson(H))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」老死了（%d 岁，寿命 %.0f）"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s died of old age (age %d, lifespan %.0f)"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
 		}
 		World.KillPerson(H);
 	}

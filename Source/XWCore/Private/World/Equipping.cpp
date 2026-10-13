@@ -231,7 +231,7 @@ int32 TickPickup(FXWWorld& World)
 			if (XWItems::MoveTo(World, H, FItemLocation::InCity(Nearest)))
 			{
 				++Picked;
-				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」捡起%s，送回「%s」"), *Person->Name,
+				UE_LOG(LogTemp, Log, TEXT("[XW] %s picked up %s, sent back to %s"), *Person->Name,
 					*XWItems::Describe(World, H), *World.GetCities().Find(Nearest)->Name);
 				FWorldEvent E;
 				E.Kind = EWorldEventKind::PickedUp;

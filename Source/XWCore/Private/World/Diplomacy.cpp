@@ -143,7 +143,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	}
 }
 
-static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "记账部分的类数要和 EOpinionSource 前几项对上");
+static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "the memory part must match the first entries of EOpinionSource");
 
 const TCHAR* GetDealItemKindName(EDealItemKind Kind)
 {
@@ -601,7 +601,7 @@ void TickDiplomacy(FXWWorld& World)
 			if (GetFaithFriction(Entities, Victim, Source) >= P.FrictionGuardLine && GetState(Entities, Victim, Source) == EDiplomaticState::Peace)
 			{
 				SetState(Entities, Victim, Source, EDiplomaticState::Guarded, Next);
-				UE_LOG(LogTemp, Log, TEXT("[XW] 信仰冲突：「%s」对「%s」的信仰摩擦 %.1f 过线，自动转戒备"),
+				UE_LOG(LogTemp, Log, TEXT("[XW] Faith conflict: friction of %s toward %s is %.1f, over the line; switching to Guarded"),
 					*Entities.FindCivilization(Victim)->Name, *Entities.FindCivilization(Source)->Name, GetFaithFriction(Entities, Victim, Source));
 			}
 		}
@@ -667,7 +667,7 @@ void TickDiplomacy(FXWWorld& World)
 				bMoved = World.PlacePersonAt(PersonHandle, T);
 				if (bMoved) { break; }
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW] 边界：「%s」站在不让进的领土里，%s"), *Person->Name, bMoved ? TEXT("传送到境外") : TEXT("10 格内找不到境外空格，留在原地"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] Borders: %s stands in closed territory, %s"), *Person->Name, bMoved ? TEXT("moved outside the border") : TEXT("no free tile outside within 10 tiles, staying"));
 			if (bMoved)
 			{
 				FWorldEvent E;
@@ -1161,8 +1161,8 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 		E.OtherCiv = By;
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 交易成交：「%s」→「%s」%d 项，「%s」→「%s」%d 项%s"),
-		*From->Name, *Entities.FindCivilization(By)->Name, Offer.Gives.Num(), *Entities.FindCivilization(By)->Name, *From->Name, Offer.Wants.Num(), Offer.bDemand ? TEXT("（索要）") : TEXT(""));
+	UE_LOG(LogTemp, Log, TEXT("[XW] Deal done: %s -> %s %d items, %s -> %s %d items%s"),
+		*From->Name, *Entities.FindCivilization(By)->Name, Offer.Gives.Num(), *Entities.FindCivilization(By)->Name, *From->Name, Offer.Wants.Num(), Offer.bDemand ? TEXT(" (demand)") : TEXT(""));
 	return EDealResult::Ok;
 }
 
@@ -1178,7 +1178,7 @@ void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizatio
 	Civ->Agreements.RemoveAt(Index);
 	AddMemory(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
 	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」违约：承诺期间对对方的城传教"), *World.GetEntities().FindCivilization(Preacher)->Name);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s broke a deal: preached to the other side during the promise"), *World.GetEntities().FindCivilization(Preacher)->Name);
 }
 
 

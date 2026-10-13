@@ -225,7 +225,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 
 		if (!Op.IsValid())
 		{
-			OutWhy = FString::Printf(TEXT("第 %d 条指令的动词是 None"), Index);
+			OutWhy = FString::Printf(TEXT("op %d verb is None"), Index);
 			return false;
 		}
 
@@ -239,7 +239,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			if (!bAllowed)
 			{
 				OutWhy = FString::Printf(
-					TEXT("第 %d 条（%s）带了 SubOps —— ⚠️ 只有挂触发器、施加状态、造成伤害、引爆、恢复能带"),
+					TEXT("op %d (%s) has SubOps; only AddTrigger, ApplyStatus, Damage, DetonateStatus, Heal may have them"),
 					Index, GetEffectVerbName(Op.Verb));
 				return false;
 			}
@@ -247,20 +247,20 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			{
 				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger || Op.SubOps[Sub].SubOps.Num() > 0)
 				{
-					OutWhy = FString::Printf(TEXT("第 %d 条的第 %d 条子指令又带了子指令或触发器 —— ⚠️ 不允许嵌套"), Index, Sub);
+					OutWhy = FString::Printf(TEXT("op %d sub-op %d has its own sub-ops or a trigger; nesting is not allowed"), Index, Sub);
 					return false;
 				}
 			}
 			FString SubWhy;
 			if (!ValidateEffectOps(Op.SubOps, SubWhy))
 			{
-				OutWhy = FString::Printf(TEXT("第 %d 条的子指令：%s"), Index, *SubWhy);
+				OutWhy = FString::Printf(TEXT("op %d sub-op: %s"), Index, *SubWhy);
 				return false;
 			}
 		}
 		if (Op.TickChance < 0.0f || Op.TickChance > 1.0f)
 		{
-			OutWhy = FString::Printf(TEXT("第 %d 条的每跳几率是 %.2f —— ⚠️ 必须在 [0, 1]"), Index, Op.TickChance);
+			OutWhy = FString::Printf(TEXT("op %d tick chance is %.2f; must be in [0, 1]"), Index, Op.TickChance);
 			return false;
 		}
 
@@ -270,14 +270,14 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			if (Op.ListenEvent == 0xFF)
 			{
 				OutWhy = FString::Printf(
-					TEXT("第 %d 条是触发器，⚠️ 但没说监听哪个事件节点"), Index);
+					TEXT("op %d is a trigger but does not say which event to listen to"), Index);
 				return false;
 			}
 
 			if (Op.SubOps.Num() == 0)
 			{
 				OutWhy = FString::Printf(
-					TEXT("第 %d 条是触发器，⚠️ 但 SubOps 是空的 —— 它什么也不会做"),
+					TEXT("op %d is a trigger but SubOps is empty; it does nothing"),
 					Index);
 				return false;
 			}
@@ -293,7 +293,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger)
 				{
 					OutWhy = FString::Printf(
-						TEXT("第 %d 条触发器的第 %d 条子指令又是触发器 —— ⚠️ 不允许嵌套"),
+						TEXT("op %d trigger sub-op %d is another trigger; nesting is not allowed"),
 						Index, Sub);
 					return false;
 				}
@@ -303,7 +303,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			FString SubWhy;
 			if (!ValidateEffectOps(Op.SubOps, SubWhy))
 			{
-				OutWhy = FString::Printf(TEXT("第 %d 条触发器内部：%s"), Index, *SubWhy);
+				OutWhy = FString::Printf(TEXT("op %d trigger body: %s"), Index, *SubWhy);
 				return false;
 			}
 		}
@@ -317,7 +317,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			if (C.Kind == EOpCondition::Chance && (C.Value < 0.0f || C.Value > 1.0f))
 			{
 				OutWhy = FString::Printf(
-					TEXT("第 %d 条的概率是 %.2f —— ⚠️ 必须在 [0, 1]"), Index, C.Value);
+					TEXT("op %d chance is %.2f; must be in [0, 1]"), Index, C.Value);
 				return false;
 			}
 		}
@@ -328,7 +328,7 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 		if (Op.Growth != EValueGrowth::None && FMath::IsNearlyZero(Op.GrowthStep))
 		{
 			OutWhy = FString::Printf(
-				TEXT("第 %d 条声明了增长方式，⚠️ 但步长是 0 —— 多半是填漏了"), Index);
+				TEXT("op %d declares growth but the step is 0; probably left out"), Index);
 			return false;
 		}
 	}

@@ -86,8 +86,8 @@ namespace
 			const int32 ErrorsBefore = OutErrors.Num();
 			FBuildingDef D;
 			D.Id = IdCell(Row, C(TEXT("Id")));
-			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填")); }
-			else if (Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); }
+			else if (Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 
 			int32 District = 0;
@@ -105,7 +105,7 @@ namespace
 				{
 					if (Name == GetBuildingAbilityId((EBuildingAbility)Index)) { D.Abilities.Add((EBuildingAbility)Index); bFound = true; break; }
 				}
-				if (!bFound) { OutErrors.Add(FString::Printf(TEXT("%s 没有能力「%s」"), *T.Where(Row, TEXT("Abilities")), *Name)); }
+				if (!bFound) { OutErrors.Add(FString::Printf(TEXT("%s no ability \"%s\""), *T.Where(Row, TEXT("Abilities")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Points"))), List);
 			for (const FString& Item : List)
@@ -113,7 +113,7 @@ namespace
 				FString PointId, Number;
 				if (!Item.Split(TEXT(" "), &PointId, &Number, ESearchCase::CaseSensitive, ESearchDir::FromEnd) || !Number.IsNumeric())
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 要写成「点数Id 数值」，写的是「%s」"), *T.Where(Row, TEXT("Points")), *Item));
+					OutErrors.Add(FString::Printf(TEXT("%s must be \"<point Id> <value>\", got \"%s\""), *T.Where(Row, TEXT("Points")), *Item));
 					continue;
 				}
 				D.PointsPerTurn.Add({ FName(*PointId.TrimStartAndEnd()), FCString::Atof(*Number) });
@@ -165,7 +165,7 @@ namespace
 		{
 			if (!D.Prerequisite.IsNone() && !Ids.Contains(D.Prerequisite))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 建筑「%s」的前置「%s」不在表里"), BuildingFile, *D.Id.ToString(), *D.Prerequisite.ToString()));
+				OutErrors.Add(FString::Printf(TEXT("%s building \"%s\" prerequisite \"%s\" is not in the table"), BuildingFile, *D.Id.ToString(), *D.Prerequisite.ToString()));
 			}
 		}
 
@@ -186,7 +186,7 @@ namespace
 				{
 					if (!D.FuelResource.IsNone() && !XWResources::Find(D.FuelResource))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 建筑「%s」的燃料「%s」不在资源表里"), BuildingFile, *D.Id.ToString(), *D.FuelResource.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s building \"%s\" fuel \"%s\" is not in the resource table"), BuildingFile, *D.Id.ToString(), *D.FuelResource.ToString()));
 					}
 				}
 			});

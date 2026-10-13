@@ -84,13 +84,13 @@ bool FAuthoredCharacter::Validate(FString& OutWhy) const
 	//    别让一个 0 容量的角色静悄悄进到世界里。
 	if (Name.IsEmpty())
 	{
-		OutWhy = TEXT("没有名字");
+		OutWhy = TEXT("no name");
 		return false;
 	}
 
 	if (ReasonCapacity < 0.0f)
 	{
-		OutWhy = FString::Printf(TEXT("「%s」的理性容量是负数（%.1f）"), *Name, ReasonCapacity);
+		OutWhy = FString::Printf(TEXT("%s has negative reason capacity (%.1f)"), *Name, ReasonCapacity);
 		return false;
 	}
 
@@ -99,7 +99,7 @@ bool FAuthoredCharacter::Validate(FString& OutWhy) const
 		if (AttributeGrowth[Index] <= 0.0f)
 		{
 			OutWhy = FString::Printf(
-				TEXT("「%s」的%s成长是 %.2f —— ⚠️ 必须为正，否则那一维永远是 0"),
+				TEXT("%s growth of %s is %.2f; must be positive or that attribute stays 0"),
 				*Name, GetAttributeName((EAttribute)Index), AttributeGrowth[Index]);
 			return false;
 		}
@@ -107,7 +107,7 @@ bool FAuthoredCharacter::Validate(FString& OutWhy) const
 
 	if (Age <= 0)
 	{
-		OutWhy = FString::Printf(TEXT("「%s」的年龄是 %d"), *Name, Age);
+		OutWhy = FString::Printf(TEXT("%s age is %d"), *Name, Age);
 		return false;
 	}
 

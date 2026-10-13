@@ -59,7 +59,7 @@ void AXWCM2DMakerGameMode::BuildPlatform()
 	UStaticMesh* Tile = PlatformTile.LoadSynchronous();
 	if (!Tile)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CM2DMaker] 平台瓦片加载不到：%s"),
+		UE_LOG(LogTemp, Warning, TEXT("[CM2DMaker] Platform tile failed to load: %s"),
 			*PlatformTile.ToString());
 		return;
 	}
@@ -210,7 +210,7 @@ void AXWCM2DMakerGameMode::SetupCamera()
 			PC->SetViewTarget(Camera);
 		}
 		UE_LOG(LogTemp, Log,
-			TEXT("[CM2DMaker] 角色高 %.1f uu，占比 %.2f → 相机距离 %.1f，平台顶面 Z=%.1f"),
+			TEXT("[CM2DMaker] Character height %.1f uu, ratio %.2f -> camera distance %.1f, platform top Z=%.1f"),
 			CharHeight, Fraction, Distance, PlatformTopZ);
 	}
 }
@@ -348,7 +348,7 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 		return false;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[CM2DMaker] 已保存角色「%s」，共 %d 个 → %s"),
+	UE_LOG(LogTemp, Log, TEXT("[CM2DMaker] Saved character \"%s\", %d in total -> %s"),
 		*CharacterName, Entries.Num(), *Path);
 	OutError.Empty();
 	return true;

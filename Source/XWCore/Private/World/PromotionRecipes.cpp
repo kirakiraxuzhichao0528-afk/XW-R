@@ -38,16 +38,16 @@ namespace
 			{
 				const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(Name);
 				if (Kind) { D.Kinds.Add(Kind->Id); }
-				else { OutErrors.Add(FString::Printf(TEXT("%s 不认识安抚物「%s」"), *T.Where(Row, TEXT("Kinds")), *Name.ToString())); }
+				else { OutErrors.Add(FString::Printf(TEXT("%s unknown appeasement \"%s\""), *T.Where(Row, TEXT("Kinds")), *Name.ToString())); }
 			}
 			if (OutErrors.Num() != Before) { continue; }
 
-			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" 不是途径表里的途径")); continue; }
-			if (Seen.Contains(TPair<ESequenceRank, FName>(D.From, D.Pathway))) { OutErrors.Add(T.Where(Row) + TEXT(" 这条途径的这一阶重复了")); continue; }
+			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" is not a pathway in the pathway table")); continue; }
+			if (Seen.Contains(TPair<ESequenceRank, FName>(D.From, D.Pathway))) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate rank for this pathway")); continue; }
 			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(D.From);
 			if (D.Kinds.Num() > 0 && (!Cost || Cost->Count != D.Kinds.Num()))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kinds")) + TEXT(" 种数要等于 SequencePromotion.csv 那一阶的件数"));
+				OutErrors.Add(T.Where(Row, TEXT("Kinds")) + TEXT(" kind count must equal the piece count of that rank in SequencePromotion.csv"));
 				continue;
 			}
 			Seen.Add(TPair<ESequenceRank, FName>(D.From, D.Pathway));

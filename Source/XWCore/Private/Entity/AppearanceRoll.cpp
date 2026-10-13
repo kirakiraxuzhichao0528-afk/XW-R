@@ -124,7 +124,7 @@ namespace
 				: Which == GetAppearanceColorId(EAppearanceColor::Hair) ? &Hair : nullptr;
 			if (!Target)
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 只能填 肤色 / 发色，写的是「%s」"), *T.Where(Row, TEXT("Palette")), *Which));
+				OutErrors.Add(FString::Printf(TEXT("%s must be Skin / Hair, got \"%s\""), *T.Where(Row, TEXT("Palette")), *Which));
 				continue;
 			}
 
@@ -133,7 +133,7 @@ namespace
 				&& Algo::AllOf(Text.RightChop(1), [](TCHAR C) { return FChar::IsHexDigit(C); });
 			if (!bHexOk)
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 要写成 #RRGGBB，写的是「%s」"), *T.Where(Row, TEXT("Color")), *Text));
+				OutErrors.Add(FString::Printf(TEXT("%s must be #RRGGBB, got \"%s\""), *T.Where(Row, TEXT("Color")), *Text));
 				continue;
 			}
 
@@ -145,13 +145,13 @@ namespace
 			Target->Entries.Add(MoveTemp(Entry));
 		}
 
-		if (Skin.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s 一个肤色都没有"), PaletteFile)); }
-		if (Hair.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s 一个发色都没有"), PaletteFile)); }
+		if (Skin.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s has no skin color"), PaletteFile)); }
+		if (Hair.Entries.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s has no hair color"), PaletteFile)); }
 		const bool bAnyDarkSkin = Skin.Entries.ContainsByPredicate([](const FAppearancePaletteEntry& E) { return E.bDark; });
 		const bool bAnyDarkHair = Hair.Entries.ContainsByPredicate([](const FAppearancePaletteEntry& E) { return E.bDark; });
 		if (bAnyDarkSkin && !bAnyDarkHair)
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 有深肤色，却没有一个标了深色的发色（深肤色只从深色发里挑）"), PaletteFile));
+			OutErrors.Add(FString::Printf(TEXT("%s has dark skin colors but no hair color marked dark (dark skin only picks dark hair)"), PaletteFile));
 		}
 		// 出错时留空表：RollColors 见空表就不染色，开局检查已经拦下
 		if (bAnyDarkSkin && !bAnyDarkHair) { Skin = FPalette(); Hair = FPalette(); }

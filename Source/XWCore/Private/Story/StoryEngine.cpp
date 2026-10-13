@@ -135,7 +135,7 @@ namespace
 	void ApplyEffect(FXWWorld& World, const FStoryDef& Story, const FStoryEffect& E, const FStoryBinding& Binding)
 	{
 		const TArray<FString>& A = E.Args;
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果：%s"), *Story.Id, *E.Text);
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect: %s"), *Story.Id, *E.Text);
 		if (E.Name == TEXT("AddClamor")) { World.PendingStoryClamor += FCString::Atof(*A[0]); return; }
 		if (E.Name == TEXT("ScheduleStory"))
 		{
@@ -146,7 +146,7 @@ namespace
 		}
 		const FPersonHandle Who = Binding.Roles.FindRef(E.Who);
 		FPerson* P = World.GetEntities().FindPerson(Who);
-		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」后果「%s」：「%s」不在了，跳过"), *Story.Id, *E.Text, *E.Who); return; }
+		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": %s is gone, skipped"), *Story.Id, *E.Text, *E.Who); return; }
 		FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 		if (E.Name == TEXT("AddExperience"))
 		{
@@ -255,7 +255,7 @@ namespace
 			&& World.GetEntities().FindPerson(Record.Roles[0].Person) != nullptr;
 		const FString Id = Record.Id;
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 第 %d 回合「%s」发生：%s"), Record.Turn, *Record.Id, *Record.Summary);
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] Turn %d %s happened: %s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
 		if (bPlayer) { return; }
 		if (bModelCandidate)   // 只有一条路线（没有真的抉择）就不问
@@ -265,7 +265,7 @@ namespace
 			if (Routes.Num() >= 2)
 			{
 				if (FStoryRecord* Added = FindMutable(World, Id)) { Added->bAwaitingModel = true; }
-				UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」等大模型选（下回合）"), *Id);
+				UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s waits for the model to choose (next turn)"), *Id);
 				return;
 			}
 		}
@@ -289,7 +289,7 @@ namespace
 				const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, World.StoryState.Records[I]));
 				if (FStoryRecord* Again = FindMutable(World, Id)) { Again->Choices = Choices; }
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」大模型没答上，替选第一项"), *Id);
+			UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s: the model did not answer; first option chosen"), *Id);
 		}
 	}
 
@@ -433,7 +433,7 @@ void Resolve(FXWWorld& World, bool bTurnStart)
 			Item.Turn = World.GetCurrentTurn();
 			FStoryBinding Binding;
 			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }
-			else { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 安排的「%s」到期时条件不满足，作废"), *S.Id); }
+			else { UE_LOG(LogTemp, Log, TEXT("[XW.Story] Scheduled %s: conditions not met when due, dropped"), *S.Id); }
 		}
 	}
 }
@@ -480,7 +480,7 @@ EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FStrin
 	const FStoryBinding Binding = MakeBinding(World, *Record);
 	TArray<int32> Walked;
 	Walk(World, *XWStory::FindStory(Id), Binding, &Path, Walked, &World);   // 后果（A-3g）
-	UE_LOG(LogTemp, Log, TEXT("[XW.Story] 玩家给「%s」选了 %d 次"), *Id, Path.Num());
+	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Player choices for %s: %d"), *Id, Path.Num());
 	return EStoryChoiceResult::Ok;
 }
 
@@ -495,7 +495,7 @@ void AutoChooseAwaiting(FXWWorld& World)
 			const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, Record));   // 后果在这里执行（A-3g）
 			if (FStoryRecord* Again = FindMutable(World, Record.Id)) { Again->Choices = Choices; }
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] 「%s」玩家没选，回合推进时替选第一项"), *Record.Id);
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s: player did not choose; first option chosen on turn advance"), *Record.Id);
 	}
 }
 
@@ -564,7 +564,7 @@ void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip)
 		else
 		{
 			Choices = PlayAsAI(World, *Story, Binding);
-			UE_LOG(LogTemp, Log, TEXT("[XW.Story] 大模型给「%s」选的路线走不通了，替选第一项"), *Id);
+			UE_LOG(LogTemp, Log, TEXT("[XW.Story] Route chosen by the model for %s no longer works; first option chosen"), *Id);
 		}
 		if (FStoryRecord* Again = FindMutable(World, Id))
 		{
@@ -572,7 +572,7 @@ void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip)
 			Again->bByModel = bOk;
 			Again->ModelReason = bOk ? A.Value.Reason : FString();
 		}
-		if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] 大模型给「%s」选了 %d 次：%s"), *Id, Choices.Num(), *A.Value.Reason); }
+		if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] Model choices for %s: %d (%s)"), *Id, Choices.Num(), *A.Value.Reason); }
 	}
 }
 
@@ -606,7 +606,7 @@ const FStoryRecord* FindRecord(const FXWWorld& World, const FString& Id)
 void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLines)
 {
 	const TArray<FStoryRecord>& Records = World.StoryState.Records;
-	OutLines.Add(FString::Printf(TEXT("剧情记录：共 %d 段（待结算的触发 %d 个）"), Records.Num(), World.StoryState.Pending.Num()));
+	OutLines.Add(FString::Printf(TEXT("Story records: %d (pending triggers %d)"), Records.Num(), World.StoryState.Pending.Num()));
 	for (int32 I = FMath::Max(0, Records.Num() - FMath::Max(1, Count)); I < Records.Num(); ++I)
 	{
 		const FStoryRecord& R = Records[I];
@@ -617,8 +617,8 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 		const FCivilization* Civ = World.GetEntities().FindCivilization(R.Civ);
 		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("（等玩家选）")) : R.bAwaitingModel ? FString(TEXT("（等大模型选）"))
 			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" → ")) : TEXT("（没有抉择）"), R.bByPlayer ? TEXT("（玩家）") : R.bByModel ? TEXT("（大模型）") : TEXT(""));
-		OutLines.Add(FString::Printf(TEXT("  第 %d 回合「%s」%s｜%s｜选了 %s｜%s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT("（%s）"), *Civ->Name) : TEXT(""),
-			Roles.Num() > 0 ? *FString::Join(Roles, TEXT("、")) : TEXT("无角色"), *Chosen, *R.Summary));
+		OutLines.Add(FString::Printf(TEXT("  turn %d %s%s | %s | chose %s | %s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT(" (%s)"), *Civ->Name) : TEXT(""),
+			Roles.Num() > 0 ? *FString::Join(Roles, TEXT(", ")) : TEXT("no roles"), *Chosen, *R.Summary));
 	}
 }
 

@@ -347,8 +347,8 @@ namespace
 			if (Find(Tag) != nullptr) { return true; }
 
 			OutWhy = FString::Printf(
-				TEXT("第 %d 条的%s用了状态名「%s」—— ⚠️ 它不在状态定义表里")
-				TEXT("（⭐ 多半是随手编了个同义词，去 `StatusTable.cpp` 查正名）"),
+				TEXT("op %d %s uses status \"%s\", which is not in the status table")
+				TEXT(" (probably a made-up synonym; look up the real Id in StatusTable.cpp)"),
 				Index, Where, *Tag.ToString());
 			return false;
 		};

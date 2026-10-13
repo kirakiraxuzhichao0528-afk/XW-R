@@ -172,7 +172,7 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 	const TSharedPtr<FJsonObject>* SkipObj = nullptr;
 	if (!Root.IsValid() || !Root->TryGetNumberField(TEXT("turn"), OutTurn) || !Root->TryGetObjectField(TEXT("skip"), SkipObj))
 	{
-		OutError = TEXT("这一行不是回放日志（要有 turn、skip）");
+		OutError = TEXT("this line is not a replay log entry (needs turn and skip)");
 		return false;
 	}
 	const TSharedPtr<FJsonObject>& S = *SkipObj;
@@ -203,7 +203,7 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 				{
 					FXWCommand Command;
 					FString Error;
-					if (!XWCommand::FromJson(World, C->AsString(), Command, Error)) { OutError = TEXT("指令读不回来：") + Error; return false; }
+					if (!XWCommand::FromJson(World, C->AsString(), Command, Error)) { OutError = TEXT("command cannot be read: ") + Error; return false; }
 					A.Commands.Add(MoveTemp(Command));
 				}
 			}

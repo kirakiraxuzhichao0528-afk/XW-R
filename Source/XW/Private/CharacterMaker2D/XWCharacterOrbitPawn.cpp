@@ -59,11 +59,9 @@ void AXWCharacterOrbitPawn::LogDiagnostics(const TCHAR* Tag) const
 	}
 
 	UE_LOG(LogTemp, Display,
-		TEXT("[XWOrbit:%s] 视角目标=%s｜视口 %.0fx%.0f（宽高比 %.3f）｜"
-			 "FOV %.1f｜焦点 (%.0f,%.0f,%.0f)｜距离 %.0f｜"
-			 "相机世界位置 (%.0f,%.0f,%.0f)｜俯仰 %.1f 偏航 %.1f"),
+		TEXT("[XWOrbit:%s] view target=%s | viewport %.0fx%.0f (aspect %.3f) | FOV %.1f | focus (%.0f,%.0f,%.0f) | distance %.0f | camera world position (%.0f,%.0f,%.0f) | pitch %.1f yaw %.1f"),
 		Tag,
-		ViewTarget ? *ViewTarget->GetName() : TEXT("（无）"),
+		ViewTarget ? *ViewTarget->GetName() : TEXT("(none)"),
 		ViewportSize.X, ViewportSize.Y, GetViewportAspect(),
 		Camera ? Camera->FieldOfView : -1.0f,
 		Focus.X, Focus.Y, Focus.Z, CurrentDistance,
@@ -143,7 +141,7 @@ void AXWCharacterOrbitPawn::RecomputeDistance()
 	if (Distance > MaxDistance + 1.0f)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWOrbit] ⚠️ 取景需要 %.0f，但 MaxDistance 只有 %.0f —— 被夹掉了，画面会欠一圈。"),
+			TEXT("[XWOrbit] Framing needs %.0f but MaxDistance is only %.0f; clamped, the shot will be too tight."),
 			Distance, MaxDistance);
 	}
 
@@ -263,8 +261,7 @@ void AXWCharacterOrbitPawn::Tick(float DeltaSeconds)
 		{
 			const FVector Loc = CamMgr->GetCameraLocation();
 			UE_LOG(LogTemp, Display,
-				TEXT("[XWOrbit:实际渲染] 相机管理器 FOV %.1f｜位置 (%.0f,%.0f,%.0f)｜"
-					 "朝向 %s｜臂长 %.0f｜组件 FOV %.1f"),
+				TEXT("[XWOrbit:Rendered] camera manager FOV %.1f | position (%.0f,%.0f,%.0f) | rotation %s | arm length %.0f | component FOV %.1f"),
 				CamMgr->GetFOVAngle(), Loc.X, Loc.Y, Loc.Z,
 				*CamMgr->GetCameraRotation().ToCompactString(),
 				SpringArm ? SpringArm->TargetArmLength : -1.0f,

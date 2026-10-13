@@ -135,7 +135,7 @@ bool FRollDistribution::Validate(FString& OutWhy) const
 {
 	if (Bands.Num() == 0)
 	{
-		OutWhy = TEXT("分布是空的 —— 一个档都没有");
+		OutWhy = TEXT("distribution is empty: no bands");
 		return false;
 	}
 
@@ -146,21 +146,21 @@ bool FRollDistribution::Validate(FString& OutWhy) const
 		if (Band.Min > Band.Max)
 		{
 			OutWhy = FString::Printf(
-				TEXT("第 %d 档的下限 %.2f 大于上限 %.2f"), Index, Band.Min, Band.Max);
+				TEXT("band %d min %.2f is greater than max %.2f"), Index, Band.Min, Band.Max);
 			return false;
 		}
 
 		if (Band.Weight < 0.0f)
 		{
 			OutWhy = FString::Printf(
-				TEXT("第 %d 档的权重是负数（%.2f）"), Index, Band.Weight);
+				TEXT("band %d weight is negative (%.2f)"), Index, Band.Weight);
 			return false;
 		}
 
 		if (Band.Shape == ERollShape::Normal && Band.Deviation <= 0.0f)
 		{
 			OutWhy = FString::Printf(
-				TEXT("第 %d 档是正态档，但标准差是 %.2f（必须为正）"),
+				TEXT("band %d is Normal but deviation is %.2f (must be positive)"),
 				Index, Band.Deviation);
 			return false;
 		}
@@ -168,14 +168,14 @@ bool FRollDistribution::Validate(FString& OutWhy) const
 		if (Band.Shape == ERollShape::PowerLow && Band.Skew <= 0.0f)
 		{
 			OutWhy = FString::Printf(
-				TEXT("第 %d 档是幂偏斜档，但指数是 %.2f（必须为正）"), Index, Band.Skew);
+				TEXT("band %d is PowerLow but exponent is %.2f (must be positive)"), Index, Band.Skew);
 			return false;
 		}
 	}
 
 	if (TotalWeight() <= KINDA_SMALL_NUMBER)
 	{
-		OutWhy = TEXT("所有档的权重加起来是 0 —— 抽不出任何一档");
+		OutWhy = TEXT("band weights sum to 0; nothing can be drawn");
 		return false;
 	}
 

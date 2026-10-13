@@ -484,7 +484,7 @@ void AXWMapRenderer::ApplyVertexColorMaterial()
 	}
 
 	UE_LOG(LogTemp, Warning,
-		TEXT("[XWMapRenderer] 找不到顶点色材质，地形颜色不会显示（几何仍然可见）"));
+		TEXT("[XWMapRenderer] Vertex color material not found; terrain colors will not show (geometry still visible)"));
 }
 
 void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGenContext* GenContext)
@@ -733,7 +733,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	ApplyVertexColorMaterial();
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XWMapRenderer] 已构建 %d 格 × %d 份，共 %d 顶点 / %d 三角"),
+		TEXT("[XWMapRenderer] Built %d tiles x %d copies, %d vertices / %d triangles"),
 		TileCount, CopyCount, Vertices.Num(), Triangles.Num() / 3);
 
 	RebuildLandmarkOverlay(Result);
@@ -953,7 +953,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		{
 			if (Warned.Contains(What)) { return; }
 			Warned.Add(What);
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] 模型%s：%s（MapModels.csv）"), Why, *What);
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Model %s: %s (MapModels.csv)"), Why, *What);
 		};
 		UMaterialInterface* DecorMaterial = nullptr;
 		bool bDecorMaterialLoaded = false;
@@ -1673,8 +1673,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	if (!MeshFlat || !MeshWater)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMapRenderer] 找不到 KayKit 地块素材，本次不铺地块。")
-			TEXT("先跑 Scripts/import_kaykit_all.py"));
+			TEXT("[XWMapRenderer] KayKit tile assets not found; no tiles placed this time.")
+			TEXT("Run Scripts/import_kaykit_all.py first"));
 		return;
 	}
 
@@ -2224,7 +2224,7 @@ bool AXWMapRenderer::ApplyWaterPreset(EXWWaterPreset Preset)
 		if (!Sea)
 		{
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMapRenderer] 水体预设的海面材质加载失败：%s"),
+				TEXT("[XWMapRenderer] Water preset sea material failed to load: %s"),
 				*XWWaterMaterialPath(Row.Style, TEXT("")));
 			return false;
 		}
@@ -2248,7 +2248,7 @@ bool AXWMapRenderer::ApplyWaterPreset(EXWWaterPreset Preset)
 		return true;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] 水体预设表里没有这一条"));
+	UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] Water preset not in the table"));
 	return false;
 }
 
@@ -2357,7 +2357,7 @@ void AXWMapRenderer::RestoreLevelSkyActors()
 	if (HiddenSkyActors.Num() > 0)
 	{
 		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapRenderer] 已恢复 %d 个此前被隐藏的关卡 Actor"),
+			TEXT("[XWMapRenderer] Restored %d previously hidden level actors"),
 			HiddenSkyActors.Num());
 	}
 	HiddenSkyActors.Reset();
@@ -2447,7 +2447,7 @@ void AXWMapRenderer::HideLevelSkyActors()
 	if (Hidden > 0)
 	{
 		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapRenderer] 已隐藏 %d 个关卡自带的默认天空件（未删除）"), Hidden);
+			TEXT("[XWMapRenderer] Hid %d default sky actors of the level (not deleted)"), Hidden);
 	}
 }
 
@@ -2486,7 +2486,7 @@ namespace
 			else if (Key == TEXT("VeilLift")) { C.VeilLift = V; }
 			else if (Key == TEXT("VeilGrey")) { C.VeilGrey = FMath::Clamp(V, 0.0f, 1.0f); }
 			else if (Key == TEXT("VeilAlpha")) { C.VeilAlpha = FMath::Clamp(V, 0.0f, 1.0f); }
-			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识：") + Key); }
+			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown: ") + Key); }
 		}
 		FogConfigStorage() = C;
 		FogConfigLoaded() = true;
@@ -2617,8 +2617,8 @@ void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Vie
 	{
 		FogMeshComponent->CreateMeshSection(1, Veil.V, Veil.T, Veil.N, Veil.UV, Veil.Col, Veil.Tan, false);
 		if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFog.M_XWFog"))) { FogMeshComponent->SetMaterial(1, M); }
-		else { FogMeshComponent->SetMeshSectionVisible(1, false); UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] 找不到 M_XWFog，灰纱不画（跑 Scripts/create_xw_fog_material.py）")); }
+		else { FogMeshComponent->SetMeshSectionVisible(1, false); UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] M_XWFog not found; fog veil not drawn (run Scripts/create_xw_fog_material.py)")); }
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XWFog] 重建：块 %d 格 · 纱 %d 格 · 顶点 %d · 用时 %.1f 毫秒"), FogState.Num() - FogState.FilterByPredicate([](uint8 X) { return X != 1; }).Num(),
+	UE_LOG(LogTemp, Display, TEXT("[XWFog] Rebuilt: blocks %d tiles, veil %d tiles, %d vertices, %.1f ms"), FogState.Num() - FogState.FilterByPredicate([](uint8 X) { return X != 1; }).Num(),
 		FogState.FilterByPredicate([](uint8 X) { return X == 2; }).Num(), Solid.V.Num() + Veil.V.Num(), (FPlatformTime::Seconds() - FogStart) * 1000.0);
 }

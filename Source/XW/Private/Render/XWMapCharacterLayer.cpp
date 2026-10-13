@@ -106,8 +106,8 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	{
 		bWarnedCapped = true;
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMapCharacterLayer] 地图上 %d 人，超过上限 %d —— ")
-			TEXT("多出来的这一轮只画白膜锥子。要全画就调高 MaxCharacters（先量帧数）"),
+			TEXT("[XWMapCharacterLayer] %d people on the map, over the cap %d; ")
+			TEXT("the extra ones are drawn as placeholder cones this round. Raise MaxCharacters to draw all (measure frame time first)"),
 			OnMapCount, MaxCharacters);
 	}
 
@@ -117,7 +117,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	{
 		LastLoggedCount = PlacedCount;
 		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapCharacterLayer] 纸娃娃 %d 个（地图上 %d 人｜池子里闲着 %d 个）"),
+			TEXT("[XWMapCharacterLayer] %d paper dolls (%d people on the map | %d idle in the pool)"),
 			PlacedCount, OnMapCount, FreePool.Num());
 	}
 
@@ -183,8 +183,8 @@ AXWCM2DCharacterActor* AXWMapCharacterLayer::Acquire()
 		{
 			bWarnedNoAssets = true;
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMapCharacterLayer] CM2D 骨架建不出来（数据资产缺失？）——")
-				TEXT(" 地图上的人退回白膜锥子。先跑 Scripts/import_2d_charactermaker.py"));
+				TEXT("[XWMapCharacterLayer] CM2D rig cannot be built (missing data asset?);")
+				TEXT(" people on the map fall back to placeholder cones. Run Scripts/import_2d_charactermaker.py first"));
 		}
 		Spawned->Destroy();
 		return nullptr;

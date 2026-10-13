@@ -411,19 +411,19 @@ namespace
 		FString Text;
 		if (!FFileHelper::LoadFileToString(Text, *Path))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 读不到"), *Name));
+			OutErrors.Add(FString::Printf(TEXT("%s cannot be read"), *Name));
 			return false;
 		}
 		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 		if (!FJsonSerializer::Deserialize(Reader, Out) || !Out.IsValid())
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 不是合法的 JSON：%s"), *Name, *Reader->GetErrorMessage()));
+			OutErrors.Add(FString::Printf(TEXT("%s is not valid JSON: %s"), *Name, *Reader->GetErrorMessage()));
 			return false;
 		}
 		int32 Version = 0;
 		if (!Out->TryGetNumberField(TEXT("Version"), Version) || Version != FormatVersion)
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 的 Version 要是 %d"), *Name, FormatVersion));
+			OutErrors.Add(FString::Printf(TEXT("%s Version must be %d"), *Name, FormatVersion));
 			return false;
 		}
 		return true;
@@ -454,18 +454,18 @@ namespace
 	{
 		OutField = nullptr;
 		FString Who, Path;
-		if (!Text.Split(TEXT("."), &Who, &Path)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」要写成「谁.字段」"), *Text)); } return false; }
-		if (!Ctx.IsWho(Who)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」里的「%s」不是这段的角色，也不是「世界」"), *Text, *Who)); } return false; }
+		if (!Text.Split(TEXT("."), &Who, &Path)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\" must be written as <who>.<field>"), *Text)); } return false; }
+		if (!Ctx.IsWho(Who)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is neither a role of this story nor World"), *Text, *Who)); } return false; }
 		FString Param;
 		const FField* Field = FindField(Path, Param);
-		if (!Field) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」里的字段「%s」没登记"), *Text, *Path)); } return false; }
+		if (!Field) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": field \"%s\" is not registered"), *Text, *Path)); } return false; }
 		if (Field->bPerson != (Who != WorldWho))
 		{
-			if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」是%s的字段"), *Text, *Field->Name, Field->bPerson ? TEXT("人") : TEXT("World"))); }
+			if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is a field of %s"), *Text, *Field->Name, Field->bPerson ? TEXT("a person") : TEXT("World"))); }
 			return false;
 		}
-		if (Field->bParam && Param.IsEmpty()) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」后面要写参数（%s.种类）"), *Text, *Field->Name, *Field->Name)); } return false; }
-		if (FString ParamError; Field->CheckParam && !Field->CheckParam(Param, ParamError)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("「%s」：%s"), *Text, *ParamError)); } return false; }
+		if (Field->bParam && Param.IsEmpty()) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" needs a parameter (%s.<kind>)"), *Text, *Field->Name, *Field->Name)); } return false; }
+		if (FString ParamError; Field->CheckParam && !Field->CheckParam(Param, ParamError)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": %s"), *Text, *ParamError)); } return false; }
 		Out.bField = true;
 		Out.Who = Who;
 		Out.Field = Field->Name;
@@ -505,7 +505,7 @@ namespace
 		Out.Text = Raw.TrimStartAndEnd();
 		TArray<FString> Parts;
 		Out.Text.ParseIntoArrayWS(Parts);
-		if (Parts.Num() == 0) { Ctx.Error(TEXT("条件是空的一行")); return; }
+		if (Parts.Num() == 0) { Ctx.Error(TEXT("empty condition line")); return; }
 
 		const FField* LeftField = nullptr;
 		if (!ParseFieldRef(Parts[0], Out.Left, LeftField, Ctx, true)) { return; }
@@ -521,12 +521,12 @@ namespace
 			bool bFound = false;
 			for (const TPair<const TCHAR*, EStoryCompare>& Op : Ops) { if (Parts[1] == Op.Key) { Out.Compare = Op.Value; bFound = true; break; } }
 			if (!bFound) { Ctx.Error(FString::Printf(TEXT("\"%s\": unknown comparison \"%s\" (== != >= <= > < contains)"), *Out.Text, *Parts[1])); return; }
-			if (Parts.Num() < 3) { Ctx.Error(FString::Printf(TEXT("「%s」：比较后面少了值"), *Out.Text)); return; }
+			if (Parts.Num() < 3) { Ctx.Error(FString::Printf(TEXT("\"%s\": value missing after the comparison"), *Out.Text)); return; }
 		}
 		if (!CompareAllowed(LeftField->Type, Out.Compare))
 		{
-			Ctx.Error(FString::Printf(TEXT("「%s」：「%s」是%s，不能用「%s」"), *Out.Text, *LeftField->Name, ValueTypeName(LeftField->Type),
-				Out.Compare == EStoryCompare::None ? TEXT("只写字段") : GetStoryCompareText(Out.Compare)));
+			Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is %s, cannot use \"%s\""), *Out.Text, *LeftField->Name, ValueTypeName(LeftField->Type),
+				Out.Compare == EStoryCompare::None ? TEXT("field alone") : GetStoryCompareText(Out.Compare)));
 			return;
 		}
 		if (Out.Compare == EStoryCompare::None) { return; }
@@ -539,7 +539,7 @@ namespace
 		{
 			const bool bSameKind = RightField->Type == LeftField->Type
 				|| (LeftField->Type == EStoryValueType::List && RightField->Type == EStoryValueType::Text);
-			if (!bSameKind) { Ctx.Error(FString::Printf(TEXT("「%s」：两边类型不同（%s / %s）"), *Out.Text, ValueTypeName(LeftField->Type), ValueTypeName(RightField->Type))); return; }
+			if (!bSameKind) { Ctx.Error(FString::Printf(TEXT("\"%s\": the two sides have different types (%s / %s)"), *Out.Text, ValueTypeName(LeftField->Type), ValueTypeName(RightField->Type))); return; }
 			Out.Right = RightRef;
 			return;
 		}
@@ -549,7 +549,7 @@ namespace
 		switch (LeftField->Type)
 		{
 		case EStoryValueType::Number:
-			if (!RightText.IsNumeric()) { Ctx.Error(FString::Printf(TEXT("「%s」：「%s」要比数，写的是「%s」"), *Out.Text, *LeftField->Name, *RightText)); }
+			if (!RightText.IsNumeric()) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" compares numbers, got \"%s\""), *Out.Text, *LeftField->Name, *RightText)); }
 			break;
 		case EStoryValueType::Rank:
 			if (!ParseRank(RightText, Number)) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is not a rank Id (Mortal, LowExtraordinary ... God)"), *Out.Text, *RightText)); }
@@ -606,7 +606,7 @@ namespace
 	/** 后果写得对不对：谁（角色 / 世界）、参数个数和内容。「安排剧情」的 Id 在读完整张表后查 */
 	void CheckEffect(const FStoryEffect& E, const FParseContext& Ctx)
 	{
-		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("后果「%s」：%s"), *E.Text, Why)); };
+		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("effect \"%s\": %s"), *E.Text, Why)); };
 		const bool bWorld = E.Who == WorldWho;
 		const bool bWorldEffect = E.Name == TEXT("AddClamor") || E.Name == TEXT("ScheduleStory");
 		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("write it as World.<effect>") : TEXT("write it as <role>.<effect>")); return; }
@@ -661,7 +661,7 @@ namespace
 			const int32 Open = Text.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
 			if (Open == INDEX_NONE) { return; }
 			const int32 Close = Text.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Open);
-			if (Close == INDEX_NONE) { Ctx.Error(FString::Printf(TEXT("文字里的「{」没有配对的「}」：%s"), *Text.Left(40))); return; }
+			if (Close == INDEX_NONE) { Ctx.Error(FString::Printf(TEXT("unmatched \"{\" in text: %s"), *Text.Left(40))); return; }
 			const FString Inner = Text.Mid(Open + 1, Close - Open - 1);
 			if (Inner.Contains(TEXT(".")))
 			{
@@ -678,7 +678,7 @@ namespace
 		if (Image.IsEmpty()) { return; }
 		if (!FPaths::FileExists(GetStoryDir() / Image))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Story] %s：图「%s」不存在（先显示没图的样子）"), *Ctx.Where, *Image);
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Story] %s: image \"%s\" does not exist (shown without the image)"), *Ctx.Where, *Image);
 		}
 	}
 
@@ -692,7 +692,7 @@ namespace
 		Ctx.Story = &Out;
 		Ctx.Errors = &OutErrors;
 		const int32 ErrorsBefore = OutErrors.Num();
-		if (Out.Id.IsEmpty()) { Ctx.Error(TEXT("没写 Id")); }
+		if (Out.Id.IsEmpty()) { Ctx.Error(TEXT("missing Id")); }
 
 		// 种类
 		const FString Kind = GetString(Obj, TEXT("Kind"));
@@ -703,7 +703,7 @@ namespace
 		// 触发点
 		Out.Trigger = GetString(Obj, TEXT("Trigger"));
 		const FStoryTriggerDef* Trigger = FindTrigger(Out.Trigger);
-		if (!Trigger) { Ctx.Error(FString::Printf(TEXT("触发点「%s」没登记"), *Out.Trigger)); }
+		if (!Trigger) { Ctx.Error(FString::Printf(TEXT("trigger \"%s\" is not registered"), *Out.Trigger)); }
 
 		// 角色位：先把名字都收进来（条件里可以互相引用），再解析条件
 		const TArray<TSharedPtr<FJsonValue>>* Roles = nullptr;
@@ -713,15 +713,15 @@ namespace
 			for (const TSharedPtr<FJsonValue>& V : *Roles)
 			{
 				const TSharedPtr<FJsonObject>* RoleObj = nullptr;
-				if (!V->TryGetObject(RoleObj)) { Ctx.Error(TEXT("Roles 里每一项要是对象")); continue; }
+				if (!V->TryGetObject(RoleObj)) { Ctx.Error(TEXT("each item in Roles must be an object")); continue; }
 				FStoryRole& Role = Out.Roles.AddDefaulted_GetRef();
 				Role.Name = GetString(*RoleObj, TEXT("Name"));
 				RoleObjects.Add(*RoleObj);
 				if (Role.Name.IsEmpty() || Role.Name == WorldWho || Role.Name.Contains(TEXT(".")) || Role.Name.Contains(TEXT(" ")))
 				{
-					Ctx.Error(FString::Printf(TEXT("角色名「%s」不能用（不能空、不能叫「世界」、不能有点和空格）"), *Role.Name));
+					Ctx.Error(FString::Printf(TEXT("role name \"%s\" is not allowed (not empty, not World, no dots or spaces)"), *Role.Name));
 				}
-				if (Out.Roles.FilterByPredicate([&Role](const FStoryRole& R) { return R.Name == Role.Name; }).Num() > 1) { Ctx.Error(FString::Printf(TEXT("角色名「%s」重复"), *Role.Name)); }
+				if (Out.Roles.FilterByPredicate([&Role](const FStoryRole& R) { return R.Name == Role.Name; }).Num() > 1) { Ctx.Error(FString::Printf(TEXT("duplicate role name \"%s\""), *Role.Name)); }
 			}
 		}
 		for (int32 R = 0; R < Out.Roles.Num(); ++R)
@@ -765,8 +765,8 @@ namespace
 			if (Once == GetStoryOnceId(EStoryOnce::PerGame)) { Out.Once = EStoryOnce::PerGame; }
 			else if (!Once.IsEmpty()) { Ctx.Error(FString::Printf(TEXT("unknown notice Once \"%s\" (PerGame; empty = no limit)"), *Once)); }
 		}
-		else if (!Once.IsEmpty()) { Ctx.Error(TEXT("剧情都是唯一的（一局只发生一次），不写 Once；只有布告写")); }
-		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("剧情没有冷却了（都是唯一的）；后续隔多久用前置的「距今」写")); }
+		else if (!Once.IsEmpty()) { Ctx.Error(TEXT("stories are unique (once per game); only notices take Once")); }
+		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("stories have no cooldown (they are unique); use TurnsAgo of the previous story for spacing")); }
 		Out.Summary = GetString(Obj, TEXT("Summary"));
 		CheckPlaceholders(Out.Summary, Ctx);
 		// 前置（After）：并进整段的条件
@@ -782,7 +782,7 @@ namespace
 			for (const TSharedPtr<FJsonValue>& V : *AfterList)
 			{
 				FString Text;
-				if (!V->TryGetString(Text) || Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("After 里每一项要是一行字：「A」或「A.2」")); continue; }
+				if (!V->TryGetString(Text) || Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("each item in After must be a string: \"A\" or \"A.2\"")); continue; }
 				Text = Text.TrimStartAndEnd();
 				Out.After.Add(Text);
 				FString Head, Tail;
@@ -803,25 +803,25 @@ namespace
 			if (Out.Level.IsEmpty()) { Out.Level = TEXT("Popup"); }
 			if (Out.Level != TEXT("Popup") && Out.Level != TEXT("Line") && Out.Level != TEXT("LogOnly")) { Ctx.Error(FString::Printf(TEXT("unknown Level \"%s\" (Popup / Line / LogOnly)"), *Out.Level)); }
 		}
-		else if (!Out.Level.IsEmpty()) { Ctx.Error(TEXT("只有布告写 Level")); }
+		else if (!Out.Level.IsEmpty()) { Ctx.Error(TEXT("only notices take Level")); }
 		Out.Title = GetString(Obj, TEXT("Title"));
 		CheckPlaceholders(Out.Title, Ctx);
 
 		// 页
 		const TArray<TSharedPtr<FJsonValue>>* Pages = nullptr;
-		if (!Obj->TryGetArrayField(TEXT("Pages"), Pages) || Pages->Num() == 0) { Ctx.Error(TEXT("至少要有一页（Pages）")); }
+		if (!Obj->TryGetArrayField(TEXT("Pages"), Pages) || Pages->Num() == 0) { Ctx.Error(TEXT("at least one page (Pages) is required")); }
 		else
 		{
 			for (const TSharedPtr<FJsonValue>& V : *Pages)
 			{
 				const TSharedPtr<FJsonObject>* PageObj = nullptr;
-				if (!V->TryGetObject(PageObj)) { Ctx.Error(TEXT("Pages 里每一项要是对象")); continue; }
+				if (!V->TryGetObject(PageObj)) { Ctx.Error(TEXT("each item in Pages must be an object")); continue; }
 				FStoryPage& Page = Out.Pages.AddDefaulted_GetRef();
 				Page.Id = GetString(*PageObj, TEXT("Id"));
 				Page.Speaker = GetString(*PageObj, TEXT("Speaker"));
 				(*PageObj)->TryGetStringField(TEXT("Text"), Page.Text);
 				Page.Image = GetString(*PageObj, TEXT("Image"));
-				if (!Page.Speaker.IsEmpty() && !Out.FindRole(Page.Speaker) && !FindSpeaker(Page.Speaker)) { Ctx.Error(FString::Printf(TEXT("说话人「%s」既不是角色，也不在 %s 里"), *Page.Speaker, SpeakerFile)); }
+				if (!Page.Speaker.IsEmpty() && !Out.FindRole(Page.Speaker) && !FindSpeaker(Page.Speaker)) { Ctx.Error(FString::Printf(TEXT("speaker \"%s\" is neither a role nor in %s"), *Page.Speaker, SpeakerFile)); }
 				CheckPlaceholders(Page.Text, Ctx);
 				CheckImage(Page.Image, Ctx);
 				const TArray<TSharedPtr<FJsonValue>>* Options = nullptr;
@@ -830,31 +830,31 @@ namespace
 					for (const TSharedPtr<FJsonValue>& OV : *Options)
 					{
 						const TSharedPtr<FJsonObject>* OptObj = nullptr;
-						if (!OV->TryGetObject(OptObj)) { Ctx.Error(TEXT("Options 里每一项要是对象")); continue; }
+						if (!OV->TryGetObject(OptObj)) { Ctx.Error(TEXT("each item in Options must be an object")); continue; }
 						FStoryOption& Option = Page.Options.AddDefaulted_GetRef();
 						(*OptObj)->TryGetStringField(TEXT("Text"), Option.Text);
-						if (Option.Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("选项没写 Text")); }
+						if (Option.Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("option has no Text")); }
 						CheckPlaceholders(Option.Text, Ctx);
 						ParseCondition((*OptObj)->TryGetField(TEXT("Condition")), Option.Condition, Ctx);
 						Option.Goto = GetString(*OptObj, TEXT("Goto"));
 						Option.Action = GetString(*OptObj, TEXT("Action"));
-						if (!Option.Action.IsEmpty() && !Actions().Contains(Option.Action)) { Ctx.Error(FString::Printf(TEXT("Action「%s」没登记（%s）"), *Option.Action, *FString::Join(Actions(), TEXT(" / ")))); }
+						if (!Option.Action.IsEmpty() && !Actions().Contains(Option.Action)) { Ctx.Error(FString::Printf(TEXT("Action \"%s\" is not registered (%s)"), *Option.Action, *FString::Join(Actions(), TEXT(" / ")))); }
 						const TArray<TSharedPtr<FJsonValue>>* EffectValues = nullptr;
 						if ((*OptObj)->TryGetArrayField(TEXT("Effects"), EffectValues))
 						{
 							for (const TSharedPtr<FJsonValue>& EV : *EffectValues)
 							{
 								FStoryEffect& Effect = Option.Effects.AddDefaulted_GetRef();
-								if (!EV->TryGetString(Effect.Text)) { Ctx.Error(TEXT("Effects 里每一项要是一行字「谁.后果 参数…」")); continue; }
+								if (!EV->TryGetString(Effect.Text)) { Ctx.Error(TEXT("each item in Effects must be a string \"<who>.<effect> <args>\"")); continue; }
 								TArray<FString> Parts;
 								Effect.Text.ParseIntoArrayWS(Parts);
 								FString Head = Parts.Num() > 0 ? Parts[0] : FString();
 								if (!Head.Split(TEXT("."), &Effect.Who, &Effect.Name) || !Ctx.IsWho(Effect.Who))
 								{
-									Ctx.Error(FString::Printf(TEXT("后果「%s」要写成「谁.后果 参数…」，谁 = 角色或「世界」"), *Effect.Text));
+									Ctx.Error(FString::Printf(TEXT("effect \"%s\" must be \"<who>.<effect> <args>\", who = a role or World"), *Effect.Text));
 									continue;
 								}
-								if (!Effects().Contains(Effect.Name)) { Ctx.Error(FString::Printf(TEXT("后果「%s」没登记（%s）"), *Effect.Name, *FString::Join(Effects(), TEXT(" / ")))); continue; }
+								if (!Effects().Contains(Effect.Name)) { Ctx.Error(FString::Printf(TEXT("effect \"%s\" is not registered (%s)"), *Effect.Name, *FString::Join(Effects(), TEXT(" / ")))); continue; }
 								Effect.Args = TArray<FString>(TArrayView<const FString>(Parts).RightChop(1));
 								CheckEffect(Effect, Ctx);
 							}
@@ -866,19 +866,19 @@ namespace
 			for (int32 P = 0; P < Out.Pages.Num(); ++P)
 			{
 				const FString& PageId = Out.Pages[P].Id;
-				if (!PageId.IsEmpty() && Out.Pages.IndexOfByPredicate([&PageId](const FStoryPage& X) { return X.Id == PageId; }) == P && Out.Pages.FilterByPredicate([&PageId](const FStoryPage& X) { return X.Id == PageId; }).Num() > 1) { Ctx.Error(FString::Printf(TEXT("页 Id「%s」重复"), *PageId)); }
+				if (!PageId.IsEmpty() && Out.Pages.IndexOfByPredicate([&PageId](const FStoryPage& X) { return X.Id == PageId; }) == P && Out.Pages.FilterByPredicate([&PageId](const FStoryPage& X) { return X.Id == PageId; }).Num() > 1) { Ctx.Error(FString::Printf(TEXT("duplicate page Id \"%s\""), *PageId)); }
 				for (const FStoryOption& Option : Out.Pages[P].Options)
 				{
-					if (!Option.Goto.IsEmpty() && !Out.Pages.ContainsByPredicate([&Option](const FStoryPage& X) { return X.Id == Option.Goto; })) { Ctx.Error(FString::Printf(TEXT("选项「%s」跳到的页「%s」不存在"), *Option.Text, *Option.Goto)); }
+					if (!Option.Goto.IsEmpty() && !Out.Pages.ContainsByPredicate([&Option](const FStoryPage& X) { return X.Id == Option.Goto; })) { Ctx.Error(FString::Printf(TEXT("option \"%s\" jumps to page \"%s\" which does not exist"), *Option.Text, *Option.Goto)); }
 				}
 			}
 		}
 		if (Out.Kind == EStoryKind::Notice)   // 布告：一页、没有选项和角色
 		{
-			if (Out.Pages.Num() != 1) { Ctx.Error(TEXT("布告只能有一页")); }
-			if (Out.Roles.Num() > 0) { Ctx.Error(TEXT("布告不能有角色")); }
-			if (Out.Pages.ContainsByPredicate([](const FStoryPage& P) { return P.Options.Num() > 0; })) { Ctx.Error(TEXT("布告不能有选项")); }
-			if (Out.Pages.Num() == 1 && Out.Pages[0].Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("布告没写正文")); }
+			if (Out.Pages.Num() != 1) { Ctx.Error(TEXT("a notice can only have one page")); }
+			if (Out.Roles.Num() > 0) { Ctx.Error(TEXT("a notice cannot have roles")); }
+			if (Out.Pages.ContainsByPredicate([](const FStoryPage& P) { return P.Options.Num() > 0; })) { Ctx.Error(TEXT("a notice cannot have options")); }
+			if (Out.Pages.Num() == 1 && Out.Pages[0].Text.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("notice has no text")); }
 		}
 		return OutErrors.Num() == ErrorsBefore;
 	}
@@ -1088,7 +1088,7 @@ namespace
 			for (const FStoryPage& P : S.Pages) { for (const FStoryOption& O : P.Options) { CollectStoryRefs(O.Condition, Refs); } }
 			for (const FString& Id : Refs)
 			{
-				if (!Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s：条件里的剧情「%s」不存在"), *Where, *Id)); }
+				if (!Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s: story \"%s\" in a condition does not exist"), *Where, *Id)); }
 			}
 			for (const FStoryPage& P : S.Pages)
 			{
@@ -1096,7 +1096,7 @@ namespace
 				{
 					for (const FStoryEffect& E : O.Effects)
 					{
-						if (E.Name == TEXT("ScheduleStory") && E.Args.Num() > 0 && !Find(E.Args[0])) { OutErrors.Add(FString::Printf(TEXT("%s：后果「%s」安排的剧情不存在"), *Where, *E.Text)); }
+						if (E.Name == TEXT("ScheduleStory") && E.Args.Num() > 0 && !Find(E.Args[0])) { OutErrors.Add(FString::Printf(TEXT("%s: story scheduled by effect \"%s\" does not exist"), *Where, *E.Text)); }
 					}
 				}
 			}
@@ -1104,9 +1104,9 @@ namespace
 			{
 				if (R.Source != EStoryRoleSource::Story) { continue; }
 				const FStoryDef* From = Find(R.SourceStory);
-				if (R.SourceStory == S.Id) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」不能接自己这段剧情的人"), *Where, *R.Name)); }
-				else if (!From) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」接的剧情「%s」不存在"), *Where, *R.Name, *R.SourceStory)); }
-				else if (!From->FindRole(R.SourceRole)) { OutErrors.Add(FString::Printf(TEXT("%s：角色「%s」接的「%s」里没有角色「%s」"), *Where, *R.Name, *R.SourceStory, *R.SourceRole)); }
+				if (R.SourceStory == S.Id) { OutErrors.Add(FString::Printf(TEXT("%s: role \"%s\" cannot carry over a person from its own story"), *Where, *R.Name)); }
+				else if (!From) { OutErrors.Add(FString::Printf(TEXT("%s: role \"%s\" carries over from story \"%s\" which does not exist"), *Where, *R.Name, *R.SourceStory)); }
+				else if (!From->FindRole(R.SourceRole)) { OutErrors.Add(FString::Printf(TEXT("%s: role \"%s\" carries over from \"%s\" which has no role \"%s\""), *Where, *R.Name, *R.SourceStory, *R.SourceRole)); }
 			}
 		}
 	}
@@ -1135,13 +1135,13 @@ bool Reload(TArray<FString>& OutErrors)
 				for (const TSharedPtr<FJsonValue>& V : *List)
 				{
 					const TSharedPtr<FJsonObject>* Obj = nullptr;
-					if (!V->TryGetObject(Obj)) { OutErrors.Add(FString::Printf(TEXT("%s：Speakers 里每一项要是对象"), SpeakerFile)); continue; }
+					if (!V->TryGetObject(Obj)) { OutErrors.Add(FString::Printf(TEXT("%s: each item in Speakers must be an object"), SpeakerFile)); continue; }
 					FStorySpeaker S;
 					S.Id = GetString(*Obj, TEXT("Id"));
 					S.Name = GetString(*Obj, TEXT("Name"));
 					S.Portrait = GetString(*Obj, TEXT("Portrait"));
-					if (S.Id.IsEmpty() || S.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s：说话人要有 Id 和 Name"), SpeakerFile)); continue; }
-					if (Speakers.ContainsByPredicate([&S](const FStorySpeaker& X) { return X.Id == S.Id; })) { OutErrors.Add(FString::Printf(TEXT("%s：说话人 Id「%s」重复"), SpeakerFile, *S.Id)); continue; }
+					if (S.Id.IsEmpty() || S.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: a speaker needs Id and Name"), SpeakerFile)); continue; }
+					if (Speakers.ContainsByPredicate([&S](const FStorySpeaker& X) { return X.Id == S.Id; })) { OutErrors.Add(FString::Printf(TEXT("%s: duplicate speaker Id \"%s\""), SpeakerFile, *S.Id)); continue; }
 					FParseContext Ctx; Ctx.Where = FString::Printf(TEXT("%s · %s"), SpeakerFile, *S.Id); Ctx.Errors = &OutErrors;
 					CheckImage(S.Portrait, Ctx);
 					Speakers.Add(MoveTemp(S));
@@ -1164,16 +1164,16 @@ bool Reload(TArray<FString>& OutErrors)
 		TSharedPtr<FJsonObject> Root;
 		if (!ReadJsonFile(Dir / File, File, Root, OutErrors)) { continue; }
 		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-		if (!Root->TryGetArrayField(TEXT("Stories"), List)) { OutErrors.Add(FString::Printf(TEXT("%s 没有 Stories 数组"), *File)); continue; }
+		if (!Root->TryGetArrayField(TEXT("Stories"), List)) { OutErrors.Add(FString::Printf(TEXT("%s has no Stories array"), *File)); continue; }
 		for (const TSharedPtr<FJsonValue>& V : *List)
 		{
 			const TSharedPtr<FJsonObject>* Obj = nullptr;
-			if (!V->TryGetObject(Obj)) { OutErrors.Add(FString::Printf(TEXT("%s：Stories 里每一项要是对象"), *File)); continue; }
+			if (!V->TryGetObject(Obj)) { OutErrors.Add(FString::Printf(TEXT("%s: each item in Stories must be an object"), *File)); continue; }
 			FStoryDef Def;
 			if (!ParseStory(*Obj, File, Def, OutErrors)) { continue; }   // 有错的这段不进表（开局前的检查会拦下）
 			if (const int32* Existing = IdToIndex.Find(Def.Id))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s · %s：Id 和 %s 里的重复"), *File, *Def.Id, *Stories[*Existing].File));
+				OutErrors.Add(FString::Printf(TEXT("%s · %s: Id duplicates one in %s"), *File, *Def.Id, *Stories[*Existing].File));
 				continue;
 			}
 			IdToIndex.Add(Def.Id, Stories.Num());
@@ -1192,7 +1192,7 @@ bool Reload(TArray<FString>& OutErrors)
 	Table().IdToIndex = MoveTemp(IdToIndex);
 	Table().bLoaded = true;
 	++Table().Generation;
-	UE_LOG(LogTemp, Log, TEXT("[XW.Story] 剧情表：%d 段、%d 个说话人（%d 个文件）"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
+	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Story table: %d stories, %d speakers (%d files)"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
 	return OutErrors.Num() == ErrorsBefore;
 }
 
@@ -1245,8 +1245,8 @@ void DescribeFields(TArray<FString>& OutLines)
 {
 	for (const FField& F : Fields())
 	{
-		OutLines.Add(FString::Printf(TEXT("%s%s（%s，%s%s）：%s"), *F.Name, F.bParam ? TEXT(".<参数>") : TEXT(""), F.bPerson ? TEXT("人") : TEXT("World"),
-			ValueTypeName(F.Type), F.bWired ? TEXT("") : TEXT("，占位"), *F.Note));
+		OutLines.Add(FString::Printf(TEXT("%s%s (%s, %s%s): %s"), *F.Name, F.bParam ? TEXT(".<param>") : TEXT(""), F.bPerson ? TEXT("a person") : TEXT("World"),
+			ValueTypeName(F.Type), F.bWired ? TEXT("") : TEXT(", placeholder"), *F.Note));
 	}
 }
 
@@ -1286,9 +1286,9 @@ namespace
 void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPerson, TArray<FString>& OutLines)
 {
 	const FStoryRecord* Happened = XWStoryEngine::FindRecord(World, Story.Id);
-	OutLines.Add(FString::Printf(TEXT("「%s」（%s，触发「%s」%s%s）"), *Story.Id, GetStoryKindName(Story.Kind), *Story.Trigger,
-		Story.After.Num() > 0 ? *FString::Printf(TEXT("，前置 %s"), *FString::Join(Story.After, TEXT("、"))) : TEXT(""),
-		Happened ? *FString::Printf(TEXT("，第 %d 回合已经发生过"), Happened->Turn) : TEXT("")));
+	OutLines.Add(FString::Printf(TEXT("%s (%s, trigger %s%s%s)"), *Story.Id, GetStoryKindName(Story.Kind), *Story.Trigger,
+		Story.After.Num() > 0 ? *FString::Printf(TEXT(", after %s"), *FString::Join(Story.After, TEXT(", "))) : TEXT(""),
+		Happened ? *FString::Printf(TEXT(", already happened on turn %d"), Happened->Turn) : TEXT("")));
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);
 	FStoryBinding Binding;
@@ -1301,7 +1301,7 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 			Binding.Roles.Add(Main.Name, MainPerson);
 			TArray<FString> Trace;
 			const EStoryTruth T = Evaluate(World, Main.Condition, Binding, &Trace);
-			OutLines.Add(FString::Printf(TEXT("  主角色「%s」= %s：%s"), *Main.Name, *NameOf(World, MainPerson), TruthName(T)));
+			OutLines.Add(FString::Printf(TEXT("  main role %s = %s: %s"), *Main.Name, *NameOf(World, MainPerson), TruthName(T)));
 			AddTrace(OutLines, Trace);
 		}
 		else
@@ -1314,15 +1314,15 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 				if (++Count <= 5) { Names.Add(NameOf(World, H)); }
 				if (!Binding.Roles.Contains(Main.Name)) { Binding.Roles.Add(Main.Name, H); }
 			}
-			OutLines.Add(FString::Printf(TEXT("  主角色「%s」（%s）：现在 %d 人能演%s"), *Main.Name, GetStoryRoleSourceName(Main.Source), Count,
-				Count > 0 ? *FString::Printf(TEXT("，如 %s；下面按「%s」往下看"), *FString::Join(Names, TEXT("、")), *Names[0]) : TEXT("")));
+			OutLines.Add(FString::Printf(TEXT("  main role %s (%s): %d people can play it now%s"), *Main.Name, GetStoryRoleSourceName(Main.Source), Count,
+				Count > 0 ? *FString::Printf(TEXT(", e.g. %s; below follows %s"), *FString::Join(Names, TEXT(", ")), *Names[0]) : TEXT("")));
 			if (Count == 0 && People.Num() > 0)
 			{
 				FStoryBinding One = Binding;
 				One.Roles.Add(Main.Name, People[0]);
 				TArray<FString> Trace;
 				Evaluate(World, Main.Condition, One, &Trace);
-				OutLines.Add(FString::Printf(TEXT("  拿「%s」举例为什么不满足："), *NameOf(World, People[0])));
+				OutLines.Add(FString::Printf(TEXT("  why %s does not qualify, for example:"), *NameOf(World, People[0])));
 				AddTrace(OutLines, Trace);
 			}
 		}
@@ -1334,12 +1334,12 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 				const FStoryRecord* Record = XWStoryEngine::FindRecord(World, Role.SourceStory);
 				const FStoryRoleRecord* From = Record ? Record->FindRole(Role.SourceRole) : nullptr;
 				const FPerson* P = From ? World.GetEntities().FindPerson(From->Person) : nullptr;
-				OutLines.Add(FString::Printf(TEXT("  角色「%s」（接「%s」的「%s」，接不上时%s）：%s"), *Role.Name, *Role.SourceStory, *Role.SourceRole, GetStoryIfGoneName(Role.IfGone),
-					!Record ? TEXT("那段还没发生") : P ? *FString::Printf(TEXT("是「%s」"), *P->Name) : *FString::Printf(TEXT("「%s」已经不在了"), *From->Name)));
+				OutLines.Add(FString::Printf(TEXT("  role %s (from %s of %s, if gone: %s): %s"), *Role.Name, *Role.SourceStory, *Role.SourceRole, GetStoryIfGoneName(Role.IfGone),
+					!Record ? TEXT("that story has not happened") : P ? *FString::Printf(TEXT("is %s"), *P->Name) : *FString::Printf(TEXT("%s is gone"), *From->Name)));
 				if (P && !Binding.Roles.FindKey(From->Person)) { Binding.Roles.Add(Role.Name, From->Person); }
 				continue;
 			}
-			if (Role.Source != EStoryRoleSource::Pick) { OutLines.Add(FString::Printf(TEXT("  角色「%s」（%s）：要等触发给"), *Role.Name, GetStoryRoleSourceName(Role.Source))); continue; }
+			if (Role.Source != EStoryRoleSource::Pick) { OutLines.Add(FString::Printf(TEXT("  role %s (%s): given by the trigger"), *Role.Name, GetStoryRoleSourceName(Role.Source))); continue; }
 			int32 Count = 0;
 			FPersonHandle First;
 			for (FPersonHandle H : People)
@@ -1349,13 +1349,13 @@ void Explain(const FXWWorld& World, const FStoryDef& Story, FPersonHandle MainPe
 				Try.Roles.Add(Role.Name, H);
 				if (Evaluate(World, Role.Condition, Try) == EStoryTruth::True && ++Count == 1) { First = H; }
 			}
-			OutLines.Add(FString::Printf(TEXT("  角色「%s」（挑）：%d 人能演%s"), *Role.Name, Count, First.IsSet() ? *FString::Printf(TEXT("，先按「%s」"), *NameOf(World, First)) : TEXT("")));
+			OutLines.Add(FString::Printf(TEXT("  role %s (Pick): %d people can play it%s"), *Role.Name, Count, First.IsSet() ? *FString::Printf(TEXT(", taking %s first"), *NameOf(World, First)) : TEXT("")));
 			if (First.IsSet()) { Binding.Roles.Add(Role.Name, First); }
 		}
 	}
 	TArray<FString> Trace;
 	const EStoryTruth T = Evaluate(World, Story.Condition, Binding, &Trace);
-	OutLines.Add(FString::Printf(TEXT("  整段的条件：%s"), Story.Condition.IsEmpty() ? TEXT("没写（满足）") : TruthName(T)));
+	OutLines.Add(FString::Printf(TEXT("  story condition: %s"), Story.Condition.IsEmpty() ? TEXT("none (met)") : TruthName(T)));
 	AddTrace(OutLines, Trace);
 }
 
@@ -1428,10 +1428,10 @@ void ListRoles(const FXWWorld& World, FPersonHandle Person, TArray<FString>& Out
 			const EStoryTruth T = CanPlay(World, Story, Role, Person);
 			if (T == EStoryTruth::False) { continue; }
 			T == EStoryTruth::True ? ++Yes : ++Maybe;
-			OutLines.Add(FString::Printf(TEXT("  %s「%s」的「%s」（%s）"), T == EStoryTruth::True ? TEXT("能演") : TEXT("可能（还看别的角色）"), *Story.Id, *Role.Name, GetStoryRoleSourceName(Role.Source)));
+			OutLines.Add(FString::Printf(TEXT("  %s %s role %s (%s)"), T == EStoryTruth::True ? TEXT("can play") : TEXT("maybe (depends on other roles)"), *Story.Id, *Role.Name, GetStoryRoleSourceName(Role.Source)));
 		}
 	}
-	OutLines.Add(FString::Printf(TEXT("「%s」：能演 %d 个角色位，可能 %d 个"), *NameOf(World, Person), Yes, Maybe));
+	OutLines.Add(FString::Printf(TEXT("%s: can play %d roles, maybe %d"), *NameOf(World, Person), Yes, Maybe));
 }
 
 } // namespace XWStory

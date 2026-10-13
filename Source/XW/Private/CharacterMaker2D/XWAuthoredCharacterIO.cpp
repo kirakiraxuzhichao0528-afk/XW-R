@@ -83,7 +83,7 @@ namespace
 	{
 		if (!Obj.IsValid())
 		{
-			OutWhy = TEXT("这一条不是个对象");
+			OutWhy = TEXT("entry is not an object");
 			return false;
 		}
 
@@ -210,7 +210,7 @@ TArray<FAuthoredCharacter> LoadAll()
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] ⚠️ %s 读不出来（不是合法 JSON）—— 当成空的。"),
+			TEXT("[XWMaker] %s cannot be read (invalid JSON); treated as empty."),
 			*GetFilePath());
 		return Out;
 	}
@@ -220,7 +220,7 @@ TArray<FAuthoredCharacter> LoadAll()
 	if (Version != FormatVersion)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] ⚠️ 角色文件版本 %d，当前是 %d —— 整份当成空的。"),
+			TEXT("[XWMaker] Character file version %d, current is %d; whole file treated as empty."),
 			Version, FormatVersion);
 		return Out;
 	}
@@ -244,7 +244,7 @@ TArray<FAuthoredCharacter> LoadAll()
 		{
 			// ⚠️ 单条坏了只跳过这一条 —— ⭐ 不因为一条坏数据丢掉整份，
 			//    ⚠️ 但**要出声**：静默跳过的话，"我捏的人不见了"就查不出原因。
-			UE_LOG(LogTemp, Warning, TEXT("[XWMaker] ⚠️ 跳过一条坏角色：%s"), *Why);
+			UE_LOG(LogTemp, Warning, TEXT("[XWMaker] Skipped a bad character: %s"), *Why);
 		}
 	}
 
@@ -382,7 +382,7 @@ int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError)
 {
 	if (Count <= 0)
 	{
-		OutError = TEXT("个数得是正数");
+		OutError = TEXT("count must be positive");
 		return 0;
 	}
 
@@ -421,7 +421,7 @@ int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError)
 			// ⚠️ 模板滚出一个不合法的人是**模板的问题** —— ⭐ 要出声，
 			//    静默跳过的话只表现为“怎么少了几个”。
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMaker] ⚠️ 批量生成跳过一个：%s"), *Why);
+				TEXT("[XWMaker] Batch generation skipped one: %s"), *Why);
 			continue;
 		}
 

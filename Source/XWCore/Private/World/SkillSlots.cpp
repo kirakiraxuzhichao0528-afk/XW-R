@@ -34,7 +34,7 @@ namespace
 			{
 				if (MortalMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
 				{
-					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.MortalMaxGrade 要填 D / C / B / A / S，写的是「%s」"),
+					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.MortalMaxGrade must be D / C / B / A / S, got \"%s\""),
 						*XWParams::Get<FSkillSlotParams>().MortalMaxGrade.ToString()));
 				}
 			});
@@ -130,7 +130,7 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 		Person->SkillSlots[Slot] = NAME_None;
 		++Removed;
 		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」槽 %d 的术式「%s」卸下：%s"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s slot %d skill %s removed: %s"),
 			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultName(Result));
 	}
 	return Removed;

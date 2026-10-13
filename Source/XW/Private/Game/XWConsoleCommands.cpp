@@ -117,12 +117,12 @@ void GenerateCharacters(const TArray<FString>& Args)
 
 	if (Written <= 0)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW] ⚠️ 批量生成失败：%s"), *Error);
+		UE_LOG(LogTemp, Error, TEXT("[XW] Batch generation failed: %s"), *Error);
 		return;
 	}
 
 	UE_LOG(LogTemp, Display,
-		TEXT("[XW] ⭐ 批量生成 %d 个角色（种子 %d）→ %s"),
+		TEXT("[XW] Batch generated %d characters (seed %d) -> %s"),
 		Written, Seed, *XWAuthoredCharacterIO::GetFilePath());
 }
 
@@ -134,10 +134,10 @@ void GenerateCharacters(const TArray<FString>& Args)
 /** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，经大模型调度（g2 里谁都不管）再补跑规则；读数应和不开时完全一样 */
 /** 长跑的最后 N 回合开着大模型真问（g5c 验证用；每回合当场等回复）。平常是 0，长跑只走规则 */
 TAutoConsoleVariable<int32> CVarSimLLMTurns(TEXT("XW.Sim.LLMTurns"), 0,
-	TEXT("> 0：XW.Sim.Run 的最后这么多回合开着大模型真问（每回合等回复），汇总在「规则兜底…大模型」那几行；调用日志写 Saved/XW/LLMLogs/sim_*.llm.jsonl"));
+	TEXT("> 0: the last this many turns of XW.Sim.Run ask the model for real (waiting for replies each turn); summarized in the \"Rule AI ... model\" lines; call log in Saved/XW/LLMLogs/sim_*.llm.jsonl"));
 
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
-	TEXT("1 = XW.Sim.Run 每回合先停在规则兜底之前、经大模型调度再补跑（g2 验证用；调度里不发请求）"));
+	TEXT("1 = XW.Sim.Run holds before the rule AI each turn and catches up after the model schedule (g2 check; no requests are sent)"));
 
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 	TEXT("After XW.Sim.Run, print XW.Story.Why for these stories (comma-separated Ids, All = every story) and XW.Story.Check for the first person"));
@@ -145,19 +145,19 @@ TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 
 /** 长跑跑完以后问一次大模型（干跑，g5b 验证用）：哪个文明（-1 = 不问）、带几个城主 */
 TAutoConsoleVariable<int32> CVarSimUseLastConfig(TEXT("XW.Sim.UseLastConfig"), 0,
-	TEXT("1 = XW.Sim.Run 的地图照上一次开局的设置（Saved/XW/LastNewGame.json 的 MapGen：种子、尺寸、地形参数都用它，不受 200 的上限），命令里的种子和尺寸不管（2026-10-07）"));
+	TEXT("1 = XW.Sim.Run uses the last new-game settings for the map (MapGen in Saved/XW/LastNewGame.json: seed, size and terrain parameters, not capped at 200); seed and size on the command line are ignored"));
 
 TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
-	TEXT("XW.Sim.Run 不问大模型，照这份回放日志（*.replay.jsonl，XW.Sim.LLMTurns 那局写下的）重跑同一局，跑完和旁边的指令日志逐条比对（AI g7）"));
+	TEXT("XW.Sim.Run does not ask the model but replays this log (*.replay.jsonl written by an XW.Sim.LLMTurns run), then compares with the command log next to it (AI g7)"));
 
 TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
-	TEXT(">= 0：XW.Sim.Run 跑完以后，给这个序号的文明组请求、真问一次大模型、打印答案（不下令）；-1 = 不问"));
+	TEXT(">= 0: after XW.Sim.Run, build a request for this civilization index, ask the model once and print the answer (no orders); -1 = do not ask"));
 TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
-	TEXT("XW.Sim.AskCiv 问的时候带几个城主"));
+	TEXT("how many governors XW.Sim.AskCiv includes"));
 TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
-	TEXT("1 = XW.Sim.Run 跑完以后，站在第一个认识别国的文明的角度打出领袖条和它对第一个认识的文明的外交面板（[XW.Diplo]，玩家介入 E-4c 诊断用）"));
+	TEXT("1 = after XW.Sim.Run, print the leader strip and diplomacy panel from the first civilization that met another ([XW.Diplo], E-4c diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
-	TEXT("1 = XW.Sim.Run 跑完以后挑第一对有商路的文明，打出几份交易的估价、当场答复和「让这一交易更公平」的还价（[XW.Deal]，玩家介入 E-4a 诊断用）"));
+	TEXT("1 = after XW.Sim.Run, pick the first pair of civilizations with a trade route and print valuations, immediate answers and \"make this deal fairer\" counters for a few deals ([XW.Deal], E-4a diagnostics)"));
 
 void RunSimulation(const TArray<FString>& Args)
 {
@@ -177,9 +177,9 @@ void RunSimulation(const TArray<FString>& Args)
 		if (XWNewGameConfigIO::Load(Last))
 		{
 			Params = Last.MapGen;
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 地图照上一次开局的设置：种子 %d、%d × %d"), Params.Seed, Params.HexWidth, Params.HexHeight);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Map from the last new-game settings: seed %d, %d x %d"), Params.Seed, Params.HexWidth, Params.HexHeight);
 		}
-		else { UE_LOG(LogTemp, Warning, TEXT("[XW.Sim] 读不到上一次开局的设置（%s），照命令里的参数"), *XWNewGameConfigIO::GetFilePath()); }
+		else { UE_LOG(LogTemp, Warning, TEXT("[XW.Sim] Cannot read the last new-game settings (%s); using the command line parameters"), *XWNewGameConfigIO::GetFilePath()); }
 	}
 
 	FMapGenContext Context;
@@ -211,7 +211,7 @@ void RunSimulation(const TArray<FString>& Args)
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
 	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
 	FXWModelTurn ModelTurn;
-	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 规则先停再补（g2）")); }
+	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
 	// 重放（g7）：真问的那局把每回合交给规则的那份写进回放日志、指令全写进指令日志；XW.Sim.Replay 照回放日志离线重跑
 	FString RecordBase;   // 不带扩展名
 	if (LLMTurns > 0)
@@ -219,14 +219,14 @@ void RunSimulation(const TArray<FString>& Args)
 		RecordBase = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
 		const FString ModelLogPath = RecordBase + TEXT(".llm.jsonl");
 		ModelTurn.SetLogPath(ModelLogPath);
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 最后 %d 回合开着大模型真问（g5c），调用日志 %s，回放日志 %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] The last %d turns ask the model for real (g5c), call log %s, replay log %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
 	}
 	const FString ReplayPath = CVarSimReplay.GetValueOnGameThread();
 	TMap<int32, FString> ReplaySkips;
 	if (!ReplayPath.IsEmpty())
 	{
 		TArray<FString> Lines;
-		if (!FFileHelper::LoadFileToStringArray(Lines, *ReplayPath)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 回放日志读不到：%s"), *ReplayPath); return; }
+		if (!FFileHelper::LoadFileToStringArray(Lines, *ReplayPath)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Cannot read the replay log: %s"), *ReplayPath); return; }
 		for (const FString& Line : Lines)
 		{
 			int32 Turn = 0;
@@ -234,7 +234,7 @@ void RunSimulation(const TArray<FString>& Args)
 			FString Error;
 			if (!Line.TrimStartAndEnd().IsEmpty() && XWReplay::SkipFromJson(World, Line, Turn, Ignored, Error)) { ReplaySkips.Add(Turn, Line); }
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 照回放日志重跑（g7）：%d 回合有记录（%s）"), ReplaySkips.Num(), *ReplayPath);
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replaying from the log (g7): %d turns recorded (%s)"), ReplaySkips.Num(), *ReplayPath);
 	}
 	FString ReplayRecord;
 	int32 TotalBorn = 0;
@@ -261,10 +261,10 @@ void RunSimulation(const TArray<FString>& Args)
 				World.RunHeldRules(Skip);
 			});
 			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
-			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] 第 %d 回合调度没有结束，规则没补跑"), World.GetCurrentTurn()); }
+			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
 		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
-		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 第 %d 回合犹格文明覆灭，游戏结束"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
+		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the Yog civilization fell, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
 	// --- ⭐⭐ 读数 ---
@@ -279,18 +279,18 @@ void RunSimulation(const TArray<FString>& Args)
 		{
 			const FTile& Tile = World.GetMap().GetTile(Adam->TileIndex);
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 亚当：地块 %d（%d, %d）｜地形码 %d｜是大洋 %s｜是水域 %s｜移动力 %.0f"),
+				TEXT("[XW.Sim] Adam: tile %d (%d, %d) | terrain %d | ocean %s | water %s | movement %.0f"),
 				Adam->TileIndex,
 				Adam->TileIndex % World.GetGrid().GetWidth(),
 				Adam->TileIndex / World.GetGrid().GetWidth(),
 				(int32)Tile.Terrain,
-				Tile.Terrain == ETerrainType::Ocean ? TEXT("是") : TEXT("⚠️ 否"),
-				Tile.IsWater() ? TEXT("是") : TEXT("⚠️ 否"),
+				Tile.Terrain == ETerrainType::Ocean ? TEXT("yes") : TEXT("NO"),
+				Tile.IsWater() ? TEXT("yes") : TEXT("NO"),
 				Adam->MaxMovement);
 		}
 		else
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XW.Sim] ⚠️⚠️ 亚当不存在 —— 他没降生。"));
+			UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Adam does not exist; he was not born."));
 		}
 	}
 
@@ -308,7 +308,7 @@ void RunSimulation(const TArray<FString>& Args)
 			});
 
 		UE_LOG(LogTemp, Display,
-			TEXT("[XW.Sim] 跑了 %d 回合｜地图上 %d 人，占 %d 个不同地块｜累计新增 %d"),
+			TEXT("[XW.Sim] Ran %d turns | %d people on the map on %d distinct tiles | %d added in total"),
 			Turns, OnMap, Tiles.Num(), TotalBorn);
 	}
 
@@ -334,7 +334,7 @@ void RunSimulation(const TArray<FString>& Args)
 			}
 		}
 		UE_LOG(LogTemp, Display,
-			TEXT("[XW.Sim] 资源点位｜奖励 %d｜安抚物 %d｜战略 %d｜⭐奇珍 %d"),
+			TEXT("[XW.Sim] Resources | bonus %d | appeasement %d | strategic %d | luxury %d"),
 			ByClass[(int32)EResourceClass::Bonus],
 			ByClass[(int32)EResourceClass::Appeasement],
 			ByClass[(int32)EResourceClass::Strategic],
@@ -359,13 +359,12 @@ void RunSimulation(const TArray<FString>& Args)
 		if (Error < 0.5f)
 		{
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] ⭐⭐ 理性守恒成立：误差 %.4f"), Error);
+				TEXT("[XW.Sim] Reason conservation holds: error %.4f"), Error);
 		}
 		else
 		{
 			UE_LOG(LogTemp, Error,
-				TEXT("[XW.Sim] ⚠️⚠️ **理性守恒破了**：误差 %.4f —— "
-					 "检查是不是有文明绑到了犹格上（H-32）。"), Error);
+				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog (H-32)."), Error);
 		}
 	}
 
@@ -388,11 +387,10 @@ void RunSimulation(const TArray<FString>& Args)
 			if (!God || !God->bIsPlayerGod) { continue; }
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] ⭐ 犹格：理性 %.0f（= 池余额）｜神性 %.0f｜"
-					 "清醒度 %.2f%s"),
+				TEXT("[XW.Sim] Yog: reason %.0f (= pool balance) | divinity %.0f | lucidity %.2f%s"),
 				God->Reason, God->Divinity, God->GetLucidity(),
 				God->GetLucidity() < 1.0f
-					? TEXT("  ⚠️⚠️ **跌出古神** —— 池子被抽干了")
+					? TEXT("  FELL OUT OF ELDER GOD: the pool is drained")
 					: TEXT(""));
 		}
 	}
@@ -408,9 +406,9 @@ void RunSimulation(const TArray<FString>& Args)
 			if (!God || !God->PrimaryBeliever.IsSet()) { continue; }
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 被信奉：%s%s｜理性 %.0f｜神性 %.0f"),
+				TEXT("[XW.Sim] Worshipped: %s%s | reason %.0f | divinity %.0f"),
 				*God->Name,
-				God->bIsPlayerGod ? TEXT("（⭐ 玩家的神）") : TEXT(""),
+				God->bIsPlayerGod ? TEXT(" (player god)") : TEXT(""),
 				God->Reason, God->Divinity);
 		}
 	}
@@ -459,7 +457,7 @@ void RunSimulation(const TArray<FString>& Args)
 					World.GetEntities().FindPerson(City->Governor);
 
 				CityText += FString::Printf(
-					TEXT("%s%s(人口 %d @ %d,%d｜安宁 %.0f/%.0f=%+.0f %s｜%s %s)"),
+					TEXT("%s%s(pop %d @ %d,%d | serenity %.0f/%.0f=%+.0f %s | %s %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
@@ -469,14 +467,14 @@ void RunSimulation(const TArray<FString>& Args)
 					*XWGovernor::GetLordTitle(CityHandle, World),
 					Governor ? *Governor->Name
 						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
-							? TEXT("⚠️空缺") : TEXT("（律令前无城主）")));
+							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));
 
 				// ⭐ 忠诚度读数（H-98 步骤 5）
 				//   ⚠️⚠️ 逐项打出来，**不只打总值** —— ⭐ 忠诚度顶在 100 时，
 				//      光看总值**分不出"压力源生效了"和"压力源没接上"**。
 				const FLoyaltyBreakdown Pressure = XWLoyalty::Compute(CityHandle, World);
 				CityText += FString::Printf(
-					TEXT("(忠诚 %.0f %s｜公民%+.1f 安宁%+.0f 城主%+.0f 信仰%+.0f 建筑%+.0f 政体%+.1f)"),
+					TEXT("(loyalty %.0f %s | citizens%+.1f serenity%+.0f governor%+.0f faith%+.0f buildings%+.0f government%+.1f)"),
 					City->Loyalty,
 					GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty)),
 					Pressure.Contributions[(int32)ELoyaltyPressure::CitizenPressure],
@@ -492,14 +490,14 @@ void RunSimulation(const TArray<FString>& Args)
 				XWPolicy::FindGovernment(Civ->Policies.Government);
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 文明「%s」｜信 %s%s｜政体 %s%s｜人 %d（城里 %d / 地图上 %d）｜城：%s"),
+				TEXT("[XW.Sim] Civilization %s | believes %s%s | government %s%s | people %d (in cities %d / on map %d) | cities: %s"),
 				*Civ->Name,
-				God ? *God->Name : TEXT("⚠️ 无神"),
-				(God && God->bIsPlayerGod) ? TEXT("（⭐ 玩家的神）") : TEXT(""),
-				Gov ? *Gov->DisplayName : TEXT("无"),
-				Gov ? TEXT("") : TEXT("（律令前，不能建第二座城）"),
+				God ? *God->Name : TEXT("NO GOD"),
+				(God && God->bIsPlayerGod) ? TEXT(" (player god)") : TEXT(""),
+				Gov ? *Gov->DisplayName : TEXT("none"),
+				Gov ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
-				CityText.IsEmpty() ? TEXT("无") : *CityText);
+				CityText.IsEmpty() ? TEXT("none") : *CityText);
 		}
 
 		// ⭐ 还在漫游的（没文明、不算亚当）
@@ -528,9 +526,9 @@ void RunSimulation(const TArray<FString>& Args)
 				});
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] 无文明的人 %d（其中已有信仰但未建国 %d｜被呓语影响、还没信 %d｜开国者在路上 %d｜赶往城 %d｜排队中 %d）｜亚当不算在内"),
+				TEXT("[XW.Sim] Unaffiliated people %d (believers without a state %d | touched by murmurs, not yet believing %d | founders on the way %d | heading to a city %d | queueing %d) | Adam not counted"),
 				Wandering, Believers, Whispered, Founders, Heading, Queued);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 怪物 %d 只"), Monsters);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Monsters %d"), Monsters);
 		}
 	}
 
@@ -539,7 +537,7 @@ void RunSimulation(const TArray<FString>& Args)
 		World.GetEntities().GetAllCivilizations(Civs);
 
 		UE_LOG(LogTemp, Display,
-			TEXT("[XW.Sim] 出生池还剩 %d 个｜理性池余额 %.0f｜文明 %d 个｜城 %d 座"),
+			TEXT("[XW.Sim] Birth pool left %d | reason pool %.0f | civilizations %d | cities %d"),
 			World.GetBirthPoolRemaining(),
 			World.GetReasonPool().GetAvailable(),
 			Civs.Num(),
@@ -558,7 +556,7 @@ void RunSimulation(const TArray<FString>& Args)
 				const int32 N = World.GetChronicle().CountOf((EChronicleKind)K);
 				if (N > 0) { Parts.Add(FString::Printf(TEXT("%s %d"), GetChronicleKindName((EChronicleKind)K), N)); }
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] 共 %d 条：%s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT("、")));
+			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] %d entries: %s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT(", ")));
 		}
 
 		// 重放（g7）：真问的那局写下回放日志和指令日志；照回放日志重跑的那局和旁边的指令日志逐条比对
@@ -581,10 +579,10 @@ void RunSimulation(const TArray<FString>& Args)
 			{
 				const FString Got = World.CommandLog.IsValidIndex(I) ? XWReplay::NormalizeLogLine(XWCommand::LogEntryToJson(World.CommandLog[I])) : FString();
 				const FString Want = Lines.IsValidIndex(I) ? XWReplay::NormalizeLogLine(Lines[I]) : FString();
-				if (Got != Want) { Diff = I; UE_LOG(LogTemp, Display, TEXT("[XW.Sim]   原来：%s\n[XW.Sim]   重放：%s"), *Want, *Got); break; }
+				if (Got != Want) { Diff = I; UE_LOG(LogTemp, Display, TEXT("[XW.Sim]   original: %s\n[XW.Sim]   replayed: %s"), *Want, *Got); break; }
 			}
-			if (Diff == INDEX_NONE) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 重放：指令日志逐条一致（%d 条）"), Lines.Num()); }
-			else { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 重放：第 %d 条起对不上（原来 %d 条、重放 %d 条）"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
+			if (Diff == INDEX_NONE) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replay: command log matches one by one (%d)"), Lines.Num()); }
+			else { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replay: mismatch from command %d (original %d, replayed %d)"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
 		}
 
 		// 剧情的解释（A-3a 验证用）：放在「商路」那行之前，等着这行的脚本才看得到；不开就什么都不打
@@ -596,7 +594,7 @@ void RunSimulation(const TArray<FString>& Args)
 			for (const FString& Id : Ids)
 			{
 				const FStoryDef* Story = XWStory::FindStory(Id.TrimStartAndEnd());
-				if (!Story) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] 没有剧情「%s」"), *Id); continue; }
+				if (!Story) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] No story %s"), *Id); continue; }
 				TArray<FString> Lines;
 				XWStory::Explain(World, *Story, FPersonHandle(), Lines);
 				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
@@ -624,9 +622,9 @@ void RunSimulation(const TArray<FString>& Args)
 		}
 
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 神谕：降下 %d · 完成 %d · 到期 %d · 反噬 %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: dealt %d, fulfilled %d, expired %d, backlash %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
 			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] 商路 %d 条"), World.TradeRoutes.Num());
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
 
 		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数
 		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
@@ -649,8 +647,8 @@ void RunSimulation(const TArray<FString>& Args)
 			if (ProbeCivs.IsValidIndex(Viewer))
 			{
 				const FCivilization* V = World.GetEntities().FindCivilization(ProbeCivs[Viewer]);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] 「%s」的领袖条 %d 个"), V ? *V->Name : TEXT("?"), Bar.Entries.Num());
-				for (const FXWLeaderEntry& E : Bar.Entries) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s（首字 %s）"), *E.Tooltip, *E.Initial); }
+				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s leader strip: %d"), V ? *V->Name : TEXT("?"), Bar.Entries.Num());
+				for (const FXWLeaderEntry& E : Bar.Entries) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s (initial %s)"), *E.Tooltip, *E.Initial); }
 				if (Bar.Entries.Num() > 0)
 				{
 					FXWDiploPanelData Panel;
@@ -683,10 +681,10 @@ void RunSimulation(const TArray<FString>& Args)
 			}
 			const FCivilization* CA = World.GetEntities().FindCivilization(A);
 			const FCivilization* CB = World.GetEntities().FindCivilization(B);
-			if (!CA || !CB) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 没有有商路的两个文明")); }
+			if (!CA || !CB) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] No two civilizations with a trade route")); }
 			else
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 「%s」提给「%s」；对方对它的关系值 %.0f；「%s」金币 %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, CA->Treasury.Get(EYieldType::Gold));
+				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s proposes to %s; their opinion of it %.0f; %s gold %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, CA->Treasury.Get(EYieldType::Gold));
 				FName Lux;
 				TArray<FName> Keys;
 				CB->ResourceStockpile.GetKeys(Keys);
@@ -697,7 +695,7 @@ void RunSimulation(const TArray<FString>& Args)
 				auto Show = [&World, A, B](const TCHAR* Title, const TArray<FDealItem>& G, const TArray<FDealItem>& W, bool bDemand)
 				{
 					const FDealValuation V = XWDiplomacy::EvaluateDeal(World, B, A, G, W, bDemand);
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s：%s｜%s"), Title, V.bAccept ? TEXT("接受") : TEXT("不接受"), *V.Why);
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s: %s | %s"), Title, V.bAccept ? TEXT("accept") : TEXT("refuse"), *V.Why);
 					for (const FString& L : V.Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal]     %s"), *L); }
 					TArray<FDealItem> G2, W2;
 					FString Why;
@@ -705,18 +703,18 @@ void RunSimulation(const TArray<FString>& Args)
 					TArray<FString> GN, WN;
 					for (const FDealItem& D : G2) { GN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
 					for (const FDealItem& D : W2) { WN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal]   更公平：%s｜%s｜给 %s｜要 %s"), bOk ? TEXT("有还价") : TEXT("凑不出"), *Why, *FString::Join(GN, TEXT("、")), *FString::Join(WN, TEXT("、")));
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal]   fairer: %s | %s | give %s | want %s"), bOk ? TEXT("counter-offer") : TEXT("cannot meet"), *Why, *FString::Join(GN, TEXT(", ")), *FString::Join(WN, TEXT(", ")));
 				};
 				TArray<FDealItem> None;
 				if (!Lux.IsNone())
 				{
-					Show(TEXT("① 给 30 金币、要 1 份奇珍"), { Gold(30.0f) }, { Res(Lux) }, false);
-					Show(TEXT("② 给 5 金币、要 1 份奇珍"), { Gold(5.0f) }, { Res(Lux) }, false);
-					Show(TEXT("③ 索要 1 份奇珍"), None, { Res(Lux) }, true);
+					Show(TEXT("(1) give 30 gold, want 1 luxury"), { Gold(30.0f) }, { Res(Lux) }, false);
+					Show(TEXT("(2) give 5 gold, want 1 luxury"), { Gold(5.0f) }, { Res(Lux) }, false);
+					Show(TEXT("(3) demand 1 luxury"), None, { Res(Lux) }, true);
 				}
 				const float Half = FMath::FloorToFloat(CB->Treasury.Get(EYieldType::Gold) * 0.5f);
-				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("④ 给 1 金币、要 %.0f 金币（对方国库的一半）"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
-				Show(TEXT("⑤ 白送 20 金币"), { Gold(20.0f) }, None, false);
+				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("(4) give 1 gold, want %.0f gold (half of their treasury)"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
+				Show(TEXT("(5) gift 20 gold"), { Gold(20.0f) }, None, false);
 				// 谈判桌的数据层走一遍（E-4d）：从能放的里摆一份，看态度、还价、提交后的答复和对方的话
 				{
 					FXWDealTableState State;
@@ -732,14 +730,14 @@ void RunSimulation(const TArray<FString>& Args)
 					XWDealTable::Build(World, A, State, Table);
 					TArray<FString> TableLines;
 					XWDealTable::Describe(Table).ParseIntoArrayLines(TableLines);
-					for (const FString& L : TableLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 桌 %s"), *L); }
+					for (const FString& L : TableLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table %s"), *L); }
 					TArray<FDealItem> G2, W2;
 					FString Why;
 					if (XWDiplomacy::MakeFairer(World, B, A, State.Gives, State.Wants, false, G2, W2, Why)) { State.Gives = G2; State.Wants = W2; }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 桌 还价：%s → 态度「%s」"), *Why, *XWDealTable::Attitude(World, A, State));
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *XWDealTable::Attitude(World, A, State));
 					for (const TCHAR* Moment : { TEXT("Greeting"), TEXT("FirstMeet"), TEXT("TheyDeclaredWar"), TEXT("WeDeclaredWar"), TEXT("Deal.Accept"), TEXT("Deal.Reject"), TEXT("Deal.Counter"), TEXT("Deal.CannotMeet"), TEXT("Reply.Accept"), TEXT("Reply.Reject") })
 					{
-						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 说话 %s：%s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));
+						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] line %s: %s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));
 					}
 				}
 				// 当场答复走一遍（提议 → 规则按估价答）
@@ -747,7 +745,7 @@ void RunSimulation(const TArray<FString>& Args)
 				{
 					FDealValuation V;
 					const FCommandResult R = XWRules::AnswerDealNow(World, B, A, V);
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] 提 ① 后当场答：%s（%s）"), *R.Text, *V.Why);
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] answer to (1): %s (%s)"), *R.Text, *V.Why);
 				}
 			}
 		}
@@ -768,8 +766,8 @@ void ReloadNoticeText()
 	const bool bStoryOk = XWStory::Reload(StoryErrors);
 	XWData::LogErrors(TEXT("Story"), StoryErrors);
 	FXWNoticeText& Notices = FXWNoticeText::Get();   // 剧情表换过会自己重建
-	UE_LOG(LogTemp, Display, TEXT("[XW.Text] 剧情表%s：%d 段，其中布告 %d 条（%s）"),
-		bStoryOk ? TEXT("重读完成") : TEXT("有错（见上，有错的段不进表；之前读过的话整份不换）"),
+	UE_LOG(LogTemp, Display, TEXT("[XW.Text] Story table%s: %d stories, %d notices (%s)"),
+		bStoryOk ? TEXT("reloaded") : TEXT("errors (see above; bad stories are left out, and a previously loaded table is kept as a whole)"),
 		XWStory::GetStories().Num(), Notices.Num(), *XWStory::GetStoryDir());
 }
 
@@ -792,13 +790,13 @@ static void StepTurns(const TArray<FString>& Args)
 	if (!Mode)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW.Turn] ⚠️ 当前关卡没有 XWDemoGameMode —— 这条命令只在游戏关卡里有用"));
+			TEXT("[XW.Turn] No XWDemoGameMode in this level; this command only works in the game level"));
 		return;
 	}
 
 	Mode->StepTurns(Turns);   // 开着大模型时等每回合的回复回来再走下一回合（g5c）
 
-	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] 排了 %d 回合（开着大模型时等每回合的回复，边等边走），现在是第 %d 回合"),
+	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] Queued %d turns (with the model on, each turn waits for replies), now turn %d"),
 		Turns, Mode->GetCurrentTurn());
 }
 
@@ -812,13 +810,13 @@ static void ReloadDataTables()
 	XWData::GetTableNames(Names);
 	TArray<FString> Errors;
 	const int32 Count = XWData::CheckAll(Errors);   // 与开局前的检查同一道（ER-6-10D D-0）
-	UE_LOG(LogTemp, Display, TEXT("[XW.Data] 重读 %d 张表（%s）：%s"), Names.Num(), *FString::Join(Names, TEXT("、")),
-		Count == 0 ? TEXT("没有错") : *FString::Printf(TEXT("⚠️ %d 处错，见上面的 Error"), Count));
+	UE_LOG(LogTemp, Display, TEXT("[XW.Data] Reloaded %d tables (%s): %s"), Names.Num(), *FString::Join(Names, TEXT(", ")),
+		Count == 0 ? TEXT("no errors") : *FString::Printf(TEXT("%d errors, see the Error lines above"), Count));
 }
 
 static FAutoConsoleCommand GXWReloadDataTables(
 	TEXT("XW.Data.Reload"),
-	TEXT("重读 Content/XW/Data/ 下全部数据表并打印错误。用法：XW.Data.Reload"),
+	TEXT("Reloads every table under Content/XW/Data/ and prints errors. Usage: XW.Data.Reload"),
 	FConsoleCommandDelegate::CreateStatic(&ReloadDataTables));
 
 /** XW.Skill.List 中立 [品级] —— 中立构筑池（ER-6-11a） */
@@ -832,7 +830,7 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 		++Shown;
 		if (!Def.IsConverted())
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s｜%s｜未换算"), GetSkillGradeName(Def.Grade), *Def.Name, *Def.Id.ToString());
+			UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s | %s | not converted"), GetSkillGradeName(Def.Grade), *Def.Name, *Def.Id.ToString());
 			continue;
 		}
 		FString Weapons;
@@ -841,18 +839,18 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 			if (!Weapons.IsEmpty()) { Weapons += TEXT(" | "); }
 			Weapons += GetSkillWeaponName(W);
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s｜%s · %s · 距离 %s · %s · %s｜%s｜%s"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, %s, range %s, %s, %s | %s | %s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, *Def.Id.ToString(), GetSkillKindName(Def.Kind),
 			*Weapons, Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] 中立构筑池 %d 条，显示 %d 条"), All.Num(), Shown);
+	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] Neutral pool %d, showing %d"), All.Num(), Shown);
 }
 
 /** ⭐ XW.Skill.List —— 看自带术式表读进来的样子（ER-6-10）。可带品级过滤：XW.Skill.List S；第一个参数写「中立」改列中立构筑池 */
 static void ListSignatureSkills(const TArray<FString>& Args)
 {
-	if (Args.Num() > 0 && Args[0] == TEXT("中立")) { ListNeutralSkills(Args); return; }
+	if (Args.Num() > 0 && Args[0] == TEXT("neutral")) { ListNeutralSkills(Args); return; }
 
 	const TArray<FSignatureSkillDef>& All = XWSignatureSkills::GetAll();
 	int32 Shown = 0;
@@ -860,14 +858,14 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	{
 		if (Args.Num() > 0 && Args[0] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s（%s）｜%s%s · %s · 距离 %s · %s · %s｜%s｜%s%s"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, %s, range %s, %s, %s | %s | %s%s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
-			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT("（%d 回合）"), Def.Duration),
+			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT(" (%d turns)"), Def.Duration),
 			GetSkillWeaponName(Def.Weapon), Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,
-			Def.IsReservedForPathway() ? *FString::Printf(TEXT("｜神赐：%s"), *Def.Pathway.ToString()) : TEXT(""));
+			Def.IsReservedForPathway() ? *FString::Printf(TEXT(" | god skill: %s"), *Def.Pathway.ToString()) : TEXT(""));
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] 自带术式表 %d 条，显示 %d 条"), All.Num(), Shown);
+	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] Signature skills %d, showing %d"), All.Num(), Shown);
 }
 
 /** XW.Equip.List [槽] —— 看装备表读进来的样子（ER-6-11c） */
@@ -884,42 +882,42 @@ static void ListEquipment(const TArray<FString>& Args)
 			if (D.Bonus[A] != 0.0f) { Bonus += FString::Printf(TEXT("%s %.1f "), GetAttributeName((EAttribute)A), D.Bonus[A]); }
 		}
 		const FString Shape = D.Slot == EEquipSlot::MainHand
-			? FString::Printf(TEXT("%s手 · %s · 射程 %d · 防具最多 %d 档"), D.bTwoHanded ? TEXT("双") : TEXT("单"), GetSkillWeaponName(D.Weapon), D.Range, D.MaxArmorTier)
-			: (D.Slot == EEquipSlot::Armor ? FString::Printf(TEXT("第 %d 档"), D.ArmorTier) : FString());
-		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s（%s）｜%s｜%s｜料 安抚物 %d · 战略 %d · 奇珍 %d · 金 %.0f"),
+			? FString::Printf(TEXT("%s-handed, %s, range %d, armor up to tier %d"), D.bTwoHanded ? TEXT("two") : TEXT("one"), GetSkillWeaponName(D.Weapon), D.Range, D.MaxArmorTier)
+			: (D.Slot == EEquipSlot::Armor ? FString::Printf(TEXT("tier %d"), D.ArmorTier) : FString());
+		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s (%s) | %s | %s | cost appeasements %d, strategic %d, luxury %d, gold %.0f"),
 			GetEquipSlotName(D.Slot), *D.Name, *D.Id.ToString(), *Shape, *Bonus, D.Appeasements, D.StrategicUnits, D.LuxuryUnits, D.GoldCost);
 	}
 	for (const FEquipmentSetDef& S : XWEquipment::GetSets())
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] 套 %s ← %s｜倾向 %s %+.0f%%｜区间 ±%.0f%%"), *S.Name, *S.Improvement.ToString(),
-			S.BiasAttribute == EAttribute::Num ? TEXT("无") : GetAttributeName(S.BiasAttribute), S.BiasPercent, S.SpreadPercent);
+		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] set %s <- %s | bias %s %+.0f%% | spread +-%.0f%%"), *S.Name, *S.Improvement.ToString(),
+			S.BiasAttribute == EAttribute::Num ? TEXT("none") : GetAttributeName(S.BiasAttribute), S.BiasPercent, S.SpreadPercent);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] 装备表 %d 件，显示 %d 件；套 %d 种"), XWEquipment::GetAll().Num(), Shown, XWEquipment::GetSets().Num());
+	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] Equipment %d, showing %d; sets %d"), XWEquipment::GetAll().Num(), Shown, XWEquipment::GetSets().Num());
 }
 
 static FAutoConsoleCommand GXWListEquipment(
 	TEXT("XW.Equip.List"),
-	TEXT("列装备表（Equipment.csv）与七套（EquipmentSets.csv）。用法：XW.Equip.List [主手 | 副手 | 防具]"),
+	TEXT("Lists equipment (Equipment.csv) and the seven sets (EquipmentSets.csv). Usage: XW.Equip.List [MainHand | OffHand | Armor]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ListEquipment));
 
 static FAutoConsoleCommand GXWListSignatureSkills(
 	TEXT("XW.Skill.List"),
-	TEXT("列自带术式表（SignatureSkills.csv）或中立构筑池（NeutralSkills.csv）。用法：XW.Skill.List [品级] | XW.Skill.List 中立 [品级]"),
+	TEXT("Lists signature skills (SignatureSkills.csv) or the neutral pool (NeutralSkills.csv). Usage: XW.Skill.List [grade] | XW.Skill.List neutral [grade]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ListSignatureSkills));
 
 static FAutoConsoleCommand GXWReloadNoticeText(
 	TEXT("XW.Text.Reload"),
-	TEXT("重读剧情表 Content/XW/Text/Story/（布告也在里面）并打印校验结果。用法：XW.Text.Reload"),
+	TEXT("Reloads the story table Content/XW/Text/Story/ (notices included) and prints the check results. Usage: XW.Text.Reload"),
 	FConsoleCommandDelegate::CreateStatic(&ReloadNoticeText));
 
 static FAutoConsoleCommand GXWGenerateCharacters(
 	TEXT("XW.Characters.Generate"),
-	TEXT("批量生成角色写进 Saved/XW/Characters.json。用法：XW.Characters.Generate [个数=300] [种子]"),
+	TEXT("Batch-generates characters into Saved/XW/Characters.json. Usage: XW.Characters.Generate [count=300] [seed]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&GenerateCharacters));
 
 static FAutoConsoleCommand GXWRunSimulation(
 	TEXT("XW.Sim.Run"),
-	TEXT("无头跑一局真开局并打印统计。用法：XW.Sim.Run [回合=60] [种子] [宽] [高]"),
+	TEXT("Runs a headless game from a real start and prints statistics. Usage: XW.Sim.Run [turns=60] [seed] [width] [height]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulation));
 
 /** XW.Replay <存档名>（AI g7）：读档，照存档时那份指令日志和回放日志往下走到日志末尾，报告和原来是否逐条一致 */
@@ -927,18 +925,18 @@ static void ReplayFromSave(const TArray<FString>& Args)
 {
 	UWorld* World = GWorld;
 	AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
-	if (!Mode) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] ⚠️ 当前关卡没有 XWDemoGameMode —— 只在游戏关卡里有用")); return; }
-	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 用法：XW.Replay <存档名>（存档目录里的文件名，不带扩展名，例如 Quick、Auto_0010）")); return; }
+	if (!Mode) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] No XWDemoGameMode in this level; only works in the game level")); return; }
+	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Replay] Usage: XW.Replay <save name> (file name in the save folder without extension, e.g. Quick, Auto_0010)")); return; }
 	FString Error;
 	if (!Mode->StartReplay(Args[0], Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] %s"), *Error); }
 }
 
 static FAutoConsoleCommand GXWReplay(
 	TEXT("XW.Replay"),
-	TEXT("从存档重放（AI g7）：读档，大模型的答案和玩家的令照日志来，走到日志末尾停下并比对指令。用法：XW.Replay <存档名>"),
+	TEXT("Replays from a save (AI g7): loads it, takes model answers and player orders from the log, stops at the end and compares commands. Usage: XW.Replay <save name>"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ReplayFromSave));
 
 static FAutoConsoleCommand GXWStepTurns(
 	TEXT("XW.Turn.Step"),
-	TEXT("让正在跑的这一局往前走几回合（⚠️ 只在游戏关卡里有效）。用法：XW.Turn.Step [回合=1]"),
+	TEXT("Advances the running game by some turns (game level only). Usage: XW.Turn.Step [turns=1]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&StepTurns));

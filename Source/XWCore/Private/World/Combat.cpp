@@ -151,7 +151,7 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 		const float Allowed = FMath::Max(0.0f, Person.GetHeldDivinity() - Floor);
 		if (Damage > Allowed)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 犹格索托斯注视着开国者「%s」：%.1f 伤害只受了 %.1f，他没有倒下"), *Person.Name, Damage, Allowed);
+			UE_LOG(LogTemp, Log, TEXT("[XW] Yog-Sothoth watches over founder %s: %.1f damage reduced to %.1f, he does not fall"), *Person.Name, Damage, Allowed);
 			Damage = Allowed;
 		}
 		if (Damage <= 0.0f) { return false; }
@@ -312,7 +312,7 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	}
 	SpendAction(World, ExecutionerHandle);
 	Execute(World, FallenHandle, ExecutionerHandle);   // 走 KillPerson：理性回犹格、装备掉原地、特质归处决者
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」处决了「%s」"), *MeName, *FallenName);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s executed %s"), *MeName, *FallenName);
 	XWBattle::AdvanceAll(World);
 	return EFallenActionResult::Ok;
 }
@@ -417,8 +417,8 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	Saved->bRogue = false;   // 救回来就解除失控
 	World.RefreshKnowledge(Civ);
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」把倒下的「%s」救回「%s」%s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name,
-		bRogue ? *FString::Printf(TEXT("（失控者，花了 %d 件安抚物）"), Pay.Num()) : TEXT(""));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s carried the downed %s back to %s%s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name,
+		bRogue ? *FString::Printf(TEXT(" (rogue, cost %d appeasements)"), Pay.Num()) : TEXT(""));
 	if (OutCity) { *OutCity = Nearest; }
 	{
 		FWorldEvent E;
@@ -451,7 +451,7 @@ void TickDowned(FXWWorld& World)
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」倒下满 %d 回合，死了"), P ? *P->Name : TEXT("?"), Limit);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s was down for %d turns and died"), P ? *P->Name : TEXT("?"), Limit);
 		if (P && P->IsMonster()) { XWMonsters::Slay(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
 		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
 	}

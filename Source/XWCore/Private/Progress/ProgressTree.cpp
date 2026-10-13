@@ -78,7 +78,7 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 			if (!IdToIndex.Contains(Prereq))
 			{
 				OutErrors.Add(FString::Printf(
-					TEXT("节点「%s」的前置「%s」不存在"),
+					TEXT("node \"%s\" prerequisite \"%s\" does not exist"),
 					*Node.Id.ToString(), *Prereq.ToString()));
 			}
 		}
@@ -96,7 +96,7 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 				if (const FName* Other = Seen.Find(Unlock))
 				{
 					OutErrors.Add(FString::Printf(
-						TEXT("「%s %s」被两个节点解锁：「%s」与「%s」"),
+						TEXT("\"%s %s\" is unlocked by two nodes: \"%s\" and \"%s\""),
 						GetUnlockTypeName(Unlock.Type), *Unlock.Id.ToString(),
 						*Other->ToString(), *Node.Id.ToString()));
 				}
@@ -162,7 +162,7 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 				{
 					Chain += Step.ToString() + TEXT(" → ");
 				}
-				OutErrors.Add(FString::Printf(TEXT("前置里有环：%s"), *Chain));
+				OutErrors.Add(FString::Printf(TEXT("prerequisite cycle: %s"), *Chain));
 				break;
 			}
 		}

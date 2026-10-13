@@ -431,7 +431,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 	}
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[MapGen] 高度层与坡：层边格 %d、伸出去形状合格 %d 处｜可走陆地 %d 格｜随机坡 %d，补坡 %d（其中河边 %d），就地修整补坡 %d（改了 %d 格的层）｜与本块陆地主体不通的平台 %d 片：孤台 %d 格（≤ %d 格），大片 %d 格｜其中被山隔开（不看高低差也走不到主体） %d 格"),
+		TEXT("[MapGen] Terraces and ramps: edge tiles %d, valid protrusions %d | walkable land %d | random ramps %d, added ramps %d (riverside %d), local fix ramps %d (%d tiles re-tiered) | plateaus cut off from the main land %d: islets %d tiles (<= %d), large %d tiles | of which cut off by mountains %d tiles"),
 		EdgeTiles, ShapeSites, LandTiles, RandomSlopes, PatchedSlopes + RiverSlopes, RiverSlopes, CarvedSlopes, CarvedTiles, SeparatePieces, StrandedTiles,
 		Params.TerraceStrandedMaxSize, LargeSeparateTiles, CutByMountains);
 }

@@ -48,7 +48,7 @@ namespace
 			else if (Key == TEXT("StudioY")) { C.StudioLocation.Y = V; }
 			else if (Key == TEXT("StudioZ")) { C.StudioLocation.Z = V; }
 			else if (Key == TEXT("BackgroundGrey")) { C.Background = FLinearColor(V, V, V * 1.15f, 1.0f); }
-			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" 不认识：") + Key); }
+			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown: ") + Key); }
 		}
 		Config() = C;
 		ConfigLoaded() = true;
@@ -101,7 +101,7 @@ bool AXWPortraitStudio::EnsureModel()
 	if (!Model || !Model->Character || !Model->Character->IsBuilt())
 	{
 		bBroken = true;
-		UE_LOG(LogTemp, Warning, TEXT("[XWPortrait] 纸娃娃建不起来（数据资产缺失？）——头像退回占位"));
+		UE_LOG(LogTemp, Warning, TEXT("[XWPortrait] Paper doll cannot be built (missing data asset?); portrait falls back to placeholder"));
 		return false;
 	}
 	Model->Character->bBillboard = false;   // 朝向由这台相机摆，不跟玩家相机

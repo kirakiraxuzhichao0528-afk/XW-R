@@ -39,19 +39,19 @@ namespace
 			if (!V->TryGetObject(EO) || !(*EO)->TryGetStringField(TEXT("type"), Type)
 				|| !ParseEnumName<EPolicyEffectType>(Type, (int32)EPolicyEffectType::Num, &GetPolicyEffectTypeId, E.Type))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s %s 里有一条 type 写错了「%s」"), *Where, Field, *Type));
+				OutErrors.Add(FString::Printf(TEXT("%s %s has a bad type \"%s\""), *Where, Field, *Type));
 				continue;
 			}
 			if ((*EO)->TryGetNumberField(TEXT("value"), Value)) { E.Value = (float)Value; }
 			if ((*EO)->TryGetStringField(TEXT("yield"), Yield) && !Yield.IsEmpty()
 				&& !ParseEnumName<EYieldType>(Yield, (int32)EYieldType::Num, &GetYieldId, E.Yield))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s %s 里 yield 写错了「%s」"), *Where, Field, *Yield));
+				OutErrors.Add(FString::Printf(TEXT("%s %s has a bad yield \"%s\""), *Where, Field, *Yield));
 			}
 			if ((*EO)->TryGetStringField(TEXT("scaleBy"), ScaleBy)
 				&& !ParseEnumName<EScalingAttribute>(ScaleBy, (int32)EScalingAttribute::Num, &GetScalingAttributeId, E.ScaleBy))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s %s 里 scaleBy 写错了「%s」"), *Where, Field, *ScaleBy));
+				OutErrors.Add(FString::Printf(TEXT("%s %s has a bad scaleBy \"%s\""), *Where, Field, *ScaleBy));
 			}
 			Out.Add(E);
 		}
@@ -81,7 +81,7 @@ namespace
 					G.Id = FName(*Text);
 					const FString Where = FString::Printf(TEXT("%s 政体「%s」"), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
-					if (Text.IsEmpty() || Ids.Contains(G.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
+					if (Text.IsEmpty() || Ids.Contains(G.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
 					O.TryGetStringField(TEXT("name"), G.DisplayName);
 					double Number = 0.0;
 					if (O.TryGetNumberField(TEXT("tier"), Number)) { G.Tier = (int32)Number; }
@@ -92,7 +92,7 @@ namespace
 					if (O.TryGetStringField(TEXT("succession"), Text)
 						&& !ParseEnumName<ESuccessionRule>(Text, (int32)ESuccessionRule::Num, &GetSuccessionRuleId, G.Succession))
 					{
-						OutErrors.Add(Where + FString::Printf(TEXT(" succession 写错了「%s」"), *Text));
+						OutErrors.Add(Where + FString::Printf(TEXT(" bad succession \"%s\""), *Text));
 					}
 					const TSharedPtr<FJsonObject>* Slots = nullptr;
 					if (O.TryGetObjectField(TEXT("slots"), Slots))
@@ -106,12 +106,12 @@ namespace
 					// 神权政体（E-3a）：只给神令槽，写明对应哪个 AI 政体；AI 政体只给王令 / 城令槽
 					O.TryGetBoolField(TEXT("theocracy"), G.bTheocracy);
 					if (O.TryGetStringField(TEXT("counterpart"), Text)) { G.Counterpart = FName(*Text); }
-					if (G.bTheocracy && G.Counterpart.IsNone()) { OutErrors.Add(Where + TEXT(" 神权政体要写 counterpart（对应哪个 AI 政体）")); }
+					if (G.bTheocracy && G.Counterpart.IsNone()) { OutErrors.Add(Where + TEXT(" a theocracy needs counterpart (the matching AI government)")); }
 					for (int32 I = 0; I < (int32)EPolicySlotType::Num; ++I)
 					{
 						if (G.SlotCounts[I] > 0 && IsDecreeSlot((EPolicySlotType)I) != G.bTheocracy)
 						{
-							OutErrors.Add(Where + FString::Printf(TEXT(" 槽「%s」不对：神权政体只给 工农 / 科文 / 秘仪，AI 政体只给 王令 / 城令"), GetPolicySlotTypeName((EPolicySlotType)I)));
+							OutErrors.Add(Where + FString::Printf(TEXT(" bad slot \"%s\": a theocracy only has Agrarian / Learning / Mystic, an AI government only Royal / City"), GetPolicySlotTypeName((EPolicySlotType)I)));
 						}
 					}
 					if (OutErrors.Num() == Before) { Ids.Add(G.Id); Govs.Add(MoveTemp(G)); }
@@ -131,13 +131,13 @@ namespace
 					C.Id = FName(*Text);
 					const FString Where = FString::Printf(TEXT("%s 政令「%s」"), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
-					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id 空或重复")); }
+					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
 					O.TryGetStringField(TEXT("name"), C.DisplayName);
 					if (!O.TryGetStringField(TEXT("slot"), Text)
 						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeId, C.Slot)
 						|| IsDecreeSlot(C.Slot))
 					{
-						OutErrors.Add(Where + FString::Printf(TEXT(" slot 只能填 王令 / 城令，写的是「%s」"), *Text));
+						OutErrors.Add(Where + FString::Printf(TEXT(" slot must be Royal / City, got \"%s\""), *Text));
 					}
 					O.TryGetStringField(TEXT("effect"), C.Effect);
 					ParseEffects(O, TEXT("effects"), Where, C.Effects, OutErrors);
@@ -153,7 +153,7 @@ namespace
 		{
 			if (!G.bTheocracy) { continue; }
 			const FGovernmentDef* C = Govs.FindByPredicate([&G](const FGovernmentDef& X) { return X.Id == G.Counterpart; });
-			if (!C || C->bTheocracy) { OutErrors.Add(FString::Printf(TEXT("%s 神权政体「%s」的 counterpart「%s」不是表里的 AI 政体"), PolicyFile, *G.Id.ToString(), *G.Counterpart.ToString())); }
+			if (!C || C->bTheocracy) { OutErrors.Add(FString::Printf(TEXT("%s theocracy \"%s\" counterpart \"%s\" is not an AI government in the table"), PolicyFile, *G.Id.ToString(), *G.Counterpart.ToString())); }
 		}
 
 		GovStorage() = MoveTemp(Govs);

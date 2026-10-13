@@ -104,27 +104,27 @@ namespace
 			T.Get(Row, T.FindColumn(TEXT("Value"))).ParseIntoArray(ValueCells, TEXT("|"), true);
 			if (EffectCells.Num() != ValueCells.Num() && !(EffectCells.Num() == 0 && ValueCells.Num() <= 1))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" 个数要和 Effect 一样（`|` 分隔）"));
+				OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" count must match Effect (separated by |)"));
 				continue;
 			}
 			for (int32 i = 0; i < EffectCells.Num(); ++i)
 			{
 				const FString E = EffectCells[i].TrimStartAndEnd();
 				const FString V = ValueCells[i].TrimStartAndEnd();
-				if (!V.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + FString::Printf(TEXT(" 「%s」不是数"), *V)); break; }
+				if (!V.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + FString::Printf(TEXT(" \"%s\" is not a number"), *V)); break; }
 				D.Effects.Add(FName(*E));
 				D.Values.Add(FCString::Atof(*V));
 			}
 			if (OutErrors.Num() != Before) { continue; }
 
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
-			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
-			if (D.Layer < 1 || D.Layer > LayerCount) { OutErrors.Add(T.Where(Row, TEXT("Layer")) + TEXT(" 要在 1~7")); continue; }
-			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" 不是途径表里的途径")); continue; }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Layer < 1 || D.Layer > LayerCount) { OutErrors.Add(T.Where(Row, TEXT("Layer")) + TEXT(" must be 1~7")); continue; }
+			if (!XWPantheonContent::FindPathway(D.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" is not a pathway in the pathway table")); continue; }
 			bool bBadEffect = false;
 			for (const FName& E : D.Effects)
 			{
-				if (!KnownEffects().Contains(E)) { OutErrors.Add(T.Where(Row, TEXT("Effect")) + FString::Printf(TEXT(" 不认识效果名「%s」"), *E.ToString())); bBadEffect = true; }
+				if (!KnownEffects().Contains(E)) { OutErrors.Add(T.Where(Row, TEXT("Effect")) + FString::Printf(TEXT(" unknown effect \"%s\""), *E.ToString())); bBadEffect = true; }
 			}
 			if (bBadEffect) { continue; }
 			Ids.Add(D.Id);
@@ -143,7 +143,7 @@ namespace
 				for (ECreedDirection X : P.Value) { if ((int32)X == Dir) { ++Count; } }
 				if (Count != 1)
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s「%s」层 %d 的「%s」方向要正好一条，现在 %d 条"), File,
+					OutErrors.Add(FString::Printf(TEXT("%s %s layer %d direction %s needs exactly one creed, has %d"), File,
 						*P.Key.Key.ToString(), P.Key.Value, GetCreedDirectionName((ECreedDirection)Dir), Count));
 				}
 			}
@@ -236,7 +236,7 @@ ECreedResult Choose(FXWWorld& World, FCivilizationHandle CivHandle, FName CreedI
 	const FCreedDef* Def = Find(CreedId);
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	Civ->Creeds[Def->Layer - 1] = Def->Id;
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」选定信条「%s」（层 %d · %s）"), *Civ->Name, *Def->Name, Def->Layer, GetCreedDirectionName(Def->Direction));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose creed %s (layer %d, %s)"), *Civ->Name, *Def->Name, Def->Layer, GetCreedDirectionName(Def->Direction));
 	return Result;
 }
 

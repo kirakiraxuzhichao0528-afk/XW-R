@@ -117,7 +117,7 @@ namespace XWData
 		{
 			TEnum Value;
 			if (FindEnumByName(Item, NameOf, Value)) { Out.Add(Value); }
-			else { OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」"), *Table.Where(Row, Column), *Item)); }
+			else { OutErrors.Add(FString::Printf(TEXT("%s unknown \"%s\""), *Table.Where(Row, Column), *Item)); }
 		}
 	}
 
@@ -129,7 +129,7 @@ namespace XWData
 		const FString& Text = Table.Get(Row, Table.FindColumn(Column));
 		if (bAllowEmpty && Text.IsEmpty()) { Out = Empty; return true; }
 		if (FindEnumByName(Text, NameOf, Out)) { return true; }
-		OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」"), *Table.Where(Row, Column), *Text));
+		OutErrors.Add(FString::Printf(TEXT("%s unknown \"%s\""), *Table.Where(Row, Column), *Text));
 		return false;
 	}
 

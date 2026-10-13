@@ -1201,11 +1201,11 @@ const TArray<FPathwayDef>& GetPathways()
 			FString Why;
 
 			checkf(ValidateEffectOps(Def.SignatureSkill.Ops, Why),
-				TEXT("途径 %s 的主技能「%s」指令有误：%s"),
+				TEXT("pathway %s main skill \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.SignatureSkill.Name, *Why);
 
 			checkf(ValidateEffectOps(Def.Domain.Ops, Why),
-				TEXT("途径 %s 的领域「%s」指令有误：%s"),
+				TEXT("pathway %s domain \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.Domain.Name, *Why);
 
 			// ⭐ R24 起异化与神话形态也翻成了指令，⚠️ 一并校验 ——
@@ -1213,13 +1213,13 @@ const TArray<FPathwayDef>& GetPathways()
 			for (int32 E = 0; E < 3; ++E)
 			{
 				checkf(ValidateEffectOps(Def.SaintMutation.Entries[E].Ops, Why),
-					TEXT("途径 %s 的异化「%s」第 %d 条词条「%s」指令有误：%s"),
+					TEXT("pathway %s mutation \"%s\" entry %d \"%s\" has bad ops: %s"),
 					*Def.Id.ToString(), *Def.SaintMutation.Name, E,
 					*Def.SaintMutation.Entries[E].Name, *Why);
 			}
 
 			checkf(ValidateEffectOps(Def.MythicForm.Ops, Why),
-				TEXT("途径 %s 的神话形态「%s」指令有误：%s"),
+				TEXT("pathway %s mythic form \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.MythicForm.Name, *Why);
 
 			// --- ⭐⭐⭐ 第二道：状态名**必须在状态定义表里** ---
@@ -1231,7 +1231,7 @@ const TArray<FPathwayDef>& GetPathways()
 			{
 				FString TagWhy;
 				checkf(XWStatusTable::ValidateStatusTags(Ops, TagWhy),
-					TEXT("途径 %s 的%s：%s"), *Def.Id.ToString(), Where, *TagWhy);
+					TEXT("pathway %s %s: %s"), *Def.Id.ToString(), Where, *TagWhy);
 			};
 
 			CheckTags(Def.SignatureSkill.Ops, TEXT("主技能"));

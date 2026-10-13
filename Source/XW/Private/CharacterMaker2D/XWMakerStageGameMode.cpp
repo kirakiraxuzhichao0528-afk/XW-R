@@ -42,7 +42,7 @@ void AXWMakerStageGameMode::ApplySky()
 		// ⚠️ 拿不到子系统 —— ⭐ 那就没有天空，画面会是纯色背景。
 		//    要出声：⚠️ 静默的话看着像"美术还没做"。
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWStage] ⚠️ 取不到 XWLookSubsystem —— 捏人台没有天空。"));
+			TEXT("[XWStage] XWLookSubsystem not available; the maker stage has no sky."));
 	}
 }
 
@@ -80,7 +80,7 @@ void AXWMakerStageGameMode::BuildWater()
 
 	if (!WaterRenderer)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWStage] ⚠️ 水面渲染器生成失败 —— 台子四周会是空的。"));
+		UE_LOG(LogTemp, Error, TEXT("[XWStage] Water renderer failed to spawn; the stage surroundings will be empty."));
 		return;
 	}
 
@@ -119,8 +119,7 @@ void AXWMakerStageGameMode::BuildWater()
 		WaterRenderer->SetActorLocation(FVector(-CenterX, -CenterY, RendererZ));
 
 		UE_LOG(LogTemp, Display,
-			TEXT("[XWStage] 水面：%d x %d 格，铺开 %.0f x %.0f，挪到 (%.0f, %.0f, %.0f)｜"
-				 "平台顶 %.1f，水面 %.1f（低 %.1f）"),
+			TEXT("[XWStage] Water: %d x %d tiles, spread %.0f x %.0f, moved to (%.0f, %.0f, %.0f) | platform top %.1f, water %.1f (lower by %.1f)"),
 			WaterTilesX, WaterTilesY,
 			CenterX * 2.0f, CenterY * 2.0f, -CenterX, -CenterY, RendererZ,
 			PlatformTopZ, TargetSurfaceZ, WaterBelowPlatform);
@@ -133,7 +132,7 @@ void AXWMakerStageGameMode::SetupCamera()
 	//    而这里要的是能绕着转、能推拉的环绕相机。
 	if (!Character || !Character->Character)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWStage] ⚠️ 没有角色，环绕相机无处可锁。"));
+		UE_LOG(LogTemp, Warning, TEXT("[XWStage] No character; the orbit camera has nothing to lock on."));
 		return;
 	}
 
@@ -160,7 +159,7 @@ void AXWMakerStageGameMode::SetupCamera()
 
 	if (!OrbitPawn)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWStage] ⚠️ 环绕相机生成失败。"));
+		UE_LOG(LogTemp, Error, TEXT("[XWStage] Orbit camera failed to spawn."));
 		return;
 	}
 
@@ -198,8 +197,7 @@ void AXWMakerStageGameMode::SetupCamera()
 	}
 
 	UE_LOG(LogTemp, Display,
-		TEXT("[XWStage] 环绕相机：角色高 %.1f（Z %.1f~%.1f），"
-			 "焦点 (%.0f, %.0f, %.0f)，距离 %.0f（限 %.0f~%.0f）"),
+		TEXT("[XWStage] Orbit camera: character height %.1f (Z %.1f~%.1f), focus (%.0f, %.0f, %.0f), distance %.0f (limits %.0f~%.0f)"),
 		CharHeight, MinZ, MaxZ, Focus.X, Focus.Y, Focus.Z,
 		OrbitPawn->GetCurrentDistance(), OrbitPawn->MinDistance, OrbitPawn->MaxDistance);
 

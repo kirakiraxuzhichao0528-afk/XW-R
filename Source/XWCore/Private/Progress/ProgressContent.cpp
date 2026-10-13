@@ -87,7 +87,7 @@ namespace
 		const TArray<TSharedPtr<FJsonValue>>* Nodes = nullptr;
 		if (!XWData::LoadJson(ProgressFile, Root, OutErrors) || !Root->TryGetArrayField(TEXT("nodes"), Nodes))
 		{
-			if (Root.IsValid()) { OutErrors.Add(FString::Printf(TEXT("%s 缺 nodes 数组"), ProgressFile)); }
+			if (Root.IsValid()) { OutErrors.Add(FString::Printf(TEXT("%s missing nodes array"), ProgressFile)); }
 			TreeStorage() = MoveTemp(Set);
 			TreeLoaded() = true;
 			return;
@@ -98,7 +98,7 @@ namespace
 			const TSharedPtr<FJsonObject>* Obj = nullptr;
 			if (!(*Nodes)[Index]->TryGetObject(Obj))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 个节点不是对象"), ProgressFile, Index + 1));
+				OutErrors.Add(FString::Printf(TEXT("%s node %d is not an object"), ProgressFile, Index + 1));
 				continue;
 			}
 			const FJsonObject& O = **Obj;
@@ -109,26 +109,26 @@ namespace
 
 			if (!O.TryGetStringField(TEXT("id"), Text) || Text.IsEmpty())
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 个节点没有 id"), ProgressFile, Index + 1));
+				OutErrors.Add(FString::Printf(TEXT("%s node %d has no id"), ProgressFile, Index + 1));
 				continue;
 			}
 			Node.Id = FName(*Text);
-			if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" id 重复")); continue; }
+			if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" duplicate id")); continue; }
 
 			if (!O.TryGetStringField(TEXT("name"), Node.DisplayName) || Node.DisplayName.IsEmpty())
 			{
-				OutErrors.Add(Where() + TEXT(" 没有 name"));
+				OutErrors.Add(Where() + TEXT(" no name"));
 			}
 			if (!O.TryGetStringField(TEXT("tree"), Text)
 				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeId, Node.Tree))
 			{
-				OutErrors.Add(Where() + FString::Printf(TEXT(" tree 只能填 知识 / 社会 / 非凡，写的是「%s」"), *Text));
+				OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic / Extraordinary, got \"%s\""), *Text));
 			}
 			double Number = 0.0;
 			if (O.TryGetNumberField(TEXT("era"), Number)) { Node.Era = (int32)Number; }
-			else { OutErrors.Add(Where() + TEXT(" 没有 era")); }
+			else { OutErrors.Add(Where() + TEXT(" no era")); }
 			if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = (float)Number; }
-			else { OutErrors.Add(Where() + TEXT(" 没有 cost")); }
+			else { OutErrors.Add(Where() + TEXT(" no cost")); }
 
 			const TArray<TSharedPtr<FJsonValue>>* Prereqs = nullptr;
 			if (O.TryGetArrayField(TEXT("prerequisites"), Prereqs))
@@ -147,7 +147,7 @@ namespace
 					if (!V->TryGetObject(UO) || !(*UO)->TryGetStringField(TEXT("type"), Type) || !(*UO)->TryGetStringField(TEXT("id"), Id)
 						|| !ParseName<EUnlockType>(Type, (int32)EUnlockType::Num, &GetUnlockTypeId, UnlockType) || Id.IsEmpty())
 					{
-						OutErrors.Add(Where() + FString::Printf(TEXT(" 有一条解锁写错了（type「%s」id「%s」）"), *Type, *Id));
+						OutErrors.Add(Where() + FString::Printf(TEXT(" bad unlock (type \"%s\" id \"%s\")"), *Type, *Id));
 						continue;
 					}
 					Node.Unlocks.Add({ UnlockType, FName(*Id) });
@@ -167,7 +167,7 @@ namespace
 				(*Boost)->TryGetStringField(TEXT("target"), Target);
 				if (!ParseName<EBoostConditionType>(Type, (int32)EBoostConditionType::Num, &GetBoostConditionId, Node.Boost.Type))
 				{
-					OutErrors.Add(Where() + FString::Printf(TEXT(" boost.type 写错了「%s」"), *Type));
+					OutErrors.Add(Where() + FString::Printf(TEXT(" bad boost.type \"%s\""), *Type));
 				}
 				Node.Boost.TargetId = Target.IsEmpty() ? NAME_None : FName(*Target);
 				if ((*Boost)->TryGetNumberField(TEXT("count"), Number)) { Node.Boost.Count = (int32)Number; }
@@ -220,17 +220,17 @@ namespace
 				}
 				if (!bOk)
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」解锁的%s「%s」不存在"),
+					OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" unlocks %s \"%s\" which does not exist"),
 						ProgressFile, *Node.Id.ToString(), GetUnlockTypeName(U.Type), *U.Id.ToString()));
 				}
 			}
 			if (Node.Boost.Type == EBoostConditionType::BuildDistricts && !Node.Boost.TargetId.IsNone() && !IsDistrictId(Node.Boost.TargetId))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」鼓舞要建的区域「%s」不存在"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
+				OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" boost district \"%s\" does not exist"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
 			}
 			if (Node.Boost.Type == EBoostConditionType::BuildBuildings && !Node.Boost.TargetId.IsNone() && !XWBuilding::Find(Node.Boost.TargetId))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 节点「%s」鼓舞要建的建筑「%s」不存在"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
+				OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" boost building \"%s\" does not exist"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
 			}
 		}
 	}

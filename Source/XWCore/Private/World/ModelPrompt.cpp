@@ -56,10 +56,10 @@ namespace
 	FString ReadBody(const TCHAR* File, TArray<FString>& OutErrors)
 	{
 		FString Text;
-		if (!FFileHelper::LoadFileToString(Text, *(XWData::GetDataDir() / File))) { OutErrors.Add(FString::Printf(TEXT("%s 读不到"), File)); return FString(); }
+		if (!FFileHelper::LoadFileToString(Text, *(XWData::GetDataDir() / File))) { OutErrors.Add(FString::Printf(TEXT("%s cannot be read"), File)); return FString(); }
 		Text.ReplaceInline(TEXT("\r\n"), TEXT("\n"));
 		const int32 Sep = Text.Find(TEXT("\n---\n"));
-		if (Sep == INDEX_NONE) { OutErrors.Add(FString::Printf(TEXT("%s 缺「---」分隔行（它以下的内容才发给大模型）"), File)); return FString(); }
+		if (Sep == INDEX_NONE) { OutErrors.Add(FString::Printf(TEXT("%s missing the \"---\" separator line (only the part below it is sent to the model)"), File)); return FString(); }
 		return Text.Mid(Sep + 5).TrimStartAndEnd();
 	}
 

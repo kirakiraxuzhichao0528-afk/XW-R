@@ -31,16 +31,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FXWShellStyleTest::RunTest(const FString& Parameters)
 {
 	const ISlateStyle& Style = FXWStyle::Get();
-	TestEqual(TEXT("样式表名"), Style.GetStyleSetName(), FName(TEXT("XWStyle")));
+	TestEqual(TEXT("style set name"), Style.GetStyleSetName(), FName(TEXT("XWStyle")));
 
 	// ⭐ 字体资产没导入时界面会退回引擎默认字体（中文可能缺字）—— 这里要红
-	TestTrue(TEXT("霞鹜文楷字体资产已导入（Scripts/import_xw_ui_fonts.py）"), FXWStyle::AreFontsLoaded());
+	TestTrue(TEXT("LXGW WenKai font assets imported (Scripts/import_xw_ui_fonts.py)"), FXWStyle::AreFontsLoaded());
 
 	const FSlateFontInfo Body = FXWStyle::Font(EXWFontSize::Body);
 	const FSlateFontInfo Bold = FXWStyle::Font(EXWFontSize::Body, true);
-	TestTrue(TEXT("正文字体有复合字体"), Body.GetCompositeFont() != nullptr);
-	TestEqual(TEXT("粗体取 Bold 字型"), Bold.TypefaceFontName, FName(TEXT("Bold")));
-	TestTrue(TEXT("五档字号严格递增"),
+	TestTrue(TEXT("body font has a composite font"), Body.GetCompositeFont() != nullptr);
+	TestEqual(TEXT("bold uses the Bold typeface"), Bold.TypefaceFontName, FName(TEXT("Bold")));
+	TestTrue(TEXT("five font sizes strictly increase"),
 		FXWStyle::Font(EXWFontSize::Caption).Size < FXWStyle::Font(EXWFontSize::Body).Size
 		&& FXWStyle::Font(EXWFontSize::Body).Size < FXWStyle::Font(EXWFontSize::Subtitle).Size
 		&& FXWStyle::Font(EXWFontSize::Subtitle).Size < FXWStyle::Font(EXWFontSize::Title).Size
@@ -48,7 +48,7 @@ bool FXWShellStyleTest::RunTest(const FString& Parameters)
 
 	for (const FName& Name : { FXWStyle::ButtonPrimary, FXWStyle::ButtonSecondary, FXWStyle::ButtonListItem })
 	{
-		TestTrue(*FString::Printf(TEXT("按钮样式 %s 已注册"), *Name.ToString()),
+		TestTrue(*FString::Printf(TEXT("button style %s registered"), *Name.ToString()),
 			Style.HasWidgetStyle<FButtonStyle>(Name));
 	}
 	return true;
@@ -61,23 +61,23 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWShellAssetsTest::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("观感关卡正好九张"), XWLooks::GetAll().Num(), 9);
+	TestEqual(TEXT("exactly nine look levels"), XWLooks::GetAll().Num(), 9);
 
 	for (const FXWLookInfo& Info : XWLooks::GetAll())
 	{
 		const FString Package = XWLooks::GetPackageName(Info.Look);
-		TestTrue(*FString::Printf(TEXT("观感关卡存在：%s"), *Package), FPackageName::DoesPackageExist(Package));
+		TestTrue(*FString::Printf(TEXT("look level exists: %s"), *Package), FPackageName::DoesPackageExist(Package));
 
 		EXWLook Found = EXWLook::Num;
-		TestTrue(*FString::Printf(TEXT("能按关卡名反查：%s"), Info.LevelName),
+		TestTrue(*FString::Printf(TEXT("reverse lookup by level name: %s"), Info.LevelName),
 			XWLooks::FindByLevelName(Info.LevelName, Found) && Found == Info.Look);
 	}
 
-	TestEqual(TEXT("默认观感是 DaySunny（= Demo_1）"),
+	TestEqual(TEXT("default look is DaySunny (= Demo_1)"),
 		FString(XWLooks::GetInfo(XWLooks::Default).LevelName), FString(TEXT("XWLook_DaySunny")));
 
-	TestTrue(TEXT("前端关卡存在（Scripts/create_xw_frontend_levels.py）"), FPackageName::DoesPackageExist(XWMaps::Front));
-	TestTrue(TEXT("游戏关卡存在（Scripts/create_xw_frontend_levels.py）"), FPackageName::DoesPackageExist(XWMaps::Game));
+	TestTrue(TEXT("frontend level exists (Scripts/create_xw_frontend_levels.py)"), FPackageName::DoesPackageExist(XWMaps::Front));
+	TestTrue(TEXT("game level exists (Scripts/create_xw_frontend_levels.py)"), FPackageName::DoesPackageExist(XWMaps::Game));
 	return true;
 }
 
@@ -91,16 +91,16 @@ bool FXWShellNewGameDefaultsTest::RunTest(const FString& Parameters)
 	const FXWNewGameConfig Config;
 
 	// ⭐ 「照抄默认值」：地图就是生成器的默认尺寸（用户 2026-09-16 定）
-	TestEqual(TEXT("默认地图宽 168"), Config.MapGen.HexWidth, 168);
-	TestEqual(TEXT("默认地图高 108"), Config.MapGen.HexHeight, 108);
-	TestTrue(TEXT("demo 用 KayKit 素材"), Config.bUseKayKitMeshes);
-	TestTrue(TEXT("默认观感 = XWLooks::Default"), Config.Look == XWLooks::Default);
+	TestEqual(TEXT("default map width 168"), Config.MapGen.HexWidth, 168);
+	TestEqual(TEXT("default map height 108"), Config.MapGen.HexHeight, 108);
+	TestTrue(TEXT("demo uses KayKit assets"), Config.bUseKayKitMeshes);
+	TestTrue(TEXT("default look = XWLooks::Default"), Config.Look == XWLooks::Default);
 
 	// ⭐ 用户 2026-09-16 定的两个渲染默认值（MF.0）
 	const AXWMapRenderer* Defaults = GetDefault<AXWMapRenderer>();
-	TestEqual(TEXT("渲染器默认水深 500"), Defaults->KayKitSeaBedDepth, 500.0f);
-	TestEqual(TEXT("渲染器默认不放装饰云"), Defaults->KayKitCloudSparsity, 0);
-	TestFalse(TEXT("BeginPlay 默认仍会自重建（只有 demo 显式关掉）"), Defaults->bSkipBeginPlayRegenerate);
+	TestEqual(TEXT("renderer default water depth 500"), Defaults->KayKitSeaBedDepth, 500.0f);
+	TestEqual(TEXT("renderer places no decoration clouds by default"), Defaults->KayKitCloudSparsity, 0);
+	TestFalse(TEXT("BeginPlay still rebuilds by default (only the demo turns it off)"), Defaults->bSkipBeginPlayRegenerate);
 	return true;
 }
 
@@ -112,29 +112,29 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FXWShellSettingsTest::RunTest(const FString& Parameters)
 {
 	// ⭐ DefaultEngine.ini 里注册的设置类要真的生效，否则界面读写的是引擎基类
-	TestNotNull(TEXT("GameUserSettingsClassName 已指向 UXWGameUserSettings"), UXWGameUserSettings::Get());
+	TestNotNull(TEXT("GameUserSettingsClassName points to UXWGameUserSettings"), UXWGameUserSettings::Get());
 
 	UXWGameUserSettings* Settings = NewObject<UXWGameUserSettings>(GetTransientPackage());
-	TestEqual(TEXT("默认界面缩放 100%"), Settings->GetUIScale(), 1.0f);
+	TestEqual(TEXT("default UI scale 100%"), Settings->GetUIScale(), 1.0f);
 	// 新建的设置对象会读本机的 GameUserSettings.ini（存过就是存的值），所以这里只查读出来的在可选档位里；默认值看下面「恢复默认」
-	TestTrue(TEXT("存档间隔在可选档位里（0 = 关闭）"), Settings->GetAutosaveIntervalTurns() == 0 || UXWGameUserSettings::GetAutosaveIntervalSteps().Contains(Settings->GetAutosaveIntervalTurns()));
-	TestEqual(TEXT("默认保留 5 个自动存档（用户定）"), Settings->GetAutosaveKeepCount(), 5);
+	TestTrue(TEXT("autosave interval is one of the steps (0 = off)"), Settings->GetAutosaveIntervalTurns() == 0 || UXWGameUserSettings::GetAutosaveIntervalSteps().Contains(Settings->GetAutosaveIntervalTurns()));
+	TestEqual(TEXT("default keeps 5 autosaves (user decision)"), Settings->GetAutosaveKeepCount(), 5);
 
 	Settings->SetUIScale(1.3f);
-	TestEqual(TEXT("缩放吸附到最近档：1.3 → 125%"), Settings->GetUIScale(), 1.25f);
+	TestEqual(TEXT("scale snaps to the nearest step: 1.3 -> 125%"), Settings->GetUIScale(), 1.25f);
 	Settings->SetUIScale(9.0f);
-	TestEqual(TEXT("缩放越界夹到最高档 150%"), Settings->GetUIScale(), 1.5f);
+	TestEqual(TEXT("scale above range clamps to 150%"), Settings->GetUIScale(), 1.5f);
 	Settings->SetUIScale(0.1f);
-	TestEqual(TEXT("缩放越界夹到最低档 75%"), Settings->GetUIScale(), 0.75f);
+	TestEqual(TEXT("scale below range clamps to 75%"), Settings->GetUIScale(), 0.75f);
 
 	Settings->SetAutosaveIntervalTurns(7);
-	TestEqual(TEXT("存档间隔吸附：7 → 5"), Settings->GetAutosaveIntervalTurns(), 5);
+	TestEqual(TEXT("autosave interval snaps: 7 -> 5"), Settings->GetAutosaveIntervalTurns(), 5);
 	Settings->SetAutosaveIntervalTurns(-3);
-	TestEqual(TEXT("存档间隔 ≤ 0 = 关闭"), Settings->GetAutosaveIntervalTurns(), 0);
+	TestEqual(TEXT("autosave interval <= 0 = off"), Settings->GetAutosaveIntervalTurns(), 0);
 
 	Settings->SetToDefaults();
-	TestEqual(TEXT("恢复默认后缩放回 100%"), Settings->GetUIScale(), 1.0f);
-	TestEqual(TEXT("恢复默认后存档间隔回 5（玩家介入 E-8a 用户定）"), Settings->GetAutosaveIntervalTurns(), 5);
+	TestEqual(TEXT("scale back to 100% after reset"), Settings->GetUIScale(), 1.0f);
+	TestEqual(TEXT("autosave interval back to 5 after reset (E-8a user decision)"), Settings->GetAutosaveIntervalTurns(), 5);
 	return true;
 }
 

@@ -1255,7 +1255,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			}
 			if (Pool.Num() == 0) { ++Report.NoTarget; continue; }
 			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」借来「%s」"), *Me->Name, *XWNeutralSkills::FindAny(Pool[K])->Name);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s borrows %s"), *Me->Name, *XWNeutralSkills::FindAny(Pool[K])->Name);
 			if (XWCombat::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
 			continue;
 		}

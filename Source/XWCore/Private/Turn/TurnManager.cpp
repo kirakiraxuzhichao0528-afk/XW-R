@@ -157,7 +157,7 @@ void FTurnManager::RunDueEffects(ETurnPhase Phase)
 			// 没有处理器 = 要么忘了注册，要么存档来自旧版本。
 			// 静默丢弃会让"仪式凭空消失"，所以出个声。
 			UE_LOG(LogTemp, Warning,
-				TEXT("[TurnManager] 延迟效果「%s」没有注册处理器，已丢弃"),
+				TEXT("[TurnManager] Delayed effect \"%s\" has no registered handler; dropped"),
 				*Effect.EffectType.ToString());
 		}
 	}
@@ -180,7 +180,7 @@ void FTurnManager::ScheduleEffect(FDelayedEffect Effect, int32 DelayTurns,
 	if (Effect.TriggerTurn == CurrentTurn && TriggerPhase <= CurrentPhase)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[TurnManager] 效果「%s」排在了本回合已过去的阶段（%s ≤ 当前 %s），将不会触发"),
+			TEXT("[TurnManager] Effect \"%s\" was queued for a phase already passed this turn (%s <= current %s); it will not fire"),
 			*Effect.EffectType.ToString(),
 			GetTurnPhaseName(TriggerPhase), GetTurnPhaseName(CurrentPhase));
 	}

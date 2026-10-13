@@ -1213,7 +1213,7 @@ namespace
 		const EPersonJobKind Kind = Job->Kind;
 		World.PersonJobs.Remove(Handle);
 		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("托管%s：%s"), GetPersonJobKindName(Kind), *WhyEnd));
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」托管的「%s」停了：%s"), *P.Name, GetPersonJobKindName(Kind), *WhyEnd);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s delegated job %s stopped: %s"), *P.Name, GetPersonJobKindName(Kind), *WhyEnd);
 	}
 
 	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
@@ -3921,10 +3921,10 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 {
 	if (!World.AIParams.bRuleAI)
 	{
-		OutLines.Add(TEXT("规则兜底：关着"));
+		OutLines.Add(TEXT("Rule AI: off"));
 		return;
 	}
-	OutLines.Add(FString::Printf(TEXT("规则兜底：跑了 %d 回合，观察层平均每回合 %.1f 毫秒"),
+	OutLines.Add(FString::Printf(TEXT("Rule AI: %d turns, observation %.1f ms per turn on average"),
 		World.RuleTurns, World.RuleTurns > 0 ? World.RuleObserveSeconds * 1000.0 / World.RuleTurns : 0.0));
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);
@@ -3940,31 +3940,31 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				if (Stats->ByVerb[V] > 0) { Verbs += FString::Printf(TEXT(" %s %d"), GetCommandVerbName((ECommandVerb)V), Stats->ByVerb[V]); }
 			}
 		}
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」：下令 %d 条，成 %d 条%s%s｜外派 %d 回城 %d 遇敌回撤 %d"), C ? *C->Name : TEXT("?"),
-			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT("｜"), *Verbs,
+		OutLines.Add(FString::Printf(TEXT("Rule AI %s: orders %d, succeeded %d%s%s | sent out %d, returned %d, retreated %d"), C ? *C->Name : TEXT("?"),
+			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT(" |"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」探查：结算 %d 处，拿到 %d 件｜手里没探的图 %d 卷（含在做的秘藏神谕）"), C ? *C->Name : TEXT("?"),
+		OutLines.Add(FString::Printf(TEXT("Rule AI %s explore: %d resolved, %d items found | %d unexplored maps in hand (incl. hidden oracles in progress)"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」传教：判定 %d 次，转了 %d 人｜闯神迹：闯 %d 关，过 %d 关，通关 %d 个"), C ? *C->Name : TEXT("?"),
+		OutLines.Add(FString::Printf(TEXT("Rule AI %s preach: %d checks, %d converted | trials: %d stages tried, %d passed, %d cleared"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0,
 			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战：轮到时出手 %d、空过 %d、撤 %d｜外派遇敌人够没撤 %d"), C ? *C->Name : TEXT("?"),
+		OutLines.Add(FString::Printf(TEXT("Rule AI %s battle: acted %d, passed %d, retreated %d | outworkers held with enough allies %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
-		OutLines.Add(FString::Printf(TEXT("规则兜底「%s」出征：派出 %d 队，目标没了 %d 次，收队 %d 次｜占城 %d 次"), C ? *C->Name : TEXT("?"),
+		OutLines.Add(FString::Printf(TEXT("Rule AI %s expedition: %d teams sent, target gone %d, recalled %d | cities captured %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0, Stats ? Stats->Captures : 0));
 		if (Stats && Stats->ModelAsked > 0)   // 真问过大模型才打这一行（平常长跑的汇总不变）
 		{
-			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」大模型：问 %d 次（失败 %d），决策点 %d 个、答了 %d 个（漏 %d），下令 %d 条、成 %d 条，平均 %.1f 秒"),
+			OutLines.Add(FString::Printf(TEXT("Rule AI %s model: %d requests (%d failed), %d decision points, %d answered (%d missed), %d orders, %d succeeded, %.1f s average"),
 				C ? *C->Name : TEXT("?"), Stats->ModelAsked, Stats->ModelFailed, Stats->ModelQuestions, Stats->ModelAnswered, Stats->ModelQuestions - Stats->ModelAnswered,
 				Stats->ModelIssued, Stats->ModelSucceeded, Stats->ModelSeconds / Stats->ModelAsked));
 		}
 		if (Stats && Stats->EliteSent > 0)   // 精英照大模型的选择出去 / 晋升（g6b；平常长跑的汇总不变）
 		{
-			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」精英照大模型的选择出去 / 晋升 %d 次"), C ? *C->Name : TEXT("?"), Stats->EliteSent));
+			OutLines.Add(FString::Printf(TEXT("Rule AI %s elites sent out / promoted by model choice %d"), C ? *C->Name : TEXT("?"), Stats->EliteSent));
 		}
 		if (Stats && Stats->TacticOrders > 0)   // 有战术意图才有（g6a；平常长跑的汇总不变）
 		{
-			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」交战照战术意图下成 %d 条令"), C ? *C->Name : TEXT("?"), Stats->TacticOrders));
+			OutLines.Add(FString::Printf(TEXT("Rule AI %s battle orders from tactics %d"), C ? *C->Name : TEXT("?"), Stats->TacticOrders));
 		}
 		if (C && C->Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
 		{
@@ -3974,7 +3974,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
 				Names.Add(Def ? Def->Name : Id.ToString());
 			}
-			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」方针：%s（第 %d 回合定）"), *C->Name, *FString::Join(Names, TEXT("、")), C->DirectionTurn));
+			OutLines.Add(FString::Printf(TEXT("Rule AI %s directions: %s (set on turn %d)"), *C->Name, *FString::Join(Names, TEXT(", ")), C->DirectionTurn));
 		}
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
@@ -3983,7 +3983,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Keys.Sort();   // 哈希表：排个序，确定
 			FString Ends;
 			for (const FString& K : Keys) { Ends += FString::Printf(TEXT(" %s %d"), *K, Stats->JobEnds[K]); }
-			OutLines.Add(FString::Printf(TEXT("规则兜底「%s」工作结束：%s"), C ? *C->Name : TEXT("?"), *Ends));
+			OutLines.Add(FString::Printf(TEXT("Rule AI %s jobs ended: %s"), C ? *C->Name : TEXT("?"), *Ends));
 		}
 	}
 }

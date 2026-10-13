@@ -91,7 +91,7 @@ namespace XWCoreInvariantTest
 		FString ToString() const
 		{
 			return FString::Printf(
-				TEXT("人 %d｜城 %d｜失控 %d｜容量合计 %.3f｜神性合计 %.3f｜池余 %.3f"),
+				TEXT("people %d | cities %d | rogue %d | capacity total %.3f | divinity total %.3f | pool %.3f"),
 				People, Cities, Rogues, TotalCapacity, TotalDivinity, PoolAvailable);
 		}
 	};
@@ -143,9 +143,9 @@ bool FXWCoreReasonConservationTest::RunTest(const FString& Parameters)
 	//    ⭐ 上面每一条断言都会**轻松通过** —— ⚠️ 那比没有测试更坏。
 	{
 		const XWCoreInvariantTest::FSnapshot Snap = XWCoreInvariantTest::Capture(World);
-		TestTrue(FString::Printf(TEXT("★★ 世界里得真的有人（实测：%s）"),
+		TestTrue(FString::Printf(TEXT("the world has people (got: %s)"),
 			*Snap.ToString()), Snap.People > 0);
-		TestTrue(TEXT("★★ 活人的理性容量合计应大于 0"), Snap.TotalCapacity > 0.0);
+		TestTrue(TEXT("total reason capacity of the living is positive"), Snap.TotalCapacity > 0.0);
 	}
 
 	// ⚠️ 开局就要成立 —— ⭐ 不然后面每一回合的误差都说不清是谁引进来的
@@ -153,7 +153,7 @@ bool FXWCoreReasonConservationTest::RunTest(const FString& Parameters)
 		const float Error = World.GetReasonPool().AuditConservation(
 			World.GetEntities(), &World.GetCities(), &World.GetGods(), &World.Items);
 
-		TestTrue(FString::Printf(TEXT("★★ 开局理性守恒应成立（误差 %.4f）"), Error),
+		TestTrue(FString::Printf(TEXT("reason conserved at start (error %.4f)"), Error),
 			Error < 0.01f);
 	}
 
@@ -172,7 +172,7 @@ bool FXWCoreReasonConservationTest::RunTest(const FString& Parameters)
 		//    ⚠️⚠️ 但**真正的漏账是几十上百的量级**（历史上那次是 0 → 50），
 		//       所以这个阈值抓得住它。
 		TestTrue(FString::Printf(
-			TEXT("★★ 跑 %d 回合后理性守恒仍应成立（误差 %.4f）"), Turns, Error),
+			TEXT("reason conserved after %d turns (error %.4f)"), Turns, Error),
 			Error < 0.5f);
 	}
 
@@ -209,9 +209,9 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 	//    ⭐ 上面每一条断言都会**轻松通过** —— ⚠️ 那比没有测试更坏。
 	{
 		const XWCoreInvariantTest::FSnapshot Snap = XWCoreInvariantTest::Capture(World);
-		TestTrue(FString::Printf(TEXT("★★ 世界里得真的有人（实测：%s）"),
+		TestTrue(FString::Printf(TEXT("the world has people (got: %s)"),
 			*Snap.ToString()), Snap.People > 0);
-		TestTrue(TEXT("★★ 活人的理性容量合计应大于 0"), Snap.TotalCapacity > 0.0);
+		TestTrue(TEXT("total reason capacity of the living is positive"), Snap.TotalCapacity > 0.0);
 	}
 
 
@@ -260,7 +260,7 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 				if (FirstWho.IsEmpty())
 				{
 					FirstWho = FString::Printf(
-						TEXT("%s（%s）神性 %.2f / 上限 %.2f（阶梯 %.0f，容量 %.2f）"),
+						TEXT("%s (%s) divinity %.2f / ceiling %.2f (step %.0f, capacity %.2f)"),
 						*Person.Name, GetSequenceRankName(Person.Rank),
 						Person.GetHeldDivinity(), Ceiling,
 						GetDivinityCeilingForRank(Person.Rank), Person.ReasonCapacity);
@@ -270,12 +270,12 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 
 	// ⭐ 观测：⚠️ 读数变成「0 人持有神性」就说明这条测试在空转
 	AddInfo(FString::Printf(
-		TEXT("〔观测〕120 回合后：%d 人身上有神性，最高持有 %.2f"),
+		TEXT("[observe] after 120 turns: %d people hold divinity, max %.2f"),
 		Holders, MaxHeld));
 
 	TestEqual(FString::Printf(
-		TEXT("★★ 没失控的人不该装得比上限还多（%d 人越界，首例：%s）"),
-		Violations, FirstWho.IsEmpty() ? TEXT("无") : *FirstWho),
+		TEXT("non-rogue people hold no more than the ceiling (%d over, first: %s)"),
+		Violations, FirstWho.IsEmpty() ? TEXT("none") : *FirstWho),
 		Violations, 0);
 
 	return true;
@@ -316,10 +316,10 @@ bool FXWCoreDeterminismTest::RunTest(const FString& Parameters)
 	const XWCoreInvariantTest::FSnapshot B = RunOnce();
 
 	// ⚠️ 防空转 —— ⭐ 两个空快照也是“一致”的
-	TestTrue(FString::Printf(TEXT("★★ 快照不该是空的（%s）"), *A.ToString()),
+	TestTrue(FString::Printf(TEXT("snapshot is not empty (%s)"), *A.ToString()),
 		A.People > 0 && A.TotalCapacity > 0.0);
 
-	TestTrue(FString::Printf(TEXT("★★ 同种子跑两遍读数必须一致\n  第一遍：%s\n  第二遍：%s"),
+	TestTrue(FString::Printf(TEXT("two runs with the same seed give the same readout\n  first: %s\n  second: %s"),
 		*A.ToString(), *B.ToString()), A == B);
 
 	return true;
@@ -362,20 +362,20 @@ bool FXWCoreSaveRoundTripTest::RunTest(const FString& Parameters)
 	for (int32 Turn = 0; Turn < TurnsBefore; ++Turn) { A->AdvanceTurn(); }
 
 	// 防空转：真开局 60 回合应该已经有人
-	TestTrue(TEXT("★ 真开局 60 回合后应该有人"), A->GetEntities().GetPersonCount() > 0);
+	TestTrue(TEXT("people exist after 60 turns from a real start"), A->GetEntities().GetPersonCount() > 0);
 
 	TArray<uint8> Saved;
 	{
 		FMemoryWriter Writer(Saved);
-		TestTrue(TEXT("★★ 存档成功"), A->SerializeState(Writer));
+		TestTrue(TEXT("save succeeds"), A->SerializeState(Writer));
 	}
 
 	TUniquePtr<FXWWorld> B = MakeUnique<FXWWorld>();
 	{
 		FMemoryReader Reader(Saved);
 		const bool bLoaded = B->SerializeState(Reader);
-		TestTrue(TEXT("★★ 读进全新世界成功"), bLoaded && !Reader.IsError());
-		TestEqual(TEXT("★ 读档把字节读完"), Reader.Tell(), (int64)Saved.Num());
+		TestTrue(TEXT("load into a fresh world succeeds"), bLoaded && !Reader.IsError());
+		TestEqual(TEXT("load consumes every byte"), Reader.Tell(), (int64)Saved.Num());
 		if (!bLoaded) { return true; }
 	}
 
@@ -391,7 +391,7 @@ bool FXWCoreSaveRoundTripTest::RunTest(const FString& Parameters)
 		if (FirstDiff < 0 && Saved.Num() != Again.Num()) { FirstDiff = Common; }
 		FString Where = TEXT("—");
 		for (const TPair<FString, int64>& S : Sections) { if (FirstDiff >= 0 && S.Value <= FirstDiff) { Where = S.Key; } }
-		TestTrue(FString::Printf(TEXT("★★ 读回后再存，字节必须一样（%d / %d 字节，第一处不同在 %lld，段「%s」）"),
+		TestTrue(FString::Printf(TEXT("saving again after load gives identical bytes (%d / %d bytes, first difference at %lld, section %s)"),
 			Saved.Num(), Again.Num(), FirstDiff, *Where), FirstDiff < 0);
 	}
 
@@ -399,18 +399,18 @@ bool FXWCoreSaveRoundTripTest::RunTest(const FString& Parameters)
 	for (int32 Turn = 0; Turn < TurnsAfter; ++Turn) { A->AdvanceTurn(); B->AdvanceTurn(); }
 	const XWCoreInvariantTest::FSnapshot SA = XWCoreInvariantTest::Capture(*A);
 	const XWCoreInvariantTest::FSnapshot SB = XWCoreInvariantTest::Capture(*B);
-	TestTrue(FString::Printf(TEXT("★★ 读档后接着跑必须和没读档的一样\n  原世界：%s｜文明 %d\n  读档的：%s｜文明 %d"),
+	TestTrue(FString::Printf(TEXT("continuing after load matches continuing without load\n  original: %s | civs %d\n  loaded: %s | civs %d"),
 		*SA.ToString(), A->GetEntities().GetCivilizationCount(), *SB.ToString(), B->GetEntities().GetCivilizationCount()),
 		SA == SB && A->GetEntities().GetCivilizationCount() == B->GetEntities().GetCivilizationCount());
 
-	AddInfo(FString::Printf(TEXT("〔存档往返〕存档 %d 字节｜%d 回合后：%s｜文明 %d"),
+	AddInfo(FString::Printf(TEXT("[save round trip] save %d bytes | after %d turns: %s | civs %d"),
 		Saved.Num(), TurnsBefore + TurnsAfter, *SA.ToString(), A->GetEntities().GetCivilizationCount()));
 
 	// ③ 守恒
 	for (const FXWWorld* W : { A.Get(), B.Get() })
 	{
 		const float Error = W->GetReasonPool().AuditConservation(W->GetEntities(), &W->GetCities(), &W->GetGods(), &W->Items);
-		TestTrue(FString::Printf(TEXT("★★ 理性守恒（误差 %.4f）"), Error), Error < 0.5f);
+		TestTrue(FString::Printf(TEXT("reason conserved (error %.4f)"), Error), Error < 0.5f);
 	}
 
 	return true;
@@ -444,7 +444,7 @@ bool FXWCoreReasonCapacityDistributionTest::RunTest(const FString& Parameters)
 
 	{
 		FString Why;
-		TestTrue(FString::Printf(TEXT("★ 默认模板应通过自检：%s"), *Why),
+		TestTrue(FString::Printf(TEXT("default template passes its self-check: %s"), *Why),
 			Template.Validate(Why));
 	}
 
@@ -467,7 +467,7 @@ bool FXWCoreReasonCapacityDistributionTest::RunTest(const FString& Parameters)
 
 	// ⚠️⚠️ 越界一个都不该有 —— ⭐ 这条比比例更硬：
 	//    越界说明形状实现错了，而不是参数调得不好
-	TestEqual(FString::Printf(TEXT("★★ 理性容量不该越出 [300, 2800]（越界 %d 个）"),
+	TestEqual(FString::Printf(TEXT("reason capacity within [300, 2800] (%d out)"),
 		OutOfRange), OutOfRange, 0);
 
 	auto Pct = [Samples](int32 Count) { return 100.0f * Count / Samples; };
@@ -475,15 +475,15 @@ bool FXWCoreReasonCapacityDistributionTest::RunTest(const FString& Parameters)
 	auto CheckBand = [&](const TCHAR* Label, int32 Count, float Expected, float Tolerance)
 	{
 		const float Actual = Pct(Count);
-		TestTrue(FString::Printf(TEXT("★ %s 应约占 %.0f%%（实测 %.1f%%，容差 ±%.0f）"),
+		TestTrue(FString::Printf(TEXT("%s should be about %.0f%% (got %.1f%%, tolerance +-%.0f)"),
 			Label, Expected, Actual, Tolerance),
 			FMath::Abs(Actual - Expected) <= Tolerance);
 	};
 
-	CheckBand(TEXT("300~600「普通人」"),  Low,      84.0f, 4.0f);
+	CheckBand(TEXT("300~600 common"),  Low,      84.0f, 4.0f);
 	CheckBand(TEXT("600~1000"),           Mid,      11.0f, 4.0f);
-	CheckBand(TEXT("1000~2000「少见」"),  Rare,      4.0f, 1.5f);
-	CheckBand(TEXT("2000~2800「极稀有」"), VeryRare,  1.0f, 1.0f);
+	CheckBand(TEXT("1000~2000 uncommon"),  Rare,      4.0f, 1.5f);
+	CheckBand(TEXT("2000~2800 very rare"), VeryRare,  1.0f, 1.0f);
 
 	return true;
 }
@@ -520,18 +520,18 @@ bool FXWCoreAttributeGrowthTest::RunTest(const FString& Parameters)
 		if (G >= 3.0f)             { ++AtLeastThree; }
 	}
 
-	TestEqual(FString::Printf(TEXT("★★ 成长不该越出 [0.1, 3.5]（越界 %d 个）"),
+	TestEqual(FString::Printf(TEXT("growth within [0.1, 3.5] (%d out)"),
 		OutOfRange), OutOfRange, 0);
 
 	const float TwoPct   = 100.0f * AtLeastTwo   / Samples;
 	const float ThreePct = 100.0f * AtLeastThree / Samples;
 
 	// ⭐⭐ 用户 2026-09-19：「2 以上 30% 最硬」—— ⚠️ 所以这一条容差收得紧
-	TestTrue(FString::Printf(TEXT("★★ 成长 2 以上应占 30%%（实测 %.1f%%）"), TwoPct),
+	TestTrue(FString::Printf(TEXT("growth >= 2 is 30%% (got %.1f%%)"), TwoPct),
 		FMath::Abs(TwoPct - 30.0f) <= 2.0f);
 
 	// ⭐ 「3.0 以上很罕见」
-	TestTrue(FString::Printf(TEXT("★ 成长 3 以上应很罕见（约 3%%，实测 %.1f%%）"), ThreePct),
+	TestTrue(FString::Printf(TEXT("growth >= 3 is rare (about 3%%, got %.1f%%)"), ThreePct),
 		ThreePct <= 6.0f);
 
 	// --- ⭐⭐ 初始值必须**由成长算出来** ---
@@ -558,7 +558,7 @@ bool FXWCoreAttributeGrowthTest::RunTest(const FString& Parameters)
 		}
 
 		TestEqual(FString::Printf(
-			TEXT("★★ 初始四维必须恒等于 基准 × 成长（%d 处不符）"), Mismatched),
+			TEXT("initial attributes = base x growth (%d mismatches)"), Mismatched),
 			Mismatched, 0);
 	}
 
@@ -591,7 +591,7 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 
 		if (Person.Rank != ESequenceRank::Mortal)
 		{
-			AddError(TEXT("★★ 出生必须是凡人"));
+			AddError(TEXT("born a mortal"));
 			break;
 		}
 		// ⭐⭐ 出生神性 **1~99 的整数**（2026-09-26 用户定，取代 2026-09-20 的固定 10）。
@@ -602,30 +602,30 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 		if (Born < 1.0f || Born > 99.0f || !FMath::IsNearlyEqual(Born, FMath::RoundToFloat(Born)))
 		{
 			AddError(FString::Printf(
-				TEXT("★★ 出生神性必须是 1~99 的整数（实际 %.2f）"), Born));
+				TEXT("birth divinity is an integer in 1~99 (got %.2f)"), Born));
 			break;
 		}
 		// ⚠️ 2026-09-21：原本还查 `PathwayProgress > 0` —— 那个字段随养成废除已删。
 		// ⚠️ 2026-09-27（ER-6-11a d）：`Skills` 集合作废，这里原本的「不该带技能」一并去掉
 		if (Person.PathwayHistory.Num() > 0 || Person.PassedTrials.Num() > 0)
 		{
-			AddError(TEXT("★★ 出场角色必须是白板：不该带履历或试炼"));
+			AddError(TEXT("new characters are blank: no history or trials"));
 			break;
 		}
 		if (Person.Name.IsEmpty())
 		{
-			AddError(TEXT("★ 每个人都该有名字"));
+			AddError(TEXT("everyone has a name"));
 			break;
 		}
 		if (Person.ReasonCapacity <= 0.0f)
 		{
-			AddError(TEXT("★★ 理性容量不该是 0 —— 那种人一点神性都接不住"));
+			AddError(TEXT("reason capacity is not 0 (such a person holds no divinity)"));
 			break;
 		}
 		if (Person.MaxMovement < 1.0f - KINDA_SMALL_NUMBER || Person.MaxMovement > 2.0f + KINDA_SMALL_NUMBER)
 		{
 			AddError(FString::Printf(
-				TEXT("★ 凡人的地图移动力应在 1~2 之间（2026-10-03 改：按敏捷与序列算；实测 %.2f）"), Person.MaxMovement));
+				TEXT("mortal map movement within 1~2 (by agility and rank; got %.2f)"), Person.MaxMovement));
 			break;
 		}
 	}
@@ -654,7 +654,7 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 
 	{
 		FString Why;
-		TestTrue(FString::Printf(TEXT("★ 默认模板应通过自检：%s"), *Why),
+		TestTrue(FString::Printf(TEXT("default template passes its self-check: %s"), *Why),
 			Template.Validate(Why));
 	}
 
@@ -678,22 +678,22 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 	}
 
 	// ⭐⭐ 越界一个都不该有 —— ⚠️ 这比比例更硬
-	TestEqual(FString::Printf(TEXT("★★ 身高不该越出 [150, 200]（越界 %d 个）"),
+	TestEqual(FString::Printf(TEXT("height within [150, 200] (%d out)"),
 		OutOfHeight), OutOfHeight, 0);
-	TestEqual(FString::Printf(TEXT("★★ 体重不该越出 [40, 120]（越界 %d 个）"),
+	TestEqual(FString::Printf(TEXT("weight within [40, 120] (%d out)"),
 		OutOfWeight), OutOfWeight, 0);
-	TestEqual(FString::Printf(TEXT("★★ 开局的人都该是 16 岁（%d 个不是）"), WrongAge),
+	TestEqual(FString::Printf(TEXT("everyone at start is 16 (%d are not)"), WrongAge),
 		WrongAge, 0);
 
 	const float FemalePct = 100.0f * Female / Samples;
-	TestTrue(FString::Printf(TEXT("★★ 性别应接近 1:1（女性实测 %.1f%%）"), FemalePct),
+	TestTrue(FString::Printf(TEXT("gender close to 1:1 (female %.1f%%)"), FemalePct),
 		FMath::Abs(FemalePct - 50.0f) <= 1.5f);
 
 	// ⭐ “集中在 165~180” —— ⚠️ 容差放宽：要抓的是“分布配反了”，
 	//    不是去卡一两个百分点。
 	const float CenterPct = 100.0f * In165to180 / Samples;
 	TestTrue(FString::Printf(
-		TEXT("★ 身高应集中在 165~180（实测 %.1f%%，期望 ≥ 55%%）"), CenterPct),
+		TEXT("height concentrated in 165~180 (got %.1f%%, expect >= 55%%)"), CenterPct),
 		CenterPct >= 55.0f);
 
 	// --- ⭐⭐ 性别必须真的影响分布 ---
@@ -716,7 +716,7 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 		const double AvgF = F ? FemaleH / F : 0.0;
 
 		TestTrue(FString::Printf(
-			TEXT("★★ 性别必须真的影响身高分布（男均 %.1f / 女均 %.1f）"),
+			TEXT("gender affects height (male mean %.1f / female mean %.1f)"),
 			AvgM, AvgF), AvgM - AvgF > 5.0);
 	}
 
@@ -769,23 +769,22 @@ bool FXWCorePercentileTest::RunTest(const FString& Parameters)
 
 			// ⚠️ 容差 3 个百分点：⭐ 要抓的是"公式写错了"，不是采样噪声
 			TestTrue(FString::Printf(
-				TEXT("★★ %s：实采样第 %.0f%% 位的值是 %.2f，"
-					 "公式算出百分位 %.1f%%（期望 %.0f%%）"),
+				TEXT("%s: sampled value at the %.0f%% percentile is %.2f, formula gives percentile %.1f%% (expected %.0f%%)"),
 				Label, Q * 100.0f, Value, Computed * 100.0f, Q * 100.0f),
 				FMath::Abs(Computed - Q) <= 0.03f);
 		}
 	};
 
-	CheckAgainstSamples(TEXT("理性容量"), Template.ReasonCapacity);
-	CheckAgainstSamples(TEXT("四维成长"), Template.AttributeGrowth);
-	CheckAgainstSamples(TEXT("男性身高"), Template.Height[(int32)EGender::Male]);
+	CheckAgainstSamples(TEXT("reason capacity"), Template.ReasonCapacity);
+	CheckAgainstSamples(TEXT("attribute growth"), Template.AttributeGrowth);
+	CheckAgainstSamples(TEXT("male height"), Template.Height[(int32)EGender::Male]);
 
 	// --- ⭐ 边界 ---
 	{
 		const FRollDistribution& D = Template.ReasonCapacity;
-		TestTrue(TEXT("★ 低于最小值 → 百分位 0"),
+		TestTrue(TEXT("below min -> percentile 0"),
 			FMath::IsNearlyZero(D.GetPercentile(D.MinPossible() - 1.0f)));
-		TestTrue(TEXT("★ 高于最大值 → 百分位 1"),
+		TestTrue(TEXT("above max -> percentile 1"),
 			FMath::IsNearlyEqual(D.GetPercentile(D.MaxPossible() + 1.0f), 1.0f, 0.001f));
 	}
 
@@ -794,13 +793,13 @@ bool FXWCorePercentileTest::RunTest(const FString& Parameters)
 		// 「成长 2 以上占 30%」→ 百分位(2.0) 应该是 70%
 		const float At2 = Template.AttributeGrowth.GetPercentile(2.0f);
 		TestTrue(FString::Printf(
-			TEXT("★★ 成长 2.0 的百分位应为 70%%（即「2 以上占 30%%」，实测 %.1f%%）"),
+			TEXT("growth 2.0 is at percentile 70%% (30%% above 2; got %.1f%%)"),
 			At2 * 100.0f), FMath::Abs(At2 - 0.70f) <= 0.02f);
 
 		// 「300~600 约占 84%」→ 百分位(600) 应该在 84% 上下
 		const float At600 = Template.ReasonCapacity.GetPercentile(600.0f);
 		TestTrue(FString::Printf(
-			TEXT("★ 理性容量 600 的百分位应约 84%%（实测 %.1f%%）"),
+			TEXT("reason capacity 600 is at about percentile 84%% (got %.1f%%)"),
 			At600 * 100.0f), FMath::Abs(At600 - 0.84f) <= 0.04f);
 	}
 
@@ -907,12 +906,12 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 	const bool bRanB = RunOne(20260919, Second, EndB);
 
 	// ⚠️⚠️ **防空转**：没打起来的话，下面每一条断言都会轻松通过
-	TestTrue(TEXT("★★ 两个世界都要真的摆出一对敌对的人"), bRanA && bRanB);
-	TestTrue(FString::Printf(TEXT("★★ 得真的打中过（%d 下）"), First.Num()), First.Num() > 0);
-	AddInfo(FString::Printf(TEXT("〔观测〕互打 %d 下，最后神性 %.2f / %.2f，伤兵池 %.2f / %.2f"),
+	TestTrue(TEXT("both worlds place a hostile pair"), bRanA && bRanB);
+	TestTrue(FString::Printf(TEXT("hits actually landed (%d)"), First.Num()), First.Num() > 0);
+	AddInfo(FString::Printf(TEXT("[observe] %d hits exchanged, final divinity %.2f / %.2f, wounded %.2f / %.2f"),
 		First.Num(), EndA.DivA, EndA.DivB, EndA.WoundedA, EndA.WoundedB));
 
-	TestEqual(TEXT("★★ 两遍打的下数应一致"), Second.Num(), First.Num());
+	TestEqual(TEXT("both runs land the same number of hits"), Second.Num(), First.Num());
 	int32 Mismatch = INDEX_NONE;
 	for (int32 Index = 0; Index < FMath::Min(First.Num(), Second.Num()); ++Index)
 	{
@@ -924,8 +923,8 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 			break;
 		}
 	}
-	TestEqual(FString::Printf(TEXT("★★ 每一下都要完全一致（首例不同在第 %d 下）"), Mismatch), Mismatch, INDEX_NONE);
-	TestTrue(TEXT("★★ 最后双方神性、伤兵池一致"),
+	TestEqual(FString::Printf(TEXT("every hit is identical (first difference at hit %d)"), Mismatch), Mismatch, INDEX_NONE);
+	TestTrue(TEXT("final divinity and wounded pools match"),
 		FMath::IsNearlyEqual(EndA.DivA, EndB.DivA, 0.0001f) && FMath::IsNearlyEqual(EndA.DivB, EndB.DivB, 0.0001f)
 		&& FMath::IsNearlyEqual(EndA.WoundedA, EndB.WoundedA, 0.0001f) && FMath::IsNearlyEqual(EndA.WoundedB, EndB.WoundedB, 0.0001f));
 

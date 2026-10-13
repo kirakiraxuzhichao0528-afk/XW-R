@@ -157,8 +157,7 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 		if (Left > 0.0f)
 		{
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XW] ⚠️ 文明「%s」解散，国库里 %.1f 神性**散逸**"
-					 "（⭐ 没有城、没有人可以接手）。"),
+				TEXT("[XW] Civilization %s dissolved; %.1f divinity in the treasury dissipates (no city or person to take it)."),
 				*Name, Left);
 		}
 	}
@@ -166,13 +165,12 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 	if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明覆灭：游戏结束（A-2）
 	{
 		World.bGameOver = true;
-		UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」人死完了 —— 游戏结束"), *Name);
+		UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s has no people left; game over"), *Name);
 	}
 	const bool bRemoved = World.GetEntities().RemoveCivilization(Civ);
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] 文明「%s」**人死完了** —— ⭐ 留下 %d 座无主之城，"
-			 "它的神开始在天空游荡。"),
+		TEXT("[XW] Civilization %s has no people left: %d unclaimed cities remain, and its god starts wandering the sky."),
 		*Name, Orphaned);
 
 	// ⚠️ M8.5：进编年史 —— ⭐ 名字已经在 `Name` 里快照过了
@@ -269,8 +267,7 @@ int32 ReapFallenGods(FXWWorld& World)
 		++Reaped;
 
 		UE_LOG(LogTemp, Log,
-			TEXT("[XW] ⚠️ %s 陨落 —— 文明「%s」覆灭，⭐ %d 个人活了下来（无归属），"
-				 "%d 座城变成**无信仰之城**。"),
+			TEXT("[XW] %s fell: civilization %s is destroyed, %d people survive (unaffiliated), %d cities become faithless."),
 			*GodName, *CivName, Orphans, Faithless);
 	}
 
@@ -360,8 +357,8 @@ int32 TickOccupation(FXWWorld& World)
 
 			const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
 			UE_LOG(LogTemp, Log,
-				TEXT("[XW] ⭐ 无主 / 无信仰之城「%s」被「%s」占领了。"),
-				*City->Name, Civ ? *Civ->Name : TEXT("？"));
+				TEXT("[XW] Unclaimed / faithless city %s was taken by %s."),
+				*City->Name, Civ ? *Civ->Name : TEXT("?"));
 		}
 		else
 		{
@@ -374,8 +371,7 @@ int32 TickOccupation(FXWWorld& World)
 			City->bFaithless = true;
 
 			UE_LOG(LogTemp, Log,
-				TEXT("[XW] ⭐ 一批无归属的人走进了无主之城「%s」—— "
-					 "它现在是**无信仰之城**，缺一位神。"),
+				TEXT("[XW] Unaffiliated people moved into unclaimed city %s; it is now a faithless city that lacks a god."),
 				*City->Name);
 		}
 
@@ -418,7 +414,7 @@ static FString MakeNewCivilizationName(const FGod& God, ECivBirthSeed Seed)
 	// ⚠️⚠️ 表里没配 —— **出声**，并给一个一眼看得出是占位的名字。
 	//    ⭐ 给个漂亮的默认名的话，新加的神会一直没人发现漏配了。
 	UE_LOG(LogTemp, Warning,
-		TEXT("[XW] ⚠️ %s（%s）没有配神话古文明名 —— 用占位名。"),
+		TEXT("[XW] %s (%s) has no ancient civilization name; using a placeholder."),
 		*God.Name, *God.Pathway.ToString());
 	return FString::Printf(TEXT("%s之民（%s）"),
 		*God.Name, GetCivBirthSeedName(Seed));
@@ -645,7 +641,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 		// ⚠️⚠️ 选址用的是建城同一个合法判定，走到这里说明两者之间**有别的条件不一致**
 		//    （比如人数判定）—— ⭐ 出声，并把文明撤掉，别留一个无城文明。
 		UE_LOG(LogTemp, Error,
-			TEXT("[XW] ⚠️⚠️ 开国者「%s」已到城址（格 %d）却建不成城 —— 已撤销文明「%s」。"),
+			TEXT("[XW] Founder %s reached the site (tile %d) but could not found a city; civilization %s revoked."),
 			*FounderName, Site, *CivName);
 
 		World.GetEntities().ReassignPerson(FounderHandle, FCivilizationHandle());
@@ -667,9 +663,9 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	const FGod* God = World.GetGods().Find(GodHandle);
 	const FHexGrid& Grid = World.GetGrid();
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] ⭐⭐⭐ 「%s」在 (%d, %d) 建起了%s —— 信奉 %s 的文明诞生。"),
+		TEXT("[XW] %s at (%d, %d) founded %s; a civilization of %s is born."),
 		*FounderName, Site % Grid.GetWidth(), Site / Grid.GetWidth(),
-		*CivName, God ? *God->Name : TEXT("⚠️ 一位查不到的神"));
+		*CivName, God ? *God->Name : TEXT("an unknown god"));
 
 	// 新文明诞生不进编年史（2026-10-06 编年史重构 C1，用户定：不用了）
 
@@ -722,7 +718,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Other, Tile)) { continue; }
 				if (World.PlacePersonAt(Other, Tile))
 				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」给开国者「%s」让出城址，挪到第 %d 格"),
+					UE_LOG(LogTemp, Log, TEXT("[XW] %s yields the site to founder %s, moving to tile %d"),
 						*World.GetEntities().FindPerson(Other)->Name, *Founder->Name, Tile);
 					break;
 				}
@@ -748,8 +744,8 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	if (!Founder) { return false; }
 	Founder->FounderSite = New;
 	Founder->FounderWaitTurns = 0;
-	UE_LOG(LogTemp, Log, TEXT("[XW] 开国者「%s」的城址 %d 被外人占了 %d 回合 —— %s"), *Founder->Name, Old,
-		World.CivBirthParams.FounderWaitTurns, New == INDEX_NONE ? TEXT("范围内已无合法城址，他先去游荡") : TEXT("已重选"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] Founder %s site %d occupied by outsiders for %d turns: %s"), *Founder->Name, Old,
+		World.CivBirthParams.FounderWaitTurns, New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
 	return false;
 }
 
@@ -761,7 +757,7 @@ float GetMapScale(const FXWWorld& World)
 	const int32 Count = World.GetGrid().GetTileCount();
 	for (int32 T = 0; T < Count; ++T) { if (!World.GetMap().GetTile(T).IsWater()) { ++Land; } }
 	World.CachedMapScale = Reference > 0.0f ? FMath::Max(1.0f, Land / Reference) : 1.0f;   // 只放大不缩小（用户 2026-10-07 定甲）
-	UE_LOG(LogTemp, Log, TEXT("[XW] 地图放大倍数 %.2f：陆地 %d 格 ÷ 基准 %.0f（亚当投放 × 倍数，呓语圈半径 × 根号倍数）"), World.CachedMapScale, Land, Reference);
+	UE_LOG(LogTemp, Log, TEXT("[XW] Map scale %.2f: land %d tiles / base %.0f (Adam drops x scale, murmur radius x sqrt scale)"), World.CachedMapScale, Land, Reference);
 	return World.CachedMapScale;
 }
 
@@ -807,9 +803,9 @@ int32 TickFounders(FXWWorld& World)
 			Person->FounderSite = New;
 
 			UE_LOG(LogTemp, Log,
-				TEXT("[XW] ⚠️ 开国者「%s」的城址 %d 失效了（附近有人先建了城）—— %s"),
+				TEXT("[XW] Founder %s site %d invalid (someone founded a city nearby first): %s"),
 				*Person->Name, Old,
-				New == INDEX_NONE ? TEXT("范围内已无合法城址，他先去游荡") : TEXT("已重选"));
+				New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
 
 			if (New == INDEX_NONE) { continue; }
 		}
@@ -823,8 +819,8 @@ int32 TickFounders(FXWWorld& World)
 			Person = World.GetEntities().FindPerson(Handle);
 			if (!Person) { continue; }
 			Person->FounderSite = New;
-			UE_LOG(LogTemp, Log, TEXT("[XW] ⚠️ 开国者「%s」走不到城址 %d 了（路被城堵住）—— %s"),
-				*Person->Name, Old, New == INDEX_NONE ? TEXT("范围内已无走得到的城址，他先去游荡") : TEXT("已重选"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] Founder %s can no longer reach site %d (path blocked by a city): %s"),
+				*Person->Name, Old, New == INDEX_NONE ? TEXT("no reachable site in range, wandering for now") : TEXT("site re-chosen"));
 			if (New == INDEX_NONE) { continue; }
 		}
 
@@ -873,7 +869,7 @@ int32 TickFounders(FXWWorld& World)
 		{
 			// ⚠️ 用 Verbose：⭐ 他下回合还会再试，Log 级会刷屏
 			UE_LOG(LogTemp, Verbose,
-				TEXT("[XW] 「%s」信了 %s，但呓语圈附近找不到合法城址 —— 先游荡，下回合再试。"),
+				TEXT("[XW] %s now believes in %s, but no valid site near the murmur circle; wandering, retry next turn."),
 				*Person->Name, *God->Name);
 			continue;
 		}
@@ -882,7 +878,7 @@ int32 TickFounders(FXWWorld& World)
 		GodsWithFounder.Add(GodHandle);
 
 		UE_LOG(LogTemp, Log,
-			TEXT("[XW] ⭐⭐ 「%s」成为 %s 的开国者 —— 城址 (%d, %d)，评分 %.1f，离他 %d 格。"),
+			TEXT("[XW] %s becomes founder for %s: site (%d, %d), score %.1f, %d tiles away."),
 			*Person->Name, *God->Name,
 			Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 			ScoreCitySite(Site, World), Grid.GetDistance(Person->TileIndex, Site));
@@ -960,7 +956,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		// ⚠️ 整张图没有一块空的可通行地 —— ⭐ 要出声：
 		//    ⚠️⚠️ 静默返回的话，"人口不涨了"会被当成别的系统的问题。
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️ 亚当生不出人：全图没有一块空着的可通行地块。"));
+			TEXT("[XW] Adam cannot place anyone: no free passable tile on the map."));
 		return 0;
 	}
 
@@ -1027,7 +1023,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 	World.bAdamSeeded = true;
 
 	UE_LOG(LogTemp, Display,
-		TEXT("[XW] ⭐⭐ 亚当投放了 %d 个角色到世界各处（要 %d 个）—— 他不会再生人了。"),
+		TEXT("[XW] Adam placed %d people across the world (wanted %d); he will not place more."),
 		Born, Wanted);
 
 	return Born;
@@ -1139,13 +1135,12 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明唯一的城没了：游戏结束（A-2）
 			{
 				World.bGameOver = true;
-				UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」唯一的城没了 —— 游戏结束"), *CivName);
+				UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s lost its only city; game over"), *CivName);
 			}
 			World.GetEntities().RemoveCivilization(Civ);
 
 			UE_LOG(LogTemp, Log,
-				TEXT("[XW] ⭐ 文明「%s」**最后一座城没了** —— "
-					 "%d 个人变回个人信徒，⚠️ 信仰还在，可以重新聚集建城。"),
+				TEXT("[XW] Civilization %s lost its last city: %d people become individual believers; the faith remains and they can gather to found a city again."),
 				*CivName, Kept);
 
 			// ⭐ 进编年史 —— ⚠️ 这是「文明覆灭」的另一种死法

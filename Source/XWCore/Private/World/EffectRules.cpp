@@ -117,8 +117,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Incoming.SourceRelation = ESourceRelation::SameSource;
 			Rule.Resolution = EStackPolicy::RefreshDuration;
 			Rule.DurationResolution = EDurationResolution::KeepIncoming;
-			Rule.Why = TEXT("⭐ 同一个人反复放同一条领域，应该是续期不是叠倍率 —— "
-				"⚠️ 叠的话「万门之庭」开八回合就能把敌人四维削没");
+			Rule.Why = TEXT("The same person recasting the same domain renews it instead of stacking the multiplier; stacking would let a domain wipe out enemy attributes in eight turns");
 		}
 
 		// --- ② **不同人**给的同组属性修正 → 各自并存 -----------------------
@@ -128,8 +127,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Existing = OfCategory(EEffectCategory::AttributeModifier);
 			Rule.Incoming.SourceRelation = ESourceRelation::DifferentOnly;
 			Rule.Resolution = EStackPolicy::Independent;
-			Rule.Why = TEXT("⭐ 两个天使各开各的领域，两份都该算 —— "
-				"⚠️ 合并的话第二个天使等于白上");
+			Rule.Why = TEXT("Two angels each opening a domain should both count; merging would make the second angel useless");
 		}
 
 		// --- ③ 控制类：同名不叠，取**持续更长**的那个 ----------------------
@@ -140,8 +138,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Resolution = EStackPolicy::KeepStronger;
 			Rule.ComparisonBasis = EComparisonBasis::RemainingDuration;
 			Rule.DurationResolution = EDurationResolution::KeepLonger;
-			Rule.Why = TEXT("⚠️⚠️ 控制**不能叠时长** —— ⭐ 两条 2 回合的混乱叠成 4 回合，"
-				"意味着控制链一旦起手就再也断不了");
+			Rule.Why = TEXT("Crowd control must not stack duration: two 2-turn confusions becoming 4 turns would make a control chain unbreakable once started");
 		}
 
 		// --- ④ 次数型拦截（规避 / 避锐）→ 叠层，⚠️ 但**上限由术式给** -------
@@ -150,9 +147,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Incoming = OfCategory(EEffectCategory::Interceptor);
 			Rule.Existing = OfCategory(EEffectCategory::Interceptor);
 			Rule.Resolution = EStackPolicy::StackCount;
-			Rule.Why = TEXT("⭐ 「避锐」每回合叠 2 层就是靠它。"
-				"⚠️ 参照把「有上限叠加」单列为一种策略，⭐ 本作用 "
-				"`StackCount` + `FEffectOp::MaxStacks` 表达，不另开一个枚举值");
+			Rule.Why = TEXT("Stacking 2 layers per turn relies on this. The reference treats capped stacking as its own policy; here it is StackCount + FEffectOp::MaxStacks, no extra enum value");
 		}
 
 		// --- ⑤ 持续伤害（燃烧 / 恐慌 / 妖术）→ 不同来源各烧各的 -------------
@@ -162,9 +157,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Existing = OfCategory(EEffectCategory::Periodic);
 			Rule.Incoming.SourceRelation = ESourceRelation::DifferentOnly;
 			Rule.Resolution = EStackPolicy::Independent;
-			Rule.Why = TEXT("⭐⭐ 这一条是「余烬主技能」能成立的前提：它要判"
-				"「目标已处于**本术式的**燃烧」—— ⚠️ 合并之后就分不出是谁点的火了。"
-				"⭐ 参照 §3-三：**不能只按状态名称保存一份数据**");
+			Rule.Why = TEXT("The Ember main skill depends on this: it checks whether the target burns from this very skill; merging would lose who lit the fire. Reference 3-3: never keep one record per status name only");
 		}
 
 		// --- ⑥ 同来源的持续伤害 → 刷新，⚠️ 不叠 ----------------------------
@@ -195,9 +188,7 @@ const TArray<FConflictRule>& GetConflictRules()
 			Rule.Incoming = Any();
 			Rule.Existing = Any();
 			Rule.Resolution = EStackPolicy::Independent;
-			Rule.Why = TEXT("⚠️⚠️ 兜底：**没匹配上的一律并存**。"
-				"⭐ 选「并存」不选「拒绝」，是因为并存的错**看得见**（数字变大了），"
-				"而拒绝的错**看不见**（那条效果悄悄没生效）");
+			Rule.Why = TEXT("Fallback: anything unmatched coexists. Coexist rather than reject, because a coexist bug is visible (numbers grow) while a reject bug is invisible (the effect silently does nothing)");
 		}
 
 		return R;
@@ -221,7 +212,7 @@ const FConflictRule& ResolveConflict(const FEffectInstance& Incoming,
 	}
 
 	// ⭐ 表尾一定是兜底，所以走不到这儿 —— ⚠️ 真走到了说明表被改坏了
-	checkf(Rules.Num() > 0, TEXT("冲突规则表是空的 —— ⚠️ 至少要有兜底那条"));
+	checkf(Rules.Num() > 0, TEXT("the conflict rule table is empty; it needs at least the fallback rule"));
 	return Rules.Last();
 }
 

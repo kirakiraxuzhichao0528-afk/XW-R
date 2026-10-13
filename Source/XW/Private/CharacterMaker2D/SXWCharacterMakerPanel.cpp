@@ -1311,7 +1311,7 @@ FReply SXWCharacterMakerPanel::OnPartClicked(EXWCM2DPartsType Type, int32 Index)
 		// ⚠️ 解析不到就**出声** —— ⭐ 静默的话这件装备存不进去，
 		//    而画面上看着明明穿上了。
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] ⚠️ 换上的部件解析不到名字（槽 %d 下标 %d）—— 存下来会丢。"),
+			TEXT("[XWMaker] Part name not resolved (slot %d index %d); it will be lost on save."),
 			(int32)Type, Index);
 	}
 
@@ -1350,7 +1350,7 @@ void SXWCharacterMakerPanel::PushAppearanceToCharacter()
 	if (Unresolved > 0)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] ⚠️ 有 %d 个部件解析不到 —— 是不是目录和资产表错开了？"),
+			TEXT("[XWMaker] %d parts not resolved; are the catalog and the asset table out of sync?"),
 			Unresolved);
 	}
 }

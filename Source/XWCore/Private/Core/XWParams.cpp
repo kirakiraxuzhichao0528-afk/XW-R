@@ -622,7 +622,7 @@ namespace
 			const int32 Row = FindRow(Name);
 			if (Row == INDEX_NONE) { return; }
 			const FString& Text = Table.Get(Row, ValueColumn);
-			if (Text.IsEmpty()) { Errors.Add(Table.Where(Row, TEXT("Value")) + TEXT(" 没填")); return; }
+			if (Text.IsEmpty()) { Errors.Add(Table.Where(Row, TEXT("Value")) + TEXT(" is empty")); return; }
 			Value = FName(*Text);
 		}
 
@@ -634,14 +634,14 @@ namespace
 			XWData::SplitList(Table.Get(Row, ValueColumn), Items);
 			if (Items.Num() != Count)
 			{
-				Errors.Add(FString::Printf(TEXT("%s 要 %d 个数（用 | 隔开），写了 %d 个"), *Table.Where(Row, TEXT("Value")), Count, Items.Num()));
+				Errors.Add(FString::Printf(TEXT("%s needs %d numbers (separated by |), got %d"), *Table.Where(Row, TEXT("Value")), Count, Items.Num()));
 				return;
 			}
 			for (int32 Index = 0; Index < Count; ++Index)
 			{
 				if (!Items[Index].IsNumeric())
 				{
-					Errors.Add(FString::Printf(TEXT("%s 第 %d 个不是数「%s」"), *Table.Where(Row, TEXT("Value")), Index + 1, *Items[Index]));
+					Errors.Add(FString::Printf(TEXT("%s item %d is not a number: \"%s\""), *Table.Where(Row, TEXT("Value")), Index + 1, *Items[Index]));
 					return;
 				}
 				Values[Index] = FCString::Atof(*Items[Index]);
@@ -655,7 +655,7 @@ namespace
 			const int32* Row = Rows.Find(Key);
 			if (!Row)
 			{
-				Errors.Add(FString::Printf(TEXT("%s 缺参数「%s」（System = %s，Field = %s）"), ParamFile, *Key, System, Name));
+				Errors.Add(FString::Printf(TEXT("%s missing parameter \"%s\" (System = %s, Field = %s)"), ParamFile, *Key, System, Name));
 				return INDEX_NONE;
 			}
 			Used.Add(Key);
@@ -683,7 +683,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString Key = T.Get(Row, SystemColumn) + TEXT(".") + T.Get(Row, FieldColumn);
-			if (Rows.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s 重复「%s」"), *T.Where(Row), *Key)); continue; }
+			if (Rows.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row), *Key)); continue; }
 			Rows.Add(Key, Row);
 		}
 
@@ -699,7 +699,7 @@ namespace
 		{
 			if (!Used.Contains(Pair.Key))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 不认识「%s」（代码里没有这个参数）"), *T.Where(Pair.Value), *Pair.Key));
+				OutErrors.Add(FString::Printf(TEXT("%s unknown \"%s\" (no such parameter in code)"), *T.Where(Pair.Value), *Pair.Key));
 			}
 		}
 		ParamsLoaded() = true;

@@ -47,7 +47,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FWonderDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			D.Civ6Name = T.Get(Row, C(TEXT("Civ6Name")));
 			XWData::ParseFloat(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
@@ -183,7 +183,7 @@ namespace
 		{
 			Civ->Treasury.Values[(int32)EYieldType::Gold] += ToGold;
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」%s：已投 %.0f 生产力，%.0f 转给下一项，%.0f 折成金币"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s %s: %.0f production invested, %.0f moved to the next item, %.0f converted to gold"),
 			*City->Name, *Why, Invested, ToNext, ToGold);
 	}
 
@@ -234,7 +234,7 @@ namespace
 		}
 
 		const FCity* City = World.GetCities().Find(CityHandle);
-		UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」建成构筑神迹「%s」（第 %d 格），城界多占 %d 格。"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s built wonder %s (tile %d); borders grew by %d tiles."),
 			City ? *City->Name : TEXT("?"), Def ? *Def->DisplayName : *Id.ToString(), Tile, Claimed);
 	}
 }

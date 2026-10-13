@@ -120,7 +120,7 @@ namespace
 
 		if (bQuoted)
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s:%d 引号没有闭合"), *FileName, RecordLine));
+			OutErrors.Add(FString::Printf(TEXT("%s:%d unclosed quote"), *FileName, RecordLine));
 			return false;
 		}
 		if (!Cell.IsEmpty() || Record.Num() > 0) { EndRecord(); }
@@ -156,7 +156,7 @@ bool LoadCsv(const FString& FileName, const TArray<FString>& RequiredColumns,
 	FString Text;
 	if (!FFileHelper::LoadFileToString(Text, *(GetDataDir() / FileName)))
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 读不到（%s）"), *FileName, *(GetDataDir() / FileName)));
+		OutErrors.Add(FString::Printf(TEXT("%s cannot be read (%s)"), *FileName, *(GetDataDir() / FileName)));
 		return false;
 	}
 
@@ -181,7 +181,7 @@ bool LoadCsv(const FString& FileName, const TArray<FString>& RequiredColumns,
 		while (Record.Num() > Out.Header.Num() && Record.Last().IsEmpty()) { Record.Pop(); }
 		if (Record.Num() > Out.Header.Num())
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s:%d 有 %d 格，表头只有 %d 栏"),
+			OutErrors.Add(FString::Printf(TEXT("%s:%d has %d cells, header has only %d columns"),
 				*FileName, Lines[Index], Record.Num(), Out.Header.Num()));
 			continue;
 		}
@@ -192,14 +192,14 @@ bool LoadCsv(const FString& FileName, const TArray<FString>& RequiredColumns,
 
 	if (!bHaveHeader)
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 没有表头"), *FileName));
+		OutErrors.Add(FString::Printf(TEXT("%s has no header"), *FileName));
 		return false;
 	}
 	for (const FString& Column : RequiredColumns)
 	{
 		if (Out.FindColumn(*Column) == INDEX_NONE)
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 表头缺栏「%s」"), *FileName, *Column));
+			OutErrors.Add(FString::Printf(TEXT("%s header missing column \"%s\""), *FileName, *Column));
 		}
 	}
 	return OutErrors.Num() == ErrorsBefore;
@@ -211,13 +211,13 @@ bool LoadJson(const FString& FileName, TSharedPtr<FJsonObject>& Out, TArray<FStr
 	FString Text;
 	if (!FFileHelper::LoadFileToString(Text, *(GetDataDir() / FileName)))
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 读不到（%s）"), *FileName, *(GetDataDir() / FileName)));
+		OutErrors.Add(FString::Printf(TEXT("%s cannot be read (%s)"), *FileName, *(GetDataDir() / FileName)));
 		return false;
 	}
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 	if (!FJsonSerializer::Deserialize(Reader, Out) || !Out.IsValid())
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 不是合法的 JSON 对象：%s"), *FileName, *Reader->GetErrorMessage()));
+		OutErrors.Add(FString::Printf(TEXT("%s is not a valid JSON object: %s"), *FileName, *Reader->GetErrorMessage()));
 		Out.Reset();
 		return false;
 	}
@@ -229,7 +229,7 @@ bool ParseInt(const FXWCsvTable& Table, int32 Row, int32 Column, int32& Out, TAr
 	const FString& Cell = Table.Get(Row, Column);
 	if (Cell.IsEmpty() || !Cell.IsNumeric() || Cell.Contains(TEXT(".")))
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 要整数，写的是「%s」"),
+		OutErrors.Add(FString::Printf(TEXT("%s must be an integer, got \"%s\""),
 			*Table.Where(Row, Table.Header.IsValidIndex(Column) ? *Table.Header[Column] : TEXT("?")), *Cell));
 		return false;
 	}
@@ -244,7 +244,7 @@ bool ParseFloat(const FXWCsvTable& Table, int32 Row, int32 Column, float& Out, T
 	if (bPercent) { Cell.LeftChopInline(1); }
 	if (Cell.IsEmpty() || !Cell.IsNumeric())
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 要数字，写的是「%s」"),
+		OutErrors.Add(FString::Printf(TEXT("%s must be a number, got \"%s\""),
 			*Table.Where(Row, Table.Header.IsValidIndex(Column) ? *Table.Header[Column] : TEXT("?")), *Table.Get(Row, Column)));
 		return false;
 	}
@@ -259,7 +259,7 @@ bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
 	OutIndex = Allowed.IndexOfByKey(Cell);
 	if (OutIndex == INDEX_NONE)
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s 只能填 %s，写的是「%s」"),
+		OutErrors.Add(FString::Printf(TEXT("%s must be one of %s, got \"%s\""),
 			*Table.Where(Row, Table.Header.IsValidIndex(Column) ? *Table.Header[Column] : TEXT("?")),
 			*FString::Join(Allowed, TEXT(" / ")), *Cell));
 		return false;
@@ -334,7 +334,7 @@ bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields&
 		}
 		if (Found == INDEX_NONE || Number.IsEmpty() || !Number.IsNumeric())
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 产出要写成「食物 2 · 信仰 1」，这一段写的是「%s」"),
+			OutErrors.Add(FString::Printf(TEXT("%s yields must be written like \"Food 2 · Faith 1\", this part is \"%s\""),
 				*Table.Where(Row, *ColumnName(Table, Column)), *Part));
 			bOk = false;
 			continue;
@@ -433,7 +433,7 @@ void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors)
 {
 	for (const FString& Error : Errors)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW.Data] %s：%s"), TableName, *Error);
+		UE_LOG(LogTemp, Error, TEXT("[XW.Data] %s: %s"), TableName, *Error);
 	}
 }
 

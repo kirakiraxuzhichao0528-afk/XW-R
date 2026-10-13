@@ -39,12 +39,12 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 
 	FWorldGenResult Result;
 	XWWorldMapBuilder::Build(Context, Result);
-	TestTrue(TEXT("生成结果应有效"), Result.IsValid());
+	TestTrue(TEXT("generation result is valid"), Result.IsValid());
 
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	if (!World)
 	{
-		AddError(TEXT("无法创建测试用的 World"));
+		AddError(TEXT("cannot create the test World"));
 		return false;
 	}
 
@@ -52,7 +52,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 	if (!Renderer)
 	{
 		World->DestroyWorld(false);
-		AddError(TEXT("无法生成 AXWMapRenderer"));
+		AddError(TEXT("cannot spawn AXWMapRenderer"));
 		return false;
 	}
 
@@ -68,20 +68,20 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 		// 同一行相邻两格：横向差恰为一个列距
 		const FVector A = Renderer->GetTileWorldLocation(0, MapWidth, MapHeight);
 		const FVector B = Renderer->GetTileWorldLocation(1, MapWidth, MapHeight);
-		TestTrue(TEXT("同行相邻格的横向间距应为一个列距"),
+		TestTrue(TEXT("horizontal spacing of neighbors in a row is one column step"),
 			FMath::IsNearlyEqual(B.X - A.X, ColumnSpacing, 0.01f));
-		TestTrue(TEXT("同行相邻格不应有纵向位移"),
+		TestTrue(TEXT("neighbors in a row have no vertical offset"),
 			FMath::IsNearlyEqual(B.Y, A.Y, 0.01f));
 
 		// 相邻两行：纵向差恰为一个行距，且奇数行右移半列（odd-r）
 		const FVector Row1 = Renderer->GetTileWorldLocation(MapWidth, MapWidth, MapHeight);
-		TestTrue(TEXT("相邻行的纵向间距应为一个行距"),
+		TestTrue(TEXT("vertical spacing of adjacent rows is one row step"),
 			FMath::IsNearlyEqual(Row1.Y - A.Y, RowSpacing, 0.01f));
-		TestTrue(TEXT("奇数行应右移半个列距（odd-r 偏移）"),
+		TestTrue(TEXT("odd rows shift right by half a column (odd-r)"),
 			FMath::IsNearlyEqual(Row1.X - A.X, ColumnSpacing * 0.5f, 0.01f));
 
 		// 地图总宽应等于列数 × 列距（环绕复制要靠它对齐，错了会露缝）
-		TestTrue(TEXT("地图世界宽度应为列数 × 列距"),
+		TestTrue(TEXT("map world width is columns x column step"),
 			FMath::IsNearlyEqual(Renderer->GetMapWorldWidth(MapWidth),
 				MapWidth * ColumnSpacing, 0.01f));
 	}
@@ -97,28 +97,28 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 	if (!Mesh)
 	{
 		World->DestroyWorld(false);
-		AddError(TEXT("渲染器上没有程序化网格组件"));
+		AddError(TEXT("renderer has no procedural mesh component"));
 		return false;
 	}
 
-	TestEqual(TEXT("应恰好有一个网格段"), Mesh->GetNumSections(), 1);
+	TestEqual(TEXT("exactly one mesh section"), Mesh->GetNumSections(), 1);
 
 	const FProcMeshSection* Section = Mesh->GetProcMeshSection(0);
 	if (!Section)
 	{
 		World->DestroyWorld(false);
-		AddError(TEXT("取不到网格段"));
+		AddError(TEXT("cannot get the mesh section"));
 		return false;
 	}
 
 	const int32 TileCount = Params.HexWidth * Params.HexHeight;
 
 	// 每格：顶面 7 顶点（中心+6角）+ 底环 6 顶点 = 13
-	TestEqual(TEXT("顶点数应为每格 13 个"),
+	TestEqual(TEXT("13 vertices per tile"),
 		Section->ProcVertexBuffer.Num(), TileCount * 13);
 
 	// 每格：顶面 6 三角 + 侧裙 12 三角 = 18
-	TestEqual(TEXT("三角数应为每格 18 个"),
+	TestEqual(TEXT("18 triangles per tile"),
 		Section->ProcIndexBuffer.Num(), TileCount * 18 * 3);
 
 	// 索引不能越界 —— 越界会在渲染时崩，而不是构建时
@@ -127,7 +127,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 		if (static_cast<int32>(Index) >= Section->ProcVertexBuffer.Num())
 		{
 			World->DestroyWorld(false);
-			AddError(TEXT("三角索引越界"));
+			AddError(TEXT("triangle index out of range"));
 			return false;
 		}
 	}
@@ -151,7 +151,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 				const FIntPoint Key(FMath::RoundToInt(P.X * 100.0f), FMath::RoundToInt(P.Y * 100.0f));
 				if (const float* Existing = CornerHeights.Find(Key))
 				{
-					TestTrue(TEXT("相邻格公共角点同高"), FMath::IsNearlyEqual(*Existing, P.Z, 0.05f));
+					TestTrue(TEXT("shared corners of neighbors have the same height"), FMath::IsNearlyEqual(*Existing, P.Z, 0.05f));
 				}
 				else
 				{
@@ -159,7 +159,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 				}
 			}
 		}
-		TestTrue(TEXT("连续地表至少有一个非平顶格"), bFoundSlopedTile);
+		TestTrue(TEXT("continuous surface has at least one non-flat tile"), bFoundSlopedTile);
 	}
 	Renderer->bSmoothTerrainPreview = false;
 
@@ -172,7 +172,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 	const FProcMeshSection* WrapSection = Mesh->GetProcMeshSection(0);
 	if (WrapSection)
 	{
-		TestEqual(TEXT("开启环绕复制后顶点数应为三倍"),
+		TestEqual(TEXT("wrap copies triple the vertex count"),
 			WrapSection->ProcVertexBuffer.Num(), TileCount * 13 * 3);
 	}
 
@@ -181,7 +181,7 @@ bool FXWMapRendererTest::RunTest(const FString& Parameters)
 	// -----------------------------------------------------------------
 	Renderer->BuildFromWorld(Result);
 	Renderer->BuildFromWorld(Result);
-	TestEqual(TEXT("反复重建后仍应只有一个网格段"), Mesh->GetNumSections(), 1);
+	TestEqual(TEXT("still one mesh section after repeated rebuilds"), Mesh->GetNumSections(), 1);
 
 	World->DestroyWorld(false);
 	return true;
@@ -204,7 +204,7 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	if (!World)
 	{
-		AddError(TEXT("无法创建测试用的 World"));
+		AddError(TEXT("cannot create the test World"));
 		return false;
 	}
 
@@ -227,7 +227,7 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 	if (!Renderer || !CameraPawn)
 	{
 		World->DestroyWorld(false);
-		AddError(TEXT("无法生成渲染器或相机"));
+		AddError(TEXT("cannot spawn the renderer or camera"));
 		return false;
 	}
 
@@ -235,9 +235,9 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 	CameraPawn->UpdateMapBounds();
 
 	const float ExpectedWidth = Renderer->GetMapWorldWidth(Params.HexWidth);
-	TestTrue(TEXT("相机取到的地图宽度应与渲染器一致"),
+	TestTrue(TEXT("camera map width matches the renderer"),
 		FMath::IsNearlyEqual(CameraPawn->GetMapWorldWidth(), ExpectedWidth, 0.01f));
-	TestTrue(TEXT("地图宽度应大于零"), CameraPawn->GetMapWorldWidth() > 0.0f);
+	TestTrue(TEXT("map width is positive"), CameraPawn->GetMapWorldWidth() > 0.0f);
 
 	// -----------------------------------------------------------------
 	// 横向限位
@@ -252,16 +252,16 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 		const float Width = CameraPawn->GetMapWorldWidth();
 
 		CameraPawn->SetFocusLocation(FVector(Width * 10.0f, 1000.0f, 0.0f));
-		TestTrue(TEXT("横向不应超出地图右界太多"),
+		TestTrue(TEXT("x does not exceed the right edge by much"),
 			CameraPawn->GetActorLocation().X <= Width * 1.2f);
 
 		CameraPawn->SetFocusLocation(FVector(-Width * 10.0f, 1000.0f, 0.0f));
-		TestTrue(TEXT("横向不应低于地图左界太多"),
+		TestTrue(TEXT("x does not go below the left edge by much"),
 			CameraPawn->GetActorLocation().X >= -Width * 0.2f);
 
 		// ⭐ 图内的位置必须原样保留，限位不能顺手挪动没越界的坐标
 		CameraPawn->SetFocusLocation(FVector(Width * 0.5f, 1000.0f, 0.0f));
-		TestTrue(TEXT("图内坐标不应被改动"),
+		TestTrue(TEXT("in-map coordinates are unchanged"),
 			FMath::IsNearlyEqual(CameraPawn->GetActorLocation().X, Width * 0.5f, 1.0f));
 	}
 
@@ -272,11 +272,11 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 		const float Height = CameraPawn->GetMapWorldHeight();
 
 		CameraPawn->SetFocusLocation(FVector(100.0f, Height * 10.0f, 0.0f));
-		TestTrue(TEXT("纵向不应超出地图高度太多"),
+		TestTrue(TEXT("y does not exceed the map height by much"),
 			CameraPawn->GetActorLocation().Y <= Height * 1.2f);
 
 		CameraPawn->SetFocusLocation(FVector(100.0f, -Height * 10.0f, 0.0f));
-		TestTrue(TEXT("纵向不应低于地图下界太多"),
+		TestTrue(TEXT("y does not go below the bottom edge by much"),
 			CameraPawn->GetActorLocation().Y >= -Height * 0.2f);
 	}
 
@@ -284,14 +284,14 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 	// 焦点落在地图平面上
 	// -----------------------------------------------------------------
 	CameraPawn->SetFocusLocation(FVector(100.0f, 100.0f, 9999.0f));
-	TestTrue(TEXT("焦点的 Z 应恒为 0（贴在地图平面上）"),
+	TestTrue(TEXT("focus Z stays 0 (on the map plane)"),
 		FMath::IsNearlyZero(CameraPawn->GetActorLocation().Z));
 
 	// -----------------------------------------------------------------
 	// 居中
 	// -----------------------------------------------------------------
 	CameraPawn->FocusOnMapCenter();
-	TestTrue(TEXT("居中后横向应在地图中点"),
+	TestTrue(TEXT("x is at the map middle after centering"),
 		FMath::IsNearlyEqual(CameraPawn->GetActorLocation().X,
 			CameraPawn->GetMapWorldWidth() * 0.5f, 1.0f));
 
@@ -303,15 +303,15 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 		if (!Arm)
 		{
 			World->DestroyWorld(false);
-			AddError(TEXT("相机上没有弹簧臂"));
+			AddError(TEXT("camera has no spring arm"));
 			return false;
 		}
 
-		TestFalse(TEXT("不应继承控制器旋转"), Arm->bUsePawnControlRotation);
-		TestFalse(TEXT("不应继承俯仰"), Arm->bInheritPitch);
-		TestFalse(TEXT("不应继承偏航"), Arm->bInheritYaw);
-		TestFalse(TEXT("不应继承翻滚"), Arm->bInheritRoll);
-		TestFalse(TEXT("不应做碰撞回缩（地图相机不需要躲障碍）"), Arm->bDoCollisionTest);
+		TestFalse(TEXT("does not inherit controller rotation"), Arm->bUsePawnControlRotation);
+		TestFalse(TEXT("does not inherit pitch"), Arm->bInheritPitch);
+		TestFalse(TEXT("does not inherit yaw"), Arm->bInheritYaw);
+		TestFalse(TEXT("does not inherit roll"), Arm->bInheritRoll);
+		TestFalse(TEXT("no collision test (the map camera avoids nothing)"), Arm->bDoCollisionTest);
 	}
 
 	World->DestroyWorld(false);

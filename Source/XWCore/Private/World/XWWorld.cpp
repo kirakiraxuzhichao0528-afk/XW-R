@@ -141,7 +141,7 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	if (!GenCheck.bOk)
 	{
 		UE_LOG(LogTemp, Error,
-			TEXT("[XW] ⚠️⚠️ 世界生成校验未通过：%s"), *GenCheck.Reason);
+			TEXT("[XW] World generation validation failed: %s"), *GenCheck.Reason);
 		return;
 	}
 
@@ -263,7 +263,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	if (!GenCheck.bOk)
 	{
 		UE_LOG(LogTemp, Error,
-			TEXT("[XW] ⚠️⚠️ 世界生成校验未通过：%s"), *GenCheck.Reason);
+			TEXT("[XW] World generation validation failed: %s"), *GenCheck.Reason);
 		return;
 	}
 
@@ -298,7 +298,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 			// ⚠️ 用 Error：⭐ 一张没有深海的地图是生成器出了问题，
 			//    而"亚当没落地"的症状是**一局里永远不会有人类**。
 			UE_LOG(LogTemp, Error,
-				TEXT("[XW] 真开局：地图上找不到深海 —— 亚当的囚笼无处安放，他未降生。"));
+				TEXT("[XW] World start: no deep ocean on the map; Adam has no prison and was not born."));
 		}
 		else
 		{
@@ -330,7 +330,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 				AdamPerson.ReasonCapacity = Authored.ReasonCapacity;
 
 				UE_LOG(LogTemp, Display,
-					TEXT("[XW] ⭐ 亚当用工坊里那条：理性容量 %.0f｜成长 %.2f/%.2f/%.2f/%.2f"),
+					TEXT("[XW] Adam uses the authored entry: reason capacity %.0f | growth %.2f/%.2f/%.2f/%.2f"),
 					AdamPerson.ReasonCapacity,
 					AdamPerson.Attributes.Growth[0], AdamPerson.Attributes.Growth[1],
 					AdamPerson.Attributes.Growth[2], AdamPerson.Attributes.Growth[3]);
@@ -375,7 +375,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 				//    ⭐⭐ 一个永远看不见的东西和不存在长得一样，
 				//    所以**把坐标打出来**：验证"他到底在不在"只能靠这一行。
 				UE_LOG(LogTemp, Display,
-					TEXT("[XW] ⭐ 亚当降生于深海囚笼：地块 %d（%d, %d），移动力 0。"),
+					TEXT("[XW] Adam born in the deep-sea prison: tile %d (%d, %d), movement 0."),
 					Site, Site % GetGrid().GetWidth(), Site / GetGrid().GetWidth());
 			}
 		}
@@ -454,14 +454,14 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 	}
 
 	UE_LOG(LogTemp, Display,
-		TEXT("[XW] ⭐ 出生池灌入 %d 个角色｜作者版亚当：%s"),
+		TEXT("[XW] Birth pool filled with %d people | authored Adam: %s"),
 		BirthPool.Num(),
-		AuthoredAdam.IsSet() ? TEXT("有") : TEXT("无（开局随机滚）"));
+		AuthoredAdam.IsSet() ? TEXT("yes") : TEXT("no (rolled at start)"));
 
 	if (ExtraAdams > 0)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️ 名单里有 %d 个多余的「%s」—— 已丢弃，只用第一个。"),
+			TEXT("[XW] The list has %d extra \"%s\"; dropped, only the first is used."),
 			ExtraAdams, AdamName);
 	}
 }
@@ -481,13 +481,13 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 			if (BirthPool.Num() > 0)
 			{
 				UE_LOG(LogTemp, Display,
-					TEXT("[XW] ⭐ 出生池的 %d 个角色已全部降生 —— 之后回退到随机生成。"),
+					TEXT("[XW] All %d people of the birth pool are born; random generation from now on."),
 					BirthPool.Num());
 			}
 			else
 			{
 				UE_LOG(LogTemp, Warning,
-					TEXT("[XW] ⚠️ 出生池是空的（没有灌过名单）—— 亚当生的人全部随机滚。"));
+					TEXT("[XW] The birth pool is empty (no list loaded); everyone Adam places is rolled at random."));
 			}
 		}
 		return false;
@@ -551,7 +551,7 @@ int32 FXWWorld::FindAdamCageTile() const
 	if (AnyOcean != INDEX_NONE)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️ 找不到四周全是水的深海 —— 亚当的囚笼退到地块 %d（贴岸）。"),
+			TEXT("[XW] No deep ocean surrounded by water; Adam's prison falls back to tile %d (near shore)."),
 			AnyOcean);
 	}
 	return AnyOcean;
@@ -785,7 +785,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 	SyncPlayerGodReason();
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XW] 神谱就位：共 %d 位，⭐ 场上 %d 位（+犹格），场外 %d 位。"),
+		TEXT("[XW] Pantheon ready: %d gods, %d in play (+Yog), %d outside."),
 		Gods.Num(), OnField, All.Num() - OnField);
 }
 
@@ -1593,7 +1593,7 @@ void FXWWorld::AdvanceTurn()
 	// 上回合停下的规则兜底还没补跑就推进：先补上（谁都不跳过），免得这回合少了规则那一步（g2 兜底，正常流程不会走到）
 	if (bRuleAIPending)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] 第 %d 回合的规则兜底还没补跑就推进了回合：先补跑"), TurnManager.GetCurrentTurn());
+		UE_LOG(LogTemp, Warning, TEXT("[XW] Turn %d advanced before the held rules ran; running them first"), TurnManager.GetCurrentTurn());
 		RunHeldRules(FRuleSkip());
 	}
 
@@ -2013,7 +2013,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		// 犹格文明只能有一座城（玩家介入 A-1）
 		if (Existing.Num() > 0 && IsOneCityCivilization(Civ))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 犹格文明只能有一座城，不能再建"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] The Yog civilization can only have one city; cannot found another"));
 			return FCityHandle();
 		}
 
@@ -2024,7 +2024,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 				TEXT("FoundMoreCities"), CivData->Progress, GetTrees()))
 			{
 				UE_LOG(LogTemp, Log,
-					TEXT("[XW] ⚠️ 「%s」还没研出律令，不能再建城 —— 已有 %d 座。"),
+					TEXT("[XW] %s has not researched Code of Laws; cannot found more cities (has %d)."),
 					CivData ? *CivData->Name : TEXT("?"), Existing.Num());
 				return FCityHandle();
 			}
@@ -2365,7 +2365,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			{
 				Hungry->bStarving = false;
 				const FPerson* Dying = Entities.FindPerson(Victim);
-				UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」存粮见底，「%s」饿死了"), *Hungry->Name, Dying ? *Dying->Name : TEXT("?"));
+				UE_LOG(LogTemp, Log, TEXT("[XW] %s ran out of food; %s starved"), *Hungry->Name, Dying ? *Dying->Name : TEXT("?"));
 				KillPerson(Victim);
 			}
 		}
@@ -2384,7 +2384,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		{
 			const FPerson* Joined = Entities.FindPerson(Newborn);
 			const FCity* JoinedCity = Cities.Find(CityHandle);
-			UE_LOG(LogTemp, Log, TEXT("[XW] ⭐⭐ 「%s」排队之后入城 —— 成为「%s」的市民。"),
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s entered the city after queueing and became a citizen of %s."),
 				Joined ? *Joined->Name : TEXT("?"),
 				JoinedCity ? *JoinedCity->Name : TEXT("?"));
 		}
@@ -2810,8 +2810,7 @@ void FXWWorld::TickTreasuries()
 			{
 				Civ->bInGoldDebt = true;
 				UE_LOG(LogTemp, Log,
-					TEXT("[XW] ⚠️ 文明「%s」开始**欠债**（国库 %.1f 金币）—— "
-						 "⭐ 强拆已关闭，楼不会再消失，⏳ 但也还不上了。"),
+					TEXT("[XW] Civilization %s is in debt (treasury %.1f gold); forced demolition is off, so buildings stay, but the debt cannot be repaid yet."),
 					*Civ->Name, Civ->Treasury.Get(EYieldType::Gold));
 			}
 		}

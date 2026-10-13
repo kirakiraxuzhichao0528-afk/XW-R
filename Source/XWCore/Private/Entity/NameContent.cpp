@@ -48,14 +48,14 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString& Name = T.Get(Row, NameColumn);
-			if (Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填")); continue; }
+			if (Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); continue; }
 			// ⚠️⚠️ 亚当是准神 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
 			if (Name == TEXT("亚当") || Name == TEXT("夏娃"))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 不能用「%s」（亚当是准神，名字池里不能再出一个）"), *T.Where(Row, TEXT("Name")), *Name));
+				OutErrors.Add(FString::Printf(TEXT("%s cannot use \"%s\" (Adam is a demigod; the name pool must not contain another)"), *T.Where(Row, TEXT("Name")), *Name));
 				continue;
 			}
-			if (Seen.Contains(Name)) { OutErrors.Add(FString::Printf(TEXT("%s 重复「%s」"), *T.Where(Row, TEXT("Name")), *Name)); continue; }
+			if (Seen.Contains(Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Name")), *Name)); continue; }
 			Seen.Add(Name);
 			Out.Add(Name);
 		}

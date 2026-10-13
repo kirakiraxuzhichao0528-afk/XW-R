@@ -142,14 +142,14 @@ int32 TickGoals(FXWWorld& World)
 		// 待命（A-7c）：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
 		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」不再待命"), *P->Name);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s no longer on standby"), *P->Name);
 			P->bStandby = false;
 		}
 		if (P->MoveGoal == INDEX_NONE) { continue; }
 		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
 		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」停下了，不再前往第 %d 格"), *P->Name, P->MoveGoal);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s stopped, no longer heading to tile %d"), *P->Name, P->MoveGoal);
 			P->MoveGoal = INDEX_NONE;
 			continue;
 		}

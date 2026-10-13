@@ -101,9 +101,9 @@ namespace
 			D.Step = T.Get(Row, T.FindColumn(TEXT("Step")));
 			D.Text = T.Get(Row, T.FindColumn(TEXT("Text")));
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }
-			if (Out.ContainsByPredicate([&D](const FProtagonistAbilityDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复")); continue; }
-			if (D.Cooldown < 0 || D.Divinity < 0.0f || D.Clamor < 0.0f) { OutErrors.Add(T.Where(Row) + TEXT(" 冷却 / 神性 / 响动不能是负数")); continue; }
+			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id or Name")); continue; }
+			if (Out.ContainsByPredicate([&D](const FProtagonistAbilityDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
+			if (D.Cooldown < 0 || D.Divinity < 0.0f || D.Clamor < 0.0f) { OutErrors.Add(T.Where(Row) + TEXT(" Cooldown / Divinity / Clamor must not be negative")); continue; }
 			Out.Add(MoveTemp(D));
 		}
 		Storage() = MoveTemp(Out);
@@ -482,7 +482,7 @@ FCommandResult Use(FXWWorld& World, const FXWCommand& C)
 		const FHexOffset At = World.GetGrid().ToOffset(C.Tile);
 		Text = FString::Printf(TEXT("以 [%d, %d] 为中心、半径 %d 格的地方，到第 %d 回合都看得见（不看视线和高低差）"), At.Col, At.Row, Def->Radius, Until);
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 门之钥用了「%s」"), *Def->GetFullName());
+	UE_LOG(LogTemp, Log, TEXT("[XW] The Key of the Gate used %s"), *Def->GetFullName());
 	return MakeResult(true, TEXT("Ok"), Text);
 }
 
@@ -561,7 +561,7 @@ void RecordRewind(FXWWorld& World, float HeldBefore, float Cost)
 	{
 		Hero->BoundReason = FMath::Max(0.0f, HeldBefore - Cost);
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 门之钥用了逆流之门：世界回到第 %d 回合开头，神性 −%.0f"), Turn, Cost);
+	UE_LOG(LogTemp, Log, TEXT("[XW] The Key of the Gate used the backflow gate: the world returns to the start of turn %d, divinity -%.0f"), Turn, Cost);
 }
 
 bool CanGateTarget(const FXWWorld& World, FPersonHandle Who)
@@ -605,7 +605,7 @@ void TickTurn(FXWWorld& World)
 			Back->DownedTurn += FMath::Max(0, Turn - SealedAt);
 		}
 		World.PlacePersonAt(H, Land);
-		if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」从门与门之间回来了（格 %d）"), *P->Name, Land); }
+		if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogTemp, Log, TEXT("[XW] %s returned from between the gates (tile %d)"), *P->Name, Land); }
 	}
 	Hero = World.GetEntities().FindPerson(FindProtagonist(World));
 	FCivilizationKnowledge* K = Hero ? World.GetKnowledgeSystemMutable().Find(Hero->Civilization) : nullptr;
@@ -659,7 +659,7 @@ bool TryReturn(FXWWorld& World, FPersonHandle Handle)
 	World.RefreshKnowledge(P->Civilization);
 
 	const FCity* Home = World.GetCities().Find(Capital);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 门之钥「%s」从门后归来，回到「%s」（第 %d 次，响动 +%.0f）"), *P->Name, Home ? *Home->Name : TEXT("?"), World.ProtagonistReturns, Clamor);
+	UE_LOG(LogTemp, Log, TEXT("[XW] Key of the Gate %s returned from behind the gate to %s (time %d, clamor +%.0f)"), *P->Name, Home ? *Home->Name : TEXT("?"), World.ProtagonistReturns, Clamor);
 	{
 		FChronicleEntry Entry;   // 编年史：门后归来
 		Entry.Kind = EChronicleKind::ProtagonistReturned;

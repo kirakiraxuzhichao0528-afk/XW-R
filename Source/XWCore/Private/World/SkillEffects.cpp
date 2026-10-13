@@ -88,17 +88,17 @@ namespace
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
-			if (!Known.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 不认识的键「%s」"), *Where, *F.Key)); }
+			if (!Known.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key \"%s\""), *Where, *F.Key)); }
 		}
 
 		FString Text;
 		if (!O.TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetEffectVerbId, Op.Verb))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 动作「%s」认不出（要写 GetEffectVerbName 的中文名，如「造成伤害」）"), *Where, *Text));
+			OutErrors.Add(FString::Printf(TEXT("%s unknown Verb \"%s\" (an EEffectVerb Id, e.g. Damage)"), *Where, *Text));
 		}
 		if (O.TryGetStringField(TEXT("Target"), Text) && !XWData::FindEnumByName(Text, &GetOpTargetId, Op.Target))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 目标「%s」认不出（如「敌军单体」「我军群体」「自己」「攻击目标」「相邻」）"), *Where, *Text));
+			OutErrors.Add(FString::Printf(TEXT("%s unknown Target \"%s\" (e.g. EnemySingle, AllyGroup, Self, AttackTarget, Adjacent)"), *Where, *Text));
 		}
 		double Number = 0.0;
 		if (O.TryGetNumberField(TEXT("Value"), Number)) { Op.Magnitude = (float)Number; }
@@ -126,25 +126,25 @@ namespace
 			else { OutErrors.Add(FString::Printf(TEXT("%s range \"%s\" must be AttackRange or SkillRange"), *Where, *Text)); }
 			++Tags;
 		}
-		if (Tags > 1) { OutErrors.Add(Where + TEXT(" 状态 / 属性 / 距离只能写一个")); }
+		if (Tags > 1) { OutErrors.Add(Where + TEXT(" only one of Status / Attribute / Range")); }
 
 		if (O.TryGetStringField(TEXT("DamageType"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterId, Op.Filter))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 伤害类型「%s」认不出（全部 / 普攻 / 主动术式 / 追击术式 / 攻击 / 策略 / 持续伤害）"), *Where, *Text));
+			OutErrors.Add(FString::Printf(TEXT("%s unknown DamageType \"%s\" (All / BasicAttack / ActiveSkill / PursuitSkill / Physical / Strategy / DamageOverTime)"), *Where, *Text));
 		}
 		bool bFlag = false;
 		if (O.TryGetBoolField(TEXT("Strategy"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IsStrategy; }
 		if (O.TryGetStringField(TEXT("Scaling"), Text) && !XWData::FindEnumByName(Text, &GetScalingAttributeId, Op.Scaling))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 缩放「%s」认不出（力量 / 耐力 / 智力 / 敏捷）"), *Where, *Text));
+			OutErrors.Add(FString::Printf(TEXT("%s unknown Scaling \"%s\" (Strength / Endurance / Intelligence / Agility)"), *Where, *Text));
 		}
 		O.TryGetBoolField(TEXT("Contested"), Op.bContested);
-		if (Op.bContested && Op.Scaling == EScalingAttribute::None) { OutErrors.Add(Where + TEXT(" 写了对抗但没写缩放")); }
+		if (Op.bContested && Op.Scaling == EScalingAttribute::None) { OutErrors.Add(Where + TEXT(" Contested without Scaling")); }
 
 		if (O.TryGetStringField(TEXT("Listen"), Text))
 		{
 			EBattleEvent Event;
-			if (!XWData::FindEnumByName(Text, &GetBattleEventId, Event)) { OutErrors.Add(FString::Printf(TEXT("%s 监听「%s」认不出（如「普攻完成」「伤害之后」）"), *Where, *Text)); }
+			if (!XWData::FindEnumByName(Text, &GetBattleEventId, Event)) { OutErrors.Add(FString::Printf(TEXT("%s unknown Listen \"%s\" (e.g. BasicAttackCompleted, AfterDamage)"), *Where, *Text)); }
 			else { Op.ListenEvent = (uint8)Event; }
 		}
 		// ER-6-11g c2：几率 / 条件（占指令的两个条件位）、每跳几率
@@ -152,7 +152,7 @@ namespace
 		if (O.TryGetNumberField(TEXT("Chance"), Number))
 		{
 			FOpCondition* C = FreeCond();
-			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			if (!C) { OutErrors.Add(Where + TEXT(" condition slots full (at most two)")); }
 			else { C->Kind = EOpCondition::Chance; C->Value = (float)Number; }
 		}
 		const TSharedPtr<FJsonObject>* CondObj = nullptr;
@@ -164,7 +164,7 @@ namespace
 				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
-				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 条件里不认识的键「%s」"), *Where, *F.Key)); }
+				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
 			}
 			FOpCondition* C = FreeCond();
 			FString StatusName, HitName;
@@ -172,7 +172,7 @@ namespace
 			bool bNotYet = false;
 			double Nth = 0.0;
 			FString Side;
-			if (!C) { OutErrors.Add(Where + TEXT(" 条件位满了（最多两个）")); }
+			if (!C) { OutErrors.Add(Where + TEXT(" condition slots full (at most two)")); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("FromBattleRound"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
 			else if ((*CondObj)->TryGetNumberField(TEXT("EveryNth"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
 			else if ((*CondObj)->TryGetNumberField(TEXT("HitThisCastAtLeast"), Nth)) { C->Kind = EOpCondition::HitThisCastAtLeast; C->Value = (float)Nth; }   // c6
@@ -204,12 +204,12 @@ namespace
 			}
 			else if ((*CondObj)->TryGetStringField(TEXT("Damage"), HitName))
 			{
-				if (!XWData::FindEnumByName(HitName, &GetDamageFilterId, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s 条件的伤害「%s」认不出"), *Where, *HitName)); }
+				if (!XWData::FindEnumByName(HitName, &GetDamageFilterId, HitKind)) { OutErrors.Add(FString::Printf(TEXT("%s unknown Damage in If: \"%s\""), *Where, *HitName)); }
 				C->Kind = EOpCondition::TriggerDamageIs;
 				C->Tag = FName(*HitName);
 				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
 			}
-			else if (!(*CondObj)->TryGetStringField(TEXT("Status"), StatusName)) { OutErrors.Add(Where + TEXT(" 条件要写「状态」或「伤害」")); }
+			else if (!(*CondObj)->TryGetStringField(TEXT("Status"), StatusName)) { OutErrors.Add(Where + TEXT(" If needs Status or Damage")); }
 			else
 			{
 				C->Kind = EOpCondition::TargetHasStatus;
@@ -256,7 +256,7 @@ namespace
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
 			if (!O.TryGetArrayField(Key, Then)) { continue; }
-			if (!bAllowTrigger) { OutErrors.Add(FString::Printf(TEXT("%s 子指令里不能再写%s"), *Where, Key)); continue; }
+			if (!bAllowTrigger) { OutErrors.Add(FString::Printf(TEXT("%s sub-ops cannot contain %s"), *Where, Key)); continue; }
 			for (int32 I = 0; I < Then->Num(); ++I)
 			{
 				FEffectOp Sub;
@@ -268,7 +268,7 @@ namespace
 		const TArray<TSharedPtr<FJsonValue>>* Subs = nullptr;
 		if (O.TryGetArrayField(TEXT("Then"), Subs))
 		{
-			if (!bAllowTrigger) { OutErrors.Add(Where + TEXT(" 触发器里不能再挂触发器")); }
+			if (!bAllowTrigger) { OutErrors.Add(Where + TEXT(" a trigger cannot contain another trigger")); }
 			for (int32 I = 0; I < Subs->Num(); ++I)
 			{
 				FEffectOp Sub;
@@ -291,11 +291,11 @@ namespace
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
 				const TSharedPtr<FJsonObject> O = Entry.Value->AsObject();
 				const FString Where = FString::Printf(TEXT("%s「%s」"), File, *Entry.Key);
-				if (!O.IsValid()) { OutErrors.Add(Where + TEXT(" 不是对象")); continue; }
+				if (!O.IsValid()) { OutErrors.Add(Where + TEXT(" is not an object")); continue; }
 				const int32 Before = OutErrors.Num();
 				for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O->Values)
 				{
-					if (!KnownSkillKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s 不认识的键「%s」"), *Where, *F.Key)); }
+					if (!KnownSkillKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key \"%s\""), *Where, *F.Key)); }
 				}
 
 				FSkillEffectDef D;
@@ -309,7 +309,7 @@ namespace
 					D.TargetsMax = (int32)(*Count)[1]->AsNumber();
 				}
 				else if (O->TryGetNumberField(TEXT("TargetCount"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
-				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" 目标数要写 N 或 [最少, 最多]，且至少 1")); }
+				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" TargetCount must be N or [min, max], at least 1")); }
 				O->TryGetStringField(TEXT("Pending"), D.Pending);
 				if (O->TryGetNumberField(TEXT("SiegeIgnore"), Number)) { D.SiegeIgnorePercent = (float)Number; }
 				O->TryGetBoolField(TEXT("NoBasicAttack"), D.bNoBasicAttack);   // 装着就不能普攻（千刃红莲阵；c5c）
@@ -324,7 +324,7 @@ namespace
 						D.Ops.Add(MoveTemp(Op));
 					}
 				}
-				if (D.Ops.Num() == 0 && D.Pending.IsEmpty() && D.SiegeIgnorePercent <= 0.0f) { OutErrors.Add(Where + TEXT(" 没有效果，也没写待接")); }
+				if (D.Ops.Num() == 0 && D.Pending.IsEmpty() && D.SiegeIgnorePercent <= 0.0f) { OutErrors.Add(Where + TEXT(" has no Ops and no Pending")); }
 
 				if (OutErrors.Num() == Before)
 				{
@@ -356,21 +356,21 @@ namespace
 					Have.Add(D.Id);
 					if (XWSignatureSkills::FindGodSkill(D.Id)) { continue; }   // 神赐术式（ER-6-11g c1）
 					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
-					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s「%s」不在 NeutralSkills.csv 里，也不是神赐术式"), File, *D.Id.ToString())); }
-					else if (!Skill->IsConverted()) { OutErrors.Add(FString::Printf(TEXT("%s「%s」（%s）在 csv 里还没换算"), File, *D.Id.ToString(), *Skill->Name)); }
+					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" is not in NeutralSkills.csv and is not a god skill"), File, *D.Id.ToString())); }
+					else if (!Skill->IsConverted()) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" (%s) is not converted in the csv yet"), File, *D.Id.ToString(), *Skill->Name)); }
 				}
 				for (const FNeutralSkillDef& Skill : XWNeutralSkills::GetAll())
 				{
 					if (Skill.IsConverted() && !Have.Contains(Skill.Id))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 缺「%s」（%s）的效果"), File, *Skill.Name, *Skill.Id.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s missing effects for \"%s\" (%s)"), File, *Skill.Name, *Skill.Id.ToString()));
 					}
 				}
 				for (const FSignatureSkillDef& Sig : XWSignatureSkills::GetAll())   // 每条神赐术式也要有（可以只写待接）
 				{
 					if (Sig.IsReservedForPathway() && Sig.Kind != ESkillKind::Domain && !Have.Contains(Sig.Id))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 缺神赐术式「%s」（%s）的效果"), File, *Sig.Name, *Sig.Id.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s missing effects for god skill \"%s\" (%s)"), File, *Sig.Name, *Sig.Id.ToString()));
 					}
 				}
 			});

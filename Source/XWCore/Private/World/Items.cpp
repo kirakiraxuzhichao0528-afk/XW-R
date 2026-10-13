@@ -27,7 +27,7 @@ FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 	if (!Def)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️ 想造一件「%s」，⭐ 但道具内容表里没有这一行。"),
+			TEXT("[XW] Tried to make \"%s\" but the item table has no such row."),
 			*DefId.ToString());
 		return FItemHandle();
 	}

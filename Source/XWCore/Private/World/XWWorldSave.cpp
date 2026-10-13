@@ -66,13 +66,13 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	{
 		if (Version != SaveStateVersion)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XWSave] 世界状态版本不符：存档 %d，当前 %d"), Version, SaveStateVersion);
+			UE_LOG(LogTemp, Error, TEXT("[XWSave] World state version mismatch: save %d, current %d"), Version, SaveStateVersion);
 			Ar.SetError();
 			return false;
 		}
 		if (Fingerprint != GetRuleParamsFingerprint())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XWSave] 规则参数结构变了（指纹 %u ≠ %u），拒绝读这个存档"),
+			UE_LOG(LogTemp, Error, TEXT("[XWSave] Rule parameter layout changed (fingerprint %u != %u); refusing to load this save"),
 				Fingerprint, GetRuleParamsFingerprint());
 			Ar.SetError();
 			return false;

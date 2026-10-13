@@ -21,14 +21,14 @@
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
 
-const TCHAR* GetLensName(EXWLens Lens)
+const TCHAR* GetLensId(EXWLens Lens)
 {
 	switch (Lens)
 	{
-	case EXWLens::None:    return TEXT("关");
-	case EXWLens::Improve: return TEXT("改良");
-	case EXWLens::Faith:   return TEXT("信仰");
-	default:               return TEXT("未知");
+	case EXWLens::None:    return TEXT("None");
+	case EXWLens::Improve: return TEXT("Improve");
+	case EXWLens::Faith:   return TEXT("Faith");
+	default:               return TEXT("Unknown");
 	}
 }
 

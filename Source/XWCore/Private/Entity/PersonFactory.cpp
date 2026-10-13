@@ -53,7 +53,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FQuestionnaireItem Item;
 			Item.Prompt = T.Get(Row, T.FindColumn(TEXT("Prompt")));
-			if (Item.Prompt.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Prompt")) + TEXT(" 没填")); }
+			if (Item.Prompt.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Prompt")) + TEXT(" is empty")); }
 			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisId, Item.Axis, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), Item.Weight, OutErrors);
 			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(Item)); }

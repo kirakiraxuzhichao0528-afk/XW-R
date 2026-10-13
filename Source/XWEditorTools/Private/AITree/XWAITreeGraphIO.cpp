@@ -262,13 +262,13 @@ FString ToText(const UXWAITreeGraph& Graph, const TSharedPtr<FJsonObject>& File,
 {
 	int32 RootCount = 0;
 	const UXWAITreeGraphNode* Root = FindRoot(Graph, RootCount);
-	if (!Root) { OutErrors.Add(FString::Printf(TEXT("要正好一个根，现在有 %d 个"), RootCount)); return FString(); }
+	if (!Root) { OutErrors.Add(FString::Printf(TEXT("needs exactly one root, has %d"), RootCount)); return FString(); }
 	const TArray<const UXWAITreeGraphNode*> Floating = FindFloating(Graph, *Root);
 	if (Floating.Num() > 0)
 	{
 		TArray<FString> Names;
 		for (const UXWAITreeGraphNode* Node : Floating) { Names.Add(Describe(*Node)); }
-		OutErrors.Add(FString::Printf(TEXT("有 %d 个节点没连到树上：%s"), Floating.Num(), *FString::Join(Names, TEXT("、"))));
+		OutErrors.Add(FString::Printf(TEXT("%d nodes are not connected to the tree: %s"), Floating.Num(), *FString::Join(Names, TEXT(", "))));
 		return FString();
 	}
 	return TreeText(*Root, File, bWithPos, nullptr);
@@ -279,7 +279,7 @@ FCheckResult Check(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedP
 	FCheckResult Result;
 	int32 RootCount = 0;
 	const UXWAITreeGraphNode* Root = FindRoot(Graph, RootCount);
-	if (!Root) { Result.Errors.Add(FString::Printf(TEXT("要正好一个根，现在有 %d 个"), RootCount)); return Result; }
+	if (!Root) { Result.Errors.Add(FString::Printf(TEXT("needs exactly one root, has %d"), RootCount)); return Result; }
 
 	const TArray<const UXWAITreeGraphNode*> Floating = FindFloating(Graph, *Root);
 	if (Floating.Num() > 0)
@@ -290,7 +290,7 @@ FCheckResult Check(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedP
 			Names.Add(Describe(*Node));
 			Result.NodeErrors.FindOrAdd(Node).Add(TEXT("没连到树上：从根往下走不到它，保存不了"));
 		}
-		Result.Errors.Add(FString::Printf(TEXT("有 %d 个节点没连到树上：%s"), Floating.Num(), *FString::Join(Names, TEXT("、"))));
+		Result.Errors.Add(FString::Printf(TEXT("%d nodes are not connected to the tree: %s"), Floating.Num(), *FString::Join(Names, TEXT(", "))));
 	}
 
 	// 连在树上的部分过一遍运行时同一套检查，按节点路径对回节点
@@ -298,7 +298,7 @@ FCheckResult Check(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedP
 	const FString Text = TreeText(*Root, File, /*bWithPos*/ false, &Paths);
 	TSharedPtr<FJsonObject> Json;
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-	if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid()) { Result.Errors.Add(TEXT("写出来的文本读不回来（编辑器的毛病，请报告）")); return Result; }
+	if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid()) { Result.Errors.Add(TEXT("written text cannot be read back (editor bug, please report)")); return Result; }
 	TArray<FString> Errors, ErrorPaths;
 	XWAITree::Validate(Kind, Json, Errors, &ErrorPaths);
 	for (int32 I = 0; I < Errors.Num(); ++I)
@@ -316,12 +316,12 @@ bool Save(EAITreeKind Kind, const UXWAITreeGraph& Graph, const TSharedPtr<FJsonO
 	if (Text.IsEmpty()) { return false; }
 	TSharedPtr<FJsonObject> Json;
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-	if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid()) { OutErrors.Add(TEXT("写出来的文本读不回来（编辑器的毛病，请报告）")); return false; }
+	if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid()) { OutErrors.Add(TEXT("written text cannot be read back (editor bug, please report)")); return false; }
 	if (!XWAITree::Validate(Kind, Json, OutErrors)) { return false; }
 	const FString Path = XWData::GetDataDir() / GetAITreeFile(Kind);
 	if (!FFileHelper::SaveStringToFile(Text, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
-		OutErrors.Add(FString::Printf(TEXT("写不进文件（%s）：是不是只读？"), *Path));
+		OutErrors.Add(FString::Printf(TEXT("cannot write the file (%s): is it read-only?"), *Path));
 		return false;
 	}
 	TArray<FString> ReloadErrors;   // 热重载：编辑器里正在跑的一局下回合就用新树
@@ -349,7 +349,7 @@ namespace
 			if (!Load(Kind, *Graph, File, Errors))
 			{
 				++Bad;
-				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s：读不到"), GetAITreeKindName(Kind));
+				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s: cannot read"), GetAITreeKindName(Kind));
 				continue;
 			}
 			const FString Plain = ToText(*Graph, File, /*bWithPos*/ false, Errors);
@@ -362,7 +362,7 @@ namespace
 			Errors.Append(Checked.Errors);
 			if (Plain == Original && bParsed && Errors.Num() == 0)
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s：一致（%d 个节点；带位置写出也通过运行时检查）"), GetAITreeKindName(Kind), Graph->Nodes.Num());
+				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s: identical (%d nodes; output with positions also passes the runtime check)"), GetAITreeKindName(Kind), Graph->Nodes.Num());
 				continue;
 			}
 			++Bad;
@@ -371,11 +371,11 @@ namespace
 			Plain.ParseIntoArray(B, TEXT("\n"), false);
 			int32 Line = 0;
 			while (Line < A.Num() && Line < B.Num() && A[Line] == B[Line]) { ++Line; }
-			UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s：不一致，第 %d 行起不同｜原文件：%s｜写回：%s｜错误 %d 条%s"), GetAITreeKindName(Kind), Line + 1,
-				A.IsValidIndex(Line) ? *A[Line] : TEXT("（没有）"), B.IsValidIndex(Line) ? *B[Line] : TEXT("（没有）"),
-				Errors.Num(), Errors.Num() > 0 ? *(TEXT("：") + Errors[0]) : TEXT(""));
+			UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] %s: differs from line %d | original: %s | written: %s | %d errors%s"), GetAITreeKindName(Kind), Line + 1,
+				A.IsValidIndex(Line) ? *A[Line] : TEXT("(none)"), B.IsValidIndex(Line) ? *B[Line] : TEXT("(none)"),
+				Errors.Num(), Errors.Num() > 0 ? *(TEXT(": ") + Errors[0]) : TEXT(""));
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] 完：%d 棵一致，%d 棵不一致"), (int32)EAITreeKind::Num - Bad, Bad);
+		UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] Done: %d identical, %d different"), (int32)EAITreeKind::Num - Bad, Bad);
 
 		// 标红能不能对上节点（g4c）：只在内存里把普通人那棵树的第一个叶子名改错，看错误是不是记在这个节点上；不写文件
 		{
@@ -398,8 +398,8 @@ namespace
 				Victim->LeafName = TEXT("不存在的叶子");
 				const FCheckResult Checked = Check(EAITreeKind::Person, *Graph, File);
 				const TArray<FString>* OnVictim = Checked.NodeErrors.Find(Victim);
-				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] 标红对节点：把「%s」改成「不存在的叶子」→ 共 %d 条错误，记在这个节点上 %d 条%s"),
-					*Was, Checked.Errors.Num(), OnVictim ? OnVictim->Num() : 0, OnVictim && OnVictim->Num() > 0 ? *(TEXT("：") + (*OnVictim)[0]) : TEXT("（没对上）"));
+				UE_LOG(LogTemp, Display, TEXT("[XW.AI.Tree.RoundTrip] Error marking: renamed \"%s\" to a missing leaf -> %d errors, %d on this node%s"),
+					*Was, Checked.Errors.Num(), OnVictim ? OnVictim->Num() : 0, OnVictim && OnVictim->Num() > 0 ? *(TEXT(": ") + (*OnVictim)[0]) : TEXT(" (mismatch)"));
 			}
 		}
 	}

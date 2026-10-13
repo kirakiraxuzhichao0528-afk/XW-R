@@ -48,7 +48,7 @@ bool FXWNoticeText::Reload()
 		IdToIndex.Add(Def.Id, Defs.Num());
 		Defs.Add(MoveTemp(Def));
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XWNoticeText] 布告 %d 条（剧情表第 %d 版）"), Defs.Num(), BuiltGeneration);
+	UE_LOG(LogTemp, Log, TEXT("[XWNoticeText] %d notices (story table generation %d)"), Defs.Num(), BuiltGeneration);
 	return true;
 }
 

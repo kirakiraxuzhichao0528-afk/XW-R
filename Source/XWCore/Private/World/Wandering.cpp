@@ -282,7 +282,7 @@ static void ReleaseStaleImmigrants(FXWWorld& World)
 		{
 			// ⚠️⚠️ 放不回去是真问题 —— 他会一直不在地图上
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XW] ⚠️ 排队的「%s」所在的队散了，但附近找不到能放他回去的格子。"), *Name);
+				TEXT("[XW] The queue of %s broke up, but there is no tile nearby to put them back."), *Name);
 		}
 	}
 }

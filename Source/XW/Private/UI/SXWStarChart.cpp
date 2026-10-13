@@ -74,7 +74,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FName Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 缺 Id")); continue; }
+			if (Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" missing Id")); continue; }
 			Out.Add(Id, { T.Get(Row, T.FindColumn(TEXT("Name"))), T.Get(Row, T.FindColumn(TEXT("Text"))) });
 		}
 		UnlockTexts() = MoveTemp(Out);

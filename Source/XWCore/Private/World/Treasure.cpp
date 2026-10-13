@@ -182,8 +182,8 @@ namespace
 			Site.Guardian = XWMonsters::Spawn(World, World.TreasureParams.BarrowGuardian, N);
 			if (Site.Guardian.IsSet()) { break; }
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的藏宝点揭晓：古冢。%s"), Site.Tile,
-			Site.Guardian.IsSet() ? TEXT("守墓者出现了，打死它再来探查") : TEXT("⚠️ 旁边没地方放守墓者"));
+		UE_LOG(LogTemp, Log, TEXT("[XW] Treasure site at tile %d revealed: a barrow. %s"), Site.Tile,
+			Site.Guardian.IsSet() ? TEXT("a guardian appeared; defeat it before exploring") : TEXT("no room nearby for the guardian"));
 	}
 
 	/** 掷一次（场景可固定成 `FXWWorld::DebugTreasureRoll`） */
@@ -264,7 +264,7 @@ namespace
 		if (!bGot)
 		{
 			// 没过：什么都没拿到，图用掉、藏宝点删掉（用户定甲）
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」探查完一处%s（%s）：什么都没拿到。"), *Person->Name, GetTreasureKindName(Site.Kind), *Detail);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s explored a %s (%s): found nothing."), *Person->Name, GetTreasureKindName(Site.Kind), *Detail);
 			NoteExplore(World, Site.Explorer, Site.Tile, 0, FString());
 			XWItems::Destroy(World, Site.Map);
 			World.TreasureSites.RemoveAt(SiteIndex);
@@ -295,9 +295,9 @@ namespace
 		const FItemLocation Where = bToCapital ? FItemLocation::InCity(Capital) : FItemLocation::OnTile(Site.Tile);
 		const FItemHandle Placed = XWItems::PlaceInstance(World, MoveTemp(Item), Where);
 
-		UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」探查完一处%s（%s）：开出%s，%s。"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s explored a %s (%s): found %s, %s."),
 			*Person->Name, GetTreasureKindName(Site.Kind), *Detail,
-			*XWItems::Describe(World, Placed), bToCapital ? TEXT("送进首都的库") : TEXT("首都库满，留在原地"));
+			*XWItems::Describe(World, Placed), bToCapital ? TEXT("sent to the capital vault") : TEXT("capital vault full, left on site"));
 		NoteExplore(World, Site.Explorer, Site.Tile, 1, XWItems::Describe(World, Placed));
 
 		XWItems::Destroy(World, Site.Map);
@@ -333,7 +333,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
 	if (!Capital.IsSet() || !HasRoom(World, Capital))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」的秘藏神谕出不来：没有首都或首都库满了，下回合再试"),
+		UE_LOG(LogTemp, Warning, TEXT("[XW] %s hidden oracle cannot be issued: no capital or the vault is full; retry next turn"),
 			*City->Name);
 		return FItemHandle();
 	}
@@ -342,7 +342,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	CollectCandidates(World, CityHandle, Candidates);
 	if (Candidates.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 「%s」%d 格内没有走得到的陆地，秘藏神谕出不来"),
+		UE_LOG(LogTemp, Warning, TEXT("[XW] %s has no reachable land within %d tiles; hidden oracle cannot be issued"),
 			*City->Name, World.TreasureParams.SearchRadius);
 		return FItemHandle();
 	}
@@ -356,7 +356,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 
 	World.TreasureSites.Add(Site);
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」求得一卷秘藏神谕，指向第 %d 格（类型要探查才知道）。"),
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s obtained a hidden oracle pointing to tile %d (type unknown until explored)."),
 		*City->Name, Site.Tile);
 	return Site.Map;
 }

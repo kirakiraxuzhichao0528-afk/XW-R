@@ -180,8 +180,7 @@ int32 ApplyToCharacter(UXWCM2DCharacterComponent* Character, const FAppearance& 
 			// ⚠️⚠️ **要出声**：静默跳过的话，「目录和资产错开了」
 			//    会表现为"这批人怎么都不戴头盔"，⭐ 查不到这儿来。
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XW] ⚠️ 外观桥解析不到部件：槽「%s」的「%s」—— "
-					 "⭐ 当成空槽处理。是不是 XWCore 的目录和资产表错开了？"),
+				TEXT("[XW] Appearance bridge cannot resolve part %s in slot %s; treated as empty. Are the XWCore catalog and the asset table out of sync?"),
 				GetAppearanceSlotName(Slot), *PartName.ToString());
 
 			Character->UnequipPart(Type);

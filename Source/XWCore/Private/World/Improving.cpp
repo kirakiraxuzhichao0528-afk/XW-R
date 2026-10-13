@@ -296,11 +296,11 @@ bool OnRepairFinished(FXWWorld& World, FCityHandle CityHandle, const FProduction
 	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle
 		|| !World.GetMap().GetTile(Tile).bImprovementPillaged)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 修复第 %d 格作废（不归这座城了，或已经不是破坏状态）"), Tile);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Repair of tile %d dropped (no longer this city or no longer pillaged)"), Tile);
 		return false;
 	}
 	World.GetMapMutable().SetImprovementPillaged(Tile, false);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s 修好了"), *Item.Describe());
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s repaired"), *Item.Describe());
 	return true;
 }
 

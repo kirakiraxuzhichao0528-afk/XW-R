@@ -159,17 +159,17 @@ namespace
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
 			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
 			Def.Note = T.Get(Row, NoteCol);
-			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id、Name 不能空")); continue; }
-			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复：") + Def.Id.ToString()); continue; }
+			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
+			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
 			TArray<FString> Items;
 			XWData::SplitList(T.Get(Row, AdjustCol), Items);
 			bool bOk = Items.Num() > 0;
-			if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" 至少写一项")); }
+			if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" needs at least one item")); }
 			for (const FString& Item : Items)
 			{
 				FDirectionAdjust A;
 				FString Why;
-				if (!ParseAdjust(Item, A, Why)) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" 「") + Item + TEXT("」") + Why); bOk = false; continue; }
+				if (!ParseAdjust(Item, A, Why)) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" \"") + Item + TEXT("\" ") + Why); bOk = false; continue; }
 				Def.Adjusts.Add(A);
 			}
 			if (!bOk) { continue; }
@@ -265,8 +265,8 @@ namespace
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
 			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
 			Def.Note = T.Get(Row, NoteCol);
-			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id、Name 不能空")); continue; }
-			if (Out.ContainsByPredicate([&Def](const FTacticDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 重复：") + Def.Id.ToString()); continue; }
+			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
+			if (Out.ContainsByPredicate([&Def](const FTacticDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
 			const FString Fight = T.Get(Row, FightCol).TrimStartAndEnd();
 			if (Fight == TEXT("Yes")) { Def.bFight = true; }
 			else if (Fight == TEXT("No")) { Def.bFight = false; }
@@ -279,7 +279,7 @@ namespace
 			if (!T.Get(Row, RangeCol).TrimStartAndEnd().IsEmpty() && !XWData::ParseInt(T, Row, RangeCol, Def.CityRange, OutErrors)) { continue; }
 			Out.Add(MoveTemp(Def));
 		}
-		if (!Out.ContainsByPredicate([](const FTacticDef& D) { return D.Id == FName(TEXT("Rule")); })) { OutErrors.Add(FString::Printf(TEXT("%s 缺「Rule」（照规则）那一行：只选了集火目标时按它打"), TacticFile)); }
+		if (!Out.ContainsByPredicate([](const FTacticDef& D) { return D.Id == FName(TEXT("Rule")); })) { OutErrors.Add(FString::Printf(TEXT("%s missing the Rule row: used when only a focus target is chosen"), TacticFile)); }
 		TacticStorage() = MoveTemp(Out);
 		TacticsLoaded() = true;
 	}

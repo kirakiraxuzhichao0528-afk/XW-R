@@ -44,7 +44,7 @@ namespace
 	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[(int32)EAttribute::Num], TArray<FString>& OutErrors)
 	{
 		const FString& Cell = T.Get(Row, T.FindColumn(TEXT("Bonus")));
-		if (Cell.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Bonus")) + TEXT(" 没填")); return; }
+		if (Cell.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Bonus")) + TEXT(" is empty")); return; }
 
 		TArray<FString> Parts;
 		Cell.ParseIntoArray(Parts, TEXT("·"), true);
@@ -58,7 +58,7 @@ namespace
 			EAttribute Attr;
 			if (!XWData::FindEnumByName(Name, &GetAttributeId, Attr) || Number.IsEmpty() || !Number.IsNumeric())
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 加值要写成「敏捷 1.9 · 力量 0.9」，这一段写的是「%s」"), *T.Where(Row, TEXT("Bonus")), *Part));
+				OutErrors.Add(FString::Printf(TEXT("%s bonus must be written like \"Agility 1.9 · Strength 0.9\", this part is \"%s\""), *T.Where(Row, TEXT("Bonus")), *Part));
 				continue;
 			}
 			Out[(int32)Attr] += FCString::Atof(*Number);
@@ -85,8 +85,8 @@ namespace
 			FEquipmentDef D;
 			D.Id = FName(*Cell(Row, TEXT("Id")));
 			D.Name = Cell(Row, TEXT("Name"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); }
-			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); }
 
 			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
 
@@ -97,7 +97,7 @@ namespace
 			{
 				if (bMain == Cell(Row, Column).IsEmpty())
 				{
-					OutErrors.Add(T.Where(Row, Column) + (bMain ? TEXT(" 主手要填") : TEXT(" 只有主手能填")));
+					OutErrors.Add(T.Where(Row, Column) + (bMain ? TEXT(" required for MainHand") : TEXT(" only MainHand may set it")));
 				}
 			}
 			if (bMain)
@@ -106,10 +106,10 @@ namespace
 				if (Hands != HandsId(false) && Hands != HandsId(true)) { OutErrors.Add(T.Where(Row, TEXT("Hands")) + TEXT(" must be One / Two")); }
 				D.bTwoHanded = Hands == HandsId(true);
 				XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
-				if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" 武器要落在突袭 / 阵战 / 远射之一，不能填「全」")); }
+				if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" weapon must be Raid / Melee / Ranged, not Any")); }
 				if (!Cell(Row, TEXT("Range")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("Range")), D.Range, OutErrors) && D.Range <= 0)
 				{
-					OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" 射程要大于 0"));
+					OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" range must be > 0"));
 				}
 				if (!Cell(Row, TEXT("MaxArmorTier")).IsEmpty()) { XWData::ParseInt(T, Row, C(TEXT("MaxArmorTier")), D.MaxArmorTier, OutErrors); }
 			}
@@ -118,13 +118,13 @@ namespace
 			const bool bArmor = D.Slot == EEquipSlot::Armor;
 			if (bArmor == Cell(Row, TEXT("ArmorTier")).IsEmpty())
 			{
-				OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + (bArmor ? TEXT(" 防具要填") : TEXT(" 只有防具能填")));
+				OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + (bArmor ? TEXT(" required for Armor") : TEXT(" only Armor may set it")));
 			}
 			if (bArmor)
 			{
 				if (!Cell(Row, TEXT("ArmorTier")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("ArmorTier")), D.ArmorTier, OutErrors) && D.ArmorTier <= 0)
 				{
-					OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + TEXT(" 防具档要大于 0"));
+					OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + TEXT(" armor tier must be > 0"));
 				}
 			}
 
@@ -133,14 +133,14 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("StrategicUnits")), D.StrategicUnits, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
-			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" 至少 1 件（品级取最低那件）")); }
+			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" at least 1 piece (tier from the lowest piece)")); }
 			XWData::ParseIdList(T, Row, TEXT("AppeasementKinds"), D.AppeasementKindIds);
 			for (FName KindId : D.AppeasementKindIds)
 			{
 				const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(KindId);
 				D.AppeasementKinds.Add(Kind ? Kind->Name : KindId.ToString());
 			}
-			if (D.AppeasementKindIds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" 种类个数要和 Appeasements 一样")); }
+			if (D.AppeasementKindIds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" kind count must equal Appeasements")); }
 
 			if (OutErrors.Num() == Before)
 			{
@@ -171,14 +171,14 @@ namespace
 			FEquipmentSetDef D;
 			D.Improvement = FName(*T.Get(Row, C(TEXT("Improvement"))));
 			D.Name = T.Get(Row, C(TEXT("Name")));
-			if (D.Improvement.IsNone() || Improvements.Contains(D.Improvement)) { OutErrors.Add(T.Where(Row, TEXT("Improvement")) + TEXT(" 没填或重复")); }
-			if (D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填")); }
+			if (D.Improvement.IsNone() || Improvements.Contains(D.Improvement)) { OutErrors.Add(T.Where(Row, TEXT("Improvement")) + TEXT(" empty or duplicate")); }
+			if (D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); }
 			XWData::ParseEnumCell(T, Row, TEXT("BiasAttribute"), &GetAttributeId, D.BiasAttribute, OutErrors, /*bAllowEmpty=*/true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("BiasPercent")), D.BiasPercent, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("SpreadPercent")), D.SpreadPercent, OutErrors);
 			if ((D.BiasAttribute == EAttribute::Num) != (D.BiasPercent == 0.0f))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("BiasPercent")) + TEXT(" 倾向的维度和百分比要么都填、要么都空"));
+				OutErrors.Add(T.Where(Row, TEXT("BiasPercent")) + TEXT(" bias attribute and percent must both be set or both be empty"));
 			}
 			if (OutErrors.Num() == Before)
 			{
@@ -216,14 +216,14 @@ namespace
 				{
 					for (FName K : E.AppeasementKindIds)
 					{
-						if (!XWAppeasementKinds::Find(K)) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv「%s」要的安抚物种类「%s」不在 AppeasementKinds.csv 里"), *E.Name, *K.ToString())); }
+						if (!XWAppeasementKinds::Find(K)) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv %s needs appeasement kind \"%s\" which is not in AppeasementKinds.csv"), *E.Name, *K.ToString())); }
 					}
 				}
 				for (const FEquipmentSetDef& D : SetStorage())
 				{
 					if (!XWImprovements::Find(D.Improvement))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 套「%s」的改良「%s」不在改良表里"), SetFile, *D.Name, *D.Improvement.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s set %s improvement \"%s\" is not in the improvement table"), SetFile, *D.Name, *D.Improvement.ToString()));
 					}
 				}
 				TArray<FName> Imps;
@@ -233,11 +233,11 @@ namespace
 					ImprovementsOf(Res.Name, Imps);
 					if (Imps.Num() != 1)
 					{
-						OutErrors.Add(FString::Printf(TEXT("Improvements.csv 奇珍「%s」要正好配一种改良，现在配了 %d 种"), *Res.DisplayName, Imps.Num()));
+						OutErrors.Add(FString::Printf(TEXT("Improvements.csv luxury \"%s\" must map to exactly one improvement, has %d"), *Res.DisplayName, Imps.Num()));
 					}
 					else if (!FindSet(Imps[0]))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 奇珍「%s」的改良「%s」没有套"), SetFile, *Res.DisplayName, *Imps[0].ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s luxury \"%s\" improvement \"%s\" has no set"), SetFile, *Res.DisplayName, *Imps[0].ToString()));
 					}
 				}
 			});

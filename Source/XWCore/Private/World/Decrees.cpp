@@ -80,26 +80,26 @@ namespace
 			T.Get(Row, T.FindColumn(TEXT("Value"))).ParseIntoArray(ValueCells, TEXT("|"), true);
 			if (EffectCells.Num() == 0 || EffectCells.Num() != ValueCells.Num())
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" 效果不能空，数值个数要和 Effect 一样（`|` 分隔）"));
+				OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" Effect must not be empty and the value count must match Effect (separated by |)"));
 				continue;
 			}
 			for (int32 i = 0; i < EffectCells.Num(); ++i)
 			{
 				const FName E(*EffectCells[i].TrimStartAndEnd());
 				const FString V = ValueCells[i].TrimStartAndEnd();
-				if (!V.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + FString::Printf(TEXT(" 「%s」不是数"), *V)); break; }
+				if (!V.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + FString::Printf(TEXT(" \"%s\" is not a number"), *V)); break; }
 				if (!(OwnEffects().Contains(E) || (XWCreeds::IsKnownEffect(E) && !IsEntitiesOnlyEffect(E))))
 				{
-					OutErrors.Add(T.Where(Row, TEXT("Effect")) + FString::Printf(TEXT(" 不认识效果名「%s」"), *E.ToString()));
+					OutErrors.Add(T.Where(Row, TEXT("Effect")) + FString::Printf(TEXT(" unknown effect \"%s\""), *E.ToString()));
 					break;
 				}
 				D.Effects.Add(E);
 				D.Values.Add(FCString::Atof(*V));
 			}
 			if (OutErrors.Num() != Before) { continue; }
-			if (!IsDecreeSlot(D.Category)) { OutErrors.Add(T.Where(Row, TEXT("Category")) + TEXT(" 只能填 工农 / 科文 / 秘仪")); continue; }
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
-			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
+			if (!IsDecreeSlot(D.Category)) { OutErrors.Add(T.Where(Row, TEXT("Category")) + TEXT(" must be Agrarian / Learning / Mystic")); continue; }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
 			Ids.Add(D.Id);
 			Names.Add(D.Name);
 			Out.Add(MoveTemp(D));

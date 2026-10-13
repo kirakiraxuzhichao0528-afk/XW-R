@@ -42,7 +42,7 @@ namespace
 						const float Max = 1.0f + P.OvertierBonusPerPiece * D.Appeasements;
 						if (Max >= Step)
 						{
-							OutErrors.Add(FString::Printf(TEXT("Params.csv 越级满额 ×%.3f（%s 用 %d 件）不低于品级 %d→%d 的倍率比 ×%.3f，越级会比上一档还好"),
+							OutErrors.Add(FString::Printf(TEXT("Params.csv full over-tier multiplier x%.3f (%s with %d pieces) is not below the tier %d->%d ratio x%.3f; over-tier would beat the next tier"),
 								Max, *D.Name, D.Appeasements, Tier, Tier + 1, Step));
 						}
 					}
@@ -247,7 +247,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 
 	if (!bSuccess)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打造「%s」失败（成功率 %.1f%%），材料与金币全没"), *City->Name, *Def->Name, Chance * 100.0f);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s failed to craft %s (success %.1f%%); materials and gold lost"), *City->Name, *Def->Name, Chance * 100.0f);
 		return true;
 	}
 
@@ -274,7 +274,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	}
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」打造出「%s%s」（%s，越级 %d 件）"), *City->Name, Set ? *Set->Name : TEXT(""), *Def->Name,
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s%s (%s, %d over-tier pieces)"), *City->Name, Set ? *Set->Name : TEXT(""), *Def->Name,
 		GetAppeasementTierName((EAppeasementTier)BaseTier), Overtier);
 	return true;
 }

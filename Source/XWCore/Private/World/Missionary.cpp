@@ -172,7 +172,7 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	Person->AttacksLeft = 0;          // 这一回合的行动用完
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」开始对「%s」传教"), *Person->Name, City ? *City->Name : TEXT("?"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s starts preaching to %s"), *Person->Name, City ? *City->Name : TEXT("?"));
 	if (City) { XWDiplomacy::OnPreachStarted(World, Person->Civilization, City->Civilization); }   // 承诺不对我传教：违约（外交 w4）
 	return Result;
 }
@@ -195,11 +195,11 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 	if (bKeep)
 	{
 		// 信条 · 注视（ER-6-11f b3）：进度暂停，不清零
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度 %d 回合保留"), *Person->Name, Why, Person->PreachTurns);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress of %d turns kept"), *Person->Name, Why, Person->PreachTurns);
 		Person->bPreachPaused = true;
 		return true;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的传教被打断（%s），进度清零"), *Person->Name, Why);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress reset"), *Person->Name, Why);
 	Person->PreachCity = FCityHandle();
 	Person->PreachTurns = 0;
 	return true;
@@ -220,7 +220,7 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 		P->ConversionTurns = 0;
 	}
 	const int32 Converted = Converts.Num();
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」对「%s」传教完成（布道 %.1f）：转过来 %d 人"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachDone;
@@ -403,7 +403,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 			Person->BelievedGod = Top->Key;
 			Person->ConversionTurns = 0;
 			++Converted;
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」受周边城的信仰影响，「%s」改信（压力 %.1f，几率 %.0f%%）"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s under faith pressure from nearby cities, %s converted (pressure %.1f, chance %.0f%%)"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);
 		}
 	}
 	return Converted;
@@ -453,13 +453,13 @@ void TickUnrest(FXWWorld& World)
 			if (!bForeign) { continue; }
 			City->UnrestGod = Majority;
 			City->UnrestTurn = Turn;
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变了，进入信仰动荡（%d 回合内可下令杀光或迁徙）"), *City->Name, World.FaithParams.UnrestTurns);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s majority faith changed; faith unrest begins (purge or migrate can be ordered within %d turns)"), *City->Name, World.FaithParams.UnrestTurns);
 			NoteUnrest(World, H, EWorldEventKind::UnrestStarted, Majority);
 			continue;
 		}
 		if (!bForeign)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主流信仰变回来了，信仰动荡结束"), *City->Name);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s majority faith changed back; faith unrest ends"), *City->Name);
 			EndUnrest(*City);
 			NoteUnrest(World, H, EWorldEventKind::UnrestEnded, FGodHandle());
 			continue;
@@ -472,7 +472,7 @@ void TickUnrest(FXWWorld& World)
 		}
 		if (Turn - City->UnrestTurn >= FMath::Max(1, World.FaithParams.UnrestTurns) && !World.IsPlayerControlled(City->Civilization))   // 犹格的城不到期（B-b）
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」信仰动荡到期没下令，按迁徙"), *City->Name);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s faith unrest expired without an order; migrating"), *City->Name);
 			Migrate(World, H);
 		}
 	}
@@ -493,7 +493,7 @@ EUnrestOrderResult Purge(FXWWorld& World, FCityHandle CityHandle)
 	}
 	for (FPersonHandle H : Victims) { World.KillPerson(H); }
 	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」杀光了信新神的 %d 人，城不易主"), *Name, Victims.Num());
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s purged %d believers of the new god; the city keeps its owner"), *Name, Victims.Num());
 	return EUnrestOrderResult::Ok;
 }
 
@@ -558,8 +558,8 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 	const FCivilizationHandle NewOwner = CivOfGod(World, God);
 	const bool bTaken = NewOwner.IsSet() && !World.IsOneCityCivilization(NewOwner)   // 犹格文明不收城：非凡者照常迁走、城留原主（玩家介入 A-1）
 		&& XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」迁徙：%d 位非凡者去了别的城、%d 位出城成了无文明的人、%d 位找不到地方；城%s"),
-		*Name, Moved, Left, Lost, bTaken ? TEXT("易主") : TEXT("没能易主"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s migration: %d extraordinary went to other cities, %d left as unaffiliated, %d found no place; city %s"),
+		*Name, Moved, Left, Lost, bTaken ? TEXT("changed hands") : TEXT("did not change hands"));
 	return EUnrestOrderResult::Ok;
 }
 

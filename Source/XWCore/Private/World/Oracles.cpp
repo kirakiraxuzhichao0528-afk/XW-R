@@ -118,7 +118,7 @@ namespace
 			Item.TrimStartAndEnd().Split(TEXT(" "), &Name, &Value);
 			if (Name.IsEmpty()) { Name = Item.TrimStartAndEnd(); }
 			FOracleRewardLine Line;
-			if (!XWData::FindEnumByName(Name.TrimStartAndEnd(), &GetOracleRewardId, Line.Kind)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" 不认识的奖励：") + Name); continue; }
+			if (!XWData::FindEnumByName(Name.TrimStartAndEnd(), &GetOracleRewardId, Line.Kind)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" unknown reward: ") + Name); continue; }
 			Line.Amount = Value.IsEmpty() ? 1.0f : FCString::Atof(*Value.TrimStartAndEnd());
 			Out.Add(Line);
 		}
@@ -149,10 +149,10 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Tutorial")), D.TutorialOrder, OutErrors);
 			D.Words = T.Get(Row, T.FindColumn(TEXT("Words")));
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }
-			if (D.Count < 1 || D.Deadline < 1) { OutErrors.Add(T.Where(Row) + TEXT(" Count、Deadline 要 ≥ 1")); continue; }
-			if (!D.Ritual.IsNone() && !XWRituals::Find(D.Ritual)) { OutErrors.Add(T.Where(Row, TEXT("Ritual")) + TEXT(" 没有这种仪式：") + D.Ritual.ToString()); continue; }
-			if ((D.Theme == EOracleTheme::Tutorial) != (D.TutorialOrder > 0)) { OutErrors.Add(T.Where(Row, TEXT("Tutorial")) + TEXT(" 引导的牌要填第几张，别的牌填 0")); continue; }
+			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id or Name")); continue; }
+			if (D.Count < 1 || D.Deadline < 1) { OutErrors.Add(T.Where(Row) + TEXT(" Count and Deadline must be >= 1")); continue; }
+			if (!D.Ritual.IsNone() && !XWRituals::Find(D.Ritual)) { OutErrors.Add(T.Where(Row, TEXT("Ritual")) + TEXT(" no such ritual: ") + D.Ritual.ToString()); continue; }
+			if ((D.Theme == EOracleTheme::Tutorial) != (D.TutorialOrder > 0)) { OutErrors.Add(T.Where(Row, TEXT("Tutorial")) + TEXT(" Tutorial cards need their order number, other cards 0")); continue; }
 			Out.Add(MoveTemp(D));
 		}
 		Cards() = MoveTemp(Out);
@@ -169,7 +169,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FName God = XWData::ParseIdCell(T, Row, TEXT("God"));
-			if (God.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("God")) + TEXT(" 缺途径 Id")); continue; }
+			if (God.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("God")) + TEXT(" missing pathway Id")); continue; }
 			TArray<float> Values;
 			Values.Init(1.0f, (int32)EOracleTheme::Num);
 			bool bOk = true;
@@ -411,7 +411,7 @@ namespace
 			}
 		}
 		const FString Other = FString::Printf(TEXT("（「%s」：%s）"), *Def.Name, *What);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s对「%s」%s（背离 %d 次）%s"), *GodNameOf(World, CivHandle), *CivName, Level <= 0 ? TEXT("发出警告") : *FString::Printf(TEXT("降下第 %d 级反噬"), Level), Defiance, *Other);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s to %s: %s (defiance %d)%s"), *GodNameOf(World, CivHandle), *CivName, Level <= 0 ? TEXT("issues a warning") : *FString::Printf(TEXT("inflicts backlash level %d"), Level), Defiance, *Other);
 		Note(World, EChronicleKind::OracleBacklash, CivHandle, Def, Other, FMath::Max(0, Level));
 	}
 
@@ -462,7 +462,7 @@ namespace
 		const FString Words = GetWords(World, Civ, Def);
 		const FString Other = FString::Printf(TEXT("「%s」：%s，%d 回合内（到第 %d 回合）%s"), *Def.Name, *DescribeRequirement(Def, 0), Days, Hand.Deadline,
 			Words.IsEmpty() ? TEXT("") : *FString::Printf(TEXT("——「%s」"), *Words));
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s向「%s」降下神谕%s"), *GodNameOf(World, Civ), *World.GetEntities().FindCivilization(Civ)->Name, *Other);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s sends an oracle to %s%s"), *GodNameOf(World, Civ), *World.GetEntities().FindCivilization(Civ)->Name, *Other);
 		Note(World, EChronicleKind::OracleDealt, Civ, Def, Other, Days);
 	}
 }
@@ -574,7 +574,7 @@ void OnRitual(FXWWorld& World, const FOracleOffering& Offering)
 	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
 	if (!Def || !Matches(World, *Def, Offering)) { return; }
 	++Hand->Progress;
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的神谕「%s」进度 %d / %d"), *World.GetEntities().FindCivilization(Offering.Civ)->Name, *Def->Name, Hand->Progress, Def->Count);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s oracle %s progress %d / %d"), *World.GetEntities().FindCivilization(Offering.Civ)->Name, *Def->Name, Hand->Progress, Def->Count);
 	if (Hand->Progress >= Def->Count) { Fulfill(World, Offering.Civ); }
 }
 
@@ -593,7 +593,7 @@ void Fulfill(FXWWorld& World, FCivilizationHandle Civ)
 	if (!Def) { return; }
 	FString RewardText;
 	GiveRewards(World, Civ, *Def, RewardText);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」完成了神谕「%s」：%s"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, *RewardText);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s fulfilled oracle %s: %s"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, *RewardText);
 	Note(World, EChronicleKind::OracleFulfilled, Civ, *Def, FString::Printf(TEXT("「%s」（%s）"), *Def->Name, RewardText.IsEmpty() ? TEXT("没有奖励") : *RewardText), Hand.Progress);
 	Hand.Card = NAME_None;
 	Hand.Progress = 0;
@@ -607,7 +607,7 @@ void Expire(FXWWorld& World, FCivilizationHandle Civ)
 	const FOracleDef* Def = Find(Hand.Card);
 	if (Def)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的神谕「%s」到期没完成（%d / %d）"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, Hand.Progress, Def->Count);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s oracle %s expired unfulfilled (%d / %d)"), *World.GetEntities().FindCivilization(Civ)->Name, *Def->Name, Hand.Progress, Def->Count);
 		Note(World, EChronicleKind::OracleExpired, Civ, *Def, FString::Printf(TEXT("「%s」"), *Def->Name), Hand.Progress);
 	}
 	if (Def && Def->Theme != EOracleTheme::Tutorial)   // 反噬（D-3c）：引导不算

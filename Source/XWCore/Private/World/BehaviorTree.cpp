@@ -129,7 +129,7 @@ namespace
 			EAITreeKind Kind;
 			if (!XWData::FindEnumByName(T.Get(Row, TreeCol), &GetAITreeKindId, Kind))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Tree")) + TEXT(" 不认识的树：") + T.Get(Row, TreeCol));
+				OutErrors.Add(T.Where(Row, TEXT("Tree")) + TEXT(" unknown tree: ") + T.Get(Row, TreeCol));
 				continue;
 			}
 			FDecisionInfo Info;
@@ -138,13 +138,13 @@ namespace
 			Info.When = T.Get(Row, WhenCol).TrimStartAndEnd();
 			if (!GetDecisionWhenValues().Contains(Info.When))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("When")) + TEXT(" 不认识：") + Info.When + TEXT("（") + FString::Join(GetDecisionWhenValues(), TEXT(" / ")) + TEXT("）"));
+				OutErrors.Add(T.Where(Row, TEXT("When")) + TEXT(" unknown: ") + Info.When + TEXT(" (") + FString::Join(GetDecisionWhenValues(), TEXT(" / ")) + TEXT(")"));
 				continue;
 			}
-			if (Info.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 是空的")); continue; }
+			if (Info.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); continue; }
 			if (DecisionTable(Kind).ContainsByPredicate([&Info](const FDecisionInfo& D) { return D.Name == Info.Name; }))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 这棵树里重复：") + Info.Name);
+				OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate in this tree: ") + Info.Name);
 				continue;
 			}
 			TArray<FString> Verbs;
@@ -153,9 +153,9 @@ namespace
 			{
 				ECommandVerb Verb;
 				if (XWData::FindEnumByName(V, &GetCommandVerbId, Verb)) { Info.Verbs.Add(Verb); }
-				else { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 不认识的动词：") + V); }
+				else { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" unknown verb: ") + V); }
 			}
-			if (Info.Verbs.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" 没有动词")); continue; }
+			if (Info.Verbs.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" has no verbs")); continue; }
 			DecisionTable(Kind).Add(MoveTemp(Info));
 		}
 	}
@@ -218,13 +218,13 @@ namespace
 	int32 ReadNode(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, const FString& Path, FTree& Out, FIssueSink& Sink)
 	{
 		const FString File = GetAITreeFile(Kind);
-		if (!Json.IsValid()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 不是对象"), *File, *Path)); return INDEX_NONE; }
+		if (!Json.IsValid()) { Sink.Add(Path, FString::Printf(TEXT("%s %s is not an object"), *File, *Path)); return INDEX_NONE; }
 		FNode Node;
 		FString TypeName;
 		Json->TryGetStringField(TEXT("Type"), TypeName);
 		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeId, Node.Type))
 		{
-			Sink.Add(Path, FString::Printf(TEXT("%s %s 不认识的节点类型「%s」（选择 / 依次 / 全做 / 动作 / 条件 / 决策）"), *File, *Path, *TypeName));
+			Sink.Add(Path, FString::Printf(TEXT("%s %s unknown node type \"%s\" (Selector / Sequence / All / Action / Condition / Decision)"), *File, *Path, *TypeName));
 			return INDEX_NONE;
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
@@ -239,9 +239,9 @@ namespace
 			FString LeafName;
 			Json->TryGetStringField(TEXT("Leaf"), LeafName);
 			Out.Nodes[Index].LeafName = LeafName;   // 写错了也留着名字，打印时看得出是哪个
-			if (bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」是叶子，不能有子节点"), *File, *Path, *TypeName)); }
+			if (bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s \"%s\" is a leaf and cannot have children"), *File, *Path, *TypeName)); }
 			const FLeaf* Leaf = Leaves(Kind).Find(LeafName);
-			if (LeafName.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 缺 Leaf（叶子名）"), *File, *Path)); }
+			if (LeafName.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s missing Leaf (leaf name)"), *File, *Path)); }
 			else if (!Leaf)
 			{
 				// 别的树的叶子放错了地方：说清楚是哪种树的
@@ -250,11 +250,11 @@ namespace
 				{
 					if (K != (int32)Kind && Leaves((EAITreeKind)K).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT("（它是「%s」树的叶子）"), GetAITreeKindName((EAITreeKind)K)); }
 				}
-				Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」树里没有叶子「%s」%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no leaf \"%s\"%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
 			}
 			else if (Leaf->Type != Node.Type)
 			{
-				Sink.Add(Path, FString::Printf(TEXT("%s %s 叶子「%s」是%s，节点写成了%s"), *File, *Path, *LeafName, GetAITreeNodeTypeName(Leaf->Type), *TypeName));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s leaf \"%s\" is %s, but the node is %s"), *File, *Path, *LeafName, GetAITreeNodeTypeName(Leaf->Type), *TypeName));
 			}
 			else
 			{
@@ -267,7 +267,7 @@ namespace
 			FString Decision;
 			Json->TryGetStringField(TEXT("Decision"), Decision);
 			Out.Nodes[Index].DecisionName = Decision;
-			if (Decision.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s 缺 Decision（决策点名）"), *File, *Path)); }
+			if (Decision.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s missing Decision (decision point Id)"), *File, *Path)); }
 			else if (!Decisions(Kind).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
 			{
 				FString Elsewhere;
@@ -278,26 +278,26 @@ namespace
 						Elsewhere = FString::Printf(TEXT("（它是「%s」树的决策点）"), GetAITreeKindName((EAITreeKind)K));
 					}
 				}
-				Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」树里没有决策点「%s」%s（决策点在 %s 里登记）"), *File, *Path, GetAITreeKindName(Kind), *Decision, *Elsewhere, DecisionFile));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no decision point \"%s\"%s (decision points are registered in %s)"), *File, *Path, GetAITreeKindName(Kind), *Decision, *Elsewhere, DecisionFile));
 			}
 			else if (Out.UsedDecisions.Contains(Decision))
 			{
-				Sink.Add(Path, FString::Printf(TEXT("%s %s 决策点「%s」在这棵树里出现了不止一次"), *File, *Path, *Decision));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s decision point \"%s\" appears more than once in this tree"), *File, *Path, *Decision));
 			}
 			Out.UsedDecisions.Add(Decision);
 			const int32 ChildCount = bHasChildren ? Children->Num() : 0;
 			if (ChildCount != 1)
 			{
-				Sink.Add(Path, FString::Printf(TEXT("%s %s 决策点「%s」要正好一个子节点（默认答案），现在 %d 个"), *File, *Path, *Decision, ChildCount));
+				Sink.Add(Path, FString::Printf(TEXT("%s %s decision point \"%s\" needs exactly one child (the default answer), has %d"), *File, *Path, *Decision, ChildCount));
 			}
 			if (!bHasChildren) { return Index; }
 		}
-		else if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s「%s」没有子节点"), *File, *Path, *TypeName)); return Index; }
+		else if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s \"%s\" has no children"), *File, *Path, *TypeName)); return Index; }
 		for (int32 C = 0; C < Children->Num(); ++C)
 		{
 			const TSharedPtr<FJsonObject>* Child = nullptr;
 			const FString ChildPath = FString::Printf(TEXT("%s/%d"), *Path, C + 1);
-			if (!(*Children)[C]->TryGetObject(Child)) { Sink.Add(ChildPath, FString::Printf(TEXT("%s %s 不是对象"), *File, *ChildPath)); continue; }
+			if (!(*Children)[C]->TryGetObject(Child)) { Sink.Add(ChildPath, FString::Printf(TEXT("%s %s is not an object"), *File, *ChildPath)); continue; }
 			const int32 ChildIndex = ReadNode(Kind, *Child, ChildPath, Out, Sink);
 			if (ChildIndex != INDEX_NONE) { Out.Nodes[Index].Children.Add(ChildIndex); }
 		}
@@ -309,10 +309,10 @@ namespace
 	{
 		FIssueSink Sink{ Errors, Paths };
 		Out.Kind = Kind;
-		if (!Json.IsValid()) { Sink.Add(FString(), FString::Printf(TEXT("%s 不是对象"), GetAITreeFile(Kind))); return; }
+		if (!Json.IsValid()) { Sink.Add(FString(), FString::Printf(TEXT("%s is not an object"), GetAITreeFile(Kind))); return; }
 		Json->TryGetStringField(TEXT("Name"), Out.Name);
 		const TSharedPtr<FJsonObject>* Root = nullptr;
-		if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Sink.Add(FString(), FString::Printf(TEXT("%s 缺 Root"), GetAITreeFile(Kind))); }
+		if (!Json->TryGetObjectField(TEXT("Root"), Root)) { Sink.Add(FString(), FString::Printf(TEXT("%s missing Root"), GetAITreeFile(Kind))); }
 		else { ReadNode(Kind, *Root, TEXT("Root"), Out, Sink); }
 	}
 
@@ -454,8 +454,8 @@ bool Validate(EAITreeKind Kind, const TSharedPtr<FJsonObject>& Json, TArray<FStr
 void Describe(EAITreeKind Kind, TArray<FString>& OutLines)
 {
 	const FTree& T = Get(Kind);
-	OutLines.Add(FString::Printf(TEXT("%s（%s）%s"), GetAITreeKindName(Kind), GetAITreeFile(Kind), T.bValid ? TEXT("") : TEXT("⚠️ 有错，这棵树不跑")));
-	for (const FString& E : T.Errors) { OutLines.Add(TEXT("  错：") + E); }
+	OutLines.Add(FString::Printf(TEXT("%s (%s)%s"), GetAITreeKindName(Kind), GetAITreeFile(Kind), T.bValid ? TEXT("") : TEXT(" has errors; this tree does not run")));
+	for (const FString& E : T.Errors) { OutLines.Add(TEXT("  error: ") + E); }
 	if (T.Nodes.Num() > 0) { DescribeNode(Kind, T, 0, 1, OutLines); }
 }
 

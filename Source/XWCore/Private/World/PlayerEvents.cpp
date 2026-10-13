@@ -47,7 +47,7 @@ namespace
 				D.Text = T.Get(Row, TextCol).TrimStartAndEnd();
 				if (Blocks != TEXT("Block") && Blocks != TEXT("Remind")) { OutErrors.Add(T.Where(Row, TEXT("Blocks")) + TEXT(" must be Block or Remind")); continue; }
 				if (Ready != TEXT("Yes") && Ready != TEXT("No")) { OutErrors.Add(T.Where(Row, TEXT("Ready")) + TEXT(" must be Yes or No")); continue; }
-				if (D.Kind.IsNone() || Out.Contains(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 是空的或重复")); continue; }
+				if (D.Kind.IsNone() || Out.Contains(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" empty or duplicate")); continue; }
 				D.bBlocks = Blocks == TEXT("Block");
 				D.bReady = Ready == TEXT("Yes");
 				Out.Add(D.Kind, MoveTemp(D));

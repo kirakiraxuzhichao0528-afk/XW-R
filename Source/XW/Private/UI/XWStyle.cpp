@@ -14,7 +14,7 @@
 #include "World/YieldTypes.h"
 
 static_assert((int32)EYieldType::Num == FXWStyle::YieldIconCount,
-	"产出图标的张数要跟 EYieldType 对齐 —— 加了一轴产出就得补一张图标。");
+	"yield icon count must match EYieldType; a new yield needs a new icon.");
 
 TSharedPtr<FSlateStyleSet> FXWStyle::Instance;
 TSharedPtr<FStandaloneCompositeFont> FXWStyle::CompositeFont;
@@ -167,8 +167,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		else
 		{
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XWStyle] ⚠️ 霞鹜文楷字体资产没找到（%s / %s）。"
-					 "请先跑 Scripts/import_xw_ui_fonts.py；现在退回引擎默认字体。"),
+				TEXT("[XWStyle] LXGW WenKai font asset not found (%s / %s). Run Scripts/import_xw_ui_fonts.py first; falling back to the engine default font."),
 				RegularFacePath, MediumFacePath);
 		}
 	}
@@ -214,7 +213,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		if (MissingCount > 0)
 		{
 			UE_LOG(LogTemp, Warning,
-				TEXT("[XWStyle] ⚠️ %d 张产出图标 PNG 没找到（%s）。地图上那几轴产出不会显示。"),
+				TEXT("[XWStyle] %d yield icon PNGs not found (%s); those yields will not show on the map."),
 				MissingCount, *Base);
 		}
 	}

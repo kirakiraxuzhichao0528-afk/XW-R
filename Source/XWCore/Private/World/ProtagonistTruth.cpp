@@ -75,7 +75,7 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Radius")), D.Radius, OutErrors);
 			D.Notice = XWData::ParseIdCell(T, Row, TEXT("Notice"));
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Id.IsNone() || D.Question.IsEmpty() || D.Notice.IsNone()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id、Question 或 Notice")); continue; }
+			if (D.Id.IsNone() || D.Question.IsEmpty() || D.Notice.IsNone()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id, Question or Notice")); continue; }
 			Out.Add(MoveTemp(D));
 		}
 		Storage() = MoveTemp(Out);

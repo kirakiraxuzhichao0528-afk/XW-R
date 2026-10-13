@@ -26,16 +26,16 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 {
 	const FXWRenderSettings Defaults;
 
-	TestTrue(TEXT("FXWRenderSettings 默认值与 AXWMapRenderer 类默认值一致"),
+	TestTrue(TEXT("FXWRenderSettings defaults match AXWMapRenderer class defaults"),
 		FXWRenderSettings::FromRenderer(*GetDefault<AXWMapRenderer>()) == Defaults);
 
-	TestEqual(TEXT("用户定的两个默认：水深 500"), Defaults.SeaBedDepth, 500.0f);
-	TestEqual(TEXT("用户定的两个默认：云 0"), Defaults.CloudSparsity, 0);
+	TestEqual(TEXT("user default: water depth 500"), Defaults.SeaBedDepth, 500.0f);
+	TestEqual(TEXT("user default: clouds 0"), Defaults.CloudSparsity, 0);
 
-	TestEqual(TEXT("美术参数正好 17 项"), XWRenderParams::CountEntries(), 17);
+	TestEqual(TEXT("exactly 17 art parameters"), XWRenderParams::CountEntries(), 17);
 
 	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
-	TestEqual(TEXT("3 组：水域 / 装饰 / 地块"), Groups.Num(), 3);
+	TestEqual(TEXT("3 groups: water / decoration / tiles"), Groups.Num(), 3);
 
 	TSet<FString> Labels;
 	for (const FXWRenderParamGroup& Group : Groups)
@@ -43,16 +43,16 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 		for (const FXWRenderParamEntry& Entry : Group.Entries)
 		{
 			const FString Label = Entry.Label.ToString();
-			TestFalse(*FString::Printf(TEXT("参数名不重复：%s"), *Label), Labels.Contains(Label));
+			TestFalse(*FString::Printf(TEXT("parameter names are unique: %s"), *Label), Labels.Contains(Label));
 			Labels.Add(Label);
 
 			const float DefaultValue = Entry.Get(Defaults);
-			TestTrue(*FString::Printf(TEXT("%s：默认值 %.3f 在 [%.3f, %.3f] 内"), *Label, DefaultValue, Entry.Min, Entry.Max),
+			TestTrue(*FString::Printf(TEXT("%s: default %.3f within [%.3f, %.3f]"), *Label, DefaultValue, Entry.Min, Entry.Max),
 				DefaultValue >= Entry.Min - KINDA_SMALL_NUMBER && DefaultValue <= Entry.Max + KINDA_SMALL_NUMBER);
 
 			if (Entry.Kind == EXWRenderParamKind::Enum)
 			{
-				TestEqual(*FString::Printf(TEXT("%s：选项数 = Max + 1"), *Label), Entry.Options.Num(), FMath::RoundToInt(Entry.Max) + 1);
+				TestEqual(*FString::Printf(TEXT("%s: option count = Max + 1"), *Label), Entry.Options.Num(), FMath::RoundToInt(Entry.Max) + 1);
 			}
 
 			// 写一个与默认不同的合法值
@@ -67,7 +67,7 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 
 			FXWRenderSettings Probe = Defaults;
 			Entry.Set(Probe, Target);
-			TestTrue(*FString::Printf(TEXT("%s：写 %.3f 读回一致"), *Label, Target),
+			TestTrue(*FString::Printf(TEXT("%s: write %.3f reads back"), *Label, Target),
 				FMath::IsNearlyEqual(Entry.Get(Probe), Target, 1e-3f));
 
 			int32 OthersChanged = 0;
@@ -81,7 +81,7 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 					}
 				}
 			}
-			TestEqual(*FString::Printf(TEXT("%s：只改到自己"), *Label), OthersChanged, 0);
+			TestEqual(*FString::Printf(TEXT("%s: only changes itself"), *Label), OthersChanged, 0);
 		}
 	}
 

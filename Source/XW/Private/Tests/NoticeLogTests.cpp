@@ -85,24 +85,24 @@ bool FXWNoticeLogRoundTripTest::RunTest(const FString& Parameters)
 		FXWNoticeRecord Founded;
 		Founded.Turn = 17;
 		Founded.NoticeId = TEXT("Chronicle.CityFounded");
-		Founded.Subject = TEXT("黄衣文明");
-		Founded.Other = TEXT("卡尔克萨");
+		Founded.Subject = TEXT("YellowCiv");
+		Founded.Other = TEXT("Carcosa");
 		Founded.Count = 4;
 		Written.Add(Founded);
 
 		FXWNoticeRecord Fell;
 		Fell.Turn = 312;
 		Fell.NoticeId = TEXT("Chronicle.GodFell");
-		Fell.Subject = TEXT("克图格亚");
+		Fell.Subject = TEXT("Cthugha");
 		Fell.Amount = 120.0f;
 		Written.Add(Fell);
 	}
 
 	TArray<FXWNoticeRecord> ReadBack;
-	TestTrue(TEXT("摘要 JSON 解析得了"), FromJsonText(ToJsonText(Written), ReadBack));
+	TestTrue(TEXT("summary JSON parses"), FromJsonText(ToJsonText(Written), ReadBack));
 
 	// --- ⭐⭐ 逐字段比 —— ⚠️ 顺序也要一样（日志是按时间读的） ---
-	if (!TestEqual(TEXT("条数不变"), ReadBack.Num(), Written.Num()))
+	if (!TestEqual(TEXT("entry count unchanged"), ReadBack.Num(), Written.Num()))
 	{
 		return false;
 	}
@@ -111,39 +111,39 @@ bool FXWNoticeLogRoundTripTest::RunTest(const FString& Parameters)
 	{
 		const FXWNoticeRecord& A = Written[Index];
 		const FXWNoticeRecord& B = ReadBack[Index];
-		const FString Where = FString::Printf(TEXT("第 %d 条"), Index);
+		const FString Where = FString::Printf(TEXT("entry %d"), Index);
 
-		TestEqual(*(Where + TEXT(" 的 Id")), B.NoticeId, A.NoticeId);
-		TestEqual(*(Where + TEXT(" 的回合")), B.Turn, A.Turn);
-		TestEqual(*(Where + TEXT(" 的 Subject")), B.Subject, A.Subject);
-		TestEqual(*(Where + TEXT(" 的 Other")), B.Other, A.Other);
-		TestEqual(*(Where + TEXT(" 的 Count")), B.Count, A.Count);
-		TestEqual(*(Where + TEXT(" 的 Amount")), B.Amount, A.Amount);
+		TestEqual(*(Where + TEXT(" Id")), B.NoticeId, A.NoticeId);
+		TestEqual(*(Where + TEXT(" turn")), B.Turn, A.Turn);
+		TestEqual(*(Where + TEXT(" Subject")), B.Subject, A.Subject);
+		TestEqual(*(Where + TEXT(" Other")), B.Other, A.Other);
+		TestEqual(*(Where + TEXT(" Count")), B.Count, A.Count);
+		TestEqual(*(Where + TEXT(" Amount")), B.Amount, A.Amount);
 	}
 
 	// --- ⭐⭐ 旧存档：没有 NoticeLog 字段 —— ⚠️ 要读成空日志，不是错误 ---
 	{
 		TArray<FXWNoticeRecord> Old;
-		TestTrue(TEXT("旧存档的摘要照样解析得了"),
-			FromJsonText(TEXT("{\"Turn\":42,\"Name\":\"旧档\"}"), Old));
-		TestEqual(TEXT("旧存档读出空日志"), Old.Num(), 0);
+		TestTrue(TEXT("old save summary still parses"),
+			FromJsonText(TEXT("{\"Turn\":42,\"Name\":\"OldSave\"}"), Old));
+		TestEqual(TEXT("old save reads an empty log"), Old.Num(), 0);
 	}
 
 	// --- ⭐ 空日志不写字段 —— ⚠️ 与旧存档表现一致 ---
 	{
 		const FString Text = ToJsonText(TArray<FXWNoticeRecord>());
-		TestFalse(TEXT("空日志不往摘要里写 NoticeLog 字段"), Text.Contains(TEXT("NoticeLog")));
+		TestFalse(TEXT("an empty log writes no NoticeLog field"), Text.Contains(TEXT("NoticeLog")));
 	}
 
 	// --- ⚠️ 没有 Id 的条目拼不出句子 —— ⭐ 读的时候丢掉，不留半条 ---
 	{
 		TArray<FXWNoticeRecord> Broken;
-		TestTrue(TEXT("坏条目的摘要照样解析得了"),
+		TestTrue(TEXT("summary with a bad entry still parses"),
 			FromJsonText(TEXT("{\"NoticeLog\":[{\"Turn\":3},{\"Id\":\"A\",\"Turn\":4}]}"), Broken));
-		TestEqual(TEXT("丢掉没有 Id 的那条"), Broken.Num(), 1);
+		TestEqual(TEXT("the entry without Id is dropped"), Broken.Num(), 1);
 		if (Broken.Num() == 1)
 		{
-			TestEqual(TEXT("留下的是有 Id 的那条"), Broken[0].NoticeId, FString(TEXT("A")));
+			TestEqual(TEXT("the entry with an Id is kept"), Broken[0].NoticeId, FString(TEXT("A")));
 		}
 	}
 

@@ -97,15 +97,15 @@ void UXWCM2DCharacterComponent::BuildRig()
 	if (!Rig || !PartsTable)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("XWCM2D: BuildRig 需要 Rig 和 PartsTable，现在 Rig=%s PartsTable=%s"),
-			Rig ? TEXT("有") : TEXT("空"), PartsTable ? TEXT("有") : TEXT("空"));
+			TEXT("XWCM2D: BuildRig needs Rig and PartsTable, now Rig=%s PartsTable=%s"),
+			Rig ? TEXT("set") : TEXT("empty"), PartsTable ? TEXT("set") : TEXT("empty"));
 		return;
 	}
 
 	AActor* Owner = GetOwner();
 	if (!Owner)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("XWCM2D: BuildRig 时组件没有 Owner"));
+		UE_LOG(LogTemp, Warning, TEXT("XWCM2D: component has no Owner during BuildRig"));
 		return;
 	}
 
@@ -136,7 +136,7 @@ void UXWCM2DCharacterComponent::BuildRig()
 		{
 			// 前序保证了这不该发生；真发生了说明骨架数据坏了，说清楚是哪一个。
 			UE_LOG(LogTemp, Warning,
-				TEXT("XWCM2D: 节点 %s 的父节点 %s 还没建，骨架不是前序排列？"),
+				TEXT("XWCM2D: parent %s of node %s not built yet; is the rig not in pre-order?"),
 				*Node.Path.ToString(), *Node.Parent.ToString());
 			continue;
 		}

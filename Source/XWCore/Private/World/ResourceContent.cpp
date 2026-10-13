@@ -87,7 +87,7 @@ namespace
 			FResourceDefinition D;
 			const FString& Id = T.Get(Row, C(TEXT("Id")));
 			D.Name = FName(*Id);
-			if (Id.IsEmpty() || Ids.Contains(D.Name)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *Id)); }
+			if (Id.IsEmpty() || Ids.Contains(D.Name)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *Id)); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			int32 Class = 0;
 			if (XWData::ParseChoice(T, Row, C(TEXT("Class")), Classes, Class, OutErrors)) { D.Class = (EResourceClass)Class; }
@@ -105,28 +105,28 @@ namespace
 			{
 				ETerrainType V;
 				if (FindByName<ETerrainType>(Name, (int32)ETerrainType::Num, &GetTerrainId, V)) { D.AllowedTerrains.Add(V); }
-				else { OutErrors.Add(FString::Printf(TEXT("%s 没有地形「%s」"), *T.Where(Row, TEXT("Terrains")), *Name)); }
+				else { OutErrors.Add(FString::Printf(TEXT("%s no terrain \"%s\""), *T.Where(Row, TEXT("Terrains")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Features"))), List);
 			for (const FString& Name : List)
 			{
 				EFeatureType V;
 				if (FindByName<EFeatureType>(Name, (int32)EFeatureType::Num, &GetFeatureId, V)) { D.AllowedFeatures.Add(V); }
-				else { OutErrors.Add(FString::Printf(TEXT("%s 没有地貌「%s」"), *T.Where(Row, TEXT("Features")), *Name)); }
+				else { OutErrors.Add(FString::Printf(TEXT("%s no feature \"%s\""), *T.Where(Row, TEXT("Features")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Elevations"))), List);
 			for (const FString& Name : List)
 			{
 				EElevationType V;
 				if (FindByName<EElevationType>(Name, (int32)EElevationType::Num, &GetElevationId, V)) { D.AllowedElevations.Add(V); }
-				else { OutErrors.Add(FString::Printf(TEXT("%s 没有起伏「%s」"), *T.Where(Row, TEXT("Elevations")), *Name)); }
+				else { OutErrors.Add(FString::Printf(TEXT("%s no elevation \"%s\""), *T.Where(Row, TEXT("Elevations")), *Name)); }
 			}
 			XWData::SplitList(T.Get(Row, C(TEXT("Placements"))), List);
 			for (const FString& Text : List)
 			{
 				FResourcePlacement P;
 				if (ParsePlacement(Text, P)) { D.Placements.Add(P); }
-				else { OutErrors.Add(FString::Printf(TEXT("%s 投放写错了「%s」（写成「地形+起伏+地貌」）"), *T.Where(Row, TEXT("Placements")), *Text)); }
+				else { OutErrors.Add(FString::Printf(TEXT("%s bad placement \"%s\" (write terrain+elevation+feature)"), *T.Where(Row, TEXT("Placements")), *Text)); }
 			}
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Name); Out.Add(MoveTemp(D)); }

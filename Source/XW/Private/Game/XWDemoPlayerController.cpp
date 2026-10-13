@@ -806,7 +806,7 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 
 FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) const
 {
-	FString Out = FString::Printf(TEXT("挡住拾取的开关：布告 %d · 剧情 %d · 菜单 %d · 首都确认卡 %d · 选人卡 %d · 右键按着 %d · 显示鼠标 %d｜选首都中 %d"),
+	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / capital card %d / picker %d / right button held %d / mouse shown %d | choosing capital %d"),
 		bNoticeOpen, bStoryOpen, bPauseMenuOpen, bCapitalConfirmOpen, bChildPickOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
 	if (!FSlateApplication::IsInitialized()) { return Out; }
 	FSlateApplication& App = FSlateApplication::Get();
@@ -821,8 +821,8 @@ FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) 
 	const FWidgetPath Path = App.LocateWindowUnderMouse(Abs, App.GetInteractiveTopLevelWindows(), /*bIgnoreEnabledStatus*/ true);
 	TArray<FString> Types;
 	for (int32 I = 0; I < Path.Widgets.Num(); ++I) { Types.Add(Path.Widgets[I].Widget->GetType().ToString()); }
-	Out += FString::Printf(TEXT("\n  点 (%.0f, %.0f)：%s\n  算在地图上：%s"), Abs.X, Abs.Y,
-		Types.Num() > 0 ? *FString::Join(Types, TEXT(" > ")) : TEXT("（没有控件）"), IsScreenPointOverMap(Abs) ? TEXT("是") : TEXT("否"));
+	Out += FString::Printf(TEXT("\n  point (%.0f, %.0f): %s\n  counts as on the map: %s"), Abs.X, Abs.Y,
+		Types.Num() > 0 ? *FString::Join(Types, TEXT(" > ")) : TEXT("(no widget)"), IsScreenPointOverMap(Abs) ? TEXT("yes") : TEXT("no"));
 	return Out;
 }
 
@@ -846,7 +846,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		// 左键穿过界面落到了视口上，却没算在地图上（点在面板空白处也会这样）：整屏控件忘了设穿透时靠这行查
 		if (!bBlocked && WasInputKeyJustPressed(EKeys::LeftMouseButton))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW.Tile] 左键落到了视口上，但没算在地图上：%s"), *DescribePointerAt(nullptr));
+			UE_LOG(LogTemp, Log, TEXT("[XW.Tile] Left click landed on the viewport but not on the map: %s"), *DescribePointerAt(nullptr));
 		}
 	}
 	else
@@ -860,7 +860,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 	}
 	if (bLogHoverTile && MapHighlights->Hover != Before)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Tile] 鼠标下：%d"), MapHighlights->Hover);
+		UE_LOG(LogTemp, Display, TEXT("[XW.Tile] Under cursor: %d"), MapHighlights->Hover);
 	}
 }
 
@@ -992,7 +992,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
 	PlayStory(TEXT("Advisor.PickCapital"));   // 犹格说一句（新手指引关着就不说）
-	UE_LOG(LogTemp, Display, TEXT("[XW] 选首都：能建的格 %d 个，推荐 %d 处"), Scored.Num(), CapitalSites.Num());
+	UE_LOG(LogTemp, Display, TEXT("[XW] Choose capital: %d buildable tiles, %d recommended"), Scored.Num(), CapitalSites.Num());
 }
 
 void AXWDemoPlayerController::EndCapitalPick()
@@ -1525,7 +1525,7 @@ void AXWDemoPlayerController::RefreshPromote()
 FString AXWDemoPlayerController::DescribePromoteForDev()
 {
 	RefreshPromote();
-	return bPromoteOpen ? XWPromotePanel::Describe(PromoteData) : FString(TEXT("晋升弹窗没开"));
+	return bPromoteOpen ? XWPromotePanel::Describe(PromoteData) : FString(TEXT("promote dialog is not open"));
 }
 
 void AXWDemoPlayerController::OnPromoteAction(int32 Code, int32 Index)
@@ -1749,27 +1749,27 @@ void AXWDemoPlayerController::OnCraftAction(int32 Code, int32 Index)
 
 FString AXWDemoPlayerController::CraftForDev(const FString& Op, int32 N)
 {
-	if (Op == TEXT("开"))
+	if (Op == TEXT("open"))
 	{
 		OpenCityTabForDev(0);
 		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([](const FXWCityPanelEntry& E) { return E.bCraft; });
-		if (Entry == INDEX_NONE) { return TEXT("产出页没有「挂：打造…」（这座城挂不了打造）"); }
+		if (Entry == INDEX_NONE) { return TEXT("the yields page has no craft entry (this city cannot craft)"); }
 		OnCityPanelEntry(Entry);
 	}
-	else if (Op == TEXT("装备")) { OnCraftAction(0, N); }
-	else if (Op == TEXT("换")) { OnCraftAction(1, N); }
-	else if (Op == TEXT("选")) { OnCraftAction(2, N); }
-	else if (Op == TEXT("奇珍")) { OnCraftAction(3, N); }
-	else if (Op == TEXT("确认"))
+	else if (Op == TEXT("gear")) { OnCraftAction(0, N); }
+	else if (Op == TEXT("swap")) { OnCraftAction(1, N); }
+	else if (Op == TEXT("pick")) { OnCraftAction(2, N); }
+	else if (Op == TEXT("luxury")) { OnCraftAction(3, N); }
+	else if (Op == TEXT("confirm"))
 	{
-		if (!bCraftOpen) { return TEXT("打造弹窗没开"); }
+		if (!bCraftOpen) { return TEXT("craft dialog is not open"); }
 		LastCraftResult.Reset();
 		OnCraftAction(10, 0);
 		RefreshCityPanel(true);
 		return LastCraftResult + TEXT("\n") + XWCityPanel::Describe(CityPanelData);
 	}
 	RefreshCraft();
-	return bCraftOpen ? XWCraftPanel::Describe(CraftData) : FString(TEXT("打造弹窗没开"));
+	return bCraftOpen ? XWCraftPanel::Describe(CraftData) : FString(TEXT("craft dialog is not open"));
 }
 
 // ---------------------------------------------------------------------------
@@ -1820,26 +1820,26 @@ void AXWDemoPlayerController::RefreshTrial()
 
 FString AXWDemoPlayerController::TrialForDev(const FString& Op, int32 N)
 {
-	if (Op == TEXT("开"))
+	if (Op == TEXT("open"))
 	{
 		RefreshPersonPanel(true);
 		TArray<int32> Buttons;
 		for (int32 I = 0; I < PersonPanelData.Actions.Num(); ++I) { if (PersonPanelData.Actions[I].bTrial) { Buttons.Add(I); } }
-		if (!Buttons.IsValidIndex(N)) { return FString::Printf(TEXT("没有第 %d 个闯关按钮（共 %d 个）"), N, Buttons.Num()); }
+		if (!Buttons.IsValidIndex(N)) { return FString::Printf(TEXT("no trial button %d (%d in total)"), N, Buttons.Num()); }
 		const FXWPanelAction A = PersonPanelData.Actions[Buttons[N]];
-		if (!A.bEnabled) { return FString::Printf(TEXT("「%s」灰着：%s"), *A.Label, *A.Reason); }
+		if (!A.bEnabled) { return FString::Printf(TEXT("'%s' disabled: %s"), *A.Label, *A.Reason); }
 		OnPersonPanelAction(Buttons[N]);
 	}
-	else if (Op == TEXT("人")) { OnTrialAction(0, N); }
-	else if (Op == TEXT("确认"))
+	else if (Op == TEXT("person")) { OnTrialAction(0, N); }
+	else if (Op == TEXT("confirm"))
 	{
-		if (!bTrialOpen) { return TEXT("闯关弹窗没开"); }
+		if (!bTrialOpen) { return TEXT("trial dialog is not open"); }
 		LastTrialResult.Reset();
 		OnTrialAction(10, 0);
 		return (LastTrialResult.IsEmpty() ? TrialData.Why : LastTrialResult) + TEXT("\n") + DescribePersonPanel();
 	}
 	RefreshTrial();
-	return bTrialOpen ? XWTrialPanel::Describe(TrialData) : FString(TEXT("闯关弹窗没开"));
+	return bTrialOpen ? XWTrialPanel::Describe(TrialData) : FString(TEXT("trial dialog is not open"));
 }
 
 void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
@@ -1994,7 +1994,7 @@ void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
 
 FString AXWDemoPlayerController::PreachForDev(const FString& Op, int32 N)
 {
-	if (Op == TEXT("确认")) { const bool bDid = ConfirmPendingForDev(); return FString(bDid ? TEXT("点了确认\n") : TEXT("没有确认框\n")) + DescribePersonPanel(); }
+	if (Op == TEXT("confirm")) { const bool bDid = ConfirmPendingForDev(); return FString(bDid ? TEXT("clicked confirm\n") : TEXT("no confirm dialog\n")) + DescribePersonPanel(); }
 	RefreshPersonPanel(true);
 	TArray<int32> Preach;
 	int32 Stop = INDEX_NONE;
@@ -2004,30 +2004,30 @@ FString AXWDemoPlayerController::PreachForDev(const FString& Op, int32 N)
 		if (A.bPreach) { Preach.Add(I); }
 		else if (A.bHasCommand && A.Command.Verb == ECommandVerb::StopPreach) { Stop = I; }
 	}
-	if (Op == TEXT("中止"))
+	if (Op == TEXT("stop"))
 	{
-		if (Stop == INDEX_NONE) { return TEXT("没有「中止传教」按钮"); }
+		if (Stop == INDEX_NONE) { return TEXT("no stop preaching button"); }
 		OnPersonPanelAction(Stop);
 		return DescribePersonPanel();
 	}
-	if (Op == TEXT("城"))
+	if (Op == TEXT("city"))
 	{
-		if (!Preach.IsValidIndex(N)) { return FString::Printf(TEXT("没有第 %d 个传教按钮（共 %d 个）"), N, Preach.Num()); }
+		if (!Preach.IsValidIndex(N)) { return FString::Printf(TEXT("no preach button %d (%d in total)"), N, Preach.Num()); }
 		const FXWPanelAction A = PersonPanelData.Actions[Preach[N]];
 		OnPersonPanelAction(Preach[N]);
-		return PendingConfirm ? FString::Printf(TEXT("确认框「%s？」：\n%s"), *A.Label.LeftChop(1), *PendingConfirmText) : FString::Printf(TEXT("没弹确认框：%s"), *A.Reason);
+		return PendingConfirm ? FString::Printf(TEXT("confirm dialog '%s?':\n%s"), *A.Label.LeftChop(1), *PendingConfirmText) : FString::Printf(TEXT("no confirm dialog: %s"), *A.Reason);
 	}
 	FString S = DescribePersonPanel();   // 不带参数：面板，再加通知栏里传教的几条和最近 5 回合的编年史「传教」
 	for (const FXWHappening& H : Happenings)
 	{
-		if (H.Key.StartsWith(TEXT("M|"))) { S += TEXT("\n  通知栏：") + H.Text; }
+		if (H.Key.StartsWith(TEXT("M|"))) { S += TEXT("\n  notify bar: ") + H.Text; }
 	}
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	if (const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr)
 	{
 		for (const FChronicleEntry& E : World->GetChronicle().GetEntries())
 		{
-			if (E.Kind == EChronicleKind::Preached && E.Turn >= World->GetCurrentTurn() - 5) { S += TEXT("\n  编年史：") + XWChronicle::Describe(E); }
+			if (E.Kind == EChronicleKind::Preached && E.Turn >= World->GetCurrentTurn() - 5) { S += TEXT("\n  chronicle: ") + XWChronicle::Describe(E); }
 		}
 	}
 	return S;
@@ -2734,16 +2734,16 @@ void AXWDemoPlayerController::IssuePlacement(int32 Tile)
 
 FString AXWDemoPlayerController::PlaceAtForDev(int32 Tile, bool bConfirm)
 {
-	if (!bPlacing) { return TEXT("不在放置模式（先用 XW.City.Panel n 点区域或构筑神迹）"); }
+	if (!bPlacing) { return TEXT("not in placement mode (click a district or wonder with XW.City.Panel n first)"); }
 	OnPlacementClick(Tile);
 	if (PlaceConfirmRoot.IsValid())
 	{
-		if (!bConfirm) { return TEXT("弹了确认框（加「确认」当作点了排下）"); }
+		if (!bConfirm) { return TEXT("confirm dialog shown (add confirm to click queue)"); }
 		const int32 T = PlaceConfirmTile;
 		ClosePlaceConfirm();
 		IssuePlacement(T);
 	}
-	return bPlacing ? TEXT("还在放置模式（这一格不能放？看提示条）") : TEXT("排进去了，退出放置模式");
+	return bPlacing ? TEXT("still in placement mode (cannot place on this tile? see the hint bar)") : TEXT("queued, left placement mode");
 }
 
 // ---------------------------------------------------------------------------
@@ -2873,12 +2873,12 @@ void AXWDemoPlayerController::ApplyLens()
 FString AXWDemoPlayerController::DescribeLensForDev()
 {
 	if (Lens != EXWLens::None) { RefreshLens(true); }
-	FString S = FString::Printf(TEXT("透镜：%s｜填色 %d 格 · 标字 %d 个 · 圈 %d 个 · 悬停 %d 格"), GetLensName(Lens), LensData.Fills.Num(), LensData.Markers.Num(), LensData.Rings.Num(), LensData.Hover.Num());
+	FString S = FString::Printf(TEXT("Lens: %s | filled %d tiles / %d labels / %d rings / %d hover tiles"), GetLensId(Lens), LensData.Fills.Num(), LensData.Markers.Num(), LensData.Rings.Num(), LensData.Hover.Num());
 	int32 Shown = 0;
 	for (const FXWHighlightMarker& M : LensData.Markers)
 	{
 		if (++Shown > 12) { break; }
-		S += FString::Printf(TEXT("\n  格 %d：%s"), M.Tile, *M.Label);
+		S += FString::Printf(TEXT("\n  tile %d: %s"), M.Tile, *M.Label);
 		if (const TArray<FString>* L = LensData.Hover.Find(M.Tile)) { S += TEXT("｜") + FString::Join(*L, TEXT("；")); }
 	}
 	return S;
@@ -2937,14 +2937,14 @@ FString AXWDemoPlayerController::DescribeOraclePanelForDev()
 	for (int32 V = 0; V < OracleData.Victims.Num(); ++V)
 	{
 		const FXWOracleVictim& Row = OracleData.Victims[V];
-		S += FString::Printf(TEXT("\n[%d] %s ｜主持：%s"), V, *Row.Title, Row.HostNames.IsValidIndex(Row.HostIndex) ? *FString::Printf(TEXT("%s（%d / %d）"), *Row.HostNames[Row.HostIndex], Row.HostIndex, Row.HostNames.Num()) : TEXT("没有"));
+		S += FString::Printf(TEXT("\n[%d] %s | host: %s"), V, *Row.Title, Row.HostNames.IsValidIndex(Row.HostIndex) ? *FString::Printf(TEXT("%s (%d / %d)"), *Row.HostNames[Row.HostIndex], Row.HostIndex, Row.HostNames.Num()) : TEXT("none"));
 		for (int32 O = 0; O < Row.Options.Num(); ++O)
 		{
 			const FXWOracleOption& B = Row.Options[O];
-			S += FString::Printf(TEXT("\n    (%d) %s · %s%s%s"), O, *B.Label, *B.Detail, B.bOracle ? TEXT(" · 合神谕") : TEXT(""), B.bEnabled ? TEXT(" ｜能点") : *(TEXT(" ｜灰：") + B.Why));
+			S += FString::Printf(TEXT("\n    (%d) %s · %s%s%s"), O, *B.Label, *B.Detail, B.bOracle ? TEXT(" / matches oracle") : TEXT(""), B.bEnabled ? TEXT(" | clickable") : *(TEXT(" | disabled: ") + B.Why));
 		}
 	}
-	for (const FXWOracleLuxury& L : OracleData.Luxuries) { S += FString::Printf(TEXT("\n奇珍 %s（%s）×%d%s%s"), *L.Name, *L.Id.ToString(), L.Count, L.bChecked ? TEXT(" 已勾") : TEXT(""), L.bEnabled ? TEXT("") : TEXT(" 灰")); }
+	for (const FXWOracleLuxury& L : OracleData.Luxuries) { S += FString::Printf(TEXT("\nluxury %s (%s) x%d%s%s"), *L.Name, *L.Id.ToString(), L.Count, L.bChecked ? TEXT(" checked") : TEXT(""), L.bEnabled ? TEXT("") : TEXT(" disabled")); }
 	return S;
 }
 
@@ -3052,15 +3052,15 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT("｜页 %s"), PolicyData.Page == 0 ? TEXT("神令") : PolicyData.Page == 1 ? TEXT("政体") : TEXT("信条"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("decrees") : PolicyData.Page == 1 ? TEXT("government") : TEXT("creeds"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
-	for (int32 I = 0; I < PolicyData.Slots.Num(); ++I) { S += FString::Printf(TEXT("\n槽[%d]%s %s · %s"), I, I == PolicyData.SelectedSlot ? TEXT("★") : TEXT(""), *PolicyData.Slots[I].Category, *PolicyData.Slots[I].Card); }
+	for (int32 I = 0; I < PolicyData.Slots.Num(); ++I) { S += FString::Printf(TEXT("\nslot[%d]%s %s / %s"), I, I == PolicyData.SelectedSlot ? TEXT("★") : TEXT(""), *PolicyData.Slots[I].Category, *PolicyData.Slots[I].Card); }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
 	{
 		for (const FXWPolicyChoice& C : List)
 		{
-			S += FString::Printf(TEXT("\n  %s%s ｜%s ｜「%s」%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" 能点") : *(TEXT(" 灰：") + C.Why));
+			S += FString::Printf(TEXT("\n  %s%s | %s | '%s'%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" clickable") : *(TEXT(" disabled: ") + C.Why));
 		}
 	};
 	if (PolicyData.Page == 0) { Print(PolicyData.Decrees); }
@@ -3236,7 +3236,7 @@ FString AXWDemoPlayerController::DescribeDiploPanelForDev()
 {
 	RefreshDiploPanel(true);
 	RefreshLeaderBar();
-	FString S = FString::Printf(TEXT("领袖条 %d 个"), LeaderBarData.Entries.Num());
+	FString S = FString::Printf(TEXT("leader bar: %d"), LeaderBarData.Entries.Num());
 	for (const FXWLeaderEntry& E : LeaderBarData.Entries) { S += TEXT("\n  ") + E.Tooltip; }
 	if (IsValid(PortraitStudio)) { S += TEXT("\n") + PortraitStudio->Describe(); }
 	if (DiploData.bValid) { S += TEXT("\n") + XWDiploPanel::Describe(DiploData); }
@@ -3352,7 +3352,7 @@ void AXWDemoPlayerController::RefreshDealTable(bool bForce)
 FString AXWDemoPlayerController::DescribeDealTableForDev()
 {
 	RefreshDealTable(true);
-	return bDealOpen ? XWDealTable::Describe(DealData) : FString(TEXT("谈判桌没开"));
+	return bDealOpen ? XWDealTable::Describe(DealData) : FString(TEXT("deal table is not open"));
 }
 
 void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
@@ -3650,7 +3650,7 @@ FString AXWDemoPlayerController::DescribeStarChart()
 	FString S = StarChartData.Header;
 	for (const FXWStarNode& N : StarChartData.Nodes)
 	{
-		S += FString::Printf(TEXT("\n  [%s 第%d圈 %.0f°] %s · %s · 按钮「%s」%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, FMath::RadiansToDegrees(N.Angle), *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT("（灰）"));
+		S += FString::Printf(TEXT("\n  [%s ring %d %.0f deg] %s / %s / button '%s'%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, FMath::RadiansToDegrees(N.Angle), *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT(" (disabled)"));
 	}
 	return S;
 }
@@ -4038,7 +4038,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 	{
 		// ⚠️⚠️ 写错 Id **必须看得见** —— ⭐ 默默不弹的话，
 		//    「那段话没出来」的原因有十几种，查起来最费时间。
-		UE_LOG(LogTemp, Warning, TEXT("[XWNotice] 布告表里没有这条：%s"), *NoticeId);
+		UE_LOG(LogTemp, Warning, TEXT("[XWNotice] Notice not in the table: %s"), *NoticeId);
 		ShowToast(FText::Format(
 			NSLOCTEXT("XWDemo", "NoticeMissing", "布告表里没有：{0}"), FText::FromString(NoticeId)), true);
 		return;
@@ -4078,7 +4078,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 
 	case EXWNoticeLevel::Silent:
 		// ⏳ NB.2 之前没有日志，这一档现在**等于什么都不做**
-		UE_LOG(LogTemp, Log, TEXT("[XWNotice]（静默）%s"), *Body.ToString());
+		UE_LOG(LogTemp, Log, TEXT("[XWNotice] (silent) %s"), *Body.ToString());
 		return;
 
 	case EXWNoticeLevel::Modal:
@@ -4381,7 +4381,7 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 	const FStoryDef* Story = XWStory::FindStory(StoryId);
 	if (!Story)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] 剧情表里没有这段：%s"), *StoryId);
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] Story not in the table: %s"), *StoryId);
 		ShowToast(FText::Format(NSLOCTEXT("XWDemo", "StoryMissing", "剧情表里没有：{0}"), FText::FromString(StoryId)), true);
 		return;
 	}
@@ -4489,7 +4489,7 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 		for (const FStoryEffect& Effect : Option.Effects)
 		{
 			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行（A-3g）
-			UE_LOG(LogTemp, Display, TEXT("[XW.Story] 「%s」选了「%s」：后果「%s」到 A-3g 才执行"), *Session.Id, *Option.Text, *Effect.Text);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s chose \"%s\": effect \"%s\" not applied until A-3g"), *Session.Id, *Option.Text, *Effect.Text);
 		}
 		if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening"))
 		{

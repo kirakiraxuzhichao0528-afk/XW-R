@@ -103,7 +103,7 @@ bool XWNewGameConfigIO::Save(const FXWNewGameConfig& Config)
 	}
 
 	const bool bOk = FFileHelper::SaveStringToFile(Text, *GetFilePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-	UE_LOG(LogTemp, Log, TEXT("[XWConfigIO] 保存上次的开局设置：%s（%s）"), *GetFilePath(), bOk ? TEXT("成功") : TEXT("失败"));
+	UE_LOG(LogTemp, Log, TEXT("[XWConfigIO] Saved last new-game settings: %s (%s)"), *GetFilePath(), bOk ? TEXT("ok") : TEXT("failed"));
 	return bOk;
 }
 
@@ -119,14 +119,14 @@ bool XWNewGameConfigIO::Load(FXWNewGameConfig& InOutConfig)
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWConfigIO] 上次的开局设置读不了（不是合法 JSON），用默认值"));
+		UE_LOG(LogTemp, Warning, TEXT("[XWConfigIO] Last new-game settings unreadable (invalid JSON); using defaults"));
 		return false;
 	}
 
 	int32 Version = 0;
 	if (!Root->TryGetNumberField(TEXT("Version"), Version) || Version != FormatVersion)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWConfigIO] 上次的开局设置版本 %d ≠ %d，整份忽略，用默认值"), Version, FormatVersion);
+		UE_LOG(LogTemp, Warning, TEXT("[XWConfigIO] Last new-game settings version %d != %d; ignored, using defaults"), Version, FormatVersion);
 		return false;
 	}
 
@@ -135,6 +135,6 @@ bool XWNewGameConfigIO::Load(FXWNewGameConfig& InOutConfig)
 	FromJson(*Root, Loaded);
 	InOutConfig = Loaded;
 
-	UE_LOG(LogTemp, Log, TEXT("[XWConfigIO] 读入上次的开局设置：%s"), *GetFilePath());
+	UE_LOG(LogTemp, Log, TEXT("[XWConfigIO] Loaded last new-game settings: %s"), *GetFilePath());
 	return true;
 }

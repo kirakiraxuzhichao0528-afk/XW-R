@@ -218,7 +218,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
 
 	FPerson* Person = World.GetEntities().FindPerson(Who);
 	Person->bRogue = true;
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」城里的「%s」失控了，出现在第 %d 格"), *CityName, *Person->Name, Tile);
+	UE_LOG(LogTemp, Log, TEXT("[XW] In %s, %s went rogue and appeared at tile %d"), *CityName, *Person->Name, Tile);
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）
 		E.Kind = EWorldEventKind::RogueSpawned;

@@ -107,10 +107,10 @@ namespace
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerCount")), Rule.PerCount, OutErrors);
 			Rule.Landmark = XWData::ParseIdCell(T, Row, TEXT("Landmark"));
 			if (OutErrors.Num() != Before) { continue; }
-			if (Rule.PerCount < 1) { OutErrors.Add(T.Where(Row, TEXT("PerCount")) + TEXT(" 要 ≥ 1")); continue; }
+			if (Rule.PerCount < 1) { OutErrors.Add(T.Where(Row, TEXT("PerCount")) + TEXT(" must be >= 1")); continue; }
 			if (Rule.Source == EAdjacencySource::SpecificLandmark && !XWLandmarks::Find(Rule.Landmark))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Landmark")) + TEXT(" 不是神迹表里的神迹 Id")); continue;
+				OutErrors.Add(T.Where(Row, TEXT("Landmark")) + TEXT(" is not a landmark Id in the landmark table")); continue;
 			}
 			Out[(int32)District].Add(Rule);
 		}

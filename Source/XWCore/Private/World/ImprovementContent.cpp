@@ -40,7 +40,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FImprovementDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
@@ -61,7 +61,7 @@ namespace
 				FImprovementTechBonus Bonus;
 				if (!Item.Split(TEXT("="), &NodeId, &YieldText) || NodeId.TrimStartAndEnd().IsEmpty())
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 要写成「节点Id = 食物 1」，写的是「%s」"), *T.Where(Row, TEXT("TechBonuses")), *Item));
+					OutErrors.Add(FString::Printf(TEXT("%s must be written as \"<node Id> = Food 1\", got \"%s\""), *T.Where(Row, TEXT("TechBonuses")), *Item));
 					continue;
 				}
 				// 借一张单格表来复用产出格子的解析与报错
@@ -104,7 +104,7 @@ namespace
 					{
 						if (!XWResources::Find(Resource))
 						{
-							OutErrors.Add(FString::Printf(TEXT("%s 改良「%s」配的资源「%s」不在资源表里"), ImprovementFile, *D.Id.ToString(), *Resource.ToString()));
+							OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" resource \"%s\" is not in the resource table"), ImprovementFile, *D.Id.ToString(), *Resource.ToString()));
 						}
 					}
 				}

@@ -273,7 +273,7 @@ struct FTile
 	}
 };
 
-static_assert(sizeof(FTile) <= 12, "FTile 变大了。它是全图最热的数据结构，膨胀会直接冲掉缓存优势。");
+static_assert(sizeof(FTile) <= 12, "FTile grew. It is the hottest data structure on the map; growth directly destroys the cache advantage.");
 
 
 // ---------------------------------------------------------------------------

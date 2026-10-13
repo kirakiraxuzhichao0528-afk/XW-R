@@ -94,7 +94,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 
 	if (!bSuccess || !Streaming)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWLook] 观感关卡加载失败：%s"), *XWLooks::GetPackageName(Look));
+		UE_LOG(LogTemp, Error, TEXT("[XWLook] Look level failed to load: %s"), *XWLooks::GetPackageName(Look));
 		CurrentLook = EXWLook::Num;
 		return;
 	}
@@ -103,7 +103,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 	CurrentLook = Look;
 	Current->OnLevelShown.AddDynamic(this, &UXWLookSubsystem::HandleLevelShown);
 
-	UE_LOG(LogTemp, Log, TEXT("[XWLook] 切换观感：%s"), XWLooks::GetInfo(Look).LevelName);
+	UE_LOG(LogTemp, Log, TEXT("[XWLook] Switched look: %s"), XWLooks::GetInfo(Look).LevelName);
 }
 
 void UXWLookSubsystem::HandleLevelShown()

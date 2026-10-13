@@ -32,9 +32,9 @@ namespace
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 
-			if (Seen.Contains(D.From)) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" 重复")); continue; }
-			if (D.From >= ESequenceRank::QuasiGod) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" 准神、神没有下一阶")); continue; }
-			if (D.Count <= 0) { OutErrors.Add(T.Where(Row, TEXT("Count")) + TEXT(" 至少 1 件")); continue; }
+			if (Seen.Contains(D.From)) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" duplicate")); continue; }
+			if (D.From >= ESequenceRank::QuasiGod) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" QuasiGod and God have no next rank")); continue; }
+			if (D.Count <= 0) { OutErrors.Add(T.Where(Row, TEXT("Count")) + TEXT(" at least 1 piece")); continue; }
 			Seen.Add(D.From);
 			Out.Add(D);
 		}
@@ -44,7 +44,7 @@ namespace
 		{
 			if (!Seen.Contains((ESequenceRank)R))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 缺「%s」这一阶"), File, GetSequenceRankName((ESequenceRank)R)));
+				OutErrors.Add(FString::Printf(TEXT("%s missing rank %s"), File, GetSequenceRankName((ESequenceRank)R)));
 			}
 		}
 

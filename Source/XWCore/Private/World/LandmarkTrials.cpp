@@ -65,7 +65,7 @@ namespace
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("FineChance")), R.FineChance, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Blueprints")), R.Blueprints, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
-			if (R.Tier < 1 || R.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" 要在 1~3")); continue; }
+			if (R.Tier < 1 || R.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3")); continue; }
 			Out.Add(R);
 		}
 		Storage() = MoveTemp(Out);
@@ -269,10 +269,10 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 			XWChronicle::Note(World, MoveTemp(Entry));
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」闯神迹「%s」（%d 档，第 %d / %d 关，判%s，成功率 %.0f%%，%d 人）：%s%s"),
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s challenges landmark %s (tier %d, stage %d / %d, check %s, success %.0f%%, %d people): %s%s"),
 		Civ ? *Civ->Name : TEXT("?"), Def ? *Def->DisplayName : TEXT("?"), Out.Tier, Out.Stage + 1, Out.StageCount,
 		GetAttributeName(Out.Attribute), Out.Chance * 100.0f, Team.Num(),
-		Out.bPassed ? (Out.bCleared ? TEXT("通关，奖励：") : TEXT("过了")) : TEXT("没过"), *Text);
+		Out.bPassed ? (Out.bCleared ? TEXT("cleared, rewards: ") : TEXT("passed")) : TEXT("failed"), *Text);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::TrialDone;

@@ -51,7 +51,7 @@ bool SXWStoryView::LoadImage(const FString& RelativePath)
 	UTexture2D* Loaded = FImageUtils::ImportFileAsTexture2D(Path);
 	if (!Loaded)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] 图读不了：%s"), *Path);
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] Image cannot be read: %s"), *Path);
 		return false;
 	}
 	Texture.Reset(Loaded);

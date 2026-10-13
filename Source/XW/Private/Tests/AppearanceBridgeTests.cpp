@@ -47,19 +47,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FXWAppearanceBridgeTest::RunTest(const FString& Parameters)
 {
 	// --- ⚠️ 防空转：目录是空的话下面每一条都会轻松通过 ---
-	if (!TestTrue(TEXT("★★ XWCore 的部件目录不该是空的 —— "
-		"⚠️ 空的话是 gen_appearance_catalogue.py 没跑过"),
+	if (!TestTrue(TEXT("XWCore part catalog is not empty (if it is, gen_appearance_catalogue.py has not been run)"),
 		XWAppearance::IsCatalogueLoaded()))
 	{
 		return false;
 	}
 
-	TestTrue(FString::Printf(TEXT("★ 目录里该有几百件部件（实测 %d）"),
+	TestTrue(FString::Printf(TEXT("catalog should have hundreds of parts (got %d)"),
 		XWAppearance::GetTotalPartCount()),
 		XWAppearance::GetTotalPartCount() > 300);
 
 	UDataTable* PartsTable = XWAppearanceBridgeTest::LoadPartsTable();
-	if (!TestNotNull(TEXT("★★ 得能加载 DT_CM2D_Parts"), PartsTable))
+	if (!TestNotNull(TEXT("DT_CM2D_Parts must load"), PartsTable))
 	{
 		return false;
 	}
@@ -81,7 +80,7 @@ bool FXWAppearanceBridgeTest::RunTest(const FString& Parameters)
 				++Unresolved;
 				if (FirstBad.IsEmpty())
 				{
-					FirstBad = FString::Printf(TEXT("槽「%s」的「%s」"),
+					FirstBad = FString::Printf(TEXT("slot %s part %s"),
 						GetAppearanceSlotName(Slot), *PartName.ToString());
 				}
 			}
@@ -89,8 +88,8 @@ bool FXWAppearanceBridgeTest::RunTest(const FString& Parameters)
 	}
 
 	TestEqual(FString::Printf(
-		TEXT("★★ XWCore 目录里每个名字都该解析到资产（查了 %d 个，%d 个解析不到，首例：%s）"),
-		Checked, Unresolved, FirstBad.IsEmpty() ? TEXT("无") : *FirstBad),
+		TEXT("every XWCore catalog name resolves to an asset (checked %d, %d unresolved, first: %s)"),
+		Checked, Unresolved, FirstBad.IsEmpty() ? TEXT("none") : *FirstBad),
 		Unresolved, 0);
 
 	// --- ⭐ 反向也要对得上：下标 → 名字 → 下标，必须回到原处 ---
@@ -114,7 +113,7 @@ bool FXWAppearanceBridgeTest::RunTest(const FString& Parameters)
 		}
 
 		TestEqual(FString::Printf(
-			TEXT("★★ 下标 → 名字 → 下标 必须回到原处（%d 处不符）"), RoundTripFailures),
+			TEXT("index -> name -> index round-trips (%d mismatches)"), RoundTripFailures),
 			RoundTripFailures, 0);
 	}
 
@@ -142,7 +141,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWAppearanceRollTest::RunTest(const FString& Parameters)
 {
-	if (!TestTrue(TEXT("★★ 部件目录不该是空的"), XWAppearance::IsCatalogueLoaded()))
+	if (!TestTrue(TEXT("part catalog is not empty"), XWAppearance::IsCatalogueLoaded()))
 	{
 		return false;
 	}
@@ -192,11 +191,11 @@ bool FXWAppearanceRollTest::RunTest(const FString& Parameters)
 	}
 
 	TestEqual(FString::Printf(
-		TEXT("★★ 右手最多一件 —— ⚠️ 否则会滚出同时握着剑斧弓弩的人（%d 例越界）"),
+		TEXT("at most one item in the right hand (%d violations)"),
 		MultiRight), MultiRight, 0);
-	TestEqual(FString::Printf(TEXT("★★ 左手最多一件（%d 例越界）"), MultiLeft),
+	TestEqual(FString::Printf(TEXT("at most one item in the left hand (%d violations)"), MultiLeft),
 		MultiLeft, 0);
-	TestEqual(FString::Printf(TEXT("★★ 没弓没弩就不该背箭（%d 例）"), ArrowWithoutBow),
+	TestEqual(FString::Printf(TEXT("no quiver without a bow or crossbow (%d cases)"), ArrowWithoutBow),
 		ArrowWithoutBow, 0);
 	// ⚠️⚠️ 「没戴头盔就不该有盔下发」这条断言**已删**（2026-09-19）——
 	//    ⭐ 盔下发现在**永远是空槽**（`Roll` 不再滚它，它是完全派生的），
@@ -204,12 +203,12 @@ bool FXWAppearanceRollTest::RunTest(const FString& Parameters)
 	//    ⭐⭐ 一个永远不会红的检查比没有更让人误解 ——
 	//       ⚠️ 它会让人以为“盔下发这一块有人盯着”。
 	//    ⏳ 真要盯的话，该断的是「盔下发永远为空」。
-	TestEqual(FString::Printf(TEXT("★★ 眼睛必填（%d 例没有）"), NoEye), NoEye, 0);
+	TestEqual(FString::Printf(TEXT("eyes are required (%d missing)"), NoEye), NoEye, 0);
 
 	// --- ⚠️ 防空转：⭐ 如果什么都滚不出来，上面每条都会是 0 ---
-	TestTrue(FString::Printf(TEXT("★★ 得真的有人戴头盔（%d / %d）"), WithHelmet, Samples),
+	TestTrue(FString::Printf(TEXT("someone actually wears a helmet (%d / %d)"), WithHelmet, Samples),
 		WithHelmet > 0);
-	TestTrue(FString::Printf(TEXT("★★ 得真的有人拿远程武器（%d / %d）"),
+	TestTrue(FString::Printf(TEXT("someone actually holds a ranged weapon (%d / %d)"),
 		WithRangedWeapon, Samples), WithRangedWeapon > 0);
 
 	// --- ⭐ 确定性 ---
@@ -223,7 +222,7 @@ bool FXWAppearanceRollTest::RunTest(const FString& Parameters)
 		{
 			if (X.Parts[Index] != Y.Parts[Index]) { bSame = false; break; }
 		}
-		TestTrue(TEXT("★★ 同种子必出同一张脸"), bSame);
+		TestTrue(TEXT("same seed gives the same face"), bSame);
 	}
 
 	return true;

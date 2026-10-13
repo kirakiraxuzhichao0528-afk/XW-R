@@ -41,19 +41,19 @@ namespace
 
 			if (R.Kind == TEXT("District"))
 			{
-				if (!DistrictIds.Contains(R.Id.ToString())) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没有这种区域：") + R.Id.ToString()); continue; }
-				if (!R.Building.IsNone() && !XWBuilding::Find(R.Building)) { OutErrors.Add(T.Where(Row, TEXT("Building")) + TEXT(" 没有这栋楼：") + R.Building.ToString()); continue; }
+				if (!DistrictIds.Contains(R.Id.ToString())) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such district: ") + R.Id.ToString()); continue; }
+				if (!R.Building.IsNone() && !XWBuilding::Find(R.Building)) { OutErrors.Add(T.Where(Row, TEXT("Building")) + TEXT(" no such building: ") + R.Building.ToString()); continue; }
 			}
 			else if (R.Kind == TEXT("Improvement"))
 			{
-				if (!XWImprovements::Find(R.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没有这种改良：") + R.Id.ToString()); continue; }
+				if (!XWImprovements::Find(R.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such improvement: ") + R.Id.ToString()); continue; }
 			}
 			else if (R.Kind != TEXT("State"))
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / Improvement / State: ") + R.Kind);
 				continue;
 			}
-			if (R.Model.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" 不能空")); continue; }
+			if (R.Model.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" must not be empty")); continue; }
 			Out.Add(MoveTemp(R));
 		}
 		Storage() = MoveTemp(Out);

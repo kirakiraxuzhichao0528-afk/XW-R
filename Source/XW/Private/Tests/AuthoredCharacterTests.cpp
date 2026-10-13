@@ -33,7 +33,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 {
-	const FString TestId = TEXT("__测试用张三__");
+	const FString TestId = TEXT("__TestCharacter__");
 
 	// 读写指向临时文件，跑完（含中途 return）撤销并删掉（H-146）
 	const FString TempPath = FPaths::AutomationTransientDir() / TEXT("XW_AuthoredRoundTrip.json");
@@ -75,7 +75,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 	// --- 存 ---
 	{
 		FString Error;
-		if (!TestTrue(FString::Printf(TEXT("★★ 存得下去（%s）"), *Error),
+		if (!TestTrue(FString::Printf(TEXT("saves (%s)"), *Error),
 			XWAuthoredCharacterIO::SaveOne(Original, Error)))
 		{
 			return false;
@@ -88,22 +88,22 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		const FAuthoredCharacter* Found = All.FindByPredicate(
 			[&TestId](const FAuthoredCharacter& C) { return C.Id == TestId; });
 
-		if (!TestNotNull(TEXT("★★ 读得回来"), Found))
+		if (!TestNotNull(TEXT("loads back"), Found))
 		{
 			return false;
 		}
 
-		TestEqual(TEXT("★ 名字"), Found->Name, Original.Name);
-		TestTrue(TEXT("★ 性别"), Found->Gender == Original.Gender);
-		TestEqual(TEXT("★ 年龄"), Found->Age, Original.Age);
-		TestTrue(TEXT("★ 身高"), FMath::IsNearlyEqual(Found->Height, Original.Height, 0.01f));
-		TestTrue(TEXT("★ 体重"), FMath::IsNearlyEqual(Found->Weight, Original.Weight, 0.01f));
-		TestTrue(TEXT("★★ 理性容量"),
+		TestEqual(TEXT("name"), Found->Name, Original.Name);
+		TestTrue(TEXT("gender"), Found->Gender == Original.Gender);
+		TestEqual(TEXT("age"), Found->Age, Original.Age);
+		TestTrue(TEXT("height"), FMath::IsNearlyEqual(Found->Height, Original.Height, 0.01f));
+		TestTrue(TEXT("weight"), FMath::IsNearlyEqual(Found->Weight, Original.Weight, 0.01f));
+		TestTrue(TEXT("reason capacity"),
 			FMath::IsNearlyEqual(Found->ReasonCapacity, Original.ReasonCapacity, 0.01f));
 
 		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
 		{
-			TestTrue(FString::Printf(TEXT("★ %s成长"),
+			TestTrue(FString::Printf(TEXT("%s growth"),
 				GetAttributeName((EAttribute)Index)),
 				FMath::IsNearlyEqual(Found->AttributeGrowth[Index],
 					Original.AttributeGrowth[Index], 0.001f));
@@ -111,7 +111,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 
 		for (int32 Index = 0; Index < (int32)EPersonalityAxis::Num; ++Index)
 		{
-			TestTrue(TEXT("★ 人格轴"),
+			TestTrue(TEXT("personality axes"),
 				FMath::IsNearlyEqual(Found->Personality.Axes[Index],
 					Original.Personality.Axes[Index], 0.001f));
 		}
@@ -129,7 +129,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 			}
 		}
 		TestEqual(FString::Printf(
-			TEXT("★★ 外观 18 个槽都要对得上（%d 个不符）"), SlotMismatch),
+			TEXT("all 18 appearance slots match (%d mismatches)"), SlotMismatch),
 			SlotMismatch, 0);
 
 		int32 ColorMismatch = 0;
@@ -140,7 +140,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 				++ColorMismatch;
 			}
 		}
-		TestEqual(FString::Printf(TEXT("★ 四个染色目标（%d 个不符）"), ColorMismatch),
+		TestEqual(FString::Printf(TEXT("four tint targets (%d mismatches)"), ColorMismatch),
 			ColorMismatch, 0);
 
 		// --- ⭐ 同名覆盖，不追加 ---
@@ -149,7 +149,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		{
 			if (C.Id == TestId) { ++SameId; }
 		}
-		TestEqual(TEXT("★★ 同名只该留一条"), SameId, 1);
+		TestEqual(TEXT("one entry per name"), SameId, 1);
 	}
 
 	// --- ⭐ ToPerson：出生固定项要与模板一致 ---
@@ -157,13 +157,13 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
 		const FPerson P = Original.ToPerson(Template.AttributeBase, Template.MortalMovement);
 
-		TestTrue(TEXT("★★ 出生必须是凡人"), P.Rank == ESequenceRank::Mortal);
+		TestTrue(TEXT("born a mortal"), P.Rank == ESequenceRank::Mortal);
 		// ⭐ 出生神性 1~99（2026-09-26 用户定，取代固定 10）—— `ToPerson` 没有随机流，放中位数 50，
 		//    真正的值由取人的一方（`TakeFromBirthPool`）滚；这里只查落在区间里
-		TestTrue(FString::Printf(TEXT("★★ 当前神性出生在 1~99（实际 %.2f）"),
+		TestTrue(FString::Printf(TEXT("birth divinity in 1~99 (got %.2f)"),
 				P.GetHeldDivinity()),
 			P.GetHeldDivinity() >= 1.0f && P.GetHeldDivinity() <= 99.0f);
-		TestTrue(TEXT("★ 移动力跟模板走"),
+		TestTrue(TEXT("movement follows the template"),
 			FMath::IsNearlyEqual(P.MaxMovement, Template.MortalMovement));
 
 		// ⭐⭐ 初始四维 = 基准 × 成长 —— ⚠️ 读回来的人也要成立
@@ -177,7 +177,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 			}
 		}
 		TestEqual(FString::Printf(
-			TEXT("★★ 读回来的人，初始四维仍然 = 基准 × 成长（%d 处不符）"), Mismatch),
+			TEXT("loaded person: initial attributes = base x growth (%d mismatches)"), Mismatch),
 			Mismatch, 0);
 	}
 
@@ -192,7 +192,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		{
 			if (C.Id == TestId) { bGone = false; break; }
 		}
-		TestTrue(TEXT("★ 删得掉"), bGone);
+		TestTrue(TEXT("can be deleted"), bGone);
 	}
 
 	return true;

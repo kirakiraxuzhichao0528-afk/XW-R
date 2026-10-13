@@ -14,14 +14,14 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 
 	if (!ReasonCapacity.Validate(Why))
 	{
-		OutWhy = FString::Printf(TEXT("模板「%s」的理性容量分布有问题：%s"),
+		OutWhy = FString::Printf(TEXT("template %s reason capacity distribution: %s"),
 			*Id.ToString(), *Why);
 		return false;
 	}
 
 	if (!AttributeGrowth.Validate(Why))
 	{
-		OutWhy = FString::Printf(TEXT("模板「%s」的四维成长分布有问题：%s"),
+		OutWhy = FString::Printf(TEXT("template %s attribute growth distribution: %s"),
 			*Id.ToString(), *Why);
 		return false;
 	}
@@ -29,7 +29,7 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 	if (AttributeBase <= 0.0f)
 	{
 		OutWhy = FString::Printf(
-			TEXT("模板「%s」的四维基准值是 %.2f —— ⚠️ 必须为正，否则所有人初始四维为 0"),
+			TEXT("template %s attribute base is %.2f; must be positive or everyone starts at 0"),
 			*Id.ToString(), AttributeBase);
 		return false;
 	}
@@ -38,13 +38,13 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 	{
 		if (!Height[G].Validate(Why))
 		{
-			OutWhy = FString::Printf(TEXT("模板「%s」的%s性身高分布有问题：%s"),
+			OutWhy = FString::Printf(TEXT("template %s height distribution (%s): %s"),
 				*Id.ToString(), GetGenderName((EGender)G), *Why);
 			return false;
 		}
 		if (!Weight[G].Validate(Why))
 		{
-			OutWhy = FString::Printf(TEXT("模板「%s」的%s性体重分布有问题：%s"),
+			OutWhy = FString::Printf(TEXT("template %s weight distribution (%s): %s"),
 				*Id.ToString(), GetGenderName((EGender)G), *Why);
 			return false;
 		}
@@ -53,7 +53,7 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 	if (FemaleRatio < 0.0f || FemaleRatio > 1.0f)
 	{
 		OutWhy = FString::Printf(
-			TEXT("模板「%s」的女性占比是 %.2f —— ⚠️ 必须在 [0, 1]"),
+			TEXT("template %s female ratio is %.2f; must be in [0, 1]"),
 			*Id.ToString(), FemaleRatio);
 		return false;
 	}
@@ -61,7 +61,7 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 	if (MortalMovement <= 0.0f)
 	{
 		OutWhy = FString::Printf(
-			TEXT("模板「%s」的凡人移动力是 %.2f —— ⚠️ 必须为正，否则所有人都动不了"),
+			TEXT("template %s mortal movement is %.2f; must be positive or nobody can move"),
 			*Id.ToString(), MortalMovement);
 		return false;
 	}
@@ -69,7 +69,7 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 	if (MortalDivinityMin < 0 || MortalDivinityMin > MortalDivinityMax)
 	{
 		OutWhy = FString::Printf(
-			TEXT("模板「%s」的出生神性范围是 %d ~ %d —— ⚠️ 下限不能为负，也不能大于上限"),
+			TEXT("template %s birth divinity range is %d ~ %d; min must be >= 0 and <= max"),
 			*Id.ToString(), MortalDivinityMin, MortalDivinityMax);
 		return false;
 	}
@@ -152,27 +152,27 @@ namespace
 		for (int32 Index = 0; Index < List.Num(); ++Index)
 		{
 			const TSharedPtr<FJsonObject>* BO = nullptr;
-			if (!List[Index]->TryGetObject(BO)) { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档不是对象"), *Where, Index + 1)); continue; }
+			if (!List[Index]->TryGetObject(BO)) { OutErrors.Add(FString::Printf(TEXT("%s band %d is not an object"), *Where, Index + 1)); continue; }
 			const FJsonObject& O = **BO;
 			FRollBand Band;
 			double Number = 0.0;
-			if (O.TryGetNumberField(TEXT("min"), Number)) { Band.Min = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 min"), *Where, Index + 1)); }
-			if (O.TryGetNumberField(TEXT("max"), Number)) { Band.Max = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 max"), *Where, Index + 1)); }
-			if (O.TryGetNumberField(TEXT("weight"), Number)) { Band.Weight = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档缺 weight"), *Where, Index + 1)); }
+			if (O.TryGetNumberField(TEXT("min"), Number)) { Band.Min = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d missing min"), *Where, Index + 1)); }
+			if (O.TryGetNumberField(TEXT("max"), Number)) { Band.Max = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d missing max"), *Where, Index + 1)); }
+			if (O.TryGetNumberField(TEXT("weight"), Number)) { Band.Weight = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d missing weight"), *Where, Index + 1)); }
 			FString Shape;
 			O.TryGetStringField(TEXT("shape"), Shape);
 			if (!XWData::FindEnumByName(Shape, &GetRollShapeId, Band.Shape))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档 shape 只能填 均匀 / 正态 / 偏低，写的是「%s」"), *Where, Index + 1, *Shape));
+				OutErrors.Add(FString::Printf(TEXT("%s band %d shape must be Uniform / Normal / PowerLow, got \"%s\""), *Where, Index + 1, *Shape));
 			}
 			if (Band.Shape == ERollShape::Normal)
 			{
-				if (O.TryGetNumberField(TEXT("center"), Number)) { Band.Center = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是正态，缺 center"), *Where, Index + 1)); }
-				if (O.TryGetNumberField(TEXT("deviation"), Number)) { Band.Deviation = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是正态，缺 deviation"), *Where, Index + 1)); }
+				if (O.TryGetNumberField(TEXT("center"), Number)) { Band.Center = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d is Normal but missing center"), *Where, Index + 1)); }
+				if (O.TryGetNumberField(TEXT("deviation"), Number)) { Band.Deviation = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d is Normal but missing deviation"), *Where, Index + 1)); }
 			}
 			if (Band.Shape == ERollShape::PowerLow)
 			{
-				if (O.TryGetNumberField(TEXT("skew"), Number)) { Band.Skew = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s 第 %d 档是偏低，缺 skew"), *Where, Index + 1)); }
+				if (O.TryGetNumberField(TEXT("skew"), Number)) { Band.Skew = (float)Number; } else { OutErrors.Add(FString::Printf(TEXT("%s band %d is PowerLow but missing skew"), *Where, Index + 1)); }
 			}
 			Out.Bands.Add(Band);
 		}
@@ -181,7 +181,7 @@ namespace
 	void ParseDistribution(const FJsonObject& O, const TCHAR* Field, const FString& Where, FRollDistribution& Out, TArray<FString>& OutErrors)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-		if (!O.TryGetArrayField(Field, List)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field)); return; }
+		if (!O.TryGetArrayField(Field, List)) { OutErrors.Add(FString::Printf(TEXT("%s missing %s"), *Where, Field)); return; }
 		ParseBands(*List, FString::Printf(TEXT("%s %s"), *Where, Field), Out, OutErrors);
 	}
 
@@ -189,7 +189,7 @@ namespace
 	void ParseByGender(const FJsonObject& O, const TCHAR* Field, const FString& Where, FRollDistribution (&Out)[(int32)EGender::Num], TArray<FString>& OutErrors)
 	{
 		const TSharedPtr<FJsonObject>* GO = nullptr;
-		if (!O.TryGetObjectField(Field, GO)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field)); return; }
+		if (!O.TryGetObjectField(Field, GO)) { OutErrors.Add(FString::Printf(TEXT("%s missing %s"), *Where, Field)); return; }
 		for (int32 G = 0; G < (int32)EGender::Num; ++G)
 		{
 			ParseDistribution(**GO, GetGenderId((EGender)G), FString::Printf(TEXT("%s %s"), *Where, Field), Out[G], OutErrors);
@@ -224,7 +224,7 @@ namespace
 				auto Required = [&](const TCHAR* Field) -> double
 				{
 					if (O.TryGetNumberField(Field, Number)) { return Number; }
-					OutErrors.Add(FString::Printf(TEXT("%s 缺 %s"), *Where, Field));
+					OutErrors.Add(FString::Printf(TEXT("%s missing %s"), *Where, Field));
 					return 0.0;
 				};
 				T.AttributeBase = (float)Required(TEXT("attributeBase"));
@@ -241,21 +241,21 @@ namespace
 				}
 				else
 				{
-					OutErrors.Add(Where + TEXT(" mortalDivinity 要写成 {\"min\": 1, \"max\": 99}"));
+					OutErrors.Add(Where + TEXT(" mortalDivinity must be written as {\"min\": 1, \"max\": 99}"));
 				}
 
 				FString Why;
-				if (OutErrors.Num() == Before && !T.Validate(Why)) { OutErrors.Add(FString::Printf(TEXT("%s：%s"), TemplateFile, *Why)); }
-				if (All.Contains(T.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 模板 Id 重复：%s"), TemplateFile, *Id)); }
+				if (OutErrors.Num() == Before && !T.Validate(Why)) { OutErrors.Add(FString::Printf(TEXT("%s: %s"), TemplateFile, *Why)); }
+				if (All.Contains(T.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate template Id: %s"), TemplateFile, *Id)); }
 				All.Add(T.Id, T);
 				if (T.Id == TEXT("Default")) { Default = T; bFoundDefault = true; }
 			}
 		}
 		else if (Root.IsValid())
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s 缺 templates 数组"), TemplateFile));
+			OutErrors.Add(FString::Printf(TEXT("%s missing templates array"), TemplateFile));
 		}
-		if (!bFoundDefault) { OutErrors.Add(FString::Printf(TEXT("%s 里没有 id 为 Default 的模板"), TemplateFile)); }
+		if (!bFoundDefault) { OutErrors.Add(FString::Printf(TEXT("%s has no template with id Default"), TemplateFile)); }
 
 		DefaultStorage() = MoveTemp(Default);
 		AllStorage() = MoveTemp(All);

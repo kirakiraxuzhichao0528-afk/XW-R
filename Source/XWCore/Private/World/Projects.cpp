@@ -65,7 +65,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FProjectDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 空或重复「%s」"), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = T.Get(Row, C(TEXT("Name")));
 			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, D.District, OutErrors);
 			D.RequiredBuilding = XWData::ParseIdCell(T, Row, TEXT("RequiredBuilding"));
@@ -76,7 +76,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("GainYield"), &GetYieldId, D.GainYield, OutErrors, true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GainAmount")), D.GainAmount, OutErrors);
 			D.ResultId = XWData::ParseIdCell(T, Row, TEXT("ResultId"));
-			if (D.Kind == EProjectKind::Timed && D.Turns <= 0) { OutErrors.Add(T.Where(Row, TEXT("Turns")) + TEXT(" 有结果型要填回合数")); }
+			if (D.Kind == EProjectKind::Timed && D.Turns <= 0) { OutErrors.Add(T.Where(Row, TEXT("Turns")) + TEXT(" Timed projects need Turns")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
 
@@ -97,12 +97,12 @@ namespace
 				{
 					if (!D.RequiredBuilding.IsNone() && !XWBuilding::Find(D.RequiredBuilding))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的前置建筑「%s」不在建筑表里"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s project %s required building \"%s\" is not in the building table"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
 					if (!D.ResultId.IsNone() && D.ResultId != XWTreasure::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId
 						&& D.ResultId != XWCrafting::EquipmentResultId)
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 项目「%s」的结果「%s」没有系统接"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s project %s result \"%s\" is not handled by any system"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
 					}
 				}
 			});
@@ -200,7 +200,7 @@ namespace
 			return CityData && !XWSkillResearch::DrawBlueprint(World, CityData->Civilization, District).IsNone();
 		}
 
-		UE_LOG(LogTemp, Warning, TEXT("[XW] ⚠️ 项目「%s」结算出「%s」，但还没有系统接它"),
+		UE_LOG(LogTemp, Warning, TEXT("[XW] Project %s produced \"%s\" but no system handles it yet"),
 			*Def.DisplayName, *Def.ResultId.ToString());
 		return true;
 	}
@@ -329,7 +329,7 @@ void TickProjects(FXWWorld& World)
 				// 术式研究：挂着的时候池子被抽空了（别的文明抢走了最后一张全局唯一的）—— 撤下，不扣钱
 				if (!HasSomethingToDraw(World, City->Civilization, *Def, Active.District))
 				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的项目「%s」能抽的都抽过了，撤下（不扣钱）"), *City->Name, *Def->DisplayName);
+					UE_LOG(LogTemp, Log, TEXT("[XW] %s project %s has nothing left to draw; removed (no cost)"), *City->Name, *Def->DisplayName);
 					City->Projects.RemoveAt(Index);
 					continue;
 				}
@@ -406,7 +406,7 @@ int32 TickConversion(FXWWorld& World)
 			++Converted;
 
 			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-			UE_LOG(LogTemp, Log, TEXT("[XW] ⭐ 「%s」在祭坛当了 %d 回合专家，皈依了 %s。"),
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s served %d turns as a specialist at the altar and converted to %s."),
 				*Person->Name, Needed, God ? *God->Name : TEXT("?"));
 		}
 	}

@@ -85,7 +85,7 @@ void AXWDemoGameMode::BeginPlay()
 	{
 		// ⭐ 从主菜单来：先进开局设置，等向导点「开始游戏」
 		bInSetup = true;
-		UE_LOG(LogTemp, Log, TEXT("[XWDemo] 进入开局设置"));
+		UE_LOG(LogTemp, Log, TEXT("[XWDemo] Entering new-game setup"));
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
 			PC->EnterSetup();
@@ -110,7 +110,7 @@ void AXWDemoGameMode::BeginPlay()
 	TSharedPtr<FMapGenContext> Context = MakeShared<FMapGenContext>();
 	const FMapGenerator Generator;
 	Generator.Generate(Config.MapGen, *Context);
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 直接开局：生成地图 %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Direct start: map generated in %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
 
 	StartWithContext(Context);
 
@@ -140,7 +140,7 @@ void AXWDemoGameMode::PrepareScene(const FXWNewGameConfig& Config)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWDemo] 渲染器生成失败 —— 地图画不出来"));
+		UE_LOG(LogTemp, Error, TEXT("[XWDemo] Renderer failed to spawn; the map cannot be drawn"));
 	}
 
 	// ⭐ 纸娃娃层（2026-09-21）：把地图上的人摆成真正的 2D 角色。
@@ -152,7 +152,7 @@ void AXWDemoGameMode::PrepareScene(const FXWNewGameConfig& Config)
 			AXWMapCharacterLayer::StaticClass(), FTransform::Identity, LayerParams);
 		if (!CharacterLayer)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XWDemo] 纸娃娃层生成失败 —— 人退回白膜锥子"));
+			UE_LOG(LogTemp, Warning, TEXT("[XWDemo] Paper-doll layer failed to spawn; people fall back to placeholder cones"));
 		}
 	}
 }
@@ -199,7 +199,7 @@ void AXWDemoGameMode::RebuildPreview(const FMapGenContext& Context, const FXWRen
 
 	FocusCameraOnMap();
 
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 重建 3D 预览 %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Rebuilt 3D preview in %.0f ms"), (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 
 void AXWDemoGameMode::StartFromSetup(TSharedPtr<FMapGenContext> Context)
@@ -292,7 +292,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	BeginCommandLogFile(GenContext->GetParams().Seed);
 
 	UE_LOG(LogTemp, Log,
-		TEXT("[XWDemo] 开局：%d×%d 种子 %d｜真开局 %.0f ms｜渲染 %.0f ms"),
+		TEXT("[XWDemo] New game: %dx%d seed %d | world start %.0f ms | render %.0f ms"),
 		GenContext->GetParams().HexWidth, GenContext->GetParams().HexHeight, GenContext->GetParams().Seed,
 		(T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
 }
@@ -325,7 +325,7 @@ void AXWDemoGameMode::FlushCommandLog()
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWDemo] ⚠️ 指令日志写不进 %s"), *CommandLogPath);
+		UE_LOG(LogTemp, Warning, TEXT("[XWDemo] Cannot write command log %s"), *CommandLogPath);
 	}
 }
 
@@ -377,7 +377,7 @@ void AXWDemoGameMode::StepTurn()
 	}
 	if (IsModelThinking())
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，第 %d 回合还没结束"), World->GetCurrentTurn());
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] Model is thinking, turn %d not finished yet"), World->GetCurrentTurn());
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
 			PC->ShowToast(NSLOCTEXT("XWDemo", "ModelThinking", "大模型思考中…"));
@@ -494,7 +494,7 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 	const double T2 = FPlatformTime::Seconds();
 	LastTurnMs = (T2 - T0) * 1000.0;
 
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 第 %d 回合｜模拟 %.1f ms｜刷新标记 %.1f ms"),
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Turn %d | simulate %.1f ms | refresh markers %.1f ms"),
 		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
 
 	TryAutosave();
@@ -511,18 +511,18 @@ void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
 
 bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 {
-	if (IsModelThinking()) { OutError = TEXT("大模型思考中，等这回合结束再重放"); return false; }
+	if (IsModelThinking()) { OutError = TEXT("The model is thinking; replay after this turn finishes"); return false; }
 	const FString SavePath = XWSaveFile::GetSlotPath(SlotName);
 	FXWSaveSummary Summary;
-	if (!XWSaveFile::ReadSummary(SavePath, Summary) || !Summary.IsLoadable()) { OutError = TEXT("读不了这个存档：") + SavePath; return false; }
-	if (Summary.CommandLog.IsEmpty()) { OutError = TEXT("这个存档没记指令日志（g7 之前存的），重放不了"); return false; }
+	if (!XWSaveFile::ReadSummary(SavePath, Summary) || !Summary.IsLoadable()) { OutError = TEXT("Cannot read this save: ") + SavePath; return false; }
+	if (Summary.CommandLog.IsEmpty()) { OutError = TEXT("This save has no command log (saved before g7); cannot replay"); return false; }
 	const FString LogDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("CommandLogs"));
 	const FString SourceLogPath = FPaths::Combine(LogDir, Summary.CommandLog);
 	TArray<FString> LogLines, ReplayLines;
-	if (!FFileHelper::LoadFileToStringArray(LogLines, *SourceLogPath)) { OutError = TEXT("指令日志读不到：") + SourceLogPath; return false; }
+	if (!FFileHelper::LoadFileToStringArray(LogLines, *SourceLogPath)) { OutError = TEXT("Cannot read command log: ") + SourceLogPath; return false; }
 	FFileHelper::LoadFileToStringArray(ReplayLines, *FPaths::ChangeExtension(SourceLogPath, TEXT("replay.jsonl")));   // 没有 = 每回合都是空的
 
-	if (!LoadGameFrom(SavePath)) { OutError = TEXT("读档失败：") + SavePath; return false; }
+	if (!LoadGameFrom(SavePath)) { OutError = TEXT("Load failed: ") + SavePath; return false; }
 	const int32 SaveTurn = World->GetCurrentTurn();
 
 	ReplaySkips.Reset();
@@ -547,11 +547,11 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }
 		ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn);
 	}
-	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("存档之后日志里没有东西可重放"); return false; }
+	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("Nothing to replay in the log after this save"); return false; }
 
 	bReplaying = true;
 	ReplayLogStart = World->CommandLog.Num();
-	UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 从第 %d 回合重放到第 %d 回合：回放日志 %d 回合、原来的指令 %d 条（%s）"),
+	UE_LOG(LogTemp, Display, TEXT("[XW.Replay] Replaying turn %d to turn %d: replay log %d turns, original commands %d (%s)"),
 		SaveTurn, ReplayEndTurn, ReplaySkips.Num(), ReplayExpected.Num(), *Summary.CommandLog);
 	IssueReplayCommands(SaveTurn);   // 存档之后、同一回合里下的令
 	if (ReplayEndTurn <= SaveTurn) { FinishReplay(); return true; }
@@ -572,7 +572,7 @@ void AXWDemoGameMode::StepReplayTurn()
 		FString Error;
 		if (!XWReplay::SkipFromJson(*World, *Line, LineTurn, Skip, Error))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 回合的回放日志读不回来：%s（这回合按没有答案跑）"), Turn, *Error);
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] Turn %d replay log cannot be read: %s (running this turn without answers)"), Turn, *Error);
 			Skip = FRuleSkip();
 		}
 	}
@@ -592,7 +592,7 @@ void AXWDemoGameMode::IssueReplayCommands(int32 Turn)
 	{
 		FXWCommand Command;
 		FString Error;
-		if (!XWCommand::FromJson(*World, Json, Command, Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 回合有一条令读不回来：%s"), Turn, *Error); continue; }
+		if (!XWCommand::FromJson(*World, Json, Command, Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] Turn %d has a command that cannot be read: %s"), Turn, *Error); continue; }
 		XWCommand::Issue(*World, Command);
 	}
 }
@@ -612,13 +612,13 @@ void AXWDemoGameMode::FinishReplay()
 	FText Toast;
 	if (Diff == INDEX_NONE)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Replay] 重放到第 %d 回合：指令逐条一致（%d 条）"), World->GetCurrentTurn(), Got.Num());
+		UE_LOG(LogTemp, Display, TEXT("[XW.Replay] Replayed to turn %d: commands match one by one (%d)"), World->GetCurrentTurn(), Got.Num());
 		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayOk", "重放完：到第 {0} 回合，指令逐条一致（{1} 条）"), FText::AsNumber(World->GetCurrentTurn()), FText::AsNumber(Got.Num()));
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] 第 %d 条起对不上（重放 %d 条、原来 %d 条）\n  原来：%s\n  重放：%s"), Diff + 1, Got.Num(), ReplayExpected.Num(),
-			ReplayExpected.IsValidIndex(Diff) ? *ReplayExpected[Diff] : TEXT("（没有了）"), Got.IsValidIndex(Diff) ? *Got[Diff] : TEXT("（没有了）"));
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] Mismatch from command %d (replayed %d, original %d)\n  original: %s\n  replayed: %s"), Diff + 1, Got.Num(), ReplayExpected.Num(),
+			ReplayExpected.IsValidIndex(Diff) ? *ReplayExpected[Diff] : TEXT("(none)"), Got.IsValidIndex(Diff) ? *Got[Diff] : TEXT("(none)"));
 		Toast = FText::Format(NSLOCTEXT("XWDemo", "ReplayDiff", "重放完：第 {0} 条指令起对不上，详情看日志 [XW.Replay]"), FText::AsNumber(Diff + 1));
 	}
 	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController())) { PC->ShowToast(Toast, Diff != INDEX_NONE); }
@@ -696,12 +696,12 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 	}
 	if (IsModelThinking())   // 这回合的规则还没补跑：存下来读档后就少了这一步（g2 用户定甲）
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 大模型思考中，不能存档"));
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] Model is thinking; cannot save"));
 		return false;
 	}
 	if (IsYogStartPending())   // 开局没做完（A-4a）：存档不记这一步，读回来就接不上
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XWDemo] 开局还没选首都 / 亚当之子还没生，不能存档"));
+		UE_LOG(LogTemp, Display, TEXT("[XWDemo] Capital not chosen / Adam child not born yet; cannot save"));
 		return false;
 	}
 	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
@@ -714,7 +714,7 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	Command.Source = ECommandSource::Player;
 	if (!Command.Issuer.IsSet()) { Command.Issuer = XWDiplomacy::GetKing(*World, Civ); }
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 玩家下令「%s」：%s"), GetCommandVerbName(Command.Verb), *Result.Text);
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbName(Command.Verb), *Result.Text);
 	return Result;
 }
 
@@ -752,7 +752,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 	TArray<uint8> Bytes;
 	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWSave] 找不到存档：%s"), *Path);
+		UE_LOG(LogTemp, Warning, TEXT("[XWSave] Save not found: %s"), *Path);
 		return false;
 	}
 	if (!LoadWorldFromBytes(Bytes, Path, /*bRewind*/ false)) { return false; }
@@ -868,7 +868,7 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 
 	if (!bRewind) { FocusCameraOnMap(); }   // 回溯不挪镜头（C-1h）
 
-	UE_LOG(LogTemp, Log, TEXT("[XWDemo] 读档完成：第 %d 回合｜重建上下文与渲染 %.0f ms"),
+	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Load complete: turn %d | rebuild context and render %.0f ms"),
 		World->GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
 	return true;
 }

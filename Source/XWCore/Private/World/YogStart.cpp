@@ -68,15 +68,15 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(ProtagonistFile, Root, OutErrors))
 		{
-			if (!Root->TryGetStringField(TEXT("name"), Def.Name) || Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 缺 name"), ProtagonistFile)); }
+			if (!Root->TryGetStringField(TEXT("name"), Def.Name) || Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s missing name"), ProtagonistFile)); }
 			FString Gender;
-			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderId, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s 的 gender 要写「男」或「女」"), ProtagonistFile)); }
-			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s 的 age 要是正整数"), ProtagonistFile)); }
+			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderId, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s gender must be Male or Female"), ProtagonistFile)); }
+			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s age must be a positive integer"), ProtagonistFile)); }
 			double Capacity = 0.0;
-			if (!Root->TryGetNumberField(TEXT("reasonCapacity"), Capacity) || Capacity <= 0.0) { OutErrors.Add(FString::Printf(TEXT("%s 的 reasonCapacity 要是正数"), ProtagonistFile)); }
+			if (!Root->TryGetNumberField(TEXT("reasonCapacity"), Capacity) || Capacity <= 0.0) { OutErrors.Add(FString::Printf(TEXT("%s reasonCapacity must be positive"), ProtagonistFile)); }
 			Def.ReasonCapacity = (float)Capacity;
 			const TSharedPtr<FJsonObject>* Growth = nullptr;
-			if (!Root->TryGetObjectField(TEXT("attributeGrowth"), Growth)) { OutErrors.Add(FString::Printf(TEXT("%s 缺 attributeGrowth（按四维的中文名写）"), ProtagonistFile)); }
+			if (!Root->TryGetObjectField(TEXT("attributeGrowth"), Growth)) { OutErrors.Add(FString::Printf(TEXT("%s missing attributeGrowth (keyed by attribute Id)"), ProtagonistFile)); }
 			else
 			{
 				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
@@ -84,7 +84,7 @@ namespace
 					double Value = 0.0;
 					if (!(*Growth)->TryGetNumberField(GetAttributeId((EAttribute)A), Value) || Value <= 0.0)
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 的 attributeGrowth 缺「%s」或不是正数"), ProtagonistFile, GetAttributeName((EAttribute)A)));
+						OutErrors.Add(FString::Printf(TEXT("%s attributeGrowth missing \"%s\" or not positive"), ProtagonistFile, GetAttributeName((EAttribute)A)));
 						continue;
 					}
 					Def.Growth[A] = (float)Value;
@@ -98,7 +98,7 @@ namespace
 	FXWDataTableRegistrar GTable(TEXT("Protagonist"), [](TArray<FString>& OutErrors)
 	{
 		Load(OutErrors);
-		if (!XWPersonTemplates::Find(FName(ChildTemplate))) { OutErrors.Add(FString::Printf(TEXT("PersonTemplates.json 里没有模板「%s」（亚当之子用）"), ChildTemplate)); }
+		if (!XWPersonTemplates::Find(FName(ChildTemplate))) { OutErrors.Add(FString::Printf(TEXT("PersonTemplates.json has no template \"%s\" (used for the Adam child)"), ChildTemplate)); }
 	});
 
 	/** 开局用的随机流：按世界随机流的初始种子定（不消耗世界的随机流），Salt 区分用途 */
@@ -240,7 +240,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const FCityHandle City = World.FoundCityAt(Tile, Civ, CityName, Hero);
 	if (!City.IsSet())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW] ⚠️ 犹格文明的首都建不成（格 %d）：检查和建城的判定对不上"), Tile);
+		UE_LOG(LogTemp, Error, TEXT("[XW] Yog capital could not be founded (tile %d): the check and the founding rule disagree"), Tile);
 		World.KillPerson(Hero);   // 理性还池子
 		World.GetGods().OnCivilizationLost(Civ);
 		World.GetEntities().RemoveCivilization(Civ);
@@ -251,7 +251,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	World.AdamOfferEras.Reset();
 	World.AdamChildrenBorn = 0;
 	if (const FCivilization* Born = World.GetEntities().FindCivilization(Civ)) { OfferAdamChild(World, Born->Progress.Era); }   // 开局那一个算这个时代的（C-4）
-	UE_LOG(LogTemp, Display, TEXT("[XW] 犹格文明「%s」诞生：%s在格 %d 建起首都"), *CityName, *Def.Name, Tile);
+	UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s born: %s founded the capital at tile %d"), *CityName, *Def.Name, Tile);
 	if (OutCiv) { *OutCiv = Civ; }
 	return EYogStartResult::Ok;
 }
@@ -294,7 +294,7 @@ bool OfferAdamChild(FXWWorld& World, int32 Era)
 	if (World.AdamOfferEras.Contains(Era)) { return false; }
 	World.AdamOfferEras.Add(Era);
 	++World.AdamOffers;
-	UE_LOG(LogTemp, Display, TEXT("[XW] 亚当能再孕育一个人（时代 %d，攒着 %d 次）"), Era, World.AdamOffers);
+	UE_LOG(LogTemp, Display, TEXT("[XW] Adam can bear another person (era %d, %d stored)"), Era, World.AdamOffers);
 	return true;
 }
 
@@ -333,7 +333,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	World.RefreshAllKnowledge();
 	if (const FPerson* P = World.GetEntities().FindPerson(Child))
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW] 亚当孕育了「%s」（理性容量 %.0f），站在格 %d"), *P->Name, P->ReasonCapacity, Tile);
+		UE_LOG(LogTemp, Display, TEXT("[XW] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
 	}
 	if (OutPerson) { *OutPerson = Child; }
 	return EYogStartResult::Ok;

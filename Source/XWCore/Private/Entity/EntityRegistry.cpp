@@ -105,9 +105,7 @@ bool FEntityRegistry::RemoveCivilization(FCivilizationHandle Handle)
 	if (Civilization->People.Num() > 0)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] ⚠️⚠️ 删文明「%s」时名单里还有 %d 个人 —— "
-				 "⭐ 他们会被一起删掉，⚠️ 而他们的理性**不会归还犹格**。"
-				 "⭐⭐ 调用方应当先 KillPerson 或 ReassignPerson。"),
+			TEXT("[XW] Removing civilization %s while its roster still has %d people: they are removed too, and their reason is NOT returned to Yog. Callers should KillPerson or ReassignPerson first."),
 			*Civilization->Name, Civilization->People.Num());
 	}
 

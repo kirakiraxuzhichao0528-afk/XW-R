@@ -257,7 +257,7 @@ FString SaveApiKey(const FString& Key)
 	if (!bWritten) { Lines.Add(TEXT("ApiKey=") + Clean); }
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), /*Tree*/ true);
 	if (!FFileHelper::SaveStringArrayToFile(Lines, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return TEXT("写不进 LLM.ini"); }
-	UE_LOG(LogTemp, Display, TEXT("[XW.LLM] 密钥已写进 %s（内容不打印）"), *Path);
+	UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Key written to %s (content not printed)"), *Path);
 	return FString();
 }
 
@@ -319,8 +319,8 @@ void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TShar
 	const FXWLLMConfig& Config = GetConfig();
 	FXWLLMReply Fail;
 	FString Where;
-	if (!Config.bValid) { Fail.Error = FString::Printf(TEXT("%s 有错，看日志里的 Error"), File); OnDone(Fail); return; }
-	if (FindApiKey(Where).IsEmpty()) { Fail.Error = TEXT("没配置密钥"); OnDone(Fail); return; }
+	if (!Config.bValid) { Fail.Error = FString::Printf(TEXT("%s has errors; see the Error lines in the log"), File); OnDone(Fail); return; }
+	if (FindApiKey(Where).IsEmpty()) { Fail.Error = TEXT("No API key configured"); OnDone(Fail); return; }
 
 	const TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
 	Body->SetStringField(TEXT("model"), Config.Model);

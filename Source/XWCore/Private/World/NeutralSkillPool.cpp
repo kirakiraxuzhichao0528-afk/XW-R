@@ -50,18 +50,18 @@ namespace
 			const FString& Id = Table.Get(Row, CId);
 			if (!Id.StartsWith(TEXT("Skill.")) || !Id.Mid(6).IsNumeric())
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 要写成 Skill.<率土编号>，写的是「%s」"), *Table.Where(Row, TEXT("Id")), *Id));
+				OutErrors.Add(FString::Printf(TEXT("%s must be Skill.<number>, got \"%s\""), *Table.Where(Row, TEXT("Id")), *Id));
 			}
 			Def.Id = FName(*Id);
-			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 编号重复「%s」"), *Table.Where(Row, TEXT("Id")), *Id)); }
+			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate number \"%s\""), *Table.Where(Row, TEXT("Id")), *Id)); }
 			if (XWSignatureSkills::Find(Def.Id))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s「%s」和自带池撞号"), *Table.Where(Row, TEXT("Id")), *Id));
+				OutErrors.Add(FString::Printf(TEXT("%s \"%s\" collides with the signature pool"), *Table.Where(Row, TEXT("Id")), *Id));
 			}
 
 			Def.Name = Table.Get(Row, CName);
-			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 没填"), *Table.Where(Row, TEXT("Name")))); }
-			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s 名字重复「%s」"), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
+			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s is empty"), *Table.Where(Row, TEXT("Name")))); }
+			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate name \"%s\""), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
 
 			XWData::ParseEnumCell(Table, Row, TEXT("Grade"), &GetSkillGradeId, Def.Grade, OutErrors);
 			XWData::ParseEnumCell(Table, Row, TEXT("Kind"), &GetSkillKindId, Def.Kind, OutErrors, /*bAllowEmpty=*/true);
@@ -83,14 +83,14 @@ namespace
 			{
 				if (Def.Kind == ESkillKind::Domain)
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 中立池不收领域"), *Table.Where(Row, TEXT("Kind"))));
+					OutErrors.Add(FString::Printf(TEXT("%s the neutral pool takes no Domain skills"), *Table.Where(Row, TEXT("Kind"))));
 				}
 				const TCHAR* MustFill[] = { TEXT("Weapon"), TEXT("Target"), TEXT("Effect") };
 				for (const TCHAR* Column : MustFill)
 				{
 					if (Table.Get(Row, Table.FindColumn(Column)).IsEmpty())
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s 填了 Kind 就要填"), *Table.Where(Row, Column)));
+						OutErrors.Add(FString::Printf(TEXT("%s required when Kind is set"), *Table.Where(Row, Column)));
 					}
 				}
 			}

@@ -29,7 +29,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FLine L{ T.Get(Row, MomentCol).TrimStartAndEnd(), T.Get(Row, MoodCol).TrimStartAndEnd(), T.Get(Row, TextCol).TrimStartAndEnd() };
-			if (L.Moment.IsEmpty() || L.Text.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 时机和句子不能空")); continue; }
+			if (L.Moment.IsEmpty() || L.Text.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" moment and text must not be empty")); continue; }
 			if (L.Mood != TEXT("Friendly") && L.Mood != TEXT("Neutral") && L.Mood != TEXT("Hostile") && L.Mood != TEXT("Any")) { OutErrors.Add(T.Where(Row, TEXT("Mood")) + TEXT(" must be Friendly / Neutral / Hostile / Any")); continue; }
 			Out.Add(MoveTemp(L));
 		}

@@ -351,7 +351,7 @@ namespace
 	template <typename TEnum, int32 N>
 	FCommandResult FromEnum(TEnum Result, const TCHAR* const (&Codes)[N], const TCHAR* Text)
 	{
-		static_assert(N == (int32)TEnum::Num, "名字表要跟枚举一起改");
+		static_assert(N == (int32)TEnum::Num, "the name table must change together with the enum");
 		const int32 I = (int32)Result;
 		return Make(Result == (TEnum)0, (I >= 0 && I < N) ? Codes[I] : TEXT("?"), Text);
 	}
@@ -416,7 +416,7 @@ namespace
 
 	FCommandResult FromResearch(EResearchResult R)
 	{
-		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "名字表要跟枚举一起改");
+		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "the name table must change together with the enum");
 		return FromEnum(R, ResearchCodes, ResearchTexts[(int32)R]);
 	}
 	FCommandResult FromPolicy(EPolicyChangeResult R) { return FromEnum(R, PolicyCodes, GetPolicyChangeResultName(R)); }
@@ -899,7 +899,7 @@ namespace
 		{
 			FCity* City = World.GetCities().Find(C.City);
 			const FPerson* Dying = World.GetEntities().FindPerson(C.Target);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」存粮见底，选了「%s」饿死"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s ran out of food; chose %s to starve"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
 			if (City) { City->bStarving = false; }
 			World.KillPerson(C.Target);   // 理性回犹格
 			return Ok();
@@ -1323,45 +1323,45 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 {
 	TSharedPtr<FJsonObject> O;
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(Json);
-	if (!FJsonSerializer::Deserialize(Reader, O) || !O.IsValid()) { OutError = TEXT("不是合法的 JSON"); return false; }
+	if (!FJsonSerializer::Deserialize(Reader, O) || !O.IsValid()) { OutError = TEXT("not valid JSON"); return false; }
 
 	Out = FXWCommand();
 	FString Text;
-	if (!O->TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetCommandVerbId, Out.Verb)) { OutError = TEXT("Verb 不认识：") + Text; return false; }
-	if (!O->TryGetStringField(TEXT("Issuer"), Text) || !ParsePerson(World, Text, Out.Issuer)) { OutError = TEXT("Issuer 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("Actor"), Text) && !ParsePerson(World, Text, Out.Actor)) { OutError = TEXT("Actor 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("Source"), Text) && !XWData::FindEnumByName(Text, &GetCommandSourceId, Out.Source)) { OutError = TEXT("Source 不认识：") + Text; return false; }
-	if (O->HasField(TEXT("Tile")) && !ParseTile(World, O->TryGetField(TEXT("Tile")), Out.Tile)) { OutError = TEXT("Tile 要写成 [列, 行]"); return false; }
+	if (!O->TryGetStringField(TEXT("Verb"), Text) || !XWData::FindEnumByName(Text, &GetCommandVerbId, Out.Verb)) { OutError = TEXT("unknown Verb: ") + Text; return false; }
+	if (!O->TryGetStringField(TEXT("Issuer"), Text) || !ParsePerson(World, Text, Out.Issuer)) { OutError = TEXT("unknown Issuer: ") + Text; return false; }
+	if (O->TryGetStringField(TEXT("Actor"), Text) && !ParsePerson(World, Text, Out.Actor)) { OutError = TEXT("unknown Actor: ") + Text; return false; }
+	if (O->TryGetStringField(TEXT("Source"), Text) && !XWData::FindEnumByName(Text, &GetCommandSourceId, Out.Source)) { OutError = TEXT("unknown Source: ") + Text; return false; }
+	if (O->HasField(TEXT("Tile")) && !ParseTile(World, O->TryGetField(TEXT("Tile")), Out.Tile)) { OutError = TEXT("Tile must be [col, row]"); return false; }
 	const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
 	if (O->TryGetArrayField(TEXT("Tiles"), A))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *A)
 		{
 			int32 T = INDEX_NONE;
-			if (!ParseTile(World, V, T)) { OutError = TEXT("Tiles 每项要写成 [列, 行]"); return false; }
+			if (!ParseTile(World, V, T)) { OutError = TEXT("each Tiles item must be [col, row]"); return false; }
 			Out.Tiles.Add(T);
 		}
 	}
-	if (O->TryGetStringField(TEXT("Target"), Text) && !ParsePerson(World, Text, Out.Target)) { OutError = TEXT("Target 不认识：") + Text; return false; }
+	if (O->TryGetStringField(TEXT("Target"), Text) && !ParsePerson(World, Text, Out.Target)) { OutError = TEXT("unknown Target: ") + Text; return false; }
 	if (O->TryGetArrayField(TEXT("People"), A))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *A)
 		{
 			FPersonHandle P;
-			if (!ParsePerson(World, V->AsString(), P)) { OutError = TEXT("People 里的人不认识：") + V->AsString(); return false; }
+			if (!ParsePerson(World, V->AsString(), P)) { OutError = TEXT("unknown person in People: ") + V->AsString(); return false; }
 			Out.People.Add(P);
 		}
 	}
-	if (O->TryGetStringField(TEXT("City"), Text) && !ParseCity(World, Text, Out.City)) { OutError = TEXT("City 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("TargetCity"), Text) && !ParseCity(World, Text, Out.TargetCity)) { OutError = TEXT("TargetCity 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("TargetCiv"), Text) && !ParseCiv(World, Text, Out.TargetCiv)) { OutError = TEXT("TargetCiv 不认识：") + Text; return false; }
-	if (O->TryGetStringField(TEXT("Item"), Text) && !ParseHandleText(Text, Out.Item)) { OutError = TEXT("Item 要写成 下标.代数"); return false; }
+	if (O->TryGetStringField(TEXT("City"), Text) && !ParseCity(World, Text, Out.City)) { OutError = TEXT("unknown City: ") + Text; return false; }
+	if (O->TryGetStringField(TEXT("TargetCity"), Text) && !ParseCity(World, Text, Out.TargetCity)) { OutError = TEXT("unknown TargetCity: ") + Text; return false; }
+	if (O->TryGetStringField(TEXT("TargetCiv"), Text) && !ParseCiv(World, Text, Out.TargetCiv)) { OutError = TEXT("unknown TargetCiv: ") + Text; return false; }
+	if (O->TryGetStringField(TEXT("Item"), Text) && !ParseHandleText(Text, Out.Item)) { OutError = TEXT("Item must be index.generation"); return false; }
 	if (O->TryGetArrayField(TEXT("Items"), A))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *A)
 		{
 			FItemHandle I;
-			if (!ParseHandleText(V->AsString(), I)) { OutError = TEXT("Items 每项要写成 下标.代数"); return false; }
+			if (!ParseHandleText(V->AsString(), I)) { OutError = TEXT("each Items item must be index.generation"); return false; }
 			Out.Items.Add(I);
 		}
 	}
@@ -1377,7 +1377,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		for (const TSharedPtr<FJsonValue>& V : *A)
 		{
 			FDealItem D;
-			if (!V->AsObject().IsValid() || !DealItemFromJson(World, *V->AsObject(), D, OutError)) { if (OutError.IsEmpty()) { OutError = TEXT("交易项要是对象"); } return false; }
+			if (!V->AsObject().IsValid() || !DealItemFromJson(World, *V->AsObject(), D, OutError)) { if (OutError.IsEmpty()) { OutError = TEXT("deal item must be an object"); } return false; }
 			Side.Value->Add(MoveTemp(D));
 		}
 	}

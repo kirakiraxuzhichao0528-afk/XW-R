@@ -421,7 +421,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 			for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); }
 			FPerson* Person = World.GetEntities().FindPerson(Handle);
 			SpendPromotionDivinity(*Person, NextRank(Person->Rank), World.SequenceParams);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」完美晋升失败（成功率 %.1f%%）：安抚物没了，神性剩 %.0f"),
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s failed a perfect promotion (success %.1f%%): appeasements lost, divinity left %.0f"),
 				*Person->Name, Chance * 100.0f, Person->GetHeldDivinity());
 			return EBreakthroughResult::PromotionFailed;
 		}
@@ -458,7 +458,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	}
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FNeutralSkillDef* Skill = XWSignatureSkills::FindGodSkill(GodSkill);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在「%s」晋升为%s：%s｜神赐术式「%s」"), *Person->Name, City ? *City->Name : TEXT("?"),
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s promoted at %s to %s: %s | god skill %s"), *Person->Name, City ? *City->Name : TEXT("?"),
 		GetSequenceRankName(Target), *Gains, Skill ? *Skill->Name : TEXT("?"));
 	{
 		FWorldEvent E;
@@ -677,7 +677,7 @@ int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To, FXWWorld& World)
 	{
 		const FPerson* Taker = World.GetEntities().FindPerson(To);
 		UE_LOG(LogTemp, Log,
-			TEXT("[XW] ⭐⭐ %s 从尸体上取走了 %d 份特质 —— ⚠️ 拿到不等于容纳。"),
+			TEXT("[XW] %s took %d traits from the corpse; holding them is not containing them."),
 			Taker ? *Taker->Name : TEXT("?"), Moved);
 	}
 

@@ -126,15 +126,15 @@ namespace
 			EChronicleKind Kind;
 			if (!XWData::FindEnumByName(T.Get(Row, KindCol).TrimStartAndEnd(), &GetChronicleKindId, Kind))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 不认识的种类：") + T.Get(Row, KindCol));
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown kind: ") + T.Get(Row, KindCol));
 				continue;
 			}
-			if (Seen[(int32)Kind]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" 重复：") + GetChronicleKindName(Kind)); continue; }
+			if (Seen[(int32)Kind]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" duplicate: ") + GetChronicleKindName(Kind)); continue; }
 			FKindInfo Info;
 			Info.Group = T.Get(Row, GroupCol).TrimStartAndEnd();
 			if (!Groups.Contains(Info.Group)) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" must be Civ / Person / World / God: ") + Info.Group); continue; }
 			if (!XWData::ParseInt(T, Row, ImportanceCol, Info.Importance, OutErrors)) { continue; }
-			if (Info.Importance < 1 || Info.Importance > 3) { OutErrors.Add(T.Where(Row, TEXT("Importance")) + TEXT(" 要在 1~3")); continue; }
+			if (Info.Importance < 1 || Info.Importance > 3) { OutErrors.Add(T.Where(Row, TEXT("Importance")) + TEXT(" must be 1~3")); continue; }
 			const FString Audience = T.Get(Row, AudienceCol).TrimStartAndEnd();
 			if (Audience == TEXT("World")) { Info.bWorldWide = true; }
 			else if (Audience != TEXT("Involved")) { OutErrors.Add(T.Where(Row, TEXT("Audience")) + TEXT(" must be World / Involved: ") + Audience); continue; }
@@ -143,8 +143,8 @@ namespace
 			if (!Threshold.IsEmpty())
 			{
 				ESequenceRank Rank;
-				if (Kind != EChronicleKind::Promoted) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 这一类不用门槛（现在只有「晋升」用：填序列名）")); continue; }
-				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankId, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" 不是序列名：") + Threshold); continue; }
+				if (Kind != EChronicleKind::Promoted) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" this kind takes no threshold (only Promoted does: a rank Id)")); continue; }
+				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankId, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" is not a rank Id: ") + Threshold); continue; }
 				Info.Threshold = (int32)Rank;
 			}
 			Out[(int32)Kind] = Info;
@@ -152,7 +152,7 @@ namespace
 		}
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
 		{
-			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("%s 缺种类「%s」"), KindFile, GetChronicleKindName((EChronicleKind)K))); }
+			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("%s missing kind \"%s\""), KindFile, GetChronicleKindName((EChronicleKind)K))); }
 		}
 		KindTable() = MoveTemp(Out);
 		KindsLoaded() = true;
@@ -191,7 +191,7 @@ namespace
 		{
 			if (Field.Key.StartsWith(TEXT("_"))) { continue; }   // 说明
 			EChronicleKind Kind;
-			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindId, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 不认识的种类：%s"), *Field.Key)); continue; }
+			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindId, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json unknown kind: %s"), *Field.Key)); continue; }
 			FKindText& T = Out[(int32)Kind];
 			Seen[(int32)Kind] = true;
 			FString Text;
@@ -202,17 +202,17 @@ namespace
 				for (const TPair<FString, TSharedPtr<FJsonValue>>& V : (*Obj)->Values)
 				{
 					FString Line;
-					if (!V.Value->TryGetString(Line)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」的「%s」不是字符串"), *Field.Key, *V.Key)); continue; }
+					if (!V.Value->TryGetString(Line)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s: \"%s\" is not a string"), *Field.Key, *V.Key)); continue; }
 					if (V.Key == TEXT("Text")) { T.Text = Line; }
 					else if (V.Key.IsNumeric()) { T.ByCount.Add(FCString::Atoi(*V.Key), Line); }
-					else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」的键要是数字（按 Count 取）或 Text：%s"), *Field.Key, *V.Key)); }
+					else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s: keys must be numbers (by Count) or Text: %s"), *Field.Key, *V.Key)); }
 				}
 			}
-			else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json「%s」要是字符串或对象"), *Field.Key)); }
+			else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s must be a string or an object"), *Field.Key)); }
 		}
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
 		{
-			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json 缺种类「%s」"), GetChronicleKindName((EChronicleKind)K))); }
+			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json missing kind %s"), GetChronicleKindName((EChronicleKind)K))); }
 		}
 		TextTable() = MoveTemp(Out);
 	}

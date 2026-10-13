@@ -119,8 +119,8 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetRitualRewardId, D.Reward, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("RewardCoefficient")), D.RewardCoefficient, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" 缺 Id 或 Name")); continue; }
-			if (D.GodDivinityShare < 0.0f || D.GodDivinityShare > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("GodDivinityShare")) + TEXT(" 要在 0~1")); continue; }
+			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id or Name")); continue; }
+			if (D.GodDivinityShare < 0.0f || D.GodDivinityShare > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("GodDivinityShare")) + TEXT(" must be 0~1")); continue; }
 			Out.Add(MoveTemp(D));
 		}
 		Storage() = MoveTemp(Out);
@@ -221,7 +221,7 @@ namespace
 			XWItems::Destroy(World, Run.Item);
 			const float ToTreasury = Reason * Mult;
 			Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的「%s」主持%s，供奉了「%s」：理性 %.0f 归%s，国库神性 +%.0f（回报 ×%.1f）"),
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s performs %s, offering %s: reason %.0f to %s, treasury divinity +%.0f (return x%.1f)"),
 				*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *ItemName, Reason, God ? *God->Name : TEXT("?"), ToTreasury, Mult);
 			XWOracles::OnRitual(World, Offering);
 			return;
@@ -263,7 +263,7 @@ namespace
 			}
 		}
 		if (Run.Luxuries.Num() > 0) { Extra += FString::Printf(TEXT("；附带奇珍 %d 份，回报 ×%.1f"), Run.Luxuries.Num(), Mult); }
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」的「%s」主持%s，献了「%s」：理性 %.0f 归%s，神性 %.0f 给神、%.0f 进国库%s"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s performs %s, sacrificing %s: reason %.0f to %s, divinity %.0f to the god, %.0f to the treasury%s"),
 			*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *VictimName, Reason, God ? *God->Name : TEXT("?"), ToGod, ToTreasury, *Extra);
 		if (Victim->IsMonster())
 		{
@@ -609,7 +609,7 @@ FCommandResult Start(FXWWorld& World, FPersonHandle HostHandle, const FXWCommand
 	Host->AttacksLeft = 0;
 	World.Rituals.Add(Run);
 	const FString LuxText = C.Ids.Num() > 0 ? FString::Printf(TEXT("，附带奇珍 %d 份"), C.Ids.Num()) : FString();
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」开始主持%s，献「%s」：共 %d 回合、每回合国库神性 −%.0f%s"), *Host->Name, *Def->Name, *VictimName, Run.TurnsTotal, Run.PerTurn, *LuxText);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s starts %s, sacrificing %s: %d turns, treasury divinity -%.0f per turn%s"), *Host->Name, *Def->Name, *VictimName, Run.TurnsTotal, Run.PerTurn, *LuxText);
 	return Result(true, TEXT("Ok"), FString::Printf(TEXT("%s开始了：共 %d 回合，每回合国库神性 −%.0f%s"), *Def->Name, Run.TurnsTotal, Run.PerTurn, *LuxText));
 }
 
@@ -637,7 +637,7 @@ void Tick(FXWWorld& World)
 		else if (Run.TurnsDone < Run.TurnsTotal && Civ->GetTreasury(EYieldType::Divinity) < Run.PerTurn) { Why = TEXT("国库神性付不起"); }
 		if (!Why.IsEmpty())
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」主持的%s作废了：%s（已花的不退）"), *NameOf(World, Run.Host), Def ? *Def->Name : TEXT("仪式"), *Why);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s cancelled: %s (spent costs not refunded)"), *NameOf(World, Run.Host), Def ? *Def->Name : TEXT("ritual"), *Why);
 			continue;
 		}
 		if (Run.TurnsDone < Run.TurnsTotal)
@@ -683,7 +683,7 @@ void TickGroundLoot(FXWWorld& World)
 			const FResourceDefinition* Def = XWResources::Find(Pile.Resources[R]);
 			Got += FString::Printf(TEXT("%s%s %d"), Got.IsEmpty() ? TEXT("") : TEXT("、"), Def ? *Def->DisplayName : *Pile.Resources[R].ToString(), Pile.Counts[R]);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」在第 %d 格捡到 %s，归「%s」"), *Finder, Pile.Tile, *Got, *Civ->Name);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s at tile %d picked up %s for %s"), *Finder, Pile.Tile, *Got, *Civ->Name);
 		World.GroundLoot.RemoveAt(I);
 	}
 }

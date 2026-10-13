@@ -152,14 +152,14 @@ namespace
 			const FString& Id = Table.Get(Row, CId);
 			if (!Id.StartsWith(TEXT("Skill.")) || !Id.Mid(6).IsNumeric())
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s 要写成 Skill.<率土编号>，写的是「%s」"), *Table.Where(Row, TEXT("Id")), *Id));
+				OutErrors.Add(FString::Printf(TEXT("%s must be Skill.<number>, got \"%s\""), *Table.Where(Row, TEXT("Id")), *Id));
 			}
 			Def.Id = FName(*Id);
-			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s 编号重复「%s」"), *Table.Where(Row, TEXT("Id")), *Id)); }
+			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate number \"%s\""), *Table.Where(Row, TEXT("Id")), *Id)); }
 
 			Def.Name = Table.Get(Row, CName);
-			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s 没填"), *Table.Where(Row, TEXT("Name")))); }
-			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s 名字重复「%s」"), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
+			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s is empty"), *Table.Where(Row, TEXT("Name")))); }
+			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate name \"%s\""), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
 
 			int32 Choice = 0;
 			if (XWData::ParseChoice(Table, Row, CGrade, Grades, Choice, OutErrors)) { Def.Grade = (ESkillGrade)Choice; }
@@ -174,7 +174,7 @@ namespace
 			{
 				if (Def.Kind != ESkillKind::Domain)
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 只有领域能填持续回合"), *Table.Where(Row, TEXT("Duration"))));
+					OutErrors.Add(FString::Printf(TEXT("%s only Domain skills take Duration"), *Table.Where(Row, TEXT("Duration"))));
 				}
 				XWData::ParseInt(Table, Row, CDuration, Def.Duration, OutErrors);
 			}
@@ -185,7 +185,7 @@ namespace
 				Def.Pathway = FName(*Pathway);
 				if (!XWPantheonContent::FindPathway(Def.Pathway))
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s 没有途径「%s」"), *Table.Where(Row, TEXT("Pathway")), *Pathway));
+					OutErrors.Add(FString::Printf(TEXT("%s no pathway \"%s\""), *Table.Where(Row, TEXT("Pathway")), *Pathway));
 				}
 			}
 

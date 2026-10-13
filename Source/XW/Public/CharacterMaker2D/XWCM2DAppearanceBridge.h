@@ -78,8 +78,8 @@ namespace XWCM2DAppearance
 // ---------------------------------------------------------------------------
 #define XW_CHECK_SLOT(Name) \
 	static_assert((int32)EAppearanceSlot::Name == (int32)EXWCM2DPartsType::Name, \
-		"EAppearanceSlot 与 EXWCM2DPartsType 的 " #Name " 序号对不上 —— " \
-		"⚠️ 两个枚举必须逐项一致，否则外观会整体错位")
+		"EAppearanceSlot and EXWCM2DPartsType disagree on " #Name ": " \
+		"the two enums must match item by item, or every appearance shifts")
 
 XW_CHECK_SLOT(Eye);
 XW_CHECK_SLOT(Hair);
@@ -101,9 +101,9 @@ XW_CHECK_SLOT(HelmetHair);
 XW_CHECK_SLOT(Skin);
 
 static_assert((int32)EAppearanceSlot::Num == (int32)EXWCM2DPartsType::Count,
-	"槽位总数对不上 —— ⚠️ 有人加了槽但只加在一边");
+	"slot counts differ: a slot was added on one side only");
 
 static_assert((int32)EAppearanceColor::Num == (int32)EXWCM2DColorTarget::Count,
-	"染色目标总数对不上");
+	"dye target counts differ");
 
 #undef XW_CHECK_SLOT

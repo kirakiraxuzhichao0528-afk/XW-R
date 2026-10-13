@@ -91,12 +91,12 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Habitat"), &GetMonsterHabitatId, D.Habitat, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" 没填或重复")); continue; }
-			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" 没填或重复")); continue; }
-			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" 要在 1~3")); continue; }
-			if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" 要填 突袭 / 阵战 / 远射")); continue; }
-			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" 至少 1")); continue; }
-			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" 要大于 0")); continue; }
+			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3")); continue; }
+			if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" must be Raid / Melee / Ranged")); continue; }
+			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" at least 1")); continue; }
+			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" must be > 0")); continue; }
 			Ids.Add(D.Id);
 			Names.Add(D.Name);
 			Out.Add(D);
@@ -131,11 +131,11 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("StrategicCount")), D.StrategicCount, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("StrategicChance")), D.StrategicChance, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Tier < 1 || D.Tier > 3 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" 要在 1~3、不能重复")); continue; }
-			if (D.LuxuryCount < 0 || D.StrategicCount < 0) { OutErrors.Add(T.Where(Row) + TEXT(" 份数不能是负的")); continue; }
+			if (D.Tier < 1 || D.Tier > 3 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3 and unique")); continue; }
+			if (D.LuxuryCount < 0 || D.StrategicCount < 0) { OutErrors.Add(T.Where(Row) + TEXT(" units must not be negative")); continue; }
 			if (D.LuxuryChance < 0.0f || D.LuxuryChance > 100.0f || D.StrategicChance < 0.0f || D.StrategicChance > 100.0f)
 			{
-				OutErrors.Add(T.Where(Row) + TEXT(" 几率要在 0~100"));
+				OutErrors.Add(T.Where(Row) + TEXT(" chance must be 0~100"));
 				continue;
 			}
 			D.LuxuryChance /= 100.0f;
@@ -145,7 +145,7 @@ namespace
 		}
 		for (int32 Tier = 1; Tier <= 3; ++Tier)
 		{
-			if (!Seen.Contains(Tier)) { OutErrors.Add(FString::Printf(TEXT("%s 缺第 %d 档"), DropFile, Tier)); }
+			if (!Seen.Contains(Tier)) { OutErrors.Add(FString::Printf(TEXT("%s missing tier %d"), DropFile, Tier)); }
 		}
 		DropStorage() = MoveTemp(Out);
 		DropLoaded() = true;
@@ -177,16 +177,16 @@ namespace
 					const FNeutralSkillDef* Skill = D.Skill.IsNone() ? nullptr : XWNeutralSkills::Find(D.Skill);
 					if (!D.Skill.IsNone() && (!Skill || !Skill->IsConverted()))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s「%s」的战法「%s」不在 NeutralSkills.csv 里或还没换算"), File, *D.Name, *D.Skill.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s %s skill \"%s\" is not in NeutralSkills.csv or not converted yet"), File, *D.Name, *D.Skill.ToString()));
 					}
 					if (D.LuxurySet.IsNone() || !XWImprovements::Find(D.LuxurySet))
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s「%s」的奇珍套「%s」不在 Improvements.csv 里"), File, *D.Name, *D.LuxurySet.ToString()));
+						OutErrors.Add(FString::Printf(TEXT("%s %s luxury set \"%s\" is not in Improvements.csv"), File, *D.Name, *D.LuxurySet.ToString()));
 						continue;
 					}
 					TArray<FName> Lux;
 					GetLuxuriesOf(D.LuxurySet, Lux);
-					if (Lux.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s「%s」的奇珍套「%s」改良不了任何奇珍"), File, *D.Name, *D.LuxurySet.ToString())); }
+					if (Lux.Num() == 0) { OutErrors.Add(FString::Printf(TEXT("%s %s luxury set \"%s\" improves no luxury"), File, *D.Name, *D.LuxurySet.ToString())); }
 				}
 			});
 		}
@@ -252,7 +252,7 @@ FPersonHandle Spawn(FXWWorld& World, FName Species, int32 Tile)
 
 	FPerson* Placed = World.GetEntities().FindPerson(Handle);
 	Placed->Name = FString::Printf(TEXT("%s·%d"), *Def->Name, Handle.Index);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」出现在第 %d 格（血 %.0f）"), *Placed->Name, Tile, Def->Blood);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s appeared at tile %d (blood %.0f)"), *Placed->Name, Tile, Def->Blood);
 	return Handle;
 }
 
@@ -441,7 +441,7 @@ bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
 	World.GetMapMutable().SetImprovementPillaged(Tile, true);
 	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
 	const FPerson* P = World.GetEntities().FindPerson(By);
-	UE_LOG(LogTemp, Log, TEXT("[XW] 「%s」破坏了第 %d 格的%s"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("改良"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）
 		E.Kind = EWorldEventKind::ImprovementPillaged;
@@ -472,7 +472,7 @@ namespace
 			Nest.Raiders.Add(Self);
 			Nest.LastSpawnTurn = World.GetCurrentTurn();   // 从报信这一回合起算放怪间隔
 			const FCity* City = World.GetCities().Find(Nest.Target);
-			UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的巢穴：斥候报信，转入袭击「%s」"), Nest.Tile, City ? *City->Name : TEXT("?"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] Nest at tile %d: scout reported, raiding %s"), Nest.Tile, City ? *City->Name : TEXT("?"));
 		};
 
 		FMonsterNest& Nest = World.MonsterNests[NestIndex];
@@ -685,7 +685,7 @@ int32 CreateNest(FXWWorld& World, int32 Tile)
 	if (!Nest.Mother.IsSet()) { return INDEX_NONE; }
 	Nest.Scout = SpawnNear(World, Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ true));
 	Nest.LastSpawnTurn = World.GetCurrentTurn();
-	UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格出现巢穴（%s）"), Tile, GetMonsterHabitatName(Nest.Habitat));
+	UE_LOG(LogTemp, Log, TEXT("[XW] Nest appeared at tile %d (%s)"), Tile, GetMonsterHabitatName(Nest.Habitat));
 	return World.MonsterNests.Add(MoveTemp(Nest));
 }
 
@@ -813,7 +813,7 @@ int32 TickFusions(FXWWorld& World)
 		Fusion->Name = FString::Printf(TEXT("骸%s·%d"), Def ? *Def->Name.RightChop(1) : TEXT("?"), H.Index);
 		Fusion->MonsterMaxBlood = Eaten;
 		Fusion->BoundReason = Eaten;
-		UE_LOG(LogTemp, Log, TEXT("[XW] 第 %d 格的散落神性生出「%s」（血 %.1f）"), Tile, *Fusion->Name, Eaten);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Scattered divinity at tile %d spawned %s (blood %.1f)"), Tile, *Fusion->Name, Eaten);
 		++Made;
 	}
 	return Made;
