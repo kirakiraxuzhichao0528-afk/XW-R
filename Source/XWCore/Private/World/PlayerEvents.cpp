@@ -94,6 +94,29 @@ namespace
 		E.Civ = Other;
 		return E;
 	}
+
+	/** 这座城现在有能排进生产队列的东西：区域、建筑、构筑神迹、修复（和城市面板的可建列表同一份局面）。项目不进生产队列，不算 */
+	bool HasSomethingToEnqueue(const FXWWorld& World, FCityHandle City)
+	{
+		const FCityObservation Obs = XWObserve::ObserveCity(World, City);
+		if (Obs.DistrictSites.Num() > 0 || Obs.WonderSites.Num() > 0) { return true; }
+		return Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueRepair; });
+	}
+
+	/** 这回合给他下过、而且成了的移动 / 前往 / 攻击（A-7c）：玩家下的才算（场景测试、开发命令同玩家），规则替托管的人下的不算 */
+	bool OrderedThisTurn(const FXWWorld& World, FPersonHandle H)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		for (int32 I = World.CommandLog.Num() - 1; I >= 0; --I)   // 日志按时间追加：从尾往前看到更早的回合就停
+		{
+			const FCommandLogEntry& E = World.CommandLog[I];
+			if (E.Turn > Turn) { continue; }   // 逆流之门回退过：后来那几回合的记录不算
+			if (E.Turn < Turn) { break; }
+			if (E.Issuer != H || !E.Result.bOk || E.Source == ECommandSource::Rule || E.Source == ECommandSource::Model) { continue; }
+			if (E.Verb == ECommandVerb::Move || E.Verb == ECommandVerb::GoTo || E.Verb == ECommandVerb::Attack) { return true; }
+		}
+		return false;
+	}
 }
 
 const FPlayerEventDef* FindDef(FName Kind)
@@ -158,7 +181,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 	}
 
-	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战；精英自己行动，商人走商路，都不算
+	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；精英自己行动，商人走商路，都不算
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -166,6 +189,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
+		if (OrderedThisTurn(World, H)) { continue; }
 		Out.Add(ForPerson(World, TEXT("Idle"), H));
 	}
 
@@ -187,7 +211,12 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	{
 		const FCity* City = World.GetCities().Find(H);
 		if (!City) { continue; }
-		if (City->ProductionQueue.Num() == 0) { Out.Add(ForCity(World, TEXT("Production"), H)); }
+		if (City->ProductionQueue.Num() == 0)
+		{
+			FPlayerEvent E = ForCity(World, TEXT("Production"), H);
+			if (!HasSomethingToEnqueue(World, H)) { E.bBlocking = false; }   // 一样都排不了：只提醒，不挡回合
+			Out.Add(MoveTemp(E));
+		}
 		if (City->UnrestTurn != INDEX_NONE)
 		{
 			FPlayerEvent E = ForCity(World, TEXT("FaithUnrest"), H);

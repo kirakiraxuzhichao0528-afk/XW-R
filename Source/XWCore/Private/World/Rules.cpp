@@ -1192,17 +1192,33 @@ namespace
 		return false;
 	}
 
+	/** 托管的人遇险：「遇敌回撤距离」以内（也在观察半径内）正看着的格上有站着的敌人。托管途中停下、下令托管那一刻都看这一条（A-7d） */
+	bool DelegateThreatNear(const FXWWorld& World, FPersonHandle Handle, const FPerson& P)
+	{
+		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
+		if (!Known || !P.IsOnMap()) { return false; }
+		const int32 Danger = FMath::Min((int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")), World.AIParams.ObsRadius);
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(P.TileIndex, Danger, Disk);
+		for (int32 Tile : Disk)
+		{
+			if (!Known->IsVisible(Tile)) { continue; }
+			for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Tile))
+			{
+				const FPerson* O = World.GetEntities().FindPerson(Other);
+				if (Other != Handle && O && !O->IsIncapacitated() && XWDiplomacy::AreHostile(World, P, *O)) { return true; }
+			}
+		}
+		return false;
+	}
+
 	/** 托管的人这回合做什么：遇险或做完一件就放下工作、原地停下（不回城、不打），等玩家 */
 	void RunDelegated(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
 		FPersonJob* Job = World.PersonJobs.Find(Handle);
 		if (!Job) { return; }
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Handle);
-		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"));
-		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger](const FObservedPerson& O)
-		{
-			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
-		});
+		const bool bThreat = DelegateThreatNear(World, Handle, P);
 		FJobEnd WhyEnd;
 		bool bGoing = false;
 		if (bThreat) { WhyEnd.Set(TEXT("ThreatNearby")); }
@@ -4055,6 +4071,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P->Civilization);
 	if (!Civ || !Knowledge) { OutWhy = TEXT("没有文明"); return false; }
+	if (DelegateThreatNear(World, Person, *P)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.ThreatNearby")); return false; }   // 托管了也会当场停下，不如直接说
 	Job = FPersonJob();
 	Job.Kind = Kind;
 	Job.SinceTurn = World.GetCurrentTurn();   // 不记出发城：玩家托管的人不算进城的外派、精英名单

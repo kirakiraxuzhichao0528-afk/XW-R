@@ -4,10 +4,10 @@ YogCapital,选首都,Block,Yes,选一块土地建首都,开局（A-4c）
 AdamChild,亚当之子,Block,Yes,亚当孕育的孩子在等你挑,开局（A-4d）
 Story,剧情待选,Block,Yes,{Subject},剧情对话（A-3f2）
 BattleTurn,轮到出手,Block,Yes,交战中轮到「{Subject}」出手,A-6b：选中他、右键敌人攻击、空格空过；没动的回合收尾时空过
-Idle,有人没命令,Block,Yes,「{Subject}」在等你下令,A-7c：普通人站在地图上、还有移动力，没在前往、没待命、不在交战（精英自己行动，不算）；人物面板下令或待命（空格）
+Idle,有人没命令,Block,Yes,「{Subject}」在等你下令,A-7c：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合没被玩家下过移动 / 攻击（精英自己行动，不算）；人物面板下令或待命（空格）
 BattleTurnCity,城轮到出手,Block,Yes,交战中轮到城「{Subject}」出手,A-8e：城市面板「城防」页出手或空过；没动的回合收尾时空过
 Research,选研究,Block,Yes,{Subject}没在研究,A-9b：星位图
-Production,选生产,Block,Yes,「{Subject}」的生产队列空了,A-8a：城市面板「产出」页的可建列表
+Production,选生产,Block,Yes,「{Subject}」的生产队列空了,A-8a：城市面板「产出」页的可建列表；一样都排不了（项目不算）只提醒不挡
 DealOffer,交易提议,Block,Yes,「{Subject}」提了一份交易，等你答复,外交面板里答（玩家介入 E-4c；完整谈判桌 E-4d）
 PeaceOffer,议和提议,Block,Yes,「{Subject}」提议议和，等你答复,外交面板里答（玩家介入 E-4c）
 FaithUnrest,信仰动荡,Block,Yes,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）,A-8e：城市面板「城防」页；犹格不能迁徙、不到期（B-b）；「先拖着」= 先不管（B-d）

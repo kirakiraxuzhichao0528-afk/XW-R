@@ -1512,7 +1512,7 @@ FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
 
 void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 {
-	if (Person != SelectedPerson) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; }   // 换了人，「换…」列表收起（E-6a）
+	if (Person != SelectedPerson) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; PersonAim = 0; }   // 换了人，「换…」列表收起（E-6a）、选目标取消
 	SelectedPerson = Person;
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();
@@ -1993,7 +1993,13 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 		OnCityPanelEntry(Entry);
 		return;
 	}
-	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }   // 移动、攻击：目标靠右键点
+	if (Action.bAimMove || Action.bAimAttack)   // 移动、攻击：进选目标，下一次左键点格下令
+	{
+		PersonAim = Action.bAimAttack ? 2 : 1;
+		ShowToast(FText::FromString(Action.Hint), false);
+		return;
+	}
+	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
@@ -2235,6 +2241,14 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
 	if (bPlacing) { OnPlacementClick(Tile); return; }   // 放置区域、构筑神迹时左键归放置（A-8b）
+	if (PersonAim != 0 && SelectedPerson.IsSet())   // 人物面板点了「移动」「攻击」：这一下左键就是下令（同右键）
+	{
+		if (PersonAim == 2 && !IsEnemyTargetTile(Tile)) { ShowToast(XWText::Get(TEXT("Demo.AimNeedEnemy")), true); return; }   // 攻击没点到敌人：留在选目标
+		PersonAim = 0;
+		OrderSelectedTo(Tile);
+		return;
+	}
+	PersonAim = 0;
 	// 点横幅或市中心格：选城（A-6c）
 	FCityHandle City = FindBannerAtMouse();
 	if (!City.IsSet())
@@ -2277,6 +2291,7 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 	{
 		if (RightDrag < 3.0f && bPlacing && PlaceEntry.bAim && PlaceEntry.PlaceTiles.Contains(RightPressTile)) { OnPlacementClick(RightPressTile); }   // 城出手瞄准：右键敌人就打（A-8e）
 		else if (RightDrag < 3.0f && bPlacing) { EndPlacement(); }   // 放置模式：右键单击取消（A-8b）
+		else if (RightDrag < 3.0f && PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); }   // 「移动」「攻击」选目标：右键单击取消
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
 		RightPressTile = INDEX_NONE;
 	}
@@ -3887,6 +3902,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
 		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
+		if (PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); return; }   // 再退出「移动」「攻击」选目标
 		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
 		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
 		OpenPauseMenu();

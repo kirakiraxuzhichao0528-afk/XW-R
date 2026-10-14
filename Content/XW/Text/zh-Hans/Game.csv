@@ -10,6 +10,8 @@ Common.QuestionMark,？
 
 Demo.AbilityNoTarget,这一格没有能选的目标
 Demo.AbilityPick,{Ability}：{Hint}（Esc 取消）
+Demo.AimCancelled,已取消选目标
+Demo.AimNeedEnemy,要点朱砂范围里的敌人或敌城（右键或 Esc 取消）
 Demo.AttackPreview,普攻预计 {Damage}
 Demo.AutosaveFailed,自动存档失败
 Demo.Autosaved,已自动存档（第 {Turn} 回合）

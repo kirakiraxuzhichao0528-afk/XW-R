@@ -400,6 +400,8 @@ private:
 	int32 RightPressTile = INDEX_NONE;
 	float RightDrag = 0.0f;
 	double SelectionRefreshedAt = 0.0;
+	/** 人物面板点了「移动」/「攻击」后的选目标：0 = 没有，1 = 移动，2 = 攻击；下一次左键点格就下令，右键或 Esc 取消，换人也取消 */
+	uint8 PersonAim = 0;
 	FPersonHandle FindOwnPersonAt(int32 Tile) const;
 	void RefreshSelectionHighlights();
 	void UpdatePathPreview();

@@ -303,6 +303,7 @@ Rule.JobEnd.TargetCityClosed,目标城不能传了，附近没有别的城
 Rule.JobEnd.TargetGone,目标没了（打掉或走掉）
 Rule.JobEnd.TeamBroken,队伍散了
 Rule.JobEnd.ThreatNearby,附近有敌人，停下等你决定
+Rule.Delegate.ThreatNearby,附近有敌人，先处理掉再托管
 Rule.JobEnd.TooFewLeft,人不够了，收队
 Rule.JobEnd.TooLong,出征太久，收队
 Rule.JobEnd.TriedCleared,闯了一次：通关了

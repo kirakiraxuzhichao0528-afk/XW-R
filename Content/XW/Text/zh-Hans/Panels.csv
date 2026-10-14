@@ -342,7 +342,7 @@ PersonPanel.Abilities,能力
 PersonPanel.AbilityStep,在 {Step} 做
 PersonPanel.AdamChild,亚当之子
 PersonPanel.Attack,攻击
-PersonPanel.AttackHint,右键点朱砂范围里的敌人或敌城
+PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
 PersonPanel.CancelDelegate,取消托管
 PersonPanel.Choose,换…
 PersonPanel.ChooseGear,换{Slot}：首都库里的装备
@@ -366,7 +366,7 @@ PersonPanel.IsDowned,倒下了
 PersonPanel.KeyOfGate,门之钥
 PersonPanel.LeaveCity,出城
 PersonPanel.Move,移动
-PersonPanel.MoveHint,右键点一格：走过去，一回合到不了就记成目的地
+PersonPanel.MoveHint,左键点一格：走过去，一回合到不了就记成目的地（右键或 Esc 取消）；不按按钮时右键点格直接走
 PersonPanel.Movement,移动力 {Left} / {Max} · 攻击 {Attacks} 次 · 射程 {Range}
 PersonPanel.NoAttackLeft,这回合攻击次数用完了
 PersonPanel.NoGearForSlot,（没有这个槽能用的）

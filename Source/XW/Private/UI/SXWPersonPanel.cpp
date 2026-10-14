@@ -320,11 +320,13 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		FXWPanelAction& Move = Out.Actions.AddDefaulted_GetRef();
 		Move.Label = XWText::Str(TEXT("PersonPanel.Move"));
 		Move.Hint = XWText::Str(TEXT("PersonPanel.MoveHint"));
+		Move.bAimMove = true;
 		Move.bEnabled = P->IsOnMap() && P->IsStanding() && P->MovementLeft > 0.0f;
 		Move.Reason = !P->IsOnMap() ? XWText::Str(TEXT("PersonPanel.NotOnMap")) : !P->IsStanding() ? XWText::Str(TEXT("PersonPanel.IsDowned")) : XWText::Str(TEXT("PersonPanel.NoMoveLeft"));
 		FXWPanelAction& Attack = Out.Actions.AddDefaulted_GetRef();
 		Attack.Label = XWText::Str(TEXT("PersonPanel.Attack"));
 		Attack.Hint = XWText::Str(TEXT("PersonPanel.AttackHint"));
+		Attack.bAimAttack = true;
 		Attack.bEnabled = P->IsOnMap() && P->IsStanding() && P->AttacksLeft > 0;
 		Attack.Reason = !P->IsOnMap() ? XWText::Str(TEXT("PersonPanel.NotOnMap")) : !P->IsStanding() ? XWText::Str(TEXT("PersonPanel.IsDowned")) : XWText::Str(TEXT("PersonPanel.NoAttackLeft"));
 	}

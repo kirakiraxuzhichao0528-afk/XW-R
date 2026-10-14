@@ -18,10 +18,13 @@ struct FXWPanelAction
 	bool bEnabled = false;
 	/** 灰着时鼠标停上去写的原因（`XWCommand::Check` 给的） */
 	FString Reason;
-	/** 点了下哪条指令；bHasCommand = false 的只出提示（移动、攻击：目标靠右键点） */
+	/** 点了下哪条指令；bHasCommand = false 的只出提示 */
 	bool bHasCommand = false;
 	FXWCommand Command;
 	FString Hint;
+	/** 「移动」「攻击」：点了进选目标，下一次左键点格下令（右键点格直接下令照旧） */
+	bool bAimMove = false;
+	bool bAimAttack = false;
 	/** 主角的主动能力（C-1d）：点了进选目标模式 */
 	FName Ability;
 	/** 有问必答问哪一问（C-1e） */
