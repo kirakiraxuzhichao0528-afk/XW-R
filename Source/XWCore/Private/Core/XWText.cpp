@@ -102,7 +102,7 @@ void Reload(TArray<FString>& OutErrors)
 	Dirs.Sort();
 	for (const FString& Culture : Dirs)
 	{
-		if (Culture == TEXT("Story")) { continue; }   // 剧情表另有读法（T-6 再按语言分目录）
+		if (Culture == TEXT("Story")) { continue; }   // 中文剧情表的目录（剧情表另有读法；别的语言的剧情覆盖层在 <语言>/Story/，那里不是 csv，这里也不读）
 		FTextTableMap Map;
 		LoadLanguage(Culture, Map, OutErrors);
 		if (Map.Num() > 0 || Culture == SourceLanguage) { Tables().Add(Culture, MoveTemp(Map)); }

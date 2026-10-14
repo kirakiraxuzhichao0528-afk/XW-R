@@ -388,6 +388,11 @@ namespace
 		TArray<FStorySpeaker> Speakers;
 		bool bLoaded = false;
 		int32 Generation = 0;
+		/** 中文原文的副本（日语版 T-6a）：切语言时先还原成它，再盖上那种语言的覆盖层 */
+		TArray<FStoryDef> Source;
+		TArray<FStorySpeaker> SourceSpeakers;
+		/** 盖覆盖层时文字表的修订号：变了（切语言、重读）就重盖 */
+		uint32 TextRevision = 0;
 	};
 
 	FTable& Table()
@@ -396,9 +401,20 @@ namespace
 		return T;
 	}
 
+	void ApplyLanguage(TArray<FString>& OutErrors);   // 定义在下面（日语版 T-6a）
+
 	void EnsureLoaded()
 	{
-		if (Table().bLoaded) { return; }
+		if (Table().bLoaded)
+		{
+			if (Table().TextRevision != XWText::GetRevision())   // 切了语言或重读了文字表：重盖覆盖层
+			{
+				TArray<FString> Errors;
+				ApplyLanguage(Errors);
+				XWData::LogErrors(TEXT("Story"), Errors);
+			}
+			return;
+		}
 		TArray<FString> Errors;
 		Reload(Errors);
 		XWData::LogErrors(TEXT("Story"), Errors);
@@ -1118,6 +1134,165 @@ FString GetStoryDir()
 	return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW") / TEXT("Text") / TEXT("Story"));
 }
 
+namespace
+{
+	/**
+	 * 剧情表的语言覆盖层（日语版 T-6a，规格 12「剧情表」）。
+	 * 中文原文写在 `Text/Story/` 的剧情文件里；别的语言放 `Text/<语言>/Story/*.json`，只含文字，按剧情 Id、第几页、第几个选项对上：
+	 * `{"Version": 1, "Stories": {"<剧情 Id>": {"Title": "…", "Summary": "…", "Pages": [{"Text": "…", "Options": ["…", "…"]}]}}, "Speakers": {"<说话人 Id>": "…"}}`。
+	 * 没写或写空的显示中文。对不上的（没有这段剧情、页或选项多了、占位符和中文不一样）报错并跳过那一条
+	 */
+	struct FPageText { FString Text; TArray<FString> Options; };
+	struct FStoryText { FString Title; FString Summary; TArray<FPageText> Pages; };
+	struct FOverlay { TMap<FString, FStoryText> Stories; TMap<FString, FString> Speakers; };
+
+	/** 文字里的占位符（`{Hero.Name}` 这类），排好序 */
+	TArray<FString> Placeholders(const FString& Text)
+	{
+		TArray<FString> Out;
+		int32 From = 0;
+		while (true)
+		{
+			const int32 Open = Text.Find(TEXT("{"), ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
+			const int32 Close = Open == INDEX_NONE ? INDEX_NONE : Text.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Open);
+			if (Close == INDEX_NONE) { break; }
+			Out.Add(Text.Mid(Open, Close - Open + 1));
+			From = Close + 1;
+		}
+		Out.Sort();
+		return Out;
+	}
+
+	/** 覆盖一条文字：空的不盖；占位符和中文对不上的报错、不盖 */
+	void Cover(FString& Target, const FString& Source, const FString& Text, const FString& Where, TArray<FString>& OutErrors)
+	{
+		if (Text.IsEmpty()) { return; }
+		if (Placeholders(Text) != Placeholders(Source))
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s: placeholders differ from the source text"), *Where));
+			return;
+		}
+		Target = Text;
+	}
+
+	/** 读一种语言的覆盖层（目录不存在 = 没有覆盖层） */
+	void LoadOverlay(const FString& Culture, FOverlay& Out, TArray<FString>& OutErrors)
+	{
+		const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW") / TEXT("Text") / Culture / TEXT("Story"));
+		TArray<FString> Files;
+		IFileManager::Get().FindFiles(Files, *(Dir / TEXT("*.json")), true, false);
+		Files.Sort();
+		for (const FString& File : Files)
+		{
+			const FString Name = Culture / TEXT("Story") / File;
+			TSharedPtr<FJsonObject> Root;
+			if (!ReadJsonFile(Dir / File, Name, Root, OutErrors)) { continue; }
+			const TSharedPtr<FJsonObject>* Stories = nullptr;
+			if (Root->TryGetObjectField(TEXT("Stories"), Stories))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Stories)->Values)
+				{
+					const TSharedPtr<FJsonObject>* Obj = nullptr;
+					if (!Entry.Value->TryGetObject(Obj)) { OutErrors.Add(FString::Printf(TEXT("%s · %s: must be an object"), *Name, *Entry.Key)); continue; }
+					if (Out.Stories.Contains(Entry.Key)) { OutErrors.Add(FString::Printf(TEXT("%s · %s: duplicate story"), *Name, *Entry.Key)); continue; }
+					FStoryText T;
+					T.Title = GetString(*Obj, TEXT("Title"));
+					T.Summary = GetString(*Obj, TEXT("Summary"));
+					const TArray<TSharedPtr<FJsonValue>>* Pages = nullptr;
+					if ((*Obj)->TryGetArrayField(TEXT("Pages"), Pages))
+					{
+						for (const TSharedPtr<FJsonValue>& PV : *Pages)
+						{
+							FPageText Page;
+							const TSharedPtr<FJsonObject>* PO = nullptr;
+							if (PV->TryGetObject(PO))
+							{
+								Page.Text = GetString(*PO, TEXT("Text"));
+								const TArray<TSharedPtr<FJsonValue>>* Options = nullptr;
+								if ((*PO)->TryGetArrayField(TEXT("Options"), Options))
+								{
+									for (const TSharedPtr<FJsonValue>& OV : *Options) { FString S; OV->TryGetString(S); Page.Options.Add(S.TrimStartAndEnd()); }
+								}
+							}
+							T.Pages.Add(MoveTemp(Page));
+						}
+					}
+					Out.Stories.Add(Entry.Key, MoveTemp(T));
+				}
+			}
+			const TSharedPtr<FJsonObject>* Speakers = nullptr;
+			if (Root->TryGetObjectField(TEXT("Speakers"), Speakers))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Speakers)->Values)
+				{
+					FString S; Entry.Value->TryGetString(S);
+					Out.Speakers.Add(Entry.Key, S.TrimStartAndEnd());
+				}
+			}
+		}
+	}
+
+	/** 把覆盖层盖到剧情表上（剧情表已经是中文原文）；对不上的报错 */
+	void Overlay(const FString& Culture, TArray<FStoryDef>& Stories, TArray<FStorySpeaker>& Speakers, const TArray<FStoryDef>& Source, const TMap<FString, int32>& IdToIndex, TArray<FString>& OutErrors)
+	{
+		FOverlay O;
+		LoadOverlay(Culture, O, OutErrors);
+		for (const TPair<FString, FStoryText>& Entry : O.Stories)
+		{
+			const FString Where = Culture / TEXT("Story") + TEXT(" · ") + Entry.Key;
+			const int32* Index = IdToIndex.Find(Entry.Key);
+			if (!Index) { OutErrors.Add(FString::Printf(TEXT("%s: no such story"), *Where)); continue; }
+			FStoryDef& Def = Stories[*Index];
+			const FStoryDef& Src = Source[*Index];
+			const FStoryText& T = Entry.Value;
+			Cover(Def.Title, Src.Title, T.Title, Where + TEXT(" Title"), OutErrors);
+			Cover(Def.Summary, Src.Summary, T.Summary, Where + TEXT(" Summary"), OutErrors);
+			if (T.Pages.Num() > Src.Pages.Num()) { OutErrors.Add(FString::Printf(TEXT("%s: %d pages, the source has %d"), *Where, T.Pages.Num(), Src.Pages.Num())); }
+			for (int32 P = 0; P < FMath::Min(T.Pages.Num(), Src.Pages.Num()); ++P)
+			{
+				const FString PageWhere = FString::Printf(TEXT("%s page %d"), *Where, P + 1);
+				Cover(Def.Pages[P].Text, Src.Pages[P].Text, T.Pages[P].Text, PageWhere, OutErrors);
+				const TArray<FString>& Options = T.Pages[P].Options;
+				if (Options.Num() > Src.Pages[P].Options.Num()) { OutErrors.Add(FString::Printf(TEXT("%s: %d options, the source has %d"), *PageWhere, Options.Num(), Src.Pages[P].Options.Num())); }
+				for (int32 K = 0; K < FMath::Min(Options.Num(), Src.Pages[P].Options.Num()); ++K)
+				{
+					Cover(Def.Pages[P].Options[K].Text, Src.Pages[P].Options[K].Text, Options[K], FString::Printf(TEXT("%s option %d"), *PageWhere, K + 1), OutErrors);
+				}
+			}
+		}
+		for (const TPair<FString, FString>& Entry : O.Speakers)
+		{
+			FStorySpeaker* S = Speakers.FindByPredicate([&Entry](const FStorySpeaker& X) { return X.Id == Entry.Key; });
+			if (!S) { OutErrors.Add(FString::Printf(TEXT("%s/Story: no speaker \"%s\""), *Culture, *Entry.Key)); continue; }
+			if (!Entry.Value.IsEmpty()) { S->Name = Entry.Value; }
+		}
+	}
+
+	/** 剧情表换成当前语言：先还原中文，再盖当前语言的覆盖层。数组不重建，别处拿着的指针一直有效 */
+	void ApplyLanguage(TArray<FString>& OutErrors)
+	{
+		FTable& T = Table();
+		T.TextRevision = XWText::GetRevision();
+		if (T.Source.Num() != T.Stories.Num() || T.SourceSpeakers.Num() != T.Speakers.Num()) { return; }
+		for (int32 I = 0; I < T.Stories.Num(); ++I)
+		{
+			FStoryDef& Def = T.Stories[I];
+			const FStoryDef& Src = T.Source[I];
+			Def.Title = Src.Title;
+			Def.Summary = Src.Summary;
+			for (int32 P = 0; P < Def.Pages.Num(); ++P)
+			{
+				Def.Pages[P].Text = Src.Pages[P].Text;
+				for (int32 K = 0; K < Def.Pages[P].Options.Num(); ++K) { Def.Pages[P].Options[K].Text = Src.Pages[P].Options[K].Text; }
+			}
+		}
+		for (int32 I = 0; I < T.Speakers.Num(); ++I) { T.Speakers[I].Name = T.SourceSpeakers[I].Name; }
+		const FString& Culture = XWText::GetLanguage();
+		if (Culture != XWText::SourceLanguage) { Overlay(Culture, T.Stories, T.Speakers, T.Source, T.IdToIndex, OutErrors); }
+		++T.Generation;
+	}
+}
+
 bool Reload(TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -1189,10 +1364,26 @@ bool Reload(TArray<FString>& OutErrors)
 		Table().Speakers = OldSpeakers;   // 有错：整份不换
 		return false;
 	}
+	// 别的语言的覆盖层都查一遍（只报错，不盖）：切到那种语言之前就能看到对不上的
+	{
+		TArray<FString> Cultures;
+		IFileManager::Get().FindFiles(Cultures, *(FPaths::ProjectContentDir() / TEXT("XW") / TEXT("Text") / TEXT("*")), false, true);
+		Cultures.Sort();
+		for (const FString& Culture : Cultures)
+		{
+			if (Culture == TEXT("Story") || Culture == XWText::SourceLanguage) { continue; }
+			TArray<FStoryDef> Probe = Stories;
+			TArray<FStorySpeaker> ProbeSpeakers = Speakers;
+			Overlay(Culture, Probe, ProbeSpeakers, Stories, IdToIndex, OutErrors);
+		}
+	}
+
+	Table().Source = Stories;
+	Table().SourceSpeakers = Speakers;
 	Table().Stories = MoveTemp(Stories);
 	Table().IdToIndex = MoveTemp(IdToIndex);
 	Table().bLoaded = true;
-	++Table().Generation;
+	ApplyLanguage(OutErrors);   // 盖当前语言（中文时只还原），Generation 在里面 +1
 	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Story table: %d stories, %d speakers (%d files)"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
 	return OutErrors.Num() == ErrorsBefore;
 }
