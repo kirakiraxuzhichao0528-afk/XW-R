@@ -4,4 +4,37 @@
 
 框套框是父子系统；箭头从被依赖的系统指向依赖它的系统。虚线圆是别的线。橙色 = 重做，灰色虚线 = 删除，虚线框 = 待定。
 
-（还没有卡片）
+```mermaid
+flowchart LR
+  YOG_CivBirth["文明诞生<br/>YOG.CivBirth"]
+  YOG_Clamor["响动<br/>YOG.Clamor"]
+  YOG_Divinity["神性流动<br/>YOG.Divinity"]
+  YOG_Faith["信仰与传教<br/>YOG.Faith"]
+  subgraph G_YOG_Gods["神"]
+    YOG_Gods["神<br/>YOG.Gods"]
+    YOG_DivineState["神的状态<br/>YOG.DivineState"]
+  end
+  YOG_Oracles["神谕<br/>YOG.Oracles"]
+  subgraph G_YOG_OuterGods["外神"]
+    YOG_OuterGods["外神<br/>YOG.OuterGods"]
+    YOG_Wandering["游荡<br/>YOG.Wandering"]
+  end
+  YOG_Reason["理性池<br/>YOG.Reason"]
+  YOG_Sequence["序列与晋升<br/>YOG.Sequence"]
+  YOG_YogStart["犹格开局<br/>YOG.YogStart"]
+  classDef redo fill:#fde2c8,stroke:#d9822b
+  classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
+  classDef tbd stroke-dasharray:4 3
+  class YOG_CivBirth tbd
+  class YOG_Clamor tbd
+  class YOG_DivineState tbd
+  class YOG_Divinity tbd
+  class YOG_Faith tbd
+  class YOG_Gods tbd
+  class YOG_Oracles tbd
+  class YOG_OuterGods tbd
+  class YOG_Reason tbd
+  class YOG_Sequence tbd
+  class YOG_Wandering tbd
+  class YOG_YogStart tbd
+```

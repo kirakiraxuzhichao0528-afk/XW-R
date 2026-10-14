@@ -4,4 +4,21 @@
 
 框套框是父子系统；箭头从被依赖的系统指向依赖它的系统。虚线圆是别的线。橙色 = 重做，灰色虚线 = 删除，虚线框 = 待定。
 
-（还没有卡片）
+```mermaid
+flowchart LR
+  DRIVE_Commands["指令层<br/>DRIVE.Commands"]
+  DRIVE_LLM["大模型<br/>DRIVE.LLM"]
+  DRIVE_Observation["观察层<br/>DRIVE.Observation"]
+  DRIVE_PlayerInput["玩家输入与开发命令<br/>DRIVE.PlayerInput"]
+  DRIVE_Replay["重放<br/>DRIVE.Replay"]
+  DRIVE_RuleAI["规则兜底<br/>DRIVE.RuleAI"]
+  classDef redo fill:#fde2c8,stroke:#d9822b
+  classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
+  classDef tbd stroke-dasharray:4 3
+  class DRIVE_Commands tbd
+  class DRIVE_LLM tbd
+  class DRIVE_Observation tbd
+  class DRIVE_PlayerInput tbd
+  class DRIVE_Replay tbd
+  class DRIVE_RuleAI tbd
+```
