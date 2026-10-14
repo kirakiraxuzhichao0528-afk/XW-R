@@ -1,6 +1,6 @@
 {
   "mutual_pairs": 22,
-  "largest_cycle": 30,
-  "upward_calls": 16,
-  "rule_edges": 343
+  "largest_cycle": 29,
+  "upward_calls": 13,
+  "rule_edges": 341
 }

@@ -400,6 +400,14 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	}
 }
 
+namespace
+{
+	void OnStorySignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject) { Note(World, Signal, Subject); }
+
+	/** 世界事件与信号由 `XWEvents` 转来（解耦 J2）：低层不直接调剧情引擎 */
+	FXWEventListenerRegistrar GStoryListener(&OnEvent, &OnStorySignal);
+}
+
 void Resolve(FXWWorld& World, bool bTurnStart)
 {
 	if (!World.bStoryEngine) { return; }

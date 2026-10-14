@@ -97,4 +97,28 @@ namespace XWEvents
 
 	/** 回合开始：只留最近 KeepTurns 回合（含这一回合） */
 	XWCORE_API void Prune(FXWWorld& World, int32 KeepTurns);
+
+	/**
+	 * 订阅（解耦 J2）：低层只管通知，听的人（剧情引擎）在自己的 cpp 里用 `FXWEventListenerRegistrar` 登记，
+	 * 不用谁去绑。都是当场同步叫，时机与直接调用相同。
+	 */
+	/** 听世界事件：`Note` 记一条时、经历账本之后、记进列表之前，按登记顺序叫（合并进旧条目的不叫） */
+	using FEventListener = void (*)(FXWWorld& World, const FWorldEvent& Event);
+	/** 听信号：`Signal` 发出时按登记顺序叫 */
+	using FSignalListener = void (*)(FXWWorld& World, const FString& Signal, FPersonHandle Subject);
+
+	XWCORE_API void AddListener(FEventListener Listener);
+	XWCORE_API void AddSignalListener(FSignalListener Listener);
+
+	/**
+	 * 发一个不进事件列表的信号，只转给听的人。游戏里发生的事要告诉剧情引擎，一律走这里或 `Note`，不直接调它。
+	 * 现有信号：`Born`（生了一个人：凡人出生、文明诞生生人、亚当生人）、`FirstOut`（第一次出城）
+	 */
+	XWCORE_API void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject);
 }
+
+/** 在 .cpp 里用：`static FXWEventListenerRegistrar GListen(&OnEvent, &OnSignal);`（不听的那种传 nullptr） */
+struct XWCORE_API FXWEventListenerRegistrar
+{
+	FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal);
+};

@@ -96,6 +96,28 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 namespace XWEvents
 {
 
+namespace
+{
+	TArray<FEventListener>& EventListeners() { static TArray<FEventListener> List; return List; }
+	TArray<FSignalListener>& SignalListeners() { static TArray<FSignalListener> List; return List; }
+}
+
+void AddListener(FEventListener Listener)
+{
+	if (Listener) { EventListeners().Add(Listener); }
+}
+
+void AddSignalListener(FSignalListener Listener)
+{
+	if (Listener) { SignalListeners().Add(Listener); }
+}
+
+void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject)
+{
+	const FString SignalName(Name);
+	for (FSignalListener Listener : SignalListeners()) { Listener(World, SignalName, Subject); }
+}
+
 void Note(FXWWorld& World, FWorldEvent&& Event)
 {
 	Event.Turn = World.GetCurrentTurn();
@@ -142,7 +164,7 @@ void Note(FXWWorld& World, FWorldEvent&& Event)
 		else if (City) { Event.Tile = City->CenterTile; }
 	}
 	XWExperience::OnEvent(World, Event);   // 经历账本（玩家介入 A-3e）：按 Experiences.csv 给相关的人记
-	XWStoryEngine::OnEvent(World, Event);   // 碎片剧情的触发点（A-3f1）
+	for (FEventListener Listener : EventListeners()) { Listener(World, Event); }   // 剧情引擎订阅在这里（碎片剧情的触发点，A-3f1；解耦 J2）
 	World.RecentEvents.Add(MoveTemp(Event));
 }
 
@@ -153,3 +175,9 @@ void Prune(FXWWorld& World, int32 KeepTurns)
 }
 
 } // namespace XWEvents
+
+FXWEventListenerRegistrar::FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal)
+{
+	XWEvents::AddListener(OnEvent);
+	XWEvents::AddSignalListener(OnSignal);
+}

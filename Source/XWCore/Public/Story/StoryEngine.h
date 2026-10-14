@@ -178,7 +178,7 @@ namespace XWStoryEngine
 	XWCORE_API void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), FCityHandle City = FCityHandle(),
 		FCivilizationHandle Civ = FCivilizationHandle(), FCivilizationHandle OtherCiv = FCivilizationHandle());
 
-	/** 世界事件来了：倒下 / 打倒敌人、被救起、晋升、通关神迹、城挨打（每城每回合一次）、编年史.<种类>、城易主（`XWEvents::Note` 调） */
+	/** 世界事件来了：倒下 / 打倒敌人、被救起、晋升、通关神迹、城挨打（每城每回合一次）、编年史.<种类>、城易主（订阅 `XWEvents`，由它记事件时转来，解耦 J2） */
 	XWCORE_API void OnEvent(FXWWorld& World, const FWorldEvent& Event);
 
 	/**

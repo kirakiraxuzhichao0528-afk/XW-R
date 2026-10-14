@@ -11,9 +11,9 @@
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
 #include "Movement/MovementRules.h"
-#include "Story/StoryEngine.h"
 #include "World/CivilizationBirth.h"
 #include "World/ReasonPool.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -332,7 +332,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	--World.AdamOffers;
 	++World.AdamChildrenBorn;
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
-	XWStoryEngine::Note(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
+	XWEvents::Signal(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
 	World.RefreshAllKnowledge();
 	if (const FPerson* P = World.GetEntities().FindPerson(Child))
 	{

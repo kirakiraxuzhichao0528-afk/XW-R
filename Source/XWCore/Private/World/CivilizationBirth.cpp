@@ -24,6 +24,7 @@
 #include "Entity/GodTypes.h"
 #include "Hex/HexGrid.h"
 #include "Movement/HexPathfinder.h"
+#include "World/WorldEvents.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
@@ -993,7 +994,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		const FPersonHandle Handle =
 			World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Person));
 		if (!Handle.IsSet()) { continue; }
-		XWStoryEngine::Note(World, TEXT("Born"), Handle);   // 碎片剧情（A-3f1）
+		XWEvents::Signal(World, TEXT("Born"), Handle);   // 碎片剧情（A-3f1）
 
 		World.PlacePersonAt(Handle, TileIndex);
 
