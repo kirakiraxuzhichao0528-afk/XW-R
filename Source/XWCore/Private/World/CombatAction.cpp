@@ -4,6 +4,8 @@
 // 伤害统一走 ComputeHit / ApplyHit（术式伤害也一样），持续效果每回合跳一次。
 
 #include "World/Combat.h"
+#include "World/EffectHost.h"
+#include "World/BattleState.h"
 #include "World/WorldEvents.h"
 
 #include "Entity/EntityRegistry.h"
@@ -12,7 +14,6 @@
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Missionary.h"
-#include "World/Monsters.h"
 #include "World/CombatStats.h"
 #include "World/EffectExecutor.h"
 #include "World/Equipping.h"
@@ -105,7 +106,7 @@ namespace
 		Ctx.Effects = &World.Effects;
 		Ctx.Params = &World.CombatParams;
 		Ctx.Caster = Caster;
-		Ctx.Round = GetEngagedRound(World, Caster);   // 交战第几回合（c5b）
+		Ctx.Round = XWBattleState::GetEngagedRound(World, Caster);   // 交战第几回合（c5b）
 		return Ctx;
 	}
 
@@ -301,10 +302,10 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		Swap(CA, EAttribute::Strength);
 		Swap(CB, EAttribute::Endurance);
 	}
-	const FCombatStats Mine = GetStatsFor(CA, Params);
-	FCombatStats Theirs = GetStatsFor(CB, Params);
+	const FCombatStats Mine = XWCombatStats::GetStatsFor(CA, Params);
+	FCombatStats Theirs = XWCombatStats::GetStatsFor(CB, Params);
 	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
-	float Damage = ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
+	float Damage = XWCombatStats::ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
@@ -478,7 +479,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 
 void FlushHits(FXWWorld& World)
 {
-	XWMonsters::ResolveDeaths(World);   // 打空的怪物先死（d4-b）
+	ResolveMonsterDeaths(World);   // 打空的怪物先死（d4-b）
 	TArray<TPair<FPersonHandle, FPersonHandle>> Hits = MoveTemp(World.PendingHits);
 	World.PendingHits.Reset();
 	for (const TPair<FPersonHandle, FPersonHandle>& Hit : Hits)
@@ -618,15 +619,6 @@ void DispatchRoundEnd(FXWWorld& World)
 		Ctx.TriggerTarget = H;
 		World.Effects.Dispatch(World, EBattleEvent::RoundEnd, H, &Ctx);
 	}
-}
-
-int32 GetEngagedRound(const FXWWorld& World, FPersonHandle Person)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || P->EngagedSinceTurn == INDEX_NONE || P->LastEngagedTurn == INDEX_NONE) { return 1; }
-	const int32 Turn = World.GetCurrentTurn();
-	if (Turn - P->LastEngagedTurn >= FMath::Max(1, World.CombatParams.DisengageTurns)) { return 1; }   // 已经脱离
-	return FMath::Max(1, Turn - P->EngagedSinceTurn + 1);
 }
 
 float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill, bool bConsume)
@@ -949,8 +941,26 @@ void TickPeriodic(FXWWorld& World)
 			XWEffectExec::Run({ Heal }, Ctx);
 		}
 	}
-	XWMonsters::ResolveDeaths(World);   // 持续伤害打空的怪物（d4-b）
+	ResolveMonsterDeaths(World);   // 持续伤害打空的怪物（d4-b）
 	World.PendingHits.Reset();   // 结算时的持续伤害不进队列（下回合开头重新分区域）
 }
 
 } // namespace XWCombat
+
+// 登记给效果（解耦 J7）：效果指令打人、问攻击距离、借术发动都走这里，效果不回头调战斗
+namespace
+{
+	XWEffectHost::FCombatHost MakeEffectCombatHost()
+	{
+		XWEffectHost::FCombatHost Host;
+		Host.GetAttackRange = &XWCombat::GetAttackRange;
+		Host.ComputeHit = &XWCombat::ComputeHit;
+		Host.PreviewHit = &XWCombat::PreviewHit;
+		Host.ApplyHit = &XWCombat::ApplyHit;
+		Host.PerformBasicAttack = &XWCombat::PerformBasicAttack;
+		Host.CastSkillAs = &XWCombat::CastSkillAs;
+		return Host;
+	}
+
+	FXWEffectCombatHostRegistrar GEffectCombatHost(MakeEffectCombatHost());
+}

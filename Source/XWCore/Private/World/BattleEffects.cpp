@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BattleEffects.h"
+#include "World/EffectHost.h"
+#include "World/BattleState.h"
 #include "World/Combat.h"
 #include "World/NeutralSkillPool.h"
 
@@ -311,14 +313,14 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			FEffectContext SubCtx = *Ctx;
 			SubCtx.Caster = Effect->Source;
 			SubCtx.SkillId = Effect->SourceSkill;
-			SubCtx.Round = XWCombat::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
+			SubCtx.Round = XWBattleState::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
 			if (Effect->Snapshot.Contains(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）
 			{
 				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
 				SubCtx.Branch = Roll < 0.5f ? 1 : 2;
 			}
 			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
-			const FNeutralSkillDef* From = XWNeutralSkills::FindAny(Effect->SourceSkill);
+			const FNeutralSkillDef* From = XWEffectHost::FindSkill(Effect->SourceSkill);
 			SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
 
 			// ⭐ 把「这个触发器已经触发过几次」递给条件判定（`CumulativeCount`）
@@ -540,7 +542,7 @@ bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 		FEffectInstance& E = Effects[I];
 		if (E.Owner != Person || !E.Tags.Contains(Evade)) { continue; }
 		// 只在攻击距离大于某值时有效（雪刃近身；c6）
-		if (const float* Above = E.Snapshot.Find(TEXT("RangeAbove")); Above && XWCombat::GetAttackRange(World, Person) <= (int32)*Above) { continue; }
+		if (const float* Above = E.Snapshot.Find(TEXT("RangeAbove")); Above && XWEffectHost::GetAttackRange(World, Person) <= (int32)*Above) { continue; }
 		// 每下几率（c6）
 		if (E.Probability < 1.0f)
 		{

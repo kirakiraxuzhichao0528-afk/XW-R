@@ -215,3 +215,18 @@ int32 TickValidate(FXWWorld& World)
 }
 
 } // namespace XWSkillSlots
+
+// 听装备变了（解耦 J7）：装备不回头调术式
+namespace
+{
+	void OnEquipChangedForSkillSlots(FXWWorld& World, FPersonHandle Person, XWEquip::EEquipChange Change)
+	{
+		switch (Change)
+		{
+		case XWEquip::EEquipChange::Recomputed:      XWSkillSlots::RefreshWeaponFlags(World, Person); break;
+		case XWEquip::EEquipChange::MainHandChanged: XWSkillSlots::ValidatePerson(World, Person); break;
+		}
+	}
+
+	FXWEquipListenerRegistrar GSkillSlotsEquipListener(&OnEquipChangedForSkillSlots);
+}

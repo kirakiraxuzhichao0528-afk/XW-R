@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/PlayerEvents.h"
+#include "World/BattleState.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -189,7 +190,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || Elites.Contains(H)) { continue; }
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
-		if (XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
 		if (OrderedThisTurn(World, H)) { continue; }
 		Out.Add(ForPerson(World, TEXT("Idle"), H));

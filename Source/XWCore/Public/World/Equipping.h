@@ -67,4 +67,20 @@ namespace XWEquip
 
 	/** 每回合：捡地上的东西。@return 捡了几件 */
 	XWCORE_API int32 TickPickup(FXWWorld& World);
+
+	/**
+	 * 装备变了（解耦 J7）：别的系统（术式：兵种合不合、神赐术式武器标记）在自己的 cpp 里用
+	 * `FXWEquipListenerRegistrar` 登记来听，装备不回头调它们。当场同步叫，时机与原来直接调用相同。
+	 *   Recomputed       重算装备加成（`RecomputeBonus`）开头
+	 *   MainHandChanged  穿上或脱下主手之后
+	 */
+	enum class EEquipChange : uint8 { Recomputed, MainHandChanged };
+	using FEquipListener = void (*)(FXWWorld& World, FPersonHandle Person, EEquipChange Change);
+	XWCORE_API void AddListener(FEquipListener Listener);
 }
+
+/** 在 .cpp 里用：`static FXWEquipListenerRegistrar GListen(&OnEquipChanged);` */
+struct XWCORE_API FXWEquipListenerRegistrar
+{
+	explicit FXWEquipListenerRegistrar(XWEquip::FEquipListener Listener) { XWEquip::AddListener(Listener); }
+};

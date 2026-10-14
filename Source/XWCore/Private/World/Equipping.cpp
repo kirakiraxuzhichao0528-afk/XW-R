@@ -9,12 +9,26 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/Items.h"
-#include "World/SkillSlots.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
 namespace XWEquip
 {
+
+namespace
+{
+	TArray<FEquipListener>& EquipListeners() { static TArray<FEquipListener> List; return List; }
+
+	void NotifyEquipChanged(FXWWorld& World, FPersonHandle Person, EEquipChange Change)
+	{
+		for (FEquipListener Listener : EquipListeners()) { Listener(World, Person, Change); }
+	}
+}
+
+void AddListener(FEquipListener Listener)
+{
+	if (Listener) { EquipListeners().Add(Listener); }
+}
 
 namespace
 {
@@ -155,7 +169,7 @@ EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle
 	}
 
 	RecomputeBonus(World, Handle);
-	if (Def->Slot == EEquipSlot::MainHand) { XWSkillSlots::ValidatePerson(World, Handle); }   // 兵种变了：术式当场查
+	if (Def->Slot == EEquipSlot::MainHand) { NotifyEquipChanged(World, Handle, EEquipChange::MainHandChanged); }   // 兵种变了：术式当场查（术式登记来听，解耦 J7）
 	return EEquipResult::Ok;
 }
 
@@ -173,7 +187,7 @@ EEquipResult Unequip(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	if (const EEquipResult Check = CanUnequip(World, Handle, Slot); Check != EEquipResult::Ok) { return Check; }
 	TakeOff(World, Handle, Slot);
 	RecomputeBonus(World, Handle);
-	if (Slot == EEquipSlot::MainHand) { XWSkillSlots::ValidatePerson(World, Handle); }   // 空手了：术式当场查
+	if (Slot == EEquipSlot::MainHand) { NotifyEquipChanged(World, Handle, EEquipChange::MainHandChanged); }   // 空手了：术式当场查
 	return EEquipResult::Ok;
 }
 
@@ -181,7 +195,7 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return; }
-	XWSkillSlots::RefreshWeaponFlags(World, Handle);   // 换了主手：神赐术式兵种合不合跟着变（c5c）
+	NotifyEquipChanged(World, Handle, EEquipChange::Recomputed);   // 换了主手：神赐术式兵种合不合跟着变（c5c；术式登记来听）
 	for (float& V : Person->EquipBonus) { V = 0.0f; }
 	for (FItemHandle H : Person->EquipSlots)
 	{

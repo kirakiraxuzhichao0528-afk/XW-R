@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoPlayerController.h"
+#include "World/BattleState.h"
 
 #include "World/Chronicle.h"
 #include "World/LandmarkTrials.h"
@@ -2340,7 +2341,7 @@ bool AXWDemoPlayerController::PlaceAtPointer(const TSharedPtr<SWidget>& Card, co
 void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, const FPerson& Me)
 {
 	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程照现规则只按格子距离，近战打不到差两层以上的断崖（H-126 挂着）
-	const bool bInZone = XWBattle::FindZoneOf(World, SelectedPerson) != INDEX_NONE;
+	const bool bInZone = XWBattleState::FindZoneOf(World, SelectedPerson) != INDEX_NONE;
 	const bool bCanAct = Me.AttacksLeft > 0 && (!bInZone || XWBattle::IsTurnOf(World, SelectedPerson));
 	TArray<int32> Range;
 	if (bCanAct)
@@ -2360,7 +2361,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 	else { MapHighlights->ClearRange(AttackRangeId); }
 
 	// 交战区域（米白细轮廓）与出手队列条
-	const int32 Z = XWBattle::FindZoneOf(World, SelectedPerson);
+	const int32 Z = XWBattleState::FindZoneOf(World, SelectedPerson);
 	TArray<FXWQueueEntry> Entries;
 	if (Z != INDEX_NONE)
 	{
@@ -2472,7 +2473,7 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = XWText::Str(TEXT("Demo.NoSelection")); return Result; }
 	FXWCommand C;
-	C.Verb = XWBattle::FindZoneOf(*World, SelectedPerson) != INDEX_NONE ? ECommandVerb::Pass : ECommandVerb::Standby;   // 不在交战就是待命（A-7c）
+	C.Verb = XWBattleState::FindZoneOf(*World, SelectedPerson) != INDEX_NONE ? ECommandVerb::Pass : ECommandVerb::Standby;   // 不在交战就是待命（A-7c）
 	C.Issuer = SelectedPerson;
 	Result = Mode->IssuePlayerCommand(C, P->Civilization);
 	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }

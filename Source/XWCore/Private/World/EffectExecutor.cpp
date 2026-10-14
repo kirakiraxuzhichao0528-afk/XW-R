@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectExecutor.h"
+#include "World/EffectHost.h"
+#include "World/BattleState.h"
 #include "World/Relations.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
@@ -79,7 +81,7 @@ namespace
 		const FXWWorld& World = *Ctx.World;
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { if (Me) { Out.Add(Ctx.Caster); } return; }
-		const int32 Range = Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
+		const int32 Range = Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);   // 由近到远
 		for (int32 T : Disk)
@@ -122,7 +124,7 @@ namespace
 		const FXWWorld& World = *Ctx.World;
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
-		const int32 Range = PickRange > 0 ? PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
+		const int32 Range = PickRange > 0 ? PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
 		for (int32 T : Disk)
@@ -143,7 +145,7 @@ namespace
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, RangeOverride > 0 ? RangeOverride : XWCombat::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远（c6 可指定距离）
+		World.GetGrid().GetSpiral(Me->TileIndex, RangeOverride > 0 ? RangeOverride : XWEffectHost::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远（c6 可指定距离）
 		for (int32 T : Disk)
 		{
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
@@ -216,8 +218,8 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		// 最远的敌人（焚仓火计）/ 攻击距离外最近两个敌人（雪刃近身）（c6）
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { break; }
-		const int32 Range = Op.PickRange > 0 ? Op.PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWCombat::GetAttackRange(World, Ctx.Caster);
-		const int32 Inner = Op.Target == EOpTarget::BeyondAttackRange ? XWCombat::GetAttackRange(World, Ctx.Caster) : 0;
+		const int32 Range = Op.PickRange > 0 ? Op.PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
+		const int32 Inner = Op.Target == EOpTarget::BeyondAttackRange ? XWEffectHost::GetAttackRange(World, Ctx.Caster) : 0;
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);   // 由近到远
 		TArray<FPersonHandle> Pool;
@@ -380,7 +382,7 @@ namespace
 
 		case EOpCondition::TargetHasActed:
 			// 本回合出过手或空过（ER-6-11d d2-c：读出手队列的口径）
-			bPass = XWBattle::HasActed(World, Target);
+			bPass = XWBattleState::HasActed(World, Target);
 			break;
 
 		case EOpCondition::HitThisCastAtLeast:
@@ -395,7 +397,7 @@ namespace
 			break;
 
 		case EOpCondition::AttackRangeAbove:
-			bPass = XWCombat::GetAttackRange(World, Ctx.Caster) > (int32)C.Value;   // 自身攻击距离（c6）
+			bPass = XWEffectHost::GetAttackRange(World, Ctx.Caster) > (int32)C.Value;   // 自身攻击距离（c6）
 			break;
 
 		case EOpCondition::ChosenIntLower:
@@ -540,9 +542,9 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 			: ((Base < 0.0f) && Victim && (Target != Ctx.Caster));
 
 		const float Scale = bContested
-			? XWCombat::GetContestedScale(Caster->Attributes, Victim->Attributes,
+			? XWCombatStats::GetContestedScale(Caster->Attributes, Victim->Attributes,
 				Scaling, *Ctx.Params)
-			: XWCombat::GetAttributeScale(Caster->Attributes, Scaling, *Ctx.Params);
+			: XWCombatStats::GetAttributeScale(Caster->Attributes, Scaling, *Ctx.Params);
 
 		Base *= Scale;
 	}
@@ -610,7 +612,7 @@ namespace
 	/** 来源类型（ER-6-11g c3b 叠加规则）：领域 / 被动 / 主动 / 追击各一类；没有术式的（场景直挂）算 Num */
 	ESkillKind SourceClassOf(FName SkillId)
 	{
-		const FNeutralSkillDef* D = XWNeutralSkills::FindAny(SkillId);
+		const FNeutralSkillDef* D = XWEffectHost::FindSkill(SkillId);
 		return D ? D->Kind : ESkillKind::Num;
 	}
 
@@ -741,10 +743,10 @@ namespace
 				Rate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, Roll);
 			}
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
+			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
 			float Dealt = 0.0f;
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
+			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
 			Report.TotalDamage += Dealt;   // 被规避记 0（H-151）
 			++Report.Executed;
@@ -774,7 +776,7 @@ namespace
 		{
 			// 普攻（ER-6-11g c4）：一次完整的普攻，和平时出手的普攻同一套
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
-			Report.TotalDamage += XWCombat::PerformBasicAttack(World, Ctx.Caster, Target);
+			Report.TotalDamage += XWEffectHost::PerformBasicAttack(World, Ctx.Caster, Target);
 			++Report.Executed;
 			return;
 		}
@@ -783,9 +785,9 @@ namespace
 		{
 			// 反击（ER-6-11g c3c）：按攻击算，来源 = 反击（写了「反击」的修正管它，写「普攻」的不管，也不接追击）
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, false, -1.0f, EDamageFilter::Counter);
+			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Op.Magnitude, false, -1.0f, EDamageFilter::Counter);
 			float Dealt = 0.0f;
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, false, EDamageFilter::Counter, false, &Dealt);
+			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, false, EDamageFilter::Counter, false, &Dealt);
 			Report.TotalDamage += Dealt;
 			++Report.Executed;
 			return;
@@ -826,7 +828,7 @@ namespace
 			//       它还会算失控、神话形态那些倍率。
 			const FPerson* Healer = World.GetEntities().FindPerson(Ctx.Caster);
 			const float CasterTroops = Healer
-				? XWCombat::GetStatsFor(*Healer, *Ctx.Params).Troops : 0.0f;
+				? XWCombatStats::GetStatsFor(*Healer, *Ctx.Params).Troops : 0.0f;
 
 			float Amount = CasterTroops * Ctx.Params->HealBaseRatio * Op.Magnitude;
 
@@ -909,8 +911,8 @@ namespace
 					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
 					if (Old.Source != Ctx.Caster && World.GetEntities().FindPerson(Old.Source))
 					{
-						const float OldHit = XWCombat::PreviewHit(World, Old.Source, Target, Old.Magnitude, bStrategyDot, EDamageFilter::DamageOverTime);
-						const float NewHit = XWCombat::PreviewHit(World, Ctx.Caster, Target, Value, bStrategyDot, EDamageFilter::DamageOverTime);
+						const float OldHit = XWEffectHost::PreviewHit(World, Old.Source, Target, Old.Magnitude, bStrategyDot, EDamageFilter::DamageOverTime);
+						const float NewHit = XWEffectHost::PreviewHit(World, Ctx.Caster, Target, Value, bStrategyDot, EDamageFilter::DamageOverTime);
 						if (NewHit <= OldHit) { ++Report.ConditionFailed; return; }
 					}
 					break;
@@ -1114,9 +1116,9 @@ namespace
 
 			bool bStrategyDot = false;
 			XWStatusTable::IsDamageOverTime(Op.Tag, &bStrategyDot);
-			const float Damage = XWCombat::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime);
+			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime);
 			float Dealt = 0.0f;
-			XWCombat::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime, false, &Dealt);
+			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime, false, &Dealt);
 			Report.TotalDamage += Dealt;
 			++Report.Executed;
 			return;
@@ -1218,9 +1220,9 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			else { NearestEnemies(AllyCtx, Want, Foes); }
 			for (FPersonHandle F : Foes)
 			{
-				const float Damage = XWCombat::ComputeHit(W, Best, F, Op.Magnitude, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
+				const float Damage = XWEffectHost::ComputeHit(W, Best, F, Op.Magnitude, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
 				float Dealt = 0.0f;
-				XWCombat::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill, false, &Dealt);
+				XWEffectHost::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill, false, &Dealt);
 				Report.TotalDamage += Dealt;
 				if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(F); }   // 这次发动里打中几次（恩威并施；c6）
 			}
@@ -1234,7 +1236,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			FXWWorld& W = *Ctx.World;
 			const FPerson* Me = W.GetEntities().FindPerson(Ctx.Caster);
 			if (!Me || !Me->IsOnMap() || !EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
-			const FNeutralSkillDef* Self = XWNeutralSkills::FindAny(Ctx.SkillId);
+			const FNeutralSkillDef* Self = XWEffectHost::FindSkill(Ctx.SkillId);
 			TArray<int32> Disk;
 			W.GetGrid().GetSpiral(Me->TileIndex, Op.PickRange > 0 ? Op.PickRange : (Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : 5), Disk);
 			TArray<FName> Pool;
@@ -1246,7 +1248,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 					if (!P || H == Ctx.Caster || !P->IsStanding()) { continue; }
 					for (const FName& Id : P->SkillSlots)
 					{
-						const FNeutralSkillDef* D = XWNeutralSkills::FindAny(Id);
+						const FNeutralSkillDef* D = XWEffectHost::FindSkill(Id);
 						const FSkillEffectDef* FX = D ? XWSkillEffects::Find(D->Id) : nullptr;
 						if (!D || !FX || D->Kind != ESkillKind::Active || !FX->Pending.IsEmpty() || (Self && D->Name == Self->Name)) { continue; }
 						Pool.AddUnique(D->Id);
@@ -1255,8 +1257,8 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			}
 			if (Pool.Num() == 0) { ++Report.NoTarget; continue; }
 			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s borrows %s"), *Me->Name, *XWNeutralSkills::FindAny(Pool[K])->Name);
-			if (XWCombat::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s borrows %s"), *Me->Name, *XWEffectHost::FindSkill(Pool[K])->Name);
+			if (XWEffectHost::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
 			continue;
 		}
 
@@ -1269,7 +1271,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			for (FPersonHandle T : On)
 			{
 				if (!EvaluateConditions(Op, Ctx, T)) { ++Report.ConditionFailed; continue; }
-				if (XWCombat::CastSkillAs(*Ctx.World, Ctx.Caster, Op.Tag, T) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
+				if (XWEffectHost::CastSkillAs(*Ctx.World, Ctx.Caster, Op.Tag, T) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
 			}
 			continue;
 		}

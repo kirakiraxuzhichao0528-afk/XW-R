@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/NeutralSkillPool.h"
+#include "World/EffectHost.h"
 
 #include "Core/XWData.h"
 
@@ -141,3 +142,9 @@ void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out)
 }
 
 } // namespace XWNeutralSkills
+
+// 登记给效果（解耦 J7）：效果查术式的类型、名字，不回头调术式
+namespace
+{
+	FXWEffectSkillLookupRegistrar GEffectSkillLookup(&XWNeutralSkills::FindAny);
+}

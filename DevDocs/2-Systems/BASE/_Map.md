@@ -12,6 +12,7 @@ flowchart LR
     BASE_Combat["战斗<br/>BASE.Combat"]
     BASE_CityDefense["城市攻防<br/>BASE.CityDefense"]
   end
+  BASE_CombatState["交战状态与数值<br/>BASE.CombatState"]
   BASE_Data["数据与参数<br/>BASE.Data"]
   BASE_Effects["效果<br/>BASE.Effects"]
   BASE_Entity["实体表<br/>BASE.Entity"]
@@ -41,6 +42,7 @@ flowchart LR
   class BASE_CityDefense tbd
   class BASE_Civilization tbd
   class BASE_Combat tbd
+  class BASE_CombatState tbd
   class BASE_Data tbd
   class BASE_Effects tbd
   class BASE_Entity tbd

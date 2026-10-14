@@ -12,7 +12,7 @@
 
 （无）
 
-## 待定（78）
+## 待定（79）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
@@ -27,6 +27,7 @@
 - [BASE.CityDefense](BASE/城市攻防.md) 城市攻防 · 在跑
 - [BASE.Civilization](BASE/文明.md) 文明 · 在跑
 - [BASE.Combat](BASE/战斗.md) 战斗 · 在跑
+- [BASE.CombatState](BASE/交战状态与数值.md) 交战状态与数值 · 在跑
 - [BASE.Data](BASE/数据与参数.md) 数据与参数 · 在跑
 - [BASE.Effects](BASE/效果.md) 效果 · 在跑
 - [BASE.Entity](BASE/实体表.md) 实体表 · 在跑

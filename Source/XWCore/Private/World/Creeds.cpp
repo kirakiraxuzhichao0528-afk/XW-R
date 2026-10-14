@@ -10,6 +10,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
+#include "World/MoveOrders.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetCreedDirectionName(ECreedDirection Direction)
@@ -271,3 +272,14 @@ bool IsKnownEffect(FName Effect)
 }
 
 } // namespace XWCreeds
+
+// 登记给移动（解耦 J7）：规划路线时的整回合移动力，移动不回头调信条
+namespace
+{
+	float CreedMovementBonus(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		return XWCreeds::GetEffect(World, Civ, TEXT("PersonMovement"));
+	}
+
+	FXWMovementBonusRegistrar GCreedMovementBonus(&CreedMovementBonus);
+}

@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/CombatStats.h"
+#include "World/BattleState.h"
 #include "World/DistrictAdjacency.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/YogStart.h"
@@ -862,7 +864,7 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 	//   ⭐ 与「商人不被攻击」「商人不占格」是同一条原则：
 	//      ⚠️ 他不是战斗单位，就不该受战斗单位的规则约束。
 	//   🔗 L6 外交上线后三条豁免一并重做。
-	if (XWCombat::IsNonCombatant(*this, PersonHandle))
+	if (XWBattleState::IsNonCombatant(*this, PersonHandle))
 	{
 		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });
 		return Pathfinder.FindPath(Request);
@@ -1022,7 +1024,7 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 		Person->MovementLeft = 0.0f;
 	}
 	// 控制区（文明6，ER-6-11d d1-c）：走进敌方控制区，剩余移动力清零；非战斗人员（跑商的商人）不受
-	if (!XWCombat::IsNonCombatant(*this, PersonHandle)
+	if (!XWBattleState::IsNonCombatant(*this, PersonHandle)
 		&& Occupancy.IsInHostileZoneOfControl(GoalTile, *Person, Entities, GetGrid()))
 	{
 		Person->MovementLeft = 0.0f;
@@ -1272,7 +1274,7 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 	//    ⭐⭐ 与 M7.4 那条「商人不被攻击」的豁免是同一个思路：
 	//       ⚠️ 他不是战斗单位，就不该参与战斗单位的占格规则。
 	//    🔗 L6 外交上线后与那条豁免一并重做。
-	if (XWCombat::IsNonCombatant(*this, PersonHandle)) { return true; }
+	if (XWBattleState::IsNonCombatant(*this, PersonHandle)) { return true; }
 
 	// ER-6-11d d3-0（用户定）：所有城的市中心格都不能停（出城落在城周围一格）
 	if (IsCityCenter(TileIndex)) { return false; }
@@ -1328,7 +1330,7 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 		const bool bSameSide = bSameCiv || bSameFaith;
 
 		// ⭐ 挡路的若是非战斗人员，⚠️ 他也不挡人
-		if (XWCombat::IsNonCombatant(*this, Other)) { continue; }
+		if (XWBattleState::IsNonCombatant(*this, Other)) { continue; }
 
 		if (!bSameSide) { return false; }
 
@@ -1452,7 +1454,7 @@ ECityPassResult FXWWorld::CanLeaveCity(FPersonHandle PersonHandle, int32 Preferr
 		GetGrid().GetNeighbors(Center, Around);
 		for (int32 T : Around) { if (CanUse(T)) { Tile = T; break; } }
 		// 周围一圈都站不了：非战斗人员（商人）可以站市中心
-		if (Tile == INDEX_NONE && XWCombat::IsNonCombatant(*this, PersonHandle) && CanStandAt(PersonHandle, Center)) { Tile = Center; }
+		if (Tile == INDEX_NONE && XWBattleState::IsNonCombatant(*this, PersonHandle) && CanStandAt(PersonHandle, Center)) { Tile = Center; }
 	}
 	if (Tile == INDEX_NONE) { return ECityPassResult::CenterFull; }
 	if (OutTile) { *OutTile = Tile; }
@@ -1505,7 +1507,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
 		}
 		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
-		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !Person->bRogue && !XWCombat::IsNonCombatant(*this, PersonHandle))
+		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !Person->bRogue && !XWBattleState::IsNonCombatant(*this, PersonHandle))
 		{
 			TArray<FCityHandle> All;
 			Cities.GetAllCities(All);
@@ -2779,7 +2781,7 @@ void FXWWorld::TickTreasuries()
 				if (const FPerson* Person = Entities.FindPerson(PersonHandle))
 				{
 					Maintenance += FMath::Max(0.0f,
-						XWCombat::GetUpkeepFor(*Person, CombatParams) - Relief);
+						XWCombatStats::GetUpkeepFor(*Person, CombatParams) - Relief);
 				}
 			}
 		}

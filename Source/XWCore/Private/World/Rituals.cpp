@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rituals.h"
+#include "World/BattleState.h"
 
 #include "Algo/StableSort.h"
 
@@ -526,7 +527,7 @@ FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const
 	{
 		return Result(false, TEXT("NotOnMap"), XWText::Str(TEXT("Ritual.NotOnMap")));
 	}
-	if (Host->IsOnMap() && XWBattle::FindZoneOf(World, HostHandle) != INDEX_NONE) { return Result(false, TEXT("InBattle"), XWText::Str(TEXT("Ritual.InBattle"))); }
+	if (Host->IsOnMap() && XWBattleState::FindZoneOf(World, HostHandle) != INDEX_NONE) { return Result(false, TEXT("InBattle"), XWText::Str(TEXT("Ritual.InBattle"))); }
 	if (IsHost(World, HostHandle)) { return Result(false, TEXT("Busy"), XWText::Str(TEXT("Ritual.Busy"))); }
 
 	if (C.Item.IsSet())   // 供奉（D-3a）

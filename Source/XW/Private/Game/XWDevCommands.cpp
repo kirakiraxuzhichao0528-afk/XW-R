@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/BattleState.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -162,7 +163,7 @@ namespace
 	{
 		if (XWBattle::IsTurnOf(World, Who)) { return true; }
 		const FPerson* Me = World.GetEntities().FindPerson(Who);
-		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, XWBattle::FindZoneOf(World, Who)));
+		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, XWBattleState::FindZoneOf(World, Who)));
 		if (Now)
 		{
 			XW_DEV_LOG(TEXT("%s is engaged and it is not their turn (now %s; see XW.Battle.Zones)"), Me ? *Me->Name : TEXT("?"), *Now->Name);
@@ -958,10 +959,10 @@ namespace
 		}
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
-		if (XWBattle::FindZoneOf(World, Who) == INDEX_NONE) { XW_DEV_LOG(TEXT("%s is not engaged; no need to pass"), *Args[0]); return; }
+		if (XWBattleState::FindZoneOf(World, Who) == INDEX_NONE) { XW_DEV_LOG(TEXT("%s is not engaged; no need to pass"), *Args[0]); return; }
 		if (!RequireTurn(World, Who)) { return; }
 		XWBattle::Pass(World, Who);
-		const int32 Z = XWBattle::FindZoneOf(World, Who);
+		const int32 Z = XWBattleState::FindZoneOf(World, Who);
 		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, Z));
 		XW_DEV_LOG(TEXT("%s passes | %s"), *Args[0], Now ? *FString::Printf(TEXT("now %s"), *Now->Name) : TEXT("this zone finished the round"));
 		Mode->RefreshViewForDev();

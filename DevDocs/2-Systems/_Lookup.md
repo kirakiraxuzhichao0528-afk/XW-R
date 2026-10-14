@@ -103,6 +103,7 @@
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](AGENT/安抚物.md) |
 | `XWCore:World/AppeasementTypes` | [AGENT.Appeasement](AGENT/安抚物.md) |
 | `XWCore:World/BattleEffects` | [BASE.Effects](BASE/效果.md) |
+| `XWCore:World/BattleState` | [BASE.CombatState](BASE/交战状态与数值.md) |
 | `XWCore:World/BattleZones` | [BASE.Combat](BASE/战斗.md) |
 | `XWCore:World/BehaviorTree` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
@@ -114,7 +115,7 @@
 | `XWCore:World/Clamor` | [YOG.Clamor](YOG/响动.md) |
 | `XWCore:World/Combat` | [BASE.Combat](BASE/战斗.md) |
 | `XWCore:World/CombatAction` | [BASE.Combat](BASE/战斗.md) |
-| `XWCore:World/CombatStats` | [BASE.Combat](BASE/战斗.md) |
+| `XWCore:World/CombatStats` | [BASE.CombatState](BASE/交战状态与数值.md) |
 | `XWCore:World/Commands` | [DRIVE.Commands](DRIVE/指令层.md) |
 | `XWCore:World/Crafting` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `XWCore:World/Creeds` | [OUTER.Creeds](OUTER/万神殿信条.md) |
@@ -124,6 +125,7 @@
 | `XWCore:World/DivineState` | [YOG.DivineState](YOG/神的状态.md) |
 | `XWCore:World/DivinityFlow` | [YOG.Divinity](YOG/神性流动.md) |
 | `XWCore:World/EffectExecutor` | [BASE.Effects](BASE/效果.md) |
+| `XWCore:World/EffectHost` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/EffectRules` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/EquipmentTypes` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `XWCore:World/Equipping` | [AGENT.Equipment](AGENT/装备与打造.md) |

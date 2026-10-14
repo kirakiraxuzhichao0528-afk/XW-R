@@ -2,7 +2,7 @@
 
 #include "World/CombatStats.h"
 
-namespace XWCombat
+namespace XWCombatStats
 {
 
 FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
@@ -202,4 +202,4 @@ float GetContestedScale(const FAttributes& Caster, const FAttributes& Target,
 	return FMath::Clamp(Scale, Params.ContestedScaleMin, Params.ContestedScaleMax);
 }
 
-} // namespace XWCombat
+} // namespace XWCombatStats

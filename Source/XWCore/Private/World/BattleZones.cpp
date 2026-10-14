@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BattleZones.h"
-#include "World/Monsters.h"
+#include "World/BattleState.h"
 
 #include "Entity/EntityRegistry.h"
 #include "World/CityDefense.h"
@@ -92,7 +92,7 @@ namespace
 			}
 			const FPersonHandle H = World.BattleZones[ZoneIndex].Order[World.BattleZones[ZoneIndex].Cursor];
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !CanStand(World, H) || HasActed(World, H))
+			if (!P || !CanStand(World, H) || XWBattleState::HasActed(World, H))
 			{
 				++World.BattleZones[ZoneIndex].Cursor;
 				bChanged = true;
@@ -100,7 +100,7 @@ namespace
 			}
 			if (P->IsMonster())   // 怪物轮到时自动行动（d4-c）
 			{
-				XWMonsters::Act(World, H);   // ⚠️ 可能新开区域（数组变长）——下面按下标重新取
+				XWCombat::MonsterAct(World, H);   // ⚠️ 可能新开区域（数组变长）——下面按下标重新取
 				MarkActed(World, H);
 				++World.BattleZones[ZoneIndex].Cursor;
 				return true;
@@ -170,21 +170,6 @@ namespace
 	}
 }
 
-bool HasActed(const FXWWorld& World, FPersonHandle Person)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return !P || P->AttacksLeft < World.CombatParams.AttacksPerTurn;
-}
-
-int32 FindZoneOf(const FXWWorld& World, FPersonHandle Person)
-{
-	for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
-	{
-		if (World.BattleZones[Z].Order.Contains(Person)) { return Z; }
-	}
-	return INDEX_NONE;
-}
-
 FPersonHandle GetCurrentActor(const FXWWorld& World, int32 Zone)
 {
 	if (!World.BattleZones.IsValidIndex(Zone)) { return FPersonHandle(); }
@@ -194,16 +179,16 @@ FPersonHandle GetCurrentActor(const FXWWorld& World, int32 Zone)
 
 bool IsTurnOf(const FXWWorld& World, FPersonHandle Person)
 {
-	const int32 Z = FindZoneOf(World, Person);
+	const int32 Z = XWBattleState::FindZoneOf(World, Person);
 	return Z == INDEX_NONE || GetCurrentActor(World, Z) == Person;
 }
 
 void OnEngaged(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 {
-	const int32 ZA = FindZoneOf(World, Attacker);
-	const int32 ZT = FindZoneOf(World, Target);
+	const int32 ZA = XWBattleState::FindZoneOf(World, Attacker);
+	const int32 ZT = XWBattleState::FindZoneOf(World, Target);
 
-	if (ZT == INDEX_NONE && CanStand(World, Target) && !HasActed(World, Target))
+	if (ZT == INDEX_NONE && CanStand(World, Target) && !XWBattleState::HasActed(World, Target))
 	{
 		if (ZA != INDEX_NONE)
 		{
@@ -227,7 +212,7 @@ void OnEngaged(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 
 bool Pass(FXWWorld& World, FPersonHandle Person)
 {
-	const int32 Z = FindZoneOf(World, Person);
+	const int32 Z = XWBattleState::FindZoneOf(World, Person);
 	if (Z == INDEX_NONE || GetCurrentActor(World, Z) != Person) { return false; }
 	if (const FCityHandle City = World.BattleZones[Z].CityAt(World.BattleZones[Z].Cursor); City.IsSet())
 	{
@@ -352,8 +337,8 @@ void BeginRound(FXWWorld& World)
 	for (FPersonHandle H : FreeRogues)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || FindZoneOf(World, H) != INDEX_NONE || HasActed(World, H) || !CanStand(World, H)) { continue; }
-		if (P->IsMonster()) { XWMonsters::Act(World, H); } else { XWCombat::RogueAct(World, H); }
+		if (!P || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWBattleState::HasActed(World, H) || !CanStand(World, H)) { continue; }
+		if (P->IsMonster()) { XWCombat::MonsterAct(World, H); } else { XWCombat::RogueAct(World, H); }
 		if (World.GetEntities().FindPerson(H)) { MarkActed(World, H); }
 	}
 }

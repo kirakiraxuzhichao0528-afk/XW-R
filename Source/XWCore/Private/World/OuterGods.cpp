@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "World/CombatStats.h"
 
 #include "World/CivilizationBirth.h"
 #include "World/Chronicle.h"
@@ -844,7 +845,7 @@ int32 TickGodHunt(FXWWorld& World)
 		{
 			if (const FPerson* Person = World.GetEntities().FindPerson(Who))
 			{
-				MyPower += XWCombat::GetStatsFor(*Person, World.CombatParams).Attack;
+				MyPower += XWCombatStats::GetStatsFor(*Person, World.CombatParams).Attack;
 			}
 		}
 

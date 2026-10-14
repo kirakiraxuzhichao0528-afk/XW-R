@@ -5,6 +5,7 @@
 // 格式见规格 12「场景测试」。
 
 #include "Misc/AutomationTest.h"
+#include "World/BattleState.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
 
@@ -1888,7 +1889,7 @@ namespace XWScenario
 		{
 			// 这个人所在区域的出手队列与正轮到的人
 			const FString Of = S.GetStringField(TEXT("Of"));
-			int32 Z = XWBattle::FindZoneOf(Run.World, Run.Get(Of));
+			int32 Z = XWBattleState::FindZoneOf(Run.World, Run.Get(Of));
 			if (const FCityHandle* OfCity = Run.Cities.Find(Of))
 			{
 				for (int32 I = 0; I < Run.World.BattleZones.Num() && Z == INDEX_NONE; ++I) { if (Run.World.BattleZones[I].Cities.Contains(*OfCity)) { Z = I; } }

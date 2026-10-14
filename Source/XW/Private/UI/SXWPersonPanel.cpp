@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWPersonPanel.h"
+#include "World/BattleState.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -146,7 +147,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Out.Status = XWText::Fmt(TEXT("MapLabel.Downed"), TEXT("Turns"), XWText::Int(FMath::Max(0, World.CombatParams.DownedDeathTurns - (Turn - P->DownedTurn))));
 	}
 	else if (P->IsIncapacitated()) { Out.Status = XWText::Str(TEXT("PersonPanel.Downed")); }
-	else if (P->IsOnMap() && (XWBattle::FindZoneOf(World, Handle) != INDEX_NONE
+	else if (P->IsOnMap() && (XWBattleState::FindZoneOf(World, Handle) != INDEX_NONE
 		|| (P->LastEngagedTurn != INDEX_NONE && Turn - P->LastEngagedTurn < World.CombatParams.DisengageTurns)))
 	{
 		Out.Status = XWText::Str(TEXT("CityPanel.Engaged"));

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/BattleState.h"
 #include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
@@ -658,7 +659,7 @@ namespace
 		}
 		case ECommandVerb::Attack:     return FromAttack(XWCombat::CanAct(World, A, MakeActOrder(C)));
 		case ECommandVerb::Pass:
-			if (XWBattle::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
+			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::UseAbility: return XWProtagonist::CheckUse(World, C);   // 主角的能力（C-1d）
 		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C);   // 献祭（D-2a ~ D-3a）
@@ -666,7 +667,7 @@ namespace
 		{
 			const FCommandResult R = CheckOnMapStanding(P);
 			if (!R.bOk) { return R; }
-			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
+			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), XWText::Str(TEXT("Command.AlreadyStandby"))) : Ok();
 		}
 		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：城里的人、没罢工、没在当专家；格的条件同自动分配
@@ -702,7 +703,7 @@ namespace
 			if (C.Id.IsNone()) { return World.PersonJobs.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), XWText::Str(TEXT("Command.NotDelegated"))); }
 			const FCommandResult R = CheckOnMapStanding(P);
 			if (!R.bOk) { return R; }
-			if (XWBattle::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
+			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
 			TSet<FPersonHandle> Elites;
 			XWRules::GetElitesOfCivilization(World, P.Civilization, Elites);
 			if (Elites.Contains(A)) { return Fail(TEXT("Elite"), XWText::Str(TEXT("Command.Elite"))); }

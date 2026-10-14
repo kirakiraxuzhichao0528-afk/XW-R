@@ -192,25 +192,7 @@ namespace XWCombat
 	XWCORE_API bool ApplyDamage(FPerson& Person, float Damage,
 		const FCombatParams& Params, bool bByYog = false);
 
-	/**
-	 * ⚠️⚠️ 这个人是**非战斗人员**吗（M7.4 被测试逼出来的）。
-	 *
-	 * ⭐⭐ 起因：城防炮与 AI 开战接上之后，`XW.Trade.Route` 与
-	 *    `XW.Trade.Penetration` **当场变红** —— 日志写着
-	 *    「**商人半路死亡 → 路线断，人不归队**」。
-	 *
-	 * ⚠️ 根子在 M1 那条占位规则：「**外国人一律视为敌对**」——
-	 *    ⭐ 我们还没有外交，⚠️ 于是 AI 的队伍和城防炮都分不出
-	 *       "商队"和"敌军"，⭐⭐ 整个贸易系统被**静默关掉**。
-	 *
-	 * ⏳ 所以给正在跑商路的商人开一个豁免（⚠️ 我拟的占位规则）。
-	 *
-	 * ⚠️⚠️ **失控者不受这条约束** —— ⭐ 他谁都打，商人也不例外：
-	 *    那是「无差别」的本意，⚠️ 而且失控不是文明做的决定。
-	 *
-	 * 🔗 L6 外交上线后这个函数就该删掉，⭐ 改成「和我交战的才打」。
-	 */
-	XWCORE_API bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person);
+	// 非战斗人员的判定在「交战状态与数值」：`XWBattleState::IsNonCombatant`（解耦 J7）
 
 	// --- 交战模型（ER-6-11d d1，规格 07）------------------------------------
 
@@ -271,8 +253,7 @@ namespace XWCombat
 	/** 回合结束（ER-6-11g c6）：对交战中、身上有监听「回合结束」触发器的人派发（雪刃近身） */
 	XWCORE_API void DispatchRoundEnd(FXWWorld& World);
 
-	/** 交战第几回合（ER-6-11g c5b）：进入交战那个世界回合算第 1 回合；没在交战算第 1 回合 */
-	XWCORE_API int32 GetEngagedRound(const FXWWorld& World, FPersonHandle Person);
+	// 交战第几回合在「交战状态与数值」：`XWBattleState::GetEngagedRound`（解耦 J7）
 
 	/**
 	 * 这条术式此刻的发动几率（ER-6-11g c5b）：表里几率 × 投射（必发 100%）+ 身上的发动率加成（直接加百分点），封顶 100%。
@@ -327,6 +308,30 @@ namespace XWCombat
 	 * @return 打了或走了
 	 */
 	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);
+
+	// --- 怪物钩子（解耦 J7）----------------------------------------------------
+	//
+	//   战斗里轮到怪物行动、怪物被杀、怪物休整、结算打空的怪物这几个时机，由怪物在自己的 cpp 里用
+	//   `FXWCombatMonsterHooksRegistrar` 登记，战斗不回头调怪物。时机与原来直接调用逐处相同；只登记一份，后登记的覆盖先登记的。
+
+	struct FCombatMonsterHooks
+	{
+		bool (*Act)(FXWWorld& World, FPersonHandle Monster) = nullptr;
+		FString (*Slay)(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer) = nullptr;
+		int32 (*TickRecovery)(FXWWorld& World) = nullptr;
+		int32 (*ResolveDeaths)(FXWWorld& World) = nullptr;
+	};
+
+	XWCORE_API void SetMonsterHooks(const FCombatMonsterHooks& Hooks);
+
+	/** 轮到怪物：它自己决定打谁、往哪走 */
+	XWCORE_API void MonsterAct(FXWWorld& World, FPersonHandle Monster);
+	/** 怪物死了：掉落、记账都归怪物 */
+	XWCORE_API void MonsterSlain(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer);
+	/** 回合末：脱战的怪物原地休整 */
+	XWCORE_API void MonsterTickRecovery(FXWWorld& World);
+	/** 一轮伤害结算完：打空的怪物先死 */
+	XWCORE_API void ResolveMonsterDeaths(FXWWorld& World);
 
 	/** 城在交战期间每回合合计最多回多少（`Combat.CityEngagedRecovery` + 信条 · 静默，ER-6-11f b2） */
 	XWCORE_API float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle City);
@@ -394,3 +399,9 @@ namespace XWCombat
 	/** ⭐⭐ 这一回合的战斗总结算 —— ⚠️ 顺序：自愈 → 开战 → 失控者暴走 */
 	XWCORE_API void TickCombat(FXWWorld& World);
 }
+
+/** 在 .cpp 里用：`static FXWCombatMonsterHooksRegistrar GHooks(Hooks);` */
+struct XWCORE_API FXWCombatMonsterHooksRegistrar
+{
+	explicit FXWCombatMonsterHooksRegistrar(const XWCombat::FCombatMonsterHooks& Hooks) { XWCombat::SetMonsterHooks(Hooks); }
+};

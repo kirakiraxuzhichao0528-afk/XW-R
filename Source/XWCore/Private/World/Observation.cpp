@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Observation.h"
+#include "World/BattleState.h"
 #include "World/Governor.h"
 #include "World/AppeasementTypes.h"
 #include "World/ItemTypes.h"
@@ -1299,7 +1300,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 	Me.PreachTurns = P->PreachTurns;
 	for (const FTreasureSite& Site : World.TreasureSites) { if (Site.Explorer == Handle) { Me.ExploreTile = Site.Tile; } }
 	for (const FTradeRoute& Route : World.TradeRoutes) { if (Route.Merchant == Handle) { Me.TradeTarget = Route.TargetCity; } }
-	const int32 Zone = XWBattle::FindZoneOf(World, Handle);
+	const int32 Zone = XWBattleState::FindZoneOf(World, Handle);
 	Me.bInBattle = Zone != INDEX_NONE;
 	if (Me.bInBattle)
 	{

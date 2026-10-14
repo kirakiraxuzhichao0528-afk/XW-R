@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
+#include "World/BattleState.h"
 #include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
@@ -376,7 +377,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && P->IsStanding() && XWRelations::AreHostile(World, *Me, *P) && !XWCombat::IsNonCombatant(World, H)) { Out.Add(T); break; }
+				if (P && P->IsStanding() && XWRelations::AreHostile(World, *Me, *P) && !XWBattleState::IsNonCombatant(World, H)) { Out.Add(T); break; }
 			}
 		}
 		const int32 From = Me->TileIndex;
@@ -830,3 +831,19 @@ int32 ResolveDeaths(FXWWorld& World)
 }
 
 } // namespace XWMonsters
+
+// 登记给战斗（解耦 J7）：轮到怪物、怪物被杀、休整、结算打空的怪物，战斗不回头调怪物
+namespace
+{
+	XWCombat::FCombatMonsterHooks MakeCombatMonsterHooks()
+	{
+		XWCombat::FCombatMonsterHooks Hooks;
+		Hooks.Act = &XWMonsters::Act;
+		Hooks.Slay = &XWMonsters::Slay;
+		Hooks.TickRecovery = &XWMonsters::TickRecovery;
+		Hooks.ResolveDeaths = &XWMonsters::ResolveDeaths;
+		return Hooks;
+	}
+
+	FXWCombatMonsterHooksRegistrar GCombatMonsterHooks(MakeCombatMonsterHooks());
+}

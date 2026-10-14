@@ -106,7 +106,7 @@ struct FPolicyEffect
 	EYieldType Yield = EYieldType::Num;
 
 	/**
-	 * 按城主的哪一维缩放（`XWCombat::GetAttributeScale`，四维 12 = ×1.0，封顶 ×3.0）。
+	 * 按城主的哪一维缩放（`XWCombatStats::GetAttributeScale`，四维 12 = ×1.0，封顶 ×3.0）。
 	 * `None` = 不缩放。分工：智力管产出与安宁度，力量管军事与忠诚度。
 	 */
 	EScalingAttribute ScaleBy = EScalingAttribute::None;

@@ -421,7 +421,7 @@ struct FCombatParams
 };
 
 
-namespace XWCombat
+namespace XWCombatStats
 {
 	/**
 	 * ⭐ 按序列算出这个人的战斗面板。

@@ -45,11 +45,7 @@ struct FBattleZone
 
 namespace XWBattle
 {
-	/** 这个人这回合已经行动过（出过手或空过）：攻击次数不满 */
-	XWCORE_API bool HasActed(const FXWWorld& World, FPersonHandle Person);
-
-	/** 他在哪个区域的队列里；不在返回 INDEX_NONE */
-	XWCORE_API int32 FindZoneOf(const FXWWorld& World, FPersonHandle Person);
+	// 「这回合行动过没有」「在哪个区域」两个查询在「交战状态与数值」：`XWBattleState::HasActed` / `FindZoneOf`（解耦 J7）
 
 	/** 这个区域现在轮到谁；走完了返回空句柄 */
 	XWCORE_API FPersonHandle GetCurrentActor(const FXWWorld& World, int32 Zone);

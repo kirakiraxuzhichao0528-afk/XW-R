@@ -1,18 +1,35 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/MoveOrders.h"
+#include "World/BattleState.h"
 
 #include "Entity/EntityRegistry.h"
 #include "Movement/MovementRules.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
-#include "World/Creeds.h"
 #include "World/Relations.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
 namespace XWMoveOrders
 {
+
+namespace
+{
+	TArray<FMovementBonus>& MovementBonuses() { static TArray<FMovementBonus> List; return List; }
+
+	float MovementBonusOf(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		float Sum = 0.0f;
+		for (FMovementBonus Bonus : MovementBonuses()) { Sum += Bonus(World, Civ); }
+		return Sum;
+	}
+}
+
+void AddMovementBonus(FMovementBonus Bonus)
+{
+	if (Bonus) { MovementBonuses().Add(Bonus); }
+}
 namespace
 {
 	/** 相邻两格之间的方向（不相邻返回 Num） */
@@ -45,8 +62,8 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT("Move.NoPath")); return Out; }
 
 	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
-	const float Full = P->MaxMovement + XWCreeds::GetEffect(World, P->Civilization, TEXT("PersonMovement"));
-	const bool bZocApplies = !XWCombat::IsNonCombatant(World, Handle);
+	const float Full = P->MaxMovement + MovementBonusOf(World, P->Civilization);   // 信条加的移动力由信条登记（解耦 J7）
+	const bool bZocApplies = !XWBattleState::IsNonCombatant(World, Handle);
 	float Left = P->MovementLeft;
 	int32 Turn = 1;
 	bool bMovedThisTurn = false;
@@ -141,14 +158,14 @@ int32 TickGoals(FXWWorld& World)
 		FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { continue; }
 		// 待命（A-7c）：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
-		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
+		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s no longer on standby"), *P->Name);
 			P->bStandby = false;
 		}
 		if (P->MoveGoal == INDEX_NONE) { continue; }
 		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
-		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattle::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
+		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s stopped, no longer heading to tile %d"), *P->Name, P->MoveGoal);
 			P->MoveGoal = INDEX_NONE;

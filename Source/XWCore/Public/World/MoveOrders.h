@@ -50,4 +50,17 @@ namespace XWMoveOrders
 
 	/** 他视野里有没有站着的敌人（停下的条件之一） */
 	XWCORE_API bool SeesEnemy(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 人的移动力加成（解耦 J7）：规划多回合路线时整回合移动力 = `MaxMovement` + 各登记项之和。
+	 * 上层（信条的 PersonMovement）在自己的 cpp 里用 `FXWMovementBonusRegistrar` 登记，移动不回头调它们
+	 */
+	using FMovementBonus = float (*)(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API void AddMovementBonus(FMovementBonus Bonus);
 }
+
+/** 在 .cpp 里用：`static FXWMovementBonusRegistrar GMove(&CreedMovement);` */
+struct XWCORE_API FXWMovementBonusRegistrar
+{
+	explicit FXWMovementBonusRegistrar(XWMoveOrders::FMovementBonus Bonus) { XWMoveOrders::AddMovementBonus(Bonus); }
+};

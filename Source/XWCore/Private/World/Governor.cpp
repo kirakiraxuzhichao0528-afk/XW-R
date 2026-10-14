@@ -52,7 +52,7 @@ float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWW
 		return 0.0f;
 	}
 
-	return XWCombat::GetAttributeScale(Lord->Attributes, ScaleBy, World.CombatParams);
+	return XWCombatStats::GetAttributeScale(Lord->Attributes, ScaleBy, World.CombatParams);
 }
 
 namespace

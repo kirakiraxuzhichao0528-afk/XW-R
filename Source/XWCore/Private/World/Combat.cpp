@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Combat.h"
+#include "World/BattleState.h"
 #include "World/Rituals.h"
 #include "World/Experience.h"
 #include "World/WorldEvents.h"
@@ -21,7 +22,6 @@
 #include "World/Items.h"
 #include "World/LandmarkTypes.h"
 #include "World/Creeds.h"
-#include "World/Monsters.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
@@ -109,7 +109,7 @@ void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 	//         「0 到底是没初始化还是真没血」的老坑。
 	//   ⭐ ② 还得留：`MaxHealth` 是派生的（序列 / 失控 / 神话形态都会改它），
 	//      ⚠️ 收形态时要把超额的神性夹回去。
-	const FCombatStats Stats = GetStatsFor(Person, Params);
+	const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 	if (Stats.MaxHealth <= 0.0f) { return; }
 
 	if (Person.GetHeldDivinity() > Stats.MaxHealth)
@@ -201,17 +201,6 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 //    交战改走 `Attack`（地图上单向一次，见下）。靠 Git 兜底。
 
 
-bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person)
-{
-	// ⏳ 目前只有**正在跑商路的商人** —— 见头文件里那段说明。
-	//    ⚠️ 这是个占位豁免，🔗 L6 外交上线后应当整个删掉。
-	for (const FTradeRoute& Route : World.TradeRoutes)
-	{
-		if (Route.Merchant == Person) { return true; }
-	}
-	return false;
-}
-
 // ---------------------------------------------------------------------------
 // ⭐ 重伤的两条出路
 // ---------------------------------------------------------------------------
@@ -226,7 +215,7 @@ bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	if (Person->IsMonster())   // 倒下的怪物（D-2a）：走「怪物死了」，掉落给处决者的文明
 	{
 		XWExperience::OnMonsterSlain(World, Handle, Slayer);
-		XWMonsters::Slay(World, Handle, Slayer);
+		MonsterSlain(World, Handle, Slayer);
 		return true;
 	}
 
@@ -453,7 +442,7 @@ void TickDowned(FXWWorld& World)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s was down for %d turns and died"), P ? *P->Name : TEXT("?"), Limit);
-		if (P && P->IsMonster()) { XWMonsters::Slay(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
+		if (P && P->IsMonster()) { MonsterSlain(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
 		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
 	}
 }
@@ -528,7 +517,7 @@ void TickRecovery(FXWWorld& World)
 	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
 	auto RecoverOne = [&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
 	{
-		const FCombatStats Stats = GetStatsFor(Person, Params);
+		const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
 		EnsureHealth(Person, Params);
 		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
@@ -683,7 +672,7 @@ static void GatherRogueTargets(const FXWWorld& World, FPersonHandle RogueHandle,
 		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && AreHostile(World, *Rogue, *P) && !IsNonCombatant(World, H)) { Out.Add(T); break; }
+			if (P && P->IsStanding() && AreHostile(World, *Rogue, *P) && !XWBattleState::IsNonCombatant(World, H)) { Out.Add(T); break; }
 		}
 	}
 	const int32 From = Rogue->TileIndex;
@@ -783,7 +772,7 @@ static void TickLandmarkHealing(FXWWorld& World)
 			{
 				Person.bLandmarkRecovery = true;
 			}
-			const FCombatStats Stats = GetStatsFor(Person, Params);
+			const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 			if (Stats.MaxHealth <= 0.0f) { return; }
 			EnsureHealth(Person, Params);
 			const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
@@ -815,12 +804,46 @@ void TickCombat(FXWWorld& World)
 
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
-	XWMonsters::TickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
+	MonsterTickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
 	TickLandmarkHealing(World);        // 神迹回血（ER-4-5c）
 	// ⚠️ 没有开战决策（H-53）
 	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
+}
+
+// ---------------------------------------------------------------------------
+// 怪物钩子（解耦 J7）：怪物在 `Monsters.cpp` 登记
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	FCombatMonsterHooks& CombatMonsterHooks() { static FCombatMonsterHooks Hooks; return Hooks; }
+}
+
+void SetMonsterHooks(const FCombatMonsterHooks& Hooks)
+{
+	CombatMonsterHooks() = Hooks;
+}
+
+void MonsterAct(FXWWorld& World, FPersonHandle Monster)
+{
+	if (CombatMonsterHooks().Act) { CombatMonsterHooks().Act(World, Monster); }
+}
+
+void MonsterSlain(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer)
+{
+	if (CombatMonsterHooks().Slay) { CombatMonsterHooks().Slay(World, Monster, Killer); }
+}
+
+void MonsterTickRecovery(FXWWorld& World)
+{
+	if (CombatMonsterHooks().TickRecovery) { CombatMonsterHooks().TickRecovery(World); }
+}
+
+void ResolveMonsterDeaths(FXWWorld& World)
+{
+	if (CombatMonsterHooks().ResolveDeaths) { CombatMonsterHooks().ResolveDeaths(World); }
 }
 
 } // namespace XWCombat

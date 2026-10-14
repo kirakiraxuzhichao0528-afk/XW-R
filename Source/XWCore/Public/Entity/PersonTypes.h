@@ -607,7 +607,7 @@ struct FPerson
 	//            └─ ⭐ 可以被**处置**（`XWCombat::Execute`）→ 那才是死
 	//   ```
 	//
-	//   ⚠️ `MaxHealth` 仍然是**派生**的（`XWCombat::GetStatsFor` 按序列现算）——
+	//   ⚠️ `MaxHealth` 仍然是**派生**的（`XWCombatStats::GetStatsFor` 按序列现算）——
 	//      ⭐ 只有"现在还剩多少"需要存。
 
 	// ⭐⭐⭐ `CurrentHealth` **已删除**（2026-09-20 R31，🔗 H-52 结案）。

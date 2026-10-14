@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/BattleState.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -993,7 +994,7 @@ namespace
 			if (!XWDiplomacy::MayEnterTerritory(World, Handle, Tile)) { return true; }
 			return Tile != Start && !(Tile == Goal && World.IsCityCenter(Tile)) && !World.CanStandAt(Handle, Tile);   // 现在站不进去的格（被占）绕开；目标是城中心时是去进城，不看
 		});
-		if (XWCombat::IsNonCombatant(World, Handle)) { Request.IsInEnemyZoC.BindLambda([](int32) { return false; }); }
+		if (XWBattleState::IsNonCombatant(World, Handle)) { Request.IsInEnemyZoC.BindLambda([](int32) { return false; }); }
 		else
 		{
 			Request.IsInEnemyZoC.BindLambda([&World, Handle](int32 Tile)
@@ -2630,7 +2631,7 @@ namespace
 				FBattleTreeContext& X = Ctx(C);
 				if (X.bActed) { return false; }
 				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
-				if (!P || !P->IsOnMap() || XWBattle::FindZoneOf(X.World, X.Handle) == INDEX_NONE || !XWBattle::IsTurnOf(X.World, X.Handle)) { return false; }
+				if (!P || !P->IsOnMap() || XWBattleState::FindZoneOf(X.World, X.Handle) == INDEX_NONE || !XWBattle::IsTurnOf(X.World, X.Handle)) { return false; }
 				FXWCommand Pass;
 				Pass.Verb = ECommandVerb::Pass;
 				Pass.Issuer = X.Handle;
@@ -2712,7 +2713,7 @@ namespace
 			if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 			const FBattleIntent* Intent = Skip.BattleIntents.FindByPredicate([Actor](const FBattleIntent& I) { return I.Members.Contains(Actor); });   // g6a
 			ActInBattle(World, Actor, Stats, Intent);
-			if (XWBattle::FindZoneOf(World, Actor) != INDEX_NONE && XWBattle::IsTurnOf(World, Actor))
+			if (XWBattleState::FindZoneOf(World, Actor) != INDEX_NONE && XWBattle::IsTurnOf(World, Actor))
 			{
 				XWBattle::Pass(World, Actor);   // 指令没下成（极少见）：直接空过，别让队列卡住
 			}
@@ -2857,7 +2858,7 @@ namespace
 			for (FPersonHandle H : Civ->People)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
 				if (Dist > Range || Dist >= NearDist) { continue; }
 				if (Dist > 0 && !PathExists(World, *Knowledge, Walk, P->TileIndex, Tile, H)) { continue; }
@@ -3943,7 +3944,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
-			if (IsTradeMerchant(World, H) || XWBattle::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
 			if (XWRituals::IsHost(World, H)) { continue; }   // 正在主持献祭的人不动（D-2c）
 			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家

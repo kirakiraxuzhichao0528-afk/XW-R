@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CivilizationBirth.h"
+#include "World/BattleState.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Entity/AppearanceTypes.h"
 
@@ -691,7 +692,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Founder->FounderSite))
 	{
 		const FPerson* O = World.GetEntities().FindPerson(Other);
-		if (Other != FounderHandle && O && O->IsStanding() && !XWCombat::IsNonCombatant(World, Other)) { Blockers.Add(Other); }
+		if (Other != FounderHandle && O && O->IsStanding() && !XWBattleState::IsNonCombatant(World, Other)) { Blockers.Add(Other); }
 	}
 
 	const auto SameSide = [Founder](const FPerson& O)
