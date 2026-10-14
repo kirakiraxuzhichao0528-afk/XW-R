@@ -135,7 +135,7 @@ CityPanel.StopContinuous,停止：{Project}（毎ターン {CostYield} −{Cost}
 CityPanel.StopTimed,停止：{Project}{Target}（{Done} / {Turns} ターン目）
 CityPanel.Surrounded,包囲されている
 CityPanel.TabBuy,購入
-CityPanel.TabDefense,都市防衛
+CityPanel.TabDefense,防衛
 CityPanel.TabDistricts,区域
 CityPanel.TabLibrary,蔵
 CityPanel.TabPeople,人
