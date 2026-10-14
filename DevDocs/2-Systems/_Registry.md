@@ -28,7 +28,7 @@
 | [BASE.Turn](BASE/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 待定 | 在跑 |
 | [BASE.Util](BASE/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator |  | 待定 | 在跑 |
 | [BASE.Vision](BASE/视野与认知.md) | 视野与认知 | L0 |  | XWCore: Vision/* | Params.csv#Vision | 待定 | 在跑 |
-| [BASE.World](BASE/世界状态.md) | 世界状态 | L2 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 待定 | 在跑 |
+| [BASE.World](BASE/世界状态.md) | 世界状态 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 待定 | 在跑 |
 
 ## LAND · 横1 · 地块循环（22）
 

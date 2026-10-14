@@ -1,4 +1,19 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(py -3 Scripts/devdocs.py *)",
+      "Bash(python3 Scripts/devdocs.py *)",
+      "Bash(python Scripts/devdocs.py *)",
+      "Bash(py -3 Scripts/scan_cjk.py *)",
+      "Bash(python3 Scripts/scan_cjk.py *)",
+      "Bash(python Scripts/scan_cjk.py *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git fetch *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

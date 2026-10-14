@@ -8,6 +8,7 @@ Usage:
   py -3 Scripts/devdocs.py --next-issue    下一个 Q 号
   py -3 Scripts/devdocs.py --sync <msgfile>  提交信息钩子：改了系统认领的文件、卡没改 → 警告
   py -3 Scripts/devdocs.py --skips         列出写了 [doc-skip] 的提交
+  py -3 Scripts/devdocs.py --ratchet       把代码耦合的现状记成新基线（只在耦合减少后用）
 
 只用标准库。卡片头部是 YAML 的一个子集：`key: value`、`key: [a, b]`、`key:` 下接 `  - item`，
 ` #` 之后是注释（`Params.csv#Clamor` 里的 # 前面没有空格，不算注释）。
@@ -15,6 +16,7 @@ Usage:
 import argparse
 import csv
 import fnmatch
+import json
 import re
 import subprocess
 import sys
@@ -61,6 +63,9 @@ MODULES = ['XWCore', 'XW', 'XWEditorTools']
 DATA_ROOTS = [CONTENT_XW / 'Data', CONTENT_XW / 'Text' / 'zh-Hans', CONTENT_XW / 'Text']
 DATA_EXCLUDE = ['Data/Scenarios/*']        # 场景测试的数据，归测试，不归系统
 ASSET_EXCLUDE_XW = {'Data', 'Text'}
+
+COUPLING_BASELINE = SYS_DIR / 'coupling-baseline.json'
+DRIVER_LAYERS = {'L5', 'L6'}               # 驱动与呈现：调用谁都合理，不计入耦合
 
 GEN_HEADER = '<!-- 自动生成：py -3 Scripts/devdocs.py。勿手改，改卡片后重新生成 -->\n\n'
 Q_RE = re.compile(r'\bQ-(\d{3,})\b')
@@ -457,6 +462,173 @@ def next_issue(cards):
     return f'Q-{(max(used) + 1 if used else 1):03d}'
 
 
+# ---------------------------------------------------------------- 代码耦合
+
+def strip_comments(text):
+    return re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
+
+
+def code_coupling(cards):
+    """按命名空间函数调用（`XWxxx::`）扫出系统之间的代码依赖：{调用方: {被调方: {命名空间}}}。
+
+    命名空间归属 = 声明它的头文件被哪张卡认领。没算 FXWWorld 的成员函数和只读类型，是下限。
+    """
+    units = source_units()
+    unit_card = {}
+    for c in cards:
+        for ref in c.get('code'):
+            for u in resolve_code(ref, units) or []:
+                unit_card[u] = c.id
+    ns_owner, texts = {}, defaultdict(list)
+    for u in sorted(units):
+        if u not in unit_card:
+            continue
+        for f in units[u]:
+            raw = read_text(ROOT / f)
+            if f.endswith('.h'):
+                for n in re.findall(r'^\s*namespace\s+(XW\w+)', raw, re.M):
+                    ns_owner.setdefault(n, unit_card[u])
+            texts[u].append(strip_comments(raw))
+    edges = defaultdict(lambda: defaultdict(set))
+    for u, ts in texts.items():
+        src = unit_card[u]
+        for t in ts:
+            for n in set(re.findall(r'\b(XW\w+)::', t)):
+                dst = ns_owner.get(n)
+                if dst and dst != src:
+                    edges[src][dst].add(n)
+    return edges
+
+
+def strongly_connected(graph):
+    index, low, stack, on, out, counter = {}, {}, [], set(), [], [0]
+
+    def visit(v):
+        index[v] = low[v] = counter[0]
+        counter[0] += 1
+        stack.append(v)
+        on.add(v)
+        for w in sorted(graph.get(v, ())):
+            if w not in index:
+                visit(w)
+                low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            if len(comp) > 1:
+                out.append(sorted(comp))
+
+    sys.setrecursionlimit(max(10000, sys.getrecursionlimit()))
+    for v in sorted(graph):
+        if v not in index:
+            visit(v)
+    return sorted(out, key=lambda c: (-len(c), c))
+
+
+def analyze_coupling(cards, edges):
+    by_id = {c.id: c for c in cards}
+    layer = lambda i: by_id[i].data.get('layer', '') if by_id[i].kind == 'system' else 'L6'
+    driver_edges, core = 0, defaultdict(set)
+    upward, undeclared = [], defaultdict(list)
+    for s, ts in edges.items():
+        for t, via in ts.items():
+            if layer(s) in DRIVER_LAYERS:
+                driver_edges += 1
+                continue
+            core[s].add(t)
+            if layer(t) in LAYERS and layer(s) in LAYERS and layer(t) > layer(s):
+                upward.append((s, t, via))
+            if by_id[s].kind == 'system' and t not in by_id[s].get('upstream'):
+                undeclared[s].append(t)
+    mutual = sorted({tuple(sorted((s, t))) for s in core for t in core[s] if s in core.get(t, ())})
+    cycles = strongly_connected(core)
+    metrics = {
+        'mutual_pairs': len(mutual),
+        'largest_cycle': len(cycles[0]) if cycles else 0,
+        'upward_calls': len(upward),
+        'rule_edges': sum(len(v) for v in core.values()),
+    }
+    return {'edges': edges, 'core': core, 'driver_edges': driver_edges, 'upward': sorted(upward),
+            'mutual': mutual, 'cycles': cycles, 'undeclared': undeclared, 'metrics': metrics}
+
+
+METRIC_NAMES = {
+    'mutual_pairs': '互相调用（对）',
+    'largest_cycle': '最大的环（个系统）',
+    'upward_calls': '向上层调用（条）',
+    'rule_edges': '规则层之间的调用（条）',
+}
+
+
+def check_coupling(cp, rep):
+    if not COUPLING_BASELINE.exists():
+        return
+    base = json.loads(read_text(COUPLING_BASELINE))
+    for k, v in cp['metrics'].items():
+        if k in base and v > base[k]:
+            rep.warn('代码耦合', f'{METRIC_NAMES[k]} 从基线 {base[k]} 涨到 {v}；只许降不许升（明细见 2-Systems/_Coupling.md）')
+
+
+def gen_coupling(cards, cp, here):
+    by_id = {c.id: c for c in cards}
+    fmt = lambda i: f'[{i}]({link(by_id[i], here)})'
+    base = json.loads(read_text(COUPLING_BASELINE)) if COUPLING_BASELINE.exists() else {}
+    out = ['# 代码耦合\n\n',
+           '脚本扫描代码里的命名空间函数调用（`XWxxx::`）得出：设计依赖写在卡片 `upstream`，这里是代码的实际情况，两者的差就是解耦清单。',
+           '没算 `FXWWorld` 的成员函数和只读类型，是下限。驱动与呈现层（`L5` / `L6`）调用谁都合理，不计入耦合。\n\n',
+           '## 汇总\n\n| 指标 | 现在 | 基线 |\n| --- | --- | --- |\n']
+    for k, name in METRIC_NAMES.items():
+        out.append(f'| {name} | {cp["metrics"][k]} | {base.get(k, "—")} |\n')
+    out.append(f'| 驱动与呈现层发出的调用（不计） | {cp["driver_edges"]} | — |\n')
+    out.append('\n指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。\n')
+
+    out.append(f'\n## 互相调用（{len(cp["mutual"])} 对）\n\n')
+    if cp['mutual']:
+        out.append('| 系统 A | 系统 B | A 调 B 经由 | B 调 A 经由 |\n| --- | --- | --- | --- |\n')
+        for a, b in cp['mutual']:
+            ab = '、'.join(f'`{n}`' for n in sorted(cp['edges'][a][b]))
+            ba = '、'.join(f'`{n}`' for n in sorted(cp['edges'][b][a]))
+            out.append(f'| {fmt(a)} | {fmt(b)} | {ab} | {ba} |\n')
+    else:
+        out.append('（无）\n')
+
+    out.append(f'\n## 向上层调用（{len(cp["upward"])} 条）\n\n')
+    if cp['upward']:
+        out.append('按卡片的 `layer` 判断；层本身在第 4 步还会调整。\n\n| 调用方 | 层 | 被调方 | 层 | 经由 |\n| --- | --- | --- | --- | --- |\n')
+        for s, t, via in cp['upward']:
+            out.append(f'| {fmt(s)} | {by_id[s].data.get("layer", "")} | {fmt(t)} | {by_id[t].data.get("layer", "")} | '
+                       f'{"、".join(f"`{n}`" for n in sorted(via))} |\n')
+    else:
+        out.append('（无）\n')
+
+    out.append(f'\n## 环（{len(cp["cycles"])} 个）\n\n')
+    if cp['cycles']:
+        for i, comp in enumerate(cp['cycles'], 1):
+            out.append(f'{i}. **{len(comp)} 个系统**：{"、".join(comp)}\n')
+    else:
+        out.append('（无）\n')
+
+    out.append('\n## 每个系统\n\n| 系统 | 调用（规则层） | 被调用（规则层） | 代码有、设计没声明 |\n| --- | --- | --- | --- |\n')
+    called_by = defaultdict(set)
+    for s, ts in cp['core'].items():
+        for t in ts:
+            called_by[t].add(s)
+    for c in sorted(cards, key=lambda c: c.id):
+        if c.kind != 'system':
+            continue
+        calls, by = sorted(cp['core'].get(c.id, ())), sorted(called_by.get(c.id, ()))
+        und = sorted(cp['undeclared'].get(c.id, ()))
+        out.append(f'| {fmt(c.id)} | {"、".join(calls) or "—"} | {"、".join(by) or "—"} | {len(und) or "—"} |\n')
+    return ''.join(out)
+
+
 # ---------------------------------------------------------------- 生成
 
 def link(card, here):
@@ -698,8 +870,9 @@ def gen_issues(issues, here):
     return ''.join(out)
 
 
-def generated(cards, claims, unclaimed, units, issues):
+def generated(cards, claims, unclaimed, units, issues, cp):
     files = {
+        SYS_DIR / '_Coupling.md': lambda h: gen_coupling(cards, cp, h),
         SYS_DIR / '_Registry.md': lambda h: gen_registry(cards, h),
         SYS_DIR / '_Overview.md': lambda h: gen_overview(cards),
         SYS_DIR / '_Lookup.md': lambda h: gen_lookup(cards, claims, unclaimed, units, h),
@@ -764,6 +937,7 @@ def main():
     ap.add_argument('--next-issue', action='store_true', help='下一个 Q 号')
     ap.add_argument('--sync', metavar='MSGFILE', help='提交信息钩子用')
     ap.add_argument('--skips', action='store_true', help='列出写了 [doc-skip] 的提交')
+    ap.add_argument('--ratchet', action='store_true', help='把代码耦合的现状记成新基线')
     args = ap.parse_args()
 
     if args.skips:
@@ -782,8 +956,14 @@ def main():
     _, claims, unclaimed, units = check(cards, rep)
     issues, closed, really_closed = collect_issues(cards, rep)
     check_code_q_refs(issues, closed, really_closed, rep)
+    cp = analyze_coupling(cards, code_coupling(cards))
+    if args.ratchet:
+        COUPLING_BASELINE.write_text(json.dumps(cp['metrics'], ensure_ascii=False, indent=2) + '\n',
+                                     encoding='utf-8', newline='\n')
+        print(f'耦合基线已更新：{cp["metrics"]}')
+    check_coupling(cp, rep)
 
-    outputs = generated(cards, claims, unclaimed, units, issues)
+    outputs = generated(cards, claims, unclaimed, units, issues, cp)
     stale = []
     for path, content in outputs.items():
         old = path.read_text(encoding='utf-8') if path.exists() else None
@@ -804,6 +984,8 @@ def main():
     n_sys = sum(1 for c in cards if c.kind == 'system')
     print(f'devdocs: 系统卡 {n_sys} · 美术卡 {len(by_line(cards, "ART"))} · 界面卡 {len(by_line(cards, "UI"))} · '
           f'开着的挂起 {len(issues)} · 错误 {len(rep.errors)} · 警告 {len(rep.warnings)}')
+    m = cp['metrics']
+    print(f'代码耦合: 互相调用 {m["mutual_pairs"]} 对 · 最大环 {m["largest_cycle"]} · 向上层调用 {m["upward_calls"]} · 规则层调用 {m["rule_edges"]}')
     return 1 if rep.errors else 0
 
 
