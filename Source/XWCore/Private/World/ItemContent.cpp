@@ -4,8 +4,6 @@
 
 #include "Entity/GodTypes.h"
 #include "Entity/GodRegistry.h"
-#include "World/EquipmentTypes.h"
-#include "World/AppeasementKinds.h"
 #include "World/ResourceTypes.h"
 #include "Core/XWText.h"
 
@@ -21,7 +19,7 @@
  *   ⚠️ 特质的 id 是「途径 + 序号」，⭐ 同样从途径表长出来。
  *
  * 【⚠️ 加一类新道具怎么办】
- *   ⭐ 在下面**加一段**（手写几行、或从别的表生成），⚠️ 别的什么都不用动。
+ *   ⭐ 在它自己的 cpp 里用 `FXWItemKindRegistrar` 登记一段（手写几行、或从别的表生成），⚠️ 别的什么都不用动。
  * ============================================================================
  */
 
@@ -35,12 +33,14 @@ FName GetEquipmentCategory()   { return FName(TEXT("Equipment")); }
 /** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
 static constexpr int32 GTraitDefsPerPathway = 4;
 
-const TArray<FItemDef>& GetAllDefs()
+namespace
 {
-	static const TArray<FItemDef> Table = []()
-	{
-		TArray<FItemDef> Out;
+	struct FKind { int32 Order; FItemDefsAppender Append; };
+	TArray<FKind>& ItemKinds() { static TArray<FKind> List; return List; }
+	TArray<FItemDescriber>& ItemDescribers() { static TArray<FItemDescriber> List; return List; }
 
+	void AppendGeneric(TArray<FItemDef>& Out)
+	{
 		// --- ⭐ 通用安抚物 ---
 		//
 		//   ⚠️ 采集掷出来的安抚物 def 是**它采自哪种资源**，
@@ -54,45 +54,10 @@ const TArray<FItemDef>& GetAllDefs()
 			Def.Tags.Add(FName(TEXT("Lootable")));
 			Def.SlotCost = 1;
 		}
+	}
 
-		// --- ⭐ 采集得到的资源：一种资源一行 ---
-		//
-		//   ⚠️ 能力位对所有安抚物都一样 —— ⭐ 真正的差别在**实例**上
-		//      （品级、词条、凝固的理性、效果），因为它是**掷出来**的。
-		//
-		// ⚠️⚠️ **这个循环遍历的是全部资源**，包括奖励与战略那两类 ——
-		//    ⭐ 它们并不会真的变成道具（`Gather` 不收它们），
-		//    ⏳ 但 def 照样生成了。这是既有行为，本轮**没有改**。
-		// ⭐ 2026-10-01（ER-6-11g pre-1）：安抚物不上地图了，种类改由 `AppeasementKinds.csv` 定义，一种一行
-		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll())
-		{
-			FItemDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = Kind.Id;
-			Def.DisplayName = Kind.Name;
-			Def.Category = GetAppeasementCategory();
-			Def.Tags.Add(FName(TEXT("Lootable")));
-
-			Def.bStorable = true;
-			Def.bDroppable = true;
-			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
-			Def.bUnique = false;
-			Def.SlotCost = 1;           // ⭐ 宫殿格子按件算
-		}
-
-		// --- 装备：一件一行，从 `Equipment.csv` 长出来（ER-6-11c）---
-		for (const FEquipmentDef& Equipment : XWEquipment::GetAll())
-		{
-			FItemDef& Def = Out.AddDefaulted_GetRef();
-			Def.Id = Equipment.Id;
-			Def.DisplayName = Equipment.Name;
-			Def.Category = GetEquipmentCategory();
-			Def.bStorable = true;
-			Def.bDroppable = true;
-			Def.bContainable = false;
-			Def.bUnique = false;
-			Def.SlotCost = 1;
-		}
-
+	void AppendTraits(TArray<FItemDef>& Out)
+	{
 		// --- ⭐⭐ 特质：一条途径 × 几份 ---
 		//
 		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
@@ -117,7 +82,10 @@ const TArray<FItemDef>& GetAllDefs()
 				Def.SlotCost = 0;           // ⚠️ 不占宫殿的安抚物格子
 			}
 		}
+	}
 
+	void AppendTreasureMap(TArray<FItemDef>& Out)
+	{
 		// --- 秘藏神谕（藏宝图，2026-09-26 ER-6-7）---
 		//
 		//   图要能交易，所以是实体道具。它不凝固理性（StoredReason 0），
@@ -132,8 +100,45 @@ const TArray<FItemDef>& GetAllDefs()
 			Def.bContainable = false;
 			Def.SlotCost = 1;
 		}
+	}
 
-		// 🔗 加一类新道具：**在这里加一段**，别的什么都不用动。
+	// 安抚物种类（序号 1）在 `AppeasementKinds.cpp`，装备（序号 2）在 `EquipmentTypes.cpp` 登记（解耦 J4）
+	FXWItemKindRegistrar GGenericItems(0, &AppendGeneric);
+	FXWItemKindRegistrar GTraitItems(3, &AppendTraits);
+	FXWItemKindRegistrar GTreasureMapItems(4, &AppendTreasureMap);
+}
+
+void AddKind(int32 Order, FItemDefsAppender Append)
+{
+	if (Append) { ItemKinds().Add({ Order, Append }); }
+}
+
+void AddDescriber(FItemDescriber Describe)
+{
+	if (Describe) { ItemDescribers().Add(Describe); }
+}
+
+bool DescribeByKind(const FXWWorld& World, const FItemInstance& Item, const FItemDef& Def, FString& Out)
+{
+	for (FItemDescriber Describe : ItemDescribers())
+	{
+		if (Describe(World, Item, Def, Out)) { return true; }
+	}
+	return false;
+}
+
+const TArray<FItemDef>& GetAllDefs()
+{
+	static const TArray<FItemDef> Table = []()
+	{
+		TArray<FItemDef> Out;
+
+		// 按序号接上；同号按登记顺序（StableSort）
+		TArray<FKind> Sorted = ItemKinds();
+		Sorted.StableSort([](const FKind& A, const FKind& B) { return A.Order < B.Order; });
+		for (const FKind& Kind : Sorted) { Kind.Append(Out); }
+
+		// 🔗 加一类新道具：在它自己的 cpp 里用 `FXWItemKindRegistrar` 登记一段，别的什么都不用动。
 
 		return Out;
 	}();
@@ -177,3 +182,9 @@ void GetDefsByTag(FName Tag, TArray<FName>& Out)
 }
 
 } // namespace XWItems
+
+FXWItemKindRegistrar::FXWItemKindRegistrar(int32 Order, XWItems::FItemDefsAppender Append, XWItems::FItemDescriber Describe)
+{
+	XWItems::AddKind(Order, Append);
+	XWItems::AddDescriber(Describe);
+}

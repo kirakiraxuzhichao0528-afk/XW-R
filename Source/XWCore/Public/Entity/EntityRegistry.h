@@ -33,7 +33,15 @@ public:
 
 	// --- 文明 ---------------------------------------------------------
 
+	/** 所有文明都从这一个口子生成；放进表之前按登记顺序叫「文明加入时」的听众 */
 	FCivilizationHandle AddCivilization(FCivilization&& Civilization);
+
+	/**
+	 * 文明加入时（解耦 J4）：上层要给新文明补的东西（星位图点亮根）在自己的 cpp 里用
+	 * `FXWCivilizationInitRegistrar` 登记，实体表不回头调它们。跨 cpp 的登记顺序不保证，要求先后的别靠它。
+	 */
+	using FCivilizationInit = void (*)(FCivilization& Civilization);
+	static void AddCivilizationInit(FCivilizationInit Init);
 	bool RemoveCivilization(FCivilizationHandle Handle);
 
 	FCivilization* FindCivilization(FCivilizationHandle Handle);
@@ -139,4 +147,10 @@ public:
 private:
 	TXWRegistry<FCivilization, FXWCivilizationTag> Civilizations;
 	TXWRegistry<FPerson, FXWPersonTag> People;
+};
+
+/** 在 .cpp 里用：`static FXWCivilizationInitRegistrar GInit(&OnCivilizationAdded);` */
+struct XWCORE_API FXWCivilizationInitRegistrar
+{
+	explicit FXWCivilizationInitRegistrar(FEntityRegistry::FCivilizationInit Init) { FEntityRegistry::AddCivilizationInit(Init); }
 };

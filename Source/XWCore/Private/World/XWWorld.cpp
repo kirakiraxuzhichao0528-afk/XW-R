@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/DistrictAdjacency.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/YogStart.h"
 #include "World/MoveOrders.h"
@@ -1717,7 +1718,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			if (const FDistrict* District = Districts.Find(Handle))
 			{
 				Total += XWDistrict::GetBaseYields(District->Type);
-				Total += MutableDistricts.GetAdjacency(Handle, GetMap(), GetGrid());
+				Total += XWAdjacency::Get(MutableDistricts, Handle, GetMap(), GetGrid());
 			}
 		}
 	}
@@ -1794,7 +1795,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//      `SpecialistSlots` / `Specialists` / `AssignSpecialist` 从 M3.3 就都在，
 	//      ⭐ 但产出结算里一次都没提到它，上岗是**纯亏**。
 	//      ⚠️ 而这种错**不报错**：只是"派人上岗好像没什么用"。
-	Total += Districts.GetCitySpecialistYields(City, SpecialistParams);
+	Total += XWSpecialist::GetCityYields(Districts, City, SpecialistParams);
 
 	// --- 政体与政令（2026-09-26，ER-6-4）---
 	//

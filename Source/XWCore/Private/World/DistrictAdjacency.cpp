@@ -311,4 +311,46 @@ FYields Compute(const FDistrict& District, const FWorldMap& Map, const FHexGrid&
 	return Result;
 }
 
+// ---------------------------------------------------------------------------
+// 相邻加成（带缓存）
+// ---------------------------------------------------------------------------
+
+const FYields& Get(FDistrictRegistry& Districts, FDistrictHandle Handle,
+	const FWorldMap& Map, const FHexGrid& Grid)
+{
+	static const FYields Empty;
+
+	FDistrict* District = Districts.Find(Handle);
+	if (!District)
+	{
+		return Empty;
+	}
+
+	// ⭐ 只有脏了才重算。这是整个区域系统里唯一的热点 ——
+	//    每回合每座城的每个区域都要读它，AI 还会放大几十倍。
+	if (District->bAdjacencyDirty)
+	{
+		District->CachedAdjacency =
+			Compute(*District, Map, Grid, Districts);
+		District->bAdjacencyDirty = false;
+	}
+
+	return District->CachedAdjacency;
+}
+
+FYields GetCityTotal(FDistrictRegistry& Districts, FCityHandle City,
+	const FWorldMap& Map, const FHexGrid& Grid)
+{
+	FYields Total;
+
+	TArray<FDistrictHandle> Handles;
+	Districts.GetDistrictsOf(City, Handles);
+	for (FDistrictHandle Handle : Handles)
+	{
+		Total += Get(Districts, Handle, Map, Grid);
+	}
+
+	return Total;
+}
+
 } // namespace XWAdjacency

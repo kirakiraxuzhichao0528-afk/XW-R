@@ -59,6 +59,18 @@ namespace XWItems
 	/** 装备（ER-6-11c）—— 从装备表生成 */
 	XWCORE_API FName GetEquipmentCategory();
 
+	/**
+	 * 内容登记（解耦 J4）：别的系统的道具种类在自己的 cpp 里用 `FXWItemKindRegistrar` 登记，道具不回头调它们。
+	 * 建表时按 Order 从小到大接上，同号按登记顺序。Order 就是内容表的顺序（`GetDefsByTag` 跨类别遍历会用到），别随便改。
+	 * 现有：0 通用安抚物 · 1 安抚物种类（安抚物） · 2 装备（装备） · 3 特质 · 4 藏宝图
+	 */
+	using FItemDefsAppender = void (*)(TArray<FItemDef>& Out);
+	/** 这一件归你描述就写进 Out 并返回 true；都不认领就走通用写法 */
+	using FItemDescriber = bool (*)(const FXWWorld& World, const FItemInstance& Item, const FItemDef& Def, FString& Out);
+
+	XWCORE_API void AddKind(int32 Order, FItemDefsAppender Append);
+	XWCORE_API void AddDescriber(FItemDescriber Describe);
+
 	// --- ⭐ 造与毁 -------------------------------------------------------
 
 	/** ⭐ 造一件。⚠️ `DefId` 不在内容表里会失败 */
@@ -166,3 +178,9 @@ namespace XWItems
 	/** ⭐ 「传说·梦脂（承接·厚重）」这种全名 */
 	XWCORE_API FString Describe(const FXWWorld& World, FItemHandle Item);
 }
+
+/** 在 .cpp 里用：`static FXWItemKindRegistrar GItems(2, &AppendDefs, &Describe);`（不描述的传 nullptr） */
+struct XWCORE_API FXWItemKindRegistrar
+{
+	FXWItemKindRegistrar(int32 Order, XWItems::FItemDefsAppender Append, XWItems::FItemDescriber Describe = nullptr);
+};

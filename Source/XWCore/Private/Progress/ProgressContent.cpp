@@ -4,6 +4,7 @@
 #include "Progress/CivilizationProgress.h"
 
 #include "Core/XWData.h"
+#include "Entity/EntityRegistry.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/PolicyContent.h"
@@ -42,6 +43,17 @@ FName GetRootNodeId()
 {
 	static const FName Root(TEXT("Root.PrimalWorship"));
 	return Root;
+}
+
+namespace
+{
+	// ⭐ 星位图的根「原始崇拜」开局点亮（2026-09-26）—— 实体表加文明时叫（解耦 J4）
+	void LightRootOnCivilizationAdded(FCivilization& Civilization)
+	{
+		Civilization.Progress.Researched.Add(GetRootNodeId());
+	}
+
+	FXWCivilizationInitRegistrar GLightRoot(&LightRootOnCivilizationAdded);
 }
 
 namespace

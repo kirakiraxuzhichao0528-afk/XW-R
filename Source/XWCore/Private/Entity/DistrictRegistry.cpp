@@ -9,7 +9,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Hex/HexGrid.h"
-#include "World/DistrictAdjacency.h"
 #include "World/WorldMap.h"
 
 void FDistrictRegistry::Reset()
@@ -372,48 +371,6 @@ FArchive& operator<<(FArchive& Ar, FDistrictRegistry& Registry)
 }
 
 // ---------------------------------------------------------------------------
-// 相邻加成（带缓存）
-// ---------------------------------------------------------------------------
-
-const FYields& FDistrictRegistry::GetAdjacency(FDistrictHandle Handle,
-	const FWorldMap& Map, const FHexGrid& Grid)
-{
-	static const FYields Empty;
-
-	FDistrict* District = Districts.Find(Handle);
-	if (!District)
-	{
-		return Empty;
-	}
-
-	// ⭐ 只有脏了才重算。这是整个区域系统里唯一的热点 ——
-	//    每回合每座城的每个区域都要读它，AI 还会放大几十倍。
-	if (District->bAdjacencyDirty)
-	{
-		District->CachedAdjacency =
-			XWAdjacency::Compute(*District, Map, Grid, *this);
-		District->bAdjacencyDirty = false;
-	}
-
-	return District->CachedAdjacency;
-}
-
-FYields FDistrictRegistry::GetCityAdjacencyTotal(FCityHandle City,
-	const FWorldMap& Map, const FHexGrid& Grid)
-{
-	FYields Total;
-
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		Total += GetAdjacency(Handle, Map, Grid);
-	}
-
-	return Total;
-}
-
-// ---------------------------------------------------------------------------
 // 建筑
 // ---------------------------------------------------------------------------
 
@@ -685,41 +642,6 @@ bool FDistrictRegistry::CityHasAbility(FCityHandle City, EBuildingAbility Abilit
 			if (Def.Abilities.Contains(Ability)) { bFound = true; }
 		});
 	return bFound;
-}
-
-FYields FDistrictRegistry::GetCitySpecialistYields(FCityHandle City,
-	const FSpecialistParams& Params) const
-{
-	// ⚠️⚠️ **补债**（M6.3-2a）：专家岗从 M3.3 就在，
-	//    但在这之前产出结算里**一次都没出现过它** ——
-	//    ⭐ 上岗是纯亏：占着一个人，什么都不给，而且不报错。
-	FYields Total;
-
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = Find(Handle);
-		if (!District || District->Specialists.Num() == 0) { continue; }
-
-		const FYields Each = XWSpecialist::GetYieldPerSpecialist(District->Type);
-
-		// ⚠️ 在岗人数不能超过槽位 —— 槽位会因为拆楼而缩水，
-		//    ⭐ 按**较小值**算，别让拆了楼的城继续吃满产出。
-		const int32 Working =
-			FMath::Min(District->Specialists.Num(), GetSpecialistSlots(Handle));
-
-		for (int32 Index = 0; Index < Working; ++Index)
-		{
-			Total += Each;
-
-			// ⭐ 本作独有：每个专家额外给信仰 —— 顶替伟人点数的位置（用户定）
-			Total.Add(EYieldType::Faith, Params.FaithPerSpecialist);
-		}
-	}
-
-	return Total;
 }
 
 int32 FDistrictRegistry::GetCitySpecialistCount(FCityHandle City) const

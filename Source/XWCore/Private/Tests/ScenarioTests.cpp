@@ -25,6 +25,7 @@
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/DistrictAdjacency.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
@@ -1848,7 +1849,7 @@ namespace XWScenario
 				{
 					const FDistrict* D = Run.World.GetDistricts().Find(DH);
 					if (!D) { continue; }
-					const FYields Adj = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid());
+					const FYields Adj = XWAdjacency::Get(Run.World.GetDistricts(), DH, Run.World.GetMap(), Run.World.GetGrid());
 					for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#Adj%d%s"), D->TileIndex, GetYieldId((EYieldType)I)), Adj.Values[I]); }
 				}
 			}
@@ -2628,7 +2629,7 @@ namespace XWScenario
 			const FDistrictHandle DH = Run.World.GetDistricts().GetDistrictAt(AT);
 			EYieldType Yield = EYieldType::Food;
 			if (!DH.IsSet() || !XWData::FindEnumByName(S.GetStringField(TEXT("Yield")), &GetYieldId, Yield)) { Run.Fail(Index, TEXT("no district on this tile, or bad yield name")); return; }
-			const float Got = Run.World.GetDistricts().GetAdjacency(DH, Run.World.GetMap(), Run.World.GetGrid()).Values[(int32)Yield];
+			const float Got = XWAdjacency::Get(Run.World.GetDistricts(), DH, Run.World.GetMap(), Run.World.GetGrid()).Values[(int32)Yield];
 			double Want = 0.0;
 			if (S.TryGetNumberField(TEXT("Value"), Want))
 			{

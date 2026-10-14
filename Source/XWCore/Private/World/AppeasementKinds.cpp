@@ -3,6 +3,7 @@
 #include "World/AppeasementKinds.h"
 
 #include "Core/XWData.h"
+#include "World/Items.h"
 
 namespace XWAppeasementKinds
 {
@@ -117,3 +118,36 @@ FName FindForTile(const FTile& Tile)
 }
 
 } // namespace XWAppeasementKinds
+
+// ---------------------------------------------------------------------------
+// 登记进道具内容表（解耦 J4）：道具不回头调安抚物
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	// --- ⭐ 采集得到的资源：一种资源一行 ---
+	//
+	//   ⚠️ 能力位对所有安抚物都一样 —— ⭐ 真正的差别在**实例**上
+	//      （品级、词条、凝固的理性、效果），因为它是**掷出来**的。
+	//
+	// ⭐ 2026-10-01（ER-6-11g pre-1）：安抚物不上地图了，种类改由 `AppeasementKinds.csv` 定义，一种一行
+	void AppendAppeasementItemDefs(TArray<FItemDef>& Out)
+	{
+		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll())
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = Kind.Id;
+			Def.DisplayName = Kind.Name;
+			Def.Category = XWItems::GetAppeasementCategory();
+			Def.Tags.Add(FName(TEXT("Lootable")));
+
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
+			Def.bUnique = false;
+			Def.SlotCost = 1;           // ⭐ 宫殿格子按件算
+		}
+	}
+
+	FXWItemKindRegistrar GAppeasementItems(1, &AppendAppeasementItemDefs);
+}

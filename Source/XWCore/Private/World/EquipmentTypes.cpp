@@ -7,6 +7,9 @@
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
 #include "Core/XWText.h"
+#include "World/Items.h"
+#include "World/AppeasementTypes.h"
+#include "Entity/AttributeTypes.h"
 
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
@@ -290,3 +293,45 @@ const FEquipmentSetDef* FindSetForResource(FName Resource)
 }
 
 } // namespace XWEquipment
+
+// ---------------------------------------------------------------------------
+// 登记进道具内容表（解耦 J4）：道具不回头调装备
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	// 装备：一件一行，从 `Equipment.csv` 长出来（ER-6-11c）
+	void AppendEquipmentItemDefs(TArray<FItemDef>& Out)
+	{
+		for (const FEquipmentDef& Equipment : XWEquipment::GetAll())
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = Equipment.Id;
+			Def.DisplayName = Equipment.Name;
+			Def.Category = XWItems::GetEquipmentCategory();
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.bContainable = false;
+			Def.bUnique = false;
+			Def.SlotCost = 1;
+		}
+	}
+
+	// 面板全名（ER-6-11c）：「织造手斧（普通·越级 1）力 1.4 耐 1.1」
+	bool DescribeEquipmentItem(const FXWWorld&, const FItemInstance& Item, const FItemDef& Def, FString& Out)
+	{
+		if (Def.Category != XWItems::GetEquipmentCategory()) { return false; }
+
+		const FEquipmentSetDef* Set = XWEquipment::FindSet(Item.EquipmentSet);
+		Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Set"), FText::FromString(Set ? Set->Name : FString()), TEXT("Name"), FText::FromString(Def.DisplayName),
+			TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)Item.Tier)),
+			TEXT("Over"), FText::FromString(Item.OvertierPieces > 0 ? XWText::Fmt(TEXT("Item.Overtier"), TEXT("Count"), XWText::Int(Item.OvertierPieces)) : FString()));
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item.EquipmentBonus[A]); }
+		}
+		return true;
+	}
+
+	FXWItemKindRegistrar GEquipmentItems(2, &AppendEquipmentItemDefs, &DescribeEquipmentItem);
+}

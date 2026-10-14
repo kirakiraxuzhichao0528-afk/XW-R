@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "World/YieldTypes.h"
+#include "Entity/EntityHandles.h"
 
 enum class EDistrictType : uint8;
+class FDistrictRegistry;
 
 /**
  * ============================================================================
@@ -97,4 +99,16 @@ namespace XWSpecialist
 
 	/** ⚠️ 这种区域收不收专家 —— 只有专业区域收 */
 	XWCORE_API bool AcceptsSpecialists(EDistrictType District);
+
+	/**
+	 * ⭐⭐ 这座城**所有专家**的产出（M6.3-2a；解耦 J4 从 `FDistrictRegistry` 搬来，登记表只管谁在哪个岗）。
+	 *
+	 * ⚠️⚠️ 这是**补债**：专家岗从 M3.3 就在，但产出结算里**一次都没出现过** ——
+	 *    ⭐ 上岗在此之前是纯亏，占着一个人什么都不给，而且**不报错**。
+	 *
+	 * ⭐ 每个专家给「所在区域的文明6 专家产出」+「本作独有的额外信仰」。
+	 * ⚠️ 失效的区域不产出 —— 与建筑同一条规矩。
+	 */
+	XWCORE_API FYields GetCityYields(const FDistrictRegistry& Districts, FCityHandle City,
+		const FSpecialistParams& Params);
 }

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/DistrictTypes.h"
+#include "Entity/EntityHandles.h"
 
 class FDistrictRegistry;
 class FHexGrid;
@@ -157,7 +158,7 @@ namespace XWAdjacency
 	/**
 	 * 算出一个区域的相邻加成。
 	 *
-	 * ⚠️ 这是**全量重算**，不走缓存。缓存由 FDistrictRegistry 管。
+	 * ⚠️ 这是**全量重算**，不走缓存。走缓存的是下面的 `Get`。
 	 *    测试会拿它与缓存值对照 —— 两者必须永远一致。
 	 *
 	 * @param OutBreakdown 可空。非空时填入逐条明细，供面板展开
@@ -165,4 +166,18 @@ namespace XWAdjacency
 	XWCORE_API FYields Compute(const FDistrict& District,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictRegistry& Districts,
 		TArray<FAdjacencyBreakdownEntry>* OutBreakdown = nullptr);
+
+	/**
+	 * ⭐ 取一个区域的相邻加成 —— **走缓存**（解耦 J4 从 `FDistrictRegistry` 搬来）。
+	 *
+	 * 缓存脏了才重算。这是整个区域系统里唯一的热点：
+	 * 每回合每座城的每个区域都要用到它，AI 那边还会放大几十倍。
+	 * 缓存与脏标记存在 `FDistrict` 上，标脏由登记表管（`InvalidateAdjacencyNear` 等）。
+	 */
+	XWCORE_API const FYields& Get(FDistrictRegistry& Districts, FDistrictHandle Handle,
+		const FWorldMap& Map, const FHexGrid& Grid);
+
+	/** 这座城所有区域的相邻加成之和 */
+	XWCORE_API FYields GetCityTotal(FDistrictRegistry& Districts, FCityHandle City,
+		const FWorldMap& Map, const FHexGrid& Grid);
 }

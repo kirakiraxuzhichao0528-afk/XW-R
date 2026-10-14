@@ -2,7 +2,6 @@
 
 #include "World/Items.h"
 
-#include "World/EquipmentTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
 #include "Entity/DistrictRegistry.h"
@@ -382,6 +381,9 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 // ⭐ 面板
 // ---------------------------------------------------------------------------
 
+/** 在 ItemContent.cpp：按登记顺序问各类的描述 */
+bool DescribeByKind(const FXWWorld& World, const FItemInstance& Item, const FItemDef& Def, FString& Out);
+
 FString Describe(const FXWWorld& World, FItemHandle Handle)
 {
 	const FItemInstance* Item = World.Items.Find(Handle);
@@ -390,18 +392,11 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 	const FItemDef* Def = FindDef(Item->DefId);
 	const FString Name = Def ? Def->DisplayName : Item->DefId.ToString();
 
-	// 装备（ER-6-11c）：「织造手斧（普通·越级 1）力 1.4 耐 1.1」
-	if (Def && Def->Category == GetEquipmentCategory())
+	// 别的系统登记过描述的那一类（装备，解耦 J4）交给它写
+	if (Def)
 	{
-		const FEquipmentSetDef* Set = XWEquipment::FindSet(Item->EquipmentSet);
-		FString Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Set"), FText::FromString(Set ? Set->Name : FString()), TEXT("Name"), FText::FromString(Name),
-			TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)Item->Tier)),
-			TEXT("Over"), FText::FromString(Item->OvertierPieces > 0 ? XWText::Fmt(TEXT("Item.Overtier"), TEXT("Count"), XWText::Int(Item->OvertierPieces)) : FString()));
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
-		{
-			if (Item->EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item->EquipmentBonus[A]); }
-		}
-		return Out;
+		FString Out;
+		if (DescribeByKind(World, *Item, *Def, Out)) { return Out; }
 	}
 
 	FString Result;

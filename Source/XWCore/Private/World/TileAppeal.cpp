@@ -5,7 +5,6 @@
 
 #include "Entity/DistrictRegistry.h"
 #include "Hex/HexGrid.h"
-#include "World/ImprovementTypes.h"
 #include "World/WorldMap.h"
 #include "Core/XWText.h"
 
@@ -55,16 +54,25 @@ static int32 DistrictAppealDelta(EDistrictType Type, const FAppealParams& Params
 	}
 }
 
-/** 这种改良设施拉低魅力吗 */
+static TArray<FExtractiveImprovementCheck>& ExtractiveChecks()
+{
+	static TArray<FExtractiveImprovementCheck> List;
+	return List;
+}
+
+void AddExtractiveCheck(FExtractiveImprovementCheck Check)
+{
+	if (Check) { ExtractiveChecks().Add(Check); }
+}
+
+/** 这种改良设施拉低魅力吗 —— 判定由改良登记（`ImprovementContent.cpp`，解耦 J4） */
 static bool IsExtractiveImprovement(FImprovementId Id)
 {
-	// ⚠️ 矿山、采石场、油井 —— 文明6 里这三种都是 -1 魅力
-	const FImprovementDef* Def = XWImprovements::Find(Id);
-	if (!Def) { return false; }
-
-	return Def->Id == FName(TEXT("Mine"))
-		|| Def->Id == FName(TEXT("Quarry"))
-		|| Def->Id == FName(TEXT("OilWell"));
+	for (FExtractiveImprovementCheck Check : ExtractiveChecks())
+	{
+		if (Check(Id)) { return true; }
+	}
+	return false;
 }
 
 int32 Compute(int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,

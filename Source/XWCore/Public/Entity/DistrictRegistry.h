@@ -173,18 +173,6 @@ public:
 	 */
 	bool CityHasAbility(FCityHandle City, EBuildingAbility Ability) const;
 
-	/**
-	 * ⭐⭐ 这座城**所有专家**的产出（M6.3-2a）。
-	 *
-	 * ⚠️⚠️ 这是**补债**：专家岗从 M3.3 就在，但产出结算里**一次都没出现过** ——
-	 *    ⭐ 上岗在此之前是纯亏，占着一个人什么都不给，而且**不报错**。
-	 *
-	 * ⭐ 每个专家给「所在区域的文明6 专家产出」+「本作独有的额外信仰」。
-	 * ⚠️ 失效的区域不产出 —— 与建筑同一条规矩。
-	 */
-	FYields GetCitySpecialistYields(FCityHandle City,
-		const FSpecialistParams& Params) const;
-
 	/** ⭐ 这座城一共有几个专家在岗 —— 给面板与长跑观测用 */
 	int32 GetCitySpecialistCount(FCityHandle City) const;
 
@@ -234,20 +222,7 @@ public:
 
 	/** 这个人在哪个区域当专家。无效句柄 = 不是专家 */
 	FDistrictHandle GetSpecialistDistrict(FPersonHandle Person) const;
-	// --- 相邻加成 -------------------------------------------------------
-
-	/**
-	 * ⭐ 取一个区域的相邻加成 —— **走缓存**。
-	 *
-	 * 缓存脏了才重算。这是整个区域系统里唯一的热点：
-	 * 每回合每座城的每个区域都要用到它，AI 那边还会放大几十倍。
-	 */
-	const FYields& GetAdjacency(FDistrictHandle Handle,
-		const FWorldMap& Map, const FHexGrid& Grid);
-
-	/** 这座城所有区域的相邻加成之和 */
-	FYields GetCityAdjacencyTotal(FCityHandle City,
-		const FWorldMap& Map, const FHexGrid& Grid);
+	// 相邻加成的读取（走缓存）在 `XWAdjacency::Get`；登记表只存缓存、管标脏（解耦 J4）
 
 	// --- 相邻加成缓存 ---------------------------------------------------
 

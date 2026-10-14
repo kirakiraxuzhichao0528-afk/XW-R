@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
+#include "World/TileAppeal.h"
 
 namespace XWImprovements
 {
@@ -169,3 +170,20 @@ FName FindImprovementForResource(FName ResourceName)
 }
 
 } // namespace XWImprovements
+
+// 登记给魅力（解耦 J4）：魅力不回头调改良
+namespace
+{
+	/** ⚠️ 矿山、采石场、油井 —— 文明6 里这三种都是 -1 魅力 */
+	bool IsExtractiveImprovementForAppeal(FImprovementId Id)
+	{
+		const FImprovementDef* Def = XWImprovements::Find(Id);
+		if (!Def) { return false; }
+
+		return Def->Id == FName(TEXT("Mine"))
+			|| Def->Id == FName(TEXT("Quarry"))
+			|| Def->Id == FName(TEXT("OilWell"));
+	}
+
+	FXWAppealExtractiveRegistrar GAppealExtractive(&IsExtractiveImprovementForAppeal);
+}

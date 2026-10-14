@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/XWId.h"
 
 class FHexGrid;
 class FWorldMap;
@@ -119,4 +120,17 @@ namespace XWAppeal
 
 	/** 一座城领土内的平均魅力 —— ⭐ 忠诚度那一条压力源要用 */
 	XWCORE_API float ComputeAverage(const TArray<int32>& Tiles, const FWorldMap& Map);
+
+	/**
+	 * 「这种改良是不是采掘类（拉低魅力）」的判定（解耦 J4）：改良在自己的 cpp 里用
+	 * `FXWAppealExtractiveRegistrar` 登记，魅力不回头调改良。有一个说是就算；没人登记时一律不算。
+	 */
+	using FExtractiveImprovementCheck = bool (*)(FImprovementId Id);
+	XWCORE_API void AddExtractiveCheck(FExtractiveImprovementCheck Check);
 }
+
+/** 在 .cpp 里用：`static FXWAppealExtractiveRegistrar GReg(&IsExtractive);` */
+struct XWCORE_API FXWAppealExtractiveRegistrar
+{
+	explicit FXWAppealExtractiveRegistrar(XWAppeal::FExtractiveImprovementCheck Check) { XWAppeal::AddExtractiveCheck(Check); }
+};
