@@ -20,6 +20,7 @@ flowchart LR
   end
   subgraph G_LAND_Districts["区域与建筑"]
     LAND_Districts["区域与建筑<br/>LAND.Districts"]
+    LAND_Adjacency["区域相邻加成<br/>LAND.Adjacency"]
     LAND_Projects["区域项目<br/>LAND.Projects"]
   end
   subgraph G_LAND_Improvements["改良"]
@@ -43,6 +44,7 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class LAND_Adjacency tbd
   class LAND_Appeal tbd
   class LAND_City tbd
   class LAND_CityGrowth tbd

@@ -14,14 +14,14 @@
 | `XW:Game/XWDemoPlayerController` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWDevCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](BASE/游戏流程.md) |
-| `XW:Game/XWNewGameConfigIO` | [BASE.Shell](BASE/游戏流程.md) |
+| `XW:Game/XWNewGameConfigIO` | [BASE.Save](BASE/存档.md) |
 | `XW:Game/XWSaveFile` | [BASE.Save](BASE/存档.md) |
 | `XW:Game/XWSessionSubsystem` | [BASE.Shell](BASE/游戏流程.md) |
 | `XW:LLM/XWLLMAsk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMClient` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
-| `XWCore:Core/XWArchive` | [BASE.Save](BASE/存档.md) |
+| `XWCore:Core/XWArchive` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWId` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWParams` | [BASE.Data](BASE/数据与参数.md) |
@@ -119,7 +119,7 @@
 | `XWCore:World/Creeds` | [OUTER.Creeds](OUTER/万神殿信条.md) |
 | `XWCore:World/Decrees` | [AGENT.Decrees](AGENT/神令.md) |
 | `XWCore:World/Diplomacy` | [LAND.Diplomacy](LAND/外交.md) |
-| `XWCore:World/DistrictAdjacency` | [LAND.Districts](LAND/区域与建筑.md) |
+| `XWCore:World/DistrictAdjacency` | [LAND.Adjacency](LAND/区域相邻加成.md) |
 | `XWCore:World/DivineState` | [YOG.DivineState](YOG/神的状态.md) |
 | `XWCore:World/DivinityFlow` | [YOG.Divinity](YOG/神性流动.md) |
 | `XWCore:World/EffectExecutor` | [BASE.Effects](BASE/效果.md) |
@@ -213,7 +213,7 @@
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](AGENT/安抚物.md) |
 | `Data/Buildings.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
-| `Data/DistrictAdjacency.csv` | [LAND.Districts](LAND/区域与建筑.md) |
+| `Data/DistrictAdjacency.csv` | [LAND.Adjacency](LAND/区域相邻加成.md) |
 | `Data/DivineDecrees.csv` | [AGENT.Decrees](AGENT/神令.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/EquipmentSets.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |

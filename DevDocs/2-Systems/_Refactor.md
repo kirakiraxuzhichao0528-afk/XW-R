@@ -12,7 +12,7 @@
 
 （无）
 
-## 待定（75）
+## 待定（76）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
@@ -51,6 +51,7 @@
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑
+- [LAND.Adjacency](LAND/区域相邻加成.md) 区域相邻加成 · 在跑
 - [LAND.Appeal](LAND/魅力.md) 魅力 · 在跑
 - [LAND.City](LAND/城市.md) 城市 · 在跑
 - [LAND.CityGrowth](LAND/城市成长与领土.md) 城市成长与领土 · 在跑

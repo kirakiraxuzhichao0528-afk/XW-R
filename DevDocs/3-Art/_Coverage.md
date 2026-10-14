@@ -28,6 +28,7 @@
 | [BASE.Util](../2-Systems/BASE/通用组件.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Vision](../2-Systems/BASE/视野与认知.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.World](../2-Systems/BASE/世界状态.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
+| [LAND.Adjacency](../2-Systems/LAND/区域相邻加成.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |
 | [LAND.Appeal](../2-Systems/LAND/魅力.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |
 | [LAND.City](../2-Systems/LAND/城市.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |
 | [LAND.CityGrowth](../2-Systems/LAND/城市成长与领土.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |
