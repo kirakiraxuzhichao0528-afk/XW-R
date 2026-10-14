@@ -1,7 +1,7 @@
 # Claude 项目协作约定
 
 工程：《虚无之前》，UE 5.7，C++ 主导，路径 `E:\epic\XW`。
-自 2026-09-20（首次提交 `f9eaeaf`）起是 Git 仓库，本地 `main`，暂无远端。
+自 2026-09-20（首次提交 `f9eaeaf`）起是 Git 仓库，本地 `main`；远端 `origin` = GitHub 私有库 `kirakiraxuzhichao0528-afk/XW`（2026-10-14 起），只推已提交的内容。
 `Content/` 的 uasset / umap 走 Git LFS。
 
 **2026-09-23 起不再用 Codex 协作。** 相关记录已归档到 `docs/归档/`。
