@@ -1,0 +1,385 @@
+{
+  "_説明": [
+    "20-剧情链.json の日本語訳（日本語版 T-9）。形式は StoryTable.cpp の覆い層：物語 Id・ページ・選択肢の順で中国語原文に重なる。書いていない・空の項目は中国語のまま表示される。"
+  ],
+  "Version": 1,
+  "Stories": {
+    "Chain.Scar.Start": {
+      "Summary": "{Hero.Name}が初めて倒れた",
+      "Pages": [
+        {
+          "Text": "闇の中で、{Hero.Name}は何かの囁きを聞いた……",
+          "Options": [
+            "歯を食いしばる",
+            "神に祈る"
+          ]
+        }
+      ]
+    },
+    "Chain.Scar.Touch": {
+      "Summary": "{Hero.Name}が体の傷痕に触れている",
+      "Pages": [
+        {
+          "Text": "傷痕がまた疼く。",
+          "Options": [
+            "復讐する",
+            "忘れる"
+          ]
+        }
+      ]
+    },
+    "Chain.Scar.Revenge": {
+      "Summary": "{Hero.Name}の復讐が果たされた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}はついに一人を打ち倒した。",
+          "Options": [
+            "終わった"
+          ]
+        }
+      ]
+    },
+    "Chain.Scar.LetGo": {
+      "Summary": "{Hero.Name}が若者に傷の手当てを教えている",
+      "Pages": [
+        {
+          "Text": "「おれみたいになるなよ。」",
+          "Options": [
+            "うん"
+          ]
+        }
+      ]
+    },
+    "Chain.Debt.Saved": {
+      "Summary": "{Benefactor.Name}が{Hero.Name}を救った",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}が目を覚ますと、{Benefactor.Name}の姿があった。",
+          "Options": [
+            "この恩を覚えておく",
+            "返しようがない"
+          ]
+        }
+      ]
+    },
+    "Chain.Debt.Repaid": {
+      "Summary": "{Hero.Name}が{Benefactor.Name}に恩を返した",
+      "Pages": [
+        {
+          "Text": "「これはあんたへの借りだ。」",
+          "Options": [
+            "受け取る"
+          ]
+        }
+      ]
+    },
+    "Chain.Debt.Guilt": {
+      "Summary": "{Hero.Name}はずっと{Benefactor.Name}に負い目を感じている",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は遠くから{Benefactor.Name}を見つめ、近づけずにいた。",
+          "Options": [
+            "歩み寄る"
+          ]
+        }
+      ]
+    },
+    "Chain.Vengeance.CityLost": {
+      "Summary": "{World.TriggerCity}を奪われ、{Hero.Name}は復讐を誓った",
+      "Pages": [
+        {
+          "Text": "「いつか必ず取り戻す。」",
+          "Options": [
+            "誓う"
+          ]
+        }
+      ]
+    },
+    "Chain.Vengeance.Decade": {
+      "Summary": "{Hero.Name}の文明はいまもあの都市を覚えている",
+      "Pages": [
+        {
+          "Text": "都市を失って何年も経つのに、子どもたちはまだあの歌を歌っている。",
+          "Options": [
+            "和解する",
+            "恨み続ける"
+          ]
+        }
+      ]
+    },
+    "Chain.Vengeance.Oath": {
+      "Summary": "{Hero.Name}が復讐の誓いを受け継いだ",
+      "Pages": [
+        {
+          "Text": "「おれがあの人たちの代わりに覚えておく。」",
+          "Options": [
+            "刀を研ぐ"
+          ]
+        }
+      ]
+    },
+    "Chain.Far.News": {
+      "Summary": "{World.TriggerCiv}が{World.TriggerOtherCiv}のことを耳にした",
+      "Pages": [
+        {
+          "Text": "商人が別の文明の知らせを持ってきた。",
+          "Options": [
+            "人をやって調べさせる",
+            "取り合わない"
+          ]
+        }
+      ]
+    },
+    "Chain.Far.Envoy": {
+      "Summary": "{Hero.Name}が調べて戻ってきた",
+      "Pages": [
+        {
+          "Text": "「向こうの連中も、神を信じている。」",
+          "Options": [
+            "書き留める"
+          ]
+        }
+      ]
+    },
+    "Chain.Out.Gate": {
+      "Summary": "{Hero.Name}が城門を踏み越えた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は一度だけ振り返った。",
+          "Options": [
+            "大股で進む",
+            "ためらう"
+          ]
+        }
+      ]
+    },
+    "Chain.Out.Return": {
+      "Summary": "{Hero.Name}が土産話を携えて戻ってきた",
+      "Pages": [
+        {
+          "Text": "「外はとんでもなく広いぞ。」",
+          "Options": [
+            "話を聞く"
+          ]
+        }
+      ]
+    },
+    "Chain.Rise.Start": {
+      "Summary": "{Hero.Name}は昇格のとき囁きを聞いた",
+      "Pages": [
+        {
+          "Text": "「ようやく聞こえたか。」",
+          "Options": [
+            "応える",
+            "目を閉じて聞かない"
+          ]
+        }
+      ]
+    },
+    "Chain.Rise.Gaze": {
+      "Summary": "仲間が{Hero.Name}を見る目が変わった",
+      "Pages": [
+        {
+          "Text": "彼らはもう{Hero.Name}の肩を叩かなくなった。",
+          "Options": [
+            "自分から彼らのところへ行く",
+            "もう慣れた"
+          ]
+        }
+      ]
+    },
+    "Chain.Rise.Reconcile": {
+      "Summary": "{Hero.Name}は仲間と一晩じゅう飲み明かした",
+      "Pages": [
+        {
+          "Text": "酒の味は昔のままだった。",
+          "Options": [
+            "乾杯"
+          ]
+        }
+      ]
+    },
+    "Chain.Trial.Out": {
+      "Summary": "{Hero.Name}は神跡の中で過去を見た",
+      "Pages": [
+        {
+          "Text": "それは死んだ一柱の神の記憶だった。",
+          "Options": [
+            "書き留める",
+            "忘れる"
+          ]
+        }
+      ]
+    },
+    "Chain.Trial.Dream": {
+      "Summary": "{Hero.Name}は神跡の中のあの神の夢を見た",
+      "Pages": [
+        {
+          "Text": "それは夢の中で{Hero.Name}を見つめていた。",
+          "Options": [
+            "近づく",
+            "逃げる"
+          ]
+        }
+      ]
+    },
+    "Chain.Birth.Cry": {
+      "Summary": "{Hero.Name}が生まれた",
+      "Pages": [
+        {
+          "Text": "また一人、子どもがこの世に生まれた。",
+          "Options": [
+            "祝福する"
+          ]
+        }
+      ]
+    },
+    "Chain.Birth.Grown": {
+      "Summary": "{Hero.Name}が大きくなった",
+      "Pages": [
+        {
+          "Text": "あのときの子どもが、もう鍬を担げるようになった。",
+          "Options": [
+            "見守る"
+          ]
+        }
+      ]
+    },
+    "Chain.Wall.Hold": {
+      "Summary": "{Hero.Name}が{World.TriggerCity}を守り抜いた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は城壁の上で一晩じゅう立っていた。",
+          "Options": [
+            "死守する"
+          ]
+        }
+      ]
+    },
+    "Chain.Wall.Mend": {
+      "Summary": "{Hero.Name}が人を率いて城壁を修繕している",
+      "Pages": [
+        {
+          "Text": "城壁の割れ目はふさがった。",
+          "Options": [
+            "費用を出す"
+          ]
+        }
+      ]
+    },
+    "Chain.Wall.Carve": {
+      "Summary": "{Hero.Name}が城壁に名を刻んだ",
+      "Pages": [
+        {
+          "Text": "都市を守った者たちの名は、すべて壁に刻まれた。",
+          "Options": [
+            "記念する"
+          ]
+        }
+      ]
+    },
+    "Chain.Home.Look": {
+      "Summary": "{Hero.Name}が故郷の都市を振り返る",
+      "Pages": [
+        {
+          "Text": "遠くに見える故郷の都市は、もう旗が替わっている。",
+          "Options": [
+            "いつか帰る",
+            "前を向く"
+          ]
+        }
+      ]
+    },
+    "Chain.Home.Wait": {
+      "Summary": "{Hero.Name}はいまも帰郷の日を待っている",
+      "Pages": [
+        {
+          "Text": "「もうすぐだ。」",
+          "Options": [
+            "旅支度をする"
+          ]
+        }
+      ]
+    },
+    "Chain.Home.Dream": {
+      "Summary": "{Hero.Name}が夢の中で故郷の都市へ帰った",
+      "Pages": [
+        {
+          "Text": "夢の中で、都市は昔の姿のままだった。",
+          "Options": [
+            "目を覚ます"
+          ]
+        }
+      ]
+    },
+    "Chain.Voice.First": {
+      "Summary": "ヨグが{Hero.Name}に語りかけた",
+      "Pages": [
+        {
+          "Text": "「我が声が聞こえるか？」",
+          "Options": [
+            "聞こえる",
+            "聞こえないふりをする"
+          ]
+        }
+      ]
+    },
+    "Chain.Voice.Ask": {
+      "Summary": "{Hero.Name}がヨグに問う：あなたは誰か",
+      "Pages": [
+        {
+          "Text": "「我は門であり、鍵でもある。」",
+          "Options": [
+            "さらに問う"
+          ]
+        }
+      ]
+    },
+    "Chain.Voice.Silence": {
+      "Summary": "ヨグはもう{Hero.Name}に答えない",
+      "Pages": [
+        {
+          "Text": "あの声は黙り込んだ。",
+          "Options": [
+            "待つ"
+          ]
+        }
+      ]
+    },
+    "Chain.Rival.Meet": {
+      "Summary": "{Hero.Name}が{Rival.Name}を打ち倒した",
+      "Pages": [
+        {
+          "Text": "倒れる前に、{Rival.Name}は{Hero.Name}を鋭くにらみつけた。",
+          "Options": [
+            "命を助ける",
+            "この顔を覚えておく"
+          ]
+        }
+      ]
+    },
+    "Chain.Rival.Again": {
+      "Summary": "{Hero.Name}がまた{Rival.Name}に出会った",
+      "Pages": [
+        {
+          "Text": "「おまえか。」",
+          "Options": [
+            "刀を抜く",
+            "うなずく"
+          ]
+        }
+      ]
+    },
+    "Chain.Rival.End": {
+      "Summary": "{Hero.Name}と{Rival.Name}の因縁にけりがついた",
+      "Pages": [
+        {
+          "Text": "今度は、どちらも刀を抜かなかった。",
+          "Options": [
+            "それぞれの道を行く"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,569 @@
+﻿Key,Text
+# Data.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Data.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
+
+Resources.Wheat.Name,小麦
+Resources.Rice.Name,米
+Resources.Maize.Name,トウモロコシ
+Resources.Bananas.Name,バナナ
+Resources.Cattle.Name,牛
+Resources.Sheep.Name,羊
+Resources.Deer.Name,鹿
+Resources.Fish.Name,魚
+Resources.Crabs.Name,蟹
+Resources.Stone.Name,石材
+Resources.Copper.Name,銅
+Resources.Horses.Name,馬
+Resources.Iron.Name,鉄
+Resources.Niter.Name,硝石
+Resources.Coal.Name,石炭
+Resources.Oil.Name,石油
+Resources.Aluminum.Name,アルミニウム
+Resources.Uranium.Name,ウラン
+Resources.Lux.Citrus.Name,柑橘
+Resources.Lux.Cocoa.Name,カカオ
+Resources.Lux.Coffee.Name,コーヒー
+Resources.Lux.Cotton.Name,綿花
+Resources.Lux.Dyes.Name,染料
+Resources.Lux.Incense.Name,香
+Resources.Lux.Olives.Name,オリーブ
+Resources.Lux.Silk.Name,絹
+Resources.Lux.Spices.Name,香辛料
+Resources.Lux.Sugar.Name,砂糖
+Resources.Lux.Tea.Name,茶
+Resources.Lux.Tobacco.Name,タバコ
+Resources.Lux.Wine.Name,ワイン
+Resources.Lux.Amber.Name,琥珀
+Resources.Lux.Diamonds.Name,ダイヤモンド
+Resources.Lux.Jade.Name,翡翠
+Resources.Lux.Mercury.Name,水銀
+Resources.Lux.Salt.Name,塩
+Resources.Lux.Silver.Name,銀
+Resources.Lux.Furs.Name,毛皮
+Resources.Lux.Honey.Name,蜂蜜
+Resources.Lux.Ivory.Name,象牙
+Resources.Lux.Truffles.Name,トリュフ
+Resources.Lux.Gypsum.Name,石膏
+Resources.Lux.Marble.Name,大理石
+Resources.Lux.Pearls.Name,真珠
+Resources.Lux.Turtles.Name,海亀
+Resources.Lux.Whales.Name,鯨
+Resources.Lux.Musk.Name,麝香
+Resources.Lux.Flax.Name,亜麻
+Resources.Lux.Sandalwood.Name,白檀
+Resources.Lux.Perfume.Name,香水
+Resources.Lux.Cinnamon.Name,シナモン
+Resources.Lux.Cloves.Name,クローブ
+Buildings.Palace.Name,王廷
+Buildings.Monument.Name,旧支配者のオベリスク
+Buildings.Granary.Name,穀倉
+Buildings.WaterMill.Name,水車小屋
+Buildings.AncientWalls.Name,古代の城壁
+Buildings.Shrine.Name,祭壇
+Buildings.Library.Name,図書館
+Buildings.Barracks.Name,古の密修所
+Buildings.Grove.Name,古林
+Improvements.Farm.Name,農場
+Improvements.Mine.Name,鉱山
+Improvements.Quarry.Name,採石場
+Improvements.Pasture.Name,牧草地
+Improvements.Camp.Name,野営地
+Improvements.Plantation.Name,農園
+Improvements.LumberMill.Name,製材所
+Improvements.FishingBoats.Name,漁船
+Improvements.OilWell.Name,油井
+Projects.Sacrifice.Name,祭祀
+Projects.HiddenOracle.Name,秘蔵の神託
+Projects.SkillResearch.Name,術式研究
+Projects.Craft.Name,鍛造
+Wonders.GreatBath.Name,洗礼池
+Wonders.GreatBath.Placement,砂漠 / 草原 / 平原の氾濫原
+Wonders.Stonehenge.Name,巨石陣
+Wonders.Stonehenge.Placement,草原か平原、石材に隣接
+Wonders.HangingGardens.Name,懸圃
+Wonders.HangingGardens.Placement,川沿い
+Wonders.Etemenanki.Name,通天塔
+Wonders.Etemenanki.Placement,湿原、または砂漠 / 草原の氾濫原
+Wonders.TempleOfArtemis.Name,月狩祠
+Wonders.TempleOfArtemis.Placement,野営地に隣接
+Wonders.Pyramids.Name,巨陵
+Wonders.Pyramids.Placement,砂漠（氾濫原を含む）、丘陵は不可
+Wonders.Oracle.Name,占星台
+Wonders.Oracle.Placement,草原 / 平原 / ツンドラの丘陵
+NaturalWonders.NW.BoneReef.Name,白骸礁
+NaturalWonders.NW.BoneReef.EffectText,学院に大きな隣接ボーナス
+NaturalWonders.NW.RotMarsh.Name,腐沃沢
+NaturalWonders.NW.RotMarsh.EffectText,移動 +1 · 防御 −2。淡水
+NaturalWonders.NW.SaltBone.Name,塩骨原
+NaturalWonders.NW.SaltBone.EffectText,原子力時代から 生産力 +1 · 科学 +2
+NaturalWonders.NW.WombHills.Name,胎丘
+NaturalWonders.NW.WombHills.EffectText,移動 +1 · 防御 +3。隣接マスでの区域建設に生産力 +50%
+NaturalWonders.NW.ScaleSands.Name,鱗砂
+NaturalWonders.NW.ScaleSands.EffectText,商業ハブに大きな隣接ボーナス
+NaturalWonders.NW.ScoredVale.Name,刻痕谷
+NaturalWonders.NW.ScoredVale.EffectText,移動 +1 · 防御 +3。劇場広場に大きな隣接ボーナス
+NaturalWonders.NW.TearLake.Name,涙湖
+NaturalWonders.NW.TearLake.EffectText,淡水をもたらさない。所在都市の国際交易路の金貨 +4
+NaturalWonders.NW.RiftCliff.Name,裂崖
+NaturalWonders.NW.RiftCliff.EffectText,隣接の魅力 +4 · 改良を置けない
+NaturalWonders.NW.LoneEye.Name,独眼岩
+NaturalWonders.NW.LoneEye.EffectText,隣接の魅力 +4
+NaturalWonders.NW.SpineMesa.Name,脊台
+NaturalWonders.NW.SpineMesa.EffectText,—
+NaturalWonders.NW.CrownVale.Name,冠谷
+NaturalWonders.NW.CrownVale.EffectText,淡水
+NaturalWonders.NW.ThroatFjord.Name,喉湾
+NaturalWonders.NW.ThroatFjord.EffectText,—
+NaturalWonders.NW.FingerArch.Name,指拱
+NaturalWonders.NW.FingerArch.EffectText,—
+NaturalWonders.NW.RibTower.Name,肋塔
+NaturalWonders.NW.RibTower.EffectText,隣接マスでの区域建設に生産力 +50%
+NaturalWonders.NW.BoneField.Name,骨田
+NaturalWonders.NW.BoneField.EffectText,隣接マスの地形の産出が倍になる
+NaturalWonders.NW.GoldHusk.Name,金骸城
+NaturalWonders.NW.GoldHusk.EffectText,所在都市の国際交易路の金貨 +4
+NaturalWonders.NW.HornPeak.Name,独角峰
+NaturalWonders.NW.HornPeak.EffectText,—
+NaturalWonders.NW.SkySpine.Name,天脊
+NaturalWonders.NW.SkySpine.EffectText,—
+NaturalWonders.NW.BrokenSteps.Name,断階
+NaturalWonders.NW.BrokenSteps.EffectText,—
+NaturalWonders.NW.NeedleWood.Name,針林
+NaturalWonders.NW.NeedleWood.EffectText,—
+NaturalWonders.NW.PaintedRidge.Name,彩脊
+NaturalWonders.NW.PaintedRidge.EffectText,—（元の効果の偉人ポイントは本作では削除し、金貨に替えた）
+NaturalWonders.NW.TideScar.Name,潮刻峡
+NaturalWonders.NW.TideScar.EffectText,—
+NaturalWonders.NW.StillSea.Name,静海
+NaturalWonders.NW.StillSea.EffectText,淡水をもたらさない。隣接する者は 1 ターン休めば全快
+NaturalWonders.NW.HiddenBay.Name,蔵舟湾
+NaturalWonders.NW.HiddenBay.EffectText,ここでの防御 +15
+NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
+NaturalWonders.NW.SleepEyeLake.EffectText,淡水。隣接する者は 1 ターン休めば全快
+NaturalWonders.NW.WhiteTerrace.Name,白階泉
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水。安寧度 +1、娯楽区域に隣接でさらに +1。劇場広場 / 学院 / 商業ハブに大きな隣接ボーナス
+NaturalWonders.NW.SpringOfReturn.Name,回春泉
+NaturalWonders.NW.SpringOfReturn.EffectText,淡水。訪れた者はどの領土でも回復 +10
+NaturalWonders.NW.DormantBasin.Name,蟄盆
+NaturalWonders.NW.DormantBasin.EffectText,移動 +1。ここでの防御 +15
+NaturalWonders.NW.BurningThroat.Name,灼喉
+NaturalWonders.NW.BurningThroat.EffectText,活火山：噴火で隣接に大きな産出をもたらすが、人口が大きく減る
+NaturalWonders.NW.SnowCrown.Name,雪冠
+NaturalWonders.NW.SnowCrown.EffectText,活火山：噴火で少しの産出をもたらし、建物と区域を壊す確率が非常に高い
+NaturalWonders.NW.EmberEye.Name,燼眼
+NaturalWonders.NW.EmberEye.EffectText,活火山：めったに噴火しないが、噴火すれば中程度の産出をもたらし、壊す確率は最も高い
+NaturalWonders.NW.MawAbyss.Name,呑舟淵
+NaturalWonders.NW.MawAbyss.EffectText,入った者は遠くの海域へ押し流される
+Equipment.Dagger.Name,短剣
+Equipment.Saber.Name,サーベル
+Equipment.Spear.Name,槍
+Equipment.Handaxe.Name,手斧
+Equipment.OneHandedSword.Name,片手剣
+Equipment.Greatsword.Name,大剣
+Equipment.ManaCrystal.Name,魔力水晶
+Equipment.Bow.Name,弓
+Equipment.Staff.Name,魔杖
+Equipment.KnightShield.Name,騎士盾
+Equipment.HeavyShield.Name,重盾
+Equipment.Spellbook.Name,魔導書
+Equipment.ClothArmor.Name,布鎧
+Equipment.LeatherArmor.Name,革鎧
+Equipment.LightArmor.Name,軽鎧
+Equipment.HeavyArmor.Name,重鎧
+Equipment.PlateArmor.Name,板金鎧
+EquipmentSets.Farm.Name,耕作
+EquipmentSets.Plantation.Name,織造
+EquipmentSets.LumberMill.Name,林産
+EquipmentSets.Camp.Name,皮革
+EquipmentSets.Mine.Name,珠玉
+EquipmentSets.Quarry.Name,石製
+EquipmentSets.FishingBoats.Name,深海
+AppeasementKinds.Balm.Woodmarrow.Name,木髄
+AppeasementKinds.Balm.Dreamresin.Name,夢脂
+AppeasementKinds.Balm.Graveflower.Name,塚花
+AppeasementKinds.Balm.Springgem.Name,泉晶
+AppeasementKinds.Balm.Riveramber.Name,河泥琥珀
+AppeasementKinds.Balm.Moltenheart.Name,熔心
+AppeasementKinds.Balm.Coraltear.Name,珊涙
+AppeasementKinds.Balm.Frostsoul.Name,寒魄
+AppeasementKinds.Balm.Quietore.Name,静黙鉱
+AppeasementKinds.Balm.Tidebone.Name,潮骨
+AppeasementKinds.Balm.Stillpearl.Name,静水珠
+AppeasementKinds.Balm.Windfluff.Name,風絮
+AppeasementKinds.Balm.Earthcore.Name,土心
+AppeasementKinds.Balm.Ashsalt.Name,灰塩
+AppeasementKinds.Balm.Stillfrost.Name,止息霜
+Rituals.Ritual.BloodFeed.Name,血の供儀
+Rituals.Ritual.Prayer.Name,祈願
+Rituals.Ritual.Offering.Name,奉納
+Monsters.Monster.RotWolf.Name,腐鬣狼
+Monsters.Monster.WartToad.Name,瘤背蟾
+Monsters.Monster.QuillCrow.Name,刺羽鴉
+Monsters.Monster.RiftBoar.Name,裂角猪
+Monsters.Monster.DuskLeopard.Name,黯斑豹
+Monsters.Monster.BoneOwl.Name,嘯骨梟
+Monsters.Monster.MossBear.Name,苔甲熊
+Monsters.Monster.RootPython.Name,纏根大蛇
+Monsters.Monster.BroodMother.Name,巣母
+Monsters.Monster.BarrowWarden.Name,墓守
+PantheonCreeds.Creed.Slumber.1A.Name,夢語り
+PantheonCreeds.Creed.Slumber.1A.Description,聖地のある都市 +1 信仰
+PantheonCreeds.Creed.Slumber.1B.Name,安眠
+PantheonCreeds.Creed.Slumber.1B.Description,各都市の安寧度 +1
+PantheonCreeds.Creed.Slumber.1C.Name,囁きは夢に
+PantheonCreeds.Creed.Slumber.1C.Description,自文明の人の説法 +10%
+PantheonCreeds.Creed.Slumber.2A.Name,海床の贈り物
+PantheonCreeds.Creed.Slumber.2A.Description,人が働いている海岸・湖のマス +1 食料
+PantheonCreeds.Creed.Slumber.2B.Name,醒めぬ夜
+PantheonCreeds.Creed.Slumber.2B.Description,各都市の安寧度 +2、人口増加に必要な食料 +10%
+PantheonCreeds.Creed.Slumber.2C.Name,夢の浸透
+PantheonCreeds.Creed.Slumber.2C.Description,自文明の人の説法 +15%
+PantheonCreeds.Creed.Yellow.1A.Name,伝誦
+PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
+PantheonCreeds.Creed.Yellow.1B.Name,黄衣の下に
+PantheonCreeds.Creed.Yellow.1B.Description,各都市の忠誠度 毎ターン +1
+PantheonCreeds.Creed.Yellow.1C.Name,ひとつの名
+PantheonCreeds.Creed.Yellow.1C.Description,自国の都市の受動的な布教の重み +0.5
+PantheonCreeds.Creed.Yellow.2A.Name,名状しがたきもの
+PantheonCreeds.Creed.Yellow.2A.Description,各都市 +1 文化
+PantheonCreeds.Creed.Yellow.2B.Name,舞台
+PantheonCreeds.Creed.Yellow.2B.Description,聖地のある都市の安寧度 +1
+PantheonCreeds.Creed.Yellow.2C.Name,口にする
+PantheonCreeds.Creed.Yellow.2C.Description,自国の都市の受動的な布教の重み +1
+PantheonCreeds.Creed.Deep.1A.Name,浅瀬
+PantheonCreeds.Creed.Deep.1A.Description,海岸・湖のマス +1 食料
+PantheonCreeds.Creed.Deep.1B.Name,水辺に住む
+PantheonCreeds.Creed.Deep.1B.Description,水辺（都心が海岸か湖に接する）の都市の住居 +1
+PantheonCreeds.Creed.Deep.1C.Name,波のまにまに
+PantheonCreeds.Creed.Deep.1C.Description,水辺の都市の受動的な布教の重み +1
+PantheonCreeds.Creed.Deep.2A.Name,漁獲
+PantheonCreeds.Creed.Deep.2A.Description,水辺の都市 +1 食料
+PantheonCreeds.Creed.Deep.2B.Name,潮騒
+PantheonCreeds.Creed.Deep.2B.Description,水辺の都市の安寧度 +1
+PantheonCreeds.Creed.Deep.2C.Name,満ち潮
+PantheonCreeds.Creed.Deep.2C.Description,水辺の都市の受動的な布教の半径 +2 マス
+PantheonCreeds.Creed.Wind.1A.Name,追い風
+PantheonCreeds.Creed.Wind.1A.Description,交易路ごとに +1 金貨
+PantheonCreeds.Creed.Wind.1B.Name,哨所
+PantheonCreeds.Creed.Wind.1B.Description,都市の境界の拡大に必要な文化 −15%
+PantheonCreeds.Creed.Wind.1C.Name,便り
+PantheonCreeds.Creed.Wind.1C.Description,自国の都市の受動的な布教の半径 +2 マス
+PantheonCreeds.Creed.Wind.2A.Name,風の道
+PantheonCreeds.Creed.Wind.2A.Description,自文明の人の移動力 +1（水上でも）
+PantheonCreeds.Creed.Wind.2B.Name,開けた地
+PantheonCreeds.Creed.Wind.2B.Description,人が働いている平原・草原のマス +1 生産力
+PantheonCreeds.Creed.Wind.2C.Name,疾走
+PantheonCreeds.Creed.Wind.2C.Description,布教が 1 ターン短くなる
+PantheonCreeds.Creed.Ember.1A.Name,炉の火
+PantheonCreeds.Creed.Ember.1A.Description,鉱山・採石場 +1 生産力
+PantheonCreeds.Creed.Ember.1B.Name,暖かな家
+PantheonCreeds.Creed.Ember.1B.Description,首都の安寧度 +2
+PantheonCreeds.Creed.Ember.1C.Name,火種
+PantheonCreeds.Creed.Ember.1C.Description,布教は 2 ターンで済む
+PantheonCreeds.Creed.Ember.2A.Name,消えずの火
+PantheonCreeds.Creed.Ember.2A.Description,各都市 +1 生産力
+PantheonCreeds.Creed.Ember.2B.Name,炉の都
+PantheonCreeds.Creed.Ember.2B.Description,建物に必要な生産力 −10%（予約時に価格が決まる）
+PantheonCreeds.Creed.Ember.2C.Name,点火
+PantheonCreeds.Creed.Ember.2C.Description,自文明の人の説法 +15%
+PantheonCreeds.Creed.Torpor.1A.Name,氷室
+PantheonCreeds.Creed.Torpor.1A.Description,各都市 +1 食料
+PantheonCreeds.Creed.Torpor.1B.Name,静寂
+PantheonCreeds.Creed.Torpor.1B.Description,交戦中の都市の毎ターン合計回復上限 +5
+PantheonCreeds.Creed.Torpor.1C.Name,緩歩
+PantheonCreeds.Creed.Torpor.1C.Description,自国の人の信心 +10%
+PantheonCreeds.Creed.Torpor.2A.Name,停滞
+PantheonCreeds.Creed.Torpor.2A.Description,各都市の住居 +1
+PantheonCreeds.Creed.Torpor.2B.Name,無風の地
+PantheonCreeds.Creed.Torpor.2B.Description,各都市の忠誠度 毎ターン +2
+PantheonCreeds.Creed.Torpor.2C.Name,久しく待つ
+PantheonCreeds.Creed.Torpor.2C.Description,自文明の人の信心 +15%
+PantheonCreeds.Creed.Scale.1A.Name,新生
+PantheonCreeds.Creed.Scale.1A.Description,人口増加に必要な食料 −10%
+PantheonCreeds.Creed.Scale.1B.Name,皮を替える
+PantheonCreeds.Creed.Scale.1B.Description,改良の修復に必要な生産力 −50%
+PantheonCreeds.Creed.Scale.1C.Name,脱皮
+PantheonCreeds.Creed.Scale.1C.Description,自国の神の圧力が最大のとき、受動的な布教の確率 ×1.5
+PantheonCreeds.Creed.Scale.2A.Name,鱗屑
+PantheonCreeds.Creed.Scale.2A.Description,各都市 +1 食料
+PantheonCreeds.Creed.Scale.2B.Name,再形成
+PantheonCreeds.Creed.Scale.2B.Description,交戦中の都市の毎ターン合計回復上限 +5
+PantheonCreeds.Creed.Scale.2C.Name,改宗
+PantheonCreeds.Creed.Scale.2C.Description,自国の神の圧力が最大のとき、受動的な布教の確率さらに +50%（脱皮と加算）
+PantheonCreeds.Creed.Gaze.1A.Name,観測
+PantheonCreeds.Creed.Gaze.1A.Description,学院のある都市 +1 科学
+PantheonCreeds.Creed.Gaze.1B.Name,石の礎
+PantheonCreeds.Creed.Gaze.1B.Description,城壁の軽減 +5 ポイント
+PantheonCreeds.Creed.Gaze.1C.Name,注視
+PantheonCreeds.Creed.Gaze.1C.Description,布教が中断されても進捗は消えない（費やしたターンを残す）
+PantheonCreeds.Creed.Gaze.2A.Name,凝視
+PantheonCreeds.Creed.Gaze.2A.Description,学院のある都市 +1 科学
+PantheonCreeds.Creed.Gaze.2B.Name,石垣
+PantheonCreeds.Creed.Gaze.2B.Description,城壁の軽減さらに +5 ポイント（城壁のある都市のみ）
+PantheonCreeds.Creed.Gaze.2C.Name,見つめ合い
+PantheonCreeds.Creed.Gaze.2C.Description,自文明の人の信心 +15%
+PantheonCreeds.Creed.Yog.1A.Name,万門同枢
+PantheonCreeds.Creed.Yog.1A.Description,首都の食料 / 生産力 / 金貨 / 科学 / 文化 / 信仰 それぞれ +0.5
+PantheonCreeds.Creed.Yog.1B.Name,門扉
+PantheonCreeds.Creed.Yog.1B.Description,各都市の住居 +1
+PantheonCreeds.Creed.Yog.1C.Name,万の径
+PantheonCreeds.Creed.Yog.1C.Description,自文明の人の説法 +5%、信心 +5%
+PantheonCreeds.Creed.Yog.2A.Name,道の始まり
+PantheonCreeds.Creed.Yog.2A.Description,交易路ごとに +1 金貨
+PantheonCreeds.Creed.Yog.2B.Name,通い路
+PantheonCreeds.Creed.Yog.2B.Description,都市の境界の拡大に必要な文化 −15%
+PantheonCreeds.Creed.Yog.2C.Name,遍在
+PantheonCreeds.Creed.Yog.2C.Description,自国の都市の受動的な布教の半径 +2 マス
+Experiences.Downed.Name,倒れたことがある
+Experiences.Felled.Name,人を倒したことがある
+Experiences.SlewMonster.Name,怪物を仕留めたことがある
+Experiences.Rescued.Name,救われたことがある
+Experiences.Rescuer.Name,人を救ったことがある
+Experiences.Executioner.Name,処刑したことがある
+Experiences.Battled.Name,戦ったことがある
+Experiences.Promoted.Name,昇格したことがある
+Experiences.Preached.Name,布教に成功したことがある
+Experiences.Treasure.Name,宝を掘り当てたことがある
+Experiences.TrialCleared.Name,神跡を踏破したことがある
+Experiences.TrialFailed.Name,神跡に挑んで敗れたことがある
+Experiences.FoundedCity.Name,都市を築いたことがある
+Experiences.Deported.Name,追放されたことがある
+Experiences.LostHome.Name,故郷を失ったことがある
+Tactics.Rule.Name,規定通り
+Tactics.Attack.Name,進攻
+Tactics.Retreat.Name,撤退
+Tactics.Defend.Name,籠城
+Directions.Food.Name,食料増産
+Directions.Science.Name,研究重視
+Directions.Faith.Name,信仰重視
+Directions.Gold.Name,蓄財
+Directions.Military.Name,軍備増強
+Directions.Culture.Name,文化重視
+PlayerEvents.YogCapital.Name,首都を選ぶ
+PlayerEvents.YogCapital.Text,首都を築く土地を選ぶ
+PlayerEvents.AdamChild.Name,アダムの子
+PlayerEvents.AdamChild.Text,アダムが産んだ子が選ばれるのを待っている
+PlayerEvents.Story.Name,物語の選択待ち
+PlayerEvents.Story.Text,{Subject}
+PlayerEvents.BattleTurn.Name,手番が来た
+PlayerEvents.BattleTurn.Text,交戦中、「{Subject}」の手番が来た
+PlayerEvents.Idle.Name,命令待ちの人がいる
+PlayerEvents.Idle.Text,「{Subject}」が命令を待っている
+PlayerEvents.BattleTurnCity.Name,都市の手番が来た
+PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
+PlayerEvents.Research.Name,研究を選ぶ
+PlayerEvents.Research.Text,{Subject}は研究していない
+PlayerEvents.Production.Name,生産を選ぶ
+PlayerEvents.Production.Text,「{Subject}」の生産予約が空になった
+PlayerEvents.DealOffer.Name,取引の提案
+PlayerEvents.DealOffer.Text,「{Subject}」が取引を提案し、返答を待っている
+PlayerEvents.PeaceOffer.Name,和平の提案
+PlayerEvents.PeaceOffer.Text,「{Subject}」が和平を提案し、返答を待っている
+PlayerEvents.FaithUnrest.Name,信仰の動揺
+PlayerEvents.FaithUnrest.Text,「{Subject}」で信仰が揺らいでいる：皆殺しにするか、後回しにする（引き延ばすと罰がある）
+PlayerEvents.Starving.Name,飢え
+PlayerEvents.Starving.Text,「{Subject}」の蓄えが尽きた：餓死させる一人を選ぶ
+PlayerEvents.Downed.Name,味方が倒れた
+PlayerEvents.Downed.Text,「{Subject}」が倒れた：{Count} ターン以内に誰も救わなければ死ぬ
+PlayerEvents.Preached.Name,他国の布教
+PlayerEvents.Preached.Text,{Subject}の布教、すでに {Count} ターン
+PlayerEvents.Promote.Name,昇格できる
+PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
+PlayerEvents.Creed.Name,信条を選べる
+PlayerEvents.Creed.Text,新しい段の信条を選べる
+PlayerEvents.PolicySwap.Name,政令を無料で替えられる
+PlayerEvents.PolicySwap.Text,新しい政体か政令が解放された：このターンは政令も政体も無料で替えられる
+PlayerEvents.Omen.Name,予兆
+PlayerEvents.Omen.Text,予兆：{Subject}
+PlayerEvents.AdamOffer.Name,アダムがまた産める
+PlayerEvents.AdamOffer.Text,アダムはあなたのためにもう一人産める（残り {Count} 回）
+UnlockTexts.ClearWoods.Name,森の伐採
+UnlockTexts.ClearWoods.Text,自国の領土で、森のマスに立つ人は森を伐り払い、生産力を得られる。そのマスが属する都市の建設中の項目に入る。一度でそのターンの移動力を使い切る
+UnlockTexts.ClearRainforest.Name,熱帯雨林の伐採
+UnlockTexts.ClearRainforest.Text,熱帯雨林を伐り払い、食料と生産力を得る（半分ずつ）
+UnlockTexts.DrainMarsh.Name,湿原の干拓
+UnlockTexts.DrainMarsh.Text,湿原を干して食料を得る。以後このマスは下の地形で産出を数える
+UnlockTexts.HarvestCopper.Name,銅の収穫
+UnlockTexts.HarvestCopper.Text,領土の銅を取り尽くし、金貨を国庫に入れる。銅はなくなる
+UnlockTexts.HarvestStone.Name,石材の収穫
+UnlockTexts.HarvestStone.Text,石材を取り尽くし、生産力を建設中の項目に入れる。石材はなくなる
+UnlockTexts.HarvestFarmBonus.Name,農場資源の収穫
+UnlockTexts.HarvestFarmBonus.Text,小麦と米は食料に、トウモロコシは金貨に換える。資源はなくなる
+UnlockTexts.CoastalWading.Name,近海の渡渉
+UnlockTexts.CoastalWading.Text,陸地から 3 マス以内の水のマスも歩ける。水上は 1 マスにつき移動力 1
+UnlockTexts.FlatlandDash.Name,平地の疾走
+UnlockTexts.FlatlandDash.Text,ターン開始時に森や熱帯雨林のない平地（丘陵ではない）に立っていれば、そのターンの移動力 +1
+UnlockTexts.Siege.Name,攻城
+UnlockTexts.Siege.Text,都市を攻めるとき、城壁の軽減のうち 20 ポイントを無視する
+UnlockTexts.CityLords.Name,城主の任命
+UnlockTexts.CityLords.Text,各都市に城主が一人置かれ、その都市にボーナスを与える。城主が都市にいないときは王が代わりに命じる
+UnlockTexts.FoundMoreCities.Name,さらなる都市
+UnlockTexts.FoundMoreCities.Text,二つ目以降の都市を築ける（律令の前は一つだけ）。ヨグの文明は今も一つだけ
+UnlockTexts.TradeRoute.Name,行商
+UnlockTexts.TradeRoute.Text,都市から商人を他の都市へ送って交易路を開ける。道すがら自動で道を敷き、交易路は産出をもたらす
+UnlockTexts.Missionary.Name,布教
+UnlockTexts.Missionary.Text,他国の都市のそばへ人を送って布教し、都市の人を自国の神へ改宗させられる
+UnlockTexts.BorderControl.Name,国境の固め
+UnlockTexts.BorderControl.Text,平時、他国の人は自国が国境開放を与えない限り勝手に領土へ入れない。他国と国境開放を結べる
+UnlockTexts.ConvertFaithless.Name,帰依
+UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖地の祭壇で専門家になると、6 ターン後に自国の神へ改宗する
+UnlockTexts.PantheonTier1.Name,信条の第一段
+UnlockTexts.PantheonTier1.Text,自国の神に第一段の信条を選べる（国庫の信仰 20 が必要）
+UnlockTexts.GiftedSkillChoice.Name,神賜術式
+UnlockTexts.GiftedSkillChoice.Text,非凡者の最初の術式枠に、この途径の神が賜る六つの術式から一つを選べる
+UnlockTexts.LowExtraordinary.Name,初階の序列の配合
+UnlockTexts.LowExtraordinary.Text,凡人が初階へ昇格するための配合を明かす。祭壇のある都市で初階へ昇格できる
+LeaderLines.Greeting.Friendly.1.Text,{Us}の友よ、{Civ}の門はいつでもそなたらに開かれている。
+LeaderLines.Greeting.Friendly.2.Text,また会えたな。{Civ}はそなたらの厚意を忘れてはおらぬ。
+LeaderLines.Greeting.Neutral.1.Text,{King}だ。用があるなら率直に言え。
+LeaderLines.Greeting.Neutral.2.Text,{Civ}の王が聞こう。何を話したい？
+LeaderLines.Greeting.Hostile.1.Text,よくも顔を出せたものだ。言え、時間を無駄にさせるな。
+LeaderLines.Greeting.Hostile.2.Text,{Civ}は{Us}の者を歓迎せぬ。
+LeaderLines.FirstMeet.Any.1.Text,我は{Civ}の{King}。荒野の向こうにも人がいたとはな。
+LeaderLines.FirstMeet.Any.2.Text,{King}より遠方の来訪者へ挨拶を。我らの神々が争わぬことを願う。
+LeaderLines.TheyDeclaredWar.Any.1.Text,{Civ}の忍耐も尽きた。武器を取るがいい。
+LeaderLines.TheyDeclaredWar.Any.2.Text,言葉はここまでだ。戦場で会おう、{Us}よ。
+LeaderLines.WeDeclaredWar.Any.1.Text,その決断を悔いることになるぞ。
+LeaderLines.WeDeclaredWar.Any.2.Text,よかろう。{Civ}は戦を恐れたことなどない。
+LeaderLines.Deal.Accept.Friendly.1.Text,成立だ。友とはこうあるべきだ。
+LeaderLines.Deal.Accept.Any.1.Text,よい、そうしよう。
+LeaderLines.Deal.Accept.Any.2.Text,公正だ。{Civ}は受け入れる。
+LeaderLines.Deal.Reject.Hostile.1.Text,{Civ}を愚か者と思っているのか？
+LeaderLines.Deal.Reject.Any.1.Text,割に合わぬ。考え直せ。
+LeaderLines.Deal.Reject.Any.2.Text,{Civ}はこのような条件は呑めぬ。
+LeaderLines.Deal.Counter.Any.1.Text,こう直せば、話を続けられる。
+LeaderLines.Deal.Counter.Any.2.Text,これを加えれば、{Civ}は頷こう。
+LeaderLines.Deal.CannotMeet.Any.1.Text,そなたらには我らを満足させるものが出せぬ。
+LeaderLines.Deal.CannotMeet.Any.2.Text,やめておこう、この取引はまとまらぬ。
+LeaderLines.Reply.Accept.Any.1.Text,よろしい。{Civ}は覚えておこう。
+LeaderLines.Reply.Accept.Any.2.Text,賢明な選択だ。
+LeaderLines.Reply.Reject.Any.1.Text,残念だ。いずれわかる。
+LeaderLines.Reply.Reject.Any.2.Text,好きにするがいい。
+ProtagonistAbilities.Ability.MindSight.Name,心淵洞照・万念無隠
+ProtagonistAbilities.Ability.MindSight.Text,人に（見えている人か自国の人）：最近の心の声と最近の決定いくつか。文明に（出会った他国の都市を選ぶ）：情報の第 4 層（心）を Turns ターン得て、王の方針、各国との関係、王の心の声を見る
+ProtagonistAbilities.Ability.Truth.Name,真理源点・問えば答える
+ProtagonistAbilities.Ability.Truth.Text,門の鍵自身に問う（問いは TruthQuestions.csv）：あの土地の下に何が眠るか · その者は誰か · 彼らは何をもくろむか · この先何が起こるか。答えは霧を無視して本当の世界から得る。答えるたびに喧騒が増す
+ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳・迷霧尽褪
+ProtagonistAbilities.Ability.SkyEye.Text,地図上の好きなマスを選ぶ：そこを中心に半径 Radius のマスが Turns ターンの間見える（視線と高低差は無視）
+ProtagonistAbilities.Ability.OneMind.Name,帰一之心・万囈不侵
+ProtagonistAbilities.Ability.OneMind.Text,外なる神の譫言も彼を揺るがせない：布教でも受動的な布教でも信仰は変わらず、都市で狂える者が生まれるときも選ばれず、半ば狂うこともない
+ProtagonistAbilities.Ability.Omen.Name,時隙低語・未来之影
+ProtagonistAbilities.Ability.Omen.Text,通知欄の「予兆」：ヨグから 10 マス以内で 2 ターン以内に怪物を放つ巣、交戦中に敵が次に狙いそうな相手、2 ターン以内に降り立つ外なる神、こちらと交戦 / 警戒 / 敵視の関係にある文明
+ProtagonistAbilities.Ability.Rewind.Name,逆流之門・此刻重来
+ProtagonistAbilities.Ability.Rewind.Text,世界全体をこのターンの始め（プレイヤーの手番が始まった時点のスナップショット）へ戻し、このターンをやり直す。いつでも使え、神性を Divinity ×（1 + 直近 Turns ターンに使った回数）消費する。クールダウン、このターンに溜まった「主人公」の喧騒、巻き戻した回数、主人公がこのターンに使った神性は戻らない
+ProtagonistAbilities.Ability.Gate.Name,万界之門・咫尺天涯
+ProtagonistAbilities.Ability.Gate.Text,二か所にそれぞれ門を開く：見えている誰か（味方、他国の人、怪物、倒れた人、または自国の都市にいる人）を、主人公が行ったことのあるか見えている、人が立てるマスへ送る（高低差は無視）。自国の都心へ送ると入城になる（倒れた人は救出扱い）。Clamor は送るのが自国の人でないときだけ加わる
+ProtagonistAbilities.Ability.Seal.Name,門隙之獄・逐出此界
+ProtagonistAbilities.Ability.Seal.Text,見えている一人（主人公以外、味方でもよい）を Turns ターンの間、門と門の狭間に閉じ込める：地図上にいなくなり、行動もできず攻撃も受けず、倒れた人の残りターンも止まる。期限が来ると元のマスへ戻す。埋まっていれば最も近い空きマス（5 周以内）へ、どこもなければもう 1 ターン閉じ込める
+ProtagonistAbilities.Ability.Everywhere.Name,全在之身・無所不至
+ProtagonistAbilities.Ability.Everywhere.Text,都市を出ていても在任の城主のまま：城主のボーナスはそのまま、忠誠度の「城主」もそのまま数え、都市の命令も引き続き彼が下す（他の城主は都市を出ると在任とみなされない）
+ProtagonistAbilities.Ability.Return.Name,門後帰来・不滅之鍵
+ProtagonistAbilities.Ability.Return.Text,死んだ瞬間に首都へ戻る（プレイヤーからは次のターンの始めに首都に現れたように見える）。神性は満タンになり、装備・術式・序列はそのまま、王も替わらない。回数制限なし、n 回目には Clamor × n の喧騒が加わる
+Oracles.Oracle.Tutorial.Offering.Name,最初の供物
+Oracles.Oracle.Tutorial.Offering.Words,汝らが隠した結晶を我に差し出せ。
+Oracles.Oracle.Tutorial.Monster.Name,荒野の血
+Oracles.Oracle.Tutorial.Monster.Words,獣を一匹打ち倒し、我に捧げよ。
+Oracles.Oracle.Restraint.Name,節制
+Oracles.Oracle.Restraint.Words,都市の人が多すぎる。一人を我に捧げよ。
+Oracles.Oracle.Crusade.Name,巣母討伐
+Oracles.Oracle.Crusade.Words,近くの巣を討ち、巣母を我に捧げよ。
+Oracles.Oracle.Purge.Name,粛清
+Oracles.Oracle.Purge.Words,他の神を信じる者がいる。そのような者を一人、我に捧げよ。
+DivineDecrees.Decree.Harvest.Name,神賜の豊穣
+DivineDecrees.Decree.Harvest.Text,都市 +3 食料
+DivineDecrees.Decree.Craft.Name,神工の手
+DivineDecrees.Decree.Craft.Text,都市 +3 生産力
+DivineDecrees.Decree.Fertility.Name,神佑の繁栄
+DivineDecrees.Decree.Fertility.Text,人口増加に必要な食料 −20%
+DivineDecrees.Decree.BelieverLabor.Name,信徒の労役
+DivineDecrees.Decree.BelieverLabor.Text,ヨグを信じる市民一人ごとに +0.5 生産力
+DivineDecrees.Decree.DivineFlow.Name,神性湧流
+DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
+DivineDecrees.Decree.BelieverOffering.Name,信徒の奉納
+DivineDecrees.Decree.BelieverOffering.Text,ヨグを信じる市民一人ごとに +0.5 神性
+DivineDecrees.Decree.FrugalRite.Name,祭礼簡素化
+DivineDecrees.Decree.FrugalRite.Text,供犠の儀式が毎ターン使う国庫の神性 −25%
+DivineDecrees.Decree.OracleGrace.Name,神託猶予
+DivineDecrees.Decree.OracleGrace.Text,神託の期限 +3 ターン、達成時の国庫の神性と研究推進の報酬 +25%
+DivineDecrees.Decree.GateShade.Name,門扉の余蔭
+DivineDecrees.Decree.GateShade.Text,主人公の能力のクールダウン −1 ターン（最低 1 ターン）
+Questionnaire.01.Prompt,[仮] 人の多い場ではかえって気持ちが高ぶる
+Questionnaire.02.Prompt,[仮] 一人でいるときこそ落ち着ける
+Questionnaire.03.Prompt,[仮] 自分の目で見たものをより信じる
+Questionnaire.04.Prompt,[仮] まだ起きていないことを直感で察することがよくある
+Questionnaire.05.Prompt,[仮] 決めるときはまず損得を計算する
+Questionnaire.06.Prompt,[仮] 人の境遇に判断を左右される
+Questionnaire.07.Prompt,[仮] 物事は前もって段取りを整えておきたい
+Questionnaire.08.Prompt,[仮] 計画は変化に追いつかない、臨機応変の方がよい
+TruthQuestions.Truth.Land.Question,あの土地の下に何が眠るか
+TruthQuestions.Truth.Who.Question,その者は誰か
+TruthQuestions.Truth.Plans.Question,彼らは何をもくろむか
+TruthQuestions.Truth.Future.Question,この先何が起こるか
+Palettes.Hair.1C1614.Name,黒
+Palettes.Hair.34241A.Name,焦げ茶
+Palettes.Hair.523622.Name,茶
+Palettes.Hair.784E2C.Name,赤茶
+Palettes.Hair.8A847E.Name,灰
+Palettes.Hair.DCD8D0.Name,白
+Palettes.Hair.96683C.Name,薄茶
+Palettes.Hair.BA925A.Name,亜麻色
+Palettes.Hair.D8B46C.Name,金
+Palettes.Hair.A44A26.Name,赤
+Governments.Gov.Tribe.Name,部族
+Governments.Gov.Tribe.CapitalLordTitle,族長
+Governments.Gov.Tribe.OtherLordTitle,頭目
+Governments.Gov.Tribe.Legacy,族長：首都 +1 生産力（筋力による）。頭目：その都市の忠誠度 毎ターン +1（筋力による）
+Governments.Gov.Shaman.Name,巫祝部族
+Governments.Gov.Shaman.CapitalLordTitle,大巫
+Governments.Gov.Shaman.Legacy,大巫（主人公が首都にいるとき）：首都 +1 生産力（筋力による）、+1 神性（知力による）。城主が空位のときは、都市で自国の主神を信じる者のうち神性が最も高い者が引き継ぐ（神選）
+Policies.Card.GodKing.Name,王権神授
+Policies.Card.GodKing.Effect,首都 +1 金貨 +1 信仰（知力による）
+Policies.Card.UrbanPlanning.Name,都市計画
+Policies.Card.UrbanPlanning.Effect,各都市 +1 生産力（その都市の城主の知力による）
+Policies.Card.Discipline.Name,狩猟の心得
+Policies.Card.Discipline.Effect,全員の中立ユニットへのダメージ +10%（筋力による）—— 中立ユニット待ち
+Policies.Card.Survey.Name,宝探しの案内人
+Policies.Card.Survey.Effect,全員の秘蔵の神託の目標の探索が 1 ターン短くなる（知力による）—— 宝掘り待ち
+Policies.Card.Ilkum.Name,徭役
+Policies.Card.Ilkum.Effect,その都市の領土の改良一つごとに +1 生産力（その都市の城主の知力による）
+Policies.Card.Agoge.Name,武芸鍛錬
+Policies.Card.Agoge.Effect,全員の近接・遠隔攻撃 +10%（筋力による）—— 戦闘の再構築待ち
+Policies.Card.Caravansaries.Name,隊商宿
+Policies.Card.Caravansaries.Effect,その都市から出る交易路一本ごとに +2 金貨（その都市の城主の知力による）
+Policies.Card.MaritimeIndustries.Name,操船術
+Policies.Card.MaritimeIndustries.Effect,全員の水上移動力 +1（筋力による）—— 渡渉待ち
+Policies.Card.Maneuver.Name,速歩行軍
+Policies.Card.Maneuver.Effect,強襲系の武器を使う人の移動力 +1（筋力による）—— 装備待ち
+Policies.Card.ForcedLabor.Name,人力集中
+Policies.Card.ForcedLabor.Effect,都市での構築神跡の生産力 +15%（その都市の城主の知力による）—— 構築神跡待ち
+Policies.Card.Conscription.Name,徴兵制
+Policies.Card.Conscription.Effect,一人あたりの維持費 −1 金貨（筋力による）
+Policies.Card.LandSurveyors.Name,検地
+Policies.Card.LandSurveyors.Effect,その都市のマス購入が 20% 安くなる（その都市の城主の知力による）
+Policies.Card.Colonization.Name,新都市支援
+Policies.Card.Colonization.Effect,新しい都市が築かれてから 10 ターンの間、城主のボーナスが倍になる（ターン数は筋力による）
+Policies.Card.Limitanei.Name,駐屯守備
+Policies.Card.Limitanei.Effect,都市に守備兵がいるとき忠誠度 毎ターン +2（その都市の城主の筋力による）
+ProgressTree.Root.PrimalWorship.Name,原始崇拝
+ProgressTree.Tech.Mining.Name,鉱業
+ProgressTree.Tech.AnimalHusbandry.Name,牧畜
+ProgressTree.Tech.Pottery.Name,製陶
+ProgressTree.Tech.Sailing.Name,航海
+ProgressTree.Tech.Astrology.Name,占い
+ProgressTree.Tech.Irrigation.Name,灌漑
+ProgressTree.Tech.Writing.Name,銘文
+ProgressTree.Tech.Archery.Name,弓術
+ProgressTree.Tech.TheWheel.Name,車輪
+ProgressTree.Tech.Masonry.Name,石積み
+ProgressTree.Tech.BronzeWorking.Name,青銅器
+ProgressTree.Civic.CodeOfLaws.Name,律令
+ProgressTree.Civic.Craftsmanship.Name,百工
+ProgressTree.Civic.ForeignTrade.Name,通商
+ProgressTree.Civic.MilitaryTradition.Name,尚武
+ProgressTree.Civic.Mysticism.Name,秘伝
+ProgressTree.Civic.StateWorkforce.Name,丁役
+ProgressTree.Civic.EarlyEmpire.Name,開拓
+ProgressTree.Extra.Conversion.Name,帰依の神託
+ProgressTree.Extra.Covenant.Name,契約の神託
+ProgressTree.Extra.HiddenOracle.Name,秘蔵の神託
+ProgressTree.Extra.Revelation.Name,天啓の神託
+Protagonist.Name,代行者

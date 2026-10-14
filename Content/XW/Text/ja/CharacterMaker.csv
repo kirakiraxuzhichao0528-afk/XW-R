@@ -62,3 +62,5 @@ Maker.ErrSerialize,シリアライズに失敗しました
 Maker.ErrToJson,JSON を書き出せません
 Maker.ErrWriteFile,ファイルに書き込めません：{Path}
 Maker.ErrWriteTo,{Path} に書き込めません
+
+CharacterMaker.AttrSeparator,"　"

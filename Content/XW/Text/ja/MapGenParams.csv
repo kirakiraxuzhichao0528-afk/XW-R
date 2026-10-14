@@ -102,3 +102,15 @@ MapGenDebug.Warp,ドメインワープ強度
 MapGenDebug.WarpFreq,ドメインワープ周波数
 MapGenDebug.WesterlyLat,偏西風帯の終わりの緯度
 MapGenDebug.WesterlyStr,中緯度の偏西風の強さ（東向き）
+
+MapGenDebug.GroupTerrace,高さの段と坂
+MapGenDebug.LuxuryDensity,珍品の配置密度
+MapGenDebug.TerraceBlur,段分け前のぼかし半径（マス）
+MapGenDebug.TerraceHeightExp,高さカーブ（1 未満でふくらむ）
+MapGenDebug.TerraceMaxStep,隣接マスの最大段差（0 で無制限）
+MapGenDebug.TerraceMaxTiers,最大段数
+MapGenDebug.TerraceSlopeChance,坂を置く割合（0~1）
+MapGenDebug.TerraceSlopeSpacing,別の段の坂どうしの最小間隔（マス）
+MapGenDebug.TerraceSmooth,段分け後の平滑化回数
+MapGenDebug.TerraceStranded,孤立した台地の上限（マス）
+MapGenDebug.WSeparate,出られない高地の評価倍率

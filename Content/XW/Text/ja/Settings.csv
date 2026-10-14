@@ -35,3 +35,37 @@ Settings.Title,設定
 Settings.UIScale,UI の拡大率
 Settings.VSync,垂直同期
 Settings.WindowMode,ウィンドウモード
+
+Settings.ApiKey,APIキー
+Settings.AutosaveNote,直近 5 件のオートセーブを残します。
+Settings.KeyC,首都を選択し、都市パネルを開く
+Settings.KeyCamera,カメラ移動（右ドラッグ、中ボタン、ホイールでも動かせます）
+Settings.KeyEmpty,キーが空です
+Settings.KeyEnv,キー：設定済み（環境変数 {Source} から。ファイルより優先）
+Settings.KeyEsc,マス選択モードを抜ける / 選択解除 / ポーズメニュー
+Settings.KeyF5,クイックセーブ / クイックロード
+Settings.KeyFile,キー：設定済み（{Source} から）
+Settings.KeyHint,キーを貼り付けて「キーを保存」を押してください
+Settings.KeyK,外交（リーダーバーの最初の文明）
+Settings.KeyL,布告ログ
+Settings.KeyN,次の命令待ちの人
+Settings.KeyNameMove,W A S D / 矢印キー
+Settings.KeyNameSpace,スペース
+Settings.KeyNewline,キーに改行は入れられません
+Settings.KeyNext,次のイベント（右下のターンボタンと同じ）
+Settings.KeyNone,キー：未設定
+Settings.KeyP,政令
+Settings.KeyR,信条
+Settings.KeySaved,保存しました
+Settings.KeySpace,選択中の人を待機させる。交戦中に手番が来たらパス
+Settings.KeyStatusMsg,{Status} · {Message}
+Settings.KeyT,星位図（研究）
+Settings.KeyWriteFailed,LLM.ini に書き込めません
+Settings.KeyY,マスの産出アイコンの表示切替
+Settings.KeysNote,パネルやダイアログが開いているとき、または入力欄で入力中は、文字キーのショートカットは効きません。キー割り当ては今は変更できません。
+Settings.LLM,大規模言語モデル
+Settings.LanguageJa,日本語
+Settings.LanguageZh,中文
+Settings.SaveKey,キーを保存
+Settings.TabKeys,ショートカット
+Settings.Tutorial,チュートリアル（このゲーム）

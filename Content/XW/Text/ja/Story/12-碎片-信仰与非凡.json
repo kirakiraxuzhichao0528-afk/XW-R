@@ -1,0 +1,204 @@
+{
+  "_説明": [
+    "12-碎片-信仰与非凡.json の日本語訳（日本語版 T-9）。形式は StoryTable.cpp の覆い層：物語 Id・ページ・選択肢の順で中国語原文に重なる。書いていない・空の項目は中国語のまま表示される。"
+  ],
+  "Version": 1,
+  "Stories": {
+    "Extraordinary.Promoted": {
+      "Summary": "{Hero.Name}が非凡者になった",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}の瞳の色が変わった。",
+          "Options": [
+            "受け入れる"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.SilentPromotion": {
+      "Summary": "{Hero.Name}は昇格のとき声を上げなかった",
+      "Pages": [
+        {
+          "Text": "ほかの者は昇格のとき叫ぶのに、{Hero.Name}は声ひとつ上げなかった。",
+          "Options": [
+            "畏れる"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.SecondPromotion": {
+      "Summary": "{Hero.Name}がふたたび昇格した",
+      "Pages": [
+        {
+          "Text": "今度は、{Hero.Name}に神の声が聞こえた。",
+          "Options": [
+            "応える",
+            "黙る"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.Apprentice": {
+      "Summary": "{Hero.Name}は非凡者になりたがっている",
+      "Pages": [
+        {
+          "Text": "「わたしもあの人たちみたいになりたい。」",
+          "Options": [
+            "鎮め物を一つ与える",
+            "まだその時ではない"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.Lonely": {
+      "Summary": "非凡者の{Hero.Name}がますます人と馴染まなくなっている",
+      "Pages": [
+        {
+          "Text": "人を見る{Hero.Name}の目つきは、ますます別の何かを見ているようになっていく。",
+          "Options": [
+            "話し相手になる",
+            "好きにさせる"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.Trial": {
+      "Summary": "{Hero.Name}が神跡から歩み出てきた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は、人類のものではない過去の一幕を見た。",
+          "Options": [
+            "人に語る",
+            "胸にしまっておく"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.TrialFailed": {
+      "Summary": "{Hero.Name}は神跡を踏破できなかった",
+      "Pages": [
+        {
+          "Text": "「もう一度だけ機会をくれ。」",
+          "Options": [
+            "許す",
+            "許さない"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.TrialCleared": {
+      "Summary": "{World.TriggerCiv}が神跡を一つ踏破し、{Hero.Name}が見に行った",
+      "Pages": [
+        {
+          "Text": "神跡の中は空っぽで、谺だけが残っていた。",
+          "Options": [
+            "戻る"
+          ]
+        }
+      ]
+    },
+    "Extraordinary.WonderBuilt": {
+      "Summary": "{World.TriggerCiv}が構築神跡を完成させた",
+      "Pages": [
+        {
+          "Text": "その足もとに立つと、{Hero.Name}は自分がひどく小さく思えた。",
+          "Options": [
+            "見上げる"
+          ]
+        }
+      ]
+    },
+    "Faith.Torn": {
+      "Summary": "{Hero.Name}は二柱の神のあいだで迷っている",
+      "Pages": [
+        {
+          "Text": "都市の人々が信じる神は、{Hero.Name}の信じる神とは違う。",
+          "Options": [
+            "自分の神を貫く",
+            "揺らいだ"
+          ]
+        }
+      ]
+    },
+    "Faith.Murmur": {
+      "Summary": "{Hero.Name}は都市の外の譫言を聞いた",
+      "Pages": [
+        {
+          "Text": "風の中で誰かが{Hero.Name}の名を呼んでいる。",
+          "Options": [
+            "耳をふさぐ",
+            "外に出て聞く"
+          ]
+        }
+      ]
+    },
+    "Faith.SilentBirth": {
+      "Summary": "{Hero.Name}は生まれたとき泣かなかった",
+      "Pages": [
+        {
+          "Text": "産婆によれば、この子は目を開けたままこの世に来たという。",
+          "Options": [
+            "吉兆だ"
+          ]
+        }
+      ]
+    },
+    "Faith.RainyBirth": {
+      "Summary": "{Hero.Name}が生まれた夜は雨だった",
+      "Pages": [
+        {
+          "Text": "雨は一晩じゅう降り続いた。",
+          "Options": [
+            "良い名を付ける"
+          ]
+        }
+      ]
+    },
+    "Faith.AdamChild": {
+      "Summary": "アダムが{Hero.Name}を産んだ",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}はアダムのもとから来たが、何も覚えていない。",
+          "Options": [
+            "行け"
+          ]
+        }
+      ]
+    },
+    "Faith.NewKing": {
+      "Summary": "{Hero.Name}が新しい王になった",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}はあの椅子に座った。",
+          "Options": [
+            "寛大に",
+            "厳格に"
+          ]
+        }
+      ]
+    },
+    "Faith.Direction": {
+      "Summary": "{Hero.Name}が新しい方針を噂している",
+      "Pages": [
+        {
+          "Text": "「王さまがまた気を変えたらしい。」",
+          "Options": [
+            "同調する",
+            "反対する"
+          ]
+        }
+      ]
+    },
+    "Faith.NewEra": {
+      "Summary": "{World.TriggerCiv}が新しい時代に入った",
+      "Pages": [
+        {
+          "Text": "老人たちは、世の中が変わったと言う。",
+          "Options": [
+            "ついていく"
+          ]
+        }
+      ]
+    }
+  }
+}

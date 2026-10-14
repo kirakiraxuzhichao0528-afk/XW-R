@@ -1,0 +1,168 @@
+{
+  "_説明": [
+    "13-碎片-城与文明.json の日本語訳（日本語版 T-9）。形式は StoryTable.cpp の覆い層：物語 Id・ページ・選択肢の順で中国語原文に重なる。書いていない・空の項目は中国語のまま表示される。"
+  ],
+  "Version": 1,
+  "Stories": {
+    "City.FirstOut": {
+      "Summary": "{Hero.Name}が初めて城門の外へ出た",
+      "Pages": [
+        {
+          "Text": "城門の外の風は、都市の中より冷たい。",
+          "Options": [
+            "歩き出す",
+            "一度振り返る"
+          ]
+        }
+      ]
+    },
+    "City.Reluctant": {
+      "Summary": "{Hero.Name}は城門から押し出された",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は城門の前で長いあいだ立ち尽くしていた。",
+          "Options": [
+            "背中を押す"
+          ]
+        }
+      ]
+    },
+    "City.WomanLeaves": {
+      "Summary": "{Hero.Name}は独りで都市を出た",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}に付き添う者は誰もいない。",
+          "Options": [
+            "出発する"
+          ]
+        }
+      ]
+    },
+    "City.Founded": {
+      "Summary": "{Hero.Name}が新しい都市を築いた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は空き地に最初の杭を打ち込んだ。",
+          "Options": [
+            "ここに根を下ろす"
+          ]
+        }
+      ]
+    },
+    "City.Fallen": {
+      "Summary": "{World.TriggerCity}が{World.TriggerCiv}の手に落ち、{Hero.Name}はそれを胸に刻んだ",
+      "Pages": [
+        {
+          "Text": "都市の旗が替わった。{Hero.Name}はその旗を覚えた。",
+          "Options": [
+            "恨みを忘れない"
+          ]
+        }
+      ]
+    },
+    "City.NewMaster": {
+      "Summary": "{Hero.Name}が落としたばかりの{World.TriggerCity}に入った",
+      "Pages": [
+        {
+          "Text": "都市の人々は皆うつむいている。",
+          "Options": [
+            "なだめる",
+            "威光を示す"
+          ]
+        }
+      ]
+    },
+    "City.CivFell": {
+      "Summary": "{Hero.Name}はある文明が滅んだと聞いた",
+      "Pages": [
+        {
+          "Text": "一つの文明が、こうして消えた。",
+          "Options": [
+            "戒めとする",
+            "手を叩いて喜ぶ"
+          ]
+        }
+      ]
+    },
+    "City.Merchant": {
+      "Summary": "{World.TriggerCiv}の商人が{World.TriggerOtherCiv}の知らせを持ち帰った",
+      "Pages": [
+        {
+          "Text": "「あっちの連中も、おれたちと同じ顔をしてたよ。」",
+          "Options": [
+            "人を見に行かせる",
+            "取り合わない"
+          ]
+        }
+      ]
+    },
+    "City.Borderer": {
+      "Summary": "{Hero.Name}が国境で見知らぬ者に出会った",
+      "Pages": [
+        {
+          "Text": "相手はわからない言葉を話していたが、笑っていた。",
+          "Options": [
+            "笑い返す",
+            "刀を抜く"
+          ]
+        }
+      ]
+    },
+    "City.Harvest": {
+      "Summary": "{Hero.Name}の都市が豊作を迎えた",
+      "Pages": [
+        {
+          "Text": "蔵に入りきらない。",
+          "Options": [
+            "皆に分ける"
+          ]
+        }
+      ]
+    },
+    "City.Famine": {
+      "Summary": "{Hero.Name}の都市が飢饉に見舞われた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}は自分の食い扶持を分け与えた。",
+          "Options": [
+            "称える"
+          ]
+        }
+      ]
+    },
+    "City.Iron": {
+      "Summary": "{Hero.Name}が都市の外で鉄を見つけた",
+      "Pages": [
+        {
+          "Text": "その石には鉄が含まれている。",
+          "Options": [
+            "都市へ持ち帰る"
+          ]
+        }
+      ]
+    },
+    "City.Horse": {
+      "Summary": "{Hero.Name}が野生の馬を手なずけた",
+      "Pages": [
+        {
+          "Text": "馬は頭を垂れようとしない。{Hero.Name}も譲らない。",
+          "Options": [
+            "都市へ連れ帰る"
+          ]
+        }
+      ]
+    },
+    "City.Walls": {
+      "Summary": "{Hero.Name}が城壁を高くしようと言い出した",
+      "Pages": [
+        {
+          "Text": "「外のものがどんどん増えている。」",
+          "Options": [
+            "高くする",
+            "その必要はない"
+          ]
+        }
+      ]
+    }
+  }
+}

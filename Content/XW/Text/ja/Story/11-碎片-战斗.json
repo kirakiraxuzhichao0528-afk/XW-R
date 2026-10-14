@@ -1,0 +1,199 @@
+{
+  "_説明": [
+    "11-碎片-战斗.json の日本語訳（日本語版 T-9）。形式は StoryTable.cpp の覆い層：物語 Id・ページ・選択肢の順で中国語原文に重なる。書いていない・空の項目は中国語のまま表示される。"
+  ],
+  "Version": 1,
+  "Stories": {
+    "Battle.FirstBlood": {
+      "Summary": "{Hero.Name}が初めて人を倒した",
+      "Pages": [
+        {
+          "Text": "相手は倒れたが、{Hero.Name}の手はまだ震えていた。",
+          "Options": [
+            "武器を握りしめる",
+            "武器を捨てる"
+          ]
+        }
+      ]
+    },
+    "Battle.Streak": {
+      "Summary": "{Hero.Name}がまた一人倒した",
+      "Pages": [
+        {
+          "Text": "これでもう三人目だ。",
+          "Options": [
+            "続ける"
+          ]
+        }
+      ]
+    },
+    "Battle.Mercy": {
+      "Summary": "{Hero.Name}はとどめを刺さなかった",
+      "Pages": [
+        {
+          "Text": "倒れた者が{Hero.Name}を見つめている。",
+          "Options": [
+            "立ち去る"
+          ]
+        }
+      ]
+    },
+    "Battle.MonsterHunter": {
+      "Summary": "{Hero.Name}は名の知れた魔物狩りになった",
+      "Pages": [
+        {
+          "Text": "都市の子どもたちは皆、{Hero.Name}が刀を振るう姿を真似している。",
+          "Options": [
+            "敬われる"
+          ]
+        }
+      ]
+    },
+    "Battle.Veteran": {
+      "Summary": "{Hero.Name}は戦いすぎた",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}はもう何度戦ったか数えきれない。",
+          "Options": [
+            "休ませる",
+            "まだ出させる"
+          ]
+        }
+      ]
+    },
+    "Battle.Fallen": {
+      "Summary": "{Hero.Name}が泥の中に倒れた",
+      "Pages": [
+        {
+          "Text": "空が回っている。遠くで誰かが自分の名を呼ぶのが{Hero.Name}に聞こえた。",
+          "Options": [
+            "持ちこたえる"
+          ]
+        }
+      ]
+    },
+    "Battle.FallenAgain": {
+      "Summary": "{Hero.Name}がまた倒れた",
+      "Pages": [
+        {
+          "Text": "「またか……」",
+          "Options": [
+            "歯を食いしばる",
+            "目を閉じる"
+          ]
+        }
+      ]
+    },
+    "Battle.FelledByMonster": {
+      "Summary": "{Hero.Name}が怪物に倒された",
+      "Pages": [
+        {
+          "Text": "そいつの牙は{Hero.Name}からわずか一寸のところにあった。",
+          "Options": [
+            "もがく"
+          ]
+        }
+      ]
+    },
+    "Battle.Rescued": {
+      "Summary": "{Hero.Name}は{Rescuer.Name}に背負われて都市へ戻った",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}が目を覚ますと、都市の中に横たわっていた。",
+          "Options": [
+            "この恩を覚えておく"
+          ]
+        }
+      ]
+    },
+    "Battle.RescueHero": {
+      "Summary": "{Rescuer.Name}が二人目を救い出した",
+      "Pages": [
+        {
+          "Text": "{Rescuer.Name}が救い出したのは、これで二人目だ。",
+          "Options": [
+            "褒賞を与える"
+          ]
+        }
+      ]
+    },
+    "Battle.Executioner": {
+      "Summary": "{Hero.Name}は人を処刑したことがある",
+      "Pages": [
+        {
+          "Text": "{Hero.Name}はそのことを決して口にしない。",
+          "Options": [
+            "聞かない"
+          ]
+        }
+      ]
+    },
+    "Battle.DefendCity": {
+      "Summary": "{World.TriggerCity}が攻められ、{Hero.Name}が城壁の上に立った",
+      "Pages": [
+        {
+          "Text": "矢が{Hero.Name}の耳元をかすめて飛んでいった。",
+          "Options": [
+            "死守する",
+            "下がる"
+          ]
+        }
+      ]
+    },
+    "Battle.BeforeWalls": {
+      "Summary": "{Hero.Name}が城壁の下から{World.TriggerCity}を見上げている",
+      "Pages": [
+        {
+          "Text": "城壁は思っていたより高い。",
+          "Options": [
+            "もう一度攻める"
+          ]
+        }
+      ]
+    },
+    "Battle.DeclareWar": {
+      "Summary": "{World.TriggerCiv}が{World.TriggerOtherCiv}に宣戦し、{Hero.Name}が刀を研ぐ",
+      "Pages": [
+        {
+          "Text": "知らせが届いた日、{Hero.Name}は刀を研ぎはじめた。",
+          "Options": [
+            "戦に備える"
+          ]
+        }
+      ]
+    },
+    "Battle.WarDeclaredOn": {
+      "Summary": "{World.TriggerOtherCiv}が宣戦され、{Hero.Name}はひどく怯えている",
+      "Pages": [
+        {
+          "Text": "「どうしてあいつらはおれたちを攻めるんだ？」",
+          "Options": [
+            "なだめる"
+          ]
+        }
+      ]
+    },
+    "Battle.Peace": {
+      "Summary": "{World.TriggerCiv}と{World.TriggerOtherCiv}が和議を結んだ",
+      "Pages": [
+        {
+          "Text": "刀はようやく鞘に収まった。",
+          "Options": [
+            "祝う"
+          ]
+        }
+      ]
+    },
+    "Battle.Mourning": {
+      "Summary": "{Hero.Name}が死者の通夜をしている",
+      "Pages": [
+        {
+          "Text": "大切な人が死んだ。{Hero.Name}は一晩じゅう付き添った。",
+          "Options": [
+            "悼む"
+          ]
+        }
+      ]
+    }
+  }
+}

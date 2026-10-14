@@ -1,0 +1,324 @@
+﻿Key,Text
+# Content.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Content.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
+
+God.Deep.AncientCiv,イハ＝ントレイ
+God.Deep.AngelWord,淵
+God.Deep.Domain.Effect,この戦闘中、味方全体は毎ラウンド 80% の確率で兵力を回復する（回復率 90%、知力の影響を受ける）
+God.Deep.Domain.Name,退かぬ満ち潮
+God.Deep.Flavor,深海の父、満ち引きの主、血の中に海を抱く潮汐の神
+God.Deep.God,ダゴン
+God.Deep.Mythic.Effect,展開中：自身が受けるすべてのダメージ −40%。ダメージを受けるたびにダメージ源へ反撃する（ダメージ率 150%）。毎ラウンド開始時、神性上限の 10% の兵力を回復する
+God.Deep.Mythic.Name,深きものの相
+God.Deep.Name,潮汐
+God.Deep.Outside1,水域に沿った移動は移動力を消費しない。毎ターン最大 2 マス
+God.Deep.Outside2,水域に沿った移動は移動力を消費しない。毎ターン最大 3 マス
+God.Deep.Outside3,水域に沿った移動は移動力を消費しない。毎ターン最大 6 マス
+God.Deep.Outside4,隊全体を連れて水路を進める
+God.Deep.Outside5,飛行と双翼を得る（⭐ 全途径共通。潮汐の翼は鰭翼）
+God.Deep.Outside6,つながった水域のどこへでも瞬間移動できる
+God.Deep.PathwayWord,泳ぎ手
+God.Deep.Saint.Name,鰓と水掻き
+God.Deep.Saint1.Effect,耐久が 25% 上がる
+God.Deep.Saint1.Name,堅固
+God.Deep.Saint2.Effect,自身が受ける回復効果が 25% 上がる
+God.Deep.Saint2.Name,奮起
+God.Deep.Saint3.Effect,自身の兵力が上限より 10% 減るごとに、与えるすべてのダメージ +6%、最大 5 層
+God.Deep.Saint3.Name,満ち引き
+God.Deep.SaintTitle,引潮官
+God.Deep.Signature.Effect,味方複数に一度攻撃し（ダメージ率 60%）、自身の兵力を回復する（回復率 120%、知力の影響を受ける）。続いて敵複数に激しい策略攻撃を一度行う（ダメージ率 160%、知力の影響を受ける）。発動するたびにこの策略攻撃のダメージ率 +30%、戦闘終了まで重なる
+God.Deep.Signature.Name,満潮式・万血終帰此海
+God.Deep.Trait,潮起不落・万血帰海
+God.Deep.WingDesc,半ば透けた、広げると水が流れ落ちる二枚の鰭
+God.Deep.WingName,鰭翼
+God.Ember.AncientCiv,フォーマルハウト
+God.Ember.AngelWord,炎
+God.Ember.Domain.Effect,毎ラウンド開始時、味方複数に【避鋭】を 2 層重ねる。ダメージを受ける前に 1 層を消費し、そのダメージを 10% 下げる（知力の影響を受ける）。避鋭が効いたあと 50% の確率で敵単体を燃焼させ（ダメージ率 150%、知力の影響を受ける）1 ラウンド続き、以後この領域による燃焼のダメージ率 +80%、戦闘終了まで重なる
+God.Ember.Domain.Name,消えぬ星火
+God.Ember.Flavor,消えたあとも燃え続ける一叢、決して振り返らぬ余燼の主
+God.Ember.God,クトゥグア
+God.Ember.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に燃焼し（ダメージ率 200%、知力の影響を受ける）、この燃焼は除去できない
+God.Ember.Mythic.Name,熾芒の相
+God.Ember.Name,余燼
+God.Ember.Outside1,地図上の 2 マスに火を放てる。数ターン燃え続け、敵は通れない
+God.Ember.Outside2,地図上の 3 マスに火を放てる
+God.Ember.Outside3,地図上の 6 マスに火を放てる
+God.Ember.Outside4,火は自然には消えず、人の手で消す必要がある
+God.Ember.Outside5,飛行と双翼を得る（⭐ 全途径共通。余燼の翼は灰翼）
+God.Ember.Outside6,都市をまるごと燃やせる
+God.Ember.PathwayWord,松明持ち
+God.Ember.Saint.Name,焦骨
+God.Ember.Saint1.Effect,燃焼ダメージが 20% 上がる
+God.Ember.Saint1.Name,炎勢
+God.Ember.Saint2.Effect,恐慌、妖術、燃焼、火攻めのダメージが 10% 上がる
+God.Ember.Saint2.Name,睚眦
+God.Ember.Saint3.Effect,自身が付与した燃焼が毎ラウンド最初にダメージを与えたあと、自身の兵力を回復する（回復率 120%）
+God.Ember.Saint3.Name,再燃
+God.Ember.SaintTitle,焚書官
+God.Ember.Signature.Effect,通常攻撃のあと、攻撃対象を燃焼させる（ダメージ率 150%、知力の影響を受ける）、2 ラウンド続く。対象がすでにこの術式の燃焼状態なら、残りの燃焼ダメージを即座に起爆し、対象と隣接する敵を燃焼させる（ダメージ率 270%、知力の影響を受ける）、1 ラウンド続く
+God.Ember.Signature.Name,余燼式・此火自汝骨中起
+God.Ember.Trait,熄而不滅・燼中重燃
+God.Ember.WingDesc,灰をこぼし続け、こぼしきるとまた生えてくる二枚の翼
+God.Ember.WingName,灰翼
+God.Gaze.AncientCiv,シュトレゴイカバール
+God.Gaze.AngelWord,石
+God.Gaze.Domain.Effect,戦闘中の毎ラウンド、行動済みの敵複数がダメージを受けたあと、50% の確率（知力の影響を受ける）で対象の筋力、耐久、知力、敏捷をそれぞれ 6 下げる。これを二回繰り返し、確率はそれぞれ独立に判定する。戦闘終了まで重なる
+God.Gaze.Domain.Name,眼下に生けるものなし
+God.Gaze.Flavor,手を下すまでもないもの。見つめられたものは遅くなる、石瞳の主
+God.Gaze.God,グロース
+God.Gaze.Mythic.Effect,展開中：敵全体の四能力は毎ラウンド開始時にそれぞれ −8%、戦闘終了まで重なる
+God.Gaze.Mythic.Name,石化の相
+God.Gaze.Name,石瞳
+God.Gaze.Outside1,地図上の 2 マスに【注視】を置く。入った敵の移動力は半減する
+God.Gaze.Outside2,地図上の 3 マスに【注視】を置く
+God.Gaze.Outside3,地図上の 6 マスに【注視】を置く
+God.Gaze.Outside4,注視の範囲内の敵は隠れられない
+God.Gaze.Outside5,飛行と双翼を得る（⭐ 全途径共通。石瞳の翼は石翼）
+God.Gaze.Outside6,視界内の敵一体を 1 ターン石化させられる（まったく行動できない）
+God.Gaze.PathwayWord,凝視者
+God.Gaze.Saint.Name,重瞳
+God.Gaze.Saint1.Effect,知力が 20% 上がる
+God.Gaze.Saint1.Name,明鏡
+God.Gaze.Saint2.Effect,受ける策略ダメージが 10% 下がる
+God.Gaze.Saint2.Name,先知
+God.Gaze.Saint3.Effect,毎ラウンド開始時に敵を一人定め、そのラウンドの敏捷を 0 とみなす（最後に行動する）
+God.Gaze.Saint3.Name,凝視
+God.Gaze.SaintTitle,監察官
+God.Gaze.Signature.Effect,敵複数の攻撃と策略攻撃のダメージを 30% 下げ（知力の影響を受ける）、恐慌させる（ダメージ率 143%、知力の影響を受ける）。その敵が追撃術式を発動しようとするたびに、さらに妖術の呪いを受ける（ダメージ率 133%、知力の影響を受ける）、2 ラウンド続く。発動するたびに自身の策略攻撃のダメージが 5% 上がる（知力の影響を受ける）、戦闘終了まで重なる
+God.Gaze.Signature.Name,石瞳式・汝已在吾目中停
+God.Gaze.Trait,目及即止・視之成石
+God.Gaze.WingDesc,重くて飛べそうにないのに、確かに飛んでいる二枚の石板
+God.Gaze.WingName,石翼
+God.Scale.AncientCiv,ヴァルーシア
+God.Scale.AngelWord,蛻
+God.Scale.Domain.Effect,この戦闘中、味方全体はダメージを受けたとき 50% の確率で兵力を回復する（回復率 68%、知力の影響を受ける）。この効果が 3 回効くごとに発動率 +5%、重なる
+God.Scale.Domain.Name,古き皮の脱ぎ尽くし
+God.Scale.Flavor,一枚脱ぎ捨てねば前へ進めぬもの、永遠に皮を替え続ける脱鱗の神
+God.Scale.God,イグ
+God.Scale.Mythic.Effect,展開中：毎ラウンド開始時に自身の有害な効果をすべて除去する。自身が受けるすべてのダメージ −35%
+God.Scale.Mythic.Name,万蛻の相
+God.Scale.Name,脱鱗
+God.Scale.Outside1,地図上で囲まれても抜け出せる。一ゲームに 2 回
+God.Scale.Outside2,地図上で囲まれても抜け出せる。一ゲームに 3 回
+God.Scale.Outside3,地図上で囲まれても抜け出せる。一ゲームに 6 回
+God.Scale.Outside4,抜け出すとき隣接する味方を連れて行ける
+God.Scale.Outside5,飛行と双翼を得る（⭐ 全途径共通。脱鱗の翼は膜翼）
+God.Scale.Outside6,今の体を捨て、自国のどの都市でも生まれ直せる（⚠️ 序列は残るが、今の位置と所持品は失う）
+God.Scale.PathwayWord,脱皮者
+God.Scale.Saint.Name,新鱗
+God.Scale.Saint1.Effect,受けるすべてのダメージが 10% 下がる
+God.Scale.Saint1.Name,不動
+God.Scale.Saint2.Effect,受ける能動術式のダメージが 15% 下がる
+God.Scale.Saint2.Name,堅忍
+God.Scale.Saint3.Effect,各戦闘で兵力が初めて上限の 30% を下回ったとき、即座に有害な効果をすべて除去し、上限の 25% の兵力を回復する（各戦闘一回）
+God.Scale.Saint3.Name,脱皮
+God.Scale.SaintTitle,剥皮師
+God.Scale.Signature.Effect,味方全体の有害な効果を除去し、回避状態にして、次に受ける 2 回のダメージを無効にする
+God.Scale.Signature.Name,脱鱗式・捨此一層即可再起
+God.Scale.Trait,捨身不死・蛻尽還生
+God.Scale.WingDesc,半ば透け、しばらくおきに丸ごと生え替わる二枚の翼
+God.Scale.WingName,膜翼
+God.Slumber.AncientCiv,ルルイエ
+God.Slumber.AngelWord,寐
+God.Slumber.Domain.Effect,戦闘中、敵全体の知力を 6% 下げ、この効果は毎ラウンド一度重なる。さらに最初の 3 ラウンドは敵複数を躊躇させ、能動術式を発動できなくする
+God.Slumber.Domain.Name,醒めぬ夢
+God.Slumber.Flavor,海の底に眠るもの、夢の筆を執るもの、目覚めればすなわち終末となる沈夢の主
+God.Slumber.God,クトゥルフ
+God.Slumber.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に 50% の確率で混乱する。敵全体の知力 −25%
+God.Slumber.Mythic.Name,旧支配の相
+God.Slumber.Name,沈夢
+God.Slumber.Outside1,眠っている間、地図上の 2 マスをのぞき見られる（視界は不要）
+God.Slumber.Outside2,眠っている間、地図上の 3 マスをのぞき見られる
+God.Slumber.Outside3,眠っている間、地図上の 6 マスをのぞき見られる
+God.Slumber.Outside4,のぞき見たものを同じ文明と共有できる
+God.Slumber.Outside5,飛行と双翼を得る（⭐ 全途径共通。沈夢の翼は夢翼）
+God.Slumber.Outside6,のぞき見たことのあるどのマスでも「目覚める」ことができる
+God.Slumber.PathwayWord,夢遊者
+God.Slumber.Saint.Name,第三の瞼
+God.Slumber.Saint1.Effect,受ける策略ダメージが 10% 下がる
+God.Slumber.Saint1.Name,先知
+God.Slumber.Saint2.Effect,知力が 25% 上がる
+God.Slumber.Saint2.Name,天資
+God.Slumber.Saint3.Effect,毎ラウンド開始時、制御状態にある敵一人に、その神性上限の 5% の兵力を追加で失わせる
+God.Slumber.Saint3.Name,譫言
+God.Slumber.SaintTitle,夢築師
+God.Slumber.Signature.Effect,自身と味方単体の知力を 22% 上げる。さらに敵複数を混乱、暴走、怯戦、躊躇のうち無作為の一つに陥れる、2 ラウンド続く
+God.Slumber.Signature.Name,沈夢式・汝等所見皆非真物
+God.Slumber.Trait,長眠不醒・万夢帰真
+God.Slumber.WingDesc,水のように揺れ、見つめていると眠くなる二枚の翼
+God.Slumber.WingName,夢翼
+God.Title.Angel,{Word}の天使
+God.Title.High,高階の{Word}
+God.Title.Low,初階の{Word}
+God.Title.Mid,中階の{Word}
+God.Torpor.AncientCiv,ンカイ
+God.Torpor.AngelWord,寒
+God.Torpor.Domain.Effect,戦闘開始から 2 ラウンドの間、敵複数は通常攻撃ができない。この効果が終わったあと、敵全体に強力な策略攻撃を一度行う（ダメージ率 215%、知力の影響を受ける）。このダメージは回避を無視する
+God.Torpor.Domain.Name,万物の沈黙
+God.Torpor.Flavor,氷の中に止まったもの、眠る時は時に数えず、蟄伏の主
+God.Torpor.God,ツァトゥグア
+God.Torpor.Mythic.Effect,展開中：敵全体の敏捷 −50%。毎ラウンド開始時に 40% の確率で行動を飛ばされる
+God.Torpor.Mythic.Name,亘古の相
+God.Torpor.Name,蟄伏
+God.Torpor.Outside1,地図上の 2 マスを凍らせられる。敵が通るには 1 ターン余分にかかる
+God.Torpor.Outside2,地図上の 3 マスを凍らせられる
+God.Torpor.Outside3,地図上の 6 マスを凍らせられる
+God.Torpor.Outside4,凍ったマスの中のものはあらゆる行動を止める（建設を含む）
+God.Torpor.Outside5,飛行と双翼を得る（⭐ 全途径共通。蟄伏の翼は氷翼）
+God.Torpor.Outside6,自らを数ターン蟄伏させられる。その間は見つからず、維持費もかからない
+God.Torpor.PathwayWord,蟄伏者
+God.Torpor.Saint.Name,霜殻
+God.Torpor.Saint1.Effect,受ける通常攻撃のダメージが 15% 下がる
+God.Torpor.Saint1.Name,強靭
+God.Torpor.Saint2.Effect,制御状態の間に受けるダメージが 15% 下がる
+God.Torpor.Saint2.Name,安貞
+God.Torpor.Saint3.Effect,自身が付与する制御効果の持続 +1 ラウンド
+God.Torpor.Saint3.Name,停滞
+God.Torpor.SaintTitle,守時官
+God.Torpor.Signature.Effect,1 ラウンドの準備のあと、敵全体に猛攻を一度行い（ダメージ率 190%）、躊躇させる、1 ラウンド続く
+God.Torpor.Signature.Name,蟄伏式・汝之次一歩已凍
+God.Torpor.Trait,蟄而不死・時不我行
+God.Torpor.WingDesc,動かず、動く必要もない二枚の氷
+God.Torpor.WingName,氷翼
+God.TraitNumbered,{Name}・其の{Index}
+God.Wind.AncientCiv,ボレア
+God.Wind.AngelWord,疾
+God.Wind.Domain.Effect,最初の 3 ラウンド、味方全体の敏捷を 12 上げ（知力の影響を受ける）、毎ラウンド 70% の確率で通常攻撃を二回行えるようにする
+God.Wind.Domain.Name,阻むもの無き風
+God.Wind.Flavor,風の中を歩む狩人、足跡を残さぬもの、追いつけばすなわち終わる歩風の主
+God.Wind.God,イタクァ
+God.Wind.Mythic.Effect,展開中：自身は毎ラウンド追加で二回行動する。自身の通常攻撃は必ず追撃を引き起こす
+God.Wind.Mythic.Name,風行の相
+God.Wind.Name,歩風
+God.Wind.Outside1,移動力 +2、地形のコストを無視する
+God.Wind.Outside2,移動力 +3、地形のコストを無視する
+God.Wind.Outside3,移動力 +6、地形のコストを無視する
+God.Wind.Outside4,隊一つと移動力を分かち合える
+God.Wind.Outside5,飛行と双翼を得る（⭐ 全途径共通。歩風の翼は風翼）
+God.Wind.Outside6,1 ターンで視界内のどの位置へも移動できる
+God.Wind.PathwayWord,疾走者
+God.Wind.Saint.Name,踵なき足
+God.Wind.Saint1.Effect,敏捷が 25% 上がる
+God.Wind.Saint1.Name,身軽
+God.Wind.Saint2.Effect,攻撃距離 +1
+God.Wind.Saint2.Name,百歩穿楊
+God.Wind.Saint3.Effect,自身の行動時に敏捷が場の全員より高ければ、このラウンドもう一度行動する
+God.Wind.Saint3.Name,地に着かず
+God.Wind.SaintTitle,追猟官
+God.Wind.Signature.Effect,通常攻撃のあと、攻撃対象にもう一度激しい攻撃を行う（ダメージ率 160%）。第 4 ラウンドからは、さらに距離 5 以内の敵単体に一度攻撃し（ダメージ率 100%）、同時に 50% の確率で敵の後衛にもう一度激しい攻撃を行う（ダメージ率 160%）
+God.Wind.Signature.Name,踏風式・汝不能逃此風
+God.Wind.Trait,行無踪跡・至処即終
+God.Wind.WingDesc,目には見えず、通り過ぎるときの空気の歪みだけが見える
+God.Wind.WingName,風翼
+God.Yellow.AncientCiv,カルコサ
+God.Yellow.AngelWord,黄
+God.Yellow.Domain.Effect,味方全体が与える策略ダメージが効いたとき、対象に隣接する敵にもう一度策略ダメージを与える（ダメージ率は元の 15%、知力の影響を受ける）。この割合は毎ラウンド終了時にさらに 5% 上がり（知力の影響を受ける）、重なり、戦闘終了まで続く
+God.Yellow.Domain.Name,絶えぬ谺
+God.Yellow.Flavor,名状しがたきものの名、一度読めば二度と手放せぬ黄の印の主
+God.Yellow.God,ハスター
+God.Yellow.Mythic.Effect,展開中：自身がダメージを与えるたびに、すぐに同じ源の攻撃をもう一度行う（毎ラウンド最大 3 回）。自身が与えるすべてのダメージ +30%
+God.Yellow.Mythic.Name,黄衣の相
+God.Yellow.Name,黄の印
+God.Yellow.Outside1,地図上に【黄の印】を残す、最大 2 マス。印の上にいるものはさらされ続ける
+God.Yellow.Outside2,地図上に【黄の印】を残す、最大 3 マス
+God.Yellow.Outside3,地図上に【黄の印】を残す、最大 6 マス
+God.Yellow.Outside4,黄の印は通りかかったものに自ら移る
+God.Yellow.Outside5,飛行と双翼を得る（⭐ 全途径共通。黄の印の翼は襤褸の翼）
+God.Yellow.Outside6,黄の印を帯びたものなら誰でも、そばへ強制的に呼び寄せられる
+God.Yellow.PathwayWord,誦読者
+God.Yellow.Saint.Name,復誦の口
+God.Yellow.Saint1.Effect,能動と追撃の主術式のダメージが 10% 上がる
+God.Yellow.Saint1.Name,亢厲
+God.Yellow.Saint2.Effect,筋力が 20% 上がる
+God.Yellow.Saint2.Name,驍鋭
+God.Yellow.Saint3.Effect,自身がダメージを与えたあと、対象に【印】を 1 層重ねる。1 層ごとに対象が受けるすべてのダメージ +3%、戦闘終了まで、最大 8 層
+God.Yellow.Saint3.Name,名状しがたきもの
+God.Yellow.SaintTitle,伝諭官
+God.Yellow.Signature.Effect,無作為に敵単体へ 2 回攻撃する（ダメージ率 150%）、対象はそれぞれ独立に決まる。さらに最初に攻撃を受けた敵単体が受ける攻撃と策略攻撃のダメージを 20% 上げる（筋力の影響を受ける）、戦闘終了まで、最大 3 回重なる
+God.Yellow.Signature.Name,黄印式・汝之名已被誦
+God.Yellow.Trait,読之不忘・印随言生
+God.Yellow.WingDesc,ぼろ布のような二枚の黄色い翼、縁がずっと崩れ落ちている
+God.Yellow.WingName,襤褸の翼
+God.Yog.AncientCiv,ヤディス
+God.Yog.AngelWord,智
+God.Yog.Domain.Effect,この戦闘中、敵全体の筋力、耐久、知力、敏捷をそれぞれ 15% 下げる（知力の影響を受ける）。さらに味方全体の能動術式の距離 +1
+God.Yog.Domain.Name,万門の庭
+God.Yog.Flavor,あらゆる門扉の番人、あらゆる道の終着、遍在する門の鍵
+God.Yog.God,ヨグ＝ソトース
+God.Yog.Mythic.Effect,展開中：自身の攻撃距離と術式距離は場の全域とみなされ、毎ラウンド追加で一度行動する。敵全体の攻撃距離 −1、四能力 −12%
+God.Yog.Mythic.Name,万門の相
+God.Yog.Name,門の鍵
+God.Yog.Outside1,地図上に転送門を残す、最大 2 枚
+God.Yog.Outside2,地図上に転送門を残す、最大 3 枚
+God.Yog.Outside3,地図上に転送門を残す、最大 6 枚
+God.Yog.Outside4,門は他の人も通せる（それまでは自分だけ）
+God.Yog.Outside5,飛行と双翼を得る（⭐ 全途径共通。門の鍵の翼は光翼）
+God.Yog.Outside6,地図上の、人が立てるどの位置へも瞬間移動する
+God.Yog.PathwayWord,旅人
+God.Yog.Saint.Name,黄金瞳
+God.Yog.Saint1.Effect,知力が 25% 上がる
+God.Yog.Saint1.Name,天資
+God.Yog.Saint2.Effect,与える策略ダメージは対象の知力の 10% を無視する
+God.Yog.Saint2.Name,穎悟
+God.Yog.Saint3.Effect,毎ラウンド開始時、敵一人の次の行動を見抜く：そのラウンドに与えるダメージを 20% 下げ、こちらからの最初の攻撃は回避を無視する
+God.Yog.Saint3.Name,洞見
+God.Yog.SaintTitle,記録官
+God.Yog.Signature.Effect,「自身を除く敵味方全員のすべての能動術式」の中から無作為に一つを自身が発動し、準備ラウンドをすべて飛ばす。⚠️ この術式と同名の術式は選ばれない。【50%】味方のものからのみ；【75%】敵味方どちらからでも；【100%】敵味方どちらからでも、かつ準備を飛ばす
+God.Yog.Signature.Name,無鎖之門・汝之所持即吾所持
+God.Yog.Trait,無始無終・万門同枢
+God.Yog.WingDesc,門の隙間から漏れ出た光が凝ってできた二枚の翼
+God.Yog.WingName,光翼
+Item.Appeasement.Generic,鎮め物
+Item.TreasureMap,秘蔵の神託
+Name.Adam,アダム
+Name.Ascended,{Name}（昇神）
+Name.CityNew,{Civ}新都市
+Name.CityNumbered,{Civ}第{Number}都市
+Name.DefaultCapital,門扉
+Name.DefaultCiv,文明{Index}
+Name.Digit0,零
+Name.Digit1,一
+Name.Digit2,二
+Name.Digit3,三
+Name.Digit4,四
+Name.Digit5,五
+Name.Digit6,六
+Name.Digit7,七
+Name.Digit8,八
+Name.Digit9,九
+Name.Eve,イヴ
+Name.Fusion,骸{Species}・{Index}
+Name.NewCityBase,新
+Name.PeopleOf,{God}の民（{Seed}）
+Name.Ten,十
+Person.NamePrefix01,カ
+Person.NamePrefix02,ヴァ
+Person.NamePrefix03,セ
+Person.NamePrefix04,ライ
+Person.NamePrefix05,ド
+Person.NamePrefix06,ヒ
+Person.NamePrefix07,ノ
+Person.NamePrefix08,ラン
+Person.NamePrefix09,デ
+Person.NamePrefix10,ヘ
+Person.NamePrefix11,イ
+Person.NamePrefix12,オ
+Person.NameSuffix01,ル
+Person.NameSuffix02,ン
+Person.NameSuffix03,ト
+Person.NameSuffix04,ス
+Person.NameSuffix05,ラ
+Person.NameSuffix06,ウェン
+Person.NameSuffix07,セン
+Person.NameSuffix08,イン
+Person.NameSuffix09,ロ
+Person.NameSuffix10,ト
+Person.Origin01,農家
+Person.Origin02,職人
+Person.Origin03,漁師
+Person.Origin04,牧人
+Person.Origin05,行商人
+Person.Origin06,衛兵
+Person.Origin07,書記
+Person.Origin08,流れ者
+Person.Origin09,鉱夫
+Person.Origin10,祭祀の助手

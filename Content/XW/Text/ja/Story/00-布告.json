@@ -1,0 +1,120 @@
+{
+  "_説明": [
+    "00-布告.json の日本語訳（日本語版 T-9）。形式は StoryTable.cpp の覆い層：物語 Id・ページ・選択肢の順で中国語原文に重なる。書いていない・空の項目は中国語のまま表示される。"
+  ],
+  "Version": 1,
+  "Stories": {
+    "Notice.Opening.Barrier": {
+      "Title": "障壁",
+      "Pages": [
+        {
+          "Text": "地球の上空に障壁が張られ、外なる神は大地に降り立てなくなった。"
+        }
+      ]
+    },
+    "Notice.Chronicle": {
+      "Title": "{Subject}",
+      "Pages": [
+        {
+          "Text": "{Other}"
+        }
+      ]
+    },
+    "Notice.GameOver.YogFallen": {
+      "Title": "ヨグの文明の滅亡",
+      "Pages": [
+        {
+          "Text": "ヨグの文明は滅んだ。門はふたたび閉じ、今度は門の外で待つ者もいない。（仮）"
+        }
+      ]
+    },
+    "Notice.Newspaper": {
+      "Title": "門の向こうの谺",
+      "Pages": [
+        {
+          "Text": "ヨグ：「（仮）この数日、門の外ではこのようなことが起きた。我はすべて見ていた。いま汝に語ろう。」"
+        }
+      ]
+    },
+    "Notice.GameOver.Awakening": {
+      "Title": "アザトースの目覚め",
+      "Pages": [
+        {
+          "Text": "喧騒はついに、夢見る者を起こすほどに膨れ上がった。夢が醒めれば、夢の中のすべても消え去る。（仮）"
+        }
+      ]
+    },
+    "Notice.YogBorn": {
+      "Title": "ヨグの文明の誕生",
+      "Pages": [
+        {
+          "Text": "門がわずかに開いた。{Subject}――汝の都市は、ここに立った。"
+        }
+      ]
+    },
+    "Notice.Truth.Land": {
+      "Title": "問えば答える：あの土地の下に何が眠るか",
+      "Pages": [
+        {
+          "Text": "ヨグ：「（仮）土地は埋められたものをひとつ残らず覚えている。」\n\n{Other}"
+        }
+      ]
+    },
+    "Notice.Truth.Who": {
+      "Title": "問えば答える：その者は誰か",
+      "Pages": [
+        {
+          "Text": "ヨグ：「（仮）その者の一瞬一瞬を、門は見ている。」\n\n{Other}"
+        }
+      ]
+    },
+    "Notice.Truth.Plans": {
+      "Title": "問えば答える：彼らは何をもくろむか",
+      "Pages": [
+        {
+          "Text": "ヨグ：「（仮）彼らがまだ口にしていないことを、門はすでに聞いている。」\n\n{Other}"
+        }
+      ]
+    },
+    "Notice.Truth.Future": {
+      "Title": "問えば答える：この先何が起こるか",
+      "Pages": [
+        {
+          "Text": "ヨグ：「（仮）過去も現在も未来も、門の向こうでは同じひとつのことだ。」\n\n{Other}"
+        }
+      ]
+    },
+    "Notice.Ability": {
+      "Title": "{Subject}",
+      "Pages": [
+        {
+          "Text": "{Other}"
+        }
+      ]
+    },
+    "Notice.ProtagonistReturn": {
+      "Title": "門より帰還：{Subject}",
+      "Pages": [
+        {
+          "Text": "{Count} 度目の門よりの帰還。首都に戻り、神性は満ちた。\n喧騒 +{Amount}。\n\nヨグ：「（仮）門はまだ開いている。戻ってこい。」"
+        }
+      ]
+    },
+    "Notice.ResearchDone": {
+      "Title": "研究完了：{Subject}",
+      "Pages": [
+        {
+          "Text": "解放：{Other}\n\nヨグ：「（仮）また一つ星が灯った。」"
+        }
+      ]
+    },
+    "Notice.Eureka": {
+      "Title": "ひらめき：{Subject}",
+      "Pages": [
+        {
+          "Text": "達成：{Other}\n\nこの研究の費用が {Amount}% 減った。\n\nヨグ：「（仮）見えたなら、もう近い。」"
+        }
+      ]
+    }
+  }
+}

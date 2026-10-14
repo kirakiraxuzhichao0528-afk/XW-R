@@ -101,3 +101,8 @@ Workshop.MakerNotice,⚠️ 移動するとキャラクター作成に切り替�
 Workshop.MakerTitle,キャラクター作成
 Workshop.MoreComing,その他の内容は開発中
 Workshop.Title,工房
+
+MainMenu.DataErrorsBack,戻る
+MainMenu.DataErrorsHint,全 {Count} 件。Content/XW/Data の表を直してから開始してください（エディターでは先に XW.Data.Reload で確認できます）
+MainMenu.DataErrorsTitle,データ表にエラーがあり、ゲームを開始できません
+SaveFile.TurnStartName,ターン開始時

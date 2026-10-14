@@ -15,3 +15,30 @@ Chronicle.Id.Gone,マップにいないか倒れた
 Chronicle.Id.LeftArea,都市の周囲を離れた
 Chronicle.Id.EnteredBattle,戦闘に入った
 Chronicle.Id.Kept,、進捗は保持
+
+ChronicleText.CityFounded,第 {Turn} ターン、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
+ChronicleText.CityCaptured,第 {Turn} ターン、「{Civ}」は「{Other}」の都市「{Subject}」を奪った。
+ChronicleText.CityRazed,第 {Turn} ターン、「{Civ}」は都市「{Subject}」を焼き払った。
+ChronicleText.CivilizationFell,第 {Turn} ターン、「{Subject}」は滅亡した。
+ChronicleText.WarDeclared.0,第 {Turn} ターン、「{Subject}」は「{Other}」に正式に宣戦した。
+ChronicleText.WarDeclared.1,第 {Turn} ターン、「{Subject}」は宣戦せずに「{Other}」を奇襲した。
+ChronicleText.WarDeclared.2,第 {Turn} ターン、「{Subject}」は「{Other}」に聖戦を挑んだ。
+ChronicleText.WarDeclared,第 {Turn} ターン、「{Subject}」は「{Other}」に宣戦した。
+ChronicleText.PeaceMade,第 {Turn} ターン、「{Subject}」と「{Other}」は和平を結んだ。
+ChronicleText.KingChanged,第 {Turn} ターン、{Subject}が「{Civ}」の王となった。
+ChronicleText.DirectionChanged,第 {Turn} ターン、「{Civ}」の王は方針を「{Other}」と定めた。
+ChronicleText.EraChanged,第 {Turn} ターン、「{Civ}」は{OldEra}から{Era}へと歩み入った。
+ChronicleText.NotableDied,第 {Turn} ターン、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
+ChronicleText.Promoted,第 {Turn} ターン、「{Civ}」の{Subject}は{Rank}へ昇格した。
+ChronicleText.LandmarkCleared,第 {Turn} ターン、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
+ChronicleText.WonderBuilt,第 {Turn} ターン、「{Civ}」は「{Subject}」に神跡「{Other}」を築き上げた。
+ChronicleText.BarrierLifted,第 {Turn} ターン、ヨグは障壁を取り払った（{Subject}）。外なる神はもはや降り立つことができる。
+ChronicleText.ProtagonistReturned,第 {Turn} ターン、「{Civ}」の{Subject}は倒れ、門より帰還した（{Count} 度目）。
+ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
+ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
+ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。
+ChronicleText.OracleBacklash.0,第 {Turn} ターン、{Subject}は「{Civ}」に警告を発した{Other}。
+ChronicleText.OracleBacklash,第 {Turn} ターン、{Subject}は「{Civ}」に第 {Count} 段階の報いを下した{Other}。
+ChronicleText.Preached.Neg1,第 {Turn} ターン、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
+ChronicleText.Preached.0,第 {Turn} ターン、「{Civ}」の{Subject}は都市「{Other}」で布教したが、一人も改宗させられなかった。
+ChronicleText.Preached,第 {Turn} ターン、「{Civ}」の{Subject}は都市「{Other}」で布教し、{Count} 人を改宗させた。
