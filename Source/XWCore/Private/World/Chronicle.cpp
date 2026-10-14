@@ -266,7 +266,7 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
 	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return; }
-	const bool bKing = XWDiplomacy::GetKing(World, P->Civilization) == Handle;
+	const bool bKing = World.GetCities().GetKingOf(P->Civilization) == Handle;
 	bool bGovernor = false;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(P->Civilization, Cities);

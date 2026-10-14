@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityDefense.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
@@ -121,7 +121,7 @@ bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City
 	if (!P || !City) { return false; }
 	// 外交 w1：别国的人要和这座城的文明交战才算敌人；怪物、失控者、无文明的人照旧算
 	return P->bRogue || (P->Civilization != City->Civilization
-		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWDiplomacy::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization)));
+		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWRelations::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization)));
 }
 
 bool CanShoot(const FXWWorld& World, FCityHandle CityHandle)
@@ -180,7 +180,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	{
 		City->CapturedTurn = World.GetCurrentTurn();
 		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
-		XWDiplomacy::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
+		XWRelations::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
 	}
 
 	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
@@ -293,7 +293,7 @@ ELiberateResult Liberate(FXWWorld& World, FCityHandle CityHandle)
 	const FCivilizationHandle Original = City->FoundingCivilization;
 	if (!Capture(World, CityHandle, Original, /*bConquest*/ false, /*bLiberation*/ true)) { return ELiberateResult::NoCity; }
 	if (FCity* After = World.GetCities().Find(CityHandle)) { After->CapturedTurn = INDEX_NONE; }
-	XWDiplomacy::OnCityLiberated(World, Liberator, Original);
+	XWRelations::OnCityLiberated(World, Liberator, Original);
 	return ELiberateResult::Ok;
 }
 

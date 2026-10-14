@@ -235,7 +235,7 @@ bool CanStarve(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle Pers
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !Person.IsSet() || !City->Citizens.Contains(Person)) { return false; }
-	return Person != XWDiplomacy::GetKing(World, City->Civilization);   // 王不挨饿（犹格文明里就是主角）
+	return Person != World.GetCities().GetKingOf(City->Civilization);   // 王不挨饿（犹格文明里就是主角）
 }
 
 FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle CityHandle)

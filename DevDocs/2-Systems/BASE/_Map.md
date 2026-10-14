@@ -24,6 +24,7 @@ flowchart LR
     BASE_Person["人<br/>BASE.Person"]
     BASE_Persona["人格对抗<br/>BASE.Persona"]
   end
+  BASE_Relations["文明关系<br/>BASE.Relations"]
   BASE_Save["存档<br/>BASE.Save"]
   BASE_Shell["游戏流程<br/>BASE.Shell"]
   BASE_Story["剧情引擎<br/>BASE.Story"]
@@ -50,6 +51,7 @@ flowchart LR
   class BASE_Newspaper tbd
   class BASE_Person tbd
   class BASE_Persona tbd
+  class BASE_Relations tbd
   class BASE_Save tbd
   class BASE_Shell tbd
   class BASE_Story tbd

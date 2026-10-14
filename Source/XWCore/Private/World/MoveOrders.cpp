@@ -7,7 +7,7 @@
 #include "World/BattleZones.h"
 #include "World/Combat.h"
 #include "World/Creeds.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -125,7 +125,7 @@ bool SeesEnemy(const FXWWorld& World, FPersonHandle Handle)
 		for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Tile))
 		{
 			const FPerson* O = World.GetEntities().FindPerson(Other);
-			if (O && O->IsStanding() && XWDiplomacy::AreHostile(World, *P, *O)) { return true; }
+			if (O && O->IsStanding() && XWRelations::AreHostile(World, *P, *O)) { return true; }
 		}
 	}
 	return false;

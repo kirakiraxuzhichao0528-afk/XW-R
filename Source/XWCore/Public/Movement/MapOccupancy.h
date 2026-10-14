@@ -52,7 +52,7 @@ public:
 
 	/**
 	 * 这格是否处在**敌对者的控制区**内 —— 即它自身或相邻格上有**站着的**、与 Viewer 敌对的人
-	 * （口径 `XWDiplomacy::BlocksZoneOfControl`：敌对的挡，外交关系「戒备」的也挡。外交 w1）。
+	 * （口径 `XWRelations::BlocksZoneOfControl`：敌对的挡，外交关系「戒备」的也挡。外交 w1）。
 	 * 倒下的人不施加控制区。
 	 */
 	bool IsInHostileZoneOfControl(int32 TileIndex, const FPerson& Viewer,

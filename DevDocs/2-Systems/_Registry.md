@@ -3,7 +3,7 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（23）
+## BASE · 底座（24）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,6 +21,7 @@
 | [BASE.Newspaper](BASE/报纸.md) | 报纸 | L4 |  | XWCore: World/Newspaper | Newspaper.csv<br>Params.csv#Newspaper | 待定 | 在跑 |
 | [BASE.Person](BASE/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: World/Aging | PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Questionnaire.csv<br>Params.csv#Aging<br>Params.csv#Appearance | 待定 | 在跑 |
 | [BASE.Persona](BASE/人格对抗.md) | 人格对抗 | L3 | BASE.Person | XWCore: World/Persona |  | 待定 | 部分 |
+| [BASE.Relations](BASE/文明关系.md) | 文明关系 | L2 |  | XWCore: World/Relations |  | 待定 | 在跑 |
 | [BASE.Save](BASE/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 待定 | 在跑 |
 | [BASE.Shell](BASE/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode |  | 待定 | 在跑 |
 | [BASE.Story](BASE/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 待定 | 在跑 |

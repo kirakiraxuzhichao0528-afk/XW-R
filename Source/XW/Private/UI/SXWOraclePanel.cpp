@@ -309,7 +309,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			V.Key = KeyOf(TEXT("P"), H.Index, H.Generation);
 			V.bOwnPerson = true;
 			V.bProtagonist = P->bProtagonist;
-			V.bKing = XWDiplomacy::GetKing(World, CivHandle) == H;
+			V.bKing = World.GetCities().GetKingOf(CivHandle) == H;
 			PickHost(V);
 			V.Title = XWText::Fmt(TEXT("OraclePanel.OwnVictim"), TEXT("Name"), FText::FromString(P->Name), TEXT("City"), FText::FromString(City->Name), TEXT("Divinity"), XWText::Num(XWRituals::GetVictimDivinity(World, H)), TEXT("Tag"), FText::FromString(P->bProtagonist ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagProtagonist")) : V.bKing ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagKing")) : FString()));
 			AddOptions(World, CivHandle, V, ERitualVictim::OwnPerson, CityHandle, Chosen);

@@ -332,7 +332,7 @@ namespace
 				const FCity* City = World.GetCities().Find(Pick);
 				if (!City) { What = XWText::Str(TEXT("Oracle.NoCityToPunish")); break; }
 				const FString CityName = City->Name;
-				const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+				const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 				TArray<FPersonHandle> Pool;
 				for (FPersonHandle H : City->Citizens)
 				{

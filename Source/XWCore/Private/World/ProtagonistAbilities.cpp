@@ -13,6 +13,7 @@
 #include "World/BattleZones.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/ProtagonistTruth.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
@@ -278,7 +279,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Target);
 		if (!Civ) { return FString(); }
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-		const FPersonHandle King = XWDiplomacy::GetKing(World, Target);
+		const FPersonHandle King = World.GetCities().GetKingOf(Target);
 		const FPerson* K = World.GetEntities().FindPerson(King);
 		FString S = XWText::Fmt(TEXT("Ability.PlansHeader"), TEXT("Civ"), FText::FromString(Civ->Name), TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("King"), FText::FromString(K ? K->Name : XWText::Str(TEXT("DiploPanel.Vacant"))));
 		TArray<FString> Dirs;
@@ -292,7 +293,7 @@ namespace
 			const FCivilization* Other = World.GetEntities().FindCivilization(O);
 			if (!Other || O == Target) { continue; }
 			const float Opinion = XWDiplomacy::GetOpinion(World, Target, O);
-			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.TowardLine"), TEXT("Civ"), FText::FromString(Other->Name), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWDiplomacy::GetState(World, Target, O))),
+			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.TowardLine"), TEXT("Civ"), FText::FromString(Other->Name), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWRelations::GetState(World, Target, O))),
 				TEXT("Opinion"), XWText::Signed(Opinion), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, Opinion)), TEXT("Us"), FText::FromString(O == Me ? XWText::Str(TEXT("Ability.ThatIsUs")) : FString())) + TEXT("\n");
 		}
 		S += XWText::Str(TEXT("Ability.KingMind"));

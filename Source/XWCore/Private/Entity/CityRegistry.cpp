@@ -165,6 +165,12 @@ FCityHandle FCityRegistry::GetCapitalOf(FCivilizationHandle Civilization) const
 	return Mine[0];
 }
 
+FPersonHandle FCityRegistry::GetKingOf(FCivilizationHandle Civilization) const
+{
+	const FCity* Capital = Find(GetCapitalOf(Civilization));
+	return Capital && Capital->Civilization == Civilization ? Capital->Governor : FPersonHandle();
+}
+
 int32 FCityRegistry::GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civilization,
 	const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
 	TArray<FPersonHandle>& OutFounders) const

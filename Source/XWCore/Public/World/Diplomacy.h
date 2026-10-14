@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/CivilizationTypes.h"
+#include "World/Relations.h"
 #include "Vision/VisionTypes.h"
 
 class FXWWorld;
@@ -45,15 +46,7 @@ struct FPerson;
  *   解开了就要主人给我开过「开放边界」（交易项，单方向，30 回合，双方都要解开拓疆）。跑商的商人例外；
  *   没文明的人、失控者、怪物不受限；传教的人不例外。每回合结算把站在不让进的领土里的外国人传送到最近的境外空格。
  */
-enum class EDiplomaticState : uint8
-{
-	Peace = 0,   // 和平
-	Guarded,     // 戒备
-	War,         // 交战
-
-	Num
-};
-
+// 三档关系 `EDiplomaticState` 与关系值来源 `EOpinionSource` 在 `World/Relations.h`（解耦 J3）
 XWCORE_API const TCHAR* GetDiplomaticStateName(EDiplomaticState State);
 XWCORE_API const TCHAR* GetDiplomaticStateId(EDiplomaticState State);   // 英文 Id（日语版 T-1a）
 
@@ -151,28 +144,6 @@ struct FDealValuation
 	FString Why;
 
 	float Shortfall() const { return FMath::Max(0.0f, Required - (Received - Given)); }
-};
-
-/** 关系值的来源（w3 / w4）。前 8 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
-enum class EOpinionSource : uint8
-{
-	WarOnUs = 0,     // 对我宣战
-	WarOnOthers,     // 对别国宣战
-	TookOurCities,   // 占了我的城
-	MadePeace,       // 和我议和
-	TradedWithUs,    // 和我做过交易（w4）
-	BrokeDeal,       // 对我违约（w4）
-	DemandedFromUs,  // 向我索要（w4）
-	RejectedDemand,  // 拒绝我的索要（w4）
-	LiberatedOurCity, // 解放了我的城（玩家介入 A-1）
-	Story,           // 剧情的后果「改关系值」（玩家介入 A-3g）
-
-	AtWar,           // 正在交战
-	Delegation,      // 在我这里有代表团
-	TradeRoutes,     // 通往我城的商路
-	FaithFriction,   // 我对它的信仰摩擦
-
-	Num
 };
 
 XWCORE_API const TCHAR* GetOpinionSourceName(EOpinionSource Source);
@@ -281,18 +252,8 @@ struct FDiplomacyParams
 
 namespace XWDiplomacy
 {
-	/** 两个文明之间的关系；同一个文明或有一方无效 → 和平 */
-	XWCORE_API EDiplomaticState GetState(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
-	XWCORE_API EDiplomaticState GetState(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
-
 	/** 改关系（双方一起改）。底层开关，不查规则、不算厌战；停战期、谁宣的战、议和提议一并清掉，SinceTurn 记成 Turn */
 	XWCORE_API bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn = 0);
-
-	/** A 那一侧记的这条关系；和平（没记）→ nullptr */
-	XWCORE_API const FDiplomaticTie* FindTie(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
-
-	/** 文明的王：首都城主；没有 → 无效句柄 */
-	XWCORE_API FPersonHandle GetKing(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** By 的王对 Target 下一条外交指令（w2）。同意 / 拒绝议和时 Target 是提议的一方 */
 	XWCORE_API EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
@@ -374,24 +335,9 @@ namespace XWDiplomacy
 	/** 某人开始对某城传教（w4）：查「承诺不对我传教」，违约就记账、作废承诺。传教那边开始成功后调 */
 	XWCORE_API void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner);
 
-	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
-	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);
-
-	/** 解放（玩家介入 A-1）：原主对解放者记一笔「解放了我的城」 */
-	XWCORE_API void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver);
-
 	/** 剧情的后果「改关系值」（玩家介入 A-3g）：From 对 Toward 的关系值记一笔（来源「剧情」，同别的记账一样夹在上下限里、慢慢淡忘） */
 	XWCORE_API void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
 	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);
-
-	XWCORE_API bool IsAtWar(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
-
-	/** 两个人是不是敌对（能不能打、能不能处决、术式算不算敌方） */
-	XWCORE_API bool AreHostile(const FEntityRegistry& Entities, const FPerson& A, const FPerson& B);
-	XWCORE_API bool AreHostile(const FXWWorld& World, const FPerson& A, const FPerson& B);
-
-	/** Other 的控制区挡不挡 Viewer：敌对的挡，戒备的也挡 */
-	XWCORE_API bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer, const FPerson& Other);
 }

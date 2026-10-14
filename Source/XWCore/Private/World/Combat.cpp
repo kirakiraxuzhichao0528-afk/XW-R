@@ -4,7 +4,7 @@
 #include "World/Rituals.h"
 #include "World/Experience.h"
 #include "World/WorldEvents.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 
 #include "World/Equipping.h"
 
@@ -616,7 +616,7 @@ void TickRecovery(FXWWorld& World)
 
 bool AreHostile(const FXWWorld& World, const FPerson& A, const FPerson& B)
 {
-	return XWDiplomacy::AreHostile(World, A, B);   // 口径只有一处（World/Diplomacy.h）
+	return XWRelations::AreHostile(World, A, B);   // 口径只有一处（World/Diplomacy.h）
 }
 
 const TCHAR* GetAttackResultName(EAttackResult Result)

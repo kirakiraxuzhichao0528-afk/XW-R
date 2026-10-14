@@ -54,6 +54,7 @@
 #include "World/Wonders.h"
 #include "World/YieldTypes.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Serenity.h"
 #include "World/Observation.h"
 #include "World/XWWorld.h"
@@ -1207,7 +1208,7 @@ namespace
 			for (FPersonHandle Other : World.GetOccupancy().GetPeopleAt(Tile))
 			{
 				const FPerson* O = World.GetEntities().FindPerson(Other);
-				if (Other != Handle && O && !O->IsIncapacitated() && XWDiplomacy::AreHostile(World, P, *O)) { return true; }
+				if (Other != Handle && O && !O->IsIncapacitated() && XWRelations::AreHostile(World, P, *O)) { return true; }
 			}
 		}
 		return false;
@@ -1385,7 +1386,7 @@ namespace
 	/** 这个人对这个文明是不是敌对的：怪物、失控者、交战国的人 */
 	bool IsHostileTo(const FXWWorld& World, FCivilizationHandle CivHandle, const FPerson& O)
 	{
-		return O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
+		return O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWRelations::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
 	}
 
 	/** 这个文明现在看得见的、站着的敌对的人（怪物、失控者、交战国的人）：人和他站的格 */
@@ -1607,7 +1608,7 @@ namespace
 		}
 		if (!From) { return; }
 
-		const FPersonHandle Pick = PickWorker(World, *From, *Civ, XWDiplomacy::GetKing(World, CivHandle));
+		const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetCities().GetKingOf(CivHandle));
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
@@ -1662,7 +1663,7 @@ namespace
 		if (!Civ) { return; }
 		const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("BuildersPerCity"));
 		const float MinGain = XWAIRules::GetThreshold(TEXT("ImproveMinGain"));
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -1825,7 +1826,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const int32 Cap = (int32)XWAIRules::GetThreshold(TEXT("MaxExplorers"));
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -1959,7 +1960,7 @@ namespace
 			const FCity* City = World.GetCities().Find(H);
 			if (!City || H == Except || !City->Civilization.IsSet() || City->Civilization == CivHandle) { continue; }
 			if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
-			if (XWDiplomacy::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
+			if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
 			const FCivilizationHandle Owner = City->Civilization;
 			if (Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; })) { continue; }   // 承诺过不传：去了就违约
 			const int32 Distance = World.GetGrid().GetDistance(Origin, City->CenterTile);
@@ -2015,7 +2016,7 @@ namespace
 		}
 		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("MaxPreachers"), Civ)) { return; }
 
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		FCityHandle BestCity;
 		FPersonHandle BestWho;
 		FPreachChoice Best;
@@ -2074,7 +2075,7 @@ namespace
 		}
 		const FCity* Target = World.GetCities().Find(Job.TargetCity);
 		const FCivilizationHandle Owner = Target ? Target->Civilization : FCivilizationHandle();
-		const bool bInvalid = !Target || !Owner.IsSet() || Owner == P.Civilization || XWDiplomacy::IsAtWar(World.GetEntities(), P.Civilization, Owner)
+		const bool bInvalid = !Target || !Owner.IsSet() || Owner == P.Civilization || XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner)
 			|| Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; });
 		if (bSwitch || bInvalid)
 		{
@@ -2240,7 +2241,7 @@ namespace
 		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"))) { return; }
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"));
 		const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -2889,7 +2890,7 @@ namespace
 				FromDist = Dist;
 			}
 			if (!From) { continue; }
-			const FPersonHandle Pick = PickWorker(World, *From, *Civ, XWDiplomacy::GetKing(World, CivHandle));
+			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetCities().GetKingOf(CivHandle));
 			if (!Pick.IsSet()) { continue; }
 			Job.Home = FromHandle;
 			if (SendOut(World, Stats, Pick, Job, Why)) { ++Rescuers; }
@@ -3062,7 +3063,7 @@ namespace
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		const TArray<FExpeditionTarget> Targets = ExpeditionTargets(World, CivHandle);
 
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		const int32 GroupRadius = (int32)XWAIRules::GetThreshold(TEXT("EnemyGroupRange"));
 		for (const FExpeditionTarget& T : Targets)
 		{
@@ -3270,7 +3271,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const float MinGain = XWAIRules::GetThreshold(TEXT("SpecialistMinNetGain"));
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		const bool bConvert = Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees());
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -3614,7 +3615,7 @@ namespace
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(Origin, Ring);
 		const TSet<int32> Taken = TakenTargets(World, Elite);
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		const bool bCanLeave = City->Citizens.Num() - 1 >= (int32)XWAIRules::GetThreshold(TEXT("MinStayInCity"));
 		auto AddJob = [&Out](EPersonJobKind Kind, int32 Tile, FCityHandle TargetCity, FName Id, const FString& Text)
 		{
@@ -3784,7 +3785,7 @@ namespace
 		const FCity* City = World.GetCities().Find(Home);
 		if (!P || !City) { return false; }
 		const FCivilizationHandle CivHandle = P->Civilization;
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 		const FString Why = XWText::Fmt(Reason.IsEmpty() ? TEXT("Rule.Why.EliteChose") : TEXT("Rule.Why.EliteChoseWhy"), TEXT("Choice"), FText::FromString(Choice.Text), TEXT("Reason"), FText::FromString(Reason));
 		if (Choice.Kind == FEliteOption::EKind::Promote)
 		{
@@ -4038,7 +4039,7 @@ void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHand
 	Out.Reset();
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return; }
-	const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
+	const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
 	TArray<FPersonHandle> Pool = City->Citizens;
 	for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Home == CityHandle) { Pool.AddUnique(J.Key); } }
 	Pool.RemoveAll([&World, City, King](FPersonHandle H)
@@ -4212,7 +4213,7 @@ FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCiv
 	OutValuation = XWDiplomacy::EvaluateDeal(World, Answerer, Proposer, Offer->Gives, Offer->Wants, Offer->bDemand);
 	FXWCommand C;
 	C.Verb = ECommandVerb::AnswerDeal;
-	C.Issuer = XWDiplomacy::GetKing(World, Answerer);
+	C.Issuer = World.GetCities().GetKingOf(Answerer);
 	C.Source = ECommandSource::Rule;
 	C.TargetCiv = Proposer;
 	C.bFlag = OutValuation.bAccept;

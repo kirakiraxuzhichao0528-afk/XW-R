@@ -20,6 +20,7 @@
 | [BASE.Newspaper](../2-Systems/BASE/报纸.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Person](../2-Systems/BASE/人.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Persona](../2-Systems/BASE/人格对抗.md) | BASE | 部分 | 待定 | — | — |  |
+| [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Save](../2-Systems/BASE/存档.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Shell](../2-Systems/BASE/游戏流程.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Story](../2-Systems/BASE/剧情引擎.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |

@@ -162,6 +162,7 @@
 | `XWCore:World/ProtagonistAbilities` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `XWCore:World/ProtagonistTruth` | [AGENT.Truth](AGENT/真理问答.md) |
 | `XWCore:World/ReasonPool` | [YOG.Reason](YOG/理性池.md) |
+| `XWCore:World/Relations` | [BASE.Relations](BASE/文明关系.md) |
 | `XWCore:World/Replay` | [DRIVE.Replay](DRIVE/重放.md) |
 | `XWCore:World/ResourceContent` | [LAND.Resources](LAND/资源.md) |
 | `XWCore:World/ResourceTypes` | [LAND.Resources](LAND/资源.md) |

@@ -84,7 +84,7 @@ FXWCommand XWPolicyPanel::MakeSlotCommand(const FXWWorld& World, FCivilizationHa
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::SlotPolicy;
-	C.Issuer = XWDiplomacy::GetKing(World, Civ);
+	C.Issuer = World.GetCities().GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Decree;
 	C.Slot = SlotIndex;
@@ -95,7 +95,7 @@ FXWCommand XWPolicyPanel::MakeGovernmentCommand(const FXWWorld& World, FCiviliza
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::SetGovernment;
-	C.Issuer = XWDiplomacy::GetKing(World, Civ);
+	C.Issuer = World.GetCities().GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Government;
 	return C;
@@ -105,7 +105,7 @@ FXWCommand XWPolicyPanel::MakeCreedCommand(const FXWWorld& World, FCivilizationH
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::ChooseCreed;
-	C.Issuer = XWDiplomacy::GetKing(World, Civ);
+	C.Issuer = World.GetCities().GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Creed;
 	return C;

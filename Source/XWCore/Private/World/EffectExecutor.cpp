@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectExecutor.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "Core/XWData.h"
@@ -50,7 +50,7 @@ namespace
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || P->bIncapacitated) { continue; }
-				const bool bHostile = H != Caster && XWDiplomacy::AreHostile(World, *Me, *P);
+				const bool bHostile = H != Caster && XWRelations::AreHostile(World, *Me, *P);
 				if (bHostile == bEnemies) { Out.Add(H); }
 			}
 		}
@@ -65,7 +65,7 @@ namespace
 		{
 			const FPerson* P = Ctx.World->GetEntities().FindPerson(H);
 			if (!P || P->bIncapacitated) { continue; }
-			const bool bHostile = H != Ctx.Caster && XWDiplomacy::AreHostile(*Ctx.World, *Me, *P);
+			const bool bHostile = H != Ctx.Caster && XWRelations::AreHostile(*Ctx.World, *Me, *P);
 			if (bHostile == bEnemies || (bEnemies && Ctx.bAnySide && H != Ctx.Caster)) { Out.AddUnique(H); }   // 暴走：敌我都算（c4）
 		}
 	}
@@ -87,7 +87,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding() || XWDiplomacy::AreHostile(*Ctx.World, *Me, *P)) { continue; }
+				if (!P || !P->IsStanding() || XWRelations::AreHostile(*Ctx.World, *Me, *P)) { continue; }
 				if (bSingle && H == Ctx.Caster) { continue; }
 				Out.AddUnique(H);
 				if (bSingle) { return; }
@@ -108,7 +108,7 @@ namespace
 		{
 			if (E.Owner != Target || !E.Tags.Contains(Cover) || E.Source == Attacker || E.Source == Target) { continue; }
 			const FPerson* G = World.GetEntities().FindPerson(E.Source);
-			if (G && G->IsOnMap() && G->IsStanding() && World.GetGrid().GetDistance(G->TileIndex, T->TileIndex) <= 2 && XWDiplomacy::AreHostile(World, *A, *G))
+			if (G && G->IsOnMap() && G->IsStanding() && World.GetGrid().GetDistance(G->TileIndex, T->TileIndex) <= 2 && XWRelations::AreHostile(World, *A, *G))
 			{
 				return E.Source;
 			}
@@ -131,7 +131,7 @@ namespace
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || H == Ctx.Caster || !P->IsStanding()) { continue; }
-				if (bAnyOne || Ctx.bAnySide || XWDiplomacy::AreHostile(*Ctx.World, *Me, *P)) { Out.AddUnique(H); }
+				if (bAnyOne || Ctx.bAnySide || XWRelations::AreHostile(*Ctx.World, *Me, *P)) { Out.AddUnique(H); }
 			}
 		}
 	}
@@ -149,7 +149,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (Out.Num() < Want && P && H != Ctx.Caster && P->IsStanding() && XWDiplomacy::AreHostile(*Ctx.World, *Me, *P)) { Out.AddUnique(H); }
+				if (Out.Num() < Want && P && H != Ctx.Caster && P->IsStanding() && XWRelations::AreHostile(*Ctx.World, *Me, *P)) { Out.AddUnique(H); }
 			}
 		}
 	}
@@ -227,7 +227,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && H != Ctx.Caster && P->IsStanding() && XWDiplomacy::AreHostile(World, *Me, *P)) { Pool.AddUnique(H); }
+				if (P && H != Ctx.Caster && P->IsStanding() && XWRelations::AreHostile(World, *Me, *P)) { Pool.AddUnique(H); }
 			}
 		}
 		if (Op.Target == EOpTarget::FarthestEnemy) { if (Pool.Num() > 0) { Out.Add(Pool.Last()); } }
@@ -258,7 +258,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && !P->bIncapacitated && H != Center && H != Ctx.Caster && XWDiplomacy::AreHostile(World, *Me, *P)) { Out.Add(H); }
+				if (P && !P->bIncapacitated && H != Center && H != Ctx.Caster && XWRelations::AreHostile(World, *Me, *P)) { Out.Add(H); }
 			}
 		}
 		break;
@@ -436,7 +436,7 @@ namespace
 		{
 			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 			const FPerson* P = World.GetEntities().FindPerson(Target);
-			bPass = Me && P && Target != Ctx.Caster && XWDiplomacy::AreHostile(World, *Me, *P);
+			bPass = Me && P && Target != Ctx.Caster && XWRelations::AreHostile(World, *Me, *P);
 			break;
 		}
 
@@ -570,7 +570,7 @@ namespace
 		// 增益 / 减益按施加者算（ER-6-11d d2-c）：自己或同一边挂的是增益，敌方挂的是减益；指令标了 Beneficial 也算增益
 		const FPerson* From = Ctx.World->GetEntities().FindPerson(Ctx.Caster);
 		const FPerson* To = Ctx.World->GetEntities().FindPerson(Owner);
-		const bool bByEnemy = From && To && Owner != Ctx.Caster && XWDiplomacy::AreHostile(*Ctx.World, *From, *To);
+		const bool bByEnemy = From && To && Owner != Ctx.Caster && XWRelations::AreHostile(*Ctx.World, *From, *To);
 		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0 || !bByEnemy;
 
 		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }

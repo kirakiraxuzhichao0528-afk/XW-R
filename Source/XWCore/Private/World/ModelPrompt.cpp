@@ -23,7 +23,7 @@
 #include "World/AIRules.h"
 #include "World/AITactics.h"
 #include "World/BattleZones.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/BehaviorTree.h"
 #include "World/DistrictAdjacency.h"
 #include "World/EquipmentTypes.h"
@@ -712,7 +712,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
-			if (P && Leader && P->IsStanding() && XWDiplomacy::AreHostile(World, *Leader, *P)) { bEnemy = true; break; }
+			if (P && Leader && P->IsStanding() && XWRelations::AreHostile(World, *Leader, *P)) { bEnemy = true; break; }
 		}
 		if (Ask.Members.Num() == 0 || !bEnemy) { continue; }
 		Parts.Sort();

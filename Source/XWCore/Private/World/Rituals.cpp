@@ -350,7 +350,7 @@ FPersonHandle GetOrderer(const FXWWorld& World, FPersonHandle Host)
 	if (!P || !P->Civilization.IsSet()) { return FPersonHandle(); }
 	const FCityHandle City = GetDeciderCity(World, Host);
 	if (City.IsSet() && XWGovernor::IsGovernorPresent(City, World)) { return World.GetCities().Find(City)->Governor; }
-	const FPersonHandle King = XWDiplomacy::GetKing(World, P->Civilization);
+	const FPersonHandle King = World.GetCities().GetKingOf(P->Civilization);
 	return World.GetEntities().FindPerson(King) ? King : FPersonHandle();
 }
 

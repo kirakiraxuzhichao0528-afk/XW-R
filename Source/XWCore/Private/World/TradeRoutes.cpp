@@ -13,6 +13,7 @@
 #include "World/XWWorld.h"
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetTradeLegStateName(ETradeLegState State)
@@ -102,7 +103,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 
 	// 目标国对本国戒备：商人进不去它的领土，开了也走不到（H-159，2026-10-05）
 	if (ToCity->Civilization.IsSet() && FromCity->Civilization.IsSet() && ToCity->Civilization != FromCity->Civilization
-		&& XWDiplomacy::GetState(World, FromCity->Civilization, ToCity->Civilization) == EDiplomaticState::Guarded)
+		&& XWRelations::GetState(World, FromCity->Civilization, ToCity->Civilization) == EDiplomaticState::Guarded)
 	{
 		return ETradeResult::Guarded;
 	}

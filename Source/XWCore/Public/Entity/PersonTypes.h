@@ -816,5 +816,5 @@ struct FPerson
 
 namespace XWPeople
 {
-	// 敌我判定挪到 `XWDiplomacy::AreHostile`（外交 w1，2026-10-02）：不同文明要看外交关系，这里拿不到
+	// 敌我判定挪到 `XWRelations::AreHostile`（外交 w1，2026-10-02）：不同文明要看外交关系，这里拿不到
 }

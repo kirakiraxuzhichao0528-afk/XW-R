@@ -12,7 +12,7 @@
 
 （无）
 
-## 待定（77）
+## 待定（78）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
@@ -37,6 +37,7 @@
 - [BASE.Newspaper](BASE/报纸.md) 报纸 · 在跑
 - [BASE.Person](BASE/人.md) 人 · 在跑
 - [BASE.Persona](BASE/人格对抗.md) 人格对抗 · 部分
+- [BASE.Relations](BASE/文明关系.md) 文明关系 · 在跑
 - [BASE.Save](BASE/存档.md) 存档 · 在跑
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
 - [BASE.Story](BASE/剧情引擎.md) 剧情引擎 · 在跑

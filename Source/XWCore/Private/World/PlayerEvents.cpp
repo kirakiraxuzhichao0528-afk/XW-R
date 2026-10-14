@@ -13,6 +13,7 @@
 #include "World/Observation.h"
 #include "World/Rules.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
 #include "World/ProtagonistAbilities.h"
@@ -348,7 +349,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		for (FCivilizationHandle Other : Civs)
 		{
 			if (Other == Civ || !World.GetEntities().FindCivilization(Other)) { continue; }
-			const EDiplomaticState State = XWDiplomacy::GetState(World, Other, Civ);
+			const EDiplomaticState State = XWRelations::GetState(World, Other, Civ);
 			const float Opinion = XWDiplomacy::GetOpinion(World, Other, Civ);
 			if (State == EDiplomaticState::Peace && Opinion > -30.0f) { continue; }
 			Omen(XWText::Fmt(TEXT("Event.Hostile"), TEXT("Civ"), FText::FromString(World.GetEntities().FindCivilization(Other)->Name),

@@ -195,15 +195,15 @@ void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const
 		: XWText::Fmt(State.bDemand ? TEXT("DealTable.TitleDemand") : TEXT("DealTable.TitleDeal"), TEXT("Civ"), FText::FromString(Them->Name));
 	Out.MyName = Me->Name;
 	Out.TheirName = Them->Name;
-	Out.MyKing = XWDiplomacy::GetKing(World, Viewer);
-	Out.TheirKing = XWDiplomacy::GetKing(World, State.Partner);
+	Out.MyKing = World.GetCities().GetKingOf(Viewer);
+	Out.TheirKing = World.GetCities().GetKingOf(State.Partner);
 	const FPerson* MyKing = World.GetEntities().FindPerson(Out.MyKing);
 	const FPerson* TheirKing = World.GetEntities().FindPerson(Out.TheirKing);
 	Out.MyInitial = DealFirstChar(MyKing ? MyKing->Name : Me->Name);
 	Out.TheirInitial = DealFirstChar(TheirKing ? TheirKing->Name : Them->Name);
 	Out.MyColor = XWLens::GodColor(World.FindGodOf(Viewer));
 	Out.TheirColor = XWLens::GodColor(World.FindGodOf(State.Partner));
-	const EDiplomaticState Rel = XWDiplomacy::GetState(World, Viewer, State.Partner);
+	const EDiplomaticState Rel = XWRelations::GetState(World, Viewer, State.Partner);
 	Out.TheirBorder = Rel == EDiplomaticState::War ? XWColors::CinnabarHi : Rel == EDiplomaticState::Guarded ? XWColors::Gold : XWColors::Paper;
 	Out.LeaderLine = State.LeaderLine;
 	Out.Note = State.Note;

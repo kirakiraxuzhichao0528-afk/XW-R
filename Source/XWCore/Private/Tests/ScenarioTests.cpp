@@ -20,6 +20,7 @@
 #include "World/LandmarkTrials.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Commands.h"
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
@@ -1015,7 +1016,7 @@ namespace XWScenario
 			// 两个文明的关系（外交 w1）：A、B、State
 			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
 			const FString Want = S.GetStringField(TEXT("State"));
-			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateId(XWDiplomacy::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
+			const FString Got = (Run.CivList.IsValidIndex(A) && Run.CivList.IsValidIndex(B)) ? GetDiplomaticStateId(XWRelations::GetState(Run.World, Run.CivList[A], Run.CivList[B])) : TEXT("?");
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("relation expected '%s', got '%s'"), *Want, *Got)); }
 		}
 		else if (Check == TEXT("ZOC"))
@@ -1765,7 +1766,7 @@ namespace XWScenario
 			Run.CivList.Add(Civ);
 			Run.Cities.Add(Name, Run.World.GetCities().GetCapitalOf(Civ));
 			FString As;
-			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, XWDiplomacy::GetKing(Run.World, Civ)); }
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.GetCities().GetKingOf(Civ)); }
 		}
 		else if (Do == TEXT("YogChild"))
 		{
@@ -2329,7 +2330,7 @@ namespace XWScenario
 			const FPerson* HeroP = Run.World.GetEntities().FindPerson(Hero);
 			if (!HeroP || HeroP->Name != XWYogStart::GetProtagonist().Name) { Run.Fail(Index, TEXT("protagonist expected to be the one in Protagonist.json")); }
 			if (Run.World.GetCities().GetCityOf(Hero) != Owned[0]) { Run.Fail(Index, TEXT("protagonist expected in the capital")); }
-			if (City->Governor != Hero || XWDiplomacy::GetKing(Run.World, Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
+			if (City->Governor != Hero || Run.World.GetCities().GetKingOf(Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
 			FString ChildId;
 			if (S.TryGetStringField(TEXT("Child"), ChildId))
 			{

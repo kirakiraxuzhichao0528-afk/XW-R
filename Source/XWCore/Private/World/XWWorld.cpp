@@ -5,6 +5,7 @@
 #include "World/YogStart.h"
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Creeds.h"
 #include "World/Decrees.h"
 
@@ -1511,7 +1512,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 			{
 				const FCity* C = Cities.Find(H);
 				if (!C || C->Civilization == Person->Civilization || GetGrid().GetDistance(C->CenterTile, Tile) > 1) { continue; }
-				if (C->Civilization.IsSet() && !XWDiplomacy::IsAtWar(Entities, Person->Civilization, C->Civilization)) { continue; }   // 外交 w1：只占交战国的城
+				if (C->Civilization.IsSet() && !XWRelations::IsAtWar(Entities, Person->Civilization, C->Civilization)) { continue; }   // 外交 w1：只占交战国的城
 				if (XWCityDefense::GetDefender(*this, H).IsSet()) { continue; }
 				CityHandle = H;
 				bCapture = true;
@@ -2881,7 +2882,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		// ⏳ AI 真正的选择逻辑在 M8（效用评估）。这里只是个确定性的默认，
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
 		// 规则兜底开着、有王：研究由王下令（AI c2），这里不再替他挑
-		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(XWDiplomacy::GetKing(*this, CivHandle));
+		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(GetCities().GetKingOf(CivHandle));
 		// 玩家操控的犹格文明（A-2）：研究空着就空着，等玩家挑
 		if (!bKingDecides && !IsPlayerControlled(CivHandle) && Civ->Progress.GetCurrentResearch(Tree).IsNone())
 		{

@@ -13,6 +13,7 @@
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "Entity/CivilizationTypes.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -856,7 +857,7 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 		{
 			for (int32 j = i + 1; j < All.Num(); ++j)
 			{
-				if (XWDiplomacy::AreHostile(World, *World.GetEntities().FindPerson(All[i]), *World.GetEntities().FindPerson(All[j]))) { A = All[i]; B = All[j]; break; }
+				if (XWRelations::AreHostile(World, *World.GetEntities().FindPerson(All[i]), *World.GetEntities().FindPerson(All[j]))) { A = All[i]; B = All[j]; break; }
 			}
 		}
 		if (!B.IsSet()) { return false; }

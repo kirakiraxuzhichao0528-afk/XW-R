@@ -38,6 +38,7 @@
 #include "World/Chronicle.h"
 #include "World/Combat.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/ImprovementTypes.h"
 #include "World/Items.h"
 #include "World/LandmarkTypes.h"
@@ -126,7 +127,7 @@ namespace
 				Seen.Name = O->Name;
 				Seen.Civilization = O->Civilization;
 				Seen.Tile = T;
-				Seen.bHostile = XWDiplomacy::AreHostile(World, Viewer, *O);
+				Seen.bHostile = XWRelations::AreHostile(World, Viewer, *O);
 				Seen.bDowned = O->IsIncapacitated();
 				Seen.bMonster = O->IsMonster();
 				const bool bOwn = O->Civilization.IsSet() && O->Civilization == Viewer.Civilization;
@@ -1046,7 +1047,7 @@ namespace
 
 	bool PeaceOffered(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 	{
-		const FDiplomaticTie* Tie = XWDiplomacy::FindTie(World.GetEntities(), By, Target);
+		const FDiplomaticTie* Tie = XWRelations::FindTie(World.GetEntities(), By, Target);
 		return Tie && Tie->State == (uint8)EDiplomaticState::War && Tie->PeaceOfferTurn != INDEX_NONE
 			&& World.GetCurrentTurn() - Tie->PeaceOfferTurn <= World.DiplomacyParams.PeaceOfferTurns;
 	}
@@ -1342,7 +1343,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = City->Governor; }
 	else if (City->Civilization.IsSet())
 	{
-		const FPersonHandle King = XWDiplomacy::GetKing(World, City->Civilization);
+		const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
 		if (World.GetEntities().FindPerson(King)) { Out.Issuer = King; Out.bIssuerIsKing = true; }
 	}
 
@@ -1396,7 +1397,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	}
 	// 最近发生的事；王这回合下了什么（指令日志里这回合王下的文明指令，和替这座城代下的城指令）
 	EventsForCity(World, CityHandle, *City, Out.Events);
-	const FPersonHandle King = City->Civilization.IsSet() ? XWDiplomacy::GetKing(World, City->Civilization) : FPersonHandle();
+	const FPersonHandle King = City->Civilization.IsSet() ? World.GetCities().GetKingOf(City->Civilization) : FPersonHandle();
 	if (King.IsSet())
 	{
 		const FString CityText = FString::Printf(TEXT("%d.%d"), CityHandle.Index, CityHandle.Generation);
@@ -1426,7 +1427,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	const FEntityRegistry& Entities = World.GetEntities();
 	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
 	if (!Civ) { return Out; }
-	const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
+	const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
 	if (Entities.FindPerson(King)) { Out.Issuer = King; }
 
 	// --- 本文明 ---
@@ -1485,7 +1486,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		FObservedCiv O;
 		O.Handle = Other;
 		O.Intel = XWDiplomacy::GetIntelLevel(World, CivHandle, Other);
-		if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, CivHandle, Other)) { O.State = Tie->State; O.TruceUntil = Tie->TruceUntil; O.bWeDeclared = Tie->bDeclaredByUs; }
+		if (const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, CivHandle, Other)) { O.State = Tie->State; O.TruceUntil = Tie->TruceUntil; O.bWeDeclared = Tie->bDeclaredByUs; }
 		O.bWeOfferPeace = PeaceOffered(World, CivHandle, Other);
 		O.bTheyOfferPeace = PeaceOffered(World, Other, CivHandle);
 		O.MyOpinion = XWDiplomacy::ComputeOpinion(World, CivHandle, Other);
@@ -1502,14 +1503,14 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		O.bDelegationReceived = Them->DelegationsSent.Contains(CivHandle);
 		if (O.Intel >= EIntelLayer::Surface)
 		{
-			O.King = XWDiplomacy::GetKing(World, Other);
+			O.King = World.GetCities().GetKingOf(Other);
 			O.God = Them->PrimaryGod;
 			O.TheirOpinion = XWDiplomacy::ComputeOpinion(World, Other, CivHandle);
 			O.CityCount = TheirCities.Num();
 			for (FCivilizationHandle Third : Known)
 			{
 				if (Third == Other) { continue; }
-				if (const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, Other, Third)) { O.ThirdParties.Add({ Third, Tie->State }); }
+				if (const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Other, Third)) { O.ThirdParties.Add({ Third, Tie->State }); }
 			}
 		}
 		if (O.Intel >= EIntelLayer::Domestic)

@@ -38,6 +38,7 @@
 #include "UI/SXWStoryView.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "Progress/ProgressTree.h"
 #include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
@@ -1458,7 +1459,7 @@ void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
 	if (!Civ.IsSet()) { return; }
 	FXWCommand C;
 	C.Verb = ECommandVerb::PutOff;
-	C.Issuer = XWDiplomacy::GetKing(*World, Civ);
+	C.Issuer = World->GetCities().GetKingOf(Civ);
 	C.Id = FName(*PutOffKey);
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
 	ShowToast(Result.bOk ? XWText::Get(TEXT("Demo.PutOffDone")) : FText::FromString(Result.Text), !Result.bOk);
@@ -2207,7 +2208,7 @@ bool AXWDemoPlayerController::IsEnemyTargetTile(int32 Tile) const
 	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
 	{
 		const FPerson* O = World->GetEntities().FindPerson(H);
-		if (O && O->IsStanding() && XWDiplomacy::AreHostile(*World, *Me, *O)) { return true; }
+		if (O && O->IsStanding() && XWRelations::AreHostile(*World, *Me, *O)) { return true; }
 	}
 	const FCityHandle CityHandle = World->GetCities().GetTileOwner(Tile);
 	const FCity* City = World->GetCities().Find(CityHandle);
@@ -2381,7 +2382,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 			}
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
 			E.Name = P ? P->Name : TEXT("?");
-			E.Side = P && P->Civilization == Me.Civilization ? 0 : P && XWDiplomacy::AreHostile(World, Me, *P) ? 1 : 2;
+			E.Side = P && P->Civilization == Me.Civilization ? 0 : P && XWRelations::AreHostile(World, Me, *P) ? 1 : 2;
 			if (P && P->IsOnMap()) { ZoneTiles.AddUnique(P->TileIndex); }
 		}
 		MapHighlights->SetRange(BattleZoneId, ZoneTiles, XWHighlightColors::Zone, /*bFill*/ false, 1.4f);
@@ -2424,7 +2425,7 @@ void AXWDemoPlayerController::UpdateBattlePreview()
 		for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Hover))
 		{
 			const FPerson* P = World->GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && XWDiplomacy::AreHostile(*World, *Me, *P)) { Target = H; break; }
+			if (P && P->IsStanding() && XWRelations::AreHostile(*World, *Me, *P)) { Target = H; break; }
 		}
 		if (!Target.IsSet())
 		{
@@ -2890,7 +2891,7 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 	if (!Civ.IsSet()) { return; }
 	FXWCommand C;
 	C.Verb = ECommandVerb::SetResearch;
-	C.Issuer = XWDiplomacy::GetKing(*World, Civ);
+	C.Issuer = World->GetCities().GetKingOf(Civ);
 	C.Id = NodeId;
 	const FProgressNode* Node = World->GetTrees().FindNode(NodeId);
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
@@ -4619,7 +4620,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 			Command.Id = FName(*Done.Id);
 			for (const int32 Choice : Done.Path) { Command.Ids.Add(FName(*FString::FromInt(Choice))); }
 			Command.Reason = TEXT("player story choice");
-			if (!XWDiplomacy::GetKing(*Mode->GetSimWorld(), Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
+			if (!Mode->GetSimWorld()->GetCities().GetKingOf(Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
 			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Record->Civ);
 			if (!Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryChoiceFailed")), TEXT("Reason"), FText::FromString(Result.Text)), true); }
 		}

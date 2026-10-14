@@ -14,6 +14,7 @@
 #include "Vision/VisionTypes.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Observation.h"
 #include "World/XWWorld.h"
 
@@ -109,7 +110,7 @@ void XWDiploPanel::BuildLeaderBar(const FXWWorld& World, FCivilizationHandle Vie
 		if (!C) { continue; }
 		FXWLeaderEntry E;
 		E.Civ = O.Handle;
-		E.King = XWDiplomacy::GetKing(World, O.Handle);
+		E.King = World.GetCities().GetKingOf(O.Handle);
 		const FPerson* King = World.GetEntities().FindPerson(E.King);
 		E.Initial = FirstChar(King ? King->Name : C->Name);
 		E.Color = XWLens::GodColor(World.FindGodOf(O.Handle));
@@ -125,7 +126,7 @@ FXWCommand XWDiploPanel::MakeCommand(const FXWWorld& World, FCivilizationHandle 
 {
 	FXWCommand C;
 	C.Verb = Action.Verb;
-	C.Issuer = XWDiplomacy::GetKing(World, Viewer);
+	C.Issuer = World.GetCities().GetKingOf(Viewer);
 	C.Source = ECommandSource::Player;
 	C.TargetCiv = Target;
 	C.bFlag = Action.bFlag;
@@ -142,10 +143,10 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	const FDiplomacyParams& P = World.DiplomacyParams;
 	Out.bValid = true;
 	Out.Civ = Target;
-	Out.King = XWDiplomacy::GetKing(World, Target);
+	Out.King = World.GetCities().GetKingOf(Target);
 	const FPerson* King = World.GetEntities().FindPerson(Out.King);
 	const FGod* God = World.GetGods().Find(World.FindGodOf(Target));
-	const uint8 State = (uint8)XWDiplomacy::GetState(World, Viewer, Target);
+	const uint8 State = (uint8)XWRelations::GetState(World, Viewer, Target);
 	Out.Initial = FirstChar(King ? King->Name : Them->Name);
 	Out.Color = XWLens::GodColor(World.FindGodOf(Target));
 	Out.Border = StateColor(State);

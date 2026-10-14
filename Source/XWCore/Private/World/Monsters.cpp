@@ -3,7 +3,7 @@
 #include "World/Monsters.h"
 #include "World/Rituals.h"
 #include "World/WorldEvents.h"
-#include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Treasure.h"
 
 #include "Core/XWData.h"
@@ -376,7 +376,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && P->IsStanding() && XWDiplomacy::AreHostile(World, *Me, *P) && !XWCombat::IsNonCombatant(World, H)) { Out.Add(T); break; }
+				if (P && P->IsStanding() && XWRelations::AreHostile(World, *Me, *P) && !XWCombat::IsNonCombatant(World, H)) { Out.Add(T); break; }
 			}
 		}
 		const int32 From = Me->TileIndex;

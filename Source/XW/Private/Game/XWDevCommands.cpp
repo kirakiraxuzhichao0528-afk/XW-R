@@ -67,6 +67,7 @@
 #include "World/Wonders.h"
 #include "World/Decrees.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Rules.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
@@ -1165,10 +1166,10 @@ namespace
 		{
 			for (int32 j = i + 1; j < Civs.Num(); ++j)
 			{
-				const EDiplomaticState State = XWDiplomacy::GetState(World, Civs[i].Key, Civs[j].Key);
+				const EDiplomaticState State = XWRelations::GetState(World, Civs[i].Key, Civs[j].Key);
 				if (State == EDiplomaticState::Peace) { continue; }
-				const FDiplomaticTie* A = XWDiplomacy::FindTie(World.GetEntities(), Civs[i].Key, Civs[j].Key);
-				const FDiplomaticTie* B = XWDiplomacy::FindTie(World.GetEntities(), Civs[j].Key, Civs[i].Key);
+				const FDiplomaticTie* A = XWRelations::FindTie(World.GetEntities(), Civs[i].Key, Civs[j].Key);
+				const FDiplomaticTie* B = XWRelations::FindTie(World.GetEntities(), Civs[j].Key, Civs[i].Key);
 				FString Extra = FString::Printf(TEXT(" (since turn %d)"), A->SinceTurn);
 				if (A->TruceUntil != INDEX_NONE) { Extra += FString::Printf(TEXT(", truce until turn %d"), A->TruceUntil); }
 				if (State == EDiplomaticState::War) { Extra += FString::Printf(TEXT(", war declared by %s%s"), A->bSurprise ? TEXT("surprise, ") : A->bHolyWar ? TEXT("holy war, ") : TEXT(""), A->bDeclaredByUs ? *Civs[i].Value : *Civs[j].Value); }
@@ -1458,7 +1459,7 @@ namespace
 		const FCivilizationHandle Target = ParseCiv(World, Args, 1);
 		if (!By.IsSet() || !Target.IsSet()) { return; }
 		const EDiploOrderResult Result = XWDiplomacy::Issue(World, By, Target, Order);
-		XW_DEV_LOG(TEXT("%s: %s, now %s"), GetDiploOrderName(Order), GetDiploOrderResultName(Result), GetDiplomaticStateName(XWDiplomacy::GetState(World, By, Target)));
+		XW_DEV_LOG(TEXT("%s: %s, now %s"), GetDiploOrderName(Order), GetDiploOrderResultName(Result), GetDiplomaticStateName(XWRelations::GetState(World, By, Target)));
 	}
 
 	void GodSkillsCmd(const TArray<FString>& Args)
@@ -1632,7 +1633,7 @@ namespace
 		// 走指令层（E-3a）：下令人是王；卡可以是政令，也可以是神令（Id 或名字）
 		FXWCommand C;
 		C.Verb = ECommandVerb::SlotPolicy;
-		C.Issuer = XWDiplomacy::GetKing(World, ParseCiv(World, Args, 2));
+		C.Issuer = World.GetCities().GetKingOf(ParseCiv(World, Args, 2));
 		C.Source = ECommandSource::Dev;
 		const FDecreeDef* Decree = XWDecrees::Find(FName(*Args[0]));
 		C.Id = Decree ? Decree->Id : FName(*Args[0]);

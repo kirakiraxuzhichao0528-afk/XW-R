@@ -11,6 +11,7 @@
 #include "Progress/ProgressTypes.h"
 #include "World/AIRules.h"
 #include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/EquipmentTypes.h"
 #include "World/Experience.h"
 #include "World/Items.h"
@@ -199,7 +200,7 @@ namespace
 		{
 			if (O == CivH || !World.GetEntities().FindCivilization(O)) { continue; }
 			const float Opinion = XWDiplomacy::GetOpinion(World, CivH, O);
-			S += XWText::Fmt(TEXT("Truth.Relation"), TEXT("Civ"), FText::FromString(CivName(World, O)), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWDiplomacy::GetState(World, CivH, O))), TEXT("Opinion"), XWText::Signed(Opinion, 0), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, Opinion)));
+			S += XWText::Fmt(TEXT("Truth.Relation"), TEXT("Civ"), FText::FromString(CivName(World, O)), TEXT("State"), FText::FromString(GetDiplomaticStateName(XWRelations::GetState(World, CivH, O))), TEXT("Opinion"), XWText::Signed(Opinion, 0), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, Opinion)));
 		}
 
 		S += XWText::Str(TEXT("Truth.Away"));
@@ -235,7 +236,7 @@ namespace
 			const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 			S += XWText::Fmt(TEXT("Truth.ResearchTree"), TEXT("Sep"), FText::FromString(T == 0 ? TEXT("") : TEXT(" · ")), TEXT("Tree"), FText::FromString(GetProgressTreeName((EProgressTree)T)), TEXT("Node"), FText::FromString(Node ? Node->DisplayName : XWText::Str(TEXT("Truth.NotResearching"))));
 		}
-		const FPersonHandle King = XWDiplomacy::GetKing(World, CivH);
+		const FPersonHandle King = World.GetCities().GetKingOf(CivH);
 		S += XWText::Str(TEXT("Truth.KingMemories")) + (King.IsSet() ? Memories(World, King, 3) : XWText::Str(TEXT("Truth.NoKing")));
 		return S;
 	}

@@ -713,7 +713,7 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 {
 	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = XWText::Str(TEXT("Demo.NoWorld")); return R; }
 	Command.Source = ECommandSource::Player;
-	if (!Command.Issuer.IsSet()) { Command.Issuer = XWDiplomacy::GetKing(*World, Civ); }
+	if (!Command.Issuer.IsSet()) { Command.Issuer = World->GetCities().GetKingOf(Civ); }
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
