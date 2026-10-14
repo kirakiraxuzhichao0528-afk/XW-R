@@ -388,7 +388,7 @@ namespace
 		if (!Node.LeafName.IsEmpty())
 		{
 			Line += TEXT(" ") + Node.LeafName;
-			if (const FLeaf* Leaf = Leaves(Kind).Find(Node.LeafName)) { if (!Leaf->Note.IsEmpty()) { Line += TEXT(" —— ") + Leaf->Note; } }
+			if (const FLeaf* Leaf = Leaves(Kind).Find(Node.LeafName)) { if (!Leaf->Note.IsEmpty()) { Line += TEXT(" —— ") + XWText::Str(*Leaf->Note); } }
 		}
 		if (!Node.DecisionName.IsEmpty())
 		{
@@ -462,7 +462,7 @@ void Describe(EAITreeKind Kind, TArray<FString>& OutLines)
 
 void GetLeaves(EAITreeKind Kind, TArray<FLeafInfo>& Out)
 {
-	for (const TPair<FString, FLeaf>& L : Leaves(Kind)) { Out.Add({ L.Key, L.Value.Type, L.Value.Note }); }
+	for (const TPair<FString, FLeaf>& L : Leaves(Kind)) { Out.Add({ L.Key, L.Value.Type, L.Value.Note.IsEmpty() ? FString() : XWText::Str(*L.Value.Note) }); }
 	Out.Sort([](const FLeafInfo& A, const FLeafInfo& B) { return A.Name < B.Name; });
 }
 

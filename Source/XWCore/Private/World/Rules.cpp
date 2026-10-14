@@ -233,13 +233,13 @@ namespace
 					const int32 Want = (int32)(bUneasy ? EPrayerKind::Serenity : EPrayerKind::Yield);
 					const FXWCommand* Pick = Prayers[0];
 					for (const FXWCommand* Pr : Prayers) { if (Pr->Slot == Want) { Pick = Pr; } }
-					OutWhy = FString::Printf(TEXT("国库神性 %.0f 够祈愿全程 %.0f，%s"), Budget, Cost, bUneasy ? TEXT("那座城安宁度不够，求安宁") : TEXT("求产出"));
+					OutWhy = XWText::Fmt(TEXT("Rule.Why.PrayerAffordable"), TEXT("Budget"), XWText::Num(Budget), TEXT("Cost"), XWText::Num(Cost), TEXT("Aim"), FText::FromString(bUneasy ? XWText::Str(TEXT("Rule.Why.PrayForSerenity")) : XWText::Str(TEXT("Rule.Why.PrayForYield"))));
 					return Pick;
 				}
 			}
 			if (Blood && Budget >= Total(*Blood))
 			{
-				OutWhy = FString::Printf(TEXT("国库神性 %.0f 够%s全程 %.0f"), Budget, *XWRituals::Find(Blood->Id)->Name, Total(*Blood));
+				OutWhy = XWText::Fmt(TEXT("Rule.Why.RitualAffordable"), TEXT("Budget"), XWText::Num(Budget), TEXT("Ritual"), FText::FromString(XWRituals::Find(Blood->Id)->Name), TEXT("Cost"), XWText::Num(Total(*Blood)));
 				return Blood;
 			}
 			return nullptr;
@@ -255,7 +255,7 @@ namespace
 			FString Why;
 			const FXWCommand* Pick = Choose(C, /*bRelaxed*/ true, [&World, CivHandle](const FXWCommand& D) { return XWOracles::WouldAdvance(World, CivHandle, D); }, Why);
 			if (!Pick) { continue; }
-			Take(*Pick, FString::Printf(TEXT("完成神谕「%s」：%s"), *Card->Name, *Why));
+			Take(*Pick, XWText::Fmt(TEXT("Rule.Why.ForOracle"), TEXT("Card"), FText::FromString(Card->Name), TEXT("Why"), FText::FromString(Why)));
 			--Need;
 		}
 		// ② 照常：只献倒下的别人
@@ -303,7 +303,7 @@ namespace
 			}
 			if (Best)
 			{
-				Order(Out, *Best, FString::Printf(TEXT("解锁%s；花费 %.0f"), BestWhy.IsEmpty() ? TEXT("（无）") : *BestWhy, BestCost));
+				Order(Out, *Best, XWText::Fmt(TEXT("Rule.Why.Research"), TEXT("Unlocks"), FText::FromString(BestWhy.IsEmpty() ? XWText::Str(TEXT("Rule.Why.NothingUnlocked")) : BestWhy), TEXT("Cost"), XWText::Num(BestCost)));
 			}
 		}
 	}
@@ -324,15 +324,15 @@ namespace
 				const bool bAccept = !Other.bWeDeclared || bWeary;
 				if (const FXWCommand* C = FindAction(Obs.Actions, bAccept ? ECommandVerb::AcceptPeace : ECommandVerb::RejectPeace, Other.Handle))
 				{
-					Order(Out, *C, bAccept ? (Other.bWeDeclared ? FString::Printf(TEXT("厌战 %.1f 过线"), Civ.WarWeariness) : FString(TEXT("不是我们宣的仗")))
-						: FString::Printf(TEXT("我们宣的仗，厌战 %.1f 没到 %.1f"), Civ.WarWeariness, Line));
+					Order(Out, *C, bAccept ? (Other.bWeDeclared ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.NotOurWar")))
+						: XWText::Fmt(TEXT("Rule.Why.OurWarNotWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1), TEXT("Line"), XWText::Num(Line, 1)));
 				}
 			}
 			else if (bWeary && !Other.bWeOfferPeace)
 			{
 				if (const FXWCommand* C = FindAction(Obs.Actions, ECommandVerb::ProposePeace, Other.Handle))
 				{
-					Order(Out, *C, FString::Printf(TEXT("厌战 %.1f 过线"), Civ.WarWeariness));
+					Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1)));
 				}
 			}
 		}
@@ -346,7 +346,7 @@ namespace
 			const float Cost = DelegationGold;
 			if (Gold - Cost < Reserve) { break; }
 			Gold -= Cost;
-			Order(Out, C, FString::Printf(TEXT("和平、认识，派完还剩 %.0f 金币"), Gold));
+			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Delegation"), TEXT("Gold"), XWText::Num(Gold)));
 		}
 
 		// 交易：别人提的按估价答（E-4a）
@@ -386,7 +386,7 @@ namespace
 		const float RepairScore = XWAIRules::GetThreshold(TEXT("RepairScore"));
 		for (const FXWCommand& C : Obs.Actions)
 		{
-			if (C.Verb == ECommandVerb::EnqueueRepair) { Consider(C, RepairScore, TEXT("改良被破坏，先修")); }
+			if (C.Verb == ECommandVerb::EnqueueRepair) { Consider(C, RepairScore, XWText::Str(TEXT("Rule.Why.RepairFirst"))); }
 		}
 
 		const bool bHousingTight = Obs.Population >= Obs.Housing - 1.0f;
@@ -397,13 +397,13 @@ namespace
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
 			if (!Def || Def->ProductionCost <= 0.0f) { continue; }
 			float Value = YieldValue(Def->Yields, Civ) + Def->Housing * HousingWeight;
-			FString Why = FString::Printf(TEXT("%s：产出与住房值 %.1f"), *Def->DisplayName, Value);
+			FString Why = XWText::Fmt(TEXT("Rule.Why.BuildingValue"), TEXT("Building"), FText::FromString(Def->DisplayName), TEXT("Value"), XWText::Num(Value, 1));
 			if (bThreat && Def->WallDamageReductionPercent > 0.0f)
 			{
 				Value += XWAIRules::GetThreshold(TEXT("WallBonus"), Civ);
-				Why += TEXT("；附近有敌人，要城墙");
+				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
 			}
-			if (bHousingTight && Def->Housing > 0.0f) { Why += FString::Printf(TEXT("；人口 %d 住房 %.0f，住房紧"), Obs.Population, Obs.Housing); }
+			if (bHousingTight && Def->Housing > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
 			Consider(C, Value / Def->ProductionCost, Why);
 		}
 
@@ -433,7 +433,7 @@ namespace
 			C.City = Obs.City;
 			C.Id = Id;
 			C.Tile = BestTile;
-			Consider(C, Base / FMath::Max(1.0f, DistrictCost), FString::Printf(TEXT("%s：基础分 %.0f，这格相邻加成值 %.1f"), GetDistrictTypeName(Parts.DistrictType), Base, BestAdj));
+			Consider(C, Base / FMath::Max(1.0f, DistrictCost), XWText::Fmt(TEXT("Rule.Why.District"), TEXT("District"), FText::FromString(GetDistrictTypeName(Parts.DistrictType)), TEXT("Base"), XWText::Num(Base), TEXT("Adjacency"), XWText::Num(BestAdj, 1)));
 		}
 
 		const float WonderBase = XWAIRules::GetThreshold(TEXT("WonderScore"));
@@ -449,7 +449,7 @@ namespace
 			C.City = Obs.City;
 			C.Id = Parts.Wonder;
 			C.Tile = Tiles[0];
-			Consider(C, WonderBase / FMath::Max(1.0f, Def->ProductionCost), FString::Printf(TEXT("构筑神迹%s"), *Def->DisplayName));
+			Consider(C, WonderBase / FMath::Max(1.0f, Def->ProductionCost), XWText::Fmt(TEXT("Rule.Why.Wonder"), TEXT("Wonder"), FText::FromString(Def->DisplayName)));
 		}
 
 		if (BestScore >= 0.0f) { Order(Out, Best, BestWhy); }
@@ -465,7 +465,7 @@ namespace
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
 			if (Def && Def->WallDamageReductionPercent > 0.0f)
 			{
-				Order(Out, C, FString::Printf(TEXT("附近有敌人，金币买%s"), *Def->DisplayName));
+				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.BuyUnderThreat"), TEXT("Item"), FText::FromString(Def->DisplayName)));
 				return;
 			}
 		}
@@ -510,8 +510,8 @@ namespace
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
 			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : Civ.Treasury.Get(Def->CostYield);
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
-			Order(Out, C, FString::Printf(TEXT("%s：%s %.0f ≥ 花费 %.0f × %.0f"), *Def->DisplayName,
-				Def->CostYield == EYieldType::Num ? TEXT("不花钱") : GetYieldName(Def->CostYield), Have, Cost, Times));
+			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Project"), TEXT("Project"), FText::FromString(Def->DisplayName),
+				TEXT("Yield"), FText::FromString(Def->CostYield == EYieldType::Num ? XWText::Str(TEXT("Rule.Why.Free")) : FString(GetYieldName(Def->CostYield))), TEXT("Have"), XWText::Num(Have), TEXT("Cost"), XWText::Num(Cost), TEXT("Times"), XWText::Num(Times)));
 		}
 	}
 
@@ -539,7 +539,7 @@ namespace
 		}
 		if (Best && BestValue >= MinValue)
 		{
-			Order(Out, *Best, FString::Printf(TEXT("地块价值 %.1f，花 %.0f 金币，还剩 %.0f"), BestValue, BestCost, Gold - BestCost));
+			Order(Out, *Best, XWText::Fmt(TEXT("Rule.Why.BuyTile"), TEXT("Value"), XWText::Num(BestValue, 1), TEXT("Cost"), XWText::Num(BestCost), TEXT("Left"), XWText::Num(Gold - BestCost)));
 		}
 	}
 
@@ -558,7 +558,7 @@ namespace
 		const FXWCommand* C = Obs.Actions.FindByPredicate([bPurge](const FXWCommand& X) { return X.Verb == (bPurge ? ECommandVerb::Purge : ECommandVerb::Migrate); });
 		if (C)
 		{
-			Order(Out, *C, FString::Printf(TEXT("信新神的 %d / %d 人，%s"), Converted, Obs.Population, bPurge ? TEXT("不过半，杀光保城") : TEXT("过半，迁徙")));
+			Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.Unrest"), TEXT("Converted"), XWText::Int(Converted), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Choice"), FText::FromString(bPurge ? XWText::Str(TEXT("Rule.Why.Purge")) : XWText::Str(TEXT("Rule.Why.Migrate")))));
 		}
 	}
 
@@ -578,7 +578,7 @@ namespace
 		if (!Best) { return; }
 		FXWCommand C = *Best;
 		C.bFlag = bBestInternational && Rand.FRand() < World.TradeParams.PenetrationTendency;
-		Order(Out, C, FString::Printf(TEXT("%s路线%s"), bBestInternational ? TEXT("国际") : TEXT("国内"), C.bFlag ? TEXT("，渗透") : TEXT("")));
+		Order(Out, C, XWText::Str(bBestInternational ? (C.bFlag ? TEXT("Rule.Why.RouteInternationalInfiltrate") : TEXT("Rule.Why.RouteInternational")) : (C.bFlag ? TEXT("Rule.Why.RouteDomesticInfiltrate") : TEXT("Rule.Why.RouteDomestic"))));
 	}
 }
 
@@ -609,7 +609,7 @@ namespace
 		for (int32 Layer : Layers)
 		{
 			const FCreedDef* Def = XWCreeds::Find(BestByLayer[Layer]->Id);
-			Order(Out, *BestByLayer[Layer], FString::Printf(TEXT("第 %d 层选「%s」（%s方向，分 %.1f）"), Layer, *Def->Name, GetCreedDirectionName(Def->Direction), ScoreByLayer[Layer]));
+			Order(Out, *BestByLayer[Layer], XWText::Fmt(TEXT("Rule.Why.Creed"), TEXT("Layer"), XWText::Int(Layer), TEXT("Creed"), FText::FromString(Def->Name), TEXT("Direction"), FText::FromString(GetCreedDirectionName(Def->Direction)), TEXT("Score"), XWText::Num(ScoreByLayer[Layer], 1)));
 		}
 	}
 }
@@ -658,12 +658,12 @@ namespace
 					return X.Out.Num() > Before;
 				}, Note);
 			};
-			Add(TEXT("Research"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("选研究：解锁 ÷ 花费（c2）"));
-			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("议和、代表团、答复交易（c2）"));
-			Add(TEXT("Creeds"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("按「信条方向」权重选信条（e1）"));
-			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("规则兜底不定方针，什么都不做（g5d：方针只由大模型定）"));
-			Add(TEXT("KeepPolicies"), [](FKingTreeContext&) {}, TEXT("规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）"));
-			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）"));
+			Add(TEXT("Research"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Research"));
+			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
+			Add(TEXT("Creeds"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Creeds"));
+			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepDirections"));
+			Add(TEXT("KeepPolicies"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepPolicies"));
+			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
 		}
 	};
 	FKingLeaves GKingLeaves;
@@ -825,8 +825,8 @@ namespace
 		C.Ids = { BestOrder.Equipment, BestOrder.Luxury };
 		C.Items = BestOrder.Appeasements;
 		const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(BestOrder.Luxury);
-		Order(Out, C, FString::Printf(TEXT("打造「%s」：加值总和 %.1f，%s套，越级 %d 件（成功率 %.0f%%）"), *BestDef->Name, BestValue,
-			Set ? *Set->Name : TEXT("?"), BestOver, XWCrafting::GetSuccessChance(World, District, BestOrder) * 100.0f));
+		Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Craft"), TEXT("Item"), FText::FromString(BestDef->Name), TEXT("Value"), XWText::Num(BestValue, 1),
+			TEXT("Set"), FText::FromString(Set ? Set->Name : FString(TEXT("?"))), TEXT("Over"), XWText::Int(BestOver), TEXT("Chance"), XWText::Num(XWCrafting::GetSuccessChance(World, District, BestOrder) * 100.0f)));
 	}
 }
 
@@ -893,18 +893,18 @@ namespace
 					return X.Out.Num() > Before;
 				}, Note);
 			};
-			Add(TEXT("Production"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("队列空了排区域 / 建筑 / 神迹 / 修复（c3）"));
-			Add(TEXT("Purchase"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("用金币 / 信仰买（c3）"));
-			Add(TEXT("Projects"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("挂区域项目（c3）"));
-			Add(TEXT("BuyTile"), [](FGovernorTreeContext& X) { DecideBuyTile(X.World, X.Obs, X.Civ, X.Out); }, TEXT("用金币买地块（c3、c4）"));
-			Add(TEXT("UnrestOrders"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("信仰动荡时杀光 / 迁徙（c3）"));
-			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("开商路（c3、H-159）"));
-			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("打造装备（e4）"));
-			Add(TEXT("Sacrifice"), [](FGovernorTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.City.Civilization, X.Out); }, TEXT("献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）"));
+			Add(TEXT("Production"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Production"));
+			Add(TEXT("Purchase"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Purchase"));
+			Add(TEXT("Projects"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.Projects"));
+			Add(TEXT("BuyTile"), [](FGovernorTreeContext& X) { DecideBuyTile(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.BuyTile"));
+			Add(TEXT("UnrestOrders"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("AITree.Governor.UnrestOrders"));
+			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("AITree.Governor.TradeRoute"));
+			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("AITree.Governor.Craft"));
+			Add(TEXT("Sacrifice"), [](FGovernorTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.City.Civilization, X.Out); }, TEXT("AITree.Governor.Sacrifice"));
 			Add(TEXT("CityAttack"), [](FGovernorTreeContext& X)
 			{
-				if (const FXWCommand* Shot = PickCityAttack(X.World, X.Obs)) { Order(X.Out, *Shot, TEXT("射程内有敌人，城出手")); }
-			}, TEXT("有城墙、射程内有敌人就打（f3）"));
+				if (const FXWCommand* Shot = PickCityAttack(X.World, X.Obs)) { Order(X.Out, *Shot, XWText::Str(TEXT("Rule.Why.CityShoots"))); }
+			}, TEXT("AITree.Governor.CityAttack"));
 		}
 	};
 	FGovernorLeaves GGovernorLeaves;
@@ -1029,7 +1029,7 @@ namespace
 			const int32 D = C ? World.GetGrid().GetDistance(C->CenterTile, P.TileIndex) : MAX_int32;
 			if (D < Best) { Best = D; Nearest = C; }
 		}
-		if (Nearest) { MoveToward(World, Handle, P, Obs, Nearest->CenterTile, FString::Printf(TEXT("%s，回「%s」"), *Why, *Nearest->Name), Out); }
+		if (Nearest) { MoveToward(World, Handle, P, Obs, Nearest->CenterTile, XWText::Fmt(TEXT("Rule.Why.GoHome"), TEXT("Why"), FText::FromString(Why), TEXT("City"), FText::FromString(Nearest->Name)), Out); }
 	}
 
 	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
@@ -1111,7 +1111,7 @@ namespace
 			if (TryFight(World, C.Handle, C.Stats, bAttacked)) { ++C.Stats.StoodGround; return true; }
 		}
 		if (Job) { World.PersonJobs.Remove(C.Handle); ++C.Stats.Retreated; }
-		ReturnHome(World, C.Handle, P, Obs, TEXT("附近有敌人，回城"), C.Out);
+		ReturnHome(World, C.Handle, P, Obs, XWText::Str(TEXT("Rule.Why.EnemyNearGoHome")), C.Out);
 		return true;
 	}
 
@@ -1183,10 +1183,10 @@ namespace
 		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
 		if (!Known) { OutWhyEnd.Set(TEXT("NoKnowledge")); return false; }
 		if (Job.TargetTile != P.TileIndex && IsScoutFrontier(World, *Known, Job.TargetTile)
-			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, TEXT("自动探索"), Out)) { return true; }
+			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Str(TEXT("Rule.Why.AutoScout")), Out)) { return true; }
 		for (int32 Tile : ScoutCandidates(World, P, P.TileIndex))
 		{
-			if (MoveToward(World, Handle, P, Obs, Tile, TEXT("自动探索"), Out)) { Job.TargetTile = Tile; return true; }
+			if (MoveToward(World, Handle, P, Obs, Tile, XWText::Str(TEXT("Rule.Why.AutoScout")), Out)) { Job.TargetTile = Tile; return true; }
 		}
 		OutWhyEnd.Set(TEXT("NothingToScout"));
 		return false;
@@ -1268,19 +1268,19 @@ namespace
 			auto Ctx = [](void* C) -> FPersonTreeContext& { return *static_cast<FPersonTreeContext*>(C); };
 			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("Execute"), EAITreeNodeType::Action,
 				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); return TryExecute(X.World, X.Handle, X.Stats); },
-				TEXT("同一格或挨着有倒下的敌人就处决（挨着先走过去，f2）"));
+				TEXT("AITree.Person.Execute"));
 			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("CaptureCity"), EAITreeNodeType::Action,
 				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); return TryCapture(X.World, X.Handle, X.Stats); },
-				TEXT("挨着交战国城防空了的城就进城占（f5）"));
+				TEXT("AITree.Person.CaptureCity"));
 			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("OnEnemyNear"), EAITreeNodeType::Action,
 				[Ctx](void* C) { return PersonOnThreat(Ctx(C)); },
-				TEXT("「遇敌回撤距离」内看得见站着的敌人：附近人够就打；出征的人不够接着走（不算做成），别的人不够就放下工作回城（f1、f4）"));
+				TEXT("AITree.Person.OnEnemyNear"));
 			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("DoJob"), EAITreeNodeType::Action,
 				[Ctx](void* C) { return PersonDoJob(Ctx(C)); },
-				TEXT("有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）"));
+				TEXT("AITree.Person.DoJob"));
 			XWAITree::RegisterLeaf(EAITreeKind::Person, TEXT("ReturnToCity"), EAITreeNodeType::Action,
-				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); ReturnHome(X.World, X.Handle, X.P, X.GetObs(), TEXT("没有工作"), X.Out); return true; },
-				TEXT("回最近的本国城：挨着就进城，否则朝它走"));
+				[Ctx](void* C) { FPersonTreeContext& X = Ctx(C); ReturnHome(X.World, X.Handle, X.P, X.GetObs(), XWText::Str(TEXT("Rule.Why.NoJob")), X.Out); return true; },
+				TEXT("AITree.Person.ReturnToCity"));
 		}
 	};
 	FPersonLeaves GPersonLeaves;
@@ -1461,11 +1461,11 @@ namespace
 		return Best;
 	}
 
-	FString ImproveWhy(const FXWWorld& World, const FImproveTarget& T)
+	FString ImproveWhy(const FXWWorld& World, const FImproveTarget& T, bool bShowGain = true)
 	{
 		const FImprovementDef* Def = XWImprovements::Find(T.Id);
 		const FHexOffset O = World.GetGrid().ToOffset(T.Tile);
-		return FString::Printf(TEXT("去 [%d, %d] 建%s：收益 +%.1f%s"), O.Col, O.Row, Def ? *Def->DisplayName : *T.Id.ToString(), T.Gain, T.bWorked ? TEXT("（正在耕作）") : TEXT(""));
+		return XWText::Fmt(bShowGain ? TEXT("Rule.Why.ImproveGo") : TEXT("Rule.Why.ImproveGoNoGain"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Improvement"), FText::FromString(Def ? Def->DisplayName : T.Id.ToString()), TEXT("Gain"), XWText::Num(T.Gain, 1), TEXT("Worked"), FText::FromString(T.bWorked ? XWText::Str(TEXT("Rule.Why.Worked")) : FString()));
 	}
 
 	/** 精英选了「留在城里」（g6b）：派人树的各个叶子不派他出去 */
@@ -1576,7 +1576,7 @@ namespace
 	FString SiteWhy(const FXWWorld& World, const FSiteChoice& S)
 	{
 		const FHexOffset O = World.GetGrid().ToOffset(S.Tile);
-		return FString::Printf(TEXT("去 [%d, %d] 建城：城址分 %.1f，离派出城 %d 格，折后 %.1f"), O.Col, O.Row, S.Raw, S.Distance, S.Score);
+		return XWText::Fmt(TEXT("Rule.Why.FoundCityGo"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Raw"), XWText::Num(S.Raw, 1), TEXT("Distance"), XWText::Int(S.Distance), TEXT("Score"), XWText::Num(S.Score, 1));
 	}
 
 	/** 派人去建城：律令解开、本文明在外准备建城的人没到上限；从人口最多、人口够的城派（同样受外派上限约束） */
@@ -1634,7 +1634,7 @@ namespace
 		{
 			if (const FXWCommand* Found = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::FoundCity; }))
 			{
-				Order(Out, *Found, TEXT("到了，建城"));
+				Order(Out, *Found, XWText::Str(TEXT("Rule.Why.FoundCityHere")));
 				return true;
 			}
 			OutWhyEnd.Set(TEXT("CannotFoundHere"));
@@ -1645,7 +1645,7 @@ namespace
 		FSiteChoice Shown;
 		Shown.Tile = Job.TargetTile;
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 建城"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.FoundCityWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToSite"), Fail);
 		return false;
@@ -1712,7 +1712,7 @@ namespace
 			if (const FXWCommand* Build = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Improve && C.Id == Job.Id; }))
 			{
 				const FImprovementDef* Def = XWImprovements::Find(Job.Id);
-				Order(Out, *Build, FString::Printf(TEXT("建%s"), Def ? *Def->DisplayName : *Job.Id.ToString()));
+				Order(Out, *Build, XWText::Fmt(TEXT("Rule.Why.ImproveHere"), TEXT("Improvement"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString())));
 			}
 			return true;   // 建不了（比如这回合没候选）就原地等
 		}
@@ -1721,7 +1721,7 @@ namespace
 		Shown.Tile = Job.TargetTile;
 		Shown.Id = Job.Id;
 		FJobEnd Fail;
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, ImproveWhy(World, Shown).Replace(TEXT("：收益 +0.0"), TEXT("")), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, ImproveWhy(World, Shown, /*bShowGain*/ false), Out, &Fail)) { return true; }
 		// 一时走不了（被人堵着）先原地等；从派出或换目标起等够「工作最多等」回合才放弃
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
@@ -1815,7 +1815,7 @@ namespace
 	FString ExploreWhy(const FXWWorld& World, const FExploreChoice& C)
 	{
 		const FHexOffset O = World.GetGrid().ToOffset(C.Tile);
-		return FString::Printf(TEXT("去 [%d, %d] 探查藏宝点：离派出城 %d 格"), O.Col, O.Row, C.Distance);
+		return XWText::Fmt(TEXT("Rule.Why.ExploreGo"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Distance"), XWText::Int(C.Distance));
 	}
 
 	/** 派人去探查：本文明在外探查的没到上限；每座还能外派的城看离它最近的能去的点，挑属性最合适的人（按地形猜类型） */
@@ -1871,7 +1871,7 @@ namespace
 			Job.Home = CityHandle;
 			Job.TargetTile = Site.Tile;
 			Job.SinceTurn = World.GetCurrentTurn();
-			SendOut(World, Stats, Pick, Job, ExploreWhy(World, Site) + FString::Printf(TEXT("，判定属性 %.1f"), Best));
+			SendOut(World, Stats, Pick, Job, ExploreWhy(World, Site) + XWText::Fmt(TEXT("Rule.Why.ExploreScore"), TEXT("Score"), XWText::Num(Best, 1)));
 		}
 	}
 
@@ -1906,14 +1906,14 @@ namespace
 			if (Site && Site->Explorer == Handle) { return true; }   // 在探：站着等结算
 			if (const FXWCommand* Explore = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Explore; }))
 			{
-				Order(Out, *Explore, TEXT("到了，探查藏宝点"));
+				Order(Out, *Explore, XWText::Str(TEXT("Rule.Why.ExploreHere")));
 			}
 			return true;   // 这回合下不了（比如没候选）就原地等
 		}
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 		FJobEnd Fail;
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 探查藏宝点"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.ExploreWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
@@ -1998,7 +1998,7 @@ namespace
 	FString PreachWhy(const FXWWorld& World, const FPreachChoice& C)
 	{
 		const FCity* City = World.GetCities().Find(C.City);
-		return FString::Printf(TEXT("去「%s」传教：离派出城 %d 格"), City ? *City->Name : TEXT("?"), C.Distance);
+		return XWText::Fmt(TEXT("Rule.Why.PreachGo"), TEXT("City"), FText::FromString(City ? City->Name : FString(TEXT("?"))), TEXT("Distance"), XWText::Int(C.Distance));
 	}
 
 	/** 派人去传教：解开秘传、有主神、本文明在外传教的没到上限；在各座还能外派的城里，取离目标城最近的那一对派（城里布道最高的人） */
@@ -2048,7 +2048,7 @@ namespace
 		Job.TargetCity = Best.City;
 		Job.TargetTile = Best.Spot;
 		Job.SinceTurn = World.GetCurrentTurn();
-		SendOut(World, Stats, BestWho, Job, PreachWhy(World, Best) + FString::Printf(TEXT("，布道 %.1f"), XWMissionary::GetPreach(World, BestWho)));
+		SendOut(World, Stats, BestWho, Job, PreachWhy(World, Best) + XWText::Fmt(TEXT("Rule.Why.PreachScore"), TEXT("Preach"), XWText::Num(XWMissionary::GetPreach(World, BestWho), 1)));
 	}
 
 	/**
@@ -2089,7 +2089,7 @@ namespace
 		{
 			if (const FXWCommand* Preach = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Preach && C.City == Job.TargetCity; }))
 			{
-				Order(Out, *Preach, FString::Printf(TEXT("对「%s」传教"), *Target->Name));
+				Order(Out, *Preach, XWText::Fmt(TEXT("Rule.Why.PreachHere"), TEXT("City"), FText::FromString(Target->Name)));
 				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的判定
 			}
 			return true;   // 这回合下不了（比如行动用完）就原地等
@@ -2101,7 +2101,7 @@ namespace
 			if (Again.City == Job.TargetCity) { Job.TargetTile = Again.Spot; }   // 同一座城换一格落脚
 		}
 		FJobEnd Fail;
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去「%s」传教"), *Target->Name), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.PreachWalk"), TEXT("City"), FText::FromString(Target->Name)), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
@@ -2273,8 +2273,8 @@ namespace
 					Job.TargetTile = Spots[I];
 					Job.Id = Inst.Id;
 					Job.SinceTurn = World.GetCurrentTurn();
-					SendOut(World, Stats, Team[I], Job, FString::Printf(TEXT("去闯神迹「%s」（%d 档，第 %d 关）：%d 人一队，这一关预计成功率 %.0f%%"),
-						Def ? *Def->DisplayName : *Inst.Id.ToString(), Tier, Stage + 1, Team.Num(), Chance * 100.0f));
+					SendOut(World, Stats, Team[I], Job, XWText::Fmt(TEXT("Rule.Why.TrialGo"),
+						TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
 				}
 				return;   // 一回合派一队
 			}
@@ -2343,7 +2343,7 @@ namespace
 				FXWCommand C = *Trial;
 				for (FPersonHandle H : Here) { if (H != Handle) { C.People.Add(H); } }
 				const FLandmarkDef* Def = XWLandmarks::Find(Job.Id);
-				Order(Out, C, FString::Printf(TEXT("闯神迹「%s」第 %d 关，%d 人"), Def ? *Def->DisplayName : *Job.Id.ToString(), XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) + 1, Here.Num()));
+				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.TrialHere"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString()), TEXT("Stage"), XWText::Int(XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) + 1), TEXT("Team"), XWText::Int(Here.Num())));
 				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的结果
 			}
 			return true;
@@ -2358,7 +2358,7 @@ namespace
 		}
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 		FJobEnd Fail;
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 闯神迹"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.TrialWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		if (bLeader) { Disband(); }
@@ -2445,9 +2445,9 @@ namespace
 	{
 		const XWAIRules::FTacticDef* Tactic = TacticOf(Intent);
 		if (!Intent || (!Tactic && !Intent->Focus.IsSet())) { return Why; }
-		FString Head = FString::Printf(TEXT("战术「%s」"), Tactic ? *Tactic->Name : TEXT("照规则"));
-		if (const FPerson* F = Intent->Focus.IsSet() ? World.GetEntities().FindPerson(Intent->Focus) : nullptr) { Head += TEXT("，集火") + F->Name; }
-		return Head + TEXT("：") + Why;
+		FString Head = XWText::Fmt(TEXT("Rule.Why.Tactic"), TEXT("Tactic"), FText::FromString(Tactic ? Tactic->Name : XWText::Str(TEXT("Rule.Why.TacticDefault"))));
+		if (const FPerson* F = Intent->Focus.IsSet() ? World.GetEntities().FindPerson(Intent->Focus) : nullptr) { Head += XWText::Fmt(TEXT("Rule.Why.Focus"), TEXT("Name"), FText::FromString(F->Name)); }
+		return XWText::Fmt(TEXT("Rule.Why.TacticLine"), TEXT("Head"), FText::FromString(Head), TEXT("Why"), FText::FromString(Why));
 	}
 
 	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World, const FBattleIntent* Intent = nullptr)
@@ -2482,7 +2482,7 @@ namespace
 		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
 		{
 			FXWCommand C = *Attack;
-			C.Reason = TacticWhy(World, Intent, TEXT("射程内有敌人，打"));
+			C.Reason = TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.ShootInRange")));
 			bOutAttacked = IssueOne(World, Stats, C);
 			return bOutAttacked;
 		}
@@ -2509,7 +2509,7 @@ namespace
 		}
 		if (!Step) { return false; }
 		FXWCommand M = *Step;
-		M.Reason = TacticWhy(World, Intent, TEXT("走到能打到敌人的地方"));
+		M.Reason = TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.MoveToShoot")));
 		if (!IssueOne(World, Stats, M)) { return false; }
 		P = World.GetEntities().FindPerson(H);
 		if (!P) { return true; }
@@ -2517,7 +2517,7 @@ namespace
 		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
 		{
 			FXWCommand C = *Attack;
-			C.Reason = TacticWhy(World, Intent, TEXT("走过去以后打"));
+			C.Reason = TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.ShootAfterMove")));
 			bOutAttacked = IssueOne(World, Stats, C);
 		}
 		return true;
@@ -2538,7 +2538,7 @@ namespace
 		}
 		if (!Goal) { return false; }
 		TArray<FXWCommand> Out;
-		if (!MoveToward(World, H, *P, Obs, Goal->Tile, TacticWhy(World, Intent, TEXT("打不着，往敌人那边走")), Out)) { return false; }
+		if (!MoveToward(World, H, *P, Obs, Goal->Tile, TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.Advance"))), Out)) { return false; }
 		bool bAny = false;
 		for (const FXWCommand& Order : Out) { bAny |= IssueOne(World, Stats, Order); }
 		return bAny;
@@ -2570,7 +2570,7 @@ namespace
 				if (!TryCapture(X.World, X.Handle, X.Stats)) { return false; }
 				X.bActed = true;
 				return true;
-			}, TEXT("挨着交战国城防空了的城就进城占（f5），算出过手"));
+			}, TEXT("AITree.Battle.CaptureCity"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Fight"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2583,14 +2583,14 @@ namespace
 				if (!bFought && Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Never) { bFought = AdvanceOnEnemy(X.World, X.Handle, X.Stats, X.Intent); }   // 「进攻」：打不着也往前走
 				if (X.Intent) { X.Stats.TacticOrders += X.Stats.Succeeded - Before; }
 				return bFought;
-			}, TEXT("射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手。有战术意图时先打集火目标，「守城」只打城边的，「撤退」不打，「进攻」打不着就往敌人那边走（g6a）"));
+			}, TEXT("AITree.Battle.Fight"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Execute"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
 				if (!TryExecute(X.World, X.Handle, X.Stats)) { return false; }
 				X.bActed = true;
 				return true;
-			}, TEXT("挨着倒下的敌人就处决（f2），算出过手"));
+			}, TEXT("AITree.Battle.Execute"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Retreat"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2605,13 +2605,13 @@ namespace
 				const bool bExpedition = Job && Job->Kind == EPersonJobKind::Expedition;   // 出征的人不撤，照出征的规矩接着朝目标走（f4）
 				if (!bForce && (!bEnemySeen || bExpedition)) { return false; }
 				TArray<FXWCommand> Out;
-				ReturnHome(X.World, X.Handle, *P, Obs, TacticWhy(X.World, X.Intent, bForce ? TEXT("撤") : TEXT("交战中打不着，撤")), Out);
+				ReturnHome(X.World, X.Handle, *P, Obs, TacticWhy(X.World, X.Intent, bForce ? XWText::Str(TEXT("Rule.Why.Retreat")) : XWText::Str(TEXT("Rule.Why.RetreatOutOfReach"))), Out);
 				++X.Stats.BattleRetreats;
 				const int32 Before = X.Stats.Succeeded;
 				for (const FXWCommand& Order : Out) { IssueOne(X.World, X.Stats, Order); }
 				if (X.Intent) { X.Stats.TacticOrders += X.Stats.Succeeded - Before; }
 				return true;
-			}, TEXT("看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）"));
+			}, TEXT("AITree.Battle.Retreat"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("AsPerson"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2622,7 +2622,7 @@ namespace
 				DecidePerson(X.World, X.Handle, *P, X.Stats, Out);
 				for (const FXWCommand& Order : Out) { IssueOne(X.World, X.Stats, Order); }
 				return true;
-			}, TEXT("跑「普通人」那棵树：做手上的工作，没工作就回城"));
+			}, TEXT("AITree.Battle.AsPerson"));
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Pass"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
@@ -2632,11 +2632,11 @@ namespace
 				FXWCommand Pass;
 				Pass.Verb = ECommandVerb::Pass;
 				Pass.Issuer = X.Handle;
-				Pass.Reason = TEXT("这回合没出手，空过");
+				Pass.Reason = XWText::Str(TEXT("Rule.Why.Pass"));
 				if (!IssueOne(X.World, X.Stats, Pass)) { return false; }
 				++X.Stats.BattlePasses;
 				return true;
-			}, TEXT("这回合没出过手、还轮到他就空过，免得出手队列卡住"));
+			}, TEXT("AITree.Battle.Pass"));
 		}
 	};
 	FBattleLeaves GBattleLeaves;
@@ -2686,7 +2686,7 @@ namespace
 							FRuleStats& CityStats = World.RuleStats.FindOrAdd(City->Civilization);
 							if (CityStats.ByVerb.Num() == 0) { CityStats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 							FXWCommand C = *Shot;
-							C.Reason = TEXT("交战中轮到城，射程内有敌人，城出手");
+							C.Reason = XWText::Str(TEXT("Rule.Why.CityTurnShoots"));
 							IssueOne(World, CityStats, C);
 						}
 					}
@@ -2747,7 +2747,7 @@ namespace
 		FXWCommand C;
 		C.Verb = ECommandVerb::EnterCity;
 		C.Issuer = H;
-		C.Reason = TEXT("挨着交战国城防空了的城，进城占");
+		C.Reason = XWText::Str(TEXT("Rule.Why.Capture"));
 		return IssueOne(World, Stats, C);
 	}
 
@@ -2775,7 +2775,7 @@ namespace
 		if (const FXWCommand* Exec = FindExecute(Obs))
 		{
 			FXWCommand C = *Exec;
-			C.Reason = TEXT("倒下的敌人就在脚下，处决");
+			C.Reason = XWText::Str(TEXT("Rule.Why.ExecuteHere"));
 			return IssueOne(World, Stats, C);
 		}
 		for (const FObservedPerson& O : Obs.People)
@@ -2784,13 +2784,13 @@ namespace
 			const FXWCommand* Step = Obs.Actions.FindByPredicate([&O](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == O.Tile; });
 			if (!Step) { continue; }
 			FXWCommand M = *Step;
-			M.Reason = TEXT("走到倒下的敌人那一格");
+			M.Reason = XWText::Str(TEXT("Rule.Why.WalkToFallen"));
 			if (!IssueOne(World, Stats, M)) { continue; }
 			Obs = XWObserve::ObservePerson(World, H);
 			if (const FXWCommand* Exec = FindExecute(Obs))
 			{
 				FXWCommand C = *Exec;
-				C.Reason = TEXT("处决倒下的敌人");
+				C.Reason = XWText::Str(TEXT("Rule.Why.Execute"));
 				return IssueOne(World, Stats, C);
 			}
 			return false;
@@ -2847,7 +2847,7 @@ namespace
 			Job.TargetTile = Tile;
 			Job.SinceTurn = World.GetCurrentTurn();
 			const FHexOffset O = World.GetGrid().ToOffset(Tile);
-			const FString Why = FString::Printf(TEXT("去 [%d, %d] 救倒下的「%s」"), O.Col, O.Row, *World.GetEntities().FindPerson(D)->Name);
+			const FString Why = XWText::Fmt(TEXT("Rule.Why.RescueGo"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Name"), FText::FromString(World.GetEntities().FindPerson(D)->Name));
 
 			// ① 地图上的本国人：最近的、没交战、不是商人、站着、走得到
 			FPersonHandle Near;
@@ -2904,14 +2904,14 @@ namespace
 		{
 			if (const FXWCommand* Rescue = Obs.Actions.FindByPredicate([Target](const FXWCommand& C) { return C.Verb == ECommandVerb::RescueFallen && C.Target == Target; }))
 			{
-				Order(Out, *Rescue, TEXT("救起倒下的本国人，送回城"));
+				Order(Out, *Rescue, XWText::Str(TEXT("Rule.Why.RescueHere")));
 			}
 			return true;
 		}
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 		FJobEnd Fail;
-		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, FString::Printf(TEXT("去 [%d, %d] 救人"), O.Col, O.Row), Out, &Fail)) { return true; }
+		if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.RescueWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
 		if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
 		OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 		return false;
@@ -2977,14 +2977,14 @@ namespace
 			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
 			if (!(bFar || bCrusade) || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
 			const int32 D = NearestCityDist(M->TileIndex);
-			if (D <= (bFar ? Range : World.OracleParams.NestRange)) { Targets.Add({ Nest.Mother, M->TileIndex, D, bFar ? TEXT("清巢") : TEXT("讨伐巢母（神谕）") }); }
+			if (D <= (bFar ? Range : World.OracleParams.NestRange)) { Targets.Add({ Nest.Mother, M->TileIndex, D, bFar ? XWText::Str(TEXT("Rule.Why.ClearNest")) : XWText::Str(TEXT("Rule.Why.HuntNestMother")) }); }
 		}
 		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
 		{
 			const FPerson* G = World.GetEntities().FindPerson(Site.Guardian);
 			if (!bFar || Site.Kind != ETreasureKind::Barrow || !Site.bRevealed || !G || !G->IsOnMap() || !G->IsStanding() || !IsMapOf(World, Site.Map, CivHandle)) { continue; }
 			const int32 D = NearestCityDist(G->TileIndex);
-			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, TEXT("打古冢守墓者") }); }
+			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, XWText::Str(TEXT("Rule.Why.Guardian")) }); }
 		}
 		const int32 Edge = (int32)XWAIRules::GetThreshold(TEXT("CityMonsterRange"));
 		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪和失控者；进了本国领土的交战国的人（f5）
@@ -2994,11 +2994,11 @@ namespace
 			const int32 D = NearestCityDist(T.Value);
 			if (M->IsMonster() || M->bRogue)
 			{
-				if (D <= Edge) { Targets.Add({ T.Key, T.Value, D, M->IsMonster() ? TEXT("迎击城边的怪") : TEXT("迎击城边的失控者") }); }
+				if (D <= Edge) { Targets.Add({ T.Key, T.Value, D, M->IsMonster() ? XWText::Str(TEXT("Rule.Why.MonsterAtCity")) : XWText::Str(TEXT("Rule.Why.MadAtCity")) }); }
 				continue;
 			}
 			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T.Value));
-			if (Owner && Owner->Civilization == CivHandle) { Targets.Add({ T.Key, T.Value, D, TEXT("迎击进了领土的敌人") }); }
+			if (Owner && Owner->Civilization == CivHandle) { Targets.Add({ T.Key, T.Value, D, XWText::Str(TEXT("Rule.Why.Intruder")) }); }
 		}
 		Algo::StableSortBy(Targets, [](const FExpeditionTarget& T) { return T.Distance; });
 		return Targets;
@@ -3101,10 +3101,10 @@ namespace
 			Job.Kind = EPersonJobKind::Expedition;
 			Job.Home = FromHandle;
 			Job.TargetTile = T.Tile;
-			Job.Id = FName(*FString::Printf(TEXT("出征_%d_%d"), World.GetCurrentTurn(), T.Tile));
+			Job.Id = FName(*FString::Printf(TEXT("Expedition_%d_%d"), World.GetCurrentTurn(), T.Tile));
 			Job.SinceTurn = World.GetCurrentTurn();
 			const FPerson* M = World.GetEntities().FindPerson(T.Enemy);
-			const FString Why = FString::Printf(TEXT("%s：「%s」那一群要 %d 人，%d 人一队"), *T.What, M ? *M->Name : TEXT("?"), Need, Squad.Num());
+			const FString Why = XWText::Fmt(TEXT("Rule.Why.Expedition"), TEXT("What"), FText::FromString(T.What), TEXT("Target"), FText::FromString(M ? M->Name : FString(TEXT("?"))), TEXT("Need"), XWText::Int(Need), TEXT("Squad"), XWText::Int(Squad.Num()));
 			int32 Sent = 0;
 			for (FPersonHandle H : Squad) { if (SendOut(World, Stats, H, Job, Why)) { ++Sent; } }
 			if (Sent > 0) { ++Stats.Expeditions; }
@@ -3180,7 +3180,7 @@ namespace
 		{
 			if (T == INDEX_NONE || T == P.TileIndex) { continue; }
 			FJobEnd Fail;
-			if (MoveToward(World, Handle, *Self, Obs, T, FString::Printf(TEXT("出征，朝目标走（离它 %d 格）"), Dist), Out, &Fail)) { return true; }
+			if (MoveToward(World, Handle, *Self, Obs, T, XWText::Fmt(TEXT("Rule.Why.ExpeditionWalk"), TEXT("Distance"), XWText::Int(Dist)), Out, &Fail)) { return true; }
 		}
 		return true;   // 一时走不了：原地等（超时会收队）
 	}
@@ -3258,8 +3258,8 @@ namespace
 			if (NetFood(World, CityHandle, City) - TileFood < 0.0f) { return FPersonHandle(); }
 		}
 		OutWhy = PickWork == INDEX_NONE
-			? FString::Printf(TEXT("当专家值 %.1f，没分到地（空着的最好一格 %.1f）"), Value, Opportunity)
-			: FString::Printf(TEXT("当专家值 %.1f，比耕的那格与空着的最好一格（%.1f）强"), Value, Opportunity);
+			? XWText::Fmt(TEXT("Rule.Why.SpecialistNoTile"), TEXT("Value"), XWText::Num(Value, 1), TEXT("Best"), XWText::Num(Opportunity, 1))
+			: XWText::Fmt(TEXT("Rule.Why.SpecialistBetter"), TEXT("Value"), XWText::Num(Value, 1), TEXT("Best"), XWText::Num(Opportunity, 1));
 		return Pick;
 	}
 
@@ -3297,14 +3297,14 @@ namespace
 					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
 					if (Free - Value >= MinGain)
 					{
-						Why = FString::Printf(TEXT("空着的地（%.1f）比当专家（%.1f）强"), Free, Value);
+						Why = XWText::Fmt(TEXT("Rule.Why.TileBetter"), TEXT("Free"), XWText::Num(Free, 1), TEXT("Value"), XWText::Num(Value, 1));
 					}
 					else if (bConvertHere && P->BelievedGod.IsSet())
 					{
 						FString Unused;
 						TSet<FPersonHandle> Skip = LeftThisTurn;
 						Skip.Add(H);
-						if (FindStaff(World, CityHandle, *City, *Civ, King, Value, true, Skip, Unused).IsSet()) { Why = TEXT("已经有信仰，让没有信仰的人来皈依"); }
+						if (FindStaff(World, CityHandle, *City, *Civ, King, Value, true, Skip, Unused).IsSet()) { Why = XWText::Str(TEXT("Rule.Why.LetUnbelieverConvert")); }
 					}
 					if (Why.IsEmpty()) { continue; }
 					FXWCommand C;
@@ -3328,7 +3328,7 @@ namespace
 					C.Issuer = Pick;
 					C.City = CityHandle;
 					C.Tile = World.GetDistricts().Find(DH)->TileIndex;
-					C.Reason = FString::Printf(TEXT("到%s当%s：%s"), GetDistrictTypeName(Type), XWSpecialist::GetSpecialistName(Type), *Why);
+					C.Reason = XWText::Fmt(TEXT("Rule.Why.Specialist"), TEXT("District"), FText::FromString(GetDistrictTypeName(Type)), TEXT("Specialist"), FText::FromString(XWSpecialist::GetSpecialistName(Type)), TEXT("Why"), FText::FromString(Why));
 					if (!IssueOne(World, Stats, C)) { break; }
 				}
 			}
@@ -3422,7 +3422,7 @@ namespace
 			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Best), Skills);
 			Skill = Skills.Num() > 0 ? Skills[0] : nullptr;
 		}
-		C.Reason = FString::Printf(TEXT("理性容量 %.0f（候选里最高），吃配方的 %d 件安抚物，神赐术式「%s」"), BestCapacity, BestItems.Num(), Skill ? *Skill->Name : *BestSkill.ToString());
+		C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Capacity"), XWText::Num(BestCapacity), TEXT("Items"), XWText::Int(BestItems.Num()), TEXT("Skill"), FText::FromString(Skill ? Skill->Name : BestSkill.ToString()));
 		IssueOne(World, Stats, C);
 	}
 
@@ -3456,7 +3456,7 @@ namespace
 				C.Issuer = H;
 				C.Slot = 0;
 				C.Id = Skill;
-				C.Reason = FString::Printf(TEXT("槽 1 空着，装已解开的「%s」（术式表里第一条能装的）"), Def ? *Def->Name : *Skill.ToString());
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.SlotSkill"), TEXT("Skill"), FText::FromString(Def ? Def->Name : Skill.ToString()));
 				IssueOne(World, Stats, C);
 				break;
 			}
@@ -3514,8 +3514,8 @@ namespace
 				C.Item = Item;
 				const FItemInstance* Old = Worn.IsSet() ? World.Items.Find(Worn) : nullptr;
 				const FEquipmentDef* OldDef = Old ? XWEquipment::Find(Old->DefId) : nullptr;
-				C.Reason = FString::Printf(TEXT("穿「%s」（加值 %.1f）%s"), *Def->Name, Value,
-					OldDef ? *FString::Printf(TEXT("，换下「%s」（%.1f）"), *OldDef->Name, WornValue) : TEXT("，这个槽原来空着"));
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.Equip"), TEXT("Item"), FText::FromString(Def->Name), TEXT("Value"), XWText::Num(Value, 1), TEXT("Old"), FText::FromString(
+					OldDef ? XWText::Fmt(TEXT("Rule.Why.EquipReplace"), TEXT("Item"), FText::FromString(OldDef->Name), TEXT("Value"), XWText::Num(WornValue, 1)) : XWText::Str(TEXT("Rule.Why.EquipEmptySlot"))));
 				if (IssueOne(World, Stats, C)) { break; }
 			}
 		}
@@ -3559,10 +3559,10 @@ namespace
 	{
 		switch (Guess)
 		{
-		case EExploreGuess::Water:   return TEXT("看着像沉船");
-		case EExploreGuess::Village: return TEXT("看着像弃村");
-		case EExploreGuess::Hills:   return TEXT("丘陵上，可能是浅窟");
-		default:                     return TEXT("看不出是什么");
+		case EExploreGuess::Water:   return XWText::Ptr(TEXT("Rule.Why.GuessWater"));
+		case EExploreGuess::Village: return XWText::Ptr(TEXT("Rule.Why.GuessVillage"));
+		case EExploreGuess::Hills:   return XWText::Ptr(TEXT("Rule.Why.GuessHills"));
+		default:                     return XWText::Ptr(TEXT("Rule.Why.GuessUnknown"));
 		}
 	}
 
@@ -3645,8 +3645,8 @@ namespace
 				for (int32 I = 0; I < Downed.Num() && I < K; ++I)
 				{
 					const FPerson* D = World.GetEntities().FindPerson(Downed[I]);
-					AddJob(EPersonJobKind::Rescue, D->TileIndex, FCityHandle(), NAME_None, FString::Printf(TEXT("去 %s 救倒下的「%s」（离城 %d 格）"),
-						*TileAt(World, D->TileIndex), *D->Name, World.GetGrid().GetDistance(Origin, D->TileIndex)));
+					AddJob(EPersonJobKind::Rescue, D->TileIndex, FCityHandle(), NAME_None, XWText::Fmt(TEXT("Rule.Why.EliteRescue"),
+						TEXT("Tile"), FText::FromString(TileAt(World, D->TileIndex)), TEXT("Name"), FText::FromString(D->Name), TEXT("Distance"), XWText::Int(World.GetGrid().GetDistance(Origin, D->TileIndex))));
 				}
 			}
 			// 出征：已经有队在打的那一群就加入那一队；没有就带队新开一队（队友照规则配，人数按敌群算）
@@ -3673,8 +3673,8 @@ namespace
 					{
 						if (Joined.Contains(TeamId)) { continue; }
 						Joined.Add(TeamId);
-						AddJob(EPersonJobKind::Expedition, TeamTile, FCityHandle(), TeamId, FString::Printf(TEXT("加入正在出征的队（%s「%s」，现在 %d 人）"),
-							*T.What, M ? *M->Name : TEXT("?"), ExpeditionTeam(World, TeamId).Num()));
+						AddJob(EPersonJobKind::Expedition, TeamTile, FCityHandle(), TeamId, XWText::Fmt(TEXT("Rule.Why.EliteJoinExpedition"),
+							TEXT("What"), FText::FromString(T.What), TEXT("Target"), FText::FromString(M ? M->Name : FString(TEXT("?"))), TEXT("Team"), XWText::Int(ExpeditionTeam(World, TeamId).Num())));
 						++Listed;
 						continue;
 					}
@@ -3684,8 +3684,8 @@ namespace
 					if (QuotaRoom(World, Home, *City) < Need) { continue; }
 					TArray<FPersonHandle> Squad;
 					if (!PickSquad(World, *City, King, Need, bExtra, Elite, Squad)) { continue; }
-					AddJob(EPersonJobKind::Expedition, T.Tile, FCityHandle(), FName(*FString::Printf(TEXT("出征_%d_%d"), World.GetCurrentTurn(), T.Tile)),
-						FString::Printf(TEXT("带队%s「%s」（%s，那一群要 %d 人，队友照规则配）"), *T.What, M ? *M->Name : TEXT("?"), *TileAt(World, T.Tile), Need));
+					AddJob(EPersonJobKind::Expedition, T.Tile, FCityHandle(), FName(*FString::Printf(TEXT("Expedition_%d_%d"), World.GetCurrentTurn(), T.Tile)),
+						XWText::Fmt(TEXT("Rule.Why.EliteLeadExpedition"), TEXT("What"), FText::FromString(T.What), TEXT("Target"), FText::FromString(M ? M->Name : FString(TEXT("?"))), TEXT("Tile"), FText::FromString(TileAt(World, T.Tile)), TEXT("Need"), XWText::Int(Need)));
 					++Listed;
 				}
 			}
@@ -3695,7 +3695,7 @@ namespace
 			{
 				for (const FSiteChoice& S : CitySites(World, CivHandle, Origin, Ring, Taken, Elite, K))
 				{
-					AddJob(EPersonJobKind::FoundCity, S.Tile, FCityHandle(), NAME_None, FString::Printf(TEXT("去 %s 建城（城址分 %.1f，离城 %d 格）"), *TileAt(World, S.Tile), S.Raw, S.Distance));
+					AddJob(EPersonJobKind::FoundCity, S.Tile, FCityHandle(), NAME_None, XWText::Fmt(TEXT("Rule.Why.EliteFoundCity"), TEXT("Tile"), FText::FromString(TileAt(World, S.Tile)), TEXT("Raw"), XWText::Num(S.Raw, 1), TEXT("Distance"), XWText::Int(S.Distance)));
 				}
 			}
 			// 探查：他去合适的（同 d5 的属性判定）
@@ -3708,8 +3708,8 @@ namespace
 					const EExploreGuess Guess = GuessKind(World, CivHandle, C.Tile);
 					const float Score = ExplorerScore(*P, Guess);
 					if (Score < 0.0f || !ReachableFrom(World, CivHandle, Ring, C.Tile, Elite)) { continue; }
-					AddJob(EPersonJobKind::Explore, C.Tile, FCityHandle(), NAME_None, FString::Printf(TEXT("去 %s 探查藏宝点（离城 %d 格，%s，你的判定属性 %.1f）"),
-						*TileAt(World, C.Tile), C.Distance, GuessText(Guess), Score));
+					AddJob(EPersonJobKind::Explore, C.Tile, FCityHandle(), NAME_None, XWText::Fmt(TEXT("Rule.Why.EliteExplore"),
+						TEXT("Tile"), FText::FromString(TileAt(World, C.Tile)), TEXT("Distance"), XWText::Int(C.Distance), TEXT("Guess"), FText::FromString(GuessText(Guess)), TEXT("Score"), XWText::Num(Score, 1)));
 					++Listed;
 				}
 			}
@@ -3719,8 +3719,8 @@ namespace
 				for (const FPreachChoice& C : PreachTargets(World, CivHandle, Origin, Ring, Elite, FCityHandle(), K))
 				{
 					const FCity* Target = World.GetCities().Find(C.City);
-					AddJob(EPersonJobKind::Preach, C.Spot, C.City, NAME_None, FString::Printf(TEXT("去「%s」传教（离城 %d 格，你的布道 %.1f）"),
-						Target ? *Target->Name : TEXT("?"), C.Distance, XWMissionary::GetPreach(World, Elite)));
+					AddJob(EPersonJobKind::Preach, C.Spot, C.City, NAME_None, XWText::Fmt(TEXT("Rule.Why.ElitePreach"),
+						TEXT("City"), FText::FromString(Target ? Target->Name : FString(TEXT("?"))), TEXT("Distance"), XWText::Int(C.Distance), TEXT("Preach"), XWText::Num(XWMissionary::GetPreach(World, Elite), 1)));
 				}
 			}
 			// 闯神迹：他带队，队友照规则配
@@ -3746,8 +3746,8 @@ namespace
 					if (Team.Num() == 0) { continue; }
 					const float Chance = XWLandmarkTrials::GetChance(World, Team, Inst.Id, Stage);
 					const FLandmarkDef* Def = XWLandmarks::Find(Inst.Id);
-					AddJob(EPersonJobKind::Trial, Spots[0], FCityHandle(), Inst.Id, FString::Printf(TEXT("去闯神迹「%s」（%d 档，第 %d 关；和规则配的队友 %d 人一队，这一关预计成功率 %.0f%%）"),
-						Def ? *Def->DisplayName : *Inst.Id.ToString(), Tier, Stage + 1, Team.Num(), Chance * 100.0f));
+					AddJob(EPersonJobKind::Trial, Spots[0], FCityHandle(), Inst.Id, XWText::Fmt(TEXT("Rule.Why.EliteTrial"),
+						TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
 					++Listed;
 				}
 			}
@@ -3761,7 +3761,7 @@ namespace
 			{
 				FEliteOption O;
 				O.Kind = FEliteOption::EKind::Promote;
-				O.Text = FString::Printf(TEXT("在「%s」晋升（吃 %d 件安抚物，神赐术式「%s」）"), *City->Name, C.Items.Num(), *SkillName);
+				O.Text = XWText::Fmt(TEXT("Rule.Why.ElitePromote"), TEXT("City"), FText::FromString(City->Name), TEXT("Items"), XWText::Int(C.Items.Num()), TEXT("Skill"), FText::FromString(SkillName));
 				Out.Add(MoveTemp(O));
 			}
 		}
@@ -3769,7 +3769,7 @@ namespace
 		{
 			FEliteOption O;
 			O.Kind = FEliteOption::EKind::Stay;
-			O.Text = TEXT("留在城里（当市民、专家照旧；到下次问你之前不派你出去）");
+			O.Text = XWText::Str(TEXT("Rule.Why.EliteStay"));
 			Out.Add(MoveTemp(O));
 		}
 	}
@@ -3784,7 +3784,7 @@ namespace
 		if (!P || !City) { return false; }
 		const FCivilizationHandle CivHandle = P->Civilization;
 		const FPersonHandle King = XWDiplomacy::GetKing(World, CivHandle);
-		const FString Why = TEXT("精英（大模型）：") + Choice.Text + (Reason.IsEmpty() ? FString() : TEXT("——") + Reason);
+		const FString Why = XWText::Fmt(Reason.IsEmpty() ? TEXT("Rule.Why.EliteChose") : TEXT("Rule.Why.EliteChoseWhy"), TEXT("Choice"), FText::FromString(Choice.Text), TEXT("Reason"), FText::FromString(Reason));
 		if (Choice.Kind == FEliteOption::EKind::Promote)
 		{
 			FXWCommand C;
@@ -3888,18 +3888,18 @@ namespace
 				const int32 Before = X.Stats.Issued;
 				ApplyEliteAnswers(X.World, X.Civ, X.Stats, X.Skip);
 				return X.Stats.Issued > Before;
-			}, TEXT("照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做"));
-			Add(TEXT("Rescue"), &DispatchRescuers, TEXT("派人救倒下的本国人（f2；人命要紧，默认最先）"));
-			Add(TEXT("Expedition"), &DispatchExpedition, TEXT("派一队迎击城边的怪、失控者、进了领土的敌人（f4、f5）"));
-			Add(TEXT("FoundCity"), &DispatchSettler, TEXT("派人出城建新城（d3）"));
-			Add(TEXT("Improve"), &DispatchJobs, TEXT("每座城派人建改良（d2）"));
-			Add(TEXT("Explore"), &DispatchExplorers, TEXT("派人探查藏宝点（d5）"));
-			Add(TEXT("Preach"), &DispatchPreachers, TEXT("派人去别国城传教（d6）"));
-			Add(TEXT("Trial"), &DispatchTrialTeam, TEXT("派一队闯神迹（d7）"));
-			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("城里的人当专家 / 离岗（d4）"));
-			Add(TEXT("Promote"), &PromoteOne, TEXT("有神坛的城里挑一个人晋升（e2）"));
-			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("凡人槽 1 装术式（e3）"));
-			Add(TEXT("Equip"), &EquipFromVault, TEXT("首都库里的装备发给城里的人（e5）"));
+			}, TEXT("AITree.Dispatch.Elites"));
+			Add(TEXT("Rescue"), &DispatchRescuers, TEXT("AITree.Dispatch.Rescue"));
+			Add(TEXT("Expedition"), &DispatchExpedition, TEXT("AITree.Dispatch.Expedition"));
+			Add(TEXT("FoundCity"), &DispatchSettler, TEXT("AITree.Dispatch.FoundCity"));
+			Add(TEXT("Improve"), &DispatchJobs, TEXT("AITree.Dispatch.Improve"));
+			Add(TEXT("Explore"), &DispatchExplorers, TEXT("AITree.Dispatch.Explore"));
+			Add(TEXT("Preach"), &DispatchPreachers, TEXT("AITree.Dispatch.Preach"));
+			Add(TEXT("Trial"), &DispatchTrialTeam, TEXT("AITree.Dispatch.Trial"));
+			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("AITree.Dispatch.Specialist"));
+			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
+			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
+			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));
 		}
 	};
 	FDispatchLeaves GDispatchLeaves;
@@ -4067,10 +4067,10 @@ void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSe
 static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FPersonJob& Job, FString& OutWhy, FItemHandle Map)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsOnMap()) { OutWhy = TEXT("不在地图上"); return false; }
+	if (!P || !P->IsOnMap()) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NotOnMap")); return false; }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(P->Civilization);
-	if (!Civ || !Knowledge) { OutWhy = TEXT("没有文明"); return false; }
+	if (!Civ || !Knowledge) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoCiv")); return false; }
 	if (DelegateThreatNear(World, Person, *P)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.ThreatNearby")); return false; }   // 托管了也会当场停下，不如直接说
 	Job = FPersonJob();
 	Job.Kind = Kind;
@@ -4079,31 +4079,31 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	{
 	case EPersonJobKind::Scout:
 		if (ScoutCandidates(World, *P, INDEX_NONE).Num() > 0) { return true; }
-		OutWhy = FString::Printf(TEXT("%d 格以内没有没探索过的地方"), FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance"))));
+		OutWhy = XWText::Fmt(TEXT("Rule.Delegate.NothingToScout"), TEXT("Distance"), XWText::Int(FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance")))));
 		return false;
 	case EPersonJobKind::Explore:
 	{
 		if (Map.IsSet())   // 指定了哪一卷（玩家介入 E-7c，库页「交给…」）
 		{
 			const FTreasureSite* Site = World.TreasureSites.FindByPredicate([Map](const FTreasureSite& S) { return S.Map == Map; });
-			if (!Site || !IsMapOf(World, Map, P->Civilization)) { OutWhy = TEXT("这不是本文明库里的宝图"); return false; }
-			if (TakenTargets(World, Person).Contains(Site->Tile)) { OutWhy = TEXT("这一处已经托管给别人去探了"); return false; }
-			if (Site->Explorer.IsSet() && Site->Explorer != Person && World.GetEntities().FindPerson(Site->Explorer)) { OutWhy = TEXT("那一处已经有人在探"); return false; }
+			if (!Site || !IsMapOf(World, Map, P->Civilization)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NotOurMap")); return false; }
+			if (TakenTargets(World, Person).Contains(Site->Tile)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.SiteDelegated")); return false; }
+			if (Site->Explorer.IsSet() && Site->Explorer != Person && World.GetEntities().FindPerson(Site->Explorer)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.SiteTaken")); return false; }
 			Job.TargetTile = Site->Tile;
 			return true;
 		}
 		const FExploreChoice C = FindExploreSite(World, P->Civilization, P->TileIndex, { P->TileIndex }, TakenTargets(World, Person), Person);
-		if (C.Tile == INDEX_NONE) { OutWhy = TEXT("附近没有能探的藏宝点（要库里有宝图、见过那一处）"); return false; }
+		if (C.Tile == INDEX_NONE) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoSite")); return false; }
 		Job.TargetTile = C.Tile;
 		return true;
 	}
 	case EPersonJobKind::Preach:
 	{
-		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { OutWhy = TEXT("还没解开秘传"); return false; }
-		if (!Civ->PrimaryGod.IsSet() || P->BelievedGod != Civ->PrimaryGod) { OutWhy = TEXT("他不信本文明的主神"); return false; }
-		if (!CanPreachFor(World, Person, *P, *Civ)) { OutWhy = TEXT("布道不够（要超过凡人的守信）"); return false; }
+		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoMissionary")); return false; }
+		if (!Civ->PrimaryGod.IsSet() || P->BelievedGod != Civ->PrimaryGod) { OutWhy = XWText::Str(TEXT("Rule.Delegate.WrongFaith")); return false; }
+		if (!CanPreachFor(World, Person, *P, *Civ)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.PreachTooLow")); return false; }
 		const FPreachChoice C = FindPreachTarget(World, P->Civilization, P->TileIndex, { P->TileIndex }, Person, FCityHandle());
-		if (!C.City.IsSet()) { OutWhy = TEXT("附近没有能传教的别国城"); return false; }
+		if (!C.City.IsSet()) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoPreachCity")); return false; }
 		Job.TargetCity = C.City;
 		Job.TargetTile = C.Spot;
 		return true;
@@ -4127,7 +4127,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 				}
 			}
 		}
-		OutWhy = bTaken ? TEXT("附近的神迹已经有人在闯") : bWeak ? TEXT("神性不够闯（要多于 档 × 10）") : TEXT("附近没有没通关、走得到的神迹");
+		OutWhy = XWText::Str(bTaken ? TEXT("Rule.Delegate.TrialTaken") : bWeak ? TEXT("Rule.Delegate.TrialWeak") : TEXT("Rule.Delegate.NoTrial"));
 		return false;
 	}
 	case EPersonJobKind::Rescue:
@@ -4150,11 +4150,11 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 			Job.TargetTile = Tile;
 			return true;
 		}
-		OutWhy = TEXT("附近没有倒下的本国人");
+		OutWhy = XWText::Str(TEXT("Rule.Delegate.NoDowned"));
 		return false;
 	}
 	default:
-		OutWhy = TEXT("不能托管这种工作");
+		OutWhy = XWText::Str(TEXT("Rule.Delegate.CannotDelegate"));
 		return false;
 	}
 }

@@ -76,7 +76,7 @@ using FAITreeDecisionFn = TFunction<bool(void* Context, const FString& Decision)
 
 namespace XWAITree
 {
-	/** 注册一个叶子（静态初始化时调；同一种树里名字不能重复）。`Type` 只能是动作或条件 */
+	/** 注册一个叶子（静态初始化时调；同一种树里名字不能重复）。`Type` 只能是动作或条件。`Note` 是说明的文字表键（`AITree.<树>.<叶子>`，日语版 T-5e）：登记时文字表还没读，查询时（`GetLeaves`、树的说明）才取文字 */
 	XWCORE_API void RegisterLeaf(EAITreeKind Kind, const FString& Name, EAITreeNodeType Type, FAITreeLeafFn Fn, const FString& Note);
 
 	/** 跑这种树（第一次用时读文件）。树有错或没读到：什么都不做，返回 false */

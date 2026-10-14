@@ -1,5 +1,44 @@
 ﻿Key,Text
 # 核心给玩家的句子：指令结果、做不了的原因、各系统的说明（日语版 T-5b 起）
+AITree.Battle.AsPerson,跑「普通人」那棵树：做手上的工作，没工作就回城
+AITree.Battle.CaptureCity,挨着交战国城防空了的城就进城占（f5），算出过手
+AITree.Battle.Execute,挨着倒下的敌人就处决（f2），算出过手
+AITree.Battle.Fight,射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手。有战术意图时先打集火目标，「守城」只打城边的，「撤退」不打，「进攻」打不着就往敌人那边走（g6a）
+AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手队列卡住
+AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
+AITree.Dispatch.Elites,照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做
+AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
+AITree.Dispatch.Expedition,派一队迎击城边的怪、失控者、进了领土的敌人（f4、f5）
+AITree.Dispatch.Explore,派人探查藏宝点（d5）
+AITree.Dispatch.FoundCity,派人出城建新城（d3）
+AITree.Dispatch.Improve,每座城派人建改良（d2）
+AITree.Dispatch.Preach,派人去别国城传教（d6）
+AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
+AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
+AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
+AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
+AITree.Dispatch.Trial,派一队闯神迹（d7）
+AITree.Governor.BuyTile,用金币买地块（c3、c4）
+AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
+AITree.Governor.Craft,打造装备（e4）
+AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
+AITree.Governor.Projects,挂区域项目（c3）
+AITree.Governor.Purchase,用金币 / 信仰买（c3）
+AITree.Governor.Sacrifice,献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.Governor.TradeRoute,开商路（c3、H-159）
+AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
+AITree.King.Creeds,按「信条方向」权重选信条（e1）
+AITree.King.Diplomacy,议和、代表团、答复交易（c2）
+AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
+AITree.King.KeepPolicies,规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）
+AITree.King.Research,选研究：解锁 ÷ 花费（c2）
+AITree.King.Sacrifice,献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
+AITree.Person.DoJob,有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）
+AITree.Person.Execute,同一格或挨着有倒下的敌人就处决（挨着先走过去，f2）
+AITree.Person.OnEnemyNear,「遇敌回撤距离」内看得见站着的敌人：附近人够就打；出征的人不够接着走（不算做成），别的人不够就放下工作回城（f1、f4）
+AITree.Person.ReturnToCity,回最近的本国城：挨着就进城，否则朝它走
+
 Ability.BadCiv,要选别的文明
 Ability.BadTile,选地图上的一格
 Ability.BadTile2,落点要是主角去过或看得见、他能站的格
@@ -275,6 +314,23 @@ Ritual.VoidVictimCity,祭品不在城里了
 Ritual.VoidVictimGone,祭品被救走、被处决或不在原地了
 Ritual.WithLuxury,，附带奇珍 {Count} 份
 
+Rule.Delegate.CannotDelegate,不能托管这种工作
+Rule.Delegate.NoCiv,没有文明
+Rule.Delegate.NoDowned,附近没有倒下的本国人
+Rule.Delegate.NoMissionary,还没解开秘传
+Rule.Delegate.NoPreachCity,附近没有能传教的别国城
+Rule.Delegate.NoSite,附近没有能探的藏宝点（要库里有宝图、见过那一处）
+Rule.Delegate.NoTrial,附近没有没通关、走得到的神迹
+Rule.Delegate.NotOnMap,不在地图上
+Rule.Delegate.NotOurMap,这不是本文明库里的宝图
+Rule.Delegate.NothingToScout,{Distance} 格以内没有没探索过的地方
+Rule.Delegate.PreachTooLow,布道不够（要超过凡人的守信）
+Rule.Delegate.SiteDelegated,这一处已经托管给别人去探了
+Rule.Delegate.SiteTaken,那一处已经有人在探
+Rule.Delegate.ThreatNearby,附近有敌人，先处理掉再托管
+Rule.Delegate.TrialTaken,附近的神迹已经有人在闯
+Rule.Delegate.TrialWeak,神性不够闯（要多于 档 × 10）
+Rule.Delegate.WrongFaith,他不信本文明的主神
 Rule.JobEnd.CannotFoundHere,到了却建不了城
 Rule.JobEnd.CannotMoveThisTurn,这回合一格都走不了
 Rule.JobEnd.ClaimedByOther,被别的文明拿走了
@@ -303,12 +359,116 @@ Rule.JobEnd.TargetCityClosed,目标城不能传了，附近没有别的城
 Rule.JobEnd.TargetGone,目标没了（打掉或走掉）
 Rule.JobEnd.TeamBroken,队伍散了
 Rule.JobEnd.ThreatNearby,附近有敌人，停下等你决定
-Rule.Delegate.ThreatNearby,附近有敌人，先处理掉再托管
 Rule.JobEnd.TooFewLeft,人不够了，收队
 Rule.JobEnd.TooLong,出征太久，收队
 Rule.JobEnd.TriedCleared,闯了一次：通关了
 Rule.JobEnd.TriedFailed,闯了一次：没过
 Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
+Rule.Why.Advance,打不着，往敌人那边走
+Rule.Why.AutoScout,自动探索
+Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
+Rule.Why.BuyTile,地块价值 {Value}，花 {Cost} 金币，还剩 {Left}
+Rule.Why.BuyUnderThreat,附近有敌人，金币买{Item}
+Rule.Why.Capture,挨着交战国城防空了的城，进城占
+Rule.Why.CityShoots,射程内有敌人，城出手
+Rule.Why.CityTurnShoots,交战中轮到城，射程内有敌人，城出手
+Rule.Why.ClearNest,清巢
+Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Set}套，越级 {Over} 件（成功率 {Chance}%）
+Rule.Why.Creed,第 {Layer} 层选「{Creed}」（{Direction}方向，分 {Score}）
+Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
+Rule.Why.District,{District}：基础分 {Base}，这格相邻加成值 {Adjacency}
+Rule.Why.EliteChose,精英（大模型）：{Choice}
+Rule.Why.EliteChoseWhy,精英（大模型）：{Choice}——{Reason}
+Rule.Why.EliteExplore,去 {Tile} 探查藏宝点（离城 {Distance} 格，{Guess}，你的判定属性 {Score}）
+Rule.Why.EliteFoundCity,去 {Tile} 建城（城址分 {Raw}，离城 {Distance} 格）
+Rule.Why.EliteJoinExpedition,加入正在出征的队（{What}「{Target}」，现在 {Team} 人）
+Rule.Why.EliteLeadExpedition,带队{What}「{Target}」（{Tile}，那一群要 {Need} 人，队友照规则配）
+Rule.Why.ElitePreach,去「{City}」传教（离城 {Distance} 格，你的布道 {Preach}）
+Rule.Why.ElitePromote,在「{City}」晋升（吃 {Items} 件安抚物，神赐术式「{Skill}」）
+Rule.Why.EliteRescue,去 {Tile} 救倒下的「{Name}」（离城 {Distance} 格）
+Rule.Why.EliteStay,留在城里（当市民、专家照旧；到下次问你之前不派你出去）
+Rule.Why.EliteTrial,去闯神迹「{Landmark}」（{Tier} 档，第 {Stage} 关；和规则配的队友 {Team} 人一队，这一关预计成功率 {Chance}%）
+Rule.Why.EnemyNearGoHome,附近有敌人，回城
+Rule.Why.Equip,穿「{Item}」（加值 {Value}）{Old}
+Rule.Why.EquipEmptySlot,，这个槽原来空着
+Rule.Why.EquipReplace,，换下「{Item}」（{Value}）
+Rule.Why.Execute,处决倒下的敌人
+Rule.Why.ExecuteHere,倒下的敌人就在脚下，处决
+Rule.Why.Expedition,{What}：「{Target}」那一群要 {Need} 人，{Squad} 人一队
+Rule.Why.ExpeditionWalk,出征，朝目标走（离它 {Distance} 格）
+Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查藏宝点：离派出城 {Distance} 格"
+Rule.Why.ExploreHere,到了，探查藏宝点
+Rule.Why.ExploreScore,，判定属性 {Score}
+Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查藏宝点"
+Rule.Why.Focus,，集火{Name}
+Rule.Why.ForOracle,完成神谕「{Card}」：{Why}
+Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
+Rule.Why.FoundCityHere,到了，建城
+Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
+Rule.Why.Free,不花钱
+Rule.Why.GoHome,{Why}，回「{City}」
+Rule.Why.Guardian,打古冢守墓者
+Rule.Why.GuessHills,丘陵上，可能是浅窟
+Rule.Why.GuessUnknown,看不出是什么
+Rule.Why.GuessVillage,看着像弃村
+Rule.Why.GuessWater,看着像沉船
+Rule.Why.HousingTight,；人口 {Population} 住房 {Housing}，住房紧
+Rule.Why.HuntNestMother,讨伐巢母（神谕）
+Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
+Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
+Rule.Why.ImproveHere,建{Improvement}
+Rule.Why.Intruder,迎击进了领土的敌人
+Rule.Why.LetUnbelieverConvert,已经有信仰，让没有信仰的人来皈依
+Rule.Why.MadAtCity,迎击城边的失控者
+Rule.Why.Migrate,过半，迁徙
+Rule.Why.MonsterAtCity,迎击城边的怪
+Rule.Why.MoveToShoot,走到能打到敌人的地方
+Rule.Why.NeedWalls,；附近有敌人，要城墙
+Rule.Why.NoJob,没有工作
+Rule.Why.NotOurWar,不是我们宣的仗
+Rule.Why.NothingUnlocked,（无）
+Rule.Why.OurWarNotWeary,我们宣的仗，厌战 {Weariness} 没到 {Line}
+Rule.Why.Pass,这回合没出手，空过
+Rule.Why.PrayForSerenity,那座城安宁度不够，求安宁
+Rule.Why.PrayForYield,求产出
+Rule.Why.PrayerAffordable,国库神性 {Budget} 够祈愿全程 {Cost}，{Aim}
+Rule.Why.PreachGo,去「{City}」传教：离派出城 {Distance} 格
+Rule.Why.PreachHere,对「{City}」传教
+Rule.Why.PreachScore,，布道 {Preach}
+Rule.Why.PreachWalk,去「{City}」传教
+Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
+Rule.Why.Promote,理性容量 {Capacity}（候选里最高），吃配方的 {Items} 件安抚物，神赐术式「{Skill}」
+Rule.Why.Purge,不过半，杀光保城
+Rule.Why.RepairFirst,改良被破坏，先修
+Rule.Why.RescueGo,"去 [{Col}, {Row}] 救倒下的「{Name}」"
+Rule.Why.RescueHere,救起倒下的本国人，送回城
+Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
+Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
+Rule.Why.Retreat,撤
+Rule.Why.RetreatOutOfReach,交战中打不着，撤
+Rule.Why.RitualAffordable,国库神性 {Budget} 够{Ritual}全程 {Cost}
+Rule.Why.RouteDomestic,国内路线
+Rule.Why.RouteDomesticInfiltrate,国内路线，渗透
+Rule.Why.RouteInternational,国际路线
+Rule.Why.RouteInternationalInfiltrate,国际路线，渗透
+Rule.Why.ShootAfterMove,走过去以后打
+Rule.Why.ShootInRange,射程内有敌人，打
+Rule.Why.SlotSkill,槽 1 空着，装已解开的「{Skill}」（术式表里第一条能装的）
+Rule.Why.Specialist,到{District}当{Specialist}：{Why}
+Rule.Why.SpecialistBetter,当专家值 {Value}，比耕的那格与空着的最好一格（{Best}）强
+Rule.Why.SpecialistNoTile,当专家值 {Value}，没分到地（空着的最好一格 {Best}）
+Rule.Why.Tactic,战术「{Tactic}」
+Rule.Why.TacticDefault,照规则
+Rule.Why.TacticLine,{Head}：{Why}
+Rule.Why.TileBetter,空着的地（{Free}）比当专家（{Value}）强
+Rule.Why.TrialGo,去闯神迹「{Landmark}」（{Tier} 档，第 {Stage} 关）：{Team} 人一队，这一关预计成功率 {Chance}%
+Rule.Why.TrialHere,闯神迹「{Landmark}」第 {Stage} 关，{Team} 人
+Rule.Why.TrialWalk,"去 [{Col}, {Row}] 闯神迹"
+Rule.Why.Unrest,信新神的 {Converted} / {Population} 人，{Choice}
+Rule.Why.WalkToFallen,走到倒下的敌人那一格
+Rule.Why.WarWeary,厌战 {Weariness} 过线
+Rule.Why.Wonder,构筑神迹{Wonder}
+Rule.Why.Worked,（正在耕作）
 
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（已覆灭的文明）
