@@ -1,0 +1,9 @@
+#!/bin/sh
+# DevDocs 同步提醒：改了某系统认领的文件、卡片没改就列出来，不拦提交。提交信息写 [doc-skip] 不提醒。
+for py in "py -3" python3 python; do
+  if $py -c "import sys" >/dev/null 2>&1; then
+    $py Scripts/devdocs.py --sync "$1"
+    exit 0
+  fi
+done
+exit 0

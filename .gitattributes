@@ -11,3 +11,6 @@
 *.ttf    filter=lfs diff=lfs merge=lfs -text
 *.wav    filter=lfs diff=lfs merge=lfs -text
 *.mp3    filter=lfs diff=lfs merge=lfs -text
+
+# 提交钩子必须是 LF，否则 Windows 上 #!/bin/sh 会带 \r 跑不起来
+.githooks/* text eol=lf
