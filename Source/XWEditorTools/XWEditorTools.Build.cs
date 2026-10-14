@@ -25,7 +25,8 @@ public class XWEditorTools : ModuleRules
 			"ToolMenus",
 			"Json",
 			"ApplicationCore",   // 剪贴板（g4c 复制粘贴）
-			"XWCore"
+			"XWCore",
+			"XW"                 // 美术测试关卡的命令行工具要摆 AXWArtTestHex（2026-10-14）
 		});
 	}
 }
