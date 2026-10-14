@@ -20,6 +20,7 @@
 #include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
+#include "World/AITactics.h"
 #include "World/BehaviorTree.h"
 #include "World/ModelPrompt.h"
 #include "World/Observation.h"
@@ -375,7 +376,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					if (!A.Action.IsEmpty()) { M.Commands.Add((A.Who.StartsWith(TEXT("剧情·")) ? TEXT("剧情：") : TEXT("精英：")) + A.Action); }   // 精英要做的事（g6b）、剧情的路线（A-3i）
 					if (!A.Tactic.IsNone())   // 战术（g6a）不是令，写成一句给人看
 					{
-						const XWAIRules::FTacticDef* Tactic = XWAIRules::FindTactic(A.Tactic);
+						const XWAITactics::FTacticDef* Tactic = XWAITactics::FindTactic(A.Tactic);
 						const FPerson* Focus = A.Focus.IsSet() ? W.GetEntities().FindPerson(A.Focus) : nullptr;
 						M.Commands.Add(FString::Printf(TEXT("战术「%s」%s"), Tactic ? *Tactic->Name : *A.Tactic.ToString(), Focus ? *(TEXT("，集火") + Focus->Name) : TEXT("")));
 					}

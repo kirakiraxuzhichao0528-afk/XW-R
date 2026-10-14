@@ -31,6 +31,7 @@ flowchart LR
   BASE_Turn["回合<br/>BASE.Turn"]
   BASE_Util["通用组件<br/>BASE.Util"]
   BASE_Vision["视野与认知<br/>BASE.Vision"]
+  BASE_Weights["权重与方针表<br/>BASE.Weights"]
   BASE_World["世界状态<br/>BASE.World"]
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
@@ -56,5 +57,6 @@ flowchart LR
   class BASE_Turn tbd
   class BASE_Util tbd
   class BASE_Vision tbd
+  class BASE_Weights tbd
   class BASE_World tbd
 ```

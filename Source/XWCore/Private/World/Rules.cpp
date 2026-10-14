@@ -19,6 +19,7 @@
 #include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/AITactics.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CivilizationBirth.h"
@@ -2423,12 +2424,12 @@ namespace
 	/** 打谁：目标格上站着的敌人里剩余血知道的、少的先（怪物和不认识的人看不到血，按距离），同分近的先、再按格号 */
 	// ---- 战术意图（g6a）：大模型按战场给的姿态和集火目标；没有意图时下面几处和原来一样 ----
 
-	const XWAIRules::FTacticDef* TacticOf(const FBattleIntent* Intent) { return Intent ? XWAIRules::FindTactic(Intent->Tactic) : nullptr; }
+	const XWAITactics::FTacticDef* TacticOf(const FBattleIntent* Intent) { return Intent ? XWAITactics::FindTactic(Intent->Tactic) : nullptr; }
 
 	/** 这一格的敌人按姿态能不能打：「守城」只打离本国城中心几格以内的 */
 	bool TacticAllows(const FXWWorld& World, const FBattleIntent* Intent, int32 Tile)
 	{
-		const XWAIRules::FTacticDef* Tactic = TacticOf(Intent);
+		const XWAITactics::FTacticDef* Tactic = TacticOf(Intent);
 		if (!Tactic || Tactic->CityRange == INDEX_NONE) { return true; }
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Intent->Civ, Cities);
@@ -2443,7 +2444,7 @@ namespace
 	/** 下令的理由：有战术意图就带上「战术「进攻」，集火 某某」 */
 	FString TacticWhy(const FXWWorld& World, const FBattleIntent* Intent, const FString& Why)
 	{
-		const XWAIRules::FTacticDef* Tactic = TacticOf(Intent);
+		const XWAITactics::FTacticDef* Tactic = TacticOf(Intent);
 		if (!Intent || (!Tactic && !Intent->Focus.IsSet())) { return Why; }
 		FString Head = XWText::Fmt(TEXT("Rule.Why.Tactic"), TEXT("Tactic"), FText::FromString(Tactic ? Tactic->Name : XWText::Str(TEXT("Rule.Why.TacticDefault"))));
 		if (const FPerson* F = Intent->Focus.IsSet() ? World.GetEntities().FindPerson(Intent->Focus) : nullptr) { Head += XWText::Fmt(TEXT("Rule.Why.Focus"), TEXT("Name"), FText::FromString(F->Name)); }
@@ -2574,13 +2575,13 @@ namespace
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Fight"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
-				const XWAIRules::FTacticDef* Tactic = TacticOf(X.Intent);
+				const XWAITactics::FTacticDef* Tactic = TacticOf(X.Intent);
 				if (Tactic && !Tactic->bFight) { return false; }   // 「撤退」：不打（g6a）
 				const int32 Before = X.Stats.Succeeded;
 				bool bAttacked = false;
 				bool bFought = TryFight(X.World, X.Handle, X.Stats, bAttacked, X.Intent);
 				if (bAttacked) { ++X.Stats.BattleAttacks; X.bActed = true; }
-				if (!bFought && Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Never) { bFought = AdvanceOnEnemy(X.World, X.Handle, X.Stats, X.Intent); }   // 「进攻」：打不着也往前走
+				if (!bFought && Tactic && Tactic->Retreat == XWAITactics::ETacticRetreat::Never) { bFought = AdvanceOnEnemy(X.World, X.Handle, X.Stats, X.Intent); }   // 「进攻」：打不着也往前走
 				if (X.Intent) { X.Stats.TacticOrders += X.Stats.Succeeded - Before; }
 				return bFought;
 			}, TEXT("AITree.Battle.Fight"));
@@ -2596,9 +2597,9 @@ namespace
 				FBattleTreeContext& X = Ctx(C);
 				const FPerson* P = X.World.GetEntities().FindPerson(X.Handle);
 				if (!P) { return false; }
-				const XWAIRules::FTacticDef* Tactic = TacticOf(X.Intent);
-				if (Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Never) { return false; }   // 「进攻」：不撤（g6a）
-				const bool bForce = Tactic && Tactic->Retreat == XWAIRules::ETacticRetreat::Always;   // 「撤退」：出征的也撤
+				const XWAITactics::FTacticDef* Tactic = TacticOf(X.Intent);
+				if (Tactic && Tactic->Retreat == XWAITactics::ETacticRetreat::Never) { return false; }   // 「进攻」：不撤（g6a）
+				const bool bForce = Tactic && Tactic->Retreat == XWAITactics::ETacticRetreat::Always;   // 「撤退」：出征的也撤
 				const FPersonObservation Obs = XWObserve::ObservePerson(X.World, X.Handle);
 				const bool bEnemySeen = Obs.People.ContainsByPredicate([](const FObservedPerson& O) { return O.bHostile && !O.bDowned; });
 				const FPersonJob* Job = X.World.PersonJobs.Find(X.Handle);

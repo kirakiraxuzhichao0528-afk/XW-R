@@ -3,7 +3,7 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（22）
+## BASE · 底座（23）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,7 @@
 | [BASE.Turn](BASE/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 待定 | 在跑 |
 | [BASE.Util](BASE/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator |  | 待定 | 在跑 |
 | [BASE.Vision](BASE/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 待定 | 在跑 |
+| [BASE.Weights](BASE/权重与方针表.md) | 权重与方针表 | L1 |  | XWCore: World/AIRules | AIRules.csv<br>AI/Directions.csv | 待定 | 在跑 |
 | [BASE.World](BASE/世界状态.md) | 世界状态 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 待定 | 在跑 |
 
 ## LAND · 横1 · 地块循环（23）
@@ -107,4 +108,4 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 待定 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 待定 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 待定 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AIRules<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AIRules.csv<br>AI/*.json<br>AI/Directions.csv<br>AI/Tactics.csv<br>Params.csv#AI | 待定 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>Params.csv#AI | 待定 | 在跑 |

@@ -13,7 +13,6 @@
 #include "World/BattleZones.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
-#include "World/Observation.h"
 #include "World/ProtagonistTruth.h"
 #include "World/Decrees.h"
 #include "World/XWWorld.h"
@@ -225,7 +224,7 @@ namespace
 	bool KnowsCiv(const FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other)
 	{
 		TArray<FCivilizationHandle> Known;
-		XWObserve::GetKnownCivilizations(World, Me, Known);
+		XWDiplomacy::GetKnownCivilizations(World, Me, Known);
 		return Known.Contains(Other);
 	}
 
@@ -265,9 +264,7 @@ namespace
 		{
 			const FCommandLogEntry& E = World.CommandLog[I];
 			if (E.Issuer != H) { continue; }
-			FXWCommand Parsed;
-			FString Error;
-			const FString Reason = XWCommand::FromJson(World, E.Command, Parsed, Error) ? Parsed.Reason : FString();
+			const FString& Reason = E.Reason;
 			S += TEXT("  ") + XWText::Fmt(TEXT("Ability.DecisionLine"), TEXT("Turn"), XWText::Int(E.Turn), TEXT("Verb"), FText::FromString(GetCommandVerbName(E.Verb)), TEXT("Result"), FText::FromString(E.Result.bOk ? XWText::Str(TEXT("Ability.Succeeded")) : XWText::Fmt(TEXT("Ability.FailedWhy"), TEXT("Reason"), FText::FromString(E.Result.Text))),
 				TEXT("Why"), FText::FromString(Reason.IsEmpty() ? FString() : XWText::Fmt(TEXT("PersonPanel.SlotNote"), TEXT("Note"), FText::FromString(Reason)))) + TEXT("\n");
 			++N;

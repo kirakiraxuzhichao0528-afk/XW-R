@@ -878,6 +878,58 @@ bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCiviliz
 	return false;
 }
 
+void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
+{
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* Mine = Entities.FindCivilization(Me);
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Me);
+	if (!Mine) { return; }
+	TSet<FCivilizationHandle> Remembered;
+	if (Knowledge)
+	{
+		for (int32 T = 0; T < World.GetGrid().GetTileCount(); ++T)
+		{
+			const FLastKnownOccupant& Memory = Knowledge->GetLastKnownOccupant(T);
+			if (Memory.bHasKnowledge && Memory.Civilization.IsSet()) { Remembered.Add(Memory.Civilization); }
+		}
+	}
+	TArray<FCivilizationHandle> All;
+	Entities.GetAllCivilizations(All);
+	for (FCivilizationHandle Other : All)
+	{
+		const FCivilization* Civ = Entities.FindCivilization(Other);
+		if (Other == Me || !Civ) { continue; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Other, Cities);
+		if (Civ->People.Num() == 0 && Cities.Num() == 0) { continue; }   // 覆灭了
+		bool bKnown = Remembered.Contains(Other);
+		if (!bKnown && Knowledge)
+		{
+			for (FPersonHandle H : Civ->People)
+			{
+				const FPerson* P = Entities.FindPerson(H);
+				if (P && P->IsOnMap() && Knowledge->IsVisible(P->TileIndex)) { bKnown = true; break; }
+			}
+			for (FCityHandle H : Cities)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (City && Knowledge->IsExplored(City->CenterTile)) { bKnown = true; break; }
+			}
+		}
+		if (!bKnown)
+		{
+			const FDiplomaticTie* Tie = XWDiplomacy::FindTie(Entities, Me, Other);
+			bKnown = (Tie && Tie->State == (uint8)EDiplomaticState::War)
+				|| Mine->DelegationsSent.Contains(Other) || Civ->DelegationsSent.Contains(Me)
+				|| XWDiplomacy::HasTradeRouteBetween(World, Me, Other)
+				|| Mine->Agreements.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
+				|| Civ->Agreements.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
+				|| Mine->DealOffers.Contains(Other) || Civ->DealOffers.Contains(Me);
+		}
+		if (bKnown) { Out.Add(Other); }
+	}
+}
+
 namespace
 {
 	EDealResult FromOrder(EDiploOrderResult R)

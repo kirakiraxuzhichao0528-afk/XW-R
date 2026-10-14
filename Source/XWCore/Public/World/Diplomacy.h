@@ -336,6 +336,9 @@ namespace XWDiplomacy
 	/** 两国之间有没有商路（谁往谁都算；w4 交易门槛） */
 	XWCORE_API bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
 
+	/** 文明 Me 认识的别国（注册表序）：见过它的城中心或人，或已有交战 / 代表团 / 商路 / 协议 / 提议（用户 2026-10-04 定乙）。观察层列外交、主角能力判断「认不认识」都用它（解耦 J1 从观察层移来） */
+	XWCORE_API void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out);
+
 	/** 提交易（w4）：By 的王对 Target 提一份清单；bDemand = 索要（Gives 必须空）。新提议替换 By 对 Target 的旧提议 */
 	XWCORE_API EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target,
 		const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand);

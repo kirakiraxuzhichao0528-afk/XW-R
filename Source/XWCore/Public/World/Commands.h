@@ -177,6 +177,8 @@ struct FCommandLogEntry
 	ECommandVerb Verb = ECommandVerb::Num;
 	/** 指令本身（JSON，和 `XWCommand::ToJson` 一样） */
 	FString Command;
+	/** 下令的理由（指令的 `Reason`；只在内存里，不进存档、不写进指令日志文件。主角读心列近来的决定用，解耦 J1） */
+	FString Reason;
 	FCommandResult Result;
 };
 

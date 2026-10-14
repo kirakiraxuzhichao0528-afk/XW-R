@@ -12,7 +12,7 @@
 
 （无）
 
-## 待定（76）
+## 待定（77）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
@@ -44,6 +44,7 @@
 - [BASE.Turn](BASE/回合.md) 回合 · 在跑
 - [BASE.Util](BASE/通用组件.md) 通用组件 · 在跑
 - [BASE.Vision](BASE/视野与认知.md) 视野与认知 · 在跑
+- [BASE.Weights](BASE/权重与方针表.md) 权重与方针表 · 在跑
 - [BASE.World](BASE/世界状态.md) 世界状态 · 在跑
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑

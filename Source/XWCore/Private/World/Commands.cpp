@@ -1235,6 +1235,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	Entry.Source = Command.Source;
 	Entry.Verb = Command.Verb;
 	Entry.Command = ToJson(World, Command);
+	Entry.Reason = Command.Reason;
 	Entry.Result = Result;
 	World.CommandLog.Add(MoveTemp(Entry));
 

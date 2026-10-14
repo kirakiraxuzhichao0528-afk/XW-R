@@ -96,7 +96,8 @@
 | `XWCore:Turn/TurnTypes` | [BASE.Turn](BASE/回合.md) |
 | `XWCore:Vision/CivilizationKnowledge` | [BASE.Vision](BASE/视野与认知.md) |
 | `XWCore:Vision/VisionTypes` | [BASE.Vision](BASE/视野与认知.md) |
-| `XWCore:World/AIRules` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `XWCore:World/AIRules` | [BASE.Weights](BASE/权重与方针表.md) |
+| `XWCore:World/AITactics` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/Aging` | [BASE.Person](BASE/人.md) |
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](AGENT/安抚物.md) |
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](AGENT/安抚物.md) |
@@ -200,7 +201,7 @@
 | --- | --- |
 | `Data/AI/Battle.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Decisions.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
-| `Data/AI/Directions.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/Directions.csv` | [BASE.Weights](BASE/权重与方针表.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Gods.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Governor.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
@@ -209,7 +210,7 @@
 | `Data/AI/Prompt_System.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Prompt_World.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
-| `Data/AIRules.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AIRules.csv` | [BASE.Weights](BASE/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](AGENT/安抚物.md) |
 | `Data/Buildings.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |

@@ -27,6 +27,7 @@
 | [BASE.Turn](../2-Systems/BASE/回合.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Util](../2-Systems/BASE/通用组件.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Vision](../2-Systems/BASE/视野与认知.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
+| [BASE.Weights](../2-Systems/BASE/权重与方针表.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.World](../2-Systems/BASE/世界状态.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [LAND.Adjacency](../2-Systems/LAND/区域相邻加成.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |
 | [LAND.Appeal](../2-Systems/LAND/魅力.md) | LAND | 在跑 | 待定 | — | — | 没有界面展示 |

@@ -21,6 +21,7 @@
 #include "Story/StoryEngine.h"
 #include "Story/StoryTable.h"
 #include "World/AIRules.h"
+#include "World/AITactics.h"
 #include "World/BattleZones.h"
 #include "World/Diplomacy.h"
 #include "World/BehaviorTree.h"
@@ -574,7 +575,7 @@ namespace
 		TArray<FString> Lines;
 		FXWCommand Template;
 		Template.Issuer = Ask.Leader;
-		for (const XWAIRules::FTacticDef& T : XWAIRules::GetTactics())
+		for (const XWAITactics::FTacticDef& T : XWAITactics::GetTactics())
 		{
 			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Tactic, Template, FString::Printf(TEXT("姿态「%s」：%s"), *T.Name, *T.Note));
 			C.PartId = T.Id;
@@ -855,7 +856,7 @@ void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModel
 		if (!A.Action.IsEmpty()) { What = A.Action; }
 		else if (!A.Tactic.IsNone())
 		{
-			const XWAIRules::FTacticDef* T = XWAIRules::FindTactic(A.Tactic);
+			const XWAITactics::FTacticDef* T = XWAITactics::FindTactic(A.Tactic);
 			const FPerson* F = A.Focus.IsSet() ? World.GetEntities().FindPerson(A.Focus) : nullptr;
 			What = FString::Printf(TEXT("姿态「%s」%s"), T ? *T->Name : *A.Tactic.ToString(), F ? *(TEXT("，集火") + F->Name) : TEXT(""));
 		}
