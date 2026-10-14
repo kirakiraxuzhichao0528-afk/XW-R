@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
 #include "World/TileAppeal.h"
+#include "World/ProductionItem.h"
 #include "Progress/ProgressTree.h"
 
 namespace XWImprovements
@@ -195,4 +196,18 @@ namespace
 	bool ImprovementExistsForProgress(FName Id) { return XWImprovements::Find(Id) != nullptr; }
 
 	FXWUnlockTargetRegistrar GImprovementUnlockTarget(EUnlockType::Improvement, &ImprovementExistsForProgress);
+}
+
+// 登记给生产项的显示名（解耦 J6）：修复哪种改良，生产不回头调改良
+namespace
+{
+	bool FindImprovementNameForProduction(FName Id, FString& OutName)
+	{
+		const FImprovementDef* Def = XWImprovements::Find(Id);
+		if (!Def) { return false; }
+		OutName = Def->DisplayName;
+		return true;
+	}
+
+	FXWProductionNameRegistrar GRepairProductionName(EProductionItemType::Repair, &FindImprovementNameForProduction);
 }

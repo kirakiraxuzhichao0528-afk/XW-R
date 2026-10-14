@@ -298,7 +298,7 @@ EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle CityHandle, FName Id
 		if (Queued.Type == EProductionItemType::Wonder && Queued.BuildingId == Id) { return EWonderResult::AlreadyQueued; }
 	}
 	// 在建占格（2026-10-07）：这一格已经排给别的区域、神迹了——哪座城排的都算
-	if (XWProduction::IsTileReserved(World.GetCities(), Tile)) { return EWonderResult::TileOccupied; }
+	if (World.GetCities().IsTileReserved(Tile)) { return EWonderResult::TileOccupied; }
 	return EWonderResult::Ok;
 }
 
@@ -483,4 +483,18 @@ namespace
 	bool WonderExistsForProgress(FName Id) { return XWWonder::Find(Id) != nullptr; }
 
 	FXWUnlockTargetRegistrar GWonderUnlockTarget(EUnlockType::Wonder, &WonderExistsForProgress);
+}
+
+// 登记给生产项的显示名（解耦 J6）：生产不回头调构筑神迹
+namespace
+{
+	bool FindWonderNameForProduction(FName Id, FString& OutName)
+	{
+		const FWonderDef* Def = XWWonder::Find(Id);
+		if (!Def) { return false; }
+		OutName = Def->DisplayName;
+		return true;
+	}
+
+	FXWProductionNameRegistrar GWonderProductionName(EProductionItemType::Wonder, &FindWonderNameForProduction);
 }

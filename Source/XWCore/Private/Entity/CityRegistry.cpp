@@ -171,6 +171,26 @@ FPersonHandle FCityRegistry::GetKingOf(FCivilizationHandle Civilization) const
 	return Capital && Capital->Civilization == Civilization ? Capital->Governor : FPersonHandle();
 }
 
+bool FCityRegistry::IsTileReserved(int32 TileIndex) const
+{
+	if (TileIndex == INDEX_NONE) { return false; }
+	TArray<FCityHandle> All;
+	GetAllCities(All);
+	for (FCityHandle Handle : All)
+	{
+		const FCity* City = Find(Handle);
+		if (!City) { continue; }
+		for (const FProductionItem& Item : City->ProductionQueue)
+		{
+			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile == TileIndex)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 int32 FCityRegistry::GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civilization,
 	const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
 	TArray<FPersonHandle>& OutFounders) const

@@ -107,7 +107,7 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	}
 
 	// 在建占格（2026-10-07）：排给了区域、构筑神迹的地也不能建改良
-	if (XWProduction::IsTileReserved(World.GetCities(), TileIndex))
+	if (World.GetCities().IsTileReserved(TileIndex))
 	{
 		return EImproveResult::TileReserved;
 	}

@@ -4,7 +4,6 @@
 #include "World/Creeds.h"
 #include "Core/XWParams.h"
 #include "World/LandmarkTypes.h"
-#include "World/ImprovementTypes.h"
 
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
@@ -13,7 +12,6 @@
 #include "Hex/HexGrid.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
-#include "World/Wonders.h"
 #include "World/WorldMap.h"
 #include "Core/XWText.h"
 
@@ -60,6 +58,31 @@ const TCHAR* GetProductionResultName(EProductionResult Result)
 	}
 }
 
+namespace
+{
+	TArray<TPair<EProductionItemType, XWProduction::FItemNameLookup>>& ProductionNameLookups()
+	{
+		static TArray<TPair<EProductionItemType, XWProduction::FItemNameLookup>> List;
+		return List;
+	}
+
+	/** 登记过的显示名；没有就是 Id 本身 */
+	FString FindProductionItemName(EProductionItemType Type, FName Id)
+	{
+		for (const TPair<EProductionItemType, XWProduction::FItemNameLookup>& Entry : ProductionNameLookups())
+		{
+			FString Name;
+			if (Entry.Key == Type && Entry.Value(Id, Name)) { return Name; }
+		}
+		return Id.ToString();
+	}
+}
+
+void XWProduction::AddItemNameLookup(EProductionItemType Type, FItemNameLookup Lookup)
+{
+	if (Lookup) { ProductionNameLookups().Add({ Type, Lookup }); }
+}
+
 FString FProductionItem::Describe() const
 {
 	switch (Type)
@@ -74,16 +97,12 @@ FString FProductionItem::Describe() const
 		return Def ? Def->DisplayName : BuildingId.ToString();
 	}
 
+	// 神迹名由构筑神迹登记、修复的改良名由改良登记（解耦 J6）
 	case EProductionItemType::Wonder:
-	{
-		const FWonderDef* Def = XWWonder::Find(BuildingId);
-		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
-	}
+		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
+
 	case EProductionItemType::Repair:
-	{
-		const FImprovementDef* Def = XWImprovements::Find(BuildingId);
-		return XWText::Fmt(TEXT("Production.Repair"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
-	}
+		return XWText::Fmt(TEXT("Production.Repair"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
 	default:
 		return XWText::Fmt(TEXT("Production.NotImplemented"), TEXT("Name"), FText::FromString(GetProductionItemTypeName(Type)));
 	}
@@ -167,26 +186,6 @@ void GetReservedTiles(const FCityRegistry& Cities, TSet<int32>& Out)
 			}
 		}
 	}
-}
-
-bool IsTileReserved(const FCityRegistry& Cities, int32 TileIndex)
-{
-	if (TileIndex == INDEX_NONE) { return false; }
-	TArray<FCityHandle> All;
-	Cities.GetAllCities(All);
-	for (FCityHandle Handle : All)
-	{
-		const FCity* City = Cities.Find(Handle);
-		if (!City) { continue; }
-		for (const FProductionItem& Item : City->ProductionQueue)
-		{
-			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile == TileIndex)
-			{
-				return true;
-			}
-		}
-	}
-	return false;
 }
 
 EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item,
@@ -285,7 +284,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 	}
 
 	// 在建占格（2026-10-07）：别的区域、构筑神迹已经排了这一格（哪座城排的都算）
-	if (Item.Type == EProductionItemType::District && IsTileReserved(Cities, Item.TargetTile))
+	if (Item.Type == EProductionItemType::District && Cities.IsTileReserved(Item.TargetTile))
 	{
 		return EProductionResult::TileReserved;
 	}

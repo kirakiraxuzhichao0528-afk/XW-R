@@ -169,13 +169,9 @@ namespace XWProduction
 	 * 能不能把这一项排进队列。
 	 * ⚠️ 会真的去问放置规则 —— 排一个根本建不了的东西没有意义。
 	 */
-	/**
-	 * 在建占格（2026-10-07 用户定）：这一格是不是哪座城生产队列里区域 / 构筑神迹的目标格。
-	 * 被占的格不能再排区域、神迹，不能建改良，市民不能耕（产出暂停）；从队列撤掉就放回。不另存，从队列现算
-	 */
-	XWCORE_API bool IsTileReserved(const FCityRegistry& Cities, int32 TileIndex);
+	// 在建占格的查询是城市注册表的 `FCityRegistry::IsTileReserved`（解耦 J6）
 
-	/** 所有被占的格（同上） */
+	/** 所有被占的格（规则同 `FCityRegistry::IsTileReserved`） */
 	XWCORE_API void GetReservedTiles(const FCityRegistry& Cities, TSet<int32>& Out);
 
 	XWCORE_API EProductionResult CanEnqueue(FCityHandle City, const FProductionItem& Item,

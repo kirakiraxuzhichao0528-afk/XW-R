@@ -139,3 +139,18 @@ struct XWCORE_API FProductionItem
 	}
 };
 
+namespace XWProduction
+{
+	/**
+	 * 生产项的显示名（解耦 J6）：神迹、修复这类要查别的系统的表才知道名字的，由那个系统在自己的 cpp 里用
+	 * `FXWProductionNameRegistrar` 登记，生产不回头调它。找到就写进 OutName 返回 true；没登记、没找到时显示 Id
+	 */
+	using FItemNameLookup = bool (*)(FName Id, FString& OutName);
+	XWCORE_API void AddItemNameLookup(EProductionItemType Type, FItemNameLookup Lookup);
+}
+
+/** 在 .cpp 里用：`static FXWProductionNameRegistrar GName(EProductionItemType::Wonder, &FindWonderName);` */
+struct XWCORE_API FXWProductionNameRegistrar
+{
+	FXWProductionNameRegistrar(EProductionItemType Type, XWProduction::FItemNameLookup Lookup) { XWProduction::AddItemNameLookup(Type, Lookup); }
+};
