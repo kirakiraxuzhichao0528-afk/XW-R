@@ -139,7 +139,7 @@ namespace
 	 */
 	void LoadPalettes(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Palette"), TEXT("Color"), TEXT("Dark"), TEXT("Name") };
+		static const TArray<FString> Required = { TEXT("Palette"), TEXT("Color"), TEXT("Dark") };   // 颜色名在文字表 Palettes.<Palette>.<RRGGBB>.Name（日语版 T-7）
 		FPalette Skin, Hair;
 		FXWCsvTable T;
 		XWData::LoadCsv(PaletteFile, Required, T, OutErrors);
@@ -166,7 +166,7 @@ namespace
 
 			FAppearancePaletteEntry Entry;
 			Entry.Color = FColor::FromHex(Text);
-			Entry.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			Entry.Name = XWData::Text(TEXT("Palettes"), Which + TEXT(".") + Text.RightChop(1).ToUpper(), TEXT("Name"));
 			if (!XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Dark")), Entry.bDark, OutErrors)) { continue; }
 			Target->Colors.Add(Entry.Color);
 			Target->Entries.Add(MoveTemp(Entry));
@@ -189,6 +189,15 @@ namespace
 	}
 
 	FXWDataTableRegistrar GPaletteTable(TEXT("Palettes"), [](TArray<FString>& OutErrors) { LoadPalettes(OutErrors); });
+	FXWTextRefreshRegistrar GPaletteText([]()
+	{
+		auto Refill = [](FPalette& P, EAppearanceColor Which)
+		{
+			for (FAppearancePaletteEntry& E : P.Entries) { E.Name = XWData::Text(TEXT("Palettes"), FString(GetAppearanceColorId(Which)) + FString::Printf(TEXT(".%02X%02X%02X"), E.Color.R, E.Color.G, E.Color.B), TEXT("Name")); }
+		};
+		Refill(SkinPalette(), EAppearanceColor::Skin);
+		Refill(HairPalette(), EAppearanceColor::Hair);
+	});   // 切语言时重填显示文字（日语版 T-7）
 
 	void EnsurePalettes()
 	{

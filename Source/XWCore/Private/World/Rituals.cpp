@@ -103,7 +103,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Unlock"), TEXT("Coefficient"), TEXT("Victims"), TEXT("GodDivinityShare"), TEXT("Reward"), TEXT("RewardCoefficient") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Unlock"), TEXT("Coefficient"), TEXT("Victims"), TEXT("GodDivinityShare"), TEXT("Reward"), TEXT("RewardCoefficient") };
 		TArray<FRitualDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(File, Required, T, OutErrors);
@@ -112,7 +112,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FRitualDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("Rituals"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Coefficient")), D.Coefficient, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Victims"), &GetRitualVictimId, D.Victims, OutErrors);
@@ -129,6 +129,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("Rituals"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FRitualDef& D : Storage()) { D.Name = XWData::Text(TEXT("Rituals"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	FCommandResult Result(bool bOk, const TCHAR* Code, const FString& Text)
 	{

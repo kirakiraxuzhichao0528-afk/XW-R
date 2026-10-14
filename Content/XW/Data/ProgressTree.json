@@ -3,7 +3,6 @@
 	"nodes": [
 		{
 			"id": "Root.PrimalWorship",
-			"name": "原始崇拜",
 			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 0,
@@ -17,7 +16,6 @@
 		},
 		{
 			"id": "Tech.Mining",
-			"name": "矿业",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
@@ -51,7 +49,6 @@
 		},
 		{
 			"id": "Tech.AnimalHusbandry",
-			"name": "放牧",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
@@ -75,7 +72,6 @@
 		},
 		{
 			"id": "Tech.Pottery",
-			"name": "制陶",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 25,
@@ -99,7 +95,6 @@
 		},
 		{
 			"id": "Tech.Sailing",
-			"name": "航海",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
@@ -119,7 +114,6 @@
 		},
 		{
 			"id": "Tech.Astrology",
-			"name": "占卜",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
@@ -147,7 +141,6 @@
 		},
 		{
 			"id": "Tech.Irrigation",
-			"name": "灌溉",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
@@ -175,7 +168,6 @@
 		},
 		{
 			"id": "Tech.Writing",
-			"name": "铭文",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
@@ -213,7 +205,6 @@
 		},
 		{
 			"id": "Tech.Archery",
-			"name": "弓术",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 50,
@@ -233,7 +224,6 @@
 		},
 		{
 			"id": "Tech.TheWheel",
-			"name": "造车",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
@@ -253,7 +243,6 @@
 		},
 		{
 			"id": "Tech.Masonry",
-			"name": "垒石",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
@@ -285,7 +274,6 @@
 		},
 		{
 			"id": "Tech.BronzeWorking",
-			"name": "冶铜",
 			"tree": "Technology",
 			"era": 0,
 			"cost": 80,
@@ -321,7 +309,6 @@
 		},
 		{
 			"id": "Civic.CodeOfLaws",
-			"name": "律令",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 20,
@@ -373,7 +360,6 @@
 		},
 		{
 			"id": "Civic.Craftsmanship",
-			"name": "百工",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 40,
@@ -403,7 +389,6 @@
 		},
 		{
 			"id": "Civic.ForeignTrade",
-			"name": "通商",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 40,
@@ -433,7 +418,6 @@
 		},
 		{
 			"id": "Civic.MilitaryTradition",
-			"name": "尚武",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 50,
@@ -453,7 +437,6 @@
 		},
 		{
 			"id": "Civic.Mysticism",
-			"name": "秘传",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 50,
@@ -487,7 +470,6 @@
 		},
 		{
 			"id": "Civic.StateWorkforce",
-			"name": "丁役",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 70,
@@ -521,7 +503,6 @@
 		},
 		{
 			"id": "Civic.EarlyEmpire",
-			"name": "拓疆",
 			"tree": "Civic",
 			"era": 0,
 			"cost": 70,
@@ -549,7 +530,6 @@
 		},
 		{
 			"id": "Extra.Conversion",
-			"name": "皈依神谕",
 			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 25,
@@ -571,7 +551,6 @@
 		},
 		{
 			"id": "Extra.Covenant",
-			"name": "契约神谕",
 			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 25,
@@ -592,7 +571,6 @@
 		},
 		{
 			"id": "Extra.HiddenOracle",
-			"name": "秘藏神谕",
 			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 40,
@@ -613,7 +591,6 @@
 		},
 		{
 			"id": "Extra.Revelation",
-			"name": "天启神谕",
 			"tree": "Extraordinary",
 			"era": 0,
 			"cost": 80,

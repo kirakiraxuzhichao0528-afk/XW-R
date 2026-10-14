@@ -1,17 +1,18 @@
 ﻿# 安抚物的种类（一种一行，ER-6-11g pre-1）。规则见 docs/基地/1-规格/08-装备与安抚物.md；安抚物不上地图、只靠挖宝获得，开出来是哪一种看藏宝点所在的格：先看地貌（Features），再看起伏（Elevations），最后看地形（Terrains）；Attributes 是四维排序（主 → 末，四维各出现一次），晋升吃掉时按品级取前几项（Params.csv 的 Promotion 段）；一种格只能归一种；地貌 / 起伏 / 地形 / 四维写英文 Id；除了 None、Flat、Ocean，每种地貌 / 起伏 / 地形都要有对应的一种（开局检查）
-Id,Name,Features,Elevations,Terrains,Attributes
-Balm.Woodmarrow,木髓,Forest,,,Endurance | Strength | Intelligence | Agility
-Balm.Dreamresin,梦脂,Rainforest,,,Intelligence | Agility | Endurance | Strength
-Balm.Graveflower,冢花,Marsh,,,Agility | Intelligence | Strength | Endurance
-Balm.Springgem,泉晶,Oasis,,,Intelligence | Agility | Endurance | Strength
-Balm.Riveramber,河泥珀,Floodplains,,,Strength | Endurance | Intelligence | Agility
-Balm.Moltenheart,熔心,Volcano | VolcanicSoil | GeothermalFissure,,,Intelligence | Strength | Agility | Endurance
-Balm.Coraltear,珊泪,Reef,,,Intelligence | Endurance | Agility | Strength
-Balm.Frostsoul,寒魄,Ice,,,Endurance | Intelligence | Agility | Strength
-Balm.Quietore,静默矿,,Hills | Mountains,,Strength | Endurance | Intelligence | Agility
-Balm.Tidebone,潮骨,,,Coast,Endurance | Strength | Agility | Intelligence
-Balm.Stillpearl,静水珠,,,Lake,Agility | Intelligence | Endurance | Strength
-Balm.Windfluff,风絮,,,Grassland,Agility | Strength | Intelligence | Endurance
-Balm.Earthcore,土心,,,Plains,Strength | Endurance | Agility | Intelligence
-Balm.Ashsalt,灰盐,,,Desert,Strength | Agility | Endurance | Intelligence
-Balm.Stillfrost,止息霜,,,Tundra | Snow,Endurance | Intelligence | Strength | Agility
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Features,Elevations,Terrains,Attributes
+Balm.Woodmarrow,Forest,,,Endurance | Strength | Intelligence | Agility
+Balm.Dreamresin,Rainforest,,,Intelligence | Agility | Endurance | Strength
+Balm.Graveflower,Marsh,,,Agility | Intelligence | Strength | Endurance
+Balm.Springgem,Oasis,,,Intelligence | Agility | Endurance | Strength
+Balm.Riveramber,Floodplains,,,Strength | Endurance | Intelligence | Agility
+Balm.Moltenheart,Volcano | VolcanicSoil | GeothermalFissure,,,Intelligence | Strength | Agility | Endurance
+Balm.Coraltear,Reef,,,Intelligence | Endurance | Agility | Strength
+Balm.Frostsoul,Ice,,,Endurance | Intelligence | Agility | Strength
+Balm.Quietore,,Hills | Mountains,,Strength | Endurance | Intelligence | Agility
+Balm.Tidebone,,,Coast,Endurance | Strength | Agility | Intelligence
+Balm.Stillpearl,,,Lake,Agility | Intelligence | Endurance | Strength
+Balm.Windfluff,,,Grassland,Agility | Strength | Intelligence | Endurance
+Balm.Earthcore,,,Plains,Strength | Endurance | Agility | Intelligence
+Balm.Ashsalt,,,Desert,Strength | Agility | Endurance | Intelligence
+Balm.Stillfrost,,,Tundra | Snow,Endurance | Intelligence | Strength | Agility

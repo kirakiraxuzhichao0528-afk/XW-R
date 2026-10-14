@@ -1,17 +1,18 @@
 ﻿# 经历的种类（玩家介入 A-3e，2026-10-08 用户定首批 15 种）。Id 不能改（存档里记的是它）；Id 也是剧情条件里写的（Hero.Experience.Downed，日语版 T-1c）；Name 只给人看；Event：世界事件英文 Id（见 WorldEvents）、Chronicle.<种类英文 Id>、MonsterSlain；Who：Subject 当事人 / Other 对方 / CityPeople 城里的人；Count：事件的 Count 要满足的比较（空 = 不看，=2、>=1 这样写）；MergeTurns：离这种经历的最后一段不超过几回合就并进去（0 = 每次单独一段）；MergeByOther：Yes / No，合并时还要对方相同。合并回合都是占位
-Id,Name,Event,Who,Count,MergeTurns,MergeByOther,Note
-Downed,倒下过,Downed,Subject,,0,No,在交战中被打倒
-Felled,打倒过人,Downed,Other,,3,No,亲手打倒了一个人（不含怪物；一场仗里打倒好几个算一段）
-SlewMonster,杀过怪物,MonsterSlain,Other,,3,No,亲手打死了一只怪物
-Rescued,被救起过,Rescued,Subject,,0,No,倒下后被人救回城
-Rescuer,救过人,Rescued,Other,,0,No,把倒下的人救回城
-Executioner,处决过人,Executed,Other,,0,No,处决了一个倒下的人
-Battled,打过仗,EnteredBattle,Subject,,5,No,进入交战（一场仗算一段）
-Promoted,晋升过,Promoted,Subject,,0,No,晋升了一次
-Preached,传教成功过,PreachDone,Subject,>=1,0,No,传教完成并转过来至少一人
-Treasure,挖到过宝,ExploreDone,Subject,=1,0,No,探查藏宝点开出了东西
-TrialCleared,通关过神迹,TrialDone,Subject,=2,0,No,带队通关一座神迹
-TrialFailed,闯神迹失败过,TrialDone,Subject,=0,0,No,带队闯神迹一关都没过
-FoundedCity,建过城,CityFounded,Subject,,0,No,亲手建了一座城
-Deported,被驱逐过,Deported,Subject,,0,No,被别国送出境
-LostHome,失去过家园,Chronicle.CityCaptured,CityPeople,,0,No,所在的城换了主人
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Event,Who,Count,MergeTurns,MergeByOther,Note
+Downed,Downed,Subject,,0,No,在交战中被打倒
+Felled,Downed,Other,,3,No,亲手打倒了一个人（不含怪物；一场仗里打倒好几个算一段）
+SlewMonster,MonsterSlain,Other,,3,No,亲手打死了一只怪物
+Rescued,Rescued,Subject,,0,No,倒下后被人救回城
+Rescuer,Rescued,Other,,0,No,把倒下的人救回城
+Executioner,Executed,Other,,0,No,处决了一个倒下的人
+Battled,EnteredBattle,Subject,,5,No,进入交战（一场仗算一段）
+Promoted,Promoted,Subject,,0,No,晋升了一次
+Preached,PreachDone,Subject,>=1,0,No,传教完成并转过来至少一人
+Treasure,ExploreDone,Subject,=1,0,No,探查藏宝点开出了东西
+TrialCleared,TrialDone,Subject,=2,0,No,带队通关一座神迹
+TrialFailed,TrialDone,Subject,=0,0,No,带队闯神迹一关都没过
+FoundedCity,CityFounded,Subject,,0,No,亲手建了一座城
+Deported,Deported,Subject,,0,No,被别国送出境
+LostHome,Chronicle.CityCaptured,CityPeople,,0,No,所在的城换了主人

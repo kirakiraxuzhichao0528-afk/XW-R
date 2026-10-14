@@ -1,6 +1,7 @@
 ﻿# 知·真理源点·有问必答的问题（玩家介入 C-1e，2026-10-10 用户定）。Target：Tile / Person / Civilization / None；Radius 只给 Tile 用；Notice = 答案卡用剧情表里哪条布告（正文 {Other} 是规则拼的答案）。答法按 Id 写在 World/ProtagonistTruth.cpp，加问题要两边一起加。改完 XW.Data.Reload
-Id,Question,Target,Radius,Notice
-Truth.Land,那片土地下藏着什么,Tile,3,Notice.Truth.Land
-Truth.Who,他是谁,Person,0,Notice.Truth.Who
-Truth.Plans,他们在打算什么,Civilization,0,Notice.Truth.Plans
-Truth.Future,接下来会发生什么,None,0,Notice.Truth.Future
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Target,Radius,Notice
+Truth.Land,Tile,3,Notice.Truth.Land
+Truth.Who,Person,0,Notice.Truth.Who
+Truth.Plans,Civilization,0,Notice.Truth.Plans
+Truth.Future,None,0,Notice.Truth.Future

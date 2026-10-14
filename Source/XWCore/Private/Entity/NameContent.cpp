@@ -34,22 +34,28 @@ namespace
 	const TCHAR* NameFile = TEXT("Names.csv");
 
 	TArray<FString>& NameStorage() { static TArray<FString> T; return T; }
+	TArray<FString>& NameIds() { static TArray<FString> T; return T; }   // 与 NameStorage 一一对应（日语版 T-7d）
 	bool& NamesLoaded() { static bool b = false; return b; }
 
-	/** 读 `Names.csv`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底）。Group 栏只给人看，不读 */
+	/**
+	 * 读 `Names.csv`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底）。Group 栏只给人看，不读。
+	 * 日语版 T-7d 起表里只有 Id（N001…）和 Group，名字在文字表 `Names.<Id>.Name`：抽名时取当前语言（日语是片假名），
+	 * 起好的名字存进世界后不跟着换语言（2026-10-14 用户定 1 甲）
+	 */
 	void LoadNames(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Name"), TEXT("Group") };
-		TArray<FString> Out;
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group") };
+		TArray<FString> Out, OutIds;
 		FXWCsvTable T;
 		XWData::LoadCsv(NameFile, Required, T, OutErrors);
-		const int32 NameColumn = T.FindColumn(TEXT("Name"));
+		const int32 IdColumn = T.FindColumn(TEXT("Id"));
 
 		TSet<FString> Seen;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
-			const FString& Name = T.Get(Row, NameColumn);
-			if (Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); continue; }
+			const FString Id = T.Get(Row, IdColumn).TrimStartAndEnd();
+			const FString Name = XWData::Text(TEXT("Names"), Id, TEXT("Name"), &OutErrors);
+			if (Name.IsEmpty()) { continue; }
 			// ⚠️⚠️ 亚当是准神 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
 			if (Name == XWText::Str(TEXT("Name.Adam")) || Name == XWText::Str(TEXT("Name.Eve")))
 			{
@@ -59,13 +65,19 @@ namespace
 			if (Seen.Contains(Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Name")), *Name)); continue; }
 			Seen.Add(Name);
 			Out.Add(Name);
+			OutIds.Add(Id);
 		}
 
 		NameStorage() = MoveTemp(Out);
+		NameIds() = MoveTemp(OutIds);
 		NamesLoaded() = true;
 	}
 
 	FXWDataTableRegistrar GNameTable(TEXT("Names"), [](TArray<FString>& OutErrors) { LoadNames(OutErrors); });
+	FXWTextRefreshRegistrar GNameText([]()   // 切语言时重填（日语版 T-7d）：之后抽的名字用新语言，已经起好的不变
+	{
+		for (int32 I = 0; I < NameStorage().Num() && I < NameIds().Num(); ++I) { NameStorage()[I] = XWData::Text(TEXT("Names"), NameIds()[I], TEXT("Name")); }
+	});
 }
 
 const TArray<FString>& GetAll()

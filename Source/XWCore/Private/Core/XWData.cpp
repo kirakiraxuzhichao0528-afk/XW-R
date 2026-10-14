@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -427,6 +428,29 @@ void GetTableNames(TArray<FString>& Out)
 	Out.Reset();
 	for (const FRegisteredTable& Table : GetRegistry()) { Out.Add(Table.Name); }
 	Out.Sort();
+}
+
+FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray<FString>* OutErrors)
+{
+	const FString Key = Table + TEXT(".") + Id + TEXT(".") + Field;
+	if (XWText::Has(*Key)) { return XWText::Str(*Key); }
+	if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("text table has no %s"), *Key)); }
+	return FString();
+}
+
+namespace
+{
+	TArray<TFunction<void()>>& TextRefreshers() { static TArray<TFunction<void()>> R; return R; }
+}
+
+void RegisterTextRefresh(TFunction<void()> Refresh)
+{
+	TextRefreshers().Add(MoveTemp(Refresh));
+}
+
+void RefreshTexts()
+{
+	for (const TFunction<void()>& Refresh : TextRefreshers()) { Refresh(); }
 }
 
 void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors)

@@ -1,12 +1,13 @@
 ﻿# 中立怪物（一种一行，数值占位，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」，设计见 附表/中立怪物.md；Tier 档 1~3；Weapon 兵种填 Raid / Melee / Ranged；Range 攻击距离（格）；Blood 血 = 神性上限；Skill 战法填 NeutralSkills.csv 的 Id（装进凡人槽 1）；LuxurySet 掉哪一套的奇珍，填 Improvements.csv 的改良 Id；Habitat 出没：Woods 林沼（森林 / 雨林 / 沼泽）· Plains 原野（平原 / 草原且附近有马）· Hills 丘陵 · Anywhere 各处 · Barrow 古冢（只在古冢旁出现，巢穴刷不出）
-Id,Name,Tier,Weapon,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
-Monster.RotWolf,腐鬃狼,1,Raid,1,10,8,5,14,50,Skill.200179,Camp,Plains
-Monster.WartToad,瘤背蟾,1,Melee,1,9,12,5,6,60,Skill.200110,LumberMill,Woods
-Monster.QuillCrow,刺翎鸦,1,Ranged,2,8,6,6,12,40,Skill.200100,Mine,Anywhere
-Monster.RiftBoar,裂角猪,2,Melee,1,14,14,5,8,120,Skill.200638,Camp,Hills
-Monster.DuskLeopard,黯斑豹,2,Raid,1,15,10,6,16,100,Skill.200108,Camp,Plains
-Monster.BoneOwl,啸骨枭,2,Ranged,3,12,8,7,14,90,Skill.200199,Mine,Anywhere
-Monster.MossBear,苔甲熊,3,Melee,1,16,16,5,6,160,Skill.200192,Camp,Hills
-Monster.RootPython,缠根蟒,3,Raid,2,15,13,6,14,140,Skill.200212,LumberMill,Woods
-Monster.BroodMother,巢母,3,Ranged,2,13,15,8,8,180,Skill.200134,Camp,Anywhere
-Monster.BarrowWarden,守墓者,2,Melee,1,14,14,6,8,120,Skill.200110,Camp,Barrow
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Tier,Weapon,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
+Monster.RotWolf,1,Raid,1,10,8,5,14,50,Skill.200179,Camp,Plains
+Monster.WartToad,1,Melee,1,9,12,5,6,60,Skill.200110,LumberMill,Woods
+Monster.QuillCrow,1,Ranged,2,8,6,6,12,40,Skill.200100,Mine,Anywhere
+Monster.RiftBoar,2,Melee,1,14,14,5,8,120,Skill.200638,Camp,Hills
+Monster.DuskLeopard,2,Raid,1,15,10,6,16,100,Skill.200108,Camp,Plains
+Monster.BoneOwl,2,Ranged,3,12,8,7,14,90,Skill.200199,Mine,Anywhere
+Monster.MossBear,3,Melee,1,16,16,5,6,160,Skill.200192,Camp,Hills
+Monster.RootPython,3,Raid,2,15,13,6,14,140,Skill.200212,LumberMill,Woods
+Monster.BroodMother,3,Ranged,2,13,15,8,8,180,Skill.200134,Camp,Anywhere
+Monster.BarrowWarden,2,Melee,1,14,14,6,8,120,Skill.200110,Camp,Barrow

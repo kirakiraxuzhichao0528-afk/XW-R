@@ -81,7 +81,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = {
-			TEXT("Id"), TEXT("Pathway"), TEXT("Layer"), TEXT("Direction"), TEXT("Name"), TEXT("Description"), TEXT("Effect"), TEXT("Value") };
+			TEXT("Id"), TEXT("Pathway"), TEXT("Layer"), TEXT("Direction"), TEXT("Effect"), TEXT("Value") };
 
 		TArray<FCreedDef> Out;
 		FXWCsvTable T;
@@ -97,8 +97,8 @@ namespace
 			D.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Layer")), D.Layer, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Direction"), &GetCreedDirectionId, D.Direction, OutErrors);
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
-			D.Description = T.Get(Row, T.FindColumn(TEXT("Description")));
+			D.Name = XWData::Text(TEXT("PantheonCreeds"), D.Id.ToString(), TEXT("Name"), &OutErrors);
+			D.Description = XWData::Text(TEXT("PantheonCreeds"), D.Id.ToString(), TEXT("Description"), &OutErrors);
 			// 效果 / 数值：`|` 分隔可写多个（不醒之夜；ER-6-11g d）
 			TArray<FString> EffectCells, ValueCells;
 			T.Get(Row, T.FindColumn(TEXT("Effect"))).ParseIntoArray(EffectCells, TEXT("|"), true);
@@ -155,6 +155,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("PantheonCreeds"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FCreedDef& D : Storage()) { D.Name = XWData::Text(TEXT("PantheonCreeds"), D.Id.ToString(), TEXT("Name")); D.Description = XWData::Text(TEXT("PantheonCreeds"), D.Id.ToString(), TEXT("Description")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FCreedDef>& GetAll()

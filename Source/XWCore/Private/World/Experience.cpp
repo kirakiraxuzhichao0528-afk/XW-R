@@ -29,20 +29,19 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Event"), TEXT("Who"), TEXT("Count"), TEXT("MergeTurns"), TEXT("MergeByOther"), TEXT("Note") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Event"), TEXT("Who"), TEXT("Count"), TEXT("MergeTurns"), TEXT("MergeByOther"), TEXT("Note") };
 		FXWCsvTable T;
 		TArray<FExperienceDef> Out;
 		if (!XWData::LoadCsv(DefFile, Required, T, OutErrors)) { Table().Reset(); Loaded() = true; return; }
-		const int32 IdCol = T.FindColumn(TEXT("Id")), NameCol = T.FindColumn(TEXT("Name")), EventCol = T.FindColumn(TEXT("Event")), WhoCol = T.FindColumn(TEXT("Who"));
+		const int32 IdCol = T.FindColumn(TEXT("Id")), EventCol = T.FindColumn(TEXT("Event")), WhoCol = T.FindColumn(TEXT("Who"));
 		const int32 CountCol = T.FindColumn(TEXT("Count")), MergeCol = T.FindColumn(TEXT("MergeTurns")), ByOtherCol = T.FindColumn(TEXT("MergeByOther")), NoteCol = T.FindColumn(TEXT("Note"));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FExperienceDef Def;
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
-			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Name = XWData::Text(TEXT("Experiences"), Def.Id.ToString(), TEXT("Name"), &OutErrors);
 			Def.Note = T.Get(Row, NoteCol).TrimStartAndEnd();
 			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Name")); continue; }
-			if (Def.Name.Contains(TEXT(".")) || Def.Name.Contains(TEXT(" "))) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" must not contain dots or spaces: ") + Def.Name); continue; }
 			if (Out.ContainsByPredicate([&Def](const FExperienceDef& X) { return X.Id == Def.Id || X.Name == Def.Name; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id or Name: ") + Def.Name); continue; }
 
 			// 来源：世界事件 Id / Chronicle.<种类 Id> / MonsterSlain
@@ -98,6 +97,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GExperienceTable(TEXT("Experiences"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GExperienceText([]() { for (FExperienceDef& D : Table()) { D.Name = XWData::Text(TEXT("Experiences"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	bool CountMatches(const FExperienceDef& Def, int32 Count)
 	{

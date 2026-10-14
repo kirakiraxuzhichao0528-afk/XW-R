@@ -59,7 +59,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Category"), TEXT("Effect"), TEXT("Value"), TEXT("ScaleBy"), TEXT("Text") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Category"), TEXT("Effect"), TEXT("Value"), TEXT("ScaleBy") };
 
 		TArray<FDecreeDef> Out;
 		FXWCsvTable T;
@@ -72,8 +72,8 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FDecreeDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
-			D.Text = T.Get(Row, T.FindColumn(TEXT("Text")));
+			D.Name = XWData::Text(TEXT("DivineDecrees"), D.Id.ToString(), TEXT("Name"), &OutErrors);
+			D.Text = XWData::Text(TEXT("DivineDecrees"), D.Id.ToString(), TEXT("Text"));
 			XWData::ParseEnumCell(T, Row, TEXT("Category"), &GetPolicySlotTypeId, D.Category, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("ScaleBy"), &GetDecreeScaleId, D.ScaleBy, OutErrors);
 			TArray<FString> EffectCells, ValueCells;
@@ -111,6 +111,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("DivineDecrees"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FDecreeDef& D : Storage()) { D.Name = XWData::Text(TEXT("DivineDecrees"), D.Id.ToString(), TEXT("Name")); D.Text = XWData::Text(TEXT("DivineDecrees"), D.Id.ToString(), TEXT("Text")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 这个文明插着神令没有（AI 文明一张都没有，早退，不去找主角） */
 	bool HasAnyDecree(const FCivilization& Civ)

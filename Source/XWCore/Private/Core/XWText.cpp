@@ -109,6 +109,8 @@ void Reload(TArray<FString>& OutErrors)
 	}
 	Loaded() = true;
 	++Revision();
+	// 切语言、重读文字表：数据表里的显示文字跟着重填（第一次读表时数据表还没取过文字，不用）
+	if (Revision() > 1) { XWData::RefreshTexts(); }
 	// 别的语言对中文：多出来的键、占位符对不上
 	const FTextTableMap* Src = Tables().Find(SourceLanguage);
 	for (const TPair<FString, FTextTableMap>& Lang : Tables())

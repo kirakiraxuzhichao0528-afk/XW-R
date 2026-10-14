@@ -82,11 +82,11 @@ namespace
 					const FString Where = FString::Printf(TEXT("%s government \"%s\""), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
 					if (Text.IsEmpty() || Ids.Contains(G.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
-					O.TryGetStringField(TEXT("name"), G.DisplayName);
+					G.DisplayName = XWData::Text(TEXT("Governments"), G.Id.ToString(), TEXT("Name"), &OutErrors);
 					double Number = 0.0;
 					if (O.TryGetNumberField(TEXT("tier"), Number)) { G.Tier = (int32)Number; }
-					O.TryGetStringField(TEXT("capitalLordTitle"), G.CapitalLordTitle);
-					O.TryGetStringField(TEXT("otherLordTitle"), G.OtherLordTitle);
+					G.CapitalLordTitle = XWData::Text(TEXT("Governments"), G.Id.ToString(), TEXT("CapitalLordTitle"));
+					G.OtherLordTitle = XWData::Text(TEXT("Governments"), G.Id.ToString(), TEXT("OtherLordTitle"));
 					ParseEffects(O, TEXT("capitalLordEffects"), Where, G.CapitalLordEffects, OutErrors);
 					ParseEffects(O, TEXT("otherLordEffects"), Where, G.OtherLordEffects, OutErrors);
 					if (O.TryGetStringField(TEXT("succession"), Text)
@@ -102,7 +102,7 @@ namespace
 							if ((*Slots)->TryGetNumberField(GetPolicySlotTypeId((EPolicySlotType)I), Number)) { G.SlotCounts[I] = (int32)Number; }
 						}
 					}
-					O.TryGetStringField(TEXT("legacy"), G.Legacy);
+					G.Legacy = XWData::Text(TEXT("Governments"), G.Id.ToString(), TEXT("Legacy"));
 					// 神权政体（E-3a）：只给神令槽，写明对应哪个 AI 政体；AI 政体只给王令 / 城令槽
 					O.TryGetBoolField(TEXT("theocracy"), G.bTheocracy);
 					if (O.TryGetStringField(TEXT("counterpart"), Text)) { G.Counterpart = FName(*Text); }
@@ -132,14 +132,14 @@ namespace
 					const FString Where = FString::Printf(TEXT("%s policy \"%s\""), PolicyFile, *Text);
 					const int32 Before = OutErrors.Num();
 					if (Text.IsEmpty() || Ids.Contains(C.Id)) { OutErrors.Add(Where + TEXT(" id empty or duplicate")); }
-					O.TryGetStringField(TEXT("name"), C.DisplayName);
+					C.DisplayName = XWData::Text(TEXT("Policies"), C.Id.ToString(), TEXT("Name"), &OutErrors);
 					if (!O.TryGetStringField(TEXT("slot"), Text)
 						|| !ParseEnumName<EPolicySlotType>(Text, (int32)EPolicySlotType::Num, &GetPolicySlotTypeId, C.Slot)
 						|| IsDecreeSlot(C.Slot))
 					{
 						OutErrors.Add(Where + FString::Printf(TEXT(" slot must be Royal / City, got \"%s\""), *Text));
 					}
-					O.TryGetStringField(TEXT("effect"), C.Effect);
+					C.Effect = XWData::Text(TEXT("Policies"), C.Id.ToString(), TEXT("Effect"));
 					ParseEffects(O, TEXT("effects"), Where, C.Effects, OutErrors);
 					O.TryGetBoolField(TEXT("awaitingSystem"), C.bAwaitingSystem);
 					double Number = 1.0;
@@ -162,6 +162,22 @@ namespace
 	}
 
 	FXWDataTableRegistrar GPolicyTable(TEXT("Policies"), [](TArray<FString>& OutErrors) { LoadPolicies(OutErrors); });
+	FXWTextRefreshRegistrar GPolicyText([]()   // 切语言时重填显示文字（日语版 T-7）
+	{
+		for (FGovernmentDef& G : GovStorage())
+		{
+			const FString Id = G.Id.ToString();
+			G.DisplayName = XWData::Text(TEXT("Governments"), Id, TEXT("Name"));
+			G.CapitalLordTitle = XWData::Text(TEXT("Governments"), Id, TEXT("CapitalLordTitle"));
+			G.OtherLordTitle = XWData::Text(TEXT("Governments"), Id, TEXT("OtherLordTitle"));
+			G.Legacy = XWData::Text(TEXT("Governments"), Id, TEXT("Legacy"));
+		}
+		for (FPolicyCardDef& C : CardStorage())
+		{
+			C.DisplayName = XWData::Text(TEXT("Policies"), C.Id.ToString(), TEXT("Name"));
+			C.Effect = XWData::Text(TEXT("Policies"), C.Id.ToString(), TEXT("Effect"));
+		}
+	});
 
 	void EnsurePolicies()
 	{

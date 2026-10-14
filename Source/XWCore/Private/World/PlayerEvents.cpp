@@ -31,21 +31,21 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Name"), TEXT("Blocks"), TEXT("Ready"), TEXT("Text") };
+		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Blocks"), TEXT("Ready") };
 		FXWCsvTable T;
 		TMap<FName, FPlayerEventDef> Out;
 		if (XWData::LoadCsv(TableFile, Required, T, OutErrors))
 		{
-			const int32 KindCol = T.FindColumn(TEXT("Kind")), NameCol = T.FindColumn(TEXT("Name")), BlockCol = T.FindColumn(TEXT("Blocks"));
-			const int32 ReadyCol = T.FindColumn(TEXT("Ready")), TextCol = T.FindColumn(TEXT("Text"));
+			const int32 KindCol = T.FindColumn(TEXT("Kind")), BlockCol = T.FindColumn(TEXT("Blocks"));
+			const int32 ReadyCol = T.FindColumn(TEXT("Ready"));
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
 				FPlayerEventDef D;
 				D.Kind = FName(*T.Get(Row, KindCol).TrimStartAndEnd());
-				D.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+				D.Name = XWData::Text(TEXT("PlayerEvents"), D.Kind.ToString(), TEXT("Name"), &OutErrors);
 				const FString Blocks = T.Get(Row, BlockCol).TrimStartAndEnd();
 				const FString Ready = T.Get(Row, ReadyCol).TrimStartAndEnd();
-				D.Text = T.Get(Row, TextCol).TrimStartAndEnd();
+				D.Text = XWData::Text(TEXT("PlayerEvents"), D.Kind.ToString(), TEXT("Text"));
 				if (Blocks != TEXT("Block") && Blocks != TEXT("Remind")) { OutErrors.Add(T.Where(Row, TEXT("Blocks")) + TEXT(" must be Block or Remind")); continue; }
 				if (Ready != TEXT("Yes") && Ready != TEXT("No")) { OutErrors.Add(T.Where(Row, TEXT("Ready")) + TEXT(" must be Yes or No")); continue; }
 				if (D.Kind.IsNone() || Out.Contains(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" empty or duplicate")); continue; }
@@ -59,6 +59,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("PlayerEvents"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (TPair<FName, FPlayerEventDef>& E : Defs()) { E.Value.Name = XWData::Text(TEXT("PlayerEvents"), E.Key.ToString(), TEXT("Name")); E.Value.Text = XWData::Text(TEXT("PlayerEvents"), E.Key.ToString(), TEXT("Text")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	int32 TileOfPerson(const FXWWorld& World, FPersonHandle H)
 	{

@@ -1,9 +1,10 @@
 ﻿# 装备的套（一种改良一套；奇珍属于哪种改良，打出来的装备就是哪一套）。规则见 docs/基地/1-规格/08-装备与安抚物.md「套与词条」；Improvement 填改良 Id；BiasAttribute 填 Strength / Endurance / Intelligence / Agility，空 = 无倾向；BiasPercent 是那一维多加几成（%）；SpreadPercent 是加值在 ±多少（%）里滚
-Improvement,Name,BiasAttribute,BiasPercent,SpreadPercent
-Farm,耕作,Endurance,10,15
-Plantation,织造,Intelligence,10,15
-LumberMill,林产,Strength,10,15
-Camp,皮革,Agility,10,15
-Mine,珠玉,Strength,15,10
-Quarry,石制,Endurance,15,10
-FishingBoats,深海,,,25
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Improvement,BiasAttribute,BiasPercent,SpreadPercent
+Farm,Endurance,10,15
+Plantation,Intelligence,10,15
+LumberMill,Strength,10,15
+Camp,Agility,10,15
+Mine,Strength,15,10
+Quarry,Endurance,15,10
+FishingBoats,,,25

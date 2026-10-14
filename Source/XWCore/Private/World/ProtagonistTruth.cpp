@@ -62,7 +62,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Question"), TEXT("Target"), TEXT("Radius"), TEXT("Notice") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Target"), TEXT("Radius"), TEXT("Notice") };
 		TArray<FTruthQuestionDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(File, Required, T, OutErrors);
@@ -71,7 +71,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FTruthQuestionDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Question = T.Get(Row, T.FindColumn(TEXT("Question")));
+			D.Question = XWData::Text(TEXT("TruthQuestions"), D.Id.ToString(), TEXT("Question"), &OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Target"), &GetTruthTargetId, D.Target, OutErrors);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Radius")), D.Radius, OutErrors);
 			D.Notice = XWData::ParseIdCell(T, Row, TEXT("Notice"));
@@ -84,6 +84,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("TruthQuestions"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FTruthQuestionDef& D : Storage()) { D.Question = XWData::Text(TEXT("TruthQuestions"), D.Id.ToString(), TEXT("Question")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	FString At(const FXWWorld& World, int32 Tile)
 	{

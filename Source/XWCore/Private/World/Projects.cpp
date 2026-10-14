@@ -52,7 +52,7 @@ namespace
 	/** 读 `Projects.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadProjects(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("District"), TEXT("RequiredBuilding"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("RequiredBuilding"),
 			TEXT("Kind"), TEXT("Turns"), TEXT("CostYield"), TEXT("CostAmount"), TEXT("GainYield"), TEXT("GainAmount"), TEXT("ResultId") };
 
 		TArray<FProjectDef> Out;
@@ -67,7 +67,7 @@ namespace
 			FProjectDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
-			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.DisplayName = XWData::Text(TEXT("Projects"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, D.District, OutErrors);
 			D.RequiredBuilding = XWData::ParseIdCell(T, Row, TEXT("RequiredBuilding"));
 			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetProjectKindId, D.Kind, OutErrors);
@@ -86,6 +86,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GProjectTable(TEXT("Projects"), [](TArray<FString>& OutErrors) { LoadProjects(OutErrors); });
+	FXWTextRefreshRegistrar GProjectText([]() { for (FProjectDef& D : ProjectStorage()) { D.DisplayName = XWData::Text(TEXT("Projects"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 跨表：前置建筑要在建筑表里 */
 	struct FProjectCheckRegistrar

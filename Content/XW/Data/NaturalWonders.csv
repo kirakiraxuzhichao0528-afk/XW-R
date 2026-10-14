@@ -1,34 +1,35 @@
 ﻿# 天然神迹（一种一行）。规则见 docs/基地/1-规格/附表/神迹表.md；⚠️ 行的顺序就是存档里存的下标，只能往后加、不能插在中间或删；Class 填 Bounty / Afterglow / Revelation / Sanctuary / Calamity；Site、Reward、Effects、产出都写英文 Id；Workable Yes = 可工作可通行，空 = 不可通行；ExtraReward 填 Yes 或留空；Effects 填效果名（各归其系统，没接的只记着）；EffectText 是给人看的一句话
-Id,Name,Prototype,Class,TileCount,Site,Workable,TileYields,AdjacentYields,AdjacentAppeal,Reward,ExtraReward,Effects,EffectText
-NW.BoneReef,白骸礁,大堡礁,Bounty,2,Coast,Yes,Food 3 · Science 2,,2,DoubleS,,CampusAdjacency,学院大量相邻加成
-NW.RotMarsh,腐沃泽,潘塔纳尔湿地 + 火山口湖,Bounty,4,FlatGrassland,Yes,Food 3 · Culture 2,,2,SPlusTwoA,,MovePlusOne | DefenseMinus2 | FreshWater,移动 +1 · 防御 −2；淡水
-NW.SaltBone,盐骨原,白沙漠 + 撒哈拉之眼,Bounty,4,FlatDesert,Yes,Gold 3 · Science 1 · Culture 1,,2,DoubleS,,AtomicEraBonus,原子能时代起 锤 +1 · 科 +2
-NW.WombHills,胎丘,巧克力山 + 伊卡-吉尔,Bounty,4,Hills,Yes,Food 1 · Production 3 · Science 1,,2,SPlusTwoA,,MovePlusOne | DefensePlus3 | AdjacentDistrictProduction,移动 +1 · 防御 +3；相邻格建区域 +50% 生产力
-NW.ScaleSands,鳞砂,撒哈拉之眼 + 棉花堡,Bounty,3,Desert,Yes,Production 2 · Gold 1 · Science 2,,2,DoubleS,,CommercialAdjacency,商业中心大量相邻加成
-NW.ScoredVale,刻痕谷,戈布斯坦 + 棉花堡,Bounty,3,Hills,Yes,Production 1 · Culture 3 · Faith 1,,2,SPlusTwoA,,MovePlusOne | DefensePlus3 | TheaterAdjacency,移动 +1 · 防御 +3；剧院广场大量相邻加成
-NW.TearLake,泪湖,玫瑰湖 + 帕依提提,Bounty,2,Lake,Yes,Production 1 · Gold 2 · Culture 2,,2,DoubleS,,NoFreshWater | TradeRouteGold,不提供淡水；所在城国际商路金币 +4
-NW.RiftCliff,裂崖,多佛白崖,Bounty,2,WaterfrontLand,Yes,Food 2 · Gold 2 · Culture 1,,4,SPlusTwoA,,NoImprovements,相邻魅力 +4 · 不能放改良
-NW.LoneEye,独眼岩,乌卢鲁,Afterglow,1,FlatDesertOrPlains,,,Culture 2 · Faith 1,4,DoubleS,,,相邻魅力 +4
-NW.SpineMesa,脊台,罗赖马山,Afterglow,4,AnyLand,,,Science 1 · Faith 1,2,SPlusTwoA,,,—
-NW.CrownVale,冠谷,约塞米蒂 + 伊卡-吉尔,Afterglow,2,NearForest,,,Food 1 · Science 1,2,DoubleS,,FreshWater,淡水
-NW.ThroatFjord,喉湾,米尔福德峡湾,Afterglow,3,CoastalLand,,,Gold 1 · Culture 1,2,SPlusTwoA,,,—
-NW.FingerArch,指拱,精致拱门,Afterglow,1,FlatDesert,,,Gold 1 · Faith 2,2,DoubleS,,,—
-NW.RibTower,肋塔,魔鬼塔 + 伊卡-吉尔,Afterglow,1,PlainsOrGrassland,,,Production 2 · Faith 1,2,SPlusTwoA,,AdjacentDistrictProduction,相邻格建区域 +50% 生产力
-NW.BoneField,骨田,百内国家公园,Afterglow,2,AnyLand,,,,2,DoubleS,,DoubleAdjacentTerrain,相邻格地形产出翻倍
-NW.GoldHusk,金骸城,帕依提提,Afterglow,3,Rainforest,,,Gold 2,2,SPlusTwoA,,TradeRouteGold,所在城国际商路金币 +4
-NW.HornPeak,独角峰,马特洪峰,Revelation,1,NearMountain,,,Culture 1 · Faith 1,2,DoubleS,Yes,,—
-NW.SkySpine,天脊,珠穆朗玛峰,Revelation,3,Mountains,,,Faith 1,2,SPlusTwoA,Yes,,—
-NW.BrokenSteps,断阶,巨人堤,Revelation,2,CoastalLand,,,Culture 1,2,DoubleS,Yes,,—
-NW.NeedleWood,针林,贝马拉哈国家公园,Revelation,1,AnyLand,,,Science 1 · Culture 1,2,SPlusTwoA,Yes,,—
-NW.PaintedRidge,彩脊,张掖丹霞,Revelation,3,Hills,,,Gold 1,2,DoubleS,Yes,,—（原效果伟人点数本作已删，换成金币）
-NW.TideScar,潮刻峡,吕瑟峡湾,Revelation,3,CoastalLand,,,Production 1,2,SPlusTwoA,Yes,,—
-NW.StillSea,静海,死海,Sanctuary,2,Lake,Yes,Culture 2 · Faith 2,,2,DoubleS,,NoFreshWater | FullHealAdjacent,不提供淡水；相邻单位休整一回合满血
-NW.HiddenBay,藏舟湾,下龙湾,Sanctuary,2,Coast,Yes,Food 3 · Production 1 · Culture 1,,2,SPlusTwoA,,DefensePlus15,在此防御 +15
-NW.SleepEyeLake,眠眼湖,火山口湖 + 死海,Sanctuary,1,Lake,Yes,Science 2 · Faith 4,,2,DoubleS,,FreshWater | FullHealAdjacent,淡水；相邻单位休整一回合满血
-NW.WhiteTerrace,白阶泉,棉花堡,Sanctuary,2,AnyLand,,,,2,SPlusTwoA,,FreshWater | Serenity | TheaterAdjacency | CampusAdjacency | CommercialAdjacency,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学院 / 商业中心大量相邻加成
-NW.SpringOfReturn,回春泉,青春之泉,Sanctuary,1,AnyLand,Yes,Science 3 · Faith 3,,2,DoubleS,,FreshWater | HealAnywhereOnVisit,淡水；到过的人在任意领土 +10 回复
-NW.DormantBasin,蛰盆,乌布苏盆地 + 下龙湾,Sanctuary,4,Flat,Yes,Food 1 · Production 1 · Faith 2,,2,SPlusTwoA,,MovePlusOne | DefensePlus15,移动 +1；在此防御 +15
-NW.BurningThroat,灼喉,维苏威火山,Calamity,1,Volcano,,,Food 1 · Production 2,2,DoubleS,,Eruption,活火山：喷发给相邻大量产出，但人口大量减少
-NW.SnowCrown,雪冠,乞力马扎罗山,Calamity,1,Volcano,,,Food 2 · Production 1,2,SPlusTwoA,,Eruption,活火山：喷发给少量产出，极高几率损坏建筑与区域
-NW.EmberEye,烬眼,艾雅法拉火山,Calamity,2,Volcano,,,Food 1 · Production 1 · Culture 1,2,DoubleS,,Eruption,活火山：不常喷发，喷发给中量产出、损坏几率最大
-NW.MawAbyss,吞舟渊,百慕大三角区,Calamity,3,Ocean,,,Food 1 · Science 2,2,SPlusTwoA,,SweepAway,进入的人被卷到远处海域
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Prototype,Class,TileCount,Site,Workable,TileYields,AdjacentYields,AdjacentAppeal,Reward,ExtraReward,Effects
+NW.BoneReef,大堡礁,Bounty,2,Coast,Yes,Food 3 · Science 2,,2,DoubleS,,CampusAdjacency
+NW.RotMarsh,潘塔纳尔湿地 + 火山口湖,Bounty,4,FlatGrassland,Yes,Food 3 · Culture 2,,2,SPlusTwoA,,MovePlusOne | DefenseMinus2 | FreshWater
+NW.SaltBone,白沙漠 + 撒哈拉之眼,Bounty,4,FlatDesert,Yes,Gold 3 · Science 1 · Culture 1,,2,DoubleS,,AtomicEraBonus
+NW.WombHills,巧克力山 + 伊卡-吉尔,Bounty,4,Hills,Yes,Food 1 · Production 3 · Science 1,,2,SPlusTwoA,,MovePlusOne | DefensePlus3 | AdjacentDistrictProduction
+NW.ScaleSands,撒哈拉之眼 + 棉花堡,Bounty,3,Desert,Yes,Production 2 · Gold 1 · Science 2,,2,DoubleS,,CommercialAdjacency
+NW.ScoredVale,戈布斯坦 + 棉花堡,Bounty,3,Hills,Yes,Production 1 · Culture 3 · Faith 1,,2,SPlusTwoA,,MovePlusOne | DefensePlus3 | TheaterAdjacency
+NW.TearLake,玫瑰湖 + 帕依提提,Bounty,2,Lake,Yes,Production 1 · Gold 2 · Culture 2,,2,DoubleS,,NoFreshWater | TradeRouteGold
+NW.RiftCliff,多佛白崖,Bounty,2,WaterfrontLand,Yes,Food 2 · Gold 2 · Culture 1,,4,SPlusTwoA,,NoImprovements
+NW.LoneEye,乌卢鲁,Afterglow,1,FlatDesertOrPlains,,,Culture 2 · Faith 1,4,DoubleS,,
+NW.SpineMesa,罗赖马山,Afterglow,4,AnyLand,,,Science 1 · Faith 1,2,SPlusTwoA,,
+NW.CrownVale,约塞米蒂 + 伊卡-吉尔,Afterglow,2,NearForest,,,Food 1 · Science 1,2,DoubleS,,FreshWater
+NW.ThroatFjord,米尔福德峡湾,Afterglow,3,CoastalLand,,,Gold 1 · Culture 1,2,SPlusTwoA,,
+NW.FingerArch,精致拱门,Afterglow,1,FlatDesert,,,Gold 1 · Faith 2,2,DoubleS,,
+NW.RibTower,魔鬼塔 + 伊卡-吉尔,Afterglow,1,PlainsOrGrassland,,,Production 2 · Faith 1,2,SPlusTwoA,,AdjacentDistrictProduction
+NW.BoneField,百内国家公园,Afterglow,2,AnyLand,,,,2,DoubleS,,DoubleAdjacentTerrain
+NW.GoldHusk,帕依提提,Afterglow,3,Rainforest,,,Gold 2,2,SPlusTwoA,,TradeRouteGold
+NW.HornPeak,马特洪峰,Revelation,1,NearMountain,,,Culture 1 · Faith 1,2,DoubleS,Yes,
+NW.SkySpine,珠穆朗玛峰,Revelation,3,Mountains,,,Faith 1,2,SPlusTwoA,Yes,
+NW.BrokenSteps,巨人堤,Revelation,2,CoastalLand,,,Culture 1,2,DoubleS,Yes,
+NW.NeedleWood,贝马拉哈国家公园,Revelation,1,AnyLand,,,Science 1 · Culture 1,2,SPlusTwoA,Yes,
+NW.PaintedRidge,张掖丹霞,Revelation,3,Hills,,,Gold 1,2,DoubleS,Yes,
+NW.TideScar,吕瑟峡湾,Revelation,3,CoastalLand,,,Production 1,2,SPlusTwoA,Yes,
+NW.StillSea,死海,Sanctuary,2,Lake,Yes,Culture 2 · Faith 2,,2,DoubleS,,NoFreshWater | FullHealAdjacent
+NW.HiddenBay,下龙湾,Sanctuary,2,Coast,Yes,Food 3 · Production 1 · Culture 1,,2,SPlusTwoA,,DefensePlus15
+NW.SleepEyeLake,火山口湖 + 死海,Sanctuary,1,Lake,Yes,Science 2 · Faith 4,,2,DoubleS,,FreshWater | FullHealAdjacent
+NW.WhiteTerrace,棉花堡,Sanctuary,2,AnyLand,,,,2,SPlusTwoA,,FreshWater | Serenity | TheaterAdjacency | CampusAdjacency | CommercialAdjacency
+NW.SpringOfReturn,青春之泉,Sanctuary,1,AnyLand,Yes,Science 3 · Faith 3,,2,DoubleS,,FreshWater | HealAnywhereOnVisit
+NW.DormantBasin,乌布苏盆地 + 下龙湾,Sanctuary,4,Flat,Yes,Food 1 · Production 1 · Faith 2,,2,SPlusTwoA,,MovePlusOne | DefensePlus15
+NW.BurningThroat,维苏威火山,Calamity,1,Volcano,,,Food 1 · Production 2,2,DoubleS,,Eruption
+NW.SnowCrown,乞力马扎罗山,Calamity,1,Volcano,,,Food 2 · Production 1,2,SPlusTwoA,,Eruption
+NW.EmberEye,艾雅法拉火山,Calamity,2,Volcano,,,Food 1 · Production 1 · Culture 1,2,DoubleS,,Eruption
+NW.MawAbyss,百慕大三角区,Calamity,3,Ocean,,,Food 1 · Science 2,2,SPlusTwoA,,SweepAway

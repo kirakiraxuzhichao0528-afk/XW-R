@@ -45,7 +45,7 @@ namespace
 	 */
 	void LoadQuestions(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Prompt"), TEXT("Axis"), TEXT("Weight") };
+		static const TArray<FString> Required = { TEXT("Axis"), TEXT("Weight") };   // 题目在文字表 Questionnaire.<行号两位>.Prompt（日语版 T-7c）：行的顺序就是键
 		TArray<FQuestionnaireItem> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(QuestionFile, Required, T, OutErrors);
@@ -54,8 +54,7 @@ namespace
 		{
 			const int32 Before = OutErrors.Num();
 			FQuestionnaireItem Item;
-			Item.Prompt = T.Get(Row, T.FindColumn(TEXT("Prompt")));
-			if (Item.Prompt.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Prompt")) + TEXT(" is empty")); }
+			Item.Prompt = XWData::Text(TEXT("Questionnaire"), FString::Printf(TEXT("%02d"), Row + 1), TEXT("Prompt"), &OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisId, Item.Axis, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), Item.Weight, OutErrors);
 			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(Item)); }
@@ -66,6 +65,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GQuestionTable(TEXT("Questionnaire"), [](TArray<FString>& OutErrors) { LoadQuestions(OutErrors); });
+	FXWTextRefreshRegistrar GQuestionText([]() { TArray<FQuestionnaireItem>& Q = QuestionStorage(); for (int32 I = 0; I < Q.Num(); ++I) { Q[I].Prompt = XWData::Text(TEXT("Questionnaire"), FString::Printf(TEXT("%02d"), I + 1), TEXT("Prompt")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FQuestionnaireItem>& GetQuestionnaire()

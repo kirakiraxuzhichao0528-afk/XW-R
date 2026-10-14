@@ -16,7 +16,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Features"), TEXT("Elevations"), TEXT("Terrains"), TEXT("Attributes") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Features"), TEXT("Elevations"), TEXT("Terrains"), TEXT("Attributes") };
 		TArray<FAppeasementKindDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(File, Required, T, OutErrors);
@@ -31,7 +31,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FAppeasementKindDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("AppeasementKinds"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureId, D.Features, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationId, D.Elevations, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainId, D.Terrains, OutErrors);
@@ -85,6 +85,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("AppeasementKinds"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FAppeasementKindDef& D : Storage()) { D.Name = XWData::Text(TEXT("AppeasementKinds"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FAppeasementKindDef>& GetAll()

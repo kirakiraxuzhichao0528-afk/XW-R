@@ -68,7 +68,7 @@ namespace
 
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Slot"), TEXT("Hands"), TEXT("Weapon"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Hands"), TEXT("Weapon"),
 			TEXT("Range"), TEXT("MaxArmorTier"), TEXT("ArmorTier"), TEXT("Bonus"), TEXT("Appeasements"), TEXT("AppeasementKinds"),
 			TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
 
@@ -85,7 +85,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FEquipmentDef D;
 			D.Id = FName(*Cell(Row, TEXT("Id")));
-			D.Name = Cell(Row, TEXT("Name"));
+			D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); }
 
@@ -157,7 +157,7 @@ namespace
 
 	void LoadSets(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Improvement"), TEXT("Name"), TEXT("BiasAttribute"),
+		static const TArray<FString> Required = { TEXT("Improvement"), TEXT("BiasAttribute"),
 			TEXT("BiasPercent"), TEXT("SpreadPercent") };
 
 		TArray<FEquipmentSetDef> Out;
@@ -171,7 +171,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FEquipmentSetDef D;
 			D.Improvement = FName(*T.Get(Row, C(TEXT("Improvement"))));
-			D.Name = T.Get(Row, C(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("EquipmentSets"), D.Improvement.ToString(), TEXT("Name"), &OutErrors);
 			if (D.Improvement.IsNone() || Improvements.Contains(D.Improvement)) { OutErrors.Add(T.Where(Row, TEXT("Improvement")) + TEXT(" empty or duplicate")); }
 			if (D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); }
 			XWData::ParseEnumCell(T, Row, TEXT("BiasAttribute"), &GetAttributeId, D.BiasAttribute, OutErrors, /*bAllowEmpty=*/true);
@@ -194,6 +194,8 @@ namespace
 
 	FXWDataTableRegistrar GEquipmentTable(TEXT("Equipment"), [](TArray<FString>& OutErrors) { LoadEquipment(OutErrors); });
 	FXWDataTableRegistrar GSetTable(TEXT("EquipmentSets"), [](TArray<FString>& OutErrors) { LoadSets(OutErrors); });
+	FXWTextRefreshRegistrar GSetText([]() { for (FEquipmentSetDef& D : SetStorage()) { D.Name = XWData::Text(TEXT("EquipmentSets"), D.Improvement.ToString(), TEXT("Name")); } });
+	FXWTextRefreshRegistrar GEquipmentText([]() { for (FEquipmentDef& D : Storage()) { D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 配这种资源的改良（`Improvements.csv` 的 ImprovedResources） */
 	void ImprovementsOf(FName Resource, TArray<FName>& Out)

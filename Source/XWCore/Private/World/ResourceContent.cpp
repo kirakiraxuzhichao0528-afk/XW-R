@@ -70,7 +70,7 @@ namespace
 	/** 读 `Resources.csv`（2026-09-26 起数据驱动，ER-6-10D D-4；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadResources(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Class"), TEXT("Weight"), TEXT("Yields"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Weight"), TEXT("Yields"),
 			TEXT("StockpilePerTurn"), TEXT("RevealedBy"), TEXT("Serenity"), TEXT("AppeasementRarityBoost"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Placements") };
 		TArray<FString> Classes;
@@ -89,7 +89,7 @@ namespace
 			const FString& Id = T.Get(Row, C(TEXT("Id")));
 			D.Name = FName(*Id);
 			if (Id.IsEmpty() || Ids.Contains(D.Name)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *Id)); }
-			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.DisplayName = XWData::Text(TEXT("Resources"), Id, TEXT("Name"), &OutErrors);
 			int32 Class = 0;
 			if (XWData::ParseChoice(T, Row, C(TEXT("Class")), Classes, Class, OutErrors)) { D.Class = (EResourceClass)Class; }
 			XWData::ParseFloat(T, Row, C(TEXT("Weight")), D.Weight, OutErrors);
@@ -139,6 +139,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GResourceTable(TEXT("Resources"), [](TArray<FString>& OutErrors) { LoadResources(OutErrors); });
+	FXWTextRefreshRegistrar GResourceText([]() { for (FResourceDefinition& D : ResourceStorage()) { D.DisplayName = XWData::Text(TEXT("Resources"), D.Name.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FResourceDefinition>& GetAll()

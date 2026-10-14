@@ -67,7 +67,7 @@ namespace
 
 	void LoadUnlockTexts(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Text") };
+		static const TArray<FString> Required = { TEXT("Id") };   // 名字与说明在文字表 UnlockTexts.<Id>.Name / Text（日语版 T-7c）
 		TMap<FName, FUnlockText> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("UnlockTexts.csv"), Required, T, OutErrors);
@@ -75,13 +75,14 @@ namespace
 		{
 			const FName Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" missing Id")); continue; }
-			Out.Add(Id, { T.Get(Row, T.FindColumn(TEXT("Name"))), T.Get(Row, T.FindColumn(TEXT("Text"))) });
+			Out.Add(Id, { XWData::Text(TEXT("UnlockTexts"), Id.ToString(), TEXT("Name"), &OutErrors), XWData::Text(TEXT("UnlockTexts"), Id.ToString(), TEXT("Text")) });
 		}
 		UnlockTexts() = MoveTemp(Out);
 		UnlockTextsLoaded() = true;
 	}
 
 	FXWDataTableRegistrar GUnlockTexts(TEXT("UnlockTexts"), [](TArray<FString>& OutErrors) { LoadUnlockTexts(OutErrors); });
+	FXWTextRefreshRegistrar GUnlockText([]() { for (TPair<FName, FUnlockText>& E : UnlockTexts()) { E.Value = { XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Name")), XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Text")) }; } });   // 切语言时重填（日语版 T-7）
 
 	const FUnlockText* FindUnlockText(FName Id)
 	{

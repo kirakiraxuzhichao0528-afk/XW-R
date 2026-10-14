@@ -1,21 +1,22 @@
 ﻿# 玩家事件（玩家介入 A-5）：犹格文明要处理的事。检测写在代码里（XWPlayerEvents::Collect，开局两步在表现层），这里写名字、挡不挡、处理它的界面做好没有、一句话。Blocks：Block = 处理完才能结束回合 / Remind = 只提醒。Ready：Yes / No——没有界面的事件一律只提醒不挡（用户 2026-10-09 定甲），界面做好时改成 Yes。Text 里 {Subject} = 对象的名字（人、城、文明、树、剧情摘要），{Count} = 数目。改完 XW.Data.Reload
-Kind,Name,Blocks,Ready,Text,Note
-YogCapital,选首都,Block,Yes,选一块土地建首都,开局（A-4c）
-AdamChild,亚当之子,Block,Yes,亚当孕育的孩子在等你挑,开局（A-4d）
-Story,剧情待选,Block,Yes,{Subject},剧情对话（A-3f2）
-BattleTurn,轮到出手,Block,Yes,交战中轮到「{Subject}」出手,A-6b：选中他、右键敌人攻击、空格空过；没动的回合收尾时空过
-Idle,有人没命令,Block,Yes,「{Subject}」在等你下令,A-7c：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合没被玩家下过移动 / 攻击（精英自己行动，不算）；人物面板下令或待命（空格）
-BattleTurnCity,城轮到出手,Block,Yes,交战中轮到城「{Subject}」出手,A-8e：城市面板「城防」页出手或空过；没动的回合收尾时空过
-Research,选研究,Block,Yes,{Subject}没在研究,A-9b：星位图
-Production,选生产,Block,Yes,「{Subject}」的生产队列空了,A-8a：城市面板「产出」页的可建列表；一样都排不了（项目不算）只提醒不挡
-DealOffer,交易提议,Block,Yes,「{Subject}」提了一份交易，等你答复,外交面板里答（玩家介入 E-4c；完整谈判桌 E-4d）
-PeaceOffer,议和提议,Block,Yes,「{Subject}」提议议和，等你答复,外交面板里答（玩家介入 E-4c）
-FaithUnrest,信仰动荡,Block,Yes,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）,A-8e：城市面板「城防」页；犹格不能迁徙、不到期（B-b）；「先拖着」= 先不管（B-d）
-Starving,饿肚子,Block,Yes,「{Subject}」存粮见底：选一个人饿死,B-d：城市面板「人」页选人（王不在候选里）；不能先不管
-Downed,自己人倒下,Block,Yes,「{Subject}」倒下了：{Count} 回合内没人救就会死,B-d：派人去救（走过去救，或托管「救助」），或先不管
-Preached,别国来传教,Block,Yes,{Subject}传教，已经 {Count} 回合,B-d：派人去打断（攻击他），或先不管
-Promote,能晋升,Remind,Yes,「{Subject}」能晋升了,晋升弹窗（E-6b）
-Creed,信条可选,Remind,No,有新一层信条可以选,信条界面未排
-PolicySwap,免费换政令,Remind,No,刚解锁了新政体或政令：这一回合换政令卡、换政体都免费,政令界面未排（E-3）；窗口照文明6（B-e）
-Omen,预兆,Remind,Yes,预兆：{Subject},C-1f：时·时隙低语·未来之影（主角被动）：巢穴放怪（离犹格 10 格内、2 回合内）· 交战里敌人下一手多半打谁 · 外神 2 回合内降临 · 谁对我们敌视
-AdamOffer,亚当能再孕育,Remind,Yes,亚当能再为你孕育一个人（还有 {Count} 次）,C-4：每进一个新时代 +1，攒着不过期；点了弹选人卡（城市面板「人」页也有「请亚当孕育」）
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Kind,Blocks,Ready,Note
+YogCapital,Block,Yes,开局（A-4c）
+AdamChild,Block,Yes,开局（A-4d）
+Story,Block,Yes,剧情对话（A-3f2）
+BattleTurn,Block,Yes,A-6b：选中他、右键敌人攻击、空格空过；没动的回合收尾时空过
+Idle,Block,Yes,A-7c：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合没被玩家下过移动 / 攻击（精英自己行动，不算）；人物面板下令或待命（空格）
+BattleTurnCity,Block,Yes,A-8e：城市面板「城防」页出手或空过；没动的回合收尾时空过
+Research,Block,Yes,A-9b：星位图
+Production,Block,Yes,A-8a：城市面板「产出」页的可建列表；一样都排不了（项目不算）只提醒不挡
+DealOffer,Block,Yes,外交面板里答（玩家介入 E-4c；完整谈判桌 E-4d）
+PeaceOffer,Block,Yes,外交面板里答（玩家介入 E-4c）
+FaithUnrest,Block,Yes,A-8e：城市面板「城防」页；犹格不能迁徙、不到期（B-b）；「先拖着」= 先不管（B-d）
+Starving,Block,Yes,B-d：城市面板「人」页选人（王不在候选里）；不能先不管
+Downed,Block,Yes,B-d：派人去救（走过去救，或托管「救助」），或先不管
+Preached,Block,Yes,B-d：派人去打断（攻击他），或先不管
+Promote,Remind,Yes,晋升弹窗（E-6b）
+Creed,Remind,No,信条界面未排
+PolicySwap,Remind,No,政令界面未排（E-3）；窗口照文明6（B-e）
+Omen,Remind,Yes,C-1f：时·时隙低语·未来之影（主角被动）：巢穴放怪（离犹格 10 格内、2 回合内）· 交战里敌人下一手多半打谁 · 外神 2 回合内降临 · 谁对我们敌视
+AdamOffer,Remind,Yes,C-4：每进一个新时代 +1，攒着不过期；点了弹选人卡（城市面板「人」页也有「请亚当孕育」）

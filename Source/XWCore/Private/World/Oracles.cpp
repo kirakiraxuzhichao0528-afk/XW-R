@@ -127,8 +127,8 @@ namespace
 
 	void LoadCards(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"),
-			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial"), TEXT("Words") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Theme"), TEXT("Requirement"), TEXT("Ritual"), TEXT("Count"),
+			TEXT("Deadline"), TEXT("Rewards"), TEXT("Weight"), TEXT("Gods"), TEXT("Tutorial") };
 		TArray<FOracleDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(CardFile, Required, T, OutErrors);
@@ -137,7 +137,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FOracleDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Theme"), &GetOracleThemeId, D.Theme, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Requirement"), &GetOracleRequirementId, D.Requirement, OutErrors);
 			const FString Ritual = T.Get(Row, T.FindColumn(TEXT("Ritual"))).TrimStartAndEnd();
@@ -148,7 +148,7 @@ namespace
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), D.Weight, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("Gods"), D.Gods);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Tutorial")), D.TutorialOrder, OutErrors);
-			D.Words = T.Get(Row, T.FindColumn(TEXT("Words")));
+			D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words"));
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id or Name")); continue; }
 			if (D.Count < 1 || D.Deadline < 1) { OutErrors.Add(T.Where(Row) + TEXT(" Count and Deadline must be >= 1")); continue; }
@@ -182,6 +182,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GCards(TEXT("Oracles"), [](TArray<FString>& OutErrors) { LoadCards(OutErrors); });
+	FXWTextRefreshRegistrar GCardText([]() { for (FOracleDef& D : Cards()) { D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name")); D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words")); } });   // 切语言时重填显示文字（日语版 T-7）
 	FXWDataTableRegistrar GGods(TEXT("OracleGods"), [](TArray<FString>& OutErrors) { LoadGods(OutErrors); });
 
 	FOracleHand& HandOf(FXWWorld& World, FCivilizationHandle Civ)

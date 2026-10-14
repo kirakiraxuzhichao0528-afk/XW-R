@@ -146,19 +146,18 @@ namespace
 
 	void LoadDirections(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Note"), TEXT("Adjust") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Note"), TEXT("Adjust") };
 		TArray<FDirectionDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(DirectionFile, Required, T, OutErrors);
 		const int32 IdCol = T.FindColumn(TEXT("Id"));
-		const int32 NameCol = T.FindColumn(TEXT("Name"));
 		const int32 NoteCol = T.FindColumn(TEXT("Note"));
 		const int32 AdjustCol = T.FindColumn(TEXT("Adjust"));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FDirectionDef Def;
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
-			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Name = XWData::Text(TEXT("Directions"), Def.Id.ToString(), TEXT("Name"), &OutErrors);
 			Def.Note = T.Get(Row, NoteCol);
 			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
 			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
@@ -182,6 +181,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GDirectionTable(TEXT("AIDirections"), [](TArray<FString>& OutErrors) { LoadDirections(OutErrors); });
+	FXWTextRefreshRegistrar GDirectionText([]() { for (FDirectionDef& D : DirectionStorage()) { D.Name = XWData::Text(TEXT("Directions"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 按文明的方针调一个值：没定方针、或方针里没有这一项，原样返回（长跑不开大模型时一个字都不变） */
 	float Adjust(const TCHAR* Kind, FName Key, float Base, const FCivilization* Civ)
@@ -250,12 +250,11 @@ namespace
 
 	void LoadTactics(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Note"), TEXT("Fight"), TEXT("Retreat"), TEXT("CityRange") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Note"), TEXT("Fight"), TEXT("Retreat"), TEXT("CityRange") };
 		TArray<FTacticDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(TacticFile, Required, T, OutErrors);
 		const int32 IdCol = T.FindColumn(TEXT("Id"));
-		const int32 NameCol = T.FindColumn(TEXT("Name"));
 		const int32 NoteCol = T.FindColumn(TEXT("Note"));
 		const int32 FightCol = T.FindColumn(TEXT("Fight"));
 		const int32 RetreatCol = T.FindColumn(TEXT("Retreat"));
@@ -264,7 +263,7 @@ namespace
 		{
 			FTacticDef Def;
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
-			Def.Name = T.Get(Row, NameCol).TrimStartAndEnd();
+			Def.Name = XWData::Text(TEXT("Tactics"), Def.Id.ToString(), TEXT("Name"), &OutErrors);
 			Def.Note = T.Get(Row, NoteCol);
 			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
 			if (Out.ContainsByPredicate([&Def](const FTacticDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
@@ -286,6 +285,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTacticTable(TEXT("AITactics"), [](TArray<FString>& OutErrors) { LoadTactics(OutErrors); });
+	FXWTextRefreshRegistrar GTacticText([]() { for (FTacticDef& D : TacticStorage()) { D.Name = XWData::Text(TEXT("Tactics"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FTacticDef>& GetTactics()

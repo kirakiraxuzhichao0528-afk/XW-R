@@ -1,11 +1,12 @@
 ﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里 None = 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；TechBonuses 每项写成「节点Id = Food 1」；地形 / 地貌 / 起伏 / 产出都写英文 Id
-Id,Name,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass
-Farm,农场,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,
-Mine,矿山,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,
-Quarry,采石场,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,
-Pasture,牧场,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,
-Camp,营地,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,
-Plantation,种植园,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,
-LumberMill,伐木场,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,
-FishingBoats,渔船,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,
-OilWell,油井,Production 2,,,,,,Yes,Oil,,,,,,
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass
+Farm,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,
+Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,
+Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,
+Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,
+Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,
+Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,
+LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,
+FishingBoats,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,
+OilWell,Production 2,,,,,,Yes,Oil,,,,,,

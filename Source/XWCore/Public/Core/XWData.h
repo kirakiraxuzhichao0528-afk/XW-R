@@ -179,7 +179,28 @@ namespace XWData
 
 	/** 把一批错打成 Error 日志，前缀表名 */
 	XWCORE_API void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors);
+
+	// --- 显示文字（日语版 T-7） ---
+
+	/**
+	 * 数据表只留 Id 和数值，名字、说明在文字表里，键 `<表>.<Id>.<字段>`（如 `Resources.Wheat.Name`）。
+	 * 读表时取：给了 OutErrors 的（必填的字段）文字表里没有就记一条错；没有时返回空串
+	 */
+	XWCORE_API FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray<FString>* OutErrors = nullptr);
+
+	/**
+	 * 登记一张表的「重填显示文字」函数：切语言、重读文字表时（`XWText` 修订号 > 1 的每次重读）调，
+	 * 只把内存里各定义的文字字段按当前语言重填一遍，不重建数组（别处拿着的指针一直有效）。表还没读时什么都不做
+	 */
+	XWCORE_API void RegisterTextRefresh(TFunction<void()> Refresh);
+	XWCORE_API void RefreshTexts();
 }
+
+/** 在 .cpp 里用：`static FXWTextRefreshRegistrar GText([]() { …重填… });` */
+struct XWCORE_API FXWTextRefreshRegistrar
+{
+	explicit FXWTextRefreshRegistrar(TFunction<void()> Refresh) { XWData::RegisterTextRefresh(MoveTemp(Refresh)); }
+};
 
 /** 在 .cpp 里用：`static FXWDataTableRegistrar GReg(TEXT("SignatureSkills"), [](TArray<FString>& E){ ... });` */
 struct XWCORE_API FXWDataTableRegistrar

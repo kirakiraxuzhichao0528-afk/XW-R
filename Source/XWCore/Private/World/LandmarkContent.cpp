@@ -181,9 +181,9 @@ namespace
 	 */
 	void LoadLandmarks(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Prototype"), TEXT("Class"), TEXT("TileCount"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Prototype"), TEXT("Class"), TEXT("TileCount"),
 			TEXT("Site"), TEXT("Workable"), TEXT("TileYields"), TEXT("AdjacentYields"), TEXT("AdjacentAppeal"), TEXT("Reward"),
-			TEXT("ExtraReward"), TEXT("Effects"), TEXT("EffectText") };
+			TEXT("ExtraReward"), TEXT("Effects") };
 
 		TArray<FLandmarkDef> Out;
 		FXWCsvTable T;
@@ -197,7 +197,7 @@ namespace
 			FLandmarkDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
-			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Prototype = T.Get(Row, C(TEXT("Prototype")));
 			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetLandmarkClassId, D.Class, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("TileCount")), D.TileCount, OutErrors);
@@ -209,7 +209,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardId, D.Reward, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("ExtraReward")), D.bExtraReward, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);
-			D.EffectText = T.Get(Row, C(TEXT("EffectText")));
+			D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText"));
 			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" at least 1 tile")); }
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -220,6 +220,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GLandmarkTable(TEXT("NaturalWonders"), [](TArray<FString>& OutErrors) { LoadLandmarks(OutErrors); });
+	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FLandmarkDef>& GetAll()

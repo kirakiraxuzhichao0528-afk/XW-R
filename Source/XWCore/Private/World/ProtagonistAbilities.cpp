@@ -82,7 +82,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Domain"), TEXT("Name"), TEXT("Kind"), TEXT("Cooldown"), TEXT("Divinity"), TEXT("Clamor"), TEXT("Radius"), TEXT("Turns"), TEXT("Step"), TEXT("Text") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Domain"), TEXT("Kind"), TEXT("Cooldown"), TEXT("Divinity"), TEXT("Clamor"), TEXT("Radius"), TEXT("Turns"), TEXT("Step") };
 		TArray<FProtagonistAbilityDef> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(File, Required, T, OutErrors);
@@ -92,7 +92,7 @@ namespace
 			FProtagonistAbilityDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			XWData::ParseEnumCell(T, Row, TEXT("Domain"), &GetAbilityDomainId, D.Domain, OutErrors);
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("ProtagonistAbilities"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetAbilityKindId, D.Kind, OutErrors);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Cooldown")), D.Cooldown, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Divinity")), D.Divinity, OutErrors);
@@ -100,7 +100,7 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Radius")), D.Radius, OutErrors);
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Turns")), D.Turns, OutErrors);
 			D.Step = T.Get(Row, T.FindColumn(TEXT("Step")));
-			D.Text = T.Get(Row, T.FindColumn(TEXT("Text")));
+			D.Text = XWData::Text(TEXT("ProtagonistAbilities"), D.Id.ToString(), TEXT("Text"));
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone() || D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id or Name")); continue; }
 			if (Out.ContainsByPredicate([&D](const FProtagonistAbilityDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
@@ -112,6 +112,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("ProtagonistAbilities"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FProtagonistAbilityDef& D : Storage()) { D.Name = XWData::Text(TEXT("ProtagonistAbilities"), D.Id.ToString(), TEXT("Name")); D.Text = XWData::Text(TEXT("ProtagonistAbilities"), D.Id.ToString(), TEXT("Text")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FProtagonistAbilityDef>& GetAbilities()

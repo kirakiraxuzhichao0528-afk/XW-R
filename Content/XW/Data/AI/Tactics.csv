@@ -1,6 +1,7 @@
 ﻿# 交战的姿态（AI g6a，用户 2026-10-06 定）：大模型按战场给本国选一个姿态，可另选一个集火目标；交战树的 Fight、Retreat 叶子照它改，没有就照规则。Fight：Yes 打 / No 不打；Retreat：Rule（打不着又看得见敌人就撤，出征的不撤）/ Never（打不着就往敌人那边走）/ Always（出征的也撤）；CityRange：只打离本国城中心这么多格以内的敌人，空 = 不限（3 是占位）。Rule 那一行必须有：只选了集火目标时按它打。Note 给大模型看
-Id,Name,Note,Fight,Retreat,CityRange
-Rule,照规则,先打血少的，打不着就撤回城,Yes,Rule,
-Attack,进攻,打不着也不撤，接着往敌人那边走,Yes,Never,
-Retreat,撤退,不打，都往最近的本国城撤（出征的人也撤）,No,Always,
-Defend,守城,只打离本国城 3 格以内的敌人，不远追；打不着就撤,Yes,Rule,3
+# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
+Id,Note,Fight,Retreat,CityRange
+Rule,先打血少的，打不着就撤回城,Yes,Rule,
+Attack,打不着也不撤，接着往敌人那边走,Yes,Never,
+Retreat,不打，都往最近的本国城撤（出征的人也撤）,No,Always,
+Defend,只打离本国城 3 格以内的敌人，不远追；打不着就撤,Yes,Rule,3

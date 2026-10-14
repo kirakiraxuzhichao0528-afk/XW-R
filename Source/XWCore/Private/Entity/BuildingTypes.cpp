@@ -62,7 +62,7 @@ namespace
 	/** 读 `Buildings.csv`（2026-09-26 起数据驱动，ER-6-10D D-2；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadBuildings(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("District"), TEXT("Prerequisite"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"),
 			TEXT("MutexGroup"), TEXT("Abilities"), TEXT("Points"), TEXT("Yields"), TEXT("Housing"), TEXT("SpecialistSlots"),
 			TEXT("Serenity"), TEXT("LoyaltyPerTurn"), TEXT("CultureAtFullLoyalty"), TEXT("StorageSlots"), TEXT("EffectRange"),
 			TEXT("RangedYields"), TEXT("RangedSerenity"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("PowerCost"),
@@ -89,7 +89,7 @@ namespace
 			D.Id = IdCell(Row, C(TEXT("Id")));
 			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); }
 			else if (Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
-			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.DisplayName = XWData::Text(TEXT("Buildings"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 
 			int32 District = 0;
 			if (XWData::ParseChoice(T, Row, C(TEXT("District")), Districts, District, OutErrors)) { D.RequiredDistrict = (EDistrictType)District; }
@@ -175,6 +175,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GBuildingTable(TEXT("Buildings"), [](TArray<FString>& OutErrors) { LoadBuildings(OutErrors); });
+	FXWTextRefreshRegistrar GBuildingText([]() { for (FBuildingDef& D : BuildingStorage()) { D.DisplayName = XWData::Text(TEXT("Buildings"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 跨表：燃料资源要在资源表里 */
 	struct FBuildingCheckRegistrar

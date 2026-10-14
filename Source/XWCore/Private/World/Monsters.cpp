@@ -65,7 +65,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = {
-			TEXT("Id"), TEXT("Name"), TEXT("Tier"), TEXT("Weapon"), TEXT("Range"),
+			TEXT("Id"), TEXT("Tier"), TEXT("Weapon"), TEXT("Range"),
 			TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"),
 			TEXT("Blood"), TEXT("Skill"), TEXT("LuxurySet"), TEXT("Habitat") };
 		static const TCHAR* AttrColumns[4] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
@@ -81,7 +81,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FMonsterDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			D.Name = T.Get(Row, T.FindColumn(TEXT("Name")));
+			D.Name = XWData::Text(TEXT("Monsters"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), D.Tier, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Range")), D.Range, OutErrors);
@@ -108,6 +108,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("Monsters"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FMonsterDef& D : Storage()) { D.Name = XWData::Text(TEXT("Monsters"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 	// --- 掉落表 ---
 

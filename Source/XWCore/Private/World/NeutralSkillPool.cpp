@@ -29,15 +29,14 @@ namespace
 	/** 读表 + 校验；出错的行不收 */
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
-			TEXT("Scaling"), TEXT("Notes") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
+			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
 
 		TArray<FNeutralSkillDef> Out;
 		FXWCsvTable Table;
 		XWData::LoadCsv(GetFileName(), Required, Table, OutErrors);
 
-		const int32 CId = Table.FindColumn(TEXT("Id")), CName = Table.FindColumn(TEXT("Name"));
+		const int32 CId = Table.FindColumn(TEXT("Id"));
 		const int32 CRange = Table.FindColumn(TEXT("Range"));
 
 		TSet<FName> Ids;
@@ -59,7 +58,7 @@ namespace
 				OutErrors.Add(FString::Printf(TEXT("%s \"%s\" collides with the signature pool"), *Table.Where(Row, TEXT("Id")), *Id));
 			}
 
-			Def.Name = Table.Get(Row, CName);
+			Def.Name = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Name"));
 			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s is empty"), *Table.Where(Row, TEXT("Name")))); }
 			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate name \"%s\""), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
 
@@ -72,10 +71,10 @@ namespace
 			}
 
 			Def.SourceName = Table.Get(Row, Table.FindColumn(TEXT("SourceName")));
-			Def.Target = Table.Get(Row, Table.FindColumn(TEXT("Target")));
-			Def.Chance = Table.Get(Row, Table.FindColumn(TEXT("Chance")));
-			Def.Effect = Table.Get(Row, Table.FindColumn(TEXT("Effect")));
-			Def.Scaling = Table.Get(Row, Table.FindColumn(TEXT("Scaling")));
+			Def.Target = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Target"));
+			Def.Chance = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Chance"));
+			Def.Effect = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Effect"));
+			Def.Scaling = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Scaling"));
 			Def.Notes = Table.Get(Row, Table.FindColumn(TEXT("Notes")));
 
 			// 已换算（Kind 填了）就要填满；领域是圣徒的，中立池不收
@@ -85,14 +84,9 @@ namespace
 				{
 					OutErrors.Add(FString::Printf(TEXT("%s the neutral pool takes no Domain skills"), *Table.Where(Row, TEXT("Kind"))));
 				}
-				const TCHAR* MustFill[] = { TEXT("Weapon"), TEXT("Target"), TEXT("Effect") };
-				for (const TCHAR* Column : MustFill)
-				{
-					if (Table.Get(Row, Table.FindColumn(Column)).IsEmpty())
-					{
-						OutErrors.Add(FString::Printf(TEXT("%s required when Kind is set"), *Table.Where(Row, Column)));
-					}
-				}
+				if (Table.Get(Row, Table.FindColumn(TEXT("Weapon"))).IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s required when Kind is set"), *Table.Where(Row, TEXT("Weapon")))); }
+				if (Def.Target.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Target when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }
+				if (Def.Effect.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Effect when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }
 			}
 
 			if (OutErrors.Num() == ErrorsBefore)
@@ -108,6 +102,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GRegistrar(TEXT("NeutralSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FNeutralSkillDef& D : Storage()) { D.Name = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Name")); D.Target = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Target")); D.Chance = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Chance")); D.Effect = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Effect")); D.Scaling = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Scaling")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FNeutralSkillDef>& GetAll()

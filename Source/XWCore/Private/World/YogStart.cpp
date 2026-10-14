@@ -69,7 +69,8 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(ProtagonistFile, Root, OutErrors))
 		{
-			if (!Root->TryGetStringField(TEXT("name"), Def.Name) || Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s missing name"), ProtagonistFile)); }
+			Def.Name = XWText::Has(TEXT("Protagonist.Name")) ? XWText::Str(TEXT("Protagonist.Name")) : FString();   // 名字在文字表（日语版 T-7）；起名那一刻的语言，存进世界后不跟着换
+			if (Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(TEXT("text table has no Protagonist.Name")); }
 			FString Gender;
 			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderId, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s gender must be Male or Female"), ProtagonistFile)); }
 			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s age must be a positive integer"), ProtagonistFile)); }
@@ -101,6 +102,7 @@ namespace
 		Load(OutErrors);
 		if (!XWPersonTemplates::Find(FName(ChildTemplate))) { OutErrors.Add(FString::Printf(TEXT("PersonTemplates.json has no template \"%s\" (used for the Adam child)"), ChildTemplate)); }
 	});
+	FXWTextRefreshRegistrar GText([]() { if (Loaded() && XWText::Has(TEXT("Protagonist.Name"))) { Storage().Name = XWText::Str(TEXT("Protagonist.Name")); } });   // 切语言时重填（日语版 T-7）：开局前切了语言，主角用新语言的名字
 
 	/** 开局用的随机流：按世界随机流的初始种子定（不消耗世界的随机流），Salt 区分用途 */
 	FRandomStream StartStream(const FXWWorld& World, int32 Salt)

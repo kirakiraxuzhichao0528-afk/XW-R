@@ -16,7 +16,11 @@ namespace
 		FString Moment;
 		FString Mood;
 		FString Text;
+		/** 文字表里的位置：同一时机、同一心情的第几句（日语版 T-7c，键 LeaderLines.<时机>.<心情>.<几>.Text） */
+		int32 Index = 0;
 	};
+
+	FString LineText(const FLine& L, TArray<FString>* OutErrors) { return XWData::Text(TEXT("LeaderLines"), FString::Printf(TEXT("%s.%s.%d"), *L.Moment, *L.Mood, L.Index), TEXT("Text"), OutErrors); }
 
 	TArray<FLine>& Lines() { static TArray<FLine> T; return T; }
 	bool& Loaded() { static bool b = false; return b; }
@@ -25,11 +29,14 @@ namespace
 	{
 		TArray<FLine> Out;
 		FXWCsvTable T;
-		XWData::LoadCsv(TEXT("LeaderLines.csv"), { TEXT("Moment"), TEXT("Mood"), TEXT("Text") }, T, OutErrors);
-		const int32 MomentCol = T.FindColumn(TEXT("Moment")), MoodCol = T.FindColumn(TEXT("Mood")), TextCol = T.FindColumn(TEXT("Text"));
+		XWData::LoadCsv(TEXT("LeaderLines.csv"), { TEXT("Moment"), TEXT("Mood") }, T, OutErrors);
+		const int32 MomentCol = T.FindColumn(TEXT("Moment")), MoodCol = T.FindColumn(TEXT("Mood"));
+		TMap<FString, int32> Count;   // 同一时机、同一心情数到第几句
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
-			FLine L{ T.Get(Row, MomentCol).TrimStartAndEnd(), T.Get(Row, MoodCol).TrimStartAndEnd(), T.Get(Row, TextCol).TrimStartAndEnd() };
+			FLine L{ T.Get(Row, MomentCol).TrimStartAndEnd(), T.Get(Row, MoodCol).TrimStartAndEnd(), FString() };
+			L.Index = ++Count.FindOrAdd(L.Moment + TEXT(".") + L.Mood);
+			L.Text = LineText(L, &OutErrors);
 			if (L.Moment.IsEmpty() || L.Text.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" moment and text must not be empty")); continue; }
 			if (L.Mood != TEXT("Friendly") && L.Mood != TEXT("Neutral") && L.Mood != TEXT("Hostile") && L.Mood != TEXT("Any")) { OutErrors.Add(T.Where(Row, TEXT("Mood")) + TEXT(" must be Friendly / Neutral / Hostile / Any")); continue; }
 			Out.Add(MoveTemp(L));
@@ -39,6 +46,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("LeaderLines"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWTextRefreshRegistrar GText([]() { for (FLine& L : Lines()) { L.Text = LineText(L, nullptr); } });   // 切语言时重填（日语版 T-7）
 }
 
 FString XWLeaderLines::Pick(const FXWWorld& World, const FString& Moment, FCivilizationHandle Speaker, FCivilizationHandle Listener)

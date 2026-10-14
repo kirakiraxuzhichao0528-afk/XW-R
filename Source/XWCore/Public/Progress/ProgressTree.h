@@ -56,6 +56,8 @@ public:
 
 	/** 全部节点，按加入顺序（数据表导出 / 校验用，2026-09-26） */
 	const TArray<FProgressNode>& GetAllNodes() const { return Nodes; }
+	/** 只给切语言时重填显示文字用（日语版 T-7）：改名字，不改结构 */
+	TArray<FProgressNode>& GetAllNodesForText() { return Nodes; }
 
 	/**
 	 * ⭐⭐ 哪个节点解锁了这个东西。找不到返回 NAME_None。

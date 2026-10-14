@@ -121,9 +121,9 @@ namespace
 	/** 读表 + 校验；出错的行不收（硬失败不回退：不拿代码里的东西顶上） */
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Duration"), TEXT("Target"), TEXT("Chance"), TEXT("Effect"),
-			TEXT("Scaling"), TEXT("Pathway"), TEXT("Notes") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
+			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Duration"),
+			TEXT("Pathway"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
 		// 格子里写英文 Id（日语版 T-1a）
 		TArray<FString> Grades, Kinds, Weapons;
 		for (int32 I = 0; I < (int32)ESkillGrade::Num; ++I) { Grades.Add(GetSkillGradeId((ESkillGrade)I)); }
@@ -134,13 +134,12 @@ namespace
 		FXWCsvTable Table;
 		XWData::LoadCsv(GetFileName(), Required, Table, OutErrors);
 
-		const int32 CId = Table.FindColumn(TEXT("Id")), CName = Table.FindColumn(TEXT("Name"));
+		const int32 CId = Table.FindColumn(TEXT("Id"));
 		const int32 CSource = Table.FindColumn(TEXT("SourceName")), CGrade = Table.FindColumn(TEXT("Grade"));
 		const int32 CKind = Table.FindColumn(TEXT("Kind")), CWeapon = Table.FindColumn(TEXT("Weapon"));
-		const int32 CRange = Table.FindColumn(TEXT("Range")), CTarget = Table.FindColumn(TEXT("Target"));
+		const int32 CRange = Table.FindColumn(TEXT("Range"));
 		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
-		const int32 CChance = Table.FindColumn(TEXT("Chance")), CEffect = Table.FindColumn(TEXT("Effect"));
-		const int32 CScaling = Table.FindColumn(TEXT("Scaling")), CPathway = Table.FindColumn(TEXT("Pathway"));
+				const int32 CPathway = Table.FindColumn(TEXT("Pathway"));
 		const int32 CNotes = Table.FindColumn(TEXT("Notes"));
 
 		TSet<FName> Ids;
@@ -158,7 +157,7 @@ namespace
 			Def.Id = FName(*Id);
 			if (Ids.Contains(Def.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate number \"%s\""), *Table.Where(Row, TEXT("Id")), *Id)); }
 
-			Def.Name = Table.Get(Row, CName);
+			Def.Name = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Name"));
 			if (Def.Name.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s is empty"), *Table.Where(Row, TEXT("Name")))); }
 			else if (Names.Contains(Def.Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate name \"%s\""), *Table.Where(Row, TEXT("Name")), *Def.Name)); }
 
@@ -191,10 +190,10 @@ namespace
 			}
 
 			Def.SourceName = Table.Get(Row, CSource);
-			Def.Target = Table.Get(Row, CTarget);
-			Def.Chance = Table.Get(Row, CChance);
-			Def.Effect = Table.Get(Row, CEffect);
-			Def.Scaling = Table.Get(Row, CScaling);
+			Def.Target = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Target"));
+			Def.Chance = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Chance"));
+			Def.Effect = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Effect"));
+			Def.Scaling = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Scaling"));
 			Def.Notes = Table.Get(Row, CNotes);
 
 			if (OutErrors.Num() == ErrorsBefore)
@@ -211,6 +210,12 @@ namespace
 	}
 
 	FXWDataTableRegistrar GRegistrar(TEXT("SignatureSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	// 切语言时重填显示文字（日语版 T-7b）：神赐术式的构筑副本跟着在原地重填，不重建
+	FXWTextRefreshRegistrar GText([]()
+	{
+		for (FSignatureSkillDef& D : Storage()) { D.Name = XWData::Text(TEXT("SignatureSkills"), D.Id.ToString(), TEXT("Name")); D.Target = XWData::Text(TEXT("SignatureSkills"), D.Id.ToString(), TEXT("Target")); D.Chance = XWData::Text(TEXT("SignatureSkills"), D.Id.ToString(), TEXT("Chance")); D.Effect = XWData::Text(TEXT("SignatureSkills"), D.Id.ToString(), TEXT("Effect")); D.Scaling = XWData::Text(TEXT("SignatureSkills"), D.Id.ToString(), TEXT("Scaling")); }
+		for (FNeutralSkillDef& N : GodSkills()) { N.Name = XWData::Text(TEXT("SignatureSkills"), N.Id.ToString(), TEXT("Name")); N.Target = XWData::Text(TEXT("SignatureSkills"), N.Id.ToString(), TEXT("Target")); N.Chance = XWData::Text(TEXT("SignatureSkills"), N.Id.ToString(), TEXT("Chance")); N.Effect = XWData::Text(TEXT("SignatureSkills"), N.Id.ToString(), TEXT("Effect")); N.Scaling = XWData::Text(TEXT("SignatureSkills"), N.Id.ToString(), TEXT("Scaling")); }
+	});
 }
 
 const TArray<FSignatureSkillDef>& GetAll()

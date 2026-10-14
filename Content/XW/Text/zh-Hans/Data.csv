@@ -1,0 +1,624 @@
+﻿Key,Text
+# 数据表的显示文字（日语版 T-7）：名字、说明从 Content/XW/Data 的表里搬到这里，键 <表>.<Id>.<字段>；数据表只留 Id 和数值
+
+# Resources.csv
+Resources.Wheat.Name,小麦
+Resources.Rice.Name,稻米
+Resources.Maize.Name,玉米
+Resources.Bananas.Name,香蕉
+Resources.Cattle.Name,牛
+Resources.Sheep.Name,绵羊
+Resources.Deer.Name,鹿
+Resources.Fish.Name,鱼
+Resources.Crabs.Name,螃蟹
+Resources.Stone.Name,石材
+Resources.Copper.Name,铜
+Resources.Horses.Name,马
+Resources.Iron.Name,铁
+Resources.Niter.Name,硝石
+Resources.Coal.Name,煤炭
+Resources.Oil.Name,石油
+Resources.Aluminum.Name,铝
+Resources.Uranium.Name,铀
+Resources.Lux.Citrus.Name,柑橘
+Resources.Lux.Cocoa.Name,可可
+Resources.Lux.Coffee.Name,咖啡
+Resources.Lux.Cotton.Name,棉花
+Resources.Lux.Dyes.Name,染料
+Resources.Lux.Incense.Name,熏香
+Resources.Lux.Olives.Name,橄榄
+Resources.Lux.Silk.Name,丝绸
+Resources.Lux.Spices.Name,香料
+Resources.Lux.Sugar.Name,糖
+Resources.Lux.Tea.Name,茶叶
+Resources.Lux.Tobacco.Name,烟草
+Resources.Lux.Wine.Name,葡萄酒
+Resources.Lux.Amber.Name,琥珀
+Resources.Lux.Diamonds.Name,钻石
+Resources.Lux.Jade.Name,玉石
+Resources.Lux.Mercury.Name,汞
+Resources.Lux.Salt.Name,盐
+Resources.Lux.Silver.Name,白银
+Resources.Lux.Furs.Name,毛皮
+Resources.Lux.Honey.Name,蜂蜜
+Resources.Lux.Ivory.Name,象牙
+Resources.Lux.Truffles.Name,松露
+Resources.Lux.Gypsum.Name,石膏
+Resources.Lux.Marble.Name,大理石
+Resources.Lux.Pearls.Name,珍珠
+Resources.Lux.Turtles.Name,海龟
+Resources.Lux.Whales.Name,鲸鱼
+Resources.Lux.Musk.Name,麝香
+Resources.Lux.Flax.Name,亚麻
+Resources.Lux.Sandalwood.Name,檀香
+Resources.Lux.Perfume.Name,香水
+Resources.Lux.Cinnamon.Name,肉桂
+Resources.Lux.Cloves.Name,丁香
+
+# Buildings.csv
+Buildings.Palace.Name,王庭
+Buildings.Monument.Name,旧日方尖碑
+Buildings.Granary.Name,粮仓
+Buildings.WaterMill.Name,水磨
+Buildings.AncientWalls.Name,远古城墙
+Buildings.Shrine.Name,祭坛
+Buildings.Library.Name,图书馆
+Buildings.Barracks.Name,远古密修所
+Buildings.Grove.Name,古林
+
+# Improvements.csv
+Improvements.Farm.Name,农场
+Improvements.Mine.Name,矿山
+Improvements.Quarry.Name,采石场
+Improvements.Pasture.Name,牧场
+Improvements.Camp.Name,营地
+Improvements.Plantation.Name,种植园
+Improvements.LumberMill.Name,伐木场
+Improvements.FishingBoats.Name,渔船
+Improvements.OilWell.Name,油井
+
+# Projects.csv
+Projects.Sacrifice.Name,祭祀
+Projects.HiddenOracle.Name,秘藏神谕
+Projects.SkillResearch.Name,术式研究
+Projects.Craft.Name,打造
+
+# Wonders.csv
+Wonders.GreatBath.Name,洗礼池
+Wonders.GreatBath.Placement,沙漠 / 草原 / 平原上的泛滥平原
+Wonders.Stonehenge.Name,巨石阵
+Wonders.Stonehenge.Placement,草原或平原，邻接石材
+Wonders.HangingGardens.Name,悬圃
+Wonders.HangingGardens.Placement,临河
+Wonders.Etemenanki.Name,通天塔
+Wonders.Etemenanki.Placement,沼泽，或沙漠 / 草原上的泛滥平原
+Wonders.TempleOfArtemis.Name,月狩祠
+Wonders.TempleOfArtemis.Placement,邻接营地
+Wonders.Pyramids.Name,巨陵
+Wonders.Pyramids.Placement,沙漠（含泛滥平原），不能是丘陵
+Wonders.Oracle.Name,占星台
+Wonders.Oracle.Placement,草原 / 平原 / 冻土上的丘陵
+
+# NaturalWonders.csv
+NaturalWonders.NW.BoneReef.Name,白骸礁
+NaturalWonders.NW.BoneReef.EffectText,学院大量相邻加成
+NaturalWonders.NW.RotMarsh.Name,腐沃泽
+NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 防御 −2；淡水
+NaturalWonders.NW.SaltBone.Name,盐骨原
+NaturalWonders.NW.SaltBone.EffectText,原子能时代起 锤 +1 · 科 +2
+NaturalWonders.NW.WombHills.Name,胎丘
+NaturalWonders.NW.WombHills.EffectText,移动 +1 · 防御 +3；相邻格建区域 +50% 生产力
+NaturalWonders.NW.ScaleSands.Name,鳞砂
+NaturalWonders.NW.ScaleSands.EffectText,商业中心大量相邻加成
+NaturalWonders.NW.ScoredVale.Name,刻痕谷
+NaturalWonders.NW.ScoredVale.EffectText,移动 +1 · 防御 +3；剧院广场大量相邻加成
+NaturalWonders.NW.TearLake.Name,泪湖
+NaturalWonders.NW.TearLake.EffectText,不提供淡水；所在城国际商路金币 +4
+NaturalWonders.NW.RiftCliff.Name,裂崖
+NaturalWonders.NW.RiftCliff.EffectText,相邻魅力 +4 · 不能放改良
+NaturalWonders.NW.LoneEye.Name,独眼岩
+NaturalWonders.NW.LoneEye.EffectText,相邻魅力 +4
+NaturalWonders.NW.SpineMesa.Name,脊台
+NaturalWonders.NW.SpineMesa.EffectText,—
+NaturalWonders.NW.CrownVale.Name,冠谷
+NaturalWonders.NW.CrownVale.EffectText,淡水
+NaturalWonders.NW.ThroatFjord.Name,喉湾
+NaturalWonders.NW.ThroatFjord.EffectText,—
+NaturalWonders.NW.FingerArch.Name,指拱
+NaturalWonders.NW.FingerArch.EffectText,—
+NaturalWonders.NW.RibTower.Name,肋塔
+NaturalWonders.NW.RibTower.EffectText,相邻格建区域 +50% 生产力
+NaturalWonders.NW.BoneField.Name,骨田
+NaturalWonders.NW.BoneField.EffectText,相邻格地形产出翻倍
+NaturalWonders.NW.GoldHusk.Name,金骸城
+NaturalWonders.NW.GoldHusk.EffectText,所在城国际商路金币 +4
+NaturalWonders.NW.HornPeak.Name,独角峰
+NaturalWonders.NW.HornPeak.EffectText,—
+NaturalWonders.NW.SkySpine.Name,天脊
+NaturalWonders.NW.SkySpine.EffectText,—
+NaturalWonders.NW.BrokenSteps.Name,断阶
+NaturalWonders.NW.BrokenSteps.EffectText,—
+NaturalWonders.NW.NeedleWood.Name,针林
+NaturalWonders.NW.NeedleWood.EffectText,—
+NaturalWonders.NW.PaintedRidge.Name,彩脊
+NaturalWonders.NW.PaintedRidge.EffectText,—（原效果伟人点数本作已删，换成金币）
+NaturalWonders.NW.TideScar.Name,潮刻峡
+NaturalWonders.NW.TideScar.EffectText,—
+NaturalWonders.NW.StillSea.Name,静海
+NaturalWonders.NW.StillSea.EffectText,不提供淡水；相邻单位休整一回合满血
+NaturalWonders.NW.HiddenBay.Name,藏舟湾
+NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
+NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
+NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一回合满血
+NaturalWonders.NW.WhiteTerrace.Name,白阶泉
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学院 / 商业中心大量相邻加成
+NaturalWonders.NW.SpringOfReturn.Name,回春泉
+NaturalWonders.NW.SpringOfReturn.EffectText,淡水；到过的人在任意领土 +10 回复
+NaturalWonders.NW.DormantBasin.Name,蛰盆
+NaturalWonders.NW.DormantBasin.EffectText,移动 +1；在此防御 +15
+NaturalWonders.NW.BurningThroat.Name,灼喉
+NaturalWonders.NW.BurningThroat.EffectText,活火山：喷发给相邻大量产出，但人口大量减少
+NaturalWonders.NW.SnowCrown.Name,雪冠
+NaturalWonders.NW.SnowCrown.EffectText,活火山：喷发给少量产出，极高几率损坏建筑与区域
+NaturalWonders.NW.EmberEye.Name,烬眼
+NaturalWonders.NW.EmberEye.EffectText,活火山：不常喷发，喷发给中量产出、损坏几率最大
+NaturalWonders.NW.MawAbyss.Name,吞舟渊
+NaturalWonders.NW.MawAbyss.EffectText,进入的人被卷到远处海域
+
+# Equipment.csv
+Equipment.Dagger.Name,匕首
+Equipment.Saber.Name,马刀
+Equipment.Spear.Name,矛
+Equipment.Handaxe.Name,手斧
+Equipment.OneHandedSword.Name,单手剑
+Equipment.Greatsword.Name,大剑
+Equipment.ManaCrystal.Name,魔力水晶
+Equipment.Bow.Name,弓
+Equipment.Staff.Name,魔杖
+Equipment.KnightShield.Name,骑士盾
+Equipment.HeavyShield.Name,重盾
+Equipment.Spellbook.Name,魔法书
+Equipment.ClothArmor.Name,布甲
+Equipment.LeatherArmor.Name,皮甲
+Equipment.LightArmor.Name,轻甲
+Equipment.HeavyArmor.Name,重甲
+Equipment.PlateArmor.Name,板甲
+
+# EquipmentSets.csv
+EquipmentSets.Farm.Name,耕作
+EquipmentSets.Plantation.Name,织造
+EquipmentSets.LumberMill.Name,林产
+EquipmentSets.Camp.Name,皮革
+EquipmentSets.Mine.Name,珠玉
+EquipmentSets.Quarry.Name,石制
+EquipmentSets.FishingBoats.Name,深海
+
+# AppeasementKinds.csv
+AppeasementKinds.Balm.Woodmarrow.Name,木髓
+AppeasementKinds.Balm.Dreamresin.Name,梦脂
+AppeasementKinds.Balm.Graveflower.Name,冢花
+AppeasementKinds.Balm.Springgem.Name,泉晶
+AppeasementKinds.Balm.Riveramber.Name,河泥珀
+AppeasementKinds.Balm.Moltenheart.Name,熔心
+AppeasementKinds.Balm.Coraltear.Name,珊泪
+AppeasementKinds.Balm.Frostsoul.Name,寒魄
+AppeasementKinds.Balm.Quietore.Name,静默矿
+AppeasementKinds.Balm.Tidebone.Name,潮骨
+AppeasementKinds.Balm.Stillpearl.Name,静水珠
+AppeasementKinds.Balm.Windfluff.Name,风絮
+AppeasementKinds.Balm.Earthcore.Name,土心
+AppeasementKinds.Balm.Ashsalt.Name,灰盐
+AppeasementKinds.Balm.Stillfrost.Name,止息霜
+
+# Rituals.csv
+Rituals.Ritual.BloodFeed.Name,血饲
+Rituals.Ritual.Prayer.Name,祈愿
+Rituals.Ritual.Offering.Name,供奉
+
+# Monsters.csv
+Monsters.Monster.RotWolf.Name,腐鬃狼
+Monsters.Monster.WartToad.Name,瘤背蟾
+Monsters.Monster.QuillCrow.Name,刺翎鸦
+Monsters.Monster.RiftBoar.Name,裂角猪
+Monsters.Monster.DuskLeopard.Name,黯斑豹
+Monsters.Monster.BoneOwl.Name,啸骨枭
+Monsters.Monster.MossBear.Name,苔甲熊
+Monsters.Monster.RootPython.Name,缠根蟒
+Monsters.Monster.BroodMother.Name,巢母
+Monsters.Monster.BarrowWarden.Name,守墓者
+
+# PantheonCreeds.csv
+PantheonCreeds.Creed.Slumber.1A.Name,梦呓
+PantheonCreeds.Creed.Slumber.1A.Description,有圣地的城 +1 信仰
+PantheonCreeds.Creed.Slumber.1B.Name,安眠
+PantheonCreeds.Creed.Slumber.1B.Description,每座城安宁度 +1
+PantheonCreeds.Creed.Slumber.1C.Name,低语成梦
+PantheonCreeds.Creed.Slumber.1C.Description,本文明的人布道 +10%
+PantheonCreeds.Creed.Slumber.2A.Name,海床的馈赠
+PantheonCreeds.Creed.Slumber.2A.Description,有人干活的海岸、湖泊格 +1 食物
+PantheonCreeds.Creed.Slumber.2B.Name,不醒之夜
+PantheonCreeds.Creed.Slumber.2B.Description,每座城安宁度 +2，人口增长所需食物 +10%
+PantheonCreeds.Creed.Slumber.2C.Name,梦的渗透
+PantheonCreeds.Creed.Slumber.2C.Description,本文明的人布道 +15%
+PantheonCreeds.Creed.Yellow.1A.Name,传诵
+PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
+PantheonCreeds.Creed.Yellow.1B.Name,黄衣之下
+PantheonCreeds.Creed.Yellow.1B.Description,每座城每回合忠诚度 +1
+PantheonCreeds.Creed.Yellow.1C.Name,一个名字
+PantheonCreeds.Creed.Yellow.1C.Description,本国城被动传播权重 +0.5
+PantheonCreeds.Creed.Yellow.2A.Name,不可名状
+PantheonCreeds.Creed.Yellow.2A.Description,每座城 +1 文化
+PantheonCreeds.Creed.Yellow.2B.Name,戏台
+PantheonCreeds.Creed.Yellow.2B.Description,有圣地的城安宁度 +1
+PantheonCreeds.Creed.Yellow.2C.Name,念出口
+PantheonCreeds.Creed.Yellow.2C.Description,本国城被动传播权重 +1
+PantheonCreeds.Creed.Deep.1A.Name,浅滩
+PantheonCreeds.Creed.Deep.1A.Description,海岸、湖泊格 +1 食物
+PantheonCreeds.Creed.Deep.1B.Name,近水而居
+PantheonCreeds.Creed.Deep.1B.Description,临水（市中心挨着海岸或湖泊）的城住房 +1
+PantheonCreeds.Creed.Deep.1C.Name,随波
+PantheonCreeds.Creed.Deep.1C.Description,临水的城被动传播权重 +1
+PantheonCreeds.Creed.Deep.2A.Name,渔获
+PantheonCreeds.Creed.Deep.2A.Description,临水的城 +1 食物
+PantheonCreeds.Creed.Deep.2B.Name,潮声
+PantheonCreeds.Creed.Deep.2B.Description,临水的城安宁度 +1
+PantheonCreeds.Creed.Deep.2C.Name,涨潮
+PantheonCreeds.Creed.Deep.2C.Description,临水的城被动传播半径 +2 格
+PantheonCreeds.Creed.Wind.1A.Name,顺风
+PantheonCreeds.Creed.Wind.1A.Description,每条商路 +1 金币
+PantheonCreeds.Creed.Wind.1B.Name,哨站
+PantheonCreeds.Creed.Wind.1B.Description,城界扩张所需文化 −15%
+PantheonCreeds.Creed.Wind.1C.Name,捎信
+PantheonCreeds.Creed.Wind.1C.Description,本国城被动传播半径 +2 格
+PantheonCreeds.Creed.Wind.2A.Name,风的路径
+PantheonCreeds.Creed.Wind.2A.Description,本文明的人移动力 +1（水上也加）
+PantheonCreeds.Creed.Wind.2B.Name,开阔地
+PantheonCreeds.Creed.Wind.2B.Description,有人干活的平原、草原格 +1 生产力
+PantheonCreeds.Creed.Wind.2C.Name,疾行
+PantheonCreeds.Creed.Wind.2C.Description,传教少 1 回合
+PantheonCreeds.Creed.Ember.1A.Name,炉火
+PantheonCreeds.Creed.Ember.1A.Description,矿山、采石场 +1 生产力
+PantheonCreeds.Creed.Ember.1B.Name,暖屋
+PantheonCreeds.Creed.Ember.1B.Description,首都安宁度 +2
+PantheonCreeds.Creed.Ember.1C.Name,火种
+PantheonCreeds.Creed.Ember.1C.Description,传教只要 2 回合
+PantheonCreeds.Creed.Ember.2A.Name,不熄
+PantheonCreeds.Creed.Ember.2A.Description,每座城 +1 生产力
+PantheonCreeds.Creed.Ember.2B.Name,炉城
+PantheonCreeds.Creed.Ember.2B.Description,建筑所需生产力 −10%（入队时定价）
+PantheonCreeds.Creed.Ember.2C.Name,引燃
+PantheonCreeds.Creed.Ember.2C.Description,本文明的人布道 +15%
+PantheonCreeds.Creed.Torpor.1A.Name,冰窖
+PantheonCreeds.Creed.Torpor.1A.Description,每座城 +1 食物
+PantheonCreeds.Creed.Torpor.1B.Name,静默
+PantheonCreeds.Creed.Torpor.1B.Description,城在交战期间每回合合计恢复上限 +5
+PantheonCreeds.Creed.Torpor.1C.Name,缓行
+PantheonCreeds.Creed.Torpor.1C.Description,本国人守信 +10%
+PantheonCreeds.Creed.Torpor.2A.Name,凝滞
+PantheonCreeds.Creed.Torpor.2A.Description,每座城住房 +1
+PantheonCreeds.Creed.Torpor.2B.Name,无风之地
+PantheonCreeds.Creed.Torpor.2B.Description,每座城每回合忠诚度 +2
+PantheonCreeds.Creed.Torpor.2C.Name,久候
+PantheonCreeds.Creed.Torpor.2C.Description,本文明的人守信 +15%
+PantheonCreeds.Creed.Scale.1A.Name,新生
+PantheonCreeds.Creed.Scale.1A.Description,人口增长所需食物 −10%
+PantheonCreeds.Creed.Scale.1B.Name,换皮
+PantheonCreeds.Creed.Scale.1B.Description,修复改良的生产力 −50%
+PantheonCreeds.Creed.Scale.1C.Name,蜕
+PantheonCreeds.Creed.Scale.1C.Description,本国神压力最大时，被动传播几率 ×1.5
+PantheonCreeds.Creed.Scale.2A.Name,鳞屑
+PantheonCreeds.Creed.Scale.2A.Description,每座城 +1 食物
+PantheonCreeds.Creed.Scale.2B.Name,重塑
+PantheonCreeds.Creed.Scale.2B.Description,城在交战期间每回合合计恢复上限 +5
+PantheonCreeds.Creed.Scale.2C.Name,换信
+PantheonCreeds.Creed.Scale.2C.Description,本国神压力最大时，被动传播几率再 +50%（与蜕相加）
+PantheonCreeds.Creed.Gaze.1A.Name,观测
+PantheonCreeds.Creed.Gaze.1A.Description,有学院的城 +1 科技
+PantheonCreeds.Creed.Gaze.1B.Name,石基
+PantheonCreeds.Creed.Gaze.1B.Description,城墙减伤 +5 个百分点
+PantheonCreeds.Creed.Gaze.1C.Name,注视
+PantheonCreeds.Creed.Gaze.1C.Description,传教被打断不清零（保留已投入的回合）
+PantheonCreeds.Creed.Gaze.2A.Name,凝视
+PantheonCreeds.Creed.Gaze.2A.Description,有学院的城 +1 科技
+PantheonCreeds.Creed.Gaze.2B.Name,石墙
+PantheonCreeds.Creed.Gaze.2B.Description,城墙减伤再 +5 个百分点（只对有城墙的城）
+PantheonCreeds.Creed.Gaze.2C.Name,对视
+PantheonCreeds.Creed.Gaze.2C.Description,本文明的人守信 +15%
+PantheonCreeds.Creed.Yog.1A.Name,万门同枢
+PantheonCreeds.Creed.Yog.1A.Description,首都 食物 / 生产力 / 金币 / 科技 / 文化 / 信仰 各 +0.5
+PantheonCreeds.Creed.Yog.1B.Name,门扉
+PantheonCreeds.Creed.Yog.1B.Description,每座城住房 +1
+PantheonCreeds.Creed.Yog.1C.Name,万径
+PantheonCreeds.Creed.Yog.1C.Description,本文明的人布道 +5%、守信 +5%
+PantheonCreeds.Creed.Yog.2A.Name,路的起点
+PantheonCreeds.Creed.Yog.2A.Description,每条商路 +1 金币
+PantheonCreeds.Creed.Yog.2B.Name,通途
+PantheonCreeds.Creed.Yog.2B.Description,城界扩张所需文化 −15%
+PantheonCreeds.Creed.Yog.2C.Name,无处不在
+PantheonCreeds.Creed.Yog.2C.Description,本国城被动传播半径 +2 格
+
+# Experiences.csv
+Experiences.Downed.Name,倒下过
+Experiences.Felled.Name,打倒过人
+Experiences.SlewMonster.Name,杀过怪物
+Experiences.Rescued.Name,被救起过
+Experiences.Rescuer.Name,救过人
+Experiences.Executioner.Name,处决过人
+Experiences.Battled.Name,打过仗
+Experiences.Promoted.Name,晋升过
+Experiences.Preached.Name,传教成功过
+Experiences.Treasure.Name,挖到过宝
+Experiences.TrialCleared.Name,通关过神迹
+Experiences.TrialFailed.Name,闯神迹失败过
+Experiences.FoundedCity.Name,建过城
+Experiences.Deported.Name,被驱逐过
+Experiences.LostHome.Name,失去过家园
+
+# AI/Tactics.csv
+Tactics.Rule.Name,照规则
+Tactics.Attack.Name,进攻
+Tactics.Retreat.Name,撤退
+Tactics.Defend.Name,守城
+
+# AI/Directions.csv
+Directions.Food.Name,多产粮食
+Directions.Science.Name,重视研究
+Directions.Faith.Name,重视信仰
+Directions.Gold.Name,多攒金币
+Directions.Military.Name,加强武备
+Directions.Culture.Name,重视文化
+
+# PlayerEvents.csv
+PlayerEvents.YogCapital.Name,选首都
+PlayerEvents.YogCapital.Text,选一块土地建首都
+PlayerEvents.AdamChild.Name,亚当之子
+PlayerEvents.AdamChild.Text,亚当孕育的孩子在等你挑
+PlayerEvents.Story.Name,剧情待选
+PlayerEvents.Story.Text,{Subject}
+PlayerEvents.BattleTurn.Name,轮到出手
+PlayerEvents.BattleTurn.Text,交战中轮到「{Subject}」出手
+PlayerEvents.Idle.Name,有人没命令
+PlayerEvents.Idle.Text,「{Subject}」在等你下令
+PlayerEvents.BattleTurnCity.Name,城轮到出手
+PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
+PlayerEvents.Research.Name,选研究
+PlayerEvents.Research.Text,{Subject}没在研究
+PlayerEvents.Production.Name,选生产
+PlayerEvents.Production.Text,「{Subject}」的生产队列空了
+PlayerEvents.DealOffer.Name,交易提议
+PlayerEvents.DealOffer.Text,「{Subject}」提了一份交易，等你答复
+PlayerEvents.PeaceOffer.Name,议和提议
+PlayerEvents.PeaceOffer.Text,「{Subject}」提议议和，等你答复
+PlayerEvents.FaithUnrest.Name,信仰动荡
+PlayerEvents.FaithUnrest.Text,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）
+PlayerEvents.Starving.Name,饿肚子
+PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
+PlayerEvents.Downed.Name,自己人倒下
+PlayerEvents.Downed.Text,「{Subject}」倒下了：{Count} 回合内没人救就会死
+PlayerEvents.Preached.Name,别国来传教
+PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
+PlayerEvents.Promote.Name,能晋升
+PlayerEvents.Promote.Text,「{Subject}」能晋升了
+PlayerEvents.Creed.Name,信条可选
+PlayerEvents.Creed.Text,有新一层信条可以选
+PlayerEvents.PolicySwap.Name,免费换政令
+PlayerEvents.PolicySwap.Text,刚解锁了新政体或政令：这一回合换政令卡、换政体都免费
+PlayerEvents.Omen.Name,预兆
+PlayerEvents.Omen.Text,预兆：{Subject}
+PlayerEvents.AdamOffer.Name,亚当能再孕育
+PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} 次）
+
+# UnlockTexts.csv
+UnlockTexts.ClearWoods.Name,砍伐树林
+UnlockTexts.ClearWoods.Text,本国领土里，站在树林格上的人可以把树林砍掉，换一笔生产力，算进这一格所属城的在建项目。做一次用完这回合的移动力
+UnlockTexts.ClearRainforest.Name,砍伐雨林
+UnlockTexts.ClearRainforest.Text,砍掉雨林，换一笔食物和生产力（各一半）
+UnlockTexts.DrainMarsh.Name,清理沼泽
+UnlockTexts.DrainMarsh.Text,把沼泽排干，换一笔食物；这一格以后按底下的地形算产出
+UnlockTexts.HarvestCopper.Name,收获铜
+UnlockTexts.HarvestCopper.Text,把领土里的铜收掉，换一笔金币进国库；铜随之消失
+UnlockTexts.HarvestStone.Name,收获石材
+UnlockTexts.HarvestStone.Text,把石材收掉，换一笔生产力算进在建项目；石材随之消失
+UnlockTexts.HarvestFarmBonus.Name,收获农场资源
+UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换食物，玉米收掉换金币；资源随之消失
+UnlockTexts.CoastalWading.Name,近海涉水
+UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
+UnlockTexts.FlatlandDash.Name,平地疾行
+UnlockTexts.FlatlandDash.Text,回合开始时站在没有树林、雨林的平地上（不是丘陵），这回合移动力 +1
+UnlockTexts.Siege.Name,攻城
+UnlockTexts.Siege.Text,打城时无视城墙减伤的 20 个百分点
+UnlockTexts.CityLords.Name,设立城主
+UnlockTexts.CityLords.Text,每座城有一位城主，给这座城加成；城主不在城里时由王代为下令
+UnlockTexts.FoundMoreCities.Name,建更多的城
+UnlockTexts.FoundMoreCities.Text,可以建第二座及以后的城（律令之前只能有一座）。犹格文明仍然只能有一座
+UnlockTexts.TradeRoute.Name,跑商
+UnlockTexts.TradeRoute.Text,可以从城里派商人去别的城开商路，沿途自动修路，商路带来产出
+UnlockTexts.Missionary.Name,传教
+UnlockTexts.Missionary.Text,可以派人到别国的城边传教，把城里的人转信本国的神
+UnlockTexts.BorderControl.Name,加固边境
+UnlockTexts.BorderControl.Text,和平时别国的人不能随便进本国领土，除非本国给他们开了开放边界；可以和别国签开放边界
+UnlockTexts.ConvertFaithless.Name,皈依
+UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣地祭坛当专家，6 回合后改信本国的神
+UnlockTexts.PantheonTier1.Name,信条第一层
+UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
+UnlockTexts.GiftedSkillChoice.Name,神赐术式
+UnlockTexts.GiftedSkillChoice.Text,非凡者的第一个术式槽，可以从本途径神赐的六条术式里挑一条
+UnlockTexts.LowExtraordinary.Name,初阶的序列配方
+UnlockTexts.LowExtraordinary.Text,公开凡人晋升初阶要的配方；有祭坛的城里可以晋升初阶
+
+# LeaderLines.csv
+LeaderLines.Greeting.Friendly.1.Text,{Us}的朋友，{Civ}的门一直为你们开着。
+LeaderLines.Greeting.Friendly.2.Text,又见面了。{Civ}记得你们的好意。
+LeaderLines.Greeting.Neutral.1.Text,{King}在此。有什么事，直说吧。
+LeaderLines.Greeting.Neutral.2.Text,{Civ}的王听着。你们想谈什么？
+LeaderLines.Greeting.Hostile.1.Text,你们还敢来？说吧，别浪费我的时间。
+LeaderLines.Greeting.Hostile.2.Text,{Civ}不欢迎{Us}的人。
+LeaderLines.FirstMeet.Any.1.Text,我是{Civ}的{King}。原来荒野那头也有人在。
+LeaderLines.FirstMeet.Any.2.Text,{King}向远方的来者致意。愿我们的神不起争执。
+LeaderLines.TheyDeclaredWar.Any.1.Text,{Civ}的耐心到头了。拿起你们的武器吧。
+LeaderLines.TheyDeclaredWar.Any.2.Text,话说到这里为止。战场上见，{Us}。
+LeaderLines.WeDeclaredWar.Any.1.Text,你们会为这个决定后悔的。
+LeaderLines.WeDeclaredWar.Any.2.Text,好啊。{Civ}从不怕打仗。
+LeaderLines.Deal.Accept.Friendly.1.Text,成交。朋友之间就该这样。
+LeaderLines.Deal.Accept.Any.1.Text,可以，就这么办。
+LeaderLines.Deal.Accept.Any.2.Text,公道。{Civ}接受。
+LeaderLines.Deal.Reject.Hostile.1.Text,你当{Civ}是傻子吗？
+LeaderLines.Deal.Reject.Any.1.Text,这不划算。再想想吧。
+LeaderLines.Deal.Reject.Any.2.Text,{Civ}不能接受这样的条件。
+LeaderLines.Deal.Counter.Any.1.Text,这样改一改，我们就能谈下去。
+LeaderLines.Deal.Counter.Any.2.Text,加上这些，{Civ}就点头。
+LeaderLines.Deal.CannotMeet.Any.1.Text,你们拿不出让我们满意的东西。
+LeaderLines.Deal.CannotMeet.Any.2.Text,算了，这桩买卖谈不成。
+LeaderLines.Reply.Accept.Any.1.Text,很好。{Civ}会记住的。
+LeaderLines.Reply.Accept.Any.2.Text,明智的选择。
+LeaderLines.Reply.Reject.Any.1.Text,真遗憾。我们走着瞧。
+LeaderLines.Reply.Reject.Any.2.Text,随你们的便。
+
+# ProtagonistAbilities.csv
+ProtagonistAbilities.Ability.MindSight.Name,心渊洞照·万念无隐
+ProtagonistAbilities.Ability.MindSight.Text,对人（看得见的人或本国的人）：最近的心声和最近几次决定；对文明（点认识的别国的城）：情报第 4 层（心智）Turns 回合，看王的方针、对各国的关系、王的心声
+ProtagonistAbilities.Ability.Truth.Name,真理源点·有问必答
+ProtagonistAbilities.Ability.Truth.Text,问门之钥自己（问题在 TruthQuestions.csv）：那片土地下藏着什么 · 他是谁 · 他们在打算什么 · 接下来会发生什么；答案从真实世界取，不看迷雾；每答一次加响动
+ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳·迷雾尽褪
+ProtagonistAbilities.Ability.SkyEye.Text,选地图上任意一格：以它为中心半径 Radius 的格子 Turns 回合内算看得见（不看视线和高低差）
+ProtagonistAbilities.Ability.OneMind.Name,归一之心·万呓不侵
+ProtagonistAbilities.Ability.OneMind.Text,外神的呓语动摇不了他：传教、被动传播都转不了他的信仰，城里生失控者不挑他，不会半疯
+ProtagonistAbilities.Ability.Omen.Name,时隙低语·未来之影
+ProtagonistAbilities.Ability.Omen.Text,通知栏里的「预兆」提醒：离犹格 10 格内 2 回合内要放怪的巢穴、交战里敌人下一手多半打谁、2 回合内降临的外神、对我们交战 / 戒备 / 敌视的文明
+ProtagonistAbilities.Ability.Rewind.Name,逆流之门·此刻重来
+ProtagonistAbilities.Ability.Rewind.Text,整个世界退回本回合开头（轮到玩家这一回合开始时的快照），重下这一回合；随时能用，神性花 Divinity ×（1 + 最近 Turns 回合里用过几次）；冷却、这回合攒下的「主角」响动、回溯次数、主角这回合花掉的神性不跟着退
+ProtagonistAbilities.Ability.Gate.Name,万界之门·咫尺天涯
+ProtagonistAbilities.Ability.Gate.Text,在两处各开一扇门：看得见的任何人（自己人、别国的人、怪物、倒下的人，或本国城里的人）传到主角去过或看得见的能站人的格（无视高低差）；传到本国的市中心 = 进城（倒下的算救回）；Clamor 只在传的不是本国的人时加
+ProtagonistAbilities.Ability.Seal.Name,门隙之狱·逐出此界
+ProtagonistAbilities.Ability.Seal.Text,把看得见的一个人（主角除外，自己人也行）关进门与门之间 Turns 回合：不在地图上、不能行动也不能被打，倒下的倒计时也停；到期放回原来那一格，被占了放最近的空格（5 圈内），都没有就再关一回合
+ProtagonistAbilities.Ability.Everywhere.Name,全在之身·无所不至
+ProtagonistAbilities.Ability.Everywhere.Text,出城时照样是在任的城主：城主加值照给、忠诚度「城主」照算、城的指令照样由他下（别的城主出城就不算在任）
+ProtagonistAbilities.Ability.Return.Name,门后归来·不灭之钥
+ProtagonistAbilities.Ability.Return.Text,死的那一刻回到首都城里（玩家看来是下一回合开头出现在首都），神性回满、装备术式序列都在，不换王；不限次数，第 n 次加 Clamor × n 响动
+
+# Oracles.csv
+Oracles.Oracle.Tutorial.Offering.Name,第一份供品
+Oracles.Oracle.Tutorial.Offering.Words,把你们藏起的结晶交给我。
+Oracles.Oracle.Tutorial.Monster.Name,荒野的血
+Oracles.Oracle.Tutorial.Monster.Words,打倒一只野兽，把它献给我。
+Oracles.Oracle.Restraint.Name,节制
+Oracles.Oracle.Restraint.Words,城里的人太多了，献一个给我。
+Oracles.Oracle.Crusade.Name,讨伐巢母
+Oracles.Oracle.Crusade.Words,去讨伐附近的巢穴，把巢母献给我。
+Oracles.Oracle.Purge.Name,清洗
+Oracles.Oracle.Purge.Words,有人在信着别的神，献一个这样的人给我。
+
+# DivineDecrees.csv
+DivineDecrees.Decree.Harvest.Name,神赐丰收
+DivineDecrees.Decree.Harvest.Text,城 +3 食物
+DivineDecrees.Decree.Craft.Name,神工之手
+DivineDecrees.Decree.Craft.Text,城 +3 生产力
+DivineDecrees.Decree.Fertility.Name,神佑繁衍
+DivineDecrees.Decree.Fertility.Text,人口增长所需食物 −20%
+DivineDecrees.Decree.BelieverLabor.Name,信徒劳作
+DivineDecrees.Decree.BelieverLabor.Text,城里每个信犹格的市民 +0.5 生产力
+DivineDecrees.Decree.DivineFlow.Name,神性涌流
+DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
+DivineDecrees.Decree.BelieverOffering.Name,信徒供奉
+DivineDecrees.Decree.BelieverOffering.Text,城里每个信犹格的市民 +0.5 神性
+DivineDecrees.Decree.FrugalRite.Name,祭礼从简
+DivineDecrees.Decree.FrugalRite.Text,献祭仪式每回合花的国库神性 −25%
+DivineDecrees.Decree.OracleGrace.Name,神谕宽限
+DivineDecrees.Decree.OracleGrace.Text,神谕期限 +3 回合，完成时国库神性与在研推进奖励 +25%
+DivineDecrees.Decree.GateShade.Name,门扉余荫
+DivineDecrees.Decree.GateShade.Text,主角能力冷却 −1 回合（最少 1 回合）
+
+# Questionnaire.csv
+Questionnaire.01.Prompt,[占位] 人多的场合让你精神振奋
+Questionnaire.02.Prompt,[占位] 独处时你才觉得踏实
+Questionnaire.03.Prompt,[占位] 你更相信自己亲眼看到的
+Questionnaire.04.Prompt,[占位] 你常凭直觉察觉到还没发生的事
+Questionnaire.05.Prompt,[占位] 做决定时你先算利害
+Questionnaire.06.Prompt,[占位] 别人的处境会左右你的判断
+Questionnaire.07.Prompt,[占位] 你习惯把事情提前安排妥当
+Questionnaire.08.Prompt,[占位] 计划赶不上变化，随机应变更好
+
+# TruthQuestions.csv
+TruthQuestions.Truth.Land.Question,那片土地下藏着什么
+TruthQuestions.Truth.Who.Question,他是谁
+TruthQuestions.Truth.Plans.Question,他们在打算什么
+TruthQuestions.Truth.Future.Question,接下来会发生什么
+
+# Palettes.csv
+Palettes.Hair.1C1614.Name,黑
+Palettes.Hair.34241A.Name,深褐
+Palettes.Hair.523622.Name,褐
+Palettes.Hair.784E2C.Name,红褐
+Palettes.Hair.8A847E.Name,灰
+Palettes.Hair.DCD8D0.Name,白
+Palettes.Hair.96683C.Name,浅褐
+Palettes.Hair.BA925A.Name,亚麻
+Palettes.Hair.D8B46C.Name,金
+Palettes.Hair.A44A26.Name,红
+
+# Policies.json governments
+Governments.Gov.Tribe.Name,部族
+Governments.Gov.Tribe.CapitalLordTitle,族长
+Governments.Gov.Tribe.OtherLordTitle,头人
+Governments.Gov.Tribe.Legacy,族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）
+Governments.Gov.Shaman.Name,巫祝部族
+Governments.Gov.Shaman.CapitalLordTitle,大巫
+Governments.Gov.Shaman.Legacy,大巫（主角人在首都时）：首都 +1 生产力（按力量）、+1 神性（按智力）；城主空缺时由城里信本国主神、神性最高的人接任（神选）
+
+# Policies.json cards
+Policies.Card.GodKing.Name,天赋王权
+Policies.Card.GodKing.Effect,首都 +1 金币 +1 信仰（按智力）
+Policies.Card.UrbanPlanning.Name,城镇建设
+Policies.Card.UrbanPlanning.Effect,每座城 +1 生产力（按该城城主智力）
+Policies.Card.Discipline.Name,猎兽经验
+Policies.Card.Discipline.Effect,所有人对中立单位的伤害 +10%（按力量）—— 等中立单位
+Policies.Card.Survey.Name,寻宝向导
+Policies.Card.Survey.Effect,所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝
+Policies.Card.Ilkum.Name,徭役
+Policies.Card.Ilkum.Effect,本城领土上每处改良 +1 生产力（按该城城主智力）
+Policies.Card.Agoge.Name,武艺训练
+Policies.Card.Agoge.Effect,所有人近战、远射攻击 +10%（按力量）—— 等战斗重构
+Policies.Card.Caravansaries.Name,商队驿站
+Policies.Card.Caravansaries.Effect,每条从本城出发的商路 +2 金币（按该城城主智力）
+Policies.Card.MaritimeIndustries.Name,划船技术
+Policies.Card.MaritimeIndustries.Effect,所有人水上移动力 +1（按力量）—— 等涉水
+Policies.Card.Maneuver.Name,快步行军
+Policies.Card.Maneuver.Effect,用突袭系武器的人移动力 +1（按力量）—— 等装备
+Policies.Card.ForcedLabor.Name,集中人力
+Policies.Card.ForcedLabor.Effect,城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹
+Policies.Card.Conscription.Name,征兵制
+Policies.Card.Conscription.Effect,每人维护费 −1 金币（按力量）
+Policies.Card.LandSurveyors.Name,丈量土地
+Policies.Card.LandSurveyors.Effect,本城买地块便宜 20%（按该城城主智力）
+Policies.Card.Colonization.Name,扶持新城
+Policies.Card.Colonization.Effect,新城建成后前 10 回合，城主加成翻倍（回合数按力量）
+Policies.Card.Limitanei.Name,驻军守城
+Policies.Card.Limitanei.Effect,城里有守军时每回合 +2 忠诚度（按该城城主力量）
+
+# ProgressTree.json nodes
+ProgressTree.Root.PrimalWorship.Name,原始崇拜
+ProgressTree.Tech.Mining.Name,矿业
+ProgressTree.Tech.AnimalHusbandry.Name,放牧
+ProgressTree.Tech.Pottery.Name,制陶
+ProgressTree.Tech.Sailing.Name,航海
+ProgressTree.Tech.Astrology.Name,占卜
+ProgressTree.Tech.Irrigation.Name,灌溉
+ProgressTree.Tech.Writing.Name,铭文
+ProgressTree.Tech.Archery.Name,弓术
+ProgressTree.Tech.TheWheel.Name,造车
+ProgressTree.Tech.Masonry.Name,垒石
+ProgressTree.Tech.BronzeWorking.Name,冶铜
+ProgressTree.Civic.CodeOfLaws.Name,律令
+ProgressTree.Civic.Craftsmanship.Name,百工
+ProgressTree.Civic.ForeignTrade.Name,通商
+ProgressTree.Civic.MilitaryTradition.Name,尚武
+ProgressTree.Civic.Mysticism.Name,秘传
+ProgressTree.Civic.StateWorkforce.Name,丁役
+ProgressTree.Civic.EarlyEmpire.Name,拓疆
+ProgressTree.Extra.Conversion.Name,皈依神谕
+ProgressTree.Extra.Covenant.Name,契约神谕
+ProgressTree.Extra.HiddenOracle.Name,秘藏神谕
+ProgressTree.Extra.Revelation.Name,天启神谕
+
+# Protagonist.json
+Protagonist.Name,代行者

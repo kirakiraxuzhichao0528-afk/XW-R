@@ -34,8 +34,8 @@ namespace
 	 */
 	void LoadWonders(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Name"), TEXT("Civ6Name"), TEXT("ProductionCost"),
-			TEXT("Yields"), TEXT("Housing"), TEXT("Placement") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Civ6Name"), TEXT("ProductionCost"),
+			TEXT("Yields"), TEXT("Housing") };
 
 		TArray<FWonderDef> Out;
 		FXWCsvTable T;
@@ -49,12 +49,12 @@ namespace
 			FWonderDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
-			D.DisplayName = T.Get(Row, C(TEXT("Name")));
+			D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Civ6Name = T.Get(Row, C(TEXT("Civ6Name")));
 			XWData::ParseFloat(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
-			D.PlacementText = T.Get(Row, C(TEXT("Placement")));
+			D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement"));
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
 
@@ -63,6 +63,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GWonderTable(TEXT("Wonders"), [](TArray<FString>& OutErrors) { LoadWonders(OutErrors); });
+	FXWTextRefreshRegistrar GWonderText([]() { for (FWonderDef& D : WonderStorage()) { D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name")); D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FWonderDef>& GetAll()
