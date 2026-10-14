@@ -15,3 +15,32 @@ Chronicle.Id.Gone,不在地图上或倒下了
 Chronicle.Id.LeftArea,离开了城周围
 Chronicle.Id.EnteredBattle,进入战斗
 Chronicle.Id.Kept,，进度保留
+
+# 编年史每一类的句子（日语版 T-6b，原 Text/Chronicle.json）：键 ChronicleText.<种类 Id>；按记录的 Count 分句的写 ChronicleText.<种类 Id>.<Count>（负数写 Neg1），取不到用不带次数的那句。
+# 占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」
+ChronicleText.CityFounded,第 {Turn} 回合，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
+ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。
+ChronicleText.CityRazed,第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。
+ChronicleText.CivilizationFell,第 {Turn} 回合，「{Subject}」覆灭了。
+ChronicleText.WarDeclared.0,第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。
+ChronicleText.WarDeclared.1,第 {Turn} 回合，「{Subject}」突袭「{Other}」，不宣而战。
+ChronicleText.WarDeclared.2,第 {Turn} 回合，「{Subject}」向「{Other}」发动圣战。
+ChronicleText.WarDeclared,第 {Turn} 回合，「{Subject}」向「{Other}」宣战。
+ChronicleText.PeaceMade,第 {Turn} 回合，「{Subject}」与「{Other}」议和。
+ChronicleText.KingChanged,第 {Turn} 回合，{Subject}成为「{Civ}」的王。
+ChronicleText.DirectionChanged,第 {Turn} 回合，「{Civ}」的王把方针定为：{Other}。
+ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」从{OldEra}走进了{Era}。
+ChronicleText.NotableDied,第 {Turn} 回合，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
+ChronicleText.Promoted,第 {Turn} 回合，「{Civ}」的{Subject}晋升为{Rank}。
+ChronicleText.LandmarkCleared,第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。
+ChronicleText.WonderBuilt,第 {Turn} 回合，「{Civ}」在「{Subject}」建成了神迹「{Other}」。
+ChronicleText.BarrierLifted,第 {Turn} 回合，犹格撤去了屏障（{Subject}），外神从此可以降临。
+ChronicleText.ProtagonistReturned,第 {Turn} 回合，「{Civ}」的{Subject}倒下后从门后归来（第 {Count} 次）。
+ChronicleText.OracleDealt,第 {Turn} 回合，{Subject}向「{Civ}」降下神谕{Other}。
+ChronicleText.OracleFulfilled,第 {Turn} 回合，「{Civ}」完成了{Subject}的神谕{Other}。
+ChronicleText.OracleExpired,第 {Turn} 回合，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。
+ChronicleText.OracleBacklash.0,第 {Turn} 回合，{Subject}对「{Civ}」发出警告{Other}。
+ChronicleText.OracleBacklash,第 {Turn} 回合，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。
+ChronicleText.Preached.Neg1,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
+ChronicleText.Preached.0,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。
+ChronicleText.Preached,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。

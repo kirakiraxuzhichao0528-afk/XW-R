@@ -163,61 +163,25 @@ namespace
 
 namespace
 {
-	// ---- 文本表（Content/XW/Text/Chronicle.json，C3） ----
+	// ---- 句子（日语版 T-6b 起在文字表 Chronicle.csv：ChronicleText.<种类 Id>，按 Count 分句的 ChronicleText.<种类 Id>.<Count>，负数写 Neg1） ----
 
-	const TCHAR* TextFile = TEXT("../Text/Chronicle.json");   // 相对 Content/XW/Data
+	FString TextKey(EChronicleKind Kind) { return FString(TEXT("ChronicleText.")) + GetChronicleKindId(Kind); }
 
-	/** 一类的句子：Text；ByCount 非空时按 Count 取（取不到用 Text） */
-	struct FKindText
+	FString CountKey(EChronicleKind Kind, int32 Count)
 	{
-		FString Text;
-		TMap<int32, FString> ByCount;
-	};
-
-	TArray<FKindText>& TextTable() { static TArray<FKindText> Table; return Table; }
-	bool& TextLoaded() { static bool b = false; return b; }
-
-	void LoadText(TArray<FString>& OutErrors)
-	{
-		TArray<FKindText> Out;
-		Out.SetNum((int32)EChronicleKind::Num);
-		TextTable() = Out;
-		TextLoaded() = true;
-		TSharedPtr<FJsonObject> Root;
-		if (!XWData::LoadJson(TextFile, Root, OutErrors)) { return; }
-		TArray<bool> Seen;
-		Seen.Init(false, (int32)EChronicleKind::Num);
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Root->Values)
-		{
-			if (Field.Key.StartsWith(TEXT("_"))) { continue; }   // 说明
-			EChronicleKind Kind;
-			if (!XWData::FindEnumByName(Field.Key, &GetChronicleKindId, Kind)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json unknown kind: %s"), *Field.Key)); continue; }
-			FKindText& T = Out[(int32)Kind];
-			Seen[(int32)Kind] = true;
-			FString Text;
-			const TSharedPtr<FJsonObject>* Obj = nullptr;
-			if (Field.Value->TryGetString(Text)) { T.Text = Text; }
-			else if (Field.Value->TryGetObject(Obj))
-			{
-				for (const TPair<FString, TSharedPtr<FJsonValue>>& V : (*Obj)->Values)
-				{
-					FString Line;
-					if (!V.Value->TryGetString(Line)) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s: \"%s\" is not a string"), *Field.Key, *V.Key)); continue; }
-					if (V.Key == TEXT("Text")) { T.Text = Line; }
-					else if (V.Key.IsNumeric()) { T.ByCount.Add(FCString::Atoi(*V.Key), Line); }
-					else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s: keys must be numbers (by Count) or Text: %s"), *Field.Key, *V.Key)); }
-				}
-			}
-			else { OutErrors.Add(FString::Printf(TEXT("Chronicle.json %s must be a string or an object"), *Field.Key)); }
-		}
-		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
-		{
-			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("Chronicle.json missing kind %s"), GetChronicleKindName((EChronicleKind)K))); }
-		}
-		TextTable() = MoveTemp(Out);
+		return TextKey(Kind) + TEXT(".") + (Count < 0 ? FString::Printf(TEXT("Neg%d"), -Count) : FString::FromInt(Count));
 	}
 
-	FXWDataTableRegistrar GTextTable(TEXT("ChronicleText"), [](TArray<FString>& OutErrors) { LoadText(OutErrors); });
+	/** 读表检查：每一类都要有一句（不带次数的那句） */
+	void CheckText(TArray<FString>& OutErrors)
+	{
+		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+		{
+			if (!XWText::Has(*TextKey((EChronicleKind)K))) { OutErrors.Add(FString::Printf(TEXT("Chronicle.csv missing %s"), *TextKey((EChronicleKind)K))); }
+		}
+	}
+
+	FXWDataTableRegistrar GTextTable(TEXT("ChronicleText"), [](TArray<FString>& OutErrors) { CheckText(OutErrors); });
 }
 
 FString DescribeId(FName Id)
@@ -233,19 +197,10 @@ FString DescribeId(FName Id)
 
 FString Describe(const FChronicleEntry& Entry)
 {
-	if (!TextLoaded())
-	{
-		TArray<FString> Errors;
-		LoadText(Errors);
-		XWData::LogErrors(TEXT("ChronicleText"), Errors);
-	}
-	FString Text;
-	if (TextTable().IsValidIndex((int32)Entry.Kind))
-	{
-		const FKindText& T = TextTable()[(int32)Entry.Kind];
-		const FString* ByCount = T.ByCount.Find(Entry.Count);
-		Text = ByCount ? *ByCount : T.Text;
-	}
+	// 按 Count 分句的先找带次数的那句，没有用不带次数的；当前语言缺的回退中文
+	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
+	const FString Base = TextKey(Entry.Kind);
+	FString Text = XWText::Has(*ByCount) ? XWText::Str(*ByCount) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
 	auto DescribeId = [](FName Id) { return XWChronicle::DescribeId(Id); };

@@ -222,7 +222,7 @@ namespace XWChronicle
 	XWCORE_API bool ShouldNotice(const FChronicleEntry& Entry);
 
 	/**
-	 * 一条转成句子（C3）：文本表 `Content/XW/Text/Chronicle.json`，一类一句（宣战按 Count 分正式 / 突袭 / 圣战）。
+	 * 一条转成句子（C3）：文字表 `Chronicle.csv` 的 `ChronicleText.<种类 Id>`（日语版 T-6b），一类一句（宣战按 Count 分正式 / 突袭 / 圣战）。
 	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）
 	 */
 	XWCORE_API FString Describe(const FChronicleEntry& Entry);
