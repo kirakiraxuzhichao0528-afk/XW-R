@@ -11,6 +11,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
 #include "World/Crafting.h"
 #include "World/SkillResearch.h"
 #include "World/Treasure.h"
@@ -417,3 +418,11 @@ int32 TickConversion(FXWWorld& World)
 }
 
 } // namespace XWProject
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调区域项目
+namespace
+{
+	bool ProjectExistsForProgress(FName Id) { return XWProject::Find(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GProjectUnlockTarget(EUnlockType::Project, &ProjectExistsForProgress);
+}

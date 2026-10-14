@@ -7,12 +7,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
-#include "Progress/PolicyContent.h"
-#include "World/Decrees.h"
-#include "World/EquipmentTypes.h"
-#include "World/ImprovementTypes.h"
-#include "World/Projects.h"
-#include "World/Wonders.h"
 
 /**
  * ============================================================================
@@ -54,6 +48,21 @@ namespace
 	}
 
 	FXWCivilizationInitRegistrar GLightRoot(&LightRootOnCivilizationAdded);
+}
+
+namespace
+{
+	/** 各类型解锁物「表里有没有」的判定，由被解锁的系统登记（解耦 J5） */
+	FUnlockTargetExists* UnlockTargetChecks()
+	{
+		static FUnlockTargetExists Checks[(int32)EUnlockType::Num] = {};
+		return Checks;
+	}
+}
+
+void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists)
+{
+	if (Exists && (int32)Type < (int32)EUnlockType::Num) { UnlockTargetChecks()[(int32)Type] = Exists; }
 }
 
 namespace
@@ -197,7 +206,8 @@ namespace
 	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
 	FXWTextRefreshRegistrar GTreeText([]() { for (FProgressNode& N : TreeStorage().GetAllNodesForText()) { N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
-	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`） */
+	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。
+	 *  区域、建筑在这里直接查；其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`，解耦 J5） */
 	void CheckTreeReferences(TArray<FString>& OutErrors)
 	{
 		auto IsDistrictId = [](FName Id)
@@ -219,14 +229,13 @@ namespace
 				{
 				case EUnlockType::District:    bOk = IsDistrictId(U.Id); break;
 				case EUnlockType::Building:    bOk = XWBuilding::Find(U.Id) != nullptr; break;
-				case EUnlockType::Improvement: bOk = XWImprovements::Find(U.Id) != nullptr; break;
-				case EUnlockType::Government:  bOk = XWPolicy::FindGovernment(U.Id) != nullptr; break;
-				case EUnlockType::PolicyCard:  bOk = XWPolicy::FindCard(U.Id) != nullptr; break;
-				case EUnlockType::Project:     bOk = XWProject::Find(U.Id) != nullptr; break;
-				case EUnlockType::Wonder:      bOk = XWWonder::Find(U.Id) != nullptr; break;
-				case EUnlockType::Equipment:   bOk = XWEquipment::Find(U.Id) != nullptr; break;
-				case EUnlockType::DivineDecree: bOk = XWDecrees::Find(U.Id) != nullptr; break;
-				default: break;
+				default:
+					// 改良、政体、政策卡、项目、构筑神迹、装备、神令：由各自的系统登记判定（解耦 J5）
+					if ((int32)U.Type < (int32)EUnlockType::Num)
+					{
+						if (const FUnlockTargetExists Exists = UnlockTargetChecks()[(int32)U.Type]) { bOk = Exists(U.Id); }
+					}
+					break;
 				}
 				if (!bOk)
 				{

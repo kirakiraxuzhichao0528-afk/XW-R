@@ -5,6 +5,7 @@
 
 #include "Core/XWData.h"
 #include "World/ImprovementTypes.h"
+#include "Progress/ProgressTree.h"
 #include "World/ResourceTypes.h"
 #include "Core/XWText.h"
 #include "World/Items.h"
@@ -334,4 +335,12 @@ namespace
 	}
 
 	FXWItemKindRegistrar GEquipmentItems(2, &AppendEquipmentItemDefs, &DescribeEquipmentItem);
+}
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调装备
+namespace
+{
+	bool EquipmentExistsForProgress(FName Id) { return XWEquipment::Find(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GEquipmentUnlockTarget(EUnlockType::Equipment, &EquipmentExistsForProgress);
 }

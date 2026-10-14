@@ -3,6 +3,7 @@
 #include "Progress/PolicyContent.h"
 
 #include "Core/XWData.h"
+#include "Progress/ProgressTree.h"
 
 namespace XWPolicy
 {
@@ -235,3 +236,13 @@ const FPolicyCardDef* FindCard(FName Id)
 }
 
 } // namespace XWPolicy
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调政体
+namespace
+{
+	bool GovernmentExistsForProgress(FName Id) { return XWPolicy::FindGovernment(Id) != nullptr; }
+	bool PolicyCardExistsForProgress(FName Id) { return XWPolicy::FindCard(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GGovernmentUnlockTarget(EUnlockType::Government, &GovernmentExistsForProgress);
+	FXWUnlockTargetRegistrar GPolicyCardUnlockTarget(EUnlockType::PolicyCard, &PolicyCardExistsForProgress);
+}

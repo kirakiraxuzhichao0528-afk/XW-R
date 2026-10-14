@@ -9,6 +9,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
 #include "World/CityBorders.h"
 #include "World/ImprovementTypes.h"
 #include "World/ProductionItem.h"
@@ -475,3 +476,11 @@ float GetCitySerenity(const FXWWorld& World, FCityHandle CityHandle)
 }
 
 } // namespace XWWonder
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调构筑神迹
+namespace
+{
+	bool WonderExistsForProgress(FName Id) { return XWWonder::Find(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GWonderUnlockTarget(EUnlockType::Wonder, &WonderExistsForProgress);
+}

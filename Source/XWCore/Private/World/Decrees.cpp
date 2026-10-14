@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Progress/ProgressTree.h"
 #include "World/CombatStats.h"
 #include "World/Creeds.h"
 #include "World/XWWorld.h"
@@ -205,3 +206,11 @@ int32 CountBelievers(const FXWWorld& World, FCityHandle CityHandle)
 }
 
 } // namespace XWDecrees
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调神令
+namespace
+{
+	bool DecreeExistsForProgress(FName Id) { return XWDecrees::Find(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GDecreeUnlockTarget(EUnlockType::DivineDecree, &DecreeExistsForProgress);
+}

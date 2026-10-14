@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
 #include "World/TileAppeal.h"
+#include "Progress/ProgressTree.h"
 
 namespace XWImprovements
 {
@@ -186,4 +187,12 @@ namespace
 	}
 
 	FXWAppealExtractiveRegistrar GAppealExtractive(&IsExtractiveImprovementForAppeal);
+}
+
+// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调改良
+namespace
+{
+	bool ImprovementExistsForProgress(FName Id) { return XWImprovements::Find(Id) != nullptr; }
+
+	FXWUnlockTargetRegistrar GImprovementUnlockTarget(EUnlockType::Improvement, &ImprovementExistsForProgress);
 }

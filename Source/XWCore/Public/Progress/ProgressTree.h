@@ -97,4 +97,18 @@ namespace XWProgress
 
 	/** 星位图的根「原始崇拜」的 id —— 建文明时直接记为已研究 */
 	XWCORE_API FName GetRootNodeId();
+
+	/**
+	 * 跨表校验用：这种解锁物的 id 在它自己的表里有没有（解耦 J5）。
+	 * 改良、政体、区域项目、构筑神迹、装备、神令各自用 `FXWUnlockTargetRegistrar` 登记，星位图不回头调它们。
+	 * 一种类型只认一个判定；没人登记的类型不查。
+	 */
+	using FUnlockTargetExists = bool (*)(FName Id);
+	XWCORE_API void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists);
 }
+
+/** 在 .cpp 里用：`static FXWUnlockTargetRegistrar GReg(EUnlockType::Wonder, &WonderExists);` */
+struct XWCORE_API FXWUnlockTargetRegistrar
+{
+	FXWUnlockTargetRegistrar(EUnlockType Type, XWProgress::FUnlockTargetExists Exists) { XWProgress::AddUnlockTargetCheck(Type, Exists); }
+};
