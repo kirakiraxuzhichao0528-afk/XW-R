@@ -140,7 +140,8 @@ namespace
 				// 能不能下：按默认主持者问一遍指令层（D-6b 按钮先全灰，只把原因写出来）
 				if (C && !C->Progress.HasResearched(Def.Unlock))
 				{
-					const FString Node = Def.Unlock.ToString();
+					const FProgressNode* N = World.GetTrees().FindNode(Def.Unlock);
+					const FString Node = N ? N->DisplayName : Def.Unlock.ToString();   // 写节点名，查不到才写 Id（日语版 T-10c）
 					O.Why = XWText::Fmt(TEXT("OraclePanel.NeedNode"), TEXT("Node"), FText::FromString(Node));
 				}
 				else if (!V.Hosts.IsValidIndex(V.HostIndex)) { O.Why = XWText::Str(TEXT("OraclePanel.NoHost")); }

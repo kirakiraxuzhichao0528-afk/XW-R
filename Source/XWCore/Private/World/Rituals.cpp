@@ -514,7 +514,11 @@ FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const
 	const FPerson* Host = World.GetEntities().FindPerson(HostHandle);
 	if (!Host || !Host->Civilization.IsSet() || !Host->BelievedGod.IsSet()) { return Result(false, TEXT("NoFaith"), XWText::Str(TEXT("Ritual.NoFaith"))); }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Host->Civilization);
-	if (!Civ || !Civ->Progress.HasResearched(Def->Unlock)) { return Result(false, TEXT("NotUnlocked"), XWText::Fmt(TEXT("OraclePanel.NeedNode"), TEXT("Node"), FText::FromString(Def->Unlock.ToString()))); }
+	if (!Civ || !Civ->Progress.HasResearched(Def->Unlock))
+	{
+		const FProgressNode* N = World.GetTrees().FindNode(Def->Unlock);   // 写节点名，查不到才写 Id（日语版 T-10c）
+		return Result(false, TEXT("NotUnlocked"), XWText::Fmt(TEXT("OraclePanel.NeedNode"), TEXT("Node"), FText::FromString(N ? N->DisplayName : Def->Unlock.ToString())));
+	}
 	// 主持者在地图上，或在本国的城里（城里只能供奉、献同城的本国的人，D-3a）
 	const FCityHandle HostCity = Host->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(HostHandle);
 	const FCity* HostCityPtr = World.GetCities().Find(HostCity);
