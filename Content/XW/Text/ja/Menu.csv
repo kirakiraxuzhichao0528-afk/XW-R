@@ -63,7 +63,7 @@ NewGameWizard.Next,次へ
 NewGameWizard.Prev,前へ
 NewGameWizard.PreviewHint,右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム
 NewGameWizard.Rebuilding,再構築中……
-NewGameWizard.RulesBody,MF.6 で接続：ルール設定（現在調整できる項目は少なく、仮置きです）。\n開始方式：本開始 —— ターン 0 の地上には犹格と亚当しかいません。
+NewGameWizard.RulesBody,MF.6 で接続：ルール設定（現在調整できる項目は少なく、仮置きです）。\n開始方式：本開始 —— ターン 0 の地上にはヨグとアダムしかいません。
 NewGameWizard.RulesTitle,ルール
 NewGameWizard.Start,ゲーム開始
 NewGameWizard.StepLook,三　アート

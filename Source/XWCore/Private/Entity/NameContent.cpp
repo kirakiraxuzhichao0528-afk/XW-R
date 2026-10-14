@@ -57,7 +57,7 @@ namespace
 			const FString Name = XWData::Text(TEXT("Names"), Id, TEXT("Name"), &OutErrors);
 			if (Name.IsEmpty()) { continue; }
 			// ⚠️⚠️ 亚当是准神 —— 名字池里再出一个亚当，画面上会有两个亚当，看着像实体系统重复生成
-			if (Name == XWText::Str(TEXT("Name.Adam")) || Name == XWText::Str(TEXT("Name.Eve")))
+			if (XWText::IsTextOf(TEXT("Name.Adam"), Name) || XWText::IsTextOf(TEXT("Name.Eve"), Name))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s cannot use \"%s\" (Adam is a demigod; the name pool must not contain another)"), *T.Where(Row, TEXT("Name")), *Name));
 				continue;

@@ -56,6 +56,12 @@ namespace XWText
 	/** 有没有这个键（任一语言） */
 	XWCORE_API bool Has(const TCHAR* Key);
 
+	/**
+	 * Text 是不是这个键在任一已读入语言里的文字。
+	 * 按存下来的名字认东西时用（存档、出生池里的名字是起名那一刻的语言，和当前语言不一定相同）
+	 */
+	XWCORE_API bool IsTextOf(const TCHAR* Key, const FString& Text);
+
 	/** 计数（`XW.Text.Status` 用）：某语言有几条；当前语言比中文少几条 */
 	XWCORE_API int32 CountOf(const FString& Culture);
 	XWCORE_API void GetMissing(const FString& Culture, TArray<FString>& OutKeys);

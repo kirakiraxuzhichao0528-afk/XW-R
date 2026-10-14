@@ -437,7 +437,7 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 
 	for (FAuthoredCharacter& Character : Characters)
 	{
-		if (Character.Name == XWText::Str(AdamNameKey))
+		if (XWText::IsTextOf(AdamNameKey, Character.Name))   // 出生池的名字是捏人时的语言，任一语言的「亚当」都认
 		{
 			if (!AuthoredAdam.IsSet())
 			{

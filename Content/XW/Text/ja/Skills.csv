@@ -86,7 +86,7 @@ SignatureSkills.Skill.200769.Target,敵 3 人
 SignatureSkills.Skill.200769.Chance,40%
 SignatureSkills.Skill.200769.Effect,準備 1 ラウンド。猛攻 190%、1 ラウンド封術
 SignatureSkills.Skill.200769.Scaling,ダメージは筋力に依存；封術：知力（対抗）
-SignatureSkills.Skill.200772.Name,夔吼・万象崩踏
+SignatureSkills.Skill.200772.Name,雷吼・万象崩踏
 SignatureSkills.Skill.200772.Target,自身
 SignatureSkills.Skill.200772.Chance,—
 SignatureSkills.Skill.200772.Effect,常に飛散状態（攻撃時、対象の隣のマスの敵に 60%）。毎ラウンド距離 4 以内の敵一人に策略攻撃 70.2%
@@ -166,7 +166,7 @@ SignatureSkills.Skill.200023.Target,敵 3 人
 SignatureSkills.Skill.200023.Chance,—
 SignatureSkills.Skill.200023.Effect,展開中、敵の筋力 / 耐久 / 知力 / 敏捷 それぞれ −15%。味方の能動術式の距離 +1
 SignatureSkills.Skill.200023.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200027.Name,罡風迅雷域
+SignatureSkills.Skill.200027.Name,烈風迅雷域
 SignatureSkills.Skill.200027.Target,味方 3 人
 SignatureSkills.Skill.200027.Chance,—
 SignatureSkills.Skill.200027.Effect,展開中、味方の敏捷 +4.1、毎ラウンド 70% で通常攻撃を 2 回できる
@@ -461,7 +461,7 @@ SignatureSkills.Skill.200633.Target,自身
 SignatureSkills.Skill.200633.Chance,25%
 SignatureSkills.Skill.200633.Effect,自身の攻撃ダメージ +45%、さらに飛散（通常攻撃が隣のマスの敵にも 100%）、2 ラウンド
 SignatureSkills.Skill.200633.Scaling,与ダメージ上昇：筋力
-SignatureSkills.Skill.200652.Name,双姝乱心
+SignatureSkills.Skill.200652.Name,双美乱心
 SignatureSkills.Skill.200652.Target,敵 2 人
 SignatureSkills.Skill.200652.Chance,25~40%
 SignatureSkills.Skill.200652.Effect,敵 2 人を暴走させ、通常攻撃の距離 −1、2 ラウンド
@@ -481,7 +481,7 @@ SignatureSkills.Skill.200685.Target,敵単体
 SignatureSkills.Skill.200685.Chance,必発
 SignatureSkills.Skill.200685.Effect,敵一人の四能力をそれぞれ 2.6 吸い取り、自身と味方一人に加える、1 ラウンド
 SignatureSkills.Skill.200685.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200689.Name,巋然如山
+SignatureSkills.Skill.200689.Name,泰然如山
 SignatureSkills.Skill.200689.Target,自身
 SignatureSkills.Skill.200689.Chance,—
 SignatureSkills.Skill.200689.Effect,行動するたびに有害な効果をすべて除去する。四能力 それぞれ +10.0
@@ -731,7 +731,7 @@ SignatureSkills.Skill.200791.Target,味方 2 人
 SignatureSkills.Skill.200791.Chance,—
 SignatureSkills.Skill.200791.Effect,展開中、味方 2 人が先手。第 2 ラウンドの行動前に、その二人が距離 4 以内の敵 2 人に策略攻撃 191%、自身が次に受けるダメージ −50%
 SignatureSkills.Skill.200791.Scaling,知力（原典）
-SignatureSkills.Skill.200837.Name,負櫬死戦原
+SignatureSkills.Skill.200837.Name,負棺死戦原
 SignatureSkills.Skill.200837.Target,味方 2 人
 SignatureSkills.Skill.200837.Chance,—
 SignatureSkills.Skill.200837.Effect,展開から 3 ラウンド、毎ラウンド強襲か陣戦の武器を使う味方の攻撃ダメージ +6%、最大 3 層、解除まで重なる。第 4 ラウンドから自身は飛散（50%）、解除まで

@@ -171,6 +171,16 @@ FString StrF(const TCHAR* Key, const FFormatNamedArguments& Args)
 
 bool Has(const TCHAR* Key) { return Find(Key) != nullptr; }
 
+bool IsTextOf(const TCHAR* Key, const FString& Text)
+{
+	if (!Loaded()) { TArray<FString> Errors; Reload(Errors); }
+	for (const TPair<FString, FTextTableMap>& Lang : Tables())
+	{
+		if (const FString* S = Lang.Value.Find(Key)) { if (*S == Text) { return true; } }
+	}
+	return false;
+}
+
 const TCHAR* Ptr(const TCHAR* Key)
 {
 	static TMap<FString, TUniquePtr<FString>> Pool;   // 按文字去重；TUniquePtr 里的 FString 不随 TMap 扩容搬家
