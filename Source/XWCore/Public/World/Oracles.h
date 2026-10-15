@@ -120,17 +120,6 @@ struct FOracleParams
 	int32 PurgeConvertsPerLevel = 2;
 };
 
-/** 一场献祭完成时的情形（祭品死去之前记下，交给神谕对照） */
-struct FOracleOffering
-{
-	FCivilizationHandle Civ;
-	FName Ritual;
-	ERitualVictim Kind = ERitualVictim::Num;
-	bool bNestMother = false;
-	/** 祭品信的神（人才有） */
-	FGodHandle VictimGod;
-};
-
 struct FXWCommand;
 
 namespace XWOracles
@@ -147,8 +136,8 @@ namespace XWOracles
 	/** 回合结算（接在献祭之后）：到期的结束、该发的发 */
 	XWCORE_API void Tick(FXWWorld& World);
 
-	/** 一场献祭完成：对照手上的牌，满数量就完成 */
-	XWCORE_API void OnRitual(FXWWorld& World, const FOracleOffering& Offering);
+	/** 一场献祭完成：对照手上的牌，满数量就完成（订阅献祭完成，`Oracles.cpp` 登记，解耦 J8） */
+	XWCORE_API void OnRitual(FXWWorld& World, const FRitualOffering& Offering);
 
 	/** 发一张指定的牌（开发命令；手上有牌就先换掉）。成了返回 true */
 	XWCORE_API bool Deal(FXWWorld& World, FCivilizationHandle Civ, FName Card);
@@ -164,8 +153,7 @@ namespace XWOracles
 	XWCORE_API bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
 	/** 手上的牌还差几次（扣掉本国正在进行、做完能推进它的仪式；没有牌返回 0） */
 	XWCORE_API int32 GetStillNeeded(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 这个人是不是哪个巢穴的巢母 */
-	XWCORE_API bool IsNestMother(const FXWWorld& World, FPersonHandle Person);
+	// 「是不是巢母」归怪物：`XWMonsters::IsNestMother`（解耦 J8）
 
 	/** 这张牌上神的话 */
 	XWCORE_API FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def);

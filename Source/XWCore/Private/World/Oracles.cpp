@@ -270,7 +270,7 @@ namespace
 		OutText = FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
 	}
 
-	bool Matches(const FXWWorld& World, const FOracleDef& Def, const FOracleOffering& O)
+	bool Matches(const FXWWorld& World, const FOracleDef& Def, const FRitualOffering& O)
 	{
 		if (!Def.Ritual.IsNone() && Def.Ritual != O.Ritual) { return false; }
 		switch (Def.Requirement)
@@ -570,7 +570,7 @@ void Tick(FXWWorld& World)
 	}
 }
 
-void OnRitual(FXWWorld& World, const FOracleOffering& Offering)
+void OnRitual(FXWWorld& World, const FRitualOffering& Offering)
 {
 	FOracleHand* Hand = World.OracleHands.Find(Offering.Civ);
 	const FOracleDef* Def = Hand ? Find(Hand->Card) : nullptr;
@@ -636,23 +636,18 @@ bool HoldsRequirement(const FXWWorld& World, FCivilizationHandle Civ, EOracleReq
 	return Def && Def->Requirement == Requirement;
 }
 
-bool IsNestMother(const FXWWorld& World, FPersonHandle Person)
-{
-	return Person.IsSet() && World.MonsterNests.ContainsByPredicate([Person](const FMonsterNest& N) { return N.Mother == Person; });
-}
-
 bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)
 {
 	const FOracleDef* Def = GetCard(World, Civ);
 	if (!Def) { return false; }
-	FOracleOffering O;
+	FRitualOffering O;
 	O.Civ = Civ;
 	O.Ritual = C.Id;
 	if (C.Item.IsSet()) { O.Kind = XWRituals::ClassifyItem(World, C.Item); }
 	else
 	{
 		O.Kind = XWRituals::ClassifyVictim(World, Civ, C.Target);
-		O.bNestMother = IsNestMother(World, C.Target);
+		O.bNestMother = XWMonsters::IsNestMother(World, C.Target);
 		if (const FPerson* V = World.GetEntities().FindPerson(C.Target)) { O.VictimGod = V->BelievedGod; }
 	}
 	return Matches(World, *Def, O);
@@ -746,4 +741,10 @@ FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
 	return XWText::Fmt(TEXT("Oracle.Holding"), TEXT("Card"), FText::FromString(Def->Name), TEXT("Theme"), FText::FromString(GetOracleThemeName(Def->Theme)), TEXT("Requirement"), FText::FromString(DescribeRequirement(*Def, Hand->Progress)), TEXT("Turn"), XWText::Int(Hand->Deadline), TEXT("Defiance"), XWText::Int(Hand->Defiance));
 }
 
+}
+
+// 订阅献祭完成（解耦 J8）：献祭不回头调神谕
+namespace
+{
+	FXWRitualListenerRegistrar GOracleRitualListener(&XWOracles::OnRitual);
 }

@@ -2770,7 +2770,7 @@ namespace
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 		// 本国正在献祭的祭品不处决（D-2c）；手上有讨伐神谕时倒下的巢母也不处决，留着献祭（D-3d）
 		const bool bKeepMother = XWOracles::HoldsRequirement(World, P->Civilization, EOracleRequirement::SacrificeNestMother);
-		auto Spare = [&World, P, bKeepMother](FPersonHandle Target) { return XWRituals::IsVictimOfCiv(World, Target, P->Civilization) || (bKeepMother && XWOracles::IsNestMother(World, Target)); };
+		auto Spare = [&World, P, bKeepMother](FPersonHandle Target) { return XWRituals::IsVictimOfCiv(World, Target, P->Civilization) || (bKeepMother && XWMonsters::IsNestMother(World, Target)); };
 		auto FindExecute = [&Spare](const FPersonObservation& O)
 		{
 			return O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });

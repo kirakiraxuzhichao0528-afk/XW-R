@@ -226,6 +226,22 @@ struct FResourceDefinition
  *
  * 保留它的意义：随时能跑通整条管线，不会因为"内容还没设计"而卡住技术验证。
  */
+/** 地上的一堆资源（解耦 J8 从献祭搬来；没有文明的击杀者、或怪物倒下满回合自己死时掉的；谁先站上去归谁，D-2a） */
+struct FGroundLoot
+{
+	int32 Tile = INDEX_NONE;
+	TArray<FName> Resources;
+	TArray<int32> Counts;
+
+	friend FArchive& operator<<(FArchive& Ar, FGroundLoot& L)
+	{
+		Ar << L.Tile << L.Resources << L.Counts;
+		return Ar;
+	}
+};
+
+class FXWWorld;
+
 namespace XWResources
 {
 	/** ⭐ 资源内容表。奖励与战略两类是文明6 真数据，安抚物那一类是本作的采集点 */
@@ -241,6 +257,9 @@ namespace XWResources
 	 */
 	XWCORE_API bool IsVisibleTo(const FResourceDefinition& Def,
 		const FCivilizationProgress* Viewer);
+
+	/** 往这一格的资源堆里加几份（没有就新起一堆）。谁先站上去归谁的捡取规则在献祭（`XWRituals::TickGroundLoot`） */
+	XWCORE_API void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count);
 }
 
 /** ⚠️ 旧名。投放算法还在用，逐步换掉 */

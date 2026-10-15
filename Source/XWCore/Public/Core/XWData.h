@@ -189,6 +189,13 @@ namespace XWData
 	XWCORE_API FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray<FString>* OutErrors = nullptr);
 
 	/**
+	 * 文字查找（解耦 J8）：`Text` 拿键去文字表查，查法由文本在 `XWText.cpp` 用 `FXWTextLookupRegistrar` 登记，数据不回头调文本。
+	 * 找到就写进 Out 返回 true；没登记时一律当找不到
+	 */
+	using FTextLookup = bool (*)(const FString& Key, FString& Out);
+	XWCORE_API void SetTextLookup(FTextLookup Lookup);
+
+	/**
 	 * 登记一张表的「重填显示文字」函数：切语言、重读文字表时（`XWText` 修订号 > 1 的每次重读）调，
 	 * 只把内存里各定义的文字字段按当前语言重填一遍，不重建数组（别处拿着的指针一直有效）。表还没读时什么都不做
 	 */
@@ -209,4 +216,10 @@ struct XWCORE_API FXWDataTableRegistrar
 	{
 		XWData::RegisterTable(Name, MoveTemp(Reload));
 	}
+};
+
+/** 在 .cpp 里用：`static FXWTextLookupRegistrar GLookup(&Lookup);` */
+struct XWCORE_API FXWTextLookupRegistrar
+{
+	explicit FXWTextLookupRegistrar(XWData::FTextLookup Lookup) { XWData::SetTextLookup(Lookup); }
 };

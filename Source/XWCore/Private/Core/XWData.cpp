@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Core/XWData.h"
-#include "Core/XWText.h"
 
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -430,10 +429,21 @@ void GetTableNames(TArray<FString>& Out)
 	Out.Sort();
 }
 
+namespace
+{
+	FTextLookup& DataTextLookup() { static FTextLookup Lookup = nullptr; return Lookup; }
+}
+
+void SetTextLookup(FTextLookup Lookup)
+{
+	DataTextLookup() = Lookup;
+}
+
 FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray<FString>* OutErrors)
 {
 	const FString Key = Table + TEXT(".") + Id + TEXT(".") + Field;
-	if (XWText::Has(*Key)) { return XWText::Str(*Key); }
+	FString Found;
+	if (DataTextLookup() && DataTextLookup()(Key, Found)) { return Found; }   // 文字表的查法由文本登记（解耦 J8）
 	if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("text table has no %s"), *Key)); }
 	return FString();
 }

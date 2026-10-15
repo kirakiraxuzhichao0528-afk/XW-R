@@ -8,7 +8,6 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Entity/PersonTypes.h"
-#include "World/Decrees.h"
 #include "World/XWWorld.h"
 #include "World/MoveOrders.h"
 #include "Core/XWText.h"
@@ -261,9 +260,21 @@ float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle CivHandle, 
 	return Sum;
 }
 
+namespace
+{
+	TArray<FEffectSource>& CreedEffectSources() { static TArray<FEffectSource> List; return List; }
+}
+
+void AddEffectSource(FEffectSource Source)
+{
+	if (Source) { CreedEffectSources().Add(Source); }
+}
+
 float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effect)
 {
-	return GetEffect(World.GetEntities(), CivHandle, Effect) + XWDecrees::GetEffect(World, CivHandle, Effect);   // 神令（E-3a）
+	float Extra = 0.0f;   // 神令（E-3a）由神令登记（解耦 J8）
+	for (FEffectSource Source : CreedEffectSources()) { Extra += Source(World, CivHandle, Effect); }
+	return GetEffect(World.GetEntities(), CivHandle, Effect) + Extra;
 }
 
 bool IsKnownEffect(FName Effect)

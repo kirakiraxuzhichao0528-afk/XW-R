@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "World/WorldMap.h"
 #include "World/CombatStats.h"
 
 #include "World/CivilizationBirth.h"
@@ -416,7 +417,7 @@ int32 GetWhisperRadius(const FOuterGodParams& Params)
 int32 GetScaledWhisperRadius(const FXWWorld& World)
 {
 	const int32 Base = GetWhisperRadius(World.OuterGodParams);
-	return FMath::Max(Base, FMath::RoundToInt(Base * FMath::Sqrt(XWCivBirth::GetMapScale(World))));
+	return FMath::Max(Base, FMath::RoundToInt(Base * FMath::Sqrt(XWWorldMap::GetMapScale(World))));
 }
 
 int32 GetWhisperRadius(const FXWWorld& World)

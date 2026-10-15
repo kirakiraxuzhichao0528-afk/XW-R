@@ -215,8 +215,7 @@ struct FCivBirthResult
 
 namespace XWCivBirth
 {
-	/** 地图放大倍数 k（≥ 1；第一次用时数一遍陆地格、缓存在世界上，读档后重算出同一个数） */
-	XWCORE_API float GetMapScale(const FXWWorld& World);
+	// 地图放大倍数在地块：`XWWorldMap::GetMapScale`（解耦 J8）
 
 	// --- ⚠️ 灭 -----------------------------------------------------------
 

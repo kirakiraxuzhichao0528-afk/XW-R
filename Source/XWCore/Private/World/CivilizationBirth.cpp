@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CivilizationBirth.h"
+#include "World/WorldMap.h"
 #include "World/BattleState.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Entity/AppearanceTypes.h"
@@ -751,18 +752,6 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	return false;
 }
 
-float GetMapScale(const FXWWorld& World)
-{
-	if (World.CachedMapScale >= 0.0f) { return World.CachedMapScale; }
-	const float Reference = World.CivBirthParams.ScaleReferenceLand;
-	int32 Land = 0;
-	const int32 Count = World.GetGrid().GetTileCount();
-	for (int32 T = 0; T < Count; ++T) { if (!World.GetMap().GetTile(T).IsWater()) { ++Land; } }
-	World.CachedMapScale = Reference > 0.0f ? FMath::Max(1.0f, Land / Reference) : 1.0f;   // 只放大不缩小（用户 2026-10-07 定甲）
-	UE_LOG(LogTemp, Log, TEXT("[XW] Map scale %.2f: land %d tiles / base %.0f (Adam drops x scale, murmur radius x sqrt scale)"), World.CachedMapScale, Land, Reference);
-	return World.CachedMapScale;
-}
-
 int32 TickFounders(FXWWorld& World)
 {
 	const FHexGrid& Grid = World.GetGrid();
@@ -919,7 +908,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 	//      而亚当现在根本不会一直生。
 	if (World.bAdamSeeded) { return 0; }
 
-	const int32 Wanted = FMath::Max(0, FMath::RoundToInt(Params.FirstTurnHumanCount * GetMapScale(World)));   // 大地图按陆地面积放大（2026-10-07）
+	const int32 Wanted = FMath::Max(0, FMath::RoundToInt(Params.FirstTurnHumanCount * XWWorldMap::GetMapScale(World)));   // 大地图按陆地面积放大（2026-10-07）
 	if (Wanted <= 0)
 	{
 		// ⚠️ 配成 0 也算"投过了" —— ⭐ 否则每回合都会白跑一遍这个函数

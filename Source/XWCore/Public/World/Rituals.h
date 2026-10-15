@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/ResourceTypes.h"   // FGroundLoot（解耦 J8 搬去资源）
 
 class FXWWorld;
 struct FCommandResult;
@@ -83,20 +84,6 @@ struct FRitualRun
 	}
 };
 
-/** 地上的一堆资源（没有文明的击杀者、或怪物倒下满回合自己死时掉的；谁先站上去归谁，D-2a） */
-struct FGroundLoot
-{
-	int32 Tile = INDEX_NONE;
-	TArray<FName> Resources;
-	TArray<int32> Counts;
-
-	friend FArchive& operator<<(FArchive& Ar, FGroundLoot& L)
-	{
-		Ar << L.Tile << L.Resources << L.Counts;
-		return Ar;
-	}
-};
-
 /** 献祭的可调参数（`Params.csv` 的 Ritual 段） */
 struct FRitualParams
 {
@@ -118,6 +105,17 @@ struct FRitualParams
 /** 祈愿的三种城市加成 */
 enum class EPrayerKind : uint8 { Yield = 0, Growth, Serenity, Num };
 XWCORE_API const TCHAR* GetPrayerKindName(EPrayerKind Kind);
+
+/** 一场献祭完成时的情形（祭品死去之前记下；献祭完成时发给听的系统，神谕拿来对照；解耦 J8 从神谕搬来） */
+struct FRitualOffering
+{
+	FCivilizationHandle Civ;
+	FName Ritual;
+	ERitualVictim Kind = ERitualVictim::Num;
+	bool bNestMother = false;
+	/** 祭品信的神（人才有） */
+	FGodHandle VictimGod;
+};
 
 namespace XWRituals
 {
@@ -166,7 +164,19 @@ namespace XWRituals
 	/** 回合结算：每场仪式查作废、扣国库、满回合完成 */
 	XWCORE_API void Tick(FXWWorld& World);
 
-	/** 地上的资源堆：有文明的人站上去就收进本文明库存（和物品拾取同一个时机） */
-	XWCORE_API void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count);
+	/** 地上的资源堆：有文明的人站上去就收进本文明库存（和物品拾取同一个时机）。堆资源本身是 `XWResources::AddGroundLoot`（解耦 J8） */
 	XWCORE_API void TickGroundLoot(FXWWorld& World);
+
+	/**
+	 * 献祭完成（解耦 J8）：祭品死去（或供品销毁）之后当场同步叫，按登记顺序。神谕在 `Oracles.cpp` 用
+	 * `FXWRitualListenerRegistrar` 登记来听，献祭不回头调神谕
+	 */
+	using FRitualListener = void (*)(FXWWorld& World, const FRitualOffering& Offering);
+	XWCORE_API void AddListener(FRitualListener Listener);
 }
+
+/** 在 .cpp 里用：`static FXWRitualListenerRegistrar GListen(&OnRitual);` */
+struct XWCORE_API FXWRitualListenerRegistrar
+{
+	explicit FXWRitualListenerRegistrar(XWRituals::FRitualListener Listener) { XWRituals::AddListener(Listener); }
+};

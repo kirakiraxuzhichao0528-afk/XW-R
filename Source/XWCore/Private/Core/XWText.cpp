@@ -214,3 +214,16 @@ void GetMissing(const FString& Culture, TArray<FString>& OutKeys)
 }
 
 } // namespace XWText
+
+// 登记给数据（解耦 J8）：`XWData::Text` 拿键来查文字表，数据不回头调文本
+namespace
+{
+	bool LookupTextForData(const FString& Key, FString& Out)
+	{
+		if (!XWText::Has(*Key)) { return false; }
+		Out = XWText::Str(*Key);
+		return true;
+	}
+
+	FXWTextLookupRegistrar GDataTextLookup(&LookupTextForData);
+}

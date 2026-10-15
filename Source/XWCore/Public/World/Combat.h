@@ -333,6 +333,13 @@ namespace XWCombat
 	/** 一轮伤害结算完：打空的怪物先死 */
 	XWCORE_API void ResolveMonsterDeaths(FXWWorld& World);
 
+	/**
+	 * 倒下到期不死的豁免（解耦 J8）：倒下满 `DownedDeathTurns` 回合的人照常死去，但有登记方说「这个人不死」就跳过
+	 * （献祭登记「正被献祭的祭品」）。有一个说是就算；战斗不回头调献祭
+	 */
+	using FDownedDeathExemption = bool (*)(const FXWWorld& World, FPersonHandle Person);
+	XWCORE_API void AddDownedDeathExemption(FDownedDeathExemption Exemption);
+
 	/** 城在交战期间每回合合计最多回多少（`Combat.CityEngagedRecovery` + 信条 · 静默，ER-6-11f b2） */
 	XWCORE_API float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle City);
 
@@ -404,4 +411,10 @@ namespace XWCombat
 struct XWCORE_API FXWCombatMonsterHooksRegistrar
 {
 	explicit FXWCombatMonsterHooksRegistrar(const XWCombat::FCombatMonsterHooks& Hooks) { XWCombat::SetMonsterHooks(Hooks); }
+};
+
+/** 在 .cpp 里用：`static FXWDownedDeathExemptionRegistrar GExempt(&IsVictim);` */
+struct XWCORE_API FXWDownedDeathExemptionRegistrar
+{
+	explicit FXWDownedDeathExemptionRegistrar(XWCombat::FDownedDeathExemption Exemption) { XWCombat::AddDownedDeathExemption(Exemption); }
 };

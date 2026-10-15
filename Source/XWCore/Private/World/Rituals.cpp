@@ -17,7 +17,6 @@
 #include "World/Commands.h"
 #include "World/Experience.h"
 #include "World/Monsters.h"
-#include "World/Oracles.h"
 #include "World/ReasonPool.h"
 #include "World/ResourceTypes.h"
 #include "World/Items.h"
@@ -92,6 +91,22 @@ const TCHAR* GetRitualRewardId(ERitualReward Value)
 
 namespace XWRituals
 {
+
+namespace
+{
+	TArray<FRitualListener>& RitualListeners() { static TArray<FRitualListener> List; return List; }
+
+	/** 献祭完成：告诉登记来听的系统（神谕，解耦 J8） */
+	void NotifyRitualDone(FXWWorld& World, const FRitualOffering& Offering)
+	{
+		for (FRitualListener Listener : RitualListeners()) { Listener(World, Offering); }
+	}
+}
+
+void AddListener(FRitualListener Listener)
+{
+	if (Listener) { RitualListeners().Add(Listener); }
+}
 
 namespace
 {
@@ -217,7 +232,7 @@ namespace
 				World.GetReasonPool().MoveIntoField(God->Reason, Reason);   // 舍入差额退回犹格池（守恒）
 				It->StoredReason = 0.0f;
 			}
-			FOracleOffering Offering;   // 神谕（D-3b）
+			FRitualOffering Offering;   // 神谕（D-3b）
 			Offering.Civ = Run.Civ;
 			Offering.Ritual = Run.Ritual;
 			Offering.Kind = ClassifyItem(World, Run.Item);
@@ -226,17 +241,17 @@ namespace
 			Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s performs %s, offering %s: reason %.0f to %s, treasury divinity +%.0f (return x%.1f)"),
 				*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *ItemName, Reason, God ? *God->Name : TEXT("?"), ToTreasury, Mult);
-			XWOracles::OnRitual(World, Offering);
+			NotifyRitualDone(World, Offering);
 			return;
 		}
 
 		FPerson* Victim = World.GetEntities().FindPerson(Run.Victim);
 		if (!Victim) { return; }
-		FOracleOffering Offering;   // 神谕（D-3b）：死之前记下祭品是什么
+		FRitualOffering Offering;   // 神谕（D-3b）：死之前记下祭品是什么
 		Offering.Civ = Run.Civ;
 		Offering.Ritual = Run.Ritual;
 		Offering.Kind = ClassifyVictim(World, Run.Civ, Run.Victim);
-		Offering.bNestMother = XWOracles::IsNestMother(World, Run.Victim);
+		Offering.bNestMother = XWMonsters::IsNestMother(World, Run.Victim);
 		Offering.VictimGod = Victim->BelievedGod;
 		const float Reason = Victim->ReasonCapacity;
 		if (God && !bYog && Reason > 0.0f)   // 别的神：理性加到神身上（犹格的理性就是犹格池，下面死的时候照常回池）
@@ -277,7 +292,7 @@ namespace
 		{
 			World.KillPerson(Run.Victim, Run.Host);
 		}
-		XWOracles::OnRitual(World, Offering);
+		NotifyRitualDone(World, Offering);
 	}
 }
 
@@ -658,16 +673,6 @@ void Tick(FXWWorld& World)
 	}
 }
 
-void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count)
-{
-	if (Tile == INDEX_NONE || Resource.IsNone() || Count <= 0) { return; }
-	FGroundLoot* Pile = World.GroundLoot.FindByPredicate([Tile](const FGroundLoot& L) { return L.Tile == Tile; });
-	if (!Pile) { Pile = &World.GroundLoot.AddDefaulted_GetRef(); Pile->Tile = Tile; }
-	const int32 I = Pile->Resources.Find(Resource);
-	if (I == INDEX_NONE) { Pile->Resources.Add(Resource); Pile->Counts.Add(Count); }
-	else { Pile->Counts[I] += Count; }
-}
-
 void TickGroundLoot(FXWWorld& World)
 {
 	for (int32 I = World.GroundLoot.Num() - 1; I >= 0; --I)
@@ -696,3 +701,9 @@ void TickGroundLoot(FXWWorld& World)
 }
 
 } // namespace XWRituals
+
+// 登记给战斗（解耦 J8）：正被献祭的祭品倒下满回合不死，战斗不回头调献祭
+namespace
+{
+	FXWDownedDeathExemptionRegistrar GRitualVictimExemption(&XWRituals::IsVictim);
+}

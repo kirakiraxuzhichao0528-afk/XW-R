@@ -2,7 +2,6 @@
 
 #include "World/Combat.h"
 #include "World/BattleState.h"
-#include "World/Rituals.h"
 #include "World/Experience.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
@@ -29,6 +28,9 @@
 
 namespace XWCombat
 {
+
+/** 倒下到期不死的豁免（解耦 J8）：定义在文件末尾「怪物钩子」那一节 */
+bool IsExemptFromDownedDeath(const FXWWorld& World, FPersonHandle Person);
 
 // ---------------------------------------------------------------------------
 // ⭐ 小工具
@@ -437,7 +439,7 @@ void TickDowned(FXWWorld& World)
 		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
 		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
 	});
-	Dying.RemoveAll([&World](FPersonHandle H) { return XWRituals::IsVictim(World, H); });   // 正被献祭的不死（D-2a）
+	Dying.RemoveAll([&World](FPersonHandle H) { return IsExemptFromDownedDeath(World, H); });   // 正被献祭的不死（D-2a；献祭登记，解耦 J8）
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -819,6 +821,21 @@ void TickCombat(FXWWorld& World)
 namespace
 {
 	FCombatMonsterHooks& CombatMonsterHooks() { static FCombatMonsterHooks Hooks; return Hooks; }
+	TArray<FDownedDeathExemption>& DownedDeathExemptions() { static TArray<FDownedDeathExemption> List; return List; }
+}
+
+void AddDownedDeathExemption(FDownedDeathExemption Exemption)
+{
+	if (Exemption) { DownedDeathExemptions().Add(Exemption); }
+}
+
+bool IsExemptFromDownedDeath(const FXWWorld& World, FPersonHandle Person)
+{
+	for (FDownedDeathExemption Exemption : DownedDeathExemptions())
+	{
+		if (Exemption(World, Person)) { return true; }
+	}
+	return false;
 }
 
 void SetMonsterHooks(const FCombatMonsterHooks& Hooks)

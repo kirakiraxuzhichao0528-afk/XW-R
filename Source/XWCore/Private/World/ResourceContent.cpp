@@ -4,6 +4,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "World/XWWorld.h"
 
 const TCHAR* GetResourceClassName(EResourceClass Class)
 {
@@ -199,6 +200,16 @@ FResourceId FindId(FName Name)
 		}
 	}
 	return FResourceId();
+}
+
+void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count)
+{
+	if (Tile == INDEX_NONE || Resource.IsNone() || Count <= 0) { return; }
+	FGroundLoot* Pile = World.GroundLoot.FindByPredicate([Tile](const FGroundLoot& L) { return L.Tile == Tile; });
+	if (!Pile) { Pile = &World.GroundLoot.AddDefaulted_GetRef(); Pile->Tile = Tile; }
+	const int32 I = Pile->Resources.Find(Resource);
+	if (I == INDEX_NONE) { Pile->Resources.Add(Resource); Pile->Counts.Add(Count); }
+	else { Pile->Counts[I] += Count; }
 }
 
 } // namespace XWResources

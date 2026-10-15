@@ -340,7 +340,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		for (const TPair<FName, int32>& G : Got)
 		{
 			if (Civ) { Civ->ResourceStockpile.FindOrAdd(G.Key) += (float)G.Value; }
-			else { XWRituals::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者（D-2a）：留在那一格，谁先站上去归谁
+			else { XWResources::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者（D-2a）：留在那一格，谁先站上去归谁
 			const FResourceDefinition* R = XWResources::Find(G.Key);
 			Items += FString::Printf(TEXT("%s%s %d"), Items.IsEmpty() ? TEXT("") : TEXT(", "), R ? *R->DisplayName : *G.Key.ToString(), G.Value);
 		}
@@ -828,6 +828,11 @@ int32 ResolveDeaths(FXWWorld& World)
 	// 这里只清掉旧的待死名单（读老存档时可能还有）
 	World.PendingMonsterDeaths.Reset();
 	return 0;
+}
+
+bool IsNestMother(const FXWWorld& World, FPersonHandle Person)
+{
+	return Person.IsSet() && World.MonsterNests.ContainsByPredicate([Person](const FMonsterNest& N) { return N.Mother == Person; });
 }
 
 } // namespace XWMonsters

@@ -214,3 +214,9 @@ namespace
 
 	FXWUnlockTargetRegistrar GDecreeUnlockTarget(EUnlockType::DivineDecree, &DecreeExistsForProgress);
 }
+
+// 登记给信条（解耦 J8）：同名效果并进 `XWCreeds::GetEffect(World, …)`，信条不回头调神令
+namespace
+{
+	FXWCreedEffectSourceRegistrar GDecreeCreedEffectSource(&XWDecrees::GetEffect);
+}
