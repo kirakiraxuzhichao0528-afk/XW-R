@@ -72,7 +72,7 @@ Improvements.LumberMill.Name,製材所
 Improvements.FishingBoats.Name,漁船
 Improvements.OilWell.Name,油井
 Projects.Sacrifice.Name,祭祀
-Projects.HiddenOracle.Name,秘蔵の神託
+Projects.HiddenOracle.Name,秘蔵の神啓
 Projects.SkillResearch.Name,術式研究
 Projects.Craft.Name,鍛造
 Wonders.GreatBath.Name,洗礼池
@@ -481,7 +481,7 @@ DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
 DivineDecrees.Decree.BelieverOffering.Name,信徒の奉納
 DivineDecrees.Decree.BelieverOffering.Text,ヨグを信じる市民一人ごとに +0.5 神性
 DivineDecrees.Decree.FrugalRite.Name,祭礼簡素化
-DivineDecrees.Decree.FrugalRite.Text,供犠の儀式が毎ターン使う国庫の神性 −25%
+DivineDecrees.Decree.FrugalRite.Text,儀式供犠が毎ターン使う国庫の神性 −25%
 DivineDecrees.Decree.OracleGrace.Name,神託猶予
 DivineDecrees.Decree.OracleGrace.Text,神託の期限 +3 ターン、達成時の国庫の神性と研究推進の報酬 +25%
 DivineDecrees.Decree.GateShade.Name,門扉の余蔭
@@ -522,7 +522,7 @@ Policies.Card.UrbanPlanning.Effect,各都市 +1 生産力（その都市の城�
 Policies.Card.Discipline.Name,狩猟の心得
 Policies.Card.Discipline.Effect,全員の中立ユニットへのダメージ +10%（筋力による）—— 中立ユニット待ち
 Policies.Card.Survey.Name,宝探しの案内人
-Policies.Card.Survey.Effect,全員の秘蔵の神託の目標の探索が 1 ターン短くなる（知力による）—— 宝掘り待ち
+Policies.Card.Survey.Effect,全員の秘蔵の神啓の目標の探索が 1 ターン短くなる（知力による）—— 宝掘り待ち
 Policies.Card.Ilkum.Name,徭役
 Policies.Card.Ilkum.Effect,その都市の領土の改良一つごとに +1 生産力（その都市の城主の知力による）
 Policies.Card.Agoge.Name,武芸鍛錬
@@ -562,8 +562,8 @@ ProgressTree.Civic.MilitaryTradition.Name,尚武
 ProgressTree.Civic.Mysticism.Name,秘伝
 ProgressTree.Civic.StateWorkforce.Name,丁役
 ProgressTree.Civic.EarlyEmpire.Name,開拓
-ProgressTree.Extra.Conversion.Name,帰依の神託
-ProgressTree.Extra.Covenant.Name,契約の神託
-ProgressTree.Extra.HiddenOracle.Name,秘蔵の神託
-ProgressTree.Extra.Revelation.Name,天啓の神託
+ProgressTree.Extra.Conversion.Name,帰依の神啓
+ProgressTree.Extra.Covenant.Name,契約の神啓
+ProgressTree.Extra.HiddenOracle.Name,秘蔵の神啓
+ProgressTree.Extra.Revelation.Name,天命の神啓
 Protagonist.Name,代行者

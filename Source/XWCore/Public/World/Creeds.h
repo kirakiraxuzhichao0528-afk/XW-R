@@ -12,7 +12,7 @@ class FEntityRegistry;
  * 万神殿信条（ER-6-11f，规格 04「万神殿信条」，数据在 `Content/XW/Data/PantheonCreeds.csv`）。
  *
  * 九位神各一棵树，每棵七层、每层三选一（A 产出 / B 城市 / C 信仰）。一个文明只能点自己那位神的树，
- * 每层选定就不能换。层 1：点亮契约神谕（`Extra.Covenant`）且国库信仰 ≥ 20（不扣）；
+ * 每层选定就不能换。层 1：点亮契约神启（`Extra.Covenant`）且国库信仰 ≥ 20（不扣）；
  * 层 2~7：本文明曾经有人达到初阶 … 准神（`FCivilization::PeakRank`，人死了也不掉）。代码里叫 Creed —— `Pantheon` 这个名字是星空谱的。
  */
 
@@ -51,7 +51,7 @@ enum class ECreedResult : uint8
 	NoGod,             // 文明没有主神
 	UnknownCreed,
 	WrongGod,          // 不是本文明那位神的树
-	NoCovenant,        // 层 1：还没点亮契约神谕
+	NoCovenant,        // 层 1：还没点亮契约神启
 	NotEnoughFaith,    // 层 1：国库信仰不到 20
 	RankNotReached,    // 层 2~7：本文明现在没人到对应序列
 	AlreadyChosen,     // 这一层已经选过（选定不能换）

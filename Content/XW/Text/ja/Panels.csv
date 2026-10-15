@@ -303,12 +303,12 @@ OraclePanel.GainPrayer,「{City}」{Kind} {Turns} ターン
 OraclePanel.GainReason,理性 {Reason} は神に還る · 国庫の神性 +{Divinity}
 OraclePanel.GainSplit,神性 {God} は神へ · {Back} は国庫へ戻る
 OraclePanel.GodWords,神の言葉：「{Words}」
-OraclePanel.Header,供犠と神託 · 国庫の神性 {Divinity}（毎ターン {PerTurn}）
+OraclePanel.Header,儀式供犠と神託 · 国庫の神性 {Divinity}（毎ターン {PerTurn}）
 OraclePanel.HostLabel,執り行う者：
 OraclePanel.HostNone,執り行う者：執り行える人がいない
 OraclePanel.ItemTier,{Name}（{Tier}）
 OraclePanel.ItemVictim,{Name}（{Kind} · 理性 {Reason}）
-OraclePanel.LockedHint,供犠が解放されてはじめて、神は神託を下す
+OraclePanel.LockedHint,儀式供犠が解放されてはじめて、神は神託を下す
 OraclePanel.LuxHint,珍品を添える（1 つにつき報酬 +0.5、最大 3 種、同じ種は不可。開始時に差し引かれ、無効になっても戻らない）：
 OraclePanel.MatchesOracle,神託に適う
 OraclePanel.NeedNode,「{Node}」がまだ研究されていない
@@ -322,7 +322,7 @@ OraclePanel.OwnVictim,{Name}（自国の人 · 「{City}」· 神性上限 {Divi
 OraclePanel.Requirement,求め：{Text}
 OraclePanel.Rewards,果たせば：{Text}
 OraclePanel.RitualDetail,{Turns} ターン · 計 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,律令のあとで供犠ができる：契約の神託で血の供儀と奉納、帰依の神託で祈願が解放される
+OraclePanel.RitualLocked,律令のあとで儀式供犠ができる：契約の神啓で血の供儀と奉納、帰依の神啓で祈願が解放される
 OraclePanel.RunLine,{Ritual}：{Host} が執り行い、{What} を捧げる · {Done} / {Total} ターン目 · 毎ターン国庫の神性 −{PerTurn}{Luxury}
 OraclePanel.Runs,進行中の儀式
 OraclePanel.TagKing,王
@@ -420,14 +420,14 @@ PolicyPanel.InsertCost,この枠に差す（金貨 {Gold}）
 PolicyPanel.InsertFree,この枠に差す（無料）
 PolicyPanel.LayerChosen,この段は「{Creed}」を選択済み
 PolicyPanel.LayerEmpty,この段にはまだ内容がない
-PolicyPanel.LayerNeedFirst,契約の神託と、国庫の信仰 ≥ {Faith} が必要
+PolicyPanel.LayerNeedFirst,契約の神啓と、国庫の信仰 ≥ {Faith} が必要
 PolicyPanel.LayerNeedRank,自国の誰かが{Rank}に達している必要がある
 PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.Locked,未解放
 PolicyPanel.LordActive,{Title}のボーナスは今有効（主人公が首都にいる）
 PolicyPanel.LordInactive,{Title}のボーナスは今無効（主人公が首都にいない）
 PolicyPanel.NeedResearch,先に「{Node}」の研究が必要
-PolicyPanel.NoCovenant,契約の神託をまだ研究していない
+PolicyPanel.NoCovenant,契約の神啓をまだ研究していない
 PolicyPanel.NoDecreeSlots,今の政体には神勅枠がない
 PolicyPanel.NoGovernment,まだ政体がない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
@@ -495,7 +495,7 @@ StarChart.Missing,不足：{Nodes}
 StarChart.NoProgress,進捗なし
 StarChart.NoUnlocks,（直接解放されるものはない）
 StarChart.Progress,進捗 {Invested} / {Cost} · {Turns}
-StarChart.RitualName,供犠：{Name}
+StarChart.RitualName,儀式供犠：{Name}
 StarChart.Semicolon,；
 StarChart.StateAvailable,研究可
 StarChart.StateCurrent,研究中
@@ -510,7 +510,7 @@ StarChart.UnlockGovernment,政体：政令枠 {Slots}
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockPolicy,政令：{Effect}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
-StarChart.UnlockRitual,供犠の儀式：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
+StarChart.UnlockRitual,儀式供犠：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
 StarChart.UnlockTheocracy,神権政体：神勅枠 {Slots}。{Legacy}
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}

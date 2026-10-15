@@ -79,7 +79,7 @@ Improvements.OilWell.Name,油井
 
 # Projects.csv
 Projects.Sacrifice.Name,祭祀
-Projects.HiddenOracle.Name,秘藏神谕
+Projects.HiddenOracle.Name,秘藏神启
 Projects.SkillResearch.Name,术式研究
 Projects.Craft.Name,打造
 
@@ -522,7 +522,7 @@ DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
 DivineDecrees.Decree.BelieverOffering.Name,信徒供奉
 DivineDecrees.Decree.BelieverOffering.Text,城里每个信犹格的市民 +0.5 神性
 DivineDecrees.Decree.FrugalRite.Name,祭礼从简
-DivineDecrees.Decree.FrugalRite.Text,献祭仪式每回合花的国库神性 −25%
+DivineDecrees.Decree.FrugalRite.Text,仪式献祭每回合花的国库神性 −25%
 DivineDecrees.Decree.OracleGrace.Name,神谕宽限
 DivineDecrees.Decree.OracleGrace.Text,神谕期限 +3 回合，完成时国库神性与在研推进奖励 +25%
 DivineDecrees.Decree.GateShade.Name,门扉余荫
@@ -573,7 +573,7 @@ Policies.Card.UrbanPlanning.Effect,每座城 +1 生产力（按该城城主智�
 Policies.Card.Discipline.Name,猎兽经验
 Policies.Card.Discipline.Effect,所有人对中立单位的伤害 +10%（按力量）—— 等中立单位
 Policies.Card.Survey.Name,寻宝向导
-Policies.Card.Survey.Effect,所有人探查秘藏神谕标的少花 1 回合（按智力）—— 等挖宝
+Policies.Card.Survey.Effect,所有人探查秘藏神启标的少花 1 回合（按智力）—— 等挖宝
 Policies.Card.Ilkum.Name,徭役
 Policies.Card.Ilkum.Effect,本城领土上每处改良 +1 生产力（按该城城主智力）
 Policies.Card.Agoge.Name,武艺训练
@@ -615,10 +615,10 @@ ProgressTree.Civic.MilitaryTradition.Name,尚武
 ProgressTree.Civic.Mysticism.Name,秘传
 ProgressTree.Civic.StateWorkforce.Name,丁役
 ProgressTree.Civic.EarlyEmpire.Name,拓疆
-ProgressTree.Extra.Conversion.Name,皈依神谕
-ProgressTree.Extra.Covenant.Name,契约神谕
-ProgressTree.Extra.HiddenOracle.Name,秘藏神谕
-ProgressTree.Extra.Revelation.Name,天启神谕
+ProgressTree.Extra.Conversion.Name,皈依神启
+ProgressTree.Extra.Covenant.Name,契约神启
+ProgressTree.Extra.HiddenOracle.Name,秘藏神启
+ProgressTree.Extra.Revelation.Name,天命神启
 
 # Protagonist.json
 Protagonist.Name,代行者

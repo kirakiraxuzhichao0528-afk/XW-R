@@ -8,10 +8,10 @@
 class FXWWorld;
 
 /**
- * 挖宝：秘藏神谕与藏宝点（2026-09-26，ER-6-7）。规格见 `附表/安抚物.md`「挖宝」。
+ * 挖宝：秘藏神启与藏宝点（2026-09-26，ER-6-7）。规格见 `附表/安抚物.md`「挖宝」。
  *
  * ```
- * 圣地项目「秘藏神谕」挂满 5 回合 → 首都的库里多一卷秘藏神谕（道具）
+ * 圣地项目「秘藏神启」挂满 5 回合 → 首都的库里多一卷秘藏神启（道具）
  *   → 图上只有坐标：项目那座城 12 格内、走得到的陆地
  *   → 派本文明的人站到那一格，探查 2 回合
  *   → 揭晓类型、做判定 → 开出一件安抚物（普通 / 优秀），图用掉
@@ -41,7 +41,7 @@ struct FTreasureSite
 	int32 Tile = INDEX_NONE;
 	ETreasureKind Kind = ETreasureKind::Pit;
 
-	/** 指向它的那卷秘藏神谕 */
+	/** 指向它的那卷秘藏神启 */
 	FItemHandle Map;
 
 	/** 正在探查的人；没人在探就是空 */
@@ -73,7 +73,7 @@ enum class EExploreResult : uint8
 {
 	Ok = 0,
 	NoPerson,        // 人不存在或已倒下
-	NotAMap,         // 这件道具不是秘藏神谕，或找不到它指的藏宝点
+	NotAMap,         // 这件道具不是秘藏神启，或找不到它指的藏宝点
 	NotYourMap,      // 图不在这个人所属文明的城里
 	NotOnSite,       // 人没站在藏宝点上
 	AlreadyExploring,
@@ -121,7 +121,7 @@ namespace XWTreasure
 	XWCORE_API float GetCheckChance(float Attribute);
 
 	/**
-	 * 给这座城出一卷秘藏神谕：在城 `SearchRadius` 格内挑一处走得到的陆地当藏宝点，图放进本文明首都的库。
+	 * 给这座城出一卷秘藏神启：在城 `SearchRadius` 格内挑一处走得到的陆地当藏宝点，图放进本文明首都的库。
 	 * @return 图的句柄；没有候选格、没有首都或首都库满了返回空（调用方可以下回合再试）
 	 */
 	XWCORE_API FItemHandle CreateMap(FXWWorld& World, FCityHandle City);

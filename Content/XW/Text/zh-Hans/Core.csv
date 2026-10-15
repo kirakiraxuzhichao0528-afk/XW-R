@@ -24,7 +24,7 @@ AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
 AITree.Governor.Projects,挂区域项目（c3）
 AITree.Governor.Purchase,用金币 / 信仰买（c3）
-AITree.Governor.Sacrifice,献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.Governor.Sacrifice,用仪式献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Creeds,按「信条方向」权重选信条（e1）
@@ -32,7 +32,7 @@ AITree.King.Diplomacy,议和、代表团、答复交易（c2）
 AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
 AITree.King.KeepPolicies,规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）
 AITree.King.Research,选研究：解锁 ÷ 花费（c2）
-AITree.King.Sacrifice,献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.King.Sacrifice,用仪式献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
 AITree.Person.DoJob,有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）
 AITree.Person.Execute,同一格或挨着有倒下的敌人就处决（挨着先走过去，f2）
@@ -90,7 +90,7 @@ Boost.BuildDistricts,建造 {Count} 座{Target}
 Boost.HoldDivinity,让某人体内承载 {Count} 点神性
 Boost.Improve,改良 {Count} 块地
 Boost.MeetCivs,遇见 {Count} 个文明
-Boost.Sacrifices,完成 {Count} 次献祭
+Boost.Sacrifices,完成 {Count} 次仪式献祭
 Boost.StoreDivinity,储存 {Count} 点神性
 Boost.TradeRoutes,建立 {Count} 条贸易路线
 Boost.TreeNodes,在{Target}上研完 {Count} 个节点
@@ -155,7 +155,7 @@ Command.NotStarving,这座城没在饿肚子
 Command.NotUnlocked,本文明已经有城，要先解开「律令」才能再建
 Command.NotWired,「{Verb}」还没接进指令层
 Command.NotYourTurn,没轮到这座城出手
-Command.NotYours,献祭归主持者出发的那座城在城里的城主定；城主空缺、出城或没有本国的出发城时归王
+Command.NotYours,仪式献祭归主持者出发的那座城在城里的城主定；城主空缺、出城或没有本国的出发城时归王
 Command.NotYours2,个人的指令只有本人能下
 Command.NotYours3,城的指令归在城里的城主；城主空缺或出城时归王
 Command.NotYours4,文明的指令归王
@@ -258,7 +258,7 @@ Oracle.NoneYet,没有神谕（下一张最早第 {Turn} 回合；背离 {Defianc
 Oracle.Progress,{What}（{Done} / {Count}）
 Oracle.Raid,附近 {Nests} 个巢穴多出 {Count} 只怪，袭向本国的城
 Oracle.ReqHeretic,献一个信别的神的人
-Oracle.ReqMonster,献祭一只倒下的怪物
+Oracle.ReqMonster,献一只倒下的怪物
 Oracle.ReqNestMother,献一只倒下的巢母
 Oracle.ReqOffer,供奉一件安抚物
 Oracle.ReqOwn,献一个本国的人

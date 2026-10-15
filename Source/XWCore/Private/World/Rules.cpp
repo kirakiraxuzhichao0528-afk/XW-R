@@ -483,7 +483,7 @@ namespace
 		return City && City->Civilization == Civ;
 	}
 
-	/** 本文明手里没探的图 + 各城正在做的「秘藏神谕」项目（d5：城主挂这个项目的限量） */
+	/** 本文明手里没探的图 + 各城正在做的「秘藏神启」项目（d5：城主挂这个项目的限量） */
 	int32 HeldMapCount(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		int32 Count = 0;
@@ -500,7 +500,7 @@ namespace
 		return Count;
 	}
 
-	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神谕」手里的图够了就不挂 */
+	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神启」手里的图够了就不挂 */
 	void DecideProjects(const FXWWorld& World, const FCityObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
@@ -3287,7 +3287,7 @@ namespace
 			{
 				const EDistrictType Type = World.GetDistricts().Find(DH)->Type;
 				const float Value = SpecialistValue(World, Type, *Civ);
-				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神谕：圣地先给没有信仰的人
+				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神启：圣地先给没有信仰的人
 
 				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
 				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Specialists;

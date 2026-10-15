@@ -139,7 +139,7 @@ Enum.EBoostConditionType.EstablishTradeRoutes,交易路を開く
 Enum.EBoostConditionType.ImproveTiles,マスを改良する
 Enum.EBoostConditionType.MeetCivilizations,文明と出会う
 Enum.EBoostConditionType.None,なし
-Enum.EBoostConditionType.PerformSacrifices,供犠を行う
+Enum.EBoostConditionType.PerformSacrifices,儀式供犠を行う
 Enum.EBoostConditionType.PersonHoldsDivinity,神性を持つ人がいる
 Enum.EBoostConditionType.ResearchNodes,節点を研究する
 Enum.EBoostConditionType.StoreDivinity,神性を蓄える
@@ -220,7 +220,7 @@ Enum.EClamorSource.Pantheon,神々の存在
 Enum.EClamorSource.Protagonist,主人公
 Enum.EClamorSource.QuasiGods,準神
 Enum.EClamorSource.Rogue,狂える者
-Enum.EClamorSource.Sacrifice,供犠
+Enum.EClamorSource.Sacrifice,儀式供犠
 Enum.EClamorSource.Story,物語
 Enum.ECommandRole.City,都市
 Enum.ECommandRole.Civilization,文明
@@ -273,7 +273,7 @@ Enum.ECommandVerb.PutOff,後回し
 Enum.ECommandVerb.Raze,都市を破壊
 Enum.ECommandVerb.RejectPeace,和平を断る
 Enum.ECommandVerb.RescueFallen,救助
-Enum.ECommandVerb.Sacrifice,供犠
+Enum.ECommandVerb.Sacrifice,儀式供犠
 Enum.ECommandVerb.SendDelegation,使節団を送る
 Enum.ECommandVerb.SetDirection,方針を定める
 Enum.ECommandVerb.SetGovernment,政体を替える
@@ -313,7 +313,7 @@ Enum.ECreedDirection.Output,産出
 Enum.ECreedResult.AlreadyChosen,この段はすでに選んだ（選んだら替えられない）
 Enum.ECreedResult.Default,不明な理由
 Enum.ECreedResult.NoCivilization,その文明はない
-Enum.ECreedResult.NoCovenant,契約の神託をまだ得ていない
+Enum.ECreedResult.NoCovenant,契約の神啓をまだ得ていない
 Enum.ECreedResult.NoGod,文明に主神がいない
 Enum.ECreedResult.NotEnoughFaith,国庫の信仰が 20 に届かない
 Enum.ECreedResult.Ok,選択した
@@ -459,7 +459,7 @@ Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
 Enum.EExploreResult.Default,不明な理由
 Enum.EExploreResult.GuardianAlive,古塚の墓守がまだ生きている
 Enum.EExploreResult.NoPerson,その人はいないか、倒れている
-Enum.EExploreResult.NotAMap,秘蔵の神託ではないか、示す宝の地点が見つからない
+Enum.EExploreResult.NotAMap,秘蔵の神啓ではないか、示す宝の地点が見つからない
 Enum.EExploreResult.NotOnSite,その人は宝の地点に立っていない
 Enum.EExploreResult.NotYourMap,地図がこの人の文明の都市にない
 Enum.EExploreResult.Ok,可能

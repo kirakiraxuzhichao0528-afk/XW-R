@@ -73,7 +73,7 @@ struct FWonderParams
 	/** 巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded） */
 	int32 StonehengeConversionTurns;
 
-	/** 占星台：秘藏神谕的价格乘数（便宜 25%） */
+	/** 占星台：秘藏神启的价格乘数（便宜 25%） */
 	float OracleProjectCostMultiplier;
 };
 

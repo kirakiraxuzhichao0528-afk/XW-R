@@ -151,7 +151,7 @@ Wonder,MaxDistanceFromCenter,3,市中心几格内能放
 Wonder,BorderTilesOnComplete,2,建成后本城城界多占几格
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
 Wonder,StonehengeConversionTurns,3,巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded）
-Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神谕的价格乘数（便宜 25%）
+Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神启的价格乘数（便宜 25%）
 Project,ConversionTurnsNeeded,6,皈依要当满几回合专家（核定表 B2：6 回合；有巨石阵见 FWonderParams）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S

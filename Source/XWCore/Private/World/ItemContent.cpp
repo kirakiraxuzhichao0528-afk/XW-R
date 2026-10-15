@@ -86,7 +86,7 @@ namespace
 
 	void AppendTreasureMap(TArray<FItemDef>& Out)
 	{
-		// --- 秘藏神谕（藏宝图，2026-09-26 ER-6-7）---
+		// --- 秘藏神启（藏宝图，2026-09-26 ER-6-7）---
 		//
 		//   图要能交易，所以是实体道具。它不凝固理性（StoredReason 0），
 		//   指向哪一格记在 `FXWWorld::TreasureSites` 上。

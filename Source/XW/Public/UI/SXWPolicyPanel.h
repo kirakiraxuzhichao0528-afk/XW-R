@@ -43,7 +43,7 @@ struct FXWPolicyChoice
 struct FXWCreedLayerView
 {
 	int32 Layer = 1;
-	/** 「层 1 · 要契约神谕、国库信仰 ≥ 20 · 已解锁」 */
+	/** 「层 1 · 要契约神启、国库信仰 ≥ 20 · 已解锁」 */
 	FString Title;
 	bool bUnlocked = false;
 	/** 三张卡（产出 / 城市 / 信仰）；这一层没内容就空 */

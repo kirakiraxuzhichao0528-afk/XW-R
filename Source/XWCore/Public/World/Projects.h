@@ -13,7 +13,7 @@ struct FCraftOrder;
  */
 namespace XWProject
 {
-	/** 项目内容表（远古：祭祀、秘藏神谕） */
+	/** 项目内容表（远古：祭祀、秘藏神启） */
 	XWCORE_API const TArray<FProjectDef>& GetAll();
 	XWCORE_API const FProjectDef* Find(FName Id);
 
@@ -33,7 +33,7 @@ namespace XWProject
 	XWCORE_API void TickProjects(FXWWorld& World);
 
 	/**
-	 * 皈依神谕（2026-09-26）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
+	 * 皈依神启（2026-09-26）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
 	 * 每回合 +1，满 `FProjectParams::ConversionTurnsNeeded` 回合改信本文明的神。
 	 * @return 这一回合皈依了几个人
 	 */
@@ -42,6 +42,6 @@ namespace XWProject
 	/** 这个文明皈依要几回合：有巨石阵用 `FWonderParams::StonehengeConversionTurns`（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API int32 GetConversionTurnsNeeded(const FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 这个文明挂这个项目实际要付多少：有占星台时秘藏神谕乘 `FWonderParams::OracleProjectCostMultiplier`（2026-09-26，ER-6-9 · 用户定） */
+	/** 这个文明挂这个项目实际要付多少：有占星台时秘藏神启乘 `FWonderParams::OracleProjectCostMultiplier`（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 }

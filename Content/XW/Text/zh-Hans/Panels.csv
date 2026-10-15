@@ -308,12 +308,12 @@ OraclePanel.GainPrayer,「{City}」{Kind} {Turns} 回合
 OraclePanel.GainReason,理性 {Reason} 归神 · 国库神性 +{Divinity}
 OraclePanel.GainSplit,神性 {God} 给神 · 回国库 {Back}
 OraclePanel.GodWords,神的话：「{Words}」
-OraclePanel.Header,献祭与神谕 · 国库神性 {Divinity}（每回合 {PerTurn}）
+OraclePanel.Header,仪式献祭与神谕 · 国库神性 {Divinity}（每回合 {PerTurn}）
 OraclePanel.HostLabel,主持：
 OraclePanel.HostNone,主持：没有能主持的人
 OraclePanel.ItemTier,{Name}（{Tier}）
 OraclePanel.ItemVictim,{Name}（{Kind} · 理性 {Reason}）
-OraclePanel.LockedHint,解锁献祭之后，神才会降下神谕
+OraclePanel.LockedHint,解锁仪式献祭之后，神才会降下神谕
 OraclePanel.LuxHint,附带奇珍（每份回报 +0.5，最多 3 种、不能同种；开始时扣，作废不退）：
 OraclePanel.MatchesOracle,合神谕
 OraclePanel.NeedNode,还没研究出「{Node}」
@@ -327,7 +327,7 @@ OraclePanel.OwnVictim,{Name}（本国的人 · 「{City}」· 神性上限 {Divi
 OraclePanel.Requirement,要求：{Text}
 OraclePanel.Rewards,完成：{Text}
 OraclePanel.RitualDetail,{Turns} 回合 · 共 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,律令之后才能献祭：契约神谕解锁血饲和供奉，皈依神谕解锁祈愿
+OraclePanel.RitualLocked,律令之后才能仪式献祭：契约神启解锁血饲和供奉，皈依神启解锁祈愿
 OraclePanel.RunLine,{Ritual}：{Host} 主持，献 {What} · 第 {Done} / {Total} 回合 · 每回合国库神性 −{PerTurn}{Luxury}
 OraclePanel.Runs,进行中的仪式
 OraclePanel.TagKing,王
@@ -427,14 +427,14 @@ PolicyPanel.InsertCost,插进这个槽（{Gold} 金币）
 PolicyPanel.InsertFree,插进这个槽（免费）
 PolicyPanel.LayerChosen,这一层已选「{Creed}」
 PolicyPanel.LayerEmpty,这一层还没有内容
-PolicyPanel.LayerNeedFirst,要契约神谕、国库信仰 ≥ {Faith}
+PolicyPanel.LayerNeedFirst,要契约神启、国库信仰 ≥ {Faith}
 PolicyPanel.LayerNeedRank,要本国有人到过{Rank}
 PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.Locked,还没解锁
 PolicyPanel.LordActive,{Title}加成现在生效（主角在首都）
 PolicyPanel.LordInactive,{Title}加成现在不生效（主角不在首都）
 PolicyPanel.NeedResearch,要先研究「{Node}」
-PolicyPanel.NoCovenant,还没研究契约神谕
+PolicyPanel.NoCovenant,还没研究契约神启
 PolicyPanel.NoDecreeSlots,现在的政体没有神令槽
 PolicyPanel.NoGovernment,还没有政体
 PolicyPanel.RankNotReached,本国还没人到过
@@ -504,7 +504,7 @@ StarChart.Missing,缺：{Nodes}
 StarChart.NoProgress,没有进度
 StarChart.NoUnlocks,（没有直接解锁的东西）
 StarChart.Progress,进度 {Invested} / {Cost} · {Turns}
-StarChart.RitualName,献祭：{Name}
+StarChart.RitualName,仪式献祭：{Name}
 StarChart.Semicolon,；
 StarChart.StateAvailable,能研
 StarChart.StateCurrent,在研
@@ -519,7 +519,7 @@ StarChart.UnlockGovernment,政体：政令槽 {Slots}
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockPolicy,政令：{Effect}
 StarChart.UnlockProject,区域项目：在城里挂着做
-StarChart.UnlockRitual,献祭仪式：能献 {Victims}；花国库神性，回报 {Reward}
+StarChart.UnlockRitual,仪式献祭：能献 {Victims}；花国库神性，回报 {Reward}
 StarChart.UnlockTheocracy,神权政体：神令槽 {Slots}；{Legacy}
 StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}

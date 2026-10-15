@@ -59,7 +59,7 @@ enum class ECommandVerb : uint8
 	RescueFallen,    // 救助：Target
 	Improve,         // 建改良：Id（改良种类，脚下这一格）
 	TileAction,      // 地块动作：Id（砍伐森林 / 收获…）
-	Explore,         // 探查藏宝点：Item（秘藏神谕）
+	Explore,         // 探查藏宝点：Item（秘藏神启）
 	Trial,           // 神迹闯关：Id（神迹）· People（同伴）
 	Specialist,      // 当专家：City · Tile（区域所在格）
 	Preach,          // 传教：City

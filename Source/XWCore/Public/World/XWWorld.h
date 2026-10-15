@@ -456,7 +456,7 @@ public:
 	 */
 	FItemRegistry Items;
 
-	/** 藏宝点（2026-09-26，ER-6-7）：一卷秘藏神谕对一处，按生成顺序 —— 规则在 `World/Treasure.h` */
+	/** 藏宝点（2026-09-26，ER-6-7）：一卷秘藏神启对一处，按生成顺序 —— 规则在 `World/Treasure.h` */
 	TArray<FTreasureSite> TreasureSites;
 
 	TMap<FCityHandle, FLoyaltyBreakdown> LastLoyaltyReport;

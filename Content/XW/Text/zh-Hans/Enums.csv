@@ -153,7 +153,7 @@ Enum.EBoostConditionType.EstablishTradeRoutes,建商路
 Enum.EBoostConditionType.ImproveTiles,改良地块
 Enum.EBoostConditionType.MeetCivilizations,遇见文明
 Enum.EBoostConditionType.None,无
-Enum.EBoostConditionType.PerformSacrifices,献祭
+Enum.EBoostConditionType.PerformSacrifices,仪式献祭
 Enum.EBoostConditionType.PersonHoldsDivinity,有人持有神性
 Enum.EBoostConditionType.ResearchNodes,研究节点
 Enum.EBoostConditionType.StoreDivinity,储存神性
@@ -242,7 +242,7 @@ Enum.EClamorSource.Pantheon,神的存在
 Enum.EClamorSource.Protagonist,主角
 Enum.EClamorSource.QuasiGods,准神
 Enum.EClamorSource.Rogue,失控者
-Enum.EClamorSource.Sacrifice,献祭
+Enum.EClamorSource.Sacrifice,仪式献祭
 Enum.EClamorSource.Story,剧情
 
 Enum.ECommandRole.City,城
@@ -298,7 +298,7 @@ Enum.ECommandVerb.PutOff,先不管
 Enum.ECommandVerb.Raze,摧毁城
 Enum.ECommandVerb.RejectPeace,拒绝议和
 Enum.ECommandVerb.RescueFallen,救助
-Enum.ECommandVerb.Sacrifice,献祭
+Enum.ECommandVerb.Sacrifice,仪式献祭
 Enum.ECommandVerb.SendDelegation,派代表团
 Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetGovernment,换政体
@@ -341,7 +341,7 @@ Enum.ECreedDirection.Output,产出
 Enum.ECreedResult.AlreadyChosen,这一层已经选过（选定不能换）
 Enum.ECreedResult.Default,未知原因
 Enum.ECreedResult.NoCivilization,没有这个文明
-Enum.ECreedResult.NoCovenant,还没点亮契约神谕
+Enum.ECreedResult.NoCovenant,还没点亮契约神启
 Enum.ECreedResult.NoGod,文明没有主神
 Enum.ECreedResult.NotEnoughFaith,国库信仰不到 20
 Enum.ECreedResult.Ok,选定
@@ -502,7 +502,7 @@ Enum.EExploreResult.AlreadyExploring,已经有别人在探查
 Enum.EExploreResult.Default,未知原因
 Enum.EExploreResult.GuardianAlive,古冢的守墓者还活着
 Enum.EExploreResult.NoPerson,人不存在或已倒下
-Enum.EExploreResult.NotAMap,这不是秘藏神谕，或找不到它指的藏宝点
+Enum.EExploreResult.NotAMap,这不是秘藏神启，或找不到它指的藏宝点
 Enum.EExploreResult.NotOnSite,人没站在藏宝点上
 Enum.EExploreResult.NotYourMap,图不在这个人所属文明的城里
 Enum.EExploreResult.Ok,可以

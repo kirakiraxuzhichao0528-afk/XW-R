@@ -139,9 +139,9 @@ Demo.RewindThinking,别的文明还在行动，等一下
 Demo.Rewound,逆流之门：回到了这一回合开头
 Demo.RitualWhat,{Ritual}：{Victim}
 Demo.SacrificeKing,王死后照常继承。
-Demo.SacrificeOwn,献祭本国的「{Name}」？他会死去。现在强行献祭不受罚。
-Demo.SacrificeOwnOk,献祭
-Demo.SacrificeOwnTitle,献祭本国的人？
+Demo.SacrificeOwn,用仪式献祭本国的「{Name}」？他会死去。现在强行这样做不受罚。
+Demo.SacrificeOwnOk,仪式献祭
+Demo.SacrificeOwnTitle,用仪式献祭本国的人？
 Demo.SacrificeProtagonist,主角死后会门后归来。
 Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
 Demo.SaveWhileThinking,大模型思考中，稍后再存

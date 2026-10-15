@@ -177,9 +177,9 @@ Demo.RewindThinking,他の文明がまだ行動中。少し待つ
 Demo.Rewound,逆流の門：このターンの始まりに戻った
 Demo.RitualWhat,{Ritual}：{Victim}
 Demo.SacrificeKing,王が死んでも通常どおり継承される。
-Demo.SacrificeOwn,自国の「{Name}」を捧げる？その人は死ぬ。今は強行しても罰はない。
+Demo.SacrificeOwn,自国の「{Name}」を儀式供犠で捧げる？その人は死ぬ。今は強行しても罰はない。
 Demo.SacrificeOwnOk,捧げる
-Demo.SacrificeOwnTitle,自国の人を捧げる？
+Demo.SacrificeOwnTitle,自国の人を儀式供犠で捧げる？
 Demo.SacrificeProtagonist,主人公は死んでも門より帰還する。
 Demo.SaveBeforeStart,首都を選び、アダムに最初の一人を産ませてからセーブする
 Demo.SaveWhileThinking,モデル思考中。あとでセーブする

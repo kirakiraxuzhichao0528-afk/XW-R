@@ -75,7 +75,7 @@ namespace XWScenario
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
 		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
 		TArray<FCivilizationHandle> CivList;   // 文明序号 → 文明
-		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神谕（ER-6-11g pre-2）
+		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神启（ER-6-11g pre-2）
 		TMap<FString, FItemHandle> Items;      // 场景里的东西名 → 道具（ER-6-11g pre-3）
 		TArray<FString> Errors;
 		FString Name;

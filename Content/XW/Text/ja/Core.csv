@@ -25,7 +25,7 @@ AITree.Governor.Craft,装備を鍛造する（e4）
 AITree.Governor.Production,予約が空になったら区域 / 建物 / 神跡 / 修復を予約する（c3）
 AITree.Governor.Projects,区域プロジェクトを始める（c3）
 AITree.Governor.Purchase,金貨 / 信仰で買う（c3）
-AITree.Governor.Sacrifice,この都市から出た人のそばで倒れている人か怪物を捧げる（プレイヤー介入 D-2c）
+AITree.Governor.Sacrifice,この都市から出た人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
 AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
 AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Creeds,「信条の方向」の重みで信条を選ぶ（e1）
@@ -33,7 +33,7 @@ AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
 AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
 AITree.King.KeepPolicies,ルールでの代行では政令を替えず、何もしない（空き枠は従来どおりシステムが自動で埋める、2026-10-07）
 AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
-AITree.King.Sacrifice,自国の出発都市を持たない人のそばで倒れている人か怪物を捧げる（プレイヤー介入 D-2c）
+AITree.King.Sacrifice,自国の出発都市を持たない人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
 AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくなれば仕事を置いて都市へ戻る。仕事がなければ成功扱いにしない（d1 から）
 AITree.Person.Execute,同じマスか隣に倒れた敵がいれば処刑する（隣なら先に歩み寄る、f2）
@@ -89,7 +89,7 @@ Boost.BuildDistricts,{Target}を {Count} 箇所建てる
 Boost.HoldDivinity,誰かの体内に {Count} の神性を宿す
 Boost.Improve,{Count} マスを改良する
 Boost.MeetCivs,{Count} の文明と出会う
-Boost.Sacrifices,供犠を {Count} 回行う
+Boost.Sacrifices,儀式供犠を {Count} 回行う
 Boost.StoreDivinity,神性を {Count} 蓄える
 Boost.TradeRoutes,交易路を {Count} 本開く
 Boost.TreeNodes,{Target}で {Count} 個の節点を研究し終える
@@ -152,7 +152,7 @@ Command.NotStarving,この都市は飢えていない
 Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「律令」を解く必要がある
 Command.NotWired,「{Verb}」はまだ命令層に接続されていない
 Command.NotYourTurn,この都市の手番ではない
-Command.NotYours,供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める
+Command.NotYours,儀式供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める
 Command.NotYours2,個人の命令は本人しか出せない
 Command.NotYours3,都市の命令は都市にいる城主のもの。城主が空位か都市の外にいれば王のもの
 Command.NotYours4,文明の命令は王のもの
