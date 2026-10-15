@@ -63,15 +63,14 @@
 | [YOG.Oracles](../2-Systems/YOG/神谕.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
 | [YOG.OuterGods](../2-Systems/YOG/外神.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
 | [YOG.Reason](../2-Systems/YOG/理性池.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
-| [YOG.Sequence](../2-Systems/YOG/序列与晋升.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
 | [YOG.Wandering](../2-Systems/YOG/游荡.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
 | [YOG.YogStart](../2-Systems/YOG/犹格开局.md) | YOG | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Appeasement](../2-Systems/AGENT/安抚物.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Decrees](../2-Systems/AGENT/神令.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Equipment](../2-Systems/AGENT/装备与打造.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
-| [AGENT.PlayerEvents](../2-Systems/AGENT/玩家事件.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Protagonist](../2-Systems/AGENT/主角能力.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
-| [AGENT.Rituals](../2-Systems/AGENT/献祭.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
+| [AGENT.Rituals](../2-Systems/AGENT/仪式献祭.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
+| [AGENT.Sequence](../2-Systems/AGENT/序列与晋升.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Treasure](../2-Systems/AGENT/挖宝.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Trials](../2-Systems/AGENT/神迹闯关.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
 | [AGENT.Truth](../2-Systems/AGENT/真理问答.md) | AGENT | 在跑 | 待定 | — | — | 没有界面展示 |
@@ -82,6 +81,7 @@
 | [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
+| [DRIVE.PlayerEvents](../2-Systems/DRIVE/玩家事件.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/玩家输入与开发命令.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 待定 | — | — | 没有界面展示 |

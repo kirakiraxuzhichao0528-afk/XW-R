@@ -61,7 +61,7 @@
 | [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 待定 | 在跑 |
 | [LAND.Yields](LAND/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 待定 | 在跑 |
 
-## YOG · 横2 · 犹格棋局（12）
+## YOG · 横2 · 犹格棋局（11）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +74,6 @@
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 待定 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 待定 | 在跑 |
 | [YOG.Reason](YOG/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 待定 | 在跑 |
-| [YOG.Sequence](YOG/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: World/PromotionRecipes<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>PromotionRecipes.csv<br>Params.csv#Promotion | 待定 | 在跑 |
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 待定 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart | 待定 | 在跑 |
 
@@ -85,9 +84,9 @@
 | [AGENT.Appeasement](AGENT/安抚物.md) | 安抚物 | L2 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll | AppeasementKinds.csv<br>Params.csv#AppeasementRoll | 待定 | 在跑 |
 | [AGENT.Decrees](AGENT/神令.md) | 神令 | L3 |  | XWCore: World/Decrees | DivineDecrees.csv | 待定 | 在跑 |
 | [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>EquipmentSets.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 待定 | 在跑 |
-| [AGENT.PlayerEvents](AGENT/玩家事件.md) | 玩家事件 | L5 |  | XWCore: World/PlayerEvents | PlayerEvents.csv | 待定 | 在跑 |
 | [AGENT.Protagonist](AGENT/主角能力.md) | 主角能力 | L3 |  | XWCore: World/ProtagonistAbilities | ProtagonistAbilities.csv<br>Protagonist.json | 待定 | 在跑 |
-| [AGENT.Rituals](AGENT/献祭.md) | 献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 待定 | 在跑 |
+| [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 待定 | 在跑 |
+| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: World/PromotionRecipes<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>PromotionRecipes.csv<br>Params.csv#Promotion | 待定 | 在跑 |
 | [AGENT.Treasure](AGENT/挖宝.md) | 挖宝 | L3 |  | XWCore: World/Treasure | Params.csv#Treasure | 待定 | 在跑 |
 | [AGENT.Trials](AGENT/神迹闯关.md) | 神迹闯关 | L3 |  | XWCore: World/LandmarkTrials | LandmarkTrialRewards.csv<br>Params.csv#LandmarkTrial | 待定 | 在跑 |
 | [AGENT.Truth](AGENT/真理问答.md) | 真理问答 | L3 | AGENT.Protagonist | XWCore: World/ProtagonistTruth | TruthQuestions.csv | 待定 | 在跑 |
@@ -101,13 +100,14 @@
 | [OUTER.Pathways](OUTER/途径.md) | 途径 | L3 |  | XWCore: World/PathwayTraining |  | 待定 | 在跑 |
 | [OUTER.Skills](OUTER/术式.md) | 术式 | L3 |  | XWCore: World/SignatureSkills<br>XWCore: World/NeutralSkillPool<br>XWCore: World/SkillEffects<br>XWCore: World/SkillResearch<br>XWCore: World/SkillSlots | SignatureSkills.csv<br>NeutralSkills.csv<br>SkillEffects.json<br>Params.csv#SkillResearch<br>Params.csv#SkillSlot | 待定 | 在跑 |
 
-## DRIVE · 驱动（6）
+## DRIVE · 驱动（7）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [DRIVE.Commands](DRIVE/指令层.md) | 指令层 | L5 |  | XWCore: World/Commands |  | 待定 | 在跑 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelPrompt<br>XWCore: World/ModelMemory<br>XW: LLM/* | LLM.csv<br>AI/Decisions.csv<br>AI/Gods.csv<br>AI/Prompt_*.md | 待定 | 在跑 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 待定 | 在跑 |
+| [DRIVE.PlayerEvents](DRIVE/玩家事件.md) | 玩家事件 | L5 |  | XWCore: World/PlayerEvents | PlayerEvents.csv | 待定 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 待定 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 待定 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>Params.csv#AI | 待定 | 在跑 |

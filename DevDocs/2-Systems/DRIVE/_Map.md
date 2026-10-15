@@ -9,6 +9,7 @@ flowchart LR
   DRIVE_Commands["指令层<br/>DRIVE.Commands"]
   DRIVE_LLM["大模型<br/>DRIVE.LLM"]
   DRIVE_Observation["观察层<br/>DRIVE.Observation"]
+  DRIVE_PlayerEvents["玩家事件<br/>DRIVE.PlayerEvents"]
   DRIVE_PlayerInput["玩家输入与开发命令<br/>DRIVE.PlayerInput"]
   DRIVE_Replay["重放<br/>DRIVE.Replay"]
   DRIVE_RuleAI["规则兜底<br/>DRIVE.RuleAI"]
@@ -18,6 +19,7 @@ flowchart LR
   class DRIVE_Commands tbd
   class DRIVE_LLM tbd
   class DRIVE_Observation tbd
+  class DRIVE_PlayerEvents tbd
   class DRIVE_PlayerInput tbd
   class DRIVE_Replay tbd
   class DRIVE_RuleAI tbd

@@ -20,7 +20,6 @@ flowchart LR
     YOG_Wandering["游荡<br/>YOG.Wandering"]
   end
   YOG_Reason["理性池<br/>YOG.Reason"]
-  YOG_Sequence["序列与晋升<br/>YOG.Sequence"]
   YOG_YogStart["犹格开局<br/>YOG.YogStart"]
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
@@ -34,7 +33,6 @@ flowchart LR
   class YOG_Oracles tbd
   class YOG_OuterGods tbd
   class YOG_Reason tbd
-  class YOG_Sequence tbd
   class YOG_Wandering tbd
   class YOG_YogStart tbd
 ```

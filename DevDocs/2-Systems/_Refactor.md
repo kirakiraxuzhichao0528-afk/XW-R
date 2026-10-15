@@ -17,9 +17,9 @@
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
-- [AGENT.PlayerEvents](AGENT/玩家事件.md) 玩家事件 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
-- [AGENT.Rituals](AGENT/献祭.md) 献祭 · 在跑
+- [AGENT.Rituals](AGENT/仪式献祭.md) 仪式献祭 · 在跑
+- [AGENT.Sequence](AGENT/序列与晋升.md) 序列与晋升 · 在跑
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
 - [AGENT.Trials](AGENT/神迹闯关.md) 神迹闯关 · 在跑
 - [AGENT.Truth](AGENT/真理问答.md) 真理问答 · 在跑
@@ -51,6 +51,7 @@
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑
+- [DRIVE.PlayerEvents](DRIVE/玩家事件.md) 玩家事件 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑
@@ -90,7 +91,6 @@
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 - [YOG.Reason](YOG/理性池.md) 理性池 · 在跑
-- [YOG.Sequence](YOG/序列与晋升.md) 序列与晋升 · 在跑
 - [YOG.Wandering](YOG/游荡.md) 游荡 · 在跑
 - [YOG.YogStart](YOG/犹格开局.md) 犹格开局 · 在跑
 

@@ -9,12 +9,12 @@ flowchart LR
   AGENT_Appeasement["安抚物<br/>AGENT.Appeasement"]
   AGENT_Decrees["神令<br/>AGENT.Decrees"]
   AGENT_Equipment["装备与打造<br/>AGENT.Equipment"]
-  AGENT_PlayerEvents["玩家事件<br/>AGENT.PlayerEvents"]
   subgraph G_AGENT_Protagonist["主角能力"]
     AGENT_Protagonist["主角能力<br/>AGENT.Protagonist"]
     AGENT_Truth["真理问答<br/>AGENT.Truth"]
   end
-  AGENT_Rituals["献祭<br/>AGENT.Rituals"]
+  AGENT_Rituals["仪式献祭<br/>AGENT.Rituals"]
+  AGENT_Sequence["序列与晋升<br/>AGENT.Sequence"]
   AGENT_Treasure["挖宝<br/>AGENT.Treasure"]
   AGENT_Trials["神迹闯关<br/>AGENT.Trials"]
   classDef redo fill:#fde2c8,stroke:#d9822b
@@ -23,9 +23,9 @@ flowchart LR
   class AGENT_Appeasement tbd
   class AGENT_Decrees tbd
   class AGENT_Equipment tbd
-  class AGENT_PlayerEvents tbd
   class AGENT_Protagonist tbd
   class AGENT_Rituals tbd
+  class AGENT_Sequence tbd
   class AGENT_Treasure tbd
   class AGENT_Trials tbd
   class AGENT_Truth tbd
