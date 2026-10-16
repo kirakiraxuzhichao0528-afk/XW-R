@@ -102,7 +102,7 @@ float GetClamorScale(const FGod& God, const FOuterGodParams& Params)
 		//
 		//   ⏳⏳ `StarClamorRatio` **没有参照物**：⭐ 它是个折扣，
 		//      ⚠️ 但没有"全额"可打折 —— 现在只是"一个小于 1 的系数"，
-		//      **数值待重定**。🔗 Q-040
+		//      **数值待重定**。🔗 Q-041
 		//   ⚠️ 别擅自改成 1.0：那会把整条响动曲线抬起来，是平衡改动。
 		return FMath::Clamp(Params.StarClamorRatio, 0.0f, 1.0f);
 	}
@@ -308,7 +308,7 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 	// ⚠️⚠️ **谈成谈崩，它都只能挂在天上**（用户定：神不落地）。
 	//
 	//   ⚠️⚠️ **两条路只差一个 `bDefiant` 标记** ——
-	//      ⏳ 谈崩**没有后果**，待重新设计。🔗 Q-042
+	//      ⏳ 谈崩**没有后果**，待重新设计。🔗 Q-043
 	//      ⭐ 标记本身照旧记下来：它还有两个消费者 ——
 	//         响动里的「拒绝交涉」那一项，以及「驱逐之后它会回来，
 	//         而回来的是同一位神」。

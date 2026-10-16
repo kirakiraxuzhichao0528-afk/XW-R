@@ -438,8 +438,14 @@ def flow_numbers(name, line_pat):
     p = FLOW_DIR / name
     if not p.exists():
         return set()
-    return {int(m.group(1)) for line in read_text(p).splitlines() if re.match(line_pat, line)
-            for m in Q_RE.finditer(line)}
+    # 一行只认第一个 Q 号：说明里的「并入 Q-068」不算关掉 Q-068
+    out = set()
+    for line in read_text(p).splitlines():
+        if re.match(line_pat, line):
+            m = Q_RE.search(line)
+            if m:
+                out.add(int(m.group(1)))
+    return out
 
 
 def check_code_q_refs(issues, closed, really_closed, rep):

@@ -216,7 +216,7 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Ranks[PathwayRankIndex((ER)R)].Title = GetSequenceTitle(D, (ER)R);
 			}
 
-			// ⏳ 特色区域全部留空 —— 用户 2026-09-20「待定，建筑那里再考虑」。🔗 Q-038
+			// ⏳ 特色区域全部留空 —— 用户 2026-09-20「待定，建筑那里再考虑」。🔗 Q-020
 			//    ⚠️ 留空就等于「这条途径没有特色区域」，`XWWorld` 读的是
 			//       `UniqueDistrictName.IsEmpty()`，不会误建。
 

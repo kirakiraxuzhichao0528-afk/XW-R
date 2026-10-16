@@ -448,7 +448,7 @@ namespace XWOuterGods
 	 *
 	 * ⚠️⚠️ **谈成谈崩都只到 `Star`**（用户定：神不落地）——
 	 *    ⭐ 两条结果**只差一个 `bDefiant` 标记**，
-	 *    ⏳ 谈崩没有后果，待重新设计。🔗 Q-042
+	 *    ⏳ 谈崩没有后果，待重新设计。🔗 Q-043
 	 *
 	 * @return 交涉的结果
 	 */
@@ -576,7 +576,7 @@ namespace XWOuterGods
 	 *
 	 * ```
 	 * Beyond   0        ⚠️ 还没到，不吵
-	 * Star     打折     ⏳ 这个折扣**没有参照物**，数值待重定（🔗 Q-040）
+	 * Star     打折     ⏳ 这个折扣**没有参照物**，数值待重定（🔗 Q-041）
 	 * ```
 	 */
 	XWCORE_API float GetClamorScale(const FGod& God, const FOuterGodParams& Params);
