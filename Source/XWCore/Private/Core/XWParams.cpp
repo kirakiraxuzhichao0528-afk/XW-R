@@ -38,6 +38,7 @@
 #include "World/Observation.h"
 #include "World/Experience.h"
 #include "World/Aging.h"
+#include "Entity/Personality.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -381,6 +382,16 @@ namespace
 		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
 	}
 
+	void Visit(FPersonalityParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("DominantBase"), P.DominantBase);
+		V.Field(TEXT("AuxiliaryBase"), P.AuxiliaryBase);
+		V.Field(TEXT("TertiaryBase"), P.TertiaryBase);
+		V.Field(TEXT("InferiorBase"), P.InferiorBase);
+		V.Field(TEXT("ShadowBase"), P.ShadowBase);
+		V.Field(TEXT("Noise"), P.Noise);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -574,6 +585,7 @@ namespace
 			MakeEntry<FAIParams>(TEXT("AI")),
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
+			MakeEntry<FPersonalityParams>(TEXT("Personality")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -762,6 +774,7 @@ XW_DEFINE_PARAMS(FPersonMovementParams)
 XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
+XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

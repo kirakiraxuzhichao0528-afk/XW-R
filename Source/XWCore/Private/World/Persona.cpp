@@ -96,7 +96,7 @@ static FPersonaOutcome DefaultJudge(FPersonHandle Challenger, FPersonHandle Defe
 		Params.MinChance, 1.0f - Params.MinChance);
 
 	// ⚠️ 走世界的模拟随机流 —— ⭐ 同种子必得同结果
-	Out.Roll = World.GetSimulationStream().FRand();
+	Out.Roll = World.GetRandom(EXWRandom::Persona).FRand();
 	Out.bChallengerWon = (Out.Roll < Out.Chance);
 	Out.bResolved = true;
 

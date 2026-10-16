@@ -104,10 +104,10 @@ namespace
 	});
 	FXWTextRefreshRegistrar GText([]() { if (Loaded() && XWText::Has(TEXT("Protagonist.Name"))) { Storage().Name = XWText::Str(TEXT("Protagonist.Name")); } });   // 切语言时重填（日语版 T-7）：开局前切了语言，主角用新语言的名字
 
-	/** 开局用的随机流：按世界随机流的初始种子定（不消耗世界的随机流），Salt 区分用途 */
+	/** 开局用的随机流：按世界种子定（不消耗世界的随机流），Salt 区分用途 */
 	FRandomStream StartStream(const FXWWorld& World, int32 Salt)
 	{
-		return FRandomStream((int32)HashCombine(GetTypeHash(World.GetSimulationStream().GetInitialSeed()), GetTypeHash(Salt)));
+		return FRandomStream((int32)HashCombine(GetTypeHash(World.GetWorldSeed()), GetTypeHash(Salt)));
 	}
 
 	/** 这一格能不能站人建城：建城的合法判定 + 站得住 + 没人 */

@@ -116,7 +116,16 @@ void FXWWorld::Reset()
 	Occupancy.Reset();
 	Knowledge.Reset();
 	ReasonPool.Initialize(InitialTotalReason);
-	SimulationStream.Initialize(0);
+	WorldSeed = 0;
+	ReseedRandom(0);
+}
+
+void FXWWorld::ReseedRandom(int32 Turn)
+{
+	for (int32 P = 0; P < (int32)EXWRandom::Num; ++P)
+	{
+		RandomStreams[P].Initialize(XWRandom::Seed(WorldSeed, (uint32)P, (uint32)Turn));
+	}
 }
 
 void FXWWorld::BindTurnHooks()
@@ -163,7 +172,8 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	const int32 Height = Grid.GetHeight();
 
 	// 结算用的随机流与地图种子挂钩，保证整局可复现
-	SimulationStream.Initialize(Context.GetParams().Seed ^ 0x5EED5EED);
+	WorldSeed = Context.GetParams().Seed ^ 0x5EED5EED;
+	ReseedRandom(0);
 	XWStoryEngine::Reset(*this, Context.GetParams().Seed);   // 碎片剧情：清空，随机流按地图种子定（A-3f1）
 	ReasonPool.Initialize(InitialTotalReason);
 
@@ -275,7 +285,8 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	// ⚠️ 与直开局同一个理由：Reset 换掉了 GenResult，委托要重新绑
 	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
 
-	SimulationStream.Initialize(Context.GetParams().Seed ^ 0x5EED5EED);
+	WorldSeed = Context.GetParams().Seed ^ 0x5EED5EED;
+	ReseedRandom(0);
 	XWStoryEngine::Reset(*this, Context.GetParams().Seed);   // 碎片剧情：清空，随机流按地图种子定（A-3f1）
 	ReasonPool.Initialize(InitialTotalReason);
 
@@ -315,7 +326,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 			//      ⭐ `ToPerson` 只填出生参数，⚠️ 而 `FPerson` 上还有一堆
 			//      运行时字段（状态、神性、污染…），⭐⭐ 少填一个的后果
 			//      是"亚当身上某个数是 0"，而那不报错。
-			FPerson AdamPerson = XWPersonTemplates::RollDefault(SimulationStream);
+			FPerson AdamPerson = XWPersonTemplates::RollDefault(GetRandom(EXWRandom::Birth));
 
 			if (AuthoredAdam.IsSet())
 			{
@@ -502,7 +513,7 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 
 	const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
 	OutPerson = Authored.ToPerson(Template.AttributeBase, Template.MortalMovement);
-	OutPerson.BoundReason = XWPersonTemplates::RollMortalDivinity(SimulationStream);
+	OutPerson.BoundReason = XWPersonTemplates::RollMortalDivinity(GetRandom(EXWRandom::Birth));
 	OutAppearance = Authored.Appearance;
 
 	return true;
@@ -721,7 +732,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 	}
 
 	// ⭐ 摆星图。⚠️ 用模拟流 —— 同种子必出同一张
-	XWPantheon::Layout(Gods, SimulationStream, PantheonParams);
+	XWPantheon::Layout(Gods, GetRandom(EXWRandom::Setup), PantheonParams);
 
 	// ⭐⭐ 把还在场外的神**推到星图之外**。
 	//
@@ -749,7 +760,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		// ⚠️ 用模拟流洗牌 —— ⭐ 同种子必出同一局
 		for (int32 Index = Offstage.Num() - 1; Index > 0; --Index)
 		{
-			const int32 Swap = SimulationStream.RandRange(0, Index);
+			const int32 Swap = GetRandom(EXWRandom::Setup).RandRange(0, Index);
 			Offstage.Swap(Index, Swap);
 		}
 
@@ -764,10 +775,10 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 			const bool bNear = (Index < NearCount);
 
 			const float Target = bNear
-				? SimulationStream.FRandRange(
+				? GetRandom(EXWRandom::Setup).FRandRange(
 					OuterGodParams.NearBandMinDistance,
 					OuterGodParams.NearBandMaxDistance)
-				: SimulationStream.FRandRange(
+				: GetRandom(EXWRandom::Setup).FRandRange(
 					OuterGodParams.OffstageMinStartDistance,
 					OuterGodParams.OffstageMaxStartDistance);
 
@@ -2358,7 +2369,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		bool bImmigrant = false;
 		const int32 PopBefore = Cities.Find(CityHandle) ? Cities.Find(CityHandle)->GetPopulation() : 0;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
-			ReasonPool, SimulationStream, GrowthParams, ReasonParams,
+			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
 			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
@@ -2561,6 +2572,8 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
+	ReseedRandom(Turn);   // 每条随机流按「世界种子 + 用途 + 回合」重新播种：上一回合谁多掷少掷，影响不到这一回合
+
 	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）
 
 	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
@@ -3046,7 +3059,7 @@ const FAppearance& FXWWorld::GetOrRollAppearance(FPersonHandle Person)
 	//    那会让"谁先被显示"改变后续所有随机数，⭐ 而外观是表现层触发的，
 	//    ⚠️⚠️ 于是"看了一眼某个人"就会改变整局游戏的走向。
 	const int32 Seed = HashCombine(
-		GetTypeHash(SimulationStream.GetInitialSeed()), GetTypeHash(Person));
+		GetTypeHash(WorldSeed), GetTypeHash(Person));
 
 	FRandomStream Stream(Seed);
 

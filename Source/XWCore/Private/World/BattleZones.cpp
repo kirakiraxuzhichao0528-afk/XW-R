@@ -303,13 +303,13 @@ void BeginRound(FXWWorld& World)
 		int32* Z = RootToZone.Find(Root);
 		if (!Z) { Z = &RootToZone.Add(Root, Members.Num()); Members.AddDefaulted(); }
 		const FPerson* P = World.GetEntities().FindPerson(Engaged[I]);
-		FOrderKey Key = MakeKey(*P, World.GetSimulationStream().FRand());
+		FOrderKey Key = MakeKey(*P, World.GetRandom(EXWRandom::Combat).FRand());
 		// 先手（先驱）：按数值的几率进先攻组（d2-d）
 		for (const FEffectInstance& E : World.Effects.GetAll())
 		{
 			if (E.Owner == Engaged[I] && E.Tags.Contains(FName(TEXT("Initiative"))))
 			{
-				Key.bFirst = World.bDebugSkillsAlwaysFire || World.GetSimulationStream().FRand() < E.Magnitude;
+				Key.bFirst = World.bDebugSkillsAlwaysFire || World.GetRandom(EXWRandom::Combat).FRand() < E.Magnitude;
 				break;
 			}
 		}

@@ -60,9 +60,10 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 	{
 		Original.AttributeGrowth[Index] = 0.5f + 0.37f * Index;
 	}
-	for (int32 Index = 0; Index < (int32)EPersonalityAxis::Num; ++Index)
+	Original.Personality.Type = FName(TEXT("INTJ"));
+	for (int32 Index = 0; Index < (int32)ECognitiveFunction::Num; ++Index)
 	{
-		Original.Personality.Axes[Index] = -0.8f + 0.41f * Index;
+		Original.Personality.Functions[Index] = 12.5f + 9.75f * Index;
 	}
 
 	// ⭐ 外观滚一套真的 —— ⚠️ 写死几个名字的话，
@@ -109,11 +110,12 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 					Original.AttributeGrowth[Index], 0.001f));
 		}
 
-		for (int32 Index = 0; Index < (int32)EPersonalityAxis::Num; ++Index)
+		TestEqual(TEXT("personality type"), Found->Personality.Type, Original.Personality.Type);
+		for (int32 Index = 0; Index < (int32)ECognitiveFunction::Num; ++Index)
 		{
-			TestTrue(TEXT("personality axes"),
-				FMath::IsNearlyEqual(Found->Personality.Axes[Index],
-					Original.Personality.Axes[Index], 0.001f));
+			TestTrue(TEXT("personality functions"),
+				FMath::IsNearlyEqual(Found->Personality.Functions[Index],
+					Original.Personality.Functions[Index], 0.001f));
 		}
 
 		// --- ⭐⭐ 外观：逐槽比，**空槽也要对** ---

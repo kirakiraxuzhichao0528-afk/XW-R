@@ -23,6 +23,7 @@
 | [BASE.Newspaper](../2-Systems/BASE/报纸.md) | BASE | 在跑 | 删除 | [UI.Newspaper](UI/报纸.md) | — | 系统要删，界面要连带改 |
 | [BASE.Person](../2-Systems/BASE/人.md) | BASE | 在跑 | 重做 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
 | [BASE.Persona](../2-Systems/BASE/人格对抗.md) | BASE | 部分 | 删除 | — | — |  |
+| [BASE.Personality](../2-Systems/BASE/性格.md) | BASE | 部分 | 保留 | — | — |  |
 | [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 删除 | — | — | 没有界面展示 |
 | [BASE.Save](../2-Systems/BASE/存档.md) | BASE | 在跑 | 重做 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |
 | [BASE.Shell](../2-Systems/BASE/游戏流程.md) | BASE | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.MainMenu](UI/主菜单.md)、[UI.NewGameWizard](UI/开局向导.md)、[UI.Settings](UI/设置.md) | — |  |

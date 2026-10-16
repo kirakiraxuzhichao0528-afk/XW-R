@@ -769,6 +769,14 @@ Enum.EPersonalityAxis.ExtraversionIntroversion,内向↔外向
 Enum.EPersonalityAxis.JudgingPerceiving,判断↔知觉
 Enum.EPersonalityAxis.SensingIntuition,实感↔直觉
 Enum.EPersonalityAxis.ThinkingFeeling,思考↔情感
+Enum.ECognitiveFunction.Ni,内倾直觉
+Enum.ECognitiveFunction.Ne,外倾直觉
+Enum.ECognitiveFunction.Si,内倾实感
+Enum.ECognitiveFunction.Se,外倾实感
+Enum.ECognitiveFunction.Ti,内倾思考
+Enum.ECognitiveFunction.Te,外倾思考
+Enum.ECognitiveFunction.Fi,内倾情感
+Enum.ECognitiveFunction.Fe,外倾情感
 
 Enum.EPolicyChangeResult.AlreadySlotted,这张政令已经插着了
 Enum.EPolicyChangeResult.CardLocked,这张政令还没解锁

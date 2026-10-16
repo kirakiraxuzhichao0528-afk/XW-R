@@ -77,7 +77,7 @@ namespace
 
 	float Roll(FXWWorld& World)
 	{
-		return World.DebugTreasureRoll >= 0.0f ? World.DebugTreasureRoll : World.GetSimulationStream().FRand();
+		return World.DebugTreasureRoll >= 0.0f ? World.DebugTreasureRoll : World.GetRandom(EXWRandom::Exploration).FRand();
 	}
 
 	/** 这个人站在这个神迹格上或挨着 → 返回那一格；否则 INDEX_NONE */
@@ -123,7 +123,7 @@ namespace
 		Pool.RemoveAll([Civ](const FNeutralSkillDef* D) { return XWSkillResearch::Knows(*Civ, D->Id) || XWSkillResearch::HasBlueprint(*Civ, D->Id); });
 		for (int32 i = 0; i < Reward->Blueprints && Pool.Num() > 0; ++i)
 		{
-			const int32 Pick = World.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+			const int32 Pick = World.GetRandom(EXWRandom::Exploration).RandRange(0, Pool.Num() - 1);
 			XWSkillResearch::AddBlueprint(*Civ, Pool[Pick]->Id);
 			OutText += XWText::Fmt(TEXT("Trial.RewardBlueprint"), TEXT("Name"), FText::FromString(Pool[Pick]->Name));
 			Pool.RemoveAt(Pick);

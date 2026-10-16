@@ -85,6 +85,7 @@
 | `XWCore:Core/XWData` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWId` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWParams` | [BASE.Data](BASE/数据与参数.md) |
+| `XWCore:Core/XWRandom` | [BASE.Util](BASE/通用组件.md) |
 | `XWCore:Core/XWText` | [BASE.Text](BASE/文本.md) |
 | `XWCore:Entity/AppearanceContent` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/AppearanceRoll` | [BASE.Person](BASE/人.md) |
@@ -108,6 +109,7 @@
 | `XWCore:Entity/PersonFactory` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/PersonTemplate` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/PersonTypes` | [BASE.Person](BASE/人.md) |
+| `XWCore:Entity/Personality` | [BASE.Personality](BASE/性格.md) |
 | `XWCore:Entity/RollDistribution` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/SequenceTable` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `XWCore:Entity/SkillOps` | [BASE.Effects](BASE/效果.md) |
@@ -288,6 +290,7 @@
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/LandmarkTrialRewards.csv` | [AGENT.Trials](AGENT/神迹闯关.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](LAND/外交.md) |
+| `Data/Licenses/TypeJung-LICENSE.txt` | [BASE.Personality](BASE/性格.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](LAND/怪物.md) |
@@ -298,8 +301,10 @@
 | `Data/Oracles.csv` | [YOG.Oracles](YOG/神谕.md) |
 | `Data/Palettes.csv` | [BASE.Person](BASE/人.md) |
 | `Data/PantheonCreeds.csv` | [OUTER.Creeds](OUTER/万神殿信条.md) |
-| `Data/Params.csv` | [AGENT.Appeasement](AGENT/安抚物.md)、[AGENT.Equipment](AGENT/装备与打造.md)、[AGENT.Rituals](AGENT/仪式献祭.md)、[AGENT.Sequence](AGENT/序列与晋升.md)、[AGENT.Treasure](AGENT/挖宝.md)、[AGENT.Trials](AGENT/神迹闯关.md)、[BASE.Combat](BASE/战斗.md)、[BASE.Data](BASE/数据与参数.md)、[BASE.Experience](BASE/经历.md)、[BASE.Movement](BASE/移动.md)、[BASE.Newspaper](BASE/报纸.md)、[BASE.Person](BASE/人.md)、[BASE.Vision](BASE/视野与认知.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.Appeal](LAND/魅力.md)、[LAND.City](LAND/城市.md)、[LAND.CityGrowth](LAND/城市成长与领土.md)、[LAND.Diplomacy](LAND/外交.md)、[LAND.Districts](LAND/区域与建筑.md)、[LAND.Landmarks](LAND/神迹.md)、[LAND.Loyalty](LAND/忠诚度.md)、[LAND.Monsters](LAND/怪物.md)、[LAND.Policy](LAND/政体与政令.md)、[LAND.Progress](LAND/星位图.md)、[LAND.Projects](LAND/区域项目.md)、[LAND.Serenity](LAND/安宁度.md)、[LAND.TileActions](LAND/地块动作.md)、[LAND.Trade](LAND/商路.md)、[LAND.Wonders](LAND/构筑神迹.md)、[OUTER.Skills](OUTER/术式.md)、[YOG.CivBirth](YOG/文明诞生.md)、[YOG.Faith](YOG/信仰与传教.md)、[YOG.Oracles](YOG/神谕.md)、[YOG.YogStart](YOG/犹格开局.md) |
+| `Data/Params.csv` | [AGENT.Appeasement](AGENT/安抚物.md)、[AGENT.Equipment](AGENT/装备与打造.md)、[AGENT.Rituals](AGENT/仪式献祭.md)、[AGENT.Sequence](AGENT/序列与晋升.md)、[AGENT.Treasure](AGENT/挖宝.md)、[AGENT.Trials](AGENT/神迹闯关.md)、[BASE.Combat](BASE/战斗.md)、[BASE.Data](BASE/数据与参数.md)、[BASE.Experience](BASE/经历.md)、[BASE.Movement](BASE/移动.md)、[BASE.Newspaper](BASE/报纸.md)、[BASE.Person](BASE/人.md)、[BASE.Personality](BASE/性格.md)、[BASE.Vision](BASE/视野与认知.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.Appeal](LAND/魅力.md)、[LAND.City](LAND/城市.md)、[LAND.CityGrowth](LAND/城市成长与领土.md)、[LAND.Diplomacy](LAND/外交.md)、[LAND.Districts](LAND/区域与建筑.md)、[LAND.Landmarks](LAND/神迹.md)、[LAND.Loyalty](LAND/忠诚度.md)、[LAND.Monsters](LAND/怪物.md)、[LAND.Policy](LAND/政体与政令.md)、[LAND.Progress](LAND/星位图.md)、[LAND.Projects](LAND/区域项目.md)、[LAND.Serenity](LAND/安宁度.md)、[LAND.TileActions](LAND/地块动作.md)、[LAND.Trade](LAND/商路.md)、[LAND.Wonders](LAND/构筑神迹.md)、[OUTER.Skills](OUTER/术式.md)、[YOG.CivBirth](YOG/文明诞生.md)、[YOG.Faith](YOG/信仰与传教.md)、[YOG.Oracles](YOG/神谕.md)、[YOG.YogStart](YOG/犹格开局.md) |
 | `Data/PersonTemplates.json` | [BASE.Person](BASE/人.md) |
+| `Data/PersonalityQuestions.csv` | [BASE.Personality](BASE/性格.md) |
+| `Data/PersonalityTypes.csv` | [BASE.Personality](BASE/性格.md) |
 | `Data/PlayerEvents.csv` | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |
 | `Data/Policies.json` | [LAND.Policy](LAND/政体与政令.md) |
 | `Data/Portrait.csv` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
@@ -308,7 +313,6 @@
 | `Data/PromotionRecipes.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/Protagonist.json` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `Data/ProtagonistAbilities.csv` | [AGENT.Protagonist](AGENT/主角能力.md) |
-| `Data/Questionnaire.csv` | [BASE.Person](BASE/人.md) |
 | `Data/Resources.csv` | [LAND.Resources](LAND/资源.md) |
 | `Data/Rituals.csv` | [AGENT.Rituals](AGENT/仪式献祭.md) |
 | `Data/SequencePromotion.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |

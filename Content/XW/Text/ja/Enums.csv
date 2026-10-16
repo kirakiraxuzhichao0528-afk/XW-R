@@ -698,6 +698,14 @@ Enum.EPersonalityAxis.ExtraversionIntroversion,内向↔外向
 Enum.EPersonalityAxis.JudgingPerceiving,判断↔知覚
 Enum.EPersonalityAxis.SensingIntuition,感覚↔直観
 Enum.EPersonalityAxis.ThinkingFeeling,思考↔感情
+Enum.ECognitiveFunction.Ni,内向的直観
+Enum.ECognitiveFunction.Ne,外向的直観
+Enum.ECognitiveFunction.Si,内向的感覚
+Enum.ECognitiveFunction.Se,外向的感覚
+Enum.ECognitiveFunction.Ti,内向的思考
+Enum.ECognitiveFunction.Te,外向的思考
+Enum.ECognitiveFunction.Fi,内向的感情
+Enum.ECognitiveFunction.Fe,外向的感情
 Enum.EPolicyChangeResult.AlreadySlotted,この政令はすでに差してある
 Enum.EPolicyChangeResult.CardLocked,この政令はまだ解放されていない
 Enum.EPolicyChangeResult.Default,不明な理由

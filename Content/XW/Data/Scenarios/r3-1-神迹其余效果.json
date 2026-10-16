@@ -174,7 +174,8 @@
     19
    ],
    "Divinity": 100,
-   "Capacity": 400
+   "Capacity": 400,
+   "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 20}
   },
   {
    "Id": "远春",

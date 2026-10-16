@@ -528,15 +528,139 @@ DivineDecrees.Decree.OracleGrace.Text,神谕期限 +3 回合，完成时国库�
 DivineDecrees.Decree.GateShade.Name,门扉余荫
 DivineDecrees.Decree.GateShade.Text,主角能力冷却 −1 回合（最少 1 回合）
 
-# Questionnaire.csv
-Questionnaire.01.Prompt,[占位] 人多的场合让你精神振奋
-Questionnaire.02.Prompt,[占位] 独处时你才觉得踏实
-Questionnaire.03.Prompt,[占位] 你更相信自己亲眼看到的
-Questionnaire.04.Prompt,[占位] 你常凭直觉察觉到还没发生的事
-Questionnaire.05.Prompt,[占位] 做决定时你先算利害
-Questionnaire.06.Prompt,[占位] 别人的处境会左右你的判断
-Questionnaire.07.Prompt,[占位] 你习惯把事情提前安排妥当
-Questionnaire.08.Prompt,[占位] 计划赶不上变化，随机应变更好
+# PersonalityQuestions.csv
+PersonalityQuestions.te_1.Prompt,权衡选项时，你优先看客观标准和可衡量的结果，而不是个人感受。
+PersonalityQuestions.te_2.Prompt,你习惯把信息整理成别人也能照着做的体系、框架或流程。
+PersonalityQuestions.te_3.Prompt,把一套体系优化到效率最高，让你很有成就感。
+PersonalityQuestions.te_4.Prompt,接到新任务，你马上排出时间表、分派分工。
+PersonalityQuestions.te_5.Prompt,开会时，你关注要做的事和下一步，而不是漫无边际的讨论。
+PersonalityQuestions.te_6.Prompt,别人拿出一个计划，你很快就能看出哪里低效、该怎么改。
+PersonalityQuestions.te_7.Prompt,一件事拖得太久，你会自然地重新安排流程来省时间。
+PersonalityQuestions.te_8.Prompt,做决定时，你靠数据、指标和逻辑分析，而不是直觉。
+PersonalityQuestions.te_9.Prompt,在团体里，你常常主动挑头，确保事情按时完成。
+PersonalityQuestions.te_10.Prompt,解决问题时，你看重实际管用的办法，而不是理论上的理想。
+PersonalityQuestions.te_11.Prompt,比起分工模糊的团队，你更喜欢上下分明、职责清楚。
+PersonalityQuestions.te_inf_1.Prompt,别人催着要效率时，你会手足无措，觉得自己细致的做法被否定了。
+PersonalityQuestions.te_inf_2.Prompt,压力大时，你会执着于管住别人工作的每一个小细节。
+PersonalityQuestions.te_inf_3.Prompt,不堪重负时，你会忍不住定下死板的规矩和日程，一点余地都不留。
+PersonalityQuestions.te_inf_4.Prompt,危急关头，你会变得严厉挑剔，下最后通牒，不顾别人的感受。
+PersonalityQuestions.ti_1.Prompt,你常常在脑子里拆解一个系统是怎么运作的，哪怕没有实际用处。
+PersonalityQuestions.ti_2.Prompt,对你来说，想法自洽比做事高效更重要。
+PersonalityQuestions.ti_3.Prompt,分析问题时，你追求精确的定义和区分。
+PersonalityQuestions.ti_4.Prompt,学新东西时，你要先弄懂背后的原理才肯去用。
+PersonalityQuestions.ti_5.Prompt,讨论时，你常常忍不住纠正别人用词不准或逻辑有漏洞。
+PersonalityQuestions.ti_6.Prompt,听到一个流行的看法，你本能地先质疑它的逻辑根据。
+PersonalityQuestions.ti_7.Prompt,你喜欢构建能解释复杂现象的思维模型和框架。
+PersonalityQuestions.ti_8.Prompt,一个解释里只要有一处逻辑漏洞，你就很难接受其余的部分。
+PersonalityQuestions.ti_9.Prompt,排查故障时，你会系统地逐一排除可能，而不是瞎猜。
+PersonalityQuestions.ti_10.Prompt,你更喜欢自己琢磨明白，而不是向别人求助。
+PersonalityQuestions.ti_11.Prompt,交谈时，你看重准确和真相，胜过圆滑与和气。
+PersonalityQuestions.ti_inf_1.Prompt,压力大时，你会抓着一些站不住脚的逻辑解释不放，变得僵硬固执。
+PersonalityQuestions.ti_inf_2.Prompt,承受压力时，你会执着于别人怎么看你，拼命想得到认可。
+PersonalityQuestions.ti_inf_3.Prompt,压力大时，你会出现不像自己的情绪爆发，甚至当众失态。
+PersonalityQuestions.ti_inf_4.Prompt,危急关头，你会被人情应酬压垮，迫切需要别人的肯定。
+PersonalityQuestions.fe_1.Prompt,你自然能感受到一屋子人的情绪氛围，并据此调整自己的言行。
+PersonalityQuestions.fe_2.Prompt,做决定时，你会考虑这会不会影响和睦、合不合大家共同的价值。
+PersonalityQuestions.fe_3.Prompt,你觉得自己有责任让团体里的每个人都不被冷落。
+PersonalityQuestions.fe_4.Prompt,有人难过时，你自然想去安慰他，让他好起来。
+PersonalityQuestions.fe_5.Prompt,在社交场合，你本能地化解冲突，维持团体和气。
+PersonalityQuestions.fe_6.Prompt,筹划活动时，你会考虑怎样让每个人都自在开心。
+PersonalityQuestions.fe_7.Prompt,别人还没开口，你往往就知道他在情感上需要什么。
+PersonalityQuestions.fe_8.Prompt,起争执时，你往往把维持关系看得比争对错更重要。
+PersonalityQuestions.fe_9.Prompt,能帮助别人、为大家出力时，你会觉得浑身是劲。
+PersonalityQuestions.fe_10.Prompt,结识新朋友时，你很自然地拉近距离，让对方放松。
+PersonalityQuestions.fe_11.Prompt,行动之前，你会先想想自己的决定会让别人有什么感受。
+PersonalityQuestions.fe_inf_1.Prompt,你感受不到别人的情绪，有时会无意中说出伤人的话。
+PersonalityQuestions.fe_inf_2.Prompt,压力大时，你会变得冷漠挑剔，对身边每个人都看不顺眼。
+PersonalityQuestions.fe_inf_3.Prompt,不堪重负时，你会疑神疑鬼，觉得别人忘恩负义、别有用心。
+PersonalityQuestions.fe_inf_4.Prompt,危急关头，你会把人际关系看成冷冰冰的交易，不把真感情当回事。
+PersonalityQuestions.fi_1.Prompt,你心里有很坚定的信念，也许说不清楚，但绝不让步。
+PersonalityQuestions.fi_2.Prompt,对你来说，忠于内心的自己比合群更重要。
+PersonalityQuestions.fi_3.Prompt,你凭一套只属于自己的内在价值来判断事物的好坏。
+PersonalityQuestions.fi_4.Prompt,一件事违背了你的核心价值，你会有发自身体的强烈反感。
+PersonalityQuestions.fi_5.Prompt,别人都放弃原则的时候，你很难跟着放弃。
+PersonalityQuestions.fi_6.Prompt,你只和少数几个人结下很深的感情，而不是广交泛泛之交。
+PersonalityQuestions.fi_7.Prompt,做决定时，你会问问自己内心觉得对不对。
+PersonalityQuestions.fi_8.Prompt,合乎你个人价值的事业会吸引你，哪怕它不受欢迎。
+PersonalityQuestions.fi_9.Prompt,在团体里，就算别人都反对，你也会默默坚持自己的立场。
+PersonalityQuestions.fi_10.Prompt,有人言行不一时，你马上会察觉，并觉得别扭。
+PersonalityQuestions.fi_11.Prompt,比起直接说出来，你更喜欢通过创作或行动来表达感情。
+PersonalityQuestions.fi_inf_1.Prompt,压力下，你会搞不清自己真正看重什么，觉得自己虚假、空洞。
+PersonalityQuestions.fi_inf_2.Prompt,压力大时，你会执着于整顿和掌控外面的一切。
+PersonalityQuestions.fi_inf_3.Prompt,不堪重负时，你会下一些不像自己的严厉判断和最后通牒。
+PersonalityQuestions.fi_inf_4.Prompt,危急关头，你会死盯着事实和效率，不去管内心更深的感受。
+PersonalityQuestions.se_1.Prompt,全身心投入强烈、当下的感官体验时，你觉得自己最有活力。
+PersonalityQuestions.se_2.Prompt,你更喜欢马上动手，而不是花很久做计划。
+PersonalityQuestions.se_3.Prompt,周围环境里的美感细节和变化，你一眼就能注意到。
+PersonalityQuestions.se_4.Prompt,机会来了，你会当场抓住，而不是等一等。
+PersonalityQuestions.se_5.Prompt,遇到紧急情况，你反应快、讲实际，不会想太多。
+PersonalityQuestions.se_6.Prompt,你喜欢能让全身投入的运动、体力活动或体验。
+PersonalityQuestions.se_7.Prompt,有激动人心的事发生时，你想亲身到场体验。
+PersonalityQuestions.se_8.Prompt,你对衣着、设计和周围环境好不好看非常敏感。
+PersonalityQuestions.se_9.Prompt,聊天时，你更喜欢谈具体、现实的话题，而不是抽象理论。
+PersonalityQuestions.se_10.Prompt,你通过动手做学得最好，而不是靠读或听。
+PersonalityQuestions.se_11.Prompt,无聊时，你会去找新体验、刺激或热闹的地方。
+PersonalityQuestions.se_inf_1.Prompt,压力大时，你会变得笨手笨脚、注意不到周围，或者沉溺在感官享乐里逃避。
+PersonalityQuestions.se_inf_2.Prompt,压力下，你会执着于对未来的不祥预感。
+PersonalityQuestions.se_inf_3.Prompt,不堪重负时，你会在日常小事里看出凶兆和隐藏的含义。
+PersonalityQuestions.se_inf_4.Prompt,危急关头，你会不敢行动，被可能出错的种种可怕想象吓住。
+PersonalityQuestions.si_1.Prompt,某些气味、触感会把你一下子带回往事里，历历在目。
+PersonalityQuestions.si_2.Prompt,你看重经过时间考验、稳妥可靠的老办法和传统。
+PersonalityQuestions.si_3.Prompt,你会拿眼前的情况和自己丰富的过往经验细细对照。
+PersonalityQuestions.si_4.Prompt,学新技能时，你更喜欢一步一步的说明和既定的步骤。
+PersonalityQuestions.si_5.Prompt,在熟悉的地方，哪里有了变化、什么东西不在原位，你马上就能发现。
+PersonalityQuestions.si_6.Prompt,日常生活里的惯例、仪式和有规律的安排让你觉得安心。
+PersonalityQuestions.si_7.Prompt,做决定时，你很依赖过去类似情况下行得通的做法。
+PersonalityQuestions.si_8.Prompt,你对过去事件的具体细节记得很牢。
+PersonalityQuestions.si_9.Prompt,在陌生的情况下，你会找和自己经历过的事相似的地方。
+PersonalityQuestions.si_10.Prompt,比起试验性、没验证过的办法，你更喜欢久经考验的做法。
+PersonalityQuestions.si_11.Prompt,讲述往事时，你能生动地回忆起看到的、听到的、感觉到的细节。
+PersonalityQuestions.si_inf_1.Prompt,你会过分在意身体上的小毛病，或者陷在不好的回忆里出不来。
+PersonalityQuestions.si_inf_2.Prompt,压力大时，你会想象各种灾难和最坏的结局。
+PersonalityQuestions.si_inf_3.Prompt,不堪重负时，你会被所有可能出错的事吓得动弹不得。
+PersonalityQuestions.si_inf_4.Prompt,危急关头，你会做出冲动、不像自己的决定，或者胡乱指责别人。
+PersonalityQuestions.ne_1.Prompt,你常常在看似无关的想法或领域之间看出联系。
+PersonalityQuestions.ne_2.Prompt,新奇的可能和「也许会怎样」让你兴奋。
+PersonalityQuestions.ne_3.Prompt,你更喜欢保留多种选择，而不是认定一条路走到底。
+PersonalityQuestions.ne_4.Prompt,集思广益时，你会接着别人的想法，一下子冒出很多点子。
+PersonalityQuestions.ne_5.Prompt,聊天时，你常常顺着有意思的岔题从一个话题跳到另一个。
+PersonalityQuestions.ne_6.Prompt,你会被不走寻常路的做法吸引，质疑「一向都是这么做的」。
+PersonalityQuestions.ne_7.Prompt,开始一件新事情时，你在最初的创意阶段最兴奋。
+PersonalityQuestions.ne_8.Prompt,你能注意到别人好像看不到的规律和可能。
+PersonalityQuestions.ne_9.Prompt,做一成不变的事时，你会想办法创新或换个做法。
+PersonalityQuestions.ne_10.Prompt,你喜欢故意唱反调，或者从多个角度去探讨一个想法。
+PersonalityQuestions.ne_11.Prompt,遇到限制时，你本能地去找变通的巧办法。
+PersonalityQuestions.ne_inf_1.Prompt,你会认定一种坏的可能，再也看不到别的出路。
+PersonalityQuestions.ne_inf_2.Prompt,压力大时，你会执着于身体症状和健康问题。
+PersonalityQuestions.ne_inf_3.Prompt,不堪重负时，你会反复纠结过去的失败和不好的回忆。
+PersonalityQuestions.ne_inf_4.Prompt,危急关头，你会放纵于吃喝或感官享乐来逃避。
+PersonalityQuestions.ni_1.Prompt,解决办法或灵感常常整个儿冒出来，没有一步步有意识的推理。
+PersonalityQuestions.ni_2.Prompt,你会被事物的象征意义和背后的原型模式吸引。
+PersonalityQuestions.ni_3.Prompt,你心里常有一幅唯一的未来图景，觉得非实现它不可。
+PersonalityQuestions.ni_4.Prompt,做决定时，就算没有确凿证据，你也相信自己的直觉。
+PersonalityQuestions.ni_5.Prompt,在复杂局面里，你能看出更深的含义和暗中的力量。
+PersonalityQuestions.ni_6.Prompt,事情还没发生，你往往就知道它会怎么发展。
+PersonalityQuestions.ni_7.Prompt,追求目标时，不管有多少干扰，你都盯着长远的图景。
+PersonalityQuestions.ni_8.Prompt,你能在日常生活里看到别人注意不到的隐喻和象征。
+PersonalityQuestions.ni_9.Prompt,交谈时，别人还在兜圈子，你常常一下子说到要害。
+PersonalityQuestions.ni_10.Prompt,你很难解释自己的洞见，因为它们来得没有清楚的逻辑步骤。
+PersonalityQuestions.ni_11.Prompt,做计划时，你关注最终的目的地，而不是具体怎么走。
+PersonalityQuestions.ni_inf_1.Prompt,你对未来有种不祥的感觉，却说不出为什么，心里隐隐害怕。
+PersonalityQuestions.ni_inf_2.Prompt,压力大时，你会执着于身体上的细节，或者沉迷感官享受。
+PersonalityQuestions.ni_inf_3.Prompt,不堪重负时，你会冲动地或过度地吃东西、买东西、折腾身体。
+PersonalityQuestions.ni_inf_4.Prompt,危急关头，你会对周围的物质环境过度敏感，或者对某些东西产生执念。
+PersonalityQuestions.att_1.Prompt,你把想法说给别人听或者付诸行动时，思路最清楚。
+PersonalityQuestions.att_2.Prompt,激烈的社交之后，你需要独处来恢复精力。
+PersonalityQuestions.att_3.Prompt,在聚会上，你往往到处走动，结识很多新面孔。
+PersonalityQuestions.att_4.Prompt,比起大家一起讨论，你更喜欢一对一的深谈。
+PersonalityQuestions.att_5.Prompt,遇到问题时，你更想马上找人商量。
+PersonalityQuestions.att_6.Prompt,你需要一个人把想法想透，才愿意说出来。
+PersonalityQuestions.att_7.Prompt,在团体里，你常常先开口，后思考。
+PersonalityQuestions.att_8.Prompt,寒暄闲聊让你疲惫，你更喜欢有意义的交谈。
+PersonalityQuestions.att_9.Prompt,身边人多、热闹的时候，你觉得精力充沛、活力十足。
+PersonalityQuestions.att_10.Prompt,外界刺激太多会让你筋疲力尽、应付不来。
+PersonalityQuestions.att_11.Prompt,为某件事兴奋时，你想马上跟别人分享。
+PersonalityQuestions.att_12.Prompt,你常觉得别人没给你足够的时间想好再回答。
 
 # TruthQuestions.csv
 TruthQuestions.Truth.Land.Question,那片土地下藏着什么

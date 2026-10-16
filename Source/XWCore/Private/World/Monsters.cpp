@@ -318,7 +318,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 
 	if (Drop)
 	{
-		FRandomStream& Stream = World.GetSimulationStream();   // ⚠️ 世界随机流 —— 确定性
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Monsters);   // ⚠️ 世界随机流 —— 确定性
 		TArray<TPair<FName, int32>> Got;
 		auto Add = [&Got](FName Id) { for (TPair<FName, int32>& G : Got) { if (G.Key == Id) { ++G.Value; return; } } Got.Emplace(Id, 1); };
 		if (Drop->LuxuryCount > 0 && Stream.FRand() < Drop->LuxuryChance)
@@ -513,7 +513,7 @@ namespace
 			if (T != Here() && !World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, Move) && World.CanStandAt(Self, T)) { Spots.Add(T); }
 		}
 		if (Spots.Num() == 0) { return false; }
-		const int32 Goal = Spots[World.GetSimulationStream().RandRange(0, Spots.Num() - 1)];
+		const int32 Goal = Spots[World.GetRandom(EXWRandom::Monsters).RandRange(0, Spots.Num() - 1)];
 		return WalkToward(World, Self, { Goal }, /*bAdjacent*/ false);
 	}
 }
@@ -607,7 +607,7 @@ EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile)
 FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 MaxTier)
 {
 	const FMonsterParams& P = World.MonsterParams;
-	FRandomStream& Stream = World.GetSimulationStream();
+	FRandomStream& Stream = World.GetRandom(EXWRandom::Monsters);
 	int32 Tier = 1;
 	if (!bScout)
 	{
@@ -654,7 +654,7 @@ namespace
 			if (!World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) && World.GetOccupancy().GetPeopleAt(T).Num() == 0) { Free.Add(T); }
 		}
 		if (Free.Num() == 0) { return FPersonHandle(); }
-		return Spawn(World, Species, Free[World.GetSimulationStream().RandRange(0, Free.Num() - 1)]);
+		return Spawn(World, Species, Free[World.GetRandom(EXWRandom::Monsters).RandRange(0, Free.Num() - 1)]);
 	}
 }
 
@@ -737,7 +737,7 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 			if (bOk) { Candidates.Add(T); }
 		}
 		if (Candidates.Num() == 0) { break; }
-		const int32 Tile = Candidates[World.GetSimulationStream().RandRange(0, Candidates.Num() - 1)];
+		const int32 Tile = Candidates[World.GetRandom(EXWRandom::Monsters).RandRange(0, Candidates.Num() - 1)];
 		if (CreateNest(World, Tile) != INDEX_NONE) { ++Made; }
 	}
 	return Made;

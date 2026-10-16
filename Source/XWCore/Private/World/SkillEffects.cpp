@@ -445,7 +445,7 @@ void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
 		{
 			if (Cond.Kind == EOpCondition::Chance) { Cond.Value *= Ratio; }
 		}
-		Op.TickChance *= Ratio;
+		if (Op.TickChance < 1.0f) { Op.TickChance *= Ratio; }   // 只有写了几率的才乘（规格 05「必发」不乘投射）；原来没写的 1.0 也乘成 0.5，初阶的持续伤害只有一半回合真的跳、规避只有一半几率生效（2026-10-17 换随机数时暴露）
 		if (Op.SubOps.Num() > 0) { ScaleOps(Op.SubOps, Ratio); }
 	}
 }

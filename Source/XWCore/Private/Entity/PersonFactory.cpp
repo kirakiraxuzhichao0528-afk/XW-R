@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "Entity/Personality.h"
 
 namespace XWPersonFactory
 {
@@ -31,103 +32,11 @@ namespace
 	};
 }
 
-namespace
-{
-	const TCHAR* QuestionFile = TEXT("Questionnaire.csv");
-
-	TArray<FQuestionnaireItem>& QuestionStorage() { static TArray<FQuestionnaireItem> T; return T; }
-	bool& QuestionsLoaded() { static bool b = false; return b; }
-
-	/**
-	 * 读 `Questionnaire.csv`（2026-09-27 起数据驱动，ER-6-10D D-7；原来写死在这个文件里，靠 Git 兜底）。
-	 * ⚠️ 占位题库：每条人格轴两道题，凑出一份最小可用的问卷。
-	 *    真实题目要能引出与世界观相关的倾向（对神的态度、对献祭的看法…）。
-	 */
-	void LoadQuestions(TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Axis"), TEXT("Weight") };   // 题目在文字表 Questionnaire.<行号两位>.Prompt（日语版 T-7c）：行的顺序就是键
-		TArray<FQuestionnaireItem> Out;
-		FXWCsvTable T;
-		XWData::LoadCsv(QuestionFile, Required, T, OutErrors);
-
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			const int32 Before = OutErrors.Num();
-			FQuestionnaireItem Item;
-			Item.Prompt = XWData::Text(TEXT("Questionnaire"), FString::Printf(TEXT("%02d"), Row + 1), TEXT("Prompt"), &OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Axis"), &GetPersonalityAxisId, Item.Axis, OutErrors);
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Weight")), Item.Weight, OutErrors);
-			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(Item)); }
-		}
-
-		QuestionStorage() = MoveTemp(Out);
-		QuestionsLoaded() = true;
-	}
-
-	FXWDataTableRegistrar GQuestionTable(TEXT("Questionnaire"), [](TArray<FString>& OutErrors) { LoadQuestions(OutErrors); });
-	FXWTextRefreshRegistrar GQuestionText([]() { TArray<FQuestionnaireItem>& Q = QuestionStorage(); for (int32 I = 0; I < Q.Num(); ++I) { Q[I].Prompt = XWData::Text(TEXT("Questionnaire"), FString::Printf(TEXT("%02d"), I + 1), TEXT("Prompt")); } });   // 切语言时重填显示文字（日语版 T-7）
-}
-
-const TArray<FQuestionnaireItem>& GetQuestionnaire()
-{
-	if (!QuestionsLoaded())
-	{
-		TArray<FString> Errors;
-		LoadQuestions(Errors);
-		XWData::LogErrors(TEXT("Questionnaire"), Errors);
-	}
-	return QuestionStorage();
-}
-
-FPersonality BuildPersonalityFromAnswers(const TArray<float>& Answers)
-{
-	const TArray<FQuestionnaireItem>& Items = GetQuestionnaire();
-
-	// 逐轴累加，再按该轴的题目总权重归一化 ——
-	// 否则题目多的轴会天然比题目少的轴更极端。
-	float Sums[(int32)EPersonalityAxis::Num] = {};
-	float WeightTotals[(int32)EPersonalityAxis::Num] = {};
-
-	const int32 Count = FMath::Min(Answers.Num(), Items.Num());
-	for (int32 Index = 0; Index < Count; ++Index)
-	{
-		const FQuestionnaireItem& Item = Items[Index];
-		const int32 AxisIndex = (int32)Item.Axis;
-
-		Sums[AxisIndex] += FMath::Clamp(Answers[Index], -1.0f, 1.0f) * Item.Weight;
-		WeightTotals[AxisIndex] += FMath::Abs(Item.Weight);
-	}
-
-	FPersonality Personality;
-	for (int32 AxisIndex = 0; AxisIndex < (int32)EPersonalityAxis::Num; ++AxisIndex)
-	{
-		if (WeightTotals[AxisIndex] > KINDA_SMALL_NUMBER)
-		{
-			Personality.Set(static_cast<EPersonalityAxis>(AxisIndex),
-				Sums[AxisIndex] / WeightTotals[AxisIndex]);
-		}
-	}
-
-	return Personality;
-}
-
 FPersonality RollPersonality(FRandomStream& Stream)
 {
-	// ⚠️ 关键：走**与问卷相同的路径**（随机生成答案再套用），
-	//    而不是直接给各轴随机数。
-	//
-	//    这样程序生成的人与玩家捏的人分布一致，
-	//    不会出现"AI 的人格明显比玩家捏的更极端"这类问题。
-	const TArray<FQuestionnaireItem>& Items = GetQuestionnaire();
-
-	TArray<float> Answers;
-	Answers.Reserve(Items.Num());
-	for (int32 Index = 0; Index < Items.Num(); ++Index)
-	{
-		Answers.Add(Stream.FRandRange(-1.0f, 1.0f));
-	}
-
-	return BuildPersonalityFromAnswers(Answers);
+	// 重做落地 0a（2026-10-17）：按人群比例抽十六型，再按标准分加浮动给八维（`Entity/Personality`）。
+	// 原来是随机作答 11 道占位题再套四根轴，那份问卷已删。
+	return XWPersonality::Roll(Stream);
 }
 
 FString RollName(FRandomStream& Stream)

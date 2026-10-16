@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/XWRandom.h"
 #include "Entity/AuthoredCharacter.h"   // ⭐ 出生池
 #include "Entity/CityRegistry.h"
 #include "World/Chronicle.h"
@@ -471,14 +472,16 @@ public:
 
 	/** ⭐ 犹格的理性储备。活人越多，它越少 —— 「文明越繁盛，犹格越疯」 */
 	/**
-	 * ⭐ 模拟用的随机流。
+	 * ⭐ 模拟用的随机流，按用途分开（`Core/XWRandom.h`，2026-10-17 取代原来全世界共用的一条）。
 	 *
-	 * ⚠️⚠️ 一切影响世界状态的掷点**都必须走它** —— 采集掷安抚物、诞生掷天赋…
-	 *    碰任何全局随机（FMath::Rand）都会让"同种子必出同一局"当场作废，
-	 *    而那是整个项目复现 bug 的地基。
+	 * ⚠️⚠️ 一切影响世界状态的掷点**都必须走它** —— 碰任何全局随机（FMath::Rand）都会让
+	 *    「同种子必出同一局」当场作废。每条流每回合开始按「世界种子 + 用途 + 回合」重新播种。
 	 */
-	FRandomStream& GetSimulationStream() { return SimulationStream; }
-	const FRandomStream& GetSimulationStream() const { return SimulationStream; }
+	FRandomStream& GetRandom(EXWRandom Purpose) { return RandomStreams[(int32)Purpose]; }
+	const FRandomStream& GetRandom(EXWRandom Purpose) const { return RandomStreams[(int32)Purpose]; }
+
+	/** 世界种子：开局时由地图种子定，存档里存着；要「一辈子不变的随机」（外观、开局候选）时拿它做散列 */
+	int32 GetWorldSeed() const { return WorldSeed; }
 
 	FReasonPool& GetReasonPool() { return ReasonPool; }
 	const FReasonPool& GetReasonPool() const { return ReasonPool; }
@@ -1371,7 +1374,8 @@ public:
 	// ⭐ 同日（玩家介入 E-3a）：政令槽多了工农 / 科文 / 秘仪三类神令槽，`FPolicyInfluence::SlotBias` 跟着变长 —— 98 → 99。
 	// ⭐ 2026-10-13（日语版 T-1c）：剧情记录、待结算的触发、安排的剧情里存的剧情 Id、角色名、触发点改成英文 —— 99 → 100（旧存档作废，用户定）。
 	// ⭐ 同日（日语版 T-1d）：战斗状态名、编年史记录里的身份与传教打断原因改成英文 Id —— 100 → 101。
-	static constexpr int32 SaveStateVersion = 101;
+	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
+	static constexpr int32 SaveStateVersion = 102;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
@@ -1472,8 +1476,14 @@ private:
 	FKnowledgeSystem Knowledge;
 	FReasonPool ReasonPool;
 
-	/** 结算用的随机流。与地图种子挂钩，保证可复现 */
-	FRandomStream SimulationStream;
+	/** 世界种子（地图种子 ^ 0x5EED5EED） */
+	int32 WorldSeed = 0;
+
+	/** 按用途分开的随机流（下标是 `EXWRandom`） */
+	FRandomStream RandomStreams[(int32)EXWRandom::Num];
+
+	/** 每条流按「世界种子 + 用途 + 回合」重新播种：开局（回合 0）与每回合开始 */
+	void ReseedRandom(int32 Turn);
 
 	bool bHooksBound = false;
 };

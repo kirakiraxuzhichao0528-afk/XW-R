@@ -232,7 +232,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	}
 
 	// --- 掷成败（必成时不掷，不动随机流） ---
-	FRandomStream& Stream = World.GetSimulationStream();
+	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
 	const bool bSuccess = Chance >= 1.0f || Stream.FRand() < Chance;
 
 	// --- 安抚物：成功时理性转进装备，失败时还给犹格 ---

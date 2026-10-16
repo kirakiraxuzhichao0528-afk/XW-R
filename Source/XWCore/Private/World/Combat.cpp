@@ -129,7 +129,7 @@ float RollBaseDamage(FXWWorld& World)
 	if (Steps == 1) { return Params.BaseDamageRollMin; }
 
 	// ⚠️⚠️ 必须走世界随机流 —— 🔗 旧 H-48
-	const int32 Pick = World.GetSimulationStream().RandRange(0, Steps - 1);
+	const int32 Pick = World.GetRandom(EXWRandom::Combat).RandRange(0, Steps - 1);
 
 	const float Span = Params.BaseDamageRollMax - Params.BaseDamageRollMin;
 	return Params.BaseDamageRollMin + Span * ((float)Pick / (float)(Steps - 1));

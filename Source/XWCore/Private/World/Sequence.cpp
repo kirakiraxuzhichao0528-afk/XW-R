@@ -416,7 +416,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const float Chance = GetPromotionChance(World, Handle, Appeasements);
 	if (Chance < 1.0f)
 	{
-		const float Roll = World.DebugPromotionRoll >= 0.0f ? World.DebugPromotionRoll : World.GetSimulationStream().FRand();
+		const float Roll = World.DebugPromotionRoll >= 0.0f ? World.DebugPromotionRoll : World.GetRandom(EXWRandom::Promotion).FRand();
 		if (Roll >= Chance)
 		{
 			for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); }

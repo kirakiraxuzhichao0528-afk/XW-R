@@ -386,7 +386,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 			if (Pr.Value > Top->Value || (Pr.Value == Top->Value && Pr.Key.Index < Top->Key.Index)) { Top = &Pr; }
 		}
 		const float Chance = GetPassiveChance(World, Cities[T], Top->Key, Top->Value);
-		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetSimulationStream().FRand();
+		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetRandom(EXWRandom::Faith).FRand();
 		if (Roll >= Chance) { continue; }
 
 		// 转一个不信这位神、守信最低的人（同分按句柄序）

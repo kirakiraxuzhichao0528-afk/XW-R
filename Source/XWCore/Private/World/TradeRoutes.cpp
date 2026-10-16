@@ -486,7 +486,7 @@ int32 TickTradePlanning(FXWWorld& World)
 		//    接口一旦存在，迟早有人用它绕过原则 7。
 		//    ⏳ AI 真正的判断（值不值得为此冒险）在 M8。
 		const bool bPenetrate = bBestInternational
-			&& World.GetSimulationStream().FRand() < World.TradeParams.PenetrationTendency;
+			&& World.GetRandom(EXWRandom::Trade).FRand() < World.TradeParams.PenetrationTendency;
 
 		if (Establish(From, Best, bPenetrate, World) == ETradeResult::Ok)
 		{

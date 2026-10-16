@@ -204,7 +204,7 @@ static FNegotiationOutcome DefaultJudge(FGodHandle GodHandle, FXWWorld& World)
 		Params.NegotiateMinChance, Params.NegotiateMaxChance);
 
 	// ⚠️ 用模拟流 —— ⭐ 同种子必出同一局
-	Outcome.Roll = World.GetSimulationStream().GetFraction();
+	Outcome.Roll = World.GetRandom(EXWRandom::OuterGods).GetFraction();
 	Outcome.bAccepted = (Outcome.Roll < Outcome.Chance);
 
 	// ⭐ 把三项分别写出来 —— ⚠️ 只给一个成功率的话，

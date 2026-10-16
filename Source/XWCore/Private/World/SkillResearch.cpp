@@ -89,7 +89,7 @@ FName DrawBlueprint(FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHan
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || Candidates.Num() == 0) { return NAME_None; }
 
-	const FName Skill = Candidates[World.GetSimulationStream().RandRange(0, Candidates.Num() - 1)];
+	const FName Skill = Candidates[World.GetRandom(EXWRandom::Research).RandRange(0, Candidates.Num() - 1)];
 	AddBlueprint(*Civ, Skill);
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);

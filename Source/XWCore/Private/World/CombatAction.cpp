@@ -136,7 +136,7 @@ namespace
 	bool Roll(FXWWorld& World, float Chance)
 	{
 		if (World.bDebugSkillsAlwaysFire || Chance >= 1.0f) { return true; }
-		return World.GetSimulationStream().FRand() < Chance;
+		return World.GetRandom(EXWRandom::Combat).FRand() < Chance;
 	}
 
 	/** 术式要不要挑目标、挑敌方还是友方；治疗类（恢复兵力 / 休整）另说 */
@@ -176,7 +176,7 @@ namespace
 			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
 		};
-		const int32 Want = FX.TargetsMin == FX.TargetsMax ? FX.TargetsMin : World.GetSimulationStream().RandRange(FX.TargetsMin, FX.TargetsMax);
+		const int32 Want = FX.TargetsMin == FX.TargetsMax ? FX.TargetsMin : World.GetRandom(EXWRandom::Combat).RandRange(FX.TargetsMin, FX.TargetsMax);
 
 		for (int32 T : Tiles)
 		{
@@ -239,7 +239,7 @@ namespace
 	{
 		if (Num <= 1) { return 0; }
 		if (World.DebugOpRoll >= 0.0f) { return FMath::Clamp(FMath::FloorToInt(World.DebugOpRoll * Num), 0, Num - 1); }
-		return World.GetSimulationStream().RandRange(0, Num - 1);
+		return World.GetRandom(EXWRandom::Combat).RandRange(0, Num - 1);
 	}
 
 	/** 这条术式的准备标记（乱击：掷中后挂上，下一次出手直接打出） */
@@ -774,7 +774,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			// 暴走：伤害 / 减益术式的目标从距离内所有人里随机挑（敌我都可能）
 			TArray<FPersonHandle> Pool;
 			RampagePool(World, ActorHandle, Origin, SkillRange, Pool);
-			const int32 Want = S.FX->TargetsMin == S.FX->TargetsMax ? S.FX->TargetsMin : World.GetSimulationStream().RandRange(S.FX->TargetsMin, S.FX->TargetsMax);
+			const int32 Want = S.FX->TargetsMin == S.FX->TargetsMax ? S.FX->TargetsMin : World.GetRandom(EXWRandom::Combat).RandRange(S.FX->TargetsMin, S.FX->TargetsMax);
 			while (Pool.Num() > 0 && Chosen.Num() < Want) { const int32 K = RampagePick(World, Pool.Num()); Chosen.Add(Pool[K]); Pool.RemoveAt(K); }
 			if (Chosen.Num() == 0) { continue; }
 		}
@@ -912,7 +912,7 @@ void TickPeriodic(FXWWorld& World)
 			if (!World.GetEntities().FindPerson(E.Source)) { continue; }
 			if (E.Probability < 1.0f)   // 每跳几率（奇计迭火）
 			{
-				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Combat).GetFraction();
 				if (Roll >= E.Probability) { continue; }
 			}
 			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime);

@@ -173,7 +173,7 @@ namespace XWCombat
 	/**
 	 * ⭐⭐ 掷一下属性基础伤害的随机数（0.30~0.39 十档，阶段 4）。
 	 *
-	 * ⚠️⚠️ **走世界随机流**（`World.GetSimulationStream()`）——
+	 * ⚠️⚠️ **走世界随机流**（`World.GetRandom(EXWRandom::Combat)`）——
 	 *    ⭐ `FMath::Rand` 会让同一局跑两遍结果不同，**且不报错**（🔗 旧 H-48）。
 	 *
 	 * ⚠️ 每一下攻击掷一次 —— ⭐ 别一场仗只掷一次然后重用，

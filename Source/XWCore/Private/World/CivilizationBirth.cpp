@@ -924,7 +924,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 	//      **一个人都生不出来，而且不报任何错**。
 	//
 	//   ⭐ 现在：全图收候选，再从候选里随机取。
-	//      ⚠️ 遍历顺序固定（按下标升序）、随机只走 `SimulationStream` ——
+	//      ⚠️ 遍历顺序固定（按下标升序）、随机只走世界随机流（出生） ——
 	//      确定性靠这两条，不靠螺旋。
 	TArray<int32> Candidates;
 	{
@@ -956,7 +956,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 	{
 		// ⭐ 抽一个就**从候选里拿掉** —— ⚠️ 不拿掉的话同一格会被抽第二次，
 		//    而那一次会被 1UPT 挡掉，表现为"这回合少生了几个"。
-		const int32 Pick = World.GetSimulationStream().RandRange(0, Candidates.Num() - 1);
+		const int32 Pick = World.GetRandom(EXWRandom::Birth).RandRange(0, Candidates.Num() - 1);
 		const int32 TileIndex = Candidates[Pick];
 		Candidates.RemoveAtSwap(Pick, 1, EAllowShrinking::No);
 
@@ -973,7 +973,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		if (!bFromPool)
 		{
 			// ⭐ 造人唯一入口（2026-09-19）
-			Person = XWPersonTemplates::RollDefault(World.GetSimulationStream());
+			Person = XWPersonTemplates::RollDefault(World.GetRandom(EXWRandom::Birth));
 		}
 		Person.State = EPersonState::OnMap;
 		Person.TileIndex = TileIndex;

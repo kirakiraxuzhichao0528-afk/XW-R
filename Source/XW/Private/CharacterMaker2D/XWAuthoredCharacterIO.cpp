@@ -4,6 +4,7 @@
 
 #include "Dom/JsonObject.h"
 #include "Entity/AppearanceTypes.h"
+#include "Entity/Personality.h"
 #include "Entity/PersonTemplate.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -42,13 +43,17 @@ namespace
 			Obj->SetArrayField(TEXT("attributeGrowth"), Growth);
 		}
 
+		// 性格（重做落地 0a）：十六型 + 八维；原来是四根轴的数组
 		{
-			TArray<TSharedPtr<FJsonValue>> Axes;
-			for (float A : C.Personality.Axes)
+			TSharedRef<FJsonObject> Personality = MakeShared<FJsonObject>();
+			Personality->SetStringField(TEXT("type"), C.Personality.Type.IsNone() ? FString() : C.Personality.Type.ToString());
+			TArray<TSharedPtr<FJsonValue>> Functions;
+			for (float F : C.Personality.Functions)
 			{
-				Axes.Add(MakeShared<FJsonValueNumber>(A));
+				Functions.Add(MakeShared<FJsonValueNumber>(F));
 			}
-			Obj->SetArrayField(TEXT("personality"), Axes);
+			Personality->SetArrayField(TEXT("functions"), Functions);
+			Obj->SetObjectField(TEXT("personality"), Personality);
 		}
 
 		// --- ⭐ 外观：部件**名**（不是下标）---
@@ -124,15 +129,27 @@ namespace
 			}
 		}
 
+		// 性格（重做落地 0a）：新格式是 {type, functions}。
+		//   旧格式（四根轴的数组）或没有性格的，按这个人的 Id 定种子重新随机（用户 2026-10-17 定：出生池全部重新随机）；
+		//   只看 Id，不看在文件里排第几，也不动世界的随机流。0b 把文件写回新格式。
 		{
-			const TArray<TSharedPtr<FJsonValue>>* Axes = nullptr;
-			if (Obj->TryGetArrayField(TEXT("personality"), Axes))
+			const TSharedPtr<FJsonObject>* Personality = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Functions = nullptr;
+			FString Type;
+			if (Obj->TryGetObjectField(TEXT("personality"), Personality)
+				&& (*Personality)->TryGetStringField(TEXT("type"), Type) && !Type.IsEmpty()
+				&& (*Personality)->TryGetArrayField(TEXT("functions"), Functions))
 			{
-				for (int32 Index = 0;
-					Index < (int32)EPersonalityAxis::Num && Index < Axes->Num(); ++Index)
+				Out.Personality.Type = FName(*Type);
+				for (int32 Index = 0; Index < (int32)ECognitiveFunction::Num && Index < Functions->Num(); ++Index)
 				{
-					Out.Personality.Axes[Index] = (float)(*Axes)[Index]->AsNumber();
+					Out.Personality.Functions[Index] = (float)(*Functions)[Index]->AsNumber();
 				}
+			}
+			else
+			{
+				FRandomStream Stream((int32)FCrc::StrCrc32(*Out.Id));
+				Out.Personality = XWPersonality::Roll(Stream);
 			}
 		}
 

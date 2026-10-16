@@ -132,7 +132,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
 			if (!CityObs.Issuer.IsSet()) { continue; }
 			TArray<FXWCommand> Orders;
-			DecideGovernor(World, CityObs, World.GetSimulationStream(), Orders, &Skip);
+			DecideGovernor(World, CityObs, World.GetRandom(EXWRandom::Rules), Orders, &Skip);
 			Issue(World, Civ, Orders);
 		}
 

@@ -86,8 +86,8 @@ static bool Wander(FPersonHandle Handle, FXWWorld& World)
 		if (Options.Num() == 0 && WayBack != INDEX_NONE) { Options.Add(WayBack); }
 		if (Options.Num() == 0) { break; }
 
-		// ⭐ 随机只决定下标 —— ⚠️ 走 `SimulationStream`，确定性全靠它
-		const int32 Pick = Options[World.GetSimulationStream().RandHelper(Options.Num())];
+		// ⭐ 随机只决定下标 —— ⚠️ 走世界随机流（游荡），确定性全靠它
+		const int32 Pick = Options[World.GetRandom(EXWRandom::Wandering).RandHelper(Options.Num())];
 		if (!World.MovePersonTo(Handle, Pick)) { break; }
 
 		Previous = Here;

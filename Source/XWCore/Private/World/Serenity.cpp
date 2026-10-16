@@ -223,7 +223,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
 	}
 	if (Free.Num() == 0) { return FPersonHandle(); }
 	Free.Sort();
-	const int32 Tile = Free[World.GetSimulationStream().RandRange(0, Free.Num() - 1)];
+	const int32 Tile = Free[World.GetRandom(EXWRandom::Serenity).RandRange(0, Free.Num() - 1)];
 	const FString CityName = City->Name;
 
 	// 出城（同 LeaveCity：专家岗先撤，再摘市民名单）
@@ -263,7 +263,7 @@ int32 TickSerenityRogues(FXWWorld& World)
 		if (!GetSerenityEffect(Serenity.GetLevel()).bSpawnsRogue) { continue; }
 
 		// 掷一次 —— 走世界的模拟流，同种子必得同结果；一座城一回合最多一个
-		if (World.GetSimulationStream().FRand() >= World.SerenityParams.RogueChancePerTurn) { continue; }
+		if (World.GetRandom(EXWRandom::Serenity).FRand() >= World.SerenityParams.RogueChancePerTurn) { continue; }
 		if (SpawnRogue(World, CityHandle).IsSet()) { ++Count; }
 	}
 	return Count;

@@ -321,7 +321,7 @@ namespace
 		{
 		case EOpCondition::Chance:
 			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果（场景可固定：`DebugOpRoll`）
-			bPass = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : Ctx.World->GetSimulationStream().GetFraction()) < C.Value;
+			bPass = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : Ctx.World->GetRandom(EXWRandom::Effects).GetFraction()) < C.Value;
 			break;
 
 		case EOpCondition::RoundAtLeast:
@@ -605,7 +605,7 @@ namespace
 		if (Op.UsesMax <= Op.Uses) { return Op.Uses; }
 		const int32 Span = Op.UsesMax - Op.Uses + 1;
 		const int32 Pick = World.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(World.DebugOpRoll * Span), 0, Span - 1)
-			: World.GetSimulationStream().RandRange(0, Span - 1);
+			: World.GetRandom(EXWRandom::Effects).RandRange(0, Span - 1);
 		return Op.Uses + Pick;
 	}
 
@@ -739,7 +739,7 @@ namespace
 			float Rate = Op.Magnitude;
 			if (Op.MagnitudeMax > Op.Magnitude)   // 伤害率随机区间（凌霄盛怒斩；c5b）
 			{
-				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
 				Rate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, Roll);
 			}
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
@@ -860,7 +860,7 @@ namespace
 				const int32 Num = S->Members.Num();
 				const int32 Pick = World.DebugOpRoll >= 0.0f   // 场景可固定（ER-6-11g c4）
 					? FMath::Clamp(FMath::FloorToInt(World.DebugOpRoll * Num), 0, Num - 1)
-					: World.GetSimulationStream().RandRange(0, Num - 1);
+					: World.GetRandom(EXWRandom::Effects).RandRange(0, Num - 1);
 				Tag = S->Members[Pick];
 			}
 
@@ -1091,7 +1091,7 @@ namespace
 			if (Pool.Num() == 0) { ++Report.NoTarget; return; }
 
 			// ⚠️ 随机**必须走世界随机流**
-			const int32 Pick = World.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+			const int32 Pick = World.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
 
 			// ⚠️⚠️ 复刻出来的那一条**不再往下复刻** —— ⭐ 清空池子断掉链条。
 			//    参照 §3-十三：递归边界是**战斗规则**，不能靠深度限制兜。
@@ -1212,7 +1212,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 				NearestEnemies(AllyCtx, 99, Pool);
 				while (Pool.Num() > 0 && Foes.Num() < Want)
 				{
-					const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+					const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
 					Foes.Add(Pool[K]);
 					Pool.RemoveAt(K);
 				}
@@ -1256,7 +1256,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 				}
 			}
 			if (Pool.Num() == 0) { ++Report.NoTarget; continue; }
-			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s borrows %s"), *Me->Name, *XWEffectHost::FindSkill(Pool[K])->Name);
 			if (XWEffectHost::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
 			continue;
@@ -1288,7 +1288,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool, Op.PickRange);
 				if (Pool.Num() == 0) { ++Report.NoTarget; break; }
 				const int32 Pick = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1)
-					: W.GetSimulationStream().RandRange(0, Pool.Num() - 1);
+					: W.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
 				FEffectContext Sub = Ctx;
 				Sub.TriggerSource = Ctx.Caster;
 				Sub.TriggerTarget = Pool[Pick];

@@ -40,19 +40,28 @@
 
 
 // ---------------------------------------------------------------------------
-// 人格向量
+// 性格（重做落地 0a，2026-10-17：荣格八维取代原来的四根占位轴）
 // ---------------------------------------------------------------------------
+/** 荣格八个认知功能。数据表、存档、剧情条件里写英文 Id（Ni …），显示名在文字表 Enum.ECognitiveFunction.* */
+enum class ECognitiveFunction : uint8
+{
+	Ni = 0,   // 内倾直觉
+	Ne,       // 外倾直觉
+	Si,       // 内倾实感
+	Se,       // 外倾实感
+	Ti,       // 内倾思考
+	Te,       // 外倾思考
+	Fi,       // 内倾情感
+	Fe,       // 外倾情感
+	Num
+};
+
+XWCORE_API const TCHAR* GetCognitiveFunctionName(ECognitiveFunction Function);
+XWCORE_API const TCHAR* GetCognitiveFunctionId(ECognitiveFunction Function);
+
 /**
- * ⚠️⚠️ 占位内容 ⚠️⚠️
- *
- * 当前用 **MBTI 的八维**，编码为四条有符号轴（每条轴的两端即两个维度）。
- *
- * **真实的人格维度待设计**（激进度 / 虔诚度 / 理性度 / 野心… 之类，
- * 需要与世界观和 AI 效用函数对齐）。
- *
- * 保留占位的意义与占位资源表相同：**框架先行，内容后填**。
- * 换成真实维度时，问卷、存储、随机采样的代码一行都不用改 ——
- * 只是轴的数量和含义变了。
+ * 四根轴（E/I、S/N、T/F、J/P）。⚠️ 现在只是从十六型的四个字母推出来的读法，给还没换过来的读者用
+ * （剧情条件 `Personality.*`、大模型人设的四个字母）；0c 换成类型与八维以后再看要不要留。
  */
 enum class EPersonalityAxis : uint8
 {
@@ -81,46 +90,34 @@ namespace XWSkillEffects
 }
 
 /**
- * 人格向量。每条轴取值 [-1, 1]。
+ * 一个人的性格：八个功能分 + 十六型之一（规则在 `Entity/Personality.h`）。
  *
- * 【双用途】（设计文档 L6-3）
- *   玩家捏角色时是 UI 问卷，程序生成新人时是同一套维度的随机采样。
- *   **同一个数据结构，两种填法。**
- *
- * 【它同时喂两个消费者】
- *   - LLM：转成人设文字，驱动叙事
- *   - 效用 AI：转成决策权重，驱动行为
- *   这保证了**没有 LLM 时角色依然有性格**，只是性格用数字表达而非文字。
+ * 【两种填法，同一套标准】玩家捏人时作答（选一档题库）；程序造人时随机（按人群比例抽型，再按标准分加浮动）。
+ * 【读的人】大模型人设、剧情条件；以后关系网络的「性格合不合」也读它。
  */
 struct FPersonality
 {
-	float Axes[(int32)EPersonalityAxis::Num] = {};
+	/** 八个功能分，0~100，下标是 `ECognitiveFunction` */
+	float Functions[(int32)ECognitiveFunction::Num] = {};
 
-	float Get(EPersonalityAxis Axis) const { return Axes[(int32)Axis]; }
+	/** 十六型之一（`PersonalityTypes.csv` 的 Id，如 INTJ）；还没定 = NAME_None */
+	FName Type;
 
-	void Set(EPersonalityAxis Axis, float Value)
-	{
-		Axes[(int32)Axis] = FMath::Clamp(Value, -1.0f, 1.0f);
-	}
+	float GetFunction(ECognitiveFunction Function) const { return Functions[(int32)Function]; }
 
-	/** 与另一个人格的差异程度，[0,1]。用于相性、冲突倾向等 */
-	float DistanceTo(const FPersonality& Other) const
-	{
-		float Sum = 0.0f;
-		for (int32 Index = 0; Index < (int32)EPersonalityAxis::Num; ++Index)
-		{
-			Sum += FMath::Abs(Axes[Index] - Other.Axes[Index]);
-		}
-		// 每条轴最大差 2，归一化到 [0,1]
-		return Sum / ((int32)EPersonalityAxis::Num * 2.0f);
-	}
+	/** 四个字母，比如 INTJ；还没定是「????」 */
+	XWCORE_API FString GetLetters() const;
+
+	/** 四根轴的读法：由类型字母推出，偏哪端就是 +1 / -1；还没定是 0 */
+	XWCORE_API float Get(EPersonalityAxis Axis) const;
 
 	friend FArchive& operator<<(FArchive& Ar, FPersonality& P)
 	{
-		for (float& Value : P.Axes)
+		for (float& Value : P.Functions)
 		{
 			Ar << Value;
 		}
+		Ar << P.Type;
 		return Ar;
 	}
 };

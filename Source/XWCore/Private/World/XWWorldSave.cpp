@@ -179,11 +179,14 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("StoryState"));
 	Ar << StoryState;
 
-	// --- 随机数流 ------------------------------------------------------------------
+	// --- 随机数流（2026-10-17 按用途分流）---------------------------------------------------
+	// 世界种子，加每条流的当前状态（存档可能在回合中间，已经掷过一些）。
 	// ⚠️ FRandomStream 的内部种子没有 setter；用「当前种子」重新初始化，之后产出的序列一致
-	int32 StreamSeed = SimulationStream.GetCurrentSeed();
-	Mark(TEXT("StreamSeed"));
-	Ar << StreamSeed;
+	Mark(TEXT("RandomStreams"));
+	Ar << WorldSeed;
+	int32 StreamSeeds[(int32)EXWRandom::Num];
+	for (int32 P = 0; P < (int32)EXWRandom::Num; ++P) { StreamSeeds[P] = RandomStreams[P].GetCurrentSeed(); }
+	for (int32& Seed : StreamSeeds) { Ar << Seed; }
 
 	// --- 开局方式（唯一存下来的「参数」）----------------------------------------------
 	Mark(TEXT("bHumanEmergence"));
@@ -236,7 +239,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 			return false;
 		}
 
-		SimulationStream.Initialize(StreamSeed);
+		for (int32 P = 0; P < (int32)EXWRandom::Num; ++P) { RandomStreams[P].Initialize(StreamSeeds[P]); }
 
 		// 回合钩子与地块变更委托不在存档里，要重新挂
 		BindTurnHooks();

@@ -269,7 +269,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		// --- ⭐ 概率判定 —— ⚠️⚠️ **必须走世界随机流** ---
 		if (Effect->Probability < 1.0f)
 		{
-			if (World.GetSimulationStream().GetFraction() >= Effect->Probability)
+			if (World.GetRandom(EXWRandom::Effects).GetFraction() >= Effect->Probability)
 			{
 				continue;
 			}
@@ -316,7 +316,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			SubCtx.Round = XWBattleState::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
 			if (Effect->Snapshot.Contains(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）
 			{
-				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
 				SubCtx.Branch = Roll < 0.5f ? 1 : 2;
 			}
 			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
@@ -546,7 +546,7 @@ bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 		// 每下几率（c6）
 		if (E.Probability < 1.0f)
 		{
-			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetSimulationStream().GetFraction();
+			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
 			if (Roll >= E.Probability) { return false; }
 		}
 		if (E.Snapshot.Contains(TEXT("Unlimited"))) { return true; }   // 不限次数（c6）

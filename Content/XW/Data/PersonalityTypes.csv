@@ -1,0 +1,19 @@
+﻿# 十六型（重做落地 0a）。Stack：主导 辅助 第三 劣势四个功能（经典四功能栈）；另外四个是影子功能
+# Weight：随机造人时抽到这一型的比例（%），用 MBTI 手册第三版美国全国样本常被引用的数字，可以改；只影响随机，不影响作答打分
+Id,Stack,Weight
+ISTJ,Si Te Fi Ne,11.6
+ISFJ,Si Fe Ti Ne,13.8
+INFJ,Ni Fe Ti Se,1.5
+INTJ,Ni Te Fi Se,2.1
+ISTP,Ti Se Ni Fe,5.4
+ISFP,Fi Se Ni Te,8.8
+INFP,Fi Ne Si Te,4.4
+INTP,Ti Ne Si Fe,3.3
+ESTP,Se Ti Fe Ni,4.3
+ESFP,Se Fi Te Ni,8.5
+ENFP,Ne Fi Te Si,8.1
+ENTP,Ne Ti Fe Si,3.2
+ESTJ,Te Si Ne Fi,8.7
+ESFJ,Fe Si Ne Ti,12.3
+ENFJ,Fe Ni Se Ti,2.5
+ENTJ,Te Ni Se Fi,1.8

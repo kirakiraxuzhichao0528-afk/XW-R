@@ -190,7 +190,7 @@ namespace
 	/** 掷一次（场景可固定成 `FXWWorld::DebugTreasureRoll`） */
 	float Roll(FXWWorld& World)
 	{
-		return World.DebugTreasureRoll >= 0.0f ? World.DebugTreasureRoll : World.GetSimulationStream().FRand();
+		return World.DebugTreasureRoll >= 0.0f ? World.DebugTreasureRoll : World.GetRandom(EXWRandom::Exploration).FRand();
 	}
 
 	bool Check(float Attribute, FXWWorld& World)
@@ -209,7 +209,7 @@ namespace
 		}
 		const FTreasureSite Site = World.TreasureSites[SiteIndex];
 		FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
-		FRandomStream& Stream = World.GetSimulationStream();
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
 
 		(void)Stream;
 		bool bGot = true;   // 先判拿不拿得到（ER-6-11g pre-2：过了才拿得到，没过什么都没有）
@@ -319,7 +319,7 @@ FItemHandle CreateMapAt(FXWWorld& World, FCityHandle CityHandle, int32 Tile, ETr
 	if (!Capital.IsSet() || !World.GetGrid().IsValidIndex(Tile)) { return FItemHandle(); }
 	FTreasureSite Site;
 	Site.Tile = Tile;
-	Site.Kind = Kind == ETreasureKind::Num ? RollKind(World.GetMap().GetTile(Tile), World.GetSimulationStream(), World.TreasureParams.BarrowWeight) : Kind;
+	Site.Kind = Kind == ETreasureKind::Num ? RollKind(World.GetMap().GetTile(Tile), World.GetRandom(EXWRandom::Exploration), World.TreasureParams.BarrowWeight) : Kind;
 	Site.Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
 	if (!Site.Map.IsSet()) { return FItemHandle(); }
 	World.TreasureSites.Add(Site);
@@ -348,7 +348,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 		return FItemHandle();
 	}
 
-	FRandomStream& Stream = World.GetSimulationStream();
+	FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
 	FTreasureSite Site;
 	Site.Tile = Candidates[Stream.RandRange(0, Candidates.Num() - 1)];
 	Site.Kind = RollKind(World.GetMap().GetTile(Site.Tile), Stream, World.TreasureParams.BarrowWeight);

@@ -268,7 +268,7 @@ enum class EOpCondition : uint8
 {
 	None = 0,
 
-	/** 概率。⚠️⚠️ 掷它**必须走 `World.GetSimulationStream()`** */
+	/** 概率。⚠️⚠️ 掷它**必须走 `World.GetRandom(EXWRandom::Effects)`** */
 	Chance,
 
 	/** 第 N 回合**起** */

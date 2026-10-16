@@ -27,6 +27,7 @@ flowchart LR
     BASE_Person["人<br/>BASE.Person"]
     BASE_Persona["人格对抗<br/>BASE.Persona"]
   end
+  BASE_Personality["性格<br/>BASE.Personality"]
   BASE_Relations["文明关系<br/>BASE.Relations"]
   BASE_Save["存档<br/>BASE.Save"]
   BASE_Shell["游戏流程<br/>BASE.Shell"]
