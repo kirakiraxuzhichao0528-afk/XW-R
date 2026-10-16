@@ -9,6 +9,7 @@ flowchart LR
   AGENT_Appeasement["安抚物<br/>AGENT.Appeasement"]
   AGENT_Decrees["神令<br/>AGENT.Decrees"]
   AGENT_Equipment["装备与打造<br/>AGENT.Equipment"]
+  AGENT_Exploration["探索<br/>AGENT.Exploration"]
   subgraph G_AGENT_Protagonist["主角能力"]
     AGENT_Protagonist["主角能力<br/>AGENT.Protagonist"]
     AGENT_Truth["真理问答<br/>AGENT.Truth"]
@@ -21,12 +22,13 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class AGENT_Appeasement tbd
-  class AGENT_Decrees tbd
-  class AGENT_Equipment tbd
+  class AGENT_Decrees drop
+  class AGENT_Equipment redo
+  class AGENT_Exploration redo
   class AGENT_Protagonist tbd
   class AGENT_Rituals tbd
-  class AGENT_Sequence tbd
-  class AGENT_Treasure tbd
-  class AGENT_Trials tbd
-  class AGENT_Truth tbd
+  class AGENT_Sequence redo
+  class AGENT_Treasure drop
+  class AGENT_Trials drop
+  class AGENT_Truth drop
 ```

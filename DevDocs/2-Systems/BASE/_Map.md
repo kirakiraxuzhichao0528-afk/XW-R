@@ -16,10 +16,12 @@ flowchart LR
   BASE_Data["数据与参数<br/>BASE.Data"]
   BASE_Effects["效果<br/>BASE.Effects"]
   BASE_Entity["实体表<br/>BASE.Entity"]
+  BASE_Era["时代<br/>BASE.Era"]
   BASE_Experience["经历<br/>BASE.Experience"]
   BASE_Hex["六边形网格<br/>BASE.Hex"]
   BASE_Items["道具<br/>BASE.Items"]
   BASE_Movement["移动<br/>BASE.Movement"]
+  BASE_Network["关系网络<br/>BASE.Network"]
   BASE_Newspaper["报纸<br/>BASE.Newspaper"]
   subgraph G_BASE_Person["人"]
     BASE_Person["人<br/>BASE.Person"]
@@ -41,20 +43,22 @@ flowchart LR
   class BASE_Chronicle tbd
   class BASE_CityDefense tbd
   class BASE_Civilization tbd
-  class BASE_Combat tbd
+  class BASE_Combat redo
   class BASE_CombatState tbd
   class BASE_Data tbd
-  class BASE_Effects tbd
+  class BASE_Effects redo
   class BASE_Entity tbd
+  class BASE_Era redo
   class BASE_Experience tbd
   class BASE_Hex tbd
   class BASE_Items tbd
   class BASE_Movement tbd
-  class BASE_Newspaper tbd
-  class BASE_Person tbd
-  class BASE_Persona tbd
-  class BASE_Relations tbd
-  class BASE_Save tbd
+  class BASE_Network redo
+  class BASE_Newspaper drop
+  class BASE_Person redo
+  class BASE_Persona drop
+  class BASE_Relations drop
+  class BASE_Save redo
   class BASE_Shell tbd
   class BASE_Story tbd
   class BASE_Text tbd

@@ -23,6 +23,8 @@ flowchart LR
     LAND_Adjacency["区域相邻加成<br/>LAND.Adjacency"]
     LAND_Projects["区域项目<br/>LAND.Projects"]
   end
+  LAND_Family["家族<br/>LAND.Family"]
+  LAND_Government["政体<br/>LAND.Government"]
   subgraph G_LAND_Improvements["改良"]
     LAND_Improvements["改良<br/>LAND.Improvements"]
     LAND_TileActions["地块动作<br/>LAND.TileActions"]
@@ -44,27 +46,29 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class LAND_Adjacency tbd
-  class LAND_Appeal tbd
+  class LAND_Adjacency redo
+  class LAND_Appeal drop
   class LAND_City tbd
-  class LAND_CityGrowth tbd
+  class LAND_CityGrowth redo
   class LAND_Diplomacy tbd
   class LAND_Districts tbd
-  class LAND_Governor tbd
-  class LAND_Improvements tbd
+  class LAND_Family redo
+  class LAND_Government redo
+  class LAND_Governor redo
+  class LAND_Improvements redo
   class LAND_Landmarks tbd
-  class LAND_Loyalty tbd
+  class LAND_Loyalty drop
   class LAND_MapGen tbd
-  class LAND_Monsters tbd
-  class LAND_Policy tbd
-  class LAND_Production tbd
-  class LAND_Progress tbd
-  class LAND_Projects tbd
+  class LAND_Monsters redo
+  class LAND_Policy drop
+  class LAND_Production redo
+  class LAND_Progress redo
+  class LAND_Projects drop
   class LAND_Resources tbd
-  class LAND_Serenity tbd
+  class LAND_Serenity drop
   class LAND_Tile tbd
-  class LAND_TileActions tbd
+  class LAND_TileActions drop
   class LAND_Trade tbd
-  class LAND_Wonders tbd
+  class LAND_Wonders redo
   class LAND_Yields tbd
 ```
