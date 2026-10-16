@@ -21,6 +21,7 @@
 | `XW:LLM/XWLLMClient` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
+| `XW:UI/SXWPersonPanel` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWId` | [BASE.Data](BASE/数据与参数.md) |
@@ -267,6 +268,7 @@
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](LAND/地图生成.md) |
 | `Text/zh-Hans/Newspaper.csv` | [BASE.Newspaper](BASE/报纸.md) |
+| `Text/zh-Hans/Panels.csv` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 
 ## 资产目录
 
@@ -276,7 +278,7 @@
 
 现在算警告。梳理完成后（文档框架第十节第 8 步）全部升级为错误。
 
-### 代码单元（61）
+### 代码单元（60）
 
 - `XW:CharacterMaker2D/SXWCharacterMakerPanel`
 - `XW:CharacterMaker2D/XWAuthoredCharacterIO`
@@ -317,7 +319,6 @@
 - `XW:UI/SXWNoticeLog`
 - `XW:UI/SXWNotifyBar`
 - `XW:UI/SXWOraclePanel`
-- `XW:UI/SXWPersonPanel`
 - `XW:UI/SXWPolicyPanel`
 - `XW:UI/SXWPromotePanel`
 - `XW:UI/SXWSavePage`
@@ -340,7 +341,7 @@
 - `XW:UI/XWWidgets`
 - `XWEditorTools:ArtTest/XWArtTestLevelCommandlet`
 
-### 数据与文本表（12）
+### 数据与文本表（11）
 
 - `Data/Fog.csv`
 - `Data/MapModels.csv`
@@ -350,7 +351,6 @@
 - `Text/zh-Hans/Game.csv`
 - `Text/zh-Hans/Menu.csv`
 - `Text/zh-Hans/Names.csv`
-- `Text/zh-Hans/Panels.csv`
 - `Text/zh-Hans/RenderParams.csv`
 - `Text/zh-Hans/Settings.csv`
 - `Text/zh-Hans/Skills.csv`

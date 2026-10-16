@@ -9,8 +9,8 @@
 | [BASE.Chronicle](../2-Systems/BASE/编年史与世界事件.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.CityDefense](../2-Systems/BASE/城市攻防.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Civilization](../2-Systems/BASE/文明.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
-| [BASE.Combat](../2-Systems/BASE/战斗.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
-| [BASE.CombatState](../2-Systems/BASE/交战状态与数值.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
+| [BASE.Combat](../2-Systems/BASE/战斗.md) | BASE | 在跑 | 待定 | [UI.PersonPanel](UI/人物面板.md) | — |  |
+| [BASE.CombatState](../2-Systems/BASE/交战状态与数值.md) | BASE | 在跑 | 待定 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Data](../2-Systems/BASE/数据与参数.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Effects](../2-Systems/BASE/效果.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/BASE/实体表.md) | BASE | 在跑 | 待定 | — | — | 没有界面展示 |

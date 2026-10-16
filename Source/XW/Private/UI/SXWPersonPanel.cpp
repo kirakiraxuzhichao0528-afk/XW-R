@@ -358,7 +358,9 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Out.Actions.Last().bTrial = true;
 		}
 	}
-	AddCheck(XWText::Str(TEXT("PersonPanel.Standby")), MakeCommand(ECommandVerb::Standby));   // A-7c：原地待着，看见敌人才回到待办（空格）
+	// A-7c：原地待着，看见敌人才回到待办（空格）；交战中换成「空过」，和空格同一套
+	if (XWBattleState::FindZoneOf(World, Handle) != INDEX_NONE) { AddCheck(XWText::Str(TEXT("PersonPanel.Pass")), MakeCommand(ECommandVerb::Pass)); }
+	else { AddCheck(XWText::Str(TEXT("PersonPanel.Standby")), MakeCommand(ECommandVerb::Standby)); }
 	// 托管（A-7d）：托管中只给「取消托管」；否则每种能托管的工作一个按钮，做不了的灰着写原因
 	if (World.PersonJobs.Contains(Handle)) { AddCheck(XWText::Str(TEXT("PersonPanel.CancelDelegate")), MakeCommand(ECommandVerb::Delegate)); }
 	else

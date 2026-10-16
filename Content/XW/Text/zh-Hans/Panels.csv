@@ -373,6 +373,7 @@ PersonPanel.NoGearForSlot,（没有这个槽能用的）
 PersonPanel.NoMoveLeft,这回合移动力用完了
 PersonPanel.NoOtherSkill,（还没有别的能装）
 PersonPanel.NotOnMap,不在地图上
+PersonPanel.Pass,空过
 PersonPanel.Passive,常驻
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
 PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合{Resume}，到期按那时的布道判定。\n

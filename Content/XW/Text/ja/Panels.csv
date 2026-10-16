@@ -367,6 +367,7 @@ PersonPanel.NoGearForSlot,（この枠に使えるものがない）
 PersonPanel.NoMoveLeft,このターンの移動力は使い切った
 PersonPanel.NoOtherSkill,（ほかに入れられるものがまだない）
 PersonPanel.NotOnMap,地図上にいない
+PersonPanel.Pass,パス
 PersonPanel.Passive,常時
 PersonPanel.PreachAllBelieve,都市の人はみな既にあなたの神を信じており、改宗させる相手がいない。
 PersonPanel.PreachCard,「{Name}」が「{City}」（{Owner}）で布教する。\n説法 {Preach} · {Turns} ターン必要{Resume}。期限の時点の説法で判定する。\n
