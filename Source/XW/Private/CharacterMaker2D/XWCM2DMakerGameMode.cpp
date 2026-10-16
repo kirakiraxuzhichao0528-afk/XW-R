@@ -105,8 +105,8 @@ void AXWCM2DMakerGameMode::BuildPlatform()
 		ADirectionalLight::StaticClass(),
 		FVector(0.0f, 0.0f, 800.0f), FRotator(-48.0f, 30.0f, 0.0f), LightParams))
 	{
-		Sun->GetComponent()->SetMobility(EComponentMobility::Movable);
-		Sun->GetComponent()->SetIntensity(3.5f);
+		Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);
+		Sun->GetLightComponent()->SetIntensity(3.5f);
 	}
 	if (ASkyLight* Sky = GetWorld()->SpawnActor<ASkyLight>(
 		ASkyLight::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, LightParams))
