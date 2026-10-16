@@ -21,12 +21,9 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class AGENT_Appeasement tbd
   class AGENT_Decrees drop
   class AGENT_Equipment redo
   class AGENT_Exploration redo
-  class AGENT_Protagonist tbd
-  class AGENT_Rituals tbd
   class AGENT_Sequence redo
   class AGENT_Treasure drop
   class AGENT_Trials drop

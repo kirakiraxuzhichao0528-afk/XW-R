@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（29）
+## 重做（32）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -22,6 +22,7 @@
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑
 - [LAND.Adjacency](LAND/区域相邻加成.md) 区域相邻加成 · 在跑
 - [LAND.CityGrowth](LAND/城市成长与领土.md) 城市成长与领土 · 在跑
+- [LAND.Diplomacy](LAND/外交.md) 外交 · 在跑
 - [LAND.Family](LAND/家族.md) 家族 · 未做
 - [LAND.Government](LAND/政体.md) 政体 · 未做
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
@@ -32,6 +33,8 @@
 - [LAND.Wonders](LAND/构筑神迹.md) 构筑神迹 · 在跑
 - [OUTER.Skills](OUTER/术式.md) 术式 · 在跑
 - [YOG.CivBirth](YOG/文明诞生.md) 文明诞生 · 在跑
+- [YOG.Clamor](YOG/响动.md) 响动 · 在跑
+- [YOG.DivineState](YOG/神的状态.md) 神的状态 · 在跑
 - [YOG.Faith](YOG/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
@@ -54,7 +57,11 @@
 - [OUTER.Creeds](OUTER/万神殿信条.md) 万神殿信条 · 在跑
 - [YOG.Wandering](YOG/游荡.md) 游荡 · 在跑
 
-## 待定（40）
+## 待定（0）
+
+（无）
+
+## 保留（37）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
@@ -80,7 +87,6 @@
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [LAND.City](LAND/城市.md) 城市 · 在跑
-- [LAND.Diplomacy](LAND/外交.md) 外交 · 在跑
 - [LAND.Districts](LAND/区域与建筑.md) 区域与建筑 · 在跑
 - [LAND.Landmarks](LAND/神迹.md) 神迹 · 在跑
 - [LAND.MapGen](LAND/地图生成.md) 地图生成 · 在跑
@@ -90,13 +96,7 @@
 - [LAND.Yields](LAND/产出.md) 产出 · 在跑
 - [OUTER.Pantheon](OUTER/神谱与神的内容.md) 神谱与神的内容 · 在跑
 - [OUTER.Pathways](OUTER/途径.md) 途径 · 在跑
-- [YOG.Clamor](YOG/响动.md) 响动 · 在跑
-- [YOG.DivineState](YOG/神的状态.md) 神的状态 · 在跑
 - [YOG.Divinity](YOG/神性流动.md) 神性流动 · 在跑
 - [YOG.Gods](YOG/神.md) 神 · 在跑
 - [YOG.Reason](YOG/理性池.md) 理性池 · 在跑
 - [YOG.YogStart](YOG/犹格开局.md) 犹格开局 · 在跑
-
-## 保留（0）
-
-（无）

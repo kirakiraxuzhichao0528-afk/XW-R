@@ -14,7 +14,5 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class OUTER_Creeds drop
-  class OUTER_Pantheon tbd
-  class OUTER_Pathways tbd
   class OUTER_Skills redo
 ```

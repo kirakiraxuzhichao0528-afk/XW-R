@@ -40,31 +40,13 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class BASE_Chronicle tbd
-  class BASE_CityDefense tbd
-  class BASE_Civilization tbd
   class BASE_Combat redo
-  class BASE_CombatState tbd
-  class BASE_Data tbd
   class BASE_Effects redo
-  class BASE_Entity tbd
   class BASE_Era redo
-  class BASE_Experience tbd
-  class BASE_Hex tbd
-  class BASE_Items tbd
-  class BASE_Movement tbd
   class BASE_Network redo
   class BASE_Newspaper drop
   class BASE_Person redo
   class BASE_Persona drop
   class BASE_Relations drop
   class BASE_Save redo
-  class BASE_Shell tbd
-  class BASE_Story tbd
-  class BASE_Text tbd
-  class BASE_Turn tbd
-  class BASE_Util tbd
-  class BASE_Vision tbd
-  class BASE_Weights tbd
-  class BASE_World tbd
 ```

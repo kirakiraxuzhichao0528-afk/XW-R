@@ -25,14 +25,10 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class YOG_CivBirth redo
-  class YOG_Clamor tbd
-  class YOG_DivineState tbd
-  class YOG_Divinity tbd
+  class YOG_Clamor redo
+  class YOG_DivineState redo
   class YOG_Faith redo
-  class YOG_Gods tbd
   class YOG_Oracles redo
   class YOG_OuterGods redo
-  class YOG_Reason tbd
   class YOG_Wandering drop
-  class YOG_YogStart tbd
 ```

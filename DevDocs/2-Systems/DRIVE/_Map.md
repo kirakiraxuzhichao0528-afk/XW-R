@@ -20,7 +20,5 @@ flowchart LR
   class DRIVE_LLM redo
   class DRIVE_Observation redo
   class DRIVE_PlayerEvents redo
-  class DRIVE_PlayerInput tbd
-  class DRIVE_Replay tbd
   class DRIVE_RuleAI redo
 ```
