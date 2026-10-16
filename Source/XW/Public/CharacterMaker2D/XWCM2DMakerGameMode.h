@@ -42,6 +42,9 @@ public:
 
 	virtual void BeginPlay() override;
 
+	/** 离开关卡：面板挂在全局视口上，不拿下来就会盖到下一个关卡（主菜单）上 */
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	/** 平台用的六边形瓦片。默认是 KayKit 的草地块。 */
 	UPROPERTY(EditAnywhere, Category = "CM2D|Maker")
 	TSoftObjectPtr<UStaticMesh> PlatformTile;

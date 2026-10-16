@@ -4,6 +4,7 @@
 
 #include "CharacterMaker2D/SXWCharacterMakerPanel.h"
 #include "Game/XWSessionSubsystem.h"
+#include "Game/XWGameUserSettings.h"
 #include "CharacterMaker2D/XWCM2DCharacterActor.h"
 #include "CharacterMaker2D/XWCM2DCharacterComponent.h"
 #include "Camera/CameraActor.h"
@@ -49,10 +50,32 @@ void AXWCM2DMakerGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// 进关卡时应用界面缩放与语言（与主菜单、游戏关卡同一套）：编辑器里主菜单退场会还原成编辑器的设置
+	if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get())
+	{
+		Settings->ApplyUIScale();
+		Settings->ApplyLanguage();
+	}
+
 	BuildPlatform();
 	SpawnCharacter();
 	SetupCamera();
 	AttachUI();
+}
+
+void AXWCM2DMakerGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (MakerPanel.IsValid() && GEngine && GEngine->GameViewport)
+	{
+		GEngine->GameViewport->RemoveViewportWidgetContent(MakerPanel.ToSharedRef());
+	}
+	MakerPanel.Reset();
+
+	// 界面缩放与语言写在全局上，编辑器内退出要还原，否则留在编辑器进程里
+	UXWGameUserSettings::RestoreEditorUIScale();
+	UXWGameUserSettings::RestoreEditorLanguage();
+
+	Super::EndPlay(EndPlayReason);
 }
 
 void AXWCM2DMakerGameMode::BuildPlatform()

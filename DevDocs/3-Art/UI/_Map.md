@@ -6,9 +6,11 @@
 
 ```mermaid
 flowchart LR
+  UI_CharacterMaker["捏人界面<br/>UI.CharacterMaker"]
   UI_PersonPanel["人物面板<br/>UI.PersonPanel"]
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class UI_CharacterMaker tbd
   class UI_PersonPanel tbd
 ```

@@ -8,6 +8,8 @@
 
 | 文件 | 卡片 |
 | --- | --- |
+| `XW:CharacterMaker2D/SXWCharacterMakerPanel` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
+| `XW:CharacterMaker2D/XWCM2DMakerGameMode` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
 | `XW:Frontend/XWFrontGameMode` | [BASE.Shell](BASE/游戏流程.md) |
 | `XW:Game/XWConsoleCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWDemoGameMode` | [BASE.Shell](BASE/游戏流程.md) |
@@ -262,6 +264,7 @@
 | `Text/Story/13-碎片-城与文明.json` | [BASE.Story](BASE/剧情引擎.md) |
 | `Text/Story/20-剧情链.json` | [BASE.Story](BASE/剧情引擎.md) |
 | `Text/Story/_Speakers.json` | [BASE.Story](BASE/剧情引擎.md) |
+| `Text/zh-Hans/CharacterMaker.csv` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Core.csv` | [BASE.Text](BASE/文本.md) |
@@ -278,15 +281,13 @@
 
 现在算警告。梳理完成后（文档框架第十节第 8 步）全部升级为错误。
 
-### 代码单元（60）
+### 代码单元（58）
 
-- `XW:CharacterMaker2D/SXWCharacterMakerPanel`
 - `XW:CharacterMaker2D/XWAuthoredCharacterIO`
 - `XW:CharacterMaker2D/XWCM2DAnimAsset`
 - `XW:CharacterMaker2D/XWCM2DAppearanceBridge`
 - `XW:CharacterMaker2D/XWCM2DCharacterActor`
 - `XW:CharacterMaker2D/XWCM2DCharacterComponent`
-- `XW:CharacterMaker2D/XWCM2DMakerGameMode`
 - `XW:CharacterMaker2D/XWCM2DRigAsset`
 - `XW:CharacterMaker2D/XWCM2DTypes`
 - `XW:CharacterMaker2D/XWCharacterOrbitPawn`
@@ -341,12 +342,11 @@
 - `XW:UI/XWWidgets`
 - `XWEditorTools:ArtTest/XWArtTestLevelCommandlet`
 
-### 数据与文本表（11）
+### 数据与文本表（10）
 
 - `Data/Fog.csv`
 - `Data/MapModels.csv`
 - `Data/Portrait.csv`
-- `Text/zh-Hans/CharacterMaker.csv`
 - `Text/zh-Hans/Data.csv`
 - `Text/zh-Hans/Game.csv`
 - `Text/zh-Hans/Menu.csv`
