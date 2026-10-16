@@ -63,7 +63,7 @@ struct FCivilizationProgress
 		return CurrentResearch[(int32)Tree];
 	}
 
-	/** 这棵树已研究的节点数（模块内用；H-57 去掉了只为已删面板加的导出） */
+	/** 这棵树已研究的节点数（模块内用；旧 H-57 去掉了只为已删面板加的导出） */
 	int32 CountResearched(EProgressTree Tree,
 		const FProgressTreeSet& Trees) const;
 

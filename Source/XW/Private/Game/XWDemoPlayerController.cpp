@@ -2340,7 +2340,7 @@ bool AXWDemoPlayerController::PlaceAtPointer(const TSharedPtr<SWidget>& Card, co
 
 void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, const FPerson& Me)
 {
-	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程照现规则只按格子距离，近战打不到差两层以上的断崖（H-126 挂着）
+	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程照现规则只按格子距离，近战打不到差两层以上的断崖（旧 H-126 挂着）
 	const bool bInZone = XWBattleState::FindZoneOf(World, SelectedPerson) != INDEX_NONE;
 	const bool bCanAct = Me.AttacksLeft > 0 && (!bInZone || XWBattle::IsTurnOf(World, SelectedPerson));
 	TArray<int32> Range;

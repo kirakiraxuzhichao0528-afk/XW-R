@@ -25,7 +25,7 @@
  *   ⭐ 伤害公式的参数、伤兵与回城恢复、队伍上限、回合数、
  *      失控与神话形态的乘数 —— ⚠️ 那些是**战斗规则**，在 `FCombatParams`。
  *
- * 【🔗 H-13：数据表外置到 `Data/`】
+ * 【🔗 旧 H-13：数据表外置到 `Data/`】
  *
  *   ⭐ 本文件是**为那次外置准备的形状** —— ⚠️ 到时候搬的是这一个文件。
  * ============================================================================
@@ -149,7 +149,7 @@ inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
  * ⭐ 阶段 4 起它同时是**血上限** —— ⚠️ 「兵力 = 神性」那条映射的直接后果。
  */
 /**
- * ⭐⭐ **神这一档的神性上限**（2026-09-20，🔗 H-54）。
+ * ⭐⭐ **神这一档的神性上限**（2026-09-20，🔗 旧 H-54）。
  *
  * ⚠️⚠️ 这不是阶梯的一格 —— ⭐ 阶梯是**凡人走上来的那条路**，
  *    它到准神（2100）就到头了。神不是走上来的，是生下来就是的
@@ -169,7 +169,7 @@ inline constexpr float GetDivinityCeilingForRank(ESequenceRank Rank)
 {
 	// ⭐⭐ 神单独一档 —— ⚠️ 原先它走 `Rank >= QuasiGod` 短路，
 	//    和准神一样封在 **2100**：⭐ 一位神性 6300 的旧日
-	//    上场时兵力会被砍到 2100，**而且不报错**。🔗 H-54
+	//    上场时兵力会被砍到 2100，**而且不报错**。🔗 旧 H-54
 	if (Rank >= ESequenceRank::God) { return GetGodDivinityCeiling(); }
 
 	return Rank >= ESequenceRank::QuasiGod
@@ -268,6 +268,6 @@ inline constexpr float GetMythicFormClamor() { return 8.0f; }
  *   ⏳ 标定靶子（2026-09-07 用户定）：
  *      **「旧日的战力大概是差不多三个准神组队能打赢的程度」**
  *
- * 🔗 **H-54**。
+ * 🔗 **旧 H-54**。
  */
 inline constexpr float GetGodCombatPowerPlaceholder() { return 600.0f; }

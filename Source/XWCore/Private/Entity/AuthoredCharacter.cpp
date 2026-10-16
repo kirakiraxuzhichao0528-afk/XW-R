@@ -24,8 +24,8 @@ FPerson FAuthoredCharacter::ToPerson(float AttributeBase, float MortalMovement) 
 	// ⭐⭐⭐ **出生带神性**（2026-09-20 定 10 点，2026-09-26 改 1~99 随机）。
 	//
 	//   ⚠️⚠️ 这一个数解掉了一串东西：
-	//     ① 🔗 H-49「没人拿得到神性」不再让战斗空转 —— ⭐ 人人有兵
-	//     ② 🔗 H-52 可以做了 —— ⭐ 兵力终于能真的读神性，`CurrentHealth` 删掉
+	//     ① 🔗 旧 H-49「没人拿得到神性」不再让战斗空转 —— ⭐ 人人有兵
+	//     ② 🔗 旧 H-52 可以做了 —— ⭐ 兵力终于能真的读神性，`CurrentHealth` 删掉
 	//     ③ 「属性基础伤害」那块补丁可以删 —— ⭐ 回到闭式版原文
 	//     ④ `XW.Core.DivinityWithinCapacity` 不再空转（它原来恒等于「0 人有神性」）
 	//

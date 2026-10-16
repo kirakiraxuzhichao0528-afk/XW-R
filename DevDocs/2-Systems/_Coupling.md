@@ -10,9 +10,9 @@
 | --- | --- | --- |
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 11 | 11 |
-| 向上层调用（条） | 0 | 0 |
-| 规则层之间的调用（条） | 321 | 321 |
-| 驱动与呈现层发出的调用（不计） | 256 | — |
+| 向上层调用（条） | 2 | 0 |
+| 规则层之间的调用（条） | 323 | 321 |
+| 驱动与呈现层发出的调用（不计） | 439 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -20,9 +20,14 @@
 
 （无）
 
-## 向上层调用（0 条）
+## 向上层调用（2 条）
 
-（无）
+按卡片的 `layer` 判断；层本身在第 4 步还会调整。
+
+| 调用方 | 层 | 被调方 | 层 | 经由 |
+| --- | --- | --- | --- | --- |
+| [BASE.Save](BASE/存档.md) | L4 | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |  | `XWLooks`、`XWRenderParams` |
+| [BASE.Save](BASE/存档.md) | L4 | [UI.LogPanel](../3-Art/UI/日志面板.md) |  | `XWNoticeLog` |
 
 ## 环（1 个）
 
@@ -60,7 +65,7 @@
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | 2 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |
 | [BASE.Relations](BASE/文明关系.md) | — | AGENT.Protagonist、AGENT.Truth、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Movement、LAND.Diplomacy、LAND.Monsters、LAND.Trade | — |
-| [BASE.Save](BASE/存档.md) | BASE.Data、BASE.Text、LAND.MapGen | — | 3 |
+| [BASE.Save](BASE/存档.md) | ART.MapRenderer、BASE.Data、BASE.Text、LAND.MapGen、UI.LogPanel | — | 5 |
 | [BASE.Shell](BASE/游戏流程.md) | — | — | — |
 | [BASE.Story](BASE/剧情引擎.md) | AGENT.Appeasement、BASE.Data、BASE.Experience、BASE.Items、BASE.Text、LAND.Diplomacy、LAND.Resources、YOG.Gods | — | 8 |
 | [BASE.Text](BASE/文本.md) | BASE.Data | AGENT.Appeasement、AGENT.Decrees、AGENT.Equipment、AGENT.Protagonist、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、AGENT.Truth、BASE.Chronicle、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Entity、BASE.Items、BASE.Movement、BASE.Newspaper、BASE.Person、BASE.Persona、BASE.Save、BASE.Story、BASE.Turn、BASE.Util、BASE.Vision、BASE.Weights、LAND.Adjacency、LAND.Appeal、LAND.CityGrowth、LAND.Diplomacy、LAND.Districts、LAND.Governor、LAND.Improvements、LAND.Landmarks、LAND.Loyalty、LAND.MapGen、LAND.Monsters、LAND.Policy、LAND.Production、LAND.Progress、LAND.Projects、LAND.Resources、LAND.Serenity、LAND.Tile、LAND.TileActions、LAND.Trade、LAND.Wonders、LAND.Yields、OUTER.Creeds、OUTER.Pantheon、OUTER.Skills、YOG.CivBirth、YOG.Clamor、YOG.Divinity、YOG.Faith、YOG.Oracles、YOG.OuterGods、YOG.YogStart | 1 |

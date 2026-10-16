@@ -305,7 +305,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 		SeeFrom(Person->TileIndex);
 	}
 
-	// 视野源二：这个文明的城（H-157，2026-10-04 用户定丙）——城中心按站在那格的人算，本城的领土全部可见
+	// 视野源二：这个文明的城（旧 H-157，2026-10-04 用户定丙）——城中心按站在那格的人算，本城的领土全部可见
 	if (Cities)
 	{
 		TArray<FCityHandle> Own;

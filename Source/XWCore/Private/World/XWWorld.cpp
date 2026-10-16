@@ -630,7 +630,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//       比值一上线，除以 0 → **每位神开局直接就是古神**，
 		//       而且**不会报任何错**。
 		//
-		// ⭐⭐⭐ **2026-09-20 起逐神取值**（🔗 H-54）——
+		// ⭐⭐⭐ **2026-09-20 起逐神取值**（🔗 旧 H-54）——
 		//    ⚠️⚠️ 原先八位神共用一个 `InitialGodDivinity = 1000`，
 		//    ⭐ 而准神的持有上限是 **2800** ——
 		//       **神比准神还弱**，而且是静默的。
@@ -638,7 +638,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//       ⚠️ 极差只有 1.10（用户定「外神应该是差不多的区间」）。
 		God.Divinity = XWPantheonContent::GetGodDivinity(Pathway.Id);
 
-		// ⭐⭐ 四维（🔗 H-54）—— ⚠️ 在这之前 `FGod` **根本没有这个字段**，
+		// ⭐⭐ 四维（🔗 旧 H-54）—— ⚠️ 在这之前 `FGod` **根本没有这个字段**，
 		//    于是 `OuterGods` 造的替身四维全 0：**零伤害的靶子**。
 		//    ⭐ 八位外神**同预算、不同分配** —— 强弱在神性上，四维只管「擅长什么」。
 		God.Attributes = XWPantheonContent::GetGodAttributes(
@@ -1805,7 +1805,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//   都按城主四维缩放、城主空缺就没有。唯一出口是 `XWGovernor::SumCityEffect`。
 	if (const FCity* CityData = Cities.Find(City))
 	{
-		// 徭役（H-158，2026-10-04）：本城领土上每处没被破坏的改良 +N
+		// 徭役（旧 H-158，2026-10-04）：本城领土上每处没被破坏的改良 +N
 		int32 Improved = 0;
 		for (int32 Tile : CityData->OwnedTiles)
 		{
@@ -1886,7 +1886,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- ⭐⭐ 安宁度的产出修正（H-98 步骤 2b）---
+	// --- ⭐⭐ 安宁度的产出修正（旧 H-98 步骤 2b）---
 	//
 	//   ⚠️⚠️ **必须放在最后** —— ⭐ 它是个**百分比**，乘的是上面所有来源的总和。
 	//      放中间就只乘到一部分，而那种错在读数上看不出来。
@@ -1912,7 +1912,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- ⭐⭐ 忠诚度的产出惩罚（H-98 步骤 5）---
+	// --- ⭐⭐ 忠诚度的产出惩罚（旧 H-98 步骤 5）---
 	//
 	//   ⚠️⚠️ 与安宁度那一段**形态不同**：⭐ 这四档扣的是**所有产出**（含食物），
 	//      ⭐⭐ 而且失序档是 **×0** —— 城市完全瘫痪。
@@ -2005,7 +2005,7 @@ FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
 FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 	const FString& CityName, FPersonHandle Founder)
 {
-	// --- ⭐⭐⭐ 政体的建城闸（2026-09-21，🔗 H-99）---
+	// --- ⭐⭐⭐ 政体的建城闸（2026-09-21，🔗 Q-064）---
 	//
 	//   > 用户：「这个政体是**不允许再建城**的，所以之后解锁了后续政体才能建立新城」
 	//
@@ -2048,7 +2048,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		//       在那边发的话，理性会凭空出现，守恒静默地破掉。
 		GrantCityCenterAndPalace(City);
 
-		// --- ⭐⭐ 建城的人就是第一任城主（H-99）---
+		// --- ⭐⭐ 建城的人就是第一任城主（Q-064）---
 		//
 		//   ⚠️ 必须在这里设，⭐ 不要留给调用方 —— 城主是城的固有属性，
 		//      ⭐⭐ 后续开拓者建城走的也是这一条，不该有第二处写法。
@@ -2200,7 +2200,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//      再摆目标层与战略层 —— ⏳ 战略层现在是占位，🔗 M8.2 换内容。
 	//
 	//   ⚠️ 战术层（建造）在下面的城市循环里记。
-	// ⚠️⚠️ **没有战略层** —— 🔗 H-53。
+	// ⚠️⚠️ **没有战略层** —— 🔗 旧 H-53。
 
 	// 顺序确定：按注册表槽位遍历，不按哈希 —— 保证模拟可复现
 	TArray<FCityHandle> AllCities;
@@ -2238,7 +2238,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		//       培养就白走一回合（M6.3-2b）。
 		StampUniqueDistricts();
 
-		// ⚠️⚠️ **没人造建筑、没人上专家岗**（🔗 H-53）。
+		// ⚠️⚠️ **没人造建筑、没人上专家岗**（🔗 旧 H-53）。
 		//    ⭐ 「上专家岗」那条尤其要记住：途径养成靠它 ——
 		//       ⚠️ 没有它**一个人都不会积累养成进度**。
 
@@ -2461,14 +2461,14 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️⚠️ 在此之前**没有任何东西让已有的文明去建城**，
 	//       ⭐ 600 回合长跑跑出「城市数峰值 = 0」才发现（第 13 次不报错地关着）。
 	//    ⚠️ 放在文明诞生**之后**：这一回合刚诞生的文明也该轮到它建城。
-	// ⚠️⚠️ **没有任何东西会去建城** —— 🔗 H-53。
+	// ⚠️⚠️ **没有任何东西会去建城** —— 🔗 旧 H-53。
 
 	// ⭐ 途径养成推进（M6.3-3）——
 	//    ⚠️ 放在城市结算**之后**：这一回合刚上岗的人应该算数。
 	// ⭐⭐ 2026-09-21：原本每回合推进途径养成进度 —— 养成整套已废除。
 
 	// ⚠️⚠️ **没人承载神性、没人晋升** —— ⭐ 国库的神性堆着没人接，
-	//    也没有人去突破。🔗 H-53。
+	//    也没有人去突破。🔗 旧 H-53。
 
 	// ⭐ 采集冷却推进（M5.1）。
 	// ⚠️ 放在城市结算**之后**：这一回合刚采过的地块要从下一回合才开始倒数，
@@ -2476,7 +2476,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 改良：2026-10-04 起瞬间建好（`XWImprove::Start`），没有在建工程要推进；派人去建由规则兜底做（AI d2）
 
-	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 H-53。
+	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 旧 H-53。
 
 	// ⭐ 贸易路线（M5.3）：商人走路、停留产出、踩出道路、渗透、回家
 	if (bAITradePlanning && !AIParams.bRuleAI)   // 规则兜底开着时由城主下令开商路（AI c3）

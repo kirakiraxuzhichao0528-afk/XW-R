@@ -280,7 +280,7 @@ struct FCivilization
 	/** 神迹闯关进度：神迹 Id → 过了几关（关数 = 档 + 1 就是通关；远古收尾盘点 R2） */
 	TMap<FName, int32> LandmarkTrials;
 
-	/** 神迹术式：先通关神迹拿到的 S / A（武将自带池，`SignatureSkills.csv`）。效果只是文字，中阶往上的槽才用得上（H-96；玩家介入 B-c） */
+	/** 神迹术式：先通关神迹拿到的 S / A（武将自带池，`SignatureSkills.csv`）。效果只是文字，中阶往上的槽才用得上（旧 H-96；玩家介入 B-c） */
 	TArray<FName> LandmarkSkills;
 
 	/** 玩家点了「先不管」的事件（`FPlayerEvent::PutOffKey`）：从挡回合降成提醒，情况变了 key 就跟着变（玩家介入 B-d） */

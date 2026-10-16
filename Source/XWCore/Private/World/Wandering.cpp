@@ -242,7 +242,7 @@ static bool PlaceNear(FPersonHandle Handle, int32 Center, FXWWorld& World)
  *
  * ⚠️⚠️ 进了队的人**不在地图上** —— ⭐ 没有这一步的话，城一没或一易主，
  *    他就会永远卡在一个看不见的地方，而那不报错。
- * ⏳ 眼下两种情况都走不到（AI 已删，没人打仗，🔗 H-53），⭐ 但路要先铺好。
+ * ⏳ 眼下两种情况都走不到（AI 已删，没人打仗，🔗 旧 H-53），⭐ 但路要先铺好。
  */
 static void ReleaseStaleImmigrants(FXWWorld& World)
 {

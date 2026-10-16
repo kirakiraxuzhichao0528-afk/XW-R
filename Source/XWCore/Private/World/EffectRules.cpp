@@ -89,7 +89,7 @@ namespace
 		}
 
 		// ⏳ `SourceSkillType` / `Direction` / `Filter` 现在没法比 ——
-		//    ⚠️ `FEffectInstance` 上还没有这三个字段（🔗 H-65）。
+		//    ⚠️ `FEffectInstance` 上还没有这三个字段（🔗 旧 H-65）。
 		//    ⭐ 写在这儿而不是悄悄跳过：**选择器有三项是哑的**。
 
 		return true;
@@ -227,7 +227,7 @@ bool IsEffectSuppressed(const FEffectInstance& Effect, const FBattleEffects& All
 	//      压制 —— ⭐ **存在但不参与结算**
 	//
 	// ⏳ 现在恒为 false —— ⚠️ 因为 `EStackPolicy::Suppress` 还没有内容在用，
-	//    ⭐ 而 `FEffectInstance` 上也还没有「被谁压制」那个字段（🔗 H-65）。
+	//    ⭐ 而 `FEffectInstance` 上也还没有「被谁压制」那个字段（🔗 旧 H-65）。
 	//    ⭐⭐ 函数先立在这儿，是为了**压制不会被顺手写进免疫里** ——
 	//       参照点名这三个不能共用一个函数。
 	(void)Effect;

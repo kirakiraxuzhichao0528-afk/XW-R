@@ -388,7 +388,7 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		Civ->WarWeariness = FMath::Min(Civ->WarWeariness + Lump, P.WearinessMax);
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
 
-		// 关系值（w3）：被宣战方记「对我宣战」；其余所有文明记「对别国宣战」——不分认不认识（H-152）
+		// 关系值（w3）：被宣战方记「对我宣战」；其余所有文明记「对别国宣战」——不分认不认识（Q-051）
 		XWRelations::AddOpinion(World, Target, By, EOpinionSource::WarOnUs, bSurprise ? P.OpinionWarOnUsSurprise : bHoly ? P.OpinionWarOnUsHoly : P.OpinionWarOnUsFormal);
 		TArray<FCivilizationHandle> Others;
 		Entities.ForEachCivilization([&Others](FCivilizationHandle H, const FCivilization&) { Others.Add(H); });

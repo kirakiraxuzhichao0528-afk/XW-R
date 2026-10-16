@@ -70,7 +70,7 @@ enum class ETradeResult : uint8
 	TooManyRoutes,      // 起点城的商路名额满了
 	NoCitizenToSend,    // 城里没人可派
 	Unreachable,        // ⚠️ 走不到
-	Guarded,            // 目标国对本国戒备，商队进不去（H-159）
+	Guarded,            // 目标国对本国戒备，商队进不去（旧 H-159）
 
 	Num
 };

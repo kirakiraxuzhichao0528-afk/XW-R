@@ -211,7 +211,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		}
 	}
 
-	// --- ⭐⭐ 安宁度压力（H-98）---
+	// --- ⭐⭐ 安宁度压力（旧 H-98）---
 	//
 	//   ⭐ 文明6 原值（风云变幻）。⚠️ 只有五档有值 —— 骚动 / 疯乱不比惶惑扣得多。
 	{
@@ -228,7 +228,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		Out.Contributions[(int32)ELoyaltyPressure::Serenity] = Value;
 	}
 
-	// --- ⭐⭐ 城主（H-99）---
+	// --- ⭐⭐ 城主（Q-064）---
 	//
 	//   ⚠️ 文明6 的 +8 贵在「总督只有几个」，⭐ 而本作**每座城都有城主** ——
 	//      ⏳ 所以这个数多半要重标，现在先照原值。
@@ -240,7 +240,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 			bHasGovernor ? Params.GovernorLoyalty : 0.0f;
 	}
 
-	// --- ⭐⭐ 信仰压力：城里信别的神的人（H-97）---
+	// --- ⭐⭐ 信仰压力：城里信别的神的人（旧 H-97）---
 	//
 	//   ⚠️ 2026-09-23：文明级次信仰已删，但**这一条不受影响** ——
 	//      ⭐ 它从头到尾只读 `FPerson::BelievedGod`，数的是**城里的人各信哪位神**。

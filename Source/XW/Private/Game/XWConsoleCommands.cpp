@@ -78,11 +78,11 @@
  *   进程跑完继续挂着，一直占着 `Binaries/Win64/*.dll` —— 下一次编译直接 **LNK1104**。
  *
  *   ⭐⭐ 开发日志里反复出现的「另一会话的 UnrealEditor-Cmd 占着 DLL」
- *      和 H-83 猜的「两个实例并发」，⚠️ 多半就是这么来的：
+ *      和 旧 H-83 猜的「两个实例并发」，⚠️ 多半就是这么来的：
  *      ⭐⭐⭐ **不是别人没关，是这条命令行关不掉。**
  *
  *   ⏳ 暂时的办法：跑完**手动杀进程**（`Stop-Process -Name UnrealEditor-Cmd`）。
- *      🔗 H-87
+ *      🔗 旧 H-87
  *
  * 【⚠️ 它们不进正式流程】只在控制台里手动敲。
  * ============================================================================
@@ -341,7 +341,7 @@ void RunSimulation(const TArray<FString>& Args)
 			ByClass[(int32)EResourceClass::Luxury]);
 	}
 
-	// --- ⭐⭐ 理性守恒审计（H-32）---
+	// --- ⭐⭐ 理性守恒审计（Q-031）---
 	//
 	//   ⚠️⚠️ 这一行是这条命令第二个存在理由。
 	//      ⭐ `XW.Core.ReasonConservation` 走的是**直开局**，
@@ -364,11 +364,11 @@ void RunSimulation(const TArray<FString>& Args)
 		else
 		{
 			UE_LOG(LogTemp, Error,
-				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog (H-32)."), Error);
+				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog (Q-031)."), Error);
 		}
 	}
 
-	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 H-54 / H-81）---
+	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 旧 H-54 / Q-032）---
 	//
 	//   ⚠️⚠️ 这条读数**专门盯一件事**：犹格的理性有没有跟上池子。
 	//      ⭐ 他的 `Reason` 是池余额的一份镜像（`SyncPlayerGodReason`），
@@ -447,12 +447,12 @@ void RunSimulation(const TArray<FString>& Args)
 				const FCity* City = World.GetCities().Find(CityHandle);
 				if (!City) { continue; }
 
-				// ⭐ 安宁度读数（H-98 步骤 2a）—— ⚠️ 此时**只算不接**，
+				// ⭐ 安宁度读数（旧 H-98 步骤 2a）—— ⚠️ 此时**只算不接**，
 				//    产出与增长还没被它影响，打出来是为了先验公式对不对。
 				const FCitySerenity Serenity =
 					XWSerenity::ComputeCitySerenity(CityHandle, World);
 
-				// ⭐ 城主读数（H-99）—— ⚠️ 空缺是合法状态，要能一眼看出来
+				// ⭐ 城主读数（Q-064）—— ⚠️ 空缺是合法状态，要能一眼看出来
 				const FPerson* Governor =
 					World.GetEntities().FindPerson(City->Governor);
 
@@ -468,7 +468,7 @@ void RunSimulation(const TArray<FString>& Args)
 						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
 							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));
 
-				// ⭐ 忠诚度读数（H-98 步骤 5）
+				// ⭐ 忠诚度读数（旧 H-98 步骤 5）
 				//   ⚠️⚠️ 逐项打出来，**不只打总值** —— ⭐ 忠诚度顶在 100 时，
 				//      光看总值**分不出"压力源生效了"和"压力源没接上"**。
 				const FLoyaltyBreakdown Pressure = XWLoyalty::Compute(CityHandle, World);
@@ -802,7 +802,7 @@ static void StepTurns(const TArray<FString>& Args)
 } // namespace
 
 
-/** ⭐ XW.Data.Reload —— 重读全部数据表（H-13，2026-09-26）。改完 `Content/XW/Data/` 里的表不用重新编译 */
+/** ⭐ XW.Data.Reload —— 重读全部数据表（旧 H-13，2026-09-26）。改完 `Content/XW/Data/` 里的表不用重新编译 */
 static void ReloadDataTables()
 {
 	TArray<FString> Names;

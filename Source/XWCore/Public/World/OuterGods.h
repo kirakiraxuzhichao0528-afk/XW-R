@@ -321,7 +321,7 @@ struct FOuterGodParams
 	int32 WhisperTurnsToFaith = 10;
 
 	/**
-	 * ⭐⭐ 选址的「陆地够多」容差（H-91，2026-09-21 用户定「离已有的神远一点」）。
+	 * ⭐⭐ 选址的「陆地够多」容差（旧 H-91，2026-09-21 用户定「离已有的神远一点」）。
 	 *
 	 * ```
 	 * 陆地数 ≥ 最优候选 × 这个比例   →  都算「够好」
@@ -366,7 +366,7 @@ using FNegotiationJudge = TFunction<FNegotiationOutcome(FGodHandle, FXWWorld&)>;
 /**
  * ⭐ 动手方式 —— ⚠️ 它们**不是并列的**，是随实力解锁的两档。
  *
- * ⚠️⚠️ **没有「杀死一位神」这一档** —— ⏳ 神会死，但会是另一套设计。🔗 H-4
+ * ⚠️⚠️ **没有「杀死一位神」这一档** —— ⏳ 神会死，但会是另一套设计。🔗 Q-045
  */
 enum class EExpulsion : uint8
 {
@@ -389,7 +389,7 @@ enum class EExpulsionResult : uint8
 	/** ⚠️ 没有这位神 */
 	NoSuchGod,
 
-	/** 打神挂起（H-142：以后做星空地图，照地面战斗准则）—— 拦截现在不开打 */
+	/** 打神挂起（Q-044：以后做星空地图，照地面战斗准则）—— 拦截现在不开打 */
 	Suspended,
 
 	/** ⚠️ 实力不够 —— ⭐ 准神数量没到门槛 */
@@ -448,7 +448,7 @@ namespace XWOuterGods
 	 *
 	 * ⚠️⚠️ **谈成谈崩都只到 `Star`**（用户定：神不落地）——
 	 *    ⭐ 两条结果**只差一个 `bDefiant` 标记**，
-	 *    ⏳ 谈崩没有后果，待重新设计。🔗 H-2
+	 *    ⏳ 谈崩没有后果，待重新设计。🔗 Q-042
 	 *
 	 * @return 交涉的结果
 	 */
@@ -502,7 +502,7 @@ namespace XWOuterGods
 	 * ⚠️ 找不到不重叠的落点会**打 Warning**并留空 —— ⭐ 静默的话，
 	 *    「这位神永远没人信」与「它还没到」长得一模一样。
 	 *
-	 * ⭐ 两个调用方：外神降临（`Arrive`），以及真开局给犹格投影（H-93）。
+	 * ⭐ 两个调用方：外神降临（`Arrive`），以及真开局给犹格投影（旧 H-93）。
 	 *
 	 * @return 投上了没有
 	 */
@@ -576,7 +576,7 @@ namespace XWOuterGods
 	 *
 	 * ```
 	 * Beyond   0        ⚠️ 还没到，不吵
-	 * Star     打折     ⏳ 这个折扣**没有参照物**，数值待重定（🔗 H-1）
+	 * Star     打折     ⏳ 这个折扣**没有参照物**，数值待重定（🔗 Q-040）
 	 * ```
 	 */
 	XWCORE_API float GetClamorScale(const FGod& God, const FOuterGodParams& Params);

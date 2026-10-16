@@ -21,7 +21,7 @@
  *      没有数值 —— 本轮已被这里取代。
  *
  * 【⭐ 为什么 JSON 读写在 `XW` 而结构体在 `XWCore`】
- *   ⚠️ `XWCore` **不依赖 `Json` 模块**（数据外置那条整体挂在重构日志 H-13）。
+ *   ⚠️ `XWCore` **不依赖 `Json` 模块**（数据外置那条整体挂在重构日志 旧 H-13）。
  *   ⭐ 而 `XW` 侧本来就在用 Json（`XWNewGameConfigIO` / `XWSaveFile`）——
  *      ⭐⭐ 结构体放 `XWCore` 是为了**将来生人时读得到**，
  *      读写放这儿只是"谁会解析 JSON"的问题，两件事不冲突。
@@ -39,7 +39,7 @@ namespace XWAuthoredCharacterIO
 	XW_API FString GetFilePath();
 
 	/**
-	 * 只给测试用：把读写指向另一个文件，传空串撤销（H-146）。
+	 * 只给测试用：把读写指向另一个文件，传空串撤销（旧 H-146）。
 	 * ⚠️ 测试不能碰真的 `Characters.json` —— 它是长跑的出生池，内容或顺序一变世界就分叉。
 	 */
 	XW_API void SetFilePathOverrideForTests(const FString& Path);
@@ -69,7 +69,7 @@ namespace XWAuthoredCharacterIO
 	 * ⚠️⚠️ **Id 用序号，不用名字** —— ⭐ 名字池再大也会撞，
 	 *    而 `SaveOne` 是**同名覆盖**：⭐⭐ 拿名字当 Id 的话，
 	 *    生 300 个只会剩下一百来个，而那个差额**不会报错**。
-	 *    ⏳ 名字重复本身挂在重构日志 H-23。
+	 *    ⏳ 名字重复本身挂在重构日志 Q-062。
 	 *
 	 * ⚠️ **追加**到已有文件后面，不清空。
 	 *

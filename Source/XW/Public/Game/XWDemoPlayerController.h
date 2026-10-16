@@ -288,7 +288,7 @@ public:
 	// ⚠️ 状态放在这里而不是放在某个控件里：视角比产出图标大，
 	//    ⭐ 以后地形迷雾、单位可见性都要读同一个。
 	// ⚠️⚠️ 现在切到文明视角**只有产出图标会消失，地形仍然全看得见** ——
-	//    `ApplyFog()` 全工程零调用，地图没有战争迷雾（挂起 H-76）。
+	//    `ApplyFog()` 全工程零调用，地图没有战争迷雾（挂起 旧 H-76）。
 
 	/** ⭐ 未设 = 自由视角 */
 	FCivilizationHandle GetViewpointCivilization() const { return ViewpointCiv; }

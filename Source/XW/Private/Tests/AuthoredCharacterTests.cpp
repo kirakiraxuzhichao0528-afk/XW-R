@@ -23,7 +23,7 @@
  *    里起不来），所以能测的部分就要测透。
  *
  * ⭐ 它真的写盘，但写的是测试专用的临时文件（`SetFilePathOverrideForTests`），
- *    不碰 `Saved/XW/Characters.json` —— 那是长跑的出生池，被重写过就会让长跑分叉（H-146）。
+ *    不碰 `Saved/XW/Characters.json` —— 那是长跑的出生池，被重写过就会让长跑分叉（旧 H-146）。
  * ============================================================================
  */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
@@ -35,7 +35,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 {
 	const FString TestId = TEXT("__TestCharacter__");
 
-	// 读写指向临时文件，跑完（含中途 return）撤销并删掉（H-146）
+	// 读写指向临时文件，跑完（含中途 return）撤销并删掉（旧 H-146）
 	const FString TempPath = FPaths::AutomationTransientDir() / TEXT("XW_AuthoredRoundTrip.json");
 	IFileManager::Get().Delete(*TempPath);
 	XWAuthoredCharacterIO::SetFilePathOverrideForTests(TempPath);

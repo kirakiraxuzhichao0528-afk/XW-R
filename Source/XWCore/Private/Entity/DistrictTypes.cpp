@@ -154,7 +154,7 @@ FYields GetBaseYields(EDistrictType Type)
 	case EDistrictType::HolySite:             Result.Set(EYieldType::Faith, 1.0f); break;
 	case EDistrictType::Campus:               Result.Set(EYieldType::Science, 1.0f); break;
 	case EDistrictType::Encampment:           Result.Set(EYieldType::Production, 1.0f); break;
-	// ⚠️ 2026-09-26：神性回廊（40 神性 / 回合）删除（H-101）。
+	// ⚠️ 2026-09-26：神性回廊（40 神性 / 回合）删除（旧 H-101）。
 	//    神性改由王庭 +2、旧日方尖碑 +3 起步（建筑核定表 B1）。
 	default:
 		// 保护区、政府广场没有区域基础产出

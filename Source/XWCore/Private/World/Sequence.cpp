@@ -154,7 +154,7 @@ EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
 	//      喂神性，⚠️⚠️ 而症状只是"这个文明的圣徒一直没出来"，**不报错**。
 	//
 	//   ⭐ 容量 2100 才当得上准神，而天生够的只有 1% ——
-	//      ⚠️ 差的那一截要靠安抚物补（🔗 挂起 H-6，那条链目前断着）。
+	//      ⚠️ 差的那一截要靠安抚物补（🔗 挂起 旧 H-6，那条链目前断着）。
 	if (Person->ReasonCapacity < Threshold)
 	{
 		return EBreakthroughResult::NotEnoughReason;
@@ -262,7 +262,7 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	}
 
 	// ⚠️ 2026-09-27（ER-6-11a d）：原来这里按途径表发主技能 / 领域（`GrantSkillsForRank`），随 `FPerson::Skills` 作废删除。
-	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式等 H-121。
+	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式等 旧 H-121。
 
 	// ⚠️ 2026-09-21：这里原本要把「沐浴神恩」那道门用掉（下一级重新沐浴）。
 	//    ⭐ 门已随养成废除，此处无事可做。
@@ -543,7 +543,7 @@ bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld
 
 	// ⚠️⚠️ 2026-09-21：**转途径暂时不做**（用户定）—— ⭐ 本函数零调用方。
 	//    ⚠️ 原先这里限定「沐浴神恩之后、突破之前」那一刻，而那道门随养成废除；
-	//    ⭐⭐ 真要重新启用，**时机判据得先重定**。🔗 H-94。
+	//    ⭐⭐ 真要重新启用，**时机判据得先重定**。🔗 旧 H-94。
 
 	// ⚠️ 必须**同序列等级**
 	if (Victim->Rank != Person->Rank) { return false; }

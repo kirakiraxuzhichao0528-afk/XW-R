@@ -23,8 +23,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-# 梳理完（文档框架第十节第 8 步）改成 True：未认领的代码、数据表、资产目录从警告升级为错误
-STRICT_CLAIMS = False
+# 未认领的代码单元、数据与文本表、Params.csv 的段算错误（2026-10-17 第 8 步打开）；资产目录始终是警告，等美术卡建起来
+STRICT_CLAIMS = True
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'DevDocs'
@@ -404,7 +404,8 @@ def check(cards, rep):
     if unclaimed['params']:
         rep.claim('未认领', f'Params.csv 有 {len(unclaimed["params"])} 段没有卡认领（清单见 2-Systems/_Lookup.md）')
     if unclaimed['assets']:
-        rep.claim('未认领', f'{len(unclaimed["assets"])} 个资产目录没有美术卡认领（清单见 2-Systems/_Lookup.md）')
+        # 资产目录等美术卡建起来再升级（2026-10-17 用户定），在那之前一直是警告
+        rep.warn('未认领', f'{len(unclaimed["assets"])} 个资产目录没有美术卡认领（清单见 2-Systems/_Lookup.md）')
     return by_id, claims, unclaimed, units
 
 
@@ -768,8 +769,10 @@ def gen_lookup(cards, claims, unclaimed, units, here):
         for k in keys:
             out.append(f'| `{k}` | {fmt(claims[k])} |\n')
     out.append('\n## 未认领\n\n')
-    level = '错误' if STRICT_CLAIMS else '警告'
-    out.append(f'现在算{level}。梳理完成后（文档框架第十节第 8 步）全部升级为错误。\n')
+    if STRICT_CLAIMS:
+        out.append('代码单元、数据与文本表、Params.csv 的段没有卡认领算错误（2026-10-17 第 8 步起）；资产目录等美术卡建起来之前算警告。\n')
+    else:
+        out.append('现在算警告。梳理完成后（文档框架第十节第 8 步）全部升级为错误。\n')
     for title, key in (('代码单元', 'code'), ('数据与文本表', 'data'), ('Params.csv 的段', 'params'), ('资产目录', 'assets')):
         items = unclaimed[key]
         out.append(f'\n### {title}（{len(items)}）\n\n')

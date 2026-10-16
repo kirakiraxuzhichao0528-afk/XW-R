@@ -102,7 +102,7 @@ float GetClamorScale(const FGod& God, const FOuterGodParams& Params)
 		//
 		//   ⏳⏳ `StarClamorRatio` **没有参照物**：⭐ 它是个折扣，
 		//      ⚠️ 但没有"全额"可打折 —— 现在只是"一个小于 1 的系数"，
-		//      **数值待重定**。🔗 H-1
+		//      **数值待重定**。🔗 Q-040
 		//   ⚠️ 别擅自改成 1.0：那会把整条响动曲线抬起来，是平衡改动。
 		return FMath::Clamp(Params.StarClamorRatio, 0.0f, 1.0f);
 	}
@@ -308,7 +308,7 @@ FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
 	// ⚠️⚠️ **谈成谈崩，它都只能挂在天上**（用户定：神不落地）。
 	//
 	//   ⚠️⚠️ **两条路只差一个 `bDefiant` 标记** ——
-	//      ⏳ 谈崩**没有后果**，待重新设计。🔗 H-2
+	//      ⏳ 谈崩**没有后果**，待重新设计。🔗 Q-042
 	//      ⭐ 标记本身照旧记下来：它还有两个消费者 ——
 	//         响动里的「拒绝交涉」那一项，以及「驱逐之后它会回来，
 	//         而回来的是同一位神」。
@@ -506,7 +506,7 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 
 	if (Candidates.Num() == 0) { return INDEX_NONE; }
 
-	// --- ⭐⭐ 两级排序（H-91，2026-09-21 用户定）---
+	// --- ⭐⭐ 两级排序（旧 H-91，2026-09-21 用户定）---
 	//
 	//   ① 陆地数 ≥ 最优 × 容差 的都算「够好」      ⭐ 用户定「优先陆地多」
 	//   ② 在「够好」里挑**离已有投影最远**的         ⭐ 用户定「离已有的神远一点」
@@ -689,7 +689,7 @@ int32 TickApproach(FXWWorld& World)
 }
 
 
-// ⚠️ 2026-09-27（ER-6-11d d1-d）：`SlayGod`（拿旧 3v3 演算器打神的临时替身）删除。打神挂起（H-142）：
+// ⚠️ 2026-09-27（ER-6-11d d1-d）：`SlayGod`（拿旧 3v3 演算器打神的临时替身）删除。打神挂起（Q-044）：
 //    以后做一张星空地图，照地面战斗的准则打，不设特别规则（用户定）。靠 Git 兜底。
 
 EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
@@ -751,7 +751,7 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 	}
 
 	// ⚠️⚠️ **没有「杀死一位神」这个手段** —— ⭐ 驱逐赶得走它，但赶不掉它。
-	//    ⏳ 神会死，但会是另一套设计。🔗 H-4
+	//    ⏳ 神会死，但会是另一套设计。🔗 Q-045
 
 	case EExpulsion::Intercept:
 	{
@@ -763,10 +763,10 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 
 		if (Attackers.Num() == 0) { return EExpulsionResult::NoAttackers; }
 
-		// ⚠️ 2026-09-27（ER-6-11d d1-d）：打神挂起（H-142）—— 旧的「临时场外替身 + 3v3 演算器」随演算器退役删除；
+		// ⚠️ 2026-09-27（ER-6-11d d1-d）：打神挂起（Q-044）—— 旧的「临时场外替身 + 3v3 演算器」随演算器退役删除；
 		//    以后做星空地图，照地面战斗的准则打（用户定）。现在拦截不开打。
 		(void)GodHandle;
-		UE_LOG(LogTemp, Log, TEXT("[XW] Intercepted %s: god fights on hold (H-142, waiting for the star map); no fight this time"), *God->Name);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Intercepted %s: god fights on hold (Q-044, waiting for the star map); no fight this time"), *God->Name);
 		return EExpulsionResult::Suspended;
 	}
 
@@ -853,7 +853,7 @@ int32 TickGodHunt(FXWWorld& World)
 		// ⚠️⚠️ 这个数与新尺子（猎手的力量 ≈ 1~35）**差一个数量级** ——
 		//    ⭐⭐ 于是这条判据实际是「**永远猎不了神**」。
 		//    ⚠️ 真打起来更糟：神的临时替身没有四维，是个 2100 血、**零伤害**的靶子。
-		//    🔗 H-54（神的战斗面板）。⚠️ 这条路现在根本不跑 —— 猎神要 AI。
+		//    🔗 旧 H-54（神的战斗面板）。⚠️ 这条路现在根本不跑 —— 猎神要 AI。
 		const float TheirPower = GetGodCombatPowerPlaceholder();
 
 		// --- ⭐⭐⭐ M8.3-7：收编 ⑦ 猎神 —— ⚠️ 与开战同一个判据 ---
@@ -870,7 +870,7 @@ int32 TickGodHunt(FXWWorld& World)
 			HuntCiv = Lead->Civilization;
 		}
 
-		// ⚠️ 判据只有**纯战力比** —— ⭐「该不该猎」那个决定要 AI（🔗 H-53）。
+		// ⚠️ 判据只有**纯战力比** —— ⭐「该不该猎」那个决定要 AI（🔗 旧 H-53）。
 		(void)HuntCiv;
 		if (TheirPower > 0.0f
 			&& MyPower < TheirPower * Params.GodHuntPowerRatio)

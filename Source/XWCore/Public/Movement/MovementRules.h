@@ -125,7 +125,7 @@ struct FMovementCostParams
 	 * 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）：离最近陆地 ≤ WadingMaxLandDistance 格的水格能走。
 	 * 进水格那一步耗尽本回合剩余移动力；回合开始时人在水上，移动力只有 1 —— 等于水上每回合一格。
 	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 按文明解锁填；`MovementParams`（商人、无主之人用）恒为 false
-	 *    —— 商人古典再下水（H-140）。
+	 *    —— 商人古典再下水（Q-030）。
 	 */
 	bool bCoastalWading = false;
 	int32 WadingMaxLandDistance;

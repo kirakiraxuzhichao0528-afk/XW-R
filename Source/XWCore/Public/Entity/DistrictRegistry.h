@@ -149,7 +149,7 @@ public:
 	FYields GetRangedYieldsFor(FCityHandle City, const FCityRegistry& Cities,
 		const FHexGrid& Grid, float* OutSerenity = nullptr) const;
 
-	/** ⭐ 这座城**自己的**建筑提供的安宁度之和（🔗 H-98）*/
+	/** ⭐ 这座城**自己的**建筑提供的安宁度之和（🔗 旧 H-98）*/
 	float GetCityBuildingSerenity(FCityHandle City) const;
 
 	/** 这座城自己的建筑每回合给的忠诚度之和（`FBuildingDef::LoyaltyPerTurn`） */
@@ -169,7 +169,7 @@ public:
 	 * ⭐⭐ 这座城有没有某项**能力**（BD-1-2）。
 	 *
 	 * ⚠️⚠️ **BD-1 阶段恒返回 false** —— 没有一栋楼填了 `Abilities`。
-	 *    ⭐ 这是预期行为，第一个真消费者在 BD-4-3（🔗 H-49 的征兵尾巴）。
+	 *    ⭐ 这是预期行为，第一个真消费者在 BD-4-3（🔗 旧 H-49 的征兵尾巴）。
 	 */
 	bool CityHasAbility(FCityHandle City, EBuildingAbility Ability) const;
 

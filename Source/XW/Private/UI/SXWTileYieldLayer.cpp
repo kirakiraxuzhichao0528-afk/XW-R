@@ -110,7 +110,7 @@ void SXWTileYieldLayer::RebuildCache(const FXWWorld& World, FCivilizationHandle 
 	//
 	// ⭐ 句柄未设 = **自由视角**，看全世界，什么都不过滤。
 	// ⚠️⚠️ 切到文明视角时**只有图标会消失，地形仍然全看得见** ——
-	//    `ApplyFog()` 零调用，地图没有战争迷雾（H-76）。
+	//    `ApplyFog()` 零调用，地图没有战争迷雾（旧 H-76）。
 	if (Viewpoint.IsSet())
 	{
 		if (const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewpoint))

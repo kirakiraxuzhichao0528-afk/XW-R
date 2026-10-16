@@ -23,7 +23,7 @@ public class XWCore : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
-			// ⭐ 2026-09-26（H-13 · ER-6-10）：数据表外置。Json 只依赖 Core（+ RapidJSON），不违反上面那条约束
+			// ⭐ 2026-09-26（旧 H-13 · ER-6-10）：数据表外置。Json 只依赖 Core（+ RapidJSON），不违反上面那条约束
 			"Json"
 		});
 

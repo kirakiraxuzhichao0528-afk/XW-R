@@ -287,7 +287,7 @@ int32 TickOccupation(FXWWorld& World)
 	TArray<FCityHandle> Unclaimed;
 	GetUnclaimedCities(World, Unclaimed);
 	{
-		// 无信仰之城也能被占（H-92，2026-10-02 用户定）：原来它没有任何出路
+		// 无信仰之城也能被占（旧 H-92，2026-10-02 用户定）：原来它没有任何出路
 		TArray<FCityHandle> Faithless;
 		GetFaithlessCities(World, Faithless);
 		Unclaimed.Append(Faithless);
@@ -636,7 +636,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	World.GetEntities().ReassignPerson(FounderHandle, Civ);
 
 	// ⭐ 用户定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）
-	// ⭐⭐ 开国者本人就是这座城的第一任城主（H-99）
+	// ⭐⭐ 开国者本人就是这座城的第一任城主（Q-064）
 	const FCityHandle City = World.FoundCityAt(Site, Civ, CivName, FounderHandle);
 
 	if (!City.IsSet())

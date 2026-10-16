@@ -23,7 +23,7 @@ class FXWWorld;
  *      ⭐⭐ 用户 2026-09-19 定：词条等 7b，跟途径能力一起设计。
  *
  *   ⚠️⚠️ 所以**现在一个效果都不会被施加** —— ⭐ 术式在 7b，
- *      而 7b 的内容又等着 H-35 重新设计。🔗 H-58。
+ *      而 7b 的内容又等着 旧 H-35 重新设计。🔗 旧 H-58。
  *
  * 【⭐⭐ 为什么先做骨架】
  *
@@ -331,7 +331,7 @@ struct FEffectInstance
 	/** ⭐ 自由标签：方向（造成/受到）、伤害类型过滤、词条名… */
 	TArray<FName> Tags;
 
-	// --- ⭐⭐ 2026-09-20（R29）补的三个 —— ⚠️ 前两个销掉 H-65 的一半 ---
+	// --- ⭐⭐ 2026-09-20（R29）补的三个 —— ⚠️ 前两个销掉 旧 H-65 的一半 ---
 
 	/**
 	 * ⭐ 这条修正在**哪一层**结算（加法 / 乘法 / 取强）。
@@ -411,7 +411,7 @@ struct FEffectInstance
 	 * ⭐⭐ 触发时要跑的指令（`Category == Trigger` 才有）。
 	 *
 	 * ⚠️ 2026-09-20 执行器上线时加的 —— ⭐ 在那之前 `Dispatch()` 触发之后
-	 *    **没有东西可执行**，那正是 🔗 H-58 的形状。
+	 *    **没有东西可执行**，那正是 🔗 旧 H-58 的形状。
 	 * ⚠️⚠️ 里面**不会有**嵌套的 `AddTrigger` —— 加载校验已经挡掉了。
 	 */
 	TArray<FEffectOp> SubOps;
@@ -609,7 +609,7 @@ public:
 	/** 可写的按 Id 找（叠加规则刷新旧效果用；ER-6-11g c3b） */
 	FEffectInstance* FindMutable(int32 Id);
 
-	// --- ⭐⭐⭐ 常驻修正的读取口（2026-09-20 R29，🔗 H-68）------------------
+	// --- ⭐⭐⭐ 常驻修正的读取口（2026-09-20 R29，🔗 旧 H-68）------------------
 	//
 	//   ⚠️⚠️ 在这一组之前，七个 `Modify*` 动词**挂上了实例但没人读** ——
 	//      ⭐ 症状是「术式发动了、日志也有，但数字没变」。
@@ -647,7 +647,7 @@ public:
 	 *
 	 * ⚠️ 返回的是**剩余伤害率总和**（`Magnitude × 剩余回合`），
 	 *    ⭐ 不是伤害值 —— 伤害值要过一遍伤害公式。
-	 * ⏳ 退出原因该记 `EExpireReason::UsesExhausted`（🔗 H-69 那条路还没通）。
+	 * ⏳ 退出原因该记 `EExpireReason::UsesExhausted`（🔗 Q-073 那条路还没通）。
 	 */
 	float DetonateRemaining(FPersonHandle Person, FName Tag, FPersonHandle OnlySource = FPersonHandle(), FName OnlySkill = NAME_None);
 

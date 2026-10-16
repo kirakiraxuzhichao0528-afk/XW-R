@@ -483,7 +483,7 @@ bool EvaluateConditions(const FEffectOp& Op, const FEffectContext& Ctx,
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 数值解析（5 种来源 + H-61 缩放）
+// ⭐⭐ 数值解析（5 种来源 + 旧 H-61 缩放）
 // ---------------------------------------------------------------------------
 float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 	FPersonHandle Target, EScalingAttribute Scaling)
@@ -526,7 +526,7 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 	}
 
-	// --- ⭐⭐⭐ H-61 的属性缩放 —— ⚠️ 这是 `GetAttributeScale()` **第一个调用方** ---
+	// --- ⭐⭐⭐ 旧 H-61 的属性缩放 —— ⚠️ 这是 `GetAttributeScale()` **第一个调用方** ---
 	//
 	//   ⭐ R20 落它的时候零调用，⚠️ 当时就写明「调它的是效果执行体」。
 	//   ⚠️ 对抗 vs 无对抗按**数值正负**分：⭐ 负数 = 在削对面 = 对抗类。
@@ -748,7 +748,7 @@ namespace
 			float Dealt = 0.0f;
 			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
-			Report.TotalDamage += Dealt;   // 被规避记 0（H-151）
+			Report.TotalDamage += Dealt;   // 被规避记 0（旧 H-151）
 			++Report.Executed;
 			return;
 		}
@@ -803,13 +803,13 @@ namespace
 			//   ⚠️⚠️ 我原来写的是「神性上限的一成 × 恢复率」—— ⭐ 那是**凭空造血**。
 			//      用户原话：「**率土是只能恢复伤病，没有其他上限限制**」。
 			//
-			//   ⭐⭐ 这条更正把 H-67 从「基数拍脑袋」变成了一条**结构规则**：
+			//   ⭐⭐ 这条更正把 旧 H-67 从「基数拍脑袋」变成了一条**结构规则**：
 			//      **上限就是伤兵池本身**，不需要另外设一个封顶。
 			//      ⚠️ 池子空了就一点也回不来 —— ⭐ 而那正是阶段 5 那套
 			//         「伤兵每战斗回合 ×0.87 会烂掉」想要的压力：
 			//         ⭐⭐ **拖得越久，能救回来的越少。**
 			//
-			//   ⭐⭐ R30 把基数也定了（🔗 H-67 结案）：
+			//   ⭐⭐ R30 把基数也定了（🔗 旧 H-67 结案）：
 			//      **恢复量 = 恢复率 × 施法者当前兵力 × `HealBaseRatio`**
 			//      ⚠️ 基数是**当前**兵力不是上限 —— ⭐ 率土就是这样：
 			//         打残了再治，治得就少。推导过程见 `CombatStats.h`。
@@ -824,7 +824,7 @@ namespace
 			// ⚠️⚠️ 基数要读**兵力的权威口径**（`FCombatStats::Troops`）——
 			//    ⭐ R30 我这里读的是裸字段，⚠️ 那时兵力还由血量喂，
 			//       两者对不上，结果恢复恒为 0。
-			//    ⭐⭐ H-52 之后两者已经是同一个数，⚠️ 但仍走 `GetStatsFor`：
+			//    ⭐⭐ 旧 H-52 之后两者已经是同一个数，⚠️ 但仍走 `GetStatsFor`：
 			//       它还会算失控、神话形态那些倍率。
 			const FPerson* Healer = World.GetEntities().FindPerson(Ctx.Caster);
 			const float CasterTroops = Healer
@@ -1106,7 +1106,7 @@ namespace
 		case EEffectVerb::DetonateStatus:
 		{
 			// ⭐ 「立即引爆剩余燃烧」= 把那条持续伤害**没烧完的部分**一次打完，
-			//    ⚠️ 然后移除它（⭐ 退出原因该记 `UsesExhausted`，🔗 H-69）。
+			//    ⚠️ 然后移除它（⭐ 退出原因该记 `UsesExhausted`，🔗 Q-073）。
 			// ER-6-11g c2：术式发动时只引爆本术式的那份；伤害走正常结算（策略类按智力、城墙、增减伤、交战都算）
 			if (!World.GetEntities().FindPerson(Target) || !World.GetEntities().FindPerson(Ctx.Caster)) { ++Report.NoTarget; return; }
 			const float Remaining = Ctx.SkillId.IsNone()
@@ -1139,7 +1139,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 
 	for (const FEffectOp& Op : Ops)
 	{
-		// --- ⭐⭐⭐ H-70：带节点的**非触发器** op 要**挂起来**，不当场跑 ---
+		// --- ⭐⭐⭐ 旧 H-70：带节点的**非触发器** op 要**挂起来**，不当场跑 ---
 		//
 		//   ⚠️⚠️ 缺口 ⑧ 当初的解法是给 op 加一个 `ListenEvent` 说明
 		//      「每回合」挂哪个节点 —— ⭐ 字段加了，

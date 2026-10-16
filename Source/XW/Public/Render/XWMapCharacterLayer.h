@@ -37,7 +37,7 @@ class FXWWorld;
  *      `RefreshFromWorld` 返回 false，⭐ 调用方据此把白膜层开回来 ——
  *      ⭐⭐ 「一个人都看不见」这个症状，这个工程已经踩过太多次。
  *
- * 【⚠️ 外观从哪来】`FXWWorld::GetOrRollAppearance()`（外观旁表，H-12），
+ * 【⚠️ 外观从哪来】`FXWWorld::GetOrRollAppearance()`（外观旁表，旧 H-12），
  *    经 `XWCM2DAppearance::ApplyToCharacter()` 翻成部件下标。
  *    ⭐ 旁表是**懒滚**的，所以这一层第一次看见某个人时才会滚出他的长相，
  *    ⚠️ 而那用的是独立随机流 —— **不会**因为"看了谁一眼"改变整局走向。

@@ -13,7 +13,7 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	case ESequenceRank::HighExtraordinary: return XWText::Ptr(TEXT("Enum.ESequenceRank.HighExtraordinary"));
 	case ESequenceRank::Saint:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Saint"));
 	case ESequenceRank::Angel:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Angel"));
-	case ESequenceRank::QuasiGod:          return XWText::Ptr(TEXT("Enum.ESequenceRank.QuasiGod"));   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（H-107）
+	case ESequenceRank::QuasiGod:          return XWText::Ptr(TEXT("Enum.ESequenceRank.QuasiGod"));   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（旧 H-107）
 	case ESequenceRank::God:               return XWText::Ptr(TEXT("Enum.ESequenceRank.God"));
 	default:                               return XWText::Ptr(TEXT("Enum.ESequenceRank.Default"));
 	}

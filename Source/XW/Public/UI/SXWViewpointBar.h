@@ -35,7 +35,7 @@ DECLARE_DELEGATE_OneParam(FOnXWViewpointSelected, FCivilizationHandle);
  *    ⭐ 状态住在 `AXWDemoPlayerController`，本控件只负责**显示与点击**。
  *
  * 【⚠️⚠️ 现在切到文明视角只有图标会消失，地形仍然全看得见】
- *    `ApplyFog()` 全工程零调用，地图根本没有战争迷雾（挂起 H-76）。
+ *    `ApplyFog()` 全工程零调用，地图根本没有战争迷雾（挂起 旧 H-76）。
  *    ⭐ 等迷雾接进渲染，地形与图标才会一起暗下去。
  *
  * 【文明名单是会变的】

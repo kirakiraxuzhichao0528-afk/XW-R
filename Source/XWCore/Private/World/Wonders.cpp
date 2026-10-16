@@ -416,7 +416,7 @@ FYields GetCityYields(const FXWWorld& World, FCityHandle CityHandle)
 			Total.Values[(int32)EYieldType::Science] += 1.0f;
 			Total.Values[(int32)EYieldType::Production] += 1.0f;
 		}
-		// 洗礼池：本城泛滥平原 信仰 +1（本作还没有洪水，先无条件给；防洪等灾害系统 H-141）
+		// 洗礼池：本城泛滥平原 信仰 +1（本作还没有洪水，先无条件给；防洪等灾害系统 Q-015）
 		if (bGreatBathCity && Tile.Feature == EFeatureType::Floodplains)
 		{
 			Total.Values[(int32)EYieldType::Faith] += 1.0f;

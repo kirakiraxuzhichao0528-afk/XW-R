@@ -289,7 +289,7 @@ namespace XWDiplomacy
 	XWCORE_API bool MayEnterTerritory(const FXWWorld& World, FPersonHandle Person, int32 Tile);
 
 	/**
-	 * 这个文明的商人能不能进这一格（H-159，2026-10-05 抽出来）：没归属、本国、交战国能进；对它戒备的国家不能进；
+	 * 这个文明的商人能不能进这一格（旧 H-159，2026-10-05 抽出来）：没归属、本国、交战国能进；对它戒备的国家不能进；
 	 * 其余能进（商人不受拓疆、开放边界限制）。`MayEnterTerritory` 对已登记的商人、开商路的检查 `XWTrade::CanEstablish` 都调它
 	 */
 	XWCORE_API bool MayTraderEnter(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile);

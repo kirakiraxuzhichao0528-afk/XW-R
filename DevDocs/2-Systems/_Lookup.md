@@ -9,7 +9,16 @@
 | 文件 | 卡片 |
 | --- | --- |
 | `XW:CharacterMaker2D/SXWCharacterMakerPanel` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
+| `XW:CharacterMaker2D/XWAuthoredCharacterIO` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCM2DAnimAsset` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCM2DAppearanceBridge` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCM2DCharacterActor` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCM2DCharacterComponent` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:CharacterMaker2D/XWCM2DMakerGameMode` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
+| `XW:CharacterMaker2D/XWCM2DRigAsset` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCM2DTypes` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:CharacterMaker2D/XWCharacterOrbitPawn` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
+| `XW:CharacterMaker2D/XWMakerStageGameMode` | [UI.CharacterMaker](../3-Art/UI/捏人界面.md) |
 | `XW:Frontend/XWFrontGameMode` | [BASE.Shell](BASE/游戏流程.md) |
 | `XW:Game/XWConsoleCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWDemoGameMode` | [BASE.Shell](BASE/游戏流程.md) |
@@ -17,13 +26,61 @@
 | `XW:Game/XWDevCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](BASE/游戏流程.md) |
 | `XW:Game/XWNewGameConfigIO` | [BASE.Save](BASE/存档.md) |
+| `XW:Game/XWNoticeLog` | [UI.LogPanel](../3-Art/UI/日志面板.md) |
 | `XW:Game/XWSaveFile` | [BASE.Save](BASE/存档.md) |
 | `XW:Game/XWSessionSubsystem` | [BASE.Shell](BASE/游戏流程.md) |
 | `XW:LLM/XWLLMAsk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMClient` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
+| `XW:Look/XWLookSubsystem` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:UI/SXWAdamChildPicker` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md) |
+| `XW:UI/SXWBattleBar` | [UI.BattleBar](../3-Art/UI/出手顺序条.md) |
+| `XW:UI/SXWCapitalPicker` | [UI.CapitalPicker](../3-Art/UI/选首都.md) |
+| `XW:UI/SXWCityPanel` | [UI.CityPanel](../3-Art/UI/城市面板.md) |
+| `XW:UI/SXWCraftPanel` | [UI.CraftPanel](../3-Art/UI/打造弹窗.md) |
+| `XW:UI/SXWDealTable` | [UI.DealTable](../3-Art/UI/谈判桌.md) |
+| `XW:UI/SXWDiploPanel` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
+| `XW:UI/SXWGameOverPanel` | [UI.GameOver](../3-Art/UI/失败画面.md) |
+| `XW:UI/SXWGameUI` | [UI.GameUI](../3-Art/UI/局内界面.md) |
+| `XW:UI/SXWLoadPage` | [UI.LoadPage](../3-Art/UI/读档页.md) |
+| `XW:UI/SXWLookPage` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
+| `XW:UI/SXWMainMenu` | [UI.MainMenu](../3-Art/UI/主菜单.md) |
+| `XW:UI/SXWMapGenPage` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
+| `XW:UI/SXWMapLabelLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
+| `XW:UI/SXWNewGameWizard` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
+| `XW:UI/SXWNewspaperPanel` | [UI.Newspaper](../3-Art/UI/报纸.md) |
+| `XW:UI/SXWNoticeCard` | [UI.NoticeCard](../3-Art/UI/布告.md) |
+| `XW:UI/SXWNoticeLog` | [UI.LogPanel](../3-Art/UI/日志面板.md) |
+| `XW:UI/SXWNotifyBar` | [UI.NotifyBar](../3-Art/UI/通知栏.md) |
+| `XW:UI/SXWOraclePanel` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/SXWPersonPanel` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `XW:UI/SXWPolicyPanel` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
+| `XW:UI/SXWPromotePanel` | [UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
+| `XW:UI/SXWSavePage` | [UI.SavePage](../3-Art/UI/存档页.md) |
+| `XW:UI/SXWSettingsPanel` | [UI.Settings](../3-Art/UI/设置.md) |
+| `XW:UI/SXWStarChart` | [UI.StarChart](../3-Art/UI/星位图.md) |
+| `XW:UI/SXWStoryView` | [UI.StoryView](../3-Art/UI/剧情界面.md) |
+| `XW:UI/SXWTileHighlightLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
+| `XW:UI/SXWTileResourceLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
+| `XW:UI/SXWTileYieldLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
+| `XW:UI/SXWTopBar` | [UI.TopBar](../3-Art/UI/顶栏.md) |
+| `XW:UI/SXWTrialPanel` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
+| `XW:UI/SXWViewpointBar` | [UI.ViewpointBar](../3-Art/UI/视角条.md) |
+| `XW:UI/SXWWorkshopPage` | [UI.Workshop](../3-Art/UI/工坊.md) |
+| `XW:UI/XWLeaderLines` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
+| `XW:UI/XWLens` | [UI.Lens](../3-Art/UI/透镜.md) |
+| `XW:UI/XWMapHighlights` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
+| `XW:UI/XWNoticeText` | [UI.NoticeCard](../3-Art/UI/布告.md) |
+| `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
+| `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](BASE/数据与参数.md) |
 | `XWCore:Core/XWId` | [BASE.Data](BASE/数据与参数.md) |
@@ -199,6 +256,7 @@
 | `XWEditorTools:AITree/SXWAITreePanel` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraph` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraphIO` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `XWEditorTools:ArtTest/XWArtTestLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:XWEditorToolsModule` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 
 ## 数据与文本表（Content/XW/ 之后的路径）
@@ -225,10 +283,12 @@
 | `Data/Equipment.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/EquipmentSets.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/Experiences.csv` | [BASE.Experience](BASE/经历.md) |
+| `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/Improvements.csv` | [LAND.Improvements](LAND/改良.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/LandmarkTrialRewards.csv` | [AGENT.Trials](AGENT/神迹闯关.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](LAND/外交.md) |
+| `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Names.csv` | [BASE.Person](BASE/人.md) |
@@ -242,6 +302,7 @@
 | `Data/PersonTemplates.json` | [BASE.Person](BASE/人.md) |
 | `Data/PlayerEvents.csv` | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |
 | `Data/Policies.json` | [LAND.Policy](LAND/政体与政令.md) |
+| `Data/Portrait.csv` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `Data/ProgressTree.json` | [LAND.Progress](LAND/星位图.md) |
 | `Data/Projects.csv` | [LAND.Projects](LAND/区域项目.md) |
 | `Data/PromotionRecipes.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
@@ -268,104 +329,46 @@
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Core.csv` | [BASE.Text](BASE/文本.md) |
+| `Text/zh-Hans/Data.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](BASE/文本.md) |
+| `Text/zh-Hans/Game.csv` | [UI.GameUI](../3-Art/UI/局内界面.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](LAND/地图生成.md) |
+| `Text/zh-Hans/Menu.csv` | [BASE.Shell](BASE/游戏流程.md) |
+| `Text/zh-Hans/Names.csv` | [BASE.Person](BASE/人.md) |
 | `Text/zh-Hans/Newspaper.csv` | [BASE.Newspaper](BASE/报纸.md) |
 | `Text/zh-Hans/Panels.csv` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `Text/zh-Hans/RenderParams.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `Text/zh-Hans/Settings.csv` | [BASE.Shell](BASE/游戏流程.md) |
+| `Text/zh-Hans/Skills.csv` | [OUTER.Skills](OUTER/术式.md) |
 
 ## 资产目录
 
-（无）
+| 文件 | 卡片 |
+| --- | --- |
+| `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `/Game/XW/KayKit` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 
 ## 未认领
 
-现在算警告。梳理完成后（文档框架第十节第 8 步）全部升级为错误。
+代码单元、数据与文本表、Params.csv 的段没有卡认领算错误（2026-10-17 第 8 步起）；资产目录等美术卡建起来之前算警告。
 
-### 代码单元（58）
+### 代码单元（0）
 
-- `XW:CharacterMaker2D/XWAuthoredCharacterIO`
-- `XW:CharacterMaker2D/XWCM2DAnimAsset`
-- `XW:CharacterMaker2D/XWCM2DAppearanceBridge`
-- `XW:CharacterMaker2D/XWCM2DCharacterActor`
-- `XW:CharacterMaker2D/XWCM2DCharacterComponent`
-- `XW:CharacterMaker2D/XWCM2DRigAsset`
-- `XW:CharacterMaker2D/XWCM2DTypes`
-- `XW:CharacterMaker2D/XWCharacterOrbitPawn`
-- `XW:CharacterMaker2D/XWMakerStageGameMode`
-- `XW:Game/XWNoticeLog`
-- `XW:Look/XWLookSubsystem`
-- `XW:Render/XWArtTestHex`
-- `XW:Render/XWMapCameraPawn`
-- `XW:Render/XWMapCharacterLayer`
-- `XW:Render/XWMapModels`
-- `XW:Render/XWMapRenderer`
-- `XW:Render/XWRenderParamTable`
-- `XW:UI/SXWAdamChildPicker`
-- `XW:UI/SXWBattleBar`
-- `XW:UI/SXWCapitalPicker`
-- `XW:UI/SXWCityPanel`
-- `XW:UI/SXWCraftPanel`
-- `XW:UI/SXWDealTable`
-- `XW:UI/SXWDiploPanel`
-- `XW:UI/SXWGameOverPanel`
-- `XW:UI/SXWGameUI`
-- `XW:UI/SXWLoadPage`
-- `XW:UI/SXWLookPage`
-- `XW:UI/SXWMainMenu`
-- `XW:UI/SXWMapGenPage`
-- `XW:UI/SXWMapLabelLayer`
-- `XW:UI/SXWNewGameWizard`
-- `XW:UI/SXWNewspaperPanel`
-- `XW:UI/SXWNoticeCard`
-- `XW:UI/SXWNoticeLog`
-- `XW:UI/SXWNotifyBar`
-- `XW:UI/SXWOraclePanel`
-- `XW:UI/SXWPolicyPanel`
-- `XW:UI/SXWPromotePanel`
-- `XW:UI/SXWSavePage`
-- `XW:UI/SXWSettingsPanel`
-- `XW:UI/SXWStarChart`
-- `XW:UI/SXWStoryView`
-- `XW:UI/SXWTileHighlightLayer`
-- `XW:UI/SXWTileResourceLayer`
-- `XW:UI/SXWTileYieldLayer`
-- `XW:UI/SXWTopBar`
-- `XW:UI/SXWTrialPanel`
-- `XW:UI/SXWViewpointBar`
-- `XW:UI/SXWWorkshopPage`
-- `XW:UI/XWLeaderLines`
-- `XW:UI/XWLens`
-- `XW:UI/XWMapHighlights`
-- `XW:UI/XWNoticeText`
-- `XW:UI/XWPortraitStudio`
-- `XW:UI/XWStyle`
-- `XW:UI/XWWidgets`
-- `XWEditorTools:ArtTest/XWArtTestLevelCommandlet`
+（无）
 
-### 数据与文本表（10）
+### 数据与文本表（0）
 
-- `Data/Fog.csv`
-- `Data/MapModels.csv`
-- `Data/Portrait.csv`
-- `Text/zh-Hans/Data.csv`
-- `Text/zh-Hans/Game.csv`
-- `Text/zh-Hans/Menu.csv`
-- `Text/zh-Hans/Names.csv`
-- `Text/zh-Hans/RenderParams.csv`
-- `Text/zh-Hans/Settings.csv`
-- `Text/zh-Hans/Skills.csv`
+（无）
 
 ### Params.csv 的段（0）
 
 （无）
 
-### 资产目录（12）
+### 资产目录（9）
 
 - `/Game/XW/ArtAssets`
-- `/Game/XW/CharacterMaker2D`
-- `/Game/XW/KayKit`
 - `/Game/XW/KayKitVoxel`
-- `/Game/XW/Looks`
 - `/Game/XW/Maps`
 - `/Game/XW/Materials`
 - `/Game/XW/UI`

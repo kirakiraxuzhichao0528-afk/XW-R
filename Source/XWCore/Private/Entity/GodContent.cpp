@@ -216,7 +216,7 @@ const TArray<FPathwayDef>& GetPathways()
 				D.Ranks[PathwayRankIndex((ER)R)].Title = GetSequenceTitle(D, (ER)R);
 			}
 
-			// ⏳ 特色区域全部留空 —— 用户 2026-09-20「待定，建筑那里再考虑」。🔗 H-60
+			// ⏳ 特色区域全部留空 —— 用户 2026-09-20「待定，建筑那里再考虑」。🔗 Q-038
 			//    ⚠️ 留空就等于「这条途径没有特色区域」，`XWWorld` 读的是
 			//       `UniqueDistrictName.IsEmpty()`，不会误建。
 
@@ -262,7 +262,7 @@ const TArray<FPathwayDef>& GetPathways()
 			//    A 能选中 B 的同名主技能，B 那条再选回 A，**无限递归**。
 			//    ⚠️ `FBattleEffects::MaxDispatchDepth` 拦得住崩溃，**但那是程序兜底不是规则**。
 			//
-			// ⏳ 「跳过全部准备回合」现在**无物可跳**（🔗 H-58）。
+			// ⏳ 「跳过全部准备回合」现在**无物可跳**（🔗 旧 H-58）。
 			//    ⭐ 用户：「之后会有啊术式库里很多」——**留着**。
 			D.SignatureSkill = Skill(
 				TEXT("Skill.Yog.Signature"), XWText::Ptr(TEXT("God.Yog.Signature.Name")),
@@ -1152,7 +1152,7 @@ const TArray<FPathwayDef>& GetPathways()
 		//      ⚠️ 不等打起来靠 `MaxDispatchDepth` 兜。
 		//
 		//   ⚠️⚠️ 故意用 `checkf` 而不是“跳过这条继续” ——
-		//      ⭐ 跟 H-13 定的「加载失败**硬失败不回退**」是同一条规矩：
+		//      ⭐ 跟 旧 H-13 定的「加载失败**硬失败不回退**」是同一条规矩：
 		//      ⭐⭐ 一条配错的术式悷悄悄不生效，比当场炸难查得多。
 		for (const FPathwayDef& Def : Out)
 		{
@@ -1257,7 +1257,7 @@ const TArray<FPantheonRelation>& GetRelations()
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 神的属性（2026-09-20 用户定，🔗 H-54）
+// ⭐⭐ 神的属性（2026-09-20 用户定，🔗 旧 H-54）
 // ---------------------------------------------------------------------------
 
 float GetGodDivinity(FName Pathway)
@@ -1303,7 +1303,7 @@ float GetGodDivinity(FName Pathway)
 		// ⭐⭐ 三柱神 —— ⚠️ 9000 / 6300 = **1.43**，高一档但同一量级。
 		//    ⭐ 设定上是必然的：外神都是莎布生的（世界观 §3），
 		//       三柱神是阿撒托斯梦境最初诞生的 —— **差一辈，不差一个数量级**。
-		//    ⏳ 莎布与奈亚本体未落地（🔗 H-82），现在只有犹格用这一档。
+		//    ⏳ 莎布与奈亚本体未落地（🔗 Q-033），现在只有犹格用这一档。
 		//    ⚠️ 值引用 `GetGodDivinityCeiling()` —— ⭐ 9000 只有**一处真值**：
 		//       它同时是神档的血上限，⚠️ 两边各写一个迟早对不上。
 		{ TEXT("Path.Yog"),     GetGodDivinityCeiling() },
@@ -1335,7 +1335,7 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 	const FPathwayDef* Def = FindPathway(Pathway);
 
 	// ⚠️ 途径查不到就只给底盘 —— ⭐ 一个**四维平均**的神，
-	//    不是一个四维全 0 的靶子（🔗 H-54 就是这么来的）。
+	//    不是一个四维全 0 的靶子（🔗 旧 H-54 就是这么来的）。
 	if (!Def)
 	{
 		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)

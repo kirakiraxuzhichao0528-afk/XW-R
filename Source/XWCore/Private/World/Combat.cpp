@@ -103,7 +103,7 @@ static float ClamorOf(const FPerson& Person, const FCombatParams& Params)
 
 void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 {
-	// ⭐⭐⭐ 这个函数**几乎不剩什么了**（2026-09-20 R31，🔗 H-52）。
+	// ⭐⭐⭐ 这个函数**几乎不剩什么了**（2026-09-20 R31，🔗 旧 H-52）。
 	//
 	//   ⚠️ 它原本干两件事：① 把 `CurrentHealth` 从 0 补满；② 夹上限。
 	//      ⭐ ① 随 `CurrentHealth` 一起没了 —— **神性天生就有值**（出生带 10），
@@ -128,7 +128,7 @@ float RollBaseDamage(FXWWorld& World)
 	const int32 Steps = FMath::Max(1, Params.BaseDamageRollSteps);
 	if (Steps == 1) { return Params.BaseDamageRollMin; }
 
-	// ⚠️⚠️ 必须走世界随机流 —— 🔗 H-48
+	// ⚠️⚠️ 必须走世界随机流 —— 🔗 旧 H-48
 	const int32 Pick = World.GetSimulationStream().RandRange(0, Steps - 1);
 
 	const float Span = Params.BaseDamageRollMax - Params.BaseDamageRollMin;
@@ -178,7 +178,7 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 	//   ```
 	//
 	//   ⚠️⚠️ 阵亡那份要**征兵（喂神性）**才补得回来 ——
-	//      ⭐ 而征兵链断着（🔗 H-49）。⚠️ 所以现在它就是永久的缺口，
+	//      ⭐ 而征兵链断着（🔗 旧 H-49）。⚠️ 所以现在它就是永久的缺口，
 	//         **那是中间状态，不是设计**。
 	Person.WoundedTroops += Lost * FMath::Clamp(Params.WoundedRatio, 0.0f, 1.0f);
 
@@ -808,7 +808,7 @@ void TickCombat(FXWWorld& World)
 	TickRecovery(World);
 	MonsterTickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
 	TickLandmarkHealing(World);        // 神迹回血（ER-4-5c）
-	// ⚠️ 没有开战决策（H-53）
+	// ⚠️ 没有开战决策（旧 H-53）
 	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
