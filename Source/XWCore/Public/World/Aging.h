@@ -12,7 +12,7 @@ struct FPerson;
 struct FAgingParams
 {
 	/** 几回合长一岁 */
-	int32 TurnsPerYear = 10;
+	int32 TurnsPerYear = 2;   // 2026-10-17 用户定 2 回合 1 年（原 10）
 	/** 凡人寿命的中值（岁） */
 	float MortalLifespan = 80.0f;
 	/** 凡人寿命上下浮动多少（岁）：每人出生就定，从他的句柄推出来，不动世界的随机流 */
