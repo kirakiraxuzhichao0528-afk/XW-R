@@ -289,7 +289,7 @@ PantheonCreeds.Creed.Slumber.2C.Description,本文明的人布道 +15%
 PantheonCreeds.Creed.Yellow.1A.Name,传诵
 PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
 PantheonCreeds.Creed.Yellow.1B.Name,黄衣之下
-PantheonCreeds.Creed.Yellow.1B.Description,每座城每回合忠诚度 +1
+PantheonCreeds.Creed.Yellow.1B.Description,每座城的人对本国认同每年 +2
 PantheonCreeds.Creed.Yellow.1C.Name,一个名字
 PantheonCreeds.Creed.Yellow.1C.Description,本国城被动传播权重 +0.5
 PantheonCreeds.Creed.Yellow.2A.Name,不可名状
@@ -343,7 +343,7 @@ PantheonCreeds.Creed.Torpor.1C.Description,本国人守信 +10%
 PantheonCreeds.Creed.Torpor.2A.Name,凝滞
 PantheonCreeds.Creed.Torpor.2A.Description,每座城住房 +1
 PantheonCreeds.Creed.Torpor.2B.Name,无风之地
-PantheonCreeds.Creed.Torpor.2B.Description,每座城每回合忠诚度 +2
+PantheonCreeds.Creed.Torpor.2B.Description,每座城的人对本国认同每年 +4
 PantheonCreeds.Creed.Torpor.2C.Name,久候
 PantheonCreeds.Creed.Torpor.2C.Description,本文明的人守信 +15%
 PantheonCreeds.Creed.Scale.1A.Name,新生
@@ -538,7 +538,7 @@ ProtagonistAbilities.Ability.Gate.Text,在两处各开一扇门：看得见的�
 ProtagonistAbilities.Ability.Seal.Name,门隙之狱·逐出此界
 ProtagonistAbilities.Ability.Seal.Text,把看得见的一个人（主角除外，自己人也行）关进门与门之间 Turns 回合：不在地图上、不能行动也不能被打，倒下的倒计时也停；到期放回原来那一格，被占了放最近的空格（5 圈内），都没有就再关一回合
 ProtagonistAbilities.Ability.Everywhere.Name,全在之身·无所不至
-ProtagonistAbilities.Ability.Everywhere.Text,出城时照样是在任的城主：城主加值照给、忠诚度「城主」照算、城的指令照样由他下（别的城主出城就不算在任）
+ProtagonistAbilities.Ability.Everywhere.Text,出城时照样是在任的城主：城主加值照给、倒戈投票时城主那份票照算、城的指令照样由他下（别的城主出城就不算在任）
 ProtagonistAbilities.Ability.Return.Name,门后归来·不灭之钥
 ProtagonistAbilities.Ability.Return.Text,死的那一刻回到首都城里（玩家看来是下一回合开头出现在首都），神性回满、装备术式序列都在，不换王；不限次数，第 n 次加 Clamor × n 响动
 
@@ -730,7 +730,7 @@ Palettes.Hair.A44A26.Name,红
 Governments.Gov.Tribe.Name,部族
 Governments.Gov.Tribe.CapitalLordTitle,族长
 Governments.Gov.Tribe.OtherLordTitle,头人
-Governments.Gov.Tribe.Legacy,族长：首都 +1 生产力（按力量）；头人：本城每回合 +1 忠诚（按力量）
+Governments.Gov.Tribe.Legacy,族长：首都 +1 生产力（按力量）；头人：本城的人对本国认同每年 +2（按力量）
 Governments.Gov.Shaman.Name,巫祝部族
 Governments.Gov.Shaman.CapitalLordTitle,大巫
 Governments.Gov.Shaman.Legacy,大巫（主角人在首都时）：首都 +1 生产力（按力量）、+1 神性（按智力）；城主空缺时由城里信本国主神、神性最高的人接任（神选）
@@ -763,7 +763,7 @@ Policies.Card.LandSurveyors.Effect,本城买地块便宜 20%（按该城城主�
 Policies.Card.Colonization.Name,扶持新城
 Policies.Card.Colonization.Effect,新城建成后前 10 回合，城主加成翻倍（回合数按力量）
 Policies.Card.Limitanei.Name,驻军守城
-Policies.Card.Limitanei.Effect,城里有守军时每回合 +2 忠诚度（按该城城主力量）
+Policies.Card.Limitanei.Effect,城里有守军时，本城的人对本国认同每年 +4（按该城城主力量）
 
 # ProgressTree.json nodes
 ProgressTree.Root.PrimalWorship.Name,原始崇拜

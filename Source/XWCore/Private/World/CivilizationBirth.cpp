@@ -341,7 +341,6 @@ int32 TickOccupation(FXWWorld& World)
 			City->Civilization = NewOwner;
 			City->bUnclaimed = false;
 			City->bFaithless = false;
-			City->Loyalty = 100.0f;
 
 			// ⚠️ 它不该顶着"首都"的身份进别人家 —— ⭐ 除非那个文明还没有首都
 			bool bOwnerHasCapital = false;

@@ -304,8 +304,8 @@
   {
    "Check": "CityStatGain",
    "City": "黄城",
-   "Stat": "Loyalty",
-   "Gain": 1
+   "Stat": "Identity",
+   "Gain": 2
   },
   {
    "Check": "CityStatGain",

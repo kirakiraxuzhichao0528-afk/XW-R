@@ -104,13 +104,12 @@ Combat,ContestedScaleMin,0.25,有对抗类效果的属性缩放下限
 Combat,ContestedScaleMax,2,有对抗类效果的属性缩放上限
 Combat,HealBaseRatio,0.1,恢复量 = 恢复率 × 施法者当前兵力 × 本系数 × 智力缩放
 Combat,MythicFormMultiplier,1.5,神话形态的战力乘多少
-Loyalty,MaxLoyalty,100,忠诚度上限
 Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）
-Loyalty,MaxChangePerTurn,5,每回合最多变动多少 —— 防止一回合从满到零
-Loyalty,GovernorLoyalty,8,有城主时每回合忠诚 +多少（文明6：有总督 +8）
 Loyalty,PullMaxPerYear,5,邻国吸引（重做落地 1e-2a）：外国 X 的公民压力大过本国时，城里每人对 X 的认同每年 + 两者之差，最多这么多
-Loyalty,YogFloor,50,犹格文明唯一的城忠诚度最低停在多少，不会叛离（主角坐镇；玩家介入 B-a，占位）
+Loyalty,GovernorShare,0.4,倒戈投票（重做落地 1e-2b）：城主占全城票的比例，其余市民平分；城主不在任时全归市民。政体第 5 步后按政体（用户定默认 0.4）
+Loyalty,DefectThreshold,0.5,倒向同一国的票超过这个比例就倒戈（用户定过半）
+Loyalty,LeanLoyaltyBelow,30,对王的忠诚低于这个才可能倒向外国，达到才算忠于本国（没有王时不看）
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
 Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
@@ -209,7 +208,7 @@ Faith,PassiveChancePerWeight,1,被动传播几率 = 权重和 × 这个百分数
 Faith,PassiveChanceCap,50,被动传播几率封顶（百分数）
 Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）；犹格文明的城不到期
 Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
-Faith,YogUnrestLoyaltyPerTurn,5,犹格文明的城信仰动荡期间忠诚度每回合再扣多少（受忠诚度下限；B-b，占位）
+Faith,YogUnrestIdentityPerYear,10,犹格文明的城信仰动荡期间，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度 5 改来）
 Promotion,Building,Shrine,在哪栋楼所在的城晋升（ER-6-11g a：祭坛）；人要是这座城的市民，或站在这栋楼所在区域的格上
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
@@ -228,11 +227,12 @@ LandmarkTrial,FailDivinityPerTier,10,神迹闯关没过：每人每档掉多少�
 Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
 Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
 Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平
-Diplomacy,WearinessFormalWar,1,正式宣战：宣战方厌战一次性涨多少（本国每城每回合忠诚度扣厌战值）
+Diplomacy,WearinessFormalWar,1,正式宣战：宣战方厌战一次性涨多少
 Diplomacy,WearinessSurpriseWar,1.5,突袭宣战：宣战方厌战一次性涨多少（文明6 突袭是正式的 150%）
 Diplomacy,WearinessPerWarTurn,0.1,自己宣的仗每打一回合，厌战涨多少（几场仗叠加）
 Diplomacy,WearinessRecoveryPerTurn,0.5,没有自己宣的仗时，厌战每回合回落多少
-Diplomacy,WearinessMax,6,厌战最多扣到每回合几点忠诚度
+Diplomacy,WearinessMax,6,厌战值最多涨到多少
+Diplomacy,WearinessIdentityPerYear,2,每点厌战每年扣本国各城的人对本国认同几点（重做落地 1e-2b：原每点每回合扣 1 忠诚度，用户定换算成每年）
 Diplomacy,FrictionPerBeliever,0.1,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）
 Diplomacy,FrictionPerPreacher,1,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少
 Diplomacy,FrictionPerUnrestCity,3,信仰摩擦：本国每有 1 座城因对方的神在信仰动荡，每回合涨多少

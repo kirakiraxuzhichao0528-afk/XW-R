@@ -14,8 +14,8 @@ const TCHAR* GetPolicyEffectTypeName(EPolicyEffectType Type)
 	case EPolicyEffectType::None:                        return XWText::Ptr(TEXT("Enum.EPolicyEffectType.None"));
 	case EPolicyEffectType::CapitalYield:                return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CapitalYield"));
 	case EPolicyEffectType::CityYield:                   return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CityYield"));
-	case EPolicyEffectType::CityLoyalty:                 return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CityLoyalty"));
-	case EPolicyEffectType::GarrisonLoyalty:             return XWText::Ptr(TEXT("Enum.EPolicyEffectType.GarrisonLoyalty"));
+	case EPolicyEffectType::CityIdentity:                return XWText::Ptr(TEXT("Enum.EPolicyEffectType.CityIdentity"));
+	case EPolicyEffectType::GarrisonIdentity:            return XWText::Ptr(TEXT("Enum.EPolicyEffectType.GarrisonIdentity"));
 	case EPolicyEffectType::TradeRouteGold:              return XWText::Ptr(TEXT("Enum.EPolicyEffectType.TradeRouteGold"));
 	case EPolicyEffectType::ImprovementYield:            return XWText::Ptr(TEXT("Enum.EPolicyEffectType.ImprovementYield"));
 	case EPolicyEffectType::UnitUpkeepReduction:         return XWText::Ptr(TEXT("Enum.EPolicyEffectType.UnitUpkeepReduction"));
@@ -33,8 +33,8 @@ const TCHAR* GetPolicyEffectTypeId(EPolicyEffectType Value)
 	case EPolicyEffectType::None: return TEXT("None");
 	case EPolicyEffectType::CapitalYield: return TEXT("CapitalYield");
 	case EPolicyEffectType::CityYield: return TEXT("CityYield");
-	case EPolicyEffectType::CityLoyalty: return TEXT("CityLoyalty");
-	case EPolicyEffectType::GarrisonLoyalty: return TEXT("GarrisonLoyalty");
+	case EPolicyEffectType::CityIdentity: return TEXT("CityIdentity");
+	case EPolicyEffectType::GarrisonIdentity: return TEXT("GarrisonIdentity");
 	case EPolicyEffectType::TradeRouteGold: return TEXT("TradeRouteGold");
 	case EPolicyEffectType::ImprovementYield: return TEXT("ImprovementYield");
 	case EPolicyEffectType::UnitUpkeepReduction: return TEXT("UnitUpkeepReduction");

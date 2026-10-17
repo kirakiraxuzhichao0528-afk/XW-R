@@ -479,20 +479,12 @@ void RunSimulation(const TArray<FString>& Args)
 						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
 							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));
 
-				// ⭐ 忠诚度读数（旧 H-98 步骤 5）
-				//   ⚠️⚠️ 逐项打出来，**不只打总值** —— ⭐ 忠诚度顶在 100 时，
-				//      光看总值**分不出"压力源生效了"和"压力源没接上"**。
-				const FLoyaltyBreakdown Pressure = XWLoyalty::Compute(CityHandle, World);
-				CityText += FString::Printf(
-					TEXT("(loyalty %.0f %s | citizens%+.1f serenity%+.0f governor%+.0f faith%+.0f buildings%+.0f government%+.1f)"),
-					City->Loyalty,
-					GetLoyaltyLevelId(GetLoyaltyLevel(City->Loyalty)),
-					Pressure.Contributions[(int32)ELoyaltyPressure::CitizenPressure],
-					Pressure.Contributions[(int32)ELoyaltyPressure::Serenity],
-					Pressure.Contributions[(int32)ELoyaltyPressure::Governor],
-					Pressure.Contributions[(int32)ELoyaltyPressure::FaithBalance],
-					Pressure.Contributions[(int32)ELoyaltyPressure::Buildings],
-					Pressure.Contributions[(int32)ELoyaltyPressure::Governance]);
+				// 倒戈读数（重做落地 1e-2b）：票最多的外国与票占比、本国照料（每年认同 +几）
+				const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);
+				const FCivilization* LeaningTo = World.GetEntities().FindCivilization(Poll.LeaningTo);
+				const FCityCare Care = XWLoyalty::GetCityCare(CityHandle, World);
+				CityText += FString::Printf(TEXT("(defect %.0f%%%s%s | care%+.1f)"),
+					Poll.Share * 100.0f, LeaningTo ? TEXT(" to ") : TEXT(""), LeaningTo ? *LeaningTo->Name : TEXT(""), Care.GetTotal());
 			}
 
 			// ⭐ 政体读数（2026-09-26：没有政体 = 律令前，还不能建第二座城）

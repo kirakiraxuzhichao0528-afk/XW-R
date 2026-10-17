@@ -42,8 +42,8 @@
 
   { "Do": "EndTurn" },
   { "Check": "Weariness", "Civ": 0, "Above": 1.09, "Below": 1.11 },
-  { "Check": "LoyaltyPressure", "City": "甲城", "Pressure": "WarWeariness", "Above": -1.11, "Below": -1.09 },
-  { "Check": "LoyaltyPressure", "City": "乙城", "Pressure": "WarWeariness", "Above": -0.01 },
+  { "Check": "CityCare", "City": "甲城", "Source": "WarWeariness", "Above": -2.21, "Below": -2.19 },
+  { "Check": "CityCare", "City": "乙城", "Source": "WarWeariness", "Above": -0.01 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace", "Expect": "NoOffer" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },

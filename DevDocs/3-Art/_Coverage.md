@@ -47,7 +47,7 @@
 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/LAND/改良.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Landmarks](../2-Systems/LAND/神迹.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Loyalty](../2-Systems/LAND/忠诚度.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
+| [LAND.Loyalty](../2-Systems/LAND/倒戈.md) | LAND | 部分 | 保留 | — | — |  |
 | [LAND.MapGen](../2-Systems/LAND/地图生成.md) | LAND | 在跑 | 保留 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Monsters](../2-Systems/LAND/怪物.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Policy](../2-Systems/LAND/政体与政令.md) | LAND | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |

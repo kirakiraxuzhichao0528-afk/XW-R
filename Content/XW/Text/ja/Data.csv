@@ -266,7 +266,7 @@ PantheonCreeds.Creed.Slumber.2C.Description,自文明の人の説法 +15%
 PantheonCreeds.Creed.Yellow.1A.Name,伝誦
 PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
 PantheonCreeds.Creed.Yellow.1B.Name,黄衣の下に
-PantheonCreeds.Creed.Yellow.1B.Description,各都市の忠誠度 毎ターン +1
+PantheonCreeds.Creed.Yellow.1B.Description,各都市の人々の自国への帰属意識 毎年 +2
 PantheonCreeds.Creed.Yellow.1C.Name,ひとつの名
 PantheonCreeds.Creed.Yellow.1C.Description,自国の都市の受動的な布教の重み +0.5
 PantheonCreeds.Creed.Yellow.2A.Name,名状しがたきもの
@@ -320,7 +320,7 @@ PantheonCreeds.Creed.Torpor.1C.Description,自国の人の信心 +10%
 PantheonCreeds.Creed.Torpor.2A.Name,停滞
 PantheonCreeds.Creed.Torpor.2A.Description,各都市の住居 +1
 PantheonCreeds.Creed.Torpor.2B.Name,無風の地
-PantheonCreeds.Creed.Torpor.2B.Description,各都市の忠誠度 毎ターン +2
+PantheonCreeds.Creed.Torpor.2B.Description,各都市の人々の自国への帰属意識 毎年 +4
 PantheonCreeds.Creed.Torpor.2C.Name,久しく待つ
 PantheonCreeds.Creed.Torpor.2C.Description,自文明の人の信心 +15%
 PantheonCreeds.Creed.Scale.1A.Name,新生
@@ -501,7 +501,7 @@ ProtagonistAbilities.Ability.Gate.Text,二か所にそれぞれ門を開く：�
 ProtagonistAbilities.Ability.Seal.Name,門隙之獄・逐出此界
 ProtagonistAbilities.Ability.Seal.Text,見えている一人（主人公以外、味方でもよい）を Turns ターンの間、門と門の狭間に閉じ込める：地図上にいなくなり、行動もできず攻撃も受けず、倒れた人の残りターンも止まる。期限が来ると元のマスへ戻す。埋まっていれば最も近い空きマス（5 周以内）へ、どこもなければもう 1 ターン閉じ込める
 ProtagonistAbilities.Ability.Everywhere.Name,全在之身・無所不至
-ProtagonistAbilities.Ability.Everywhere.Text,都市を出ていても在任の城主のまま：城主のボーナスはそのまま、忠誠度の「城主」もそのまま数え、都市の命令も引き続き彼が下す（他の城主は都市を出ると在任とみなされない）
+ProtagonistAbilities.Ability.Everywhere.Text,都市を出ていても在任の城主のまま：城主のボーナスはそのまま、寝返りの投票でも城主の票はそのまま数え、都市の命令も引き続き彼が下す（他の城主は都市を出ると在任とみなされない）
 ProtagonistAbilities.Ability.Return.Name,門後帰来・不滅之鍵
 ProtagonistAbilities.Ability.Return.Text,死んだ瞬間に首都へ戻る（プレイヤーからは次のターンの始めに首都に現れたように見える）。神性は満タンになり、装備・術式・序列はそのまま、王も替わらない。回数制限なし、n 回目には Clamor × n の喧騒が加わる
 Oracles.Oracle.Tutorial.Offering.Name,最初の供物
@@ -681,7 +681,7 @@ Palettes.Hair.A44A26.Name,赤
 Governments.Gov.Tribe.Name,部族
 Governments.Gov.Tribe.CapitalLordTitle,族長
 Governments.Gov.Tribe.OtherLordTitle,頭目
-Governments.Gov.Tribe.Legacy,族長：首都 +1 生産力（筋力による）。頭目：その都市の忠誠度 毎ターン +1（筋力による）
+Governments.Gov.Tribe.Legacy,族長：首都 +1 生産力（筋力による）。頭目：その都市の人々の自国への帰属意識 毎年 +2（筋力による）
 Governments.Gov.Shaman.Name,巫祝部族
 Governments.Gov.Shaman.CapitalLordTitle,大巫
 Governments.Gov.Shaman.Legacy,大巫（主人公が首都にいるとき）：首都 +1 生産力（筋力による）、+1 神性（知力による）。城主が空位のときは、都市で自国の主神を信じる者のうち神性が最も高い者が引き継ぐ（神選）
@@ -712,7 +712,7 @@ Policies.Card.LandSurveyors.Effect,その都市のマス購入が 20% 安くな�
 Policies.Card.Colonization.Name,新都市支援
 Policies.Card.Colonization.Effect,新しい都市が築かれてから 10 ターンの間、城主のボーナスが倍になる（ターン数は筋力による）
 Policies.Card.Limitanei.Name,駐屯守備
-Policies.Card.Limitanei.Effect,都市に守備兵がいるとき忠誠度 毎ターン +2（その都市の城主の筋力による）
+Policies.Card.Limitanei.Effect,都市に守備兵がいるとき、その都市の人々の自国への帰属意識 毎年 +4（その都市の城主の筋力による）
 ProgressTree.Root.PrimalWorship.Name,原始崇拝
 ProgressTree.Tech.Mining.Name,鉱業
 ProgressTree.Tech.AnimalHusbandry.Name,牧畜

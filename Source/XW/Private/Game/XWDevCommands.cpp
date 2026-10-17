@@ -1186,7 +1186,7 @@ namespace
 		for (const TPair<FCivilizationHandle, FString>& C : Civs)
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(C.Key);
-			if (Civ && Civ->WarWeariness > 0.0f) { XW_DEV_LOG(TEXT("  %s war weariness %.2f (loyalty %.2f per city per turn)"), *C.Value, Civ->WarWeariness, XWDiplomacy::GetWearinessLoyalty(World, C.Key)); }
+			if (Civ && Civ->WarWeariness > 0.0f) { XW_DEV_LOG(TEXT("  %s war weariness %.2f (identity %.2f per citizen per year)"), *C.Value, Civ->WarWeariness, XWDiplomacy::GetWearinessIdentity(World, C.Key)); }
 			for (const TPair<FCivilizationHandle, FString>& O : Civs)
 			{
 				const float F = XWDiplomacy::GetFaithFriction(World.GetEntities(), C.Key, O.Key);

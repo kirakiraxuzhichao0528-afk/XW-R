@@ -538,8 +538,8 @@
   {
    "Check": "CityStatGain",
    "City": "蛰城",
-   "Stat": "Loyalty",
-   "Gain": 2
+   "Stat": "Identity",
+   "Gain": 4
   },
   {
    "Check": "CityStatGain",

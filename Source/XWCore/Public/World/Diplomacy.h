@@ -173,8 +173,10 @@ struct FDiplomacyParams
 	float WearinessPerWarTurn = 0.1f;
 	/** 没有自己宣的仗时，厌战每回合回落多少 */
 	float WearinessRecoveryPerTurn = 0.5f;
-	/** 厌战最多扣到每回合几点忠诚度 */
+	/** 厌战值最多涨到多少 */
 	float WearinessMax = 6.0f;
+	/** 每点厌战每年扣本国各城的人对本国的认同几点（重做落地 1e-2b） */
+	float WearinessIdentityPerYear = 2.0f;
 
 	/** 信仰摩擦每回合涨多少：本国城里每个信对方神的人 / 对方每个正在本国城传教的人 / 本国每座因对方的神动荡的城 */
 	float FrictionPerBeliever = 0.1f;
@@ -339,5 +341,5 @@ namespace XWDiplomacy
 	XWCORE_API void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value);
 
 	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
-	XWCORE_API float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API float GetWearinessIdentity(const FXWWorld& World, FCivilizationHandle Civ);
 }

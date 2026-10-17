@@ -14,7 +14,6 @@
 #include "World/Chronicle.h"
 #include "World/Creeds.h"
 #include "World/Items.h"
-#include "World/Loyalty.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
@@ -166,22 +165,20 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 	return Standable > 0;
 }
 
-bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)
+bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
+	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner || !World.GetEntities().FindCivilization(NewOwner)) { return false; }
 	const FCivilizationHandle OldOwner = City->Civilization;
 	const bool bWasCapital = City->bIsCapital;
-	const FString CityName = City->Name;
-	if (!XWLoyalty::Defect(CityHandle, NewOwner, World)) { return false; }
 
-	City = World.GetCities().Find(CityHandle);
-	if (bConquest)
-	{
-		City->CapturedTurn = World.GetCurrentTurn();
-		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
-		XWRelations::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
-	}
+	// 市民跟着换文明：漏了的话「人属于甲、却在乙的城里」，按文明分组的统计（产出、守恒、认知）两边都算错且不报错
+	const TArray<FPersonHandle> People = City->Citizens;
+	for (FPersonHandle H : People) { World.GetEntities().ReassignPerson(H, NewOwner); }
+	City->Civilization = NewOwner;
+	// 领土不用单独改：FCity::OwnedTiles 就是唯一真相
+	World.RefreshKnowledge(OldOwner);
+	World.RefreshKnowledge(NewOwner);
 
 	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
 	{
@@ -202,6 +199,25 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 			if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
 		}
 		if (Best) { Best->bIsCapital = true; }
+	}
+
+	return true;
+}
+
+bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)
+{
+	FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
+	const FCivilizationHandle OldOwner = City->Civilization;
+	const FString CityName = City->Name;
+	if (!ChangeOwner(World, CityHandle, NewOwner)) { return false; }
+
+	City = World.GetCities().Find(CityHandle);
+	if (bConquest)
+	{
+		City->CapturedTurn = World.GetCurrentTurn();
+		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
+		XWRelations::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
 	}
 
 	const FCivilization* To = World.GetEntities().FindCivilization(NewOwner);

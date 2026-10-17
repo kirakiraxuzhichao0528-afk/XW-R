@@ -168,6 +168,7 @@ Enum.EBuildingPlacementResult.WrongDistrictType,不能建在这种区域上
 
 Enum.EChronicleKind.BarrierLifted,屏障撤去
 Enum.EChronicleKind.CityCaptured,城易主
+Enum.EChronicleKind.CityDefected,城倒戈
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭
@@ -557,21 +558,7 @@ Enum.ELiberateResult.NotJustCaptured,只有打下的那一回合能解放
 Enum.ELiberateResult.NotOneCityCivilization,只有犹格文明能解放城
 Enum.ELiberateResult.Ok,可以
 
-Enum.ELoyaltyLevel.Default,未知
-Enum.ELoyaltyLevel.Disloyal,离心
-Enum.ELoyaltyLevel.Loyal,忠诚
-Enum.ELoyaltyLevel.Unrest,失序
-Enum.ELoyaltyLevel.Wavering,动摇
 
-Enum.ELoyaltyPressure.Buildings,建筑
-Enum.ELoyaltyPressure.CitizenPressure,公民压力
-Enum.ELoyaltyPressure.Creeds,信条
-Enum.ELoyaltyPressure.Default,未知压力源
-Enum.ELoyaltyPressure.FaithBalance,信仰平衡
-Enum.ELoyaltyPressure.Governance,政体与政令
-Enum.ELoyaltyPressure.Governor,城主
-Enum.ELoyaltyPressure.Serenity,安宁度
-Enum.ELoyaltyPressure.WarWeariness,厌战
 
 Enum.EMonsterHabitat.Anywhere,各处
 Enum.EMonsterHabitat.Barrow,古冢
@@ -669,9 +656,9 @@ Enum.EPolicyChangeResult.UnknownGovernment,没有这个政体
 Enum.EPolicyChangeResult.WrongGovernmentKind,神权政体与神令只给犹格文明，AI 政体与政令犹格文明用不了
 
 Enum.EPolicyEffectType.CapitalYield,首都产出
-Enum.EPolicyEffectType.CityLoyalty,本城忠诚
+Enum.EPolicyEffectType.CityIdentity,本城认同
 Enum.EPolicyEffectType.CityYield,本城产出
-Enum.EPolicyEffectType.GarrisonLoyalty,有守军时忠诚
+Enum.EPolicyEffectType.GarrisonIdentity,有守军时认同
 Enum.EPolicyEffectType.ImprovementYield,每处改良产出
 Enum.EPolicyEffectType.NewCityLordBonusDouble,新城城主加成翻倍
 Enum.EPolicyEffectType.None,无

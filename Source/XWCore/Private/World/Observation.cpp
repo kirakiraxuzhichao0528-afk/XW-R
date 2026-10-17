@@ -1354,8 +1354,12 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.FoodNeeded = XWCityGrowth::GetFoodRequiredForNextPop(Out.Population, World.GrowthParams,
 		XWCreeds::GetEffect(World, City->Civilization, TEXT("GrowthFoodPercent")));
 	Out.Housing = City->Housing;
-	Out.Loyalty = City->Loyalty;
-	Out.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
+	{
+		const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);   // 倒戈（1e-2b）
+		const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
+		Out.LeaningTo = To ? To->Name : FString();
+		Out.DefectShare = Poll.Share;
+	}
 	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心（1e-1）
 	Out.Morale = Morale.Value;
 	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
@@ -1461,7 +1465,12 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		FCitySummary S;
 		S.Handle = H;
 		S.Population = City->GetPopulation();
-		S.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
+		{
+			const FDefectionPoll Poll = XWLoyalty::Poll(H, World);
+			const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
+			S.LeaningTo = To ? To->Name : FString();
+			S.DefectShare = Poll.Share;
+		}
 		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCityMorale(H, World).Level);
 		S.bUnrest = City->UnrestGod.IsSet();
 		S.bEngaged = XWCityDefense::IsEngaged(World, H);
@@ -1981,8 +1990,11 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	Me->SetNumberField(TEXT("food"), Round1(Obs.Food));
 	Me->SetNumberField(TEXT("foodNeeded"), Round1(Obs.FoodNeeded));
 	Me->SetNumberField(TEXT("housing"), Round1(Obs.Housing));
-	Me->SetNumberField(TEXT("loyalty"), Round1(Obs.Loyalty));
-	Me->SetStringField(TEXT("loyaltyLevel"), Obs.LoyaltyLevel);
+	if (!Obs.LeaningTo.IsEmpty())   // 倒戈：有人倒向别国才写
+	{
+		Me->SetStringField(TEXT("leaningTo"), Obs.LeaningTo);
+		Me->SetNumberField(TEXT("defectShare"), Round1(Obs.DefectShare * 100.0f));
+	}
 	Me->SetNumberField(TEXT("morale"), Round1(Obs.Morale));
 	Me->SetStringField(TEXT("moraleLevel"), Obs.SerenityLevel);
 	TSharedRef<FJsonObject> Yields = MakeShared<FJsonObject>();
@@ -2334,7 +2346,11 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		O->SetStringField(TEXT("name"), CityName(World, S.Handle));
 		if (City) { O->SetStringField(TEXT("governor"), PersonName(World, City->Governor)); }
 		O->SetNumberField(TEXT("population"), S.Population);
-		O->SetStringField(TEXT("loyaltyLevel"), S.LoyaltyLevel);
+		if (!S.LeaningTo.IsEmpty())
+		{
+			O->SetStringField(TEXT("leaningTo"), S.LeaningTo);
+			O->SetNumberField(TEXT("defectShare"), Round1(S.DefectShare * 100.0f));
+		}
 		O->SetStringField(TEXT("moraleLevel"), S.SerenityLevel);
 		if (S.bUnrest) { O->SetBoolField(TEXT("unrest"), true); }
 		if (S.bEngaged) { O->SetBoolField(TEXT("engaged"), true); }

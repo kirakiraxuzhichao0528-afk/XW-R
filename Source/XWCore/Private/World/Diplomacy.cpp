@@ -652,10 +652,10 @@ float GetFaithFriction(const FEntityRegistry& Entities, FCivilizationHandle From
 	return Civ ? Civ->FaithFriction.FindRef(Toward) : 0.0f;
 }
 
-float GetWearinessLoyalty(const FXWWorld& World, FCivilizationHandle Civ)
+float GetWearinessIdentity(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	return C ? -FMath::Min(C->WarWeariness, World.DiplomacyParams.WearinessMax) : 0.0f;
+	return C ? -FMath::Min(C->WarWeariness, World.DiplomacyParams.WearinessMax) * World.DiplomacyParams.WearinessIdentityPerYear : 0.0f;
 }
 
 

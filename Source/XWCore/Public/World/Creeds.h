@@ -96,7 +96,7 @@ namespace XWCreeds
 	 *           GrowthFoodPercent 人口增长所需食物 ±% · CampusScience 有学院的城 +科技 · CapitalAllYields 首都六项产出各 + ·
 	 *           CityCulture 每城 +文化 · CityProduction 每城 +生产力 · WaterCityFood 临水的城 +食物 ·
 	 *           PlainsGrasslandProduction 有人干活的平原 / 草原格 +生产力 · PersonMovement 本文明的人回合开始移动力 +（水上也加）
-	 *   B 城市：CitySerenity 每城安宁度 + · CapitalSerenity 首都安宁度 + · CityLoyalty 每城每回合忠诚度 + ·
+	 *   B 城市：CitySerenity 每城安宁度 + · CapitalSerenity 首都安宁度 + · CityIdentity 每城的人对本国认同每年 + ·
 	 *           WaterCityHousing 临水（市中心挨着海岸 / 湖泊 / 河流）的城住房 + · CityHousing 每城住房 + ·
 	 *           BorderCulturePercent 城界扩张所需文化 ±% · EngagedRecoveryBonus 交战期间城的恢复上限 + ·
 	 *           RepairCostPercent 修复改良的生产力 ±% · WallReductionBonus 城墙减伤 +N 个百分点（只对本来有城墙的城） ·

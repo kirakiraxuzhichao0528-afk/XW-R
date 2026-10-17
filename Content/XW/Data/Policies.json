@@ -1,5 +1,5 @@
 {
-	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 CapitalYield / CityYield / CityLoyalty / GarrisonLoyalty / TradeRouteGold / ImprovementYield / UnitUpkeepReduction / TilePurchaseDiscountPercent / NewCityLordBonusDouble，yield 填产出英文 Id（CapitalYield、CityYield、ImprovementYield 要写；不涉及产出就不写），scaleBy 填 None / Strength / Endurance / Intelligence / Agility；slot 填 Royal / City；succession 填 HighestIntellectPlusStrength / DivineChoice；awaitingSystem = 效果还没有系统接。神权政体（犹格文明专用，玩家介入 E-3a）：theocracy = true，counterpart 填对应的 AI 政体 Id（同一个节点解锁），slots 只填 Agrarian / Learning / Mystic（神令槽，神令在 DivineDecrees.csv），首都城主加成只在主角人在首都时生效",
+	"_comment": "政体与政令。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/王与城主.md、附表/星位图-远古.md；effects.type 填 CapitalYield / CityYield / CityIdentity / GarrisonIdentity / TradeRouteGold / ImprovementYield / UnitUpkeepReduction / TilePurchaseDiscountPercent / NewCityLordBonusDouble，yield 填产出英文 Id（CapitalYield、CityYield、ImprovementYield 要写；不涉及产出就不写），scaleBy 填 None / Strength / Endurance / Intelligence / Agility；slot 填 Royal / City；succession 填 HighestIntellectPlusStrength / DivineChoice；awaitingSystem = 效果还没有系统接。神权政体（犹格文明专用，玩家介入 E-3a）：theocracy = true，counterpart 填对应的 AI 政体 Id（同一个节点解锁），slots 只填 Agrarian / Learning / Mystic（神令槽，神令在 DivineDecrees.csv），首都城主加成只在主角人在首都时生效",
 	"governments": [
 		{
 			"id": "Gov.Tribe",
@@ -14,8 +14,8 @@
 			],
 			"otherLordEffects": [
 				{
-					"type": "CityLoyalty",
-					"value": 1,
+					"type": "CityIdentity",
+					"value": 2,
 					"scaleBy": "Strength"
 				}
 			],
@@ -202,8 +202,8 @@
 			"slot": "City",
 			"effects": [
 				{
-					"type": "GarrisonLoyalty",
-					"value": 2,
+					"type": "GarrisonIdentity",
+					"value": 4,
 					"scaleBy": "Strength"
 				}
 			],

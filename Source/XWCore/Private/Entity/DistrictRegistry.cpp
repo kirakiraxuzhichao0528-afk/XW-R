@@ -545,24 +545,24 @@ float FDistrictRegistry::GetCityBuildingSerenity(FCityHandle City) const
 	return Total;
 }
 
-float FDistrictRegistry::GetCityBuildingLoyalty(FCityHandle City) const
+float FDistrictRegistry::GetCityBuildingIdentity(FCityHandle City) const
 {
 	float Total = 0.0f;
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{
-			Total += Def.LoyaltyPerTurn;
+			Total += Def.IdentityPerYear;
 		});
 	return Total;
 }
 
-float FDistrictRegistry::GetCityBuildingCultureAtFullLoyalty(FCityHandle City) const
+float FDistrictRegistry::GetCityBuildingCultureWhenUndivided(FCityHandle City) const
 {
 	float Total = 0.0f;
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{
-			Total += Def.CultureAtFullLoyalty;
+			Total += Def.CultureWhenUndivided;
 		});
 	return Total;
 }

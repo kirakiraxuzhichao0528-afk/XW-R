@@ -615,7 +615,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		{
 			const FGod* God = World.GetGods().Find(City->UnrestGod);
 			Out.Defense.Add(XWText::Fmt(TEXT("CityPanel.Unrest"),
-				TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("Turn"), XWText::Int(World.GetCurrentTurn() - City->UnrestTurn + 1), TEXT("Multiplier"), XWText::Num(World.FaithParams.YogUnrestYieldMultiplier, 1), TEXT("Loyalty"), XWText::Num(World.FaithParams.YogUnrestLoyaltyPerTurn)));
+				TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("Turn"), XWText::Int(World.GetCurrentTurn() - City->UnrestTurn + 1), TEXT("Multiplier"), XWText::Num(World.FaithParams.YogUnrestYieldMultiplier, 1), TEXT("Identity"), XWText::Num(World.FaithParams.YogUnrestIdentityPerYear)));
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();   // 犹格没有迁徙（迁徙等于交出唯一的城，B-b）
 			E.Page = 3;
 			SetGroup(E, TEXT("Unrest"));

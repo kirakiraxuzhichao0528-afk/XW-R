@@ -153,6 +153,7 @@ Enum.EBuildingPlacementResult.UnknownBuilding,その建物はない
 Enum.EBuildingPlacementResult.WrongDistrictType,この区域には建てられない
 Enum.EChronicleKind.BarrierLifted,障壁の撤去
 Enum.EChronicleKind.CityCaptured,都市の陥落
+Enum.EChronicleKind.CityDefected,都市の寝返り
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡
@@ -509,20 +510,6 @@ Enum.ELiberateResult.NoOriginalOwner,都市を築いた文明がもういない�
 Enum.ELiberateResult.NotJustCaptured,解放できるのは攻め落としたそのターンだけ
 Enum.ELiberateResult.NotOneCityCivilization,都市を解放できるのはヨグの文明だけ
 Enum.ELiberateResult.Ok,可能
-Enum.ELoyaltyLevel.Default,不明
-Enum.ELoyaltyLevel.Disloyal,離反
-Enum.ELoyaltyLevel.Loyal,忠誠
-Enum.ELoyaltyLevel.Unrest,無秩序
-Enum.ELoyaltyLevel.Wavering,動揺
-Enum.ELoyaltyPressure.Buildings,建物
-Enum.ELoyaltyPressure.CitizenPressure,市民の圧力
-Enum.ELoyaltyPressure.Creeds,信条
-Enum.ELoyaltyPressure.Default,不明な圧力源
-Enum.ELoyaltyPressure.FaithBalance,信仰の均衡
-Enum.ELoyaltyPressure.Governance,政体と政令
-Enum.ELoyaltyPressure.Governor,城主
-Enum.ELoyaltyPressure.Serenity,安寧度
-Enum.ELoyaltyPressure.WarWeariness,厭戦
 Enum.EMonsterHabitat.Anywhere,どこでも
 Enum.EMonsterHabitat.Barrow,古塚
 Enum.EMonsterHabitat.Default,不明
@@ -609,9 +596,9 @@ Enum.EPolicyChangeResult.UnknownCard,その政令はない
 Enum.EPolicyChangeResult.UnknownGovernment,その政体はない
 Enum.EPolicyChangeResult.WrongGovernmentKind,神権政体と神勅はヨグの文明だけのもの。AI の政体と政令はヨグの文明には使えない
 Enum.EPolicyEffectType.CapitalYield,首都の産出
-Enum.EPolicyEffectType.CityLoyalty,この都市の忠誠
+Enum.EPolicyEffectType.CityIdentity,この都市の帰属意識
 Enum.EPolicyEffectType.CityYield,この都市の産出
-Enum.EPolicyEffectType.GarrisonLoyalty,守備隊がいるときの忠誠
+Enum.EPolicyEffectType.GarrisonIdentity,守備隊がいるときの帰属意識
 Enum.EPolicyEffectType.ImprovementYield,改良ごとの産出
 Enum.EPolicyEffectType.NewCityLordBonusDouble,新都市の城主ボーナスが倍
 Enum.EPolicyEffectType.None,なし

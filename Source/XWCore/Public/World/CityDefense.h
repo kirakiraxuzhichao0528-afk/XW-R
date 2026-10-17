@@ -50,7 +50,13 @@ namespace XWCityDefense
 	XWCORE_API bool IsSurrounded(const FXWWorld& World, FCityHandle City);
 
 	/**
-	 * 占城（d3-d）：城归新文明（= 吞并，走 `XWLoyalty::Defect`：城和城里的人一起换文明，忠诚度降到一半），
+	 * 城换主（占城与倒戈共用，重做落地 1e-2b）：城和城里现在的人一起换文明；吃掉的是原文明首都 → 原文明取剩下最早建的城当首都；
+	 * 新文明本来没首都才让它当
+	 */
+	XWCORE_API bool ChangeOwner(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner);
+
+	/**
+	 * 占城（d3-d）：城归新文明（= 吞并，走 `ChangeOwner`：城和城里的人一起换文明），
 	 * 记占下的回合（`bConquest = false` 时不记 → 不能摧毁；信仰动荡易主走这条，ER-6-11e d）；吞的是原文明首都 → 原文明取剩下最早建的城当首都；新文明本来没首都才让它当。编年史记「城易主」。
 	 */
 	XWCORE_API bool Capture(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner, bool bConquest = true, bool bLiberation = false);

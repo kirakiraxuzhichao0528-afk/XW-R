@@ -67,11 +67,11 @@ enum class EPolicyEffectType : uint8
 	/** 本城某一轴产出 +N（城镇建设、城主加成）。用 `Yield` 指定哪一轴 */
 	CityYield,
 
-	/** 本城每回合忠诚度 +N（部族：头人） */
-	CityLoyalty,
+	/** 本城的人对本国的认同每年 +N（部族：头人；重做落地 1e-2b 由每回合忠诚度改来） */
+	CityIdentity,
 
-	/** 城里有守军时每回合忠诚度 +N（驻军守城） */
-	GarrisonLoyalty,
+	/** 城里有守军时，本城的人对本国的认同每年 +N（驻军守城） */
+	GarrisonIdentity,
 
 	/** 每条从本城出发的商路额外 +N 金币（商队驿站） */
 	TradeRouteGold,

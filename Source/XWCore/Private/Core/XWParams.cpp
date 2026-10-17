@@ -204,13 +204,12 @@ namespace
 
 	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("MaxLoyalty"), P.MaxLoyalty);
 		V.Field(TEXT("CitizenPressureScale"), P.CitizenPressureScale);
 		V.Field(TEXT("CitizenPressureRange"), P.CitizenPressureRange);
-		V.Field(TEXT("MaxChangePerTurn"), P.MaxChangePerTurn);
-		V.Field(TEXT("GovernorLoyalty"), P.GovernorLoyalty);
 		V.Field(TEXT("PullMaxPerYear"), P.PullMaxPerYear);
-		V.Field(TEXT("YogFloor"), P.YogFloor);
+		V.Field(TEXT("GovernorShare"), P.GovernorShare);
+		V.Field(TEXT("DefectThreshold"), P.DefectThreshold);
+		V.Field(TEXT("LeanLoyaltyBelow"), P.LeanLoyaltyBelow);
 	}
 
 	void Visit(FAppealParams& P, FXWParamVisitor& V)
@@ -481,6 +480,7 @@ namespace
 		V.Field(TEXT("WearinessPerWarTurn"), P.WearinessPerWarTurn);
 		V.Field(TEXT("WearinessRecoveryPerTurn"), P.WearinessRecoveryPerTurn);
 		V.Field(TEXT("WearinessMax"), P.WearinessMax);
+		V.Field(TEXT("WearinessIdentityPerYear"), P.WearinessIdentityPerYear);
 		V.Field(TEXT("FrictionPerBeliever"), P.FrictionPerBeliever);
 		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
 		V.Field(TEXT("FrictionPerUnrestCity"), P.FrictionPerUnrestCity);
@@ -554,7 +554,7 @@ namespace
 		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
 		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);
 		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
-		V.Field(TEXT("YogUnrestLoyaltyPerTurn"), P.YogUnrestLoyaltyPerTurn);
+		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)

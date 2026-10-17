@@ -46,9 +46,10 @@ struct FFaithParams
 	/** 信仰动荡几回合没下令就按迁徙（e-d）；犹格文明的城不设到期（玩家介入 B-b） */
 	int32 UnrestTurns;
 
-	/** 犹格文明的城动荡期间：全部产出乘这个数、忠诚度每回合再扣这么多（受下限；B-b，占位） */
+	/** 犹格文明的城信仰动荡期间：全部产出乘这个数（B-b，占位） */
 	float YogUnrestYieldMultiplier;
-	float YogUnrestLoyaltyPerTurn;
+	/** 同上，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度改来） */
+	float YogUnrestIdentityPerYear;
 };
 
 /** 对信仰动荡下令的结果（e-d） */

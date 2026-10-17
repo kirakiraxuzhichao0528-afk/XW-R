@@ -10,7 +10,7 @@ flowchart LR
     LAND_City["城市<br/>LAND.City"]
     LAND_CityGrowth["城市成长与领土<br/>LAND.CityGrowth"]
     LAND_Governor["王与城主<br/>LAND.Governor"]
-    LAND_Loyalty["忠诚度<br/>LAND.Loyalty"]
+    LAND_Loyalty["倒戈<br/>LAND.Loyalty"]
     LAND_Production["生产<br/>LAND.Production"]
     LAND_Serenity["民心<br/>LAND.Serenity"]
   end
@@ -54,7 +54,6 @@ flowchart LR
   class LAND_Government redo
   class LAND_Governor redo
   class LAND_Improvements redo
-  class LAND_Loyalty drop
   class LAND_Monsters redo
   class LAND_Policy drop
   class LAND_Production redo

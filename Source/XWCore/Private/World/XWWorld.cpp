@@ -96,7 +96,6 @@ void FXWWorld::Reset()
 	PersonJobs.Reset();
 	Network.Reset();
 	PenetrationLedger.Reset();
-	LastLoyaltyReport.Reset();
 	DirtyAppealTiles.Reset();
 	Entities.Reset();
 	Cities.Reset();
@@ -1788,14 +1787,10 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- 建筑：忠诚度满时的额外文化（2026-09-26，旧日方尖碑 +1）---
-	if (const FCity* CityData = Cities.Find(City))
+	// --- 建筑：全城没有人倒向别国时的额外文化（旧日方尖碑 +1；原「忠诚度满时」，重做落地 1e-2b）---
+	if (const float Undivided = Districts.GetCityBuildingCultureWhenUndivided(City); Undivided > 0.0f && XWLoyalty::Poll(City, *this).Share <= 0.0f)
 	{
-		if (CityData->Loyalty >= LoyaltyParams.MaxLoyalty - KINDA_SMALL_NUMBER)
-		{
-			Total.Values[(int32)EYieldType::Culture] +=
-				Districts.GetCityBuildingCultureAtFullLoyalty(City);
-		}
+		Total.Values[(int32)EYieldType::Culture] += Undivided;
 	}
 
 	// --- ⭐⭐ 别的城投射过来的产出（BD-1-3）---
@@ -1927,22 +1922,8 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 
 	// --- ⭐⭐ 忠诚度的产出惩罚（旧 H-98 步骤 5）---
 	//
-	//   ⚠️⚠️ 与安宁度那一段**形态不同**：⭐ 这四档扣的是**所有产出**（含食物），
-	//      ⭐⭐ 而且失序档是 **×0** —— 城市完全瘫痪。
-	//   ⚠️ 放在安宁度**之后** —— ⭐ 两者是**相乘**的：
-	//      安宁度差导致忠诚度掉，忠诚度掉又再扣一层，这是文明6 的本意。
-	//   ⭐ 现在不挂开关：⚠️ 实测忠诚度都在 100（忠诚档，无惩罚），
-	//      ⭐⭐ 所以接上去**当下不改变任何数** —— 等它真掉下来才生效。
 	if (const FCity* LoyaltyCity = Cities.Find(City))
 	{
-		const FLoyaltyEffect Effect =
-			GetLoyaltyEffect(GetLoyaltyLevel(LoyaltyCity->Loyalty));
-
-		if (Effect.YieldMultiplier != 1.0f)
-		{
-			for (float& Value : Total.Values) { Value *= Effect.YieldMultiplier; }
-		}
-
 		// 犹格文明的城信仰动荡拖着：全部产出受罚（玩家介入 B-b）
 		if (LoyaltyCity->UnrestGod.IsSet() && IsPlayerControlled(LoyaltyCity->Civilization))
 		{
@@ -2357,11 +2338,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		{
 			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）
 		}
-		if (const FCity* LoyaltyCity = Cities.Find(CityHandle))
-		{
-			ExternalGrowth *=
-				GetLoyaltyEffect(GetLoyaltyLevel(LoyaltyCity->Loyalty)).GrowthMultiplier;
-		}
 		if (XWRituals::GetPrayer(*this, CityHandle) == EPrayerKind::Growth)   // 祈愿「增长」（D-2b）
 		{
 			ExternalGrowth *= 1.0f + RitualParams.PrayerGrowthPercent / 100.0f;
@@ -2471,7 +2447,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
-		XWLoyalty::TickYear(*this);          // 倒戈：邻国吸引、本国照料写进认同（1e-2a）
+		XWLoyalty::TickYear(*this);          // 倒戈：邻国吸引、本国照料写进认同，再投票（1e-2）
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 	}
@@ -2532,11 +2508,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);
 
-	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落 —— 在忠诚度之前，厌战当回合就扣
+	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落
 	XWDiplomacy::TickDiplomacy(*this);
-
-	// ⭐⭐ 忠诚度（M5.4）—— 玩家不动兵颠覆一个文明的主干道
-	XWLoyalty::TickLoyalty(*this);
 
 	// ⭐⭐ 犹格的理性 = 池子余额 —— ⚠️ **必须在状态推进之前**：
 	//    ⭐ 下一行读的就是清醒度，而清醒度的分子正是这一栏。

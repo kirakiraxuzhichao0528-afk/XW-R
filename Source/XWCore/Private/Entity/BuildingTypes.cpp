@@ -64,7 +64,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"),
 			TEXT("MutexGroup"), TEXT("Abilities"), TEXT("Points"), TEXT("Yields"), TEXT("Housing"), TEXT("SpecialistSlots"),
-			TEXT("Serenity"), TEXT("LoyaltyPerTurn"), TEXT("CultureAtFullLoyalty"), TEXT("StorageSlots"), TEXT("EffectRange"),
+			TEXT("Serenity"), TEXT("IdentityPerYear"), TEXT("CultureWhenUndivided"), TEXT("StorageSlots"), TEXT("EffectRange"),
 			TEXT("RangedYields"), TEXT("RangedSerenity"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("PowerCost"),
 			TEXT("PowerOutput"), TEXT("PowerPerFuel"), TEXT("FuelResource"), TEXT("PoweredYields"), TEXT("PoweredSerenity"),
 			TEXT("PoweredRangedSerenity"), TEXT("TradeRouteCapacity"), TEXT("GovernorBonus"), TEXT("StrategicCapacityBonus"),
@@ -129,8 +129,8 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("SpecialistSlots")), D.SpecialistSlots, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Serenity")), D.Serenity, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("LoyaltyPerTurn")), D.LoyaltyPerTurn, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("CultureAtFullLoyalty")), D.CultureAtFullLoyalty, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("IdentityPerYear")), D.IdentityPerYear, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("CultureWhenUndivided")), D.CultureWhenUndivided, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("StorageSlots")), D.StorageSlots, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("EffectRange")), D.EffectRange, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("RangedSerenity")), D.RangedSerenity, OutErrors);

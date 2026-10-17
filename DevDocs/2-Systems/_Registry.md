@@ -53,7 +53,7 @@
 | [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor |  | 重做 | 在跑 |
 | [LAND.Improvements](LAND/改良.md) | 改良 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving | Improvements.csv | 重做 | 在跑 |
 | [LAND.Landmarks](LAND/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
-| [LAND.Loyalty](LAND/忠诚度.md) | 忠诚度 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 删除 | 在跑 |
+| [LAND.Loyalty](LAND/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |
 | [LAND.MapGen](LAND/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
 | [LAND.Monsters](LAND/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>Params.csv#Monster | 重做 | 在跑 |
 | [LAND.Policy](LAND/政体与政令.md) | 政体与政令 | L3 | LAND.Progress | XWCore: Progress/PolicySystem<br>XWCore: Progress/PolicyTypes<br>XWCore: Progress/PolicyContent | Policies.json<br>Params.csv#Policy | 删除 | 在跑 |

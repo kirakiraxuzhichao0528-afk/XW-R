@@ -238,8 +238,9 @@ struct FCityObservation
 	float Food = 0.0f;
 	float FoodNeeded = 0.0f;
 	float Housing = 0.0f;
-	float Loyalty = 0.0f;
-	FString LoyaltyLevel;
+	/** 倒戈投票（1e-2b 起取代忠诚度）：票最多的外国与它的票占比；没人倒向别国时为空、0 */
+	FString LeaningTo;
+	float DefectShare = 0.0f;
 	/** 民心 0~100（1e-1 起取代安宁盈余） */
 	float Morale = 50.0f;
 	FString SerenityLevel;
@@ -285,7 +286,8 @@ struct FCitySummary
 {
 	FCityHandle Handle;
 	int32 Population = 0;
-	FString LoyaltyLevel;
+	FString LeaningTo;
+	float DefectShare = 0.0f;
 	FString SerenityLevel;
 	bool bUnrest = false;
 	bool bEngaged = false;

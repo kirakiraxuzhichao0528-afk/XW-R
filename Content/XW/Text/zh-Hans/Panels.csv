@@ -149,7 +149,7 @@ CityPanel.Teleport,{Name} ——传送出去
 CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
 CityPanel.TruthQuestion,有问必答：{Question}
 CityPanel.Turns,{Turns} 回合
-CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、忠诚度每回合 −{Loyalty}
+CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
 CityPanel.VaultEmpty,库里没有东西
 CityPanel.Walls,城墙：有 · 减伤 {Percent}%
 CityPanel.Work,{Name} ——耕…
@@ -284,7 +284,7 @@ DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
 DiploPanel.ViewDeal,看交易
-DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国厌战 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，每城每回合忠诚度扣厌战值）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
+DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国厌战 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，每年按厌战值扣本国各城的人对本国的认同）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
 DiploPanel.WhyAlreadySent,已经派过代表团
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要
 DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不了戒备

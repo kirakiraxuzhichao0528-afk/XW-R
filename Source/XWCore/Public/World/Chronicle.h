@@ -70,6 +70,7 @@ enum class EChronicleKind : uint8
 	OracleExpired,     // 神谕到期没完成：同上，对方名 = 牌名、Count = 进度
 	OracleBacklash,    // 神谕反噬（玩家介入 D-3c）：同上，对方名 = 牌名与罚了什么、Count = 等级（0 = 只警告）
 	Preached,          // 传教（玩家介入 E-6c1）：Civ 传教者的文明、OtherCiv 城的主人、Person、City、主角名 = 传教者、对方名 = 城名、Tile；Count = 转过来几人，打断 = -1、Id = 原因
+	CityDefected,      // 城倒戈（重做落地 1e-2b）：City、主角名 = 城名、Civ = 新主人、OtherCiv = 原主人
 
 	Num
 };

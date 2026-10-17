@@ -172,20 +172,6 @@ struct FCity
 	 */
 	TArray<FPersonHandle> ImmigrantQueue;
 
-	/**
-	 * ⭐⭐ 忠诚度（L2-7，M5.4）。0 ~ 100，初始满。
-	 *
-	 * ⭐ 归零 = 叛离。这是**玩家不动兵就能颠覆一个文明**的唯一数值载体。
-	 */
-	float Loyalty = 100.0f;
-
-	/**
-	 * ⭐ 玩家的城**免疫**忠诚度（L2-7 已定）。
-	 *
-	 * ⚠️ 用一个开关而不是"把压力算出来再忽略" ——
-	 *    后者会在面板上显示一个吓人但毫无意义的数字。
-	 */
-	bool bImmuneToLoyalty = false;
 
 	/**
 	 * 市民 → 他工作的地块。
@@ -290,8 +276,6 @@ struct FCity
 		Ar << City.OwnedTiles;
 		Ar << City.Citizens;
 		Ar << City.ImmigrantQueue;   // ⚠️ XY-9 —— SaveStateVersion 11 → 12
-		Ar << City.Loyalty;
-		Ar << City.bImmuneToLoyalty;
 		XWArchive::SerializeSorted(Ar, City.WorkAssignments);
 		Ar << City.FoodStockpile;
 		Ar << City.Housing;

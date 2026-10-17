@@ -8,7 +8,7 @@ Creed.Slumber.2A,Path.Slumber,2,Output,WaterTileFood,1
 Creed.Slumber.2B,Path.Slumber,2,City,CitySerenity|GrowthFoodPercent,2|10
 Creed.Slumber.2C,Path.Slumber,2,Faith,PreachPercent,15
 Creed.Yellow.1A,Path.Yellow,1,Output,CapitalCulture,2
-Creed.Yellow.1B,Path.Yellow,1,City,CityLoyalty,1
+Creed.Yellow.1B,Path.Yellow,1,City,CityIdentity,2
 Creed.Yellow.1C,Path.Yellow,1,Faith,OwnPassiveWeight,0.5
 Creed.Yellow.2A,Path.Yellow,2,Output,CityCulture,1
 Creed.Yellow.2B,Path.Yellow,2,City,HolySiteSerenity,1
@@ -35,7 +35,7 @@ Creed.Torpor.1A,Path.Torpor,1,Output,CityFood,1
 Creed.Torpor.1B,Path.Torpor,1,City,EngagedRecoveryBonus,5
 Creed.Torpor.1C,Path.Torpor,1,Faith,KeepPercent,10
 Creed.Torpor.2A,Path.Torpor,2,Output,CityHousing,1
-Creed.Torpor.2B,Path.Torpor,2,City,CityLoyalty,2
+Creed.Torpor.2B,Path.Torpor,2,City,CityIdentity,4
 Creed.Torpor.2C,Path.Torpor,2,Faith,KeepPercent,15
 Creed.Scale.1A,Path.Scale,1,Output,GrowthFoodPercent,-10
 Creed.Scale.1B,Path.Scale,1,City,RepairCostPercent,-50

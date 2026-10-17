@@ -106,7 +106,7 @@ namespace XWScenario
 	/** 城的几项数（ER-6-11f b2）：与世界结算走同一个函数 */
 	const TArray<const TCHAR*>& CityStatNames()
 	{
-		static const TArray<const TCHAR*> Names = { TEXT("Serenity"), TEXT("Loyalty"), TEXT("Housing"), TEXT("BorderCulture"), TEXT("EngagedRecovery"), TEXT("Repair"), TEXT("WallReduction"),
+		static const TArray<const TCHAR*> Names = { TEXT("Serenity"), TEXT("Identity"), TEXT("Housing"), TEXT("BorderCulture"), TEXT("EngagedRecovery"), TEXT("Repair"), TEXT("WallReduction"),
 			TEXT("PassiveWeight"), TEXT("PassiveRadius"), TEXT("OwnGodChance") };
 		return Names;
 	}
@@ -114,7 +114,7 @@ namespace XWScenario
 	float CityStat(FRun& Run, FCityHandle City, const FString& Stat)
 	{
 		if (Stat == TEXT("Serenity")) { return XWSerenity::ComputeCitySerenity(City, Run.World).GetTotal(); }
-		if (Stat == TEXT("Loyalty")) { return XWLoyalty::Compute(City, Run.World).GetNet(); }
+		if (Stat == TEXT("Identity")) { return XWLoyalty::GetCityCare(City, Run.World).GetTotal(); }   // 本国照料：本城的人对本国认同每年 +几（1e-2b）
 		if (Stat == TEXT("Housing")) { return Run.World.ComputeCityHousing(City); }
 		if (Stat == TEXT("BorderCulture")) { return XWBorders::GetCultureCost(Run.World, City); }
 		if (Stat == TEXT("EngagedRecovery")) { return XWCombat::GetCityEngagedRecovery(Run.World, City); }
@@ -1050,17 +1050,21 @@ namespace XWScenario
 			S.TryGetNumberField(TEXT("Above"), Above);
 			if (!(Civ->WarWeariness < Below && Civ->WarWeariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("war weariness %.2f not in (%s, %s)"), Civ->WarWeariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
-		else if (Check == TEXT("LoyaltyPressure"))
+		else if (Check == TEXT("CityCare"))
 		{
-			// 一座城这回合某一项忠诚度压力（外交 w2）：City、Pressure（名字，如「厌战」）、Above / Below
+			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / Creeds / WarWeariness / FaithUnrest）、Above / Below
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			ELoyaltyPressure Pressure = ELoyaltyPressure::Num;
-			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Pressure")), &GetLoyaltyPressureId, Pressure)) { Run.Fail(Index, TEXT("bad city or pressure name in LoyaltyPressure")); return true; }
-			const float Got = XWLoyalty::Compute(*City, Run.World).Contributions[(int32)Pressure];
+			if (!City) { Run.Fail(Index, TEXT("bad city in CityCare")); return true; }
+			const FCityCare Care = XWLoyalty::GetCityCare(*City, Run.World);
+			const FString Source = S.GetStringField(TEXT("Source"));
+			const float* Got = Source == TEXT("Buildings") ? &Care.Buildings : Source == TEXT("Governance") ? &Care.Governance
+				: Source == TEXT("Creeds") ? &Care.Creeds : Source == TEXT("WarWeariness") ? &Care.WarWeariness
+				: Source == TEXT("FaithUnrest") ? &Care.FaithUnrest : nullptr;
+			if (!Got) { Run.Fail(Index, FString::Printf(TEXT("bad source %s in CityCare"), *Source)); return true; }
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
 			S.TryGetNumberField(TEXT("Above"), Above);
-			if (!(Got < Below && Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("%s %.2f not in (%s, %s)"), GetLoyaltyPressureName(Pressure), Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+			if (!(*Got < Below && *Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("care %s %.2f not in (%s, %s)"), *Source, *Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else if (Check == TEXT("Opinion"))
 		{

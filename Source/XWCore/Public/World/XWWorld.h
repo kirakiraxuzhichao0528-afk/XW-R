@@ -461,8 +461,6 @@ public:
 	/** 藏宝点（2026-09-26，ER-6-7）：一卷秘藏神启对一处，按生成顺序 —— 规则在 `World/Treasure.h` */
 	TArray<FTreasureSite> TreasureSites;
 
-	TMap<FCityHandle, FLoyaltyBreakdown> LastLoyaltyReport;
-
 	/**
 	 * ⭐ 待重算魅力度的地块（M5.4）。
 	 *
@@ -1380,7 +1378,7 @@ public:
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
 	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
 	// ⭐ 同日（重做落地 1b）：关系来源记起止回合（合并）、每条关系加计数（一起打过几仗、救过几次）—— 103 → 104。
-	static constexpr int32 SaveStateVersion = 104;
+	static constexpr int32 SaveStateVersion = 105;   // 105：删城的忠诚度（重做落地 1e-2b 倒戈）
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。
