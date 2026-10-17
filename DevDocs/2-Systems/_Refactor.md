@@ -62,7 +62,7 @@
 ## 保留（43）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
-- [AGENT.Obedience](AGENT/听令.md) 听令 · 未做
+- [AGENT.Obedience](AGENT/听令.md) 听令 · 部分
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
 - [AGENT.Rituals](AGENT/仪式献祭.md) 仪式献祭 · 在跑
 - [BASE.Bonds](BASE/人际.md) 人际 · 部分

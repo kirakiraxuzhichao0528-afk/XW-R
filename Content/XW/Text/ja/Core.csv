@@ -573,3 +573,9 @@ YogStart.Occupied,このマスには人が立っている
 YogStart.Territory,すでに別の都市の領土
 YogStart.TooClose,「{City}」に近すぎる（{Gap} マス以上離す必要がある）
 YogStart.Water,水域には都市を築けない
+Obedience.Delay,{Name}はぐずぐずして動かない：{Reason}
+Obedience.Refuse,{Name}は拒んだ：{Reason}
+Obedience.Reason.Disloyal,従う気になれない
+Obedience.Reason.Distrust,代行者を信用できない
+Obedience.Reason.NoFaith,ヨグを信じていない
+Obedience.Reason.TooDangerous,危険すぎる

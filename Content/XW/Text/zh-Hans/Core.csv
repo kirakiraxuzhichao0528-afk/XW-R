@@ -594,3 +594,9 @@ YogStart.Occupied,有人站在这一格
 YogStart.Territory,已经是别的城的领土
 YogStart.TooClose,离「{City}」太近（要隔 {Gap} 格以上）
 YogStart.Water,水域不能建城
+Obedience.Delay,{Name} 拖着没动：{Reason}
+Obedience.Refuse,{Name} 拒绝了：{Reason}
+Obedience.Reason.Disloyal,我不服
+Obedience.Reason.Distrust,我信不过代行者
+Obedience.Reason.NoFaith,我不信犹格
+Obedience.Reason.TooDangerous,这事太危险了

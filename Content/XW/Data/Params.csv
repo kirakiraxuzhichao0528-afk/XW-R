@@ -227,6 +227,14 @@ Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安�
 Promotion,OvertierBonusPerPiece,0.125,完美晋升成功：每件高一档的安抚物让这次晋升的全部四维加值多乘多少（12.5%）
 Promotion,OvertierMaxPieces,2,完美晋升最多用几件高一档的安抚物（只许高一档）
 Sequence,GarrisonWeight,1 | 1.25 | 1.5 | 1.8 | 2.2 | 2.6 | 3,序列表（C1-13，按序列分档的数只写这里）：驻军强度（重做落地 1e-2c）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神），相邻比 ≤ 1.25
+Obedience,LoyaltyWeight,0.4,听令（重做落地 1e-3，用户定）：服从度 =（对这国的头的忠诚 × 这个 + 对主角的信任 × TrustWeight + 对犹格的信仰度 × FaithWeight）× 性格「顺从」− 指令的危险度（Obedience.csv）
+Obedience,TrustWeight,0.3,见上
+Obedience,FaithWeight,0.3,见上
+Obedience,ObeyLine,50,服从度到这个就照做
+Obedience,BargainLine,30,到这个讨价还价（1e-3b 之前按拖延）
+Obedience,DelayLine,15,到这个拖延（这回合不做）；更低就拒绝
+Obedience,TrustLossOnDelay,2,他拖延：主角对他的信任降多少
+Obedience,TrustLossOnRefuse,5,他拒绝：主角对他的信任降多少
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %

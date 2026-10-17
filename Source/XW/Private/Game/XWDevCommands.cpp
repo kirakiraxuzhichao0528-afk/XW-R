@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/Obedience.h"
 #include "World/BattleState.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
@@ -1726,6 +1727,21 @@ namespace
 		XW_DEV_LOG(TEXT("Kill: %s"), World.KillPerson(Who, Slayer, Cause) ? TEXT("dead") : TEXT("not killed (protagonist returned, or already gone)"));
 	}
 
+	/** 听令（重做落地 1e-3）：这个人对这种指令听不听（只读诊断，不下令） */
+	void ObeyCheck(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Obey.Check <person> <command verb Id, e.g. Attack>")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		ECommandVerb Verb;
+		if (!Who.IsSet() || !XWData::FindEnumByName(Args[1], &GetCommandVerbId, Verb)) { XW_DEV_LOG(TEXT("Unknown person or verb")); return; }
+		const FObedienceVerdict V = XWObedience::Judge(World, Who, Verb);
+		static const TCHAR* Answers[] = { TEXT("Obey"), TEXT("Bargain"), TEXT("Delay"), TEXT("Refuse") };
+		XW_DEV_LOG(TEXT("Obey %s %s: %s | score %.1f (danger %.0f) | reason %s | %s"), *World.GetEntities().FindPerson(Who)->Name, *Args[1],
+			Answers[(int32)V.Answer], V.Score, V.Danger, *V.Reason.ToString(), *V.Text);
+	}
+
 	void PersonHurt(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3009,6 +3025,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "Slots a policy card or decree (through the command layer, issued by the king; decrees by name too). Usage: XW.Policy.Slot <card Id> <slot index> [civ]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
+	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)
 	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "Teleports a person outside cities to a tile. Usage: XW.Person.Place <person> <tile>", PersonPlace)
 	XW_DEV_COMMAND(GXWDevPersonMove, "XW.Person.Move", "Moves a person outside cities by movement. Usage: XW.Person.Move <person> <tile>", PersonMove)

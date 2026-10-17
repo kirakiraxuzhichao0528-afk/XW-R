@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Obedience.h"
 #include "World/BattleState.h"
 #include "Story/StoryEngine.h"
 #include "World/Chronicle.h"
@@ -1219,6 +1220,18 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
 	FCommandResult Result = Check(World, Command);
+	if (Result.bOk && Command.Source == ECommandSource::Player)   // 听令（重做落地 1e-3）：玩家给犹格文明的人下大事，他听不听
+	{
+		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
+		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb);
+		if (Verdict.Answer != EObedience::Obey)
+		{
+			XWObedience::NoteDisobeyed(World, Actor, Verdict);
+			Result.bOk = false;
+			Result.Code = Verdict.Answer == EObedience::Refuse ? TEXT("Refused") : TEXT("Delayed");
+			Result.Text = Verdict.Text;
+		}
+	}
 	if (Result.bOk) { Result = Execute(World, Command); }
 	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
 	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueDistrict || Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))

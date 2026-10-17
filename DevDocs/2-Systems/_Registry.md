@@ -92,7 +92,7 @@
 | [AGENT.Decrees](AGENT/神令.md) | 神令 | L3 |  | XWCore: World/Decrees | DivineDecrees.csv | 删除 | 在跑 |
 | [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>EquipmentSets.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 重做 | 在跑 |
 | [AGENT.Exploration](AGENT/探索.md) | 探索 | L3 |  |  |  | 重做 | 未做 |
-| [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  |  |  | 保留 | 未做 |
+| [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>Params.csv#Obedience | 保留 | 部分 |
 | [AGENT.Protagonist](AGENT/主角能力.md) | 主角能力 | L3 |  | XWCore: World/ProtagonistAbilities | ProtagonistAbilities.csv<br>Protagonist.json | 保留 | 在跑 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 保留 | 在跑 |
 | [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: World/PromotionRecipes<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>PromotionRecipes.csv<br>Params.csv#Promotion<br>Params.csv#Sequence | 重做 | 在跑 |

@@ -20,6 +20,7 @@
 #include "World/Sequence.h"
 #include "World/EquipmentTypes.h"
 #include "World/Loyalty.h"
+#include "World/Obedience.h"
 #include "World/Missionary.h"
 #include "World/Monsters.h"
 #include "World/ProjectTypes.h"
@@ -331,6 +332,18 @@ namespace
 	{
 		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
 		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
+	}
+
+	void Visit(FObedienceParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("LoyaltyWeight"), P.LoyaltyWeight);
+		V.Field(TEXT("TrustWeight"), P.TrustWeight);
+		V.Field(TEXT("FaithWeight"), P.FaithWeight);
+		V.Field(TEXT("ObeyLine"), P.ObeyLine);
+		V.Field(TEXT("BargainLine"), P.BargainLine);
+		V.Field(TEXT("DelayLine"), P.DelayLine);
+		V.Field(TEXT("TrustLossOnDelay"), P.TrustLossOnDelay);
+		V.Field(TEXT("TrustLossOnRefuse"), P.TrustLossOnRefuse);
 	}
 
 	void Visit(FSequenceTableParams& P, FXWParamVisitor& V)
@@ -651,6 +664,7 @@ namespace
 			MakeEntry<FFaithParams>(TEXT("Faith")),
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
 			MakeEntry<FSequenceTableParams>(TEXT("Sequence")),
+			MakeEntry<FObedienceParams>(TEXT("Obedience")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
 			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
 			MakeEntry<FDiplomacyParams>(TEXT("Diplomacy")),
@@ -835,6 +849,7 @@ XW_DEFINE_PARAMS(FMonsterParams)
 XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
 XW_DEFINE_PARAMS(FSequenceTableParams)
+XW_DEFINE_PARAMS(FObedienceParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
 XW_DEFINE_PARAMS(FLandmarkTrialParams)
 XW_DEFINE_PARAMS(FDiplomacyParams)

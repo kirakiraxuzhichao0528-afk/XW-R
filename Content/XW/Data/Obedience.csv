@@ -1,0 +1,10 @@
+﻿# 听令（重做落地 1e-3，2026-10-18 用户定）：玩家给犹格文明的人下这些「大事」指令时要看他听不听；Danger 是危险度，从服从度里减掉。不在表里的指令照常执行
+# Verb 填指令动词的英文 Id（Commands.h ECommandVerb）
+Verb,Danger
+Attack,20
+Trial,20
+ExecuteFallen,10
+Sacrifice,10
+Preach,5
+GoTo,5
+FoundCity,5

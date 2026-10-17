@@ -53,6 +53,8 @@ enum class EPersonalityTrait : uint8
 	Sociability,
 	/** 念旧情：Fe。感恩、好感从事件里涨得多 */
 	Warmth,
+	/** 顺从：Si（守规矩、重传统）。听令的服从度乘它（重做落地 1e-3） */
+	Deference,
 
 	Num
 };

@@ -166,7 +166,7 @@ const TCHAR* GetCognitiveFunctionName(ECognitiveFunction Function)
 
 const TCHAR* GetPersonalityTraitId(EPersonalityTrait Trait)
 {
-	static const TCHAR* Ids[(int32)EPersonalityTrait::Num] = { TEXT("Grudge"), TEXT("Sociability"), TEXT("Warmth") };
+	static const TCHAR* Ids[(int32)EPersonalityTrait::Num] = { TEXT("Grudge"), TEXT("Sociability"), TEXT("Warmth"), TEXT("Deference") };
 	return (int32)Trait < (int32)EPersonalityTrait::Num ? Ids[(int32)Trait] : TEXT("None");
 }
 
@@ -232,6 +232,7 @@ float GetTrait(const FPersonality& P, EPersonalityTrait Trait)
 	{
 	case EPersonalityTrait::Grudge: Score = P.GetFunction(ECognitiveFunction::Fi) / 100.0f; break;
 	case EPersonalityTrait::Warmth: Score = P.GetFunction(ECognitiveFunction::Fe) / 100.0f; break;
+	case EPersonalityTrait::Deference: Score = P.GetFunction(ECognitiveFunction::Si) / 100.0f; break;
 	case EPersonalityTrait::Sociability:
 	{
 		const float Outward = (P.GetFunction(ECognitiveFunction::Ne) + P.GetFunction(ECognitiveFunction::Se) + P.GetFunction(ECognitiveFunction::Te) + P.GetFunction(ECognitiveFunction::Fe)) / 4.0f;
