@@ -121,7 +121,7 @@ namespace
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { return; }
 		const FCivilizationHandle From = City->Civilization;
-		const FPersonHandle King = World.GetCities().GetKingOf(From);
+		const FPersonHandle King = World.GetRulerOf(From);
 		const FString Name = City->Name;
 
 		const TArray<FPersonHandle> People = City->Citizens;
@@ -154,11 +154,10 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
-	/** 压服的对象：本国的王；没有王就是本城城主 */
+	/** 压服的对象：这国的头（有王是王，没有是领头人，1e-2c-4） */
 	FPersonHandle GetRuler(const FXWWorld& World, const FCity& City)
 	{
-		const FPersonHandle King = World.GetCities().GetKingOf(City.Civilization);
-		return King.IsSet() ? King : City.Governor;
+		return World.GetRulerOf(City.Civilization);
 	}
 
 	/**
@@ -224,7 +223,7 @@ namespace
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { return; }
 		const FCivilizationHandle From = City->Civilization;
-		const FPersonHandle King = World.GetCities().GetKingOf(From);
+		const FPersonHandle King = World.GetRulerOf(From);
 		const FString Name = City->Name;
 		const bool bWasCapital = City->bIsCapital;
 
@@ -287,7 +286,7 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !City->Civilization.IsSet()) { return Out; }
 	const FCivilizationHandle Own = City->Civilization;
-	const FPersonHandle King = World.GetCities().GetKingOf(Own);
+	const FPersonHandle King = World.GetRulerOf(Own);
 
 	// 城主（在任才算，出城的不算；主角例外，见 `IsGovernorPresent`）
 	const FPerson* Governor = XWGovernor::IsGovernorPresent(CityHandle, World) ? World.GetEntities().FindPerson(City->Governor) : nullptr;

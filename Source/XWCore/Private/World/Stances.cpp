@@ -263,6 +263,7 @@ float GetLoyaltyTarget(const FXWWorld& World, FPersonHandle Person, FPersonHandl
 
 void TickYear(FXWWorld& World)
 {
+	TMap<FCivilizationHandle, FPersonHandle> Rulers;   // 这国的头（1e-2c-4）：年初定一次，这一年里认同的变化不影响谁是头
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
 	for (FPersonHandle H : People)
@@ -274,10 +275,11 @@ void TickYear(FXWWorld& World)
 		TickIdentity(World, H, *Person);
 		TickIdentityFaith(World, H, *Person);
 		TickIdentityCooling(World, H, *Person);
-		const FPersonHandle King = Civ.IsSet() ? World.GetCities().GetKingOf(Civ) : FPersonHandle();
+		const FPersonHandle* Cached = Civ.IsSet() ? Rulers.Find(Civ) : nullptr;
+		const FPersonHandle King = Cached ? *Cached : (Civ.IsSet() ? Rulers.Add(Civ, World.GetRulerOf(Civ)) : FPersonHandle());   // 这国的头：有王是王，没有是领头人
 		TickLoyaltyToward(World, H, King);
 		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(H));
-		if (City && City->Civilization == Civ && City->Governor != King) { TickLoyaltyToward(World, H, City->Governor); }   // 王兼城主只算一次
+		if (City && City->Civilization == Civ && City->Governor != King) { TickLoyaltyToward(World, H, City->Governor); }   // 头兼城主只算一次
 	}
 }
 }

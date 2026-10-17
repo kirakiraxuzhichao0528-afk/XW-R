@@ -328,7 +328,7 @@ FCityMorale ComputeCityMorale(FCityHandle CityHandle, const FXWWorld& World)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (City)
 	{
-		const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+		const FPersonHandle King = World.GetRulerOf(City->Civilization);   // 这国的头（1e-2c-4）
 		float Sum = 0.0f, Stances = 0.0f, Moods = 0.0f;
 		for (FPersonHandle H : City->Citizens)
 		{
@@ -355,7 +355,7 @@ float GetPersonMorale(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->Civilization.IsSet()) { return World.SerenityParams.MoraleBase; }
-	const FPersonHandle King = World.GetCities().GetKingOf(P->Civilization);
+	const FPersonHandle King = World.GetRulerOf(P->Civilization);   // 这国的头（1e-2c-4）
 	const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Person));
 	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? City->Governor : FPersonHandle();
 	return GetCitizenMorale(World, Person, P->Civilization, King, Governor);

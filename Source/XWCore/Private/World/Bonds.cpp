@@ -403,9 +403,9 @@ namespace
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}
-		case EBondWho::CivKing:   // 事件里 Civ 那国的王（重做落地 1e-2c-3：编年史事件里没有「对方」这个人）
+		case EBondWho::CivKing:   // 事件里 Civ 那国的头（有王是王，没有是领头人；重做落地 1e-2c-3 / 1e-2c-4）
 		{
-			const FPersonHandle King = World.GetCities().GetKingOf(Ctx.Civ);
+			const FPersonHandle King = World.GetRulerOf(Ctx.Civ);
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}

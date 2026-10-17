@@ -12,7 +12,7 @@
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 5 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 7 | 15 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 8 | 15 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 39 |
@@ -49,7 +49,7 @@
 | [BASE.Stances](BASE/立场.md) |  |  |  |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  | 旧 |
-| [BASE.World](BASE/世界状态.md) |  | 旧 | 写 | 写 |  |  |  | 旧 |
+| [BASE.World](BASE/世界状态.md) |  | 旧 | 写 | 写 | 读 |  |  | 旧 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 |  | 写 |  |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 |  | 读 |  | 旧 | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 旧 | 本身 |  | 旧 |

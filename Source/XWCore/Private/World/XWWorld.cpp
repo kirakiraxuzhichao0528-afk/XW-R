@@ -1423,6 +1423,36 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 	}
 }
 
+FPersonHandle FXWWorld::GetRulerOf(FCivilizationHandle Civ) const
+{
+	if (!Civ.IsSet()) { return FPersonHandle(); }
+	const FPersonHandle King = Cities.GetKingOf(Civ);
+	if (King.IsSet()) { return King; }
+	if (const FCity* Capital = Cities.Find(Cities.GetCapitalOf(Civ)))   // 律令前：首都的开国者
+	{
+		const FPerson* Founder = Entities.FindPerson(Capital->Founder);
+		if (Founder && Founder->Civilization == Civ && !Founder->IsMonster()) { return Capital->Founder; }
+	}
+	const FCivilization* C = Entities.FindCivilization(Civ);
+	if (!C) { return FPersonHandle(); }
+	FPersonHandle Best;
+	ESequenceRank BestRank = ESequenceRank::Mortal;
+	float BestIdentity = -1.0f;
+	for (FPersonHandle H : C->People)   // 注册表序：同分取先登记的
+	{
+		const FPerson* P = Entities.FindPerson(H);
+		if (!P || P->IsMonster()) { continue; }
+		const float Identity = XWNetwork::Get(*this, FNetNode::Of(H), TEXT("Identification"), FNetNode::Of(Civ));
+		if (!Best.IsSet() || P->Rank > BestRank || (P->Rank == BestRank && Identity > BestIdentity))
+		{
+			Best = H;
+			BestRank = P->Rank;
+			BestIdentity = Identity;
+		}
+	}
+	return Best;
+}
+
 bool FXWWorld::IsOneCityCivilization(FCivilizationHandle Civ) const
 {
 	const FCivilization* Data = Entities.FindCivilization(Civ);
