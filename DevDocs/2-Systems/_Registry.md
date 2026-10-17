@@ -30,7 +30,7 @@
 | [BASE.Save](BASE/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 重做 | 在跑 |
 | [BASE.Shell](BASE/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode | zh-Hans/Menu.csv<br>zh-Hans/Settings.csv | 保留 | 在跑 |
 | [BASE.Stances](BASE/立场.md) | 立场 | L3 |  | XWCore: World/Stances | Params.csv#Stances | 保留 | 部分 |
-| [BASE.Story](BASE/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 保留 | 在跑 |
+| [BASE.Story](BASE/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 重做 | 在跑 |
 | [BASE.Text](BASE/文本.md) | 文本 | L0 |  | XWCore: Core/XWText | Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
 | [BASE.Turn](BASE/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 保留 | 在跑 |
 | [BASE.Util](BASE/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom |  | 保留 | 在跑 |

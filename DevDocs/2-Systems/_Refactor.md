@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（32）
+## 重做（33）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -15,6 +15,7 @@
 - [BASE.Network](BASE/关系网络.md) 关系网络 · 部分
 - [BASE.Person](BASE/人.md) 人 · 在跑
 - [BASE.Save](BASE/存档.md) 存档 · 在跑
+- [BASE.Story](BASE/剧情引擎.md) 剧情引擎 · 在跑
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑
@@ -59,7 +60,7 @@
 
 （无）
 
-## 保留（43）
+## 保留（42）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -79,7 +80,6 @@
 - [BASE.Personality](BASE/性格.md) 性格 · 部分
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
 - [BASE.Stances](BASE/立场.md) 立场 · 部分
-- [BASE.Story](BASE/剧情引擎.md) 剧情引擎 · 在跑
 - [BASE.Text](BASE/文本.md) 文本 · 在跑
 - [BASE.Turn](BASE/回合.md) 回合 · 在跑
 - [BASE.Util](BASE/通用组件.md) 通用组件 · 在跑
