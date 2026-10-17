@@ -32,7 +32,9 @@ struct FPerson;
 /** 人际的数值（`Params.csv` 的 Bonds 段） */
 struct FBondsParams
 {
-	float TogetherPerYear = 4.0f;
+	float TogetherPerYear = 6.0f;
+	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
+	float TogetherTrustPerYear = 2.0f;
 	float TogetherCap = 60.0f;
 	float LoveNeedAffection = 60.0f;
 	float LoveNeedAffinity = 0.3f;

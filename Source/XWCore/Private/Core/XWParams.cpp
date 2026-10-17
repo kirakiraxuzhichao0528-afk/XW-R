@@ -402,6 +402,7 @@ namespace
 	void Visit(FBondsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
+		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
 		V.Field(TEXT("TogetherCap"), P.TogetherCap);
 		V.Field(TEXT("LoveNeedAffection"), P.LoveNeedAffection);
 		V.Field(TEXT("LoveNeedAffinity"), P.LoveNeedAffinity);

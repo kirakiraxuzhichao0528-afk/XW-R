@@ -529,9 +529,16 @@ namespace
 					const float Affinity = XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type);
 					if (FMath::IsNearlyZero(Affinity)) { continue; }
 					const FName Kind = Affinity > 0.0f ? FName(TEXT("Affection")) : FName(TEXT("Dislike"));
+					const float Social = FMath::Abs(Affinity) * XWBonds::GetSociability(*PA);
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
-					const float Gain = FMath::Min(P.TogetherPerYear * FMath::Abs(Affinity) * XWBonds::GetSociability(*PA), P.TogetherCap - Now);
+					const float Gain = FMath::Min(P.TogetherPerYear * Social, P.TogetherCap - Now);
 					if (Gain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), Kind, FNetNode::Of(B), Gain, Options); }
+					if (Affinity > 0.0f)   // 合得来的人住久了也互相信任（用户定乙：住久了能自己成朋友）
+					{
+						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
+						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, P.TogetherCap - TrustNow);
+						if (TrustGain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), TrustGain, Options); }
+					}
 				}
 			}
 		}
