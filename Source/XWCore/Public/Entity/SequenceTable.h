@@ -56,6 +56,19 @@ enum class ESequenceRank : uint8
 };
 
 XWCORE_API const TCHAR* GetSequenceRankName(ESequenceRank Rank);
+
+/**
+ * 序列表的数据部分（`Params.csv` 的 Sequence 段）。`C1-13`：按序列分档的数只写在这里，系统查表；
+ * 第 3 步（时代与序列）把守信、装备上限等也搬进来。数组按 凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 · 准神（神按准神）
+ */
+struct FSequenceTableParams
+{
+	/** 驻军强度（重做落地 1e-2c：倒戈的驻军压服） */
+	float GarrisonWeight[7];
+};
+
+/** 这一序列的驻军强度 */
+XWCORE_API float GetSequenceGarrisonWeight(ESequenceRank Rank);
 XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）
 
 /**

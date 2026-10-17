@@ -62,6 +62,8 @@ enum class EXWRandom : uint8
 	OuterGods,
 	/** 人格对抗 */
 	Persona,
+	/** 倒戈：抵抗者变反抗者（重做落地 1e-2c） */
+	Loyalty,
 	Num
 };
 

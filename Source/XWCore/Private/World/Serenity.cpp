@@ -213,18 +213,20 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	return Out;
 }
 
-FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
+FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Chosen, EXWRandom Stream)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || City->Citizens.Num() <= 1) { return FPersonHandle(); }   // 城里只剩一个人就不生
 
-	// 挑人：市民数组序第一个站得起来、没失控、不是化身的 —— 确定性
-	FPersonHandle Who;
-	for (FPersonHandle Citizen : City->Citizens)
+	// 挑人：指定了就是他（倒戈的反抗者，1e-2c），否则市民数组序第一个站得起来、没失控、不是化身的 —— 确定性
+	auto CanGoRogue = [&World](FPersonHandle H)
 	{
-		const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-		if (Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist) { Who = Citizen; break; }   // 门之钥不失控（C-1b）
-	}
+		const FPerson* Person = World.GetEntities().FindPerson(H);
+		return Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist;   // 门之钥不失控（C-1b）
+	};
+	FPersonHandle Who;
+	if (Chosen.IsSet()) { if (City->Citizens.Contains(Chosen) && CanGoRogue(Chosen)) { Who = Chosen; } }
+	else { for (FPersonHandle Citizen : City->Citizens) { if (CanGoRogue(Citizen)) { Who = Citizen; break; } } }
 	if (!Who.IsSet()) { return FPersonHandle(); }
 
 	// 站哪：本城领地里能站的空地（不含市中心），按格号排后用模拟流挑一格
@@ -239,7 +241,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle)
 	}
 	if (Free.Num() == 0) { return FPersonHandle(); }
 	Free.Sort();
-	const int32 Tile = Free[World.GetRandom(EXWRandom::Serenity).RandRange(0, Free.Num() - 1)];
+	const int32 Tile = Free[World.GetRandom(Stream).RandRange(0, Free.Num() - 1)];
 	const FString CityName = City->Name;
 
 	// 出城（同 LeaveCity：专家岗先撤，再摘市民名单）

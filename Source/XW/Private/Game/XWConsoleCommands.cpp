@@ -483,8 +483,10 @@ void RunSimulation(const TArray<FString>& Args)
 				const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);
 				const FCivilization* LeaningTo = World.GetEntities().FindCivilization(Poll.LeaningTo);
 				const FCityCare Care = XWLoyalty::GetCityCare(CityHandle, World);
-				CityText += FString::Printf(TEXT("(defect %.0f%%%s%s | care%+.1f)"),
-					Poll.Share * 100.0f, LeaningTo ? TEXT(" to ") : TEXT(""), LeaningTo ? *LeaningTo->Name : TEXT(""), Care.GetTotal());
+				const FCityGarrison Garrison = XWLoyalty::GetGarrison(CityHandle, World);   // 驻军与抵抗（1e-2c）
+				CityText += FString::Printf(TEXT("(defect %.0f%%%s%s | care%+.1f | leaning %d resisting %d garrison %.1f)"),
+					Poll.Share * 100.0f, LeaningTo ? TEXT(" to ") : TEXT(""), LeaningTo ? *LeaningTo->Name : TEXT(""), Care.GetTotal(),
+					Garrison.Leaning, Garrison.Resisters, Garrison.Strength);
 			}
 
 			// ⭐ 政体读数（2026-09-26：没有政体 = 律令前，还不能建第二座城）

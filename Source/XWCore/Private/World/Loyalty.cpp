@@ -10,7 +10,9 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/SequenceTable.h"
 #include "World/Network.h"
+#include "World/Serenity.h"
 #include "World/XWWorld.h"
 
 namespace XWLoyalty
@@ -20,6 +22,8 @@ namespace
 {
 	const FName IdentityKind(TEXT("Identification"));
 	const FName LoyaltyKind(TEXT("Loyalty"));
+	const FName FearKind(TEXT("Fear"));
+	const FName TerrorKind(TEXT("Terror"));
 	constexpr int32 MergeAlways = 1 << 20;
 
 	/**
@@ -150,6 +154,46 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
+	/** 压服的对象：本国的王；没有王就是本城城主 */
+	FPersonHandle GetRuler(const FXWWorld& World, const FCity& City)
+	{
+		const FPersonHandle King = World.GetCities().GetKingOf(City.Civilization);
+		return King.IsSet() ? King : City.Governor;
+	}
+
+	/**
+	 * 把城里本国的人分开：心向别国的（OutLeaning，带上对那国与本国认同之差）、驻军强度（心向本国、站得起来的人按序列）。
+	 * 只数本国的人、不数怪物；市民数组序 —— 确定
+	 */
+	FCityGarrison CollectGarrison(const FXWWorld& World, const FCity& City, TArray<TPair<FPersonHandle, float>>* OutLeaning)
+	{
+		FCityGarrison G;
+		if (!City.Civilization.IsSet()) { return G; }
+		const FNetNode Civ = FNetNode::Of(City.Civilization);
+		const FPersonHandle Ruler = GetRuler(World, City);
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->Civilization != City.Civilization) { continue; }
+			++G.People;
+			const FNetNode Me = FNetNode::Of(H);
+			FCivilizationHandle Unused;
+			const float Own = XWNetwork::Get(World, Me, IdentityKind, Civ);
+			const float Foreign = GetBestForeign(World, Me, City.Civilization, Unused);
+			if (Foreign > Own && !P->bProtagonist)
+			{
+				++G.Leaning;
+				if (!Ruler.IsSet() || XWNetwork::Get(World, Me, FearKind, FNetNode::Of(Ruler)) < World.LoyaltyParams.CowedFear) { ++G.Resisters; }
+				if (OutLeaning) { OutLeaning->Add({ H, Foreign - Own }); }
+			}
+			else if (!P->IsIncapacitated())
+			{
+				G.Strength += GetSequenceGarrisonWeight(P->Rank);
+			}
+		}
+		return G;
+	}
+
 	/**
 	 * 人心散了：过半的人对谁都没有归属 —— 对本国、对任何外国的认同都低于线（按人头，只数本国的人、不数怪物）。
 	 * 心向旧主的被占者、心向旧国的迁徙者不算（他们走倒戈或留着）
@@ -277,7 +321,39 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 	return Out;
 }
 
-void TickYear(FXWWorld& World)
+FCityGarrison GetGarrison(FCityHandle CityHandle, const FXWWorld& World)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	return City ? CollectGarrison(World, *City, nullptr) : FCityGarrison();
+}
+
+void TickYearPressure(FXWWorld& World)
+{
+	const FLoyaltyParams& Params = World.LoyaltyParams;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // 注册表序：确定
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { continue; }
+		TArray<TPair<FPersonHandle, float>> Leaning;
+		const FCityGarrison G = CollectGarrison(World, *City, &Leaning);
+		const FPersonHandle Ruler = GetRuler(World, *City);
+		if (Leaning.IsEmpty() || G.Strength <= 0.0f || !Ruler.IsSet()) { continue; }
+		const float Fear = FMath::Min(Params.GarrisonFearMax, Params.GarrisonFearPerStrength * G.Strength / (float)Leaning.Num());
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Garrison");
+		Options.MergeTurns = MergeAlways;
+		for (const TPair<FPersonHandle, float>& L : Leaning)
+		{
+			const FNetNode Me = FNetNode::Of(L.Key);
+			XWNetwork::Add(World, Me, FearKind, FNetNode::Of(Ruler), Fear, Options);
+			XWNetwork::Add(World, Me, TerrorKind, FNetNode::MakeSelf(), Params.GarrisonTerrorPerYear, Options);
+		}
+	}
+}
+
+void TickYearJudge(FXWWorld& World)
 {
 	const FLoyaltyParams& Params = World.LoyaltyParams;
 
@@ -326,6 +402,22 @@ void TickYear(FXWWorld& World)
 				Options.Reason = C.Key;
 				XWNetwork::Add(World, Me, IdentityKind, FNetNode::Of(Civ), C.Value, Options);
 			}
+		}
+	}
+
+	// --- 抵抗：没被压服的心向别国者按几率变成反抗者（失控者，1e-2c）---
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { continue; }
+		TArray<TPair<FPersonHandle, float>> Leaning;
+		CollectGarrison(World, *City, &Leaning);
+		const FPersonHandle Ruler = GetRuler(World, *City);
+		for (const TPair<FPersonHandle, float>& L : Leaning)
+		{
+			if (Ruler.IsSet() && XWNetwork::Get(World, FNetNode::Of(L.Key), FearKind, FNetNode::Of(Ruler)) >= Params.CowedFear) { continue; }   // 压服了
+			if (World.GetRandom(EXWRandom::Loyalty).FRand() >= Params.RebelChance * L.Value / 100.0f) { continue; }
+			XWSerenity::SpawnRogue(World, CityHandle, L.Key, EXWRandom::Loyalty);
 		}
 	}
 

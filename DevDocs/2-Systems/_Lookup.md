@@ -362,6 +362,7 @@
 | `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/KayKit` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/Materials` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 
 ## 未认领
 
@@ -379,12 +380,11 @@
 
 （无）
 
-### 资产目录（9）
+### 资产目录（8）
 
 - `/Game/XW/ArtAssets`
 - `/Game/XW/KayKitVoxel`
 - `/Game/XW/Maps`
-- `/Game/XW/Materials`
 - `/Game/XW/UI`
 - `/Game/ANIME_SKYBOX_V3`
 - `/Game/Collections`

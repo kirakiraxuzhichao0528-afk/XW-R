@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/XWRandom.h"
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
@@ -215,7 +216,7 @@ namespace XWSerenity
 	 * 城里只剩一个人、或领地里没有空地，就不生。
 	 * @return 失控的人；没生返回空句柄
 	 */
-	XWCORE_API FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle City);
+	XWCORE_API FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle City, FPersonHandle Who = FPersonHandle(), EXWRandom Stream = EXWRandom::Serenity);
 
 	/**
 	 * 每回合：民心档有失控几率（`MoraleTiers.csv` 的 RogueChance）的城各掷一次，中了就 `SpawnRogue`（文明6 的「刷出叛军」；

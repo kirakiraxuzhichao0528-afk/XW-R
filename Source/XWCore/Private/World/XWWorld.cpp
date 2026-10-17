@@ -1924,6 +1924,12 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//
 	if (const FCity* LoyaltyCity = Cities.Find(City))
 	{
+		// 抵抗（重做落地 1e-2c）：全部产出 ×（1 − 系数 × 抵抗者占比）。⚠️ 触碰 C0-14：效果系统第 4 步接得了城一级的加成后搬过去
+		if (const float Resist = XWLoyalty::GetGarrison(City, *this).GetResistShare(); Resist > 0.0f)
+		{
+			for (float& Value : Total.Values) { Value *= FMath::Max(0.0f, 1.0f - LoyaltyParams.ResistYieldPenalty * Resist); }
+		}
+
 		// 犹格文明的城信仰动荡拖着：全部产出受罚（玩家介入 B-b）
 		if (LoyaltyCity->UnrestGod.IsSet() && IsPlayerControlled(LoyaltyCity->Civilization))
 		{
@@ -2445,9 +2451,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
 	{
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
+		XWLoyalty::TickYearPressure(*this);  // 倒戈：驻军压服（畏惧在立场算忠诚之前写进去，1e-2c）
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
-		XWLoyalty::TickYear(*this);          // 倒戈：邻国吸引、本国照料写进认同，再投票（1e-2）
+		XWLoyalty::TickYearJudge(*this);     // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 	}

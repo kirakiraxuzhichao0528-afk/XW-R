@@ -112,6 +112,12 @@ Loyalty,DefectThreshold,0.5,倒向同一国的票超过这个比例就倒戈（�
 Loyalty,LeanLoyaltyBelow,30,对王的忠诚低于这个才可能倒向外国，达到才算忠于本国（没有王时不看）
 Loyalty,DisbandIdentityBelow,20,散伙（重做落地 1e-2，用户定）：对本国认同低于这个的人超过城里本国的人的 DisbandShare（按人头），又没有倒戈，城就散伙
 Loyalty,DisbandShare,0.5,见上（用户定过半）
+Loyalty,GarrisonFearPerStrength,10,驻军压服（重做落地 1e-2c）：城里每个心向别国的人对本国王的畏惧每年 + 这个 × 驻军强度 ÷ 心向别国的人数
+Loyalty,GarrisonFearMax,15,…每年最多 + 这么多（畏惧照常每年淡忘 10）
+Loyalty,GarrisonTerrorPerYear,5,被压的人恐惧（心境）每年 + 这么多（代价：民心降）
+Loyalty,CowedFear,30,对本国王的畏惧到这个就算被压服，不再是抵抗者
+Loyalty,RebelChance,0.1,抵抗者每年变成反抗者（失控者）的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100
+Loyalty,ResistYieldPenalty,0.5,城的全部产出 ×（1 − 这个 × 抵抗者占城里本国的人的比例）
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
 Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
@@ -218,6 +224,7 @@ Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余
 Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安抚物，成功率降多少（用户定 12.5%；失败：安抚物没了、神性照扣、人不升）
 Promotion,OvertierBonusPerPiece,0.125,完美晋升成功：每件高一档的安抚物让这次晋升的全部四维加值多乘多少（12.5%）
 Promotion,OvertierMaxPieces,2,完美晋升最多用几件高一档的安抚物（只许高一档）
+Sequence,GarrisonWeight,1 | 1.25 | 1.5 | 1.8 | 2.2 | 2.6 | 3,序列表（C1-13，按序列分档的数只写这里）：驻军强度（重做落地 1e-2c）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神），相邻比 ≤ 1.25
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %

@@ -241,6 +241,8 @@ struct FCityObservation
 	/** 倒戈投票（1e-2b 起取代忠诚度）：票最多的外国与它的票占比；没人倒向别国时为空、0 */
 	FString LeaningTo;
 	float DefectShare = 0.0f;
+	/** 抵抗者占城里本国的人的比例（1e-2c） */
+	float ResistShare = 0.0f;
 	/** 民心 0~100（1e-1 起取代安宁盈余） */
 	float Morale = 50.0f;
 	FString SerenityLevel;

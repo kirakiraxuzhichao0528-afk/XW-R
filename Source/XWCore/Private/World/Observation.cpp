@@ -1359,6 +1359,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 		const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
 		Out.LeaningTo = To ? To->Name : FString();
 		Out.DefectShare = Poll.Share;
+		Out.ResistShare = XWLoyalty::GetGarrison(CityHandle, World).GetResistShare();   // 抵抗（1e-2c）
 	}
 	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心（1e-1）
 	Out.Morale = Morale.Value;
@@ -1995,6 +1996,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		Me->SetStringField(TEXT("leaningTo"), Obs.LeaningTo);
 		Me->SetNumberField(TEXT("defectShare"), Round1(Obs.DefectShare * 100.0f));
 	}
+	if (Obs.ResistShare > 0.0f) { Me->SetNumberField(TEXT("resistShare"), Round1(Obs.ResistShare * 100.0f)); }   // 抵抗者占比（1e-2c）
 	Me->SetNumberField(TEXT("morale"), Round1(Obs.Morale));
 	Me->SetStringField(TEXT("moraleLevel"), Obs.SerenityLevel);
 	TSharedRef<FJsonObject> Yields = MakeShared<FJsonObject>();

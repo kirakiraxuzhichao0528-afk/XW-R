@@ -212,6 +212,12 @@ namespace
 		V.Field(TEXT("LeanLoyaltyBelow"), P.LeanLoyaltyBelow);
 		V.Field(TEXT("DisbandIdentityBelow"), P.DisbandIdentityBelow);
 		V.Field(TEXT("DisbandShare"), P.DisbandShare);
+		V.Field(TEXT("GarrisonFearPerStrength"), P.GarrisonFearPerStrength);
+		V.Field(TEXT("GarrisonFearMax"), P.GarrisonFearMax);
+		V.Field(TEXT("GarrisonTerrorPerYear"), P.GarrisonTerrorPerYear);
+		V.Field(TEXT("CowedFear"), P.CowedFear);
+		V.Field(TEXT("RebelChance"), P.RebelChance);
+		V.Field(TEXT("ResistYieldPenalty"), P.ResistYieldPenalty);
 	}
 
 	void Visit(FAppealParams& P, FXWParamVisitor& V)
@@ -323,6 +329,11 @@ namespace
 	{
 		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
 		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
+	}
+
+	void Visit(FSequenceTableParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("GarrisonWeight"), P.GarrisonWeight);
 	}
 
 	void Visit(FPromotionParams& P, FXWParamVisitor& V)
@@ -637,6 +648,7 @@ namespace
 			MakeEntry<FMonsterParams>(TEXT("Monster")),
 			MakeEntry<FFaithParams>(TEXT("Faith")),
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
+			MakeEntry<FSequenceTableParams>(TEXT("Sequence")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
 			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
 			MakeEntry<FDiplomacyParams>(TEXT("Diplomacy")),
@@ -820,6 +832,7 @@ XW_DEFINE_PARAMS(FAppearanceParams)
 XW_DEFINE_PARAMS(FMonsterParams)
 XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
+XW_DEFINE_PARAMS(FSequenceTableParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
 XW_DEFINE_PARAMS(FLandmarkTrialParams)
 XW_DEFINE_PARAMS(FDiplomacyParams)

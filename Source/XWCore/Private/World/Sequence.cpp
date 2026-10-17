@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "Core/XWParams.h"
+#include "Entity/SequenceTable.h"
 #include "World/WorldEvents.h"
 
 #include "Entity/EntityRegistry.h"
@@ -658,3 +660,9 @@ FItemHandle FindReachableTrait(FPersonHandle Handle, const FXWWorld& World)
 }
 
 } // namespace XWSequence
+
+float GetSequenceGarrisonWeight(ESequenceRank Rank)
+{
+	const FSequenceTableParams& P = XWParams::Get<FSequenceTableParams>();
+	return P.GarrisonWeight[FMath::Clamp((int32)Rank, 0, (int32)UE_ARRAY_COUNT(P.GarrisonWeight) - 1)];   // 神按准神
+}

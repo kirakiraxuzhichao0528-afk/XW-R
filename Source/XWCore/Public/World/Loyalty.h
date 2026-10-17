@@ -24,6 +24,9 @@ class FXWWorld;
  *   没倒戈、城里过半的人对本国认同 < `DisbandIdentityBelow`：散伙 —— 城脱离本国，成了无信仰之城（与文明覆灭同一种城），
  *   忠于本国的人出城，其余的人留在城里变成无归属的人。
  *
+ *   驻军（1e-2c）：城里心向本国、站得起来的人按序列算强度，每年让心向别国的人畏惧本国王（进忠诚），
+ *   没被压服的心向别国者是抵抗者：按几率变成反抗者（失控者），并让城的产出打折。没有固定期限，全看认同与畏惧。
+ *
  *   每年还把城对人心的拉扯写进认同：邻国吸引（外国公民压力大过本国时）、本国的照料（建筑、政令、信条、
  *   厌战、犹格信仰动荡，数据里都是每年的值）。
  * ============================================================================
@@ -55,6 +58,24 @@ struct FLoyaltyParams
 
 	/** …超过城里本国的人的这个比例（按人头），又没有倒戈，城就散伙 */
 	float DisbandShare;
+
+	/** 驻军压服（1e-2c）：心向别国的人对本国王的畏惧每年 + 这个 × 驻军强度 ÷ 心向别国的人数… */
+	float GarrisonFearPerStrength;
+
+	/** …每年最多 + 这么多 */
+	float GarrisonFearMax;
+
+	/** 被压的人恐惧（心境）每年 + 这么多 */
+	float GarrisonTerrorPerYear;
+
+	/** 对本国王的畏惧到这个就算被压服，不再是抵抗者 */
+	float CowedFear;
+
+	/** 抵抗者每年变成反抗者的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100 */
+	float RebelChance;
+
+	/** 城的全部产出 ×（1 − 这个 × 抵抗者占比） */
+	float ResistYieldPenalty;
 };
 
 /** 本国对一座城的照料：本城的人对本国的认同每年 + 几（负数是扣） */
@@ -67,6 +88,21 @@ struct FCityCare
 	float FaithUnrest = 0.0f;    // 犹格的城信仰动荡
 
 	float GetTotal() const { return Buildings + Governance + Creeds + WarWeariness + FaithUnrest; }
+};
+
+/** 一座城的驻军与抵抗（1e-2c，全由关系网络推出） */
+struct FCityGarrison
+{
+	/** 城里本国的人（不数怪物） */
+	int32 People = 0;
+	/** 心向别国的人：对某个外国的认同 > 对本国的认同 */
+	int32 Leaning = 0;
+	/** 抵抗者：心向别国、对本国王的畏惧还没到 `CowedFear` */
+	int32 Resisters = 0;
+	/** 驻军强度：心向本国、站得起来的人按序列的系数之和（序列表 `GarrisonWeight`） */
+	float Strength = 0.0f;
+
+	float GetResistShare() const { return People > 0 ? (float)Resisters / (float)People : 0.0f; }
 };
 
 /** 一座城现在的投票：票最多的那个外国、它拿到的票占比（没人倒向别国时为空、0） */
@@ -84,9 +120,18 @@ namespace XWLoyalty
 	/** 这座城现在投票的话倒向谁、多少票（观察层、读数、建筑的「全城没人倒向别国」都用它） */
 	XWCORE_API FDefectionPoll Poll(FCityHandle City, const FXWWorld& World);
 
+	/** 这座城的驻军与抵抗（产出打折、观察层、读数用） */
+	XWCORE_API FCityGarrison GetGarrison(FCityHandle City, const FXWWorld& World);
+
 	/**
-	 * 每年（年头由 `FXWWorld` 判断，民心之后）：先把邻国吸引、本国照料写进认同，再给每座城投票，
-	 * 过线的城倒戈（编年史「城倒戈」），没倒戈但人心散了的城散伙（编年史「城散伙」）
+	 * 每年、立场之前（1e-2c）：驻军压服 —— 心向别国的人对本国王的畏惧 +、恐惧 +。
+	 * 放在立场前，立场算忠诚时就看得到这份畏惧，刚打下的城第一个年头就能压住
 	 */
-	XWCORE_API void TickYear(FXWWorld& World);
+	XWCORE_API void TickYearPressure(FXWWorld& World);
+
+	/**
+	 * 每年、民心之后：邻国吸引、本国照料写进认同（放在立场后，免得挡住入籍时的起始认同），
+	 * 再抵抗（抵抗者按几率变反抗者）、投票，过线的城倒戈（编年史「城倒戈」），没倒戈但人心散了的城散伙（编年史「城散伙」）
+	 */
+	XWCORE_API void TickYearJudge(FXWWorld& World);
 }
