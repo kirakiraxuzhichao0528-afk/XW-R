@@ -29,6 +29,7 @@ STRICT_CLAIMS = True
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'DevDocs'
 SYS_DIR = DOCS / '2-Systems'
+BONE_DIR = SYS_DIR / '0-Backbone'            # 骨架卡：代码逻辑的一条线（文档框架 4.9）
 ART_DIR = DOCS / '3-Art'
 VISUAL_DIR = ART_DIR / 'Visual'
 UI_DIR = ART_DIR / 'UI'
@@ -49,13 +50,16 @@ LAYERS = [f'L{i}' for i in range(7)]
 SYS_REFACTOR = ['保留', '重做', '删除', '待定']
 UI_REFACTOR = ['保留', '合并', '重做', '待定']
 SYS_STATUS = ['在跑', '部分', '未做']
+BONE_STATUS = ['在跑', '部分', '未建']
+BONE_MODES = ['读', '写', '读写']
 ART_STATUS = ['占位', '替换中', '定稿']
 
-SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'status'}
+SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'status', 'principle'}
 REQUIRED = {
     'system': ['id', 'name', 'line', 'layer', 'code', 'data', 'refactor', 'status'],
     'ART': ['id', 'name', 'line', 'serves', 'status'],
     'UI': ['id', 'name', 'line', 'reads', 'code', 'refactor'],
+    'BONE': ['id', 'name', 'line', 'principle', 'status', 'overlaps', 'modules', 'read_api', 'write_api', 'legacy'],
 }
 MODULES = ['XWCore', 'XW', 'XWEditorTools']
 
@@ -297,7 +301,7 @@ def check(cards, rep):
         where = rel(c.path)
         kind = c.kind if c.kind in REQUIRED else None
         if kind is None:
-            rep.error(where, f'line「{c.line}」不合法，应为 {SYSTEM_LINES + ["ART", "UI"]}')
+            rep.error(where, f'line「{c.line}」不合法，应为 {SYSTEM_LINES + ["ART", "UI", "BONE"]}')
             continue
         for k in REQUIRED[kind]:
             if k not in c.data:
@@ -307,7 +311,7 @@ def check(cards, rep):
         if c.id in by_id:
             rep.error(where, f'id「{c.id}」和 {rel(by_id[c.id].path)} 重复')
         by_id[c.id] = c
-        expect_dir = {'ART': VISUAL_DIR, 'UI': UI_DIR}.get(c.line, SYS_DIR / c.line)
+        expect_dir = {'ART': VISUAL_DIR, 'UI': UI_DIR, 'BONE': BONE_DIR}.get(c.line, SYS_DIR / c.line)
         if not c.path.resolve().is_relative_to(expect_dir.resolve()):
             rep.error(where, f'line 是 {c.line}，卡片应放在 {rel(expect_dir)}/')
 
@@ -324,6 +328,12 @@ def check(cards, rep):
         elif kind == 'UI':
             if c.data.get('refactor') not in UI_REFACTOR:
                 rep.error(where, f'refactor 应为 {UI_REFACTOR}')
+        elif kind == 'BONE':
+            if c.data.get('status') not in BONE_STATUS:
+                rep.error(where, f'status 应为 {BONE_STATUS}')
+            for ref in c.get('modules'):
+                if not resolve_code(ref, units):
+                    rep.error(where, f'modules「{ref}」找不到文件')
 
         for ref in c.get('code'):
             hit = resolve_code(ref, units)
@@ -373,6 +383,9 @@ def check(cards, rep):
             for i in ids:
                 if i and i not in sys_cards:
                     rep.error(where, f'{field}「{i}」不是已有的系统卡')
+        for i in c.get('overlaps'):
+            if i and i not in sys_cards:
+                rep.error(where, f'overlaps「{i}」不是已有的系统卡')
         for i in c.get('opens') + c.get('assets'):
             if i and i not in by_id:
                 rep.error(where, f'「{i}」不是已有的卡')
@@ -407,6 +420,125 @@ def check(cards, rep):
         # 资产目录等美术卡建起来再升级（2026-10-17 用户定），在那之前一直是警告
         rep.warn('未认领', f'{len(unclaimed["assets"])} 个资产目录没有美术卡认领（清单见 2-Systems/_Lookup.md）')
     return by_id, claims, unclaimed, units
+
+
+# ---------------------------------------------------------------- 骨架（代码逻辑一线）
+
+def bone_patterns(bone):
+    """骨架卡的读 / 写 / 旧数入口 → [(正则, 类)]；入口按前缀匹配（`XWNetwork::Get` 也算 `GetCount`）"""
+    out = []
+    for field, kind in (('read_api', '读'), ('write_api', '写'), ('legacy', '旧')):
+        for tok in bone.get(field):
+            out.append((re.compile(r'(?<![A-Za-z0-9_])' + re.escape(tok)), kind))
+    return out
+
+
+def parse_backbones(c):
+    """系统卡的 backbones 字段：「BONE.X: 读写」→ {BONE.X: 读写}"""
+    out = {}
+    for item in c.get('backbones'):
+        bid, _, mode = item.partition(':')
+        out[bid.strip()] = mode.strip()
+    return out
+
+
+def backbone_usage(cards):
+    """{系统卡 id: {骨架 id: {'读', '写', '旧'}}}：扫系统卡认领的代码（去掉注释）"""
+    units = source_units()
+    bones = [c for c in cards if c.kind == 'BONE']
+    pats = {b.id: bone_patterns(b) for b in bones}
+    usage = defaultdict(lambda: defaultdict(set))
+    for c in cards:
+        if c.kind != 'system':
+            continue
+        texts = []
+        for ref in c.get('code'):
+            for u in resolve_code(ref, units) or []:
+                texts += [strip_comments(read_text(ROOT / f)) for f in units[u]]
+        blob = '\n'.join(texts)
+        for bid, ps in pats.items():
+            for rx, kind in ps:
+                if rx.search(blob):
+                    usage[c.id][bid].add(kind)
+    return usage
+
+
+def check_backbones(cards, usage, rep):
+    bone_ids = {c.id for c in cards if c.kind == 'BONE'}
+    for c in cards:
+        if c.kind != 'system':
+            continue
+        where = rel(c.path)
+        declared = parse_backbones(c)
+        for bid, mode in declared.items():
+            if bid not in bone_ids:
+                rep.error(where, f'backbones「{bid}」不是已有的骨架卡')
+            elif mode not in BONE_MODES:
+                rep.error(where, f'backbones「{bid}: {mode}」的读写应为 {BONE_MODES}')
+        for bid in bone_ids:
+            used = usage[c.id].get(bid, set()) & {'读', '写'}
+            want = ''.join(k for k in ('读', '写') if k in used)
+            have = declared.get(bid, '')
+            if want and not have:
+                rep.warn(where, f'代码{want}了骨架 {bid}，卡头 backbones 没写')
+            elif have and want and set(want) - set(have):
+                rep.warn(where, f'代码{want}了骨架 {bid}，卡头只写了「{have}」')
+
+
+def gen_backbones(cards, usage, here):
+    bones = sorted((c for c in cards if c.kind == 'BONE'), key=lambda b: b.id)
+    systems = sorted((c for c in cards if c.kind == 'system'), key=lambda c: c.id)
+    out = ['# 骨架 × 系统卡\n\n',
+           '代码逻辑一线（骨架）与游戏逻辑一线（系统卡）的交叉（`文档框架.md` 4.9）。格子：卡头声明的读写；',
+           '「旧」= 代码还在用这个骨架要替换掉的旧数 / 旧读法（准则的待改项）；⚠️ = 代码与卡头不一致。\n\n',
+           '## 骨架\n\n| 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 |\n| --- | --- | --- | --- | --- | --- |\n']
+    for b in bones:
+        users = sum(1 for c in systems if b.id in parse_backbones(c))
+        legacy = sum(1 for c in systems if '旧' in usage[c.id].get(b.id, set()))
+        out.append(f'| [{b.name}]({link(b, here)}) | `{b.data.get("principle")}` | {b.data.get("status")} | '
+                   f'{"、".join(b.get("overlaps")) or "—"} | {users} | {legacy} |\n')
+    out.append('\n## 交叉表\n\n| 系统卡 | ' + ' | '.join(b.name for b in bones) + ' |\n| --- |' + ' --- |' * len(bones) + '\n')
+    for c in systems:
+        declared = parse_backbones(c)
+        row, any_cell = [], False
+        for b in bones:
+            used = usage[c.id].get(b.id, set())
+            have = declared.get(b.id, '')
+            want = ''.join(k for k in ('读', '写') if k in used)
+            cell = have
+            if want and set(want) - set(have):
+                cell += f'⚠️{want}'
+            if '旧' in used:
+                cell += ('·' if cell else '') + '旧'
+            if c.id in b.get('overlaps'):
+                cell = ('本身·' + cell) if cell else '本身'
+            any_cell |= bool(cell)
+            row.append(cell)
+        if any_cell:
+            out.append(f'| [{c.id}]({link(c, here)}) | ' + ' | '.join(row) + ' |\n')
+    return ''.join(out)
+
+
+def draft_backbones(cards, usage):
+    """给还没有 backbones 字段的系统卡按代码引用写初稿（插在 refactor 之前）"""
+    n = 0
+    for c in cards:
+        if c.kind != 'system' or 'backbones' in c.data:
+            continue
+        used = usage.get(c.id, {})
+        items = []
+        for bid in sorted(used):
+            mode = ''.join(k for k in ('读', '写') if k in used[bid])
+            if mode:
+                items.append(f'  - {bid}: {mode}')
+        text = read_text(c.path)
+        nl = '\r\n' if '\r\n' in text else '\n'
+        field = ('backbones:' + nl + nl.join(items)) if items else 'backbones: []'
+        new = re.sub(r'(?m)^refactor:', field.replace('\\', '\\\\') + nl + 'refactor:', text, count=1)
+        if new != text:
+            c.path.write_bytes(new.encode('utf-8'))
+            n += 1
+    print(f'backbones 初稿写进 {n} 张系统卡')
 
 
 # ---------------------------------------------------------------- 挂起
@@ -879,8 +1011,9 @@ def gen_issues(issues, here):
     return ''.join(out)
 
 
-def generated(cards, claims, unclaimed, units, issues, cp):
+def generated(cards, claims, unclaimed, units, issues, cp, usage):
     files = {
+        SYS_DIR / '_Backbones.md': lambda h: gen_backbones(cards, usage, h),
         SYS_DIR / '_Coupling.md': lambda h: gen_coupling(cards, cp, h),
         SYS_DIR / '_Registry.md': lambda h: gen_registry(cards, h),
         SYS_DIR / '_Overview.md': lambda h: gen_overview(cards),
@@ -947,6 +1080,7 @@ def main():
     ap.add_argument('--sync', metavar='MSGFILE', help='提交信息钩子用')
     ap.add_argument('--skips', action='store_true', help='列出写了 [doc-skip] 的提交')
     ap.add_argument('--ratchet', action='store_true', help='把代码耦合的现状记成新基线')
+    ap.add_argument('--draft-backbones', action='store_true', help='按代码引用给还没有 backbones 字段的系统卡写初稿')
     args = ap.parse_args()
 
     if args.skips:
@@ -971,8 +1105,13 @@ def main():
                                      encoding='utf-8', newline='\n')
         print(f'耦合基线已更新：{cp["metrics"]}')
     check_coupling(cp, rep)
+    usage = backbone_usage(cards)
+    if args.draft_backbones:
+        draft_backbones(cards, usage)
+        return 0
+    check_backbones(cards, usage, rep)
 
-    outputs = generated(cards, claims, unclaimed, units, issues, cp)
+    outputs = generated(cards, claims, unclaimed, units, issues, cp, usage)
     stale = []
     for path, content in outputs.items():
         old = path.read_text(encoding='utf-8') if path.exists() else None
@@ -991,7 +1130,8 @@ def main():
     for e in rep.errors:
         print(f'❌ {e}')
     n_sys = sum(1 for c in cards if c.kind == 'system')
-    print(f'devdocs: 系统卡 {n_sys} · 美术卡 {len(by_line(cards, "ART"))} · 界面卡 {len(by_line(cards, "UI"))} · '
+    n_bone = sum(1 for c in cards if c.kind == 'BONE')
+    print(f'devdocs: 骨架卡 {n_bone} · 系统卡 {n_sys} · 美术卡 {len(by_line(cards, "ART"))} · 界面卡 {len(by_line(cards, "UI"))} · '
           f'开着的挂起 {len(issues)} · 错误 {len(rep.errors)} · 警告 {len(rep.warnings)}')
     m = cp['metrics']
     print(f'代码耦合: 互相调用 {m["mutual_pairs"]} 对 · 最大环 {m["largest_cycle"]} · 向上层调用 {m["upward_calls"]} · 规则层调用 {m["rule_edges"]}')
