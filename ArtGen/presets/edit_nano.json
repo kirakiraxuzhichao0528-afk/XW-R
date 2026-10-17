@@ -1,0 +1,9 @@
+{
+ "_note": "In-place part generation on a base template with the Nano image edit model (API_TEXT_TO_IMAGE).",
+ "task_type": "API_TEXT_TO_IMAGE",
+ "params": {
+  "model": "nano"
+ },
+ "prompt_prefix": "",
+ "prompt_suffix": "Change nothing else: keep the exact same pose, body, face and eyes, framing, image size, ink line style, colors and plain white background."
+}

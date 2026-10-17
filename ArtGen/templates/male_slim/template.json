@@ -1,0 +1,105 @@
+{
+ "canvas": [
+  832,
+  1248
+ ],
+ "base": "base.png",
+ "keypoints": {
+  "head_top": 82,
+  "neck": 209,
+  "shoulder": 279,
+  "crotch": 627,
+  "hands_bottom": 733,
+  "feet_bottom": 1209,
+  "center_x": 408,
+  "head_x0": 349,
+  "head_x1": 468
+ },
+ "slots": [
+  {
+   "id": "back",
+   "z": 0,
+   "mask": "masks/back.png",
+   "exclude": [],
+   "hint": "something behind the character only, e.g. a cape, wings or a giant shadow"
+  },
+  {
+   "id": "body",
+   "z": 2,
+   "mask": "masks/body.png",
+   "exclude": [],
+   "hint": "the base body itself"
+  },
+  {
+   "id": "face",
+   "z": 3,
+   "mask": "masks/face.png",
+   "exclude": [],
+   "hint": "eyes, eyebrows and mouth only"
+  },
+  {
+   "id": "bottom",
+   "z": 4,
+   "mask": "masks/bottom.png",
+   "exclude": [],
+   "hint": "trousers or skirt only"
+  },
+  {
+   "id": "shoes",
+   "z": 5,
+   "mask": "masks/shoes.png",
+   "exclude": [],
+   "hint": "shoes or boots only"
+  },
+  {
+   "id": "top",
+   "z": 6,
+   "mask": "masks/top.png",
+   "exclude": [],
+   "hint": "a shirt or inner top only"
+  },
+  {
+   "id": "outer",
+   "z": 7,
+   "mask": "masks/outer.png",
+   "exclude": [
+    "face"
+   ],
+   "hint": "an outer coat or robe only"
+  },
+  {
+   "id": "neck_acc",
+   "z": 8,
+   "mask": "masks/neck_acc.png",
+   "exclude": [
+    "face"
+   ],
+   "hint": "a necklace or pendant only"
+  },
+  {
+   "id": "hair",
+   "z": 9,
+   "mask": "masks/hair.png",
+   "exclude": [
+    "face"
+   ],
+   "hint": "hair only, keep the face unchanged"
+  },
+  {
+   "id": "face_acc",
+   "z": 10,
+   "mask": "masks/face_acc.png",
+   "exclude": [],
+   "hint": "glasses or a mask only"
+  },
+  {
+   "id": "headwear",
+   "z": 11,
+   "mask": "masks/headwear.png",
+   "exclude": [
+    "face"
+   ],
+   "hint": "a hat, crown or horns only"
+  }
+ ]
+}

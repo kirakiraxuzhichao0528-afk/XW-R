@@ -1,0 +1,27 @@
+{
+ "_note": "Parts probe step 2: add one part at a time onto the base template, then diff against the base to cut the part out.",
+ "name": "20261018-parts-probe",
+ "preset": "edit_nano",
+ "jobs": [
+  {
+   "id": "hair",
+   "input_image": "RawAssets/AIGen/20261018-parts-probe/base_1.png",
+   "prompt": "Add short messy black hair to this bald character, drawn in the same rough ink line style."
+  },
+  {
+   "id": "glasses",
+   "input_image": "RawAssets/AIGen/20261018-parts-probe/base_1.png",
+   "prompt": "Add thin round wire-framed glasses on this character's face, drawn in the same rough ink line style."
+  },
+  {
+   "id": "coat",
+   "input_image": "RawAssets/AIGen/20261018-parts-probe/base_1.png",
+   "prompt": "Dress this character in a long dark grey travelling coat with a high collar, open at the front, reaching below the knees, drawn in the same rough ink line style and flat colors."
+  },
+  {
+   "id": "coat_v2",
+   "input_image": "ArtGen/templates/male_slim/base.png",
+   "prompt": "Dress this character in a long dark grey travelling coat with a high collar, open at the front, reaching below the knees, drawn in the same rough ink line style and flat colors. The head, face, hands and feet must stay exactly where they are, same size."
+  }
+ ]
+}

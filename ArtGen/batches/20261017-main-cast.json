@@ -1,0 +1,30 @@
+{
+ "_note": "Main cast concept art v1: human form in front, mythic form rising behind as a shadow. Source: DevDocs/1-Canon/主要角色.md",
+ "name": "20261017-main-cast",
+ "preset": "mmx",
+ "jobs": [
+  {
+   "id": "yog",
+   "amount": 2,
+   "prompt": "Yog-Sothoth in human form, a cold strict scholar, tall slender man, completely expressionless face, round glasses and a monocle on a thin chain, neat dark grey academic coat, gloved hand holding a single chess piece, faint fog pooling at his feet; behind him, rising out of his own shadow, a colossal dark silhouette made of countless clustered golden spheres merging into each other with writhing tentacles, the spheres glowing faint gold inside the shadow"
+  },
+  {
+   "id": "yog_v2",
+   "amount": 2,
+   "prompt": "Yog-Sothoth in human form, tall slender scholar in a long dark grey coat, face hidden behind a smooth white expressionless mask with thin painted eyes and no mouth, round glasses and a monocle chain worn over the mask, hands clasped behind his back, a giant black humanoid silhouette standing directly behind him, the silhouette bursting with clustered glowing golden spheres and writhing tentacles, thick white mist flowing across the floor like spilled ink, scattered chess pieces half sunk in the mist",
+   "negative_extra": "bare face, holding object, gloves"
+  },
+  {
+   "id": "adam",
+   "amount": 2,
+   "prompt": "Adam, the first demigod, androgynous man with long golden hair and pale skin, holy father figure in a plain white robe, sorrowful half-closed eyes with horizontal goat pupils, sitting cross-legged with hands hidden in his wide sleeves, the robe hem turning into roots and red veins spreading over the ground, a giant black silhouette of a tree of life standing directly behind him, the tree made of countless entwined human figures linked by glowing red blood vessels",
+   "negative_extra": "horns, holding object"
+  },
+  {
+   "id": "agent_m",
+   "amount": 2,
+   "prompt": "the Key of the Gate, a 20 year old young man, messy dark hair, calm deadpan face with a stubborn glint of hope in his eyes, long dark travelling coat, hands in coat pockets, an antique key hanging on a cord around his neck, a giant black humanoid silhouette standing directly behind him, the silhouette made of countless overlapping glowing starlight spheres, faint stars scattered in the dark",
+   "negative_extra": "holding object"
+  }
+ ]
+}

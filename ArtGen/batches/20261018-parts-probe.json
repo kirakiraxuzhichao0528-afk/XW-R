@@ -1,0 +1,13 @@
+{
+ "_note": "Parts probe step 1: a base body template (mannequin) for in-place part generation.",
+ "name": "20261018-parts-probe",
+ "preset": "mmx_base",
+ "jobs": [
+  {
+   "id": "base",
+   "amount": 1,
+   "prompt": "character base body template, young man mannequin standing straight facing the viewer, completely bald head, neutral calm face, plain light grey tight bodysuit with no details, barefoot, arms hanging straight down slightly away from the body, symmetrical pose",
+   "negative_extra": "hair, clothes details, accessories, glasses, holding object"
+  }
+ ]
+}
