@@ -154,6 +154,7 @@ Enum.EBuildingPlacementResult.WrongDistrictType,この区域には建てられ�
 Enum.EChronicleKind.BarrierLifted,障壁の撤去
 Enum.EChronicleKind.CityCaptured,都市の陥落
 Enum.EChronicleKind.CityDefected,都市の寝返り
+Enum.EChronicleKind.CityDisbanded,都市の離散
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡

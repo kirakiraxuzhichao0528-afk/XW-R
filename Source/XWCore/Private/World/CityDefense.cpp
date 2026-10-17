@@ -188,20 +188,23 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 		for (FCityHandle H : Mine) { const FCity* C = World.GetCities().Find(H); if (H != CityHandle && C && C->bIsCapital) { bNewHasCapital = true; } }
 		City->bIsCapital = !bNewHasCapital;
 	}
-	if (bWasCapital)
-	{
-		TArray<FCityHandle> Theirs;
-		World.GetCities().GetCitiesOf(OldOwner, Theirs);
-		FCity* Best = nullptr;
-		for (FCityHandle H : Theirs)   // 注册表序：同回合建的取先登记的
-		{
-			FCity* C = World.GetCities().Find(H);
-			if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
-		}
-		if (Best) { Best->bIsCapital = true; }
-	}
+	if (bWasCapital) { PickCapital(World, OldOwner); }
 
 	return true;
+}
+
+void PickCapital(FXWWorld& World, FCivilizationHandle Civ)
+{
+	TArray<FCityHandle> Theirs;
+	World.GetCities().GetCitiesOf(Civ, Theirs);
+	FCity* Best = nullptr;
+	for (FCityHandle H : Theirs)   // 注册表序：同回合建的取先登记的
+	{
+		FCity* C = World.GetCities().Find(H);
+		if (C && C->bIsCapital) { return; }
+		if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
+	}
+	if (Best) { Best->bIsCapital = true; }
 }
 
 bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)

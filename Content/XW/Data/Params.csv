@@ -110,6 +110,8 @@ Loyalty,PullMaxPerYear,5,邻国吸引（重做落地 1e-2a）：外国 X 的公�
 Loyalty,GovernorShare,0.4,倒戈投票（重做落地 1e-2b）：城主占全城票的比例，其余市民平分；城主不在任时全归市民。政体第 5 步后按政体（用户定默认 0.4）
 Loyalty,DefectThreshold,0.5,倒向同一国的票超过这个比例就倒戈（用户定过半）
 Loyalty,LeanLoyaltyBelow,30,对王的忠诚低于这个才可能倒向外国，达到才算忠于本国（没有王时不看）
+Loyalty,DisbandIdentityBelow,20,散伙（重做落地 1e-2，用户定）：对本国认同低于这个的人超过城里本国的人的 DisbandShare（按人头），又没有倒戈，城就散伙
+Loyalty,DisbandShare,0.5,见上（用户定过半）
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
 Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）

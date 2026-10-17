@@ -55,6 +55,9 @@ namespace XWCityDefense
 	 */
 	XWCORE_API bool ChangeOwner(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner);
 
+	/** 这个文明没有首都了：取剩下最早建的城当首都（同回合建的取先登记的）；城换主、散伙共用 */
+	XWCORE_API void PickCapital(FXWWorld& World, FCivilizationHandle Civ);
+
 	/**
 	 * 占城（d3-d）：城归新文明（= 吞并，走 `ChangeOwner`：城和城里的人一起换文明），
 	 * 记占下的回合（`bConquest = false` 时不记 → 不能摧毁；信仰动荡易主走这条，ER-6-11e d）；吞的是原文明首都 → 原文明取剩下最早建的城当首都；新文明本来没首都才让它当。编年史记「城易主」。

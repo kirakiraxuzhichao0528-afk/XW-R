@@ -169,6 +169,7 @@ Enum.EBuildingPlacementResult.WrongDistrictType,不能建在这种区域上
 Enum.EChronicleKind.BarrierLifted,屏障撤去
 Enum.EChronicleKind.CityCaptured,城易主
 Enum.EChronicleKind.CityDefected,城倒戈
+Enum.EChronicleKind.CityDisbanded,城散伙
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭

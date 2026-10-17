@@ -21,6 +21,7 @@ Chronicle.Id.Kept,，进度保留
 ChronicleText.CityFounded,第 {Turn} 回合，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
 ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。
 ChronicleText.CityDefected,第 {Turn} 回合，「{Other}」的城「{Subject}」倒向了「{Civ}」。
+ChronicleText.CityDisbanded,第 {Turn} 回合，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
 ChronicleText.CityRazed,第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。
 ChronicleText.CivilizationFell,第 {Turn} 回合，「{Subject}」覆灭了。
 ChronicleText.WarDeclared.0,第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。

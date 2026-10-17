@@ -19,6 +19,7 @@ Chronicle.Id.Kept,、進捗は保持
 ChronicleText.CityFounded,第 {Turn} ターン、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
 ChronicleText.CityCaptured,第 {Turn} ターン、「{Civ}」は「{Other}」の都市「{Subject}」を奪った。
 ChronicleText.CityDefected,第 {Turn} ターン、「{Other}」の都市「{Subject}」が「{Civ}」に寝返った。
+ChronicleText.CityDisbanded,第 {Turn} ターン、「{Civ}」の都市「{Subject}」は人心が離れて国を離れ、信仰なき都市となった。
 ChronicleText.CityRazed,第 {Turn} ターン、「{Civ}」は都市「{Subject}」を焼き払った。
 ChronicleText.CivilizationFell,第 {Turn} ターン、「{Subject}」は滅亡した。
 ChronicleText.WarDeclared.0,第 {Turn} ターン、「{Subject}」は「{Other}」に正式に宣戦した。

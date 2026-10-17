@@ -210,6 +210,8 @@ namespace
 		V.Field(TEXT("GovernorShare"), P.GovernorShare);
 		V.Field(TEXT("DefectThreshold"), P.DefectThreshold);
 		V.Field(TEXT("LeanLoyaltyBelow"), P.LeanLoyaltyBelow);
+		V.Field(TEXT("DisbandIdentityBelow"), P.DisbandIdentityBelow);
+		V.Field(TEXT("DisbandShare"), P.DisbandShare);
 	}
 
 	void Visit(FAppealParams& P, FXWParamVisitor& V)

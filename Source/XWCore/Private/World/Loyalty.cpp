@@ -70,6 +70,24 @@ namespace
 
 	enum class ELean : uint8 { Loyal, Neutral, Leaning };
 
+	/** 他对哪个外国认同最高（只看还在的文明；打平取编号小的），返回那个认同值（没有为 0） */
+	float GetBestForeign(const FXWWorld& World, FNetNode Me, FCivilizationHandle Own, FCivilizationHandle& OutBest)
+	{
+		OutBest = FCivilizationHandle();
+		float BestValue = 0.0f;
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				const FCivilizationHandle C = Tie.Target.AsCivilization();
+				if (!C.IsSet() || C == Own || !World.GetEntities().FindCivilization(C)) { continue; }
+				const float V = Tie.Get(IdentityKind);
+				if (V > BestValue || (V > 0.0f && V == BestValue && C.Index < OutBest.Index)) { OutBest = C; BestValue = V; }
+			}
+		}
+		return BestValue;
+	}
+
 	/** 一个人对本国的态度（见头文件开头）；倒向时 OutToward 是对他认同最高的外国（打平取编号小的） */
 	ELean GetLean(const FXWWorld& World, FPersonHandle H, const FPerson& Person, FCivilizationHandle Own, FPersonHandle King,
 		FCivilizationHandle& OutToward)
@@ -80,17 +98,7 @@ namespace
 		const FNetNode Me = FNetNode::Of(H);
 		const float OwnIdentity = XWNetwork::Get(World, Me, IdentityKind, FNetNode::Of(Own));
 		FCivilizationHandle Best;
-		float BestValue = 0.0f;
-		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
-		{
-			for (const FRelationTie& Tie : Book->Ties)
-			{
-				const FCivilizationHandle C = Tie.Target.AsCivilization();
-				if (!C.IsSet() || C == Own || !World.GetEntities().FindCivilization(C)) { continue; }
-				const float V = Tie.Get(IdentityKind);
-				if (V > BestValue || (V > 0.0f && V == BestValue && C.Index < Best.Index)) { Best = C; BestValue = V; }
-			}
-		}
+		const float BestValue = GetBestForeign(World, Me, Own, Best);
 
 		const float Threshold = World.LoyaltyParams.LeanLoyaltyBelow;
 		const float Loyalty = King.IsSet() ? XWNetwork::Get(World, Me, LoyaltyKind, FNetNode::Of(King)) : 0.0f;
@@ -139,6 +147,74 @@ namespace
 		Entry.SubjectName = Name;
 		Entry.Civ = To;
 		Entry.OtherCiv = From;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	/**
+	 * 人心散了：过半的人对谁都没有归属 —— 对本国、对任何外国的认同都低于线（按人头，只数本国的人、不数怪物）。
+	 * 心向旧主的被占者、心向旧国的迁徙者不算（他们走倒戈或留着）
+	 */
+	bool IsFallingApart(const FXWWorld& World, const FCity& City)
+	{
+		int32 Count = 0, Low = 0;
+		const FNetNode Civ = FNetNode::Of(City.Civilization);
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->Civilization != City.Civilization) { continue; }
+			++Count;
+			const FNetNode Me = FNetNode::Of(H);
+			FCivilizationHandle Unused;
+			const float Line = World.LoyaltyParams.DisbandIdentityBelow;
+			if (XWNetwork::Get(World, Me, IdentityKind, Civ) < Line && GetBestForeign(World, Me, City.Civilization, Unused) < Line) { ++Low; }
+		}
+		return Count > 0 && (float)Low > World.LoyaltyParams.DisbandShare * (float)Count;
+	}
+
+	/**
+	 * 散伙（用户定甲）：城脱离本国，成了无信仰之城（与文明覆灭同一种城，别的文明照「占领」规则能拿走）；
+	 * 忠于本国的人出城，其余本国的人留在城里变成无归属的人；区域、建筑、道具不动；城主空缺；是首都就另选
+	 */
+	void Disband(FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const FCivilizationHandle From = City->Civilization;
+		const FPersonHandle King = World.GetCities().GetKingOf(From);
+		const FString Name = City->Name;
+		const bool bWasCapital = City->bIsCapital;
+
+		const TArray<FPersonHandle> People = City->Citizens;
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster() || Person->Civilization != From) { continue; }
+			FCivilizationHandle Unused;
+			if (GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal) { World.LeaveCity(H); }   // 出不了城的留下，变成无归属的人
+		}
+		FCity* After = World.GetCities().Find(CityHandle);
+		const TArray<FPersonHandle> Staying = After->Citizens;
+		for (FPersonHandle H : Staying)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (Person && Person->Civilization == From) { World.GetEntities().ReassignPerson(H, FCivilizationHandle()); }
+		}
+		After->Governor = FPersonHandle();
+		After->Civilization = FCivilizationHandle();
+		After->bFaithless = true;
+		After->bUnclaimed = false;   // 有人，不是空城
+		After->bIsCapital = false;
+		World.RefreshKnowledge(From);
+		if (bWasCapital) { XWCityDefense::PickCapital(World, From); }
+
+		const FCivilization* FromCiv = World.GetEntities().FindCivilization(From);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s disbanded: it left %s and became a faithless city"), *Name, FromCiv ? *FromCiv->Name : TEXT("?"));
+
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::CityDisbanded;
+		Entry.City = CityHandle;
+		Entry.SubjectName = Name;
+		Entry.Civ = From;
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 }
@@ -253,18 +329,31 @@ void TickYear(FXWWorld& World)
 		}
 	}
 
-	// --- 投票：先全部判完再倒戈，边判边改会让后判的城看到已经变了的世界 ---
+	// --- 投票：先全部判完再倒戈、散伙，边判边改会让后判的城看到已经变了的世界 ---
 	TArray<TPair<FCityHandle, FCivilizationHandle>> Defections;
+	TArray<FCityHandle> Disbands;
 	for (FCityHandle CityHandle : Cities)
 	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FDefectionPoll Result = Poll(CityHandle, World);
-		if (!Result.LeaningTo.IsSet() || Result.Share <= Params.DefectThreshold) { continue; }
-		if (World.IsOneCityCivilization(Result.LeaningTo)) { continue; }   // 只能有一座城的文明（犹格）接不了
-		Defections.Add({ CityHandle, Result.LeaningTo });
+		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold
+			&& !World.IsOneCityCivilization(Result.LeaningTo))   // 只能有一座城的文明（犹格）接不了
+		{
+			Defections.Add({ CityHandle, Result.LeaningTo });
+		}
+		else if (IsFallingApart(World, *City))
+		{
+			Disbands.Add(CityHandle);
+		}
 	}
 	for (const TPair<FCityHandle, FCivilizationHandle>& D : Defections)
 	{
 		Defect(World, D.Key, D.Value);
+	}
+	for (FCityHandle C : Disbands)
+	{
+		Disband(World, C);
 	}
 }
 
