@@ -2,13 +2,27 @@
 
 #include "World/Obedience.h"
 
+#include "Algo/StableSort.h"
 #include "Core/XWData.h"
+#include "Entity/CityRegistry.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
-#include "World/ProtagonistAbilities.h"
+#include "World/Commands.h"
 #include "World/XWWorld.h"
+
+const TCHAR* GetBargainTermId(EBargainTerm Term)
+{
+	switch (Term)
+	{
+	case EBargainTerm::Reward:    return TEXT("Reward");
+	case EBargainTerm::Companion: return TEXT("Companion");
+	case EBargainTerm::Favor:     return TEXT("Favor");
+	case EBargainTerm::Promise:   return TEXT("Promise");
+	default:                      return TEXT("?");
+	}
+}
 
 namespace XWObedience
 {
@@ -43,6 +57,63 @@ namespace
 
 	FXWDataTableRegistrar GObedienceTable(TEXT("Obedience"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 
+	/** 讨价还价条件的偏好：每种条件看哪个性格系数（`BargainTerms.csv`，表序是同分时的先后） */
+	TArray<TPair<EBargainTerm, EPersonalityTrait>>& TermTable()
+	{
+		static TArray<TPair<EBargainTerm, EPersonalityTrait>> List;
+		return List;
+	}
+
+	void LoadTerms(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Trait") };
+		FXWCsvTable T;
+		TArray<TPair<EBargainTerm, EPersonalityTrait>> Out;
+		if (!XWData::LoadCsv(TEXT("BargainTerms.csv"), Required, T, OutErrors)) { TermTable().Reset(); return; }
+		const int32 IdCol = T.FindColumn(TEXT("Id")), TraitCol = T.FindColumn(TEXT("Trait"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			EBargainTerm Term;
+			EPersonalityTrait Trait;
+			if (!XWData::FindEnumByName(T.Get(Row, IdCol).TrimStartAndEnd(), &GetBargainTermId, Term)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown bargain term")); continue; }
+			if (!XWData::FindEnumByName(T.Get(Row, TraitCol).TrimStartAndEnd(), &GetPersonalityTraitId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("Trait")) + TEXT(" unknown personality trait")); continue; }
+			Out.Add({ Term, Trait });
+		}
+		TermTable() = MoveTemp(Out);
+	}
+
+	FXWDataTableRegistrar GBargainTable(TEXT("BargainTerms"), [](TArray<FString>& OutErrors) { LoadTerms(OutErrors); });
+
+	/** 他在乎、又在身边（地图上挨着一格，或同一座城里）能一起去的本国人：好感最高的，同分取先登记的 */
+	FPersonHandle FindCompanion(const FXWWorld& World, FPersonHandle Actor, const FPerson& P)
+	{
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Actor));
+		if (!Book) { return FPersonHandle(); }
+		const FCityHandle MyCity = World.GetCities().GetCityOf(Actor);
+		FPersonHandle Best;
+		float BestAffection = -1.0f;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle H = Tie.Target.AsPerson();
+			const FPerson* O = World.GetEntities().FindPerson(H);
+			if (!O || O->IsMonster() || O->bProtagonist || O->Civilization != P.Civilization || !O->IsStanding()) { continue; }
+			const float Affection = Tie.Get(TEXT("Affection"));
+			const bool bCherished = Affection >= XWParams::Get<FObedienceParams>().CompanionAffection || Tie.HasLabel(TEXT("Lover")) || Tie.HasLabel(TEXT("BestFriend")) || Tie.HasLabel(TEXT("Friend"));
+			if (!bCherished) { continue; }
+			const bool bNear = MyCity.IsSet() ? World.GetCities().GetCityOf(H) == MyCity
+				: (O->IsOnMap() && P.IsOnMap() && World.GetGrid().GetDistance(O->TileIndex, P.TileIndex) <= 1);
+			if (!bNear) { continue; }
+			if (Affection > BestAffection || (Affection == BestAffection && H.Index < Best.Index)) { Best = H; BestAffection = Affection; }
+		}
+		return Best;
+	}
+
+	FCivilization* CivOfActor(FXWWorld& World, FPersonHandle Actor)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Actor);
+		return P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+	}
+
 	const FObedienceParams& Params() { return XWParams::Get<FObedienceParams>(); }
 }
 
@@ -62,7 +133,7 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	const FObedienceParams& Pa = Params();
 	const FNetNode Me = FNetNode::Of(Actor);
 	const FPersonHandle Ruler = World.GetRulerOf(P->Civilization);
-	const FPersonHandle Protagonist = XWProtagonist::FindProtagonist(World);
+	const FPersonHandle Protagonist = World.GetProtagonist();
 	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 	const float Loyalty = Ruler == Actor ? 100.0f : (Ruler.IsSet() ? XWNetwork::Get(World, Me, TEXT("Loyalty"), FNetNode::Of(Ruler)) : 0.0f);
 	const float Trust = Protagonist.IsSet() ? XWNetwork::Get(World, Me, TEXT("Trust"), FNetNode::Of(Protagonist)) : 0.0f;
@@ -93,12 +164,95 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 
 void NoteDisobeyed(FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict)
 {
-	const FPersonHandle Protagonist = XWProtagonist::FindProtagonist(World);
+	const FPersonHandle Protagonist = World.GetProtagonist();
 	if (!Protagonist.IsSet() || Verdict.Answer == EObedience::Obey) { return; }
 	const FObedienceParams& Pa = Params();
 	FRelationWriteOptions Options;
 	Options.Reason = TEXT("Disobeyed");
 	XWNetwork::Add(World, FNetNode::Of(Protagonist), TEXT("Trust"), FNetNode::Of(Actor),
 		-(Verdict.Answer == EObedience::Refuse ? Pa.TrustLossOnRefuse : Pa.TrustLossOnDelay), Options);
+}
+
+bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict, TArray<FBargainTerm>& OutTerms, FString& OutText)
+{
+	OutTerms.Reset();
+	OutText.Reset();
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+	if (!P || !Civ) { return false; }
+	const FObedienceParams& Pa = Params();
+	float Gap = Pa.ObeyLine - Verdict.Score;
+
+	// 按性格排：系数高的先开口（同分按表序）
+	TArray<TPair<EBargainTerm, float>> Order;
+	for (const TPair<EBargainTerm, EPersonalityTrait>& Row : TermTable()) { Order.Add({ Row.Key, XWPersonality::GetTrait(P->Personality, Row.Value) }); }
+	Algo::StableSortBy(Order, [](const TPair<EBargainTerm, float>& X) { return -X.Value; });
+
+	TArray<FText> Parts;
+	for (const TPair<EBargainTerm, float>& O : Order)
+	{
+		if (Gap <= 0.0f) { break; }
+		FBargainTerm Term;
+		Term.Kind = O.Key;
+		switch (O.Key)
+		{
+		case EBargainTerm::Companion:
+			Term.Companion = FindCompanion(World, Actor, *P);
+			if (!Term.Companion.IsSet() || Verdict.Danger <= 0.0f) { continue; }
+			Term.Covers = Verdict.Danger * Pa.CompanionDangerShare;
+			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Companion"), TEXT("Who"), FText::FromString(World.GetEntities().FindPerson(Term.Companion)->Name))));
+			break;
+		case EBargainTerm::Favor:
+			Term.Covers = Pa.FavorCovers;
+			Parts.Add(XWText::Get(TEXT("Obedience.Term.Favor")));
+			break;
+		case EBargainTerm::Promise:
+			Term.Covers = Pa.PromiseCovers;
+			Parts.Add(XWText::Get(TEXT("Obedience.Term.Promise")));
+			break;
+		case EBargainTerm::Reward:
+		{
+			const float Divinity = FMath::CeilToFloat(Gap * Pa.RewardDivinityPerPoint);
+			if (Civ->GetTreasury(EYieldType::Divinity) < Divinity) { continue; }
+			Term.Covers = Gap;
+			Term.Divinity = Divinity;
+			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Reward"), TEXT("Amount"), XWText::Int((int32)Divinity))));
+			break;
+		}
+		default: continue;
+		}
+		Gap -= Term.Covers;
+		OutTerms.Add(Term);
+	}
+	if (Gap > 0.0f || OutTerms.IsEmpty()) { OutTerms.Reset(); return false; }
+	OutText = XWText::Fmt(TEXT("Obedience.Bargain"), TEXT("Name"), FText::FromString(P->Name), TEXT("Terms"), FText::Join(XWText::Get(TEXT("Obedience.TermJoin")), Parts));
+	return true;
+}
+
+bool CanPay(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+	float Need = 0.0f;
+	for (const FBargainTerm& T : Terms) { Need += T.Divinity; }
+	return Civ && Civ->GetTreasury(EYieldType::Divinity) >= Need;
+}
+
+void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
+{
+	const FPersonHandle Protagonist = World.GetProtagonist();
+	for (const FBargainTerm& T : Terms)
+	{
+		switch (T.Kind)
+		{
+		case EBargainTerm::Reward:
+			if (FCivilization* Civ = CivOfActor(World, Actor)) { Civ->Treasury.Values[(int32)EYieldType::Divinity] -= T.Divinity; }
+			break;
+		case EBargainTerm::Companion: XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(T.Companion), TEXT("WentTogether")); break;
+		case EBargainTerm::Favor:     XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("FavorOwed")); break;
+		case EBargainTerm::Promise:   XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("PromiseRest")); break;
+		default: break;
+		}
+	}
 }
 }

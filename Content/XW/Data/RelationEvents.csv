@@ -1,9 +1,9 @@
 ﻿# 关系事件（重做落地 1b，2026-10-17 用户定）：一件事让谁对谁的哪种关系加多少。照 OCC：这件事对我是好是坏、是谁造成的
 # Event：世界事件的英文 Id（Attacked / Downed / Rescued / Executed / EnteredBattle / Promoted / TrialDone），或 Death（死亡，Subject = 死者、Other = 杀死者）、Sacrifice（献祭，Other = 主持者）
-# Event 还可以是 Chronicle.<编年史种类 Id>（如 Chronicle.CityCaptured：City = 那座城、Civ = 新主人、OtherCiv = 原主人）
-# From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· CivKing（事件里 Civ 那国的王，重做落地 1e-2c-3）· King（对方所属文明的王）· CityPeople（事件那座城的市民）· Governor（那座城的城主）· Civ / OtherCiv（事件的文明 / 对方文明，To 才能用）· God（事件的神，To 才能用）· Self（From 自己：心境，To 才能用；重做落地 1d）
+# Event 还可以是 Signal.<信号名>（如 Signal.Born：Subject = 新生儿、Civ = 他的文明；重做落地 1e-3）；也可以是 Chronicle.<编年史种类 Id>（如 Chronicle.CityCaptured：City = 那座城、Civ = 新主人、OtherCiv = 原主人）
+# From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· Protagonist（代行者，1e-3）· CivKing（事件里 Civ 那国的头，重做落地 1e-2c-3）· King（对方所属文明的王）· CityPeople（事件那座城的市民）· Governor（那座城的城主）· Civ / OtherCiv（事件的文明 / 对方文明，To 才能用）· God（事件的神，To 才能用）· Self（From 自己：心境，To 才能用；重做落地 1d）
 # Kind：关系种类 Id（身份写 1 = 设上），或 Count.<计数>（一起经历的次数）。Amount：怨恨、仇恨、愤怒按 From 的记仇系数放大，感恩、好感、悲痛按念旧情系数放大
-# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）
+# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）
 # MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
 Id,Event,From,To,Kind,Amount,Condition,MergeTurns
 AttackedResent,Attacked,Subject,Other,Resentment,3,,0
@@ -35,6 +35,8 @@ SacrificeFear,Sacrifice,Mourners,King,Fear,10,,
 CapturedIdentity,Chronicle.CityCaptured,CityPeople,Civ,Identification,10,IfNone,
 CapturedCitizen,Chronicle.CityCaptured,CityPeople,Civ,Citizen,1,,
 Conquered,Chronicle.CityCaptured,CityPeople,CivKing,Fear,30,,
+YogBornTrust,Signal.Born,Subject,Protagonist,Trust,50,PlayerCiv,
+YogBornLoyalty,Signal.Born,Subject,CivKing,Loyalty,40,PlayerCiv,
 DeathGrief,Death,Mourners,Self,Grief,40,,
 DeathGriefCherished,Death,Mourners,Self,Grief,20,Cherished,
 SacrificeAnger,Sacrifice,Mourners,Self,Anger,20,,

@@ -256,6 +256,7 @@ Enum.ECommandVerb.Unequip,装備を外す
 Enum.ECommandVerb.UnslotSkill,術式を外す
 Enum.ECommandVerb.UseAbility,能力を使う
 Enum.ECommandVerb.WorkTile,このマスを耕す
+Enum.ECommandVerb.AnswerBargain,条件に答える
 Enum.ECraftCheck.BadAppeasement,鎮め物は自文明の首都の蔵のもので、重複してはならない
 Enum.ECraftCheck.BadLuxury,珍品ではないか、その珍品には組がない
 Enum.ECraftCheck.BadStrategic,指定したものは戦略資源ではない

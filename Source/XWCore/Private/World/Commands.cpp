@@ -171,6 +171,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
 	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
+	case ECommandVerb::AnswerBargain:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerBargain"));
 	default:                                return TEXT("?");
 	}
 }
@@ -243,6 +244,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::UseAbility: return TEXT("UseAbility");
 	case ECommandVerb::SetGovernment: return TEXT("SetGovernment");
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
+	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	default: return TEXT("?");
 	}
 }
@@ -697,6 +699,18 @@ namespace
 			if (!City->Citizens.Contains(C.Target)) { return Fail(TEXT("NotHere"), XWText::Str(TEXT("Command.NotHere"))); }
 			return XWCityGrowth::CanStarve(World, C.City, C.Target) ? Ok() : Fail(TEXT("King"), XWText::Str(TEXT("Command.King")));
 		}
+		case ECommandVerb::AnswerBargain:   // 答复条件（重做落地 1e-3b）：这回合他开过条件、是本国的人；答应的话付得起、原指令还做得了
+		{
+			const FPendingBargain* B = World.PendingBargains.Find(C.Target);
+			const FPerson* Who = World.GetEntities().FindPerson(C.Target);
+			if (!B || !Who || B->Turn != World.GetCurrentTurn() || Who->Civilization != CivOf(World, C)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
+			if (!C.bFlag) { return Ok(); }
+			if (!XWObedience::CanPay(World, C.Target, B->Terms)) { return Fail(TEXT("NotEnoughDivinity"), XWText::Str(TEXT("Command.NotEnoughDivinity"))); }
+			FXWCommand Original;
+			FString Error;
+			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
+			return CheckVerb(World, Original);
+		}
 		case ECommandVerb::PutOff:   // 先不管（B-d）
 			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), XWText::Str(TEXT("Command.NothingToPutOff")));
 		case ECommandVerb::Delegate:   // 托管（A-7d）
@@ -910,6 +924,23 @@ namespace
 		case ECommandVerb::PutOff:
 			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
 			return Ok();
+		case ECommandVerb::AnswerBargain:   // 答复条件（1e-3b）：答应 → 付出或记下、照原指令执行（不再判听令）；不答应 → 按拒绝算
+		{
+			const FPendingBargain B = World.PendingBargains.FindChecked(C.Target);
+			World.PendingBargains.Remove(C.Target);
+			if (!C.bFlag)
+			{
+				FObedienceVerdict Refused;
+				Refused.Answer = EObedience::Refuse;
+				XWObedience::NoteDisobeyed(World, C.Target, Refused);
+				return Ok();
+			}
+			XWObedience::ApplyTerms(World, C.Target, B.Terms);
+			FXWCommand Original;
+			FString Error;
+			FromJson(World, B.Command, Original, Error);
+			return Execute(World, Original);
+		}
 		case ECommandVerb::Delegate:
 		{
 			World.PersonJobs.Remove(A);
@@ -1224,7 +1255,20 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	{
 		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
 		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb);
-		if (Verdict.Answer != EObedience::Obey)
+		TArray<FBargainTerm> Terms;
+		FString BargainText;
+		if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」
+		{
+			FPendingBargain& B = World.PendingBargains.Add(Actor);
+			B.Turn = World.GetCurrentTurn();
+			B.Command = ToJson(World, Command);
+			B.Terms = MoveTemp(Terms);
+			B.Text = BargainText;
+			Result.bOk = false;
+			Result.Code = TEXT("Bargain");
+			Result.Text = BargainText;
+		}
+		else if (Verdict.Answer != EObedience::Obey)   // 条件开不出来（国库不够、没有同伴可带）也按拖延
 		{
 			XWObedience::NoteDisobeyed(World, Actor, Verdict);
 			Result.bOk = false;

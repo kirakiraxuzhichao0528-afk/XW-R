@@ -231,10 +231,15 @@ Obedience,LoyaltyWeight,0.4,听令（重做落地 1e-3，用户定）：服从�
 Obedience,TrustWeight,0.3,见上
 Obedience,FaithWeight,0.3,见上
 Obedience,ObeyLine,50,服从度到这个就照做
-Obedience,BargainLine,30,到这个讨价还价（1e-3b 之前按拖延）
+Obedience,BargainLine,30,到这个讨价还价（开条件，条件开不出来按拖延）
 Obedience,DelayLine,15,到这个拖延（这回合不做）；更低就拒绝
 Obedience,TrustLossOnDelay,2,他拖延：主角对他的信任降多少
 Obedience,TrustLossOnRefuse,5,他拒绝：主角对他的信任降多少
+Obedience,RewardDivinityPerPoint,2,讨价还价（重做落地 1e-3b，照外交估价与还价）：差 ObeyLine − 服从度，按性格排好的条件（BargainTerms.csv）依次补；报酬每补 1 点要几点神性（犹格国库出）
+Obedience,CompanionDangerShare,0.5,同伴：他在乎的人在身边一起去，危险度减掉这个比例
+Obedience,CompanionAffection,40,同伴：对那人好感到这个、或是恋人 / 挚友 / 朋友才算在乎
+Obedience,FavorCovers,10,人情（代行者欠他一次，记进关系网络）补几点
+Obedience,PromiseCovers,8,承诺（事后让他回城休养，记进关系网络）补几点
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %

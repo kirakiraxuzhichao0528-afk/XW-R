@@ -133,12 +133,7 @@ const FProtagonistAbilityDef* FindAbility(FName Id)
 
 FPersonHandle FindProtagonist(const FXWWorld& World)
 {
-	FPersonHandle Found;
-	World.GetEntities().ForEachPerson([&Found](FPersonHandle H, const FPerson& P)
-	{
-		if (P.bProtagonist && !Found.IsSet()) { Found = H; }
-	});
-	return Found;
+	return World.GetProtagonist();
 }
 
 int32 GetCooldownLeft(const FXWWorld& World, FName AbilityId)

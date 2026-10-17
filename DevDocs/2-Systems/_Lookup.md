@@ -34,6 +34,7 @@
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:Look/XWLookSubsystem` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWArtStyleSample` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
@@ -262,6 +263,7 @@
 | `XWEditorTools:AITree/SXWAITreePanel` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraph` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraphIO` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `XWEditorTools:ArtTest/XWArtStyleLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:ArtTest/XWArtTestLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:XWEditorToolsModule` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 
@@ -282,6 +284,7 @@
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AIRules.csv` | [BASE.Weights](BASE/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](AGENT/安抚物.md) |
+| `Data/BargainTerms.csv` | [AGENT.Obedience](AGENT/听令.md) |
 | `Data/BondRules.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/Buildings.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
@@ -361,6 +364,7 @@
 
 | 文件 | 卡片 |
 | --- | --- |
+| `/Game/XW/ArtStyle` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/KayKit` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
@@ -382,10 +386,9 @@
 
 （无）
 
-### 资产目录（9）
+### 资产目录（8）
 
 - `/Game/XW/ArtAssets`
-- `/Game/XW/ArtStyle`
 - `/Game/XW/KayKitVoxel`
 - `/Game/XW/Maps`
 - `/Game/XW/UI`

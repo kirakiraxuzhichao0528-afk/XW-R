@@ -19,9 +19,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -33,8 +33,8 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone") };
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv") };
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
 	/** 社会规则的前提 */
@@ -160,7 +160,7 @@ namespace
 				R.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
 				R.Event = T.Get(Row, EventCol).TrimStartAndEnd();
 				if (R.Id.IsNone() || R.Event.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Event")); continue; }
-				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice");
+				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7);   // Signal.<信号名>（如 Signal.Born，重做落地 1e-3）
 				for (int32 K = 0; !bKnownEvent && K < (int32)EWorldEventKind::Num; ++K) { bKnownEvent = R.Event == GetWorldEventKindId((EWorldEventKind)K); }
 				for (int32 K = 0; !bKnownEvent && K < (int32)EChronicleKind::Num; ++K) { bKnownEvent = R.Event == FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K); }
 				if (!bKnownEvent) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown event ") + R.Event); continue; }
@@ -409,6 +409,12 @@ namespace
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}
+		case EBondWho::Protagonist:   // 代行者（主角；重做落地 1e-3）
+		{
+			const FPersonHandle P = World.GetProtagonist();
+			if (P.IsSet()) { Out.Add(P); }
+			break;
+		}
 		case EBondWho::CityPeople:   // 事件那座城的市民
 		{
 			if (const FCity* City = World.GetCities().Find(Ctx.City))
@@ -432,6 +438,11 @@ namespace
 		switch (Row.Condition)
 		{
 		case EBondCondition::CountIs2: return Ctx.Count == 2;
+		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己（重做落地 1e-3：犹格造的人）
+		{
+			const FPerson* P = World.GetEntities().FindPerson(From);
+			return P && World.IsPlayerControlled(P->Civilization) && To != FNetNode::Of(From);
+		}
 		case EBondCondition::IfNone:   // 这一种还没有过才写（比如城被占后对新文明的认同从 10 起）
 		{
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), To);
@@ -565,7 +576,18 @@ namespace
 		if (Cause == TEXT("Sacrifice")) { ApplyEvent(World, TEXT("Sacrifice"), Ctx); }
 	}
 
-	FXWEventListenerRegistrar GBondListener(&OnBondEvent, nullptr, &OnBondDeath);
+	/** 信号（如出生 Born）：事件表里写 Signal.<信号名>；Civ = 当事人的文明 */
+	void OnBondSignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Subject);
+		if (!P || P->IsMonster()) { return; }
+		FBondContext Ctx;
+		Ctx.Subject = Subject;
+		Ctx.Civ = P->Civilization;
+		ApplyEvent(World, FString(TEXT("Signal.")) + Signal, Ctx);
+	}
+
+	FXWEventListenerRegistrar GBondListener(&OnBondEvent, &OnBondSignal, &OnBondDeath);
 
 	// ------------------------------------------------------------------
 	// 每年

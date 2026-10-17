@@ -31,6 +31,7 @@
 #include "World/Improving.h"
 #include "Entity/GodRegistry.h"
 #include "World/Loyalty.h"
+#include "World/Obedience.h"
 #include "World/DivineState.h"
 #include "World/Pantheon.h"
 #include "World/Serenity.h"
@@ -893,6 +894,8 @@ public:
 	int32 RuleTurns = 0;
 	/** 外派的人身上的工作（AI 第 d 步；进存档） */
 	TMap<FPersonHandle, FPersonJob> PersonJobs;
+	/** 听令的讨价还价：开了条件、等玩家答复的人（重做落地 1e-3b；这一回合内有效，回合开始清掉；进存档） */
+	TMap<FPersonHandle, FPendingBargain> PendingBargains;
 	/** 每个人答过大模型的最近几条记忆（AI g6c / 编年史重构 C3；进存档，只进提示词） */
 	TMap<FPersonHandle, TArray<FModelMemory>> ModelMemory;
 	/** 关系网络（重做落地 1a）：每人一本关系簿、旧账、写关系时记下的名字；进存档。读写只走 `XWNetwork`（`World/Network.h`） */
@@ -1213,6 +1216,9 @@ public:
 	 */
 	FPersonHandle GetRulerOf(FCivilizationHandle Civ) const;
 
+	/** 代行者（主角，`FPerson::bProtagonist`）；没有返回空。`XWProtagonist::FindProtagonist` 也转到这里 */
+	FPersonHandle GetProtagonist() const;
+
 	/**
 	 * 这个文明由玩家操控：犹格文明只能由玩家操控（玩家介入 A-2b，2026-10-08 用户定，没有开关）。
 	 * 王、城主、普通人规则兜底和大模型都不替他们决定，等玩家下令；精英照旧问大模型、照答案做事（A-2）。
@@ -1384,7 +1390,7 @@ public:
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
 	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
 	// ⭐ 同日（重做落地 1b）：关系来源记起止回合（合并）、每条关系加计数（一起打过几仗、救过几次）—— 103 → 104。
-	static constexpr int32 SaveStateVersion = 105;   // 105：删城的忠诚度（重做落地 1e-2b 倒戈）
+	static constexpr int32 SaveStateVersion = 106;   // 106：听令的待答复条件（重做落地 1e-3b）；105：删城的忠诚度（1e-2b）
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

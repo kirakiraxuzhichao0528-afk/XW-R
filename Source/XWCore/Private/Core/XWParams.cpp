@@ -344,6 +344,11 @@ namespace
 		V.Field(TEXT("DelayLine"), P.DelayLine);
 		V.Field(TEXT("TrustLossOnDelay"), P.TrustLossOnDelay);
 		V.Field(TEXT("TrustLossOnRefuse"), P.TrustLossOnRefuse);
+		V.Field(TEXT("RewardDivinityPerPoint"), P.RewardDivinityPerPoint);
+		V.Field(TEXT("CompanionDangerShare"), P.CompanionDangerShare);
+		V.Field(TEXT("CompanionAffection"), P.CompanionAffection);
+		V.Field(TEXT("FavorCovers"), P.FavorCovers);
+		V.Field(TEXT("PromiseCovers"), P.PromiseCovers);
 	}
 
 	void Visit(FSequenceTableParams& P, FXWParamVisitor& V)

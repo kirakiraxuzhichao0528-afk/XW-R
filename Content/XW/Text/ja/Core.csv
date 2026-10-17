@@ -579,3 +579,11 @@ Obedience.Reason.Disloyal,従う気になれない
 Obedience.Reason.Distrust,代行者を信用できない
 Obedience.Reason.NoFaith,ヨグを信じていない
 Obedience.Reason.TooDangerous,危険すぎる
+Obedience.Bargain,{Name}は条件を出した：{Terms}
+Obedience.TermJoin,、
+Obedience.Term.Reward,神性を {Amount} くれ
+Obedience.Term.Companion,{Who}も一緒に行かせてくれ
+Obedience.Term.Favor,これは貸しだ
+Obedience.Term.Promise,終わったら都市で休ませてくれ
+Command.NoBargain,このターン彼は条件を出していない
+Command.NotEnoughDivinity,国庫の神性が足りない

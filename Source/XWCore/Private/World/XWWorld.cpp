@@ -94,6 +94,7 @@ void FXWWorld::Reset()
 	GenResult = FWorldGenResult();
 	TradeRoutes.Reset();
 	PersonJobs.Reset();
+	PendingBargains.Reset();
 	Network.Reset();
 	PenetrationLedger.Reset();
 	DirtyAppealTiles.Reset();
@@ -1453,6 +1454,16 @@ FPersonHandle FXWWorld::GetRulerOf(FCivilizationHandle Civ) const
 	return Best;
 }
 
+FPersonHandle FXWWorld::GetProtagonist() const
+{
+	FPersonHandle Found;
+	Entities.ForEachPerson([&Found](FPersonHandle H, const FPerson& P)
+	{
+		if (P.bProtagonist && !Found.IsSet()) { Found = H; }
+	});
+	return Found;
+}
+
 bool FXWWorld::IsOneCityCivilization(FCivilizationHandle Civ) const
 {
 	const FCivilization* Data = Entities.FindCivilization(Civ);
@@ -2593,6 +2604,7 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
 	ReseedRandom(Turn);   // 每条随机流按「世界种子 + 用途 + 回合」重新播种：上一回合谁多掷少掷，影响不到这一回合
+	PendingBargains.Reset();   // 讨价还价只在开条件的那一回合有效（1e-3b）
 
 	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）
 

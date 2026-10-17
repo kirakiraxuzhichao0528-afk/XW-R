@@ -276,6 +276,7 @@ Enum.ECommandVerb.Unequip,脱装备
 Enum.ECommandVerb.UnslotSkill,卸术式
 Enum.ECommandVerb.UseAbility,用能力
 Enum.ECommandVerb.WorkTile,耕这一格
+Enum.ECommandVerb.AnswerBargain,答复条件
 
 Enum.ECraftCheck.BadAppeasement,安抚物要是本文明首都库里的、不能重复
 Enum.ECraftCheck.BadLuxury,不是奇珍，或这种奇珍没有套

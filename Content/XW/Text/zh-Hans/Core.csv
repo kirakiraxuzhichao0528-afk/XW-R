@@ -600,3 +600,11 @@ Obedience.Reason.Disloyal,我不服
 Obedience.Reason.Distrust,我信不过代行者
 Obedience.Reason.NoFaith,我不信犹格
 Obedience.Reason.TooDangerous,这事太危险了
+Obedience.Bargain,{Name} 开了条件：{Terms}
+Obedience.TermJoin,、
+Obedience.Term.Reward,给我 {Amount} 神性
+Obedience.Term.Companion,让 {Who} 跟我一起
+Obedience.Term.Favor,你欠我一次人情
+Obedience.Term.Promise,事后让我回城休养
+Command.NoBargain,他这回合没开过条件
+Command.NotEnoughDivinity,国库的神性不够

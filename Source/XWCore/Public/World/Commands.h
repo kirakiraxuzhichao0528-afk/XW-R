@@ -117,6 +117,7 @@ enum class ECommandVerb : uint8
 	UseAbility,      // 用能力：Id（`ProtagonistAbilities.csv` 的能力）· Target（人）/ TargetCiv（文明）/ Tile（格）；只有主角能下（个人的指令，玩家介入 C-1d）
 	SetGovernment,   // 换政体：Id（政体）；免费换卡窗口里免费，否则按换卡价收金币（文明的指令，玩家介入 B-e；只有玩家下，AI 由系统自动换）
 	WorkTile,        // 耕这一格：Tile（城里的人；那一格有人在耕就两人对调，他原来闲着则那人当场重新自动派地）（个人的指令，玩家介入 E-7e；只有玩家下）
+	AnswerBargain,   // 答复条件：Target（开条件的人）· bFlag（true = 答应：付出或记下条件、照原指令执行；false = 不答应，按拒绝算）（文明的指令，重做落地 1e-3b；只有玩家下）
 
 	Num
 };

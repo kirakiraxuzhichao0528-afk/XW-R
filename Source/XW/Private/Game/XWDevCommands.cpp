@@ -1742,6 +1742,46 @@ namespace
 			Answers[(int32)V.Answer], V.Score, V.Danger, *V.Reason.ToString(), *V.Text);
 	}
 
+	/** 听令（1e-3b）：以玩家身份给他下「前往」（会走听令的判定）；讨价还价的话打出条件 */
+	void ObeyOrder(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Obey.Order <person> <tile | near> (GoTo as the player)")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::GoTo;
+		C.Issuer = Who;
+		C.Tile = FCString::Atoi(*Args[1]);
+		if (Args[1] == TEXT("near") && P->IsOnMap())   // 身边能站的一格
+		{
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(P->TileIndex, Around);
+			for (int32 T : Around) { if (World.CanStandAt(Who, T)) { C.Tile = T; break; } }
+		}
+		const FCommandResult R = Mode->IssuePlayerCommand(C, P->Civilization);
+		XW_DEV_LOG(TEXT("Obey order %s GoTo %d: %s | %s"), *P->Name, C.Tile, *R.Code, *R.Text);
+	}
+
+	/** 听令（1e-3b）：以玩家身份答复他开的条件 */
+	void ObeyAnswer(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Obey.Answer <person> <yes|no>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::AnswerBargain;
+		C.Target = Who;
+		C.bFlag = Args[1] == TEXT("yes");
+		const FCommandResult R = Mode->IssuePlayerCommand(C, P->Civilization);
+		XW_DEV_LOG(TEXT("Obey answer %s %s: %s | %s"), *P->Name, *Args[1], *R.Code, *R.Text);
+	}
+
 	void PersonHurt(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3025,6 +3065,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "Slots a policy card or decree (through the command layer, issued by the king; decrees by name too). Usage: XW.Policy.Slot <card Id> <slot index> [civ]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
+	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)
+	XW_DEV_COMMAND(GXWDevObeyAnswer, "XW.Obey.Answer", "Answers the terms a person asked for, as the player (1e-3b). Usage: XW.Obey.Answer <person> <yes|no>", ObeyAnswer)
 	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)
 	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "Teleports a person outside cities to a tile. Usage: XW.Person.Place <person> <tile>", PersonPlace)
