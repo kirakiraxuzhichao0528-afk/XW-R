@@ -274,11 +274,28 @@ Oracle.WarningOnly,这一次只是警告
 Oracle.WarningWords,这一次只是警告——「{Words}」
 Oracle.WithRitual,（用{Ritual}）
 
+Personality.Function.Fe.Stress,情感的路走不通时，压下去的思考会冒出来，变成冷嘲热讽，把人往最坏处想，容易疑神疑鬼、把错推到别人身上。
+Personality.Function.Fe.Trait,随和、体贴、懂人情，是大家的黏合剂；擅长凝聚共识、化解冲突、维系和睦。
+Personality.Function.Fi.Stress,会变得沉默、难以接近，显得冷淡或忧郁；压下去的思考会变成冷酷的一根筋，死盯着事实和某个细节不放，不顾一切地要贯彻到底。
+Personality.Function.Fi.Trait,真诚、有原则、心怀深切的同情；内心炽热却不声张，无论压力多大都忠于自己认定的东西，用行动而不是言语去关怀人。
+Personality.Function.Ne.Stress,压下去的感官让他忽视身体和现实：累垮、疑心自己生病，或者突然放纵于吃喝玩乐，像饿坏的身体在讨债。
+Personality.Function.Ne.Trait,点子多、能鼓舞人、灵活机敏；别人看到死路，他看到可能；新东西、未来和「也许会怎样」让他浑身是劲。
+Personality.Function.Ni.Stress,和现实的联系很弱：压下去的感官会变成冲动、原始的享乐，或者对某个人、某件东西的执念；在实际事务上可能完全无能为力。
+Personality.Function.Ni.Trait,有远见、洞察深、善于融会贯通、意志坚定；像荒野中的先知，能看穿未来，凭一个专一的愿景把复杂的目标做成。
+Personality.Function.Se.Stress,压下去的直觉会变得阴暗：把坏的可能投到周围，生出恐惧、嫉妒的幻想，对未来、对别人的用心疑神疑鬼。
+Personality.Function.Se.Trait,务实、观察入微、随机应变，对美有天然的感觉；爱美食、爱打扮、爱身体的体验，活在当下、脚踏实地。
+Personality.Function.Si.Stress,压下去的直觉会变成对未知的恐惧：觉得世界混乱又危险，每个新的可能都藏着祸害，于是死死抓住熟悉的东西不放。
+Personality.Function.Si.Trait,可靠、周到、注重细节、踏实；外表也许被动，内心却有丰富的世界；善于守住传统、从过去学经验。
+Personality.Function.Te.Stress,会变得专断强硬，看不起别人的感受；压下去的感情突然冒出来：暗地里多愁善感、大发脾气，或者莫名其妙地迷信起来。
+Personality.Function.Te.Trait,讲效率、头脑清楚、处事公道，擅长调配资源、带人把事做成，让周围的一切照规矩运转。
+Personality.Function.Ti.Stress,会变得孤僻、不切实际；压下去的感情变得幼稚而焦虑，对别人的看法格外敏感，容易被自己看不透的情绪打动或操纵。
+Personality.Function.Ti.Trait,严谨、善于分析、独立思考，擅长排查问题、钻研道理；相信想法本身的力量，不强迫别人接受自己的看法。
 Production.AtTile,{Name}（格 {Tile}）
 Production.NotImplemented,{Name}（未实现）
 Production.Repair,修复{Name}（格 {Tile}）
 Production.Wonder,构筑神迹·{Name}（格 {Tile}）
 
+Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）。平时：{Trait}压力大时：{Stress}
 Ritual.BadChoice,加成要选产出、增长或安宁
 Ritual.BadVictim,{Ritual}不能献这个
 Ritual.Busy,他已经在主持一场仪式

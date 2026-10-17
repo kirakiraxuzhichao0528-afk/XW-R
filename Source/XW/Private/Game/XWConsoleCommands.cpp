@@ -39,6 +39,7 @@
 #include "Engine/World.h"
 #include "Game/XWDemoGameMode.h"
 #include "World/XWWorld.h"
+#include "Entity/Personality.h"
 
 /**
  * ============================================================================
@@ -139,6 +140,9 @@ TAutoConsoleVariable<int32> CVarSimLLMTurns(TEXT("XW.Sim.LLMTurns"), 0,
 
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 	TEXT("1 = XW.Sim.Run holds before the rule AI each turn and catches up after the model schedule (g2 check; no requests are sent)"));
+
+TAutoConsoleVariable<int32> CVarSimPersonalityProbe(TEXT("XW.Sim.PersonalityProbe"), 0,
+	TEXT("After XW.Sim.Run, print the personality (type, stack, eight scores, persona text for the model) of the first N living people; no requests are sent"));
 
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 	TEXT("After XW.Sim.Run, print XW.Story.Why for these stories (comma-separated Ids, All = every story) and XW.Story.Check for the first person"));
@@ -630,6 +634,24 @@ void RunSimulation(const TArray<FString>& Args)
 		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
 		{
 			XWLLMAsk::Run(World, AskCiv, CVarSimAskGovernors.GetValueOnGameThread(), /*bBlocking*/ true, [&World]() -> const FXWWorld* { return &World; });
+		}
+
+		// 性格诊断（重做落地 0c）：前 N 个活人的类型、功能栈、八维与给大模型的那段性格；只读，不联网
+		if (const int32 ProbeCount = CVarSimPersonalityProbe.GetValueOnGameThread(); ProbeCount > 0)
+		{
+			int32 Shown = 0;
+			World.GetEntities().ForEachPerson([&Shown, ProbeCount](FPersonHandle, const FPerson& P)
+			{
+				if (Shown >= ProbeCount || P.IsMonster()) { return; }
+				++Shown;
+				FString Scores;
+				for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
+				{
+					Scores += FString::Printf(TEXT("%s%s %.0f"), F > 0 ? TEXT(" ") : TEXT(""), GetCognitiveFunctionId((ECognitiveFunction)F), P.Personality.Functions[F]);
+				}
+				UE_LOG(LogTemp, Display, TEXT("[XW.Personality] %s | %s | %s"), *P.Name, *P.Personality.GetLetters(), *Scores);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Personality]   %s"), *XWPersonality::DescribeForPrompt(P.Personality));
+			});
 		}
 
 		// 外交面板诊断（玩家介入 E-4c）：第 0 个文明的领袖条和面板；只读，不改世界

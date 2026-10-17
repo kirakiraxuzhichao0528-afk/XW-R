@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Story/StoryTable.h"
+#include "Entity/Personality.h"
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
@@ -243,6 +244,24 @@ namespace
 		for (int32 A = 0; A < (int32)EPersonalityAxis::Num; ++A)
 		{
 			Person(Axes[A], EStoryValueType::Number, TEXT("-1 ~ 1, positive end"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Get((EPersonalityAxis)A); return true; });
+		}
+		// 荣格八维（重做落地 0c）：类型、功能栈四个位置、八个功能分。上面四根轴是从类型字母推出的 +1 / -1，剧情系统重做时删（用户 2026-10-17 定）
+		Person(TEXT("Personality.Type"), EStoryValueType::Text, TEXT("sixteen-type letters (INTJ ...); empty = none"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = P->Personality.Type.IsNone() ? FString() : P->Personality.Type.ToString(); return true; });
+		{
+			const TCHAR* Positions[4] = { TEXT("Personality.Dominant"), TEXT("Personality.Auxiliary"), TEXT("Personality.Tertiary"), TEXT("Personality.Inferior") };
+			for (int32 I = 0; I < 4; ++I)
+			{
+				Person(Positions[I], EStoryValueType::Text, TEXT("function Id in this stack position (Ni Ne Si Se Ti Te Fi Fe); empty = none"), [I](const FXWWorld&, const FPerson* P, const FString&, FValue& V)
+				{
+					const FPersonalityTypeDef* Type = XWPersonality::FindType(P->Personality.Type);
+					V.Text = Type ? FString(GetCognitiveFunctionId(Type->Stack[I])) : FString();
+					return true;
+				});
+			}
+		}
+		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
+		{
+			Person(*(FString(TEXT("Personality.")) + GetCognitiveFunctionId((ECognitiveFunction)F)), EStoryValueType::Number, TEXT("function score 0 ~ 100"), [F](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Functions[F]; return true; });
 		}
 		{
 			FField F; F.Name = TEXT("Experience"); F.bParam = true; F.Type = EStoryValueType::Number;

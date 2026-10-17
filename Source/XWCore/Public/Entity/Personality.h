@@ -105,6 +105,12 @@ namespace XWPersonality
 	/** 一型的标准八维：栈里四个位置照基准分，其余四个是影子 */
 	XWCORE_API void GetTemplate(const FPersonalityTypeDef& Type, float (&Out)[(int32)ECognitiveFunction::Num]);
 
+	/**
+	 * 给大模型人设用的一段性格（重做落地 0c）：类型、功能栈、主导功能平时的样子、压力大时劣势失控的样子。
+	 * 文字全在文字表（`Prompt.Personality`、`Personality.Function.<Id>.Trait / Stress`）；还没定类型时只给四个字母。
+	 */
+	XWCORE_API FString DescribeForPrompt(const FPersonality& Personality);
+
 	/** 用八维挑最像的一型（打分用；`AttitudeLean` > 0 偏外向，只在打平时用） */
 	XWCORE_API FName MatchType(const float (&Functions)[(int32)ECognitiveFunction::Num], float AttitudeLean = 0.0f);
 }

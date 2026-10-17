@@ -11,8 +11,8 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 11 | 11 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 327 | 327 |
-| 驱动与呈现层发出的调用（不计） | 441 | — |
+| 规则层之间的调用（条） | 328 | 328 |
+| 驱动与呈现层发出的调用（不计） | 443 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -64,11 +64,11 @@
 | [BASE.Newspaper](BASE/报纸.md) | BASE.Chronicle、BASE.Data、BASE.Text | — | 3 |
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | 3 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |
-| [BASE.Personality](BASE/性格.md) | BASE.Data、BASE.Text、BASE.Util | BASE.Person | 3 |
+| [BASE.Personality](BASE/性格.md) | BASE.Data、BASE.Text、BASE.Util | BASE.Person、BASE.Story | 3 |
 | [BASE.Relations](BASE/文明关系.md) | — | AGENT.Protagonist、AGENT.Truth、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Movement、LAND.Diplomacy、LAND.Monsters、LAND.Trade | — |
 | [BASE.Save](BASE/存档.md) | ART.MapRenderer、BASE.Data、BASE.Text、LAND.MapGen、UI.LogPanel | — | 5 |
 | [BASE.Shell](BASE/游戏流程.md) | — | — | — |
-| [BASE.Story](BASE/剧情引擎.md) | AGENT.Appeasement、BASE.Data、BASE.Experience、BASE.Items、BASE.Text、LAND.Diplomacy、LAND.Resources、YOG.Gods | — | 8 |
+| [BASE.Story](BASE/剧情引擎.md) | AGENT.Appeasement、BASE.Data、BASE.Experience、BASE.Items、BASE.Personality、BASE.Text、LAND.Diplomacy、LAND.Resources、YOG.Gods | — | 9 |
 | [BASE.Text](BASE/文本.md) | BASE.Data | AGENT.Appeasement、AGENT.Decrees、AGENT.Equipment、AGENT.Protagonist、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、AGENT.Truth、BASE.Chronicle、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Entity、BASE.Items、BASE.Movement、BASE.Newspaper、BASE.Person、BASE.Persona、BASE.Personality、BASE.Save、BASE.Story、BASE.Turn、BASE.Util、BASE.Vision、BASE.Weights、LAND.Adjacency、LAND.Appeal、LAND.CityGrowth、LAND.Diplomacy、LAND.Districts、LAND.Governor、LAND.Improvements、LAND.Landmarks、LAND.Loyalty、LAND.MapGen、LAND.Monsters、LAND.Policy、LAND.Production、LAND.Progress、LAND.Projects、LAND.Resources、LAND.Serenity、LAND.Tile、LAND.TileActions、LAND.Trade、LAND.Wonders、LAND.Yields、OUTER.Creeds、OUTER.Pantheon、OUTER.Skills、YOG.CivBirth、YOG.Clamor、YOG.Divinity、YOG.Faith、YOG.Oracles、YOG.OuterGods、YOG.YogStart | 1 |
 | [BASE.Turn](BASE/回合.md) | BASE.Text | — | 1 |
 | [BASE.Util](BASE/通用组件.md) | BASE.Text | BASE.Personality | 1 |

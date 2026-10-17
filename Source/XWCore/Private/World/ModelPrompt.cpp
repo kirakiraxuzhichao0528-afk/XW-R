@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ModelPrompt.h"
+#include "Entity/Personality.h"
 
 #include "Core/XWData.h"
 #include "Entity/AttributeTypes.h"
@@ -187,24 +188,13 @@ namespace
 
 	// ---- 人设 ----
 
-	/** 由现有四根性格轴推出的四个字母（临时；人格模拟等用户按荣格八维重定） */
-	FString Letters(const FPersonality& P)
-	{
-		FString S;
-		S += P.Get(EPersonalityAxis::ExtraversionIntroversion) > 0.0f ? TEXT("E") : TEXT("I");
-		S += P.Get(EPersonalityAxis::SensingIntuition) > 0.0f ? TEXT("N") : TEXT("S");
-		S += P.Get(EPersonalityAxis::ThinkingFeeling) > 0.0f ? TEXT("F") : TEXT("T");
-		S += P.Get(EPersonalityAxis::JudgingPerceiving) > 0.0f ? TEXT("P") : TEXT("J");
-		return S;
-	}
-
 	/** 人设；`Shown` 非空时同一个请求里每人的记忆只写一次（王同时是首都城主，两段都会有他） */
 	FString Persona(const FXWWorld& World, FPersonHandle H, const FString& GodName, TSet<FPersonHandle>* Shown = nullptr)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return TEXT("（这个人不在了）"); }
-		FString Out = FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。性格（临时，只有四个字母，人格模拟待重定）：%s"),
-			*P->Name, GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), *GodName, *Letters(P->Personality));
+		FString Out = FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。%s"),
+			*P->Name, GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), *GodName, *XWPersonality::DescribeForPrompt(P->Personality));   // 性格：十六型、功能栈与两句描述（重做落地 0c）
 		if (const TArray<FModelMemory>* Memory = World.ModelMemory.Find(H); Memory && Memory->Num() > 0)   // 记忆（g6c）
 		{
 			if (Shown && Shown->Contains(H)) { return Out + TEXT("\n你最近的决定：见上面这个人的那一段"); }

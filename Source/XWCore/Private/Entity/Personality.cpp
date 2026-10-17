@@ -217,6 +217,25 @@ void GetTemplate(const FPersonalityTypeDef& Type, float (&Out)[NumFunctions])
 	for (int32 I = 0; I < 4; ++I) { Out[(int32)Type.Stack[I]] = Base[I]; }
 }
 
+FString DescribeForPrompt(const FPersonality& Personality)
+{
+	const FPersonalityTypeDef* Type = FindType(Personality.Type);
+	if (!Type) { return Personality.GetLetters(); }
+	FString Stack;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		if (I > 0) { Stack += TEXT(" -> "); }
+		Stack += GetCognitiveFunctionName(Type->Stack[I]);
+	}
+	const FString Dominant = GetCognitiveFunctionId(Type->Stack[0]);
+	FFormatNamedArguments Args;
+	Args.Add(TEXT("Type"), FText::FromName(Type->Id));
+	Args.Add(TEXT("Stack"), FText::FromString(Stack));
+	Args.Add(TEXT("Trait"), XWText::Get(*FString::Printf(TEXT("Personality.Function.%s.Trait"), *Dominant)));
+	Args.Add(TEXT("Stress"), XWText::Get(*FString::Printf(TEXT("Personality.Function.%s.Stress"), *Dominant)));
+	return XWText::StrF(TEXT("Prompt.Personality"), Args);
+}
+
 FName MatchType(const float (&Functions)[NumFunctions], float AttitudeLean)
 {
 	const TArray<FPersonalityTypeDef>& All = GetTypes();

@@ -263,10 +263,27 @@ Oracle.WarnOnExpire,期限切れでも警告だけ（背いた回数 +1）
 Oracle.WarningOnly,今回は警告だけ
 Oracle.WarningWords,今回は警告だけ——「{Words}」
 Oracle.WithRitual,（{Ritual}で）
+Personality.Function.Fe.Stress,感情がうまく通じなくなると、抑えていた思考が皮肉な決めつけとして現れ、人を最悪に見積もり、疑心暗鬼になって責任を人に押しつけやすい。
+Personality.Function.Fe.Trait,温和で思いやりがあり、人付き合いがうまい。皆をつなぐ接着剤で、合意をまとめ、衝突を収め、和を保つのが得意。
+Personality.Function.Fi.Stress,無口で近寄りがたく、冷たく憂鬱に見える。抑えた思考が冷酷な一本気となり、事実や一つの細部に執着して、何がなんでも押し通そうとする。
+Personality.Function.Fi.Trait,誠実で信念があり、深い思いやりを持つ。内に秘めた熱を表に出さず、どんな圧力にも自分の真実を守り、言葉より行動で人を思いやる。
+Personality.Function.Ne.Stress,抑えた感覚のせいで体や現実をおろそかにし、疲れ果てたり、病気を疑ったり、飢えた体が取り立てるように急に快楽に溺れたりする。
+Personality.Function.Ne.Trait,新しい発想にあふれ、人を奮い立たせ、柔軟で機転が利く。人が行き止まりと見る所に可能性を見て、新しいものや未来、「こうなるかも」に活気づく。
+Personality.Function.Ni.Stress,現実とのつながりが弱い。抑えた感覚が衝動的で生々しい快楽や、特定の人や物への執着となって表れ、現実の物事にはまるで無力になることがある。
+Personality.Function.Ni.Trait,先見の明があり、洞察が深く、物事を統合し、意志が固い。荒野で叫ぶ預言者のように未来を見通し、ただ一つの展望で複雑な目標を成し遂げる。
+Personality.Function.Se.Stress,抑えた直観が暗くなり、悪い可能性を周りに投げかけて、恐怖や嫉妬の妄想、未来や人の思惑への迷信めいた恐れを抱く。
+Personality.Function.Se.Trait,現実的で観察眼が鋭く、臨機応変で美的感覚がある。美食やおしゃれ、体の体験を好み、今この瞬間を地に足をつけて生きる。
+Personality.Function.Si.Stress,抑えた直観が未知への恐れとなって外に向かう。世界を混沌とした危険なものと感じ、新しい可能性すべてに災いを見て、なじんだものにしがみつく。
+Personality.Function.Si.Trait,頼りになり、念入りで細部に気を配り、堅実。受け身に見えても内には豊かな世界があり、伝統を守り過去から学ぶのが得意。
+Personality.Function.Te.Stress,独断的で強圧的になり、人の気持ちを軽んじる。抑えていた感情が噴き出し、隠れた感傷や激しい怒り、急な神秘への傾倒となって表れる。
+Personality.Function.Te.Trait,効率的で頭が冴え、公正。人や物をうまく割り振り、先頭に立って物事をやり遂げ、周りを筋の通った形に整える。
+Personality.Function.Ti.Stress,引きこもりがちで現実離れしていく。抑えた感情が幼く不安なものになり、世間の評判に過敏になったり、理解できない情に流されたり操られたりしやすい。
+Personality.Function.Ti.Trait,精密で分析的、自分の頭で考える。問題の切り分けと理論の掘り下げが得意で、考えそのものの力を信じ、自分の見方を人に押しつけない。
 Production.AtTile,{Name}（マス {Tile}）
 Production.NotImplemented,{Name}（未実装）
 Production.Repair,{Name}の修復（マス {Tile}）
 Production.Wonder,構築神跡・{Name}（マス {Tile}）
+Prompt.Personality,性格：{Type}型（機能の序列 主機能 → 劣等機能：{Stack}）。普段：{Trait}追い詰められると：{Stress}
 Ritual.BadChoice,加護は産出、成長、安寧から選ぶ
 Ritual.BadVictim,{Ritual}ではこれは捧げられない
 Ritual.Busy,その人はすでに儀式を執り行っている
