@@ -400,7 +400,7 @@ int32 TickConversion(FXWWorld& World)
 		for (FPersonHandle Specialist : District->Specialists)   // 名单序 —— 确定性
 		{
 			FPerson* Person = World.GetEntities().FindPerson(Specialist);
-			if (!Person || Person->BelievedGod.IsSet()) { continue; }
+			if (!Person || Person->MainGod.IsSet()) { continue; }
 
 			const int32 Needed = GetConversionTurnsNeeded(World, City->Civilization);
 			if (++Person->ConversionTurns < Needed) { continue; }

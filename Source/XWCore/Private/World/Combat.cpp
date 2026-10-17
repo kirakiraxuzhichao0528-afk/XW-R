@@ -354,7 +354,7 @@ static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle Resc
 	FCivilizationHandle Civ = bRogue ? Me->Civilization : Fallen->Civilization;
 	if (!bRogue && !Civ.IsSet())
 	{
-		if (const FGod* God = World.GetGods().Find(Fallen->BelievedGod)) { Civ = God->PrimaryBeliever; }
+		if (const FGod* God = World.GetGods().Find(Fallen->MainGod)) { Civ = God->PrimaryBeliever; }
 	}
 	TArray<FCityHandle> Cities;
 	if (Civ.IsSet()) { World.GetCities().GetCitiesOf(Civ, Cities); }

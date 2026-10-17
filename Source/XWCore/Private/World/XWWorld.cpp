@@ -1222,7 +1222,7 @@ FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
 	//    ⭐ 因为合法情况就包括"他信的神文明并不信"：
 	//       被呓语影响过、后来迁进别家城市的人（XY-9）正是这种。
 	//    ⏳ 真要管，那是"异端"的设计，不在本线。
-	if (const FGod* Believed = Gods.Find(Person->BelievedGod))
+	if (const FGod* Believed = Gods.Find(Person->MainGod))
 	{
 		return Believed->Pathway;
 	}
@@ -1333,13 +1333,13 @@ bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 		const bool bSameCiv = Person->Civilization.IsSet()
 			&& OtherPerson->Civilization == Person->Civilization;
 
-		//   ⚠️⚠️ `BelievedGod` 必须**真的有** —— ⭐ 两个「什么都不信」的
+		//   ⚠️⚠️ `MainGod` 必须**真的有** —— ⭐ 两个「什么都不信」的
 		//      流浪者是**陌生人**，不是同道。
 		//      ⚠️ 只比 `==` 的话，两个空句柄会相等，⭐ 陌生人就结成队了。
 		const bool bSameFaith = !Person->Civilization.IsSet()
 			&& !OtherPerson->Civilization.IsSet()
-			&& Person->BelievedGod.IsSet()
-			&& Person->BelievedGod == OtherPerson->BelievedGod;
+			&& Person->MainGod.IsSet()
+			&& Person->MainGod == OtherPerson->MainGod;
 
 		const bool bSameSide = bSameCiv || bSameFaith;
 
@@ -2340,7 +2340,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 					continue;
 				}
 				// ⚠️ 这座城的文明已经不信他的神了（易主）—— ⭐ 这种人由游荡那一步的清理放回地图
-				if (!Civ || !Civ->BelievesIn(Person->BelievedGod)) { continue; }
+				if (!Civ || !Civ->BelievesIn(Person->MainGod)) { continue; }
 
 				Person->ImmigrantCity = FCityHandle();
 				Person->QueueReturnTile = INDEX_NONE;

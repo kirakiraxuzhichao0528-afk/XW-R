@@ -570,7 +570,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 	const FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
 	if (!Founder || !Founder->IsOnMap()) { return INDEX_NONE; }
 
-	const FGod* God = World.GetGods().Find(Founder->BelievedGod);
+	const FGod* God = World.GetGods().Find(Founder->MainGod);
 	if (!God || !God->HasProjection()) { return INDEX_NONE; }
 
 	const FHexGrid& Grid = World.GetGrid();
@@ -625,7 +625,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	if (!Founder) { return false; }
 
 	const int32 Site = Founder->FounderSite;
-	const FGodHandle GodHandle = Founder->BelievedGod;
+	const FGodHandle GodHandle = Founder->MainGod;
 	const FString FounderName = Founder->Name;
 
 	const FCivilizationHandle Civ = MakeCivilizationFor(GodHandle,
@@ -700,7 +700,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	const auto SameSide = [Founder](const FPerson& O)
 	{
 		if (Founder->Civilization.IsSet()) { return O.Civilization == Founder->Civilization; }
-		return !O.Civilization.IsSet() && Founder->BelievedGod.IsSet() && O.BelievedGod == Founder->BelievedGod;
+		return !O.Civilization.IsSet() && Founder->MainGod.IsSet() && O.MainGod == Founder->MainGod;
 	};
 
 	bool bAllFriendly = Blockers.Num() > 0;
@@ -774,7 +774,7 @@ int32 TickFounders(FXWWorld& World)
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
 
-		const FGod* God = World.GetGods().Find(Person->BelievedGod);
+		const FGod* God = World.GetGods().Find(Person->MainGod);
 
 		// ⚠️ 他的神已经被别人拿去建了文明（主信仰排他）/ 陨落 / 他已入了别的文明 ——
 		//    ⭐ 他就只是个普通信徒了，回去游荡
@@ -816,7 +816,7 @@ int32 TickFounders(FXWWorld& World)
 			if (New == INDEX_NONE) { continue; }
 		}
 
-		GodsWithFounder.Add(Person->BelievedGod);
+		GodsWithFounder.Add(Person->MainGod);
 
 		// 城址有人站着：同一边的让路，外人就等（等久了重选）
 		ClearFounderSite(Handle, World);
@@ -837,7 +837,7 @@ int32 TickFounders(FXWWorld& World)
 			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }
 			if (Person.Civilization.IsSet()) { return; }
 			if (!Person.IsOnMap() || Person.IsIncapacitated()) { return; }
-			if (!Person.BelievedGod.IsSet()) { return; }
+			if (!Person.MainGod.IsSet()) { return; }
 			if (Person.FounderSite != INDEX_NONE) { return; }
 			Believers.Add(Handle);
 		});
@@ -847,7 +847,7 @@ int32 TickFounders(FXWWorld& World)
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
 
-		const FGodHandle GodHandle = Person->BelievedGod;
+		const FGodHandle GodHandle = Person->MainGod;
 		if (GodsWithFounder.Contains(GodHandle)) { continue; }
 
 		const FGod* God = World.GetGods().Find(GodHandle);

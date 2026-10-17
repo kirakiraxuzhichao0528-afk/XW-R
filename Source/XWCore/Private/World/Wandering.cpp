@@ -211,7 +211,7 @@ static FCityHandle FindWelcomingCityInSight(const FPerson& Person, const FXWWorl
 		const FCityHandle Owner = World.GetCities().GetTileOwner(Tile);
 		if (!Owner.IsSet() || Seen.Contains(Owner)) { continue; }
 		Seen.Add(Owner);
-		if (CityAccepts(Owner, Person.BelievedGod, World)) { return Owner; }
+		if (CityAccepts(Owner, Person.MainGod, World)) { return Owner; }
 	}
 	return FCityHandle();
 }
@@ -265,7 +265,7 @@ static void ReleaseStaleImmigrants(FXWWorld& World)
 		const FCityHandle CityHandle = Person->ImmigrantCity;
 		FCity* City = World.GetCities().Find(CityHandle);
 
-		if (City && CityAccepts(CityHandle, Person->BelievedGod, World)) { continue; }
+		if (City && CityAccepts(CityHandle, Person->MainGod, World)) { continue; }
 
 		int32 Back = Person->QueueReturnTile;
 		if (City)
@@ -296,11 +296,11 @@ static bool TryImmigrate(FPersonHandle Handle, FXWWorld& World, bool& bOutMoved)
 {
 	bOutMoved = false;
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || !Person->IsOnMap() || !Person->BelievedGod.IsSet()) { return false; }
+	if (!Person || !Person->IsOnMap() || !Person->MainGod.IsSet()) { return false; }
 
 	// --- 还没有目标：看一眼视野 ---
 	if (!Person->ImmigrantCity.IsSet()
-		|| !CityAccepts(Person->ImmigrantCity, Person->BelievedGod, World))
+		|| !CityAccepts(Person->ImmigrantCity, Person->MainGod, World))
 	{
 		Person->ImmigrantCity = FindWelcomingCityInSight(*Person, World);
 		if (!Person->ImmigrantCity.IsSet()) { return false; }   // ⭐ 没看见 —— 照常游荡
@@ -419,7 +419,7 @@ int32 TickWandering(FXWWorld& World)
 		}
 
 		// --- ② 被影响过、还没成为信徒 → 走向核心区 ---
-		if (Person->WhisperSource.IsSet() && !Person->BelievedGod.IsSet())
+		if (Person->WhisperSource.IsSet() && !Person->MainGod.IsSet())
 		{
 			const FGod* God = World.GetGods().Find(Person->WhisperSource);
 

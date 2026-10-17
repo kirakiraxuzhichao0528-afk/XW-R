@@ -208,9 +208,9 @@ FString XWLens::DescribeCityFaith(const FXWWorld& World, FCityHandle CityHandle)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { continue; }
-		if (!P->BelievedGod.IsSet()) { ++None; continue; }
-		TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([P](const TPair<FGodHandle, int32>& C) { return C.Key == P->BelievedGod; });
-		if (Found) { ++Found->Value; } else { Counts.Add({ P->BelievedGod, 1 }); }
+		if (!P->MainGod.IsSet()) { ++None; continue; }
+		TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([P](const TPair<FGodHandle, int32>& C) { return C.Key == P->MainGod; });
+		if (Found) { ++Found->Value; } else { Counts.Add({ P->MainGod, 1 }); }
 	}
 	Counts.Sort([](const TPair<FGodHandle, int32>& A, const TPair<FGodHandle, int32>& B) { return A.Value != B.Value ? A.Value > B.Value : A.Key.Index < B.Key.Index; });
 	TArray<FString> Parts;

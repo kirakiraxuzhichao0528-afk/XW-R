@@ -23,7 +23,7 @@ namespace
 			return false;   // 不同文明：看关系
 		}
 		if (A.Civilization.IsSet() || B.Civilization.IsSet()) { bOutHostile = true; return true; }   // 有文明对无文明：照旧敌对
-		bOutHostile = !(A.BelievedGod.IsSet() && A.BelievedGod == B.BelievedGod);
+		bOutHostile = !(A.MainGod.IsSet() && A.MainGod == B.MainGod);
 		return true;
 	}
 }

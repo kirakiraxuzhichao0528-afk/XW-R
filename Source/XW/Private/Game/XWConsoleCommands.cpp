@@ -531,7 +531,7 @@ void RunSimulation(const TArray<FString>& Args)
 					{
 						if (Person.IsOnMap()) { ++Heading; } else { ++Queued; }
 					}
-					if (Person.BelievedGod.IsSet()) { ++Believers; }
+					if (Person.MainGod.IsSet()) { ++Believers; }
 					else if (Person.WhisperSource.IsSet()) { ++Whispered; }
 				});
 
@@ -666,8 +666,8 @@ void RunSimulation(const TArray<FString>& Args)
 			TArray<FString> Lines;
 			XWBonds::DescribeWorld(World, Lines);
 			TArray<FString> Mismatch;
-			const int32 BadBelief = XWStances::CountBeliefMismatches(World, Mismatch);   // 1c-b 之前核对：信仰度算出的主信与 BelievedGod 是否一致
-			Lines.Add(FString::Printf(TEXT("Belief by faith vs BelievedGod: %d mismatches"), BadBelief));
+			const int32 BadBelief = XWStances::CountBeliefMismatches(World, Mismatch);   // 主信缓存 MainGod 与信仰度是否一致（应当永远是 0）
+			Lines.Add(FString::Printf(TEXT("Belief by faith vs MainGod: %d mismatches"), BadBelief));
 			Lines.Append(Mismatch);
 			int32 Shown = 0;
 			World.GetEntities().ForEachPerson([&World, &Lines, &Shown, NetProbe](FPersonHandle H, const FPerson& P)

@@ -425,7 +425,7 @@ struct FPerson
 	 *
 	 * ⚠️⚠️ 原先这里写着「文明改信别的神时，所有人的途径**自动跟着变**，
 	 *    一行同步代码都不用写」—— ⭐ **XY-2（2026-09-21）之后这条作废**：
-	 *    途径现在首先跟着**这个人自己信的神**走，见 `BelievedGod` 那一段。
+	 *    途径现在首先跟着**这个人自己信的神**走，见 `MainGod` 那一段。
 	 */
 	FName AssignedPathway;
 
@@ -446,7 +446,7 @@ struct FPerson
 	 *
 	 * ```
 	 * ① AssignedPathway   ⏳ 玩家单独指派（M9）
-	 * ② BelievedGod       ⭐⭐⭐ **他自己信的那位**（XY-2 于 2026-09-21 提到这里）
+	 * ② MainGod       ⭐⭐⭐ **他自己信的那位**（XY-2 于 2026-09-21 提到这里）
 	 * ③ 他的文明**主神**   ⭐ 兜底 —— 他自己什么都不信时
 	 * ```
 	 *
@@ -461,8 +461,12 @@ struct FPerson
 	 *      ⚠️ 不反转的话，文明就算解锁了三条途径，人也照旧全员走主神那条。
 	 *
 	 * ⚠️ 空句柄 = 他谁也不信（合法状态：外神还没靠近过他）。
+	 *
+	 * 【主信（重做落地 1c-b，2026-10-17 用户定乙）】原名 `BelievedGod`。现在是信仰度的缓存：
+	 *   对每位神的信仰度存在关系网络里（立场模块），这里只记「信仰度最高且 ≥ 50 的那位」。
+	 *   ⚠️ **只许 `XWStances::SetBelief` 写**（`Scripts/check_maingod.py` 守着，提交前检查），读的地方照常读。
 	 */
-	FGodHandle BelievedGod;
+	FGodHandle MainGod;
 
 	/**
 	 * ⭐⭐⭐ **谁的呓语在影响他**（XY-5，2026-09-21）。
@@ -770,7 +774,7 @@ struct FPerson
 		for (FItemHandle& Slot : Person.EquipSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11c d）—— 33 → 34
 		for (float& V : Person.EquipBonus) { Ar << V; }
 		Ar << Person.AssignedPathway;
-		Ar << Person.BelievedGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
+		Ar << Person.MainGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
 
 		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
 		Ar << Person.WhisperSource;

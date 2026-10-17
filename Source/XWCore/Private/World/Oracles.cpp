@@ -381,10 +381,10 @@ namespace
 					for (FPersonHandle Q : City->Citizens)
 					{
 						const FPerson* Person = World.GetEntities().FindPerson(Q);
-						if (!Person || !Person->BelievedGod.IsSet() || Person->BelievedGod == Own) { continue; }
+						if (!Person || !Person->MainGod.IsSet() || Person->MainGod == Own) { continue; }
 						++Total;
-						TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([Person](const TPair<FGodHandle, int32>& C) { return C.Key == Person->BelievedGod; });
-						if (Found) { ++Found->Value; } else { Counts.Add({ Person->BelievedGod, 1 }); }
+						TPair<FGodHandle, int32>* Found = Counts.FindByPredicate([Person](const TPair<FGodHandle, int32>& C) { return C.Key == Person->MainGod; });
+						if (Found) { ++Found->Value; } else { Counts.Add({ Person->MainGod, 1 }); }
 					}
 					if (Total <= Most) { continue; }
 					Most = Total;
@@ -399,7 +399,7 @@ namespace
 				{
 					if (Converted >= P.PurgeConvertsPerLevel * Level) { break; }
 					FPerson* Person = World.GetEntities().FindPerson(Q);
-					if (!Person || Person->bProtagonist || Person->BelievedGod != Own) { continue; }   // 门之钥不改信（C-1b）
+					if (!Person || Person->bProtagonist || Person->MainGod != Own) { continue; }   // 门之钥不改信（C-1b）
 					XWStances::SetBelief(World, Q, Heretic, TEXT("Purge"));   // 立场入口（重做落地 1c）
 					Person->ConversionTurns = 0;
 					++Converted;
@@ -531,7 +531,7 @@ float GetSituationWeight(const FXWWorld& World, FCivilizationHandle Civ, EOracle
 			for (FPersonHandle P : City->Citizens)
 			{
 				const FPerson* Person = World.GetEntities().FindPerson(P);
-				if (Person && Person->BelievedGod.IsSet() && Person->BelievedGod != Own) { ++Heretics; }
+				if (Person && Person->MainGod.IsSet() && Person->MainGod != Own) { ++Heretics; }
 			}
 		}
 		return Heretics;
@@ -649,7 +649,7 @@ bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWComma
 	{
 		O.Kind = XWRituals::ClassifyVictim(World, Civ, C.Target);
 		O.bNestMother = XWMonsters::IsNestMother(World, C.Target);
-		if (const FPerson* V = World.GetEntities().FindPerson(C.Target)) { O.VictimGod = V->BelievedGod; }
+		if (const FPerson* V = World.GetEntities().FindPerson(C.Target)) { O.VictimGod = V->MainGod; }
 	}
 	return Matches(World, *Def, O);
 }

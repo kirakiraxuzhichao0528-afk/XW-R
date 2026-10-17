@@ -224,7 +224,7 @@ namespace
 		});
 		Person(TEXT("Faith"), EStoryValueType::Text, TEXT("believed god's pathway Id (Path.Slumber ...); empty = none"), [](const FXWWorld& W, const FPerson* P, const FString&, FValue& V)
 		{
-			const FGod* God = P->BelievedGod.IsSet() ? W.GetGods().Find(P->BelievedGod) : nullptr;
+			const FGod* God = P->MainGod.IsSet() ? W.GetGods().Find(P->MainGod) : nullptr;
 			V.Text = God ? God->Name : FString();
 			V.Key = God ? God->Pathway.ToString() : FString();
 			return true;

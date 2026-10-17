@@ -218,7 +218,6 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const float Base = XWPersonTemplates::GetDefault().AttributeBase;
 	Person.Name = Def.Name;
 	Person.bProtagonist = true;   // 门之钥（C-1a）
-	Person.BelievedGod = World.GetGods().FindPlayerGod();   // 主角信犹格（玩家介入 D-6d：献祭要有信仰的主持者）
 	Person.Gender = Def.Gender;
 	Person.Age = Def.Age;
 	Person.ReasonCapacity = Def.ReasonCapacity;   // 申请额：下面按池子实付回写
@@ -321,7 +320,6 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	Person.TileIndex = INDEX_NONE;
 	Person.MovementLeft = Person.MaxMovement;
 	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
-	Person.BelievedGod = World.GetGods().FindPlayerGod();   // 亚当之子出生就信犹格（D-6d）
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
 	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
 	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE

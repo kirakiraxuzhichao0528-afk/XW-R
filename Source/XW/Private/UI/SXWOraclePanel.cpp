@@ -64,7 +64,7 @@ namespace
 	bool CanHost(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		return P && P->Civilization == Civ && P->BelievedGod.IsSet() && P->IsStanding() && !P->bRogue && !P->IsMonster() && !XWRituals::IsHost(World, H);
+		return P && P->Civilization == Civ && P->MainGod.IsSet() && P->IsStanding() && !P->bRogue && !P->IsMonster() && !XWRituals::IsHost(World, H);
 	}
 
 	FCityHandle NearestOwnCity(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)

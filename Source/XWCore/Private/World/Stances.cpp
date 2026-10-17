@@ -125,7 +125,7 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 {
 	FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P) { return; }
-	P->BelievedGod = God;   // 1c-a：规则还读这个字段；1c-b 删掉，读的地方改成 GetMainGod
+	P->MainGod = God;   // 主信的缓存：只有这里写（1c-b，用户定乙）
 	if (P->IsMonster()) { return; }
 
 	const FStancesParams& Params = StanceParams();
@@ -153,7 +153,7 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P ? P->BelievedGod : FGodHandle();
+	return P ? P->MainGod : FGodHandle();
 }
 
 FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person)
@@ -176,12 +176,12 @@ int32 CountBeliefMismatches(const FXWWorld& World, TArray<FString>& OutLines)
 	{
 		if (P.IsMonster()) { return; }
 		const FGodHandle ByFaith = GetMainGodByFaith(World, H);
-		if (ByFaith == P.BelievedGod) { return; }
+		if (ByFaith == P.MainGod) { return; }
 		if (++Bad <= 5)
 		{
-			const FGod* A = World.GetGods().Find(P.BelievedGod);
+			const FGod* A = World.GetGods().Find(P.MainGod);
 			const FGod* B = World.GetGods().Find(ByFaith);
-			OutLines.Add(FString::Printf(TEXT("belief mismatch: %s believes %s, faith says %s"), *P.Name, A ? *A->Name : TEXT("-"), B ? *B->Name : TEXT("-")));
+			OutLines.Add(FString::Printf(TEXT("belief mismatch: %s MainGod %s, faith says %s"), *P.Name, A ? *A->Name : TEXT("-"), B ? *B->Name : TEXT("-")));
 		}
 	});
 	return Bad;

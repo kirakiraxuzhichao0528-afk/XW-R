@@ -354,8 +354,8 @@ namespace XWScenario
 			int32 FaithCiv = -2;   // 信仰：文明序号 = 信那个文明的神；-1 = 没信仰；不写 = 不动（ER-6-11e b）
 			if (O.TryGetNumberField(TEXT("Faith"), FaithCiv))
 			{
-				if (FaithCiv < 0) { P.BelievedGod = FGodHandle(); }
-				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { P.BelievedGod = FC->PrimaryGod; }
+				if (FaithCiv < 0) { P.MainGod = FGodHandle(); }
+				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { P.MainGod = FC->PrimaryGod; }
 				else { Run.Errors.Add(Run.Name + TEXT(": bad civ index in Faith")); return false; }
 			}
 			const TSharedPtr<FJsonObject>* Growth = nullptr;   // 成长直接写（{"智力":1.2}；ER-6-11g a）
@@ -1705,7 +1705,7 @@ namespace XWScenario
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return; }
-			P->BelievedGod = FC ? FC->PrimaryGod : FGodHandle();
+			P->MainGod = FC ? FC->PrimaryGod : FGodHandle();
 		}
 		else if (Do == TEXT("Purge") || Do == TEXT("Migrate"))
 		{
@@ -2140,7 +2140,7 @@ namespace XWScenario
 			const int32 Want = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* FC = Want >= 0 && Run.CivList.IsValidIndex(Want) ? Run.World.GetEntities().FindCivilization(Run.CivList[Want]) : nullptr;
 			const FGodHandle WantGod = FC ? FC->PrimaryGod : FGodHandle();
-			if (!P || P->BelievedGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s expected to follow civ %d's god"), *Who, Want)); }
+			if (!P || P->MainGod != WantGod) { Run.Fail(Index, FString::Printf(TEXT("%s expected to follow civ %d's god"), *Who, Want)); }
 		}
 		else if (Check == TEXT("CityYieldGain"))
 		{
@@ -2363,7 +2363,7 @@ namespace XWScenario
 			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			const FGodHandle God = FC ? FC->PrimaryGod : FGodHandle();
 			int32 Count = 0;
-			for (FPersonHandle H : City->Citizens) { const FPerson* P = Run.World.GetEntities().FindPerson(H); if (P && God.IsSet() && P->BelievedGod == God) { ++Count; } }
+			for (FPersonHandle H : City->Citizens) { const FPerson* P = Run.World.GetEntities().FindPerson(H); if (P && God.IsSet() && P->MainGod == God) { ++Count; } }
 			int32 Want = 0;
 			if (S.TryGetNumberField(TEXT("Count"), Want) && Count != Want) { Run.Fail(Index, FString::Printf(TEXT("followers of civ %d's god in city expected %d, got %d"), CivIndex, Want, Count)); }
 			bool bMajority = false;

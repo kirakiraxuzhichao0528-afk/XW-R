@@ -175,7 +175,7 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 			for (FPersonHandle Citizen : City->Citizens)
 			{
 				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-				if (!Person || (Pass == 0 && (!God.IsSet() || Person->BelievedGod != God))) { continue; }
+				if (!Person || (Pass == 0 && (!God.IsSet() || Person->MainGod != God))) { continue; }
 				const float Score = Person->GetHeldDivinity();
 				if (Score > BestScore) { Best = Citizen; BestScore = Score; }
 			}

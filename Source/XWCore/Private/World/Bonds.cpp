@@ -680,8 +680,8 @@ namespace
 	{
 		switch (Condition)
 		{
-		case ESocialCondition::SameGod: return S.BelievedGod.IsSet() && S.BelievedGod == T.BelievedGod;
-		case ESocialCondition::DifferentGod: return S.BelievedGod.IsSet() && T.BelievedGod.IsSet() && S.BelievedGod != T.BelievedGod;
+		case ESocialCondition::SameGod: return S.MainGod.IsSet() && S.MainGod == T.MainGod;
+		case ESocialCondition::DifferentGod: return S.MainGod.IsSet() && T.MainGod.IsSet() && S.MainGod != T.MainGod;
 		case ESocialCondition::SamePathway: return !S.GetLatestPathway().IsNone() && S.GetLatestPathway() == T.GetLatestPathway();
 		case ESocialCondition::TargetRankAbove2: return (int32)T.Rank >= (int32)S.Rank + 2;
 		case ESocialCondition::AtWar: return S.Civilization.IsSet() && T.Civilization.IsSet() && S.Civilization != T.Civilization && XWRelations::IsAtWar(World.GetEntities(), S.Civilization, T.Civilization);

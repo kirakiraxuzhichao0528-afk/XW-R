@@ -17,7 +17,7 @@ class FXWWorld;
  * 淡忘在关系网络，这里管信仰入口和每年的漂移。
  *
  * 【信仰入口】改信一律走 `SetBelief`：新神的信仰升到至少 60，别的神里不低于它的压到它减 10，
- *   保证「信仰度最高且 ≥ 50 的那位」就是他信的神（1c-b 起读的地方都认这个）。
+ *   保证「信仰度最高且 ≥ 50 的那位」就是他信的神；它记在 `FPerson::MainGod`（缓存，只有 SetBelief 写，1c-b 用户定乙）。
  * 【每年】信仰：正信的那位 +2 到 100，别的神回落 5%；认同：本文明 +2 到 80（没有就从 50 起）；
  *   忠诚：对本文明的王和本城城主，往目标靠近 20%（新君主直接取目标值）。
  * ============================================================================
@@ -47,16 +47,16 @@ struct FStancesParams
 
 namespace XWStances
 {
-	/** 改信（取代直接写 `FPerson::BelievedGod`）；God 为空 = 不再信任何神。Reason 记进信仰的来源 */
+	/** 改信（唯一能写 `FPerson::MainGod` 的地方）；God 为空 = 不再信任何神。Reason 记进信仰的来源 */
 	XWCORE_API void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reason);
 
-	/** 他主信哪位（1c-a：读 `BelievedGod`；1c-b 起：信仰度最高且 ≥ 50 的那位） */
+	/** 他主信哪位：读缓存 `FPerson::MainGod`（= 信仰度最高且 ≥ 50 的那位，由 SetBelief 维持） */
 	XWCORE_API FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person);
 
-	/** 按信仰度算的主信：信仰度最高且 ≥ 50 的那位（1c-b 起 GetMainGod 就是它） */
+	/** 按信仰度现算的主信：信仰度最高且 ≥ 50 的那位（与缓存 MainGod 应当永远一致） */
 	XWCORE_API FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person);
 
-	/** 诊断（1c-b 之前核对用）：活人里「按信仰度算的主信」和 `BelievedGod` 对不上的有几个；OutLines 写前几个 */
+	/** 诊断：活人里「按信仰度算的主信」和缓存 `MainGod` 对不上的有几个（应当永远是 0）；OutLines 写前几个 */
 	XWCORE_API int32 CountBeliefMismatches(const FXWWorld& World, TArray<FString>& OutLines);
 
 	/** 对君主（王或城主）忠诚的目标值：基础 + 尊敬、好感、信任、畏惧 − 怨恨、仇恨（读人际的 `GetEffective`） */

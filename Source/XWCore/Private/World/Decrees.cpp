@@ -200,7 +200,7 @@ int32 CountBelievers(const FXWWorld& World, FCityHandle CityHandle)
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (P && P->BelievedGod == Civ->PrimaryGod) { ++Count; }
+		if (P && P->MainGod == Civ->PrimaryGod) { ++Count; }
 	}
 	return Count;
 }

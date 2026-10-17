@@ -77,14 +77,14 @@ namespace
 		FPreachPreview Out;
 		const FPerson* Preacher = World.GetEntities().FindPerson(Handle);
 		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!Preacher || !City || !Preacher->BelievedGod.IsSet()) { return Out; }
-		const FGodHandle God = Preacher->BelievedGod;
+		if (!Preacher || !City || !Preacher->MainGod.IsSet()) { return Out; }
+		const FGodHandle God = Preacher->MainGod;
 		Out.Preach = GetPreach(World, Handle);
 		TArray<TPair<float, FPersonHandle>> Targets;
 		for (FPersonHandle H : City->Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bProtagonist || P->BelievedGod == God) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || P->MainGod == God) { continue; }
 			Targets.Emplace(GetKeep(World, H), H);
 		}
 		Targets.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B)
@@ -152,7 +152,7 @@ EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle 
 	if (!Person->IsOnMap()) { return EPreachResult::NotOnMap; }
 	if (Person->IsIncapacitated()) { return EPreachResult::Incapacitated; }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-	if (Person->IsMonster() || Person->bRogue || !Civ || !Person->BelievedGod.IsSet()) { return EPreachResult::NotEligible; }
+	if (Person->IsMonster() || Person->bRogue || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
 	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return EPreachResult::NoCity; }
@@ -211,8 +211,8 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 {
 	const FPerson* Preacher = World.GetEntities().FindPerson(Handle);
 	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!Preacher || !City || !Preacher->BelievedGod.IsSet()) { return 0; }
-	const FGodHandle God = Preacher->BelievedGod;
+	if (!Preacher || !City || !Preacher->MainGod.IsSet()) { return 0; }
+	const FGodHandle God = Preacher->MainGod;
 	TArray<FPersonHandle> Converts;
 	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Converts);
 	for (FPersonHandle H : Converts)
@@ -272,10 +272,10 @@ FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->BelievedGod.IsSet()) { continue; }
+		if (!P || !P->MainGod.IsSet()) { continue; }
 		bool bFound = false;
-		for (TPair<FGodHandle, int32>& C : Counts) { if (C.Key == P->BelievedGod) { ++C.Value; bFound = true; break; } }
-		if (!bFound) { Counts.Emplace(P->BelievedGod, 1); }
+		for (TPair<FGodHandle, int32>& C : Counts) { if (C.Key == P->MainGod) { ++C.Value; bFound = true; break; } }
+		if (!bFound) { Counts.Emplace(P->MainGod, 1); }
 	}
 	FGodHandle Best;
 	int32 BestCount = 0;
@@ -395,7 +395,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 		for (FPersonHandle H : Target->Citizens)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
-			if (!Person || Person->IsMonster() || Person->bProtagonist || Person->BelievedGod == Top->Key) { continue; }   // 门之钥不改信（C-1b）
+			if (!Person || Person->IsMonster() || Person->bProtagonist || Person->MainGod == Top->Key) { continue; }   // 门之钥不改信（C-1b）
 			const float Keep = GetKeep(World, H);
 			if (Keep < PickKeep || (Keep == PickKeep && H.Index < Pick.Index)) { Pick = H; PickKeep = Keep; }
 		}
@@ -490,7 +490,7 @@ EUnrestOrderResult Purge(FXWWorld& World, FCityHandle CityHandle)
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (P && P->BelievedGod == God) { Victims.Add(H); }
+		if (P && P->MainGod == God) { Victims.Add(H); }
 	}
 	for (FPersonHandle H : Victims) { World.KillPerson(H); }
 	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
@@ -530,7 +530,7 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (P && !P->IsMonster() && P->Rank != ESequenceRank::Mortal && P->BelievedGod != God) { Movers.Add(H); }
+		if (P && !P->IsMonster() && P->Rank != ESequenceRank::Mortal && P->MainGod != God) { Movers.Add(H); }
 	}
 	TArray<int32> Disk;
 	World.GetGrid().GetSpiral(Center, 5, Disk);

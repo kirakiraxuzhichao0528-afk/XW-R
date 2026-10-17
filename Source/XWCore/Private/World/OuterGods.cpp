@@ -578,7 +578,7 @@ int32 TickWhisper(FXWWorld& World)
 			//      ⚠️ 不是"改信"。已经信了的人不再被计数。
 			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }   // 怪物没有理性，不听呓语（d4-a）
 			if (Person.Civilization.IsSet()) { return; }
-			if (Person.BelievedGod.IsSet()) { return; }
+			if (Person.MainGod.IsSet()) { return; }
 			if (Person.TileIndex == INDEX_NONE) { return; }
 
 			Candidates.Add(Handle);
@@ -627,7 +627,7 @@ int32 TickWhisper(FXWWorld& World)
 		XWStances::SetBelief(World, Handle, Person->WhisperSource, TEXT("Whisper"));   // 立场入口（重做落地 1c）
 		++Converted;
 
-		const FGod* God = World.GetGods().Find(Person->BelievedGod);
+		const FGod* God = World.GetGods().Find(Person->MainGod);
 		UE_LOG(LogTemp, Log,
 			TEXT("[XW] %s heard the murmur for %d turns and now believes in %s."),
 			*Person->Name, Person->WhisperTurns,

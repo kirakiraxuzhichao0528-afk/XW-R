@@ -554,7 +554,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->BelievedGod == Obs.UnrestGod) { ++Converted; }
+			if (P && P->MainGod == Obs.UnrestGod) { ++Converted; }
 		}
 		const float Ratio = (float)Converted / Obs.Population;
 		const bool bPurge = Ratio <= XWAIRules::GetThreshold(TEXT("PurgeMaxRatio"));
@@ -1934,7 +1934,7 @@ namespace
 	/** 这个人能不能去传（信本文明主神、布道 > 凡人守信才转得动人） */
 	bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
 	{
-		return Civ.PrimaryGod.IsSet() && P.BelievedGod == Civ.PrimaryGod
+		return Civ.PrimaryGod.IsSet() && P.MainGod == Civ.PrimaryGod
 			&& XWMissionary::GetPreach(World, H) > World.FaithParams.KeepByRank[0];
 	}
 
@@ -3247,7 +3247,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || H == City.Governor || H == King || P->IsIncapacitated() || P->bOnStrike || Skip.Contains(H)) { continue; }
-			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->BelievedGod.IsSet())) { continue; }
+			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
 			if (V < PickTile) { Pick = H; PickTile = V; PickWork = Work ? *Work : INDEX_NONE; }
@@ -3302,7 +3302,7 @@ namespace
 					{
 						Why = XWText::Fmt(TEXT("Rule.Why.TileBetter"), TEXT("Free"), XWText::Num(Free, 1), TEXT("Value"), XWText::Num(Value, 1));
 					}
-					else if (bConvertHere && P->BelievedGod.IsSet())
+					else if (bConvertHere && P->MainGod.IsSet())
 					{
 						FString Unused;
 						TSet<FPersonHandle> Skip = LeftThisTurn;
@@ -4103,7 +4103,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	case EPersonJobKind::Preach:
 	{
 		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoMissionary")); return false; }
-		if (!Civ->PrimaryGod.IsSet() || P->BelievedGod != Civ->PrimaryGod) { OutWhy = XWText::Str(TEXT("Rule.Delegate.WrongFaith")); return false; }
+		if (!Civ->PrimaryGod.IsSet() || P->MainGod != Civ->PrimaryGod) { OutWhy = XWText::Str(TEXT("Rule.Delegate.WrongFaith")); return false; }
 		if (!CanPreachFor(World, Person, *P, *Civ)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.PreachTooLow")); return false; }
 		const FPreachChoice C = FindPreachTarget(World, P->Civilization, P->TileIndex, { P->TileIndex }, Person, FCityHandle());
 		if (!C.City.IsSet()) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NoPreachCity")); return false; }

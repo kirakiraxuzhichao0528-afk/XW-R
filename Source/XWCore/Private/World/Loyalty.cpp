@@ -243,7 +243,7 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	// --- ⭐⭐ 信仰压力：城里信别的神的人（旧 H-97）---
 	//
 	//   ⚠️ 2026-09-23：文明级次信仰已删，但**这一条不受影响** ——
-	//      ⭐ 它从头到尾只读 `FPerson::BelievedGod`，数的是**城里的人各信哪位神**。
+	//      ⭐ 它从头到尾只读 `FPerson::MainGod`，数的是**城里的人各信哪位神**。
 	//      ⭐⭐ 那些人靠**移民与征服**进来（野人在外被呓语转化，再排队入城）。
 	//
 	//   ⚠️⚠️ 比的是**单个**别的神，**不是总和**（用户 2026-09-21 定）：
@@ -261,10 +261,10 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 			for (FPersonHandle Citizen : City->Citizens)   // ⚠️ 数组序 —— 确定性
 			{
 				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-				if (!Person || !Person->BelievedGod.IsSet()) { continue; }   // ⭐ 无信仰 = 中立
+				if (!Person || !Person->MainGod.IsSet()) { continue; }   // ⭐ 无信仰 = 中立
 
-				if (Person->BelievedGod == Civ->PrimaryGod) { ++Primary; }
-				else { ++Others.FindOrAdd(Person->BelievedGod); }
+				if (Person->MainGod == Civ->PrimaryGod) { ++Primary; }
+				else { ++Others.FindOrAdd(Person->MainGod); }
 			}
 
 			// ⚠️ 取**最大的那一股**，不是它们的和

@@ -2,6 +2,7 @@
 # DevDocs 检查：有错误就拦下这次提交。说明见 DevDocs/4-Engineering/文档工具.md
 for py in "py -3" python3 python; do
   if $py -c "import sys" >/dev/null 2>&1; then
+    $py Scripts/check_maingod.py || exit 1   # 主信缓存只许立场写（重做落地 1c-b）
     exec $py Scripts/devdocs.py --check
   fi
 done

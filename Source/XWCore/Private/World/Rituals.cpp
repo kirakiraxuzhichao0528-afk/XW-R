@@ -252,7 +252,7 @@ namespace
 		Offering.Ritual = Run.Ritual;
 		Offering.Kind = ClassifyVictim(World, Run.Civ, Run.Victim);
 		Offering.bNestMother = XWMonsters::IsNestMother(World, Run.Victim);
-		Offering.VictimGod = Victim->BelievedGod;
+		Offering.VictimGod = Victim->MainGod;
 		const float Reason = Victim->ReasonCapacity;
 		if (God && !bYog && Reason > 0.0f)   // 别的神：理性加到神身上（犹格的理性就是犹格池，下面死的时候照常回池）
 		{
@@ -440,7 +440,7 @@ void GatherCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FCit
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (P && P->BelievedGod.IsSet() && P->IsStanding() && !IsHost(World, H)) { HostHandle = H; break; }
+		if (P && P->MainGod.IsSet() && P->IsStanding() && !IsHost(World, H)) { HostHandle = H; break; }
 	}
 	if (!HostHandle.IsSet()) { return; }
 	auto Make = [&](FName Ritual)
@@ -485,7 +485,7 @@ void GatherCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FCit
 	for (int32 I = 0; I < Own.Num(); ++I)   // 神性上限最低的几个 + 信别的神的全部（D-3d）
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Own[I]);
-		if (I < InCityOwnVictims || (P->BelievedGod.IsSet() && P->BelievedGod != OwnGod)) { Victims.Add(Own[I]); }
+		if (I < InCityOwnVictims || (P->MainGod.IsSet() && P->MainGod != OwnGod)) { Victims.Add(Own[I]); }
 	}
 	for (int32 I = 0; I < Victims.Num(); ++I)
 	{
@@ -528,7 +528,7 @@ FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const
 	const FRitualDef* Def = Find(C.Id);
 	if (!Def) { return Result(false, TEXT("UnknownRitual"), XWText::Str(TEXT("Ritual.UnknownRitual"))); }
 	const FPerson* Host = World.GetEntities().FindPerson(HostHandle);
-	if (!Host || !Host->Civilization.IsSet() || !Host->BelievedGod.IsSet()) { return Result(false, TEXT("NoFaith"), XWText::Str(TEXT("Ritual.NoFaith"))); }
+	if (!Host || !Host->Civilization.IsSet() || !Host->MainGod.IsSet()) { return Result(false, TEXT("NoFaith"), XWText::Str(TEXT("Ritual.NoFaith"))); }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Host->Civilization);
 	if (!Civ || !Civ->Progress.HasResearched(Def->Unlock))
 	{

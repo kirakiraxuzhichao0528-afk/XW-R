@@ -488,7 +488,7 @@ void TickDiplomacy(FXWWorld& World)
 		for (FPersonHandle Citizen : City->Citizens)
 		{
 			const FPerson* Person = Entities.FindPerson(Citizen);
-			const FCivilizationHandle* Source = Person && Person->BelievedGod.IsSet() ? CivOfGod.Find(Person->BelievedGod) : nullptr;
+			const FCivilizationHandle* Source = Person && Person->MainGod.IsSet() ? CivOfGod.Find(Person->MainGod) : nullptr;
 			if (Source) { AddGain(City->Civilization, *Source, P.FrictionPerBeliever); }
 		}
 		if (const FCivilizationHandle* Source = City->UnrestGod.IsSet() ? CivOfGod.Find(City->UnrestGod) : nullptr)
