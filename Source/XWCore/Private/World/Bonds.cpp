@@ -739,6 +739,29 @@ float GetTypeAffinity(FName MyType, FName OtherType)
 	return Aff ? *Aff : 0.0f;
 }
 
+float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Subject);
+	const FRelationTie* Tie = P ? XWNetwork::FindTie(World, FNetNode::Of(Subject), FNetNode::Of(Target)) : nullptr;
+	if (!Tie) { return 0.0f; }
+	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
+	float Care = Tie->Get(TEXT("Affection"));
+	if (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend"))) { Care += Pa.CareCloseBonus; }
+	else if (Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("Comrade"))) { Care += Pa.CareFriendBonus; }
+	return Care * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
+}
+
+float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Subject);
+	const FRelationTie* Tie = P ? XWNetwork::FindTie(World, FNetNode::Of(Subject), FNetNode::Of(Target)) : nullptr;
+	if (!Tie) { return 0.0f; }
+	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
+	float Grudge = Tie->Get(TEXT("Hatred")) + Pa.GrudgeResentmentWeight * Tie->Get(TEXT("Resentment"));
+	if (Tie->HasLabel(TEXT("Nemesis")) || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }
+	return Grudge * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Grudge);
+}
+
 float GetEffective(const FXWWorld& World, FPersonHandle Subject, FName Kind, FPersonHandle Target)
 {
 	EnsureBondTables();

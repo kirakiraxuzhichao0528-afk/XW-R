@@ -32,6 +32,14 @@ struct FPerson;
 /** 人际的数值（`Params.csv` 的 Bonds 段） */
 struct FBondsParams
 {
+	/** 在乎度（重做落地 1e-4）：好感 + 恋人 / 挚友加这么多… */
+	float CareCloseBonus = 30.0f;
+	/** …朋友 / 同伴加这么多；× 念旧情 */
+	float CareFriendBonus = 15.0f;
+	/** 仇恨度：仇恨 + 怨恨 × 这个… */
+	float GrudgeResentmentWeight = 0.5f;
+	/** …宿敌 / 血仇加这么多；× 记仇 */
+	float GrudgeFeudBonus = 40.0f;
 	float TogetherPerYear = 6.0f;
 	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
 	float TogetherTrustPerYear = 2.0f;
@@ -54,6 +62,12 @@ namespace XWBonds
 
 	/** 存下的值 + 社会规则的修正，夹在 0 ~ 100（1e 的读方都走它） */
 	XWCORE_API float GetEffective(const FXWWorld& World, FPersonHandle Subject, FName Kind, FPersonHandle Target);
+
+	/** 在乎度（1e-4，各系统共用）：他对那人的好感 + 恋人 / 挚友 / 朋友 / 同伴的加成，× 念旧情 */
+	XWCORE_API float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target);
+
+	/** 仇恨度（1e-4，各系统共用）：仇恨 + 怨恨 × 系数 + 宿敌 / 血仇的加成，× 记仇 */
+	XWCORE_API float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target);
 
 	/** 两人之间：型间关系、合拍度、生效的社会规则（开发命令 `XW.Net.Rules`） */
 	XWCORE_API void DescribePair(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target, TArray<FString>& OutLines);

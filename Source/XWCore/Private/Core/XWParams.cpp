@@ -449,6 +449,10 @@ namespace
 	void Visit(FBondsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
+		V.Field(TEXT("CareCloseBonus"), P.CareCloseBonus);
+		V.Field(TEXT("CareFriendBonus"), P.CareFriendBonus);
+		V.Field(TEXT("GrudgeResentmentWeight"), P.GrudgeResentmentWeight);
+		V.Field(TEXT("GrudgeFeudBonus"), P.GrudgeFeudBonus);
 		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
 		V.Field(TEXT("TogetherCap"), P.TogetherCap);
 		V.Field(TEXT("LoveNeedAffection"), P.LoveNeedAffection);

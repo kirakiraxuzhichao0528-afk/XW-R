@@ -340,6 +340,10 @@ Bonds,LovePerYear,5,满足以上时爱慕每年涨多少（不限性别，用户
 Bonds,SpreadShare,0.3,传递：我的挚友 / 恋人因为一件事怨恨或感恩某人，我对那人的厌恶 / 好感跟着涨这个比例
 Bonds,MournAffection,50,对死者好感到这里（或是他的恋人、挚友、朋友）算「在乎他的人」
 Bonds,ComradeRadius,3,「并肩作战」「在场的人」认几格以内（也在交战中的人；交战区域要到下一回合才编好，按距离认）
+Bonds,CareCloseBonus,30,在乎度（重做落地 1e-4，各系统共用 XWBonds::GetCare）：好感 + 恋人 / 挚友加这么多，朋友 / 同伴加 CareFriendBonus，× 念旧情
+Bonds,CareFriendBonus,15,见上
+Bonds,GrudgeResentmentWeight,0.5,仇恨度（1e-4，XWBonds::GetGrudge）：仇恨 + 怨恨 × 这个 + 宿敌 / 血仇加 GrudgeFeudBonus，× 记仇
+Bonds,GrudgeFeudBonus,40,见上
 Stances,FaithOnConvert,60,立场：改信时新神的信仰升到至少这么多；别的神里不低于它的压到它减 10（重做落地 1c，2026-10-17 用户定）
 Stances,FaithDevotionPerYear,2,正信的那位每年 + 这么多
 Stances,FaithMax,100,信仰度上限

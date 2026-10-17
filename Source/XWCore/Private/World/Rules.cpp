@@ -20,6 +20,7 @@
 #include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/Bonds.h"
 #include "World/Loyalty.h"
 #include "Entity/SequenceTable.h"
 #include "World/AITactics.h"
@@ -2485,11 +2486,14 @@ namespace
 		return XWText::Fmt(TEXT("Rule.Why.TacticLine"), TEXT("Head"), FText::FromString(Head), TEXT("Why"), FText::FromString(Why));
 	}
 
-	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World, const FBattleIntent* Intent = nullptr)
+	/** 挑攻击目标：集火目标优先；其次打得着的仇人（仇恨度 ≥ GrudgeTargetLine，最恨的先，1e-4）；都没有挑血最少的、再近的 */
+	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World, FPersonHandle Self, const FBattleIntent* Intent = nullptr)
 	{
 		const FXWCommand* Best = nullptr;
 		float BestBlood = TNumericLimits<float>::Max();
 		int32 BestDist = MAX_int32;
+		const FXWCommand* Hated = nullptr;
+		float HatedGrudge = XWAIRules::GetThreshold(TEXT("GrudgeTargetLine"));
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::Attack || C.Tile == INDEX_NONE) { continue; }
@@ -2500,8 +2504,13 @@ namespace
 			const float Blood = Target->bDivinityKnown ? Target->Divinity : TNumericLimits<float>::Max();
 			const int32 Dist = World.GetGrid().GetDistance(From, C.Tile);
 			if (Blood < BestBlood || (Blood == BestBlood && Dist < BestDist)) { Best = &C; BestBlood = Blood; BestDist = Dist; }
+			if (Self.IsSet())
+			{
+				const float Grudge = XWBonds::GetGrudge(World, Self, Target->Handle);
+				if (Grudge >= HatedGrudge && (!Hated || Grudge > HatedGrudge)) { Hated = &C; HatedGrudge = Grudge; }
+			}
 		}
-		return Best;
+		return Hated ? Hated : Best;
 	}
 
 	/**
@@ -2514,7 +2523,7 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, H, Intent))
 		{
 			FXWCommand C = *Attack;
 			C.Reason = TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.ShootInRange")));
@@ -2549,7 +2558,7 @@ namespace
 		P = World.GetEntities().FindPerson(H);
 		if (!P) { return true; }
 		Obs = XWObserve::ObservePerson(World, H);
-		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Intent))
+		if (const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, H, Intent))
 		{
 			FXWCommand C = *Attack;
 			C.Reason = TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.ShootAfterMove")));
@@ -2565,13 +2574,25 @@ namespace
 		if (!P) { return false; }
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 		const FObservedPerson* Goal = nullptr;
+		bool bFocus = false;
 		for (const FObservedPerson& O : Obs.People)
 		{
 			if (!O.bHostile || O.bDowned) { continue; }
-			if (Intent && Intent->Focus.IsSet() && O.Handle == Intent->Focus) { Goal = &O; break; }
+			if (Intent && Intent->Focus.IsSet() && O.Handle == Intent->Focus) { Goal = &O; bFocus = true; break; }
 			if (!Goal || World.GetGrid().GetDistance(P->TileIndex, O.Tile) < World.GetGrid().GetDistance(P->TileIndex, Goal->Tile)) { Goal = &O; }
 		}
 		if (!Goal) { return false; }
+		if (!bFocus)   // 仇人只比最近的敌人远 GrudgeDetour 格以内就先冲仇人（1e-4）
+		{
+			const int32 Limit = World.GetGrid().GetDistance(P->TileIndex, Goal->Tile) + (int32)XWAIRules::GetThreshold(TEXT("GrudgeDetour"));
+			float BestGrudge = XWAIRules::GetThreshold(TEXT("GrudgeTargetLine"));
+			for (const FObservedPerson& O : Obs.People)
+			{
+				if (!O.bHostile || O.bDowned || World.GetGrid().GetDistance(P->TileIndex, O.Tile) > Limit) { continue; }
+				const float Grudge = XWBonds::GetGrudge(World, H, O.Handle);
+				if (Grudge >= BestGrudge) { Goal = &O; BestGrudge = Grudge + KINDA_SMALL_NUMBER; }
+			}
+		}
 		TArray<FXWCommand> Out;
 		if (!MoveToward(World, H, *P, Obs, Goal->Tile, TacticWhy(World, Intent, XWText::Str(TEXT("Rule.Why.Advance"))), Out)) { return false; }
 		bool bAny = false;
@@ -2887,15 +2908,18 @@ namespace
 			// ① 地图上的本国人：最近的、没交战、不是商人、站着、走得到
 			FPersonHandle Near;
 			int32 NearDist = MAX_int32;
-			for (FPersonHandle H : Civ->People)
+			float NearCare = 0.0f;
+			for (FPersonHandle H : Civ->People)   // 去救的人：在乎他的先（在乎度高的先），一样再比远近（1e-4）
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
-				if (Dist > Range || Dist >= NearDist) { continue; }
+				const float Care = FMath::Max(0.0f, XWBonds::GetCare(World, H, D));
+				if (Dist > Range || Care < NearCare || (Care == NearCare && Dist >= NearDist)) { continue; }
 				if (Dist > 0 && !PathExists(World, *Knowledge, Walk, P->TileIndex, Tile, H)) { continue; }
 				Near = H;
 				NearDist = Dist;
+				NearCare = Care;
 			}
 			if (Near.IsSet())
 			{
@@ -3067,6 +3091,11 @@ namespace
 			if (I == INDEX_NONE) { return false; }
 			Squad.Add(Pool[I]);
 			Pool.RemoveAt(I);
+		}
+		if (Squad.Num() > 0)   // 其余按领队的在乎度挑（同分按四维），1e-4
+		{
+			const FPersonHandle Leader = Squad[0];
+			Algo::StableSortBy(Pool, [&World, Leader](FPersonHandle H) { return -XWBonds::GetCare(World, Leader, H); });
 		}
 		for (FPersonHandle H : Pool) { if (Squad.Num() < Need) { Squad.Add(H); } }
 		return Squad.Num() >= Need;
@@ -4328,7 +4357,7 @@ FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker)
 	const FPerson* P = World.GetEntities().FindPerson(Attacker);
 	if (!P || !P->IsOnMap() || !P->IsStanding()) { return FPersonHandle(); }
 	const FPersonObservation Obs = XWObserve::ObservePerson(World, Attacker);
-	const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World);   // 和出手时挑目标同一套规矩（不带战术意图）
+	const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Attacker);   // 和出手时挑目标同一套规矩（不带战术意图）
 	if (!Attack) { return FPersonHandle(); }
 	const FObservedPerson* Target = Obs.People.FindByPredicate([Attack](const FObservedPerson& O) { return O.Tile == Attack->Tile && O.bHostile && !O.bDowned; });
 	return Target ? Target->Handle : FPersonHandle();
