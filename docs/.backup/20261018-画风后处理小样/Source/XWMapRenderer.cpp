@@ -1,0 +1,2724 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Render/XWMapRenderer.h"
+#include "World/LandmarkTypes.h"
+
+#include "Hex/HexGrid.h"
+#include "MapGen/MapGenerator.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Components/StaticMeshComponent.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "Render/XWMapModels.h"
+#include "World/ProductionItem.h"
+#include "World/ImprovementTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "World/XWWorld.h"
+#include "Core/XWData.h"
+#include "Vision/CivilizationKnowledge.h"
+#include "EngineUtils.h"
+// 天空与灯光全部由关卡负责；这里只需要读关卡那盏日光的朝向，
+// 转给 Stylized Water 的全局材质参数集合。
+#include "Engine/DirectionalLight.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
+// 画风后处理小样（2026-10-18）
+#include "Components/PostProcessComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+	void OnXWInkLookCVarChanged(IConsoleVariable*);
+
+	TAutoConsoleVariable<int32> CVarXWInkLook(
+		TEXT("XW.Look.Ink"), -1,
+		TEXT("Ink post look on the map: -1 follows the renderer setting, 0 off, 1 on"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWInkLookCVarChanged),
+		ECVF_Default);
+
+	// 调参用：覆盖材质标量参数，例如 `XW.Look.InkParams NormalThreshold=1.8,Bands=2`（空 = 全听渲染器属性）
+	TAutoConsoleVariable<FString> CVarXWInkParams(
+		TEXT("XW.Look.InkParams"), TEXT(""),
+		TEXT("Override ink look scalar parameters, e.g. NormalThreshold=1.8,Bands=2"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWInkLookCVarChanged),
+		ECVF_Default);
+
+	void OnXWInkLookCVarChanged(IConsoleVariable*)
+	{
+		for (TObjectIterator<AXWMapRenderer> It; It; ++It)
+		{
+			if (!It->IsTemplate() && It->GetWorld())
+			{
+				It->ApplyInkLook();
+			}
+		}
+	}
+}
+
+namespace
+{
+	/** 神迹色块的颜色，按类别（ER-4 占位外观，2026-09-25） */
+	FColor GetLandmarkClassColor(ELandmarkClass Class)
+	{
+		switch (Class)
+		{
+		case ELandmarkClass::Bounty:     return FColor(232, 190,  40);   // 丰饶 · 金黄
+		case ELandmarkClass::Afterglow:  return FColor(240, 120,  40);   // 余辉 · 橙
+		case ELandmarkClass::Revelation: return FColor(150,  80, 210);   // 启示 · 紫
+		case ELandmarkClass::Sanctuary:  return FColor( 70, 205, 205);   // 庇护 · 青
+		case ELandmarkClass::Calamity:   return FColor(205,  40,  40);   // 灾厄 · 红
+		default:                         return FColor(255,   0, 255);
+		}
+	}
+
+	/** 地块的显示颜色。与调试面板的生物群系配色保持一致，方便对照。 */
+	FColor GetTileColor(const FTile& Tile)
+	{
+		FColor Color;
+
+		switch (Tile.Terrain)
+		{
+		case ETerrainType::Ocean:     Color = FColor(18,  38,  92);  break;
+		case ETerrainType::Coast:     Color = FColor(58, 118, 178);  break;
+		case ETerrainType::Lake:      Color = FColor(80, 160, 200);  break;
+		case ETerrainType::Grassland: Color = FColor(96, 156,  62);  break;
+		case ETerrainType::Plains:    Color = FColor(166, 168,  84); break;
+		case ETerrainType::Desert:    Color = FColor(216, 198, 130); break;
+		case ETerrainType::Tundra:    Color = FColor(150, 148, 124); break;
+		case ETerrainType::Snow:      Color = FColor(232, 234, 238); break;
+		default:                      Color = FColor(255,   0, 255); break;
+		}
+
+		switch (Tile.Feature)
+		{
+		case EFeatureType::Forest:      Color = FColor(46,  92,  44); break;
+		case EFeatureType::Rainforest:  Color = FColor(24,  70,  34); break;
+		case EFeatureType::Marsh:       Color = FColor(84, 100,  56); break;
+		case EFeatureType::Oasis:       Color = FColor(70, 200, 160); break;
+		case EFeatureType::Ice:         Color = FColor(214, 228, 240); break;
+		case EFeatureType::Reef:        Color = FColor(70, 158, 160); break;
+		case EFeatureType::Floodplains: Color = FColor(126, 170,  76); break;
+		default: break;
+		}
+
+		if (Tile.Elevation == EElevationType::Mountains)
+		{
+			Color = FColor(178, 174, 170);
+		}
+		else if (Tile.Elevation == EElevationType::Hills)
+		{
+			Color = FColor(
+				static_cast<uint8>(Color.R * 0.78f),
+				static_cast<uint8>(Color.G * 0.78f),
+				static_cast<uint8>(Color.B * 0.78f));
+		}
+
+		Color.A = 255;
+		return Color;
+	}
+
+	/**
+	 * ⭐ 边界高亮的文明配色（BV-3）——与 BV-1/BV-2 城市模型选用的
+	 *   KayKit Blue/Green/Red/Yellow 四色**同一份循环顺序**，只是这里要的是
+	 *   实际 RGB（描边是程序化网格的顶点色，不是挑素材）。
+	 * ⚠️ 数值是目测取的代表色，不是从 KayKit 调色板贴图里采样出来的精确值——
+	 *    占位阶段先这样，颜色对不对以用户实机为准。
+	 */
+	FColor GetCityColorRGB(int32 ColorIndex)
+	{
+		static const FColor Colors[4] =
+		{
+			FColor(60, 110, 220),   // Blue
+			FColor(70, 170, 80),    // Green
+			FColor(200, 60, 60),    // Red
+			FColor(230, 190, 50),   // Yellow
+		};
+		return Colors[((ColorIndex % 4) + 4) % 4];
+	}
+}
+
+AXWMapRenderer::AXWMapRenderer()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+	MeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("MapMesh"));
+	RootComponent = MeshComponent;
+
+	// 地图是静态几何，关掉碰撞省事省性能。
+	// 以后拾取地块走射线打逻辑层，不靠物理。
+	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MeshComponent->bUseAsyncCooking = false;
+
+	// ⭐ 边界描边独立一个网格组件（BV-3）——重建节奏跟地形不一样，见头文件注释。
+	BorderMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("BorderMesh"));
+	BorderMeshComponent->SetupAttachment(RootComponent);
+	BorderMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BorderMeshComponent->SetCastShadow(false);
+	BorderMeshComponent->bUseAsyncCooking = false;
+
+	// 战争迷雾（E-5）：盖在地块上面的一层，视野变了才重建
+	FogMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FogMesh"));
+	FogMeshComponent->SetupAttachment(RootComponent);
+	FogMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FogMeshComponent->SetCastShadow(false);
+	FogMeshComponent->bUseAsyncCooking = false;
+
+	// 画风后处理（2026-10-18 小样）：不限范围、优先级压过观感关卡里的体积；默认关
+	InkPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("InkPost"));
+	InkPostComponent->SetupAttachment(RootComponent);
+	InkPostComponent->bUnbound = true;
+	InkPostComponent->Priority = 100.0f;
+	InkPostComponent->bEnabled = false;
+
+	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
+	LandmarkMeshComponent->SetupAttachment(RootComponent);
+	LandmarkMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	LandmarkMeshComponent->SetCastShadow(false);
+	LandmarkMeshComponent->bUseAsyncCooking = false;
+
+	SetupMarkerLayers();
+}
+
+void AXWMapRenderer::SetupMarkerLayers()
+{
+	// ⭐⭐ 三层白膜（M8.9-4，城市已换真模型见 BV-1）—— 用引擎自带的基础形状，**不做美术**。
+	//
+	//   ⚠️ 三层一起建：⭐ 分开写的话，漏掉一层的症状是
+	//      「那类东西一个都不画」—— ⭐⭐ 而它**不报错**，
+	//      正是这个项目犯了二十多次的那个形状。
+	auto MakeLayer = [this](const TCHAR* Name, const TCHAR* MeshPath, FColor Tint)
+		-> UInstancedStaticMeshComponent*
+	{
+		UInstancedStaticMeshComponent* Layer =
+			CreateDefaultSubobject<UInstancedStaticMeshComponent>(Name);
+		Layer->SetupAttachment(RootComponent);
+		Layer->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Layer->SetCastShadow(false);
+
+		// ⚠️ 构造期加载 —— ⭐ 引擎自带资产，找不到就退化成"这一层不画"，
+		//    ⭐⭐ 而不是崩。
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, MeshPath))
+		{
+			Layer->SetStaticMesh(Mesh);
+		}
+
+		return Layer;
+	};
+
+	PersonMarkers   = MakeLayer(TEXT("PersonMarkers"),
+		TEXT("/Engine/BasicShapes/Cone.Cone"),     FColor::White);
+	DistrictMarkers = MakeLayer(TEXT("DistrictMarkers"),
+		TEXT("/Engine/BasicShapes/Cylinder.Cylinder"), FColor::White);
+	GodMarkers      = MakeLayer(TEXT("GodMarkers"),
+		TEXT("/Engine/BasicShapes/Sphere.Sphere"), FColor::White);
+}
+
+void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
+{
+	// ⚠️ 下标 0（城市）不再是单个 ISM——真模型按「首都与否 × 文明色」拆成了
+	//    `KayKitLayers` 里最多 8 个 `City_*` 层，逐个切。
+	if (LayerIndex == 0)
+	{
+		bCityMarkersVisible = !bCityMarkersVisible;
+		for (auto& Pair : KayKitLayers)
+		{
+			if (Pair.Value && Pair.Key.ToString().StartsWith(TEXT("City_")))
+			{
+				Pair.Value->SetVisibility(bCityMarkersVisible);
+			}
+		}
+		return;
+	}
+
+	// ⚠️ 下标 2（区域与改良）：BV-6 起区域是 `District_*` 层、BV-7 起改良是 `Improvement_*` 层、BV-8 起工地是 `Construction_*` 层（KayKit 模型），白膜层只兜底找不到模型的区域，一起切
+	if (LayerIndex == 2)
+	{
+		bDistrictMarkersVisible = !bDistrictMarkersVisible;
+		if (DistrictMarkers) { DistrictMarkers->SetVisibility(bDistrictMarkersVisible); }
+		for (auto& Pair : KayKitLayers)
+		{
+			if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("District_")) || Pair.Key.ToString().StartsWith(TEXT("Improvement_"))
+				|| Pair.Key.ToString().StartsWith(TEXT("Construction_"))))
+			{
+				Pair.Value->SetVisibility(bDistrictMarkersVisible);
+			}
+		}
+		return;
+	}
+
+	UInstancedStaticMeshComponent* Choices[] = {
+		nullptr, PersonMarkers, DistrictMarkers, GodMarkers };
+
+	if (LayerIndex < 0 || LayerIndex >= UE_ARRAY_COUNT(Choices)) { return; }
+
+	if (UInstancedStaticMeshComponent* Layer = Choices[LayerIndex])
+	{
+		Layer->SetVisibility(!Layer->IsVisible());
+	}
+}
+
+void AXWMapRenderer::ApplyInkLook()
+{
+	if (!InkPostComponent)
+	{
+		return;
+	}
+	const int32 Override = CVarXWInkLook.GetValueOnGameThread();
+	const bool bOn = Override >= 0 ? Override > 0 : bInkLook;
+	if (bOn && !InkMaterial)
+	{
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWInkPost.M_XWInkPost"));
+		if (!Base)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Ink look: /Game/XW/Materials/M_XWInkPost missing (run Scripts/create_xw_ink_post_material.py)"));
+			InkPostComponent->bEnabled = false;
+			return;
+		}
+		InkMaterial = UMaterialInstanceDynamic::Create(Base, this);
+		InkPostComponent->Settings.AddBlendable(InkMaterial, 1.0f);
+	}
+	if (InkMaterial)
+	{
+		InkMaterial->SetScalarParameterValue(TEXT("OutlineWidth"), InkOutlineWidth);
+		InkMaterial->SetVectorParameterValue(TEXT("OutlineColor"), InkOutlineColor);
+		InkMaterial->SetScalarParameterValue(TEXT("DepthThreshold"), InkDepthThreshold);
+		InkMaterial->SetScalarParameterValue(TEXT("NormalThreshold"), InkNormalThreshold);
+		InkMaterial->SetScalarParameterValue(TEXT("Bands"), InkBands);
+		InkMaterial->SetScalarParameterValue(TEXT("Saturation"), InkSaturation);
+		InkMaterial->SetVectorParameterValue(TEXT("Tint"), InkTint);
+		InkMaterial->SetScalarParameterValue(TEXT("TintAmount"), InkTintAmount);
+		InkMaterial->SetScalarParameterValue(TEXT("ScanlineStrength"), InkScanlineStrength);
+		InkMaterial->SetScalarParameterValue(TEXT("ScanlinePeriod"), InkScanlinePeriod);
+		InkMaterial->SetScalarParameterValue(TEXT("ChromaShift"), InkChromaShift);
+
+		TArray<FString> Pairs;
+		CVarXWInkParams.GetValueOnGameThread().ParseIntoArray(Pairs, TEXT(","));
+		for (const FString& Pair : Pairs)
+		{
+			FString Key, Value;
+			if (Pair.Split(TEXT("="), &Key, &Value))
+			{
+				InkMaterial->SetScalarParameterValue(FName(*Key.TrimStartAndEnd()), FCString::Atof(*Value));
+			}
+		}
+	}
+	InkPostComponent->bEnabled = bOn;
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Ink look %s"), bOn ? TEXT("on") : TEXT("off"));
+}
+
+void AXWMapRenderer::BeginPlay()
+{
+	Super::BeginPlay();
+	ApplyInkLook();
+
+	// 程序化网格的数据理论上会随关卡复制进 PIE。
+	// 万一没有（或这个 Actor 是手放进关卡的），就按自身记录的参数重建一张，
+	// 保证一按 Play 至少有图可看，而不是空场景。
+	if (MeshComponent->GetNumSections() == 0 && !bSkipBeginPlayRegenerate)
+	{
+		RegenerateFromStoredParams();
+	}
+}
+
+void AXWMapRenderer::OnLookLevelChanged()
+{
+	HideLevelSkyActors();
+	UpdateWaterSunDirection();
+}
+
+void AXWMapRenderer::RegenerateFromStoredParams()
+{
+	FMapGenParams GenParams;
+	GenParams.Seed = Seed;
+	GenParams.HexWidth = MapWidth;
+	GenParams.HexHeight = MapHeight;
+	GenParams.TargetLandRatio = TargetLandRatio;
+
+	FMapGenerator Generator;
+	FMapGenContext GenContext;
+	Generator.Generate(GenParams, GenContext);
+
+	FWorldGenResult Result;
+	XWWorldMapBuilder::Build(GenContext, Result);
+
+	BuildFromWorld(Result, &GenContext);
+}
+
+float AXWMapRenderer::GetMapWorldWidth(int32 InMapWidth) const
+{
+	// 尖顶六边形：列间距 = √3 × 外接圆半径
+	return InMapWidth * FMath::Sqrt(3.0f) * HexRadius;
+}
+
+float AXWMapRenderer::GetGeometryZLift() const
+{
+	// 裙底 = 最低水面再往下 120。取其相反数，整张图抬到原点之上。
+	return -(FMath::Min(WaterDepth, 0.0f) - 120.0f);
+}
+
+float AXWMapRenderer::GetTileTopHeight(const FTile& Tile) const
+{
+	if (Tile.IsWater())
+	{
+		return WaterDepth;
+	}
+
+	switch (Tile.Elevation)
+	{
+	case EElevationType::Mountains: return MountainHeight;
+	case EElevationType::Hills:     return HillHeight;
+	default:                        return FlatHeight;
+	}
+}
+
+FVector AXWMapRenderer::GetTileWorldLocation(int32 TileIndex, int32 InMapWidth, int32 InMapHeight) const
+{
+	if (InMapWidth <= 0)
+	{
+		return FVector::ZeroVector;
+	}
+
+	const int32 Col = TileIndex % InMapWidth;
+	const int32 Row = TileIndex / InMapWidth;
+
+	// 尖顶六边形 odd-r：列间距 √3·R，行间距 1.5·R，奇数行右移半列
+	const float ColumnSpacing = FMath::Sqrt(3.0f) * HexRadius;
+	const float RowSpacing = 1.5f * HexRadius;
+
+	const float X = (Col + ((Row & 1) ? 0.5f : 0.0f)) * ColumnSpacing;
+	const float Y = Row * RowSpacing;
+
+	return FVector(X, Y, 0.0f);
+}
+
+FVector AXWMapRenderer::GetTileIconAnchor(int32 TileIndex) const
+{
+	FVector Local = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+	Local.Z = TileTopZCache.IsValidIndex(TileIndex) ? TileTopZCache[TileIndex] : 0.0f;
+
+	// ⚠️⚠️ `GetTileWorldLocation` 名字里带 World，返回的其实是 Actor 局部坐标。
+	//    要投到屏幕就必须在这里补上 Actor 变换。
+	return GetActorTransform().TransformPosition(Local);
+}
+
+int32 AXWMapRenderer::LocalPointToTile(float X, float Y) const
+{
+	if (LastMapWidth <= 0 || LastMapHeight <= 0 || HexRadius <= 0.0f) { return INDEX_NONE; }
+	// 尖顶六边形：像素 → 轴向坐标（分数）→ 立方坐标取整 → odd-r 偏移（与 `GetTileWorldLocation` 互逆）
+	const float Qf = (FMath::Sqrt(3.0f) / 3.0f * X - Y / 3.0f) / HexRadius;
+	const float Rf = (2.0f / 3.0f * Y) / HexRadius;
+	const float Sf = -Qf - Rf;
+	int32 Q = FMath::RoundToInt(Qf), R = FMath::RoundToInt(Rf);
+	const int32 S = FMath::RoundToInt(Sf);
+	const float DQ = FMath::Abs(Q - Qf), DR = FMath::Abs(R - Rf), DS = FMath::Abs(S - Sf);
+	if (DQ > DR && DQ > DS) { Q = -R - S; }
+	else if (DR > DS) { R = -Q - S; }
+	const int32 Row = R;
+	int32 Col = Q + (R - (R & 1)) / 2;
+	if (Row < 0 || Row >= LastMapHeight) { return INDEX_NONE; }
+	if (bDrawWrapCopies) { Col = ((Col % LastMapWidth) + LastMapWidth) % LastMapWidth; }
+	if (Col < 0 || Col >= LastMapWidth) { return INDEX_NONE; }
+	return Row * LastMapWidth + Col;
+}
+
+int32 AXWMapRenderer::PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const
+{
+	if (LastMapWidth <= 0 || TileTopZCache.Num() != LastMapWidth * LastMapHeight) { return INDEX_NONE; }
+	const FTransform& Xf = GetActorTransform();
+	const FVector O = Xf.InverseTransformPosition(WorldOrigin);
+	const FVector D = Xf.InverseTransformVector(WorldDirection).GetSafeNormal();
+	if (D.Z >= -KINDA_SMALL_NUMBER) { return INDEX_NONE; }   // 朝上或水平：打不到地面
+
+	float MinZ = TNumericLimits<float>::Max(), MaxZ = TNumericLimits<float>::Lowest();
+	for (float Z : TileTopZCache) { MinZ = FMath::Min(MinZ, Z); MaxZ = FMath::Max(MaxZ, Z); }
+	// 容差：射线正好降到最低那层（水面、平地）时，浮点误差会让它「差一点没碰到」，整片拾取不到（2026-10-09 实测）
+	constexpr float Tolerance = 1.0f;
+	const float TStart = FMath::Max(0.0f, (MaxZ - O.Z) / D.Z);                 // 射线降到最高顶面那一刻
+	const float TEnd = (MinZ - Tolerance * 2.0f - O.Z) / D.Z;                 // 降到最低顶面再往下一点
+	if (TEnd < TStart) { return INDEX_NONE; }
+
+	// 某一刻射线在哪一格、是不是已经低于那一格的顶面
+	auto Under = [this, &O, &D, Tolerance](float T, int32& OutTile)
+	{
+		const FVector P = O + D * T;
+		OutTile = LocalPointToTile(P.X, P.Y);
+		return OutTile != INDEX_NONE && P.Z <= TileTopZCache[OutTile] + Tolerance;
+	};
+	// 步长：水平方向每步走四分之一个格半径，免得跨过窄格
+	const float Horizontal = FVector2D(D.X, D.Y).Size();
+	const float Step = Horizontal > KINDA_SMALL_NUMBER ? (HexRadius * 0.25f) / Horizontal : (TEnd - TStart + 1.0f);
+	float Prev = TStart;
+	for (float T = TStart; ; T = FMath::Min(T + Step, TEnd))
+	{
+		int32 Tile = INDEX_NONE;
+		if (Under(T, Tile))
+		{
+			// 在上一步和这一步之间二分，找到第一次低于顶面的那一点
+			float Lo = Prev, Hi = T;
+			for (int32 I = 0; I < 12; ++I)
+			{
+				const float Mid = (Lo + Hi) * 0.5f;
+				int32 MidTile = INDEX_NONE;
+				if (Under(Mid, MidTile)) { Hi = Mid; } else { Lo = Mid; }
+			}
+			int32 Hit = INDEX_NONE;
+			return Under(Hi, Hit) ? Hit : Tile;
+		}
+		if (T >= TEnd) { break; }
+		Prev = T;
+	}
+	return INDEX_NONE;
+}
+
+FColor AXWMapRenderer::GetCivBorderColor(int32 CivIndex)
+{
+	return GetCityColorRGB(CivIndex);
+}
+
+EHexDirection AXWMapRenderer::GetEdgeDirection(int32 Corner)
+{
+	// 与 `RebuildBorderHighlights` 同一套角序
+	static const EHexDirection EdgeDirections[6] =
+	{
+		EHexDirection::NorthEast, EHexDirection::East, EHexDirection::SouthEast,
+		EHexDirection::SouthWest, EHexDirection::West, EHexDirection::NorthWest
+	};
+	return EdgeDirections[((Corner % 6) + 6) % 6];
+}
+
+bool AXWMapRenderer::GetTileTopCorners(int32 TileIndex, float Lift, FVector OutCorners[6], FVector& OutCentre) const
+{
+	if (!TileTopZCache.IsValidIndex(TileIndex) || LastMapWidth <= 0) { return false; }
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2f CornerOffsets[6] =   // 同 `RebuildBorderHighlights`
+	{
+		FVector2f(0.0f,       -HexRadius),
+		FVector2f(HalfWidth,  -HexRadius * 0.5f),
+		FVector2f(HalfWidth,   HexRadius * 0.5f),
+		FVector2f(0.0f,        HexRadius),
+		FVector2f(-HalfWidth,  HexRadius * 0.5f),
+		FVector2f(-HalfWidth, -HexRadius * 0.5f),
+	};
+	FVector Local = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+	Local.Z = TileTopZCache[TileIndex] + Lift;
+	const FTransform& Xf = GetActorTransform();
+	OutCentre = Xf.TransformPosition(Local);
+	for (int32 I = 0; I < 6; ++I)
+	{
+		OutCorners[I] = Xf.TransformPosition(Local + FVector(CornerOffsets[I].X, CornerOffsets[I].Y, 0.0f));
+	}
+	return true;
+}
+
+float AXWMapRenderer::GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const
+{
+	const float ZLift = GetGeometryZLift();
+
+	// ⭐⭐ 水域站**海床**，不是水面（用户 2026-09-19：「亚当是放在海面下面」）。
+	//    ⚠️ 缓存里的水域格存的是**水面**，所以这一支不能读缓存。
+	if (bWaterTile)
+	{
+		return WaterDepth - KayKitSeaBedDepth + ZLift;
+	}
+
+	// ⭐⭐ 顶面高度只有**建图那一刻**知道 —— 两条渲染路径算法完全不同
+	//    （KayKit = Tier × 层高，程序化 = 三档常量 / 连续插值），
+	//    ⚠️ 所以一律读缓存，⭐ 缓存里存的已经是含 ZLift 的局部 Z。
+	if (TileTopZCache.IsValidIndex(TileIndex))
+	{
+		return TileTopZCache[TileIndex];
+	}
+
+	// ⚠️ 没建过图（缓存空）时的退路 —— ⭐ 宁可浮在平地高度，也别掉进地心。
+	return FlatHeight + ZLift;
+}
+
+FVector AXWMapRenderer::GetTileStandAnchor(int32 TileIndex, bool bWaterTile) const
+{
+	FVector Local = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+	Local.Z = GetTileStandLocalZ(TileIndex, bWaterTile);
+	return GetActorTransform().TransformPosition(Local);
+}
+
+void AXWMapRenderer::ApplyVertexColorMaterial()
+{
+	if (PreviewMaterial)
+	{
+		MeshComponent->SetMaterial(0, PreviewMaterial);
+		return;
+	}
+	// ⚠️ 临时措施：用引擎自带的顶点色调试材质。
+	//    正式材质要等美术阶段（那时会做地形混合、河流、边界线等）。
+	//    找不到就退回默认材质 —— 地形会是灰的，但几何仍然可见，
+	//    不至于什么都看不到。
+	static const TCHAR* CandidatePaths[] =
+	{
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+	};
+
+	for (const TCHAR* Path : CandidatePaths)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+		{
+			MeshComponent->SetMaterial(0, Material);
+			return;
+		}
+	}
+
+	UE_LOG(LogTemp, Warning,
+		TEXT("[XWMapRenderer] Vertex color material not found; terrain colors will not show (geometry still visible)"));
+}
+
+void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGenContext* GenContext)
+{
+	MeshComponent->ClearAllMeshSections();
+	ClearKayKitLayers();
+
+	if (!Result.IsValid())
+	{
+		return;
+	}
+
+	// ⭐ 两条渲染路径互斥：走 KayKit 素材就不再铺程序化网格。
+	if (bUseKayKitMeshes)
+	{
+		LastMapWidth = Result.Map.GetGrid().GetWidth();
+		LastMapHeight = Result.Map.GetGrid().GetHeight();
+		// ⭐ 材质栏为空（刚拖进关卡）就先把水体预设套上，同天空盒那边的处理。
+		if (!KayKitWaterMaterial && XWWaterPreset != EXWWaterPreset::Custom)
+		{
+			ApplyWaterPreset(XWWaterPreset);
+		}
+		BuildKayKitTiles(Result, GenContext);
+		FlushKayKitCustomData();
+		HideLevelSkyActors();
+		UpdateWaterSunDirection();
+		RebuildLandmarkOverlay(Result);
+		return;
+	}
+
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 GridWidth = Grid.GetWidth();
+	const int32 GridHeight = Grid.GetHeight();
+	const int32 TileCount = Grid.GetTileCount();
+	const bool bSmooth = bSmoothTerrainPreview && GenContext
+		&& GenContext->HexHeight.Num() == TileCount;
+	TArray<float> SmoothHeights;
+	if (bSmooth)
+	{
+		SmoothHeights.SetNumUninitialized(TileCount);
+		const float Sea = GenContext->HexSeaLevel;
+		for (int32 Index = 0; Index < TileCount; ++Index)
+		{
+			const FTile& SourceTile = Result.Map.GetTile(Index);
+			const float AboveSea = FMath::Clamp(
+				(GenContext->HexHeight[Index] - Sea) / FMath::Max(1.0f - Sea, 0.001f), 0.0f, 1.0f);
+			SmoothHeights[Index] = SourceTile.IsWater() ? WaterDepth
+				: FMath::Lerp(FlatHeight, MountainHeight, FMath::Sqrt(AboveSea));
+		}
+	}
+
+	// 记下来，相机要靠它算环绕与限位
+	LastMapWidth = GridWidth;
+	LastMapHeight = GridHeight;
+
+	// ⭐ 顶面高度缓存清零重建 —— 屏幕叠加层（产出图标）靠它把格子投到屏幕上
+	TileTopZCache.Reset();
+	TileTopZCache.SetNumZeroed(TileCount);
+
+	// 尖顶六边形的 6 个角（相对格心），自上顺时针：
+	//   0上 1右上 2右下 3下 4左下 5左上
+	// ⚠️ 与顶点拓扑、调试图光栅化用的是同一套角序，改一处要三处一起改。
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -HexRadius),
+		FVector2f(HalfWidth,  -HexRadius * 0.5f),
+		FVector2f(HalfWidth,   HexRadius * 0.5f),
+		FVector2f(0.0f,        HexRadius),
+		FVector2f(-HalfWidth,  HexRadius * 0.5f),
+		FVector2f(-HalfWidth, -HexRadius * 0.5f),
+	};
+
+	// 侧裙的下沿。取最低的水面再往下一点，
+	// 保证所有格子都有裙边、不会从侧面看穿。
+
+	// ⭐⭐ 把整张图抬起来，让**裙底正好落在 Actor 原点**（局部 Z = 0）。
+	//
+	// ⚠️⚠️ 2026-09-10 用户实机截图：大陆之间空空如也，看不到任何海。
+	//    根因是水面顶在局部 Z = WaterDepth（负值）、裙底到 −150，
+	//    而关卡自带的地板就在 Z = 0 —— ⭐ **水域整个沉在地板下面**，
+	//    只有陆地（顶面 +20）露在上面。模型一个都没缺，是被盖住了。
+	//
+	// ⭐ 抬起来之后所有几何都在 Actor 原点之上，
+	//    把 Actor 放在任何地板上都不会再沉下去。相对高低完全不变。
+	const float ZLift = GetGeometryZLift();
+	const float SkirtBottom = 0.0f;
+
+	const int32 CopyCount = bDrawWrapCopies ? 3 : 1;
+	const float MapWorldWidth = GetMapWorldWidth(GridWidth);
+
+	// 每格：顶面 7 顶点（中心+6角）+ 底环 6 顶点 = 13
+	//       顶面 6 三角 + 侧裙 12 三角 = 18
+	const int32 VertsPerTile = 13;
+	const int32 TrisPerTile = 18;
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FColor> VertexColors;
+	TArray<FProcMeshTangent> Tangents;
+
+	Vertices.Reserve(TileCount * VertsPerTile * CopyCount);
+	Triangles.Reserve(TileCount * TrisPerTile * 3 * CopyCount);
+	Normals.Reserve(TileCount * VertsPerTile * CopyCount);
+	UVs.Reserve(TileCount * VertsPerTile * CopyCount);
+	VertexColors.Reserve(TileCount * VertsPerTile * CopyCount);
+
+	for (int32 Copy = 0; Copy < CopyCount; ++Copy)
+	{
+		// 三份：左(-1)、中(0)、右(+1)。
+		// 地图横向环绕成筒状，多画两份让平移越过接缝时看起来连续。
+		const float CopyOffsetX = (CopyCount == 3) ? (Copy - 1) * MapWorldWidth : 0.0f;
+
+		for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
+		{
+			const FTile& Tile = Result.Map.GetTile(TileIndex);
+			const FVector Center = GetTileWorldLocation(TileIndex, GridWidth, GridHeight)
+				+ FVector(CopyOffsetX, 0.0f, 0.0f);
+			const float TopZ = (bSmooth ? SmoothHeights[TileIndex] : GetTileTopHeight(Tile)) + ZLift;
+			// ⚠️ 三份环绕拷贝的 Z 完全一样，只在第一遍记就够
+			if (Copy == 0)
+			{
+				TileTopZCache[TileIndex] = TopZ;
+			}
+			const FColor Color = GetTileColor(Tile);
+
+			const int32 BaseVertex = Vertices.Num();
+
+			// --- 顶面：中心 + 6 个角 ---
+			Vertices.Add(FVector(Center.X, Center.Y, TopZ));
+			Normals.Add(FVector::UpVector);
+			UVs.Add(FVector2D(0.5, 0.5));
+			VertexColors.Add(Color);
+
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				float CornerZ = TopZ;
+				if (bSmooth)
+				{
+					// 三格共用的角点按同一组格心求平均，避免格与格之间的高度断层。
+					const float X = Center.X + CornerOffsets[Corner].X;
+					const float Y = Center.Y + CornerOffsets[Corner].Y;
+					float Sum = 0.0f;
+					int32 Count = 0;
+					const int32 Row = TileIndex / GridWidth;
+					const int32 Col = TileIndex % GridWidth;
+					for (int32 NearRow = FMath::Max(0, Row - 1); NearRow <= FMath::Min(GridHeight - 1, Row + 1); ++NearRow)
+					{
+						for (int32 NearCol = FMath::Max(0, Col - 1); NearCol <= FMath::Min(GridWidth - 1, Col + 1); ++NearCol)
+						{
+							const int32 NearIndex = NearRow * GridWidth + NearCol;
+							const FVector NearCenter = GetTileWorldLocation(NearIndex, GridWidth, GridHeight)
+								+ FVector(CopyOffsetX, 0.0f, 0.0f);
+							if (FVector2D::Distance(FVector2D(X, Y), FVector2D(NearCenter.X, NearCenter.Y)) <= HexRadius * 1.01f)
+							{
+								Sum += SmoothHeights[NearIndex];
+								++Count;
+							}
+						}
+					}
+					CornerZ = (Count > 0 ? Sum / Count : SmoothHeights[TileIndex]) + ZLift;
+				}
+				Vertices.Add(FVector(
+					Center.X + CornerOffsets[Corner].X,
+					Center.Y + CornerOffsets[Corner].Y,
+					CornerZ));
+				Normals.Add(FVector::UpVector);
+				UVs.Add(FVector2D(
+					0.5 + CornerOffsets[Corner].X / (HexRadius * 2.0f),
+					0.5 + CornerOffsets[Corner].Y / (HexRadius * 2.0f)));
+				VertexColors.Add(Color);
+			}
+
+			// --- 底环：顶面的角投到裙底 ---
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				Vertices.Add(FVector(
+					Center.X + CornerOffsets[Corner].X,
+					Center.Y + CornerOffsets[Corner].Y,
+					SkirtBottom));
+				Normals.Add(FVector(
+					CornerOffsets[Corner].X, CornerOffsets[Corner].Y, 0.0f).GetSafeNormal());
+				UVs.Add(FVector2D(Corner / 6.0, 1.0));
+
+				// 侧面压暗，让格子之间有立体感，不至于是一片平涂
+				VertexColors.Add(FColor(
+					static_cast<uint8>(Color.R * 0.55f),
+					static_cast<uint8>(Color.G * 0.55f),
+					static_cast<uint8>(Color.B * 0.55f), 255));
+			}
+
+			// --- 顶面三角（中心扇形，绕序朝上） ---
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				const int32 Next = (Corner + 1) % 6;
+				Triangles.Add(BaseVertex);
+				Triangles.Add(BaseVertex + 1 + Next);
+				Triangles.Add(BaseVertex + 1 + Corner);
+			}
+
+			// --- 侧裙（每条边两个三角） ---
+			const int32 BottomBase = BaseVertex + 7;
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				const int32 Next = (Corner + 1) % 6;
+				if (bSmooth)
+				{
+					static const EHexDirection EdgeDirections[6] = {
+						EHexDirection::NorthEast, EHexDirection::East, EHexDirection::SouthEast,
+						EHexDirection::SouthWest, EHexDirection::West, EHexDirection::NorthWest };
+					const int32 Neighbor = Grid.GetNeighbor(TileIndex, EdgeDirections[Corner]);
+					if (Neighbor != INDEX_NONE)
+					{
+						const FVector NeighborCenter = GetTileWorldLocation(Neighbor, GridWidth, GridHeight)
+							+ FVector(CopyOffsetX, 0.0f, 0.0f);
+						if (FVector2D::Distance(FVector2D(Center.X, Center.Y),
+							FVector2D(NeighborCenter.X, NeighborCenter.Y)) < HexRadius * 2.0f)
+						{
+							continue; // 内部共边已经接平，不能再垂下一面裙子。
+						}
+					}
+				}
+
+				const int32 TopA = BaseVertex + 1 + Corner;
+				const int32 TopB = BaseVertex + 1 + Next;
+				const int32 BottomA = BottomBase + Corner;
+				const int32 BottomB = BottomBase + Next;
+
+				Triangles.Add(TopA);
+				Triangles.Add(TopB);
+				Triangles.Add(BottomA);
+
+				Triangles.Add(TopB);
+				Triangles.Add(BottomB);
+				Triangles.Add(BottomA);
+			}
+		}
+	}
+
+	MeshComponent->CreateMeshSection(
+		0, Vertices, Triangles, Normals, UVs, VertexColors, Tangents,
+		/*bCreateCollision*/ false);
+
+	ApplyVertexColorMaterial();
+
+	UE_LOG(LogTemp, Log,
+		TEXT("[XWMapRenderer] Built %d tiles x %d copies, %d vertices / %d triangles"),
+		TileCount, CopyCount, Vertices.Num(), Triangles.Num() / 3);
+
+	RebuildLandmarkOverlay(Result);
+}
+
+void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
+{
+	if (!LandmarkMeshComponent) { return; }
+	LandmarkMeshComponent->ClearAllMeshSections();
+	if (!bShowLandmarkOverlay || Result.Landmarks.Num() == 0) { return; }
+
+	// 尖顶六边形 6 角（相对格心），与 `BuildFromWorld` / 边界描边同一套角序
+	const float Radius = HexRadius * LandmarkOverlayScale;
+	const float HalfWidth = FMath::Sqrt(3.0f) * Radius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -Radius),
+		FVector2f(HalfWidth,  -Radius * 0.5f),
+		FVector2f(HalfWidth,   Radius * 0.5f),
+		FVector2f(0.0f,        Radius),
+		FVector2f(-HalfWidth,  Radius * 0.5f),
+		FVector2f(-HalfWidth, -Radius * 0.5f),
+	};
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	for (const FLandmarkInstance& Instance : Result.Landmarks)
+	{
+		const FLandmarkDef* Def = XWLandmarks::Find(Instance.DefId);
+		if (!Def) { continue; }
+		const FColor Color = GetLandmarkClassColor(Def->Class);
+
+		for (int32 TileIndex : Instance.Tiles)
+		{
+			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			// ⚠️ 传 bWaterTile=false：水域格在缓存里存的是**水面**，色块要浮在水面上，不是海床
+			const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
+
+			const int32 Base = Vertices.Num();
+			Vertices.Add(FVector(Centre.X, Centre.Y, TopZ));
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				Vertices.Add(FVector(Centre.X + CornerOffsets[Corner].X, Centre.Y + CornerOffsets[Corner].Y, TopZ));
+			}
+			for (int32 I = 0; I < 7; ++I)
+			{
+				VertexColors.Add(Color);
+				Normals.Add(FVector::UpVector);
+				Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+				UVs.Add(FVector2D(0.0, 0.0));
+			}
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				// 与地形顶面同一绕序（中心 → 下一角 → 本角，朝上可见）
+				Triangles.Add(Base);
+				Triangles.Add(Base + 1 + (Corner + 1) % 6);
+				Triangles.Add(Base + 1 + Corner);
+			}
+		}
+	}
+
+	if (Vertices.Num() == 0) { return; }
+	LandmarkMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
+		VertexColors, Tangents, false);
+
+	// 与边界描边同一块顶点色调试材质 —— 占位阶段够用
+	static const TCHAR* CandidatePaths[] =
+	{
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+	};
+	for (const TCHAR* Path : CandidatePaths)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+		{
+			LandmarkMeshComponent->SetMaterial(0, Material);
+			break;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// ⭐⭐ 白膜层：按当前世界状态刷新（M8.9-4）
+// ---------------------------------------------------------------------------
+
+void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
+{
+	// ⚠️ 地图还没建起来就别画 —— ⭐ 坐标算不出来
+	if (LastMapWidth <= 0 || !InWorld.IsValid()) { return; }
+
+	auto Reset = [](UInstancedStaticMeshComponent* Layer)
+	{
+		if (Layer) { Layer->ClearInstances(); }
+	};
+
+	// ⚠️ 城市不再是一个单独的白膜层，按「首都与否 × 文明色」拆进了
+	//    `KayKitLayers` 里的 `City_*` 层——这里先清空上一轮的实例，
+	//    新一轮在下面「城市」那段边放边建。
+	for (auto& Pair : KayKitLayers)
+	{
+		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))
+			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_")) || Pair.Key.ToString().StartsWith(TEXT("Construction_"))))
+		{
+			Pair.Value->ClearInstances();
+		}
+	}
+
+	Reset(PersonMarkers);
+	Reset(DistrictMarkers);
+	Reset(GodMarkers);
+
+	// ⭐ 摆一个白膜到某一格的**地面上**。
+	//
+	// ⚠️⚠️ 地面高度一律走 `GetTileStandLocalZ()`（读建图时缓存的顶面），
+	//    ⭐ **不要**再用 `FlatHeight / HillHeight / MountainHeight` ——
+	//    ⚠️ 那三个是**程序化路径**的高度，而 demo 跑的是 KayKit 路径
+	//       （顶面 = Tier × 层高，`MaxTiers 7 × 100` 最高到 700）。
+	//    ⚠️⚠️ 2026-09-21 之前这里写的就是那三个常量，于是除了最低一层的格子，
+	//       城市、区域、人**全部埋在地块柱子里** —— ⭐ 而这不报错，
+	//       表现为用户看到的「投放的角色在地图上还不可见」。
+	auto Ground = [this, &InWorld](int32 TileIndex) -> float
+	{
+		if (TileIndex == INDEX_NONE) { return 0.0f; }
+		return GetTileStandLocalZ(TileIndex, InWorld.GetMap().GetTile(TileIndex).IsWater());
+	};
+
+	auto Put = [this](UInstancedStaticMeshComponent* Layer, int32 TileIndex,
+		float GroundZ, float Scale)
+	{
+		if (!Layer || TileIndex == INDEX_NONE) { return; }
+
+		FVector Location = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+
+		// ⚠️ 引擎基础形状的原点在包围盒**中心**（Cube / Cone / Cylinder / Sphere
+		//    都是 100 uu 见方、原点居中），⭐ 所以要抬半个身量才是「站在地面上」。
+		Location.Z = GroundZ + 50.0f * Scale;
+
+		FTransform Transform;
+		Transform.SetLocation(Location);
+		Transform.SetScale3D(FVector(Scale));
+		Layer->AddInstance(Transform);
+	};
+
+	// --- ⭐⭐ 城市 —— KayKit 真模型（BV-1，2026-09-23）---
+	//
+	//   ⚠️ 不再按人口缩放（用户 2026-09-23 定：固定原尺寸——缩放会把城堡拉变形；
+	//      人口的视觉提示以后另外靠「都市蔓延」小房子群解决，不在本线）。
+	//   ⚠️ 模型原点是**底部对齐**（KayKit 全系素材的通例，装饰层同款摆法），
+	//      不能套白膜那套「+半个身量」的居中垫高，否则会陷进地里。
+	struct FCityColor { const TCHAR* Folder; const TCHAR* Suffix; };
+	static const FCityColor CityColors[4] =
+	{
+		{ TEXT("Blue"),   TEXT("blue")   },
+		{ TEXT("Green"),  TEXT("green")  },
+		{ TEXT("Red"),    TEXT("red")    },
+		{ TEXT("Yellow"), TEXT("yellow") },
+	};
+	// ⚠️ 先按 4 色循环顶着——超过 4 个文明会撞色，用户已知情，这次不解决。城和区域共用（BV-6）
+	auto ColorOf = [](FCivilizationHandle Civ) -> const FCityColor&
+	{
+		return CityColors[Civ.IsSet() ? ((Civ.Index % 4) + 4) % 4 : 0];
+	};
+
+	// ⚠️ 城市、区域模型的局部加载——不借用 XWKayKit::LoadMesh，
+	//    那个是本函数之后才定义的文件内 static 函数，定义顺序够不到这里。
+	auto LoadCityMesh = [](const FString& RelPath) -> UStaticMesh*
+	{
+		return LoadObject<UStaticMesh>(nullptr,
+			*FString::Printf(TEXT("/Game/XW/KayKit/%s"), *RelPath));
+	};
+
+	{
+
+		TArray<FCityHandle> Cities;
+		InWorld.GetCities().GetAllCities(Cities);
+
+		for (FCityHandle Handle : Cities)   // ⚠️ 按槽位序 —— 确定性
+		{
+			const FCity* City = InWorld.GetCities().Find(Handle);
+			if (!City || City->CenterTile == INDEX_NONE) { continue; }
+
+			const FCityColor& Color = ColorOf(City->Civilization);
+			const TCHAR* TypeName = City->bIsCapital ? TEXT("castle") : TEXT("townhall");
+
+			UStaticMesh* Mesh = LoadCityMesh(FString::Printf(
+				TEXT("Buildings/%s/building_%s_%s"), Color.Folder, TypeName, Color.Suffix));
+
+			const FName Key(*FString::Printf(TEXT("City_%s_%s"), TypeName, Color.Folder));
+			if (UHierarchicalInstancedStaticMeshComponent* Layer =
+				GetOrCreateKayKitLayer(Key, Mesh, nullptr))
+			{
+				Layer->SetVisibility(bCityMarkersVisible);
+
+				FVector Location = GetTileWorldLocation(City->CenterTile, LastMapWidth, LastMapHeight);
+				Location.Z = Ground(City->CenterTile);
+				Layer->AddInstance(FTransform(FRotator::ZeroRotator, Location, FVector(1.0f)));
+			}
+		}
+	}
+
+	// --- ⭐⭐ 区域、改良 —— KayKit 真模型（BV-6 / BV-7，2026-10-07）---
+	//
+	//   对照表 `Content/XW/Data/MapModels.csv`（`XWMapModels`）：区域按种类挑，区域里有那栋楼就换成那一行
+	//   （圣地建了祭坛 → 教堂）；改良按改良 Id 挑，被破坏了一律用「状态 / 被破坏」那一行；
+	//   生产队列里还没建成的区域、构筑神迹按进度画「状态 / 在建N」工地（BV-8）。
+	//   模型路径里的 {Color} 换成这座城（改良 = 这一格归属的城）所属文明的颜色。
+	//   ⚠️ 摆法同城市：底部对齐、贴着格子顶面（水上的贴水面）。每格按格子编号转 60° 的倍数，同类不全朝一个方向，每次刷新一样。
+	//   ⚠️ 表里没有、或模型找不到：区域退回白膜，改良不画（各打一次警告），不会整格消失。
+	{
+		static TSet<FString> Warned;
+		auto WarnOnce = [](const FString& What, const TCHAR* Why)
+		{
+			if (Warned.Contains(What)) { return; }
+			Warned.Add(What);
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Model %s: %s (MapModels.csv)"), Why, *What);
+		};
+		UMaterialInterface* DecorMaterial = nullptr;
+		bool bDecorMaterialLoaded = false;
+
+		// 照表里的一行摆一个模型；摆不出来返回 false
+		auto PlaceRow = [&](const FXWMapModelRow& Row, int32 TileIndex, FCivilizationHandle Civ, const TCHAR* LayerPrefix, bool bVisible) -> bool
+		{
+			const FCityColor& Color = ColorOf(Civ);
+			const FString Path = XWMapModels::ResolvePath(Row.Model, Color.Folder, Color.Suffix);
+			UStaticMesh* Mesh = LoadCityMesh(Path);
+			if (!Mesh) { WarnOnce(Path, TEXT("not found")); return false; }
+
+			// 装饰（树林、小船、石料之类）要套装饰材质：地形材质会横移 UV 把它染色（同地图装饰层）
+			UMaterialInterface* Material = nullptr;
+			if (Row.Model.StartsWith(TEXT("Decoration/")))
+			{
+				if (!bDecorMaterialLoaded)
+				{
+					bDecorMaterialLoaded = true;
+					DecorMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/KayKit/Materials/MI_KayKit_Decor_Opaque"));
+					if (!DecorMaterial) { DecorMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/KayKit/Materials/MI_KayKit_Decor")); }
+				}
+				Material = DecorMaterial;
+			}
+
+			UHierarchicalInstancedStaticMeshComponent* Layer =
+				GetOrCreateKayKitLayer(FName(*(FString(LayerPrefix) + Mesh->GetName())), Mesh, Material);
+			if (!Layer) { return false; }
+			Layer->SetVisibility(bVisible);
+
+			FVector Location = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			Location.Z = Ground(TileIndex);
+			const float Yaw = 60.0f * (float)((((uint32)TileIndex * 2654435761u) >> 16) % 6u);
+			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Location, FVector(Row.Scale)));
+			return true;
+		};
+
+		// 区域（BV-6）
+		TArray<FDistrictHandle> Districts;
+		InWorld.GetDistricts().GetAllDistricts(Districts);
+		for (FDistrictHandle Handle : Districts)
+		{
+			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
+			if (!District || District->TileIndex == INDEX_NONE) { continue; }
+
+			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
+			const FXWMapModelRow* Row = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)),
+				[District](FName Id) { return District->HasBuilding(Id); });
+			if (!Row) { WarnOnce(GetDistrictTypeId(District->Type), TEXT("not in the table")); }
+			if (!Row || !PlaceRow(*Row, District->TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible))
+			{
+				Put(DistrictMarkers, District->TileIndex, Ground(District->TileIndex), 0.5f);
+			}
+		}
+
+		// 改良（BV-7）：被破坏的用「状态 / 被破坏」那一行
+		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("State"), FName(TEXT("Pillaged")));
+		const FWorldMap& Map = InWorld.GetMap();
+		for (int32 TileIndex = 0; TileIndex < Map.GetTileCount(); ++TileIndex)
+		{
+			const FTile& Tile = Map.GetTile(TileIndex);
+			if (!Tile.Improvement.IsValid()) { continue; }
+			const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement);
+			if (!Def) { continue; }
+			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("Improvement"), Def->Id);
+			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
+			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
+			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
+		}
+
+		// 在建（BV-8）：生产队列里定了格子的区域、构筑神迹，按进度挑「状态 / 在建1 … 在建N」（N 行平分进度）。
+		// ⚠️ 区域、神迹投满才落地，在那之前这一格只有队列里记的目标格；生产力只投给队首，排在后面的进度都是 0 → 第一档
+		TArray<const FXWMapModelRow*> Stages;
+		for (int32 N = 1; N <= 16; ++N)
+		{
+			const FXWMapModelRow* Stage = XWMapModels::Find(TEXT("State"), FName(*FString::Printf(TEXT("Building%d"), N)));
+			if (!Stage) { break; }
+			Stages.Add(Stage);
+		}
+		if (Stages.Num() > 0)
+		{
+			TArray<FCityHandle> Cities;
+			InWorld.GetCities().GetAllCities(Cities);
+			TSet<int32> Placed;
+			for (FCityHandle Handle : Cities)   // 按槽位序 —— 确定性
+			{
+				const FCity* City = InWorld.GetCities().Find(Handle);
+				if (!City) { continue; }
+				for (const FProductionItem& Item : City->ProductionQueue)
+				{
+					if (Item.Type != EProductionItemType::District && Item.Type != EProductionItemType::Wonder) { continue; }
+					if (Item.TargetTile == INDEX_NONE || Placed.Contains(Item.TargetTile)) { continue; }
+					Placed.Add(Item.TargetTile);
+					const float Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
+					const int32 Index = FMath::Clamp(FMath::FloorToInt(Progress * Stages.Num()), 0, Stages.Num() - 1);
+					PlaceRow(*Stages[Index], Item.TargetTile, City->Civilization, TEXT("Construction_"), bDistrictMarkersVisible);
+				}
+			}
+		}
+	}
+
+	// --- ⭐ 人 —— ⚠️ 只画**在地图上**的（在城里的人没有格子） ---
+	//
+	//   ⭐⭐ 失控者画得**大一圈** —— ⚠️ 白膜没有颜色，
+	//      而「哪里在出事」是这个 demo 最该一眼看见的东西。
+	//
+	//   ⚠️ 纸娃娃层（`AXWMapCharacterLayer`）接上以后，这一层由它关掉 ——
+	//      ⭐ 两个都画就是一个人站在一个锥子里。⚠️ 但**素材缺失时它会关不掉**，
+	//      ⭐⭐ 那正是我们要的：退回白膜，而不是整张图一个人都没有。
+	if (bDrawPersonMarkers)
+	{
+		const FCivilizationKnowledge* FogKnowledge = FogViewer.IsSet() ? InWorld.GetKnowledge(FogViewer) : nullptr;
+		InWorld.GetEntities().ForEachPerson(
+			[&](FPersonHandle, const FPerson& Person)
+			{
+				if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+				if (FogKnowledge && Person.Civilization != FogViewer && !FogKnowledge->IsVisible(Person.TileIndex)) { return; }   // 迷雾里的别人不画（E-5）
+
+				// --- ⚠️⚠️ 高度要**跟着脚下那一格**（2026-09-19 / 2026-09-21 改对）---
+				//
+				//   ⭐⭐ 水域取**海床**而不是水面 —— 用户 2026-09-19：
+				//      「亚当是放在海面下面，就是海底格子上，海面上不要看到」。
+				//      ⭐ 人本来就该站在**海床**上，不是浮在水面上。
+				//      ⚠️ 这条判断在 `GetTileStandLocalZ()` 里，两层共用。
+				//
+				//   ⚠️ 尺寸从 0.25 / 0.5 提到 0.6 / 0.9（2026-09-21）：
+				//      ⭐ 格子半径 115、KayKit 层高 100，25 uu 的锥子俯视下就是个点。
+				Put(PersonMarkers, Person.TileIndex,
+					Ground(Person.TileIndex), Person.bRogue ? 0.9f : 0.6f);
+			});
+	}
+
+	// --- ⭐⭐ 神 —— ⚠️ 它们不在地面上：⭐ 化身在格子上，本体在天上 ---
+	{
+		TArray<FGodHandle> Gods;
+		InWorld.GetGods().GetAllGods(Gods);
+
+		// ⚠️ 挂在**整张图最高处**之上 —— ⭐ 原来写死 `MountainHeight + 900`，
+		//    而 KayKit 的山最高到 `MaxTiers × 层高`（默认 700），山尖会戳到神身上。
+		float HighestTop = FlatHeight + GetGeometryZLift();
+		for (float TopZ : TileTopZCache)
+		{
+			HighestTop = FMath::Max(HighestTop, TopZ);
+		}
+
+		int32 Slot = 0;
+		for (FGodHandle Handle : Gods)
+		{
+			const FGod* God = InWorld.GetGods().Find(Handle);
+			if (!God) { continue; }
+
+			// ⏳ 场外的神不画 —— ⭐ 它还没到
+			if (God->Presence == EGodPresence::Beyond) { continue; }
+
+			// ⭐ 寄居天空的排成一列挂在地图上方；⚠️ 行走于大地的按化身位置画
+			const int32 Tile = (Slot * 5) % FMath::Max(1, LastMapWidth);
+			Put(GodMarkers, Tile, HighestTop + 900.0f, 1.2f);
+			++Slot;
+		}
+	}
+
+	// --- ⭐ 构筑神迹占位外观（2026-09-26，ER-6-9）---
+	RebuildConstructedWonderOverlay(InWorld);
+
+	// --- ⭐ 边界高亮（BV-3）—— 领土版本没变就跳过，不是每回合都重建 ---
+	RebuildBorderHighlights(InWorld);
+}
+
+void AXWMapRenderer::RebuildConstructedWonderOverlay(const FXWWorld& InWorld)
+{
+	if (!LandmarkMeshComponent) { return; }
+	if (LandmarkMeshComponent->GetNumSections() > 1) { LandmarkMeshComponent->ClearMeshSection(1); }
+
+	const TMap<int32, FName>& Wonders = InWorld.GetMap().GetConstructedWonders();
+	if (!bShowLandmarkOverlay || Wonders.Num() == 0) { return; }
+
+	const float Radius = HexRadius * LandmarkOverlayScale;
+	const float HalfWidth = FMath::Sqrt(3.0f) * Radius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -Radius),
+		FVector2f(HalfWidth,  -Radius * 0.5f),
+		FVector2f(HalfWidth,   Radius * 0.5f),
+		FVector2f(0.0f,        Radius),
+		FVector2f(-HalfWidth,  Radius * 0.5f),
+		FVector2f(-HalfWidth, -Radius * 0.5f),
+	};
+	const FColor Color(235, 235, 245);   // 银白 —— 与天然神迹的五种类色（金黄 · 橙 · 紫 · 青 · 红）区分开
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	TArray<int32> Tiles;
+	Wonders.GetKeys(Tiles);
+	Tiles.Sort();   // 确定性
+	for (int32 TileIndex : Tiles)
+	{
+		const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+		const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
+
+		const int32 Base = Vertices.Num();
+		Vertices.Add(FVector(Centre.X, Centre.Y, TopZ));
+		for (int32 Corner = 0; Corner < 6; ++Corner)
+		{
+			Vertices.Add(FVector(Centre.X + CornerOffsets[Corner].X, Centre.Y + CornerOffsets[Corner].Y, TopZ));
+		}
+		for (int32 I = 0; I < 7; ++I)
+		{
+			VertexColors.Add(Color);
+			Normals.Add(FVector::UpVector);
+			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+			UVs.Add(FVector2D(0.0, 0.0));
+		}
+		for (int32 Corner = 0; Corner < 6; ++Corner)
+		{
+			Triangles.Add(Base);
+			Triangles.Add(Base + 1 + (Corner + 1) % 6);
+			Triangles.Add(Base + 1 + Corner);
+		}
+	}
+
+	LandmarkMeshComponent->CreateMeshSection(1, Vertices, Triangles, Normals, UVs, VertexColors, Tangents, false);
+
+	static const TCHAR* CandidatePaths[] =
+	{
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+		TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+	};
+	for (const TCHAR* Path : CandidatePaths)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+		{
+			LandmarkMeshComponent->SetMaterial(1, Material);
+			break;
+		}
+	}
+}
+
+void AXWMapRenderer::RebuildBorderHighlights(const FXWWorld& InWorld)
+{
+	if (!BorderMeshComponent) { return; }
+
+	if (!bShowBorderHighlights)
+	{
+		if (BorderMeshComponent->GetNumSections() > 0)
+		{
+			BorderMeshComponent->ClearAllMeshSections();
+		}
+		return;
+	}
+
+	const int32 CurrentVersion = InWorld.GetCities().GetBorderVersion();
+	if (CurrentVersion == LastBorderVersion)
+	{
+		return;
+	}
+	LastBorderVersion = CurrentVersion;
+
+	const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+
+	// 尖顶六边形 6 角（相对格心），与 `BuildFromWorld` 那份程序化路径同一套
+	// 角序/公式（`XWMapRenderer.cpp` 顶部注释："改一处要三处一起改"里的一处）。
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2f CornerOffsets[6] =
+	{
+		FVector2f(0.0f,       -HexRadius),
+		FVector2f(HalfWidth,  -HexRadius * 0.5f),
+		FVector2f(HalfWidth,   HexRadius * 0.5f),
+		FVector2f(0.0f,        HexRadius),
+		FVector2f(-HalfWidth,  HexRadius * 0.5f),
+		FVector2f(-HalfWidth, -HexRadius * 0.5f),
+	};
+	// 角 N → 角 N+1 这条边，正对的邻格方向。与侧裙生成那份完全同源。
+	static const EHexDirection EdgeDirections[6] =
+	{
+		EHexDirection::NorthEast, EHexDirection::East, EHexDirection::SouthEast,
+		EHexDirection::SouthWest, EHexDirection::West, EHexDirection::NorthWest
+	};
+
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FColor> VertexColors;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+
+	const FCityRegistry& Cities = InWorld.GetCities();
+	TArray<FCityHandle> AllCities;
+	Cities.GetAllCities(AllCities);
+
+	for (FCityHandle Handle : AllCities)   // ⚠️ 按槽位序 —— 确定性
+	{
+		const FCity* City = Cities.Find(Handle);
+		if (!City) { continue; }
+
+		const int32 ColorIdx = City->Civilization.IsSet() ? City->Civilization.Index : 0;
+		const FColor LineColor = GetCityColorRGB(ColorIdx);
+
+		for (int32 TileIndex : City->OwnedTiles)
+		{
+			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
+			const float TopZ = GetTileStandLocalZ(TileIndex,
+				InWorld.GetMap().GetTile(TileIndex).IsWater()) + BorderLineLift;
+
+			for (int32 Corner = 0; Corner < 6; ++Corner)
+			{
+				const int32 Neighbor = Grid.GetNeighbor(TileIndex, EdgeDirections[Corner]);
+
+				// ⚠️ 只画"我方 vs 非我方"那一圈：邻格是地图边缘、无主、
+				//    或不属于**同一座城**（含别的文明、也含同文明的别座城——
+				//    用户 2026-09-23 定不画同文明内部分界线，但地块归属是按城
+				//    记的，要用 `GetCityOf` 而非按文明比较）。
+				bool bIsBorder;
+				if (Neighbor == INDEX_NONE)
+				{
+					bIsBorder = true;
+				}
+				else
+				{
+					const FCityHandle NeighborOwner = Cities.GetTileOwner(Neighbor);
+					if (!NeighborOwner.IsSet())
+					{
+						bIsBorder = true;   // 邻格无主
+					}
+					else
+					{
+						const FCity* NeighborCity = Cities.Find(NeighborOwner);
+						// 同文明的邻城不算"非我方"——只画对外那一圈。
+						bIsBorder = !NeighborCity || NeighborCity->Civilization != City->Civilization;
+					}
+				}
+
+				if (!bIsBorder) { continue; }
+
+				const FVector2f& A2 = CornerOffsets[Corner];
+				const FVector2f& B2 = CornerOffsets[(Corner + 1) % 6];
+				const FVector A(Centre.X + A2.X, Centre.Y + A2.Y, TopZ);
+				const FVector B(Centre.X + B2.X, Centre.Y + B2.Y, TopZ);
+
+				const FVector2D Dir2D = (FVector2D(B.X, B.Y) - FVector2D(A.X, A.Y)).GetSafeNormal();
+				const FVector2D Perp2D(-Dir2D.Y, Dir2D.X);
+				const FVector Perp(Perp2D.X * BorderLineHalfWidth, Perp2D.Y * BorderLineHalfWidth, 0.0f);
+
+				// ⚠️ 悬崖侧面那段（2026-09-23 加过又删）：用户实机看过说效果不好，
+				//    改回只画顶面这一圈——高低差飘空的问题**没有换别的方案解决**，
+				//    维持现状，见 `城市与边界呈现.md` 第五节。
+				const int32 Base = Vertices.Num();
+				Vertices.Add(A - Perp);
+				Vertices.Add(A + Perp);
+				Vertices.Add(B + Perp);
+				Vertices.Add(B - Perp);
+
+				for (int32 I = 0; I < 4; ++I)
+				{
+					VertexColors.Add(LineColor);
+					Normals.Add(FVector::UpVector);
+					Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
+				}
+				UVs.Add(FVector2D(0.0, 0.0));
+				UVs.Add(FVector2D(1.0, 0.0));
+				UVs.Add(FVector2D(1.0, 1.0));
+				UVs.Add(FVector2D(0.0, 1.0));
+
+				Triangles.Add(Base + 0);
+				Triangles.Add(Base + 1);
+				Triangles.Add(Base + 2);
+				Triangles.Add(Base + 0);
+				Triangles.Add(Base + 2);
+				Triangles.Add(Base + 3);
+			}
+		}
+	}
+
+	BorderMeshComponent->ClearAllMeshSections();
+	if (Vertices.Num() > 0)
+	{
+		BorderMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
+			VertexColors, Tangents, false);
+
+		// 同一块顶点色调试材质（`ApplyVertexColorMaterial` 用的那个），
+		// 占位阶段够用——正式材质等美术阶段一起做。
+		static const TCHAR* CandidatePaths[] =
+		{
+			TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"),
+			TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_RGB.VertexColorViewMode_RGB"),
+		};
+		for (const TCHAR* Path : CandidatePaths)
+		{
+			if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
+			{
+				BorderMeshComponent->SetMaterial(0, Material);
+				break;
+			}
+		}
+	}
+}
+
+
+// ===========================================================================
+// ⭐ KayKit 静态网格渲染路径（2026-09-14）
+//
+// 【为什么不是程序化网格】
+//   程序化网格每格现搭 20 个三角形、靠顶点色区分地形，只能看个大概。
+//   KayKit 那 404 个素材共用**一张 16 KB 调色板**，所以整张图可以压进
+//   十几个 HISM 层里画完，还能顺手拿到树木、山体、道路这些现成几何。
+//
+// 【高度】用户 2026-09-14 定：丘陵 +50、山地 +100 ——
+//   正好等于素材 hex_grass_sloped_low / _high 的抬升量，不用缩放。
+//
+// 【坡向】素材的坡是**单向**的：低边固定在 West（V4-V5），靠 yaw 转向。
+//   一格只能有一个坡向，所以有多个更低邻居时按优先级挑一个，其余留断崖。
+//   优先级按镜头来：相机默认 FixedYaw=90（forward=+Y=南，即从北俯视），
+//   NW/NE 正对镜头，SW/SE 背对 —— 断崖尽量甩到看不见的一侧。
+//   ⚠️ 这条依赖相机不大幅转向。bFreeLook 开着时转到背面会看见断崖，
+//      用户 2026-09-14 明确接受（「夹角允许断崖的出现」）。
+// ===========================================================================
+namespace XWKayKit
+{
+	/** 素材根目录。⚠️ 与 Scripts/import_kaykit_all.py 的落位保持一致 */
+	static const TCHAR* Root = TEXT("/Game/XW/KayKit");
+
+	static UStaticMesh* LoadMesh(const FString& RelPath)
+	{
+		const FString Full = FString::Printf(TEXT("%s/%s"), Root, *RelPath);
+		return LoadObject<UStaticMesh>(nullptr, *Full);
+	}
+
+	/**
+	 * 取地形材质。
+	 *
+	 * ⚠️⚠️ 两套并存是**刻意**的：河道要靠 Opacity Mask 裁开，而 BlendMode 是
+	 *    材质级属性 —— 一旦用了遮罩，整套地块都会掉进 Masked 路径，
+	 *    失去 early-Z 并在 TAA 下抖动，海岸线那一圈就闪（用户 2026-09-15）。
+	 * ⭐ 真正需要裁剪的只有「顶块 + 这一格有河」，是极少数；
+	 *    其余一律走 `_Opaque` 版本。
+	 */
+	static UMaterialInterface* LoadTerrainMaterial(const TCHAR* Suffix,
+		bool bOpaque = true)
+	{
+		const FString Full = FString::Printf(
+			TEXT("%s/Materials/MI_KayKit_%s%s"), Root, Suffix,
+			bOpaque ? TEXT("_Opaque") : TEXT(""));
+		if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, *Full))
+		{
+			return Mat;
+		}
+		// ⚠️ Opaque 版没建出来时退回遮罩版 —— 宁可闪，也别整片地块没材质。
+		return LoadObject<UMaterialInterface>(nullptr,
+			*FString::Printf(TEXT("%s/Materials/MI_KayKit_%s"), Root, Suffix));
+	}
+
+	/** 地形 → 材质实例后缀。⚠️ 必须与 create_kaykit_terrain_materials.py 同步 */
+	static const TCHAR* TerrainSuffix(ETerrainType Terrain)
+	{
+		switch (Terrain)
+		{
+		case ETerrainType::Plains:    return TEXT("Plains");
+		case ETerrainType::Desert:    return TEXT("Desert");
+		case ETerrainType::Tundra:    return TEXT("Tundra");
+		case ETerrainType::Snow:      return TEXT("Snow");
+		case ETerrainType::Coast:     return TEXT("Coast");
+		case ETerrainType::Ocean:     return TEXT("Ocean");
+		case ETerrainType::Lake:      return TEXT("Lake");
+		case ETerrainType::Grassland:
+		default:                      return TEXT("Grassland");
+		}
+	}
+
+	/** 高度层级：水 -1、平地 0、丘陵 1、山地 2 */
+	static int32 ElevationTier(const FTile& Tile)
+	{
+		if (Tile.IsWater())
+		{
+			return -1;
+		}
+		switch (Tile.Elevation)
+		{
+		case EElevationType::Mountains: return 2;
+		case EElevationType::Hills:     return 1;
+		default:                        return 0;
+		}
+	}
+
+	/**
+	 * 挑坡向用的方向优先级 —— 正面 → 侧面 → 背面。
+	 * ⚠️ 顺序即优先级，改这里等于改「断崖出现在哪一侧」。
+	 */
+	static const EHexDirection SlopePriority[HexDirectionCount] =
+	{
+		EHexDirection::NorthWest,
+		EHexDirection::NorthEast,
+		EHexDirection::West,
+		EHexDirection::East,
+		EHexDirection::SouthWest,
+		EHexDirection::SouthEast,
+	};
+
+	/**
+	 * 让坡的低边朝向 Direction 所需的 yaw。
+	 *
+	 * 素材低边在 West（EHexDirection 索引 3）。尖顶六边形下
+	 * 方向 i 的方位角是 -60 度 x i，所以把 West 转到方向 D 要转 -60 x (D+3)。
+	 * 代入 D=3 得 -360 度，等价于 0 度，与素材原始朝向一致 —— 自洽。
+	 */
+	static float SlopeYaw(EHexDirection Direction)
+	{
+		return -60.0f * (static_cast<float>(static_cast<int32>(Direction)) + 3.0f);
+	}
+
+	/** 拿格子下标当种子的小散列，用来在同类装饰物里挑变体 */
+	static int32 Hash(int32 Index, int32 Salt)
+	{
+		uint32 H = static_cast<uint32>(Index) * 2654435761u
+			+ static_cast<uint32>(Salt) * 40503u;
+		H ^= (H >> 13);
+		H *= 1274126177u;
+		H ^= (H >> 16);
+		return static_cast<int32>(H & 0x7FFFFFFFu);
+	}
+
+	// --- 方位角工具 ------------------------------------------------------
+	//
+	// 尖顶六边形 odd-r、+Y 朝南：方向 i 的方位角 = -60° × i
+	// （由 +X 转向 +Y 记角）。E=0° NE=300° NW=240° W=180° SW=120° SE=60°
+
+	/** 方向 i 的单位向量（水平面） */
+	static FVector2D DirVector(int32 DirIndex)
+	{
+		const float Rad = FMath::DegreesToRadians(-60.0f * DirIndex);
+		return FVector2D(FMath::Cos(Rad), FMath::Sin(Rad));
+	}
+
+	// ⚠️⚠️ 这里曾有一张海岸过渡块的选型表（`hex_coast_A..E` + 各自的水面质心方向）。
+	//    2026-09-15 **整组删除**：实测那些素材的顶面是**被海岸线切开的不规则形状**
+	//    （`hex_coast_A` 顶面 190×189.67，而 `hex_grass` 是 190×219.39），
+	//    并不是完整六边形 —— 拿它替换陆地格，边就和邻格对不上。
+	//    这批素材更像是给**手工摆放**用的，程序化选型没找到正确解法。
+}
+
+
+void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) const
+{
+	if (!MID)
+	{
+		return;
+	}
+
+	MID->SetScalarParameterValue(TEXT("RiverWidth"),
+		(KayKitRiverMode == EKayKitRiverMode::Off) ? 0.0f : KayKitRiverWidth);
+	MID->SetScalarParameterValue(TEXT("RiverFeather"), KayKitRiverFeather);
+	// ⚠️ 用**顶面**的内切圆半径 95.0，不是底面的 100 ——
+	//    hex_grass 是棱台，顶面外接圆 109.70 → 内切圆 109.70×√3/2 = 95.0。
+	// ⭐ 材质读的是 LocalPosition（网格自身空间，**不含实例缩放**），
+	//    所以用素材原始尺寸，不要乘 TileScale。
+	MID->SetScalarParameterValue(TEXT("HexInRadius"), 95.0f);
+
+	// ⭐⭐ 同一个深度要喂两处，否则水盒子与被挖掉的地块对不齐：
+	//    ① 水盒子的高度（几何）；② 材质 OpacityMask 裁掉多厚的地块。
+	//    ⚠️ 不裁的话地块表面仍在原处，会和水面抢同一个深度 —— 就是用户看到的
+	//    闪烁；而且**抬高水面根本治不了**，因为地根本没让开。
+	MID->SetScalarParameterValue(TEXT("RiverDepth"),
+		(KayKitRiverMode == EKayKitRiverMode::Off) ? 0.0f : KayKitRiverDepth);
+
+	// ⭐⭐ 贯穿模式下，河道要**凿穿整块**而不是只削掉顶上那点深度。
+	// ⚠️ 否则水盒子虽然做得够深，裙块却仍然实心，把水从第二层起全埋住 ——
+	//    看起来就是「河只到一层就没了」。
+	MID->SetScalarParameterValue(TEXT("RiverCarveFull"),
+		(KayKitRiverMode != EKayKitRiverMode::Off && bKayKitRiverThroughStack)
+			? 1.0f : 0.0f);
+
+	// ⚠️⚠️ 河床色（`RiverColor` / `RiverBedStrength`）与河道顶点下挖
+	//    （`RiverCarveDepth`）2026-09-15 **已整组删除**：
+	//    水盒子成型后材质上那条蓝带就多余了（用户「河带可以删了」），
+	//    顶点下挖则因 `hex_grass` 顶面只有 7 个顶点而形状粗糙、早被水盒子取代。
+	//    ⭐ 恒喂 0，保证即便材质里还留着那两条支路也不会显形。
+	MID->SetScalarParameterValue(TEXT("RiverBedStrength"), 0.0f);
+	MID->SetScalarParameterValue(TEXT("RiverCarveDepth"), 0.0f);
+
+	// ⚠️ 海面材质的那一组覆盖参数（主浪高度 / 波纹密度 / 散射 / 折射 / 粗糙度 /
+	//    焦散）2026-09-15 **已整组删除**：水体预设已能整族切换，作者调好的值
+	//    没必要再被我们盖一遍；主浪高度更是在我们的低面数水面上实测无效。
+	//    要微调直接改 `MI_Water_*` 材质实例资产。
+}
+
+
+void AXWMapRenderer::ClearKayKitLayers()
+{
+	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->ClearInstances();
+
+			// ⚠️⚠️ 这里只清实例、**不删层** —— 层和它的动态材质实例都会留到下一次
+			//    重建。所以面板上改了河宽之类的参数后必须**重新推一遍**，
+			//    否则 MID 还停在第一次创建时的值，表现就是「调了参数画面没反应」
+			//    （用户 2026-09-15：河面半宽变了，深蓝色河带没变）。
+			if (UMaterialInstanceDynamic* MID =
+				Cast<UMaterialInstanceDynamic>(Pair.Value->GetMaterial(0)))
+			{
+				ApplyKayKitMaterialParams(MID);
+			}
+		}
+	}
+}
+
+
+UHierarchicalInstancedStaticMeshComponent* AXWMapRenderer::GetOrCreateKayKitLayer(
+	FName Key, UStaticMesh* Mesh, UMaterialInterface* Material)
+{
+	if (!Mesh)
+	{
+		return nullptr;
+	}
+
+	if (TObjectPtr<UHierarchicalInstancedStaticMeshComponent>* Found = KayKitLayers.Find(Key))
+	{
+		if (UHierarchicalInstancedStaticMeshComponent* Existing = *Found)
+		{
+			// ⚠️⚠️ 层的 Key 里只编了「水面 / 陆地」，没编**是哪一种水材质** ——
+			//    运行时换水体风格（MF.5 开局向导第三页）重建时会复用同名层，
+			//    材质还停在第一次建层时的那个，表现就是「换水体风格画面不变」（用户 2026-09-17）。
+			//    ⭐ 复用前核对材质的来源；换了就重新套一个动态实例。
+			if (Material)
+			{
+				UMaterialInterface* Current = Existing->GetMaterial(0);
+				const UMaterialInstanceDynamic* CurrentMID = Cast<UMaterialInstanceDynamic>(Current);
+				const UMaterialInterface* CurrentSource = CurrentMID ? CurrentMID->Parent.Get() : Current;
+				if (CurrentSource != Material)
+				{
+					if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Material, this))
+					{
+						ApplyKayKitMaterialParams(MID);
+						Existing->SetMaterial(0, MID);
+					}
+					else
+					{
+						Existing->SetMaterial(0, Material);
+					}
+				}
+			}
+			return Existing;
+		}
+	}
+
+	UHierarchicalInstancedStaticMeshComponent* Layer =
+		NewObject<UHierarchicalInstancedStaticMeshComponent>(this, Key);
+	if (!Layer)
+	{
+		return nullptr;
+	}
+
+	Layer->SetStaticMesh(Mesh);
+
+	// ⭐ 每实例 6 个自定义浮点 = 该格 6 条边各自有没有河。
+	//    材质靠它算「像素到最近一条有河的边」的距离，从而在**边**上刷出水带，
+	//    河流因此仍然严格是边属性，不需要任何额外几何。
+	// 6 条边 + 第 7 槽「本实例可否裁剪」——
+	// ⚠️ 只有顶块可裁；裙块若也裁，每层都会被掏出一个没水的缺口。
+	Layer->NumCustomDataFloats = 7;
+
+	if (Material)
+	{
+		// 河带宽度/羽化是 Actor 上的可调项，得逐层做成动态实例才能传进材质。
+		if (UMaterialInstanceDynamic* MID =
+			UMaterialInstanceDynamic::Create(Material, this))
+		{
+			ApplyKayKitMaterialParams(MID);
+			Layer->SetMaterial(0, MID);
+		}
+		else
+		{
+			Layer->SetMaterial(0, Material);
+		}
+	}
+	// 地图是静态几何：关碰撞，拾取以后走射线打逻辑层，不靠物理。
+	Layer->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// ⚠️⚠️ 不能写死 Static：RootComponent 是 ProceduralMeshComponent（Movable），
+	//    而 UE 不允许把 Static 组件挂到 Movable 父组件下 —— 附加会被**中止**，
+	//    症状是日志里一句「并非静态，无法对其附加……正在中止」，
+	//    然后这一层就不跟随 Actor 变换了。⭐ 跟着根组件走才对。
+	// ⚠️ Mobility 是 TEnumAsByte，和裸枚举放同一个三元表达式里会有类型歧义，
+	//    所以先 GetValue() 取出底层枚举再选。
+	Layer->SetMobility(RootComponent ? RootComponent->Mobility.GetValue()
+		: EComponentMobility::Movable);
+	Layer->SetupAttachment(RootComponent);
+	Layer->RegisterComponent();
+
+	KayKitLayers.Add(Key, Layer);
+	return Layer;
+}
+
+
+
+
+void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
+	const FMapGenContext* GenContext)
+{
+	using namespace XWKayKit;
+
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 MapW = Grid.GetWidth();
+	const int32 MapH = Grid.GetHeight();
+	const int32 TileCount = Grid.GetTileCount();
+
+	UStaticMesh* MeshFlat = LoadMesh(TEXT("Tiles/Base/hex_grass"));
+	UStaticMesh* MeshSkirt = LoadMesh(TEXT("Tiles/Base/hex_grass_bottom"));
+	UStaticMesh* MeshSlopeLow = LoadMesh(TEXT("Tiles/Base/hex_grass_sloped_low"));
+	UStaticMesh* MeshSlopeHigh = LoadMesh(TEXT("Tiles/Base/hex_grass_sloped_high"));
+	UStaticMesh* MeshWater = LoadMesh(TEXT("Tiles/Base/hex_water"));
+
+	if (!MeshFlat || !MeshWater)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("[XWMapRenderer] KayKit tile assets not found; no tiles placed this time.")
+			TEXT("Run Scripts/import_kaykit_all.py first"));
+		return;
+	}
+
+	const float ZLift = GetGeometryZLift();
+
+	// ⭐ 顶面高度缓存清零重建 —— 与程序化路径同一个约定：存的是**局部** Z，已含 ZLift
+	TileTopZCache.Reset();
+	TileTopZCache.SetNumZeroed(TileCount);
+
+	const float LayerH = FMath::Max(KayKitLayerHeight, 1.0f);
+	const float TileScale = FMath::Max(KayKitTileScale, 0.01f);
+
+	// --- 每格的高度层级与坡 ----------------------------------------------
+	//
+	// ⭐ 2026-09-26（ER-6-8 6-a）：高度层与坡搬进了模拟层（地图生成 Pass 15，`FTileTerrace`）——
+	//    用户定「有高低差的地方不能直接走，得走坡」，人能走到哪由它决定，渲染只照着画。
+	//    原来这里自己按连续高度场量化、自己散列挑坡底，那几项参数挪进了地图生成参数（开局定死）。
+	TArray<int32> Tiers;
+	Tiers.SetNumUninitialized(TileCount);
+	TMap<int32, EHexDirection> SlopeDirs;
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTileTerrace& Terrace = Result.Map.GetTerrace(Index);
+		Tiers[Index] = Result.Map.GetTile(Index).IsWater() ? -1 : FMath::Max<int32>(Terrace.Tier, 0);
+		if (Terrace.HasSlope())
+		{
+			SlopeDirs.Add(Index, static_cast<EHexDirection>(Terrace.SlopeDir));
+		}
+	}
+
+	auto TierTopZ = [&](int32 Tier) -> float
+	{
+		return (Tier < 0) ? WaterDepth : Tier * LayerH;
+	};
+
+	const bool bRivers = (KayKitRiverMode != EKayKitRiverMode::Off);
+
+	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
+		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,
+		bool bAllowWaterMaterial = true, float ZScale = 1.0f,
+		bool bMayCarve = true, float XYScaleMul = 1.0f)
+	{
+		if (!Mesh)
+		{
+			return;
+		}
+		// ⭐ 海面/湖面可由面板指定的水材质接管（如 Stylized Water）。
+		//    ⚠️ Key 里带上标记，免得同一网格的水版与陆版挤进同一层用错材质。
+		//    ⚠️⚠️ 海底那层必须传 bAllowWaterMaterial=false —— 它要的是**不透明**
+		//       底，拿 SINGLE_LAYER_WATER 去当水底等于没有底。
+		const bool bWaterSurface = bAllowWaterMaterial &&
+			(FCString::Strcmp(MatSuffix, TEXT("Ocean")) == 0
+				|| FCString::Strcmp(MatSuffix, TEXT("Coast")) == 0
+				|| FCString::Strcmp(MatSuffix, TEXT("Lake")) == 0);
+		// ⭐ 只有「要裁河道」的实例才需要 Masked 材质，其余全走 Opaque。
+		//    ⚠️ 裙块 bMayCarve=false，所以即便带着河流掩码也归 Opaque。
+		const bool bNeedsMask = bRivers && RiverEdges != 0 && bMayCarve;
+
+		UMaterialInterface* Mat = (bWaterSurface && KayKitWaterMaterial)
+			? KayKitWaterMaterial.Get()
+			: LoadTerrainMaterial(MatSuffix, /*bOpaque*/ !bNeedsMask);
+
+		// ⚠️ Key 必须把材质变体也编进去，否则同一网格的遮罩版与不透明版
+		//    会挤进同一层，后建的那个材质会被丢掉。
+		const FName Key(*FString::Printf(TEXT("KK_%s_%s%s%s"), *Mesh->GetName(),
+			MatSuffix, bNeedsMask ? TEXT("_M") : TEXT(""),
+			(bWaterSurface && KayKitWaterMaterial) ? TEXT("_W") : TEXT("")));
+		if (UHierarchicalInstancedStaticMeshComponent* Layer =
+			GetOrCreateKayKitLayer(Key, Mesh, Mat))
+		{
+			const int32 InstanceId = Layer->AddInstance(FTransform(
+				FRotator(0.0f, Yaw, 0.0f),
+				FVector(Centre.X, Centre.Y, TopZ + ZLift),
+				FVector(TileScale * XYScaleMul, TileScale * XYScaleMul, ZScale)));
+
+			// ⭐ 6 条边各自是否有河 → 材质用它在**边**上刷水带。
+			//    ⚠️ 这里写的是格子**自己**那一份掩码，不去问邻居 ——
+			//    SetRiverOnEdge 本来就两侧同写，所以河的两侧各画一半，
+			//    合起来正好是一条完整的河。
+			if (bRivers && InstanceId != INDEX_NONE)
+			{
+				for (int32 D = 0; D < HexDirectionCount; ++D)
+				{
+					Layer->SetCustomDataValue(InstanceId, D,
+						(RiverEdges & (1 << D)) ? 1.0f : 0.0f, /*bMarkRenderStateDirty*/ false);
+				}
+				// ⭐ 第 7 槽：这一块允不允许被裁开。
+				// ⚠️ 只有**顶块**可以 —— 水盒子只填地表那一层；
+				//    裙块若也裁，堆叠的每层都会被掏出一个没水的缺口，
+				//    表现就是「侧面被裁掉、水盒子被截断」（用户 2026-09-15）。
+				//    裙块仍会收到 6 条边的掩码，所以河床色照常淌下去。
+				Layer->SetCustomDataValue(InstanceId, 6,
+					bMayCarve ? 1.0f : 0.0f, /*bMarkRenderStateDirty*/ false);
+			}
+		}
+	};
+
+	// --- 第 1 层：顶面（含海岸/河道）+ 断崖裙块 ---------------------------
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTile& Tile = Result.Map.GetTile(Index);
+		const int32 Tier = Tiers[Index];
+		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
+		const TCHAR* Suffix = TerrainSuffix(Tile.Terrain);
+
+		// ⭐ 记的是**层顶**，不是坡块下移之后的基座 Z ——
+		//    那个下移只为让素材两端咬合，视觉顶面仍在层顶。
+		TileTopZCache[Index] = TierTopZ(Tier) + ZLift;
+
+		if (Tier < 0)
+		{
+			// ⭐ 海底 + 海面两层。⚠️ SINGLE_LAYER_WATER 靠**水底的深度**算吸收与
+			//    折射，底下是空的就只剩一片死蓝（用户 2026-09-15 反馈）。
+			//    下层用陆地网格当不透明海底，上层才是真正的水面。
+			if (bKayKitSeaBed && MeshFlat)
+			{
+				AddTileMesh(MeshFlat, TEXT("Ocean"), Centre,
+					WaterDepth - KayKitSeaBedDepth, 0.0f,
+					/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ false);
+			}
+
+			// ⭐ 水面压成薄片 —— 整个六棱柱刷水材质会连侧面一起变成水（用户
+			//    2026-09-15）。体积感由下面的海底块负责，水面只留薄薄一层。
+			// ⚠️ hex_water 的顶面在局部 z = -20，按 Sz 缩放后落到 -20×Sz，
+			//    所以实例要抬 20×Sz 才能让水面正好停在 WaterDepth。
+			const float Sz = FMath::Clamp(KayKitWaterSurfaceThickness, 0.02f, 1.0f);
+			// ⚠️ 横向内缩：hex_water 是直柱（115.47），与陆块底面正好贴面，
+			//    而水面高度又落在陆块 z 范围内 → 交界处 z-fighting，
+			//    海岸线那一圈就会闪。缩一点让水退回自己格子里。
+			AddTileMesh(MeshWater, Suffix, Centre, WaterDepth + 20.0f * Sz, 0.0f,
+				/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ true, /*ZScale*/ Sz,
+				/*bMayCarve*/ true,
+				/*XYScaleMul*/ FMath::Clamp(KayKitWaterSurfaceInset, 0.85f, 1.0f));
+			continue;
+		}
+
+		int32 WaterEdges = 0;
+		FVector2D SeaVec = FVector2D::ZeroVector;
+		int32 LowestNeighborTier = Tier;
+		EHexDirection DropDir = EHexDirection::Num;
+
+		for (int32 D = 0; D < HexDirectionCount; ++D)
+		{
+			const int32 Neighbor = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+			if (Neighbor == INDEX_NONE)
+			{
+				continue;
+			}
+			if (Result.Map.GetTile(Neighbor).IsWater())
+			{
+				++WaterEdges;
+				SeaVec += DirVector(D);
+			}
+			const int32 NTier = FMath::Max(Tiers[Neighbor], 0);
+			// ⭐ 记**最低**那个邻居的方向，而不是第一个碰到的。
+			// ⚠️ 旧写法只在 DropDir 还空着时赋值，于是坡向由遍历顺序决定，
+			//    相邻两格常常各朝各的 —— 用户 2026-09-15 图五里并排却不同向
+			//    的坡就是这么来的。朝最低邻居后，同一片高地边缘的坡会一致地
+			//    背离高地中心，自然连成一圈。
+			if (NTier < LowestNeighborTier)
+			{
+				LowestNeighborTier = NTier;
+				DropDir = static_cast<EHexDirection>(D);
+			}
+		}
+
+		UStaticMesh* TopMesh = MeshFlat;
+		const TCHAR* TopSuffix = Suffix;
+		float Yaw = 0.0f;
+		float TopZ = TierTopZ(Tier);
+		// 坡块要按层高拉伸才能两端咬合；其余地块一律 1.0。
+		float SlopeZScale = 1.0f;
+		// ⭐ 顶块**自己占到的最低一层**。平地块只占 Tier 这一层；坡块因为整体
+		//    下移了一层，基座还要多占一层。裙块从它下面接着补，避免重复铺。
+		int32 TopBottomTier = Tier;
+
+		// ⚠️ **别在这里换 `hex_coast_*` 过渡块** —— ⭐ 那批素材的顶面
+		//    不是完整六边形，换上去边和邻格对不上（见文件头的说明）。
+		if (const EHexDirection* GroupedSlope = SlopeDirs.Find(Index))
+		{
+			// ⭐ 坡向来自上面按「坑底成组」预先算好的表，不再各格自己挑。
+			if (MeshSlopeHigh)
+			{
+				// ⚠️⚠️ 朝向不能装反：素材的**低边固定在 West**（方向索引 3），
+				//    Yaw = -60°×(D+3) 把它转到 D。代入 D=West 得 -360°≡0°，
+				//    与素材原始朝向自洽 —— 这条之前验算过。
+				//    低边朝向坑底，坡背自然对着高的那一层。
+				TopMesh = MeshSlopeHigh;
+				Yaw = SlopeYaw(*GroupedSlope);
+				// 坡块自带 +100 抬升，基座要落到**低的那一侧**才接得上。
+				TopZ -= LayerH;
+				// ⚠️⚠️ 下移一层后，坡块的**基座**就占掉了 Tier-1 那一层：素材本体
+				//    是 -100..+100，下半截是完整六棱柱，上半截才是坡面。
+				//    裙块必须改从 Tier-2 起补，否则 Tier-1 被铺两遍 —— 实测一张
+				//    30×20 的图有 13 处 `hex_grass_bottom + hex_grass_sloped_high`
+				//    完全共面，镜头一动坡就闪。
+				TopBottomTier = Tier - 1;
+				// ⭐ 按层高拉伸：素材原生抬升是 100，而层高可调
+				//    （`KayKitLayerHeight`）。不缩放的话层高一改坡就接不上，
+				//    低边悬空或坡顶穿出高层。缩放后坡顶恰好落在高层顶面。
+				SlopeZScale = LayerH / 100.0f;
+			}
+		}
+
+		AddTileMesh(TopMesh, TopSuffix, Centre, TopZ, Yaw, Tile.RiverEdges,
+			/*bAllowWaterMaterial*/ true, /*ZScale*/ SlopeZScale);
+
+		// 裙块补断崖侧面：顶块自占到 TopBottomTier，故从它下面一层补到最矮邻居。
+		for (int32 T = TopBottomTier - 1; T > LowestNeighborTier; --T)
+		{
+			// ⚠️ 裙块也要收到河流掩码，否则多层地块上河带只覆盖最顶那 100 cm，
+			//    下面几层是光的 —— 瀑布在半空被截断（用户 2026-09-15）。
+			//    ⭐ 裙块是直柱（内切圆 100），材质里 dist = 95−100 < 0，
+			//    经 clamp 后整条侧面都会被染上，正好是想要的"一泻到底"。
+			// ⭐⭐ 贯穿模式下裙块**也要裁**，河道才凿得穿整摞堆叠。
+			// ⚠️ 之所以曾经关掉，是因为当时水盒子只有固定深度，裙块裁开后
+			//    下面没水去填、露出空洞。现在水已贯到底，可以放心裁。
+			//    关掉贯穿时仍维持不裁，避免回到那个空洞状态。
+			AddTileMesh(MeshSkirt, Suffix, Centre, TierTopZ(T), 0.0f,
+				Tile.RiverEdges, /*bAllowWaterMaterial*/ true, /*ZScale*/ 1.0f,
+				/*bMayCarve*/ bKayKitRiverThroughStack);
+		}
+
+		// ⭐ 临水的陆地要**一直扎到海底**。
+		// ⚠️ 否则陆块底面停在「顶面 − 100」，而海底在「水面 − 海底深度」；
+		//    海深一调大（用户设过 300），两者之间就露出一条缝，能看穿到海面之下
+		//    —— 用户 2026-09-15 反馈的「柱体应该深入海底」。
+		if (bKayKitSeaBed && WaterEdges > 0)
+		{
+			const float SeaFloorZ = WaterDepth - KayKitSeaBedDepth;
+			// ⚠️⚠️ 起点必须是**已铺几何的最低那一层**，只看 LowestNeighborTier 不够。
+			//    顶块自己占到 `TopBottomTier`；上面那轮断崖裙块从它下面一层补到
+			//    LowestNeighborTier+1，且只在还有空档时才跑。
+			//    → 已占的最低层 = Min(TopBottomTier, LowestNeighborTier + 1)。
+			// ⚠️ 旧写法直接取 LowestNeighborTier+1。水邻居的 NTier 被 Max(...,0)
+			//    抬成 0，于是 **Tier=0 的海岸格**算出 TierTopZ(1) − LayerH = 0，
+			//    正好压在顶块自己的顶面上 —— 两张不透明顶面共面 z-fighting，
+			//    表现就是海岸线整圈闪（用户 2026-09-15：「海岸的地块表面还是会闪烁」）。
+			const int32 LowestPlacedTier =
+				FMath::Min(TopBottomTier, FMath::Max(LowestNeighborTier + 1, 0));
+			float SkirtTopZ = TierTopZ(LowestPlacedTier) - LayerH;
+			int32 Guard = 0;
+			while (SkirtTopZ > SeaFloorZ && Guard++ < 64)
+			{
+				// ⚠️⚠️ 这批「扎到海底」的填充块**也必须跟着凿开**，
+				//    否则河道一路凿下来、到了临海那一格就被它们堵死 ——
+				//    用户 2026-09-15：「穿到海面那里就穿不动了」。
+				//    ⭐ 水盒子本就贯到底，凿开后由它填上，不会露空洞。
+				AddTileMesh(MeshSkirt, Suffix, Centre, SkirtTopZ, 0.0f,
+					Tile.RiverEdges, /*bAllowWaterMaterial*/ true,
+					/*ZScale*/ 1.0f, /*bMayCarve*/ bKayKitRiverThroughStack);
+				SkirtTopZ -= LayerH;
+			}
+		}
+	}
+
+
+	// --- 河流水面薄片 ----------------------------------------------------
+	//
+	// ⭐ 陆地材质上的河床色负责「贴着地形走、落差处不断」，
+	//    这一层薄片负责**水的质感**（波纹/反射/折射）。
+	// ⚠️⚠️ 之所以非要有几何：着色模型是**材质级**的，不是逐像素的 ——
+	//    在陆地材质里再怎么混合，河也只能是一块纯蓝（用户 2026-09-15）。
+	// ⭐⭐ 河流按**海面那一套**处理（用户 2026-09-15 定）：
+	//    沿河流边嵌一个**水盒子**，顶面停在地面、向下延伸河深，
+	//    侧面与底面被地块裹住 —— 等效于把六边形在河道处切掉一条。
+	//    `SINGLE_LAYER_WATER` 因此拿到真实水深，折射/吸收才成立。
+	// ⚠️ 之前用零厚度的 Plane：它是长方形，而河带是**带拐角的折线**，
+	//    形状根本对不上；且没有厚度 → 水深为 0 → 只是一块蓝片。
+	UStaticMesh* MeshCube = LoadObject<UStaticMesh>(
+		nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+
+	if (KayKitRiverMode != EKayKitRiverMode::Off && KayKitRiverMaterial && MeshCube)
+	{
+		const float RiverDepth = FMath::Max(KayKitRiverDepth, 1.0f);
+		const float W = FMath::Max(KayKitRiverWidth, 1.0f);
+
+		// ⭐⭐ 每格只铺**自己这半边**的水，六个方向都铺（不再只画 E/NE/NW）。
+		//
+		// ⚠️⚠️ 之前一条边只画一个整盒、且高度取两格中**较低**的那个。
+		//    落差处于是出问题：高的那格被裁开，水盒子却沉在低处 ——
+		//    洞就空着，侧面看进去是黑的（用户 2026-09-15 图二）。
+		// ⭐ 改成各管各的半盒后，每格的水都贴合**自己**的顶面高度；
+		//    落差处两个半盒自然错开成台阶，正好是瀑布该有的样子。
+		//
+		// 半盒覆盖格内 [95−W, 100]：95 是顶面内切圆（裁剪区外沿），
+		// 多探到 100 是为了跨过两格顶面之间那段空隙。
+		// ⚠️⚠️ 再往外多探 5 cm（共 +10）盖住**倒角**。
+		//    地块是棱台：顶面内切圆 95，到 z=-5 处才扩到 100。若盒子只探到 100，
+		//    倒角那一小段仍露在水外，侧面看过去就是一条细黑缝
+		//    —— 用户 2026-09-15 反复指出的「水体和陆块之间的缝」。
+		//    多出来的部分埋进邻格的水体里，互相重叠不可见。
+		const float HalfBoxW = W + 15.0f;
+		const float HalfBoxCentre = (95.0f - W + 105.0f) * 0.5f;
+		// Cube 是 100³、中心在原点：X 铺半幅河宽，Y 铺满整条边（边长 = R），Z 即水深。
+		// ⭐ Y 放大到 1.12 倍，让相邻两段在六边形顶点处**交叠**；
+		//    多出来的部分埋在地块里看不见，却能补上拐角的缺口。
+		const float RiverScaleX = HalfBoxW / 100.0f;
+		const float RiverScaleY = HexRadius * 1.12f / 100.0f;
+
+		for (int32 Index = 0; Index < TileCount; ++Index)
+		{
+			const FTile& Tile = Result.Map.GetTile(Index);
+			if (Tile.RiverEdges == 0)
+			{
+				continue;
+			}
+			const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
+			// ⭐ 贴**自己**这一格的顶面，不再取两格中较低的那个。
+			const float OwnTopZ = TierTopZ(Tiers[Index]);
+
+			// ⚠️ 六个方向全铺：每格只负责自己这半边，对侧由邻格自己补。
+			//    这样两半各自贴合所在格的高度，落差处自然错成台阶。
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				if ((Tile.RiverEdges & (1 << D)) == 0)
+				{
+					continue;
+				}
+
+				// ⭐ 河流跌向更低处时，水要**一路淌下去**，而不是停在自己脚下。
+				// ⚠️ 用户 2026-09-15 图二：高处堆叠的格子外侧没有接续的地块
+				//    （相当于河流入海），水盒子却只有固定深度，于是瀑布悬在半空、
+				//    下方露出空洞。把盒子加深到够着邻居的顶面为止。
+				// ⭐⭐ 水体贯穿整摞堆叠。
+				//
+				// ⚠️⚠️ 这里前后错了两版，都因为「参照物选得不够低」：
+				//    ① 只看**这条边对面**的邻居 —— 真正的落差常在别的方向；
+				//    ② 改看**六向最低**的邻居 —— 但**地图边缘根本没有邻居**，
+				//       那里堆了几层就空几层，正是用户说「边缘看着很奇怪」的地方。
+				// ⭐ 现在直接量到 Actor 原点：`GetGeometryZLift()` 保证所有几何
+				//    都在原点之上，所以 `OwnTopZ + ZLift` 必然贯穿到底，与邻居无关。
+				float BoxDepth = RiverDepth;
+				if (bKayKitRiverThroughStack)
+				{
+					BoxDepth = FMath::Max(RiverDepth, OwnTopZ + ZLift);
+				}
+				else
+				{
+					// 关掉贯穿时退回「够到最低邻居」的老做法。
+					float LowestNbZ = OwnTopZ;
+					for (int32 K = 0; K < HexDirectionCount; ++K)
+					{
+						const int32 N2 = Grid.GetNeighbor(Index, static_cast<EHexDirection>(K));
+						if (N2 != INDEX_NONE)
+						{
+							LowestNbZ = FMath::Min(LowestNbZ, TierTopZ(Tiers[N2]));
+						}
+					}
+					BoxDepth = FMath::Max(RiverDepth, OwnTopZ - LowestNbZ + RiverDepth);
+				}
+
+				const FVector2D Dir = DirVector(D);
+				// ⚠️ Cube 中心在原点、顶面在 +50×ScaleZ，故实例中心要落到
+				//    地面 − 盒深/2，水面才正好停在地面；其余部分埋进地块，
+				//    充当「被裁开的那条河道」。
+				const FVector Pos(
+					Centre.X + Dir.X * HalfBoxCentre,
+					Centre.Y + Dir.Y * HalfBoxCentre,
+					OwnTopZ + ZLift - BoxDepth * 0.5f
+						+ FMath::Max(KayKitRiverSurfaceDrop, 0.1f));
+
+				if (UHierarchicalInstancedStaticMeshComponent* Layer =
+					GetOrCreateKayKitLayer(FName(TEXT("KK_RiverSurface")),
+						MeshCube, KayKitRiverMaterial.Get()))
+				{
+					// 素材长轴在 Y（方位 90°），边的走向是 (-60°×D)+90°，
+					// 故只需转 -60°×D —— 与坡块那套旋转公式同源。
+					Layer->AddInstance(FTransform(
+						FRotator(0.0f, -60.0f * D, 0.0f), Pos,
+						FVector(RiverScaleX, RiverScaleY, BoxDepth / 100.0f)));
+				}
+			}
+		}
+	}
+
+	if (!bKayKitDecorations)
+	{
+		return;
+	}
+
+	// --- 第 2 层：装饰 ----------------------------------------------------
+	auto AddDecor = [&](const FString& MeshName, const FVector& Pos, float Yaw,
+		float Scale)
+	{
+		UStaticMesh* Mesh = LoadMesh(
+			FString::Printf(TEXT("Decoration/Nature/%s"), *MeshName));
+		if (!Mesh)
+		{
+			return;
+		}
+		const FName Key(*FString::Printf(TEXT("KKD_%s"), *Mesh->GetName()));
+		// ⚠️⚠️ 装饰必须用**不偏移 UV** 的 Decor 材质：地形色靠横向平移 UV 实现，
+		//    而树木 / 岩石的 UV 散布在整张图上，跟着平移会被整体染色。
+		if (UHierarchicalInstancedStaticMeshComponent* Layer =
+			GetOrCreateKayKitLayer(Key, Mesh, LoadTerrainMaterial(TEXT("Decor"))))
+		{
+			Layer->AddInstance(FTransform(
+				FRotator(0.0f, Yaw, 0.0f), Pos,
+				FVector(Scale, Scale, Scale)));
+		}
+	};
+
+	const int32 FoliageMin = FMath::Max(KayKitFoliageMin, 0);
+	const int32 FoliageMax = FMath::Max(KayKitFoliageMax, FoliageMin);
+
+	auto Scatter = [&](int32 Index, const FVector& Centre, float TopZ,
+		const TArray<FString>& Variants, int32 Salt)
+	{
+		if (Variants.Num() == 0 || FoliageMax == 0)
+		{
+			return;
+		}
+		const int32 N = FoliageMin + Hash(Index, Salt) % (FoliageMax - FoliageMin + 1);
+		for (int32 I = 0; I < N; ++I)
+		{
+			const int32 H1 = Hash(Index, Salt + I * 13 + 1);
+			const int32 H2 = Hash(Index, Salt + I * 13 + 2);
+			const int32 H3 = Hash(Index, Salt + I * 13 + 3);
+
+			const float Ang = (H1 % 360) * PI / 180.0f;
+			const float Rad = (N == 1) ? 0.0f : (20.0f + (H2 % 45));
+			const FVector Pos(
+				Centre.X + FMath::Cos(Ang) * Rad,
+				Centre.Y + FMath::Sin(Ang) * Rad,
+				TopZ + ZLift);
+
+			AddDecor(Variants[H3 % Variants.Num()], Pos,
+				60.0f * (H1 % 6), 0.85f + (H2 % 30) * 0.01f);
+		}
+	};
+
+	const TArray<FString> Forest = { TEXT("trees_A_medium"), TEXT("trees_B_medium"),
+		TEXT("tree_single_A"), TEXT("tree_single_B") };
+	const TArray<FString> Rainforest = { TEXT("trees_A_large"), TEXT("trees_B_large") };
+	const TArray<FString> Marsh = { TEXT("waterplant_A"), TEXT("waterplant_B"),
+		TEXT("waterplant_C") };
+	const TArray<FString> Reef = { TEXT("rock_single_A"), TEXT("rock_single_B"),
+		TEXT("rock_single_C"), TEXT("rock_single_D"), TEXT("rock_single_E") };
+	const TArray<FString> Oasis = { TEXT("tree_single_A"), TEXT("tree_single_B") };
+	const TArray<FString> Clouds = { TEXT("cloud_big"), TEXT("cloud_small") };
+
+	// ⚠️ **山顶不戴岩石帽**（用户实机截图后定「把岩石去掉」）——
+	//    ⭐ 168×108 的正式图上山脉成片，铺满后重复感极强。
+
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTile& Tile = Result.Map.GetTile(Index);
+		const int32 Tier = Tiers[Index];
+		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
+		const float TopZ = TierTopZ(Tier);
+
+		switch (Tile.Feature)
+		{
+		case EFeatureType::Forest:     Scatter(Index, Centre, TopZ, Forest, 17); break;
+		case EFeatureType::Rainforest: Scatter(Index, Centre, TopZ, Rainforest, 19); break;
+		case EFeatureType::Marsh:      Scatter(Index, Centre, TopZ, Marsh, 23); break;
+		case EFeatureType::Reef:       Scatter(Index, Centre, TopZ, Reef, 29); break;
+		case EFeatureType::Oasis:      Scatter(Index, Centre, TopZ, Oasis, 31); break;
+		default:
+			// ⚠️ Ice / Floodplains 暂无对应素材，按 2026-09-14 的决定先靠色板顶着
+			break;
+		}
+
+		if (KayKitCloudSparsity > 0 && Tier >= 0
+			&& (Hash(Index, 97) % KayKitCloudSparsity) == 0)
+		{
+			const int32 HC = Hash(Index, 101);
+			AddDecor(Clouds[HC % Clouds.Num()],
+				FVector(Centre.X + (HC % 60) - 30.0f,
+					Centre.Y + ((HC >> 8) % 60) - 30.0f,
+					TopZ + ZLift + 520.0f + (HC % 140)),
+				60.0f * (HC % 6), 1.0f);
+		}
+	}
+}
+
+
+void AXWMapRenderer::FlushKayKitCustomData()
+{
+	// ⚠️ SetCustomDataValue 在循环里一律传 bMarkRenderStateDirty=false ——
+	//    十万格 × 6 个值逐个标脏会把构建拖垮。所有实例填完后在这里统一标一次。
+	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
+	{
+		if (Pair.Value && Pair.Value->GetInstanceCount() > 0)
+		{
+			Pair.Value->MarkRenderStateDirty();
+		}
+	}
+}
+
+
+
+namespace
+{
+	/**
+	 * 水体预设表 —— 每一行对应 Stylized Water 的一个风格族
+	 * （`Materials/Presets/<Style>/`）。
+	 *
+	 * ⚠️⚠️ 2026-09-16 起**只管材质，不再填水深**（水深独立默认 500，用户定）。
+	 *    这里曾有一列 `SeaBedDepth`，取该族材质实测的 `Shallow Damping Depth`
+	 *    （2026-09-15，`Scripts/probe_water_demo.py`）：Lightweight 100 / Classic 250 /
+	 *    Fantasy 300 / Pirate 100 / Retro 400。⭐ 这组数字仍是水深的**下限**。
+	 */
+	struct FXWWaterRow
+	{
+		EXWWaterPreset Preset;
+		const TCHAR* Style;       // 资产目录名，也是材质名里的那一段
+	};
+
+	const FXWWaterRow GXWWaterPresets[] =
+	{
+		{ EXWWaterPreset::Lightweight, TEXT("Lightweight") },
+		{ EXWWaterPreset::Classic,     TEXT("Classic")     },
+		{ EXWWaterPreset::Fantasy,     TEXT("Fantasy")     },
+		{ EXWWaterPreset::Pirate,      TEXT("Pirate")      },
+		{ EXWWaterPreset::Retro,       TEXT("Retro")       },
+	};
+
+	/** 这一族的材质路径。`Suffix` 为空取水面版，`_River` 取河流版。 */
+	FString XWWaterMaterialPath(const TCHAR* Style, const TCHAR* Suffix)
+	{
+		const FString Name = FString::Printf(TEXT("MI_Water_%s%s"), Style, Suffix);
+		return FString::Printf(
+			TEXT("/Game/SoStylized/Environment/Water/Materials/Presets/%s/%s.%s"),
+			Style, *Name, *Name);
+	}
+}
+
+
+bool AXWMapRenderer::ApplyWaterPreset(EXWWaterPreset Preset)
+{
+	if (Preset == EXWWaterPreset::Custom)
+	{
+		return false;
+	}
+
+	for (const FXWWaterRow& Row : GXWWaterPresets)
+	{
+		if (Row.Preset != Preset)
+		{
+			continue;
+		}
+
+		UMaterialInterface* Sea = LoadObject<UMaterialInterface>(
+			nullptr, *XWWaterMaterialPath(Row.Style, TEXT("")));
+		if (!Sea)
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("[XWMapRenderer] Water preset sea material failed to load: %s"),
+				*XWWaterMaterialPath(Row.Style, TEXT("")));
+			return false;
+		}
+
+		// ⭐ 河流默认用**同一个**水面材质：`_River` 变体的流动条纹靠沿河 UV，
+		//    而我们的河水是贴在轴对齐 Cube 上的，开了方向会乱（见面板说明）。
+		UMaterialInterface* River = Sea;
+		if (bXWWaterUseRiverVariant)
+		{
+			if (UMaterialInterface* RiverVariant = LoadObject<UMaterialInterface>(
+				nullptr, *XWWaterMaterialPath(Row.Style, TEXT("_River"))))
+			{
+				River = RiverVariant;
+			}
+		}
+
+		// ⭐ 写进面板两栏，而不是绕过它们 —— 与天空/灯光预设同一套做法。
+		//    ⚠️ 不动 `KayKitSeaBedDepth`（2026-09-16 起水深独立）。
+		KayKitWaterMaterial = Sea;
+		KayKitRiverMaterial = River;
+		return true;
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] Water preset not in the table"));
+	return false;
+}
+
+
+void AXWMapRenderer::UpdateWaterSunDirection()
+{
+	// ⚠️⚠️ `M_StylizedWater` 的高光/闪光方向读的是**全局材质参数集合**
+	//    `MPC_GlobalEnvironment` 里的 `Sun Light Direction`，**不是场景里的那盏灯**。
+	//    它的默认值是 (0,0,1)（朝正天顶），素材包 demo 靠
+	//    `BP_SetStylizedSunDirection` 去写它 —— 我们的关卡没人写，
+	//    水面高光就永远朝天顶（2026-09-15 实测）。
+	// ⭐ 这里从关卡里那盏 `DirectionalLight` 取朝向写进去，
+	//    所以换 `XWLook_*` 关卡时水面高光会跟着那张关卡的太阳走。
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const ADirectionalLight* Sun = nullptr;
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		if (*It && !(*It)->IsHidden())
+		{
+			Sun = *It;
+			break;
+		}
+	}
+	if (!Sun)
+	{
+		return;   // 关卡里没有日光，保持材质自带的默认值
+	}
+
+	UMaterialParameterCollection* MPC = LoadObject<UMaterialParameterCollection>(
+		nullptr, TEXT("/Game/SoStylized/Environment/MPC_GlobalEnvironment.MPC_GlobalEnvironment"));
+	if (!MPC)
+	{
+		return;   // 没装 Stylized Water 就什么也不做
+	}
+
+	const FVector Dir = Sun->GetActorRotation().Vector();
+	const FLinearColor DirColor(Dir.X, Dir.Y, Dir.Z, 0.0f);
+	UKismetMaterialLibrary::SetVectorParameterValue(
+		World, MPC, TEXT("Sun Light Direction"), DirColor);
+	UKismetMaterialLibrary::SetVectorParameterValue(
+		World, MPC, TEXT("Sun Light Rotation"), DirColor);
+
+	// ⚠️ python 侧没有读 MPC 的接口，验证脚本只能靠这行日志。
+	//    所以这里**读回**再打印，而不是打印"我刚写了什么" ——
+	//    后者连参数名拼错都发现不了。
+	const FLinearColor Readback = UKismetMaterialLibrary::GetVectorParameterValue(
+		World, MPC, TEXT("Sun Light Direction"));
+	UE_LOG(LogTemp, Warning,
+		TEXT("XW_MPCSUN wrote=(%.3f,%.3f,%.3f) readback=(%.3f,%.3f,%.3f)"),
+		DirColor.R, DirColor.G, DirColor.B,
+		Readback.R, Readback.G, Readback.B);
+}
+
+
+
+#if WITH_EDITOR
+void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
+{
+	const FName Changed = PropertyChangedEvent.GetPropertyName();
+
+	// ⚠️ 只在**改预设本身**时套用。否则用户手调了某一栏，下一次改任何别的参数
+	//    都会被预设盖回去，调不动。
+	if (Changed == GET_MEMBER_NAME_CHECKED(AXWMapRenderer, XWWaterPreset)
+		|| Changed == GET_MEMBER_NAME_CHECKED(AXWMapRenderer, bXWWaterUseRiverVariant))
+	{
+		// ⚠️ 河流变体开关也要重套 —— 它决定河流那一栏填水面版还是 `_River` 版。
+		if (ApplyWaterPreset(XWWaterPreset))
+		{
+			RegenerateFromStoredParams();
+		}
+	}
+
+	// 画风参数改了就刷新（不重建地图）
+	if (const FProperty* Prop = PropertyChangedEvent.MemberProperty)
+	{
+		const FString PropName = Prop->GetName();
+		if (PropName.StartsWith(TEXT("Ink")) || PropName == TEXT("bInkLook"))
+		{
+			ApplyInkLook();
+		}
+	}
+
+	Super::PostEditChangeProperty(PropertyChangedEvent);
+}
+#endif
+
+
+void AXWMapRenderer::RestoreLevelSkyActors()
+{
+	// ⚠️ 只还原**我们自己隐的那些**（记在 HiddenSkyActors 里），
+	//    不是"把场景里所有同类 Actor 都显示出来" —— 否则用户自己手动隐掉的
+	//    东西会被我们擅自打开。
+	for (const TWeakObjectPtr<AActor>& Weak : HiddenSkyActors)
+	{
+		if (AActor* Actor = Weak.Get())
+		{
+			Actor->SetActorHiddenInGame(false);
+#if WITH_EDITOR
+			Actor->SetIsTemporarilyHiddenInEditor(false);
+#endif
+			for (UActorComponent* Comp : Actor->GetComponents())
+			{
+				if (USceneComponent* Scene = Cast<USceneComponent>(Comp))
+				{
+					Scene->SetVisibility(true, /*bPropagateToChildren*/ true);
+				}
+			}
+		}
+	}
+
+	if (HiddenSkyActors.Num() > 0)
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("[XWMapRenderer] Restored %d previously hidden level actors"),
+			HiddenSkyActors.Num());
+	}
+	HiddenSkyActors.Reset();
+}
+
+
+void AXWMapRenderer::HideLevelSkyActors()
+{
+	// ⭐⭐ 每次都先把上一轮隐的放回来，再按当前设置重新隐一遍。
+	//    否则关掉开关时那些 Actor 永远回不来 —— 注释里写着"关掉即可恢复"，
+	//    但在加这段之前**根本没有还原路径**。
+	RestoreLevelSkyActors();
+
+	if (!bXWHideLevelSky)
+	{
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	// ⭐⭐ 只隐这三类：它们是**关卡模板自带的默认天空件**，会盖在
+	//    `XWLook_*` 里 demo 的天空盒上 —— 画面上是一条斜分界线，
+	//    一半星空一半灰白（用户 2026-09-15 图一）。
+	// ⚠️ `VolumetricCloud` 必须一起隐：体积云依赖 `SkyAtmosphere` 才正常，
+	//    大气隐了却留着云会闪烁（用户「该关掉的关掉」）。
+	// ⭐ 关卡里的 `DirectionalLight` / `SkyLight` / `ExponentialHeightFog` /
+	//    `PostProcessVolume` **一个都不碰** —— 那几个正是要用的 demo 原件。
+	static const TCHAR* SkyClassNames[] =
+	{
+		TEXT("SkyAtmosphere"),
+		TEXT("VolumetricCloud"),
+	};
+
+	int32 Hidden = 0;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* Actor = *It;
+		if (!Actor || Actor == this)
+		{
+			continue;
+		}
+
+		const FString ClassName = Actor->GetClass()->GetName();
+		bool bIsSky = false;
+		for (const TCHAR* Name : SkyClassNames)
+		{
+			if (ClassName.Contains(Name))
+			{
+				bIsSky = true;
+				break;
+			}
+		}
+		// 天空球是普通 StaticMeshActor，只能按名字认。
+		if (!bIsSky && Actor->GetName().Contains(TEXT("SkySphere")))
+		{
+			bIsSky = true;
+		}
+
+		if (!bIsSky || Actor->IsHidden())
+		{
+			continue;
+		}
+
+		Actor->SetActorHiddenInGame(true);
+#if WITH_EDITOR
+		Actor->SetIsTemporarilyHiddenInEditor(true);
+#endif
+		// ⚠️ 组件级也要关一道：Actor 的 hidden 标志与组件的 visible
+		//    在编辑器和游戏里语义不完全一致（实测 hiddenEd=True 时
+		//    componentVisible 仍是 True）。
+		for (UActorComponent* Comp : Actor->GetComponents())
+		{
+			if (USceneComponent* Scene = Cast<USceneComponent>(Comp))
+			{
+				Scene->SetVisibility(false, /*bPropagateToChildren*/ true);
+			}
+		}
+		// 记下来，关掉开关时才知道该还原谁。
+		HiddenSkyActors.Add(Actor);
+		++Hidden;
+	}
+
+	if (Hidden > 0)
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("[XWMapRenderer] Hid %d default sky actors of the level (not deleted)"), Hidden);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 战争迷雾（玩家介入 E-5）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** `Content/XW/Data/Fog.csv` */
+	struct FXWFogConfig
+	{
+		float BlockHeight = 260.0f;
+		float SolidGrey = 0.06f;
+		float VeilLift = 40.0f;
+		float VeilGrey = 0.12f;
+		float VeilAlpha = 0.55f;
+	};
+
+	FXWFogConfig& FogConfigStorage() { static FXWFogConfig C; return C; }
+	bool& FogConfigLoaded() { static bool b = false; return b; }
+
+	void LoadFogConfig(TArray<FString>& OutErrors)
+	{
+		FXWFogConfig C;
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("Fog.csv"), { TEXT("Key"), TEXT("Value") }, T, OutErrors);
+		const int32 KeyCol = T.FindColumn(TEXT("Key")), ValueCol = T.FindColumn(TEXT("Value"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString Key = T.Get(Row, KeyCol);
+			float V = 0.0f;
+			if (!XWData::ParseFloat(T, Row, ValueCol, V, OutErrors)) { continue; }
+			if (Key == TEXT("BlockHeight")) { C.BlockHeight = FMath::Max(V, 1.0f); }
+			else if (Key == TEXT("SolidGrey")) { C.SolidGrey = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("VeilLift")) { C.VeilLift = V; }
+			else if (Key == TEXT("VeilGrey")) { C.VeilGrey = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("VeilAlpha")) { C.VeilAlpha = FMath::Clamp(V, 0.0f, 1.0f); }
+			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown: ") + Key); }
+		}
+		FogConfigStorage() = C;
+		FogConfigLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GFogTable(TEXT("Fog"), [](TArray<FString>& OutErrors) { LoadFogConfig(OutErrors); });
+
+	const FXWFogConfig& GetFogConfig()
+	{
+		if (!FogConfigLoaded())
+		{
+			TArray<FString> Errors;
+			LoadFogConfig(Errors);
+			XWData::LogErrors(TEXT("Fog"), Errors);
+		}
+		return FogConfigStorage();
+	}
+}
+
+void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Viewer)
+{
+	if (!FogMeshComponent) { return; }
+	const int32 TileCount = TileTopZCache.Num();
+	const FCivilizationKnowledge* Knowledge = Viewer.IsSet() ? InWorld.GetKnowledge(Viewer) : nullptr;
+
+	// 每格一档：0 不盖 · 1 深色块（没探索过）· 2 灰纱（探索过、现在看不见）；和上次一样就不重建
+	TArray<uint8> State;
+	State.SetNumZeroed(TileCount);
+	if (Knowledge)
+	{
+		for (int32 I = 0; I < TileCount; ++I) { State[I] = !Knowledge->IsExplored(I) ? 1 : (Knowledge->IsVisible(I) ? 0 : 2); }
+	}
+	if (State == FogState) { return; }
+	FogState = MoveTemp(State);
+	FogMeshComponent->ClearAllMeshSections();
+	if (!Knowledge || TileCount == 0 || LastMapWidth <= 0) { return; }
+
+	const FXWFogConfig& C = GetFogConfig();
+	const double FogStart = FPlatformTime::Seconds();
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D Corner[6] =   // 同 `GetTileTopCorners`
+	{
+		FVector2D(0.0f, -HexRadius), FVector2D(HalfWidth, -HexRadius * 0.5f), FVector2D(HalfWidth, HexRadius * 0.5f),
+		FVector2D(0.0f, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5f), FVector2D(-HalfWidth, -HexRadius * 0.5f),
+	};
+	float MinZ = TNumericLimits<float>::Max();
+	for (float Z : TileTopZCache) { MinZ = FMath::Min(MinZ, Z); }
+	const float SkirtBottom = MinZ - 50.0f;   // 围边一直垂到全图最低处：斜着看也看不到块下面的东西
+
+	struct FSection
+	{
+		TArray<FVector> V;
+		TArray<int32> T;
+		TArray<FVector> N;
+		TArray<FVector2D> UV;
+		TArray<FColor> Col;
+		TArray<FProcMeshTangent> Tan;
+		void Hex(const FVector& Centre, const FVector2D (&Corners)[6], const FColor& Color)
+		{
+			const int32 Base = V.Num();
+			V.Add(Centre);
+			for (int32 K = 0; K < 6; ++K) { V.Add(Centre + FVector(Corners[K].X, Corners[K].Y, 0.0f)); }
+			for (int32 K = 0; K < 7; ++K) { N.Add(FVector::UpVector); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
+			for (int32 K = 0; K < 6; ++K) { T.Append({ Base, Base + 1 + (K + 1) % 6, Base + 1 + K }); }
+		}
+		void Skirt(const FVector& Centre, const FVector2D (&Corners)[6], float Bottom, const FColor& Color, const bool (&Need)[6])
+		{
+			for (int32 K = 0; K < 6; ++K)
+			{
+				if (!Need[K]) { continue; }
+				const FVector2D A = Corners[K], B = Corners[(K + 1) % 6];
+				const int32 Base = V.Num();
+				V.Append({ Centre + FVector(A.X, A.Y, 0.0f), Centre + FVector(B.X, B.Y, 0.0f), FVector(Centre.X + B.X, Centre.Y + B.Y, Bottom), FVector(Centre.X + A.X, Centre.Y + A.Y, Bottom) });
+				const FVector Out = FVector((A.X + B.X) * 0.5f, (A.Y + B.Y) * 0.5f, 0.0f).GetSafeNormal();
+				for (int32 J = 0; J < 4; ++J) { N.Add(Out); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
+				T.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 });
+			}
+		}
+	};
+	FSection Solid, Veil;
+	FVector2D EdgeDir[6];   // 第 K 条边（角 K 到角 K+1）中点的方向
+	for (int32 K = 0; K < 6; ++K) { EdgeDir[K] = ((Corner[K] + Corner[(K + 1) % 6]) * 0.5f).GetSafeNormal(); }
+	TArray<int32> Neighbors;
+	const FColor SolidColor = FLinearColor(C.SolidGrey, C.SolidGrey, C.SolidGrey * 1.15f, 1.0f).ToFColor(true);
+	const FColor VeilColor = FLinearColor(C.VeilGrey, C.VeilGrey, C.VeilGrey * 1.1f, C.VeilAlpha).ToFColor(true);
+	for (int32 I = 0; I < TileCount; ++I)
+	{
+		if (FogState[I] == 0) { continue; }
+		FVector Centre = GetTileWorldLocation(I, LastMapWidth, LastMapHeight);   // 局部坐标；顶面高度含整图抬升，水格是水面
+		if (FogState[I] == 1)
+		{
+			// 围边只画在隔壁不是深色块的边上：大片相连的深色块之间不用围边（开局几乎全图都是，省下大半顶点）
+			bool Need[6] = { true, true, true, true, true, true };
+			Neighbors.Reset();
+			InWorld.GetGrid().GetNeighbors(I, Neighbors);
+			for (int32 N : Neighbors)
+			{
+				if (!FogState.IsValidIndex(N) || FogState[N] != 1) { continue; }
+				const FVector D3 = GetTileWorldLocation(N, LastMapWidth, LastMapHeight) - Centre;
+				const FVector2D D = FVector2D(D3.X, D3.Y).GetSafeNormal();
+				int32 Best = INDEX_NONE;
+				float BestDot = 0.85f;   // 卷边地图另一头的邻格方向对不上，照样画围边
+				for (int32 K = 0; K < 6; ++K)
+				{
+					const float Dot = FVector2D::DotProduct(D, EdgeDir[K]);
+					if (Dot > BestDot) { BestDot = Dot; Best = K; }
+				}
+				if (Best != INDEX_NONE) { Need[Best] = false; }
+			}
+			Centre.Z = TileTopZCache[I] + C.BlockHeight;
+			Solid.Hex(Centre, Corner, SolidColor);
+			Solid.Skirt(Centre, Corner, SkirtBottom, SolidColor, Need);
+		}
+		else
+		{
+			Centre.Z = TileTopZCache[I] + C.VeilLift;
+			Veil.Hex(Centre, Corner, VeilColor);
+		}
+	}
+	if (Solid.V.Num() > 0)
+	{
+		FogMeshComponent->CreateMeshSection(0, Solid.V, Solid.T, Solid.N, Solid.UV, Solid.Col, Solid.Tan, false);
+		UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFogSolid.M_XWFogSolid"));
+		if (!M) { M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly")); }
+		if (M) { FogMeshComponent->SetMaterial(0, M); }
+	}
+	if (Veil.V.Num() > 0)
+	{
+		FogMeshComponent->CreateMeshSection(1, Veil.V, Veil.T, Veil.N, Veil.UV, Veil.Col, Veil.Tan, false);
+		if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFog.M_XWFog"))) { FogMeshComponent->SetMaterial(1, M); }
+		else { FogMeshComponent->SetMeshSectionVisible(1, false); UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] M_XWFog not found; fog veil not drawn (run Scripts/create_xw_fog_material.py)")); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XWFog] Rebuilt: blocks %d tiles, veil %d tiles, %d vertices, %.1f ms"), FogState.Num() - FogState.FilterByPredicate([](uint8 X) { return X != 1; }).Num(),
+		FogState.FilterByPredicate([](uint8 X) { return X == 2; }).Num(), Solid.V.Num() + Veil.V.Num(), (FPlatformTime::Seconds() - FogStart) * 1000.0);
+}

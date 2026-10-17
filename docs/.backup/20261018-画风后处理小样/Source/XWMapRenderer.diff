@@ -1,0 +1,206 @@
+diff --git a/Source/XW/Private/Render/XWMapRenderer.cpp b/Source/XW/Private/Render/XWMapRenderer.cpp
+index ef1ca22a..025660f5 100644
+--- a/Source/XW/Private/Render/XWMapRenderer.cpp
++++ b/Source/XW/Private/Render/XWMapRenderer.cpp
+@@ -28,6 +28,39 @@
+ #include "Engine/DirectionalLight.h"
+ #include "Kismet/KismetMaterialLibrary.h"
+ #include "Materials/MaterialParameterCollection.h"
++// 画风后处理小样（2026-10-18）
++#include "Components/PostProcessComponent.h"
++#include "HAL/IConsoleManager.h"
++#include "UObject/UObjectIterator.h"
++
++namespace
++{
++	void OnXWInkLookCVarChanged(IConsoleVariable*);
++
++	TAutoConsoleVariable<int32> CVarXWInkLook(
++		TEXT("XW.Look.Ink"), -1,
++		TEXT("Ink post look on the map: -1 follows the renderer setting, 0 off, 1 on"),
++		FConsoleVariableDelegate::CreateStatic(&OnXWInkLookCVarChanged),
++		ECVF_Default);
++
++	// 调参用：覆盖材质标量参数，例如 `XW.Look.InkParams NormalThreshold=1.8,Bands=2`（空 = 全听渲染器属性）
++	TAutoConsoleVariable<FString> CVarXWInkParams(
++		TEXT("XW.Look.InkParams"), TEXT(""),
++		TEXT("Override ink look scalar parameters, e.g. NormalThreshold=1.8,Bands=2"),
++		FConsoleVariableDelegate::CreateStatic(&OnXWInkLookCVarChanged),
++		ECVF_Default);
++
++	void OnXWInkLookCVarChanged(IConsoleVariable*)
++	{
++		for (TObjectIterator<AXWMapRenderer> It; It; ++It)
++		{
++			if (!It->IsTemplate() && It->GetWorld())
++			{
++				It->ApplyInkLook();
++			}
++		}
++	}
++}
+ 
+ namespace
+ {
+@@ -137,6 +170,13 @@ AXWMapRenderer::AXWMapRenderer()
+ 	FogMeshComponent->SetCastShadow(false);
+ 	FogMeshComponent->bUseAsyncCooking = false;
+ 
++	// 画风后处理（2026-10-18 小样）：不限范围、优先级压过观感关卡里的体积；默认关
++	InkPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("InkPost"));
++	InkPostComponent->SetupAttachment(RootComponent);
++	InkPostComponent->bUnbound = true;
++	InkPostComponent->Priority = 100.0f;
++	InkPostComponent->bEnabled = false;
++
+ 	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
+ 	LandmarkMeshComponent->SetupAttachment(RootComponent);
+ 	LandmarkMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+@@ -224,9 +264,59 @@ void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
+ 	}
+ }
+ 
++void AXWMapRenderer::ApplyInkLook()
++{
++	if (!InkPostComponent)
++	{
++		return;
++	}
++	const int32 Override = CVarXWInkLook.GetValueOnGameThread();
++	const bool bOn = Override >= 0 ? Override > 0 : bInkLook;
++	if (bOn && !InkMaterial)
++	{
++		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWInkPost.M_XWInkPost"));
++		if (!Base)
++		{
++			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Ink look: /Game/XW/Materials/M_XWInkPost missing (run Scripts/create_xw_ink_post_material.py)"));
++			InkPostComponent->bEnabled = false;
++			return;
++		}
++		InkMaterial = UMaterialInstanceDynamic::Create(Base, this);
++		InkPostComponent->Settings.AddBlendable(InkMaterial, 1.0f);
++	}
++	if (InkMaterial)
++	{
++		InkMaterial->SetScalarParameterValue(TEXT("OutlineWidth"), InkOutlineWidth);
++		InkMaterial->SetVectorParameterValue(TEXT("OutlineColor"), InkOutlineColor);
++		InkMaterial->SetScalarParameterValue(TEXT("DepthThreshold"), InkDepthThreshold);
++		InkMaterial->SetScalarParameterValue(TEXT("NormalThreshold"), InkNormalThreshold);
++		InkMaterial->SetScalarParameterValue(TEXT("Bands"), InkBands);
++		InkMaterial->SetScalarParameterValue(TEXT("Saturation"), InkSaturation);
++		InkMaterial->SetVectorParameterValue(TEXT("Tint"), InkTint);
++		InkMaterial->SetScalarParameterValue(TEXT("TintAmount"), InkTintAmount);
++		InkMaterial->SetScalarParameterValue(TEXT("ScanlineStrength"), InkScanlineStrength);
++		InkMaterial->SetScalarParameterValue(TEXT("ScanlinePeriod"), InkScanlinePeriod);
++		InkMaterial->SetScalarParameterValue(TEXT("ChromaShift"), InkChromaShift);
++
++		TArray<FString> Pairs;
++		CVarXWInkParams.GetValueOnGameThread().ParseIntoArray(Pairs, TEXT(","));
++		for (const FString& Pair : Pairs)
++		{
++			FString Key, Value;
++			if (Pair.Split(TEXT("="), &Key, &Value))
++			{
++				InkMaterial->SetScalarParameterValue(FName(*Key.TrimStartAndEnd()), FCString::Atof(*Value));
++			}
++		}
++	}
++	InkPostComponent->bEnabled = bOn;
++	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Ink look %s"), bOn ? TEXT("on") : TEXT("off"));
++}
++
+ void AXWMapRenderer::BeginPlay()
+ {
+ 	Super::BeginPlay();
++	ApplyInkLook();
+ 
+ 	// 程序化网格的数据理论上会随关卡复制进 PIE。
+ 	// 万一没有（或这个 Actor 是手放进关卡的），就按自身记录的参数重建一张，
+@@ -2326,6 +2416,16 @@ void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChang
+ 		}
+ 	}
+ 
++	// 画风参数改了就刷新（不重建地图）
++	if (const FProperty* Prop = PropertyChangedEvent.MemberProperty)
++	{
++		const FString PropName = Prop->GetName();
++		if (PropName.StartsWith(TEXT("Ink")) || PropName == TEXT("bInkLook"))
++		{
++			ApplyInkLook();
++		}
++	}
++
+ 	Super::PostEditChangeProperty(PropertyChangedEvent);
+ }
+ #endif
+diff --git a/Source/XW/Public/Render/XWMapRenderer.h b/Source/XW/Public/Render/XWMapRenderer.h
+index 26223079..153c4cfc 100644
+--- a/Source/XW/Public/Render/XWMapRenderer.h
++++ b/Source/XW/Public/Render/XWMapRenderer.h
+@@ -481,6 +481,52 @@ public:
+ 		meta = (DisplayName = "平滑地形预览"))
+ 	bool bSmoothTerrainPreview = false;
+ 
++	// --- 画风（统一后处理小样，2026-10-18）-------------------------------
++	// 一个不限范围的后处理组件挂 `M_XWInkPost`（Scripts/create_xw_ink_post_material.py 生成）：
++	// 描边 · 平涂分档 · 收色 · 扫描线 · 色偏。不受光的像素（2D 精灵、迷雾、天空）不描边、不分档。
++	// 观感关卡里的 PostProcessVolume 照旧不碰；这层叠在它们之后（优先级高）。
++	// 控制台 `XW.Look.Ink 0/1` 临时覆盖开关（-1 = 听这里的「开启」）。
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "开启墨线画风"))
++	bool bInkLook = false;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "描边粗细（像素）", ClampMin = "0.5", ClampMax = "4.0"))
++	float InkOutlineWidth = 1.0f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "描边颜色"))
++	FLinearColor InkOutlineColor = FLinearColor(0.03f, 0.03f, 0.05f);
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "深度描边阈值", ClampMin = "0.0", ClampMax = "1.0"))
++	float InkDepthThreshold = 0.15f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "法线描边阈值", ClampMin = "0.0", ClampMax = "4.0"))
++	float InkNormalThreshold = 2.6f;
++
++	/** 亮度压成几档；0 = 不分档 */
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "平涂档数", ClampMin = "0", ClampMax = "8"))
++	float InkBands = 3.0f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "饱和度", ClampMin = "0.0", ClampMax = "1.5"))
++	float InkSaturation = 0.75f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "主色"))
++	FLinearColor InkTint = FLinearColor(0.55f, 0.62f, 0.72f);
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "往主色收的程度", ClampMin = "0.0", ClampMax = "1.0"))
++	float InkTintAmount = 0.15f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "扫描线强度", ClampMin = "0.0", ClampMax = "1.0"))
++	float InkScanlineStrength = 0.12f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "扫描线间距（像素）", ClampMin = "1.0", ClampMax = "12.0"))
++	float InkScanlinePeriod = 3.0f;
++
++	UPROPERTY(EditAnywhere, Category = "XW|画风", meta = (DisplayName = "色偏（像素）", ClampMin = "0.0", ClampMax = "6.0"))
++	float InkChromaShift = 1.2f;
++
++	/** 按上面的参数（与控制台覆盖）开关并刷新画风后处理 */
++	void ApplyInkLook();
++
+ 	virtual void BeginPlay() override;
+ 
+ 	/** 用生成结果重建整张地图的网格 */
+@@ -658,6 +704,13 @@ private:
+ 	/** 上一次盖的每格一档（0 不盖 · 1 块 · 2 纱） */
+ 	TArray<uint8> FogState;
+ 
++	/** 画风后处理（2026-10-18 小样）：不限范围，挂 `M_XWInkPost` 的动态实例 */
++	UPROPERTY()
++	TObjectPtr<class UPostProcessComponent> InkPostComponent;
++
++	UPROPERTY(Transient)
++	TObjectPtr<class UMaterialInstanceDynamic> InkMaterial;
++
+ 	/** 上一次画边界时看到的 `FCityRegistry::GetBorderVersion()`。−1 保证首次必建 */
+ 	int32 LastBorderVersion = -1;
+ 
