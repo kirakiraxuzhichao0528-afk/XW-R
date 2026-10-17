@@ -183,7 +183,7 @@ Enum.EBuildBlockReason.AlreadyHave,已经有了
 Enum.EBuildBlockReason.DistrictSlots,区域名额不够
 Enum.EBuildBlockReason.None,可行
 Enum.EBuildBlockReason.NotUnlocked,科技没到
-Enum.EBuildBlockReason.Other,⚠️ 其他
+Enum.EBuildBlockReason.Other,⚠ 其他
 Enum.EBuildBlockReason.Placement,位置不合法
 Enum.EBuildBlockReason.Prerequisite,前置缺失
 Enum.EBuildBlockReason.Resources,资源不够

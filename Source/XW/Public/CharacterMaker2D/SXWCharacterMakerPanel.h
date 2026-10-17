@@ -253,6 +253,9 @@ private:
 
 	/** ⭐ 存过的角色（进第三页时读一次，⚠️ 不缓存到别处）*/
 	TArray<FAuthoredCharacter> Saved;
+
+	/** 最近读回来的那条存档里存的名字（捏人那一刻的语言）：显示换成当前语言，存回去时认回这条 */
+	FString LoadedName;
 	TSharedPtr<SBox> SavedHost;
 
 	// ⚠️ 缩略图与图标要保住引用，否则会被 GC 掉、笔刷变空白

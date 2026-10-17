@@ -101,7 +101,7 @@ Workshop.Back,返回
 Workshop.CharacterMaker,角色制作
 Workshop.Enter,进入角色制作
 Workshop.MakerDesc,随机生成一批角色挑一个留下，或者从头自由设定一个。\n捏好的角色存下来，之后可以读回来接着改。
-Workshop.MakerNotice,⚠️ 进入后会切换到角色制作，当前界面会关闭。
+Workshop.MakerNotice,⚠ 进入后会切换到角色制作，当前界面会关闭。
 Workshop.MakerTitle,角色制作
 Workshop.MoreComing,更多内容开发中
 Workshop.Title,工坊

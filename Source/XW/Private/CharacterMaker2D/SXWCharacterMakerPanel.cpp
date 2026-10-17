@@ -1444,6 +1444,9 @@ FReply SXWCharacterMakerPanel::OnSaveClicked()
 	// ⭐ 没填就用角色自己的名字 —— ⚠️ 比弹一个"请输入名字"少一步
 	if (Name.IsEmpty()) { Name = Working.Name; }
 
+	// 读回来的人名字显示成了当前语言；没改名就存回原来那条，不另起一条
+	if (!LoadedName.IsEmpty() && Name == XWNames::Localize(LoadedName)) { Name = LoadedName; }
+
 	if (Name.IsEmpty())
 	{
 		SaveMessage = XWText::Get(TEXT("CharacterMaker.SaveNoName"));
@@ -1467,7 +1470,7 @@ FReply SXWCharacterMakerPanel::OnSaveClicked()
 	}
 
 	SaveMessage = bOk
-		? FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SaveOk")), TEXT("Name"), FText::FromString(Name))
+		? FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SaveOk")), TEXT("Name"), FText::FromString(XWNames::Localize(Name)))
 		: FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SaveFail")), TEXT("Error"), FText::FromString(Error));
 
 	return FReply::Handled();
@@ -1493,13 +1496,14 @@ void SXWCharacterMakerPanel::LoadSaved(int32 Index)
 
 	PushAppearanceToCharacter();
 
+	LoadedName = Saved[Index].Name;
 	if (SaveNameBox.IsValid())
 	{
-		SaveNameBox->SetText(FText::FromString(Saved[Index].Name));
+		SaveNameBox->SetText(FText::FromString(Working.Name));   // ToPerson 已换成当前语言
 	}
 
 	SaveMessage = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.Loaded")),
-		TEXT("Name"), FText::FromString(Saved[Index].Name));
+		TEXT("Name"), FText::FromString(Working.Name));
 
 	// ⚠️ 读回来之后**切到自由设定** —— ⭐ 否则回到数值页会看到随机生成的列表，
 	//    而那一批跟刚读回来的人毫无关系。
@@ -1553,7 +1557,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildSavedPage()
 			[
 				SNew(SXWButton)
 				.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.SavedRow")),
-					TEXT("Name"), FText::FromString(C.Name),
+					TEXT("Name"), FText::FromString(XWNames::Localize(C.Name)),
 					TEXT("Gender"), FText::FromString(GetGenderName(C.Gender)),
 					TEXT("Age"), FText::AsNumber(C.Age),
 					TEXT("Reason"), FText::AsNumber(FMath::RoundToInt(C.ReasonCapacity)),

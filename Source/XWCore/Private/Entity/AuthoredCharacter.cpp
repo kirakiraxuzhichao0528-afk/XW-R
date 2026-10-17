@@ -2,11 +2,13 @@
 
 #include "Entity/AuthoredCharacter.h"
 
+#include "Entity/NameTable.h"
+
 FPerson FAuthoredCharacter::ToPerson(float AttributeBase, float MortalMovement) const
 {
 	FPerson Person;
 
-	Person.Name = Name;
+	Person.Name = XWNames::Localize(Name);   // 存的是捏人那一刻的语言，生出来用当前语言
 	Person.Gender = Gender;
 	Person.Age = Age;
 	Person.Height = Height;

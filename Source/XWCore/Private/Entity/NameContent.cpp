@@ -107,4 +107,22 @@ FString Roll(FRandomStream& Stream)
 	return Names[Stream.RandRange(0, Names.Num() - 1)];
 }
 
+FString Localize(const FString& Name)
+{
+	if (Name.IsEmpty()) { return Name; }
+
+	for (const TCHAR* Key : { TEXT("Name.Adam"), TEXT("Name.Eve") })
+	{
+		if (XWText::IsTextOf(Key, Name)) { return XWText::Str(Key); }
+	}
+
+	GetAll();
+	for (const FString& Id : NameIds())
+	{
+		const FString Key = FString::Printf(TEXT("Names.%s.Name"), *Id);
+		if (XWText::IsTextOf(*Key, Name)) { return XWText::Str(*Key); }
+	}
+	return Name;
+}
+
 } // namespace XWNames

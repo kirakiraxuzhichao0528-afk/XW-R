@@ -9,7 +9,7 @@
 | 编号 | 标题 | 状态 | 卡片 | 备注 |
 | --- | --- | --- | --- | --- |
 | Q-002 | 美术按平顶画、游戏是尖顶：地面图要按尖顶重做或换算 | 待办 | [BASE.Hex](../2-Systems/BASE/六边形网格.md) | (旧 H-177) |
-| Q-003 | 运行中切语言，内容表与存进世界的名字不跟着换 | 待定 | [BASE.Text](../2-Systems/BASE/文本.md) | (旧 H-176) |
+| Q-003 | 运行中切语言，内容表与存进世界的名字不跟着换（出生池的名字已按当前语言投放，见规则） | 待定 | [BASE.Text](../2-Systems/BASE/文本.md) | (旧 H-176) |
 | Q-004 | `FCivilization::UnlockedPathways` 有值但没人读（`HasPathway` 零调用方）：删掉或接上 | 待定 | [BASE.Civilization](../2-Systems/BASE/文明.md) | (旧 H-86) |
 | Q-006 | 攀岩：古典时期能攀上一层断崖 | 待设计 | [BASE.Movement](../2-Systems/BASE/移动.md) | (旧 H-155) |
 | Q-007 | 情报层（L1 / L2 / L3）要和星位图结合 | 待设计 | [BASE.Vision](../2-Systems/BASE/视野与认知.md) | (旧 H-156) |

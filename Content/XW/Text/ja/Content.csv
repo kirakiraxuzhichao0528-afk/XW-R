@@ -14,7 +14,7 @@ God.Deep.Outside1,水域に沿った移動は移動力を消費しない。毎�
 God.Deep.Outside2,水域に沿った移動は移動力を消費しない。毎ターン最大 3 マス
 God.Deep.Outside3,水域に沿った移動は移動力を消費しない。毎ターン最大 6 マス
 God.Deep.Outside4,隊全体を連れて水路を進める
-God.Deep.Outside5,飛行と双翼を得る（⭐ 全途径共通。潮汐の翼は鰭翼）
+God.Deep.Outside5,飛行と双翼を得る（全途径共通。潮汐の翼は鰭翼）
 God.Deep.Outside6,つながった水域のどこへでも瞬間移動できる
 God.Deep.PathwayWord,泳ぎ手
 God.Deep.Saint.Name,鰓と水掻き
@@ -43,7 +43,7 @@ God.Ember.Outside1,地図上の 2 マスに火を放てる。数ターン燃え�
 God.Ember.Outside2,地図上の 3 マスに火を放てる
 God.Ember.Outside3,地図上の 6 マスに火を放てる
 God.Ember.Outside4,火は自然には消えず、人の手で消す必要がある
-God.Ember.Outside5,飛行と双翼を得る（⭐ 全途径共通。余燼の翼は灰翼）
+God.Ember.Outside5,飛行と双翼を得る（全途径共通。余燼の翼は灰翼）
 God.Ember.Outside6,都市をまるごと燃やせる
 God.Ember.PathwayWord,松明持ち
 God.Ember.Saint.Name,焦骨
@@ -72,7 +72,7 @@ God.Gaze.Outside1,地図上の 2 マスに【注視】を置く。入った敵�
 God.Gaze.Outside2,地図上の 3 マスに【注視】を置く
 God.Gaze.Outside3,地図上の 6 マスに【注視】を置く
 God.Gaze.Outside4,注視の範囲内の敵は隠れられない
-God.Gaze.Outside5,飛行と双翼を得る（⭐ 全途径共通。石瞳の翼は石翼）
+God.Gaze.Outside5,飛行と双翼を得る（全途径共通。石瞳の翼は石翼）
 God.Gaze.Outside6,視界内の敵一体を 1 ターン石化させられる（まったく行動できない）
 God.Gaze.PathwayWord,凝視者
 God.Gaze.Saint.Name,重瞳
@@ -101,8 +101,8 @@ God.Scale.Outside1,地図上で囲まれても抜け出せる。一ゲームに 
 God.Scale.Outside2,地図上で囲まれても抜け出せる。一ゲームに 3 回
 God.Scale.Outside3,地図上で囲まれても抜け出せる。一ゲームに 6 回
 God.Scale.Outside4,抜け出すとき隣接する味方を連れて行ける
-God.Scale.Outside5,飛行と双翼を得る（⭐ 全途径共通。脱鱗の翼は膜翼）
-God.Scale.Outside6,今の体を捨て、自国のどの都市でも生まれ直せる（⚠️ 序列は残るが、今の位置と所持品は失う）
+God.Scale.Outside5,飛行と双翼を得る（全途径共通。脱鱗の翼は膜翼）
+God.Scale.Outside6,今の体を捨て、自国のどの都市でも生まれ直せる（⚠ 序列は残るが、今の位置と所持品は失う）
 God.Scale.PathwayWord,脱皮者
 God.Scale.Saint.Name,新鱗
 God.Scale.Saint1.Effect,受けるすべてのダメージが 10% 下がる
@@ -130,7 +130,7 @@ God.Slumber.Outside1,眠っている間、地図上の 2 マスをのぞき見�
 God.Slumber.Outside2,眠っている間、地図上の 3 マスをのぞき見られる
 God.Slumber.Outside3,眠っている間、地図上の 6 マスをのぞき見られる
 God.Slumber.Outside4,のぞき見たものを同じ文明と共有できる
-God.Slumber.Outside5,飛行と双翼を得る（⭐ 全途径共通。沈夢の翼は夢翼）
+God.Slumber.Outside5,飛行と双翼を得る（全途径共通。沈夢の翼は夢翼）
 God.Slumber.Outside6,のぞき見たことのあるどのマスでも「目覚める」ことができる
 God.Slumber.PathwayWord,夢遊者
 God.Slumber.Saint.Name,第三の瞼
@@ -163,7 +163,7 @@ God.Torpor.Outside1,地図上の 2 マスを凍らせられる。敵が通るに
 God.Torpor.Outside2,地図上の 3 マスを凍らせられる
 God.Torpor.Outside3,地図上の 6 マスを凍らせられる
 God.Torpor.Outside4,凍ったマスの中のものはあらゆる行動を止める（建設を含む）
-God.Torpor.Outside5,飛行と双翼を得る（⭐ 全途径共通。蟄伏の翼は氷翼）
+God.Torpor.Outside5,飛行と双翼を得る（全途径共通。蟄伏の翼は氷翼）
 God.Torpor.Outside6,自らを数ターン蟄伏させられる。その間は見つからず、維持費もかからない
 God.Torpor.PathwayWord,蟄伏者
 God.Torpor.Saint.Name,霜殻
@@ -193,7 +193,7 @@ God.Wind.Outside1,移動力 +2、地形のコストを無視する
 God.Wind.Outside2,移動力 +3、地形のコストを無視する
 God.Wind.Outside3,移動力 +6、地形のコストを無視する
 God.Wind.Outside4,隊一つと移動力を分かち合える
-God.Wind.Outside5,飛行と双翼を得る（⭐ 全途径共通。歩風の翼は風翼）
+God.Wind.Outside5,飛行と双翼を得る（全途径共通。歩風の翼は風翼）
 God.Wind.Outside6,1 ターンで視界内のどの位置へも移動できる
 God.Wind.PathwayWord,疾走者
 God.Wind.Saint.Name,踵なき足
@@ -222,7 +222,7 @@ God.Yellow.Outside1,地図上に【黄の印】を残す、最大 2 マス。印
 God.Yellow.Outside2,地図上に【黄の印】を残す、最大 3 マス
 God.Yellow.Outside3,地図上に【黄の印】を残す、最大 6 マス
 God.Yellow.Outside4,黄の印は通りかかったものに自ら移る
-God.Yellow.Outside5,飛行と双翼を得る（⭐ 全途径共通。黄の印の翼は襤褸の翼）
+God.Yellow.Outside5,飛行と双翼を得る（全途径共通。黄の印の翼は襤褸の翼）
 God.Yellow.Outside6,黄の印を帯びたものなら誰でも、そばへ強制的に呼び寄せられる
 God.Yellow.PathwayWord,誦読者
 God.Yellow.Saint.Name,復誦の口
@@ -251,7 +251,7 @@ God.Yog.Outside1,地図上に転送門を残す、最大 2 枚
 God.Yog.Outside2,地図上に転送門を残す、最大 3 枚
 God.Yog.Outside3,地図上に転送門を残す、最大 6 枚
 God.Yog.Outside4,門は他の人も通せる（それまでは自分だけ）
-God.Yog.Outside5,飛行と双翼を得る（⭐ 全途径共通。門の鍵の翼は光翼）
+God.Yog.Outside5,飛行と双翼を得る（全途径共通。門の鍵の翼は光翼）
 God.Yog.Outside6,地図上の、人が立てるどの位置へも瞬間移動する
 God.Yog.PathwayWord,旅人
 God.Yog.Saint.Name,黄金瞳
@@ -262,7 +262,7 @@ God.Yog.Saint2.Name,穎悟
 God.Yog.Saint3.Effect,毎ラウンド開始時、敵一人の次の行動を見抜く：そのラウンドに与えるダメージを 20% 下げ、こちらからの最初の攻撃は回避を無視する
 God.Yog.Saint3.Name,洞見
 God.Yog.SaintTitle,記録官
-God.Yog.Signature.Effect,「自身を除く敵味方全員のすべての能動術式」の中から無作為に一つを自身が発動し、準備ラウンドをすべて飛ばす。⚠️ この術式と同名の術式は選ばれない。【50%】味方のものからのみ；【75%】敵味方どちらからでも；【100%】敵味方どちらからでも、かつ準備を飛ばす
+God.Yog.Signature.Effect,「自身を除く敵味方全員のすべての能動術式」の中から無作為に一つを自身が発動し、準備ラウンドをすべて飛ばす。⚠ この術式と同名の術式は選ばれない。【50%】味方のものからのみ；【75%】敵味方どちらからでも；【100%】敵味方どちらからでも、かつ準備を飛ばす
 God.Yog.Signature.Name,無鎖之門・汝之所持即吾所持
 God.Yog.Trait,無始無終・万門同枢
 God.Yog.WingDesc,門の隙間から漏れ出た光が凝ってできた二枚の翼

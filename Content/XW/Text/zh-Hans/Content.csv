@@ -13,7 +13,7 @@ God.Deep.Outside1,沿水域移动不消耗移动力，每回合最多 2 格
 God.Deep.Outside2,沿水域移动不消耗移动力，每回合最多 3 格
 God.Deep.Outside3,沿水域移动不消耗移动力，每回合最多 6 格
 God.Deep.Outside4,可带整支队伍一起走水路
-God.Deep.Outside5,获得飞行与双翼（⭐ 全途径通用；潮汐的翼是鳍翼）
+God.Deep.Outside5,获得飞行与双翼（全途径通用；潮汐的翼是鳍翼）
 God.Deep.Outside6,可在任意相连水域之间瞬移
 God.Deep.PathwayWord,泅水者
 God.Deep.Saint.Name,鳃与蹼
@@ -43,7 +43,7 @@ God.Ember.Outside1,可点燃地图上 2 格，燃烧数回合，敌人无法通�
 God.Ember.Outside2,可点燃地图上 3 格
 God.Ember.Outside3,可点燃地图上 6 格
 God.Ember.Outside4,火不会自己熄灭，需人为扑灭
-God.Ember.Outside5,获得飞行与双翼（⭐ 全途径通用；余烬的翼是灰翼）
+God.Ember.Outside5,获得飞行与双翼（全途径通用；余烬的翼是灰翼）
 God.Ember.Outside6,可把一整座城市点燃
 God.Ember.PathwayWord,持炬者
 God.Ember.Saint.Name,焦骨
@@ -73,7 +73,7 @@ God.Gaze.Outside1,在地图上 2 格布下【注视】，进入的敌方单位�
 God.Gaze.Outside2,在地图上 3 格布下【注视】
 God.Gaze.Outside3,在地图上 6 格布下【注视】
 God.Gaze.Outside4,注视范围内的敌方单位无法隐藏
-God.Gaze.Outside5,获得飞行与双翼（⭐ 全途径通用；石瞳的翼是石翼）
+God.Gaze.Outside5,获得飞行与双翼（全途径通用；石瞳的翼是石翼）
 God.Gaze.Outside6,可将视野内一个敌方单位石化 1 回合（完全无法行动）
 God.Gaze.PathwayWord,凝视者
 God.Gaze.Saint.Name,重瞳
@@ -103,8 +103,8 @@ God.Scale.Outside1,在地图上被围住时可脱身，每局 2 次
 God.Scale.Outside2,在地图上被围住时可脱身，每局 3 次
 God.Scale.Outside3,在地图上被围住时可脱身，每局 6 次
 God.Scale.Outside4,脱身时可带走相邻的己方单位
-God.Scale.Outside5,获得飞行与双翼（⭐ 全途径通用；褪鳞的翼是膜翼）
-God.Scale.Outside6,可舍弃当前身体，在任意己方城市重生（⚠️ 保留序列，丢失当前位置与随身物）
+God.Scale.Outside5,获得飞行与双翼（全途径通用；褪鳞的翼是膜翼）
+God.Scale.Outside6,可舍弃当前身体，在任意己方城市重生（⚠ 保留序列，丢失当前位置与随身物）
 God.Scale.PathwayWord,蜕皮者
 God.Scale.Saint.Name,新鳞
 God.Scale.Saint1.Effect,受所有伤害降低 10%
@@ -133,7 +133,7 @@ God.Slumber.Outside1,睡着时可窥视地图上 2 格（无需视野）
 God.Slumber.Outside2,睡着时可窥视地图上 3 格
 God.Slumber.Outside3,睡着时可窥视地图上 6 格
 God.Slumber.Outside4,窥视所见可共享给同文明
-God.Slumber.Outside5,获得飞行与双翼（⭐ 全途径通用；沉梦的翼是梦翼）
+God.Slumber.Outside5,获得飞行与双翼（全途径通用；沉梦的翼是梦翼）
 God.Slumber.Outside6,可在任一已窥视过的格子上「醒来」
 God.Slumber.PathwayWord,梦游者
 God.Slumber.Saint.Name,第三睑
@@ -168,7 +168,7 @@ God.Torpor.Outside1,可冻结地图上 2 格，敌人通过需多花一回合
 God.Torpor.Outside2,可冻结地图上 3 格
 God.Torpor.Outside3,可冻结地图上 6 格
 God.Torpor.Outside4,被冻结格内的单位停止一切行动（含建造）
-God.Torpor.Outside5,获得飞行与双翼（⭐ 全途径通用；久蛰的翼是冰翼）
+God.Torpor.Outside5,获得飞行与双翼（全途径通用；久蛰的翼是冰翼）
 God.Torpor.Outside6,可让自己蛰伏若干回合，期间不被发现、不消耗维护费
 God.Torpor.PathwayWord,蛰伏者
 God.Torpor.Saint.Name,霜壳
@@ -200,7 +200,7 @@ God.Wind.Outside1,移动力 +2，且无视地形消耗
 God.Wind.Outside2,移动力 +3，且无视地形消耗
 God.Wind.Outside3,移动力 +6，且无视地形消耗
 God.Wind.Outside4,可带一支队伍共享移动力
-God.Wind.Outside5,获得飞行与双翼（⭐ 全途径通用；步风的翼是风翼）
+God.Wind.Outside5,获得飞行与双翼（全途径通用；步风的翼是风翼）
 God.Wind.Outside6,一回合内可移动到视野内任意位置
 God.Wind.PathwayWord,疾行者
 God.Wind.Saint.Name,无踵之足
@@ -230,7 +230,7 @@ God.Yellow.Outside1,在地图上留下【黄印】，最多 2 格；印上的单
 God.Yellow.Outside2,在地图上留下【黄印】，最多 3 格
 God.Yellow.Outside3,在地图上留下【黄印】，最多 6 格
 God.Yellow.Outside4,黄印会自己传染给经过的单位
-God.Yellow.Outside5,获得飞行与双翼（⭐ 全途径通用；黄印的翼是褴褛之翼）
+God.Yellow.Outside5,获得飞行与双翼（全途径通用；黄印的翼是褴褛之翼）
 God.Yellow.Outside6,任一带黄印的单位可被强制召唤到身边
 God.Yellow.PathwayWord,诵读者
 God.Yellow.Saint.Name,复诵之口
@@ -260,7 +260,7 @@ God.Yog.Outside1,在地图上留下传送门，最多 2 扇
 God.Yog.Outside2,在地图上留下传送门，最多 3 扇
 God.Yog.Outside3,在地图上留下传送门，最多 6 扇
 God.Yog.Outside4,门可以承载他人通过（此前只能自己走）
-God.Yog.Outside5,获得飞行与双翼（⭐ 全途径通用；门之钥的翼是光翼）
+God.Yog.Outside5,获得飞行与双翼（全途径通用；门之钥的翼是光翼）
 God.Yog.Outside6,瞬移到地图上任意可以站单位的位置
 God.Yog.PathwayWord,旅行家
 God.Yog.Saint.Name,黄金瞳
@@ -271,7 +271,7 @@ God.Yog.Saint2.Name,颖悟
 God.Yog.Saint3.Effect,每回合开始时看穿一名敌军的下一次行动：使其本回合造成的伤害降低 20%，且我方对其的首次攻击无视规避
 God.Yog.Saint3.Name,洞见
 God.Yog.SaintTitle,记录官
-God.Yog.Signature.Effect,使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，跳过全部准备回合。⚠️ 不能选中与本术式同名的术式。【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备
+God.Yog.Signature.Effect,使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，跳过全部准备回合。⚠ 不能选中与本术式同名的术式。【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备
 God.Yog.Signature.Name,无锁之门·汝之所持即吾所持
 God.Yog.Trait,无始无终·万门同枢
 God.Yog.WingDesc,两扇由门缝里漏出来的光凝成的翼

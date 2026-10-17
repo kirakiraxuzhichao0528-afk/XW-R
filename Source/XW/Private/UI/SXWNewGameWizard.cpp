@@ -211,7 +211,8 @@ void SXWNewGameWizard::SetPage(int32 NewPage)
 TSharedRef<SWidget> SXWNewGameWizard::BuildStepHeader()
 {
 	// ⭐ 页序：地图 · 规则 · 美术（用户 2026-09-17 定）
-	static const FText Labels[PageCount] =
+	// 每次现取：编辑器进程跨多次运行常驻，静态缓存会停在第一次的语言
+	const FText Labels[PageCount] =
 	{
 		XWText::Get(TEXT("NewGameWizard.StepMap")),
 		XWText::Get(TEXT("NewGameWizard.StepRules")),

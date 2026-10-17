@@ -167,7 +167,7 @@ Enum.EBuildBlockReason.AlreadyHave,すでにある
 Enum.EBuildBlockReason.DistrictSlots,区域の枠が足りない
 Enum.EBuildBlockReason.None,可能
 Enum.EBuildBlockReason.NotUnlocked,研究が足りない
-Enum.EBuildBlockReason.Other,⚠️ その他
+Enum.EBuildBlockReason.Other,⚠ その他
 Enum.EBuildBlockReason.Placement,位置が不正
 Enum.EBuildBlockReason.Prerequisite,前提が欠けている
 Enum.EBuildBlockReason.Resources,資源が足りない

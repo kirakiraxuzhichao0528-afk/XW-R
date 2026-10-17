@@ -39,4 +39,10 @@ namespace XWNames
 
 	/** ⭐ 抽一个名字。⚠️ 走传入的流 —— 同种子必出同一串 */
 	XWCORE_API FString Roll(FRandomStream& Stream);
+
+	/**
+	 * 存下来的名字换成当前语言：是名字表（或亚当、夏娃）在任一语言里的写法，就给当前语言的写法；
+	 * 玩家自己起的名字照原样。出生池的名字是捏人那一刻的语言，开局投放和工坊显示时用（2026-10-17 用户定）
+	 */
+	XWCORE_API FString Localize(const FString& Name);
 }
