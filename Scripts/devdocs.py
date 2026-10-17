@@ -485,6 +485,17 @@ def check_backbones(cards, usage, rep):
                 rep.warn(where, f'代码{want}了骨架 {bid}，卡头只写了「{have}」')
 
 
+def check_redo_flags(cards, rep):
+    """C0-16 不做两遍：挂起里定了要重构 / 重写 / 重做，卡头却还标「保留」→ 警告（2026-10-18 剧情引擎 Q-076 就是这样漏的）"""
+    for c in cards:
+        if c.kind != 'system' or c.data.get('refactor') != '保留':
+            continue
+        for line in section(c.body, '挂起'):
+            if ISSUE_LINE_RE.match(line) and re.search(r'重构|重写|(?:体系|系统|整体|全部)\S{0,6}重做', line):
+                rep.warn(rel(c.path), f'挂起里写着要重构 / 重写（{line.strip()[:40]}…），卡头 refactor 还是「保留」：定了要重写就改成「重做」并在计划表加一行（C0-16）')
+                break
+
+
 def gen_backbones(cards, usage, here):
     bones = sorted((c for c in cards if c.kind == 'BONE'), key=lambda b: b.id)
     systems = sorted((c for c in cards if c.kind == 'system'), key=lambda c: c.id)
@@ -1110,6 +1121,7 @@ def main():
         draft_backbones(cards, usage)
         return 0
     check_backbones(cards, usage, rep)
+    check_redo_flags(cards, rep)
 
     outputs = generated(cards, claims, unclaimed, units, issues, cp, usage)
     stale = []
