@@ -41,6 +41,7 @@
 | [AGENT.Decrees](AGENT/神令.md) | BASE.Data、BASE.Text、OUTER.Creeds | AGENT.Protagonist、AGENT.Rituals、LAND.Policy、YOG.Oracles | 3 |
 | [AGENT.Equipment](AGENT/装备与打造.md) | AGENT.Appeasement、BASE.Chronicle、BASE.Data、BASE.Items、BASE.Text、LAND.Districts、LAND.Improvements、LAND.Monsters、LAND.Progress、LAND.Resources | BASE.Combat、LAND.Projects、OUTER.Skills | 10 |
 | [AGENT.Exploration](AGENT/探索.md) | — | — | — |
+| [AGENT.Obedience](AGENT/听令.md) | — | — | — |
 | [AGENT.Protagonist](AGENT/主角能力.md) | AGENT.Decrees、AGENT.Truth、BASE.Chronicle、BASE.Combat、BASE.Data、BASE.Movement、BASE.Relations、BASE.Text、BASE.Weights、LAND.Diplomacy | — | 10 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) | AGENT.Decrees、BASE.Combat、BASE.CombatState、BASE.Data、BASE.Experience、BASE.Items、BASE.Text、LAND.Governor、LAND.Monsters、LAND.Resources | LAND.Serenity、YOG.Oracles | 10 |
 | [AGENT.Sequence](AGENT/序列与晋升.md) | AGENT.Appeasement、BASE.Chronicle、BASE.Data、BASE.Items、BASE.Text、OUTER.Pathways、OUTER.Skills、YOG.Gods | BASE.Combat、YOG.Clamor | 8 |

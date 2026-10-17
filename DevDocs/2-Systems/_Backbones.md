@@ -12,7 +12,7 @@
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 5 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 8 | 15 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 9 | 15 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 39 |
@@ -24,6 +24,7 @@
 | [AGENT.Appeasement](AGENT/安抚物.md) |  |  |  | 读 |  |  |  |  |
 | [AGENT.Decrees](AGENT/神令.md) |  | 旧 |  |  |  |  |  |  |
 | [AGENT.Equipment](AGENT/装备与打造.md) |  |  | 写 | 读写 |  |  | 旧 | 旧 |
+| [AGENT.Obedience](AGENT/听令.md) |  |  |  |  | 读写 |  |  |  |
 | [AGENT.Protagonist](AGENT/主角能力.md) |  | 旧 | 写 |  |  |  |  | 旧 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) |  | 旧 | 旧 | 读写 |  |  |  | 旧 |
 | [AGENT.Sequence](AGENT/序列与晋升.md) |  |  | 写 | 读写 |  |  | 本身·读 |  |
