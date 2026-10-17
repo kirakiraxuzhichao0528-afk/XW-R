@@ -124,6 +124,18 @@ Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中�
 Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
 Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
 Serenity,bRogueEnabled,Yes,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
+Serenity,MoraleBase,50,民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 = 这个 + 下面几项，夹在 0~100；城的民心 = 市民心气的平均
+Serenity,MoraleIdentity,0.3,对本国认同：+ 这个 ×（认同 − MoraleIdentityPivot）
+Serenity,MoraleIdentityPivot,50,认同的支点
+Serenity,MoraleLoyaltyKing,0.2,对王忠诚：+ 这个 ×（忠诚 − MoraleLoyaltyPivot）
+Serenity,MoraleLoyaltyGovernor,0.2,对本城城主忠诚（王兼城主只算一次）
+Serenity,MoraleLoyaltyPivot,30,忠诚的支点
+Serenity,MoraleJoy,0.5,心境：+ 喜悦 × 这个
+Serenity,MoraleGrief,0.3,− 悲痛 × 这个
+Serenity,MoraleAnger,0.3,− 愤怒 × 这个
+Serenity,MoraleTerror,0.3,− 恐惧 × 这个
+Serenity,MoraleDespair,0.5,− 绝望 × 这个
+Serenity,JoyPerAmenityShare,10,设施来源（奇珍、建筑、神迹、信条、祈愿）每年给市民的喜悦：每人 + 这个 × 份额，份额 = 来源合计 ÷ ⌈人口 ÷ 2⌉（用户定乙）
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由

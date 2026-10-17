@@ -12,7 +12,7 @@ flowchart LR
     LAND_Governor["王与城主<br/>LAND.Governor"]
     LAND_Loyalty["忠诚度<br/>LAND.Loyalty"]
     LAND_Production["生产<br/>LAND.Production"]
-    LAND_Serenity["安宁度<br/>LAND.Serenity"]
+    LAND_Serenity["民心<br/>LAND.Serenity"]
   end
   subgraph G_LAND_Diplomacy["外交"]
     LAND_Diplomacy["外交<br/>LAND.Diplomacy"]
@@ -60,7 +60,6 @@ flowchart LR
   class LAND_Production redo
   class LAND_Progress redo
   class LAND_Projects drop
-  class LAND_Serenity drop
   class LAND_TileActions drop
   class LAND_Wonders redo
 ```

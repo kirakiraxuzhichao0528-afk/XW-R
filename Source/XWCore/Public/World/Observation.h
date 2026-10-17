@@ -240,7 +240,8 @@ struct FCityObservation
 	float Housing = 0.0f;
 	float Loyalty = 0.0f;
 	FString LoyaltyLevel;
-	float SerenitySurplus = 0.0f;
+	/** 民心 0~100（1e-1 起取代安宁盈余） */
+	float Morale = 50.0f;
 	FString SerenityLevel;
 	FYields Yields;
 	/** 本文明国库（买东西看） */

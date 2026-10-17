@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Network.h"
+#include "Core/XWData.h"
 #include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/Creeds.h"
@@ -49,58 +51,70 @@ const TCHAR* GetSerenityLevelName(ESerenityLevel Level)
 	}
 }
 
-FSerenityEffect GetSerenityEffect(ESerenityLevel Level)
+namespace
 {
-	// ⭐⭐ 全部是《风云变幻》的原值（2026-09-21 联网查证，非记忆）。
-	//
-	// ⚠️⚠️ 与原版不同的两处，别拿错：
-	//   ① 太平 / 安宁在这里是「**所有**产出」—— 原版是「非食物 + 增长」两件事
-	//   ② 疯乱是 **−40%** —— 原版是 −60%
-	FSerenityEffect Effect;
-	switch (Level)
+	/** `MoraleTiers.csv` 的一行（按档位顺序） */
+	struct FMoraleTierRow
 	{
-	case ESerenityLevel::Peace:
-		Effect.AllYieldMultiplier = 1.20f;
-		break;
-	case ESerenityLevel::Serene:
-		Effect.AllYieldMultiplier = 1.10f;
-		break;
-	case ESerenityLevel::Calm:
-		break;                                  // 无奖惩
-	case ESerenityLevel::Uneasy:
-		Effect.NonFoodMultiplier = 0.90f;
-		Effect.GrowthMultiplier  = 0.85f;
-		break;
-	case ESerenityLevel::Fearful:
-		Effect.NonFoodMultiplier = 0.80f;
-		Effect.GrowthMultiplier  = 0.70f;
-		break;
-	case ESerenityLevel::Turmoil:
-		Effect.NonFoodMultiplier = 0.70f;
-		Effect.bSpawnsRogue      = true;
-		break;
-	case ESerenityLevel::Frenzy:
-		Effect.NonFoodMultiplier = 0.60f;
-		Effect.bSpawnsRogue      = true;
-		break;
-	default:
-		break;
+		ESerenityLevel Level = ESerenityLevel::Calm;
+		float MinMorale = 0.0f;
+		FSerenityEffect Effect;
+	};
+
+	TArray<FMoraleTierRow>& MoraleTiers() { static TArray<FMoraleTierRow> T; return T; }
+	bool& MoraleTiersLoaded() { static bool b = false; return b; }
+
+	/** 读 `MoraleTiers.csv`（重做落地 1e-1）：七档都要有，分界线从高档到低档递减 */
+	void LoadMoraleTiers(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("Rogue") };
+		FXWCsvTable T;
+		TArray<FMoraleTierRow> Out;
+		MoraleTiersLoaded() = true;
+		if (XWData::LoadCsv(TEXT("MoraleTiers.csv"), Required, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FMoraleTierRow R;
+				if (!XWData::ParseEnumCell(T, Row, TEXT("Level"), &GetSerenityLevelId, R.Level, OutErrors)) { continue; }
+				bool bOk = XWData::ParseFloat(T, Row, T.FindColumn(TEXT("MinMorale")), R.MinMorale, OutErrors);
+				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("AllYield")), R.Effect.AllYieldMultiplier, OutErrors);
+				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("NonFood")), R.Effect.NonFoodMultiplier, OutErrors);
+				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Growth")), R.Effect.GrowthMultiplier, OutErrors);
+				bOk &= XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Rogue")), R.Effect.bSpawnsRogue, OutErrors);
+				if (bOk) { Out.Add(R); }
+			}
+		}
+		Out.Sort([](const FMoraleTierRow& A, const FMoraleTierRow& B) { return A.Level < B.Level; });
+		for (int32 L = 0; L < (int32)ESerenityLevel::Num; ++L)
+		{
+			if (!Out.IsValidIndex(L) || Out[L].Level != (ESerenityLevel)L) { OutErrors.Add(FString::Printf(TEXT("MoraleTiers.csv needs exactly one row per level (missing %s)"), GetSerenityLevelId((ESerenityLevel)L))); break; }
+			if (L > 0 && Out[L].MinMorale >= Out[L - 1].MinMorale) { OutErrors.Add(TEXT("MoraleTiers.csv MinMorale must decrease from Peace to Frenzy")); }
+		}
+		MoraleTiers() = MoveTemp(Out);
 	}
-	return Effect;
+
+	const TArray<FMoraleTierRow>& GetMoraleTiers()
+	{
+		if (!MoraleTiersLoaded())
+		{
+			TArray<FString> Errors;
+			LoadMoraleTiers(Errors);
+			XWData::LogErrors(TEXT("MoraleTiers"), Errors);
+		}
+		return MoraleTiers();
+	}
+
+	FXWDataTableRegistrar GMoraleTiers(TEXT("MoraleTiers"), [](TArray<FString>& OutErrors) { LoadMoraleTiers(OutErrors); });
 }
 
-ESerenityLevel FCitySerenity::GetLevel() const
+FSerenityEffect GetSerenityEffect(ESerenityLevel Level)
 {
-	const float Surplus = GetSurplus();
-
-	// ⚠️ 阈值按**风云变幻**：太平要 ≥5（原版只要 ≥3），安宁是 3~4（原版 1~2）
-	if (Surplus >= 5.0f)  { return ESerenityLevel::Peace;   }
-	if (Surplus >= 3.0f)  { return ESerenityLevel::Serene;  }
-	if (Surplus >= 0.0f)  { return ESerenityLevel::Calm;    }
-	if (Surplus >= -2.0f) { return ESerenityLevel::Uneasy;  }
-	if (Surplus >= -4.0f) { return ESerenityLevel::Fearful; }
-	if (Surplus >= -6.0f) { return ESerenityLevel::Turmoil; }
-	return ESerenityLevel::Frenzy;
+	for (const FMoraleTierRow& Row : GetMoraleTiers())
+	{
+		if (Row.Level == Level) { return Row.Effect; }
+	}
+	return FSerenityEffect();
 }
 
 namespace XWSerenity
@@ -259,14 +273,100 @@ int32 TickSerenityRogues(FXWWorld& World)
 	// 按注册表槽位顺序 —— 确定性
 	for (FCityHandle CityHandle : Cities)
 	{
-		const FCitySerenity Serenity = ComputeCitySerenity(CityHandle, World);
-		if (!GetSerenityEffect(Serenity.GetLevel()).bSpawnsRogue) { continue; }
+		if (!GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).bSpawnsRogue) { continue; }
 
 		// 掷一次 —— 走世界的模拟流，同种子必得同结果；一座城一回合最多一个
 		if (World.GetRandom(EXWRandom::Serenity).FRand() >= World.SerenityParams.RogueChancePerTurn) { continue; }
 		if (SpawnRogue(World, CityHandle).IsSet()) { ++Count; }
 	}
 	return Count;
+}
+
+ESerenityLevel GetMoraleLevel(float Morale)
+{
+	for (const FMoraleTierRow& Row : GetMoraleTiers())   // 高档在前
+	{
+		if (Morale >= Row.MinMorale) { return Row.Level; }
+	}
+	return ESerenityLevel::Frenzy;
+}
+
+float GetCitizenMorale(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ, FPersonHandle King, FPersonHandle Governor, float* OutStances, float* OutMoods)
+{
+	const FSerenityParams& P = World.SerenityParams;
+	const FNetNode Me = FNetNode::Of(Person), Self = FNetNode::MakeSelf();
+	// 还没有这一项（立场每年才写，刚出生、刚换君主时还没有）就按支点算：不加不减
+	auto StanceOr = [&World, Me](const TCHAR* Kind, FNetNode Target, float Pivot)
+	{
+		const FRelationTie* Tie = XWNetwork::FindTie(World, Me, Target);
+		const FName K(Kind);
+		return Tie && Tie->Values.ContainsByPredicate([K](const FRelationValue& V) { return V.Kind == K; }) ? Tie->Get(K) : Pivot;
+	};
+	float Stances = 0.0f;
+	if (Civ.IsSet()) { Stances += P.MoraleIdentity * (StanceOr(TEXT("Identification"), FNetNode::Of(Civ), P.MoraleIdentityPivot) - P.MoraleIdentityPivot); }
+	if (King.IsSet() && King != Person) { Stances += P.MoraleLoyaltyKing * (StanceOr(TEXT("Loyalty"), FNetNode::Of(King), P.MoraleLoyaltyPivot) - P.MoraleLoyaltyPivot); }
+	if (Governor.IsSet() && Governor != Person && Governor != King) { Stances += P.MoraleLoyaltyGovernor * (StanceOr(TEXT("Loyalty"), FNetNode::Of(Governor), P.MoraleLoyaltyPivot) - P.MoraleLoyaltyPivot); }
+	const float Moods = P.MoraleJoy * XWNetwork::Get(World, Me, TEXT("Joy"), Self)
+		- P.MoraleGrief * XWNetwork::Get(World, Me, TEXT("Grief"), Self)
+		- P.MoraleAnger * XWNetwork::Get(World, Me, TEXT("Anger"), Self)
+		- P.MoraleTerror * XWNetwork::Get(World, Me, TEXT("Terror"), Self)
+		- P.MoraleDespair * XWNetwork::Get(World, Me, TEXT("Despair"), Self);
+	if (OutStances) { *OutStances = Stances; }
+	if (OutMoods) { *OutMoods = Moods; }
+	return FMath::Clamp(P.MoraleBase + Stances + Moods, 0.0f, 100.0f);
+}
+
+FCityMorale ComputeCityMorale(FCityHandle CityHandle, const FXWWorld& World)
+{
+	FCityMorale Out;
+	Out.Value = World.SerenityParams.MoraleBase;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (City)
+	{
+		const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+		float Sum = 0.0f, Stances = 0.0f, Moods = 0.0f;
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster()) { continue; }
+			float S = 0.0f, M = 0.0f;
+			Sum += GetCitizenMorale(World, H, City->Civilization, King, City->Governor, &S, &M);
+			Stances += S;
+			Moods += M;
+			++Out.Citizens;
+		}
+		if (Out.Citizens > 0)
+		{
+			Out.Value = Sum / Out.Citizens;
+			Out.FromStances = Stances / Out.Citizens;
+			Out.FromMoods = Moods / Out.Citizens;
+		}
+	}
+	Out.Level = Out.Citizens > 0 ? GetMoraleLevel(Out.Value) : ESerenityLevel::Calm;
+	return Out;
+}
+
+void TickYearAmenities(FXWWorld& World)
+{
+	FRelationWriteOptions Options;
+	Options.Reason = TEXT("Amenities");
+	Options.MergeTurns = 1 << 20;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || City->Citizens.Num() == 0) { continue; }
+		const float Joy = World.SerenityParams.JoyPerAmenityShare * ComputeCitySerenity(CityHandle, World).GetShare();
+		if (Joy <= 0.0f) { continue; }
+		const TArray<FPersonHandle> People = City->Citizens;
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster()) { continue; }
+			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options);
+		}
+	}
 }
 
 } // namespace XWSerenity

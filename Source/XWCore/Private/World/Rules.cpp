@@ -232,7 +232,7 @@ namespace
 				const float Cost = Total(*Prayers[0]);
 				if (Budget >= Cost * Times || ((!Blood || bRelaxed) && Budget >= Cost))
 				{
-					const bool bUneasy = XWSerenity::ComputeCitySerenity(Prayers[0]->TargetCity, World).GetSurplus() < 0.0f;
+					const bool bUneasy = XWSerenity::ComputeCityMorale(Prayers[0]->TargetCity, World).Level >= ESerenityLevel::Uneasy;   // 民心不安及以下（1e-1）
 					const int32 Want = (int32)(bUneasy ? EPrayerKind::Serenity : EPrayerKind::Yield);
 					const FXWCommand* Pick = Prayers[0];
 					for (const FXWCommand* Pr : Prayers) { if (Pr->Slot == Want) { Pick = Pr; } }

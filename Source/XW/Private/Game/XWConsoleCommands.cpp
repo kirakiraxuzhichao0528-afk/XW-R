@@ -458,23 +458,23 @@ void RunSimulation(const TArray<FString>& Args)
 				const FCity* City = World.GetCities().Find(CityHandle);
 				if (!City) { continue; }
 
-				// ⭐ 安宁度读数（旧 H-98 步骤 2a）—— ⚠️ 此时**只算不接**，
-				//    产出与增长还没被它影响，打出来是为了先验公式对不对。
+				// 民心读数（1e-1）：民心、档位、立场与心境的贡献、设施来源 / 需要
 				const FCitySerenity Serenity =
 					XWSerenity::ComputeCitySerenity(CityHandle, World);
+				const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);
 
 				// ⭐ 城主读数（Q-064）—— ⚠️ 空缺是合法状态，要能一眼看出来
 				const FPerson* Governor =
 					World.GetEntities().FindPerson(City->Governor);
 
 				CityText += FString::Printf(
-					TEXT("%s%s(pop %d @ %d,%d | serenity %.0f/%.0f=%+.0f %s | lord %s)"),
+					TEXT("%s%s(pop %d @ %d,%d | morale %.1f %s stances %+.1f moods %+.1f amenities %.0f/%.0f | lord %s)"),
 					CityText.IsEmpty() ? TEXT("") : TEXT(" "),
 					*City->Name, City->GetPopulation(),
 					City->CenterTile % World.GetGrid().GetWidth(),
 					City->CenterTile / World.GetGrid().GetWidth(),
-					Serenity.GetTotal(), Serenity.Required, Serenity.GetSurplus(),
-					GetSerenityLevelId(Serenity.GetLevel()),
+					Morale.Value, GetSerenityLevelId(Morale.Level), Morale.FromStances, Morale.FromMoods,
+					Serenity.GetTotal(), Serenity.Required,
 					Governor ? *Governor->Name
 						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
 							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));

@@ -232,6 +232,18 @@ namespace
 		V.Field(TEXT("bEffectsEnabled"), P.bEffectsEnabled);
 		V.Field(TEXT("RogueChancePerTurn"), P.RogueChancePerTurn);
 		V.Field(TEXT("bRogueEnabled"), P.bRogueEnabled);
+		V.Field(TEXT("MoraleBase"), P.MoraleBase);
+		V.Field(TEXT("MoraleIdentity"), P.MoraleIdentity);
+		V.Field(TEXT("MoraleIdentityPivot"), P.MoraleIdentityPivot);
+		V.Field(TEXT("MoraleLoyaltyKing"), P.MoraleLoyaltyKing);
+		V.Field(TEXT("MoraleLoyaltyGovernor"), P.MoraleLoyaltyGovernor);
+		V.Field(TEXT("MoraleLoyaltyPivot"), P.MoraleLoyaltyPivot);
+		V.Field(TEXT("MoraleJoy"), P.MoraleJoy);
+		V.Field(TEXT("MoraleGrief"), P.MoraleGrief);
+		V.Field(TEXT("MoraleAnger"), P.MoraleAnger);
+		V.Field(TEXT("MoraleTerror"), P.MoraleTerror);
+		V.Field(TEXT("MoraleDespair"), P.MoraleDespair);
+		V.Field(TEXT("JoyPerAmenityShare"), P.JoyPerAmenityShare);
 	}
 
 	void Visit(FTradeParams& P, FXWParamVisitor& V)

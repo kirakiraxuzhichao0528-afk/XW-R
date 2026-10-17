@@ -61,7 +61,7 @@
 | [LAND.Progress](LAND/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/BoostDetector<br>XWCore: Progress/EraTypes | ProgressTree.json<br>UnlockTexts.csv<br>Params.csv#Progress | 重做 | 在跑 |
 | [LAND.Projects](LAND/区域项目.md) | 区域项目 | L3 | LAND.Districts | XWCore: World/Projects<br>XWCore: World/ProjectTypes | Projects.csv<br>Params.csv#Project | 删除 | 在跑 |
 | [LAND.Resources](LAND/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
-| [LAND.Serenity](LAND/安宁度.md) | 安宁度 | L3 | LAND.City | XWCore: World/Serenity | Params.csv#Serenity | 删除 | 在跑 |
+| [LAND.Serenity](LAND/民心.md) | 民心 | L3 | LAND.City | XWCore: World/Serenity | Params.csv#Serenity<br>MoraleTiers.csv | 保留 | 在跑 |
 | [LAND.Tile](LAND/地块.md) | 地块 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette |  | 保留 | 在跑 |
 | [LAND.TileActions](LAND/地块动作.md) | 地块动作 | L3 | LAND.Improvements | XWCore: World/UnitActions | Params.csv#UnitAction | 删除 | 在跑 |
 | [LAND.Trade](LAND/商路.md) | 商路 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes | Params.csv#Trade | 保留 | 在跑 |

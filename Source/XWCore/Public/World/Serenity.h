@@ -78,10 +78,31 @@ struct FSerenityParams
 	 * 与 `bEffectsEnabled` 分开：那个只管产出与增长的奖惩。
 	 */
 	bool bRogueEnabled;
+
+	// --- 民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 0~100，城的民心是平均 ---
+	float MoraleBase = 50.0f;
+	/** 对本国认同的权重与支点：+ 权重 ×（认同 − 支点） */
+	float MoraleIdentity = 0.3f;
+	float MoraleIdentityPivot = 50.0f;
+	/** 对王、对本城城主忠诚的权重与支点 */
+	float MoraleLoyaltyKing = 0.2f;
+	float MoraleLoyaltyGovernor = 0.2f;
+	float MoraleLoyaltyPivot = 30.0f;
+	/** 心境：+ 喜悦 × 这个，− 悲痛 / 愤怒 / 恐惧 / 绝望 × 各自的 */
+	float MoraleJoy = 0.5f;
+	float MoraleGrief = 0.3f;
+	float MoraleAnger = 0.3f;
+	float MoraleTerror = 0.3f;
+	float MoraleDespair = 0.5f;
+	/** 设施来源改成每年给市民的喜悦（用户定乙）：每人 + 这个数 × 份额，份额 = 来源合计 ÷ ⌈人口 ÷ 2⌉ */
+	float JoyPerAmenityShare = 10.0f;
 };
 
 
-/** ⭐ 安宁度的七档。⚠️ 命名由用户 2026-09-21 定，别改 */
+/**
+ * ⭐ 民心的七档（原安宁度）。⚠️ 命名由用户 2026-09-21 定，别改。
+ * 1e-1 起按城的民心（0~100）分档，分界线与每档的效果在 `MoraleTiers.csv`（下面注释里的盈余是旧口径）
+ */
 enum class ESerenityLevel : uint8
 {
 	Peace = 0,   // 太平 —— 盈余 ≥5
@@ -125,7 +146,18 @@ struct FSerenityEffect
 XWCORE_API FSerenityEffect GetSerenityEffect(ESerenityLevel Level);
 
 
-/** ⭐ 一座城这一回合的安宁度账 —— 逐项可见，给面板与调试 */
+/** 城的民心（重做落地 1e-1）：市民心气的平均与分档 */
+struct FCityMorale
+{
+	float Value = 50.0f;
+	int32 Citizens = 0;
+	/** 平均里立场（认同、忠诚）与心境各占多少（相对基础的偏移） */
+	float FromStances = 0.0f;
+	float FromMoods = 0.0f;
+	ESerenityLevel Level = ESerenityLevel::Calm;
+};
+
+/** ⭐ 一座城的设施来源账（原安宁度；1e-1 起不再直接定档，每年按份额给市民喜悦）—— 逐项可见，给面板与调试 */
 struct FCitySerenity
 {
 	/** ⭐ 文明的奢侈资源给的（⚠️ 全文明共享同一份） */
@@ -154,11 +186,9 @@ struct FCitySerenity
 
 	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromCreeds + FromLandmarks + FromRituals; }
 
-	/** ⭐ 盈余（负数 = 缺口） */
-	float GetSurplus() const { return GetTotal() - Required; }
+	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；1e-1 起只用来算每年给市民的喜悦） */
+	float GetShare() const { return Required > 0.0f ? GetTotal() / Required : 0.0f; }
 
-	/** ⚠️ 要导出：`XW` 模块（控制台读数、面板）跨模块调它 */
-	XWCORE_API ESerenityLevel GetLevel() const;
 };
 
 
@@ -194,4 +224,21 @@ namespace XWSerenity
 	 * @return 这一回合新失控了几个人
 	 */
 	XWCORE_API int32 TickSerenityRogues(FXWWorld& World);
+
+	/** 民心的一档：分界线（城的民心 ≥ 这个就是这一档）与效果，`MoraleTiers.csv` */
+	XWCORE_API ESerenityLevel GetMoraleLevel(float Morale);
+
+	/**
+	 * 一个市民的心气（0~100）：基础 + 对本国的认同 + 对王、本城城主的忠诚 + 心境（关系网络里的数，立场与人际写）；
+	 * 认同、忠诚还没有时按支点算（不加不减）。
+	 * OutStances / OutMoods：立场、心境两部分各贡献多少（给读数）
+	 */
+	XWCORE_API float GetCitizenMorale(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ, FPersonHandle King, FPersonHandle Governor,
+		float* OutStances = nullptr, float* OutMoods = nullptr);
+
+	/** 城的民心：城里活着的市民心气的平均；没人算平静 */
+	XWCORE_API FCityMorale ComputeCityMorale(FCityHandle City, const FXWWorld& World);
+
+	/** 每年：设施来源改成给市民的喜悦（用户定乙）。年头由 `FXWWorld` 判断，见关系网络卡「模块分工」 */
+	XWCORE_API void TickYearAmenities(FXWWorld& World);
 }

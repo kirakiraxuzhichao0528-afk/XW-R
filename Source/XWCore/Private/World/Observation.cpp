@@ -1356,9 +1356,9 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.Housing = City->Housing;
 	Out.Loyalty = City->Loyalty;
 	Out.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
-	const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(CityHandle, World);
-	Out.SerenitySurplus = Serenity.GetSurplus();
-	Out.SerenityLevel = GetSerenityLevelName(Serenity.GetLevel());
+	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心（1e-1）
+	Out.Morale = Morale.Value;
+	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
 	Out.Yields = World.ComputeCityYields(CityHandle);
 	if (const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = Civ->Treasury; }
 	Out.Queue = City->ProductionQueue;
@@ -1462,7 +1462,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		S.Handle = H;
 		S.Population = City->GetPopulation();
 		S.LoyaltyLevel = GetLoyaltyLevelName(GetLoyaltyLevel(City->Loyalty));
-		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCitySerenity(H, World).GetLevel());
+		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCityMorale(H, World).Level);
 		S.bUnrest = City->UnrestGod.IsSet();
 		S.bEngaged = XWCityDefense::IsEngaged(World, H);
 		if (City->ProductionQueue.Num() > 0) { S.QueueHead = City->ProductionQueue[0].Describe(); }
@@ -1983,8 +1983,8 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	Me->SetNumberField(TEXT("housing"), Round1(Obs.Housing));
 	Me->SetNumberField(TEXT("loyalty"), Round1(Obs.Loyalty));
 	Me->SetStringField(TEXT("loyaltyLevel"), Obs.LoyaltyLevel);
-	Me->SetNumberField(TEXT("serenitySurplus"), Round1(Obs.SerenitySurplus));
-	Me->SetStringField(TEXT("serenityLevel"), Obs.SerenityLevel);
+	Me->SetNumberField(TEXT("morale"), Round1(Obs.Morale));
+	Me->SetStringField(TEXT("moraleLevel"), Obs.SerenityLevel);
 	TSharedRef<FJsonObject> Yields = MakeShared<FJsonObject>();
 	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Yields->SetNumberField(GetYieldName((EYieldType)Y), Round1(Obs.Yields.Get((EYieldType)Y))); }
 	Me->SetObjectField(TEXT("yields"), Yields);
@@ -2335,7 +2335,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		if (City) { O->SetStringField(TEXT("governor"), PersonName(World, City->Governor)); }
 		O->SetNumberField(TEXT("population"), S.Population);
 		O->SetStringField(TEXT("loyaltyLevel"), S.LoyaltyLevel);
-		O->SetStringField(TEXT("serenityLevel"), S.SerenityLevel);
+		O->SetStringField(TEXT("moraleLevel"), S.SerenityLevel);
 		if (S.bUnrest) { O->SetBoolField(TEXT("unrest"), true); }
 		if (S.bEngaged) { O->SetBoolField(TEXT("engaged"), true); }
 		if (!S.QueueHead.IsEmpty()) { O->SetStringField(TEXT("building"), S.QueueHead); }

@@ -1912,8 +1912,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//   `bEffectsEnabled` 关着时安宁度照算、读数照打，但一个数都不动（玩家介入 B-a 起打开）。见 `Serenity.h`。
 	if (SerenityParams.bEffectsEnabled)
 	{
-		const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(City, *this);
-		const FSerenityEffect Effect = GetSerenityEffect(Serenity.GetLevel());
+		const FSerenityEffect Effect = GetSerenityEffect(XWSerenity::ComputeCityMorale(City, *this).Level);   // 民心分档（1e-1）
 
 		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
 		{
@@ -2356,9 +2355,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		float ExternalGrowth = XWWonder::GetGrowthMultiplier(*this, CityHandle);   // 悬圃（2026-09-26）
 		if (SerenityParams.bEffectsEnabled)
 		{
-			const FCitySerenity Serenity =
-				XWSerenity::ComputeCitySerenity(CityHandle, *this);
-			ExternalGrowth *= GetSerenityEffect(Serenity.GetLevel()).GrowthMultiplier;
+			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）
 		}
 		if (const FCity* LoyaltyCity = Cities.Find(CityHandle))
 		{
@@ -2473,6 +2470,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	{
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
+		XWSerenity::TickYearAmenities(*this);   // 民心：设施来源改成给市民的喜悦（1e-1）
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 	}

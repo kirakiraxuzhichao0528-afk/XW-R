@@ -39,7 +39,7 @@
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 
-## 删除（15）
+## 删除（14）
 
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
@@ -52,7 +52,6 @@
 - [LAND.Loyalty](LAND/忠诚度.md) 忠诚度 · 在跑
 - [LAND.Policy](LAND/政体与政令.md) 政体与政令 · 在跑
 - [LAND.Projects](LAND/区域项目.md) 区域项目 · 在跑
-- [LAND.Serenity](LAND/安宁度.md) 安宁度 · 在跑
 - [LAND.TileActions](LAND/地块动作.md) 地块动作 · 在跑
 - [OUTER.Creeds](OUTER/万神殿信条.md) 万神殿信条 · 在跑
 - [YOG.Wandering](YOG/游荡.md) 游荡 · 在跑
@@ -61,7 +60,7 @@
 
 （无）
 
-## 保留（40）
+## 保留（41）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
@@ -94,6 +93,7 @@
 - [LAND.Landmarks](LAND/神迹.md) 神迹 · 在跑
 - [LAND.MapGen](LAND/地图生成.md) 地图生成 · 在跑
 - [LAND.Resources](LAND/资源.md) 资源 · 在跑
+- [LAND.Serenity](LAND/民心.md) 民心 · 在跑
 - [LAND.Tile](LAND/地块.md) 地块 · 在跑
 - [LAND.Trade](LAND/商路.md) 商路 · 在跑
 - [LAND.Yields](LAND/产出.md) 产出 · 在跑

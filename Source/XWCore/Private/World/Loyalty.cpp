@@ -215,9 +215,8 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	//
 	//   ⭐ 文明6 原值（风云变幻）。⚠️ 只有五档有值 —— 骚动 / 疯乱不比惶惑扣得多。
 	{
-		const FCitySerenity Serenity = XWSerenity::ComputeCitySerenity(CityHandle, World);
 		float Value = 0.0f;
-		switch (Serenity.GetLevel())
+		switch (XWSerenity::ComputeCityMorale(CityHandle, World).Level)   // 民心分档（1e-1；忠诚度 1e-2 整个换掉）
 		{
 		case ESerenityLevel::Peace:   Value = +6.0f; break;
 		case ESerenityLevel::Serene:  Value = +3.0f; break;

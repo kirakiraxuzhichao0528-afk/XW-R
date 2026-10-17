@@ -55,7 +55,7 @@
 | [LAND.Progress](../2-Systems/LAND/星位图.md) | LAND | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
 | [LAND.Projects](../2-Systems/LAND/区域项目.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Resources](../2-Systems/LAND/资源.md) | LAND | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
-| [LAND.Serenity](../2-Systems/LAND/安宁度.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
+| [LAND.Serenity](../2-Systems/LAND/民心.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Tile](../2-Systems/LAND/地块.md) | LAND | 在跑 | 保留 | [UI.Lens](UI/透镜.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.TileActions](../2-Systems/LAND/地块动作.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Trade](../2-Systems/LAND/商路.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
