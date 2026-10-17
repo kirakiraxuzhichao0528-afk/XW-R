@@ -72,7 +72,6 @@ enum class EGodState : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetGodStateName(EGodState State);
 
 
 /**
@@ -115,7 +114,6 @@ enum class EGodPresence : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetGodPresenceName(EGodPresence Presence);
 
 
 /**

@@ -29,17 +29,6 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 	}
 }
 
-const TCHAR* GetPurchaseCurrencyName(EPurchaseCurrency Currency)
-{
-	switch (Currency)
-	{
-	case EPurchaseCurrency::Gold:     return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Gold"));
-	case EPurchaseCurrency::Faith:    return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Faith"));
-	case EPurchaseCurrency::Divinity: return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Divinity"));
-	default:                          return XWText::Ptr(TEXT("Enum.EPurchaseCurrency.Default"));
-	}
-}
-
 const TCHAR* GetProductionResultName(EProductionResult Result)
 {
 	switch (Result)

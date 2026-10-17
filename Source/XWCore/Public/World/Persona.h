@@ -165,14 +165,6 @@ namespace XWPersona
 	XWCORE_API float Score(const FPersonaStats& Stats, EPersonaContest Kind,
 		const FPersonaParams& Params);
 
-	/**
-	 * ⭐⭐ 打一场人格对抗。
-	 *
-	 * ⚠️ 双方都得**站得起来**（⭐ 重伤的人不参加辩论）。
-	 * ⚠️ 输家掉一点理性 —— ⭐ 那笔理性**回犹格的池子**，守恒不破。
-	 */
-	XWCORE_API FPersonaOutcome Contest(FPersonHandle Challenger,
-		FPersonHandle Defender, EPersonaContest Kind, FXWWorld& World);
 
 	/**
 	 * ⭐ 换掉判定器。⚠️ 传空的 `TFunction` 恢复占位判定。

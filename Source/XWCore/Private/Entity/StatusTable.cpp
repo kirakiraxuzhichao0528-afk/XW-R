@@ -3,21 +3,6 @@
 #include "Entity/StatusTable.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetStatusKindName(EStatusKind Kind)
-{
-	switch (Kind)
-	{
-	case EStatusKind::Control:      return XWText::Ptr(TEXT("Enum.EStatusKind.Control"));
-	case EStatusKind::DamageState:  return XWText::Ptr(TEXT("Enum.EStatusKind.DamageState"));
-	case EStatusKind::DamageTag:    return XWText::Ptr(TEXT("Enum.EStatusKind.DamageTag"));
-	case EStatusKind::ActionOutput: return XWText::Ptr(TEXT("Enum.EStatusKind.ActionOutput"));
-	case EStatusKind::Recovery:     return XWText::Ptr(TEXT("Enum.EStatusKind.Recovery"));
-	case EStatusKind::Marker:       return XWText::Ptr(TEXT("Enum.EStatusKind.Marker"));
-	case EStatusKind::Group:        return XWText::Ptr(TEXT("Enum.EStatusKind.Group"));
-	default:                        return XWText::Ptr(TEXT("Enum.EStatusKind.Default"));
-	}
-}
-
 namespace XWStatusTable
 {
 

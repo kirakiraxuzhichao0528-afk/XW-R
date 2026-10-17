@@ -10,46 +10,6 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetClamorSourceName(EClamorSource Source)
-{
-	switch (Source)
-	{
-	case EClamorSource::Pantheon:        return XWText::Ptr(TEXT("Enum.EClamorSource.Pantheon"));
-	case EClamorSource::Rogue:           return XWText::Ptr(TEXT("Enum.EClamorSource.Rogue"));
-	case EClamorSource::QuasiGods:      return XWText::Ptr(TEXT("Enum.EClamorSource.QuasiGods"));
-	case EClamorSource::OracleTasks:     return XWText::Ptr(TEXT("Enum.EClamorSource.OracleTasks"));
-	case EClamorSource::GodPower:        return XWText::Ptr(TEXT("Enum.EClamorSource.GodPower"));
-	case EClamorSource::Sacrifice:       return XWText::Ptr(TEXT("Enum.EClamorSource.Sacrifice"));
-	case EClamorSource::Story:           return XWText::Ptr(TEXT("Enum.EClamorSource.Story"));
-	case EClamorSource::Protagonist:     return XWText::Ptr(TEXT("Enum.EClamorSource.Protagonist"));
-	default:                             return XWText::Ptr(TEXT("Enum.EClamorSource.Default"));
-	}
-}
-
-bool IsClamorSourceLive(EClamorSource Source)
-{
-	// ⚠️⚠️ 这几项**现在恒为 0** —— 它们依赖的动作还不存在。
-	//
-	//   ⭐ 面板据此标出"还没接"：一个读 0 的来源摆在面板上，
-	//      比它根本不存在要好 —— 前者是"还没接"，
-	//      ⚠️ 后者是"没人记得有这回事"，而那正是这个项目挖出八个休眠件的成因。
-	switch (Source)
-	{
-	case EClamorSource::OracleTasks: // 任务系统 M11
-	case EClamorSource::Sacrifice:   // M11
-		return false;
-
-	// ⭐⭐ 这两项在 M6.5 接上了：
-	//    准神真的有人当了；⭐ 而「动用神力」就是**准神展开神话形态**。
-	case EClamorSource::QuasiGods:
-	case EClamorSource::GodPower:
-		return true;
-
-	default:
-		return true;
-	}
-}
-
 namespace XWClamor
 {
 

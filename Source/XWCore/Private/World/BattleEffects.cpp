@@ -67,27 +67,6 @@ const TCHAR* GetBattleEventId(EBattleEvent Value)
 	}
 }
 
-const TCHAR* GetEffectCategoryName(EEffectCategory Category)
-{
-	switch (Category)
-	{
-	case EEffectCategory::AttributeModifier: return XWText::Ptr(TEXT("Enum.EEffectCategory.AttributeModifier"));
-	case EEffectCategory::DamageModifier:    return XWText::Ptr(TEXT("Enum.EEffectCategory.DamageModifier"));
-	case EEffectCategory::HealingModifier:   return XWText::Ptr(TEXT("Enum.EEffectCategory.HealingModifier"));
-	case EEffectCategory::ActionRestriction: return XWText::Ptr(TEXT("Enum.EEffectCategory.ActionRestriction"));
-	case EEffectCategory::TargetOverride:    return XWText::Ptr(TEXT("Enum.EEffectCategory.TargetOverride"));
-	case EEffectCategory::ExtraAction:       return XWText::Ptr(TEXT("Enum.EEffectCategory.ExtraAction"));
-	case EEffectCategory::Trigger:           return XWText::Ptr(TEXT("Enum.EEffectCategory.Trigger"));
-	case EEffectCategory::Periodic:          return XWText::Ptr(TEXT("Enum.EEffectCategory.Periodic"));
-	case EEffectCategory::Interceptor:       return XWText::Ptr(TEXT("Enum.EEffectCategory.Interceptor"));
-	case EEffectCategory::Immunity:          return XWText::Ptr(TEXT("Enum.EEffectCategory.Immunity"));
-	case EEffectCategory::RuleOverride:      return XWText::Ptr(TEXT("Enum.EEffectCategory.RuleOverride"));
-	case EEffectCategory::Marker:            return XWText::Ptr(TEXT("Enum.EEffectCategory.Marker"));
-	default:                                 return XWText::Ptr(TEXT("Enum.EEffectCategory.Default"));
-	}
-}
-
-
 // ---------------------------------------------------------------------------
 // ⭐⭐ 施加：免疫 → 冲突 → 创建或更新
 // ---------------------------------------------------------------------------

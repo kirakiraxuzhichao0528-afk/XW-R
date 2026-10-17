@@ -22,17 +22,6 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetTrialName(ETrial Trial)
-{
-	switch (Trial)
-	{
-	case ETrial::Saint:     return XWText::Ptr(TEXT("Enum.ETrial.Saint"));
-	case ETrial::Angel:     return XWText::Ptr(TEXT("Enum.ETrial.Angel"));
-	case ETrial::QuasiGod: return XWText::Ptr(TEXT("Enum.ETrial.QuasiGod"));
-	default:                return XWText::Ptr(TEXT("Enum.ETrial.Default"));
-	}
-}
-
 ETrial GetRequiredTrial(ESequenceRank Rank)
 {
 	// ⭐ 只有高序列需要试炼（L5-1）——
@@ -529,60 +518,6 @@ EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Handle, FItemHandle Tra
 	return EBreakthroughResult::Ok;
 }
 
-bool SwitchPathway(FPersonHandle Handle, FPersonHandle SacrificeHandle, FXWWorld& World)
-{
-	// ⭐⭐ **转途径的代价是献祭一个「目标途径 × 同序列等级」的人**
-	//    （2026-09-04 用户更正 —— 原先写的"献祭窗口"是错的）。
-	//
-	//   ⭐ 代价因此是**具体的、有主的**：要转去黄衣，就得杀一个黄衣的同阶者，
-	//      ⚠️ 而同阶者本来就稀缺（圣徒 4 / 天使 2 / 准神 1）。
-	//   ⭐⭐ 于是转途径**不是一次自我修行，是一次对别人的攻击**。
-	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	const FPerson* Victim = World.GetEntities().FindPerson(SacrificeHandle);
-	if (!Person || !Victim || Handle == SacrificeHandle) { return false; }
-
-	// ⚠️⚠️ 2026-09-21：**转途径暂时不做**（用户定）—— ⭐ 本函数零调用方。
-	//    ⚠️ 原先这里限定「沐浴神恩之后、突破之前」那一刻，而那道门随养成废除；
-	//    ⭐⭐ 真要重新启用，**时机判据得先重定**。🔗 旧 H-94。
-
-	// ⚠️ 必须**同序列等级**
-	if (Victim->Rank != Person->Rank) { return false; }
-
-	const FName Target = World.GetPathwayOf(SacrificeHandle);
-	if (Target.IsNone() || Target == World.GetPathwayOf(Handle)) { return false; }
-
-	// --- ⚠️ 献祭：走与死亡相同的路径把理性还给犹格 ---
-	//
-	//   ⚠️⚠️ 漏掉这一步守恒当场就破 —— ⭐ 这条已经在城市崩解那里踩过。
-	//   ⭐ 而且他容纳的特质要**回到"可抢"**（用户 2026-09-04 定）。
-	ReleaseTraitsOf(SacrificeHandle, World);
-	{
-		FPerson* Dying = World.GetEntities().FindPerson(SacrificeHandle);
-		XWReason::ReturnAllReason(*Dying, World.GetReasonPool());
-	}
-	World.GetEntities().RemovePerson(SacrificeHandle);
-
-	// --- ⭐ 转过去 ---
-	//
-	//   ⚠️ 用 `AssignedPathway` 覆写推导结果 —— ⭐ 那个字段本来就是为
-	//      「这个人走的不是他文明的那条路」准备的（M6.3-1）。
-	//   ⭐ 旧途径的技能**保留**（用户定：乙）—— 技能是学过的东西，忘不掉。
-	World.GetEntities().FindPerson(Handle)->AssignedPathway = Target;
-	return true;
-}
-
-bool SetMythicForm(FPersonHandle Handle, bool bActive, FXWWorld& World)
-{
-	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person) { return false; }
-
-	// ⚠️ 只有准神有神话生物形态
-	if (Person->Rank != ESequenceRank::QuasiGod) { return false; }
-
-	Person->bMythicFormActive = bActive;
-	return true;
-}
-
 float TickMythicForms(FXWWorld& World)
 {
 	const FSequenceParams& Params = World.SequenceParams;
@@ -683,17 +618,6 @@ int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To, FXWWorld& World)
 	}
 
 	return Moved;
-}
-
-bool StoreTraitIn(FItemHandle Trait, FCityHandle City, FXWWorld& World)
-{
-	const FItemInstance* Item = World.Items.Find(Trait);
-	if (!Item) { return false; }
-
-	// ⚠️ 已经被容纳的东西不能塞进仓库 —— ⭐ 它长在人身上了
-	if (Item->Where.Place == EItemPlace::Contained) { return false; }
-
-	return XWItems::MoveTo(World, Trait, FItemLocation::InCity(City));
 }
 
 bool CanReachTrait(FPersonHandle Handle, FItemHandle Trait, const FXWWorld& World)

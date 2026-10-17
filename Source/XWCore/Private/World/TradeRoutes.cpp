@@ -16,17 +16,6 @@
 #include "World/Relations.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetTradeLegStateName(ETradeLegState State)
-{
-	switch (State)
-	{
-	case ETradeLegState::Outbound:  return XWText::Ptr(TEXT("Enum.ETradeLegState.Outbound"));
-	case ETradeLegState::Staying:   return XWText::Ptr(TEXT("Enum.ETradeLegState.Staying"));
-	case ETradeLegState::Returning: return XWText::Ptr(TEXT("Enum.ETradeLegState.Returning"));
-	default:                        return XWText::Ptr(TEXT("Enum.ETradeLegState.Default"));
-	}
-}
-
 const TCHAR* GetTradeResultName(ETradeResult Result)
 {
 	switch (Result)

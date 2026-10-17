@@ -58,7 +58,6 @@ enum class EThresholdBand : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetThresholdBandName(EThresholdBand Band);
 
 
 struct FThresholdAccumulator

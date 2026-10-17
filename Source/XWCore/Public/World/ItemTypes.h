@@ -89,7 +89,6 @@ enum class EItemPlace : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetItemPlaceName(EItemPlace Place);
 
 
 struct FItemLocation

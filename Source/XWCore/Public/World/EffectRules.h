@@ -191,16 +191,7 @@ enum class EExpireReason : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetExpireReasonName(EExpireReason Reason);
 
-/**
- * ⭐⭐ **「自然到期」算不算「被移除」** —— ⚠️ 参照点名要单独定义。
- *
- * ⭐ 本作定：**不算**。
- *    ⚠️ 只有 `Dispelled` 与 `Overwritten` 触发「被移除后」类机制；
- *    ⭐⭐ 自然到期与次数用尽是**这个效果自己走完了**，不是被人拿掉的。
- */
-XWCORE_API bool CountsAsRemoved(EExpireReason Reason);
 
 
 /**
@@ -280,21 +271,11 @@ enum class EApplyResult : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetApplyResultName(EApplyResult Result);
 
 
 namespace XWEffectRules
 {
-	/** ⭐ 冲突规则表（⚠️ 按声明顺序匹配，第一条命中的说了算） */
-	XWCORE_API const TArray<FConflictRule>& GetConflictRules();
 
-	/**
-	 * ⭐⭐ 给一对「新来的 / 已有的」找规则。
-	 *
-	 * ⚠️ 一定找得到 —— ⭐ 表尾有兜底那条。
-	 */
-	XWCORE_API const FConflictRule& ResolveConflict(
-		const FEffectInstance& Incoming, const FEffectInstance& Existing);
 
 	/**
 	 * ⭐⭐⭐ 参照 §3-十二 要的**三个分开的函数**，第三个：

@@ -363,11 +363,6 @@ const TCHAR* GetViewName(EMapGenDebugView View)
 	}
 }
 
-bool IsHexView(EMapGenDebugView View)
-{
-	return View >= EMapGenDebugView::HexTerrain;
-}
-
 bool BuildViewPixels(const FMapGenContext& Context, EMapGenDebugView View,
 	TArray<FDebugColor>& OutPixels, int32& OutWidth, int32& OutHeight)
 {
@@ -606,11 +601,6 @@ bool SaveBMP(const FString& FilePath, int32 Width, int32 Height,
 	}
 
 	return FFileHelper::SaveArrayToFile(Bytes, *FilePath);
-}
-
-FString GetDefaultDebugDirectory()
-{
-	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("MapGenDebug"));
 }
 
 void DumpAll(const FMapGenContext& Context, const FString& Directory)

@@ -205,8 +205,6 @@ Event.NextTarget,「{Enemy}」下一手多半打「{Target}」
 Event.OuterGod,外神「{God}」约 {Turns} 回合后降临
 Event.Preached,「{Civ}」的「{Name}」正对「{City}」
 
-Governor.DefaultTitle,城主
-
 Item.Equipment,{Set}{Name}（{Tier}{Over}）
 Item.Missing,（没有这件东西）
 Item.Overtier,·越级 {Count}

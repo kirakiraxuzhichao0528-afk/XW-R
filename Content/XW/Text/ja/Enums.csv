@@ -37,18 +37,6 @@ Enum.EAdjacencySource.SpecificLandmark,特定の神跡
 Enum.EAdjacencySource.WaterInfrastructureDistrict,水道橋／ダム／運河
 Enum.EAdjacencySource.Wonder,神跡
 Enum.EAdjacencySource.Woods,森
-Enum.EApotheosisResult.Default,不明な結果
-Enum.EApotheosisResult.Done,神座に登った
-Enum.EApotheosisResult.NoPathway,途径がない
-Enum.EApotheosisResult.NotEnoughDivinity,十分な神性を汲み取れない
-Enum.EApotheosisResult.NotQuasiGod,準神ではない
-Enum.EApotheosisResult.PathwayGodStillAlive,その途径の神はまだ生きている
-Enum.EAppealBand.Average,普通
-Enum.EAppealBand.Breathtaking,息をのむ
-Enum.EAppealBand.Charming,魅力的
-Enum.EAppealBand.Default,不明
-Enum.EAppealBand.Disgusting,不快
-Enum.EAppealBand.Uninviting,魅力なし
 Enum.EAppearanceColor.Beard,ひげの色
 Enum.EAppearanceColor.Default,不明な染色対象
 Enum.EAppearanceColor.Eye,瞳の色
@@ -80,16 +68,6 @@ Enum.EAppeasementTier.Flawless,無瑕
 Enum.EAppeasementTier.Legendary,伝説
 Enum.EAppeasementTier.Mythic,神話
 Enum.EAppeasementTier.Perfect,完璧
-Enum.EApplyResult.Applied,付与した
-Enum.EApplyResult.Default,不明な結果
-Enum.EApplyResult.FailedProbability,確率判定に失敗
-Enum.EApplyResult.IllegalTarget,対象が不正
-Enum.EApplyResult.Refreshed,更新した
-Enum.EApplyResult.RejectedByConflict,競合により拒否
-Enum.EApplyResult.RejectedByImmunity,免疫により拒否
-Enum.EApplyResult.Replaced,置き換えた
-Enum.EApplyResult.Stacked,重ねた
-Enum.EApplyResult.Suppressed,抑えられた
 Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない / 攻撃する守備隊がいない / このターンは攻撃済み）
 Enum.EAttackResult.CityDefenseEmpty,この都市の守りはすでに尽きている
 Enum.EAttackResult.CliffBlocked,近接攻撃は断崖の上下には届かない（高低差二段以上）
@@ -163,14 +141,6 @@ Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
 Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の種類が配合と違う
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
-Enum.EBuildBlockReason.AlreadyHave,すでにある
-Enum.EBuildBlockReason.DistrictSlots,区域の枠が足りない
-Enum.EBuildBlockReason.None,可能
-Enum.EBuildBlockReason.NotUnlocked,研究が足りない
-Enum.EBuildBlockReason.Other,⚠ その他
-Enum.EBuildBlockReason.Placement,位置が不正
-Enum.EBuildBlockReason.Prerequisite,前提が欠けている
-Enum.EBuildBlockReason.Resources,資源が足りない
 Enum.EBuildingAbility.Default,不明な能力
 Enum.EBuildingAbility.None,なし
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
@@ -213,15 +183,6 @@ Enum.ECityPassResult.Ok,可能
 Enum.ECivBirthSeed.Default,不明な種
 Enum.ECivBirthSeed.FaithlessCity,無信仰の都市
 Enum.ECivBirthSeed.Wildland,主なき地
-Enum.EClamorSource.Default,不明な出所
-Enum.EClamorSource.GodPower,神の力の行使
-Enum.EClamorSource.OracleTasks,神託の務め
-Enum.EClamorSource.Pantheon,神々の存在
-Enum.EClamorSource.Protagonist,主人公
-Enum.EClamorSource.QuasiGods,準神
-Enum.EClamorSource.Rogue,狂える者
-Enum.EClamorSource.Sacrifice,儀式供犠
-Enum.EClamorSource.Story,物語
 Enum.ECommandRole.City,都市
 Enum.ECommandRole.Civilization,文明
 Enum.ECommandRole.Person,個人
@@ -381,19 +342,6 @@ Enum.EDistrictType.Encampment,英霊場
 Enum.EDistrictType.GovernmentPlaza,政府広場
 Enum.EDistrictType.HolySite,聖地
 Enum.EDistrictType.Preserve,保護区
-Enum.EEffectCategory.ActionRestriction,行動制限
-Enum.EEffectCategory.AttributeModifier,能力修正
-Enum.EEffectCategory.DamageModifier,ダメージ修正
-Enum.EEffectCategory.Default,不明な分類
-Enum.EEffectCategory.ExtraAction,行動拡張
-Enum.EEffectCategory.HealingModifier,回復修正
-Enum.EEffectCategory.Immunity,免疫
-Enum.EEffectCategory.Interceptor,回数制の防御
-Enum.EEffectCategory.Marker,標識
-Enum.EEffectCategory.Periodic,周期効果
-Enum.EEffectCategory.RuleOverride,ルール変更
-Enum.EEffectCategory.TargetOverride,対象の介入
-Enum.EEffectCategory.Trigger,トリガー
 Enum.EEffectVerb.AddTrigger,トリガーを付ける
 Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
@@ -447,14 +395,6 @@ Enum.EEra.Information,情報
 Enum.EEra.Medieval,中世
 Enum.EEra.Modern,現代
 Enum.EEra.Renaissance,ルネサンス
-Enum.EExpireReason.BattleEnd,戦闘終了
-Enum.EExpireReason.Default,不明な理由
-Enum.EExpireReason.Dispelled,除去された
-Enum.EExpireReason.NaturalExpiry,時間切れ
-Enum.EExpireReason.Overwritten,上書きされた
-Enum.EExpireReason.SourceInvalidated,発生源が無効になった
-Enum.EExpireReason.TargetWounded,対象が重傷
-Enum.EExpireReason.UsesExhausted,回数を使い切った
 Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
 Enum.EExploreResult.Default,不明な理由
 Enum.EExploreResult.GuardianAlive,古塚の墓守がまだ生きている
@@ -463,18 +403,6 @@ Enum.EExploreResult.NotAMap,秘蔵の神啓ではないか、示す宝の地点�
 Enum.EExploreResult.NotOnSite,その人は宝の地点に立っていない
 Enum.EExploreResult.NotYourMap,地図がこの人の文明の都市にない
 Enum.EExploreResult.Ok,可能
-Enum.EExpulsion.Banish,追放
-Enum.EExpulsion.Default,不明な手段
-Enum.EExpulsion.Intercept,迎撃
-Enum.EExpulsionResult.AttackFailed,敗れた —— それはまだそこに立っている
-Enum.EExpulsionResult.Default,不明な結果
-Enum.EExpulsionResult.Done,成功
-Enum.EExpulsionResult.NoAttackers,誰も連れて行かなかった
-Enum.EExpulsionResult.NoSuchGod,その神はいない
-Enum.EExpulsionResult.NoYogPower,ヨグの力は尽きた
-Enum.EExpulsionResult.NotUnlocked,力が足りない
-Enum.EExpulsionResult.Suspended,神との戦いは保留中（H-142、星空の地図待ち）
-Enum.EExpulsionResult.WrongPresence,それはこの処置ができる位置にいない
 Enum.EFallenActionResult.ActorDown,手を下す人自身が倒れた
 Enum.EFallenActionResult.Default,不明な理由
 Enum.EFallenActionResult.NoActor,手を下す人がいない
@@ -503,13 +431,6 @@ Enum.EFeatureType.Volcano,火山
 Enum.EGender.Default,不明な性別
 Enum.EGender.Female,女
 Enum.EGender.Male,男
-Enum.EGodPresence.Beyond,界外
-Enum.EGodPresence.Default,不明な位置
-Enum.EGodPresence.Star,天に寄る
-Enum.EGodState.Default,不明な状態
-Enum.EGodState.Elder,旧神
-Enum.EGodState.Fallen,滅びし神
-Enum.EGodState.Outer,外なる神／旧支配者
 Enum.EImproveResult.AlreadyImproved,この土地はすでに改良されている
 Enum.EImproveResult.Default,不明な理由
 Enum.EImproveResult.InvalidPerson,その人はいない
@@ -528,11 +449,6 @@ Enum.EIntelLayer.Geography,L1 地理
 Enum.EIntelLayer.Mind,L4 心
 Enum.EIntelLayer.Omen,L5 予兆
 Enum.EIntelLayer.Surface,L2 表層
-Enum.EItemPlace.City,都市の国庫
-Enum.EItemPlace.Contained,取り込み済み
-Enum.EItemPlace.Equipped,身につけている
-Enum.EItemPlace.Nowhere,持ち主なし
-Enum.EItemPlace.Tile,地面に落ちている
 Enum.ELandmarkClass.Afterglow,残照
 Enum.ELandmarkClass.Bounty,豊穣
 Enum.ELandmarkClass.Calamity,災厄
@@ -613,27 +529,6 @@ Enum.EMonsterHabitat.Default,不明
 Enum.EMonsterHabitat.Hills,丘陵
 Enum.EMonsterHabitat.Plains,原野
 Enum.EMonsterHabitat.Woods,森と沼
-Enum.EOpCondition.AttackRangeAbove,攻撃距離が次より大きい
-Enum.EOpCondition.AttributeHighest,能力が場で最も高い
-Enum.EOpCondition.BranchIs,分岐
-Enum.EOpCondition.Chance,確率
-Enum.EOpCondition.ChosenHasStatus,連鎖の対象が次の状態
-Enum.EOpCondition.ChosenIntLower,連鎖の対象の知力が自分より低い
-Enum.EOpCondition.CumulativeCount,累計回数
-Enum.EOpCondition.Default,不明な条件
-Enum.EOpCondition.EveryNth,何回ごと
-Enum.EOpCondition.HitThisCastAtLeast,今回の命中が少なくとも
-Enum.EOpCondition.None,無条件
-Enum.EOpCondition.RepeatIs,何回目
-Enum.EOpCondition.RoundAtLeast,第 N ラウンドから
-Enum.EOpCondition.RoundAtMost,最初の N ラウンド
-Enum.EOpCondition.SelfHasStatus,自身が状態にある
-Enum.EOpCondition.SourceWithin,ダメージ源が次の距離以内
-Enum.EOpCondition.TargetHasActed,対象はこのラウンド行動済み
-Enum.EOpCondition.TargetHasStatus,対象が状態にある
-Enum.EOpCondition.TargetIsEnemy,対象が敵
-Enum.EOpCondition.TriggerDamageIs,トリガーのダメージが
-Enum.EOpCondition.TroopsBelowRatio,兵力が割合を下回る
 Enum.EOpTarget.Adjacent,隣接
 Enum.EOpTarget.AllyGroup,味方複数
 Enum.EOpTarget.AllySingle,味方単体
@@ -694,10 +589,6 @@ Enum.EPersonaContest.Debate,論争
 Enum.EPersonaContest.Domination,意志による圧服
 Enum.EPersonaContest.Temptation,誘惑
 Enum.EPersonalityAxis.Default,不明
-Enum.EPersonalityAxis.ExtraversionIntroversion,内向↔外向
-Enum.EPersonalityAxis.JudgingPerceiving,判断↔知覚
-Enum.EPersonalityAxis.SensingIntuition,感覚↔直観
-Enum.EPersonalityAxis.ThinkingFeeling,思考↔感情
 Enum.ECognitiveFunction.Ni,内向的直観
 Enum.ECognitiveFunction.Ne,外向的直観
 Enum.ECognitiveFunction.Si,内向的感覚
@@ -782,10 +673,6 @@ Enum.EProjectResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EProjectResult.Ok,可能
 Enum.EProjectResult.PoolExhausted,引ける術式はもう引き尽くした
 Enum.EProjectResult.UnknownProject,そのプロジェクトはない
-Enum.EPurchaseCurrency.Default,不明
-Enum.EPurchaseCurrency.Divinity,神性
-Enum.EPurchaseCurrency.Faith,信仰
-Enum.EPurchaseCurrency.Gold,金貨
 Enum.EPurchaseResult.AlreadyOwned,このマスにはすでに持ち主がいる
 Enum.EPurchaseResult.Default,？
 Enum.EPurchaseResult.InvalidTile,マスが無効
@@ -862,23 +749,10 @@ Enum.ESkillSlotResult.Ok,可能
 Enum.ESkillSlotResult.SlotClosed,この枠はまだ開いていない
 Enum.ESkillSlotResult.UnknownSkill,中立の構築術式の中にこれはない
 Enum.ESkillSlotResult.WrongWeapon,主手の武器の兵種が合わない（素手では「全」しか装着できない）
-Enum.ESkillType.Active,能動
-Enum.ESkillType.Command,指揮
-Enum.ESkillType.Default,不明
-Enum.ESkillType.Passive,受動
-Enum.ESkillType.Pursuit,追撃
 Enum.ESkillWeapon.Any,全
 Enum.ESkillWeapon.Melee,陣戦
 Enum.ESkillWeapon.Raid,突撃
 Enum.ESkillWeapon.Ranged,遠射
-Enum.EStatusKind.ActionOutput,行動・攻撃・防護
-Enum.EStatusKind.Control,制御と行動制限
-Enum.EStatusKind.DamageState,ダメージ状態
-Enum.EStatusKind.DamageTag,ダメージの標識
-Enum.EStatusKind.Default,不明な分類
-Enum.EStatusKind.Group,状態群
-Enum.EStatusKind.Marker,専用の標識
-Enum.EStatusKind.Recovery,回復と除去
 Enum.EStoryChoiceResult.BadPath,その選択の道筋は通らない
 Enum.EStoryChoiceResult.NoStory,その物語はないか、起きていない
 Enum.EStoryChoiceResult.NotAwaiting,この物語はプレイヤーの選択を待っていない
@@ -899,13 +773,6 @@ Enum.EStoryRoleSource.Trigger,トリガー
 Enum.EStoryRoleSource.TriggerOther,トリガー.相手
 Enum.ESuccessionRule.DivineChoice,神の選び
 Enum.ESuccessionRule.HighestIntellectPlusStrength,知力と筋力の和が最も高い者
-Enum.ETargetGroup.AllyGroup,味方複数
-Enum.ETargetGroup.AllySingle,味方単体
-Enum.ETargetGroup.AttackTarget,攻撃対象
-Enum.ETargetGroup.Default,不明
-Enum.ETargetGroup.EnemyGroup,敵複数
-Enum.ETargetGroup.EnemySingle,敵単体
-Enum.ETargetGroup.Self,自分
 Enum.ETerrainType.Coast,海岸
 Enum.ETerrainType.Desert,砂漠
 Enum.ETerrainType.Grassland,草原
@@ -914,15 +781,6 @@ Enum.ETerrainType.Ocean,外洋
 Enum.ETerrainType.Plains,平原
 Enum.ETerrainType.Snow,雪原
 Enum.ETerrainType.Tundra,ツンドラ
-Enum.EThresholdBand.Calm,平穏
-Enum.EThresholdBand.Critical,危急
-Enum.EThresholdBand.Default,不明
-Enum.EThresholdBand.Over,越境
-Enum.EThresholdBand.Uneasy,不安
-Enum.ETradeLegState.Default,不明
-Enum.ETradeLegState.Outbound,往路
-Enum.ETradeLegState.Returning,復路
-Enum.ETradeLegState.Staying,相手の都市に滞在中
 Enum.ETradeResult.AlreadyHasRoute,この二つの都市の間にはすでに交易路がある
 Enum.ETradeResult.Default,不明な理由
 Enum.ETradeResult.Guarded,相手が自国を警戒しており、隊商は入れない
@@ -939,23 +797,11 @@ Enum.ETreasureKind.Grotto,浅い岩屋
 Enum.ETreasureKind.Pit,土の穴
 Enum.ETreasureKind.Village,廃村
 Enum.ETreasureKind.Wreck,沈没船
-Enum.ETrial.Angel,天使の試練
-Enum.ETrial.Default,試練不要
-Enum.ETrial.QuasiGod,準神の試練
-Enum.ETrial.Saint,聖徒の試練
 Enum.ETruthTarget.Civilization,文明
 Enum.ETruthTarget.Default,不明
 Enum.ETruthTarget.None,なし
 Enum.ETruthTarget.Person,人
 Enum.ETruthTarget.Tile,マス
-Enum.ETurnPhase.AIAction,⑥ AI の行動
-Enum.ETurnPhase.CivilizationResolution,③ 各文明の処理
-Enum.ETurnPhase.Default,不明な段階
-Enum.ETurnPhase.EventCheck,④ イベント判定
-Enum.ETurnPhase.GlobalResolution,② 全体の処理
-Enum.ETurnPhase.PlayerAction,⑤ プレイヤーの操作
-Enum.ETurnPhase.TurnBegin,① ターン開始
-Enum.ETurnPhase.TurnEnd,⑦ ターン終了
 Enum.EUnitAction.ClearRainforest,熱帯雨林を伐採
 Enum.EUnitAction.ClearWoods,森を伐採
 Enum.EUnitAction.Default,不明な行動
@@ -1040,8 +886,6 @@ Enum.EYieldType.Food,食料
 Enum.EYieldType.Gold,金貨
 Enum.EYieldType.Production,生産力
 Enum.EYieldType.Science,科学
-Enum.EYogPowerUse.Banish,追放
-Enum.EYogPowerUse.Default,不明な用途
 Enum.EYogStartResult.AlreadyFounded,ヨグの文明はすでにある
 Enum.EYogStartResult.BadIndex,その候補はない
 Enum.EYogStartResult.BadSite,このマスには都市を築けない

@@ -304,17 +304,6 @@ namespace
 }
 
 
-TArrayView<const FAppearancePaletteEntry> GetPaletteEntries(EAppearanceColor Target)
-{
-	EnsurePalettes();
-	switch (Target)
-	{
-	case EAppearanceColor::Skin: return SkinPalette().Entries;
-	case EAppearanceColor::Eye:  return TArrayView<const FAppearancePaletteEntry>();
-	default:                     return HairPalette().Entries;
-	}
-}
-
 TArrayView<const FColor> GetColorPalette(EAppearanceColor Target)
 {
 	switch (Target)

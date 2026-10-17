@@ -89,10 +89,7 @@ enum class EClamorSource : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetClamorSourceName(EClamorSource Source);
 
-/** ⚠️ 这个来源现在真的会产生响动吗 —— ⭐ 面板据此标出"还没接" */
-XWCORE_API bool IsClamorSourceLive(EClamorSource Source);
 
 
 /** 响动的可调参数。⏳ 全是占位数值 */

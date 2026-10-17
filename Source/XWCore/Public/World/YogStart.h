@@ -96,8 +96,6 @@ namespace XWYogStart
 	/** 生下第 Index 个候选（从 0 数）：Name 不空就改名；放到首都旁边的空格，属于犹格文明 */
 	XWCORE_API EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FPersonHandle* OutPerson = nullptr);
 
-	/** 亚当之子生过没有 */
-	XWCORE_API bool IsChildBorn(const FXWWorld& World);
 
 	/** 亚当给一次孕育机会（这个时代给过就不再给；C-4）。返回给没给 */
 	XWCORE_API bool OfferAdamChild(FXWWorld& World, int32 Era);

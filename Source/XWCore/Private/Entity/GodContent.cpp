@@ -13,17 +13,6 @@
 #include "Core/XWText.h"
 
 
-const TCHAR* GetGodStateName(EGodState State)
-{
-	switch (State)
-	{
-	case EGodState::Outer:  return XWText::Ptr(TEXT("Enum.EGodState.Outer"));
-	case EGodState::Elder:  return XWText::Ptr(TEXT("Enum.EGodState.Elder"));
-	case EGodState::Fallen: return XWText::Ptr(TEXT("Enum.EGodState.Fallen"));
-	default:                return XWText::Ptr(TEXT("Enum.EGodState.Default"));
-	}
-}
-
 FString GetTraitNameFor(FName Pathway, int32 Index)
 {
 	// ⭐⭐ 特质的名字 —— ⚠️ 它是这位神的**身份**，不是内容细节。
@@ -106,18 +95,6 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 	default:                    return FString();
 	}
 }
-
-const TCHAR* GetGodPresenceName(EGodPresence Presence)
-{
-	switch (Presence)
-	{
-	case EGodPresence::Beyond:  return XWText::Ptr(TEXT("Enum.EGodPresence.Beyond"));
-	case EGodPresence::Star:    return XWText::Ptr(TEXT("Enum.EGodPresence.Star"));
-	default:                    return XWText::Ptr(TEXT("Enum.EGodPresence.Default"));
-	}
-}
-
-
 
 namespace XWPantheonContent
 {

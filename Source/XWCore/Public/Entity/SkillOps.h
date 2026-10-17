@@ -46,7 +46,6 @@ enum class ESkillType : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetSkillTypeName(ESkillType Type);
 
 
 /** ⭐ 术式打谁 */
@@ -62,7 +61,6 @@ enum class ETargetGroup : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetTargetGroupName(ETargetGroup Group);
 
 // ---------------------------------------------------------------------------
 // ⭐⭐ 动词（15 个）
@@ -328,7 +326,6 @@ enum class EOpCondition : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetOpConditionName(EOpCondition Cond);
 
 /**
  * ⭐ 一条 op 挂**两个**条件，**与**关系（缺口 ③，用户 2026-09-20 确认）。

@@ -5,22 +5,6 @@
 #include "Algo/Sort.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetBuildBlockReasonName(EBuildBlockReason Reason)
-{
-	switch (Reason)
-	{
-	case EBuildBlockReason::None:          return XWText::Ptr(TEXT("Enum.EBuildBlockReason.None"));
-	case EBuildBlockReason::DistrictSlots: return XWText::Ptr(TEXT("Enum.EBuildBlockReason.DistrictSlots"));
-	case EBuildBlockReason::Prerequisite:  return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Prerequisite"));
-	case EBuildBlockReason::NotUnlocked:   return XWText::Ptr(TEXT("Enum.EBuildBlockReason.NotUnlocked"));
-	case EBuildBlockReason::Resources:     return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Resources"));
-	case EBuildBlockReason::Placement:     return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Placement"));
-	case EBuildBlockReason::AlreadyHave:   return XWText::Ptr(TEXT("Enum.EBuildBlockReason.AlreadyHave"));
-	case EBuildBlockReason::Other:         return XWText::Ptr(TEXT("Enum.EBuildBlockReason.Other"));
-	default:                               return TEXT("?");
-	}
-}
-
 EBuildBlockReason FBuildAccount::GetTopBlockReason() const
 {
 	EBuildBlockReason Top = EBuildBlockReason::None;

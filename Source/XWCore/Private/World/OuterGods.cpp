@@ -18,15 +18,6 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetYogPowerUseName(EYogPowerUse Use)
-{
-	switch (Use)
-	{
-	case EYogPowerUse::Banish: return XWText::Ptr(TEXT("Enum.EYogPowerUse.Banish"));
-	default:                   return XWText::Ptr(TEXT("Enum.EYogPowerUse.Default"));
-	}
-}
-
 const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason)
 {
 	switch (Reason)
@@ -49,43 +40,11 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 	}
 }
 
-const TCHAR* GetExpulsionName(EExpulsion Kind)
-{
-	switch (Kind)
-	{
-	case EExpulsion::Banish:    return XWText::Ptr(TEXT("Enum.EExpulsion.Banish"));
-	case EExpulsion::Intercept: return XWText::Ptr(TEXT("Enum.EExpulsion.Intercept"));
-	default:                    return XWText::Ptr(TEXT("Enum.EExpulsion.Default"));
-	}
-}
-
-const TCHAR* GetExpulsionResultName(EExpulsionResult Result)
-{
-	switch (Result)
-	{
-	case EExpulsionResult::Done:          return XWText::Ptr(TEXT("Enum.EExpulsionResult.Done"));
-	case EExpulsionResult::NoSuchGod:     return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoSuchGod"));
-	case EExpulsionResult::NotUnlocked:   return XWText::Ptr(TEXT("Enum.EExpulsionResult.NotUnlocked"));
-	case EExpulsionResult::NoYogPower:    return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoYogPower"));
-	case EExpulsionResult::WrongPresence: return XWText::Ptr(TEXT("Enum.EExpulsionResult.WrongPresence"));
-	case EExpulsionResult::NoAttackers:   return XWText::Ptr(TEXT("Enum.EExpulsionResult.NoAttackers"));
-	case EExpulsionResult::AttackFailed:  return XWText::Ptr(TEXT("Enum.EExpulsionResult.AttackFailed"));
-	case EExpulsionResult::Suspended:     return XWText::Ptr(TEXT("Enum.EExpulsionResult.Suspended"));
-	default:                              return XWText::Ptr(TEXT("Enum.EExpulsionResult.Default"));
-	}
-}
-
-
 namespace XWOuterGods
 {
 
 /** ⭐ 可替换的判定器 —— ⏳ 空的话走下面的占位实现 */
 static FNegotiationJudge GNegotiationJudge;
-
-void SetNegotiationJudge(FNegotiationJudge Judge)
-{
-	GNegotiationJudge = MoveTemp(Judge);
-}
 
 float GetClamorScale(const FGod& God, const FOuterGodParams& Params)
 {
@@ -435,16 +394,6 @@ int32 GetWhisperRadius(const FXWWorld& World)
 	}
 	const int32 Cap = Closest == MAX_int32 ? Scaled : (Closest - 1) / 2;   // 两圈不共用格子：2R + 1 ≤ 距离
 	return FMath::Max(Base, FMath::Min(Scaled, Cap));
-}
-
-bool IsInWhisperRange(const FXWWorld& World, const FGod& God, int32 TileIndex)
-{
-	if (!God.HasProjection() || TileIndex == INDEX_NONE) { return false; }
-
-	// ⚠️ **不查通行、不查水陆** —— ⭐ 用户明说呓语范围「包括水」。
-	//    ⭐⭐ 水陆只在**选址**时当排序键用，与范围本身无关。
-	return World.GetGrid().GetDistance(God.ProjectionTile, TileIndex)
-		<= GetWhisperRadius(World);
 }
 
 int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)

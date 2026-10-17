@@ -79,7 +79,6 @@ enum class EStatusKind : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetStatusKindName(EStatusKind Kind);
 
 
 // ---------------------------------------------------------------------------

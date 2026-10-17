@@ -19,17 +19,6 @@ const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& W
 	return CivData ? XWPolicy::FindGovernment(CivData->Policies.Government) : nullptr;
 }
 
-FString GetLordTitle(FCityHandle CityHandle, const FXWWorld& World)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	const FGovernmentDef* Gov = City ? GetGovernmentOf(City->Civilization, World) : nullptr;
-	if (!Gov)
-	{
-		return XWText::Str(TEXT("Governor.DefaultTitle"));
-	}
-	return City->bIsCapital ? Gov->CapitalLordTitle : Gov->OtherLordTitle;
-}
-
 bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);

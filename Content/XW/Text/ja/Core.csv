@@ -199,7 +199,6 @@ Event.NestSoon,{At} の巣が {Turns} ターン以内に怪物を放つ
 Event.NextTarget,「{Enemy}」の次の一手はおそらく「{Target}」を狙う
 Event.OuterGod,外なる神「{God}」は約 {Turns} ターン後に降り立つ
 Event.Preached,「{Civ}」の「{Name}」が「{City}」に向かっている
-Governor.DefaultTitle,城主
 Item.Equipment,{Set}{Name}（{Tier}{Over}）
 Item.Missing,（その品はない）
 Item.Overtier,·格上 {Count}

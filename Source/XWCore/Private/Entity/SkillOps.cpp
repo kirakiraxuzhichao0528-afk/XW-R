@@ -3,32 +3,6 @@
 #include "Entity/SkillOps.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetSkillTypeName(ESkillType Type)
-{
-	switch (Type)
-	{
-	case ESkillType::Command: return XWText::Ptr(TEXT("Enum.ESkillType.Command"));   // ⭐ 本作叫「领域」
-	case ESkillType::Active:  return XWText::Ptr(TEXT("Enum.ESkillType.Active"));
-	case ESkillType::Passive: return XWText::Ptr(TEXT("Enum.ESkillType.Passive"));
-	case ESkillType::Pursuit: return XWText::Ptr(TEXT("Enum.ESkillType.Pursuit"));
-	default:                  return XWText::Ptr(TEXT("Enum.ESkillType.Default"));
-	}
-}
-
-const TCHAR* GetTargetGroupName(ETargetGroup Group)
-{
-	switch (Group)
-	{
-	case ETargetGroup::Self:         return XWText::Ptr(TEXT("Enum.ETargetGroup.Self"));
-	case ETargetGroup::AllySingle:   return XWText::Ptr(TEXT("Enum.ETargetGroup.AllySingle"));
-	case ETargetGroup::AllyGroup:    return XWText::Ptr(TEXT("Enum.ETargetGroup.AllyGroup"));
-	case ETargetGroup::EnemySingle:  return XWText::Ptr(TEXT("Enum.ETargetGroup.EnemySingle"));
-	case ETargetGroup::EnemyGroup:   return XWText::Ptr(TEXT("Enum.ETargetGroup.EnemyGroup"));
-	case ETargetGroup::AttackTarget: return XWText::Ptr(TEXT("Enum.ETargetGroup.AttackTarget"));
-	default:                         return XWText::Ptr(TEXT("Enum.ETargetGroup.Default"));
-	}
-}
-
 const TCHAR* GetDamageFilterName(EDamageFilter Filter)
 {
 	switch (Filter)
@@ -178,35 +152,6 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	default: return TEXT("?");
 	}
 }
-
-const TCHAR* GetOpConditionName(EOpCondition Cond)
-{
-	switch (Cond)
-	{
-	case EOpCondition::None:             return XWText::Ptr(TEXT("Enum.EOpCondition.None"));
-	case EOpCondition::Chance:           return XWText::Ptr(TEXT("Enum.EOpCondition.Chance"));
-	case EOpCondition::RoundAtLeast:     return XWText::Ptr(TEXT("Enum.EOpCondition.RoundAtLeast"));
-	case EOpCondition::RoundAtMost:      return XWText::Ptr(TEXT("Enum.EOpCondition.RoundAtMost"));
-	case EOpCondition::TargetHasStatus:  return XWText::Ptr(TEXT("Enum.EOpCondition.TargetHasStatus"));
-	case EOpCondition::SelfHasStatus:    return XWText::Ptr(TEXT("Enum.EOpCondition.SelfHasStatus"));
-	case EOpCondition::AttributeHighest: return XWText::Ptr(TEXT("Enum.EOpCondition.AttributeHighest"));
-	case EOpCondition::TroopsBelowRatio: return XWText::Ptr(TEXT("Enum.EOpCondition.TroopsBelowRatio"));
-	case EOpCondition::CumulativeCount:  return XWText::Ptr(TEXT("Enum.EOpCondition.CumulativeCount"));
-	case EOpCondition::TargetHasActed:   return XWText::Ptr(TEXT("Enum.EOpCondition.TargetHasActed"));
-	case EOpCondition::TriggerDamageIs:  return XWText::Ptr(TEXT("Enum.EOpCondition.TriggerDamageIs"));
-	case EOpCondition::RepeatIs:         return XWText::Ptr(TEXT("Enum.EOpCondition.RepeatIs"));
-	case EOpCondition::TargetIsEnemy:    return XWText::Ptr(TEXT("Enum.EOpCondition.TargetIsEnemy"));
-	case EOpCondition::EveryNth:         return XWText::Ptr(TEXT("Enum.EOpCondition.EveryNth"));
-	case EOpCondition::SourceWithin:     return XWText::Ptr(TEXT("Enum.EOpCondition.SourceWithin"));
-	case EOpCondition::HitThisCastAtLeast:return XWText::Ptr(TEXT("Enum.EOpCondition.HitThisCastAtLeast"));
-	case EOpCondition::BranchIs:         return XWText::Ptr(TEXT("Enum.EOpCondition.BranchIs"));
-	case EOpCondition::AttackRangeAbove: return XWText::Ptr(TEXT("Enum.EOpCondition.AttackRangeAbove"));
-	case EOpCondition::ChosenIntLower:   return XWText::Ptr(TEXT("Enum.EOpCondition.ChosenIntLower"));
-	case EOpCondition::ChosenHasStatus:  return XWText::Ptr(TEXT("Enum.EOpCondition.ChosenHasStatus"));
-	default:                             return XWText::Ptr(TEXT("Enum.EOpCondition.Default"));
-	}
-}
-
 
 // ---------------------------------------------------------------------------
 // ⭐⭐ 校验

@@ -22,27 +22,6 @@
  */
 namespace XWHexRaster
 {
-	/** 给定格数与每格像素宽，算出整张图的像素尺寸 */
-	XWCORE_API void GetImageSize(int32 HexWidth, int32 HexHeight, int32 CellPixels,
-		int32& OutImageWidth, int32& OutImageHeight);
 
-	/**
-	 * 把每格一色的数组画成六边形。
-	 *
-	 * @param RiverEdges 可空。非空时沿六边形的**边**描出河流
-	 */
-	XWCORE_API void Rasterize(int32 HexWidth, int32 HexHeight,
-		const TArray<FColor>& HexColors,
-		const TArray<uint8>* RiverEdges,
-		int32 CellPixels,
-		TArray<FColor>& OutPixels, int32& OutImageWidth, int32& OutImageHeight);
 
-	/**
-	 * 像素位置 → 格子索引。
-	 *
-	 * 与 Rasterize 用同一套几何，保证"点哪就是哪"。
-	 * @return 格子索引；点在图外或落在缝隙里时返回 INDEX_NONE
-	 */
-	XWCORE_API int32 HexFromPixel(float PixelX, float PixelY,
-		int32 HexWidth, int32 HexHeight, int32 CellPixels);
 }

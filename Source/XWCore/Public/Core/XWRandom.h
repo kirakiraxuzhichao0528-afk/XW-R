@@ -65,7 +65,6 @@ enum class EXWRandom : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetXWRandomId(EXWRandom Purpose);
 
 namespace XWRandom
 {

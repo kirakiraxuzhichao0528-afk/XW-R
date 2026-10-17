@@ -80,8 +80,6 @@ enum class EPersonalityAxis : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis);
-XWCORE_API const TCHAR* GetPersonalityAxisId(EPersonalityAxis Axis);   // 英文 Id（日语版 T-1a）
 
 namespace XWSkillEffects
 {

@@ -207,11 +207,7 @@ namespace XWAppearance
 	/** 这个槽属于哪个界面分组 */
 	XWCORE_API EAppearanceGroup GetGroup(EAppearanceSlot Slot);
 
-	/** ⭐ 这个槽能不能空着。⚠️ 眼睛和皮肤不能 */
-	XWCORE_API bool CanBeEmpty(EAppearanceSlot Slot);
 
-	/** ⭐ 这个槽能不能染色 */
-	XWCORE_API bool CanChangeColor(EAppearanceSlot Slot);
 
 	/** 目录里一共几件（测试与面板用） */
 	XWCORE_API int32 GetTotalPartCount();
@@ -245,8 +241,6 @@ namespace XWAppearance
 	 */
 	XWCORE_API TArrayView<const FColor> GetColorPalette(EAppearanceColor Target);
 
-	/** 色板条目（带名字与深色标记）；瞳色没有表，返回空 */
-	XWCORE_API TArrayView<const FAppearancePaletteEntry> GetPaletteEntries(EAppearanceColor Target);
 
 	/** ⭐ 目录是空的吗 —— ⚠️ 生成脚本没跑过时会是空的，要看得出来 */
 	XWCORE_API bool IsCatalogueLoaded();

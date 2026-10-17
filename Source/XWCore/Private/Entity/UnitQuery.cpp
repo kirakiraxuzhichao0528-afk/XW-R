@@ -85,23 +85,4 @@ int32 Count(const FEntityRegistry& Entities, const FUnitFilter& Filter)
 	return Total;
 }
 
-void CollectMortals(const FEntityRegistry& Entities,
-	FCivilizationHandle Civilization, TArray<FPersonHandle>& OutHandles)
-{
-	FUnitFilter Filter;
-	Filter.Civilization = Civilization;
-	Filter.bExcludeAvatars = true;
-	Collect(Entities, Filter, OutHandles);
-}
-
-void CollectMortalsOnMap(const FEntityRegistry& Entities,
-	FCivilizationHandle Civilization, TArray<FPersonHandle>& OutHandles)
-{
-	FUnitFilter Filter;
-	Filter.Civilization = Civilization;
-	Filter.bExcludeAvatars = true;
-	Filter.bOnMapOnly = true;
-	Collect(Entities, Filter, OutHandles);
-}
-
 } // namespace XWUnits

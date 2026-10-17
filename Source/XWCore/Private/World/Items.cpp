@@ -174,18 +174,6 @@ void GetStoredIn(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& O
 	GetAt(World, FItemLocation::InCity(City), Out);
 }
 
-void GetOnTile(const FXWWorld& World, int32 Tile, TArray<FItemHandle>& Out)
-{
-	GetAt(World, FItemLocation::OnTile(Tile), Out);
-}
-
-int32 CountStoredIn(const FXWWorld& World, FCityHandle City)
-{
-	TArray<FItemHandle> Out;
-	GetStoredIn(World, City, Out);
-	return Out.Num();
-}
-
 // ---------------------------------------------------------------------------
 // ⭐ 效果
 // ---------------------------------------------------------------------------
@@ -226,23 +214,6 @@ void GetLooseTraits(const FXWWorld& World, TArray<FItemHandle>& Out)
 		{
 			if (Item.Where.IsUnowned() && IsTrait(World, Handle)) { Out.Add(Handle); }
 		});
-}
-
-void GetAllTraits(const FXWWorld& World, TArray<FItemHandle>& Out)
-{
-	Out.Reset();
-	World.Items.ForEach(
-		[&](FItemHandle Handle, const FItemInstance&)
-		{
-			if (IsTrait(World, Handle)) { Out.Add(Handle); }
-		});
-}
-
-int32 CountTraits(const FXWWorld& World)
-{
-	TArray<FItemHandle> All;
-	GetAllTraits(World, All);
-	return All.Num();
 }
 
 // ---------------------------------------------------------------------------

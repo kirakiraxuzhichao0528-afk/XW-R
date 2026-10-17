@@ -163,10 +163,4 @@ int32 TickGodStates(FXWWorld& World)
 	return Changed;
 }
 
-void GetAvailableTraits(const FXWWorld& World, TArray<FItemHandle>& OutTraits)
-{
-	// ⭐ M7.6：可抢 = 没人容纳、没人拿着、也不在任何城里
-	XWItems::GetLooseTraits(World, OutTraits);
-}
-
 } // namespace XWDivineState

@@ -224,18 +224,4 @@ const FBuildingDef* Find(FName Id)
 	return nullptr;
 }
 
-void GetBuildingsFor(EDistrictType District, TArray<FName>& OutIds)
-{
-	OutIds.Reset();
-
-	// ⚠️ 按表的顺序遍历，不按哈希 —— 保证 UI 与 AI 每次看到的顺序相同
-	for (const FBuildingDef& Def : GetAll())
-	{
-		if (Def.RequiredDistrict == District)
-		{
-			OutIds.Add(Def.Id);
-		}
-	}
-}
-
 } // namespace XWBuilding

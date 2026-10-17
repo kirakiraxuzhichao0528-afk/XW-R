@@ -79,13 +79,4 @@ namespace XWBoost
 		FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
 		TArray<FName>& OutNewlyAchieved);
 
-	/**
-	 * ⭐⭐ 这个文明**最近想干什么** —— 给 LLM 的行为提示。
-	 *
-	 * 取三棵树当前研究项里**还没达成**的尤里卡条件，翻译成人话。
-	 * ⚠️ 只取还没达成的：已经做到的事不构成"想干什么"。
-	 */
-	XWCORE_API void DescribeCurrentMotivations(FCivilizationHandle Civ,
-		const FXWWorld& World, const FCivilizationProgress& Progress,
-		const FProgressTreeSet& Trees, TArray<FString>& OutMotivations);
 }

@@ -91,11 +91,5 @@ namespace XWUnits
 
 	// --- 几个高频组合，省得每处自己拼 ---------------------------------
 
-	/** 某文明**排除神**的全部人。建城、聚人、人口统计用这个 */
-	XWCORE_API void CollectMortals(const FEntityRegistry& Entities,
-		FCivilizationHandle Civilization, TArray<FPersonHandle>& OutHandles);
 
-	/** 某文明**排除神**、且**在地图上**的人。派人出去干活用这个 */
-	XWCORE_API void CollectMortalsOnMap(const FEntityRegistry& Entities,
-		FCivilizationHandle Civilization, TArray<FPersonHandle>& OutHandles);
 }

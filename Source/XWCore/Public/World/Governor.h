@@ -34,8 +34,6 @@ namespace XWGovernor
 	/** 这个文明当前的政体。律令之前为 nullptr */
 	XWCORE_API const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World);
 
-	/** 这座城的城主称谓（族长 / 头人）；没有政体时返回「城主」 */
-	XWCORE_API FString GetLordTitle(FCityHandle City, const FXWWorld& World);
 
 	/**
 	 * 这座城城主在某一维上的缩放倍率。

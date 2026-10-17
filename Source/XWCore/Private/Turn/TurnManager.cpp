@@ -18,21 +18,6 @@ const TCHAR* GetTurnPhaseId(ETurnPhase Phase)
 	}
 }
 
-const TCHAR* GetTurnPhaseName(ETurnPhase Phase)
-{
-	switch (Phase)
-	{
-	case ETurnPhase::TurnBegin:              return XWText::Ptr(TEXT("Enum.ETurnPhase.TurnBegin"));
-	case ETurnPhase::GlobalResolution:       return XWText::Ptr(TEXT("Enum.ETurnPhase.GlobalResolution"));
-	case ETurnPhase::CivilizationResolution: return XWText::Ptr(TEXT("Enum.ETurnPhase.CivilizationResolution"));
-	case ETurnPhase::EventCheck:             return XWText::Ptr(TEXT("Enum.ETurnPhase.EventCheck"));
-	case ETurnPhase::PlayerAction:           return XWText::Ptr(TEXT("Enum.ETurnPhase.PlayerAction"));
-	case ETurnPhase::AIAction:               return XWText::Ptr(TEXT("Enum.ETurnPhase.AIAction"));
-	case ETurnPhase::TurnEnd:                return XWText::Ptr(TEXT("Enum.ETurnPhase.TurnEnd"));
-	default:                                 return XWText::Ptr(TEXT("Enum.ETurnPhase.Default"));
-	}
-}
-
 // ---------------------------------------------------------------------------
 
 FTurnManager::FTurnManager()

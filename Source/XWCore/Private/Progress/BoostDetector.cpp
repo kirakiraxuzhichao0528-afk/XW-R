@@ -381,40 +381,4 @@ void DetectAchieved(FCivilizationHandle CivHandle, const FXWWorld& World,
 	}
 }
 
-void DescribeCurrentMotivations(FCivilizationHandle CivHandle, const FXWWorld& World,
-	const FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-	TArray<FString>& OutMotivations)
-{
-	OutMotivations.Reset();
-
-	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
-	{
-		const FName Current = Progress.GetCurrentResearch((EProgressTree)TreeIndex);
-		const FProgressNode* Node = Trees.FindNode(Current);
-		if (!Node || !Node->Boost.IsSet())
-		{
-			continue;
-		}
-
-		// ⚠️ 只取**还没达成**的：已经做到的事不构成"想干什么"。
-		if (Progress.HasBoost(Current))
-		{
-			continue;
-		}
-
-		const FBoostProgress Status =
-			Evaluate(Node->Boost, CivHandle, World, Progress, Trees);
-		if (!Status.bImplemented)
-		{
-			continue;   // ⏳ 判不了的条件不该变成动机
-		}
-
-		// ⭐ 这就是喂给 LLM 的那句话
-		OutMotivations.Add(FString::Printf(
-			TEXT("想解锁「%s」，所以打算%s（%d/%d）"),
-			*Node->DisplayName, *DescribeReadable(Node->Boost),
-			Status.Current, Status.Required));
-	}
-}
-
 } // namespace XWBoost

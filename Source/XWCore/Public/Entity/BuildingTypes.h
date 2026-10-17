@@ -334,6 +334,4 @@ namespace XWBuilding
 	/** 所有建筑定义（⚠️ 占位内容表） */
 	XWCORE_API const TArray<FBuildingDef>& GetAll();
 
-	/** 能建在这种区域的所有建筑 */
-	XWCORE_API void GetBuildingsFor(EDistrictType District, TArray<FName>& OutIds);
 }

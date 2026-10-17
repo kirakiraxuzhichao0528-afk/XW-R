@@ -36,32 +36,6 @@ const TCHAR* GetSequenceRankId(ESequenceRank Value)
 	}
 }
 
-const TCHAR* GetPersonalityAxisName(EPersonalityAxis Axis)
-{
-	// ⚠️ 占位：当前用 MBTI 八维（四条有符号轴）。真实维度待设计。
-	switch (Axis)
-	{
-	case EPersonalityAxis::ExtraversionIntroversion: return XWText::Ptr(TEXT("Enum.EPersonalityAxis.ExtraversionIntroversion"));
-	case EPersonalityAxis::SensingIntuition:         return XWText::Ptr(TEXT("Enum.EPersonalityAxis.SensingIntuition"));
-	case EPersonalityAxis::ThinkingFeeling:          return XWText::Ptr(TEXT("Enum.EPersonalityAxis.ThinkingFeeling"));
-	case EPersonalityAxis::JudgingPerceiving:        return XWText::Ptr(TEXT("Enum.EPersonalityAxis.JudgingPerceiving"));
-	default:                                         return XWText::Ptr(TEXT("Enum.EPersonalityAxis.Default"));
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPersonalityAxisName */
-const TCHAR* GetPersonalityAxisId(EPersonalityAxis Value)
-{
-	switch (Value)
-	{
-	case EPersonalityAxis::ExtraversionIntroversion: return TEXT("ExtraversionIntroversion");
-	case EPersonalityAxis::SensingIntuition: return TEXT("SensingIntuition");
-	case EPersonalityAxis::ThinkingFeeling: return TEXT("ThinkingFeeling");
-	case EPersonalityAxis::JudgingPerceiving: return TEXT("JudgingPerceiving");
-	default: return TEXT("?");
-	}
-}
-
 // ---------------------------------------------------------------------------
 
 void FEntityRegistry::Reset()

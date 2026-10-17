@@ -56,7 +56,6 @@ enum class ETradeLegState : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetTradeLegStateName(ETradeLegState State);
 
 
 /** 建立路线失败的原因 —— ⭐ 每一条都要说得出人话 */

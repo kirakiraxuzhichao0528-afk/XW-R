@@ -58,7 +58,6 @@ enum class EPurchaseCurrency : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetPurchaseCurrencyName(EPurchaseCurrency Currency);
 
 
 /** 排队 / 购买失败的原因 */

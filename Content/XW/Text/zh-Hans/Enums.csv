@@ -41,20 +41,6 @@ Enum.EAdjacencySource.WaterInfrastructureDistrict,水渠/堤坝/运河
 Enum.EAdjacencySource.Wonder,奇观
 Enum.EAdjacencySource.Woods,森林
 
-Enum.EApotheosisResult.Default,未知结果
-Enum.EApotheosisResult.Done,登临神位
-Enum.EApotheosisResult.NoPathway,没有途径
-Enum.EApotheosisResult.NotEnoughDivinity,汲取不到足够的神性
-Enum.EApotheosisResult.NotQuasiGod,不是准神
-Enum.EApotheosisResult.PathwayGodStillAlive,那条途径的神还活着
-
-Enum.EAppealBand.Average,一般
-Enum.EAppealBand.Breathtaking,惊艳
-Enum.EAppealBand.Charming,迷人
-Enum.EAppealBand.Default,未知
-Enum.EAppealBand.Disgusting,恶心
-Enum.EAppealBand.Uninviting,不宜
-
 Enum.EAppearanceColor.Beard,须色
 Enum.EAppearanceColor.Default,未知染色目标
 Enum.EAppearanceColor.Eye,瞳色
@@ -88,17 +74,6 @@ Enum.EAppeasementTier.Flawless,无暇
 Enum.EAppeasementTier.Legendary,传说
 Enum.EAppeasementTier.Mythic,神话
 Enum.EAppeasementTier.Perfect,完美
-
-Enum.EApplyResult.Applied,已施加
-Enum.EApplyResult.Default,未知结果
-Enum.EApplyResult.FailedProbability,概率未通过
-Enum.EApplyResult.IllegalTarget,目标不合法
-Enum.EApplyResult.Refreshed,已刷新
-Enum.EApplyResult.RejectedByConflict,被冲突拒绝
-Enum.EApplyResult.RejectedByImmunity,被免疫拒绝
-Enum.EApplyResult.Replaced,已替换
-Enum.EApplyResult.Stacked,已叠加
-Enum.EApplyResult.Suppressed,被压制
 
 Enum.EAttackResult.CityCannotShoot,这座城现在不能出手（没城墙 / 没出手守军 / 本回合打过了）
 Enum.EAttackResult.CityDefenseEmpty,这座城的城防已经打空了
@@ -179,15 +154,6 @@ Enum.EBreakthroughResult.WrongAppeasementKind,安抚物种类和配方不一样
 Enum.EBreakthroughResult.WrongAppeasementTier,安抚物品级不对
 Enum.EBreakthroughResult.WrongGodSkill,没选神赐术式，或不是本途径的
 
-Enum.EBuildBlockReason.AlreadyHave,已经有了
-Enum.EBuildBlockReason.DistrictSlots,区域名额不够
-Enum.EBuildBlockReason.None,可行
-Enum.EBuildBlockReason.NotUnlocked,科技没到
-Enum.EBuildBlockReason.Other,⚠ 其他
-Enum.EBuildBlockReason.Placement,位置不合法
-Enum.EBuildBlockReason.Prerequisite,前置缺失
-Enum.EBuildBlockReason.Resources,资源不够
-
 Enum.EBuildingAbility.Default,未知能力
 Enum.EBuildingAbility.None,无
 
@@ -234,16 +200,6 @@ Enum.ECityPassResult.Ok,可以
 Enum.ECivBirthSeed.Default,未知种子
 Enum.ECivBirthSeed.FaithlessCity,无信仰之城
 Enum.ECivBirthSeed.Wildland,无主之地
-
-Enum.EClamorSource.Default,未知来源
-Enum.EClamorSource.GodPower,动用神力
-Enum.EClamorSource.OracleTasks,神谕任务
-Enum.EClamorSource.Pantheon,神的存在
-Enum.EClamorSource.Protagonist,主角
-Enum.EClamorSource.QuasiGods,准神
-Enum.EClamorSource.Rogue,失控者
-Enum.EClamorSource.Sacrifice,仪式献祭
-Enum.EClamorSource.Story,剧情
 
 Enum.ECommandRole.City,城
 Enum.ECommandRole.Civilization,文明
@@ -417,20 +373,6 @@ Enum.EDistrictType.GovernmentPlaza,政府广场
 Enum.EDistrictType.HolySite,圣地
 Enum.EDistrictType.Preserve,保护区
 
-Enum.EEffectCategory.ActionRestriction,行动限制
-Enum.EEffectCategory.AttributeModifier,属性修正
-Enum.EEffectCategory.DamageModifier,伤害修正
-Enum.EEffectCategory.Default,未知类别
-Enum.EEffectCategory.ExtraAction,行动扩展
-Enum.EEffectCategory.HealingModifier,恢复修正
-Enum.EEffectCategory.Immunity,免疫
-Enum.EEffectCategory.Interceptor,次数拦截
-Enum.EEffectCategory.Marker,标记
-Enum.EEffectCategory.Periodic,周期效果
-Enum.EEffectCategory.RuleOverride,规则改变
-Enum.EEffectCategory.TargetOverride,目标干预
-Enum.EEffectCategory.Trigger,触发器
-
 Enum.EEffectVerb.AddTrigger,挂触发器
 Enum.EEffectVerb.AllyAttack,让友方出手
 Enum.EEffectVerb.ApplyStatus,施加状态
@@ -489,15 +431,6 @@ Enum.EEra.Medieval,中世纪
 Enum.EEra.Modern,现代
 Enum.EEra.Renaissance,文艺复兴
 
-Enum.EExpireReason.BattleEnd,战斗结束
-Enum.EExpireReason.Default,未知原因
-Enum.EExpireReason.Dispelled,被移除
-Enum.EExpireReason.NaturalExpiry,自然到期
-Enum.EExpireReason.Overwritten,被覆盖
-Enum.EExpireReason.SourceInvalidated,来源失效
-Enum.EExpireReason.TargetWounded,目标重伤
-Enum.EExpireReason.UsesExhausted,次数用尽
-
 Enum.EExploreResult.AlreadyExploring,已经有别人在探查
 Enum.EExploreResult.Default,未知原因
 Enum.EExploreResult.GuardianAlive,古冢的守墓者还活着
@@ -506,20 +439,6 @@ Enum.EExploreResult.NotAMap,这不是秘藏神启，或找不到它指的藏宝�
 Enum.EExploreResult.NotOnSite,人没站在藏宝点上
 Enum.EExploreResult.NotYourMap,图不在这个人所属文明的城里
 Enum.EExploreResult.Ok,可以
-
-Enum.EExpulsion.Banish,驱逐
-Enum.EExpulsion.Default,未知手段
-Enum.EExpulsion.Intercept,拦截
-
-Enum.EExpulsionResult.AttackFailed,打输了 —— 它还站在那儿
-Enum.EExpulsionResult.Default,未知结果
-Enum.EExpulsionResult.Done,成功
-Enum.EExpulsionResult.NoAttackers,没带人去
-Enum.EExpulsionResult.NoSuchGod,没有这位神
-Enum.EExpulsionResult.NoYogPower,犹格之力已用尽
-Enum.EExpulsionResult.NotUnlocked,实力不够
-Enum.EExpulsionResult.Suspended,打神挂起（H-142，等星空地图）
-Enum.EExpulsionResult.WrongPresence,它不在能被这么处置的位置上
 
 Enum.EFallenActionResult.ActorDown,动手的人自己倒下了
 Enum.EFallenActionResult.Default,未知原因
@@ -552,15 +471,6 @@ Enum.EGender.Default,未知性别
 Enum.EGender.Female,女
 Enum.EGender.Male,男
 
-Enum.EGodPresence.Beyond,场外
-Enum.EGodPresence.Default,未知位置
-Enum.EGodPresence.Star,寄居天空
-
-Enum.EGodState.Default,未知状态
-Enum.EGodState.Elder,古神
-Enum.EGodState.Fallen,已陨落
-Enum.EGodState.Outer,外神/旧日
-
 Enum.EImproveResult.AlreadyImproved,这块地已经改良过了
 Enum.EImproveResult.Default,未知原因
 Enum.EImproveResult.InvalidPerson,没有这个人
@@ -580,12 +490,6 @@ Enum.EIntelLayer.Geography,L1 地理
 Enum.EIntelLayer.Mind,L4 心智
 Enum.EIntelLayer.Omen,L5 预兆
 Enum.EIntelLayer.Surface,L2 表层
-
-Enum.EItemPlace.City,城市国库
-Enum.EItemPlace.Contained,已容纳
-Enum.EItemPlace.Equipped,穿在身上
-Enum.EItemPlace.Nowhere,无主
-Enum.EItemPlace.Tile,掉在地上
 
 Enum.ELandmarkClass.Afterglow,余辉
 Enum.ELandmarkClass.Bounty,丰饶
@@ -676,28 +580,6 @@ Enum.EMonsterHabitat.Hills,丘陵
 Enum.EMonsterHabitat.Plains,原野
 Enum.EMonsterHabitat.Woods,林沼
 
-Enum.EOpCondition.AttackRangeAbove,攻击距离大于
-Enum.EOpCondition.AttributeHighest,属性场上最高
-Enum.EOpCondition.BranchIs,分支
-Enum.EOpCondition.Chance,概率
-Enum.EOpCondition.ChosenHasStatus,连环目标处于
-Enum.EOpCondition.ChosenIntLower,连环目标智力低于自己
-Enum.EOpCondition.CumulativeCount,累计次数
-Enum.EOpCondition.Default,未知条件
-Enum.EOpCondition.EveryNth,每第几次
-Enum.EOpCondition.HitThisCastAtLeast,本次被打中至少
-Enum.EOpCondition.None,无条件
-Enum.EOpCondition.RepeatIs,第几下
-Enum.EOpCondition.RoundAtLeast,第N回合起
-Enum.EOpCondition.RoundAtMost,前N回合
-Enum.EOpCondition.SelfHasStatus,自身有状态
-Enum.EOpCondition.SourceWithin,伤害来源距离不超过
-Enum.EOpCondition.TargetHasActed,目标本回合已行动
-Enum.EOpCondition.TargetHasStatus,目标有状态
-Enum.EOpCondition.TargetIsEnemy,目标是敌人
-Enum.EOpCondition.TriggerDamageIs,触发伤害是
-Enum.EOpCondition.TroopsBelowRatio,兵力低于比例
-
 Enum.EOpTarget.Adjacent,相邻
 Enum.EOpTarget.AllyGroup,我军群体
 Enum.EOpTarget.AllySingle,我军单体
@@ -765,10 +647,6 @@ Enum.EPersonaContest.Domination,意志压制
 Enum.EPersonaContest.Temptation,诱惑
 
 Enum.EPersonalityAxis.Default,未知
-Enum.EPersonalityAxis.ExtraversionIntroversion,内向↔外向
-Enum.EPersonalityAxis.JudgingPerceiving,判断↔知觉
-Enum.EPersonalityAxis.SensingIntuition,实感↔直觉
-Enum.EPersonalityAxis.ThinkingFeeling,思考↔情感
 Enum.ECognitiveFunction.Ni,内倾直觉
 Enum.ECognitiveFunction.Ne,外倾直觉
 Enum.ECognitiveFunction.Si,内倾实感
@@ -864,11 +742,6 @@ Enum.EProjectResult.Ok,可以
 Enum.EProjectResult.PoolExhausted,能抽的术式都抽过了
 Enum.EProjectResult.UnknownProject,没有这个项目
 
-Enum.EPurchaseCurrency.Default,未知
-Enum.EPurchaseCurrency.Divinity,神性
-Enum.EPurchaseCurrency.Faith,信仰
-Enum.EPurchaseCurrency.Gold,金币
-
 Enum.EPurchaseResult.AlreadyOwned,这格已经有主
 Enum.EPurchaseResult.Default,？
 Enum.EPurchaseResult.InvalidTile,格子无效
@@ -957,25 +830,10 @@ Enum.ESkillSlotResult.SlotClosed,这个槽还没开放
 Enum.ESkillSlotResult.UnknownSkill,中立构筑池里没有这条
 Enum.ESkillSlotResult.WrongWeapon,主手武器的兵种不对（空手只能装「全」）
 
-Enum.ESkillType.Active,主动
-Enum.ESkillType.Command,指挥
-Enum.ESkillType.Default,未知
-Enum.ESkillType.Passive,被动
-Enum.ESkillType.Pursuit,追击
-
 Enum.ESkillWeapon.Any,全
 Enum.ESkillWeapon.Melee,阵战
 Enum.ESkillWeapon.Raid,突袭
 Enum.ESkillWeapon.Ranged,远射
-
-Enum.EStatusKind.ActionOutput,行动·输出·防护
-Enum.EStatusKind.Control,控制与行动限制
-Enum.EStatusKind.DamageState,伤害状态
-Enum.EStatusKind.DamageTag,伤害标签
-Enum.EStatusKind.Default,未知类别
-Enum.EStatusKind.Group,状态组
-Enum.EStatusKind.Marker,专属标记
-Enum.EStatusKind.Recovery,恢复与清除
 
 Enum.EStoryChoiceResult.BadPath,选择路径走不通
 Enum.EStoryChoiceResult.NoStory,没有这段剧情，或它没发生
@@ -1003,14 +861,6 @@ Enum.EStoryRoleSource.TriggerOther,触发.对方
 Enum.ESuccessionRule.DivineChoice,神选
 Enum.ESuccessionRule.HighestIntellectPlusStrength,智力加力量最高
 
-Enum.ETargetGroup.AllyGroup,我军群体
-Enum.ETargetGroup.AllySingle,我军单体
-Enum.ETargetGroup.AttackTarget,攻击目标
-Enum.ETargetGroup.Default,未知
-Enum.ETargetGroup.EnemyGroup,敌军群体
-Enum.ETargetGroup.EnemySingle,敌军单体
-Enum.ETargetGroup.Self,自己
-
 Enum.ETerrainType.Coast,海岸
 Enum.ETerrainType.Desert,沙漠
 Enum.ETerrainType.Grassland,草原
@@ -1019,17 +869,6 @@ Enum.ETerrainType.Ocean,大洋
 Enum.ETerrainType.Plains,平原
 Enum.ETerrainType.Snow,雪原
 Enum.ETerrainType.Tundra,苔原
-
-Enum.EThresholdBand.Calm,平静
-Enum.EThresholdBand.Critical,危急
-Enum.EThresholdBand.Default,未知
-Enum.EThresholdBand.Over,越界
-Enum.EThresholdBand.Uneasy,不安
-
-Enum.ETradeLegState.Default,未知
-Enum.ETradeLegState.Outbound,在去的路上
-Enum.ETradeLegState.Returning,在回来的路上
-Enum.ETradeLegState.Staying,在对方城里
 
 Enum.ETradeResult.AlreadyHasRoute,这两座城之间已经有商路了
 Enum.ETradeResult.Default,未知原因
@@ -1049,25 +888,11 @@ Enum.ETreasureKind.Pit,土穴
 Enum.ETreasureKind.Village,弃村
 Enum.ETreasureKind.Wreck,沉船
 
-Enum.ETrial.Angel,天使试炼
-Enum.ETrial.Default,无需试炼
-Enum.ETrial.QuasiGod,准神试炼
-Enum.ETrial.Saint,圣徒试炼
-
 Enum.ETruthTarget.Civilization,文明
 Enum.ETruthTarget.Default,未知
 Enum.ETruthTarget.None,无
 Enum.ETruthTarget.Person,人
 Enum.ETruthTarget.Tile,格
-
-Enum.ETurnPhase.AIAction,⑥ AI 行动
-Enum.ETurnPhase.CivilizationResolution,③ 各文明结算
-Enum.ETurnPhase.Default,未知阶段
-Enum.ETurnPhase.EventCheck,④ 事件判定
-Enum.ETurnPhase.GlobalResolution,② 全局结算
-Enum.ETurnPhase.PlayerAction,⑤ 玩家操作
-Enum.ETurnPhase.TurnBegin,① 回合开始
-Enum.ETurnPhase.TurnEnd,⑦ 回合结束
 
 Enum.EUnitAction.ClearRainforest,砍伐雨林
 Enum.EUnitAction.ClearWoods,砍伐森林
@@ -1159,9 +984,6 @@ Enum.EYieldType.Food,食物
 Enum.EYieldType.Gold,金币
 Enum.EYieldType.Production,生产力
 Enum.EYieldType.Science,科技
-
-Enum.EYogPowerUse.Banish,驱逐
-Enum.EYogPowerUse.Default,未知用途
 
 Enum.EYogStartResult.AlreadyFounded,犹格文明已经有了
 Enum.EYogStartResult.BadIndex,没有这个候选

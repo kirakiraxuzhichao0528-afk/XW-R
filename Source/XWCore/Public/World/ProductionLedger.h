@@ -84,7 +84,6 @@ enum class EBuildBlockReason : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetBuildBlockReasonName(EBuildBlockReason Reason);
 
 
 /** ⭐ 一个建造项的一生 */

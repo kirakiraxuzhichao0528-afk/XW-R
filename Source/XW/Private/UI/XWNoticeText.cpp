@@ -4,17 +4,6 @@
 
 #include "Story/StoryTable.h"
 
-const TCHAR* GetXWNoticeLevelName(EXWNoticeLevel Level)
-{
-	switch (Level)
-	{
-	case EXWNoticeLevel::Modal:  return TEXT("Modal");
-	case EXWNoticeLevel::Toast:  return TEXT("Toast");
-	case EXWNoticeLevel::Silent: return TEXT("Silent");
-	default:                     return TEXT("?");
-	}
-}
-
 FXWNoticeText& FXWNoticeText::Get()
 {
 	static FXWNoticeText Instance;

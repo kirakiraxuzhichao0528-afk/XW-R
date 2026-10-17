@@ -59,7 +59,6 @@ enum class ETrial : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetTrialName(ETrial Trial);
 
 /** ⚠️ 升到这一级要先过哪个试炼。⭐ 低序列不需要 —— 返回 `ETrial::Num` */
 XWCORE_API ETrial GetRequiredTrial(ESequenceRank Rank);
@@ -240,28 +239,7 @@ namespace XWSequence
 	XWCORE_API EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Person,
 		FItemHandle Trait, FXWWorld& World);
 
-	/**
-	 * ⭐⭐ 转途径 —— ⚠️ **代价是献祭一个「目标途径 × 同序列等级」的人**。
-	 *
-	 * ⚠️⚠️ **2026-09-21 用户定：暂时不做转途径**（原话「现在不要转途径了，
-	 *    最起码暂时不」）。⭐ 本函数**零调用方**，天然停用 ——
-	 *    ⚠️ 按重构期规矩挂标记而不删，🔗 旧 H-94。
-	 *
-	 * ⚠️ 原先的时机限制是「沐浴神恩之后、突破之前」，⭐ 而那道门已随
-	 *    途径养成废除（BD-9）—— ⭐⭐ 所以真要重新启用，**时机判据得先重定**。
-	 *
-	 * ⭐ 旧途径的技能**保留**（用户定：乙）—— 技能是学过的东西，忘不掉。
-	 */
-	XWCORE_API bool SwitchPathway(FPersonHandle Person, FPersonHandle Sacrifice,
-		FXWWorld& World);
 
-	/**
-	 * ⭐⭐ 准神展开 / 收起**神话生物形态**。
-	 *
-	 * ⚠️ 展开着每回合：往响动里灌一笔 + 烧掉他自己的理性（回犹格的池子）。
-	 * ⭐ 「半神形态」不是免费的强力按钮 —— **禁令不是规则写死的，是代价写死的。**
-	 */
-	XWCORE_API bool SetMythicForm(FPersonHandle Person, bool bActive, FXWWorld& World);
 
 	/** ⭐ 每回合结算神话形态的代价 */
 	XWCORE_API float TickMythicForms(FXWWorld& World);
@@ -291,13 +269,6 @@ namespace XWSequence
 	XWCORE_API int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To,
 		FXWWorld& World);
 
-	/**
-	 * ⭐ 把一份特质放进某座城的国库（M7.5）。
-	 *
-	 * ⚠️ 新分化出来的特质默认走这条 —— ⭐ 存进那位神所信文明的**首都**。
-	 *    ⚠️ 否则它一诞生就是"无主可抢"，⭐ 那位神的信徒反倒要去抢自己的东西。
-	 */
-	XWCORE_API bool StoreTraitIn(FItemHandle Trait, FCityHandle City, FXWWorld& World);
 
 	/**
 	 * ⭐⭐ 这个人**够得着**这份特质吗（M7.5）——

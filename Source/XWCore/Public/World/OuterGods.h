@@ -98,7 +98,6 @@ enum class EYogPowerUse : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetYogPowerUseName(EYogPowerUse Use);
 
 /**
  * ⭐⭐ **犹格的屏障**（M6.6-R，2026-09-05 用户新设定）。
@@ -379,7 +378,6 @@ enum class EExpulsion : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetExpulsionName(EExpulsion Kind);
 
 /** ⚠️ 失败要说清楚是**哪一种**失败 —— ⭐ 一个 false 说明不了任何事 */
 enum class EExpulsionResult : uint8
@@ -411,7 +409,6 @@ enum class EExpulsionResult : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetExpulsionResultName(EExpulsionResult Result);
 
 
 namespace XWOuterGods
@@ -454,12 +451,6 @@ namespace XWOuterGods
 	 */
 	XWCORE_API FNegotiationOutcome Arrive(FGodHandle God, FXWWorld& World);
 
-	/**
-	 * ⭐ 换掉交涉判定器。⚠️ 传空的 `TFunction` 恢复占位判定。
-	 *
-	 * ⏳ M10 接 LLM 就是调这一个函数。
-	 */
-	XWCORE_API void SetNegotiationJudge(FNegotiationJudge Judge);
 
 	// --- ⭐⭐ 呓语（XY-4 / XY-5）------------------------------------------
 
@@ -508,9 +499,6 @@ namespace XWOuterGods
 	 */
 	XWCORE_API bool ProjectGod(FGodHandle God, FXWWorld& World);
 
-	/** ⭐ 这一格在这位神的呓语区内吗（⚠️ 它没投影就恒为否） */
-	XWCORE_API bool IsInWhisperRange(const FXWWorld& World, const FGod& God,
-		int32 TileIndex);
 
 	/**
 	 * ⭐⭐ 一回合的呓语结算（XY-5）：圈里的人 +1 回合，满了就产生信仰。

@@ -317,8 +317,6 @@ TArrayView<const FName> GetParts(EAppearanceSlot Slot)
 }
 
 EAppearanceGroup GetGroup(EAppearanceSlot Slot) { return Slots[(int32)Slot].Group; }
-bool CanBeEmpty(EAppearanceSlot Slot) { return Slots[(int32)Slot].bCanBeEmpty; }
-bool CanChangeColor(EAppearanceSlot Slot) { return Slots[(int32)Slot].bCanChangeColor; }
 
 int32 GetTotalPartCount()
 {

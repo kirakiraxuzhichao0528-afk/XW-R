@@ -356,9 +356,6 @@ namespace XWCivBirth
 	 */
 	XWCORE_API int32 TickHumanEmergence(FXWWorld& World);
 
-	/** ⭐ 现在有几个无归属的**凡人**（⚠️ 亚当与外神化身不算） */
-	XWCORE_API void GetUnaffiliatedMortals(const FXWWorld& World,
-		TArray<FPersonHandle>& OutPeople);
 
 	/**
 	 * ⭐⭐ 一回合的结算。⚠️ 顺序是有讲究的：

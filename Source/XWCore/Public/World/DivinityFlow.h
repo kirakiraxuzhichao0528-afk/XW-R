@@ -70,8 +70,6 @@ namespace XWDivinityFlow
 	/** ⭐ 这块地上散落着多少神性 */
 	XWCORE_API float GetScatteredAt(const FXWWorld& World, int32 TileIndex);
 
-	/** ⭐ 全图散落的总量 */
-	XWCORE_API float GetTotalScattered(const FXWWorld& World);
 
 	/**
 	 * ⭐ 从一块地上取走最多 `Amount` 点散落的神性。
@@ -121,33 +119,5 @@ namespace XWDivinityFlow
 		Num
 	};
 
-	XWCORE_API const TCHAR* GetApotheosisResultName(EApotheosisResult Result);
 
-	/**
-	 * ⭐⭐ **登临神位** —— 准神成为**旧日**（M6.7-4，2026-09-05 用户定）。
-	 *
-	 * > 用户原话：「准神登临神位后是**成为旧日**，因为准神是有特质的，
-	 * >   准神成神的瞬间会**汲取大量神性**，会变成只有中度理性，
-	 * >   也就是 **0.5 状态**的旧日，而且准神成为旧日，
-	 * >   **必须该途径原来的古神已经死了**。」
-	 *
-	 * ```
-	 * 准神（纯理性 + 一份特质）
-	 *   →  ⭐ 汲取大量神性  →  清醒度掉到 0.5（档 4）
-	 *   →  ⚠️ 成为**旧日**，不是古神
-	 *   →  ⭐ 从此重新走「被信仰 → 追平 → 古神」那条路
-	 * ```
-	 *
-	 * ⭐⭐ 这条比"直接成古神"好得多：**登临神位不是终点，是重新回到起点。**
-	 *    ⚠️ 一位刚登位的新神是**疯的** —— 它得再被人驯化一遍。
-	 *
-	 * ⭐ 新神**继承同一条途径**（用户定：甲）——
-	 *    ⏳ 「新神带来新途径」是特殊剧情，待做。
-	 *
-	 * ⚠️⚠️ 那个 `FPerson` 会**从世界上消失**（旧日不在地上），
-	 *    ⭐ 但他的理性是**转给新神**的，**不走 `KillPerson`** ——
-	 *    走了的话理性会还回犹格的池子，⚠️ 新神一出生就是零理性。
-	 */
-	XWCORE_API EApotheosisResult AscendToGodhood(FPersonHandle Person,
-		FXWWorld& World, FGodHandle& OutNewGod);
 }

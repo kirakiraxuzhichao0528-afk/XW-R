@@ -205,7 +205,6 @@ enum class EEffectCategory : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetEffectCategoryName(EEffectCategory Category);
 
 
 // ---------------------------------------------------------------------------

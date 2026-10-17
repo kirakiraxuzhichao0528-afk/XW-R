@@ -288,11 +288,6 @@ void RollChildren(const FXWWorld& World, TArray<FPerson>& Out)
 	for (int32 I = 0; I < FMath::Max(1, World.YogStartParams.ChildCandidates); ++I) { Out.Add(XWPersonTemplates::Roll(*Template, Stream)); }
 }
 
-bool IsChildBorn(const FXWWorld& World)
-{
-	return World.AdamChildrenBorn > 0;   // 开局那一个生过了（C-4 起按次数记，不再看人数）
-}
-
 bool OfferAdamChild(FXWWorld& World, int32 Era)
 {
 	if (World.AdamOfferEras.Contains(Era)) { return false; }

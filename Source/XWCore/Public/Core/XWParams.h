@@ -44,8 +44,6 @@ namespace XWParams
 	template <typename T>
 	const T& Get();
 
-	/** 逐个参数结构走一遍（System 名 + 访问函数），导出用 */
-	XWCORE_API void ForEachSystem(TFunctionRef<void(const TCHAR* System, TFunctionRef<void(FXWParamVisitor&)> Visit)> Callback);
 }
 
 #define XW_DECLARE_PARAMS(Type) \

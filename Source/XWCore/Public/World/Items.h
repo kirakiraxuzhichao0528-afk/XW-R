@@ -119,11 +119,7 @@ namespace XWItems
 	XWCORE_API void GetStoredIn(const FXWWorld& World, FCityHandle City,
 		TArray<FItemHandle>& Out);
 
-	XWCORE_API void GetOnTile(const FXWWorld& World, int32 Tile,
-		TArray<FItemHandle>& Out);
 
-	/** ⭐ 这座城国库里有几件 */
-	XWCORE_API int32 CountStoredIn(const FXWWorld& World, FCityHandle City);
 
 	/** ⭐ 这件东西是特质吗（⚠️ 看 def 的类别，不看结构类型） */
 	XWCORE_API bool IsTrait(const FXWWorld& World, FItemHandle Item);
@@ -135,11 +131,7 @@ namespace XWItems
 	/** ⭐ 世上**可抢**的特质 —— ⚠️ 没人容纳、没人拿着、也不在任何城里 */
 	XWCORE_API void GetLooseTraits(const FXWWorld& World, TArray<FItemHandle>& Out);
 
-	/** ⭐ 世上一共有几份特质 */
-	XWCORE_API int32 CountTraits(const FXWWorld& World);
 
-	/** ⭐ 全部特质（⚠️ 按槽位序） */
-	XWCORE_API void GetAllTraits(const FXWWorld& World, TArray<FItemHandle>& Out);
 
 	// ⚠️⚠️ 2026-09-22：`GetEffect` / `SumEffectOn` 随整套道具效果删除。
 	//    ⭐ 它们本来就**零调用方**（`GetEffect` 只在注释里被提到）。

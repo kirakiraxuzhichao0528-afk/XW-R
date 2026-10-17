@@ -88,7 +88,4 @@ namespace XWDivineState
 	XWCORE_API int32 AscendToElder(FGodHandle God, FXWWorld& World);
 
 
-	/** ⭐ 这份特质还没人要吗 —— 给「抢夺特质」用 */
-	XWCORE_API void GetAvailableTraits(const FXWWorld& World,
-		TArray<FItemHandle>& OutTraits);
 }

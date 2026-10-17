@@ -68,8 +68,6 @@ namespace XWMapGenDebug
 
 	XWCORE_API const TCHAR* GetViewName(EMapGenDebugView View);
 
-	/** 该视图是否需要降采样之后的数据（决定它在哪个 Pass 之后才可用） */
-	XWCORE_API bool IsHexView(EMapGenDebugView View);
 
 	/**
 	 * 产出某个视图的像素缓冲。
@@ -89,6 +87,4 @@ namespace XWMapGenDebug
 	/** 把 Context 当前所有可用的视图导出到指定目录 */
 	XWCORE_API void DumpAll(const FMapGenContext& Context, const FString& Directory);
 
-	/** 默认输出目录：<项目>/Saved/MapGenDebug/ */
-	XWCORE_API FString GetDefaultDebugDirectory();
 }

@@ -49,7 +49,6 @@ enum class EAppealBand : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetAppealBandName(EAppealBand Band);
 XWCORE_API EAppealBand GetAppealBand(int32 Appeal);
 
 
@@ -118,8 +117,6 @@ namespace XWAppeal
 		const FDistrictRegistry& Districts, const FAppealParams& Params,
 		TSet<int32>& DirtyTiles);
 
-	/** 一座城领土内的平均魅力 —— ⭐ 忠诚度那一条压力源要用 */
-	XWCORE_API float ComputeAverage(const TArray<int32>& Tiles, const FWorldMap& Map);
 
 	/**
 	 * 「这种改良是不是采掘类（拉低魅力）」的判定（解耦 J4）：改良在自己的 cpp 里用

@@ -28,7 +28,6 @@ enum class EXWNoticeLevel : uint8
 	Silent,
 };
 
-XW_API const TCHAR* GetXWNoticeLevelName(EXWNoticeLevel Level);
 
 
 /** 一条布告 */

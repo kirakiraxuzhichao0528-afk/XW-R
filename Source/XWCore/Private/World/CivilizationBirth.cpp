@@ -390,25 +390,6 @@ int32 TickOccupation(FXWWorld& World)
 // ⭐ 生
 // ---------------------------------------------------------------------------
 
-void GetUnaffiliatedMortals(const FXWWorld& World, TArray<FPersonHandle>& OutPeople)
-{
-	OutPeople.Reset();
-
-	World.GetEntities().ForEachPerson(
-		[&OutPeople](FPersonHandle Handle, const FPerson& Person)
-		{
-			if (Person.Civilization.IsSet()) { return; }
-
-			// ⚠️⚠️ **只收凡人** —— ⭐ 无归属的还有两种东西不能算进来：
-			//    亚当（准神）与谈崩的外神化身（`Rank = God`）。
-			//    ⚠️ 把它们当成"可收编的人口"会很荒唐，而且不会报错。
-			if (Person.Rank != ESequenceRank::Mortal) { return; }
-			if (Person.IsMonster()) { return; }   // 怪物不是人口（d4-a）
-
-			OutPeople.Add(Handle);
-		});
-}
-
 /** ⭐ 给新文明起个名 —— ⏳ 占位命名，⚠️ 但要看得出它是新生的 */
 static FString MakeNewCivilizationName(const FGod& God, ECivBirthSeed Seed)
 {

@@ -47,7 +47,6 @@ enum class ETurnPhase : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetTurnPhaseName(ETurnPhase Phase);
 XWCORE_API const TCHAR* GetTurnPhaseId(ETurnPhase Phase);   // 英文 Id（日志用，日语版 T-5d）
 
 

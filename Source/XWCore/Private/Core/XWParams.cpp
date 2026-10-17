@@ -773,15 +773,6 @@ namespace
 	}
 }
 
-void XWParams::ForEachSystem(TFunctionRef<void(const TCHAR* System, TFunctionRef<void(FXWParamVisitor&)> Visit)> Callback)
-{
-	EnsureParams();
-	for (const FSystemEntry& Entry : Systems())
-	{
-		Callback(Entry.Name, [&Entry](FXWParamVisitor& V) { Entry.VisitSlot(V); });
-	}
-}
-
 #define XW_DEFINE_PARAMS(Type) 	template <> const Type& XWParams::Get<Type>() { EnsureParams(); return Slot<Type>(); }
 
 XW_DEFINE_PARAMS(FCityFoundingParams)

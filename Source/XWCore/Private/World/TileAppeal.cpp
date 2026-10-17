@@ -8,19 +8,6 @@
 #include "World/WorldMap.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetAppealBandName(EAppealBand Band)
-{
-	switch (Band)
-	{
-	case EAppealBand::Disgusting:   return XWText::Ptr(TEXT("Enum.EAppealBand.Disgusting"));
-	case EAppealBand::Uninviting:   return XWText::Ptr(TEXT("Enum.EAppealBand.Uninviting"));
-	case EAppealBand::Average:      return XWText::Ptr(TEXT("Enum.EAppealBand.Average"));
-	case EAppealBand::Charming:     return XWText::Ptr(TEXT("Enum.EAppealBand.Charming"));
-	case EAppealBand::Breathtaking: return XWText::Ptr(TEXT("Enum.EAppealBand.Breathtaking"));
-	default:                        return XWText::Ptr(TEXT("Enum.EAppealBand.Default"));
-	}
-}
-
 EAppealBand GetAppealBand(int32 Appeal)
 {
 	// ⚠️ 分档是文明6 真值：≥4 惊艳 / 2~3 迷人 / −1~1 一般 / −3~−2 不宜 / ≤−4 恶心
@@ -203,21 +190,6 @@ int32 RecomputeDirty(FWorldMap& Map, const FHexGrid& Grid,
 	}
 
 	return Changed;
-}
-
-float ComputeAverage(const TArray<int32>& Tiles, const FWorldMap& Map)
-{
-	if (Tiles.Num() == 0)
-	{
-		return 0.0f;
-	}
-
-	int32 Sum = 0;
-	for (int32 TileIndex : Tiles)
-	{
-		Sum += Map.GetTile(TileIndex).Appeal;
-	}
-	return (float)Sum / (float)Tiles.Num();
 }
 
 } // namespace XWAppeal
