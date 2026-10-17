@@ -1,0 +1,67 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 立场：对国家的认同、对君主与城主的忠诚、对神的信仰度（重做落地 1c，2026-10-17 用户定）
+ * ============================================================================
+ *
+ * 存在关系网络里（`World/Network.h`），这里只放立场自己的规则。分工见关系网络卡「模块分工」：
+ * 事件引起的立场变化在人际的事件表（`RelationEvents.csv`，比如城被占后对新文明的认同从 10 起），
+ * 淡忘在关系网络，这里管信仰入口和每年的漂移。
+ *
+ * 【信仰入口】改信一律走 `SetBelief`：新神的信仰升到至少 60，别的神里不低于它的压到它减 10，
+ *   保证「信仰度最高且 ≥ 50 的那位」就是他信的神（1c-b 起读的地方都认这个）。
+ * 【每年】信仰：正信的那位 +2 到 100，别的神回落 5%；认同：本文明 +2 到 80（没有就从 50 起）；
+ *   忠诚：对本文明的王和本城城主，往目标靠近 20%（新君主直接取目标值）。
+ * ============================================================================
+ */
+
+/** 立场的数值（`Params.csv` 的 Stances 段） */
+struct FStancesParams
+{
+	float FaithOnConvert = 60.0f;
+	float FaithDevotionPerYear = 2.0f;
+	float FaithMax = 100.0f;
+	/** 不信的神每年回落的比例（百分数） */
+	float FaithCoolingPercent = 5.0f;
+	float IdentityStart = 50.0f;
+	float IdentityPerYear = 2.0f;
+	float IdentityMax = 80.0f;
+	float LoyaltyBase = 30.0f;
+	float LoyaltyRespect = 0.3f;
+	float LoyaltyAffection = 0.2f;
+	float LoyaltyTrust = 0.2f;
+	float LoyaltyFear = 0.2f;
+	float LoyaltyResentment = -0.4f;
+	float LoyaltyHatred = -0.6f;
+	/** 每年往目标靠近多少（0~1） */
+	float LoyaltyApproach = 0.2f;
+};
+
+namespace XWStances
+{
+	/** 改信（取代直接写 `FPerson::BelievedGod`）；God 为空 = 不再信任何神。Reason 记进信仰的来源 */
+	XWCORE_API void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reason);
+
+	/** 他主信哪位（1c-a：读 `BelievedGod`；1c-b 起：信仰度最高且 ≥ 50 的那位） */
+	XWCORE_API FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person);
+
+	/** 按信仰度算的主信：信仰度最高且 ≥ 50 的那位（1c-b 起 GetMainGod 就是它） */
+	XWCORE_API FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person);
+
+	/** 诊断（1c-b 之前核对用）：活人里「按信仰度算的主信」和 `BelievedGod` 对不上的有几个；OutLines 写前几个 */
+	XWCORE_API int32 CountBeliefMismatches(const FXWWorld& World, TArray<FString>& OutLines);
+
+	/** 对君主（王或城主）忠诚的目标值：基础 + 尊敬、好感、信任、畏惧 − 怨恨、仇恨（读人际的 `GetEffective`） */
+	XWCORE_API float GetLoyaltyTarget(const FXWWorld& World, FPersonHandle Person, FPersonHandle Ruler);
+
+	/** 每年的漂移（年头由 `FXWWorld` 判断，见关系网络卡「模块分工」）：信仰、认同、忠诚 */
+	XWCORE_API void TickYear(FXWWorld& World);
+}

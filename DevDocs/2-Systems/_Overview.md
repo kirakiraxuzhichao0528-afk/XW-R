@@ -15,7 +15,7 @@ flowchart TB
     AGENT["AGENT · 横3 · 代行者<br/>10 个系统"]
   end
   OUTER["OUTER · 竖 · 外神谱系<br/>4 个系统（注入见 OUTER/注入矩阵）"]
-  BASE["BASE · 底座<br/>29 个系统"]
+  BASE["BASE · 底座<br/>30 个系统"]
   DRIVE ~~~ Lines
   Lines ~~~ OUTER
   OUTER ~~~ BASE

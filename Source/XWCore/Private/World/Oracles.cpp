@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "World/Stances.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -399,7 +400,7 @@ namespace
 					if (Converted >= P.PurgeConvertsPerLevel * Level) { break; }
 					FPerson* Person = World.GetEntities().FindPerson(Q);
 					if (!Person || Person->bProtagonist || Person->BelievedGod != Own) { continue; }   // 门之钥不改信（C-1b）
-					Person->BelievedGod = Heretic;
+					XWStances::SetBelief(World, Q, Heretic, TEXT("Purge"));   // 立场入口（重做落地 1c）
 					Person->ConversionTurns = 0;
 					++Converted;
 				}

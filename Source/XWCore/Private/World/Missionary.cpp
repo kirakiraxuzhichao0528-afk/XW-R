@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
 #include "World/Chronicle.h"
@@ -216,9 +217,8 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Converts);
 	for (FPersonHandle H : Converts)
 	{
-		FPerson* P = World.GetEntities().FindPerson(H);
-		P->BelievedGod = God;
-		P->ConversionTurns = 0;
+		XWStances::SetBelief(World, H, God, TEXT("Preached"));   // 立场入口（重做落地 1c）
+		World.GetEntities().FindPerson(H)->ConversionTurns = 0;
 	}
 	const int32 Converted = Converts.Num();
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
@@ -401,7 +401,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 		}
 		if (FPerson* Person = World.GetEntities().FindPerson(Pick))
 		{
-			Person->BelievedGod = Top->Key;
+			XWStances::SetBelief(World, Pick, Top->Key, TEXT("Unrest"));   // 立场入口（重做落地 1c）
 			Person->ConversionTurns = 0;
 			++Converted;
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s under faith pressure from nearby cities, %s converted (pressure %.1f, chance %.0f%%)"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);

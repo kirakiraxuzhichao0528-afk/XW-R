@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Projects.h"
+#include "World/Stances.h"
 #include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
@@ -404,7 +405,7 @@ int32 TickConversion(FXWWorld& World)
 			const int32 Needed = GetConversionTurnsNeeded(World, City->Civilization);
 			if (++Person->ConversionTurns < Needed) { continue; }
 
-			Person->BelievedGod = Civ->PrimaryGod;
+			XWStances::SetBelief(World, Specialist, Civ->PrimaryGod, TEXT("Converted"));   // 立场入口（重做落地 1c）
 			Person->ConversionTurns = 0;
 			++Converted;
 

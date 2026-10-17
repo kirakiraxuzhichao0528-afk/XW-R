@@ -41,6 +41,7 @@
 #include "World/XWWorld.h"
 #include "Entity/Personality.h"
 #include "World/Bonds.h"
+#include "World/Stances.h"
 #include "World/Network.h"
 
 /**
@@ -664,6 +665,10 @@ void RunSimulation(const TArray<FString>& Args)
 		{
 			TArray<FString> Lines;
 			XWBonds::DescribeWorld(World, Lines);
+			TArray<FString> Mismatch;
+			const int32 BadBelief = XWStances::CountBeliefMismatches(World, Mismatch);   // 1c-b 之前核对：信仰度算出的主信与 BelievedGod 是否一致
+			Lines.Add(FString::Printf(TEXT("Belief by faith vs BelievedGod: %d mismatches"), BadBelief));
+			Lines.Append(Mismatch);
 			int32 Shown = 0;
 			World.GetEntities().ForEachPerson([&World, &Lines, &Shown, NetProbe](FPersonHandle H, const FPerson& P)
 			{

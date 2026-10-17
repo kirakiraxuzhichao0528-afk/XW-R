@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "World/Stances.h"
 #include "World/WorldMap.h"
 #include "World/CombatStats.h"
 
@@ -623,7 +624,7 @@ int32 TickWhisper(FXWWorld& World)
 		if (Person->WhisperTurns < Needed) { continue; }
 
 		// --- ⭐⭐⭐ 产生信仰 ---
-		Person->BelievedGod = Person->WhisperSource;
+		XWStances::SetBelief(World, Handle, Person->WhisperSource, TEXT("Whisper"));   // 立场入口（重做落地 1c）
 		++Converted;
 
 		const FGod* God = World.GetGods().Find(Person->BelievedGod);

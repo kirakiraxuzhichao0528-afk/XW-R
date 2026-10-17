@@ -304,6 +304,21 @@ Bonds,LovePerYear,5,满足以上时爱慕每年涨多少（不限性别，用户
 Bonds,SpreadShare,0.3,传递：我的挚友 / 恋人因为一件事怨恨或感恩某人，我对那人的厌恶 / 好感跟着涨这个比例
 Bonds,MournAffection,50,对死者好感到这里（或是他的恋人、挚友、朋友）算「在乎他的人」
 Bonds,ComradeRadius,3,「并肩作战」「在场的人」认几格以内（也在交战中的人；交战区域要到下一回合才编好，按距离认）
+Stances,FaithOnConvert,60,立场：改信时新神的信仰升到至少这么多；别的神里不低于它的压到它减 10（重做落地 1c，2026-10-17 用户定）
+Stances,FaithDevotionPerYear,2,正信的那位每年 + 这么多
+Stances,FaithMax,100,信仰度上限
+Stances,FaithCoolingPercent,5,不信的神每年回落百分之几
+Stances,IdentityStart,50,对本文明的认同：还没有时从这里起（出生、加入）
+Stances,IdentityPerYear,2,作为本文明的人每年 + 这么多
+Stances,IdentityMax,80,每年涨到这里为止
+Stances,LoyaltyBase,30,对王、本城城主的忠诚目标 = 这个数 + 下面几项 × 他对君主的情感（读社会规则修正后的值），夹在 0~100
+Stances,LoyaltyRespect,0.3,尊敬的权重
+Stances,LoyaltyAffection,0.2,好感的权重
+Stances,LoyaltyTrust,0.2,信任的权重
+Stances,LoyaltyFear,0.2,畏惧的权重
+Stances,LoyaltyResentment,-0.4,怨恨的权重
+Stances,LoyaltyHatred,-0.6,仇恨的权重
+Stances,LoyaltyApproach,0.2,忠诚每年往目标靠近这个比例；第一次对这位君主直接取目标值
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）

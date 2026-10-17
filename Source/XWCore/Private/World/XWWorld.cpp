@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/Stances.h"
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
 #include "World/Bonds.h"
@@ -2471,6 +2472,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
 	{
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
+		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 	}

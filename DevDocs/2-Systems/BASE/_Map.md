@@ -32,6 +32,7 @@ flowchart LR
   BASE_Relations["文明关系<br/>BASE.Relations"]
   BASE_Save["存档<br/>BASE.Save"]
   BASE_Shell["游戏流程<br/>BASE.Shell"]
+  BASE_Stances["立场<br/>BASE.Stances"]
   BASE_Story["剧情引擎<br/>BASE.Story"]
   BASE_Text["文本<br/>BASE.Text"]
   BASE_Turn["回合<br/>BASE.Turn"]

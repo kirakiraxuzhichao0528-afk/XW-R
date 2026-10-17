@@ -61,7 +61,7 @@
 
 （无）
 
-## 保留（39）
+## 保留（40）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
@@ -79,6 +79,7 @@
 - [BASE.Movement](BASE/移动.md) 移动 · 在跑
 - [BASE.Personality](BASE/性格.md) 性格 · 部分
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
+- [BASE.Stances](BASE/立场.md) 立场 · 部分
 - [BASE.Story](BASE/剧情引擎.md) 剧情引擎 · 在跑
 - [BASE.Text](BASE/文本.md) 文本 · 在跑
 - [BASE.Turn](BASE/回合.md) 回合 · 在跑

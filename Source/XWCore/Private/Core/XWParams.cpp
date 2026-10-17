@@ -41,6 +41,7 @@
 #include "Entity/Personality.h"
 #include "World/Network.h"
 #include "World/Bonds.h"
+#include "World/Stances.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -414,6 +415,25 @@ namespace
 		V.Field(TEXT("ComradeRadius"), P.ComradeRadius);
 	}
 
+	void Visit(FStancesParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FaithOnConvert"), P.FaithOnConvert);
+		V.Field(TEXT("FaithDevotionPerYear"), P.FaithDevotionPerYear);
+		V.Field(TEXT("FaithMax"), P.FaithMax);
+		V.Field(TEXT("FaithCoolingPercent"), P.FaithCoolingPercent);
+		V.Field(TEXT("IdentityStart"), P.IdentityStart);
+		V.Field(TEXT("IdentityPerYear"), P.IdentityPerYear);
+		V.Field(TEXT("IdentityMax"), P.IdentityMax);
+		V.Field(TEXT("LoyaltyBase"), P.LoyaltyBase);
+		V.Field(TEXT("LoyaltyRespect"), P.LoyaltyRespect);
+		V.Field(TEXT("LoyaltyAffection"), P.LoyaltyAffection);
+		V.Field(TEXT("LoyaltyTrust"), P.LoyaltyTrust);
+		V.Field(TEXT("LoyaltyFear"), P.LoyaltyFear);
+		V.Field(TEXT("LoyaltyResentment"), P.LoyaltyResentment);
+		V.Field(TEXT("LoyaltyHatred"), P.LoyaltyHatred);
+		V.Field(TEXT("LoyaltyApproach"), P.LoyaltyApproach);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -610,6 +630,7 @@ namespace
 			MakeEntry<FPersonalityParams>(TEXT("Personality")),
 			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
+			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -801,6 +822,7 @@ XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FBondsParams)
+XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

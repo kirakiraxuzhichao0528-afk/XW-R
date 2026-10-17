@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CivilizationBirth.h"
+#include "World/Stances.h"
 #include "World/WorldMap.h"
 #include "World/BattleState.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -1097,10 +1098,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 				TArray<FPersonHandle> People = Read->People;
 				for (FPersonHandle Handle : People)
 				{
-					if (FPerson* Person = World.GetEntities().FindPerson(Handle))
-					{
-						Person->BelievedGod = GodHandle;   // ⭐ 信仰不断
-					}
+					XWStances::SetBelief(World, Handle, GodHandle, TEXT("CivFell"));   // ⭐ 信仰不断（立场入口，重做落地 1c）
 					if (World.GetEntities().ReassignPerson(Handle, FCivilizationHandle()))
 					{
 						++Kept;

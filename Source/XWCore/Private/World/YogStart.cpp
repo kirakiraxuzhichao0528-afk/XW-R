@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogStart.h"
+#include "World/Stances.h"
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
@@ -238,6 +239,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Hero)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
+	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口（重做落地 1c）
 
 	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）
 	const FCityHandle City = World.FoundCityAt(Tile, Civ, CityName, Hero);
@@ -321,6 +323,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
 	Person.BelievedGod = World.GetGods().FindPlayerGod();   // 亚当之子出生就信犹格（D-6d）
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
+	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
 	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
 		? World.PlacePersonAt(Child, Tile)
 		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));
