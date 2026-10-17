@@ -28,11 +28,17 @@ float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Pe
 	return P.MortalLifespan + Roll * P.MortalVariance + Bonus;
 }
 
+bool IsNewYear(const FXWWorld& World)
+{
+	const int32 TurnsPerYear = World.AgingParams.TurnsPerYear;
+	const int32 Turn = World.GetCurrentTurn();
+	return TurnsPerYear > 0 && Turn > 0 && Turn % TurnsPerYear == 0;
+}
+
 int32 Tick(FXWWorld& World)
 {
 	const FAgingParams& P = World.AgingParams;
-	const int32 Turn = World.GetCurrentTurn();
-	if (P.TurnsPerYear <= 0 || Turn <= 0 || Turn % P.TurnsPerYear != 0) { return 0; }
+	if (!IsNewYear(World)) { return 0; }
 
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);   // 注册表序：确定

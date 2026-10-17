@@ -164,6 +164,12 @@ const TCHAR* GetCognitiveFunctionName(ECognitiveFunction Function)
 	return XWText::Ptr(*(FString(TEXT("Enum.ECognitiveFunction.")) + FunctionIds[(int32)Function]));
 }
 
+const TCHAR* GetPersonalityTraitId(EPersonalityTrait Trait)
+{
+	static const TCHAR* Ids[(int32)EPersonalityTrait::Num] = { TEXT("Grudge"), TEXT("Sociability"), TEXT("Warmth") };
+	return (int32)Trait < (int32)EPersonalityTrait::Num ? Ids[(int32)Trait] : TEXT("None");
+}
+
 const TCHAR* GetPersonalityTierId(EPersonalityTier Tier)
 {
 	return (int32)Tier < (int32)EPersonalityTier::Num ? TierIds[(int32)Tier] : TEXT("None");
@@ -217,6 +223,26 @@ void GetQuestions(EPersonalityTier Tier, TArray<const FPersonalityQuestion*>& Ou
 		}
 		if (!bAny) { break; }
 	}
+}
+
+float GetTrait(const FPersonality& P, EPersonalityTrait Trait)
+{
+	float Score = 0.5f;
+	switch (Trait)
+	{
+	case EPersonalityTrait::Grudge: Score = P.GetFunction(ECognitiveFunction::Fi) / 100.0f; break;
+	case EPersonalityTrait::Warmth: Score = P.GetFunction(ECognitiveFunction::Fe) / 100.0f; break;
+	case EPersonalityTrait::Sociability:
+	{
+		const float Outward = (P.GetFunction(ECognitiveFunction::Ne) + P.GetFunction(ECognitiveFunction::Se) + P.GetFunction(ECognitiveFunction::Te) + P.GetFunction(ECognitiveFunction::Fe)) / 4.0f;
+		const float Inward = (P.GetFunction(ECognitiveFunction::Ni) + P.GetFunction(ECognitiveFunction::Si) + P.GetFunction(ECognitiveFunction::Ti) + P.GetFunction(ECognitiveFunction::Fi)) / 4.0f;
+		Score = (Outward - Inward + 100.0f) / 200.0f;
+		break;
+	}
+	default: break;
+	}
+	const FPersonalityParams& Params = XWParams::Get<FPersonalityParams>();
+	return Params.TraitBase + Params.TraitSpan * FMath::Clamp(Score, 0.0f, 1.0f);
 }
 
 FString DescribeStack(const FPersonality& Personality)

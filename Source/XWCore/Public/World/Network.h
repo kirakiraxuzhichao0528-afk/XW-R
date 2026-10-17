@@ -110,8 +110,10 @@ struct FRelationKindDef
 	bool bSymmetric = false;
 	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理以后接 */
 	bool bKeepOnDeath = true;
-	/** 每年往 0 回落的比例（0~1；表里写百分数，1b 淡忘用）；身份不用 */
+	/** 每年往 0 回落的比例（0~1；表里写百分数，淡忘用）；身份不用 */
 	float DecayPerYear = 0.0f;
+	/** 回落按哪个性格系数放慢（`EPersonalityTrait` 的下标；-1 = 不放慢）：回落比例除以主体的这个系数 */
+	int8 DecaySlowedBy = -1;
 	/** 显示名（文字表 `RelationKinds.<Id>.Name`） */
 	FString Name;
 };
@@ -309,6 +311,12 @@ namespace XWNetwork
 	 */
 	XWCORE_API bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter, int32 Delta = 1, int32 MergeTurns = -1);
 	XWCORE_API int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter);
+
+	/**
+	 * 每年淡忘（所有种类通用，1c 从人际挪来）：活人的每项数值往 0 回落 DecayPerYear，按 DecaySlowedBy 的性格系数放慢；
+	 * 并成一笔「Fade」，不算一次交集。死人的关系簿不再变。年头由 `FXWWorld` 判断
+	 */
+	XWCORE_API void TickFade(FXWWorld& World);
 
 	/** 有关系簿的主体，排好序（每年结算按这个顺序走：读档前后一样） */
 	XWCORE_API void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out);

@@ -6,6 +6,7 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Entity/Personality.h"
 #include "World/XWWorld.h"
 
 namespace
@@ -19,7 +20,7 @@ namespace
 	/** 读 `RelationKinds.csv`（重做落地 1a）。名字在文字表 `RelationKinds.<Id>.Name` */
 	void LoadRelationKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath"), TEXT("DecayPerYear") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath"), TEXT("DecayPerYear"), TEXT("DecaySlowedBy") };
 		FXWCsvTable T;
 		TArray<FRelationKindDef> Out;
 		NetKindsLoaded() = true;
@@ -44,6 +45,13 @@ namespace
 			if (!bOk) { continue; }
 			if (Def.DecayPerYear < 0.0f || Def.DecayPerYear > 100.0f) { OutErrors.Add(T.Where(Row, TEXT("DecayPerYear")) + TEXT(" must be a percent 0~100")); continue; }
 			Def.DecayPerYear /= 100.0f;
+			const FString SlowedBy = T.Get(Row, T.FindColumn(TEXT("DecaySlowedBy"))).TrimStartAndEnd();
+			if (!SlowedBy.IsEmpty())
+			{
+				EPersonalityTrait Trait = EPersonalityTrait::Num;
+				if (!XWData::FindEnumByName(SlowedBy, &GetPersonalityTraitId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("DecaySlowedBy")) + TEXT(" unknown personality trait ") + SlowedBy); continue; }
+				Def.DecaySlowedBy = (int8)Trait;
+			}
 
 			// 几条组合上的约束：身份只给人对人；心境的对象是自己、且是数值；对称只给人对人的身份
 			const bool bPersonTarget = Def.Target == ENetNodeKind::Person;
@@ -260,6 +268,37 @@ int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName C
 {
 	const FRelationTie* Tie = FindTie(World, Subject, Target);
 	return Tie ? Tie->GetCount(Counter) : 0;
+}
+
+void TickFade(FXWWorld& World)
+{
+	FRelationWriteOptions Options;
+	Options.Reason = TEXT("Fade");
+	Options.MergeTurns = 1 << 20;
+	Options.bQuiet = true;
+	TArray<FNetNode> Subjects;
+	GetSubjects(World, Subjects);
+	for (const FNetNode& S : Subjects)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(S.AsPerson());
+		const FRelationBook* Book = Person && !Person->IsMonster() ? FindBook(World, S) : nullptr;   // 死人的关系簿不再变
+		if (!Book) { continue; }
+		struct FFade { FNetNode Target; FName Kind; float Delta; };
+		TArray<FFade> Fades;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			for (const FRelationValue& V : Tie.Values)
+			{
+				const FRelationKindDef* Def = FindKind(V.Kind);
+				if (!Def || Def->DecayPerYear <= 0.0f || V.Value <= 0.0f) { continue; }
+				float Rate = Def->DecayPerYear;
+				if (Def->DecaySlowedBy >= 0) { Rate /= XWPersonality::GetTrait(Person->Personality, (EPersonalityTrait)Def->DecaySlowedBy); }
+				const float Delta = -V.Value * Rate;
+				if (Delta <= -0.01f) { Fades.Add({ Tie.Target, V.Kind, Delta }); }
+			}
+		}
+		for (const FFade& F : Fades) { Add(World, S, F.Kind, F.Target, F.Delta, Options); }
+	}
 }
 
 void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out)

@@ -21,10 +21,10 @@ struct FPerson;
  *   ② 相处：同城住一年，按型间关系的合拍度（`TypeRelations.csv`，用户定 2 乙：互补的更合得来）涨好感或厌恶，最高到 60。
  *   ③ 社会规则：前提 + 修正，不存进关系，读的时候现算（`SocialRules.csv`，`GetEffective`；借 TDRS / Neighborly）。
  *   ④ 传递：我的挚友、恋人因为一件事怨恨或感恩某人，我对那人跟着厌恶或有好感（只传一层）。
- *   ⑤ 淡忘：每年往 0 回落（`RelationKinds.csv` 的 DecayPerYear）。
+ *   ⑤ 淡忘：每年往 0 回落 —— 在关系网络（`XWNetwork::TickFade`，所有种类通用）。
  *   身份：每年按 `BondRules.csv` 的线设上、撤掉（撤销线更低，有惯性）；血仇由事件当场设上。
  *
- * 【性格】三个系数（0.8 ~ 1.25）：记仇（Fi）、合群（外倾四维比内倾四维高多少）、念旧情（Fe）。
+ * 【性格】系数在性格模块（`XWPersonality::GetTrait`）；淡忘在关系网络（`XWNetwork::TickFade`）。
  * 【确定性】不掷随机；每年结算按排好序的主体走，读档前后一样。
  * ============================================================================
  */
@@ -41,8 +41,6 @@ struct FBondsParams
 	float LovePerYear = 5.0f;
 	float SpreadShare = 0.3f;
 	float MournAffection = 50.0f;
-	float TraitBase = 0.8f;
-	float TraitSpan = 0.45f;
 	/** 「并肩作战」「在场的人」认几格以内 */
 	int32 ComradeRadius = 3;
 };
@@ -54,19 +52,18 @@ namespace XWBonds
 	/** 合拍度 -1 ~ 1（`TypeRelationKinds.csv`）；没有 = 0 */
 	XWCORE_API float GetTypeAffinity(FName MyType, FName OtherType);
 
-	/** 性格系数（0.8 ~ 1.25）：记仇、合群、念旧情 */
-	XWCORE_API float GetGrudge(const FPerson& Person);
-	XWCORE_API float GetSociability(const FPerson& Person);
-	XWCORE_API float GetWarmth(const FPerson& Person);
-
 	/** 存下的值 + 社会规则的修正，夹在 0 ~ 100（1e 的读方都走它） */
 	XWCORE_API float GetEffective(const FXWWorld& World, FPersonHandle Subject, FName Kind, FPersonHandle Target);
 
 	/** 两人之间：型间关系、合拍度、生效的社会规则（开发命令 `XW.Net.Rules`） */
 	XWCORE_API void DescribePair(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target, TArray<FString>& OutLines);
 
-	/** 每年一次（`FXWWorld` 在衰老之后调；不是年头什么都不做）：相处 → 爱慕 → 淡忘 → 身份 */
-	XWCORE_API void TickYear(FXWWorld& World);
+	/**
+	 * 每年结算的两段（年头由 `FXWWorld` 判断后按顺序调，见关系网络卡「模块分工」）：
+	 * 先 `TickYearTogether`（相处、爱慕），立场漂移、关系网络淡忘之后再 `TickYearBonds`（身份线）
+	 */
+	XWCORE_API void TickYearTogether(FXWWorld& World);
+	XWCORE_API void TickYearBonds(FXWWorld& World);
 
 	/** 全世界的关系概况（长跑诊断 `XW.Sim.NetworkProbe`；不进基线比对） */
 	XWCORE_API void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines);

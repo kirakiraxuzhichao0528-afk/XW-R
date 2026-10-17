@@ -30,6 +30,9 @@ struct FAgingParams
  */
 namespace XWAging
 {
+	/** 这一回合是不是年头（回合数是 `TurnsPerYear` 的整数倍）：长岁、人际、立场、淡忘的每年结算都认它（关系网络卡「模块分工」） */
+	XWCORE_API bool IsNewYear(const FXWWorld& World);
+
 	/** 这个人的寿命（岁）；不老死的返回负数 */
 	XWCORE_API float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);
 

@@ -2468,7 +2468,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//       那条循环一直是断的，⭐ 而断得**不报错**。
 	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
 	XWAging::Tick(*this);
-	XWBonds::TickYear(*this);   // 人际：每年的相处、爱慕、淡忘、身份（重做落地 1b）；放在衰老之后，老死的人已经送走
+	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
+	{
+		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
+		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
+		XWBonds::TickYearBonds(*this);      // 人际：身份线
+	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
 

@@ -392,6 +392,8 @@ namespace
 		V.Field(TEXT("InferiorBase"), P.InferiorBase);
 		V.Field(TEXT("ShadowBase"), P.ShadowBase);
 		V.Field(TEXT("Noise"), P.Noise);
+		V.Field(TEXT("TraitBase"), P.TraitBase);
+		V.Field(TEXT("TraitSpan"), P.TraitSpan);
 	}
 
 	void Visit(FNetworkParams& P, FXWParamVisitor& V)
@@ -409,8 +411,6 @@ namespace
 		V.Field(TEXT("LovePerYear"), P.LovePerYear);
 		V.Field(TEXT("SpreadShare"), P.SpreadShare);
 		V.Field(TEXT("MournAffection"), P.MournAffection);
-		V.Field(TEXT("TraitBase"), P.TraitBase);
-		V.Field(TEXT("TraitSpan"), P.TraitSpan);
 		V.Field(TEXT("ComradeRadius"), P.ComradeRadius);
 	}
 

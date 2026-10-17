@@ -36,7 +36,28 @@ struct FPersonalityParams
 	float ShadowBase = 25.0f;
 	/** 每个功能在基准分上下浮动多少 */
 	float Noise = 10.0f;
+	/** 性格系数（记仇、合群、念旧情……）的下限与从下限往上最多加多少：0.8 ~ 1.25（同类梯度平缓） */
+	float TraitBase = 0.8f;
+	float TraitSpan = 0.45f;
 };
+
+/**
+ * 性格系数（重做落地 1b 起；1c 从人际挪到这里，人际、立场、关系网络的淡忘共用）：
+ * 从八维算出来，0.8 ~ 1.25，乘在「同一件事在他心里激起多大波澜」上
+ */
+enum class EPersonalityTrait : uint8
+{
+	/** 记仇：Fi。怨恨、仇恨涨得多、淡忘得慢 */
+	Grudge = 0,
+	/** 合群：外倾四维平均比内倾四维平均高多少。相处变化得快 */
+	Sociability,
+	/** 念旧情：Fe。感恩、好感从事件里涨得多 */
+	Warmth,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetPersonalityTraitId(EPersonalityTrait Trait);
 
 /** 题库的三档 */
 enum class EPersonalityTier : uint8
@@ -119,6 +140,9 @@ namespace XWPersonality
 
 	/** 主导功能平时的样子（bStress = false）或压力大时的样子（文字表 `Personality.Function.<Id>.Trait / Stress`）；还没定类型时为空 */
 	XWCORE_API FString DescribeDominant(const FPersonality& Personality, bool bStress);
+
+	/** 性格系数（0.8 ~ 1.25） */
+	XWCORE_API float GetTrait(const FPersonality& Personality, EPersonalityTrait Trait);
 
 	/** 用八维挑最像的一型（打分用；`AttitudeLean` > 0 偏外向，只在打平时用） */
 	XWCORE_API FName MatchType(const float (&Functions)[(int32)ECognitiveFunction::Num], float AttitudeLean = 0.0f);
