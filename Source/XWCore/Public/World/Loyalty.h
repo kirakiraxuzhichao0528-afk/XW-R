@@ -160,6 +160,9 @@ struct FLoyaltyParams
 	 */
 	float GovernorLoyalty;
 
+	/** 邻国吸引：城里每人对一个外国的认同每年最多 + 这么多（1e-2a） */
+	float PullMaxPerYear;
+
 	/** 犹格文明的城忠诚度最低停在这里，不会叛离（主角坐镇；玩家介入 B-a，占位） */
 	float YogFloor;
 };
@@ -210,6 +213,13 @@ namespace XWLoyalty
 	 * @return 这一回合叛离了几座城
 	 */
 	XWCORE_API int32 TickLoyalty(FXWWorld& World);
+
+	/**
+	 * 每年（年头由 `FXWWorld` 判断，民心之后；重做落地 1e-2a）：城对人心的拉扯写进关系网络的认同 ——
+	 * 邻国吸引（外国公民压力大过本国时，对那国 +），本国的照料（建筑、政令、信条、厌战、犹格信仰动荡，
+	 * 每回合 1 点 = 每年 `TurnsPerYear` 点）。判倒戈在 1e-2b 接
+	 */
+	XWCORE_API void TickYear(FXWWorld& World);
 
 	/**
 	 * ⭐ 让一座城叛离。

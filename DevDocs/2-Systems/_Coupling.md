@@ -11,7 +11,7 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 11 | 11 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 342 | 340 |
+| 规则层之间的调用（条） | 343 | 340 |
 | 驱动与呈现层发出的调用（不计） | 451 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
@@ -61,7 +61,7 @@
 | [BASE.Hex](BASE/六边形网格.md) | — | — | — |
 | [BASE.Items](BASE/道具.md) | BASE.Text、YOG.Gods | AGENT.Appeasement、AGENT.Equipment、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、AGENT.Truth、BASE.CityDefense、BASE.Combat、BASE.Story、LAND.Diplomacy、LAND.Loyalty、YOG.DivineState | 2 |
 | [BASE.Movement](BASE/移动.md) | BASE.CombatState、BASE.Data、BASE.Relations、BASE.Text、LAND.Landmarks | AGENT.Protagonist、AGENT.Treasure、BASE.CityDefense、BASE.Combat、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、LAND.Serenity、YOG.CivBirth、YOG.Faith、YOG.Wandering、YOG.YogStart | 5 |
-| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.Bonds、BASE.Save、BASE.Stances、LAND.Serenity | 3 |
+| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.Bonds、BASE.Save、BASE.Stances、LAND.Loyalty、LAND.Serenity | 3 |
 | [BASE.Newspaper](BASE/报纸.md) | BASE.Chronicle、BASE.Data、BASE.Text | — | 3 |
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | 3 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |
@@ -95,7 +95,7 @@
 | [LAND.Governor](LAND/王与城主.md) | BASE.Chronicle、BASE.CombatState、LAND.Policy | AGENT.Rituals、LAND.CityGrowth、LAND.Loyalty、LAND.Trade | 3 |
 | [LAND.Improvements](LAND/改良.md) | BASE.Data、BASE.Text、LAND.Progress、LAND.Resources、OUTER.Creeds | AGENT.Equipment、LAND.Adjacency、LAND.Monsters、LAND.Serenity、LAND.Wonders、LAND.Yields | 5 |
 | [LAND.Landmarks](LAND/神迹.md) | BASE.Data、BASE.Text | AGENT.Trials、AGENT.Truth、BASE.Combat、BASE.Movement、LAND.Adjacency、LAND.Appeal、LAND.City、LAND.MapGen、LAND.Production、LAND.Serenity、LAND.Trade、LAND.Yields | 2 |
-| [LAND.Loyalty](LAND/忠诚度.md) | BASE.Items、BASE.Text、LAND.Diplomacy、LAND.Governor、LAND.Serenity、OUTER.Creeds | BASE.CityDefense | 6 |
+| [LAND.Loyalty](LAND/忠诚度.md) | BASE.Items、BASE.Network、BASE.Text、LAND.Diplomacy、LAND.Governor、LAND.Serenity、OUTER.Creeds | BASE.CityDefense | 7 |
 | [LAND.MapGen](LAND/地图生成.md) | BASE.Data、BASE.Movement、BASE.Text、LAND.Landmarks、LAND.Resources、OUTER.Skills | BASE.Save | 6 |
 | [LAND.Monsters](LAND/怪物.md) | BASE.Chronicle、BASE.CityDefense、BASE.Combat、BASE.CombatState、BASE.Data、BASE.Movement、BASE.Relations、BASE.Text、LAND.Improvements、LAND.Resources、OUTER.Skills、YOG.Divinity | AGENT.Equipment、AGENT.Rituals、AGENT.Treasure、YOG.Oracles | 12 |
 | [LAND.Policy](LAND/政体与政令.md) | AGENT.Decrees、BASE.Data、BASE.Text、LAND.Progress | LAND.Governor | 4 |

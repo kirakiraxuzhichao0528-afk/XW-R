@@ -669,6 +669,29 @@ void RunSimulation(const TArray<FString>& Args)
 			const int32 BadBelief = XWStances::CountBeliefMismatches(World, Mismatch);   // 主信缓存 MainGod 与信仰度是否一致（应当永远是 0）
 			Lines.Add(FString::Printf(TEXT("Belief by faith vs MainGod: %d mismatches"), BadBelief));
 			Lines.Append(Mismatch);
+			{
+				// 认同的去向与来源（重做落地 1e-2）：对别国的认同有几条、最高多少；各事由写过的人数
+				int32 Foreign = 0;
+				float ForeignMax = 0.0f;
+				TMap<FName, int32> ByReason;
+				const FName Identity(TEXT("Identification"));
+				World.GetEntities().ForEachPerson([&World, &Foreign, &ForeignMax, &ByReason, &Identity](FPersonHandle H, const FPerson& P)
+				{
+					const FRelationBook* Book = P.IsMonster() ? nullptr : XWNetwork::FindBook(World, FNetNode::Of(H));
+					if (!Book) { return; }
+					for (const FRelationTie& Tie : Book->Ties)
+					{
+						if (Tie.Target.Kind != ENetNodeKind::Civilization) { continue; }
+						const float V = Tie.Get(Identity);
+						if (Tie.Target.AsCivilization() != P.Civilization && V > 0.0f) { ++Foreign; ForeignMax = FMath::Max(ForeignMax, V); }
+						for (const FRelationSource& S : Tie.Recent) { if (S.Kind == Identity) { ++ByReason.FindOrAdd(S.Reason); } }
+					}
+				});
+				ByReason.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+				FString Reasons;
+				for (const TPair<FName, int32>& R : ByReason) { Reasons += FString::Printf(TEXT(" %s %d"), *R.Key.ToString(), R.Value); }
+				Lines.Add(FString::Printf(TEXT("Identification toward other civilizations: %d (max %.1f) | sources:%s"), Foreign, ForeignMax, *Reasons));
+			}
 			int32 Shown = 0;
 			World.GetEntities().ForEachPerson([&World, &Lines, &Shown, NetProbe](FPersonHandle H, const FPerson& P)
 			{

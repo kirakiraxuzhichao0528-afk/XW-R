@@ -10,6 +10,7 @@
 #include "Entity/EntityRegistry.h"
 #include "World/DivinityFlow.h"
 #include "World/Items.h"
+#include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -130,6 +131,90 @@ static bool HasDefender(const FCity& City, const FXWWorld& World)
 	return false;
 }
 
+/**
+ * 公民压力（文明6 的做法：邻近城市的人口 ÷ 距离）：返回净压（本国一边减外国），
+ * 本国这一边（本城自己 + 本国邻城）写进 OutOwn，外国各自的压力写进 OutForeign。旧忠诚度与 1e-2a 的邻国吸引共用
+ */
+static float ComputeCitizenPressure(FCityHandle CityHandle, const FCity& CityRef, const FXWWorld& World,
+	float& OutOwn, TMap<FCivilizationHandle, float>& OutForeign)
+{
+	const FCity* City = &CityRef;
+	const FLoyaltyParams& Params = World.LoyaltyParams;
+	// ⭐⭐ **这座城自己的人口，先给自己一份正压**。
+	//
+	// ⚠️⚠️ 漏了这一条会出大事，而且症状极具误导性：
+	//    只算"别的城"的话，一座**孤城**的公民压力恒为 0。
+	//    ⚠️⚠️ 2026-09-21 把其余八条压力源全删之后，这一条是**唯一的来源** ——
+	//       少了自身那一份，孤城的净压力就恒为 0，永远不动。
+	//
+	//    ⭐ 第一次跑长跑时就是这样：两个 300 回合的耐久测试
+	//       突然报"城市消失了"，看起来像忠诚度系统失控，
+	//       其实是**少了唯一的正压来源**。
+	//
+	// ⭐ 文明6 也是这样：一座城首先忠于**它自己的人**。
+	float Total = Params.CitizenPressureScale * (float)City->GetPopulation();
+	OutOwn = Total;
+
+	TArray<FCityHandle> AllCities;
+	World.GetCities().GetAllCities(AllCities);
+
+	// ⚠️ 按注册表槽位顺序 —— 确定性（OutForeign 的键）
+
+	for (FCityHandle Other : AllCities)
+	{
+		if (Other == CityHandle) { continue; }
+
+		const FCity* OtherCity = World.GetCities().Find(Other);
+		if (!OtherCity) { continue; }
+
+		const int32 Distance = World.GetGrid().GetDistance(
+			City->CenterTile, OtherCity->CenterTile);
+		if (Distance <= 0 || Distance > Params.CitizenPressureRange) { continue; }
+
+		const float Magnitude = Params.CitizenPressureScale
+			* (float)OtherCity->GetPopulation() / (float)Distance;
+
+		if (OtherCity->Civilization == City->Civilization)
+		{
+			Total += Magnitude;
+			OutOwn += Magnitude;
+		}
+		else
+		{
+			Total -= Magnitude;
+			OutForeign.FindOrAdd(OtherCity->Civilization) += Magnitude;
+		}
+	}
+
+	return Total;
+}
+
+/** 本国对一座城的照料，每回合几点（旧忠诚度的四条来源；1e-2a 换算成认同时共用） */
+struct FCityCare
+{
+	float Buildings = 0.0f;
+	float Governance = 0.0f;
+	float Creeds = 0.0f;
+	float WarWeariness = 0.0f;
+};
+
+static FCityCare ComputeCityCare(FCityHandle CityHandle, const FCity& City, const FXWWorld& World)
+{
+	FCityCare Care;
+	// 建筑（2026-09-26）：旧日方尖碑每回合 +1
+	Care.Buildings = World.GetDistricts().GetCityBuildingLoyalty(CityHandle);
+	// 政体与政令（2026-09-26）：头人「本城 +1」、驻军守城「有守军 +2」，都按城主缩放
+	Care.Governance = XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityLoyalty, World)
+		+ (HasDefender(City, World)
+			? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonLoyalty, World)
+			: 0.0f);
+	// 万神殿信条（ER-6-11f b2）：黄衣之下每城每回合 +
+	Care.Creeds = XWCreeds::GetEffect(World, City.Civilization, TEXT("CityLoyalty"));
+	// 厌战（外交 w2）：本文明宣了战，每座城每回合扣
+	Care.WarWeariness = XWDiplomacy::GetWearinessLoyalty(World, City.Civilization);
+	return Care;
+}
+
 FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 {
 	FLoyaltyBreakdown Out;
@@ -147,50 +232,9 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 	// ⭐ 本国的城给正压（人心向着自己人），外国的城给负压。
 	// ⚠️ 顺便记下**施压最大的那个外国** —— 叛离时城归它。
 	{
-		// ⭐⭐ **这座城自己的人口，先给自己一份正压**。
-		//
-		// ⚠️⚠️ 漏了这一条会出大事，而且症状极具误导性：
-		//    只算"别的城"的话，一座**孤城**的公民压力恒为 0。
-		//    ⚠️⚠️ 2026-09-21 把其余八条压力源全删之后，这一条是**唯一的来源** ——
-		//       少了自身那一份，孤城的净压力就恒为 0，永远不动。
-		//
-		//    ⭐ 第一次跑长跑时就是这样：两个 300 回合的耐久测试
-		//       突然报"城市消失了"，看起来像忠诚度系统失控，
-		//       其实是**少了唯一的正压来源**。
-		//
-		// ⭐ 文明6 也是这样：一座城首先忠于**它自己的人**。
-		float Total = Params.CitizenPressureScale * (float)City->GetPopulation();
-
-		TArray<FCityHandle> AllCities;
-		World.GetCities().GetAllCities(AllCities);
-
-		// ⚠️ 按注册表槽位顺序 —— 确定性
 		TMap<FCivilizationHandle, float> ForeignPressure;
-
-		for (FCityHandle Other : AllCities)
-		{
-			if (Other == CityHandle) { continue; }
-
-			const FCity* OtherCity = World.GetCities().Find(Other);
-			if (!OtherCity) { continue; }
-
-			const int32 Distance = World.GetGrid().GetDistance(
-				City->CenterTile, OtherCity->CenterTile);
-			if (Distance <= 0 || Distance > Params.CitizenPressureRange) { continue; }
-
-			const float Magnitude = Params.CitizenPressureScale
-				* (float)OtherCity->GetPopulation() / (float)Distance;
-
-			if (OtherCity->Civilization == City->Civilization)
-			{
-				Total += Magnitude;
-			}
-			else
-			{
-				Total -= Magnitude;
-				ForeignPressure.FindOrAdd(OtherCity->Civilization) += Magnitude;
-			}
-		}
+		float OwnPressure = 0.0f;
+		const float Total = ComputeCitizenPressure(CityHandle, *City, World, OwnPressure, ForeignPressure);
 
 		Out.Contributions[(int32)ELoyaltyPressure::CitizenPressure] = Total;
 
@@ -286,22 +330,12 @@ FLoyaltyBreakdown Compute(FCityHandle CityHandle, const FXWWorld& World)
 		}
 	}
 
-	// --- 建筑（2026-09-26）：旧日方尖碑每回合 +1 ---
-	Out.Contributions[(int32)ELoyaltyPressure::Buildings] =
-		World.GetDistricts().GetCityBuildingLoyalty(CityHandle);
-
-	// --- 政体与政令（2026-09-26）：头人「本城 +1 忠诚」、驻军守城「有守军 +2」，都按城主缩放 ---
-	Out.Contributions[(int32)ELoyaltyPressure::Governance] =
-		XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityLoyalty, World)
-		+ (HasDefender(*City, World)
-			? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonLoyalty, World)
-			: 0.0f);
-
-	// --- 万神殿信条（ER-6-11f b2）：黄衣之下每城每回合 + ---
-	Out.Contributions[(int32)ELoyaltyPressure::Creeds] = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityLoyalty"));
-
-	// --- 厌战（外交 w2）：本文明宣了战，每座城每回合扣 ---
-	Out.Contributions[(int32)ELoyaltyPressure::WarWeariness] = XWDiplomacy::GetWearinessLoyalty(World, City->Civilization);
+	// --- 本国的照料：建筑、政令、信条、厌战（与 1e-2a 的认同换算共用）---
+	const FCityCare Care = ComputeCityCare(CityHandle, *City, World);
+	Out.Contributions[(int32)ELoyaltyPressure::Buildings] = Care.Buildings;
+	Out.Contributions[(int32)ELoyaltyPressure::Governance] = Care.Governance;
+	Out.Contributions[(int32)ELoyaltyPressure::Creeds] = Care.Creeds;
+	Out.Contributions[(int32)ELoyaltyPressure::WarWeariness] = Care.WarWeariness;
 
 	return Out;
 }
@@ -513,6 +547,62 @@ int32 TickLoyalty(FXWWorld& World)
 	}
 
 	return Defected;
+}
+
+void TickYear(FXWWorld& World)
+{
+	const FLoyaltyParams& Params = World.LoyaltyParams;
+	const float PerYear = (float)World.AgingParams.TurnsPerYear;   // 每回合 1 点 = 每年这么多点
+	const FName Identity(TEXT("Identification"));
+	constexpr int32 MergeAlways = 1 << 20;
+
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // 注册表序：确定
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { continue; }
+		const FCivilizationHandle Civ = City->Civilization;
+
+		// 邻国吸引：外国 X 的压力大过本国这一边时，对 X + 两者之差（封顶）
+		TMap<FCivilizationHandle, float> Foreign;
+		float Own = 0.0f;
+		ComputeCitizenPressure(CityHandle, *City, World, Own, Foreign);
+		TArray<TPair<FCivilizationHandle, float>> Pulls;
+		for (const TPair<FCivilizationHandle, float>& F : Foreign)
+		{
+			if (F.Value > Own) { Pulls.Add({ F.Key, FMath::Min(Params.PullMaxPerYear, F.Value - Own) }); }
+		}
+		Pulls.Sort([](const TPair<FCivilizationHandle, float>& A, const TPair<FCivilizationHandle, float>& B) { return A.Key.Index < B.Key.Index; });
+
+		// 本国的照料：旧忠诚度的来源按每年换算
+		const FCityCare Care = ComputeCityCare(CityHandle, *City, World);
+		const float Unrest = World.IsPlayerControlled(Civ) && City->UnrestGod.IsSet() ? -World.FaithParams.YogUnrestLoyaltyPerTurn : 0.0f;   // 犹格的城信仰动荡（B-b）
+		const TPair<const TCHAR*, float> Cares[] = {
+			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance }, { TEXT("Creeds"), Care.Creeds },
+			{ TEXT("WarWeariness"), Care.WarWeariness }, { TEXT("FaithUnrest"), Unrest } };
+
+		const TArray<FPersonHandle> People = City->Citizens;
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster() || Person->Civilization != Civ) { continue; }
+			const FNetNode Me = FNetNode::Of(H);
+			FRelationWriteOptions Options;
+			Options.MergeTurns = MergeAlways;
+			Options.Reason = TEXT("NeighborPull");
+			for (const TPair<FCivilizationHandle, float>& P : Pulls)
+			{
+				XWNetwork::Add(World, Me, Identity, FNetNode::Of(P.Key), P.Value, Options);
+			}
+			for (const TPair<const TCHAR*, float>& C : Cares)
+			{
+				if (C.Value == 0.0f) { continue; }
+				Options.Reason = C.Key;
+				XWNetwork::Add(World, Me, Identity, FNetNode::Of(Civ), C.Value * PerYear, Options);
+			}
+		}
+	}
 }
 
 } // namespace XWLoyalty

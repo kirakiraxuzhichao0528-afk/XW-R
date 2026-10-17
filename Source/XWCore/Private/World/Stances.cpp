@@ -93,6 +93,55 @@ namespace
 		}
 	}
 
+	/** 认同的信仰来源（1e-2a）：主信的神不是本国主神，对本国 −；那位神是别国的主神，对那国 + */
+	void TickIdentityFaith(FXWWorld& World, FPersonHandle H, const FPerson& Person)
+	{
+		const FGodHandle Main = XWStances::GetMainGod(World, H);
+		if (!Person.Civilization.IsSet() || !Main.IsSet()) { return; }
+		const FCivilization* Own = World.GetEntities().FindCivilization(Person.Civilization);
+		if (!Own || Own->PrimaryGod == Main) { return; }
+		const FStancesParams& P = StanceParams();
+		const FNetNode Me = FNetNode::Of(H);
+		FRelationWriteOptions Options;
+		Options.MergeTurns = StanceMergeAlways;
+		Options.Reason = TEXT("OtherFaith");
+		XWNetwork::Add(World, Me, IdentityKind, FNetNode::Of(Person.Civilization), -P.IdentityOtherFaithPerYear, Options);
+		const FGod* God = World.GetGods().Find(Main);
+		if (God && God->PrimaryBeliever.IsSet() && God->PrimaryBeliever != Person.Civilization)
+		{
+			Options.Reason = TEXT("SharedFaith");
+			XWNetwork::Add(World, Me, IdentityKind, FNetNode::Of(God->PrimaryBeliever), P.IdentitySharedFaithPerYear, Options);
+		}
+	}
+
+	/** 对不是本国的文明的认同：过去一年里没有新来源（回落本身不算）就回落（1e-2a，用户定甲） */
+	void TickIdentityCooling(FXWWorld& World, FPersonHandle H, const FPerson& Person)
+	{
+		const FNetNode Me = FNetNode::Of(H);
+		const FRelationBook* Book = XWNetwork::FindBook(World, Me);
+		if (!Book) { return; }
+		const FStancesParams& P = StanceParams();
+		const FName Cooling(TEXT("Cooling"));
+		const int32 Since = World.GetCurrentTurn() - World.AgingParams.TurnsPerYear;
+		TArray<TPair<FNetNode, float>> Cool;   // 先收齐再写：写会动这本账
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			if (Tie.Target.Kind != ENetNodeKind::Civilization || Tie.Target.AsCivilization() == Person.Civilization) { continue; }
+			const float V = Tie.Get(IdentityKind);
+			if (V <= 0.0f) { continue; }
+			const bool bFed = Tie.Recent.ContainsByPredicate([Since, &Cooling](const FRelationSource& S)
+				{ return S.Kind == IdentityKind && S.Reason != Cooling && S.Turn >= Since; });
+			if (!bFed) { Cool.Add({ Tie.Target, FMath::Min(V, P.IdentityCoolingPerYear) }); }
+		}
+		FRelationWriteOptions Options;
+		Options.Reason = Cooling;
+		Options.MergeTurns = StanceMergeAlways;
+		for (const TPair<FNetNode, float>& C : Cool)
+		{
+			XWNetwork::Add(World, Me, IdentityKind, C.Key, -C.Value, Options);
+		}
+	}
+
 	/** 忠诚：往目标靠近；第一次对这位君主直接取目标值 */
 	void TickLoyaltyToward(FXWWorld& World, FPersonHandle H, FPersonHandle Ruler)
 	{
@@ -209,6 +258,8 @@ void TickYear(FXWWorld& World)
 		const FCivilizationHandle Civ = Person->Civilization;
 		TickFaith(World, H);
 		TickIdentity(World, H, *Person);
+		TickIdentityFaith(World, H, *Person);
+		TickIdentityCooling(World, H, *Person);
 		const FPersonHandle King = Civ.IsSet() ? World.GetCities().GetKingOf(Civ) : FPersonHandle();
 		TickLoyaltyToward(World, H, King);
 		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(H));

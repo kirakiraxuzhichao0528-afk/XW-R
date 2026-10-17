@@ -209,6 +209,7 @@ namespace
 		V.Field(TEXT("CitizenPressureRange"), P.CitizenPressureRange);
 		V.Field(TEXT("MaxChangePerTurn"), P.MaxChangePerTurn);
 		V.Field(TEXT("GovernorLoyalty"), P.GovernorLoyalty);
+		V.Field(TEXT("PullMaxPerYear"), P.PullMaxPerYear);
 		V.Field(TEXT("YogFloor"), P.YogFloor);
 	}
 
@@ -435,6 +436,9 @@ namespace
 		V.Field(TEXT("IdentityStart"), P.IdentityStart);
 		V.Field(TEXT("IdentityPerYear"), P.IdentityPerYear);
 		V.Field(TEXT("IdentityMax"), P.IdentityMax);
+		V.Field(TEXT("IdentitySharedFaithPerYear"), P.IdentitySharedFaithPerYear);
+		V.Field(TEXT("IdentityOtherFaithPerYear"), P.IdentityOtherFaithPerYear);
+		V.Field(TEXT("IdentityCoolingPerYear"), P.IdentityCoolingPerYear);
 		V.Field(TEXT("LoyaltyBase"), P.LoyaltyBase);
 		V.Field(TEXT("LoyaltyRespect"), P.LoyaltyRespect);
 		V.Field(TEXT("LoyaltyAffection"), P.LoyaltyAffection);

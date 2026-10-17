@@ -2471,6 +2471,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
+		XWLoyalty::TickYear(*this);          // 倒戈：邻国吸引、本国照料写进认同（1e-2a）
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 	}

@@ -18,7 +18,8 @@ class FXWWorld;
  *
  * 【信仰入口】改信一律走 `SetBelief`：新神的信仰升到至少 60，别的神里不低于它的压到它减 10，
  *   保证「信仰度最高且 ≥ 50 的那位」就是他信的神；它记在 `FPerson::MainGod`（缓存，只有 SetBelief 写，1c-b 用户定乙）。
- * 【每年】信仰：正信的那位 +2 到 100，别的神回落 5%；认同：本文明 +2 到 80（没有就从 50 起）；
+ * 【每年】信仰：正信的那位 +2 到 100，别的神回落 5%；认同：本文明 +2 到 80（没有就从 50 起），
+ *   主信的神是别国主神时对那国 +2、不是本国主神时对本国 −2，对别国的认同一年没有新来源就回落 5；
  *   忠诚：对本文明的王和本城城主，往目标靠近 20%（新君主直接取目标值）。
  * ============================================================================
  */
@@ -34,6 +35,12 @@ struct FStancesParams
 	float IdentityStart = 50.0f;
 	float IdentityPerYear = 2.0f;
 	float IdentityMax = 80.0f;
+	/** 主信的神是别国的主神：对那国的认同每年 + 这么多（1e-2a） */
+	float IdentitySharedFaithPerYear = 2.0f;
+	/** 主信的神不是本国主神：对本国的认同每年 − 这么多（1e-2a） */
+	float IdentityOtherFaithPerYear = 2.0f;
+	/** 对不是本国的文明的认同：过去一年里没有新来源就每年回落这么多（1e-2a） */
+	float IdentityCoolingPerYear = 5.0f;
 	float LoyaltyBase = 30.0f;
 	float LoyaltyRespect = 0.3f;
 	float LoyaltyAffection = 0.2f;

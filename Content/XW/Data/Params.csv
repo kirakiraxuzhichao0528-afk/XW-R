@@ -109,6 +109,7 @@ Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）
 Loyalty,MaxChangePerTurn,5,每回合最多变动多少 —— 防止一回合从满到零
 Loyalty,GovernorLoyalty,8,有城主时每回合忠诚 +多少（文明6：有总督 +8）
+Loyalty,PullMaxPerYear,5,邻国吸引（重做落地 1e-2a）：外国 X 的公民压力大过本国时，城里每人对 X 的认同每年 + 两者之差，最多这么多
 Loyalty,YogFloor,50,犹格文明唯一的城忠诚度最低停在多少，不会叛离（主角坐镇；玩家介入 B-a，占位）
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
@@ -322,6 +323,9 @@ Stances,FaithCoolingPercent,5,不信的神每年回落百分之几
 Stances,IdentityStart,50,对本文明的认同：还没有时从这里起（出生、加入）
 Stances,IdentityPerYear,2,作为本文明的人每年 + 这么多
 Stances,IdentityMax,80,每年涨到这里为止
+Stances,IdentitySharedFaithPerYear,2,主信的神是别国的主神：对那国的认同每年 + 这么多（重做落地 1e-2a）
+Stances,IdentityOtherFaithPerYear,2,主信的神不是本国主神：对本国的认同每年 − 这么多
+Stances,IdentityCoolingPerYear,5,对不是本国的文明的认同：过去一年里没有新来源就每年回落这么多（用户定甲）
 Stances,LoyaltyBase,30,对王、本城城主的忠诚目标 = 这个数 + 下面几项 × 他对君主的情感（读社会规则修正后的值），夹在 0~100
 Stances,LoyaltyRespect,0.3,尊敬的权重
 Stances,LoyaltyAffection,0.2,好感的权重
