@@ -56,6 +56,7 @@
 #include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Diplomacy.h"
+#include "World/Network.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
 #include "World/Rules.h"
@@ -896,6 +897,8 @@ public:
 	TMap<FPersonHandle, FPersonJob> PersonJobs;
 	/** 每个人答过大模型的最近几条记忆（AI g6c / 编年史重构 C3；进存档，只进提示词） */
 	TMap<FPersonHandle, TArray<FModelMemory>> ModelMemory;
+	/** 关系网络（重做落地 1a）：每人一本关系簿、旧账、写关系时记下的名字；进存档。读写只走 `XWNetwork`（`World/Network.h`） */
+	FRelationNetwork Network;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 
@@ -1375,7 +1378,8 @@ public:
 	// ⭐ 2026-10-13（日语版 T-1c）：剧情记录、待结算的触发、安排的剧情里存的剧情 Id、角色名、触发点改成英文 —— 99 → 100（旧存档作废，用户定）。
 	// ⭐ 同日（日语版 T-1d）：战斗状态名、编年史记录里的身份与传教打断原因改成英文 Id —— 100 → 101。
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
-	static constexpr int32 SaveStateVersion = 102;
+	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
+	static constexpr int32 SaveStateVersion = 103;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

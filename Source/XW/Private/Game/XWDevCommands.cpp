@@ -34,6 +34,7 @@
 #include "Render/XWMapRenderer.h"
 #include "World/CivilizationBirth.h"
 #include "World/Experience.h"
+#include "World/Network.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -2091,6 +2092,62 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	/** 关系网络（重做落地 1a）：对象写法 —— self（心境）· civ:<序号> · god:<序号> · 人（名字或 #序号） */
+	FNetNode ParseNetTarget(const FXWWorld& World, const TArray<FString>& Args, int32 At)
+	{
+		if (!Args.IsValidIndex(At)) { XW_DEV_LOG(TEXT("Missing target (self | civ:<index> | god:<index> | person)")); return FNetNode(); }
+		const FString& Arg = Args[At];
+		if (Arg == TEXT("self")) { return FNetNode::MakeSelf(); }
+		if (Arg.StartsWith(TEXT("civ:")))
+		{
+			const TArray<FString> One = { Arg.Mid(4) };
+			const FCivilizationHandle Civ = ParseCiv(World, One, 0);
+			return FNetNode::Of(Civ);
+		}
+		if (Arg.StartsWith(TEXT("god:")))
+		{
+			TArray<FGodHandle> Gods;
+			World.GetGods().GetAllGods(Gods);
+			const int32 Index = FCString::Atoi(*Arg.Mid(4));
+			if (!Gods.IsValidIndex(Index)) { XW_DEV_LOG(TEXT("No god #%d (%d in total)"), Index, Gods.Num()); return FNetNode(); }
+			return FNetNode::Of(Gods[Index]);
+		}
+		return FNetNode::Of(ParsePerson(World, Args, At));
+	}
+
+	void NetShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Net.Show <person> (relations, recent sources, archived count)")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		if (!Person.IsSet()) { return; }
+		TArray<FString> Lines;
+		XWNetwork::Describe(World, FNetNode::Of(Person), Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
+	void NetAdd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 4) { XW_DEV_LOG(TEXT("Usage: XW.Net.Add <person> <kind Id> <target: self | civ:<index> | god:<index> | person> <amount> (labels: > 0 sets, <= 0 clears)")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		const FNetNode Target = ParseNetTarget(World, Args, 2);
+		if (!Person.IsSet() || !Target.IsSet()) { return; }
+		const FName Kind(*Args[1]);
+		const float Amount = FCString::Atof(*Args[3]);
+		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+		FString Why;
+		const bool bOk = Def && Def->bLabel
+			? XWNetwork::SetLabel(World, FNetNode::Of(Person), Kind, Target, Amount > 0.0f, TEXT("Dev"), FNetNode(), &Why)
+			: XWNetwork::Add(World, FNetNode::Of(Person), Kind, Target, Amount, TEXT("Dev"), FNetNode(), &Why);
+		if (!bOk) { XW_DEV_LOG(TEXT("Not written: %s"), Why.IsEmpty() ? *FString::Printf(TEXT("unknown relation kind %s"), *Args[1]) : *Why); return; }
+		TArray<FString> Lines;
+		XWNetwork::Describe(World, FNetNode::Of(Person), Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
 	void StoryTutorial(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2942,6 +2999,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "Lists the story table: kind, trigger, roles, once per story. Usage: XW.Story.List [all] (all = also triggers and condition fields)", StoryList)
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "Explains why a story is met / not met now (condition by condition). Usage: XW.Story.Why <story Id> [person]", StoryWhy)
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "Plays a story ignoring trigger and conditions (for UI checks). Usage: XW.Story.Play <story Id> [people...] (bound to roles in order)", StoryPlay)
+	XW_DEV_COMMAND(GXWDevNetShow, "XW.Net.Show", "Relation network (redo 1a): a person's relation book, one line per tie with recent sources and the archived count. Usage: XW.Net.Show <person>", NetShow)
+	XW_DEV_COMMAND(GXWDevNetAdd, "XW.Net.Add", "Relation network (redo 1a): writes one relation (reason Dev). Numbers add the amount (clamped 0~100); labels set when amount > 0, clear otherwise. Usage: XW.Net.Add <person> <kind Id> <self | civ:<index> | god:<index> | person> <amount>", NetAdd)
 	XW_DEV_COMMAND(GXWDevPersonExp, "XW.Person.Exp", "Shows a person's experience log: count and spans per kind, with turn, other party and city. Usage: XW.Person.Exp <person>", PersonExp)
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "Shows / sets this game's tutorial switch (tutorial stories play only when on). Usage: XW.Story.Tutorial [0 | 1]", StoryTutorial)
 	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "Lists recent story fragments: turn, Id, civ, roles, choice, summary. Usage: XW.Story.Log [count=20]", StoryLog)

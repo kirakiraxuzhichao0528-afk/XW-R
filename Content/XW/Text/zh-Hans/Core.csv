@@ -220,6 +220,7 @@ Move.NotOnMap,不在地图上
 Move.Occupied,有人站在那一格
 Move.Unstandable,那里站不了人（地形）
 
+Network.Self,自己
 Obs.AcceptOffer,同意「{Civ}」的提议：{Reason}
 Obs.Incapacitated,倒下了，什么都做不了
 Obs.NoDistrict,这座城没有能放专家的区域

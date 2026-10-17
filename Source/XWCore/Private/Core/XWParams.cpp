@@ -39,6 +39,7 @@
 #include "World/Experience.h"
 #include "World/Aging.h"
 #include "Entity/Personality.h"
+#include "World/Network.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -392,6 +393,11 @@ namespace
 		V.Field(TEXT("Noise"), P.Noise);
 	}
 
+	void Visit(FNetworkParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("RecentSources"), P.RecentSources);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -586,6 +592,7 @@ namespace
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FPersonalityParams>(TEXT("Personality")),
+			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -775,6 +782,7 @@ XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FPersonalityParams)
+XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

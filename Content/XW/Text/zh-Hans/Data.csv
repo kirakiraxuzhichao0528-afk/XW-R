@@ -2,6 +2,36 @@
 # 数据表的显示文字（日语版 T-7）：名字、说明从 Content/XW/Data 的表里搬到这里，键 <表>.<Id>.<字段>；数据表只留 Id 和数值
 
 # Resources.csv
+RelationKinds.Affection.Name,好感
+RelationKinds.Anger.Name,愤怒
+RelationKinds.Awe.Name,敬畏
+RelationKinds.BestFriend.Name,挚友
+RelationKinds.BloodFeud.Name,血仇
+RelationKinds.Comrade.Name,战友
+RelationKinds.Contempt.Name,轻蔑
+RelationKinds.Despair.Name,绝望
+RelationKinds.Dislike.Name,厌恶
+RelationKinds.Dread.Name,恐惧
+RelationKinds.Faith.Name,信仰
+RelationKinds.Fear.Name,畏惧
+RelationKinds.Friend.Name,朋友
+RelationKinds.Gratitude.Name,感恩
+RelationKinds.Grief.Name,悲痛
+RelationKinds.Hatred.Name,仇恨
+RelationKinds.Identification.Name,认同
+RelationKinds.Joy.Name,喜悦
+RelationKinds.Love.Name,爱慕
+RelationKinds.Lover.Name,恋人
+RelationKinds.Loyalty.Name,忠诚
+RelationKinds.Nemesis.Name,宿敌
+RelationKinds.Remembrance.Name,怀念
+RelationKinds.Resentment.Name,怨恨
+RelationKinds.Respect.Name,尊敬
+RelationKinds.Rival.Name,对手
+RelationKinds.Rivalry.Name,竞争
+RelationKinds.Suspicion.Name,猜疑
+RelationKinds.Terror.Name,恐惧
+RelationKinds.Trust.Name,信任
 Resources.Wheat.Name,小麦
 Resources.Rice.Name,稻米
 Resources.Maize.Name,玉米

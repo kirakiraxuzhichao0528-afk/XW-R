@@ -134,6 +134,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PersonJobs);
 	Mark(TEXT("ModelMemory"));   // 编年史重构 C3 —— 68 → 69
 	XWArchive::SerializeSorted(Ar, ModelMemory);
+	Mark(TEXT("Network"));   // 关系网络（重做落地 1a）—— 102 → 103
+	XWNetwork::SerializeBooks(Ar, Network);
+	Mark(TEXT("NetworkArchive"));   // 旧账单独一段（用户定）
+	XWNetwork::SerializeArchive(Ar, Network);
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));

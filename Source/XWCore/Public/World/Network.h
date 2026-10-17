@@ -1,0 +1,287 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 关系网络：存储与统一入口（重做落地 1a，2026-10-17 用户定）
+ * ============================================================================
+ *
+ * 只「存、查、记账」，不判断。改关系的规则留在各自的系统里，通过这里的入口写；要用关系的系统来这里读。
+ * 设计见 `DevDocs/2-Systems/BASE/关系网络.md` 第十一节。
+ *
+ * 【每对一条】（用户定 1 甲，借 Neighborly / TDRS）
+ *   每个主体一本关系簿；他和每个打过交道的对象各一条（`FRelationTie`），条里放各项数值、各个身份、
+ *   第一次与最近一次交集的回合、最近几笔来源。有这一条 = 两人有过交集。人死了关系簿不删（记住所有）。
+ *
+ * 【四个模块】情感（人对人的数值）· 身份（人对人的标签）· 立场（对文明 / 人 / 神的数值）· 心境（对象是自己）。
+ *   种类在 `RelationKinds.csv`：模块、组、取值、对象、排他、对称（借 flecs 的关系特性）。规则按模块与组读（`C0-12`）。
+ *
+ * 【来源】每条留最近 N 笔（`Params.csv` 的 Network 段，默认 10）；更早的移进旧账（`Archive`）：
+ *   和关系簿分开存、平常不读，要「为什么」时再调（`GetArchived`）。旧账写进存档里单独一段（用户定 5 甲）。
+ *
+ * 【死者】写关系时顺手记下对象（和主体）的名字与文明（`Names`），人死后照样显示得出。
+ * ============================================================================
+ */
+
+/** 关系的模块 */
+enum class ERelationModule : uint8
+{
+	/** 情感：人对人，数值（好感、信任、怨恨……） */
+	Emotion = 0,
+	/** 身份：人对人，标签（挚友、恋人、宿敌……） */
+	Bond,
+	/** 立场：对文明、对人（君主、城主）、对神，数值（认同、忠诚、信仰……） */
+	Stance,
+	/** 心境：对象是自己，数值（悲痛、愤怒……） */
+	Mood,
+
+	Num
+};
+
+/** 关系网络里一个点是什么 */
+enum class ENetNodeKind : uint8
+{
+	None = 0,
+	Person,
+	Civilization,
+	God,
+	/** 心境的对象：主体自己 */
+	Self,
+
+	Num
+};
+
+/** 关系网络里的一个点：按种类 + 句柄的位置与世代号认（句柄不复用，人死了照样认得出） */
+struct FNetNode
+{
+	ENetNodeKind Kind = ENetNodeKind::None;
+	int32 Index = INDEX_NONE;
+	int32 Generation = 0;
+
+	static FNetNode Of(FPersonHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::Person, H.Index, H.Generation } : FNetNode(); }
+	static FNetNode Of(FCivilizationHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::Civilization, H.Index, H.Generation } : FNetNode(); }
+	static FNetNode Of(FGodHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::God, H.Index, H.Generation } : FNetNode(); }
+	static FNetNode MakeSelf() { return FNetNode{ ENetNodeKind::Self, INDEX_NONE, 0 }; }
+
+	bool IsSet() const { return Kind != ENetNodeKind::None; }
+	FPersonHandle AsPerson() const { return Kind == ENetNodeKind::Person ? FPersonHandle(Index, Generation) : FPersonHandle(); }
+	FCivilizationHandle AsCivilization() const { return Kind == ENetNodeKind::Civilization ? FCivilizationHandle(Index, Generation) : FCivilizationHandle(); }
+	FGodHandle AsGod() const { return Kind == ENetNodeKind::God ? FGodHandle(Index, Generation) : FGodHandle(); }
+
+	friend bool operator==(const FNetNode& A, const FNetNode& B) { return A.Kind == B.Kind && A.Index == B.Index && A.Generation == B.Generation; }
+	friend bool operator!=(const FNetNode& A, const FNetNode& B) { return !(A == B); }
+	/** 存档时排序用：同样的内容永远写出同样的字节 */
+	friend bool operator<(const FNetNode& A, const FNetNode& B)
+	{
+		if (A.Kind != B.Kind) { return A.Kind < B.Kind; }
+		if (A.Index != B.Index) { return A.Index < B.Index; }
+		return A.Generation < B.Generation;
+	}
+	friend uint32 GetTypeHash(const FNetNode& N) { return HashCombine(HashCombine(::GetTypeHash((uint8)N.Kind), ::GetTypeHash(N.Index)), ::GetTypeHash(N.Generation)); }
+	friend FArchive& operator<<(FArchive& Ar, FNetNode& N)
+	{
+		uint8 K = (uint8)N.Kind;
+		Ar << K << N.Index << N.Generation;
+		N.Kind = (ENetNodeKind)K;
+		return Ar;
+	}
+};
+
+/** `RelationKinds.csv` 的一行 */
+struct FRelationKindDef
+{
+	FName Id;
+	ERelationModule Module = ERelationModule::Emotion;
+	/** 组（亲疏、信任、地位……；英文 Id，规则按组读） */
+	FName Group;
+	/** true = 身份（有或没有）；false = 数值 0~100 */
+	bool bLabel = false;
+	/** 对象是什么 */
+	ENetNodeKind Target = ENetNodeKind::Person;
+	/** 排他：同一时间只能对一个对象有（第一版都不排他） */
+	bool bExclusive = false;
+	/** 对称：写一边，两边都有（只给人对人的身份） */
+	bool bSymmetric = false;
+	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理随 1b 接上死亡 */
+	bool bKeepOnDeath = true;
+	/** 显示名（文字表 `RelationKinds.<Id>.Name`） */
+	FString Name;
+};
+
+/** 一笔来源：哪件事、哪一回合、加了多少、谁造成的 */
+struct FRelationSource
+{
+	/** 改的是哪一种 */
+	FName Kind;
+	/** 哪件事（规则写进来的事由 Id；开发命令写 Dev） */
+	FName Reason;
+	int32 Turn = 0;
+	/** 数值加了多少；身份：+1 设上、-1 撤掉 */
+	float Delta = 0.0f;
+	/** 谁造成的（可以没有） */
+	FNetNode By;
+
+	friend FArchive& operator<<(FArchive& Ar, FRelationSource& S)
+	{
+		Ar << S.Kind << S.Reason << S.Turn << S.Delta << S.By;
+		return Ar;
+	}
+};
+
+/** 一项数值 */
+struct FRelationValue
+{
+	FName Kind;
+	float Value = 0.0f;
+
+	friend FArchive& operator<<(FArchive& Ar, FRelationValue& V)
+	{
+		Ar << V.Kind << V.Value;
+		return Ar;
+	}
+};
+
+/** 主体对一个对象的一条（每对一条） */
+struct FRelationTie
+{
+	FNetNode Target;
+	/** 第一次、最近一次写这一条的回合 */
+	int32 FirstTurn = 0;
+	int32 LastTurn = 0;
+	/** 各项数值（按第一次写的先后） */
+	TArray<FRelationValue> Values;
+	/** 各个身份 */
+	TArray<FName> Labels;
+	/** 最近几笔来源，旧的在前 */
+	TArray<FRelationSource> Recent;
+	/** 移进旧账的笔数 */
+	int32 ArchivedCount = 0;
+
+	/** 某一项的数值；没有 = 0 */
+	float Get(FName Kind) const
+	{
+		const FRelationValue* V = Values.FindByPredicate([Kind](const FRelationValue& X) { return X.Kind == Kind; });
+		return V ? V->Value : 0.0f;
+	}
+	bool HasLabel(FName Kind) const { return Labels.Contains(Kind); }
+
+	friend FArchive& operator<<(FArchive& Ar, FRelationTie& T)
+	{
+		Ar << T.Target << T.FirstTurn << T.LastTurn << T.Values << T.Labels << T.Recent << T.ArchivedCount;
+		return Ar;
+	}
+};
+
+/** 一个主体的关系簿（心境就是对象为 `Self` 的那一条） */
+struct FRelationBook
+{
+	/** 按第一次交集的先后 */
+	TArray<FRelationTie> Ties;
+
+	const FRelationTie* FindTie(const FNetNode& Target) const { return Ties.FindByPredicate([&Target](const FRelationTie& T) { return T.Target == Target; }); }
+	FRelationTie* FindTie(const FNetNode& Target) { return Ties.FindByPredicate([&Target](const FRelationTie& T) { return T.Target == Target; }); }
+
+	friend FArchive& operator<<(FArchive& Ar, FRelationBook& B)
+	{
+		Ar << B.Ties;
+		return Ar;
+	}
+};
+
+/** 旧账里的一笔：对哪个对象 + 那一笔来源 */
+struct FArchivedRelationSource
+{
+	FNetNode Target;
+	FRelationSource Source;
+
+	friend FArchive& operator<<(FArchive& Ar, FArchivedRelationSource& A)
+	{
+		Ar << A.Target << A.Source;
+		return Ar;
+	}
+};
+
+/** 写关系时记下的名字（人死、文明亡了以后照样显示得出） */
+struct FNetNodeName
+{
+	FString Name;
+	/** 人：当时所属文明的名字（无文明为空） */
+	FString CivName;
+
+	friend FArchive& operator<<(FArchive& Ar, FNetNodeName& N)
+	{
+		Ar << N.Name << N.CivName;
+		return Ar;
+	}
+};
+
+/** 全世界的关系网络（`FXWWorld::Network`；关系簿与名字一段、旧账另一段进存档） */
+struct FRelationNetwork
+{
+	TMap<FNetNode, FRelationBook> Books;
+	/** 旧账：主体 → 移出近期的来源（旧的在前）。平常不读 */
+	TMap<FNetNode, TArray<FArchivedRelationSource>> Archive;
+	TMap<FNetNode, FNetNodeName> Names;
+
+	void Reset()
+	{
+		Books.Reset();
+		Archive.Reset();
+		Names.Reset();
+	}
+};
+
+/** 关系网络的数值（`Params.csv` 的 Network 段） */
+struct FNetworkParams
+{
+	/** 每条关系留在近期的来源笔数；更早的移进旧账（用户定 10） */
+	int32 RecentSources = 10;
+};
+
+namespace XWNetwork
+{
+	XWCORE_API const TArray<FRelationKindDef>& GetKinds();
+	XWCORE_API const FRelationKindDef* FindKind(FName Id);
+	XWCORE_API const TCHAR* GetModuleId(ERelationModule Module);
+	XWCORE_API const TCHAR* GetNodeKindId(ENetNodeKind Kind);
+
+	/**
+	 * 加减一项数值，夹在 0~100，记一笔来源。种类必须是数值、对象类型必须对得上，否则不写并返回 false（OutWhy 写原因）。
+	 * Delta 为 0 也记一笔（表示有过交集）。
+	 */
+	XWCORE_API bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
+
+	/** 直接设成某个值（记一笔，差值当 Delta） */
+	XWCORE_API bool SetValue(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Value, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
+
+	/** 设上 / 撤掉一个身份；对称的两边一起写，排他的先撤掉别的对象身上的这一种 */
+	XWCORE_API bool SetLabel(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, bool bOn, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
+
+	XWCORE_API const FRelationBook* FindBook(const FXWWorld& World, FNetNode Subject);
+	XWCORE_API const FRelationTie* FindTie(const FXWWorld& World, FNetNode Subject, FNetNode Target);
+	/** 一项数值；没有 = 0 */
+	XWCORE_API float Get(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
+	XWCORE_API bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
+
+	/** 反查：谁对 Target 有这一种（数值 > 0 或身份在），按主体排序 */
+	XWCORE_API void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out);
+
+	/** 调旧账：主体对这个对象移出近期的来源（旧的在前）；Target 不设 = 主体的全部旧账 */
+	XWCORE_API void GetArchived(const FXWWorld& World, FNetNode Subject, FNetNode Target, TArray<FArchivedRelationSource>& Out);
+
+	/** 一个点的名字：活着的现取，死了 / 亡了的用写关系时记下的；Self 是「自己」 */
+	XWCORE_API FString GetNodeName(const FXWWorld& World, FNetNode Node);
+
+	/** 一个主体的关系簿写成几行（开发命令 `XW.Net.Show`）：每条一行，下面是近期来源 */
+	XWCORE_API void Describe(const FXWWorld& World, FNetNode Subject, TArray<FString>& OutLines);
+
+	/** 存档：关系簿与名字一段、旧账一段（`FXWWorld::SerializeState` 调） */
+	XWCORE_API void SerializeBooks(FArchive& Ar, FRelationNetwork& Network);
+	XWCORE_API void SerializeArchive(FArchive& Ar, FRelationNetwork& Network);
+}

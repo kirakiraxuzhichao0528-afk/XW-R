@@ -19,7 +19,7 @@
 | [BASE.Hex](../2-Systems/BASE/六边形网格.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Items](../2-Systems/BASE/道具.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/BASE/移动.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Network](../2-Systems/BASE/关系网络.md) | BASE | 未做 | 重做 | — | — |  |
+| [BASE.Network](../2-Systems/BASE/关系网络.md) | BASE | 部分 | 重做 | — | — |  |
 | [BASE.Newspaper](../2-Systems/BASE/报纸.md) | BASE | 在跑 | 删除 | [UI.Newspaper](UI/报纸.md) | — | 系统要删，界面要连带改 |
 | [BASE.Person](../2-Systems/BASE/人.md) | BASE | 在跑 | 重做 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
 | [BASE.Persona](../2-Systems/BASE/人格对抗.md) | BASE | 部分 | 删除 | — | — |  |

@@ -92,6 +92,7 @@ void FXWWorld::Reset()
 	GenResult = FWorldGenResult();
 	TradeRoutes.Reset();
 	PersonJobs.Reset();
+	Network.Reset();
 	PenetrationLedger.Reset();
 	LastLoyaltyReport.Reset();
 	DirtyAppealTiles.Reset();

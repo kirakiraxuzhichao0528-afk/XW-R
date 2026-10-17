@@ -211,6 +211,7 @@ Move.NoTile,そのマスはない
 Move.NotOnMap,地図上にいない
 Move.Occupied,そのマスには人が立っている
 Move.Unstandable,そこには人が立てない（地形）
+Network.Self,自分
 Obs.AcceptOffer,「{Civ}」の提案を受け入れる：{Reason}
 Obs.Incapacitated,倒れていて何もできない
 Obs.NoDistrict,この都市には専門家を置ける区域がない

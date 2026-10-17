@@ -1,6 +1,36 @@
 ﻿Key,Text
 # Data.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Data.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
 
+RelationKinds.Affection.Name,好意
+RelationKinds.Anger.Name,怒り
+RelationKinds.Awe.Name,畏敬
+RelationKinds.BestFriend.Name,親友
+RelationKinds.BloodFeud.Name,血の仇
+RelationKinds.Comrade.Name,戦友
+RelationKinds.Contempt.Name,軽蔑
+RelationKinds.Despair.Name,絶望
+RelationKinds.Dislike.Name,嫌悪
+RelationKinds.Dread.Name,恐れ
+RelationKinds.Faith.Name,信仰
+RelationKinds.Fear.Name,畏怖
+RelationKinds.Friend.Name,友人
+RelationKinds.Gratitude.Name,恩義
+RelationKinds.Grief.Name,悲嘆
+RelationKinds.Hatred.Name,憎悪
+RelationKinds.Identification.Name,帰属意識
+RelationKinds.Joy.Name,喜び
+RelationKinds.Love.Name,恋慕
+RelationKinds.Lover.Name,恋人
+RelationKinds.Loyalty.Name,忠誠
+RelationKinds.Nemesis.Name,宿敵
+RelationKinds.Remembrance.Name,追憶
+RelationKinds.Resentment.Name,恨み
+RelationKinds.Respect.Name,尊敬
+RelationKinds.Rival.Name,好敵手
+RelationKinds.Rivalry.Name,対抗心
+RelationKinds.Suspicion.Name,猜疑
+RelationKinds.Terror.Name,恐怖
+RelationKinds.Trust.Name,信頼
 Resources.Wheat.Name,小麦
 Resources.Rice.Name,米
 Resources.Maize.Name,トウモロコシ

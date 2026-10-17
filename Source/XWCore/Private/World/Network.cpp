@@ -1,0 +1,323 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Network.h"
+
+#include "Core/XWArchive.h"
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Core/XWText.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood") };
+	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self") };
+
+	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
+	bool& NetKindsLoaded() { static bool b = false; return b; }
+
+	/** 读 `RelationKinds.csv`（重做落地 1a）。名字在文字表 `RelationKinds.<Id>.Name` */
+	void LoadRelationKinds(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath") };
+		FXWCsvTable T;
+		TArray<FRelationKindDef> Out;
+		NetKindsLoaded() = true;
+		if (!XWData::LoadCsv(TEXT("RelationKinds.csv"), Required, T, OutErrors)) { NetKinds().Reset(); return; }
+		const int32 IdCol = T.FindColumn(TEXT("Id")), GroupCol = T.FindColumn(TEXT("Group")), LabelCol = T.FindColumn(TEXT("Label"));
+		const int32 ExclusiveCol = T.FindColumn(TEXT("Exclusive")), SymmetricCol = T.FindColumn(TEXT("Symmetric")), KeepCol = T.FindColumn(TEXT("KeepOnDeath"));
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FRelationKindDef Def;
+			const FString Id = T.Get(Row, IdCol).TrimStartAndEnd();
+			if (Id.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id")); continue; }
+			Def.Id = FName(*Id);
+			if (Out.ContainsByPredicate([&Def](const FRelationKindDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id: ") + Id); continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Module"), &XWNetwork::GetModuleId, Def.Module, OutErrors)) { continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Target"), &XWNetwork::GetNodeKindId, Def.Target, OutErrors)) { continue; }
+			Def.Group = FName(*T.Get(Row, GroupCol).TrimStartAndEnd());
+			bool bOk = XWData::ParseBoolCell(T, Row, LabelCol, Def.bLabel, OutErrors);
+			bOk &= XWData::ParseBoolCell(T, Row, ExclusiveCol, Def.bExclusive, OutErrors);
+			bOk &= XWData::ParseBoolCell(T, Row, SymmetricCol, Def.bSymmetric, OutErrors);
+			bOk &= XWData::ParseBoolCell(T, Row, KeepCol, Def.bKeepOnDeath, OutErrors);
+			if (!bOk) { continue; }
+
+			// 几条组合上的约束：身份只给人对人；心境的对象是自己、且是数值；对称只给人对人的身份
+			const bool bPersonTarget = Def.Target == ENetNodeKind::Person;
+			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
+			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
+			if (Def.Module != ERelationModule::Bond && Def.bLabel) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond kinds are labels")); continue; }
+			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
+			if (Def.bSymmetric && !(Def.bLabel && bPersonTarget)) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels toward a Person can be symmetric")); continue; }
+
+			Def.Name = XWData::Text(TEXT("RelationKinds"), Id, TEXT("Name"), &OutErrors);
+			Out.Add(MoveTemp(Def));
+		}
+		if (Out.Num() == 0) { OutErrors.Add(TEXT("RelationKinds.csv has no usable rows")); }
+		NetKinds() = MoveTemp(Out);
+	}
+
+	FXWDataTableRegistrar GRelationKinds(TEXT("RelationKinds"), [](TArray<FString>& OutErrors) { LoadRelationKinds(OutErrors); });
+	FXWTextRefreshRegistrar GRelationKindText([]()   // 切语言时重填名字
+	{
+		for (FRelationKindDef& Def : NetKinds()) { Def.Name = XWData::Text(TEXT("RelationKinds"), Def.Id.ToString(), TEXT("Name")); }
+	});
+
+	/** 活着的点现取名字；取不到返回 false */
+	bool NetLiveName(const FXWWorld& World, FNetNode Node, FNetNodeName& Out)
+	{
+		switch (Node.Kind)
+		{
+		case ENetNodeKind::Person:
+			if (const FPerson* P = World.GetEntities().FindPerson(Node.AsPerson()))
+			{
+				Out.Name = P->Name;
+				const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
+				Out.CivName = Civ ? Civ->Name : FString();
+				return true;
+			}
+			return false;
+		case ENetNodeKind::Civilization:
+			if (const FCivilization* Civ = World.GetEntities().FindCivilization(Node.AsCivilization())) { Out.Name = Civ->Name; return true; }
+			return false;
+		case ENetNodeKind::God:
+			if (const FGod* God = World.GetGods().Find(Node.AsGod())) { Out.Name = God->Name; return true; }
+			return false;
+		default:
+			return false;
+		}
+	}
+
+	/** 写关系时顺手记下名字（人死、文明亡了以后照样显示得出） */
+	void NetRememberName(FXWWorld& World, FNetNode Node)
+	{
+		FNetNodeName Name;
+		if (NetLiveName(World, Node, Name)) { World.Network.Names.Add(Node, MoveTemp(Name)); }
+	}
+
+	/** 主体对对象的那一条；没有就开一条（有过交集） */
+	FRelationTie& NetTouchTie(FXWWorld& World, FNetNode Subject, FNetNode Target)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		FRelationBook& Book = World.Network.Books.FindOrAdd(Subject);
+		FRelationTie* Tie = Book.FindTie(Target);
+		if (!Tie)
+		{
+			Tie = &Book.Ties.AddDefaulted_GetRef();
+			Tie->Target = Target;
+			Tie->FirstTurn = Turn;
+		}
+		Tie->LastTurn = Turn;
+		NetRememberName(World, Subject);
+		NetRememberName(World, Target);
+		return *Tie;
+	}
+
+	/** 记一笔来源；近期超过 N 笔，最旧的移进旧账 */
+	void NetPushSource(FXWWorld& World, FNetNode Subject, FRelationTie& Tie, const FRelationSource& Source)
+	{
+		Tie.Recent.Add(Source);
+		const int32 Keep = FMath::Max(1, XWParams::Get<FNetworkParams>().RecentSources);
+		while (Tie.Recent.Num() > Keep)
+		{
+			FArchivedRelationSource& Old = World.Network.Archive.FindOrAdd(Subject).AddDefaulted_GetRef();
+			Old.Target = Tie.Target;
+			Old.Source = Tie.Recent[0];
+			Tie.Recent.RemoveAt(0);
+			++Tie.ArchivedCount;
+		}
+	}
+
+	/** 种类、主体、对象对不对得上；bLabel = 调用方要写的是身份 */
+	const FRelationKindDef* NetCheckWrite(FNetNode Subject, FName Kind, FNetNode Target, bool bLabel, FString* OutWhy)
+	{
+		auto Fail = [OutWhy](const FString& Why) -> const FRelationKindDef* { if (OutWhy) { *OutWhy = Why; } return nullptr; };
+		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+		if (!Def) { return Fail(FString::Printf(TEXT("unknown relation kind %s"), *Kind.ToString())); }
+		if (Subject.Kind != ENetNodeKind::Person) { return Fail(TEXT("the subject must be a person")); }
+		if (Def->bLabel != bLabel) { return Fail(FString::Printf(TEXT("%s is a %s"), *Kind.ToString(), Def->bLabel ? TEXT("label (use SetLabel)") : TEXT("number (use Add / SetValue)"))); }
+		if (Target.Kind != Def->Target) { return Fail(FString::Printf(TEXT("%s targets a %s, got a %s"), *Kind.ToString(), XWNetwork::GetNodeKindId(Def->Target), XWNetwork::GetNodeKindId(Target.Kind))); }
+		if (Target == Subject) { return Fail(TEXT("a person has no relation toward themselves (moods target Self)")); }
+		return Def;
+	}
+
+	FRelationSource NetMakeSource(const FXWWorld& World, FName Kind, FName Reason, float Delta, FNetNode By)
+	{
+		FRelationSource S;
+		S.Kind = Kind;
+		S.Reason = Reason;
+		S.Turn = World.GetCurrentTurn();
+		S.Delta = Delta;
+		S.By = By;
+		return S;
+	}
+
+	/** 单写一边的身份（对称时调两次） */
+	void NetWriteLabel(FXWWorld& World, const FRelationKindDef& Def, FNetNode Subject, FNetNode Target, bool bOn, FName Reason, FNetNode By)
+	{
+		if (bOn && Def.bExclusive)   // 排他：先撤掉别的对象身上的这一种
+		{
+			if (FRelationBook* Book = World.Network.Books.Find(Subject))
+			{
+				for (FRelationTie& Other : Book->Ties)
+				{
+					if (Other.Target != Target && Other.Labels.Remove(Def.Id) > 0)
+					{
+						NetPushSource(World, Subject, Other, NetMakeSource(World, Def.Id, Reason, -1.0f, By));
+					}
+				}
+			}
+		}
+		FRelationTie& Tie = NetTouchTie(World, Subject, Target);
+		const bool bHad = Tie.Labels.Contains(Def.Id);
+		if (bOn && !bHad) { Tie.Labels.Add(Def.Id); }
+		if (!bOn && bHad) { Tie.Labels.Remove(Def.Id); }
+		if (bOn != bHad) { NetPushSource(World, Subject, Tie, NetMakeSource(World, Def.Id, Reason, bOn ? 1.0f : -1.0f, By)); }
+	}
+}
+
+namespace XWNetwork
+{
+const TArray<FRelationKindDef>& GetKinds()
+{
+	if (!NetKindsLoaded())
+	{
+		TArray<FString> Errors;
+		LoadRelationKinds(Errors);
+		XWData::LogErrors(TEXT("RelationKinds"), Errors);
+	}
+	return NetKinds();
+}
+
+const FRelationKindDef* FindKind(FName Id)
+{
+	return GetKinds().FindByPredicate([Id](const FRelationKindDef& K) { return K.Id == Id; });
+}
+
+const TCHAR* GetModuleId(ERelationModule Module)
+{
+	return (int32)Module < (int32)ERelationModule::Num ? NetModuleIds[(int32)Module] : TEXT("None");
+}
+
+const TCHAR* GetNodeKindId(ENetNodeKind Kind)
+{
+	return (int32)Kind < (int32)ENetNodeKind::Num ? NetNodeKindIds[(int32)Kind] : TEXT("None");
+}
+
+bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, FName Reason, FNetNode By, FString* OutWhy)
+{
+	if (!NetCheckWrite(Subject, Kind, Target, /*bLabel*/ false, OutWhy)) { return false; }
+	FRelationTie& Tie = NetTouchTie(World, Subject, Target);
+	FRelationValue* Value = Tie.Values.FindByPredicate([Kind](const FRelationValue& V) { return V.Kind == Kind; });
+	if (!Value) { Value = &Tie.Values.AddDefaulted_GetRef(); Value->Kind = Kind; }
+	const float Before = Value->Value;
+	Value->Value = FMath::Clamp(Before + Delta, 0.0f, 100.0f);
+	NetPushSource(World, Subject, Tie, NetMakeSource(World, Kind, Reason, Value->Value - Before, By));   // 记实际加上的（夹过之后）
+	return true;
+}
+
+bool SetValue(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Value, FName Reason, FNetNode By, FString* OutWhy)
+{
+	return Add(World, Subject, Kind, Target, FMath::Clamp(Value, 0.0f, 100.0f) - Get(World, Subject, Kind, Target), Reason, By, OutWhy);
+}
+
+bool SetLabel(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, bool bOn, FName Reason, FNetNode By, FString* OutWhy)
+{
+	const FRelationKindDef* Def = NetCheckWrite(Subject, Kind, Target, /*bLabel*/ true, OutWhy);
+	if (!Def) { return false; }
+	NetWriteLabel(World, *Def, Subject, Target, bOn, Reason, By);
+	if (Def->bSymmetric) { NetWriteLabel(World, *Def, Target, Subject, bOn, Reason, By); }
+	return true;
+}
+
+const FRelationBook* FindBook(const FXWWorld& World, FNetNode Subject)
+{
+	return World.Network.Books.Find(Subject);
+}
+
+const FRelationTie* FindTie(const FXWWorld& World, FNetNode Subject, FNetNode Target)
+{
+	const FRelationBook* Book = FindBook(World, Subject);
+	return Book ? Book->FindTie(Target) : nullptr;
+}
+
+float Get(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target)
+{
+	const FRelationTie* Tie = FindTie(World, Subject, Target);
+	return Tie ? Tie->Get(Kind) : 0.0f;
+}
+
+bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target)
+{
+	const FRelationTie* Tie = FindTie(World, Subject, Target);
+	return Tie && Tie->HasLabel(Kind);
+}
+
+void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out)
+{
+	// 现扫（第一版人少）；读的地方多起来再加反查索引
+	Out.Reset();
+	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books)
+	{
+		const FRelationTie* Tie = Pair.Value.FindTie(Target);
+		if (Tie && (Tie->HasLabel(Kind) || Tie->Get(Kind) > 0.0f)) { Out.Add(Pair.Key); }
+	}
+	Out.Sort();
+}
+
+void GetArchived(const FXWWorld& World, FNetNode Subject, FNetNode Target, TArray<FArchivedRelationSource>& Out)
+{
+	Out.Reset();
+	if (const TArray<FArchivedRelationSource>* All = World.Network.Archive.Find(Subject))
+	{
+		for (const FArchivedRelationSource& A : *All)
+		{
+			if (!Target.IsSet() || A.Target == Target) { Out.Add(A); }
+		}
+	}
+}
+
+FString GetNodeName(const FXWWorld& World, FNetNode Node)
+{
+	if (Node.Kind == ENetNodeKind::Self) { return XWText::Str(TEXT("Network.Self")); }
+	FNetNodeName Name;
+	if (NetLiveName(World, Node, Name)) { return Name.Name; }
+	if (const FNetNodeName* Kept = World.Network.Names.Find(Node)) { return Kept->Name; }
+	return TEXT("?");
+}
+
+void Describe(const FXWWorld& World, FNetNode Subject, TArray<FString>& OutLines)
+{
+	auto KindName = [](FName Kind) { const FRelationKindDef* Def = FindKind(Kind); return Def ? Def->Name : Kind.ToString(); };
+	const FRelationBook* Book = FindBook(World, Subject);
+	const TArray<FArchivedRelationSource>* Archived = World.Network.Archive.Find(Subject);
+	OutLines.Add(FString::Printf(TEXT("%s: %d ties, %d archived sources"), *GetNodeName(World, Subject), Book ? Book->Ties.Num() : 0, Archived ? Archived->Num() : 0));
+	if (!Book) { return; }
+	for (const FRelationTie& Tie : Book->Ties)
+	{
+		FString Values;
+		for (const FRelationValue& V : Tie.Values) { Values += FString::Printf(TEXT("%s%s %.0f"), Values.IsEmpty() ? TEXT("") : TEXT(", "), *KindName(V.Kind), V.Value); }
+		FString Labels;
+		for (const FName& L : Tie.Labels) { Labels += (Labels.IsEmpty() ? FString() : FString(TEXT(", "))) + KindName(L); }
+		OutLines.Add(FString::Printf(TEXT("  -> %s [%s] turns %d-%d | %s | %s | recent %d, archived %d"),
+			*GetNodeName(World, Tie.Target), GetNodeKindId(Tie.Target.Kind), Tie.FirstTurn, Tie.LastTurn,
+			Values.IsEmpty() ? TEXT("-") : *Values, Labels.IsEmpty() ? TEXT("-") : *Labels, Tie.Recent.Num(), Tie.ArchivedCount));
+		for (const FRelationSource& S : Tie.Recent)
+		{
+			OutLines.Add(FString::Printf(TEXT("       turn %d: %s %+.0f (%s%s)"), S.Turn, *KindName(S.Kind), S.Delta, *S.Reason.ToString(),
+				S.By.IsSet() ? *(TEXT(", by ") + GetNodeName(World, S.By)) : TEXT("")));
+		}
+	}
+}
+
+void SerializeBooks(FArchive& Ar, FRelationNetwork& Network)
+{
+	XWArchive::SerializeSorted(Ar, Network.Books);
+	XWArchive::SerializeSorted(Ar, Network.Names);
+}
+
+void SerializeArchive(FArchive& Ar, FRelationNetwork& Network)
+{
+	XWArchive::SerializeSorted(Ar, Network.Archive);
+}
+}

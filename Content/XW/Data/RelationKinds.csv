@@ -1,0 +1,36 @@
+﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
+# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）
+# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self
+# Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
+# 对君主、城主的信任与畏惧就是人对人的 Trust / Fear（用户定），立场只单列 Loyalty 与 Identification
+Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath
+Affection,Emotion,Closeness,,Person,,,Yes
+Dislike,Emotion,Closeness,,Person,,,Yes
+Trust,Emotion,Trust,,Person,,,Yes
+Suspicion,Emotion,Trust,,Person,,,Yes
+Respect,Emotion,Status,,Person,,,Yes
+Contempt,Emotion,Status,,Person,,,Yes
+Fear,Emotion,Status,,Person,,,Yes
+Gratitude,Emotion,Debt,,Person,,,Yes
+Resentment,Emotion,Debt,,Person,,,Yes
+Hatred,Emotion,Debt,,Person,,,Yes
+Love,Emotion,Romance,,Person,,,Yes
+Rivalry,Emotion,Comparison,,Person,,,Yes
+Remembrance,Emotion,Memory,,Person,,,Yes
+BestFriend,Bond,Communal,Yes,Person,,Yes,Yes
+Lover,Bond,Communal,Yes,Person,,Yes,Yes
+Friend,Bond,Equal,Yes,Person,,Yes,Yes
+Comrade,Bond,Equal,Yes,Person,,Yes,Yes
+Rival,Bond,Equal,Yes,Person,,,Yes
+Nemesis,Bond,Equal,Yes,Person,,,Yes
+BloodFeud,Bond,Equal,Yes,Person,,,Yes
+Identification,Stance,Nation,,Civilization,,,Yes
+Loyalty,Stance,Ruler,,Person,,,Yes
+Faith,Stance,God,,God,,,Yes
+Awe,Stance,God,,God,,,Yes
+Dread,Stance,God,,God,,,Yes
+Grief,Mood,Mood,,Self,,,Yes
+Anger,Mood,Mood,,Self,,,Yes
+Terror,Mood,Mood,,Self,,,Yes
+Joy,Mood,Mood,,Self,,,Yes
+Despair,Mood,Mood,,Self,,,Yes
