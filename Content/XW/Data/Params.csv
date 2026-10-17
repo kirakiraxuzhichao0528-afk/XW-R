@@ -122,8 +122,7 @@ Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
 Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
 Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
 Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
-Serenity,RogueChancePerTurn,0.1,骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控
-Serenity,bRogueEnabled,Yes,骚动 / 疯乱档的城会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
+Serenity,bRogueEnabled,Yes,有失控几率的档（MoraleTiers.csv 的 RogueChance）会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
 Serenity,MoraleBase,50,民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 = 这个 + 下面几项，夹在 0~100；城的民心 = 市民心气的平均
 Serenity,MoraleIdentity,0.3,对本国认同：+ 这个 ×（认同 − MoraleIdentityPivot）
 Serenity,MoraleIdentityPivot,50,认同的支点

@@ -66,12 +66,6 @@ struct FSerenityParams
 	/** 打开后七档的奖惩才真的生效 —— 见上 */
 	bool bEffectsEnabled;
 
-	/**
-	 * ⭐ 骚动 / 疯乱档时，每座城每回合有多大概率让一个人失控。
-	 * ⚠️ 文明6 那边是"偶尔刷出叛军单位"，⭐ 本作不另造单位 ——
-	 *    用户 2026-09-21 定：**叛军就是失控者**。
-	 */
-	float RogueChancePerTurn;
 
 	/**
 	 * 骚动 / 疯乱档的城会不会生出失控者（ER-6-11d d1-g，默认开）。
@@ -139,8 +133,14 @@ struct FSerenityEffect
 	/** 人口增长 ×这个数 */
 	float GrowthMultiplier = 1.0f;
 
-	/** ⭐⭐ 这一档会不会刷出**失控者**（文明6 的叛军，用户定：就是失控者）*/
-	bool bSpawnsRogue = false;
+	/** 每回合冒出失控者的几率（0 = 不出；用户定：叛军就是失控者；1e-1 起按档分开） */
+	float RogueChance = 0.0f;
+
+	/** 城里的人对本国认同每年额外加减多少（1e-1：人心涣散时认同慢慢下降，接 1e-2 的倒戈） */
+	float IdentityPerYear = 0.0f;
+
+	/** 心防系数（按个人心气分档）：外神低语转信需要的回合、被传教时的守信都乘它；低于 1 更容易被侵蚀、被改信 */
+	float Resist = 1.0f;
 };
 
 XWCORE_API FSerenityEffect GetSerenityEffect(ESerenityLevel Level);
@@ -218,7 +218,7 @@ namespace XWSerenity
 	XWCORE_API FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle City);
 
 	/**
-	 * 每回合：**骚动 / 疯乱**档的城各按 `RogueChancePerTurn` 掷一次，中了就 `SpawnRogue`（文明6 的「刷出叛军」；
+	 * 每回合：民心档有失控几率（`MoraleTiers.csv` 的 RogueChance）的城各掷一次，中了就 `SpawnRogue`（文明6 的「刷出叛军」；
 	 * 用户 2026-09-21 定叛军就是失控者）。只看 `bRogueEnabled`，与产出奖惩的 `bEffectsEnabled` 无关。
 	 * 随机走世界的模拟流 —— 同种子必得同结果。
 	 * @return 这一回合新失控了几个人
@@ -239,6 +239,15 @@ namespace XWSerenity
 	/** 城的民心：城里活着的市民心气的平均；没人算平静 */
 	XWCORE_API FCityMorale ComputeCityMorale(FCityHandle City, const FXWWorld& World);
 
-	/** 每年：设施来源改成给市民的喜悦（用户定乙）。年头由 `FXWWorld` 判断，见关系网络卡「模块分工」 */
-	XWCORE_API void TickYearAmenities(FXWWorld& World);
+	/**
+	 * 每年（年头由 `FXWWorld` 判断，见关系网络卡「模块分工」）：设施来源改成给市民的喜悦（用户定乙）；
+	 * 城里的人对本国认同按民心档额外加减（`MoraleTiers.csv` 的 IdentityPerYear）
+	 */
+	XWCORE_API void TickYear(FXWWorld& World);
+
+	/** 一个人自己的心气（在城里按本城城主算，不在城里只看本国与王）；没有文明的人按基础值 */
+	XWCORE_API float GetPersonMorale(const FXWWorld& World, FPersonHandle Person);
+
+	/** 心防系数：按个人心气分档取 `MoraleTiers.csv` 的 Resist（外神低语、传教守信用） */
+	XWCORE_API float GetResist(const FXWWorld& World, FPersonHandle Person);
 }

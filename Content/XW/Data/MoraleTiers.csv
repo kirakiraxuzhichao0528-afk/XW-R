@@ -1,11 +1,12 @@
-﻿# 民心的七档（重做落地 1e-1，2026-10-18）：城的民心（0~100，市民心气的平均）≥ MinMorale 就是这一档；分界线从太平到疯乱递减
-# AllYield：所有产出 ×；NonFood：非食物产出 ×；Growth：人口增长 ×；Rogue：Yes = 每回合按 Serenity.RogueChancePerTurn 的几率冒出失控者
-# 效果先沿用原安宁度七档的数（文明6 风云变幻）；用户定「七档要按本作的系统重设」，重设方案定了只改这张表
-Level,MinMorale,AllYield,NonFood,Growth,Rogue
-Peace,75,1.2,1,1,
-Serene,62,1.1,1,1,
-Calm,50,1,1,1,
-Uneasy,40,1,0.9,0.85,
-Fearful,30,1,0.8,0.7,
-Turmoil,20,1,0.7,1,Yes
-Frenzy,0,1,0.6,1,Yes
+﻿# 民心的七档（重做落地 1e-1，2026-10-18 用户定：按本作的系统重设）：城的民心（0~100，市民心气的平均）≥ MinMorale 就是这一档；分界线从太平到疯乱递减
+# AllYield：所有产出 ×；NonFood：非食物产出 ×；Growth：人口增长 ×（0 = 停止增长）；RogueChance：每回合冒出失控者的几率
+# IdentityPerYear：城里的人对本国认同每年额外加减（人心涣散时认同下降，接 1e-2 倒戈）
+# Resist：心防系数，按「个人」心气分档：外神低语转信需要的回合、被传教时的守信都乘它（低于 1 更容易被侵蚀、被改信）
+Level,MinMorale,AllYield,NonFood,Growth,RogueChance,IdentityPerYear,Resist
+Peace,75,1.1,1,1.1,0,1,1.25
+Serene,62,1.05,1,1.05,0,0.5,1.25
+Calm,50,1,1,1,0,0,1
+Uneasy,40,1,0.95,0.9,0,0,1
+Fearful,30,1,0.9,0.75,0,-0.5,0.8
+Turmoil,20,1,0.8,0.5,0.05,-1,0.6
+Frenzy,0,1,0.7,0,0.1,-2,0.5

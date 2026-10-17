@@ -230,7 +230,6 @@ namespace
 	void Visit(FSerenityParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("bEffectsEnabled"), P.bEffectsEnabled);
-		V.Field(TEXT("RogueChancePerTurn"), P.RogueChancePerTurn);
 		V.Field(TEXT("bRogueEnabled"), P.bRogueEnabled);
 		V.Field(TEXT("MoraleBase"), P.MoraleBase);
 		V.Field(TEXT("MoraleIdentity"), P.MoraleIdentity);

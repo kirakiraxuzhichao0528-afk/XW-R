@@ -67,7 +67,7 @@ namespace
 	/** 读 `MoraleTiers.csv`（重做落地 1e-1）：七档都要有，分界线从高档到低档递减 */
 	void LoadMoraleTiers(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("Rogue") };
+		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("RogueChance"), TEXT("IdentityPerYear"), TEXT("Resist") };
 		FXWCsvTable T;
 		TArray<FMoraleTierRow> Out;
 		MoraleTiersLoaded() = true;
@@ -81,7 +81,9 @@ namespace
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("AllYield")), R.Effect.AllYieldMultiplier, OutErrors);
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("NonFood")), R.Effect.NonFoodMultiplier, OutErrors);
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Growth")), R.Effect.GrowthMultiplier, OutErrors);
-				bOk &= XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Rogue")), R.Effect.bSpawnsRogue, OutErrors);
+				bOk &= XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("RogueChance")), R.Effect.RogueChance, OutErrors);
+				bOk &= XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("IdentityPerYear")), R.Effect.IdentityPerYear, OutErrors);
+				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Resist")), R.Effect.Resist, OutErrors);
 				if (bOk) { Out.Add(R); }
 			}
 		}
@@ -273,10 +275,11 @@ int32 TickSerenityRogues(FXWWorld& World)
 	// 按注册表槽位顺序 —— 确定性
 	for (FCityHandle CityHandle : Cities)
 	{
-		if (!GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).bSpawnsRogue) { continue; }
+		const float Chance = GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).RogueChance;
+		if (Chance <= 0.0f) { continue; }
 
 		// 掷一次 —— 走世界的模拟流，同种子必得同结果；一座城一回合最多一个
-		if (World.GetRandom(EXWRandom::Serenity).FRand() >= World.SerenityParams.RogueChancePerTurn) { continue; }
+		if (World.GetRandom(EXWRandom::Serenity).FRand() >= Chance) { continue; }
 		if (SpawnRogue(World, CityHandle).IsSet()) { ++Count; }
 	}
 	return Count;
@@ -346,11 +349,29 @@ FCityMorale ComputeCityMorale(FCityHandle CityHandle, const FXWWorld& World)
 	return Out;
 }
 
-void TickYearAmenities(FXWWorld& World)
+float GetPersonMorale(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !P->Civilization.IsSet()) { return World.SerenityParams.MoraleBase; }
+	const FPersonHandle King = World.GetCities().GetKingOf(P->Civilization);
+	const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Person));
+	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? City->Governor : FPersonHandle();
+	return GetCitizenMorale(World, Person, P->Civilization, King, Governor);
+}
+
+float GetResist(const FXWWorld& World, FPersonHandle Person)
+{
+	return GetSerenityEffect(GetMoraleLevel(GetPersonMorale(World, Person))).Resist;
+}
+
+void TickYear(FXWWorld& World)
 {
 	FRelationWriteOptions Options;
 	Options.Reason = TEXT("Amenities");
 	Options.MergeTurns = 1 << 20;
+	FRelationWriteOptions IdentityOptions;   // 民心档对认同的额外加减（1e-1）
+	IdentityOptions.Reason = TEXT("CityMood");
+	IdentityOptions.MergeTurns = 1 << 20;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 	for (FCityHandle CityHandle : Cities)
@@ -358,13 +379,15 @@ void TickYearAmenities(FXWWorld& World)
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || City->Citizens.Num() == 0) { continue; }
 		const float Joy = World.SerenityParams.JoyPerAmenityShare * ComputeCitySerenity(CityHandle, World).GetShare();
-		if (Joy <= 0.0f) { continue; }
+		const float Identity = GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).IdentityPerYear;   // 先按年初的民心定档，再发喜悦
+		const FNetNode Civ = FNetNode::Of(City->Civilization);
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster()) { continue; }
-			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options);
+			if (Joy > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options); }
+			if (Identity != 0.0f && City->Civilization.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), Civ, Identity, IdentityOptions); }
 		}
 	}
 }

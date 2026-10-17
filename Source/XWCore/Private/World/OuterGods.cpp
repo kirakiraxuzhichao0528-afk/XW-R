@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "World/Serenity.h"
 #include "World/Stances.h"
 #include "World/WorldMap.h"
 #include "World/CombatStats.h"
@@ -570,7 +571,8 @@ int32 TickWhisper(FXWWorld& World)
 
 		++Person->WhisperTurns;
 
-		if (Person->WhisperTurns < Needed) { continue; }
+		// 心防（重做落地 1e-1）：心气低的人更快被侵蚀
+		if (Person->WhisperTurns < FMath::Max(1, FMath::RoundToInt(Needed * XWSerenity::GetResist(World, Handle)))) { continue; }
 
 		// --- ⭐⭐⭐ 产生信仰 ---
 		XWStances::SetBelief(World, Handle, Person->WhisperSource, TEXT("Whisper"));   // 立场入口（重做落地 1c）

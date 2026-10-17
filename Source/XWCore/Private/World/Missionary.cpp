@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Serenity.h"
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/Diplomacy.h"
@@ -133,7 +134,8 @@ float GetKeep(const FXWWorld& World, FPersonHandle Handle)
 	const float Base = Params.KeepByRank[Index];
 	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("KeepPercent"))   // 信条 · 缓行 / 万径（ER-6-11f b3）
 		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
-	return (IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base) * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
+	return (IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base) * FMath::Max(0.0f, 1.0f + Percent / 100.0f)
+		* XWSerenity::GetResist(World, Handle);   // 心防（重做落地 1e-1）：心气低的人更容易被改信
 }
 
 float GetPreach(const FXWWorld& World, FPersonHandle Handle)
