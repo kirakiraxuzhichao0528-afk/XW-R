@@ -163,6 +163,33 @@ public:
 		meta = (DisplayName = "启用 KayKit 素材"))
 	bool bUseKayKitMeshes = false;
 
+	// --- 像素地块（2026-10-18，计划 `5-Flow/Plans/像素化3D落地.md` L-1；美术总纲 A0-02 / A1-01）---------
+	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱 + 像素地表混合（`M_XWPixelTerrain`）；
+	// 河流画在地表上 + 沿边一条薄水面，不再凿穿地块。水面、地貌装饰、城市模型照旧。
+	// 命令行 `-XWPixelTerrain` 也能打开（截图用）。默认关，验收后再定。
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "启用像素地块"))
+	bool bPixelTerrain = false;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "1 像素 = 几厘米", ClampMin = "0.5"))
+	float PixelTerrainPixelCm = 4.0f;
+
+	/** 地形交界处坐标扰动的幅度：越大交界越不规则 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "交界扰动（厘米）", ClampMin = "0"))
+	float PixelTerrainNoiseCm = 28.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "沙滩宽（厘米）", ClampMin = "0"))
+	float PixelTerrainBeachCm = 26.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "河流半宽（厘米）", ClampMin = "0"))
+	float PixelTerrainRiverCm = 20.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "格线浓度", ClampMin = "0", ClampMax = "1"))
+	float PixelTerrainGridAlpha = 0.18f;
+
+	/** 属性或命令行任一打开即走像素地块 */
+	bool UsePixelTerrain() const;
+
 	/**
 	 * 地块缩放 —— 也就是**格子之间留多少缝**。
 	 *
@@ -657,6 +684,25 @@ private:
 	TObjectPtr<UProceduralMeshComponent> FogMeshComponent;
 	/** 上一次盖的每格一档（0 不盖 · 1 块 · 2 纱） */
 	TArray<uint8> FogState;
+
+	/** 像素地块（L-1）：按 16 × 16 格分块，一块一个网格段 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> PixelTerrainComponent;
+
+	/** 像素地块的河流水面：沿河流边的薄带 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> PixelRiverComponent;
+
+	/** 格子信息图：一格一像素，R 地形 · G 地貌 · B 河流边 · A 临水边（位序 = EHexDirection） */
+	UPROPERTY(Transient)
+	TObjectPtr<class UTexture2D> PixelTileInfo;
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInstanceDynamic> PixelTerrainMaterial;
+
+	/** 生成像素地块与河流水面；高度层与坡向由 BuildKayKitTiles 从模拟层取好传进来 */
+	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,
+		const TMap<int32, EHexDirection>& SlopeDirs);
 
 	/** 上一次画边界时看到的 `FCityRegistry::GetBorderVersion()`。−1 保证首次必建 */
 	int32 LastBorderVersion = -1;

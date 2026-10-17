@@ -1,8 +1,11 @@
-"""画风对比小样（R-1）：程序生成像素地表与崖壁贴图。
+"""程序生成像素地表与崖壁贴图（占位，美术总纲 A1-01 / A0-04）。
 
-步骤总表 DevDocs/5-Flow/Plans/画风对比小样.md。
 每张 64 × 64、四方连续、限定调色板；按 1 像素 = 4 厘米铺，一张覆盖 256 厘米。
-输出到 RawAssets/ArtStyle/tex/（不进 Git，重跑本脚本即可还原）；小样 Actor 运行时直接读 PNG。
+输出两份：
+  RawAssets/ArtStyle/tex/*.png        画风对比小样用（不进 Git，运行时直接读）
+  ArtGen/pixel/terrain_atlas.png      游戏地图的地表图集（进 Git，`create_xw_pixel_terrain.py` 导入成资产）：
+                                      一行 11 格，顺序 = ETerrainType（草原 平原 沙漠 苔原 雪原 海岸 大洋 湖泊）+ 崖壁 + 沙滩 + 河水
+配色依据美术总纲第三节（惠特克群系）；正式贴图找到后替换图集里对应的格即可。
 
 Usage:
   py -3 Scripts/art_style_textures.py
@@ -89,6 +92,59 @@ def cliff():
     return img
 
 
+def plains():
+    v = tile_noise() * 0.7 + rng.random((N, N)) * 0.3
+    img = quantize(v, [(120, 128, 62), (146, 150, 74), (170, 168, 90), (194, 186, 112)], [0.3, 0.52, 0.75])
+    for _ in range(55):                       # 丛生的针茅：浅色短笔
+        x, y = rng.integers(0, N, size=2)
+        for k in range(rng.integers(2, 4)):
+            img[(y - k) % N, (x + k // 2) % N] = (212, 202, 132)
+    return img
+
+
+def grassland():
+    img = grass()
+    img = speckle(img, 0.006, (236, 232, 170))   # 野花
+    return speckle(img, 0.004, (222, 160, 196))
+
+
+def tundra():
+    v = tile_noise() * 0.75 + rng.random((N, N)) * 0.25
+    img = quantize(v, [(92, 86, 74), (114, 106, 90), (136, 128, 108), (158, 152, 128)], [0.3, 0.52, 0.74])
+    img = speckle(img, 0.03, (112, 128, 96))     # 苔藓、地衣
+    return speckle(img, 0.01, (176, 178, 150))
+
+
+def seabed(palette):
+    v = tile_noise(base=1) * 0.8 + rng.random((N, N)) * 0.2
+    return quantize(v, palette, [0.3, 0.55, 0.78])
+
+
+def beach():
+    v = tile_noise(base=1) * 0.7 + rng.random((N, N)) * 0.3
+    img = quantize(v, [(206, 186, 140), (222, 204, 158), (236, 220, 176), (246, 236, 200)], [0.28, 0.5, 0.74])
+    return speckle(img, 0.01, (184, 162, 120))
+
+
+def river():
+    y, x = np.mgrid[0:N, 0:N] / N
+    v = (np.sin(2 * np.pi * (x * 3 + y * 1)) + np.sin(2 * np.pi * (x * 1 - y * 4) + 1.3)) * 0.25 + 0.5
+    v = v * 0.7 + rng.random((N, N)) * 0.3
+    return quantize(v, [(40, 82, 132), (56, 106, 160), (76, 132, 184), (150, 196, 226)], [0.3, 0.58, 0.86])
+
+
 for name, fn in [('grass', grass), ('sand', sand), ('snow', snow), ('cliff', cliff)]:
     save(name, fn())
 print(f'textures -> {OUT}')
+
+# 游戏地图的地表图集
+cells = [grassland(), plains(), sand(), tundra(), snow(),
+         seabed([(150, 172, 150), (170, 188, 160), (190, 202, 170), (210, 216, 184)]),   # 海岸：浅海底
+         seabed([(44, 62, 82), (56, 76, 96), (70, 90, 110), (86, 106, 124)]),             # 大洋：深海底
+         seabed([(84, 92, 64), (100, 108, 74), (118, 122, 86), (136, 138, 100)]),         # 湖泊：湖底
+         cliff(), beach(), river()]
+atlas = np.concatenate(cells, axis=1)
+ATLAS = ROOT / 'ArtGen' / 'pixel'
+ATLAS.mkdir(parents=True, exist_ok=True)
+Image.fromarray(atlas, 'RGB').save(ATLAS / 'terrain_atlas.png')
+print(f'atlas {atlas.shape[1]}x{atlas.shape[0]} -> {ATLAS / "terrain_atlas.png"}')

@@ -28,6 +28,9 @@
 #include "Engine/DirectionalLight.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
+// 像素地块（L-1）
+#include "Engine/Texture2D.h"
+#include "Misc/CommandLine.h"
 
 namespace
 {
@@ -143,7 +146,23 @@ AXWMapRenderer::AXWMapRenderer()
 	LandmarkMeshComponent->SetCastShadow(false);
 	LandmarkMeshComponent->bUseAsyncCooking = false;
 
+	// 像素地块（L-1）：地块要投影（断崖的影子）；河流水面不投
+	PixelTerrainComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PixelTerrain"));
+	PixelTerrainComponent->SetupAttachment(RootComponent);
+	PixelTerrainComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PixelTerrainComponent->bUseAsyncCooking = false;
+	PixelRiverComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PixelRiver"));
+	PixelRiverComponent->SetupAttachment(RootComponent);
+	PixelRiverComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PixelRiverComponent->SetCastShadow(false);
+	PixelRiverComponent->bUseAsyncCooking = false;
+
 	SetupMarkerLayers();
+}
+
+bool AXWMapRenderer::UsePixelTerrain() const
+{
+	return bPixelTerrain || FParse::Param(FCommandLine::Get(), TEXT("XWPixelTerrain"));
 }
 
 void AXWMapRenderer::SetupMarkerLayers()
@@ -491,6 +510,8 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 {
 	MeshComponent->ClearAllMeshSections();
 	ClearKayKitLayers();
+	PixelTerrainComponent->ClearAllMeshSections();
+	PixelRiverComponent->ClearAllMeshSections();
 
 	if (!Result.IsValid())
 	{
@@ -1711,6 +1732,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	};
 
 	const bool bRivers = (KayKitRiverMode != EKayKitRiverMode::Off);
+	// 像素地块（L-1）：地块、海底、河流水盒子都不放 KayKit 块，由 BuildPixelTerrain 生成
+	const bool bPixel = UsePixelTerrain();
 
 	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
 		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,
@@ -1789,7 +1812,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			// ⭐ 海底 + 海面两层。⚠️ SINGLE_LAYER_WATER 靠**水底的深度**算吸收与
 			//    折射，底下是空的就只剩一片死蓝（用户 2026-09-15 反馈）。
 			//    下层用陆地网格当不透明海底，上层才是真正的水面。
-			if (bKayKitSeaBed && MeshFlat)
+			if (bKayKitSeaBed && MeshFlat && !bPixel)
 			{
 				AddTileMesh(MeshFlat, TEXT("Ocean"), Centre,
 					WaterDepth - KayKitSeaBedDepth, 0.0f,
@@ -1808,6 +1831,16 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ true, /*ZScale*/ Sz,
 				/*bMayCarve*/ true,
 				/*XYScaleMul*/ FMath::Clamp(KayKitWaterSurfaceInset, 0.85f, 1.0f));
+			continue;
+		}
+
+		if (bPixel)
+		{
+			// 像素地块的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点
+			if (SlopeDirs.Contains(Index))
+			{
+				TileTopZCache[Index] = TierTopZ(Tier) - LayerH * 0.5f + ZLift;
+			}
 			continue;
 		}
 
@@ -1947,7 +1980,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	UStaticMesh* MeshCube = LoadObject<UStaticMesh>(
 		nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 
-	if (KayKitRiverMode != EKayKitRiverMode::Off && KayKitRiverMaterial && MeshCube)
+	if (bPixel)
+	{
+		BuildPixelTerrain(Result, Tiers, SlopeDirs);
+	}
+
+	if (!bPixel && KayKitRiverMode != EKayKitRiverMode::Off && KayKitRiverMaterial && MeshCube)
 	{
 		const float RiverDepth = FMath::Max(KayKitRiverDepth, 1.0f);
 		const float W = FMath::Max(KayKitRiverWidth, 1.0f);
@@ -2125,7 +2163,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FTile& Tile = Result.Map.GetTile(Index);
 		const int32 Tier = Tiers[Index];
 		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
-		const float TopZ = TierTopZ(Tier);
+		// 像素地块的坡站在斜面中点（缓存里已含 ZLift）
+		const float TopZ = (bPixel && Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
 
 		switch (Tile.Feature)
 		{
@@ -2152,6 +2191,240 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	}
 }
 
+
+void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArray<int32>& Tiers,
+	const TMap<int32, EHexDirection>& SlopeDirs)
+{
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 MapW = Grid.GetWidth();
+	const int32 MapH = Grid.GetHeight();
+	const int32 TileCount = Grid.GetTileCount();
+	const float ZLift = GetGeometryZLift();
+	const float LayerH = FMath::Max(KayKitLayerHeight, 1.0f);
+	const float SeaFloor = WaterDepth - KayKitSeaBedDepth;
+	const float BottomZ = SeaFloor - 50.0f;
+
+	// 角序与 `RebuildBorderHighlights` / `GetTileTopCorners` 相同：0 上 1 右上 2 右下 3 下 4 左下 5 左上；
+	// 第 i 条边连角 i 与角 i+1，朝 GetEdgeDirection(i)。邻格在这条边上的两个角：我的角 i = 它的角 i+4，我的角 i+1 = 它的角 i+3
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D CornerOffsets[6] =
+	{
+		FVector2D(0.0, -HexRadius), FVector2D(HalfWidth, -HexRadius * 0.5), FVector2D(HalfWidth, HexRadius * 0.5),
+		FVector2D(0.0, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5), FVector2D(-HalfWidth, -HexRadius * 0.5),
+	};
+	const float Apothem = HalfWidth;
+
+	// --- 每格 6 个角的高度（局部，未加 ZLift）：水 = 海底；平地 = 本层；坡 = 斜面（低边落到下一层）
+	TArray<float> CornerZ;
+	CornerZ.SetNumUninitialized(TileCount * 6);
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const int32 Tier = Tiers[Index];
+		const EHexDirection* Slope = SlopeDirs.Find(Index);
+		for (int32 K = 0; K < 6; ++K)
+		{
+			float Z;
+			if (Tier < 0)
+			{
+				Z = SeaFloor;
+			}
+			else if (Slope)
+			{
+				const FVector2D Down = XWKayKit::DirVector(static_cast<int32>(*Slope));
+				const float Proj = FVector2D::DotProduct(CornerOffsets[K], Down);      // −Apothem（高边）… +Apothem（低边）
+				Z = Tier * LayerH - LayerH * (Proj + Apothem) / (2.0f * Apothem);
+			}
+			else
+			{
+				Z = Tier * LayerH;
+			}
+			CornerZ[Index * 6 + K] = Z;
+		}
+	}
+
+	// --- 格子信息图 ---------------------------------------------------------
+	TArray<FColor> Info;
+	Info.SetNumZeroed(TileCount);
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTile& Tile = Result.Map.GetTile(Index);
+		uint8 WaterBits = 0;
+		if (!Tile.IsWater())
+		{
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+				if (Nb != INDEX_NONE && Result.Map.GetTile(Nb).IsWater()) { WaterBits |= uint8(1u << D); }
+			}
+		}
+		Info[Index] = FColor(uint8(Tile.Terrain), uint8(Tile.Feature), uint8(Tile.RiverEdges & 0x3F), WaterBits);
+	}
+	PixelTileInfo = UTexture2D::CreateTransient(MapW, MapH, PF_B8G8R8A8);
+	if (PixelTileInfo)
+	{
+		PixelTileInfo->Filter = TF_Nearest;
+		PixelTileInfo->SRGB = false;
+		PixelTileInfo->AddressX = TA_Wrap;
+		PixelTileInfo->AddressY = TA_Clamp;
+		FTexture2DMipMap& Mip = PixelTileInfo->GetPlatformData()->Mips[0];
+		void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(Data, Info.GetData(), Info.Num() * sizeof(FColor));
+		Mip.BulkData.Unlock();
+		PixelTileInfo->UpdateResource();
+	}
+
+	if (!PixelTerrainMaterial)
+	{
+		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWPixelTerrain.M_XWPixelTerrain")))
+		{
+			PixelTerrainMaterial = UMaterialInstanceDynamic::Create(Base, this);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Pixel terrain material missing (run Scripts/create_xw_pixel_terrain.py)"));
+		}
+	}
+	if (PixelTerrainMaterial)
+	{
+		PixelTerrainMaterial->SetTextureParameterValue(TEXT("TileInfo"), PixelTileInfo);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("MapW"), MapW);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("MapH"), MapH);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("HexRadius"), HexRadius);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("PixelCm"), PixelTerrainPixelCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("NoiseCm"), PixelTerrainNoiseCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("BeachCm"), PixelTerrainBeachCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("RiverCm"), PixelTerrainRiverCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("GridAlpha"), PixelTerrainGridAlpha);
+	}
+
+	// --- 地块网格：16 × 16 格一块 --------------------------------------------
+	auto AddTri = [](TArray<int32>& Tris, const TArray<FVector>& V, int32 A, int32 B, int32 C, const FVector& Want)
+	{
+		const FVector N = (V[B] - V[C]) ^ (V[A] - V[C]);
+		if ((N | Want) < 0.0) { Swap(B, C); }
+		Tris.Add(A); Tris.Add(B); Tris.Add(C);
+	};
+
+	constexpr int32 ChunkSize = 16;
+	const int32 ChunksX = FMath::DivideAndRoundUp(MapW, ChunkSize);
+	const int32 ChunksY = FMath::DivideAndRoundUp(MapH, ChunkSize);
+	int32 Section = 0;
+	int32 TotalVerts = 0;
+	for (int32 CY = 0; CY < ChunksY; ++CY)
+	{
+		for (int32 CX = 0; CX < ChunksX; ++CX)
+		{
+			TArray<FVector> V;
+			TArray<int32> T;
+			TArray<FVector> N;
+			for (int32 Row = CY * ChunkSize; Row < FMath::Min(MapH, (CY + 1) * ChunkSize); ++Row)
+			{
+				for (int32 Col = CX * ChunkSize; Col < FMath::Min(MapW, (CX + 1) * ChunkSize); ++Col)
+				{
+					const int32 Index = Row * MapW + Col;
+					const FVector C3 = GetTileWorldLocation(Index, MapW, MapH);
+					const FVector2D C(C3.X, C3.Y);
+					const float* Z = &CornerZ[Index * 6];
+
+					// 顶面：中心 + 六角扇形；法线取斜面法线（平地朝上）
+					FVector P[6];
+					float Sum = 0.0f;
+					for (int32 K = 0; K < 6; ++K)
+					{
+						P[K] = FVector(C + CornerOffsets[K], Z[K] + ZLift);
+						Sum += Z[K];
+					}
+					FVector Up = ((P[2] - P[0]) ^ (P[4] - P[0])).GetSafeNormal();
+					if (Up.Z < 0.0) { Up = -Up; }
+					const int32 Base = V.Num();
+					V.Add(FVector(C, Sum / 6.0f + ZLift));
+					N.Add(Up);
+					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); }
+					for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
+
+					// 侧面：公共边上我比邻格高的那段补一面崖壁（断崖、坡侧、临水扎到海底、图边都是这一条）
+					for (int32 E = 0; E < 6; ++E)
+					{
+						const int32 A = E, B = (E + 1) % 6;
+						const EHexDirection Dir = GetEdgeDirection(E);
+						const int32 Nb = Grid.GetNeighbor(Index, Dir);
+						const float Ga = Nb != INDEX_NONE ? CornerZ[Nb * 6 + (E + 4) % 6] : BottomZ;
+						const float Gb = Nb != INDEX_NONE ? CornerZ[Nb * 6 + (E + 3) % 6] : BottomZ;
+						if (Z[A] <= Ga + 0.5f && Z[B] <= Gb + 0.5f) { continue; }
+						const FVector2D Out = XWKayKit::DirVector(static_cast<int32>(Dir));
+						const FVector Wn(Out, 0.0);
+						const int32 S = V.Num();
+						V.Add(P[A]);
+						V.Add(P[B]);
+						V.Add(FVector(C + CornerOffsets[B], FMath::Min(Gb, Z[B]) + ZLift));
+						V.Add(FVector(C + CornerOffsets[A], FMath::Min(Ga, Z[A]) + ZLift));
+						for (int32 K = 0; K < 4; ++K) { N.Add(Wn); }
+						AddTri(T, V, S, S + 1, S + 2, Wn);
+						AddTri(T, V, S, S + 2, S + 3, Wn);
+					}
+				}
+			}
+			if (V.Num() == 0) { continue; }
+			TArray<FVector2D> UV;
+			UV.SetNumZeroed(V.Num());
+			TotalVerts += V.Num();
+			PixelTerrainComponent->CreateMeshSection_LinearColor(Section, V, T, N, UV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+			if (PixelTerrainMaterial) { PixelTerrainComponent->SetMaterial(Section, PixelTerrainMaterial); }
+			++Section;
+		}
+	}
+
+	// --- 河流水面：沿每条河流边一条薄带，取两侧较低的高度 -----------------------
+	UMaterialInterface* RiverMat = KayKitRiverMaterial ? KayKitRiverMaterial.Get() : KayKitWaterMaterial.Get();
+	TArray<FVector> RV;
+	TArray<int32> RT;
+	TArray<FVector> RN;
+	const float HalfRiver = FMath::Max(PixelTerrainRiverCm, 1.0f) * 0.85f;
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTile& Tile = Result.Map.GetTile(Index);
+		if (Tile.RiverEdges == 0 || Tile.IsWater()) { continue; }
+		const FVector C3 = GetTileWorldLocation(Index, MapW, MapH);
+		const FVector2D C(C3.X, C3.Y);
+		for (int32 E = 0; E < 6; ++E)
+		{
+			const EHexDirection Dir = GetEdgeDirection(E);
+			if ((Tile.RiverEdges & (1u << static_cast<uint8>(Dir))) == 0) { continue; }
+			const int32 Nb = Grid.GetNeighbor(Index, Dir);
+			if (Nb != INDEX_NONE && !Result.Map.GetTile(Nb).IsWater() && Nb < Index) { continue; }   // 一条边只铺一次
+			const int32 A = E, B = (E + 1) % 6;
+			float Za = CornerZ[Index * 6 + A], Zb = CornerZ[Index * 6 + B];
+			if (Nb != INDEX_NONE && !Result.Map.GetTile(Nb).IsWater())
+			{
+				Za = FMath::Min(Za, CornerZ[Nb * 6 + (E + 4) % 6]);
+				Zb = FMath::Min(Zb, CornerZ[Nb * 6 + (E + 3) % 6]);
+			}
+			const FVector2D Pa = C + CornerOffsets[A];
+			const FVector2D Pb = C + CornerOffsets[B];
+			const FVector2D Along = (Pb - Pa).GetSafeNormal();
+			const FVector2D Across = XWKayKit::DirVector(static_cast<int32>(Dir));
+			const FVector2D Ea = Pa - Along * HalfRiver, Eb = Pb + Along * HalfRiver;   // 两头多伸一点，拐角处接上
+			const float Drop = 2.0f;
+			const int32 S = RV.Num();
+			RV.Add(FVector(Ea - Across * HalfRiver, Za + ZLift - Drop));
+			RV.Add(FVector(Eb - Across * HalfRiver, Zb + ZLift - Drop));
+			RV.Add(FVector(Eb + Across * HalfRiver, Zb + ZLift - Drop));
+			RV.Add(FVector(Ea + Across * HalfRiver, Za + ZLift - Drop));
+			for (int32 K = 0; K < 4; ++K) { RN.Add(FVector::UpVector); }
+			AddTri(RT, RV, S, S + 1, S + 2, FVector::UpVector);
+			AddTri(RT, RV, S, S + 2, S + 3, FVector::UpVector);
+		}
+	}
+	if (RV.Num() > 0)
+	{
+		TArray<FVector2D> UV;
+		UV.SetNumZeroed(RV.Num());
+		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, UV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		if (RiverMat) { PixelRiverComponent->SetMaterial(0, RiverMat); }
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices, %d river quads"),
+		Section, TotalVerts, RV.Num() / 4);
+}
 
 void AXWMapRenderer::FlushKayKitCustomData()
 {
