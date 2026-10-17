@@ -135,19 +135,6 @@ struct FClamorParams
 
 	/** ⭐ 每位准神 → 多少响动（M6.5 起真的有人当） */
 	float PerQuasiGod = 3.0f;
-
-	/**
-	 * ⭐⭐ 响动压低忠诚度的强度（⏳ 占位）。
-	 *
-	 * > L1-4：「末日的低语让所有人都不安」
-	 *
-	 * ⚠️ 这是 M5.4 留下的四个钩子之一 —— ⭐ 在 M6.4 之前它**恒为 0**。
-	 *
-	 * ⚠️⚠️ **是负数** —— 忠诚度那份账里负数才是压力
-	 *    （对照 `FLoyaltyParams::MadnessPerRogue = -2.0f`）。
-	 *    ⭐ 写成正数会变成"响动让人更忠诚"，而那**不会报错**。
-	 */
-	float LoyaltyPressurePerThreshold = -6.0f;
 };
 
 
@@ -216,7 +203,4 @@ namespace XWClamor
 	 * ⚠️ 回落要在汇总**之后**：否则这一回合刚产生的响动会先被削一刀。
 	 */
 	XWCORE_API void TickClamor(FXWWorld& World);
-
-	/** ⭐ 响动此刻给所有城施加多少忠诚度压力（M5.4 那条钩子） */
-	XWCORE_API float GetLoyaltyPressure(const FXWWorld& World);
 }

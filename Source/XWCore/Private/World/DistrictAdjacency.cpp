@@ -338,19 +338,4 @@ const FYields& Get(FDistrictRegistry& Districts, FDistrictHandle Handle,
 	return District->CachedAdjacency;
 }
 
-FYields GetCityTotal(FDistrictRegistry& Districts, FCityHandle City,
-	const FWorldMap& Map, const FHexGrid& Grid)
-{
-	FYields Total;
-
-	TArray<FDistrictHandle> Handles;
-	Districts.GetDistrictsOf(City, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		Total += Get(Districts, Handle, Map, Grid);
-	}
-
-	return Total;
-}
-
 } // namespace XWAdjacency

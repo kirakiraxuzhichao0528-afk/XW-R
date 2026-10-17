@@ -31,8 +31,8 @@ Loyalty,Stance,Ruler,,Person,,,Yes,,
 Faith,Stance,God,,God,,,Yes,,
 Awe,Stance,God,,God,,,Yes,,
 Dread,Stance,God,,God,,,Yes,,
-Grief,Mood,Mood,,Self,,,Yes,,
-Anger,Mood,Mood,,Self,,,Yes,,
-Terror,Mood,Mood,,Self,,,Yes,,
-Joy,Mood,Mood,,Self,,,Yes,,
-Despair,Mood,Mood,,Self,,,Yes,,
+Grief,Mood,Mood,,Self,,,Yes,25,Warmth
+Anger,Mood,Mood,,Self,,,Yes,40,Grudge
+Terror,Mood,Mood,,Self,,,Yes,40,
+Joy,Mood,Mood,,Self,,,Yes,40,
+Despair,Mood,Mood,,Self,,,Yes,20,

@@ -186,17 +186,4 @@ void TickClamor(FXWWorld& World)
 	}
 }
 
-float GetLoyaltyPressure(const FXWWorld& World)
-{
-	const FClamorParams& Params = World.ClamorParams;
-	const float Threshold = FMath::Max(1.0f, Params.Threshold);
-
-	// ⭐⭐ 「末日的低语让所有人都不安」（L1-4）——
-	//    ⚠️ 这是 M5.4 留下的钩子，在 M6.4 之前**恒为 0**。
-	//
-	//   ⭐ 按水位相对阈值的比例给压力，而不是按绝对值：
-	//      ⚠️ 按绝对值的话，调阈值会连带把忠诚度也调乱。
-	return World.Clamor.GetLevel() / Threshold * Params.LoyaltyPressurePerThreshold;
-}
-
 } // namespace XWClamor

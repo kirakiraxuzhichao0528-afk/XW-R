@@ -176,8 +176,4 @@ namespace XWAdjacency
 	 */
 	XWCORE_API const FYields& Get(FDistrictRegistry& Districts, FDistrictHandle Handle,
 		const FWorldMap& Map, const FHexGrid& Grid);
-
-	/** 这座城所有区域的相邻加成之和 */
-	XWCORE_API FYields GetCityTotal(FDistrictRegistry& Districts, FCityHandle City,
-		const FWorldMap& Map, const FHexGrid& Grid);
 }

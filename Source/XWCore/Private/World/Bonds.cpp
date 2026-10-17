@@ -19,14 +19,15 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
 		if (W == EBondWho::Civ || W == EBondWho::OtherCiv) { return ENetNodeKind::Civilization; }
 		if (W == EBondWho::God) { return ENetNodeKind::God; }
+		if (W == EBondWho::Self) { return ENetNodeKind::Self; }   // 心境（重做落地 1d）：写在 From 自己身上
 		return ENetNodeKind::Person;
 	}
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
@@ -356,6 +357,7 @@ namespace
 		case EBondWho::Civ:      if (Ctx.Civ.IsSet()) { Out.Add(FNetNode::Of(Ctx.Civ)); } return;
 		case EBondWho::OtherCiv: if (Ctx.OtherCiv.IsSet()) { Out.Add(FNetNode::Of(Ctx.OtherCiv)); } return;
 		case EBondWho::God:      if (Ctx.God.IsSet()) { Out.Add(FNetNode::Of(Ctx.God)); } return;
+		case EBondWho::Self:     Out.Add(FNetNode::MakeSelf()); return;
 		default: break;
 		}
 		TArray<FPersonHandle> People;
@@ -444,11 +446,13 @@ namespace
 		}
 	}
 
-	/** 按性格放大：怨恨、仇恨按记仇，感恩、好感按念旧情 */
+	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情 */
 	float EventFactor(const FPerson& From, FName Kind)
 	{
 		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Grudge); }
 		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Warmth); }
+		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Grudge); }   // 心境（1d）：记仇的人更容易愤怒
+		if (Kind == TEXT("Grief")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Warmth); }   // 念旧情的人更悲痛
 		return 1.0f;
 	}
 
