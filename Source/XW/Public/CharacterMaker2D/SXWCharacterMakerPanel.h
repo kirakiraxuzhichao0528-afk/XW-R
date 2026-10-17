@@ -9,6 +9,7 @@
 #include "Entity/AppearanceTypes.h"
 #include "Entity/AuthoredCharacter.h"
 #include "Entity/PersonTypes.h"
+#include "Entity/Personality.h"
 #include "Entity/RollDistribution.h"
 #include "UObject/GCObject.h"
 
@@ -94,7 +95,7 @@ public:
 	const FPerson& GetWorkingPerson() const { return Working; }
 
 private:
-	enum class EPage : uint8 { Stats, Appearance, Saved };
+	enum class EPage : uint8 { Stats, Personality, Appearance, Saved };
 	enum class EMode : uint8 { Batch, Freehand };
 
 	// --- 外框 ---
@@ -113,6 +114,20 @@ private:
 
 	void RollBatch();
 	void ApplyBatchPick(int32 Index);
+
+	// --- 性格页（重做落地 0d）---
+	//   平时：当前类型、功能栈、主导功能的两句描述、八维条形图，下面是「随机」与三档题库。
+	//   作答时整页换成一题一屏：五档选项，1~5 键作答（答完自动下一题），回车下一题，退格上一题，Esc 取消。
+	TSharedRef<SWidget> BuildPersonalityPage();
+	TSharedRef<SWidget> BuildQuizView();
+	void StartQuiz(EPersonalityTier Tier);
+	void AnswerQuiz(int32 Value);
+	void StepQuiz(int32 Delta);
+	void FinishQuiz();
+	void CancelQuiz();
+	bool IsQuizActive() const { return QuizQuestions.Num() > 0; }
+	/** 重建性格页并把键盘焦点拿回面板（作答靠按键） */
+	void RefreshPersonalityPage();
 
 	// --- 外观页 ---
 	TSharedRef<SWidget> BuildAppearancePage();
@@ -253,6 +268,15 @@ private:
 
 	/** ⭐ 存过的角色（进第三页时读一次，⚠️ 不缓存到别处）*/
 	TArray<FAuthoredCharacter> Saved;
+
+	/** 作答中的题（空 = 没在作答）、各题的答案（0~4，-1 没答）、正在第几题、哪一档 */
+	TArray<const FPersonalityQuestion*> QuizQuestions;
+	TArray<int32> QuizAnswers;
+	int32 QuizIndex = 0;
+	EPersonalityTier QuizTier = EPersonalityTier::Quick;
+
+	/** 性格页底下的一句提示（作答结果、随机结果） */
+	FText PersonalityMessage;
 
 	/** 最近读回来的那条存档里存的名字（捏人那一刻的语言）：显示换成当前语言，存回去时认回这条 */
 	FString LoadedName;

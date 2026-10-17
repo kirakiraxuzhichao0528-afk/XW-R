@@ -90,7 +90,10 @@ namespace XWPersonality
 	XWCORE_API const TArray<FPersonalityTypeDef>& GetTypes();
 	XWCORE_API const FPersonalityTypeDef* FindType(FName Id);
 
-	/** 某一档的题，按表的顺序 */
+	/**
+	 * 某一档的题，顺序固定：按测的东西分组（八个功能 + 内外向），组内照表的顺序，再轮流各取一题，
+	 * 同一个功能的题不扎堆（重做落地 0d 用户定）
+	 */
 	XWCORE_API void GetQuestions(EPersonalityTier Tier, TArray<const FPersonalityQuestion*>& Out);
 
 	/**
@@ -110,6 +113,12 @@ namespace XWPersonality
 	 * 文字全在文字表（`Prompt.Personality`、`Personality.Function.<Id>.Trait / Stress`）；还没定类型时只给四个字母。
 	 */
 	XWCORE_API FString DescribeForPrompt(const FPersonality& Personality);
+
+	/** 功能栈一行（界面用）：「内倾直觉 › 外倾思考 › 内倾情感 › 外倾实感」；还没定类型时为空 */
+	XWCORE_API FString DescribeStack(const FPersonality& Personality);
+
+	/** 主导功能平时的样子（bStress = false）或压力大时的样子（文字表 `Personality.Function.<Id>.Trait / Stress`）；还没定类型时为空 */
+	XWCORE_API FString DescribeDominant(const FPersonality& Personality, bool bStress);
 
 	/** 用八维挑最像的一型（打分用；`AttitudeLean` > 0 偏外向，只在打平时用） */
 	XWCORE_API FName MatchType(const float (&Functions)[(int32)ECognitiveFunction::Num], float AttitudeLean = 0.0f);

@@ -9,6 +9,7 @@
 #include "Entity/AttributeTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "Entity/Personality.h"
 #include "Entity/SequenceTable.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
@@ -183,6 +184,21 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 	{
 		Out.Attributes += FString::Printf(TEXT("%s%s %.0f"), Out.Attributes.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), P->GetEffectiveAttribute((EAttribute)A));
+	}
+	if (const FPersonalityTypeDef* Type = XWPersonality::FindType(P->Personality.Type))   // 性格（重做落地 0d）
+	{
+		Out.Personality = XWText::Fmt(TEXT("PersonPanel.Personality"), TEXT("Type"), FText::FromName(Type->Id),
+			TEXT("Dominant"), FText::FromString(GetCognitiveFunctionName(Type->Stack[0])));
+		FString Scores;
+		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
+		{
+			Scores += FString::Printf(TEXT("%s%s %.0f"), Scores.IsEmpty() ? TEXT("") : TEXT(" · "),
+				GetCognitiveFunctionId((ECognitiveFunction)F), P->Personality.Functions[F]);
+		}
+		Out.PersonalityTip = XWText::Fmt(TEXT("Personality.Stack"), TEXT("Stack"), FText::FromString(XWPersonality::DescribeStack(P->Personality)))
+			+ TEXT("\n") + XWText::Fmt(TEXT("Personality.Trait"), TEXT("Text"), FText::FromString(XWPersonality::DescribeDominant(P->Personality, false)))
+			+ TEXT("\n") + XWText::Fmt(TEXT("Personality.Stress"), TEXT("Text"), FText::FromString(XWPersonality::DescribeDominant(P->Personality, true)))
+			+ TEXT("\n") + Scores;
 	}
 	for (int32 S = 0; S < FPerson::EquipSlotCount; ++S)
 	{
@@ -415,6 +431,7 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 	FString S = FString::Printf(TEXT("%s%s | %s%s | %s\n  divinity %.0f wounded %.0f | movement %.1f / %.1f | attacks %d | range %d\n  %s\n  %s\n  %s"),
 		*D.Name, D.bProtagonist ? TEXT(" (Key of the Gate)") : D.bAdamChild ? TEXT(" (Child of Adam)") : TEXT(""), *D.Rank, D.bElite ? TEXT(" | elite (acts on its own)") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
 		D.Health, D.Wounded, D.MoveLeft, D.MoveMax, D.AttacksLeft, D.Range, *D.Attributes, *D.Gear, *D.Skills);
+	if (!D.Personality.IsEmpty()) { S += TEXT("\n  ") + D.Personality + TEXT(" | ") + D.PersonalityTip.Replace(TEXT("\n"), TEXT(" | ")); }   // 性格一行与悬停内容（0d）
 	auto Rows = [&S](const TArray<FXWPanelSlotRow>& List)   // 装备、术式槽（E-6a）
 	{
 		for (const FXWPanelSlotRow& R : List)
@@ -554,6 +571,16 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Attributes; }), EXWFontSize::Caption, XWColors::Paper)
+				]
+				// 性格一行，悬停看功能栈、两句描述与八维（重做落地 0d）
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && !D->Personality.IsEmpty() ? EVisibility::Visible : EVisibility::Collapsed; })
+					.ToolTipText_Lambda([F = Field([](const FXWPersonPanelData& D) { return D.PersonalityTip; })]() { return FText::FromString(F()); })
+					[
+						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.Personality; }), EXWFontSize::Caption, XWColors::Gold)
+					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 				[

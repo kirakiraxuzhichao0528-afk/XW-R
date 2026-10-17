@@ -1,6 +1,6 @@
 ﻿Key,Text
 # 主菜单、开局向导、地图生成页、存读档页、工坊、外观页（日语版 T-3 从 LOCTEXT 迁来）
-Front.EnteringMaker,正在进入角色制作……
+Front.EnteringMaker,正在进入角色工坊……
 Front.LoadingSave,正在读取……
 
 LoadPage.Back,返回
@@ -48,7 +48,7 @@ MainMenu.QuitTitle,退出游戏
 MainMenu.SealGlyph,虚
 MainMenu.Settings,设置
 MainMenu.Workshop,工坊
-MainMenu.WorkshopHint,角色制作：随机生成或自由设定，存下来下次接着改
+MainMenu.WorkshopHint,角色工坊：随机生成或自由设定，存下来下次接着改
 
 MapGenPage.BlockGenerating,地图生成中，稍等……
 MapGenPage.BlockInvalid,✗ 这张图开不了局：{Reason}
@@ -98,10 +98,10 @@ SavePage.Target,{Name} · 第 {Turn} 回合
 SavePage.Title,保存游戏
 
 Workshop.Back,返回
-Workshop.CharacterMaker,角色制作
-Workshop.Enter,进入角色制作
+Workshop.CharacterMaker,角色工坊
+Workshop.Enter,进入角色工坊
 Workshop.MakerDesc,随机生成一批角色挑一个留下，或者从头自由设定一个。\n捏好的角色存下来，之后可以读回来接着改。
-Workshop.MakerNotice,⚠ 进入后会切换到角色制作，当前界面会关闭。
-Workshop.MakerTitle,角色制作
+Workshop.MakerNotice,⚠ 进入后会切换到角色工坊，当前界面会关闭。
+Workshop.MakerTitle,角色工坊
 Workshop.MoreComing,更多内容开发中
 Workshop.Title,工坊

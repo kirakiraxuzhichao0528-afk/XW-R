@@ -1,6 +1,6 @@
 ﻿Key,Text
 # 主菜单、开局向导、地图生成页、存读档页、工坊、外观页（日语版 T-3 从 LOCTEXT 迁来）
-Front.EnteringMaker,キャラクター作成に移動中……
+Front.EnteringMaker,キャラクター工房に移動中……
 Front.LoadingSave,読み込み中……
 
 LoadPage.Back,戻る
@@ -45,7 +45,7 @@ MainMenu.QuitTitle,ゲーム終了
 MainMenu.SealGlyph,虚
 MainMenu.Settings,設定
 MainMenu.Workshop,工房
-MainMenu.WorkshopHint,キャラクター作成：ランダム生成または自由設定。保存すれば次回続きから編集できます
+MainMenu.WorkshopHint,キャラクター工房：ランダム生成または自由設定。保存すれば次回続きから編集できます
 
 MapGenPage.BlockGenerating,マップ生成中、お待ちください……
 MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
@@ -94,11 +94,11 @@ SavePage.Target,{Name} · ターン {Turn}
 SavePage.Title,ゲームを保存
 
 Workshop.Back,戻る
-Workshop.CharacterMaker,キャラクター作成
-Workshop.Enter,キャラクター作成へ
+Workshop.CharacterMaker,キャラクター工房
+Workshop.Enter,キャラクター工房へ
 Workshop.MakerDesc,ランダムに生成した候補から一人を選ぶか、最初から自由に設定します。\n作ったキャラクターは保存して、あとで読み込んで続きを編集できます。
-Workshop.MakerNotice,⚠ 移動するとキャラクター作成に切り替わり、現在の画面は閉じます。
-Workshop.MakerTitle,キャラクター作成
+Workshop.MakerNotice,⚠ 移動するとキャラクター工房に切り替わり、現在の画面は閉じます。
+Workshop.MakerTitle,キャラクター工房
 Workshop.MoreComing,その他の内容は開発中
 Workshop.Title,工房
 

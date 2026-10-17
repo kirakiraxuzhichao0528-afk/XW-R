@@ -76,6 +76,10 @@ struct FXWPersonPanelData
 	int32 AttacksLeft = 0;
 	int32 Range = 1;
 	FString Attributes;
+	/** 性格一行（重做落地 0d）：「性格 INTJ 型 · 主导 内倾直觉」；还没定类型时为空 */
+	FString Personality;
+	/** 悬停在性格那一行上看的：功能栈、平时、压力大时、八维分数 */
+	FString PersonalityTip;
 	FString Gear;
 	FString Skills;
 	TArray<FXWPanelAction> Actions;

@@ -9,7 +9,7 @@ flowchart LR
   UI_AdamChildPicker["亚当之子选人卡<br/>UI.AdamChildPicker"]
   UI_BattleBar["出手顺序条<br/>UI.BattleBar"]
   UI_CapitalPicker["选首都<br/>UI.CapitalPicker"]
-  UI_CharacterMaker["捏人界面<br/>UI.CharacterMaker"]
+  UI_CharacterMaker["角色工坊<br/>UI.CharacterMaker"]
   UI_CityPanel["城市面板<br/>UI.CityPanel"]
   UI_CraftPanel["打造弹窗<br/>UI.CraftPanel"]
   UI_DealTable["谈判桌<br/>UI.DealTable"]

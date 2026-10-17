@@ -4,7 +4,7 @@ CharacterMaker.Age,年齢
 CharacterMaker.Back,戻る
 CharacterMaker.BaseTip,{Base} · 配色 {Count} 種
 CharacterMaker.BatchNote,人口分布に従って抽選 —— 理性 2800 の人はもともと百人に一人しかいません。
-CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成長 {Growth}
+CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成長 {Growth} · {Type}
 CharacterMaker.CatBeard,ひげ
 CharacterMaker.CatChest,衣・鎧
 CharacterMaker.CatEye,目
@@ -34,7 +34,25 @@ CharacterMaker.PctHigh,{Percent}% の人より上 · 珍しい
 CharacterMaker.PctLow,{Percent}% の人より上 · やや低い
 CharacterMaker.PctMid,{Percent}% の人より上
 CharacterMaker.PctTop,{Percent}% の人より上 · 百人に一人
+CharacterMaker.PersonalityNone,性格はまだ決まっていません
+CharacterMaker.PersonalityNote,回答：八つの機能の点数から最も近いタイプを選びます。ランダム：人口に占める割合に従ってタイプを抽選します。どちらも同じ基準です。
+CharacterMaker.PersonalityRandom,ランダム
+CharacterMaker.PersonalityRolled,ランダムで {Type} 型になりました
+CharacterMaker.PersonalityScored,回答結果から {Type} 型に決まりました（{Done} / {Count} 問回答）
+CharacterMaker.PersonalityTier,{Tier} {Count} 問
 CharacterMaker.Plus,+
+CharacterMaker.QuizAnswer0,まったく当てはまらない
+CharacterMaker.QuizAnswer1,あまり当てはまらない
+CharacterMaker.QuizAnswer2,どちらとも言えない
+CharacterMaker.QuizAnswer3,やや当てはまる
+CharacterMaker.QuizAnswer4,とても当てはまる
+CharacterMaker.QuizCancel,中止
+CharacterMaker.QuizFinish,完了
+CharacterMaker.QuizHint,1～5 キーで回答（回答すると次の問題へ）、Enter で次へ、Backspace で前へ、Esc で中止
+CharacterMaker.QuizNext,次の問題
+CharacterMaker.QuizPrev,前の問題
+CharacterMaker.QuizProgress,{Tier} · 第 {Index} 問 / 全 {Count} 問
+CharacterMaker.QuizUnanswered,未回答が {Count} 問あります（未回答は採点しません）
 CharacterMaker.ReasonCap,理性容量
 CharacterMaker.Reroll,別の候補
 CharacterMaker.RollName,別の名前
@@ -47,11 +65,12 @@ CharacterMaker.SavedCount,保存済み {Count} 人
 CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠ 同名で保存すると上書きされます。ファイル：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 歳 · 理性 {Reason}（{Percent}%）
 CharacterMaker.SkinNoParts,⚠ 肌には差し替えパーツがありません —— この素材では肌は色だけを変えます。\n上の色の列が肌の色です。
-CharacterMaker.TabLook,二 外見
-CharacterMaker.TabSaved,三 保存済み
-CharacterMaker.TabStats,一 能力値
+CharacterMaker.TabLook,外見
+CharacterMaker.TabPersonality,性格
+CharacterMaker.TabSaved,保存済み
+CharacterMaker.TabStats,能力値
 CharacterMaker.TintOf,{Target} · 染色
-CharacterMaker.Title,キャラクター作成
+CharacterMaker.Title,キャラクター工房
 CharacterMaker.Unequip,外す
 CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重

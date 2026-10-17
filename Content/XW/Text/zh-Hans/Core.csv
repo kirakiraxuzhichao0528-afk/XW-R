@@ -290,6 +290,17 @@ Personality.Function.Te.Stress,会变得专断强硬，看不起别人的感受�
 Personality.Function.Te.Trait,讲效率、头脑清楚、处事公道，擅长调配资源、带人把事做成，让周围的一切照规矩运转。
 Personality.Function.Ti.Stress,会变得孤僻、不切实际；压下去的感情变得幼稚而焦虑，对别人的看法格外敏感，容易被自己看不透的情绪打动或操纵。
 Personality.Function.Ti.Trait,严谨、善于分析、独立思考，擅长排查问题、钻研道理；相信想法本身的力量，不强迫别人接受自己的看法。
+Personality.Role.0,主导
+Personality.Role.1,辅助
+Personality.Role.2,第三
+Personality.Role.3,劣势
+Personality.Stack,功能栈：{Stack}
+Personality.Stress,压力大时：{Text}
+Personality.Tier.Full,完整
+Personality.Tier.Quick,快速
+Personality.Tier.Standard,标准
+Personality.Trait,平时：{Text}
+Personality.TypeName,{Type} 型
 Production.AtTile,{Name}（格 {Tile}）
 Production.NotImplemented,{Name}（未实现）
 Production.Repair,修复{Name}（格 {Tile}）

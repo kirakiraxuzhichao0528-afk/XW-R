@@ -5,7 +5,7 @@ CharacterMaker.Back,返回
 CharacterMaker.AttrSeparator,"　"
 CharacterMaker.BaseTip,{Base} · {Count} 种配色
 CharacterMaker.BatchNote,按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。
-CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成长 {Growth}
+CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成长 {Growth} · {Type}
 CharacterMaker.CatBeard,胡子
 CharacterMaker.CatChest,衣甲
 CharacterMaker.CatEye,眼睛
@@ -35,7 +35,25 @@ CharacterMaker.PctHigh,高于 {Percent}% 的人 · 少见
 CharacterMaker.PctLow,高于 {Percent}% 的人 · 偏低
 CharacterMaker.PctMid,高于 {Percent}% 的人
 CharacterMaker.PctTop,高于 {Percent}% 的人 · 百里挑一
+CharacterMaker.PersonalityNone,还没定性格
+CharacterMaker.PersonalityNote,作答：按八维的分数找最像的一型。随机：按人群里各型的比例抽一型。两条路用同一套标准。
+CharacterMaker.PersonalityRandom,随机
+CharacterMaker.PersonalityRolled,随机为 {Type} 型
+CharacterMaker.PersonalityScored,按作答结果定为 {Type} 型（答了 {Done} / {Count} 题）
+CharacterMaker.PersonalityTier,{Tier} {Count} 题
 CharacterMaker.Plus,+
+CharacterMaker.QuizAnswer0,完全不像我
+CharacterMaker.QuizAnswer1,不太像我
+CharacterMaker.QuizAnswer2,说不准
+CharacterMaker.QuizAnswer3,有点像我
+CharacterMaker.QuizAnswer4,非常像我
+CharacterMaker.QuizCancel,取消
+CharacterMaker.QuizFinish,完成
+CharacterMaker.QuizHint,按 1～5 作答（答完自动到下一题），回车下一题，退格上一题，Esc 取消
+CharacterMaker.QuizNext,下一题
+CharacterMaker.QuizPrev,上一题
+CharacterMaker.QuizProgress,{Tier} · 第 {Index} / {Count} 题
+CharacterMaker.QuizUnanswered,还有 {Count} 题没答，没答的不计分
 CharacterMaker.ReasonCap,理性容量
 CharacterMaker.Reroll,换一批
 CharacterMaker.RollName,换个名
@@ -48,11 +66,12 @@ CharacterMaker.SavedCount,已存 {Count} 个角色
 CharacterMaker.SavedHint,点一个读回来接着改。⚠ 同名保存会覆盖。文件：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 岁 · 理性 {Reason}（{Percent}%）
 CharacterMaker.SkinNoParts,⚠ 肤色没有可换的部件图 —— 这套美术的皮肤只换颜色。\n上面那排色块就是肤色。
-CharacterMaker.TabLook,二 外观
-CharacterMaker.TabSaved,三 已存
-CharacterMaker.TabStats,一 数值
+CharacterMaker.TabLook,外观
+CharacterMaker.TabPersonality,性格
+CharacterMaker.TabSaved,已存
+CharacterMaker.TabStats,数值
 CharacterMaker.TintOf,{Target} · 染色
-CharacterMaker.Title,角色制作
+CharacterMaker.Title,角色工坊
 CharacterMaker.Unequip,脱下
 CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重

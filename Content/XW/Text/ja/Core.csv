@@ -279,6 +279,17 @@ Personality.Function.Te.Stress,独断的で強圧的になり、人の気持ち�
 Personality.Function.Te.Trait,効率的で頭が冴え、公正。人や物をうまく割り振り、先頭に立って物事をやり遂げ、周りを筋の通った形に整える。
 Personality.Function.Ti.Stress,引きこもりがちで現実離れしていく。抑えた感情が幼く不安なものになり、世間の評判に過敏になったり、理解できない情に流されたり操られたりしやすい。
 Personality.Function.Ti.Trait,精密で分析的、自分の頭で考える。問題の切り分けと理論の掘り下げが得意で、考えそのものの力を信じ、自分の見方を人に押しつけない。
+Personality.Role.0,主機能
+Personality.Role.1,補助機能
+Personality.Role.2,第三機能
+Personality.Role.3,劣等機能
+Personality.Stack,機能の序列：{Stack}
+Personality.Stress,追い詰められると：{Text}
+Personality.Tier.Full,詳細
+Personality.Tier.Quick,簡易
+Personality.Tier.Standard,標準
+Personality.Trait,普段：{Text}
+Personality.TypeName,{Type} 型
 Production.AtTile,{Name}（マス {Tile}）
 Production.NotImplemented,{Name}（未実装）
 Production.Repair,{Name}の修復（マス {Tile}）

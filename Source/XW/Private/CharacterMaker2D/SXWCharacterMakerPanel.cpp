@@ -12,7 +12,10 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SOverlay.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -168,57 +171,46 @@ void SXWCharacterMakerPanel::Construct(const FArguments& InArgs)
 
 TSharedRef<SWidget> SXWCharacterMakerPanel::BuildTabs()
 {
+	// 四个页签按文字宽度排一行；「返回」放在标题行右边（0d 加了性格页，五个按钮挤一行放不下日语）
+	auto Tab = [this](const TCHAR* Key, EPage Target) -> TSharedRef<SWidget>
+	{
+		return SNew(SXWButton)
+			.Text(XWText::Get(Key))
+			.Kind(EXWButtonKind::ListItem)
+			.bSelected_Lambda([this, Target]() { return Page == Target; })
+			.OnClicked_Lambda([this, Target]() { ShowPage(Target); });
+	};
+
 	return SNew(SVerticalBox)
 
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(STextBlock)
-			.Text(XWText::Get(TEXT("CharacterMaker.Title")))
-			.Font(FXWStyle::Font(EXWFontSize::Title, /*bBold*/ true))
-			.ColorAndOpacity(XWColors::Gold)
-		]
-
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 12.0f, 0.0f, 0.0f)
-		[
 			SNew(SHorizontalBox)
 
-			+ SHorizontalBox::Slot().AutoWidth()
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 			[
-				SNew(SXWButton)
-				.Text(XWText::Get(TEXT("CharacterMaker.TabStats")))
-				.Kind(EXWButtonKind::ListItem)
-				.MinWidth(110.0f)
-				.bSelected_Lambda([this]() { return Page == EPage::Stats; })
-				.OnClicked_Lambda([this]() { ShowPage(EPage::Stats); })
+				SNew(STextBlock)
+				.Text(XWText::Get(TEXT("CharacterMaker.Title")))
+				.Font(FXWStyle::Font(EXWFontSize::Title, /*bBold*/ true))
+				.ColorAndOpacity(XWColors::Gold)
 			]
 
-			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
-			[
-				SNew(SXWButton)
-				.Text(XWText::Get(TEXT("CharacterMaker.TabLook")))
-				.Kind(EXWButtonKind::ListItem)
-				.MinWidth(110.0f)
-				.bSelected_Lambda([this]() { return Page == EPage::Appearance; })
-				.OnClicked_Lambda([this]() { ShowPage(EPage::Appearance); })
-			]
-
-			+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
-			[
-				SNew(SXWButton)
-				.Text(XWText::Get(TEXT("CharacterMaker.TabSaved")))
-				.Kind(EXWButtonKind::ListItem)
-				.MinWidth(110.0f)
-				.bSelected_Lambda([this]() { return Page == EPage::Saved; })
-				.OnClicked_Lambda([this]() { ShowPage(EPage::Saved); })
-			]
-
-			+ SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Right)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				SNew(SXWButton)
 				.Text(XWText::Get(TEXT("CharacterMaker.Back")))
 				.MinWidth(90.0f)
 				.OnClicked_Lambda([this]() { OnBack.ExecuteIfBound(); })
 			]
+		]
+
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 12.0f, 0.0f, 0.0f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[ Tab(TEXT("CharacterMaker.TabStats"), EPage::Stats) ]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f, 0.0f, 0.0f)[ Tab(TEXT("CharacterMaker.TabPersonality"), EPage::Personality) ]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f, 0.0f, 0.0f)[ Tab(TEXT("CharacterMaker.TabLook"), EPage::Appearance) ]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 0.0f, 0.0f, 0.0f)[ Tab(TEXT("CharacterMaker.TabSaved"), EPage::Saved) ]
 		];
 }
 
@@ -231,6 +223,7 @@ void SXWCharacterMakerPanel::ShowPage(EPage NewPage)
 	switch (NewPage)
 	{
 	case EPage::Appearance: PageHost->SetContent(BuildAppearancePage()); break;
+	case EPage::Personality: PageHost->SetContent(BuildPersonalityPage()); break;
 	case EPage::Saved:      RefreshSavedList();
 	                        PageHost->SetContent(BuildSavedPage()); break;
 	default:                PageHost->SetContent(BuildStatsPage()); break;
@@ -318,7 +311,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildBatchList()
 			TEXT("Reason"), FText::AsNumber(FMath::RoundToInt(P.ReasonCapacity)),
 			TEXT("Percent"), FText::AsNumber(FMath::FloorToInt(Pct * 100.0f)),
 			TEXT("Attribute"), FText::FromString(GetAttributeName((EAttribute)BestAxis)),
-			TEXT("Growth"), FText::AsNumber(FMath::RoundToInt(P.Attributes.Growth[BestAxis] * 100.0f) / 100.0f));
+			TEXT("Growth"), FText::AsNumber(FMath::RoundToInt(P.Attributes.Growth[BestAxis] * 100.0f) / 100.0f),
+			TEXT("Type"), FText::FromString(P.Personality.GetLetters()));
 
 		const int32 Captured = Index;
 		List->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
@@ -731,6 +725,370 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildStatsPage()
 				SAssignNew(FieldHost, SBox)[ BuildFields() ]
 			]
 		];
+}
+
+
+// ---------------------------------------------------------------------------
+// 性格页（重做落地 0d）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	constexpr float FunctionBarWidth = 200.0f;
+
+	/** 一根横条：底色 + 按比例填的一段 */
+	TSharedRef<SWidget> MakeRatioBar(float Ratio, float Width, const FLinearColor& Color)
+	{
+		const FSlateBrush* White = FXWStyle::Get().GetBrush(FXWStyle::BrushWhite);
+		return SNew(SBox)
+			.WidthOverride(Width)
+			.HeightOverride(6.0f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()
+				[
+					SNew(SBorder).BorderImage(White).BorderBackgroundColor(XWColors::GoldFaint)
+				]
+				+ SOverlay::Slot()
+				.HAlign(HAlign_Left)
+				[
+					SNew(SBox)
+					.WidthOverride(FMath::Clamp(Ratio, 0.0f, 1.0f) * Width)
+					[
+						SNew(SBorder).BorderImage(White).BorderBackgroundColor(Color)
+					]
+				]
+			];
+	}
+
+	/** 小字一行；bWrap 时自动换行（放在 AutoWidth 槽里的别开：头一帧宽度是 0，会被折成一字一行） */
+	TSharedRef<SWidget> MakeCaption(const FText& Text, const FSlateColor& Color, bool bWrap = true)
+	{
+		return SNew(STextBlock)
+			.Text(Text)
+			.Font(FXWStyle::Font(EXWFontSize::Caption))
+			.ColorAndOpacity(Color)
+			.AutoWrapText(bWrap);
+	}
+
+	FText TierName(EPersonalityTier Tier)
+	{
+		return XWText::Get(*FString::Printf(TEXT("Personality.Tier.%s"), GetPersonalityTierId(Tier)));
+	}
+}
+
+
+TSharedRef<SWidget> SXWCharacterMakerPanel::BuildPersonalityPage()
+{
+	if (IsQuizActive()) { return BuildQuizView(); }
+
+	const FPersonality& P = Working.Personality;
+	const FPersonalityTypeDef* Type = XWPersonality::FindType(P.Type);
+
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
+
+	// --- 类型、功能栈、主导功能的两句描述 ---
+	Box->AddSlot().AutoHeight()
+	[
+		SNew(STextBlock)
+		.Text(Type
+			? FText::FormatNamed(XWText::Get(TEXT("Personality.TypeName")), TEXT("Type"), FText::FromName(Type->Id))
+			: XWText::Get(TEXT("CharacterMaker.PersonalityNone")))
+		.Font(FXWStyle::Font(EXWFontSize::Title, /*bBold*/ true))
+		.ColorAndOpacity(XWColors::GoldHi)
+	];
+	if (Type)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
+		[
+			MakeCaption(FText::FormatNamed(XWText::Get(TEXT("Personality.Stack")),
+				TEXT("Stack"), FText::FromString(XWPersonality::DescribeStack(P))), XWColors::PaperDim)
+		];
+		Box->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)
+		[
+			SNew(STextBlock)
+			.Text(FText::FormatNamed(XWText::Get(TEXT("Personality.Trait")),
+				TEXT("Text"), FText::FromString(XWPersonality::DescribeDominant(P, false))))
+			.Font(FXWStyle::Font(EXWFontSize::Body))
+			.ColorAndOpacity(XWColors::Paper)
+			.AutoWrapText(true)
+		];
+		Box->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+		[
+			SNew(STextBlock)
+			.Text(FText::FormatNamed(XWText::Get(TEXT("Personality.Stress")),
+				TEXT("Text"), FText::FromString(XWPersonality::DescribeDominant(P, true))))
+			.Font(FXWStyle::Font(EXWFontSize::Body))
+			.ColorAndOpacity(XWColors::PaperDim)
+			.AutoWrapText(true)
+		];
+	}
+
+	Box->AddSlot().AutoHeight().Padding(0.0f, 12.0f)[ XWMakeDivider() ];
+
+	// --- 八维：按功能顺序列，功能栈里的四个标出位置（主导用朱砂，其余三个用金） ---
+	for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
+	{
+		int32 Role = INDEX_NONE;
+		for (int32 I = 0; Type && I < 4; ++I)
+		{
+			if ((int32)Type->Stack[I] == F) { Role = I; }
+		}
+		const FLinearColor BarColor = Role == 0 ? XWColors::CinnabarHi : (Role != INDEX_NONE ? XWColors::Gold : XWColors::PaperDim);
+		const ECognitiveFunction Function = (ECognitiveFunction)F;
+
+		Box->AddSlot().AutoHeight().Padding(0.0f, 3.0f)
+		[
+			SNew(SHorizontalBox)
+
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(130.0f)
+				[
+					MakeCaption(FText::FromString(FString::Printf(TEXT("%s %s"),
+						GetCognitiveFunctionName(Function), GetCognitiveFunctionId(Function))),
+						Role != INDEX_NONE ? XWColors::Paper : XWColors::PaperDim, /*bWrap*/ false)
+				]
+			]
+
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				MakeRatioBar(P.Functions[F] / 100.0f, FunctionBarWidth, BarColor)
+			]
+
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.0f, 0.0f, 0.0f, 0.0f)
+			[
+				SNew(SBox).WidthOverride(30.0f)
+				[
+					MakeCaption(FText::AsNumber(FMath::RoundToInt(P.Functions[F])), XWColors::Paper, /*bWrap*/ false)
+				]
+			]
+
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				MakeCaption(Role != INDEX_NONE ? XWText::Get(*FString::Printf(TEXT("Personality.Role.%d"), Role)) : FText::GetEmpty(),
+					Role == 0 ? XWColors::CinnabarHi : XWColors::Gold, /*bWrap*/ false)
+			]
+		];
+	}
+
+	Box->AddSlot().AutoHeight().Padding(0.0f, 12.0f)[ XWMakeDivider() ];
+
+	// --- 随机；下一行三档题库 ---
+	TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
+	Buttons->AddSlot().AutoWidth()
+	[
+		SNew(SXWButton)
+		.Text(XWText::Get(TEXT("CharacterMaker.PersonalityRandom")))
+		.OnClicked_Lambda([this]()
+		{
+			Working.Personality = XWPersonality::Roll(Stream);
+			PersonalityMessage = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PersonalityRolled")),
+				TEXT("Type"), FText::FromString(Working.Personality.GetLetters()));
+			RefreshPersonalityPage();
+		})
+	];
+	Box->AddSlot().AutoHeight()[ Buttons ];
+
+	// 三档题库另起一行：和「随机」挤一行放不下日语
+	TSharedRef<SHorizontalBox> Tiers = SNew(SHorizontalBox);
+	for (int32 T = 0; T < (int32)EPersonalityTier::Num; ++T)
+	{
+		const EPersonalityTier Tier = (EPersonalityTier)T;
+		TArray<const FPersonalityQuestion*> Questions;
+		XWPersonality::GetQuestions(Tier, Questions);
+		Tiers->AddSlot().AutoWidth().Padding(T > 0 ? 6.0f : 0.0f, 0.0f, 0.0f, 0.0f)
+		[
+			SNew(SXWButton)
+			.Text(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PersonalityTier")),
+				TEXT("Tier"), TierName(Tier), TEXT("Count"), FText::AsNumber(Questions.Num())))
+			.OnClicked_Lambda([this, Tier]() { StartQuiz(Tier); })
+		];
+	}
+	Box->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)[ Tiers ];
+
+	Box->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+	[
+		MakeCaption(XWText::Get(TEXT("CharacterMaker.PersonalityNote")), XWColors::PaperDim)
+	];
+	Box->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+	[
+		MakeCaption(PersonalityMessage, XWColors::GoldHi)
+	];
+
+	return SNew(SScrollBox) + SScrollBox::Slot()[ Box ];
+}
+
+
+TSharedRef<SWidget> SXWCharacterMakerPanel::BuildQuizView()
+{
+	const int32 Count = QuizQuestions.Num();
+	const FPersonalityQuestion& Question = *QuizQuestions[QuizIndex];
+	const int32 Answer = QuizAnswers[QuizIndex];
+	int32 Done = 0;
+	for (const int32 A : QuizAnswers) { Done += A >= 0 ? 1 : 0; }
+	const bool bLast = QuizIndex == Count - 1;
+
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
+
+	// --- 进度 ---
+	Box->AddSlot().AutoHeight()
+	[
+		MakeCaption(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.QuizProgress")),
+			TEXT("Tier"), TierName(QuizTier), TEXT("Index"), FText::AsNumber(QuizIndex + 1), TEXT("Count"), FText::AsNumber(Count)),
+			XWColors::PaperDim)
+	];
+	Box->AddSlot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+	[
+		MakeRatioBar(Count > 0 ? (float)Done / Count : 0.0f, PanelWidthPx - 64.0f, XWColors::Gold)
+	];
+
+	// --- 题目 ---
+	Box->AddSlot().AutoHeight().Padding(0.0f, 18.0f, 0.0f, 14.0f)
+	[
+		SNew(STextBlock)
+		.Text(FText::FromString(Question.Prompt))
+		.Font(FXWStyle::Font(EXWFontSize::Subtitle))
+		.ColorAndOpacity(XWColors::Paper)
+		.AutoWrapText(true)
+	];
+
+	// --- 五档 ---
+	for (int32 I = 0; I < 5; ++I)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.0f, 2.0f)
+		[
+			SNew(SXWButton)
+			.Text(FText::FromString(FString::Printf(TEXT("%d   %s"), I + 1,
+				*XWText::Str(*FString::Printf(TEXT("CharacterMaker.QuizAnswer%d"), I)))))
+			.Kind(EXWButtonKind::ListItem)
+			.HAlign(HAlign_Left)
+			.bSelected(Answer == I)
+			.OnClicked_Lambda([this, I]() { AnswerQuiz(I); })
+		];
+	}
+
+	// --- 上一题 / 取消 · 下一题或完成 ---
+	Box->AddSlot().AutoHeight().Padding(0.0f, 16.0f, 0.0f, 0.0f)
+	[
+		SNew(SHorizontalBox)
+
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SXWButton)
+			.Text(XWText::Get(TEXT("CharacterMaker.QuizPrev")))
+			.MinWidth(90.0f)
+			.Visibility(QuizIndex > 0 ? EVisibility::Visible : EVisibility::Hidden)
+			.OnClicked_Lambda([this]() { StepQuiz(-1); })
+		]
+
+		+ SHorizontalBox::Slot().AutoWidth().Padding(8.0f, 0.0f, 0.0f, 0.0f)
+		[
+			SNew(SXWButton)
+			.Text(XWText::Get(TEXT("CharacterMaker.QuizCancel")))
+			.MinWidth(90.0f)
+			.OnClicked_Lambda([this]() { CancelQuiz(); })
+		]
+
+		+ SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Right)
+		[
+			SNew(SXWButton)
+			.Text(XWText::Get(bLast ? TEXT("CharacterMaker.QuizFinish") : TEXT("CharacterMaker.QuizNext")))
+			.Kind(bLast ? EXWButtonKind::Primary : EXWButtonKind::Secondary)
+			.MinWidth(100.0f)
+			.OnClicked_Lambda([this]() { StepQuiz(1); })
+		]
+	];
+
+	if (bLast && Done < Count)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f)
+		[
+			MakeCaption(FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.QuizUnanswered")),
+				TEXT("Count"), FText::AsNumber(Count - Done)), XWColors::CinnabarHi)
+		];
+	}
+
+	Box->AddSlot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 0.0f)
+	[
+		MakeCaption(XWText::Get(TEXT("CharacterMaker.QuizHint")), XWColors::PaperDim)
+	];
+
+	return Box;
+}
+
+
+void SXWCharacterMakerPanel::StartQuiz(EPersonalityTier Tier)
+{
+	QuizTier = Tier;
+	XWPersonality::GetQuestions(Tier, QuizQuestions);
+	QuizAnswers.Init(-1, QuizQuestions.Num());
+	QuizIndex = 0;
+	PersonalityMessage = FText::GetEmpty();
+	RefreshPersonalityPage();
+}
+
+
+void SXWCharacterMakerPanel::AnswerQuiz(int32 Value)
+{
+	if (!IsQuizActive()) { return; }
+	QuizAnswers[QuizIndex] = Value;
+	// 答完自动到下一题；最后一题停住，等点「完成」或回车
+	if (QuizIndex < QuizQuestions.Num() - 1) { ++QuizIndex; }
+	RefreshPersonalityPage();
+}
+
+
+void SXWCharacterMakerPanel::StepQuiz(int32 Delta)
+{
+	if (!IsQuizActive()) { return; }
+	const int32 Next = QuizIndex + Delta;
+	if (Next >= QuizQuestions.Num()) { FinishQuiz(); return; }
+	QuizIndex = FMath::Clamp(Next, 0, QuizQuestions.Num() - 1);
+	RefreshPersonalityPage();
+}
+
+
+void SXWCharacterMakerPanel::FinishQuiz()
+{
+	int32 Done = 0;
+	for (const int32 A : QuizAnswers) { Done += A >= 0 ? 1 : 0; }
+
+	// 一题没答就当取消：全空的八维比不出像哪一型
+	if (Done > 0)
+	{
+		Working.Personality = XWPersonality::Score(QuizTier, QuizAnswers);
+		PersonalityMessage = FText::FormatNamed(XWText::Get(TEXT("CharacterMaker.PersonalityScored")),
+			TEXT("Type"), FText::FromString(Working.Personality.GetLetters()),
+			TEXT("Done"), FText::AsNumber(Done), TEXT("Count"), FText::AsNumber(QuizQuestions.Num()));
+	}
+	else
+	{
+		PersonalityMessage = FText::GetEmpty();
+	}
+
+	QuizQuestions.Reset();
+	QuizAnswers.Reset();
+	QuizIndex = 0;
+	RefreshPersonalityPage();
+}
+
+
+void SXWCharacterMakerPanel::CancelQuiz()
+{
+	QuizQuestions.Reset();
+	QuizAnswers.Reset();
+	QuizIndex = 0;
+	PersonalityMessage = FText::GetEmpty();
+	RefreshPersonalityPage();
+}
+
+
+void SXWCharacterMakerPanel::RefreshPersonalityPage()
+{
+	if (Page == EPage::Personality) { ShowPage(EPage::Personality); }
+	// 点过的按钮会拿走焦点，又随整页重建被丢掉；拿回面板，1~5、回车才有人接
+	FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::SetDirectly);
 }
 
 
@@ -1607,6 +1965,21 @@ void SXWCharacterMakerPanel::AddReferencedObjects(FReferenceCollector& Collector
 
 FReply SXWCharacterMakerPanel::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
+	// 作答中：1~5 选一档，回车下一题，退格上一题，Esc 只取消作答、不退出工坊
+	if (Page == EPage::Personality && IsQuizActive())
+	{
+		const FKey Key = InKeyEvent.GetKey();
+		static const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five };
+		static const FKey Pads[] = { EKeys::NumPadOne, EKeys::NumPadTwo, EKeys::NumPadThree, EKeys::NumPadFour, EKeys::NumPadFive };
+		for (int32 I = 0; I < 5; ++I)
+		{
+			if (Key == Digits[I] || Key == Pads[I]) { AnswerQuiz(I); return FReply::Handled(); }
+		}
+		if (Key == EKeys::Enter) { StepQuiz(1); return FReply::Handled(); }
+		if (Key == EKeys::BackSpace) { StepQuiz(-1); return FReply::Handled(); }
+		if (Key == EKeys::Escape) { CancelQuiz(); return FReply::Handled(); }
+	}
+
 	if (InKeyEvent.GetKey() == EKeys::Escape)
 	{
 		OnBack.ExecuteIfBound();

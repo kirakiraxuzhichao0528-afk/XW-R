@@ -203,10 +203,40 @@ void GetQuestions(EPersonalityTier Tier, TArray<const FPersonalityQuestion*>& Ou
 	EnsureQuestions();
 	Out.Reset();
 	const uint8 Bit = (uint8)(1u << (int32)Tier);
+	TArray<const FPersonalityQuestion*> Groups[NumFunctions + 1];   // 八个功能 + 内外向
 	for (const FPersonalityQuestion& Q : Questions())
 	{
-		if (Q.TierMask & Bit) { Out.Add(&Q); }
+		if (Q.TierMask & Bit) { Groups[Q.Kind == EPersonalityQuestionKind::Attitude ? NumFunctions : (int32)Q.Function].Add(&Q); }
 	}
+	for (int32 Round = 0; ; ++Round)
+	{
+		bool bAny = false;
+		for (const TArray<const FPersonalityQuestion*>& Group : Groups)
+		{
+			if (Round < Group.Num()) { Out.Add(Group[Round]); bAny = true; }
+		}
+		if (!bAny) { break; }
+	}
+}
+
+FString DescribeStack(const FPersonality& Personality)
+{
+	const FPersonalityTypeDef* Type = FindType(Personality.Type);
+	if (!Type) { return FString(); }
+	FString Out;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		if (I > 0) { Out += TEXT(" › "); }
+		Out += GetCognitiveFunctionName(Type->Stack[I]);
+	}
+	return Out;
+}
+
+FString DescribeDominant(const FPersonality& Personality, bool bStress)
+{
+	const FPersonalityTypeDef* Type = FindType(Personality.Type);
+	if (!Type) { return FString(); }
+	return XWText::Str(*FString::Printf(TEXT("Personality.Function.%s.%s"), GetCognitiveFunctionId(Type->Stack[0]), bStress ? TEXT("Stress") : TEXT("Trait")));
 }
 
 void GetTemplate(const FPersonalityTypeDef& Type, float (&Out)[NumFunctions])
