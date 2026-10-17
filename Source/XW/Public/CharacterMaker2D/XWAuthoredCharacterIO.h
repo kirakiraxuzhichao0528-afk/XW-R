@@ -77,5 +77,12 @@ namespace XWAuthoredCharacterIO
 	 */
 	XW_API int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError);
 
+	/**
+	 * 整份读进来再原样写回（顺序不变）。旧格式的人在读的时候已经补齐（比如性格按 Id 重新随机，重做落地 0b），
+	 * 写回去以后文件就是新格式。⚠️ 出生池是长跑的输入：只在格式升级时用。
+	 * @return 写回了几个；-1 表示失败，原因在 `OutError`
+	 */
+	XW_API int32 RewriteAll(FString& OutError);
+
 	XW_API int32 Count();
 }

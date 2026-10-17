@@ -396,6 +396,19 @@ bool DeleteOne(const FString& Id, FString& OutError)
 }
 
 
+int32 RewriteAll(FString& OutError)
+{
+	const TArray<FAuthoredCharacter> All = LoadAll();
+	if (All.Num() == 0)
+	{
+		OutError = TEXT("no characters to rewrite");
+		return -1;
+	}
+	if (!WriteAll(All, OutError)) { return -1; }
+	OutError.Reset();
+	return All.Num();
+}
+
 int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError)
 {
 	if (Count <= 0)

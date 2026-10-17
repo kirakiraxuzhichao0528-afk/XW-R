@@ -57,6 +57,7 @@
  * 【⭐ 怎么用】
  * ```
  * XW.Characters.Generate 300 [种子]    批量生成角色写进 Saved/XW/Characters.json
+ * XW.Characters.Rewrite               出生池整份读进来原样写回（格式升级用，重做落地 0b）
  * XW.Sim.Run 60 [种子] [宽] [高]        无头跑一局真开局并打印统计
  * ```
  *   ⭐ 命令行里跑（⚠️⚠️ **分隔符必须是逗号**）：
@@ -913,6 +914,24 @@ static FAutoConsoleCommand GXWGenerateCharacters(
 	TEXT("XW.Characters.Generate"),
 	TEXT("Batch-generates characters into Saved/XW/Characters.json. Usage: XW.Characters.Generate [count=300] [seed]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&GenerateCharacters));
+
+/** XW.Characters.Rewrite（重做落地 0b）：出生池整份读进来原样写回，顺序不变；旧格式的人读的时候已经补齐 */
+static void RewriteCharacters()
+{
+	FString Error;
+	const int32 Written = XWAuthoredCharacterIO::RewriteAll(Error);
+	if (Written < 0)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[XW] Characters rewrite failed: %s"), *Error);
+		return;
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XW] Characters rewritten: %d -> %s"), Written, *XWAuthoredCharacterIO::GetFilePath());
+}
+
+static FAutoConsoleCommand GXWRewriteCharacters(
+	TEXT("XW.Characters.Rewrite"),
+	TEXT("Reads Saved/XW/Characters.json and writes it back in the current format, keeping the order. Usage: XW.Characters.Rewrite"),
+	FConsoleCommandDelegate::CreateStatic(&RewriteCharacters));
 
 static FAutoConsoleCommand GXWRunSimulation(
 	TEXT("XW.Sim.Run"),
