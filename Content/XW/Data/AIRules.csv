@@ -42,6 +42,7 @@ Threshold,PurgeMaxRatio,0.5,城主：信仰动荡时信新神的人占人口不�
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋
 Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
 Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城里心向别国的人每人要 0.3 的驻军强度（畏惧每年淡忘 10%，稳态畏惧约 100 × 强度 ÷ 人数，到压服线 30 要 0.3）；不够时城边的本国人进城补，也不派驻守要留的人出城
+Threshold,GarrisonGatherRadius,3,驻守召集（重做落地 1e-2c-3）：城周几格内的本国人会被派去驻守（城边的当场进城，远的派「驻守」工作往城走）
 Threshold,RetreatEnemyDistance,2,普通人：这么近看得见站着的敌人、又没在交战，就放下工作回城（玩家托管的人：放下工作原地停下，A-7d）
 Threshold,AutoScoutMaxDistance,12,玩家托管「自动探索」：只在这么远（格）以内找挨着没探索过的地方的格（玩家介入 A-7d1）
 Threshold,ImproveMinGain,1,普通人：建好后多出来的产出（按产出权重）够这个分才派人去建

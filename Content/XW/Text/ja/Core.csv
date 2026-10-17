@@ -349,6 +349,7 @@ Rule.Delegate.WrongFaith,その人は自文明の主神を信じていない
 Rule.JobEnd.CannotFoundHere,着いたが都市を築けない
 Rule.JobEnd.CannotMoveThisTurn,このターンは一マスも動けない
 Rule.JobEnd.ClaimedByOther,別の文明に持ち去られた
+Rule.JobEnd.GarrisonEnough,都市の駐留は足りた
 Rule.JobEnd.Cleared,踏破した
 Rule.JobEnd.DelegateNotImplemented,この委任はまだ接続されていない
 Rule.JobEnd.DivinityTooLow,神性がもう失えないほど少ない人がいる

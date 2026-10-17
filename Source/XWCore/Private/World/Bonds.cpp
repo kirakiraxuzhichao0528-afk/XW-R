@@ -19,9 +19,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -400,6 +400,12 @@ namespace
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
 			const FPersonHandle King = Other ? World.GetCities().GetKingOf(Other->Civilization) : FPersonHandle();
+			if (King.IsSet()) { Out.Add(King); }
+			break;
+		}
+		case EBondWho::CivKing:   // 事件里 Civ 那国的王（重做落地 1e-2c-3：编年史事件里没有「对方」这个人）
+		{
+			const FPersonHandle King = World.GetCities().GetKingOf(Ctx.Civ);
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}

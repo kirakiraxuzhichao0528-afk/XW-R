@@ -572,6 +572,7 @@ Enum.EPersonJobKind.Improve,改良の建設
 Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自動探索
+Enum.EPersonJobKind.Garrison,駐留
 Enum.EPersonJobKind.Trial,神跡の試練
 Enum.EPersonaContest.Debate,論争
 Enum.EPersonaContest.Domination,意志による圧服

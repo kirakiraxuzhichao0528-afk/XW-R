@@ -1121,6 +1121,32 @@ namespace
 	}
 
 	/** 叶子「按工作做」：有工作就按工作做；做完或做不了就放下工作回城（都算做成）。没工作不算做成 */
+	/** 这座城还缺多少驻军强度（城里没人心向别国就不缺） */
+	float GarrisonShortfall(const FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
+		return G.Leaning > 0 ? XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * (float)G.Leaning - G.Strength : 0.0f;
+	}
+
+	/** 驻守（1e-2c-3）：往要驻守的城走，到城边就进城；城不是本国的了、或不缺驻军了就收工 */
+	bool DoGarrison(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutEnd)
+	{
+		const FCity* City = World.GetCities().Find(Job.TargetCity);
+		if (!City || City->Civilization != P.Civilization) { OutEnd.Set(TEXT("ClaimedByOther")); return false; }
+		if (GarrisonShortfall(World, Job.TargetCity) <= 0.0f) { OutEnd.Set(TEXT("GarrisonEnough")); return false; }
+		if (World.GetGrid().GetDistance(P.TileIndex, City->CenterTile) <= 1)
+		{
+			if (const FXWCommand* Enter = Obs.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnterCity; }))
+			{
+				Order(Out, *Enter, XWText::Str(TEXT("Rule.Why.Garrison")));
+				return true;
+			}
+			OutEnd.Set(TEXT("PathBlocked"));
+			return false;
+		}
+		return MoveToward(World, Handle, P, Obs, City->CenterTile, XWText::Str(TEXT("Rule.Why.Garrison")), Out, &OutEnd);
+	}
+
 	bool PersonDoJob(FPersonTreeContext& C)
 	{
 		FXWWorld& World = C.World;
@@ -1144,6 +1170,7 @@ namespace
 		case EPersonJobKind::Trial:     bHandled = DoTrial(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 		case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 		case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
+		case EPersonJobKind::Garrison:  bHandled = DoGarrison(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 		default: break;   // 其余工作 d3 起逐种加
 		}
 		if (bHandled) { return true; }
@@ -3913,8 +3940,9 @@ namespace
 	FDispatchLeaves GDispatchLeaves;
 
 	/**
-	 * 驻守（重做落地 1e-2c-2，用户定甲）：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
-	 * 城边一格站着的本国人按驻军系数从高到低进城，直到够了；进城的人原来的工作作废
+	 * 驻守（重做落地 1e-2c-2 / 1e-2c-3，用户定甲）：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
+	 * 城周 `GarrisonGatherRadius` 格内站着的本国人按驻军系数从高到低补：城边一格的当场进城，远一点的派「驻守」工作往城走
+	 * （原来的工作作废；救人的不动）；已经在往这座城走的驻守者先算进去。⚠️ 触碰 C0-15：空间影响骨架建好前这里直接数格子
 	 */
 	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -3928,24 +3956,43 @@ namespace
 			const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
 			float Need = Ratio * (float)G.Leaning - G.Strength;
 			if (G.Leaning == 0 || Need <= 0.0f) { continue; }
-			TArray<TPair<float, FPersonHandle>> Near;
-			TArray<int32> Around;
-			World.GetGrid().GetNeighbors(City->CenterTile, Around);
-			for (int32 T : Around)
+			for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)   // 已经在路上的
 			{
-				for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
-				{
-					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || P->Civilization != CivHandle || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->bProtagonist) { continue; }
-					if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
-					Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });
-				}
+				const FPerson* P = J.Value.Kind == EPersonJobKind::Garrison && J.Value.TargetCity == CityHandle ? World.GetEntities().FindPerson(J.Key) : nullptr;
+				if (P) { Need -= GetSequenceGarrisonWeight(P->Rank); }
+			}
+			if (Need <= 0.0f) { continue; }
+			const int32 Radius = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("GarrisonGatherRadius")));
+			TArray<TPair<float, FPersonHandle>> Near;
+			const TArray<FPersonHandle> People = World.GetEntities().FindCivilization(CivHandle) ? World.GetEntities().FindCivilization(CivHandle)->People : TArray<FPersonHandle>();
+			for (FPersonHandle H : People)   // 注册表序
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->bProtagonist) { continue; }
+				if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) > Radius) { continue; }
+				if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
+				if (const FPersonJob* Job = World.PersonJobs.Find(H); Job && (Job->Kind == EPersonJobKind::Rescue || Job->Kind == EPersonJobKind::Garrison)) { continue; }
+				Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });
 			}
 			Near.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key != B.Key ? A.Key > B.Key : A.Value.Index < B.Value.Index; });
 			if (Near.IsEmpty()) { UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s needs %.1f more garrison strength (%d leaning), nobody next to it"), *City->Name, Need, G.Leaning); }
 			for (const TPair<float, FPersonHandle>& N : Near)
 			{
 				if (Need <= 0.0f) { break; }
+				const FPerson* P = World.GetEntities().FindPerson(N.Value);
+				if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) > 1)   // 远一点的：派「驻守」工作往城走
+				{
+					FPersonJob Job;
+					Job.Kind = EPersonJobKind::Garrison;
+					Job.Home = CityHandle;
+					Job.TargetCity = CityHandle;
+					Job.TargetTile = City->CenterTile;
+					Job.SinceTurn = World.GetCurrentTurn();
+					World.PersonJobs.Add(N.Value, Job);
+					Need -= N.Key;
+					UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s heads for %s (%d leaning)"), *P->Name, *City->Name, G.Leaning);
+					continue;
+				}
 				FXWCommand C;
 				C.Verb = ECommandVerb::EnterCity;
 				C.Issuer = N.Value;
@@ -4301,6 +4348,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Rescue:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Rescue"));
 	case EPersonJobKind::Expedition: return XWText::Ptr(TEXT("Enum.EPersonJobKind.Expedition"));
 	case EPersonJobKind::Scout:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Scout"));
+	case EPersonJobKind::Garrison:  return XWText::Ptr(TEXT("Enum.EPersonJobKind.Garrison"));
 	default:                        return TEXT("?");
 	}
 }
@@ -4318,6 +4366,7 @@ const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 	case EPersonJobKind::Rescue: return TEXT("Rescue");
 	case EPersonJobKind::Expedition: return TEXT("Expedition");
 	case EPersonJobKind::Scout: return TEXT("Scout");
+	case EPersonJobKind::Garrison: return TEXT("Garrison");
 	default: return TEXT("?");
 	}
 }

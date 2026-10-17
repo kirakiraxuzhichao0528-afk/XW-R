@@ -361,6 +361,7 @@ Rule.Delegate.WrongFaith,他不信本文明的主神
 Rule.JobEnd.CannotFoundHere,到了却建不了城
 Rule.JobEnd.CannotMoveThisTurn,这回合一格都走不了
 Rule.JobEnd.ClaimedByOther,被别的文明拿走了
+Rule.JobEnd.GarrisonEnough,城里驻军够了
 Rule.JobEnd.Cleared,通关了
 Rule.JobEnd.DelegateNotImplemented,这种托管还没接
 Rule.JobEnd.DivinityTooLow,有人神性不够再掉了
