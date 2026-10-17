@@ -19,13 +19,13 @@ namespace
 	/** 读 `RelationKinds.csv`（重做落地 1a）。名字在文字表 `RelationKinds.<Id>.Name` */
 	void LoadRelationKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath"), TEXT("DecayPerYear") };
 		FXWCsvTable T;
 		TArray<FRelationKindDef> Out;
 		NetKindsLoaded() = true;
 		if (!XWData::LoadCsv(TEXT("RelationKinds.csv"), Required, T, OutErrors)) { NetKinds().Reset(); return; }
 		const int32 IdCol = T.FindColumn(TEXT("Id")), GroupCol = T.FindColumn(TEXT("Group")), LabelCol = T.FindColumn(TEXT("Label"));
-		const int32 ExclusiveCol = T.FindColumn(TEXT("Exclusive")), SymmetricCol = T.FindColumn(TEXT("Symmetric")), KeepCol = T.FindColumn(TEXT("KeepOnDeath"));
+		const int32 ExclusiveCol = T.FindColumn(TEXT("Exclusive")), SymmetricCol = T.FindColumn(TEXT("Symmetric")), KeepCol = T.FindColumn(TEXT("KeepOnDeath")), DecayCol = T.FindColumn(TEXT("DecayPerYear"));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FRelationKindDef Def;
@@ -40,7 +40,10 @@ namespace
 			bOk &= XWData::ParseBoolCell(T, Row, ExclusiveCol, Def.bExclusive, OutErrors);
 			bOk &= XWData::ParseBoolCell(T, Row, SymmetricCol, Def.bSymmetric, OutErrors);
 			bOk &= XWData::ParseBoolCell(T, Row, KeepCol, Def.bKeepOnDeath, OutErrors);
+			bOk &= XWData::ParseFloatOrZero(T, Row, DecayCol, Def.DecayPerYear, OutErrors);
 			if (!bOk) { continue; }
+			if (Def.DecayPerYear < 0.0f || Def.DecayPerYear > 100.0f) { OutErrors.Add(T.Where(Row, TEXT("DecayPerYear")) + TEXT(" must be a percent 0~100")); continue; }
+			Def.DecayPerYear /= 100.0f;
 
 			// 几条组合上的约束：身份只给人对人；心境的对象是自己、且是数值；对称只给人对人的身份
 			const bool bPersonTarget = Def.Target == ENetNodeKind::Person;
@@ -96,7 +99,7 @@ namespace
 	}
 
 	/** 主体对对象的那一条；没有就开一条（有过交集） */
-	FRelationTie& NetTouchTie(FXWWorld& World, FNetNode Subject, FNetNode Target)
+	FRelationTie& NetTouchTie(FXWWorld& World, FNetNode Subject, FNetNode Target, bool bQuiet = false)
 	{
 		const int32 Turn = World.GetCurrentTurn();
 		FRelationBook& Book = World.Network.Books.FindOrAdd(Subject);
@@ -106,16 +109,31 @@ namespace
 			Tie = &Book.Ties.AddDefaulted_GetRef();
 			Tie->Target = Target;
 			Tie->FirstTurn = Turn;
+			Tie->LastTurn = Turn;
 		}
-		Tie->LastTurn = Turn;
+		if (!bQuiet) { Tie->LastTurn = Turn; }
 		NetRememberName(World, Subject);
 		NetRememberName(World, Target);
 		return *Tie;
 	}
 
-	/** 记一笔来源；近期超过 N 笔，最旧的移进旧账 */
-	void NetPushSource(FXWWorld& World, FNetNode Subject, FRelationTie& Tie, const FRelationSource& Source)
+	/** 记一笔来源（能并就并进最近一笔）；近期超过 N 笔，最旧的移进旧账 */
+	void NetPushSource(FXWWorld& World, FNetNode Subject, FRelationTie& Tie, const FRelationSource& Source, int32 MergeTurns = -1)
 	{
+		if (MergeTurns >= 0)   // 往回找同一种、同一事由、同一人造成的那一笔（相处和淡忘每年交替，只看最后一笔就永远并不起来）
+		{
+			for (int32 I = Tie.Recent.Num() - 1; I >= 0; --I)
+			{
+				FRelationSource& Old = Tie.Recent[I];
+				if (Old.Kind == Source.Kind && Old.Reason == Source.Reason && Old.By == Source.By)
+				{
+					if (Source.Turn - Old.Turn > MergeTurns) { break; }
+					Old.Delta += Source.Delta;
+					Old.Turn = Source.Turn;
+					return;
+				}
+			}
+		}
 		Tie.Recent.Add(Source);
 		const int32 Keep = FMath::Max(1, XWParams::Get<FNetworkParams>().RecentSources);
 		while (Tie.Recent.Num() > Keep)
@@ -147,6 +165,7 @@ namespace
 		S.Kind = Kind;
 		S.Reason = Reason;
 		S.Turn = World.GetCurrentTurn();
+		S.SinceTurn = S.Turn;
 		S.Delta = Delta;
 		S.By = By;
 		return S;
@@ -206,14 +225,47 @@ const TCHAR* GetNodeKindId(ENetNodeKind Kind)
 
 bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, FName Reason, FNetNode By, FString* OutWhy)
 {
+	FRelationWriteOptions Options;
+	Options.Reason = Reason;
+	Options.By = By;
+	return Add(World, Subject, Kind, Target, Delta, Options, OutWhy);
+}
+
+bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, const FRelationWriteOptions& Options, FString* OutWhy)
+{
 	if (!NetCheckWrite(Subject, Kind, Target, /*bLabel*/ false, OutWhy)) { return false; }
-	FRelationTie& Tie = NetTouchTie(World, Subject, Target);
+	FRelationTie& Tie = NetTouchTie(World, Subject, Target, Options.bQuiet);
 	FRelationValue* Value = Tie.Values.FindByPredicate([Kind](const FRelationValue& V) { return V.Kind == Kind; });
 	if (!Value) { Value = &Tie.Values.AddDefaulted_GetRef(); Value->Kind = Kind; }
 	const float Before = Value->Value;
 	Value->Value = FMath::Clamp(Before + Delta, 0.0f, 100.0f);
-	NetPushSource(World, Subject, Tie, NetMakeSource(World, Kind, Reason, Value->Value - Before, By));   // 记实际加上的（夹过之后）
+	NetPushSource(World, Subject, Tie, NetMakeSource(World, Kind, Options.Reason, Value->Value - Before, Options.By), Options.MergeTurns);   // 记实际加上的（夹过之后）
 	return true;
+}
+
+bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter, int32 Delta, int32 MergeTurns)
+{
+	if (!Subject.IsSet() || !Target.IsSet() || Subject == Target) { return false; }
+	const int32 Turn = World.GetCurrentTurn();
+	FRelationTie& Tie = NetTouchTie(World, Subject, Target);
+	FRelationCounter* C = Tie.Counters.FindByPredicate([Counter](const FRelationCounter& X) { return X.Id == Counter; });
+	if (!C) { C = &Tie.Counters.AddDefaulted_GetRef(); C->Id = Counter; C->LastTurn = INT32_MIN / 2; }
+	if (MergeTurns >= 0 && Turn - C->LastTurn <= MergeTurns) { return false; }
+	C->Count += Delta;
+	C->LastTurn = Turn;
+	return true;
+}
+
+int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter)
+{
+	const FRelationTie* Tie = FindTie(World, Subject, Target);
+	return Tie ? Tie->GetCount(Counter) : 0;
+}
+
+void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out)
+{
+	World.Network.Books.GetKeys(Out);
+	Out.Sort();
 }
 
 bool SetValue(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Value, FName Reason, FNetNode By, FString* OutWhy)
@@ -299,12 +351,15 @@ void Describe(const FXWWorld& World, FNetNode Subject, TArray<FString>& OutLines
 		for (const FRelationValue& V : Tie.Values) { Values += FString::Printf(TEXT("%s%s %.0f"), Values.IsEmpty() ? TEXT("") : TEXT(", "), *KindName(V.Kind), V.Value); }
 		FString Labels;
 		for (const FName& L : Tie.Labels) { Labels += (Labels.IsEmpty() ? FString() : FString(TEXT(", "))) + KindName(L); }
-		OutLines.Add(FString::Printf(TEXT("  -> %s [%s] turns %d-%d | %s | %s | recent %d, archived %d"),
+		FString Counts;
+		for (const FRelationCounter& Cn : Tie.Counters) { Counts += FString::Printf(TEXT("%s%s %d"), Counts.IsEmpty() ? TEXT("") : TEXT(", "), *Cn.Id.ToString(), Cn.Count); }
+		OutLines.Add(FString::Printf(TEXT("  -> %s [%s] turns %d-%d | %s | %s | %s | recent %d, archived %d"),
 			*GetNodeName(World, Tie.Target), GetNodeKindId(Tie.Target.Kind), Tie.FirstTurn, Tie.LastTurn,
-			Values.IsEmpty() ? TEXT("-") : *Values, Labels.IsEmpty() ? TEXT("-") : *Labels, Tie.Recent.Num(), Tie.ArchivedCount));
+			Values.IsEmpty() ? TEXT("-") : *Values, Labels.IsEmpty() ? TEXT("-") : *Labels, Counts.IsEmpty() ? TEXT("-") : *Counts, Tie.Recent.Num(), Tie.ArchivedCount));
 		for (const FRelationSource& S : Tie.Recent)
 		{
-			OutLines.Add(FString::Printf(TEXT("       turn %d: %s %+.0f (%s%s)"), S.Turn, *KindName(S.Kind), S.Delta, *S.Reason.ToString(),
+			const FString When = S.SinceTurn != S.Turn ? FString::Printf(TEXT("turns %d-%d"), S.SinceTurn, S.Turn) : FString::Printf(TEXT("turn %d"), S.Turn);
+			OutLines.Add(FString::Printf(TEXT("       %s: %s %+.1f (%s%s)"), *When, *KindName(S.Kind), S.Delta, *S.Reason.ToString(),
 				S.By.IsSet() ? *(TEXT(", by ") + GetNodeName(World, S.By)) : TEXT("")));
 		}
 	}

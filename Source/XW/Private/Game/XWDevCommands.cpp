@@ -35,6 +35,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/Experience.h"
 #include "World/Network.h"
+#include "World/Bonds.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -1712,6 +1713,19 @@ namespace
 		}
 	}
 
+	/** 直接让一个人死（走 KillPerson：编年史、死亡通知、特质归杀死者都照常；重做落地 1b 核对人际用） */
+	void PersonKill(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		const FPersonHandle Slayer = Args.Num() >= 2 && Args[1] != TEXT("-") ? ParsePerson(World, Args, 1) : FPersonHandle();
+		const FName Cause = Args.Num() >= 3 ? FName(*Args[2]) : NAME_None;
+		XW_DEV_LOG(TEXT("Kill: %s"), World.KillPerson(Who, Slayer, Cause) ? TEXT("dead") : TEXT("not killed (protagonist returned, or already gone)"));
+	}
+
 	void PersonHurt(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -2124,6 +2138,19 @@ namespace
 		if (!Person.IsSet()) { return; }
 		TArray<FString> Lines;
 		XWNetwork::Describe(World, FNetNode::Of(Person), Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
+	void NetRules(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Net.Rules <person> <person> (type relation, affinity, personality factors, social rules in effect)")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle A = ParsePerson(World, Args, 0);
+		const FPersonHandle B = ParsePerson(World, Args, 1);
+		if (!A.IsSet() || !B.IsSet()) { return; }
+		TArray<FString> Lines;
+		XWBonds::DescribePair(World, A, B, Lines);
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
@@ -2981,6 +3008,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "Assigns a citizen as a specialist. Usage: XW.Specialist <city> <district> [person]", Specialist)
 	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "Slots a policy card or decree (through the command layer, issued by the king; decrees by name too). Usage: XW.Policy.Slot <card Id> <slot index> [civ]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
+	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)
 	XW_DEV_COMMAND(GXWDevPersonPlace, "XW.Person.Place", "Teleports a person outside cities to a tile. Usage: XW.Person.Place <person> <tile>", PersonPlace)
 	XW_DEV_COMMAND(GXWDevPersonMove, "XW.Person.Move", "Moves a person outside cities by movement. Usage: XW.Person.Move <person> <tile>", PersonMove)
@@ -3000,6 +3028,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "Explains why a story is met / not met now (condition by condition). Usage: XW.Story.Why <story Id> [person]", StoryWhy)
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "Plays a story ignoring trigger and conditions (for UI checks). Usage: XW.Story.Play <story Id> [people...] (bound to roles in order)", StoryPlay)
 	XW_DEV_COMMAND(GXWDevNetShow, "XW.Net.Show", "Relation network (redo 1a): a person's relation book, one line per tie with recent sources and the archived count. Usage: XW.Net.Show <person>", NetShow)
+	XW_DEV_COMMAND(GXWDevNetRules, "XW.Net.Rules", "Relation network (redo 1b): between two people, the type relation and affinity, the first person's personality factors, and the social rules in effect. Usage: XW.Net.Rules <person> <person>", NetRules)
 	XW_DEV_COMMAND(GXWDevNetAdd, "XW.Net.Add", "Relation network (redo 1a): writes one relation (reason Dev). Numbers add the amount (clamped 0~100); labels set when amount > 0, clear otherwise. Usage: XW.Net.Add <person> <kind Id> <self | civ:<index> | god:<index> | person> <amount>", NetAdd)
 	XW_DEV_COMMAND(GXWDevPersonExp, "XW.Person.Exp", "Shows a person's experience log: count and spans per kind, with turn, other party and city. Usage: XW.Person.Exp <person>", PersonExp)
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "Shows / sets this game's tutorial switch (tutorial stories play only when on). Usage: XW.Story.Tutorial [0 | 1]", StoryTutorial)

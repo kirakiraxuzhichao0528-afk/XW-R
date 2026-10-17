@@ -1,0 +1,20 @@
+﻿# 型间关系（重做落地 1b，2026-10-17 用户定 2 乙：互补的更合得来）。行 = 我，列 = 对方；格子是关系种类，合拍度在 TypeRelationKinds.csv
+# 出处：socionics.com 的型间关系总表（relcht.htm）。socionics 写法换成十六型：外倾照搬，内倾对调最后一个字母（INTj = Ti 主导 Ne 辅助 = INTP）
+# 不对称的两种：Benefactor / Beneficiary（受益：我施 / 我受），Supervisor / Supervisee（监督：我督 / 我被督）
+Type,INTJ,INTP,ENTJ,ENTP,INFJ,INFP,ENFJ,ENFP,ISTJ,ISFJ,ESTJ,ESFJ,ISTP,ISFP,ESTP,ESFP
+INTJ,Identity,QuasiIdentity,Mirror,Contrary,Comparative,Benefactor,Supervisee,Illusionary,LookAlike,SuperEgo,Supervisor,Conflict,Beneficiary,Activity,SemiDuality,Duality
+INTP,QuasiIdentity,Identity,Contrary,Mirror,Beneficiary,LookAlike,SemiDuality,Supervisor,Benefactor,Activity,Illusionary,Duality,Comparative,SuperEgo,Supervisee,Conflict
+ENTJ,Mirror,Contrary,Identity,QuasiIdentity,Supervisor,SemiDuality,LookAlike,Beneficiary,Supervisee,Conflict,Comparative,SuperEgo,Illusionary,Duality,Benefactor,Activity
+ENTP,Contrary,Mirror,QuasiIdentity,Identity,Illusionary,Supervisee,Benefactor,Comparative,SemiDuality,Duality,Beneficiary,Activity,Supervisor,Conflict,LookAlike,SuperEgo
+INFJ,Comparative,Benefactor,Supervisee,Illusionary,Identity,QuasiIdentity,Mirror,Contrary,SuperEgo,LookAlike,Conflict,Supervisor,Activity,Beneficiary,Duality,SemiDuality
+INFP,Beneficiary,LookAlike,SemiDuality,Supervisor,QuasiIdentity,Identity,Contrary,Mirror,Activity,Benefactor,Duality,Illusionary,SuperEgo,Comparative,Conflict,Supervisee
+ENFJ,Supervisor,SemiDuality,LookAlike,Beneficiary,Mirror,Contrary,Identity,QuasiIdentity,Conflict,Supervisee,SuperEgo,Comparative,Duality,Illusionary,Activity,Benefactor
+ENFP,Illusionary,Supervisee,Benefactor,Comparative,Contrary,Mirror,QuasiIdentity,Identity,Duality,SemiDuality,Activity,Beneficiary,Conflict,Supervisor,SuperEgo,LookAlike
+ISTJ,LookAlike,Beneficiary,Supervisor,SemiDuality,SuperEgo,Activity,Conflict,Duality,Identity,Comparative,Mirror,Supervisee,QuasiIdentity,Benefactor,Contrary,Illusionary
+ISFJ,SuperEgo,Activity,Conflict,Duality,LookAlike,Beneficiary,Supervisor,SemiDuality,Comparative,Identity,Supervisee,Mirror,Benefactor,QuasiIdentity,Illusionary,Contrary
+ESTJ,Supervisee,Illusionary,Comparative,Benefactor,Conflict,Duality,SuperEgo,Activity,Mirror,Supervisor,Identity,LookAlike,Contrary,SemiDuality,QuasiIdentity,Beneficiary
+ESFJ,Conflict,Duality,SuperEgo,Activity,Supervisee,Illusionary,Comparative,Benefactor,Supervisor,Mirror,LookAlike,Identity,SemiDuality,Contrary,Beneficiary,QuasiIdentity
+ISTP,Benefactor,Comparative,Illusionary,Supervisee,Activity,SuperEgo,Duality,Conflict,QuasiIdentity,Beneficiary,Contrary,SemiDuality,Identity,LookAlike,Mirror,Supervisor
+ISFP,Activity,SuperEgo,Duality,Conflict,Benefactor,Comparative,Illusionary,Supervisee,Beneficiary,QuasiIdentity,SemiDuality,Contrary,LookAlike,Identity,Supervisor,Mirror
+ESTP,SemiDuality,Supervisor,Beneficiary,LookAlike,Duality,Conflict,Activity,SuperEgo,Contrary,Illusionary,QuasiIdentity,Benefactor,Mirror,Supervisee,Identity,Comparative
+ESFP,Duality,Conflict,Activity,SuperEgo,SemiDuality,Supervisor,Beneficiary,LookAlike,Illusionary,Contrary,Benefactor,QuasiIdentity,Supervisee,Mirror,Comparative,Identity

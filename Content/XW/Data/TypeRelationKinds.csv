@@ -1,0 +1,19 @@
+﻿# 型间关系的合拍度（重做落地 1b）：-1 ~ 1。正的：同城相处每年好感涨「相处量 × 合拍度」；负的：厌恶照这个量涨。名字在文字表 TypeRelationKinds.<Id>.Name
+# 次序照 socionics.com 的舒适度排（对偶最合、冲突最差）；不对称的两种按「我」这一边定：受益里受的一方更亲近，监督里被督的一方更难受
+Id,Affinity
+Duality,1
+Activity,0.8
+Mirror,0.6
+Identity,0.5
+SemiDuality,0.4
+Illusionary,0.3
+Beneficiary,0.3
+Comparative,0.2
+LookAlike,0.2
+Benefactor,0
+Supervisor,0
+QuasiIdentity,-0.1
+Contrary,-0.3
+SuperEgo,-0.5
+Supervisee,-0.6
+Conflict,-1

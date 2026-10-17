@@ -105,6 +105,22 @@ Projects.Sacrifice.Name,祭祀
 Projects.HiddenOracle.Name,秘蔵の神啓
 Projects.SkillResearch.Name,術式研究
 Projects.Craft.Name,鍛造
+TypeRelationKinds.Activity.Name,活性化
+TypeRelationKinds.Benefactor.Name,受益（与え手）
+TypeRelationKinds.Beneficiary.Name,受益（受け手）
+TypeRelationKinds.Comparative.Name,業務
+TypeRelationKinds.Conflict.Name,衝突
+TypeRelationKinds.Contrary.Name,消去
+TypeRelationKinds.Duality.Name,双対
+TypeRelationKinds.Identity.Name,同一
+TypeRelationKinds.Illusionary.Name,幻影
+TypeRelationKinds.LookAlike.Name,類似
+TypeRelationKinds.Mirror.Name,鏡像
+TypeRelationKinds.QuasiIdentity.Name,準同一
+TypeRelationKinds.SemiDuality.Name,準双対
+TypeRelationKinds.SuperEgo.Name,超自我
+TypeRelationKinds.Supervisee.Name,監督（される側）
+TypeRelationKinds.Supervisor.Name,監督（する側）
 Wonders.GreatBath.Name,洗礼池
 Wonders.GreatBath.Placement,砂漠 / 草原 / 平原の氾濫原
 Wonders.Stonehenge.Name,巨石陣

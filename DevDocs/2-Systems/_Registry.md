@@ -3,10 +3,11 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（28）
+## BASE · 底座（29）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [BASE.Bonds](BASE/人际.md) | 人际 | L3 |  | XWCore: World/Bonds | RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds | 保留 | 部分 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) | 编年史与世界事件 | L2 |  | XWCore: World/Chronicle<br>XWCore: World/WorldEvents | ChronicleKinds.csv<br>Chronicle.csv | 保留 | 在跑 |
 | [BASE.CityDefense](BASE/城市攻防.md) | 城市攻防 | L3 | BASE.Combat | XWCore: World/CityDefense |  | 保留 | 在跑 |
 | [BASE.Civilization](BASE/文明.md) | 文明 | L1 |  | XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |

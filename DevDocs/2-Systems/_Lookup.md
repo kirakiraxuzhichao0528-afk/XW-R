@@ -168,6 +168,7 @@
 | `XWCore:World/BattleState` | [BASE.CombatState](BASE/交战状态与数值.md) |
 | `XWCore:World/BattleZones` | [BASE.Combat](BASE/战斗.md) |
 | `XWCore:World/BehaviorTree` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `XWCore:World/Bonds` | [BASE.Bonds](BASE/人际.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `XWCore:World/CityBorders` | [LAND.CityGrowth](LAND/城市成长与领土.md) |
 | `XWCore:World/CityDefense` | [BASE.CityDefense](BASE/城市攻防.md) |
@@ -279,6 +280,7 @@
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AIRules.csv` | [BASE.Weights](BASE/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](AGENT/安抚物.md) |
+| `Data/BondRules.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/Buildings.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Data/DistrictAdjacency.csv` | [LAND.Adjacency](LAND/区域相邻加成.md) |
@@ -302,7 +304,7 @@
 | `Data/Oracles.csv` | [YOG.Oracles](YOG/神谕.md) |
 | `Data/Palettes.csv` | [BASE.Person](BASE/人.md) |
 | `Data/PantheonCreeds.csv` | [OUTER.Creeds](OUTER/万神殿信条.md) |
-| `Data/Params.csv` | [AGENT.Appeasement](AGENT/安抚物.md)、[AGENT.Equipment](AGENT/装备与打造.md)、[AGENT.Rituals](AGENT/仪式献祭.md)、[AGENT.Sequence](AGENT/序列与晋升.md)、[AGENT.Treasure](AGENT/挖宝.md)、[AGENT.Trials](AGENT/神迹闯关.md)、[BASE.Combat](BASE/战斗.md)、[BASE.Data](BASE/数据与参数.md)、[BASE.Experience](BASE/经历.md)、[BASE.Movement](BASE/移动.md)、[BASE.Network](BASE/关系网络.md)、[BASE.Newspaper](BASE/报纸.md)、[BASE.Person](BASE/人.md)、[BASE.Personality](BASE/性格.md)、[BASE.Vision](BASE/视野与认知.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.Appeal](LAND/魅力.md)、[LAND.City](LAND/城市.md)、[LAND.CityGrowth](LAND/城市成长与领土.md)、[LAND.Diplomacy](LAND/外交.md)、[LAND.Districts](LAND/区域与建筑.md)、[LAND.Landmarks](LAND/神迹.md)、[LAND.Loyalty](LAND/忠诚度.md)、[LAND.Monsters](LAND/怪物.md)、[LAND.Policy](LAND/政体与政令.md)、[LAND.Progress](LAND/星位图.md)、[LAND.Projects](LAND/区域项目.md)、[LAND.Serenity](LAND/安宁度.md)、[LAND.TileActions](LAND/地块动作.md)、[LAND.Trade](LAND/商路.md)、[LAND.Wonders](LAND/构筑神迹.md)、[OUTER.Skills](OUTER/术式.md)、[YOG.CivBirth](YOG/文明诞生.md)、[YOG.Faith](YOG/信仰与传教.md)、[YOG.Oracles](YOG/神谕.md)、[YOG.YogStart](YOG/犹格开局.md) |
+| `Data/Params.csv` | [AGENT.Appeasement](AGENT/安抚物.md)、[AGENT.Equipment](AGENT/装备与打造.md)、[AGENT.Rituals](AGENT/仪式献祭.md)、[AGENT.Sequence](AGENT/序列与晋升.md)、[AGENT.Treasure](AGENT/挖宝.md)、[AGENT.Trials](AGENT/神迹闯关.md)、[BASE.Bonds](BASE/人际.md)、[BASE.Combat](BASE/战斗.md)、[BASE.Data](BASE/数据与参数.md)、[BASE.Experience](BASE/经历.md)、[BASE.Movement](BASE/移动.md)、[BASE.Network](BASE/关系网络.md)、[BASE.Newspaper](BASE/报纸.md)、[BASE.Person](BASE/人.md)、[BASE.Personality](BASE/性格.md)、[BASE.Vision](BASE/视野与认知.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.Appeal](LAND/魅力.md)、[LAND.City](LAND/城市.md)、[LAND.CityGrowth](LAND/城市成长与领土.md)、[LAND.Diplomacy](LAND/外交.md)、[LAND.Districts](LAND/区域与建筑.md)、[LAND.Landmarks](LAND/神迹.md)、[LAND.Loyalty](LAND/忠诚度.md)、[LAND.Monsters](LAND/怪物.md)、[LAND.Policy](LAND/政体与政令.md)、[LAND.Progress](LAND/星位图.md)、[LAND.Projects](LAND/区域项目.md)、[LAND.Serenity](LAND/安宁度.md)、[LAND.TileActions](LAND/地块动作.md)、[LAND.Trade](LAND/商路.md)、[LAND.Wonders](LAND/构筑神迹.md)、[OUTER.Skills](OUTER/术式.md)、[YOG.CivBirth](YOG/文明诞生.md)、[YOG.Faith](YOG/信仰与传教.md)、[YOG.Oracles](YOG/神谕.md)、[YOG.YogStart](YOG/犹格开局.md) |
 | `Data/PersonTemplates.json` | [BASE.Person](BASE/人.md) |
 | `Data/PersonalityQuestions.csv` | [BASE.Personality](BASE/性格.md) |
 | `Data/PersonalityTypes.csv` | [BASE.Personality](BASE/性格.md) |
@@ -314,13 +316,17 @@
 | `Data/PromotionRecipes.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/Protagonist.json` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `Data/ProtagonistAbilities.csv` | [AGENT.Protagonist](AGENT/主角能力.md) |
+| `Data/RelationEvents.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/RelationKinds.csv` | [BASE.Network](BASE/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](LAND/资源.md) |
 | `Data/Rituals.csv` | [AGENT.Rituals](AGENT/仪式献祭.md) |
 | `Data/SequencePromotion.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/SignatureSkills.csv` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SkillEffects.json` | [OUTER.Skills](OUTER/术式.md) |
+| `Data/SocialRules.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/TruthQuestions.csv` | [AGENT.Truth](AGENT/真理问答.md) |
+| `Data/TypeRelationKinds.csv` | [BASE.Bonds](BASE/人际.md) |
+| `Data/TypeRelations.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](LAND/星位图.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](LAND/构筑神迹.md) |
 | `Text/Story/00-布告.json` | [BASE.Story](BASE/剧情引擎.md) |

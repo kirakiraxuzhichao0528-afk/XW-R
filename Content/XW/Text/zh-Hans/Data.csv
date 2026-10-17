@@ -114,6 +114,22 @@ Projects.SkillResearch.Name,术式研究
 Projects.Craft.Name,打造
 
 # Wonders.csv
+TypeRelationKinds.Activity.Name,激活
+TypeRelationKinds.Benefactor.Name,受益（我施）
+TypeRelationKinds.Beneficiary.Name,受益（我受）
+TypeRelationKinds.Comparative.Name,事务
+TypeRelationKinds.Conflict.Name,冲突
+TypeRelationKinds.Contrary.Name,相反
+TypeRelationKinds.Duality.Name,对偶
+TypeRelationKinds.Identity.Name,同一
+TypeRelationKinds.Illusionary.Name,幻象
+TypeRelationKinds.LookAlike.Name,相像
+TypeRelationKinds.Mirror.Name,镜像
+TypeRelationKinds.QuasiIdentity.Name,准同一
+TypeRelationKinds.SemiDuality.Name,半对偶
+TypeRelationKinds.SuperEgo.Name,超我
+TypeRelationKinds.Supervisee.Name,监督（被督）
+TypeRelationKinds.Supervisor.Name,监督（我督）
 Wonders.GreatBath.Name,洗礼池
 Wonders.GreatBath.Placement,沙漠 / 草原 / 平原上的泛滥平原
 Wonders.Stonehenge.Name,巨石阵

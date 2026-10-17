@@ -1,0 +1,33 @@
+﻿# 关系事件（重做落地 1b，2026-10-17 用户定）：一件事让谁对谁的哪种关系加多少。照 OCC：这件事对我是好是坏、是谁造成的
+# Event：世界事件的英文 Id（Attacked / Downed / Rescued / Executed / EnteredBattle / Promoted / TrialDone），或 Death（死亡，Subject = 死者、Other = 杀死者）、Sacrifice（献祭，Other = 主持者）
+# From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· King（对方所属文明的王）
+# Kind：关系种类 Id（身份写 1 = 设上），或 Count.<计数>（一起经历的次数）。Amount：怨恨、仇恨按 From 的记仇系数放大，感恩、好感按念旧情系数放大
+# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）
+# MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
+Id,Event,From,To,Kind,Amount,Condition,MergeTurns
+AttackedResent,Attacked,Subject,Other,Resentment,3,,0
+DownedResent,Downed,Subject,Other,Resentment,15,,
+DownedFear,Downed,Subject,Other,Fear,5,,
+RescuedGratitude,Rescued,Subject,Other,Gratitude,25,,
+RescuedTrust,Rescued,Subject,Other,Trust,15,,
+RescuedAffection,Rescued,Subject,Other,Affection,10,,
+RescuerAffection,Rescued,Other,Subject,Affection,5,,
+RescuedCount,Rescued,Subject,Other,Count.Rescues,1,,
+RescuerCount,Rescued,Other,Subject,Count.Rescues,1,,
+BattleTrust,EnteredBattle,Subject,Comrades,Trust,3,,5
+BattleTrustBack,EnteredBattle,Comrades,Subject,Trust,3,,5
+BattleAffection,EnteredBattle,Subject,Comrades,Affection,2,,5
+BattleAffectionBack,EnteredBattle,Comrades,Subject,Affection,2,,5
+BattleCount,EnteredBattle,Subject,Comrades,Count.Battles,1,,5
+BattleCountBack,EnteredBattle,Comrades,Subject,Count.Battles,1,,5
+PromotedRespect,Promoted,Acquaintances,Subject,Respect,5,,
+PromotedRivalry,Promoted,Acquaintances,Subject,Rivalry,8,SamePathwayNotHigher,
+TrialRespect,TrialDone,Acquaintances,Subject,Respect,10,CountIs2,
+ExecutedFear,Executed,ZonePeople,Other,Fear,10,,
+ExecutedHatred,Executed,Mourners,Other,Hatred,40,,
+ExecutedFeud,Executed,Mourners,Other,BloodFeud,1,Cherished,
+DeathRemembrance,Death,Mourners,Subject,Remembrance,0,ToAffection,
+DeathHatred,Death,Mourners,Other,Hatred,40,,
+DeathFeud,Death,Mourners,Other,BloodFeud,1,Cherished,
+SacrificeResent,Sacrifice,Mourners,King,Resentment,20,,
+SacrificeFear,Sacrifice,Mourners,King,Fear,10,,

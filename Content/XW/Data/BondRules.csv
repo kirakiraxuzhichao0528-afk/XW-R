@@ -1,0 +1,10 @@
+﻿# 身份线（重做落地 1b）：每年结算一次。Need 全部满足、Also 至少一条（空 = 不要求）、Unless 一条都不满足 → 设上；Clear 任一条满足 → 撤掉（空 = 不撤）
+# 条件写「种类或计数 比较 数」，用 | 隔开；计数：Rescues（救过几次）、Battles（一起打过几仗）。对称的身份（RelationKinds.csv）两边都满足才设上、任一边满足撤销线就撤
+# 血仇不在这里：由关系事件当场设上，永不撤
+Bond,Need,Also,Unless,Clear
+Friend,Affection>=50 | Trust>=30,,,Affection<30
+BestFriend,Affection>=80 | Trust>=70,Rescues>=1 | Battles>=3,,Affection<60
+Lover,Love>=70,,,Love<40
+Comrade,,Battles>=3,,
+Rival,Rivalry>=60,,Hatred>=40,Rivalry<40
+Nemesis,Hatred>=70,,,Hatred<50

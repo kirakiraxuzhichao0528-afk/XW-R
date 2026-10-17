@@ -61,11 +61,12 @@
 
 （无）
 
-## 保留（38）
+## 保留（39）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
 - [AGENT.Rituals](AGENT/仪式献祭.md) 仪式献祭 · 在跑
+- [BASE.Bonds](BASE/人际.md) 人际 · 部分
 - [BASE.Chronicle](BASE/编年史与世界事件.md) 编年史与世界事件 · 在跑
 - [BASE.CityDefense](BASE/城市攻防.md) 城市攻防 · 在跑
 - [BASE.Civilization](BASE/文明.md) 文明 · 在跑

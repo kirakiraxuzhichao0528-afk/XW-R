@@ -1,0 +1,9 @@
+﻿# 社会规则（重做落地 1b）：前提 + 修正，不存进关系，读的时候现算（XWBonds::GetEffective；借 TDRS / Neighborly）
+# Condition：SameGod（信同一位神）· DifferentGod（都信神、信的不同）· SamePathway（同途径）· TargetRankAbove2（对方序列比我高两档以上）· AtWar（两国交战中）
+Id,Condition,Kind,Amount
+SameGod,SameGod,Affection,10
+OtherGod,DifferentGod,Suspicion,10
+SamePathway,SamePathway,Respect,5
+HigherRankFear,TargetRankAbove2,Fear,10
+HigherRankRespect,TargetRankAbove2,Respect,10
+AtWar,AtWar,Suspicion,20

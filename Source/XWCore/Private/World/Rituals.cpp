@@ -290,7 +290,7 @@ namespace
 		}
 		else
 		{
-			World.KillPerson(Run.Victim, Run.Host);
+			World.KillPerson(Run.Victim, Run.Host, TEXT("Sacrifice"));   // 死因给人际：祭品身边的人怨恨下令的王（重做落地 1b）
 		}
 		NotifyRitualDone(World, Offering);
 	}

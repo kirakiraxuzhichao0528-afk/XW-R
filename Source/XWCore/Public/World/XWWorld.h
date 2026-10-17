@@ -598,7 +598,7 @@ public:
 	 *
 	 * @param Slayer ⭐ 杀死他的人。⏳ 判定是**打出最后一击的那个**（用户认可）。
 	 */
-	bool KillPerson(FPersonHandle Person, FPersonHandle Slayer = FPersonHandle());
+	bool KillPerson(FPersonHandle Person, FPersonHandle Slayer = FPersonHandle(), FName Cause = NAME_None);   // Cause：死因，给死亡通知（`XWEvents::NoteDeath`，重做落地 1b）
 
 	FTurnManager& GetTurnManager() { return TurnManager; }
 	const FTurnManager& GetTurnManager() const { return TurnManager; }
@@ -1379,7 +1379,8 @@ public:
 	// ⭐ 同日（日语版 T-1d）：战斗状态名、编年史记录里的身份与传教打断原因改成英文 Id —— 100 → 101。
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
 	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
-	static constexpr int32 SaveStateVersion = 103;
+	// ⭐ 同日（重做落地 1b）：关系来源记起止回合（合并）、每条关系加计数（一起打过几仗、救过几次）—— 103 → 104。
+	static constexpr int32 SaveStateVersion = 104;
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

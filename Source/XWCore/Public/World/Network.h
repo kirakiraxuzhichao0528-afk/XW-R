@@ -108,8 +108,10 @@ struct FRelationKindDef
 	bool bExclusive = false;
 	/** 对称：写一边，两边都有（只给人对人的身份） */
 	bool bSymmetric = false;
-	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理随 1b 接上死亡 */
+	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理以后接 */
 	bool bKeepOnDeath = true;
+	/** 每年往 0 回落的比例（0~1；表里写百分数，1b 淡忘用）；身份不用 */
+	float DecayPerYear = 0.0f;
 	/** 显示名（文字表 `RelationKinds.<Id>.Name`） */
 	FString Name;
 };
@@ -121,7 +123,9 @@ struct FRelationSource
 	FName Kind;
 	/** 哪件事（规则写进来的事由 Id；开发命令写 Dev） */
 	FName Reason;
+	/** 最近一次的回合；合并过的来源从 SinceTurn 到 Turn（1b） */
 	int32 Turn = 0;
+	int32 SinceTurn = 0;
 	/** 数值加了多少；身份：+1 设上、-1 撤掉 */
 	float Delta = 0.0f;
 	/** 谁造成的（可以没有） */
@@ -129,7 +133,7 @@ struct FRelationSource
 
 	friend FArchive& operator<<(FArchive& Ar, FRelationSource& S)
 	{
-		Ar << S.Kind << S.Reason << S.Turn << S.Delta << S.By;
+		Ar << S.Kind << S.Reason << S.Turn << S.SinceTurn << S.Delta << S.By;
 		return Ar;
 	}
 };
@@ -143,6 +147,21 @@ struct FRelationValue
 	friend FArchive& operator<<(FArchive& Ar, FRelationValue& V)
 	{
 		Ar << V.Kind << V.Value;
+		return Ar;
+	}
+};
+
+/** 一个计数：两人一起经历某件事的次数（一起打过几仗、救过几次；1b 身份的条件读） */
+struct FRelationCounter
+{
+	FName Id;
+	int32 Count = 0;
+	/** 最近一次加的回合（同一场仗不重复算） */
+	int32 LastTurn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FRelationCounter& C)
+	{
+		Ar << C.Id << C.Count << C.LastTurn;
 		return Ar;
 	}
 };
@@ -162,6 +181,8 @@ struct FRelationTie
 	TArray<FRelationSource> Recent;
 	/** 移进旧账的笔数 */
 	int32 ArchivedCount = 0;
+	/** 一起经历过的事的次数 */
+	TArray<FRelationCounter> Counters;
 
 	/** 某一项的数值；没有 = 0 */
 	float Get(FName Kind) const
@@ -170,10 +191,15 @@ struct FRelationTie
 		return V ? V->Value : 0.0f;
 	}
 	bool HasLabel(FName Kind) const { return Labels.Contains(Kind); }
+	int32 GetCount(FName Id) const
+	{
+		const FRelationCounter* C = Counters.FindByPredicate([Id](const FRelationCounter& X) { return X.Id == Id; });
+		return C ? C->Count : 0;
+	}
 
 	friend FArchive& operator<<(FArchive& Ar, FRelationTie& T)
 	{
-		Ar << T.Target << T.FirstTurn << T.LastTurn << T.Values << T.Labels << T.Recent << T.ArchivedCount;
+		Ar << T.Target << T.FirstTurn << T.LastTurn << T.Values << T.Labels << T.Recent << T.ArchivedCount << T.Counters;
 		return Ar;
 	}
 };
@@ -244,6 +270,19 @@ struct FNetworkParams
 	int32 RecentSources = 10;
 };
 
+/** 写一笔时的选项（1b） */
+struct FRelationWriteOptions
+{
+	/** 哪件事 */
+	FName Reason;
+	/** 谁造成的 */
+	FNetNode By;
+	/** >= 0：最近一笔是同一种、同一事由、同一个人造成，且不超过这么多回合，就并进那一笔（相处、淡忘、一场仗） */
+	int32 MergeTurns = -1;
+	/** 不算一次交集：不改「最近一次交集」的回合（淡忘） */
+	bool bQuiet = false;
+};
+
 namespace XWNetwork
 {
 	XWCORE_API const TArray<FRelationKindDef>& GetKinds();
@@ -256,12 +295,23 @@ namespace XWNetwork
 	 * Delta 为 0 也记一笔（表示有过交集）。
 	 */
 	XWCORE_API bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
+	XWCORE_API bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Delta, const FRelationWriteOptions& Options, FString* OutWhy = nullptr);
 
 	/** 直接设成某个值（记一笔，差值当 Delta） */
 	XWCORE_API bool SetValue(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float Value, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
 
 	/** 设上 / 撤掉一个身份；对称的两边一起写，排他的先撤掉别的对象身上的这一种 */
 	XWCORE_API bool SetLabel(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, bool bOn, FName Reason, FNetNode By = FNetNode(), FString* OutWhy = nullptr);
+
+	/**
+	 * 计数加一笔（一起打过几仗、救过几次）；不记来源。MergeTurns >= 0 时，上次加在这么多回合以内就不再加（同一场仗）。
+	 * 返回加了没有
+	 */
+	XWCORE_API bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter, int32 Delta = 1, int32 MergeTurns = -1);
+	XWCORE_API int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter);
+
+	/** 有关系簿的主体，排好序（每年结算按这个顺序走：读档前后一样） */
+	XWCORE_API void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out);
 
 	XWCORE_API const FRelationBook* FindBook(const FXWWorld& World, FNetNode Subject);
 	XWCORE_API const FRelationTie* FindTie(const FXWWorld& World, FNetNode Subject, FNetNode Target);

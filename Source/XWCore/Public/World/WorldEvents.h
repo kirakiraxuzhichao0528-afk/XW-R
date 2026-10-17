@@ -107,8 +107,18 @@ namespace XWEvents
 	/** 听信号：`Signal` 发出时按登记顺序叫 */
 	using FSignalListener = void (*)(FXWWorld& World, const FString& Signal, FPersonHandle Subject);
 
+	/** 听死亡：`NoteDeath` 时按登记顺序叫；死者这时还在注册表里（重做落地 1b） */
+	using FDeathListener = void (*)(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
+
 	XWCORE_API void AddListener(FEventListener Listener);
 	XWCORE_API void AddSignalListener(FSignalListener Listener);
+	XWCORE_API void AddDeathListener(FDeathListener Listener);
+
+	/**
+	 * 一个人死了（`FXWWorld::KillPerson` 在移除之前叫）：只转给听的人，不进事件列表 —— 观察层、规则看到的东西不变。
+	 * Cause：死因（空 = 一般；`Sacrifice` = 仪式献祭，Slayer 是主持者）
+	 */
+	XWCORE_API void NoteDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
 
 	/**
 	 * 发一个不进事件列表的信号，只转给听的人。游戏里发生的事要告诉剧情引擎，一律走这里或 `Note`，不直接调它。
@@ -117,8 +127,8 @@ namespace XWEvents
 	XWCORE_API void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject);
 }
 
-/** 在 .cpp 里用：`static FXWEventListenerRegistrar GListen(&OnEvent, &OnSignal);`（不听的那种传 nullptr） */
+/** 在 .cpp 里用：`static FXWEventListenerRegistrar GListen(&OnEvent, &OnSignal);`（不听的那种传 nullptr）；第三个是死亡 */
 struct XWCORE_API FXWEventListenerRegistrar
 {
-	FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal);
+	FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal, XWEvents::FDeathListener OnDeath = nullptr);
 };

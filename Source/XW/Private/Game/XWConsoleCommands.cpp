@@ -40,6 +40,8 @@
 #include "Game/XWDemoGameMode.h"
 #include "World/XWWorld.h"
 #include "Entity/Personality.h"
+#include "World/Bonds.h"
+#include "World/Network.h"
 
 /**
  * ============================================================================
@@ -143,6 +145,9 @@ TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
 
 TAutoConsoleVariable<int32> CVarSimPersonalityProbe(TEXT("XW.Sim.PersonalityProbe"), 0,
 	TEXT("After XW.Sim.Run, print the personality (type, stack, eight scores, persona text for the model) of the first N living people; no requests are sent"));
+
+TAutoConsoleVariable<int32> CVarSimNetworkProbe(TEXT("XW.Sim.NetworkProbe"), 0,
+	TEXT("After XW.Sim.Run, print the relation network summary (books, ties, bonds, average values) and the relation books of the first N living people; read-only"));
 
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 	TEXT("After XW.Sim.Run, print XW.Story.Why for these stories (comma-separated Ids, All = every story) and XW.Story.Check for the first person"));
@@ -652,6 +657,21 @@ void RunSimulation(const TArray<FString>& Args)
 				UE_LOG(LogTemp, Display, TEXT("[XW.Personality] %s | %s | %s"), *P.Name, *P.Personality.GetLetters(), *Scores);
 				UE_LOG(LogTemp, Display, TEXT("[XW.Personality]   %s"), *XWPersonality::DescribeForPrompt(P.Personality));
 			});
+		}
+
+		// 关系网络诊断（重做落地 1b）：总量、各身份几对、各种数值的平均；再打前 N 个活人的关系簿。只读
+		if (const int32 NetProbe = CVarSimNetworkProbe.GetValueOnGameThread(); NetProbe > 0)
+		{
+			TArray<FString> Lines;
+			XWBonds::DescribeWorld(World, Lines);
+			int32 Shown = 0;
+			World.GetEntities().ForEachPerson([&World, &Lines, &Shown, NetProbe](FPersonHandle H, const FPerson& P)
+			{
+				if (Shown >= NetProbe || P.IsMonster()) { return; }
+				++Shown;
+				XWNetwork::Describe(World, FNetNode::Of(H), Lines);
+			});
+			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Network] %s"), *Line); }
 		}
 
 		// 外交面板诊断（玩家介入 E-4c）：第 0 个文明的领袖条和面板；只读，不改世界

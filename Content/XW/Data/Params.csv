@@ -293,6 +293,16 @@ Personality,InferiorBase,35,劣势功能的基准分
 Personality,ShadowBase,25,另外四个影子功能的基准分
 Personality,Noise,10,每个功能在基准分上下浮动多少（性格用子流掷，外面的随机流只算 1 次）
 Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数，更早的移进旧账（跟存档走，要时再调；重做落地 1a，2026-10-17 用户定）
+Bonds,TogetherPerYear,4,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b，2026-10-17 用户定）
+Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）
+Bonds,LoveNeedAffection,60,爱慕开始滋长要双方好感都到这里
+Bonds,LoveNeedAffinity,0.3,还要「我」对对方的合拍度到这里
+Bonds,LovePerYear,5,满足以上时爱慕每年涨多少（不限性别，用户定）
+Bonds,SpreadShare,0.3,传递：我的挚友 / 恋人因为一件事怨恨或感恩某人，我对那人的厌恶 / 好感跟着涨这个比例
+Bonds,MournAffection,50,对死者好感到这里（或是他的恋人、挚友、朋友）算「在乎他的人」
+Bonds,TraitBase,0.8,性格系数（记仇、合群、念旧情）的下限
+Bonds,TraitSpan,0.45,性格系数从下限往上最多加多少（0.8 ~ 1.25，同类梯度平缓）
+Bonds,ComradeRadius,3,「并肩作战」「在场的人」认几格以内（也在交战中的人；交战区域要到下一回合才编好，按距离认）
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）

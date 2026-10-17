@@ -100,6 +100,7 @@ namespace
 {
 	TArray<FEventListener>& EventListeners() { static TArray<FEventListener> List; return List; }
 	TArray<FSignalListener>& SignalListeners() { static TArray<FSignalListener> List; return List; }
+	TArray<FDeathListener>& DeathListeners() { static TArray<FDeathListener> List; return List; }
 }
 
 void AddListener(FEventListener Listener)
@@ -110,6 +111,16 @@ void AddListener(FEventListener Listener)
 void AddSignalListener(FSignalListener Listener)
 {
 	if (Listener) { SignalListeners().Add(Listener); }
+}
+
+void AddDeathListener(FDeathListener Listener)
+{
+	if (Listener) { DeathListeners().Add(Listener); }
+}
+
+void NoteDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+{
+	for (FDeathListener Listener : DeathListeners()) { Listener(World, Dead, Slayer, Cause); }
 }
 
 void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject)
@@ -176,8 +187,9 @@ void Prune(FXWWorld& World, int32 KeepTurns)
 
 } // namespace XWEvents
 
-FXWEventListenerRegistrar::FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal)
+FXWEventListenerRegistrar::FXWEventListenerRegistrar(XWEvents::FEventListener OnEvent, XWEvents::FSignalListener OnSignal, XWEvents::FDeathListener OnDeath)
 {
 	XWEvents::AddListener(OnEvent);
 	XWEvents::AddSignalListener(OnSignal);
+	XWEvents::AddDeathListener(OnDeath);
 }

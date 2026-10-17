@@ -40,6 +40,7 @@
 #include "World/Aging.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
+#include "World/Bonds.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -398,6 +399,20 @@ namespace
 		V.Field(TEXT("RecentSources"), P.RecentSources);
 	}
 
+	void Visit(FBondsParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
+		V.Field(TEXT("TogetherCap"), P.TogetherCap);
+		V.Field(TEXT("LoveNeedAffection"), P.LoveNeedAffection);
+		V.Field(TEXT("LoveNeedAffinity"), P.LoveNeedAffinity);
+		V.Field(TEXT("LovePerYear"), P.LovePerYear);
+		V.Field(TEXT("SpreadShare"), P.SpreadShare);
+		V.Field(TEXT("MournAffection"), P.MournAffection);
+		V.Field(TEXT("TraitBase"), P.TraitBase);
+		V.Field(TEXT("TraitSpan"), P.TraitSpan);
+		V.Field(TEXT("ComradeRadius"), P.ComradeRadius);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -593,6 +608,7 @@ namespace
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FPersonalityParams>(TEXT("Personality")),
 			MakeEntry<FNetworkParams>(TEXT("Network")),
+			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -783,6 +799,7 @@ XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
+XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

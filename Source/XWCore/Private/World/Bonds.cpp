@@ -1,0 +1,780 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Bonds.h"
+
+#include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "Core/XWText.h"
+#include "Entity/Personality.h"
+#include "World/Network.h"
+#include "World/Relations.h"
+#include "World/WorldEvents.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	// ------------------------------------------------------------------
+	// 表
+	// ------------------------------------------------------------------
+
+	/** 关系事件的「谁」 */
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, Num };
+	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King") };
+	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
+
+	/** 关系事件的附加条件 */
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection") };
+	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
+
+	/** 社会规则的前提 */
+	enum class ESocialCondition : uint8 { SameGod = 0, DifferentGod, SamePathway, TargetRankAbove2, AtWar, Num };
+	const TCHAR* SocialConditionIds[(int32)ESocialCondition::Num] = { TEXT("SameGod"), TEXT("DifferentGod"), TEXT("SamePathway"), TEXT("TargetRankAbove2"), TEXT("AtWar") };
+	const TCHAR* GetSocialConditionId(ESocialCondition C) { return (int32)C < (int32)ESocialCondition::Num ? SocialConditionIds[(int32)C] : TEXT("None"); }
+
+	/** `RelationEvents.csv` 的一行 */
+	struct FBondEventRow
+	{
+		FName Id;
+		/** 世界事件的英文 Id，或 Death / Sacrifice */
+		FString Event;
+		EBondWho From = EBondWho::Subject;
+		EBondWho To = EBondWho::Other;
+		/** 关系种类；计数时为空 */
+		FName Kind;
+		bool bLabel = false;
+		/** Count.<计数> 时的计数 Id */
+		FName Counter;
+		float Amount = 0.0f;
+		EBondCondition Condition = EBondCondition::None;
+		int32 MergeTurns = -1;
+	};
+
+	/** `SocialRules.csv` 的一行 */
+	struct FSocialRuleRow
+	{
+		FName Id;
+		ESocialCondition Condition = ESocialCondition::SameGod;
+		FName Kind;
+		float Amount = 0.0f;
+	};
+
+	/** 身份线的一条：种类或计数 比较 数 */
+	struct FBondTerm
+	{
+		FName What;
+		bool bCounter = false;
+		bool bAtLeast = true;   // >= ；否则 <
+		float Value = 0.0f;
+	};
+
+	/** `BondRules.csv` 的一行 */
+	struct FBondRuleRow
+	{
+		FName Bond;
+		bool bSymmetric = false;
+		TArray<FBondTerm> Need, Also, Unless, Clear;
+	};
+
+	TMap<FName, TMap<FName, FName>>& BondTypeRelations() { static TMap<FName, TMap<FName, FName>> M; return M; }
+	TMap<FName, float>& BondRelationAffinity() { static TMap<FName, float> M; return M; }
+	TArray<FBondEventRow>& BondEventRows() { static TArray<FBondEventRow> T; return T; }
+	TArray<FSocialRuleRow>& BondSocialRows() { static TArray<FSocialRuleRow> T; return T; }
+	TArray<FBondRuleRow>& BondRuleRows() { static TArray<FBondRuleRow> T; return T; }
+	bool& BondTablesLoaded() { static bool b = false; return b; }
+
+	void LoadTypeRelationKinds(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Affinity") };
+		FXWCsvTable T;
+		TMap<FName, float> Out;
+		if (XWData::LoadCsv(TEXT("TypeRelationKinds.csv"), Required, T, OutErrors))
+		{
+			const int32 IdCol = T.FindColumn(TEXT("Id")), AffCol = T.FindColumn(TEXT("Affinity"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				const FName Id(*T.Get(Row, IdCol).TrimStartAndEnd());
+				float Aff = 0.0f;
+				if (Id.IsNone() || !XWData::ParseFloat(T, Row, AffCol, Aff, OutErrors)) { continue; }
+				if (Aff < -1.0f || Aff > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("Affinity")) + TEXT(" must be -1 ~ 1")); continue; }
+				XWData::Text(TEXT("TypeRelationKinds"), Id.ToString(), TEXT("Name"), &OutErrors);
+				Out.Add(Id, Aff);
+			}
+		}
+		BondRelationAffinity() = MoveTemp(Out);
+	}
+
+	void LoadTypeRelations(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Type") };
+		FXWCsvTable T;
+		TMap<FName, TMap<FName, FName>> Out;
+		if (XWData::LoadCsv(TEXT("TypeRelations.csv"), Required, T, OutErrors))
+		{
+			const TArray<FPersonalityTypeDef>& Types = XWPersonality::GetTypes();
+			const int32 TypeCol = T.FindColumn(TEXT("Type"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				const FName Mine(*T.Get(Row, TypeCol).TrimStartAndEnd());
+				if (!XWPersonality::FindType(Mine)) { OutErrors.Add(T.Where(Row, TEXT("Type")) + TEXT(" unknown type ") + Mine.ToString()); continue; }
+				TMap<FName, FName>& Line = Out.FindOrAdd(Mine);
+				for (const FPersonalityTypeDef& Other : Types)
+				{
+					const int32 Col = T.FindColumn(*Other.Id.ToString());
+					if (Col == INDEX_NONE) { OutErrors.Add(FString::Printf(TEXT("TypeRelations.csv has no column %s"), *Other.Id.ToString())); continue; }
+					const FName Rel(*T.Get(Row, Col).TrimStartAndEnd());
+					if (!BondRelationAffinity().Contains(Rel)) { OutErrors.Add(T.Where(Row, *Other.Id.ToString()) + TEXT(" unknown relation ") + Rel.ToString()); continue; }
+					Line.Add(Other.Id, Rel);
+				}
+			}
+			for (const FPersonalityTypeDef& Type : Types)
+			{
+				if (!Out.Contains(Type.Id)) { OutErrors.Add(FString::Printf(TEXT("TypeRelations.csv has no row %s"), *Type.Id.ToString())); }
+			}
+		}
+		BondTypeRelations() = MoveTemp(Out);
+	}
+
+	void LoadRelationEvents(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Event"), TEXT("From"), TEXT("To"), TEXT("Kind"), TEXT("Amount"), TEXT("Condition"), TEXT("MergeTurns") };
+		FXWCsvTable T;
+		TArray<FBondEventRow> Out;
+		if (XWData::LoadCsv(TEXT("RelationEvents.csv"), Required, T, OutErrors))
+		{
+			const int32 IdCol = T.FindColumn(TEXT("Id")), EventCol = T.FindColumn(TEXT("Event")), KindCol = T.FindColumn(TEXT("Kind"));
+			const int32 AmountCol = T.FindColumn(TEXT("Amount")), MergeCol = T.FindColumn(TEXT("MergeTurns"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FBondEventRow R;
+				R.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
+				R.Event = T.Get(Row, EventCol).TrimStartAndEnd();
+				if (R.Id.IsNone() || R.Event.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Event")); continue; }
+				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice");
+				for (int32 K = 0; !bKnownEvent && K < (int32)EWorldEventKind::Num; ++K) { bKnownEvent = R.Event == GetWorldEventKindId((EWorldEventKind)K); }
+				if (!bKnownEvent) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown event ") + R.Event); continue; }
+				if (!XWData::ParseEnumCell(T, Row, TEXT("From"), &GetBondWhoId, R.From, OutErrors)) { continue; }
+				if (!XWData::ParseEnumCell(T, Row, TEXT("To"), &GetBondWhoId, R.To, OutErrors)) { continue; }
+				if (!XWData::ParseEnumCell(T, Row, TEXT("Condition"), &GetBondConditionId, R.Condition, OutErrors, /*bAllowEmpty*/ true, EBondCondition::None)) { continue; }
+				const FString Kind = T.Get(Row, KindCol).TrimStartAndEnd();
+				if (Kind.StartsWith(TEXT("Count.")))
+				{
+					R.Counter = FName(*Kind.Mid(6));
+				}
+				else
+				{
+					const FRelationKindDef* Def = XWNetwork::FindKind(FName(*Kind));
+					if (!Def || Def->Target != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be a relation kind toward a Person, or Count.<counter>: ") + Kind); continue; }
+					R.Kind = Def->Id;
+					R.bLabel = Def->bLabel;
+				}
+				if (!XWData::ParseFloat(T, Row, AmountCol, R.Amount, OutErrors)) { continue; }
+				if (!T.Get(Row, MergeCol).TrimStartAndEnd().IsEmpty() && !XWData::ParseInt(T, Row, MergeCol, R.MergeTurns, OutErrors)) { continue; }
+				Out.Add(MoveTemp(R));
+			}
+		}
+		BondEventRows() = MoveTemp(Out);
+	}
+
+	void LoadSocialRules(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Condition"), TEXT("Kind"), TEXT("Amount") };
+		FXWCsvTable T;
+		TArray<FSocialRuleRow> Out;
+		if (XWData::LoadCsv(TEXT("SocialRules.csv"), Required, T, OutErrors))
+		{
+			const int32 IdCol = T.FindColumn(TEXT("Id")), KindCol = T.FindColumn(TEXT("Kind")), AmountCol = T.FindColumn(TEXT("Amount"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FSocialRuleRow R;
+				R.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
+				if (!XWData::ParseEnumCell(T, Row, TEXT("Condition"), &GetSocialConditionId, R.Condition, OutErrors)) { continue; }
+				const FRelationKindDef* Def = XWNetwork::FindKind(FName(*T.Get(Row, KindCol).TrimStartAndEnd()));
+				if (!Def || Def->bLabel || Def->Target != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be a number kind toward a Person")); continue; }
+				R.Kind = Def->Id;
+				if (!XWData::ParseFloat(T, Row, AmountCol, R.Amount, OutErrors)) { continue; }
+				Out.Add(MoveTemp(R));
+			}
+		}
+		BondSocialRows() = MoveTemp(Out);
+	}
+
+	/** 「Affection>=50 | Rescues>=1」→ 几条 */
+	bool ParseBondTerms(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FBondTerm>& Out, TArray<FString>& OutErrors)
+	{
+		TArray<FString> Parts;
+		XWData::SplitList(T.Get(Row, T.FindColumn(Column)), Parts);
+		for (const FString& Raw : Parts)
+		{
+			FBondTerm Term;
+			int32 At = Raw.Find(TEXT(">="));
+			Term.bAtLeast = At != INDEX_NONE;
+			if (!Term.bAtLeast) { At = Raw.Find(TEXT("<")); }
+			if (At == INDEX_NONE) { OutErrors.Add(T.Where(Row, Column) + TEXT(" needs >= or <: ") + Raw); return false; }
+			const FString What = Raw.Left(At).TrimStartAndEnd();
+			const FString Number = Raw.Mid(At + (Term.bAtLeast ? 2 : 1)).TrimStartAndEnd();
+			if (!Number.IsNumeric()) { OutErrors.Add(T.Where(Row, Column) + TEXT(" bad number: ") + Raw); return false; }
+			Term.Value = FCString::Atof(*Number);
+			const FRelationKindDef* Def = XWNetwork::FindKind(FName(*What));
+			if (Def && !Def->bLabel) { Term.What = Def->Id; }
+			else if (What == TEXT("Rescues") || What == TEXT("Battles")) { Term.What = FName(*What); Term.bCounter = true; }
+			else { OutErrors.Add(T.Where(Row, Column) + TEXT(" unknown kind or counter: ") + What); return false; }
+			Out.Add(Term);
+		}
+		return true;
+	}
+
+	void LoadBondRules(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Bond"), TEXT("Need"), TEXT("Also"), TEXT("Unless"), TEXT("Clear") };
+		FXWCsvTable T;
+		TArray<FBondRuleRow> Out;
+		if (XWData::LoadCsv(TEXT("BondRules.csv"), Required, T, OutErrors))
+		{
+			const int32 BondCol = T.FindColumn(TEXT("Bond"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FBondRuleRow R;
+				const FRelationKindDef* Def = XWNetwork::FindKind(FName(*T.Get(Row, BondCol).TrimStartAndEnd()));
+				if (!Def || !Def->bLabel) { OutErrors.Add(T.Where(Row, TEXT("Bond")) + TEXT(" must be a Bond kind")); continue; }
+				R.Bond = Def->Id;
+				R.bSymmetric = Def->bSymmetric;
+				bool bOk = ParseBondTerms(T, Row, TEXT("Need"), R.Need, OutErrors);
+				bOk &= ParseBondTerms(T, Row, TEXT("Also"), R.Also, OutErrors);
+				bOk &= ParseBondTerms(T, Row, TEXT("Unless"), R.Unless, OutErrors);
+				bOk &= ParseBondTerms(T, Row, TEXT("Clear"), R.Clear, OutErrors);
+				if (!bOk) { continue; }
+				if (R.Need.Num() == 0 && R.Also.Num() == 0) { OutErrors.Add(T.Where(Row) + TEXT(" needs Need or Also")); continue; }
+				Out.Add(MoveTemp(R));
+			}
+		}
+		BondRuleRows() = MoveTemp(Out);
+	}
+
+	void LoadAllBondTables(TArray<FString>& OutErrors)
+	{
+		BondTablesLoaded() = true;
+		LoadTypeRelationKinds(OutErrors);
+		LoadTypeRelations(OutErrors);
+		LoadRelationEvents(OutErrors);
+		LoadSocialRules(OutErrors);
+		LoadBondRules(OutErrors);
+	}
+
+	void EnsureBondTables()
+	{
+		if (BondTablesLoaded()) { return; }
+		TArray<FString> Errors;
+		LoadAllBondTables(Errors);
+		XWData::LogErrors(TEXT("Bonds"), Errors);
+	}
+
+	FXWDataTableRegistrar GBondTables(TEXT("Bonds"), [](TArray<FString>& OutErrors) { LoadAllBondTables(OutErrors); });
+
+	// ------------------------------------------------------------------
+	// 小工具
+	// ------------------------------------------------------------------
+
+	const FBondsParams& BondParams() { return XWParams::Get<FBondsParams>(); }
+
+	/** 活着、不是怪物的人 */
+	const FPerson* BondPerson(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && !P->IsMonster() ? P : nullptr;
+	}
+
+	float BondTrait(float Score01)
+	{
+		const FBondsParams& P = BondParams();
+		return P.TraitBase + P.TraitSpan * FMath::Clamp(Score01, 0.0f, 1.0f);
+	}
+
+	/** 一次事件里的当事人 */
+	struct FBondContext
+	{
+		FPersonHandle Subject;
+		FPersonHandle Other;
+		int32 Count = 0;
+	};
+
+	/** 对 Dead 来说「在乎他的人」：好感过线，或是他的恋人、挚友、朋友（排好序） */
+	void FindMourners(const FXWWorld& World, FPersonHandle Dead, TArray<FPersonHandle>& Out)
+	{
+		const FNetNode DeadNode = FNetNode::Of(Dead);
+		TArray<FNetNode> Subjects;
+		XWNetwork::GetSubjects(World, Subjects);
+		for (const FNetNode& S : Subjects)
+		{
+			const FPersonHandle H = S.AsPerson();
+			if (H == Dead || !BondPerson(World, H)) { continue; }
+			const FRelationTie* Tie = XWNetwork::FindTie(World, S, DeadNode);
+			if (!Tie) { continue; }
+			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend")))
+			{
+				Out.Add(H);
+			}
+		}
+	}
+
+	/** Around 附近（`Bonds.ComradeRadius` 格内）、在地图上、正在交战的人；Civ 设了就只要这个文明的；排除 A、B */
+	void FindEngagedNear(const FXWWorld& World, const FPerson& Around, FCivilizationHandle Civ, FPersonHandle A, FPersonHandle B, TArray<FPersonHandle>& Out)
+	{
+		if (!Around.IsOnMap()) { return; }
+		const int32 Turn = World.GetCurrentTurn();
+		const int32 Keep = FMath::Max(1, World.CombatParams.DisengageTurns);
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = BondPerson(World, H);
+			if (!P || H == A || H == B || !P->IsOnMap() || P->LastEngagedTurn == INDEX_NONE || Turn - P->LastEngagedTurn >= Keep) { continue; }
+			if (Civ.IsSet() && P->Civilization != Civ) { continue; }
+			if (World.GetGrid().GetDistance(Around.TileIndex, P->TileIndex) <= BondParams().ComradeRadius) { Out.Add(H); }
+		}
+	}
+
+	void ResolveWho(const FXWWorld& World, EBondWho Who, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		switch (Who)
+		{
+		case EBondWho::Subject: if (Ctx.Subject.IsSet()) { Out.Add(Ctx.Subject); } break;
+		case EBondWho::Other:   if (Ctx.Other.IsSet()) { Out.Add(Ctx.Other); } break;
+		case EBondWho::Comrades:   // 同一文明、在他附近、也在交战中的人（交战区域要到下一回合才编好，按距离认）
+		{
+			const FPerson* Me = BondPerson(World, Ctx.Subject);
+			if (Me && Me->Civilization.IsSet()) { FindEngagedNear(World, *Me, Me->Civilization, Ctx.Subject, Ctx.Other, Out); }
+			break;
+		}
+		case EBondWho::ZonePeople:   // 对方附近、在交战中的其他人（在场的人，不分文明）
+		{
+			if (const FPerson* There = BondPerson(World, Ctx.Other)) { FindEngagedNear(World, *There, FCivilizationHandle(), Ctx.Subject, Ctx.Other, Out); }
+			break;
+		}
+		case EBondWho::Acquaintances:   // 对当事人有关系的人
+		{
+			const FNetNode Target = FNetNode::Of(Ctx.Subject);
+			TArray<FNetNode> Subjects;
+			XWNetwork::GetSubjects(World, Subjects);
+			for (const FNetNode& S : Subjects)
+			{
+				const FPersonHandle H = S.AsPerson();
+				if (H != Ctx.Subject && BondPerson(World, H) && XWNetwork::FindTie(World, S, Target)) { Out.Add(H); }
+			}
+			break;
+		}
+		case EBondWho::Mourners: FindMourners(World, Ctx.Subject, Out); break;
+		case EBondWho::King:   // 对方所属文明的王
+		{
+			const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
+			const FPersonHandle King = Other ? World.GetCities().GetKingOf(Other->Civilization) : FPersonHandle();
+			if (King.IsSet()) { Out.Add(King); }
+			break;
+		}
+		default: break;
+		}
+	}
+
+	bool CheckRowCondition(const FXWWorld& World, const FBondEventRow& Row, const FBondContext& Ctx, FPersonHandle From, FPersonHandle To)
+	{
+		switch (Row.Condition)
+		{
+		case EBondCondition::CountIs2: return Ctx.Count == 2;
+		case EBondCondition::SamePathwayNotHigher:
+		{
+			const FPerson* A = World.GetEntities().FindPerson(From);
+			const FPerson* B = World.GetEntities().FindPerson(To);
+			return A && B && !A->GetLatestPathway().IsNone() && A->GetLatestPathway() == B->GetLatestPathway() && (int32)A->Rank <= (int32)B->Rank;
+		}
+		case EBondCondition::Cherished:
+		{
+			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), FNetNode::Of(Ctx.Subject));
+			return Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")));
+		}
+		default: return true;
+		}
+	}
+
+	/** 按性格放大：怨恨、仇恨按记仇，感恩、好感按念旧情 */
+	float EventFactor(const FPerson& From, FName Kind)
+	{
+		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { return XWBonds::GetGrudge(From); }
+		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWBonds::GetWarmth(From); }
+		return 1.0f;
+	}
+
+	/** 传递：From 因为一件事对 To 怨恨 / 仇恨 / 感恩涨了 Delta，From 的挚友、恋人对 To 跟着厌恶 / 有好感 */
+	void SpreadToClose(FXWWorld& World, FPersonHandle From, FPersonHandle To, FName Kind, float Delta)
+	{
+		FName Echo;
+		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { Echo = TEXT("Dislike"); }
+		else if (Kind == TEXT("Gratitude")) { Echo = TEXT("Affection"); }
+		if (Echo.IsNone() || Delta <= 0.0f) { return; }
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(From));
+		if (!Book) { return; }
+		TArray<FPersonHandle> Close;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle C = Tie.Target.AsPerson();
+			if (C.IsSet() && C != To && BondPerson(World, C) && (Tie.HasLabel(TEXT("BestFriend")) || Tie.HasLabel(TEXT("Lover")))) { Close.Add(C); }
+		}
+		Close.Sort();
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Hearsay");
+		Options.By = FNetNode::Of(From);
+		for (FPersonHandle C : Close)
+		{
+			XWNetwork::Add(World, FNetNode::Of(C), Echo, FNetNode::Of(To), Delta * BondParams().SpreadShare, Options);
+		}
+	}
+
+	/** 一行事件规则落到 From → To 身上 */
+	void ApplyRow(FXWWorld& World, const FBondEventRow& Row, const FBondContext& Ctx, FPersonHandle From, FPersonHandle To)
+	{
+		const FPerson* FromPerson = BondPerson(World, From);
+		if (!FromPerson || !To.IsSet() || From == To) { return; }
+		const FPerson* ToPerson = World.GetEntities().FindPerson(To);
+		if (!ToPerson || ToPerson->IsMonster()) { return; }
+		if (!CheckRowCondition(World, Row, Ctx, From, To)) { return; }
+
+		const FNetNode A = FNetNode::Of(From), B = FNetNode::Of(To);
+		if (!Row.Counter.IsNone()) { XWNetwork::AddCount(World, A, B, Row.Counter, FMath::RoundToInt(Row.Amount), Row.MergeTurns); return; }
+
+		const FNetNode By = Row.To == EBondWho::King ? FNetNode::Of(Ctx.Other) : B;
+		if (Row.bLabel) { XWNetwork::SetLabel(World, A, Row.Kind, B, Row.Amount > 0.0f, Row.Id, By); return; }
+
+		FRelationWriteOptions Options;
+		Options.Reason = Row.Id;
+		Options.By = By;
+		Options.MergeTurns = Row.MergeTurns;
+		const float Before = XWNetwork::Get(World, A, Row.Kind, B);
+		if (Row.Condition == EBondCondition::ToAffection)   // 怀念 = 当时的好感（只往上）
+		{
+			const float Target = XWNetwork::Get(World, A, TEXT("Affection"), B);
+			if (Target > Before) { XWNetwork::Add(World, A, Row.Kind, B, Target - Before, Options); }
+			return;
+		}
+		XWNetwork::Add(World, A, Row.Kind, B, Row.Amount * EventFactor(*FromPerson, Row.Kind), Options);
+		SpreadToClose(World, From, To, Row.Kind, XWNetwork::Get(World, A, Row.Kind, B) - Before);
+	}
+
+	void ApplyEvent(FXWWorld& World, const FString& EventId, const FBondContext& Ctx)
+	{
+		EnsureBondTables();
+		TArray<FPersonHandle> Froms, Tos;
+		for (const FBondEventRow& Row : BondEventRows())
+		{
+			if (Row.Event != EventId) { continue; }
+			ResolveWho(World, Row.From, Ctx, Froms);
+			ResolveWho(World, Row.To, Ctx, Tos);
+			for (FPersonHandle From : Froms)
+			{
+				for (FPersonHandle To : Tos) { ApplyRow(World, Row, Ctx, From, To); }
+			}
+		}
+	}
+
+	void OnBondEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind == EWorldEventKind::Chronicle) { return; }
+		FBondContext Ctx;
+		Ctx.Subject = Event.Person;
+		Ctx.Other = Event.Other;
+		Ctx.Count = Event.Count;
+		ApplyEvent(World, GetWorldEventKindId(Event.Kind), Ctx);
+	}
+
+	void OnBondDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+	{
+		const FPerson* DeadPerson = World.GetEntities().FindPerson(Dead);
+		if (!DeadPerson || DeadPerson->IsMonster()) { return; }
+		FBondContext Ctx;
+		Ctx.Subject = Dead;
+		Ctx.Other = Slayer;
+		ApplyEvent(World, TEXT("Death"), Ctx);
+		if (Cause == TEXT("Sacrifice")) { ApplyEvent(World, TEXT("Sacrifice"), Ctx); }
+	}
+
+	FXWEventListenerRegistrar GBondListener(&OnBondEvent, nullptr, &OnBondDeath);
+
+	// ------------------------------------------------------------------
+	// 每年
+	// ------------------------------------------------------------------
+
+	constexpr int32 MergeAlways = 1 << 20;
+
+	/** 同城住一年：按合拍度涨好感或厌恶，单靠相处最高到 TogetherCap */
+	void TickTogether(FXWWorld& World)
+	{
+		const FBondsParams& P = BondParams();
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Together");
+		Options.MergeTurns = MergeAlways;
+		for (FCityHandle CityHandle : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			const TArray<FPersonHandle> People = City->Citizens;
+			for (FPersonHandle A : People)
+			{
+				const FPerson* PA = BondPerson(World, A);
+				if (!PA) { continue; }
+				for (FPersonHandle B : People)
+				{
+					const FPerson* PB = BondPerson(World, B);
+					if (A == B || !PB) { continue; }
+					const float Affinity = XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type);
+					if (FMath::IsNearlyZero(Affinity)) { continue; }
+					const FName Kind = Affinity > 0.0f ? FName(TEXT("Affection")) : FName(TEXT("Dislike"));
+					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
+					const float Gain = FMath::Min(P.TogetherPerYear * FMath::Abs(Affinity) * XWBonds::GetSociability(*PA), P.TogetherCap - Now);
+					if (Gain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), Kind, FNetNode::Of(B), Gain, Options); }
+				}
+			}
+		}
+	}
+
+	/** 双方好感都过线、我对他合拍度够：爱慕每年涨（不限性别） */
+	void TickLove(FXWWorld& World)
+	{
+		const FBondsParams& P = BondParams();
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Attraction");
+		Options.MergeTurns = MergeAlways;
+		TArray<FNetNode> Subjects;
+		XWNetwork::GetSubjects(World, Subjects);
+		for (const FNetNode& S : Subjects)
+		{
+			const FPerson* PA = BondPerson(World, S.AsPerson());
+			const FRelationBook* Book = PA ? XWNetwork::FindBook(World, S) : nullptr;
+			if (!Book) { continue; }
+			TArray<FNetNode> Targets;
+			for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::Person) { Targets.Add(Tie.Target); } }
+			for (const FNetNode& T : Targets)
+			{
+				const FPerson* PB = BondPerson(World, T.AsPerson());
+				if (!PB) { continue; }
+				if (XWNetwork::Get(World, S, TEXT("Affection"), T) < P.LoveNeedAffection || XWNetwork::Get(World, T, TEXT("Affection"), S) < P.LoveNeedAffection) { continue; }
+				if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < P.LoveNeedAffinity) { continue; }
+				XWNetwork::Add(World, S, TEXT("Love"), T, P.LovePerYear, Options);
+			}
+		}
+	}
+
+	/** 淡忘：每年往 0 回落；怨恨、仇恨按记仇放慢。不算一次交集 */
+	void TickFade(FXWWorld& World)
+	{
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Fade");
+		Options.MergeTurns = MergeAlways;
+		Options.bQuiet = true;
+		TArray<FNetNode> Subjects;
+		XWNetwork::GetSubjects(World, Subjects);
+		for (const FNetNode& S : Subjects)
+		{
+			const FPerson* PA = BondPerson(World, S.AsPerson());
+			const FRelationBook* Book = PA ? XWNetwork::FindBook(World, S) : nullptr;   // 死人的关系簿不再变
+			if (!Book) { continue; }
+			struct FFade { FNetNode Target; FName Kind; float Delta; };
+			TArray<FFade> Fades;
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				for (const FRelationValue& V : Tie.Values)
+				{
+					const FRelationKindDef* Def = XWNetwork::FindKind(V.Kind);
+					if (!Def || Def->DecayPerYear <= 0.0f || V.Value <= 0.0f) { continue; }
+					float Rate = Def->DecayPerYear;
+					if (V.Kind == TEXT("Resentment") || V.Kind == TEXT("Hatred")) { Rate /= XWBonds::GetGrudge(*PA); }
+					const float Delta = -V.Value * Rate;
+					if (Delta <= -0.01f) { Fades.Add({ Tie.Target, V.Kind, Delta }); }
+				}
+			}
+			for (const FFade& F : Fades) { XWNetwork::Add(World, S, F.Kind, F.Target, F.Delta, Options); }
+		}
+	}
+
+	bool TermHolds(const FXWWorld& World, const FBondTerm& Term, FNetNode A, FNetNode B)
+	{
+		const float V = Term.bCounter ? (float)XWNetwork::GetCount(World, A, B, Term.What) : XWNetwork::Get(World, A, Term.What, B);
+		return Term.bAtLeast ? V >= Term.Value : V < Term.Value;
+	}
+
+	bool RuleMet(const FXWWorld& World, const FBondRuleRow& Rule, FNetNode A, FNetNode B)
+	{
+		for (const FBondTerm& T : Rule.Need) { if (!TermHolds(World, T, A, B)) { return false; } }
+		if (Rule.Also.Num() > 0 && !Rule.Also.ContainsByPredicate([&](const FBondTerm& T) { return TermHolds(World, T, A, B); })) { return false; }
+		for (const FBondTerm& T : Rule.Unless) { if (TermHolds(World, T, A, B)) { return false; } }
+		return true;
+	}
+
+	bool RuleCleared(const FXWWorld& World, const FBondRuleRow& Rule, FNetNode A, FNetNode B)
+	{
+		return Rule.Clear.ContainsByPredicate([&](const FBondTerm& T) { return TermHolds(World, T, A, B); });
+	}
+
+	/** 身份：过线设上、过撤销线撤掉；对称的两边都满足才设上，任一边过撤销线就撤；对象死了不再变 */
+	void TickBondLabels(FXWWorld& World)
+	{
+		TArray<FNetNode> Subjects;
+		XWNetwork::GetSubjects(World, Subjects);
+		for (const FBondRuleRow& Rule : BondRuleRows())
+		{
+			for (const FNetNode& S : Subjects)
+			{
+				const FRelationBook* Book = BondPerson(World, S.AsPerson()) ? XWNetwork::FindBook(World, S) : nullptr;
+				if (!Book) { continue; }
+				TArray<FNetNode> Targets;
+				for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::Person) { Targets.Add(Tie.Target); } }
+				for (const FNetNode& T : Targets)
+				{
+					if (!BondPerson(World, T.AsPerson())) { continue; }
+					if (Rule.bSymmetric && !(S < T)) { continue; }   // 对称的每对只看一次（两边一起写）
+					const bool bHas = XWNetwork::HasLabel(World, S, Rule.Bond, T);
+					const bool bMet = RuleMet(World, Rule, S, T) && (!Rule.bSymmetric || RuleMet(World, Rule, T, S));
+					const bool bCleared = RuleCleared(World, Rule, S, T) || (Rule.bSymmetric && RuleCleared(World, Rule, T, S));
+					if (!bHas && bMet) { XWNetwork::SetLabel(World, S, Rule.Bond, T, true, TEXT("Bond")); }
+					else if (bHas && bCleared) { XWNetwork::SetLabel(World, S, Rule.Bond, T, false, TEXT("Bond")); }
+				}
+			}
+		}
+	}
+
+	bool SocialConditionHolds(const FXWWorld& World, ESocialCondition Condition, const FPerson& S, const FPerson& T)
+	{
+		switch (Condition)
+		{
+		case ESocialCondition::SameGod: return S.BelievedGod.IsSet() && S.BelievedGod == T.BelievedGod;
+		case ESocialCondition::DifferentGod: return S.BelievedGod.IsSet() && T.BelievedGod.IsSet() && S.BelievedGod != T.BelievedGod;
+		case ESocialCondition::SamePathway: return !S.GetLatestPathway().IsNone() && S.GetLatestPathway() == T.GetLatestPathway();
+		case ESocialCondition::TargetRankAbove2: return (int32)T.Rank >= (int32)S.Rank + 2;
+		case ESocialCondition::AtWar: return S.Civilization.IsSet() && T.Civilization.IsSet() && S.Civilization != T.Civilization && XWRelations::IsAtWar(World.GetEntities(), S.Civilization, T.Civilization);
+		default: return false;
+		}
+	}
+}
+
+namespace XWBonds
+{
+FName GetTypeRelation(FName MyType, FName OtherType)
+{
+	EnsureBondTables();
+	const TMap<FName, FName>* Line = BondTypeRelations().Find(MyType);
+	const FName* Rel = Line ? Line->Find(OtherType) : nullptr;
+	return Rel ? *Rel : NAME_None;
+}
+
+float GetTypeAffinity(FName MyType, FName OtherType)
+{
+	const FName Rel = GetTypeRelation(MyType, OtherType);
+	const float* Aff = Rel.IsNone() ? nullptr : BondRelationAffinity().Find(Rel);
+	return Aff ? *Aff : 0.0f;
+}
+
+float GetGrudge(const FPerson& Person)
+{
+	return BondTrait(Person.Personality.GetFunction(ECognitiveFunction::Fi) / 100.0f);
+}
+
+float GetSociability(const FPerson& Person)
+{
+	const FPersonality& P = Person.Personality;
+	const float Outward = (P.GetFunction(ECognitiveFunction::Ne) + P.GetFunction(ECognitiveFunction::Se) + P.GetFunction(ECognitiveFunction::Te) + P.GetFunction(ECognitiveFunction::Fe)) / 4.0f;
+	const float Inward = (P.GetFunction(ECognitiveFunction::Ni) + P.GetFunction(ECognitiveFunction::Si) + P.GetFunction(ECognitiveFunction::Ti) + P.GetFunction(ECognitiveFunction::Fi)) / 4.0f;
+	return BondTrait((Outward - Inward + 100.0f) / 200.0f);
+}
+
+float GetWarmth(const FPerson& Person)
+{
+	return BondTrait(Person.Personality.GetFunction(ECognitiveFunction::Fe) / 100.0f);
+}
+
+float GetEffective(const FXWWorld& World, FPersonHandle Subject, FName Kind, FPersonHandle Target)
+{
+	EnsureBondTables();
+	float Value = XWNetwork::Get(World, FNetNode::Of(Subject), Kind, FNetNode::Of(Target));
+	const FPerson* S = World.GetEntities().FindPerson(Subject);
+	const FPerson* T = World.GetEntities().FindPerson(Target);
+	if (S && T)
+	{
+		for (const FSocialRuleRow& Rule : BondSocialRows())
+		{
+			if (Rule.Kind == Kind && SocialConditionHolds(World, Rule.Condition, *S, *T)) { Value += Rule.Amount; }
+		}
+	}
+	return FMath::Clamp(Value, 0.0f, 100.0f);
+}
+
+void DescribePair(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target, TArray<FString>& OutLines)
+{
+	EnsureBondTables();
+	const FPerson* S = World.GetEntities().FindPerson(Subject);
+	const FPerson* T = World.GetEntities().FindPerson(Target);
+	if (!S || !T) { OutLines.Add(TEXT("both must be alive")); return; }
+	const FName Rel = GetTypeRelation(S->Personality.Type, T->Personality.Type);
+	OutLines.Add(FString::Printf(TEXT("%s (%s) -> %s (%s): type relation %s (%s), affinity %+.1f | grudge %.2f, sociability %.2f, warmth %.2f"),
+		*S->Name, *S->Personality.GetLetters(), *T->Name, *T->Personality.GetLetters(), *Rel.ToString(),
+		Rel.IsNone() ? TEXT("-") : *XWData::Text(TEXT("TypeRelationKinds"), Rel.ToString(), TEXT("Name")),
+		GetTypeAffinity(S->Personality.Type, T->Personality.Type), GetGrudge(*S), GetSociability(*S), GetWarmth(*S)));
+	for (const FSocialRuleRow& Rule : BondSocialRows())
+	{
+		if (SocialConditionHolds(World, Rule.Condition, *S, *T))
+		{
+			OutLines.Add(FString::Printf(TEXT("  social rule %s: %s %+.0f"), *Rule.Id.ToString(), *Rule.Kind.ToString(), Rule.Amount));
+		}
+	}
+}
+
+void TickYear(FXWWorld& World)
+{
+	const int32 TurnsPerYear = World.AgingParams.TurnsPerYear;
+	const int32 Turn = World.GetCurrentTurn();
+	if (TurnsPerYear <= 0 || Turn <= 0 || Turn % TurnsPerYear != 0) { return; }
+	EnsureBondTables();
+	TickTogether(World);
+	TickLove(World);
+	TickFade(World);
+	TickBondLabels(World);
+}
+
+void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
+{
+	int32 Books = 0, Ties = 0, PersonTies = 0, Sources = 0, Archived = 0;
+	TMap<FName, int32> Labels;
+	TMap<FName, int32> ValueCount;
+	TMap<FName, float> ValueSum;
+	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books)
+	{
+		++Books;
+		for (const FRelationTie& Tie : Pair.Value.Ties)
+		{
+			++Ties;
+			PersonTies += Tie.Target.Kind == ENetNodeKind::Person ? 1 : 0;
+			Sources += Tie.Recent.Num();
+			for (const FName& L : Tie.Labels) { ++Labels.FindOrAdd(L); }
+			for (const FRelationValue& V : Tie.Values)
+			{
+				if (V.Value <= 0.0f) { continue; }
+				++ValueCount.FindOrAdd(V.Kind);
+				ValueSum.FindOrAdd(V.Kind) += V.Value;
+			}
+		}
+	}
+	for (const TPair<FNetNode, TArray<FArchivedRelationSource>>& Pair : World.Network.Archive) { Archived += Pair.Value.Num(); }
+	OutLines.Add(FString::Printf(TEXT("Network: %d books, %d ties (%d toward people), %d recent sources, %d archived"), Books, Ties, PersonTies, Sources, Archived));
+	FString LabelLine;
+	TArray<FName> LabelKeys;
+	Labels.GetKeys(LabelKeys);
+	LabelKeys.Sort(FNameLexicalLess());
+	for (const FName& K : LabelKeys) { LabelLine += FString::Printf(TEXT("%s%s %d"), LabelLine.IsEmpty() ? TEXT("") : TEXT(", "), *K.ToString(), Labels[K]); }
+	OutLines.Add(TEXT("Network bonds: ") + (LabelLine.IsEmpty() ? FString(TEXT("none")) : LabelLine));
+	FString ValueLine;
+	TArray<FName> ValueKeys;
+	ValueCount.GetKeys(ValueKeys);
+	ValueKeys.Sort(FNameLexicalLess());
+	for (const FName& K : ValueKeys) { ValueLine += FString::Printf(TEXT("%s%s %d (avg %.1f)"), ValueLine.IsEmpty() ? TEXT("") : TEXT(", "), *K.ToString(), ValueCount[K], ValueSum[K] / ValueCount[K]); }
+	OutLines.Add(TEXT("Network values: ") + (ValueLine.IsEmpty() ? FString(TEXT("none")) : ValueLine));
+}
+}

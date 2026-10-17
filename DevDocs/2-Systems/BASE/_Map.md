@@ -6,6 +6,7 @@
 
 ```mermaid
 flowchart LR
+  BASE_Bonds["人际<br/>BASE.Bonds"]
   BASE_Chronicle["编年史与世界事件<br/>BASE.Chronicle"]
   BASE_Civilization["文明<br/>BASE.Civilization"]
   subgraph G_BASE_Combat["战斗"]

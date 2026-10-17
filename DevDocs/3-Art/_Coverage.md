@@ -6,6 +6,7 @@
 
 | 系统 | 线 | 状态 | 重构 | 界面 | 美术 | 提示 |
 | --- | --- | --- | --- | --- | --- | --- |
+| [BASE.Bonds](../2-Systems/BASE/人际.md) | BASE | 部分 | 保留 | — | — |  |
 | [BASE.Chronicle](../2-Systems/BASE/编年史与世界事件.md) | BASE | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
 | [BASE.CityDefense](../2-Systems/BASE/城市攻防.md) | BASE | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [BASE.Civilization](../2-Systems/BASE/文明.md) | BASE | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |

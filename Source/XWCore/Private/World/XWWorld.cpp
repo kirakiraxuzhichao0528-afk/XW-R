@@ -3,6 +3,7 @@
 #include "World/XWWorld.h"
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
+#include "World/Bonds.h"
 #include "World/DistrictAdjacency.h"
 #include "World/ProtagonistAbilities.h"
 #include "World/YogStart.h"
@@ -2115,7 +2116,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 	return City;
 }
 
-bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
+bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FName Cause)
 {
 	FPerson* Person = Entities.FindPerson(PersonHandle);
 	if (!Person)
@@ -2125,6 +2126,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer)
 	if (Person->bProtagonist && XWProtagonist::TryReturn(*this, PersonHandle)) { return false; }   // 门·门后归来·不灭之钥（C-1c）：没死，回到首都
 
 	XWChronicle::NotePersonDied(*this, PersonHandle, Slayer);   // 编年史：王、城主、初阶及以上（C1），要在移除之前记
+	XWEvents::NoteDeath(*this, PersonHandle, Slayer, Cause);     // 死亡通知（人际听：怀念、仇恨、血仇；重做落地 1b），也在移除之前
 
 	Effects.RemoveAllOn(PersonHandle);   // 身上的术式状态跟着人一起没（ER-6-11d d2-c）
 
@@ -2466,6 +2468,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//       那条循环一直是断的，⭐ 而断得**不报错**。
 	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
 	XWAging::Tick(*this);
+	XWBonds::TickYear(*this);   // 人际：每年的相处、爱慕、淡忘、身份（重做落地 1b）；放在衰老之后，老死的人已经送走
 
 	XWCivBirth::TickCivilizationBirth(*this);
 
