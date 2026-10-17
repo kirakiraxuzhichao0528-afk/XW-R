@@ -57,7 +57,8 @@ namespace
 			const bool bPersonTarget = Def.Target == ENetNodeKind::Person;
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
-			if (Def.Module != ERelationModule::Bond && Def.bLabel) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond kinds are labels")); continue; }
+			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
 			if (Def.bSymmetric && !(Def.bLabel && bPersonTarget)) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels toward a Person can be symmetric")); continue; }
 

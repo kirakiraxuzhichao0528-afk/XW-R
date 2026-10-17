@@ -958,6 +958,7 @@ Enum.EWorldEventKind.Promoted,晋升
 Enum.EWorldEventKind.Rescued,被救
 Enum.EWorldEventKind.ResearchDone,研究完成
 Enum.EWorldEventKind.RogueSpawned,冒出失控者
+Enum.EWorldEventKind.Sheltered,收留入籍
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
 Enum.EWorldEventKind.TrialDone,闯神迹

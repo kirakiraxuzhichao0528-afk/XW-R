@@ -385,6 +385,7 @@ Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
 Rule.Why.BuyTile,マスの価値 {Value}、金貨 {Cost} を払い、残り {Left}
 Rule.Why.BuyUnderThreat,近くに敵がいるので金貨で{Item}を買う
 Rule.Why.Capture,交戦国の守りが空になった都市に隣接している。入城して占領する
+Rule.Why.Garrison,都市に他国へ心を寄せる者がいて駐留が足りないため、入城して駐留する
 Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
 Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵がいるので都市が攻撃する
 Rule.Why.ClearNest,巣を掃討する

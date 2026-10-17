@@ -180,6 +180,12 @@ struct FCivBirthParams
 
 	/** ⏳ 亚当那条占位途径 —— ⚠️ 莎布本体之后再设计（用户定） */
 	FName AdamPathway;
+
+	/** 占领无信仰之城（重做落地 1e-2c-2）：城里的人对来者的态度（对来者那国认同 + 对来者好感）÷ 2 的平均到这个才接纳 */
+	float ShelterAttitude;
+
+	/** 接纳后入籍，对新国的认同至少这么多 */
+	float ShelterIdentity;
 };
 
 

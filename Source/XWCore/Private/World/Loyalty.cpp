@@ -234,7 +234,8 @@ namespace
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster() || Person->Civilization != From) { continue; }
 			FCivilizationHandle Unused;
-			if (GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal) { World.LeaveCity(H); }   // 出不了城的留下，变成无归属的人
+			const bool bAdrift = XWNetwork::Get(World, FNetNode::Of(H), IdentityKind, FNetNode::Of(From)) < World.LoyaltyParams.DisbandIdentityBelow;   // 对本国也没了归属的人不算忠于本国
+			if (!bAdrift && GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal) { World.LeaveCity(H); }   // 出不了城的留下，变成无归属的人
 		}
 		FCity* After = World.GetCities().Find(CityHandle);
 		const TArray<FPersonHandle> Staying = After->Citizens;

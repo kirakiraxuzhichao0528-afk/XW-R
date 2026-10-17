@@ -397,6 +397,7 @@ Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.BuyTile,地块价值 {Value}，花 {Cost} 金币，还剩 {Left}
 Rule.Why.BuyUnderThreat,附近有敌人，金币买{Item}
 Rule.Why.Capture,挨着交战国城防空了的城，进城占
+Rule.Why.Garrison,城里有人心向别国，驻军不够，进城驻守
 Rule.Why.CityShoots,射程内有敌人，城出手
 Rule.Why.CityTurnShoots,交战中轮到城，射程内有敌人，城出手
 Rule.Why.ClearNest,清巢

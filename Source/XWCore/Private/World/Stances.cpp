@@ -14,6 +14,7 @@ namespace
 	const FName FaithKind(TEXT("Faith"));
 	const FName IdentityKind(TEXT("Identification"));
 	const FName LoyaltyKind(TEXT("Loyalty"));
+	const FName CitizenKind(TEXT("Citizen"));
 	constexpr int32 StanceMergeAlways = 1 << 20;
 
 	/** 活着、不是怪物的人 */
@@ -69,23 +70,20 @@ namespace
 		}
 	}
 
-	/** 认同：对本文明，没有就从 50 起，有就每年 +2 到 80 */
+	/** 认同：还不是这国的「国民」就入籍（认同至少 50，1e-2c-2 起看身份，不看有没有认同值）；是了就每年 +2 到 80 */
 	void TickIdentity(FXWWorld& World, FPersonHandle H, const FPerson& Person)
 	{
 		if (!Person.Civilization.IsSet()) { return; }
 		const FStancesParams& P = StanceParams();
 		const FNetNode Me = FNetNode::Of(H), Civ = FNetNode::Of(Person.Civilization);
-		const FRelationTie* Tie = XWNetwork::FindTie(World, Me, Civ);
-		const bool bHas = Tie && Tie->Values.ContainsByPredicate([](const FRelationValue& V) { return V.Kind == IdentityKind; });
-		FRelationWriteOptions Options;
-		Options.MergeTurns = StanceMergeAlways;
-		if (!bHas)
+		if (!XWNetwork::HasLabel(World, Me, CitizenKind, Civ))
 		{
-			Options.Reason = TEXT("Belong");
-			XWNetwork::Add(World, Me, IdentityKind, Civ, P.IdentityStart, Options);
+			XWStances::Naturalize(World, H, Person.Civilization, P.IdentityStart, TEXT("Belong"));
 			return;
 		}
-		const float Now = Tie->Get(IdentityKind);
+		FRelationWriteOptions Options;
+		Options.MergeTurns = StanceMergeAlways;
+		const float Now = XWNetwork::Get(World, Me, IdentityKind, Civ);
 		if (Now < P.IdentityMax)
 		{
 			Options.Reason = TEXT("Belonging");
@@ -197,6 +195,22 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 		if (F.Key != New && F.Value >= NewFaith) { SetFaith(World, Me, F.Key, NewFaith - 10.0f, Reason); }
 	}
 	SetFaith(World, Me, New, NewFaith, Reason);
+}
+
+void Naturalize(FXWWorld& World, FPersonHandle Person, FCivilizationHandle CivHandle, float MinIdentity, FName Reason)
+{
+	const FPerson* P = StancePerson(World, Person);
+	if (!P || !CivHandle.IsSet()) { return; }
+	const FNetNode Me = FNetNode::Of(Person), Civ = FNetNode::Of(CivHandle);
+	XWNetwork::SetLabel(World, Me, CitizenKind, Civ, true, Reason);
+	const float Now = XWNetwork::Get(World, Me, IdentityKind, Civ);
+	if (Now < MinIdentity)
+	{
+		FRelationWriteOptions Options;
+		Options.Reason = Reason;
+		Options.MergeTurns = StanceMergeAlways;
+		XWNetwork::Add(World, Me, IdentityKind, Civ, MinIdentity - Now, Options);
+	}
 }
 
 FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person)

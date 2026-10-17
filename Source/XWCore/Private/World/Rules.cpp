@@ -20,6 +20,8 @@
 #include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/Loyalty.h"
+#include "Entity/SequenceTable.h"
 #include "World/AITactics.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
@@ -1474,15 +1476,18 @@ namespace
 	/** 精英选了「留在城里」（g6b）：派人树的各个叶子不派他出去 */
 	bool IsReserved(const FXWWorld& World, FPersonHandle H) { return World.RuleReserved.Contains(H); }
 
-	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲） */
+	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲）；驻军不够时不派驻守要留的人（1e-2c-2） */
 	FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivilization& Civ, FPersonHandle King)
 	{
 		FPersonHandle Pick;
 		float PickValue = TNumericLimits<float>::Max();
+		const FCityGarrison Garrison = City.Citizens.Num() > 0 ? XWLoyalty::GetGarrison(World.GetCities().GetCityOf(City.Citizens[0]), World) : FCityGarrison();
+		const float GarrisonNeed = XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * (float)Garrison.Leaning;
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsStanding() || H == City.Governor || H == King || IsReserved(World, H)) { continue; }
+			if (Garrison.Leaning > 0 && Garrison.Strength - GetSequenceGarrisonWeight(P->Rank) < GarrisonNeed) { continue; }   // 驻守要留的人
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress), &Civ) : -1.0f;
@@ -3907,6 +3912,54 @@ namespace
 	};
 	FDispatchLeaves GDispatchLeaves;
 
+	/**
+	 * 驻守（重做落地 1e-2c-2，用户定甲）：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
+	 * 城边一格站着的本国人按驻军系数从高到低进城，直到够了；进城的人原来的工作作废
+	 */
+	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const float Ratio = XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning"));
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
+			float Need = Ratio * (float)G.Leaning - G.Strength;
+			if (G.Leaning == 0 || Need <= 0.0f) { continue; }
+			TArray<TPair<float, FPersonHandle>> Near;
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(City->CenterTile, Around);
+			for (int32 T : Around)
+			{
+				for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || P->Civilization != CivHandle || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->bProtagonist) { continue; }
+					if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
+					Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });
+				}
+			}
+			Near.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key != B.Key ? A.Key > B.Key : A.Value.Index < B.Value.Index; });
+			if (Near.IsEmpty()) { UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s needs %.1f more garrison strength (%d leaning), nobody next to it"), *City->Name, Need, G.Leaning); }
+			for (const TPair<float, FPersonHandle>& N : Near)
+			{
+				if (Need <= 0.0f) { break; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::EnterCity;
+				C.Issuer = N.Value;
+				C.Reason = XWText::Str(TEXT("Rule.Why.Garrison"));
+				if (IssueOne(World, Stats, C))
+				{
+					World.PersonJobs.Remove(N.Value);
+					Need -= N.Key;
+					UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s enters %s (%d leaning)"), *World.GetEntities().FindPerson(N.Value)->Name, *City->Name, G.Leaning);
+				}
+			}
+		}
+	}
+
 	void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& Skip)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -3936,6 +3989,7 @@ namespace
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats, &Skip };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 			World.RuleReserved.Reset();
+			StaffGarrisons(World, CivHandle, Stats);   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
 		}
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）

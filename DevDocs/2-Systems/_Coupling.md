@@ -11,8 +11,8 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 9 | 9 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 342 | 342 |
-| 驱动与呈现层发出的调用（不计） | 452 | — |
+| 规则层之间的调用（条） | 343 | 343 |
+| 驱动与呈现层发出的调用（不计） | 453 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -61,7 +61,7 @@
 | [BASE.Hex](BASE/六边形网格.md) | — | — | — |
 | [BASE.Items](BASE/道具.md) | BASE.Text、YOG.Gods | AGENT.Appeasement、AGENT.Equipment、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、AGENT.Truth、BASE.CityDefense、BASE.Combat、BASE.Story、LAND.Diplomacy、YOG.DivineState | 2 |
 | [BASE.Movement](BASE/移动.md) | BASE.CombatState、BASE.Data、BASE.Relations、BASE.Text、LAND.Landmarks | AGENT.Protagonist、AGENT.Treasure、BASE.CityDefense、BASE.Combat、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、LAND.Serenity、YOG.CivBirth、YOG.Faith、YOG.Wandering、YOG.YogStart | 5 |
-| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.Bonds、BASE.Save、BASE.Stances、LAND.Loyalty、LAND.Serenity | 3 |
+| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.Bonds、BASE.Save、BASE.Stances、LAND.Loyalty、LAND.Serenity、YOG.CivBirth | 3 |
 | [BASE.Newspaper](BASE/报纸.md) | BASE.Chronicle、BASE.Data、BASE.Text | — | 3 |
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | 3 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |
@@ -113,7 +113,7 @@
 | [OUTER.Pantheon](OUTER/神谱与神的内容.md) | BASE.Effects、BASE.Text、YOG.Gods | OUTER.Pathways、YOG.OuterGods | 3 |
 | [OUTER.Pathways](OUTER/途径.md) | OUTER.Pantheon | AGENT.Sequence | 1 |
 | [OUTER.Skills](OUTER/术式.md) | AGENT.Equipment、BASE.Data、BASE.Effects、BASE.Text、LAND.Districts、YOG.Gods | AGENT.Sequence、AGENT.Trials、AGENT.Truth、BASE.Combat、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、LAND.Projects | 6 |
-| [YOG.CivBirth](YOG/文明诞生.md) | BASE.Chronicle、BASE.CombatState、BASE.Movement、BASE.Person、BASE.Stances、BASE.Text、LAND.Resources、LAND.Tile、YOG.Divinity、YOG.Gods、YOG.OuterGods、YOG.Reason | YOG.YogStart | 12 |
+| [YOG.CivBirth](YOG/文明诞生.md) | BASE.Chronicle、BASE.CombatState、BASE.Movement、BASE.Network、BASE.Person、BASE.Stances、BASE.Text、LAND.Resources、LAND.Tile、YOG.Divinity、YOG.Gods、YOG.OuterGods、YOG.Reason | YOG.YogStart | 13 |
 | [YOG.Clamor](YOG/响动.md) | AGENT.Sequence、YOG.OuterGods | — | 2 |
 | [YOG.DivineState](YOG/神的状态.md) | BASE.Items | — | 1 |
 | [YOG.Divinity](YOG/神性流动.md) | — | LAND.Monsters、YOG.CivBirth | — |

@@ -71,4 +71,10 @@ namespace XWStances
 
 	/** 每年的漂移（年头由 `FXWWorld` 判断，见关系网络卡「模块分工」）：信仰、认同、忠诚 */
 	XWCORE_API void TickYear(FXWWorld& World);
+
+	/**
+	 * 入籍（重做落地 1e-2c-2）：给他对这个文明的身份「国民」（排他，旧国的自动撤掉），对它的认同提到至少 MinIdentity。
+	 * 每年补身份（至少 50）、收留（至少 30）都走这里；被攻占的人由人际事件表给身份，认同照旧从 10 起
+	 */
+	XWCORE_API void Naturalize(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ, float MinIdentity, FName Reason);
 }

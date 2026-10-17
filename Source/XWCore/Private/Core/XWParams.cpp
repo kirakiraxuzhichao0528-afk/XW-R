@@ -166,6 +166,8 @@ namespace
 		V.Field(TEXT("FirstTurnHumanCount"), P.FirstTurnHumanCount);
 		V.Field(TEXT("ScaleReferenceLand"), P.ScaleReferenceLand);
 		V.Field(TEXT("AdamPathway"), P.AdamPathway);
+		V.Field(TEXT("ShelterAttitude"), P.ShelterAttitude);
+		V.Field(TEXT("ShelterIdentity"), P.ShelterIdentity);
 	}
 
 	void Visit(FCombatParams& P, FXWParamVisitor& V)

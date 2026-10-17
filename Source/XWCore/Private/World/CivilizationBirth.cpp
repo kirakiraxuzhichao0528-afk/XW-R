@@ -2,6 +2,7 @@
 
 #include "World/CivilizationBirth.h"
 #include "World/Stances.h"
+#include "World/Network.h"
 #include "World/WorldMap.h"
 #include "World/BattleState.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -314,6 +315,7 @@ int32 TickOccupation(FXWWorld& World)
 
 		// ⚠️ 按站位顺序取第一个 —— ⭐ 确定性优先于"随便挑一个"
 		FCivilizationHandle NewOwner;
+		FPersonHandle Comer;
 		bool bAnyoneAtAll = false;
 
 		for (FPersonHandle PersonHandle : Standing)
@@ -326,6 +328,7 @@ int32 TickOccupation(FXWWorld& World)
 			if (Person->Civilization.IsSet())
 			{
 				NewOwner = Person->Civilization;
+				Comer = PersonHandle;
 				break;
 			}
 		}
@@ -335,8 +338,42 @@ int32 TickOccupation(FXWWorld& World)
 		FCity* City = World.GetCities().Find(Handle);
 		if (!NewOwner.IsSet() && City->bFaithless) { continue; }   // 已经是无信仰之城：只有有文明的人能占
 
+		// 城里有人：看他们对来者的态度（重做落地 1e-2c-2，`C0-13`）——（对来者那国认同 + 对来者好感）÷ 2 的平均，够了才接纳
+		TArray<FPersonHandle> Residents;
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster() && !P->Civilization.IsSet()) { Residents.Add(H); }
+		}
+		if (NewOwner.IsSet() && Residents.Num() > 0)
+		{
+			float Sum = 0.0f;
+			for (FPersonHandle H : Residents)
+			{
+				const FNetNode Me = FNetNode::Of(H);
+				Sum += 0.5f * (XWNetwork::Get(World, Me, TEXT("Identification"), FNetNode::Of(NewOwner))
+					+ XWNetwork::Get(World, Me, TEXT("Affection"), FNetNode::Of(Comer)));
+			}
+			if (Sum / (float)Residents.Num() < World.CivBirthParams.ShelterAttitude) { continue; }   // 不接纳：要打下来才行
+		}
+
 		if (NewOwner.IsSet())
 		{
+			for (FPersonHandle H : Residents)   // 接纳：城里的人入籍
+			{
+				World.GetEntities().ReassignPerson(H, NewOwner);
+				XWStances::Naturalize(World, H, NewOwner, World.CivBirthParams.ShelterIdentity, TEXT("Sheltered"));
+			}
+			if (Residents.Num() > 0)
+			{
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::Sheltered;
+				E.City = Handle;
+				E.Civ = NewOwner;
+				E.Person = Comer;
+				XWEvents::Note(World, MoveTemp(E));
+			}
+			City = World.GetCities().Find(Handle);
 			// --- ⭐ 有文明的人走进去 → 城归那个文明 ---
 			City->Civilization = NewOwner;
 			City->bUnclaimed = false;
