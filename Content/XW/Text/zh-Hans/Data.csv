@@ -42,6 +42,10 @@ RelationKinds.PoliticalMarriage.Name,政治联姻
 RelationKinds.FamilyMember.Name,家族成员
 RelationKinds.FamilyHead.Name,族长
 Family.Name,{Founder}家
+Name.WithFamily,{Name}（{Family}）
+Name.SonOf,{Name}（{Father}之子）
+Name.DaughterOf,{Name}（{Father}之女）
+Name.InPlace,{Name}（{Place}）
 RelationKinds.Joy.Name,喜悦
 RelationKinds.Love.Name,爱慕
 RelationKinds.Lover.Name,恋人

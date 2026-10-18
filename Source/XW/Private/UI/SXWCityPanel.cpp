@@ -16,6 +16,7 @@
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
 #include "World/DistrictAdjacency.h"
+#include "World/Family.h"
 #include "World/AppeasementTypes.h"
 #include "World/EquipmentTypes.h"
 #include "World/ItemTypes.h"
@@ -328,13 +329,13 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 2;
 			SetGroup(E, TEXT("Starve"));
-			E.Label = XWText::Fmt(TEXT("CityPanel.StarveRow"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("Rank"), FText::FromString(GetSequenceRankName(Cz.Rank)), TEXT("Divinity"), XWText::Num(Cz.Divinity));
+			E.Label = XWText::Fmt(TEXT("CityPanel.StarveRow"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, Cz.Handle)), TEXT("Rank"), FText::FromString(GetSequenceRankName(Cz.Rank)), TEXT("Divinity"), XWText::Num(Cz.Divinity));
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::Starve;
 			E.Command.Issuer = Obs.Issuer;
 			E.Command.City = Handle;
 			E.Command.Target = Cz.Handle;
-			E.Confirm = XWText::Fmt(TEXT("CityPanel.StarveConfirm"), TEXT("Name"), FText::FromString(Cz.Name));
+			E.Confirm = XWText::Fmt(TEXT("CityPanel.StarveConfirm"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, Cz.Handle)));
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
@@ -409,7 +410,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				FXWCityPanelEntry& View = Out.Entries.AddDefaulted_GetRef();   // 点名字：选中他、打开人物面板（E-6a）
 				View.Page = 2;
 				SetGroup(View, TEXT("Citizens"));
-				View.Label = XWText::Fmt(TEXT("CityPanel.CitizenRow"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("Tag"), FText::FromString(CzP && CzP->bProtagonist ? XWText::Str(TEXT("CityPanel.TagProtagonist")) : CzP && CzP->bAdamChild ? XWText::Str(TEXT("CityPanel.TagAdamChild")) : FString()),
+				View.Label = XWText::Fmt(TEXT("CityPanel.CitizenRow"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, Cz.Handle)), TEXT("Tag"), FText::FromString(CzP && CzP->bProtagonist ? XWText::Str(TEXT("CityPanel.TagProtagonist")) : CzP && CzP->bAdamChild ? XWText::Str(TEXT("CityPanel.TagAdamChild")) : FString()),
 					TEXT("Rank"), FText::FromString(GetSequenceRankName(Cz.Rank)), TEXT("Divinity"), XWText::Num(Cz.Divinity), TEXT("Doing"), FText::FromString(Doing));
 				View.ViewPerson = Cz.Handle;
 				View.bEnabled = true;

@@ -10,6 +10,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/Bonds.h"
+#include "World/Family.h"
 #include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
@@ -55,7 +56,7 @@ namespace
 	/** 一个人那一行：名字（已故）、身份、最强的几种情感 */
 	FString RelDescribePerson(const FXWWorld& World, const FRelationTie& Tie, int32 Emotions)
 	{
-		FString S = XWNetwork::GetNodeName(World, Tie.Target);
+		FString S = XWFamily::GetDisplayName(World, Tie.Target.AsPerson());   // 重名加括号（重做落地 2f）
 		if (!World.GetEntities().FindPerson(Tie.Target.AsPerson())) { S += XWText::Str(TEXT("PersonPanel.RelDead")); }
 		TArray<FString> Labels;
 		for (const FName& L : Tie.Labels) { Labels.Add(RelKindName(L)); }

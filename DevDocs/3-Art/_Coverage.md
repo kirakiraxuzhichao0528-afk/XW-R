@@ -19,7 +19,7 @@
 | [BASE.Experience](../2-Systems/BASE/经历.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Hex](../2-Systems/BASE/六边形网格.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Items](../2-Systems/BASE/道具.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Kin](../2-Systems/BASE/亲属.md) | BASE | 部分 | 保留 | — | — |  |
+| [BASE.Kin](../2-Systems/BASE/亲属.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Movement](../2-Systems/BASE/移动.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Network](../2-Systems/BASE/关系网络.md) | BASE | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Newspaper](../2-Systems/BASE/报纸.md) | BASE | 在跑 | 删除 | [UI.Newspaper](UI/报纸.md) | — | 系统要删，界面要连带改 |
@@ -43,7 +43,7 @@
 | [LAND.CityGrowth](../2-Systems/LAND/城市成长与领土.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Diplomacy](../2-Systems/LAND/外交.md) | LAND | 在跑 | 重做 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
-| [LAND.Family](../2-Systems/LAND/家族.md) | LAND | 部分 | 重做 | — | — |  |
+| [LAND.Family](../2-Systems/LAND/家族.md) | LAND | 部分 | 重做 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [LAND.Government](../2-Systems/LAND/政体.md) | LAND | 未做 | 重做 | — | — |  |
 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/LAND/改良.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |

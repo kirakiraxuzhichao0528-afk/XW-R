@@ -95,4 +95,11 @@ namespace XWFamily
 	 * 把始祖和沿「随的那一方」往下的子孙都编进去；③ 补族长 —— 没有活着的族长就由最年长的成年成员当，一个活人都没有就断绝
 	 */
 	XWCORE_API void TickFamilies(FXWWorld& World);
+
+	/**
+	 * 显示用的名字（重做落地 2f）：只有另一个活人同名时才加括号 ——
+	 * 有家族「名（某家）」；没家族但记了父亲「名（父亲名之子 / 之女）」；再没有「名（所在城）」，不在城里写所属文明；都没有就不加。
+	 * 死了的人（实体没了）照关系网络记下的名字原样返回
+	 */
+	XWCORE_API FString GetDisplayName(const FXWWorld& World, FPersonHandle Person);
 }

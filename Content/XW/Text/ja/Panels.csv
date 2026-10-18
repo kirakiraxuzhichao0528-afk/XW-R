@@ -542,6 +542,30 @@ TrialPanel.Try,この関に挑む
 # 人物面板「关系」页（重做落地 1f-1）
 PersonPanel.TabOverview,概要
 PersonPanel.TabRelations,関係
+PersonPanel.TabFamily,一族
+PersonPanel.FamHouse,{Family} · 族長 {Head}
+PersonPanel.FamHouseNoHead,{Family} · 族長なし
+PersonPanel.FamSelf,本人
+PersonPanel.FamNone,一族に属さない
+PersonPanel.FamParents,両親
+PersonPanel.FamSpouses,配偶者
+PersonPanel.FamChildren,子
+PersonPanel.FamSiblings,兄弟姉妹
+PersonPanel.FamGrandparents,祖父母
+PersonPanel.FamGrandchildren,孫
+PersonPanel.FamUnknown,不明
+PersonPanel.FamUnmarried,未婚
+PersonPanel.FamNoOne,なし
+PersonPanel.FamFather,父
+PersonPanel.FamMother,母
+PersonPanel.FamSpouse,配偶者
+PersonPanel.FamExSpouse,元配偶者
+PersonPanel.FamLateSpouse,亡き配偶者
+PersonPanel.FamPolitical,政略結婚
+PersonPanel.FamRow,{Name} · {Gender} · {Age}歳
+PersonPanel.FamRowRole,{Role} {Name} · {Age}歳
+PersonPanel.FamRowDead,{Name}（故人）
+PersonPanel.FamRowRoleDead,{Role} {Name}（故人）
 PersonPanel.RelMorale,士気 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
 PersonPanel.RelMoods,心境：{List}
 PersonPanel.RelNoMood,心境は穏やか

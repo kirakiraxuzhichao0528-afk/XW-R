@@ -45,6 +45,7 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
+#include "World/Family.h"
 
 
 FString FXWPersonPanelData::SlotSignature() const
@@ -55,6 +56,18 @@ FString FXWPersonPanelData::SlotSignature() const
 		for (const FXWPanelSlotRow& R : *Rows) { S += FString::Printf(TEXT("|%s:%s:%s:%d:%s:%d"), *R.Slot, *R.Content, *R.Note, R.bCanChoose ? 1 : 0, *R.Remove.Reason, R.Remove.bEnabled ? 1 : 0); }
 	}
 	for (const FXWPanelAction& A : ChooserOptions) { S += FString::Printf(TEXT("|%s:%d:%s"), *A.Label, A.bEnabled ? 1 : 0, *A.Reason); }
+	return S;
+}
+
+FString FXWPersonPanelData::FamilySignature() const
+{
+	if (!bHasFamily) { return FString(); }
+	FString S = Person.ToString() + TEXT("|") + FamilyLine;
+	for (const FXWFamilyGroup& G : FamilyGroups)
+	{
+		S += TEXT("#") + G.Title + TEXT(":") + G.Empty;
+		for (const FXWFamilyRow& R : G.Rows) { S += TEXT("|") + R.Line + (R.bCanSelect ? TEXT("+") : TEXT("")); }
+	}
 	return S;
 }
 
@@ -104,7 +117,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	if (!P) { return; }
 	Out.bValid = true;
 	Out.Person = Handle;
-	Out.Name = P->Name;
+	Out.Name = XWFamily::GetDisplayName(World, Handle);   // 重名加括号（重做落地 2f）
 	Out.Rank = GetSequenceRankName(P->Rank);
 	TSet<FPersonHandle> Elites;
 	if (P->Civilization.IsSet()) { XWRules::GetElitesOfCivilization(World, P->Civilization, Elites); }
@@ -112,6 +125,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	Out.bAdamChild = P->bAdamChild;
 	Out.bProtagonist = P->bProtagonist;
 	BuildRelations(World, Handle, Out);   // 关系页（重做落地 1f-1）
+	BuildFamily(World, Handle, Out);   // 家族页（重做落地 2f）
 	if (P->bProtagonist)   // 能力块（C-1a 骨架：主动的这一步都还没接上）
 	{
 		TArray<FString> Lines;
@@ -489,6 +503,16 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 		List(TEXT("grudges"), D.Grudges);
 		if (D.Others.Num() > 0) { S += FString::Printf(TEXT("\n    others: %d"), D.Others.Num()); }
 	}
+	if (D.bHasFamily)   // 家族页（2f）
+	{
+		S += TEXT("\n  family: ") + D.FamilyLine;
+		for (const FXWFamilyGroup& G : D.FamilyGroups)
+		{
+			S += TEXT("\n    ") + G.Title + TEXT(":");
+			if (G.Rows.Num() == 0) { S += TEXT(" ") + G.Empty; }
+			for (const FXWFamilyRow& R : G.Rows) { S += TEXT("\n      ") + R.Line + (R.bCanSelect ? TEXT(" [select]") : TEXT("")); }
+		}
+	}
 	return S;
 }
 
@@ -537,6 +561,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 	DataGetter = InArgs._DataGetter;
 	OnAction = InArgs._OnAction;
 	OnSlot = InArgs._OnSlot;
+	OnSelectPerson = InArgs._OnSelectPerson;
 	TFunction<const FXWPersonPanelData*()> Get = DataGetter;
 	auto Field = [Get](TFunction<FString(const FXWPersonPanelData&)> F) { return [Get, F]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bValid ? F(*D) : FString(); }; };
 	auto MakeTab = [this](const FText& Label, int32 Index) -> TSharedRef<SWidget>
@@ -578,7 +603,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bElite ? XWText::Str(TEXT("PersonPanel.Elite")) : FString(); }), EXWFontSize::Caption, XWColors::CinnabarHi)
 					]
 				]
-				// 页签：概况 · 关系（重做落地 1f-1；只有本国的人有关系页）
+				// 页签：概况 · 关系 · 家族（重做落地 1f-1、2f；只有本国的人有关系页、家族页）
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
 				[
 					SNew(SBox)
@@ -586,7 +611,22 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("PersonPanel.TabOverview")), 0) ]
-						+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("PersonPanel.TabRelations")), 1) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("PersonPanel.TabRelations")), 1) ]
+						+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("PersonPanel.TabFamily")), 2) ]
+					]
+				]
+				// 家族页（2f）
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this, Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasFamily && Tab == 2 ? EVisibility::Visible : EVisibility::Collapsed; })
+					.MaxDesiredHeight(560.0f)
+					[
+						SNew(SScrollBox)
+						+ SScrollBox::Slot()
+						[
+							SAssignNew(FamilyBox, SVerticalBox)
+						]
 					]
 				]
 				// 关系页
@@ -607,7 +647,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SBox)
-					.Visibility_Lambda([this, Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasRelations && Tab == 1 ? EVisibility::Collapsed : EVisibility::Visible; })
+					.Visibility_Lambda([this, Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasRelations && (Tab == 1 || Tab == 2) ? EVisibility::Collapsed : EVisibility::Visible; })
 					[
 					SNew(SVerticalBox)
 				// 状态一行
@@ -687,6 +727,7 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 	RebuildActions();
 	RebuildSlots();
 	RebuildRelations();
+	RebuildFamily();
 }
 
 void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
@@ -699,6 +740,40 @@ void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	const FPersonHandle Person = D && D->bValid ? D->Person : FPersonHandle();
 	if (Person != BuiltRelationPerson) { Expanded.Reset(); bOthersOpen = false; }
 	if (Person != BuiltRelationPerson || (D && D->bValid ? D->RelationSignature() : FString()) != BuiltRelationSignature) { RebuildRelations(); }
+	if ((D && D->bValid ? D->FamilySignature() : FString()) != BuiltFamilySignature) { RebuildFamily(); }
+}
+
+void SXWPersonPanel::RebuildFamily()
+{
+	if (!FamilyBox.IsValid()) { return; }
+	FamilyBox->ClearChildren();
+	const FXWPersonPanelData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltFamilySignature = D && D->bValid ? D->FamilySignature() : FString();
+	if (!D || !D->bValid || !D->bHasFamily) { return; }
+	auto Line = [this](const FString& Text, const FLinearColor& Color, bool bBold, float Indent)
+	{
+		FamilyBox->AddSlot().AutoHeight().Padding(Indent, 1.0f, 0.0f, 1.0f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Text)).Font(FXWStyle::Font(EXWFontSize::Caption, bBold)).ColorAndOpacity(Color).AutoWrapText(true)
+		];
+	};
+	Line(D->FamilyLine, XWColors::GoldHi, true, 0.0f);
+	for (const FXWFamilyGroup& G : D->FamilyGroups)
+	{
+		FamilyBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f) [ XWMakeDivider() ];
+		Line(G.Title, XWColors::Gold, true, 0.0f);
+		if (G.Rows.Num() == 0) { Line(G.Empty, XWColors::PaperDim, false, 8.0f); }
+		for (const FXWFamilyRow& R : G.Rows)
+		{
+			if (!R.bCanSelect) { Line(R.Line, XWColors::Paper, false, 8.0f); continue; }
+			const FPersonHandle Who = R.Person;
+			FamilyBox->AddSlot().AutoHeight().Padding(4.0f, 1.0f, 0.0f, 1.0f).HAlign(HAlign_Left)
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(FText::FromString(R.Line))
+				.OnClicked_Lambda([this, Who]() { OnSelectPerson.ExecuteIfBound(Who); })
+			];
+		}
+	}
 }
 
 void SXWPersonPanel::RebuildRelations()

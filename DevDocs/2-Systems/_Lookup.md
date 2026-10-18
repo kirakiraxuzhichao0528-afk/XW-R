@@ -82,6 +82,7 @@
 | `XW:UI/XWLens` | [UI.Lens](../3-Art/UI/透镜.md) |
 | `XW:UI/XWMapHighlights` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/XWNoticeText` | [UI.NoticeCard](../3-Art/UI/布告.md) |
+| `XW:UI/XWPersonFamily` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWPersonRelations` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
@@ -357,7 +358,7 @@
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Core.csv` | [BASE.Text](BASE/文本.md) |
-| `Text/zh-Hans/Data.csv` | [BASE.Text](BASE/文本.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `Text/zh-Hans/Data.csv` | [BASE.Text](BASE/文本.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Game.csv` | [UI.GameUI](../3-Art/UI/局内界面.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](LAND/地图生成.md) |

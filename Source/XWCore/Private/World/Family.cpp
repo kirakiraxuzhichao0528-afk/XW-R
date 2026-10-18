@@ -10,6 +10,7 @@
 #include "Core/XWParams.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
+#include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/Kin.h"
@@ -404,6 +405,28 @@ void TickFamilies(FXWWorld& World)
 	{
 		if (World.Network.Organizations[Id].Kind == FName(TEXT("Family"))) { FamEnsureHead(World, FNetNode::OfOrganization(Id), FPersonHandle()); }
 	}
+}
+
+FString GetDisplayName(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P) { return XWNetwork::GetNodeName(World, FNetNode::Of(Person)); }
+	bool bSame = false;
+	World.GetEntities().ForEachPerson([&bSame, Person, P](FPersonHandle H, const FPerson& Other) { if (H != Person && Other.Name == P->Name) { bSame = true; } });
+	if (!bSame) { return P->Name; }
+	const FText Name = FText::FromString(P->Name);
+	if (const FNetOrganization* Org = XWNetwork::FindOrganization(World, GetFamily(World, Person)))
+	{
+		return XWText::Fmt(TEXT("Name.WithFamily"), TEXT("Name"), Name, TEXT("Family"), FText::FromString(Org->Name));
+	}
+	if (const FPersonHandle Father = XWKin::GetFather(World, Person); Father.IsSet())
+	{
+		return XWText::Fmt(P->Gender == EGender::Female ? TEXT("Name.DaughterOf") : TEXT("Name.SonOf"), TEXT("Name"), Name, TEXT("Father"), FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(Father))));
+	}
+	FString Place;
+	if (const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Person))) { Place = City->Name; }
+	else if (const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization)) { Place = Civ->Name; }
+	return Place.IsEmpty() ? P->Name : XWText::Fmt(TEXT("Name.InPlace"), TEXT("Name"), Name, TEXT("Place"), FText::FromString(Place));
 }
 
 } // namespace XWFamily

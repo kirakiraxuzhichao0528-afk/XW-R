@@ -399,6 +399,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			.DataGetter([WeakThis]() -> const FXWPersonPanelData* { return WeakThis.IsValid() ? &WeakThis->PersonPanelData : nullptr; })
 			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
 			.OnSlot_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelSlot(Code, Index); } })
+			.OnSelectPerson_Lambda([WeakThis](FPersonHandle Who) { if (WeakThis.IsValid()) { WeakThis->SelectPerson(Who); } })   // 家族页点人（2f）
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(PersonPanelRoot.ToSharedRef(), ZOrderHud);
 
