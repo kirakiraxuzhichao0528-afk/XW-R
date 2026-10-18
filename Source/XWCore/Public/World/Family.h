@@ -6,6 +6,9 @@
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
+struct FPerson;
+struct FAppearance;
+struct FRandomStream;
 
 /**
  * ============================================================================
@@ -21,13 +24,18 @@ class FXWWorld;
  * ============================================================================
  */
 
-/** 家族的数值（`Params.csv` 的 Family 段） */
+/** 家族的数值（`Params.csv` 的 Family 段；成年年龄在 `Entity/LifeStage.h`） */
 struct FFamilyParams
 {
-	/** 多少岁成年（2026-10-18 用户定 16，2 回合 1 岁） */
-	int32 AdultAge = 16;
+	/** 生孩子（2c）：母亲、父亲各到多少岁为止还能生（下限是成年） */
+	int32 FertileMotherMax = 45;
+	int32 FertileFatherMax = 60;
+	/** 孩子的四维：父母平均 × [1 − 这个, 1 + 这个] 的随机 */
+	float ChildAttributeSpread = 0.1f;
+	/** 孩子对每位神的信仰度：父母平均 × 这个 */
+	float ChildFaithShare = 0.5f;
 	/** 没有恋人时，双方好感都到这里也配（搭伙过日子，用户定甲） */
-	float MarryAffectionLine = 40.0f;
+	float MarryAffectionLine = 20.0f;
 	/** 离婚：任一方好感低于这个，并且厌恶到 / 仇恨到下面的线（用户定甲） */
 	float DivorceAffectionBelow = 10.0f;
 	float DivorceDislikeLine = 50.0f;
@@ -50,4 +58,19 @@ namespace XWFamily
 
 	/** 每年年头：各城配对，再看要不要离婚 */
 	XWCORE_API void TickYear(FXWWorld& World);
+
+	/**
+	 * 生孩子（2c）：这座城里能生的夫妻 —— 已婚、异性、都是这城的市民、母亲成年 ~ FertileMotherMax 岁、父亲成年 ~ FertileFatherMax 岁；
+	 * 孩子最少的那对先，一样多按母亲的句柄。没有返回 false
+	 */
+	XWCORE_API bool PickParents(const FXWWorld& World, FCityHandle City, FPersonHandle& OutFather, FPersonHandle& OutMother);
+
+	/** 照父母生成孩子（还没进世界）：0 岁；性别、名字、性格随机（性格不遗传，用户定甲）；四维 = 父母平均 × 随机浮动 */
+	XWCORE_API void MakeChild(const FXWWorld& World, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream, FPerson& OutChild);
+
+	/**
+	 * 孩子落地以后（进了世界、编进城里）：记父母；对每位神的信仰度 = 父母平均 × ChildFaithShare（到 50 由立场改信）；
+	 * 外观先随机，肤色、发色、眼色逐项随机取父或母（血统）
+	 */
+	XWCORE_API void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream);
 }

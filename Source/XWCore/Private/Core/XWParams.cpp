@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Core/XWParams.h"
+#include "Entity/LifeStage.h"
 
 #include "Core/XWData.h"
 #include "Entity/AppearanceTypes.h"
@@ -459,9 +460,17 @@ namespace
 		V.Field(TEXT("ComradeRadius"), P.ComradeRadius);
 	}
 
-	void Visit(FFamilyParams& P, FXWParamVisitor& V)
+	void Visit(FLifeStageParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("AdultAge"), P.AdultAge);
+	}
+
+	void Visit(FFamilyParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FertileMotherMax"), P.FertileMotherMax);
+		V.Field(TEXT("FertileFatherMax"), P.FertileFatherMax);
+		V.Field(TEXT("ChildAttributeSpread"), P.ChildAttributeSpread);
+		V.Field(TEXT("ChildFaithShare"), P.ChildFaithShare);
 		V.Field(TEXT("MarryAffectionLine"), P.MarryAffectionLine);
 		V.Field(TEXT("DivorceAffectionBelow"), P.DivorceAffectionBelow);
 		V.Field(TEXT("DivorceDislikeLine"), P.DivorceDislikeLine);
@@ -691,6 +700,7 @@ namespace
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
+			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -876,6 +886,7 @@ XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
+XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

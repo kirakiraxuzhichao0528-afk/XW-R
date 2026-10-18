@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityYields.h"
+#include "Entity/LifeStage.h"
 #include "World/AIRules.h"
 
 #include "World/LandmarkTypes.h"
@@ -180,7 +181,12 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	}
 
 	// 当专家的人不耕地（2026-10-04 AI d4 补：原先专家既拿专家产出又占着一格地）：手上有地的收回来，下面派工也跳过
-	auto IsSpecialist = [Districts](FPersonHandle Citizen) { return Districts && Districts->GetSpecialistDistrict(Citizen).IsSet(); };
+	// 不耕地的人：专家；未成年（重做落地 2c）
+	auto IsSpecialist = [Districts, &Entities](FPersonHandle Citizen)
+	{
+		const FPerson* P = Entities.FindPerson(Citizen);
+		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet());
+	};
 	for (FPersonHandle Citizen : City->Citizens)
 	{
 		if (IsSpecialist(Citizen)) { City->WorkAssignments.Remove(Citizen); }

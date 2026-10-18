@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "Entity/LifeStage.h"
 #include "World/Family.h"
 #include "World/Obedience.h"
 #include "World/BattleState.h"
@@ -307,6 +308,12 @@ namespace
 		{
 		case ECommandRole::Person:
 			if (ActorOf(C) != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours2"))); }
+			if (!XWLifeStage::IsAdult(*Issuer)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }   // 未成年不接个人指令（重做落地 2c）
+			for (FPersonHandle Mate : C.People)   // 闯关的同伴也要成年
+			{
+				const FPerson* M = World.GetEntities().FindPerson(Mate);
+				if (M && !XWLifeStage::IsAdult(*M)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }
+			}
 			return Ok();
 		case ECommandRole::City:
 		{

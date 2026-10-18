@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Governor.h"
+#include "Entity/LifeStage.h"
 
 #include "World/Chronicle.h"
 #include "Entity/CityRegistry.h"
@@ -164,7 +165,7 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 			for (FPersonHandle Citizen : City->Citizens)
 			{
 				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-				if (!Person || (Pass == 0 && (!God.IsSet() || Person->MainGod != God))) { continue; }
+				if (!Person || !XWLifeStage::IsAdult(*Person) || (Pass == 0 && (!God.IsSet() || Person->MainGod != God))) { continue; }   // 未成年不当城主（2c）
 				const float Score = Person->GetHeldDivinity();
 				if (Score > BestScore) { Best = Citizen; BestScore = Score; }
 			}

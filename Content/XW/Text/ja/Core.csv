@@ -592,4 +592,5 @@ Command.MarrySamePerson,自分自身とは結婚できない
 Command.MarryNotAdult,まだ成人していない者がいる
 Command.MarryMarried,すでに配偶者がいる者がいる
 Command.MarryCloseKin,二人は近親（三代以内）
+Command.Minor,まだ成人していないので、これはできない
 Command.NotEnoughDivinity,国庫の神性が足りない

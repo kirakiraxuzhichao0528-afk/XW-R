@@ -613,4 +613,5 @@ Command.MarrySamePerson,不能和自己结婚
 Command.MarryNotAdult,有人还没成年
 Command.MarryMarried,有人已经有配偶了
 Command.MarryCloseKin,两人是近亲（三代以内）
+Command.Minor,还没成年，不能做这件事
 Command.NotEnoughDivinity,国库的神性不够

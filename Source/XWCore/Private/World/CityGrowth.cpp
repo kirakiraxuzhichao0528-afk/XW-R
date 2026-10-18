@@ -62,12 +62,12 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	const FReasonTraitParams& ReasonParams,
 	float ExternalGrowthMultiplier,
 	float GrowthFoodPercent,
-	FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
-	FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
+	FBearChild BearChild, FTakeImmigrant TakeImmigrant,
+	FPersonHandle& OutNewborn, bool& bOutBorn,
 	bool& bOutImmigrant)
 {
 	OutNewborn = FPersonHandle();
-	bOutFromPool = false;
+	bOutBorn = false;
 	bOutImmigrant = false;
 
 	FCity* City = Cities.Find(CityHandle);
@@ -165,12 +165,12 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 
 	City->FoodStockpile -= Required;
 
-	// --- ⭐⭐⭐ 先看**排队名单**（XY-9，2026-09-21 用户定：优先于出生池）---
-	//
-	//   ⚠️⚠️ 入城是**转移**，不是出生 —— 下面出生那条路上的三件事**一件都不做**：
-	//      ⭐ 不 `AddPerson`（他早就存在）、⚠️⚠️ 不 `DrawCapacityFromPool`
-	//      （他出生时已经划过一次，再划理性守恒当场就破）、不耗出生池。
-	//   ⭐ 他已经从地图上撤下了（入队时撤的），这里只改归属、编进市民。
+	// --- 先看城里能生的夫妻（重做落地 2c）：生下一个 0 岁的孩子 ---
+	// --- 没有就看**排队名单**（XY-9）：入城是**转移**，不是出生 —— 不 `AddPerson`、不划理性（他出生时划过）、不耗出生池 ---
+	// --- 再没有就随机生成一个成年外来者（2c 用户定乙，保留原来的兜底；出生池只给亚当投放与亚当之子）---
+	FPerson Newborn;
+	bOutBorn = BearChild(Newborn);
+	if (!bOutBorn)
 	{
 		FPersonHandle Immigrant;
 		if (TakeImmigrant(Immigrant))
@@ -184,24 +184,6 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 				return true;
 			}
 		}
-	}
-
-	// ⭐ 真的诞生一个人 —— 有姓名、人格、四维、理性容量。
-	//    他从此刻起就是一个可以被派出去、被培养、被献祭的具体的人。
-	// ⭐⭐ 造人现在只有**一个入口**（2026-09-19）——
-	//    ⚠️ 以前是 `RollMortal` + `RollReasonTraits` 两个命名空间各管一半，
-	//       ⭐ 漏调一个就出一个天赋全 0 的人，而那不报错。
-	// --- ⭐⭐ 先从**出生池**取（2026-09-20）---
-	//
-	//   ⭐ 用户定：「剩下所有的角色都是通过城市的人口增长投放的」——
-	//      工坊里做好的那批人是在这里进世界的。
-	//   ⚠️ 取不到（池子空了 / 从来没灌过）就退回随机滚，
-	//      ⭐ 池子那边会出一次声说明是哪种情况。
-	FPerson Newborn;
-	bOutFromPool = TakeAuthored(Newborn, OutAppearance);
-
-	if (!bOutFromPool)
-	{
 		Newborn = XWPersonTemplates::RollDefault(Stream);
 	}
 	Newborn.State = EPersonState::InCity;

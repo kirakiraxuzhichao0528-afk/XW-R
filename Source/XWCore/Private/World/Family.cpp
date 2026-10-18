@@ -1,6 +1,10 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Family.h"
+#include "World/Stances.h"
+#include "Entity/AppearanceTypes.h"
+#include "Entity/PersonTemplate.h"
+#include "Entity/LifeStage.h"
 
 #include "Core/XWParams.h"
 #include "Entity/CityRegistry.h"
@@ -52,7 +56,7 @@ namespace XWFamily
 bool IsAdult(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P && P->Age >= FamParams().AdultAge;
+	return P && XWLifeStage::IsAdult(*P);
 }
 
 bool CanMarry(const FXWWorld& World, FPersonHandle A, FPersonHandle B, FName* OutWhy)
@@ -148,6 +152,82 @@ void TickYear(FXWWorld& World)
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s and %s divorced"), *World.GetEntities().FindPerson(Pair.Key)->Name, *World.GetEntities().FindPerson(Pair.Value)->Name);
 		}
 	}
+}
+
+bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& OutFather, FPersonHandle& OutMother)
+{
+	OutFather = OutMother = FPersonHandle();
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return false; }
+	const FFamilyParams& P = FamParams();
+	const int32 Adult = XWLifeStage::GetAdultAge();
+	int32 BestKids = MAX_int32;
+	TArray<FPersonHandle> Kids;
+	for (FPersonHandle H : City->Citizens)   // 市民数组序 —— 确定性；母亲那头起
+	{
+		const FPerson* Mother = World.GetEntities().FindPerson(H);
+		if (!Mother || Mother->IsMonster() || Mother->Gender != EGender::Female || Mother->Age < Adult || Mother->Age > P.FertileMotherMax) { continue; }
+		const FPersonHandle Spouse = XWKin::GetSpouse(World, H);
+		const FPerson* Father = World.GetEntities().FindPerson(Spouse);
+		if (!Father || Father->Gender != EGender::Male || Father->Age < Adult || Father->Age > P.FertileFatherMax || !City->Citizens.Contains(Spouse)) { continue; }
+		XWKin::GetChildren(World, H, Kids);
+		if (Kids.Num() < BestKids || (Kids.Num() == BestKids && H.Index < OutMother.Index))
+		{
+			BestKids = Kids.Num();
+			OutMother = H;
+			OutFather = Spouse;
+		}
+	}
+	return OutMother.IsSet();
+}
+
+void MakeChild(const FXWWorld& World, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream, FPerson& OutChild)
+{
+	OutChild = XWPersonTemplates::RollDefault(Stream);   // 性别、名字、性格、凡人神性随机
+	OutChild.Age = 0;
+	const FPerson* F = World.GetEntities().FindPerson(Father);
+	const FPerson* M = World.GetEntities().FindPerson(Mother);
+	if (!F || !M) { return; }
+	const float Spread = FamParams().ChildAttributeSpread;
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		const float Mean = 0.5f * (F->Attributes.Values[A] + M->Attributes.Values[A]);
+		OutChild.Attributes.Values[A] = Mean * Stream.FRandRange(1.0f - Spread, 1.0f + Spread);
+	}
+}
+
+void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream)
+{
+	const FPerson* Kid = World.GetEntities().FindPerson(Child);
+	if (!Kid) { return; }
+	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
+	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
+
+	// 信仰度：父母对每位神的平均 × ChildFaithShare（只看父母信过的神）
+	TArray<FGodHandle> Gods;
+	for (FPersonHandle Parent : { Father, Mother })
+	{
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Parent)))
+		{
+			for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::God) { Gods.AddUnique(Tie.Target.AsGod()); } }
+		}
+	}
+	Gods.Sort([](const FGodHandle& A, const FGodHandle& B) { return A.Index < B.Index; });
+	for (FGodHandle God : Gods)
+	{
+		const float Faith = 0.5f * (XWStances::GetFaith(World, Father, God) + XWStances::GetFaith(World, Mother, God)) * FamParams().ChildFaithShare;
+		if (Faith >= 0.5f) { XWStances::AddFaith(World, Child, God, Faith, TEXT("Inherited")); }
+	}
+
+	// 外观：先随机一套（随性别），肤色、发色、眼色逐项随机取父或母（血统）
+	const FAppearance FatherLook = World.GetOrRollAppearance(Father);
+	const FAppearance MotherLook = World.GetOrRollAppearance(Mother);
+	FAppearance Look = XWAppearance::Roll(Stream, World.GetEntities().FindPerson(Child)->Gender);
+	for (EAppearanceColor Color : { EAppearanceColor::Skin, EAppearanceColor::Hair, EAppearanceColor::Eye })
+	{
+		Look.Colors[(int32)Color] = (Stream.FRand() < 0.5f ? FatherLook : MotherLook).GetColor(Color);
+	}
+	World.Appearances.Add(Child, Look);
 }
 
 } // namespace XWFamily

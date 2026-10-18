@@ -119,25 +119,16 @@ namespace XWCityGrowth
 	 * @return 是否诞生了新人口
 	 */
 	/**
-	 * ⭐⭐ 从**出生池**取一个人（S5 / 2026-09-20）。
-	 *
-	 * ⭐ 用户定：「剩下所有的角色都是通过**城市的人口增长**投放的」——
-	 *    所以工坊里做好的那批人，是在这里进世界的。
-	 *
-	 * ⚠️⚠️ 为什么是**回调**而不是直接传一个人进来：
-	 *   ⭐ `TickCityGrowth` 要先查粮食，**可能这回合根本不长人**。
-	 *      调用前就从池子里取的话，⭐⭐ **没长出人的回合也会白白消耗一个名额**。
-	 *   ⚠️ 而"事后覆盖"更糟：池子已经按随机那个人的容量付过钱了，
-	 *      ⭐⭐ 覆盖会让**理性守恒当场破**。
-	 *
-	 * @return 取到了没有；⚠️ 返回 false 时调用方会退回 `RollDefault`
+	 * 生孩子（重做落地第 2 步 2c，取代原来的「从出生池取」）：城里有能生的夫妻就照父母生成一个孩子（还没进世界）。
+	 * 回调由调用方给（要读关系网络）；本函数照旧负责进世界、编进城、从理性池划容量。
+	 * @return 生了没有；false 时先看排队的信徒，再随机生成一个成年外来者（用户定乙）
 	 */
-	using FTakeAuthoredPerson = TFunctionRef<bool(FPerson&, FAppearance&)>;
+	using FBearChild = TFunctionRef<bool(FPerson&)>;
 
 	/**
 	 * ⭐⭐ 从这座城的**排队名单**里取一个已经存在的人（XY-9）。
 	 *
-	 * ⭐ 用户定：排队的信徒**优先于**亚当的出生池。
+	 * 2c 起：夫妻生孩子优先，没有能生的夫妻才轮到排队的信徒，再没有就随机生成一个成年外来者（出生池只给亚当投放与亚当之子）。
 	 * ⚠️ 返回 true 时 `Out` 是一个**已经存在**的人 —— 入城是转移，不是出生。
 	 */
 	using FTakeImmigrant = TFunctionRef<bool(FPersonHandle& Out)>;
@@ -155,8 +146,8 @@ namespace XWCityGrowth
 		 */
 		float ExternalGrowthMultiplier,
 		float GrowthFoodPercent,   // 人口增长所需食物 ±%（信条 · 新生，ER-6-11f b1）
-		FTakeAuthoredPerson TakeAuthored, FTakeImmigrant TakeImmigrant,
-		FPersonHandle& OutNewborn, FAppearance& OutAppearance, bool& bOutFromPool,
+		FBearChild BearChild, FTakeImmigrant TakeImmigrant,
+		FPersonHandle& OutNewborn, bool& bOutBorn,
 		bool& bOutImmigrant);
 
 	/** 这个人能不能饿死：是这座城的市民、不是王（玩家介入 B-d） */

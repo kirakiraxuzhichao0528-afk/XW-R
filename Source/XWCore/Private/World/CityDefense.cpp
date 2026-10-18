@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityDefense.h"
+#include "Entity/LifeStage.h"
 #include "World/Relations.h"
 
 #include "Entity/BuildingTypes.h"
@@ -41,7 +42,7 @@ void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPerson
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->IsStanding() || P->bRogue || P->IsAvatar()) { continue; }
+		if (!P || !P->IsStanding() || P->bRogue || P->IsAvatar() || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不守城（2c）
 		if (bOnlyExtraordinary && P->Rank == ESequenceRank::Mortal) { continue; }
 		Out.Add(H);
 	}

@@ -42,6 +42,7 @@
 | `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWWonderLook` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:UI/SXWAdamChildPicker` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md) |
 | `XW:UI/SXWBargainCard` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md) |
 | `XW:UI/SXWBattleBar` | [UI.BattleBar](../3-Art/UI/出手顺序条.md) |
@@ -108,6 +109,7 @@
 | `XWCore:Entity/GodContent` | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |
 | `XWCore:Entity/GodRegistry` | [YOG.Gods](YOG/神.md) |
 | `XWCore:Entity/GodTypes` | [YOG.Gods](YOG/神.md) |
+| `XWCore:Entity/LifeStage` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/NameContent` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/NameTable` | [BASE.Person](BASE/人.md) |
 | `XWCore:Entity/PersonFactory` | [BASE.Person](BASE/人.md) |
@@ -341,6 +343,7 @@
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](LAND/星位图.md) |
+| `Data/WonderLook.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](LAND/构筑神迹.md) |
 | `Text/Story/00-布告.json` | [BASE.Story](BASE/剧情引擎.md) |
 | `Text/Story/01-开场.json` | [BASE.Story](BASE/剧情引擎.md) |

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "Entity/LifeStage.h"
 #include "World/BattleState.h"
 
 #include "Entity/CityRegistry.h"
@@ -1514,7 +1515,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || H == City.Governor || H == King || IsReserved(World, H)) { continue; }
+			if (!P || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == City.Governor || H == King || IsReserved(World, H)) { continue; }   // 未成年不出城（2c）
 			if (Garrison.Leaning > 0 && Garrison.Strength - GetSequenceGarrisonWeight(P->Rank) < GarrisonNeed) { continue; }   // 驻守要留的人
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
@@ -4176,7 +4177,7 @@ void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHand
 	Pool.RemoveAll([&World, City, King](FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		return !P || H == City->Governor || H == King || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != City->Civilization;
+		return !P || H == City->Governor || H == King || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
 	});
 	Pool.Sort();
 	Algo::StableSortBy(Pool, [&World](FPersonHandle H) { return -World.GetEntities().FindPerson(H)->GetDivinityCeiling(); });

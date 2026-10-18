@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "Entity/LifeStage.h"
 #include "World/Network.h"
 #include "Core/XWData.h"
 #include "World/Rituals.h"
@@ -222,7 +223,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle, FPersonHandle 
 	auto CanGoRogue = [&World](FPersonHandle H)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(H);
-		return Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist;   // 门之钥不失控（C-1b）
+		return Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist && XWLifeStage::IsAdult(*Person);   // 门之钥不失控（C-1b）；未成年不失控（2c）
 	};
 	FPersonHandle Who;
 	if (Chosen.IsSet()) { if (City->Citizens.Contains(Chosen) && CanGoRogue(Chosen)) { Who = Chosen; } }

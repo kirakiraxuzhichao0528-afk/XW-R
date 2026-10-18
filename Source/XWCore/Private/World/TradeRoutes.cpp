@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TradeRoutes.h"
+#include "Entity/LifeStage.h"
 #include "World/WorldEvents.h"
 #include "World/Creeds.h"
 #include "World/LandmarkTypes.h"
@@ -37,6 +38,17 @@ namespace XWTrade
 {
 
 /** 这座城此刻发出去了几条路线 */
+/** 最后入籍的成年人（重做落地 2c：未成年不出城）；没有返回空 */
+static FPersonHandle LastAdultCitizen(const FXWWorld& World, const FCity& City)
+{
+	for (int32 I = City.Citizens.Num() - 1; I >= 0; --I)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(City.Citizens[I]);
+		if (P && XWLifeStage::IsAdult(*P)) { return City.Citizens[I]; }
+	}
+	return FPersonHandle();
+}
+
 static int32 CountRoutesFrom(FCityHandle City, const FXWWorld& World)
 {
 	int32 Count = 0;
@@ -85,7 +97,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		return ETradeResult::TooManyRoutes;
 	}
 
-	if (FromCity->Citizens.Num() == 0)
+	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派（2c）
 	{
 		return ETradeResult::NoCitizenToSend;
 	}
@@ -113,7 +125,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	//   商路先登记再寻路，所以商人不受边界、控制区约束；途中不能穿过别的城。
 	//   原先从城中心按世界通用参数寻路，候选说能开、真开失败，规则兜底每回合重试。
 	{
-		const FPersonHandle Merchant = FromCity->Citizens.Last();
+		const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
 		int32 Start = INDEX_NONE;
 		switch (World.CanLeaveCity(Merchant, INDEX_NONE, &Start))
 		{
@@ -163,7 +175,7 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 	//
 	//   ⭐ 商人这一条尤其该有代价：⚠️ 他从此在城外，**随时可能死**
 	//      （L3-1 的"人质"），⭐⭐ 而他一死整条商路当场断。
-	if (FromCity->Citizens.Num() == 0)
+	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派（2c）
 	{
 		return ETradeResult::NoCitizenToSend;
 	}
@@ -173,7 +185,7 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 	//    ⏳ 新 AI 要把这一口接回去（🔗 旧 H-53）。
 
 	// ⭐ 2026-09-26：出城走 `LeaveCity`（连专家岗一起撤；原先只摘市民名单，专家名单里会留着他）
-	const FPersonHandle Merchant = FromCity->Citizens.Last();
+	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
 	switch (World.LeaveCity(Merchant))
 	{
 	case ECityPassResult::Ok:         break;

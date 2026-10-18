@@ -2336,19 +2336,18 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWEvents::Note(*this, MoveTemp(Grew));
 		}
 
-		// ⑥ 增长（可能诞生新的人，并从全局池取理性）
+		// ⑥ 增长（可能诞生新的人，并从全局池取理性）：夫妻生孩子 → 排队的信徒 → 随机外来者（重做落地 2c）
 		FPersonHandle Newborn;
-		FAppearance NewbornLook;
-		bool bFromPool = false;
-
-		// ⭐⭐ 出生池的取人回调 —— ⚠️ 只在**真的要生**的那一刻才调，
-		//    ⭐ 所以没长出人的回合不会白白消耗一个名额。
-		auto TakeAuthored = [this](FPerson& OutPerson, FAppearance& OutLook)
+		bool bBorn = false;
+		FPersonHandle BirthFather, BirthMother;
+		auto BearChild = [this, CityHandle, &BirthFather, &BirthMother](FPerson& OutChild) -> bool
 		{
-			return TakeFromBirthPool(OutPerson, OutLook);
+			if (!XWFamily::PickParents(*this, CityHandle, BirthFather, BirthMother)) { return false; }
+			XWFamily::MakeChild(*this, BirthFather, BirthMother, GetRandom(EXWRandom::Birth), OutChild);
+			return true;
 		};
 
-		// ⭐⭐ XY-9：排队的信徒优先 —— 队首取一个**还有效**的人
+		// ⭐⭐ XY-9：排队的信徒（2c 起排在夫妻生孩子之后）—— 队首取一个**还有效**的人
 		auto TakeImmigrant = [this, CityHandle](FPersonHandle& Out) -> bool
 		{
 			FCity* Q = Cities.Find(CityHandle);
@@ -2396,7 +2395,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
-			TakeAuthored, TakeImmigrant, Newborn, NewbornLook, bFromPool, bImmigrant);
+			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
 			const FPersonHandle Victim = XWCityGrowth::PickStarveVictim(*this, CityHandle);
@@ -2429,12 +2428,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				JoinedCity ? *JoinedCity->Name : TEXT("?"));
 		}
 
-		// ⭐⭐ 池子里的人**带着自己的脸** —— ⚠️ 不写进去的话
-		//    `GetOrRollAppearance` 会给他另滚一张，
-		//    ⭐ 于是"我在工坊捏的那个人"进游戏之后完全不是那个样子。
-		if (bFromPool && Newborn.IsSet())
+		// 孩子落地（2c）：记父母、继承信仰度、混外观
+		if (bBorn && Newborn.IsSet())
 		{
-			Appearances.Add(Newborn, NewbornLook);
+			XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth));
+			const FPerson* Kid = Entities.FindPerson(Newborn);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 		}
 	}
 
