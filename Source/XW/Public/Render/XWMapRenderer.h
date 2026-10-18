@@ -187,16 +187,19 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "格线浓度", ClampMin = "0", ClampMax = "1"))
 	float PixelTerrainGridAlpha = 0.18f;
 
-	/** 丘陵格顶面起伏的幅度（L-4c）：格心一圈与格边保持原高 */
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵起伏（厘米）", ClampMin = "0"))
-	float PixelReliefHillCm = 30.0f;
+	/** 丘陵格在画面上额外加高（只改画面，模拟层的高度层不变；站位跟着加；坡格不加）。美术总纲 A1-07：起伏靠高度差 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵加高（厘米）", ClampMin = "0"))
+	float PixelHillLiftCm = 50.0f;
 
-	/** 山脉格顶面起伏的幅度（L-4c）：格边保持原高，中间偏高 */
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "山脉起伏（厘米）", ClampMin = "0"))
-	float PixelReliefMountainCm = 70.0f;
+	/** 山脉格在画面上额外加高，四周自动补崖壁；山脉不能通行，人不会站上去 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "山脉加高（厘米）", ClampMin = "0"))
+	float PixelMountainLiftCm = 100.0f;
 
 	/** 属性或命令行任一打开即走像素地块 */
 	bool UsePixelTerrain() const;
+
+	/** 丘陵 / 山脉在画面上额外加多高（平地 0） */
+	float PixelReliefLift(EElevationType Elevation) const;
 
 	// --- 像素化后处理（2026-10-18，L-2；美术总纲 A0-02）---------------------------------
 	// 渲染器自带一个不限范围的后处理组件，挂 `M_XWArtStylePixelPost`（移植溪间四时，MIT）：
@@ -731,7 +734,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PixelRiverComponent;
 
-	/** 格子信息图：一格一像素，R 地形 · G 地貌（低 4 位）与起伏（高 4 位）· B 河流边 · A 临水边（位序 = EHexDirection） */
+	/** 格子信息图：一格一像素，R 地形 · G 地貌 · B 河流边 · A 临水边（位序 = EHexDirection） */
 	UPROPERTY(Transient)
 	TObjectPtr<class UTexture2D> PixelTileInfo;
 

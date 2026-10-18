@@ -39,27 +39,6 @@
 
 namespace
 {
-	/** 丘陵、山脉地表起伏用的平滑值噪声，0..1，按世界坐标（厘米），两层叠加 */
-	float XWPixelReliefNoise(double X, double Y)
-	{
-		auto Hash = [](int32 IX, int32 IY)
-		{
-			uint32 H = uint32(IX) * 374761393u + uint32(IY) * 668265263u;
-			H = (H ^ (H >> 13)) * 1274126177u;
-			return float((H ^ (H >> 16)) & 0xFFFF) / 65535.0f;
-		};
-		auto Octave = [&Hash](double PX, double PY)
-		{
-			const int32 IX = FMath::FloorToInt(PX), IY = FMath::FloorToInt(PY);
-			const float FX = float(PX - IX), FY = float(PY - IY);
-			const float SX = FX * FX * (3.0f - 2.0f * FX), SY = FY * FY * (3.0f - 2.0f * FY);
-			const float A = FMath::Lerp(Hash(IX, IY), Hash(IX + 1, IY), SX);
-			const float B = FMath::Lerp(Hash(IX, IY + 1), Hash(IX + 1, IY + 1), SX);
-			return FMath::Lerp(A, B, SY);
-		};
-		return 0.65f * Octave(X / 90.0, Y / 90.0) + 0.35f * Octave(X / 37.0 + 17.3, Y / 37.0 + 5.1);
-	}
-
 	void OnXWPixelPostCVarChanged(IConsoleVariable*);
 
 	TAutoConsoleVariable<int32> CVarXWPixelPost(
@@ -258,6 +237,16 @@ void AXWMapRenderer::ApplyPixelPost()
 	}
 	PixelPostComponent->bEnabled = bOn;
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel post %s"), bOn ? TEXT("on") : TEXT("off"));
+}
+
+float AXWMapRenderer::PixelReliefLift(EElevationType Elevation) const
+{
+	switch (Elevation)
+	{
+	case EElevationType::Hills:     return PixelHillLiftCm;
+	case EElevationType::Mountains: return PixelMountainLiftCm;
+	default:                        return 0.0f;
+	}
 }
 
 bool AXWMapRenderer::UsePixelTerrain() const
@@ -1937,10 +1926,15 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 
 		if (bPixel)
 		{
-			// 像素地块的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点
+			// 像素地块的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点；
+			// 丘陵、山脉只在画面上加高（模拟层的高度层不变），站位跟着加（坡不加，免得两头接不上）
 			if (SlopeDirs.Contains(Index))
 			{
 				TileTopZCache[Index] = TierTopZ(Tier) - LayerH * 0.5f + ZLift;
+			}
+			else
+			{
+				TileTopZCache[Index] += PixelReliefLift(Tile.Elevation);
 			}
 			continue;
 		}
@@ -2335,7 +2329,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			}
 			else
 			{
-				Z = Tier * LayerH;
+				Z = Tier * LayerH + PixelReliefLift(Result.Map.GetTile(Index).Elevation);
 			}
 			CornerZ[Index * 6 + K] = Z;
 		}
@@ -2356,8 +2350,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 				if (Nb != INDEX_NONE && Result.Map.GetTile(Nb).IsWater()) { WaterBits |= uint8(1u << D); }
 			}
 		}
-		// G：低 4 位地貌、高 4 位起伏（材质给山头混岩石色）
-		Info[Index] = FColor(uint8(Tile.Terrain), uint8((uint8(Tile.Feature) & 0x0F) | (uint8(Tile.Elevation) << 4)), uint8(Tile.RiverEdges & 0x3F), WaterBits);
+		Info[Index] = FColor(uint8(Tile.Terrain), uint8(Tile.Feature), uint8(Tile.RiverEdges & 0x3F), WaterBits);
 	}
 	PixelTileInfo = UTexture2D::CreateTransient(MapW, MapH, PF_B8G8R8A8);
 	if (PixelTileInfo)
@@ -2437,75 +2430,12 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 					}
 					FVector Up = ((P[2] - P[0]) ^ (P[4] - P[0])).GetSafeNormal();
 					if (Up.Z < 0.0) { Up = -Up; }
-					const EElevationType Elevation = Result.Map.GetTile(Index).Elevation;
-					const bool bRelief = Tiers[Index] >= 0 && (Elevation == EElevationType::Hills || Elevation == EElevationType::Mountains);
-					if (!bRelief)
-					{
-						const int32 Base = V.Num();
-						V.Add(FVector(C, Sum / 6.0f + ZLift));
-						N.Add(Up);
-						UV.Add(FVector2D::ZeroVector);
-						for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
-						for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
-					}
-					else
-					{
-						// 丘陵、山脉的地表起伏（L-4c，美术总纲 A1-07）：顶面细分成三角网，按世界坐标噪声起伏；
-						// 格边不动（与邻格、崖壁接缝不变）；丘陵格心一圈是平的（城与人站这里），山脉中间偏高。
-						// 每个小三角单独出顶点、用面法线，保持低模棱角；UV.X = 这一点抬高了多少（材质给山头混岩石色）
-						const bool bMountain = Elevation == EElevationType::Mountains;
-						const float Amp = bMountain ? PixelReliefMountainCm : PixelReliefHillCm;
-						const FVector3f CentreBase(C.X, C.Y, Sum / 6.0f + ZLift);
-						auto Point = [&](int32 K, float A, float B) -> FVector4
-						{
-							const FVector P0(CentreBase);
-							const FVector P1 = P[K], P2 = P[(K + 1) % 6];
-							FVector Q = P0 + (P1 - P0) * A + (P2 - P0) * B;
-							const float R = A + B;   // 0 格心 … 1 格边
-							float Fall = 1.0f - FMath::SmoothStep(0.8f, 1.0f, R);
-							float Lift;
-							if (bMountain)
-							{
-								Lift = Amp * (0.55f * (1.0f - R) + 0.45f * XWPixelReliefNoise(Q.X, Q.Y)) * Fall;
-							}
-							else
-							{
-								Fall *= FMath::SmoothStep(0.3f, 0.55f, R);
-								Lift = Amp * XWPixelReliefNoise(Q.X, Q.Y) * Fall;
-							}
-							Q.Z += Lift;
-							return FVector4(Q, Lift);
-						};
-						constexpr int32 Sub = 4;
-						for (int32 K = 0; K < 6; ++K)
-						{
-							for (int32 I = 0; I < Sub; ++I)
-							{
-								for (int32 J = 0; J < Sub - I; ++J)
-								{
-									const float a0 = float(I) / Sub, b0 = float(J) / Sub, d = 1.0f / Sub;
-									const FVector4 Tri4[2][3] = {
-										{ Point(K, a0, b0), Point(K, a0 + d, b0), Point(K, a0, b0 + d) },
-										{ Point(K, a0 + d, b0), Point(K, a0 + d, b0 + d), Point(K, a0, b0 + d) } };
-									const int32 Count = (J < Sub - I - 1) ? 2 : 1;
-									for (int32 W = 0; W < Count; ++W)
-									{
-										const FVector Tri[3] = { FVector(Tri4[W][0]), FVector(Tri4[W][1]), FVector(Tri4[W][2]) };
-										FVector Fn = ((Tri[1] - Tri[0]) ^ (Tri[2] - Tri[0])).GetSafeNormal();
-										if (Fn.Z < 0.0) { Fn = -Fn; }
-										const int32 S0 = V.Num();
-										for (int32 Q = 0; Q < 3; ++Q)
-										{
-											V.Add(Tri[Q]);
-											N.Add(Fn);
-											UV.Add(FVector2D(Tri4[W][Q].W, 0.0));
-										}
-										AddTri(T, V, S0, S0 + 1, S0 + 2, Fn);
-									}
-								}
-							}
-						}
-					}
+					const int32 Base = V.Num();
+					V.Add(FVector(C, Sum / 6.0f + ZLift));
+					N.Add(Up);
+					UV.Add(FVector2D::ZeroVector);
+					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
+					for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
 
 					// 侧面：公共边上我比邻格高的那段补一面崖壁（断崖、坡侧、临水扎到海底、图边都是这一条）
 					for (int32 E = 0; E < 6; ++E)

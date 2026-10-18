@@ -5,7 +5,7 @@
 2. 生成 /Game/XW/ArtStyle/M_XWPixelTerrain：
    顶面——按局部坐标的像素格（PixelCm）取样，坐标加两层像素级噪声扰动后反算所在格（尖顶 odd-r，
    与 AXWMapRenderer::LocalPointToTile 同一套公式），查「格子信息图」TileInfo（一格一像素：
-   R 地形 · G 地貌（低 4 位）与起伏（高 4 位）· B 河流边 · A 临水边，位序 = EHexDirection）拿地形编号，到图集里取那一格；
+   R 地形 · G 地貌 · B 河流边 · A 临水边，位序 = EHexDirection）拿地形编号，到图集里取那一格；
    没扰动的那一格里，离有河的边近就画河水、离临水的边近就画沙滩；离任意一条边很近就压暗一点当格线。
    侧面（法线不朝上）贴崖壁。
    图集一行 11 格：ETerrainType 0 ~ 7 · 8 崖壁 · 9 沙滩 · 10 河水。
@@ -104,9 +104,6 @@ if (n.z > 0.5)
         if (fmod(floor(waterBits / bit), 2.0) > 0.5) { dbeach = min(dbeach, d); }
     }
     float wob = (h1 - 0.5) * pc * 1.5 + (g1 - 0.5) * pc * 3.0;
-    // 山头（L-4c）：山脉格起伏抬高超过 RockCm 的地方混崖壁色（G 高 4 位 = 起伏，2 = 山脉）
-    float elev = floor(round(own.g * 255.0) / 16.0);
-    if (elev > 1.5 && Uv.x > RockCm + wob) { idx = 8.0; }
     if (dbeach < BeachCm + wob) { idx = 9.0; }
     if (driver < RiverCm + wob * 0.5) { idx = 10.0; }
 
@@ -152,7 +149,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 inputs = []
-names = ['LocalPos', 'Normal', 'Uv', 'LipCm', 'RockCm', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
+names = ['LocalPos', 'Normal', 'Uv', 'LipCm', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
 for name in names:
     ci = unreal.CustomInput()
     ci.set_editor_property('input_name', name)
@@ -169,10 +166,6 @@ lipp = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParame
 lipp.set_editor_property('parameter_name', 'LipCm')
 lipp.set_editor_property('default_value', 10.0)
 mel.connect_material_expressions(lipp, '', c, 'LipCm')
-rockp = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, -760)
-rockp.set_editor_property('parameter_name', 'RockCm')
-rockp.set_editor_property('default_value', 32.0)
-mel.connect_material_expressions(rockp, '', c, 'RockCm')
 y = -360
 for name, value in [('PixelCm', 4.0), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0),
                     ('NoiseCm', 28.0), ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.18)]:
