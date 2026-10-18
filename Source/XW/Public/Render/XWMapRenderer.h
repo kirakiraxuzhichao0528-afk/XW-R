@@ -206,8 +206,9 @@ public:
 	// 按块取样、墨线（轮廓 + 深度分离 + 弱折痕，线落在近的一侧、只压暗）、色阶 + 4×4 Bayer。
 	// 叠在观感关卡的后处理之后；界面不受影响。控制台 `XW.Look.Pixel -1/0/1`、`XW.Look.PixelBlock <n>` 临时覆盖。
 
+	// ⚠️ 默认关（用户 2026-10-19：不走像素渲染，改用 three.js 搭的低模 + 风格化材质）；代码留到新地面落地后一起清理
 	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "启用像素化"))
-	bool bPixelPost = true;
+	bool bPixelPost = false;
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "格子大小（屏幕像素）", ClampMin = "1", ClampMax = "12"))
 	float PixelBlockPx = 3.0f;
