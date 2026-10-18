@@ -1,6 +1,9 @@
 // three.js 模型库的目录（导出脚本和预览页都从这里读；浏览器列不了目录，所以手写）。
-// 名字与 /Game/XW/Prim/Meshes/<名字> 一致；与 Scripts/gen_prim_models.py 同名的，导入时以这里为准（M-2 迁完后 Python 那份退役）。
+// 名字与 /Game/XW/Prim/Meshes/<名字> 一致（MapDecor.csv、WonderLook.csv 按名字引用）。
 import yurt from './yurt.mjs';
 import { humpA, humpB } from './danxia_hump.mjs';
+import { DECOR } from './decor.mjs';
+import { HOUSES } from './houses.mjs';
+import { WONDERS } from './wonders.mjs';
 
-export const MODELS = [yurt, humpA, humpB];
+export const MODELS = [...DECOR, ...HOUSES, yurt, ...WONDERS, humpA, humpB];

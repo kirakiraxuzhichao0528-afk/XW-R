@@ -69,24 +69,40 @@ const tiles = [];
 function show() {
 	group.clear();
 	tiles.length = 0;
-	const list = MODELS.filter((m) => !pick.value || m.name === pick.value);
+	// ?names=a,b,c 只看这几个；不显示格子时按模型大小排开（小装饰也看得清）
+	const only = new URLSearchParams(location.search).get('names');
+	const wanted = only ? new Set(only.split(',')) : null;
+	const list = MODELS.filter((m) => (!pick.value || m.name === pick.value) && (!wanted || wanted.has(m.name)));
+	const withTiles = document.getElementById('hex').checked;
+	const built = list.map((m) => { const g = m.build(); g.computeBoundingBox(); return g; });
+	const step = withTiles ? 260 : Math.max(...built.map((g) => g.boundingBox.max.x - g.boundingBox.min.x)) + 25;
+	const cols = withTiles ? list.length : Math.ceil(Math.sqrt(list.length * 1.6));
 	let tris = 0;
 	list.forEach((model, i) => {
-		const geometry = model.build();
+		const geometry = built[i];
 		tris += geometry.attributes.position.count / 3;
 		const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
 		mesh.castShadow = mesh.receiveShadow = true;
-		const x = (i - (list.length - 1) / 2) * 260;
-		mesh.position.x = x;
+		const rows = Math.ceil(list.length / cols);
+		const x = ((i % cols) - (Math.min(cols, list.length) - 1) / 2) * step;
+		const zz = (Math.floor(i / cols) - (rows - 1) / 2) * step;
+		mesh.position.set(x, 0, zz);
 		group.add(mesh);
-		const tile = hexTile();
-		tile.position.x = x;
-		tile.visible = document.getElementById('hex').checked;
-		tiles.push(tile);
-		group.add(tile);
+		if (withTiles) {
+			const tile = hexTile();
+			tile.position.set(x, 0, zz);
+			tiles.push(tile);
+			group.add(tile);
+		}
 	});
+	if (!withTiles) {   // 不显示格子时铺一块地面接影子
+		const ground = new THREE.Mesh(new THREE.PlaneGeometry(step * (cols + 1), step * (Math.ceil(list.length / cols) + 1)).rotateX(-Math.PI / 2),
+			new THREE.MeshStandardMaterial({ color: 0x6f8f55, roughness: 1 }));
+		ground.receiveShadow = true;
+		group.add(ground);
+	}
 	document.getElementById('info').textContent = `${list.length} models · ${tris} tris`;
-	const span = Math.max(list.length * 260, 400);
+	const span = withTiles ? Math.max(list.length * 260, 400) : Math.max(cols * step, 120);
 	const d = span * 1.3;
 	const pitch = THREE.MathUtils.degToRad(55);
 	camera.position.set(0, Math.sin(pitch) * d, Math.cos(pitch) * d);
@@ -94,7 +110,8 @@ function show() {
 	controls.update();
 }
 pick.onchange = show;
-document.getElementById('hex').onchange = (e) => tiles.forEach((t) => { t.visible = e.target.checked; });
+document.getElementById('hex').onchange = show;
+if (new URLSearchParams(location.search).get('tiles') === '0') { document.getElementById('hex').checked = false; }
 show();
 
 addEventListener('resize', () => {

@@ -13,7 +13,7 @@ import { ImprovedNoise } from './vendor/jsm/math/ImprovedNoise.js';
 
 export { THREE };
 
-// 调色板（sRGB 0 ~ 255）：与 Scripts/gen_prim_models.py 同名同色，迁移时颜色不变
+// 调色板（sRGB 0 ~ 255）：所有模型共用这一套颜色名
 export const PAL = {
 	reed: [112, 140, 62], reed_dark: [78, 104, 46], reed_dry: [168, 150, 88], cattail: [104, 66, 38],
 	coral_pink: [228, 112, 122], coral_orange: [238, 150, 72], coral_purple: [150, 92, 168], coral_cream: [232, 214, 170],
@@ -27,6 +27,9 @@ export const PAL = {
 	danxia_red: [198, 78, 62], danxia_orange: [226, 140, 72], danxia_yellow: [232, 196, 110], danxia_cream: [238, 220, 180],
 	karst: [150, 152, 142], karst_green: [86, 128, 66], travertine: [238, 240, 236], pool: [110, 200, 210],
 	bone: [226, 220, 198], granite: [122, 116, 114], granite_dark: [88, 84, 86],
+	chalk_shade: [212, 210, 200], karst_dark: [104, 108, 100], bone_shade: [190, 184, 164], danxia_cap: [150, 82, 62],
+	thatch_dark: [150, 126, 70], sod_dark: [72, 98, 46], log_end: [176, 136, 90], adobe_light: [226, 194, 150],
+	steam_shade: [204, 208, 212], sulfur_dark: [176, 150, 48], ice_deep: [120, 172, 205],
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
 };
@@ -54,8 +57,8 @@ export function rng(seed) {
 	return f;
 }
 
-/** 用三维噪声推拉顶点（在 toNonIndexed 之前做，共用的顶点一起动、不裂缝） */
-export function wobble(geometry, amp, scale = 0.08, seed = 1) {
+/** 用三维噪声推拉顶点（在 toNonIndexed 之前做，共用的顶点一起动、不裂缝）；yAmp = 0 时不动高度（按高度分的色带保持平整） */
+export function wobble(geometry, amp, scale = 0.08, seed = 1, yAmp = 0.5) {
 	const noise = new ImprovedNoise();
 	const p = geometry.attributes.position;
 	const off = seed * 17.31;
@@ -63,8 +66,20 @@ export function wobble(geometry, amp, scale = 0.08, seed = 1) {
 		const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
 		p.setXYZ(i,
 			x + amp * noise.noise(x * scale + off, y * scale, z * scale),
-			y + amp * 0.5 * noise.noise(x * scale, y * scale + off, z * scale),
+			y + amp * yAmp * noise.noise(x * scale, y * scale + off, z * scale),
 			z + amp * noise.noise(x * scale, y * scale, z * scale + off));
+	}
+	p.needsUpdate = true;
+	return geometry;
+}
+
+/** 往一边弯：越往上偏得越多（y = height 处偏 dx / dz），芦苇、草叶、触手之类 */
+export function bend(geometry, dx, dz, height) {
+	const p = geometry.attributes.position;
+	for (let i = 0; i < p.count; i++) {
+		const t = Math.max(0, p.getY(i)) / height;
+		p.setX(i, p.getX(i) + dx * t * t);
+		p.setZ(i, p.getZ(i) + dz * t * t);
 	}
 	p.needsUpdate = true;
 	return geometry;

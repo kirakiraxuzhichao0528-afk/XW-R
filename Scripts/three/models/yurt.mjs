@@ -1,5 +1,5 @@
 // 毡帐（参照蒙古包；美术总纲第四节甲：草原、寒冷干旱带的民居）。宽约 35 厘米，城按气候带换模型时再缩放。
-// 用 three.js 重写 Scripts/gen_prim_models.py 的 yurt()：圆筒围壁、两道红绑带、矮锥顶上的木椽、顶圈、门框。
+// 圆筒围壁、两道红绑带、矮锥顶上顺坡的木椽、顶圈、门框。
 import { THREE, part, place, merge, beam } from '../lib.mjs';
 
 export default {

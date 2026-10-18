@@ -1706,7 +1706,7 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 	bool bPlateau = false;
 	for (const FXWWonderLookRow* Row : Rows) { bPlateau |= Row->Piece == EXWWonderPiece::Ground; }
 	bPlateau &= bHasLand;
-	const float CapH = 1.2f;   // 地面薄片的厚度（gen_prim_models.py hex_cap）
+	const float CapH = 1.2f;   // 地面薄片的厚度（Scripts/three/models/wonders.mjs 的 cap）
 	auto BaseZ = [&](int32 I) -> float { return (bPlateau && !IsWater[I]) ? LandMaxZ : (float)Pos[I].Z; };
 	const float WholeZ = bPlateau ? LandMaxZ - 2.0f : (bHasLand ? LandMinZ : AnyMinZ) - 2.0f;   // 稍微下沉，不悬空
 
