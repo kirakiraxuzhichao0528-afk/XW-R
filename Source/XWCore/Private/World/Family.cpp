@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Family.h"
+#include "Core/XWText.h"
 #include "World/Stances.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/PersonTemplate.h"
@@ -38,6 +39,31 @@ namespace
 		int32 Priority = 1;   // 0 恋人、1 搭伙
 		float Score = 0.0f;
 	};
+
+	const FName FamMemberKind(TEXT("FamilyMember"));
+	const FName FamHeadKind(TEXT("FamilyHead"));
+
+	/** 年龄（实体没了算 -1，排不上族长） */
+	int32 FamAge(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Age : -1; }
+
+	/** 活着、不是怪物、成年 */
+	bool FamLivingAdult(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && !P->IsMonster() && XWLifeStage::IsAdult(*P);
+	}
+
+	/** 成员里最年长的成年活人（一样大按句柄） */
+	FPersonHandle FamEldestAdult(const FXWWorld& World, const TArray<FPersonHandle>& People)
+	{
+		FPersonHandle Best;
+		for (FPersonHandle H : People)
+		{
+			if (!FamLivingAdult(World, H)) { continue; }
+			if (!Best.IsSet() || FamAge(World, H) > FamAge(World, Best) || (FamAge(World, H) == FamAge(World, Best) && H.Index < Best.Index)) { Best = H; }
+		}
+		return Best;
+	}
 
 	void FamNote(FXWWorld& World, EWorldEventKind Kind, FPersonHandle A, FPersonHandle B, int32 Count)
 	{
@@ -84,6 +110,7 @@ bool Wed(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged, FNam
 
 void TickYear(FXWWorld& World)
 {
+	TickFamilies(World);   // 家族组织（2d）：入族、开家族、补族长
 	const FFamilyParams& P = FamParams();
 
 	// ① 配对：每座城（注册表序），城里能配的市民两两看（句柄序）
@@ -202,6 +229,7 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	if (!Kid) { return; }
 	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
 	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
+	if (const FNetNode Family = GetFamily(World, GetLineParent(World, Child)); Family.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Child), FamMemberKind, Family, true, TEXT("Born")); }   // 随的那一方有家族就入（2d）
 
 	// 信仰度：父母对每位神的平均 × ChildFaithShare（只看父母信过的神）
 	TArray<FGodHandle> Gods;
@@ -228,6 +256,154 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 		Look.Colors[(int32)Color] = (Stream.FRand() < 0.5f ? FatherLook : MotherLook).GetColor(Color);
 	}
 	World.Appearances.Add(Child, Look);
+}
+
+FPersonHandle GetLineParent(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPersonHandle Father = XWKin::GetFather(World, Person), Mother = XWKin::GetMother(World, Person);
+	if (!Father.IsSet() || !Mother.IsSet()) { return Father.IsSet() ? Father : Mother; }
+	const FPerson* F = World.GetEntities().FindPerson(Father);
+	const FPerson* M = World.GetEntities().FindPerson(Mother);
+	const int32 RankF = F ? (int32)F->Rank : 0, RankM = M ? (int32)M->Rank : 0;   // 去世的人实体没了，按凡人算
+	return RankM > RankF ? Mother : Father;
+}
+
+FNetNode GetFamily(const FXWWorld& World, FPersonHandle Person)
+{
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
+	{
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			if (Tie.Target.Kind == ENetNodeKind::Organization && Tie.HasLabel(FamMemberKind)) { return Tie.Target; }
+		}
+	}
+	return FNetNode();
+}
+
+FPersonHandle GetFamilyHead(const FXWWorld& World, FNetNode Family)
+{
+	TArray<FNetNode> Heads;
+	XWNetwork::FindSubjectsToward(World, Family, FamHeadKind, Heads);
+	for (const FNetNode& N : Heads) { if (World.GetEntities().FindPerson(N.AsPerson())) { return N.AsPerson(); } }   // 活着的那位
+	return FPersonHandle();
+}
+
+void GetFamilyMembers(const FXWWorld& World, FNetNode Family, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	TArray<FNetNode> Nodes;
+	XWNetwork::FindSubjectsToward(World, Family, FamMemberKind, Nodes);
+	for (const FNetNode& N : Nodes) { Out.Add(N.AsPerson()); }
+	Out.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
+}
+
+namespace
+{
+	void FamJoin(FXWWorld& World, FPersonHandle Person, FNetNode Family, FName Reason)
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(Person), FamMemberKind, Family, true, Reason);
+	}
+
+	/** 没有活着的族长就由最年长的成年成员当；一个活人都没有就断绝 */
+	void FamEnsureHead(FXWWorld& World, FNetNode Family, FPersonHandle Former)
+	{
+		FNetOrganization* Org = XWNetwork::FindOrganizationMutable(World, Family);
+		if (!Org || Org->bEnded || GetFamilyHead(World, Family).IsSet()) { return; }
+		TArray<FPersonHandle> Members;
+		GetFamilyMembers(World, Family, Members);
+		const FPersonHandle Next = FamEldestAdult(World, Members);
+		if (Next.IsSet())
+		{
+			XWNetwork::SetLabel(World, FNetNode::Of(Next), FamHeadKind, Family, true, TEXT("Succeeded"));
+			FamNote(World, EWorldEventKind::FamilyHeadChanged, Next, Former, Org->Id);
+			return;
+		}
+		if (!Members.ContainsByPredicate([&World](FPersonHandle H) { return World.GetEntities().FindPerson(H) != nullptr; }))
+		{
+			Org->bEnded = true;
+			UE_LOG(LogTemp, Log, TEXT("[XW] Family %s ended"), *Org->Name);
+		}
+	}
+
+	/** 开家族：以 Founder 为始祖，把他和沿「随的那一方」往下的子孙（还没有家族的）编进去 */
+	FNetNode FamFound(FXWWorld& World, FPersonHandle Founder)
+	{
+		const FString FounderName = XWNetwork::GetNodeName(World, FNetNode::Of(Founder));
+		const FNetNode Family = XWNetwork::CreateOrganization(World, TEXT("Family"), XWText::Fmt(TEXT("Family.Name"), TEXT("Founder"), FText::FromString(FounderName)), Founder);
+		FamJoin(World, Founder, Family, TEXT("Founded"));
+		TArray<FPersonHandle> Queue = { Founder };
+		TArray<FPersonHandle> Kids;
+		for (int32 I = 0; I < Queue.Num(); ++I)
+		{
+			XWKin::GetChildren(World, Queue[I], Kids);
+			for (FPersonHandle K : Kids)
+			{
+				if (GetFamily(World, K).IsSet() || GetLineParent(World, K) != Queue[I]) { continue; }
+				FamJoin(World, K, Family, TEXT("Founded"));
+				Queue.Add(K);
+			}
+		}
+		const FNetOrganization* Org = XWNetwork::FindOrganization(World, Family);
+		FamNote(World, EWorldEventKind::FamilyFounded, Founder, FPersonHandle(), Org ? Org->Id : 0);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Family %s founded (%d members)"), Org ? *Org->Name : TEXT("?"), Queue.Num());
+		if (FamLivingAdult(World, Founder)) { XWNetwork::SetLabel(World, FNetNode::Of(Founder), FamHeadKind, Family, true, TEXT("Founded")); }
+		FamEnsureHead(World, Family, FPersonHandle());
+		return Family;
+	}
+
+	/** 族长去世（听死亡事件）：最年长的成年子女（本家族的）接，不分男女；没有就最年长的成年成员；再没有就断绝 */
+	void OnFamilyDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle /*Slayer*/, FName /*Cause*/)
+	{
+		const FNetNode Family = GetFamily(World, Dead);
+		if (!Family.IsSet() || !XWNetwork::HasLabel(World, FNetNode::Of(Dead), FamHeadKind, Family)) { return; }
+		XWNetwork::SetLabel(World, FNetNode::Of(Dead), FamHeadKind, Family, false, TEXT("Died"));
+		TArray<FPersonHandle> Kids, Heirs;
+		XWKin::GetChildren(World, Dead, Kids);
+		for (FPersonHandle K : Kids) { if (K != Dead && GetFamily(World, K) == Family) { Heirs.Add(K); } }
+		const FPersonHandle Heir = FamEldestAdult(World, Heirs.FilterByPredicate([Dead](FPersonHandle H) { return H != Dead; }));
+		if (Heir.IsSet())
+		{
+			XWNetwork::SetLabel(World, FNetNode::Of(Heir), FamHeadKind, Family, true, TEXT("Inherited"));
+			const FNetOrganization* Org = XWNetwork::FindOrganization(World, Family);
+			FamNote(World, EWorldEventKind::FamilyHeadChanged, Heir, Dead, Org ? Org->Id : 0);
+			return;
+		}
+		FamEnsureHead(World, Family, Dead);
+	}
+
+	FXWEventListenerRegistrar GFamilyListener(nullptr, nullptr, &OnFamilyDeath);
+}
+
+void TickFamilies(FXWWorld& World)
+{
+	TArray<FPersonHandle> People;
+	World.GetEntities().ForEachPerson([&People](FPersonHandle H, const FPerson& P) { if (!P.IsMonster()) { People.Add(H); } });   // 槽位序 —— 确定性
+	// ① 入族：随的那一方有家族就入（父辈先入了，子辈下一轮跟上）
+	for (int32 Pass = 0; Pass < 4; ++Pass)
+	{
+		bool bAny = false;
+		for (FPersonHandle H : People)
+		{
+			if (GetFamily(World, H).IsSet()) { continue; }
+			const FNetNode Family = GetFamily(World, GetLineParent(World, H));
+			if (Family.IsSet()) { FamJoin(World, H, Family, TEXT("Born")); bAny = true; }
+		}
+		if (!bAny) { break; }
+	}
+	// ② 开家族：有了孙辈才开（用户定）
+	for (FPersonHandle H : People)
+	{
+		if (GetFamily(World, H).IsSet()) { continue; }
+		const FPersonHandle Parent = GetLineParent(World, H);
+		const FPersonHandle Grand = Parent.IsSet() ? GetLineParent(World, Parent) : FPersonHandle();
+		if (!Grand.IsSet() || GetFamily(World, Parent).IsSet() || GetFamily(World, Grand).IsSet()) { continue; }
+		FamFound(World, Grand);
+	}
+	// ③ 补族长
+	for (int32 Id = 0; Id < World.Network.Organizations.Num(); ++Id)
+	{
+		if (World.Network.Organizations[Id].Kind == FName(TEXT("Family"))) { FamEnsureHead(World, FNetNode::OfOrganization(Id), FPersonHandle()); }
+	}
 }
 
 } // namespace XWFamily

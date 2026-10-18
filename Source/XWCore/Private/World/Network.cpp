@@ -11,8 +11,8 @@
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage") };
-	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization") };
+	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
 	bool& NetKindsLoaded() { static bool b = false; return b; }
@@ -58,7 +58,9 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			// 组织关系（2d）：人对组织的标签
+			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签
 			if ((Def.Module == ERelationModule::Kin || Def.Module == ERelationModule::Marriage) && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Kin and Marriage kinds are labels toward a Person")); continue; }
 			// 国际关系（1g）：文明对文明
@@ -98,6 +100,9 @@ namespace
 			return false;
 		case ENetNodeKind::God:
 			if (const FGod* God = World.GetGods().Find(Node.AsGod())) { Out.Name = God->Name; return true; }
+			return false;
+		case ENetNodeKind::Organization:
+			if (World.Network.Organizations.IsValidIndex(Node.AsOrganization())) { Out.Name = World.Network.Organizations[Node.AsOrganization()].Name; return true; }
 			return false;
 		default:
 			return false;
@@ -419,5 +424,33 @@ void SerializeBooks(FArchive& Ar, FRelationNetwork& Network)
 void SerializeArchive(FArchive& Ar, FRelationNetwork& Network)
 {
 	XWArchive::SerializeSorted(Ar, Network.Archive);
+}
+
+void SerializeOrganizations(FArchive& Ar, FRelationNetwork& Network)
+{
+	Ar << Network.Organizations;   // 下标就是 Id，按顺序存
+}
+
+FNetNode CreateOrganization(FXWWorld& World, FName Kind, const FString& Name, FPersonHandle Founder)
+{
+	FNetOrganization& O = World.Network.Organizations.AddDefaulted_GetRef();
+	O.Id = World.Network.Organizations.Num() - 1;
+	O.Kind = Kind;
+	O.Name = Name;
+	O.Founder = Founder;
+	O.FoundedTurn = World.GetCurrentTurn();
+	return FNetNode::OfOrganization(O.Id);
+}
+
+const FNetOrganization* FindOrganization(const FXWWorld& World, FNetNode Node)
+{
+	const int32 Id = Node.AsOrganization();
+	return World.Network.Organizations.IsValidIndex(Id) ? &World.Network.Organizations[Id] : nullptr;
+}
+
+FNetOrganization* FindOrganizationMutable(FXWWorld& World, FNetNode Node)
+{
+	const int32 Id = Node.AsOrganization();
+	return World.Network.Organizations.IsValidIndex(Id) ? &World.Network.Organizations[Id] : nullptr;
 }
 }

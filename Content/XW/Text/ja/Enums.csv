@@ -870,6 +870,8 @@ Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
 Enum.EWorldEventKind.CivMet,新しい文明と出会う
 Enum.EWorldEventKind.Married,結婚
 Enum.EWorldEventKind.Divorced,離婚
+Enum.EWorldEventKind.FamilyFounded,一族を興す
+Enum.EWorldEventKind.FamilyHeadChanged,族長の交代
 Enum.EWorldEventKind.TradeRouteEnded,交易路の終了
 Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
 Enum.EWorldEventKind.TrialDone,神跡の試練

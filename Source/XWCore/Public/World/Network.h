@@ -46,6 +46,8 @@ enum class ERelationModule : uint8
 	Kin,
 	/** 婚姻：人对人，标签（配偶、前配偶、亡配偶、政治联姻；2a） */
 	Marriage,
+	/** 组织关系：人对组织，标签（家族成员、族长；第 2 步 2d，第 5 步政体的职位也放这里） */
+	Organization,
 
 	Num
 };
@@ -59,6 +61,8 @@ enum class ENetNodeKind : uint8
 	God,
 	/** 心境的对象：主体自己 */
 	Self,
+	/** 组织（家族；第 5 步还有元老院、王庭……）：Index = 组织表里的 Id（2d） */
+	Organization,
 
 	Num
 };
@@ -74,10 +78,12 @@ struct FNetNode
 	static FNetNode Of(FCivilizationHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::Civilization, H.Index, H.Generation } : FNetNode(); }
 	static FNetNode Of(FGodHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::God, H.Index, H.Generation } : FNetNode(); }
 	static FNetNode MakeSelf() { return FNetNode{ ENetNodeKind::Self, INDEX_NONE, 0 }; }
+	static FNetNode OfOrganization(int32 Id) { return Id != INDEX_NONE ? FNetNode{ ENetNodeKind::Organization, Id, 0 } : FNetNode(); }
 
 	bool IsSet() const { return Kind != ENetNodeKind::None; }
 	FPersonHandle AsPerson() const { return Kind == ENetNodeKind::Person ? FPersonHandle(Index, Generation) : FPersonHandle(); }
 	FCivilizationHandle AsCivilization() const { return Kind == ENetNodeKind::Civilization ? FCivilizationHandle(Index, Generation) : FCivilizationHandle(); }
+	int32 AsOrganization() const { return Kind == ENetNodeKind::Organization ? Index : INDEX_NONE; }
 	FGodHandle AsGod() const { return Kind == ENetNodeKind::God ? FGodHandle(Index, Generation) : FGodHandle(); }
 
 	friend bool operator==(const FNetNode& A, const FNetNode& B) { return A.Kind == B.Kind && A.Index == B.Index && A.Generation == B.Generation; }
@@ -255,19 +261,43 @@ struct FNetNodeName
 	}
 };
 
-/** 全世界的关系网络（`FXWWorld::Network`；关系簿与名字一段、旧账另一段进存档） */
+/** 一个组织（第 2 步 2d：家族；第 5 步政体的元老院、王庭也是）。在关系网络里是一个点（`FNetNode::OfOrganization(Id)`） */
+struct FNetOrganization
+{
+	int32 Id = INDEX_NONE;
+	/** 种类：Family（家族）…… */
+	FName Kind;
+	/** 名字（家族：「始祖名家」） */
+	FString Name;
+	/** 始祖 / 创立者 */
+	FPersonHandle Founder;
+	int32 FoundedTurn = 0;
+	/** 断绝了（家族里一个活人都没有）；记录留着 */
+	bool bEnded = false;
+
+	friend FArchive& operator<<(FArchive& Ar, FNetOrganization& O)
+	{
+		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded;
+		return Ar;
+	}
+};
+
+/** 全世界的关系网络（`FXWWorld::Network`；关系簿与名字一段、旧账另一段、组织表一段进存档） */
 struct FRelationNetwork
 {
 	TMap<FNetNode, FRelationBook> Books;
 	/** 旧账：主体 → 移出近期的来源（旧的在前）。平常不读 */
 	TMap<FNetNode, TArray<FArchivedRelationSource>> Archive;
 	TMap<FNetNode, FNetNodeName> Names;
+	/** 组织表（2d）：Id 就是下标，不删（断绝了也留着） */
+	TArray<FNetOrganization> Organizations;
 
 	void Reset()
 	{
 		Books.Reset();
 		Archive.Reset();
 		Names.Reset();
+		Organizations.Reset();
 	}
 };
 
@@ -349,4 +379,10 @@ namespace XWNetwork
 	/** 存档：关系簿与名字一段、旧账一段（`FXWWorld::SerializeState` 调） */
 	XWCORE_API void SerializeBooks(FArchive& Ar, FRelationNetwork& Network);
 	XWCORE_API void SerializeArchive(FArchive& Ar, FRelationNetwork& Network);
+	XWCORE_API void SerializeOrganizations(FArchive& Ar, FRelationNetwork& Network);
+
+	/** 建一个组织（2d），返回它在关系网络里的点 */
+	XWCORE_API FNetNode CreateOrganization(FXWWorld& World, FName Kind, const FString& Name, FPersonHandle Founder);
+	XWCORE_API const FNetOrganization* FindOrganization(const FXWWorld& World, FNetNode Node);
+	XWCORE_API FNetOrganization* FindOrganizationMutable(FXWWorld& World, FNetNode Node);
 }

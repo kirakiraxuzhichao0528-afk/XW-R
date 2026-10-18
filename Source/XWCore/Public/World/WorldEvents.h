@@ -60,6 +60,8 @@ enum class EWorldEventKind : uint8
 	PreachStarted,       // Person 开始对 City 传教（Civ = 传教者的文明，OtherCiv = 城的主人；外交听它查「承诺不对我传教」，重做落地 1g）
 	Married,             // Person 与 Other 结婚（Count 1 = 赐婚，算政治联姻；第 2 步 2b）
 	Divorced,            // Person 与 Other 离婚（2b）
+	FamilyFounded,       // Person 为始祖开了家族（Count = 组织 Id；2d）
+	FamilyHeadChanged,   // Person 当了族长，Other 是前一位（Count = 组织 Id；2d）
 	CivMet,              // Civ 第一次认识 OtherCiv（关系网络国际关系的身份「认识」，1g-3）
 	CityChangedHands,    // City 易主：Civ 新主、OtherCiv 原主；Count 1 = 攻下、2 = 解放、0 = 别的（倒戈、迁徙让出）；外交听它记关系值（1g）
 

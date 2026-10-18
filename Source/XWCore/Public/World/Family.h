@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/Network.h"
 
 class FXWWorld;
 struct FPerson;
@@ -12,7 +13,7 @@ struct FRandomStream;
 
 /**
  * ============================================================================
- * 家族：婚配（重做落地第 2 步 2b；卡片 LAND.Family）
+ * 家族：婚配（2b）、生孩子（2c）、家族组织（2d）（重做落地第 2 步；卡片 LAND.Family）
  * ============================================================================
  *
  * 血缘、婚姻的数据与读写口在亲属（`World/Kin.h`）；这里是「谁和谁结婚、什么时候离婚」的规则：
@@ -73,4 +74,25 @@ namespace XWFamily
 	 * 外观先随机，肤色、发色、眼色逐项随机取父或母（血统）
 	 */
 	XWCORE_API void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream);
+
+	// --- 家族组织（2d）：有了孙辈才开家族（用户定），以始祖的名字叫「某某家」，族长死后由最年长的成年子女接（不分男女） ---
+
+	/** 孩子随哪一方：序列高的父或母，一样高随父；只有一方就是那一方（第 5 步按政体改） */
+	XWCORE_API FPersonHandle GetLineParent(const FXWWorld& World, FPersonHandle Person);
+
+	/** 他在哪个家族（没有 → 空点） */
+	XWCORE_API FNetNode GetFamily(const FXWWorld& World, FPersonHandle Person);
+
+	/** 家族现在的族长（没有 → 空） */
+	XWCORE_API FPersonHandle GetFamilyHead(const FXWWorld& World, FNetNode Family);
+
+	/** 家族成员（活的死的都算），按句柄排序 */
+	XWCORE_API void GetFamilyMembers(const FXWWorld& World, FNetNode Family, TArray<FPersonHandle>& Out);
+
+	/**
+	 * 每年年头（配对之前）：① 入族 —— 没有家族的人，随的那一方有家族就入；② 开家族 —— 没有家族的人，
+	 * 随的那一方（父辈）和父辈随的那一方（祖辈）都没有家族、祖辈存在，就以祖辈为始祖开「祖辈名家」，
+	 * 把始祖和沿「随的那一方」往下的子孙都编进去；③ 补族长 —— 没有活着的族长就由最年长的成年成员当，一个活人都没有就断绝
+	 */
+	XWCORE_API void TickFamilies(FXWWorld& World);
 }

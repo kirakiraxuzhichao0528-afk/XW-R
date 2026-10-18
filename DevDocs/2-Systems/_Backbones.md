@@ -63,7 +63,7 @@
 | [LAND.CityGrowth](LAND/城市成长与领土.md) |  | 旧 |  | 写 |  |  |  | 旧 |
 | [LAND.Diplomacy](LAND/外交.md) |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
 | [LAND.Districts](LAND/区域与建筑.md) |  | 旧 |  |  |  |  |  | 旧 |
-| [LAND.Family](LAND/家族.md) | 读写 |  | 写 |  | 读写 |  |  |  |
+| [LAND.Family](LAND/家族.md) | 读写 |  | 读写 |  | 读写 |  |  |  |
 | [LAND.Governor](LAND/王与城主.md) |  |  | 写 |  |  |  |  |  |
 | [LAND.Improvements](LAND/改良.md) |  | 旧 |  |  |  |  |  |  |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  | 旧 |

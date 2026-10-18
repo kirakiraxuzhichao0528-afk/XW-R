@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/Family.h"
 #include "World/Kin.h"
 #include "World/Obedience.h"
 #include "World/BattleState.h"
@@ -1823,6 +1824,35 @@ namespace
 		XW_DEV_LOG(TEXT("Marry: %s | close kin %s"), XWKin::Marry(World, A, B, bPolitical, TEXT("Dev")) ? TEXT("ok") : TEXT("refused (someone is married, same person or gone)"), XWKin::IsCloseKin(World, A, B) ? TEXT("yes") : TEXT("no"));
 	}
 
+	/** 家族组织（2d）：他在哪个家族、始祖、族长、成员 */
+	void FamilyShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Family.Show <person>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FNetNode Family = XWFamily::GetFamily(World, Who);
+		const FNetOrganization* Org = XWNetwork::FindOrganization(World, Family);
+		if (!Org) { XW_DEV_LOG(TEXT("%s has no family (line parent %s)"), *XWNetwork::GetNodeName(World, FNetNode::Of(Who)), *XWNetwork::GetNodeName(World, FNetNode::Of(XWFamily::GetLineParent(World, Who)))); return; }
+		TArray<FPersonHandle> Members;
+		XWFamily::GetFamilyMembers(World, Family, Members);
+		TArray<FString> Names;
+		for (FPersonHandle H : Members) { Names.Add(XWNetwork::GetNodeName(World, FNetNode::Of(H)) + (World.GetEntities().FindPerson(H) ? TEXT("") : TEXT("(dead)"))); }
+		const FPersonHandle Head = XWFamily::GetFamilyHead(World, Family);
+		XW_DEV_LOG(TEXT("Family %s (id %d)%s | founder %s | head %s | members %s"), *Org->Name, Org->Id, Org->bEnded ? TEXT(" ended") : TEXT(""),
+			*XWNetwork::GetNodeName(World, FNetNode::Of(Org->Founder)), Head.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(Head)) : TEXT("-"), *FString::Join(Names, TEXT(", ")));
+	}
+
+	/** 家族组织（2d）：马上跑一次入族、开家族、补族长（不等年头） */
+	void FamilyTick(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		XWFamily::TickFamilies(World);
+		XW_DEV_LOG(TEXT("Families: %d organizations"), World.Network.Organizations.Num());
+	}
+
 	/** 家族（2b）：以玩家身份赐婚（走听令，按被赐婚的第一个人判；算政治联姻） */
 	void KinArrange(const TArray<FString>& Args)
 	{
@@ -3163,6 +3193,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevKinMarry, "XW.Kin.Marry", "Kin (2a): marries two people directly, or divorces one. Usage: XW.Kin.Marry <person> <person | divorce> [political]", KinMarry)
 	XW_DEV_COMMAND(GXWDevKinParent, "XW.Kin.Parent", "Kin (2a): records a parent (father if the parent is male, else mother). Usage: XW.Kin.Parent <child> <parent>", KinParent)
 	XW_DEV_COMMAND(GXWDevKinArrange, "XW.Kin.Arrange", "Family (2b): arranges a marriage as the player (obedience applies to the first person; counts as political). Usage: XW.Kin.Arrange <person> <person>", KinArrange)
+	XW_DEV_COMMAND(GXWDevFamilyShow, "XW.Family.Show", "Family (redo 2d): the person's family, founder, head and members. Usage: XW.Family.Show <person>", FamilyShow)
+	XW_DEV_COMMAND(GXWDevFamilyTick, "XW.Family.Tick", "Family (2d): runs joining, founding (needs three generations) and head filling now. Usage: XW.Family.Tick", FamilyTick)
 	XW_DEV_COMMAND(GXWDevObeyAnswer, "XW.Obey.Answer", "Answers the terms a person asked for, as the player (1e-3b). Usage: XW.Obey.Answer <person> <yes|no>", ObeyAnswer)
 	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)

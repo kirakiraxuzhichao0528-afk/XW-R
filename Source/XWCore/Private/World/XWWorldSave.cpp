@@ -139,6 +139,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWNetwork::SerializeBooks(Ar, Network);
 	Mark(TEXT("NetworkArchive"));   // 旧账单独一段（用户定）
 	XWNetwork::SerializeArchive(Ar, Network);
+	Mark(TEXT("Organizations"));   // 组织表（重做落地 2d：家族）—— 108 → 109
+	XWNetwork::SerializeOrganizations(Ar, Network);
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));

@@ -967,6 +967,8 @@ Enum.EWorldEventKind.CityChangedHands,城易主
 Enum.EWorldEventKind.CivMet,认识了新文明
 Enum.EWorldEventKind.Married,结婚
 Enum.EWorldEventKind.Divorced,离婚
+Enum.EWorldEventKind.FamilyFounded,开家族
+Enum.EWorldEventKind.FamilyHeadChanged,族长更替
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
 Enum.EWorldEventKind.TrialDone,闯神迹

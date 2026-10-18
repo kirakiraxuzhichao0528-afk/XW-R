@@ -38,6 +38,9 @@ RelationKinds.Spouse.Name,配偶者
 RelationKinds.ExSpouse.Name,元配偶者
 RelationKinds.LateSpouse.Name,亡き配偶者
 RelationKinds.PoliticalMarriage.Name,政略結婚
+RelationKinds.FamilyMember.Name,一族の者
+RelationKinds.FamilyHead.Name,族長
+Family.Name,{Founder}家
 RelationKinds.Joy.Name,喜び
 RelationKinds.Love.Name,恋慕
 RelationKinds.Lover.Name,恋人
