@@ -1,5 +1,5 @@
 {
- "Name": "g-c1-1 神赐术式框架：晋升要选本途径的神赐术式（选别的 / 不选报错），装进槽 1、合规检查不卸；几率按上限 × 投射 50%（40% → 20%，25~36% → 18%）；拿弓发动威压断念，减伤 −24%（48% 投射一半）、封技 2 回合不缩；空手兵种不符不发动但留在槽里；夺元余音拿剑（兵种对）照常发动（c6 接上之后，原来「待接的不发动」这一条已无待接术式可测）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c1-1 神赐术式框架：神赐术式在槽 1、合规检查不卸（重做落地 3c：晋升信徒不再选神赐，选神赐挪到 3c-2 主教；这里直接把石甲写成信徒、槽 1 放神赐）；几率按上限 × 投射 50%（40% → 20%，25~36% → 18%）；拿弓发动威压断念，减伤 −24%（48% 投射一半）、封技 2 回合不缩；空手兵种不符不发动但留在槽里；夺元余音拿剑（兵种对）照常发动（c6 接上之后，原来「待接的不发动」这一条已无待接术式可测）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
  "Systems": [
   "OUTER.Skills"
  ],
@@ -31,7 +31,11 @@
    },
    "InCity": "瞳城",
    "Divinity": 100,
-   "Capacity": 400
+   "Capacity": 400,
+   "Rank": "Believer",
+   "Skills": [
+    "Skill.200029"
+   ]
   },
   {
    "Id": "石乙",
@@ -131,76 +135,6 @@
   }
  ],
  "Steps": [
-  {
-   "Do": "District",
-   "City": "瞳城",
-   "Type": "HolySite",
-   "Tile": [
-    10,
-    11
-   ]
-  },
-  {
-   "Do": "Building",
-   "City": "瞳城",
-   "Building": "Shrine"
-  },
-  {
-   "Do": "GiveAppeasement",
-   "Civ": 0,
-   "Kind": "Balm.Springgem",
-   "Tier": "Common",
-   "Id": "泉"
-  },
-  {
-   "Do": "GiveAppeasement",
-   "Civ": 0,
-   "Kind": "Balm.Frostsoul",
-   "Tier": "Common",
-   "Id": "寒"
-  },
-  {
-   "Do": "Promote",
-   "Who": "石甲",
-   "City": "瞳城",
-   "GodSkill": "Skill.200692",
-   "Appeasements": [
-    "泉",
-    "寒"
-   ],
-   "Expect": "WrongGodSkill"
-  },
-  {
-   "Do": "Promote",
-   "Who": "石甲",
-   "City": "瞳城",
-   "Appeasements": [
-    "泉",
-    "寒"
-   ],
-   "Expect": "WrongGodSkill"
-  },
-  {
-   "Check": "VaultAppeasements",
-   "Civ": 0,
-   "Is": 2
-  },
-  {
-   "Do": "Promote",
-   "Who": "石甲",
-   "City": "瞳城",
-   "GodSkill": "Skill.200029",
-   "Appeasements": [
-    "泉",
-    "寒"
-   ],
-   "Expect": "Ok"
-  },
-  {
-   "Check": "Rank",
-   "Who": "石甲",
-   "Rank": "Believer"
-  },
   {
    "Check": "SlotSkill",
    "Who": "石甲",

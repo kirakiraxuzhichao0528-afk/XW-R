@@ -1073,9 +1073,9 @@ namespace
 	void PromoteCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 4)
+		if (!Mode || Args.Num() < 3)
 		{
-			XW_DEV_LOG(TEXT("Usage: XW.Promote <person> <city> <god skill> <#appeasement...> (a city of this civ with an altar: a citizen or standing on the altar tile; god skill by name or Id, see XW.GodSkills; appeasements by #index from XW.Vault, kinds per the pathway recipe)"));
+			XW_DEV_LOG(TEXT("Usage: XW.Promote <person> <city> <#appeasement...> (redo 3c: a citizen of that city of this civ; the city needs the Old Obelisk for Believer, a tier-1 Holy Site building for Priest; appeasements by #index from XW.Vault, first attribute = a primary attribute of the pathway, all kinds different)"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();
@@ -1086,11 +1086,8 @@ namespace
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		TArray<FItemHandle> Vault;
 		VaultOf(World, Person->Civilization, Vault);
-		const FNeutralSkillDef* GodSkill = XWSignatureSkills::FindGodSkill(FName(*Args[2]));
-		if (!GodSkill) { for (const FSignatureSkillDef& D : XWSignatureSkills::GetAll()) { if (D.Name == Args[2]) { GodSkill = XWSignatureSkills::FindGodSkill(D.Id); if (GodSkill) { break; } } } }   // 开发命令也认名字（T-2 再定）
-		if (!GodSkill) { XW_DEV_LOG(TEXT("Unknown god skill %s (see XW.GodSkills <person>)"), *Args[2]); return; }
 		TArray<FItemHandle> Pieces;
-		for (int32 i = 3; i < Args.Num(); ++i)
+		for (int32 i = 2; i < Args.Num(); ++i)
 		{
 			const int32 N = Args[i].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[i].Mid(1)) : INDEX_NONE;
 			if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("Capital vault has no %s (see XW.Vault for indexes)"), *Args[i]); return; }
@@ -1099,7 +1096,7 @@ namespace
 		float Raw[(int32)EAttribute::Num];
 		XWSequence::GetPromotionBonus(World, Who, Pieces, Raw);
 		const float Chance = XWSequence::GetPromotionChance(World, Who, Pieces);
-		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, GodSkill->Id, Pieces);
+		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, NAME_None, Pieces);
 		if (Result != EBreakthroughResult::Ok)
 		{
 			XW_DEV_LOG(TEXT("Promote: %s%s"), GetBreakthroughResultName(Result),
@@ -1113,8 +1110,8 @@ namespace
 		{
 			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
 		}
-		XW_DEV_LOG(TEXT("Promote: %s became %s (success %.1f%%) | %s | divinity %.0f, reason capacity %.0f | slot 1: %s"), *Person->Name, GetSequenceRankName(Person->Rank),
-			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity, *GodSkill->Name);
+		XW_DEV_LOG(TEXT("Promote: %s became %s (success %.1f%%) | %s | divinity %.0f, reason capacity %.0f"), *Person->Name, GetSequenceRankName(Person->Rank),
+			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity);
 		Mode->RefreshViewForDev();
 	}
 

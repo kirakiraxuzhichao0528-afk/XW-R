@@ -448,11 +448,10 @@ PolicyPanel.TopPolicyEmptySlot,政令：空き枠あり
 PolicyPanel.TopPolicyFree,政令：無料で替えられる
 PolicyPanel.TurnsDelta,{Turns} ターン
 PolicyPanel.Unlocked,解放済み
-PromotePanel.AnyKinds,異なる種類なら何でも
 PromotePanel.Appeasements,鎮め物
 PromotePanel.BonusLater,（鎮め物を選ぶと表示）
 PromotePanel.Cancel,取消（Esc）
-PromotePanel.EmptyPick,（空）首都の蔵に「{Kind}」（{Tier}）がない
+PromotePanel.EmptyPick,（空）首都の蔵に合う「{Tier}」の鎮め物がない（{Kind}）
 PromotePanel.GateDivinity,持っている神性：{Have}、関門 {Threshold}（昇格すると半分差し引かれる）{Lack}
 PromotePanel.GateDivinityLack,——足りない：もうしばらく貯める
 PromotePanel.GateOk,足りる
@@ -462,12 +461,11 @@ PromotePanel.GateShort,足りない
 PromotePanel.Gates,二つの関門
 PromotePanel.GodSkill,神賜術式（一つ選ぶ。選んだら替えられない）
 PromotePanel.InCity," · 「{City}」にて"
-PromotePanel.Need,「{Tier}」が {Count} 個必要：{Kinds}（一段上を使うと完璧な昇格になり四能力の上がり幅は大きいが、成功率が下がる）
-PromotePanel.NeedShrine,祭壇のある自国の都市の中（または祭壇のマスの上）にいる必要がある
+PromotePanel.Need,「{Tier}」が {Count} 個必要：第一属性が {Kinds}、種類はすべて別（一段上を使うと完璧な昇格になり四能力の上がり幅は大きいが、成功率が下がる）
+PromotePanel.NeedShrine,自分のいる都市で昇格する必要がある：都市に旧支配者のオベリスク（信徒へ）か聖地の一段目の建物（司祭へ）が要る
 PromotePanel.NoOption,首都の蔵にこの枠を埋められるものがない
 PromotePanel.NoPerson,その人はいない
 PromotePanel.NotOpen,この段の昇格はまだ開いていない
-PromotePanel.OtherKind,別の種類
 PromotePanel.Perfect,（完璧な昇格）
 PromotePanel.Pick,これを選ぶ
 PromotePanel.PickGodSkill,神賜術式を一つ選ぶ（選んだら替えられない）

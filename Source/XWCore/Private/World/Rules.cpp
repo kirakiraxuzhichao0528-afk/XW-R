@@ -45,7 +45,6 @@
 #include "World/AppeasementKinds.h"
 #include "World/EquipmentTypes.h"
 #include "World/Crafting.h"
-#include "World/PromotionRecipes.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
@@ -704,15 +703,13 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 
 namespace
 {
-	/** 首都库里给下一次晋升留的安抚物（e4，用户定甲）：本文明主神途径「凡人 → 初阶」配方里每种留 1 件配方品级的（句柄序第一件） */
+	/** 首都库里给下一次晋升留的安抚物（e4，用户定甲；重做落地 3c 按标签）：凡人 → 信徒那一份——配本文明主神途径（首项属性是主属性）、各不相同、品级正好的（句柄序） */
 	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock)
 	{
 		TSet<FItemHandle> Out;
 		const FName Pathway = XWCreeds::GetPathwayOf(World, Civ);
-		const FPromotionRecipeDef* Recipe = Pathway.IsNone() ? nullptr : XWPromotionRecipes::Find(ESequenceRank::Mortal, Pathway);
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Mortal);
-		if (!Recipe || !Cost) { return Out; }
-		TArray<FName> Want = Recipe->Kinds;
+		if (Pathway.IsNone() || !Cost) { return Out; }
 		TSet<FName> Used;
 		for (FItemHandle H : Stock)
 		{
@@ -720,13 +717,7 @@ namespace
 			const FItemInstance* It = World.Items.Find(H);
 			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
-			if (Recipe->Kinds.Num() > 0)
-			{
-				const int32 K = Want.IndexOfByKey(It->DefId);
-				if (K == INDEX_NONE) { continue; }
-				Want.RemoveAt(K);
-			}
-			else if (Used.Contains(It->DefId)) { continue; }
+			if (!XWSequence::FitsPathway(Pathway, It->DefId) || Used.Contains(It->DefId)) { continue; }
 			Used.Add(It->DefId);
 			Out.Add(H);
 		}
@@ -3403,15 +3394,13 @@ namespace
 
 	// ---- 晋升（e2） ----
 
-	/** 按这个人途径的配方，从首都库（句柄序）挑要吃的几件：只用配方要求的品级（不做完美晋升）；配方没写种类就挑互不相同的几种。凑不齐返回空 */
+	/** 按标签从首都库挑这次晋升的安抚物（重做落地 3c）：品级正好、首项属性是本途径主属性、种类各不相同（句柄序）；凑不齐返回空 */
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& Stock)
 	{
 		TArray<FItemHandle> Out;
 		const FName Pathway = World.GetPathwayOf(H);
-		const FPromotionRecipeDef* Recipe = Pathway.IsNone() ? nullptr : XWPromotionRecipes::Find(P.Rank, Pathway);
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
-		if (!Recipe || !Cost) { return Out; }
-		TArray<FName> Want = Recipe->Kinds;
+		if (Pathway.IsNone() || !Cost) { return Out; }
 		TSet<FName> Used;
 		for (FItemHandle I : Stock)
 		{
@@ -3419,17 +3408,8 @@ namespace
 			const FItemInstance* It = World.Items.Find(I);
 			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
-			if (Recipe->Kinds.Num() > 0)
-			{
-				const int32 K = Want.IndexOfByKey(It->DefId);
-				if (K == INDEX_NONE) { continue; }
-				Want.RemoveAt(K);
-			}
-			else
-			{
-				if (Used.Contains(It->DefId)) { continue; }
-				Used.Add(It->DefId);
-			}
+			if (!XWSequence::FitsPathway(Pathway, It->DefId) || Used.Contains(It->DefId)) { continue; }
+			Used.Add(It->DefId);
 			Out.Add(I);
 		}
 		if (Out.Num() != Cost->Count) { Out.Reset(); }
@@ -3437,21 +3417,34 @@ namespace
 	}
 
 	/**
-	 * 晋升（e2）：本文明有神坛的城里，市民就地晋升；每个文明每回合最多 1 人。候选 = 有途径（有信仰）、没倒下的人（城主、王也算），
-	 * 按配方从首都库挑好安抚物、神赐术式取本途径表里第一条，过 `CanPromote` 的里面挑理性容量最高的（同分按城登记序、市民名单序）
+	 * 王有多想先升他（N10，重做落地 3c，用户定甲，C0-13）：王本人 = 王的心气；别人 = 王对他的（信任 + 尊敬 + 在乎度）÷ 3，
+	 * 减去王对他「猜疑、竞争、仇恨度」里最强的一项。只读王自己心里的数（C1-05：候选人对王忠不忠心王看不到）
+	 */
+	float PromoteWish(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle King, FPersonHandle H)
+	{
+		if (!King.IsSet()) { return 0.0f; }
+		if (H == King) { return XWSerenity::GetCitizenMorale(World, King, Civ, King, FPersonHandle()); }
+		const float Plus = (XWBonds::GetEffective(World, King, TEXT("Trust"), H) + XWBonds::GetEffective(World, King, TEXT("Respect"), H) + XWBonds::GetCare(World, King, H)) / 3.0f;
+		const float Minus = FMath::Max3(XWBonds::GetEffective(World, King, TEXT("Suspicion"), H), XWBonds::GetEffective(World, King, TEXT("Rivalry"), H), XWBonds::GetGrudge(World, King, H));
+		return Plus - Minus;
+	}
+
+	/**
+	 * 晋升（e2；重做落地 3c）：本文明的城里市民就地晋升，每个文明每回合最多 1 人。候选 = 有途径、没倒下、首都库里凑得齐安抚物、过 `CanPromote` 的人；
+	 * 挑王最想升的（`PromoteWish`），一样再挑理性容量高的（同分按城登记序、市民名单序）
 	 */
 	void PromoteOne(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
 		if (!Capital.IsSet()) { return; }
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
 		TArray<FItemHandle> Stock;
 		XWItems::GetStoredIn(World, Capital, Stock);
 		Stock.Sort();
 		FPersonHandle Best;
 		FCityHandle BestCity;
 		TArray<FItemHandle> BestItems;
-		FName BestSkill;
-		float BestCapacity = -1.0f;
+		float BestWish = 0.0f, BestCapacity = 0.0f;
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)
@@ -3461,17 +3454,16 @@ namespace
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || P->IsIncapacitated() || P->ReasonCapacity <= BestCapacity) { continue; }
+				if (!P || P->IsIncapacitated()) { continue; }
+				const float Wish = PromoteWish(World, CivHandle, King, H);
+				if (Best.IsSet() && (Wish < BestWish || (Wish == BestWish && P->ReasonCapacity <= BestCapacity))) { continue; }
 				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
 				if (Items.Num() == 0) { continue; }
-				TArray<const FNeutralSkillDef*> Skills;
-				XWSignatureSkills::GetGodSkills(World.GetPathwayOf(H), Skills);
-				if (Skills.Num() == 0 || !Skills[0]) { continue; }
-				if (XWSequence::CanPromote(World, H, CityHandle, Skills[0]->Id, Items) != EBreakthroughResult::Ok) { continue; }
+				if (XWSequence::CanPromote(World, H, CityHandle, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }
 				Best = H;
 				BestCity = CityHandle;
 				BestItems = Items;
-				BestSkill = Skills[0]->Id;
+				BestWish = Wish;
 				BestCapacity = P->ReasonCapacity;
 			}
 		}
@@ -3481,22 +3473,16 @@ namespace
 		C.Issuer = Best;
 		C.City = BestCity;
 		C.Items = BestItems;
-		C.Id = BestSkill;
-		const FNeutralSkillDef* Skill = nullptr;
-		{
-			TArray<const FNeutralSkillDef*> Skills;
-			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Best), Skills);
-			Skill = Skills.Num() > 0 ? Skills[0] : nullptr;
-		}
-		C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Capacity"), XWText::Num(BestCapacity), TEXT("Items"), XWText::Int(BestItems.Num()), TEXT("Skill"), FText::FromString(Skill ? Skill->Name : BestSkill.ToString()));
+		const FCity* City = World.GetCities().Find(BestCity);
+		C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(BestWish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(BestItems.Num()));
 		IssueOne(World, Stats, C);
 	}
 
 	// ---- 装术式（e3） ----
 
 	/**
-	 * 凡人槽 1 空着的（在城里、在地图上都算）：本文明已解开的构筑术式里，按术式表顺序取第一条过 `XWSkillSlots::CanEquip` 的
-	 * （等级 ≤ 凡人上限、主手兵种对得上）；装上就不换（换了主手对不上，系统每回合会卸，下回合再装）
+	 * 构筑术式槽空着的（重做落地 3c：凡人没有槽，信徒 1 · 司祭 2；在城里、在地图上都算）：本文明已解开的构筑术式里，
+	 * 按术式表顺序取第一条他还没装、过 `XWSkillSlots::CanEquip` 的（等级 ≤ 上限、主手兵种对得上），装进第一个空槽；每人每回合一条
 	 */
 	void SlotMortalSkills(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -3512,17 +3498,22 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->Civilization != CivHandle || P->Rank != ESequenceRank::Mortal || !P->SkillSlots[0].IsNone()) { continue; }
+			if (!P || P->Civilization != CivHandle) { continue; }
+			int32 Slot = INDEX_NONE;
+			for (int32 S = 0; S < FMath::Min(GetSequenceConstructSlots(P->Rank), FPerson::SkillSlotCount); ++S) { if (P->SkillSlots[S].IsNone()) { Slot = S; break; } }
+			if (Slot == INDEX_NONE) { continue; }
 			for (FName Skill : Known)
 			{
-				if (XWSkillSlots::CanEquip(World, H, 0, Skill) != ESkillSlotResult::Ok) { continue; }
+				bool bHave = false;
+				for (int32 S = 0; S < FPerson::SkillSlotCount; ++S) { bHave |= P->SkillSlots[S] == Skill; }
+				if (bHave || XWSkillSlots::CanEquip(World, H, Slot, Skill) != ESkillSlotResult::Ok) { continue; }
 				const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 				FXWCommand C;
 				C.Verb = ECommandVerb::SlotSkill;
 				C.Issuer = H;
-				C.Slot = 0;
+				C.Slot = Slot;
 				C.Id = Skill;
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.SlotSkill"), TEXT("Skill"), FText::FromString(Def ? Def->Name : Skill.ToString()));
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.SlotSkill"), TEXT("Slot"), XWText::Int(Slot + 1), TEXT("Skill"), FText::FromString(Def ? Def->Name : Skill.ToString()));
 				IssueOne(World, Stats, C);
 				break;
 			}
@@ -3598,8 +3589,8 @@ namespace
 		return FString::Printf(TEXT("[%d, %d]"), O.Col, O.Row);
 	}
 
-	/** 精英在本城晋升要下的令（安抚物、神赐术式照 `PromoteOne` 的配法）；升不了返回 false */
-	bool ElitePromotion(const FXWWorld& World, FPersonHandle Elite, const FPerson& P, FCityHandle City, FXWCommand& Out, FString* OutSkillName = nullptr)
+	/** 精英在本城晋升要下的令（安抚物照 `PromoteOne` 的挑法，按标签；重做落地 3c 起不选神赐）；升不了返回 false */
+	bool ElitePromotion(const FXWWorld& World, FPersonHandle Elite, const FPerson& P, FCityHandle City, FXWCommand& Out)
 	{
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(P.Civilization);
 		if (!Capital.IsSet()) { return false; }
@@ -3608,16 +3599,11 @@ namespace
 		Stock.Sort();
 		const TArray<FItemHandle> Items = PickPromotionItems(World, Elite, P, Stock);
 		if (Items.Num() == 0) { return false; }
-		TArray<const FNeutralSkillDef*> Skills;
-		XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Elite), Skills);
-		if (Skills.Num() == 0 || !Skills[0]) { return false; }
-		if (XWSequence::CanPromote(World, Elite, City, Skills[0]->Id, Items) != EBreakthroughResult::Ok) { return false; }
+		if (XWSequence::CanPromote(World, Elite, City, NAME_None, Items) != EBreakthroughResult::Ok) { return false; }
 		Out.Verb = ECommandVerb::Promote;
 		Out.Issuer = Elite;
 		Out.City = City;
 		Out.Items = Items;
-		Out.Id = Skills[0]->Id;
-		if (OutSkillName) { *OutSkillName = Skills[0]->Name; }
 		return true;
 	}
 
@@ -3822,12 +3808,11 @@ namespace
 		// 晋升：能升才列
 		{
 			FXWCommand C;
-			FString SkillName;
-			if (ElitePromotion(World, Elite, *P, Home, C, &SkillName))
+			if (ElitePromotion(World, Elite, *P, Home, C))
 			{
 				FEliteOption O;
 				O.Kind = FEliteOption::EKind::Promote;
-				O.Text = XWText::Fmt(TEXT("Rule.Why.ElitePromote"), TEXT("City"), FText::FromString(City->Name), TEXT("Items"), XWText::Int(C.Items.Num()), TEXT("Skill"), FText::FromString(SkillName));
+				O.Text = XWText::Fmt(TEXT("Rule.Why.ElitePromote"), TEXT("City"), FText::FromString(City->Name), TEXT("Items"), XWText::Int(C.Items.Num()));
 				Out.Add(MoveTemp(O));
 			}
 		}

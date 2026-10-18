@@ -20,10 +20,10 @@ namespace XWSkillSlots
 namespace
 {
 	/** 凡人槽能装的最高等级；没填对 = Num（开局检查会报） */
-	ESkillGrade MortalMaxGrade(const FSkillSlotParams& Params)
+	ESkillGrade ConstructMaxGrade(const FSkillSlotParams& Params)
 	{
 		ESkillGrade Grade = ESkillGrade::Num;
-		XWData::FindEnumByName(Params.MortalMaxGrade.ToString(), &GetSkillGradeId, Grade);
+		XWData::FindEnumByName(Params.ConstructMaxGrade.ToString(), &GetSkillGradeId, Grade);
 		return Grade;
 	}
 
@@ -33,10 +33,10 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("SkillSlot parameters"), [](TArray<FString>& OutErrors)
 			{
-				if (MortalMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
+				if (ConstructMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
 				{
-					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.MortalMaxGrade must be D / C / B / A / S, got \"%s\""),
-						*XWParams::Get<FSkillSlotParams>().MortalMaxGrade.ToString()));
+					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.ConstructMaxGrade must be D / C / B / A / S, got \"%s\""),
+						*XWParams::Get<FSkillSlotParams>().ConstructMaxGrade.ToString()));
 				}
 			});
 		}
@@ -86,15 +86,15 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
-	if (Slot != 0) { return ESkillSlotResult::SlotClosed; }
-	if (Person->Rank != ESequenceRank::Mortal) { return ESkillSlotResult::NotMortal; }
+	if (Slot >= GetSequenceConstructSlots(Person->Rank)) { return ESkillSlotResult::SlotClosed; }   // 凡人没有槽；信徒 1 · 司祭 2（重做落地 3c，序列表）
+	if (!XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }   // 这一格是神赐术式，不能换
 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (!Civ) { return ESkillSlotResult::NoCivilization; }
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
-	if ((int32)Def->Grade > (int32)MortalMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
+	if ((int32)Def->Grade > (int32)ConstructMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
 
 	// 兵种门槛（规格 08：兵种只看主手武器）
@@ -119,8 +119,8 @@ ESkillSlotResult CanUnequip(const FXWWorld& World, FPersonHandle PersonHandle, i
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
 	if (Person->SkillSlots[Slot].IsNone()) { return ESkillSlotResult::EmptySlot; }
-	// 非凡者槽 1 的神赐术式：晋升时选定，不能卸（卸了也装不回去；用户 2026-10-04 定）
-	if (Slot == 0 && Person->Rank != ESequenceRank::Mortal && !XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }
+	// 神赐术式：选定了就不能卸（卸了也装不回去；用户 2026-10-04 定）
+	if (!XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }
 	return ESkillSlotResult::Ok;
 }
 
@@ -140,8 +140,8 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 		if (!Person || Person->IsMonster()) { return Removed; }   // 怪物的战法按物种表装，不查门槛（d4-a）
 		const FName Skill = Person->SkillSlots[Slot];
 		if (Skill.IsNone()) { continue; }
-		// 非凡者槽 1 的神赐术式：晋升时选定，不卸（兵种不符只是不发动）
-		if (Slot == 0 && Person->Rank != ESequenceRank::Mortal && !XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { continue; }
+		// 神赐术式不经装卸，不卸（兵种不符只是不发动；3c-2 定在主教的神赐槽）
+		if (!XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { continue; }
 
 		const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
 		if (Result == ESkillSlotResult::Ok) { continue; }

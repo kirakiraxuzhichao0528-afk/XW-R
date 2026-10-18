@@ -1,29 +1,109 @@
 {
- "Name": "e-3 装术式（e3）：打开规则兜底，甲解开三张 D 级图纸：迫近（阵战 | 突袭，要拿武器）、裂创（全）、浴血（全）。甲空空手、槽 1 空着；甲有已经手动装了浴血。过一回合规则给甲空装术式表里第一条能装的——迫近空手装不了，装裂创；甲有不动",
- "Systems": ["DRIVE.RuleAI", "OUTER.Skills"],
+ "Name": "e-3 装术式（e3）：打开规则兜底，甲解开三张 D 级图纸：迫近（阵战 | 突袭，要拿武器）、裂创（全）、浴血（全）。甲空空手、槽 1 空着；甲有已经手动装了浴血。过一回合规则给甲空装术式表里第一条能装的——迫近空手装不了，装裂创；甲有不动（重做落地 3c：凡人没有术式槽，甲空、甲有写成信徒，各 1 格）",
+ "Systems": [
+  "DRIVE.RuleAI",
+  "OUTER.Skills"
+ ],
  "Civs": 2,
  "RuleAI": true,
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲空", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲有", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲空",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Rank": "Believer"
+  },
+  {
+   "Id": "甲有",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Rank": "Believer"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200108" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200110" },
-  { "Do": "Cmd", "Who": "甲有", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200110" },
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲空", "Verb": "SlotSkill", "Source": "Rule", "Id": "Skill.200108", "Ok": true },
-  { "Check": "LogHas", "Who": "甲有", "Verb": "SlotSkill", "Source": "Rule", "Has": false },
-  { "Do": "EndTurn" },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200097"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200108"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200110"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲有",
+   "Verb": "SlotSkill",
+   "Slot": 0,
+   "Id": "Skill.200110"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲空",
+   "Verb": "SlotSkill",
+   "Source": "Rule",
+   "Id": "Skill.200108",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲有",
+   "Verb": "SlotSkill",
+   "Source": "Rule",
+   "Has": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

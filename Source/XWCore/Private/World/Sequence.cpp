@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "Entity/GodTypes.h"
+#include "Entity/DistrictTypes.h"
+#include "Entity/BuildingTypes.h"
 #include "Core/XWParams.h"
 #include "Entity/SequenceTable.h"
 #include "World/WorldEvents.h"
@@ -16,7 +19,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/AppeasementKinds.h"
-#include "World/PromotionRecipes.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
 #include "World/SkillSlots.h"
@@ -269,6 +271,50 @@ EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
 	return EBreakthroughResult::Ok;
 }
 
+void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out)
+{
+	Out.Reset();
+	const FPathwayDef* Def = XWPantheonContent::FindPathway(Pathway);
+	if (!Def) { return; }
+	TArray<int32> Order;   // 占比从高到低，一样高按属性序
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Order.Add(A); }
+	Order.StableSort([Def](int32 X, int32 Y) { return Def->AttributeShares[X] > Def->AttributeShares[Y]; });
+	for (int32 I = 0; I < FMath::Min(Def->PrimaryAttributeCount, Order.Num()); ++I) { Out.Add((EAttribute)Order[I]); }
+}
+
+bool FitsPathway(FName Pathway, FName AppeasementKind)
+{
+	const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(AppeasementKind);
+	if (!Kind || Kind->Attributes.Num() == 0) { return false; }
+	TArray<EAttribute> Primary;
+	GetPathwayPrimaryAttributes(Pathway, Primary);
+	return Primary.Contains(Kind->Attributes[0]);
+}
+
+bool CityHasPromotionSite(const FXWWorld& World, FCityHandle CityHandle, ESequenceRank Target)
+{
+	const FName Building = GetSequencePromoteBuilding(Target);
+	const FName District = GetSequencePromoteDistrict(Target);
+	if (Building.IsNone() && District.IsNone()) { return true; }
+	TArray<FDistrictHandle> Districts;
+	World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+	for (FDistrictHandle DH : Districts)
+	{
+		const FDistrict* D = World.GetDistricts().Find(DH);
+		if (!D) { continue; }
+		if (!Building.IsNone() && D->HasBuilding(Building)) { return true; }
+		if (!District.IsNone() && District == FName(GetDistrictTypeId(D->Type)))
+		{
+			for (const FDistrictBuilding& B : D->Buildings)   // 一级 = 没有前置的那栋
+			{
+				const FBuildingDef* Def = XWBuilding::Find(B.Id);
+				if (Def && Def->Prerequisite.IsNone()) { return true; }
+			}
+		}
+	}
+	return false;
+}
+
 EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
 	FName GodSkill, const TArray<FItemHandle>& Appeasements)
 {
@@ -277,35 +323,21 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	const FName Pathway = World.GetPathwayOf(Handle);
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
-
-	const FPromotionRecipeDef* Recipe = XWPromotionRecipes::Find(Person->Rank, Pathway);
+	const ESequenceRank Target = NextRank(Person->Rank);
+	if (Target >= ESequenceRank::Bishop) { return EBreakthroughResult::NotOpenYet; }   // 主教的条件在 3c-2，天使、准神挂到第 6 步以后
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
-	if (!Recipe || !Cost) { return EBreakthroughResult::NotOpenYet; }
+	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 
-	// --- 在哪：本文明有祭坛的城；市民，或站在祭坛那一格 ---
+	// --- 在哪：这个人是这座城的市民，城里有序列表写的那栋楼 / 那个区域的一级建筑（重做落地 3c） ---
 	const FCity* City = World.GetCities().Find(CityHandle);
-	int32 ShrineTile = INDEX_NONE;
-	if (City && City->Civilization == Person->Civilization)
-	{
-		TArray<FDistrictHandle> Districts;
-		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
-		for (FDistrictHandle DH : Districts)
-		{
-			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (D && D->HasBuilding(World.PromotionParams.Building)) { ShrineTile = D->TileIndex; break; }
-		}
-	}
-	if (ShrineTile == INDEX_NONE) { return EBreakthroughResult::NoShrine; }
-	if (World.GetCities().GetCityOf(Handle) != CityHandle && Person->TileIndex != ShrineTile)
-	{
-		return EBreakthroughResult::NotAtShrine;
-	}
+	if (!City || City->Civilization != Person->Civilization || World.GetCities().GetCityOf(Handle) != CityHandle) { return EBreakthroughResult::NotAtShrine; }
+	if (!CityHasPromotionSite(World, CityHandle, Target)) { return EBreakthroughResult::NoShrine; }
 
-	// --- 吃什么：首都库里的、不重复、品级对、种类对 ---
+	// --- 吃什么：首都库里的、不重复、品级对；按标签：首项属性是本途径的主属性，种类各不相同 ---
 	if (Appeasements.Num() != Cost->Count) { return EBreakthroughResult::WrongAppeasementCount; }
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
 	TSet<FItemHandle> Seen;
-	TArray<FName> Got;
+	TSet<FName> Kinds;
 	float Stored = 0.0f;
 	int32 Overtier = 0;
 	for (FItemHandle H : Appeasements)
@@ -321,33 +353,20 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		const int32 Over = (int32)It->Tier - (int32)Cost->Tier;   // 正好，或高一档（完美晋升）
 		if (Over < 0 || Over > 1) { return EBreakthroughResult::WrongAppeasementTier; }
 		Overtier += Over;
-		Got.Add(It->DefId);
+		if (!FitsPathway(Pathway, It->DefId) || Kinds.Contains(It->DefId)) { return EBreakthroughResult::WrongAppeasementKind; }
+		Kinds.Add(It->DefId);
 		Stored += It->StoredReason;
 	}
 	if (Overtier > World.PromotionParams.OvertierMaxPieces) { return EBreakthroughResult::WrongAppeasementTier; }
-	if (Recipe->Kinds.Num() > 0)
-	{
-		TArray<FName> Want = Recipe->Kinds;
-		Want.Sort(FNameLexicalLess());
-		Got.Sort(FNameLexicalLess());
-		if (Got != Want) { return EBreakthroughResult::WrongAppeasementKind; }
-	}
-	else if (TSet<FName>(Got).Num() != Got.Num())
-	{
-		return EBreakthroughResult::WrongAppeasementKind;   // 任意几种，但要各不相同
-	}
 
 	// --- 两道闸：容量算上这几件凝固的理性 ---
-	const ESequenceRank Target = NextRank(Person->Rank);
 	const float Threshold = GetDivinityThreshold(Target);
 	if (Person->ReasonCapacity + Stored < Threshold) { return EBreakthroughResult::NotEnoughReason; }
 	if (Person->GetHeldDivinity() < Threshold) { return EBreakthroughResult::NotEnoughDivinity; }
 	const ETrial Trial = GetRequiredTrial(Target);
 	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
-
-	// --- 神赐术式：本途径的一条（ER-6-11g c1）---
-	if (XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }
+	(void)GodSkill;   // 神赐术式主教时选（3c-2）；信徒、司祭不选
 	return EBreakthroughResult::Ok;
 }
 
@@ -436,10 +455,8 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const ESequenceRank Target = NextRank(World.GetEntities().FindPerson(Handle)->Rank);
 	ApplyBreakthrough(Handle, Target, World);
 
-	// --- 神赐术式装进槽 1（顶掉凡人时的构筑术式；之后不卸、不能换；ER-6-11g c1） ---
+	// 神赐术式主教时选（3c-2）；信徒、司祭只得序列、理性容量和四维加值
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	Person->SkillSlots[0] = GodSkill;
-	XWSkillSlots::RefreshWeaponFlags(World, Handle);   // c5c
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
@@ -449,9 +466,8 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Actual);
 	}
 	const FCity* City = World.GetCities().Find(CityHandle);
-	const FNeutralSkillDef* Skill = XWSignatureSkills::FindGodSkill(GodSkill);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s promoted at %s to %s: %s | god skill %s"), *Person->Name, City ? *City->Name : TEXT("?"),
-		GetSequenceRankName(Target), *Gains, Skill ? *Skill->Name : TEXT("?"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s promoted at %s to %s: %s"), *Person->Name, City ? *City->Name : TEXT("?"),
+		GetSequenceRankName(Target), *Gains);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::Promoted;

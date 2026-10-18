@@ -1,9 +1,9 @@
-﻿# 序列表（重做落地 3b；骨架 BONE.Sequence，`C1-13`：按序列分档的数只写在这里，每档一行）。2026-10-19 用户定（按新档重写，不从旧 8 档折算）。Rank 填序列的英文 Id；DivinityThreshold 晋升到这一阶要的神性，也是上一阶的持有上限（神的上限另算 9000）；Upkeep 每回合金币维护费；Clamor 打架的响动（响动最后做）；GarrisonWeight 驻军强度（倒戈）；MaxGearTier 最多穿到第几档装备（0 普通 · 1 优秀 · 2 无暇 · 3 完美 · 4 传说 · 5 神话）；Lifespan 寿命（岁，空 = 不老死；凡人是中值，另按 Aging.MortalVariance 浮动）；Quota 名额（每条途径、全世界、本阶及以上合计，空 = 不限）；Flying 会飞（Yes / No）
-Rank,DivinityThreshold,Upkeep,Clamor,GarrisonWeight,MaxGearTier,Lifespan,Quota,Flying
-Mortal,0,0.1,0.05,1,0,80,,No
-Believer,100,0.5,0.05,1.25,1,200,,No
-Priest,300,1.5,0.05,1.5,2,300,27,No
-Bishop,800,6,0.5,2,3,600,9,No
-Angel,1500,25,1,2.6,4,2000,3,Yes
-QuasiGod,2100,60,2,3,5,,1,Yes
-God,2100,0,4,3,5,,,Yes
+﻿# 序列表（重做落地 3b；骨架 BONE.Sequence，`C1-13`：按序列分档的数只写在这里，每档一行）。2026-10-19 用户定（按新档重写，不从旧 8 档折算）。Rank 填序列的英文 Id；DivinityThreshold 晋升到这一阶要的神性，也是上一阶的持有上限（神的上限另算 9000）；Upkeep 每回合金币维护费；Clamor 打架的响动（响动最后做）；GarrisonWeight 驻军强度（倒戈）；MaxGearTier 最多穿到第几档装备（0 普通 · 1 优秀 · 2 无暇 · 3 完美 · 4 传说 · 5 神话）；Lifespan 寿命（岁，空 = 不老死；凡人是中值，另按 Aging.MortalVariance 浮动）；Quota 名额（每条途径、全世界、本阶及以上合计，空 = 不限）；Flying 会飞（Yes / No）；PromoteBuilding 晋升到这一阶要所在的城有这栋楼（建筑 Id，只给独一无二的楼用）；PromoteDistrict 晋升到这一阶要所在的城有这个区域的一级建筑（区域 Id，一级 = 没有前置的那栋；重做落地 3c 用户定）；ConstructSlots 构筑术式槽几格（凡人没有，主教的神赐槽另算，3c）
+Rank,DivinityThreshold,Upkeep,Clamor,GarrisonWeight,MaxGearTier,Lifespan,Quota,Flying,PromoteBuilding,PromoteDistrict,ConstructSlots
+Mortal,0,0.1,0.05,1,0,80,,No,,,0
+Believer,100,0.5,0.05,1.25,1,200,,No,Monument,,1
+Priest,300,1.5,0.05,1.5,2,300,27,No,,HolySite,2
+Bishop,800,6,0.5,2,3,600,9,No,,,2
+Angel,1500,25,1,2.6,4,2000,3,Yes,,,2
+QuasiGod,2100,60,2,3,5,,1,Yes,,,2
+God,2100,0,4,3,5,,,Yes,,,2

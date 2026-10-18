@@ -139,9 +139,9 @@ Enum.EBreakthroughResult.Default,未知原因
 Enum.EBreakthroughResult.InvalidPerson,没有这个人
 Enum.EBreakthroughResult.NeedsTrait,准神必须容纳一份特质
 Enum.EBreakthroughResult.NoPathway,他没有途径（文明无主）
-Enum.EBreakthroughResult.NoShrine,不是本文明有祭坛的城
+Enum.EBreakthroughResult.NoShrine,城里没有晋升要的建筑（信徒：旧日方尖碑；司祭：圣地的一级建筑）
 Enum.EBreakthroughResult.NoTraitAvailable,没有可容纳的特质（没有古神就没有特质）
-Enum.EBreakthroughResult.NotAtShrine,人不在这座城里，也不在祭坛那一格
+Enum.EBreakthroughResult.NotAtShrine,人不是本国这座城的市民
 Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够
 Enum.EBreakthroughResult.NotEnoughReason,理性不够
 Enum.EBreakthroughResult.NotOpenYet,这一阶的晋升还没开放
@@ -150,7 +150,7 @@ Enum.EBreakthroughResult.PromotionFailed,完美晋升失败：安抚物没了，
 Enum.EBreakthroughResult.QuotaFull,这条途径的这一级名额满了
 Enum.EBreakthroughResult.TrialNotPassed,还没通过对应的试炼
 Enum.EBreakthroughResult.WrongAppeasementCount,安抚物件数不对
-Enum.EBreakthroughResult.WrongAppeasementKind,安抚物种类和配方不一样
+Enum.EBreakthroughResult.WrongAppeasementKind,安抚物的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,安抚物品级不对
 Enum.EBreakthroughResult.WrongGodSkill,没选神赐术式，或不是本途径的
 
@@ -808,7 +808,7 @@ Enum.ESkillSlotResult.EmptySlot,这个槽没装术式
 Enum.ESkillSlotResult.GradeTooHigh,等级太高
 Enum.ESkillSlotResult.NoCivilization,这个人没有文明
 Enum.ESkillSlotResult.NoPerson,没有这个人
-Enum.ESkillSlotResult.NotMortal,非凡者的槽 1 是晋升时选的神赐术式，不能换
+Enum.ESkillSlotResult.NotMortal,这一格是神赐术式，不能换
 Enum.ESkillSlotResult.NotUnlocked,本文明还没解开这条
 Enum.ESkillSlotResult.Ok,可以
 Enum.ESkillSlotResult.SlotClosed,这个槽还没开放

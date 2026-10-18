@@ -13,7 +13,6 @@
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/NeutralSkillPool.h"
-#include "World/PromotionRecipes.h"
 #include "World/Sequence.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
@@ -46,26 +45,23 @@ namespace
 		return P.TileIndex != INDEX_NONE ? World.GetCities().GetTileOwner(P.TileIndex) : FCityHandle();
 	}
 
-	/** 第 Slot 件要什么种类：配方写了种类就按顺序对应；犹格（空）任意 */
-	FName KindOfSlot(const FPromotionRecipeDef& Recipe, int32 Slot)
+	/** 本途径的主属性写成一串（「力量 / 智力」），标签说明用（重做落地 3c） */
+	FString PrimaryText(FName Pathway)
 	{
-		return Recipe.Kinds.IsValidIndex(Slot) ? Recipe.Kinds[Slot] : NAME_None;
+		TArray<EAttribute> Primary;
+		XWSequence::GetPathwayPrimaryAttributes(Pathway, Primary);
+		TArray<FString> Names;
+		for (EAttribute A : Primary) { Names.Add(GetAttributeName(A)); }
+		return FString::Join(Names, TEXT(" / "));
 	}
 
-	FString KindName(FName Kind)
-	{
-		const FItemDef* Def = XWItems::FindDef(Kind);
-		return Def ? Def->DisplayName : Kind.ToString();
-	}
-
-	/** 首都库里能顶第 Slot 件的：同种（犹格：别的件没用的种类）、品级正好或高一档、别的件没挑的 */
-	void Candidates(const FXWWorld& World, const FPerson& P, const FPromotionRecipeDef& Recipe, const FSequencePromotionDef& Cost,
+	/** 首都库里能顶第 Slot 件的：首项属性是本途径主属性、别的件没用的种类、品级正好或高一档、别的件没挑的（重做落地 3c 按标签） */
+	void Candidates(const FXWWorld& World, const FPerson& P, FName Pathway, const FSequencePromotionDef& Cost,
 		const FXWPromoteState& State, int32 Slot, TArray<FItemHandle>& Out)
 	{
 		Out.Reset();
 		TArray<FItemHandle> Stored;
 		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P.Civilization), Stored);
-		const FName Kind = KindOfSlot(Recipe, Slot);
 		TSet<FName> OtherKinds;
 		for (int32 I = 0; I < State.Picks.Num(); ++I)
 		{
@@ -79,7 +75,7 @@ namespace
 			if (!Def || Def->Category != XWItems::GetAppeasementCategory()) { continue; }
 			const int32 Over = (int32)It->Tier - (int32)Cost.Tier;
 			if (Over < 0 || Over > 1) { continue; }
-			if (!Kind.IsNone() ? It->DefId != Kind : OtherKinds.Contains(It->DefId)) { continue; }
+			if (!XWSequence::FitsPathway(Pathway, It->DefId) || OtherKinds.Contains(It->DefId)) { continue; }
 			if (State.Picks.Contains(H) && State.Picks.IndexOfByKey(H) != Slot) { continue; }
 			Out.Add(H);
 		}
@@ -93,7 +89,7 @@ FString XWPromotePanel::CanOpen(const FXWWorld& World, FPersonHandle H, bool& Ou
 	const FPerson* P = World.GetEntities().FindPerson(H);
 	if (!P) { return XWText::Str(TEXT("PromotePanel.NoPerson")); }
 	const FName Pathway = World.GetPathwayOf(H);
-	if (Pathway.IsNone() || P->Rank >= ESequenceRank::QuasiGod || !XWPromotionRecipes::Find(P->Rank, Pathway) || !XWSequencePromotion::FindFor(P->Rank)) { return XWText::Str(TEXT("PromotePanel.NotOpen")); }
+	if (Pathway.IsNone() || P->Rank >= ESequenceRank::Priest || !XWSequencePromotion::FindFor(P->Rank)) { return XWText::Str(TEXT("PromotePanel.NotOpen")); }   // 现在开放到司祭（主教 3c-2）
 	OutShow = true;
 	const EBreakthroughResult R = XWSequence::CanPromote(World, H, PromoteCityOf(World, *P, H), NAME_None, TArray<FItemHandle>());
 	if (R == EBreakthroughResult::NoShrine || R == EBreakthroughResult::NotAtShrine) { return XWText::Str(TEXT("PromotePanel.NeedShrine")); }
@@ -104,15 +100,14 @@ void XWPromotePanel::AutoPick(const FXWWorld& World, FXWPromoteState& State)
 {
 	const FPerson* P = World.GetEntities().FindPerson(State.Person);
 	const FName Pathway = World.GetPathwayOf(State.Person);
-	const FPromotionRecipeDef* Recipe = P ? XWPromotionRecipes::Find(P->Rank, Pathway) : nullptr;
 	const FSequencePromotionDef* Cost = P ? XWSequencePromotion::FindFor(P->Rank) : nullptr;
 	State.Picks.Reset();
-	if (!Recipe || !Cost) { return; }
+	if (!Cost) { return; }
 	State.Picks.SetNum(Cost->Count);
 	for (int32 Slot = 0; Slot < Cost->Count; ++Slot)
 	{
 		TArray<FItemHandle> Can;
-		Candidates(World, *P, *Recipe, *Cost, State, Slot, Can);
+		Candidates(World, *P, Pathway, *Cost, State, Slot, Can);
 		for (FItemHandle H : Can)   // 只自动挑品级正好的；完美晋升要玩家自己换（用户定）
 		{
 			if ((int32)World.Items.Find(H)->Tier == (int32)Cost->Tier) { State.Picks[Slot] = H; break; }
@@ -136,9 +131,8 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	Out = FXWPromoteData();
 	const FPerson* P = World.GetEntities().FindPerson(State.Person);
 	const FName Pathway = World.GetPathwayOf(State.Person);
-	const FPromotionRecipeDef* Recipe = P ? XWPromotionRecipes::Find(P->Rank, Pathway) : nullptr;
 	const FSequencePromotionDef* Cost = P ? XWSequencePromotion::FindFor(P->Rank) : nullptr;
-	if (!P || !Recipe || !Cost) { return; }
+	if (!P || !Cost) { return; }
 	Out.bValid = true;
 	const ESequenceRank Target = (ESequenceRank)FMath::Min((int32)P->Rank + 1, (int32)ESequenceRank::QuasiGod);
 	Out.City = PromoteCityOf(World, *P, State.Person);
@@ -163,10 +157,9 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	Out.GateOk.Add(bQuota);
 
 	// 安抚物
-	TArray<FString> Kinds;
-	for (const FName& K : Recipe->Kinds) { Kinds.Add(KindName(K)); }
+	const FString Primary = PrimaryText(Pathway);
 	Out.Need = XWText::Fmt(TEXT("PromotePanel.Need"), TEXT("Count"), XWText::Int(Cost->Count), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Cost->Tier)),
-		TEXT("Kinds"), FText::FromString(Kinds.Num() > 0 ? FString::Join(Kinds, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PromotePanel.AnyKinds"))));
+		TEXT("Kinds"), FText::FromString(Primary));
 	for (int32 Slot = 0; Slot < State.Picks.Num(); ++Slot)
 	{
 		FXWPromoteItemRow Row;
@@ -178,8 +171,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		}
 		else
 		{
-			const FName Kind = KindOfSlot(*Recipe, Slot);
-			Row.Label = XWText::Fmt(TEXT("PromotePanel.EmptyPick"), TEXT("Kind"), FText::FromString(Kind.IsNone() ? XWText::Str(TEXT("PromotePanel.OtherKind")) : KindName(Kind)), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Cost->Tier)));
+			Row.Label = XWText::Fmt(TEXT("PromotePanel.EmptyPick"), TEXT("Kind"), FText::FromString(Primary), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Cost->Tier)));
 		}
 		Out.Picks.Add(Row);
 	}
@@ -187,7 +179,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	if (Out.OpenSlot != INDEX_NONE)
 	{
 		TArray<FItemHandle> Can;
-		Candidates(World, *P, *Recipe, *Cost, State, Out.OpenSlot, Can);
+		Candidates(World, *P, Pathway, *Cost, State, Out.OpenSlot, Can);
 		TArray<int32> Counts;   // 同种同品级合成一行写 ×n；这一件挑的就在里面时用它（好标「已选」）
 		for (FItemHandle H : Can)
 		{
@@ -214,9 +206,9 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		}
 	}
 
-	// 神赐术式
+	// 神赐术式：主教时选（3c-2）；信徒、司祭不选
 	TArray<const FNeutralSkillDef*> GodSkills;
-	XWSignatureSkills::GetGodSkills(Pathway, GodSkills);
+	if (Target >= ESequenceRank::Bishop) { XWSignatureSkills::GetGodSkills(Pathway, GodSkills); }
 	for (const FNeutralSkillDef* S : GodSkills)
 	{
 		FXWPromoteSkillCard Card;
@@ -242,7 +234,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	Out.Preview = XWText::Fmt(TEXT("PromotePanel.PreviewLine"), TEXT("Chance"), FText::FromString(Out.Chance >= 1.0f ? XWText::Str(TEXT("CraftPanel.Certain")) : FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f)),
 		TEXT("Bonus"), FText::FromString(Bonus.Num() > 0 ? FString::Join(Bonus, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PromotePanel.BonusLater"))));
 	if (Valid.Num() < State.Picks.Num()) { Out.Why = XWText::Str(TEXT("CraftPanel.PicksIncomplete")); return; }
-	if (State.GodSkill.IsNone()) { Out.Why = XWText::Str(TEXT("PromotePanel.PickGodSkill")); return; }
+	if (Target >= ESequenceRank::Bishop && State.GodSkill.IsNone()) { Out.Why = XWText::Str(TEXT("PromotePanel.PickGodSkill")); return; }
 	const EBreakthroughResult R = XWSequence::CanPromote(World, State.Person, Out.City, State.GodSkill, State.Picks);
 	Out.bCanPromote = R == EBreakthroughResult::Ok;
 	Out.Why = Out.bCanPromote ? FString() : GetBreakthroughResultName(R);

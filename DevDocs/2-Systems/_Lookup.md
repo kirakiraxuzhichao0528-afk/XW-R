@@ -234,7 +234,6 @@
 | `XWCore:World/ProductionQueue` | [LAND.Production](LAND/生产.md) |
 | `XWCore:World/ProjectTypes` | [LAND.Projects](LAND/区域项目.md) |
 | `XWCore:World/Projects` | [LAND.Projects](LAND/区域项目.md) |
-| `XWCore:World/PromotionRecipes` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `XWCore:World/ProtagonistAbilities` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `XWCore:World/ProtagonistTruth` | [AGENT.Truth](AGENT/真理问答.md) |
 | `XWCore:World/ReasonPool` | [YOG.Reason](YOG/理性池.md) |
@@ -330,7 +329,6 @@
 | `Data/Portrait.csv` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `Data/ProgressTree.json` | [LAND.Progress](LAND/星位图.md) |
 | `Data/Projects.csv` | [LAND.Projects](LAND/区域项目.md) |
-| `Data/PromotionRecipes.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/Protagonist.json` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `Data/ProtagonistAbilities.csv` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `Data/RelationEvents.csv` | [BASE.Bonds](BASE/人际.md) |

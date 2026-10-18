@@ -96,7 +96,7 @@
 | [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
 | [AGENT.Protagonist](AGENT/主角能力.md) | 主角能力 | L3 |  | XWCore: World/ProtagonistAbilities | ProtagonistAbilities.csv<br>Protagonist.json | 保留 | 在跑 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 保留 | 在跑 |
-| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: World/PromotionRecipes<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>PromotionRecipes.csv<br>Params.csv#Promotion<br>Sequences.csv | 重做 | 在跑 |
+| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv | 重做 | 在跑 |
 | [AGENT.Treasure](AGENT/挖宝.md) | 挖宝 | L3 |  | XWCore: World/Treasure | Params.csv#Treasure | 删除 | 在跑 |
 | [AGENT.Trials](AGENT/神迹闯关.md) | 神迹闯关 | L3 |  | XWCore: World/LandmarkTrials | LandmarkTrialRewards.csv<br>Params.csv#LandmarkTrial | 删除 | 在跑 |
 | [AGENT.Truth](AGENT/真理问答.md) | 真理问答 | L3 | AGENT.Protagonist | XWCore: World/ProtagonistTruth | TruthQuestions.csv | 删除 | 在跑 |

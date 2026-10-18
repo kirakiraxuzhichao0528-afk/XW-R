@@ -1,69 +1,387 @@
 {
- "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完一下就轮到别人）、空过（不在交战）、处决（没轮到）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、当专家（没区域）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（没解开）/ 卸术式（槽不对 / 非凡者槽 1 的神赐术式不能卸）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
- "Systems": ["DRIVE.Commands", "BASE.Movement"],
+ "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完一下就轮到别人）、空过（不在交战）、处决（没轮到）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、当专家（没区域）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（凡人没有槽，重做落地 3c）/ 卸术式（槽不对 / 非凡者槽 1 的神赐术式不能卸）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
+ "Systems": [
+  "DRIVE.Commands",
+  "BASE.Movement"
+ ],
  "Civs": 2,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws", "Civic.Mysticism" ] } ],
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws",
+    "Civic.Mysticism"
+   ]
+  }
+ ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    12,
+    5
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "甲兵", "Civ": 0, "Tile": [ 8, 12 ], "Divinity": 100, "Attr": { "Strength": 15, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
-  { "Id": "乙A", "Civ": 1, "Tile": [ 9, 12 ], "Divinity": 100, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
-  { "Id": "甲信", "Civ": 0, "Tile": [ 11, 5 ], "Faith": 0, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 25, "Agility": 10 } },
-  { "Id": "甲开", "Civ": 0, "Tile": [ 5, 15 ] },
-  { "Id": "甲近", "Civ": 0, "Tile": [ 6, 6 ] },
-  { "Id": "乙开", "Civ": 1, "Tile": [ 15, 18 ] },
-  { "Id": "甲非凡", "Civ": 0, "Tile": [ 20, 20 ], "Rank": "Believer", "Skills": [ "Skill.200029" ] }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "Tile": [
+    8,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "Strength": 15,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
+   }
+  },
+  {
+   "Id": "乙A",
+   "Civ": 1,
+   "Tile": [
+    9,
+    12
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
+   }
+  },
+  {
+   "Id": "甲信",
+   "Civ": 0,
+   "Tile": [
+    11,
+    5
+   ],
+   "Faith": 0,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
+   }
+  },
+  {
+   "Id": "甲开",
+   "Civ": 0,
+   "Tile": [
+    5,
+    15
+   ]
+  },
+  {
+   "Id": "甲近",
+   "Civ": 0,
+   "Tile": [
+    6,
+    6
+   ]
+  },
+  {
+   "Id": "乙开",
+   "Civ": 1,
+   "Tile": [
+    15,
+    18
+   ]
+  },
+  {
+   "Id": "甲非凡",
+   "Civ": 0,
+   "Tile": [
+    20,
+    20
+   ],
+   "Rank": "Believer",
+   "Skills": [
+    "Skill.200029"
+   ]
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-
-  { "Do": "Cmd", "Who": "甲民", "Verb": "LeaveCity" },
-  { "Check": "OnMap", "Who": "甲民", "Is": true },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "LeaveCity", "Expect": "NotInCity" },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "EnterCity" },
-  { "Check": "InCity", "Who": "甲民", "City": "甲城", "Is": true },
-
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "Attack", "Tile": [ 9, 12 ] },
-  { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "Attack", "Tile": [ 9, 12 ], "Expect": "NotYourTurn" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "Pass", "Expect": "NotInBattle" },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "ExecuteFallen", "Target": "乙A", "Expect": "NotYourTurn" },
-
-  { "Do": "Cmd", "Who": "甲开", "Verb": "Improve", "Id": "Farm", "Expect": "OutsideTerritory" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "TileAction", "Id": "ClearWoods", "Expect": "NotUnlocked" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "TileAction", "Id": "Fly", "Expect": "UnknownAction" },
-  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 5, 17 ], "Map": "图1" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "Explore", "Item": "图1", "Expect": "NotOnSite" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "Trial", "Id": "Landmark.Nothing", "Expect": "NoLandmark" },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "Specialist", "City": "甲城", "Tile": [ 6, 5 ], "Expect": "NoDistrict" },
-
-  { "Do": "Cmd", "Who": "甲信", "Verb": "Preach", "City": "乙城" },
-  { "Check": "Preaching", "Who": "甲信", "Turns": 0 },
-  { "Do": "Cmd", "Who": "甲信", "Verb": "StopPreach" },
-  { "Do": "Cmd", "Who": "甲信", "Verb": "StopPreach", "Expect": "NotPreaching" },
-
-  { "Do": "Cmd", "Who": "甲民", "Verb": "Promote", "City": "甲城", "ExpectFail": true },
-  { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Bow", "Id": "甲弓" },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "Equip", "Item": "甲弓" },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "Unequip", "Slot": 0 },
-  { "Do": "Cmd", "Who": "甲民", "Verb": "Unequip", "Slot": 7, "Expect": "BadSlot" },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200097", "Expect": "NotUnlocked" },
-  { "Do": "Cmd", "Who": "甲兵", "Verb": "UnslotSkill", "Slot": 9, "Expect": "BadSlot" },
-  { "Do": "Cmd", "Who": "甲非凡", "Verb": "UnslotSkill", "Slot": 0, "Expect": "NotMortal" },
-
-  { "Do": "Cmd", "Who": "甲近", "Verb": "FoundCity", "Expect": "InTerritory" },
-  { "Do": "Place", "Who": "甲近", "Tile": [ 5, 8 ] },
-  { "Do": "Cmd", "Who": "甲近", "Verb": "FoundCity", "Expect": "TooClose" },
-  { "Do": "Cmd", "Who": "乙开", "Verb": "FoundCity", "Expect": "NotUnlocked" },
-  { "Do": "Cmd", "Who": "甲开", "Verb": "FoundCity" },
-  { "Check": "OnMap", "Who": "甲开", "Is": false },
-  { "Check": "CmdLog", "Who": "甲开", "Verb": "FoundCity", "Code": "Ok", "Role": "Person" },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "LeaveCity"
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲民",
+   "Is": true
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "LeaveCity",
+   "Expect": "NotInCity"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "EnterCity"
+  },
+  {
+   "Check": "InCity",
+   "Who": "甲民",
+   "City": "甲城",
+   "Is": true
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "Attack",
+   "Tile": [
+    9,
+    12
+   ]
+  },
+  {
+   "Check": "Divinity",
+   "Who": "乙A",
+   "Below": 99.9
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "Attack",
+   "Tile": [
+    9,
+    12
+   ],
+   "Expect": "NotYourTurn"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "Pass",
+   "Expect": "NotInBattle"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "ExecuteFallen",
+   "Target": "乙A",
+   "Expect": "NotYourTurn"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "Improve",
+   "Id": "Farm",
+   "Expect": "OutsideTerritory"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "TileAction",
+   "Id": "ClearWoods",
+   "Expect": "NotUnlocked"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "TileAction",
+   "Id": "Fly",
+   "Expect": "UnknownAction"
+  },
+  {
+   "Do": "TreasureSite",
+   "City": "甲城",
+   "Tile": [
+    5,
+    17
+   ],
+   "Map": "图1"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "Explore",
+   "Item": "图1",
+   "Expect": "NotOnSite"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "Trial",
+   "Id": "Landmark.Nothing",
+   "Expect": "NoLandmark"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "Specialist",
+   "City": "甲城",
+   "Tile": [
+    6,
+    5
+   ],
+   "Expect": "NoDistrict"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲信",
+   "Verb": "Preach",
+   "City": "乙城"
+  },
+  {
+   "Check": "Preaching",
+   "Who": "甲信",
+   "Turns": 0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲信",
+   "Verb": "StopPreach"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲信",
+   "Verb": "StopPreach",
+   "Expect": "NotPreaching"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "Promote",
+   "City": "甲城",
+   "ExpectFail": true
+  },
+  {
+   "Do": "GiveItem",
+   "Civ": 0,
+   "Category": "Equipment",
+   "Def": "Bow",
+   "Id": "甲弓"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "Equip",
+   "Item": "甲弓"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "Unequip",
+   "Slot": 0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲民",
+   "Verb": "Unequip",
+   "Slot": 7,
+   "Expect": "BadSlot"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "SlotSkill",
+   "Slot": 0,
+   "Id": "Skill.200097",
+   "Expect": "SlotClosed"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲兵",
+   "Verb": "UnslotSkill",
+   "Slot": 9,
+   "Expect": "BadSlot"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲非凡",
+   "Verb": "UnslotSkill",
+   "Slot": 0,
+   "Expect": "NotMortal"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲近",
+   "Verb": "FoundCity",
+   "Expect": "InTerritory"
+  },
+  {
+   "Do": "Place",
+   "Who": "甲近",
+   "Tile": [
+    5,
+    8
+   ]
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲近",
+   "Verb": "FoundCity",
+   "Expect": "TooClose"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙开",
+   "Verb": "FoundCity",
+   "Expect": "NotUnlocked"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "FoundCity"
+  },
+  {
+   "Check": "OnMap",
+   "Who": "甲开",
+   "Is": false
+  },
+  {
+   "Check": "CmdLog",
+   "Who": "甲开",
+   "Verb": "FoundCity",
+   "Code": "Ok",
+   "Role": "Person"
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

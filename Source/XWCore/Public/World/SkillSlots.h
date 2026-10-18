@@ -15,7 +15,7 @@ struct FNeutralSkillDef;
  *
  * 槽存在 `FPerson::SkillSlots`（4 个，下标 0 = 槽 1）。现在只开放一种：
  *
- *   凡人的槽 1：装本文明**已解开**的构筑术式，等级不高于 `MortalMaxGrade`（D）
+ *   构筑术式槽（重做落地 3c）：格数按序列表 `ConstructSlots`（凡人 0 · 信徒 1 · 司祭 2）；装本文明**已解开**的构筑术式，等级不高于 `ConstructMaxGrade`（D）；神赐术式不经装卸（3c-2 定在主教的神赐槽）
  *   兵种门槛（ER-6-11c e）：术式兵种是「全」谁都能装；否则主手武器的兵种要在术式的兵种列表里，空手只能装「全」
  *
  * 非凡者的槽 1 = 晋升时选的神赐术式（ER-6-11g c1）：不卸、不能换；主手兵种不符时保留但不发动。槽 2 / 3 等中阶。
@@ -29,8 +29,8 @@ struct FNeutralSkillDef;
 /** 术式槽的可调参数（数值在 `Params.csv` 的 SkillSlot 段） */
 struct FSkillSlotParams
 {
-	/** 凡人槽 1 能装的最高等级（填等级名，如 D） */
-	FName MortalMaxGrade;
+	/** 构筑术式槽能装的最高等级（填等级名，如 D；第 4 步按时代研究品级重做） */
+	FName ConstructMaxGrade;
 
 };
 
@@ -41,7 +41,7 @@ enum class ESkillSlotResult : uint8
 	NoCivilization,   // 「会不会」按文明算
 	BadSlot,          // 槽号不在 1 ~ 4
 	SlotClosed,       // 这个槽还没开放
-	NotMortal,        // 非凡者的槽 1 是神赐术式（旧 H-121）
+	NotMortal,        // 这一格是神赐术式，不能换（名字沿用；旧 H-121）
 	UnknownSkill,     // 中立构筑池里没有这条
 	GradeTooHigh,
 	NotUnlocked,      // 本文明还没解开这张图纸

@@ -15,7 +15,7 @@
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 14 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
-| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 10 | 3 |
+| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
 
 ## 交叉表
@@ -82,7 +82,7 @@
 | [LAND.Yields](LAND/产出.md) |  |  |  |  |  |  |  |  | 旧 |
 | [OUTER.Creeds](OUTER/万神殿信条.md) |  | 旧 |  |  |  |  |  |  |  |
 | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |  | 读 |  |  |  |  |  |  |  |
-| [OUTER.Skills](OUTER/术式.md) |  | 读 |  |  |  |  |  |  |  |
+| [OUTER.Skills](OUTER/术式.md) |  | 读 |  |  |  |  |  | 读 |  |
 | [YOG.CivBirth](YOG/文明诞生.md) |  |  |  | 写 | 写 | 读 |  |  | 旧 |
 | [YOG.DivineState](YOG/神的状态.md) |  |  |  |  | 读写 |  |  |  |  |
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  |  | 旧 |

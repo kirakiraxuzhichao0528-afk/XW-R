@@ -127,9 +127,9 @@ Enum.EBreakthroughResult.Default,不明な理由
 Enum.EBreakthroughResult.InvalidPerson,その人はいない
 Enum.EBreakthroughResult.NeedsTrait,準神は特質を一つ宿さなければならない
 Enum.EBreakthroughResult.NoPathway,途径がない（文明に主神がいない）
-Enum.EBreakthroughResult.NoShrine,自文明の祭壇のある都市ではない
+Enum.EBreakthroughResult.NoShrine,都市に昇格に必要な建物がない（信徒：旧支配者のオベリスク、司祭：聖地の一段目の建物）
 Enum.EBreakthroughResult.NoTraitAvailable,宿せる特質がない（旧神がいなければ特質もない）
-Enum.EBreakthroughResult.NotAtShrine,その人はこの都市の中にも祭壇のマスにもいない
+Enum.EBreakthroughResult.NotAtShrine,その人は自国のこの都市の住民ではない
 Enum.EBreakthroughResult.NotEnoughDivinity,体内の神性が足りない
 Enum.EBreakthroughResult.NotEnoughReason,理性が足りない
 Enum.EBreakthroughResult.NotOpenYet,この段の昇格はまだ開いていない
@@ -138,7 +138,7 @@ Enum.EBreakthroughResult.PromotionFailed,完璧な昇格に失敗：鎮め物は
 Enum.EBreakthroughResult.QuotaFull,この途径のこの段は定員に達している
 Enum.EBreakthroughResult.TrialNotPassed,対応する試練をまだ越えていない
 Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
-Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の種類が配合と違う
+Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の第一属性がこの途の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
 Enum.EBuildingAbility.Default,不明な能力
@@ -728,7 +728,7 @@ Enum.ESkillSlotResult.EmptySlot,この枠に術式は入っていない
 Enum.ESkillSlotResult.GradeTooHigh,等級が高すぎる
 Enum.ESkillSlotResult.NoCivilization,この人には文明がない
 Enum.ESkillSlotResult.NoPerson,その人はいない
-Enum.ESkillSlotResult.NotMortal,非凡者の枠 1 は昇格時に選んだ神賜術式で、替えられない
+Enum.ESkillSlotResult.NotMortal,この枠は神賜術式で、替えられない
 Enum.ESkillSlotResult.NotUnlocked,自文明はまだこれを解いていない
 Enum.ESkillSlotResult.Ok,可能
 Enum.ESkillSlotResult.SlotClosed,この枠はまだ開いていない

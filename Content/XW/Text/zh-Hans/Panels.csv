@@ -456,11 +456,10 @@ PolicyPanel.TopPolicyFree,政令：可免费换
 PolicyPanel.TurnsDelta,{Turns} 回合
 PolicyPanel.Unlocked,已解锁
 
-PromotePanel.AnyKinds,任意几种不同的
 PromotePanel.Appeasements,安抚物
 PromotePanel.BonusLater,（挑好安抚物后显示）
 PromotePanel.Cancel,取消（Esc）
-PromotePanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}）
+PromotePanel.EmptyPick,（空）首都库里没有合适的「{Tier}」安抚物（{Kind}）
 PromotePanel.GateDivinity,持有神性：{Have}，门槛 {Threshold}（晋升会扣掉一半）{Lack}
 PromotePanel.GateDivinityLack,——不够：再攒一阵
 PromotePanel.GateOk,够
@@ -470,12 +469,11 @@ PromotePanel.GateShort,不够
 PromotePanel.Gates,两道闸
 PromotePanel.GodSkill,神赐术式（选一条，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
-PromotePanel.Need,要 {Count} 件「{Tier}」：{Kinds}（高一档的算完美晋升，四维给得多，但会降成功率）
-PromotePanel.NeedShrine,要在本国有祭坛的城里（或站在祭坛那格上）
+PromotePanel.Need,要 {Count} 件「{Tier}」，首项属性是 {Kinds}，种类各不相同（高一档的算完美晋升，四维给得多，但会降成功率）
+PromotePanel.NeedShrine,要在自己所在的城里晋升：城里要有旧日方尖碑（晋升信徒）或圣地的一级建筑（晋升司祭）
 PromotePanel.NoOption,首都库里没有能顶这一件的
 PromotePanel.NoPerson,没有这个人
 PromotePanel.NotOpen,这一阶的晋升还没开放
-PromotePanel.OtherKind,别的种类
 PromotePanel.Perfect,（完美晋升）
 PromotePanel.Pick,选这条
 PromotePanel.PickGodSkill,选一条神赐术式（选定不能换）

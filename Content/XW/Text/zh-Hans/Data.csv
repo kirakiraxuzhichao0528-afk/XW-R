@@ -42,8 +42,8 @@ RelationKinds.PoliticalMarriage.Name,政治联姻
 RelationKinds.FamilyMember.Name,家族成员
 RelationKinds.FamilyHead.Name,族长
 Family.Name,{Founder}家
-UnlockTexts.Believer.Name,信徒的序列配方
-UnlockTexts.Believer.Text,公开凡人晋升信徒要的配方；有祭坛的城里可以晋升信徒
+UnlockTexts.Believer.Name,开放晋升信徒
+UnlockTexts.Believer.Text,凡人可以晋升信徒：所在的城要有旧日方尖碑，吃两件首项属性是本途径主属性的安抚物
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}之子）
 Name.DaughterOf,{Name}（{Father}之女）

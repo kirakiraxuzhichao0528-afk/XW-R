@@ -147,9 +147,6 @@ struct FSequenceParams
 /** 晋升吃安抚物给的四维（ER-6-11g a，数值在 `Params.csv` 的 Promotion 段；规则见资源表 §三） */
 struct FPromotionParams
 {
-	/** 在哪栋楼所在的城晋升（祭坛） */
-	FName Building;
-
 	/** 吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话 */
 	float TierCoverage[6];
 
@@ -199,13 +196,22 @@ namespace XWSequence
 	 */
 	XWCORE_API EBreakthroughResult BreakThrough(FPersonHandle Person, FXWWorld& World);
 
+	/** 途径的主属性：占比最高的 PrimaryAttributeCount 个（一样高按属性序） */
+	XWCORE_API void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out);
+
+	/** 这种安抚物配不配这条途径晋升（重做落地 3c，按标签 C0-12）：它的首项属性是途径主属性之一 */
+	XWCORE_API bool FitsPathway(FName Pathway, FName AppeasementKind);
+
+	/** 这座城有没有晋升到 Target 要的建筑（序列表 PromoteBuilding：有这栋楼；PromoteDistrict：有这个区域的一级建筑） */
+	XWCORE_API bool CityHasPromotionSite(const FXWWorld& World, FCityHandle City, ESequenceRank Target);
+
 	/**
-	 * 吃安抚物晋升（ER-6-11g a）能不能做。现在只开放凡人 → 初阶。
-	 *   在哪     本文明一座有祭坛的城；人是这座城的市民，或站在祭坛所在区域的格上
-	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`，种类看 `PromotionRecipes.csv`（空 = 任意几种不同的）；
+	 * 吃安抚物晋升能不能做（重做落地 3c）。现在开放凡人 → 信徒、信徒 → 司祭；主教在 3c-2，天使、准神挂到第 6 步以后（报 NotOpenYet）。
+	 *   在哪     人是本文明这座城的市民；城里有序列表写的那栋楼（信徒：旧日方尖碑）或那个区域的一级建筑（司祭：圣地）
+	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`；按标签：首项属性是本途径的主属性，种类各不相同；
 	 *            品级正好，或高一档（完美晋升，最多 `OvertierMaxPieces` 件）
 	 *   两道闸   理性容量 + 这几件凝固的理性 ≥ 门槛；持有神性 ≥ 门槛；名额
-	 *   神赐术式 一起选一条本途径的（`XWSignatureSkills::GetGodSkills`），成功后装进槽 1，不能换（ER-6-11g c1）
+	 *   神赐术式 主教时选（3c-2）；信徒、司祭不选，GodSkill 传空
 	 */
 	XWCORE_API EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Person, FCityHandle City,
 		FName GodSkill, const TArray<FItemHandle>& Appeasements);

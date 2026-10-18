@@ -41,8 +41,8 @@ RelationKinds.PoliticalMarriage.Name,政略結婚
 RelationKinds.FamilyMember.Name,一族の者
 RelationKinds.FamilyHead.Name,族長
 Family.Name,{Founder}家
-UnlockTexts.Believer.Name,信徒の序列の配合
-UnlockTexts.Believer.Text,凡人が信徒へ昇格するための配合を明かす。祭壇のある都市で信徒へ昇格できる
+UnlockTexts.Believer.Name,信徒への昇格を開く
+UnlockTexts.Believer.Text,凡人が信徒へ昇格できる：いる都市に旧支配者のオベリスクがあり、第一属性がこの途の主属性である鎮め物を二つ取り込む
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}の息子）
 Name.DaughterOf,{Name}（{Father}の娘）

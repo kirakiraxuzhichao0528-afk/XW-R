@@ -412,7 +412,7 @@ Rule.Why.EliteFoundCity,去 {Tile} 建城（城址分 {Raw}，离城 {Distance} 
 Rule.Why.EliteJoinExpedition,加入正在出征的队（{What}「{Target}」，现在 {Team} 人）
 Rule.Why.EliteLeadExpedition,带队{What}「{Target}」（{Tile}，那一群要 {Need} 人，队友照规则配）
 Rule.Why.ElitePreach,去「{City}」传教（离城 {Distance} 格，你的布道 {Preach}）
-Rule.Why.ElitePromote,在「{City}」晋升（吃 {Items} 件安抚物，神赐术式「{Skill}」）
+Rule.Why.ElitePromote,在「{City}」晋升（吃 {Items} 件安抚物）
 Rule.Why.EliteRescue,去 {Tile} 救倒下的「{Name}」（离城 {Distance} 格）
 Rule.Why.EliteStay,留在城里（当市民、专家照旧；到下次问你之前不派你出去）
 Rule.Why.EliteTrial,去闯神迹「{Landmark}」（{Tier} 档，第 {Stage} 关；和规则配的队友 {Team} 人一队，这一关预计成功率 {Chance}%）
@@ -465,7 +465,7 @@ Rule.Why.PreachHere,对「{City}」传教
 Rule.Why.PreachScore,，布道 {Preach}
 Rule.Why.PreachWalk,去「{City}」传教
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
-Rule.Why.Promote,理性容量 {Capacity}（候选里最高），吃配方的 {Items} 件安抚物，神赐术式「{Skill}」
+Rule.Why.Promote,王最想先升他（{Wish}，候选里最高），在「{City}」吃 {Items} 件安抚物
 Rule.Why.Purge,不过半，杀光保城
 Rule.Why.RepairFirst,改良被破坏，先修
 Rule.Why.RescueGo,"去 [{Col}, {Row}] 救倒下的「{Name}」"
@@ -481,7 +481,7 @@ Rule.Why.RouteInternational,国际路线
 Rule.Why.RouteInternationalInfiltrate,国际路线，渗透
 Rule.Why.ShootAfterMove,走过去以后打
 Rule.Why.ShootInRange,射程内有敌人，打
-Rule.Why.SlotSkill,槽 1 空着，装已解开的「{Skill}」（术式表里第一条能装的）
+Rule.Why.SlotSkill,槽 {Slot} 空着，装已解开的「{Skill}」（术式表里第一条能装的）
 Rule.Why.Specialist,到{District}当{Specialist}：{Why}
 Rule.Why.SpecialistBetter,当专家值 {Value}，比耕的那格与空着的最好一格（{Best}）强
 Rule.Why.SpecialistNoTile,当专家值 {Value}，没分到地（空着的最好一格 {Best}）

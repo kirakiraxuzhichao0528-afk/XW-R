@@ -172,7 +172,7 @@ Wonder,StonehengeConversionFaithPerTurn,17,巨石阵：皈依神启每回合加�
 Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神启的价格乘数（便宜 25%）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
-SkillSlot,MortalMaxGrade,D,凡人槽 1 能装的构筑术式最高等级（规格 05：成为初阶之前只能装 D 级）
+SkillSlot,ConstructMaxGrade,D,构筑术式槽能装的最高等级（重做落地 3c：凡人没有槽，原凡人槽 1 的上限给信徒、司祭的构筑槽；第 4 步按时代的研究品级重做）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备加值按品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（规格 08：每档 ×1.3）
 Equipment,UnarmedMaxArmorTier,5,空手能配到第几档防具（空手按射程 1 算，五档都能穿）
 Crafting,OvertierFailPerPiece,0.125,越级打造：每用一件高出保底一档的安抚物，成功率降多少（用户 2026-09-27 定 12.5%）
@@ -217,7 +217,6 @@ Faith,ConversionFaithPerTurn,9,皈依神启：没信仰的圣地专家每回合�
 Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）；犹格文明的城不到期
 Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
 Faith,YogUnrestIdentityPerYear,10,犹格文明的城信仰动荡期间，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度 5 改来）
-Promotion,Building,Shrine,在哪栋楼所在的城晋升（ER-6-11g a：祭坛）；人要是这座城的市民，或站在这栋楼所在区域的格上
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
 Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余每项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话

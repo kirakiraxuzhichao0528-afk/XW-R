@@ -311,7 +311,7 @@ namespace
 
 	void Visit(FSkillSlotParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("MortalMaxGrade"), P.MortalMaxGrade);
+		V.Field(TEXT("ConstructMaxGrade"), P.ConstructMaxGrade);
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
@@ -346,7 +346,6 @@ namespace
 
 	void Visit(FPromotionParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("Building"), P.Building);
 		V.Field(TEXT("TierCoverage"), P.TierCoverage);
 		V.Field(TEXT("TierHeadBonus"), P.TierHeadBonus);
 		V.Field(TEXT("TierOtherBonus"), P.TierOtherBonus);

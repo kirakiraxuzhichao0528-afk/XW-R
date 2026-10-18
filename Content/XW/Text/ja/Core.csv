@@ -400,7 +400,7 @@ Rule.Why.EliteFoundCity,{Tile} に都市を築きに行く（候補地の評価 
 Rule.Why.EliteJoinExpedition,出征中の隊に加わる（{What}「{Target}」、現在 {Team} 人）
 Rule.Why.EliteLeadExpedition,隊を率いて{What}「{Target}」（{Tile}、その群れには {Need} 人必要、仲間はルールで決める）
 Rule.Why.ElitePreach,「{City}」へ布教に行く（都市から {Distance} マス、あなたの説法 {Preach}）
-Rule.Why.ElitePromote,「{City}」で昇格する（鎮め物 {Items} 個を取り込み、神賜術式「{Skill}」）
+Rule.Why.ElitePromote,「{City}」で昇格する（鎮め物 {Items} 個を取り込む）
 Rule.Why.EliteRescue,{Tile} で倒れた「{Name}」を救いに行く（都市から {Distance} マス）
 Rule.Why.EliteStay,都市に残る（市民や専門家はそのまま。次に問われるまで送り出されない）
 Rule.Why.EliteTrial,神跡「{Landmark}」に挑みに行く（{Tier} 段、第 {Stage} 関。ルールで決めた仲間と {Team} 人の隊、この関の成功見込み {Chance}%）
@@ -453,7 +453,7 @@ Rule.Why.PreachHere,「{City}」に布教する
 Rule.Why.PreachScore,、説法 {Preach}
 Rule.Why.PreachWalk,「{City}」へ布教に行く
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 費用 {Cost} × {Times}
-Rule.Why.Promote,理性容量 {Capacity}（候補の中で最高）、配合の鎮め物 {Items} 個を取り込み、神賜術式「{Skill}」
+Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で鎮め物 {Items} 個を取り込む
 Rule.Why.Purge,過半数に届かないので、皆殺しにして都市を守る
 Rule.Why.RepairFirst,改良が破壊されたので先に修復する
 Rule.Why.RescueGo,"[{Col}, {Row}] で倒れた「{Name}」を救いに行く"
@@ -469,7 +469,7 @@ Rule.Why.RouteInternational,国際交易路
 Rule.Why.RouteInternationalInfiltrate,国際交易路、浸透
 Rule.Why.ShootAfterMove,歩いてから攻撃する
 Rule.Why.ShootInRange,射程内に敵がいるので攻撃する
-Rule.Why.SlotSkill,枠 1 が空いているので、解いた「{Skill}」を装着する（術式表で最初に装着できるもの）
+Rule.Why.SlotSkill,枠 {Slot} が空いているので、解いた「{Skill}」を装着する（術式表で最初に装着できるもの）
 Rule.Why.Specialist,{District}で{Specialist}になる：{Why}
 Rule.Why.SpecialistBetter,専門家としての価値 {Value}、耕しているマスや空いている最良のマス（{Best}）より高い
 Rule.Why.SpecialistNoTile,専門家としての価値 {Value}、割り当てられたマスがない（空いている最良のマス {Best}）

@@ -71,6 +71,12 @@ XWCORE_API int32 GetSequenceMaxGearTier(ESequenceRank Rank);
 XWCORE_API float GetSequenceLifespan(ESequenceRank Rank);
 /** 会飞（天使双翼起） */
 XWCORE_API bool CanSequenceFly(ESequenceRank Rank);
+/** 晋升到这一阶要所在的城有哪栋楼（独一无二的楼按 Id；没有 = None，重做落地 3c） */
+XWCORE_API FName GetSequencePromoteBuilding(ESequenceRank Rank);
+/** 晋升到这一阶要所在的城有哪个区域的一级建筑（区域英文 Id；没有 = None，3c） */
+XWCORE_API FName GetSequencePromoteDistrict(ESequenceRank Rank);
+/** 构筑术式槽几格（凡人 0；主教的神赐槽另算，3c） */
+XWCORE_API int32 GetSequenceConstructSlots(ESequenceRank Rank);
 XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）
 
 /**
