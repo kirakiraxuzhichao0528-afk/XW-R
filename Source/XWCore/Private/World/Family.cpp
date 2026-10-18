@@ -312,6 +312,7 @@ namespace
 		if (!Org || Org->bEnded || GetFamilyHead(World, Family).IsSet()) { return; }
 		TArray<FPersonHandle> Members;
 		GetFamilyMembers(World, Family, Members);
+		Members.Remove(Former);   // 死亡事件触发时去世的族长还在实体表里，不能让他接自己（第 2 步收尾场景 k-2 查出）
 		const FPersonHandle Next = FamEldestAdult(World, Members);
 		if (Next.IsSet())
 		{

@@ -1,0 +1,142 @@
+{
+ "Name": "k-1 饿死挑人（重做落地 2e N7，第 2 步收尾用户定加）：甲京是首都（城主甲王 = 王），甲城城主甲主不是王。甲主对甲亲好感 60、对甲疏没有交情。甲城存粮写成 −999 过一回合：饿死的是城主最不在乎的甲疏（甲亲、甲主都活着）。再断一次粮：只剩甲主和甲亲，城主自己排最后，饿死的是甲亲、甲主活着",
+ "Systems": [
+  "LAND.CityGrowth",
+  "BASE.Bonds"
+ ],
+ "Civs": 2,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲京",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    12
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲京"
+  },
+  {
+   "Id": "甲主",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲疏",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲亲",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲京",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲主"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Food",
+   "City": "甲京",
+   "Value": 999
+  },
+  {
+   "Do": "Food",
+   "City": "乙城",
+   "Value": 999
+  },
+  {
+   "Do": "Net",
+   "Who": "甲主",
+   "Kind": "Affection",
+   "Target": "甲亲",
+   "Value": 60
+  },
+  {
+   "Do": "Food",
+   "City": "甲城",
+   "Value": -999
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Dead",
+   "Who": "甲疏"
+  },
+  {
+   "Check": "Dead",
+   "Who": "甲亲",
+   "Is": false
+  },
+  {
+   "Check": "Dead",
+   "Who": "甲主",
+   "Is": false
+  },
+  {
+   "Do": "Food",
+   "City": "甲城",
+   "Value": -999
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Dead",
+   "Who": "甲亲"
+  },
+  {
+   "Check": "Dead",
+   "Who": "甲主",
+   "Is": false
+  }
+ ]
+}

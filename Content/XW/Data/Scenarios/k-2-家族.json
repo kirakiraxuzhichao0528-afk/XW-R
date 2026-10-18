@@ -1,0 +1,150 @@
+{
+ "Name": "k-2 家族（重做落地 2d，第 2 步收尾用户定加）：甲城里甲祖（50 岁）是甲父（30）、甲叔（28）的父亲，甲父是甲孙（5 岁，未成年）的父亲；甲王和他们没有亲属关系。记上父母时还没有家族；过一个年头开出以甲祖为始祖的家族（三代以上才开），甲祖、甲父、甲叔、甲孙都在里面，族长是甲祖，甲王不在。甲祖死了由最年长的成年子女甲父接；甲父死了，他唯一的孩子甲孙未成年当不了，由族里最年长的成年人甲叔接",
+ "Systems": [
+  "LAND.Family",
+  "BASE.Kin"
+ ],
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Age": 40
+  },
+  {
+   "Id": "甲祖",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Age": 50
+  },
+  {
+   "Id": "甲父",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Age": 30
+  },
+  {
+   "Id": "甲叔",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Age": 28
+  },
+  {
+   "Id": "甲孙",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Age": 5
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Food",
+   "City": "甲城",
+   "Value": 999
+  },
+  {
+   "Do": "Food",
+   "City": "乙城",
+   "Value": 999
+  },
+  {
+   "Do": "Parent",
+   "Who": "甲父",
+   "Target": "甲祖"
+  },
+  {
+   "Do": "Parent",
+   "Who": "甲叔",
+   "Target": "甲祖"
+  },
+  {
+   "Do": "Parent",
+   "Who": "甲孙",
+   "Target": "甲父"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲孙",
+   "None": true
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲孙",
+   "Founder": "甲祖",
+   "Head": "甲祖"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲父",
+   "Founder": "甲祖"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲叔",
+   "Founder": "甲祖"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲王",
+   "None": true
+  },
+  {
+   "Do": "Kill",
+   "Who": "甲祖"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲孙",
+   "Head": "甲父"
+  },
+  {
+   "Do": "Kill",
+   "Who": "甲父"
+  },
+  {
+   "Check": "Family",
+   "Who": "甲孙",
+   "Head": "甲叔"
+  }
+ ]
+}

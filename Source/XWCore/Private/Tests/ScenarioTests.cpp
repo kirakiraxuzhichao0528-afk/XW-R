@@ -6,6 +6,8 @@
 
 #include "Misc/AutomationTest.h"
 #include "World/Network.h"
+#include "World/Family.h"
+#include "World/Kin.h"
 #include "World/Stances.h"
 #include "World/BattleState.h"
 #include "Dom/JsonObject.h"
@@ -338,6 +340,8 @@ namespace XWScenario
 					if ((*Attr)->TryGetNumberField(GetAttributeId((EAttribute)A), Value)) { P.Attributes.Values[A] = (float)Value; }
 				}
 			}
+			double Age = 0.0;   // 年龄（重做落地第 2 步收尾：家族场景排长幼、未成年）；不写 = 不动
+			if (O.TryGetNumberField(TEXT("Age"), Age)) { P.Age = (int32)Age; }
 			double Divinity = 50.0;
 			O.TryGetNumberField(TEXT("Divinity"), Divinity);
 			P.BoundReason = (float)Divinity;
@@ -893,6 +897,13 @@ namespace XWScenario
 				? XWNetwork::SetLabel(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value > 0.0f, TEXT("Scenario"), FNetNode(), &Why)
 				: XWNetwork::SetValue(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value, TEXT("Scenario"), FNetNode(), &Why);
 			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("Net %s: %s"), *Kind.ToString(), Def ? *Why : TEXT("unknown kind"))); }
+		}
+		else if (Do == TEXT("Parent"))
+		{
+			// 记父母（重做落地第 2 步收尾）：{"Do":"Parent","Who":"孩子","Target":"父或母","Mother":false}；事由 Scenario
+			bool bMother = false;
+			S.TryGetBoolField(TEXT("Mother"), bMother);
+			if (!XWKin::SetParent(Run.World, Run.Get(Who), Run.Get(S.GetStringField(TEXT("Target"))), !bMother, TEXT("Scenario"))) { Run.Fail(Index, TEXT("Parent: cannot set ") + Who); }
 		}
 		else if (Do == TEXT("StoryOpinion"))
 		{
@@ -1951,6 +1962,29 @@ namespace XWScenario
 		{
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Run.World.BattleZones.Num() != Want) { Run.Fail(Index, FString::Printf(TEXT("battle areas expected %d, got %d"), Want, Run.World.BattleZones.Num())); }
+		}
+		else if (Check == TEXT("Family"))
+		{
+			// 家族（重做落地第 2 步收尾）：{"Check":"Family","Who":"人","Founder":"始祖","Head":"族长"}；{"Check":"Family","Who":"人","None":true} = 不在家族里
+			const FNetNode Family = XWFamily::GetFamily(Run.World, Run.Get(Who));
+			const FNetOrganization* Org = XWNetwork::FindOrganization(Run.World, Family);
+			bool bNone = false;
+			if (S.TryGetBoolField(TEXT("None"), bNone) && bNone)
+			{
+				if (Org) { Run.Fail(Index, FString::Printf(TEXT("%s expected no family, got %s"), *Who, *Org->Name)); }
+				return;
+			}
+			if (!Org) { Run.Fail(Index, Who + TEXT(" has no family")); return; }
+			FString Want;
+			if (S.TryGetStringField(TEXT("Founder"), Want) && Org->Founder != Run.Get(Want))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("%s family founder expected %s, got %s"), *Who, *Want, *XWNetwork::GetNodeName(Run.World, FNetNode::Of(Org->Founder))));
+			}
+			if (S.TryGetStringField(TEXT("Head"), Want))
+			{
+				const FPersonHandle Head = XWFamily::GetFamilyHead(Run.World, Family);
+				if (Head != Run.Get(Want)) { Run.Fail(Index, FString::Printf(TEXT("%s family head expected %s, got %s"), *Who, *Want, Head.IsSet() ? *XWNetwork::GetNodeName(Run.World, FNetNode::Of(Head)) : TEXT("none"))); }
+			}
 		}
 		else if (Check == TEXT("Downed") || Check == TEXT("Dead") || Check == TEXT("Rogue") || Check == TEXT("OnMap"))
 		{
