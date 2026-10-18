@@ -135,7 +135,6 @@ struct FUnitActionParams
 	 *    ⚠️ 但那是它自己的生产力量级，直接搬过来不对，等平衡时再校。
 	 */
 	float ClearBaseYield;
-	float ClearYieldPerEra;
 
 	/**
 	 * ⭐ 雨林同时给食物与生产力（文明6 真行为），森林只给生产力。

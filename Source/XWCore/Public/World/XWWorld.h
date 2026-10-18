@@ -58,6 +58,7 @@
 #include "World/Oracles.h"
 #include "World/Diplomacy.h"
 #include "World/Network.h"
+#include "World/Era.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
 #include "World/Rules.h"
@@ -102,9 +103,6 @@ struct FResearchTurnReport
 	/** 本回合研完的节点 */
 	TArray<FName> Completed;
 
-	/** ⭐ 本回合时代发生变化的文明（**可能是倒退**） */
-	TArray<FCivilizationHandle> EraChanged;
-
 	/** ⭐ 本回合新达成的尤里卡 / 鼓舞 */
 	TArray<FName> NewBoosts;
 
@@ -117,7 +115,6 @@ struct FResearchTurnReport
 	void Reset()
 	{
 		Completed.Reset();
-		EraChanged.Reset();
 		NewBoosts.Reset();
 		GovernmentChanged.Reset();
 		CardsSlotted = 0;
@@ -510,18 +507,6 @@ public:
 	/** ⭐ 一整局被强拆了几栋楼（M8.7-1）—— ⚠️ 拆楼会带走专家岗位 */
 	int32 GetForcedSaleCount() const { return ForcedSaleCount; }
 
-	/**
-	 * ⭐⭐ **世界时代** —— 所有文明个体时代的**中位数**（M4.3，2026-09-11）。
-	 *
-	 * ⚠️ 文明6 的世界时代是 R&F 引入的：⭐ 它与"你自己走到哪"是两个数，
-	 *    早于它的科技便宜 20%、晚于它的贵 20%（见 `GetEffectiveCost`）。
-	 *
-	 * ⭐ 取中位数而不是最高或平均：⚠️ 最高会被一个跑得飞快的文明拖着走，
-	 *    平均会被一堆刚出生的文明压住 —— 中位数问的是「大多数人走到哪了」。
-	 *
-	 * ⚠️ 一个文明都没有时返回 0。
-	 */
-	int32 GetWorldEra() const;
 
 	/** 某文明这一回合的总产出（各城累加） */
 	FYields ComputeCivilizationYields(FCivilizationHandle Civ) const;
@@ -899,6 +884,9 @@ public:
 	TMap<FPersonHandle, TArray<FModelMemory>> ModelMemory;
 	/** 关系网络（重做落地 1a）：每人一本关系簿、旧账、写关系时记下的名字；进存档。读写只走 `XWNetwork`（`World/Network.h`） */
 	FRelationNetwork Network;
+
+	/** 世界的时代（重做落地 3a：全世界共用、只进不退；骨架「时代表」，`XWEra`） */
+	FWorldEra Era;
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 
@@ -1389,7 +1377,7 @@ public:
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
 	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
 	// ⭐ 同日（重做落地 1b）：关系来源记起止回合（合并）、每条关系加计数（一起打过几仗、救过几次）—— 103 → 104。
-	static constexpr int32 SaveStateVersion = 110;   // 110：删人的罢工标记（重做落地 2e）；109：组织表（家族，重做落地 2d）；108：关系值、信仰摩擦进关系网络的国际关系，删厌战（重做落地 1g）；107：删皈依神启的回合计数（重做落地 1h）；106：听令的待答复条件（重做落地 1e-3b）；105：删城的忠诚度（1e-2b）
+	static constexpr int32 SaveStateVersion = 111;   // 111：世界时代，删每个文明的时代与屏障的兜底时代（重做落地 3a）；110：删人的罢工标记（重做落地 2e）；109：组织表（家族，重做落地 2d）；108：关系值、信仰摩擦进关系网络的国际关系，删厌战（重做落地 1g）；107：删皈依神启的回合计数（重做落地 1h）；106：听令的待答复条件（重做落地 1e-3b）；105：删城的忠诚度（1e-2b）
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

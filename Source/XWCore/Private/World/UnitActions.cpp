@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/UnitActions.h"
+#include "World/Era.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -240,16 +241,12 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	// ⭐⭐ 一次性产出**随时代递增**（文明6 真行为）——
 	//    ⚠️ 没有这一条的话「留着以后砍」永远是亏的，
 	//       而"什么时候砍"本来是这套动作里唯一的决策。
-	int32 Era = 0;
-	if (const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle))
-	{
-		Era = Civ->Progress.Era;
-	}
+	const float EraBonus = XWEra::GetCurrentRow(World).ClearYieldBonus;   // 时代表（重做落地 3a，`C1-15`）
 
 	const FUnitActionParams& Params = World.UnitActionParams;
 	// 巨陵（ER-6-9 9-c 重写，文明6 金字塔送建造者、多一次施工）：产出 +50%，只花 1 点移动力
 	const bool bPyramids = XWWonder::CivHas(World, CivHandle, TEXT("Pyramids"));
-	const float Total = (Params.ClearBaseYield + Params.ClearYieldPerEra * (float)Era) * (bPyramids ? 1.5f : 1.0f);
+	const float Total = (Params.ClearBaseYield + EraBonus) * (bPyramids ? 1.5f : 1.0f);
 
 	switch (Action)
 	{

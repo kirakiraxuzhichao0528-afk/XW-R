@@ -150,7 +150,6 @@
 | `XWCore:Movement/MovementRules` | [BASE.Movement](BASE/移动.md) |
 | `XWCore:Progress/BoostDetector` | [LAND.Progress](LAND/星位图.md) |
 | `XWCore:Progress/CivilizationProgress` | [LAND.Progress](LAND/星位图.md) |
-| `XWCore:Progress/EraTypes` | [LAND.Progress](LAND/星位图.md) |
 | `XWCore:Progress/PolicyContent` | [LAND.Policy](LAND/政体与政令.md) |
 | `XWCore:Progress/PolicySystem` | [LAND.Policy](LAND/政体与政令.md) |
 | `XWCore:Progress/PolicyTypes` | [LAND.Policy](LAND/政体与政令.md) |
@@ -199,6 +198,7 @@
 | `XWCore:World/EffectRules` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/EquipmentTypes` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `XWCore:World/Equipping` | [AGENT.Equipment](AGENT/装备与打造.md) |
+| `XWCore:World/Era` | [BASE.Era](BASE/时代.md) |
 | `XWCore:World/Experience` | [BASE.Experience](BASE/经历.md) |
 | `XWCore:World/Family` | [LAND.Family](LAND/家族.md) |
 | `XWCore:World/Governor` | [LAND.Governor](LAND/王与城主.md) |
@@ -300,6 +300,7 @@
 | `Data/DivineDecrees.csv` | [AGENT.Decrees](AGENT/神令.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/EquipmentSets.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
+| `Data/Eras.csv` | [BASE.Era](BASE/时代.md) |
 | `Data/Experiences.csv` | [BASE.Experience](BASE/经历.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/Improvements.csv` | [LAND.Improvements](LAND/改良.md) |

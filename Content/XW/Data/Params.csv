@@ -28,7 +28,6 @@ Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
 Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
 Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
 Policy,SwapCostBase,20,换一次卡的基础花费（金币，占位）
-Policy,SwapCostPerEra,10,每往前一个时代，换卡就贵一档
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,EraCostModifier,0.2,世界时代的价格修正（文明6 真规则，2026-09-11 查证）
 Vision,BaseSightRadius,2,基础视野半径
@@ -156,7 +155,6 @@ Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工
 Trade,PenetrationPerTurn,1.5,信仰渗透每回合削多少对方城市的忠诚度
 Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
-UnitAction,ClearYieldPerEra,10,砍伐 / 清除地貌的一次性产出每个时代加多少
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
 UnitAction,MarshFoodScale,1,排干沼泽只给食物
 AppeasementRoll,TierWeights,100 | 60 | 32 | 14 | 6 | 3,各品级的相对权重（从普通到神话）
@@ -166,7 +164,6 @@ Treasure,GrottoFailDivinityLoss,10,浅窟判定没过掉多少神性（全部进
 Treasure,FineChance,20,挖宝拿到之后是优秀的几率（百分数，否则普通；土穴只出普通。判定没过什么都拿不到）
 Treasure,BarrowWeight,0.5,陆地藏宝点开类型时古冢的权重（土穴 / 弃村 / 浅窟各 1；远古收尾盘点 R4 用户定减半）
 Treasure,BarrowGuardian,Monster.BarrowWarden,古冢守墓者的物种 Id（Monsters.csv；只在古冢旁出现，巢穴刷不出）
-Treasure,BarrowFlawlessFromEra,1,古冢从第几个时代起有几率出无暇（0 = 远古；之前只出优秀，用户定远古只出优秀）
 Treasure,BarrowFlawlessChance,20,到了那个时代古冢出无暇的几率（百分数，否则优秀；占位）
 Wonder,MaxDistanceFromCenter,3,市中心几格内能放
 Wonder,BorderTilesOnComplete,2,建成后本城城界多占几格

@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "World/Era.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
 #include "World/WorldMap.h"
@@ -293,18 +294,6 @@ bool IsBarrierUp(const FXWWorld& World)
 	return World.YogBarrier.bActive;
 }
 
-/** ⭐ 全球最高时代 —— ⚠️ 屏障是犹格立的，看的是**世界整体**走到哪儿了 */
-static int32 GetHighestEra(const FXWWorld& World)
-{
-	int32 Highest = 0;
-	World.GetEntities().ForEachCivilization(
-		[&Highest](FCivilizationHandle, const FCivilization& Civ)
-		{
-			Highest = FMath::Max(Highest, Civ.Progress.Era);
-		});
-	return Highest;
-}
-
 bool TickBarrier(FXWWorld& World)
 {
 	FYogBarrier& Barrier = World.YogBarrier;
@@ -336,7 +325,7 @@ bool TickBarrier(FXWWorld& World)
 	//   ⚠️⚠️ 没有这一条的话，一局里要是没人被养到古神，
 	//      **屏障永不撤、外神永远进不来** —— ⭐ 局面卡死且不报错。
 	if (Reason == EBarrierLiftReason::None
-		&& GetHighestEra(World) >= (int32)Barrier.FallbackEra)
+		&& XWEra::GetCurrentRow(World).bBarrierFalls)   // 时代表（重做落地 3a，用户定蒸汽）
 	{
 		Reason = EBarrierLiftReason::FallbackEra;
 	}

@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "Core/XWArchive.h"
-#include "Progress/EraTypes.h"
 #include "Progress/ProgressTree.h"
 
 /**
@@ -45,9 +44,6 @@ struct FCivilizationProgress
 	/** 已经达成的尤里卡 / 鼓舞 */
 	TSet<FName> AchievedBoosts;
 
-	/** 当前时代。⚠️ 会退 */
-	int32 Era = 0;
-
 	bool HasResearched(FName NodeId) const { return Researched.Contains(NodeId); }
 
 	bool HasBoost(FName NodeId) const { return AchievedBoosts.Contains(NodeId); }
@@ -76,7 +72,6 @@ struct FCivilizationProgress
 		}
 		XWArchive::SerializeSorted(Ar, P.Invested);
 		XWArchive::SerializeSorted(Ar, P.AchievedBoosts);
-		Ar << P.Era;
 		for (TArray<FName>& Queue : P.ResearchQueue) { Ar << Queue; }   // 研究队列（玩家介入 A-9b）—— 80 → 81
 		return Ar;
 	}
@@ -155,15 +150,6 @@ namespace XWProgress
 	 * ⚠️ 不在清单上又没有节点解锁的，一律锁着。内容在 `ProgressContent.cpp`。
 	 */
 	XWCORE_API bool IsAvailableFromStart(EUnlockType Type, FName Id);
-
-	/**
-	 * ⭐ 按三棵树的综合进度重算时代。
-	 *
-	 * ⚠️ **可逆** —— 节点被剥夺时时代会退。
-	 * @return 时代有没有变
-	 */
-	XWCORE_API bool RecomputeEra(FCivilizationProgress& Progress,
-		const FProgressTreeSet& Trees, const FProgressParams& Params);
 
 	/**
 	 * ⭐ 自动挑一个能研的节点（AI 与调试用）。

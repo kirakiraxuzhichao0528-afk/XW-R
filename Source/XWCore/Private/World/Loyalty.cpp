@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Loyalty.h"
+#include "World/Era.h"
 #include "World/Chronicle.h"
 #include "World/CityDefense.h"
 #include "World/Creeds.h"
@@ -33,7 +34,7 @@ namespace
 	bool HasDefender(const FCity& City, const FXWWorld& World)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
-		const bool bAncient = !Civ || Civ->Progress.Era <= 0;
+		const bool bAncient = !Civ || !XWEra::GetCurrentRow(World).bDefendersExtraordinaryOnly;   // 时代表（重做落地 3a）
 
 		for (FPersonHandle Citizen : City.Citizens)
 		{

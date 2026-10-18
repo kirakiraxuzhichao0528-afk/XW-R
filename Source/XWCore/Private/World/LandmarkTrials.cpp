@@ -60,7 +60,7 @@ namespace
 		{
 			const int32 Before = OutErrors.Num();
 			FLandmarkTrialReward R;
-			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Era")), R.Era, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, R.Era, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), R.Tier, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Appeasements")), R.Appeasements, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("FineChance")), R.FineChance, OutErrors);
@@ -100,7 +100,7 @@ namespace
 	{
 		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
-		const FLandmarkTrialReward* Reward = FindReward(Civ->Progress.Era, Tier);
+		const FLandmarkTrialReward* Reward = FindReward(XWEra::GetEra(World), Tier);
 		if (!Reward) { OutText = XWText::Str(TEXT("Trial.NoRewardTable")); return; }
 
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
@@ -287,7 +287,7 @@ FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team
 	return Out;
 }
 
-const FLandmarkTrialReward* FindReward(int32 Era, int32 Tier)
+const FLandmarkTrialReward* FindReward(EEra Era, int32 Tier)
 {
 	if (!Loaded())
 	{

@@ -323,5 +323,4 @@ struct FPolicyParams
 	float SwapCostBase;
 
 	/** 每往前一个时代，换卡就贵一档 */
-	float SwapCostPerEra;
 };

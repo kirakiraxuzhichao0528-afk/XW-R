@@ -3,23 +3,6 @@
 #include "Progress/CivilizationProgress.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetEraName(EEra Era)
-{
-	switch (Era)
-	{
-	case EEra::Ancient:     return XWText::Ptr(TEXT("Enum.EEra.Ancient"));
-	case EEra::Classical:   return XWText::Ptr(TEXT("Enum.EEra.Classical"));
-	case EEra::Medieval:    return XWText::Ptr(TEXT("Enum.EEra.Medieval"));
-	case EEra::Renaissance: return XWText::Ptr(TEXT("Enum.EEra.Renaissance"));
-	case EEra::Industrial:  return XWText::Ptr(TEXT("Enum.EEra.Industrial"));
-	case EEra::Modern:      return XWText::Ptr(TEXT("Enum.EEra.Modern"));
-	case EEra::Atomic:      return XWText::Ptr(TEXT("Enum.EEra.Atomic"));
-	case EEra::Information: return XWText::Ptr(TEXT("Enum.EEra.Information"));
-	case EEra::Future:      return XWText::Ptr(TEXT("Enum.EEra.Future"));
-	default:                return XWText::Ptr(TEXT("Enum.EEra.Default"));
-	}
-}
-
 int32 FCivilizationProgress::CountResearched(EProgressTree Tree,
 	const FProgressTreeSet& Trees) const
 {
@@ -55,9 +38,7 @@ float GetEffectiveCost(const FProgressNode& Node, const FCivilizationProgress& P
 	//   节点时代 > 世界时代   →  贵   20%   ⚠️ 领先的越往前越吃力
 	//   ```
 	//
-	//   ⭐ 世界时代是**所有文明个体时代的中位数**，不是某一家的进度。
-	//   ⚠️⚠️ 这是本作第一条真的用上时代的规则 ——
-	//      在此之前 `Progress.Era` 每回合照常重算，⭐ 而全库只有「外神逼近」读它。
+	//   ⭐ 世界时代 = 全世界共用的时代（重做落地 3a，`XWEra::GetEra`）；星位图重做时再定这条还要不要。
 	//
 	//   ⚠️ `WorldEra < 0` = 不修正（测试与不关心时代的调用点走这条）。
 	if (WorldEra >= 0)
@@ -230,89 +211,6 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 	}
 
 	return Progress.HasResearched(Node);
-}
-
-bool RecomputeEra(FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-	const FProgressParams& Params)
-{
-	// ⚠️⚠️ **2026-09-04 改真**（M6.2-1）。
-	//
-	//   旧实现是自己编的：
-	//       ~~时代 = 已研究节点总数 ÷ NodesPerEra~~
-	//
-	//   ⚠️ 而每个节点上**早就带着 `Era` 标签**，那段代码完全没看它 ——
-	//      ⭐ 真文明6 规则要的数据现成就有，只是没被用。
-	//
-	// 【⭐ 真文明6 的推进规则】（已核实）
-	//
-	//     进入新时代 = **拥有任一属于新时代的科技或市政**
-	//                  **或** 拥有当前时代的**全部**科技或市政
-	//
-	//   ⚠️ 时代得分 / 黄金时代是 R&F 的另一套系统，不掺进来。
-	//
-	// 【本作的两处扩展】
-	//   ⭐ 第三棵树（神学）；⭐ 时代**可逆**（文明6 不可逆）。
-
-	// --- ① 「拥有任一属于新时代的节点」---
-	int32 HighestOwned = 0;
-	for (FName Id : Progress.Researched)
-	{
-		if (const FProgressNode* Node = Trees.FindNode(Id))
-		{
-			HighestOwned = FMath::Max(HighestOwned, Node->Era);
-		}
-	}
-
-	// --- ② 「拥有当前时代的全部节点」---
-	//
-	//   ⚠️ 文明6 里这个"全部"是**按树**算的（全部科技 **或** 全部市政），
-	//      不是三棵树加起来一锅算。
-	//      ⭐ 一锅算的话，任何一棵树没点完就会把另外两棵拖住 ——
-	//         那等于把三棵树焊成了一棵。
-	int32 CompletedThrough = -1;
-	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
-	{
-		TArray<FName> Ids;
-		Trees.GetNodesOf((EProgressTree)TreeIndex, Ids);
-
-		// 这棵树里，从第 0 个时代往上，连续点满到哪一档
-		for (int32 Era = 0; Era < GetEraCount(); ++Era)
-		{
-			int32 Count = 0;
-			bool bAll = true;
-			for (FName Id : Ids)
-			{
-				const FProgressNode* Node = Trees.FindNode(Id);
-				if (!Node || Node->Era != Era) { continue; }
-
-				++Count;
-				if (!Progress.HasResearched(Id)) { bAll = false; break; }
-			}
-
-			// ⚠️ 一个**没有任何节点**的时代不算"点满了" ——
-			//    ⭐ 否则内容还没填的时代会白送一档，
-			//       而且是那种"数值自己往上跳、谁也没做错什么"的白送。
-			if (Count == 0 || !bAll) { break; }
-
-			CompletedThrough = FMath::Max(CompletedThrough, Era);
-		}
-	}
-
-	const int32 NewEra = FMath::Clamp(
-		FMath::Max(HighestOwned, CompletedThrough + 1), 0, GetEraCount() - 1);
-
-	// ⚠️ **可逆** —— 节点被剥夺时时代会退（L1-2，本作独有）。
-	//    ⭐ 这条现在是**自动成立**的：时代每次都从"已研究集合"重算，
-	//       集合变小，算出来的时代自然就小了。
-	//    而时代是神迹轨的解锁门槛（M3.5），
-	//    所以一个崩坏中的文明会**失去建神迹的资格**。
-	if (NewEra == Progress.Era)
-	{
-		return false;
-	}
-
-	Progress.Era = NewEra;
-	return true;
 }
 
 FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress,

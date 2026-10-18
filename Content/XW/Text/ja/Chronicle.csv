@@ -29,7 +29,7 @@ ChronicleText.WarDeclared,第 {Turn} ターン、「{Subject}」は「{Other}」
 ChronicleText.PeaceMade,第 {Turn} ターン、「{Subject}」と「{Other}」は和平を結んだ。
 ChronicleText.KingChanged,第 {Turn} ターン、{Subject}が「{Civ}」の王となった。
 ChronicleText.DirectionChanged,第 {Turn} ターン、「{Civ}」の王は方針を「{Other}」と定めた。
-ChronicleText.EraChanged,第 {Turn} ターン、「{Civ}」は{OldEra}から{Era}へと歩み入った。
+ChronicleText.EraChanged,第 {Turn} ターン、「{Civ}」の{Subject}の昇格により、世界は{OldEra}から{Era}へと歩み入った。
 ChronicleText.NotableDied,第 {Turn} ターン、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
 ChronicleText.Promoted,第 {Turn} ターン、「{Civ}」の{Subject}は{Rank}へ昇格した。
 ChronicleText.LandmarkCleared,第 {Turn} ターン、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。

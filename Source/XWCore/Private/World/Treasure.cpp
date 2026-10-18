@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Treasure.h"
+#include "World/Era.h"
 #include "World/WorldEvents.h"
 #include "World/Monsters.h"
 #include "World/AppeasementKinds.h"
@@ -276,9 +277,8 @@ namespace
 		EAppeasementTier Tier = EAppeasementTier::Common;
 		if (Site.Kind == ETreasureKind::Barrow)
 		{
-			// 古冢（R4）：优秀必得；到了 BarrowFlawlessFromEra 那个时代起有几率无暇（远古只出优秀，用户定）
-			const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-			const bool bFlawlessEra = Civ && Civ->Progress.Era >= World.TreasureParams.BarrowFlawlessFromEra;
+			// 古冢（R4）：优秀必得；时代表写了能出无暇的时代起有几率无暇（远古只出优秀，用户定；重做落地 3a）
+			const bool bFlawlessEra = XWEra::GetCurrentRow(World).bBarrowFlawless;
 			Tier = (bFlawlessEra && Roll(World) < World.TreasureParams.BarrowFlawlessChance / 100.0f) ? EAppeasementTier::Flawless : EAppeasementTier::Fine;
 			Detail = XWText::Str(TEXT("Treasure.GuardianDead"));
 		}

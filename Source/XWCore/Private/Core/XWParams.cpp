@@ -103,7 +103,6 @@ namespace
 	void Visit(FPolicyParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("SwapCostBase"), P.SwapCostBase);
-		V.Field(TEXT("SwapCostPerEra"), P.SwapCostPerEra);
 	}
 
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
@@ -275,7 +274,6 @@ namespace
 	void Visit(FUnitActionParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("ClearBaseYield"), P.ClearBaseYield);
-		V.Field(TEXT("ClearYieldPerEra"), P.ClearYieldPerEra);
 		V.Field(TEXT("RainforestFoodShare"), P.RainforestFoodShare);
 		V.Field(TEXT("MarshFoodScale"), P.MarshFoodScale);
 	}
@@ -293,7 +291,6 @@ namespace
 		V.Field(TEXT("FineChance"), P.FineChance);
 		V.Field(TEXT("BarrowWeight"), P.BarrowWeight);
 		V.Field(TEXT("BarrowGuardian"), P.BarrowGuardian);
-		V.Field(TEXT("BarrowFlawlessFromEra"), P.BarrowFlawlessFromEra);
 		V.Field(TEXT("BarrowFlawlessChance"), P.BarrowFlawlessChance);
 	}
 

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/Era.h"
 #include "World/Family.h"
 #include "World/Kin.h"
 #include "World/Obedience.h"
@@ -461,10 +462,29 @@ namespace
 			GrantWithPrereqs(Civ->Progress, Trees, FName(*Args[0]), Count);
 		}
 
-		XWProgress::RecomputeEra(Civ->Progress, Trees, World.ProgressParams);
 		World.RefreshKnowledge(CivHandle);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("%s unlocked %d nodes (the AI switches government next turn)"), *Civ->Name, Count);
+	}
+
+	// --- XW.Era（重做落地 3a）------------------------------------------------------
+
+	void EraCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (Args.Num() >= 1)
+		{
+			EEra Era = EEra::Ancient;
+			if (!XWData::FindEnumByName(Args[0], &GetEraId, Era)) { XW_DEV_LOG(TEXT("Usage: XW.Era [Ancient | Classical | Steam | Gods]")); return; }
+			XW_DEV_LOG(TEXT("Enter %s: %s"), GetEraId(Era), XWEra::Enter(World, Era, FPersonHandle()) ? TEXT("ok") : TEXT("not later than now"));
+		}
+		for (int32 E = 0; E < (int32)EEra::Num; ++E)
+		{
+			XW_DEV_LOG(TEXT("%s %s | entered turn %d by %s"), World.Era.Current == (EEra)E ? TEXT("*") : TEXT(" "), GetEraId((EEra)E), World.Era.EnteredTurn[E],
+				World.Era.EnteredByName[E].IsEmpty() ? TEXT("-") : *World.Era.EnteredByName[E]);
+		}
 	}
 
 	// --- XW.District / XW.Build --------------------------------------------------
@@ -3239,6 +3259,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
+	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
 	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)

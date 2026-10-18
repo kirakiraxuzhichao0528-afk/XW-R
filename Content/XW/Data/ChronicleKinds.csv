@@ -8,7 +8,7 @@ WarDeclared,Civ,2,Involved,No,Yes,
 PeaceMade,Civ,2,Involved,No,Yes,
 KingChanged,Person,2,Involved,No,Yes,
 DirectionChanged,Civ,1,Involved,No,Yes,
-EraChanged,Civ,2,Involved,No,Yes,
+EraChanged,World,3,World,Yes,Yes,
 NotableDied,Person,2,Involved,No,Yes,
 Promoted,Person,1,Involved,No,Yes,QuasiGod
 LandmarkCleared,World,2,Involved,No,Yes,

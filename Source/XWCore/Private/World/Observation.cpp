@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Observation.h"
+#include "World/Era.h"
 #include "World/BattleState.h"
 #include "World/Governor.h"
 #include "World/AppeasementTypes.h"
@@ -1440,7 +1441,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	Out.Treasury = Civ->Treasury;
 	Out.Yields = World.ComputeCivilizationYields(CivHandle);
 	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
-	Out.Era = Civ->Progress.Era;
+	Out.Era = (int32)XWEra::GetEra(World);   // 全世界共用的时代（重做落地 3a）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
 		const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)T);

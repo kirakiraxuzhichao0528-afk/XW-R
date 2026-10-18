@@ -15,7 +15,7 @@
 | [BASE.Data](../2-Systems/BASE/数据与参数.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Effects](../2-Systems/BASE/效果.md) | BASE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/BASE/实体表.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Era](../2-Systems/BASE/时代.md) | BASE | 未做 | 重做 | — | — |  |
+| [BASE.Era](../2-Systems/BASE/时代.md) | BASE | 部分 | 重做 | — | — |  |
 | [BASE.Experience](../2-Systems/BASE/经历.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Hex](../2-Systems/BASE/六边形网格.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Items](../2-Systems/BASE/道具.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |

@@ -390,15 +390,10 @@ Enum.EEquipSlot.Armor,防具
 Enum.EEquipSlot.MainHand,主手
 Enum.EEquipSlot.OffHand,副手
 Enum.EEra.Ancient,太古
-Enum.EEra.Atomic,原子力
 Enum.EEra.Classical,古典
 Enum.EEra.Default,不明な時代
-Enum.EEra.Future,未来
-Enum.EEra.Industrial,産業
-Enum.EEra.Information,情報
-Enum.EEra.Medieval,中世
-Enum.EEra.Modern,現代
-Enum.EEra.Renaissance,ルネサンス
+Enum.EEra.Steam,蒸気
+Enum.EEra.Gods,神々
 Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
 Enum.EExploreResult.Default,不明な理由
 Enum.EExploreResult.GuardianAlive,古塚の墓守がまだ生きている
@@ -872,6 +867,7 @@ Enum.EWorldEventKind.Married,結婚
 Enum.EWorldEventKind.Divorced,離婚
 Enum.EWorldEventKind.FamilyFounded,一族を興す
 Enum.EWorldEventKind.FamilyHeadChanged,族長の交代
+Enum.EWorldEventKind.EraChanged,時代の移り変わり
 Enum.EWorldEventKind.TradeRouteEnded,交易路の終了
 Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
 Enum.EWorldEventKind.TrialDone,神跡の試練

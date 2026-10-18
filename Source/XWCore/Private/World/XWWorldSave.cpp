@@ -141,6 +141,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWNetwork::SerializeArchive(Ar, Network);
 	Mark(TEXT("Organizations"));   // 组织表（重做落地 2d：家族）—— 108 → 109
 	XWNetwork::SerializeOrganizations(Ar, Network);
+	Mark(TEXT("Era"));   // 世界时代（重做落地 3a）—— 110 → 111
+	Ar << Era;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 	Mark(TEXT("DirtyAppealTiles"));

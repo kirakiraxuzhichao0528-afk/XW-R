@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProtagonistTruth.h"
+#include "World/Era.h"
 
 #include "Core/XWData.h"
 #include "Entity/AttributeTypes.h"
@@ -308,7 +309,7 @@ namespace
 				const FName Current = Civ->Progress.GetCurrentResearch(Tree);
 				const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 				if (!Node) { continue; }
-				const float Left = FMath::Max(0.0f, XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, World.GetWorldEra()) - Civ->Progress.GetInvested(Current));
+				const float Left = FMath::Max(0.0f, XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, (int32)XWEra::GetEra(World)) - Civ->Progress.GetInvested(Current));
 				const float Fuel = PerTurn.Get(Tree == EProgressTree::Technology ? EYieldType::Science : Tree == EProgressTree::Civic ? EYieldType::Culture : EYieldType::Divinity);
 				const int32 Turns = Fuel > 0.0f ? FMath::Max(1, FMath::CeilToInt(Left / Fuel)) : 999;
 				if (Turns <= Horizon) { S += XWText::Fmt(TEXT("Truth.FutureResearch"), TEXT("Civ"), FText::FromString(Civ->Name), TEXT("Turns"), XWText::Int(Turns), TEXT("Node"), FText::FromString(Node->DisplayName)); }

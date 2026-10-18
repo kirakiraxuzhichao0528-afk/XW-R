@@ -16,7 +16,7 @@
 | [BASE.Data](BASE/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
 | [BASE.Effects](BASE/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost |  | 重做 | 在跑 |
 | [BASE.Entity](BASE/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
-| [BASE.Era](BASE/时代.md) | 时代 | L2 |  |  |  | 重做 | 未做 |
+| [BASE.Era](BASE/时代.md) | 时代 | L2 |  | XWCore: World/Era | Eras.csv | 重做 | 部分 |
 | [BASE.Experience](BASE/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |
 | [BASE.Hex](BASE/六边形网格.md) | 六边形网格 | L0 |  | XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
 | [BASE.Items](BASE/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent |  | 保留 | 在跑 |
@@ -59,7 +59,7 @@
 | [LAND.Monsters](LAND/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>Params.csv#Monster | 重做 | 在跑 |
 | [LAND.Policy](LAND/政体与政令.md) | 政体与政令 | L3 | LAND.Progress | XWCore: Progress/PolicySystem<br>XWCore: Progress/PolicyTypes<br>XWCore: Progress/PolicyContent | Policies.json<br>Params.csv#Policy | 删除 | 在跑 |
 | [LAND.Production](LAND/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger |  | 重做 | 在跑 |
-| [LAND.Progress](LAND/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/BoostDetector<br>XWCore: Progress/EraTypes | ProgressTree.json<br>UnlockTexts.csv<br>Params.csv#Progress | 重做 | 在跑 |
+| [LAND.Progress](LAND/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/BoostDetector | ProgressTree.json<br>UnlockTexts.csv<br>Params.csv#Progress | 重做 | 在跑 |
 | [LAND.Projects](LAND/区域项目.md) | 区域项目 | L3 | LAND.Districts | XWCore: World/Projects<br>XWCore: World/ProjectTypes | Projects.csv | 删除 | 在跑 |
 | [LAND.Resources](LAND/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
 | [LAND.Serenity](LAND/民心.md) | 民心 | L3 | LAND.City | XWCore: World/Serenity | Params.csv#Serenity<br>MoraleTiers.csv | 保留 | 在跑 |

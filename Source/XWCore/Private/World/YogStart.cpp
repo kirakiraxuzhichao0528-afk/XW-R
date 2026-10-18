@@ -15,6 +15,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/ReasonPool.h"
 #include "World/WorldEvents.h"
+#include "World/Era.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -254,7 +255,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	World.AdamOffers = 0;
 	World.AdamOfferEras.Reset();
 	World.AdamChildrenBorn = 0;
-	if (const FCivilization* Born = World.GetEntities().FindCivilization(Civ)) { OfferAdamChild(World, Born->Progress.Era); }   // 开局那一个算这个时代的（C-4）
+	if (World.GetEntities().FindCivilization(Civ)) { OfferAdamChild(World, (int32)XWEra::GetEra(World)); }   // 开局那一个算这个时代的（C-4）
 	UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s born: %s founded the capital at tile %d"), *CityName, *Def.Name, Tile);
 	if (OutCiv) { *OutCiv = Civ; }
 	return EYogStartResult::Ok;
@@ -336,6 +337,17 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	}
 	if (OutPerson) { *OutPerson = Child; }
 	return EYogStartResult::Ok;
+}
+
+namespace
+{
+	/** 世界进入新时代：犹格文明已经在了就让亚当孕育一人（C-4；重做落地 3a 起按全世界的时代，听世界事件） */
+	void YogOnEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind == EWorldEventKind::EraChanged && FindYogCivilization(World).IsSet()) { OfferAdamChild(World, Event.Count); }
+	}
+
+	FXWEventListenerRegistrar GYogListener(&YogOnEvent, nullptr);
 }
 
 } // namespace XWYogStart

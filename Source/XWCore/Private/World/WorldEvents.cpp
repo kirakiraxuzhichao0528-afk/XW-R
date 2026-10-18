@@ -55,6 +55,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
 	case EWorldEventKind::FamilyFounded:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.FamilyFounded"));
 	case EWorldEventKind::FamilyHeadChanged:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.FamilyHeadChanged"));
+	case EWorldEventKind::EraChanged:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.EraChanged"));
 	default:                                   return TEXT("?");
 	}
 }
@@ -105,6 +106,7 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::Divorced: return TEXT("Divorced");
 	case EWorldEventKind::FamilyFounded: return TEXT("FamilyFounded");
 	case EWorldEventKind::FamilyHeadChanged: return TEXT("FamilyHeadChanged");
+	case EWorldEventKind::EraChanged: return TEXT("EraChanged");
 	default: return TEXT("?");
 	}
 }

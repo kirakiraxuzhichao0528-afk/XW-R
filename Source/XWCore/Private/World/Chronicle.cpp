@@ -8,7 +8,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/SequenceTable.h"
 #include "Dom/JsonObject.h"
-#include "Progress/EraTypes.h"
+#include "World/Era.h"
 #include "World/Diplomacy.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"

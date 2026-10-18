@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/Era.h"
 #include "Entity/LifeStage.h"
 #include "World/BattleState.h"
 
@@ -298,7 +299,7 @@ namespace
 					Value += W;
 					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString()); }
 				}
-				const float Cost = FMath::Max(1.0f, XWProgress::GetEffectiveCost(*Node, Civ.Progress, World.ProgressParams, World.GetWorldEra()));
+				const float Cost = FMath::Max(1.0f, XWProgress::GetEffectiveCost(*Node, Civ.Progress, World.ProgressParams, (int32)XWEra::GetEra(World)));
 				const float Score = Value / Cost;
 				if (!Best || Score > BestScore || (Score == BestScore && Cost < BestCost))
 				{

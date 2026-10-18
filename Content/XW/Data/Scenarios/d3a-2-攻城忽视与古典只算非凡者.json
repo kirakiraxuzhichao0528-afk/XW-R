@@ -1,6 +1,8 @@
 {
- "Name": "d3a-2 攻城（垒石）忽视 20、破垣再 5；古典以后城防候选只算非凡者",
- "Systems": ["BASE.CityDefense"],
+ "Name": "d3a-2 攻城（垒石）忽视 20、破垣再 5；远古时城防候选算凡人，世界进入古典以后只算非凡者（重做落地 3a：时代全世界共用，改成先远古后古典）",
+ "Systems": [
+  "BASE.CityDefense"
+ ],
  "Civs": 3,
  "CivSetup": [
   {
@@ -8,10 +10,6 @@
    "Unlock": [
     "Tech.Masonry"
    ]
-  },
-  {
-   "Civ": 2,
-   "Era": 1
   }
  ],
  "Cities": [
@@ -106,6 +104,15 @@
    "Check": "Defender",
    "City": "城甲",
    "Is": "守A"
+  },
+  {
+   "Do": "Era",
+   "Era": "Classical"
+  },
+  {
+   "Check": "Defender",
+   "City": "城甲",
+   "Is": "(none)"
   },
   {
    "Check": "Defender",

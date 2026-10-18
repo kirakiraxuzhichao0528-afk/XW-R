@@ -62,6 +62,7 @@ enum class EWorldEventKind : uint8
 	Divorced,            // Person 与 Other 离婚（2b）
 	FamilyFounded,       // Person 为始祖开了家族（Count = 组织 Id；2d）
 	FamilyHeadChanged,   // Person 当了族长，Other 是前一位（Count = 组织 Id；2d）
+	EraChanged,          // 世界进入新时代：Count = 新时代（EEra），Person = 是谁的晋升带进来的（重做落地 3a）
 	CivMet,              // Civ 第一次认识 OtherCiv（关系网络国际关系的身份「认识」，1g-3）
 	CityChangedHands,    // City 易主：Civ 新主、OtherCiv 原主；Count 1 = 攻下、2 = 解放、0 = 别的（倒戈、迁徙让出）；外交听它记关系值（1g）
 

@@ -106,7 +106,6 @@ struct FTreasureParams
 	FName BarrowGuardian;
 
 	/** 古冢从第几个时代起有几率出无暇（之前只出优秀；0 = 远古） */
-	int32 BarrowFlawlessFromEra;
 
 	/** 到了那个时代，古冢出无暇的几率（百分数，否则优秀） */
 	float BarrowFlawlessChance;

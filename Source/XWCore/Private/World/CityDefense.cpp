@@ -8,7 +8,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Progress/EraTypes.h"
+#include "World/Era.h"
 #include "Progress/CivilizationProgress.h"
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
@@ -38,7 +38,7 @@ void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPerson
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return; }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-	const bool bOnlyExtraordinary = Civ && Civ->Progress.Era >= (int32)EEra::Classical;   // 进入古典以后只算非凡者
+	const bool bOnlyExtraordinary = Civ && XWEra::GetCurrentRow(World).bDefendersExtraordinaryOnly;   // 时代表（重做落地 3a）：古典起只算非凡者
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);

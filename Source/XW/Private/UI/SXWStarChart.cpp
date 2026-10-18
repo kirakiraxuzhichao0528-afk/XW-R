@@ -12,7 +12,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/BoostDetector.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/EraTypes.h"
+#include "World/Era.h"
 #include "Progress/PolicyContent.h"
 #include "Progress/PolicyTypes.h"
 #include "Progress/ProgressTree.h"
@@ -235,7 +235,7 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		Out.MaxDepth = FMath::Max(Out.MaxDepth, S.Depth);
 		S.Title = N.DisplayName;
 		const bool bQueued = P.ResearchQueue[(int32)N.Tree].Contains(N.Id);
-		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams, World.GetWorldEra());
+		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams, (int32)XWEra::GetEra(World));
 		S.Invested = P.GetInvested(N.Id);
 		const float Fuel = PerTurn.Get(StarTreeFuel(N.Tree));
 		S.Turns = Fuel > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel)))) : XWText::Str(TEXT("StarChart.NoProgress"));

@@ -225,8 +225,7 @@ float GetSwapCost(const FCivilizationPolicies& Policies,
 		return 0.0f;
 	}
 
-	return FMath::Max(0.0f,
-		Params.SwapCostBase + Params.SwapCostPerEra * FMath::Max(0, Progress.Era));
+	return FMath::Max(0.0f, Params.SwapCostBase);   // 不再按时代加价（重做落地 3a：政令第 5 步由政体取代）
 }
 
 EPolicyChangeResult CanSlotCard(FName CardId, int32 SlotIndex,

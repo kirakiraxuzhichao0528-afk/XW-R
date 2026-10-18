@@ -147,13 +147,6 @@ struct FYogBarrier
 	/** ⏳ 哪一回合撤的（-1 = 还没撤） */
 	int32 LiftedTurn = -1;
 
-	/**
-	 * ⏳ **兜底时代**：全球最高时代到了这一档，就算没有古神也撤（占位）。
-	 *
-	 * ⭐ 想关掉兜底，把它调到 `EEra::Future` 即可。
-	 */
-	EEra FallbackEra = EEra::Renaissance;
-
 	void Reset()
 	{
 		bActive = true;
@@ -167,9 +160,6 @@ struct FYogBarrier
 		Ar << Barrier.bLifted;
 		Ar << Barrier.LiftedTurn;
 
-		uint8 EraRaw = (uint8)Barrier.FallbackEra;
-		Ar << EraRaw;
-		if (Ar.IsLoading()) { Barrier.FallbackEra = (EEra)EraRaw; }
 		return Ar;
 	}
 };

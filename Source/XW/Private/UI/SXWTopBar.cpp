@@ -10,7 +10,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/EraTypes.h"
+#include "World/Era.h"
 #include "Progress/ProgressTree.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
@@ -45,7 +45,7 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
 	Out.bValid = true;
-	Out.TurnEra = XWText::Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()), TEXT("Era"), FText::FromString(GetEraName((EEra)FMath::Clamp(Civ->Progress.Era, 0, 255))));
+	Out.TurnEra = XWText::Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()), TEXT("Era"), FText::FromString(GetEraName(XWEra::GetEra(World))));
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
 	Out.Treasury = XWText::Fmt(TEXT("TopBar.Treasury"),
 		TEXT("Gold"), XWText::Num(Civ->GetTreasury(EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
@@ -60,7 +60,7 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		const FName Current = Civ->Progress.GetCurrentResearch(Tree);
 		const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 		if (!Node) { Out.Research[T] = XWText::Fmt(TEXT("TopBar.ResearchNone"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree))); continue; }
-		const float Cost = XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, World.GetWorldEra());
+		const float Cost = XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, (int32)XWEra::GetEra(World));
 		const float Left = FMath::Max(0.0f, Cost - Civ->Progress.GetInvested(Current));
 		const float Fuel = PerTurn.Get(TopBarTreeFuel(Tree));
 		Out.Research[T] = Fuel > 0.0f

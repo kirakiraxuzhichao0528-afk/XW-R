@@ -11,7 +11,7 @@
 - [AGENT.Sequence](AGENT/序列与晋升.md) 序列与晋升 · 在跑
 - [BASE.Combat](BASE/战斗.md) 战斗 · 在跑
 - [BASE.Effects](BASE/效果.md) 效果 · 在跑
-- [BASE.Era](BASE/时代.md) 时代 · 未做
+- [BASE.Era](BASE/时代.md) 时代 · 部分
 - [BASE.Network](BASE/关系网络.md) 关系网络 · 部分
 - [BASE.Person](BASE/人.md) 人 · 在跑
 - [BASE.Save](BASE/存档.md) 存档 · 在跑

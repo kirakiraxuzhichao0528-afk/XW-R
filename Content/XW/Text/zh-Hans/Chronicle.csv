@@ -31,7 +31,7 @@ ChronicleText.WarDeclared,第 {Turn} 回合，「{Subject}」向「{Other}」宣
 ChronicleText.PeaceMade,第 {Turn} 回合，「{Subject}」与「{Other}」议和。
 ChronicleText.KingChanged,第 {Turn} 回合，{Subject}成为「{Civ}」的王。
 ChronicleText.DirectionChanged,第 {Turn} 回合，「{Civ}」的王把方针定为：{Other}。
-ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」从{OldEra}走进了{Era}。
+ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」的{Subject}晋升，世界从{OldEra}走进了{Era}。
 ChronicleText.NotableDied,第 {Turn} 回合，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
 ChronicleText.Promoted,第 {Turn} 回合，「{Civ}」的{Subject}晋升为{Rank}。
 ChronicleText.LandmarkCleared,第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。

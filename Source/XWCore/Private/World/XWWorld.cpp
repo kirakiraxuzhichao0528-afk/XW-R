@@ -1081,15 +1081,9 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 		//    几乎看不出来，⚠️ 而渡河从 3 降到 1 是实打实的地形解锁。
 		if (const FCivilization* Civ = Entities.FindCivilization(Person->Civilization))
 		{
-			const int32 Era = Civ->Progress.Era;
-
-			Out.RoadCost =
-				(Era >= 5) ? 0.50f :      // 现代
-				(Era >= 4) ? 0.75f :      // 工业
-				1.00f;                    // 古代 / 古典
-
-			// ⭐ 桥从**古典**开始有
-			Out.RoadRiverCrossingCost = (Era >= 1) ? 1.0f : 3.0f;
+			// 道路与桥按时代（时代表，重做落地 3a，`C1-15`）
+			Out.RoadCost = XWEra::GetCurrentRow(*this).RoadCost;
+			Out.RoadRiverCrossingCost = XWEra::GetCurrentRow(*this).RoadRiverCrossingCost;
 
 			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）
 			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
@@ -1985,29 +1979,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	}
 
 	return Total;
-}
-
-int32 FXWWorld::GetWorldEra() const
-{
-	TArray<int32> Eras;
-
-	// ⚠️ 按注册表槽位遍历 —— 确定性，不按哈希
-	Entities.ForEachCivilization(
-		[&Eras](FCivilizationHandle, const FCivilization& Civ)
-		{
-			Eras.Add(Civ.Progress.Era);
-		});
-
-	if (Eras.Num() == 0)
-	{
-		return 0;
-	}
-
-	Eras.Sort();
-
-	// ⚠️ 偶数个时取**靠下**的那一个（下中位数）——
-	//    ⭐ 只要是确定的规则就行，但必须写死一个，否则重放会抖。
-	return Eras[(Eras.Num() - 1) / 2];
 }
 
 FYields FXWWorld::ComputeCivilizationYields(FCivilizationHandle Civ) const
@@ -2958,7 +2929,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		FName Completed;
 		XWProgress::InvestFuel(
 			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed,
-			GetWorldEra());
+			(int32)XWEra::GetEra(*this));
 
 		if (!Completed.IsNone())
 		{
@@ -3019,20 +2990,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		}
 	}
 
-	// --- ⭐ 时代由三棵树综合推进，且可逆 ---
-	Civ = Entities.FindCivilization(CivHandle);
-	const int32 EraBefore = Civ->Progress.Era;
-	if (XWProgress::RecomputeEra(Civ->Progress, Trees, ProgressParams))
-	{
-		LastResearchReport.EraChanged.Add(CivHandle);
-		if (IsPlayerControlled(CivHandle)) { XWYogStart::OfferAdamChild(*this, Civ->Progress.Era); }   // 亚当每个时代孕育一人（C-4）
-		FChronicleEntry Entry;   // 编年史：时代更替（C1）
-		Entry.Kind = EChronicleKind::EraChanged;
-		Entry.Civ = CivHandle;
-		Entry.Count = Civ->Progress.Era;
-		Entry.Amount = (float)EraBefore;
-		XWChronicle::Note(*this, MoveTemp(Entry));
-	}
+	// 时代不再由星位图推进（重做落地 3a：全世界共用，由晋升推进，`XWEra`）
 }
 
 /**

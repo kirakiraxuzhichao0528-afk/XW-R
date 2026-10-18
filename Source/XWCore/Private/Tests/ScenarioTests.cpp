@@ -7,6 +7,7 @@
 #include "Misc/AutomationTest.h"
 #include "World/Network.h"
 #include "World/Family.h"
+#include "World/Era.h"
 #include "World/Kin.h"
 #include "World/Stances.h"
 #include "World/BattleState.h"
@@ -444,8 +445,6 @@ namespace XWScenario
 						Grant(FName(*U->AsString()));
 					}
 				}
-				int32 Era = -1;
-				if (O.TryGetNumberField(TEXT("Era"), Era)) { Civ->Progress.Era = Era; }
 				const TSharedPtr<FJsonObject>* Treasury = nullptr;   // {"信仰":20}（ER-6-11f b1）
 				if (O.TryGetObjectField(TEXT("Treasury"), Treasury))
 				{
@@ -897,6 +896,13 @@ namespace XWScenario
 				? XWNetwork::SetLabel(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value > 0.0f, TEXT("Scenario"), FNetNode(), &Why)
 				: XWNetwork::SetValue(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value, TEXT("Scenario"), FNetNode(), &Why);
 			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("Net %s: %s"), *Kind.ToString(), Def ? *Why : TEXT("unknown kind"))); }
+		}
+		else if (Do == TEXT("Era"))
+		{
+			// 世界进入时代（重做落地 3a：时代全世界共用）：{"Do":"Era","Era":"Classical"}（英文 Id）
+			EEra Era = EEra::Ancient;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Era")), &GetEraId, Era)) { Run.Fail(Index, TEXT("unknown era")); return true; }
+			XWEra::Enter(Run.World, Era, FPersonHandle());
 		}
 		else if (Do == TEXT("Parent"))
 		{

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "World/Era.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/AttributeTypes.h"
 
@@ -63,7 +64,7 @@ struct FLandmarkTrialOutcome
 /** 远古等各时代的通关奖励（`LandmarkTrialRewards.csv` 一行） */
 struct FLandmarkTrialReward
 {
-	int32 Era = 0;
+	EEra Era = EEra::Ancient;
 	int32 Tier = 1;
 	int32 Appeasements = 0;
 	float FineChance = 0.0f;   // 每件是优秀的几率（百分数）
@@ -93,5 +94,5 @@ namespace XWLandmarkTrials
 	/** 闯一关（掷骰走 `FXWWorld::DebugTreasureRoll`，场景可固定） */
 	XWCORE_API FLandmarkTrialOutcome Attempt(FXWWorld& World, const TArray<FPersonHandle>& Team, FName LandmarkId);
 
-	XWCORE_API const FLandmarkTrialReward* FindReward(int32 Era, int32 Tier);
+	XWCORE_API const FLandmarkTrialReward* FindReward(EEra Era, int32 Tier);
 }

@@ -156,7 +156,7 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	Out.Fail = XWText::Fmt(TEXT("TrialPanel.Fail"), TEXT("Amount"),
 		XWText::Num(World.LandmarkTrialParams.FailDivinityPerTier * (float)Tier));
 	TArray<FString> Gifts;
-	if (const FLandmarkTrialReward* Reward = Civ ? XWLandmarkTrials::FindReward(Civ->Progress.Era, Tier) : nullptr)
+	if (const FLandmarkTrialReward* Reward = Civ ? XWLandmarkTrials::FindReward(XWEra::GetEra(World), Tier) : nullptr)
 	{
 		const int32 Tile = TrialNearTile(World, *P, State.Landmark);
 		FName Kind = Tile != INDEX_NONE ? XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile)) : NAME_None;
