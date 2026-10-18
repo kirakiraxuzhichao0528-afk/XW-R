@@ -1,8 +1,11 @@
-"""导入用代码拼的低模（计划 DevDocs/5-Flow/Plans/像素化3D落地.md L-4g ②；模型由 Scripts/gen_prim_models.py 生成）。
+"""导入用代码拼的低模。两个来源，同名的以 three.js 为准（计划 DevDocs/5-Flow/Plans/低模地图美术.md M-1 / M-2）：
 
-Source: ArtGen/prim/*.glb + palette.png
-Dest:   /Game/XW/Prim/Meshes/<名字> · /Game/XW/Prim/Textures/T_XWPrimPalette · /Game/XW/Prim/Materials/M_XWPrim
-材质：调色板最近邻取色、平涂受光；调色板最下一行（UV v > 7/8）是自发光色（熔岩），乘 EmissiveBoost。
+| 来源 | 生成 | 材质 |
+| --- | --- | --- |
+| ArtGen/three/*.glb | Scripts/three/build_models.mjs（three.js） | M_XWPrimVC：顶点色取色；顶点色 A = 0 的面自发光（熔岩），乘 EmissiveBoost |
+| ArtGen/prim/*.glb + palette.png | Scripts/gen_prim_models.py（Python，M-2 迁完后退役） | M_XWPrim：调色板最近邻取色；调色板最下一行（UV v > 7/8）自发光 |
+
+Dest:   /Game/XW/Prim/Meshes/<名字> · /Game/XW/Prim/Textures/T_XWPrimPalette · /Game/XW/Prim/Materials/M_XWPrim、M_XWPrimVC
 ⚠️ glb 走 Interchange，不能用 AssetTools.import_asset_tasks（无界面的命令行里会断言崩溃，见 import_kaykit_voxel_tiles.py）。
 每个模型打一行 XW_PRIM_BOUNDS，MapDecor.csv 按它挑缩放。
 
@@ -13,6 +16,7 @@ import unreal
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT_DIR, 'ArtGen', 'prim')
+SRC_THREE = os.path.join(ROOT_DIR, 'ArtGen', 'three')
 DEST = '/Game/XW/Prim'
 eal = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -75,18 +79,50 @@ mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
 mel.recompile_material(mat)
 eal.save_asset(mat_path)
 
+# 顶点色母材质（three.js 导出的模型用）：底色 = 顶点色；A = 0 的面自发光
+vc_path = DEST + '/Materials/M_XWPrimVC'
+if eal.does_asset_exist(vc_path):
+    eal.delete_asset(vc_path)
+vc = tools.create_asset('M_XWPrimVC', DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+vc.set_editor_property('used_with_instanced_static_meshes', True)   # 地图装饰走 HISM（美术总纲 A2-05）
+vcol = mel.create_material_expression(vc, unreal.MaterialExpressionVertexColor, -600, 0)
+mel.connect_material_property(vcol, '', unreal.MaterialProperty.MP_BASE_COLOR)
+vboost = mel.create_material_expression(vc, unreal.MaterialExpressionScalarParameter, -600, 250)
+vboost.set_editor_property('parameter_name', 'EmissiveBoost')
+vboost.set_editor_property('default_value', 4.0)
+vemi = mel.create_material_expression(vc, unreal.MaterialExpressionCustom, -300, 200)
+vemi.set_editor_property('code', 'return Col * (1.0 - A) * Boost;')
+vemi.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+vins = []
+for name in ('Col', 'A', 'Boost'):
+    ci = unreal.CustomInput()
+    ci.set_editor_property('input_name', name)
+    vins.append(ci)
+vemi.set_editor_property('inputs', vins)
+mel.connect_material_expressions(vcol, '', vemi, 'Col')
+mel.connect_material_expressions(vcol, 'A', vemi, 'A')
+mel.connect_material_expressions(vboost, '', vemi, 'Boost')
+mel.connect_material_property(vemi, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+vrough = mel.create_material_expression(vc, unreal.MaterialExpressionConstant, -300, 400)
+vrough.set_editor_property('r', 1.0)
+mel.connect_material_property(vrough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+mel.recompile_material(vc)
+eal.save_asset(vc_path)
+
 # ---------- 模型 ----------
 manager = unreal.InterchangeManager.get_interchange_manager_scripted()
-names = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.glb'))
+three_names = set(f[:-4] for f in os.listdir(SRC_THREE) if f.endswith('.glb')) if os.path.isdir(SRC_THREE) else set()
+names = sorted(set(f[:-4] for f in os.listdir(SRC) if f.endswith('.glb')) | three_names)
 mesh_dir = DEST + '/Meshes'
 for name in names:
-    source_data = unreal.InterchangeManager.create_source_data(os.path.join(SRC, name + '.glb'))
+    src_file = os.path.join(SRC_THREE if name in three_names else SRC, name + '.glb')
+    source_data = unreal.InterchangeManager.create_source_data(src_file)
     params = unreal.ImportAssetParameters()
     params.set_editor_property('is_automated', True)
     params.set_editor_property('replace_existing', True)
     params.set_editor_property('destination_name', name)
     ok = manager.import_asset(mesh_dir, source_data, params)
-    log('import %-20s %s' % (name, 'ok' if ok else 'FAILED'))
+    log('import %-28s %-6s %s' % (name, 'three' if name in three_names else 'py', 'ok' if ok else 'FAILED'))
 eal.save_directory(DEST, only_if_is_dirty=False, recursive=True)
 
 count = 0
@@ -100,18 +136,19 @@ for name in names:
             eal.delete_asset(flat)
         if eal.rename_asset(path, flat):
             path = flat
-        eal.delete_directory('%s/%s' % (mesh_dir, name))
     mesh = unreal.load_asset(path) if path else None
     if not isinstance(mesh, unreal.StaticMesh):
         log('MISSING ' + name)
         continue
     for i in range(mesh.get_num_sections(0)):
-        mesh.set_material(i, mat)
+        mesh.set_material(i, vc if name in three_names else mat)
     ns = mesh.get_editor_property('nanite_settings')   # 几十个三角形用不着 Nanite，与 KayKit 那批一致
     if ns.get_editor_property('enabled'):
         ns.set_editor_property('enabled', False)
         mesh.set_editor_property('nanite_settings', ns)
     eal.save_asset(path)
+    if eal.does_directory_exist('%s/%s' % (mesh_dir, name)):   # Interchange 顺手建的材质等，换成我们的材质之后再删
+        eal.delete_directory('%s/%s' % (mesh_dir, name))
     b = mesh.get_bounding_box()
     nanite = mesh.get_editor_property('nanite_settings').get_editor_property('enabled')
     log('BOUNDS %s %s nanite=%s %.0f x %.0f x %.0f (x %.0f..%.0f z %.0f..%.0f)' % (

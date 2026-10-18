@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "xw-model-preview",
+      "runtimeExecutable": "C:\\Users\\32292\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "runtimeArgs": ["Scripts/three/serve.mjs"],
+      "port": 5196
+    }
+  ]
+}

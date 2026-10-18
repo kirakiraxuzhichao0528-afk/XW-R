@@ -1,0 +1,126 @@
+// three.js 搭低模的共用工具（计划 DevDocs/5-Flow/Plans/低模地图美术.md M-1；规矩见美术总纲 A0-03、A1-02、A2-05）。
+//
+// | 约定 | 说明 |
+// | --- | --- |
+// | 单位 | 厘米、Y 朝上（three.js 的习惯）；原点在底部、贴在格子顶面。导出时缩成米（glTF），导进 UE 是厘米、Z 朝上 |
+// | 颜色 | 一律走顶点色（COLOR_0，RGBA）：RGB 取 PAL 里的名字；A = 0 表示自发光（熔岩），UE 母材质 M_XWPrimVC 乘亮度 |
+// | 着色 | 平面着色：每个零件 toNonIndexed() 后重算法线，一个面一种颜色 |
+// | 形体 | 用 three.js 自带几何体（圆柱、圆锥、车削、挤出、圆角方块、凸包……）拼，噪声变形用 ImprovedNoise |
+// | 一个模型 | models/*.mjs 导出 { name, build(rng) }，build 返回一个合并好的 BufferGeometry |
+import * as THREE from 'three';
+import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js';
+import { ImprovedNoise } from './vendor/jsm/math/ImprovedNoise.js';
+
+export { THREE };
+
+// 调色板（sRGB 0 ~ 255）：与 Scripts/gen_prim_models.py 同名同色，迁移时颜色不变
+export const PAL = {
+	reed: [112, 140, 62], reed_dark: [78, 104, 46], reed_dry: [168, 150, 88], cattail: [104, 66, 38],
+	coral_pink: [228, 112, 122], coral_orange: [238, 150, 72], coral_purple: [150, 92, 168], coral_cream: [232, 214, 170],
+	ice_top: [236, 246, 250], ice_side: [168, 210, 230], snow: [248, 250, 252],
+	basalt: [56, 50, 56], rock_ash: [112, 102, 96], rock: [138, 130, 120], mud: [118, 94, 74],
+	sulfur: [226, 206, 72], steam: [236, 236, 236],
+	adobe: [204, 162, 112], adobe_dark: [166, 126, 86], wood: [132, 92, 56], wood_dark: [88, 60, 40],
+	thatch: [192, 166, 96], sod: [96, 126, 60], felt: [226, 216, 196], felt_shade: [196, 184, 162], felt_red: [168, 60, 50],
+	stone: [142, 140, 134], door: [70, 50, 34], window: [44, 40, 40],
+	chalk: [242, 240, 232], ochre: [198, 98, 54], ochre_dark: [150, 70, 40],
+	danxia_red: [198, 78, 62], danxia_orange: [226, 140, 72], danxia_yellow: [232, 196, 110], danxia_cream: [238, 220, 180],
+	karst: [150, 152, 142], karst_green: [86, 128, 66], travertine: [238, 240, 236], pool: [110, 200, 210],
+	bone: [226, 220, 198], granite: [122, 116, 114], granite_dark: [88, 84, 86],
+	// 自发光（A = 0）
+	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
+};
+const EMISSIVE = new Set(['lava', 'lava_hot', 'ember']);
+
+const _c = new THREE.Color();
+function rgba(name) {
+	const v = PAL[name];
+	if (!v) { throw new Error('unknown palette colour: ' + name); }
+	_c.setRGB(v[0] / 255, v[1] / 255, v[2] / 255, THREE.SRGBColorSpace);   // 转成线性（glTF 顶点色是线性）
+	return [_c.r, _c.g, _c.b, EMISSIVE.has(name) ? 0 : 1];
+}
+
+/** 种子随机数（mulberry32）：同一个种子每次出同一个模型 */
+export function rng(seed) {
+	let a = seed >>> 0;
+	const f = () => {
+		a = (a + 0x6D2B79F5) >>> 0;
+		let t = a;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+	f.range = (lo, hi) => lo + (hi - lo) * f();
+	return f;
+}
+
+/** 用三维噪声推拉顶点（在 toNonIndexed 之前做，共用的顶点一起动、不裂缝） */
+export function wobble(geometry, amp, scale = 0.08, seed = 1) {
+	const noise = new ImprovedNoise();
+	const p = geometry.attributes.position;
+	const off = seed * 17.31;
+	for (let i = 0; i < p.count; i++) {
+		const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+		p.setXYZ(i,
+			x + amp * noise.noise(x * scale + off, y * scale, z * scale),
+			y + amp * 0.5 * noise.noise(x * scale, y * scale + off, z * scale),
+			z + amp * noise.noise(x * scale, y * scale, z * scale + off));
+	}
+	p.needsUpdate = true;
+	return geometry;
+}
+
+/** 摆位：t = { x, y, z, rx, ry, rz（弧度）, s 或 sx / sy / sz } */
+export function place(geometry, t = {}) {
+	const m = new THREE.Matrix4().compose(
+		new THREE.Vector3(t.x ?? 0, t.y ?? 0, t.z ?? 0),
+		new THREE.Quaternion().setFromEuler(new THREE.Euler(t.rx ?? 0, t.ry ?? 0, t.rz ?? 0)),
+		new THREE.Vector3(t.sx ?? t.s ?? 1, t.sy ?? t.s ?? 1, t.sz ?? t.s ?? 1));
+	geometry.applyMatrix4(m);
+	return geometry;
+}
+
+/** 两点之间一根方木（宽 w、厚 h）：屋椽、梁、骨头之类，免得自己算旋转 */
+export function beam(p0, p1, w, h) {
+	const a = new THREE.Vector3(...p0), b = new THREE.Vector3(...p1);
+	const len = a.distanceTo(b);
+	const g = new THREE.BoxGeometry(w, h, len);
+	const m = new THREE.Matrix4().lookAt(b, a, Math.abs(b.y - a.y) > 0.99 * len ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0));
+	m.setPosition(a.clone().add(b).multiplyScalar(0.5));
+	g.applyMatrix4(m);
+	return g;
+}
+
+/**
+ * 上色并转成平面着色的零件。color 是调色板名，或函数 (面中心 Vector3, 面序号) => 调色板名（按高度分色带之类）
+ */
+export function part(geometry, color) {
+	const g = geometry.index ? geometry.toNonIndexed() : geometry;
+	g.deleteAttribute('uv');
+	g.computeVertexNormals();
+	const p = g.attributes.position;
+	const cols = new Float32Array(p.count * 4);
+	const centre = new THREE.Vector3();
+	for (let f = 0; f < p.count / 3; f++) {
+		let name = color;
+		if (typeof color === 'function') {
+			centre.set(0, 0, 0);
+			for (let k = 0; k < 3; k++) { centre.x += p.getX(f * 3 + k) / 3; centre.y += p.getY(f * 3 + k) / 3; centre.z += p.getZ(f * 3 + k) / 3; }
+			name = color(centre, f);
+		}
+		const c = rgba(name);
+		for (let k = 0; k < 3; k++) { cols.set(c, (f * 3 + k) * 4); }
+	}
+	g.setAttribute('color', new THREE.BufferAttribute(cols, 4));
+	return g;
+}
+
+/** 合并零件成一个模型（只留 position / normal / color） */
+export function merge(parts) {
+	for (const g of parts) {
+		for (const key of Object.keys(g.attributes)) {
+			if (!['position', 'normal', 'color'].includes(key)) { g.deleteAttribute(key); }
+		}
+	}
+	return mergeGeometries(parts, false);
+}
