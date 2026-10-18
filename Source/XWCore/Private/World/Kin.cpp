@@ -1,0 +1,186 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Kin.h"
+
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "World/Network.h"
+#include "World/WorldEvents.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	const FName KinFatherKind(TEXT("Father"));
+	const FName KinMotherKind(TEXT("Mother"));
+	const FName KinSpouseKind(TEXT("Spouse"));
+	const FName KinExSpouseKind(TEXT("ExSpouse"));
+	const FName KinLateSpouseKind(TEXT("LateSpouse"));
+	const FName KinPoliticalKind(TEXT("PoliticalMarriage"));
+
+	/** 他对谁有这个标签（第一个；排他的种类最多一个） */
+	FPersonHandle KinFirstLabeled(const FXWWorld& World, FPersonHandle Person, FName Kind)
+	{
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(Kind)) { return Tie.Target.AsPerson(); }
+			}
+		}
+		return FPersonHandle();
+	}
+
+	/** 他对哪些人有这个标签，按句柄排序 */
+	void KinAllLabeled(const FXWWorld& World, FPersonHandle Person, FName Kind, TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(Kind)) { Out.Add(Tie.Target.AsPerson()); }
+			}
+		}
+		Out.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
+	}
+
+	void KinAddUnique(TArray<FPersonHandle>& Out, FPersonHandle H) { if (H.IsSet()) { Out.AddUnique(H); } }
+
+	void KinSortHandles(TArray<FPersonHandle>& Out) { Out.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; }); }
+
+	/** 自己、父母、祖父母（近亲判定用） */
+	void KinLineage(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		KinAddUnique(Out, Person);
+		for (FPersonHandle Parent : { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) })
+		{
+			if (!Parent.IsSet()) { continue; }
+			KinAddUnique(Out, Parent);
+			KinAddUnique(Out, XWKin::GetFather(World, Parent));
+			KinAddUnique(Out, XWKin::GetMother(World, Parent));
+		}
+	}
+
+	/** 丧偶（听死亡事件）：活着的一方把配偶改成亡配偶，政治联姻的标记撤掉 */
+	void OnKinDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle /*Slayer*/, FName /*Cause*/)
+	{
+		const FPersonHandle Spouse = XWKin::GetSpouse(World, Dead);
+		if (!Spouse.IsSet()) { return; }
+		const FNetNode Survivor = FNetNode::Of(Spouse), Late = FNetNode::Of(Dead);
+		XWNetwork::SetLabel(World, Survivor, KinSpouseKind, Late, false, TEXT("Widowed"));   // 对称：两边一起撤
+		XWNetwork::SetLabel(World, Survivor, KinPoliticalKind, Late, false, TEXT("Widowed"));
+		XWNetwork::SetLabel(World, Survivor, KinLateSpouseKind, Late, true, TEXT("Widowed"));
+	}
+
+	FXWEventListenerRegistrar GKinListener(nullptr, nullptr, &OnKinDeath);
+}
+
+namespace XWKin
+{
+
+FPersonHandle GetFather(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinFatherKind); }
+FPersonHandle GetMother(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinMotherKind); }
+
+void GetChildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	TArray<FNetNode> Subjects;
+	for (FName Kind : { KinFatherKind, KinMotherKind })
+	{
+		XWNetwork::FindSubjectsToward(World, FNetNode::Of(Person), Kind, Subjects);
+		for (const FNetNode& N : Subjects) { KinAddUnique(Out, N.AsPerson()); }
+	}
+	KinSortHandles(Out);
+}
+
+void GetSiblings(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out, bool bFullOnly)
+{
+	Out.Reset();
+	const FPersonHandle Father = GetFather(World, Person), Mother = GetMother(World, Person);
+	TArray<FPersonHandle> Kids;
+	for (FPersonHandle Parent : { Father, Mother })
+	{
+		if (!Parent.IsSet()) { continue; }
+		GetChildren(World, Parent, Kids);
+		for (FPersonHandle K : Kids)
+		{
+			if (K == Person) { continue; }
+			if (bFullOnly && !(Father.IsSet() && Mother.IsSet() && GetFather(World, K) == Father && GetMother(World, K) == Mother)) { continue; }
+			KinAddUnique(Out, K);
+		}
+	}
+	KinSortHandles(Out);
+}
+
+void GetGrandparents(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	for (FPersonHandle Parent : { GetFather(World, Person), GetMother(World, Person) })
+	{
+		if (!Parent.IsSet()) { continue; }
+		KinAddUnique(Out, GetFather(World, Parent));
+		KinAddUnique(Out, GetMother(World, Parent));
+	}
+	KinSortHandles(Out);
+}
+
+void GetGrandchildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	TArray<FPersonHandle> Kids, GrandKids;
+	GetChildren(World, Person, Kids);
+	for (FPersonHandle K : Kids)
+	{
+		GetChildren(World, K, GrandKids);
+		for (FPersonHandle G : GrandKids) { KinAddUnique(Out, G); }
+	}
+	KinSortHandles(Out);
+}
+
+FPersonHandle GetSpouse(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinSpouseKind); }
+
+void GetExSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinExSpouseKind, Out); }
+void GetLateSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinLateSpouseKind, Out); }
+
+bool IsPoliticalMarriage(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+{
+	return XWNetwork::HasLabel(World, FNetNode::Of(A), KinPoliticalKind, FNetNode::Of(B));
+}
+
+bool IsCloseKin(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+{
+	if (!A.IsSet() || !B.IsSet()) { return false; }
+	TArray<FPersonHandle> LA, LB;
+	KinLineage(World, A, LA);
+	KinLineage(World, B, LB);
+	return LA.ContainsByPredicate([&LB](FPersonHandle H) { return LB.Contains(H); });
+}
+
+bool SetParent(FXWWorld& World, FPersonHandle Child, FPersonHandle Parent, bool bFather, FName Reason)
+{
+	if (!Child.IsSet() || !Parent.IsSet() || Child == Parent) { return false; }
+	return XWNetwork::SetLabel(World, FNetNode::Of(Child), bFather ? KinFatherKind : KinMotherKind, FNetNode::Of(Parent), true, Reason);
+}
+
+bool Marry(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bPolitical, FName Reason)
+{
+	if (!A.IsSet() || !B.IsSet() || A == B || GetSpouse(World, A).IsSet() || GetSpouse(World, B).IsSet()) { return false; }
+	if (!World.GetEntities().FindPerson(A) || !World.GetEntities().FindPerson(B)) { return false; }
+	if (!XWNetwork::SetLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B), true, Reason)) { return false; }   // 对称：两边一起写
+	if (bPolitical) { XWNetwork::SetLabel(World, FNetNode::Of(A), KinPoliticalKind, FNetNode::Of(B), true, Reason); }
+	return true;
+}
+
+bool Divorce(FXWWorld& World, FPersonHandle Person, FName Reason)
+{
+	const FPersonHandle Spouse = GetSpouse(World, Person);
+	if (!Spouse.IsSet()) { return false; }
+	const FNetNode Me = FNetNode::Of(Person), Other = FNetNode::Of(Spouse);
+	XWNetwork::SetLabel(World, Me, KinSpouseKind, Other, false, Reason);
+	XWNetwork::SetLabel(World, Me, KinPoliticalKind, Other, false, Reason);
+	XWNetwork::SetLabel(World, Me, KinExSpouseKind, Other, true, Reason);
+	return true;
+}
+
+} // namespace XWKin

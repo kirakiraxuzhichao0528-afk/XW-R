@@ -10,9 +10,9 @@
 | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 5 | 0 |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 3 |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 31 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 11 | 6 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 12 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -40,6 +40,7 @@
 | [BASE.Entity](BASE/实体表.md) |  |  |  |  |  |  | 读 |  |
 | [BASE.Hex](BASE/六边形网格.md) |  |  |  |  |  |  |  | 本身·旧 |
 | [BASE.Items](BASE/道具.md) |  |  |  | 本身 |  |  |  |  |
+| [BASE.Kin](BASE/亲属.md) |  |  | 读 |  | 读写 |  |  |  |
 | [BASE.Movement](BASE/移动.md) |  |  |  |  |  |  |  | 旧 |
 | [BASE.Network](BASE/关系网络.md) |  |  |  |  | 本身·读 |  |  |  |
 | [BASE.Newspaper](BASE/报纸.md) |  |  | 读 |  |  |  |  |  |

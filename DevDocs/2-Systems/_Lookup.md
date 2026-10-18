@@ -204,6 +204,7 @@
 | `XWCore:World/ItemContent` | [BASE.Items](BASE/道具.md) |
 | `XWCore:World/ItemTypes` | [BASE.Items](BASE/道具.md) |
 | `XWCore:World/Items` | [BASE.Items](BASE/道具.md) |
+| `XWCore:World/Kin` | [BASE.Kin](BASE/亲属.md) |
 | `XWCore:World/LandmarkContent` | [LAND.Landmarks](LAND/神迹.md) |
 | `XWCore:World/LandmarkTrials` | [AGENT.Trials](AGENT/神迹闯关.md) |
 | `XWCore:World/LandmarkTypes` | [LAND.Landmarks](LAND/神迹.md) |
@@ -391,11 +392,12 @@
 
 （无）
 
-### 资产目录（8）
+### 资产目录（9）
 
 - `/Game/XW/ArtAssets`
 - `/Game/XW/KayKitVoxel`
 - `/Game/XW/Maps`
+- `/Game/XW/Prim`
 - `/Game/XW/UI`
 - `/Game/ANIME_SKYBOX_V3`
 - `/Game/Collections`

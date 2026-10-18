@@ -11,8 +11,8 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 8 | 8 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 347 | 347 |
-| 驱动与呈现层发出的调用（不计） | 466 | — |
+| 规则层之间的调用（条） | 348 | 348 |
+| 驱动与呈现层发出的调用（不计） | 467 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -61,8 +61,9 @@
 | [BASE.Experience](BASE/经历.md) | BASE.Data | AGENT.Rituals、AGENT.Truth、BASE.Chronicle、BASE.Combat、BASE.Story | 1 |
 | [BASE.Hex](BASE/六边形网格.md) | — | — | — |
 | [BASE.Items](BASE/道具.md) | BASE.Text、YOG.Gods | AGENT.Appeasement、AGENT.Equipment、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、AGENT.Truth、BASE.CityDefense、BASE.Combat、BASE.Story、LAND.Diplomacy、YOG.DivineState | 2 |
+| [BASE.Kin](BASE/亲属.md) | BASE.Network | — | 1 |
 | [BASE.Movement](BASE/移动.md) | BASE.CombatState、BASE.Data、BASE.Relations、BASE.Text、LAND.Landmarks | AGENT.Protagonist、AGENT.Treasure、BASE.CityDefense、BASE.Combat、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、LAND.Serenity、YOG.CivBirth、YOG.Faith、YOG.Wandering、YOG.YogStart | 5 |
-| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | AGENT.Obedience、BASE.Bonds、BASE.Relations、BASE.Save、BASE.Stances、LAND.Diplomacy、LAND.Loyalty、LAND.Serenity、YOG.CivBirth | 3 |
+| [BASE.Network](BASE/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | AGENT.Obedience、BASE.Bonds、BASE.Kin、BASE.Relations、BASE.Save、BASE.Stances、LAND.Diplomacy、LAND.Loyalty、LAND.Serenity、YOG.CivBirth | 3 |
 | [BASE.Newspaper](BASE/报纸.md) | BASE.Chronicle、BASE.Data、BASE.Text | — | 3 |
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | 3 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |

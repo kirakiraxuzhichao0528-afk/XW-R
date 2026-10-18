@@ -22,7 +22,10 @@ flowchart LR
   BASE_Hex["六边形网格<br/>BASE.Hex"]
   BASE_Items["道具<br/>BASE.Items"]
   BASE_Movement["移动<br/>BASE.Movement"]
-  BASE_Network["关系网络<br/>BASE.Network"]
+  subgraph G_BASE_Network["关系网络"]
+    BASE_Network["关系网络<br/>BASE.Network"]
+    BASE_Kin["亲属<br/>BASE.Kin"]
+  end
   BASE_Newspaper["报纸<br/>BASE.Newspaper"]
   subgraph G_BASE_Person["人"]
     BASE_Person["人<br/>BASE.Person"]

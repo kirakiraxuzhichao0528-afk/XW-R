@@ -3,7 +3,7 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（30）
+## BASE · 底座（31）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@
 | [BASE.Experience](BASE/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |
 | [BASE.Hex](BASE/六边形网格.md) | 六边形网格 | L0 |  | XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
 | [BASE.Items](BASE/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent |  | 保留 | 在跑 |
+| [BASE.Kin](BASE/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Movement](BASE/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 保留 | 在跑 |
 | [BASE.Network](BASE/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network | RelationKinds.csv<br>Params.csv#Network | 重做 | 部分 |
 | [BASE.Newspaper](BASE/报纸.md) | 报纸 | L4 |  | XWCore: World/Newspaper | Newspaper.csv<br>Params.csv#Newspaper | 删除 | 在跑 |

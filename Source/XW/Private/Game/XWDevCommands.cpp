@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/Kin.h"
 #include "World/Obedience.h"
 #include "World/BattleState.h"
 #include "Entity/BuildingTypes.h"
@@ -1784,6 +1785,57 @@ namespace
 		XW_DEV_LOG(TEXT("Obey answer %s %s: %s | %s"), *P->Name, *Args[1], *R.Code, *R.Text);
 	}
 
+	/** 亲属（第 2 步 2a）：父母、配偶、前配偶、亡配偶、子女、兄弟姐妹、祖父母、孙辈 */
+	void KinShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Kin.Show <person>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P) { return; }
+		auto Name = [&World](FPersonHandle H) { return H.IsSet() ? XWNetwork::GetNodeName(World, FNetNode::Of(H)) : FString(TEXT("-")); };
+		auto Names = [&Name](const TArray<FPersonHandle>& List) { TArray<FString> Out; for (FPersonHandle H : List) { Out.Add(Name(H)); } return Out.Num() > 0 ? FString::Join(Out, TEXT(", ")) : FString(TEXT("-")); };
+		TArray<FPersonHandle> Kids, Sibs, FullSibs, Grand, GrandKids, Ex, Late;
+		XWKin::GetChildren(World, Who, Kids);
+		XWKin::GetSiblings(World, Who, Sibs);
+		XWKin::GetSiblings(World, Who, FullSibs, true);
+		XWKin::GetGrandparents(World, Who, Grand);
+		XWKin::GetGrandchildren(World, Who, GrandKids);
+		XWKin::GetExSpouses(World, Who, Ex);
+		XWKin::GetLateSpouses(World, Who, Late);
+		const FPersonHandle Spouse = XWKin::GetSpouse(World, Who);
+		XW_DEV_LOG(TEXT("Kin of %s: father %s | mother %s | spouse %s%s | ex %s | late %s | children %s | siblings %s (full %s) | grandparents %s | grandchildren %s"),
+			*P->Name, *Name(XWKin::GetFather(World, Who)), *Name(XWKin::GetMother(World, Who)), *Name(Spouse), Spouse.IsSet() && XWKin::IsPoliticalMarriage(World, Who, Spouse) ? TEXT(" (political)") : TEXT(""),
+			*Names(Ex), *Names(Late), *Names(Kids), *Names(Sibs), *Names(FullSibs), *Names(Grand), *Names(GrandKids));
+	}
+
+	/** 亲属（2a）：直接让两人结婚 / 离婚（2b 婚配落地前核对用） */
+	void KinMarry(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Kin.Marry <person> <person | divorce> [political]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle A = ParsePerson(World, Args, 0);
+		if (Args[1] == TEXT("divorce")) { XW_DEV_LOG(TEXT("Divorce: %s"), XWKin::Divorce(World, A, TEXT("Dev")) ? TEXT("ok") : TEXT("no spouse")); return; }
+		const FPersonHandle B = ParsePerson(World, Args, 1);
+		const bool bPolitical = Args.Num() >= 3 && Args[2] == TEXT("political");
+		XW_DEV_LOG(TEXT("Marry: %s | close kin %s"), XWKin::Marry(World, A, B, bPolitical, TEXT("Dev")) ? TEXT("ok") : TEXT("refused (someone is married, same person or gone)"), XWKin::IsCloseKin(World, A, B) ? TEXT("yes") : TEXT("no"));
+	}
+
+	/** 亲属（2a）：记父或母（看父母的性别：男记父亲、女记母亲；2c 生孩子落地前核对用） */
+	void KinParent(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Kin.Parent <child> <parent>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Child = ParsePerson(World, Args, 0), Parent = ParsePerson(World, Args, 1);
+		const FPerson* PP = World.GetEntities().FindPerson(Parent);
+		if (!PP) { return; }
+		const bool bFather = PP->Gender == EGender::Male;
+		XW_DEV_LOG(TEXT("Parent (%s): %s"), bFather ? TEXT("father") : TEXT("mother"), XWKin::SetParent(World, Child, Parent, bFather, TEXT("Dev")) ? TEXT("ok") : TEXT("refused"));
+	}
+
 	/** 讨价还价卡（1f-3）：打出这个人这回合的卡（标题、那句话、条件、答不答得了） */
 	void ObeyCard(const TArray<FString>& Args)
 	{
@@ -3089,6 +3141,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)
 	XW_DEV_COMMAND(GXWDevObeyCard, "XW.Obey.Card", "Prints the bargain card of a person this turn (1f-3). Usage: XW.Obey.Card <person>", ObeyCard)
+	XW_DEV_COMMAND(GXWDevKinShow, "XW.Kin.Show", "Kin (redo step 2a): parents, spouse, ex and late spouses, children, siblings, grandparents, grandchildren. Usage: XW.Kin.Show <person>", KinShow)
+	XW_DEV_COMMAND(GXWDevKinMarry, "XW.Kin.Marry", "Kin (2a): marries two people directly, or divorces one. Usage: XW.Kin.Marry <person> <person | divorce> [political]", KinMarry)
+	XW_DEV_COMMAND(GXWDevKinParent, "XW.Kin.Parent", "Kin (2a): records a parent (father if the parent is male, else mother). Usage: XW.Kin.Parent <child> <parent>", KinParent)
 	XW_DEV_COMMAND(GXWDevObeyAnswer, "XW.Obey.Answer", "Answers the terms a person asked for, as the player (1e-3b). Usage: XW.Obey.Answer <person> <yes|no>", ObeyAnswer)
 	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)

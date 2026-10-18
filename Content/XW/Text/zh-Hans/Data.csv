@@ -33,6 +33,12 @@ RelationKinds.StoryGood.Name,剧情里的好事
 RelationKinds.StoryBad.Name,剧情里的坏事
 RelationKinds.FaithFriction.Name,信仰摩擦
 RelationKinds.Met.Name,认识
+RelationKinds.Father.Name,父亲
+RelationKinds.Mother.Name,母亲
+RelationKinds.Spouse.Name,配偶
+RelationKinds.ExSpouse.Name,前配偶
+RelationKinds.LateSpouse.Name,亡配偶
+RelationKinds.PoliticalMarriage.Name,政治联姻
 RelationKinds.Joy.Name,喜悦
 RelationKinds.Love.Name,爱慕
 RelationKinds.Lover.Name,恋人

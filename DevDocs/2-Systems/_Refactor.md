@@ -60,7 +60,7 @@
 
 （无）
 
-## 保留（42）
+## 保留（43）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -76,6 +76,7 @@
 - [BASE.Experience](BASE/经历.md) 经历 · 在跑
 - [BASE.Hex](BASE/六边形网格.md) 六边形网格 · 在跑
 - [BASE.Items](BASE/道具.md) 道具 · 在跑
+- [BASE.Kin](BASE/亲属.md) 亲属 · 部分
 - [BASE.Movement](BASE/移动.md) 移动 · 在跑
 - [BASE.Personality](BASE/性格.md) 性格 · 部分
 - [BASE.Relations](BASE/文明关系.md) 文明关系 · 在跑

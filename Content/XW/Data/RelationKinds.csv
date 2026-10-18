@@ -1,5 +1,5 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
-# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）
+# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）
 # Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
@@ -51,3 +51,10 @@ StoryGood,Nation,Goodwill,,Civilization,,,Yes,,
 StoryBad,Nation,Grievance,,Civilization,,,Yes,,
 FaithFriction,Nation,Friction,,Civilization,,,Yes,,
 Met,Nation,Contact,Yes,Civilization,,,Yes,,
+# 血缘（2a）：孩子 → 父、母，只存这两条（兄弟姐妹、祖父母、子女都现推，World/Kin）；婚姻：配偶对称、排他（一夫一妻），离婚改前配偶，丧偶时活着的一方改亡配偶；政治联姻是这段婚姻的标记
+Father,Kin,Kin,Yes,Person,Yes,,Yes,,
+Mother,Kin,Kin,Yes,Person,Yes,,Yes,,
+Spouse,Marriage,Marriage,Yes,Person,Yes,Yes,Yes,,
+ExSpouse,Marriage,Marriage,Yes,Person,,Yes,Yes,,
+LateSpouse,Marriage,Marriage,Yes,Person,,,Yes,,
+PoliticalMarriage,Marriage,Marriage,Yes,Person,,Yes,Yes,,
