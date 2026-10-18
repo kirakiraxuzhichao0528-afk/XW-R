@@ -312,13 +312,11 @@ namespace
 	void Visit(FSkillSlotParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MortalMaxGrade"), P.MortalMaxGrade);
-		V.Field(TEXT("GodSkillProjection"), P.GodSkillProjection);
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TierMultiplier"), P.TierMultiplier);
-		V.Field(TEXT("MaxTierByRank"), P.MaxTierByRank);
 		V.Field(TEXT("UnarmedMaxArmorTier"), P.UnarmedMaxArmorTier);
 	}
 
@@ -345,10 +343,6 @@ namespace
 		V.Field(TEXT("PromiseCovers"), P.PromiseCovers);
 	}
 
-	void Visit(FSequenceTableParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("GarrisonWeight"), P.GarrisonWeight);
-	}
 
 	void Visit(FPromotionParams& P, FXWParamVisitor& V)
 	{
@@ -417,9 +411,7 @@ namespace
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
-		V.Field(TEXT("MortalLifespan"), P.MortalLifespan);
 		V.Field(TEXT("MortalVariance"), P.MortalVariance);
-		V.Field(TEXT("RankBonus"), P.RankBonus);
 		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
 	}
 
@@ -513,8 +505,6 @@ namespace
 	void Visit(FPersonMovementParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("AgilityThresholds"), P.AgilityThresholds);
-		V.Field(TEXT("RankMin"), P.RankMin);
-		V.Field(TEXT("RankMax"), P.RankMax);
 		V.Field(TEXT("FlyingBonus"), P.FlyingBonus);
 	}
 
@@ -683,7 +673,6 @@ namespace
 			MakeEntry<FMonsterParams>(TEXT("Monster")),
 			MakeEntry<FFaithParams>(TEXT("Faith")),
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
-			MakeEntry<FSequenceTableParams>(TEXT("Sequence")),
 			MakeEntry<FObedienceParams>(TEXT("Obedience")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
 			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
@@ -869,7 +858,6 @@ XW_DEFINE_PARAMS(FAppearanceParams)
 XW_DEFINE_PARAMS(FMonsterParams)
 XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
-XW_DEFINE_PARAMS(FSequenceTableParams)
 XW_DEFINE_PARAMS(FObedienceParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
 XW_DEFINE_PARAMS(FLandmarkTrialParams)

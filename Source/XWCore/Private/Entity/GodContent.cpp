@@ -73,14 +73,12 @@ FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank)
 	//         ⚠️ 而自觉迟早会漏。这里让它成为**结构保证**。
 	switch (Rank)
 	{
-	case ESequenceRank::LowExtraordinary:
-		return XWText::Fmt(TEXT("God.Title.Low"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
-	case ESequenceRank::MidExtraordinary:
-		return XWText::Fmt(TEXT("God.Title.Mid"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
-	case ESequenceRank::HighExtraordinary:
-		return XWText::Fmt(TEXT("God.Title.High"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
-	case ESequenceRank::Saint:
-		return Pathway.SaintTitle;
+	case ESequenceRank::Believer:
+		return XWText::Fmt(TEXT("God.Title.Believer"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
+	case ESequenceRank::Priest:
+		return XWText::Fmt(TEXT("God.Title.Priest"), TEXT("Word"), FText::FromString(Pathway.PathwayWord));
+	case ESequenceRank::Bishop:
+		return Pathway.SaintTitle;   // 主教用途径专名（原圣徒的，重做落地 3b 用户定）
 	case ESequenceRank::Angel:
 		return XWText::Fmt(TEXT("God.Title.Angel"), TEXT("Word"), FText::FromString(Pathway.AngelWord));
 
@@ -188,7 +186,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.AttributeShares[(int32)EAttribute::Agility]      = ShareAgi;
 			D.PrimaryAttributeCount = PrimaryCount;
 
-			for (int32 R = (int32)ER::LowExtraordinary; R <= (int32)ER::QuasiGod; ++R)
+			for (int32 R = (int32)ER::Believer; R <= (int32)ER::QuasiGod; ++R)
 			{
 				D.Ranks[PathwayRankIndex((ER)R)].Title = GetSequenceTitle(D, (ER)R);
 			}
@@ -210,7 +208,7 @@ const TArray<FPathwayDef>& GetPathways()
 		auto Outside = [](FPathwayDef& D, const TCHAR* R1, const TCHAR* R2,
 			const TCHAR* R3, const TCHAR* R4, const TCHAR* R5, const TCHAR* R6)
 		{
-			const TCHAR* All[] = { R1, R2, R3, R4, R5, R6 };
+			const TCHAR* All[] = { R1, R2, R4, R5, R6 };   // 重做落地 3b：高阶删了，R3（原高阶）不用
 			for (int32 i = 0; i < GetPathwayRankCount(); ++i)
 			{
 				D.Ranks[i].OutOfCombat = All[i];

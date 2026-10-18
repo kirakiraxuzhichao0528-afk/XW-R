@@ -10,7 +10,7 @@
  "People": [
   { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 50, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
   { "Id": "甲凡", "Civ": 0, "InCity": "甲城", "Divinity": 90, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
-  { "Id": "甲初", "Civ": 0, "InCity": "甲城", "Rank": "LowExtraordinary", "Divinity": 50, "Capacity": 400, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
+  { "Id": "甲初", "Civ": 0, "InCity": "甲城", "Rank": "Believer", "Divinity": 50, "Capacity": 400, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
  ],
  "Steps": [

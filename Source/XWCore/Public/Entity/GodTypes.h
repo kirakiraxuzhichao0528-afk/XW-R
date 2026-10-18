@@ -495,28 +495,6 @@ struct FSkillDef
  */
 inline constexpr int32 GetSkillSlotCount() { return 4; }
 
-/**
- * ⭐⭐ 主技能的三档投射：初 50% / 中 75% / 高 100%。
- *
- * ⚠️ **圣徒以上不再涨** —— 往上长的是新槽位（异化 / 领域 / 神话形态）。
- *    ⭐ 继续堆百分比的话，高阶到准神之间就只剩下数字变大，
- *       而那三次跃迁本来是要**换形状**的。
- *
- * ⚠️⚠️ 这个比例只乘**连续量与概率**。
- *    ⭐ 离散量（持续回合 / 触发次数 / 目标数）**三档一律按 100% 给** ——
- *       用户 2026-09-20 定。回合数 × 0.5 = 1.5 回合，取整后三档很可能同值，
- *       ⭐⭐「看起来缩了其实没缩」比「没缩」更糟。
- */
-inline constexpr float GetSignatureSkillRatio(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::Mortal:            return 0.00f;   // ⚠️ 凡人没有
-	case ESequenceRank::LowExtraordinary:  return 0.50f;
-	case ESequenceRank::MidExtraordinary:  return 0.75f;
-	default:                               return 1.00f;   // ⭐ 高阶起封顶
-	}
-}
 
 
 // ---------------------------------------------------------------------------
@@ -668,13 +646,13 @@ inline constexpr FGodAttributeTier GetPillarGodAttributeTier()
  * ⭐⭐ 所以**一律走 `PathwayRankIndex()`**，⚠️ 别在调用点手写 `-1`：
  *    那种减一迟早漏一处，⭐ 而症状是「圣徒拿到了高阶的东西」，**不报错**。
  */
-inline constexpr int32 GetPathwayRankCount() { return 6; }
+inline constexpr int32 GetPathwayRankCount() { return 5; }   // 信徒 · 司祭 · 主教 · 天使 · 准神（重做落地 3b）
 
 inline constexpr int32 PathwayRankIndex(ESequenceRank Rank)
 {
-	return (Rank >= ESequenceRank::LowExtraordinary
+	return (Rank >= ESequenceRank::Believer
 		 && Rank <= ESequenceRank::QuasiGod)
-		? (int32)Rank - (int32)ESequenceRank::LowExtraordinary
+		? (int32)Rank - (int32)ESequenceRank::Believer
 		: INDEX_NONE;
 }
 
@@ -724,18 +702,18 @@ struct FPathwayDef
 	/** 初/中/高阶共用的那个词（例：旅行家） */
 	FString PathwayWord;
 
-	/** 圣徒的专名（例：记录官）。⭐ 规则 = 职司名，选词偏「他失去了什么」 */
+	/** 主教的专名（原圣徒的，例：记录官；重做落地 3b）。⭐ 规则 = 职司名，选词偏「他失去了什么」 */
 	FString SaintTitle;
 
 	/** 天使阶的那一个字（例：智 → 智天使） */
 	FString AngelWord;
 
-	/** ⚠️ 六个非凡序列，⭐ 下标走 `PathwayRankIndex()` */
-	FSequenceAbility Ranks[6];
+	/** 五个非凡序列（信徒 · 司祭 · 主教 · 天使 · 准神），⭐ 下标走 `PathwayRankIndex()` */
+	FSequenceAbility Ranks[5];
 
 	// --- ⭐⭐ 四个槽位里途径自己出的那两个 -------------------------------
 
-	/** 槽 1 —— 初阶就有，⭐ 三档投射见 `GetSignatureSkillRatio()` */
+	/** 槽 1（投射比例已取消，重做落地 3b：术式卡新设计） */
 	FSkillDef SignatureSkill;
 
 	/** 槽 4 —— ⚠️ **智天使及以上才开** */

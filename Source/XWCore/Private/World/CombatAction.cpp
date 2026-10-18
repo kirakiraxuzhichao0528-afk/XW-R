@@ -110,8 +110,8 @@ namespace
 		return Ctx;
 	}
 
-	/** 装着的、已换算、已写效果、不是待接的术式；Ratio = 投射比例（神赐术式按阶，其余 1；ER-6-11g c1） */
-	struct FSlotSkill { const FNeutralSkillDef* Skill; const FSkillEffectDef* FX; float Ratio; };
+	/** 装着的、已换算、已写效果、不是待接的术式（投射比例已取消，重做落地 3b） */
+	struct FSlotSkill { const FNeutralSkillDef* Skill; const FSkillEffectDef* FX; };
 	void GetSlotSkills(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, ESkillKind Kind, TArray<FSlotSkill>& Out)
 	{
 		for (int32 I = 0; I < FPerson::SkillSlotCount; ++I)
@@ -121,7 +121,7 @@ namespace
 			if (!Skill || !FX || Skill->Kind != Kind || !FX->Pending.IsEmpty()) { continue; }
 			const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Skill->Id).IsNone();
 			if (bGod && !World.bDebugIgnoreSkillWeapon && !XWSkillSlots::WeaponFits(World, Handle, *Skill)) { continue; }   // 神赐术式主手兵种不符：保留但不发动
-			Out.Add({ Skill, FX, XWSkillSlots::GetProjection(World, Handle, Skill->Id) });
+			Out.Add({ Skill, FX });
 		}
 	}
 
@@ -129,7 +129,6 @@ namespace
 	TArray<FEffectOp> ProjectedOps(const FSlotSkill& S)
 	{
 		TArray<FEffectOp> Ops = S.FX->Ops;
-		if (S.Ratio < 1.0f) { XWSkillEffects::ScaleOps(Ops, S.Ratio); }
 		return Ops;
 	}
 
@@ -309,9 +308,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->Rank, PA->SkillWeaponOff);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->SkillWeaponOff);
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->Rank, PB->SkillWeaponOff);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->SkillWeaponOff);
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
@@ -385,7 +384,6 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 				Use.Add(Op);
 			}
 		}
-		XWSkillEffects::ScaleOps(Use, XWSkillSlots::GetProjection(World, Person, Id));   // 神赐术式按阶投射
 		FEffectContext EntryCtx = MakeContext(World, Person);
 		EntryCtx.SkillId = Id;
 		if (Def && Def->Range != INDEX_NONE) { EntryCtx.SkillRange = Def->Range; }   // 被动给友方挂状态按术式距离（c5c）
@@ -596,7 +594,6 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 	Ctx.HitSource = Skill->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
 	Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
 	TArray<FEffectOp> Ops = FX->Ops;
-	XWSkillEffects::ScaleOps(Ops, XWSkillSlots::GetProjection(World, Caster, Skill->Id));
 	const FRunReport R = XWEffectExec::Run(Ops, Ctx);
 	LogFired(World, Caster, *Skill, R);
 	return R.Executed;
@@ -623,7 +620,7 @@ void DispatchRoundEnd(FXWWorld& World)
 
 float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill, bool bConsume)
 {
-	const float Base = XWSkillEffects::GetProjectedChance(Skill, XWSkillSlots::GetProjection(World, Person, Skill.Id));
+	const float Base = XWSkillEffects::GetChance(Skill);
 	if (Base >= 1.0f) { return 1.0f; }
 	bool bHasDamage = false;
 	if (const FSkillEffectDef* FX = XWSkillEffects::Find(Skill.Id))

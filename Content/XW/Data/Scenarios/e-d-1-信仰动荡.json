@@ -65,7 +65,7 @@
    "Civ": 0,
    "InCity": "甲城",
    "Faith": 0,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "甲a",
@@ -144,7 +144,7 @@
    "Civ": 2,
    "InCity": "丙城",
    "Faith": 2,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "丙a",

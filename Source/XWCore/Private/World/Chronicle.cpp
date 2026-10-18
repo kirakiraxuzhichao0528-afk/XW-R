@@ -279,7 +279,7 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 		const FCity* City = World.GetCities().Find(C);
 		if (City && City->Governor == Handle) { bGovernor = true; }
 	}
-	if (!bKing && !bGovernor && P->Rank < ESequenceRank::LowExtraordinary) { return; }   // 重要人物：王、城主、初阶及以上（用户 2026-10-06 定甲）
+	if (!bKing && !bGovernor && P->Rank < ESequenceRank::Believer) { return; }   // 重要人物：王、城主、初阶及以上（用户 2026-10-06 定甲）
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::NotableDied;
 	Entry.Person = Handle;

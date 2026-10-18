@@ -33,7 +33,7 @@ ETrial GetRequiredTrial(ESequenceRank Rank)
 	//       跟旧日走是"去杀"，跟古神走是权衡过的 —— **难度完全不同**。
 	switch (Rank)
 	{
-	case ESequenceRank::Saint:     return ETrial::Saint;
+	case ESequenceRank::Bishop:    return ETrial::Saint;   // 主教的晋升条件在 3c-2 重定
 	case ESequenceRank::Angel:     return ETrial::Angel;
 	case ESequenceRank::QuasiGod: return ETrial::QuasiGod;
 	default:                       return ETrial::Num;
@@ -86,7 +86,7 @@ int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Ran
 		{
 			// 主角「门之钥」还没到准神也占着这条途径的准神名额（玩家介入 C-1a）
 			const bool bReserved = Rank == ESequenceRank::QuasiGod && Person.bProtagonist && Person.Rank < Rank;
-			if ((Person.Rank == Rank || bReserved) && World.GetPathwayOf(Handle) == Pathway)
+			if ((Person.Rank >= Rank || bReserved) && Person.Rank < ESequenceRank::God && World.GetPathwayOf(Handle) == Pathway)   // 本阶及以上合计（重做落地 3b）
 			{
 				++Count;
 			}
@@ -239,8 +239,8 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	//         ⚠️ 到时严的那个会赢（拒绝晋升），是安全的方向。
 	World.GetEntities().PromotePerson(Handle, Target);
 
-	// 编年史：晋升到初阶及以上（准神也在这里，编年史重构 C1）
-	if (const FPerson* After = World.GetEntities().FindPerson(Handle); After && After->Rank == Target && Target >= ESequenceRank::LowExtraordinary)
+	// 编年史：晋升到信徒及以上（准神也在这里，编年史重构 C1）
+	if (const FPerson* After = World.GetEntities().FindPerson(Handle); After && After->Rank == Target && Target >= ESequenceRank::Believer)
 	{
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::Promoted;
@@ -661,8 +661,3 @@ FItemHandle FindReachableTrait(FPersonHandle Handle, const FXWWorld& World)
 
 } // namespace XWSequence
 
-float GetSequenceGarrisonWeight(ESequenceRank Rank)
-{
-	const FSequenceTableParams& P = XWParams::Get<FSequenceTableParams>();
-	return P.GarrisonWeight[FMath::Clamp((int32)Rank, 0, (int32)UE_ARRAY_COUNT(P.GarrisonWeight) - 1)];   // 神按准神
-}

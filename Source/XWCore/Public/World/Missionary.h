@@ -18,7 +18,7 @@ class FXWWorld;
 struct FFaithParams
 {
 	/** 守信的序列曲线：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神） */
-	float KeepByRank[7];
+	float KeepByRank[6];   // 凡人 · 信徒 · 司祭 · 主教 · 天使 · 准神（神按准神）；守信待教体重做时删（用户 2026-10-19）
 
 	/** 城主的守信在序列之上再乘几 */
 	float GovernorKeepMultiplier;

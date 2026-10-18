@@ -173,9 +173,7 @@ Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神启的价格乘数�
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
 SkillSlot,MortalMaxGrade,D,凡人槽 1 能装的构筑术式最高等级（规格 05：成为初阶之前只能装 D 级）
-SkillSlot,GodSkillProjection,0.5 | 0.75 | 1 | 1 | 1 | 1,神赐术式的投射比例：初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（规格 05「三档投射」；连续量与几率乘它，回合 / 次数 / 目标数不乘）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备加值按品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（规格 08：每档 ×1.3）
-Equipment,MaxTierByRank,0 | 0 | 1 | 2 | 3 | 4 | 5 | 5,各序列最多穿到第几档（0 普通 · 1 优秀 · 2 无暇 · 3 完美 · 4 传说 · 5 神话），按 凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神 | 神（用户 2026-09-27：凡人与初阶最多普通）
 Equipment,UnarmedMaxArmorTier,5,空手能配到第几档防具（空手按射程 1 算，五档都能穿）
 Crafting,OvertierFailPerPiece,0.125,越级打造：每用一件高出保底一档的安抚物，成功率降多少（用户 2026-09-27 定 12.5%）
 Crafting,OvertierBonusPerPiece,0.125,越级打造成功：每件越级安抚物让全部加值多乘多少（12.5%；满额必须低于上一档品级倍率，开局检查）
@@ -201,7 +199,7 @@ Monster,Tier3Weight,10,刷怪掷档：三档权重
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
 Monster,FusionTurns,5,血肉融合体：散落神性在原地放满几回合
 Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落神性，少了不生
-Faith,KeepByRank,10 | 25 | 50 | 90 | 150 | 250 | 400,守信的序列曲线（占位）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神）；没信仰的人也这么算
+Faith,KeepByRank,10 | 25 | 50 | 150 | 250 | 400,守信的序列曲线（占位）：凡人 | 信徒 | 司祭 | 主教 | 天使 | 准神（神按准神）；没信仰的人也这么算。重做落地 3b 按新档换算；守信整个待教体重做时删（用户 2026-10-19）
 Faith,GovernorKeepMultiplier,2,城主的守信在序列之上再乘几
 Faith,KeepFaithPivot,60,守信 = 序列曲线 × 对主信那位神的信仰度 ÷ 这个数（重做落地 1h；= 改信时给的信仰度，刚改信的人守信就是序列曲线）
 Faith,KeepFaithlessFaith,30,没信仰的人守信按这个信仰度算（用户定甲：比刚改信的人好转一倍）
@@ -226,7 +224,6 @@ Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余
 Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安抚物，成功率降多少（用户定 12.5%；失败：安抚物没了、神性照扣、人不升）
 Promotion,OvertierBonusPerPiece,0.125,完美晋升成功：每件高一档的安抚物让这次晋升的全部四维加值多乘多少（12.5%）
 Promotion,OvertierMaxPieces,2,完美晋升最多用几件高一档的安抚物（只许高一档）
-Sequence,GarrisonWeight,1 | 1.25 | 1.5 | 1.8 | 2.2 | 2.6 | 3,序列表（C1-13，按序列分档的数只写这里）：驻军强度（重做落地 1e-2c）：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神），相邻比 ≤ 1.25
 Obedience,LoyaltyWeight,0.4,听令（重做落地 1e-3，用户定）：服从度 =（对这国的头的忠诚 × 这个 + 对主角的信任 × TrustWeight + 对犹格的信仰度 × FaithWeight）× 性格「顺从」− 指令的危险度（Obedience.csv）
 Obedience,TrustWeight,0.3,见上
 Obedience,FaithWeight,0.3,见上
@@ -305,8 +302,6 @@ Diplomacy,DealMarginNeutralFlat,5,交易接受门槛：关系中立时的定额
 Diplomacy,DealMarginHostilePercent,50,交易接受门槛：关系敌视时的百分比
 Diplomacy,DealMarginHostileFlat,20,交易接受门槛：关系敌视时的定额
 PersonMovement,AgilityThresholds,8 | 30 | 55 | 85,人的地图移动力：有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5（再夹进序列范围；2026-10-03 用户定）
-PersonMovement,RankMin,1 | 2 | 2 | 3 | 4 | 5,各序列移动力下限：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使（准神、神照天使）
-PersonMovement,RankMax,2 | 3 | 4 | 4 | 5 | 5,各序列移动力上限（凡人只有 1~2，圣徒才能到 5，往上封顶 5）
 PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
 AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
@@ -315,9 +310,7 @@ AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
 Aging,TurnsPerYear,2,几回合长一岁（玩家介入 A-3h；2026-10-17 用户定 2 回合 1 年，原 10）
-Aging,MortalLifespan,80,凡人寿命的中值（岁）
 Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
-Aging,RankBonus,10 | 20 | 30 | 500 | 3000,每升一档序列加的寿命，逐档累加：初阶 · 中阶 · 高阶 · 圣徒 · 天使；准神及以上不老死
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）
 Personality,AuxiliaryBase,65,辅助功能的基准分

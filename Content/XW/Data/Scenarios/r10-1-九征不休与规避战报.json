@@ -1,6 +1,9 @@
 {
- "Name": "r10-1（H-151）九征不休（被动触发器进入交战才装上，所以第二次出手才算）：发动威压断念后追加的攻击 45% + 策略 45% 打在旁边没挨普攻的敌G身上，掉的神性正好等于这两下的预览；规避：挨打的人挂一次规避，普攻战报记 0、神性不掉，规避用完后照常掉",
- "Systems": ["OUTER.Skills", "BASE.Combat"],
+ "Name": "r10-1（H-151）九征不休（被动触发器进入交战才装上，所以第二次出手才算）：发动威压断念后追加的攻击 90% + 策略 90% 打在旁边没挨普攻的敌G身上，掉的神性正好等于这两下的预览；规避：挨打的人挂一次规避，普攻战报记 0、神性不掉，规避用完后照常掉",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Combat"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "FixedRoll": 0.345,
@@ -26,7 +29,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200290",
     "Skill.200029"
@@ -44,7 +47,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     21,
     10
@@ -61,7 +64,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     20,
     11
@@ -150,11 +153,11 @@
    "Target": "敌G",
    "Hits": [
     [
-     0.45,
+     0.9,
      false
     ],
     [
-     0.45,
+     0.9,
      true
     ]
    ]

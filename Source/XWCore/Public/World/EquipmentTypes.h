@@ -34,7 +34,6 @@ struct FEquipmentParams
 	float TierMultiplier[6];
 
 	/** 各序列最多穿到第几档（0 = 普通），按 ESequenceRank：凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 · 准神 · 神 */
-	float MaxTierByRank[8];
 
 	/** 空手时能配到第几档防具（空手按射程 1 算） */
 	int32 UnarmedMaxArmorTier;

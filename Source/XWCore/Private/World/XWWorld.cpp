@@ -2566,9 +2566,8 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 	const float Agility = Person.GetEffectiveAttribute(EAttribute::Agility);
 	int32 Raw = 1;
 	for (float Threshold : P.AgilityThresholds) { if (Agility >= Threshold) { ++Raw; } }
-	const int32 Band = FMath::Clamp((int32)Person.Rank, 0, (int32)UE_ARRAY_COUNT(P.RankMin) - 1);   // 准神、神照天使
-	float Move = FMath::Clamp((float)Raw, P.RankMin[Band], P.RankMax[Band]);
-	if (Person.Rank >= ESequenceRank::Angel) { Move += P.FlyingBonus; }   // 会飞（与 GetMovementParamsFor 同一条线）
+	float Move = (float)Raw;   // 只看敏捷（重做落地 3b：去掉序列范围，用户定）
+	if (CanSequenceFly(Person.Rank)) { Move += P.FlyingBonus; }   // 会飞（序列表；与 GetMovementParamsFor 同一条线）
 	return Move;
 }
 

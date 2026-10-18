@@ -703,14 +703,13 @@ Enum.EScalingAttribute.Intelligence,知力
 Enum.EScalingAttribute.None,なし
 Enum.EScalingAttribute.Strength,筋力
 Enum.ESequenceRank.Angel,天使
+Enum.ESequenceRank.Believer,信徒
+Enum.ESequenceRank.Bishop,主教
 Enum.ESequenceRank.Default,不明
 Enum.ESequenceRank.God,神
-Enum.ESequenceRank.HighExtraordinary,高階非凡者
-Enum.ESequenceRank.LowExtraordinary,初階非凡者
-Enum.ESequenceRank.MidExtraordinary,中階非凡者
 Enum.ESequenceRank.Mortal,凡人
+Enum.ESequenceRank.Priest,司祭
 Enum.ESequenceRank.QuasiGod,準神
-Enum.ESequenceRank.Saint,聖徒
 Enum.ESerenityLevel.Calm,平穏
 Enum.ESerenityLevel.Default,不明
 Enum.ESerenityLevel.Fearful,恐々

@@ -1,6 +1,9 @@
 {
- "Name": "g-c3a-1 受伤事件：智锁追锋只减追击伤害（−16.5%，普攻不减）；反击不吃写了「普攻」的修正；登坛惊魂挨普攻才挂恐慌 21.5%、挨策略不挂；惊魇游说目标普攻后挨策略；风卷业火燎原下一次受伤挂燃烧 110.5%、只一次；断钢无念一闪追打最多 2 次、追打不再触发自己、施法者再出手前失效；必发不乘投射（扬威挑阵 100%）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c3a-1 受伤事件：智锁追锋只减追击伤害（−16.5%，普攻不减）；反击不吃写了「普攻」的修正；登坛惊魂挨普攻才挂恐慌 21.5%、挨策略不挂；惊魇游说目标普攻后挨策略；风卷业火燎原下一次受伤挂燃烧 110.5%、只一次；断钢无念一闪追打最多 2 次、追打不再触发自己、施法者再出手前失效；必发不乘投射（扬威挑阵 100%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "IgnoreWeapons": true,
@@ -20,7 +23,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200712"
    ]
@@ -32,7 +35,7 @@
     6,
     5
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -48,7 +51,7 @@
     30,
     15
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -71,7 +74,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200973"
    ]
@@ -83,7 +86,7 @@
     16,
     5
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -106,7 +109,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200974"
    ]
@@ -136,7 +139,7 @@
     26,
     5
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -152,7 +155,7 @@
     26,
     6
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -175,7 +178,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200694"
    ]
@@ -202,7 +205,7 @@
     36,
     5
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -225,7 +228,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200268"
    ]
@@ -252,7 +255,7 @@
     6,
     15
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -275,7 +278,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200268"
    ]
@@ -287,7 +290,7 @@
     16,
     15
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 300,
    "Attr": {
     "Strength": 12,
@@ -310,7 +313,7 @@
     "Intelligence": 12,
     "Agility": 30
    },
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200680"
    ]
@@ -332,7 +335,7 @@
    "Check": "Status",
    "Who": "敌A",
    "Tag": "Dealt",
-   "Magnitude": -0.165,
+   "Magnitude": -0.33,
    "Turns": 2
   },
   {
@@ -347,7 +350,7 @@
    "Target": "石甲",
    "Source": "PursuitSkill",
    "Over": "BasicAttack",
-   "Ratio": 0.835
+   "Ratio": 0.67
   },
   {
    "Do": "AddModifier",
@@ -401,7 +404,7 @@
    "Check": "Status",
    "Who": "敌D",
    "Tag": "Panic",
-   "Magnitude": 0.215,
+   "Magnitude": 0.43,
    "Turns": 1
   },
   {
@@ -488,7 +491,7 @@
    "Check": "SkillChance",
    "Who": "黄甲",
    "Skill": "Skill.200083",
-   "Value": 0.18
+   "Value": 0.36
   },
   {
    "Do": "EndTurn"
@@ -508,7 +511,7 @@
    "Check": "Status",
    "Who": "敌C",
    "Tag": "Panic",
-   "Magnitude": 0.49,
+   "Magnitude": 0.98,
    "Turns": 2
   },
   {
@@ -545,7 +548,7 @@
    "Who": "敌F",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 1.105,
+   "Magnitude": 2.21,
    "Turns": 1
   },
   {

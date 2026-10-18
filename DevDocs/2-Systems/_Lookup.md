@@ -338,6 +338,7 @@
 | `Data/Resources.csv` | [LAND.Resources](LAND/资源.md) |
 | `Data/Rituals.csv` | [AGENT.Rituals](AGENT/仪式献祭.md) |
 | `Data/SequencePromotion.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
+| `Data/Sequences.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/SignatureSkills.csv` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SkillEffects.json` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SocialRules.csv` | [BASE.Bonds](BASE/人际.md) |

@@ -8,10 +8,9 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	switch (Rank)
 	{
 	case ESequenceRank::Mortal:            return XWText::Ptr(TEXT("Enum.ESequenceRank.Mortal"));
-	case ESequenceRank::LowExtraordinary:  return XWText::Ptr(TEXT("Enum.ESequenceRank.LowExtraordinary"));
-	case ESequenceRank::MidExtraordinary:  return XWText::Ptr(TEXT("Enum.ESequenceRank.MidExtraordinary"));
-	case ESequenceRank::HighExtraordinary: return XWText::Ptr(TEXT("Enum.ESequenceRank.HighExtraordinary"));
-	case ESequenceRank::Saint:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Saint"));
+	case ESequenceRank::Believer:          return XWText::Ptr(TEXT("Enum.ESequenceRank.Believer"));
+	case ESequenceRank::Priest:            return XWText::Ptr(TEXT("Enum.ESequenceRank.Priest"));
+	case ESequenceRank::Bishop:            return XWText::Ptr(TEXT("Enum.ESequenceRank.Bishop"));
 	case ESequenceRank::Angel:             return XWText::Ptr(TEXT("Enum.ESequenceRank.Angel"));
 	case ESequenceRank::QuasiGod:          return XWText::Ptr(TEXT("Enum.ESequenceRank.QuasiGod"));   // 途径模板.md §1.1；旧名「天使之王」2026-09-27 改完（旧 H-107）
 	case ESequenceRank::God:               return XWText::Ptr(TEXT("Enum.ESequenceRank.God"));
@@ -25,10 +24,9 @@ const TCHAR* GetSequenceRankId(ESequenceRank Value)
 	switch (Value)
 	{
 	case ESequenceRank::Mortal: return TEXT("Mortal");
-	case ESequenceRank::LowExtraordinary: return TEXT("LowExtraordinary");
-	case ESequenceRank::MidExtraordinary: return TEXT("MidExtraordinary");
-	case ESequenceRank::HighExtraordinary: return TEXT("HighExtraordinary");
-	case ESequenceRank::Saint: return TEXT("Saint");
+	case ESequenceRank::Believer: return TEXT("Believer");
+	case ESequenceRank::Priest: return TEXT("Priest");
+	case ESequenceRank::Bishop: return TEXT("Bishop");
 	case ESequenceRank::Angel: return TEXT("Angel");
 	case ESequenceRank::QuasiGod: return TEXT("QuasiGod");
 	case ESequenceRank::God: return TEXT("God");
@@ -230,7 +228,7 @@ int32 FEntityRegistry::CountRankInCivilization(
 	{
 		if (const FPerson* Person = People.Find(PersonHandle))
 		{
-			if (Person->Rank == Rank)
+			if (Person->Rank >= Rank && Person->Rank < ESequenceRank::God)   // 本阶及以上合计（重做落地 3b）
 			{
 				++Count;
 			}

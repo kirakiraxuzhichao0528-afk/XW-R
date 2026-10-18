@@ -84,7 +84,7 @@ enum class EPersonalityAxis : uint8
 namespace XWSkillEffects
 {
 	/** 被动术式给某一维加多少（`World/SkillEffects.cpp`；有效四维要用，在这里先声明） */
-	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, ESequenceRank Rank, uint8 WeaponOffMask);
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask);
 }
 
 /**
@@ -402,7 +402,7 @@ struct FPerson
 	float GetEffectiveAttribute(EAttribute A) const
 	{
 		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
-		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, Rank, SkillWeaponOff);
+		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, SkillWeaponOff);
 	}
 
 	/**

@@ -151,9 +151,8 @@ God.Slumber.WingDesc,像水一样晃、看久了会睡着的两扇翼
 God.Slumber.WingName,梦翼
 
 God.Title.Angel,{Word}天使
-God.Title.High,高阶{Word}
-God.Title.Low,初阶{Word}
-God.Title.Mid,中阶{Word}
+God.Title.Believer,{Word}信徒
+God.Title.Priest,{Word}司祭
 
 God.Torpor.AncientCiv,恩盖伊
 God.Torpor.AngelWord,寒

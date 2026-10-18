@@ -1,6 +1,9 @@
 {
- "Name": "g-c6-2 特殊（下）：千军夺帅（普攻后二选一，甲支自身力量叠层、乙支两个敌人智力 −0.25）；奇门借术（借到敌人身上的心击）；三环连计（伐谋 → 迷阵 → 落雷连环）；雪刃近身（几率规避、回合结束掉距离、到 1 后规避失效、行动前出手并让攻击距离外的敌人动摇）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c6-2 特殊（下）：千军夺帅（普攻后二选一，甲支自身力量叠层、乙支两个敌人智力 −0.25）；奇门借术（借到敌人身上的心击）；三环连计（伐谋 → 迷阵 → 落雷连环）；雪刃近身（几率规避、回合结束掉距离、到 1 后规避失效、行动前出手并让攻击距离外的敌人动摇）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "IgnoreWeapons": true,
@@ -27,7 +30,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200987"
    ],
@@ -47,7 +50,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     6,
     15
@@ -64,7 +67,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     8,
     15
@@ -81,7 +84,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200279"
    ],
@@ -101,7 +104,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     16,
     15
@@ -121,7 +124,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200968"
    ],
@@ -141,7 +144,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     26,
     15
@@ -158,7 +161,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200258"
    ],
@@ -175,7 +178,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     36,
     15
@@ -192,7 +195,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     39,
     15
@@ -240,7 +243,7 @@
    "Who": "门甲",
    "Tag": "Strength",
    "From": "门甲",
-   "Magnitude": 0.5,
+   "Magnitude": 1,
    "Stacks": 1
   },
   {
@@ -382,7 +385,7 @@
    "Who": "敌F2",
    "Tag": "Intelligence",
    "From": "门甲",
-   "Magnitude": -0.25,
+   "Magnitude": -0.5,
    "Stacks": 1
   },
   {
@@ -406,7 +409,7 @@
    "Who": "敌I2",
    "Tag": "Waver",
    "From": "久甲",
-   "Magnitude": 0.9,
+   "Magnitude": 1.8,
    "Turns": 1
   },
   {

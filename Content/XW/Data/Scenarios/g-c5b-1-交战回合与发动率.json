@@ -1,6 +1,9 @@
 {
- "Name": "g-c5b-1 交战回合与发动率：万军取首·天诛 / 宣威连斩到交战第 4 回合才随机打远处的人；怒涛袭矢每发动一次本术式发动率 +5 点（20 → 25 → 30%）；疾雷破空·万钧给友方追击发动率 +50 点、追击伤害 +20%；陷阵不屈开战跌破 90% → 免控挡住封技、规避、下一次带伤害的主动 +60 点（掷一次就没）；独断江天打友方不打自己、自己捞回、策略伤害率叠层；凌霄盛怒斩神性高低两个分支；鸷狼噬击禁疗（数值都是初阶投射 50%）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c5b-1 交战回合与发动率：万军取首·天诛 / 宣威连斩到交战第 4 回合才随机打远处的人；怒涛袭矢每发动一次本术式发动率 +5 点（20 → 25 → 30%）；疾雷破空·万钧给友方追击发动率 +50 点、追击伤害 +20%；陷阵不屈开战跌破 90% → 免控挡住封技、规避、下一次带伤害的主动 +60 点（掷一次就没）；独断江天打友方不打自己、自己捞回、策略伤害率叠层；凌霄盛怒斩神性高低两个分支；鸷狼噬击禁疗（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 3,
  "AlwaysFire": true,
  "IgnoreWeapons": true,
@@ -21,7 +24,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200292"
    ]
@@ -41,7 +44,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌A2",
@@ -58,7 +61,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "步乙",
@@ -75,7 +78,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200885"
    ]
@@ -95,7 +98,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌B2",
@@ -112,7 +115,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "弓甲",
@@ -129,7 +132,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200948"
    ]
@@ -149,7 +152,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "步丙",
@@ -166,7 +169,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200955"
    ]
@@ -205,7 +208,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "步丁",
@@ -222,7 +225,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200939",
     "Skill.200944"
@@ -243,7 +246,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "门甲",
@@ -260,7 +263,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200283"
    ]
@@ -280,7 +283,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌F",
@@ -297,7 +300,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄甲",
@@ -314,7 +317,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200986"
    ]
@@ -334,7 +337,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄乙",
@@ -351,7 +354,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200986"
    ]
@@ -371,7 +374,7 @@
    },
    "Divinity": 100,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "步戊",
@@ -388,7 +391,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200944"
    ]
@@ -408,7 +411,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   }
  ],
  "Steps": [
@@ -435,7 +438,7 @@
    "Check": "SkillChance",
    "Who": "弓甲",
    "Skill": "Skill.200948",
-   "Value": 0.2
+   "Value": 0.4
   },
   {
    "Do": "Attack",
@@ -446,7 +449,7 @@
    "Check": "SkillChance",
    "Who": "弓甲",
    "Skill": "Skill.200948",
-   "Value": 0.25
+   "Value": 0.5
   },
   {
    "Do": "Attack",
@@ -465,7 +468,7 @@
    "Check": "SkillChance",
    "Who": "友丙",
    "Skill": "Skill.200108",
-   "Value": 0.8
+   "Value": 1
   },
   {
    "Check": "HitRatio",
@@ -473,7 +476,7 @@
    "Target": "敌D",
    "Source": "PursuitSkill",
    "Over": "BasicAttack",
-   "Ratio": 1.2
+   "Ratio": 1.4
   },
   {
    "Do": "Attack",
@@ -494,7 +497,7 @@
    "Check": "SkillChance",
    "Who": "步丁",
    "Skill": "Skill.200944",
-   "Value": 0.8
+   "Value": 1
   },
   {
    "Do": "Cast",
@@ -525,7 +528,7 @@
    "Check": "SkillChance",
    "Who": "步丁",
    "Skill": "Skill.200944",
-   "Value": 0.2
+   "Value": 0.4
   },
   {
    "Do": "Mark"
@@ -557,7 +560,7 @@
    "Check": "Status",
    "Who": "门甲",
    "Tag": "SkillRate",
-   "Magnitude": 0.15,
+   "Magnitude": 0.3,
    "Stacks": 1
   },
   {
@@ -617,7 +620,7 @@
    "Check": "SkillChance",
    "Who": "弓甲",
    "Skill": "Skill.200948",
-   "Value": 0.3
+   "Value": 0.6
   },
   {
    "Do": "Attack",

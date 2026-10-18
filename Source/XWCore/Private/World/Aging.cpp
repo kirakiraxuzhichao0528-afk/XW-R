@@ -21,11 +21,11 @@ namespace
 float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 {
 	const FAgingParams& P = World.AgingParams;
-	if (Person.Rank >= ESequenceRank::QuasiGod) { return -1.0f; }   // 准神及以上不老死
-	float Bonus = 0.0f;
-	for (int32 R = 1; R <= (int32)Person.Rank && R <= 5; ++R) { Bonus += P.RankBonus[R - 1]; }   // 逐档累加
-	const float Roll = HashUnit(Handle, 0) * 2.0f - 1.0f;   // -1 ~ 1
-	return P.MortalLifespan + Roll * P.MortalVariance + Bonus;
+	const float Life = GetSequenceLifespan(Person.Rank);   // 序列表（重做落地 3b）；负数 = 不老死
+	if (Life < 0.0f) { return -1.0f; }
+	if (Person.Rank != ESequenceRank::Mortal) { return Life; }
+	const float Roll = HashUnit(Handle, 0) * 2.0f - 1.0f;   // -1 ~ 1；只有凡人上下浮动
+	return Life + Roll * P.MortalVariance;
 }
 
 bool IsNewYear(const FXWWorld& World)

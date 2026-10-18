@@ -163,15 +163,6 @@ bool WeaponFits(const FXWWorld& World, FPersonHandle PersonHandle, const FNeutra
 	return Main && Skill.Weapons.Contains(Main->Weapon);
 }
 
-float GetProjection(const FXWWorld& World, FPersonHandle PersonHandle, FName Skill)
-{
-	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	if (!Person || XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { return 1.0f; }
-	const int32 Index = (int32)Person->Rank - (int32)ESequenceRank::LowExtraordinary;
-	const int32 Count = UE_ARRAY_COUNT(World.SkillSlotParams.GodSkillProjection);
-	return World.SkillSlotParams.GodSkillProjection[FMath::Clamp(Index, 0, Count - 1)];
-}
-
 void RefreshWeaponFlags(FXWWorld& World, FPersonHandle Handle)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);

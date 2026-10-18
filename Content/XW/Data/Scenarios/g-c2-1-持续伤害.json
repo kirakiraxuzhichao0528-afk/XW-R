@@ -1,6 +1,9 @@
 {
- "Name": "g-c2-1 持续伤害：焚天业火·归墟（第一次挂燃烧 75%，第二次引爆并给他和相邻的敌人挂 135% 1 回合）；奇计迭火（准备、几率 25% 掷 0.2 过、燃烧 38% 每跳几率 25% 掷 0.3 不跳）；天罚咒蚀（准备、距离内都挂妖术 90%、每跳施加者捞回）；逆毒慑心（恐慌 41.5% + 缴械）；不同施加者低的盖不掉、高的盖得掉；燃烧 / 恐慌 / 妖术按回合掉；守恒（数值都是初阶投射 50%）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c2-1 持续伤害：焚天业火·归墟（第一次挂燃烧 75%，第二次引爆并给他和相邻的敌人挂 135% 1 回合）；奇计迭火（准备、几率 25% 掷 0.2 过、燃烧 38% 每跳几率 25% 掷 0.3 不跳）；天罚咒蚀（准备、距离内都挂妖术 90%、每跳施加者捞回）；逆毒慑心（恐慌 41.5% + 缴械）；不同施加者低的盖不掉、高的盖得掉；燃烧 / 恐慌 / 妖术按回合掉；守恒（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 3,
  "AlwaysFire": true,
  "FixedRoll": 0.345,
@@ -32,7 +35,7 @@
    "Id": "余甲",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -48,7 +51,7 @@
    "Id": "余乙",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -64,7 +67,7 @@
    "Id": "余丙",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -80,7 +83,7 @@
    "Id": "余丁",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -96,7 +99,7 @@
    "Id": "余戊",
    "Civ": 0,
    "InCity": "余城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -112,7 +115,7 @@
    "Id": "鳞甲",
    "Civ": 1,
    "InCity": "鳞城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -128,7 +131,7 @@
    "Id": "鳞乙",
    "Civ": 1,
    "InCity": "鳞城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 200,
    "Attr": {
     "Strength": 12,
@@ -410,7 +413,7 @@
    "Who": "敌甲",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 0.75,
+   "Magnitude": 1.5,
    "Turns": 2
   },
   {
@@ -455,7 +458,7 @@
    "Check": "Status",
    "Who": "敌己",
    "Tag": "Panic",
-   "Magnitude": 0.415,
+   "Magnitude": 0.83,
    "Turns": 2
   },
   {
@@ -543,7 +546,7 @@
    "Who": "敌甲",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 1.35,
+   "Magnitude": 2.7,
    "Turns": 1
   },
   {
@@ -551,7 +554,7 @@
    "Who": "敌乙",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 1.35,
+   "Magnitude": 2.7,
    "Turns": 1
   },
   {
@@ -573,7 +576,7 @@
    "Check": "Status",
    "Who": "敌丙",
    "Tag": "Burn",
-   "Magnitude": 0.38,
+   "Magnitude": 0.76,
    "Turns": 2
   },
   {
@@ -591,19 +594,19 @@
    "Check": "Status",
    "Who": "敌丁",
    "Tag": "Hex",
-   "Magnitude": 0.9,
+   "Magnitude": 1.8,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌戊",
    "Tag": "Hex",
-   "Magnitude": 0.9,
+   "Magnitude": 1.8,
    "Turns": 2
   },
   {
    "Do": "OpRoll",
-   "Value": 0.3
+   "Value": 0.6
   },
   {
    "Do": "Mark"

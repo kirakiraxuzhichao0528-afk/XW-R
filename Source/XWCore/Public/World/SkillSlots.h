@@ -32,8 +32,6 @@ struct FSkillSlotParams
 	/** 凡人槽 1 能装的最高等级（填等级名，如 D） */
 	FName MortalMaxGrade;
 
-	/** 神赐术式的投射比例，按 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（ER-6-11g c1） */
-	float GodSkillProjection[6];
 };
 
 enum class ESkillSlotResult : uint8
@@ -81,9 +79,4 @@ XWCORE_API const TCHAR* GetResultId(ESkillSlotResult Result);   // 英文 Id（�
 	/** 主手武器的兵种合不合这条术式（「全」谁都行；空手只合「全」） */
 	XWCORE_API bool WeaponFits(const FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill);
 
-	/**
-	 * 这条术式在这个人身上按多少比例投射（ER-6-11g c1）：神赐术式按阶取 `GodSkillProjection`，其余 1（凡人槽 D 级 100%）。
-	 * 连续量（伤害率、恢复率、属性与伤害增减、状态数值）与发动几率乘它；回合、次数、目标数不乘。
-	 */
-	XWCORE_API float GetProjection(const FXWWorld& World, FPersonHandle Person, FName Skill);
 }

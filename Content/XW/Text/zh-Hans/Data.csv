@@ -42,6 +42,8 @@ RelationKinds.PoliticalMarriage.Name,政治联姻
 RelationKinds.FamilyMember.Name,家族成员
 RelationKinds.FamilyHead.Name,族长
 Family.Name,{Founder}家
+UnlockTexts.Believer.Name,信徒的序列配方
+UnlockTexts.Believer.Text,公开凡人晋升信徒要的配方；有祭坛的城里可以晋升信徒
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}之子）
 Name.DaughterOf,{Name}（{Father}之女）
@@ -516,8 +518,6 @@ UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
 UnlockTexts.GiftedSkillChoice.Text,非凡者的第一个术式槽，可以从本途径神赐的六条术式里挑一条
-UnlockTexts.LowExtraordinary.Name,初阶的序列配方
-UnlockTexts.LowExtraordinary.Text,公开凡人晋升初阶要的配方；有祭坛的城里可以晋升初阶
 
 # LeaderLines.csv
 LeaderLines.Greeting.Friendly.1.Text,{Us}的朋友，{Civ}的门一直为你们开着。

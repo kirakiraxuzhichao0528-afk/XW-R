@@ -1,6 +1,9 @@
 {
- "Name": "g-c5a-1 多段随机目标：乱世百厄（随机挑 3 次、十种负面掷到恐慌 50%）；银鳞苍龙破阵（两下各 75%、只有第 1 下挂易伤 +10%、再放叠到 2 层）；废立双咒（第 1 下恐慌、第 2 下燃烧各 78%）；关西连锋（掷出 2 下、第 1 下穿过规避、第 2 下被挡、禁疗 2 回合）；清浊分明（准备 1 回合、挑到友方就治、挑到敌人就打）（数值都是初阶投射 50%）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c5a-1 多段随机目标：乱世百厄（随机挑 3 次、十种负面掷到恐慌 50%）；银鳞苍龙破阵（两下各 75%、只有第 1 下挂易伤 +10%、再放叠到 2 层）；废立双咒（第 1 下恐慌、第 2 下燃烧各 78%）；关西连锋（掷出 2 下、第 1 下穿过规避、第 2 下被挡、禁疗 2 回合）；清浊分明（准备 1 回合、挑到友方就治、挑到敌人就打）（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "IgnoreWeapons": true,
@@ -21,7 +24,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200002"
    ]
@@ -41,7 +44,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "潮甲",
@@ -58,7 +61,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200021"
    ]
@@ -78,7 +81,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "余甲",
@@ -95,7 +98,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200857"
    ]
@@ -115,7 +118,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "步甲",
@@ -132,7 +135,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200927"
    ]
@@ -152,7 +155,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "门甲",
@@ -169,7 +172,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200999"
    ]
@@ -189,7 +192,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "门乙",
@@ -206,7 +209,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200999"
    ]
@@ -226,7 +229,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   }
  ],
  "Steps": [
@@ -252,7 +255,7 @@
    "Who": "敌A",
    "Tag": "Panic",
    "From": "沉甲",
-   "Magnitude": 0.5,
+   "Magnitude": 1,
    "Turns": 2
   },
   {
@@ -281,7 +284,7 @@
    "Who": "敌B",
    "Tag": "Taken",
    "From": "潮甲",
-   "Magnitude": 0.1,
+   "Magnitude": 0.2,
    "Stacks": 1
   },
   {
@@ -296,7 +299,7 @@
    "Who": "敌C",
    "Tag": "Panic",
    "From": "余甲",
-   "Magnitude": 0.78,
+   "Magnitude": 1.56,
    "Turns": 2
   },
   {
@@ -304,7 +307,7 @@
    "Who": "敌C",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 0.78,
+   "Magnitude": 1.56,
    "Turns": 2
   },
   {

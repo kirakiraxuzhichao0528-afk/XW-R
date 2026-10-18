@@ -1,6 +1,9 @@
 {
- "Name": "g-c3b-1 规避与被动：九霄龙诏·涤尘清掉减益、规避 2 次（两下不掉、第三下掉）；断首之怒·不动明王进入交战装两个触发器、兵种不符不装、再进入不重复装，受伤后让打他的人下一次 −21%（用一次就没），行动开始挂 −40%、敌丙心击 + 普攻两下退到 −24%、再挨 3 下归零；叠加规则：同类同种只留一份（慑服两人放仍 1 份，威压断念 −24% 换掉 −15%），不同类（场景直挂）叠成 2 份",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c3b-1 规避与被动：九霄龙诏·涤尘清掉减益、规避 2 次（两下不掉、第三下掉）；断首之怒·不动明王进入交战装两个触发器、兵种不符不装、再进入不重复装，受伤后让打他的人下一次 −21%（用一次就没），行动开始挂 −40%、敌丙心击 + 普攻两下退到 −24%、再挨 3 下归零；叠加规则：同类同种只留一份（慑服两人放仍 1 份，威压断念 −24% 换掉 −15%），不同类（场景直挂）叠成 2 份；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "FixedRoll": 0.345,
@@ -26,7 +29,7 @@
    },
    "Divinity": 100,
    "InCity": "甲城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200030"
    ]
@@ -60,7 +63,7 @@
     12,
     10
    ],
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌乙",
@@ -76,7 +79,7 @@
     10,
     10
    ],
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "久甲",
@@ -89,7 +92,7 @@
    },
    "Divinity": 200,
    "InCity": "甲城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200899"
    ]
@@ -108,7 +111,7 @@
     21,
     10
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200639"
    ]
@@ -127,7 +130,7 @@
     30,
     10
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200899"
    ]
@@ -146,7 +149,7 @@
     31,
     10
    ],
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "甲A",
@@ -195,7 +198,7 @@
    },
    "Divinity": 100,
    "InCity": "甲城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200029"
    ]
@@ -214,7 +217,7 @@
     6,
     15
    ],
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   }
  ],
  "Steps": [
@@ -384,7 +387,7 @@
    "Check": "Status",
    "Who": "敌丙",
    "Tag": "Dealt",
-   "Magnitude": -0.21
+   "Magnitude": -0.42
   },
   {
    "Do": "Attack",
@@ -447,7 +450,7 @@
    "Check": "Status",
    "Who": "敌戊",
    "Tag": "Dealt",
-   "Magnitude": -0.24
+   "Magnitude": -0.48
   },
   {
    "Do": "AddModifier",
@@ -479,7 +482,7 @@
    "Who": "久甲",
    "Tag": "Taken",
    "From": "久甲",
-   "Magnitude": -0.4
+   "Magnitude": -0.8
   },
   {
    "Do": "Attack",
@@ -496,7 +499,7 @@
    "Check": "Status",
    "Who": "久甲",
    "Tag": "Taken",
-   "Magnitude": -0.24
+   "Magnitude": -0.48
   },
   {
    "Do": "Cast",

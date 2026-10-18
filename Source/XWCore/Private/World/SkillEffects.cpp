@@ -408,74 +408,18 @@ float GetChance(const FNeutralSkillDef& Skill)
 	return FMath::Clamp(FCString::Atof(*Text) / 100.0f, 0.0f, 1.0f);
 }
 
-void ScaleOps(TArray<FEffectOp>& Ops, float Ratio)
-{
-	// 数值是「率」的状态：持续伤害、周期恢复、反击伤害率
-	static const TSet<FName> RateStatuses = { TEXT("Waver"), TEXT("Panic"), TEXT("Burn"), TEXT("Hex"), TEXT("Rest"), TEXT("FirstAid"), TEXT("Counter"), TEXT("MindAssault") };
-	for (FEffectOp& Op : Ops)
-	{
-		switch (Op.Verb)
-		{
-		case EEffectVerb::Damage:
-		case EEffectVerb::Heal:
-		case EEffectVerb::ModifyAttribute:
-		case EEffectVerb::ModifyDamageDealt:
-		case EEffectVerb::ModifyDamageTaken:
-		case EEffectVerb::ModifyHealingTaken:
-		case EEffectVerb::IgnoreAttribute:
-		case EEffectVerb::DetonateStatus:
-		case EEffectVerb::Counter:
-		case EEffectVerb::ModifySkillChance:
-		case EEffectVerb::ModifySkillRate:
-		case EEffectVerb::AllyAttack:
-			Op.Magnitude *= Ratio;
-			Op.MagnitudeMax *= Ratio;
-			break;
-		case EEffectVerb::ApplyStatus:
-		{
-			// 状态组（负面组.十种）里有持续伤害，组的数值也缩（c5a）
-			const FStatusDef* Def = XWStatusTable::Find(Op.Tag);
-			if (RateStatuses.Contains(Op.Tag) || (Def && Def->Kind == EStatusKind::Group)) { Op.Magnitude *= Ratio; }
-			break;
-		}
-		default:
-			break;
-		}
-		for (FOpCondition& Cond : Op.Cond)   // 概率也 × ratio（规格 05「三档投射」）
-		{
-			if (Cond.Kind == EOpCondition::Chance) { Cond.Value *= Ratio; }
-		}
-		if (Op.TickChance < 1.0f) { Op.TickChance *= Ratio; }   // 只有写了几率的才乘（规格 05「必发」不乘投射）；原来没写的 1.0 也乘成 0.5，初阶的持续伤害只有一半回合真的跳、规避只有一半几率生效（2026-10-17 换随机数时暴露）
-		if (Op.SubOps.Num() > 0) { ScaleOps(Op.SubOps, Ratio); }
-	}
-}
-
-float GetPassiveRatio(FName SkillId, ESequenceRank Rank)
-{
-	if (XWSignatureSkills::GetGodSkillPathway(SkillId).IsNone()) { return 1.0f; }
-	const FSkillSlotParams& P = XWParams::Get<FSkillSlotParams>();
-	const int32 Count = UE_ARRAY_COUNT(P.GodSkillProjection);
-	return P.GodSkillProjection[FMath::Clamp((int32)Rank - (int32)ESequenceRank::LowExtraordinary, 0, Count - 1)];
-}
-
-float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, ESequenceRank Rank, uint8 WeaponOffMask)
+float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask)
 {
 	float Sum = 0.0f;
 	for (int32 I = 0; I < Num; ++I)
 	{
 		if (I < 8 && (WeaponOffMask & (1 << I))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
-		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute] * GetPassiveRatio(Slots[I], Rank); }
+		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute]; }
 	}
 	return Sum;
 }
 
-float GetProjectedChance(const FNeutralSkillDef& Skill, float Ratio)
-{
-	const float Base = GetChance(Skill);
-	return Base >= 1.0f ? 1.0f : Base * Ratio;
-}
-
-float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, ESequenceRank Rank, uint8 WeaponOffMask)
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, uint8 WeaponOffMask)
 {
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
@@ -483,10 +427,9 @@ float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDa
 	{
 		const FPassiveCache* C = FindPassive(Slots[I]);
 		if (!C || (I < 8 && (WeaponOffMask & (1 << I)))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
-		const float Ratio = GetPassiveRatio(Slots[I], Rank);
 		for (const FEffectOp& Op : C->DamageOps)
 		{
-			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude * Ratio; }
+			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude; }
 		}
 	}
 	return 1.0f + Additive;

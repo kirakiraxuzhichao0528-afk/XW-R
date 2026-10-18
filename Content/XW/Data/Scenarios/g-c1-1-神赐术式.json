@@ -1,6 +1,8 @@
 {
- "Name": "g-c1-1 神赐术式框架：晋升要选本途径的神赐术式（选别的 / 不选报错），装进槽 1、合规检查不卸；几率按上限 × 投射 50%（40% → 20%，25~36% → 18%）；拿弓发动威压断念，减伤 −24%（48% 投射一半）、封技 2 回合不缩；空手兵种不符不发动但留在槽里；夺元余音拿剑（兵种对）照常发动（c6 接上之后，原来「待接的不发动」这一条已无待接术式可测）",
- "Systems": ["OUTER.Skills"],
+ "Name": "g-c1-1 神赐术式框架：晋升要选本途径的神赐术式（选别的 / 不选报错），装进槽 1、合规检查不卸；几率按上限 × 投射 50%（40% → 20%，25~36% → 18%）；拿弓发动威压断念，减伤 −24%（48% 投射一半）、封技 2 回合不缩；空手兵种不符不发动但留在槽里；夺元余音拿剑（兵种对）照常发动（c6 接上之后，原来「待接的不发动」这一条已无待接术式可测）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "CivGods": {
@@ -41,7 +43,7 @@
     "Agility": 12
    },
    "InCity": "瞳城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 100,
    "Skills": [
     "Skill.200029"
@@ -60,7 +62,7 @@
     30,
     10
    ],
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 100,
    "Skills": [
     "Skill.200029"
@@ -76,7 +78,7 @@
     "Agility": 12
    },
    "InCity": "瞳城",
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Divinity": 100,
    "Skills": [
     "Skill.200685"
@@ -197,7 +199,7 @@
   {
    "Check": "Rank",
    "Who": "石甲",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Check": "SlotSkill",
@@ -219,13 +221,13 @@
    "Check": "SkillChance",
    "Who": "石甲",
    "Skill": "Skill.200029",
-   "Value": 0.2
+   "Value": 0.4
   },
   {
    "Check": "SkillChance",
    "Who": "石甲",
    "Skill": "Skill.200083",
-   "Value": 0.18
+   "Value": 0.36
   },
   {
    "Do": "Wear",
@@ -255,7 +257,7 @@
    "Check": "Status",
    "Who": "敌甲",
    "Tag": "Dealt",
-   "Magnitude": -0.24,
+   "Magnitude": -0.48,
    "Turns": 2
   },
   {

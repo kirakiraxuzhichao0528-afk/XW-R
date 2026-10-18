@@ -1113,8 +1113,8 @@ namespace
 		{
 			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
 		}
-		XW_DEV_LOG(TEXT("Promote: %s became %s (success %.1f%%) | %s | divinity %.0f, reason capacity %.0f | slot 1: %s (projection %.0f%%)"), *Person->Name, GetSequenceRankName(Person->Rank),
-			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity, *GodSkill->Name, XWSkillSlots::GetProjection(World, Who, GodSkill->Id) * 100.0f);
+		XW_DEV_LOG(TEXT("Promote: %s became %s (success %.1f%%) | %s | divinity %.0f, reason capacity %.0f | slot 1: %s"), *Person->Name, GetSequenceRankName(Person->Rank),
+			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity, *GodSkill->Name);
 		Mode->RefreshViewForDev();
 	}
 

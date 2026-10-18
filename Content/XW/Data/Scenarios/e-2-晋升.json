@@ -24,7 +24,7 @@
   { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲高", "Verb": "Promote", "Source": "Rule", "Ok": true },
-  { "Check": "Rank", "Who": "甲高", "Rank": "LowExtraordinary" },
+  { "Check": "Rank", "Who": "甲高", "Rank": "Believer" },
   { "Check": "Rank", "Who": "甲低", "Rank": "Mortal" },
   { "Check": "VaultAppeasements", "Civ": 0, "Is": 0 },
   { "Do": "EndTurn" },

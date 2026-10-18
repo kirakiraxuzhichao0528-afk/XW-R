@@ -262,55 +262,55 @@
    "Id": "梦非",
    "Civ": 0,
    "InCity": "梦城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄非",
    "Civ": 1,
    "InCity": "黄城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "潮非",
    "Civ": 2,
    "InCity": "潮城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "风非",
    "Civ": 3,
    "InCity": "风城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "烬非",
    "Civ": 4,
    "InCity": "烬城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "蛰非",
    "Civ": 5,
    "InCity": "蛰城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "鳞非",
    "Civ": 6,
    "InCity": "鳞城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "瞳非",
    "Civ": 7,
    "InCity": "瞳城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "门非",
    "Civ": 8,
    "InCity": "门城",
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   }
  ],
  "Steps": [

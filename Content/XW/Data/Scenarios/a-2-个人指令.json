@@ -17,7 +17,7 @@
   { "Id": "甲开", "Civ": 0, "Tile": [ 5, 15 ] },
   { "Id": "甲近", "Civ": 0, "Tile": [ 6, 6 ] },
   { "Id": "乙开", "Civ": 1, "Tile": [ 15, 18 ] },
-  { "Id": "甲非凡", "Civ": 0, "Tile": [ 20, 20 ], "Rank": "LowExtraordinary", "Skills": [ "Skill.200029" ] }
+  { "Id": "甲非凡", "Civ": 0, "Tile": [ 20, 20 ], "Rank": "Believer", "Skills": [ "Skill.200029" ] }
  ],
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },

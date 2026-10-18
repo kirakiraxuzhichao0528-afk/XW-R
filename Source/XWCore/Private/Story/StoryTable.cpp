@@ -214,7 +214,7 @@ namespace
 		{
 			Person(GetAttributeId((EAttribute)A), EStoryValueType::Number, TEXT("current attribute value"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Attributes.Values[A]; return true; });
 		}
-		Person(TEXT("Rank"), EStoryValueType::Rank, TEXT("Mortal / LowExtraordinary / ... / God, compared by rank"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = (double)P->Rank; return true; });
+		Person(TEXT("Rank"), EStoryValueType::Rank, TEXT("Mortal / Believer / Priest / Bishop / Angel / QuasiGod / God, compared by rank"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = (double)P->Rank; return true; });
 		Person(TEXT("Pathway"), EStoryValueType::Text, TEXT("pathway Id (Path.Slumber ...); empty = none"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V)
 		{
 			const FPathwayDef* Def = P->AssignedPathway.IsNone() ? nullptr : XWPantheonContent::FindPathway(P->AssignedPathway);
@@ -588,7 +588,7 @@ namespace
 			if (!RightText.IsNumeric()) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" compares numbers, got \"%s\""), *Out.Text, *LeftField->Name, *RightText)); }
 			break;
 		case EStoryValueType::Rank:
-			if (!ParseRank(RightText, Number)) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is not a rank Id (Mortal, LowExtraordinary ... God)"), *Out.Text, *RightText)); }
+			if (!ParseRank(RightText, Number)) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is not a rank Id (Mortal, Believer ... God)"), *Out.Text, *RightText)); }
 			break;
 		case EStoryValueType::Bool:
 			if (RightText != TEXT("Yes") && RightText != TEXT("No")) { Ctx.Error(FString::Printf(TEXT("\"%s\": must be Yes or No"), *Out.Text)); }

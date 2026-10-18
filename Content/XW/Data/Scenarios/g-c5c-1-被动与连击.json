@@ -1,6 +1,9 @@
 {
- "Name": "g-c5c-1 被动与连击：岿然如山常驻四维 +5（投射）、换不合兵种的武器后不算；红颜连斩常驻力量 +2.5、交战后一次普攻两下；勤王守心 1 → 2 → 3 层封顶；蛮王铁躯援护 5 格内友方、第 5 次受伤力量最高的友方出手；舍身护主 5 格外不反击、2 格内反击，援护拦普攻和追击；千刃红莲阵不普攻；九征不休行动前叠增伤、主动发动后出手（中阶的情形用场景直接给第二格）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c5c-1 被动与连击：岿然如山常驻四维 +5（投射）、换不合兵种的武器后不算；红颜连斩常驻力量 +2.5、交战后一次普攻两下；勤王守心 1 → 2 → 3 层封顶；蛮王铁躯援护 5 格内友方、第 5 次受伤力量最高的友方出手；舍身护主 5 格外不反击、2 格内反击，援护拦普攻和追击；千刃红莲阵不普攻；九征不休行动前叠增伤、主动发动后出手（中阶的情形用场景直接给第二格）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "FixedRoll": 0.345,
@@ -26,7 +29,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200689"
    ],
@@ -43,7 +46,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200019"
    ],
@@ -60,7 +63,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     11,
     10
@@ -77,7 +80,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200975"
    ],
@@ -94,7 +97,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     21,
     10
@@ -127,7 +130,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200297"
    ],
@@ -147,7 +150,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     31,
     10
@@ -180,7 +183,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200290",
     "Skill.200029"
@@ -198,7 +201,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     41,
     10
@@ -215,7 +218,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200993"
    ],
@@ -248,7 +251,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     7,
     20
@@ -265,7 +268,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     10,
     20
@@ -282,7 +285,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200070"
    ],
@@ -299,7 +302,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Tile": [
     21,
     20
@@ -316,7 +319,7 @@
    "Check": "Attr",
    "Who": "山甲",
    "Attr": "Strength",
-   "Value": 17
+   "Value": 22
   },
   {
    "Do": "Wear",
@@ -438,7 +441,7 @@
    "Check": "Attr",
    "Who": "红甲",
    "Attr": "Strength",
-   "Value": 14.5
+   "Value": 17
   },
   {
    "Do": "Attack",
@@ -465,7 +468,7 @@
    "Who": "勤甲",
    "Tag": "Taken",
    "Filter": "BasicAttack",
-   "Magnitude": -0.075,
+   "Magnitude": -0.15,
    "Stacks": 1
   },
   {
@@ -626,7 +629,7 @@
    "Who": "千甲",
    "Tag": "Dealt",
    "Filter": "Physical",
-   "Magnitude": 0.2,
+   "Magnitude": 0.4,
    "Turns": 1
   },
   {
@@ -673,7 +676,7 @@
    "Tag": "Dealt",
    "From": "九甲",
    "Filter": "All",
-   "Magnitude": 0.025,
+   "Magnitude": 0.05,
    "Stacks": 1
   },
   {

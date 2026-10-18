@@ -1,6 +1,9 @@
 {
- "Name": "g-c4-1 控制补全：暴走（射程内只有友军就打友军、被挑衅照挑衅打）；鬼算千机（自己与最近友方智力 +11%、敌人随机控制）；举旗讨逆（四维 −2.5%、两下伤害的窗口没掷中也算）；锦驹惊敌（术式里打一次普攻、动摇 70%、他行动前掷中混乱挡掉出手）；破阵狂澜（追击挂暴走）；未酬之智·天问（友方含自己挂策略减伤 −25%、次数掷骰 2 次用完消失）；绯蝶愈焰（打敌人同时治友方）（数值都是初阶投射 50%）",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "g-c4-1 控制补全：暴走（射程内只有友军就打友军、被挑衅照挑衅打）；鬼算千机（自己与最近友方智力 +11%、敌人随机控制）；举旗讨逆（四维 −2.5%、两下伤害的窗口没掷中也算）；锦驹惊敌（术式里打一次普攻、动摇 70%、他行动前掷中混乱挡掉出手）；破阵狂澜（追击挂暴走）；未酬之智·天问（友方含自己挂策略减伤 −25%、次数掷骰 2 次用完消失）；绯蝶愈焰（打敌人同时治友方）（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "IgnoreWeapons": true,
@@ -21,7 +24,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200652"
    ]
@@ -41,7 +44,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌A友",
@@ -58,7 +61,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄甲",
@@ -75,7 +78,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200680"
    ]
@@ -95,7 +98,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌C友",
@@ -112,7 +115,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "沉乙",
@@ -129,7 +132,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200692"
    ]
@@ -149,7 +152,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌D",
@@ -166,7 +169,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄乙",
@@ -183,7 +186,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200287"
    ]
@@ -203,7 +206,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "黄丙",
@@ -220,7 +223,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200623"
    ]
@@ -240,7 +243,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "潮甲",
@@ -257,7 +260,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200065"
    ]
@@ -277,7 +280,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "沉丙",
@@ -294,7 +297,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200805"
    ]
@@ -314,7 +317,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌H",
@@ -331,7 +334,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "余甲",
@@ -348,7 +351,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary",
+   "Rank": "Believer",
    "Skills": [
     "Skill.200092"
    ]
@@ -368,7 +371,7 @@
    },
    "Divinity": 200,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   },
   {
    "Id": "敌I",
@@ -385,7 +388,7 @@
    },
    "Divinity": 300,
    "Capacity": 1000,
-   "Rank": "LowExtraordinary"
+   "Rank": "Believer"
   }
  ],
  "Steps": [
@@ -470,14 +473,14 @@
    "Check": "Status",
    "Who": "沉乙",
    "Tag": "Intelligence",
-   "Magnitude": 1.32,
+   "Magnitude": 2.64,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "友乙",
    "Tag": "Intelligence",
-   "Magnitude": 1.32,
+   "Magnitude": 2.64,
    "Turns": 2
   },
   {
@@ -505,7 +508,7 @@
    "Check": "Status",
    "Who": "敌E",
    "Tag": "Strength",
-   "Magnitude": -0.3,
+   "Magnitude": -0.6,
    "Turns": 2
   },
   {
@@ -557,7 +560,7 @@
    "Check": "Status",
    "Who": "敌F",
    "Tag": "Waver",
-   "Magnitude": 0.7,
+   "Magnitude": 1.4,
    "Turns": 2
   },
   {
@@ -615,14 +618,14 @@
    "Who": "友丙",
    "Tag": "Taken",
    "Filter": "Strategy",
-   "Magnitude": -0.25
+   "Magnitude": -0.5
   },
   {
    "Check": "Status",
    "Who": "沉丙",
    "Tag": "Taken",
    "Filter": "Strategy",
-   "Magnitude": -0.25
+   "Magnitude": -0.5
   },
   {
    "Do": "OpRoll",

@@ -53,8 +53,7 @@ namespace
 
 	int32 MaxTierFor(const FXWWorld& World, ESequenceRank Rank)
 	{
-		const int32 Index = FMath::Clamp((int32)Rank, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.MaxTierByRank) - 1);
-		return FMath::RoundToInt(World.EquipmentParams.MaxTierByRank[Index]);
+		return GetSequenceMaxGearTier(Rank);   // 序列表（重做落地 3b）
 	}
 
 	int32 MaxArmorFor(const FXWWorld& World, const FEquipmentDef* Main)

@@ -43,14 +43,13 @@
  */
 enum class ESequenceRank : uint8
 {
-	Mortal = 0,        // 凡人
-	LowExtraordinary,  // 初阶非凡者  ┐
-	MidExtraordinary,  // 中阶非凡者  ├ 无名额限制，有人口就行
-	HighExtraordinary, // 高阶非凡者  ┘
-	Saint,             // 圣徒        —— 4 位
-	Angel,             // 天使        —— 2 位
-	QuasiGod,         // 准神    —— 1 位
-	God,               // 神
+	Mortal = 0,   // 凡人
+	Believer,     // 信徒（重做落地 3b；原初阶）
+	Priest,       // 司祭
+	Bishop,       // 主教（被神注视；世界首次出现时进古典）
+	Angel,        // 天使（双翼；进蒸汽）
+	QuasiGod,     // 准神（进众神）
+	God,          // 神
 
 	Num
 };
@@ -58,31 +57,30 @@ enum class ESequenceRank : uint8
 XWCORE_API const TCHAR* GetSequenceRankName(ESequenceRank Rank);
 
 /**
- * 序列表的数据部分（`Params.csv` 的 Sequence 段）。`C1-13`：按序列分档的数只写在这里，系统查表；
- * 第 3 步（时代与序列）把守信、装备上限等也搬进来。数组按 凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 · 准神（神按准神）
+ * 序列表（重做落地 3b；骨架 BONE.Sequence，`C1-13`）：按序列分档的数只写在 `Content/XW/Data/Sequences.csv`，每档一行，系统只查这些函数。
  */
-struct FSequenceTableParams
-{
-	/** 驻军强度（重做落地 1e-2c：倒戈的驻军压服） */
-	float GarrisonWeight[7];
-};
-
-/** 这一序列的驻军强度 */
+/** 驻军强度（倒戈的驻军压服） */
 XWCORE_API float GetSequenceGarrisonWeight(ESequenceRank Rank);
+/** 每回合的金币维护费 */
+XWCORE_API float GetSequenceUpkeep(ESequenceRank Rank);
+/** 打架产生的响动 */
+XWCORE_API float GetSequenceClamor(ESequenceRank Rank);
+/** 最多穿到第几档装备（0 普通 · 1 优秀 · 2 无暇 · 3 完美 · 4 传说 · 5 神话） */
+XWCORE_API int32 GetSequenceMaxGearTier(ESequenceRank Rank);
+/** 寿命（岁）；不老死返回负数。凡人是中值，浮动另算（`Aging.MortalVariance`） */
+XWCORE_API float GetSequenceLifespan(ESequenceRank Rank);
+/** 会飞（天使双翼起） */
+XWCORE_API bool CanSequenceFly(ESequenceRank Rank);
 XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）
 
 /**
- * 人在地图上的移动力（2026-10-03 用户定）：先按**有效敏捷**算出 1~5，再夹进这个序列的范围；
- * 会飞的（天使及以上）再加 FlyingBonus。准神、神先照天使算。信条等移动力加成另外加。怪物不走这套。
- * 数值在 `Params.csv` 的 PersonMovement 段。
+ * 人在地图上的移动力：按**有效敏捷**算出 1~5（重做落地 3b 起不再夹进序列范围，用户定），会飞的再加 FlyingBonus。
+ * 信条等移动力加成另外加。怪物不走这套。数值在 `Params.csv` 的 PersonMovement 段。
  */
 struct FPersonMovementParams
 {
 	/** 有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5 */
 	float AgilityThresholds[4] = { 8.0f, 30.0f, 55.0f, 85.0f };
-	/** 各序列的范围：凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 */
-	float RankMin[6] = { 1.0f, 2.0f, 2.0f, 3.0f, 4.0f, 5.0f };
-	float RankMax[6] = { 2.0f, 3.0f, 4.0f, 4.0f, 5.0f, 5.0f };
 	/** 会飞再加多少 */
 	float FlyingBonus = 3.0f;
 };
@@ -92,25 +90,12 @@ struct FPersonMovementParams
 // ⭐ 名额
 // ---------------------------------------------------------------------------
 /**
- * 各序列的名额上限。0 表示不限。
- * ⚠️ 名额是**每条途径**的，而途径与神、与文明都是一对一。
+ * 名额（重做落地 3b）：每条途径、全世界算，**本阶及以上的人数合计**不超过它（准神 1 · 天使 3 · 主教 9 · 司祭 27；0 = 不限）。
  */
-inline constexpr int32 GetSequenceQuota(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::Saint:     return 4;
-	case ESequenceRank::Angel:     return 2;
-	case ESequenceRank::QuasiGod: return 1;
-	default:                       return 0;   // 不限
-	}
-}
+XWCORE_API int32 GetSequenceQuota(ESequenceRank Rank);
 
 /** 该序列是否受名额约束 */
-inline constexpr bool IsSequenceQuotaLimited(ESequenceRank Rank)
-{
-	return GetSequenceQuota(Rank) > 0;
-}
+XWCORE_API bool IsSequenceQuotaLimited(ESequenceRank Rank);
 
 
 // ---------------------------------------------------------------------------
@@ -137,20 +122,7 @@ inline constexpr bool IsSequenceQuotaLimited(ESequenceRank Rank)
  *
  * ⚠️ 而准神名额正好是 **1** —— ⭐ 不是调出来的，是两张表自己对上的。
  */
-inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::Mortal:            return    0.0f;   // ⚠️ 生下来就是，无门槛
-	case ESequenceRank::LowExtraordinary:  return  100.0f;
-	case ESequenceRank::MidExtraordinary:  return  300.0f;
-	case ESequenceRank::HighExtraordinary: return  600.0f;
-	case ESequenceRank::Saint:             return 1000.0f;
-	case ESequenceRank::Angel:             return 1500.0f;
-	case ESequenceRank::QuasiGod:         return 2100.0f;
-	default:                               return 2100.0f;   // ⚠️ God：不由此路晋升
-	}
-}
+XWCORE_API float GetDivinityThreshold(ESequenceRank Rank);   // 序列表 DivinityThreshold（神按准神）
 
 /**
  * ⭐⭐ 这一级的人**最多能持有多少神性** = 晋升到下一级所需的量。
@@ -178,17 +150,7 @@ inline constexpr float GetDivinityThreshold(ESequenceRank Rank)
  */
 inline constexpr float GetGodDivinityCeiling() { return 9000.0f; }
 
-inline constexpr float GetDivinityCeilingForRank(ESequenceRank Rank)
-{
-	// ⭐⭐ 神单独一档 —— ⚠️ 原先它走 `Rank >= QuasiGod` 短路，
-	//    和准神一样封在 **2100**：⭐ 一位神性 6300 的旧日
-	//    上场时兵力会被砍到 2100，**而且不报错**。🔗 旧 H-54
-	if (Rank >= ESequenceRank::God) { return GetGodDivinityCeiling(); }
-
-	return Rank >= ESequenceRank::QuasiGod
-		? GetDivinityThreshold(ESequenceRank::QuasiGod)
-		: GetDivinityThreshold((ESequenceRank)((int32)Rank + 1));
-}
+XWCORE_API float GetDivinityCeilingForRank(ESequenceRank Rank);   // 神 = GetGodDivinityCeiling；准神 = 自己的门槛；其余 = 下一阶的门槛
 
 
 // ---------------------------------------------------------------------------
@@ -203,20 +165,6 @@ inline constexpr float GetDivinityCeilingForRank(ESequenceRank Rank)
  *    **挂在人身上，因为人就是单位。**
  *
  */
-inline constexpr float GetSequenceUpkeep(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::Mortal:            return  0.1f;   // ⭐ 很便宜，但人多了也是钱
-	case ESequenceRank::LowExtraordinary:  return  0.5f;
-	case ESequenceRank::MidExtraordinary:  return  1.5f;
-	case ESequenceRank::HighExtraordinary: return  4.0f;
-	case ESequenceRank::Saint:             return 10.0f;
-	case ESequenceRank::Angel:             return 25.0f;
-	case ESequenceRank::QuasiGod:         return 60.0f;   // ⚠️ 养一个抵六百个凡人
-	default:                               return  0.0f;   // ⚠️ 神不收钱 —— 它不是这个文明的人
-	}
-}
 
 
 // ---------------------------------------------------------------------------
@@ -232,20 +180,6 @@ inline constexpr float GetSequenceUpkeep(ESequenceRank Rank)
  *    ⚠️ 凡人互砍吵不醒任何东西，⭐ 而一个展开神话形态的准神会。
  *
  */
-inline constexpr float GetSequenceClamor(ESequenceRank Rank)
-{
-	switch (Rank)
-	{
-	case ESequenceRank::Mortal:            return 0.05f;   // ┐
-	case ESequenceRank::LowExtraordinary:  return 0.05f;   // ├ ⭐「圣徒以下**微乎其微**」
-	case ESequenceRank::MidExtraordinary:  return 0.05f;   // │
-	case ESequenceRank::HighExtraordinary: return 0.05f;   // ┘
-	case ESequenceRank::Saint:             return 0.5f;    // ┐
-	case ESequenceRank::Angel:             return 1.0f;    // ├ ⭐「也不多」
-	case ESequenceRank::QuasiGod:         return 2.0f;    // ┘
-	default:                               return 4.0f;    // ⏳ 神 —— 用户没提，我拟
-	}
-}
 
 /**
  * ⭐⭐ 展开**神话形态**的人打一场灌多少（⏳ 占位）。
