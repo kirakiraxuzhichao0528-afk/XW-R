@@ -7,8 +7,8 @@
    与 AXWMapRenderer::LocalPointToTile 同一套公式），查「格子信息图」TileInfo（一格一像素：
    R 地形 · G 地貌 · B 河流边 · A 临水边，位序 = EHexDirection）拿地形编号，到图集里取那一格；
    没扰动的那一格里，离有河的边近就画河水、离临水的边近就画沙滩；离任意一条边很近就压暗一点当格线。
-   侧面（法线不朝上）贴崖壁。
-   图集一行 11 格：ETerrainType 0 ~ 7 · 8 崖壁 · 9 沙滩 · 10 河水。
+   侧面（法线不朝上）用崖上那一格的地表贴图整面包裹、乘 WallShade 压暗。
+   图集一行 11 格：ETerrainType 0 ~ 7 · 8 崖壁（现在没用）· 9 沙滩 · 10 河水。
 
 UnrealEditor-Cmd.exe XW.uproject -ExecutePythonScript="E:/epic/XW/Scripts/create_xw_pixel_terrain.py" -unattended -nopause
 """
@@ -114,29 +114,22 @@ if (n.z > 0.5)
 }
 else
 {
+    // 崖壁（用户 2026-10-18 定）：用崖上那一格自己的地表贴图整面包裹，不另用岩层贴图（会成斑马纹）；稍压暗分出侧面
+    float2 q = L.xy - n.xy * 6.0;                // 崖壁朝外，崖上那一格在背后
+    float qf = (0.57735027 * q.x - q.y / 3.0) / R;
+    float rf = (0.66666667 * q.y) / R;
+    float sf = -qf - rf;
+    float rq = round(qf), rr = round(rf), rs = round(sf);
+    float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
+    if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+    float row = clamp(rr, 0.0, MapH - 1.0);
+    float c = rq + floor(rr * 0.5);
+    c = c - MapW * floor(c / MapW);
+    float4 info = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0);
+    float idx = round(info.r * 255.0);
     float2 pp = abs(n.x) > abs(n.y) ? float2(cell.y, floor(L.z / pc)) : float2(cell.x, floor(L.z / pc));
     float2 tuv = frac((float2(pp.x, -pp.y) + 0.5) / 64.0);
-    col = Texture2DSampleLevel(Atlas, AtlasSampler, float2((8.0 + tuv.x) / cells, tuv.y), 0).rgb;
-
-    // 檐边（L-1f）：崖顶往下 LipCm（加一点像素抖动）画成崖上那一格的地表色，再压暗一点，短崖读成台阶
-    float lip = LipCm + (h1 - 0.5) * pc * 1.5;
-    if (Uv.y < lip)
-    {
-        float2 q = L.xy - n.xy * 6.0;            // 崖壁朝外，崖上那一格在背后
-        float qf = (0.57735027 * q.x - q.y / 3.0) / R;
-        float rf = (0.66666667 * q.y) / R;
-        float sf = -qf - rf;
-        float rq = round(qf), rr = round(rf), rs = round(sf);
-        float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
-        if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
-        float row = clamp(rr, 0.0, MapH - 1.0);
-        float c = rq + floor(rr * 0.5);
-        c = c - MapW * floor(c / MapW);
-        float4 info = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0);
-        float idx = round(info.r * 255.0);
-        float2 luv = frac((float2(cell.x + cell.y, floor(L.z / pc)) + 0.5) / 64.0);
-        col = Texture2DSampleLevel(Atlas, AtlasSampler, float2((idx + luv.x) / cells, luv.y), 0).rgb * 0.82;
-    }
+    col = Texture2DSampleLevel(Atlas, AtlasSampler, float2((idx + tuv.x) / cells, tuv.y), 0).rgb * WallShade;
 }
 return col;
 '''
@@ -149,7 +142,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 inputs = []
-names = ['LocalPos', 'Normal', 'Uv', 'LipCm', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
+names = ['LocalPos', 'Normal', 'WallShade', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
 for name in names:
     ci = unreal.CustomInput()
     ci.set_editor_property('input_name', name)
@@ -160,12 +153,10 @@ lp = mel.create_material_expression(mat, unreal.MaterialExpressionLocalPosition,
 mel.connect_material_expressions(lp, '', c, 'LocalPos')
 vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, -430)
 mel.connect_material_expressions(vn, '', c, 'Normal')
-tc = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -900, -600)
-mel.connect_material_expressions(tc, '', c, 'Uv')
-lipp = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, -680)
-lipp.set_editor_property('parameter_name', 'LipCm')
-lipp.set_editor_property('default_value', 10.0)
-mel.connect_material_expressions(lipp, '', c, 'LipCm')
+wsp = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, -680)
+wsp.set_editor_property('parameter_name', 'WallShade')
+wsp.set_editor_property('default_value', 0.85)
+mel.connect_material_expressions(wsp, '', c, 'WallShade')
 y = -360
 for name, value in [('PixelCm', 4.0), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0),
                     ('NoiseCm', 28.0), ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.18)]:

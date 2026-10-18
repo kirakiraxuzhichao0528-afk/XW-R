@@ -1927,10 +1927,16 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		if (bPixel)
 		{
 			// 像素地块的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点；
-			// 丘陵、山脉只在画面上加高（模拟层的高度层不变），站位跟着加（坡不加，免得两头接不上）
-			if (SlopeDirs.Contains(Index))
+			// 丘陵、山脉只在画面上加高（模拟层的高度层不变），站位跟着加；坡的高边跟着高处那格一起抬，中点抬一半
+			if (const EHexDirection* Down = SlopeDirs.Find(Index))
 			{
-				TileTopZCache[Index] = TierTopZ(Tier) - LayerH * 0.5f + ZLift;
+				float HighLift = 0.0f;
+				const int32 High = Grid.GetNeighbor(Index, static_cast<EHexDirection>((static_cast<int32>(*Down) + 3) % HexDirectionCount));
+				if (High != INDEX_NONE && !SlopeDirs.Contains(High) && Tiers[High] == Tier)
+				{
+					HighLift = PixelReliefLift(Result.Map.GetTile(High).Elevation);
+				}
+				TileTopZCache[Index] = TierTopZ(Tier) - LayerH * 0.5f + HighLift * 0.5f + ZLift;
 			}
 			else
 			{
@@ -2307,6 +2313,15 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 	};
 	const float Apothem = HalfWidth;
 
+	// 坡的高边跟着高处那一格的画面加高一起抬（丘陵 / 山脉加高），两头才接得上
+	auto SlopeHighLift = [&](int32 Index, EHexDirection Down) -> float
+	{
+		const EHexDirection Up = static_cast<EHexDirection>((static_cast<int32>(Down) + 3) % HexDirectionCount);
+		const int32 High = Grid.GetNeighbor(Index, Up);
+		if (High == INDEX_NONE || SlopeDirs.Contains(High) || Tiers[High] != Tiers[Index]) { return 0.0f; }
+		return PixelReliefLift(Result.Map.GetTile(High).Elevation);
+	};
+
 	// --- 每格 6 个角的高度（局部，未加 ZLift）：水 = 海底；平地 = 本层；坡 = 斜面（低边落到下一层）
 	TArray<float> CornerZ;
 	CornerZ.SetNumUninitialized(TileCount * 6);
@@ -2325,7 +2340,8 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			{
 				const FVector2D Down = XWKayKit::DirVector(static_cast<int32>(*Slope));
 				const float Proj = FVector2D::DotProduct(CornerOffsets[K], Down);      // −Apothem（高边）… +Apothem（低边）
-				Z = Tier * LayerH - LayerH * (Proj + Apothem) / (2.0f * Apothem);
+				const float T01 = (Proj + Apothem) / (2.0f * Apothem);                 // 0 高边 … 1 低边
+				Z = Tier * LayerH - LayerH * T01 + SlopeHighLift(Index, *Slope) * (1.0f - T01);
 			}
 			else
 			{
@@ -2410,7 +2426,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			TArray<FVector> V;
 			TArray<int32> T;
 			TArray<FVector> N;
-			TArray<FVector2D> UV;   // 崖壁：Y = 离崖顶多少厘米（材质画檐边用）；顶面全 0
+			TArray<FVector2D> UV;   // 材质不读 UV，全 0
 			for (int32 Row = CY * ChunkSize; Row < FMath::Min(MapH, (CY + 1) * ChunkSize); ++Row)
 			{
 				for (int32 Col = CX * ChunkSize; Col < FMath::Min(MapW, (CX + 1) * ChunkSize); ++Col)
@@ -2454,10 +2470,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 						V.Add(FVector(C + CornerOffsets[B], FMath::Min(Gb, Z[B]) + ZLift));
 						V.Add(FVector(C + CornerOffsets[A], FMath::Min(Ga, Z[A]) + ZLift));
 						for (int32 K = 0; K < 4; ++K) { N.Add(Wn); }
-						UV.Add(FVector2D(0.0, 0.0));
-						UV.Add(FVector2D(0.0, 0.0));
-						UV.Add(FVector2D(0.0, Z[B] - FMath::Min(Gb, Z[B])));
-						UV.Add(FVector2D(0.0, Z[A] - FMath::Min(Ga, Z[A])));
+						for (int32 K = 0; K < 4; ++K) { UV.Add(FVector2D::ZeroVector); }
 						AddTri(T, V, S, S + 1, S + 2, Wn);
 						AddTri(T, V, S, S + 2, S + 3, Wn);
 					}
