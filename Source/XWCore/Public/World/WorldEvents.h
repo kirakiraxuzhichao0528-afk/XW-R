@@ -58,6 +58,8 @@ enum class EWorldEventKind : uint8
 	Evaded,              // Person 规避了 Other 的一下（玩家介入 A-6c：只为飘字记，规则、观察层都不读）
 	Sheltered,           // 无信仰之城 City 的人愿意接纳，入籍 Civ；Person = 站到城边的来者（重做落地 1e-2c-2）
 	PreachStarted,       // Person 开始对 City 传教（Civ = 传教者的文明，OtherCiv = 城的主人；外交听它查「承诺不对我传教」，重做落地 1g）
+	Married,             // Person 与 Other 结婚（Count 1 = 赐婚，算政治联姻；第 2 步 2b）
+	Divorced,            // Person 与 Other 离婚（2b）
 	CivMet,              // Civ 第一次认识 OtherCiv（关系网络国际关系的身份「认识」，1g-3）
 	CityChangedHands,    // City 易主：Civ 新主、OtherCiv 原主；Count 1 = 攻下、2 = 解放、0 = 别的（倒戈、迁徙让出）；外交听它记关系值（1g）
 

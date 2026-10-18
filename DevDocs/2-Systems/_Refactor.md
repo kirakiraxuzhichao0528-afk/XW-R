@@ -25,7 +25,7 @@
 - [LAND.CityGrowth](LAND/城市成长与领土.md) 城市成长与领土 · 在跑
 - [LAND.Diplomacy](LAND/外交.md) 外交 · 在跑
 - [LAND.Districts](LAND/区域与建筑.md) 区域与建筑 · 在跑
-- [LAND.Family](LAND/家族.md) 家族 · 未做
+- [LAND.Family](LAND/家族.md) 家族 · 部分
 - [LAND.Government](LAND/政体.md) 政体 · 未做
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑

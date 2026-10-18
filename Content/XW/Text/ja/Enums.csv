@@ -257,6 +257,7 @@ Enum.ECommandVerb.UnslotSkill,術式を外す
 Enum.ECommandVerb.UseAbility,能力を使う
 Enum.ECommandVerb.WorkTile,このマスを耕す
 Enum.ECommandVerb.AnswerBargain,条件に答える
+Enum.ECommandVerb.ArrangeMarriage,婚姻の下賜
 Enum.ECraftCheck.BadAppeasement,鎮め物は自文明の首都の蔵のもので、重複してはならない
 Enum.ECraftCheck.BadLuxury,珍品ではないか、その珍品には組がない
 Enum.ECraftCheck.BadStrategic,指定したものは戦略資源ではない
@@ -867,6 +868,8 @@ Enum.EWorldEventKind.Sheltered,受け入れて帰属
 Enum.EWorldEventKind.PreachStarted,布教を開始
 Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
 Enum.EWorldEventKind.CivMet,新しい文明と出会う
+Enum.EWorldEventKind.Married,結婚
+Enum.EWorldEventKind.Divorced,離婚
 Enum.EWorldEventKind.TradeRouteEnded,交易路の終了
 Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
 Enum.EWorldEventKind.TrialDone,神跡の試練

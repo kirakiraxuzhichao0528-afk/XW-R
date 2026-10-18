@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Bonds.h"
+#include "World/Kin.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -19,9 +20,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -322,11 +323,17 @@ namespace
 			if (H == Dead || !BondPerson(World, H)) { continue; }
 			const FRelationTie* Tie = XWNetwork::FindTie(World, S, DeadNode);
 			if (!Tie) { continue; }
-			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend")))
+			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend"))
+				|| Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))   // 配偶、子女（第 2 步 2b）
 			{
 				Out.Add(H);
 			}
 		}
+		for (FPersonHandle Parent : { XWKin::GetFather(World, Dead), XWKin::GetMother(World, Dead) })   // 父母（2b）：父母对子女不一定有一条关系
+		{
+			if (Parent.IsSet() && Parent != Dead && BondPerson(World, Parent) && !Out.Contains(Parent)) { Out.Add(Parent); }
+		}
+		Out.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
 	}
 
 	/** Around 附近（`Bonds.ComradeRadius` 格内）、在地图上、正在交战的人；Civ 设了就只要这个文明的；排除 A、B */
@@ -409,6 +416,18 @@ namespace
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}
+		case EBondWho::Parents:   // 当事人与对方的父母（第 2 步 2b：结婚时父母也高兴）
+		{
+			for (FPersonHandle Kid : { Ctx.Subject, Ctx.Other })
+			{
+				if (!Kid.IsSet()) { continue; }
+				for (FPersonHandle Parent : { XWKin::GetFather(World, Kid), XWKin::GetMother(World, Kid) })
+				{
+					if (Parent.IsSet() && BondPerson(World, Parent)) { Out.AddUnique(Parent); }
+				}
+			}
+			break;
+		}
 		case EBondWho::Protagonist:   // 代行者（主角；重做落地 1e-3）
 		{
 			const FPersonHandle P = World.GetProtagonist();
@@ -457,7 +476,9 @@ namespace
 		case EBondCondition::Cherished:
 		{
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), FNetNode::Of(Ctx.Subject));
-			return Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")));
+			if (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse"))
+				|| Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))) { return true; }   // 配偶、父母（第 2 步 2b）
+			return XWKin::GetFather(World, Ctx.Subject) == From || XWKin::GetMother(World, Ctx.Subject) == From;   // 子女（2b）
 		}
 		default: return true;
 		}
@@ -743,10 +764,11 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 {
 	const FPerson* P = World.GetEntities().FindPerson(Subject);
 	const FRelationTie* Tie = P ? XWNetwork::FindTie(World, FNetNode::Of(Subject), FNetNode::Of(Target)) : nullptr;
-	if (!Tie) { return 0.0f; }
+	const bool bMyChild = P && (XWKin::GetFather(World, Target) == Subject || XWKin::GetMother(World, Target) == Subject);   // 父母对子女不一定有一条关系（第 2 步 2b）
+	if (!Tie && !bMyChild) { return 0.0f; }
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
-	float Care = Tie->Get(TEXT("Affection"));
-	if (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend"))) { Care += Pa.CareCloseBonus; }
+	float Care = Tie ? Tie->Get(TEXT("Affection")) : 0.0f;
+	if (bMyChild || (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother"))))) { Care += Pa.CareCloseBonus; }   // 配偶、父母子女算至亲（2b）
 	else if (Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("Comrade"))) { Care += Pa.CareFriendBonus; }
 	return Care * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
 }

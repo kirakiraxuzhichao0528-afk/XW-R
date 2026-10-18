@@ -43,6 +43,7 @@
 #include "World/Network.h"
 #include "World/Bonds.h"
 #include "World/Stances.h"
+#include "World/Family.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -458,6 +459,15 @@ namespace
 		V.Field(TEXT("ComradeRadius"), P.ComradeRadius);
 	}
 
+	void Visit(FFamilyParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("AdultAge"), P.AdultAge);
+		V.Field(TEXT("MarryAffectionLine"), P.MarryAffectionLine);
+		V.Field(TEXT("DivorceAffectionBelow"), P.DivorceAffectionBelow);
+		V.Field(TEXT("DivorceDislikeLine"), P.DivorceDislikeLine);
+		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
+	}
+
 	void Visit(FStancesParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FaithOnConvert"), P.FaithOnConvert);
@@ -680,6 +690,7 @@ namespace
 			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
+			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
@@ -864,6 +875,7 @@ XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FStancesParams)
+XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)

@@ -8,11 +8,11 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 |
 | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 5 | 0 |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 31 | 3 |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 32 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 12 | 6 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 13 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -63,6 +63,7 @@
 | [LAND.CityGrowth](LAND/城市成长与领土.md) |  | 旧 |  | 写 |  |  |  | 旧 |
 | [LAND.Diplomacy](LAND/外交.md) |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
 | [LAND.Districts](LAND/区域与建筑.md) |  | 旧 |  |  |  |  |  | 旧 |
+| [LAND.Family](LAND/家族.md) | 读写 |  | 写 |  | 读写 |  |  |  |
 | [LAND.Governor](LAND/王与城主.md) |  |  | 写 |  |  |  |  |  |
 | [LAND.Improvements](LAND/改良.md) |  | 旧 |  |  |  |  |  |  |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  | 旧 |

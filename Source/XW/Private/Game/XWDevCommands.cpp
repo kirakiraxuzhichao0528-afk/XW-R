@@ -1823,6 +1823,24 @@ namespace
 		XW_DEV_LOG(TEXT("Marry: %s | close kin %s"), XWKin::Marry(World, A, B, bPolitical, TEXT("Dev")) ? TEXT("ok") : TEXT("refused (someone is married, same person or gone)"), XWKin::IsCloseKin(World, A, B) ? TEXT("yes") : TEXT("no"));
 	}
 
+	/** 家族（2b）：以玩家身份赐婚（走听令，按被赐婚的第一个人判；算政治联姻） */
+	void KinArrange(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Kin.Arrange <person> <person>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle A = ParsePerson(World, Args, 0), B = ParsePerson(World, Args, 1);
+		const FPerson* PA = World.GetEntities().FindPerson(A);
+		if (!PA) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::ArrangeMarriage;
+		C.Target = A;
+		C.Actor = A;
+		C.People.Add(B);
+		const FCommandResult R = Mode->IssuePlayerCommand(C, PA->Civilization);
+		XW_DEV_LOG(TEXT("Arrange marriage: %s | %s"), *R.Code, *R.Text);
+	}
+
 	/** 亲属（2a）：记父或母（看父母的性别：男记父亲、女记母亲；2c 生孩子落地前核对用） */
 	void KinParent(const TArray<FString>& Args)
 	{
@@ -3144,6 +3162,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevKinShow, "XW.Kin.Show", "Kin (redo step 2a): parents, spouse, ex and late spouses, children, siblings, grandparents, grandchildren. Usage: XW.Kin.Show <person>", KinShow)
 	XW_DEV_COMMAND(GXWDevKinMarry, "XW.Kin.Marry", "Kin (2a): marries two people directly, or divorces one. Usage: XW.Kin.Marry <person> <person | divorce> [political]", KinMarry)
 	XW_DEV_COMMAND(GXWDevKinParent, "XW.Kin.Parent", "Kin (2a): records a parent (father if the parent is male, else mother). Usage: XW.Kin.Parent <child> <parent>", KinParent)
+	XW_DEV_COMMAND(GXWDevKinArrange, "XW.Kin.Arrange", "Family (2b): arranges a marriage as the player (obedience applies to the first person; counts as political). Usage: XW.Kin.Arrange <person> <person>", KinArrange)
 	XW_DEV_COMMAND(GXWDevObeyAnswer, "XW.Obey.Answer", "Answers the terms a person asked for, as the player (1e-3b). Usage: XW.Obey.Answer <person> <yes|no>", ObeyAnswer)
 	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)

@@ -362,6 +362,11 @@ Stances,LoyaltyFear,0.2,畏惧的权重
 Stances,LoyaltyResentment,-0.4,怨恨的权重
 Stances,LoyaltyHatred,-0.6,仇恨的权重
 Stances,LoyaltyApproach,0.2,忠诚每年往目标靠近这个比例；第一次对这位君主直接取目标值
+Family,AdultAge,16,家族（第 2 步）：多少岁成年（2026-10-18 用户定 16；2 回合 1 岁，即 32 回合）；未成年算人口但不工作、不打仗、不出城（2c）
+Family,MarryAffectionLine,40,婚配（2b）：没有恋人时，同城两人彼此好感都到这里也配（搭伙过日子，用户定甲）
+Family,DivorceAffectionBelow,10,离婚（2b，用户定甲）：任一方对另一方好感低于这个，并且厌恶或仇恨过下面的线
+Family,DivorceDislikeLine,50,离婚：厌恶到这里
+Family,DivorceHatredLine,30,离婚：或仇恨到这里
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）

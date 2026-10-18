@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Family.h"
 #include "World/Obedience.h"
 #include "World/BattleState.h"
 #include "Story/StoryEngine.h"
@@ -172,6 +173,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
 	case ECommandVerb::AnswerBargain:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerBargain"));
+	case ECommandVerb::ArrangeMarriage:     return XWText::Ptr(TEXT("Enum.ECommandVerb.ArrangeMarriage"));
 	default:                                return TEXT("?");
 	}
 }
@@ -245,6 +247,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::SetGovernment: return TEXT("SetGovernment");
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
+	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
 	default: return TEXT("?");
 	}
 }
@@ -711,6 +714,16 @@ namespace
 			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
 			return CheckVerb(World, Original);
 		}
+		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
+		{
+			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
+			const FPerson* Groom = World.GetEntities().FindPerson(C.Target);
+			const FPerson* Bride = World.GetEntities().FindPerson(Other);
+			if (!Groom || !Bride || Groom->Civilization != CivOf(World, C) || Bride->Civilization != CivOf(World, C)) { return Fail(TEXT("NotOwnPeople"), XWText::Str(TEXT("Command.MarryNotOwnPeople"))); }
+			FName Why;
+			if (!XWFamily::CanMarry(World, C.Target, Other, &Why)) { return Fail(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
+			return Ok();
+		}
 		case ECommandVerb::PutOff:   // 先不管（B-d）
 			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), XWText::Str(TEXT("Command.NothingToPutOff")));
 		case ECommandVerb::Delegate:   // 托管（A-7d）
@@ -923,6 +936,9 @@ namespace
 		}
 		case ECommandVerb::PutOff:
 			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
+			return Ok();
+		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
+			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();
 		case ECommandVerb::AnswerBargain:   // 答复条件（1e-3b）：答应 → 付出或记下、照原指令执行（不再判听令）；不答应 → 按拒绝算
 		{
