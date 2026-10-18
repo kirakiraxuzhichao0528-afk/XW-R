@@ -1,0 +1,143 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Render/XWMapDecor.h"
+
+#include "Core/XWData.h"
+
+namespace
+{
+	const TCHAR* DecorFile = TEXT("MapDecor.csv");
+
+	TArray<FXWMapDecorRow>& DecorStorage() { static TArray<FXWMapDecorRow> Rows; return Rows; }
+	bool& DecorLoaded() { static bool b = false; return b; }
+
+	void LoadDecor(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Id"), TEXT("Terrain"), TEXT("Models"),
+			TEXT("ScaleMin"), TEXT("ScaleMax"), TEXT("CountMin"), TEXT("CountMax"), TEXT("Radius") };
+		FXWCsvTable T;
+		XWData::LoadCsv(DecorFile, Required, T, OutErrors);
+		const int32 KindCol = T.FindColumn(TEXT("Kind"));
+		const int32 IdCol = T.FindColumn(TEXT("Id"));
+		const int32 TerrainCol = T.FindColumn(TEXT("Terrain"));
+		const int32 ModelsCol = T.FindColumn(TEXT("Models"));
+		const int32 SMinCol = T.FindColumn(TEXT("ScaleMin"));
+		const int32 SMaxCol = T.FindColumn(TEXT("ScaleMax"));
+		const int32 CMinCol = T.FindColumn(TEXT("CountMin"));
+		const int32 CMaxCol = T.FindColumn(TEXT("CountMax"));
+		const int32 RadiusCol = T.FindColumn(TEXT("Radius"));
+
+		TArray<FXWMapDecorRow> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FXWMapDecorRow R;
+			const FString Kind = T.Get(Row, KindCol).TrimStartAndEnd();
+			const FString Id = T.Get(Row, IdCol).TrimStartAndEnd();
+			if (Kind == TEXT("Relief"))
+			{
+				R.bRelief = true;
+				if (Id != TEXT("Hills") && Id != TEXT("Mountains"))
+				{
+					OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" relief must be Hills / Mountains: ") + Id);
+					continue;
+				}
+			}
+			else if (Kind == TEXT("Feature"))
+			{
+				bool bFound = false;
+				for (int32 F = 1; F < (int32)EFeatureType::Num; ++F) { bFound |= Id == GetFeatureId((EFeatureType)F); }
+				if (!bFound) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such feature: ") + Id); continue; }
+			}
+			else
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Feature / Relief: ") + Kind);
+				continue;
+			}
+			R.Id = FName(*Id);
+
+			const FString Terrain = T.Get(Row, TerrainCol).TrimStartAndEnd();
+			if (!Terrain.IsEmpty())
+			{
+				bool bFound = false;
+				for (int32 K = 0; K < (int32)ETerrainType::Num && !bFound; ++K)
+				{
+					if (Terrain == GetTerrainId((ETerrainType)K)) { R.Terrain = (ETerrainType)K; bFound = true; }
+				}
+				if (!bFound) { OutErrors.Add(T.Where(Row, TEXT("Terrain")) + TEXT(" no such terrain: ") + Terrain); continue; }
+				R.bAnyTerrain = false;
+			}
+
+			TArray<FString> Parts;
+			T.Get(Row, ModelsCol).ParseIntoArray(Parts, TEXT(";"));
+			for (FString& P : Parts)
+			{
+				P.TrimStartAndEndInline();
+				if (P.IsEmpty()) { continue; }
+				FString Path = P, Mul;
+				float Scale = 1.0f;
+				if (P.Split(TEXT("@"), &Path, &Mul))
+				{
+					Scale = FCString::Atof(*Mul);
+					if (Scale <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Models")) + TEXT(" bad scale after @: ") + P); Scale = 1.0f; }
+				}
+				R.Models.Add(Path.TrimStartAndEnd());
+				R.ModelScales.Add(Scale);
+			}
+			if (R.Models.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Models")) + TEXT(" must not be empty")); continue; }
+
+			XWData::ParseFloatOrZero(T, Row, SMinCol, R.ScaleMin, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, SMaxCol, R.ScaleMax, OutErrors);
+			XWData::ParseIntOrZero(T, Row, CMinCol, R.CountMin, OutErrors);
+			XWData::ParseIntOrZero(T, Row, CMaxCol, R.CountMax, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, RadiusCol, R.Radius, OutErrors);
+			if (R.ScaleMin <= 0.0f) { R.ScaleMin = 1.0f; }
+			R.ScaleMax = FMath::Max(R.ScaleMax, R.ScaleMin);
+			R.CountMin = FMath::Max(R.CountMin, 0);
+			R.CountMax = FMath::Max(R.CountMax, R.CountMin);
+			Out.Add(MoveTemp(R));
+		}
+		DecorStorage() = MoveTemp(Out);
+		DecorLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GDecorTable(TEXT("MapDecor"), [](TArray<FString>& OutErrors) { LoadDecor(OutErrors); });
+
+	const TArray<FXWMapDecorRow>& DecorRows()
+	{
+		if (!DecorLoaded())
+		{
+			TArray<FString> Errors;
+			LoadDecor(Errors);
+			XWData::LogErrors(TEXT("MapDecor"), Errors);
+		}
+		return DecorStorage();
+	}
+
+	const FXWMapDecorRow* FindDecorRow(bool bRelief, FName Id, ETerrainType Terrain)
+	{
+		const FXWMapDecorRow* Any = nullptr;
+		for (const FXWMapDecorRow& R : DecorRows())
+		{
+			if (R.bRelief != bRelief || R.Id != Id) { continue; }
+			if (!R.bAnyTerrain && R.Terrain == Terrain) { return &R; }
+			if (R.bAnyTerrain) { Any = &R; }
+		}
+		return Any;
+	}
+}
+
+namespace XWMapDecor
+{
+	const FXWMapDecorRow* FindFeature(EFeatureType Feature, ETerrainType Terrain)
+	{
+		if (Feature == EFeatureType::None || Feature == EFeatureType::Num) { return nullptr; }
+		return FindDecorRow(false, FName(GetFeatureId(Feature)), Terrain);
+	}
+
+	const FXWMapDecorRow* FindRelief(EElevationType Elevation, ETerrainType Terrain)
+	{
+		if (Elevation == EElevationType::Hills) { return FindDecorRow(true, FName(TEXT("Hills")), Terrain); }
+		if (Elevation == EElevationType::Mountains) { return FindDecorRow(true, FName(TEXT("Mountains")), Terrain); }
+		return nullptr;
+	}
+}

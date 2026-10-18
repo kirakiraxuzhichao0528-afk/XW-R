@@ -129,6 +129,8 @@ void AXWMapCameraPawn::FocusOnPoint(const FVector& Point)
 void AXWMapCameraPawn::SetZoomDistance(float Distance)
 {
 	TargetZoomDistance = FMath::Clamp(Distance, MinZoomDistance, GetEffectiveMaxZoom());
+	// 布告、剧情开着时 Tick 不走缩放插值（输入锁住），这里直接到位
+	SpringArm->TargetArmLength = TargetZoomDistance;
 }
 
 void AXWMapCameraPawn::SetFocusLocation(const FVector& NewLocation)

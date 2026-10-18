@@ -38,10 +38,12 @@
 | `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
+| `XW:Render/XWMapDecor` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:UI/SXWAdamChildPicker` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md) |
+| `XW:UI/SXWBargainCard` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md) |
 | `XW:UI/SXWBattleBar` | [UI.BattleBar](../3-Art/UI/出手顺序条.md) |
 | `XW:UI/SXWCapitalPicker` | [UI.CapitalPicker](../3-Art/UI/选首都.md) |
 | `XW:UI/SXWCityPanel` | [UI.CityPanel](../3-Art/UI/城市面板.md) |
@@ -79,6 +81,7 @@
 | `XW:UI/XWLens` | [UI.Lens](../3-Art/UI/透镜.md) |
 | `XW:UI/XWMapHighlights` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/XWNoticeText` | [UI.NoticeCard](../3-Art/UI/布告.md) |
+| `XW:UI/XWPersonRelations` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
@@ -299,6 +302,7 @@
 | `Data/LandmarkTrialRewards.csv` | [AGENT.Trials](AGENT/神迹闯关.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](LAND/外交.md) |
 | `Data/Licenses/TypeJung-LICENSE.txt` | [BASE.Personality](BASE/性格.md) |
+| `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](LAND/怪物.md) |
@@ -348,14 +352,14 @@
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Core.csv` | [BASE.Text](BASE/文本.md) |
-| `Text/zh-Hans/Data.csv` | [BASE.Text](BASE/文本.md) |
+| `Text/zh-Hans/Data.csv` | [BASE.Text](BASE/文本.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](BASE/文本.md) |
 | `Text/zh-Hans/Game.csv` | [UI.GameUI](../3-Art/UI/局内界面.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](LAND/地图生成.md) |
 | `Text/zh-Hans/Menu.csv` | [BASE.Shell](BASE/游戏流程.md) |
 | `Text/zh-Hans/Names.csv` | [BASE.Person](BASE/人.md) |
 | `Text/zh-Hans/Newspaper.csv` | [BASE.Newspaper](BASE/报纸.md) |
-| `Text/zh-Hans/Panels.csv` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `Text/zh-Hans/Panels.csv` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/RenderParams.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](BASE/游戏流程.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](OUTER/术式.md) |
@@ -367,6 +371,7 @@
 | `/Game/XW/ArtStyle` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/KayKit` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `/Game/XW/KayKitForest` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/Materials` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 

@@ -6,7 +6,7 @@
 
 | 系统 | 线 | 状态 | 重构 | 界面 | 美术 | 提示 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Bonds](../2-Systems/BASE/人际.md) | BASE | 部分 | 保留 | — | — |  |
+| [BASE.Bonds](../2-Systems/BASE/人际.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Chronicle](../2-Systems/BASE/编年史与世界事件.md) | BASE | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
 | [BASE.CityDefense](../2-Systems/BASE/城市攻防.md) | BASE | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [BASE.Civilization](../2-Systems/BASE/文明.md) | BASE | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
@@ -20,7 +20,7 @@
 | [BASE.Hex](../2-Systems/BASE/六边形网格.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Items](../2-Systems/BASE/道具.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/BASE/移动.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Network](../2-Systems/BASE/关系网络.md) | BASE | 部分 | 重做 | — | — |  |
+| [BASE.Network](../2-Systems/BASE/关系网络.md) | BASE | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Newspaper](../2-Systems/BASE/报纸.md) | BASE | 在跑 | 删除 | [UI.Newspaper](UI/报纸.md) | — | 系统要删，界面要连带改 |
 | [BASE.Person](../2-Systems/BASE/人.md) | BASE | 在跑 | 重做 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
 | [BASE.Persona](../2-Systems/BASE/人格对抗.md) | BASE | 部分 | 删除 | — | — |  |
@@ -28,7 +28,7 @@
 | [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Save](../2-Systems/BASE/存档.md) | BASE | 在跑 | 重做 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |
 | [BASE.Shell](../2-Systems/BASE/游戏流程.md) | BASE | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.MainMenu](UI/主菜单.md)、[UI.NewGameWizard](UI/开局向导.md)、[UI.Settings](UI/设置.md) | — |  |
-| [BASE.Stances](../2-Systems/BASE/立场.md) | BASE | 部分 | 保留 | — | — |  |
+| [BASE.Stances](../2-Systems/BASE/立场.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Story](../2-Systems/BASE/剧情引擎.md) | BASE | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Text](../2-Systems/BASE/文本.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Turn](../2-Systems/BASE/回合.md) | BASE | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
@@ -47,7 +47,7 @@
 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/LAND/改良.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Landmarks](../2-Systems/LAND/神迹.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Loyalty](../2-Systems/LAND/倒戈.md) | LAND | 部分 | 保留 | — | — |  |
+| [LAND.Loyalty](../2-Systems/LAND/倒戈.md) | LAND | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.MapGen](../2-Systems/LAND/地图生成.md) | LAND | 在跑 | 保留 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Monsters](../2-Systems/LAND/怪物.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Policy](../2-Systems/LAND/政体与政令.md) | LAND | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |
@@ -55,8 +55,8 @@
 | [LAND.Progress](../2-Systems/LAND/星位图.md) | LAND | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
 | [LAND.Projects](../2-Systems/LAND/区域项目.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Resources](../2-Systems/LAND/资源.md) | LAND | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
-| [LAND.Serenity](../2-Systems/LAND/民心.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Tile](../2-Systems/LAND/地块.md) | LAND | 在跑 | 保留 | [UI.Lens](UI/透镜.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
+| [LAND.Serenity](../2-Systems/LAND/民心.md) | LAND | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
+| [LAND.Tile](../2-Systems/LAND/地块.md) | LAND | 在跑 | 保留 | [UI.Lens](UI/透镜.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md)、[ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.TileActions](../2-Systems/LAND/地块动作.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Trade](../2-Systems/LAND/商路.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Wonders](../2-Systems/LAND/构筑神迹.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
@@ -76,7 +76,7 @@
 | [AGENT.Decrees](../2-Systems/AGENT/神令.md) | AGENT | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |
 | [AGENT.Equipment](../2-Systems/AGENT/装备与打造.md) | AGENT | 在跑 | 重做 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
 | [AGENT.Exploration](../2-Systems/AGENT/探索.md) | AGENT | 未做 | 重做 | — | — |  |
-| [AGENT.Obedience](../2-Systems/AGENT/听令.md) | AGENT | 在跑 | 保留 | — | — | 没有界面展示 |
+| [AGENT.Obedience](../2-Systems/AGENT/听令.md) | AGENT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [AGENT.Protagonist](../2-Systems/AGENT/主角能力.md) | AGENT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [AGENT.Rituals](../2-Systems/AGENT/仪式献祭.md) | AGENT | 在跑 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
 | [AGENT.Sequence](../2-Systems/AGENT/序列与晋升.md) | AGENT | 在跑 | 重做 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |

@@ -1,0 +1,15 @@
+﻿# 地图上的地貌装饰与起伏（像素化 3D 落地 L-4b / L-4c，2026-10-18）。Kind = Feature（地貌，Id = EFeatureType 英文 Id）/ Relief（起伏，Id = Hills / Mountains）。Terrain 空 = 任何地形；填了只对那种地形（ETerrainType 英文 Id），同一种 Id 有地形专属的行优先。Models 用 ; 隔开，相对 /Game/XW/，每个装饰按格子编号散列挑一个；「模型@倍数」在行的缩放上再乘一个数。KayKit/Decoration/ 下的模型套 KayKit 装饰材质，其余用模型自带材质。Scale 在 ScaleMin ~ ScaleMax 之间散列；Count 是每格几个（0 ~ 1 = 平均两格一个）；Radius 是离格心最远多少厘米。依据：美术总纲第三节（惠特克群系）、A1-07（起伏靠高度差，装饰不高过 40 厘米、只零星点缀石头）。注释里的高度按各模型实测尺寸 × 缩放算。改完 XW.Data.Reload 后重新建图生效
+Kind,Id,Terrain,Models,ScaleMin,ScaleMax,CountMin,CountMax,Radius,Note
+Feature,Forest,,KayKitForest/Trees/Tree_1_A;KayKitForest/Trees/Tree_2_A;KayKitForest/Bushes/Bush_2_B@3,0.07,0.085,6,9,80,温带落叶阔叶林：圆冠树约 30 ~ 40 厘米铺满一格 + 约 20 厘米的灌木
+Feature,Forest,Tundra,KayKitForest/Trees/Tree_4_A;KayKitForest/Trees/Tree_4_B,0.05,0.058,6,9,80,北方针叶林（泰加）：约 26 ~ 40 厘米
+Feature,Forest,Snow,KayKitForest/Trees/Tree_4_A;KayKitForest/Trees/Tree_4_B,0.048,0.055,4,6,80,雪原上的稀疏针叶林
+Feature,Rainforest,,KayKitForest/Trees/Tree_3_A;KayKitForest/Trees/Tree_3_B;KayKitForest/Bushes/Bush_4_B@3;KayKitForest/Grass/Grass_2_B@2.5,0.08,0.09,7,9,80,热带雨林：伞形冠约 28 ~ 39 厘米 + 约 20 厘米的下层灌木与高草（板根树、棕榈缺素材）
+Feature,Marsh,,KayKitForest/Grass/Grass_2_C;KayKit/Decoration/Nature/waterplant_A@4;KayKit/Decoration/Nature/waterplant_B@4;KayKit/Decoration/Nature/waterplant_C@4,0.2,0.24,3,5,70,湿地：约 20 厘米的高草与水生植物（芦苇、香蒲缺素材）
+Feature,Oasis,,KayKitForest/Trees/Tree_3_A;KayKitForest/Bushes/Bush_1_B@3;KayKitForest/Grass/Grass_1_C@3.5,0.075,0.085,3,4,55,荒漠绿洲：伞形树约 28 厘米 + 小灌木（枣椰缺素材）
+Feature,Reef,,KayKit/Decoration/Nature/rock_single_A;KayKit/Decoration/Nature/rock_single_B;KayKit/Decoration/Nature/rock_single_C;KayKit/Decoration/Nature/rock_single_D;KayKit/Decoration/Nature/rock_single_E,0.8,1.0,1,2,60,浅海礁石：一两块小石（珊瑚缺素材）
+Feature,Floodplains,,KayKitForest/Grass/Grass_1_B;KayKitForest/Grass/Grass_1_C;KayKitForest/Bushes/Bush_3_A@0.8,0.3,0.4,3,5,75,冲积平原：约 15 ~ 23 厘米的湿草
+Feature,VolcanicSoil,,KayKitForest/Trees/Tree_Bare_1_A;KayKitForest/Trees/Tree_Bare_1_B;KayKitForest/Rocks/Rock_1_A@2.5,0.065,0.08,2,3,70,火山土：约 20 厘米的枯树与碎火山岩（蕨、苔藓缺素材）
+Feature,GeothermalFissure,,KayKitForest/Rocks/Rock_3_A;KayKitForest/Rocks/Rock_3_C,0.18,0.22,1,2,55,地热裂缝：一两簇约 15 ~ 20 厘米的岩柱（蒸汽、硫磺结晶缺素材）
+Feature,Volcano,,KayKitForest/Rocks/Rock_3_K,0.15,0.17,1,1,0,火山：格心一小块约 35 厘米的岩堆，山体靠高度层（火山口缺素材）
+Relief,Hills,,KayKitForest/Rocks/Rock_1_A;KayKitForest/Rocks/Rock_1_B,0.3,0.35,0,1,50,丘陵：靠高度层表现，平均两格点缀一块约 17 厘米的小石
+Relief,Mountains,,KayKitForest/Rocks/Rock_3_E;KayKitForest/Rocks/Rock_3_F,0.25,0.3,0,1,45,山脉：靠高度层表现，平均两格点缀一块约 35 厘米的石堆（没有岩石帽）

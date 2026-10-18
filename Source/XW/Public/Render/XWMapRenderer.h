@@ -187,6 +187,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "格线浓度", ClampMin = "0", ClampMax = "1"))
 	float PixelTerrainGridAlpha = 0.18f;
 
+	/** 丘陵格顶面起伏的幅度（L-4c）：格心一圈与格边保持原高 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵起伏（厘米）", ClampMin = "0"))
+	float PixelReliefHillCm = 30.0f;
+
+	/** 山脉格顶面起伏的幅度（L-4c）：格边保持原高，中间偏高 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "山脉起伏（厘米）", ClampMin = "0"))
+	float PixelReliefMountainCm = 70.0f;
+
 	/** 属性或命令行任一打开即走像素地块 */
 	bool UsePixelTerrain() const;
 
@@ -723,7 +731,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PixelRiverComponent;
 
-	/** 格子信息图：一格一像素，R 地形 · G 地貌 · B 河流边 · A 临水边（位序 = EHexDirection） */
+	/** 格子信息图：一格一像素，R 地形 · G 地貌（低 4 位）与起伏（高 4 位）· B 河流边 · A 临水边（位序 = EHexDirection） */
 	UPROPERTY(Transient)
 	TObjectPtr<class UTexture2D> PixelTileInfo;
 

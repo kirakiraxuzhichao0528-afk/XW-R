@@ -15,6 +15,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Render/XWMapModels.h"
+#include "Render/XWMapDecor.h"
 #include "World/ProductionItem.h"
 #include "World/ImprovementTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -38,6 +39,27 @@
 
 namespace
 {
+	/** 丘陵、山脉地表起伏用的平滑值噪声，0..1，按世界坐标（厘米），两层叠加 */
+	float XWPixelReliefNoise(double X, double Y)
+	{
+		auto Hash = [](int32 IX, int32 IY)
+		{
+			uint32 H = uint32(IX) * 374761393u + uint32(IY) * 668265263u;
+			H = (H ^ (H >> 13)) * 1274126177u;
+			return float((H ^ (H >> 16)) & 0xFFFF) / 65535.0f;
+		};
+		auto Octave = [&Hash](double PX, double PY)
+		{
+			const int32 IX = FMath::FloorToInt(PX), IY = FMath::FloorToInt(PY);
+			const float FX = float(PX - IX), FY = float(PY - IY);
+			const float SX = FX * FX * (3.0f - 2.0f * FX), SY = FY * FY * (3.0f - 2.0f * FY);
+			const float A = FMath::Lerp(Hash(IX, IY), Hash(IX + 1, IY), SX);
+			const float B = FMath::Lerp(Hash(IX, IY + 1), Hash(IX + 1, IY + 1), SX);
+			return FMath::Lerp(A, B, SY);
+		};
+		return 0.65f * Octave(X / 90.0, Y / 90.0) + 0.35f * Octave(X / 37.0 + 17.3, Y / 37.0 + 5.1);
+	}
+
 	void OnXWPixelPostCVarChanged(IConsoleVariable*);
 
 	TAutoConsoleVariable<int32> CVarXWPixelPost(
@@ -2174,68 +2196,54 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	}
 
 	// --- 第 2 层：装饰 ----------------------------------------------------
-	auto AddDecor = [&](const FString& MeshName, const FVector& Pos, float Yaw,
-		float Scale)
+	// 每格几个改由 `MapDecor.csv` 定；面板的「装饰数量上限」填 0 仍表示不撒地貌装饰
+	const bool bScatterFeatures = KayKitFoliageMax > 0;
+
+	// 地貌装饰与起伏（L-4b / L-4c）：按 `MapDecor.csv` 选模型，依据美术总纲第三节（群系 → 植被）
+	auto AddDecorAsset = [&](const FString& RelPath, const FVector& Pos, float Yaw, float Scale)
 	{
-		UStaticMesh* Mesh = LoadMesh(
-			FString::Printf(TEXT("Decoration/Nature/%s"), *MeshName));
+		const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *RelPath);
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Full);
 		if (!Mesh)
 		{
+			static TSet<FString> Warned;
+			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Decor mesh missing: %s (MapDecor.csv)"), *Full); }
 			return;
 		}
+		// ⚠️ KayKit 装饰必须用不偏移 UV 的 Decor 材质：地形色靠横向平移 UV，树木 / 岩石跟着平移会被整体染色。
+		//    其余素材包用模型自带的材质
+		UMaterialInterface* Mat = RelPath.StartsWith(TEXT("KayKit/Decoration/")) ? LoadTerrainMaterial(TEXT("Decor")) : nullptr;
 		const FName Key(*FString::Printf(TEXT("KKD_%s"), *Mesh->GetName()));
-		// ⚠️⚠️ 装饰必须用**不偏移 UV** 的 Decor 材质：地形色靠横向平移 UV 实现，
-		//    而树木 / 岩石的 UV 散布在整张图上，跟着平移会被整体染色。
-		if (UHierarchicalInstancedStaticMeshComponent* Layer =
-			GetOrCreateKayKitLayer(Key, Mesh, LoadTerrainMaterial(TEXT("Decor"))))
+		if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(Key, Mesh, Mat))
 		{
-			Layer->AddInstance(FTransform(
-				FRotator(0.0f, Yaw, 0.0f), Pos,
-				FVector(Scale, Scale, Scale)));
+			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Pos, FVector(Scale)));
 		}
 	};
 
-	const int32 FoliageMin = FMath::Max(KayKitFoliageMin, 0);
-	const int32 FoliageMax = FMath::Max(KayKitFoliageMax, FoliageMin);
-
-	auto Scatter = [&](int32 Index, const FVector& Centre, float TopZ,
-		const TArray<FString>& Variants, int32 Salt)
+	auto ScaleOf = [](const FXWMapDecorRow& Row, int32 H)
 	{
-		if (Variants.Num() == 0 || FoliageMax == 0)
-		{
-			return;
-		}
-		const int32 N = FoliageMin + Hash(Index, Salt) % (FoliageMax - FoliageMin + 1);
+		return FMath::Lerp(Row.ScaleMin, Row.ScaleMax, (H % 1000) / 999.0f);
+	};
+
+	auto ScatterRow = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, int32 Salt)
+	{
+		const int32 Span = Row.CountMax - Row.CountMin + 1;
+		const int32 N = Row.CountMin + (Span > 0 ? Hash(Index, Salt) % Span : 0);
 		for (int32 I = 0; I < N; ++I)
 		{
 			const int32 H1 = Hash(Index, Salt + I * 13 + 1);
 			const int32 H2 = Hash(Index, Salt + I * 13 + 2);
 			const int32 H3 = Hash(Index, Salt + I * 13 + 3);
-
 			const float Ang = (H1 % 360) * PI / 180.0f;
-			const float Rad = (N == 1) ? 0.0f : (20.0f + (H2 % 45));
-			const FVector Pos(
-				Centre.X + FMath::Cos(Ang) * Rad,
-				Centre.Y + FMath::Sin(Ang) * Rad,
-				TopZ + ZLift);
-
-			AddDecor(Variants[H3 % Variants.Num()], Pos,
-				60.0f * (H1 % 6), 0.85f + (H2 % 30) * 0.01f);
+			const float Rad = (N == 1 || Row.Radius <= 0.0f) ? 0.0f : Row.Radius * (0.3f + 0.7f * (H2 % 100) / 99.0f);
+			const FVector Pos(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad, TopZ + ZLift);
+			const int32 Pick = H3 % Row.Models.Num();
+			AddDecorAsset(Row.Models[Pick], Pos, 60.0f * (H1 % 6) + (H2 % 40) - 20.0f, ScaleOf(Row, H2) * Row.ModelScales[Pick]);
 		}
 	};
 
-	const TArray<FString> Forest = { TEXT("trees_A_medium"), TEXT("trees_B_medium"),
-		TEXT("tree_single_A"), TEXT("tree_single_B") };
-	const TArray<FString> Rainforest = { TEXT("trees_A_large"), TEXT("trees_B_large") };
-	const TArray<FString> Marsh = { TEXT("waterplant_A"), TEXT("waterplant_B"),
-		TEXT("waterplant_C") };
-	const TArray<FString> Reef = { TEXT("rock_single_A"), TEXT("rock_single_B"),
-		TEXT("rock_single_C"), TEXT("rock_single_D"), TEXT("rock_single_E") };
-	const TArray<FString> Oasis = { TEXT("tree_single_A"), TEXT("tree_single_B") };
 	const TArray<FString> Clouds = { TEXT("cloud_big"), TEXT("cloud_small") };
 
-	// ⚠️ **山顶不戴岩石帽**（用户实机截图后定「把岩石去掉」）——
-	//    ⭐ 168×108 的正式图上山脉成片，铺满后重复感极强。
 
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
@@ -2245,17 +2253,29 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		// 像素地块的坡站在斜面中点（缓存里已含 ZLift）
 		const float TopZ = (bPixel && Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
 
-		switch (Tile.Feature)
+		// 起伏：按表散开、彼此交叠（一格一个放格心会排成阵列）；火山格用火山那一行替代山体
+		const FXWMapDecorRow* Volcano = Tile.Feature == EFeatureType::Volcano ? XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain) : nullptr;
+		if (const FXWMapDecorRow* Relief = Volcano ? Volcano : XWMapDecor::FindRelief(Tile.Elevation, Tile.Terrain))
 		{
-		case EFeatureType::Forest:     Scatter(Index, Centre, TopZ, Forest, 17); break;
-		case EFeatureType::Rainforest: Scatter(Index, Centre, TopZ, Rainforest, 19); break;
-		case EFeatureType::Marsh:      Scatter(Index, Centre, TopZ, Marsh, 23); break;
-		case EFeatureType::Reef:       Scatter(Index, Centre, TopZ, Reef, 29); break;
-		case EFeatureType::Oasis:      Scatter(Index, Centre, TopZ, Oasis, 31); break;
-		default:
-			// ⚠️ Ice / Floodplains 暂无对应素材，按 2026-09-14 的决定先靠色板顶着
-			break;
+			if (!Tile.IsWater())
+			{
+				ScatterRow(Index, Centre, TopZ, *Relief, 41);
+			}
 		}
+
+		// 地貌：山脉格上只有山体（火山已在上面），其余按表散布
+		if (bScatterFeatures && Tile.Elevation != EElevationType::Mountains && Tile.Feature != EFeatureType::Volcano)
+		{
+			if (const FXWMapDecorRow* Row = XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain))
+			{
+				ScatterRow(Index, Centre, TopZ, *Row, 17 + static_cast<int32>(Tile.Feature) * 2);
+			}
+		}
+
+		auto AddDecor = [&](const FString& MeshName, const FVector& Pos, float Yaw, float Scale)
+		{
+			AddDecorAsset(FString::Printf(TEXT("KayKit/Decoration/Nature/%s"), *MeshName), Pos, Yaw, Scale);
+		};
 
 		if (KayKitCloudSparsity > 0 && Tier >= 0
 			&& (Hash(Index, 97) % KayKitCloudSparsity) == 0)
@@ -2336,7 +2356,8 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 				if (Nb != INDEX_NONE && Result.Map.GetTile(Nb).IsWater()) { WaterBits |= uint8(1u << D); }
 			}
 		}
-		Info[Index] = FColor(uint8(Tile.Terrain), uint8(Tile.Feature), uint8(Tile.RiverEdges & 0x3F), WaterBits);
+		// G：低 4 位地貌、高 4 位起伏（材质给山头混岩石色）
+		Info[Index] = FColor(uint8(Tile.Terrain), uint8((uint8(Tile.Feature) & 0x0F) | (uint8(Tile.Elevation) << 4)), uint8(Tile.RiverEdges & 0x3F), WaterBits);
 	}
 	PixelTileInfo = UTexture2D::CreateTransient(MapW, MapH, PF_B8G8R8A8);
 	if (PixelTileInfo)
@@ -2416,12 +2437,75 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 					}
 					FVector Up = ((P[2] - P[0]) ^ (P[4] - P[0])).GetSafeNormal();
 					if (Up.Z < 0.0) { Up = -Up; }
-					const int32 Base = V.Num();
-					V.Add(FVector(C, Sum / 6.0f + ZLift));
-					N.Add(Up);
-					UV.Add(FVector2D::ZeroVector);
-					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
-					for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
+					const EElevationType Elevation = Result.Map.GetTile(Index).Elevation;
+					const bool bRelief = Tiers[Index] >= 0 && (Elevation == EElevationType::Hills || Elevation == EElevationType::Mountains);
+					if (!bRelief)
+					{
+						const int32 Base = V.Num();
+						V.Add(FVector(C, Sum / 6.0f + ZLift));
+						N.Add(Up);
+						UV.Add(FVector2D::ZeroVector);
+						for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
+						for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
+					}
+					else
+					{
+						// 丘陵、山脉的地表起伏（L-4c，美术总纲 A1-07）：顶面细分成三角网，按世界坐标噪声起伏；
+						// 格边不动（与邻格、崖壁接缝不变）；丘陵格心一圈是平的（城与人站这里），山脉中间偏高。
+						// 每个小三角单独出顶点、用面法线，保持低模棱角；UV.X = 这一点抬高了多少（材质给山头混岩石色）
+						const bool bMountain = Elevation == EElevationType::Mountains;
+						const float Amp = bMountain ? PixelReliefMountainCm : PixelReliefHillCm;
+						const FVector3f CentreBase(C.X, C.Y, Sum / 6.0f + ZLift);
+						auto Point = [&](int32 K, float A, float B) -> FVector4
+						{
+							const FVector P0(CentreBase);
+							const FVector P1 = P[K], P2 = P[(K + 1) % 6];
+							FVector Q = P0 + (P1 - P0) * A + (P2 - P0) * B;
+							const float R = A + B;   // 0 格心 … 1 格边
+							float Fall = 1.0f - FMath::SmoothStep(0.8f, 1.0f, R);
+							float Lift;
+							if (bMountain)
+							{
+								Lift = Amp * (0.55f * (1.0f - R) + 0.45f * XWPixelReliefNoise(Q.X, Q.Y)) * Fall;
+							}
+							else
+							{
+								Fall *= FMath::SmoothStep(0.3f, 0.55f, R);
+								Lift = Amp * XWPixelReliefNoise(Q.X, Q.Y) * Fall;
+							}
+							Q.Z += Lift;
+							return FVector4(Q, Lift);
+						};
+						constexpr int32 Sub = 4;
+						for (int32 K = 0; K < 6; ++K)
+						{
+							for (int32 I = 0; I < Sub; ++I)
+							{
+								for (int32 J = 0; J < Sub - I; ++J)
+								{
+									const float a0 = float(I) / Sub, b0 = float(J) / Sub, d = 1.0f / Sub;
+									const FVector4 Tri4[2][3] = {
+										{ Point(K, a0, b0), Point(K, a0 + d, b0), Point(K, a0, b0 + d) },
+										{ Point(K, a0 + d, b0), Point(K, a0 + d, b0 + d), Point(K, a0, b0 + d) } };
+									const int32 Count = (J < Sub - I - 1) ? 2 : 1;
+									for (int32 W = 0; W < Count; ++W)
+									{
+										const FVector Tri[3] = { FVector(Tri4[W][0]), FVector(Tri4[W][1]), FVector(Tri4[W][2]) };
+										FVector Fn = ((Tri[1] - Tri[0]) ^ (Tri[2] - Tri[0])).GetSafeNormal();
+										if (Fn.Z < 0.0) { Fn = -Fn; }
+										const int32 S0 = V.Num();
+										for (int32 Q = 0; Q < 3; ++Q)
+										{
+											V.Add(Tri[Q]);
+											N.Add(Fn);
+											UV.Add(FVector2D(Tri4[W][Q].W, 0.0));
+										}
+										AddTri(T, V, S0, S0 + 1, S0 + 2, Fn);
+									}
+								}
+							}
+						}
+					}
 
 					// 侧面：公共边上我比邻格高的那段补一面崖壁（断崖、坡侧、临水扎到海底、图边都是这一条）
 					for (int32 E = 0; E < 6; ++E)
