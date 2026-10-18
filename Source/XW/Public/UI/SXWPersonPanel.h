@@ -53,6 +53,14 @@ struct FXWPanelSlotRow
 	FString Note;
 };
 
+/** 关系页的一个人（重做落地 1f-1）：一行字 + 点开看的「为什么」（关系网络的最近几笔来源，新的在前） */
+struct FXWRelationRow
+{
+	FPersonHandle Person;
+	FString Line;
+	TArray<FString> Why;
+};
+
 /** 人物面板要显示的东西：由 `XWPersonPanel::Build` 按世界现算，界面只照着画 */
 struct FXWPersonPanelData
 {
@@ -94,8 +102,20 @@ struct FXWPersonPanelData
 	FString ChooserTitle;
 	TArray<FXWPanelAction> ChooserOptions;
 
+	/** 关系页（重做落地 1f-1）：只给本国的人（用户定甲）；心气、心境、立场、最在乎的人、仇人、其余 */
+	bool bHasRelations = false;
+	FString MoraleLine;
+	FString MoodLine;
+	TArray<FString> StanceLines;
+	TArray<FXWRelationRow> Cared;
+	TArray<FXWRelationRow> Grudges;
+	TArray<FXWRelationRow> Others;
+
 	/** 槽与列表这一块变没变 */
 	FString SlotSignature() const;
+
+	/** 关系页变没变 */
+	FString RelationSignature() const;
 
 	/** 按钮这一排变没变（变了才重建按钮） */
 	FString ActionSignature() const;
@@ -105,6 +125,9 @@ namespace XWPersonPanel
 {
 	/** 按世界现算一个人的面板（精英看他所在文明的精英名单）；ChooserKind / ChooserSlot = 展开着的「换…」列表（E-6a） */
 	XW_API void Build(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out, int32 ChooserKind = 0, int32 ChooserSlot = INDEX_NONE);
+
+	/** 关系页（重做落地 1f-1，`UI/XWPersonRelations.cpp`）：不是本国的人不填 */
+	XW_API void BuildRelations(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out);
 
 	/** 传教确认卡的正文（E-6c1）：布道、几回合、预计转几个人（不信的共几人）、再多转一个还差多少、打断条件 */
 	XW_API FString DescribePreach(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
@@ -127,6 +150,7 @@ DECLARE_DELEGATE_TwoParams(FOnXWPanelSlot, int32 /*Code*/, int32 /*Index*/);
  * | 条 | 神性与伤兵池、移动力、攻击次数 |
  * | 属性 | 四维（有效值）、射程、装备三槽、术式槽（只显示） |
  * | 按钮 | `Actions`：亮的点了交给宿主，灰的悬停写原因 |
+ * | 关系页（1f-1） | 页签「概况 · 关系」：心气、心境、立场、最在乎的人、仇人（点一行看为什么）、其余 |
  */
 class XW_API SXWPersonPanel : public SCompoundWidget
 {
@@ -147,9 +171,18 @@ private:
 	FOnXWPanelSlot OnSlot;
 	TSharedPtr<SWrapBox> ActionBox;
 	TSharedPtr<class SVerticalBox> SlotBox;
+	TSharedPtr<class SVerticalBox> RelationBox;
 	FString BuiltSignature;
 	FString BuiltSlotSignature;
+	FString BuiltRelationSignature;
+	/** 0 = 概况，1 = 关系（1f-1） */
+	int32 Tab = 0;
+	/** 关系页展开着「为什么」的人、其余名单开没开；换了人就清掉 */
+	TSet<FPersonHandle> Expanded;
+	bool bOthersOpen = false;
+	FPersonHandle BuiltRelationPerson;
 
 	void RebuildActions();
 	void RebuildSlots();
+	void RebuildRelations();
 };

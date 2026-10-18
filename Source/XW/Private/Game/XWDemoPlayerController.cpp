@@ -491,7 +491,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen || WeakThis->bNewspaperOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen || WeakThis->bNewspaperOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -901,7 +901,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNewspaperOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bBargainOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNewspaperOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -3405,6 +3405,58 @@ void AXWDemoPlayerController::ShowDealTable()
 	RestoreInputAfterNotice();
 }
 
+void AXWDemoPlayerController::TickBargain()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !GEngine || !GEngine->GameViewport) { CloseBargain(); return; }
+	if (bBargainOpen)
+	{
+		XWBargainCard::Build(*World, BargainData.Person, BargainData);   // 回合过了（条件作废）就关
+		if (!BargainData.bValid) { CloseBargain(); }
+		return;
+	}
+	const FPersonHandle Pending = XWBargainCard::FindPending(*World, XWYogStart::FindYogCivilization(*World));
+	if (!Pending.IsSet()) { return; }
+	XWBargainCard::Build(*World, Pending, BargainData);
+	if (!BargainData.bValid) { return; }
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	BargainRoot = SNew(SXWBargainCard)
+		.DataGetter([WeakThis]() -> const FXWBargainCardData* { return WeakThis.IsValid() ? &WeakThis->BargainData : nullptr; })
+		.OnAnswer_Lambda([WeakThis](bool bAccept) { if (WeakThis.IsValid()) { WeakThis->AnswerBargain(bAccept); } });
+	GEngine->GameViewport->AddViewportWidgetContent(BargainRoot.ToSharedRef(), ZOrderPauseMenu - 4);
+	bBargainOpen = true;
+	SetCameraLocked(true);
+	RestoreInputAfterNotice();
+}
+
+void AXWDemoPlayerController::AnswerBargain(bool bAccept)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(BargainData.Person) : nullptr;
+	if (Mode && P)
+	{
+		FXWCommand C;
+		C.Verb = ECommandVerb::AnswerBargain;
+		C.Target = BargainData.Person;
+		C.bFlag = bAccept;
+		const FCommandResult Result = Mode->IssuePlayerCommand(C, P->Civilization);
+		if (!Result.Text.IsEmpty()) { ShowToast(FText::FromString(Result.Text), !Result.bOk); }
+	}
+	CloseBargain();
+}
+
+void AXWDemoPlayerController::CloseBargain()
+{
+	if (!bBargainOpen) { return; }
+	bBargainOpen = false;
+	RemoveWidget(BargainRoot);
+	BargainData = FXWBargainCardData();
+	SetCameraLocked(false);
+	RestoreInputAfterNotice();
+}
+
 void AXWDemoPlayerController::CloseDealTable()
 {
 	if (!bDealOpen) { return; }
@@ -3878,6 +3930,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickMapLabels();              // 飘字（A-6c）
 	RefreshPersonPanel(false);    // 人物面板（A-7a）
 	RefreshCityPanel(false);      // 城市面板（A-8a）
+	TickBargain();                // 讨价还价卡（重做落地 1f-3）
 	RefreshTopBar();              // 顶栏（A-9a）
 	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
 	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）

@@ -7,6 +7,7 @@
 ```mermaid
 flowchart LR
   UI_AdamChildPicker["亚当之子选人卡<br/>UI.AdamChildPicker"]
+  UI_BargainCard["讨价还价卡<br/>UI.BargainCard"]
   UI_BattleBar["出手顺序条<br/>UI.BattleBar"]
   UI_CapitalPicker["选首都<br/>UI.CapitalPicker"]
   UI_CharacterMaker["角色工坊<br/>UI.CharacterMaker"]

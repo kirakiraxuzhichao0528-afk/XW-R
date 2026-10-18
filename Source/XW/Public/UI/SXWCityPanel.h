@@ -32,7 +32,7 @@ struct FXWCityPanelEntry
 	FName PlaceWonder;
 	/** 能放的格（观察层算好的） */
 	TArray<int32> PlaceTiles;
-	/** 在哪一页：0 产出 · 1 购买（A-8c，Group 是货币名）· 2 人（A-8d）· 3 城防（A-8e）· 4 区域（E-7a）· 5 库（E-7c） */
+	/** 在哪一页：0 产出 · 1 购买（A-8c，Group 是货币名）· 2 人（A-8d）· 3 城防（A-8e）· 4 区域（E-7a）· 5 库（E-7c）· 6 民心（重做落地 1f-2） */
 	int32 Page = 0;
 	/** 只是一行字，不是按钮（区域页的相邻加成、已建、专家位等，E-7a） */
 	bool bInfo = false;
@@ -85,6 +85,8 @@ struct FXWCityPanelData
 	FString Treasury;
 	/** 城防页的几行状态（A-8e） */
 	TArray<FString> Defense;
+	/** 民心页的几行（重做落地 1f-2）：民心与档的效果、设施来源、本国的照料、倒戈、驻军与抵抗；心气最低的人是 Page 6 的按钮 */
+	TArray<FString> Morale;
 	/** 宿主要求打开哪一页（事件跳过来时，A-8e）：序号变了才换页 */
 	int32 OpenTab = -1;
 	int32 OpenTabSerial = 0;
@@ -118,6 +120,7 @@ DECLARE_DELEGATE_OneParam(FOnXWCityPanelEntry, int32 /*EntryIndex*/);
  * | 人 | 城里每人一行：名字、序列、神性、在做什么；「出城」选一格出去 |
  * | 城防 | 城墙、守军、能不能出手；出手（瞄准）、空过；信仰动荡时杀光 / 迁徙（先确认） |
  * | 产出 | 七种产出、食物与长人、住房；在建一项与进度、撤下；可建列表按类分组 |
+ * | 民心（1f-2） | 民心与档的效果、设施来源、本国的照料、倒戈、驻军与抵抗；心气最低的 5 人（点名字打开人物面板） |
  */
 class XW_API SXWCityPanel : public SCompoundWidget
 {
@@ -136,7 +139,7 @@ private:
 	FOnXWCityPanelEntry OnEntry;
 	TSharedPtr<SVerticalBox> EntryBox;
 	FString BuiltSignature;
-	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d），3 = 城防（A-8e），4 = 区域（E-7a），5 = 库（E-7c） */
+	/** 0 = 产出，1 = 购买（A-8c），2 = 人（A-8d），3 = 城防（A-8e），4 = 区域（E-7a），5 = 库（E-7c），6 = 民心（1f-2） */
 	int32 Tab = 0;
 	int32 SeenTabSerial = 0;
 

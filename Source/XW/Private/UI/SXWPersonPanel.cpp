@@ -40,6 +40,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -54,6 +55,18 @@ FString FXWPersonPanelData::SlotSignature() const
 		for (const FXWPanelSlotRow& R : *Rows) { S += FString::Printf(TEXT("|%s:%s:%s:%d:%s:%d"), *R.Slot, *R.Content, *R.Note, R.bCanChoose ? 1 : 0, *R.Remove.Reason, R.Remove.bEnabled ? 1 : 0); }
 	}
 	for (const FXWPanelAction& A : ChooserOptions) { S += FString::Printf(TEXT("|%s:%d:%s"), *A.Label, A.bEnabled ? 1 : 0, *A.Reason); }
+	return S;
+}
+
+FString FXWPersonPanelData::RelationSignature() const
+{
+	if (!bHasRelations) { return FString(); }
+	FString S = MoraleLine + TEXT("|") + MoodLine + TEXT("|") + FString::Join(StanceLines, TEXT("|"));
+	for (const TArray<FXWRelationRow>* List : { &Cared, &Grudges, &Others })
+	{
+		S += TEXT("#");
+		for (const FXWRelationRow& R : *List) { S += R.Line + TEXT("~") + FString::Join(R.Why, TEXT("~")) + TEXT("|"); }
+	}
 	return S;
 }
 
@@ -98,6 +111,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	Out.bElite = Elites.Contains(Handle);
 	Out.bAdamChild = P->bAdamChild;
 	Out.bProtagonist = P->bProtagonist;
+	BuildRelations(World, Handle, Out);   // 关系页（重做落地 1f-1）
 	if (P->bProtagonist)   // 能力块（C-1a 骨架：主动的这一步都还没接上）
 	{
 		TArray<FString> Lines;
@@ -457,6 +471,24 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 		S += FString::Printf(TEXT("\n  [%s] %s%s"), A.bEnabled ? TEXT("on") : TEXT("off"), *A.Label, A.bEnabled ? TEXT("") : *(TEXT(": ") + A.Reason));
 	}
 	if (!D.Abilities.IsEmpty()) { S += TEXT("\n  abilities:\n    ") + D.Abilities.Replace(TEXT("\n"), TEXT("\n    ")); }
+	if (D.bHasRelations)   // 关系页（1f-1）
+	{
+		S += TEXT("\n  relations: ") + D.MoraleLine + TEXT(" | ") + D.MoodLine;
+		for (const FString& L : D.StanceLines) { S += TEXT("\n    ") + L; }
+		auto List = [&S](const TCHAR* Title, const TArray<FXWRelationRow>& Rows)
+		{
+			if (Rows.Num() == 0) { return; }
+			S += FString::Printf(TEXT("\n    %s:"), Title);
+			for (const FXWRelationRow& R : Rows)
+			{
+				S += TEXT("\n      ") + R.Line;
+				for (const FString& W : R.Why) { S += TEXT("\n        - ") + W; }
+			}
+		};
+		List(TEXT("cared"), D.Cared);
+		List(TEXT("grudges"), D.Grudges);
+		if (D.Others.Num() > 0) { S += FString::Printf(TEXT("\n    others: %d"), D.Others.Num()); }
+	}
 	return S;
 }
 
@@ -507,6 +539,15 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 	OnSlot = InArgs._OnSlot;
 	TFunction<const FXWPersonPanelData*()> Get = DataGetter;
 	auto Field = [Get](TFunction<FString(const FXWPersonPanelData&)> F) { return [Get, F]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bValid ? F(*D) : FString(); }; };
+	auto MakeTab = [this](const FText& Label, int32 Index) -> TSharedRef<SWidget>
+	{
+		return SNew(SXWButton)
+			.Kind(EXWButtonKind::ListItem)
+			.FontSize(EXWFontSize::Caption)
+			.Text(Label)
+			.bSelected_Lambda([this, Index]() { return Tab == Index; })
+			.OnClicked_Lambda([this, Index]() { Tab = Index; });
+	};
 
 	ChildSlot
 	[
@@ -537,6 +578,38 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bElite ? XWText::Str(TEXT("PersonPanel.Elite")) : FString(); }), EXWFontSize::Caption, XWColors::CinnabarHi)
 					]
 				]
+				// 页签：概况 · 关系（重做落地 1f-1；只有本国的人有关系页）
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasRelations ? EVisibility::Visible : EVisibility::Collapsed; })
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("PersonPanel.TabOverview")), 0) ]
+						+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("PersonPanel.TabRelations")), 1) ]
+					]
+				]
+				// 关系页
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this, Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasRelations && Tab == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
+					.MaxDesiredHeight(560.0f)
+					[
+						SNew(SScrollBox)
+						+ SScrollBox::Slot()
+						[
+							SAssignNew(RelationBox, SVerticalBox)
+						]
+					]
+				]
+				// 概况页（原来的全部内容）
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this, Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && D->bHasRelations && Tab == 1 ? EVisibility::Collapsed : EVisibility::Visible; })
+					[
+					SNew(SVerticalBox)
 				// 状态一行
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
 				[
@@ -606,11 +679,14 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 					.UseAllottedSize(true)
 					.InnerSlotPadding(FVector2D(6.0f, 6.0f))
 				]
+					]
+				]
 			]
 		]
 	];
 	RebuildActions();
 	RebuildSlots();
+	RebuildRelations();
 }
 
 void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
@@ -620,6 +696,63 @@ void SXWPersonPanel::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	const FString Signature = D && D->bValid ? D->ActionSignature() : FString();
 	if (Signature != BuiltSignature) { RebuildActions(); }
 	if ((D && D->bValid ? D->SlotSignature() : FString()) != BuiltSlotSignature) { RebuildSlots(); }
+	const FPersonHandle Person = D && D->bValid ? D->Person : FPersonHandle();
+	if (Person != BuiltRelationPerson) { Expanded.Reset(); bOthersOpen = false; }
+	if (Person != BuiltRelationPerson || (D && D->bValid ? D->RelationSignature() : FString()) != BuiltRelationSignature) { RebuildRelations(); }
+}
+
+void SXWPersonPanel::RebuildRelations()
+{
+	if (!RelationBox.IsValid()) { return; }
+	RelationBox->ClearChildren();
+	const FXWPersonPanelData* D = DataGetter ? DataGetter() : nullptr;
+	BuiltRelationPerson = D && D->bValid ? D->Person : FPersonHandle();
+	BuiltRelationSignature = D && D->bValid ? D->RelationSignature() : FString();
+	if (!D || !D->bValid || !D->bHasRelations) { return; }
+	auto Line = [this](const FString& Text, const FLinearColor& Color, bool bBold, float Indent)
+	{
+		RelationBox->AddSlot().AutoHeight().Padding(Indent, 1.0f, 0.0f, 1.0f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Text)).Font(FXWStyle::Font(EXWFontSize::Caption, bBold)).ColorAndOpacity(Color).AutoWrapText(true)
+		];
+	};
+	auto Gap = [this]() { RelationBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f) [ XWMakeDivider() ]; };
+	Line(D->MoraleLine, XWColors::GoldHi, true, 0.0f);
+	Line(D->MoodLine, XWColors::Paper, false, 0.0f);
+	Gap();
+	Line(XWText::Str(TEXT("PersonPanel.RelStances")), XWColors::Gold, true, 0.0f);
+	for (const FString& S : D->StanceLines) { Line(S, XWColors::Paper, false, 8.0f); }
+	auto Rows = [&](const TCHAR* TitleKey, const TArray<FXWRelationRow>& List)
+	{
+		if (List.Num() == 0) { return; }
+		Gap();
+		Line(XWText::Str(TitleKey), XWColors::Gold, true, 0.0f);
+		for (const FXWRelationRow& R : List)
+		{
+			const FPersonHandle Who = R.Person;
+			const bool bOpen = Expanded.Contains(Who);
+			RelationBox->AddSlot().AutoHeight().Padding(4.0f, 1.0f, 0.0f, 1.0f).HAlign(HAlign_Left)
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(FText::FromString(R.Line)).bSelected(bOpen)
+				.OnClicked_Lambda([this, Who]() { if (Expanded.Contains(Who)) { Expanded.Remove(Who); } else { Expanded.Add(Who); } RebuildRelations(); })
+			];
+			if (bOpen) { for (const FString& W : R.Why) { Line(W, XWColors::PaperDim, false, 16.0f); } }
+		}
+	};
+	Rows(TEXT("PersonPanel.RelCared"), D->Cared);
+	Rows(TEXT("PersonPanel.RelGrudges"), D->Grudges);
+	if (D->Cared.Num() + D->Grudges.Num() + D->Others.Num() == 0) { Gap(); Line(XWText::Str(TEXT("PersonPanel.RelNone")), XWColors::PaperDim, false, 0.0f); }
+	if (D->Others.Num() > 0)
+	{
+		Gap();
+		RelationBox->AddSlot().AutoHeight().HAlign(HAlign_Left)
+		[
+			SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).bSelected(bOthersOpen)
+			.Text(FText::FromString(XWText::Fmt(TEXT("PersonPanel.RelOthers"), TEXT("Count"), XWText::Int(D->Others.Num()))))
+			.OnClicked_Lambda([this]() { bOthersOpen = !bOthersOpen; RebuildRelations(); })
+		];
+		if (bOthersOpen) { for (const FXWRelationRow& R : D->Others) { Line(R.Line, XWColors::PaperDim, false, 8.0f); } }
+	}
 }
 
 void SXWPersonPanel::RebuildSlots()

@@ -19,6 +19,7 @@
 #include "UI/SXWPolicyPanel.h"
 #include "UI/SXWDiploPanel.h"
 #include "UI/SXWDealTable.h"
+#include "UI/SXWBargainCard.h"
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
 #include "UI/SXWCraftPanel.h"
@@ -560,6 +561,13 @@ private:
 	/** 人物面板展开着的「换…」列表（E-6a）：1 装备 · 2 术式（0 没展开）、哪一槽 */
 	int32 PersonChooserKind = 0;
 	int32 PersonChooserSlot = INDEX_NONE;
+	// 讨价还价卡（重做落地 1f-3）：本国这回合有人开条件就弹，答复后关
+	TSharedPtr<SWidget> BargainRoot;
+	FXWBargainCardData BargainData;
+	bool bBargainOpen = false;
+	void TickBargain();
+	void AnswerBargain(bool bAccept);
+	void CloseBargain();
 	// 谈判桌（玩家介入 E-4d）
 	TSharedPtr<SWidget> DealRoot;
 	FXWDealTableState DealState;

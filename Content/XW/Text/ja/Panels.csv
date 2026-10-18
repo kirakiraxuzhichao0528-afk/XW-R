@@ -539,3 +539,49 @@ TrialPanel.Stage,この関は{Attribute}で判定：隊で{Attribute}の最も�
 TrialPanel.Team,隊（最大 3 人。同じマスか隣接する自国の人）
 TrialPanel.Title,試練：{Landmark} · {Tier} 段 · 第 {Stage} / {Stages} 関
 TrialPanel.Try,この関に挑む
+# 人物面板「关系」页（重做落地 1f-1）
+PersonPanel.TabOverview,概要
+PersonPanel.TabRelations,関係
+PersonPanel.RelMorale,士気 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
+PersonPanel.RelMoods,心境：{List}
+PersonPanel.RelNoMood,心境は穏やか
+PersonPanel.RelStances,立場
+PersonPanel.RelIdentity,「{Civ}」への帰属意識 {Value}{Citizen}
+PersonPanel.RelCitizen,（国民）
+PersonPanel.RelLoyalty,{Role}「{Name}」への忠誠 {Value}
+PersonPanel.RoleRuler,国の長
+PersonPanel.RoleGovernor,城主
+PersonPanel.RelFaith,「{God}」への信仰 {Value}{Main}
+PersonPanel.RelMainGod,（主な信仰）
+PersonPanel.RelCared,最も大切な人
+PersonPanel.RelGrudges,仇敵
+PersonPanel.RelOthers,ほか {Count} 人
+PersonPanel.RelNone,まだ誰とも関わっていない
+PersonPanel.RelDead,（故人）
+PersonPanel.RelBy,（{Name}）
+PersonPanel.RelWhyOne,{Turn} ターン目 · {Reason} · {What}{By}
+PersonPanel.RelWhyRange,{From}~{To} ターン目 · {Reason} · {What}{By}
+PersonPanel.RelLabelOn,{Kind}になった
+PersonPanel.RelLabelOff,{Kind}ではなくなった
+# 城市面板「民心」页（重做落地 1f-2）
+CityPanel.TabMorale,民心
+CityPanel.Group.LowestMorale,士気の低い人
+CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
+CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 狂える者の出現率 {Rogue}% · 帰属意識 毎年 {Identity}
+CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
+CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物 {Buildings} · 投射 {Ranged} · 構築神跡 {Wonders} · 信条 {Creeds} · 神跡 {Landmarks} · 祈願 {Rituals}
+CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}
+CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物 {Buildings} · 政令 {Governance} · 信条 {Creeds} · 信仰の動揺 {Unrest}
+CityPanel.MoralePoll,離反：いま投票すれば「{Civ}」へ {Share}%（{Line}% を超えると離反）
+CityPanel.MoraleNoPoll,離反：他国に傾く者はいない
+CityPanel.MoraleGarrison,駐屯と抵抗：自国の人 {People} · 他国に傾く者 {Leaning} · 抵抗者 {Resisters} · 駐屯の強さ {Strength} · 産出 {Yield}%
+CityPanel.MoraleLowRow,{Name} · 士気 {Morale}（{Level}）
+# 讨价还价卡（重做落地 1f-3）
+Bargain.Title,{Name} · {Order}
+Bargain.TermsHead,彼の条件
+Bargain.TermReward,報酬：神性 {Divinity}（国庫に {Have}）
+Bargain.TermCompanion,同行：「{Name}」と一緒に行きたい
+Bargain.TermFavor,貸し：代行者が彼に一つ借りを作る
+Bargain.TermPromise,約束：終わったら都市に戻って休ませる
+Bargain.Accept,受け入れる
+Bargain.Decline,断る

@@ -30,6 +30,8 @@
 #include "World/Missionary.h"
 #include "Entity/GodRegistry.h"
 #include "World/Diplomacy.h"
+#include "World/Loyalty.h"
+#include "World/Serenity.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProjectTypes.h"
 #include "World/Projects.h"
@@ -876,6 +878,53 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
+	// 民心页（重做落地 1f-2）：民心与档的效果、设施来源、本国的照料、倒戈、驻军与抵抗、心气最低的人
+	if (const FCity* MCity = World.GetCities().Find(Handle))
+	{
+		const FCityMorale M = XWSerenity::ComputeCityMorale(Handle, World);
+		const FSerenityEffect Fx = GetSerenityEffect(M.Level);
+		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleHead"), TEXT("Morale"), XWText::Num(M.Value), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)),
+			TEXT("Stances"), XWText::Signed(M.FromStances), TEXT("Moods"), XWText::Signed(M.FromMoods)));
+		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleEffect"), TEXT("All"), XWText::Num(Fx.AllYieldMultiplier, 2), TEXT("NonFood"), XWText::Num(Fx.NonFoodMultiplier, 2), TEXT("Growth"), XWText::Num(Fx.GrowthMultiplier, 2),
+			TEXT("Rogue"), XWText::Num(Fx.RogueChance * 100.0f), TEXT("Identity"), XWText::Signed(Fx.IdentityPerYear, 1)));
+		const FCitySerenity Am = XWSerenity::ComputeCitySerenity(Handle, World);
+		Out.Morale.Add(XWText::Str(TEXT("CityPanel.MoraleAmenitiesHead")));
+		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleAmenities"), TEXT("Luxuries"), XWText::Num(Am.FromLuxuries, 1), TEXT("Buildings"), XWText::Num(Am.FromBuildings, 1), TEXT("Ranged"), XWText::Num(Am.FromRanged, 1),
+			TEXT("Wonders"), XWText::Num(Am.FromWonders, 1), TEXT("Creeds"), XWText::Num(Am.FromCreeds, 1), TEXT("Landmarks"), XWText::Num(Am.FromLandmarks, 1), TEXT("Rituals"), XWText::Num(Am.FromRituals, 1)));
+		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleJoy"), TEXT("Total"), XWText::Num(Am.GetTotal(), 1), TEXT("Required"), XWText::Num(Am.Required, 1),
+			TEXT("Joy"), XWText::Num(Am.GetShare() * World.SerenityParams.JoyPerAmenityShare, 1)));
+		const FCityCare Care = XWLoyalty::GetCityCare(Handle, World);
+		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleCare"), TEXT("Total"), XWText::Signed(Care.GetTotal(), 1), TEXT("Buildings"), XWText::Signed(Care.Buildings, 1), TEXT("Governance"), XWText::Signed(Care.Governance, 1),
+			TEXT("Creeds"), XWText::Signed(Care.Creeds, 1), TEXT("Unrest"), XWText::Signed(Care.FaithUnrest, 1)));
+		const FDefectionPoll Poll = XWLoyalty::Poll(Handle, World);
+		const FCivilization* LeanTo = World.GetEntities().FindCivilization(Poll.LeaningTo);
+		Out.Morale.Add(LeanTo
+			? XWText::Fmt(TEXT("CityPanel.MoralePoll"), TEXT("Civ"), FText::FromString(LeanTo->Name), TEXT("Share"), XWText::Num(Poll.Share * 100.0f), TEXT("Line"), XWText::Num(World.LoyaltyParams.DefectThreshold * 100.0f))
+			: XWText::Str(TEXT("CityPanel.MoraleNoPoll")));
+		const FCityGarrison G = XWLoyalty::GetGarrison(Handle, World);
+		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleGarrison"), TEXT("People"), XWText::Int(G.People), TEXT("Leaning"), XWText::Int(G.Leaning), TEXT("Resisters"), XWText::Int(G.Resisters),
+			TEXT("Strength"), XWText::Num(G.Strength, 1), TEXT("Yield"), XWText::Num(FMath::Max(0.0f, 1.0f - World.LoyaltyParams.ResistYieldPenalty * G.GetResistShare()) * 100.0f)));
+		// 心气最低的 5 人（同分按市民名单顺序）：点名字打开人物面板
+		TArray<TPair<float, FPersonHandle>> Low;
+		for (FPersonHandle H : MCity->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster()) { Low.Emplace(XWSerenity::GetPersonMorale(World, H), H); }
+		}
+		Low.StableSort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key < B.Key; });
+		for (int32 I = 0; I < FMath::Min(5, Low.Num()); ++I)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(Low[I].Value);
+			FXWCityPanelEntry& View = Out.Entries.AddDefaulted_GetRef();
+			View.Page = 6;
+			SetGroup(View, TEXT("LowestMorale"));
+			View.Label = XWText::Fmt(TEXT("CityPanel.MoraleLowRow"), TEXT("Name"), FText::FromString(P->Name), TEXT("Morale"), XWText::Num(Low[I].Key),
+				TEXT("Level"), FText::FromString(GetSerenityLevelName(XWSerenity::GetMoraleLevel(Low[I].Key))));
+			View.ViewPerson = Low[I].Value;
+			View.bEnabled = true;
+		}
+	}
+
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
@@ -893,12 +942,13 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 	for (int32 I = 0; I < D.Entries.Num(); ++I)
 	{
 		const FXWCityPanelEntry& E = D.Entries[I];
-		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("buy ") : E.Page == 2 ? TEXT("people ") : E.Page == 3 ? TEXT("defense ") : E.Page == 4 ? TEXT("districts ") : E.Page == 5 ? TEXT("vault ") : TEXT(""), E.GroupId.IsEmpty() ? *E.Group : *E.GroupId,
+		S += FString::Printf(TEXT("\n  %d %s[%s][%s] %s%s%s"), I, E.Page == 1 ? TEXT("buy ") : E.Page == 2 ? TEXT("people ") : E.Page == 3 ? TEXT("defense ") : E.Page == 4 ? TEXT("districts ") : E.Page == 5 ? TEXT("vault ") : E.Page == 6 ? TEXT("morale ") : TEXT(""), E.GroupId.IsEmpty() ? *E.Group : *E.GroupId,
 			E.bInfo ? TEXT("text") : E.bEnabled ? TEXT("on") : TEXT("off"), *E.Label, E.bEnabled ? TEXT("") : *(TEXT(": ") + E.Reason),
 			E.bPlace ? *FString::Printf(TEXT(" (tiles: %s)"), *FString::JoinBy(E.PlaceTiles, TEXT(" "), [](int32 T) { return FString::FromInt(T); })) : TEXT(""));
 	}
 	for (const FString& N : D.Notes) { S += TEXT("\n  · ") + N; }
 	for (const FString& N : D.Defense) { S += TEXT("\n  defense: ") + N; }
+	for (const FString& N : D.Morale) { S += TEXT("\n  morale: ") + N; }   // 1f-2
 	return S;
 }
 
@@ -908,7 +958,7 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 
 namespace
 {
-	constexpr float CityPanelWidth = 520.0f;   // 6 个页签按文字宽排一行要约 500（日语版 T-10c；原 400 时后两个挤出面板）
+	constexpr float CityPanelWidth = 580.0f;   // 7 个页签按文字宽排一行（重做落地 1f-2 加民心页；6 个约 500，日语版 T-10c；原 400 时后两个挤出面板）
 
 	TSharedRef<SWidget> CityPanelLine(TFunction<FString()> Text, EXWFontSize Size, const FLinearColor& Color)
 	{
@@ -974,9 +1024,19 @@ void SXWCityPanel::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabBuy")), 1, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabPeople")), 2, FText::GetEmpty()) ]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabLibrary")), 5, FText::GetEmpty()) ]
-					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("CityPanel.TabDefense")), 3, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 4.0f, 0.0f) [ MakeTab(XWText::Get(TEXT("CityPanel.TabDefense")), 3, FText::GetEmpty()) ]
+					+ SHorizontalBox::Slot().AutoWidth() [ MakeTab(XWText::Get(TEXT("CityPanel.TabMorale")), 6, FText::GetEmpty()) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f) [ XWMakeDivider() ]
+				// 民心页：几行读数（重做落地 1f-2）；心气最低的人在下面的按钮区
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this]() { return Tab == 6 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[
+						CityPanelLine(Field([](const FXWCityPanelData& D) { return FString::Join(D.Morale, TEXT("\n")); }), EXWFontSize::Caption, XWColors::Paper)
+					]
+				]
 				// 城防页：状态几行（A-8e）
 				+ SVerticalBox::Slot().AutoHeight()
 				[

@@ -31,6 +31,7 @@
 #include "World/Sequence.h"
 #include "Entity/SequenceTable.h"
 #include "World/PlayerEvents.h"
+#include "UI/SXWBargainCard.h"
 #include "UI/XWMapHighlights.h"
 #include "Render/XWMapRenderer.h"
 #include "World/CivilizationBirth.h"
@@ -1783,6 +1784,18 @@ namespace
 		XW_DEV_LOG(TEXT("Obey answer %s %s: %s | %s"), *P->Name, *Args[1], *R.Code, *R.Text);
 	}
 
+	/** 讨价还价卡（1f-3）：打出这个人这回合的卡（标题、那句话、条件、答不答得了） */
+	void ObeyCard(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Obey.Card <person>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FXWBargainCardData D;
+		XWBargainCard::Build(World, ParsePerson(World, Args, 0), D);
+		if (!D.bValid) { XW_DEV_LOG(TEXT("No bargain this turn")); return; }
+		XW_DEV_LOG(TEXT("Bargain card: %s | %s | terms: %s | accept %s"), *D.Title, *D.Text, *FString::Join(D.Terms, TEXT(" / ")), D.bCanAccept ? TEXT("on") : *(TEXT("off: ") + D.AcceptReason));
+	}
+
 	void PersonHurt(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3067,6 +3080,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)
+	XW_DEV_COMMAND(GXWDevObeyCard, "XW.Obey.Card", "Prints the bargain card of a person this turn (1f-3). Usage: XW.Obey.Card <person>", ObeyCard)
 	XW_DEV_COMMAND(GXWDevObeyAnswer, "XW.Obey.Answer", "Answers the terms a person asked for, as the player (1e-3b). Usage: XW.Obey.Answer <person> <yes|no>", ObeyAnswer)
 	XW_DEV_COMMAND(GXWDevObeyCheck, "XW.Obey.Check", "Shows whether a person would obey a command from the player (1e-3; read-only). Usage: XW.Obey.Check <person> <verb Id>", ObeyCheck)
 	XW_DEV_COMMAND(GXWDevPersonHurt, "XW.Person.Hurt", "Reduces a person's divinity. Usage: XW.Person.Hurt <person> <damage>", PersonHurt)
@@ -3110,7 +3124,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (D-3b): without args lists each civ's oracles and all cards; deal <card Id> / fulfill / expire = act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | host <row> <n> | luxury <Id> | deal <Id> | fulfill | expire] (open = open the sacrifice and oracle panel; click / host / luxury act like the panel; rows and buttons from 0)", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
-	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense>", CityTab)
+	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "Prints the person panel (each button enabled or not and why); with a number, clicks button n first (from 0). Usage: XW.Unit.Panel [n]", UnitPanel)
