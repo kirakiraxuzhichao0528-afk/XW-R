@@ -38,6 +38,19 @@ def tile_noise(octaves=4, base=2, persistence=0.55):
     return (v - v.min()) / (v.max() - v.min())
 
 
+def calm(dark_p=0.10, light_p=0.10):
+    """干净的地表底（L-4f，2026-10-18 用户：远看糊，HD-2D 那样清楚）：大部分像素是同一种底色，
+    只零星点缀深 / 亮两档。不再叠低频噪声——一张图覆盖 256 厘米、约一格重复一次，大块深浅斑远看像格子被。
+    返回 0 深 / 1 底 / 2 亮 三档的下标图"""
+    v = tile_noise(octaves=2, base=6) * 0.35 + rng.random((N, N)) * 0.65
+    lo, hi = np.quantile(v, [dark_p, 1 - light_p])
+    return np.digitize(v, [lo, hi])
+
+
+def tones(idx, palette):
+    return np.array(palette, dtype=np.uint8)[idx]
+
+
 def quantize(v, palette, cuts):
     idx = np.digitize(v, cuts)
     return np.array(palette, dtype=np.uint8)[idx]
@@ -55,10 +68,9 @@ def save(name, img):
 
 
 def grass():
-    v = tile_noise() * 0.75 + rng.random((N, N)) * 0.25
-    img = quantize(v, [(52, 86, 46), (70, 112, 54), (92, 138, 62), (122, 164, 76)], [0.3, 0.52, 0.74])
+    img = tones(calm(), [(68, 108, 52), (86, 132, 60), (106, 152, 70)])
     # 草簇：竖向 2 ~ 3 像素的深色 / 亮色短笔
-    for _ in range(70):
+    for _ in range(40):
         x, y = rng.integers(0, N, size=2)
         col = (44, 74, 40) if rng.random() < 0.6 else (148, 186, 92)
         for k in range(rng.integers(2, 4)):
@@ -67,16 +79,14 @@ def grass():
 
 
 def sand():
-    v = tile_noise(base=1) * 0.8 + rng.random((N, N)) * 0.2
-    img = quantize(v, [(170, 142, 98), (192, 166, 116), (212, 188, 138), (230, 210, 160)], [0.28, 0.5, 0.72])
-    img = speckle(img, 0.02, (150, 124, 86))
+    img = tones(calm(0.08, 0.08), [(186, 158, 110), (204, 178, 128), (220, 198, 148)])
+    img = speckle(img, 0.012, (150, 124, 86))
     return speckle(img, 0.012, (242, 226, 182))
 
 
 def snow():
-    v = tile_noise(base=1) * 0.85 + rng.random((N, N)) * 0.15
-    img = quantize(v, [(170, 184, 206), (200, 210, 226), (226, 232, 242), (246, 248, 252)], [0.22, 0.45, 0.7])
-    return speckle(img, 0.006, (255, 255, 255))
+    img = tones(calm(0.08, 0.06), [(196, 206, 224), (220, 228, 240), (240, 244, 250)])
+    return speckle(img, 0.004, (255, 255, 255))
 
 
 def cliff():
@@ -93,9 +103,8 @@ def cliff():
 
 
 def plains():
-    v = tile_noise() * 0.7 + rng.random((N, N)) * 0.3
-    img = quantize(v, [(120, 128, 62), (146, 150, 74), (170, 168, 90), (194, 186, 112)], [0.3, 0.52, 0.75])
-    for _ in range(55):                       # 丛生的针茅：浅色短笔
+    img = tones(calm(), [(134, 140, 68), (154, 156, 80), (174, 172, 94)])
+    for _ in range(32):                       # 丛生的针茅：浅色短笔
         x, y = rng.integers(0, N, size=2)
         for k in range(rng.integers(2, 4)):
             img[(y - k) % N, (x + k // 2) % N] = (212, 202, 132)
@@ -109,9 +118,8 @@ def grassland():
 
 
 def tundra():
-    v = tile_noise() * 0.75 + rng.random((N, N)) * 0.25
-    img = quantize(v, [(92, 86, 74), (114, 106, 90), (136, 128, 108), (158, 152, 128)], [0.3, 0.52, 0.74])
-    img = speckle(img, 0.03, (112, 128, 96))     # 苔藓、地衣
+    img = tones(calm(), [(104, 98, 82), (122, 114, 96), (140, 132, 112)])
+    img = speckle(img, 0.018, (112, 128, 96))    # 苔藓、地衣
     return speckle(img, 0.01, (176, 178, 150))
 
 
@@ -121,8 +129,7 @@ def seabed(palette):
 
 
 def beach():
-    v = tile_noise(base=1) * 0.7 + rng.random((N, N)) * 0.3
-    img = quantize(v, [(206, 186, 140), (222, 204, 158), (236, 220, 176), (246, 236, 200)], [0.28, 0.5, 0.74])
+    img = tones(calm(0.08, 0.08), [(214, 196, 150), (228, 212, 168), (240, 228, 188)])
     return speckle(img, 0.01, (184, 162, 120))
 
 

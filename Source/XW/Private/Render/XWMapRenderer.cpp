@@ -52,6 +52,11 @@ namespace
 		TEXT("Pixel post block size in screen pixels (0 = renderer setting)"),
 		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
 
+	TAutoConsoleVariable<float> CVarXWPixelExposure(
+		TEXT("XW.Look.PixelExposure"), 99.0f,
+		TEXT("Exposure bias while the pixel post is on (99 = renderer setting)"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
+
 	void OnXWPixelPostCVarChanged(IConsoleVariable*)
 	{
 		for (TObjectIterator<AXWMapRenderer> It; It; ++It)
@@ -240,6 +245,9 @@ void AXWMapRenderer::ApplyPixelPost()
 		PixelPostMaterial->SetScalarParameterValue(TEXT("SepHigh"), PixelSepHigh);
 		PixelPostMaterial->SetScalarParameterValue(TEXT("CreaseStrength"), PixelCreaseStrength);
 	}
+	PixelPostComponent->Settings.bOverride_AutoExposureBias = true;
+	const float ExposureOverride = CVarXWPixelExposure.GetValueOnGameThread();
+	PixelPostComponent->Settings.AutoExposureBias = ExposureOverride < 50.0f ? ExposureOverride : PixelExposureBias;
 	PixelPostComponent->bEnabled = bOn;
 	if (IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
 	{
