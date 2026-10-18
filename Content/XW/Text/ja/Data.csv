@@ -31,6 +31,7 @@ RelationKinds.LiberatedOurCity.Name,こちらの都市を解放した
 RelationKinds.StoryGood.Name,物語での良い出来事
 RelationKinds.StoryBad.Name,物語での悪い出来事
 RelationKinds.FaithFriction.Name,信仰の摩擦
+RelationKinds.Met.Name,面識
 RelationKinds.Joy.Name,喜び
 RelationKinds.Love.Name,恋慕
 RelationKinds.Lover.Name,恋人

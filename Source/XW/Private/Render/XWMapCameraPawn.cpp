@@ -7,6 +7,37 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Render/XWMapRenderer.h"
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	// 截近景用（像素化 3D 落地 L-1f）：把镜头对到某一格
+	void XWLookGoto(const TArray<FString>& Args, UWorld* World)
+	{
+		if (!World || Args.Num() < 2)
+		{
+			UE_LOG(LogTemp, Display, TEXT("Usage: XW.Look.Goto <col> <row> [distance]"));
+			return;
+		}
+		AXWMapRenderer* Renderer = nullptr;
+		for (TActorIterator<AXWMapRenderer> It(World); It; ++It) { Renderer = *It; break; }
+		if (!Renderer || Renderer->GetLastMapWidth() <= 0) { return; }
+		const int32 Col = FCString::Atoi(*Args[0]);
+		const int32 Row = FCString::Atoi(*Args[1]);
+		const FVector Anchor = Renderer->GetTileIconAnchor(Row * Renderer->GetLastMapWidth() + Col);
+		for (TActorIterator<AXWMapCameraPawn> It(World); It; ++It)
+		{
+			It->FocusOnPoint(Anchor);
+			if (Args.Num() > 2) { It->SetZoomDistance(FCString::Atof(*Args[2])); }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Look] Goto %d,%d -> %s"), Col, Row, *Anchor.ToString());
+			break;
+		}
+	}
+
+	FAutoConsoleCommandWithWorldAndArgs GXWLookGotoCmd(TEXT("XW.Look.Goto"),
+		TEXT("Moves the map camera to a tile: XW.Look.Goto <col> <row> [distance]"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&XWLookGoto));
+}
 
 AXWMapCameraPawn::AXWMapCameraPawn()
 {
@@ -85,6 +116,19 @@ void AXWMapCameraPawn::FocusOnMapCenter()
 		return;
 	}
 	SetFocusLocation(FVector(MapWorldWidth * 0.5f, MapWorldHeight * 0.5f, 0.0f));
+}
+
+void AXWMapCameraPawn::FocusOnPoint(const FVector& Point)
+{
+	// 焦点在 Z = 0 平面上；镜头沿视线看下去，高 h 的点落在焦点「往镜头这边」h / tan(俯角) 处
+	const float Down = FMath::Max(FMath::Abs(CurrentPitch), 5.0f);
+	const FVector Forward = FRotator(0.0f, CurrentYaw, 0.0f).Vector();
+	SetFocusLocation(FVector(Point.X, Point.Y, 0.0f) + Forward * (Point.Z / FMath::Tan(FMath::DegreesToRadians(Down))));
+}
+
+void AXWMapCameraPawn::SetZoomDistance(float Distance)
+{
+	TargetZoomDistance = FMath::Clamp(Distance, MinZoomDistance, GetEffectiveMaxZoom());
 }
 
 void AXWMapCameraPawn::SetFocusLocation(const FVector& NewLocation)
@@ -199,6 +243,12 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 
 	SpringArm->TargetArmLength = FMath::FInterpTo(
 		SpringArm->TargetArmLength, TargetZoomDistance, DeltaSeconds, ZoomInterpSpeed);
+
+	// 像素对齐（L-2b）：把焦点距离报给渲染器的像素化后处理
+	if (AXWMapRenderer* Renderer = MapRenderer.Get())
+	{
+		Renderer->SetPixelPostFocusDistance(SpringArm->TargetArmLength);
+	}
 
 	// -----------------------------------------------------------------
 	// 平移 —— WASD 与中键拖动

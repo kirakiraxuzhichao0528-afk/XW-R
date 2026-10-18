@@ -197,6 +197,14 @@ AXWMapRenderer::AXWMapRenderer()
 	SetupMarkerLayers();
 }
 
+void AXWMapRenderer::SetPixelPostFocusDistance(float Distance)
+{
+	if (PixelPostMaterial)
+	{
+		PixelPostMaterial->SetScalarParameterValue(TEXT("FocusDist"), Distance);
+	}
+}
+
 void AXWMapRenderer::ApplyPixelPost()
 {
 	if (!PixelPostComponent)
@@ -2388,6 +2396,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			TArray<FVector> V;
 			TArray<int32> T;
 			TArray<FVector> N;
+			TArray<FVector2D> UV;   // 崖壁：Y = 离崖顶多少厘米（材质画檐边用）；顶面全 0
 			for (int32 Row = CY * ChunkSize; Row < FMath::Min(MapH, (CY + 1) * ChunkSize); ++Row)
 			{
 				for (int32 Col = CX * ChunkSize; Col < FMath::Min(MapW, (CX + 1) * ChunkSize); ++Col)
@@ -2410,7 +2419,8 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 					const int32 Base = V.Num();
 					V.Add(FVector(C, Sum / 6.0f + ZLift));
 					N.Add(Up);
-					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); }
+					UV.Add(FVector2D::ZeroVector);
+					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
 					for (int32 K = 0; K < 6; ++K) { AddTri(T, V, Base, Base + 1 + K, Base + 1 + (K + 1) % 6, Up); }
 
 					// 侧面：公共边上我比邻格高的那段补一面崖壁（断崖、坡侧、临水扎到海底、图边都是这一条）
@@ -2430,14 +2440,16 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 						V.Add(FVector(C + CornerOffsets[B], FMath::Min(Gb, Z[B]) + ZLift));
 						V.Add(FVector(C + CornerOffsets[A], FMath::Min(Ga, Z[A]) + ZLift));
 						for (int32 K = 0; K < 4; ++K) { N.Add(Wn); }
+						UV.Add(FVector2D(0.0, 0.0));
+						UV.Add(FVector2D(0.0, 0.0));
+						UV.Add(FVector2D(0.0, Z[B] - FMath::Min(Gb, Z[B])));
+						UV.Add(FVector2D(0.0, Z[A] - FMath::Min(Ga, Z[A])));
 						AddTri(T, V, S, S + 1, S + 2, Wn);
 						AddTri(T, V, S, S + 2, S + 3, Wn);
 					}
 				}
 			}
 			if (V.Num() == 0) { continue; }
-			TArray<FVector2D> UV;
-			UV.SetNumZeroed(V.Num());
 			TotalVerts += V.Num();
 			PixelTerrainComponent->CreateMeshSection_LinearColor(Section, V, T, N, UV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
 			if (PixelTerrainMaterial) { PixelTerrainComponent->SetMaterial(Section, PixelTerrainMaterial); }
@@ -2451,6 +2463,11 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 	TArray<int32> RT;
 	TArray<FVector> RN;
 	const float HalfRiver = FMath::Max(PixelTerrainRiverCm, 1.0f) * 0.85f;
+	// 瀑布（L-1f）：记下每段河的两个端点；同一个河流顶点上高的那段末端挂一片竖直水帘，垂到最低那段的高度
+	struct FRiverEnd { FVector2D P; FVector2D Across; float Z; int32 Tile; };
+	TArray<FRiverEnd> RiverEnds;
+	TMap<FIntPoint, float> VertexLowZ;
+	auto VertexKey = [](const FVector2D& P) { return FIntPoint(FMath::RoundToInt(P.X), FMath::RoundToInt(P.Y)); };
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
 		const FTile& Tile = Result.Map.GetTile(Index);
@@ -2484,14 +2501,64 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			for (int32 K = 0; K < 4; ++K) { RN.Add(FVector::UpVector); }
 			AddTri(RT, RV, S, S + 1, S + 2, FVector::UpVector);
 			AddTri(RT, RV, S, S + 2, S + 3, FVector::UpVector);
+
+			RiverEnds.Add({ Pa, Across, Za, Index });
+			RiverEnds.Add({ Pb, Across, Zb, Index });
+			float& LowA = VertexLowZ.FindOrAdd(VertexKey(Pa), TNumericLimits<float>::Max());
+			LowA = FMath::Min(LowA, Za);
+			float& LowB = VertexLowZ.FindOrAdd(VertexKey(Pb), TNumericLimits<float>::Max());
+			LowB = FMath::Min(LowB, Zb);
 		}
 	}
+	FString FallWhere;
+	int32 Falls = 0;
+	for (const FRiverEnd& End : RiverEnds)
+	{
+		const float Low = VertexLowZ.FindRef(VertexKey(End.P));
+		if (End.Z <= Low + 5.0f) { continue; }
+		// 水帘：竖在顶点上、横跨河宽，两面都铺（从哪边看都看得见）
+		const float Drop = 2.0f;
+		const FVector Top0(End.P - End.Across * HalfRiver, End.Z + ZLift - Drop);
+		const FVector Top1(End.P + End.Across * HalfRiver, End.Z + ZLift - Drop);
+		const FVector Bot1(End.P + End.Across * HalfRiver, Low + ZLift - Drop);
+		const FVector Bot0(End.P - End.Across * HalfRiver, Low + ZLift - Drop);
+		const FVector Face = FVector(-End.Across.Y, End.Across.X, 0.0);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FVector Want = Side == 0 ? Face : -Face;
+			const int32 S = RV.Num();
+			RV.Add(Top0); RV.Add(Top1); RV.Add(Bot1); RV.Add(Bot0);
+			for (int32 K = 0; K < 4; ++K) { RN.Add(Want); }
+			AddTri(RT, RV, S, S + 1, S + 2, Want);
+			AddTri(RT, RV, S, S + 2, S + 3, Want);
+		}
+		++Falls;
+		const int32 FallRow = End.Tile / MapW;
+		if (FallWhere.Len() < 40 && FallRow >= MapH / 3 && FallRow <= MapH * 2 / 3)
+		{
+			FallWhere += FString::Printf(TEXT(" %d,%d"), End.Tile % MapW, FallRow);
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain waterfalls: %d at%s"), Falls, *FallWhere);
 	if (RV.Num() > 0)
 	{
 		TArray<FVector2D> UV;
 		UV.SetNumZeroed(RV.Num());
 		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, UV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
 		if (RiverMat) { PixelRiverComponent->SetMaterial(0, RiverMat); }
+	}
+	// 截近景用：报几处坡的坐标（XW.Look.Goto <列> <行>）
+	{
+		FString Where;
+		int32 Shown = 0;
+		for (const TPair<int32, EHexDirection>& Pair : SlopeDirs)
+		{
+			const int32 Row = Pair.Key / MapW;
+			if (Row < MapH / 3 || Row > MapH * 2 / 3) { continue; }   // 报地图中部的，近景好看
+			Where += FString::Printf(TEXT(" %d,%d"), Pair.Key % MapW, Row);
+			if (++Shown >= 4) { break; }
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain slopes:%s"), *Where);
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices, %d river quads"),
 		Section, TotalVerts, RV.Num() / 4);

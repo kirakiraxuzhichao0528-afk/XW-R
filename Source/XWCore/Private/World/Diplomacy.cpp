@@ -214,6 +214,9 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
+	/** 每回合查还不认识的那几对（1g-3，定义在「认识」一节） */
+	void TickAcquaintance(FXWWorld& World, const TArray<FCivilizationHandle>& Civs);
+
 	/** 关系网络里的信仰摩擦（国际关系模块，重做落地 1g） */
 	const FName FrictionKind(TEXT("FaithFriction"));
 	constexpr int32 NationMergeAlways = 1 << 20;
@@ -420,13 +423,13 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		AddWarDespair(World, By, bSurprise ? P.WearinessDespairSurpriseWar : bHoly ? P.WearinessDespairFormalWar * P.HolyWarWearinessScale : P.WearinessDespairFormalWar);
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
 
-		// 关系值（w3）：被宣战方记「对我宣战」；其余所有文明记「对别国宣战」——不分认不认识（Q-051）
+		// 关系值（w3）：被宣战方记「对我宣战」；认识宣战方的别国记「对别国宣战」（重做落地 1g-3）
 		XWRelations::AddOpinion(World, Target, By, EOpinionSource::WarOnUs, bSurprise ? P.OpinionWarOnUsSurprise : bHoly ? P.OpinionWarOnUsHoly : P.OpinionWarOnUsFormal);
 		TArray<FCivilizationHandle> Others;
 		Entities.ForEachCivilization([&Others](FCivilizationHandle H, const FCivilization&) { Others.Add(H); });
 		for (FCivilizationHandle Other : Others)
 		{
-			if (Other == By || Other == Target) { continue; }
+			if (Other == By || Other == Target || !Knows(World, Other, By)) { continue; }
 			XWRelations::AddOpinion(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
 		}
 		break;
@@ -477,6 +480,9 @@ void TickDiplomacy(FXWWorld& World)
 
 	TArray<FCivilizationHandle> Civs;
 	Entities.ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });   // 槽位序 —— 确定性
+
+	// ⓪ 认识（重做落地 1g-3）：还不认识的那几对查一遍，认识了记进关系网络
+	TickAcquaintance(World, Civs);
 
 	// ① 议和提议过期、停战到点回和平
 	TArray<TPair<FCivilizationHandle, FCivilizationHandle>> TrucesOver;
@@ -842,53 +848,117 @@ bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCiviliz
 	return false;
 }
 
-void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
+namespace
 {
-	const FEntityRegistry& Entities = World.GetEntities();
-	const FCivilization* Mine = Entities.FindCivilization(Me);
-	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Me);
-	if (!Mine) { return; }
-	TSet<FCivilizationHandle> Remembered;
-	if (Knowledge)
+	const FName MetKind(TEXT("Met"));
+
+	/** 还没覆灭（有人或有城） */
+	bool CivStillAround(const FXWWorld& World, FCivilizationHandle Civ)
 	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return false; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		return C->People.Num() > 0 || Cities.Num() > 0;
+	}
+
+	/** Me 的认知里记着的「上次看到这格上的人属于哪个文明」（全图扫一遍，只给还不认识的用） */
+	void CollectRemembered(const FXWWorld& World, FCivilizationHandle Me, TSet<FCivilizationHandle>& Out)
+	{
+		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Me);
+		if (!Knowledge) { return; }
 		for (int32 T = 0; T < World.GetGrid().GetTileCount(); ++T)
 		{
 			const FLastKnownOccupant& Memory = Knowledge->GetLastKnownOccupant(T);
-			if (Memory.bHasKnowledge && Memory.Civilization.IsSet()) { Remembered.Add(Memory.Civilization); }
+			if (Memory.bHasKnowledge && Memory.Civilization.IsSet()) { Out.Add(Memory.Civilization); }
 		}
 	}
-	TArray<FCivilizationHandle> All;
-	Entities.GetAllCivilizations(All);
-	for (FCivilizationHandle Other : All)
+
+	/** 这一刻 Me 凭什么认识 Other（没有 → NAME_None）：Sighted / War / Delegation / TradeRoute / Deal（1g-3 事由） */
+	FName MeetReason(const FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other, const TSet<FCivilizationHandle>& Remembered)
 	{
+		const FEntityRegistry& Entities = World.GetEntities();
+		const FCivilization* Mine = Entities.FindCivilization(Me);
 		const FCivilization* Civ = Entities.FindCivilization(Other);
-		if (Other == Me || !Civ) { continue; }
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(Other, Cities);
-		if (Civ->People.Num() == 0 && Cities.Num() == 0) { continue; }   // 覆灭了
-		bool bKnown = Remembered.Contains(Other);
-		if (!bKnown && Knowledge)
+		if (!Mine || !Civ || Me == Other) { return NAME_None; }
+		if (Remembered.Contains(Other)) { return TEXT("Sighted"); }
+		if (const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Me))
 		{
 			for (FPersonHandle H : Civ->People)
 			{
 				const FPerson* P = Entities.FindPerson(H);
-				if (P && P->IsOnMap() && Knowledge->IsVisible(P->TileIndex)) { bKnown = true; break; }
+				if (P && P->IsOnMap() && Knowledge->IsVisible(P->TileIndex)) { return TEXT("Sighted"); }
 			}
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Other, Cities);
 			for (FCityHandle H : Cities)
 			{
 				const FCity* City = World.GetCities().Find(H);
-				if (City && Knowledge->IsExplored(City->CenterTile)) { bKnown = true; break; }
+				if (City && Knowledge->IsExplored(City->CenterTile)) { return TEXT("Sighted"); }
 			}
 		}
+		const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Me, Other);
+		if (Tie && Tie->State == (uint8)EDiplomaticState::War) { return TEXT("War"); }
+		if (Mine->DelegationsSent.Contains(Other) || Civ->DelegationsSent.Contains(Me)) { return TEXT("Delegation"); }
+		if (XWDiplomacy::HasTradeRouteBetween(World, Me, Other)) { return TEXT("TradeRoute"); }
+		if (Mine->Agreements.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
+			|| Civ->Agreements.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
+			|| Mine->DealOffers.Contains(Other) || Civ->DealOffers.Contains(Me))
+		{
+			return TEXT("Deal");
+		}
+		return NAME_None;
+	}
+
+	/** 每回合（结算开头）：还不认识的那几对查一遍，认识了就记身份「认识」、发世界事件（1g-3） */
+	void TickAcquaintance(FXWWorld& World, const TArray<FCivilizationHandle>& Civs)
+	{
+		for (FCivilizationHandle Me : Civs)
+		{
+			if (!World.GetEntities().FindCivilization(Me)) { continue; }
+			TSet<FCivilizationHandle> Remembered;
+			bool bScanned = false;
+			for (FCivilizationHandle Other : Civs)
+			{
+				if (Other == Me || !CivStillAround(World, Other) || XWNetwork::HasLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other))) { continue; }
+				if (!bScanned) { CollectRemembered(World, Me, Remembered); bScanned = true; }
+				const FName Reason = MeetReason(World, Me, Other, Remembered);
+				if (Reason.IsNone()) { continue; }
+				XWNetwork::SetLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other), true, Reason);
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::CivMet;
+				E.Civ = Me;
+				E.OtherCiv = Other;
+				XWEvents::Note(World, MoveTemp(E));
+			}
+		}
+	}
+}
+
+bool Knows(const FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other)
+{
+	if (!Me.IsSet() || !Other.IsSet() || Me == Other) { return false; }
+	if (XWNetwork::HasLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other))) { return true; }
+	TSet<FCivilizationHandle> Remembered;
+	CollectRemembered(World, Me, Remembered);
+	return !MeetReason(World, Me, Other, Remembered).IsNone();   // 结算前刚满足的也算
+}
+
+void GetKnownCivilizations(const FXWWorld& World, FCivilizationHandle Me, TArray<FCivilizationHandle>& Out)
+{
+	if (!World.GetEntities().FindCivilization(Me)) { return; }
+	TArray<FCivilizationHandle> All;
+	World.GetEntities().GetAllCivilizations(All);
+	TSet<FCivilizationHandle> Remembered;
+	bool bScanned = false;
+	for (FCivilizationHandle Other : All)
+	{
+		if (Other == Me || !CivStillAround(World, Other)) { continue; }   // 覆灭了
+		bool bKnown = XWNetwork::HasLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other));
 		if (!bKnown)
 		{
-			const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Me, Other);
-			bKnown = (Tie && Tie->State == (uint8)EDiplomaticState::War)
-				|| Mine->DelegationsSent.Contains(Other) || Civ->DelegationsSent.Contains(Me)
-				|| XWDiplomacy::HasTradeRouteBetween(World, Me, Other)
-				|| Mine->Agreements.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
-				|| Civ->Agreements.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
-				|| Mine->DealOffers.Contains(Other) || Civ->DealOffers.Contains(Me);
+			if (!bScanned) { CollectRemembered(World, Me, Remembered); bScanned = true; }
+			bKnown = !MeetReason(World, Me, Other, Remembered).IsNone();
 		}
 		if (bKnown) { Out.Add(Other); }
 	}

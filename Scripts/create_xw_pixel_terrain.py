@@ -117,6 +117,26 @@ else
     float2 pp = abs(n.x) > abs(n.y) ? float2(cell.y, floor(L.z / pc)) : float2(cell.x, floor(L.z / pc));
     float2 tuv = frac((float2(pp.x, -pp.y) + 0.5) / 64.0);
     col = Texture2DSampleLevel(Atlas, AtlasSampler, float2((8.0 + tuv.x) / cells, tuv.y), 0).rgb;
+
+    // 檐边（L-1f）：崖顶往下 LipCm（加一点像素抖动）画成崖上那一格的地表色，再压暗一点，短崖读成台阶
+    float lip = LipCm + (h1 - 0.5) * pc * 1.5;
+    if (Uv.y < lip)
+    {
+        float2 q = L.xy - n.xy * 6.0;            // 崖壁朝外，崖上那一格在背后
+        float qf = (0.57735027 * q.x - q.y / 3.0) / R;
+        float rf = (0.66666667 * q.y) / R;
+        float sf = -qf - rf;
+        float rq = round(qf), rr = round(rf), rs = round(sf);
+        float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
+        if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+        float row = clamp(rr, 0.0, MapH - 1.0);
+        float c = rq + floor(rr * 0.5);
+        c = c - MapW * floor(c / MapW);
+        float4 info = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0);
+        float idx = round(info.r * 255.0);
+        float2 luv = frac((float2(cell.x + cell.y, floor(L.z / pc)) + 0.5) / 64.0);
+        col = Texture2DSampleLevel(Atlas, AtlasSampler, float2((idx + luv.x) / cells, luv.y), 0).rgb * 0.82;
+    }
 }
 return col;
 '''
@@ -129,7 +149,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 inputs = []
-names = ['LocalPos', 'Normal', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
+names = ['LocalPos', 'Normal', 'Uv', 'LipCm', 'PixelCm', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'TileInfo', 'Atlas']
 for name in names:
     ci = unreal.CustomInput()
     ci.set_editor_property('input_name', name)
@@ -140,6 +160,12 @@ lp = mel.create_material_expression(mat, unreal.MaterialExpressionLocalPosition,
 mel.connect_material_expressions(lp, '', c, 'LocalPos')
 vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, -430)
 mel.connect_material_expressions(vn, '', c, 'Normal')
+tc = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -900, -600)
+mel.connect_material_expressions(tc, '', c, 'Uv')
+lipp = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, -680)
+lipp.set_editor_property('parameter_name', 'LipCm')
+lipp.set_editor_property('default_value', 10.0)
+mel.connect_material_expressions(lipp, '', c, 'LipCm')
 y = -360
 for name, value in [('PixelCm', 4.0), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0),
                     ('NoiseCm', 28.0), ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.18)]:

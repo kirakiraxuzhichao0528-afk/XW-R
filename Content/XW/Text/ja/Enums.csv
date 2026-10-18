@@ -866,6 +866,7 @@ Enum.EWorldEventKind.RogueSpawned,狂える者が現れた
 Enum.EWorldEventKind.Sheltered,受け入れて帰属
 Enum.EWorldEventKind.PreachStarted,布教を開始
 Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
+Enum.EWorldEventKind.CivMet,新しい文明と出会う
 Enum.EWorldEventKind.TradeRouteEnded,交易路の終了
 Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
 Enum.EWorldEventKind.TrialDone,神跡の試練

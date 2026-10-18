@@ -124,8 +124,20 @@ float2 size = View.BufferSizeAndInvSize.xy;
 float2 inv = View.BufferSizeAndInvSize.zw;
 float B = max(BlockPx, 1.0);
 float2 px = GetDefaultSceneTextureUV(Parameters, PPI_PostProcessInput0) * size;
-float2 cellId = floor(px / B);
-float2 uv = (cellId + 0.5) * B * inv;
+// 像素对齐（L-2b）：格子跟着世界走——按镜头在视平面上的位置算出格子的零头偏移，
+// 平移时格子与地面一起动，不再在屏幕上爬；FocusDist = 0 时退回固定在屏幕上的格子
+float2 off = 0;
+if (FocusDist > 0.0)
+{
+    float wpp = 2.0 * FocusDist / (View.ViewToClip[0][0] * size.x);   // 焦点处一个屏幕像素的世界长度
+    float bw = B * wpp;
+    float3 right = View.ViewToTranslatedWorld[0].xyz;
+    float3 up = View.ViewToTranslatedWorld[1].xyz;
+    off.x = frac(dot(CamPos, right) / bw) * B;
+    off.y = frac(-dot(CamPos, up) / bw) * B;
+}
+float2 cellId = floor((px + off) / B);
+float2 uv = ((cellId + 0.5) * B - off) * inv;
 float2 stepUV = B * inv;
 
 float3 col = SceneTextureLookup(uv, PPI_PostProcessInput0, false).rgb;
@@ -185,7 +197,7 @@ mat, path = new_material('M_XWArtStylePixelPost')
 mat.set_editor_property('material_domain', unreal.MaterialDomain.MD_POST_PROCESS)
 mat.set_editor_property('blendable_location', unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
 c = custom_node(mat, PIXEL_HLSL,
-                ['BlockPx', 'BackgroundDepth', 'SepLow', 'SepHigh', 'CreaseStrength', 'InkColor',
+                ['BlockPx', 'BackgroundDepth', 'SepLow', 'SepHigh', 'CreaseStrength', 'FocusDist', 'CamPos', 'InkColor',
                  'DepthTex', 'NormalTex', 'ColorTex', 'ShadingTex'],
                 unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 scalar(mat, c, 'BlockPx', 3.0, -400)
@@ -193,6 +205,9 @@ scalar(mat, c, 'BackgroundDepth', 100000.0, -330)
 scalar(mat, c, 'SepLow', 0.02, -260)
 scalar(mat, c, 'SepHigh', 0.06, -190)
 scalar(mat, c, 'CreaseStrength', 0.075, -120)
+scalar(mat, c, 'FocusDist', 0.0, -85)
+cam = mel.create_material_expression(mat, unreal.MaterialExpressionCameraPositionWS, -900, 20)
+mel.connect_material_expressions(cam, '', c, 'CamPos')
 vector(mat, c, 'InkColor', (0.157, 0.141, 0.169, 1.0), -50)          # 溪间四时的墨色 #28242b
 y = 100
 for name, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('NormalTex', 'PPI_WORLD_NORMAL'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('ShadingTex', 'PPI_SHADING_MODEL_ID')]:

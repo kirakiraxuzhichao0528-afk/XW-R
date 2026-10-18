@@ -50,6 +50,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::Sheltered:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.Sheltered"));
 	case EWorldEventKind::PreachStarted:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.PreachStarted"));
 	case EWorldEventKind::CityChangedHands:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityChangedHands"));
+	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	default:                                   return TEXT("?");
 	}
 }
@@ -95,6 +96,7 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::Sheltered: return TEXT("Sheltered");
 	case EWorldEventKind::PreachStarted: return TEXT("PreachStarted");
 	case EWorldEventKind::CityChangedHands: return TEXT("CityChangedHands");
+	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	default: return TEXT("?");
 	}
 }

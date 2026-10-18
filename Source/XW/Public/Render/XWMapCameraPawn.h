@@ -143,6 +143,12 @@ public:
 	/** MF.1：为 true 时不响应任何镜头输入（暂停菜单打开时由 PlayerController 设） */
 	bool bInputLocked = false;
 
+	/** 开发命令 `XW.Look.Goto` 用：让画面中心正好落在这个点上（点有高度时按当前俯角把焦点往前挪） */
+	void FocusOnPoint(const FVector& Point);
+
+	/** 开发命令 `XW.Look.Goto` 用：直接设缩放距离（夹在缩放范围内） */
+	void SetZoomDistance(float Distance);
+
 	float GetMapWorldWidth() const { return MapWorldWidth; }
 	float GetMapWorldHeight() const { return MapWorldHeight; }
 

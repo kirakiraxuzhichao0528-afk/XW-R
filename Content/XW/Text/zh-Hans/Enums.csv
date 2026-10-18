@@ -963,6 +963,7 @@ Enum.EWorldEventKind.RogueSpawned,冒出失控者
 Enum.EWorldEventKind.Sheltered,收留入籍
 Enum.EWorldEventKind.PreachStarted,开始传教
 Enum.EWorldEventKind.CityChangedHands,城易主
+Enum.EWorldEventKind.CivMet,认识了新文明
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
 Enum.EWorldEventKind.TrialDone,闯神迹

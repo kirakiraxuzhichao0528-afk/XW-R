@@ -217,6 +217,9 @@ public:
 	/** 按上面的参数（与控制台覆盖）开关并刷新像素化后处理 */
 	void ApplyPixelPost();
 
+	/** 像素对齐（L-2b）：镜头每帧报焦点距离，后处理据此把像素格钉在世界上；0 = 格子固定在屏幕上 */
+	void SetPixelPostFocusDistance(float Distance);
+
 	/**
 	 * 地块缩放 —— 也就是**格子之间留多少缝**。
 	 *
