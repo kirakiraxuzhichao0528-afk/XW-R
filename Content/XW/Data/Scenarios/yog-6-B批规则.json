@@ -1,5 +1,6 @@
 {
  "Name": "yog-6 B 批规则（玩家介入 B-a ~ B-c）：甲文明改信犹格（由玩家操控）。开国者受犹格注视：两个没建国的开国者先挨一下 999 只剩 1 神性、不倒；犹格的甲兵打开甲能打倒，乙兵打开乙打不倒。神迹：独眼岩配 1 S + 2 A，乙两人先通关，拿到 3 条神迹术式，神迹关闭——甲A 再闯是 ClaimedByOther，乙A 再闯是 AlreadyCleared。信仰动荡：甲城 3 个市民改信乙的神，下回合进动荡；犹格不能迁徙（OneCityOnly），过 3 回合也不到期、城还是甲的；杀光后动荡结束",
+ "Systems": ["DRIVE.PlayerInput", "YOG.YogStart", "AGENT.Trials"],
  "Civs": 2,
  "CivGods": { "0": "Path.Yog" },
  "Cities": [

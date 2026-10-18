@@ -1,5 +1,6 @@
 {
  "Name": "d2a-3 失控者被打当场还手、下一回合轮到时自动出手",
+ "Systems": ["BASE.CombatState", "BASE.Combat"],
  "Civs": 2,
  "People": [
   {

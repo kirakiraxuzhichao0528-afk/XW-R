@@ -395,7 +395,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
 		})
 		[
-			SNew(SXWPersonPanel)
+			SAssignNew(PersonPanelWidget, SXWPersonPanel)
 			.DataGetter([WeakThis]() -> const FXWPersonPanelData* { return WeakThis.IsValid() ? &WeakThis->PersonPanelData : nullptr; })
 			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
 			.OnSlot_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelSlot(Code, Index); } })

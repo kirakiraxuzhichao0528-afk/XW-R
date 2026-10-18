@@ -1,5 +1,6 @@
 {
  "Name": "d3-0 出城落在城周一格、市中心不能站也不能路过、城周一格进城（城里留一个人，城防不空）",
+ "Systems": ["BASE.Movement", "LAND.City"],
  "Civs": 2,
  "Cities": [
   {

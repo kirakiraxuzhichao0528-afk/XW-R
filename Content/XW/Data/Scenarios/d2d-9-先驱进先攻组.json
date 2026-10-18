@@ -1,5 +1,6 @@
 {
  "Name": "d2d-9 先驱：进入战斗时挂先手，排队进先攻组（敏捷低也排前面）",
+ "Systems": ["OUTER.Skills", "BASE.CombatState"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

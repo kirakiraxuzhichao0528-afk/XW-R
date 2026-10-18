@@ -958,7 +958,7 @@ FString XWCityPanel::Describe(const FXWCityPanelData& D)
 
 namespace
 {
-	constexpr float CityPanelWidth = 580.0f;   // 7 个页签按文字宽排一行（重做落地 1f-2 加民心页；6 个约 500，日语版 T-10c；原 400 时后两个挤出面板）
+	constexpr float CityPanelWidth = 640.0f;   // 7 个页签按文字宽排一行（重做落地 1f-2 加民心页，580 时民心页签被挤出一半，收尾时放到 640；6 个约 500，日语版 T-10c；原 400 时后两个挤出面板）
 
 	TSharedRef<SWidget> CityPanelLine(TFunction<FString()> Text, EXWFontSize Size, const FLinearColor& Color)
 	{

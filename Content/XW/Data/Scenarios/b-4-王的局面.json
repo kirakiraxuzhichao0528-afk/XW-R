@@ -1,5 +1,6 @@
 {
  "Name": "b-4 王的局面（b4）：三国和平。甲的下令人是王甲王；甲探站在乙城旁边，认识乙（探到首都，情报 L2），不认识远处的丙；能选研究、能对乙宣布戒备；没金币派不了代表团，记在乙的块里（NoGold），和平时正式宣战属关系不对、不记；没商路，提交易做不了（NoTradeRoute），也没有和乙的交易部件；给了金币就能派代表团",
+ "Systems": ["DRIVE.Observation"],
  "Civs": 3,
  "Peace": true,
  "FreshKnowledge": true,

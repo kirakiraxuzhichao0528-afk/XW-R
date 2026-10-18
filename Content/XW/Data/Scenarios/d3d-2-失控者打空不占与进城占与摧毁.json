@@ -1,5 +1,6 @@
 {
  "Name": "d3d-2 失控者打空不占；之后敌方站在城周一格进城就占；占下那回合能摧毁：人变无文明站到附近、城没了；原文明没城了覆灭",
+ "Systems": ["BASE.CityDefense", "LAND.Serenity"],
  "Civs": 3,
  "FixedRoll": 0.35,
  "Cities": [

@@ -1,5 +1,6 @@
 {
  "Name": "f-3 城出手（f3）：打开规则兜底。甲城有远古城墙，城边一只腐鬃狼：城主下令城出手打它。甲二城没城墙，城边也有一只狼：不出手",
+ "Systems": ["DRIVE.RuleAI", "BASE.CityDefense"],
  "Civs": 2,
  "RuleAI": true,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],

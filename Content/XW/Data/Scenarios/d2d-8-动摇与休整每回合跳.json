@@ -1,5 +1,6 @@
 {
  "Name": "d2d-8 持续效果：浴血的动摇每回合掉神性、休整每回合回兵",
+ "Systems": ["OUTER.Skills", "BASE.Effects"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

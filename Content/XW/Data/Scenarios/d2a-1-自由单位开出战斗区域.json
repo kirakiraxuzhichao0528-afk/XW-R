@@ -1,5 +1,6 @@
 {
  "Name": "d2a-1 自由单位开出战斗区域、逐个行动",
+ "Systems": ["BASE.CombatState"],
  "Civs": 2,
  "People": [
   {

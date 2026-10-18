@@ -165,6 +165,9 @@ public:
 
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 
+	/** 切页签：0 概况、1 关系（开发命令 `XW.Unit.Tab` 截图用） */
+	void SetTab(int32 InTab) { Tab = InTab; }
+
 private:
 	TFunction<const FXWPersonPanelData*()> DataGetter;
 	FOnXWPanelAction OnAction;

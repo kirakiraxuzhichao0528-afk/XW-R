@@ -2610,10 +2610,18 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeStarChart());
 	}
 
+	void UnitTab(const TArray<FString>& Args)
+	{
+		AXWDemoPlayerController* PC = GetPC(GetMode());
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Unit.Tab <0 overview | 1 relations>")); return; }
+		PC->SetPersonTabForDev(FCString::Atoi(*Args[0]));
+		XW_DEV_LOG(TEXT("Person panel switched to page %s"), *Args[0]);
+	}
+
 	void CityTab(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense>")); return; }
+		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>")); return; }
 		PC->OpenCityTabForDev(FCString::Atoi(*Args[0]));
 		XW_DEV_LOG(TEXT("City panel switched to page %s"), *Args[0]);
 	}
@@ -3125,6 +3133,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
+	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "Prints the person panel (each button enabled or not and why); with a number, clicks button n first (from 0). Usage: XW.Unit.Panel [n]", UnitPanel)

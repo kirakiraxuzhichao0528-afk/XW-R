@@ -1,5 +1,6 @@
 {
  "Name": "e-c-2 本国的城也施压：本国首都（4）压过邻国普通城（1），把改信别的神的人转回来",
+ "Systems": ["YOG.Faith"],
  "Civs": 2,
  "PassiveRoll": 0.03,
  "CivSetup": [

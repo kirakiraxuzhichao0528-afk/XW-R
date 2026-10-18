@@ -1,5 +1,6 @@
 {
  "Name": "d3a-1 打市中心 = 打承受守军（耐 + 智最高）；城墙减伤；守军倒下换人；打空返回城防已空；守军反击",
+ "Systems": ["BASE.CityDefense"],
  "Civs": 3,
  "FixedRoll": 0.35,
  "Cities": [

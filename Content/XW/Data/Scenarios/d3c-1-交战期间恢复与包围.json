@@ -1,5 +1,6 @@
 {
  "Name": "d3c-1 交战期间城里合计每回合回 20（先给守军）；不在交战期间照旧回满伤兵；被包围不回",
+ "Systems": ["BASE.CityDefense"],
  "Civs": 4,
  "FixedRoll": 0.35,
  "Cities": [

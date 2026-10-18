@@ -1,5 +1,6 @@
 {
  "Name": "g-d-4 信条层 2~7 看「曾经到过」：没人到初阶的文明选不了层 2；有初阶的文明过一回合后那人死了、存档读回，仍能选层 2",
+ "Systems": ["OUTER.Creeds", "AGENT.Sequence"],
  "Civs": 2,
  "CivGods": {
   "0": "Path.Slumber",

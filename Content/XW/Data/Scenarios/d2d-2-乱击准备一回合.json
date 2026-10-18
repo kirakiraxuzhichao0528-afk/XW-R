@@ -1,5 +1,6 @@
 {
  "Name": "d2d-2 乱击：掷中那次只准备，下一次出手直接打出",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

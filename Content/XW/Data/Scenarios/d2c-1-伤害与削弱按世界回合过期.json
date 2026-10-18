@@ -1,5 +1,6 @@
 {
  "Name": "d2c-1 流矢：伤害 + 力量 −1.5 挂 2 回合，按世界回合过期",
+ "Systems": ["OUTER.Skills", "BASE.Effects"],
  "Civs": 2,
  "People": [
   {

@@ -1,5 +1,6 @@
 {
  "Name": "d2c-3 术式状态存档读回",
+ "Systems": ["OUTER.Skills", "BASE.Effects", "BASE.Save"],
  "Civs": 2,
  "People": [
   {

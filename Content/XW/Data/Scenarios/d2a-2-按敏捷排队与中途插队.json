@@ -1,5 +1,6 @@
 {
  "Name": "d2a-2 按敏捷排队、自由攻击者记为已行动、中途被打的人插队",
+ "Systems": ["BASE.CombatState"],
  "Civs": 2,
  "People": [
   {

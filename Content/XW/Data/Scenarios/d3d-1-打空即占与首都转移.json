@@ -1,5 +1,6 @@
 {
  "Name": "d3d-1 打倒最后一个守军当场占城（城和人换文明）；吞的是首都，原文明另选首都；摧毁只在占下那回合、首都不能",
+ "Systems": ["BASE.CityDefense"],
  "Civs": 2,
  "FixedRoll": 0.35,
  "CivSetup": [

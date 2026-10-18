@@ -1,5 +1,6 @@
 {
  "Name": "d-5 探查藏宝点（d5）：打开规则兜底，甲城 8 个市民，城南两格（[5,7]，改成平原平地）放一处土穴（不判定、必得普通）。规则派一个人出城走过去，下令探查、站满 2 回合结算，安抚物进首都库、图用掉，没有别的图就回城",
+ "Systems": ["DRIVE.RuleAI", "AGENT.Treasure", "AGENT.Exploration"],
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,

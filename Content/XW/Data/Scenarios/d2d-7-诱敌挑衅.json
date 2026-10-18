@@ -1,5 +1,6 @@
 {
  "Name": "d2d-7 诱敌：被挑衅的人射程里有施法者就只能打他",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

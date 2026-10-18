@@ -1,5 +1,6 @@
 {
  "Name": "d2d-6 横扫：普攻后打攻击目标周围的敌人",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

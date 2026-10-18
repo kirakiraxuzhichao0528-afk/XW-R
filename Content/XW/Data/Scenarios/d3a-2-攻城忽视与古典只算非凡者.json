@@ -1,5 +1,6 @@
 {
  "Name": "d3a-2 攻城（垒石）忽视 20、破垣再 5；古典以后城防候选只算非凡者",
+ "Systems": ["BASE.CityDefense"],
  "Civs": 3,
  "CivSetup": [
   {

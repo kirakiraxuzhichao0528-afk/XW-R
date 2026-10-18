@@ -1,5 +1,6 @@
 {
  "Name": "d2c-2 群体按敌我筛；看破清增益、镇静清减益",
+ "Systems": ["OUTER.Skills", "BASE.Effects"],
  "Civs": 2,
  "People": [
   {

@@ -1,5 +1,6 @@
 {
  "Name": "r4-1 古冢：第一次探查站满 2 回合揭晓 → 旁边刷出守墓者，什么也没拿到、图还在；守墓者活着时探查开不了、过一回合它也不走开；存档读回守墓者还认得；打死后再站满 2 回合必得一件优秀（远古不出无暇），图用掉",
+ "Systems": ["AGENT.Exploration", "AGENT.Treasure", "LAND.Monsters"],
  "Civs": 1,
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }

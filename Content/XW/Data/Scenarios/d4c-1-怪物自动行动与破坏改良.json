@@ -1,5 +1,6 @@
 {
  "Name": "d4c-1 怪物自动行动：射程内就打；追到 3 格内的人旁边再打；打敌方城（城防守军掉血）；没打到人站在改良上就破坏（产出归零）；去 3 格内的改良破坏；破坏状态存档读回",
+ "Systems": ["LAND.Monsters", "LAND.Improvements"],
  "Civs": 2,
  "FixedRoll": 0.35,
  "Cities": [

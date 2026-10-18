@@ -1,5 +1,6 @@
 {
  "Name": "d2d-5 援护：被保护者挨普攻，改打 2 格内的援护者",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

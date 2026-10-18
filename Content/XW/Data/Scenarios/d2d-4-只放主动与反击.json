@@ -1,5 +1,6 @@
 {
  "Name": "d2d-4 只放主动（反击挂自己）；挨普攻时反击；什么都做不了不花次数",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [

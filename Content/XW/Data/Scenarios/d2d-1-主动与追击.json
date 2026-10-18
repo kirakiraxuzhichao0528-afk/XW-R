@@ -1,5 +1,6 @@
 {
  "Name": "d2d-1 出手：主动（猛击）→ 普攻 → 追击（裂创挂削弱）",
+ "Systems": ["OUTER.Skills", "BASE.Combat"],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [
