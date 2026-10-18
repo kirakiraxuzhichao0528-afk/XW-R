@@ -5,6 +5,7 @@
 // 格式见规格 12「场景测试」。
 
 #include "Misc/AutomationTest.h"
+#include "World/Network.h"
 #include "World/Stances.h"
 #include "World/BattleState.h"
 #include "Dom/JsonObject.h"
@@ -876,9 +877,15 @@ namespace XWScenario
 		{
 			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}
 			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
-			FCivilization* Civ = Run.CivList.IsValidIndex(From) ? Run.World.GetEntities().FindCivilization(Run.CivList[From]) : nullptr;
-			if (!Civ || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in Friction")); return true; }
-			Civ->FaithFriction.Add(Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
+			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in Friction")); return true; }
+			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.CivList[From]), TEXT("FaithFriction"), FNetNode::Of(Run.CivList[Toward]), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));   // 国际关系（重做落地 1g）
+		}
+		else if (Do == TEXT("StoryOpinion"))
+		{
+			// 剧情的后果「改关系值」（重做落地 1g：信仰摩擦封顶 100 后，用它把关系压到敌视）：{"Do":"StoryOpinion","From":1,"Toward":0,"Value":-30}
+			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
+			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in StoryOpinion")); return true; }
+			XWDiplomacy::AddStoryOpinion(Run.World, Run.CivList[From], Run.CivList[Toward], (float)S.GetNumberField(TEXT("Value")));
 		}
 		else if (Do == TEXT("IntelGrant"))
 		{
@@ -1043,24 +1050,25 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("Weariness"))
 		{
-			// 文明的厌战值（外交 w2）：Civ、Above / Below
+			// 文明的厌战（外交 w2；1g-2 起 = 本国的人悲痛 + 绝望的平均）：Civ、Above / Below
 			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
 			if (!Civ) { Run.Fail(Index, TEXT("Weariness civ does not exist")); return true; }
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
 			S.TryGetNumberField(TEXT("Above"), Above);
-			if (!(Civ->WarWeariness < Below && Civ->WarWeariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("war weariness %.2f not in (%s, %s)"), Civ->WarWeariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+			const float Weariness = XWDiplomacy::GetWarWeariness(Run.World, Run.CivList[C]);
+			if (!(Weariness < Below && Weariness > Above)) { Run.Fail(Index, FString::Printf(TEXT("war weariness %.2f not in (%s, %s)"), Weariness, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
 		else if (Check == TEXT("CityCare"))
 		{
-			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / Creeds / WarWeariness / FaithUnrest）、Above / Below
+			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / Creeds / FaithUnrest；厌战 1g-2 起不再扣认同）、Above / Below
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			if (!City) { Run.Fail(Index, TEXT("bad city in CityCare")); return true; }
 			const FCityCare Care = XWLoyalty::GetCityCare(*City, Run.World);
 			const FString Source = S.GetStringField(TEXT("Source"));
 			const float* Got = Source == TEXT("Buildings") ? &Care.Buildings : Source == TEXT("Governance") ? &Care.Governance
-				: Source == TEXT("Creeds") ? &Care.Creeds : Source == TEXT("WarWeariness") ? &Care.WarWeariness
+				: Source == TEXT("Creeds") ? &Care.Creeds
 				: Source == TEXT("FaithUnrest") ? &Care.FaithUnrest : nullptr;
 			if (!Got) { Run.Fail(Index, FString::Printf(TEXT("bad source %s in CityCare"), *Source)); return true; }
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
@@ -1172,7 +1180,7 @@ namespace XWScenario
 			// 信仰摩擦（外交 w2b）：From、Toward、Above / Below
 			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
 			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in Friction")); return true; }
-			const float Got = XWDiplomacy::GetFaithFriction(Run.World.GetEntities(), Run.CivList[From], Run.CivList[Toward]);
+			const float Got = XWDiplomacy::GetFaithFriction(Run.World, Run.CivList[From], Run.CivList[Toward]);
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
 			S.TryGetNumberField(TEXT("Above"), Above);

@@ -5,6 +5,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "World/Network.h"
 #include "World/XWWorld.h"
 
 namespace XWRelations
@@ -71,23 +72,55 @@ bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer,
 	return GetState(Entities, Viewer.Civilization, Other.Civilization) != EDiplomaticState::Peace;   // 交战与戒备都挡
 }
 
+namespace
+{
+	/** 记账类在关系网络里是哪一种（种类表 RelationKinds.csv 的 Nation 行；剧情按正负分两种） */
+	FName OpinionKindOf(EOpinionSource Kind, bool bNegative)
+	{
+		switch (Kind)
+		{
+		case EOpinionSource::WarOnUs:          return TEXT("WarOnUs");
+		case EOpinionSource::WarOnOthers:      return TEXT("WarOnOthers");
+		case EOpinionSource::TookOurCities:    return TEXT("TookOurCities");
+		case EOpinionSource::MadePeace:        return TEXT("MadePeace");
+		case EOpinionSource::TradedWithUs:     return TEXT("TradedWithUs");
+		case EOpinionSource::BrokeDeal:        return TEXT("BrokeDeal");
+		case EOpinionSource::DemandedFromUs:   return TEXT("DemandedFromUs");
+		case EOpinionSource::RejectedDemand:   return TEXT("RejectedDemand");
+		case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
+		case EOpinionSource::Story:            return bNegative ? TEXT("StoryBad") : TEXT("StoryGood");
+		default:                               return NAME_None;
+		}
+	}
+
+	/** 这一种算加还是算减（种类表的 Group：Grievance 算减） */
+	float OpinionSign(FName Kind)
+	{
+		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+		return Def && Def->Group == FName(TEXT("Grievance")) ? -1.0f : 1.0f;
+	}
+}
+
 void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)
 {
-	FCivilization* Civ = World.GetEntities().FindCivilization(From);
-	if (!Civ || !Toward.IsSet() || From == Toward || (int32)Kind >= FOpinionMemory::Num) { return; }
-	const float Limit = World.DiplomacyParams.OpinionLimit;
-	float& Slot = Civ->OpinionMemory.FindOrAdd(Toward).Values[(int32)Kind];
-	Slot = FMath::Clamp(Slot + Value, -Limit, Limit);
+	if (!World.GetEntities().FindCivilization(From) || !Toward.IsSet() || From == Toward || Kind >= EOpinionSource::AtWar || Value == 0.0f) { return; }
+	const FName NetKind = OpinionKindOf(Kind, Value < 0.0f);
+	const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
+	const float Now = XWNetwork::Get(World, Me, NetKind, Other);
+	const float Next = FMath::Clamp(Now + Value * OpinionSign(NetKind), 0.0f, World.DiplomacyParams.OpinionLimit);
+	if (Next != Now) { XWNetwork::Add(World, Me, NetKind, Other, Next - Now, NetKind); }   // 事由就是这一类
 }
 
-void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser)
+float GetOpinionRecord(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind)
 {
-	AddOpinion(World, Loser, Conqueror, EOpinionSource::TookOurCities, World.DiplomacyParams.OpinionCityTaken);
-}
-
-void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver)
-{
-	AddOpinion(World, Receiver, Liberator, EOpinionSource::LiberatedOurCity, World.DiplomacyParams.OpinionCityLiberated);
+	if (Kind >= EOpinionSource::AtWar) { return 0.0f; }
+	const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
+	if (Kind == EOpinionSource::Story)
+	{
+		return XWNetwork::Get(World, Me, TEXT("StoryGood"), Other) - XWNetwork::Get(World, Me, TEXT("StoryBad"), Other);
+	}
+	const FName NetKind = OpinionKindOf(Kind, false);
+	return XWNetwork::Get(World, Me, NetKind, Other) * OpinionSign(NetKind);
 }
 
 } // namespace XWRelations

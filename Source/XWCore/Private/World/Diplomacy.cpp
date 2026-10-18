@@ -2,6 +2,7 @@
 
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
+#include "World/Network.h"
 #include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
@@ -145,8 +146,6 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	}
 }
 
-static_assert(FOpinionMemory::Num == (int32)EOpinionSource::AtWar, "the memory part must match the first entries of EOpinionSource");
-
 const TCHAR* GetDealItemKindName(EDealItemKind Kind)
 {
 	switch (Kind)
@@ -213,6 +212,40 @@ namespace
 		E.OtherCiv = Other;
 		E.Count = DealKind;
 		XWEvents::Note(World, MoveTemp(E));
+	}
+
+	/** 关系网络里的信仰摩擦（国际关系模块，重做落地 1g） */
+	const FName FrictionKind(TEXT("FaithFriction"));
+	constexpr int32 NationMergeAlways = 1 << 20;
+
+	/** 国际关系里一种数值改成 Value（夹在 0~100）；同一事由并成一条来源 */
+	void SetNationValue(FXWWorld& World, FCivilizationHandle From, FName Kind, FCivilizationHandle Toward, float Value, FName Reason)
+	{
+		const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
+		const float Delta = FMath::Clamp(Value, 0.0f, 100.0f) - XWNetwork::Get(World, Me, Kind, Other);
+		if (FMath::Abs(Delta) < KINDA_SMALL_NUMBER) { return; }
+		FRelationWriteOptions Options;
+		Options.Reason = Reason;
+		Options.MergeTurns = NationMergeAlways;
+		Options.bQuiet = true;
+		XWNetwork::Add(World, Me, Kind, Other, Delta, Options);
+	}
+
+	/** 厌战（重做落地 1g-2）：本国活着的人绝望 + Amount（事由 WarWeary，并成一条） */
+	void AddWarDespair(FXWWorld& World, FCivilizationHandle Civ, float Amount)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C || Amount <= 0.0f) { return; }
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("WarWeary");
+		Options.MergeTurns = NationMergeAlways;
+		const TArray<FPersonHandle> People = C->People;   // 名单序 —— 确定性
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster()) { continue; }
+			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Despair"), FNetNode::MakeSelf(), Amount, Options);
+		}
 	}
 }
 
@@ -305,8 +338,8 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	case EDiploOrder::LiftGuard:
 		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::WrongState; }
 		// 信仰摩擦任一方向还在第一道线上：解不了（w2b）
-		if (GetFaithFriction(Entities, By, Target) >= World.DiplomacyParams.FrictionGuardLine
-			|| GetFaithFriction(Entities, Target, By) >= World.DiplomacyParams.FrictionGuardLine)
+		if (GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionGuardLine
+			|| GetFaithFriction(World, Target, By) >= World.DiplomacyParams.FrictionGuardLine)
 		{
 			return EDiploOrderResult::FaithConflict;
 		}
@@ -326,7 +359,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	case EDiploOrder::HolyWar:
 		if (State == EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }
-		return GetFaithFriction(Entities, By, Target) >= World.DiplomacyParams.FrictionHolyWarLine ? EDiploOrderResult::Ok : EDiploOrderResult::FaithTooLow;
+		return GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionHolyWarLine ? EDiploOrderResult::Ok : EDiploOrderResult::FaithTooLow;
 
 	case EDiploOrder::ProposePeace:
 		return State == EDiplomaticState::War ? EDiploOrderResult::Ok : EDiploOrderResult::WrongState;
@@ -383,9 +416,8 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 			T->bSurprise = bSurprise;
 			T->bHolyWar = bHoly;
 		}
-		FCivilization* Civ = Entities.FindCivilization(By);
-		const float Lump = bSurprise ? P.WearinessSurpriseWar : bHoly ? P.WearinessFormalWar * P.HolyWarWearinessScale : P.WearinessFormalWar;
-		Civ->WarWeariness = FMath::Min(Civ->WarWeariness + Lump, P.WearinessMax);
+		// 厌战（重做落地 1g-2）：宣战方本国的人绝望一次性涨
+		AddWarDespair(World, By, bSurprise ? P.WearinessDespairSurpriseWar : bHoly ? P.WearinessDespairFormalWar * P.HolyWarWearinessScale : P.WearinessDespairFormalWar);
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
 
 		// 关系值（w3）：被宣战方记「对我宣战」；其余所有文明记「对别国宣战」——不分认不认识（Q-051）
@@ -474,10 +506,15 @@ void TickDiplomacy(FXWWorld& World)
 		const FCivilization* Civ = Entities.FindCivilization(H);
 		if (Civ && Civ->PrimaryGod.IsSet() && !CivOfGod.Contains(Civ->PrimaryGod)) { CivOfGod.Add(Civ->PrimaryGod, H); }
 	}
-	TMap<TPair<FCivilizationHandle, FCivilizationHandle>, float> Gain;
-	auto AddGain = [&Gain](FCivilizationHandle Victim, FCivilizationHandle Source, float Value)
+	// 按（被侵入方, 侵入方）记这回合涨多少，分事由（信徒 / 传教 / 动荡），记进关系网络时各是一条来源
+	enum { GainBelievers = 0, GainPreachers, GainUnrest, GainNum };
+	TMap<TPair<FCivilizationHandle, FCivilizationHandle>, TStaticArray<float, GainNum>> Gain;
+	auto AddGain = [&Gain](FCivilizationHandle Victim, FCivilizationHandle Source, float Value, int32 Why)
 	{
-		if (Victim.IsSet() && Source.IsSet() && Victim != Source) { Gain.FindOrAdd({ Victim, Source }) += Value; }
+		if (!Victim.IsSet() || !Source.IsSet() || Victim == Source) { return; }
+		TStaticArray<float, GainNum>* Slot = Gain.Find({ Victim, Source });
+		if (!Slot) { Slot = &Gain.Add({ Victim, Source }); for (float& V : *Slot) { V = 0.0f; } }
+		(*Slot)[Why] += Value;
 	};
 	TArray<FCityHandle> AllCities;
 	World.GetCities().GetAllCities(AllCities);
@@ -489,11 +526,11 @@ void TickDiplomacy(FXWWorld& World)
 		{
 			const FPerson* Person = Entities.FindPerson(Citizen);
 			const FCivilizationHandle* Source = Person && Person->MainGod.IsSet() ? CivOfGod.Find(Person->MainGod) : nullptr;
-			if (Source) { AddGain(City->Civilization, *Source, P.FrictionPerBeliever); }
+			if (Source) { AddGain(City->Civilization, *Source, P.FrictionPerBeliever, GainBelievers); }
 		}
 		if (const FCivilizationHandle* Source = City->UnrestGod.IsSet() ? CivOfGod.Find(City->UnrestGod) : nullptr)
 		{
-			AddGain(City->Civilization, *Source, P.FrictionPerUnrestCity);
+			AddGain(City->Civilization, *Source, P.FrictionPerUnrestCity, GainUnrest);
 		}
 	}
 	for (FCivilizationHandle H : Civs)
@@ -504,32 +541,39 @@ void TickDiplomacy(FXWWorld& World)
 		{
 			const FPerson* Person = Entities.FindPerson(PersonHandle);
 			const FCity* Target = Person && Person->PreachCity.IsSet() && !Person->bPreachPaused ? World.GetCities().Find(Person->PreachCity) : nullptr;
-			if (Target) { AddGain(Target->Civilization, H, P.FrictionPerPreacher); }
+			if (Target) { AddGain(Target->Civilization, H, P.FrictionPerPreacher, GainPreachers); }
 		}
 	}
 
-	// 先按比例回落再加这回合的；过第一道线的和平关系自动转戒备
+	// 先按比例回落再加这回合的（关系网络的国际关系「信仰摩擦」，重做落地 1g）；过第一道线的和平关系自动转戒备
+	static const FName GainReasons[GainNum] = { TEXT("Believers"), TEXT("Preachers"), TEXT("Unrest") };
 	for (FCivilizationHandle Victim : Civs)
 	{
-		FCivilization* Civ = Entities.FindCivilization(Victim);
-		if (!Civ) { continue; }
-		TMap<FCivilizationHandle, float> Updated;
 		for (FCivilizationHandle Source : Civs)
 		{
-			const float Value = Civ->FaithFriction.FindRef(Source) * P.FrictionRetain + Gain.FindRef({ Victim, Source });
-			if (Source != Victim && Value >= 0.01f) { Updated.Add(Source, Value); }
+			if (Source == Victim) { continue; }
+			const float Old = GetFaithFriction(World, Victim, Source);
+			float Value = Old * P.FrictionRetain;
+			if (Value < 0.01f) { Value = 0.0f; }
+			if (Value != Old) { SetNationValue(World, Victim, FrictionKind, Source, Value, TEXT("Cooling")); }
+			if (const TStaticArray<float, GainNum>* G = Gain.Find({ Victim, Source }))
+			{
+				for (int32 Why = 0; Why < GainNum; ++Why)
+				{
+					if ((*G)[Why] > 0.0f) { SetNationValue(World, Victim, FrictionKind, Source, GetFaithFriction(World, Victim, Source) + (*G)[Why], GainReasons[Why]); }
+				}
+			}
 		}
-		Civ->FaithFriction = MoveTemp(Updated);   // 已覆灭的文明顺带清掉
 	}
 	for (FCivilizationHandle Victim : Civs)
 	{
 		for (FCivilizationHandle Source : Civs)
 		{
-			if (GetFaithFriction(Entities, Victim, Source) >= P.FrictionGuardLine && XWRelations::GetState(Entities, Victim, Source) == EDiplomaticState::Peace)
+			if (GetFaithFriction(World, Victim, Source) >= P.FrictionGuardLine && XWRelations::GetState(Entities, Victim, Source) == EDiplomaticState::Peace)
 			{
 				SetState(Entities, Victim, Source, EDiplomaticState::Guarded, Next);
 				UE_LOG(LogTemp, Log, TEXT("[XW] Faith conflict: friction of %s toward %s is %.1f, over the line; switching to Guarded"),
-					*Entities.FindCivilization(Victim)->Name, *Entities.FindCivilization(Source)->Name, GetFaithFriction(Entities, Victim, Source));
+					*Entities.FindCivilization(Victim)->Name, *Entities.FindCivilization(Source)->Name, GetFaithFriction(World, Victim, Source));
 			}
 		}
 	}
@@ -606,56 +650,63 @@ void TickDiplomacy(FXWWorld& World)
 		}
 	}
 
-	// ④ 关系值记账：和平 / 戒备时回落，交战时不动；几项都接近 0 就清掉（w3）
+	// ④ 关系值记账（关系网络的国际关系，重做落地 1g）：和平 / 戒备时回落，交战时不动；接近 0 就归零
 	for (FCivilizationHandle H : Civs)
 	{
-		FCivilization* Civ = Entities.FindCivilization(H);
-		if (!Civ) { continue; }
-		TArray<FCivilizationHandle> Faded;
-		for (TPair<FCivilizationHandle, FOpinionMemory>& Pair : Civ->OpinionMemory)
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+		if (!Book) { continue; }
+		struct FCool { FCivilizationHandle Toward; FName Kind; float Value; };
+		TArray<FCool> Cools;
+		for (const FRelationTie& Tie : Book->Ties)
 		{
-			if (!Entities.FindCivilization(Pair.Key)) { Faded.Add(Pair.Key); continue; }
-			if (XWRelations::GetState(Entities, H, Pair.Key) == EDiplomaticState::War) { continue; }
-			bool bAnyLeft = false;
-			for (float& V : Pair.Value.Values)
+			const FCivilizationHandle Toward = Tie.Target.AsCivilization();
+			if (!Entities.FindCivilization(Toward) || XWRelations::GetState(Entities, H, Toward) == EDiplomaticState::War) { continue; }
+			for (const FRelationValue& V : Tie.Values)
 			{
-				V *= P.OpinionRetain;
-				if (FMath::Abs(V) < 0.01f) { V = 0.0f; } else { bAnyLeft = true; }
+				const FRelationKindDef* Def = XWNetwork::FindKind(V.Kind);
+				if (!Def || Def->Module != ERelationModule::Nation || V.Kind == FrictionKind || V.Value <= 0.0f) { continue; }
+				const float Kept = V.Value * P.OpinionRetain;
+				Cools.Add({ Toward, V.Kind, Kept < 0.01f ? 0.0f : Kept });
 			}
-			if (!bAnyLeft) { Faded.Add(Pair.Key); }
 		}
-		for (FCivilizationHandle Key : Faded) { Civ->OpinionMemory.Remove(Key); }
+		for (const FCool& C : Cools) { SetNationValue(World, H, C.Kind, C.Toward, C.Value, TEXT("Cooling")); }
 	}
 
-	// ⑤ 厌战：自己宣的仗每回合涨（圣战按比例），没有就回落
+	// ⑤ 厌战（重做落地 1g-2）：自己宣的仗每打一回合，本国的人绝望涨（圣战按比例）；回落靠心境的淡忘
 	for (FCivilizationHandle H : Civs)
 	{
-		FCivilization* Civ = Entities.FindCivilization(H);
+		const FCivilization* Civ = Entities.FindCivilization(H);
 		if (!Civ) { continue; }
 		float Growth = 0.0f;
-		bool bOwnWar = false;
 		for (const TPair<FCivilizationHandle, FDiplomaticTie>& Pair : Civ->Relations)
 		{
 			if (Pair.Value.State != (uint8)EDiplomaticState::War || !Pair.Value.bDeclaredByUs) { continue; }
-			bOwnWar = true;
-			Growth += P.WearinessPerWarTurn * (Pair.Value.bHolyWar ? P.HolyWarWearinessScale : 1.0f);
+			Growth += P.WearinessDespairPerWarTurn * (Pair.Value.bHolyWar ? P.HolyWarWearinessScale : 1.0f);
 		}
-		Civ->WarWeariness = bOwnWar
-			? FMath::Min(Civ->WarWeariness + Growth, P.WearinessMax)
-			: FMath::Max(Civ->WarWeariness - P.WearinessRecoveryPerTurn, 0.0f);
+		AddWarDespair(World, H, Growth);
 	}
 }
 
-float GetFaithFriction(const FEntityRegistry& Entities, FCivilizationHandle From, FCivilizationHandle Toward)
+float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
 {
-	const FCivilization* Civ = Entities.FindCivilization(From);
-	return Civ ? Civ->FaithFriction.FindRef(Toward) : 0.0f;
+	return From.IsSet() && Toward.IsSet() && From != Toward ? XWNetwork::Get(World, FNetNode::Of(From), FrictionKind, FNetNode::Of(Toward)) : 0.0f;
 }
 
-float GetWearinessIdentity(const FXWWorld& World, FCivilizationHandle Civ)
+float GetWarWeariness(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	return C ? -FMath::Min(C->WarWeariness, World.DiplomacyParams.WearinessMax) * World.DiplomacyParams.WearinessIdentityPerYear : 0.0f;
+	if (!C) { return 0.0f; }
+	float Sum = 0.0f;
+	int32 Count = 0;
+	for (FPersonHandle H : C->People)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(H);
+		if (!Person || Person->IsMonster()) { continue; }
+		const FNetNode Me = FNetNode::Of(H), Self = FNetNode::MakeSelf();
+		Sum += XWNetwork::Get(World, Me, TEXT("Grief"), Self) + XWNetwork::Get(World, Me, TEXT("Despair"), Self);
+		++Count;
+	}
+	return Count > 0 ? Sum / Count : 0.0f;
 }
 
 
@@ -670,11 +721,8 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	if (!Civ || !Other || From == Toward) { return Out; }
 	const FDiplomacyParams& P = World.DiplomacyParams;
 
-	// 记账
-	if (const FOpinionMemory* Memory = Civ->OpinionMemory.Find(Toward))
-	{
-		for (int32 I = 0; I < FOpinionMemory::Num; ++I) { Out.Contributions[I] = Memory->Values[I]; }
-	}
+	// 记账（关系网络的国际关系，重做落地 1g）
+	for (int32 I = 0; I < (int32)EOpinionSource::AtWar; ++I) { Out.Contributions[I] = XWRelations::GetOpinionRecord(World, From, Toward, (EOpinionSource)I); }
 
 	// 现状
 	Out.Contributions[(int32)EOpinionSource::AtWar] = XWRelations::IsAtWar(Entities, From, Toward) ? P.OpinionAtWar : 0.0f;
@@ -687,7 +735,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 		if (Home && Target && Home->Civilization == Toward && Target->Civilization == From) { ++Routes; }
 	}
 	Out.Contributions[(int32)EOpinionSource::TradeRoutes] = FMath::Min(Routes * P.OpinionPerTradeRoute, P.OpinionTradeRouteMax);
-	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(Entities, From, Toward) * P.OpinionPerFriction;
+	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(World, From, Toward) * P.OpinionPerFriction;
 
 	float Sum = 0.0f;
 	for (float V : Out.Contributions) { Sum += V; }
@@ -1135,7 +1183,10 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 	return EDealResult::Ok;
 }
 
-void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner)
+namespace
+{
+	/** 开始传教（世界事件 PreachStarted，重做落地 1g）：查「承诺不对我传教」，违约就记账、作废承诺 */
+	void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner)
 {
 	FCivilization* Civ = World.GetEntities().FindCivilization(Preacher);
 	if (!Civ || !CityOwner.IsSet()) { return; }
@@ -1148,6 +1199,24 @@ void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizatio
 	XWRelations::AddOpinion(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
 	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s broke a deal: preached to the other side during the promise"), *World.GetEntities().FindCivilization(Preacher)->Name);
+}
+
+	/** 外交听的世界事件（重做落地 1g，`C1-14`）：城易主记关系值、开始传教查承诺 */
+	void OnDiplomacyEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		const FDiplomacyParams& P = World.DiplomacyParams;
+		if (Event.Kind == EWorldEventKind::CityChangedHands)
+		{
+			if (Event.Count == 1) { XWRelations::AddOpinion(World, Event.OtherCiv, Event.Civ, EOpinionSource::TookOurCities, P.OpinionCityTaken); }          // 攻下：原主记「占了我的城」
+			else if (Event.Count == 2) { XWRelations::AddOpinion(World, Event.Civ, Event.OtherCiv, EOpinionSource::LiberatedOurCity, P.OpinionCityLiberated); }   // 解放：原主（新主人）对解放者记一笔
+		}
+		else if (Event.Kind == EWorldEventKind::PreachStarted)
+		{
+			OnPreachStarted(World, Event.Civ, Event.OtherCiv);
+		}
+	}
+
+	FXWEventListenerRegistrar GDiplomacyListener(&OnDiplomacyEvent, nullptr);
 }
 
 
@@ -1280,7 +1349,7 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 		if (bReceives) { return P.DealOpenBordersGain; }
 		return P.DealOpenBordersCost * (CountPreachersInto(World, Other, Evaluator) > 0 ? 2.0f : 1.0f);
 	case EDealItemKind::NoPreachPromise:
-		if (bReceives) { return P.DealNoPreachGain + GetFaithFriction(World.GetEntities(), Evaluator, Other); }
+		if (bReceives) { return P.DealNoPreachGain + GetFaithFriction(World, Evaluator, Other); }
 		return CountPreachersInto(World, Evaluator, Other) > 0 ? P.DealNoPreachCostPreaching : P.DealNoPreachCost;
 	default:
 		return 0.0f;

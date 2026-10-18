@@ -67,7 +67,7 @@ namespace
 		if (R.Code == TEXT("NotUnlocked"))   { return XWText::Str(TEXT("DiploPanel.WhyNotUnlocked")); }
 		if (R.Code == TEXT("NoOffer"))       { return XWText::Str(TEXT("DiploPanel.WhyNoOffer")); }
 		if (R.Code == TEXT("FaithConflict")) { return XWText::Fmt(TEXT("DiploPanel.WhyFaithConflict"), TEXT("Line"), XWText::Num(P.FrictionGuardLine)); }
-		if (R.Code == TEXT("FaithTooLow"))   { return XWText::Fmt(TEXT("DiploPanel.WhyFaithTooLow"), TEXT("Friction"), XWText::Num(XWDiplomacy::GetFaithFriction(World.GetEntities(), Viewer, Target), 1), TEXT("Line"), XWText::Num(P.FrictionHolyWarLine)); }
+		if (R.Code == TEXT("FaithTooLow"))   { return XWText::Fmt(TEXT("DiploPanel.WhyFaithTooLow"), TEXT("Friction"), XWText::Num(XWDiplomacy::GetFaithFriction(World, Viewer, Target), 1), TEXT("Line"), XWText::Num(P.FrictionHolyWarLine)); }
 		if (R.Code == TEXT("NotExplored"))   { return XWText::Str(TEXT("DiploPanel.WhyNotExplored")); }
 		if (R.Code == TEXT("NoGold"))        { return XWText::Fmt(TEXT("DiploPanel.WhyNoGold"), TEXT("Gold"), XWText::Num(P.DelegationGold)); }
 		if (R.Code == TEXT("AlreadySent"))   { return XWText::Str(TEXT("DiploPanel.WhyAlreadySent")); }
@@ -160,7 +160,7 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	Out.OpinionLines.Add(OpinionLine(World, XWText::Str(TEXT("DiploPanel.UsToThem")), XWDiplomacy::ComputeOpinion(World, Viewer, Target)));
 	Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Intel"), TEXT("Level"), FText::FromString(GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, Viewer, Target)))));
 	Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Friction"),
-		TEXT("Ours"), XWText::Num(XWDiplomacy::GetFaithFriction(World.GetEntities(), Viewer, Target), 1), TEXT("Theirs"), XWText::Num(XWDiplomacy::GetFaithFriction(World.GetEntities(), Target, Viewer), 1), TEXT("Guard"), XWText::Num(P.FrictionGuardLine), TEXT("Holy"), XWText::Num(P.FrictionHolyWarLine)));
+		TEXT("Ours"), XWText::Num(XWDiplomacy::GetFaithFriction(World, Viewer, Target), 1), TEXT("Theirs"), XWText::Num(XWDiplomacy::GetFaithFriction(World, Target, Viewer), 1), TEXT("Guard"), XWText::Num(P.FrictionGuardLine), TEXT("Holy"), XWText::Num(P.FrictionHolyWarLine)));
 	if (O)
 	{
 		Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Delegations"), TEXT("Sent"), FText::FromString(O->bDelegationSent ? XWText::Str(TEXT("DiploPanel.Sent")) : XWText::Str(TEXT("DiploPanel.NotSent"))), TEXT("Received"), FText::FromString(O->bDelegationReceived ? XWText::Str(TEXT("DiploPanel.Sent")) : XWText::Str(TEXT("DiploPanel.NotSent"))), TEXT("Route"), FText::FromString(O->bTradeRoute ? XWText::Str(TEXT("DiploPanel.Has")) : XWText::Str(TEXT("DiploPanel.HasNot")))));
@@ -198,9 +198,9 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	};
 	Add(Out.Actions, ECommandVerb::Guard, XWText::Str(TEXT("DiploPanel.Guard")), false, true, FString());
 	Add(Out.Actions, ECommandVerb::LiftGuard, XWText::Str(TEXT("DiploPanel.LiftGuard")), false, true, FString());
-	Add(Out.Actions, ECommandVerb::FormalWar, XWText::Str(TEXT("DiploPanel.FormalWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.FormalWar")), P.WearinessFormalWar, P.WearinessPerWarTurn, P.OpinionWarOnUsFormal, P.OpinionWarOnOthersFormal));
-	Add(Out.Actions, ECommandVerb::SurpriseWar, XWText::Str(TEXT("DiploPanel.SurpriseWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.SurpriseWar")), P.WearinessSurpriseWar, P.WearinessPerWarTurn, P.OpinionWarOnUsSurprise, P.OpinionWarOnOthersSurprise));
-	Add(Out.Actions, ECommandVerb::HolyWar, XWText::Str(TEXT("DiploPanel.HolyWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.DeclareHolyWar")), P.WearinessFormalWar * P.HolyWarWearinessScale, P.WearinessPerWarTurn * P.HolyWarWearinessScale, P.OpinionWarOnUsHoly, P.OpinionWarOnOthersHoly));
+	Add(Out.Actions, ECommandVerb::FormalWar, XWText::Str(TEXT("DiploPanel.FormalWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.FormalWar")), P.WearinessDespairFormalWar, P.WearinessDespairPerWarTurn, P.OpinionWarOnUsFormal, P.OpinionWarOnOthersFormal));
+	Add(Out.Actions, ECommandVerb::SurpriseWar, XWText::Str(TEXT("DiploPanel.SurpriseWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.SurpriseWar")), P.WearinessDespairSurpriseWar, P.WearinessDespairPerWarTurn, P.OpinionWarOnUsSurprise, P.OpinionWarOnOthersSurprise));
+	Add(Out.Actions, ECommandVerb::HolyWar, XWText::Str(TEXT("DiploPanel.HolyWar")), false, true, WarText(XWText::Str(TEXT("DiploPanel.DeclareHolyWar")), P.WearinessDespairFormalWar * P.HolyWarWearinessScale, P.WearinessDespairPerWarTurn * P.HolyWarWearinessScale, P.OpinionWarOnUsHoly, P.OpinionWarOnOthersHoly));
 	Add(Out.Actions, ECommandVerb::ProposePeace, XWText::Str(TEXT("DiploPanel.ProposePeace")), false, true, FString());
 	Add(Out.Actions, ECommandVerb::SendDelegation, XWText::Str(TEXT("DiploPanel.SendDelegation")), false, true, FString());
 	{

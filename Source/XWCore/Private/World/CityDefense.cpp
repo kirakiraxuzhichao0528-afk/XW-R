@@ -16,6 +16,7 @@
 #include "World/Items.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -220,7 +221,16 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	{
 		City->CapturedTurn = World.GetCurrentTurn();
 		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
-		XWRelations::OnCityConquered(World, NewOwner, OldOwner);   // 关系值记「占了我的城」（外交 w3；叛离、迁徙让出不算）
+	}
+	{
+		// 世界事件「城易主」（重做落地 1g，G4）：外交听它记关系值（攻下记「占了我的城」、解放记「解放了我的城」；叛离、迁徙让出不记）
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::CityChangedHands;
+		E.City = CityHandle;
+		E.Civ = NewOwner;
+		E.OtherCiv = OldOwner;
+		E.Count = bLiberation ? 2 : bConquest ? 1 : 0;
+		XWEvents::Note(World, MoveTemp(E));
 	}
 
 	const FCivilization* To = World.GetEntities().FindCivilization(NewOwner);
@@ -312,7 +322,6 @@ ELiberateResult Liberate(FXWWorld& World, FCityHandle CityHandle)
 	const FCivilizationHandle Original = City->FoundingCivilization;
 	if (!Capture(World, CityHandle, Original, /*bConquest*/ false, /*bLiberation*/ true)) { return ELiberateResult::NoCity; }
 	if (FCity* After = World.GetCities().Find(CityHandle)) { After->CapturedTurn = INDEX_NONE; }
-	XWRelations::OnCityLiberated(World, Liberator, Original);
 	return ELiberateResult::Ok;
 }
 

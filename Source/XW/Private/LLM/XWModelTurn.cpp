@@ -18,6 +18,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Story/StoryEngine.h"
+#include "World/Diplomacy.h"
 #include "World/Chronicle.h"
 #include "World/AIRules.h"
 #include "World/AITactics.h"
@@ -131,7 +132,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 
 			// 王：有候选就问的照列（没候选出题时自然不问）；外交看大事或定期
 			const bool bDiplomacy = (Turn + I) % FMath::Max(1, Config.DiplomacyPeriod) == 0
-				|| (WearinessLine > 0.0f && CivData->WarWeariness >= WearinessLine)
+				|| (WearinessLine > 0.0f && XWDiplomacy::GetWarWeariness(World, Civ) >= WearinessLine)
 				|| Happened(Config.DiplomacyEvents, [Civ](const FWorldEvent& E) { return E.Civ == Civ || E.OtherCiv == Civ; });
 			// 方针（g5d）：自己的周期，和外交的定期错开
 			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);

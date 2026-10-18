@@ -254,23 +254,20 @@ LandmarkTrial,FailDivinityPerTier,10,神迹闯关没过：每人每档掉多少�
 Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
 Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
 Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平
-Diplomacy,WearinessFormalWar,1,正式宣战：宣战方厌战一次性涨多少
-Diplomacy,WearinessSurpriseWar,1.5,突袭宣战：宣战方厌战一次性涨多少（文明6 突袭是正式的 150%）
-Diplomacy,WearinessPerWarTurn,0.1,自己宣的仗每打一回合，厌战涨多少（几场仗叠加）
-Diplomacy,WearinessRecoveryPerTurn,0.5,没有自己宣的仗时，厌战每回合回落多少
-Diplomacy,WearinessMax,6,厌战值最多涨到多少
-Diplomacy,WearinessIdentityPerYear,2,每点厌战每年扣本国各城的人对本国认同几点（重做落地 1e-2b：原每点每回合扣 1 忠诚度，用户定换算成每年）
+Diplomacy,WearinessDespairFormalWar,10,厌战由心境推出（重做落地 1g-2）：正式宣战时宣战方本国的人绝望一次性加多少（突袭见下一行，圣战按 HolyWarWearinessScale）
+Diplomacy,WearinessDespairSurpriseWar,15,突袭宣战：宣战方本国的人绝望一次性加多少（文明6 突袭是正式的 150%）
+Diplomacy,WearinessDespairPerWarTurn,1,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）
 Diplomacy,FrictionPerBeliever,0.1,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）
 Diplomacy,FrictionPerPreacher,1,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少
 Diplomacy,FrictionPerUnrestCity,3,信仰摩擦：本国每有 1 座城因对方的神在信仰动荡，每回合涨多少
 Diplomacy,FrictionRetain,0.95,信仰摩擦每回合留下几成（先乘再加这回合涨的；来源一直在就停在 涨的 ÷ (1 − 这个数)）
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）
-Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战按正式宣战的几成算（宣战那一下和每回合都是；文明6 圣战好战度 50%）
+Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战（宣战那一下和每回合的绝望）按正式宣战的几成算（文明6 圣战好战度 50%）
 Diplomacy,OpinionWarOnUsFormal,-30,关系值记账：对我正式宣战，我对它记多少（外交 w3）
 Diplomacy,OpinionWarOnUsSurprise,-45,关系值记账：对我突袭宣战（文明6 突袭是正式的 150%）
 Diplomacy,OpinionWarOnUsHoly,-15,关系值记账：对我宣圣战（文明6 圣战 50%）
-Diplomacy,OpinionWarOnOthersFormal,-6,关系值记账：对别国正式宣战，其余所有文明对它记多少（不分认不认识，H-152）
+Diplomacy,OpinionWarOnOthersFormal,-6,关系值记账：对别国正式宣战，其余所有文明对它记多少（不分认不认识，Q-051）
 Diplomacy,OpinionWarOnOthersSurprise,-9,关系值记账：对别国突袭宣战
 Diplomacy,OpinionWarOnOthersHoly,-3,关系值记账：对别国宣圣战
 Diplomacy,OpinionCityTaken,-15,关系值记账：打下我一座城（叛离、迁徙让出的不算）

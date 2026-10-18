@@ -60,12 +60,12 @@
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "HolyWar", "Expect": "FaithTooLow" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "HolyWar" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },
-  { "Check": "Weariness", "Civ": 0, "Above": 0.499, "Below": 0.501 },
+  { "Check": "Weariness", "Civ": 0, "Above": 4.99, "Below": 5.01 },
   { "Check": "Chronicle", "Kind": "WarDeclared", "Count": 1 },
   { "Do": "EndTurn" },
   { "Check": "Unrest", "City": "甲城", "Is": false },
   { "Check": "Friction", "From": 0, "Toward": 1, "Above": 57.29, "Below": 57.31 },
-  { "Check": "Weariness", "Civ": 0, "Above": 0.549, "Below": 0.551 },
+  { "Check": "Weariness", "Civ": 0, "Above": 4.49, "Below": 4.51 },
 
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace" },
@@ -76,7 +76,7 @@
   { "Do": "EndTurn" },
   { "Check": "Friction", "From": 0, "Toward": 1, "Above": 9.79, "Below": 9.81 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
-  { "Check": "Weariness", "Civ": 0, "Above": 0.049, "Below": 0.051 },
+  { "Check": "Weariness", "Civ": 0, "Above": 4.49, "Below": 4.51 },
   { "Do": "SaveLoad" },
   { "Check": "Friction", "From": 0, "Toward": 1, "Above": 9.79, "Below": 9.81 },
   { "Check": "Conservation" }

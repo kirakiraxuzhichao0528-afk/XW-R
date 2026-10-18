@@ -15,7 +15,7 @@ ResearchBonus,FoundMoreCities,5,研究：「律令」解锁多建城，另加
 CreedDirection,Output,1,王：选信条时每个方向的分（同层三条里取分最高的，同分按 产出 > 城市 > 信仰）
 CreedDirection,City,1,同上
 CreedDirection,Faith,1,同上
-Threshold,PeaceWarWeariness,3,外交：本国厌战到这条线（上限 6）就提议和、同意对方的议和
+Threshold,PeaceWarWeariness,25,外交：本国厌战（本国的人悲痛 + 绝望的平均，重做落地 1g-2 起；占位，第 1 大步长跑后再定）到这条线就提议和、同意对方的议和
 Threshold,DelegationGoldReserve,30,外交：派完代表团国库至少留多少金币
 YieldWeight,Food,2,城主：排产、买地给产出打分的权重（c4 起市民分配、扩边也用这一套）
 YieldWeight,Production,1.5,同上

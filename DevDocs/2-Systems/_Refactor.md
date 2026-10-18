@@ -41,7 +41,7 @@
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 
-## 删除（13）
+## 删除（12）
 
 - [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
@@ -49,7 +49,6 @@
 - [AGENT.Truth](AGENT/真理问答.md) 真理问答 · 在跑
 - [BASE.Newspaper](BASE/报纸.md) 报纸 · 在跑
 - [BASE.Persona](BASE/人格对抗.md) 人格对抗 · 部分
-- [BASE.Relations](BASE/文明关系.md) 文明关系 · 在跑
 - [LAND.Appeal](LAND/魅力.md) 魅力 · 在跑
 - [LAND.Policy](LAND/政体与政令.md) 政体与政令 · 在跑
 - [LAND.Projects](LAND/区域项目.md) 区域项目 · 在跑
@@ -61,7 +60,7 @@
 
 （无）
 
-## 保留（41）
+## 保留（42）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -79,6 +78,7 @@
 - [BASE.Items](BASE/道具.md) 道具 · 在跑
 - [BASE.Movement](BASE/移动.md) 移动 · 在跑
 - [BASE.Personality](BASE/性格.md) 性格 · 部分
+- [BASE.Relations](BASE/文明关系.md) 文明关系 · 在跑
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
 - [BASE.Stances](BASE/立场.md) 立场 · 部分
 - [BASE.Text](BASE/文本.md) 文本 · 在跑

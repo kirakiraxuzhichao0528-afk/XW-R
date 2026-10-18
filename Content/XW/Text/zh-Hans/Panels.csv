@@ -284,7 +284,7 @@ DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
 DiploPanel.ViewDeal,看交易
-DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国厌战 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，每年按厌战值扣本国各城的人对本国的认同）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
+DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
 DiploPanel.WhyAlreadySent,已经派过代表团
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要
 DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不了戒备

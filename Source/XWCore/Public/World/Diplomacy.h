@@ -33,7 +33,7 @@ struct FPerson;
  *   过第二道线：本国的王可以宣「圣战」——不用戒备满几回合、不用「拓疆」，厌战减半。不会自动开战。
  *
  * 关系值与代表团（w3）：甲对乙的看法，单方向，−100 ~ +100，只给 AI 和人看，不改任何规则。
- *   记账（`FCivilization::OpinionMemory`）：对我宣战、对别国宣战、占了我的城、和我议和，各记一笔；和平 / 戒备时每回合回落。
+ *   记账（关系网络的国际关系模块，重做落地 1g；原 `FCivilization::OpinionMemory`）：对我宣战、对别国宣战、占了我的城、和我议和，各记一笔；和平 / 戒备时每回合回落。
  *   现状（每次现算）：正在交战、对方在我这里有代表团、对方通往我城的商路、我对它的信仰摩擦。
  *   派代表团：王在首都、双方和平、探到过对方首都、10 金币交给对方；开战双方的都撤回。
  *
@@ -166,17 +166,11 @@ struct FDiplomacyParams
 	int32 PeaceOfferTurns = 5;
 	/** 议和后停战几回合 */
 	int32 TruceTurns = 10;
-	/** 宣战时宣战方厌战一次性涨多少：正式 / 突袭 */
-	float WearinessFormalWar = 1.0f;
-	float WearinessSurpriseWar = 1.5f;
-	/** 自己宣的仗每打一回合，厌战涨多少 */
-	float WearinessPerWarTurn = 0.1f;
-	/** 没有自己宣的仗时，厌战每回合回落多少 */
-	float WearinessRecoveryPerTurn = 0.5f;
-	/** 厌战值最多涨到多少 */
-	float WearinessMax = 6.0f;
-	/** 每点厌战每年扣本国各城的人对本国的认同几点（重做落地 1e-2b） */
-	float WearinessIdentityPerYear = 2.0f;
+	/** 厌战由心境推出（重做落地 1g-2）：宣战时宣战方本国的人绝望一次性加多少：正式 / 突袭（圣战按 HolyWarWearinessScale） */
+	float WearinessDespairFormalWar = 10.0f;
+	float WearinessDespairSurpriseWar = 15.0f;
+	/** 自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加） */
+	float WearinessDespairPerWarTurn = 1.0f;
 
 	/** 信仰摩擦每回合涨多少：本国城里每个信对方神的人 / 对方每个正在本国城传教的人 / 本国每座因对方的神动荡的城 */
 	float FrictionPerBeliever = 0.1f;
@@ -263,11 +257,14 @@ namespace XWDiplomacy
 	/** 只检查能不能下，不改任何东西（给 AI 列可选指令用） */
 	XWCORE_API EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
 
-	/** 每回合一次：议和提议过期、停战期到点回和平、厌战涨落 */
+	/** 每回合一次：议和提议过期、停战期到点回和平、信仰摩擦、关系值回落、厌战（自己宣的仗给本国的人加绝望） */
 	XWCORE_API void TickDiplomacy(FXWWorld& World);
 
-	/** From 对 Toward 攒下的信仰摩擦（w2b） */
-	XWCORE_API float GetFaithFriction(const FEntityRegistry& Entities, FCivilizationHandle From, FCivilizationHandle Toward);
+	/** From 对 Toward 攒下的信仰摩擦（w2b；1g 起存在关系网络的国际关系模块） */
+	XWCORE_API float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
+
+	/** 厌战（重做落地 1g-2）：本国活着的人悲痛 + 绝望的平均（0 ~ 200） */
+	XWCORE_API float GetWarWeariness(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** From 对 Toward 的关系值，逐项（w3） */
 	XWCORE_API FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
@@ -334,12 +331,6 @@ namespace XWDiplomacy
 	/** 一项写成中文（「金币 50」「奇珍 柑橘 ×2」「图纸 某术式」…） */
 	XWCORE_API FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item);
 
-	/** 某人开始对某城传教（w4）：查「承诺不对我传教」，违约就记账、作废承诺。传教那边开始成功后调 */
-	XWCORE_API void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner);
-
 	/** 剧情的后果「改关系值」（玩家介入 A-3g）：From 对 Toward 的关系值记一笔（来源「剧情」，同别的记账一样夹在上下限里、慢慢淡忘） */
 	XWCORE_API void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value);
-
-	/** 厌战让本国每座城这回合扣的忠诚度（负数或 0） */
-	XWCORE_API float GetWearinessIdentity(const FXWWorld& World, FCivilizationHandle Civ);
 }

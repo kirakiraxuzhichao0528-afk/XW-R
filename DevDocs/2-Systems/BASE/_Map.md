@@ -50,6 +50,6 @@ flowchart LR
   class BASE_Newspaper drop
   class BASE_Person redo
   class BASE_Persona drop
-  class BASE_Relations drop
   class BASE_Save redo
+  class BASE_Story redo
 ```

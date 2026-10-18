@@ -10,9 +10,9 @@
 | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 5 | 0 |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 5 |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 9 | 13 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 11 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -33,8 +33,7 @@
 | [AGENT.Truth](AGENT/真理问答.md) |  |  |  |  |  |  |  | 旧 |
 | [BASE.Bonds](BASE/人际.md) |  |  | 读 |  | 本身·读写 |  |  | 旧 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) |  |  | 本身·读写·旧 |  |  |  |  |  |
-| [BASE.CityDefense](BASE/城市攻防.md) |  | 旧 | 写·旧 | 读写 |  |  |  | 旧 |
-| [BASE.Civilization](BASE/文明.md) |  |  |  |  | 旧 |  |  |  |
+| [BASE.CityDefense](BASE/城市攻防.md) |  | 旧 | 写 | 读写 |  |  |  | 旧 |
 | [BASE.Combat](BASE/战斗.md) |  | 读写·旧 | 写·旧 | 读写 |  |  |  | 旧 |
 | [BASE.Data](BASE/数据与参数.md) |  |  |  |  | 旧 |  | 旧 |  |
 | [BASE.Effects](BASE/效果.md) |  | 本身·读写 |  |  |  |  |  | 旧 |
@@ -45,28 +44,28 @@
 | [BASE.Network](BASE/关系网络.md) |  |  |  |  | 本身·读 |  |  |  |
 | [BASE.Newspaper](BASE/报纸.md) |  |  | 读 |  |  |  |  |  |
 | [BASE.Person](BASE/人.md) |  |  |  |  | 旧 |  |  |  |
-| [BASE.Relations](BASE/文明关系.md) |  |  |  |  | 旧 |  |  |  |
+| [BASE.Relations](BASE/文明关系.md) |  |  |  |  | 读写 |  |  |  |
 | [BASE.Shell](BASE/游戏流程.md) | 写 |  | 读 |  |  |  |  |  |
 | [BASE.Stances](BASE/立场.md) |  |  |  |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  | 旧 |
 | [BASE.World](BASE/世界状态.md) |  | 旧 | 写 | 写 | 读 |  |  | 旧 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 |  | 写 |  |  |  |  | 旧 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 读 |  | 读 |  | 旧 | 读 |  | 旧 |
-| [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 旧 | 本身 |  | 旧 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 读 |  | 读 |  |  | 读 |  | 旧 |
+| [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 |  | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |  |  |  |  |  | 读 |  | 旧 |
-| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 |  | 读 | 读写 | 读写·旧 | 读 | 读 | 旧 |
+| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 |  | 读 | 读写 | 读写 | 读 | 读 | 旧 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  |  | 读 | 旧 | 读 | 读·旧 | 旧 |
 | [LAND.Adjacency](LAND/区域相邻加成.md) |  |  |  |  |  |  |  | 旧 |
 | [LAND.Appeal](LAND/魅力.md) |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](LAND/城市.md) |  |  |  |  |  |  |  | 旧 |
 | [LAND.CityGrowth](LAND/城市成长与领土.md) |  | 旧 |  | 写 |  |  |  | 旧 |
-| [LAND.Diplomacy](LAND/外交.md) |  |  | 写 | 读写 | 旧 |  |  | 旧 |
+| [LAND.Diplomacy](LAND/外交.md) |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
 | [LAND.Districts](LAND/区域与建筑.md) |  | 旧 |  |  |  |  |  | 旧 |
 | [LAND.Governor](LAND/王与城主.md) |  |  | 写 |  |  |  |  |  |
 | [LAND.Improvements](LAND/改良.md) |  | 旧 |  |  |  |  |  |  |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  | 旧 |
-| [LAND.Loyalty](LAND/倒戈.md) |  | 旧 | 写 |  | 读写·旧 |  | 读 | 旧 |
+| [LAND.Loyalty](LAND/倒戈.md) |  | 旧 | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  | 旧 |
 | [LAND.Monsters](LAND/怪物.md) |  |  | 写 |  |  |  |  | 旧 |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |
@@ -81,7 +80,7 @@
 | [YOG.CivBirth](YOG/文明诞生.md) |  |  | 写 | 写 | 读 |  |  | 旧 |
 | [YOG.DivineState](YOG/神的状态.md) |  |  |  | 读写 |  |  |  |  |
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  | 旧 |
-| [YOG.Faith](YOG/信仰与传教.md) |  | 旧 | 写·旧 |  | 旧 |  | 旧 | 旧 |
+| [YOG.Faith](YOG/信仰与传教.md) |  | 旧 | 写 |  | 旧 |  | 旧 | 旧 |
 | [YOG.Gods](YOG/神.md) |  |  |  |  | 旧 |  |  |  |
 | [YOG.Oracles](YOG/神谕.md) |  | 旧 | 写 |  |  |  |  | 旧 |
 | [YOG.OuterGods](YOG/外神.md) |  |  | 写 |  | 旧 |  |  | 旧 |

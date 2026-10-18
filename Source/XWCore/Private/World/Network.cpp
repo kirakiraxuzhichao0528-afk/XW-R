@@ -11,7 +11,7 @@
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation") };
 	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
@@ -58,7 +58,9 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			// 国际关系（1g）：文明对文明
+			if (Def.Module == ERelationModule::Nation && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Nation kinds target a Civilization")); continue; }
 			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
 			if (Def.bSymmetric && !(Def.bLabel && bPersonTarget)) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels toward a Person can be symmetric")); continue; }
 
@@ -161,10 +163,11 @@ namespace
 		auto Fail = [OutWhy](const FString& Why) -> const FRelationKindDef* { if (OutWhy) { *OutWhy = Why; } return nullptr; };
 		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
 		if (!Def) { return Fail(FString::Printf(TEXT("unknown relation kind %s"), *Kind.ToString())); }
-		if (Subject.Kind != ENetNodeKind::Person) { return Fail(TEXT("the subject must be a person")); }
+		const ENetNodeKind SubjectKind = Def->Module == ERelationModule::Nation ? ENetNodeKind::Civilization : ENetNodeKind::Person;   // 国际关系的主体是文明（1g）
+		if (Subject.Kind != SubjectKind) { return Fail(FString::Printf(TEXT("the subject of %s must be a %s"), *Kind.ToString(), XWNetwork::GetNodeKindId(SubjectKind))); }
 		if (Def->bLabel != bLabel) { return Fail(FString::Printf(TEXT("%s is a %s"), *Kind.ToString(), Def->bLabel ? TEXT("label (use SetLabel)") : TEXT("number (use Add / SetValue)"))); }
 		if (Target.Kind != Def->Target) { return Fail(FString::Printf(TEXT("%s targets a %s, got a %s"), *Kind.ToString(), XWNetwork::GetNodeKindId(Def->Target), XWNetwork::GetNodeKindId(Target.Kind))); }
-		if (Target == Subject) { return Fail(TEXT("a person has no relation toward themselves (moods target Self)")); }
+		if (Target == Subject) { return Fail(TEXT("no relation toward oneself (moods target Self)")); }
 		return Def;
 	}
 

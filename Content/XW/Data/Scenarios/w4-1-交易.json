@@ -94,7 +94,8 @@
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TookOurCities", "Above": -0.01, "Below": 0.01 },
 
   { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Wants": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "NotHostile" },
-  { "Do": "Friction", "From": 1, "Toward": 0, "Value": 120 },
+  { "Do": "Friction", "From": 1, "Toward": 0, "Value": 100 },
+  { "Do": "StoryOpinion", "From": 1, "Toward": 0, "Value": -30 },
   { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Gives": [ { "Kind": "Gold", "Amount": 1 } ], "Wants": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "Empty" },
   { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Wants": [ { "Kind": "Gold", "Amount": 5 } ] },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "DemandedFromUs", "Above": -10.01, "Below": -9.99 },

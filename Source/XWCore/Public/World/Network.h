@@ -40,6 +40,8 @@ enum class ERelationModule : uint8
 	Stance,
 	/** 心境：对象是自己，数值（悲痛、愤怒……） */
 	Mood,
+	/** 国际关系：文明对文明（主体是文明），数值（关系值的各类记账、信仰摩擦；重做落地 1g） */
+	Nation,
 
 	Num
 };

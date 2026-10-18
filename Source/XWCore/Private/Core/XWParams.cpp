@@ -507,12 +507,9 @@ namespace
 		V.Field(TEXT("GuardTurnsBeforeWar"), P.GuardTurnsBeforeWar);
 		V.Field(TEXT("PeaceOfferTurns"), P.PeaceOfferTurns);
 		V.Field(TEXT("TruceTurns"), P.TruceTurns);
-		V.Field(TEXT("WearinessFormalWar"), P.WearinessFormalWar);
-		V.Field(TEXT("WearinessSurpriseWar"), P.WearinessSurpriseWar);
-		V.Field(TEXT("WearinessPerWarTurn"), P.WearinessPerWarTurn);
-		V.Field(TEXT("WearinessRecoveryPerTurn"), P.WearinessRecoveryPerTurn);
-		V.Field(TEXT("WearinessMax"), P.WearinessMax);
-		V.Field(TEXT("WearinessIdentityPerYear"), P.WearinessIdentityPerYear);
+		V.Field(TEXT("WearinessDespairFormalWar"), P.WearinessDespairFormalWar);
+		V.Field(TEXT("WearinessDespairSurpriseWar"), P.WearinessDespairSurpriseWar);
+		V.Field(TEXT("WearinessDespairPerWarTurn"), P.WearinessDespairPerWarTurn);
 		V.Field(TEXT("FrictionPerBeliever"), P.FrictionPerBeliever);
 		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
 		V.Field(TEXT("FrictionPerUnrestCity"), P.FrictionPerUnrestCity);

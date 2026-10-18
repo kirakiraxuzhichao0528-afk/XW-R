@@ -1187,10 +1187,11 @@ namespace
 		for (const TPair<FCivilizationHandle, FString>& C : Civs)
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(C.Key);
-			if (Civ && Civ->WarWeariness > 0.0f) { XW_DEV_LOG(TEXT("  %s war weariness %.2f (identity %.2f per citizen per year)"), *C.Value, Civ->WarWeariness, XWDiplomacy::GetWearinessIdentity(World, C.Key)); }
+			const float Weariness = Civ ? XWDiplomacy::GetWarWeariness(World, C.Key) : 0.0f;
+			if (Weariness > 0.0f) { XW_DEV_LOG(TEXT("  %s war weariness %.1f (grief + despair, average per person)"), *C.Value, Weariness); }
 			for (const TPair<FCivilizationHandle, FString>& O : Civs)
 			{
-				const float F = XWDiplomacy::GetFaithFriction(World.GetEntities(), C.Key, O.Key);
+				const float F = XWDiplomacy::GetFaithFriction(World, C.Key, O.Key);
 				if (F >= 0.01f) { XW_DEV_LOG(TEXT("  %s faith friction toward %s %.2f (%.0f guard, %.0f holy war)"), *C.Value, *O.Value, F, World.DiplomacyParams.FrictionGuardLine, World.DiplomacyParams.FrictionHolyWarLine); }
 			}
 		}

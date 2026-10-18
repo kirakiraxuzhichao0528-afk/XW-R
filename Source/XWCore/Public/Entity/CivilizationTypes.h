@@ -102,23 +102,6 @@ struct FDiplomaticTie
 	}
 };
 
-/**
- * 关系值的记账部分（外交 w3，`World/Diplomacy.h` 的 `EOpinionSource` 前 4 项）：发生一次记一笔，和平 / 戒备时每回合回落、交战时不回落。
- * 按类分开存，所以「他为什么讨厌我」能逐条看到。
- */
-struct FOpinionMemory
-{
-	static constexpr int32 Num = 10;   // + 剧情里的事（玩家介入 A-3g）   // 对我宣战 · 对别国宣战 · 占了我的城 · 和我议和 · 和我做过交易 · 对我违约 · 向我索要 · 拒绝我的索要（后 4 类 w4）
-
-	float Values[Num] = {};
-
-	friend FArchive& operator<<(FArchive& Ar, FOpinionMemory& M)
-	{
-		for (float& V : M.Values) { Ar << V; }
-		return Ar;
-	}
-};
-
 /** 交易清单里的一项（外交 w4，`World/Diplomacy.h` 的 `EDealItemKind`） */
 struct FDealItem
 {
@@ -289,18 +272,6 @@ struct FCivilization
 	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份；外交 w1 / w2，`World/Diplomacy.h`） */
 	TMap<FCivilizationHandle, FDiplomaticTie> Relations;
 
-	/** 厌战：宣战时一次性涨、自己宣的仗每打一回合涨、没有自己宣的仗时回落；本国每座城每回合忠诚度扣这么多（外交 w2） */
-	float WarWeariness = 0.0f;
-
-	/**
-	 * 信仰摩擦：对方文明 → 本国对它攒下的摩擦（外交 w2b）。对方的神在本国城里的信众、对方在本国城传教的人、
-	 * 本国因对方的神动荡的城，每回合往上加，再按比例回落。过第一道线自动戒备、在线上解不了戒备；过第二道线本国的王能宣圣战。
-	 */
-	TMap<FCivilizationHandle, float> FaithFriction;
-
-	/** 关系值的记账部分：对方文明 → 本国对它记下的几笔（外交 w3）。现状部分每次现算，不存 */
-	TMap<FCivilizationHandle, FOpinionMemory> OpinionMemory;
-
 	/** 本国派了代表团的文明（外交 w3）。两国开战就撤回 */
 	TSet<FCivilizationHandle> DelegationsSent;
 
@@ -423,9 +394,6 @@ struct FCivilization
 		}
 		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
-		Ar << Civ.WarWeariness;                               // ⭐ 同日（外交 w2）—— 60 → 61
-		XWArchive::SerializeSorted(Ar, Civ.FaithFriction);    // ⭐ 2026-10-03（外交 w2b）—— 61 → 62
-		XWArchive::SerializeSorted(Ar, Civ.OpinionMemory);    // ⭐ 同日（外交 w3）—— 62 → 63
 		XWArchive::SerializeSorted(Ar, Civ.DelegationsSent);  // ⭐ 同日（外交 w3）—— 62 → 63
 		XWArchive::SerializeSorted(Ar, Civ.DealOffers);       // ⭐ 同日（外交 w4）—— 63 → 64（FOpinionMemory 也从 4 类变 8 类）
 		Ar << Civ.Agreements;                                 // ⭐ 同日（外交 w4）—— 63 → 64

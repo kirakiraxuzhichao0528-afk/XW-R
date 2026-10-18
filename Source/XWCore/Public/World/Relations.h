@@ -20,7 +20,7 @@ enum class EDiplomaticState : uint8
 	Num
 };
 
-/** 关系值的来源（w3 / w4）。前 8 项是记账（存在 `FOpinionMemory`，顺序别动），后 4 项是现状（每次现算） */
+/** 关系值的来源（w3 / w4）。`AtWar` 之前的是记账（存在关系网络的国际关系模块，重做落地 1g），从 `AtWar` 起是现状（每次现算） */
 enum class EOpinionSource : uint8
 {
 	WarOnUs = 0,     // 对我宣战
@@ -64,12 +64,12 @@ namespace XWRelations
 	/** Other 的控制区挡不挡 Viewer：敌对的挡，戒备的也挡 */
 	XWCORE_API bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer, const FPerson& Other);
 
-	/** From 对 Toward 的关系值记一笔（w3）：记账项（前 10 项），夹在 ± `OpinionLimit` 里 */
+	/**
+	 * From 对 Toward 的关系值记一笔（w3）：记账项（`AtWar` 之前），写进关系网络的国际关系模块（重做落地 1g）。
+	 * 一类一种：好的（Group Goodwill）存正数、坏的（Grievance）存绝对值，每种夹在 0 ~ `OpinionLimit`；剧情分好事、坏事两种
+	 */
 	XWCORE_API void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value);
 
-	/** 城被打下来易手（不含叛离、迁徙让出）：Loser 对 Conqueror 记「占了我的城」（w3） */
-	XWCORE_API void OnCityConquered(FXWWorld& World, FCivilizationHandle Conqueror, FCivilizationHandle Loser);
-
-	/** 解放（玩家介入 A-1）：原主对解放者记一笔「解放了我的城」 */
-	XWCORE_API void OnCityLiberated(FXWWorld& World, FCivilizationHandle Liberator, FCivilizationHandle Receiver);
+	/** 记账某一类现在算多少（带正负：坏的为负；剧情 = 好事 − 坏事） */
+	XWCORE_API float GetOpinionRecord(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind);
 }

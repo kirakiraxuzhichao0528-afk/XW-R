@@ -181,7 +181,16 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s starts preaching to %s"), *Person->Name, City ? *City->Name : TEXT("?"));
-	if (City) { XWDiplomacy::OnPreachStarted(World, Person->Civilization, City->Civilization); }   // 承诺不对我传教：违约（外交 w4）
+	if (City)   // 世界事件「开始传教」（重做落地 1g，G4）：外交听它查「承诺不对我传教」
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::PreachStarted;
+		E.Person = Handle;
+		E.City = CityHandle;
+		E.Civ = Person->Civilization;
+		E.OtherCiv = City->Civilization;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	return Result;
 }
 

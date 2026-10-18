@@ -1,5 +1,5 @@
 {
- "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方厌战 +1 并扣本国城忠诚度；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落；突袭宣战厌战 +1.5；停战期里能单方面解除戒备",
+ "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落；突袭宣战厌战 +1.5；停战期里能单方面解除戒备",
  "Civs": 2,
  "Peace": true,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.EarlyEmpire" ] } ],
@@ -35,15 +35,13 @@
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "FormalWar" },
   { "Check": "Diplo", "A": 1, "B": 0, "State": "War" },
   { "Check": "Chronicle", "Kind": "WarDeclared", "Count": 1 },
-  { "Check": "Weariness", "Civ": 0, "Above": 0.99, "Below": 1.01 },
+  { "Check": "Weariness", "Civ": 0, "Above": 9.99, "Below": 10.01 },
   { "Check": "Weariness", "Civ": 1, "Below": 0.01 },
   { "Do": "Attack", "Who": "甲A", "Target": "乙A" },
   { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
 
   { "Do": "EndTurn" },
-  { "Check": "Weariness", "Civ": 0, "Above": 1.09, "Below": 1.11 },
-  { "Check": "CityCare", "City": "甲城", "Source": "WarWeariness", "Above": -2.21, "Below": -2.19 },
-  { "Check": "CityCare", "City": "乙城", "Source": "WarWeariness", "Above": -0.01 },
+  { "Check": "Weariness", "Civ": 0, "Above": 8.99, "Below": 9.01 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace", "Expect": "NoOffer" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
@@ -68,11 +66,11 @@
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "EndTurn" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
-  { "Check": "Weariness", "Civ": 0, "Below": 0.01 },
+  { "Check": "Weariness", "Civ": 0, "Above": 0.5, "Below": 2.0 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },
-  { "Check": "Weariness", "Civ": 1, "Above": 1.49, "Below": 1.51 },
+  { "Check": "Weariness", "Civ": 1, "Above": 14.99, "Below": 15.01 },
   { "Check": "Chronicle", "Kind": "WarDeclared", "Count": 2 },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar", "Expect": "WrongState" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "ProposePeace" },

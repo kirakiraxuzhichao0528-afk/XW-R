@@ -322,7 +322,7 @@ namespace
 	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, float DelegationGold, TArray<FXWCommand>& Out)
 	{
 		const float Line = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
-		const bool bWeary = Civ.WarWeariness >= Line;
+		const bool bWeary = Obs.WarWeariness >= Line;   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
 		for (const FObservedCiv& Other : Obs.Others)
 		{
 			if (Other.bTheyOfferPeace)
@@ -330,15 +330,15 @@ namespace
 				const bool bAccept = !Other.bWeDeclared || bWeary;
 				if (const FXWCommand* C = FindAction(Obs.Actions, bAccept ? ECommandVerb::AcceptPeace : ECommandVerb::RejectPeace, Other.Handle))
 				{
-					Order(Out, *C, bAccept ? (Other.bWeDeclared ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.NotOurWar")))
-						: XWText::Fmt(TEXT("Rule.Why.OurWarNotWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1), TEXT("Line"), XWText::Num(Line, 1)));
+					Order(Out, *C, bAccept ? (Other.bWeDeclared ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.NotOurWar")))
+						: XWText::Fmt(TEXT("Rule.Why.OurWarNotWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1), TEXT("Line"), XWText::Num(Line, 1)));
 				}
 			}
 			else if (bWeary && !Other.bWeOfferPeace)
 			{
 				if (const FXWCommand* C = FindAction(Obs.Actions, ECommandVerb::ProposePeace, Other.Handle))
 				{
-					Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Civ.WarWeariness, 1)));
+					Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)));
 				}
 			}
 		}

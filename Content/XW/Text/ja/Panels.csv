@@ -280,7 +280,7 @@ DiploPanel.Vacant,空位
 DiploPanel.ValueGain,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の得
 DiploPanel.ValueLoss,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の損
 DiploPanel.ViewDeal,取引を見る
-DiploPanel.WarConfirm,「{Civ}」に{Kind}する？\n自国の厭戦 +{Weariness}（以後この戦争が 1 ターン続くごとに +{PerTurn}。毎年、厭戦値に応じて自国の各都市の人々の帰属意識が下がる）。「{Civ}」からこちらへの関係値 {OnUs}、他の文明からこちらへ {OnOthers}。両国間の取引の取り決めはすべて破棄され、使節団は引き上げる。
+DiploPanel.WarConfirm,「{Civ}」に{Kind}する？\n自国の人々の絶望 +{Weariness}（以後この戦争が 1 ターン続くごとに +{PerTurn}。絶望は士気と民心を下げる）。「{Civ}」からこちらへの関係値 {OnUs}、他の文明からこちらへ {OnOthers}。両国間の取引の取り決めはすべて破棄され、使節団は引き上げる。
 DiploPanel.WhyAlreadySent,すでに使節団を送っている
 DiploPanel.WhyDemand,こちらから相手への関係値は {Opinion}。{Line}（敵視）に達しないと要求できない
 DiploPanel.WhyFaithConflict,両国の信仰の摩擦がまだ {Line} 以上あり、警戒を解けない

@@ -1,5 +1,5 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
-# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）
+# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）
 # Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
@@ -37,3 +37,16 @@ Anger,Mood,Mood,,Self,,,Yes,40,Grudge
 Terror,Mood,Mood,,Self,,,Yes,40,
 Joy,Mood,Mood,,Self,,,Yes,40,
 Despair,Mood,Mood,,Self,,,Yes,20,
+# 国际关系（1g）：关系值的记账一类一种，Group Goodwill 算加、Grievance 算减；Friction 信仰摩擦。回落由外交做（和平 / 戒备每回合留几成，交战不回落），这里不填
+WarOnUs,Nation,Grievance,,Civilization,,,Yes,,
+WarOnOthers,Nation,Grievance,,Civilization,,,Yes,,
+TookOurCities,Nation,Grievance,,Civilization,,,Yes,,
+MadePeace,Nation,Goodwill,,Civilization,,,Yes,,
+TradedWithUs,Nation,Goodwill,,Civilization,,,Yes,,
+BrokeDeal,Nation,Grievance,,Civilization,,,Yes,,
+DemandedFromUs,Nation,Grievance,,Civilization,,,Yes,,
+RejectedDemand,Nation,Grievance,,Civilization,,,Yes,,
+LiberatedOurCity,Nation,Goodwill,,Civilization,,,Yes,,
+StoryGood,Nation,Goodwill,,Civilization,,,Yes,,
+StoryBad,Nation,Grievance,,Civilization,,,Yes,,
+FaithFriction,Nation,Friction,,Civilization,,,Yes,,

@@ -272,7 +272,6 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	Care.Governance = XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityIdentity, World)   // 头人「本城」、驻军守城「有守军」，都按城主缩放
 		+ (HasDefender(*City, World) ? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonIdentity, World) : 0.0f);
 	Care.Creeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityIdentity"));   // 黄衣之下、蛰伏 2B
-	Care.WarWeariness = XWDiplomacy::GetWearinessIdentity(World, City->Civilization);
 	if (World.IsPlayerControlled(City->Civilization) && City->UnrestGod.IsSet())   // 犹格的城信仰动荡拖着（B-b）
 	{
 		Care.FaithUnrest = -World.FaithParams.YogUnrestIdentityPerYear;
@@ -381,7 +380,7 @@ void TickYearJudge(FXWWorld& World)
 		const FCityCare Care = GetCityCare(CityHandle, World);
 		const TPair<const TCHAR*, float> Cares[] = {
 			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance }, { TEXT("Creeds"), Care.Creeds },
-			{ TEXT("WarWeariness"), Care.WarWeariness }, { TEXT("FaithUnrest"), Care.FaithUnrest } };
+			{ TEXT("FaithUnrest"), Care.FaithUnrest } };
 
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)

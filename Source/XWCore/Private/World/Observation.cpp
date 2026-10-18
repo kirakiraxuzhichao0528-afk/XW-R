@@ -1439,7 +1439,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	// --- 本文明 ---
 	Out.Treasury = Civ->Treasury;
 	Out.Yields = World.ComputeCivilizationYields(CivHandle);
-	Out.WarWeariness = Civ->WarWeariness;
+	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
 	Out.Era = Civ->Progress.Era;
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
@@ -1501,7 +1501,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		O.bWeOfferPeace = PeaceOffered(World, CivHandle, Other);
 		O.bTheyOfferPeace = PeaceOffered(World, Other, CivHandle);
 		O.MyOpinion = XWDiplomacy::ComputeOpinion(World, CivHandle, Other);
-		O.MyFaithFriction = XWDiplomacy::GetFaithFriction(Entities, CivHandle, Other);
+		O.MyFaithFriction = XWDiplomacy::GetFaithFriction(World, CivHandle, Other);
 		TArray<FCityHandle> TheirCities;
 		World.GetCities().GetCitiesOf(Other, TheirCities);
 		for (FCityHandle H : TheirCities)
