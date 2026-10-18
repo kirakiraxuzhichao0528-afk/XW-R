@@ -25,7 +25,7 @@
 | [BASE.Person](../2-Systems/BASE/人.md) | BASE | 在跑 | 重做 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
 | [BASE.Persona](../2-Systems/BASE/人格对抗.md) | BASE | 部分 | 删除 | — | — |  |
 | [BASE.Personality](../2-Systems/BASE/性格.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
-| [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 删除 | — | — | 没有界面展示 |
+| [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Save](../2-Systems/BASE/存档.md) | BASE | 在跑 | 重做 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |
 | [BASE.Shell](../2-Systems/BASE/游戏流程.md) | BASE | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.MainMenu](UI/主菜单.md)、[UI.NewGameWizard](UI/开局向导.md)、[UI.Settings](UI/设置.md) | — |  |
 | [BASE.Stances](../2-Systems/BASE/立场.md) | BASE | 部分 | 保留 | — | — |  |
