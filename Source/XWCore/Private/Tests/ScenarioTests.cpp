@@ -880,6 +880,20 @@ namespace XWScenario
 			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in Friction")); return true; }
 			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.CivList[From]), TEXT("FaithFriction"), FNetNode::Of(Run.CivList[Toward]), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));   // 国际关系（重做落地 1g）
 		}
+		else if (Do == TEXT("Net"))
+		{
+			// 写一条人对人的关系（重做落地 1e-4 场景用）：{"Do":"Net","Who":"甲A","Kind":"Hatred","Target":"乙仇","Value":80}；
+			// 数值种类设成 Value（0~100），身份种类 Value > 0 设上、否则撤掉；事由 Scenario
+			const FPersonHandle From = Run.Get(Who), To = Run.Get(S.GetStringField(TEXT("Target")));
+			const FName Kind(*S.GetStringField(TEXT("Kind")));
+			const float Value = (float)S.GetNumberField(TEXT("Value"));
+			const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+			FString Why;
+			const bool bOk = !Def ? false : Def->bLabel
+				? XWNetwork::SetLabel(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value > 0.0f, TEXT("Scenario"), FNetNode(), &Why)
+				: XWNetwork::SetValue(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value, TEXT("Scenario"), FNetNode(), &Why);
+			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("Net %s: %s"), *Kind.ToString(), Def ? *Why : TEXT("unknown kind"))); }
+		}
 		else if (Do == TEXT("StoryOpinion"))
 		{
 			// 剧情的后果「改关系值」（重做落地 1g：信仰摩擦封顶 100 后，用它把关系压到敌视）：{"Do":"StoryOpinion","From":1,"Toward":0,"Value":-30}

@@ -1,0 +1,45 @@
+{
+ "Name": "f-6 战斗看关系（重做落地 1e-4，2026-10-18 用户定加）：打开规则兜底。① 甲乙交战，乙弱（神性 60）、乙仇（神性 300）隔 2 格算一群，要 4 人才打：甲A、甲B、甲C、甲D 都在旁边、都恨乙仇（仇恨 80，过仇人线 30）——照「先打血少的」会打乙弱，看关系就先打乙仇：有人出手（甲B），乙弱神性不变、乙仇掉了（打不着乙仇的人往乙仇走，不改打乙弱）。② 甲伤倒在甲城南边 3 格，附近没敌人；甲近离他 1 格、和他没交情，甲友离他 4 格、是他的挚友（好感 80）——救人先派在乎他的甲友，不派甲近；甲友走过去要几回合，8 回合内救回",
+ "Systems": ["DRIVE.RuleAI", "BASE.Combat", "BASE.Bonds"],
+ "Civs": 2,
+ "RuleAI": true,
+ "Cities": [
+  {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
+  {"Name": "乙城", "Civ": 1, "Tile": [40, 25]}
+ ],
+ "People": [
+  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "乙弱", "Civ": 1, "Tile": [20, 10], "Divinity": 60},
+  {"Id": "乙仇", "Civ": 1, "Tile": [22, 10], "Divinity": 300},
+  {"Id": "甲A", "Civ": 0, "Tile": [21, 10], "Divinity": 100},
+  {"Id": "甲B", "Civ": 0, "Tile": [21, 11], "Divinity": 100},
+  {"Id": "甲C", "Civ": 0, "Tile": [22, 9], "Divinity": 100},
+  {"Id": "甲D", "Civ": 0, "Tile": [22, 11], "Divinity": 100},
+  {"Id": "甲伤", "Civ": 0, "Tile": [5, 8], "Divinity": 50},
+  {"Id": "甲近", "Civ": 0, "Tile": [4, 8], "Divinity": 100},
+  {"Id": "甲友", "Civ": 0, "Tile": [9, 8], "Divinity": 100}
+ ],
+ "Steps": [
+  {"Do": "Governor", "City": "甲城", "Who": "甲王"},
+  {"Do": "Governor", "City": "乙城", "Who": "乙王"},
+  {"Do": "Net", "Who": "甲A", "Kind": "Hatred", "Target": "乙仇", "Value": 80},
+  {"Do": "Net", "Who": "甲B", "Kind": "Hatred", "Target": "乙仇", "Value": 80},
+  {"Do": "Net", "Who": "甲C", "Kind": "Hatred", "Target": "乙仇", "Value": 80},
+  {"Do": "Net", "Who": "甲D", "Kind": "Hatred", "Target": "乙仇", "Value": 80},
+  {"Do": "Net", "Who": "甲友", "Kind": "Affection", "Target": "甲伤", "Value": 80},
+  {"Do": "Net", "Who": "甲友", "Kind": "BestFriend", "Target": "甲伤", "Value": 1},
+  {"Do": "Hurt", "Who": "甲伤", "Amount": 999},
+  {"Check": "Downed", "Who": "甲伤"},
+  {"Do": "EndTurn"},
+  {"Check": "LogHas", "Who": "甲B", "Verb": "Attack", "Source": "Rule", "Ok": true},
+  {"Check": "Divinity", "Who": "乙弱", "Above": 59.99, "Below": 60.01},
+  {"Check": "Divinity", "Who": "乙仇", "Below": 300},
+  {"Do": "EndTurn", "Times": 7},
+  {"Check": "LogHas", "Verb": "RescueFallen", "Source": "Rule", "Ok": true},
+  {"Check": "LogHas", "Who": "甲友", "Verb": "RescueFallen", "Source": "Rule", "Ok": true},
+  {"Check": "LogHas", "Who": "甲近", "Verb": "RescueFallen", "Has": false},
+  {"Check": "Dead", "Who": "甲伤", "Is": false},
+  {"Check": "Conservation"}
+ ]
+}

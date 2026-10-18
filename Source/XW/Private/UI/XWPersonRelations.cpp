@@ -17,71 +17,71 @@
 
 namespace
 {
-	constexpr int32 CaredShown = 8;
-	constexpr int32 GrudgesShown = 5;
-	constexpr float ShownAtLeast = 0.5f;   // 低于这个的数不列（四舍五入后是 0）
+	constexpr int32 RelCaredShown = 8;
+	constexpr int32 RelGrudgesShown = 5;
+	constexpr float RelShownAtLeast = 0.5f;   // 低于这个的数不列（四舍五入后是 0）
 
-	FString KindName(FName Kind)
+	FString RelKindName(FName Kind)
 	{
 		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
 		return Def && !Def->Name.IsEmpty() ? Def->Name : Kind.ToString();
 	}
 
 	/** 事由的文字（文字表 RelationReason.<Id>）；缺了显示英文 Id */
-	FString ReasonName(FName Reason)
+	FString RelReasonName(FName Reason)
 	{
 		const FString Key = FString(TEXT("RelationReason.")) + Reason.ToString();
 		return XWText::Has(*Key) ? XWText::Str(*Key) : Reason.ToString();
 	}
 
-	FText Amount(float V)
+	FText RelAmount(float V)
 	{
 		return FMath::Abs(V) < 1.0f && V != 0.0f ? XWText::Signed(V, 1) : XWText::Signed(V, 0);
 	}
 
 	/** 一笔来源写成一行：「第 3~9 回合 · 并肩作战 · 信任 +6（某某）」 */
-	FString DescribeSource(const FXWWorld& World, const FRelationSource& S, FNetNode Target)
+	FString RelDescribeSource(const FXWWorld& World, const FRelationSource& S, FNetNode Target)
 	{
 		const FRelationKindDef* Def = XWNetwork::FindKind(S.Kind);
 		const FString What = Def && Def->bLabel
-			? XWText::Fmt(S.Delta > 0.0f ? TEXT("PersonPanel.RelLabelOn") : TEXT("PersonPanel.RelLabelOff"), TEXT("Kind"), FText::FromString(KindName(S.Kind)))
-			: KindName(S.Kind) + TEXT(" ") + Amount(S.Delta).ToString();
+			? XWText::Fmt(S.Delta > 0.0f ? TEXT("PersonPanel.RelLabelOn") : TEXT("PersonPanel.RelLabelOff"), TEXT("Kind"), FText::FromString(RelKindName(S.Kind)))
+			: RelKindName(S.Kind) + TEXT(" ") + RelAmount(S.Delta).ToString();
 		const FString By = S.By.IsSet() && S.By != Target ? XWText::Fmt(TEXT("PersonPanel.RelBy"), TEXT("Name"), FText::FromString(XWNetwork::GetNodeName(World, S.By))) : FString();
 		return S.SinceTurn != S.Turn
-			? XWText::Fmt(TEXT("PersonPanel.RelWhyRange"), TEXT("From"), XWText::Int(S.SinceTurn), TEXT("To"), XWText::Int(S.Turn), TEXT("Reason"), FText::FromString(ReasonName(S.Reason)), TEXT("What"), FText::FromString(What), TEXT("By"), FText::FromString(By))
-			: XWText::Fmt(TEXT("PersonPanel.RelWhyOne"), TEXT("Turn"), XWText::Int(S.Turn), TEXT("Reason"), FText::FromString(ReasonName(S.Reason)), TEXT("What"), FText::FromString(What), TEXT("By"), FText::FromString(By));
+			? XWText::Fmt(TEXT("PersonPanel.RelWhyRange"), TEXT("From"), XWText::Int(S.SinceTurn), TEXT("To"), XWText::Int(S.Turn), TEXT("Reason"), FText::FromString(RelReasonName(S.Reason)), TEXT("What"), FText::FromString(What), TEXT("By"), FText::FromString(By))
+			: XWText::Fmt(TEXT("PersonPanel.RelWhyOne"), TEXT("Turn"), XWText::Int(S.Turn), TEXT("Reason"), FText::FromString(RelReasonName(S.Reason)), TEXT("What"), FText::FromString(What), TEXT("By"), FText::FromString(By));
 	}
 
 	/** 一个人那一行：名字（已故）、身份、最强的几种情感 */
-	FString DescribePerson(const FXWWorld& World, const FRelationTie& Tie, int32 Emotions)
+	FString RelDescribePerson(const FXWWorld& World, const FRelationTie& Tie, int32 Emotions)
 	{
 		FString S = XWNetwork::GetNodeName(World, Tie.Target);
 		if (!World.GetEntities().FindPerson(Tie.Target.AsPerson())) { S += XWText::Str(TEXT("PersonPanel.RelDead")); }
 		TArray<FString> Labels;
-		for (const FName& L : Tie.Labels) { Labels.Add(KindName(L)); }
+		for (const FName& L : Tie.Labels) { Labels.Add(RelKindName(L)); }
 		if (Labels.Num() > 0) { S += TEXT(" · ") + FString::Join(Labels, *XWText::Str(TEXT("Common.ListSep"))); }
 		TArray<const FRelationValue*> Values;
 		for (const FRelationValue& V : Tie.Values)
 		{
 			const FRelationKindDef* Def = XWNetwork::FindKind(V.Kind);
-			if (Def && Def->Module == ERelationModule::Emotion && V.Value >= ShownAtLeast) { Values.Add(&V); }
+			if (Def && Def->Module == ERelationModule::Emotion && V.Value >= RelShownAtLeast) { Values.Add(&V); }
 		}
 		Values.Sort([](const FRelationValue& A, const FRelationValue& B) { return A.Value > B.Value; });
 		for (int32 I = 0; I < FMath::Min(Emotions, Values.Num()); ++I)
 		{
-			S += TEXT(" · ") + KindName(Values[I]->Kind) + TEXT(" ") + XWText::Num(Values[I]->Value).ToString();
+			S += TEXT(" · ") + RelKindName(Values[I]->Kind) + TEXT(" ") + XWText::Num(Values[I]->Value).ToString();
 		}
 		return S;
 	}
 
-	FXWRelationRow MakeRow(const FXWWorld& World, const FRelationTie& Tie, bool bWithWhy)
+	FXWRelationRow RelMakeRow(const FXWWorld& World, const FRelationTie& Tie, bool bWithWhy)
 	{
 		FXWRelationRow Row;
 		Row.Person = Tie.Target.AsPerson();
-		Row.Line = DescribePerson(World, Tie, bWithWhy ? 3 : 1);
+		Row.Line = RelDescribePerson(World, Tie, bWithWhy ? 3 : 1);
 		if (bWithWhy)
 		{
-			for (int32 I = Tie.Recent.Num() - 1; I >= 0; --I) { Row.Why.Add(DescribeSource(World, Tie.Recent[I], Tie.Target)); }   // 新的在前
+			for (int32 I = Tie.Recent.Num() - 1; I >= 0; --I) { Row.Why.Add(RelDescribeSource(World, Tie.Recent[I], Tie.Target)); }   // 新的在前
 		}
 		return Row;
 	}
@@ -107,7 +107,7 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 	{
 		if (K.Module != ERelationModule::Mood) { continue; }
 		const float V = XWNetwork::Get(World, Me, K.Id, Self);
-		if (V >= ShownAtLeast) { Moods.Add(KindName(K.Id) + TEXT(" ") + XWText::Num(V).ToString()); }
+		if (V >= RelShownAtLeast) { Moods.Add(RelKindName(K.Id) + TEXT(" ") + XWText::Num(V).ToString()); }
 	}
 	Out.MoodLine = Moods.Num() > 0 ? XWText::Fmt(TEXT("PersonPanel.RelMoods"), TEXT("List"), FText::FromString(FString::Join(Moods, TEXT(" · ")))) : XWText::Str(TEXT("PersonPanel.RelNoMood"));
 
@@ -125,7 +125,7 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 	{
 		for (const FRelationTie& Tie : Book->Ties)
 		{
-			if (Tie.Target.Kind == ENetNodeKind::Civilization && Tie.Target != OwnCiv && Tie.Get(TEXT("Identification")) >= ShownAtLeast) { Out.StanceLines.Add(IdentityLine(Tie.Target)); }
+			if (Tie.Target.Kind == ENetNodeKind::Civilization && Tie.Target != OwnCiv && Tie.Get(TEXT("Identification")) >= RelShownAtLeast) { Out.StanceLines.Add(IdentityLine(Tie.Target)); }
 		}
 	}
 	auto LoyaltyLine = [&](FPersonHandle Lord, const TCHAR* RoleKey)
@@ -140,7 +140,7 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 	{
 		for (const FRelationTie& Tie : Book->Ties)
 		{
-			if (Tie.Target.Kind != ENetNodeKind::God || Tie.Get(TEXT("Faith")) < ShownAtLeast) { continue; }
+			if (Tie.Target.Kind != ENetNodeKind::God || Tie.Get(TEXT("Faith")) < RelShownAtLeast) { continue; }
 			Out.StanceLines.Add(XWText::Fmt(TEXT("PersonPanel.RelFaith"), TEXT("God"), FText::FromString(XWNetwork::GetNodeName(World, Tie.Target)), TEXT("Value"), XWText::Num(Tie.Get(TEXT("Faith"))),
 				TEXT("Main"), FText::FromString(Tie.Target.AsGod() == P->MainGod ? XWText::Str(TEXT("PersonPanel.RelMainGod")) : FString())));
 		}
@@ -160,18 +160,18 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 	auto Pick = [&](TFunction<float(const FScored&)> Score, int32 Count, TArray<FXWRelationRow>& OutRows)
 	{
 		TArray<const FScored*> Sorted;
-		for (const FScored& S : People) { if (Score(S) >= ShownAtLeast) { Sorted.Add(&S); } }
+		for (const FScored& S : People) { if (Score(S) >= RelShownAtLeast) { Sorted.Add(&S); } }
 		Sorted.StableSort([&Score](const FScored& A, const FScored& B) { return Score(A) > Score(B); });   // 同分按第一次交集的先后
 		for (int32 I = 0; I < FMath::Min(Count, Sorted.Num()); ++I)
 		{
-			OutRows.Add(MakeRow(World, *Sorted[I]->Tie, true));
+			OutRows.Add(RelMakeRow(World, *Sorted[I]->Tie, true));
 			Listed.Add(Sorted[I]->Tie);
 		}
 	};
-	Pick([](const FScored& S) { return S.Care; }, CaredShown, Out.Cared);
-	Pick([](const FScored& S) { return S.Grudge; }, GrudgesShown, Out.Grudges);
+	Pick([](const FScored& S) { return S.Care; }, RelCaredShown, Out.Cared);
+	Pick([](const FScored& S) { return S.Grudge; }, RelGrudgesShown, Out.Grudges);
 	for (const FScored& S : People)
 	{
-		if (!Listed.Contains(S.Tie)) { Out.Others.Add(MakeRow(World, *S.Tie, false)); }
+		if (!Listed.Contains(S.Tie)) { Out.Others.Add(RelMakeRow(World, *S.Tie, false)); }
 	}
 }
