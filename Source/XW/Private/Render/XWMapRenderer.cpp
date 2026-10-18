@@ -31,6 +31,36 @@
 // 像素地块（L-1）
 #include "Engine/Texture2D.h"
 #include "Misc/CommandLine.h"
+// 像素化后处理（L-2）
+#include "Components/PostProcessComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+	void OnXWPixelPostCVarChanged(IConsoleVariable*);
+
+	TAutoConsoleVariable<int32> CVarXWPixelPost(
+		TEXT("XW.Look.Pixel"), -1,
+		TEXT("Pixel post process on the map: -1 follows the renderer setting, 0 off, 1 on"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
+
+	TAutoConsoleVariable<float> CVarXWPixelBlock(
+		TEXT("XW.Look.PixelBlock"), 0.0f,
+		TEXT("Pixel post block size in screen pixels (0 = renderer setting)"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
+
+	void OnXWPixelPostCVarChanged(IConsoleVariable*)
+	{
+		for (TObjectIterator<AXWMapRenderer> It; It; ++It)
+		{
+			if (!It->IsTemplate() && It->GetWorld())
+			{
+				It->ApplyPixelPost();
+			}
+		}
+	}
+}
 
 namespace
 {
@@ -157,7 +187,47 @@ AXWMapRenderer::AXWMapRenderer()
 	PixelRiverComponent->SetCastShadow(false);
 	PixelRiverComponent->bUseAsyncCooking = false;
 
+	// 像素化后处理（L-2）：不限范围、优先级压过观感关卡里的体积
+	PixelPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("PixelPost"));
+	PixelPostComponent->SetupAttachment(RootComponent);
+	PixelPostComponent->bUnbound = true;
+	PixelPostComponent->Priority = 100.0f;
+	PixelPostComponent->bEnabled = false;
+
 	SetupMarkerLayers();
+}
+
+void AXWMapRenderer::ApplyPixelPost()
+{
+	if (!PixelPostComponent)
+	{
+		return;
+	}
+	const int32 Override = CVarXWPixelPost.GetValueOnGameThread();
+	const bool bOn = Override >= 0 ? Override > 0 : bPixelPost;
+	if (bOn && !PixelPostMaterial)
+	{
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWArtStylePixelPost.M_XWArtStylePixelPost"));
+		if (!Base)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Pixel post material missing (run Scripts/create_xw_art_style_materials.py)"));
+			PixelPostComponent->bEnabled = false;
+			return;
+		}
+		PixelPostMaterial = UMaterialInstanceDynamic::Create(Base, this);
+		PixelPostComponent->Settings.AddBlendable(PixelPostMaterial, 1.0f);
+	}
+	if (PixelPostMaterial)
+	{
+		const float BlockOverride = CVarXWPixelBlock.GetValueOnGameThread();
+		PixelPostMaterial->SetScalarParameterValue(TEXT("BlockPx"), BlockOverride > 0.0f ? BlockOverride : PixelBlockPx);
+		PixelPostMaterial->SetVectorParameterValue(TEXT("InkColor"), PixelInkColor);
+		PixelPostMaterial->SetScalarParameterValue(TEXT("SepLow"), PixelSepLow);
+		PixelPostMaterial->SetScalarParameterValue(TEXT("SepHigh"), PixelSepHigh);
+		PixelPostMaterial->SetScalarParameterValue(TEXT("CreaseStrength"), PixelCreaseStrength);
+	}
+	PixelPostComponent->bEnabled = bOn;
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel post %s"), bOn ? TEXT("on") : TEXT("off"));
 }
 
 bool AXWMapRenderer::UsePixelTerrain() const
@@ -246,6 +316,7 @@ void AXWMapRenderer::ToggleLayer(int32 LayerIndex)
 void AXWMapRenderer::BeginPlay()
 {
 	Super::BeginPlay();
+	ApplyPixelPost();
 
 	// 程序化网格的数据理论上会随关卡复制进 PIE。
 	// 万一没有（或这个 Actor 是手放进关卡的），就按自身记录的参数重建一张，
@@ -2596,6 +2667,16 @@ void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChang
 		if (ApplyWaterPreset(XWWaterPreset))
 		{
 			RegenerateFromStoredParams();
+		}
+	}
+
+	// 像素化参数改了就刷新（不重建地图）
+	if (const FProperty* Prop = PropertyChangedEvent.MemberProperty)
+	{
+		const FString PropName = Prop->GetName();
+		if (PropName == TEXT("bPixelPost") || PropName.StartsWith(TEXT("Pixel")))
+		{
+			ApplyPixelPost();
 		}
 	}
 

@@ -132,10 +132,12 @@ float3 col = SceneTextureLookup(uv, PPI_PostProcessInput0, false).rgb;
 float d = SceneTextureLookup(uv, PPI_SceneDepth, false).r;
 float3 n = SceneTextureLookup(uv, PPI_WorldNormal, false).rgb;
 bool bg = d > BackgroundDepth;
+// 单层水（着色模型 10）不描墨线：水面的波纹与透出的海底格子会被当成边，满屏黑点
+bool water = abs(SceneTextureLookup(uv, PPI_ShadingModelID, false).r - 10.0) < 0.5;
 
 // 墨线：四个正方向各 1 格、四个斜方向 0.8 格（权重 0.82）；线落在离镜头近的一侧
 float stroke = 0;
-if (!bg)
+if (!bg && !water)
 {
     float2 dirs[8] = { float2(1,0), float2(-1,0), float2(0,1), float2(0,-1),
                        float2(0.8,0.8), float2(-0.8,0.8), float2(0.8,-0.8), float2(-0.8,-0.8) };
@@ -176,7 +178,7 @@ const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 }
 int2 bi = int2(fmod(cellId, 4.0));
 float dth = bayer[bi.y * 4 + bi.x] / 16.0 - 0.5;
 col = floor(saturate(col) * 63.0 + 0.5 + dth * 0.15) / 63.0;
-return col + 0 * (DepthTex.r + NormalTex.r + ColorTex.r);
+return col + 0 * (DepthTex.r + NormalTex.r + ColorTex.r + ShadingTex.r);
 '''
 
 mat, path = new_material('M_XWArtStylePixelPost')
@@ -184,7 +186,7 @@ mat.set_editor_property('material_domain', unreal.MaterialDomain.MD_POST_PROCESS
 mat.set_editor_property('blendable_location', unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
 c = custom_node(mat, PIXEL_HLSL,
                 ['BlockPx', 'BackgroundDepth', 'SepLow', 'SepHigh', 'CreaseStrength', 'InkColor',
-                 'DepthTex', 'NormalTex', 'ColorTex'],
+                 'DepthTex', 'NormalTex', 'ColorTex', 'ShadingTex'],
                 unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 scalar(mat, c, 'BlockPx', 3.0, -400)
 scalar(mat, c, 'BackgroundDepth', 100000.0, -330)
@@ -193,7 +195,7 @@ scalar(mat, c, 'SepHigh', 0.06, -190)
 scalar(mat, c, 'CreaseStrength', 0.075, -120)
 vector(mat, c, 'InkColor', (0.157, 0.141, 0.169, 1.0), -50)          # 溪间四时的墨色 #28242b
 y = 100
-for name, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('NormalTex', 'PPI_WORLD_NORMAL'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0')]:
+for name, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('NormalTex', 'PPI_WORLD_NORMAL'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('ShadingTex', 'PPI_SHADING_MODEL_ID')]:
     t = mel.create_material_expression(mat, unreal.MaterialExpressionSceneTexture, -900, y)
     t.set_editor_property('scene_texture_id', getattr(unreal.SceneTextureId, tid))
     mel.connect_material_expressions(t, 'Color', c, name)

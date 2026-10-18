@@ -166,10 +166,10 @@ public:
 	// --- 像素地块（2026-10-18，计划 `5-Flow/Plans/像素化3D落地.md` L-1；美术总纲 A0-02 / A1-01）---------
 	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱 + 像素地表混合（`M_XWPixelTerrain`）；
 	// 河流画在地表上 + 沿边一条薄水面，不再凿穿地块。水面、地貌装饰、城市模型照旧。
-	// 命令行 `-XWPixelTerrain` 也能打开（截图用）。默认关，验收后再定。
+	// 默认开（用户 2026-10-18 看过对比图后定）；要看回 KayKit 叠块就在面板上关掉。命令行 `-XWPixelTerrain` 强制开。
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "启用像素地块"))
-	bool bPixelTerrain = false;
+	bool bPixelTerrain = true;
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "1 像素 = 几厘米", ClampMin = "0.5"))
 	float PixelTerrainPixelCm = 4.0f;
@@ -189,6 +189,33 @@ public:
 
 	/** 属性或命令行任一打开即走像素地块 */
 	bool UsePixelTerrain() const;
+
+	// --- 像素化后处理（2026-10-18，L-2；美术总纲 A0-02）---------------------------------
+	// 渲染器自带一个不限范围的后处理组件，挂 `M_XWArtStylePixelPost`（移植溪间四时，MIT）：
+	// 按块取样、墨线（轮廓 + 深度分离 + 弱折痕，线落在近的一侧、只压暗）、色阶 + 4×4 Bayer。
+	// 叠在观感关卡的后处理之后；界面不受影响。控制台 `XW.Look.Pixel -1/0/1`、`XW.Look.PixelBlock <n>` 临时覆盖。
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "启用像素化"))
+	bool bPixelPost = true;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "格子大小（屏幕像素）", ClampMin = "1", ClampMax = "12"))
+	float PixelBlockPx = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "墨色"))
+	FLinearColor PixelInkColor = FLinearColor(0.157f, 0.141f, 0.169f);
+
+	/** 相对深度差从多少开始描线、到多少画满 */
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "深度分离起点", ClampMin = "0"))
+	float PixelSepLow = 0.02f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "深度分离画满", ClampMin = "0"))
+	float PixelSepHigh = 0.06f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "折痕强度", ClampMin = "0", ClampMax = "1"))
+	float PixelCreaseStrength = 0.075f;
+
+	/** 按上面的参数（与控制台覆盖）开关并刷新像素化后处理 */
+	void ApplyPixelPost();
 
 	/**
 	 * 地块缩放 —— 也就是**格子之间留多少缝**。
@@ -699,6 +726,13 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> PixelTerrainMaterial;
+
+	/** 像素化后处理（L-2）：不限范围，挂 `M_XWArtStylePixelPost` 的动态实例 */
+	UPROPERTY()
+	TObjectPtr<class UPostProcessComponent> PixelPostComponent;
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInstanceDynamic> PixelPostMaterial;
 
 	/** 生成像素地块与河流水面；高度层与坡向由 BuildKayKitTiles 从模拟层取好传进来 */
 	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,
