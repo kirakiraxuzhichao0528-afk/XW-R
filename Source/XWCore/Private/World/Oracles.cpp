@@ -401,7 +401,6 @@ namespace
 					FPerson* Person = World.GetEntities().FindPerson(Q);
 					if (!Person || Person->bProtagonist || Person->MainGod != Own) { continue; }   // 门之钥不改信（C-1b）
 					XWStances::SetBelief(World, Q, Heretic, TEXT("Purge"));   // 立场入口（重做落地 1c）
-					Person->ConversionTurns = 0;
 					++Converted;
 				}
 				const FGod* HereticGod = World.GetGods().Find(Heretic);

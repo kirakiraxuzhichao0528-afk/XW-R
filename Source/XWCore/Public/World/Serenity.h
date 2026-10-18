@@ -211,7 +211,7 @@ namespace XWSerenity
 	XWCORE_API float GetRequiredSerenity(int32 Population);
 
 	/**
-	 * 这座城生一个失控者（ER-6-11d d1-g）：取市民数组里第一个站得起来、没失控、不是化身的人，
+	 * 这座城生一个失控者（ER-6-11d d1-g）：Who 给了就是他，否则取站得起来、没失控、不是化身的人里心气最低的（重做落地 1h），
 	 * 出城（人口 −1）、站到本城领地里随机一格能站的空地（不含市中心），当场动手一次（`XWCombat::RogueAct`）。
 	 * 城里只剩一个人、或领地里没有空地，就不生。
 	 * @return 失控的人；没生返回空句柄

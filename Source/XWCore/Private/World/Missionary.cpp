@@ -16,6 +16,7 @@
 #include "Movement/MovementRules.h"
 #include "World/CityDefense.h"
 #include "World/Creeds.h"
+#include "World/Wonders.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
@@ -131,7 +132,10 @@ float GetKeep(const FXWWorld& World, FPersonHandle Handle)
 	if (!Person || Person->IsMonster()) { return 0.0f; }
 	const FFaithParams& Params = World.FaithParams;
 	const int32 Index = FMath::Clamp((int32)Person->Rank, 0, (int32)UE_ARRAY_COUNT(Params.KeepByRank) - 1);   // 神按准神
-	const float Base = Params.KeepByRank[Index];
+	// 以信仰度为底、序列做系数（重做落地 1h，C0-13）；序列曲线第 3 步搬进序列表（C1-13）
+	const FGodHandle Main = XWStances::GetMainGod(World, Handle);
+	const float Faith = Main.IsSet() ? XWStances::GetFaith(World, Handle, Main) : Params.KeepFaithlessFaith;
+	const float Base = Params.KeepByRank[Index] * Faith / FMath::Max(1.0f, Params.KeepFaithPivot);
 	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("KeepPercent"))   // 信条 · 缓行 / 万径（ER-6-11f b3）
 		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
 	return (IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base) * FMath::Max(0.0f, 1.0f + Percent / 100.0f)
@@ -220,7 +224,6 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	for (FPersonHandle H : Converts)
 	{
 		XWStances::SetBelief(World, H, God, TEXT("Preached"));   // 立场入口（重做落地 1c）
-		World.GetEntities().FindPerson(H)->ConversionTurns = 0;
 	}
 	const int32 Converted = Converts.Num();
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
@@ -270,19 +273,20 @@ FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return FGodHandle(); }
-	TArray<TPair<FGodHandle, int32>> Counts;
+	TArray<TPair<FGodHandle, float>> Counts;   // 按信仰度加总（重做落地 1h，C0-13）：只算主信这位神的人
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->MainGod.IsSet()) { continue; }
+		const float Faith = XWStances::GetFaith(World, H, P->MainGod);
 		bool bFound = false;
-		for (TPair<FGodHandle, int32>& C : Counts) { if (C.Key == P->MainGod) { ++C.Value; bFound = true; break; } }
-		if (!bFound) { Counts.Emplace(P->MainGod, 1); }
+		for (TPair<FGodHandle, float>& C : Counts) { if (C.Key == P->MainGod) { C.Value += Faith; bFound = true; break; } }
+		if (!bFound) { Counts.Emplace(P->MainGod, Faith); }
 	}
 	FGodHandle Best;
-	int32 BestCount = 0;
+	float BestCount = 0.0f;
 	bool bTie = false;
-	for (const TPair<FGodHandle, int32>& C : Counts)
+	for (const TPair<FGodHandle, float>& C : Counts)
 	{
 		if (C.Value > BestCount) { Best = C.Key; BestCount = C.Value; bTie = false; }
 		else if (C.Value == BestCount) { bTie = true; }
@@ -391,22 +395,66 @@ int32 TickPassiveSpread(FXWWorld& World)
 		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetRandom(EXWRandom::Faith).FRand();
 		if (Roll >= Chance) { continue; }
 
-		// 转一个不信这位神、守信最低的人（同分按句柄序）
+		// 转一个不信这位神的人：守信低、对那位神所在文明认同高的先（重做落地 1h；同分按句柄序）
+		const FGod* TopGod = World.GetGods().Find(Top->Key);
+		const FCivilizationHandle GodCiv = TopGod ? TopGod->PrimaryBeliever : FCivilizationHandle();
 		FPersonHandle Pick;
 		float PickKeep = TNumericLimits<float>::Max();
 		for (FPersonHandle H : Target->Citizens)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster() || Person->bProtagonist || Person->MainGod == Top->Key) { continue; }   // 门之钥不改信（C-1b）
-			const float Keep = GetKeep(World, H);
+			const float Identity = XWStances::GetIdentity(World, H, GodCiv);
+			const float Keep = GetKeep(World, H) * FMath::Max(0.0f, 1.0f - P.PassiveIdentityPull * Identity / 100.0f);
 			if (Keep < PickKeep || (Keep == PickKeep && H.Index < Pick.Index)) { Pick = H; PickKeep = Keep; }
 		}
 		if (FPerson* Person = World.GetEntities().FindPerson(Pick))
 		{
 			XWStances::SetBelief(World, Pick, Top->Key, TEXT("Unrest"));   // 立场入口（重做落地 1c）
-			Person->ConversionTurns = 0;
 			++Converted;
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s under faith pressure from nearby cities, %s converted (pressure %.1f, chance %.0f%%)"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);
+		}
+	}
+	return Converted;
+}
+
+int32 TickConversion(FXWWorld& World)
+{
+	int32 Converted = 0;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // 注册表序 —— 确定性
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		if (!Civ || !Civ->PrimaryGod.IsSet()) { continue; }
+		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees())) { continue; }
+
+		const FDistrict* HolySite = nullptr;
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+		for (FDistrictHandle D : Districts)
+		{
+			const FDistrict* District = World.GetDistricts().Find(D);
+			if (District && District->Type == EDistrictType::HolySite) { HolySite = District; break; }
+		}
+		if (!HolySite) { continue; }
+
+		// 巨石阵（9-c 重写）：文明6 送大预言家去传信仰，本作对应的就是皈依
+		const float PerTurn = XWWonder::CivHas(World, City->Civilization, TEXT("Stonehenge"))
+			? World.WonderParams.StonehengeConversionFaithPerTurn : World.FaithParams.ConversionFaithPerTurn;
+		const TArray<FPersonHandle> Specialists = HolySite->Specialists;   // 名单序 —— 确定性
+		for (FPersonHandle Specialist : Specialists)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(Specialist);
+			if (!Person || Person->IsMonster() || Person->MainGod.IsSet()) { continue; }
+			const float Faith = XWStances::AddFaith(World, Specialist, Civ->PrimaryGod, PerTurn, TEXT("Converted"));   // 立场入口：到 50 由立场改信
+			if (World.GetEntities().FindPerson(Specialist)->MainGod != Civ->PrimaryGod) { continue; }
+			++Converted;
+			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s served as a specialist at the altar (faith %.0f) and converted to %s."),
+				*Person->Name, Faith, God ? *God->Name : TEXT("?"));
 		}
 	}
 	return Converted;

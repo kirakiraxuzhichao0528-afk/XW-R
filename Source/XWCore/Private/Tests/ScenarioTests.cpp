@@ -5,6 +5,7 @@
 // 格式见规格 12「场景测试」。
 
 #include "Misc/AutomationTest.h"
+#include "World/Stances.h"
 #include "World/BattleState.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
@@ -354,8 +355,9 @@ namespace XWScenario
 			int32 FaithCiv = -2;   // 信仰：文明序号 = 信那个文明的神；-1 = 没信仰；不写 = 不动（ER-6-11e b）
 			if (O.TryGetNumberField(TEXT("Faith"), FaithCiv))
 			{
-				if (FaithCiv < 0) { P.MainGod = FGodHandle(); }
-				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { P.MainGod = FC->PrimaryGod; }
+				// 走立场入口（重做落地 1h）：信仰度与主信一起写，守信、主流信仰读的是信仰度
+				if (FaithCiv < 0) { XWStances::SetBelief(Run.World, H, FGodHandle(), TEXT("Scenario")); }
+				else if (const FCivilization* FC = Civs.IsValidIndex(FaithCiv) ? Run.World.GetEntities().FindCivilization(Civs[FaithCiv]) : nullptr) { XWStances::SetBelief(Run.World, H, FC->PrimaryGod, TEXT("Scenario")); }
 				else { Run.Errors.Add(Run.Name + TEXT(": bad civ index in Faith")); return false; }
 			}
 			const TSharedPtr<FJsonObject>* Growth = nullptr;   // 成长直接写（{"智力":1.2}；ER-6-11g a）
@@ -1709,7 +1711,7 @@ namespace XWScenario
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return; }
-			P->MainGod = FC ? FC->PrimaryGod : FGodHandle();
+			XWStances::SetBelief(Run.World, Run.Get(Who), FC ? FC->PrimaryGod : FGodHandle(), TEXT("Scenario"));   // 走立场入口（重做落地 1h）
 		}
 		else if (Do == TEXT("Purge") || Do == TEXT("Migrate"))
 		{

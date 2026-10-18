@@ -36,15 +36,6 @@ enum class EProjectKind : uint8
 XWCORE_API const TCHAR* GetProjectKindName(EProjectKind Kind);
 XWCORE_API const TCHAR* GetProjectKindId(EProjectKind Kind);   // 英文 Id（日语版 T-1a）
 
-/** 区域项目的可调参数（数值在 `Params.csv` 的 Project 段） */
-struct FProjectParams
-{
-	// 数值全在 `Content/XW/Data/Params.csv` 的 Project 段（ER-6-10D D-6），这里只有字段与说明
-
-	/** 皈依要当满几回合专家（核定表 B2：6 回合；有巨石阵见 FWonderParams） */
-	int32 ConversionTurnsNeeded;
-};
-
 /** 一种项目 */
 struct FProjectDef
 {

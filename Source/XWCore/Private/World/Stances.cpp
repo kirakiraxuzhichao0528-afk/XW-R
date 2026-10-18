@@ -213,6 +213,28 @@ void Naturalize(FXWWorld& World, FPersonHandle Person, FCivilizationHandle CivHa
 	}
 }
 
+float GetFaith(const FXWWorld& World, FPersonHandle Person, FGodHandle God)
+{
+	return God.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Person), FaithKind, FNetNode::Of(God)) : 0.0f;
+}
+
+float GetIdentity(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
+{
+	return Civ.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Person), IdentityKind, FNetNode::Of(Civ)) : 0.0f;
+}
+
+float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason)
+{
+	const FPerson* P = StancePerson(World, Person);
+	if (!P || !God.IsSet()) { return 0.0f; }
+	const FNetNode Me = FNetNode::Of(Person), Target = FNetNode::Of(God);
+	const float Now = XWNetwork::Get(World, Me, FaithKind, Target);
+	if (Delta != 0.0f) { SetFaith(World, Me, Target, FMath::Min(StanceParams().FaithMax, Now + Delta), Reason, StanceMergeAlways); }
+	const FGodHandle ByFaith = GetMainGodByFaith(World, Person);
+	if (ByFaith != P->MainGod) { SetBelief(World, Person, ByFaith, Reason); }   // 主信变了：仍由唯一入口改信
+	return XWNetwork::Get(World, Me, FaithKind, Target);
+}
+
 FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);

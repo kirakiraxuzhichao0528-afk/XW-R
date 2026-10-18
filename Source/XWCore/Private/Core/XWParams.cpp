@@ -300,13 +300,8 @@ namespace
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
 		V.Field(TEXT("BorderTilesOnComplete"), P.BorderTilesOnComplete);
 		V.Field(TEXT("LostRaceGoldShare"), P.LostRaceGoldShare);
-		V.Field(TEXT("StonehengeConversionTurns"), P.StonehengeConversionTurns);
+		V.Field(TEXT("StonehengeConversionFaithPerTurn"), P.StonehengeConversionFaithPerTurn);
 		V.Field(TEXT("OracleProjectCostMultiplier"), P.OracleProjectCostMultiplier);
-	}
-
-	void Visit(FProjectParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("ConversionTurnsNeeded"), P.ConversionTurnsNeeded);
 	}
 
 	void Visit(FSkillResearchParams& P, FXWParamVisitor& V)
@@ -580,6 +575,8 @@ namespace
 	{
 		V.Field(TEXT("KeepByRank"), P.KeepByRank);
 		V.Field(TEXT("GovernorKeepMultiplier"), P.GovernorKeepMultiplier);
+		V.Field(TEXT("KeepFaithPivot"), P.KeepFaithPivot);
+		V.Field(TEXT("KeepFaithlessFaith"), P.KeepFaithlessFaith);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
 		V.Field(TEXT("MissionTurns"), P.MissionTurns);
 		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
@@ -589,6 +586,8 @@ namespace
 		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
 		V.Field(TEXT("PassiveChancePerWeight"), P.PassiveChancePerWeight);
 		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
+		V.Field(TEXT("PassiveIdentityPull"), P.PassiveIdentityPull);
+		V.Field(TEXT("ConversionFaithPerTurn"), P.ConversionFaithPerTurn);
 		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);
 		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
 		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
@@ -663,7 +662,6 @@ namespace
 			MakeEntry<FAppeasementRollParams>(TEXT("AppeasementRoll")),
 			MakeEntry<FTreasureParams>(TEXT("Treasure")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
-			MakeEntry<FProjectParams>(TEXT("Project")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FSkillSlotParams>(TEXT("SkillSlot")),
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
@@ -848,7 +846,6 @@ XW_DEFINE_PARAMS(FUnitActionParams)
 XW_DEFINE_PARAMS(FAppeasementRollParams)
 XW_DEFINE_PARAMS(FTreasureParams)
 XW_DEFINE_PARAMS(FWonderParams)
-XW_DEFINE_PARAMS(FProjectParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FSkillSlotParams)
 XW_DEFINE_PARAMS(FEquipmentParams)

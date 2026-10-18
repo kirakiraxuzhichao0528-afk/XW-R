@@ -47,7 +47,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FSequenceParams));
 	Mix(sizeof(FTreasureParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了
 	Mix(sizeof(FWonderParams));
-	Mix(sizeof(FProjectParams));
 	Mix(sizeof(FSkillResearchParams));   // ⭐ 2026-09-27（ER-6-11a）
 	Mix(sizeof(FSkillSlotParams));
 	Mix(sizeof(FEquipmentParams));   // ⭐ 2026-09-27（ER-6-11c）

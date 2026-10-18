@@ -218,7 +218,7 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle, FPersonHandle 
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || City->Citizens.Num() <= 1) { return FPersonHandle(); }   // 城里只剩一个人就不生
 
-	// 挑人：指定了就是他（倒戈的反抗者，1e-2c），否则市民数组序第一个站得起来、没失控、不是化身的 —— 确定性
+	// 挑人：指定了就是他（倒戈的反抗者，1e-2c），否则站得起来、没失控、不是化身的人里心气最低的（重做落地 1h，C0-13；同分按市民数组序）—— 确定性
 	auto CanGoRogue = [&World](FPersonHandle H)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(H);
@@ -226,7 +226,16 @@ FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle, FPersonHandle 
 	};
 	FPersonHandle Who;
 	if (Chosen.IsSet()) { if (City->Citizens.Contains(Chosen) && CanGoRogue(Chosen)) { Who = Chosen; } }
-	else { for (FPersonHandle Citizen : City->Citizens) { if (CanGoRogue(Citizen)) { Who = Citizen; break; } } }
+	else
+	{
+		float Lowest = TNumericLimits<float>::Max();
+		for (FPersonHandle Citizen : City->Citizens)
+		{
+			if (!CanGoRogue(Citizen)) { continue; }
+			const float Morale = GetPersonMorale(World, Citizen);
+			if (Morale < Lowest) { Lowest = Morale; Who = Citizen; }
+		}
+	}
 	if (!Who.IsSet()) { return FPersonHandle(); }
 
 	// 站哪：本城领地里能站的空地（不含市中心），按格号排后用模拟流挑一格

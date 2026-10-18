@@ -12,7 +12,7 @@
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 30 | 5 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 9 | 15 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 9 | 13 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 5 | 4 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -70,7 +70,7 @@
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  | 旧 |
 | [LAND.Monsters](LAND/怪物.md) |  |  | 写 |  |  |  |  | 旧 |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |
-| [LAND.Projects](LAND/区域项目.md) |  |  | 写 |  | 旧 |  |  |  |
+| [LAND.Projects](LAND/区域项目.md) |  |  | 写 |  |  |  |  |  |
 | [LAND.Serenity](LAND/民心.md) |  | 旧 | 写 |  | 读写 |  |  |  |
 | [LAND.Trade](LAND/商路.md) |  | 旧 | 写 |  |  |  |  |  |
 | [LAND.Wonders](LAND/构筑神迹.md) |  |  | 写 |  |  |  |  | 旧 |
@@ -83,7 +83,7 @@
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  | 旧 |
 | [YOG.Faith](YOG/信仰与传教.md) |  | 旧 | 写·旧 |  | 旧 |  | 旧 | 旧 |
 | [YOG.Gods](YOG/神.md) |  |  |  |  | 旧 |  |  |  |
-| [YOG.Oracles](YOG/神谕.md) |  | 旧 | 写 |  | 旧 |  |  | 旧 |
+| [YOG.Oracles](YOG/神谕.md) |  | 旧 | 写 |  |  |  |  | 旧 |
 | [YOG.OuterGods](YOG/外神.md) |  |  | 写 |  | 旧 |  |  | 旧 |
 | [YOG.Reason](YOG/理性池.md) |  |  |  | 本身·写 |  |  |  |  |
 | [YOG.Wandering](YOG/游荡.md) |  |  |  |  |  |  |  | 旧 |

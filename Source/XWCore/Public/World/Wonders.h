@@ -70,8 +70,8 @@ struct FWonderParams
 	/** 被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；civilopedia 没给数，占位） */
 	float LostRaceGoldShare;
 
-	/** 巨石阵：皈依要几回合（没有巨石阵时见 FProjectParams::ConversionTurnsNeeded） */
-	int32 StonehengeConversionTurns;
+	/** 巨石阵：皈依神启每回合加的信仰度（没有巨石阵时见 FFaithParams::ConversionFaithPerTurn；重做落地 1h） */
+	float StonehengeConversionFaithPerTurn;
 
 	/** 占星台：秘藏神启的价格乘数（便宜 25%） */
 	float OracleProjectCostMultiplier;

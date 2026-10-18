@@ -357,12 +357,6 @@ void TickProjects(FXWWorld& World)
 	}
 }
 
-int32 GetConversionTurnsNeeded(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	// 巨石阵（9-c 重写）：文明6 送大预言家去传信仰，本作对应的就是皈依
-	return XWWonder::CivHas(World, Civ, TEXT("Stonehenge")) ? World.WonderParams.StonehengeConversionTurns : World.ProjectParams.ConversionTurnsNeeded;
-}
-
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
 	// 占星台（9-c 重写）：文明6 神谕让招募伟人便宜 25%，本作换成秘藏神启便宜 25%
@@ -371,51 +365,6 @@ float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProje
 		return Def.CostAmount * World.WonderParams.OracleProjectCostMultiplier;
 	}
 	return Def.CostAmount;
-}
-
-int32 TickConversion(FXWWorld& World)
-{
-	int32 Converted = 0;
-
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetAllCities(Cities);
-
-	for (FCityHandle CityHandle : Cities)
-	{
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!City) { continue; }
-
-		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		if (!Civ || !Civ->PrimaryGod.IsSet()) { continue; }
-		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"),
-			Civ->Progress, World.GetTrees()))
-		{
-			continue;
-		}
-
-		const FDistrictHandle HolySite = FindDistrictOf(World, CityHandle, EDistrictType::HolySite);
-		const FDistrict* District = World.GetDistricts().Find(HolySite);
-		if (!District) { continue; }
-
-		for (FPersonHandle Specialist : District->Specialists)   // 名单序 —— 确定性
-		{
-			FPerson* Person = World.GetEntities().FindPerson(Specialist);
-			if (!Person || Person->MainGod.IsSet()) { continue; }
-
-			const int32 Needed = GetConversionTurnsNeeded(World, City->Civilization);
-			if (++Person->ConversionTurns < Needed) { continue; }
-
-			XWStances::SetBelief(World, Specialist, Civ->PrimaryGod, TEXT("Converted"));   // 立场入口（重做落地 1c）
-			Person->ConversionTurns = 0;
-			++Converted;
-
-			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s served %d turns as a specialist at the altar and converted to %s."),
-				*Person->Name, Needed, God ? *God->Name : TEXT("?"));
-		}
-	}
-
-	return Converted;
 }
 
 } // namespace XWProject

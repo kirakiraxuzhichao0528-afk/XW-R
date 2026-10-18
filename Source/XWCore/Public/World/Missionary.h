@@ -23,6 +23,11 @@ struct FFaithParams
 	/** 城主的守信在序列之上再乘几 */
 	float GovernorKeepMultiplier;
 
+	/** 守信以信仰度为底（重做落地 1h）：序列曲线 × 对主信那位神的信仰度 ÷ 这个数（= 改信时给的信仰度，刚改信的人守信就是序列曲线） */
+	float KeepFaithPivot;
+	/** 没信仰的人守信按这个信仰度算（用户定甲：比刚改信的人好转一倍） */
+	float KeepFaithlessFaith;
+
 	/** 布道 = 有效智力 × 这个倍率（社会树加成以后再接） */
 	float PreachMultiplier;
 
@@ -42,6 +47,11 @@ struct FFaithParams
 	/** 几率 = 权重和 × 这个百分数，封顶 `PassiveChanceCap` 百分数 */
 	float PassiveChancePerWeight;
 	float PassiveChanceCap;
+	/** 被动传播转谁（1h）：守信 ×（1 − 这个 × 对那位神所在文明的认同 ÷ 100），挑最低的 */
+	float PassiveIdentityPull;
+
+	/** 皈依神启（1h）：没信仰的圣地专家每回合对本国主神的信仰度加多少（有巨石阵见 `FWonderParams::StonehengeConversionFaithPerTurn`） */
+	float ConversionFaithPerTurn;
 
 	/** 信仰动荡几回合没下令就按迁徙（e-d）；犹格文明的城不设到期（玩家介入 B-b） */
 	int32 UnrestTurns;
@@ -120,7 +130,7 @@ namespace XWMissionary
 	/** 每回合结算（战斗之后）：还在传的人检查打断条件、进度 +1、满了判定 */
 	XWCORE_API void TickPreaching(FXWWorld& World);
 
-	/** 城的主流信仰（e-c）：城里信得最多的那位神；并列第一或没人信 → 空 */
+	/** 城的主流信仰（e-c；1h 起按信仰度）：每位神的分 = 主信它的人对它的信仰度之和，最高的那位；并列第一或没人信 → 空 */
 	XWCORE_API FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle City);
 
 	/** 一座城向别的城施压的权重（e-c）：主流 1 / 有圣地 2 / 圣城 4 取最高，再加两城之间每条商路 0.5；没有主流 → 0 */
@@ -129,9 +139,17 @@ namespace XWMissionary
 	/**
 	 * 被动传播（e-c，每回合结算、接在传教之后）：每座城把 `PassiveRadius` 格内其他城（本国的也算）的压力按主流神合计，
 	 * 取压力最大的那位（并列按句柄序），按 权重和 × `PassiveChancePerWeight`%（封顶 `PassiveChanceCap`%）掷一次，
-	 * 中了就转城里不信这位神、守信最低的一个人。主流信仰先对所有城取好快照再转。@return 这回合转了几个人
+	 * 中了就转城里不信这位神的一个人：守信 ×（1 − `PassiveIdentityPull` × 对那位神所在文明的认同 ÷ 100）最低的（1h）。
+	 * 主流信仰先对所有城取好快照再转。@return 这回合转了几个人
 	 */
 	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
+
+	/**
+	 * 皈依神启（2026-09-26；1h 从区域项目挪来、改成信仰度累积）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
+	 * 每回合对本国主神的信仰度 + `ConversionFaithPerTurn`（有巨石阵 + `FWonderParams::StonehengeConversionFaithPerTurn`），
+	 * 到 50 且是最高的那位就改信（立场 `XWStances::AddFaith`）。@return 这一回合皈依了几个人
+	 */
+	XWCORE_API int32 TickConversion(FXWWorld& World);
 
 	/** 这座城被动传播的半径：`PassiveRadius` + 信条 · 捎信（ER-6-11f b3） */
 	XWCORE_API int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From);

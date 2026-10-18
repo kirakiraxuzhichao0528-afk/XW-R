@@ -61,7 +61,6 @@ FXWWorld::FXWWorld()
 	TradeParams = XWParams::Get<FTradeParams>();
 	TreasureParams = XWParams::Get<FTreasureParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
-	ProjectParams = XWParams::Get<FProjectParams>();
 	SkillResearchParams = XWParams::Get<FSkillResearchParams>();
 	SkillSlotParams = XWParams::Get<FSkillSlotParams>();
 	EquipmentParams = XWParams::Get<FEquipmentParams>();
@@ -2540,9 +2539,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWGovernor::TickSuccession(*this);
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
-	//    祭坛上没有信仰的专家满 6 回合改信本文明的神
+	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）
 	XWProject::TickProjects(*this);
-	XWProject::TickConversion(*this);
+	XWMissionary::TickConversion(*this);
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
 	XWSkillSlots::TickValidate(*this);

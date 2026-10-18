@@ -1,5 +1,5 @@
 {
- "Name": "e-a-1 守信按序列曲线（凡人 10、初阶 25、中阶 50），城主 ×2；布道 = 有效智力（含装备加值）",
+ "Name": "e-a-1 守信 = 序列曲线（凡人 10、初阶 25、中阶 50）× 信仰度 ÷ 60（刚改信 60 就是曲线；没信仰按 30，重做落地 1h），城主 ×2；布道 = 有效智力（含装备加值）",
  "Civs": 2,
  "Cities": [
   {
@@ -24,7 +24,8 @@
     "Endurance": 10,
     "Intelligence": 12,
     "Agility": 10
-   }
+   },
+   "Faith": 0
   },
   {
    "Id": "初",
@@ -39,7 +40,8 @@
     "Endurance": 10,
     "Intelligence": 20,
     "Agility": 10
-   }
+   },
+   "Faith": 0
   },
   {
    "Id": "中",
@@ -57,12 +59,29 @@
    },
    "EquipBonus": {
     "Intelligence": 5
-   }
+   },
+   "Faith": 1
   },
   {
    "Id": "主",
    "Civ": 0,
    "InCity": "甲城",
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
+   },
+   "Faith": 0
+  },
+  {
+   "Id": "无",
+   "Civ": 0,
+   "Tile": [
+    26,
+    10
+   ],
+   "Faith": -1,
    "Attr": {
     "Strength": 10,
     "Endurance": 10,
@@ -86,6 +105,11 @@
    "Check": "Keep",
    "Who": "中",
    "Is": 50
+  },
+  {
+   "Check": "Keep",
+   "Who": "无",
+   "Is": 5
   },
   {
    "Do": "Governor",
