@@ -36,6 +36,8 @@ if unreal.EditorAssetLibrary.does_asset_exist(mat_path):
     unreal.EditorAssetLibrary.delete_asset(mat_path)
 mat = tools.create_asset('M_KayKitForest', DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
 mat.set_editor_property('two_sided', True)
+# ⚠️ 地图装饰走 HISM：不勾这个，游戏里整片换成默认灰材质（编辑器里看不出来；2026-10-18 树一直是灰蓝色就是它）
+mat.set_editor_property('used_with_instanced_static_meshes', True)
 ts = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -400, 0)
 ts.set_editor_property('texture', tex)
 mel.connect_material_property(ts, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)

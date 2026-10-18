@@ -2288,6 +2288,24 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				60.0f * (HC % 6), 1.0f);
 		}
 	}
+
+	// 截近景用：几种代码拼的地貌各报一处坐标（XW.Look.Goto <列> <行>），优先地图中部
+	{
+		FString Where;
+		for (EFeatureType F : { EFeatureType::Marsh, EFeatureType::Reef, EFeatureType::Ice, EFeatureType::Volcano, EFeatureType::GeothermalFissure })
+		{
+			int32 Best = INDEX_NONE;
+			for (int32 Index = 0; Index < TileCount; ++Index)
+			{
+				if (Result.Map.GetTile(Index).Feature != F) { continue; }
+				Best = Index;
+				const int32 Row = Index / MapW;
+				if (Row >= MapH / 3 && Row <= MapH * 2 / 3) { break; }
+			}
+			if (Best != INDEX_NONE) { Where += FString::Printf(TEXT(" %s=%d,%d"), GetFeatureId(F), Best % MapW, Best / MapW); }
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW.Render] Decor samples:%s"), *Where);
+	}
 }
 
 

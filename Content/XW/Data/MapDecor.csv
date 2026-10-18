@@ -4,12 +4,13 @@ Feature,Forest,,KayKitForest/Trees/Tree_1_A;KayKitForest/Trees/Tree_2_A;KayKitFo
 Feature,Forest,Tundra,KayKitForest/Trees/Tree_4_A;KayKitForest/Trees/Tree_4_B,0.05,0.058,6,9,80,北方针叶林（泰加）：约 26 ~ 40 厘米
 Feature,Forest,Snow,KayKitForest/Trees/Tree_4_A;KayKitForest/Trees/Tree_4_B,0.048,0.055,4,6,80,雪原上的稀疏针叶林
 Feature,Rainforest,,KayKitForest/Trees/Tree_3_A;KayKitForest/Trees/Tree_3_B;KayKitForest/Bushes/Bush_4_B@3;KayKitForest/Grass/Grass_2_B@2.5,0.08,0.09,7,9,80,热带雨林：伞形冠约 28 ~ 39 厘米 + 约 20 厘米的下层灌木与高草（板根树、棕榈缺素材）
-Feature,Marsh,,KayKitForest/Grass/Grass_2_C;KayKit/Decoration/Nature/waterplant_A@4;KayKit/Decoration/Nature/waterplant_B@4;KayKit/Decoration/Nature/waterplant_C@4,0.2,0.24,3,5,70,湿地：约 20 厘米的高草与水生植物（芦苇、香蒲缺素材）
+Feature,Marsh,,Prim/Meshes/Prim_Reeds_A@4.5;Prim/Meshes/Prim_Reeds_B@4.5;Prim/Meshes/Prim_Reeds_A@4;KayKitForest/Grass/Grass_2_C;KayKit/Decoration/Nature/waterplant_A@4;KayKit/Decoration/Nature/waterplant_B@4,0.2,0.24,3,5,70,湿地：约 26 厘米的芦苇丛（代码拼的，带蒲棒）+ 约 20 厘米的高草与水生植物
 Feature,Oasis,,KayKitForest/Trees/Tree_3_A;KayKitForest/Bushes/Bush_1_B@3;KayKitForest/Grass/Grass_1_C@3.5,0.075,0.085,3,4,55,荒漠绿洲：伞形树约 28 厘米 + 小灌木（枣椰缺素材）
-Feature,Reef,,KayKit/Decoration/Nature/rock_single_A;KayKit/Decoration/Nature/rock_single_B;KayKit/Decoration/Nature/rock_single_C;KayKit/Decoration/Nature/rock_single_D;KayKit/Decoration/Nature/rock_single_E,0.8,1.0,1,2,60,浅海礁石：一两块小石（珊瑚缺素材）
+Feature,Reef,,Prim/Meshes/Prim_Coral_A;Prim/Meshes/Prim_Coral_B;Prim/Meshes/Prim_Coral_C;KayKit/Decoration/Nature/rock_single_A@0.8,1.4,1.7,2,3,60,浅海礁：代码拼的枝状 / 桌状珊瑚，下半截在水下、露出水面约 15 厘米、宽约 25 ~ 45 厘米，偶尔一块小石
+Feature,Ice,,Prim/Meshes/Prim_IceFloe_A;Prim/Meshes/Prim_IceFloe_B,0.8,1.0,1,2,45,浮冰：代码拼的不规则冰板，露出水面约 3 ~ 5 厘米，上面一点积雪
 Feature,Floodplains,,KayKitForest/Grass/Grass_1_B;KayKitForest/Grass/Grass_1_C;KayKitForest/Bushes/Bush_3_A@0.8,0.3,0.4,3,5,75,冲积平原：约 15 ~ 23 厘米的湿草
 Feature,VolcanicSoil,,KayKitForest/Trees/Tree_Bare_1_A;KayKitForest/Trees/Tree_Bare_1_B;KayKitForest/Rocks/Rock_1_A@2.5,0.065,0.08,2,3,70,火山土：约 20 厘米的枯树与碎火山岩（蕨、苔藓缺素材）
-Feature,GeothermalFissure,,KayKitForest/Rocks/Rock_3_A;KayKitForest/Rocks/Rock_3_C,0.18,0.22,1,2,55,地热裂缝：一两簇约 15 ~ 20 厘米的岩柱（蒸汽、硫磺结晶缺素材）
-Feature,Volcano,,KayKitForest/Rocks/Rock_3_K,0.15,0.17,1,1,0,火山：格心一小块约 35 厘米的岩堆，山体靠高度层（火山口缺素材）
+Feature,GeothermalFissure,,Prim/Meshes/Prim_GeoVent_A@5;Prim/Meshes/Prim_GeoVent_B@5;KayKitForest/Rocks/Rock_3_A,0.18,0.2,1,2,55,地热裂缝：代码拼的泥丘 + 硫磺结晶 + 一缕蒸汽（约 30 ~ 37 厘米），偶尔一簇约 15 厘米的岩柱
+Feature,Volcano,,Prim/Meshes/Prim_VolcanoCrater,1.0,1.0,1,1,0,火山：格心一个约 30 厘米高的火山口（代码拼的，口里熔岩发光），山体靠高度层
 Relief,Hills,,KayKitForest/Rocks/Rock_1_A;KayKitForest/Rocks/Rock_1_B,0.3,0.35,0,1,50,丘陵：靠高度层表现，平均两格点缀一块约 17 厘米的小石
 Relief,Mountains,,KayKitForest/Rocks/Rock_3_E;KayKitForest/Rocks/Rock_3_F,0.25,0.3,0,1,45,山脉：靠高度层表现，平均两格点缀一块约 35 厘米的石堆（没有岩石帽）

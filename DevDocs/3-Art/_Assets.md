@@ -6,6 +6,6 @@
 
 | 卡片 | 名称 | 整体状态 | 占位 | 替换中 | 定稿 | 服务系统 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ART.MapModels](Visual/地图模型.md) | 地图模型 | 占位 | 6 | 10 | 0 | LAND.City、LAND.Districts、LAND.Improvements、LAND.Wonders、LAND.Tile |
+| [ART.MapModels](Visual/地图模型.md) | 地图模型 | 占位 | 6 | 11 | 0 | LAND.City、LAND.Districts、LAND.Improvements、LAND.Wonders、LAND.Tile |
 | [ART.MapRenderer](Visual/地图渲染器.md) | 地图渲染器 | 占位 | 4 | 0 | 0 | LAND.Tile、LAND.MapGen、BASE.Vision |
 | [ART.PaperDoll](Visual/角色纸娃娃.md) | 角色纸娃娃 | 占位 | 0 | 0 | 0 | BASE.Person |
