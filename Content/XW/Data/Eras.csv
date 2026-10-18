@@ -1,6 +1,6 @@
-﻿# 时代表（重做落地 3a；骨架 BONE.Era，`C1-15`：按时代不同的数、按时代开放的东西只写在这里）。全世界共用一个时代、只进不退：世界上第一次有人晋升到 EntryRank 那一阶就进入这个时代（远古 = 开局，EntryRank 空）。EntryRank 填序列的英文 Id（3b 改名前暂用旧档：Saint 对应主教的位置）。开关填 Yes / No。古典、蒸汽、众神三行的数待用户重新制定（2026-10-19），先照文明6 折算的占位
+﻿# 时代表（重做落地 3a；骨架 BONE.Era，`C1-15`：按时代不同的数、按时代开放的东西只写在这里）。全世界共用一个时代、只进不退：世界上第一次有人晋升到 EntryRank 那一阶就进入这个时代（远古 = 开局，EntryRank 空）。EntryRank 填序列的英文 Id（3b 改名前暂用旧档：Saint 对应主教的位置）。开关填 Yes / No。四行的数 2026-10-19 用户定（Q-081，不照文明6 折算）：城防古典起只算非凡者；道路远古 1 · 古典 0.75（石路）· 蒸汽 0.5（铁路）· 众神 0.5；古典起有桥；砍伐加成 0 / 10 / 20 / 30（基数 20）；古冢古典起出无暇；屏障到蒸汽兜底撤去
 Era,EntryRank,DefendersExtraordinaryOnly,RoadCost,RoadRiverCrossingCost,ClearYieldBonus,BarrowFlawless,BarrierFalls
 Ancient,,No,1,3,0,No,No
-Classical,Saint,Yes,1,1,10,Yes,No
-Steam,Angel,Yes,0.75,1,20,Yes,Yes
+Classical,Saint,Yes,0.75,1,10,Yes,No
+Steam,Angel,Yes,0.5,1,20,Yes,Yes
 Gods,QuasiGod,Yes,0.5,1,30,Yes,Yes
