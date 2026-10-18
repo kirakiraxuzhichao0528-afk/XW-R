@@ -1,14 +1,14 @@
-﻿# 天然神迹的外观（像素化 3D 落地 L-4e，2026-10-18）。一个神迹横跨全部格子画成一组地标；一行一种摆法，一个神迹可以有几行。Piece = Whole（整组中心一件）/ PerTile（每格一件：第一个模型给离中心最近那格，其余格轮流用后面的）/ Edge（贴在朝水的格边上，竖向拉到水面）/ Ground（每格地面薄片，坡格不放）。Models 用 ; 隔开，相对 /Game/XW/。Yaw = Fixed / Random / Axis（整组主方向）/ Out（朝临水一侧）；Ground 用 Fixed。模型由 Scripts/gen_prim_models.py 拼出来。依据：A1-07（神迹可以大个）、用户定原型为主、遗骸母题只做少量点缀。没写的神迹照旧画色块。改完 XW.Data.Reload 后重新建图生效
-Id,Piece,Models,Scale,Yaw,Note
-NW.BrokenSteps,PerTile,Prim/Meshes/Prim_Wonder_BasaltSteps,1,Out,断阶 · 巨人堤：一片六棱石柱，朝海一侧一级级降进水里
-NW.HornPeak,Whole,Prim/Meshes/Prim_Wonder_Horn,1.5,Random,角峰 · 马特洪峰：歪着的四棱尖峰，上半截带雪
-NW.LoneEye,Whole,Prim/Meshes/Prim_Wonder_Uluru,1.25,Random,孤眼 · 乌卢鲁：压扁的红色巨岩，侧面一个像眼睛的岩洞（遗骸点缀）
-NW.PaintedRidge,Ground,Prim/Meshes/Prim_Wonder_CapDanxia,1,Fixed,彩脊 · 张掖丹霞：地面换成红褐色
-NW.PaintedRidge,PerTile,Prim/Meshes/Prim_Wonder_DanxiaRidge,1,Axis,彩脊：每格两道红、橙、黄相间的条纹丘，顺整组主方向排
-NW.SkySpine,PerTile,Prim/Meshes/Prim_Wonder_SkyMain;Prim/Meshes/Prim_Wonder_SkySide,1,Random,天脊 · 珠峰：中心那格主峰最高，其余格是侧峰，带雪
-NW.RiftCliff,Edge,Prim/Meshes/Prim_Wonder_ChalkWall,1,Fixed,裂崖 · 多佛白崖：朝水的格边立白色石灰崖
-NW.HiddenBay,PerTile,Prim/Meshes/Prim_Wonder_Karst_A;Prim/Meshes/Prim_Wonder_Karst_B,1.8,Random,藏湾 · 下龙湾：水上一簇高矮不一的石灰岩柱，顶上长树
-NW.BoneReef,PerTile,Prim/Meshes/Prim_Wonder_BoneReef,1.4,Random,骨礁 · 大堡礁：贴着水面的大片珊瑚，夹几根白骨（遗骸点缀）
-NW.BurningThroat,Whole,Prim/Meshes/Prim_Wonder_Vesuvius,1,Random,燃喉 · 维苏威：灰色火山锥，口里熔岩发光
-NW.WhiteTerrace,Ground,Prim/Meshes/Prim_Wonder_CapWhite,1,Fixed,白阶 · 棉花堡：地面换成白色钙华
-NW.WhiteTerrace,PerTile,Prim/Meshes/Prim_Wonder_Travertine,1,Random,白阶：一层层白色梯台，台上是浅蓝水池
+﻿# 天然神迹的外观（像素化 3D 落地 L-4e，2026-10-18）。一个神迹横跨全部格子画成一组地标；一行一种摆法，一个神迹可以有几行。Piece = Whole（整组中心一件，不超出神迹自己的范围）/ PerTile（每格一件：第一个模型给离中心最近那格，其余格轮流用后面的）/ Scatter（每格撒 Count 件，可以跨过格线）/ Edge（贴在朝水的格边上，竖向拉到水面）/ Ground（高台：全组陆地格抬到最高那格铺一层，第二个模型是往组外格边的侧壁，组内的断崖和河都盖住）。Models 用 ; 隔开，相对 /Game/XW/。Yaw = Fixed / Random / Axis（整组主方向）/ Out（朝临水一侧）；Ground 用 Fixed。模型由 Scripts/gen_prim_models.py 拼出来。依据：A1-07（神迹可以大个）、用户定原型为主、遗骸母题只做少量点缀。没写的神迹照旧画色块。改完 XW.Data.Reload 后重新建图生效
+Id,Piece,Models,Scale,Yaw,Count,Note
+NW.BrokenSteps,PerTile,Prim/Meshes/Prim_Wonder_BasaltSteps,1,Out,,断阶 · 巨人堤：一片六棱石柱，朝海一侧一级级降进水里
+NW.HornPeak,Whole,Prim/Meshes/Prim_Wonder_Horn,1.5,Random,,角峰 · 马特洪峰：歪着的四棱尖峰，上半截带雪
+NW.LoneEye,Whole,Prim/Meshes/Prim_Wonder_Uluru,1.25,Random,,孤眼 · 乌卢鲁：压扁的红色巨岩，侧面一个像眼睛的岩洞（遗骸点缀）
+NW.PaintedRidge,Ground,Prim/Meshes/Prim_Wonder_CapDanxia;Prim/Meshes/Prim_Wonder_SkirtDanxia,1,Fixed,,彩脊 · 张掖丹霞：整组抬成一块红褐色高台，侧壁是彩色岩层，盖住组内的断崖和河
+NW.PaintedRidge,Scatter,Prim/Meshes/Prim_Wonder_DanxiaHump_A;Prim/Meshes/Prim_Wonder_DanxiaHump_B,1,Axis,7,彩脊：每格撒 7 个宽矮的条纹丘包，顺整组主方向、可以跨过格线，连成一片
+NW.SkySpine,PerTile,Prim/Meshes/Prim_Wonder_SkyMain;Prim/Meshes/Prim_Wonder_SkySide,1,Random,,天脊 · 珠峰：中心那格主峰最高，其余格是侧峰，带雪
+NW.RiftCliff,Edge,Prim/Meshes/Prim_Wonder_ChalkWall,1,Fixed,,裂崖 · 多佛白崖：朝水的格边立白色石灰崖
+NW.HiddenBay,PerTile,Prim/Meshes/Prim_Wonder_Karst_A;Prim/Meshes/Prim_Wonder_Karst_B,1.8,Random,,藏湾 · 下龙湾：水上一簇高矮不一的石灰岩柱，顶上长树
+NW.BoneReef,PerTile,Prim/Meshes/Prim_Wonder_BoneReef,1.4,Random,,骨礁 · 大堡礁：贴着水面的大片珊瑚，夹几根白骨（遗骸点缀）
+NW.BurningThroat,Whole,Prim/Meshes/Prim_Wonder_Vesuvius,1,Random,,燃喉 · 维苏威：灰色火山锥，口里熔岩发光
+NW.WhiteTerrace,Ground,Prim/Meshes/Prim_Wonder_CapWhite;Prim/Meshes/Prim_Wonder_SkirtWhite,1,Fixed,,白阶 · 棉花堡：整组抬成一块白色钙华高台
+NW.WhiteTerrace,PerTile,Prim/Meshes/Prim_Wonder_Travertine,1,Random,,白阶：一层层白色梯台，台上是浅蓝水池

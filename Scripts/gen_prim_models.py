@@ -513,44 +513,8 @@ def wonder_uluru(seed):
     return m
 
 
-def wonder_danxia_ridge(seed):
-    """彩脊（张掖丹霞）：两道起伏的长条丘，每道由几个互相压着的丘包连成，一层一层红、橙、黄、米色相间
-    （2026-10-18：光滑椭圆从上往下看像眼睛；单个丘包又陡又分开像路锥 —— 丘包宽、矮、互相压一大半才连成脊）"""
-    rng = random.Random(seed)
-    m = Mesh()
-    bands = ['danxia_red', 'danxia_orange', 'danxia_yellow', 'danxia_cream', 'danxia_red', 'danxia_orange', 'danxia_yellow', 'danxia_red']
-    for cy, count, hmax in ((-34, 5, 58), (36, 4, 46)):
-        for h in range(count):
-            cx = -64 + 128 * h / max(count - 1, 1) + rng.uniform(-5, 5)
-            height = hmax * rng.uniform(0.7, 1.0)
-            rx, ry = rng.uniform(44, 54), rng.uniform(28, 34)
-            n = 8
-            layers = 8
-            rot = rng.uniform(0, 1)
-            rings = []
-            for k in range(layers + 1):
-                f = k / layers
-                sh = (1 - f) ** 0.7
-                z = -3 if k == 0 else height * f
-                pts = []
-                for i in range(n):
-                    ang = rot + 2 * math.pi * i / n
-                    w = 1 + rng.uniform(-0.08, 0.08)
-                    pts.append((cx + rx * sh * w * math.cos(ang), cy + ry * sh * w * math.sin(ang), z))
-                rings.append(pts)
-            off = rng.randint(0, 3)
-            for k in range(layers - 1):
-                for i in range(n):
-                    j = (i + 1) % n
-                    m.quad(rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i], bands[(k + off) % len(bands)])
-            top = (cx, cy, height)
-            for i in range(n):
-                m.tri(rings[layers - 1][i], rings[layers - 1][(i + 1) % n], top, bands[(layers - 1 + off) % len(bands)])
-    return m
-
-
-def hex_cap(col, r=112.0, h=1.2):
-    """地面薄片：尖顶六边形（角朝 -Y），比格子略小一圈，不和崖顶的边打架"""
+def hex_cap(col, r=117.0, h=1.2):
+    """地面薄片：尖顶六边形（角朝 -Y），比格子（外接半径 115.5）略大一圈，相邻两片盖住格边上的河（2026-10-18 实机：小一圈时河从缝里露出来）"""
     m = Mesh()
     hw = math.sqrt(3) * r * 0.5
     c = [(0, -r), (hw, -r * 0.5), (hw, r * 0.5), (0, r), (-hw, r * 0.5), (-hw, -r * 0.5)]
@@ -732,14 +696,68 @@ def wonder_travertine(seed):
     return m
 
 
+
+def danxia_hump(seed, rx, ry, height):
+    """彩脊的单个丘包：一层层红、橙、黄、米色，Scatter 撒满整片高台、互相压着连成一片（用户 2026-10-18：神迹要是一个整体）"""
+    rng = random.Random(seed)
+    m = Mesh()
+    bands = ['danxia_red', 'danxia_orange', 'danxia_yellow', 'danxia_cream', 'danxia_red', 'danxia_orange', 'danxia_red', 'danxia_yellow']
+    n, layers = 9, 8
+    rot = rng.uniform(0, 1)
+    rings = []
+    for k in range(layers):
+        f = k / layers
+        sh = (1 - f) ** 0.6
+        z = -4 if k == 0 else height * f
+        rings.append([(rx * sh * (1 + rng.uniform(-0.08, 0.08)) * math.cos(rot + 2 * math.pi * i / n),
+                       ry * sh * (1 + rng.uniform(-0.08, 0.08)) * math.sin(rot + 2 * math.pi * i / n), z) for i in range(n)])
+    off = rng.randint(0, 3)
+    for k in range(layers - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            m.quad(rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i], bands[(k + off) % len(bands)])
+    top = (rng.uniform(-4, 4), rng.uniform(-3, 3), height)
+    for i in range(n):
+        m.tri(rings[-1][i], rings[-1][(i + 1) % n], top, bands[(layers - 1 + off) % len(bands)])
+    return m
+
+
+def wonder_danxia_hump_a(seed):
+    return danxia_hump(seed, 72, 50, 40)
+
+
+def wonder_danxia_hump_b(seed):
+    return danxia_hump(seed, 56, 40, 30)
+
+
+def plateau_skirt(bands):
+    """高台的侧壁：一条格边宽、高 100、顶在 z = 0、朝 +X；按高度分几条色带（竖向会按崖高拉伸）"""
+    m = Mesh()
+    half = 57.8
+    k = len(bands)
+    for i, col in enumerate(bands):
+        z1 = -100 * i / k
+        z0 = -100 * (i + 1) / k
+        box(m, 0, -half, z0, 1.5, half, z1, col)
+    return m
+
+
+def wonder_skirt_danxia(seed):
+    return plateau_skirt(['danxia_cap', 'danxia_red', 'danxia_orange', 'danxia_red', 'danxia_yellow', 'danxia_cap'])
+
+
+def wonder_skirt_white(seed):
+    return plateau_skirt(['travertine', 'chalk_shade', 'travertine', 'chalk_shade'])
+
 WONDER_MODELS = [
     ('Prim_Wonder_Horn', wonder_horn, 101), ('Prim_Wonder_SkyMain', wonder_sky_main, 102), ('Prim_Wonder_SkySide', wonder_sky_side, 103),
-    ('Prim_Wonder_Uluru', wonder_uluru, 104), ('Prim_Wonder_DanxiaRidge', wonder_danxia_ridge, 105),
-    ('Prim_Wonder_CapDanxia', wonder_cap_danxia, 106), ('Prim_Wonder_CapWhite', wonder_cap_white, 107),
+    ('Prim_Wonder_Uluru', wonder_uluru, 104), ('Prim_Wonder_CapDanxia', wonder_cap_danxia, 106), ('Prim_Wonder_CapWhite', wonder_cap_white, 107),
     ('Prim_Wonder_ChalkWall', wonder_chalk_wall, 108), ('Prim_Wonder_BasaltSteps', wonder_basalt_steps, 109),
     ('Prim_Wonder_Karst_A', wonder_karst_a, 110), ('Prim_Wonder_Karst_B', wonder_karst_b, 111),
     ('Prim_Wonder_BoneReef', wonder_bone_reef, 112), ('Prim_Wonder_Vesuvius', wonder_vesuvius, 113),
     ('Prim_Wonder_Travertine', wonder_travertine, 114),
+    ('Prim_Wonder_DanxiaHump_A', wonder_danxia_hump_a, 115), ('Prim_Wonder_DanxiaHump_B', wonder_danxia_hump_b, 116),
+    ('Prim_Wonder_SkirtDanxia', wonder_skirt_danxia, 117), ('Prim_Wonder_SkirtWhite', wonder_skirt_white, 118),
 ]
 
 

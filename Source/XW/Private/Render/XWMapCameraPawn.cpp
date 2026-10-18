@@ -245,11 +245,13 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 
 	SpringArm->TargetArmLength = FMath::FInterpTo(
 		SpringArm->TargetArmLength, TargetZoomDistance, DeltaSeconds, ZoomInterpSpeed);
+	// 差半厘米就直接到位：插值尾巴拖很久的话，像素格的锚点会一直跟着镜头走（见 SetPixelPostFocusDistance）
+	if (FMath::Abs(SpringArm->TargetArmLength - TargetZoomDistance) < 0.5f) { SpringArm->TargetArmLength = TargetZoomDistance; }
 
 	// 像素对齐（L-2b）：把焦点距离报给渲染器的像素化后处理
 	if (AXWMapRenderer* Renderer = MapRenderer.Get())
 	{
-		Renderer->SetPixelPostFocusDistance(SpringArm->TargetArmLength);
+		Renderer->SetPixelPostFocusDistance(SpringArm->TargetArmLength, Camera ? Camera->GetComponentLocation() : GetActorLocation());
 	}
 
 	// -----------------------------------------------------------------

@@ -199,12 +199,16 @@ AXWMapRenderer::AXWMapRenderer()
 	SetupMarkerLayers();
 }
 
-void AXWMapRenderer::SetPixelPostFocusDistance(float Distance)
+void AXWMapRenderer::SetPixelPostFocusDistance(float Distance, const FVector& CameraLocation)
 {
-	if (PixelPostMaterial)
+	if (!PixelPostMaterial) { return; }
+	if (FMath::Abs(Distance - LastPixelFocusDistance) > 0.01f)
 	{
-		PixelPostMaterial->SetScalarParameterValue(TEXT("FocusDist"), Distance);
+		PixelGridAnchor = CameraLocation;
+		LastPixelFocusDistance = Distance;
 	}
+	PixelPostMaterial->SetScalarParameterValue(TEXT("FocusDist"), Distance);
+	PixelPostMaterial->SetVectorParameterValue(TEXT("GridAnchor"), FLinearColor(PixelGridAnchor.X, PixelGridAnchor.Y, PixelGridAnchor.Z, 0.0f));
 }
 
 void AXWMapRenderer::ApplyPixelPost()
@@ -237,7 +241,36 @@ void AXWMapRenderer::ApplyPixelPost()
 		PixelPostMaterial->SetScalarParameterValue(TEXT("CreaseStrength"), PixelCreaseStrength);
 	}
 	PixelPostComponent->bEnabled = bOn;
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel post %s"), bOn ? TEXT("on") : TEXT("off"));
+	if (IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
+	{
+		if (bOn)
+		{
+			if (SavedAntiAliasingMethod == INDEX_NONE) { SavedAntiAliasingMethod = AA->GetInt(); }
+			AA->Set(0, ECVF_SetByCode);
+		}
+		else
+		{
+			RestoreAntiAliasing();
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel post %s"), bOn ? TEXT("on (anti-aliasing off)") : TEXT("off"));
+}
+
+void AXWMapRenderer::RestoreAntiAliasing()
+{
+	if (SavedAntiAliasingMethod == INDEX_NONE) { return; }
+	if (IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
+	{
+		AA->Set(SavedAntiAliasingMethod, ECVF_SetByCode);
+	}
+	SavedAntiAliasingMethod = INDEX_NONE;
+}
+
+void AXWMapRenderer::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// 编辑器里结束试玩后别把抗锯齿留成关的
+	RestoreAntiAliasing();
+	Super::EndPlay(EndPlayReason);
 }
 
 float AXWMapRenderer::PixelReliefLift(EElevationType Elevation) const
@@ -1632,31 +1665,54 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 
 	// 各格的位置：地图东西相接，X 相对锚点展开，中心才不会跑到地图另一头；Z 取顶面（水域格是水面）
 	const float WorldW = GetMapWorldWidth(LastMapWidth);
+	const float LayerH = FMath::Max(KayKitLayerHeight, 1.0f);
 	const FVector Anchor = GetTileWorldLocation(Instance.Tiles[0], LastMapWidth, LastMapHeight);
 	TArray<FVector> Pos;
+	TArray<bool> IsWater;
 	FVector2D Mean(0.0, 0.0);
 	float LandMinZ = TNumericLimits<float>::Max();
 	float AnyMinZ = TNumericLimits<float>::Max();
+	float LandMaxZ = -TNumericLimits<float>::Max();
 	for (int32 T : Instance.Tiles)
 	{
 		FVector P = GetTileWorldLocation(T, LastMapWidth, LastMapHeight);
 		if (P.X - Anchor.X > WorldW * 0.5f) { P.X -= WorldW; }
 		else if (Anchor.X - P.X > WorldW * 0.5f) { P.X += WorldW; }
 		P.Z = GetTileStandLocalZ(T, /*bWaterTile*/ false);
+		const bool bWater = Result.Map.GetTile(T).IsWater();
 		Pos.Add(P);
+		IsWater.Add(bWater);
 		Mean += FVector2D(P.X, P.Y);
 		AnyMinZ = FMath::Min(AnyMinZ, (float)P.Z);
-		if (!Result.Map.GetTile(T).IsWater()) { LandMinZ = FMath::Min(LandMinZ, (float)P.Z); }
+		if (!bWater)
+		{
+			LandMinZ = FMath::Min(LandMinZ, (float)P.Z);
+			// 坡格站位是斜面中点，高边还要再高半层
+			LandMaxZ = FMath::Max(LandMaxZ, (float)P.Z + (Result.Map.GetTerrace(T).HasSlope() ? LayerH * 0.5f : 0.0f));
+		}
 	}
 	Mean /= N;
-	const float WholeZ = (LandMinZ < TNumericLimits<float>::Max() ? LandMinZ : AnyMinZ) - 2.0f;   // 稍微下沉，不悬空
+	const bool bHasLand = LandMinZ < TNumericLimits<float>::Max();
 
-	// 离中心最近的那一格（逐格摆法的第一个模型给它）
+	// 高台（Ground）：全组陆地格抬到组里最高那格，其余件都放在高台上
+	bool bPlateau = false;
+	for (const FXWWonderLookRow* Row : Rows) { bPlateau |= Row->Piece == EXWWonderPiece::Ground; }
+	bPlateau &= bHasLand;
+	const float CapH = 1.2f;   // 地面薄片的厚度（gen_prim_models.py hex_cap）
+	auto BaseZ = [&](int32 I) -> float { return (bPlateau && !IsWater[I]) ? LandMaxZ : (float)Pos[I].Z; };
+	const float WholeZ = bPlateau ? LandMaxZ - 2.0f : (bHasLand ? LandMinZ : AnyMinZ) - 2.0f;   // 稍微下沉，不悬空
+
+	// 离中心最近的那一格（逐格摆法的第一个模型给它）；整组的范围（整组中心的模型不许超出）
 	int32 Main = 0;
-	for (int32 I = 1; I < N; ++I)
+	float FarCentre = 0.0f;
+	for (int32 I = 0; I < N; ++I)
 	{
-		if (FVector2D::DistSquared(FVector2D(Pos[I].X, Pos[I].Y), Mean) < FVector2D::DistSquared(FVector2D(Pos[Main].X, Pos[Main].Y), Mean)) { Main = I; }
+		const float D2 = FVector2D::DistSquared(FVector2D(Pos[I].X, Pos[I].Y), Mean);
+		if (D2 < FVector2D::DistSquared(FVector2D(Pos[Main].X, Pos[Main].Y), Mean)) { Main = I; }
+		FarCentre = FMath::Max(FarCentre, FMath::Sqrt(D2));
 	}
+	const float Apothem = HexRadius * 0.8660254f;
+	const float FootRadius = FarCentre + Apothem * 0.92f;
 
 	// 主方向：各格中心的主轴；只有一格就按锚点散列
 	float AxisYaw = (float)(XWKayKit::Hash(Instance.Tiles[0], 71) % 360);
@@ -1694,7 +1750,8 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 		}
 	};
 
-	auto AddPiece = [&](const FString& RelPath, const FVector& At, float Yaw, const FVector& Scale3)
+	// MaxRadius > 0：模型水平方向超出这个半径就整体缩小
+	auto AddPiece = [&](const FString& RelPath, const FVector& At, float Yaw, FVector Scale3, float MaxRadius)
 	{
 		const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *RelPath);
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Full);
@@ -1704,19 +1761,34 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Wonder mesh missing: %s (WonderLook.csv)"), *Full); }
 			return;
 		}
+		if (MaxRadius > 0.0f)
+		{
+			const FBoxSphereBounds B = Mesh->GetBounds();
+			const float R = FMath::Max(FMath::Abs(B.Origin.X) + B.BoxExtent.X, FMath::Abs(B.Origin.Y) + B.BoxExtent.Y) * Scale3.X;
+			if (R > MaxRadius) { Scale3 *= MaxRadius / R; }
+		}
 		if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(FName(*FString::Printf(TEXT("WL_%s"), *Mesh->GetName())), Mesh, nullptr))
 		{
 			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), At, Scale3));
 		}
 	};
 
-	const float Apothem = HexRadius * 0.8660254f;
+	// 竖直的一面：贴在格 I 的第 D 条边上，从 TopZ 往下拉到 BottomZ 以下一点（模型高 100、顶在 z = 0、朝 +X）
+	auto AddWall = [&](const FString& RelPath, int32 I, int32 D, float TopZ, float BottomZ, float Scale)
+	{
+		const float H = TopZ - BottomZ;
+		if (H < 2.0f) { return; }
+		const FVector2D Dir = XWKayKit::DirVector(D);
+		AddPiece(RelPath, FVector(Pos[I].X + Dir.X * Apothem, Pos[I].Y + Dir.Y * Apothem, TopZ + 0.5f),
+			-60.0f * D, FVector(Scale, Scale, (H + 6.0f) / 100.0f), 0.0f);
+	};
+
 	for (const FXWWonderLookRow* Row : Rows)
 	{
 		switch (Row->Piece)
 		{
 		case EXWWonderPiece::Whole:
-			AddPiece(Row->Models[0], FVector(Mean.X, Mean.Y, WholeZ), YawFor(*Row, Instance.Tiles[0]), FVector(Row->Scale));
+			AddPiece(Row->Models[0], FVector(Mean.X, Mean.Y, WholeZ), YawFor(*Row, Instance.Tiles[0]), FVector(Row->Scale), FootRadius);
 			break;
 
 		case EXWWonderPiece::PerTile:
@@ -1725,37 +1797,67 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 			for (int32 I = 0; I < N; ++I)
 			{
 				const int32 Pick = (I == Main || Row->Models.Num() == 1) ? 0 : 1 + (Next++ % (Row->Models.Num() - 1));
-				AddPiece(Row->Models[Pick], Pos[I] - FVector(0.0f, 0.0f, 1.0f), YawFor(*Row, Instance.Tiles[I]), FVector(Row->Scale));
+				AddPiece(Row->Models[Pick], FVector(Pos[I].X, Pos[I].Y, BaseZ(I) - 1.0f), YawFor(*Row, Instance.Tiles[I]), FVector(Row->Scale), 0.0f);
 			}
 			break;
 		}
 
-		case EXWWonderPiece::Ground:
-			// 坡格是斜面，平的薄片会悬空或插进去，不放；水域格也不放
+		case EXWWonderPiece::Scatter:
+			// 每格撒 Count 件，可以跨过格线；有高台时水域格不撒
 			for (int32 I = 0; I < N; ++I)
 			{
+				if (bPlateau && IsWater[I]) { continue; }
 				const int32 T = Instance.Tiles[I];
-				if (Result.Map.GetTile(T).IsWater() || Result.Map.GetTerrace(T).HasSlope()) { continue; }
-				AddPiece(Row->Models[0], Pos[I] + FVector(0.0f, 0.0f, 0.5f), 0.0f, FVector(Row->Scale));
+				for (int32 K = 0; K < Row->Count; ++K)
+				{
+					const int32 H1 = XWKayKit::Hash(T, 131 + K * 7);
+					const int32 H2 = XWKayKit::Hash(T, 132 + K * 7);
+					const int32 H3 = XWKayKit::Hash(T, 133 + K * 7);
+					const float Ang = (H1 % 3600) * 0.1f * PI / 180.0f;
+					const float Rad = Apothem * 0.9f * FMath::Sqrt((H2 % 1000) / 999.0f);
+					const float Yaw = (Row->Yaw == EXWWonderYaw::Axis) ? AxisYaw + (float)(H3 % 41) - 20.0f : YawFor(*Row, T + K * 977);
+					const float S = Row->Scale * (0.8f + 0.35f * ((H3 >> 8) % 100) / 99.0f);
+					AddPiece(Row->Models[(H3 >> 4) % Row->Models.Num()],
+						FVector(Pos[I].X + FMath::Cos(Ang) * Rad, Pos[I].Y + FMath::Sin(Ang) * Rad, BaseZ(I) - 1.0f), Yaw, FVector(S), 0.0f);
+				}
+			}
+			break;
+
+		case EXWWonderPiece::Ground:
+			// 高台：陆地格的顶面统一铺在最高那格的高度；往组外的格边补侧壁接到邻格（邻格更高就不用补）
+			for (int32 I = 0; I < N; ++I)
+			{
+				if (IsWater[I]) { continue; }
+				const int32 T = Instance.Tiles[I];
+				AddPiece(Row->Models[0], FVector(Pos[I].X, Pos[I].Y, LandMaxZ + 0.5f), 0.0f, FVector(Row->Scale), 0.0f);
+				if (Row->Models.Num() > 1)
+				{
+					for (int32 D = 0; D < 6; ++D)
+					{
+						const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+						if (Nb != INDEX_NONE && Instance.Tiles.Contains(Nb) && !Result.Map.GetTile(Nb).IsWater()) { continue; }
+						const float NbZ = Nb != INDEX_NONE ? GetTileStandLocalZ(Nb, /*bWaterTile*/ false) : LandMinZ;
+						AddWall(Row->Models[1], I, D, LandMaxZ + CapH, NbZ, Row->Scale);
+					}
+				}
+				// 人、城、标记站在高台上
+				if (TileTopZCache.IsValidIndex(T)) { TileTopZCache[T] = LandMaxZ + CapH; }
 			}
 			break;
 
 		case EXWWonderPiece::Edge:
-			// 朝组外水格的每条边贴一面，竖向拉到水面以下一点（模型高 100、顶在 z = 0、朝 +X）
+			// 朝组外水格的每条边贴一面，竖向拉到水面以下一点
 			for (int32 I = 0; I < N; ++I)
 			{
 				const int32 T = Instance.Tiles[I];
-				if (Result.Map.GetTile(T).IsWater()) { continue; }
+				if (IsWater[I]) { continue; }
 				for (int32 D = 0; D < 6; ++D)
 				{
 					const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
 					if (Nb == INDEX_NONE || Instance.Tiles.Contains(Nb) || !Result.Map.GetTile(Nb).IsWater()) { continue; }
-					const float H = Pos[I].Z - GetTileStandLocalZ(Nb, /*bWaterTile*/ false);
-					if (H < 5.0f) { continue; }
-					const FVector2D Dir = XWKayKit::DirVector(D);
-					AddPiece(Row->Models[XWKayKit::Hash(T, 79 + D) % Row->Models.Num()],
-						FVector(Pos[I].X + Dir.X * Apothem, Pos[I].Y + Dir.Y * Apothem, Pos[I].Z + 0.5f),
-						-60.0f * D, FVector(Row->Scale, Row->Scale, (H + 6.0f) / 100.0f));
+					const float NbZ = GetTileStandLocalZ(Nb, /*bWaterTile*/ false);
+					if (BaseZ(I) - NbZ < 5.0f) { continue; }
+					AddWall(Row->Models[XWKayKit::Hash(T, 79 + D) % Row->Models.Num()], I, D, BaseZ(I), NbZ, Row->Scale);
 				}
 			}
 			break;

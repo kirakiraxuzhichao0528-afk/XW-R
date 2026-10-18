@@ -225,11 +225,29 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "折痕强度", ClampMin = "0", ClampMax = "1"))
 	float PixelCreaseStrength = 0.075f;
 
-	/** 按上面的参数（与控制台覆盖）开关并刷新像素化后处理 */
+	/**
+	 * 按上面的参数（与控制台覆盖）开关并刷新像素化后处理。
+	 * ⚠️ 开着时关掉抗锯齿（`r.AntiAliasingMethod 0`），关掉 / 结束时还原（L-4f，2026-10-18 实测）：
+	 *    时间性抗锯齿每帧把画面错开一点，后处理按错开的深度画勾边，勾边每帧跳一下，用户看着「一直在闪」；
+	 *    镜头不动连拍三帧，陆地像素帧间变化 0.6% → 关掉后 0.02% ~ 0.08%，画面并排看不出差别（后处理本来就切成大块）
+	 */
 	void ApplyPixelPost();
 
-	/** 像素对齐（L-2b）：镜头每帧报焦点距离，后处理据此把像素格钉在世界上；0 = 格子固定在屏幕上 */
-	void SetPixelPostFocusDistance(float Distance);
+	/** 开像素后期之前的抗锯齿方式；INDEX_NONE = 没改过 */
+	int32 SavedAntiAliasingMethod = INDEX_NONE;
+
+	/** 还原被像素后期关掉的抗锯齿 */
+	void RestoreAntiAliasing();
+
+	/**
+	 * 像素对齐（L-2b）：镜头每帧报焦点距离与镜头位置，后处理据此把像素格钉在世界上；0 = 格子固定在屏幕上。
+	 * 焦点距离一变（缩放过渡中）就把锚点设成镜头当前位置，格子暂时固定在屏幕上；停下后锚点不动，平移时格子跟着地面走
+	 * （L-4f，2026-10-18 用户实机：缩放后晃一小会儿——拿世界原点算零头，格长一变零头就乱跳）
+	 */
+	void SetPixelPostFocusDistance(float Distance, const FVector& CameraLocation);
+
+	float LastPixelFocusDistance = -1.0f;
+	FVector PixelGridAnchor = FVector::ZeroVector;
 
 	/**
 	 * 地块缩放 —— 也就是**格子之间留多少缝**。
@@ -550,6 +568,7 @@ public:
 	bool bSmoothTerrainPreview = false;
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** 用生成结果重建整张地图的网格 */
 	void BuildFromWorld(const FWorldGenResult& Result, const FMapGenContext* GenContext = nullptr);

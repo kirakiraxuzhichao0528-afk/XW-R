@@ -133,8 +133,11 @@ if (FocusDist > 0.0)
     float bw = B * wpp;
     float3 right = View.ViewToTranslatedWorld[0].xyz;
     float3 up = View.ViewToTranslatedWorld[1].xyz;
-    off.x = frac(dot(CamPos, right) / bw) * B;
-    off.y = frac(-dot(CamPos, up) / bw) * B;
+    // 零头相对锚点算（L-4f，2026-10-18）：镜头坐标有几万厘米，缩放过渡中格长每帧在变，拿世界原点算的零头会每帧乱跳；
+    // 渲染器在焦点距离变化时把锚点设成镜头当前位置（缩放中格子固定在屏幕上），停下后锚点不动（平移时格子跟着地面走）
+    float3 rel = CamPos - GridAnchor;
+    off.x = frac(dot(rel, right) / bw) * B;
+    off.y = frac(-dot(rel, up) / bw) * B;
 }
 float2 cellId = floor((px + off) / B);
 float2 uv = ((cellId + 0.5) * B - off) * inv;
@@ -197,7 +200,7 @@ mat, path = new_material('M_XWArtStylePixelPost')
 mat.set_editor_property('material_domain', unreal.MaterialDomain.MD_POST_PROCESS)
 mat.set_editor_property('blendable_location', unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
 c = custom_node(mat, PIXEL_HLSL,
-                ['BlockPx', 'BackgroundDepth', 'SepLow', 'SepHigh', 'CreaseStrength', 'FocusDist', 'CamPos', 'InkColor',
+                ['BlockPx', 'BackgroundDepth', 'SepLow', 'SepHigh', 'CreaseStrength', 'FocusDist', 'CamPos', 'GridAnchor', 'InkColor',
                  'DepthTex', 'NormalTex', 'ColorTex', 'ShadingTex'],
                 unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 scalar(mat, c, 'BlockPx', 3.0, -400)
@@ -208,6 +211,7 @@ scalar(mat, c, 'CreaseStrength', 0.075, -120)
 scalar(mat, c, 'FocusDist', 0.0, -85)
 cam = mel.create_material_expression(mat, unreal.MaterialExpressionCameraPositionWS, -900, 20)
 mel.connect_material_expressions(cam, '', c, 'CamPos')
+vector(mat, c, 'GridAnchor', (0.0, 0.0, 0.0, 0.0), 60)
 vector(mat, c, 'InkColor', (0.157, 0.141, 0.169, 1.0), -50)          # 溪间四时的墨色 #28242b
 y = 100
 for name, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('NormalTex', 'PPI_WORLD_NORMAL'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('ShadingTex', 'PPI_SHADING_MODEL_ID')]:

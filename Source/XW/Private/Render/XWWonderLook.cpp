@@ -22,6 +22,7 @@ namespace
 		const int32 ModelsCol = T.FindColumn(TEXT("Models"));
 		const int32 ScaleCol = T.FindColumn(TEXT("Scale"));
 		const int32 YawCol = T.FindColumn(TEXT("Yaw"));
+		const int32 CountCol = T.FindColumn(TEXT("Count"));   // 可选列
 
 		TArray<FXWWonderLookRow> Out;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -38,9 +39,10 @@ namespace
 			const FString Piece = T.Get(Row, PieceCol).TrimStartAndEnd();
 			if (Piece == TEXT("Whole")) { R.Piece = EXWWonderPiece::Whole; }
 			else if (Piece == TEXT("PerTile")) { R.Piece = EXWWonderPiece::PerTile; }
+			else if (Piece == TEXT("Scatter")) { R.Piece = EXWWonderPiece::Scatter; }
 			else if (Piece == TEXT("Edge")) { R.Piece = EXWWonderPiece::Edge; }
 			else if (Piece == TEXT("Ground")) { R.Piece = EXWWonderPiece::Ground; }
-			else { OutErrors.Add(T.Where(Row, TEXT("Piece")) + TEXT(" must be Whole / PerTile / Edge / Ground: ") + Piece); continue; }
+			else { OutErrors.Add(T.Where(Row, TEXT("Piece")) + TEXT(" must be Whole / PerTile / Scatter / Edge / Ground: ") + Piece); continue; }
 
 			const FString Yaw = T.Get(Row, YawCol).TrimStartAndEnd();
 			if (Yaw.IsEmpty() || Yaw == TEXT("Fixed")) { R.Yaw = EXWWonderYaw::Fixed; }
@@ -60,6 +62,11 @@ namespace
 
 			XWData::ParseFloatOrZero(T, Row, ScaleCol, R.Scale, OutErrors);
 			if (R.Scale <= 0.0f) { R.Scale = 1.0f; }
+			if (CountCol != INDEX_NONE && !T.Get(Row, CountCol).TrimStartAndEnd().IsEmpty())
+			{
+				XWData::ParseIntOrZero(T, Row, CountCol, R.Count, OutErrors);
+				R.Count = FMath::Max(R.Count, 1);
+			}
 			Out.Add(MoveTemp(R));
 		}
 		WonderLookStorage() = MoveTemp(Out);
