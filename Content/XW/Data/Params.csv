@@ -362,7 +362,7 @@ Stances,LoyaltyFear,0.2,畏惧的权重
 Stances,LoyaltyResentment,-0.4,怨恨的权重
 Stances,LoyaltyHatred,-0.6,仇恨的权重
 Stances,LoyaltyApproach,0.2,忠诚每年往目标靠近这个比例；第一次对这位君主直接取目标值
-LifeStage,AdultAge,16,人生阶段（第 2 步 2c）：多少岁成年（2026-10-18 用户定 16；2 回合 1 岁，即 32 回合）；未成年算人口（吃粮、占住房），不派地耕、不当专家、不当城主或王、不守城、不出城、不接个人指令
+LifeStage,AdultAge,12,人生阶段（第 2 步 2c）：多少岁成年（2026-10-18 用户定 12；2 回合 1 岁，即 24 回合）；未成年算人口（吃粮、占住房），不派地耕、不当专家、不当城主或王、不守城、不出城、不接个人指令
 Family,FertileMotherMax,45,生孩子（2c）：母亲到多少岁为止还能生（下限是成年）
 Family,FertileFatherMax,60,生孩子：父亲到多少岁为止
 Family,ChildAttributeSpread,0.1,孩子的四维 = 父母平均 × [1 − 这个，1 + 这个] 的随机

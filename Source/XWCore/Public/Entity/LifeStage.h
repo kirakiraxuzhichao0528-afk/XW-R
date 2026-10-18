@@ -13,8 +13,8 @@ struct FPerson;
  */
 struct FLifeStageParams
 {
-	/** 多少岁成年（2026-10-18 用户定 16；2 回合 1 岁，即 32 回合） */
-	int32 AdultAge = 16;
+	/** 多少岁成年（2026-10-18 用户定 12；2 回合 1 岁，即 24 回合） */
+	int32 AdultAge = 12;
 };
 
 namespace XWLifeStage
