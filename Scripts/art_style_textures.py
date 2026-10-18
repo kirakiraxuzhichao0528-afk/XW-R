@@ -3,6 +3,7 @@
 每张 64 × 64、四方连续、限定调色板；按 1 像素 = 4 厘米铺，一张覆盖 256 厘米。
 输出两份：
   RawAssets/ArtStyle/tex/*.png        画风对比小样用（不进 Git，运行时直接读）
+  ArtGen/pixel/terrain_avg.png        图集每格的平均色（一行 11 像素，远景渐变用）
   ArtGen/pixel/terrain_atlas.png      游戏地图的地表图集（进 Git，`create_xw_pixel_terrain.py` 导入成资产）：
                                       一行 11 格，顺序 = ETerrainType（草原 平原 沙漠 苔原 雪原 海岸 大洋 湖泊）+ 崖壁 + 沙滩 + 河水
 配色依据美术总纲第三节（惠特克群系）；正式贴图找到后替换图集里对应的格即可。
@@ -154,4 +155,7 @@ atlas = np.concatenate(cells, axis=1)
 ATLAS = ROOT / 'ArtGen' / 'pixel'
 ATLAS.mkdir(parents=True, exist_ok=True)
 Image.fromarray(atlas, 'RGB').save(ATLAS / 'terrain_atlas.png')
+# 每格的平均色（一行 11 像素）：远景渐变用（L-4f）
+avg = np.stack([c.reshape(-1, 3).mean(axis=0) for c in cells])[None, :, :].round().astype(np.uint8)
+Image.fromarray(avg, 'RGB').save(ATLAS / 'terrain_avg.png')
 print(f'atlas {atlas.shape[1]}x{atlas.shape[0]} -> {ATLAS / "terrain_atlas.png"}')
