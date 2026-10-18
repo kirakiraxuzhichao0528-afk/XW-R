@@ -153,6 +153,10 @@ namespace XWCityGrowth
 	/** 这个人能不能饿死：是这座城的市民、不是王（玩家介入 B-d） */
 	XWCORE_API bool CanStarve(const FXWWorld& World, FCityHandle City, FPersonHandle Person);
 
-	/** AI 的城饿肚子时挑谁死：序列最低的先，同序列按市民数组序；没人可挑返回空 */
+	/**
+	 * AI 的城饿肚子时挑谁死（N7，重做落地 2e）：挑人的是城主，没有城主是王。
+	 * 他最不在乎的先（`XWBonds::GetCare`）；一样就他更恨的先（`GetGrudge`）；再一样序列低的先，最后按市民数组序。
+	 * 城主自己排在最后；都没有挑人的就只按序列。孩子不特殊对待。没人可挑返回空
+	 */
 	XWCORE_API FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle City);
 }

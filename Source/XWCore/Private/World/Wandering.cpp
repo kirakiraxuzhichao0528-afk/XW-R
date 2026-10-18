@@ -10,6 +10,9 @@
 #include "Hex/HexGrid.h"
 #include "Movement/HexPathfinder.h"
 #include "Movement/MovementRules.h"
+#include "World/Bonds.h"
+#include "World/Kin.h"
+#include "World/Network.h"
 #include "World/OuterGods.h"
 #include "World/XWWorld.h"
 
@@ -193,14 +196,24 @@ static int32 GetPersonalSightRadius(int32 Tile, const FXWWorld& World)
 	return Radius;
 }
 
-/**
- * ⭐ 他视野里有没有一座「信他的神」的城 —— ⭐ 用户定：看见**任意一格城境**就算。
- *
- * ⭐ 螺旋是从近到远的，所以第一个命中的就是最近的那座。
- */
-static FCityHandle FindWelcomingCityInSight(const FPerson& Person, const FXWWorld& World)
+/** 他对这座城的向往（N15，重做落地 2e）：对城所属文明的认同 + 城里他最在乎的那个人的在乎度（取最高的一个，不加总，免得大城总赢） */
+static float ScoreCity(FPersonHandle Handle, FCityHandle CityHandle, const FXWWorld& World)
 {
-	TArray<FCityHandle> Seen;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return 0.0f; }
+	float Care = 0.0f;
+	for (FPersonHandle Citizen : City->Citizens) { Care = FMath::Max(Care, XWBonds::GetCare(World, Handle, Citizen)); }
+	return XWNetwork::Get(World, FNetNode::Of(Handle), TEXT("Identification"), FNetNode::Of(City->Civilization)) + Care;
+}
+
+/**
+ * 他想去哪座「信他的神」的城（主信、次信都算）：候选 = 视野里的（看见任意一格城境就算，从近到远）
+ * + 他的亲友住着、得分大于 0 的城（看不见也算，2026-10-18 用户定甲；按离城中心从近到远排在后面）。
+ * 得分最高的那座（`ScoreCity`）；一样高挑排在前面的（更近的）。全是 0 时就是视野里最近的那座 —— 和原来一样。
+ */
+static FCityHandle FindWelcomingCity(FPersonHandle Handle, const FPerson& Person, const FXWWorld& World, float& OutScore)
+{
+	TArray<FCityHandle> Seen, Candidates;
 	TArray<int32> Disk;
 	World.GetGrid().GetSpiral(Person.TileIndex,
 		GetPersonalSightRadius(Person.TileIndex, World), Disk);
@@ -211,9 +224,42 @@ static FCityHandle FindWelcomingCityInSight(const FPerson& Person, const FXWWorl
 		const FCityHandle Owner = World.GetCities().GetTileOwner(Tile);
 		if (!Owner.IsSet() || Seen.Contains(Owner)) { continue; }
 		Seen.Add(Owner);
-		if (CityAccepts(Owner, Person.MainGod, World)) { return Owner; }
+		if (CityAccepts(Owner, Person.MainGod, World)) { Candidates.Add(Owner); }
 	}
-	return FCityHandle();
+
+	// 亲友所在的城：他关系簿里的人，加上他的孩子（父母对子女不一定有一条关系）
+	TArray<FPersonHandle> Close;
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Handle)))
+	{
+		for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::Person) { Close.Add(Tie.Target.AsPerson()); } }
+	}
+	TArray<FPersonHandle> Kids;
+	XWKin::GetChildren(World, Handle, Kids);
+	Close.Append(Kids);
+	TArray<FCityHandle> Far;
+	for (FPersonHandle Other : Close)
+	{
+		const FCityHandle Home = World.GetCities().GetCityOf(Other);
+		if (!Home.IsSet() || Seen.Contains(Home) || Far.Contains(Home) || !CityAccepts(Home, Person.MainGod, World)) { continue; }
+		if (ScoreCity(Handle, Home, World) > 0.0f) { Far.Add(Home); }
+	}
+	const FHexGrid& Grid = World.GetGrid();
+	Far.Sort([&World, &Grid, &Person](const FCityHandle& A, const FCityHandle& B)
+		{
+			const int32 DA = Grid.GetDistance(Person.TileIndex, World.GetCities().Find(A)->CenterTile);
+			const int32 DB = Grid.GetDistance(Person.TileIndex, World.GetCities().Find(B)->CenterTile);
+			return DA != DB ? DA < DB : A.Index < B.Index;
+		});
+	Candidates.Append(Far);
+
+	FCityHandle Best;
+	OutScore = 0.0f;
+	for (FCityHandle City : Candidates)
+	{
+		const float Score = ScoreCity(Handle, City, World);
+		if (!Best.IsSet() || Score > OutScore) { Best = City; OutScore = Score; }
+	}
+	return Best;
 }
 
 /** ⭐ 把人放回地图：从 `Center` 往外找第一格能走、站得上的 */
@@ -298,12 +344,13 @@ static bool TryImmigrate(FPersonHandle Handle, FXWWorld& World, bool& bOutMoved)
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || !Person->IsOnMap() || !Person->MainGod.IsSet()) { return false; }
 
-	// --- 还没有目标：看一眼视野 ---
-	if (!Person->ImmigrantCity.IsSet()
-		|| !CityAccepts(Person->ImmigrantCity, Person->MainGod, World))
+	// --- 挑目标（N15，重做落地 2e）：得分最高的城；已有目标的，只有出现得分更高的才换 ---
 	{
-		Person->ImmigrantCity = FindWelcomingCityInSight(*Person, World);
-		if (!Person->ImmigrantCity.IsSet()) { return false; }   // ⭐ 没看见 —— 照常游荡
+		float BestScore = 0.0f;
+		const FCityHandle Best = FindWelcomingCity(Handle, *Person, World, BestScore);
+		const bool bKeep = Person->ImmigrantCity.IsSet() && CityAccepts(Person->ImmigrantCity, Person->MainGod, World);
+		if (!bKeep || (Best.IsSet() && BestScore > ScoreCity(Handle, Person->ImmigrantCity, World))) { Person->ImmigrantCity = Best; }
+		if (!Person->ImmigrantCity.IsSet()) { return false; }   // ⭐ 没有可去的城 —— 照常游荡
 	}
 
 	const FCityHandle CityHandle = Person->ImmigrantCity;

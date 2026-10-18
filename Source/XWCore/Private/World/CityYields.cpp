@@ -300,13 +300,6 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			continue;
 		}
 
-		// 罢工者不派工（M2.7）—— 他既不工作也不吃粮，
-		// 派了工就等于白拿产出，缺粮的负反馈会失效。
-		if (const FPerson* Person = Entities.FindPerson(Citizen))
-		{
-			if (Person->bOnStrike) { continue; }
-		}
-
 		const bool bStarving = FoodBalance < 0.0f;
 
 		int32 BestIndex = INDEX_NONE;

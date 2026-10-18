@@ -690,29 +690,6 @@ struct FPerson
 	bool IsOnMap() const { return State == EPersonState::OnMap && TileIndex != INDEX_NONE; }
 
 	/**
-	 * 因缺粮而**罢工**（M2.7）。
-	 *
-	 * 【为什么不是饿死】
-	 *   文明6 缺粮时城市掉一级人口 —— 那里人口是个数字。
-	 *   本作是统一实体，掉一级意味着**一个具体的人死了**：他有名字、人格、技能、
-	 *   可能带着道具、承载着神性、被劳力账本占着。于是「挑谁死」变成设计问题，
-	 *   「理性怎么还」「身上的东西去哪」变成两条必须走对的路径。
-	 *
-	 *   用户 2026-09-10 定：**不死，只罢工**。⭐ 后两个问题一并消失。
-	 *
-	 * 【罢工者是什么状态】
-	 *   ⭐ 不工作地块（会被解除派工），⭐ **也不消耗粮食**，
-	 *   ⚠️ 且**一律不算劳力**（与重伤、失控同等对待）。
-	 *
-	 *   ⚠️⚠️ 「不消耗粮食」这一条是机制能自我修复的**唯一原因**：
-	 *      罢工者停止工作会让产出下降，若消耗一点不减，缺口只会越来越大，
-	 *      整座城一个接一个罢工且永远回不来 —— 那是单向死亡螺旋，只是没人死。
-	 *
-	 * 【谁先罢工】序列最低的先。⭐ 复工反过来，序列最高的先回。
-	 */
-	bool bOnStrike = false;
-
-	/**
 	 * ⭐ 这是不是一个**神格的人**（`Rank == God`）。
 	 *
 	 *   ⭐⭐ 世界上**唯一**可能是 `Rank = God` 的人，是
@@ -757,7 +734,6 @@ struct FPerson
 		Ar << Person.CurrentReason;
 		Ar << Person.BoundReason;
 		Ar << Person.bRogue;
-		Ar << Person.bOnStrike;
 		Ar << Person.PathwayHistory;
 
 		uint8 StateRaw = (uint8)Person.State;

@@ -683,11 +683,10 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), XWText::Str(TEXT("Command.AlreadyStandby"))) : Ok();
 		}
-		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：城里的人、没罢工、没在当专家；格的条件同自动分配
+		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：城里的人、没在当专家；格的条件同自动分配
 		{
 			const FCityHandle Home = World.GetCities().GetCityOf(A);
 			if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
-			if (P.bOnStrike) { return Fail(TEXT("OnStrike"), XWText::Str(TEXT("Command.OnStrike"))); }
 			if (World.GetDistricts().GetSpecialistDistrict(A).IsSet()) { return Fail(TEXT("IsSpecialist"), XWText::Str(TEXT("Command.IsSpecialist"))); }
 			const FCity* City = World.GetCities().Find(Home);
 			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }

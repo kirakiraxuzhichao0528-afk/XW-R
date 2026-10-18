@@ -162,7 +162,6 @@ Command.NotYours4,文明的指令归王
 Command.NothingThere,队列里没有这一项
 Command.NothingToPutOff,没有这件能先不管的事
 Command.Ok,可以
-Command.OnStrike,在罢工，不耕地
 Command.OneAtATime,一次只排一项，造完再选（或先撤下）
 Command.OneCityOnly,犹格文明只能有一座城
 Command.OneCityOnly2,犹格文明只有这一座城，迁徙等于交出它：只能杀光或先拖着

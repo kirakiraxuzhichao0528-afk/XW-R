@@ -159,7 +159,6 @@ Command.NotYours4,文明の命令は王のもの
 Command.NothingThere,予約にその項目はない
 Command.NothingToPutOff,後回しにできる件はない
 Command.Ok,可能
-Command.OnStrike,ストライキ中で、耕さない
 Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ（または先に取り下げる）
 Command.OneCityOnly,ヨグの文明は都市を一つしか持てない
 Command.OneCityOnly2,ヨグの文明にはこの都市しかなく、移住はそれを手放すことになる：皆殺しにするか、後回しにするしかない

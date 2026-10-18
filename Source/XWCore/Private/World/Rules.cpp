@@ -1882,14 +1882,14 @@ namespace
 			float Best = -1.0f;
 			for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, City->CenterTile, TakenTargets(World, FPersonHandle()), FPersonHandle()))
 			{
-				// 派谁：按地形猜的类型挑判定属性最高的；城主、王、专家、倒下的、罢工的不派；同分按市民名单序
+				// 派谁：按地形猜的类型挑判定属性最高的；城主、王、专家、倒下的不派；同分按市民名单序
 				const EExploreGuess Guess = GuessKind(World, CivHandle, C.Tile);
 				FPersonHandle Who;
 				float Score = -1.0f;
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+					if (!P || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 					const float S = ExplorerScore(*P, Guess);
 					if (S > Score) { Score = S; Who = H; }
@@ -2061,13 +2061,13 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(CityHandle);
 			if (!City || DispatchRoom(World, CityHandle, *City) <= 0) { continue; }
-			// 派谁：信本文明主神、布道最高的；城主、王、专家、倒下的、罢工的不派；同分按市民名单序
+			// 派谁：信本文明主神、布道最高的；城主、王、专家、倒下的不派；同分按市民名单序
 			FPersonHandle Who;
 			float WhoPreach = -1.0f;
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+				if (!P || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
 				if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || !CanPreachFor(World, H, *P, *Civ)) { continue; }
 				const float Preach = XWMissionary::GetPreach(World, H);
 				if (Preach > WhoPreach) { WhoPreach = Preach; Who = H; }
@@ -2217,7 +2217,7 @@ namespace
 	}
 
 	/**
-	 * 闯神迹配队（d7）：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、罢工的、
+	 * 闯神迹配队（d7）：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、
 	 * 神性不多于 档 × 10 的、选了留在城里的精英不挑）；落脚格按人分（带上本人从 Ring 查走得到）。Forced（大模型选的精英，g6b）排第一个
 	 */
 	void BuildTrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity* City, FPersonHandle King, const FSeenLandmark& Inst, int32 Room,
@@ -2238,7 +2238,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || Team.Contains(H) || !P->IsStanding() || P->bOnStrike || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+					if (!P || Team.Contains(H) || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
 					const float V = P->GetEffectiveAttribute(Attr);
 					if (V > Best) { Best = V; Who = H; }
@@ -2259,7 +2259,7 @@ namespace
 
 	/**
 	 * 派一队去闯神迹：本文明在外的队没到「同时闯关队数」；每座还能外派的城看「闯神迹最远距离」格内见过、没通关的神迹，从近到远：
-	 * 队伍最多 3 人（名额不够就少派），按接下来几关考的属性分头挑（城主、王、专家、倒下的、罢工的、神性不多于 档 × 10 的不挑），
+	 * 队伍最多 3 人（名额不够就少派），按接下来几关考的属性分头挑（城主、王、专家、倒下的、神性不多于 档 × 10 的不挑），
 	 * 这一关预计成功率 ≥「闯关最低成功率」、每人都有走得到的落脚格才派
 	 */
 	void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -3071,7 +3071,7 @@ namespace
 		for (FPersonHandle H : From.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || P->bOnStrike || H == From.Governor || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
+			if (!P || !P->IsStanding() || H == From.Governor || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 			if (H == Forced || IsReserved(World, H)) { continue; }
 			Pool.Add(H);
 		}
@@ -3283,20 +3283,20 @@ namespace
 		return Best;
 	}
 
-	/** 本城净食物：产出 − 没罢工的人 × 每人吃粮（口径同城市成长） */
+	/** 本城净食物：产出 − 市民 × 每人吃粮（口径同城市成长） */
 	float NetFood(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
 	{
 		int32 Eaters = 0;
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && !P->bOnStrike) { ++Eaters; }
+			if (P) { ++Eaters; }
 		}
 		return World.ComputeCityYields(CityHandle).Get(EYieldType::Food) - Eaters * World.GrowthParams.FoodPerCitizen;
 	}
 
 	/**
-	 * 这个区域的空位该派谁：没分到地的先，再挑耕的那格最差的；城主、王、倒下的、罢工的、已经是专家的、这回合刚离岗的不挑。
+	 * 这个区域的空位该派谁：没分到地的先，再挑耕的那格最差的；城主、王、倒下的、已经是专家的、这回合刚离岗的不挑。
 	 * 净收益 = 专家值 −「机会」（他耕的那格与空着的最好一格取高）≥「当专家最低净收益」，从地里抽人还要抽完净食物 ≥ 0。没人合适返回空
 	 */
 	FPersonHandle FindStaff(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ, FPersonHandle King,
@@ -3308,7 +3308,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || H == City.Governor || H == King || P->IsIncapacitated() || P->bOnStrike || Skip.Contains(H)) { continue; }
+			if (!P || H == City.Governor || H == King || P->IsIncapacitated() || Skip.Contains(H)) { continue; }
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
@@ -3436,7 +3436,7 @@ namespace
 	}
 
 	/**
-	 * 晋升（e2）：本文明有神坛的城里，市民就地晋升；每个文明每回合最多 1 人。候选 = 有途径（有信仰）、没罢工、没倒下的人（城主、王也算），
+	 * 晋升（e2）：本文明有神坛的城里，市民就地晋升；每个文明每回合最多 1 人。候选 = 有途径（有信仰）、没倒下的人（城主、王也算），
 	 * 按配方从首都库挑好安抚物、神赐术式取本途径表里第一条，过 `CanPromote` 的里面挑理性容量最高的（同分按城登记序、市民名单序）
 	 */
 	void PromoteOne(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -3460,7 +3460,7 @@ namespace
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || P->bOnStrike || P->IsIncapacitated() || P->ReasonCapacity <= BestCapacity) { continue; }
+				if (!P || P->IsIncapacitated() || P->ReasonCapacity <= BestCapacity) { continue; }
 				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
 				if (Items.Num() == 0) { continue; }
 				TArray<const FNeutralSkillDef*> Skills;
@@ -4320,7 +4320,7 @@ void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)
 bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsStanding() || P->bOnStrike || P->bRogue || World.PersonJobs.Contains(Person)) { return false; }
+	if (!P || !P->IsStanding() || P->bRogue || World.PersonJobs.Contains(Person)) { return false; }
 	return World.GetCities().GetCityOf(Person).IsSet();
 }
 
