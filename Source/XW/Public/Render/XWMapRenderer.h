@@ -766,8 +766,15 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> LandmarkMeshComponent;
 
-	/** 按地图上的神迹重建色块 */
+	/** 按地图上的神迹重建色块；`WonderLook.csv` 里有外观的神迹改画地标（`AddWonderLook`） */
 	void RebuildLandmarkOverlay(const struct FWorldGenResult& Result);
+
+	/**
+	 * 天然神迹的地标（像素化 3D 落地 L-4e，2026-10-18）：一个神迹横跨它的全部格子画成一组模型，按表里每行的摆法放
+	 * （整组中心 / 每格 / 朝水的格边 / 地面薄片），实例进 `KayKitLayers` 的 `WL_*` 层。规则见 `XWWonderLook.h`
+	 */
+	void AddWonderLook(const struct FWorldGenResult& Result, const struct FLandmarkInstance& Instance,
+		const TArray<const struct FXWWonderLookRow*>& Rows);
 
 	/**
 	 * 构筑神迹的占位外观（2026-09-26，ER-6-9）：照天然神迹在格上盖一块色块，单用银白。

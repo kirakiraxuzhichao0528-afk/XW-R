@@ -31,6 +31,12 @@ PALETTE = [
     ('wood_dark', (88, 60, 40)), ('thatch', (192, 166, 96)), ('thatch_dark', (150, 126, 70)), ('sod', (96, 126, 60)),
     ('sod_dark', (72, 98, 46)), ('felt', (226, 216, 196)), ('felt_shade', (196, 184, 162)), ('felt_red', (168, 60, 50)),
     ('stone', (142, 140, 134)), ('door', (70, 50, 34)), ('window', (44, 40, 40)), ('log_end', (176, 136, 90)),
+    # 天然神迹（L-4e）
+    ('chalk', (242, 240, 232)), ('chalk_shade', (212, 210, 200)), ('ochre', (198, 98, 54)), ('ochre_dark', (150, 70, 40)),
+    ('danxia_red', (198, 78, 62)), ('danxia_orange', (226, 140, 72)), ('danxia_yellow', (232, 196, 110)), ('danxia_cream', (238, 220, 180)),
+    ('karst', (150, 152, 142)), ('karst_dark', (104, 108, 100)), ('karst_green', (86, 128, 66)), ('travertine', (238, 240, 236)),
+    ('pool', (110, 200, 210)), ('bone', (226, 220, 198)), ('bone_shade', (190, 184, 164)), ('granite', (122, 116, 114)),
+    ('granite_dark', (88, 84, 86)), ('danxia_cap', (150, 82, 62)),
 ]
 EMISSIVE = [('lava', (255, 112, 30)), ('lava_hot', (255, 196, 70)), ('ember', (214, 60, 22))]
 COLS = 8
@@ -413,10 +419,334 @@ MODELS = [
 ]
 
 
+
+# ---------- 天然神迹（L-4e，2026-10-18）----------
+# 原型为主，遗骸母题只做少量点缀（用户定）。尺寸按格子算：格子外接圆半径 115 厘米、内切 100 厘米；
+# 神迹可以大个（A1-07 例外）。逐格的模型以格心为原点；沿边的崖壁以格边中点为原点、朝 +X、高 100 顶在 z = 0。
+
+def merge(m, other, dx=0.0, dy=0.0, dz=0.0, s=1.0, yaw=0.0):
+    c, sn = math.cos(yaw), math.sin(yaw)
+
+    def t(p):
+        x, y = p[0] * s, p[1] * s
+        return (dx + x * c - y * sn, dy + x * sn + y * c, dz + p[2] * s)
+
+    for a, b, cc, col in other.tris:
+        m.tri(t(a), t(b), t(cc), col)
+
+
+def peak(m, rng, cx, cy, base_r, height, n, skew, snow_from, rock='granite', rock2='granite_dark', rings=5, jitter=0.18):
+    """多面尖峰：一圈圈收小、峰尖偏向 skew；面的平均高度过了 snow_from 就是雪"""
+    rot = rng.uniform(0, 2 * math.pi)
+    layers = []
+    for k in range(rings):
+        f = k / rings
+        r = base_r * (1 - f) ** 0.85
+        ox, oy = cx + skew[0] * f, cy + skew[1] * f
+        z = -6 if k == 0 else height * f
+        layers.append(ring_pts(ox, oy, z, r, n, rot + k * 0.25, jitter, rng))
+    apex = (cx + skew[0], cy + skew[1], height)
+    idx = 0
+    for k in range(rings):
+        lo = layers[k]
+        hi = layers[k + 1] if k + 1 < rings else None
+        for i in range(n):
+            j = (i + 1) % n
+            quad = [lo[i], lo[j]] + ([hi[j], hi[i]] if hi else [apex])
+            zc = sum(p[2] for p in quad) / len(quad)
+            col = 'snow' if zc > height * snow_from else (rock if idx % 2 else rock2)
+            idx += 1
+            if hi:
+                m.quad(*quad, col)
+            else:
+                m.tri(*quad, col)
+
+
+def wonder_horn(seed):
+    """角峰（马特洪峰）：四棱尖峰、峰尖歪向一边，旁边一个矮肩"""
+    rng = random.Random(seed)
+    m = Mesh()
+    peak(m, rng, 0, 0, 82, 190, 4, (20, 8), 0.52)
+    peak(m, rng, -38, 26, 48, 95, 5, (6, 4), 0.7)
+    return m
+
+
+def wonder_sky_main(seed):
+    """天脊主峰（珠峰）：六棱大峰 + 两个肩，雪线压得低"""
+    rng = random.Random(seed)
+    m = Mesh()
+    peak(m, rng, 0, 0, 96, 240, 6, (12, -8), 0.42)
+    peak(m, rng, 45, 30, 55, 130, 5, (8, 4), 0.5)
+    peak(m, rng, -48, 18, 50, 110, 5, (-6, 4), 0.55)
+    return m
+
+
+def wonder_sky_side(seed):
+    rng = random.Random(seed)
+    m = Mesh()
+    peak(m, rng, 0, 0, 86, 150, 5, (-8, 10), 0.48)
+    peak(m, rng, 40, -25, 46, 85, 5, (4, -4), 0.62)
+    return m
+
+
+def wonder_uluru(seed):
+    """孤眼（乌卢鲁）：压扁的红色长条巨岩，竖纹深浅相间；侧面一个像眼睛的岩洞"""
+    rng = random.Random(seed)
+    m = Mesh()
+    n = 14
+    shape = [(-8, 1.0), (22, 0.98), (38, 0.88), (47, 0.66), (50, 0.35)]
+    rings = []
+    for z, f in shape:
+        pts = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            j = 1 + rng.uniform(-0.05, 0.05)
+            pts.append((95 * f * j * math.cos(a), 52 * f * j * math.sin(a), z))
+        rings.append(pts)
+    for k in range(len(rings) - 1):
+        for i in range(n):
+            jn = (i + 1) % n
+            m.quad(rings[k][i], rings[k][jn], rings[k + 1][jn], rings[k + 1][i], 'ochre' if i % 3 else 'ochre_dark')
+    m.poly(rings[-1], 'ochre')
+    blob(m, 12, -47, 22, 11, 5, 8, 'ochre_dark', rng, jitter=0.05)
+    blob(m, 12, -50.5, 22, 6, 2.5, 5, 'window', rng, jitter=0.05)
+    return m
+
+
+def wonder_danxia_ridge(seed):
+    """彩脊（张掖丹霞）：两道起伏的长条丘，每道由几个互相压着的丘包连成，一层一层红、橙、黄、米色相间
+    （2026-10-18：光滑椭圆从上往下看像眼睛；单个丘包又陡又分开像路锥 —— 丘包宽、矮、互相压一大半才连成脊）"""
+    rng = random.Random(seed)
+    m = Mesh()
+    bands = ['danxia_red', 'danxia_orange', 'danxia_yellow', 'danxia_cream', 'danxia_red', 'danxia_orange', 'danxia_yellow', 'danxia_red']
+    for cy, count, hmax in ((-34, 5, 58), (36, 4, 46)):
+        for h in range(count):
+            cx = -64 + 128 * h / max(count - 1, 1) + rng.uniform(-5, 5)
+            height = hmax * rng.uniform(0.7, 1.0)
+            rx, ry = rng.uniform(44, 54), rng.uniform(28, 34)
+            n = 8
+            layers = 8
+            rot = rng.uniform(0, 1)
+            rings = []
+            for k in range(layers + 1):
+                f = k / layers
+                sh = (1 - f) ** 0.7
+                z = -3 if k == 0 else height * f
+                pts = []
+                for i in range(n):
+                    ang = rot + 2 * math.pi * i / n
+                    w = 1 + rng.uniform(-0.08, 0.08)
+                    pts.append((cx + rx * sh * w * math.cos(ang), cy + ry * sh * w * math.sin(ang), z))
+                rings.append(pts)
+            off = rng.randint(0, 3)
+            for k in range(layers - 1):
+                for i in range(n):
+                    j = (i + 1) % n
+                    m.quad(rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i], bands[(k + off) % len(bands)])
+            top = (cx, cy, height)
+            for i in range(n):
+                m.tri(rings[layers - 1][i], rings[layers - 1][(i + 1) % n], top, bands[(layers - 1 + off) % len(bands)])
+    return m
+
+
+def hex_cap(col, r=112.0, h=1.2):
+    """地面薄片：尖顶六边形（角朝 -Y），比格子略小一圈，不和崖顶的边打架"""
+    m = Mesh()
+    hw = math.sqrt(3) * r * 0.5
+    c = [(0, -r), (hw, -r * 0.5), (hw, r * 0.5), (0, r), (-hw, r * 0.5), (-hw, -r * 0.5)]
+    ring = c   # 右手系里这个角序是逆时针，顶面朝上
+    base = [(x, y, 0.0) for x, y in ring]
+    top = [(x, y, h) for x, y in ring]
+    frustum(m, base, top, col, col)
+    return m
+
+
+def wonder_cap_danxia(seed):
+    return hex_cap('danxia_cap')
+
+
+def wonder_cap_white(seed):
+    return hex_cap('travertine')
+
+
+def wonder_chalk_wall(seed):
+    """裂崖（多佛白崖）：一面白色石灰崖，分几段前后错开；顶上一道草皮"""
+    rng = random.Random(seed)
+    m = Mesh()
+    half = 57.7
+    segs = 6
+    for i in range(segs):
+        y0 = -half + 2 * half * i / segs
+        y1 = -half + 2 * half * (i + 1) / segs
+        t = rng.uniform(3, 9)
+        box(m, 0, y0, -100, t, y1, 0, 'chalk' if i % 2 else 'chalk_shade', top_col='chalk')
+    box(m, -2, -half, -2.5, 4, half, 0.8, 'sod', top_col='sod')
+    return m
+
+
+def wonder_basalt_steps(seed):
+    """断阶（巨人堤）：六棱石柱一片，+X（朝海）一侧一级级降下去，伸出格边的那几根一直插到水下"""
+    rng = random.Random(seed)
+    m = Mesh()
+    sp = 17.0
+    rr = 9.6
+    cols = []
+    for j in range(-6, 7):
+        for i in range(-7, 10):
+            x = i * sp + (sp / 2 if j % 2 else 0)
+            y = j * sp * 0.866
+            if (x / 135.0 if x > 0 else x / 75.0) ** 2 + (y / 80.0) ** 2 > 1:
+                continue
+            cols.append((x, y))
+    for x, y in cols:
+        u = (x + 75) / 210.0                     # 0 背海 … 1 最远那根
+        h = 48 * (1 - u) ** 1.3 - 18 * max(0.0, u - 0.6) / 0.4 + rng.uniform(-3, 3)
+        bottom = -160 if x > 85 else -30
+        base = ring_pts(x, y, bottom, rr, 6, math.pi / 6)
+        top = ring_pts(x, y, h, rr, 6, math.pi / 6)
+        frustum(m, base, top, rng.choice(['basalt', 'granite_dark']), 'rock_ash')
+    return m
+
+
+def karst_cluster(seed, count, hmin, hmax):
+    rng = random.Random(seed)
+    m = Mesh()
+    placed = []
+    while len(placed) < count:
+        a = rng.uniform(0, 2 * math.pi)
+        d = rng.uniform(0, 72)
+        x, y = d * math.cos(a), d * math.sin(a)
+        if any((x - px) ** 2 + (y - py) ** 2 < 34 ** 2 for px, py in placed):
+            continue
+        placed.append((x, y))
+    for k, (x, y) in enumerate(placed):
+        h = rng.uniform(hmin, hmax)
+        r0 = rng.uniform(15, 22)
+        prof = [(-12, 1.0), (h * 0.35, 0.86), (h * 0.7, 0.8), (h, 0.7)]
+        rings = [ring_pts(x + rng.uniform(-2, 2), y + rng.uniform(-2, 2), z, r0 * f, 7, rng.uniform(0, 1), 0.12, rng) for z, f in prof]
+        for i in range(len(rings) - 1):
+            frustum(m, rings[i], rings[i + 1], 'karst' if (i + k) % 2 else 'karst_dark')
+        m.poly(rings[-1], 'karst')
+        blob(m, x, y, h + 3, r0 * 0.78, r0 * 0.78, 6, 'karst_green', rng)
+    return m
+
+
+def wonder_karst_a(seed):
+    """藏湾（下龙湾）：水上五根高的石灰岩柱，顶上一团绿"""
+    return karst_cluster(seed, 5, 55, 125)
+
+
+def wonder_karst_b(seed):
+    return karst_cluster(seed, 4, 40, 90)
+
+
+def tube(m, p0, p1, r, col):
+    """两点之间一根四棱细杆（白骨用）"""
+    d = [p1[k] - p0[k] for k in range(3)]
+    l = math.sqrt(sum(c * c for c in d)) or 1.0
+    d = [c / l for c in d]
+    up = (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0)
+    a = (d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0])
+    la = math.sqrt(sum(c * c for c in a))
+    a = [c / la for c in a]
+    b = (d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0])
+    ring0, ring1 = [], []
+    for k in range(4):
+        ang = math.pi / 2 * k + math.pi / 4
+        off = [r * (math.cos(ang) * a[i] + math.sin(ang) * b[i]) for i in range(3)]
+        ring0.append(tuple(p0[i] + off[i] for i in range(3)))
+        ring1.append(tuple(p1[i] + off[i] for i in range(3)))
+    for k in range(4):
+        j = (k + 1) % 4
+        m.quad(ring0[k], ring0[j], ring1[j], ring1[k], col)
+        m.quad(ring0[j], ring0[k], ring1[k], ring1[j], col)   # 两面都画，绕序不用操心
+
+
+def wonder_bone_reef(seed):
+    """骨礁（大堡礁）：一大片贴着水面的珊瑚，夹两根弯出水面的白肋骨、一串脊椎（遗骸只做点缀）"""
+    rng = random.Random(seed)
+    m = Mesh()
+    for k in range(9):
+        a = 2 * math.pi * k / 9 + rng.uniform(-0.3, 0.3)
+        d = rng.uniform(25, 78) if k else 0
+        sub = coral_branch(seed * 10 + k) if k % 2 else coral_table(seed * 10 + k)
+        merge(m, sub, d * math.cos(a), d * math.sin(a), 0, rng.uniform(1.8, 2.4), rng.uniform(0, 6.28))
+    for side in (-1, 1):
+        pts = []
+        for t in range(7):
+            f = t / 6
+            pts.append((-42 + 84 * f, side * (16 + 26 * math.sin(math.pi * f)), -8 + 56 * math.sin(math.pi * f)))
+        for t in range(6):
+            tube(m, pts[t], pts[t + 1], 3.6, 'bone')
+    for t in range(4):
+        blob(m, -45 + 30 * t, 0, 3, 7.5, 6, 6, 'bone', rng, top_col='bone_shade')
+    return m
+
+
+def wonder_vesuvius(seed):
+    """燃喉（维苏威）：灰色大火山锥，顶上破口，口里熔岩发光，三道熔岩痕"""
+    rng = random.Random(seed)
+    m = Mesh()
+    n = 11
+    base = ring_pts(0, 0, -6, 112, n, 0.3, 0.1, rng)
+    mid = ring_pts(0, 0, 60, 74, n, 0.3, 0.09, rng)
+    rim = ring_pts(0, 0, 118, 40, n, 0.3, 0.07, rng)
+    inner = ring_pts(0, 0, 104, 27, n, 0.3)
+    frustum(m, base, mid, 'basalt')
+    frustum(m, mid, rim, 'rock_ash')
+    for i in range(n):
+        j = (i + 1) % n
+        m.quad(rim[i], rim[j], inner[j], inner[i], 'basalt')
+    m.poly(inner, 'lava')
+    blob(m, 0, 0, 104.5, 17, 17, 2.5, 'lava_hot', rng, jitter=0.25)
+    for a in (0.5, 2.6, 4.4):
+        segs = [(40, 117), (60, 80), (88, 30)]
+        w = 3.4
+        for (r0, z0), (r1, z1) in zip(segs, segs[1:]):
+            p0 = (r0 * math.cos(a), r0 * math.sin(a), z0 + 1)
+            p1 = (r1 * math.cos(a), r1 * math.sin(a), z1 + 1)
+            dx, dy = -math.sin(a) * w, math.cos(a) * w
+            m.quad((p0[0] - dx, p0[1] - dy, p0[2]), (p1[0] - dx, p1[1] - dy, p1[2]),
+                   (p1[0] + dx, p1[1] + dy, p1[2]), (p0[0] + dx, p0[1] + dy, p0[2]), 'ember')
+    return m
+
+
+def wonder_travertine(seed):
+    """白阶（棉花堡）：四层白色梯台一层层往后收，每层台面一圈白边围着浅蓝水池"""
+    rng = random.Random(seed)
+    m = Mesh()
+    n = 12
+    for k in range(4):
+        rx, ry = 82 - 15 * k, 66 - 12 * k
+        cx = -k * 13
+        ztop = 9 + 10 * k
+        base = [(cx + rx * math.cos(2 * math.pi * i / n), ry * math.sin(2 * math.pi * i / n), -2) for i in range(n)]
+        top = [(cx + rx * math.cos(2 * math.pi * i / n) * (1 + rng.uniform(-0.04, 0.04)),
+                ry * math.sin(2 * math.pi * i / n) * (1 + rng.uniform(-0.04, 0.04)), ztop) for i in range(n)]
+        frustum(m, base, top, 'travertine' if k % 2 else 'chalk_shade')
+        pool = [(cx - 6 + (p[0] - cx) * 0.78, p[1] * 0.78, ztop - 1.5) for p in top]
+        for i in range(n):
+            j = (i + 1) % n
+            m.quad(top[i], top[j], pool[j], pool[i], 'travertine')
+        m.poly(pool, 'pool')
+    return m
+
+
+WONDER_MODELS = [
+    ('Prim_Wonder_Horn', wonder_horn, 101), ('Prim_Wonder_SkyMain', wonder_sky_main, 102), ('Prim_Wonder_SkySide', wonder_sky_side, 103),
+    ('Prim_Wonder_Uluru', wonder_uluru, 104), ('Prim_Wonder_DanxiaRidge', wonder_danxia_ridge, 105),
+    ('Prim_Wonder_CapDanxia', wonder_cap_danxia, 106), ('Prim_Wonder_CapWhite', wonder_cap_white, 107),
+    ('Prim_Wonder_ChalkWall', wonder_chalk_wall, 108), ('Prim_Wonder_BasaltSteps', wonder_basalt_steps, 109),
+    ('Prim_Wonder_Karst_A', wonder_karst_a, 110), ('Prim_Wonder_Karst_B', wonder_karst_b, 111),
+    ('Prim_Wonder_BoneReef', wonder_bone_reef, 112), ('Prim_Wonder_Vesuvius', wonder_vesuvius, 113),
+    ('Prim_Wonder_Travertine', wonder_travertine, 114),
+]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     write_palette(OUT / 'palette.png')
-    for name, fn, seed in MODELS:
+    for name, fn, seed in MODELS + WONDER_MODELS:
         tris, h = write_glb(fn(seed), OUT / (name + '.glb'))
         print('%-20s %4d tris  height %.0f cm' % (name, tris, h))
 

@@ -114,8 +114,8 @@ for name in names:
     eal.save_asset(path)
     b = mesh.get_bounding_box()
     nanite = mesh.get_editor_property('nanite_settings').get_editor_property('enabled')
-    log('BOUNDS %s %s nanite=%s %.0f x %.0f x %.0f (z %.0f..%.0f)' % (
-        name, path, nanite, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z, b.min.z, b.max.z))
+    log('BOUNDS %s %s nanite=%s %.0f x %.0f x %.0f (x %.0f..%.0f z %.0f..%.0f)' % (
+        name, path, nanite, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z, b.min.x, b.max.x, b.min.z, b.max.z))
     count += 1
 
 # Interchange 可能顺手建了默认材质 / 贴图；不是我们的就删掉

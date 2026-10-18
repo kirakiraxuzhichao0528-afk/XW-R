@@ -16,6 +16,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Render/XWMapModels.h"
 #include "Render/XWMapDecor.h"
+#include "Render/XWWonderLook.h"
 #include "World/ProductionItem.h"
 #include "World/ImprovementTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -876,10 +877,23 @@ void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
 	TArray<FVector2D> UVs;
 	TArray<FProcMeshTangent> Tangents;
 
+	TArray<const FXWWonderLookRow*> LookRows;
+	FString LookWhere;
 	for (const FLandmarkInstance& Instance : Result.Landmarks)
 	{
 		const FLandmarkDef* Def = XWLandmarks::Find(Instance.DefId);
 		if (!Def) { continue; }
+		// 有外观的画成地标（L-4e），没有的照旧画色块
+		XWWonderLook::Find(Instance.DefId, LookRows);
+		if (LookRows.Num() > 0)
+		{
+			AddWonderLook(Result, Instance, LookRows);
+			if (Instance.Tiles.Num() > 0)   // 截近景用（XW.Look.Goto <列> <行>）
+			{
+				LookWhere += FString::Printf(TEXT(" %s=%d,%d"), *Instance.DefId.ToString(), Instance.Tiles[0] % LastMapWidth, Instance.Tiles[0] / LastMapWidth);
+			}
+			continue;
+		}
 		const FColor Color = GetLandmarkClassColor(Def->Class);
 
 		for (int32 TileIndex : Instance.Tiles)
@@ -911,6 +925,7 @@ void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
 		}
 	}
 
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Wonder looks:%s"), *LookWhere);
 	if (Vertices.Num() == 0) { return; }
 	LandmarkMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
 		VertexColors, Tangents, false);
@@ -1608,6 +1623,147 @@ namespace XWKayKit
 	//    这批素材更像是给**手工摆放**用的，程序化选型没找到正确解法。
 }
 
+void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmarkInstance& Instance,
+	const TArray<const FXWWonderLookRow*>& Rows)
+{
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 N = Instance.Tiles.Num();
+	if (N == 0 || LastMapWidth <= 0) { return; }
+
+	// 各格的位置：地图东西相接，X 相对锚点展开，中心才不会跑到地图另一头；Z 取顶面（水域格是水面）
+	const float WorldW = GetMapWorldWidth(LastMapWidth);
+	const FVector Anchor = GetTileWorldLocation(Instance.Tiles[0], LastMapWidth, LastMapHeight);
+	TArray<FVector> Pos;
+	FVector2D Mean(0.0, 0.0);
+	float LandMinZ = TNumericLimits<float>::Max();
+	float AnyMinZ = TNumericLimits<float>::Max();
+	for (int32 T : Instance.Tiles)
+	{
+		FVector P = GetTileWorldLocation(T, LastMapWidth, LastMapHeight);
+		if (P.X - Anchor.X > WorldW * 0.5f) { P.X -= WorldW; }
+		else if (Anchor.X - P.X > WorldW * 0.5f) { P.X += WorldW; }
+		P.Z = GetTileStandLocalZ(T, /*bWaterTile*/ false);
+		Pos.Add(P);
+		Mean += FVector2D(P.X, P.Y);
+		AnyMinZ = FMath::Min(AnyMinZ, (float)P.Z);
+		if (!Result.Map.GetTile(T).IsWater()) { LandMinZ = FMath::Min(LandMinZ, (float)P.Z); }
+	}
+	Mean /= N;
+	const float WholeZ = (LandMinZ < TNumericLimits<float>::Max() ? LandMinZ : AnyMinZ) - 2.0f;   // 稍微下沉，不悬空
+
+	// 离中心最近的那一格（逐格摆法的第一个模型给它）
+	int32 Main = 0;
+	for (int32 I = 1; I < N; ++I)
+	{
+		if (FVector2D::DistSquared(FVector2D(Pos[I].X, Pos[I].Y), Mean) < FVector2D::DistSquared(FVector2D(Pos[Main].X, Pos[Main].Y), Mean)) { Main = I; }
+	}
+
+	// 主方向：各格中心的主轴；只有一格就按锚点散列
+	float AxisYaw = (float)(XWKayKit::Hash(Instance.Tiles[0], 71) % 360);
+	if (N >= 2)
+	{
+		double Sxx = 0.0, Syy = 0.0, Sxy = 0.0;
+		for (const FVector& P : Pos)
+		{
+			const double Dx = P.X - Mean.X, Dy = P.Y - Mean.Y;
+			Sxx += Dx * Dx; Syy += Dy * Dy; Sxy += Dx * Dy;
+		}
+		AxisYaw = FMath::RadiansToDegrees(0.5 * FMath::Atan2(2.0 * Sxy, Sxx - Syy));
+	}
+
+	// 朝外：指向组外水格的平均方向；不临水就用主方向
+	FVector2D OutVec(0.0, 0.0);
+	for (int32 T : Instance.Tiles)
+	{
+		for (int32 D = 0; D < 6; ++D)
+		{
+			const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+			if (Nb != INDEX_NONE && !Instance.Tiles.Contains(Nb) && Result.Map.GetTile(Nb).IsWater()) { OutVec += XWKayKit::DirVector(D); }
+		}
+	}
+	const float OutYaw = OutVec.IsNearlyZero() ? AxisYaw : FMath::RadiansToDegrees(FMath::Atan2(OutVec.Y, OutVec.X));
+
+	auto YawFor = [&](const FXWWonderLookRow& Row, int32 Tile) -> float
+	{
+		switch (Row.Yaw)
+		{
+		case EXWWonderYaw::Random: return (float)(XWKayKit::Hash(Tile, 73) % 360);
+		case EXWWonderYaw::Axis:   return AxisYaw;
+		case EXWWonderYaw::Out:    return OutYaw;
+		default:                   return 0.0f;
+		}
+	};
+
+	auto AddPiece = [&](const FString& RelPath, const FVector& At, float Yaw, const FVector& Scale3)
+	{
+		const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *RelPath);
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Full);
+		if (!Mesh)
+		{
+			static TSet<FString> Warned;
+			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Wonder mesh missing: %s (WonderLook.csv)"), *Full); }
+			return;
+		}
+		if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(FName(*FString::Printf(TEXT("WL_%s"), *Mesh->GetName())), Mesh, nullptr))
+		{
+			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), At, Scale3));
+		}
+	};
+
+	const float Apothem = HexRadius * 0.8660254f;
+	for (const FXWWonderLookRow* Row : Rows)
+	{
+		switch (Row->Piece)
+		{
+		case EXWWonderPiece::Whole:
+			AddPiece(Row->Models[0], FVector(Mean.X, Mean.Y, WholeZ), YawFor(*Row, Instance.Tiles[0]), FVector(Row->Scale));
+			break;
+
+		case EXWWonderPiece::PerTile:
+		{
+			int32 Next = 0;
+			for (int32 I = 0; I < N; ++I)
+			{
+				const int32 Pick = (I == Main || Row->Models.Num() == 1) ? 0 : 1 + (Next++ % (Row->Models.Num() - 1));
+				AddPiece(Row->Models[Pick], Pos[I] - FVector(0.0f, 0.0f, 1.0f), YawFor(*Row, Instance.Tiles[I]), FVector(Row->Scale));
+			}
+			break;
+		}
+
+		case EXWWonderPiece::Ground:
+			// 坡格是斜面，平的薄片会悬空或插进去，不放；水域格也不放
+			for (int32 I = 0; I < N; ++I)
+			{
+				const int32 T = Instance.Tiles[I];
+				if (Result.Map.GetTile(T).IsWater() || Result.Map.GetTerrace(T).HasSlope()) { continue; }
+				AddPiece(Row->Models[0], Pos[I] + FVector(0.0f, 0.0f, 0.5f), 0.0f, FVector(Row->Scale));
+			}
+			break;
+
+		case EXWWonderPiece::Edge:
+			// 朝组外水格的每条边贴一面，竖向拉到水面以下一点（模型高 100、顶在 z = 0、朝 +X）
+			for (int32 I = 0; I < N; ++I)
+			{
+				const int32 T = Instance.Tiles[I];
+				if (Result.Map.GetTile(T).IsWater()) { continue; }
+				for (int32 D = 0; D < 6; ++D)
+				{
+					const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+					if (Nb == INDEX_NONE || Instance.Tiles.Contains(Nb) || !Result.Map.GetTile(Nb).IsWater()) { continue; }
+					const float H = Pos[I].Z - GetTileStandLocalZ(Nb, /*bWaterTile*/ false);
+					if (H < 5.0f) { continue; }
+					const FVector2D Dir = XWKayKit::DirVector(D);
+					AddPiece(Row->Models[XWKayKit::Hash(T, 79 + D) % Row->Models.Num()],
+						FVector(Pos[I].X + Dir.X * Apothem, Pos[I].Y + Dir.Y * Apothem, Pos[I].Z + 0.5f),
+						-60.0f * D, FVector(Row->Scale, Row->Scale, (H + 6.0f) / 100.0f));
+				}
+			}
+			break;
+		}
+	}
+}
+
+
 
 void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) const
 {
@@ -2243,6 +2399,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	};
 
 	const TArray<FString> Clouds = { TEXT("cloud_big"), TEXT("cloud_small") };
+	TArray<const FXWWonderLookRow*> WonderRows;
 
 
 	for (int32 Index = 0; Index < TileCount; ++Index)
@@ -2252,6 +2409,13 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
 		// 像素地块的坡站在斜面中点（缓存里已含 ZLift）
 		const float TopZ = (bPixel && Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
+
+		// 有外观的神迹格（L-4e）整格交给神迹地标，不撒起伏与地貌装饰
+		if (const FLandmarkDef* Wonder = XWLandmarks::FindAt(Result.Map, Index))
+		{
+			XWWonderLook::Find(Wonder->Id, WonderRows);
+			if (WonderRows.Num() > 0) { continue; }
+		}
 
 		// 起伏：按表散开、彼此交叠（一格一个放格心会排成阵列）；火山格用火山那一行替代山体
 		const FXWMapDecorRow* Volcano = Tile.Feature == EFeatureType::Volcano ? XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain) : nullptr;
