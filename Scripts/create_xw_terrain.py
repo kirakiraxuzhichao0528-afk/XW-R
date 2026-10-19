@@ -1,0 +1,269 @@
+"""游戏地图的风格化地表（计划 DevDocs/5-Flow/Plans/低模地图美术.md M-3b；美术总纲 A1-01 地表混合、A1-02 平涂、A1-10 远景干净）。
+
+用户 2026-10-19 定「甲：平涂加大尺度明暗」：每种地形一深一浅两色，按几米大小的平滑噪声混合（不按格重复），
+零星点缀几处画上去的小色斑（远处淡掉）；地形交界是一条被噪声推弯的线；沙滩、河带、格线、崖壁沿用像素地表的距离规则。
+借的思路：Godot「带过渡的六边形地块」（数据图存每格地形、噪声打乱交界，CC0）。
+
+1. 生成两张小图（ArtGen/terrain/）并导入 /Game/XW/ArtStyle/：
+   T_XWTerrainPalette —— 11 × 2：每列一种（ETerrainType 0 ~ 7 · 崖壁 · 沙滩 · 河水），第 0 行深色、第 1 行浅色；最近邻
+   T_XWTerrainNoise   —— 256 × 256 四方连续的平滑值噪声，R / G / B 三个通道互不相关；双线性、带 mip、线性色
+2. 生成 /Game/XW/ArtStyle/M_XWTerrain：输入与像素地表 M_XWPixelTerrain 同一套（TileInfo 一格一像素：R 地形 · G 地貌 · B 河流边 · A 临水边）
+
+UnrealEditor-Cmd.exe XW.uproject -ExecutePythonScript="E:/epic/XW/Scripts/create_xw_terrain.py" -unattended -nopause
+"""
+import os
+import struct
+import zlib
+import random
+import math
+import unreal
+
+DIR = '/Game/XW/ArtStyle'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'ArtGen', 'terrain')
+DEFAULT_TEX = '/Engine/EngineResources/DefaultTexture'
+
+# 每列：深色、浅色（sRGB）。顺序 = ETerrainType（草原 平原 沙漠 苔原 雪原 海岸 大洋 湖泊）+ 崖壁 + 沙滩 + 河水
+PALETTE = [
+    ((78, 124, 56), (104, 150, 68)),    # 草原
+    ((140, 146, 72), (168, 168, 92)),   # 平原
+    ((198, 170, 118), (222, 198, 146)), # 沙漠
+    ((112, 106, 88), (138, 130, 108)),  # 苔原
+    ((208, 216, 232), (236, 240, 248)), # 雪原
+    ((150, 172, 150), (176, 192, 164)), # 海岸：浅海底
+    ((44, 62, 82), (64, 84, 104)),      # 大洋：深海底
+    ((84, 92, 64), (110, 116, 80)),     # 湖泊：湖底
+    ((96, 85, 80), (112, 100, 92)),     # 崖壁（现在不用）
+    ((220, 204, 160), (236, 222, 182)), # 沙滩
+    ((52, 100, 156), (72, 124, 178)),   # 河水
+]
+
+
+def write_png(path, w, h, rows_rgb):
+    raw = b''.join(b'\x00' + bytes(c for px in row for c in px) for row in rows_rgb)
+
+    def chunk(tag, data):
+        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+
+    png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) \
+        + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
+    with open(path, 'wb') as f:
+        f.write(png)
+
+
+def tile_value_noise(size, grid, seed):
+    """四方连续的平滑值噪声：grid × grid 个随机点、smoothstep 插值，值 0 ~ 255"""
+    rnd = random.Random(seed)
+    g = [[rnd.random() for _ in range(grid)] for _ in range(grid)]
+    out = []
+    for y in range(size):
+        fy = y / size * grid
+        y0 = int(fy) % grid; y1 = (y0 + 1) % grid; ty = fy - int(fy); ty = ty * ty * (3 - 2 * ty)
+        row = []
+        for x in range(size):
+            fx = x / size * grid
+            x0 = int(fx) % grid; x1 = (x0 + 1) % grid; tx = fx - int(fx); tx = tx * tx * (3 - 2 * tx)
+            a = g[y0][x0] + (g[y0][x1] - g[y0][x0]) * tx
+            b = g[y1][x0] + (g[y1][x1] - g[y1][x0]) * tx
+            row.append(a + (b - a) * ty)
+        out.append(row)
+    return out
+
+
+os.makedirs(OUT, exist_ok=True)
+pal_png = os.path.join(OUT, 'terrain_palette.png')
+write_png(pal_png, len(PALETTE), 2, [[c[0] for c in PALETTE], [c[1] for c in PALETTE]])
+
+N = 256
+chans = []
+for seed, grids in ((1, (8, 16)), (2, (8, 16)), (3, (16, 32))):
+    layers = [tile_value_noise(N, gsz, seed * 10 + k) for k, gsz in enumerate(grids)]
+    chans.append([[0.65 * layers[0][y][x] + 0.35 * layers[1][y][x] for x in range(N)] for y in range(N)])
+noise_png = os.path.join(OUT, 'terrain_noise.png')
+write_png(noise_png, N, N, [[tuple(int(round(chans[c][y][x] * 255)) for c in range(3)) for x in range(N)] for y in range(N)])
+
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+mel = unreal.MaterialEditingLibrary
+eal = unreal.EditorAssetLibrary
+
+
+def import_tex(path, name, nearest, srgb, mips):
+    t = unreal.AssetImportTask()
+    t.set_editor_property('filename', path)
+    t.set_editor_property('destination_path', DIR)
+    t.set_editor_property('destination_name', name)
+    t.set_editor_property('replace_existing', True)
+    t.set_editor_property('automated', True)
+    t.set_editor_property('save', False)
+    tools.import_asset_tasks([t])
+    tex = unreal.load_asset('%s/%s' % (DIR, name))
+    assert tex, 'import failed: ' + path
+    tex.set_editor_property('filter', unreal.TextureFilter.TF_NEAREST if nearest else unreal.TextureFilter.TF_BILINEAR)
+    tex.set_editor_property('mip_gen_settings', unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP if mips else unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+    tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_EDITOR_ICON if nearest else unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+    tex.set_editor_property('srgb', srgb)
+    eal.save_asset('%s/%s' % (DIR, name))
+    return tex
+
+
+palette = import_tex(pal_png, 'T_XWTerrainPalette', True, True, False)
+noise = import_tex(noise_png, 'T_XWTerrainNoise', False, False, True)
+
+HLSL = r'''
+float R = HexRadius;
+float apo = 0.8660254 * R;
+float colStep = 1.7320508 * R;
+float3 L = LocalPos;
+float3 n = normalize(Normal);
+const float cells = 11.0;
+// 平滑噪声（噪声图一张有 8 ~ 16 个起伏，取样尺度 ÷ 8 ~ 16 才是起伏的大小）：
+// 大尺度明暗（一个起伏约 2 ~ 4 米，不按格重复）、交界扰动（约 0.5 米）、沙滩 / 河带边缘的起伏（约 0.3 米）
+// 2026-10-19 第一版取样尺度小了五倍，明暗成了半米的小斑、像迷彩
+float big = Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 3200.0).r;
+float2 edge = Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 500.0).rg - 0.5;
+float wob = (Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 320.0).b - 0.5) * 2.0;
+float fp = max(length(ddx(L)), length(ddy(L)));          // 一个屏幕像素盖住多少厘米
+
+float3 col;
+if (n.z > 0.5)
+{
+    // 交界：坐标按噪声推弯后反算所在格 → 地形（尖顶 odd-r，与 AXWMapRenderer::LocalPointToTile 同一套）
+    float2 q = L.xy + edge * 2.0 * NoiseCm;
+    float qf = (0.57735027 * q.x - q.y / 3.0) / R;
+    float rf = (0.66666667 * q.y) / R;
+    float sf = -qf - rf;
+    float rq = round(qf), rr = round(rf), rs = round(sf);
+    float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
+    if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+    float row = clamp(rr, 0.0, MapH - 1.0);
+    float c = rq + floor(rr * 0.5);
+    c = c - MapW * floor(c / MapW);
+    float idx = round(Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0).r * 255.0);
+
+    // 本格（不推弯）：河带、沙滩、格线
+    qf = (0.57735027 * L.x - L.y / 3.0) / R;
+    rf = (0.66666667 * L.y) / R;
+    sf = -qf - rf;
+    rq = round(qf); rr = round(rf); rs = round(sf);
+    dq = abs(rq - qf); dr = abs(rr - rf); ds = abs(rs - sf);
+    if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+    float c0 = rq + floor(rr * 0.5);
+    float2 centre = float2((c0 + (abs(fmod(rr, 2.0)) > 0.5 ? 0.5 : 0.0)) * colStep, rr * 1.5 * R);
+    float cw = c0 - MapW * floor(c0 / MapW);
+    float4 own = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(cw, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
+    float riverBits = round(own.b * 255.0);
+    float waterBits = round(own.a * 255.0);
+    float2 v = L.xy - centre;
+    float dmin = 1e9, driver = 1e9, dbeach = 1e9;
+    for (int D = 0; D < 6; D++)
+    {
+        float ang = -1.0471976 * D;                 // 与 EHexDirection 同序：东、东北、西北、西、西南、东南（北 = −Y）
+        float d = apo - dot(v, float2(cos(ang), sin(ang)));
+        dmin = min(dmin, d);
+        float bit = exp2((float)D);
+        if (fmod(floor(riverBits / bit), 2.0) > 0.5) { driver = min(driver, d); }
+        if (fmod(floor(waterBits / bit), 2.0) > 0.5) { dbeach = min(dbeach, d); }
+    }
+    if (dbeach < BeachCm + wob * 8.0) { idx = 9.0; }
+    if (driver < RiverCm + wob * 4.0) { idx = 10.0; }
+
+    float u = (idx + 0.5) / cells;
+    float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
+    float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
+    col = lerp(dark, light, smoothstep(0.25, 0.75, big));
+    // 零星的小色斑：40 厘米一格，约 6% 的格里画一个圆点，离远了淡掉（A1-10）
+    float2 dc = floor(L.xy / 40.0);
+    float h = frac(sin(dot(dc, float2(12.9898, 78.233))) * 43758.5453);
+    if (h < 0.06 && idx < 8.0)
+    {
+        float2 dp = (dc + 0.25 + 0.5 * frac(h * float2(91.7, 37.3))) * 40.0;
+        float rad = 4.0 + 4.0 * frac(h * 53.1);
+        float k = saturate((rad - length(L.xy - dp)) / max(fp, 0.5)) * saturate(1.0 - (fp - 2.0) / 3.0);
+        col = lerp(col, col * (frac(h * 17.0) > 0.5 ? 1.12 : 0.86), k);
+    }
+    // 格线：细，随远近加宽一点免得闪
+    float gw = max(GridCm, fp * 0.8);
+    col *= 1.0 - GridAlpha * saturate((gw - dmin) / max(fp, 0.5));
+}
+else
+{
+    // 崖壁：用崖上那一格的地表深色、压暗；崖壁两边格子的河带挨到的地方画河水（与顶面同一套）
+    float idx = 0.0;
+    float driver = 1e9;
+    for (int S = 0; S < 2; S++)
+    {
+        float2 q = L.xy + n.xy * (S == 0 ? -6.0 : 6.0);
+        float qf = (0.57735027 * q.x - q.y / 3.0) / R;
+        float rf = (0.66666667 * q.y) / R;
+        float sf = -qf - rf;
+        float rq = round(qf), rr = round(rf), rs = round(sf);
+        float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
+        if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+        float c0 = rq + floor(rr * 0.5);
+        float c = c0 - MapW * floor(c0 / MapW);
+        float4 info = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
+        if (S == 0) { idx = round(info.r * 255.0); }
+        float2 centre = float2((c0 + (abs(fmod(rr, 2.0)) > 0.5 ? 0.5 : 0.0)) * colStep, rr * 1.5 * R);
+        float2 v = L.xy - centre;
+        float bits = round(info.b * 255.0);
+        for (int D = 0; D < 6; D++)
+        {
+            if (fmod(floor(bits / exp2((float)D)), 2.0) < 0.5) { continue; }
+            float ang = -1.0471976 * D;
+            driver = min(driver, apo - dot(v, float2(cos(ang), sin(ang))));
+        }
+    }
+    float shade = WallShade;
+    if (driver < RiverCm + wob * 4.0) { idx = 10.0; shade = 1.0; }
+    float u = (idx + 0.5) / cells;
+    float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
+    float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
+    // 侧面按高度有一点层次（像土层），不做条纹
+    float strata = Texture2DSample(NoiseTex, NoiseTexSampler, float2(L.x + L.y, L.z * 3.0) / 300.0).g;
+    col = lerp(dark, light, strata * 0.5) * shade;
+}
+return col;
+'''
+
+MAT_NAME = 'M_XWTerrain'
+path = '%s/%s' % (DIR, MAT_NAME)
+if eal.does_asset_exist(path):
+    eal.delete_asset(path)
+mat = tools.create_asset(MAT_NAME, DIR, unreal.Material, unreal.MaterialFactoryNew())
+c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0)
+c.set_editor_property('code', HLSL)
+c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'GridCm',
+         'TileInfo', 'Palette', 'NoiseTex']
+inputs = []
+for name in names:
+    ci = unreal.CustomInput()
+    ci.set_editor_property('input_name', name)
+    inputs.append(ci)
+c.set_editor_property('inputs', inputs)
+
+lp = mel.create_material_expression(mat, unreal.MaterialExpressionLocalPosition, -900, -500)
+mel.connect_material_expressions(lp, '', c, 'LocalPos')
+vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, -430)
+mel.connect_material_expressions(vn, '', c, 'Normal')
+y = -360
+for name, value in [('WallShade', 0.8), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('NoiseCm', 22.0),
+                    ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.12), ('GridCm', 1.5)]:
+    p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
+    p.set_editor_property('parameter_name', name)
+    p.set_editor_property('default_value', value)
+    mel.connect_material_expressions(p, '', c, name)
+    y += 70
+for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', palette), ('NoiseTex', noise)]:
+    p = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObjectParameter, -900, y)
+    p.set_editor_property('parameter_name', name)
+    p.set_editor_property('texture', tex)
+    mel.connect_material_expressions(p, '', c, name)
+    y += 160
+mel.connect_material_property(c, '', unreal.MaterialProperty.MP_BASE_COLOR)
+rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 200)
+rough.set_editor_property('r', 1.0)
+mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+mel.recompile_material(mat)
+eal.save_asset(path)
+unreal.log_warning('XW_TERRAIN built %s' % path)

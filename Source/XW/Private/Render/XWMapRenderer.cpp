@@ -52,9 +52,9 @@ namespace
 		TEXT("Pixel post block size in screen pixels (0 = renderer setting)"),
 		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
 
-	TAutoConsoleVariable<float> CVarXWPixelExposure(
-		TEXT("XW.Look.PixelExposure"), 99.0f,
-		TEXT("Exposure bias while the pixel post is on (99 = renderer setting)"),
+	TAutoConsoleVariable<float> CVarXWExposure(
+		TEXT("XW.Look.Exposure"), 99.0f,
+		TEXT("Exposure bias of the map view (99 = renderer setting)"),
 		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
 
 	void OnXWPixelPostCVarChanged(IConsoleVariable*)
@@ -64,6 +64,7 @@ namespace
 			if (!It->IsTemplate() && It->GetWorld())
 			{
 				It->ApplyPixelPost();
+				It->ApplyLook();
 			}
 		}
 	}
@@ -201,6 +202,11 @@ AXWMapRenderer::AXWMapRenderer()
 	PixelPostComponent->Priority = 100.0f;
 	PixelPostComponent->bEnabled = false;
 
+	LookPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("LookPost"));
+	LookPostComponent->SetupAttachment(RootComponent);
+	LookPostComponent->bUnbound = true;
+	LookPostComponent->Priority = 90.0f;
+
 	SetupMarkerLayers();
 }
 
@@ -245,9 +251,6 @@ void AXWMapRenderer::ApplyPixelPost()
 		PixelPostMaterial->SetScalarParameterValue(TEXT("SepHigh"), PixelSepHigh);
 		PixelPostMaterial->SetScalarParameterValue(TEXT("CreaseStrength"), PixelCreaseStrength);
 	}
-	PixelPostComponent->Settings.bOverride_AutoExposureBias = true;
-	const float ExposureOverride = CVarXWPixelExposure.GetValueOnGameThread();
-	PixelPostComponent->Settings.AutoExposureBias = ExposureOverride < 50.0f ? ExposureOverride : PixelExposureBias;
 	PixelPostComponent->bEnabled = bOn;
 	if (IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
 	{
@@ -262,6 +265,15 @@ void AXWMapRenderer::ApplyPixelPost()
 		}
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel post %s"), bOn ? TEXT("on (anti-aliasing off)") : TEXT("off"));
+}
+
+void AXWMapRenderer::ApplyLook()
+{
+	if (!LookPostComponent) { return; }
+	const float Override = CVarXWExposure.GetValueOnGameThread();
+	LookPostComponent->Settings.bOverride_AutoExposureBias = true;
+	LookPostComponent->Settings.AutoExposureBias = Override < 50.0f ? Override : ExposureBias;
+	LookPostComponent->bEnabled = true;
 }
 
 void AXWMapRenderer::RestoreAntiAliasing()
@@ -378,6 +390,7 @@ void AXWMapRenderer::BeginPlay()
 {
 	Super::BeginPlay();
 	ApplyPixelPost();
+	ApplyLook();
 
 	// 程序化网格的数据理论上会随关卡复制进 PIE。
 	// 万一没有（或这个 Actor 是手放进关卡的），就按自身记录的参数重建一张，
@@ -2674,15 +2687,25 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		PixelTileInfo->UpdateResource();
 	}
 
-	if (!PixelTerrainMaterial)
 	{
-		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWPixelTerrain.M_XWPixelTerrain")))
+		// 风格化地表（M-3b）或像素地表；开关改了要换材质，所以按来源核对一次
+		UMaterialInterface* Base = nullptr;
+		if (bStylizedTerrain)
 		{
-			PixelTerrainMaterial = UMaterialInstanceDynamic::Create(Base, this);
+			Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWTerrain.M_XWTerrain"));
+			if (!Base) { UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Stylized terrain material missing (run Scripts/create_xw_terrain.py); falling back to the pixel one")); }
 		}
-		else
+		if (!Base)
+		{
+			Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWPixelTerrain.M_XWPixelTerrain"));
+		}
+		if (!Base)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Pixel terrain material missing (run Scripts/create_xw_pixel_terrain.py)"));
+		}
+		else if (!PixelTerrainMaterial || PixelTerrainMaterial->Parent != Base)
+		{
+			PixelTerrainMaterial = UMaterialInstanceDynamic::Create(Base, this);
 		}
 	}
 	if (PixelTerrainMaterial)
@@ -2692,10 +2715,10 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("MapH"), MapH);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("HexRadius"), HexRadius);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("PixelCm"), PixelTerrainPixelCm);
-		PixelTerrainMaterial->SetScalarParameterValue(TEXT("NoiseCm"), PixelTerrainNoiseCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("NoiseCm"), bStylizedTerrain ? TerrainEdgeNoiseCm : PixelTerrainNoiseCm);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("BeachCm"), PixelTerrainBeachCm);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("RiverCm"), PixelTerrainRiverCm);
-		PixelTerrainMaterial->SetScalarParameterValue(TEXT("GridAlpha"), PixelTerrainGridAlpha);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("GridAlpha"), bStylizedTerrain ? TerrainGridAlpha : PixelTerrainGridAlpha);
 	}
 
 	// --- 地块网格：16 × 16 格一块 --------------------------------------------
@@ -3063,6 +3086,10 @@ void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChang
 		if (PropName == TEXT("bPixelPost") || PropName.StartsWith(TEXT("Pixel")))
 		{
 			ApplyPixelPost();
+		}
+		if (PropName == TEXT("ExposureBias"))
+		{
+			ApplyLook();
 		}
 	}
 

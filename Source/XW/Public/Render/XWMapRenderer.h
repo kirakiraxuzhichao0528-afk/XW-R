@@ -195,6 +195,21 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "山脉加高（厘米）", ClampMin = "0"))
 	float PixelMountainLiftCm = 100.0f;
 
+	/**
+	 * 地块顶面与崖壁用哪个材质（低模地图美术 M-3b，用户 2026-10-19 定「甲：平涂加大尺度明暗」）：
+	 * 开 = 风格化地表 `M_XWTerrain`（`Scripts/create_xw_terrain.py`）；关 = 像素地表 `M_XWPixelTerrain`（M-6 清理）。几何不变
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "风格化地表"))
+	bool bStylizedTerrain = true;
+
+	/** 风格化地表：地形交界被噪声推弯的幅度（厘米） */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表交界扰动（厘米）", ClampMin = "0"))
+	float TerrainEdgeNoiseCm = 22.0f;
+
+	/** 风格化地表：格线浓度（0 = 不画） */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表格线浓度", ClampMin = "0", ClampMax = "1"))
+	float TerrainGridAlpha = 0.12f;
+
 	/** 属性或命令行任一打开即走像素地块 */
 	bool UsePixelTerrain() const;
 
@@ -227,12 +242,15 @@ public:
 	float PixelCreaseStrength = 0.075f;
 
 	/**
-	 * 像素后期开着时的曝光补偿（L-4f，2026-10-19）：旧地表贴图下远景平均亮度 230 / 255、六成像素接近纯白、饱和度 0.13，用户看着「糊」。
-	 * 用户按预览定了 -1.3，但地表贴图同时换成干净的底色后 -1.3 过暗（平均 109）；新贴图下 0 → 165、-0.3 → 160、-0.6 → 144，
-	 * 取 -0.5（远近都看过）。控制台 `XW.Look.PixelExposure <值>` 临时覆盖（99 = 听这个属性）。像素后期组件优先级 100，盖过观感关卡里的曝光补偿
+	 * 画面曝光补偿（低模地图美术 M-3a，2026-10-19）：挂在常开的「画面」后处理组件上（`LookPostComponent`，优先级 90，
+	 * 盖过观感关卡里的曝光补偿），与像素后期开不开无关。依据：像素路线时远景平均亮度 230 / 255、六成近纯白，用户看着「糊」。
+	 * 控制台 `XW.Look.Exposure <值>` 临时覆盖（99 = 听这个属性）
 	 */
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "曝光补偿", ClampMin = "-4", ClampMax = "2"))
-	float PixelExposureBias = -0.5f;
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "曝光补偿", ClampMin = "-4", ClampMax = "2"))
+	float ExposureBias = -0.5f;
+
+	/** 按上面的参数（与控制台覆盖）刷新常开的「画面」后处理 */
+	void ApplyLook();
 
 	/**
 	 * 按上面的参数（与控制台覆盖）开关并刷新像素化后处理。
@@ -772,6 +790,10 @@ private:
 	/** 像素化后处理（L-2）：不限范围，挂 `M_XWArtStylePixelPost` 的动态实例 */
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> PixelPostComponent;
+
+	/** 「画面」后处理（M-3a）：不限范围、常开，放曝光补偿这类不属于像素化的画面参数 */
+	UPROPERTY()
+	TObjectPtr<class UPostProcessComponent> LookPostComponent;
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> PixelPostMaterial;
