@@ -25,6 +25,7 @@ flowchart LR
   class AGENT_Decrees drop
   class AGENT_Equipment redo
   class AGENT_Exploration redo
+  class AGENT_Rituals redo
   class AGENT_Sequence redo
   class AGENT_Treasure drop
   class AGENT_Trials drop

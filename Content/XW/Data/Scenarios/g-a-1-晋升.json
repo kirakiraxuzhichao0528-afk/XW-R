@@ -1,5 +1,5 @@
 {
- "Name": "g-a-1 吃安抚物晋升（凡人 → 信徒）：没祭坛 / 不在城里也不在祭坛格 / 件数 / 重复 / 种类 / 品级（高两档）/ 神性 / 理性容量（算上两件凝固的理性）各报各的；沉梦（智专精）两件普通 → 智 +40×成长 1.2、容量 +10、神性剩 50；信徒再晋升司祭要优秀品级（两件普通报品级不对）；站在祭坛格上不算（要是城里的市民）；黄印（力 + 敏）各 +20；犹格（力 + 智）首项属性对、种类不同（梦脂 + 河珀：智、力各 +20）、同种两件不行；守恒（重做落地 3c：晋升信徒看旧日方尖碑、安抚物按首项属性）",
+ "Name": "g-a-1 吃安抚物晋升（凡人 → 信徒）：没信仰 / 不在城里也不在祭坛格 / 件数 / 重复 / 种类 / 品级（高两档）/ 神性 / 理性容量（算上两件凝固的理性）各报各的；沉梦（智专精）两件普通 → 智 +40×成长 1.2、容量 +10、神性剩 50；信徒再晋升司祭先看侍奉（没在圣地当过专家报侍奉不够）；站在祭坛格上不算（要是城里的市民）；黄印（力 + 敏）各 +20；犹格（力 + 智）首项属性对、种类不同（梦脂 + 河珀：智、力各 +20）、同种两件不行；守恒（重做落地 3c：晋升信徒看旧日方尖碑、安抚物按首项属性）",
  "Systems": [
   "AGENT.Sequence"
  ],
@@ -53,7 +53,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "沉乙",
@@ -75,7 +76,8 @@
    "Tile": [
     8,
     9
-   ]
+   ],
+   "Faith": 0
   },
   {
    "Id": "沉丙",
@@ -94,7 +96,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "沉丁",
@@ -116,7 +119,8 @@
    "Tile": [
     6,
     5
-   ]
+   ],
+   "Faith": 0
   },
   {
    "Id": "沉戊",
@@ -135,7 +139,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "黄甲",
@@ -154,7 +159,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "黄城"
+   "InCity": "黄城",
+   "Faith": -1
   },
   {
    "Id": "门甲",
@@ -173,7 +179,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "门城"
+   "InCity": "门城",
+   "Faith": 2
   }
  ],
  "Steps": [
@@ -182,7 +189,12 @@
    "Who": "黄甲",
    "City": "黄城",
    "Appeasements": [],
-   "Expect": "NoShrine"
+   "Expect": "NoFaith"
+  },
+  {
+   "Do": "SetFaith",
+   "Who": "黄甲",
+   "Civ": 1
   },
   {
    "Do": "District",
@@ -197,11 +209,6 @@
    "Do": "Building",
    "City": "沉城",
    "Building": "Shrine"
-  },
-  {
-   "Do": "Building",
-   "City": "沉城",
-   "Building": "Monument"
   },
   {
    "Do": "GiveAppeasement",
@@ -381,7 +388,7 @@
     "梦2",
     "珊2"
    ],
-   "Expect": "WrongAppeasementTier"
+   "Expect": "NotServed"
   },
   {
    "Do": "Promote",
@@ -412,11 +419,6 @@
    "Do": "Building",
    "City": "黄城",
    "Building": "Shrine"
-  },
-  {
-   "Do": "Building",
-   "City": "黄城",
-   "Building": "Monument"
   },
   {
    "Do": "GiveAppeasement",
@@ -480,11 +482,6 @@
    "Do": "Building",
    "City": "门城",
    "Building": "Shrine"
-  },
-  {
-   "Do": "Building",
-   "City": "门城",
-   "Building": "Monument"
   },
   {
    "Do": "GiveAppeasement",

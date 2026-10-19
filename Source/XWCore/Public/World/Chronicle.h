@@ -73,6 +73,7 @@ enum class EChronicleKind : uint8
 	CityDefected,      // 城倒戈（重做落地 1e-2b）：City、主角名 = 城名、Civ = 新主人、OtherCiv = 原主人
 	CityDisbanded,     // 城散伙（重做落地 1e-2）：City、主角名 = 城名、Civ = 原主人
 	GodGazed,          // 神注视了一个人（重做落地 3c-2a）：Person、God、Civ = 他的文明、对方名 = 神名、Id = 是哪种欲望引来的
+	Defrocked,         // 主教以上改信，掉回司祭（3c-2c）：Person、God = 原受封的神、对方名 = 神名、Count = 原序列
 
 	Num
 };

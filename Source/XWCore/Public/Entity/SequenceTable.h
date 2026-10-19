@@ -71,10 +71,17 @@ XWCORE_API int32 GetSequenceMaxGearTier(ESequenceRank Rank);
 XWCORE_API float GetSequenceLifespan(ESequenceRank Rank);
 /** 会飞（天使双翼起） */
 XWCORE_API bool CanSequenceFly(ESequenceRank Rank);
-/** 晋升到这一阶要所在的城有哪栋楼（独一无二的楼按 Id；没有 = None，重做落地 3c） */
-XWCORE_API FName GetSequencePromoteBuilding(ESequenceRank Rank);
-/** 晋升到这一阶要所在的城有哪个区域的一级建筑（区域英文 Id；没有 = None，3c） */
-XWCORE_API FName GetSequencePromoteDistrict(ESequenceRank Rank);
+/** 晋升到这一阶考什么（重做落地 3c-2c：每阶背后的系统） */
+enum class ESequencePromoteNeed : uint8
+{
+	None = 0,   // 不另考
+	Faith,      // 有主信的神（信徒）
+	Serve,      // 在圣地当专家累计够回合（司祭；回合数见 GetSequencePromoteServeTurns）
+	Gazed,      // 被主信的神注视过（主教；从此绑定这位神）
+};
+XWCORE_API ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank);
+/** Serve：要侍奉几回合 */
+XWCORE_API int32 GetSequencePromoteServeTurns(ESequenceRank Rank);
 /** 构筑术式槽几格（凡人 0；主教的神赐槽另算，3c） */
 XWCORE_API int32 GetSequenceConstructSlots(ESequenceRank Rank);
 XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）

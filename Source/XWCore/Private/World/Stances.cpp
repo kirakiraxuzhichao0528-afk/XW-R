@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Stances.h"
+#include "World/WorldEvents.h"
 
 #include "Core/XWParams.h"
 #include "World/Bonds.h"
@@ -172,8 +173,19 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 {
 	FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P) { return; }
+	const FGodHandle Before = P->MainGod;
 	P->MainGod = God;   // 主信的缓存：只有这里写（1c-b，用户定乙）
 	if (P->IsMonster()) { return; }
+	if (Before != God)   // 改信了：谁关心谁听（序列：主教以上改信掉回司祭，3c-2c）
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::BeliefChanged;
+		E.Person = Person;
+		E.God = God;
+		XWEvents::Note(World, MoveTemp(E));
+		P = World.GetEntities().FindPerson(Person);
+		if (!P) { return; }
+	}
 
 	const FStancesParams& Params = StanceParams();
 	const FNetNode Me = FNetNode::Of(Person);

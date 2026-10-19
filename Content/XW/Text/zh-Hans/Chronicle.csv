@@ -35,6 +35,7 @@ ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」
 ChronicleText.CityDefected,第 {Turn} 回合，「{Other}」的城「{Subject}」倒向了「{Civ}」。
 ChronicleText.CityDisbanded,第 {Turn} 回合，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
 ChronicleText.GodGazed,第 {Turn} 回合，「{Civ}」的{Subject}因{Id}引来了{Other}的注视。
+ChronicleText.Defrocked,第 {Turn} 回合，「{Civ}」的{Subject}改信，失去了{Other}的眷顾，从{Rank}跌回司祭。
 ChronicleText.CityRazed,第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。
 ChronicleText.CivilizationFell,第 {Turn} 回合，「{Subject}」覆灭了。
 ChronicleText.WarDeclared.0,第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。

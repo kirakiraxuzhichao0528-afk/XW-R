@@ -61,7 +61,7 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			// 组织关系（2d）：人对组织的标签
 			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签

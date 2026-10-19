@@ -139,7 +139,7 @@ Enum.EBreakthroughResult.Default,未知原因
 Enum.EBreakthroughResult.InvalidPerson,没有这个人
 Enum.EBreakthroughResult.NeedsTrait,准神必须容纳一份特质
 Enum.EBreakthroughResult.NoPathway,他没有途径（文明无主）
-Enum.EBreakthroughResult.NoShrine,城里没有晋升要的建筑（信徒：旧日方尖碑；司祭：圣地的一级建筑）
+Enum.EBreakthroughResult.NoFaith,没有主信的神（要有一位神的信仰度最高且 ≥ 50）
 Enum.EBreakthroughResult.NoTraitAvailable,没有可容纳的特质（没有古神就没有特质）
 Enum.EBreakthroughResult.NotAtShrine,人不是本国这座城的市民
 Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够
@@ -153,6 +153,9 @@ Enum.EBreakthroughResult.WrongAppeasementCount,安抚物件数不对
 Enum.EBreakthroughResult.WrongAppeasementKind,安抚物的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,安抚物品级不对
 Enum.EBreakthroughResult.WrongGodSkill,没选神赐术式，或不是本途径的
+Enum.EBreakthroughResult.NotServed,侍奉不够：要在圣地当专家累计满 10 回合
+Enum.EBreakthroughResult.NotGazed,没有被主信的神注视过
+Enum.EBreakthroughResult.GazerNotBelieved,被别的神注视过，但主信的不是那位：要先改信
 
 Enum.EBuildingAbility.Default,未知能力
 Enum.EBuildingAbility.None,无
@@ -171,6 +174,7 @@ Enum.EChronicleKind.CityCaptured,城易主
 Enum.EChronicleKind.CityDefected,城倒戈
 Enum.EChronicleKind.CityDisbanded,城散伙
 Enum.EChronicleKind.GodGazed,神注视
+Enum.EChronicleKind.Defrocked,失去神眷
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭
@@ -963,6 +967,7 @@ Enum.EWorldEventKind.GodGazed,神注视
 Enum.EWorldEventKind.Cheated,婚外情败露
 Enum.EWorldEventKind.RivalFound,发现第三者
 Enum.EWorldEventKind.GovernorAppointed,任命城主
+Enum.EWorldEventKind.BeliefChanged,改信
 Enum.EWorldEventKind.CivMet,认识了新文明
 Enum.EWorldEventKind.Married,结婚
 Enum.EWorldEventKind.Divorced,离婚

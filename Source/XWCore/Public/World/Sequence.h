@@ -78,7 +78,7 @@ enum class EBreakthroughResult : uint8
 	NeedsTrait,         // ⭐⭐ 准神必须容纳一份特质
 	NoTraitAvailable,   // ⚠️ 一份可抢的特质都没有（没有古神就没有特质）
 	NotOpenYet,         // 这一阶的晋升还没开放（配方表里没有；远古只有凡人 → 初阶）
-	NoShrine,           // 不是本文明的城，或城里没有祭坛
+	NoFaith,            // 没有主信的神（晋升信徒要有信仰；重做落地 3c-2c）
 	NotAtShrine,        // 人不是这座城的市民，也不在祭坛所在区域的格上
 	WrongAppeasementCount,
 	BadAppeasement,     // 不是本文明首都库里的安抚物，或重复
@@ -86,6 +86,9 @@ enum class EBreakthroughResult : uint8
 	WrongAppeasementKind,
 	PromotionFailed,    // 完美晋升掷失败：安抚物没了（理性还给犹格）、神性照扣、人不升
 	WrongGodSkill,      // 没选神赐术式，或选的不是本途径的（ER-6-11g c1）
+	NotServed,          // 侍奉不够：在圣地当专家的累计回合不到序列表写的数（司祭，3c-2c）
+	NotGazed,           // 没被主信的神注视过（主教，3c-2c）
+	GazerNotBelieved,   // 被别的神注视过，但主信的不是那位：要先改信（主教，3c-2c）
 
 	Num
 };
@@ -202,16 +205,26 @@ namespace XWSequence
 	/** 这种安抚物配不配这条途径晋升（重做落地 3c，按标签 C0-12）：它的首项属性是途径主属性之一 */
 	XWCORE_API bool FitsPathway(FName Pathway, FName AppeasementKind);
 
-	/** 这座城有没有晋升到 Target 要的建筑（序列表 PromoteBuilding：有这栋楼；PromoteDistrict：有这个区域的一级建筑） */
-	XWCORE_API bool CityHasPromotionSite(const FXWWorld& World, FCityHandle City, ESequenceRank Target);
+	/** 侍奉了多少回合：对每位神的「侍奉」计数加起来（关系网络：人 → 神，在圣地当专家时按当时主信的神每回合 +1；3c-2c） */
+	XWCORE_API int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person);
+
+	/** 每回合：圣地的专家对自己主信的神侍奉 +1（没有主信的不计） */
+	XWCORE_API void TickServe(FXWWorld& World);
+
+	/** 受封于哪位神（主教起绑定；关系网络「受封」身份，排他）；没有返回空 */
+	XWCORE_API FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person);
+
+	/** 规则 AI 替他挑一条神赐术式（用户定乙：按四维）：本途径的神赐术式里，兵种对得上的优先，按效果的缩放属性取他的有效四维最高的；一样按表序 */
+	XWCORE_API FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway);
 
 	/**
-	 * 吃安抚物晋升能不能做（重做落地 3c）。现在开放凡人 → 信徒、信徒 → 司祭；主教在 3c-2，天使、准神挂到第 6 步以后（报 NotOpenYet）。
-	 *   在哪     人是本文明这座城的市民；城里有序列表写的那栋楼（信徒：旧日方尖碑）或那个区域的一级建筑（司祭：圣地）
+	 * 吃安抚物晋升能不能做（重做落地 3c / 3c-2c）。现在开放到主教；天使、准神挂到第 6 步以后（报 NotOpenYet）。
+	 *   在哪     人是本文明这座城的市民
+	 *   考什么   序列表 PromoteNeed：信徒 有主信的神 · 司祭 侍奉够回合 · 主教 被主信的神注视过（3c-2c）
 	 *   吃什么   本文明首都库里的安抚物，件数与品级看 `SequencePromotion.csv`；按标签：首项属性是本途径的主属性，种类各不相同；
 	 *            品级正好，或高一档（完美晋升，最多 `OvertierMaxPieces` 件）
 	 *   两道闸   理性容量 + 这几件凝固的理性 ≥ 门槛；持有神性 ≥ 门槛；名额
-	 *   神赐术式 主教时选（3c-2）；信徒、司祭不选，GodSkill 传空
+	 *   神赐术式 主教时选：传了就要是本途径的；传空时这一项不查（真晋升 `Promote` 时主教必须选）
 	 */
 	XWCORE_API EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Person, FCityHandle City,
 		FName GodSkill, const TArray<FItemHandle>& Appeasements);

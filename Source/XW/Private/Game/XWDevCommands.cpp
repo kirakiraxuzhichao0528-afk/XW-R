@@ -1115,7 +1115,7 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode || Args.Num() < 3)
 		{
-			XW_DEV_LOG(TEXT("Usage: XW.Promote <person> <city> <#appeasement...> (redo 3c: a citizen of that city of this civ; the city needs the Old Obelisk for Believer, a tier-1 Holy Site building for Priest; appeasements by #index from XW.Vault, first attribute = a primary attribute of the pathway, all kinds different)"));
+			XW_DEV_LOG(TEXT("Usage: XW.Promote <person> <city> <#appeasement...> [skill:<god skill Id>] (redo 3c-2c: a citizen of that city of this civ; Believer needs a main god, Priest 10 turns serving at a Holy Site, Bishop gazed by his main god and a god skill of the pathway; appeasements by #index from XW.Vault, first attribute = a primary attribute of the pathway, all kinds different)"));
 			return;
 		}
 		FXWWorld& World = *Mode->GetSimWorldForDev();
@@ -1127,8 +1127,10 @@ namespace
 		TArray<FItemHandle> Vault;
 		VaultOf(World, Person->Civilization, Vault);
 		TArray<FItemHandle> Pieces;
+		FName GodSkill;
 		for (int32 i = 2; i < Args.Num(); ++i)
 		{
+			if (Args[i].StartsWith(TEXT("skill:"))) { GodSkill = FName(*Args[i].Mid(6)); continue; }   // 主教的神赐术式（3c-2c）
 			const int32 N = Args[i].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[i].Mid(1)) : INDEX_NONE;
 			if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("Capital vault has no %s (see XW.Vault for indexes)"), *Args[i]); return; }
 			Pieces.Add(Vault[N]);
@@ -1136,7 +1138,7 @@ namespace
 		float Raw[(int32)EAttribute::Num];
 		XWSequence::GetPromotionBonus(World, Who, Pieces, Raw);
 		const float Chance = XWSequence::GetPromotionChance(World, Who, Pieces);
-		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, NAME_None, Pieces);
+		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, GodSkill, Pieces);
 		if (Result != EBreakthroughResult::Ok)
 		{
 			XW_DEV_LOG(TEXT("Promote: %s%s"), GetBreakthroughResultName(Result),

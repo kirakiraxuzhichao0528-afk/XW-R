@@ -54,6 +54,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::Cheated:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Cheated"));
 	case EWorldEventKind::RivalFound:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.RivalFound"));
 	case EWorldEventKind::GovernorAppointed:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.GovernorAppointed"));
+	case EWorldEventKind::BeliefChanged:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.BeliefChanged"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -109,6 +110,7 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::Cheated: return TEXT("Cheated");
 	case EWorldEventKind::RivalFound: return TEXT("RivalFound");
 	case EWorldEventKind::GovernorAppointed: return TEXT("GovernorAppointed");
+	case EWorldEventKind::BeliefChanged: return TEXT("BeliefChanged");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

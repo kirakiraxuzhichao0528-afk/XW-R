@@ -11,9 +11,9 @@
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 5 | 17 |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 14 | 0 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 34 | 3 |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 15 | 6 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 16 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -28,7 +28,7 @@
 | [AGENT.Obedience](AGENT/听令.md) |  |  |  |  |  | 读写 |  |  | 旧 |
 | [AGENT.Protagonist](AGENT/主角能力.md) |  | 旧 |  | 写 |  |  |  |  | 旧 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) |  | 旧 |  | 旧 | 读写 |  |  |  | 旧 |
-| [AGENT.Sequence](AGENT/序列与晋升.md) |  |  |  | 写 | 读写 |  |  | 本身·读 |  |
+| [AGENT.Sequence](AGENT/序列与晋升.md) |  |  |  | 读写 | 读写 | 读写 |  | 本身·读 |  |
 | [AGENT.Treasure](AGENT/挖宝.md) |  |  | 读 | 写 | 读写 |  |  |  | 旧 |
 | [AGENT.Trials](AGENT/神迹闯关.md) |  |  | 读 | 写 | 读写 |  |  |  | 旧 |
 | [AGENT.Truth](AGENT/真理问答.md) |  |  | 读 |  |  |  |  |  | 旧 |
@@ -50,7 +50,7 @@
 | [BASE.Person](BASE/人.md) |  |  |  |  |  | 旧 |  | 读 |  |
 | [BASE.Relations](BASE/文明关系.md) |  |  |  |  |  | 读写 |  |  |  |
 | [BASE.Shell](BASE/游戏流程.md) | 写 |  |  | 读 |  |  |  |  |  |
-| [BASE.Stances](BASE/立场.md) |  |  |  |  |  | 本身·读写 |  |  |  |
+| [BASE.Stances](BASE/立场.md) |  |  |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 旧 |
 | [BASE.World](BASE/世界状态.md) |  | 旧 | 读 | 写 | 写 | 读 |  | 读 | 旧 |

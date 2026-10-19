@@ -1,5 +1,5 @@
 {
- "Name": "g-b-1 完美晋升：一件优秀成功率 87.5%（掷 0.8 过，加值 ×1.125、优秀那件多给第二项）；两件优秀 75%（掷 0.8 失败：人不升、四维容量不变、神性照扣到 50、安抚物没了、守恒；掷 0.5 过，加值 ×1.25）；高两档报品级不对；全是配方品级必成不看掷点（重做落地 3c：城里加旧日方尖碑，晋升信徒看它）",
+ "Name": "g-b-1 完美晋升：一件优秀成功率 87.5%（掷 0.8 过，加值 ×1.125、优秀那件多给第二项）；两件优秀 75%（掷 0.8 失败：人不升、四维容量不变、神性照扣到 50、安抚物没了、守恒；掷 0.5 过，加值 ×1.25）；高两档报品级不对；全是配方品级必成不看掷点（3c-2c：晋升信徒看有没有信仰，人都信本国的神）",
  "Systems": [
   "AGENT.Sequence",
   "AGENT.Appeasement"
@@ -36,7 +36,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "乙",
@@ -55,7 +56,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "丙",
@@ -74,7 +76,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "丁",
@@ -93,7 +96,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   },
   {
    "Id": "戊",
@@ -112,7 +116,8 @@
     "Intelligence": 1.2,
     "Agility": 1
    },
-   "InCity": "沉城"
+   "InCity": "沉城",
+   "Faith": 0
   }
  ],
  "Steps": [
@@ -129,11 +134,6 @@
    "Do": "Building",
    "City": "沉城",
    "Building": "Shrine"
-  },
-  {
-   "Do": "Building",
-   "City": "沉城",
-   "Building": "Monument"
   },
   {
    "Do": "GiveAppeasement",

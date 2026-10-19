@@ -3460,6 +3460,7 @@ namespace
 				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
 				if (Items.Num() == 0) { continue; }
 				if (XWSequence::CanPromote(World, H, CityHandle, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }
+				if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, H, World.GetPathwayOf(H)).IsNone()) { continue; }   // 主教要有神赐术式可选
 				Best = H;
 				BestCity = CityHandle;
 				BestItems = Items;
@@ -3473,6 +3474,7 @@ namespace
 		C.Issuer = Best;
 		C.City = BestCity;
 		C.Items = BestItems;
+		if (const FPerson* BP = World.GetEntities().FindPerson(Best); BP && BP->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Best, World.GetPathwayOf(Best)); }   // 按四维挑（用户定乙，3c-2c）
 		const FCity* City = World.GetCities().Find(BestCity);
 		C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(BestWish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(BestItems.Num()));
 		IssueOne(World, Stats, C);
@@ -3604,6 +3606,11 @@ namespace
 		Out.Issuer = Elite;
 		Out.City = City;
 		Out.Items = Items;
+		if (P.Rank == ESequenceRank::Priest)   // 主教：按四维挑神赐术式（3c-2c）
+		{
+			Out.Id = XWSequence::PickGodSkillFor(World, Elite, World.GetPathwayOf(Elite));
+			if (Out.Id.IsNone()) { return false; }
+		}
 		return true;
 	}
 

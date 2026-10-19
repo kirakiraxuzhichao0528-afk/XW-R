@@ -127,7 +127,7 @@ Enum.EBreakthroughResult.Default,不明な理由
 Enum.EBreakthroughResult.InvalidPerson,その人はいない
 Enum.EBreakthroughResult.NeedsTrait,準神は特質を一つ宿さなければならない
 Enum.EBreakthroughResult.NoPathway,途径がない（文明に主神がいない）
-Enum.EBreakthroughResult.NoShrine,都市に昇格に必要な建物がない（信徒：旧支配者のオベリスク、司祭：聖地の一段目の建物）
+Enum.EBreakthroughResult.NoFaith,主に信じる神がいない（最も高い信仰度が 50 以上の神が必要）
 Enum.EBreakthroughResult.NoTraitAvailable,宿せる特質がない（旧神がいなければ特質もない）
 Enum.EBreakthroughResult.NotAtShrine,その人は自国のこの都市の住民ではない
 Enum.EBreakthroughResult.NotEnoughDivinity,体内の神性が足りない
@@ -141,6 +141,9 @@ Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
 Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の第一属性がこの途の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
+Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖地で専門家を通算 10 ターン務める必要がある
+Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
+Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBuildingAbility.Default,不明な能力
 Enum.EBuildingAbility.None,なし
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
@@ -156,6 +159,7 @@ Enum.EChronicleKind.CityCaptured,都市の陥落
 Enum.EChronicleKind.CityDefected,都市の寝返り
 Enum.EChronicleKind.CityDisbanded,都市の離散
 Enum.EChronicleKind.GodGazed,神の注視
+Enum.EChronicleKind.Defrocked,神寵の喪失
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡
@@ -866,6 +870,7 @@ Enum.EWorldEventKind.GodGazed,神の注視
 Enum.EWorldEventKind.Cheated,不貞の発覚
 Enum.EWorldEventKind.RivalFound,恋敵の発覚
 Enum.EWorldEventKind.GovernorAppointed,城主の任命
+Enum.EWorldEventKind.BeliefChanged,改宗
 Enum.EWorldEventKind.CivMet,新しい文明と出会う
 Enum.EWorldEventKind.Married,結婚
 Enum.EWorldEventKind.Divorced,離婚

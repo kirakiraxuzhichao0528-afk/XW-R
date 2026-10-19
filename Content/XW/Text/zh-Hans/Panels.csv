@@ -470,7 +470,7 @@ PromotePanel.Gates,两道闸
 PromotePanel.GodSkill,神赐术式（选一条，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
 PromotePanel.Need,要 {Count} 件「{Tier}」，首项属性是 {Kinds}，种类各不相同（高一档的算完美晋升，四维给得多，但会降成功率）
-PromotePanel.NeedShrine,要在自己所在的城里晋升：城里要有旧日方尖碑（晋升信徒）或圣地的一级建筑（晋升司祭）
+PromotePanel.NeedShrine,要在自己是市民的那座城里晋升
 PromotePanel.NoOption,首都库里没有能顶这一件的
 PromotePanel.NoPerson,没有这个人
 PromotePanel.NotOpen,这一阶的晋升还没开放

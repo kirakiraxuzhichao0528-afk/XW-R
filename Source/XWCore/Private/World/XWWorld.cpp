@@ -2421,6 +2421,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
+	XWSequence::TickServe(*this);   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
 	XWGaze::TickTurn(*this);   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）

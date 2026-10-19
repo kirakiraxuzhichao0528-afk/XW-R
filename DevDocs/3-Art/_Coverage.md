@@ -80,7 +80,7 @@
 | [AGENT.Exploration](../2-Systems/AGENT/探索.md) | AGENT | 未做 | 重做 | — | — |  |
 | [AGENT.Obedience](../2-Systems/AGENT/听令.md) | AGENT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [AGENT.Protagonist](../2-Systems/AGENT/主角能力.md) | AGENT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [AGENT.Rituals](../2-Systems/AGENT/仪式献祭.md) | AGENT | 在跑 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
+| [AGENT.Rituals](../2-Systems/AGENT/仪式献祭.md) | AGENT | 在跑 | 重做 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
 | [AGENT.Sequence](../2-Systems/AGENT/序列与晋升.md) | AGENT | 在跑 | 重做 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [AGENT.Treasure](../2-Systems/AGENT/挖宝.md) | AGENT | 在跑 | 删除 | — | — | 没有界面展示 |
 | [AGENT.Trials](../2-Systems/AGENT/神迹闯关.md) | AGENT | 在跑 | 删除 | [UI.TrialPanel](UI/闯关弹窗.md) | — | 系统要删，界面要连带改 |

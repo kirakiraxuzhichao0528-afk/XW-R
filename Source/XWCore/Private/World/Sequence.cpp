@@ -22,6 +22,8 @@
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
 #include "World/SkillSlots.h"
+#include "World/SkillEffects.h"
+#include "World/Network.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -35,7 +37,7 @@ ETrial GetRequiredTrial(ESequenceRank Rank)
 	//       跟旧日走是"去杀"，跟古神走是权衡过的 —— **难度完全不同**。
 	switch (Rank)
 	{
-	case ESequenceRank::Bishop:    return ETrial::Saint;   // 主教的晋升条件在 3c-2 重定
+	case ESequenceRank::Bishop:    return ETrial::Num;   // 主教看神注视，不再要试炼（重做落地 3c-2c）
 	case ESequenceRank::Angel:     return ETrial::Angel;
 	case ESequenceRank::QuasiGod: return ETrial::QuasiGod;
 	default:                       return ETrial::Num;
@@ -57,7 +59,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::NeedsTrait:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NeedsTrait"));
 	case EBreakthroughResult::NoTraitAvailable:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoTraitAvailable"));
 	case EBreakthroughResult::NotOpenYet:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotOpenYet"));
-	case EBreakthroughResult::NoShrine:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoShrine"));
+	case EBreakthroughResult::NoFaith:           return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoFaith"));
 	case EBreakthroughResult::NotAtShrine:       return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotAtShrine"));
 	case EBreakthroughResult::WrongAppeasementCount: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementCount"));
 	case EBreakthroughResult::BadAppeasement:    return XWText::Ptr(TEXT("Enum.EBreakthroughResult.BadAppeasement"));
@@ -65,6 +67,9 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::WrongAppeasementKind: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementKind"));
 	case EBreakthroughResult::PromotionFailed:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.PromotionFailed"));
 	case EBreakthroughResult::WrongGodSkill:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongGodSkill"));
+	case EBreakthroughResult::NotServed:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotServed"));
+	case EBreakthroughResult::NotGazed:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotGazed"));
+	case EBreakthroughResult::GazerNotBelieved:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GazerNotBelieved"));
 	default:                                     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.Default"));
 	}
 }
@@ -291,28 +296,75 @@ bool FitsPathway(FName Pathway, FName AppeasementKind)
 	return Primary.Contains(Kind->Attributes[0]);
 }
 
-bool CityHasPromotionSite(const FXWWorld& World, FCityHandle CityHandle, ESequenceRank Target)
+namespace
 {
-	const FName Building = GetSequencePromoteBuilding(Target);
-	const FName District = GetSequencePromoteDistrict(Target);
-	if (Building.IsNone() && District.IsNone()) { return true; }
-	TArray<FDistrictHandle> Districts;
-	World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
-	for (FDistrictHandle DH : Districts)
+	const FName SeqServedCounter(TEXT("Served"));
+	const FName SeqOrdainedKind(TEXT("Ordained"));
+}
+
+int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person)
+{
+	int32 Sum = 0;
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
 	{
-		const FDistrict* D = World.GetDistricts().Find(DH);
-		if (!D) { continue; }
-		if (!Building.IsNone() && D->HasBuilding(Building)) { return true; }
-		if (!District.IsNone() && District == FName(GetDistrictTypeId(D->Type)))
+		for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::God) { Sum += Tie.GetCount(SeqServedCounter); } }
+	}
+	return Sum;
+}
+
+void TickServe(FXWWorld& World)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle CityHandle : Cities)   // 注册表序：确定
+	{
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+		for (FDistrictHandle DH : Districts)
 		{
-			for (const FDistrictBuilding& B : D->Buildings)   // 一级 = 没有前置的那栋
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			if (!D || D->Type != EDistrictType::HolySite) { continue; }
+			for (FPersonHandle H : D->Specialists)
 			{
-				const FBuildingDef* Def = XWBuilding::Find(B.Id);
-				if (Def && Def->Prerequisite.IsNone()) { return true; }
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (P && P->MainGod.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(P->MainGod), SeqServedCounter); }
 			}
 		}
 	}
-	return false;
+}
+
+FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person)
+{
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
+	{
+		for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::God && Tie.HasLabel(SeqOrdainedKind)) { return Tie.Target.AsGod(); } }
+	}
+	return FGodHandle();
+}
+
+FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P) { return NAME_None; }
+	TArray<const FNeutralSkillDef*> Skills;
+	XWSignatureSkills::GetGodSkills(Pathway, Skills);
+	FName Best;
+	float BestScore = -1.0f;
+	bool bBestFits = false;
+	for (const FNeutralSkillDef* S : Skills)
+	{
+		const bool bFits = XWSkillSlots::WeaponFits(World, Person, *S);
+		float Score = 0.0f;   // 缩放属性的有效值；没有缩放的按四维平均
+		EScalingAttribute Scale = EScalingAttribute::None;
+		if (const FSkillEffectDef* Fx = XWSkillEffects::Find(S->Id))
+		{
+			for (const FEffectOp& Op : Fx->Ops) { if (Op.Scaling != EScalingAttribute::None) { Scale = Op.Scaling; break; } }
+		}
+		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute((EAttribute)((int32)Scale - 1)); }
+		else { for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Score += P->GetEffectiveAttribute((EAttribute)A) / (float)EAttribute::Num; } }
+		if (Best.IsNone() || (bFits && !bBestFits) || (bFits == bBestFits && Score > BestScore)) { Best = S->Id; BestScore = Score; bBestFits = bFits; }
+	}
+	return Best;
 }
 
 EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
@@ -324,14 +376,39 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	const ESequenceRank Target = NextRank(Person->Rank);
-	if (Target >= ESequenceRank::Bishop) { return EBreakthroughResult::NotOpenYet; }   // 主教的条件在 3c-2，天使、准神挂到第 6 步以后
+	if (Target > ESequenceRank::Bishop) { return EBreakthroughResult::NotOpenYet; }   // 天使、准神挂到第 6 步以后
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 
 	// --- 在哪：这个人是这座城的市民，城里有序列表写的那栋楼 / 那个区域的一级建筑（重做落地 3c） ---
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || City->Civilization != Person->Civilization || World.GetCities().GetCityOf(Handle) != CityHandle) { return EBreakthroughResult::NotAtShrine; }
-	if (!CityHasPromotionSite(World, CityHandle, Target)) { return EBreakthroughResult::NoShrine; }
+
+	// --- 考什么：每阶背后的系统（序列表 PromoteNeed；重做落地 3c-2c） ---
+	switch (GetSequencePromoteNeed(Target))
+	{
+	case ESequencePromoteNeed::Faith:
+		if (!Person->MainGod.IsSet()) { return EBreakthroughResult::NoFaith; }
+		break;
+	case ESequencePromoteNeed::Serve:
+		if (GetServedTurns(World, Handle) < GetSequencePromoteServeTurns(Target)) { return EBreakthroughResult::NotServed; }
+		break;
+	case ESequencePromoteNeed::Gazed:
+	{
+		if (!Person->MainGod.IsSet()) { return EBreakthroughResult::NoFaith; }
+		// 读关系网络「被注视」身份（神 → 人；C0-13，不调神注视）
+		auto Gazed = [&World, Handle](FGodHandle G) { return XWNetwork::HasLabel(World, FNetNode::Of(G), TEXT("Gazed"), FNetNode::Of(Handle)); };
+		if (!Gazed(Person->MainGod))   // 被别的神注视过：要先改信那位（用户定甲）
+		{
+			bool bOther = false;
+			World.GetGods().ForEachGod([&Gazed, &bOther](FGodHandle G, const FGod&) { bOther |= Gazed(G); });
+			return bOther ? EBreakthroughResult::GazerNotBelieved : EBreakthroughResult::NotGazed;
+		}
+		break;
+	}
+	default:
+		break;
+	}
 
 	// --- 吃什么：首都库里的、不重复、品级对；按标签：首项属性是本途径的主属性，种类各不相同 ---
 	if (Appeasements.Num() != Cost->Count) { return EBreakthroughResult::WrongAppeasementCount; }
@@ -366,7 +443,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	const ETrial Trial = GetRequiredTrial(Target);
 	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
-	(void)GodSkill;   // 神赐术式主教时选（3c-2）；信徒、司祭不选
+	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }   // 主教时选本途径的（3c-2c）；别的阶传了也不看
 	return EBreakthroughResult::Ok;
 }
 
@@ -418,6 +495,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 {
 	const EBreakthroughResult Why = CanPromote(World, Handle, CityHandle, GodSkill, Appeasements);
 	if (Why != EBreakthroughResult::Ok) { return Why; }
+	if (const FPerson* Who = World.GetEntities().FindPerson(Handle); Who && NextRank(Who->Rank) == ESequenceRank::Bishop && GodSkill.IsNone()) { return EBreakthroughResult::WrongGodSkill; }   // 主教必须选神赐术式
 
 	float Raw[(int32)EAttribute::Num];
 	GetPromotionBonus(World, Handle, Appeasements, Raw);
@@ -455,8 +533,17 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const ESequenceRank Target = NextRank(World.GetEntities().FindPerson(Handle)->Rank);
 	ApplyBreakthrough(Handle, Target, World);
 
-	// 神赐术式主教时选（3c-2）；信徒、司祭只得序列、理性容量和四维加值
+	// 主教（3c-2c）：神赐术式放进神赐槽（构筑槽之后那一格），受封于主信的神；信徒、司祭只得序列、理性容量和四维加值
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (Target == ESequenceRank::Bishop)
+	{
+		const int32 GodSlot = FMath::Clamp(GetSequenceConstructSlots(Target), 0, FPerson::SkillSlotCount - 1);
+		Person->SkillSlots[GodSlot] = GodSkill;
+		const FGodHandle God = Person->MainGod;
+		XWNetwork::SetLabel(World, FNetNode::Of(Handle), SeqOrdainedKind, FNetNode::Of(God), true, TEXT("Promoted"));
+		XWSkillSlots::RefreshWeaponFlags(World, Handle);
+		Person = World.GetEntities().FindPerson(Handle);
+	}
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
@@ -673,6 +760,42 @@ FItemHandle FindReachableTrait(FPersonHandle Handle, const FXWWorld& World)
 			if (CanReachTrait(Handle, Each, World)) { Found = Each; }
 		});
 	return Found;
+}
+
+namespace
+{
+	/** 主教以上改信：新主信不是受封的那位 → 掉回司祭，卸下神赐术式，撤掉受封（用户定乙；神性不扣，用户定甲） */
+	void OnSeqEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::BeliefChanged) { return; }
+		FPerson* P = World.GetEntities().FindPerson(Event.Person);
+		if (!P || P->Rank < ESequenceRank::Bishop || P->Rank >= ESequenceRank::God) { return; }
+		const FGodHandle Bound = GetOrdainedGod(World, Event.Person);
+		if (Bound.IsSet() && Bound == Event.God) { return; }
+		const ESequenceRank Old = P->Rank;
+		P->Rank = ESequenceRank::Priest;
+		for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
+		{
+			if (!XWSignatureSkills::GetGodSkillPathway(P->SkillSlots[S]).IsNone()) { P->SkillSlots[S] = NAME_None; }
+		}
+		const FString Name = P->Name;
+		const FCivilizationHandle Civ = P->Civilization;
+		if (Bound.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Event.Person), SeqOrdainedKind, FNetNode::Of(Bound), false, TEXT("Converted")); }
+		XWSkillSlots::RefreshWeaponFlags(World, Event.Person);
+		const FGod* G = World.GetGods().Find(Bound);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s converted and fell from %s back to Priest"), *Name, GetSequenceRankId(Old));
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::Defrocked;
+		Entry.Person = Event.Person;
+		Entry.Civ = Civ;
+		Entry.God = Bound;
+		Entry.SubjectName = Name;
+		Entry.OtherName = G ? G->Name : FString();
+		Entry.Count = (int32)Old;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	FXWEventListenerRegistrar GSeqListener(&OnSeqEvent, nullptr);
 }
 
 } // namespace XWSequence

@@ -69,6 +69,7 @@ enum class EWorldEventKind : uint8
 	Cheated,             // Person 发现配偶 Other 有了别人：Count 1 = 有了恋人、2 = 婚外生了孩子（家族，2026-10-19）
 	RivalFound,          // Person 发现了配偶的那个人 Other（第三者）：Count 同上
 	GovernorAppointed,   // Person 当上 City 的城主（首都以外；Civ = 那国，人际按它写对王的感恩，2026-10-19）
+	BeliefChanged,       // Person 的主信换成 God（空 = 不再信；立场 SetBelief 发，序列听：主教以上改信掉回司祭，3c-2c）
 
 	Num
 };

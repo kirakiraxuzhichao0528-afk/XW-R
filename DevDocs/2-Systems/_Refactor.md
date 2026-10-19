@@ -4,10 +4,11 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（35）
+## 重做（36）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
+- [AGENT.Rituals](AGENT/仪式献祭.md) 仪式献祭 · 在跑
 - [AGENT.Sequence](AGENT/序列与晋升.md) 序列与晋升 · 在跑
 - [BASE.Combat](BASE/战斗.md) 战斗 · 在跑
 - [BASE.Effects](BASE/效果.md) 效果 · 在跑
@@ -61,12 +62,11 @@
 
 （无）
 
-## 保留（43）
+## 保留（42）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
 - [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
-- [AGENT.Rituals](AGENT/仪式献祭.md) 仪式献祭 · 在跑
 - [BASE.Bonds](BASE/人际.md) 人际 · 部分
 - [BASE.Chronicle](BASE/编年史与世界事件.md) 编年史与世界事件 · 在跑
 - [BASE.CityDefense](BASE/城市攻防.md) 城市攻防 · 在跑

@@ -32,6 +32,7 @@ Loyalty,Stance,Ruler,,Person,,,Yes,,,Person
 Faith,Stance,God,,God,,,Yes,,,Person
 Awe,Stance,God,,God,,,Yes,,,Person
 Dread,Stance,God,,God,,,Yes,,,Person
+Ordained,Stance,Ordained,Yes,God,Yes,,Yes,,,Person
 Grief,Mood,Mood,,Self,,,Yes,25,Warmth,Person
 Anger,Mood,Mood,,Self,,,Yes,40,Grudge,Person
 Terror,Mood,Mood,,Self,,,Yes,40,,Person

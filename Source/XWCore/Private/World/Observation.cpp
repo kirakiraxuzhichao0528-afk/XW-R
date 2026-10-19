@@ -599,8 +599,9 @@ namespace
 				C.City = CityHandle;
 				const FCommandResult R = XWCommand::Check(World, C);
 				Last = R;
-				if (R.Code == TEXT("NoShrine") || R.Code == TEXT("NotAtShrine")) { continue; }
-				if (R.Code == TEXT("InvalidPerson") || R.Code == TEXT("NoPathway") || R.Code == TEXT("AtMaxRank") || R.Code == TEXT("NotOpenYet"))
+				if (R.Code == TEXT("NotAtShrine")) { continue; }
+				if (R.Code == TEXT("InvalidPerson") || R.Code == TEXT("NoPathway") || R.Code == TEXT("AtMaxRank") || R.Code == TEXT("NotOpenYet")
+					|| R.Code == TEXT("NoFaith") || R.Code == TEXT("NotServed") || R.Code == TEXT("NotGazed") || R.Code == TEXT("GazerNotBelieved"))
 				{
 					Out.Unavailable.Add({ ECommandVerb::Promote, R.Code, R.Text });   // 跟在哪无关，换城也一样
 					return;

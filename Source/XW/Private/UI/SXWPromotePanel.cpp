@@ -89,10 +89,11 @@ FString XWPromotePanel::CanOpen(const FXWWorld& World, FPersonHandle H, bool& Ou
 	const FPerson* P = World.GetEntities().FindPerson(H);
 	if (!P) { return XWText::Str(TEXT("PromotePanel.NoPerson")); }
 	const FName Pathway = World.GetPathwayOf(H);
-	if (Pathway.IsNone() || P->Rank >= ESequenceRank::Priest || !XWSequencePromotion::FindFor(P->Rank)) { return XWText::Str(TEXT("PromotePanel.NotOpen")); }   // 现在开放到司祭（主教 3c-2）
+	if (Pathway.IsNone() || P->Rank >= ESequenceRank::Bishop || !XWSequencePromotion::FindFor(P->Rank)) { return XWText::Str(TEXT("PromotePanel.NotOpen")); }   // 现在开放到主教（3c-2c）
 	OutShow = true;
 	const EBreakthroughResult R = XWSequence::CanPromote(World, H, PromoteCityOf(World, *P, H), NAME_None, TArray<FItemHandle>());
-	if (R == EBreakthroughResult::NoShrine || R == EBreakthroughResult::NotAtShrine) { return XWText::Str(TEXT("PromotePanel.NeedShrine")); }
+	if (R == EBreakthroughResult::NotAtShrine) { return XWText::Str(TEXT("PromotePanel.NeedShrine")); }
+	if (R == EBreakthroughResult::NoFaith || R == EBreakthroughResult::NotServed || R == EBreakthroughResult::NotGazed || R == EBreakthroughResult::GazerNotBelieved) { return GetBreakthroughResultName(R); }   // 每阶背后的系统没过（3c-2c）
 	return FString();
 }
 

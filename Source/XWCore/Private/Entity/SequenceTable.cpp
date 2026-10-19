@@ -17,8 +17,8 @@ namespace
 		float Lifespan = -1.0f;
 		int32 Quota = 0;
 		bool bFlying = false;
-		FName PromoteBuilding;
-		FName PromoteDistrict;
+		ESequencePromoteNeed PromoteNeed = ESequencePromoteNeed::None;
+		int32 PromoteServeTurns = 0;
 		int32 ConstructSlots = 0;
 	};
 
@@ -29,7 +29,7 @@ namespace
 	void SeqLoad(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("Clamor"), TEXT("GarrisonWeight"),
-			TEXT("MaxGearTier"), TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteBuilding"), TEXT("PromoteDistrict"), TEXT("ConstructSlots") };
+			TEXT("MaxGearTier"), TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots") };
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
 		TArray<FSeqRow> Out;
@@ -52,10 +52,15 @@ namespace
 			else { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Lifespan")), R.Lifespan, OutErrors); }
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Quota")), R.Quota, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Flying")), R.bFlying, OutErrors);
-			const FString& Building = T.Get(Row, T.FindColumn(TEXT("PromoteBuilding")));
-			const FString& District = T.Get(Row, T.FindColumn(TEXT("PromoteDistrict")));
-			R.PromoteBuilding = Building.IsEmpty() ? NAME_None : FName(*Building);   // 认不认得这栋楼、这个区域，晋升那一层读的时候查
-			R.PromoteDistrict = District.IsEmpty() ? NAME_None : FName(*District);
+			// 晋升到这一阶考什么（重做落地 3c-2c）：Faith 有信仰 · Serve:N 在圣地当专家累计 N 回合 · Gazed 被主信的神注视过 · 空 = 不另考
+			const FString Need = T.Get(Row, T.FindColumn(TEXT("PromoteNeed"))).TrimStartAndEnd();
+			FString NeedKind = Need, NeedArg;
+			Need.Split(TEXT(":"), &NeedKind, &NeedArg);
+			if (Need.IsEmpty()) { R.PromoteNeed = ESequencePromoteNeed::None; }
+			else if (NeedKind == TEXT("Faith")) { R.PromoteNeed = ESequencePromoteNeed::Faith; }
+			else if (NeedKind == TEXT("Gazed")) { R.PromoteNeed = ESequencePromoteNeed::Gazed; }
+			else if (NeedKind == TEXT("Serve") && NeedArg.IsNumeric() && FCString::Atoi(*NeedArg) > 0) { R.PromoteNeed = ESequencePromoteNeed::Serve; R.PromoteServeTurns = FCString::Atoi(*NeedArg); }
+			else { OutErrors.Add(T.Where(Row, TEXT("PromoteNeed")) + TEXT(" must be empty, Faith, Serve:<turns> or Gazed")); }
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("ConstructSlots")), R.ConstructSlots, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)Rank]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }
@@ -92,8 +97,8 @@ float GetSequenceClamor(ESequenceRank Rank) { return SeqRow(Rank).Clamor; }
 int32 GetSequenceMaxGearTier(ESequenceRank Rank) { return SeqRow(Rank).MaxGearTier; }
 float GetSequenceLifespan(ESequenceRank Rank) { return SeqRow(Rank).Lifespan; }
 bool CanSequenceFly(ESequenceRank Rank) { return SeqRow(Rank).bFlying; }
-FName GetSequencePromoteBuilding(ESequenceRank Rank) { return SeqRow(Rank).PromoteBuilding; }
-FName GetSequencePromoteDistrict(ESequenceRank Rank) { return SeqRow(Rank).PromoteDistrict; }
+ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank) { return SeqRow(Rank).PromoteNeed; }
+int32 GetSequencePromoteServeTurns(ESequenceRank Rank) { return SeqRow(Rank).PromoteServeTurns; }
 int32 GetSequenceConstructSlots(ESequenceRank Rank) { return SeqRow(Rank).ConstructSlots; }
 int32 GetSequenceQuota(ESequenceRank Rank) { return SeqRow(Rank).Quota; }
 bool IsSequenceQuotaLimited(ESequenceRank Rank) { return GetSequenceQuota(Rank) > 0; }

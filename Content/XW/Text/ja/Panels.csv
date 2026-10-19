@@ -462,7 +462,7 @@ PromotePanel.Gates,二つの関門
 PromotePanel.GodSkill,神賜術式（一つ選ぶ。選んだら替えられない）
 PromotePanel.InCity," · 「{City}」にて"
 PromotePanel.Need,「{Tier}」が {Count} 個必要：第一属性が {Kinds}、種類はすべて別（一段上を使うと完璧な昇格になり四能力の上がり幅は大きいが、成功率が下がる）
-PromotePanel.NeedShrine,自分のいる都市で昇格する必要がある：都市に旧支配者のオベリスク（信徒へ）か聖地の一段目の建物（司祭へ）が要る
+PromotePanel.NeedShrine,自分が市民である都市で昇格する必要がある
 PromotePanel.NoOption,首都の蔵にこの枠を埋められるものがない
 PromotePanel.NoPerson,その人はいない
 PromotePanel.NotOpen,この段の昇格はまだ開いていない
