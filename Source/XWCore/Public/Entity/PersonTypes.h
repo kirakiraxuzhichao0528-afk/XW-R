@@ -386,6 +386,12 @@ struct FPerson
 	FName SkillSlots[SkillSlotCount];
 
 	/**
+	 * 恩赐（神注视 3c-2b）：身上常驻的效果 Id（`SkillEffects.json` 里的 `Boon.*`），读法与被动术式相同（四维、伤害、进战）。
+	 * 只是缓存：数据在关系网络（被注视、注视度），由 `XWGaze::RefreshBoons` 算出来；不进存档，读档后重算
+	 */
+	TArray<FName> Boons;
+
+	/**
 	 * 装备槽（ER-6-11c d）：主手 / 副手 / 防具，下标同 `EEquipSlot`。道具本身的位置是「穿在他身上」。
 	 * 规则在 `World/Equipping.h`。
 	 */
@@ -402,7 +408,8 @@ struct FPerson
 	float GetEffectiveAttribute(EAttribute A) const
 	{
 		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
-		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, SkillWeaponOff);
+		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, SkillWeaponOff)
+			+ XWSkillEffects::GetPassiveAttributeBonus(Boons.GetData(), Boons.Num(), A, 0);   // 恩赐（神注视 3c-2b）
 	}
 
 	/**

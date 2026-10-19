@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "World/Gaze.h"
 #include "World/XWWorld.h"
 
 #include "Core/XWArchive.h"
@@ -253,6 +254,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 		// 回合钩子与地块变更委托不在存档里，要重新挂
 		BindTurnHooks();
 		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
+		XWGaze::RefreshBoons(*this);   // 恩赐是缓存，从关系网络重算（神注视 3c-2b）
 	}
 
 	return !Ar.IsError();

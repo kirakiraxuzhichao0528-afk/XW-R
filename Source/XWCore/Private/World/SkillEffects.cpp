@@ -39,7 +39,8 @@ namespace
 		for (const FSkillEffectDef& D : Storage())
 		{
 			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(D.Id);   // 神赐术式的被动也收（ER-6-11g c3b）
-			if (!Skill || Skill->Kind != ESkillKind::Passive || !D.Pending.IsEmpty()) { continue; }
+			const bool bBoon = XWSkillEffects::IsBoonId(D.Id);   // 恩赐（Boon.*）：不是术式，一律当被动收（神注视 3c-2b）
+			if ((!bBoon && (!Skill || Skill->Kind != ESkillKind::Passive)) || !D.Pending.IsEmpty()) { continue; }
 			FPassiveCache& C = Cache.Add(D.Id);
 			for (const FEffectOp& Op : D.Ops)
 			{
@@ -355,6 +356,7 @@ namespace
 				{
 					Have.Add(D.Id);
 					if (XWSignatureSkills::FindGodSkill(D.Id)) { continue; }   // 神赐术式（ER-6-11g c1）
+					if (IsBoonId(D.Id)) { continue; }   // 恩赐（神注视 3c-2b）：不对术式表
 					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
 					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" is not in NeutralSkills.csv and is not a god skill"), File, *D.Id.ToString())); }
 					else if (!Skill->IsConverted()) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" (%s) is not converted in the csv yet"), File, *D.Id.ToString(), *Skill->Name)); }
@@ -406,6 +408,11 @@ float GetChance(const FNeutralSkillDef& Skill)
 	if (Text.Split(TEXT("~"), &Low, &High)) { Text = High.TrimStartAndEnd(); }   // 范围取上限（100% 档）
 	if (Text.IsEmpty() || !Text.IsNumeric()) { return 1.0f; }
 	return FMath::Clamp(FCString::Atof(*Text) / 100.0f, 0.0f, 1.0f);
+}
+
+bool IsBoonId(FName Id)
+{
+	return Id.ToString().StartsWith(TEXT("Boon."));
 }
 
 float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask)

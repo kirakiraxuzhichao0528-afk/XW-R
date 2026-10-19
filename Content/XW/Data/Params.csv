@@ -373,6 +373,10 @@ Gaze,MadnessMoraleBelow,30,神注视：疯狂，心气低于这里开始算（�
 Gaze,Transgression,50,神注视：越界，身在别国领土上的读数
 Gaze,CrowdDivisor,5,神注视：恐惧、被膜拜的读数 = 别人对他的畏惧 / 敬重与怀念合计 ÷ 这个（封顶 100）
 Gaze,MinStep,0.1,神注视：状态类一回合加得比这少就不写
+Gaze,LustInside,0.5,神注视（3c-2b，用户定）：色欲婚内（对配偶的爱慕、结婚、婚内生子）按这个比例算，婚外算满
+Gaze,WorshipInside,0.5,神注视：被膜拜里本国人的敬重与怀念按这个比例算，外国人算满
+Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，四维恩赐生效（≥ Line 再加特色）；不喂约 3 年掉下去
+Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）

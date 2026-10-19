@@ -1,0 +1,11 @@
+﻿# 被神注视的恩赐（重做落地 3c-2b，2026-10-19 用户定）：一位神一行。被这位神注视过、且现在的注视度 ≥ Gaze.BoonLine 给 Boon（四维，按途径主属性：双主各 +2、单主 +3），≥ Gaze.Line 再给 Mark（特色）；效果写在 SkillEffects.json 的同名条目（Id 以 Boon. 开头）
+Pathway,Boon,Mark
+Path.Yog,Boon.Gaze.Path.Yog,Boon.Gaze.Path.Yog.Mark
+Path.Slumber,Boon.Gaze.Path.Slumber,Boon.Gaze.Path.Slumber.Mark
+Path.Yellow,Boon.Gaze.Path.Yellow,Boon.Gaze.Path.Yellow.Mark
+Path.Deep,Boon.Gaze.Path.Deep,Boon.Gaze.Path.Deep.Mark
+Path.Wind,Boon.Gaze.Path.Wind,Boon.Gaze.Path.Wind.Mark
+Path.Ember,Boon.Gaze.Path.Ember,Boon.Gaze.Path.Ember.Mark
+Path.Torpor,Boon.Gaze.Path.Torpor,Boon.Gaze.Path.Torpor.Mark
+Path.Scale,Boon.Gaze.Path.Scale,Boon.Gaze.Path.Scale.Mark
+Path.Gaze,Boon.Gaze.Path.Gaze,Boon.Gaze.Path.Gaze.Mark

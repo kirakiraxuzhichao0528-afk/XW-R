@@ -78,7 +78,7 @@
 | [YOG.DivineState](YOG/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
 | [YOG.Divinity](YOG/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
 | [YOG.Faith](YOG/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
-| [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>Params.csv#Gaze | 重做 | 部分 |
+| [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](YOG/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |

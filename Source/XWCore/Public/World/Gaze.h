@@ -30,6 +30,13 @@ struct FGazeParams
 	float CrowdDivisor = 5.0f;
 	/** 状态类一回合加得比这少就不写（免得每个人身上都挂一堆零碎） */
 	float MinStep = 0.1f;
+	/** 色欲、被膜拜分内外（3c-2b，用户定）：对配偶的爱慕、婚内生子、结婚，本国人的敬重与怀念，按这个比例算；婚外、外国人算满 */
+	float LustInside = 0.5f;
+	float WorshipInside = 0.5f;
+	/** 加成（3c-2b）：被注视过、且现在的注视度 ≥ 它，四维恩赐生效；≥ Line 再加特色 */
+	float BoonLine = 40.0f;
+	/** 代价（3c-2b）：被注视那一刻，对这位神的信仰度加这么多 */
+	float FaithOnGaze = 20.0f;
 };
 
 /**
@@ -47,6 +54,12 @@ namespace XWGaze
 
 	/** 这位神有没有注视过他 */
 	XWCORE_API bool IsGazedBy(const FXWWorld& World, FGodHandle God, FPersonHandle Person);
+
+	/** 重算每个人的恩赐（`FPerson::Boons`，只是缓存）：被这位神注视过、注视度 ≥ BoonLine 给四维恩赐，≥ Line 再给特色；读档后、每回合积累后调 */
+	XWCORE_API void RefreshBoons(FXWWorld& World);
+
+	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发事件、记编年史）；已注视过返回 false */
+	XWCORE_API bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person);
 
 	/** 长跑统计：每位神一行（身上有注视度的人数、最高注视度、注视过几人） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);

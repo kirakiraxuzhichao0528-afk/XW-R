@@ -304,6 +304,7 @@
 | `Data/Eras.csv` | [BASE.Era](BASE/时代.md) |
 | `Data/Experiences.csv` | [BASE.Experience](BASE/经历.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `Data/GazeBoons.csv` | [YOG.Gaze](YOG/神注视.md) |
 | `Data/GodInterests.csv` | [YOG.Gaze](YOG/神注视.md) |
 | `Data/Improvements.csv` | [LAND.Improvements](LAND/改良.md) |
 | `Data/Interests.csv` | [BASE.Network](BASE/关系网络.md) |

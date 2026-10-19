@@ -12,6 +12,8 @@
 #include "World/Kin.h"
 #include "World/Network.h"
 #include "World/Serenity.h"
+#include "World/SkillEffects.h"
+#include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -93,6 +95,89 @@ namespace
 		return GodInterestRows();
 	}
 
+	// ------------------------------------------------------------------
+	// 恩赐：`GazeBoons.csv`（Pathway, Boon, Mark；效果写在 SkillEffects.json 的 Boon.*，3c-2b）
+	// ------------------------------------------------------------------
+
+	struct FGazeBoonRow
+	{
+		FName Pathway;
+		FName Boon;
+		FName Mark;
+	};
+
+	TArray<FGazeBoonRow>& BoonRows() { static TArray<FGazeBoonRow> Rows; return Rows; }
+	bool& BoonLoaded() { static bool b = false; return b; }
+
+	void BoonLoad(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Pathway"), TEXT("Boon"), TEXT("Mark") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("GazeBoons.csv"), Required, T, OutErrors);
+		TArray<FGazeBoonRow> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FGazeBoonRow R;
+			R.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
+			R.Boon = XWData::ParseIdCell(T, Row, TEXT("Boon"));
+			R.Mark = XWData::ParseIdCell(T, Row, TEXT("Mark"));
+			if (R.Pathway.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" needs a pathway Id")); continue; }
+			bool bBad = false;
+			for (FName Id : { R.Boon, R.Mark })
+			{
+				if (Id.IsNone()) { continue; }
+				if (!XWSkillEffects::IsBoonId(Id)) { OutErrors.Add(T.Where(Row) + TEXT(" boon Ids start with Boon.: ") + Id.ToString()); bBad = true; }
+				else if (!XWSkillEffects::Find(Id)) { OutErrors.Add(T.Where(Row) + TEXT(" not in SkillEffects.json: ") + Id.ToString()); bBad = true; }
+			}
+			if (bBad) { continue; }
+			if (Out.ContainsByPredicate([&R](const FGazeBoonRow& X) { return X.Pathway == R.Pathway; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate pathway")); continue; }
+			Out.Add(R);
+		}
+		BoonRows() = MoveTemp(Out);
+		BoonLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GBoonTable(TEXT("GazeBoons"), [](TArray<FString>& OutErrors) { BoonLoad(OutErrors); });
+
+	const FGazeBoonRow* FindBoonRow(FName Pathway)
+	{
+		if (!BoonLoaded())
+		{
+			TArray<FString> Errors;
+			BoonLoad(Errors);
+			XWData::LogErrors(TEXT("GazeBoons"), Errors);
+		}
+		return BoonRows().FindByPredicate([Pathway](const FGazeBoonRow& R) { return R.Pathway == Pathway; });
+	}
+
+	/** 一个人现在该有哪些恩赐（按神的句柄序，确定） */
+	void ComputeBoons(const FXWWorld& World, FPersonHandle Person, TArray<FName>& Out)
+	{
+		Out.Reset();
+		const FGazeParams& Params = GazeParams();
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);
+		for (FGodHandle G : Gods)
+		{
+			const FGod* God = World.GetGods().Find(G);
+			if (!God || !God->IsAlive()) { continue; }
+			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(G), FNetNode::Of(Person));
+			if (!Tie || !Tie->HasLabel(GazedKind)) { continue; }
+			const FGazeBoonRow* Row = FindBoonRow(God->Pathway);
+			if (!Row) { continue; }
+			const float V = Tie->Get(GazeKind);
+			if (V >= Params.BoonLine && !Row->Boon.IsNone()) { Out.Add(Row->Boon); }
+			if (V >= Params.Line && !Row->Mark.IsNone()) { Out.Add(Row->Mark); }
+		}
+	}
+
+	void RefreshBoonsFor(FXWWorld& World, FPersonHandle Person)
+	{
+		FPerson* P = World.GetEntities().FindPerson(Person);
+		if (!P) { return; }
+		ComputeBoons(World, Person, P->Boons);
+	}
+
 	/** 一位神爱的一种欲望（从关系网络读出来的） */
 	struct FGodDesire
 	{
@@ -161,6 +246,14 @@ namespace
 		float Esteem = 0.0f;
 	};
 
+	/** 被膜拜分内外（3c-2b）：同一个文明的人的敬重与怀念按 WorshipInside 算，外国人算满 */
+	float EsteemShare(const FXWWorld& World, const FPerson& From, FPersonHandle Target)
+	{
+		const FPerson* T = World.GetEntities().FindPerson(Target);
+		const bool bInside = T && From.Civilization.IsSet() && From.Civilization == T->Civilization;
+		return bInside ? GazeParams().WorshipInside : 1.0f;
+	}
+
 	void SumToward(const FXWWorld& World, TMap<FPersonHandle, FTowardSums>& Out)
 	{
 		World.GetEntities().ForEachPerson([&World, &Out](FPersonHandle H, const FPerson& P)
@@ -172,7 +265,7 @@ namespace
 			{
 				if (Tie.Target.Kind != ENetNodeKind::Person) { continue; }
 				const float Fear = Tie.Get(TEXT("Fear"));
-				const float Esteem = 0.5f * (Tie.Get(TEXT("Respect")) + Tie.Get(TEXT("Remembrance")));
+				const float Esteem = 0.5f * (Tie.Get(TEXT("Respect")) + Tie.Get(TEXT("Remembrance"))) * EsteemShare(World, P, Tie.Target.AsPerson());
 				if (Fear <= 0.0f && Esteem <= 0.0f) { continue; }
 				FTowardSums& S = Out.FindOrAdd(Tie.Target.AsPerson());
 				S.Fear += Fear;
@@ -192,13 +285,19 @@ namespace
 		if (Reading == TEXT("Pain")) { return XWNetwork::Get(World, Me, TEXT("Grief"), Self); }
 		if (Reading == TEXT("Despair")) { return XWNetwork::Get(World, Me, TEXT("Despair"), Self); }
 		if (Reading == TEXT("Rage")) { return XWNetwork::Get(World, Me, TEXT("Anger"), Self); }
-		if (Reading == TEXT("Obsession") || Reading == TEXT("Lust"))   // 他心里最深的那份仇恨 / 爱慕
+		if (Reading == TEXT("Obsession") || Reading == TEXT("Lust"))   // 他心里最深的那份仇恨 / 爱慕（爱慕的是配偶按 LustInside 算，3c-2b）
 		{
-			const FName Kind = Reading == TEXT("Obsession") ? FName(TEXT("Hatred")) : FName(TEXT("Love"));
+			const bool bLust = Reading == TEXT("Lust");
+			const FName Kind = bLust ? FName(TEXT("Love")) : FName(TEXT("Hatred"));
+			const FNetNode Spouse = bLust ? FNetNode::Of(XWKin::GetSpouse(World, Person)) : FNetNode();
 			float Best = 0.0f;
 			if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
 			{
-				for (const FRelationTie& Tie : Book->Ties) { Best = FMath::Max(Best, Tie.Get(Kind)); }
+				for (const FRelationTie& Tie : Book->Ties)
+				{
+					const float Share = bLust && Spouse.IsSet() && Tie.Target == Spouse ? Params.LustInside : 1.0f;
+					Best = FMath::Max(Best, Tie.Get(Kind) * Share);
+				}
 			}
 			return Best;
 		}
@@ -211,9 +310,10 @@ namespace
 				XWNetwork::GetSubjects(World, Subjects);
 				for (const FNetNode& S : Subjects)
 				{
-					if (S.Kind != ENetNodeKind::Person) { continue; }
+					const FPerson* From = S.Kind == ENetNodeKind::Person ? World.GetEntities().FindPerson(S.AsPerson()) : nullptr;
+					if (!From) { continue; }
 					Local.Fear += XWNetwork::Get(World, S, TEXT("Fear"), Me);
-					Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT("Respect"), Me) + XWNetwork::Get(World, S, TEXT("Remembrance"), Me));
+					Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT("Respect"), Me) + XWNetwork::Get(World, S, TEXT("Remembrance"), Me)) * EsteemShare(World, *From, Person);
 				}
 				Toward = &Local;
 			}
@@ -247,6 +347,8 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FGod* GodData = World.GetGods().Find(God);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s gazes upon %s (%s)"), GodData ? *GodData->Name : TEXT("?"), P ? *P->Name : TEXT("?"), *Id.ToString());
+		XWStances::AddFaith(World, Person, God, GazeParams().FaithOnGaze, TEXT("Gazed"));   // 代价：被拉向这位神（3c-2b）
+		P = World.GetEntities().FindPerson(Person);
 
 		FWorldEvent E;   // 谁关心谁听（3c-2b 的加成与代价、主教晋升，C1-14）
 		E.Kind = EWorldEventKind::GodGazed;
@@ -279,6 +381,7 @@ namespace
 		Options.bQuiet = true;
 		XWNetwork::Add(World, FNetNode::Of(God), GazeKind, FNetNode::Of(Person), Delta, Options);
 		CheckLine(World, God, Person, Interest);
+		RefreshBoonsFor(World, Person);
 	}
 
 	/** 事件类欲望：每位爱这种欲望的神，按权重加 Amount */
@@ -307,8 +410,8 @@ namespace
 		switch (Event.Kind)
 		{
 		case EWorldEventKind::Married:
-			AddEventReading(World, Event.Person, TEXT("Lust"), Params.Marry);
-			AddEventReading(World, Event.Other, TEXT("Lust"), Params.Marry);
+			AddEventReading(World, Event.Person, TEXT("Lust"), Params.Marry * Params.LustInside);   // 结婚是婚内（3c-2b）
+			AddEventReading(World, Event.Other, TEXT("Lust"), Params.Marry * Params.LustInside);
 			break;
 		case EWorldEventKind::Divorced:
 			AddEventReading(World, Event.Person, TEXT("Abandon"), Params.Divorce);
@@ -329,8 +432,10 @@ namespace
 	{
 		if (Signal != TEXT("Born")) { return; }
 		const FGazeParams& Params = GazeParams();
-		AddEventReading(World, XWKin::GetFather(World, Subject), TEXT("Lust"), Params.Child);
-		AddEventReading(World, XWKin::GetMother(World, Subject), TEXT("Lust"), Params.Child);
+		const FPersonHandle Father = XWKin::GetFather(World, Subject), Mother = XWKin::GetMother(World, Subject);
+		const float Share = Father.IsSet() && XWKin::GetSpouse(World, Father) == Mother ? Params.LustInside : 1.0f;   // 婚内生子按 LustInside，婚外算满（3c-2b）
+		AddEventReading(World, Father, TEXT("Lust"), Params.Child * Share);
+		AddEventReading(World, Mother, TEXT("Lust"), Params.Child * Share);
 	}
 
 	void OnGazeDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
@@ -384,6 +489,37 @@ void TickTurn(FXWWorld& World)
 			}
 		}
 	}
+	RefreshBoons(World);   // 每年淡忘让注视度掉下去的，这里收回恩赐
+}
+
+void RefreshBoons(FXWWorld& World)
+{
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);
+	for (FPersonHandle H : People) { RefreshBoonsFor(World, H); }
+}
+
+bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person)
+{
+	if (!World.GetGods().Find(God) || !World.GetEntities().FindPerson(Person) || IsGazedBy(World, God, Person)) { return false; }
+	SeedDesires(World);
+	const float Now = XWNetwork::Get(World, FNetNode::Of(God), GazeKind, FNetNode::Of(Person));
+	int32 Interest = INDEX_NONE;   // 事由记这位神的主欲
+	float Top = 0.0f;
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(God)))
+	{
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			if (Tie.Target.Kind == ENetNodeKind::Interest && Tie.Get(DesireKind) > Top) { Top = Tie.Get(DesireKind); Interest = Tie.Target.AsInterest(); }
+		}
+	}
+	FRelationWriteOptions Options;
+	Options.Reason = TEXT("Dev");
+	Options.bQuiet = true;
+	XWNetwork::Add(World, FNetNode::Of(God), GazeKind, FNetNode::Of(Person), FMath::Max(0.0f, GazeParams().Line - Now), Options);
+	CheckLine(World, God, Person, Interest);
+	RefreshBoonsFor(World, Person);
+	return IsGazedBy(World, God, Person);
 }
 
 float GetReading(const FXWWorld& World, FPersonHandle Person, FName Reading)
@@ -417,7 +553,16 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				if (Tie.HasLabel(GazedKind)) { ++Gazed; }
 			}
 		}
-		OutLines.Add(FString::Printf(TEXT("%s: watched %d, top %.1f, gazed %d"), God ? *God->Pathway.ToString() : TEXT("?"), Watched, Top, Gazed));
+		int32 Boons = 0, Marks = 0;   // 现在身上有这位神恩赐的人数（3c-2b）
+		if (const FGazeBoonRow* Row = God ? FindBoonRow(God->Pathway) : nullptr)
+		{
+			World.GetEntities().ForEachPerson([Row, &Boons, &Marks](FPersonHandle, const FPerson& P)
+			{
+				Boons += P.Boons.Contains(Row->Boon) ? 1 : 0;
+				Marks += P.Boons.Contains(Row->Mark) ? 1 : 0;
+			});
+		}
+		OutLines.Add(FString::Printf(TEXT("%s: watched %d, top %.1f, gazed %d, boon %d, mark %d"), God ? *God->Pathway.ToString() : TEXT("?"), Watched, Top, Gazed, Boons, Marks));
 	}
 }
 

@@ -53,6 +53,9 @@ namespace XWSkillEffects
 	 * 身上装着的被动术式给某一维加多少（d2-d，用户定「随时生效」，像装备一样进有效四维）。
 	 * 只算被动里「修改属性 · 自己 · 没写回合」的指令（投射已取消，重做落地 3b）。
 	 */
+	/** 恩赐（神注视 3c-2b）：Id 以 `Boon.` 开头的条目不是术式，是人身上常驻的效果（`FPerson::Boons`），读法与被动术式相同 */
+	XWCORE_API bool IsBoonId(FName Id);
+
 	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask);
 
 	/**

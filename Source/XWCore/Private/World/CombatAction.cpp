@@ -308,9 +308,11 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->SkillWeaponOff);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->SkillWeaponOff)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source, 0);   // 恩赐（神注视 3c-2b）
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->SkillWeaponOff);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->SkillWeaponOff)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source, 0);
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
@@ -353,8 +355,9 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		P = World.GetEntities().FindPerson(Person);
 	}
 
-	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）
+	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）；恩赐同样（神注视 3c-2b）
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
+	Slots.Append(P->Boons);
 	for (FName Id : Slots)
 	{
 		TArray<FEffectOp> Ops;

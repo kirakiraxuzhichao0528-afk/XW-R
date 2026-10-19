@@ -481,6 +481,10 @@ namespace
 		V.Field(TEXT("Transgression"), P.Transgression);
 		V.Field(TEXT("CrowdDivisor"), P.CrowdDivisor);
 		V.Field(TEXT("MinStep"), P.MinStep);
+		V.Field(TEXT("LustInside"), P.LustInside);
+		V.Field(TEXT("WorshipInside"), P.WorshipInside);
+		V.Field(TEXT("BoonLine"), P.BoonLine);
+		V.Field(TEXT("FaithOnGaze"), P.FaithOnGaze);
 	}
 
 	void Visit(FStancesParams& P, FXWParamVisitor& V)

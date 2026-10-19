@@ -2608,5 +2608,23 @@
     "Contested": true
    }
   ]
- }
+ },
+	"Boon.Gaze.Path.Yog": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 2}]},
+	"Boon.Gaze.Path.Yog.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，进战先手 1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 0.7, "Turns": 1}]},
+	"Boon.Gaze.Path.Slumber": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 3}]},
+	"Boon.Gaze.Path.Slumber.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，进战免控 2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Insight", "Turns": 2}]},
+	"Boon.Gaze.Path.Yellow": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 2}]},
+	"Boon.Gaze.Path.Yellow.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，造成的物理伤害 +10%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "Physical"}]},
+	"Boon.Gaze.Path.Deep": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2}]},
+	"Boon.Gaze.Path.Deep.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，交战期间受到的恢复 +15%", "Ops": [{"Verb": "ModifyHealingTaken", "Target": "Self", "Value": 0.15, "UntilDisengaged": true}]},
+	"Boon.Gaze.Path.Wind": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 3}]},
+	"Boon.Gaze.Path.Wind.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，进战闪避 1 次", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Evade", "Uses": 1, "Turns": 2}]},
+	"Boon.Gaze.Path.Ember": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 2}]},
+	"Boon.Gaze.Path.Ember.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，造成的策略伤害 +10%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "Strategy"}]},
+	"Boon.Gaze.Path.Torpor": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 3}]},
+	"Boon.Gaze.Path.Torpor.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，受到的物理伤害 -10%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.1, "DamageType": "Physical"}]},
+	"Boon.Gaze.Path.Scale": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 2}]},
+	"Boon.Gaze.Path.Scale.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，进战再生 3 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Rest", "Value": 0.4, "Turns": 3}]},
+	"Boon.Gaze.Path.Gaze": {"Note": "神注视恩赐（3c-2b）：注视度 ≥ BoonLine 时的四维", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2}]},
+	"Boon.Gaze.Path.Gaze.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，受到的策略伤害 -10%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.1, "DamageType": "Strategy"}]}
 }

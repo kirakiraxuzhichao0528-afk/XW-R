@@ -495,15 +495,29 @@ namespace
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
-		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Gaze <person> (each god's gaze on him, whether gazed, and his readings of every primal desire)")); return; }
+		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Gaze <person> [pathway] (each god's gaze on him, whether gazed, his boons and primal-desire readings; with a pathway Id, that god gazes on him now)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
+		if (Args.Num() >= 2)   // 强制注视（3c-2b）
+		{
+			FGodHandle Target;
+			World.GetGods().ForEachGod([&Target, &Args](FGodHandle H, const FGod& G) { if (G.Pathway.ToString() == Args[1]) { Target = H; } });
+			if (!Target.IsSet()) { XW_DEV_LOG(TEXT("No god with pathway %s (e.g. Path.Deep)"), *Args[1]); return; }
+			XW_DEV_LOG(TEXT("Force gaze: %s"), XWGaze::ForceGaze(World, Target, Who) ? TEXT("ok") : TEXT("already gazed"));
+		}
 		World.GetGods().ForEachGod([&World, Who](FGodHandle H, const FGod& G)
 		{
 			const float V = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Gaze"), FNetNode::Of(Who));
 			XW_DEV_LOG(TEXT("%s (%s): gaze %.1f%s"), *G.Name, *G.Pathway.ToString(), V, XWGaze::IsGazedBy(World, H, Who) ? TEXT(" | GAZED") : TEXT(""));
 		});
+		if (const FPerson* P = World.GetEntities().FindPerson(Who))
+		{
+			TArray<FString> Boons;
+			for (FName B : P->Boons) { Boons.Add(B.ToString()); }
+			XW_DEV_LOG(TEXT("Boons: %s | Str %.1f End %.1f Int %.1f Agi %.1f"), Boons.Num() ? *FString::Join(Boons, TEXT(", ")) : TEXT("-"),
+				P->GetEffectiveAttribute(EAttribute::Strength), P->GetEffectiveAttribute(EAttribute::Endurance), P->GetEffectiveAttribute(EAttribute::Intelligence), P->GetEffectiveAttribute(EAttribute::Agility));
+		}
 		for (const FInterestDef& D : XWInterests::GetAll())
 		{
 			if (D.Category != EInterestCategory::PrimalDesire) { continue; }
