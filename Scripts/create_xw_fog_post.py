@@ -3,7 +3,7 @@
 按深度取每个像素的世界坐标 → 减去地图原点 → 反算所在格（尖顶 odd-r，同 M_XWTerrain / AXWMapRenderer::LocalPointToTile），
 坐标先按噪声扭一下，取本格与 6 个邻格的迷雾图（R 看得见 · G 见过）按到格中心的距离加权：
   见过但现在看不见：降饱和、压暗、略偏冷；
-  没见过：压成云底色（只压云层底以下的像素，云和天空不压）。
+  没见过：压成云底色（只压云层底以下的像素，天空不压；云海写自定义深度，云自己的像素也不压）。
 参数由 UXWMapFogComponent 按 Content/XW/Data/Fog.csv 写进来。
 
 生成 /Game/XW/Materials/M_XWFogPost（后处理，色调映射之前）。
@@ -24,8 +24,10 @@ HLSL = r'''
 float2 uv = GetDefaultSceneTextureUV(Parameters, PPI_PostProcessInput0);
 float3 scene = SceneTextureLookup(uv, PPI_PostProcessInput0, false).rgb;
 float depth = SceneTextureLookup(uv, PPI_SceneDepth, false).r;
+float customDepth = SceneTextureLookup(uv, PPI_CustomDepth, false).r;
 float3 L = P / MapScale;
 if (depth > 1.0e6 || L.z > CloudFloorZ) { return scene; }   // 天空、云层以上不动
+if (customDepth <= depth + 1.0) { return scene; }             // 这个像素是云（云海写自定义深度，F-2b）：不压色
 
 float R = HexRadius;
 float2 q = L.xy + (Texture2DSampleLevel(NoiseTex, NoiseTexSampler, L.xy / 500.0, 0).rg - 0.5) * 2.0 * EdgeWarp;
@@ -61,7 +63,7 @@ float lum = dot(scene, float3(0.2126, 0.7152, 0.0722));
 float3 seenCol = lerp(float3(lum, lum, lum), scene, SeenSaturation) * SeenBrightness * SeenTint.rgb;
 float3 col = lerp(seenCol, scene, f.x);
 col = lerp(VoidColor.rgb * VoidIntensity, col, smoothstep(0.0, 0.85, f.y));
-return col + 0.0 * (DepthTex.r + ColorTex.r);
+return col + 0.0 * (DepthTex.r + ColorTex.r + CustomDepthTex.r);
 '''
 
 path = '%s/%s' % (DIR, NAME)
@@ -75,7 +77,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 names = ['P', 'FogInfo', 'NoiseTex', 'MapW', 'MapH', 'HexRadius', 'MapScale', 'SeenSaturation', 'SeenBrightness', 'SeenTint',
-         'VoidColor', 'VoidIntensity', 'EdgeWarp', 'CloudFloorZ', 'DepthTex', 'ColorTex']
+         'VoidColor', 'VoidIntensity', 'EdgeWarp', 'CloudFloorZ', 'DepthTex', 'ColorTex', 'CustomDepthTex']
 ins = []
 for n in names:
     ci = unreal.CustomInput()
@@ -121,7 +123,7 @@ noise = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObje
 noise.set_editor_property('texture', unreal.load_asset(NOISE))
 mel.connect_material_expressions(noise, '', c, 'NoiseTex')
 y += 160
-for n, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0')]:
+for n, tid in [('DepthTex', 'PPI_SCENE_DEPTH'), ('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('CustomDepthTex', 'PPI_CUSTOM_DEPTH')]:
     t = mel.create_material_expression(mat, unreal.MaterialExpressionSceneTexture, -900, y)
     t.set_editor_property('scene_texture_id', getattr(unreal.SceneTextureId, tid))
     mel.connect_material_expressions(t, 'Color', c, n)

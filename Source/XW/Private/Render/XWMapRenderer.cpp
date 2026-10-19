@@ -161,13 +161,8 @@ AXWMapRenderer::AXWMapRenderer()
 	BorderMeshComponent->SetCastShadow(false);
 	BorderMeshComponent->bUseAsyncCooking = false;
 
-	// 战争迷雾（E-5）：盖在地块上面的一层，视野变了才重建
-	FogMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FogMesh"));
-	FogMeshComponent->SetupAttachment(RootComponent);
-	FogMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	FogMeshComponent->SetCastShadow(false);
-	FogMeshComponent->bUseAsyncCooking = false;
-	FogComponent = CreateDefaultSubobject<UXWMapFogComponent>(TEXT("Fog"));
+	// 战争迷雾（E-5；迷雾 F-1 / F-2b 起：迷雾图、后处理、云海都在这个组件）
+	FogComponent =CreateDefaultSubobject<UXWMapFogComponent>(TEXT("Fog"));
 
 	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
 	LandmarkMeshComponent->SetupAttachment(RootComponent);
@@ -2903,116 +2898,15 @@ void AXWMapRenderer::HideLevelSkyActors()
 
 void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Viewer)
 {
-	if (!FogMeshComponent) { return; }
 	const int32 TileCount = TileTopZCache.Num();
+	if (!FogComponent || LastMapWidth <= 0 || TileCount != LastMapWidth * LastMapHeight) { return; }
 	const FCivilizationKnowledge* Knowledge = Viewer.IsSet() ? InWorld.GetKnowledge(Viewer) : nullptr;
 
-	// 迷雾图与后处理（F-1）：换了观察文明、刚建完图就直接到位
-	if (FogComponent && LastMapWidth > 0 && TileCount == LastMapWidth * LastMapHeight)
-	{
-		float MaxTopZ = TNumericLimits<float>::Lowest();
-		for (float Z : TileTopZCache) { MaxTopZ = FMath::Max(MaxTopZ, Z); }
-		FogComponent->SetMapGeometry(LastMapWidth, LastMapHeight, HexRadius, MaxTopZ);
-		FogComponent->SetKnowledge(Knowledge, bFogSnapNext || Viewer != LastFogViewer);
-		bFogSnapNext = false;
-		LastFogViewer = Viewer;
-	}
-
-	// 深色块：没探索过的格盖（1），其余不盖（0）；和上次一样就不重建
-	TArray<uint8> State;
-	State.SetNumZeroed(TileCount);
-	if (Knowledge)
-	{
-		for (int32 I = 0; I < TileCount; ++I) { State[I] = !Knowledge->IsExplored(I) ? 1 : 0; }
-	}
-	if (State == FogState) { return; }
-	FogState = MoveTemp(State);
-	FogMeshComponent->ClearAllMeshSections();
-	if (!Knowledge || TileCount == 0 || LastMapWidth <= 0) { return; }
-
-	const FXWFogConfig& C = XWMapFog::GetConfig();
-	const double FogStart = FPlatformTime::Seconds();
-	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
-	const FVector2D Corner[6] =   // 同 `GetTileTopCorners`
-	{
-		FVector2D(0.0f, -HexRadius), FVector2D(HalfWidth, -HexRadius * 0.5f), FVector2D(HalfWidth, HexRadius * 0.5f),
-		FVector2D(0.0f, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5f), FVector2D(-HalfWidth, -HexRadius * 0.5f),
-	};
-	float MinZ = TNumericLimits<float>::Max();
-	for (float Z : TileTopZCache) { MinZ = FMath::Min(MinZ, Z); }
-	const float SkirtBottom = MinZ - 50.0f;   // 围边一直垂到全图最低处：斜着看也看不到块下面的东西
-
-	struct FSection
-	{
-		TArray<FVector> V;
-		TArray<int32> T;
-		TArray<FVector> N;
-		TArray<FVector2D> UV;
-		TArray<FColor> Col;
-		TArray<FProcMeshTangent> Tan;
-		void Hex(const FVector& Centre, const FVector2D (&Corners)[6], const FColor& Color)
-		{
-			const int32 Base = V.Num();
-			V.Add(Centre);
-			for (int32 K = 0; K < 6; ++K) { V.Add(Centre + FVector(Corners[K].X, Corners[K].Y, 0.0f)); }
-			for (int32 K = 0; K < 7; ++K) { N.Add(FVector::UpVector); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
-			for (int32 K = 0; K < 6; ++K) { T.Append({ Base, Base + 1 + (K + 1) % 6, Base + 1 + K }); }
-		}
-		void Skirt(const FVector& Centre, const FVector2D (&Corners)[6], float Bottom, const FColor& Color, const bool (&Need)[6])
-		{
-			for (int32 K = 0; K < 6; ++K)
-			{
-				if (!Need[K]) { continue; }
-				const FVector2D A = Corners[K], B = Corners[(K + 1) % 6];
-				const int32 Base = V.Num();
-				V.Append({ Centre + FVector(A.X, A.Y, 0.0f), Centre + FVector(B.X, B.Y, 0.0f), FVector(Centre.X + B.X, Centre.Y + B.Y, Bottom), FVector(Centre.X + A.X, Centre.Y + A.Y, Bottom) });
-				const FVector Out = FVector((A.X + B.X) * 0.5f, (A.Y + B.Y) * 0.5f, 0.0f).GetSafeNormal();
-				for (int32 J = 0; J < 4; ++J) { N.Add(Out); UV.Add(FVector2D::ZeroVector); Col.Add(Color); }
-				T.Append({ Base, Base + 1, Base + 2, Base, Base + 2, Base + 3 });
-			}
-		}
-	};
-	FSection Solid;
-	FVector2D EdgeDir[6];   // 第 K 条边（角 K 到角 K+1）中点的方向
-	for (int32 K = 0; K < 6; ++K) { EdgeDir[K] = ((Corner[K] + Corner[(K + 1) % 6]) * 0.5f).GetSafeNormal(); }
-	TArray<int32> Neighbors;
-	const FColor SolidColor = FLinearColor(C.SolidGrey, C.SolidGrey, C.SolidGrey * 1.15f, 1.0f).ToFColor(true);
-	for (int32 I = 0; I < TileCount; ++I)
-	{
-		if (FogState[I] == 0) { continue; }
-		FVector Centre = GetTileWorldLocation(I, LastMapWidth, LastMapHeight);   // 局部坐标；顶面高度含整图抬升，水格是水面
-		if (FogState[I] == 1)
-		{
-			// 围边只画在隔壁不是深色块的边上：大片相连的深色块之间不用围边（开局几乎全图都是，省下大半顶点）
-			bool Need[6] = { true, true, true, true, true, true };
-			Neighbors.Reset();
-			InWorld.GetGrid().GetNeighbors(I, Neighbors);
-			for (int32 N : Neighbors)
-			{
-				if (!FogState.IsValidIndex(N) || FogState[N] != 1) { continue; }
-				const FVector D3 = GetTileWorldLocation(N, LastMapWidth, LastMapHeight) - Centre;
-				const FVector2D D = FVector2D(D3.X, D3.Y).GetSafeNormal();
-				int32 Best = INDEX_NONE;
-				float BestDot = 0.85f;   // 卷边地图另一头的邻格方向对不上，照样画围边
-				for (int32 K = 0; K < 6; ++K)
-				{
-					const float Dot = FVector2D::DotProduct(D, EdgeDir[K]);
-					if (Dot > BestDot) { BestDot = Dot; Best = K; }
-				}
-				if (Best != INDEX_NONE) { Need[Best] = false; }
-			}
-			Centre.Z = TileTopZCache[I] + C.BlockHeight;
-			Solid.Hex(Centre, Corner, SolidColor);
-			Solid.Skirt(Centre, Corner, SkirtBottom, SolidColor, Need);
-		}
-	}
-	if (Solid.V.Num() > 0)
-	{
-		FogMeshComponent->CreateMeshSection(0, Solid.V, Solid.T, Solid.N, Solid.UV, Solid.Col, Solid.Tan, false);
-		UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFogSolid.M_XWFogSolid"));
-		if (!M) { M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly")); }
-		if (M) { FogMeshComponent->SetMaterial(0, M); }
-	}
-	UE_LOG(LogTemp, Display, TEXT("[XWFog] Rebuilt: blocks %d tiles, %d vertices, %.1f ms"), FogState.Num() - FogState.FilterByPredicate([](uint8 X) { return X != 1; }).Num(),
-		Solid.V.Num(), (FPlatformTime::Seconds() - FogStart) * 1000.0);
+	// 迷雾图、后处理、云海都在 FogComponent（迷雾 F-1 / F-2b）；换了观察文明、刚建完图就直接到位
+	float MaxTopZ = TNumericLimits<float>::Lowest(), MinTopZ = TNumericLimits<float>::Max();
+	for (float Z : TileTopZCache) { MaxTopZ = FMath::Max(MaxTopZ, Z); MinTopZ = FMath::Min(MinTopZ, Z); }
+	FogComponent->SetMapGeometry(LastMapWidth, LastMapHeight, HexRadius, MaxTopZ, MinTopZ);
+	FogComponent->SetKnowledge(Knowledge, bFogSnapNext || Viewer != LastFogViewer);
+	bFogSnapNext = false;
+	LastFogViewer = Viewer;
 }

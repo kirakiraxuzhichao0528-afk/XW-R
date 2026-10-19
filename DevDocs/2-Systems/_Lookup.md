@@ -38,6 +38,7 @@
 | `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:Render/XWMapDecor` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `XW:Render/XWMapFog` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |

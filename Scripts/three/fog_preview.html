@@ -100,7 +100,9 @@ fogTex.generateMipmaps = false;
 function writeFog() {
 	for (let i = 0; i < W * H; i++) { fogBytes[i * 4] = Math.round(visA[i] * 255); fogBytes[i * 4 + 1] = Math.round(expA[i] * 255); fogBytes[i * 4 + 3] = 255; }
 	fogTex.needsUpdate = true;
+	if (onFogWritten) { onFogWritten(); }
 }
+let onFogWritten = null;   // 云的遮罩跟着重算（下面云海那一节挂上）
 let fadeSeconds = 0.6;
 function stepFog(dt) {
 	const k = dt / fadeSeconds;
@@ -353,24 +355,82 @@ function placeScoutMarker() {
 // ---------- 云：甲 2 平铺云海（一整张面，按「没见过」程度抬起） ----------
 const minX = -OX - (MARGIN + 1) * SQ3 * R, maxX = OX + (MARGIN + 1) * SQ3 * R;
 const minZ = -OZ - (MARGIN + 1) * 1.5 * R, maxZ = OZ + (MARGIN + 1) * 1.5 * R;
-const seaGeo = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ, Math.round((maxX - minX) / 42), Math.round((maxZ - minZ) / 42)).rotateX(-Math.PI / 2);
-const CLOUD_U = { uSunDir: { value: SUN }, uBase: { value: 245 }, uAmp: { value: 120 }, uBorderOnly: { value: 0 } };
+const seaGeo = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ, Math.round((maxX - minX) / 28), Math.round((maxZ - minZ) / 28)).rotateX(-Math.PI / 2);
+// 云的遮罩（F-2a）：CPU 按迷雾图算「没见过」程度，40 厘米一个点、左右上下各模糊约一格，存成可插值的小贴图；
+// 着色器每个顶点只读一次（原来每个顶点读几百次迷雾图，一帧 440 毫秒）。进 UE 也照这个做
+const MASK_STEP = 40, MASK_BLUR = 3;
+const maskW = Math.ceil((maxX - minX) / MASK_STEP) + 1, maskH = Math.ceil((maxZ - minZ) / MASK_STEP) + 1;
+const maskRaw = new Float32Array(maskW * maskH), maskTmp = new Float32Array(maskW * maskH), maskBytes = new Uint8Array(maskW * maskH);
+const maskTex = new THREE.DataTexture(maskBytes, maskW, maskH, THREE.RedFormat, THREE.UnsignedByteType);
+maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter;
+maskTex.generateMipmaps = false;
+function seenAt(x, z) {   // 同着色器 fogAt 的 G（不扭坐标）：本格 + 6 邻格按到中心距离加权
+	const px = x + OX, pz = z + OZ;
+	const [q, r] = axRound((SQ3 / 3 * px - pz / 3) / R, (2 / 3 * pz) / R);
+	let acc = 0, wsum = 0;
+	for (const [dq, dr] of [[0, 0], [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]]) {
+		const [cx, cz] = centerAx(q + dq, r + dr);
+		const d = Math.hypot(x - cx, z - cz);
+		const t = Math.min(Math.max((138 - d) / 80, 0), 1), w = t * t * (3 - 2 * t);
+		const [c, rr] = axToOff(q + dq, r + dr);
+		acc += (c >= 0 && c < W && rr >= 0 && rr < H ? expA[rr * W + c] : 0) * w;
+		wsum += w;
+	}
+	return acc / Math.max(wsum, 1e-4);
+}
+function buildCloudMask() {
+	for (let j = 0; j < maskH; j++) {
+		for (let i = 0; i < maskW; i++) { maskRaw[j * maskW + i] = 1 - seenAt(minX + i * MASK_STEP, minZ + j * MASK_STEP); }
+	}
+	const pass = (src, dst, dx, dy, n) => {   // 二项式模糊（同 0 A.D.）
+		const K = [1, 6, 15, 20, 15, 6, 1];
+		for (let j = 0; j < maskH; j++) {
+			for (let i = 0; i < maskW; i++) {
+				let s = 0;
+				for (let k = -n; k <= n; k++) {
+					const ii = Math.min(Math.max(i + k * dx, 0), maskW - 1), jj = Math.min(Math.max(j + k * dy, 0), maskH - 1);
+					s += src[jj * maskW + ii] * K[k + 3];
+				}
+				dst[j * maskW + i] = s / 64;
+			}
+		}
+	};
+	pass(maskRaw, maskTmp, 2, 0, MASK_BLUR);   // 隔一个点取：模糊半径约 240 厘米
+	pass(maskTmp, maskRaw, 0, 2, MASK_BLUR);
+	for (let k = 0; k < maskRaw.length; k++) { maskBytes[k] = Math.round(maskRaw[k] * 255); }
+	maskTex.needsUpdate = true;
+}
+onFogWritten = buildCloudMask;
+const CLOUD_U = {
+	uSunDir: { value: SUN }, uBase: { value: 245 }, uAmp: { value: 120 }, uFloor: { value: -40 }, uBorderOnly: { value: 0 },
+	uMask: { value: maskTex }, uMaskMin: { value: new THREE.Vector2(minX, minZ) }, uMaskSize: { value: new THREE.Vector2((maskW - 1) * MASK_STEP, (maskH - 1) * MASK_STEP) },
+};
 const seaMat = new THREE.ShaderMaterial({
 	uniforms: { ...FOG_U, ...CLOUD_U },
 	vertexShader: `${FOG_GLSL}
-		uniform float uBase; uniform float uAmp;
-		varying vec3 vW; varying float vH; varying vec3 vN;
+		uniform float uBase; uniform float uAmp; uniform float uFloor;
+		varying vec3 vW; varying float vH; varying vec3 vN; varying float vS;
 		float cloudH(vec2 xz) {   // 大起伏 + 一格大小的鼓包（两层低频，别比网格细）
 			vec2 drift = vec2(uTime * 0.012, uTime * 0.007);
 			return fbm2(xz * 0.0022 + drift) * 0.55 + pow(fbm2(xz * 0.0052 - drift * 1.7 + 4.0), 1.5) * 0.7;
 		}
+		// 边缘卷下去（用户 2026-10-19 定）：读模糊过的遮罩（交界处约 0.5），从交界往没见过的一侧升起，
+		// 先陡后缓（肩部是圆的），侧面和顶面同一张面、同一种明暗；见过的格不被云压住
+		uniform sampler2D uMask; uniform vec2 uMaskMin; uniform vec2 uMaskSize;
+		float cloudShoulder(vec2 xz) {
+			float m = texture2D(uMask, (xz - uMaskMin) / uMaskSize).r;
+			m += (vnoise(xz * 0.006 + 11.0) - 0.5) * 0.18;   // 轮廓鼓出、缩进
+			float p = smoothstep(0.5, 0.98, m);
+			return sqrt(max(1.0 - (1.0 - p) * (1.0 - p), 0.0));   // 四分之一圆：底下陡、肩部圆、顶上平
+		}
 		float cloudY(vec2 xz) {
-			float m = 1.0 - fogAt(xz).y;
-			return mix(uBase - 35.0, uBase + cloudH(xz) * uAmp, smoothstep(0.55, 0.95, m));   // 切口那一带（m 0.3 ~ 0.65）保持平，不拉出斜面尖刺
+			return mix(uFloor, uBase + cloudH(xz) * uAmp, cloudShoulder(xz));
 		}
 		void main() {
 			vec3 w = (modelMatrix * vec4(position, 1.0)).xyz;
-			vH = clamp(cloudH(w.xz), 0.0, 1.0);
+			float s = cloudShoulder(w.xz);
+			vS = s;
+			vH = clamp(cloudH(w.xz) * s, 0.0, 1.0);
 			w.y = cloudY(w.xz);
 			const float E = 18.0;   // 法线按高度场有限差分：分档线顺着云的轮廓走，不跟三角形
 			vN = normalize(vec3(cloudY(w.xz - vec2(E, 0.0)) - cloudY(w.xz + vec2(E, 0.0)), 2.0 * E, cloudY(w.xz - vec2(0.0, E)) - cloudY(w.xz + vec2(0.0, E))));
@@ -378,16 +438,10 @@ const seaMat = new THREE.ShaderMaterial({
 			gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 		}`,
 	fragmentShader: `${FOG_GLSL}${CLOUD_LIGHT}
-		varying vec3 vW; varying float vH; varying vec3 vN;
+		varying vec3 vW; varying float vH; varying vec3 vN; varying float vS;
 		void main() {
-			float m = 1.0 - fogAt(vW.xz).y;
-			float n = vnoise(vW.xz * 0.011 + vec2(uTime * 0.05, 0.0));   // 只按平面位置切：边缘是竖直的切口，不会垂下冰锥
-			float thr = 0.3 + n * 0.35;
-			if (m < thr) { discard; }
-			vec3 col = cloudShade(vW, vH, vN);
-			float edge = 1.0 - smoothstep(thr, thr + 0.07, m);
-			col = mix(col, vec3(1.0, 0.86, 0.6), edge * 0.85);
-			col *= 0.97 + 0.06 * vnoise(vW.xz * 0.02 + uTime * 0.03);
+			if (vS < 0.02) { discard; }   // 完全退下去的地方（压在地块下面）不画：游戏里半透明的水下面不能透出云
+			vec3 col = cloudShade(vW, vH, vN);   // 纯云海：不加暖光、不切洞
 			gl_FragColor = vec4(col, 1.0);
 			#include <colorspace_fragment>
 		}`,
