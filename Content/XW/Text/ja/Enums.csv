@@ -865,6 +865,7 @@ Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
 Enum.EWorldEventKind.GodGazed,神の注視
 Enum.EWorldEventKind.Cheated,不貞の発覚
 Enum.EWorldEventKind.RivalFound,恋敵の発覚
+Enum.EWorldEventKind.GovernorAppointed,城主の任命
 Enum.EWorldEventKind.CivMet,新しい文明と出会う
 Enum.EWorldEventKind.Married,結婚
 Enum.EWorldEventKind.Divorced,離婚

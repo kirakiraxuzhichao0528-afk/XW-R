@@ -4,7 +4,7 @@
 # From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· Protagonist（代行者，1e-3）· CivKing（事件里 Civ 那国的头，重做落地 1e-2c-3）· King（对方所属文明的王）· CityPeople（事件那座城的市民）· Governor（那座城的城主）· Civ / OtherCiv（事件的文明 / 对方文明，To 才能用）· God（事件的神，To 才能用）· Self（From 自己：心境，To 才能用；重做落地 1d）
 # Kind：关系种类 Id（身份写 1 = 设上），或 Count.<计数>（一起经历的次数）。Amount：怨恨、仇恨、愤怒按 From 的记仇系数放大，感恩、好感、悲痛按念旧情系数放大
 # From 还可以是 Parents（当事人与对方的父母，第 2 步 2b）；Cherished 也算配偶、亡配偶与父母子女（2b）
-# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）
+# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）
 # MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
 Id,Event,From,To,Kind,Amount,Condition,MergeTurns
 AttackedResent,Attacked,Subject,Other,Resentment,3,,0
@@ -69,3 +69,16 @@ CheatedGrief,Cheated,Subject,Self,Grief,10,,
 CheatedGuilt,Cheated,Other,Self,Grief,10,,
 RivalHatred,RivalFound,Subject,Other,Hatred,20,,
 RivalHatredChild,RivalFound,Subject,Other,Hatred,20,CountIs2,
+# 更多好感的渠道（2026-10-19 用户定）：孩子出生、一起闯神迹通关（Party = 领队附近 Bonds.ComradeRadius 格内的本国人）、一起打下城（Victors = 城中心附近在交战的新主人的人；CountIs1 = 攻下）、被任命为城主
+BornParentsLove,Signal.Born,Parents,Subject,Affection,40,,
+BornParentsTogether,Signal.Born,Parents,Parents,Affection,10,,
+TrialPartyAffection,TrialDone,Party,Subject,Affection,10,CountIs2,
+TrialPartyTrust,TrialDone,Party,Subject,Trust,10,CountIs2,
+TrialLeaderAffection,TrialDone,Subject,Party,Affection,10,CountIs2,
+TrialLeaderTrust,TrialDone,Subject,Party,Trust,10,CountIs2,
+TrialPartyEach,TrialDone,Party,Party,Affection,10,CountIs2,
+TrialPartyEachTrust,TrialDone,Party,Party,Trust,10,CountIs2,
+CaptureAffection,CityChangedHands,Victors,Victors,Affection,5,CountIs1,
+CaptureTrust,CityChangedHands,Victors,Victors,Trust,5,CountIs1,
+AppointedGratitude,GovernorAppointed,Subject,CivKing,Gratitude,15,,
+AppointedAffection,GovernorAppointed,Subject,CivKing,Affection,5,,

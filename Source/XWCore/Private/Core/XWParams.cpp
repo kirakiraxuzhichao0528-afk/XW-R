@@ -441,6 +441,9 @@ namespace
 		V.Field(TEXT("GrudgeFeudBonus"), P.GrudgeFeudBonus);
 		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
 		V.Field(TEXT("TogetherCap"), P.TogetherCap);
+		V.Field(TEXT("TogetherWorkBonus"), P.TogetherWorkBonus);
+		V.Field(TEXT("TogetherHomeBonus"), P.TogetherHomeBonus);
+		V.Field(TEXT("TogetherCloseCap"), P.TogetherCloseCap);
 		V.Field(TEXT("LoveNeedAffection"), P.LoveNeedAffection);
 		V.Field(TEXT("LoveNeedAffinity"), P.LoveNeedAffinity);
 		V.Field(TEXT("LovePerYear"), P.LovePerYear);

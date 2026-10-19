@@ -323,6 +323,9 @@ Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数�
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
 Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）
+Bonds,TogetherWorkBonus,1,相处按场合叠加（2026-10-19 用户定）：同一个区域当专家的两人，相处再加这么多倍
+Bonds,TogetherHomeBonus,1,同一个家（配偶、父母子女、兄弟姐妹同城），相处再加这么多倍
+Bonds,TogetherCloseCap,75,同工作或同一个家时，单靠相处的好感 / 信任封顶（只同城仍是 TogetherCap）
 Bonds,LoveNeedAffection,45,爱慕开始滋长要双方好感都到这里
 Bonds,LoveNeedAffinity,0.3,还要「我」对对方的合拍度到这里
 Bonds,LovePerYear,10,满足以上时爱慕每年涨多少（不限性别，用户定）

@@ -44,6 +44,10 @@ struct FBondsParams
 	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
 	float TogetherTrustPerYear = 2.0f;
 	float TogetherCap = 60.0f;
+	/** 相处按场合叠加（2026-10-19 用户定，借 Talk of the Town）：同一个区域当专家、同一个家（配偶、父母子女、兄弟姐妹同城）各再加这么多倍；有其一时封顶 TogetherCloseCap */
+	float TogetherWorkBonus = 1.0f;
+	float TogetherHomeBonus = 1.0f;
+	float TogetherCloseCap = 75.0f;
 	float LoveNeedAffection = 60.0f;
 	float LoveNeedAffinity = 0.3f;
 	float LovePerYear = 5.0f;

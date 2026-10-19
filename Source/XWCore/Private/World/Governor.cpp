@@ -4,6 +4,7 @@
 #include "Entity/LifeStage.h"
 
 #include "World/Chronicle.h"
+#include "World/WorldEvents.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/PolicyContent.h"
@@ -237,6 +238,16 @@ int32 TickSuccession(FXWWorld& World)
 			{
 				City->Governor = Successor;
 				++Filled;
+				if (World.GetCities().GetCapitalOf(City->Civilization) != CityHandle)   // 首都以外：算王任命的（人际写感恩，2026-10-19）
+				{
+					FWorldEvent E;
+					E.Kind = EWorldEventKind::GovernorAppointed;
+					E.Person = Successor;
+					E.City = CityHandle;
+					E.Civ = City->Civilization;
+					XWEvents::Note(World, MoveTemp(E));
+					City = World.GetCities().Find(CityHandle);
+				}
 				if (World.GetCities().GetCapitalOf(City->Civilization) == CityHandle)   // 首都城主就是王：编年史「王更替」（C1）
 				{
 					FChronicleEntry Entry;

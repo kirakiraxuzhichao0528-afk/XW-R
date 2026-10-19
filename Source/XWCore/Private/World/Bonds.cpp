@@ -2,6 +2,8 @@
 
 #include "World/Bonds.h"
 #include "World/Kin.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/DistrictTypes.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -20,9 +22,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -34,8 +36,8 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv") };
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1") };
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
 	/** 社会规则的前提 */
@@ -385,6 +387,32 @@ namespace
 			if (Me && Me->Civilization.IsSet()) { FindEngagedNear(World, *Me, Me->Civilization, Ctx.Subject, Ctx.Other, Out); }
 			break;
 		}
+		case EBondWho::Victors:   // 打下这座城的人：Civ 那国、城中心附近、也在交战中的人（2026-10-19 用户定：一起打赢）
+		{
+			const FCity* City = World.GetCities().Find(Ctx.City);
+			if (City && Ctx.Civ.IsSet())
+			{
+				FPerson Center;
+				Center.State = EPersonState::OnMap;
+				Center.TileIndex = City->CenterTile;
+				FindEngagedNear(World, Center, Ctx.Civ, FPersonHandle(), FPersonHandle(), Out);
+			}
+			break;
+		}
+		case EBondWho::Party:   // 同队：当事人附近（Bonds.ComradeRadius 格内）、在地图上的本国人，不要求交战（闯神迹，2026-10-19）
+		{
+			const FPerson* Me = BondPerson(World, Ctx.Subject);
+			if (!Me || !Me->IsOnMap() || !Me->Civilization.IsSet()) { break; }
+			TArray<FPersonHandle> People;
+			World.GetEntities().GetAllPeople(People);
+			for (FPersonHandle H : People)
+			{
+				const FPerson* P = BondPerson(World, H);
+				if (!P || H == Ctx.Subject || !P->IsOnMap() || P->Civilization != Me->Civilization) { continue; }
+				if (World.GetGrid().GetDistance(Me->TileIndex, P->TileIndex) <= BondParams().ComradeRadius) { Out.Add(H); }
+			}
+			break;
+		}
 		case EBondWho::ZonePeople:   // 对方附近、在交战中的其他人（在场的人，不分文明）
 		{
 			if (const FPerson* There = BondPerson(World, Ctx.Other)) { FindEngagedNear(World, *There, FCivilizationHandle(), Ctx.Subject, Ctx.Other, Out); }
@@ -457,6 +485,7 @@ namespace
 		switch (Row.Condition)
 		{
 		case EBondCondition::CountIs2: return Ctx.Count == 2;
+		case EBondCondition::CountIs1: return Ctx.Count == 1;
 		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己（重做落地 1e-3：犹格造的人）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(From);
@@ -516,6 +545,16 @@ namespace
 		for (FPersonHandle C : Close)
 		{
 			XWNetwork::Add(World, FNetNode::Of(C), Echo, FNetNode::Of(To), Delta * BondParams().SpreadShare, Options);
+		}
+		if (Kind == TEXT("Gratitude"))   // 恩人的孩子我也有好感（关系网络卡新设计 ④，2026-10-19 用户定）
+		{
+			TArray<FPersonHandle> Kids;
+			XWKin::GetChildren(World, To, Kids);
+			Kids.Sort();
+			for (FPersonHandle K : Kids)
+			{
+				if (K != From && BondPerson(World, K)) { XWNetwork::Add(World, FNetNode::Of(From), TEXT("Affection"), FNetNode::Of(K), Delta * BondParams().SpreadShare, Options); }
+			}
 		}
 	}
 
@@ -616,7 +655,17 @@ namespace
 
 	constexpr int32 MergeAlways = 1 << 20;
 
-	/** 同城住一年：按合拍度涨好感或厌恶，单靠相处最高到 TogetherCap */
+	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一） */
+	bool SameHome(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+	{
+		if (XWKin::GetSpouse(World, A) == B || XWKin::GetFather(World, A) == B || XWKin::GetMother(World, A) == B
+			|| XWKin::GetFather(World, B) == A || XWKin::GetMother(World, B) == A) { return true; }
+		TArray<FPersonHandle> Siblings;
+		XWKin::GetSiblings(World, A, Siblings);
+		return Siblings.Contains(B);
+	}
+
+	/** 同城住一年：按合拍度涨好感或厌恶，单靠相处最高到 TogetherCap；同工作、同一个家再叠倍数、封顶 TogetherCloseCap（2026-10-19） */
 	void TickTogether(FXWWorld& World)
 	{
 		const FBondsParams& P = BondParams();
@@ -630,6 +679,13 @@ namespace
 			const FCity* City = World.GetCities().Find(CityHandle);
 			if (!City) { continue; }
 			const TArray<FPersonHandle> People = City->Citizens;
+			TMap<FPersonHandle, FDistrictHandle> WorkAt;   // 在哪个区域当专家（同工作）
+			TArray<FDistrictHandle> Districts;
+			World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+			for (FDistrictHandle DH : Districts)
+			{
+				if (const FDistrict* D = World.GetDistricts().Find(DH)) { for (FPersonHandle S : D->Specialists) { WorkAt.Add(S, DH); } }
+			}
 			for (FPersonHandle A : People)
 			{
 				const FPerson* PA = BondPerson(World, A);
@@ -641,14 +697,20 @@ namespace
 					const float Affinity = XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type);
 					if (FMath::IsNearlyZero(Affinity)) { continue; }
 					const FName Kind = Affinity > 0.0f ? FName(TEXT("Affection")) : FName(TEXT("Dislike"));
-					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Sociability);
+					const FDistrictHandle* WA = WorkAt.Find(A);
+					const FDistrictHandle* WB = WorkAt.Find(B);
+					const bool bWork = WA && WB && *WA == *WB;
+					const bool bHome = SameHome(World, A, B);
+					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);
+					const float Cap = bWork || bHome ? P.TogetherCloseCap : P.TogetherCap;
+					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Sociability) * Times;
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
-					const float Gain = FMath::Min(P.TogetherPerYear * Social, P.TogetherCap - Now);
+					const float Gain = FMath::Min(P.TogetherPerYear * Social, Cap - Now);
 					if (Gain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), Kind, FNetNode::Of(B), Gain, Options); }
 					if (Affinity > 0.0f)   // 合得来的人住久了也互相信任（用户定乙：住久了能自己成朋友）
 					{
 						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
-						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, P.TogetherCap - TrustNow);
+						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, Cap - TrustNow);
 						if (TrustGain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), TrustGain, Options); }
 					}
 				}
@@ -676,7 +738,9 @@ namespace
 			{
 				const FPerson* PB = BondPerson(World, T.AsPerson());
 				if (!PB) { continue; }
-				if (XWNetwork::Get(World, S, TEXT("Affection"), T) < P.LoveNeedAffection || XWNetwork::Get(World, T, TEXT("Affection"), S) < P.LoveNeedAffection) { continue; }
+				// 读有效好感（含社会规则的修正，比如同信仰 +10；2026-10-19 用户定）
+				if (XWBonds::GetEffective(World, S.AsPerson(), TEXT("Affection"), T.AsPerson()) < P.LoveNeedAffection
+					|| XWBonds::GetEffective(World, T.AsPerson(), TEXT("Affection"), S.AsPerson()) < P.LoveNeedAffection) { continue; }
 				if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < P.LoveNeedAffinity) { continue; }
 				XWNetwork::Add(World, S, TEXT("Love"), T, P.LovePerYear, Options);
 			}
