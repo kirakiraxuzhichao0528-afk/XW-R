@@ -4,6 +4,7 @@
 #include "World/Era.h"
 #include "World/Gaze.h"
 #include "World/Modifiers.h"
+#include "World/Spatial.h"
 #include "World/Interests.h"
 #include "World/Family.h"
 #include "World/Kin.h"
@@ -616,6 +617,81 @@ namespace
 	{
 		XW_DEV_LOG(TEXT("Cleared %d debug modifier entries"), DevModifiers().Num());
 		DevModifiers().Reset();
+	}
+
+	// --- XW.Range（骨架-空间，2026-10-19）------------------------------------------------------
+
+	void RangeCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (Args.Num() < 2)
+		{
+			XW_DEV_LOG(TEXT("Usage: XW.Range <range Id | Hex:N | Cliff:N | Walk:N | Adjacent:1> <tile index | city:N> (tiles, people and cities within, with distances; ranges in Ranges.csv)"));
+			return;
+		}
+		FRangeDef R;
+		FString Kind, Num;
+		if (Args[0].Split(TEXT(":"), &Kind, &Num))
+		{
+			if (!XWData::FindEnumByName(Kind, &GetSpatialDistanceId, R.Distance) || !Num.IsNumeric()) { XW_DEV_LOG(TEXT("Bad range %s"), *Args[0]); return; }
+			R.Id = FName(*Args[0]);
+			R.Radius = FCString::Atoi(*Num);
+		}
+		else if (const FRangeDef* Def = XWSpatial::FindRange(FName(*Args[0]))) { R = *Def; }
+		else { XW_DEV_LOG(TEXT("No range %s in Ranges.csv"), *Args[0]); return; }
+		int32 Center = FCString::Atoi(*Args[1]);
+		if (Args[1].StartsWith(TEXT("city:")))   // 中心写 city:<城序号> = 那座城的市中心
+		{
+			const FCityHandle CH = ParseCity(World, TArray<FString>{ Args[1].Mid(5) }, 0);
+			const FCity* City = World.GetCities().Find(CH);
+			if (!City) { return; }
+			Center = City->CenterTile;
+		}
+		else if (Args[1].StartsWith(TEXT("cliff:")))   // cliff:<城序号> = 离那座城最近、挨着断崖（相邻高度层差 >= 2）的陆地格
+		{
+			const FCityHandle CH = ParseCity(World, TArray<FString>{ Args[1].Mid(6) }, 0);
+			const FCity* City = World.GetCities().Find(CH);
+			if (!City) { return; }
+			TArray<int32> Spiral;
+			World.GetGrid().GetSpiral(City->CenterTile, 30, Spiral);
+			Center = INDEX_NONE;
+			for (int32 T : Spiral)
+			{
+				const int32 Tier = World.GetMap().GetTerrace(T).Tier;
+				if (Tier < 0) { continue; }
+				TArray<int32> Ns;
+				World.GetGrid().GetNeighbors(T, Ns);
+				if (Ns.ContainsByPredicate([&World, Tier](int32 N) { return FMath::Abs(World.GetMap().GetTerrace(N).Tier - Tier) >= 2; })) { Center = T; break; }
+			}
+			if (Center == INDEX_NONE) { XW_DEV_LOG(TEXT("No cliff within 30 tiles")); return; }
+		}
+		TArray<FSpatialTileHit> Tiles;
+		XWSpatial::GetTilesWithin(World, Center, R.Radius, R.Distance, Tiles);
+		const int32 W = World.GetGrid().GetWidth();
+		TMap<int32, int32> PerRing;
+		for (const FSpatialTileHit& H : Tiles) { PerRing.FindOrAdd(H.Distance)++; }
+		FString Rings;
+		for (int32 D = 0; D <= R.Radius + 8; ++D) { if (const int32* N = PerRing.Find(D)) { Rings += FString::Printf(TEXT(" d%d=%d"), D, *N); } }
+		XW_DEV_LOG(TEXT("%s (%s, radius %d, falloff %s) around %d (%d, %d), tier %d: %d tiles |%s"), *R.Id.ToString(), GetSpatialDistanceId(R.Distance), R.Radius,
+			GetSpatialFalloffId(R.Falloff), Center, Center % W, Center / W, (int32)World.GetMap().GetTerrace(Center).Tier, Tiles.Num(), *Rings);
+		FString List;
+		for (const FSpatialTileHit& H : Tiles)
+		{
+			List += FString::Printf(TEXT(" %d(%d,%d)t%d:d%d"), H.Tile, H.Tile % W, H.Tile / W, (int32)World.GetMap().GetTerrace(H.Tile).Tier, H.Distance);
+			if (List.Len() > 900) { List += TEXT(" ..."); break; }
+		}
+		XW_DEV_LOG(TEXT("tiles:%s"), *List);
+		TArray<FSpatialPersonHit> People;
+		XWSpatial::GetPeopleWithin(World, Center, R.Radius, R.Distance, People);
+		FString PL;
+		for (const FSpatialPersonHit& P : People) { const FPerson* Who = World.GetEntities().FindPerson(P.Person); PL += FString::Printf(TEXT(" %s:d%d"), Who ? *Who->Name : TEXT("?"), P.Distance); }
+		TArray<FSpatialCityHit> Cities;
+		XWSpatial::GetCitiesWithin(World, Center, R.Radius, R.Distance, Cities);
+		FString CL;
+		for (const FSpatialCityHit& C : Cities) { const FCity* City = World.GetCities().Find(C.City); CL += FString::Printf(TEXT(" %s:d%d"), City ? *City->Name : TEXT("?"), C.Distance); }
+		XW_DEV_LOG(TEXT("people:%s | cities:%s"), PL.IsEmpty() ? TEXT(" -") : *PL, CL.IsEmpty() ? TEXT(" -") : *CL);
 	}
 
 	// --- XW.District / XW.Build --------------------------------------------------
@@ -3463,6 +3539,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevMod, "XW.Mod", "Final value of a modifier effect on a tile / city / civ / person / the world, with every source and condition (skeleton effects). Usage: XW.Mod <tile|city|civ|person|world> [target] <effect>", ModCmd)
 	XW_DEV_COMMAND(GXWDevModAdd, "XW.Mod.Add", "Debug: attach modifier entries to a target (not saved). Usage: XW.Mod.Add <tile|city|civ|person|world> [target] <effect> <value> [| condition ...] [; ...]", ModAddCmd)
 	XW_DEV_COMMAND(GXWDevModClear, "XW.Mod.Clear", "Debug: remove all entries added by XW.Mod.Add", ModClearCmd)
+	XW_DEV_COMMAND(GXWDevRange, "XW.Range", "Tiles, people and cities within a range around a tile, with distances (skeleton spatial: Hex / Cliff / Walk / Adjacent). Usage: XW.Range <range Id | Hex:N | Cliff:N | Walk:N | Adjacent:1> <tile index | city:N>", RangeCmd)
 	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)

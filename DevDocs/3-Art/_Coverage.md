@@ -29,6 +29,7 @@
 | [BASE.Relations](../2-Systems/BASE/文明关系.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Save](../2-Systems/BASE/存档.md) | BASE | 在跑 | 重做 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |
 | [BASE.Shell](../2-Systems/BASE/游戏流程.md) | BASE | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.MainMenu](UI/主菜单.md)、[UI.NewGameWizard](UI/开局向导.md)、[UI.Settings](UI/设置.md) | — |  |
+| [BASE.Spatial](../2-Systems/BASE/空间查询.md) | BASE | 部分 | 保留 | — | — |  |
 | [BASE.Stances](../2-Systems/BASE/立场.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Story](../2-Systems/BASE/剧情引擎.md) | BASE | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Text](../2-Systems/BASE/文本.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |

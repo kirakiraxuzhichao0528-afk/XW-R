@@ -3,7 +3,7 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（31）
+## BASE · 底座（32）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,7 @@
 | [BASE.Relations](BASE/文明关系.md) | 文明关系 | L2 |  | XWCore: World/Relations |  | 保留 | 在跑 |
 | [BASE.Save](BASE/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 重做 | 在跑 |
 | [BASE.Shell](BASE/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode | zh-Hans/Menu.csv<br>zh-Hans/Settings.csv | 保留 | 在跑 |
+| [BASE.Spatial](BASE/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
 | [BASE.Stances](BASE/立场.md) | 立场 | L3 |  | XWCore: World/Stances | Params.csv#Stances | 保留 | 部分 |
 | [BASE.Story](BASE/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 重做 | 在跑 |
 | [BASE.Text](BASE/文本.md) | 文本 | L0 |  | XWCore: Core/XWText | Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |

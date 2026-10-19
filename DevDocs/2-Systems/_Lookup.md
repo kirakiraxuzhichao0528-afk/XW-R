@@ -34,7 +34,6 @@
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:Look/XWLookSubsystem` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
-| `XW:Render/XWArtStyleSample` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
@@ -253,6 +252,7 @@
 | `XWCore:World/SkillEffects` | [OUTER.Skills](OUTER/术式.md) |
 | `XWCore:World/SkillResearch` | [OUTER.Skills](OUTER/术式.md) |
 | `XWCore:World/SkillSlots` | [OUTER.Skills](OUTER/术式.md) |
+| `XWCore:World/Spatial` | [BASE.Spatial](BASE/空间查询.md) |
 | `XWCore:World/Stances` | [BASE.Stances](BASE/立场.md) |
 | `XWCore:World/ThresholdAccumulator` | [BASE.Util](BASE/通用组件.md) |
 | `XWCore:World/TileAppeal` | [LAND.Appeal](LAND/魅力.md) |
@@ -273,7 +273,6 @@
 | `XWEditorTools:AITree/SXWAITreePanel` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraph` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:AITree/XWAITreeGraphIO` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
-| `XWEditorTools:ArtTest/XWArtStyleLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:ArtTest/XWArtTestLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:XWEditorToolsModule` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 
@@ -338,6 +337,7 @@
 | `Data/Projects.csv` | [LAND.Projects](LAND/区域项目.md) |
 | `Data/Protagonist.json` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `Data/ProtagonistAbilities.csv` | [AGENT.Protagonist](AGENT/主角能力.md) |
+| `Data/Ranges.csv` | [BASE.Spatial](BASE/空间查询.md) |
 | `Data/RelationEvents.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/RelationKinds.csv` | [BASE.Network](BASE/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](LAND/资源.md) |

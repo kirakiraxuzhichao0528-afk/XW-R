@@ -1002,3 +1002,5 @@ ModifierConditions.Feature.Name,地貌
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,有驻军
 ModifierConditions.AtWar.Name,在交战
+ModifierConditions.Within.Name,在某物附近
+ModifierConditions.NeighborCount.Name,周围有几格某物

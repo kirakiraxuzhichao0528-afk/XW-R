@@ -1,0 +1,16 @@
+﻿# 范围目录（骨架-空间，2026-10-19 用户定，`C0-15`）：「某处对周围几格有影响」都按这里的 Id 取。各系统改走空间骨架时把自己的半径挪进来（Params.csv 里那些半径参数）；下面先放几条通用的
+# Distance：Hex 格距 · Cliff 断崖距离（格距 + 两端高度层差 N ≥ 2 时多算 N − 1，与战斗射程同一套）· Walk 步行距离（按真实地图寻路的规矩一步步走，走不到不算）· Adjacent 相邻（隔断崖的不算，半径只认 0 / 1）
+# Falloff：None 不衰减 · Linear 1 − 距离 / (半径 + 1) · Inverse 1 / 距离（0 算 1）· Exponential 参数 ^ 距离（FalloffParam，空 = 0.5）；Note 只给人看
+Id,Distance,Radius,Falloff,FalloffParam,Note
+Adjacent,Adjacent,1,None,,相邻六格（隔断崖不算）
+Hex1,Hex,1,None,,一环
+Hex2,Hex,2,None,,两环
+Hex3,Hex,3,None,,三环（城的工作范围）
+Hex5,Hex,5,None,,五环（领土最大）
+Cliff2,Cliff,2,None,,两格，隔断崖按层差多算
+Cliff3,Cliff,3,None,,三格，隔断崖按层差多算
+Walk3,Walk,3,None,,走三步到得了的
+Walk5,Walk,5,None,,走五步到得了的
+Hex9Inverse,Hex,9,Inverse,,九格内按 1 / 距离衰减（公民压力那种）
+Hex5Linear,Hex,5,Linear,,五格内线性衰减
+Hex5Half,Hex,5,Exponential,0.5,五格内每远一格减半

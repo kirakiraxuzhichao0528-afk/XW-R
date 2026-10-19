@@ -9,14 +9,14 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 |
 | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 9 | 17 |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 10 | 17 |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 15 | 0 |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 16 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 2 | 41 |
 
 ## 交叉表
 
@@ -50,6 +50,7 @@
 | [BASE.Person](BASE/人.md) |  |  |  |  |  | 旧 |  | 读 |  |
 | [BASE.Relations](BASE/文明关系.md) |  | 写 |  |  |  | 读写 |  |  |  |
 | [BASE.Shell](BASE/游戏流程.md) | 写 |  |  | 读 |  |  |  |  |  |
+| [BASE.Spatial](BASE/空间查询.md) |  | 写 |  |  |  |  |  |  | 读写·旧 |
 | [BASE.Stances](BASE/立场.md) |  |  |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 旧 |
@@ -58,7 +59,7 @@
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 读 |  | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |  |  |  |  |  |  | 读 |  | 旧 |
-| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 旧 |
+| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 读·旧 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 | 旧 | 读 | 读·旧 | 旧 |
 | [LAND.Adjacency](LAND/区域相邻加成.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Appeal](LAND/魅力.md) |  |  |  |  |  |  |  |  | 旧 |

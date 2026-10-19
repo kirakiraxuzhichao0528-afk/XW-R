@@ -62,7 +62,7 @@
 
 （无）
 
-## 保留（42）
+## 保留（43）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -82,6 +82,7 @@
 - [BASE.Personality](BASE/性格.md) 性格 · 部分
 - [BASE.Relations](BASE/文明关系.md) 文明关系 · 在跑
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
+- [BASE.Spatial](BASE/空间查询.md) 空间查询 · 部分
 - [BASE.Stances](BASE/立场.md) 立场 · 部分
 - [BASE.Text](BASE/文本.md) 文本 · 在跑
 - [BASE.Turn](BASE/回合.md) 回合 · 在跑

@@ -947,3 +947,5 @@ ModifierConditions.Feature.Name,地物
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,駐留軍あり
 ModifierConditions.AtWar.Name,交戦中
+ModifierConditions.Within.Name,付近にある
+ModifierConditions.NeighborCount.Name,周囲に何マスある
