@@ -2903,9 +2903,7 @@ void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Vie
 	const FCivilizationKnowledge* Knowledge = Viewer.IsSet() ? InWorld.GetKnowledge(Viewer) : nullptr;
 
 	// 迷雾图、后处理、云海都在 FogComponent（迷雾 F-1 / F-2b）；换了观察文明、刚建完图就直接到位
-	float MaxTopZ = TNumericLimits<float>::Lowest(), MinTopZ = TNumericLimits<float>::Max();
-	for (float Z : TileTopZCache) { MaxTopZ = FMath::Max(MaxTopZ, Z); MinTopZ = FMath::Min(MinTopZ, Z); }
-	FogComponent->SetMapGeometry(LastMapWidth, LastMapHeight, HexRadius, MaxTopZ, MinTopZ);
+	FogComponent->SetMapGeometry(LastMapWidth, LastMapHeight, HexRadius, TileTopZCache);
 	FogComponent->SetKnowledge(Knowledge, bFogSnapNext || Viewer != LastFogViewer);
 	bFogSnapNext = false;
 	LastFogViewer = Viewer;

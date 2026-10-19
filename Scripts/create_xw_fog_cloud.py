@@ -1,9 +1,11 @@
 """迷雾云海材质（计划 DevDocs/5-Flow/Plans/迷雾.md F-2b；设计见地图渲染器卡「新设计：迷雾」，外观照 Scripts/three/fog_preview.html 甲 2）。
 
-UXWMapFogComponent 的云海网格平铺在云底，这个材质：
-  顶点：按云遮罩（CPU 算好的「没见过」程度，已模糊）算肩部 s —— 交界处约 0.5 起、四分之一圆升到 1；
-        高度 = lerp(Floor, Base + 起伏 × Amp, s)，起伏是两层噪声、缓慢漂移；
-  像素：同一套高度场在 ±18 厘米处取四次算法线（不跟三角形），硬切三档明暗、按高度略压暗、加亮边；
+UXWMapFogComponent 的云海网格平铺在云底，这个材质读云遮罩（R 没见过程度，已模糊；G / B 附近最高 / 最低地面，按 HeightLo ~ HeightHi 归一）：
+  顶点：肩部 s —— 交界处约 0.5 起、四分之一圆升到 1；
+        云顶 = 附近最高地面 + Lift + 起伏 × Amp，卷边的底 = 附近最低地面 − Drop，高度 = lerp(底, 顶, s)；
+        云跟着本地地形走，开口处的云边只有 Lift + 起伏 那么厚（用户 2026-10-20：原来按全图最高最低算，侧面像瀑布）；
+        起伏是两层噪声、缓慢漂移；
+  像素：同一套高度场在 ±60 厘米处取四次算法线（不跟三角形），硬切三档明暗、按高度略压暗、加亮边；
         不受场景光照（Unlit），纯云海：没有暖光、不切洞；s < 0.02（完全退下去）的地方不画。
 参数由 UXWMapFogComponent 按 Content/XW/Data/Fog.csv 写进来。
 
@@ -32,17 +34,24 @@ struct FXWCloudFns
         float b = lerp(0.2, 0.8, Texture2DSampleLevel(N, NS, p / 3000.0 - t * float2(0.0020, 0.0012) + 0.37, 0).g);
         return a * 0.55 + pow(saturate(b), 1.5) * 0.7;
     }
-    float Shoulder(Texture2D M, SamplerState MS, Texture2D N, SamplerState NS, float2 p, float2 mmin, float mstep, float2 msize)
+    float3 Mask(Texture2D M, SamplerState MS, float2 p, float2 mmin, float mstep, float2 msize)
     {
-        float m = Texture2DSampleLevel(M, MS, ((p - mmin) / mstep + 0.5) / msize, 0).r;
+        return Texture2DSampleLevel(M, MS, ((p - mmin) / mstep + 0.5) / msize, 0).rgb;
+    }
+    float Shoulder(float m, Texture2D N, SamplerState NS, float2 p)
+    {
         m += (Texture2DSampleLevel(N, NS, p / 2600.0 + 0.71, 0).b - 0.5) * 0.18;   // 轮廓鼓出、缩进
         float s = saturate((m - 0.5) / 0.48);
         s = s * s * (3.0 - 2.0 * s);
         return sqrt(max(1.0 - (1.0 - s) * (1.0 - s), 0.0));   // 四分之一圆：底下陡、肩部圆、顶上平
     }
-    float Z(Texture2D M, SamplerState MS, Texture2D N, SamplerState NS, float2 p, float2 mmin, float mstep, float2 msize, float t, float floorZ, float baseZ, float amp)
+    float Z(Texture2D M, SamplerState MS, Texture2D N, SamplerState NS, float2 p, float2 mmin, float mstep, float2 msize, float t,
+            float lo, float hi, float lift, float drop, float amp)
     {
-        return lerp(floorZ, baseZ + Height(N, NS, p, t) * amp, Shoulder(M, MS, N, NS, p, mmin, mstep, msize));
+        float3 k = Mask(M, MS, p, mmin, mstep, msize);
+        float top = lerp(lo, hi, k.g) + lift + Height(N, NS, p, t) * amp;
+        float bottom = lerp(lo, hi, k.b) - drop;
+        return lerp(bottom, top, Shoulder(k.r, N, NS, p));
     }
 };
 FXWCloudFns F;
@@ -50,19 +59,21 @@ float2 mmin = float2(MaskMinX, MaskMinY);
 float2 msize = float2(MaskW, MaskH);
 '''
 
+ZARGS = 'mmin, MaskStep, msize, T, HeightLo, HeightHi, Lift, Drop, Amp'
+
 WPO = FNS + r'''
-float z = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, L.xy, mmin, MaskStep, msize, T, Floor, Base, Amp);
+float z = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, L.xy, ''' + ZARGS + r''');
 return float3(0.0, 0.0, (z - L.z) * MapScale);
 '''
 
 PIXEL = FNS + r'''
 float2 p = P.xy;
-float s = F.Shoulder(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p, mmin, MaskStep, msize);
-const float E = 18.0;
-float zx0 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p - float2(E, 0), mmin, MaskStep, msize, T, Floor, Base, Amp);
-float zx1 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p + float2(E, 0), mmin, MaskStep, msize, T, Floor, Base, Amp);
-float zy0 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p - float2(0, E), mmin, MaskStep, msize, T, Floor, Base, Amp);
-float zy1 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p + float2(0, E), mmin, MaskStep, msize, T, Floor, Base, Amp);
+float s = F.Shoulder(F.Mask(Mask, MaskSampler, p, mmin, MaskStep, msize).r, NoiseTex, NoiseTexSampler, p);
+const float E = 60.0;   // 大于遮罩一格（50 厘米）：双线性插值的斜率在格边跳变，取样距离小于一格时明暗档逐格翻转成点
+float zx0 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p - float2(E, 0), ''' + ZARGS + r''');
+float zx1 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p + float2(E, 0), ''' + ZARGS + r''');
+float zy0 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p - float2(0, E), ''' + ZARGS + r''');
+float zy1 = F.Z(Mask, MaskSampler, NoiseTex, NoiseTexSampler, p + float2(0, E), ''' + ZARGS + r''');
 float3 n = normalize(float3(zx0 - zx1, zy0 - zy1, 2.0 * E));
 float ndl = dot(n, normalize(SunDir.xyz));
 float3 lit = float3(0.97, 0.97, 0.97), mid = float3(0.80, 0.82, 0.88), shade = float3(0.58, 0.62, 0.74);
@@ -74,7 +85,7 @@ return float4(col * Brightness, s);
 '''
 
 SCALARS = [('MaskMinX', 0.0), ('MaskMinY', 0.0), ('MaskStep', 50.0), ('MaskW', 1.0), ('MaskH', 1.0),
-           ('Base', 400.0), ('Amp', 120.0), ('Floor', -100.0), ('MapScale', 1.0), ('Brightness', 1.0)]
+           ('HeightLo', 0.0), ('HeightHi', 500.0), ('Lift', 90.0), ('Drop', 60.0), ('Amp', 60.0), ('MapScale', 1.0), ('Brightness', 1.0)]
 
 path = '%s/%s' % (DIR, NAME)
 if eal.does_asset_exist(path):
