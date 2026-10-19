@@ -360,6 +360,19 @@ Family,MarryAffectionLine,20,婚配（2b）：没有恋人时，同城两人彼�
 Family,DivorceAffectionBelow,10,离婚（2b，用户定甲）：任一方对另一方好感低于这个，并且厌恶或仇恨过下面的线
 Family,DivorceDislikeLine,50,离婚：厌恶到这里
 Family,DivorceHatredLine,30,离婚：或仇恨到这里
+Gaze,Rate,0.08,神注视（3c-2a）：状态类欲望每回合注视度 += 读数（0~100）× 神的权重 × 这个
+Gaze,Line,80,神注视：注视度到这里就注视（打上「被注视」，永久）
+Gaze,Kill,10,神注视：杀了人，爱杀戮的神加几（再乘权重）
+Gaze,KinKill,40,神注视：杀的是近亲，杀戮再加几、抛弃也加几
+Gaze,Divorce,15,神注视：离婚，两人的抛弃各加几
+Gaze,Marry,10,神注视：结婚，两人的色欲各加几
+Gaze,Child,15,神注视：生了孩子，父母的色欲各加几
+Gaze,Pillage,10,神注视：破坏改良，动手的人毁灭加几
+Gaze,CityAttack,5,神注视：攻城（一回合同一对人一次），动手的人毁灭加几
+Gaze,MadnessMoraleBelow,30,神注视：疯狂，心气低于这里开始算（越低越高），失控直接 100
+Gaze,Transgression,50,神注视：越界，身在别国领土上的读数
+Gaze,CrowdDivisor,5,神注视：恐惧、被膜拜的读数 = 别人对他的畏惧 / 敬重与怀念合计 ÷ 这个（封顶 100）
+Gaze,MinStep,0.1,神注视：状态类一回合加得比这少就不写
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）

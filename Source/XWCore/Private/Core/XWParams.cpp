@@ -45,6 +45,7 @@
 #include "World/Bonds.h"
 #include "World/Stances.h"
 #include "World/Family.h"
+#include "World/Gaze.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -465,6 +466,23 @@ namespace
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
 	}
 
+	void Visit(FGazeParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("Rate"), P.Rate);
+		V.Field(TEXT("Line"), P.Line);
+		V.Field(TEXT("Kill"), P.Kill);
+		V.Field(TEXT("KinKill"), P.KinKill);
+		V.Field(TEXT("Divorce"), P.Divorce);
+		V.Field(TEXT("Marry"), P.Marry);
+		V.Field(TEXT("Child"), P.Child);
+		V.Field(TEXT("Pillage"), P.Pillage);
+		V.Field(TEXT("CityAttack"), P.CityAttack);
+		V.Field(TEXT("MadnessMoraleBelow"), P.MadnessMoraleBelow);
+		V.Field(TEXT("Transgression"), P.Transgression);
+		V.Field(TEXT("CrowdDivisor"), P.CrowdDivisor);
+		V.Field(TEXT("MinStep"), P.MinStep);
+	}
+
 	void Visit(FStancesParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FaithOnConvert"), P.FaithOnConvert);
@@ -685,6 +703,7 @@ namespace
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
+			MakeEntry<FGazeParams>(TEXT("Gaze")),
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
@@ -870,6 +889,7 @@ XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
+XW_DEFINE_PARAMS(FGazeParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)

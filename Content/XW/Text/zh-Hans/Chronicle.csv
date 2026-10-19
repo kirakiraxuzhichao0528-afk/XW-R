@@ -7,6 +7,18 @@ Chronicle.Group.God,神
 # 编年史记录里的 Id（日语版 T-1d）：重要人物死去时的身份、传教被打断的原因；.Kept = 进度保留
 Chronicle.Id.King,王
 Chronicle.Id.Governor,城主
+Chronicle.Id.Desire.Slaughter,杀戮
+Chronicle.Id.Desire.Pain,痛苦
+Chronicle.Id.Desire.Despair,绝望
+Chronicle.Id.Desire.Rage,狂怒
+Chronicle.Id.Desire.Dread,恐惧
+Chronicle.Id.Desire.Madness,疯狂
+Chronicle.Id.Desire.Lust,色欲
+Chronicle.Id.Desire.Abandon,抛弃
+Chronicle.Id.Desire.Destruction,毁灭
+Chronicle.Id.Desire.Obsession,执念
+Chronicle.Id.Desire.Worship,被膜拜
+Chronicle.Id.Desire.Transgression,越界
 Chronicle.Id.Attacked,出手
 Chronicle.Id.SelfStopped,自己中止
 Chronicle.Id.Moved,移动
@@ -22,6 +34,7 @@ ChronicleText.CityFounded,第 {Turn} 回合，「{Civ}」建起新城「{Subject
 ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。
 ChronicleText.CityDefected,第 {Turn} 回合，「{Other}」的城「{Subject}」倒向了「{Civ}」。
 ChronicleText.CityDisbanded,第 {Turn} 回合，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
+ChronicleText.GodGazed,第 {Turn} 回合，「{Civ}」的{Subject}因{Id}引来了{Other}的注视。
 ChronicleText.CityRazed,第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。
 ChronicleText.CivilizationFell,第 {Turn} 回合，「{Subject}」覆灭了。
 ChronicleText.WarDeclared.0,第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。

@@ -2,6 +2,8 @@
 
 #include "Engine/World.h"
 #include "World/Era.h"
+#include "World/Gaze.h"
+#include "World/Interests.h"
 #include "World/Family.h"
 #include "World/Kin.h"
 #include "World/Obedience.h"
@@ -484,6 +486,28 @@ namespace
 		{
 			XW_DEV_LOG(TEXT("%s %s | entered turn %d by %s"), World.Era.Current == (EEra)E ? TEXT("*") : TEXT(" "), GetEraId((EEra)E), World.Era.EnteredTurn[E],
 				World.Era.EnteredByName[E].IsEmpty() ? TEXT("-") : *World.Era.EnteredByName[E]);
+		}
+	}
+
+	// --- XW.Gaze（重做落地 3c-2a）------------------------------------------------------
+
+	void GazeCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Gaze <person> (each god's gaze on him, whether gazed, and his readings of every primal desire)")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Who = ParsePerson(World, Args, 0);
+		if (!Who.IsSet()) { return; }
+		World.GetGods().ForEachGod([&World, Who](FGodHandle H, const FGod& G)
+		{
+			const float V = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Gaze"), FNetNode::Of(Who));
+			XW_DEV_LOG(TEXT("%s (%s): gaze %.1f%s"), *G.Name, *G.Pathway.ToString(), V, XWGaze::IsGazedBy(World, H, Who) ? TEXT(" | GAZED") : TEXT(""));
+		});
+		for (const FInterestDef& D : XWInterests::GetAll())
+		{
+			if (D.Category != EInterestCategory::PrimalDesire) { continue; }
+			XW_DEV_LOG(TEXT("  %s: %.1f"), *D.Id.ToString(), XWGaze::GetReading(World, Who, D.Reading));
 		}
 	}
 
@@ -3257,6 +3281,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
+	XW_DEV_COMMAND(GXWDevGaze, "XW.Gaze", "Shows each god's gaze on a person and his primal-desire readings (redo 3c-2a). Usage: XW.Gaze <person>", GazeCmd)
 	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)

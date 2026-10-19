@@ -1,63 +1,68 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
-# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）
-# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization
+# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）/ Divine 神对人、Interest 兴趣（3c-2a）
+# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
 # DecaySlowedBy：回落按哪个性格系数放慢（Grudge 记仇 / Sociability 合群 / Warmth 念旧情；空 = 不放慢）
 # 对君主、城主的信任与畏惧就是人对人的 Trust / Fear（用户定），立场只单列 Loyalty 与 Identification
-Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath,DecayPerYear,DecaySlowedBy
-Affection,Emotion,Closeness,,Person,,,Yes,10,
-Dislike,Emotion,Closeness,,Person,,,Yes,15,
-Trust,Emotion,Trust,,Person,,,Yes,5,
-Suspicion,Emotion,Trust,,Person,,,Yes,15,
-Respect,Emotion,Status,,Person,,,Yes,5,
-Contempt,Emotion,Status,,Person,,,Yes,10,
-Fear,Emotion,Status,,Person,,,Yes,10,
-Gratitude,Emotion,Debt,,Person,,,Yes,5,
-Resentment,Emotion,Debt,,Person,,,Yes,5,Grudge
-Hatred,Emotion,Debt,,Person,,,Yes,2,Grudge
-Love,Emotion,Romance,,Person,,,Yes,5,
-Rivalry,Emotion,Comparison,,Person,,,Yes,10,
-Remembrance,Emotion,Memory,,Person,,,Yes,0,
-BestFriend,Bond,Communal,Yes,Person,,Yes,Yes,,
-Lover,Bond,Communal,Yes,Person,,Yes,Yes,,
-Friend,Bond,Equal,Yes,Person,,Yes,Yes,,
-Comrade,Bond,Equal,Yes,Person,,Yes,Yes,,
-Rival,Bond,Equal,Yes,Person,,,Yes,,
-Nemesis,Bond,Equal,Yes,Person,,,Yes,,
-BloodFeud,Bond,Equal,Yes,Person,,,Yes,,
-Identification,Stance,Nation,,Civilization,,,Yes,,
-Citizen,Stance,Nation,Yes,Civilization,Yes,,Yes,,
-Loyalty,Stance,Ruler,,Person,,,Yes,,
-Faith,Stance,God,,God,,,Yes,,
-Awe,Stance,God,,God,,,Yes,,
-Dread,Stance,God,,God,,,Yes,,
-Grief,Mood,Mood,,Self,,,Yes,25,Warmth
-Anger,Mood,Mood,,Self,,,Yes,40,Grudge
-Terror,Mood,Mood,,Self,,,Yes,40,
-Joy,Mood,Mood,,Self,,,Yes,40,
-Despair,Mood,Mood,,Self,,,Yes,20,
+Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath,DecayPerYear,DecaySlowedBy,Subject
+Affection,Emotion,Closeness,,Person,,,Yes,10,,Person
+Dislike,Emotion,Closeness,,Person,,,Yes,15,,Person
+Trust,Emotion,Trust,,Person,,,Yes,5,,Person
+Suspicion,Emotion,Trust,,Person,,,Yes,15,,Person
+Respect,Emotion,Status,,Person,,,Yes,5,,Person
+Contempt,Emotion,Status,,Person,,,Yes,10,,Person
+Fear,Emotion,Status,,Person,,,Yes,10,,Person
+Gratitude,Emotion,Debt,,Person,,,Yes,5,,Person
+Resentment,Emotion,Debt,,Person,,,Yes,5,Grudge,Person
+Hatred,Emotion,Debt,,Person,,,Yes,2,Grudge,Person
+Love,Emotion,Romance,,Person,,,Yes,5,,Person
+Rivalry,Emotion,Comparison,,Person,,,Yes,10,,Person
+Remembrance,Emotion,Memory,,Person,,,Yes,0,,Person
+BestFriend,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
+Lover,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
+Friend,Bond,Equal,Yes,Person,,Yes,Yes,,,Person
+Comrade,Bond,Equal,Yes,Person,,Yes,Yes,,,Person
+Rival,Bond,Equal,Yes,Person,,,Yes,,,Person
+Nemesis,Bond,Equal,Yes,Person,,,Yes,,,Person
+BloodFeud,Bond,Equal,Yes,Person,,,Yes,,,Person
+Identification,Stance,Nation,,Civilization,,,Yes,,,Person
+Citizen,Stance,Nation,Yes,Civilization,Yes,,Yes,,,Person
+Loyalty,Stance,Ruler,,Person,,,Yes,,,Person
+Faith,Stance,God,,God,,,Yes,,,Person
+Awe,Stance,God,,God,,,Yes,,,Person
+Dread,Stance,God,,God,,,Yes,,,Person
+Grief,Mood,Mood,,Self,,,Yes,25,Warmth,Person
+Anger,Mood,Mood,,Self,,,Yes,40,Grudge,Person
+Terror,Mood,Mood,,Self,,,Yes,40,,Person
+Joy,Mood,Mood,,Self,,,Yes,40,,Person
+Despair,Mood,Mood,,Self,,,Yes,20,,Person
 # 国际关系（1g）：关系值的记账一类一种，Group Goodwill 算加、Grievance 算减；Friction 信仰摩擦；Met 认识（身份，1g-3）。回落由外交做（和平 / 戒备每回合留几成，交战不回落），这里不填
-WarOnUs,Nation,Grievance,,Civilization,,,Yes,,
-WarOnOthers,Nation,Grievance,,Civilization,,,Yes,,
-TookOurCities,Nation,Grievance,,Civilization,,,Yes,,
-MadePeace,Nation,Goodwill,,Civilization,,,Yes,,
-TradedWithUs,Nation,Goodwill,,Civilization,,,Yes,,
-BrokeDeal,Nation,Grievance,,Civilization,,,Yes,,
-DemandedFromUs,Nation,Grievance,,Civilization,,,Yes,,
-RejectedDemand,Nation,Grievance,,Civilization,,,Yes,,
-LiberatedOurCity,Nation,Goodwill,,Civilization,,,Yes,,
-StoryGood,Nation,Goodwill,,Civilization,,,Yes,,
-StoryBad,Nation,Grievance,,Civilization,,,Yes,,
-FaithFriction,Nation,Friction,,Civilization,,,Yes,,
-Met,Nation,Contact,Yes,Civilization,,,Yes,,
+WarOnUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+WarOnOthers,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+TookOurCities,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+MadePeace,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+TradedWithUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+BrokeDeal,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+DemandedFromUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+RejectedDemand,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+LiberatedOurCity,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+StoryGood,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+StoryBad,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+FaithFriction,Nation,Friction,,Civilization,,,Yes,,,Civilization
+Met,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
 # 血缘（2a）：孩子 → 父、母，只存这两条（兄弟姐妹、祖父母、子女都现推，World/Kin）；婚姻：配偶对称、排他（一夫一妻），离婚改前配偶，丧偶时活着的一方改亡配偶；政治联姻是这段婚姻的标记
-Father,Kin,Kin,Yes,Person,Yes,,Yes,,
-Mother,Kin,Kin,Yes,Person,Yes,,Yes,,
-Spouse,Marriage,Marriage,Yes,Person,Yes,Yes,Yes,,
-ExSpouse,Marriage,Marriage,Yes,Person,,Yes,Yes,,
-LateSpouse,Marriage,Marriage,Yes,Person,,,Yes,,
-PoliticalMarriage,Marriage,Marriage,Yes,Person,,Yes,Yes,,
+Father,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
+Mother,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
+Spouse,Marriage,Marriage,Yes,Person,Yes,Yes,Yes,,,Person
+ExSpouse,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
+LateSpouse,Marriage,Marriage,Yes,Person,,,Yes,,,Person
+PoliticalMarriage,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
 # 组织关系（2d）：家族成员（排他：一个人只在一个家族）、族长（排他）；第 5 步政体的职位另加种类
-FamilyMember,Organization,Family,Yes,Organization,Yes,,Yes,,
-FamilyHead,Organization,Family,Yes,Organization,Yes,,Yes,,
+FamilyMember,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
+FamilyHead,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
+# 神对人（重做落地 3c-2a）：注视度（每年回落 20%）、被注视（永久；事由 = 是哪种欲望引来的）
+Gaze,Divine,Gaze,,Person,,,Yes,20,,God
+Gazed,Divine,Gaze,Yes,Person,,,Yes,,,God
+# 兴趣（3c-2a）：神所爱（神 → 原始欲望，数值 = 权重 × 100）；人的好恶在「关系网络扩展」加
+Desire,Interest,Desire,,Interest,,,Yes,,,God

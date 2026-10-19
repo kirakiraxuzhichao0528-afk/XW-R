@@ -72,6 +72,7 @@ enum class EChronicleKind : uint8
 	Preached,          // 传教（玩家介入 E-6c1）：Civ 传教者的文明、OtherCiv 城的主人、Person、City、主角名 = 传教者、对方名 = 城名、Tile；Count = 转过来几人，打断 = -1、Id = 原因
 	CityDefected,      // 城倒戈（重做落地 1e-2b）：City、主角名 = 城名、Civ = 新主人、OtherCiv = 原主人
 	CityDisbanded,     // 城散伙（重做落地 1e-2）：City、主角名 = 城名、Civ = 原主人
+	GodGazed,          // 神注视了一个人（重做落地 3c-2a）：Person、God、Civ = 他的文明、对方名 = 神名、Id = 是哪种欲望引来的
 
 	Num
 };

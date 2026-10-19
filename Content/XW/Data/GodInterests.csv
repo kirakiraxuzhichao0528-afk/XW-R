@@ -1,0 +1,21 @@
+﻿# 神所爱的原始欲望（重做落地 3c-2a，2026-10-19 用户定）：一位神 2~3 行。开局写进关系网络（神 → 兴趣「所爱」，值 = 权重 × 100），之后以关系网络为准
+# Pathway：途径 Id；Interest：Interests.csv 里的原始欲望；Weight：0~1（主欲 1.0、次欲 0.7，占位可调）
+Pathway,Interest,Weight
+Path.Yog,Desire.Transgression,1.0
+Path.Yog,Desire.Worship,0.7
+Path.Deep,Desire.Lust,1.0
+Path.Deep,Desire.Slaughter,0.7
+Path.Ember,Desire.Destruction,1.0
+Path.Ember,Desire.Rage,0.7
+Path.Gaze,Desire.Dread,1.0
+Path.Gaze,Desire.Obsession,0.7
+Path.Scale,Desire.Abandon,1.0
+Path.Scale,Desire.Pain,0.7
+Path.Slumber,Desire.Madness,1.0
+Path.Slumber,Desire.Despair,0.7
+Path.Torpor,Desire.Pain,1.0
+Path.Torpor,Desire.Despair,0.7
+Path.Wind,Desire.Slaughter,1.0
+Path.Wind,Desire.Transgression,0.7
+Path.Yellow,Desire.Obsession,1.0
+Path.Yellow,Desire.Worship,0.7

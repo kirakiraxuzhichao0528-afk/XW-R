@@ -48,6 +48,10 @@ enum class ERelationModule : uint8
 	Marriage,
 	/** 组织关系：人对组织，标签（家族成员、族长；第 2 步 2d，第 5 步政体的职位也放这里） */
 	Organization,
+	/** 神对人：神 → 人（注视度、被注视；重做落地 3c-2a） */
+	Divine,
+	/** 兴趣：神或人 → 兴趣（神所爱的原始欲望；以后人的好恶；3c-2a） */
+	Interest,
 
 	Num
 };
@@ -64,6 +68,9 @@ enum class ENetNodeKind : uint8
 	/** 组织（家族；第 5 步还有元老院、王庭……）：Index = 组织表里的 Id（2d） */
 	Organization,
 
+	/** 兴趣（兴趣清单 `Interests.csv` 的一行）：Index = 行号，表只能往后加（`C0-10`；3c-2a） */
+	Interest,
+
 	Num
 };
 
@@ -79,11 +86,13 @@ struct FNetNode
 	static FNetNode Of(FGodHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::God, H.Index, H.Generation } : FNetNode(); }
 	static FNetNode MakeSelf() { return FNetNode{ ENetNodeKind::Self, INDEX_NONE, 0 }; }
 	static FNetNode OfOrganization(int32 Id) { return Id != INDEX_NONE ? FNetNode{ ENetNodeKind::Organization, Id, 0 } : FNetNode(); }
+	static FNetNode OfInterest(int32 Index) { return Index != INDEX_NONE ? FNetNode{ ENetNodeKind::Interest, Index, 0 } : FNetNode(); }
 
 	bool IsSet() const { return Kind != ENetNodeKind::None; }
 	FPersonHandle AsPerson() const { return Kind == ENetNodeKind::Person ? FPersonHandle(Index, Generation) : FPersonHandle(); }
 	FCivilizationHandle AsCivilization() const { return Kind == ENetNodeKind::Civilization ? FCivilizationHandle(Index, Generation) : FCivilizationHandle(); }
 	int32 AsOrganization() const { return Kind == ENetNodeKind::Organization ? Index : INDEX_NONE; }
+	int32 AsInterest() const { return Kind == ENetNodeKind::Interest ? Index : INDEX_NONE; }
 	FGodHandle AsGod() const { return Kind == ENetNodeKind::God ? FGodHandle(Index, Generation) : FGodHandle(); }
 
 	friend bool operator==(const FNetNode& A, const FNetNode& B) { return A.Kind == B.Kind && A.Index == B.Index && A.Generation == B.Generation; }
@@ -114,6 +123,8 @@ struct FRelationKindDef
 	FName Group;
 	/** true = 身份（有或没有）；false = 数值 0~100 */
 	bool bLabel = false;
+	/** 主体是什么（表里 Subject 列：人 / 文明 / 神；3c-2a 起写进数据） */
+	ENetNodeKind Subject = ENetNodeKind::Person;
 	/** 对象是什么 */
 	ENetNodeKind Target = ENetNodeKind::Person;
 	/** 排他：同一时间只能对一个对象有（第一版都不排他） */

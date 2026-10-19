@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（34）
+## 重做（35）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -38,6 +38,7 @@
 - [YOG.Clamor](YOG/响动.md) 响动 · 在跑
 - [YOG.DivineState](YOG/神的状态.md) 神的状态 · 在跑
 - [YOG.Faith](YOG/信仰与传教.md) 信仰与传教 · 在跑
+- [YOG.Gaze](YOG/神注视.md) 神注视 · 部分
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 

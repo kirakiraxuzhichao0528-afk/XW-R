@@ -11,7 +11,7 @@ flowchart TB
   subgraph Lines[" "]
     direction LR
     LAND["LAND · 横1 · 地块循环<br/>25 个系统"]
-    YOG["YOG · 横2 · 犹格棋局<br/>11 个系统"]
+    YOG["YOG · 横2 · 犹格棋局<br/>12 个系统"]
     AGENT["AGENT · 横3 · 代行者<br/>11 个系统"]
   end
   OUTER["OUTER · 竖 · 外神谱系<br/>4 个系统（注入见 OUTER/注入矩阵）"]

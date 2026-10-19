@@ -22,7 +22,7 @@
 | [BASE.Items](BASE/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent |  | 保留 | 在跑 |
 | [BASE.Kin](BASE/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Movement](BASE/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 保留 | 在跑 |
-| [BASE.Network](BASE/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network | RelationKinds.csv<br>Params.csv#Network | 重做 | 部分 |
+| [BASE.Network](BASE/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests | RelationKinds.csv<br>Interests.csv<br>Params.csv#Network | 重做 | 部分 |
 | [BASE.Newspaper](BASE/报纸.md) | 报纸 | L4 |  | XWCore: World/Newspaper | Newspaper.csv<br>Params.csv#Newspaper | 删除 | 在跑 |
 | [BASE.Person](BASE/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>Params.csv#Appearance<br>zh-Hans/Names.csv | 重做 | 在跑 |
 | [BASE.Persona](BASE/人格对抗.md) | 人格对抗 | L3 | BASE.Person | XWCore: World/Persona |  | 删除 | 部分 |
@@ -69,7 +69,7 @@
 | [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |
 | [LAND.Yields](LAND/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 保留 | 在跑 |
 
-## YOG · 横2 · 犹格棋局（11）
+## YOG · 横2 · 犹格棋局（12）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@
 | [YOG.DivineState](YOG/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
 | [YOG.Divinity](YOG/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
 | [YOG.Faith](YOG/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
+| [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](YOG/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |

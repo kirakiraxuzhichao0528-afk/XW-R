@@ -7,12 +7,14 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
+#include "Entity/GodRegistry.h"
+#include "World/Interests.h"
 #include "World/XWWorld.h"
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization") };
-	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest") };
+	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization"), TEXT("Interest") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
 	bool& NetKindsLoaded() { static bool b = false; return b; }
@@ -20,7 +22,7 @@ namespace
 	/** 读 `RelationKinds.csv`（重做落地 1a）。名字在文字表 `RelationKinds.<Id>.Name` */
 	void LoadRelationKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath"), TEXT("DecayPerYear"), TEXT("DecaySlowedBy") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Module"), TEXT("Group"), TEXT("Label"), TEXT("Target"), TEXT("Exclusive"), TEXT("Symmetric"), TEXT("KeepOnDeath"), TEXT("DecayPerYear"), TEXT("DecaySlowedBy"), TEXT("Subject") };
 		FXWCsvTable T;
 		TArray<FRelationKindDef> Out;
 		NetKindsLoaded() = true;
@@ -36,6 +38,7 @@ namespace
 			if (Out.ContainsByPredicate([&Def](const FRelationKindDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id: ") + Id); continue; }
 			if (!XWData::ParseEnumCell(T, Row, TEXT("Module"), &XWNetwork::GetModuleId, Def.Module, OutErrors)) { continue; }
 			if (!XWData::ParseEnumCell(T, Row, TEXT("Target"), &XWNetwork::GetNodeKindId, Def.Target, OutErrors)) { continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Subject"), &XWNetwork::GetNodeKindId, Def.Subject, OutErrors)) { continue; }
 			Def.Group = FName(*T.Get(Row, GroupCol).TrimStartAndEnd());
 			bool bOk = XWData::ParseBoolCell(T, Row, LabelCol, Def.bLabel, OutErrors);
 			bOk &= XWData::ParseBoolCell(T, Row, ExclusiveCol, Def.bExclusive, OutErrors);
@@ -58,13 +61,19 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && !(Def.Module == ERelationModule::Stance && Def.Target == ENetNodeKind::Civilization)) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			// 组织关系（2d）：人对组织的标签
 			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签
 			if ((Def.Module == ERelationModule::Kin || Def.Module == ERelationModule::Marriage) && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Kin and Marriage kinds are labels toward a Person")); continue; }
 			// 国际关系（1g）：文明对文明
 			if (Def.Module == ERelationModule::Nation && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Nation kinds target a Civilization")); continue; }
+			// 主体（3c-2a 写进数据）：国际关系是文明，神对人是神，兴趣是神或人，其余是人
+			const ENetNodeKind WantSubject = Def.Module == ERelationModule::Nation ? ENetNodeKind::Civilization : Def.Module == ERelationModule::Divine ? ENetNodeKind::God : ENetNodeKind::Person;
+			if (Def.Module == ERelationModule::Interest ? (Def.Subject != ENetNodeKind::God && Def.Subject != ENetNodeKind::Person) : Def.Subject != WantSubject) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" subject does not fit the module (Nation: Civilization; Divine: God; Interest: God or Person; others: Person)")); continue; }
+			// 神对人（3c-2a）：对象是人；兴趣：对象是兴趣、是数值
+			if (Def.Module == ERelationModule::Divine && !bPersonTarget) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Divine kinds target a Person")); continue; }
+			if (Def.Module == ERelationModule::Interest && (Def.bLabel || Def.Target != ENetNodeKind::Interest)) { OutErrors.Add(T.Where(Row) + TEXT(" Interest kinds are numbers toward an Interest")); continue; }
 			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
 			if (Def.bSymmetric && !(Def.bLabel && bPersonTarget)) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels toward a Person can be symmetric")); continue; }
 
@@ -103,6 +112,9 @@ namespace
 			return false;
 		case ENetNodeKind::Organization:
 			if (World.Network.Organizations.IsValidIndex(Node.AsOrganization())) { Out.Name = World.Network.Organizations[Node.AsOrganization()].Name; return true; }
+			return false;
+		case ENetNodeKind::Interest:
+			if (const FInterestDef* Def = XWInterests::Get(Node.AsInterest())) { Out.Name = Def->Name; return true; }
 			return false;
 		default:
 			return false;
@@ -170,7 +182,7 @@ namespace
 		auto Fail = [OutWhy](const FString& Why) -> const FRelationKindDef* { if (OutWhy) { *OutWhy = Why; } return nullptr; };
 		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
 		if (!Def) { return Fail(FString::Printf(TEXT("unknown relation kind %s"), *Kind.ToString())); }
-		const ENetNodeKind SubjectKind = Def->Module == ERelationModule::Nation ? ENetNodeKind::Civilization : ENetNodeKind::Person;   // 国际关系的主体是文明（1g）
+		const ENetNodeKind SubjectKind = Def->Subject;   // 主体写在种类表里（3c-2a）
 		if (Subject.Kind != SubjectKind) { return Fail(FString::Printf(TEXT("the subject of %s must be a %s"), *Kind.ToString(), XWNetwork::GetNodeKindId(SubjectKind))); }
 		if (Def->bLabel != bLabel) { return Fail(FString::Printf(TEXT("%s is a %s"), *Kind.ToString(), Def->bLabel ? TEXT("label (use SetLabel)") : TEXT("number (use Add / SetValue)"))); }
 		if (Target.Kind != Def->Target) { return Fail(FString::Printf(TEXT("%s targets a %s, got a %s"), *Kind.ToString(), XWNetwork::GetNodeKindId(Def->Target), XWNetwork::GetNodeKindId(Target.Kind))); }
@@ -292,7 +304,8 @@ void TickFade(FXWWorld& World)
 	for (const FNetNode& S : Subjects)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(S.AsPerson());
-		const FRelationBook* Book = Person && !Person->IsMonster() ? FindBook(World, S) : nullptr;   // 死人的关系簿不再变
+		const FGod* God = S.Kind == ENetNodeKind::God ? World.GetGods().Find(S.AsGod()) : nullptr;   // 神的关系簿也淡忘（神对人的注视度，3c-2a）
+		const FRelationBook* Book = (Person && !Person->IsMonster()) || (God && God->IsAlive()) ? FindBook(World, S) : nullptr;   // 死人、陨落的神的关系簿不再变
 		if (!Book) { continue; }
 		struct FFade { FNetNode Target; FName Kind; float Delta; };
 		TArray<FFade> Fades;
@@ -303,7 +316,7 @@ void TickFade(FXWWorld& World)
 				const FRelationKindDef* Def = FindKind(V.Kind);
 				if (!Def || Def->DecayPerYear <= 0.0f || V.Value <= 0.0f) { continue; }
 				float Rate = Def->DecayPerYear;
-				if (Def->DecaySlowedBy >= 0) { Rate /= XWPersonality::GetTrait(Person->Personality, (EPersonalityTrait)Def->DecaySlowedBy); }
+				if (Def->DecaySlowedBy >= 0 && Person) { Rate /= XWPersonality::GetTrait(Person->Personality, (EPersonalityTrait)Def->DecaySlowedBy); }
 				const float Delta = -V.Value * Rate;
 				if (Delta <= -0.01f) { Fades.Add({ Tie.Target, V.Kind, Delta }); }
 			}

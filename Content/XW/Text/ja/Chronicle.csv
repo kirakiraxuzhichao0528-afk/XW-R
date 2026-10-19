@@ -7,6 +7,18 @@ Chronicle.Group.God,神
 # 年代記の記録 Id（日本語版 T-1d）
 Chronicle.Id.King,王
 Chronicle.Id.Governor,城主
+Chronicle.Id.Desire.Slaughter,殺戮
+Chronicle.Id.Desire.Pain,苦痛
+Chronicle.Id.Desire.Despair,絶望
+Chronicle.Id.Desire.Rage,激怒
+Chronicle.Id.Desire.Dread,恐怖
+Chronicle.Id.Desire.Madness,狂気
+Chronicle.Id.Desire.Lust,色欲
+Chronicle.Id.Desire.Abandon,遺棄
+Chronicle.Id.Desire.Destruction,破壊
+Chronicle.Id.Desire.Obsession,執念
+Chronicle.Id.Desire.Worship,崇拝
+Chronicle.Id.Desire.Transgression,越境
 Chronicle.Id.Attacked,攻撃した
 Chronicle.Id.SelfStopped,自ら中止
 Chronicle.Id.Moved,移動した
@@ -20,6 +32,7 @@ ChronicleText.CityFounded,第 {Turn} ターン、「{Civ}」は新たな都市�
 ChronicleText.CityCaptured,第 {Turn} ターン、「{Civ}」は「{Other}」の都市「{Subject}」を奪った。
 ChronicleText.CityDefected,第 {Turn} ターン、「{Other}」の都市「{Subject}」が「{Civ}」に寝返った。
 ChronicleText.CityDisbanded,第 {Turn} ターン、「{Civ}」の都市「{Subject}」は人心が離れて国を離れ、信仰なき都市となった。
+ChronicleText.GodGazed,第 {Turn} ターン、「{Civ}」の{Subject}は{Id}によって{Other}の注視を招いた。
 ChronicleText.CityRazed,第 {Turn} ターン、「{Civ}」は都市「{Subject}」を焼き払った。
 ChronicleText.CivilizationFell,第 {Turn} ターン、「{Subject}」は滅亡した。
 ChronicleText.WarDeclared.0,第 {Turn} ターン、「{Subject}」は「{Other}」に正式に宣戦した。

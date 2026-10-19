@@ -67,6 +67,7 @@
 | [YOG.DivineState](../2-Systems/YOG/神的状态.md) | YOG | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Divinity](../2-Systems/YOG/神性流动.md) | YOG | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Faith](../2-Systems/YOG/信仰与传教.md) | YOG | 在跑 | 重做 | — | — | 没有界面展示 |
+| [YOG.Gaze](../2-Systems/YOG/神注视.md) | YOG | 部分 | 重做 | — | — |  |
 | [YOG.Gods](../2-Systems/YOG/神.md) | YOG | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Oracles](../2-Systems/YOG/神谕.md) | YOG | 在跑 | 重做 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
 | [YOG.OuterGods](../2-Systems/YOG/外神.md) | YOG | 在跑 | 重做 | — | — | 没有界面展示 |

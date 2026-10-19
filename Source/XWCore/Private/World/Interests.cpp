@@ -1,0 +1,81 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Interests.h"
+
+#include "Core/XWData.h"
+
+const TCHAR* GetInterestCategoryId(EInterestCategory Category)
+{
+	switch (Category)
+	{
+	case EInterestCategory::Luxury:       return TEXT("Luxury");
+	case EInterestCategory::Appeasement:  return TEXT("Appeasement");
+	case EInterestCategory::Activity:     return TEXT("Activity");
+	case EInterestCategory::Matter:       return TEXT("Matter");
+	case EInterestCategory::PrimalDesire: return TEXT("PrimalDesire");
+	default:                              return TEXT("Unknown");
+	}
+}
+
+namespace XWInterests
+{
+
+namespace
+{
+	TArray<FInterestDef>& InterestRows() { static TArray<FInterestDef> Rows; return Rows; }
+	bool& InterestLoaded() { static bool b = false; return b; }
+
+	void InterestLoad(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Category"), TEXT("Reading") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("Interests.csv"), Required, T, OutErrors);
+		TArray<FInterestDef> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FInterestDef D;
+			const FString Id = T.Get(Row, T.FindColumn(TEXT("Id"))).TrimStartAndEnd();
+			if (Id.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id")); continue; }
+			D.Id = FName(*Id);
+			if (Out.ContainsByPredicate([&D](const FInterestDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id: ") + Id); continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Category"), &GetInterestCategoryId, D.Category, OutErrors)) { continue; }
+			const FString Reading = T.Get(Row, T.FindColumn(TEXT("Reading"))).TrimStartAndEnd();
+			D.Reading = Reading.IsEmpty() ? NAME_None : FName(*Reading);
+			if (D.Category == EInterestCategory::PrimalDesire && D.Reading.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Reading")) + TEXT(" a primal desire needs a Reading")); continue; }
+			D.Name = XWData::Text(TEXT("Interests"), Id, TEXT("Name"), &OutErrors);
+			Out.Add(MoveTemp(D));
+		}
+		InterestRows() = MoveTemp(Out);
+		InterestLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GInterestTable(TEXT("Interests"), [](TArray<FString>& OutErrors) { InterestLoad(OutErrors); });
+	FXWTextRefreshRegistrar GInterestText([]()   // 切语言时重填名字
+	{
+		for (FInterestDef& D : InterestRows()) { D.Name = XWData::Text(TEXT("Interests"), D.Id.ToString(), TEXT("Name"), nullptr); }
+	});
+}
+
+const TArray<FInterestDef>& GetAll()
+{
+	if (!InterestLoaded())   // 没经过统一读表（测试）时第一次用自己读
+	{
+		TArray<FString> Errors;
+		InterestLoad(Errors);
+		XWData::LogErrors(TEXT("Interests"), Errors);
+	}
+	return InterestRows();
+}
+
+const FInterestDef* Get(int32 Index)
+{
+	const TArray<FInterestDef>& All = GetAll();
+	return All.IsValidIndex(Index) ? &All[Index] : nullptr;
+}
+
+int32 Find(FName Id)
+{
+	return GetAll().IndexOfByPredicate([Id](const FInterestDef& D) { return D.Id == Id; });
+}
+
+} // namespace XWInterests

@@ -2,6 +2,7 @@
 
 #include "World/XWWorld.h"
 #include "World/Family.h"
+#include "World/Gaze.h"
 #include "World/Stances.h"
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
@@ -2388,8 +2389,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWEvents::Note(*this, MoveTemp(Pop));
 		}
 
-		if (!bImmigrant && Newborn.IsSet()) { XWEvents::Signal(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）
-
 		if (bImmigrant && Newborn.IsSet())
 		{
 			const FPerson* Joined = Entities.FindPerson(Newborn);
@@ -2406,6 +2405,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			const FPerson* Kid = Entities.FindPerson(Newborn);
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 		}
+
+		if (!bImmigrant && Newborn.IsSet()) { XWEvents::Signal(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
 	}
 
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
@@ -2420,6 +2421,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
+	XWGaze::TickTurn(*this);   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
 	XWMissionary::TickUnrest(*this);   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）

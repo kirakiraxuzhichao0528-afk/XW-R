@@ -11,9 +11,9 @@
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 4 | 17 |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 14 | 0 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 33 | 3 |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 34 | 3 |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 14 | 6 |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 15 | 6 |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 未建 | BASE.Hex | 0 | 40 |
@@ -87,6 +87,7 @@
 | [YOG.DivineState](YOG/神的状态.md) |  |  |  |  | 读写 |  |  |  |  |
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  |  | 旧 |
 | [YOG.Faith](YOG/信仰与传教.md) |  | 旧 |  | 写 |  | 旧 |  | 旧 | 旧 |
+| [YOG.Gaze](YOG/神注视.md) |  |  |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](YOG/神.md) |  |  |  |  |  | 旧 |  |  |  |
 | [YOG.Oracles](YOG/神谕.md) |  | 旧 | 读 | 写 |  |  |  |  | 旧 |
 | [YOG.OuterGods](YOG/外神.md) |  |  | 读 | 写 |  | 旧 |  |  | 旧 |

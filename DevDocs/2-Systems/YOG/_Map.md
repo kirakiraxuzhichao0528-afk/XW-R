@@ -10,6 +10,7 @@ flowchart LR
   YOG_Clamor["响动<br/>YOG.Clamor"]
   YOG_Divinity["神性流动<br/>YOG.Divinity"]
   YOG_Faith["信仰与传教<br/>YOG.Faith"]
+  YOG_Gaze["神注视<br/>YOG.Gaze"]
   subgraph G_YOG_Gods["神"]
     YOG_Gods["神<br/>YOG.Gods"]
     YOG_DivineState["神的状态<br/>YOG.DivineState"]
@@ -28,6 +29,7 @@ flowchart LR
   class YOG_Clamor redo
   class YOG_DivineState redo
   class YOG_Faith redo
+  class YOG_Gaze redo
   class YOG_Oracles redo
   class YOG_OuterGods redo
   class YOG_Wandering drop

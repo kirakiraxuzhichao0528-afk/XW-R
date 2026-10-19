@@ -155,6 +155,7 @@ Enum.EChronicleKind.BarrierLifted,障壁の撤去
 Enum.EChronicleKind.CityCaptured,都市の陥落
 Enum.EChronicleKind.CityDefected,都市の寝返り
 Enum.EChronicleKind.CityDisbanded,都市の離散
+Enum.EChronicleKind.GodGazed,神の注視
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡
@@ -861,6 +862,7 @@ Enum.EWorldEventKind.RogueSpawned,狂える者が現れた
 Enum.EWorldEventKind.Sheltered,受け入れて帰属
 Enum.EWorldEventKind.PreachStarted,布教を開始
 Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
+Enum.EWorldEventKind.GodGazed,神の注視
 Enum.EWorldEventKind.CivMet,新しい文明と出会う
 Enum.EWorldEventKind.Married,結婚
 Enum.EWorldEventKind.Divorced,離婚

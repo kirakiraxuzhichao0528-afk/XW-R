@@ -3,6 +3,7 @@
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Game/XWNewGameConfigIO.h"
 #include "Misc/FileHelper.h"
+#include "World/Gaze.h"
 #include "World/ModelPrompt.h"
 #include "World/Replay.h"
 #include "Entity/AppearanceTypes.h"
@@ -561,6 +562,13 @@ void RunSimulation(const TArray<FString>& Args)
 				if (N > 0) { Parts.Add(FString::Printf(TEXT("%s %d"), GetChronicleKindName((EChronicleKind)K), N)); }
 			}
 			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] %d entries: %s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT(", ")));
+		}
+
+		// 神注视（重做落地 3c-2a）：前缀不是 [XW.Sim]，不进长跑基线的比较
+		{
+			TArray<FString> GazeLines;
+			XWGaze::DescribeStats(World, GazeLines);
+			for (const FString& Line : GazeLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Gaze] %s"), *Line); }
 		}
 
 		// 重放（g7）：真问的那局写下回放日志和指令日志；照回放日志重跑的那局和旁边的指令日志逐条比对
