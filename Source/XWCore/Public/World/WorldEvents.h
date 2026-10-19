@@ -66,6 +66,8 @@ enum class EWorldEventKind : uint8
 	CivMet,              // Civ 第一次认识 OtherCiv（关系网络国际关系的身份「认识」，1g-3）
 	CityChangedHands,    // City 易主：Civ 新主、OtherCiv 原主；Count 1 = 攻下、2 = 解放、0 = 别的（倒戈、迁徙让出）；外交听它记关系值（1g）
 	GodGazed,            // God 注视了 Person：Id = 是哪种欲望引来的（兴趣 Id），Civ = 他的文明（重做落地 3c-2a）
+	Cheated,             // Person 发现配偶 Other 有了别人：Count 1 = 有了恋人、2 = 婚外生了孩子（家族，2026-10-19）
+	RivalFound,          // Person 发现了配偶的那个人 Other（第三者）：Count 同上
 
 	Num
 };

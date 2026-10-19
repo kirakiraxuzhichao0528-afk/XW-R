@@ -960,6 +960,8 @@ Enum.EWorldEventKind.Sheltered,收留入籍
 Enum.EWorldEventKind.PreachStarted,开始传教
 Enum.EWorldEventKind.CityChangedHands,城易主
 Enum.EWorldEventKind.GodGazed,神注视
+Enum.EWorldEventKind.Cheated,婚外情败露
+Enum.EWorldEventKind.RivalFound,发现第三者
 Enum.EWorldEventKind.CivMet,认识了新文明
 Enum.EWorldEventKind.Married,结婚
 Enum.EWorldEventKind.Divorced,离婚

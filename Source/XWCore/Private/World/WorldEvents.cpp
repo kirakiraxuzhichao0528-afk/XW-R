@@ -51,6 +51,8 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::PreachStarted:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.PreachStarted"));
 	case EWorldEventKind::CityChangedHands:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityChangedHands"));
 	case EWorldEventKind::GodGazed:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.GodGazed"));
+	case EWorldEventKind::Cheated:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Cheated"));
+	case EWorldEventKind::RivalFound:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.RivalFound"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -103,6 +105,8 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::PreachStarted: return TEXT("PreachStarted");
 	case EWorldEventKind::CityChangedHands: return TEXT("CityChangedHands");
 	case EWorldEventKind::GodGazed: return TEXT("GodGazed");
+	case EWorldEventKind::Cheated: return TEXT("Cheated");
+	case EWorldEventKind::RivalFound: return TEXT("RivalFound");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

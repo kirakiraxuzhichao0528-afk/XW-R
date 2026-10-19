@@ -84,6 +84,24 @@ namespace
 		E.Count = Count;
 		XWEvents::Note(World, MoveTemp(E));
 	}
+
+	const FName FamAffairCounter(TEXT("AffairFound"));
+
+	/**
+	 * 配偶发现婚外情（2026-10-19 用户定）：Betrayed 发现配偶 Cheater 和 Rival 有了关系。
+	 * Count 1 = 有了恋人、2 = 婚外生了孩子；反应写在人际事件表（Cheated、RivalFound），计数记在 Betrayed → Rival 上
+	 */
+	void FamAffairFound(FXWWorld& World, FPersonHandle Betrayed, FPersonHandle Cheater, FPersonHandle Rival, int32 Count)
+	{
+		XWNetwork::AddCount(World, FNetNode::Of(Betrayed), FNetNode::Of(Rival), FamAffairCounter);
+		FamNote(World, EWorldEventKind::Cheated, Betrayed, Cheater, Count);
+		FamNote(World, EWorldEventKind::RivalFound, Betrayed, Rival, Count);
+		const FPerson* B = World.GetEntities().FindPerson(Betrayed);
+		const FPerson* C = World.GetEntities().FindPerson(Cheater);
+		const FPerson* R = World.GetEntities().FindPerson(Rival);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s found out %s and %s (%s)"), B ? *B->Name : TEXT("?"), C ? *C->Name : TEXT("?"), R ? *R->Name : TEXT("?"),
+			Count == 2 ? TEXT("a child") : TEXT("lovers"));
+	}
 }
 
 namespace XWFamily
@@ -168,6 +186,29 @@ void TickYear(FXWWorld& World)
 				Taken.Add(C.A);
 				Taken.Add(C.B);
 			}
+		}
+	}
+
+	// ①b 发现婚外情：已婚的人有了别的恋人，配偶跟他同城就发现（每个第三者只发现一次；用户定乙）
+	TArray<FPersonHandle> Everyone;
+	World.GetEntities().GetAllPeople(Everyone);
+	for (FPersonHandle H : Everyone)
+	{
+		const FPerson* Me = World.GetEntities().FindPerson(H);
+		const FPersonHandle S = Me && !Me->IsMonster() ? XWKin::GetSpouse(World, H) : FPersonHandle();
+		const FCityHandle Home = S.IsSet() ? World.GetCities().GetCityOf(H) : FCityHandle();
+		if (!Home.IsSet() || World.GetCities().GetCityOf(S) != Home) { continue; }
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+		if (!Book) { continue; }
+		TArray<FPersonHandle> Lovers;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle L = Tie.Target.AsPerson();
+			if (L.IsSet() && L != S && Tie.HasLabel(TEXT("Lover"))) { Lovers.Add(L); }
+		}
+		for (FPersonHandle L : Lovers)
+		{
+			if (XWNetwork::GetCount(World, FNetNode::Of(S), FNetNode::Of(L), FamAffairCounter) == 0) { FamAffairFound(World, S, H, L, 1); }
 		}
 	}
 
@@ -262,6 +303,10 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
 	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
 	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogTemp, Log, TEXT("[XW] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
+	// 婚外生子一定被发现：母亲的配偶、父亲的配偶（不是对方的话）各发现一次（用户定）
+	const FPersonHandle MotherSpouse = XWKin::GetSpouse(World, Mother), FatherSpouse = XWKin::GetSpouse(World, Father);
+	if (MotherSpouse.IsSet() && MotherSpouse != Father) { FamAffairFound(World, MotherSpouse, Mother, Father, 2); }
+	if (FatherSpouse.IsSet() && FatherSpouse != Mother) { FamAffairFound(World, FatherSpouse, Father, Mother, 2); }
 	if (const FNetNode Family = GetFamily(World, GetLineParent(World, Child)); Family.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Child), FamMemberKind, Family, true, TEXT("Born")); }   // 随的那一方有家族就入（2d）
 
 	// 信仰度：父母对每位神的平均 × ChildFaithShare（只看父母信过的神）
