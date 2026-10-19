@@ -7,7 +7,7 @@
 1. 生成两张小图（ArtGen/terrain/）并导入 /Game/XW/ArtStyle/：
    T_XWTerrainPalette —— 11 × 2：每列一种（ETerrainType 0 ~ 7 · 崖壁 · 沙滩 · 河水），第 0 行深色、第 1 行浅色；最近邻
    T_XWTerrainNoise   —— 256 × 256 四方连续的平滑值噪声，R / G / B 三个通道互不相关；双线性、带 mip、线性色
-2. 生成 /Game/XW/ArtStyle/M_XWTerrain：输入与像素地表 M_XWPixelTerrain 同一套（TileInfo 一格一像素：R 地形 · G 地貌 · B 河流边 · A 临水边）
+2. 生成 /Game/XW/ArtStyle/M_XWTerrain：输入沿用像素化尝试时的那一套（TileInfo 一格一像素：R 地形 · G 地貌 · B 河流边 · A 临水边）
 
 UnrealEditor-Cmd.exe XW.uproject -ExecutePythonScript="E:/epic/XW/Scripts/create_xw_terrain.py" -unattended -nopause
 """

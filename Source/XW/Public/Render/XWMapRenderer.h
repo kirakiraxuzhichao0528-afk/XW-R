@@ -163,29 +163,19 @@ public:
 		meta = (DisplayName = "启用 KayKit 素材"))
 	bool bUseKayKitMeshes = false;
 
-	// --- 像素地块（2026-10-18，计划 `5-Flow/Plans/像素化3D落地.md` L-1；美术总纲 A0-02 / A1-01）---------
-	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱 + 像素地表混合（`M_XWPixelTerrain`）；
+	// --- 地块几何（2026-10-18 像素化尝试 L-1 起；名字里的 Pixel 是那时留下的，指的就是现在的地块几何，用户 2026-10-19 定不改名）---
+	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱，顶面与崖壁用风格化地表 `M_XWTerrain`（低模地图美术 M-3b）；
 	// 河流画在地表上 + 沿边一条薄水面，不再凿穿地块。水面、地貌装饰、城市模型照旧。
 	// 默认开（用户 2026-10-18 看过对比图后定）；要看回 KayKit 叠块就在面板上关掉。命令行 `-XWPixelTerrain` 强制开。
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "启用像素地块"))
 	bool bPixelTerrain = true;
 
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "1 像素 = 几厘米", ClampMin = "0.5"))
-	float PixelTerrainPixelCm = 4.0f;
-
-	/** 地形交界处坐标扰动的幅度：越大交界越不规则 */
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "交界扰动（厘米）", ClampMin = "0"))
-	float PixelTerrainNoiseCm = 28.0f;
-
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "沙滩宽（厘米）", ClampMin = "0"))
 	float PixelTerrainBeachCm = 26.0f;
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "河流半宽（厘米）", ClampMin = "0"))
 	float PixelTerrainRiverCm = 20.0f;
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "格线浓度", ClampMin = "0", ClampMax = "1"))
-	float PixelTerrainGridAlpha = 0.18f;
 
 	/** 丘陵格在画面上额外加高（只改画面，模拟层的高度层不变；站位跟着加；坡格不加）。美术总纲 A1-07：起伏靠高度差 */
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵加高（厘米）", ClampMin = "0"))
@@ -194,13 +184,6 @@ public:
 	/** 山脉格在画面上额外加高，四周自动补崖壁；山脉不能通行，人不会站上去 */
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "山脉加高（厘米）", ClampMin = "0"))
 	float PixelMountainLiftCm = 100.0f;
-
-	/**
-	 * 地块顶面与崖壁用哪个材质（低模地图美术 M-3b，用户 2026-10-19 定「甲：平涂加大尺度明暗」）：
-	 * 开 = 风格化地表 `M_XWTerrain`（`Scripts/create_xw_terrain.py`）；关 = 像素地表 `M_XWPixelTerrain`（M-6 清理）。几何不变
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "风格化地表"))
-	bool bStylizedTerrain = true;
 
 	/** 风格化地表：地形交界被噪声推弯的幅度（厘米） */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表交界扰动（厘米）", ClampMin = "0"))
@@ -231,78 +214,16 @@ public:
 	/** 丘陵 / 山脉在画面上额外加多高（平地 0） */
 	float PixelReliefLift(EElevationType Elevation) const;
 
-	// --- 像素化后处理（2026-10-18，L-2；美术总纲 A0-02）---------------------------------
-	// 渲染器自带一个不限范围的后处理组件，挂 `M_XWArtStylePixelPost`（移植溪间四时，MIT）：
-	// 按块取样、墨线（轮廓 + 深度分离 + 弱折痕，线落在近的一侧、只压暗）、色阶 + 4×4 Bayer。
-	// 叠在观感关卡的后处理之后；界面不受影响。控制台 `XW.Look.Pixel -1/0/1`、`XW.Look.PixelBlock <n>` 临时覆盖。
-
-	// ⚠️ 默认关（用户 2026-10-19：不走像素渲染，改用 three.js 搭的低模 + 风格化材质）；代码留到新地面落地后一起清理
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "启用像素化"))
-	bool bPixelPost = false;
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "格子大小（屏幕像素）", ClampMin = "1", ClampMax = "12"))
-	float PixelBlockPx = 3.0f;
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "墨色"))
-	FLinearColor PixelInkColor = FLinearColor(0.157f, 0.141f, 0.169f);
-
-	/** 相对深度差从多少开始描线、到多少画满 */
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "深度分离起点", ClampMin = "0"))
-	float PixelSepLow = 0.02f;
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "深度分离画满", ClampMin = "0"))
-	float PixelSepHigh = 0.06f;
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素化", meta = (DisplayName = "折痕强度", ClampMin = "0", ClampMax = "1"))
-	float PixelCreaseStrength = 0.075f;
-
 	/**
 	 * 画面曝光补偿（低模地图美术 M-3a，2026-10-19）：挂在常开的「画面」后处理组件上（`LookPostComponent`，优先级 90，
-	 * 盖过观感关卡里的曝光补偿），与像素后期开不开无关。依据：像素路线时远景平均亮度 230 / 255、六成近纯白，用户看着「糊」。
+	 * 盖过观感关卡里的曝光补偿）。依据：像素路线时远景平均亮度 230 / 255、六成近纯白，用户看着「糊」。
 	 * 控制台 `XW.Look.Exposure <值>` 临时覆盖（99 = 听这个属性）
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "曝光补偿", ClampMin = "-4", ClampMax = "2"))
 	float ExposureBias = -0.5f;
 
-	/**
-	 * 卡通分级光照（低模地图美术 M-3c，先出对比图给用户定，默认关）：参照 three.js MeshToonMaterial，
-	 * 后处理 `M_XWToonPost` 把光照按「每 ToonStepEV 档曝光一级」分级再乘回底色；水面、天空不动。控制台 `XW.Look.Toon -1/0/1`
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "卡通分级光照"))
-	bool bToonLight = false;
-
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "卡通分级：每级几档曝光", ClampMin = "0.25", ClampMax = "4"))
-	float ToonStepEV = 1.0f;
-
 	/** 按上面的参数（与控制台覆盖）刷新常开的「画面」后处理 */
 	void ApplyLook();
-
-	UPROPERTY(Transient)
-	TObjectPtr<class UMaterialInstanceDynamic> ToonPostMaterial;
-
-	/**
-	 * 按上面的参数（与控制台覆盖）开关并刷新像素化后处理。
-	 * ⚠️ 开着时关掉抗锯齿（`r.AntiAliasingMethod 0`），关掉 / 结束时还原（L-4f，2026-10-18 实测）：
-	 *    时间性抗锯齿每帧把画面错开一点，后处理按错开的深度画勾边，勾边每帧跳一下，用户看着「一直在闪」；
-	 *    镜头不动连拍三帧，陆地像素帧间变化 0.6% → 关掉后 0.02% ~ 0.08%，画面并排看不出差别（后处理本来就切成大块）
-	 */
-	void ApplyPixelPost();
-
-	/** 开像素后期之前的抗锯齿方式；INDEX_NONE = 没改过 */
-	int32 SavedAntiAliasingMethod = INDEX_NONE;
-
-	/** 还原被像素后期关掉的抗锯齿 */
-	void RestoreAntiAliasing();
-
-	/**
-	 * 像素对齐（L-2b）：镜头每帧报焦点距离与镜头位置，后处理据此把像素格钉在世界上；0 = 格子固定在屏幕上。
-	 * 焦点距离一变（缩放过渡中）就把锚点设成镜头当前位置，格子暂时固定在屏幕上；停下后锚点不动，平移时格子跟着地面走
-	 * （L-4f，2026-10-18 用户实机：缩放后晃一小会儿——拿世界原点算零头，格长一变零头就乱跳）
-	 */
-	void SetPixelPostFocusDistance(float Distance, const FVector& CameraLocation);
-
-	float LastPixelFocusDistance = -1.0f;
-	FVector PixelGridAnchor = FVector::ZeroVector;
 
 	/**
 	 * 地块缩放 —— 也就是**格子之间留多少缝**。
@@ -623,7 +544,6 @@ public:
 	bool bSmoothTerrainPreview = false;
 
 	virtual void BeginPlay() override;
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** 用生成结果重建整张地图的网格 */
 	void BuildFromWorld(const FWorldGenResult& Result, const FMapGenContext* GenContext = nullptr);
@@ -815,16 +735,9 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> PixelTerrainMaterial;
 
-	/** 像素化后处理（L-2）：不限范围，挂 `M_XWArtStylePixelPost` 的动态实例 */
-	UPROPERTY()
-	TObjectPtr<class UPostProcessComponent> PixelPostComponent;
-
-	/** 「画面」后处理（M-3a）：不限范围、常开，放曝光补偿这类不属于像素化的画面参数 */
+	/** 「画面」后处理（M-3a）：不限范围、常开，放曝光补偿这类画面参数 */
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> LookPostComponent;
-
-	UPROPERTY(Transient)
-	TObjectPtr<class UMaterialInstanceDynamic> PixelPostMaterial;
 
 	/** 生成像素地块与河流水面；高度层与坡向由 BuildKayKitTiles 从模拟层取好传进来 */
 	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,
