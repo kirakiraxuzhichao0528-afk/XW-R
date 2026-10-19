@@ -385,6 +385,7 @@
 | `/Game/XW/KayKitForest` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/Materials` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/Monsters2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/Prim` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 
 ## 未认领

@@ -8,4 +8,4 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [ART.MapModels](Visual/地图模型.md) | 地图模型 | 占位 | 7 | 21 | 0 | LAND.City、LAND.Districts、LAND.Improvements、LAND.Wonders、LAND.Tile |
 | [ART.MapRenderer](Visual/地图渲染器.md) | 地图渲染器 | 占位 | 4 | 0 | 0 | LAND.Tile、LAND.MapGen、BASE.Vision |
-| [ART.PaperDoll](Visual/角色纸娃娃.md) | 角色纸娃娃 | 占位 | 0 | 0 | 0 | BASE.Person |
+| [ART.PaperDoll](Visual/角色纸娃娃.md) | 角色纸娃娃 | 占位 | 1 | 0 | 0 | BASE.Person |
