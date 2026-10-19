@@ -541,9 +541,9 @@ public:
 	FCivilizationHandle FogViewer;
 
 	/**
-	 * 战争迷雾（玩家介入 E-5）：按 Viewer 的认知在地块上面盖一层——没探索过的格盖不透明的深色块（从这一格地面 / 水面往上立，四边围边垂到全图最低处），
-	 * 探索过但看不见的格盖半透明灰纱。数值在 `Content/XW/Data/Fog.csv`，材质 `M_XWFogSolid` / `M_XWFog`（`Scripts/create_xw_fog_material.py`）。
-	 * Viewer 空 = 不盖。视野和上次一样就不重建
+	 * 战争迷雾（玩家介入 E-5；迷雾 F-1 起）：按 Viewer 的认知把迷雾图交给 `FogComponent`（后处理：见过降饱和压暗、没见过的地面压成云底色），
+	 * 没探索过的格另外盖不透明的深色块（从这一格地面 / 水面往上立，四边围边垂到全图最低处；材质 `M_XWFogSolid`，F-2 换成云海）。
+	 * 数值在 `Content/XW/Data/Fog.csv`。Viewer 空 = 不画。深色块视野和上次一样就不重建
 	 */
 	void RefreshFog(const class FXWWorld& InWorld, FCivilizationHandle Viewer);
 
@@ -595,11 +595,18 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> BorderMeshComponent;
 
-	/** 战争迷雾的网格（E-5）：区 0 深色块、区 1 灰纱 */
+	/** 战争迷雾的网格（E-5）：区 0 深色块（迷雾 F-2 换成云海） */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> FogMeshComponent;
-	/** 上一次盖的每格一档（0 不盖 · 1 块 · 2 纱） */
+	/** 上一次盖的每格一档（0 不盖 · 1 块） */
 	TArray<uint8> FogState;
+
+	/** 迷雾图与后处理（迷雾 F-1，`Render/XWMapFog`） */
+	UPROPERTY()
+	TObjectPtr<class UXWMapFogComponent> FogComponent;
+	/** 上一次的观察文明；换了、或刚建完图，迷雾直接到位不插值 */
+	FCivilizationHandle LastFogViewer;
+	bool bFogSnapNext = true;
 
 	/** 像素地块（L-1）：按 16 × 16 格分块，一块一个网格段 */
 	UPROPERTY()
