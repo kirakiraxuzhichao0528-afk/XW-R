@@ -11,7 +11,7 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 7 | 7 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 385 | 385 |
+| 规则层之间的调用（条） | 386 | 386 |
 | 驱动与呈现层发出的调用（不计） | 484 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
@@ -67,7 +67,7 @@
 | [BASE.Newspaper](BASE/报纸.md) | BASE.Chronicle、BASE.Data、BASE.Text | — | 3 |
 | [BASE.Person](BASE/人.md) | BASE.Data、BASE.Personality、BASE.Text | BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、LAND.Family、LAND.Governor、LAND.Serenity、LAND.Trade、LAND.Yields、OUTER.Skills、YOG.CivBirth、YOG.Gaze、YOG.YogStart | 3 |
 | [BASE.Persona](BASE/人格对抗.md) | BASE.Text | — | 1 |
-| [BASE.Personality](BASE/性格.md) | BASE.Data、BASE.Text、BASE.Util | AGENT.Obedience、BASE.Bonds、BASE.Network、BASE.Person、BASE.Story | 3 |
+| [BASE.Personality](BASE/性格.md) | BASE.Data、BASE.Text、BASE.Util | AGENT.Obedience、BASE.Bonds、BASE.Network、BASE.Person、BASE.Story、LAND.Family | 3 |
 | [BASE.Relations](BASE/文明关系.md) | BASE.Network | AGENT.Protagonist、AGENT.Truth、BASE.Bonds、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Movement、LAND.Diplomacy、LAND.Monsters、LAND.Trade | 1 |
 | [BASE.Save](BASE/存档.md) | ART.MapRenderer、BASE.Data、BASE.Network、BASE.Text、LAND.MapGen、UI.LogPanel、YOG.Gaze | — | 7 |
 | [BASE.Shell](BASE/游戏流程.md) | — | — | — |
@@ -92,7 +92,7 @@
 | [LAND.CityGrowth](LAND/城市成长与领土.md) | BASE.Bonds、BASE.Person、BASE.Text、BASE.Weights、LAND.Governor、OUTER.Creeds、YOG.Reason | LAND.Wonders | 7 |
 | [LAND.Diplomacy](LAND/外交.md) | BASE.Chronicle、BASE.CityDefense、BASE.Items、BASE.Movement、BASE.Network、BASE.Relations、BASE.Text、LAND.Resources、OUTER.Skills | AGENT.Protagonist、AGENT.Truth、BASE.Story、LAND.Trade | 9 |
 | [LAND.Districts](LAND/区域与建筑.md) | BASE.Data、BASE.Text、LAND.Resources | AGENT.Equipment、AGENT.Sequence、BASE.CityDefense、BASE.Combat、LAND.Production、LAND.Progress、LAND.Projects、OUTER.Skills | 3 |
-| [LAND.Family](LAND/家族.md) | BASE.Chronicle、BASE.Data、BASE.Kin、BASE.Network、BASE.Person、BASE.Stances、BASE.Text | — | 7 |
+| [LAND.Family](LAND/家族.md) | BASE.Chronicle、BASE.Data、BASE.Kin、BASE.Network、BASE.Person、BASE.Personality、BASE.Stances、BASE.Text | — | 8 |
 | [LAND.Government](LAND/政体.md) | — | — | — |
 | [LAND.Governor](LAND/王与城主.md) | BASE.Chronicle、BASE.CombatState、BASE.Person、LAND.Policy | AGENT.Rituals、LAND.CityGrowth、LAND.Loyalty、LAND.Trade | 4 |
 | [LAND.Improvements](LAND/改良.md) | BASE.Data、BASE.Text、LAND.Progress、LAND.Resources、OUTER.Creeds | AGENT.Equipment、LAND.Adjacency、LAND.Monsters、LAND.Serenity、LAND.Wonders、LAND.Yields | 5 |

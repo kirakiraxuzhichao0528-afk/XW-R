@@ -357,6 +357,7 @@ Family,FertileFatherMax,60,生孩子：父亲到多少岁为止
 Family,ChildAttributeSpread,0.1,孩子的四维 = 父母平均 × [1 − 这个，1 + 这个] 的随机
 Family,ChildFaithShare,0.5,孩子对每位神的信仰度 = 父母平均 × 这个（到 50 由立场改信）
 Family,MarryAffectionLine,20,婚配（2b）：没有恋人时，同城两人彼此好感都到这里也配（搭伙过日子，用户定甲）。2c 长跑实测：40 时 100 回合只配 4 对、生 0 个（开局的人年龄偏大，等好感攒到 40 已过育龄），25 时 16 对 4 个，20 时 18 对 9 个，取 20
+Family,LoverMarryTrust,50,恋人结婚还要彼此信任到这里（2026-10-19 用户定：恋人不一定结婚）；每人的线 = 这个 ÷ 自己的顺从（0.8~1.25，重传统的人 40 就肯），搭伙配对的好感线同样除
 Family,DivorceAffectionBelow,10,离婚（2b，用户定甲）：任一方对另一方好感低于这个，并且厌恶或仇恨过下面的线
 Family,DivorceDislikeLine,50,离婚：厌恶到这里
 Family,DivorceHatredLine,30,离婚：或仇恨到这里

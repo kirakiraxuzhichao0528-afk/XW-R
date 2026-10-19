@@ -37,6 +37,8 @@ struct FFamilyParams
 	float ChildFaithShare = 0.5f;
 	/** 没有恋人时，双方好感都到这里也配（搭伙过日子，用户定甲） */
 	float MarryAffectionLine = 20.0f;
+	/** 恋人结婚还要彼此信任到这里（2026-10-19 用户定）；每个人的线 = 它 ÷ 自己的「顺从」（重传统的人更早肯结婚），搭伙配对的好感线同样除 */
+	float LoverMarryTrust = 50.0f;
 	/** 离婚：任一方好感低于这个，并且厌恶到 / 仇恨到下面的线（用户定甲） */
 	float DivorceAffectionBelow = 10.0f;
 	float DivorceDislikeLine = 50.0f;

@@ -461,6 +461,7 @@ namespace
 		V.Field(TEXT("ChildAttributeSpread"), P.ChildAttributeSpread);
 		V.Field(TEXT("ChildFaithShare"), P.ChildFaithShare);
 		V.Field(TEXT("MarryAffectionLine"), P.MarryAffectionLine);
+		V.Field(TEXT("LoverMarryTrust"), P.LoverMarryTrust);
 		V.Field(TEXT("DivorceAffectionBelow"), P.DivorceAffectionBelow);
 		V.Field(TEXT("DivorceDislikeLine"), P.DivorceDislikeLine);
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);

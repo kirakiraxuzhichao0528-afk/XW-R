@@ -13,6 +13,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "Entity/Personality.h"
 #include "World/Kin.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
@@ -32,6 +33,14 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		return P && !P->IsMonster() && !P->bProtagonist && !P->bRogue;
+	}
+
+	/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25；2026-10-19 用户定） */
+	float FamPersonalLine(const FXWWorld& World, FPersonHandle H, float Base)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		const float Deference = P ? XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference) : 1.0f;
+		return Base / FMath::Max(Deference, 0.01f);
 	}
 
 	struct FFamCandidate
@@ -134,13 +143,17 @@ void TickYear(FXWWorld& World)
 				FFamCandidate C{ A, B };
 				if (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Lover"), FNetNode::Of(B)))
 				{
+					// 恋人不一定结婚：彼此信任都要过自己的线（基准 ÷ 顺从；2026-10-19 用户定）
+					if (FamGet(World, A, TEXT("Trust"), B) < FamPersonalLine(World, A, P.LoverMarryTrust)
+						|| FamGet(World, B, TEXT("Trust"), A) < FamPersonalLine(World, B, P.LoverMarryTrust)) { continue; }
 					C.Priority = 0;
 					C.Score = FMath::Min(FamGet(World, A, TEXT("Love"), B), FamGet(World, B, TEXT("Love"), A));
 				}
 				else
 				{
+					if (FamGet(World, A, TEXT("Affection"), B) < FamPersonalLine(World, A, P.MarryAffectionLine)
+						|| FamGet(World, B, TEXT("Affection"), A) < FamPersonalLine(World, B, P.MarryAffectionLine)) { continue; }
 					C.Score = FMath::Min(FamGet(World, A, TEXT("Affection"), B), FamGet(World, B, TEXT("Affection"), A));
-					if (C.Score < P.MarryAffectionLine) { continue; }
 				}
 				Pairs.Add(C);
 			}
@@ -195,15 +208,33 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 	{
 		const FPerson* Mother = World.GetEntities().FindPerson(H);
 		if (!Mother || Mother->IsMonster() || Mother->Gender != EGender::Female || Mother->Age < Adult || Mother->Age > P.FertileMotherMax) { continue; }
+		// 父亲：配偶或恋人里她爱慕最深的（2026-10-19 用户定，不结婚也能生）；一样深配偶先、再按句柄
+		auto CanFather = [&World, City, &P, Adult](FPersonHandle F)
+		{
+			const FPerson* Father = World.GetEntities().FindPerson(F);
+			return Father && !Father->IsMonster() && Father->Gender == EGender::Male && Father->Age >= Adult && Father->Age <= P.FertileFatherMax && City->Citizens.Contains(F);
+		};
 		const FPersonHandle Spouse = XWKin::GetSpouse(World, H);
-		const FPerson* Father = World.GetEntities().FindPerson(Spouse);
-		if (!Father || Father->Gender != EGender::Male || Father->Age < Adult || Father->Age > P.FertileFatherMax || !City->Citizens.Contains(Spouse)) { continue; }
+		FPersonHandle Father;
+		float FatherLove = -1.0f;
+		if (CanFather(Spouse)) { Father = Spouse; FatherLove = FamGet(World, H, TEXT("Love"), Spouse); }
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				const FPersonHandle L = Tie.Target.AsPerson();
+				if (!L.IsSet() || L == Spouse || !Tie.HasLabel(TEXT("Lover")) || !CanFather(L)) { continue; }
+				const float Love = Tie.Get(TEXT("Love"));
+				if (Love > FatherLove || (Love == FatherLove && Father != Spouse && L.Index < Father.Index)) { Father = L; FatherLove = Love; }
+			}
+		}
+		if (!Father.IsSet()) { continue; }
 		XWKin::GetChildren(World, H, Kids);
 		if (Kids.Num() < BestKids || (Kids.Num() == BestKids && H.Index < OutMother.Index))
 		{
 			BestKids = Kids.Num();
 			OutMother = H;
-			OutFather = Spouse;
+			OutFather = Father;
 		}
 	}
 	return OutMother.IsSet();
@@ -230,6 +261,7 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	if (!Kid) { return; }
 	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
 	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
+	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogTemp, Log, TEXT("[XW] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
 	if (const FNetNode Family = GetFamily(World, GetLineParent(World, Child)); Family.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Child), FamMemberKind, Family, true, TEXT("Born")); }   // 随的那一方有家族就入（2d）
 
 	// 信仰度：父母对每位神的平均 × ChildFaithShare（只看父母信过的神）
