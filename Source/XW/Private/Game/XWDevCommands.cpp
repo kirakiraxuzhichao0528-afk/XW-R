@@ -3262,6 +3262,25 @@ namespace
 		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Look.Find <feature / terrain / elevation Id...> [#n] [distance]")); return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FWorldMap& Map = World.GetMap();
+		// 神迹：NW 列出这张图上有哪些，NW.<Id> 对到它的锚点格（M-5a）
+		if (Args[0] == TEXT("NW") || Args[0].StartsWith(TEXT("NW.")))
+		{
+			const int32 W = Map.GetGrid().GetWidth();
+			FString List;
+			for (const FLandmarkInstance& L : World.GetGenResult().Landmarks)
+			{
+				if (L.Tiles.Num() == 0) { continue; }
+				List += FString::Printf(TEXT(" %s=%d,%d"), *L.DefId.ToString(), L.Tiles[0] % W, L.Tiles[0] / W);
+				if (L.DefId == FName(*Args[0]) && GEngine && GEngine->GameViewport)
+				{
+					XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], L.Tiles[0] % W, L.Tiles[0] / W);
+					GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), L.Tiles[0] % W, L.Tiles[0] / W, Args.Num() > 1 ? *Args[1] : TEXT("")));
+					return;
+				}
+			}
+			XW_DEV_LOG(TEXT("XW.Look.Find: wonders on this map:%s"), *List);
+			return;
+		}
 		int32 Feature = -1, Terrain = -1, Elevation = -1, Nth = 0;
 		FString Distance;
 		for (const FString& A : Args)
@@ -3426,7 +3445,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "Closes all queued notices. Usage: XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "Saves to a named slot (not the quick save slot). Usage: XW.Dev.Save <slot name>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "Loads a named slot. Usage: XW.Dev.Load <slot name>", DevLoad)
-	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance]", LookFind)
+	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance]", LookFind)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, quasi-god slots used, returns, cost and state of each ability (C-1a); die = the protagonist dies once now to see the return (C-1c); use = use an ability (C-1d). Usage: XW.Protagonist [die | rewind | use <ability Id> [question Id] [person | city | col row]]", ProtagonistShow)

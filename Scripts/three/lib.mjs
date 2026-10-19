@@ -51,10 +51,16 @@ export const PAL = {
 	cypress: [100, 120, 62], fern: [76, 130, 56], fern_dark: [56, 104, 46], charred: [56, 50, 48],           // 深绿 / 岩灰
 	pond: [78, 152, 180], pond_deep: [58, 126, 162], lily: [84, 142, 62], lily_pink: [230, 146, 166],        // 水蓝 / 点缀红
 	tamarisk: [122, 142, 100], tamarisk_pink: [216, 144, 156], thorn: [140, 148, 80], saxaul: [112, 138, 74], // 土黄偏绿 / 点缀红
+	// 天然神迹第二批（M-5a）：盐、粉湖、死海、花岗岩、黄金、巧克力山、漩涡；仍在主色的深浅里，粉与金是点缀
+	salt: [244, 242, 236], salt_shade: [212, 210, 202], pink_lake: [234, 156, 176], pink_deep: [214, 122, 150],
+	deadsea: [156, 216, 208], deadsea_deep: [112, 186, 188], granite_light: [178, 174, 168], tepui: [98, 86, 80],
+	gold: [224, 180, 66], gold_dark: [176, 132, 42], choco: [130, 98, 62], choco_light: [158, 124, 82],
+	sea_dark: [28, 66, 104], sea_mid: [48, 98, 140], foam: [230, 240, 244],
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
+	spring: [150, 236, 222],
 };
-const EMISSIVE = new Set(['lava', 'lava_hot', 'ember']);
+const EMISSIVE = new Set(['lava', 'lava_hot', 'ember', 'spring']);
 
 const _c = new THREE.Color();
 function rgba(name) {
