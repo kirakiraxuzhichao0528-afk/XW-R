@@ -2,21 +2,21 @@
 
 # 骨架 × 系统卡
 
-代码逻辑一线（骨架）与游戏逻辑一线（系统卡）的交叉（`文档框架.md` 4.9）。格子：卡头声明的读写；「旧」= 代码还在用这个骨架要替换掉的旧数 / 旧读法（准则的待改项）；⚠️ = 代码与卡头不一致。
+代码逻辑一线（骨架）与游戏逻辑一线（系统卡）的交叉（`文档框架.md` 4.9）。格子：卡头声明的读写；「旧」= 代码还在用这个骨架要替换掉的旧数 / 旧读法（准则的待改项）；「例外」= 骨架卡 `exempt` 里登记的底层，用到旧数不算违例；⚠️ = 代码与卡头不一致。
 
 ## 骨架
 
-| 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 |
-| --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 10 | 17 |
-| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 15 | 0 |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 |
-| [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 16 | 6 |
-| [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 |
-| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 2 | 41 |
+| 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 10 | 17 | — |
+| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 15 | 0 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
+| [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 16 | 6 | — |
+| [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
+| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 | — |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 2 | 34 | 7 |
 
 ## 交叉表
 
@@ -41,25 +41,25 @@
 | [BASE.Effects](BASE/效果.md) |  | 本身·读写 | 读 |  |  |  |  |  | 旧 |
 | [BASE.Entity](BASE/实体表.md) |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Era](BASE/时代.md) |  |  | 本身·读写 | 读写 |  |  |  |  |  |
-| [BASE.Hex](BASE/六边形网格.md) |  |  |  |  |  |  |  |  | 本身·旧 |
+| [BASE.Hex](BASE/六边形网格.md) |  |  |  |  |  |  |  |  | 本身·例外 |
 | [BASE.Items](BASE/道具.md) |  |  |  |  | 本身 |  |  |  |  |
 | [BASE.Kin](BASE/亲属.md) |  |  |  | 读 |  | 读写 |  |  |  |
-| [BASE.Movement](BASE/移动.md) |  |  |  |  |  |  |  |  | 旧 |
+| [BASE.Movement](BASE/移动.md) |  |  |  |  |  |  |  |  | 例外 |
 | [BASE.Network](BASE/关系网络.md) |  |  |  |  |  | 本身·读 |  |  |  |
 | [BASE.Newspaper](BASE/报纸.md) |  |  |  | 读 |  |  |  |  |  |
 | [BASE.Person](BASE/人.md) |  |  |  |  |  | 旧 |  | 读 |  |
 | [BASE.Relations](BASE/文明关系.md) |  | 写 |  |  |  | 读写 |  |  |  |
 | [BASE.Shell](BASE/游戏流程.md) | 写 |  |  | 读 |  |  |  |  |  |
-| [BASE.Spatial](BASE/空间查询.md) |  | 写 |  |  |  |  |  |  | 读写·旧 |
+| [BASE.Spatial](BASE/空间查询.md) |  | 写 |  |  |  |  |  |  | 读写·例外 |
 | [BASE.Stances](BASE/立场.md) |  |  |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
-| [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 旧 |
-| [BASE.World](BASE/世界状态.md) |  | 旧 | 读 | 写 | 写 | 读 |  | 读 | 旧 |
+| [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 例外 |
+| [BASE.World](BASE/世界状态.md) |  | 旧 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 |  |  | 写 |  |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 读 |  | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |  |  |  |  |  |  | 读 |  | 旧 |
-| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 读·旧 |
+| [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 读·例外 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 | 旧 | 读 | 读·旧 | 旧 |
 | [LAND.Adjacency](LAND/区域相邻加成.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Appeal](LAND/魅力.md) |  |  |  |  |  |  |  |  | 旧 |
@@ -72,7 +72,7 @@
 | [LAND.Improvements](LAND/改良.md) |  | 写·旧 |  |  |  |  |  |  |  |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](LAND/倒戈.md) |  | 旧 | 读 | 写 |  | 读写 |  | 读 | 旧 |
-| [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 旧 |
+| [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 例外 |
 | [LAND.Monsters](LAND/怪物.md) |  |  |  | 写 |  |  |  |  | 旧 |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |  |
 | [LAND.Projects](LAND/区域项目.md) |  |  |  | 写 |  |  |  |  |  |

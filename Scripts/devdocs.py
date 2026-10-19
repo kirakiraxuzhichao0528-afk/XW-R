@@ -465,6 +465,12 @@ def backbone_usage(cards):
 
 def check_backbones(cards, usage, rep):
     bone_ids = {c.id for c in cards if c.kind == 'BONE'}
+    system_ids = {c.id for c in cards if c.kind == 'system'}
+    for b in cards:   # 骨架卡的 exempt：这些系统卡本身就是骨架的底层，用到旧数不算违例（2026-10-19）
+        if b.kind == 'BONE':
+            for eid in b.get('exempt'):
+                if eid not in system_ids:
+                    rep.error(rel(b.path), f'exempt「{eid}」不是已有的系统卡')
     for c in cards:
         if c.kind != 'system':
             continue
@@ -501,13 +507,14 @@ def gen_backbones(cards, usage, here):
     systems = sorted((c for c in cards if c.kind == 'system'), key=lambda c: c.id)
     out = ['# 骨架 × 系统卡\n\n',
            '代码逻辑一线（骨架）与游戏逻辑一线（系统卡）的交叉（`文档框架.md` 4.9）。格子：卡头声明的读写；',
-           '「旧」= 代码还在用这个骨架要替换掉的旧数 / 旧读法（准则的待改项）；⚠️ = 代码与卡头不一致。\n\n',
-           '## 骨架\n\n| 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 |\n| --- | --- | --- | --- | --- | --- |\n']
+           '「旧」= 代码还在用这个骨架要替换掉的旧数 / 旧读法（准则的待改项）；「例外」= 骨架卡 `exempt` 里登记的底层，用到旧数不算违例；⚠️ = 代码与卡头不一致。\n\n',
+           '## 骨架\n\n| 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |\n| --- | --- | --- | --- | --- | --- | --- |\n']
     for b in bones:
         users = sum(1 for c in systems if b.id in parse_backbones(c))
-        legacy = sum(1 for c in systems if '旧' in usage[c.id].get(b.id, set()))
+        exempt = set(b.get('exempt'))
+        legacy = sum(1 for c in systems if '旧' in usage[c.id].get(b.id, set()) and c.id not in exempt)
         out.append(f'| [{b.name}]({link(b, here)}) | `{b.data.get("principle")}` | {b.data.get("status")} | '
-                   f'{"、".join(b.get("overlaps")) or "—"} | {users} | {legacy} |\n')
+                   f'{"、".join(b.get("overlaps")) or "—"} | {users} | {legacy} | {len(exempt) or "—"} |\n')
     out.append('\n## 交叉表\n\n| 系统卡 | ' + ' | '.join(b.name for b in bones) + ' |\n| --- |' + ' --- |' * len(bones) + '\n')
     for c in systems:
         declared = parse_backbones(c)
@@ -520,7 +527,7 @@ def gen_backbones(cards, usage, here):
             if want and set(want) - set(have):
                 cell += f'⚠️{want}'
             if '旧' in used:
-                cell += ('·' if cell else '') + '旧'
+                cell += ('·' if cell else '') + ('例外' if c.id in b.get('exempt') else '旧')
             if c.id in b.get('overlaps'):
                 cell = ('本身·' + cell) if cell else '本身'
             any_cell |= bool(cell)
