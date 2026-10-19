@@ -175,6 +175,7 @@
 | `XWCore:World/BattleZones` | [BASE.Combat](BASE/战斗.md) |
 | `XWCore:World/BehaviorTree` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/Bonds` | [BASE.Bonds](BASE/人际.md) |
+| `XWCore:World/BuildingModifiers` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `XWCore:World/CityBorders` | [LAND.CityGrowth](LAND/城市成长与领土.md) |
 | `XWCore:World/CityDefense` | [BASE.CityDefense](BASE/城市攻防.md) |

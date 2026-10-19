@@ -144,13 +144,10 @@ Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、�
 Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖地で専門家を通算 10 ターン務める必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
-Enum.EBuildingAbility.Default,不明な能力
-Enum.EBuildingAbility.None,なし
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
 Enum.EBuildingPlacementResult.Default,不明な理由
 Enum.EBuildingPlacementResult.InvalidDistrict,区域が無効
 Enum.EBuildingPlacementResult.MissingPrerequisite,前提の建物がない
-Enum.EBuildingPlacementResult.MutexConflict,この都市にはすでに同類の別の建物がある
 Enum.EBuildingPlacementResult.Ok,建てられる
 Enum.EBuildingPlacementResult.UnknownBuilding,その建物はない
 Enum.EBuildingPlacementResult.WrongDistrictType,この区域には建てられない

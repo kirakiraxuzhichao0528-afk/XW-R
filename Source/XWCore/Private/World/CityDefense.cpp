@@ -79,18 +79,8 @@ FPersonHandle GetShooter(const FXWWorld& World, FCityHandle City)
 
 float GetWallReduction(const FXWWorld& World, FCityHandle City)
 {
-	TArray<FDistrictHandle> Districts;
-	World.GetDistricts().GetDistrictsOf(City, Districts);
-	float Best = 0.0f;
-	for (FDistrictHandle D : Districts)
-	{
-		const FDistrict* District = World.GetDistricts().Find(D);
-		if (!District) { continue; }
-		for (const FDistrictBuilding& B : District->Buildings)
-		{
-			if (const FBuildingDef* Def = XWBuilding::Find(B.Id)) { Best = FMath::Max(Best, Def->WallDamageReductionPercent); }
-		}
-	}
+	// 城墙各级取最高（效果骨架的 Max 叠法，3d-3）
+	float Best = XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReduction"), 0.0f);
 	// 信条 · 石基（ER-6-11f b2）：只对本来有城墙的城加 —— 有没有城墙决定城能不能出手
 	if (Best > 0.0f)
 	{

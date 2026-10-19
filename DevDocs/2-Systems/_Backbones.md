@@ -9,7 +9,7 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 10 | 17 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 14 | 16 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 15 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](AGENT/安抚物.md) |  |  |  |  | 读 |  |  |  |  |
 | [AGENT.Decrees](AGENT/神令.md) |  | 旧 |  |  |  |  |  |  |  |
-| [AGENT.Equipment](AGENT/装备与打造.md) |  |  |  | 写 | 读写 |  |  | 读 | 旧 |
+| [AGENT.Equipment](AGENT/装备与打造.md) |  | 读 |  | 写 | 读写 |  |  | 读 | 旧 |
 | [AGENT.Obedience](AGENT/听令.md) |  |  |  |  |  | 读写 |  |  | 旧 |
 | [AGENT.Protagonist](AGENT/主角能力.md) |  | 旧 |  | 写 |  |  |  |  | 旧 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) |  | 旧 |  | 旧 | 读写 |  |  |  | 旧 |
@@ -34,7 +34,7 @@
 | [AGENT.Truth](AGENT/真理问答.md) |  |  | 读 |  |  |  |  |  | 旧 |
 | [BASE.Bonds](BASE/人际.md) |  |  |  | 读 |  | 本身·读写 |  |  | 旧 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) |  |  |  | 本身·读写·旧 |  |  |  |  |  |
-| [BASE.CityDefense](BASE/城市攻防.md) |  | 写·旧 | 读 | 写 | 读写 |  |  |  | 旧 |
+| [BASE.CityDefense](BASE/城市攻防.md) |  | 读写·旧 | 读 | 写 | 读写 |  |  |  | 旧 |
 | [BASE.Combat](BASE/战斗.md) |  | 读写·旧 |  | 写·旧 | 读写 |  |  | 读 | 旧 |
 | [BASE.CombatState](BASE/交战状态与数值.md) |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Data](BASE/数据与参数.md) |  |  |  |  |  | 旧 |  | 旧 |  |
@@ -54,7 +54,7 @@
 | [BASE.Stances](BASE/立场.md) |  |  |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 例外 |
-| [BASE.World](BASE/世界状态.md) |  | 旧 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
+| [BASE.World](BASE/世界状态.md) |  | 读·旧 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 |  |  | 写 |  |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 读 |  | 本身 |  | 旧 |
@@ -66,17 +66,17 @@
 | [LAND.City](LAND/城市.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.CityGrowth](LAND/城市成长与领土.md) |  | 旧 |  |  | 写 |  |  |  | 旧 |
 | [LAND.Diplomacy](LAND/外交.md) |  |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
-| [LAND.Districts](LAND/区域与建筑.md) |  | 旧 |  |  |  |  |  |  | 旧 |
+| [LAND.Districts](LAND/区域与建筑.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Family](LAND/家族.md) | 读写 |  |  | 读写 |  | 读写 |  |  |  |
 | [LAND.Governor](LAND/王与城主.md) |  |  |  | 写 |  |  |  |  |  |
 | [LAND.Improvements](LAND/改良.md) |  | 写·旧 |  |  |  |  |  |  |  |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  |  | 旧 |
-| [LAND.Loyalty](LAND/倒戈.md) |  | 旧 | 读 | 写 |  | 读写 |  | 读 | 旧 |
+| [LAND.Loyalty](LAND/倒戈.md) |  | 读写·旧 | 读 | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 例外 |
 | [LAND.Monsters](LAND/怪物.md) |  |  |  | 写 |  |  |  |  | 旧 |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |  |
 | [LAND.Projects](LAND/区域项目.md) |  |  |  | 写 |  |  |  |  |  |
-| [LAND.Serenity](LAND/民心.md) |  | 旧 |  | 写 |  | 读写 |  |  |  |
+| [LAND.Serenity](LAND/民心.md) |  | 读·旧 |  | 写 |  | 读写 |  |  |  |
 | [LAND.TileActions](LAND/地块动作.md) |  |  | 读 |  |  |  |  |  |  |
 | [LAND.Trade](LAND/商路.md) |  | 旧 |  | 写 |  |  |  |  |  |
 | [LAND.Wonders](LAND/构筑神迹.md) |  |  |  | 写 |  |  |  |  | 旧 |

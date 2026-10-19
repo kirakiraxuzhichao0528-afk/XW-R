@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/Network.h"
 #include "Core/XWData.h"
@@ -183,11 +184,9 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	Out.FromLuxuries = GetCivilizationLuxurySerenity(City->Civilization, World);
 
 	// 本城建筑
-	Out.FromBuildings = World.GetDistricts().GetCityBuildingSerenity(CityHandle);
+	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 3d-3 起走效果骨架
 
-	// ⭐ 别的城投射过来的（`EffectRange` + `RangedSerenity`）
-	Out.FromRanged = World.GetDistricts().GetRangedSerenityFor(
-		CityHandle, World.GetCities(), World.GetGrid());
+	// 别的城投射过来的：建筑表的范围列 3d-3 删了（没有楼在用），以后范围加成走空间骨架的 Within 条件；FromRanged 暂时恒 0
 
 	// ⭐ 构筑神迹（2026-09-26，ER-6-9）
 	Out.FromWonders = XWWonder::GetCitySerenity(World, CityHandle);

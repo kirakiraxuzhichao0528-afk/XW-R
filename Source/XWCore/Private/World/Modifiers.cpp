@@ -404,6 +404,16 @@ float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, 
 	return Get(World, Target, Effect).Apply(Base);
 }
 
+FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
+{
+	FYields Out;
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	{
+		Out.Values[Y] = Apply(World, Target, FName(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+	}
+	return Out;
+}
+
 void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines)
 {
 	const FModifierEffectDef* Def = FindEffect(Effect);

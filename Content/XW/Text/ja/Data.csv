@@ -931,6 +931,8 @@ ModifierEffects.TradeRouteGold.Name,交易路ごとの金貨
 ModifierEffects.TradeRoutePct.Name,交易路の収入
 ModifierEffects.SpecialistSlots.Name,専門家の枠
 ModifierEffects.StorageSlots.Name,倉庫の枠
+ModifierEffects.SkillResearchPoints.Name,術式研究ポイント
+ModifierEffects.CraftTier.Name,鍛造の最低品級（1 = 並）
 ModifierEffects.StrategicCapacity.Name,戦略資源の上限
 ModifierEffects.VisionRadius.Name,都市の視界半径
 ModifierEffects.OutputWastePct.Name,産出の損耗

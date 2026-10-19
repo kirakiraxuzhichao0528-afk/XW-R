@@ -157,14 +157,11 @@ Enum.EBreakthroughResult.NotServed,侍奉不够：要在圣地当专家累计满
 Enum.EBreakthroughResult.NotGazed,没有被主信的神注视过
 Enum.EBreakthroughResult.GazerNotBelieved,被别的神注视过，但主信的不是那位：要先改信
 
-Enum.EBuildingAbility.Default,未知能力
-Enum.EBuildingAbility.None,无
 
 Enum.EBuildingPlacementResult.AlreadyBuilt,已经建过了
 Enum.EBuildingPlacementResult.Default,未知原因
 Enum.EBuildingPlacementResult.InvalidDistrict,区域无效
 Enum.EBuildingPlacementResult.MissingPrerequisite,缺少前置建筑
-Enum.EBuildingPlacementResult.MutexConflict,这座城已经有同类的另一栋了
 Enum.EBuildingPlacementResult.Ok,可以建造
 Enum.EBuildingPlacementResult.UnknownBuilding,没有这种建筑
 Enum.EBuildingPlacementResult.WrongDistrictType,不能建在这种区域上

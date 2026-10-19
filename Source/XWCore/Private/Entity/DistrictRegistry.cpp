@@ -401,34 +401,6 @@ EBuildingPlacementResult FDistrictRegistry::CanAddBuilding(FDistrictHandle Handl
 		return EBuildingPlacementResult::AlreadyBuilt;
 	}
 
-	// --- ⭐⭐ 互斥组：同组的楼**一座城只能有一栋**（BD-1-1）---
-	//
-	//   ⚠️⚠️ 作用域是**城**不是区域 —— 参照文档第四节：食品市场 / 购物商场
-	//      的限制是城市级，⭐ **不能通过第二个社区绕开**。
-	//   ⭐ 所以这里从 `District->City` 出发扫全城，而不是只看本区域。
-	//
-	//   ⚠️ 不看死活 —— ⭐ BD-1-0 之后建筑**没有死活**，在就是在。
-	if (!Def->MutexGroup.IsNone())
-	{
-		TArray<FDistrictHandle> CityDistricts;
-		GetDistrictsOf(District->City, CityDistricts);
-
-		for (FDistrictHandle OtherHandle : CityDistricts)
-		{
-			const FDistrict* Other = Districts.Find(OtherHandle);
-			if (!Other) { continue; }
-
-			for (const FDistrictBuilding& Building : Other->Buildings)
-			{
-				const FBuildingDef* OtherDef = XWBuilding::Find(Building.Id);
-				if (OtherDef && OtherDef->MutexGroup == Def->MutexGroup)
-				{
-					return EBuildingPlacementResult::MutexConflict;
-				}
-			}
-		}
-	}
-
 	// ⚠️ 前置必须在**同一个区域**上 —— 别的城的图书馆不算数
 	if (!Def->Prerequisite.IsNone()
 		&& !District->HasBuilding(Def->Prerequisite))
@@ -523,127 +495,6 @@ static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle Cit
 	}
 }
 
-FYields FDistrictRegistry::GetCityBuildingYields(FCityHandle City) const
-{
-	FYields Total;
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.Yields;
-		});
-	return Total;
-}
-
-float FDistrictRegistry::GetCityBuildingSerenity(FCityHandle City) const
-{
-	float Total = 0.0f;
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.Serenity;
-		});
-	return Total;
-}
-
-float FDistrictRegistry::GetCityBuildingIdentity(FCityHandle City) const
-{
-	float Total = 0.0f;
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.IdentityPerYear;
-		});
-	return Total;
-}
-
-float FDistrictRegistry::GetCityBuildingCultureWhenUndivided(FCityHandle City) const
-{
-	float Total = 0.0f;
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.CultureWhenUndivided;
-		});
-	return Total;
-}
-
-float FDistrictRegistry::GetRangedSerenityFor(FCityHandle City,
-	const FCityRegistry& Cities, const FHexGrid& Grid) const
-{
-	float Serenity = 0.0f;
-	GetRangedYieldsFor(City, Cities, Grid, &Serenity);
-	return Serenity;
-}
-
-FYields FDistrictRegistry::GetRangedYieldsFor(FCityHandle City,
-	const FCityRegistry& Cities, const FHexGrid& Grid, float* OutSerenity) const
-{
-	FYields Total;
-	if (OutSerenity) { *OutSerenity = 0.0f; }
-
-	const FCity* Target = Cities.Find(City);
-	if (!Target || Target->CenterTile == INDEX_NONE)
-	{
-		return Total;
-	}
-
-	// ⚠️ 防叠加：**同一种楼只算一份**（参照文档第五节）。
-	//    ⭐ 同一种楼的 `RangedYields` 是建筑定义里的同一个常数，
-	//       所以"取最强的一份"与"只算一次"在这里是同一件事。
-	TSet<FName> Counted;
-
-	TArray<FDistrictHandle> AllHandles;
-	GetAllDistricts(AllHandles);
-
-	// ⚠️ 按槽位顺序遍历 —— ⭐ 确定性，不按哈希
-	for (FDistrictHandle Handle : AllHandles)
-	{
-		const FDistrict* Source = Districts.Find(Handle);
-		if (!Source || Source->TileIndex == INDEX_NONE) { continue; }
-
-		// ⚠️ **只收同文明的投射**（2026-09-20 用户定）——
-		//    ⭐ 文明6 的工厂也只给自己的城。
-		const FCity* SourceCity = Cities.Find(Source->City);
-		if (!SourceCity || SourceCity->Civilization != Target->Civilization)
-		{
-			continue;
-		}
-
-		for (const FDistrictBuilding& Building : Source->Buildings)
-		{
-			const FBuildingDef* Def = XWBuilding::Find(Building.Id);
-			if (!Def || Def->EffectRange <= 0) { continue; }
-			if (Counted.Contains(Building.Id)) { continue; }
-
-			// ⚠️⚠️ 测距两端 = **源区域所在的格** → **本城的市中心格**，
-			//    ⭐ 不是两座市中心之间（参照文档第五节第 4 条）。
-			if (Grid.GetDistance(Source->TileIndex, Target->CenterTile) > Def->EffectRange)
-			{
-				continue;
-			}
-
-			Counted.Add(Building.Id);
-			Total += Def->RangedYields;
-			if (OutSerenity) { *OutSerenity += Def->RangedSerenity; }
-		}
-	}
-
-	return Total;
-}
-
-bool FDistrictRegistry::CityHasAbility(FCityHandle City, EBuildingAbility Ability) const
-{
-	if (Ability == EBuildingAbility::None) { return false; }
-
-	bool bFound = false;
-	ForEachBuildingOf(*this, City,
-		[&bFound, Ability](const FDistrict&, const FBuildingDef& Def)
-		{
-			if (Def.Abilities.Contains(Ability)) { bFound = true; }
-		});
-	return bFound;
-}
-
 int32 FDistrictRegistry::GetCitySpecialistCount(FCityHandle City) const
 {
 	int32 Total = 0;
@@ -657,17 +508,6 @@ int32 FDistrictRegistry::GetCitySpecialistCount(FCityHandle City) const
 			Total += FMath::Min(District->Specialists.Num(), GetSpecialistSlots(Handle));
 		}
 	}
-	return Total;
-}
-
-float FDistrictRegistry::GetCityBuildingHousing(FCityHandle City) const
-{
-	float Total = 0.0f;
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.Housing;
-		});
 	return Total;
 }
 
@@ -704,18 +544,6 @@ float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 			Total += Def.GoldMaintenance;
 		});
 	return Total;
-}
-
-void FDistrictRegistry::AddCityPointsPerTurn(FCityHandle City, TMap<FName, float>& InOutPoints) const
-{
-	ForEachBuildingOf(*this, City,
-		[&InOutPoints](const FDistrict&, const FBuildingDef& Def)
-		{
-			for (const FBuildingPointGain& Gain : Def.PointsPerTurn)
-			{
-				InOutPoints.FindOrAdd(Gain.PointId) += Gain.PerTurn;
-			}
-		});
 }
 
 // ---------------------------------------------------------------------------
@@ -835,20 +663,6 @@ FDistrictHandle FDistrictRegistry::GetSpecialistDistrict(FPersonHandle Person) c
 		}
 	}
 	return FDistrictHandle();
-}
-
-int32 FDistrictRegistry::GetCityAppeasementSlots(FCityHandle City) const
-{
-	int32 Total = 0;
-
-	// ⚠️ 目前只有宫殿提供格子。
-	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			Total += Def.StorageSlots;
-		});
-
-	return Total;
 }
 
 FDistrictHandle FDistrictRegistry::AddPrebuiltDistrict(FDistrict&& District)

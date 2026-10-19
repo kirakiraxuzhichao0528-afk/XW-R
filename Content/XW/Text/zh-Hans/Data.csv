@@ -986,6 +986,8 @@ ModifierEffects.TradeRouteGold.Name,每条商路金币
 ModifierEffects.TradeRoutePct.Name,商路收入
 ModifierEffects.SpecialistSlots.Name,专家岗位
 ModifierEffects.StorageSlots.Name,仓库格
+ModifierEffects.SkillResearchPoints.Name,术式研究点数
+ModifierEffects.CraftTier.Name,打造保底品级（1 = 普通）
 ModifierEffects.StrategicCapacity.Name,战略资源上限
 ModifierEffects.VisionRadius.Name,城的视野半径
 ModifierEffects.OutputWastePct.Name,产出损耗

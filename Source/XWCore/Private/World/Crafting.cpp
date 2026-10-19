@@ -6,6 +6,7 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Entity/BuildingTypes.h"
+#include "World/Modifiers.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
@@ -113,12 +114,9 @@ int32 GetBaseTier(const FXWWorld& World, FDistrictHandle DistrictHandle)
 {
 	const FDistrict* District = World.GetDistricts().Find(DistrictHandle);
 	if (!District) { return INDEX_NONE; }
-	int32 Max = 0;
-	for (const FDistrictBuilding& B : District->Buildings)
-	{
-		if (const FBuildingDef* Def = XWBuilding::Find(B.Id)) { Max = FMath::Max(Max, (int32)Def->MaxCraftTier); }
-	}
-	return Max > 0 ? Max - 1 : INDEX_NONE;   // MaxCraftTier 1 = 普通（0 号档）
+	// 效果「打造保底品级」CraftTier（城，取最高；3d-3 起走效果骨架）
+	const int32 Max = FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCity(District->City), TEXT("CraftTier"), 0.0f));
+	return Max > 0 ? Max - 1 : INDEX_NONE;   // CraftTier 1 = 普通（0 号档）
 }
 
 ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle District, const FCraftOrder& Order)

@@ -13,6 +13,7 @@
 #include "Progress/PolicyContent.h"
 #include "Progress/ProgressTree.h"
 #include "Entity/BuildingTypes.h"
+#include "World/BuildingModifiers.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/SpecialistTypes.h"
 #include "World/CityYields.h"
@@ -403,14 +404,14 @@ namespace
 			if (C.Verb != ECommandVerb::EnqueueBuilding) { continue; }
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
 			if (!Def || Def->ProductionCost <= 0.0f) { continue; }
-			float Value = YieldValue(Def->Yields, Civ) + Def->Housing * HousingWeight;
+			float Value = YieldValue(XWBuildingModifiers::GetOwnYields(Def->Id), Civ) + XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("Housing")) * HousingWeight;
 			FString Why = XWText::Fmt(TEXT("Rule.Why.BuildingValue"), TEXT("Building"), FText::FromString(Def->DisplayName), TEXT("Value"), XWText::Num(Value, 1));
-			if (bThreat && Def->WallDamageReductionPercent > 0.0f)
+			if (bThreat && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("WallReduction")) > 0.0f)
 			{
 				Value += XWAIRules::GetThreshold(TEXT("WallBonus"), Civ);
 				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
 			}
-			if (bHousingTight && Def->Housing > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
+			if (bHousingTight && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("Housing")) > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
 			Consider(C, Value / Def->ProductionCost, Why);
 		}
 
@@ -470,7 +471,7 @@ namespace
 		{
 			if (C.Verb != ECommandVerb::Purchase || C.Slot != (int32)EPurchaseCurrency::Gold) { continue; }
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
-			if (Def && Def->WallDamageReductionPercent > 0.0f)
+			if (Def && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("WallReduction")) > 0.0f)
 			{
 				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.BuyUnderThreat"), TEXT("Item"), FText::FromString(Def->DisplayName)));
 				return;

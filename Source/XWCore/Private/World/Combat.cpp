@@ -11,6 +11,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
 #include "Entity/BuildingTypes.h"
+#include "World/Modifiers.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
@@ -474,28 +475,12 @@ static FCityHandle GetOwnCityOf(const FXWWorld& World, FPersonHandle Handle, con
 }
 
 /**
- * 这座城的征兵速度：城里英灵场上最好那栋密修所的 `DivinityRecoveryBonus`（远古密修所 20）。
- * 0 = 这座城没有英灵场或没有密修所 —— 伤兵不回、也不征兵（用户 2026-09-26 定）。
+ * 这座城的征兵速度：效果「神性回补」`DivinityRecovery`（各级密修所取最高，远古密修所 20；3d-3 起走效果骨架）。
+ * 0 = 这座城没有密修所 —— 伤兵不回、也不征兵（用户 2026-09-26 定）。
  */
 static float GetRecruitRate(const FXWWorld& World, FCityHandle CityHandle)
 {
-	float Best = 0.0f;
-	TArray<FDistrictHandle> Handles;
-	World.GetDistricts().GetDistrictsOf(CityHandle, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = World.GetDistricts().Find(Handle);
-		if (!District || District->Type != EDistrictType::Encampment) { continue; }
-
-		for (const FDistrictBuilding& Building : District->Buildings)
-		{
-			if (const FBuildingDef* Def = XWBuilding::Find(Building.Id))
-			{
-				Best = FMath::Max(Best, Def->DivinityRecoveryBonus);
-			}
-		}
-	}
-	return Best;
+	return XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DivinityRecovery"), 0.0f);
 }
 
 void TickRecovery(FXWWorld& World)

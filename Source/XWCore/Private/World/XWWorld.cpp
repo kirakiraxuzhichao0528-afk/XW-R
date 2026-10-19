@@ -32,6 +32,7 @@
 #include "Entity/GodTypes.h"
 #include "World/DivineState.h"
 #include "World/Loyalty.h"
+#include "World/Modifiers.h"
 #include "World/Pantheon.h"
 #include "World/Governor.h"
 #include "World/Projects.h"
@@ -1706,7 +1707,7 @@ float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
 	if (!CityData) { return 0.0f; }
 	// ⚠️ 宫殿的住房也在建筑那一份里 —— 别再单独加一次
 	float Housing = CityData->BaseHousing
-		+ Districts.GetCityBuildingHousing(CityHandle)
+		+ XWModifiers::Apply(*this, FModifierTarget::OfCity(CityHandle), TEXT("Housing"), 0.0f)   // 建筑（3d-3 起走效果骨架）
 		+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
 		+ GetCityImprovementHousing(CityHandle)
 		+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
@@ -1774,8 +1775,8 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- 建筑 ---
-	Total += Districts.GetCityBuildingYields(City);
+	// --- 建筑（3d-3 起走效果骨架：`Buildings.csv` 的 Effects，含旧日方尖碑「全城不分心 +1 文化」）---
+	Total += XWModifiers::GetYields(*this, FModifierTarget::OfCity(City));
 
 	// ⭐ 构筑神迹（2026-09-26，ER-6-9）：自带的 + 工作格上的加成
 	Total += XWWonder::GetCityYields(*this, City);
@@ -1822,19 +1823,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			Total += Best;
 		}
 	}
-
-	// --- 建筑：全城没有人倒向别国时的额外文化（旧日方尖碑 +1；原「忠诚度满时」，重做落地 1e-2b）---
-	if (const float Undivided = Districts.GetCityBuildingCultureWhenUndivided(City); Undivided > 0.0f && XWLoyalty::Poll(City, *this).Share <= 0.0f)
-	{
-		Total.Values[(int32)EYieldType::Culture] += Undivided;
-	}
-
-	// --- ⭐⭐ 别的城投射过来的产出（BD-1-3）---
-	//
-	//   ⚠️ 与上一行**是两件事**：那一行只算本城的楼，这一行扫全图找
-	//      覆盖得到这里的楼（文明6 的工厂 6 格、水族馆 9 格那一类）。
-	//   ⏳ BD-1 阶段全表 `EffectRange = 0`，这一行恒加 0。
-	Total += Districts.GetRangedYieldsFor(City, Cities, GetGrid());
 
 	// --- ⭐⭐ 专家（M6.3-2a 补债）---
 	//

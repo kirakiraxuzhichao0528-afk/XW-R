@@ -7,6 +7,7 @@
 
 #include "Core/XWData.h"
 #include "Entity/BuildingTypes.h"
+#include "World/BuildingModifiers.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -106,7 +107,7 @@ namespace
 			Out.Text = XWText::Str(TEXT("StarChart.UnlockDistrict"));
 			break;
 		case EUnlockType::Building:
-			if (const FBuildingDef* D = XWBuilding::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockBuilding"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }
+			if (const FBuildingDef* D = XWBuilding::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockBuilding"), TEXT("Yields"), FText::FromString(XWData::FormatYields(XWBuildingModifiers::GetOwnYields(D->Id)))); }
 			break;
 		case EUnlockType::Improvement:
 			if (const FImprovementDef* D = XWImprovements::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockImprovement"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }

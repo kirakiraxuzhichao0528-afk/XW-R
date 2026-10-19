@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Loyalty.h"
+#include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/Chronicle.h"
 #include "World/CityDefense.h"
@@ -269,7 +270,7 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	FCityCare Care;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Care; }
-	Care.Buildings = World.GetDistricts().GetCityBuildingIdentity(CityHandle);   // 旧日方尖碑
+	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f);   // 旧日方尖碑（3d-3 起走效果骨架）
 	Care.Governance = XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityIdentity, World)   // 头人「本城」、驻军守城「有守军」，都按城主缩放
 		+ (HasDefender(*City, World) ? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonIdentity, World) : 0.0f);
 	Care.Creeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityIdentity"));   // 黄衣之下、蛰伏 2B
@@ -447,6 +448,16 @@ void TickYearJudge(FXWWorld& World)
 	{
 		Disband(World, C);
 	}
+}
+
+namespace
+{
+	/** 效果骨架的条件「不分心」：全城没有人倒向别国（旧日方尖碑 +1 文化；3d-3 由建筑表的 CultureWhenUndivided 改来） */
+	bool LoyaltyCondUndivided(const FXWWorld& World, const FModifierTarget& Target, FName)
+	{
+		return Target.City.IsSet() && Poll(Target.City, World).Share <= 0.0f;
+	}
+	FXWModifierConditionRegistrar GLoyaltyUndivided(TEXT("Undivided"), &LoyaltyCondUndivided, ModifierRangeBit(EModifierScope::City), false);
 }
 
 } // namespace XWLoyalty

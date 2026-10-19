@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/YieldTypes.h"
 
 class FXWWorld;
 
@@ -129,6 +130,8 @@ namespace XWModifiers
 	XWCORE_API FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect);
 	/** 基础值套上加成 */
 	XWCORE_API float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base);
+	/** `Yield.*` 各项（点数）合起来（3d-3：城市产出里建筑那一份从这里读） */
+	XWCORE_API FYields GetYields(const FXWWorld& World, const FModifierTarget& Target);
 	/** 每一笔从哪来：来源、数值、条件、满没满足（界面提示、开发命令用） */
 	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);
 	/** 一条条件此刻成不成立 */

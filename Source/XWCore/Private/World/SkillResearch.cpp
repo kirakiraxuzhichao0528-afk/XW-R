@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Entity/BuildingTypes.h"
+#include "World/Modifiers.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -110,7 +111,11 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 	World.GetCities().GetCitiesOf(CivHandle, OwnedCities);
 	for (FCityHandle City : OwnedCities)
 	{
-		World.GetDistricts().AddCityPointsPerTurn(City, Civ->Points);
+		// 效果「术式研究点数」（3d-3 起走效果骨架；原建筑表 Points 列）
+		if (const float Gain = XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("SkillResearchPoints"), 0.0f); Gain > 0.0f)
+		{
+			Civ->Points.FindOrAdd(ResearchPointId) += Gain;
+		}
 	}
 
 	// --- 按顺序解开：够就解，不够就停（不跳着解便宜的） ---

@@ -126,58 +126,10 @@ public:
 	bool RemoveBuilding(FDistrictHandle District, FName BuildingId);
 
 	// --- 汇总（这些都要遍历建筑，所以收在注册表里） ---------------------
-
-	/** 这座城所有建筑提供的产出之和。⚠️ **只算本城的楼** */
-	FYields GetCityBuildingYields(FCityHandle City) const;
-
-	/**
-	 * ⭐⭐ **别的城**投射到这座城的产出（BD-1-3）。
-	 *
-	 * ⚠️⚠️ 与 `GetCityBuildingYields` **是两件事，不要合并**：
-	 *    那一个只看本城的楼，这一个要扫全图找覆盖得到这里的楼。
-	 *
-	 * 【⭐ 规则】
-	 *   · 测距两端 = **源建筑所在的区域格** → **本城的市中心格**
-	 *   · ⚠️ **只收同文明的投射**（2026-09-20 用户定）
-	 *   · ⚠️ 防叠加：同一种楼**只算最强的一份**
-	 *   · ⭐ 源建筑所在的城**自己也在范围内**（距离 0），所以近处的城照样收得到
-	 *
-	 * ⏳ 性能：`O(全图区域数)` per city per turn。⚠️ 城多了要加空间索引，
-	 *    ⭐ 现在只有几座城，先直算（BD-1 阶段全表 `EffectRange = 0`，连循环体都不进）。
-	 *
-	 */
-	FYields GetRangedYieldsFor(FCityHandle City, const FCityRegistry& Cities,
-		const FHexGrid& Grid, float* OutSerenity = nullptr) const;
-
-	/** ⭐ 这座城**自己的**建筑提供的安宁度之和（🔗 旧 H-98）*/
-	float GetCityBuildingSerenity(FCityHandle City) const;
-
-	/** 这座城自己的建筑每年给本城的人的认同之和（`FBuildingDef::IdentityPerYear`） */
-	float GetCityBuildingIdentity(FCityHandle City) const;
-
-	/** 全城没有人倒向别国时，建筑额外给的文化之和（`FBuildingDef::CultureWhenUndivided`） */
-	float GetCityBuildingCultureWhenUndivided(FCityHandle City) const;
-
-	/**
-	 * ⭐ 别的城投射到这座城的**安宁度**（`EffectRange` + `RangedSerenity`）。
-	 * ⚠️ 规则同 `GetRangedYieldsFor`：只收同文明、同一种楼只算一份。
-	 */
-	float GetRangedSerenityFor(FCityHandle City, const FCityRegistry& Cities,
-		const FHexGrid& Grid) const;
-
-	/**
-	 * ⭐⭐ 这座城有没有某项**能力**（BD-1-2）。
-	 *
-	 * ⚠️⚠️ **BD-1 阶段恒返回 false** —— 没有一栋楼填了 `Abilities`。
-	 *    ⭐ 这是预期行为，第一个真消费者在 BD-4-3（🔗 旧 H-49 的征兵尾巴）。
-	 */
-	bool CityHasAbility(FCityHandle City, EBuildingAbility Ability) const;
+	// 3d-3（2026-10-20）：建筑给城的加成（产出、住房、安宁、认同……）改由效果骨架读（`World/BuildingModifiers`），这里只剩专家与维护费
 
 	/** ⭐ 这座城一共有几个专家在岗 —— 给面板与长跑观测用 */
 	int32 GetCitySpecialistCount(FCityHandle City) const;
-
-	/** 这座城所有建筑提供的住房之和 */
-	float GetCityBuildingHousing(FCityHandle City) const;
 
 	/**
 	 * ⭐ 这座城所有**区域**提供的住房之和（2026-09-11 补）。
@@ -186,14 +138,8 @@ public:
 	float GetCityDistrictHousing(FCityHandle City, const FWorldMap& Map) const;
 
 
-	/** ⭐ 这座城一共有几个**安抚物格子**（目前只有宫殿提供） */
-	int32 GetCityAppeasementSlots(FCityHandle City) const;
-
 	/** ⭐ 这座城每回合的金币维护费（L3-2） */
 	float GetCityGoldMaintenance(FCityHandle City) const;
-
-	/** 把这座城所有建筑的每回合点数（`FBuildingDef::PointsPerTurn`）加进 InOutPoints（ER-6-11a） */
-	void AddCityPointsPerTurn(FCityHandle City, TMap<FName, float>& InOutPoints) const;
 
 	// --- 专家岗 ---------------------------------------------------------
 
