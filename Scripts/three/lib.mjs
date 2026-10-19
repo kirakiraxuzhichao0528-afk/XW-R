@@ -30,6 +30,14 @@ export const PAL = {
 	chalk_shade: [212, 210, 200], karst_dark: [104, 108, 100], bone_shade: [190, 184, 164], danxia_cap: [150, 82, 62],
 	thatch_dark: [150, 126, 70], sod_dark: [72, 98, 46], log_end: [176, 136, 90], adobe_light: [226, 194, 150],
 	steam_shade: [204, 208, 212], sulfur_dark: [176, 150, 48], ice_deep: [120, 172, 205],
+	// 地被（M-3d）：比各自地表（T_XWTerrainPalette）稍亮或稍暗一点，贴着地面不抢眼
+	grass: [96, 146, 60], grass_dark: [70, 112, 48], grass_light: [132, 172, 80], clover: [84, 136, 58],
+	flower_white: [240, 236, 222], flower_yellow: [236, 204, 72], flower_purple: [160, 112, 196], flower_red: [212, 84, 72],
+	dry_grass: [186, 172, 96], dry_grass_light: [212, 196, 120], dry_grass_dark: [150, 138, 74],
+	sand_light: [230, 210, 160], sand_dark: [188, 160, 112], pebble: [150, 136, 118], pebble_light: [182, 170, 152],
+	cactus: [94, 140, 84], cactus_dark: [70, 108, 64], twig: [128, 100, 70],
+	moss: [104, 122, 70], moss_dark: [80, 96, 56], lichen: [180, 186, 104], shrub: [74, 92, 58],
+	snow_shadow: [206, 216, 234],
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
 };

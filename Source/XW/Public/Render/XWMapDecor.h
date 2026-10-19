@@ -11,7 +11,7 @@
  * | 项 | 说明 |
  * | --- | --- |
  * | 数据 | `Content/XW/Data/MapDecor.csv` |
- * | Kind | Feature（地貌，Id = `EFeatureType` 英文 Id）/ Relief（起伏，Id = Hills / Mountains） |
+ * | Kind | Feature（地貌，Id = `EFeatureType` 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（地被，Id = `ETerrainType` 英文 Id；低模地图美术 M-3d，美术总纲 A1-07：不高过 15 厘米、成团撒） |
  * | Terrain | 空 = 任何地形；填了只对那种地形。同一种 Id 有地形专属的行优先 |
  * | Models | `;` 隔开，相对 `/Game/XW/`；`模型@倍数` 让这个模型在行的缩放上再乘一个数（同一行里树和灌木高矮不同）；`KayKit/Decoration/` 下的套 KayKit 装饰材质，其余用模型自带的 |
  * | 改完 | `XW.Data.Reload`，下一次建图生效 |
@@ -19,6 +19,7 @@
 struct FXWMapDecorRow
 {
 	bool bRelief = false;
+	bool bGround = false;   // 地被：按地形撒，只在镜头附近画
 	FName Id;
 	bool bAnyTerrain = true;
 	ETerrainType Terrain = ETerrainType::Grassland;
@@ -38,4 +39,7 @@ namespace XWMapDecor
 
 	/** 起伏用哪一行（平地返回 nullptr） */
 	const FXWMapDecorRow* FindRelief(EElevationType Elevation, ETerrainType Terrain);
+
+	/** 这种地形的地被行；没有返回 nullptr */
+	const FXWMapDecorRow* FindGround(ETerrainType Terrain);
 }

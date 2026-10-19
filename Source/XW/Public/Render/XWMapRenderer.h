@@ -206,6 +206,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表交界扰动（厘米）", ClampMin = "0"))
 	float TerrainEdgeNoiseCm = 22.0f;
 
+	/**
+	 * 地被（低模地图美术 M-3d）：`MapDecor.csv` 的 Ground 行按地形每格撒几处小景；只在镜头附近画——
+	 * 实例离镜头超过这个距离就不画（全图两万多格陆地，全画几十万个实例）；不投影子（小、多，影子只添开销）
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地被可见距离（厘米）", ClampMin = "0"))
+	float GroundDecorCullCm = 6000.0f;
+
 	/** 风格化地表：格线浓度（0 = 不画） */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表格线浓度", ClampMin = "0", ClampMax = "1"))
 	float TerrainGridAlpha = 0.12f;

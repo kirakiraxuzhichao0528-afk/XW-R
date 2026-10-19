@@ -48,9 +48,16 @@ namespace
 				for (int32 F = 1; F < (int32)EFeatureType::Num; ++F) { bFound |= Id == GetFeatureId((EFeatureType)F); }
 				if (!bFound) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such feature: ") + Id); continue; }
 			}
+			else if (Kind == TEXT("Ground"))
+			{
+				R.bGround = true;
+				bool bFound = false;
+				for (int32 K = 0; K < (int32)ETerrainType::Num; ++K) { bFound |= Id == GetTerrainId((ETerrainType)K); }
+				if (!bFound) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" ground Id must be a terrain: ") + Id); continue; }
+			}
 			else
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Feature / Relief: ") + Kind);
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Feature / Relief / Ground: ") + Kind);
 				continue;
 			}
 			R.Id = FName(*Id);
@@ -113,12 +120,12 @@ namespace
 		return DecorStorage();
 	}
 
-	const FXWMapDecorRow* FindDecorRow(bool bRelief, FName Id, ETerrainType Terrain)
+	const FXWMapDecorRow* FindDecorRow(bool bRelief, FName Id, ETerrainType Terrain, bool bGround = false)
 	{
 		const FXWMapDecorRow* Any = nullptr;
 		for (const FXWMapDecorRow& R : DecorRows())
 		{
-			if (R.bRelief != bRelief || R.Id != Id) { continue; }
+			if (R.bRelief != bRelief || R.bGround != bGround || R.Id != Id) { continue; }
 			if (!R.bAnyTerrain && R.Terrain == Terrain) { return &R; }
 			if (R.bAnyTerrain) { Any = &R; }
 		}
@@ -132,6 +139,12 @@ namespace XWMapDecor
 	{
 		if (Feature == EFeatureType::None || Feature == EFeatureType::Num) { return nullptr; }
 		return FindDecorRow(false, FName(GetFeatureId(Feature)), Terrain);
+	}
+
+	const FXWMapDecorRow* FindGround(ETerrainType Terrain)
+	{
+		if (Terrain == ETerrainType::Num) { return nullptr; }
+		return FindDecorRow(false, FName(GetTerrainId(Terrain)), Terrain, /*bGround*/ true);
 	}
 
 	const FXWMapDecorRow* FindRelief(EElevationType Elevation, ETerrainType Terrain)

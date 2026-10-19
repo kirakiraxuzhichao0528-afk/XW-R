@@ -2551,6 +2551,52 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		}
 	};
 
+	// 地被（M-3d）：小景按格撒几处，成团、彼此留 40 厘米间距；单独的层，只在镜头附近画、不投影子
+	auto ScatterGround = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row)
+	{
+		const int32 Span = Row.CountMax - Row.CountMin + 1;
+		const int32 N = Row.CountMin + (Span > 0 ? Hash(Index, 211) % Span : 0);
+		TArray<FVector2D, TInlineAllocator<12>> Placed;
+		for (int32 I = 0; I < N; ++I)
+		{
+			for (int32 Try = 0; Try < 3; ++Try)
+			{
+				const int32 H1 = Hash(Index, 213 + I * 17 + Try * 5);
+				const int32 H2 = Hash(Index, 214 + I * 17 + Try * 5);
+				const float Ang = (H1 % 3600) * 0.1f * PI / 180.0f;
+				const float Rad = Row.Radius * FMath::Sqrt((H2 % 1000) / 999.0f);
+				const FVector2D P(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad);
+				bool bFar = true;
+				for (const FVector2D& Q : Placed) { bFar &= FVector2D::DistSquared(P, Q) > 40.0f * 40.0f; }
+				if (!bFar) { continue; }
+				Placed.Add(P);
+				const int32 H3 = Hash(Index, 215 + I * 17);
+				const int32 Pick = H3 % Row.Models.Num();
+				const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *Row.Models[Pick]);
+				UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Full);
+				if (!Mesh)
+				{
+					static TSet<FString> Warned;
+					if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Ground mesh missing: %s (MapDecor.csv)"), *Full); }
+					break;
+				}
+				const FName Key(*FString::Printf(TEXT("KKG_%s"), *Mesh->GetName()));
+				const bool bNew = !KayKitLayers.Contains(Key);
+				if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(Key, Mesh, nullptr))
+				{
+					if (bNew)
+					{
+						Layer->SetCullDistances((int32)(GroundDecorCullCm * 0.85f), (int32)GroundDecorCullCm);
+						Layer->SetCastShadow(false);
+					}
+					Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, TopZ + ZLift),
+						FVector(ScaleOf(Row, H3 >> 4) * Row.ModelScales[Pick])));
+				}
+				break;
+			}
+		}
+	};
+
 	const TArray<FString> Clouds = { TEXT("cloud_big"), TEXT("cloud_small") };
 	TArray<const FXWWonderLookRow*> WonderRows;
 
@@ -2586,6 +2632,15 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			if (const FXWMapDecorRow* Row = XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain))
 			{
 				ScatterRow(Index, Centre, TopZ, *Row, 17 + static_cast<int32>(Tile.Feature) * 2);
+			}
+		}
+
+		// 地被：陆地、非山脉；坡格是斜面，平放的小景会悬空或插进去，先不撒
+		if (bScatterFeatures && !Tile.IsWater() && Tile.Elevation != EElevationType::Mountains && !Result.Map.GetTerrace(Index).HasSlope())
+		{
+			if (const FXWMapDecorRow* Row = XWMapDecor::FindGround(Tile.Terrain))
+			{
+				ScatterGround(Index, Centre, TopZ, *Row);
 			}
 		}
 
