@@ -52,6 +52,11 @@ namespace
 		TEXT("Pixel post block size in screen pixels (0 = renderer setting)"),
 		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
 
+	TAutoConsoleVariable<int32> CVarXWToon(
+		TEXT("XW.Look.Toon"), -1,
+		TEXT("Toon light banding post process: -1 follows the renderer setting, 0 off, 1 on"),
+		FConsoleVariableDelegate::CreateStatic(&OnXWPixelPostCVarChanged), ECVF_Default);
+
 	TAutoConsoleVariable<float> CVarXWExposure(
 		TEXT("XW.Look.Exposure"), 99.0f,
 		TEXT("Exposure bias of the map view (99 = renderer setting)"),
@@ -274,6 +279,31 @@ void AXWMapRenderer::ApplyLook()
 	LookPostComponent->Settings.bOverride_AutoExposureBias = true;
 	LookPostComponent->Settings.AutoExposureBias = Override < 50.0f ? Override : ExposureBias;
 	LookPostComponent->bEnabled = true;
+
+	// 卡通分级光照（M-3c）：材质挂一次，开关只改权重
+	const int32 ToonOverride = CVarXWToon.GetValueOnGameThread();
+	const bool bToon = ToonOverride >= 0 ? ToonOverride > 0 : bToonLight;
+	if (bToon && !ToonPostMaterial)
+	{
+		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWToonPost.M_XWToonPost")))
+		{
+			ToonPostMaterial = UMaterialInstanceDynamic::Create(Base, this);
+			LookPostComponent->Settings.AddBlendable(ToonPostMaterial, 1.0f);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Toon post material missing (run Scripts/create_xw_toon_post.py)"));
+		}
+	}
+	if (ToonPostMaterial)
+	{
+		ToonPostMaterial->SetScalarParameterValue(TEXT("StepEV"), ToonStepEV);
+		for (FWeightedBlendable& B : LookPostComponent->Settings.WeightedBlendables.Array)
+		{
+			if (B.Object == ToonPostMaterial) { B.Weight = bToon ? 1.0f : 0.0f; }
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Look: exposure %.2f, toon %s"), LookPostComponent->Settings.AutoExposureBias, bToon ? TEXT("on") : TEXT("off"));
 }
 
 void AXWMapRenderer::RestoreAntiAliasing()
@@ -3087,7 +3117,7 @@ void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChang
 		{
 			ApplyPixelPost();
 		}
-		if (PropName == TEXT("ExposureBias"))
+		if (PropName == TEXT("ExposureBias") || PropName == TEXT("bToonLight") || PropName == TEXT("ToonStepEV"))
 		{
 			ApplyLook();
 		}

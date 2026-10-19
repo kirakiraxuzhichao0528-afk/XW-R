@@ -249,8 +249,21 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "曝光补偿", ClampMin = "-4", ClampMax = "2"))
 	float ExposureBias = -0.5f;
 
+	/**
+	 * 卡通分级光照（低模地图美术 M-3c，先出对比图给用户定，默认关）：参照 three.js MeshToonMaterial，
+	 * 后处理 `M_XWToonPost` 把光照按「每 ToonStepEV 档曝光一级」分级再乘回底色；水面、天空不动。控制台 `XW.Look.Toon -1/0/1`
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "卡通分级光照"))
+	bool bToonLight = false;
+
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "卡通分级：每级几档曝光", ClampMin = "0.25", ClampMax = "4"))
+	float ToonStepEV = 1.0f;
+
 	/** 按上面的参数（与控制台覆盖）刷新常开的「画面」后处理 */
 	void ApplyLook();
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInstanceDynamic> ToonPostMaterial;
 
 	/**
 	 * 按上面的参数（与控制台覆盖）开关并刷新像素化后处理。
