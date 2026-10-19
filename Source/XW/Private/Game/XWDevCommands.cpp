@@ -82,6 +82,8 @@
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
+#include "World/WorldMap.h"
+#include "Hex/HexGrid.h"
 
 /**
  * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
@@ -3156,6 +3158,55 @@ namespace
 		if (PC) { PC->CloseAllNotices(); }
 	}
 
+	/**
+	 * 截图用（低模地图美术 M-3f）：找一格某种地貌 / 地形，把镜头对过去（转给 XW.Look.Goto）。
+	 * 参数里的英文 Id 都是过滤条件（地貌、地形、起伏任意组合），#n 取第 n 个，大于 100 的数是镜头距离；
+	 * 同类邻格多的排前面，截出来是成片的
+	 */
+	void LookFind(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Look.Find <feature / terrain / elevation Id...> [#n] [distance]")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FWorldMap& Map = World.GetMap();
+		int32 Feature = -1, Terrain = -1, Elevation = -1, Nth = 0;
+		FString Distance;
+		for (const FString& A : Args)
+		{
+			if (A.StartsWith(TEXT("#"))) { Nth = FCString::Atoi(*A.RightChop(1)); continue; }
+			if (A.IsNumeric()) { Distance = A; continue; }
+			bool bKnown = false;
+			for (int32 K = 0; K < (int32)EFeatureType::Num && !bKnown; ++K) { if (A == GetFeatureId((EFeatureType)K)) { Feature = K; bKnown = true; } }
+			for (int32 K = 0; K < (int32)ETerrainType::Num && !bKnown; ++K) { if (A == GetTerrainId((ETerrainType)K)) { Terrain = K; bKnown = true; } }
+			for (int32 K = 0; K < (int32)EElevationType::Num && !bKnown; ++K) { if (A == GetElevationId((EElevationType)K)) { Elevation = K; bKnown = true; } }
+			if (!bKnown) { XW_DEV_LOG(TEXT("XW.Look.Find: unknown Id %s"), *A); return; }
+		}
+		auto Matches = [&](int32 Index)
+		{
+			const FTile& T = Map.GetTile(Index);
+			return (Feature < 0 || (int32)T.Feature == Feature) && (Terrain < 0 || (int32)T.Terrain == Terrain) && (Elevation < 0 || (int32)T.Elevation == Elevation);
+		};
+		TArray<TPair<int32, int32>> Found;   // 同类邻格数, 格
+		TArray<int32> Near;
+		for (int32 Index = 0; Index < Map.GetTileCount(); ++Index)
+		{
+			if (!Matches(Index)) { continue; }
+			Map.GetGrid().GetNeighbors(Index, Near);
+			int32 Score = 0;
+			for (int32 N : Near) { Score += Matches(N) ? 1 : 0; }
+			Found.Add({ Score, Index });
+		}
+		if (Found.Num() == 0) { XW_DEV_LOG(TEXT("XW.Look.Find: no tile matches")); return; }
+		Found.Sort([](const TPair<int32, int32>& L, const TPair<int32, int32>& R) { return L.Key != R.Key ? L.Key > R.Key : L.Value < R.Value; });
+		const int32 Index = Found[FMath::Clamp(Nth, 0, Found.Num() - 1)].Value;
+		const int32 W = Map.GetGrid().GetWidth();
+		XW_DEV_LOG(TEXT("XW.Look.Find: %d matches, #%d -> tile %d (%d, %d), %d alike neighbours"), Found.Num(), Nth, Index, Index % W, Index / W, Found[FMath::Clamp(Nth, 0, Found.Num() - 1)].Key);
+		if (GEngine && GEngine->GameViewport)
+		{
+			GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), Index % W, Index / W, *Distance));
+		}
+	}
+
 	/** 过几秒再执行一条控制台命令（看界面、截图用：-ExecCmds 里的命令是同一帧一起跑的） */
 	void DevLater(const TArray<FString>& Args)
 	{
@@ -3282,6 +3333,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "Closes all queued notices. Usage: XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "Saves to a named slot (not the quick save slot). Usage: XW.Dev.Save <slot name>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "Loads a named slot. Usage: XW.Dev.Load <slot name>", DevLoad)
+	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance]", LookFind)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, quasi-god slots used, returns, cost and state of each ability (C-1a); die = the protagonist dies once now to see the return (C-1c); use = use an ability (C-1d). Usage: XW.Protagonist [die | rewind | use <ability Id> [question Id] [person | city | col row]]", ProtagonistShow)

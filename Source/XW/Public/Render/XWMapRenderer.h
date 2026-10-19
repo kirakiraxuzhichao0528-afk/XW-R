@@ -213,6 +213,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表组可见距离（厘米，0 = 不裁）", ClampMin = "0"))
 	float GroundDecorCullCm = 0.0f;
 
+	/** 地貌（低模地图美术 M-3f）：丘陵格上 `MapDecor.csv` 地貌行的数量乘这个数（四舍五入，至少 1），树林在坡上稀一些、高低差看得清 */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌数量倍数", ClampMin = "0", ClampMax = "1"))
+	float HillFeatureCountScale = 0.6f;
+
+	/** 地貌（M-3f）：丘陵格上地貌模型的大小乘这个数 */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌大小倍数", ClampMin = "0.1", ClampMax = "1"))
+	float HillFeatureSizeScale = 0.85f;
+
 	/** 风格化地表：格线浓度（0 = 不画） */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表格线浓度", ClampMin = "0", ClampMax = "1"))
 	float TerrainGridAlpha = 0.12f;

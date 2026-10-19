@@ -1,23 +1,23 @@
 // 成组单体（低模地图美术 M-3e；美术总纲 A1-07：地表干净、装饰成组，组最高 60 厘米、石头组圆钝不做尖峰；A1-11 主色）。
 // 参照《文明6》（去掉地面噪点、树做成有辨识度的单体）与 KayKit 六边形包（成组的树丛、单块石头）。
 // 每种地形几种组，MapDecor.csv 的 Ground 行每格摆 1 ~ 3 组（丘陵最多 1 组、山脉不放）。原点在组中心、底部贴地。
-import { THREE, part, place, merge, wobble, bend, rng } from '../lib.mjs';
+import { THREE, part, place, merge, wobble, bend, beam, rng } from '../lib.mjs';
 
 const ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
 // 上半边亮、下半边暗的一团（树冠、灌木）
 const blob = (g, cy, lo, hi) => part(g, (c) => (c.y > cy ? hi : lo));
 
-function bushAt(r, x, z, s, lo = 'bush', hi = 'bush_light') {
+export function bushAt(r, x, z, s, lo = 'bush', hi = 'bush_light') {
 	const g = wobble(place(ico(s), { x, y: s * 0.75, z, sy: 0.85 }), s * 0.12, 0.2, Math.floor(r() * 999), 0.4);
 	return blob(g, s * 0.9, lo, hi);
 }
 
-function boulder(r, x, z, s, cols) {
+export function boulder(r, x, z, s, cols) {
 	const g = wobble(place(ico(s, 1), { x, y: s * 0.45, z, sy: 0.7, ry: r() * Math.PI }), s * 0.15, 0.15, Math.floor(r() * 999), 0.3);
 	return part(g, (c, f) => cols[f % cols.length]);
 }
 
-function tufts(r, cx, cz, radius, n, h, cols) {
+export function tufts(r, cx, cz, radius, n, h, cols) {
 	const parts = [];
 	for (let i = 0; i < n; i++) {
 		const a = r() * Math.PI * 2, d = radius * Math.sqrt(r());
@@ -100,21 +100,67 @@ function desertRocks(seed) {
 	return merge([boulder(r, 0, 0, 16, ['sandstone', 'sandstone_dark']), boulder(r, 20, 8, 11, ['sandstone_dark', 'sandstone']), boulder(r, -14, 14, 8, ['sandstone'])]);
 }
 
-function saguaro(r, x, z, h) {
-	const parts = [part(place(new THREE.CylinderGeometry(2.6, 3.0, h, 7), { x, y: h / 2, z }), 'cactus')];
-	parts.push(part(place(new THREE.SphereGeometry(2.6, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), { x, y: h, z }), 'cactus'));
-	for (const side of [-1, 1]) {
-		if (r() < 0.25) { continue; }
-		const ay = h * r.range(0.45, 0.65), ah = h * 0.3;
-		parts.push(part(place(new THREE.CylinderGeometry(1.6, 1.6, 6, 6), { x: x + side * 4, y: ay, z, rz: Math.PI / 2 }), 'cactus_dark'));
-		parts.push(part(place(new THREE.CylinderGeometry(1.6, 1.6, ah, 6), { x: x + side * 7, y: ay + ah / 2, z }), 'cactus'));
+// 柽柳：一丛向外张开的细枝，枝上灰绿的羽状叶团，顶上淡红花穗
+function tamariskShrub(r, x, z, h) {
+	const parts = [];
+	const n = 6;
+	for (let i = 0; i < n; i++) {
+		const a = (i / n) * Math.PI * 2 + r.range(-0.3, 0.3), lean = r.range(0.25, 0.45);
+		const top = [x + Math.cos(a) * h * lean, h * r.range(0.6, 0.8), z + Math.sin(a) * h * lean];
+		parts.push(part(beam([x, 0, z], top, 1.0, 1.0), 'twig'));
+		const fol = wobble(place(ico(h * 0.16, 1), { x: top[0], y: top[1] + h * 0.05, z: top[2], sy: 1.5 }), h * 0.03, 0.2, Math.floor(r() * 999), 0.4);
+		parts.push(part(fol, (c, f) => (c.y > top[1] + h * 0.22 && f % 2 ? 'tamarisk_pink' : 'tamarisk')));
+	}
+	const core = wobble(place(ico(h * 0.2, 1), { x, y: h * 0.75, z, sy: 1.6 }), h * 0.03, 0.2, Math.floor(r() * 999), 0.4);
+	parts.push(part(core, (c, f) => (c.y > h * 0.98 && f % 2 ? 'tamarisk_pink' : 'tamarisk')));
+	return parts;
+}
+
+function desertTamarisk(seed) {
+	const r = rng(seed);
+	return merge([...tamariskShrub(r, 0, 0, 34), ...tamariskShrub(r, 20, 8, 24), boulder(r, -14, 10, 5, ['sandstone_dark', 'sandstone'])]);
+}
+
+// 骆驼刺：贴地的垫状矮丛，四周支出细刺
+function camelThorn(r, x, z, s) {
+	const parts = [part(wobble(place(ico(s, 1), { x, y: s * 0.35, z, sy: 0.55 }), s * 0.15, 0.25, Math.floor(r() * 999), 0.3), (c, f) => (f % 3 ? 'thorn' : 'dry_grass_dark'))];
+	for (let k = 0; k < 7; k++) {
+		const a = r() * Math.PI * 2, len = s * 0.5;
+		const b = [x + Math.cos(a) * s * 0.7, s * r.range(0.3, 0.6), z + Math.sin(a) * s * 0.7];
+		parts.push(part(beam(b, [b[0] + Math.cos(a) * len, b[1] + r.range(0, 3), b[2] + Math.sin(a) * len], 0.5, 0.5), 'twig'));
 	}
 	return parts;
 }
 
-function desertCacti(seed) {
+function desertCamelThorn(seed) {
 	const r = rng(seed);
-	return merge([...saguaro(r, 0, 0, 42), ...saguaro(r, 16, 8, 30), ...saguaro(r, -12, 12, 24), boulder(r, 8, -10, 5, ['sandstone_dark'])]);
+	const parts = [];
+	for (const [x, z, s] of [[0, 0, 8], [14, 6, 6.5], [-10, 10, 6], [6, -12, 5], [-16, -6, 4.5], [20, -8, 4]]) { parts.push(...camelThorn(r, x, z, s)); }
+	parts.push(boulder(r, 4, 14, 4, ['pebble', 'sandstone']));
+	return merge(parts);
+}
+
+// 梭梭：长在小沙包上的虬曲小树，枝条弯折，叶是一簇簇下垂的绿细枝
+function saxaulTree(r, x, z, h) {
+	const parts = [];
+	const mound = wobble(place(ico(h * 0.35, 1), { x, y: 0, z, sy: 0.4 }), h * 0.04, 0.15, Math.floor(r() * 999), 0.2);
+	parts.push(part(mound, (c) => (c.y > h * 0.08 ? 'sand_light' : 'sand_dark')));
+	const p0 = [x, 0, z], p1 = [x + r.range(-3, 3), h * 0.35, z + r.range(-3, 3)];
+	parts.push(part(beam(p0, p1, 2.6, 2.6), 'dead_wood'));
+	for (let i = 0; i < 4; i++) {
+		const a = (i / 4) * Math.PI * 2 + r.range(-0.4, 0.4);
+		const mid = [p1[0] + Math.cos(a) * h * 0.18, h * r.range(0.5, 0.6), p1[2] + Math.sin(a) * h * 0.18];
+		const tip = [mid[0] + Math.cos(a + 0.6) * h * 0.14, h * r.range(0.72, 0.82), mid[2] + Math.sin(a + 0.6) * h * 0.14];
+		parts.push(part(beam(p1, mid, 1.5, 1.5), 'dead_wood'), part(beam(mid, tip, 1.0, 1.0), 'twig'));
+		const fol = wobble(place(ico(h * 0.15, 1), { x: tip[0], y: tip[1], z: tip[2], sy: 0.75 }), h * 0.04, 0.25, Math.floor(r() * 999), 0.4);
+		parts.push(part(fol, (c) => (c.y > tip[1] ? 'saxaul' : 'leaf_dark')));
+	}
+	return parts;
+}
+
+function desertSaxaul(seed) {
+	const r = rng(seed);
+	return merge([...saxaulTree(r, 0, 0, 40), ...saxaulTree(r, 18, 10, 24)]);
 }
 
 function desertDune(seed) {
@@ -200,7 +246,9 @@ export const GROUPS = [
 	G('Prim_Group_Plains_Acacia', plainsAcacia, 312),
 	G('Prim_Group_Plains_Stones', plainsStones, 313),
 	G('Prim_Group_Desert_Rocks', desertRocks, 321),
-	G('Prim_Group_Desert_Cacti', desertCacti, 322),
+	G('Prim_Group_Desert_Tamarisk', desertTamarisk, 322),
+	G('Prim_Group_Desert_CamelThorn', desertCamelThorn, 324),
+	G('Prim_Group_Desert_Saxaul', desertSaxaul, 325),
 	G('Prim_Group_Desert_Dune', desertDune, 323),
 	G('Prim_Group_Tundra_Shrubs', tundraShrubs, 331),
 	G('Prim_Group_Tundra_LichenRocks', tundraLichenRocks, 332),

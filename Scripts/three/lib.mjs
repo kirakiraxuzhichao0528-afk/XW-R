@@ -35,7 +35,7 @@ export const PAL = {
 	flower_white: [240, 236, 222], flower_yellow: [236, 204, 72], flower_purple: [160, 112, 196], flower_red: [212, 84, 72],
 	dry_grass: [186, 172, 96], dry_grass_light: [212, 196, 120], dry_grass_dark: [150, 138, 74],
 	sand_light: [230, 210, 160], sand_dark: [188, 160, 112], pebble: [150, 136, 118], pebble_light: [182, 170, 152],
-	cactus: [94, 140, 84], cactus_dark: [70, 108, 64], twig: [128, 100, 70],
+	twig: [128, 100, 70],
 	moss: [104, 122, 70], moss_dark: [80, 96, 56], lichen: [180, 186, 104], shrub: [74, 92, 58],
 	snow_shadow: [206, 216, 234],
 	// 成组单体（M-3e）。美术总纲 A1-11：8 个主色（草绿 · 深绿 · 土黄 · 沙色 · 岩灰 · 雪白 · 木棕 · 水蓝）+ 点缀红，新颜色只在主色里取深浅
@@ -44,6 +44,13 @@ export const PAL = {
 	acacia: [128, 140, 66],                                                 // 土黄偏绿
 	sandstone: [196, 150, 104], sandstone_dark: [164, 120, 82],             // 沙色
 	dead_wood: [120, 112, 100],                                             // 木棕偏灰
+	// 地貌（M-3f）：同样只在主色里取深浅
+	beech_leaf: [92, 140, 58], ash_leaf: [128, 164, 76], bark_grey: [128, 122, 112], larch: [124, 146, 72],   // 草绿 / 深绿 / 木棕
+	jungle: [40, 92, 50], jungle_light: [64, 122, 56], vine: [56, 104, 46], bark_pale: [156, 138, 112],      // 深绿 / 木棕
+	palm: [96, 144, 62], palm_dark: [70, 116, 50], palm_trunk: [146, 116, 80], date: [140, 76, 38],          // 草绿 / 木棕
+	cypress: [100, 120, 62], fern: [76, 130, 56], fern_dark: [56, 104, 46], charred: [56, 50, 48],           // 深绿 / 岩灰
+	pond: [78, 152, 180], pond_deep: [58, 126, 162], lily: [84, 142, 62], lily_pink: [230, 146, 166],        // 水蓝 / 点缀红
+	tamarisk: [122, 142, 100], tamarisk_pink: [216, 144, 156], thorn: [140, 148, 80], saxaul: [112, 138, 74], // 土黄偏绿 / 点缀红
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
 };

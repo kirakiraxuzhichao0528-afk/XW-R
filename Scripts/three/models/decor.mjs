@@ -3,7 +3,7 @@
 import { THREE, part, place, merge, wobble, bend, rng } from '../lib.mjs';
 
 // ---------- 芦苇 / 香蒲 ----------
-function reeds(seed) {
+export function reeds(seed) {
 	const r = rng(seed);
 	const parts = [];
 	const count = 8 + Math.floor(r() * 3);

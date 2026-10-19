@@ -2534,10 +2534,13 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		return FMath::Lerp(Row.ScaleMin, Row.ScaleMax, (H % 1000) / 999.0f);
 	};
 
-	auto ScatterRow = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, int32 Salt)
+	// bHills：丘陵格上的地貌稀一些、矮一些（M-3f）
+	auto ScatterRow = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, int32 Salt, bool bHills = false)
 	{
 		const int32 Span = Row.CountMax - Row.CountMin + 1;
-		const int32 N = Row.CountMin + (Span > 0 ? Hash(Index, Salt) % Span : 0);
+		int32 N = Row.CountMin + (Span > 0 ? Hash(Index, Salt) % Span : 0);
+		if (bHills && N > 0) { N = FMath::Max(1, FMath::RoundToInt(N * HillFeatureCountScale)); }
+		const float SizeMul = bHills ? HillFeatureSizeScale : 1.0f;
 		for (int32 I = 0; I < N; ++I)
 		{
 			const int32 H1 = Hash(Index, Salt + I * 13 + 1);
@@ -2547,7 +2550,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			const float Rad = (N == 1 || Row.Radius <= 0.0f) ? 0.0f : Row.Radius * (0.3f + 0.7f * (H2 % 100) / 99.0f);
 			const FVector Pos(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad, TopZ + ZLift);
 			const int32 Pick = H3 % Row.Models.Num();
-			AddDecorAsset(Row.Models[Pick], Pos, 60.0f * (H1 % 6) + (H2 % 40) - 20.0f, ScaleOf(Row, H2) * Row.ModelScales[Pick]);
+			AddDecorAsset(Row.Models[Pick], Pos, 60.0f * (H1 % 6) + (H2 % 40) - 20.0f, ScaleOf(Row, H2) * Row.ModelScales[Pick] * SizeMul);
 		}
 	};
 
@@ -2631,7 +2634,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		{
 			if (const FXWMapDecorRow* Row = XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain))
 			{
-				ScatterRow(Index, Centre, TopZ, *Row, 17 + static_cast<int32>(Tile.Feature) * 2);
+				ScatterRow(Index, Centre, TopZ, *Row, 17 + static_cast<int32>(Tile.Feature) * 2, Tile.Elevation == EElevationType::Hills);
 			}
 		}
 

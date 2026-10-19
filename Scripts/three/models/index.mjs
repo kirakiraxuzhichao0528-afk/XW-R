@@ -6,5 +6,6 @@ import { DECOR } from './decor.mjs';
 import { HOUSES } from './houses.mjs';
 import { WONDERS } from './wonders.mjs';
 import { GROUPS } from './groups.mjs';
+import { FEATURES } from './features.mjs';
 
-export const MODELS = [...DECOR, ...GROUPS, ...HOUSES, yurt, ...WONDERS, humpA, humpB];
+export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...HOUSES, yurt, ...WONDERS, humpA, humpB];
