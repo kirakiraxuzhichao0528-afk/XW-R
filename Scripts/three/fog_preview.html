@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XW fog preview</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #aebdd0; color: #e8e8e8; font: 13px/1.6 system-ui, sans-serif; overflow: hidden; }
+	#bar { position: absolute; left: 12px; top: 10px; background: #000b; padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+	#bar button { background: #333; color: #ddd; border: 1px solid #555; border-radius: 4px; padding: 3px 10px; cursor: pointer; font: inherit; }
+	#bar button.on { background: #c9a24a; color: #111; border-color: #c9a24a; }
+	#bar input[type=range] { width: 90px; vertical-align: middle; }
+	#hint { color: #aaa; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+	<div class="row">
+		<span>没见过：</span>
+		<button data-v="1">甲 1 低模云团</button>
+		<button data-v="2">甲 2 平铺云海</button>
+		<button data-v="3">甲 3 混合</button>
+		<button id="off">关迷雾</button>
+		<button id="reset">重置</button>
+	</div>
+	<div class="row">
+		<span>见过：</span>
+		<label>饱和度 <input id="sat" type="range" min="0" max="1" step="0.05" value="0.35"> <span id="satv"></span></label>
+		<label>亮度 <input id="bright" type="range" min="0.4" max="1" step="0.02" value="0.78"> <span id="brightv"></span></label>
+		<label><input id="cool" type="checkbox" checked> 偏冷色</label>
+		<label>过渡 <input id="fade" type="range" min="0.2" max="2" step="0.1" value="0.6"> <span id="fadev"></span> 秒</label>
+	</div>
+	<div id="hint">点任意格子：侦察兵走过去（视野 2，丘陵 +1、山 +2）。拖动转镜头，滚轮缩放。</div>
+</div>
+<script type="module">
+// 迷雾外观预览（DevDocs/5-Flow/Plans 立表前的小样，用户 2026-10-19 定：没见过 = 甲 云海，见过 = 降饱和 + 轻微压暗）。
+// node Scripts/three/serve.mjs 后打开 http://127.0.0.1:5196/fog_preview.html（?v=1|2|3 直接切到某一种）
+//
+// | 层 | 做法 | 借鉴 |
+// | --- | --- | --- |
+// | 数据 | 每格一个像素的贴图：R = 看得见、G = 见过，逐格按时长插值 | Catlike Coding Hex Map 20~22（MIT-0）、0 A.D. LOSTexture 的插值 |
+// | 采样 | 世界坐标 → 六边形格，取本格与 6 个邻格按到中心的距离加权；先用噪声扭一下坐标，边缘不是直线 | Godot Shaders「Hexagon TileMap Fog of War」（CC0）的取格法、Riot 的「窄而软的边」 |
+// | 见过 | 地表、模型在自己的材质里降饱和、压暗、偏冷，不另盖一层 | Catlike Coding |
+// | 没见过 | 地表压成云底色，上面盖云；揭开时云按噪声溶解、边缘一圈暖光 | 云的硬切两色 + 亮边借 Godot Shaders「Synty Clouds」（MIT），平铺云纹借「Stylized Spatial Clouds」（CC0） |
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/jsm/controls/OrbitControls.js';
+import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js';
+import { ImprovedNoise } from './vendor/jsm/math/ImprovedNoise.js';
+import { MODELS } from './models/index.mjs';
+import { part, wobble, place, merge, rng } from './lib.mjs';
+
+// ---------- 地图（尖顶 odd-r，外接 115.47、内切 100，同游戏，美术总纲 A0-03） ----------
+const R = 115.47, SQ3 = Math.sqrt(3);
+const W = 16, H = 12, MARGIN = 3;
+const OX = SQ3 * R * (W - 0.5) / 2, OZ = 1.5 * R * (H - 1) / 2;
+const par = (r) => r & 1;
+const offToAx = (c, r) => [c - (r - par(r)) / 2, r];
+const axToOff = (q, r) => [q + (r - par(r)) / 2, r];
+const centerAx = (q, r) => [R * (SQ3 * q + SQ3 / 2 * r) - OX, R * 1.5 * r - OZ];
+const axDist = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[0] + a[1] - b[0] - b[1])) / 2;
+function axRound(q, r) {
+	const s = -q - r;
+	let rq = Math.round(q), rr = Math.round(r), rs = Math.round(s);
+	const dq = Math.abs(rq - q), dr = Math.abs(rr - r), ds = Math.abs(rs - s);
+	if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+	return [rq, rr];
+}
+function cellAt(x, z) {
+	const px = x + OX, pz = z + OZ;
+	const [q, r] = axRound((SQ3 / 3 * px - pz / 3) / R, (2 / 3 * pz) / R);
+	const [c] = axToOff(q, r);
+	return c >= 0 && c < W && r >= 0 && r < H ? [c, r] : null;
+}
+
+// 地形：确定性噪声，一张图里各种地形都有
+const noise = new ImprovedNoise();
+const KIND_TOP = { water: -30, flat: 12, hill: 58, mountain: 58 };
+const BIOME_COL = { grass: 0x6f9a4a, plains: 0xa7a15a, desert: 0xd8c08a, tundra: 0x8e8d68, snow: 0xe6ebf0, water: 0x3f7fa8, rock: 0x8a8378 };
+const cells = [];
+for (let r = 0; r < H; r++) {
+	for (let c = 0; c < W; c++) {
+		const e = noise.noise(c * 0.23 + 0.5, r * 0.27 + 0.5, 1.7) + 0.35 * noise.noise(c * 0.6, r * 0.6, 5.3);
+		const m = noise.noise(c * 0.21 + 9.1, r * 0.21 + 3.3, 8.8);
+		const kind = e < -0.22 ? 'water' : e > 0.38 ? 'mountain' : e > 0.17 ? 'hill' : 'flat';
+		const biome = kind === 'water' ? 'water' : r <= 1 ? 'snow' : r <= 3 ? 'tundra' : m < -0.18 ? 'desert' : m > 0.12 ? 'grass' : 'plains';
+		const forest = kind !== 'water' && kind !== 'mountain' && biome !== 'desert' && biome !== 'snow' && m > 0.2;
+		cells.push({ c, r, ax: offToAx(c, r), kind, biome, forest, top: KIND_TOP[kind] });
+	}
+}
+const cellOf = (c, r) => cells[r * W + c];
+
+// ---------- 迷雾数据 ----------
+const visT = new Float32Array(W * H), expT = new Float32Array(W * H), visA = new Float32Array(W * H), expA = new Float32Array(W * H);
+const fogBytes = new Uint8Array(W * H * 4);
+const fogTex = new THREE.DataTexture(fogBytes, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+fogTex.magFilter = fogTex.minFilter = THREE.NearestFilter;
+fogTex.generateMipmaps = false;
+function writeFog() {
+	for (let i = 0; i < W * H; i++) { fogBytes[i * 4] = Math.round(visA[i] * 255); fogBytes[i * 4 + 1] = Math.round(expA[i] * 255); fogBytes[i * 4 + 3] = 255; }
+	fogTex.needsUpdate = true;
+}
+let fadeSeconds = 0.6;
+function stepFog(dt) {
+	const k = dt / fadeSeconds;
+	let changed = false;
+	for (let i = 0; i < W * H; i++) {
+		if (visA[i] !== visT[i]) { visA[i] = visT[i] > visA[i] ? Math.min(visT[i], visA[i] + k) : Math.max(visT[i], visA[i] - k); changed = true; }
+		if (expA[i] !== expT[i]) { expA[i] = expT[i] > expA[i] ? Math.min(expT[i], expA[i] + k) : Math.max(expT[i], expA[i] - k); changed = true; }
+	}
+	if (changed) { writeFog(); }
+}
+let scout = null;
+function sightOf(cell) { return 2 + (cell.kind === 'hill' ? 1 : cell.kind === 'mountain' ? 2 : 0); }
+function moveScout(c, r, immediate = false) {
+	const at = cellOf(c, r);
+	scout = at;
+	const sight = sightOf(at);
+	for (const cell of cells) {
+		const i = cell.r * W + cell.c;
+		const see = axDist(cell.ax, at.ax) <= sight ? 1 : 0;
+		visT[i] = see;
+		if (see) { expT[i] = 1; }
+		if (immediate) { visA[i] = visT[i]; expA[i] = expT[i]; }
+	}
+	if (immediate) { writeFog(); }
+	placeScoutMarker();
+}
+function resetFog() {
+	visT.fill(0); expT.fill(0); visA.fill(0); expA.fill(0);
+	for (const [c, r] of [[2, 9], [4, 8], [6, 8]]) { moveScout(c, r, true); }   // 先走过一段：留下一片「见过」
+	moveScout(8, 7, true);
+}
+
+// ---------- 共用着色片段 ----------
+const FOG_U = {
+	uFog: { value: fogTex }, uFogSize: { value: new THREE.Vector2(W, H) }, uOrigin: { value: new THREE.Vector2(OX, OZ) },
+	uTime: { value: 0 }, uOff: { value: 0 }, uSat: { value: 0.35 }, uBright: { value: 0.78 },
+	uTint: { value: new THREE.Vector3(0.93, 0.97, 1.07) }, uVoid: { value: new THREE.Color(0x8e98b2) }, uWarp: { value: 46 },
+};
+const FOG_GLSL = /* glsl */`
+#define HEXR 115.47
+uniform sampler2D uFog; uniform vec2 uFogSize; uniform vec2 uOrigin; uniform float uTime; uniform float uOff; uniform float uWarp;
+float fogHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(fogHash(i), fogHash(i + vec2(1, 0)), u.x), mix(fogHash(i + vec2(0, 1)), fogHash(i + vec2(1, 1)), u.x), u.y); }
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; } return s / 0.9375; }
+float fbm2(vec2 p) { return (vnoise(p) * 0.67 + vnoise(p * 2.03 + vec2(17.1, 9.2)) * 0.33); }
+float fogHash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise3(vec3 p) { vec3 i = floor(p), f = fract(p); vec3 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(fogHash3(i), fogHash3(i + vec3(1, 0, 0)), u.x), mix(fogHash3(i + vec3(0, 1, 0)), fogHash3(i + vec3(1, 1, 0)), u.x), u.y),
+		mix(mix(fogHash3(i + vec3(0, 0, 1)), fogHash3(i + vec3(1, 0, 1)), u.x), mix(fogHash3(i + vec3(0, 1, 1)), fogHash3(i + vec3(1, 1, 1)), u.x), u.y), u.z); }
+const vec2 FOG_DIRS[7] = vec2[7](vec2(0, 0), vec2(1, 0), vec2(1, -1), vec2(0, -1), vec2(-1, 0), vec2(-1, 1), vec2(0, 1));
+// 一格的值（轴坐标）；地图外 = 没见过
+vec2 fogCell(vec2 ax) {
+	float r = ax.y; float c = ax.x + (r - (r - 2.0 * floor(r * 0.5))) * 0.5;
+	if (c < 0.0 || r < 0.0 || c >= uFogSize.x || r >= uFogSize.y) { return vec2(0.0); }
+	return texelFetch(uFog, ivec2(int(c), int(r)), 0).rg;
+}
+vec2 fogAxRound(vec2 a) {
+	vec3 c = vec3(a.x, -a.x - a.y, a.y); vec3 rc = floor(c + 0.5); vec3 d = abs(rc - c);
+	if (d.x > d.y && d.x > d.z) { rc.x = -rc.y - rc.z; } else if (d.y > d.z) { rc.y = -rc.x - rc.z; } else { rc.z = -rc.x - rc.y; }
+	return vec2(rc.x, rc.z);
+}
+vec2 fogCentre(vec2 ax) { return vec2(HEXR * (1.7320508 * ax.x + 0.8660254 * ax.y), HEXR * 1.5 * ax.y) - uOrigin; }
+// 平滑后的 (看得见, 见过)：本格 + 6 邻格按到中心的距离加权，坐标先用噪声扭一下
+vec2 fogAt(vec2 xz) {
+	if (uOff > 0.5) { return vec2(1.0); }
+	xz += (vec2(vnoise(xz * 0.011 + 3.1), vnoise(xz * 0.011 + 7.7)) - 0.5) * uWarp;
+	vec2 p = xz + uOrigin;
+	vec2 a = fogAxRound(vec2((0.57735027 * p.x - p.y / 3.0) / HEXR, (2.0 / 3.0 * p.y) / HEXR));
+	vec2 acc = vec2(0.0); float wsum = 0.0;
+	for (int i = 0; i < 7; i++) {
+		vec2 n = a + FOG_DIRS[i];
+		float w = smoothstep(138.0, 58.0, length(xz - fogCentre(n)));
+		acc += fogCell(n) * w; wsum += w;
+	}
+	return acc / max(wsum, 1e-4);
+}
+`;
+
+// 地表、模型：在自己的材质里降饱和 / 压暗（见过）、压成云底色（没见过）
+const FOG_SURFACE_U = { uSat: FOG_U.uSat, uBright: FOG_U.uBright, uTint: FOG_U.uTint, uVoid: FOG_U.uVoid };
+function fogify(material) {
+	material.onBeforeCompile = (sh) => {
+		Object.assign(sh.uniforms, FOG_U, FOG_SURFACE_U);
+		sh.vertexShader = sh.vertexShader
+			.replace('#include <common>', '#include <common>\nvarying vec3 vFogW;')
+			.replace('#include <project_vertex>', `#include <project_vertex>
+				vec4 fogWP = vec4(transformed, 1.0);
+				#ifdef USE_INSTANCING
+				fogWP = instanceMatrix * fogWP;
+				#endif
+				vFogW = (modelMatrix * fogWP).xyz;`);
+		sh.fragmentShader = sh.fragmentShader
+			.replace('#include <common>', `#include <common>\nvarying vec3 vFogW;\nuniform float uSat; uniform float uBright; uniform vec3 uTint; uniform vec3 uVoid;\n${FOG_GLSL}`)
+			.replace('#include <color_fragment>', `#include <color_fragment>
+				vec2 fg = fogAt(vFogW.xz);
+				float fogL = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+				vec3 fogSeen = mix(vec3(fogL), diffuseColor.rgb, uSat) * uBright * uTint;
+				diffuseColor.rgb = mix(fogSeen, diffuseColor.rgb, fg.x);`)
+			.replace('#include <opaque_fragment>', `outgoingLight = mix(uVoid, outgoingLight, smoothstep(0.0, 0.85, fg.y));\n#include <opaque_fragment>`);
+	};
+	return material;
+}
+
+// 云：硬切两色 + 亮边（Synty 式），揭开时按噪声溶解、边缘暖光
+const CLOUD_LIGHT = /* glsl */`
+uniform vec3 uSunDir;
+vec3 cloudShade(vec3 w, float heightT, vec3 nIn) {
+	vec3 n = dot(nIn, nIn) > 0.5 ? normalize(nIn) : normalize(cross(dFdx(w), dFdy(w)));   // 传了法线就用，否则按面算（低模云团）
+	if (n.y < 0.0) { n = -n; }
+	float ndl = dot(n, uSunDir);
+	vec3 lit = vec3(0.96, 0.945, 0.92), mid = vec3(0.80, 0.82, 0.88), shade = vec3(0.58, 0.62, 0.74);
+	vec3 col = ndl > 0.72 ? lit : ndl > 0.4 ? mid : shade;
+	col *= mix(0.78, 1.0, heightT);
+	float rim = pow(1.0 - max(dot(n, normalize(cameraPosition - w)), 0.0), 3.0);
+	return col + vec3(0.18, 0.18, 0.2) * rim;
+}
+`;
+const SUN = new THREE.Vector3(-300, 500, 300).normalize();
+
+// ---------- 场景 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xaebdd0);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x50483c, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.copy(SUN).multiplyScalar(2500);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -2600, right: 2600, top: 2600, bottom: -2600, far: 6000 });
+sun.shadow.mapSize.set(4096, 4096);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 10, 30000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// 地块
+const hexShape = new THREE.Shape();
+for (let i = 0; i < 6; i++) {
+	const a = Math.PI / 2 + i * Math.PI / 3;
+	i ? hexShape.lineTo(Math.cos(a) * R, Math.sin(a) * R) : hexShape.moveTo(Math.cos(a) * R, Math.sin(a) * R);
+}
+const tileParts = [];
+const tmpC = new THREE.Color();
+for (const cell of cells) {
+	const depth = cell.top + 120;
+	const g = new THREE.ExtrudeGeometry(hexShape, { depth, bevelEnabled: false }).rotateX(Math.PI / 2);
+	const [x, z] = centerAx(...cell.ax);
+	g.translate(x, cell.top, z);
+	g.deleteAttribute('uv');
+	g.computeVertexNormals();
+	const base = cell.kind === 'mountain' ? BIOME_COL.rock : BIOME_COL[cell.biome];
+	tmpC.setHex(base, THREE.SRGBColorSpace);
+	if (cell.kind === 'hill') { tmpC.multiplyScalar(0.9); }
+	const cols = new Float32Array(g.attributes.position.count * 3);
+	const p = g.attributes.position;
+	for (let i = 0; i < p.count; i++) {
+		const side = p.getY(i) < cell.top - 0.5 || Math.abs(g.attributes.normal.getY(i)) < 0.5;
+		const k = side ? 0.72 : 1;
+		cols.set([tmpC.r * k, tmpC.g * k, tmpC.b * k], i * 3);
+	}
+	g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+	tileParts.push(g);
+}
+const tileMesh = new THREE.Mesh(mergeGeometries(tileParts, false), fogify(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 })));
+tileMesh.receiveShadow = true;
+scene.add(tileMesh);
+
+// 地貌与成组单体（模型库现成的）
+const modelMat = fogify(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
+const geoCache = new Map();
+function geo(name) {
+	if (!geoCache.has(name)) {
+		const m = MODELS.find((x) => x.name === name);
+		if (!m) { throw new Error('missing model ' + name); }
+		geoCache.set(name, m.build());
+	}
+	return geoCache.get(name);
+}
+function mountainGeo(seed) {
+	const r = rng(seed);
+	const g = wobble(place(new THREE.ConeGeometry(92, 175, 7, 3), { y: 87, ry: r() * 6 }), 12, 0.03, seed, 0.3);
+	const cap = wobble(place(new THREE.ConeGeometry(78, 120, 7, 2), { x: r.range(-40, 40), z: r.range(-40, 40), y: 60, ry: r() * 6 }), 10, 0.04, seed + 7, 0.3);
+	const col = (c) => (c.y > 128 ? 'snow' : c.y > 95 ? 'granite_light' : 'granite');
+	return merge([part(g, col), part(cap, col)]);
+}
+const POOLS = {
+	grass: ['Prim_Group_Grass_Bushes', 'Prim_Group_Grass_Tree', 'Prim_Group_Grass_Flowers'],
+	plains: ['Prim_Group_Plains_TallGrass', 'Prim_Group_Plains_Acacia', 'Prim_Group_Plains_Stones', 'Prim_Group_Plains_Sagebrush'],
+	desert: ['Prim_Group_Desert_Rocks', 'Prim_Group_Desert_Tamarisk', 'Prim_Group_Desert_Dune', 'Prim_Group_Desert_Saxaul'],
+	tundra: ['Prim_Group_Tundra_Shrubs', 'Prim_Group_Tundra_LichenRocks', 'Prim_Group_Tundra_DwarfWillow'],
+	snow: ['Prim_Group_Snow_Rocks', 'Prim_Group_Snow_Pines'],
+};
+const TREES = { grass: ['Prim_Tree_Oak', 'Prim_Tree_Beech', 'Prim_Tree_Ash'], plains: ['Prim_Tree_Oak', 'Prim_Tree_Ash'], tundra: ['Prim_Tree_Spruce_A', 'Prim_Tree_Spruce_B', 'Prim_Tree_Larch'] };
+const props = new THREE.Group();
+scene.add(props);
+function addProp(g, x, y, z, ry = 0, s = 1) {
+	const mesh = new THREE.Mesh(g, modelMat);
+	mesh.position.set(x, y, z);
+	mesh.rotation.y = ry;
+	mesh.scale.setScalar(s);
+	mesh.castShadow = mesh.receiveShadow = true;
+	props.add(mesh);
+}
+const pr = rng(2026);
+const CITY = [9, 6];
+for (const cell of cells) {
+	const [x, z] = centerAx(...cell.ax);
+	if (cell.c === CITY[0] && cell.r === CITY[1]) {   // 一座小城：几间民居 + 毡帐
+		addProp(geo('Prim_House_Adobe'), x - 35, cell.top, z - 20, 0.4);
+		addProp(geo('Prim_House_LogSod'), x + 40, cell.top, z - 10, -0.6);
+		addProp(geo('Prim_House_Stilt'), x - 5, cell.top, z + 45, 1.2);
+		addProp(geo('Prim_Yurt'), x + 30, cell.top, z + 40, 0.2);
+		continue;
+	}
+	if (cell.kind === 'water') { continue; }
+	if (cell.kind === 'mountain') { addProp(mountainGeo(cell.r * 31 + cell.c), x, cell.top, z); continue; }
+	const hill = cell.kind === 'hill';
+	if (cell.forest && TREES[cell.biome]) {
+		const n = hill ? 2 : 4;
+		for (let i = 0; i < n; i++) {
+			const a = pr() * Math.PI * 2, d = pr.range(10, 60);
+			addProp(geo(TREES[cell.biome][Math.floor(pr() * TREES[cell.biome].length)]), x + Math.cos(a) * d, cell.top, z + Math.sin(a) * d, pr() * 6, hill ? 0.85 : pr.range(0.85, 1.1));
+		}
+		continue;
+	}
+	const pool = POOLS[cell.biome];
+	const n = hill ? 1 : 1 + Math.floor(pr() * 2);
+	for (let i = 0; i < n; i++) {
+		const a = pr() * Math.PI * 2, d = n === 1 ? pr.range(0, 25) : pr.range(30, 55);
+		addProp(geo(pool[Math.floor(pr() * pool.length)]), x + Math.cos(a) * d, cell.top, z + Math.sin(a) * d, pr() * 6, hill ? 0.85 : 1);
+	}
+}
+
+// 侦察兵（自己的人，不受迷雾影响）
+const scoutMesh = new THREE.Mesh(
+	mergeGeometries([new THREE.CylinderGeometry(6, 8, 70, 6).translate(0, 35, 0), new THREE.ConeGeometry(16, 30, 6).translate(0, 85, 0)], false),
+	new THREE.MeshStandardMaterial({ color: 0xc84a3c, flatShading: true, roughness: 0.8 }));
+scoutMesh.castShadow = true;
+scene.add(scoutMesh);
+function placeScoutMarker() {
+	if (!scout) { return; }
+	const [x, z] = centerAx(...scout.ax);
+	scoutMesh.position.set(x + 40, scout.kind === 'mountain' ? scout.top + 60 : scout.top, z - 40);
+}
+
+// ---------- 云：甲 2 平铺云海（一整张面，按「没见过」程度抬起） ----------
+const minX = -OX - (MARGIN + 1) * SQ3 * R, maxX = OX + (MARGIN + 1) * SQ3 * R;
+const minZ = -OZ - (MARGIN + 1) * 1.5 * R, maxZ = OZ + (MARGIN + 1) * 1.5 * R;
+const seaGeo = new THREE.PlaneGeometry(maxX - minX, maxZ - minZ, Math.round((maxX - minX) / 42), Math.round((maxZ - minZ) / 42)).rotateX(-Math.PI / 2);
+const CLOUD_U = { uSunDir: { value: SUN }, uBase: { value: 245 }, uAmp: { value: 120 }, uBorderOnly: { value: 0 } };
+const seaMat = new THREE.ShaderMaterial({
+	uniforms: { ...FOG_U, ...CLOUD_U },
+	vertexShader: `${FOG_GLSL}
+		uniform float uBase; uniform float uAmp;
+		varying vec3 vW; varying float vH; varying vec3 vN;
+		float cloudH(vec2 xz) {   // 大起伏 + 一格大小的鼓包（两层低频，别比网格细）
+			vec2 drift = vec2(uTime * 0.012, uTime * 0.007);
+			return fbm2(xz * 0.0022 + drift) * 0.55 + pow(fbm2(xz * 0.0052 - drift * 1.7 + 4.0), 1.5) * 0.7;
+		}
+		float cloudY(vec2 xz) {
+			float m = 1.0 - fogAt(xz).y;
+			return mix(uBase - 35.0, uBase + cloudH(xz) * uAmp, smoothstep(0.55, 0.95, m));   // 切口那一带（m 0.3 ~ 0.65）保持平，不拉出斜面尖刺
+		}
+		void main() {
+			vec3 w = (modelMatrix * vec4(position, 1.0)).xyz;
+			vH = clamp(cloudH(w.xz), 0.0, 1.0);
+			w.y = cloudY(w.xz);
+			const float E = 18.0;   // 法线按高度场有限差分：分档线顺着云的轮廓走，不跟三角形
+			vN = normalize(vec3(cloudY(w.xz - vec2(E, 0.0)) - cloudY(w.xz + vec2(E, 0.0)), 2.0 * E, cloudY(w.xz - vec2(0.0, E)) - cloudY(w.xz + vec2(0.0, E))));
+			vW = w;
+			gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+		}`,
+	fragmentShader: `${FOG_GLSL}${CLOUD_LIGHT}
+		varying vec3 vW; varying float vH; varying vec3 vN;
+		void main() {
+			float m = 1.0 - fogAt(vW.xz).y;
+			float n = vnoise(vW.xz * 0.011 + vec2(uTime * 0.05, 0.0));   // 只按平面位置切：边缘是竖直的切口，不会垂下冰锥
+			float thr = 0.3 + n * 0.35;
+			if (m < thr) { discard; }
+			vec3 col = cloudShade(vW, vH, vN);
+			float edge = 1.0 - smoothstep(thr, thr + 0.07, m);
+			col = mix(col, vec3(1.0, 0.86, 0.6), edge * 0.85);
+			col *= 0.97 + 0.06 * vnoise(vW.xz * 0.02 + uTime * 0.03);
+			gl_FragColor = vec4(col, 1.0);
+			#include <colorspace_fragment>
+		}`,
+});
+const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+seaMesh.position.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
+scene.add(seaMesh);
+
+// ---------- 云：甲 1 低模云团（每格几团二十面体，按本格「见过」缩小、上浮、溶解） ----------
+const puffGeo = wobble(new THREE.IcosahedronGeometry(1, 1), 0.12, 2.2, 3, 0.6).scale(1, 0.72, 1);
+const puffInfo = [];
+const pr2 = rng(77);
+for (let r = -MARGIN; r < H + MARGIN; r++) {
+	for (let c = -MARGIN; c < W + MARGIN; c++) {
+		const ax = offToAx(c, r);
+		const [x, z] = centerAx(...ax);
+		const k = 4 + Math.floor(pr2() * 2);
+		const big = pr2.range(85, 120);
+		for (let i = 0; i < k; i++) {
+			const a = i === 0 ? 0 : (i - 1) / (k - 1) * Math.PI * 2 + pr2.range(-0.5, 0.5);
+			const d = i === 0 ? pr2.range(0, 20) : pr2.range(55, 78);
+			const s = i === 0 ? big : pr2.range(42, 72);
+			puffInfo.push({ ax, x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, y: (i === 0 ? 255 + big * 0.25 : 225) + pr2.range(-18, 18), s, seed: pr2() });
+		}
+	}
+}
+const puffMat = new THREE.ShaderMaterial({
+	uniforms: { ...FOG_U, ...CLOUD_U },
+	vertexShader: `${FOG_GLSL}
+		uniform float uBorderOnly;
+		attribute vec2 aCell; attribute float aSeed;
+		varying vec3 vW; varying float vS; varying float vH;
+		void main() {
+			float e = fogCell(aCell).y;
+			float show = 1.0;
+			if (uBorderOnly > 0.5) {   // 甲 3：只在挨着已探索格的那一圈鼓起
+				float b = 0.0;
+				for (int i = 1; i < 7; i++) { b = max(b, fogCell(aCell + FOG_DIRS[i]).y); }
+				show = smoothstep(0.0, 1.0, b);
+			}
+			float s = (1.0 - smoothstep(0.0, 1.0, e)) * show;
+			vS = s; vH = position.y * 0.5 + 0.5;
+			if (s < 0.01 || uOff > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+			vec3 local = position * s * (2.0 - s);   // 缩小（先慢后快）
+			vec4 w = modelMatrix * instanceMatrix * vec4(local, 1.0);
+			w.y += (1.0 - s) * 90.0 + sin(uTime * 0.6 + aSeed * 6.283) * 6.0;
+			vW = w.xyz;
+			gl_Position = projectionMatrix * viewMatrix * w;
+		}`,
+	fragmentShader: `${FOG_GLSL}${CLOUD_LIGHT}
+		varying vec3 vW; varying float vS; varying float vH;
+		void main() {
+			vec3 col = cloudShade(vW, vH, vec3(0.0));
+			col = mix(col, vec3(1.0, 0.86, 0.6), (1.0 - vS) * 0.75);   // 散去时偏暖（同云海溶解边的暖光）
+			gl_FragColor = vec4(col, 1.0);
+			#include <colorspace_fragment>
+		}`,
+});
+const puffMesh = new THREE.InstancedMesh(puffGeo, puffMat, puffInfo.length);
+const aCell = new Float32Array(puffInfo.length * 2), aSeed = new Float32Array(puffInfo.length);
+const mtx = new THREE.Matrix4();
+puffInfo.forEach((p, i) => {
+	mtx.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.seed * 6.28, 0)), new THREE.Vector3(p.s, p.s, p.s));
+	puffMesh.setMatrixAt(i, mtx);
+	aCell.set(p.ax, i * 2);
+	aSeed[i] = p.seed;
+});
+puffGeo.setAttribute('aCell', new THREE.InstancedBufferAttribute(aCell, 2));
+puffGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(aSeed, 1));
+puffMesh.frustumCulled = false;
+scene.add(puffMesh);
+
+// ---------- 界面 ----------
+let variant = Number(new URLSearchParams(location.search).get('v')) || 1;
+let fogOff = false;
+function applyVariant() {
+	seaMesh.visible = !fogOff && variant !== 1;
+	puffMesh.visible = !fogOff && variant !== 2;
+	CLOUD_U.uBorderOnly.value = variant === 3 ? 1 : 0;
+	CLOUD_U.uBase.value = variant === 3 ? 215 : 245;
+	FOG_U.uOff.value = fogOff ? 1 : 0;
+	document.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', !fogOff && Number(b.dataset.v) === variant));
+	document.getElementById('off').classList.toggle('on', fogOff);
+}
+document.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { variant = Number(b.dataset.v); fogOff = false; applyVariant(); }; });
+document.getElementById('off').onclick = () => { fogOff = !fogOff; applyVariant(); };
+document.getElementById('reset').onclick = resetFog;
+function bindRange(id, apply) {
+	const el = document.getElementById(id), out = document.getElementById(id + 'v');
+	const f = () => { apply(Number(el.value)); out.textContent = Number(el.value).toFixed(2); };
+	el.oninput = f;
+	f();
+}
+bindRange('sat', (v) => { FOG_U.uSat.value = v; });
+bindRange('bright', (v) => { FOG_U.uBright.value = v; });
+bindRange('fade', (v) => { fadeSeconds = v; });
+document.getElementById('cool').onchange = (e) => { FOG_U.uTint.value.set(...(e.target.checked ? [0.93, 0.97, 1.07] : [1, 1, 1])); };
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+	if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) { return; }   // 拖动镜头不算点击
+	mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+	ray.setFromCamera(mouse, camera);
+	const hit = ray.intersectObject(tileMesh)[0];
+	const cell = hit && cellAt(hit.point.x, hit.point.z);
+	if (cell) { moveScout(cell[0], cell[1]); }
+});
+
+const pitch = THREE.MathUtils.degToRad(55), dist = 4300;
+controls.target.set(0, 0, 150);
+camera.position.set(0, Math.sin(pitch) * dist, 150 + Math.cos(pitch) * dist);
+controls.update();
+addEventListener('resize', () => {
+	camera.aspect = innerWidth / innerHeight;
+	camera.updateProjectionMatrix();
+	renderer.setSize(innerWidth, innerHeight);
+});
+
+resetFog();
+applyVariant();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+	const dt = Math.min(clock.getDelta(), 0.1);
+	FOG_U.uTime.value += dt;
+	stepFog(dt);
+	controls.update();
+	renderer.render(scene, camera);
+});
+// 截图与核对用
+window.xwFog = {
+	moveScout, resetFog, setVariant: (v) => { variant = v; fogOff = false; applyVariant(); }, camera, controls,
+	settle: (seconds = 3) => { for (let t = 0; t < seconds; t += 0.05) { FOG_U.uTime.value += 0.05; stepFog(0.05); } },   // 窗口在后台时动画不走，手动推进
+	advance: (seconds) => { for (let t = 0; t < seconds; t += 0.02) { FOG_U.uTime.value += 0.02; stepFog(0.02); } },
+	shot: () => { controls.update(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.88); },
+};
+</script>
+</body>
+</html>
