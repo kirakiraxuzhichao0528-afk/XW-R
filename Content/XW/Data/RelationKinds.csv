@@ -67,3 +67,5 @@ Gaze,Divine,Gaze,,Person,,,Yes,20,,God
 Gazed,Divine,Gaze,Yes,Person,,,Yes,,,God
 # 兴趣（3c-2a）：神所爱（神 → 原始欲望，数值 = 权重 × 100）；人的好恶在「关系网络扩展」加
 Desire,Interest,Desire,,Interest,,,Yes,,,God
+# 师徒（3d-2）：学徒 → 师父，身份、排他（同时只拜一位师父）；师父那一侧的学徒现推；卷轴库、贤者学院的熟手学者收学徒（3d-4）
+Mentor,Bond,Mentor,Yes,Person,Yes,,Yes,,,Person

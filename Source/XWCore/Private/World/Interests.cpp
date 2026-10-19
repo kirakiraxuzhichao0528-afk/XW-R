@@ -3,6 +3,8 @@
 #include "World/Interests.h"
 
 #include "Core/XWData.h"
+#include "Core/XWParams.h"
+#include "World/Network.h"
 
 const TCHAR* GetInterestCategoryId(EInterestCategory Category)
 {
@@ -13,6 +15,7 @@ const TCHAR* GetInterestCategoryId(EInterestCategory Category)
 	case EInterestCategory::Activity:     return TEXT("Activity");
 	case EInterestCategory::Matter:       return TEXT("Matter");
 	case EInterestCategory::PrimalDesire: return TEXT("PrimalDesire");
+	case EInterestCategory::Craft:        return TEXT("Craft");
 	default:                              return TEXT("Unknown");
 	}
 }
@@ -76,6 +79,37 @@ const FInterestDef* Get(int32 Index)
 int32 Find(FName Id)
 {
 	return GetAll().IndexOfByPredicate([Id](const FInterestDef& D) { return D.Id == Id; });
+}
+
+namespace
+{
+	const FName InterestProficiencyCounter(TEXT("Proficiency"));
+
+	int32 CraftIndex(FName Craft)
+	{
+		const int32 Index = Find(Craft);
+		const FInterestDef* D = Get(Index);
+		return D && D->Category == EInterestCategory::Craft ? Index : INDEX_NONE;
+	}
+}
+
+bool AddProficiency(FXWWorld& World, FPersonHandle Person, FName Craft, int32 Delta)
+{
+	const int32 Index = CraftIndex(Craft);
+	if (Index == INDEX_NONE || !Person.IsSet()) { return false; }
+	return XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::OfInterest(Index), InterestProficiencyCounter, Delta);
+}
+
+int32 GetProficiency(const FXWWorld& World, FPersonHandle Person, FName Craft)
+{
+	const int32 Index = CraftIndex(Craft);
+	if (Index == INDEX_NONE || !Person.IsSet()) { return 0; }
+	return XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::OfInterest(Index), InterestProficiencyCounter);
+}
+
+bool IsAdept(const FXWWorld& World, FPersonHandle Person, FName Craft)
+{
+	return GetProficiency(World, Person, Craft) >= XWParams::Get<FNetworkParams>().AdeptTurns;
 }
 
 } // namespace XWInterests

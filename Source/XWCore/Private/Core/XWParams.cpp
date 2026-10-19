@@ -430,6 +430,7 @@ namespace
 	void Visit(FNetworkParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("RecentSources"), P.RecentSources);
+		V.Field(TEXT("AdeptTurns"), P.AdeptTurns);
 	}
 
 	void Visit(FBondsParams& P, FXWParamVisitor& V)

@@ -38,6 +38,7 @@ enum class EModifierStack : uint8
 	Percent,      // 百分比：相加后一次乘上
 	Multiplier,   // 独立乘区：每条各乘一次（借 Freeciv Output_Bonus_2）
 	Flag,         // 开关：有一条数值 > 0 就成立
+	Max,          // 取最高：只取数值最大的一条、不累加（多级之间替换的效果；借 Wesnoth 回复取最好，3d-2）
 
 	Num
 };
@@ -105,8 +106,11 @@ struct FModifierSum
 	float Percent = 0.0f;
 	float Multiplier = 1.0f;
 	bool bFlag = false;
+	/** 取最高的那一条（`Max` 叠法；没有条目时 0），和点数一起加在基础值上 */
+	float Best = 0.0f;
+	bool bHasBest = false;
 
-	float Apply(float Base) const { return (Base + Flat) * (1.0f + Percent / 100.0f) * Multiplier; }
+	float Apply(float Base) const { return (Base + Flat + Best) * (1.0f + Percent / 100.0f) * Multiplier; }
 };
 
 namespace XWModifiers

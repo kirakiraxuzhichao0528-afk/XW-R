@@ -57,6 +57,7 @@ RelationKinds.Remembrance.Name,怀念
 RelationKinds.Resentment.Name,怨恨
 RelationKinds.Respect.Name,尊敬
 RelationKinds.Rival.Name,对手
+RelationKinds.Mentor.Name,师父
 RelationKinds.Rivalry.Name,竞争
 RelationKinds.Suspicion.Name,猜疑
 RelationKinds.Terror.Name,恐惧
@@ -911,6 +912,14 @@ Interests.Desire.Destruction.Name,毁灭
 Interests.Desire.Obsession.Name,执念
 Interests.Desire.Worship.Name,被膜拜
 Interests.Desire.Transgression.Name,越界
+Interests.Craft.Guard.Name,守卫
+Interests.Craft.Scholarship.Name,学问
+Interests.Craft.Rite.Name,祭祀
+Interests.Craft.Contemplation.Name,隐修
+Interests.Craft.Smithing.Name,打造
+Interests.Craft.Drill.Name,操练
+Interests.Craft.Trade.Name,经商
+Interests.Craft.Seafaring.Name,航海
 RelationReason.Nature,天性
 RelationReason.Desire.Slaughter,杀戮
 RelationReason.Desire.Pain,痛苦

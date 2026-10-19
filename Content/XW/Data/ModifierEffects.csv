@@ -1,5 +1,5 @@
 ﻿# 效果目录（骨架-效果，2026-10-19 用户定，`C0-14`）：一切城 / 文明 / 格 / 人的加成都用这里的词。一行一个效果；名字在文字表 Data.csv，键 ModifierEffects.<Id>.Name
-# Scope：作用在哪（Tile / City / Civ / Person / World）；Stack：怎么合（Flat 点数相加 · Percent 百分比相加后一次乘 · Multiplier 独立乘区每条各乘 · Flag 开关）。数值的百分比写成百分数（10 = +10%）
+# Scope：作用在哪（Tile / City / Civ / Person / World）；Stack：怎么合（Flat 点数相加 · Percent 百分比相加后一次乘 · Multiplier 独立乘区每条各乘 · Flag 开关 · Max 取最高，只取最大的一条、不累加，3d-2）。数值的百分比写成百分数（10 = +10%）
 # 各系统表里 `Effects` 列的写法见 XWModifiers::ParseEntries：效果 数值 [| 条件 …]，多条用 ; 隔开，例 Yield.Food +2 | HasDistrict:HolySite
 Id,Scope,Stack
 Yield.Food,City,Flat

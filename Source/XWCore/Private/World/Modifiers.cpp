@@ -37,6 +37,7 @@ const TCHAR* GetModifierStackId(EModifierStack Stack)
 	case EModifierStack::Percent:    return TEXT("Percent");
 	case EModifierStack::Multiplier: return TEXT("Multiplier");
 	case EModifierStack::Flag:       return TEXT("Flag");
+	case EModifierStack::Max:        return TEXT("Max");
 	default:                         return TEXT("Unknown");
 	}
 }
@@ -391,6 +392,7 @@ FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Eff
 		case EModifierStack::Percent:    Sum.Percent += H.Entry.Value; break;
 		case EModifierStack::Multiplier: Sum.Multiplier *= 1.0f + H.Entry.Value / 100.0f; break;
 		case EModifierStack::Flag:       Sum.bFlag |= H.Entry.Value > 0.0f; break;
+		case EModifierStack::Max:        Sum.Best = Sum.bHasBest ? FMath::Max(Sum.Best, H.Entry.Value) : H.Entry.Value; Sum.bHasBest = true; break;
 		default: break;
 		}
 	}
@@ -421,11 +423,11 @@ void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect,
 			Conds.Add(DescribeCondition(C) + (bOk ? TEXT(" [ok]") : TEXT(" [no]")));
 		}
 		OutLines.Add(FString::Printf(TEXT("%s %s %+g%s%s"), bAll ? TEXT("+") : TEXT("-"), *(H.SourceName.IsEmpty() ? H.SourceId.ToString() : H.SourceName), H.Entry.Value,
-			Def->Stack == EModifierStack::Flat || Def->Stack == EModifierStack::Flag ? TEXT("") : TEXT("%"),
+			Def->Stack == EModifierStack::Flat || Def->Stack == EModifierStack::Flag || Def->Stack == EModifierStack::Max ? TEXT("") : TEXT("%"),
 			Conds.Num() ? *(TEXT(" | ") + FString::Join(Conds, TEXT(", "))) : TEXT("")));
 	}
 	const FModifierSum Sum = Get(World, Target, Effect);
-	OutLines.Add(FString::Printf(TEXT("= %s (%s): flat %+g, percent %+g, multiplier x%.3f%s"), *Def->Name, GetModifierStackId(Def->Stack), Sum.Flat, Sum.Percent, Sum.Multiplier, Sum.bFlag ? TEXT(", on") : TEXT("")));
+	OutLines.Add(FString::Printf(TEXT("= %s (%s): flat %+g, best %+g, percent %+g, multiplier x%.3f%s"), *Def->Name, GetModifierStackId(Def->Stack), Sum.Flat, Sum.Best, Sum.Percent, Sum.Multiplier, Sum.bFlag ? TEXT(", on") : TEXT("")));
 }
 
 } // namespace XWModifiers

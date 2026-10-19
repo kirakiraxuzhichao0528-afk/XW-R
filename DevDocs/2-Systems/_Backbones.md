@@ -45,7 +45,7 @@
 | [BASE.Items](BASE/道具.md) |  |  |  |  | 本身 |  |  |  |  |
 | [BASE.Kin](BASE/亲属.md) |  |  |  | 读 |  | 读写 |  |  |  |
 | [BASE.Movement](BASE/移动.md) |  |  |  |  |  |  |  |  | 例外 |
-| [BASE.Network](BASE/关系网络.md) |  |  |  |  |  | 本身·读 |  |  |  |
+| [BASE.Network](BASE/关系网络.md) |  |  |  |  |  | 本身·读写 |  |  |  |
 | [BASE.Newspaper](BASE/报纸.md) |  |  |  | 读 |  |  |  |  |  |
 | [BASE.Person](BASE/人.md) |  |  |  |  |  | 旧 |  | 读 |  |
 | [BASE.Relations](BASE/文明关系.md) |  | 写 |  |  |  | 读写 |  |  |  |
