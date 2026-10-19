@@ -2551,11 +2551,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		}
 	};
 
-	// 地被（M-3d）：小景按格撒几处，成团、彼此留 40 厘米间距；单独的层，只在镜头附近画、不投影子
-	auto ScatterGround = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row)
+	// 成组单体（M-3e）：每格摆几组，组与组留 70 厘米；丘陵格最多 1 组（A1-07：组一多高低差就看不清）；单独的 KKG_ 层
+	auto ScatterGround = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, bool bHills)
 	{
 		const int32 Span = Row.CountMax - Row.CountMin + 1;
-		const int32 N = Row.CountMin + (Span > 0 ? Hash(Index, 211) % Span : 0);
+		int32 N = Row.CountMin + (Span > 0 ? Hash(Index, 211) % Span : 0);
+		if (bHills) { N = FMath::Min(N, 1); }
 		TArray<FVector2D, TInlineAllocator<12>> Placed;
 		for (int32 I = 0; I < N; ++I)
 		{
@@ -2567,7 +2568,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				const float Rad = Row.Radius * FMath::Sqrt((H2 % 1000) / 999.0f);
 				const FVector2D P(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad);
 				bool bFar = true;
-				for (const FVector2D& Q : Placed) { bFar &= FVector2D::DistSquared(P, Q) > 40.0f * 40.0f; }
+				for (const FVector2D& Q : Placed) { bFar &= FVector2D::DistSquared(P, Q) > 70.0f * 70.0f; }
 				if (!bFar) { continue; }
 				Placed.Add(P);
 				const int32 H3 = Hash(Index, 215 + I * 17);
@@ -2584,10 +2585,9 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				const bool bNew = !KayKitLayers.Contains(Key);
 				if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(Key, Mesh, nullptr))
 				{
-					if (bNew)
+					if (bNew && GroundDecorCullCm > 0.0f)
 					{
 						Layer->SetCullDistances((int32)(GroundDecorCullCm * 0.85f), (int32)GroundDecorCullCm);
-						Layer->SetCastShadow(false);
 					}
 					Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, TopZ + ZLift),
 						FVector(ScaleOf(Row, H3 >> 4) * Row.ModelScales[Pick])));
@@ -2635,12 +2635,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			}
 		}
 
-		// 地被：陆地、非山脉；坡格是斜面，平放的小景会悬空或插进去，先不撒
+		// 成组单体：陆地、非山脉；坡格是斜面，平放的组会悬空或插进去，先不放
 		if (bScatterFeatures && !Tile.IsWater() && Tile.Elevation != EElevationType::Mountains && !Result.Map.GetTerrace(Index).HasSlope())
 		{
 			if (const FXWMapDecorRow* Row = XWMapDecor::FindGround(Tile.Terrain))
 			{
-				ScatterGround(Index, Centre, TopZ, *Row);
+				ScatterGround(Index, Centre, TopZ, *Row, Tile.Elevation == EElevationType::Hills);
 			}
 		}
 

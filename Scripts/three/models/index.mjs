@@ -5,6 +5,6 @@ import { humpA, humpB } from './danxia_hump.mjs';
 import { DECOR } from './decor.mjs';
 import { HOUSES } from './houses.mjs';
 import { WONDERS } from './wonders.mjs';
-import { GROUND } from './ground.mjs';
+import { GROUPS } from './groups.mjs';
 
-export const MODELS = [...DECOR, ...GROUND, ...HOUSES, yurt, ...WONDERS, humpA, humpB];
+export const MODELS = [...DECOR, ...GROUPS, ...HOUSES, yurt, ...WONDERS, humpA, humpB];

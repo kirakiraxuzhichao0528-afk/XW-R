@@ -1,4 +1,4 @@
-﻿# 地图上的地貌装饰与起伏（像素化 3D 落地 L-4b / L-4c，2026-10-18）。Kind = Feature（地貌，Id = EFeatureType 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（地被，Id = ETerrainType 英文 Id：陆地非山脉非坡格每格撒 Count 处小景，彼此留 40 厘米间距，只在镜头附近画；不高过 15 厘米，A1-07）。Terrain 空 = 任何地形；填了只对那种地形（ETerrainType 英文 Id），同一种 Id 有地形专属的行优先。Models 用 ; 隔开，相对 /Game/XW/，每个装饰按格子编号散列挑一个；「模型@倍数」在行的缩放上再乘一个数。KayKit/Decoration/ 下的模型套 KayKit 装饰材质，其余用模型自带材质。Scale 在 ScaleMin ~ ScaleMax 之间散列；Count 是每格几个（0 ~ 1 = 平均两格一个）；Radius 是离格心最远多少厘米。依据：美术总纲第三节（惠特克群系）、A1-07（起伏靠高度差，装饰不高过 40 厘米、只零星点缀石头）。注释里的高度按各模型实测尺寸 × 缩放算。改完 XW.Data.Reload 后重新建图生效
+﻿# 地图上的地貌装饰与起伏（像素化 3D 落地 L-4b / L-4c，2026-10-18）。Kind = Feature（地貌，Id = EFeatureType 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（成组单体，Id = ETerrainType 英文 Id：陆地非山脉非坡格每格摆 Count 组、丘陵最多 1 组，组与组留 70 厘米；组最高 60 厘米，A1-07）。同一行里模型写两遍 = 抽中的机会多一倍。Terrain 空 = 任何地形；填了只对那种地形（ETerrainType 英文 Id），同一种 Id 有地形专属的行优先。Models 用 ; 隔开，相对 /Game/XW/，每个装饰按格子编号散列挑一个；「模型@倍数」在行的缩放上再乘一个数。KayKit/Decoration/ 下的模型套 KayKit 装饰材质，其余用模型自带材质。Scale 在 ScaleMin ~ ScaleMax 之间散列；Count 是每格几个（0 ~ 1 = 平均两格一个）；Radius 是离格心最远多少厘米。依据：美术总纲第三节（惠特克群系）、A1-07（起伏靠高度差，装饰不高过 40 厘米、只零星点缀石头）。注释里的高度按各模型实测尺寸 × 缩放算。改完 XW.Data.Reload 后重新建图生效
 Kind,Id,Terrain,Models,ScaleMin,ScaleMax,CountMin,CountMax,Radius,Note
 Feature,Forest,,KayKitForest/Trees/Tree_1_A;KayKitForest/Trees/Tree_2_A;KayKitForest/Bushes/Bush_2_B@3,0.07,0.085,6,9,80,温带落叶阔叶林：圆冠树约 30 ~ 40 厘米铺满一格 + 约 20 厘米的灌木
 Feature,Forest,Tundra,KayKitForest/Trees/Tree_4_A;KayKitForest/Trees/Tree_4_B,0.05,0.058,6,9,80,北方针叶林（泰加）：约 26 ~ 40 厘米
@@ -14,8 +14,8 @@ Feature,GeothermalFissure,,Prim/Meshes/Prim_GeoVent_A@5;Prim/Meshes/Prim_GeoVent
 Feature,Volcano,,Prim/Meshes/Prim_VolcanoCrater,1.0,1.0,1,1,0,火山：格心一个约 30 厘米高的火山口（代码拼的，口里熔岩发光），山体靠高度层
 Relief,Hills,,KayKitForest/Rocks/Rock_1_A;KayKitForest/Rocks/Rock_1_B,0.3,0.35,0,1,50,丘陵：靠高度层表现，平均两格点缀一块约 17 厘米的小石
 Relief,Mountains,,KayKitForest/Rocks/Rock_3_E;KayKitForest/Rocks/Rock_3_F,0.25,0.3,0,1,45,山脉：靠高度层表现，平均两格点缀一块约 35 厘米的石堆（没有岩石帽）
-Ground,Grassland,,Prim/Meshes/Prim_Ground_Grass_A;Prim/Meshes/Prim_Ground_Grass_B;Prim/Meshes/Prim_Ground_Grass_C;Prim/Meshes/Prim_Ground_Grass_D,1.2,1.4,14,18,95,草原地被：草丛、小花、三叶草、小石拼的小景，最密
-Ground,Plains,,Prim/Meshes/Prim_Ground_Plains_A;Prim/Meshes/Prim_Ground_Plains_B;Prim/Meshes/Prim_Ground_Plains_C,1.05,1.15,12,15,95,平原地被：枯黄长草、黄色野花、小石
-Ground,Tundra,,Prim/Meshes/Prim_Ground_Tundra_A;Prim/Meshes/Prim_Ground_Tundra_B;Prim/Meshes/Prim_Ground_Tundra_C,1.2,1.35,8,10,95,苔原地被：苔藓垫、地衣石、矮灌，中等
-Ground,Desert,,Prim/Meshes/Prim_Ground_Desert_A;Prim/Meshes/Prim_Ground_Desert_B;Prim/Meshes/Prim_Ground_Desert_C,1.2,1.35,4,6,90,沙漠地被：碎石、沙纹、小仙人掌、干枯灌丛，稀疏
-Ground,Snow,,Prim/Meshes/Prim_Ground_Snow_A;Prim/Meshes/Prim_Ground_Snow_B;Prim/Meshes/Prim_Ground_Snow_C,1.2,1.4,4,6,90,雪原地被：雪包、露出雪面的石头，稀疏
+Ground,Grassland,,Prim/Meshes/Prim_Group_Grass_Bushes;Prim/Meshes/Prim_Group_Grass_Bushes;Prim/Meshes/Prim_Group_Grass_Flowers;Prim/Meshes/Prim_Group_Grass_Tree,1.0,1.15,2,3,70,草原：灌木丛（最常见）、野花片、孤树加两丛灌木
+Ground,Plains,,Prim/Meshes/Prim_Group_Plains_TallGrass;Prim/Meshes/Prim_Group_Plains_TallGrass;Prim/Meshes/Prim_Group_Plains_Stones;Prim/Meshes/Prim_Group_Plains_Acacia,1.0,1.15,1,2,70,平原：一大片枯黄长草（最常见）、石头组、伞形孤树
+Ground,Desert,,Prim/Meshes/Prim_Group_Desert_Rocks;Prim/Meshes/Prim_Group_Desert_Cacti;Prim/Meshes/Prim_Group_Desert_Dune,1.0,1.15,0,1,60,沙漠：圆钝的砂岩组、仙人掌群、小沙丘；有的格不放
+Ground,Tundra,,Prim/Meshes/Prim_Group_Tundra_Shrubs;Prim/Meshes/Prim_Group_Tundra_Shrubs;Prim/Meshes/Prim_Group_Tundra_LichenRocks;Prim/Meshes/Prim_Group_Tundra_DeadTree,1.0,1.15,1,2,70,苔原：一片矮灌木（最常见）、地衣岩组、枯树
+Ground,Snow,,Prim/Meshes/Prim_Group_Snow_Rocks;Prim/Meshes/Prim_Group_Snow_Pines,1.0,1.1,0,1,60,雪原：积雪岩组、覆雪针叶树；有的格不放
