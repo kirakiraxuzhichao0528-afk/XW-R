@@ -19,6 +19,7 @@
 #include "World/SkillEffects.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/Modifiers.h"
 #include "Core/XWText.h"
 
 namespace XWCityDefense
@@ -394,3 +395,14 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
 }
 
 } // namespace XWCityDefense
+
+namespace
+{
+	/** 加成条件「有驻军」（骨架-效果，2026-10-19）：这座城现在有守军；由城市攻防登记，骨架不回头调这里 */
+	bool CityDefenseCondHasGarrison(const FXWWorld& World, const FModifierTarget& Subject, FName)
+	{
+		return XWCityDefense::GetDefender(World, Subject.City).IsSet();
+	}
+
+	FXWModifierConditionRegistrar GCityDefenseGarrisonCond(TEXT("HasGarrison"), &CityDefenseCondHasGarrison, ModifierRangeBit(EModifierScope::City), false);
+}

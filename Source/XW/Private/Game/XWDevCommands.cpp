@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "World/Era.h"
 #include "World/Gaze.h"
+#include "World/Modifiers.h"
 #include "World/Interests.h"
 #include "World/Family.h"
 #include "World/Kin.h"
@@ -525,6 +526,96 @@ namespace
 			if (D.Category != EInterestCategory::PrimalDesire) { continue; }
 			XW_DEV_LOG(TEXT("  %s: %.1f"), *D.Id.ToString(), XWGaze::GetReading(World, Who, D.Reading));
 		}
+	}
+
+	// --- XW.Mod（骨架-效果，2026-10-19）------------------------------------------------------
+	// 调试用提供方：XW.Mod.Add 挂上的条目（不进存档），用来核对条目写法、条件、叠加
+
+	struct FDevModifier
+	{
+		FModifierTarget Target;
+		FModifierHit Hit;
+	};
+	TArray<FDevModifier>& DevModifiers() { static TArray<FDevModifier> A; return A; }
+
+	bool SameModifierTarget(const FModifierTarget& A, const FModifierTarget& B)
+	{
+		return A.Scope == B.Scope && A.Tile == B.Tile && A.City == B.City && A.Civ == B.Civ && A.Person == B.Person;
+	}
+
+	void DevModifierProvider(const FXWWorld&, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		for (const FDevModifier& M : DevModifiers()) { if (SameModifierTarget(M.Target, Target)) { Out.Add(M.Hit); } }
+	}
+
+	FXWModifierProviderRegistrar GDevModifierProvider(&DevModifierProvider);
+
+	/** <tile|city|civ|person|world> [对象] → 读谁；Next = 用掉了几个参数 */
+	bool ParseModifierTarget(const FXWWorld& World, const TArray<FString>& Args, FModifierTarget& Out, int32& Next)
+	{
+		if (Args.Num() < 1) { return false; }
+		const FString Kind = Args[0].ToLower();
+		if (Kind == TEXT("world")) { Out = FModifierTarget::OfWorld(); Next = 1; return true; }
+		if (Args.Num() < 2) { return false; }
+		Next = 2;
+		if (Kind == TEXT("tile")) { Out = FModifierTarget::OfTile(FCString::Atoi(*Args[1])); return true; }
+		if (Kind == TEXT("city")) { const FCityHandle H = ParseCity(World, Args, 1); Out = FModifierTarget::OfCity(H); return H.IsSet(); }
+		if (Kind == TEXT("civ")) { const FCivilizationHandle H = ParseCiv(World, Args, 1); Out = FModifierTarget::OfCiv(H); return H.IsSet(); }
+		if (Kind == TEXT("person")) { const FPersonHandle H = ParsePerson(World, Args, 1); Out = FModifierTarget::OfPerson(H); return H.IsSet(); }
+		return false;
+	}
+
+	void ModCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FModifierTarget Target;
+		int32 Next = 0;
+		if (!ParseModifierTarget(World, Args, Target, Next) || !Args.IsValidIndex(Next))
+		{
+			XW_DEV_LOG(TEXT("Usage: XW.Mod <tile|city|civ|person|world> [target] <effect> (final value of a modifier effect and every source; effects in ModifierEffects.csv)"));
+			return;
+		}
+		TArray<FString> Lines;
+		XWModifiers::Explain(World, Target, FName(*Args[Next]), Lines);
+		for (const FString& L : Lines) { XW_DEV_LOG(TEXT("%s"), *L); }
+	}
+
+	void ModAddCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FModifierTarget Target;
+		int32 Next = 0;
+		if (!ParseModifierTarget(World, Args, Target, Next) || !Args.IsValidIndex(Next))
+		{
+			XW_DEV_LOG(TEXT("Usage: XW.Mod.Add <tile|city|civ|person|world> [target] <entries> (e.g. XW.Mod.Add city X Yield.Food +2 | HasDistrict:HolySite ; Serenity 1 | Capital); debug only, not saved"));
+			return;
+		}
+		FString Text;
+		for (int32 I = Next; I < Args.Num(); ++I) { Text += Args[I] + TEXT(" "); }
+		TArray<FModifierEntry> Entries;
+		FString Why;
+		if (!XWModifiers::ParseEntries(Text, Entries, Why)) { XW_DEV_LOG(TEXT("Parse error: %s"), *Why); return; }
+		for (const FModifierEntry& E : Entries)
+		{
+			FDevModifier M;
+			M.Target = Target;
+			M.Hit.SourceKind = TEXT("Dev");
+			M.Hit.SourceId = TEXT("Dev");
+			M.Hit.SourceName = TEXT("XW.Mod.Add");
+			M.Hit.Entry = E;
+			DevModifiers().Add(M);
+		}
+		XW_DEV_LOG(TEXT("Added %d entries (%d in total)"), Entries.Num(), DevModifiers().Num());
+	}
+
+	void ModClearCmd(const TArray<FString>&)
+	{
+		XW_DEV_LOG(TEXT("Cleared %d debug modifier entries"), DevModifiers().Num());
+		DevModifiers().Reset();
 	}
 
 	// --- XW.District / XW.Build --------------------------------------------------
@@ -3350,6 +3441,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
 	XW_DEV_COMMAND(GXWDevGaze, "XW.Gaze", "Shows each god's gaze on a person and his primal-desire readings (redo 3c-2a). Usage: XW.Gaze <person>", GazeCmd)
+	XW_DEV_COMMAND(GXWDevMod, "XW.Mod", "Final value of a modifier effect on a tile / city / civ / person / the world, with every source and condition (skeleton effects). Usage: XW.Mod <tile|city|civ|person|world> [target] <effect>", ModCmd)
+	XW_DEV_COMMAND(GXWDevModAdd, "XW.Mod.Add", "Debug: attach modifier entries to a target (not saved). Usage: XW.Mod.Add <tile|city|civ|person|world> [target] <effect> <value> [| condition ...] [; ...]", ModAddCmd)
+	XW_DEV_COMMAND(GXWDevModClear, "XW.Mod.Clear", "Debug: remove all entries added by XW.Mod.Add", ModClearCmd)
 	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)

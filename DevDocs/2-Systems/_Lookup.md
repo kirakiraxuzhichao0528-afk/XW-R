@@ -218,6 +218,7 @@
 | `XWCore:World/Missionary` | [YOG.Faith](YOG/信仰与传教.md) |
 | `XWCore:World/ModelMemory` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XWCore:World/ModelPrompt` | [DRIVE.LLM](DRIVE/大模型.md) |
+| `XWCore:World/Modifiers` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/Monsters` | [LAND.Monsters](LAND/怪物.md) |
 | `XWCore:World/MoveOrders` | [BASE.Movement](BASE/移动.md) |
 | `XWCore:World/Network` | [BASE.Network](BASE/关系网络.md) |
@@ -314,6 +315,7 @@
 | `Data/Licenses/TypeJung-LICENSE.txt` | [BASE.Personality](BASE/性格.md) |
 | `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `Data/ModifierEffects.csv` | [BASE.Effects](BASE/效果.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/MoraleTiers.csv` | [LAND.Serenity](LAND/民心.md) |

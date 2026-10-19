@@ -14,7 +14,7 @@
 | [BASE.Combat](BASE/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones | Params.csv#Combat | 重做 | 在跑 |
 | [BASE.CombatState](BASE/交战状态与数值.md) | 交战状态与数值 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats |  | 保留 | 在跑 |
 | [BASE.Data](BASE/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
-| [BASE.Effects](BASE/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost |  | 重做 | 在跑 |
+| [BASE.Effects](BASE/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers | ModifierEffects.csv | 重做 | 在跑 |
 | [BASE.Entity](BASE/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
 | [BASE.Era](BASE/时代.md) | 时代 | L2 |  | XWCore: World/Era | Eras.csv | 重做 | 部分 |
 | [BASE.Experience](BASE/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |

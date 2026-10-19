@@ -1,0 +1,160 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+
+/**
+ * 效果与加成骨架里「城、文明、格、人」这一层（骨架-效果，2026-10-19 用户定；`C0-14`）。
+ *
+ * 一条加成 = 来源 → 效果 → 数值 → 条件表（借 Freeciv `effects.ruleset` 的「种类 + 数值 + 条件」）。
+ * 效果是一张共用的目录 `ModifierEffects.csv`（借 Unciv：建筑、政体、教体……挂的都是同一种加成）；
+ * 来源各自管自己的数据（表里一列 `Effects`，写法见 `ParseEntries`），登记一个提供方交出条目；
+ * 读方只问这里：`Get` / `Apply` / `Explain`。
+ *
+ * 叠加（借 UE GAS 的合并公式与通行做法）：最终值 = (基础值 + 点数之和) × (1 + 百分比之和 / 100) × Π(1 + 独立乘区 / 100)。
+ * 战斗里的效果、被动术式、神注视的恩赐仍在 `BattleEffects` / `SkillEffects`，不走这里。
+ */
+
+/** 加成作用在哪一类对象上 */
+enum class EModifierScope : uint8
+{
+	Tile = 0,
+	City,
+	Civ,
+	Person,
+	World,
+
+	Num
+};
+
+/** 同一效果的多条怎么合起来 */
+enum class EModifierStack : uint8
+{
+	Flat = 0,     // 点数：相加
+	Percent,      // 百分比：相加后一次乘上
+	Multiplier,   // 独立乘区：每条各乘一次（借 Freeciv Output_Bonus_2）
+	Flag,         // 开关：有一条数值 > 0 就成立
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetModifierScopeId(EModifierScope Scope);
+XWCORE_API const TCHAR* GetModifierStackId(EModifierStack Stack);
+
+/** 效果目录的一行 */
+struct FModifierEffectDef
+{
+	FName Id;
+	EModifierScope Scope = EModifierScope::City;
+	EModifierStack Stack = EModifierStack::Flat;
+	/** 显示名（文字表 `ModifierEffects.<Id>.Name`） */
+	FString Name;
+};
+
+/** 读谁的加成 */
+struct FModifierTarget
+{
+	EModifierScope Scope = EModifierScope::World;
+	int32 Tile = INDEX_NONE;
+	FCityHandle City;
+	FCivilizationHandle Civ;
+	FPersonHandle Person;
+
+	static FModifierTarget OfTile(int32 Index) { FModifierTarget T; T.Scope = EModifierScope::Tile; T.Tile = Index; return T; }
+	static FModifierTarget OfCity(FCityHandle H) { FModifierTarget T; T.Scope = EModifierScope::City; T.City = H; return T; }
+	static FModifierTarget OfCiv(FCivilizationHandle H) { FModifierTarget T; T.Scope = EModifierScope::Civ; T.Civ = H; return T; }
+	static FModifierTarget OfPerson(FPersonHandle H) { FModifierTarget T; T.Scope = EModifierScope::Person; T.Person = H; return T; }
+	static FModifierTarget OfWorld() { return FModifierTarget(); }
+};
+
+/** 一条条件（借 Freeciv 的 reqs：种类 + 名字 + 范围 + 是否取反） */
+struct FModifierCondition
+{
+	FName Kind;
+	FName Name;
+	/** 在谁身上判断（相对读的对象：读城时 City = 这座城、Civ = 它的文明……） */
+	EModifierScope Range = EModifierScope::City;
+	bool bNegate = false;
+};
+
+/** 一条加成 */
+struct FModifierEntry
+{
+	FName Effect;
+	float Value = 0.0f;
+	TArray<FModifierCondition> Conditions;
+};
+
+/** 提供方交出来的一笔：条目 + 是谁给的 */
+struct FModifierHit
+{
+	FName SourceKind;   // 来源种类（Building、Polity……）
+	FName SourceId;
+	FString SourceName; // 显示用
+	FModifierEntry Entry;
+};
+
+/** 合起来的结果 */
+struct FModifierSum
+{
+	float Flat = 0.0f;
+	float Percent = 0.0f;
+	float Multiplier = 1.0f;
+	bool bFlag = false;
+
+	float Apply(float Base) const { return (Base + Flat) * (1.0f + Percent / 100.0f) * Multiplier; }
+};
+
+namespace XWModifiers
+{
+	XWCORE_API const TArray<FModifierEffectDef>& GetEffects();
+	XWCORE_API const FModifierEffectDef* FindEffect(FName Id);
+
+	/**
+	 * 解析各系统表里 `Effects` 列的写法（读表时调，写错就报；借 Unciv 的校验）：
+	 *   多条用 `;` 隔开；一条 = `效果 数值 [| 条件 …]`；条件 = `[!]种类[:名字][@范围]`，范围省略 = 效果的作用对象
+	 *   例：`Yield.Food +2 | HasDistrict:HolySite`、`Serenity 1 | Capital ; YieldPct.Gold 10 | !AtWar@Civ`
+	 */
+	XWCORE_API bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError);
+
+	/** 某个对象身上某个效果合起来是多少（只算条件全部满足的条目；效果的作用对象要和 Target 一致） */
+	XWCORE_API FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect);
+	/** 基础值套上加成 */
+	XWCORE_API float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base);
+	/** 每一笔从哪来：来源、数值、条件、满没满足（界面提示、开发命令用） */
+	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);
+	/** 一条条件此刻成不成立 */
+	XWCORE_API bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const FModifierCondition& Condition);
+
+	/** 提供方：交出这个对象身上的所有条目（骨架再按效果名与条件筛） */
+	using FProvider = void (*)(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out);
+	XWCORE_API void AddProvider(FProvider Provider);
+
+	/** 条件种类：在 Subject（已按范围换好的对象）身上判断；ValidateName 读表时查名字（可空） */
+	using FConditionFn = bool (*)(const FXWWorld& World, const FModifierTarget& Subject, FName Name);
+	using FConditionNameCheck = bool (*)(FName Name);
+	XWCORE_API void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName = nullptr);
+	XWCORE_API bool IsKnownCondition(FName Kind);
+}
+
+/** 在 .cpp 里用：`static FXWModifierProviderRegistrar GProvider(&Provide);` */
+struct XWCORE_API FXWModifierProviderRegistrar
+{
+	explicit FXWModifierProviderRegistrar(XWModifiers::FProvider Provider) { XWModifiers::AddProvider(Provider); }
+};
+
+/** 在 .cpp 里用：各系统登记自己能判断的条件（驻军、交战……），骨架不回头调它们 */
+struct XWCORE_API FXWModifierConditionRegistrar
+{
+	FXWModifierConditionRegistrar(const TCHAR* Kind, XWModifiers::FConditionFn Fn, uint8 RangeMask, bool bNeedsName, XWModifiers::FConditionNameCheck ValidateName = nullptr)
+	{
+		XWModifiers::AddCondition(FName(Kind), Fn, RangeMask, bNeedsName, ValidateName);
+	}
+};
+
+/** 条件能用在哪些范围（位掩码） */
+constexpr uint8 ModifierRangeBit(EModifierScope Scope) { return (uint8)(1u << (uint8)Scope); }

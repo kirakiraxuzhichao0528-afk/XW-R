@@ -7,6 +7,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
+#include "World/Modifiers.h"
 
 namespace XWRelations
 {
@@ -124,3 +125,20 @@ float GetOpinionRecord(const FXWWorld& World, FCivilizationHandle From, FCiviliz
 }
 
 } // namespace XWRelations
+
+namespace
+{
+	/** 加成条件「在交战」（骨架-效果，2026-10-19）：这个文明正和任何一国交战；由文明关系登记 */
+	bool RelationsCondAtWar(const FXWWorld& World, const FModifierTarget& Subject, FName)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle Other : Civs)
+		{
+			if (Other != Subject.Civ && XWRelations::IsAtWar(World.GetEntities(), Subject.Civ, Other)) { return true; }
+		}
+		return false;
+	}
+
+	FXWModifierConditionRegistrar GRelationsAtWarCond(TEXT("AtWar"), &RelationsCondAtWar, ModifierRangeBit(EModifierScope::Civ), false);
+}

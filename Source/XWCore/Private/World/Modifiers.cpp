@@ -1,0 +1,431 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Modifiers.h"
+
+#include "Core/XWData.h"
+#include "Core/XWText.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/CityTypes.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/DistrictTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/SequenceTable.h"
+#include "World/Era.h"
+#include "World/TileTypes.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetModifierScopeId(EModifierScope Scope)
+{
+	switch (Scope)
+	{
+	case EModifierScope::Tile:   return TEXT("Tile");
+	case EModifierScope::City:   return TEXT("City");
+	case EModifierScope::Civ:    return TEXT("Civ");
+	case EModifierScope::Person: return TEXT("Person");
+	case EModifierScope::World:  return TEXT("World");
+	default:                     return TEXT("Unknown");
+	}
+}
+
+const TCHAR* GetModifierStackId(EModifierStack Stack)
+{
+	switch (Stack)
+	{
+	case EModifierStack::Flat:       return TEXT("Flat");
+	case EModifierStack::Percent:    return TEXT("Percent");
+	case EModifierStack::Multiplier: return TEXT("Multiplier");
+	case EModifierStack::Flag:       return TEXT("Flag");
+	default:                         return TEXT("Unknown");
+	}
+}
+
+namespace XWModifiers
+{
+
+namespace
+{
+	// ------------------------------------------------------------------
+	// 效果目录 `ModifierEffects.csv`
+	// ------------------------------------------------------------------
+
+	TArray<FModifierEffectDef>& EffectRows() { static TArray<FModifierEffectDef> Rows; return Rows; }
+	bool& EffectsLoaded() { static bool b = false; return b; }
+
+	void LoadEffects(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Scope"), TEXT("Stack") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("ModifierEffects.csv"), Required, T, OutErrors);
+		TArray<FModifierEffectDef> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FModifierEffectDef D;
+			const FString Id = T.Get(Row, T.FindColumn(TEXT("Id"))).TrimStartAndEnd();
+			if (Id.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id")); continue; }
+			D.Id = FName(*Id);
+			if (Out.ContainsByPredicate([&D](const FModifierEffectDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id: ") + Id); continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Scope"), &GetModifierScopeId, D.Scope, OutErrors)) { continue; }
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Stack"), &GetModifierStackId, D.Stack, OutErrors)) { continue; }
+			D.Name = XWData::Text(TEXT("ModifierEffects"), Id, TEXT("Name"), &OutErrors);
+			Out.Add(MoveTemp(D));
+		}
+		EffectRows() = MoveTemp(Out);
+		EffectsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GEffectTable(TEXT("ModifierEffects"), [](TArray<FString>& OutErrors) { LoadEffects(OutErrors); });
+	FXWTextRefreshRegistrar GEffectText([]()
+	{
+		for (FModifierEffectDef& D : EffectRows()) { D.Name = XWData::Text(TEXT("ModifierEffects"), D.Id.ToString(), TEXT("Name"), nullptr); }
+	});
+
+	// ------------------------------------------------------------------
+	// 提供方与条件种类（函数内静态：别的 .cpp 的静态登记不受初始化顺序影响）
+	// ------------------------------------------------------------------
+
+	TArray<FProvider>& Providers() { static TArray<FProvider> P; return P; }
+
+	struct FConditionKind
+	{
+		FConditionFn Fn = nullptr;
+		uint8 RangeMask = 0;
+		bool bNeedsName = false;
+		FConditionNameCheck ValidateName = nullptr;
+	};
+	TMap<FName, FConditionKind>& Conditions() { static TMap<FName, FConditionKind> M; return M; }
+
+	// ------------------------------------------------------------------
+	// 范围：把读的对象换成条件要判断的那一个（读城时 Civ = 它的文明、Tile = 市中心……）
+	// ------------------------------------------------------------------
+
+	bool Resolve(const FXWWorld& World, const FModifierTarget& Target, EModifierScope Range, FModifierTarget& Out)
+	{
+		if (Range == Target.Scope) { Out = Target; return true; }
+		if (Range == EModifierScope::World) { Out = FModifierTarget::OfWorld(); return true; }
+		const FCityRegistry& Cities = World.GetCities();
+		FCityHandle City;
+		FCivilizationHandle Civ;
+		int32 Tile = INDEX_NONE;
+		switch (Target.Scope)
+		{
+		case EModifierScope::Tile:
+			Tile = Target.Tile;
+			City = Tile != INDEX_NONE ? Cities.GetTileOwner(Tile) : FCityHandle();
+			if (const FCity* C = Cities.Find(City)) { Civ = C->Civilization; }
+			break;
+		case EModifierScope::City:
+			City = Target.City;
+			if (const FCity* C = Cities.Find(City)) { Civ = C->Civilization; Tile = C->CenterTile; }
+			break;
+		case EModifierScope::Person:
+			if (const FPerson* P = World.GetEntities().FindPerson(Target.Person))
+			{
+				Civ = P->Civilization;
+				City = Cities.GetCityOf(Target.Person);
+				if (P->IsOnMap()) { Tile = P->TileIndex; if (!City.IsSet()) { City = Cities.GetTileOwner(Tile); } }
+			}
+			break;
+		case EModifierScope::Civ:
+			Civ = Target.Civ;
+			City = Cities.GetCapitalOf(Civ);
+			if (const FCity* C = Cities.Find(City)) { Tile = C->CenterTile; }
+			break;
+		default:
+			return false;
+		}
+		switch (Range)
+		{
+		case EModifierScope::Tile: Out = FModifierTarget::OfTile(Tile); return Tile != INDEX_NONE;
+		case EModifierScope::City: Out = FModifierTarget::OfCity(City); return City.IsSet();
+		case EModifierScope::Civ: Out = FModifierTarget::OfCiv(Civ); return Civ.IsSet();
+		default: return false;   // 人只能在读人时判断
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// 骨架自带的条件（只读世界里的基本数据；驻军、交战、改良由各系统登记）
+	// ------------------------------------------------------------------
+
+	constexpr uint8 RTile = ModifierRangeBit(EModifierScope::Tile);
+	constexpr uint8 RCity = ModifierRangeBit(EModifierScope::City);
+	constexpr uint8 RCiv = ModifierRangeBit(EModifierScope::Civ);
+	constexpr uint8 RPerson = ModifierRangeBit(EModifierScope::Person);
+	constexpr uint8 RWorld = ModifierRangeBit(EModifierScope::World);
+
+	/** 这个对象（城 / 文明）的城：读城就是它，读文明就是它的每一座 */
+	void CitiesOf(const FXWWorld& World, const FModifierTarget& S, TArray<FCityHandle>& Out)
+	{
+		if (S.Scope == EModifierScope::City) { Out.Add(S.City); }
+		else if (S.Scope == EModifierScope::Civ) { World.GetCities().GetCitiesOf(S.Civ, Out); }
+	}
+
+	bool CondCapital(const FXWWorld& World, const FModifierTarget& S, FName)
+	{
+		const FCity* C = World.GetCities().Find(S.City);
+		return C && World.GetCities().GetCapitalOf(C->Civilization) == S.City;
+	}
+
+	bool CondHasDistrict(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		TArray<FCityHandle> Cs;
+		CitiesOf(World, S, Cs);
+		for (FCityHandle C : Cs)
+		{
+			TArray<FDistrictHandle> Ds;
+			World.GetDistricts().GetDistrictsOf(C, Ds);
+			for (FDistrictHandle DH : Ds)
+			{
+				const FDistrict* D = World.GetDistricts().Find(DH);
+				if (D && FName(GetDistrictTypeId(D->Type)) == Name) { return true; }
+			}
+		}
+		return false;
+	}
+
+	bool CondHasBuilding(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		TArray<FCityHandle> Cs;
+		CitiesOf(World, S, Cs);
+		for (FCityHandle C : Cs)
+		{
+			TArray<FDistrictHandle> Ds;
+			World.GetDistricts().GetDistrictsOf(C, Ds);
+			for (FDistrictHandle DH : Ds)
+			{
+				const FDistrict* D = World.GetDistricts().Find(DH);
+				if (D && D->HasBuilding(Name)) { return true; }
+			}
+		}
+		return false;
+	}
+
+	bool CondWater(const FXWWorld& World, const FModifierTarget& S, FName) { return World.IsCityByWater(S.City); }
+
+	bool CondEraAtLeast(const FXWWorld& World, const FModifierTarget&, FName Name)
+	{
+		EEra Era = EEra::Ancient;
+		return XWData::FindEnumByName(Name.ToString(), &GetEraId, Era) && XWEra::GetEra(World) >= Era;
+	}
+
+	bool CondFaith(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		FGodHandle God;
+		if (S.Scope == EModifierScope::Person) { if (const FPerson* P = World.GetEntities().FindPerson(S.Person)) { God = P->MainGod; } }
+		else
+		{
+			FCivilizationHandle Civ = S.Civ;
+			if (S.Scope == EModifierScope::City) { if (const FCity* C = World.GetCities().Find(S.City)) { Civ = C->Civilization; } }
+			if (const FCivilization* C = World.GetEntities().FindCivilization(Civ)) { God = C->PrimaryGod; }
+		}
+		const FGod* G = World.GetGods().Find(God);
+		return G && G->Pathway == Name;
+	}
+
+	bool CondRankAtLeast(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(S.Person);
+		ESequenceRank Rank = ESequenceRank::Mortal;
+		return P && XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, Rank) && P->Rank >= Rank;
+	}
+
+	bool CondTerrain(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		return S.Tile != INDEX_NONE && FName(GetTerrainId(World.GetMap().GetTile(S.Tile).Terrain)) == Name;
+	}
+
+	bool CondFeature(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		return S.Tile != INDEX_NONE && FName(GetFeatureId(World.GetMap().GetTile(S.Tile).Feature)) == Name;
+	}
+
+	bool CheckDistrictName(FName Name) { EDistrictType T; return XWData::FindEnumByName(Name.ToString(), &GetDistrictTypeId, T); }
+	bool CheckEraName(FName Name) { EEra E; return XWData::FindEnumByName(Name.ToString(), &GetEraId, E); }
+	bool CheckRankName(FName Name) { ESequenceRank R; return XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, R); }
+	bool CheckTerrainName(FName Name) { ETerrainType T; return XWData::FindEnumByName(Name.ToString(), &GetTerrainId, T); }
+	bool CheckFeatureName(FName Name) { EFeatureType F; return XWData::FindEnumByName(Name.ToString(), &GetFeatureId, F); }
+
+	FXWModifierConditionRegistrar GCapital(TEXT("Capital"), &CondCapital, RCity, false);
+	FXWModifierConditionRegistrar GHasDistrict(TEXT("HasDistrict"), &CondHasDistrict, RCity | RCiv, true, &CheckDistrictName);
+	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true);
+	FXWModifierConditionRegistrar GWater(TEXT("Water"), &CondWater, RCity, false);
+	FXWModifierConditionRegistrar GEra(TEXT("EraAtLeast"), &CondEraAtLeast, RWorld, true, &CheckEraName);
+	FXWModifierConditionRegistrar GFaith(TEXT("Faith"), &CondFaith, RPerson | RCity | RCiv, true);
+	FXWModifierConditionRegistrar GRank(TEXT("RankAtLeast"), &CondRankAtLeast, RPerson, true, &CheckRankName);
+	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName);
+	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName);
+
+	/** 条件的显示：种类名（文字表 `ModifierConditions.<种类>.Name`）+ 名字 + 范围 */
+	FString DescribeCondition(const FModifierCondition& C)
+	{
+		const FString Key = FString(TEXT("ModifierConditions.")) + C.Kind.ToString() + TEXT(".Name");
+		FString Text = XWText::Has(*Key) ? XWText::Str(*Key) : C.Kind.ToString();
+		if (!C.Name.IsNone()) { Text += TEXT(":") + C.Name.ToString(); }
+		Text += TEXT("@"); Text += GetModifierScopeId(C.Range);
+		return C.bNegate ? TEXT("!") + Text : Text;
+	}
+
+	void Collect(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		for (FProvider P : Providers()) { P(World, Target, Out); }
+	}
+}
+
+const TArray<FModifierEffectDef>& GetEffects()
+{
+	if (!EffectsLoaded())   // 没经过统一读表（测试）时第一次用自己读
+	{
+		TArray<FString> Errors;
+		LoadEffects(Errors);
+		XWData::LogErrors(TEXT("ModifierEffects"), Errors);
+	}
+	return EffectRows();
+}
+
+const FModifierEffectDef* FindEffect(FName Id)
+{
+	return GetEffects().FindByPredicate([Id](const FModifierEffectDef& D) { return D.Id == Id; });
+}
+
+void AddProvider(FProvider Provider)
+{
+	if (Provider) { Providers().AddUnique(Provider); }
+}
+
+void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName)
+{
+	FConditionKind K;
+	K.Fn = Fn;
+	K.RangeMask = RangeMask;
+	K.bNeedsName = bNeedsName;
+	K.ValidateName = ValidateName;
+	Conditions().Add(Kind, K);
+}
+
+bool IsKnownCondition(FName Kind)
+{
+	return Conditions().Contains(Kind);
+}
+
+bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError)
+{
+	TArray<FString> Items;
+	Text.ParseIntoArray(Items, TEXT(";"), true);
+	for (FString Item : Items)
+	{
+		Item.TrimStartAndEndInline();
+		if (Item.IsEmpty()) { continue; }
+		TArray<FString> Parts;
+		Item.ParseIntoArray(Parts, TEXT("|"), true);
+		FString Head = Parts[0].TrimStartAndEnd();
+		FString EffectId, ValueText;
+		if (!Head.Split(TEXT(" "), &EffectId, &ValueText)) { OutError = FString::Printf(TEXT("\"%s\": expected \"<effect> <value>\""), *Item); return false; }
+		ValueText.TrimStartAndEndInline();
+		ValueText.RemoveFromStart(TEXT("+"));
+		if (!ValueText.IsNumeric()) { OutError = FString::Printf(TEXT("\"%s\": value \"%s\" is not a number"), *Item, *ValueText); return false; }
+		FModifierEntry E;
+		E.Effect = FName(*EffectId.TrimStartAndEnd());
+		E.Value = FCString::Atof(*ValueText);
+		const FModifierEffectDef* Def = FindEffect(E.Effect);
+		if (!Def) { OutError = FString::Printf(TEXT("\"%s\": unknown effect %s (see ModifierEffects.csv)"), *Item, *E.Effect.ToString()); return false; }
+		for (int32 I = 1; I < Parts.Num(); ++I)
+		{
+			FString C = Parts[I].TrimStartAndEnd();
+			if (C.IsEmpty()) { continue; }
+			FModifierCondition Cond;
+			Cond.bNegate = C.RemoveFromStart(TEXT("!"));
+			FString RangeText;
+			if (C.Split(TEXT("@"), &C, &RangeText))
+			{
+				if (!XWData::FindEnumByName(RangeText.TrimStartAndEnd(), &GetModifierScopeId, Cond.Range)) { OutError = FString::Printf(TEXT("\"%s\": unknown range %s"), *Item, *RangeText); return false; }
+			}
+			FString KindText = C, NameText;
+			C.Split(TEXT(":"), &KindText, &NameText);
+			Cond.Kind = FName(*KindText.TrimStartAndEnd());
+			Cond.Name = NameText.TrimStartAndEnd().IsEmpty() ? NAME_None : FName(*NameText.TrimStartAndEnd());
+			const FConditionKind* K = Conditions().Find(Cond.Kind);
+			if (!K) { OutError = FString::Printf(TEXT("\"%s\": unknown condition %s"), *Item, *Cond.Kind.ToString()); return false; }
+			if (RangeText.IsEmpty())   // 范围省略：效果的作用对象；那里判断不了就取这个条件能用的第一个范围
+			{
+				Cond.Range = Def->Scope;
+				if (!(K->RangeMask & ModifierRangeBit(Cond.Range)))
+				{
+					for (int32 R = 0; R < (int32)EModifierScope::Num; ++R) { if (K->RangeMask & ModifierRangeBit((EModifierScope)R)) { Cond.Range = (EModifierScope)R; break; } }
+				}
+			}
+			if (!(K->RangeMask & ModifierRangeBit(Cond.Range))) { OutError = FString::Printf(TEXT("\"%s\": condition %s cannot be checked at %s"), *Item, *Cond.Kind.ToString(), GetModifierScopeId(Cond.Range)); return false; }
+			if (K->bNeedsName && Cond.Name.IsNone()) { OutError = FString::Printf(TEXT("\"%s\": condition %s needs a name (%s:<name>)"), *Item, *Cond.Kind.ToString(), *Cond.Kind.ToString()); return false; }
+			if (K->ValidateName && !K->ValidateName(Cond.Name)) { OutError = FString::Printf(TEXT("\"%s\": %s has no %s"), *Item, *Cond.Kind.ToString(), *Cond.Name.ToString()); return false; }
+			E.Conditions.Add(Cond);
+		}
+		Out.Add(MoveTemp(E));
+	}
+	return true;
+}
+
+bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const FModifierCondition& Condition)
+{
+	const FConditionKind* K = Conditions().Find(Condition.Kind);
+	FModifierTarget Subject;
+	const bool bHolds = K && K->Fn && Resolve(World, Target, Condition.Range, Subject) && K->Fn(World, Subject, Condition.Name);
+	return Condition.bNegate ? !bHolds : bHolds;
+}
+
+FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect)
+{
+	FModifierSum Sum;
+	const FModifierEffectDef* Def = FindEffect(Effect);
+	if (!Def || Def->Scope != Target.Scope) { return Sum; }
+	TArray<FModifierHit> Hits;
+	Collect(World, Target, Hits);
+	for (const FModifierHit& H : Hits)
+	{
+		if (H.Entry.Effect != Effect) { continue; }
+		bool bAll = true;
+		for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= CheckCondition(World, Target, C); }
+		if (!bAll) { continue; }
+		switch (Def->Stack)
+		{
+		case EModifierStack::Flat:       Sum.Flat += H.Entry.Value; break;
+		case EModifierStack::Percent:    Sum.Percent += H.Entry.Value; break;
+		case EModifierStack::Multiplier: Sum.Multiplier *= 1.0f + H.Entry.Value / 100.0f; break;
+		case EModifierStack::Flag:       Sum.bFlag |= H.Entry.Value > 0.0f; break;
+		default: break;
+		}
+	}
+	return Sum;
+}
+
+float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base)
+{
+	return Get(World, Target, Effect).Apply(Base);
+}
+
+void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines)
+{
+	const FModifierEffectDef* Def = FindEffect(Effect);
+	if (!Def) { OutLines.Add(FString::Printf(TEXT("%s: ?"), *Effect.ToString())); return; }
+	if (Def->Scope != Target.Scope) { OutLines.Add(FString::Printf(TEXT("%s: %s / %s"), *Def->Name, GetModifierScopeId(Def->Scope), GetModifierScopeId(Target.Scope))); return; }
+	TArray<FModifierHit> Hits;
+	Collect(World, Target, Hits);
+	for (const FModifierHit& H : Hits)
+	{
+		if (H.Entry.Effect != Effect) { continue; }
+		bool bAll = true;
+		TArray<FString> Conds;
+		for (const FModifierCondition& C : H.Entry.Conditions)
+		{
+			const bool bOk = CheckCondition(World, Target, C);
+			bAll &= bOk;
+			Conds.Add(DescribeCondition(C) + (bOk ? TEXT(" [ok]") : TEXT(" [no]")));
+		}
+		OutLines.Add(FString::Printf(TEXT("%s %s %+g%s%s"), bAll ? TEXT("+") : TEXT("-"), *(H.SourceName.IsEmpty() ? H.SourceId.ToString() : H.SourceName), H.Entry.Value,
+			Def->Stack == EModifierStack::Flat || Def->Stack == EModifierStack::Flag ? TEXT("") : TEXT("%"),
+			Conds.Num() ? *(TEXT(" | ") + FString::Join(Conds, TEXT(", "))) : TEXT("")));
+	}
+	const FModifierSum Sum = Get(World, Target, Effect);
+	OutLines.Add(FString::Printf(TEXT("= %s (%s): flat %+g, percent %+g, multiplier x%.3f%s"), *Def->Name, GetModifierStackId(Def->Stack), Sum.Flat, Sum.Percent, Sum.Multiplier, Sum.bFlag ? TEXT(", on") : TEXT("")));
+}
+
+} // namespace XWModifiers

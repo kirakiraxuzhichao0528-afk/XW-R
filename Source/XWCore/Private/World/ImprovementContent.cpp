@@ -7,6 +7,8 @@
 #include "World/TileAppeal.h"
 #include "World/ProductionItem.h"
 #include "Progress/ProgressTree.h"
+#include "World/Modifiers.h"
+#include "World/XWWorld.h"
 
 namespace XWImprovements
 {
@@ -210,4 +212,17 @@ namespace
 	}
 
 	FXWProductionNameRegistrar GRepairProductionName(EProductionItemType::Repair, &FindImprovementNameForProduction);
+}
+
+namespace
+{
+	/** 加成条件「改良」（骨架-效果，2026-10-19）：这一格有起作用的这种改良（被破坏的不算）；由改良登记，骨架不回头调这里 */
+	bool ImprovementCondHas(const FXWWorld& World, const FModifierTarget& Subject, FName Name)
+	{
+		if (Subject.Tile == INDEX_NONE) { return false; }
+		const FImprovementId Want = XWImprovements::FindId(Name);
+		return Want.IsValid() && World.GetMap().GetTile(Subject.Tile).GetWorkingImprovement() == Want;
+	}
+
+	FXWModifierConditionRegistrar GImprovementCond(TEXT("Improvement"), &ImprovementCondHas, ModifierRangeBit(EModifierScope::Tile), true);
 }
