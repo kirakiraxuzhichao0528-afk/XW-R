@@ -126,5 +126,6 @@
 | [YOG.Oracles](YOG/神谕.md) | AGENT.Decrees、AGENT.Rituals、BASE.Chronicle、BASE.Data、BASE.Era、BASE.Stances、BASE.Text、LAND.Monsters、LAND.Progress | — | 9 |
 | [YOG.OuterGods](YOG/外神.md) | BASE.Chronicle、BASE.CombatState、BASE.Era、BASE.Stances、BASE.Text、LAND.Serenity、LAND.Tile、OUTER.Pantheon | YOG.CivBirth、YOG.Clamor、YOG.Wandering | 8 |
 | [YOG.Reason](YOG/理性池.md) | — | LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | — |
+| [YOG.Religion](YOG/宗教体制.md) | — | — | — |
 | [YOG.Wandering](YOG/游荡.md) | BASE.Bonds、BASE.Kin、BASE.Movement、BASE.Network、YOG.OuterGods | — | 5 |
 | [YOG.YogStart](YOG/犹格开局.md) | BASE.Chronicle、BASE.Data、BASE.Era、BASE.Movement、BASE.Person、BASE.Stances、BASE.Text、YOG.CivBirth、YOG.Gods、YOG.Reason | — | 10 |

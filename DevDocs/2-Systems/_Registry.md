@@ -70,7 +70,7 @@
 | [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |
 | [LAND.Yields](LAND/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 保留 | 在跑 |
 
-## YOG · 横2 · 犹格棋局（12）
+## YOG · 横2 · 犹格棋局（13）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -84,6 +84,7 @@
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 | [YOG.Reason](YOG/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
+| [YOG.Religion](YOG/宗教体制.md) | 宗教体制 | L3 |  |  |  | 重做 | 未做 |
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart | 保留 | 在跑 |
 

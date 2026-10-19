@@ -73,6 +73,7 @@
 | [YOG.Oracles](../2-Systems/YOG/神谕.md) | YOG | 在跑 | 重做 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
 | [YOG.OuterGods](../2-Systems/YOG/外神.md) | YOG | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Reason](../2-Systems/YOG/理性池.md) | YOG | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
+| [YOG.Religion](../2-Systems/YOG/宗教体制.md) | YOG | 未做 | 重做 | — | — |  |
 | [YOG.Wandering](../2-Systems/YOG/游荡.md) | YOG | 在跑 | 删除 | — | — | 没有界面展示 |
 | [YOG.YogStart](../2-Systems/YOG/犹格开局.md) | YOG | 在跑 | 保留 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/AGENT/安抚物.md) | AGENT | 在跑 | 保留 | — | — | 没有界面展示 |
