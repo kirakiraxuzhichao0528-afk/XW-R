@@ -864,6 +864,11 @@ void UXWCM2DCharacterComponent::EvaluateAnimation(float Time)
 			}
 			break;
 		}
+
+		// 保留：怪物包的部件开关、逐帧换贴图（M-4a 只导进数据），怪物接进地图时（怪物重做）再播
+		case EXWCM2DTrackKind::Active:
+		case EXWCM2DTrackKind::Sprite:
+			break;
 		}
 	}
 }

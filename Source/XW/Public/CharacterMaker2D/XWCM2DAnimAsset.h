@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+class UPaperSprite;
 #include "XWCM2DAnimAsset.generated.h"
 
 /** 一条曲线上的一个关键帧。切线是**每秒变化量**，不是归一化的。 */
@@ -109,7 +110,16 @@ enum class EXWCM2DTrackKind : uint8
 	Euler      = 1,
 	Scale      = 2,
 	/** 精灵颜色的 alpha；只用 X 通道。 */
-	ColorAlpha = 3
+	ColorAlpha = 3,
+	/**
+	 * 部件开关（原包 m_IsActive，怪物包才有：受击闪光、攻击特效、死亡碎块）；只用 X 通道，
+	 * 0 = 藏、1 = 显示，阶跃（不插值）。低模地图美术 M-4a
+	 */
+	Active     = 4,
+	/**
+	 * 逐帧换贴图（原包 m_PPtrCurves，怪物包的火苗）；X 通道的值是 Sprites 的下标，阶跃。M-4a
+	 */
+	Sprite     = 5
 };
 
 /** 一条轨道 = 一个节点的一类通道。 */
@@ -137,6 +147,10 @@ struct FXWCM2DAnimTrack
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	FXWCM2DAnimCurve Z;
+
+	/** 只有 Sprite 轨道用：逐帧要换上的贴图，X 通道的值是这里的下标 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
+	TArray<TSoftObjectPtr<UPaperSprite>> Sprites;
 };
 
 /** 动画事件：到点了广播一次。 */
