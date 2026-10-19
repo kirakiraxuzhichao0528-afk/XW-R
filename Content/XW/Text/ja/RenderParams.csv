@@ -12,18 +12,8 @@ RenderParams.PresetFantasy,ファンタジー
 RenderParams.PresetLight,軽量
 RenderParams.PresetPirate,海賊
 RenderParams.PresetRetro,レトロ
-RenderParams.RiverDepth,川の深さ（cm）
-RenderParams.RiverDrop,川面の持ち上げ（cm）
-RenderParams.RiverEdge,縁に沿う水帯
-RenderParams.RiverFeather,川岸のぼかし（cm）
-RenderParams.RiverMode,川の描き方
-RenderParams.RiverOff,描かない
-RenderParams.RiverThrough,川の水を積層の底まで通す
 RenderParams.RiverVariant,川に _River 変種を使う（縞の向きが乱れる）
-RenderParams.RiverWidth,川幅の半分（cm）
-RenderParams.SeaBed,海底を敷く（水の表現に必要）
 RenderParams.SeaBedDepth,水深（cm）
-RenderParams.TileScale,タイルの縮尺（小さいほど隙間が大きい）
 RenderParams.WaterPreset,水の表現
 RenderParams.WaterSurface,水面の高さ（負の値で下がる）
 RenderParams.WrapCopies,地図を左右に複製（横方向ループ）

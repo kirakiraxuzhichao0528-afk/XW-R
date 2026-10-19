@@ -14,26 +14,6 @@ class UMaterialInterface;
 class FMapGenContext;
 
 /**
- * 河流的画法。
- *
- * ⚠️ 2026-09-15：方案 A（沿边窄条）与方案 B（整格河道）均已按用户要求**删除**。
- *    A 没有河床细节；B 把河画到了格心，且一条边被两格共享导致河面两倍宽。
- *
- * ⭐ 现行做法 = 用户提的思路：**不加任何几何**，在地块材质里沿河流边刷一条水带。
- *    河流仍然严格是**边属性**，宽度可调，顶点处用「取最近边距离」天然过渡，
- *    不会在两条河交汇的角上叠出双倍浓度。
- */
-UENUM(BlueprintType)
-enum class EKayKitRiverMode : uint8
-{
-	/** 不画河流 */
-	Off          UMETA(DisplayName = "不画"),
-
-	/** ⭐ 在地块材质上沿边刷水带，河流保持边属性 */
-	EdgeMask     UMETA(DisplayName = "沿边材质水带（河流即边）"),
-};
-
-/**
  * 水体预设 —— **一条 = Stylized Water 素材包的一个风格族**。
  *
  * ⭐ 素材包本身就是按风格分好的：`Materials/Presets/{Classic,Fantasy,Lightweight,
@@ -166,10 +146,7 @@ public:
 	// --- 地块几何（2026-10-18 像素化尝试 L-1 起；名字里的 Pixel 是那时留下的，指的就是现在的地块几何，用户 2026-10-19 定不改名）---
 	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱，顶面与崖壁用风格化地表 `M_XWTerrain`（低模地图美术 M-3b）；
 	// 河流画在地表上 + 沿边一条薄水面，不再凿穿地块。水面、地貌装饰、城市模型照旧。
-	// 默认开（用户 2026-10-18 看过对比图后定）；要看回 KayKit 叠块就在面板上关掉。命令行 `-XWPixelTerrain` 强制开。
-
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "启用像素地块"))
-	bool bPixelTerrain = true;
+	// KayKit 叠块的旧画法在低模地图美术 M-7b 删了（靠 Git 兜底），KayKit 路径一律走这套几何。
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "沙滩宽（厘米）", ClampMin = "0"))
 	float PixelTerrainBeachCm = 26.0f;
@@ -208,9 +185,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表格线浓度", ClampMin = "0", ClampMax = "1"))
 	float TerrainGridAlpha = 0.12f;
 
-	/** 属性或命令行任一打开即走像素地块 */
-	bool UsePixelTerrain() const;
-
 	/** 丘陵 / 山脉在画面上额外加多高（平地 0） */
 	float PixelReliefLift(EElevationType Elevation) const;
 
@@ -224,20 +198,6 @@ public:
 
 	/** 按上面的参数（与控制台覆盖）刷新常开的「画面」后处理 */
 	void ApplyLook();
-
-	/**
-	 * 地块缩放 —— 也就是**格子之间留多少缝**。
-	 *
-	 * ⚠️⚠️ `hex_grass` 是上小下大的棱台：顶面外接圆 109.70、底面 115.47。
-	 *    底面严丝合缝，顶面之间天然留约 11.5 cm 的缝 —— 那正是 KayKit 的
-	 *    「一块一块」的观感，**不是缺陷**。
-	 *    2026-09-15 曾把它设成 1.0526 去消缝，结果底面互相压、断崖处露出
-	 *    橘色三角穿模（用户截图），已改回 1.0。
-	 * ⭐ 调小 → 缝更大、地块感更强；调大 → 贴得更紧，超过 1.05 会开始穿模。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 素材",
-		meta = (DisplayName = "地块缩放（越小缝越大）", ClampMin = "0.7", ClampMax = "1.05"))
-	float KayKitTileScale = 1.0f;
 
 	// --- 起伏 ------------------------------------------------------------
 
@@ -254,60 +214,6 @@ public:
 	//    其中三项改成地图生成参数 `FMapGenParams::Terrace*`，开局定死。渲染器照着 `FWorldMap::GetTerrace` 画。
 
 	// --- 水域 ------------------------------------------------------------
-
-	/** 河流的画法 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河流画法"))
-	EKayKitRiverMode KayKitRiverMode = EKayKitRiverMode::EdgeMask;
-
-	/**
-	 * 河带半宽（厘米）—— 从河流边往两侧各铺多少。
-	 *
-	 * ⭐ 边到格心的距离是内切圆半径 100，所以这个值最大只有意义到 100；
-	 *    20 大约是格子的五分之一宽，接近用户说的「±20」。
-	 * ⚠️ 一条边被两格共享，两侧各铺一半，合起来就是完整河宽 2×该值。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河带半宽（厘米）", ClampMin = "2.0", ClampMax = "90.0"))
-	float KayKitRiverWidth = 20.0f;
-
-	/**
-	 * 河岸羽化宽度（厘米）。0 = 硬边。
-	 * ⭐ 材质里按「到最近一条有河的边的距离」做 smoothstep，
-	 *    所以两条河在顶点交汇时是取 min 而非相加 —— 不会叠出双倍浓度。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河岸羽化（厘米）", ClampMin = "0.0", ClampMax = "40.0"))
-	float KayKitRiverFeather = 6.0f;
-
-	/**
-	 * ⭐⭐ 河水**贯穿整摞堆叠**：水体从水面一路延伸到所有几何的最底部。
-	 *
-	 * ⚠️⚠️ 用户 2026-09-15 反复指出：地图是好几层六棱柱堆起来的，
-	 *    水体只盖住最上面一层，下面几层是干的，**地图边缘看过去很奇怪**。
-	 *    先前试过「延伸到最低邻居」，但**地图边缘根本没有邻居**，仍然不够。
-	 * ⭐ 打开后直接量到 Actor 原点（`GetGeometryZLift` 保证所有几何都在其上），
-	 *    无论堆了几层都一定贯通。
-	 * ⚠️ 代价：水很深时 `SINGLE_LAYER_WATER` 的吸收会让水色明显变浓，
-	 *    若嫌太暗就关掉它、改用下面的固定河深。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河水贯穿堆叠（到底）"))
-	bool bKayKitRiverThroughStack = true;
-
-	/**
-	 * ⭐⭐ 河水深度（厘米）—— 与海深各管各的。
-	 * ⚠️ 「贯穿堆叠」打开时，这个值只作为**最小**深度。
-	 *
-	 *   用户 2026-09-15 定的做法：**河流就按海面那一套处理**。
-	 *   沿河流边嵌一个**水盒子**：顶面停在地面，向下延伸这么深，
-	 *   侧面与底面被地块裹住 —— 等效于把六边形在河道处切掉一条。
-	 *   `SINGLE_LAYER_WATER` 于是有了真实的水深可算，折射/吸收才成立。
-	 * ⭐ 调深 → 水色更浓；调浅 → 更像浅溪。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河水深度（厘米）", ClampMin = "2.0", ClampMax = "120.0"))
-	float KayKitRiverDepth = 25.0f;
 
 	/**
 	 * ⭐⭐ 水体预设 —— 一条 = Stylized Water 的一个风格族。
@@ -346,17 +252,6 @@ public:
 	TObjectPtr<UMaterialInterface> KayKitWaterMaterial = nullptr;
 
 	/**
-	 * ⭐ 在海面之下再铺一层不透明海底。
-	 *
-	 * ⚠️ 用户 2026-09-15：「海面下是空的，水体效果不好」。
-	 *    `SINGLE_LAYER_WATER` 靠水底的深度算吸收与折射，底下没东西就只剩一片蓝。
-	 *    开启后水域格变成两层：下面一块不透明海底，上面一张水面。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "铺海底（水体效果所需）"))
-	bool bKayKitSeaBed = true;
-
-	/**
 	 * ⭐ 水深：海底比水面低多少（厘米）。
 	 * 越深，`SINGLE_LAYER_WATER` 的吸收越强、水色越浓。
 	 *
@@ -366,7 +261,6 @@ public:
 	 * ⭐ 默认 500（用户 2026-09-16 定）：比五族都深，换风格不用跟着改。
 	 *    历史：最早固定 70（比最浅的一族还浅，水色出不来）→ 2026-09-15 改由水体预设
 	 *    自动填 → 2026-09-16 预设不再动它，改为独立默认 500。
-	 * ⚠️ 调深会让临海陆地的「扎到海底」填充块变多，大地图上要留意性能。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
 		meta = (DisplayName = "水深（厘米）", ClampMin = "5.0", ClampMax = "1000.0"))
@@ -410,19 +304,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
 		meta = (DisplayName = "河流水面材质（留空=只有河床色）"))
 	TObjectPtr<UMaterialInterface> KayKitRiverMaterial = nullptr;
-
-	/**
-	 * 河流水面薄片相对地面的**抬升**量（厘米）。
-	 *
-	 * ⚠️⚠️ 2026-09-15：这里原本叫「下沉」、默认 6，结果薄片被埋进实心地块里，
-	 *    画面上**完全看不到**（用户清空河流材质后画面毫无变化，才定位到）。
-	 *    `Plane` 是零厚度的面，一旦沉到地面以下就必然被遮住。
-	 * ⭐ 现改为抬升，默认 1 cm —— 刚好浮在地面之上、又不至于看出悬空；
-	 *    太小会与地面 z-fighting 闪烁。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河面抬升（厘米）", ClampMin = "0.1", ClampMax = "30.0"))
-	float KayKitRiverSurfaceDrop = 1.0f;
 
 	// --- 装饰 ------------------------------------------------------------
 

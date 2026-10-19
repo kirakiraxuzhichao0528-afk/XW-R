@@ -405,10 +405,9 @@
 
 （无）
 
-### 资产目录（8）
+### 资产目录（7）
 
 - `/Game/XW/ArtAssets`
-- `/Game/XW/KayKitVoxel`
 - `/Game/XW/Maps`
 - `/Game/XW/UI`
 - `/Game/ANIME_SKYBOX_V3`

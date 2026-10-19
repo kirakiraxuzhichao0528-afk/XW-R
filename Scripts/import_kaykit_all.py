@@ -1,3 +1,4 @@
+# ⚠️ 低模地图美术 M-7b（2026-10-19）删了 KayKit 叠块旧画法，Tiles/Coast、Rivers、Roads 与 Base 里除 hex_grass、hex_water 以外的地块都删了；重跑本脚本会把它们导回来，导完要再删
 """Import the full KayKit Medieval Hexagon pack (404 FBX + 4 palette textures).
 
 Run:

@@ -32,7 +32,8 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("user default: water depth 500"), Defaults.SeaBedDepth, 500.0f);
 	TestEqual(TEXT("user default: clouds 0"), Defaults.CloudSparsity, 0);
 
-	TestEqual(TEXT("exactly 17 art parameters"), XWRenderParams::CountEntries(), 17);
+	// 17 → 9：KayKit 叠块旧画法删了，铺海底、河流六项、地块缩放随之从面板上删掉（低模地图美术 M-7b，2026-10-19）
+	TestEqual(TEXT("exactly 9 art parameters"), XWRenderParams::CountEntries(), 9);
 
 	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
 	TestEqual(TEXT("3 groups: water / decoration / tiles"), Groups.Num(), 3);

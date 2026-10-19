@@ -236,6 +236,74 @@ function snowPines(seed) {
 	return merge([...snowPine(r, 0, 0, 50), ...snowPine(r, 18, 9, 38), part(wobble(place(ico(8, 1), { x: -10, y: 0, z: 10, sy: 0.35 }), 1, 0.2, seed, 0.2), 'snow')]);
 }
 
+// ---------- 补充（M-7c，美术总纲第三节：平原「针茅类丛生草、蒿类小灌木」，苔原「矮柳、矮桦、冻胀土丘」） ----------
+
+// 针茅丛生草：一簇簇细长叶从根部散开，叶尖拖着淡色羽毛状的芒
+function needleTussock(r, x, z, h) {
+	const parts = [];
+	const n = 11;
+	for (let i = 0; i < n; i++) {
+		const a = (i / n) * Math.PI * 2 + r.range(-0.3, 0.3), bh = h * r.range(0.75, 1.0);
+		const g = new THREE.ConeGeometry(r.range(0.7, 1.0), bh, 3, 3);
+		place(g, { y: bh / 2 - 0.5, ry: r() * Math.PI });
+		bend(g, Math.cos(a) * bh * 0.45, Math.sin(a) * bh * 0.45, bh);
+		parts.push(part(place(g, { x, z }), i % 3 ? 'dry_grass' : 'dry_grass_dark'));
+		const tip = [x + Math.cos(a) * bh * 0.45, bh - 0.5, z + Math.sin(a) * bh * 0.45];
+		parts.push(part(beam(tip, [tip[0] + Math.cos(a) * 4, tip[1] - 2.5, tip[2] + Math.sin(a) * 4], 0.9, 0.4), 'dry_grass_light'));
+	}
+	parts.push(part(place(ico(h * 0.18, 0), { x, y: 0.5, z, sy: 0.5 }), 'dry_grass_dark'));
+	return parts;
+}
+
+function plainsNeedlegrass(seed) {
+	const r = rng(seed);
+	const parts = [];
+	for (const [x, z, h] of [[0, 0, 22], [17, 6, 18], [-14, 10, 17], [6, -16, 16], [-18, -9, 14], [22, -12, 13]]) { parts.push(...needleTussock(r, x, z, h)); }
+	return merge(parts);
+}
+
+// 蒿类小灌木：一丛丛灰绿色、圆蓬蓬的矮灌木，枝细
+function plainsSagebrush(seed) {
+	const r = rng(seed);
+	const parts = [];
+	for (const [x, z, s] of [[0, 0, 8], [14, 7, 6.5], [-12, 9, 6], [9, -13, 5.5], [-16, -8, 5], [24, -4, 4.5]]) {
+		parts.push(part(beam([x, 0, z], [x + r.range(-1, 1), s * 0.9, z + r.range(-1, 1)], 0.9, 0.9), 'twig'));
+		parts.push(part(wobble(place(ico(s, 1), { x, y: s * 1.05, z, sy: 0.75 }), s * 0.14, 0.25, Math.floor(r() * 999), 0.4), (c, f) => (f % 4 === 0 ? 'dry_grass_light' : c.y > s * 1.2 ? 'tamarisk' : 'moss_dark')));
+	}
+	parts.push(...tufts(r, 0, 0, 26, 10, 9, ['dry_grass', 'dry_grass_light']));
+	return merge(parts);
+}
+
+// 矮柳、矮桦：贴地的低灌木丛，叶小、秋天发黄发红（矮桦的点缀用土黄与点缀红）
+function tundraDwarfWillow(seed) {
+	const r = rng(seed);
+	const parts = [];
+	for (let i = 0; i < 9; i++) {
+		const a = r() * Math.PI * 2, d = r.range(0, 24), x = Math.cos(a) * d, z = Math.sin(a) * d, s = r.range(4.5, 7);
+		const cols = i % 4 === 0 ? ['ochre', 'acacia'] : i % 3 === 0 ? ['acacia', 'larch'] : ['shrub', 'moss'];
+		parts.push(part(wobble(place(ico(s, 1), { x, y: s * 0.55, z, sx: 1.3, sy: 0.55, sz: 1.3 }), s * 0.18, 0.3, Math.floor(r() * 999), 0.3), (c, f) => cols[f % 2]));
+	}
+	for (let i = 0; i < 4; i++) {
+		const a = r() * Math.PI * 2;
+		parts.push(part(beam([Math.cos(a) * 6, 0, Math.sin(a) * 6], [Math.cos(a) * 16, 5, Math.sin(a) * 16], 0.8, 0.8), 'dead_wood'));
+	}
+	return merge(parts);
+}
+
+// 冻胀土丘：几个圆钝的小土包，顶上一层苔藓地衣，土包之间露着灰褐土
+function tundraHummocks(seed) {
+	const r = rng(seed);
+	const parts = [];
+	for (let i = 0; i < 7; i++) {
+		const a = (i / 7) * Math.PI * 2 + r.range(-0.3, 0.3), d = i ? r.range(12, 24) : 0, s = r.range(6, 9.5);
+		const x = Math.cos(a) * d, z = Math.sin(a) * d;
+		const g = wobble(place(ico(s, 1), { x, y: s * 0.2, z, sy: 0.8 }), s * 0.1, 0.2, Math.floor(r() * 999), 0.2);
+		parts.push(part(g, (c, f) => (c.y > s * 0.55 ? (f % 3 ? 'moss' : 'lichen') : 'mud')));
+	}
+	parts.push(...tufts(r, 0, 0, 26, 8, 7, ['dry_grass_dark', 'moss']));
+	return merge(parts);
+}
+
 const G = (name, build, seed) => ({ name, build: () => build(seed) });
 
 export const GROUPS = [
@@ -253,6 +321,10 @@ export const GROUPS = [
 	G('Prim_Group_Tundra_Shrubs', tundraShrubs, 331),
 	G('Prim_Group_Tundra_LichenRocks', tundraLichenRocks, 332),
 	G('Prim_Group_Tundra_DeadTree', tundraDeadTree, 333),
+	G('Prim_Group_Plains_Needlegrass', plainsNeedlegrass, 314),
+	G('Prim_Group_Plains_Sagebrush', plainsSagebrush, 315),
+	G('Prim_Group_Tundra_DwarfWillow', tundraDwarfWillow, 334),
+	G('Prim_Group_Tundra_Hummocks', tundraHummocks, 335),
 	G('Prim_Group_Snow_Rocks', snowRocks, 341),
 	G('Prim_Group_Snow_Pines', snowPines, 342),
 ];

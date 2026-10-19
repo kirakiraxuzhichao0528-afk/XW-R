@@ -138,7 +138,9 @@ if (n.z > 0.5)
     float row = clamp(rr, 0.0, MapH - 1.0);
     float c = rq + floor(rr * 0.5);
     c = c - MapW * floor(c / MapW);
-    float idx = round(Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0).r * 255.0);
+    float4 warped = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, row) + 0.5) / float2(MapW, MapH), 0);
+    float idx = round(warped.r * 255.0);
+    float feat = round(warped.g * 255.0);   // EFeatureType：1 森林、2 雨林
 
     // 本格（不推弯）：河带、沙滩、格线
     qf = (0.57735027 * L.x - L.y / 3.0) / R;
@@ -171,6 +173,12 @@ if (n.z > 0.5)
     float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
     float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
     col = lerp(dark, light, smoothstep(0.25, 0.75, big));
+    // 地面按地貌染一层（低模地图美术 M-7c；美术总纲第三节「地表质感」）：雨林深色湿土、温带林落叶层；沙滩、河带不染
+    if (idx < 8.0)
+    {
+        if (feat == 2.0) { col = lerp(col, float3(0.034, 0.048, 0.016), 0.45); }        // sRGB (52, 62, 34)
+        else if (feat == 1.0 && idx < 2.0) { col = lerp(col, float3(0.155, 0.162, 0.034), 0.22); }   // sRGB (110, 112, 52)；只染草原、平原上的温带林
+    }
     // 零星的小色斑：40 厘米一格，约 6% 的格里画一个圆点，离远了淡掉（A1-10）
     float2 dc = floor(L.xy / 40.0);
     float h = frac(sin(dot(dc, float2(12.9898, 78.233))) * 43758.5453);

@@ -191,6 +191,10 @@ function pinkLake(seed, isle) {
 		g.rotateX(-Math.PI / 2);
 		parts.push(part(g, (c) => (c.y > 3.2 ? 'grass' : 'sand_light')));
 		parts.push(bushAt(r, 0, 2, 4, 'bush', 'bush_light'));
+		// 泪滴形盐晶尖塔，约 60 厘米（M-7c 加高）
+		const spire = wobble(lathe([[9, 2], [12, 10], [10, 22], [6, 38], [2.5, 52], [0.01, 60]], 10), 0.8, 0.15, seed, 0.2);
+		spire.translate(0, 0, -6);
+		parts.push(part(spire, (c, f) => (c.y < 12 ? 'pink_deep' : f % 3 ? 'salt' : 'pink_lake')));
 	}
 	return merge(parts).translate(0, 2, 0);   // 整体抬 2 厘米，免得被湖面盖住
 }
@@ -380,7 +384,7 @@ function deadSea(seed) {
 		parts.push(part(place(new THREE.CylinderGeometry(r.range(8, 13), r.range(10, 15), 1.2, 7), { x: Math.cos(a) * d, y: 0.8, z: Math.sin(a) * d }), 'salt'));
 	}
 	for (let k = 0; k < 5; k++) {
-		const a = r() * Math.PI * 2, d = r.range(18, 60), h = r.range(10, 24), s = r.range(5, 8);
+		const a = r() * Math.PI * 2, d = r.range(18, 60), h = r.range(35, 60), s = r.range(6, 9);   // 加高（M-7c）：深坑里的湖从固定俯角也能露出顶
 		const g = wobble(lathe([[s * 1.4, 0], [s, h * 0.4], [s * 0.8, h * 0.8], [s * 1.1, h], [0.01, h * 1.05]], 8), 0.8, 0.2, seed + k, 0.3);
 		g.translate(Math.cos(a) * d, 0, Math.sin(a) * d);
 		parts.push(part(g, (c, f) => (f % 3 ? 'salt' : 'salt_shade')));
@@ -391,14 +395,14 @@ function deadSea(seed) {
 // 眠眼湖（火山口湖）：湖周一圈环形山，湖心一圈浅色「虹膜」和一座小锥（瞳孔）——一只闭着的眼
 function craterEye() {
 	const r = rng(600);
-	const rim = wobble(lathe([[92, -2], [84, 8], [76, 16], [68, 12], [62, 1], [61, 0.5]], 22), 2.5, 0.06, 600, 0.3);
-	const parts = [part(rim, (c, f) => (c.y > 12 ? 'rock_ash' : f % 3 ? 'basalt' : 'granite_dark'))];
+	const rim = wobble(lathe([[92, -2], [86, 14], [78, 38], [72, 45], [66, 28], [62, 4], [61, 0.5]], 22), 2.5, 0.06, 600, 0.3);   // 加高（M-7c）
+	const parts = [part(rim, (c, f) => (c.y > 34 ? 'rock_ash' : f % 3 ? 'basalt' : 'granite_dark'))];
 	parts.push(disc(r, 62, 0.4, 'sea_dark', 22, 0.03), disc(r, 32, 0.5, 'pool', 18, 0.05));
-	parts.push(part(wobble(lathe([[14, 0], [9, 7], [4, 10], [0.01, 10]], 10), 1, 0.2, 601, 0.3), (c) => (c.y > 7 ? 'moss' : 'basalt')));
+	parts.push(part(wobble(lathe([[16, 0], [11, 22], [6, 40], [0.01, 48]], 10), 1, 0.2, 601, 0.3), (c) => (c.y > 30 ? 'moss' : 'basalt')));
 	for (let k = 0; k < 8; k++) {   // 环形山上几棵树
 		const a = (k / 8) * Math.PI * 2 + r.range(-0.2, 0.2);
 		parts.push(bushAt(r, Math.cos(a) * 80, Math.sin(a) * 80, 5, 'pine_dark', 'pine'));
-		parts[parts.length - 1].translate(0, 12, 0);
+		parts[parts.length - 1].translate(0, 30, 0);
 	}
 	return merge(parts).translate(0, 2, 0);
 }

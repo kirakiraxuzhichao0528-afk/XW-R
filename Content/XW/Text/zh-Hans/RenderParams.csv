@@ -12,18 +12,8 @@ RenderParams.PresetFantasy,奇幻
 RenderParams.PresetLight,轻量
 RenderParams.PresetPirate,海盗
 RenderParams.PresetRetro,复古
-RenderParams.RiverDepth,河水深度（厘米）
-RenderParams.RiverDrop,河面抬升（厘米）
-RenderParams.RiverEdge,沿边水带
-RenderParams.RiverFeather,河岸羽化（厘米）
-RenderParams.RiverMode,河流画法
-RenderParams.RiverOff,不画
-RenderParams.RiverThrough,河水贯穿堆叠（到底）
 RenderParams.RiverVariant,河流用 _River 变体（条纹方向会乱）
-RenderParams.RiverWidth,河带半宽（厘米）
-RenderParams.SeaBed,铺海底（水体效果所需）
 RenderParams.SeaBedDepth,水深（厘米）
-RenderParams.TileScale,地块缩放（越小缝越大）
 RenderParams.WaterPreset,水体风格
 RenderParams.WaterSurface,水面高度（负值下凹）
 RenderParams.WrapCopies,左右复制地图（横向环绕）

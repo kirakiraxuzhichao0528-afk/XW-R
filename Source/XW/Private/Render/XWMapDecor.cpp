@@ -26,6 +26,8 @@ namespace
 		const int32 CMinCol = T.FindColumn(TEXT("CountMin"));
 		const int32 CMaxCol = T.FindColumn(TEXT("CountMax"));
 		const int32 RadiusCol = T.FindColumn(TEXT("Radius"));
+		const int32 CapCol = T.FindColumn(TEXT("GroundCap"));          // 可选（M-7c）
+		const int32 UnderCol = T.FindColumn(TEXT("UnderFeature"));     // 可选（M-7c）
 
 		TArray<FXWMapDecorRow> Out;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -101,6 +103,23 @@ namespace
 			R.ScaleMax = FMath::Max(R.ScaleMax, R.ScaleMin);
 			R.CountMin = FMath::Max(R.CountMin, 0);
 			R.CountMax = FMath::Max(R.CountMax, R.CountMin);
+			const FString Cap = T.Get(Row, CapCol).TrimStartAndEnd();
+			if (!Cap.IsEmpty())
+			{
+				if (R.bGround || R.bRelief) { OutErrors.Add(T.Where(Row, TEXT("GroundCap")) + TEXT(" only Feature rows take GroundCap")); }
+				else if (!Cap.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("GroundCap")) + TEXT(" must be a number: ") + Cap); }
+				else { R.GroundCap = FMath::Max(FCString::Atoi(*Cap), 0); }
+			}
+			TArray<FString> Under;
+			T.Get(Row, UnderCol).ParseIntoArray(Under, TEXT(";"));
+			for (FString& U : Under)
+			{
+				U.TrimStartAndEndInline();
+				if (U.IsEmpty()) { continue; }
+				if (!R.bGround) { OutErrors.Add(T.Where(Row, TEXT("UnderFeature")) + TEXT(" only Ground rows take UnderFeature")); break; }
+				if (!R.Models.Contains(U)) { OutErrors.Add(T.Where(Row, TEXT("UnderFeature")) + TEXT(" not one of this row's models: ") + U); continue; }
+				R.UnderFeature.Add(U);
+			}
 			Out.Add(MoveTemp(R));
 		}
 		DecorStorage() = MoveTemp(Out);

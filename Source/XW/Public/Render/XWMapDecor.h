@@ -13,6 +13,8 @@
  * | 数据 | `Content/XW/Data/MapDecor.csv` |
  * | Kind | Feature（地貌，Id = `EFeatureType` 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（地被，Id = `ETerrainType` 英文 Id；低模地图美术 M-3d，美术总纲 A1-07：不高过 15 厘米、成团撒） |
  * | Terrain | 空 = 任何地形；填了只对那种地形。同一种 Id 有地形专属的行优先 |
+ * | GroundCap | 可选列，只对 Feature 行：这种地貌的格子上最多叠几组地表组（空 = 不限；0 = 不叠）。低模地图美术 M-7c |
+ * | UnderFeature | 可选列，只对 Ground 行：有地貌的格子上只从这几个组里挑（`;` 隔开；空 = 有地貌的格子不放）。M-7c |
  * | Models | `;` 隔开，相对 `/Game/XW/`；`模型@倍数` 让这个模型在行的缩放上再乘一个数（同一行里树和灌木高矮不同）；`KayKit/Decoration/` 下的套 KayKit 装饰材质，其余用模型自带的 |
  * | 改完 | `XW.Data.Reload`，下一次建图生效 |
  */
@@ -30,6 +32,8 @@ struct FXWMapDecorRow
 	int32 CountMin = 1;
 	int32 CountMax = 1;
 	float Radius = 0.0f;
+	int32 GroundCap = -1;           // Feature 行：这种地貌的格子上最多叠几组地表组；-1 = 不限
+	TArray<FString> UnderFeature;   // Ground 行：有地貌的格子上只从这几个组里挑
 };
 
 namespace XWMapDecor

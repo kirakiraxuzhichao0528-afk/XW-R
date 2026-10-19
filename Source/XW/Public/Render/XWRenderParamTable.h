@@ -32,14 +32,7 @@ struct XW_API FXWRenderSettings
 	// --- 水域 ---
 	EXWWaterPreset WaterPreset = EXWWaterPreset::Lightweight;
 	float SeaBedDepth = 500.0f;
-	bool bSeaBed = true;
 	float WaterSurfaceHeight = -30.0f;           // AXWMapRenderer::WaterDepth（「水面高度（负值下凹）」）
-	EKayKitRiverMode RiverMode = EKayKitRiverMode::EdgeMask;
-	float RiverWidth = 20.0f;
-	float RiverFeather = 6.0f;
-	bool bRiverThroughStack = true;
-	float RiverDepth = 25.0f;
-	float RiverSurfaceDrop = 1.0f;
 	bool bWaterUseRiverVariant = false;
 
 	// --- 装饰 ---
@@ -48,8 +41,7 @@ struct XW_API FXWRenderSettings
 	int32 FoliageMax = 4;
 	int32 CloudSparsity = 0;
 
-	// --- 地块 ---
-	float TileScale = 1.0f;
+	// --- 地块 ---（KayKit 叠块的地块缩放、铺海底、河流六项在低模地图美术 M-7b 删了）
 	bool bDrawWrapCopies = false;
 
 	/** 写进渲染器（含重新套用水体预设）；⚠️ 不会自动重建，调用方随后 BuildFromWorld */

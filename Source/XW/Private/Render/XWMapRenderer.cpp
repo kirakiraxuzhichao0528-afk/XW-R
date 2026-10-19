@@ -213,11 +213,6 @@ float AXWMapRenderer::PixelReliefLift(EElevationType Elevation) const
 	}
 }
 
-bool AXWMapRenderer::UsePixelTerrain() const
-{
-	return bPixelTerrain || FParse::Param(FCommandLine::Get(), TEXT("XWPixelTerrain"));
-}
-
 void AXWMapRenderer::SetupMarkerLayers()
 {
 	// ⭐⭐ 三层白膜（M8.9-4，城市已换真模型见 BV-1）—— 用引擎自带的基础形状，**不做美术**。
@@ -1544,18 +1539,6 @@ namespace XWKayKit
 		EHexDirection::SouthEast,
 	};
 
-	/**
-	 * 让坡的低边朝向 Direction 所需的 yaw。
-	 *
-	 * 素材低边在 West（EHexDirection 索引 3）。尖顶六边形下
-	 * 方向 i 的方位角是 -60 度 x i，所以把 West 转到方向 D 要转 -60 x (D+3)。
-	 * 代入 D=3 得 -360 度，等价于 0 度，与素材原始朝向一致 —— 自洽。
-	 */
-	static float SlopeYaw(EHexDirection Direction)
-	{
-		return -60.0f * (static_cast<float>(static_cast<int32>(Direction)) + 3.0f);
-	}
-
 	/** 拿格子下标当种子的小散列，用来在同类装饰物里挑变体 */
 	static int32 Hash(int32 Index, int32 Salt)
 	{
@@ -1804,9 +1787,8 @@ void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) co
 		return;
 	}
 
-	MID->SetScalarParameterValue(TEXT("RiverWidth"),
-		(KayKitRiverMode == EKayKitRiverMode::Off) ? 0.0f : KayKitRiverWidth);
-	MID->SetScalarParameterValue(TEXT("RiverFeather"), KayKitRiverFeather);
+	// KayKit 叠块的沿边河带与河道凿开在 M-7b 删了；材质里那几条支路恒喂 0，不显形
+	MID->SetScalarParameterValue(TEXT("RiverWidth"), 0.0f);
 	// ⚠️ 用**顶面**的内切圆半径 95.0，不是底面的 100 ——
 	//    hex_grass 是棱台，顶面外接圆 109.70 → 内切圆 109.70×√3/2 = 95.0。
 	// ⭐ 材质读的是 LocalPosition（网格自身空间，**不含实例缩放**），
@@ -1817,15 +1799,12 @@ void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) co
 	//    ① 水盒子的高度（几何）；② 材质 OpacityMask 裁掉多厚的地块。
 	//    ⚠️ 不裁的话地块表面仍在原处，会和水面抢同一个深度 —— 就是用户看到的
 	//    闪烁；而且**抬高水面根本治不了**，因为地根本没让开。
-	MID->SetScalarParameterValue(TEXT("RiverDepth"),
-		(KayKitRiverMode == EKayKitRiverMode::Off) ? 0.0f : KayKitRiverDepth);
+	MID->SetScalarParameterValue(TEXT("RiverDepth"), 0.0f);
 
 	// ⭐⭐ 贯穿模式下，河道要**凿穿整块**而不是只削掉顶上那点深度。
 	// ⚠️ 否则水盒子虽然做得够深，裙块却仍然实心，把水从第二层起全埋住 ——
 	//    看起来就是「河只到一层就没了」。
-	MID->SetScalarParameterValue(TEXT("RiverCarveFull"),
-		(KayKitRiverMode != EKayKitRiverMode::Off && bKayKitRiverThroughStack)
-			? 1.0f : 0.0f);
+	MID->SetScalarParameterValue(TEXT("RiverCarveFull"), 0.0f);
 
 	// ⚠️⚠️ 河床色（`RiverColor` / `RiverBedStrength`）与河道顶点下挖
 	//    （`RiverCarveDepth`）2026-09-15 **已整组删除**：
@@ -1963,13 +1942,9 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
 
-	UStaticMesh* MeshFlat = LoadMesh(TEXT("Tiles/Base/hex_grass"));
-	UStaticMesh* MeshSkirt = LoadMesh(TEXT("Tiles/Base/hex_grass_bottom"));
-	UStaticMesh* MeshSlopeLow = LoadMesh(TEXT("Tiles/Base/hex_grass_sloped_low"));
-	UStaticMesh* MeshSlopeHigh = LoadMesh(TEXT("Tiles/Base/hex_grass_sloped_high"));
 	UStaticMesh* MeshWater = LoadMesh(TEXT("Tiles/Base/hex_water"));
 
-	if (!MeshFlat || !MeshWater)
+	if (!MeshWater)
 	{
 		UE_LOG(LogTemp, Warning,
 			TEXT("[XWMapRenderer] KayKit tile assets not found; no tiles placed this time.")
@@ -1984,7 +1959,6 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	TileTopZCache.SetNumZeroed(TileCount);
 
 	const float LayerH = FMath::Max(KayKitLayerHeight, 1.0f);
-	const float TileScale = FMath::Max(KayKitTileScale, 0.01f);
 
 	// --- 每格的高度层级与坡 ----------------------------------------------
 	//
@@ -2009,14 +1983,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		return (Tier < 0) ? WaterDepth : Tier * LayerH;
 	};
 
-	const bool bRivers = (KayKitRiverMode != EKayKitRiverMode::Off);
-	// 像素地块（L-1）：地块、海底、河流水盒子都不放 KayKit 块，由 BuildPixelTerrain 生成
-	const bool bPixel = UsePixelTerrain();
+	// 地块、海底、河流由 BuildPixelTerrain 生成；KayKit 块只剩海面薄片
 
 	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
 		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,
 		bool bAllowWaterMaterial = true, float ZScale = 1.0f,
-		bool bMayCarve = true, float XYScaleMul = 1.0f)
+		float XYScaleMul = 1.0f)
 	{
 		if (!Mesh)
 		{
@@ -2030,9 +2002,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			(FCString::Strcmp(MatSuffix, TEXT("Ocean")) == 0
 				|| FCString::Strcmp(MatSuffix, TEXT("Coast")) == 0
 				|| FCString::Strcmp(MatSuffix, TEXT("Lake")) == 0);
-		// ⭐ 只有「要裁河道」的实例才需要 Masked 材质，其余全走 Opaque。
-		//    ⚠️ 裙块 bMayCarve=false，所以即便带着河流掩码也归 Opaque。
-		const bool bNeedsMask = bRivers && RiverEdges != 0 && bMayCarve;
+		const bool bNeedsMask = false;
 
 		UMaterialInterface* Mat = (bWaterSurface && KayKitWaterMaterial)
 			? KayKitWaterMaterial.Get()
@@ -2046,30 +2016,10 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		if (UHierarchicalInstancedStaticMeshComponent* Layer =
 			GetOrCreateKayKitLayer(Key, Mesh, Mat))
 		{
-			const int32 InstanceId = Layer->AddInstance(FTransform(
+			Layer->AddInstance(FTransform(
 				FRotator(0.0f, Yaw, 0.0f),
 				FVector(Centre.X, Centre.Y, TopZ + ZLift),
-				FVector(TileScale * XYScaleMul, TileScale * XYScaleMul, ZScale)));
-
-			// ⭐ 6 条边各自是否有河 → 材质用它在**边**上刷水带。
-			//    ⚠️ 这里写的是格子**自己**那一份掩码，不去问邻居 ——
-			//    SetRiverOnEdge 本来就两侧同写，所以河的两侧各画一半，
-			//    合起来正好是一条完整的河。
-			if (bRivers && InstanceId != INDEX_NONE)
-			{
-				for (int32 D = 0; D < HexDirectionCount; ++D)
-				{
-					Layer->SetCustomDataValue(InstanceId, D,
-						(RiverEdges & (1 << D)) ? 1.0f : 0.0f, /*bMarkRenderStateDirty*/ false);
-				}
-				// ⭐ 第 7 槽：这一块允不允许被裁开。
-				// ⚠️ 只有**顶块**可以 —— 水盒子只填地表那一层；
-				//    裙块若也裁，堆叠的每层都会被掏出一个没水的缺口，
-				//    表现就是「侧面被裁掉、水盒子被截断」（用户 2026-09-15）。
-				//    裙块仍会收到 6 条边的掩码，所以河床色照常淌下去。
-				Layer->SetCustomDataValue(InstanceId, 6,
-					bMayCarve ? 1.0f : 0.0f, /*bMarkRenderStateDirty*/ false);
-			}
+				FVector(XYScaleMul, XYScaleMul, ZScale)));
 		}
 	};
 
@@ -2087,16 +2037,6 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 
 		if (Tier < 0)
 		{
-			// ⭐ 海底 + 海面两层。⚠️ SINGLE_LAYER_WATER 靠**水底的深度**算吸收与
-			//    折射，底下是空的就只剩一片死蓝（用户 2026-09-15 反馈）。
-			//    下层用陆地网格当不透明海底，上层才是真正的水面。
-			if (bKayKitSeaBed && MeshFlat && !bPixel)
-			{
-				AddTileMesh(MeshFlat, TEXT("Ocean"), Centre,
-					WaterDepth - KayKitSeaBedDepth, 0.0f,
-					/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ false);
-			}
-
 			// ⭐ 水面压成薄片 —— 整个六棱柱刷水材质会连侧面一起变成水（用户
 			//    2026-09-15）。体积感由下面的海底块负责，水面只留薄薄一层。
 			// ⚠️ hex_water 的顶面在局部 z = -20，按 Sz 缩放后落到 -20×Sz，
@@ -2107,14 +2047,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			//    海岸线那一圈就会闪。缩一点让水退回自己格子里。
 			AddTileMesh(MeshWater, Suffix, Centre, WaterDepth + 20.0f * Sz, 0.0f,
 				/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ true, /*ZScale*/ Sz,
-				/*bMayCarve*/ true,
 				/*XYScaleMul*/ FMath::Clamp(KayKitWaterSurfaceInset, 0.85f, 1.0f));
 			continue;
 		}
 
-		if (bPixel)
 		{
-			// 像素地块的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点；
+			// 地块几何的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点；
 			// 丘陵、山脉只在画面上加高（模拟层的高度层不变），站位跟着加；坡的高边跟着高处那格一起抬，中点抬一半
 			if (const EHexDirection* Down = SlopeDirs.Find(Index))
 			{
@@ -2130,253 +2068,10 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			{
 				TileTopZCache[Index] += PixelReliefLift(Tile.Elevation);
 			}
-			continue;
-		}
-
-		int32 WaterEdges = 0;
-		FVector2D SeaVec = FVector2D::ZeroVector;
-		int32 LowestNeighborTier = Tier;
-		EHexDirection DropDir = EHexDirection::Num;
-
-		for (int32 D = 0; D < HexDirectionCount; ++D)
-		{
-			const int32 Neighbor = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
-			if (Neighbor == INDEX_NONE)
-			{
-				continue;
-			}
-			if (Result.Map.GetTile(Neighbor).IsWater())
-			{
-				++WaterEdges;
-				SeaVec += DirVector(D);
-			}
-			const int32 NTier = FMath::Max(Tiers[Neighbor], 0);
-			// ⭐ 记**最低**那个邻居的方向，而不是第一个碰到的。
-			// ⚠️ 旧写法只在 DropDir 还空着时赋值，于是坡向由遍历顺序决定，
-			//    相邻两格常常各朝各的 —— 用户 2026-09-15 图五里并排却不同向
-			//    的坡就是这么来的。朝最低邻居后，同一片高地边缘的坡会一致地
-			//    背离高地中心，自然连成一圈。
-			if (NTier < LowestNeighborTier)
-			{
-				LowestNeighborTier = NTier;
-				DropDir = static_cast<EHexDirection>(D);
-			}
-		}
-
-		UStaticMesh* TopMesh = MeshFlat;
-		const TCHAR* TopSuffix = Suffix;
-		float Yaw = 0.0f;
-		float TopZ = TierTopZ(Tier);
-		// 坡块要按层高拉伸才能两端咬合；其余地块一律 1.0。
-		float SlopeZScale = 1.0f;
-		// ⭐ 顶块**自己占到的最低一层**。平地块只占 Tier 这一层；坡块因为整体
-		//    下移了一层，基座还要多占一层。裙块从它下面接着补，避免重复铺。
-		int32 TopBottomTier = Tier;
-
-		// ⚠️ **别在这里换 `hex_coast_*` 过渡块** —— ⭐ 那批素材的顶面
-		//    不是完整六边形，换上去边和邻格对不上（见文件头的说明）。
-		if (const EHexDirection* GroupedSlope = SlopeDirs.Find(Index))
-		{
-			// ⭐ 坡向来自上面按「坑底成组」预先算好的表，不再各格自己挑。
-			if (MeshSlopeHigh)
-			{
-				// ⚠️⚠️ 朝向不能装反：素材的**低边固定在 West**（方向索引 3），
-				//    Yaw = -60°×(D+3) 把它转到 D。代入 D=West 得 -360°≡0°，
-				//    与素材原始朝向自洽 —— 这条之前验算过。
-				//    低边朝向坑底，坡背自然对着高的那一层。
-				TopMesh = MeshSlopeHigh;
-				Yaw = SlopeYaw(*GroupedSlope);
-				// 坡块自带 +100 抬升，基座要落到**低的那一侧**才接得上。
-				TopZ -= LayerH;
-				// ⚠️⚠️ 下移一层后，坡块的**基座**就占掉了 Tier-1 那一层：素材本体
-				//    是 -100..+100，下半截是完整六棱柱，上半截才是坡面。
-				//    裙块必须改从 Tier-2 起补，否则 Tier-1 被铺两遍 —— 实测一张
-				//    30×20 的图有 13 处 `hex_grass_bottom + hex_grass_sloped_high`
-				//    完全共面，镜头一动坡就闪。
-				TopBottomTier = Tier - 1;
-				// ⭐ 按层高拉伸：素材原生抬升是 100，而层高可调
-				//    （`KayKitLayerHeight`）。不缩放的话层高一改坡就接不上，
-				//    低边悬空或坡顶穿出高层。缩放后坡顶恰好落在高层顶面。
-				SlopeZScale = LayerH / 100.0f;
-			}
-		}
-
-		AddTileMesh(TopMesh, TopSuffix, Centre, TopZ, Yaw, Tile.RiverEdges,
-			/*bAllowWaterMaterial*/ true, /*ZScale*/ SlopeZScale);
-
-		// 裙块补断崖侧面：顶块自占到 TopBottomTier，故从它下面一层补到最矮邻居。
-		for (int32 T = TopBottomTier - 1; T > LowestNeighborTier; --T)
-		{
-			// ⚠️ 裙块也要收到河流掩码，否则多层地块上河带只覆盖最顶那 100 cm，
-			//    下面几层是光的 —— 瀑布在半空被截断（用户 2026-09-15）。
-			//    ⭐ 裙块是直柱（内切圆 100），材质里 dist = 95−100 < 0，
-			//    经 clamp 后整条侧面都会被染上，正好是想要的"一泻到底"。
-			// ⭐⭐ 贯穿模式下裙块**也要裁**，河道才凿得穿整摞堆叠。
-			// ⚠️ 之所以曾经关掉，是因为当时水盒子只有固定深度，裙块裁开后
-			//    下面没水去填、露出空洞。现在水已贯到底，可以放心裁。
-			//    关掉贯穿时仍维持不裁，避免回到那个空洞状态。
-			AddTileMesh(MeshSkirt, Suffix, Centre, TierTopZ(T), 0.0f,
-				Tile.RiverEdges, /*bAllowWaterMaterial*/ true, /*ZScale*/ 1.0f,
-				/*bMayCarve*/ bKayKitRiverThroughStack);
-		}
-
-		// ⭐ 临水的陆地要**一直扎到海底**。
-		// ⚠️ 否则陆块底面停在「顶面 − 100」，而海底在「水面 − 海底深度」；
-		//    海深一调大（用户设过 300），两者之间就露出一条缝，能看穿到海面之下
-		//    —— 用户 2026-09-15 反馈的「柱体应该深入海底」。
-		if (bKayKitSeaBed && WaterEdges > 0)
-		{
-			const float SeaFloorZ = WaterDepth - KayKitSeaBedDepth;
-			// ⚠️⚠️ 起点必须是**已铺几何的最低那一层**，只看 LowestNeighborTier 不够。
-			//    顶块自己占到 `TopBottomTier`；上面那轮断崖裙块从它下面一层补到
-			//    LowestNeighborTier+1，且只在还有空档时才跑。
-			//    → 已占的最低层 = Min(TopBottomTier, LowestNeighborTier + 1)。
-			// ⚠️ 旧写法直接取 LowestNeighborTier+1。水邻居的 NTier 被 Max(...,0)
-			//    抬成 0，于是 **Tier=0 的海岸格**算出 TierTopZ(1) − LayerH = 0，
-			//    正好压在顶块自己的顶面上 —— 两张不透明顶面共面 z-fighting，
-			//    表现就是海岸线整圈闪（用户 2026-09-15：「海岸的地块表面还是会闪烁」）。
-			const int32 LowestPlacedTier =
-				FMath::Min(TopBottomTier, FMath::Max(LowestNeighborTier + 1, 0));
-			float SkirtTopZ = TierTopZ(LowestPlacedTier) - LayerH;
-			int32 Guard = 0;
-			while (SkirtTopZ > SeaFloorZ && Guard++ < 64)
-			{
-				// ⚠️⚠️ 这批「扎到海底」的填充块**也必须跟着凿开**，
-				//    否则河道一路凿下来、到了临海那一格就被它们堵死 ——
-				//    用户 2026-09-15：「穿到海面那里就穿不动了」。
-				//    ⭐ 水盒子本就贯到底，凿开后由它填上，不会露空洞。
-				AddTileMesh(MeshSkirt, Suffix, Centre, SkirtTopZ, 0.0f,
-					Tile.RiverEdges, /*bAllowWaterMaterial*/ true,
-					/*ZScale*/ 1.0f, /*bMayCarve*/ bKayKitRiverThroughStack);
-				SkirtTopZ -= LayerH;
-			}
 		}
 	}
 
-
-	// --- 河流水面薄片 ----------------------------------------------------
-	//
-	// ⭐ 陆地材质上的河床色负责「贴着地形走、落差处不断」，
-	//    这一层薄片负责**水的质感**（波纹/反射/折射）。
-	// ⚠️⚠️ 之所以非要有几何：着色模型是**材质级**的，不是逐像素的 ——
-	//    在陆地材质里再怎么混合，河也只能是一块纯蓝（用户 2026-09-15）。
-	// ⭐⭐ 河流按**海面那一套**处理（用户 2026-09-15 定）：
-	//    沿河流边嵌一个**水盒子**，顶面停在地面、向下延伸河深，
-	//    侧面与底面被地块裹住 —— 等效于把六边形在河道处切掉一条。
-	//    `SINGLE_LAYER_WATER` 因此拿到真实水深，折射/吸收才成立。
-	// ⚠️ 之前用零厚度的 Plane：它是长方形，而河带是**带拐角的折线**，
-	//    形状根本对不上；且没有厚度 → 水深为 0 → 只是一块蓝片。
-	UStaticMesh* MeshCube = LoadObject<UStaticMesh>(
-		nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-
-	if (bPixel)
-	{
-		BuildPixelTerrain(Result, Tiers, SlopeDirs);
-	}
-
-	if (!bPixel && KayKitRiverMode != EKayKitRiverMode::Off && KayKitRiverMaterial && MeshCube)
-	{
-		const float RiverDepth = FMath::Max(KayKitRiverDepth, 1.0f);
-		const float W = FMath::Max(KayKitRiverWidth, 1.0f);
-
-		// ⭐⭐ 每格只铺**自己这半边**的水，六个方向都铺（不再只画 E/NE/NW）。
-		//
-		// ⚠️⚠️ 之前一条边只画一个整盒、且高度取两格中**较低**的那个。
-		//    落差处于是出问题：高的那格被裁开，水盒子却沉在低处 ——
-		//    洞就空着，侧面看进去是黑的（用户 2026-09-15 图二）。
-		// ⭐ 改成各管各的半盒后，每格的水都贴合**自己**的顶面高度；
-		//    落差处两个半盒自然错开成台阶，正好是瀑布该有的样子。
-		//
-		// 半盒覆盖格内 [95−W, 100]：95 是顶面内切圆（裁剪区外沿），
-		// 多探到 100 是为了跨过两格顶面之间那段空隙。
-		// ⚠️⚠️ 再往外多探 5 cm（共 +10）盖住**倒角**。
-		//    地块是棱台：顶面内切圆 95，到 z=-5 处才扩到 100。若盒子只探到 100，
-		//    倒角那一小段仍露在水外，侧面看过去就是一条细黑缝
-		//    —— 用户 2026-09-15 反复指出的「水体和陆块之间的缝」。
-		//    多出来的部分埋进邻格的水体里，互相重叠不可见。
-		const float HalfBoxW = W + 15.0f;
-		const float HalfBoxCentre = (95.0f - W + 105.0f) * 0.5f;
-		// Cube 是 100³、中心在原点：X 铺半幅河宽，Y 铺满整条边（边长 = R），Z 即水深。
-		// ⭐ Y 放大到 1.12 倍，让相邻两段在六边形顶点处**交叠**；
-		//    多出来的部分埋在地块里看不见，却能补上拐角的缺口。
-		const float RiverScaleX = HalfBoxW / 100.0f;
-		const float RiverScaleY = HexRadius * 1.12f / 100.0f;
-
-		for (int32 Index = 0; Index < TileCount; ++Index)
-		{
-			const FTile& Tile = Result.Map.GetTile(Index);
-			if (Tile.RiverEdges == 0)
-			{
-				continue;
-			}
-			const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
-			// ⭐ 贴**自己**这一格的顶面，不再取两格中较低的那个。
-			const float OwnTopZ = TierTopZ(Tiers[Index]);
-
-			// ⚠️ 六个方向全铺：每格只负责自己这半边，对侧由邻格自己补。
-			//    这样两半各自贴合所在格的高度，落差处自然错成台阶。
-			for (int32 D = 0; D < HexDirectionCount; ++D)
-			{
-				if ((Tile.RiverEdges & (1 << D)) == 0)
-				{
-					continue;
-				}
-
-				// ⭐ 河流跌向更低处时，水要**一路淌下去**，而不是停在自己脚下。
-				// ⚠️ 用户 2026-09-15 图二：高处堆叠的格子外侧没有接续的地块
-				//    （相当于河流入海），水盒子却只有固定深度，于是瀑布悬在半空、
-				//    下方露出空洞。把盒子加深到够着邻居的顶面为止。
-				// ⭐⭐ 水体贯穿整摞堆叠。
-				//
-				// ⚠️⚠️ 这里前后错了两版，都因为「参照物选得不够低」：
-				//    ① 只看**这条边对面**的邻居 —— 真正的落差常在别的方向；
-				//    ② 改看**六向最低**的邻居 —— 但**地图边缘根本没有邻居**，
-				//       那里堆了几层就空几层，正是用户说「边缘看着很奇怪」的地方。
-				// ⭐ 现在直接量到 Actor 原点：`GetGeometryZLift()` 保证所有几何
-				//    都在原点之上，所以 `OwnTopZ + ZLift` 必然贯穿到底，与邻居无关。
-				float BoxDepth = RiverDepth;
-				if (bKayKitRiverThroughStack)
-				{
-					BoxDepth = FMath::Max(RiverDepth, OwnTopZ + ZLift);
-				}
-				else
-				{
-					// 关掉贯穿时退回「够到最低邻居」的老做法。
-					float LowestNbZ = OwnTopZ;
-					for (int32 K = 0; K < HexDirectionCount; ++K)
-					{
-						const int32 N2 = Grid.GetNeighbor(Index, static_cast<EHexDirection>(K));
-						if (N2 != INDEX_NONE)
-						{
-							LowestNbZ = FMath::Min(LowestNbZ, TierTopZ(Tiers[N2]));
-						}
-					}
-					BoxDepth = FMath::Max(RiverDepth, OwnTopZ - LowestNbZ + RiverDepth);
-				}
-
-				const FVector2D Dir = DirVector(D);
-				// ⚠️ Cube 中心在原点、顶面在 +50×ScaleZ，故实例中心要落到
-				//    地面 − 盒深/2，水面才正好停在地面；其余部分埋进地块，
-				//    充当「被裁开的那条河道」。
-				const FVector Pos(
-					Centre.X + Dir.X * HalfBoxCentre,
-					Centre.Y + Dir.Y * HalfBoxCentre,
-					OwnTopZ + ZLift - BoxDepth * 0.5f
-						+ FMath::Max(KayKitRiverSurfaceDrop, 0.1f));
-
-				if (UHierarchicalInstancedStaticMeshComponent* Layer =
-					GetOrCreateKayKitLayer(FName(TEXT("KK_RiverSurface")),
-						MeshCube, KayKitRiverMaterial.Get()))
-				{
-					// 素材长轴在 Y（方位 90°），边的走向是 (-60°×D)+90°，
-					// 故只需转 -60°×D —— 与坡块那套旋转公式同源。
-					Layer->AddInstance(FTransform(
-						FRotator(0.0f, -60.0f * D, 0.0f), Pos,
-						FVector(RiverScaleX, RiverScaleY, BoxDepth / 100.0f)));
-				}
-			}
-		}
-	}
+	BuildPixelTerrain(Result, Tiers, SlopeDirs);
 
 	if (!bKayKitDecorations)
 	{
@@ -2433,12 +2128,20 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		}
 	};
 
-	// 成组单体（M-3e）：每格摆几组，组与组留 70 厘米；丘陵格最多 1 组（A1-07：组一多高低差就看不清）；单独的 KKG_ 层
-	auto ScatterGround = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, bool bHills)
+	// 成组单体（M-3e）：每格摆几组，组与组留 70 厘米；丘陵格、坡格最多 1 组（A1-07：组一多高低差就看不清）；单独的 KKG_ 层。
+	// 有地貌的格子（M-7c）：最多叠 Cap 组（地貌行的 GroundCap，-1 不限），只从地表行的 UnderFeature 里挑（没写就不放）。
+	// 坡格（M-7c）：组站在坡面上那一点的高度——坡面沿坡向是线性的（BuildPixelTerrain 的角高度），
+	// 中点 = TopZ，往低边每走一个内切圆直径降 Rise；不跟着坡倾斜，往下沉一点免得低的一侧悬空
+	auto ScatterGround = [&](int32 Index, const FVector& Centre, float TopZ, const FXWMapDecorRow& Row, bool bHills,
+		int32 Cap, bool bUnderFeature, const FVector2D* SlopeDown, float SlopeRise)
 	{
+		const TArray<FString>& Pool = bUnderFeature ? Row.UnderFeature : Row.Models;
+		if (Pool.Num() == 0) { return; }
 		const int32 Span = Row.CountMax - Row.CountMin + 1;
 		int32 N = Row.CountMin + (Span > 0 ? Hash(Index, 211) % Span : 0);
-		if (bHills) { N = FMath::Min(N, 1); }
+		if (bHills || SlopeDown) { N = FMath::Min(N, 1); }
+		if (Cap >= 0) { N = FMath::Min(N, Cap); }
+		const float Apothem = HexRadius * 0.8660254f;
 		TArray<FVector2D, TInlineAllocator<12>> Placed;
 		for (int32 I = 0; I < N; ++I)
 		{
@@ -2454,8 +2157,9 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				if (!bFar) { continue; }
 				Placed.Add(P);
 				const int32 H3 = Hash(Index, 215 + I * 17);
-				const int32 Pick = H3 % Row.Models.Num();
-				const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *Row.Models[Pick]);
+				const FString& Picked = Pool[H3 % Pool.Num()];
+				const int32 Pick = Row.Models.IndexOfByKey(Picked);
+				const FString Full = FString::Printf(TEXT("/Game/XW/%s"), *Picked);
 				UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Full);
 				if (!Mesh)
 				{
@@ -2471,7 +2175,14 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 					{
 						Layer->SetCullDistances((int32)(GroundDecorCullCm * 0.85f), (int32)GroundDecorCullCm);
 					}
-					Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, TopZ + ZLift),
+					float Z = TopZ;
+					if (SlopeDown)
+					{
+						const float Along = FVector2D::DotProduct(P - FVector2D(Centre.X, Centre.Y), *SlopeDown);   // 往低边为正
+						const float Grade = SlopeRise / (2.0f * Apothem);
+						Z = TopZ - Along * Grade - 16.0f * Grade;   // 组半宽约 30 厘米：低的一侧离坡面约 0.5 × 30 × 坡度，沉一半多一点
+					}
+					Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, Z + ZLift),
 						FVector(ScaleOf(Row, H3 >> 4) * Row.ModelScales[Pick])));
 				}
 				break;
@@ -2488,8 +2199,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FTile& Tile = Result.Map.GetTile(Index);
 		const int32 Tier = Tiers[Index];
 		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
-		// 像素地块的坡站在斜面中点（缓存里已含 ZLift）
-		const float TopZ = (bPixel && Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
+		// 地块几何的坡站在斜面中点（缓存里已含 ZLift）
+		const float TopZ = (Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
 
 		// 有外观的神迹格（L-4e）整格交给神迹地标，不撒起伏与地貌装饰
 		if (const FLandmarkDef* Wonder = XWLandmarks::FindAt(Result.Map, Index))
@@ -2517,12 +2228,24 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			}
 		}
 
-		// 成组单体：陆地、非山脉；坡格是斜面，平放的组会悬空或插进去，先不放
-		if (bScatterFeatures && !Tile.IsWater() && Tile.Elevation != EElevationType::Mountains && !Result.Map.GetTerrace(Index).HasSlope())
+		// 成组单体：陆地、非山脉；坡格按坡面高度放（M-7c）；有地貌的格子按地貌行的 GroundCap、地表行的 UnderFeature（M-7c）
+		if (bScatterFeatures && !Tile.IsWater() && Tile.Elevation != EElevationType::Mountains)
 		{
 			if (const FXWMapDecorRow* Row = XWMapDecor::FindGround(Tile.Terrain))
 			{
-				ScatterGround(Index, Centre, TopZ, *Row, Tile.Elevation == EElevationType::Hills);
+				const FXWMapDecorRow* FeatureRow = Tile.Feature != EFeatureType::None ? XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain) : nullptr;
+				const FTileTerrace& Terrace = Result.Map.GetTerrace(Index);
+				FVector2D Down;
+				float Rise = 0.0f;
+				if (Terrace.HasSlope())
+				{
+					Down = XWKayKit::DirVector(static_cast<int32>(Terrace.SlopeDir));
+					// 坡面：高边 = 本层顶 + 高处那格的加高，低边 = 下一层顶；中点 TopZ = 本层顶 − 层高 / 2 + 加高 / 2
+					const float HighLift = 2.0f * (TopZ - (Tier * LayerH - LayerH * 0.5f));
+					Rise = LayerH + FMath::Max(HighLift, 0.0f);
+				}
+				ScatterGround(Index, Centre, TopZ, *Row, Tile.Elevation == EElevationType::Hills,
+					FeatureRow ? FeatureRow->GroundCap : -1, FeatureRow != nullptr, Terrace.HasSlope() ? &Down : nullptr, Rise);
 			}
 		}
 

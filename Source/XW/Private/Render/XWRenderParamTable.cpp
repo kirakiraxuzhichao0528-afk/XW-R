@@ -11,21 +11,13 @@
 void FXWRenderSettings::ApplyTo(AXWMapRenderer& R) const
 {
 	R.KayKitSeaBedDepth = SeaBedDepth;
-	R.bKayKitSeaBed = bSeaBed;
 	R.WaterDepth = WaterSurfaceHeight;
-	R.KayKitRiverMode = RiverMode;
-	R.KayKitRiverWidth = RiverWidth;
-	R.KayKitRiverFeather = RiverFeather;
-	R.bKayKitRiverThroughStack = bRiverThroughStack;
-	R.KayKitRiverDepth = RiverDepth;
-	R.KayKitRiverSurfaceDrop = RiverSurfaceDrop;
 
 	R.bKayKitDecorations = bDecorations;
 	R.KayKitFoliageMin = FoliageMin;
 	R.KayKitFoliageMax = FoliageMax;
 	R.KayKitCloudSparsity = CloudSparsity;
 
-	R.KayKitTileScale = TileScale;
 	R.bDrawWrapCopies = bDrawWrapCopies;
 
 	// ⚠️ 换风格 / 换河流变体都要重新套预设：材质栏一旦填过，BuildFromWorld 不会再自己套
@@ -39,14 +31,7 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 	FXWRenderSettings S;
 	S.WaterPreset = R.XWWaterPreset;
 	S.SeaBedDepth = R.KayKitSeaBedDepth;
-	S.bSeaBed = R.bKayKitSeaBed;
 	S.WaterSurfaceHeight = R.WaterDepth;
-	S.RiverMode = R.KayKitRiverMode;
-	S.RiverWidth = R.KayKitRiverWidth;
-	S.RiverFeather = R.KayKitRiverFeather;
-	S.bRiverThroughStack = R.bKayKitRiverThroughStack;
-	S.RiverDepth = R.KayKitRiverDepth;
-	S.RiverSurfaceDrop = R.KayKitRiverSurfaceDrop;
 	S.bWaterUseRiverVariant = R.bXWWaterUseRiverVariant;
 
 	S.bDecorations = R.bKayKitDecorations;
@@ -54,7 +39,6 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 	S.FoliageMax = R.KayKitFoliageMax;
 	S.CloudSparsity = R.KayKitCloudSparsity;
 
-	S.TileScale = R.KayKitTileScale;
 	S.bDrawWrapCopies = R.bDrawWrapCopies;
 	return S;
 }
@@ -62,14 +46,11 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 bool FXWRenderSettings::operator==(const FXWRenderSettings& O) const
 {
 	return WaterPreset == O.WaterPreset && FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
-		&& bSeaBed == O.bSeaBed && FMath::IsNearlyEqual(WaterSurfaceHeight, O.WaterSurfaceHeight)
-		&& RiverMode == O.RiverMode && FMath::IsNearlyEqual(RiverWidth, O.RiverWidth)
-		&& FMath::IsNearlyEqual(RiverFeather, O.RiverFeather) && bRiverThroughStack == O.bRiverThroughStack
-		&& FMath::IsNearlyEqual(RiverDepth, O.RiverDepth) && FMath::IsNearlyEqual(RiverSurfaceDrop, O.RiverSurfaceDrop)
+		&& FMath::IsNearlyEqual(WaterSurfaceHeight, O.WaterSurfaceHeight)
 		&& bWaterUseRiverVariant == O.bWaterUseRiverVariant
 		&& bDecorations == O.bDecorations && FoliageMin == O.FoliageMin && FoliageMax == O.FoliageMax
 		&& CloudSparsity == O.CloudSparsity
-		&& FMath::IsNearlyEqual(TileScale, O.TileScale) && bDrawWrapCopies == O.bDrawWrapCopies;
+		&& bDrawWrapCopies == O.bDrawWrapCopies;
 }
 
 // ============================================================================
@@ -128,18 +109,7 @@ namespace
 				{ XWText::Get(TEXT("RenderParams.PresetLight")), XWText::Get(TEXT("RenderParams.PresetClassic")), XWText::Get(TEXT("RenderParams.PresetFantasy")),
 				  XWText::Get(TEXT("RenderParams.PresetPirate")), XWText::Get(TEXT("RenderParams.PresetRetro")) });
 			XW_R_FLOAT(G, "SeaBedDepth", SeaBedDepth, 5.0f, 1000.0f);
-			XW_R_BOOL(G, "SeaBed", bSeaBed);
 			XW_R_FLOAT(G, "WaterSurface", WaterSurfaceHeight, -100.0f, 0.0f);
-			Add(G, TEXT("RiverMode"), XWText::Get(TEXT("RenderParams.RiverMode")), EXWRenderParamKind::Enum,
-				[](const FXWRenderSettings& S) { return (float)(int32)S.RiverMode; },
-				[](FXWRenderSettings& S, float V) { S.RiverMode = (EKayKitRiverMode)FMath::Clamp(FMath::RoundToInt(V), 0, 1); },
-				0.0f, 1.0f,
-				{ XWText::Get(TEXT("RenderParams.RiverOff")), XWText::Get(TEXT("RenderParams.RiverEdge")) });
-			XW_R_FLOAT(G, "RiverWidth", RiverWidth, 2.0f, 90.0f);
-			XW_R_FLOAT(G, "RiverFeather", RiverFeather, 0.0f, 40.0f);
-			XW_R_BOOL(G, "RiverThrough", bRiverThroughStack);
-			XW_R_FLOAT(G, "RiverDepth", RiverDepth, 2.0f, 120.0f);
-			XW_R_FLOAT(G, "RiverDrop", RiverSurfaceDrop, 0.1f, 30.0f);
 			XW_R_BOOL(G, "RiverVariant", bWaterUseRiverVariant);
 		}
 		{
@@ -151,7 +121,6 @@ namespace
 		}
 		{
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupTiles")));
-			XW_R_FLOAT(G, "TileScale", TileScale, 0.7f, 1.05f);
 			XW_R_BOOL(G, "WrapCopies", bDrawWrapCopies);
 		}
 

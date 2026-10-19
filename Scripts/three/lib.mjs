@@ -46,7 +46,8 @@ export const PAL = {
 	dead_wood: [120, 112, 100],                                             // 木棕偏灰
 	// 地貌（M-3f）：同样只在主色里取深浅
 	beech_leaf: [92, 140, 58], ash_leaf: [128, 164, 76], bark_grey: [128, 122, 112], larch: [124, 146, 72],   // 草绿 / 深绿 / 木棕
-	jungle: [40, 92, 50], jungle_light: [64, 122, 56], vine: [56, 104, 46], bark_pale: [156, 138, 112],      // 深绿 / 木棕
+	jungle_dark: [28, 70, 40], jungle: [40, 92, 50], jungle_light: [64, 122, 56],   // jungle_dark：雨林树冠压深（M-7c，远看和温带林分开）
+	 vine: [56, 104, 46], bark_pale: [156, 138, 112],      // 深绿 / 木棕
 	palm: [96, 144, 62], palm_dark: [70, 116, 50], palm_trunk: [146, 116, 80], date: [140, 76, 38],          // 草绿 / 木棕
 	cypress: [100, 120, 62], fern: [76, 130, 56], fern_dark: [56, 104, 46], charred: [56, 50, 48],           // 深绿 / 岩灰
 	pond: [78, 152, 180], pond_deep: [58, 126, 162], lily: [84, 142, 62], lily_pink: [230, 146, 166],        // 水蓝 / 点缀红

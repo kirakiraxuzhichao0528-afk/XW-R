@@ -138,7 +138,7 @@ function buttressTree(seed, h) {
 	}
 	const cy = h * 0.82;
 	for (const [x, z, s, dy] of [[0, 0, 15, 0], [10, 6, 9, -3], [-9, -5, 10, -2], [-3, 9, 8, 3]]) {
-		parts.push(crown(r, x, cy + dy, z, s, 'jungle', 'jungle_light', 0.45));
+		parts.push(crown(r, x, cy + dy, z, s, 'jungle_dark', 'jungle', 0.45));
 	}
 	for (let i = 0; i < 4; i++) {              // 垂下来的藤
 		const a = r() * Math.PI * 2, d = r.range(9, 14), len = r.range(12, 20);
@@ -182,7 +182,7 @@ function rainUnderstory(seed) {
 		parts.push(part(beam([-10, 0, 4], [x, h, z], 0.6, 0.6), 'jungle'));
 		parts.push(part(place(new THREE.SphereGeometry(5, 6, 2), { x, y: h, z, sy: 0.12, rx: r.range(-0.4, 0.4), rz: r.range(-0.4, 0.4) }), i % 2 ? 'jungle_light' : 'jungle'));
 	}
-	parts.push(bushAt(r, 4, -10, 5, 'jungle', 'jungle_light'));
+	parts.push(bushAt(r, 4, -10, 5, 'jungle_dark', 'jungle'));
 	return merge(parts);
 }
 
