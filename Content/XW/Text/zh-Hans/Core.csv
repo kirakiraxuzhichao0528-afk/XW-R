@@ -209,7 +209,7 @@ Item.Missing,（没有这件东西）
 Item.Overtier,·越级 {Count}
 
 Move.Already,已经站在这一格
-Move.Blocked,那一格进不去（别国领土不让进，或是城的市中心）
+Move.Blocked,那一格进不去（别国领土不让进，或是城的内城）
 Move.Downed,倒下了
 Move.NoPath,找不到路（断崖、孤台或水挡着）
 Move.NoTile,没有这一格
@@ -565,7 +565,7 @@ Truth.WhoHead,「{Name}」· {Civ} · {Gender} · {Age} 岁 · {Rank}\n神性 {D
 Wonder.Failed,{Name}没建成（{Reason}）
 Wonder.Lost,没抢到{Name}
 
-Work.Center,市中心不用人耕
+Work.Center,内城不用人耕
 Work.District,区域占着这一格
 Work.NoCity,没有这座城
 Work.NoTile,没有这一格

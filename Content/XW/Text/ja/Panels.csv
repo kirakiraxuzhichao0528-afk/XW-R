@@ -156,7 +156,7 @@ CityPanel.Working,"[{Col}, {Row}] を耕作中"
 CraftPanel.Appeasements,鎮め物
 CraftPanel.Bias,（{Attribute}寄り +{Percent}%）
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,この都市は今は鍛造できない（英霊場に古の密修所が必要、かつ鍛造中でないこと）
+CraftPanel.CannotCraft,この都市は今は鍛造できない（英霊殿に戦士の長屋が必要、かつ鍛造中でないこと）
 CraftPanel.CardDetail,加算値（品級倍率の前）{Bonus} · 鎮め物 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
 CraftPanel.Certain,必ず成功
 CraftPanel.EmptyPick,（空）首都の蔵に「{Kind}」（{Tier}か一段上）がない
@@ -187,7 +187,7 @@ CraftPanel.Start,開始
 CraftPanel.Strategic,戦略資源：{Units} 個必要。完了時に在庫の多いものから順に引く（現在：{Stocks}）
 CraftPanel.StrategicNone,戦略資源：不要
 CraftPanel.Swap,替える…
-CraftPanel.Title,鍛造 · 「{City}」の英霊場 · 最低「{Tier}」段 · {Turns} ターン
+CraftPanel.Title,鍛造 · 「{City}」の英霊殿 · 最低「{Tier}」段 · {Turns} ターン
 DealTable.Accept,受け入れる
 DealTable.CannotPropose,この内容では提案できない：{Reason}
 DealTable.Clear,空にする

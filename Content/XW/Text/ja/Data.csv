@@ -113,23 +113,23 @@ Resources.Lux.Sandalwood.Name,白檀
 Resources.Lux.Perfume.Name,香水
 Resources.Lux.Cinnamon.Name,シナモン
 Resources.Lux.Cloves.Name,クローブ
-Buildings.Palace.Name,王廷
+Buildings.Palace.Name,玉座の間
 Buildings.Monument.Name,旧支配者のオベリスク
-Buildings.Granary.Name,穀倉
+Buildings.Granary.Name,家宅
 Buildings.WaterMill.Name,水車小屋
 Buildings.AncientWalls.Name,古代の城壁
 Buildings.Shrine.Name,祭壇
-Buildings.Library.Name,図書館
-Buildings.Barracks.Name,古の密修所
-Buildings.Grove.Name,古林
-Improvements.Farm.Name,農場
-Improvements.Mine.Name,鉱山
+Buildings.Library.Name,巻物庫
+Buildings.Barracks.Name,戦士の長屋
+Buildings.Grove.Name,古樹の森
+Improvements.Farm.Name,麦畑
+Improvements.Mine.Name,鉱坑
 Improvements.Quarry.Name,採石場
 Improvements.Pasture.Name,牧草地
-Improvements.Camp.Name,野営地
-Improvements.Plantation.Name,農園
-Improvements.LumberMill.Name,製材所
-Improvements.FishingBoats.Name,漁船
+Improvements.Camp.Name,狩人小屋
+Improvements.Plantation.Name,園圃
+Improvements.LumberMill.Name,伐採キャンプ
+Improvements.FishingBoats.Name,漁村
 Improvements.OilWell.Name,油井
 Projects.Sacrifice.Name,祭祀
 Projects.HiddenOracle.Name,秘蔵の神啓
@@ -160,13 +160,13 @@ Wonders.HangingGardens.Placement,川沿い
 Wonders.Etemenanki.Name,通天塔
 Wonders.Etemenanki.Placement,湿原、または砂漠 / 草原の氾濫原
 Wonders.TempleOfArtemis.Name,月狩祠
-Wonders.TempleOfArtemis.Placement,野営地に隣接
+Wonders.TempleOfArtemis.Placement,狩人小屋に隣接
 Wonders.Pyramids.Name,巨陵
 Wonders.Pyramids.Placement,砂漠（氾濫原を含む）、丘陵は不可
 Wonders.Oracle.Name,占星台
 Wonders.Oracle.Placement,草原 / 平原 / ツンドラの丘陵
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,学院に大きな隣接ボーナス
+NaturalWonders.NW.BoneReef.EffectText,秘学院に大きな隣接ボーナス
 NaturalWonders.NW.RotMarsh.Name,腐沃沢
 NaturalWonders.NW.RotMarsh.EffectText,移動 +1 · 防御 −2。淡水
 NaturalWonders.NW.SaltBone.Name,塩骨原
@@ -216,7 +216,7 @@ NaturalWonders.NW.HiddenBay.EffectText,ここでの防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
 NaturalWonders.NW.SleepEyeLake.EffectText,淡水。隣接する者は 1 ターン休めば全快
 NaturalWonders.NW.WhiteTerrace.Name,白階泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水。安寧度 +1、娯楽区域に隣接でさらに +1。劇場広場 / 学院 / 商業ハブに大きな隣接ボーナス
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水。安寧度 +1、娯楽区域に隣接でさらに +1。劇場広場 / 秘学院 / 商業ハブに大きな隣接ボーナス
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水。訪れた者はどの領土でも回復 +10
 NaturalWonders.NW.DormantBasin.Name,蟄盆
@@ -282,7 +282,7 @@ Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
 Monsters.Monster.BarrowWarden.Name,墓守
 PantheonCreeds.Creed.Slumber.1A.Name,夢語り
-PantheonCreeds.Creed.Slumber.1A.Description,聖地のある都市 +1 信仰
+PantheonCreeds.Creed.Slumber.1A.Description,聖所のある都市 +1 信仰
 PantheonCreeds.Creed.Slumber.1B.Name,安眠
 PantheonCreeds.Creed.Slumber.1B.Description,各都市の安寧度 +1
 PantheonCreeds.Creed.Slumber.1C.Name,囁きは夢に
@@ -302,13 +302,13 @@ PantheonCreeds.Creed.Yellow.1C.Description,自国の都市の受動的な布教�
 PantheonCreeds.Creed.Yellow.2A.Name,名状しがたきもの
 PantheonCreeds.Creed.Yellow.2A.Description,各都市 +1 文化
 PantheonCreeds.Creed.Yellow.2B.Name,舞台
-PantheonCreeds.Creed.Yellow.2B.Description,聖地のある都市の安寧度 +1
+PantheonCreeds.Creed.Yellow.2B.Description,聖所のある都市の安寧度 +1
 PantheonCreeds.Creed.Yellow.2C.Name,口にする
 PantheonCreeds.Creed.Yellow.2C.Description,自国の都市の受動的な布教の重み +1
 PantheonCreeds.Creed.Deep.1A.Name,浅瀬
 PantheonCreeds.Creed.Deep.1A.Description,海岸・湖のマス +1 食料
 PantheonCreeds.Creed.Deep.1B.Name,水辺に住む
-PantheonCreeds.Creed.Deep.1B.Description,水辺（都心が海岸か湖に接する）の都市の住居 +1
+PantheonCreeds.Creed.Deep.1B.Description,水辺（内郭が海岸か湖に接する）の都市の住居 +1
 PantheonCreeds.Creed.Deep.1C.Name,波のまにまに
 PantheonCreeds.Creed.Deep.1C.Description,水辺の都市の受動的な布教の重み +1
 PantheonCreeds.Creed.Deep.2A.Name,漁獲
@@ -330,7 +330,7 @@ PantheonCreeds.Creed.Wind.2B.Description,人が働いている平原・草原の
 PantheonCreeds.Creed.Wind.2C.Name,疾走
 PantheonCreeds.Creed.Wind.2C.Description,布教が 1 ターン短くなる
 PantheonCreeds.Creed.Ember.1A.Name,炉の火
-PantheonCreeds.Creed.Ember.1A.Description,鉱山・採石場 +1 生産力
+PantheonCreeds.Creed.Ember.1A.Description,鉱坑・採石場 +1 生産力
 PantheonCreeds.Creed.Ember.1B.Name,暖かな家
 PantheonCreeds.Creed.Ember.1B.Description,首都の安寧度 +2
 PantheonCreeds.Creed.Ember.1C.Name,火種
@@ -366,13 +366,13 @@ PantheonCreeds.Creed.Scale.2B.Description,交戦中の都市の毎ターン合�
 PantheonCreeds.Creed.Scale.2C.Name,改宗
 PantheonCreeds.Creed.Scale.2C.Description,自国の神の圧力が最大のとき、受動的な布教の確率さらに +50%（脱皮と加算）
 PantheonCreeds.Creed.Gaze.1A.Name,観測
-PantheonCreeds.Creed.Gaze.1A.Description,学院のある都市 +1 科学
+PantheonCreeds.Creed.Gaze.1A.Description,秘学院のある都市 +1 科学
 PantheonCreeds.Creed.Gaze.1B.Name,石の礎
 PantheonCreeds.Creed.Gaze.1B.Description,城壁の軽減 +5 ポイント
 PantheonCreeds.Creed.Gaze.1C.Name,注視
 PantheonCreeds.Creed.Gaze.1C.Description,布教が中断されても進捗は消えない（費やしたターンを残す）
 PantheonCreeds.Creed.Gaze.2A.Name,凝視
-PantheonCreeds.Creed.Gaze.2A.Description,学院のある都市 +1 科学
+PantheonCreeds.Creed.Gaze.2A.Description,秘学院のある都市 +1 科学
 PantheonCreeds.Creed.Gaze.2B.Name,石垣
 PantheonCreeds.Creed.Gaze.2B.Description,城壁の軽減さらに +5 ポイント（城壁のある都市のみ）
 PantheonCreeds.Creed.Gaze.2C.Name,見つめ合い
@@ -462,7 +462,7 @@ UnlockTexts.HarvestCopper.Name,銅の収穫
 UnlockTexts.HarvestCopper.Text,領土の銅を取り尽くし、金貨を国庫に入れる。銅はなくなる
 UnlockTexts.HarvestStone.Name,石材の収穫
 UnlockTexts.HarvestStone.Text,石材を取り尽くし、生産力を建設中の項目に入れる。石材はなくなる
-UnlockTexts.HarvestFarmBonus.Name,農場資源の収穫
+UnlockTexts.HarvestFarmBonus.Name,麦畑資源の収穫
 UnlockTexts.HarvestFarmBonus.Text,小麦と米は食料に、トウモロコシは金貨に換える。資源はなくなる
 UnlockTexts.CoastalWading.Name,近海の渡渉
 UnlockTexts.CoastalWading.Text,陸地から 3 マス以内の水のマスも歩ける。水上は 1 マスにつき移動力 1
@@ -481,7 +481,7 @@ UnlockTexts.Missionary.Text,他国の都市のそばへ人を送って布教し�
 UnlockTexts.BorderControl.Name,国境の固め
 UnlockTexts.BorderControl.Text,平時、他国の人は自国が国境開放を与えない限り勝手に領土へ入れない。他国と国境開放を結べる
 UnlockTexts.ConvertFaithless.Name,帰依
-UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖地の祭壇で専門家になると、6 ターン後に自国の神へ改宗する
+UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖所の祭壇で専門家になると、6 ターン後に自国の神へ改宗する
 UnlockTexts.PantheonTier1.Name,信条の第一段
 UnlockTexts.PantheonTier1.Text,自国の神に第一段の信条を選べる（国庫の信仰 20 が必要）
 UnlockTexts.GiftedSkillChoice.Name,神賜術式
@@ -525,7 +525,7 @@ ProtagonistAbilities.Ability.Omen.Text,通知欄の「予兆」：ヨグから 1
 ProtagonistAbilities.Ability.Rewind.Name,逆流之門・此刻重来
 ProtagonistAbilities.Ability.Rewind.Text,世界全体をこのターンの始め（プレイヤーの手番が始まった時点のスナップショット）へ戻し、このターンをやり直す。いつでも使え、神性を Divinity ×（1 + 直近 Turns ターンに使った回数）消費する。クールダウン、このターンに溜まった「主人公」の喧騒、巻き戻した回数、主人公がこのターンに使った神性は戻らない
 ProtagonistAbilities.Ability.Gate.Name,万界之門・咫尺天涯
-ProtagonistAbilities.Ability.Gate.Text,二か所にそれぞれ門を開く：見えている誰か（味方、他国の人、怪物、倒れた人、または自国の都市にいる人）を、主人公が行ったことのあるか見えている、人が立てるマスへ送る（高低差は無視）。自国の都心へ送ると入城になる（倒れた人は救出扱い）。Clamor は送るのが自国の人でないときだけ加わる
+ProtagonistAbilities.Ability.Gate.Text,二か所にそれぞれ門を開く：見えている誰か（味方、他国の人、怪物、倒れた人、または自国の都市にいる人）を、主人公が行ったことのあるか見えている、人が立てるマスへ送る（高低差は無視）。自国の内郭へ送ると入城になる（倒れた人は救出扱い）。Clamor は送るのが自国の人でないときだけ加わる
 ProtagonistAbilities.Ability.Seal.Name,門隙之獄・逐出此界
 ProtagonistAbilities.Ability.Seal.Text,見えている一人（主人公以外、味方でもよい）を Turns ターンの間、門と門の狭間に閉じ込める：地図上にいなくなり、行動もできず攻撃も受けず、倒れた人の残りターンも止まる。期限が来ると元のマスへ戻す。埋まっていれば最も近い空きマス（5 周以内）へ、どこもなければもう 1 ターン閉じ込める
 ProtagonistAbilities.Ability.Everywhere.Name,全在之身・無所不至

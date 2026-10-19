@@ -202,7 +202,7 @@ Item.Equipment,{Set}{Name}（{Tier}{Over}）
 Item.Missing,（その品はない）
 Item.Overtier,·格上 {Count}
 Move.Already,すでにこのマスに立っている
-Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の都心）
+Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の内郭）
 Move.Downed,倒れている
 Move.NoPath,道が見つからない（断崖、孤立した台地、または水に阻まれている）
 Move.NoTile,そのマスはない
@@ -547,7 +547,7 @@ Truth.TowardOthers,\n\n各国への態度：\n
 Truth.WhoHead,「{Name}」· {Civ} · {Gender} · {Age} 歳 · {Rank}\n神性 {Divinity} / {Ceiling} · 理性容量 {Reason}\n\n四能力：
 Wonder.Failed,{Name}は完成しなかった（{Reason}）
 Wonder.Lost,{Name}を先に取られた
-Work.Center,都心は耕す必要がない
+Work.Center,内郭は耕す必要がない
 Work.District,区域がこのマスを使っている
 Work.NoCity,その都市はない
 Work.NoTile,そのマスはない

@@ -21,12 +21,12 @@ Enum.EAbilityKind.Default,不明
 Enum.EAbilityKind.OnDeath,死亡時
 Enum.EAbilityKind.Passive,受動
 Enum.EAdjacencySource.AnyDistrict,区域
-Enum.EAdjacencySource.CityCenterDistrict,都心
+Enum.EAdjacencySource.CityCenterDistrict,内郭
 Enum.EAdjacencySource.Default,不明
 Enum.EAdjacencySource.GeothermalFissure,地熱の裂け目
-Enum.EAdjacencySource.GovernmentPlazaDistrict,政府広場
+Enum.EAdjacencySource.GovernmentPlazaDistrict,王城
 Enum.EAdjacencySource.HarborDistrict,港
-Enum.EAdjacencySource.MineOrQuarry,鉱山／採石場
+Enum.EAdjacencySource.MineOrQuarry,鉱坑／採石場
 Enum.EAdjacencySource.Mountain,山
 Enum.EAdjacencySource.NaturalWonder,天然神跡
 Enum.EAdjacencySource.Rainforest,熱帯雨林
@@ -141,7 +141,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
 Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の第一属性がこの途の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
-Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖地で専門家を通算 10 ターン務める必要がある
+Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖所で専門家を通算 10 ターン務める必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
@@ -323,10 +323,10 @@ Enum.EDiplomaticState.War,交戦
 Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization,一文明に一つしか持てない
 Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,この都市にはすでにこの区域がある
 Enum.EDistrictPlacementResult.Default,不明な理由
-Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,都心の隣には置けない
+Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,内郭の隣には置けない
 Enum.EDistrictPlacementResult.InvalidCity,都市が無効
 Enum.EDistrictPlacementResult.InvalidTile,マスが無効
-Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,都心に隣接している必要がある
+Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,内郭に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsAdjacentLand,陸地に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsFlatTerrain,平地に建てる必要がある
 Enum.EDistrictPlacementResult.NeedsFloodplains,氾濫原に建てる必要がある
@@ -339,15 +339,15 @@ Enum.EDistrictPlacementResult.PopulationTooLow,人口が足りず、区域の枠
 Enum.EDistrictPlacementResult.TerrainNotAllowed,この地形には置けない
 Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,このマスにはすでに区域がある
 Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
-Enum.EDistrictPlacementResult.TileIsCityCenter,都心には建てられない
-Enum.EDistrictPlacementResult.TooFarFromCenter,都心から遠すぎる
-Enum.EDistrictType.Campus,学院
-Enum.EDistrictType.CityCenter,都心
+Enum.EDistrictPlacementResult.TileIsCityCenter,内郭には建てられない
+Enum.EDistrictPlacementResult.TooFarFromCenter,内郭から遠すぎる
+Enum.EDistrictType.Campus,秘学院
+Enum.EDistrictType.CityCenter,内郭
 Enum.EDistrictType.Default,不明な区域
-Enum.EDistrictType.Encampment,英霊場
-Enum.EDistrictType.GovernmentPlaza,政府広場
-Enum.EDistrictType.HolySite,聖地
-Enum.EDistrictType.Preserve,保護区
+Enum.EDistrictType.Encampment,英霊殿
+Enum.EDistrictType.GovernmentPlaza,王城
+Enum.EDistrictType.HolySite,聖所
+Enum.EDistrictType.Preserve,聖林
 Enum.EEffectVerb.AddTrigger,トリガーを付ける
 Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
@@ -382,7 +382,7 @@ Enum.EEquipResult.NoCivilization,この人には文明がない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
-Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の都心のマスの上）にいる必要がある
+Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の内郭のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自文明の首都の蔵にある必要がある
 Enum.EEquipResult.OffHandOccupied,両手武器は先に副手を外す必要がある
 Enum.EEquipResult.Ok,可能
@@ -458,7 +458,7 @@ Enum.ELandmarkClass.Revelation,啓示
 Enum.ELandmarkClass.Sanctuary,庇護
 Enum.ELandmarkEffect.AdjacentDistrictProduction,隣接する区域の建設が速まる
 Enum.ELandmarkEffect.AtomicEraBonus,原子力時代のボーナス
-Enum.ELandmarkEffect.CampusAdjacency,学院の隣接ボーナス
+Enum.ELandmarkEffect.CampusAdjacency,秘学院の隣接ボーナス
 Enum.ELandmarkEffect.CommercialAdjacency,商業ハブの隣接ボーナス
 Enum.ELandmarkEffect.DefenseMinus2,防御 −2
 Enum.ELandmarkEffect.DefensePlus15,ここでの防御 +15
@@ -794,7 +794,7 @@ Enum.EUnitAction.ClearWoods,森を伐採
 Enum.EUnitAction.Default,不明な行動
 Enum.EUnitAction.DrainMarsh,湿原を干拓
 Enum.EUnitAction.HarvestCopper,銅を収穫
-Enum.EUnitAction.HarvestFarmBonus,農場のボーナス資源を収穫
+Enum.EUnitAction.HarvestFarmBonus,麦畑のボーナス資源を収穫
 Enum.EUnitAction.HarvestStone,石材を収穫
 Enum.EUnitActionResult.Default,不明な理由
 Enum.EUnitActionResult.InvalidPerson,その人はいない
@@ -829,8 +829,8 @@ Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
 Enum.EWonderResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この神跡の地形条件に合わない
-Enum.EWonderResult.TileOccupied,このマスは使えない（都心 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
-Enum.EWonderResult.TooFarFromCenter,都心から 3 マスより遠い
+Enum.EWonderResult.TileOccupied,このマスは使えない（内郭 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
+Enum.EWonderResult.TooFarFromCenter,内郭から 3 マスより遠い
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
 Enum.EWorldEventKind.Attacked,攻撃された

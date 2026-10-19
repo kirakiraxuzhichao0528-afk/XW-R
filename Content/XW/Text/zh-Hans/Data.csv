@@ -116,25 +116,25 @@ Resources.Lux.Cinnamon.Name,肉桂
 Resources.Lux.Cloves.Name,丁香
 
 # Buildings.csv
-Buildings.Palace.Name,王庭
+Buildings.Palace.Name,王座大厅
 Buildings.Monument.Name,旧日方尖碑
-Buildings.Granary.Name,粮仓
+Buildings.Granary.Name,家宅
 Buildings.WaterMill.Name,水磨
 Buildings.AncientWalls.Name,远古城墙
 Buildings.Shrine.Name,祭坛
-Buildings.Library.Name,图书馆
-Buildings.Barracks.Name,远古密修所
-Buildings.Grove.Name,古林
+Buildings.Library.Name,卷轴库
+Buildings.Barracks.Name,战士长屋
+Buildings.Grove.Name,古树林
 
 # Improvements.csv
-Improvements.Farm.Name,农场
-Improvements.Mine.Name,矿山
+Improvements.Farm.Name,麦田
+Improvements.Mine.Name,矿坑
 Improvements.Quarry.Name,采石场
 Improvements.Pasture.Name,牧场
-Improvements.Camp.Name,营地
-Improvements.Plantation.Name,种植园
-Improvements.LumberMill.Name,伐木场
-Improvements.FishingBoats.Name,渔船
+Improvements.Camp.Name,猎人小屋
+Improvements.Plantation.Name,园圃
+Improvements.LumberMill.Name,伐木营地
+Improvements.FishingBoats.Name,渔村
 Improvements.OilWell.Name,油井
 
 # Projects.csv
@@ -169,7 +169,7 @@ Wonders.HangingGardens.Placement,临河
 Wonders.Etemenanki.Name,通天塔
 Wonders.Etemenanki.Placement,沼泽，或沙漠 / 草原上的泛滥平原
 Wonders.TempleOfArtemis.Name,月狩祠
-Wonders.TempleOfArtemis.Placement,邻接营地
+Wonders.TempleOfArtemis.Placement,邻接猎人小屋
 Wonders.Pyramids.Name,巨陵
 Wonders.Pyramids.Placement,沙漠（含泛滥平原），不能是丘陵
 Wonders.Oracle.Name,占星台
@@ -177,7 +177,7 @@ Wonders.Oracle.Placement,草原 / 平原 / 冻土上的丘陵
 
 # NaturalWonders.csv
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,学院大量相邻加成
+NaturalWonders.NW.BoneReef.EffectText,秘学院大量相邻加成
 NaturalWonders.NW.RotMarsh.Name,腐沃泽
 NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 防御 −2；淡水
 NaturalWonders.NW.SaltBone.Name,盐骨原
@@ -227,7 +227,7 @@ NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
 NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一回合满血
 NaturalWonders.NW.WhiteTerrace.Name,白阶泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学院 / 商业中心大量相邻加成
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 秘学院 / 商业中心大量相邻加成
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水；到过的人在任意领土 +10 回复
 NaturalWonders.NW.DormantBasin.Name,蛰盆
@@ -305,7 +305,7 @@ Monsters.Monster.BarrowWarden.Name,守墓者
 
 # PantheonCreeds.csv
 PantheonCreeds.Creed.Slumber.1A.Name,梦呓
-PantheonCreeds.Creed.Slumber.1A.Description,有圣地的城 +1 信仰
+PantheonCreeds.Creed.Slumber.1A.Description,有圣所的城 +1 信仰
 PantheonCreeds.Creed.Slumber.1B.Name,安眠
 PantheonCreeds.Creed.Slumber.1B.Description,每座城安宁度 +1
 PantheonCreeds.Creed.Slumber.1C.Name,低语成梦
@@ -325,13 +325,13 @@ PantheonCreeds.Creed.Yellow.1C.Description,本国城被动传播权重 +0.5
 PantheonCreeds.Creed.Yellow.2A.Name,不可名状
 PantheonCreeds.Creed.Yellow.2A.Description,每座城 +1 文化
 PantheonCreeds.Creed.Yellow.2B.Name,戏台
-PantheonCreeds.Creed.Yellow.2B.Description,有圣地的城安宁度 +1
+PantheonCreeds.Creed.Yellow.2B.Description,有圣所的城安宁度 +1
 PantheonCreeds.Creed.Yellow.2C.Name,念出口
 PantheonCreeds.Creed.Yellow.2C.Description,本国城被动传播权重 +1
 PantheonCreeds.Creed.Deep.1A.Name,浅滩
 PantheonCreeds.Creed.Deep.1A.Description,海岸、湖泊格 +1 食物
 PantheonCreeds.Creed.Deep.1B.Name,近水而居
-PantheonCreeds.Creed.Deep.1B.Description,临水（市中心挨着海岸或湖泊）的城住房 +1
+PantheonCreeds.Creed.Deep.1B.Description,临水（内城挨着海岸或湖泊）的城住房 +1
 PantheonCreeds.Creed.Deep.1C.Name,随波
 PantheonCreeds.Creed.Deep.1C.Description,临水的城被动传播权重 +1
 PantheonCreeds.Creed.Deep.2A.Name,渔获
@@ -353,7 +353,7 @@ PantheonCreeds.Creed.Wind.2B.Description,有人干活的平原、草原格 +1 �
 PantheonCreeds.Creed.Wind.2C.Name,疾行
 PantheonCreeds.Creed.Wind.2C.Description,传教少 1 回合
 PantheonCreeds.Creed.Ember.1A.Name,炉火
-PantheonCreeds.Creed.Ember.1A.Description,矿山、采石场 +1 生产力
+PantheonCreeds.Creed.Ember.1A.Description,矿坑、采石场 +1 生产力
 PantheonCreeds.Creed.Ember.1B.Name,暖屋
 PantheonCreeds.Creed.Ember.1B.Description,首都安宁度 +2
 PantheonCreeds.Creed.Ember.1C.Name,火种
@@ -389,13 +389,13 @@ PantheonCreeds.Creed.Scale.2B.Description,城在交战期间每回合合计恢�
 PantheonCreeds.Creed.Scale.2C.Name,换信
 PantheonCreeds.Creed.Scale.2C.Description,本国神压力最大时，被动传播几率再 +50%（与蜕相加）
 PantheonCreeds.Creed.Gaze.1A.Name,观测
-PantheonCreeds.Creed.Gaze.1A.Description,有学院的城 +1 科技
+PantheonCreeds.Creed.Gaze.1A.Description,有秘学院的城 +1 科技
 PantheonCreeds.Creed.Gaze.1B.Name,石基
 PantheonCreeds.Creed.Gaze.1B.Description,城墙减伤 +5 个百分点
 PantheonCreeds.Creed.Gaze.1C.Name,注视
 PantheonCreeds.Creed.Gaze.1C.Description,传教被打断不清零（保留已投入的回合）
 PantheonCreeds.Creed.Gaze.2A.Name,凝视
-PantheonCreeds.Creed.Gaze.2A.Description,有学院的城 +1 科技
+PantheonCreeds.Creed.Gaze.2A.Description,有秘学院的城 +1 科技
 PantheonCreeds.Creed.Gaze.2B.Name,石墙
 PantheonCreeds.Creed.Gaze.2B.Description,城墙减伤再 +5 个百分点（只对有城墙的城）
 PantheonCreeds.Creed.Gaze.2C.Name,对视
@@ -495,7 +495,7 @@ UnlockTexts.HarvestCopper.Name,收获铜
 UnlockTexts.HarvestCopper.Text,把领土里的铜收掉，换一笔金币进国库；铜随之消失
 UnlockTexts.HarvestStone.Name,收获石材
 UnlockTexts.HarvestStone.Text,把石材收掉，换一笔生产力算进在建项目；石材随之消失
-UnlockTexts.HarvestFarmBonus.Name,收获农场资源
+UnlockTexts.HarvestFarmBonus.Name,收获麦田资源
 UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换食物，玉米收掉换金币；资源随之消失
 UnlockTexts.CoastalWading.Name,近海涉水
 UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
@@ -514,7 +514,7 @@ UnlockTexts.Missionary.Text,可以派人到别国的城边传教，把城里的�
 UnlockTexts.BorderControl.Name,加固边境
 UnlockTexts.BorderControl.Text,和平时别国的人不能随便进本国领土，除非本国给他们开了开放边界；可以和别国签开放边界
 UnlockTexts.ConvertFaithless.Name,皈依
-UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣地祭坛当专家，6 回合后改信本国的神
+UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣所祭坛当专家，6 回合后改信本国的神
 UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
@@ -562,7 +562,7 @@ ProtagonistAbilities.Ability.Omen.Text,通知栏里的「预兆」提醒：离�
 ProtagonistAbilities.Ability.Rewind.Name,逆流之门·此刻重来
 ProtagonistAbilities.Ability.Rewind.Text,整个世界退回本回合开头（轮到玩家这一回合开始时的快照），重下这一回合；随时能用，神性花 Divinity ×（1 + 最近 Turns 回合里用过几次）；冷却、这回合攒下的「主角」响动、回溯次数、主角这回合花掉的神性不跟着退
 ProtagonistAbilities.Ability.Gate.Name,万界之门·咫尺天涯
-ProtagonistAbilities.Ability.Gate.Text,在两处各开一扇门：看得见的任何人（自己人、别国的人、怪物、倒下的人，或本国城里的人）传到主角去过或看得见的能站人的格（无视高低差）；传到本国的市中心 = 进城（倒下的算救回）；Clamor 只在传的不是本国的人时加
+ProtagonistAbilities.Ability.Gate.Text,在两处各开一扇门：看得见的任何人（自己人、别国的人、怪物、倒下的人，或本国城里的人）传到主角去过或看得见的能站人的格（无视高低差）；传到本国的内城 = 进城（倒下的算救回）；Clamor 只在传的不是本国的人时加
 ProtagonistAbilities.Ability.Seal.Name,门隙之狱·逐出此界
 ProtagonistAbilities.Ability.Seal.Text,把看得见的一个人（主角除外，自己人也行）关进门与门之间 Turns 回合：不在地图上、不能行动也不能被打，倒下的倒计时也停；到期放回原来那一格，被占了放最近的空格（5 圈内），都没有就再关一回合
 ProtagonistAbilities.Ability.Everywhere.Name,全在之身·无所不至

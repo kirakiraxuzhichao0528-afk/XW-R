@@ -158,7 +158,7 @@ CityPanel.Working,"耕 [{Col}, {Row}]"
 CraftPanel.Appeasements,安抚物
 CraftPanel.Bias,（偏{Attribute} +{Percent}%）
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,这座城现在挂不了打造（要英灵场上有远古密修所、没在打造）
+CraftPanel.CannotCraft,这座城现在挂不了打造（要英灵殿上有战士长屋、没在打造）
 CraftPanel.CardDetail,加值（品级倍率前）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
 CraftPanel.Certain,必成
 CraftPanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}或高一档）
@@ -189,7 +189,7 @@ CraftPanel.Start,挂上
 CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
 CraftPanel.StrategicNone,战略资源：不要
 CraftPanel.Swap,换…
-CraftPanel.Title,打造 · 在「{City}」的英灵场 · 保底「{Tier}」档 · {Turns} 回合
+CraftPanel.Title,打造 · 在「{City}」的英灵殿 · 保底「{Tier}」档 · {Turns} 回合
 
 DealTable.Accept,同意
 DealTable.CannotPropose,这份清单提不了：{Reason}
