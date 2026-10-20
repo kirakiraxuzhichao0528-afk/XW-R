@@ -276,7 +276,7 @@ namespace XWCombat
 	 * bIgnoreDefense = 这一下无视防御（攻击无视耐力、策略无视智力）。
 	 */
 	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll = -1.0f,
-		EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreDefense = false);
+		EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreDefense = false, FName FromSkill = NAME_None);   // FromSkill：这一下来自哪条术式（只认同源的修正；4e-2b1）
 
 	/** 换算后的伤害（掷点取中值，不动随机流）：比较两份持续伤害谁更高用（ER-6-11g c2） */
 	XWCORE_API float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy,

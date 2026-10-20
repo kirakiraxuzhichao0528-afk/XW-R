@@ -2,6 +2,7 @@
 
 #include "World/BattleEffects.h"
 #include "World/EffectHost.h"
+#include "Entity/StatusTable.h"
 #include "World/BattleState.h"
 #include "World/Combat.h"
 #include "World/NeutralSkillPool.h"
@@ -248,10 +249,17 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		// --- ⭐ 概率判定 —— ⚠️⚠️ **必须走世界随机流** ---
 		if (Effect->Probability < 1.0f)
 		{
-			if (World.GetRandom(EXWRandom::Effects).GetFraction() >= Effect->Probability)
+			// 没触发的回合几率涨、触发后清零（顺风追猎；第 4 步 4e-2b1）
+			const float* Grow = Effect->Snapshot.Find(TEXT("MissGrow"));
+			const float Misses = Effect->Snapshot.FindRef(TEXT("Misses"));
+			const float Chance = Effect->Probability + (Grow ? *Grow * Misses : 0.0f);
+			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
+			if (Roll >= Chance)
 			{
+				if (Grow) { Effect->Snapshot.Add(TEXT("Misses"), Misses + 1.0f); }
 				continue;
 			}
+			if (Grow) { Effect->Snapshot.Add(TEXT("Misses"), 0.0f); }
 		}
 
 		// --- ⭐⭐⭐ 这里**真的执行**了（2026-09-20，R27）---
@@ -396,6 +404,13 @@ int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
 bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
 {
 	if (!Person.IsSet() || Tag.IsNone()) { return false; }
+
+	// 状态组（第 4 步 4e-2b1：「眩晕或混乱」）：组里任一种都算
+	if (const FStatusDef* Group = XWStatusTable::Find(Tag); Group && Group->Kind == EStatusKind::Group)
+	{
+		for (FName Member : Group->Members) { if (HasStatus(Person, Member)) { return true; } }
+		return false;
+	}
 
 	const FString Wanted = Tag.ToString();
 	const bool bWantsBaseOnly = !Wanted.Contains(TEXT("."));
@@ -566,7 +581,7 @@ void FBattleEffects::DecayOnHit(FPersonHandle Person, EDamageFilter Kind, EDamag
 
 float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	EEffectCategory Category, EEffectDirection Direction,
-	EDamageFilter Filter, EDamageFilter AlsoFilter) const
+	EDamageFilter Filter, EDamageFilter AlsoFilter, FName FromSkill) const
 {
 	// ⭐⭐ 三层分开算 —— ⚠️⚠️ 参照 §2-7：`1+20%+30% = 1.50` 而
 	//    `(1.2)(1.3) = 1.56`，⭐ 差 6%，**没有默认答案**，所以不能混。
@@ -581,6 +596,7 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 		// 一下伤害有两种类型（攻击 / 策略 + 普攻 / 反击 / 主动 / 追击 / 持续，ER-6-11g c3a）：写了其中任一种的修正都算，「全部」只算一次
 		if (!FilterMatches(E.Filter, Filter) && !(AlsoFilter != EDamageFilter::Num && E.Filter == AlsoFilter)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
+		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != FromSkill) { continue; }   // 只认同一条术式打出的（第 4 步 4e-2b1）
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
 

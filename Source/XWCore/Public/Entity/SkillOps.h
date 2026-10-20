@@ -252,6 +252,9 @@ enum class EOpTarget : uint8
 	/** 攻击距离外、术式距离（或挑人距离）内最近的两个敌人（雪刃近身；ER-6-11g c6） */
 	BeyondAttackRange,
 
+	/** 神性最高的一个敌人（手脚发沉；第 4 步 4e-2b1） */
+	HighestTroops,
+
 	Num
 };
 
@@ -322,6 +325,9 @@ enum class EOpCondition : uint8
 
 	/** 这次术式选中的第一个目标身上有某状态（`Tag`；三环连计；ER-6-11g c6） */
 	ChosenHasStatus,
+
+	/** 目标的智力比施法者低（越伤越韧；第 4 步 4e-2b1） */
+	TargetIntLower,
 
 	Num
 };
@@ -409,6 +415,9 @@ enum class EValueGrowth : uint8
 	 *    所以它用 `GrowthRatioStep` 而不是 `GrowthEvery`（那个是整数）。
 	 */
 	PerTroopsLostStep,
+
+	/** 触发器没触发的回合几率涨、触发后清零（顺风追猎；第 4 步 4e-2b1） */
+	PerMiss,
 
 	Num
 };

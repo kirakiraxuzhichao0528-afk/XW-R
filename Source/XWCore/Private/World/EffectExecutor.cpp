@@ -177,6 +177,14 @@ namespace
 		}
 	}
 
+	/** 「最高 / 最低的那一个」在多大范围里挑：领域按领域距离（4e-2b1），其余按战斗区域 */
+	int32 PickRadius(const FEffectContext& Ctx)
+	{
+		const FNeutralSkillDef* Def = XWEffectHost::FindSkill(Ctx.SkillId);
+		if (Def && Def->Kind == ESkillKind::Domain && Def->Range != INDEX_NONE) { return Def->Range; }
+		return Ctx.World->CombatParams.ZoneRadius;
+	}
+
 	bool IsFormationTarget(EOpTarget T)
 	{
 		return T == EOpTarget::EnemyFront || T == EOpTarget::EnemyMiddle || T == EOpTarget::EnemyBack;
@@ -306,7 +314,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		const EAttribute A = AttrFromTag(Op.Tag);
 		if (A == EAttribute::Num) { break; }
 		TArray<FPersonHandle> Pool;
-		CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ true, Pool);   // ⚠️ 只在敌方里挑
+		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);   // ⚠️ 只在敌方里挑
 		FPersonHandle Best;
 		float BestValue = -FLT_MAX;
 		for (FPersonHandle H : Pool)
@@ -318,10 +326,26 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 	}
 
+	case EOpTarget::HighestTroops:
+	{
+		// 神性最高的敌人（手脚发沉；4e-2b1）
+		TArray<FPersonHandle> Pool;
+		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);
+		FPersonHandle Best;
+		float BestValue = -FLT_MAX;
+		for (FPersonHandle H : Pool)
+		{
+			const float V = World.GetEntities().FindPerson(H)->GetHeldDivinity();
+			if (V > BestValue) { BestValue = V; Best = H; }
+		}
+		if (Best.IsSet()) { Out.Add(Best); }
+		break;
+	}
+
 	case EOpTarget::LowestTroops:
 	{
 		TArray<FPersonHandle> Pool;
-		CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ false, Pool);   // ⚠️ 只在我方里挑
+		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ false, Pool);   // ⚠️ 只在我方里挑
 		FPersonHandle Best;
 		float BestValue = FLT_MAX;
 		for (FPersonHandle H : Pool)
@@ -443,6 +467,19 @@ namespace
 			bPass = XWEffectHost::GetAttackRange(World, Ctx.Caster) > (int32)C.Value;   // 自身攻击距离（c6）
 			break;
 
+		case EOpCondition::TargetIntLower:
+		{
+			auto Int = [&World](FPersonHandle H)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				float Flat = 0.0f, Percent = 0.0f;
+				World.Effects.GetAttributeBonus(H, EAttribute::Intelligence, Flat, Percent);
+				return P ? P->GetEffectiveAttribute(EAttribute::Intelligence) + Flat : 0.0f;
+			};
+			bPass = Int(Target) < Int(Ctx.Caster);
+			break;
+		}
+
 		case EOpCondition::ChosenIntLower:
 		case EOpCondition::ChosenHasStatus:
 		{
@@ -536,8 +573,9 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 	const FPerson* Victim = World.GetEntities().FindPerson(Target);
 
 	// 数值随交战回合涨（回声不绝：每回合 +5%；第 4 步 4e-2a）：按施法者的交战回合，第 1 回合不涨
-	const float Magnitude = Op.Growth == EValueGrowth::PerRound && Op.GrowthTarget == EGrowthTarget::Magnitude
+	float Magnitude = Op.Growth == EValueGrowth::PerRound && Op.GrowthTarget == EGrowthTarget::Magnitude
 		? Op.Magnitude + Op.GrowthStep * FMath::Max(0, Ctx.Round - 1) : Op.Magnitude;
+	if (Magnitude * Op.Magnitude < 0.0f) { Magnitude = 0.0f; }   // 每回合递减到 0 为止，不反过来（大潮压境；4e-2b1）
 	float Base = Magnitude;
 
 	switch (Op.Source)
@@ -790,7 +828,7 @@ namespace
 			}
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
 			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
-				(Op.Flags & EOpFlags::IgnoreDefense) != 0);
+				(Op.Flags & EOpFlags::IgnoreDefense) != 0, Ctx.SkillId);
 			float Dealt = 0.0f;
 			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
@@ -952,6 +990,7 @@ namespace
 			{
 				E.Probability = Op.TickChance;
 				E.SubOps = Op.SubOps;   // 每跳之后
+				if (Op.Flags & EOpFlags::IgnoreEvasion) { E.Snapshot.Add(TEXT("IgnoreEvasion"), 1.0f); }   // 每跳无视免伤（毒入骨髓；4e-2b1）
 				for (const FEffectInstance& Old : Ctx.Effects->GetAll())
 				{
 					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
@@ -1038,6 +1077,7 @@ namespace
 
 			// ⚠️⚠️ **方向必须写进去** —— ⭐ 不写的话「造成的伤害 +10%」
 			//    和「受到的伤害 +10%」在读取口看来一模一样。
+			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }   // 只认同一条术式打出的伤害（星火不熄；4e-2b1）
 			if (Op.Verb == EEffectVerb::ModifyDamageDealt)
 			{
 				E.Tags.Add(TEXT("Dealt"));
@@ -1089,6 +1129,8 @@ namespace
 			E.RemainingTriggers = (Op.Uses > 0) ? RollUses(Op, World) : -1;
 			if (Op.Flags & EOpFlags::CountMisses) { E.Snapshot.Add(TEXT("CountMisses"), 1.0f); }   // 没掷中也扣次数（c4）
 			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), 1.0f); }   // 二选一（c6）
+			if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }   // 触发器自己的几率（4e-2b1）
+			if (Op.Growth == EValueGrowth::PerMiss) { E.Snapshot.Add(TEXT("MissGrow"), Op.GrowthStep); }   // 没触发几率涨、触发后清零
 			for (int32 L = 0; L < Op.HpLines.Num(); ++L)   // 血线（c3c）：每条线记下来，跌破过的另记
 			{
 				E.Snapshot.Add(FName(*FString::Printf(TEXT("Line%d"), L)), Op.HpLines[L]);
@@ -1162,7 +1204,7 @@ namespace
 
 			bool bStrategyDot = false;
 			XWStatusTable::IsDamageOverTime(Op.Tag, &bStrategyDot);
-			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime);
+			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Remaining, bStrategyDot, -1.0f, EDamageFilter::DamageOverTime, false, Ctx.SkillId);
 			float Dealt = 0.0f;
 			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategyDot, EDamageFilter::DamageOverTime, false, &Dealt);
 			Report.TotalDamage += Dealt;
@@ -1266,7 +1308,9 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			else { NearestEnemies(AllyCtx, Want, Foes); }
 			for (FPersonHandle F : Foes)
 			{
-				const float Damage = XWEffectHost::ComputeHit(W, Best, F, Op.Magnitude, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
+				float AllyRate = Op.Magnitude;   // 区间每下掷（顺风追猎 120%~180%；4e-2b1）
+				if (Op.MagnitudeMax > Op.Magnitude) { AllyRate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, W.DebugOpRoll >= 0.0f ? W.DebugOpRoll : W.GetRandom(EXWRandom::Effects).GetFraction()); }
+				const float Damage = XWEffectHost::ComputeHit(W, Best, F, AllyRate, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
 				float Dealt = 0.0f;
 				XWEffectHost::ApplyHit(W, Best, F, Damage, bStrategy, EDamageFilter::ActiveSkill, false, &Dealt);
 				Report.TotalDamage += Dealt;

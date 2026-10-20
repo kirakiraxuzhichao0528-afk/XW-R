@@ -199,7 +199,7 @@ SignatureSkills.Skill.200262.Scaling,耐久（原典）
 SignatureSkills.Skill.200264.Name,消えぬ星火
 SignatureSkills.Skill.200264.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200264.Chance,—
-SignatureSkills.Skill.200264.Effect,展開時と毎ラウンド開始時、範囲内の味方それぞれに「卸力」を 2 層重ねる。ダメージを受ける前に 1 層消費してそのダメージ −10%。卸力が効いたあと 50% で範囲内の敵を燃焼 150%、1 ラウンド、燃えた敵は以後受ける継続ダメージ +80%、解除まで重なる
+SignatureSkills.Skill.200264.Effect,展開時と毎ラウンド開始時、範囲内の味方それぞれに「卸力」を 2 層重ねる。ダメージを受ける前に 1 層消費してそのダメージ −10%。卸力が効いたあと 50% で範囲内の敵を燃焼 150%、1 ラウンド、燃えた敵は以後この領域の燃焼から受けるダメージ +80%、解除まで重なる
 SignatureSkills.Skill.200264.Scaling,知力（原典）
 SignatureSkills.Skill.200269.Name,明暗裁決庭
 SignatureSkills.Skill.200269.Target,範囲内の敵味方全員
@@ -211,10 +211,10 @@ SignatureSkills.Skill.200270.Target,敵単体
 SignatureSkills.Skill.200270.Chance,—
 SignatureSkills.Skill.200270.Effect,毎ラウンド開始時、無作為に敵一人を指名：その敵が受けるすべてのダメージ +16%、解除まで重なる。このラウンド、味方の能動術式の最初の一撃か最初の通常攻撃は必ずその敵に当たり、距離は無視する。ラウンド終了までにその敵が 2 回以上ダメージを受ければ、被ダメージ上昇がもう 1 層重なり、四能力もそれぞれ −1.2、解除まで重なる
 SignatureSkills.Skill.200270.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200272.Name,不動城塞
+SignatureSkills.Skill.200272.Name,溶けぬ氷
 SignatureSkills.Skill.200272.Target,自身
 SignatureSkills.Skill.200272.Chance,—
-SignatureSkills.Skill.200272.Effect,展開後、自身が受けるダメージ −50%。ダメージを 1 回受けるたびに、ダメージ源が受けるダメージ +8%、解除まで重なる
+SignatureSkills.Skill.200272.Effect,展開中、自身が受けるダメージ −50%。ダメージを 1 回受けるたびに、ダメージ源が以後受けるダメージ +8%、解除まで重なる
 SignatureSkills.Skill.200272.Scaling,与ダメージ上昇：耐久（原典）
 SignatureSkills.Skill.200282.Name,絶えぬ谺
 SignatureSkills.Skill.200282.Target,範囲内の味方全員
@@ -236,10 +236,10 @@ SignatureSkills.Skill.200296.Target,範囲内の味方全員
 SignatureSkills.Skill.200296.Chance,—
 SignatureSkills.Skill.200296.Effect,展開後、味方の策略ダメージ +40%、毎ラウンド終了時に 1/6 減る。同時に味方の策略ダメージ率が元の 80%~150% の間で無作為に揺れ、揺れ幅は毎ラウンド 1/6 狭まり、第 6 ラウンドで 115% に収まる
 SignatureSkills.Skill.200296.Scaling,知力（上限、原典）
-SignatureSkills.Skill.200603.Name,白楼幻舞・狂乱劇場
-SignatureSkills.Skill.200603.Target,敵 2 人
+SignatureSkills.Skill.200603.Name,迫る悪夢
+SignatureSkills.Skill.200603.Target,範囲内の敵全員
 SignatureSkills.Skill.200603.Chance,—
-SignatureSkills.Skill.200603.Effect,展開から 3 ラウンド、敵の攻撃と策略のダメージ −26%。その後 2 ラウンド混乱させる
+SignatureSkills.Skill.200603.Effect,展開 5 ラウンド：最初の 3 ラウンド、範囲内の敵が与えるダメージ −26%。4、5 ラウンド目の開始時、範囲内の敵を 1 ラウンド混乱させる
 SignatureSkills.Skill.200603.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200648.Name,万物の沈黙
 SignatureSkills.Skill.200648.Target,範囲内の敵全員
@@ -276,10 +276,10 @@ SignatureSkills.Skill.200915.Target,自身
 SignatureSkills.Skill.200915.Chance,—
 SignatureSkills.Skill.200915.Effect,展開後、味方は毎ラウンド攻撃か策略のダメージ +25%、確率は 100% から毎ラウンド −10%。毎ラウンド 30% でダメージが敵の耐久か知力の 60% を無視し、確率は毎ラウンド +10%。上昇と無視がどちらに効くかは各人の筋力と知力の高い方で決まる
 SignatureSkills.Skill.200915.Scaling,知力（原典）
-SignatureSkills.Skill.200930.Name,北境奇兵陣
-SignatureSkills.Skill.200930.Target,敵 2 人
+SignatureSkills.Skill.200930.Name,追い風の狩り
+SignatureSkills.Skill.200930.Target,範囲内の敵全員
 SignatureSkills.Skill.200930.Chance,—
-SignatureSkills.Skill.200930.Effect,毎ラウンドの行動時 30%：敵 2 人にそれぞれ攻撃 180%、同時に敏捷が最も高い味方もそれぞれに攻撃 120%~180%。発動しなかったラウンドは発動率 +5%、重なる、発動したら 0 に戻る
+SignatureSkills.Skill.200930.Effect,毎ラウンドの自身の行動時 30%：範囲内の敵全員に攻撃 180%、敏捷が最も高い味方もそれぞれに攻撃 120%~180%。発動しなかったラウンドは確率 +5%、重なる、発動したらリセット
 SignatureSkills.Skill.200930.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200942.Name,暴君の怒り・血宴
 SignatureSkills.Skill.200942.Target,範囲内の敵全員
@@ -301,20 +301,20 @@ SignatureSkills.Skill.200966.Target,味方複数
 SignatureSkills.Skill.200966.Chance,—
 SignatureSkills.Skill.200966.Effect,自身の毎ラウンドの行動時、味方が持つ能動術式を無作為に 2 つ選ぶ：次の行動で発動率 +10%、ダメージ +30%。その間に一つでも発動すれば、次のラウンドは 3 つ選ぶ
 SignatureSkills.Skill.200966.Scaling,知力（補足）
-SignatureSkills.Skill.200983.Name,運籌天羅網
-SignatureSkills.Skill.200983.Target,敵単体
+SignatureSkills.Skill.200983.Name,まとわりつく乱夢
+SignatureSkills.Skill.200983.Target,範囲内の敵全員
 SignatureSkills.Skill.200983.Chance,—
-SignatureSkills.Skill.200983.Effect,自身が能動術式を発動しようとするたびに：30% で敵一人を 1 ラウンド混乱させる。50% で範囲内の気絶か混乱中の敵全員に策略攻撃 220%
+SignatureSkills.Skill.200983.Effect,自身が能動術式を発動しようとするたびに：範囲内の敵それぞれ 30% で 1 ラウンド混乱。それぞれ 50% で、気絶か混乱中の敵に策略攻撃 220%
 SignatureSkills.Skill.200983.Scaling,知力（原典）
 SignatureSkills.Skill.200985.Name,宏図万象庭
 SignatureSkills.Skill.200985.Target,味方 3 人
 SignatureSkills.Skill.200985.Chance,—
 SignatureSkills.Skill.200985.Effect,展開の第 1 ラウンド、味方が受けるダメージ −30%、毎ラウンド開始時に 1/8 減る
 SignatureSkills.Skill.200985.Scaling,知力（原典）
-SignatureSkills.Skill.200991.Name,潜龍深淵謀
-SignatureSkills.Skill.200991.Target,自身
+SignatureSkills.Skill.200991.Name,傷つくほど強靭に
+SignatureSkills.Skill.200991.Target,自身 · 範囲内の敵全員
 SignatureSkills.Skill.200991.Chance,—
-SignatureSkills.Skill.200991.Effect,展開から 4 ラウンド、自身がダメージを受けたとき 60% で取り戻し（回復率 100%）、知力、耐久 +1.5、解除まで重なる。第 5 ラウンドから毎ラウンドの行動時、知力が自身より低い敵全員に 60% で策略攻撃 140%
+SignatureSkills.Skill.200991.Effect,展開から 4 ラウンド、自身がダメージを受けたとき 60% で取り戻し（回復率 100%）、取り戻したらさらに知力、耐久それぞれ +1.5、解除まで重なる。5 ラウンド目から毎ラウンドの自身の行動時 60% で、範囲内の自身より知力が低い敵全員に策略攻撃 140%
 SignatureSkills.Skill.200991.Scaling,知力（原典）
 SignatureSkills.Skill.200002.Name,乱世百厄
 SignatureSkills.Skill.200002.Target,敵単体
@@ -651,10 +651,10 @@ SignatureSkills.Skill.200999.Target,敵味方単体 ×3
 SignatureSkills.Skill.200999.Chance,45%
 SignatureSkills.Skill.200999.Effect,準備 1 ラウンド。自身以外の一人を無作為に選び、敵なら策略攻撃 175%、味方なら取り戻す（回復率 175%）。3 回繰り返し、対象はそれぞれ選ぶ
 SignatureSkills.Skill.200999.Scaling,知力（原典）
-SignatureSkills.Skill.200020.Name,三災蝕心界
-SignatureSkills.Skill.200020.Target,敵 3 人
+SignatureSkills.Skill.200020.Name,骨まで蝕む毒
+SignatureSkills.Skill.200020.Target,範囲内の敵全員
 SignatureSkills.Skill.200020.Chance,—
-SignatureSkills.Skill.200020.Effect,展開の第 1 / 3 / 5 ラウンドから、敵は順に呪い 34% · 燃焼 41% · 呪い 44% に陥り、毎ラウンド開始時に神性を失う、解除まで。これらのダメージはダメージ無効を無視する
+SignatureSkills.Skill.200020.Effect,展開 1~4 ラウンド目、範囲内の敵に呪い 34%、3 ラウンド目から燃焼 41%、5 ラウンド目から呪い 44%（34% と入れ替え）。範囲から出ると消える。毎回のダメージはダメージ無効を無視
 SignatureSkills.Skill.200020.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200037.Name,浮夢幻影境
 SignatureSkills.Skill.200037.Target,味方 3 人
@@ -711,10 +711,10 @@ SignatureSkills.Skill.200624.Target,自身
 SignatureSkills.Skill.200624.Chance,—
 SignatureSkills.Skill.200624.Effect,展開中、自身は制御無効、攻撃ダメージ +40%
 SignatureSkills.Skill.200624.Scaling,能力に依存しない
-SignatureSkills.Skill.200739.Name,虎豹督戦営
-SignatureSkills.Skill.200739.Target,味方 2~3 人
+SignatureSkills.Skill.200739.Name,押し寄せる大潮
+SignatureSkills.Skill.200739.Target,範囲内の味方全員
 SignatureSkills.Skill.200739.Chance,—
-SignatureSkills.Skill.200739.Effect,展開の第 1 ラウンド、味方の攻撃ダメージ +50%、毎ラウンド 1/8 減る
+SignatureSkills.Skill.200739.Effect,展開 1 ラウンド目、範囲内の味方の攻撃ダメージ +50%、以後毎ラウンド 1/8 ずつ減り、9 ラウンド目からはなくなる
 SignatureSkills.Skill.200739.Scaling,筋力（原典）
 SignatureSkills.Skill.200770.Name,独目奮勇界
 SignatureSkills.Skill.200770.Target,敵 2 人
@@ -736,10 +736,10 @@ SignatureSkills.Skill.200837.Target,味方 2 人
 SignatureSkills.Skill.200837.Chance,—
 SignatureSkills.Skill.200837.Effect,展開から 3 ラウンド、毎ラウンド強襲か陣戦の武器を使う味方の攻撃ダメージ +6%、最大 3 層、解除まで重なる。第 4 ラウンドから自身は飛散（50%）、解除まで
 SignatureSkills.Skill.200837.Scaling,飛散：敏捷（原典）
-SignatureSkills.Skill.200852.Name,倹儀封鋒殿
-SignatureSkills.Skill.200852.Target,敵 2 人
+SignatureSkills.Skill.200852.Name,身動き取れず
+SignatureSkills.Skill.200852.Target,範囲内の敵全員
 SignatureSkills.Skill.200852.Chance,—
-SignatureSkills.Skill.200852.Effect,展開中、筋力が最も高い敵の筋力 −10.0、知力が最も高い敵の知力 −10.0。敵複数が能動術式を発動するか通常攻撃をするたびに、50% で次のラウンドに無作為に沈黙か武装解除
+SignatureSkills.Skill.200852.Effect,展開 3 ラウンド：範囲内で筋力が最も高い敵の筋力 −10、知力が最も高い敵の知力 −10（入れ替われば移る）。範囲内の敵が通常攻撃か能動術式を発動したあと、50% で無作為に沈黙か武装解除、次のラウンドまで
 SignatureSkills.Skill.200852.Scaling,知力（対抗）
 SignatureSkills.Skill.200864.Name,国士明鏡台
 SignatureSkills.Skill.200864.Target,自身
@@ -751,10 +751,10 @@ SignatureSkills.Skill.200950.Target,範囲内の味方全員
 SignatureSkills.Skill.200950.Chance,—
 SignatureSkills.Skill.200950.Effect,味方が通常攻撃するか能動 / 追撃術式を発動しようとするたびに、無作為の敵一人の次のダメージ −6%、重なる。味方のこの種の行動が累計 7 回になるごとに、味方複数が取り戻す（回復率 135%）
 SignatureSkills.Skill.200950.Scaling,知力（原典）
-SignatureSkills.Skill.200958.Name,衛主鉄壁城
-SignatureSkills.Skill.200958.Target,味方 2 人
+SignatureSkills.Skill.200958.Name,前に立つ氷壁
+SignatureSkills.Skill.200958.Target,範囲内の味方全員
 SignatureSkills.Skill.200958.Chance,—
-SignatureSkills.Skill.200958.Effect,味方 2 人が毎ラウンド 45% で耐久 +5.0、1 ラウンド。範囲内の味方の誰かの神性が初めて上限の 90 / 70 / 50% を割ったとき、自身がその味方の一群を 1 ラウンド護衛し、次の 2 回の被ダメージ −50%
+SignatureSkills.Skill.200958.Effect,展開時と毎ラウンド開始時、範囲内の味方それぞれ 45% で耐久 +5（1 ラウンド）。範囲内の味方の誰かの神性が初めて上限の 90 / 70 / 50% を割ったとき、自身が範囲内の味方を 1 ラウンド護衛し、自身が次に受ける 2 回のダメージ −50%
 SignatureSkills.Skill.200958.Scaling,耐久（原典）
 SignatureSkills.Skill.200960.Name,鸞鳳回春閣
 SignatureSkills.Skill.200960.Target,範囲内の味方全員
@@ -781,10 +781,10 @@ SignatureSkills.Skill.200989.Target,味方全員
 SignatureSkills.Skill.200989.Chance,—
 SignatureSkills.Skill.200989.Effect,味方は攻撃ダメージを与える前に筋力 +2.2、策略ダメージを与える前に知力 +2.2、ダメージを受ける前に耐久 +2.2、それぞれ最大 4 層、1 ラウンド
 SignatureSkills.Skill.200989.Scaling,それぞれ対応する能力（原典）
-SignatureSkills.Skill.200998.Name,幕天庇護野
-SignatureSkills.Skill.200998.Target,敵単体
+SignatureSkills.Skill.200998.Name,重くなる手足
+SignatureSkills.Skill.200998.Target,範囲内で神性が最も高い敵 · 最も低い味方
 SignatureSkills.Skill.200998.Chance,—
-SignatureSkills.Skill.200998.Effect,毎ラウンドの自身の行動時、神性が最も高い敵の次のダメージ −30%、神性が最も低い味方が次に受けるダメージ −30%
+SignatureSkills.Skill.200998.Effect,毎ラウンドの自身の行動時、範囲内で神性が最も高い敵の次に与えるダメージ −30%、神性が最も低い味方の次に受けるダメージ −30%
 SignatureSkills.Skill.200998.Scaling,知力（原典）
 SignatureSkills.Skill.201007.Name,定朝裁奪殿
 SignatureSkills.Skill.201007.Target,範囲内の味方全員

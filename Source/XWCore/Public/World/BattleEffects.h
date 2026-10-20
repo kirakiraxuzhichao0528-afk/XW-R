@@ -625,7 +625,7 @@ public:
 	 */
 	float GetModifierMultiplier(FPersonHandle Person, EEffectCategory Category,
 		EEffectDirection Direction = EEffectDirection::Any,
-		EDamageFilter Filter = EDamageFilter::All, EDamageFilter AlsoFilter = EDamageFilter::Num) const;
+		EDamageFilter Filter = EDamageFilter::All, EDamageFilter AlsoFilter = EDamageFilter::Num, FName FromSkill = NAME_None) const;
 
 	/** ⭐ 四维上挂着的加值 —— ⚠️ 百分比与点数分开返回 */
 	void GetAttributeBonus(FPersonHandle Person, EAttribute Attribute,

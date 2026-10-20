@@ -27,9 +27,9 @@ int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
 }
 
 float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
-	EDamageFilter Source, bool bIgnoreDefense)
+	EDamageFilter Source, bool bIgnoreDefense, FName FromSkill)
 {
-	return EffectCombatHost().ComputeHit ? EffectCombatHost().ComputeHit(World, A, B, Rate, bStrategy, FixedRoll, Source, bIgnoreDefense) : 0.0f;
+	return EffectCombatHost().ComputeHit ? EffectCombatHost().ComputeHit(World, A, B, Rate, bStrategy, FixedRoll, Source, bIgnoreDefense, FromSkill) : 0.0f;
 }
 
 float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, EDamageFilter Source)

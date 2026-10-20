@@ -2641,7 +2641,12 @@ namespace XWScenario
 			XWData::FindEnumByName(S.GetStringField(TEXT("Source")), &GetDamageFilterId, Src);
 			XWData::FindEnumByName(S.GetStringField(TEXT("Over")), &GetDamageFilterId, Over);
 			const FPersonHandle T = Run.Get(S.GetStringField(TEXT("Target")));
-			const float A = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Src);
+			// 可选 "FromSkill"：分子那一下算作这条术式打的（只认同源的修正；第 4 步 4e-2b1）
+			FString FromSkill;
+			S.TryGetStringField(TEXT("FromSkill"), FromSkill);
+			const FCombatParams& CP = Run.World.CombatParams;
+			const float A = FromSkill.IsEmpty() ? XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Src)
+				: XWCombat::ComputeHit(Run.World, Run.Get(Who), T, 1.0f, false, (CP.BaseDamageRollMin + CP.BaseDamageRollMax) * 0.5f, Src, false, FName(*FromSkill));
 			const float B = XWCombat::PreviewHit(Run.World, Run.Get(Who), T, 1.0f, false, Over);
 			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
 			if (B <= 0.0f || !FMath::IsNearlyEqual(A / B, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s attacking %s / %s expected x%.3f, got x%.3f"), *Who, *S.GetStringField(TEXT("Source")), *S.GetStringField(TEXT("Over")), Want, B > 0.0f ? A / B : 0.0f)); }

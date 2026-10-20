@@ -526,6 +526,7 @@ Enum.EOpTarget.AllySingle,味方単体
 Enum.EOpTarget.AnyOther,誰か一人
 Enum.EOpTarget.AttackTarget,攻撃対象
 Enum.EOpTarget.BeyondAttackRange,攻撃距離外の敵
+Enum.EOpTarget.HighestTroops,神性が最も高い敵
 Enum.EOpTarget.Default,不明な対象
 Enum.EOpTarget.EnemyBack,敵の後衛
 Enum.EOpTarget.EnemyFront,敵の前衛

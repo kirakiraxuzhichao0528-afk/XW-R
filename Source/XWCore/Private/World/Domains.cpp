@@ -32,18 +32,25 @@ namespace
 	}
 
 	/**
-	 * 常驻的那几条：加属性、加减伤、改距离、挂在别人身上的触发器，没写回合数（或写了「叠到收起」）。
-	 * 其余（带回合数的状态、伤害、恢复、自己的触发器）展开时跑一次
+	 * 常驻的那几条：效果表里写了 `DomainAura` 的（加属性、加减伤、改距离、要按站位挂的状态……；4e-2b1 起显式写），
+	 * 以及挂在别人身上的触发器。其余（带回合数的状态、伤害、恢复、自己的触发器）展开时跑一次
 	 */
-	bool IsAuraOp(const FEffectOp& Op)
+	bool IsAuraOp(const FSkillEffectDef& FX, int32 Index)
 	{
-		if ((Op.Flags & EOpFlags::UntilSourceTurn) != 0) { return false; }
-		if (Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF) { return Op.Target != EOpTarget::Self; }
-		const bool bModifier = Op.Verb == EEffectVerb::ModifyAttribute || Op.Verb == EEffectVerb::ModifyDamageDealt
-			|| Op.Verb == EEffectVerb::ModifyDamageTaken || Op.Verb == EEffectVerb::ModifyHealingTaken
-			|| Op.Verb == EEffectVerb::ModifyRange || Op.Verb == EEffectVerb::IgnoreAttribute
-			|| Op.Verb == EEffectVerb::ModifyStatusDuration;
-		return bModifier && (Op.Count <= 1 || (Op.Flags & EOpFlags::PersistToEnd) != 0);
+		if (FX.DomainAuraOps.Contains(Index)) { return true; }
+		const FEffectOp& Op = FX.Ops[Index];
+		return (Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF) && Op.Target != EOpTarget::Self;
+	}
+
+	/** 常驻指令上写的回合条件（第几回合起 / 前几回合）按展开的人的交战回合过不过（噩梦将临；4e-2b1） */
+	bool RoundConditionsPass(const FEffectOp& Op, int32 Round)
+	{
+		for (const FOpCondition& C : Op.Cond)
+		{
+			if (C.Kind == EOpCondition::RoundAtLeast && Round < (int32)C.Value) { return false; }
+			if (C.Kind == EOpCondition::RoundAtMost && Round > (int32)C.Value) { return false; }
+		}
+		return true;
 	}
 
 	FEffectContext MakeContext(FXWWorld& World, FPersonHandle Holder, const FSignatureSkillDef& Domain)
@@ -82,19 +89,10 @@ namespace
 		}
 	}
 
-	/** 这条常驻指令该挂在谁身上 */
-	void AuraTargets(const FXWWorld& World, FPersonHandle Holder, const FSignatureSkillDef& Domain, const FEffectOp& Op, TArray<FPersonHandle>& Out)
+	/** 这条常驻指令该挂在谁身上：走执行器挑人（领域：范围内全部；「属性最高的那一个」等照原文挑一个） */
+	void AuraTargets(FXWWorld& World, FPersonHandle Holder, const FSignatureSkillDef& Domain, const FEffectOp& Op, TArray<FPersonHandle>& Out)
 	{
-		Out.Reset();
-		switch (Op.Target)
-		{
-		case EOpTarget::Self: Out.Add(Holder); break;
-		case EOpTarget::AllyGroup:
-		case EOpTarget::AllySingle: InRange(World, Holder, Domain.Range, false, Out); break;
-		case EOpTarget::EnemyGroup:
-		case EOpTarget::EnemySingle: InRange(World, Holder, Domain.Range, true, Out); break;
-		default: break;
-		}
+		XWEffectExec::ResolveTargets(Op, MakeContext(World, Holder, Domain), Out);
 	}
 
 	void NoteDomain(FXWWorld& World, FPersonHandle Holder, FName DomainId, bool bDeployed)
@@ -125,10 +123,10 @@ namespace
 		if (!Domain || !FX || !IsDeployed(World, Holder)) { return; }
 		NoteDomain(World, Holder, Domain->Id, true);
 		TArray<FEffectOp> Once;
-		for (const FEffectOp& Op : FX->Ops)
+		for (int32 I = 0; I < FX->Ops.Num(); ++I)
 		{
-			if (IsAuraOp(Op)) { continue; }
-			FEffectOp Use = Op;
+			if (IsAuraOp(*FX, I)) { continue; }
+			FEffectOp Use = FX->Ops[I];
 			if (Use.Verb == EEffectVerb::AddTrigger || Use.ListenEvent != 0xFF) { Use.Flags |= EOpFlags::PersistToEnd; }   // 自己的触发器挂到收起
 			Once.Add(MoveTemp(Use));
 		}
@@ -187,6 +185,18 @@ void BeginRound(FXWWorld& World)
 		}
 	});
 	for (const TPair<FPersonHandle, FName>& E : Expired) { Retract(World, E.Key, E.Value); }
+	// 数值随回合变的常驻效果（大潮压境：每回合少 1/8；4e-2b1）：去掉，下面按这一回合重挂
+	World.Effects.Remove([](const FEffectInstance& E)
+	{
+		if (!E.Tags.Contains(TagAura)) { return false; }
+		const FSkillEffectDef* FX = XWSkillEffects::Find(E.SourceSkill);
+		if (!FX) { return false; }
+		for (int32 I = 0; I < FX->Ops.Num(); ++I)
+		{
+			if (FX->Ops[I].Growth == EValueGrowth::PerRound && E.Tags.Contains(OpTag(I))) { return true; }
+		}
+		return false;
+	});
 	Refresh(World);
 }
 
@@ -202,9 +212,10 @@ void Refresh(FXWWorld& World)
 		const FSkillEffectDef* FX = XWSkillEffects::Find(Domain->Id);
 		if (!FX) { return; }
 		TArray<FPersonHandle> Targets;
+		const int32 Round = XWBattleState::GetEngagedRound(World, H);
 		for (int32 I = 0; I < FX->Ops.Num(); ++I)
 		{
-			if (!IsAuraOp(FX->Ops[I])) { continue; }
+			if (!IsAuraOp(*FX, I) || !RoundConditionsPass(FX->Ops[I], Round)) { continue; }
 			AuraTargets(World, H, *Domain, FX->Ops[I], Targets);
 			for (FPersonHandle T : Targets) { Wants.Add({ H, Domain, I, T }); }
 		}

@@ -32,4 +32,6 @@ Mark.SkipTurn,Marker,NoBasicAttack | NoActive,,,Yes,,,Yes,,does not act this rou
 Mark.FirstBattle,Marker,,,,,Yes,,Yes,,first battle after leaving a city with a knights hall: damage dealt + FirstBattleDamagePct,damage rule marker (Knights Hall drill; 4d-2)
 ControlGroup.Any,Group,,,,Yes,,,Yes,Silence | Disarm | Stun | Berserk | Taunt | HealBlock,any control status,condition check (Frost Shell / Third Eyelid: Murmur)
 ControlGroup.StunBerserkDisarmSilence,Group,,,,Yes,,,Yes,Stun | Berserk | Disarm | Silence,applies one of these four at random,drawn at random when applied (Slumber signature)
+ControlGroup.SilenceDisarm,Group,,,,Yes,,,Yes,Silence | Disarm,applies silence or disarm at random,drawn at random when applied (Bound Still domain; 4e-2b1)
+ControlGroup.StunBerserk,Group,,,,Yes,,,Yes,Stun | Berserk,stunned or berserk,condition check (Tangled Dreams domain; 4e-2b1)
 NegativeGroup.Nine,Group,,,,Yes,,,Yes,Bleed | Curse | Burn | Stun | Silence | Berserk | Disarm | Taunt | HealBlock,applies one of these nine at random,drawn at random when applied (Hundred Woes)

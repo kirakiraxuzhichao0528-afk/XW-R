@@ -35,6 +35,9 @@ struct FSkillEffectDef
 
 	/** 装着这条就不能普攻（千刃红莲阵；`不能普攻`；ER-6-11g c5c） */
 	bool bNoBasicAttack = false;
+
+	/** 领域里写了 `DomainAura` 的指令下标：按站位实时挂的常驻效果（第 4 步 4e-2b1；挂在别人身上的触发器不用写也算） */
+	TArray<int32> DomainAuraOps;
 };
 
 struct FNeutralSkillDef;

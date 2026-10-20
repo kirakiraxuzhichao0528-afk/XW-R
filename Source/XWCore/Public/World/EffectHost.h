@@ -21,7 +21,7 @@ namespace XWEffectHost
 	{
 		int32 (*GetAttackRange)(const FXWWorld& World, FPersonHandle Person) = nullptr;
 		float (*ComputeHit)(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
-			EDamageFilter Source, bool bIgnoreDefense) = nullptr;
+			EDamageFilter Source, bool bIgnoreDefense, FName FromSkill) = nullptr;
 		float (*PreviewHit)(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, EDamageFilter Source) = nullptr;
 		bool (*ApplyHit)(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage,
 			bool bStrategy, EDamageFilter Source, bool bIgnoreEvade, float* OutDealt) = nullptr;
@@ -40,7 +40,7 @@ namespace XWEffectHost
 	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);
 	/** 算一下伤害（不落地） */
 	XWCORE_API float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll = -1.0f,
-		EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreDefense = false);
+		EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreDefense = false, FName FromSkill = NAME_None);
 	/** 按掷值中值预估伤害（持续伤害比强弱用） */
 	XWCORE_API float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy,
 		EDamageFilter Source = EDamageFilter::DamageOverTime);

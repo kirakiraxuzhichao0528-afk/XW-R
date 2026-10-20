@@ -281,7 +281,7 @@ float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 }
 
 float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
-	EDamageFilter Source, bool bIgnoreDefense)
+	EDamageFilter Source, bool bIgnoreDefense, FName FromSkill)
 {
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
@@ -318,14 +318,14 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	float Damage = XWCombatStats::ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
-	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
+	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source, FromSkill)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source);   // 恩赐（神注视 3c-2b）
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
 	}
-	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
+	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source, FromSkill)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source);
 
@@ -633,6 +633,17 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 	return R.Executed;
 }
 
+/** 想发动主动术式（掷之前，第 4 步 4e-2b1：乱梦缠身）：对施法者派发；人还站着返回 true */
+static bool DispatchActiveRolled(FXWWorld& World, FPersonHandle Actor)
+{
+	FEffectContext Ctx = MakeContext(World, Actor);
+	Ctx.TriggerSource = Actor;
+	Ctx.TriggerTarget = Actor;
+	World.Effects.Dispatch(World, EBattleEvent::ActiveSkillRolled, Actor, &Ctx);
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	return P && P->IsStanding();
+}
+
 void DispatchRoundBegin(FXWWorld& World)
 {
 	TArray<FPersonHandle> Owners;
@@ -844,7 +855,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		{
 			World.Effects.Remove([PreparedId](const FEffectInstance& E) { return E.Id == PreparedId; });
 		}
-		else if (bCanActive && Roll(World, GetFireChance(World, ActorHandle, *S.Skill, /*bConsume*/ true)))
+		else if (bCanActive && DispatchActiveRolled(World, ActorHandle) && Roll(World, GetFireChance(World, ActorHandle, *S.Skill, /*bConsume*/ true)))
 		{
 			if (S.FX->Prepare > 0)
 			{
@@ -970,8 +981,8 @@ void TickPeriodic(FXWWorld& World)
 				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Combat).GetFraction();
 				if (Roll >= E.Probability) { continue; }
 			}
-			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime);
-			ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime);
+			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime, false, E.SourceSkill);   // 带上挂它的术式（同源修正；4e-2b1）
+			ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime, E.Snapshot.Contains(TEXT("IgnoreEvasion")));
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s %s, loses %.1f divinity"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
 			if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
 			{

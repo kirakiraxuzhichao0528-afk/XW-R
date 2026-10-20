@@ -577,6 +577,7 @@ Enum.EOpTarget.AllySingle,我军单体
 Enum.EOpTarget.AnyOther,任意一人
 Enum.EOpTarget.AttackTarget,攻击目标
 Enum.EOpTarget.BeyondAttackRange,攻击距离外的敌人
+Enum.EOpTarget.HighestTroops,神性最高的敌人
 Enum.EOpTarget.Default,未知目标
 Enum.EOpTarget.EnemyBack,敌方后军
 Enum.EOpTarget.EnemyFront,敌方前军

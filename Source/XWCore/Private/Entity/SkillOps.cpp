@@ -123,6 +123,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::AnyOther:         return XWText::Ptr(TEXT("Enum.EOpTarget.AnyOther"));
 	case EOpTarget::FarthestEnemy:    return XWText::Ptr(TEXT("Enum.EOpTarget.FarthestEnemy"));
 	case EOpTarget::BeyondAttackRange:return XWText::Ptr(TEXT("Enum.EOpTarget.BeyondAttackRange"));
+	case EOpTarget::HighestTroops:    return XWText::Ptr(TEXT("Enum.EOpTarget.HighestTroops"));
 	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
@@ -149,6 +150,7 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	case EOpTarget::AnyOther: return TEXT("AnyOther");
 	case EOpTarget::FarthestEnemy: return TEXT("FarthestEnemy");
 	case EOpTarget::BeyondAttackRange: return TEXT("BeyondAttackRange");
+	case EOpTarget::HighestTroops: return TEXT("HighestTroops");
 	default: return TEXT("?");
 	}
 }

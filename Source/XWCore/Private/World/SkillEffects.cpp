@@ -75,7 +75,7 @@ namespace
 	 *   动作 · 目标 · 数值 · 回合 · 状态 · 属性 · 距离 · 伤害类型 · 策略 · 缩放 · 对抗 · 监听 · 触发后
 	 * 认不出的键直接报错（挡手滑写错的键名）。
 	 */
-	bool ParseOp(const FJsonObject& O, const FString& Where, FEffectOp& Op, TArray<FString>& OutErrors, bool bAllowTrigger)
+	bool ParseOp(const FJsonObject& O, const FString& Where, FEffectOp& Op, TArray<FString>& OutErrors, bool bAllowTrigger, bool bAllowSubOps = true)
 	{
 		static const TSet<FString> Known = { TEXT("Verb"), TEXT("Target"), TEXT("Value"), TEXT("Turns"), TEXT("Status"), TEXT("Attribute"), TEXT("Range"),
 			TEXT("DamageType"), TEXT("Strategy"), TEXT("Scaling"), TEXT("Contested"), TEXT("Listen"), TEXT("Then"),
@@ -86,7 +86,8 @@ namespace
 			TEXT("PickRange"), TEXT("SameSkillOnly"), TEXT("DamageSkillsOnly"),
 			TEXT("TwoBranches"), TEXT("Unlimited"), TEXT("HitChance"), TEXT("MinAttackRange"), TEXT("Skill"),
 			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount"),
-			TEXT("OfTriggerDamage"), TEXT("GrowPerRound"), TEXT("ChanceGrowEvery"), TEXT("ChanceGrow") };
+			TEXT("OfTriggerDamage"), TEXT("GrowPerRound"), TEXT("ChanceGrowEvery"), TEXT("ChanceGrow"),
+			TEXT("DomainAura"), TEXT("TriggerChance"), TEXT("MissGrow"), TEXT("FromRound"), TEXT("UntilRound") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -163,7 +164,7 @@ namespace
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
-				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed") };
+				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -182,6 +183,7 @@ namespace
 			else if ((*CondObj)->TryGetNumberField(TEXT("AttackRangeAbove"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（目下无活物；4e-2a）
+			else if ((*CondObj)->TryGetBoolField(TEXT("TargetIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetIntLower; }   // 目标智力比施法者低（越伤越韧；4e-2b1）
 			else if ((*CondObj)->TryGetStringField(TEXT("ChosenHasStatus"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("SourceWithin"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("FirstBattleRounds"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
@@ -266,15 +268,27 @@ namespace
 			if (O.TryGetNumberField(TEXT("ChanceGrow"), Number)) { Op.GrowthStep = (float)Number; }
 			else { OutErrors.Add(Where + TEXT(" ChanceGrowEvery needs ChanceGrow")); }
 		}
+		// 4e-2b1：触发器自己的几率（一掷定这一次全部）；没触发的回合几率涨、触发后清零
+		if (O.TryGetNumberField(TEXT("TriggerChance"), Number)) { Op.TickChance = (float)Number; }
+		// 交战第几回合起 / 前几回合：和 If 同占条件位，要和别的条件一起写时用（越伤越韧；4e-2b1）
+		for (const TCHAR* Key : { TEXT("FromRound"), TEXT("UntilRound") })
+		{
+			if (!O.TryGetNumberField(Key, Number)) { continue; }
+			FOpCondition* C = FreeCond();
+			if (!C) { OutErrors.Add(Where + TEXT(" condition slots full (at most two)")); continue; }
+			C->Kind = FCString::Strcmp(Key, TEXT("FromRound")) == 0 ? EOpCondition::RoundAtLeast : EOpCondition::RoundAtMost;
+			C->Value = (float)Number;
+		}
+		if (O.TryGetNumberField(TEXT("MissGrow"), Number)) { Op.Growth = EValueGrowth::PerMiss; Op.GrowthTarget = EGrowthTarget::Probability; Op.GrowthStep = (float)Number; }
 		for (const TCHAR* Key : { TEXT("OnSuccess"), TEXT("OnTick"), TEXT("OnPicked") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
 			if (!O.TryGetArrayField(Key, Then)) { continue; }
-			if (!bAllowTrigger) { OutErrors.Add(FString::Printf(TEXT("%s sub-ops cannot contain %s"), *Where, Key)); continue; }
+			if (!bAllowSubOps) { OutErrors.Add(FString::Printf(TEXT("%s sub-ops cannot contain %s"), *Where, Key)); continue; }
 			for (int32 I = 0; I < Then->Num(); ++I)
 			{
 				FEffectOp Sub;
-				ParseOp(*(*Then)[I]->AsObject(), FString::Printf(TEXT("%s %s #%d"), *Where, Key, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
+				ParseOp(*(*Then)[I]->AsObject(), FString::Printf(TEXT("%s %s #%d"), *Where, Key, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false, /*bAllowSubOps*/ false);
 				Op.SubOps.Add(MoveTemp(Sub));
 			}
 		}
@@ -286,7 +300,7 @@ namespace
 			for (int32 I = 0; I < Subs->Num(); ++I)
 			{
 				FEffectOp Sub;
-				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s after trigger #%d"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false);
+				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s after trigger #%d"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false, /*bAllowSubOps*/ true);   // 触发后的指令也能带「成了之后」（越伤越韧；4e-2b1），但不能再套一层
 				Op.SubOps.Add(MoveTemp(Sub));
 			}
 		}
@@ -335,6 +349,8 @@ namespace
 					{
 						FEffectOp Op;
 						ParseOp(*(*Ops)[I]->AsObject(), FString::Printf(TEXT("%s effect #%d"), *Where, I + 1), Op, OutErrors, /*bAllowTrigger*/ true);
+						bool bAura = false;   // 领域的常驻效果（4e-2b1）
+						if ((*Ops)[I]->AsObject()->TryGetBoolField(TEXT("DomainAura"), bAura) && bAura) { D.DomainAuraOps.Add(I); }
 						D.Ops.Add(MoveTemp(Op));
 					}
 				}
