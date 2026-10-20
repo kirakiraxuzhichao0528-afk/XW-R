@@ -1002,7 +1002,7 @@ NeutralSkills.Skill.200111.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200112.Name,舍身击
 NeutralSkills.Skill.200112.Target,敌单体
 NeutralSkills.Skill.200112.Chance,30%
-NeutralSkills.Skill.200112.Effect,付出自己现有神性的 10%（进伤兵池），攻击 255%
+NeutralSkills.Skill.200112.Effect,付出自己现有神性的 5%（进伤兵池），攻击 255%
 NeutralSkills.Skill.200112.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200113.Name,吸血斩
 NeutralSkills.Skill.200113.Target,敌单体
@@ -1187,7 +1187,7 @@ NeutralSkills.Skill.200698.Scaling,敏捷（对抗）
 NeutralSkills.Skill.200728.Name,血战
 NeutralSkills.Skill.200728.Target,敌 2 个
 NeutralSkills.Skill.200728.Chance,30%
-NeutralSkills.Skill.200728.Effect,付出自己现有神性的 10%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%
+NeutralSkills.Skill.200728.Effect,付出自己现有神性的 5%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%
 NeutralSkills.Skill.200728.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200747.Name,贴身斩
 NeutralSkills.Skill.200747.Target,距离内最近的敌人

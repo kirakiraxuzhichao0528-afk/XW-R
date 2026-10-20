@@ -999,7 +999,7 @@ NeutralSkills.Skill.200111.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200112.Name,捨て身の一撃
 NeutralSkills.Skill.200112.Target,敵単体
 NeutralSkills.Skill.200112.Chance,30%
-NeutralSkills.Skill.200112.Effect,自身の現在の神性の 10% を代償に（負傷兵へ）、攻撃 255%
+NeutralSkills.Skill.200112.Effect,自身の現在の神性の 5% を代償に（負傷兵へ）、攻撃 255%
 NeutralSkills.Skill.200112.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200113.Name,吸血斬り
 NeutralSkills.Skill.200113.Target,敵単体
@@ -1184,7 +1184,7 @@ NeutralSkills.Skill.200698.Scaling,敏捷（対抗）
 NeutralSkills.Skill.200728.Name,血戦
 NeutralSkills.Skill.200728.Target,敵 2 人
 NeutralSkills.Skill.200728.Chance,30%
-NeutralSkills.Skill.200728.Effect,自身の現在の神性の 10% を代償に（負傷兵へ）。自身が受けるダメージ −25%（1 ラウンド）。攻撃 135%
+NeutralSkills.Skill.200728.Effect,自身の現在の神性の 5% を代償に（負傷兵へ）。自身が受けるダメージ −25%（1 ラウンド）。攻撃 135%
 NeutralSkills.Skill.200728.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200747.Name,間合い斬り
 NeutralSkills.Skill.200747.Target,射程内で最も近い敵

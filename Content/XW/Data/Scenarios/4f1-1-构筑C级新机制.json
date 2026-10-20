@@ -1,5 +1,5 @@
 {
- "Name": "4f1-1 构筑 C 级新机制：舍身击付出自己现有神性的 10%（1000 → 900）再打敌人；吸血斩打敌人并从自己的伤兵池捞回；贴身斩只打距离内最近的敌人；狙击只打最远的",
+ "Name": "4f1-1 构筑 C 级新机制：舍身击付出自己现有神性的 5%（1000 → 950）再打敌人；吸血斩打敌人并从自己的伤兵池捞回；贴身斩只打距离内最近的敌人；狙击只打最远的",
  "Systems": [ "OUTER.Skills", "BASE.Effects" ],
  "Civs": 2,
  "AlwaysFire": true,
@@ -16,7 +16,7 @@
  ],
  "Steps": [
   {"Do": "Cast", "Who": "舍", "Skill": "Skill.200112", "Targets": ["敌舍"]},
-  {"Check": "Divinity", "Who": "舍", "Above": 899.9, "Below": 900.1},
+  {"Check": "Divinity", "Who": "舍", "Above": 949.9, "Below": 950.1},
   {"Check": "Divinity", "Who": "敌舍", "Below": 1000},
   {"Do": "Mark"},
   {"Do": "Cast", "Who": "舍", "Skill": "Skill.200113", "Targets": ["敌舍"]},

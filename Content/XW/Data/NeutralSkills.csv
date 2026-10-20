@@ -42,7 +42,7 @@ Skill.200735,索敌,D,Active,2,
 Skill.200098,凿穿,C,Active,1,
 Skill.200101,齐射,C,Active,2,
 Skill.200111,冲锋,C,Active,2,
-Skill.200112,死士突击,C,Active,2,「一定兵力」定为现有神性的 10%
+Skill.200112,死士突击,C,Active,2,「一定兵力」= 现有神性的 5%（没查到出处，用户定）
 Skill.200113,窃兵,C,Active,2,「少量兵力」= 恢复率 70%、不受属性影响（玩家实测表）
 Skill.200114,伏兵,C,Active,2,
 Skill.200115,夹攻,C,Active,2,
@@ -79,7 +79,7 @@ Skill.200695,拒盾,C,Active,1,
 Skill.200696,迫近,C,Active,2,
 Skill.200697,退避,C,Active,1,
 Skill.200698,截断,C,Active,2,
-Skill.200728,临危,C,Active,2,「一定兵力」定为现有神性的 10%
+Skill.200728,临危,C,Active,2,「一定兵力」= 现有神性的 5%（没查到出处，用户定）
 Skill.200747,近攻,C,Active,2,
 Skill.200748,远射,C,Active,2,
 Skill.200759,觑隙,C,Active,2,

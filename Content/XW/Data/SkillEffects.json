@@ -2634,7 +2634,7 @@
 	"Skill.200098": {"Note": "穿刺（构筑 C 级，4f-1）：攻击 135%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.35}]},
 	"Skill.200101": {"Note": "箭雨（构筑 C 级，4f-1）：攻击 90%；力量 −1.6，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.9}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -1.6, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
 	"Skill.200111": {"Note": "猛冲（构筑 C 级，4f-1）：自己这 1 回合攻击伤害 +30%，再攻击 180%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.3, "DamageType": "Physical", "Turns": 1}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}]},
-	"Skill.200112": {"Note": "舍身击（构筑 C 级，4f-1）：付出自己现有神性的 10%（进伤兵池），攻击 255%", "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.1}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.55}]},
+	"Skill.200112": {"Note": "舍身击（构筑 C 级，4f-1）：付出自己现有神性的 5%（进伤兵池），攻击 255%", "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.05}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.55}]},
 	"Skill.200113": {"Note": "吸血斩（构筑 C 级，4f-1）：攻击 170%；自己从伤兵池捞回（恢复率 70%，不吃属性）", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7}, {"Verb": "Heal", "Target": "Self", "Value": 0.7}]},
 	"Skill.200114": {"Note": "暗影箭（构筑 C 级，4f-1）：策略攻击 105%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.052, "Strategy": true}]},
 	"Skill.200115": {"Note": "魔力弹（构筑 C 级，4f-1）：策略攻击 90%", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.896, "Strategy": true}]},
@@ -2671,7 +2671,7 @@
 	"Skill.200696": {"Note": "战吼（构筑 C 级，4f-1）：攻击伤害 −15%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.15, "DamageType": "Physical", "Turns": 2, "Scaling": "Endurance", "Contested": true}]},
 	"Skill.200697": {"Note": "后撤（构筑 C 级，4f-1）：受到的伤害 −18%，2 回合", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.18, "DamageType": "All", "Turns": 2, "Scaling": "Agility"}]},
 	"Skill.200698": {"Note": "破甲（构筑 C 级，4f-1）：受攻击伤害 +13%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.13, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility", "Contested": true}]},
-	"Skill.200728": {"Note": "血战（构筑 C 级，4f-1）：付出自己现有神性的 10%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%", "TargetCount": 2, "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.1}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.25, "DamageType": "All", "Turns": 1}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.35}]},
+	"Skill.200728": {"Note": "血战（构筑 C 级，4f-1）：付出自己现有神性的 5%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%", "TargetCount": 2, "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.05}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.25, "DamageType": "All", "Turns": 1}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.35}]},
 	"Skill.200747": {"Note": "贴身斩（构筑 C 级，4f-1）：攻击 200%", "Ops": [{"Verb": "Damage", "Target": "NearestEnemy", "Value": 2.0}]},
 	"Skill.200748": {"Note": "狙击（构筑 C 级，4f-1）：准备 1 回合，攻击 255%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "FarthestEnemy", "Value": 2.55}]},
 	"Skill.200759": {"Note": "连环射（构筑 C 级，4f-1）：准备 1 回合，攻击 140%；再 50% 攻击一个随机敌人 150%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.4}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "Chance": 0.5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.5}]}]}
