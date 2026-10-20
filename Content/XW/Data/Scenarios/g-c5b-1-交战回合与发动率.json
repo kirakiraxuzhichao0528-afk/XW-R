@@ -486,12 +486,12 @@
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "Insight"
+   "Tag": "ControlImmune"
   },
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "Evade"
+   "Tag": "Dodge"
   },
   {
    "Check": "SkillChance",
@@ -510,7 +510,7 @@
   {
    "Check": "Status",
    "Who": "步丁",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Is": false
   },
   {
@@ -571,7 +571,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Turns": 1
   },
   {
@@ -582,7 +582,7 @@
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Is": false
   },
   {
@@ -595,7 +595,7 @@
   {
    "Check": "Status",
    "Who": "敌I",
-   "Tag": "Siege",
+   "Tag": "HealBlock",
    "Turns": 2
   },
   {

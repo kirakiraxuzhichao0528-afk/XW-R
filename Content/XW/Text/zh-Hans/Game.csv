@@ -42,7 +42,7 @@ Demo.Done,{Action}：成了
 Demo.EndTurn,结束回合
 Demo.Eureka,尤里卡：「{Node}」的研究进度大涨
 Demo.FloatDowned,倒下
-Demo.FloatEvaded,规避
+Demo.FloatEvaded,闪避
 Demo.FloatExecuted,处决
 Demo.FloatRescued,救回
 Demo.FreshWater,临淡水

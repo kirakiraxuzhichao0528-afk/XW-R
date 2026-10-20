@@ -515,7 +515,7 @@ float FBattleEffects::GetSkillRateBonus(FPersonHandle Person, FName SkillId, boo
 
 bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 {
-	static const FName Evade(TEXT("Evade"));
+	static const FName Evade(TEXT("Dodge"));
 	for (int32 I = 0; I < Effects.Num(); ++I)
 	{
 		FEffectInstance& E = Effects[I];

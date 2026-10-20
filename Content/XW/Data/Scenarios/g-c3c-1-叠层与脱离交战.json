@@ -147,7 +147,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Magnitude": 1.43,
    "Turns": 2
   },
@@ -164,7 +164,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Hex",
+   "Tag": "Curse",
    "From": "石甲",
    "Magnitude": 1.33,
    "Turns": 1

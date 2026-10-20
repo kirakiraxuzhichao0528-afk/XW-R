@@ -948,7 +948,7 @@ Enum.EWorldEventKind.DelegationArrived,代表团到达
 Enum.EWorldEventKind.Deported,被送出境
 Enum.EWorldEventKind.Downed,倒下
 Enum.EWorldEventKind.EnteredBattle,进入交战
-Enum.EWorldEventKind.Evaded,规避
+Enum.EWorldEventKind.Evaded,闪避
 Enum.EWorldEventKind.Executed,被处决
 Enum.EWorldEventKind.ExploreDone,探查完
 Enum.EWorldEventKind.ImprovementPillaged,改良被破坏

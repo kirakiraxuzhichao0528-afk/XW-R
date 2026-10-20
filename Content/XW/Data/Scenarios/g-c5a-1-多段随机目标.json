@@ -253,7 +253,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "From": "沉甲",
    "Magnitude": 1,
    "Turns": 2
@@ -297,7 +297,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "From": "余甲",
    "Magnitude": 1.56,
    "Turns": 2
@@ -321,7 +321,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Evade"
+   "Tag": "Dodge"
   },
   {
    "Do": "OpRoll",
@@ -351,12 +351,12 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Evade"
+   "Tag": "Dodge"
   },
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Siege",
+   "Tag": "HealBlock",
    "Turns": 2
   },
   {

@@ -350,7 +350,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.SignatureSkill.Ops = {
 				ModifyAttribute(EOpTarget::Self,       TEXT("Intelligence"), +0.22f),
 				ModifyAttribute(EOpTarget::AllySingle, TEXT("Intelligence"), +0.22f),
-				ApplyStatus(EOpTarget::EnemyGroup, TEXT("ControlGroup.ConfusionRampageCowedHesitate"), 0.0f, 2),
+				ApplyStatus(EOpTarget::EnemyGroup, TEXT("ControlGroup.StunBerserkDisarmSilence"), 0.0f, 2),
 			};
 
 			// ⭐ 照搬 `明其虚实`（200737）：S / **自带** / 指挥 / 距 5 /
@@ -367,7 +367,7 @@ const TArray<FPathwayDef>& GetPathways()
 				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.06f),
 						  EValueGrowth::PerRound, -0.06f),
 					 EOpFlags::PersistToEnd),
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Hesitate")),
+				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Silence")),
 				   EOpCondition::RoundAtMost, 3.0f),
 			};
 
@@ -403,7 +403,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.MythicForm.Ops = {
 				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Confusion"), 0.0f, 1),
+					{ If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Stun"), 0.0f, 1),
 						 EOpCondition::Chance, 0.50f) }),
 				ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.25f),
 			};
@@ -756,22 +756,22 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⭐⭐ 三段：每回合叠避锐 → 受伤前花掉一层减伤 → 花掉那一刻点火。
 			//    ⚠️ 第三段监听 `StatusConsumed` —— ⭐ 那正是缺口 ⑥ 加的节点之一。
 			{
-				FEffectOp Stack = ApplyStatus(EOpTarget::AllyGroup, TEXT("Sidestep"), 0.0f, 1);
+				FEffectOp Stack = ApplyStatus(EOpTarget::AllyGroup, TEXT("Block"), 0.0f, 1);
 				Stack.Count = 2;
 				Stack.ListenEvent = (uint8)EBattleEvent::RoundBegin;
 
 				FEffectOp Soak = Trigger(EOpTarget::AllyGroup,
 					(uint8)EBattleEvent::BeforeDamage,
 					{
-						ConsumeStatus(EOpTarget::Self, TEXT("Sidestep"), 1),
+						ConsumeStatus(EOpTarget::Self, TEXT("Block"), 1),
 						ModifyDamageTaken(EOpTarget::Self, -0.10f),
 					});
-				Soak = If(Soak, EOpCondition::SelfHasStatus, 0.0f, TEXT("Sidestep"));
+				Soak = If(Soak, EOpCondition::SelfHasStatus, 0.0f, TEXT("Block"));
 
 				FEffectOp Ignite = Trigger(EOpTarget::Self,
 					(uint8)EBattleEvent::StatusConsumed,
 					{ ApplyStatus(EOpTarget::EnemySingle, TEXT("Burn.Spark"), 1.50f, 1) });
-				Ignite.Tag = TEXT("Sidestep");
+				Ignite.Tag = TEXT("Block");
 				Ignite = If(Ignite, EOpCondition::Chance, 0.50f);
 				Ignite = Grow(Ignite, EValueGrowth::PerCast, +0.80f);
 
@@ -854,7 +854,7 @@ const TArray<FPathwayDef>& GetPathways()
 			D.SignatureSkill.PrepareRounds = 1;   // ⭐ 1 回合准备 = 蛰伏
 			D.SignatureSkill.Ops = {
 				Damage(EOpTarget::EnemyGroup, 1.90f),
-				ApplyStatus(EOpTarget::EnemyGroup, TEXT("Hesitate"), 0.0f, 1),
+				ApplyStatus(EOpTarget::EnemyGroup, TEXT("Silence"), 0.0f, 1),
 			};
 
 			// ⭐ 照搬 `白衣渡江`（200648）：S / **自带** / 指挥 / 距 5 /
@@ -874,7 +874,7 @@ const TArray<FPathwayDef>& GetPathways()
 				//    参照 §4-一 里它有**正名**：**怯战**（无法进行普通攻击）。
 				//    ⭐⭐ 2026-09-20 建状态定义表时当场逮到，
 				//       现在加载校验会拒绝表外的状态名。
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Cowed")),
+				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Disarm")),
 				   EOpCondition::RoundAtMost, 2.0f),
 				If(Flag(Damage(EOpTarget::EnemyGroup, 2.15f),
 						EOpFlags::IsStrategy | EOpFlags::IgnoreEvasion | EOpFlags::OncePerBattle),
@@ -944,7 +944,7 @@ const TArray<FPathwayDef>& GetPathways()
 
 			D.SignatureSkill.Ops = {
 				RemoveStatus(EOpTarget::AllyGroup, TEXT("Harmful")),
-				ApplyStatus(EOpTarget::AllyGroup, TEXT("Evade"), 0.0f, 2),
+				ApplyStatus(EOpTarget::AllyGroup, TEXT("Dodge"), 0.0f, 2),
 			};
 
 			// ⭐ 照搬 `皇裔流离`（200016）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
@@ -1035,13 +1035,13 @@ const TArray<FPathwayDef>& GetPathways()
 				FEffectOp Curse = Trigger(EOpTarget::EnemyGroup,
 					(uint8)EBattleEvent::PursuitAttempted,
 					{ Flag(Damage(EOpTarget::TriggerSource, 1.33f), EOpFlags::IsStrategy) });
-				Curse.Tag = TEXT("Hex");
+				Curse.Tag = TEXT("Curse");
 				Curse.Count = 2;
 				Curse.Consume = ETriggerConsume::OnAttempt;
 
 				D.SignatureSkill.Ops = {
 					ModifyDamageDealt(EOpTarget::EnemyGroup, -0.30f),
-					ApplyStatus(EOpTarget::EnemyGroup, TEXT("Panic"), 1.43f, 2),
+					ApplyStatus(EOpTarget::EnemyGroup, TEXT("Curse"), 1.43f, 2),
 					Curse,
 					Flag(Grow(ModifyDamageDealt(EOpTarget::Self, +0.05f, EDamageFilter::Strategy),
 							  EValueGrowth::PerCast, +0.05f),

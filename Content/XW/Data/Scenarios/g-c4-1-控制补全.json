@@ -403,7 +403,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Rampage",
+   "Tag": "Berserk",
    "Turns": 2
   },
   {
@@ -486,7 +486,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Turns": 2
   },
   {
@@ -532,7 +532,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Is": false
   },
   {
@@ -559,7 +559,7 @@
   {
    "Check": "Status",
    "Who": "敌F",
-   "Tag": "Waver",
+   "Tag": "Bleed",
    "Magnitude": 1.4,
    "Turns": 2
   },
@@ -576,7 +576,7 @@
   {
    "Check": "Status",
    "Who": "敌F",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Turns": 1
   },
   {
@@ -593,7 +593,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "Rampage",
+   "Tag": "Berserk",
    "Turns": 1
   },
   {

@@ -197,7 +197,7 @@
   {
    "Check": "Status",
    "Who": "敌甲",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Turns": 2
   },
   {
@@ -212,7 +212,7 @@
   {
    "Check": "Status",
    "Who": "敌乙",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Is": false
   },
   {

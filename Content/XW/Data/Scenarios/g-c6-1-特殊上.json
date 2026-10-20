@@ -256,7 +256,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Confusion",
+   "Tag": "Stun",
    "Turns": 1
   },
   {
@@ -309,7 +309,7 @@
   {
    "Check": "Status",
    "Who": "敌B",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Turns": 1
   },
   {

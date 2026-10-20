@@ -102,13 +102,13 @@ namespace
 	/** 援护（c5c）：被保护者挨追击时，援护者站着、在他 2 格内、和打人的敌对，就改打援护者 */
 	FPersonHandle CoverRedirect(const FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 	{
-		static const FName Cover(TEXT("Cover"));
+		static const FName Guard(TEXT("Guard"));
 		const FPerson* A = World.GetEntities().FindPerson(Attacker);
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		if (!A || !T || !T->IsOnMap()) { return Target; }
 		for (const FEffectInstance& E : World.Effects.GetAll())
 		{
-			if (E.Owner != Target || !E.Tags.Contains(Cover) || E.Source == Attacker || E.Source == Target) { continue; }
+			if (E.Owner != Target || !E.Tags.Contains(Guard) || E.Source == Attacker || E.Source == Target) { continue; }
 			const FPerson* G = World.GetEntities().FindPerson(E.Source);
 			if (G && G->IsOnMap() && G->IsStanding() && World.GetGrid().GetDistance(G->TileIndex, T->TileIndex) <= 2 && XWRelations::AreHostile(World, *A, *G))
 			{
@@ -867,9 +867,9 @@ namespace
 			// ⭐ 即时类（看破 = 清增益、镇静 = 清减益）不留实例，当场清（ER-6-11d d2-c）
 			if (const FStatusDef* Def = XWStatusTable::Find(Tag); Def && Def->bInstant)
 			{
-				if (Tag == TEXT("SeeThrough") || Tag == TEXT("Calm"))
+				if (Tag == TEXT("Dispel") || Tag == TEXT("Cleanse"))
 				{
-					const bool bClearBeneficial = (Tag == TEXT("SeeThrough"));
+					const bool bClearBeneficial = (Tag == TEXT("Dispel"));
 					Ctx.Effects->Remove([Target, bClearBeneficial](const FEffectInstance& E)
 					{
 						return E.Owner == Target && E.bBeneficial == bClearBeneficial;
@@ -884,8 +884,8 @@ namespace
 			}
 
 			// ⚠️⚠️ 洞察只挡表里声明的那五个 —— ⭐ 不是「所有负面」
-			if (XWStatusTable::IsWardedByInsight(Tag)
-				&& Ctx.Effects->HasStatus(Target, TEXT("Insight")))
+			if (XWStatusTable::IsWardedByControlImmune(Tag)
+				&& Ctx.Effects->HasStatus(Target, TEXT("ControlImmune")))
 			{
 				++Report.ConditionFailed;
 				return;
@@ -929,7 +929,7 @@ namespace
 			}
 
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }   // 次数（规避：免几次；ER-6-11g c3b；c4 可掷骰）
-			if (Tag == TEXT("Evade"))   // 每下几率、不限次数、只在攻击距离大于某值时有效（雪刃近身；c6）
+			if (Tag == TEXT("Dodge"))   // 每下几率、不限次数、只在攻击距离大于某值时有效（雪刃近身；c6）
 			{
 				if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }
 				if (Op.Uses < 0) { E.Snapshot.Add(TEXT("Unlimited"), 1.0f); }

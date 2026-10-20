@@ -341,7 +341,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Turns": 2
   },
   {
@@ -403,7 +403,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Magnitude": 0.43,
    "Turns": 1
   },
@@ -415,7 +415,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Is": false
   },
   {
@@ -434,7 +434,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Is": false
   },
   {
@@ -451,7 +451,7 @@
   {
    "Check": "Status",
    "Who": "敌G",
-   "Tag": "Hesitate",
+   "Tag": "Silence",
    "Turns": 1
   },
   {
@@ -510,7 +510,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Magnitude": 0.98,
    "Turns": 2
   },

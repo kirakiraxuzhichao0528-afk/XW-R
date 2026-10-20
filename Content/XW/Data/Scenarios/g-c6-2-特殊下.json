@@ -287,12 +287,12 @@
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "Rampage"
+   "Tag": "Berserk"
   },
   {
    "Check": "Status",
    "Who": "敌H",
-   "Tag": "Confusion"
+   "Tag": "Stun"
   },
   {
    "Do": "Attack",
@@ -302,7 +302,7 @@
   {
    "Check": "Status",
    "Who": "久甲",
-   "Tag": "Evade"
+   "Tag": "Dodge"
   },
   {
    "Do": "OpRoll",
@@ -407,7 +407,7 @@
   {
    "Check": "Status",
    "Who": "敌I2",
-   "Tag": "Waver",
+   "Tag": "Bleed",
    "From": "久甲",
    "Magnitude": 1.8,
    "Turns": 1

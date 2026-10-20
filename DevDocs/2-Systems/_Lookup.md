@@ -352,6 +352,7 @@
 | `Data/SignatureSkills.csv` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SkillEffects.json` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SocialRules.csv` | [BASE.Bonds](BASE/人际.md) |
+| `Data/Statuses.csv` | [BASE.Effects](BASE/效果.md) |
 | `Data/TruthQuestions.csv` | [AGENT.Truth](AGENT/真理问答.md) |
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](BASE/人际.md) |

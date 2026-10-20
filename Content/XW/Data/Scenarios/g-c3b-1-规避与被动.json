@@ -314,7 +314,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "Evade",
+   "Tag": "Dodge",
    "Turns": 2
   },
   {
@@ -345,7 +345,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "Evade",
+   "Tag": "Dodge",
    "Is": false
   },
   {

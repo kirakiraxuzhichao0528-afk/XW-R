@@ -5,6 +5,7 @@
 
 #include "World/Combat.h"
 #include "World/EffectHost.h"
+#include "World/Bonds.h"
 #include "World/BattleState.h"
 #include "World/WorldEvents.h"
 
@@ -31,11 +32,11 @@ namespace
 {
 	const FName TagPrepare(TEXT("Prepare"));
 	const FName TagTaunt(TEXT("Taunt"));
-	const FName TagCover(TEXT("Cover"));
+	const FName TagGuard(TEXT("Guard"));
 	const FName TagCounter(TEXT("Counter"));
-	const FName TagWaver(TEXT("Waver"));
-	const FName TagRest(TEXT("Rest"));
-	const FName TagRampage(TEXT("Rampage"));
+	const FName TagBleed(TEXT("Bleed"));
+	const FName TagRegen(TEXT("Regen"));
+	const FName TagBerserk(TEXT("Berserk"));
 	const FName TagCombo(TEXT("Combo"));
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
@@ -151,13 +152,14 @@ namespace
 				// 有任何一条打敌人就按敌人挑；友方那一边由执行器从距离内补（敌我混合目标，ER-6-11g c4）
 				bEnemies = bEnemies || Op.Target == EOpTarget::EnemySingle || Op.Target == EOpTarget::EnemyGroup;
 			}
-			if (Op.Verb == EEffectVerb::Heal || (Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagRest)) { bHeal = true; }
+			if (Op.Verb == EEffectVerb::Heal || (Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagRegen)) { bHeal = true; }
 		}
 	}
 
 	/**
 	 * 挑术式目标：距离 = csv 的距离 + 身上的「术式距离」修正。预填的格子有效就用（取前 N 个）；
-	 * 一个都不能用就兜底：敌方挑最近的；治疗挑伤兵池最多的友方；增益挑最近的友方（自己排最后）。N 按「目标数」掷。
+	 * 一个都不能用就兜底：敌方挑最近的；治疗挑伤兵池最多的友方；护卫挑施术者最在乎的友方（`XWBonds::GetCare`，都不在乎再按远近，第 4 步 4a）；
+	 * 增益挑最近的友方（自己排最后）。N 按「目标数」掷。
 	 */
 	void PickSkillTargets(FXWWorld& World, FPersonHandle Actor, int32 Origin, const FNeutralSkillDef& Skill, const FSkillEffectDef& FX,
 		const TArray<int32>& Tiles, bool bEnemies, bool bHeal, TArray<FPersonHandle>& Out)
@@ -204,11 +206,15 @@ namespace
 		TArray<FPersonHandle> Pool;
 		for (int32 T : Disk) { for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T)) { if (Valid(H)) { Pool.AddUnique(H); } } }
 		const FHexGrid& Grid = World.GetGrid();
-		Pool.Sort([&World, &Grid, Me, Actor, bEnemies, bHeal, Origin](const FPersonHandle& A, const FPersonHandle& B)
+		const bool bGuard = !bEnemies && FX.Ops.ContainsByPredicate([](const FEffectOp& Op) { return Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagGuard; });
+		TMap<FPersonHandle, float> Care;   // 护卫：施术者对每个候选的在乎度（排序前算好）
+		if (bGuard) { for (FPersonHandle H : Pool) { Care.Add(H, H == Actor ? -1.0f : XWBonds::GetCare(World, Actor, H)); } }
+		Pool.Sort([&World, &Grid, &Care, Me, Actor, bEnemies, bHeal, bGuard, Origin](const FPersonHandle& A, const FPersonHandle& B)
 		{
 			const FPerson* PA = World.GetEntities().FindPerson(A);
 			const FPerson* PB = World.GetEntities().FindPerson(B);
 			if (!bEnemies && bHeal && PA->WoundedTroops != PB->WoundedTroops) { return PA->WoundedTroops > PB->WoundedTroops; }
+			if (bGuard && Care[A] != Care[B]) { return Care[A] > Care[B]; }
 			if (!bEnemies && !bHeal && ((A == Actor) != (B == Actor))) { return B == Actor; }   // 增益：别人优先，自己最后
 			const int32 DA = Grid.GetDistance(Origin, PA->TileIndex), DB = Grid.GetDistance(Origin, PB->TileIndex);
 			return DA != DB ? DA < DB : PA->TileIndex < PB->TileIndex;
@@ -497,7 +503,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	if (!CanBeHit(World, Target) || !CanBeHit(World, ActorHandle)) { return; }
 	FPersonHandle Victim = Target;
 	// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
-	if (const FEffectInstance* Cover = FindOn(World, Target, TagCover);
+	if (const FEffectInstance* Cover = FindOn(World, Target, TagGuard);
 		Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
 		&& AreHostile(World, *World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
 	{
@@ -698,7 +704,7 @@ EAttackResult CanAct(const FXWWorld& World, FPersonHandle ActorHandle, const FAc
 	{
 		if (const FSkillEffectDef* FX = XWSkillEffects::Find(SlotSkill); FX && FX->bNoBasicAttack) { bCanBasic = false; }
 	}
-	if (!bCanBasic || FindOn(World, ActorHandle, TagTaunt) || FindOn(World, ActorHandle, TagRampage)) { return EAttackResult::Ok; }   // 不普攻 / 目标会被改：只查前半段
+	if (!bCanBasic || FindOn(World, ActorHandle, TagTaunt) || FindOn(World, ActorHandle, TagBerserk)) { return EAttackResult::Ok; }   // 不普攻 / 目标会被改：只查前半段
 	FPersonHandle Target;
 	return CheckBasicTarget(World, ActorHandle, EffectiveTile(World, ActorHandle), GetAttackRange(World, ActorHandle), Order.AttackTile, Order.AsCity.IsSet(), false, Target);
 }
@@ -736,7 +742,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 
 	// --- ① 先把普攻目标核对清楚（给了却打不了就整次作废，什么都不做）---
 	FPersonHandle Target;
-	const bool bRampage = FindOn(World, ActorHandle, TagRampage) != nullptr;   // 暴走（ER-6-11g c4）
+	const bool bRampage = FindOn(World, ActorHandle, TagBerserk) != nullptr;   // 暴走（ER-6-11g c4）
 	bool bTaunted = false;
 	if (Order.AttackTile != INDEX_NONE && bCanBasic)
 	{
@@ -900,7 +906,7 @@ void TickPeriodic(FXWWorld& World)
 	for (const FEffectInstance& E : World.Effects.GetAll())
 	{
 		const bool bDot = E.Tags.Num() > 0 && XWStatusTable::IsDamageOverTime(E.Tags[0]);
-		if (bDot || E.Tags.Contains(TagRest)) { Ticking.Add(E); }
+		if (bDot || E.Tags.Contains(TagRegen)) { Ticking.Add(E); }
 	}
 	for (const FEffectInstance& E : Ticking)
 	{

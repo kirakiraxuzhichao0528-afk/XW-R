@@ -1,0 +1,34 @@
+﻿# 状态词条（第 4 步 4a，2026-10-20 用户定：从 Entity/StatusTable.cpp 搬成数据表，按效果卡新设计改名、合并）。术式效果（SkillEffects.json）里写的状态名都要在这张表里，读表时校验，挡住自己编的同义词
+# Kind：Control 控制 · DamageState 持续伤害（伤害标签「火攻」4a 删了）· ActionOutput 行动与防护 · Recovery 恢复与清除 · Marker 专属标记（某条术式自定义，只给内部用）· Group 状态组（「随机一种」「任意控制」用，Members 写组员，顺序就是随机抽的顺序）
+# RestrictedRight：控制关掉的行动权（NoActive 不能放主动术式 · NoBasicAttack 不能普攻 · NoOwnTarget 不能自己挑目标 · NoHealing 不能恢复兵力，多项用 | 隔开）；DamageOverTime：Physical 按攻击（力量对耐力）· Strategy 按策略（智力对智力）· 空 = 不是持续伤害
+# 开关填 Yes 或留空：WardedByControlImmune 免控挡不挡 · Dispellable 能不能被净化 / 驱散 · Beneficial 有益（只给净化、驱散分边）· Instant 即时、不留实例 · InUse 现在有术式在用（没用的是备着的正名）
+# 显示名在文字表 Data.csv（键 Statuses.<Id>.Name，中日）；Behavior / WhereItActs 是给开发看的英文备注
+Id,Kind,RestrictedRight,DamageOverTime,WardedByControlImmune,Dispellable,Beneficial,Instant,InUse,Members,Behavior,WhereItActs
+Silence,Control,NoActive,,Yes,Yes,,,Yes,,cannot cast active skills,active skill eligibility check
+Disarm,Control,NoBasicAttack,,Yes,Yes,,,Yes,,cannot make basic attacks,basic attack eligibility check
+Stun,Control,NoBasicAttack | NoActive,,Yes,Yes,,,Yes,,cannot act,action permission check
+Berserk,Control,NoOwnTarget,,Yes,Yes,,,,,attacks indiscriminately and may hit allies,target selection
+Taunt,Control,NoOwnTarget,,Yes,Yes,,,,,forces the target to attack the applier,basic attack target override
+HealBlock,Control,NoHealing,,,Yes,,,,,cannot recover troops,recovery eligibility check
+Bleed,DamageState,,Physical,,Yes,,,,,loses troops over time (attack against endurance),status damage
+Curse,DamageState,,Strategy,,Yes,,,Yes,,loses troops over time (strategy); panic and hex merged,status damage
+Burn,DamageState,,Strategy,,Yes,,,Yes,,fire damage over time,status damage
+Initiative,ActionOutput,,,,Yes,Yes,,,,acts first,action order tag
+Combo,ActionOutput,,,,Yes,Yes,,,,extra basic attacks,extra basic attack chance
+Splash,ActionOutput,,,,Yes,Yes,,,,basic attacks also damage enemies near the target,basic attack splash damage
+Counter,ActionOutput,,,,Yes,Yes,,,,strikes back after taking the given attacks,on-hit trigger
+Guard,ActionOutput,,,,Yes,Yes,,,,takes the given attacks for allies,damage target redirect
+Dodge,ActionOutput,,,,Yes,Yes,,Yes,,negates one matching hit,charge-based damage block
+ControlImmune,ActionOutput,,,,Yes,Yes,,,,immune to the given control statuses,status immunity filter
+Block,ActionOutput,,,,Yes,Yes,,Yes,,spends a charge to reduce one hit,charge-based damage reduction
+Regen,Recovery,,,,Yes,Yes,,,,recovers troops on a schedule,periodic recovery
+FirstAid,Recovery,,,,Yes,Yes,Yes,,,recovers once when the condition holds,instant recovery
+Lifesteal,Recovery,,,,Yes,Yes,,,,recovers troops by damage dealt,damage listener + recovery
+Cleanse,Recovery,,,,Yes,,Yes,,,removes matching harmful effects,instant cleanse
+Dispel,Recovery,,,,Yes,,Yes,,,removes matching beneficial effects,instant cleanse
+Mark.Exposed,Marker,,,,Yes,,,Yes,,our first attack on it ignores dodge,damage rule marker (Golden Eye: Insight)
+Mark.PursuitCertain,Marker,,,,Yes,Yes,,Yes,,own basic attacks always trigger pursuit,pursuit rate rule (Windwalker Form)
+Mark.SkipTurn,Marker,NoBasicAttack | NoActive,,,Yes,,,Yes,,does not act this round,action permission (Aeon Form)
+ControlGroup.Any,Group,,,,Yes,,,Yes,Silence | Disarm | Stun | Berserk | Taunt | HealBlock,any control status,condition check (Frost Shell / Third Eyelid: Murmur)
+ControlGroup.StunBerserkDisarmSilence,Group,,,,Yes,,,Yes,Stun | Berserk | Disarm | Silence,applies one of these four at random,drawn at random when applied (Slumber signature)
+NegativeGroup.Nine,Group,,,,Yes,,,Yes,Bleed | Curse | Burn | Stun | Silence | Berserk | Disarm | Taunt | HealBlock,applies one of these nine at random,drawn at random when applied (Hundred Woes)

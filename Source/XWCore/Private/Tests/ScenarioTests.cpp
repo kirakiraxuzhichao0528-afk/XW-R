@@ -1641,7 +1641,7 @@ namespace XWScenario
 			FEffectInstance E;
 			E.Source = E.Owner = Run.Get(Who);
 			E.Category = EEffectCategory::Marker;
-			E.Tags.Add(TEXT("Evade"));
+			E.Tags.Add(TEXT("Dodge"));
 			int32 Uses = 1;
 			S.TryGetNumberField(TEXT("Uses"), Uses);
 			E.RemainingEffects = Uses;

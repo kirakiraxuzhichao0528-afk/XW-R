@@ -32,7 +32,7 @@ God.Deep.WingDesc,半ば透けた、広げると水が流れ落ちる二枚の�
 God.Deep.WingName,鰭翼
 God.Ember.AncientCiv,フォーマルハウト
 God.Ember.AngelWord,炎
-God.Ember.Domain.Effect,毎ラウンド開始時、味方複数に【避鋭】を 2 層重ねる。ダメージを受ける前に 1 層を消費し、そのダメージを 10% 下げる（知力の影響を受ける）。避鋭が効いたあと 50% の確率で敵単体を燃焼させ（ダメージ率 150%、知力の影響を受ける）1 ラウンド続き、以後この領域による燃焼のダメージ率 +80%、戦闘終了まで重なる
+God.Ember.Domain.Effect,毎ラウンド開始時、味方複数に【ブロック】を 2 層重ねる。ダメージを受ける前に 1 層を消費し、そのダメージを 10% 下げる（知力の影響を受ける）。ブロックが効いたあと 50% の確率で敵単体を燃焼させ（ダメージ率 150%、知力の影響を受ける）1 ラウンド続き、以後この領域による燃焼のダメージ率 +80%、戦闘終了まで重なる
 God.Ember.Domain.Name,消えぬ星火
 God.Ember.Flavor,消えたあとも燃え続ける一叢、決して振り返らぬ余燼の主
 God.Ember.God,クトゥグア
@@ -49,7 +49,7 @@ God.Ember.PathwayWord,松明持ち
 God.Ember.Saint.Name,焦骨
 God.Ember.Saint1.Effect,燃焼ダメージが 20% 上がる
 God.Ember.Saint1.Name,炎勢
-God.Ember.Saint2.Effect,恐慌、妖術、燃焼、火攻めのダメージが 10% 上がる
+God.Ember.Saint2.Effect,出血、呪い、燃焼のダメージが 10% 上がる
 God.Ember.Saint2.Name,睚眦
 God.Ember.Saint3.Effect,自身が付与した燃焼が毎ラウンド最初にダメージを与えたあと、自身の兵力を回復する（回復率 120%）
 God.Ember.Saint3.Name,再燃
@@ -83,7 +83,7 @@ God.Gaze.Saint2.Name,先知
 God.Gaze.Saint3.Effect,毎ラウンド開始時に敵を一人定め、そのラウンドの敏捷を 0 とみなす（最後に行動する）
 God.Gaze.Saint3.Name,凝視
 God.Gaze.SaintTitle,監察官
-God.Gaze.Signature.Effect,敵複数の攻撃と策略攻撃のダメージを 30% 下げ（知力の影響を受ける）、恐慌させる（ダメージ率 143%、知力の影響を受ける）。その敵が追撃術式を発動しようとするたびに、さらに妖術の呪いを受ける（ダメージ率 133%、知力の影響を受ける）、2 ラウンド続く。発動するたびに自身の策略攻撃のダメージが 5% 上がる（知力の影響を受ける）、戦闘終了まで重なる
+God.Gaze.Signature.Effect,敵複数の攻撃と策略攻撃のダメージを 30% 下げ（知力の影響を受ける）、呪いをかける（ダメージ率 143%、知力の影響を受ける）。その敵が追撃術式を発動しようとするたびに、さらに呪いの呪いを受ける（ダメージ率 133%、知力の影響を受ける）、2 ラウンド続く。発動するたびに自身の策略攻撃のダメージが 5% 上がる（知力の影響を受ける）、戦闘終了まで重なる
 God.Gaze.Signature.Name,石瞳式・汝已在吾目中停
 God.Gaze.Trait,目及即止・視之成石
 God.Gaze.WingDesc,重くて飛べそうにないのに、確かに飛んでいる二枚の石板
@@ -119,11 +119,11 @@ God.Scale.WingDesc,半ば透け、しばらくおきに丸ごと生え替わる�
 God.Scale.WingName,膜翼
 God.Slumber.AncientCiv,ルルイエ
 God.Slumber.AngelWord,寐
-God.Slumber.Domain.Effect,戦闘中、敵全体の知力を 6% 下げ、この効果は毎ラウンド一度重なる。さらに最初の 3 ラウンドは敵複数を躊躇させ、能動術式を発動できなくする
+God.Slumber.Domain.Effect,戦闘中、敵全体の知力を 6% 下げ、この効果は毎ラウンド一度重なる。さらに最初の 3 ラウンドは敵複数を沈黙させ、能動術式を発動できなくする
 God.Slumber.Domain.Name,醒めぬ夢
 God.Slumber.Flavor,海の底に眠るもの、夢の筆を執るもの、目覚めればすなわち終末となる沈夢の主
 God.Slumber.God,クトゥルフ
-God.Slumber.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に 50% の確率で混乱する。敵全体の知力 −25%
+God.Slumber.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に 50% の確率で気絶する。敵全体の知力 −25%
 God.Slumber.Mythic.Name,旧支配の相
 God.Slumber.Name,沈夢
 God.Slumber.Outside1,眠っている間、地図上の 2 マスをのぞき見られる（視界は不要）
@@ -141,7 +141,7 @@ God.Slumber.Saint2.Name,天資
 God.Slumber.Saint3.Effect,毎ラウンド開始時、制御状態にある敵一人に、その神性上限の 5% の兵力を追加で失わせる
 God.Slumber.Saint3.Name,譫言
 God.Slumber.SaintTitle,夢築師
-God.Slumber.Signature.Effect,自身と味方単体の知力を 22% 上げる。さらに敵複数を混乱、暴走、怯戦、躊躇のうち無作為の一つに陥れる、2 ラウンド続く
+God.Slumber.Signature.Effect,自身と味方単体の知力を 22% 上げる。さらに敵複数を気絶、混乱、武装解除、沈黙のうち無作為の一つに陥れる、2 ラウンド続く
 God.Slumber.Signature.Name,沈夢式・汝等所見皆非真物
 God.Slumber.Trait,長眠不醒・万夢帰真
 God.Slumber.WingDesc,水のように揺れ、見つめていると眠くなる二枚の翼
@@ -173,7 +173,7 @@ God.Torpor.Saint2.Name,安貞
 God.Torpor.Saint3.Effect,自身が付与する制御効果の持続 +1 ラウンド
 God.Torpor.Saint3.Name,停滞
 God.Torpor.SaintTitle,守時官
-God.Torpor.Signature.Effect,1 ラウンドの準備のあと、敵全体に猛攻を一度行い（ダメージ率 190%）、躊躇させる、1 ラウンド続く
+God.Torpor.Signature.Effect,1 ラウンドの準備のあと、敵全体に猛攻を一度行い（ダメージ率 190%）、沈黙させる、1 ラウンド続く
 God.Torpor.Signature.Name,蟄伏式・汝之次一歩已凍
 God.Torpor.Trait,蟄而不死・時不我行
 God.Torpor.WingDesc,動かず、動く必要もない二枚の氷

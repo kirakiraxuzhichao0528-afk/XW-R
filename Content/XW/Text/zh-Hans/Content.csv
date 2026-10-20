@@ -32,7 +32,7 @@ God.Deep.WingName,鳍翼
 
 God.Ember.AncientCiv,福马尔哈特
 God.Ember.AngelWord,炎
-God.Ember.Domain.Effect,每回合开始时为我军群体叠 2 层【避锐】；受到伤害前消耗 1 层令该次伤害降低 10%（受智力影响）；避锐生效后有 50% 几率令敌军单体陷入燃烧（伤害率 150%，受智力影响）持续 1 回合，并使其后续受本领域的燃烧伤害率 +80%，可叠加至战斗结束
+God.Ember.Domain.Effect,每回合开始时为我军群体叠 2 层【格挡】；受到伤害前消耗 1 层令该次伤害降低 10%（受智力影响）；格挡生效后有 50% 几率令敌军单体陷入燃烧（伤害率 150%，受智力影响）持续 1 回合，并使其后续受本领域的燃烧伤害率 +80%，可叠加至战斗结束
 God.Ember.Domain.Name,星火不熄
 God.Ember.Flavor,熄灭之后仍在烧的那一簇，从不回头的余烬之主
 God.Ember.God,克图格亚
@@ -49,7 +49,7 @@ God.Ember.PathwayWord,持炬者
 God.Ember.Saint.Name,焦骨
 God.Ember.Saint1.Effect,燃烧伤害提高 20%
 God.Ember.Saint1.Name,炎势
-God.Ember.Saint2.Effect,恐慌、妖术、燃烧、火攻伤害提高 10%
+God.Ember.Saint2.Effect,流血、诅咒、燃烧伤害提高 10%
 God.Ember.Saint2.Name,睚眦
 God.Ember.Saint3.Effect,自身施加的燃烧每回合首次造成伤害后，自身恢复兵力（恢复率 120%）
 God.Ember.Saint3.Name,回燃
@@ -84,7 +84,7 @@ God.Gaze.Saint2.Name,先知
 God.Gaze.Saint3.Effect,每回合开始时锁定一名敌军，其本回合敏捷视为 0（最后行动）
 God.Gaze.Saint3.Name,凝视
 God.Gaze.SaintTitle,监察官
-God.Gaze.Signature.Effect,使敌军群体进行攻击和策略攻击的伤害降低 30%（受智力影响），并陷入恐慌（伤害率 143%，受智力影响）；每当其试图发动追击术式，将额外受到妖术诅咒（伤害率 133%，受智力影响），持续 2 回合；每次发动后自身造成的策略攻击伤害提升 5%（受智力影响），可叠加至战斗结束
+God.Gaze.Signature.Effect,使敌军群体进行攻击和策略攻击的伤害降低 30%（受智力影响），并陷入诅咒（伤害率 143%，受智力影响）；每当其试图发动追击术式，将额外受到诅咒诅咒（伤害率 133%，受智力影响），持续 2 回合；每次发动后自身造成的策略攻击伤害提升 5%（受智力影响），可叠加至战斗结束
 God.Gaze.Signature.Name,石瞳式·汝已在吾目中停下
 God.Gaze.Trait,目及即止·视之成石
 God.Gaze.WingDesc,沉得飞不起来、但确实在飞的两扇石板
@@ -114,7 +114,7 @@ God.Scale.Saint2.Name,坚忍
 God.Scale.Saint3.Effect,每场战斗首次兵力降至上限 30% 以下时，立即移除全部有害效果并恢复上限 25% 的兵力（每场一次）
 God.Scale.Saint3.Name,蜕
 God.Scale.SaintTitle,剥皮师
-God.Scale.Signature.Effect,移除我军全体有害效果，并使其进入规避状态，免疫接下来受到的 2 次伤害
+God.Scale.Signature.Effect,移除我军全体有害效果，并使其进入闪避状态，免疫接下来受到的 2 次伤害
 God.Scale.Signature.Name,褪鳞式·舍此一层即可再起
 God.Scale.Trait,舍身不死·蜕尽还生
 God.Scale.WingDesc,半透明、每隔一阵整片换掉的两扇翼
@@ -122,11 +122,11 @@ God.Scale.WingName,膜翼
 
 God.Slumber.AncientCiv,拉莱耶
 God.Slumber.AngelWord,寐
-God.Slumber.Domain.Effect,战斗中，使敌军全体智力降低 6%，此效果每回合叠加一次；并在前 3 回合使敌军群体陷入犹豫状态，无法发动主动术式
+God.Slumber.Domain.Effect,战斗中，使敌军全体智力降低 6%，此效果每回合叠加一次；并在前 3 回合使敌军群体陷入沉默状态，无法发动主动术式
 God.Slumber.Domain.Name,无醒之梦
 God.Slumber.Flavor,海底的沉眠者，梦境的执笔人，醒来即末日的沉梦之主
 God.Slumber.God,克苏鲁
-God.Slumber.Mythic.Effect,展开期间：敌军全体每回合开始时有 50% 几率陷入混乱；敌军全体智力 -25%
+God.Slumber.Mythic.Effect,展开期间：敌军全体每回合开始时有 50% 几率陷入眩晕；敌军全体智力 -25%
 God.Slumber.Mythic.Name,旧日之相
 God.Slumber.Name,沉梦
 God.Slumber.Outside1,睡着时可窥视地图上 2 格（无需视野）
@@ -144,7 +144,7 @@ God.Slumber.Saint2.Name,天资
 God.Slumber.Saint3.Effect,每回合开始时，使一名处于控制状态的敌军额外损失其神性上限 5% 的兵力
 God.Slumber.Saint3.Name,呓语
 God.Slumber.SaintTitle,筑梦师
-God.Slumber.Signature.Effect,使自身和友军单体智力属性提高 22%；并使敌军群体随机陷入混乱、暴走、怯战、犹豫状态中的 1 种，持续 2 回合
+God.Slumber.Signature.Effect,使自身和友军单体智力属性提高 22%；并使敌军群体随机陷入眩晕、混乱、缴械、沉默状态中的 1 种，持续 2 回合
 God.Slumber.Signature.Name,沉梦式·汝等所见皆非真物
 God.Slumber.Trait,长眠不醒·万梦归真
 God.Slumber.WingDesc,像水一样晃、看久了会睡着的两扇翼
@@ -156,7 +156,7 @@ God.Title.Priest,{Word}司祭
 
 God.Torpor.AncientCiv,恩盖伊
 God.Torpor.AngelWord,寒
-God.Torpor.Domain.Effect,战斗开始后前 2 回合，使敌军群体无法进行普通攻击；此效果结束后，对敌军全体发动一次强力策略攻击（伤害率 215%，受智力影响），造成的伤害无视规避
+God.Torpor.Domain.Effect,战斗开始后前 2 回合，使敌军群体无法进行普通攻击；此效果结束后，对敌军全体发动一次强力策略攻击（伤害率 215%，受智力影响），造成的伤害无视闪避
 God.Torpor.Domain.Name,万物噤声
 God.Torpor.Flavor,停在冰里的那一位，睡着的时间不算时间，久蛰之主
 God.Torpor.God,察陶古亚
@@ -178,7 +178,7 @@ God.Torpor.Saint2.Name,安贞
 God.Torpor.Saint3.Effect,自身施加的控制效果持续时间 +1 回合
 God.Torpor.Saint3.Name,停滞
 God.Torpor.SaintTitle,守时官
-God.Torpor.Signature.Effect,1 回合准备，对敌军全体发动一次猛攻（伤害率 190%），并使其陷入犹豫状态，持续 1 回合
+God.Torpor.Signature.Effect,1 回合准备，对敌军全体发动一次猛攻（伤害率 190%），并使其陷入沉默状态，持续 1 回合
 God.Torpor.Signature.Name,久蛰式·汝之下一步已被冻住
 God.Torpor.Trait,蛰而不死·时不我行
 God.Torpor.WingDesc,不会动，也不需要动的两片冰
@@ -267,7 +267,7 @@ God.Yog.Saint1.Effect,智力属性提高 25%
 God.Yog.Saint1.Name,天资
 God.Yog.Saint2.Effect,造成的策略伤害无视目标 10% 的智力
 God.Yog.Saint2.Name,颖悟
-God.Yog.Saint3.Effect,每回合开始时看穿一名敌军的下一次行动：使其本回合造成的伤害降低 20%，且我方对其的首次攻击无视规避
+God.Yog.Saint3.Effect,每回合开始时看穿一名敌军的下一次行动：使其本回合造成的伤害降低 20%，且我方对其的首次攻击无视闪避
 God.Yog.Saint3.Name,洞见
 God.Yog.SaintTitle,记录官
 God.Yog.Signature.Effect,使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，跳过全部准备回合。⚠ 不能选中与本术式同名的术式。【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备

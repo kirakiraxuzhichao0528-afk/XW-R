@@ -71,13 +71,13 @@
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "Waver",
+   "Tag": "Bleed",
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "丙",
-   "Tag": "Rest",
+   "Tag": "Regen",
    "Turns": 2
   },
   {

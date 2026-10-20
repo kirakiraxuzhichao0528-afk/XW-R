@@ -81,13 +81,13 @@
   {
    "Check": "Status",
    "Who": "丙",
-   "Tag": "Rest",
+   "Tag": "Regen",
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "Rest",
+   "Tag": "Regen",
    "Is": false
   },
   {

@@ -55,11 +55,8 @@ enum class EStatusKind : uint8
 	/** 一、控制与行动限制（参照列了 6 个） */
 	Control = 0,
 
-	/** 二、伤害状态（参照列了 4 个状态 + 1 个**标签**） */
+	/** 二、持续伤害（流血、诅咒、燃烧；伤害标签「火攻」4a 删了，用户定：为一条说明单独做一个词条没必要） */
 	DamageState,
-
-	/** ⚠️ 伤害**标签**不是状态 —— ⭐ 「火攻」不能自动等同于「燃烧」 */
-	DamageTag,
 
 	/** 三、行动、输出与防护（8 个） */
 	ActionOutput,
@@ -91,11 +88,14 @@ struct FStatusDef
 
 	EStatusKind Kind = EStatusKind::Marker;
 
+	/** 显示名（文字表 `Statuses.<Id>.Name`，中日；专属标记、状态组没有） */
+	FString DisplayName;
+
 	/** ⭐ 核心行为，一句话（设计备注，不给玩家看，写英文） */
-	const TCHAR* Behavior = TEXT("");
+	FString Behavior;
 
 	/** ⭐ **作用位置** —— ⚠️ 参照那一列，它决定执行器在哪儿读它 */
-	const TCHAR* WhereItActs = TEXT("");
+	FString WhereItActs;
 
 	/**
 	 * ⭐ 控制类专用：它关掉 `FActionRights` 的**哪一项**。
@@ -103,7 +103,10 @@ struct FStatusDef
 	 * ⚠️⚠️ 参照 §3-八：「控制应修改**行动权限**，而不是跳过全部结算」——
 	 *    ⭐ 所以这里存的是权限名，不是「跳过这个人」。
 	 */
-	const TCHAR* RestrictedRight = TEXT("");
+	FString RestrictedRight;
+
+	/** 持续伤害（4a 起读表，原来写死在 `IsDamageOverTime`）：0 = 不是 · 1 = 按攻击（力量对耐力）· 2 = 按策略（智力对智力） */
+	uint8 DamageOverTime = 0;
 
 	/**
 	 * ⭐⭐ **洞察免疫它吗**。
@@ -112,7 +115,7 @@ struct FStatusDef
 	 *    并且明说「⚠️ **不能据此自动免疫**围困、恐慌、燃烧、减防等」。
 	 *    ⭐ 所以这是**逐条声明**的，不是「所有控制类都算」。
 	 */
-	bool bWardedByInsight = false;
+	bool bWardedByControlImmune = false;
 
 	/** ⚠️ 默认可净化 —— ⭐ 单条术式要不可净化，用 `EOpFlags::Undispellable` 覆盖 */
 	bool bDispellable = true;
@@ -138,7 +141,7 @@ struct FStatusDef
 namespace XWStatusTable
 {
 	/**
-	 * 是不是会按回合跳伤害的持续伤害（ER-6-11g c2）：动摇按攻击（力量对耐力），恐慌 / 燃烧 / 妖术（诅咒）按策略（智力对智力）。
+	 * 是不是会按回合跳伤害的持续伤害（ER-6-11g c2）：流血按攻击（力量对耐力），诅咒 / 燃烧按策略（智力对智力）；读状态表的 DamageOverTime 列（4a）。
 	 * 一个人身上同一种只留一份：同一施加者再挂就替换；不同施加者比换算后的每跳伤害，新的更高才覆盖。
 	 */
 	XWCORE_API bool IsDamageOverTime(FName Tag, bool* bOutStrategy = nullptr);
@@ -156,8 +159,8 @@ namespace XWStatusTable
 	 */
 	XWCORE_API const FStatusDef* Find(FName Tag);
 
-	/** ⭐ 洞察挡不挡它 */
-	XWCORE_API bool IsWardedByInsight(FName Tag);
+	/** ⭐ 免控挡不挡它 */
+	XWCORE_API bool IsWardedByControlImmune(FName Tag);
 
 	/**
 	 * ⭐⭐ 校验一个术式里用到的状态名**全都在表里**。

@@ -501,7 +501,7 @@
   {
    "Check": "Status",
    "Who": "友甲",
-   "Tag": "Cover",
+   "Tag": "Guard",
    "From": "蛮甲",
    "Turns": 2
   },
@@ -585,7 +585,7 @@
   {
    "Check": "Status",
    "Who": "友丙",
-   "Tag": "Cover",
+   "Tag": "Guard",
    "From": "舍甲",
    "Turns": 3
   },

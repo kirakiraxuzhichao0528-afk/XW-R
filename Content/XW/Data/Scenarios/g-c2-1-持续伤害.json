@@ -457,14 +457,14 @@
   {
    "Check": "Status",
    "Who": "敌己",
-   "Tag": "Panic",
+   "Tag": "Curse",
    "Magnitude": 0.83,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌己",
-   "Tag": "Cowed",
+   "Tag": "Disarm",
    "Turns": 2
   },
   {
@@ -593,14 +593,14 @@
   {
    "Check": "Status",
    "Who": "敌丁",
-   "Tag": "Hex",
+   "Tag": "Curse",
    "Magnitude": 1.8,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌戊",
-   "Tag": "Hex",
+   "Tag": "Curse",
    "Magnitude": 1.8,
    "Turns": 2
   },
