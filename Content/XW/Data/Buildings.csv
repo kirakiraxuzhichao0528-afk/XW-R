@@ -7,21 +7,23 @@ Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; Housing 2 | E
 AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,,
 Shrine,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,,
 Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,,,Research | Tier.I,,,,
-Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,,
+Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,,
+Smithy,Workshop,,Yield.Production 1 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,,
 Grove,Preserve,,,2,Craft.Contemplation,150,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,Nature | Tier.I,,,,
 GateWalls,CityCenter,,WallReduction 15,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,Path.Yog,AncientWalls
 TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Deep,Granary
-EmberForge,Encampment,,Yield.Production 2 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,Path.Ember,Barracks
+EmberForge,Workshop,,Yield.Production 2 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,Path.Ember,Smithy
 StoneEye,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided ; VisionRadius 2,,,60,,,,,Faith | Worship | Tier.I,,,Path.Gaze,Monument
 SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Scale,Granary
 DreamHall,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,Path.Slumber,Shrine
 SlumberGrove,Preserve,,Yield.Production -1,2,Craft.Contemplation,150,,,Food 2 · Faith 2,Food 3 · Culture 3 · Faith 3,Nature | Tier.I,,,Path.Torpor,Grove
-WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 10 ; CraftTier 1 ; Movement 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,Path.Wind,Barracks
+WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 10 ; Movement 1,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,Path.Wind,Barracks
 YellowLibrary,Campus,,Yield.Science 2 ; SkillResearchPoints 2,2,Craft.Scholarship,90,2,,,,Research | Tier.I,,,Path.Yellow,Library
 ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,Craft.Guard,220,,Yes,,,Defense | Wall | Tier.II,,,,
 GrandTemple,HolySite,Shrine,Yield.Faith 4,2,Craft.Rite,120,2,,,,Faith | Worship | Serve | Tier.II,,,,
 SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,Craft.Scholarship,250,2,,,,Research | Tier.II,,,,
-KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60 ; CraftTier 2,1,Craft.Smithing,195,2,,,,Military | Recovery | Craft | Tier.II,,,,
+KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60,1,Craft.Drill,195,2,,,,Military | Recovery | Tier.II,,,,
+Forgeworks,Workshop,Smithy,Yield.Production 2 ; CraftTier 2,1,Craft.Smithing,195,2,,,,Craft | Tier.II,,,,
 TourneyGround,Encampment,Barracks,Serenity 2 ; Yield.Culture 1,,,150,1,,,,Military | Contest | Tier.II,,,,
 GuildHall,Commercial,,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,,,Trade | Tier.II,,,,
 Dockyard,Harbor,,Yield.Food 1,1,Craft.Seafaring,120,1,,,,Water | WaterWork | Tier.II,,,,

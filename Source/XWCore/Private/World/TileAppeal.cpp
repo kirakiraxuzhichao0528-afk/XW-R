@@ -29,6 +29,7 @@ static int32 DistrictAppealDelta(EDistrictType Type, const FAppealParams& Params
 	{
 	// ⚠️ 采掘与军事设施拉低魅力（文明6 真规则）
 	case EDistrictType::Encampment:
+	case EDistrictType::Workshop:   // 工匠区（4d）：文明6 工业区一样拉低魅力
 		return Params.UglyDistrictPenalty;
 
 	// ⭐ 文化与信仰设施抬高魅力

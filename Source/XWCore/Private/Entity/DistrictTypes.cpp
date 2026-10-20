@@ -24,6 +24,7 @@ const TCHAR* GetDistrictTypeName(EDistrictType Type)
 	case EDistrictType::GovernmentPlaza: return XWText::Ptr(TEXT("Enum.EDistrictType.GovernmentPlaza"));
 	case EDistrictType::Commercial:      return XWText::Ptr(TEXT("Enum.EDistrictType.Commercial"));
 	case EDistrictType::Harbor:          return XWText::Ptr(TEXT("Enum.EDistrictType.Harbor"));
+	case EDistrictType::Workshop:        return XWText::Ptr(TEXT("Enum.EDistrictType.Workshop"));
 	default:                             return XWText::Ptr(TEXT("Enum.EDistrictType.Default"));
 	}
 }
@@ -47,6 +48,7 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 	case EDistrictType::GovernmentPlaza: return TEXT("GovernmentPlaza");
 	case EDistrictType::Commercial:      return TEXT("Commercial");
 	case EDistrictType::Harbor:          return TEXT("Harbor");
+	case EDistrictType::Workshop:        return TEXT("Workshop");
 	default:                             return TEXT("Unknown");
 	}
 }
@@ -62,6 +64,7 @@ bool IsSpecialtyDistrict(EDistrictType Type)
 	case EDistrictType::Preserve:
 	case EDistrictType::Commercial:
 	case EDistrictType::Harbor:
+	case EDistrictType::Workshop:
 		return true;
 	default:
 		return false;
@@ -176,6 +179,7 @@ FYields GetBaseYields(EDistrictType Type)
 	case EDistrictType::HolySite:             Result.Set(EYieldType::Faith, 1.0f); break;
 	case EDistrictType::Campus:               Result.Set(EYieldType::Science, 1.0f); break;
 	case EDistrictType::Encampment:           Result.Set(EYieldType::Production, 1.0f); break;
+	case EDistrictType::Workshop:             Result.Set(EYieldType::Production, 1.0f); break;   // 工匠区（4d，占位）
 	// ⚠️ 2026-09-26：神性回廊（40 神性 / 回合）删除（旧 H-101）。
 	//    神性改由王庭 +2、旧日方尖碑 +3 起步（建筑核定表 B1）。
 	default:

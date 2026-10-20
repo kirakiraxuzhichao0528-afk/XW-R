@@ -28,6 +28,7 @@ DistrictPriority,HolySite,4,城主：区域的基础分（÷ 生产力花费）
 DistrictPriority,Campus,4,同上
 DistrictPriority,GovernmentPlaza,3,同上
 DistrictPriority,Encampment,2,同上
+DistrictPriority,Workshop,2,同上（工匠区，4d：打造从英灵殿搬过来）
 DistrictPriority,Preserve,2,同上
 DistrictPriority,Commercial,3,同上（3d-6）
 DistrictPriority,Harbor,2,同上（3d-6）

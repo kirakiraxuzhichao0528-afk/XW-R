@@ -374,8 +374,10 @@ Enum.EDistrictPlacementResult.TooFarFromCenter,离内城太远
 Enum.EDistrictType.Campus,秘学院
 Enum.EDistrictType.Commercial,行会区
 Enum.EDistrictType.Harbor,港湾
+Enum.EDistrictType.Workshop,工匠区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
+Enum.Specialist.Workshop,工匠
 Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
 Enum.EDistrictType.CityCenter,内城
 Enum.EDistrictType.Default,未知区域
@@ -1000,5 +1002,5 @@ Enum.Specialist.Campus,科学家
 Enum.Specialist.CityCenter,守卫
 Enum.Specialist.Preserve,隐士
 Enum.Specialist.Default,（不收专家）
-Enum.Specialist.Encampment,指挥官
+Enum.Specialist.Encampment,教官
 Enum.Specialist.HolySite,祭司

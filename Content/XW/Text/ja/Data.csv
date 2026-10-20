@@ -120,11 +120,13 @@ Buildings.AncientWalls.Name,古代の城壁
 Buildings.Shrine.Name,祭壇
 Buildings.Library.Name,巻物庫
 Buildings.Barracks.Name,戦士の長屋
+Buildings.Smithy.Name,鍛冶屋
 Buildings.Grove.Name,古樹の森
 Buildings.ClassicalWalls.Name,古典の城壁
 Buildings.GrandTemple.Name,大神殿
 Buildings.SageAcademy.Name,賢者の学院
 Buildings.KnightsHall.Name,騎士団の駐屯所
+Buildings.Forgeworks.Name,精工房
 Buildings.TourneyGround.Name,武闘場
 Buildings.GuildHall.Name,ギルド会館
 Buildings.Dockyard.Name,船渠

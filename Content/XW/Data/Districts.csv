@@ -9,3 +9,4 @@ Preserve,Nature | Tier.I
 GovernmentPlaza,Government | Tier.I
 Commercial,Trade | Tier.II
 Harbor,Water | Trade | Tier.II
+Workshop,Industry | Tier.I

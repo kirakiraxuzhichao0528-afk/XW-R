@@ -123,11 +123,13 @@ Buildings.AncientWalls.Name,远古城墙
 Buildings.Shrine.Name,祭坛
 Buildings.Library.Name,卷轴库
 Buildings.Barracks.Name,战士长屋
+Buildings.Smithy.Name,铁匠铺
 Buildings.Grove.Name,古树林
 Buildings.ClassicalWalls.Name,古典城墙
 Buildings.GrandTemple.Name,大神殿
 Buildings.SageAcademy.Name,贤者学院
 Buildings.KnightsHall.Name,骑士团驻所
+Buildings.Forgeworks.Name,精工坊
 Buildings.TourneyGround.Name,比武场
 Buildings.GuildHall.Name,行会会馆
 Buildings.Dockyard.Name,船坞

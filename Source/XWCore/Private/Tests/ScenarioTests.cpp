@@ -1514,9 +1514,9 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("CraftCheck"))
 		{
-			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","District":"Encampment","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
+			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","District":"Workshop","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			EDistrictType Type = EDistrictType::Encampment;
+			EDistrictType Type = EDistrictType::Workshop;   // 打造在工匠区（第 4 步 4d-1）
 			FString TypeText;
 			if (S.TryGetStringField(TEXT("District"), TypeText)) { XWData::FindEnumByName(TypeText, &GetDistrictTypeId, Type); }
 			FDistrictHandle District;

@@ -16,8 +16,8 @@
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 12, 10 ] },
-  { "Do": "Building", "City": "甲城", "Building": "Barracks" },
+  { "Do": "District", "City": "甲城", "Type": "Workshop", "Tile": [ 12, 10 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Smithy" },
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 500 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Iron", "Value": 6 },
   { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Furs", "Value": 2 },

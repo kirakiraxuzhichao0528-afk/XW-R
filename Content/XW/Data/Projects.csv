@@ -4,4 +4,4 @@ Id,District,RequiredBuilding,Kind,Turns,CostYield,CostAmount,GainYield,GainAmoun
 Sacrifice,CityCenter,Monument,Continuous,,Faith,4,Divinity,2,
 HiddenOracle,HolySite,Shrine,Timed,5,Faith,30,,,TreasureMap
 SkillResearch,Campus,Library,Timed,5,Gold,30,,,SkillBlueprint
-Craft,Encampment,Barracks,Timed,5,Gold,,,,Equipment
+Craft,Workshop,Smithy,Timed,5,Gold,,,,Equipment

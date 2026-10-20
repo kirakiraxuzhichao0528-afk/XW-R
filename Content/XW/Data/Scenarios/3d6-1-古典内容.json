@@ -1,5 +1,5 @@
 {
- "Name": "3d6-1 古典内容（重做落地 3d-6）：远古时古典的楼、区域排不了（未解锁）；进古典后能排（星位图没有古典节点，临时按时代表开放）；古典城墙、骑士团驻所和远古那级取最高不叠；行会会馆商路容量 +1；有船坞的城能耕水格",
+ "Name": "3d6-1 古典内容（重做落地 3d-6）：远古时古典的楼、区域排不了（未解锁）；进古典后能排（星位图没有古典节点，临时按时代表开放）；古典城墙、骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；行会会馆商路容量 +1；有船坞的城能耕水格",
  "Systems": ["LAND.Districts", "LAND.Posts", "BASE.Era", "DRIVE.Commands"],
  "Civs": 1,
  "Cities": [
@@ -49,7 +49,7 @@
   { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
   { "Check": "Wall", "City": "甲城", "Value": 0.25 },
   { "Check": "Effect", "City": "甲城", "Effect": "DivinityRecovery", "Value": 60 },
-  { "Check": "Effect", "City": "甲城", "Effect": "CraftTier", "Value": 2 },
+  { "Check": "Effect", "City": "甲城", "Effect": "CraftTier", "Value": 0 },
 
   { "Do": "District", "City": "甲城", "Type": "Commercial", "Tile": [ 7, 5 ] },
   { "Do": "Building", "City": "甲城", "Building": "GuildHall" },

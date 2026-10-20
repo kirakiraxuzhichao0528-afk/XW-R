@@ -23,13 +23,14 @@ FYields GetYieldPerSpecialist(EDistrictType District)
 	case ED::Campus:         Out.Set(EY::Science, 2.0f); break;              // 科学家（研究实验室 → 3）
 	case ED::HolySite:       Out.Set(EY::Faith, 2.0f); break;                // 祭司（三级信仰建筑 → 3）
 
-	case ED::Encampment:                                                     // 指挥官（军事学院 → 生产力 2）
+	case ED::Encampment:                                                     // 教官（4d 起改名；原指挥官）
 		Out.Set(EY::Production, 1.0f);
 		Out.Set(EY::Gold, 2.0f);
 		break;
 
 	case ED::Commercial:     Out.Set(EY::Gold, 2.0f); break;                 // 商人（3d-6，占位）
 	case ED::Harbor:         Out.Set(EY::Food, 2.0f); break;                 // 水手（3d-6，占位）
+	case ED::Workshop:       Out.Set(EY::Production, 2.0f); break;           // 工匠（4d，占位）
 
 	// ⚠️ 2026-09-26：剧院广场 / 工业区 / 神性回廊（承神者）随区域清场删除。
 
@@ -49,6 +50,7 @@ const TCHAR* GetSpecialistName(EDistrictType District)
 	case EDistrictType::Encampment:     return XWText::Ptr(TEXT("Enum.Specialist.Encampment"));
 	case EDistrictType::Commercial:     return XWText::Ptr(TEXT("Enum.Specialist.Commercial"));
 	case EDistrictType::Harbor:         return XWText::Ptr(TEXT("Enum.Specialist.Harbor"));
+	case EDistrictType::Workshop:       return XWText::Ptr(TEXT("Enum.Specialist.Workshop"));
 	case EDistrictType::CityCenter:     return XWText::Ptr(TEXT("Enum.Specialist.CityCenter"));
 	case EDistrictType::Preserve:       return XWText::Ptr(TEXT("Enum.Specialist.Preserve"));
 
