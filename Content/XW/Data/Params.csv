@@ -321,6 +321,17 @@ Personality,TraitBase,0.8,性格系数（记仇、合群、念旧情）的下限
 Personality,TraitSpan,0.45,性格系数从下限往上最多加多少（0.8 ~ 1.25，同类梯度平缓）
 Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数，更早的移进旧账（跟存档走，要时再调；重做落地 1a，2026-10-17 用户定）
 Network,AdeptTurns,10,技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样）
+Posts,GuardAdeptWallBonus,5,建筑岗位：有熟手守卫在岗时城墙减伤 + 这么多个百分点（3d-4，占位）
+Posts,ScholarIntelligenceDivisor,50,每个在岗学者给研究点「智力 ÷ 这个数」
+Posts,AdeptScale,1.5,熟手的岗位效果乘这个数（学者研究点）
+Posts,ApprenticeRate,2,学徒每回合加的熟练（普通在岗 +1）
+Posts,MentorAffectionApprentice,15,拜师时学徒对师父好感 +（参照十字军之王 3 的监护人）
+Posts,MentorAffectionMentor,5,拜师时师父对学徒好感 +
+Posts,HermitFaithPerTurn,1,古树林静修：每回合对自己主信的神信仰度 +
+Posts,HermitJoyPerTurn,1,古树林静修：每回合喜悦 +
+Posts,AudienceLoyalty,2,王座大厅朝见：每年城主对王忠诚 +
+Posts,AudienceAffection,2,王座大厅朝见：每年城主对王好感 +
+Posts,MonumentFaithPerYear,3,旧日方尖碑信仰场所：每年城里每个市民对本国主神信仰度 +
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
 Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）

@@ -900,6 +900,8 @@ Enum.OpinionLevel.Friendly,友好
 Enum.OpinionLevel.Hostile,敵視
 Enum.OpinionLevel.Neutral,中立
 Enum.Specialist.Campus,学者
+Enum.Specialist.CityCenter,守衛
+Enum.Specialist.Preserve,隠者
 Enum.Specialist.Default,（専門家なし）
 Enum.Specialist.Encampment,指揮官
 Enum.Specialist.HolySite,祭司

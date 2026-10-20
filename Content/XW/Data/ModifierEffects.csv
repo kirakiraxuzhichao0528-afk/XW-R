@@ -48,6 +48,7 @@ BuyCostPct,City,Percent
 RepairCostPct,City,Percent
 TilePurchasePct,City,Percent
 WallReduction,City,Max
+WallReductionBonus,City,Flat
 EngagedRecovery,City,Flat
 DivinityRecovery,City,Max
 TradeRouteCapacity,City,Flat

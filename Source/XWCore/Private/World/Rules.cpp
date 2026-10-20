@@ -61,6 +61,8 @@
 #include "World/YieldTypes.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
+#include "World/BuildingPosts.h"
+#include "World/Spatial.h"
 #include "World/Serenity.h"
 #include "World/Observation.h"
 #include "World/XWWorld.h"
@@ -3321,6 +3323,34 @@ namespace
 		return Pick;
 	}
 
+	/** 城受威胁：市中心步行 5 步内有交战国的人或怪物站着（派城墙守卫用，建筑岗位 3d-4） */
+	bool CityThreatened(const FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		const FRangeDef* Range = XWSpatial::FindRange(TEXT("Walk5"));
+		if (!City || !Range || City->CenterTile == INDEX_NONE) { return false; }
+		TArray<FSpatialPersonHit> Hits;
+		XWSpatial::GetPeopleWithin(World, City->CenterTile, Range->Radius, Range->Distance, Hits, [&World, City](FPersonHandle H)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !P->IsStanding()) { return false; }
+			return P->IsMonster() || (P->Civilization.IsSet() && XWRelations::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization));
+		});
+		return Hits.Num() > 0;
+	}
+
+	/** 一个岗位对 AI 值多少：有专家产出的照旧；城墙守卫看受不受威胁、古树林隐修看民心（建筑岗位 3d-4）；0 = 不派、在岗的会离岗 */
+	float PostValue(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle DH, const FCivilization& Civ)
+	{
+		const FDistrict* D = World.GetDistricts().Find(DH);
+		if (!D) { return 0.0f; }
+		if (XWSpecialist::AcceptsSpecialists(D->Type)) { return SpecialistValue(World, D->Type, Civ); }
+		const FName Craft = XWBuildingPosts::GetPostCraft(World, DH);
+		if (Craft == TEXT("Craft.Guard")) { return CityThreatened(World, CityHandle) ? XWAIRules::GetThreshold(TEXT("GuardPostValue")) : 0.0f; }
+		if (Craft == TEXT("Craft.Contemplation")) { return XWSerenity::ComputeCityMorale(CityHandle, World).Level > ESerenityLevel::Calm ? XWAIRules::GetThreshold(TEXT("HermitPostValue")) : 0.0f; }
+		return 0.0f;
+	}
+
 	/** 城里的人当专家 / 离岗：每座城每回合一遍，在派外出工作之后（外出先挑人） */
 	void StaffSpecialists(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -3335,13 +3365,15 @@ namespace
 		{
 			TArray<FDistrictHandle> Posts;
 			World.GetDistricts().GetDistrictsOf(CityHandle, Posts);
-			Posts.RemoveAll([&World](FDistrictHandle DH) { const FDistrict* D = World.GetDistricts().Find(DH); return !D || !XWSpecialist::AcceptsSpecialists(D->Type); });
-			Algo::StableSortBy(Posts, [&World, Civ](FDistrictHandle DH) { return -SpecialistValue(World, World.GetDistricts().Find(DH)->Type, *Civ); });   // 专家值高的先填
+			Posts.RemoveAll([&World](FDistrictHandle DH) { const FDistrict* D = World.GetDistricts().Find(DH); return !D || World.GetDistricts().GetSpecialistSlots(DH) <= 0; });   // 有岗位就算（3d-4：城墙守卫、古树林隐修没有专家产出也收人）
+			TMap<FDistrictHandle, float> PostValues;
+			for (FDistrictHandle DH : Posts) { PostValues.Add(DH, PostValue(World, CityHandle, DH, *Civ)); }
+			Algo::StableSortBy(Posts, [&PostValues](FDistrictHandle DH) { return -PostValues[DH]; });   // 专家值高的先填
 			TSet<FPersonHandle> LeftThisTurn;
 			for (FDistrictHandle DH : Posts)
 			{
 				const EDistrictType Type = World.GetDistricts().Find(DH)->Type;
-				const float Value = SpecialistValue(World, Type, *Civ);
+				const float Value = PostValues[DH];
 				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神启：圣地先给没有信仰的人
 
 				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替

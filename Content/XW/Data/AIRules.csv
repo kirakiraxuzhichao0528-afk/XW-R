@@ -57,6 +57,8 @@ Threshold,SettleDistanceDiscount,0.05,普通人：城址分每远一格打的折
 Threshold,SettleMinScore,0,普通人：城址分（折扣后）够这个分才派人去建
 Threshold,MaxSettlers,1,普通人：每个文明同时最多几个人在外面准备建城
 Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）
+Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
+Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
 Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查藏宝点
 Threshold,ExploreMaxDistance,15,普通人：藏宝点离派出城最多几格
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目

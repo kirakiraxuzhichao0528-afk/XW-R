@@ -65,6 +65,9 @@ struct FBuildingDef
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */
 	int32 SpecialistSlots = 0;
 
+	/** 岗位练的技艺（兴趣清单的技艺 Id，如 Craft.Guard；空 = 这栋楼不定技艺；校验与规则在建筑岗位，3d-4） */
+	FName Craft;
+
 	float ProductionCost = 0.0f;
 
 	/** 每回合的金币维护费（L3-2）；金币耗尽时强制拆建筑 */

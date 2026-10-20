@@ -370,6 +370,9 @@ PersonPanel.NotOnMap,地図上にいない
 PersonPanel.Pass,パス
 PersonPanel.Passive,常時
 PersonPanel.Personality,性格 {Type} 型 · 主機能 {Dominant}
+PersonPanel.Crafts,技芸：{List}
+PersonPanel.Adept,熟練
+PersonPanel.Mentor,師匠 {Name}
 PersonPanel.PreachAllBelieve,都市の人はみな既にあなたの神を信じており、改宗させる相手がいない。
 PersonPanel.PreachCard,「{Name}」が「{City}」（{Owner}）で布教する。\n説法 {Preach} · {Turns} ターン必要{Resume}。期限の時点の説法で判定する。\n
 PersonPanel.PreachEstimate,{Converted} 人が改宗する見込み（都市の不信者は計 {Unbelievers} 人）

@@ -376,6 +376,9 @@ PersonPanel.NotOnMap,不在地图上
 PersonPanel.Pass,空过
 PersonPanel.Passive,常驻
 PersonPanel.Personality,性格 {Type} 型 · 主导 {Dominant}
+PersonPanel.Crafts,技艺：{List}
+PersonPanel.Adept,熟手
+PersonPanel.Mentor,师父 {Name}
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
 PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合{Resume}，到期按那时的布道判定。\n
 PersonPanel.PreachEstimate,预计转 {Converted} 人（城里不信的共 {Unbelievers} 人）

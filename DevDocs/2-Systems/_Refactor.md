@@ -31,7 +31,7 @@
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑
 - [LAND.Monsters](LAND/怪物.md) 怪物 · 在跑
-- [LAND.Posts](LAND/建筑岗位.md) 建筑岗位 · 未做
+- [LAND.Posts](LAND/建筑岗位.md) 建筑岗位 · 部分
 - [LAND.Production](LAND/生产.md) 生产 · 在跑
 - [LAND.Progress](LAND/星位图.md) 星位图 · 在跑
 - [LAND.Wonders](LAND/构筑神迹.md) 构筑神迹 · 在跑

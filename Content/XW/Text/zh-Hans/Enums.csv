@@ -1001,6 +1001,8 @@ Enum.OpinionLevel.Hostile,敌视
 Enum.OpinionLevel.Neutral,中立
 
 Enum.Specialist.Campus,科学家
+Enum.Specialist.CityCenter,守卫
+Enum.Specialist.Preserve,隐士
 Enum.Specialist.Default,（不收专家）
 Enum.Specialist.Encampment,指挥官
 Enum.Specialist.HolySite,祭司

@@ -20,6 +20,7 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "World/Modifiers.h"
+#include "World/BuildingPosts.h"
 #include "Core/XWText.h"
 
 namespace XWCityDefense
@@ -51,10 +52,17 @@ void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPerson
 
 namespace
 {
-	FPersonHandle PickBest(const FXWWorld& World, FCityHandle City, EAttribute A, EAttribute B)
+	FPersonHandle PickBest(const FXWWorld& World, FCityHandle City, EAttribute A, EAttribute B, bool bGuardsFirst = false)
 	{
 		TArray<FPersonHandle> Candidates;
 		GetCandidates(World, City, Candidates);
+		if (bGuardsFirst)   // 城墙的守卫岗位：在岗守卫优先当守军，没有守卫再照旧挑（建筑岗位，3d-4）
+		{
+			TArray<FPersonHandle> Guards;
+			XWBuildingPosts::GetPostHolders(World, City, TEXT("Craft.Guard"), Guards);
+			TArray<FPersonHandle> OnDuty = Candidates.FilterByPredicate([&Guards](FPersonHandle H) { return Guards.Contains(H); });
+			if (OnDuty.Num() > 0) { Candidates = MoveTemp(OnDuty); }
+		}
 		FPersonHandle Best;
 		float BestScore = -FLT_MAX;
 		for (FPersonHandle H : Candidates)   // 相同取先登记的：严格大于才换
@@ -69,7 +77,7 @@ namespace
 
 FPersonHandle GetDefender(const FXWWorld& World, FCityHandle City)
 {
-	return PickBest(World, City, EAttribute::Endurance, EAttribute::Intelligence);
+	return PickBest(World, City, EAttribute::Endurance, EAttribute::Intelligence, true);
 }
 
 FPersonHandle GetShooter(const FXWWorld& World, FCityHandle City)
@@ -85,6 +93,7 @@ float GetWallReduction(const FXWWorld& World, FCityHandle City)
 	if (Best > 0.0f)
 	{
 		if (const FCity* C = World.GetCities().Find(City)) { Best += XWCreeds::GetEffect(World, C->Civilization, TEXT("WallReductionBonus")); }
+		Best += XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReductionBonus"), 0.0f);   // 熟手守卫（建筑岗位，3d-4）
 	}
 	return FMath::Clamp(Best / 100.0f, 0.0f, 1.0f);
 }

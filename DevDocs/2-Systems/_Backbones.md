@@ -9,14 +9,14 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 14 | 16 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 15 | 16 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 15 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 16 | 6 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 17 | 6 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 2 | 34 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 3 | 34 | 7 |
 
 ## 交叉表
 
@@ -60,7 +60,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 旧 | 读 | 读 | 读 |  | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |  |  |  |  |  |  | 读 |  | 旧 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 读·例外 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 | 旧 | 读 | 读·旧 | 旧 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 | 旧 | 读 | 读·旧 | 读·旧 |
 | [LAND.Adjacency](LAND/区域相邻加成.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Appeal](LAND/魅力.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](LAND/城市.md) |  |  |  |  |  |  |  |  | 旧 |
@@ -74,6 +74,7 @@
 | [LAND.Loyalty](LAND/倒戈.md) |  | 读写·旧 | 读 | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 例外 |
 | [LAND.Monsters](LAND/怪物.md) |  |  |  | 写 |  |  |  |  | 旧 |
+| [LAND.Posts](LAND/建筑岗位.md) |  | 写 |  |  |  | 读写 |  |  |  |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |  |
 | [LAND.Projects](LAND/区域项目.md) |  |  |  | 写 |  |  |  |  |  |
 | [LAND.Serenity](LAND/民心.md) |  | 读·旧 |  | 写 |  | 读写 |  |  |  |

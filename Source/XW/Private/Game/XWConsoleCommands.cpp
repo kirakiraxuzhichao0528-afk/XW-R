@@ -3,6 +3,7 @@
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Game/XWNewGameConfigIO.h"
 #include "Misc/FileHelper.h"
+#include "World/BuildingPosts.h"
 #include "World/Gaze.h"
 #include "World/ModelPrompt.h"
 #include "World/Replay.h"
@@ -168,6 +169,8 @@ TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
 	TEXT("how many governors XW.Sim.AskCiv includes"));
 TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print the leader strip and diplomacy panel from the first civilization that met another ([XW.Diplo], E-4c diagnostics)"));
+TAutoConsoleVariable<int32> CVarSimPostsProbe(TEXT("XW.Sim.PostsProbe"), 0,
+	TEXT("1 = after XW.Sim.Run, print every building post: holders, proficiency, adepts, mentors, and a total line ([XW.Posts], 3d-4 diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, pick the first pair of civilizations with a trade route and print valuations, immediate answers and \"make this deal fairer\" counters for a few deals ([XW.Deal], E-4a diagnostics)"));
 
@@ -702,6 +705,14 @@ void RunSimulation(const TArray<FString>& Args)
 				XWNetwork::Describe(World, FNetNode::Of(H), Lines);
 			});
 			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Network] %s"), *Line); }
+		}
+
+		// 建筑岗位诊断（3d-4）：只读
+		if (CVarSimPostsProbe.GetValueOnGameThread() > 0)
+		{
+			TArray<FString> PostLines;
+			XWBuildingPosts::Describe(World, PostLines);
+			for (const FString& Line : PostLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Posts] %s"), *Line); }
 		}
 
 		// 外交面板诊断（玩家介入 E-4c）：第 0 个文明的领袖条和面板；只读，不改世界

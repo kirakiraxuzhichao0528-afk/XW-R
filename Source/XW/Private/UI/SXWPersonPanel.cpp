@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWPersonPanel.h"
+#include "World/Network.h"
+#include "World/Interests.h"
 #include "World/BattleState.h"
 
 #include "UI/XWStyle.h"
@@ -212,6 +214,30 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 	{
 		Out.Attributes += FString::Printf(TEXT("%s%s %.0f"), Out.Attributes.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), P->GetEffectiveAttribute((EAttribute)A));
+	}
+	{   // 技艺熟练与师父（建筑岗位，3d-4）
+		FString Crafts;
+		const TArray<FInterestDef>& Interests = XWInterests::GetAll();
+		for (const FInterestDef& I : Interests)
+		{
+			if (I.Category != EInterestCategory::Craft) { continue; }
+			const int32 Proficiency = XWInterests::GetProficiency(World, Handle, I.Id);
+			if (Proficiency <= 0) { continue; }
+			Crafts += FString::Printf(TEXT("%s%s %d%s"), Crafts.IsEmpty() ? TEXT("") : TEXT(" · "), *I.Name, Proficiency,
+				XWInterests::IsAdept(World, Handle, I.Id) ? *(TEXT(" ") + XWText::Str(TEXT("PersonPanel.Adept"))) : TEXT(""));
+		}
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Handle)))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				if (Tie.Target.Kind != ENetNodeKind::Person || !Tie.HasLabel(TEXT("Mentor"))) { continue; }
+				if (const FPerson* Mentor = World.GetEntities().FindPerson(Tie.Target.AsPerson()))
+				{
+					Crafts += (Crafts.IsEmpty() ? FString() : FString(TEXT(" · "))) + XWText::Fmt(TEXT("PersonPanel.Mentor"), TEXT("Name"), FText::FromString(Mentor->Name));
+				}
+			}
+		}
+		if (!Crafts.IsEmpty()) { Out.Attributes += FString(TEXT("\n")) + XWText::Fmt(TEXT("PersonPanel.Crafts"), TEXT("List"), FText::FromString(Crafts)); }
 	}
 	if (const FPersonalityTypeDef* Type = XWPersonality::FindType(P->Personality.Type))   // 性格（重做落地 0d）
 	{

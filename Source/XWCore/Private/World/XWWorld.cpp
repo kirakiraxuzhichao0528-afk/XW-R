@@ -33,6 +33,7 @@
 #include "World/DivineState.h"
 #include "World/Loyalty.h"
 #include "World/Modifiers.h"
+#include "World/BuildingPosts.h"
 #include "World/Pantheon.h"
 #include "World/Governor.h"
 #include "World/Projects.h"
@@ -2354,7 +2355,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
-			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent")),   // 信条 · 新生（ER-6-11f b1）
+			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent"))   // 信条 · 新生（ER-6-11f b1）
+				+ XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）
 			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
@@ -2410,6 +2412,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
 	XWSequence::TickServe(*this);   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
+	XWBuildingPosts::TickTurn(*this);   // 建筑岗位：在岗的人加熟练、拜师、静修（3d-4）
 	XWGaze::TickTurn(*this);   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
@@ -2461,6 +2464,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWGaze::RefreshBoons(*this);         // 神注视：注视度回落了的收回恩赐（3c-2b）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
+		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);

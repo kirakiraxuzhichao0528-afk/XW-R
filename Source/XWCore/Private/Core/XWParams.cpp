@@ -46,6 +46,7 @@
 #include "World/Stances.h"
 #include "World/Family.h"
 #include "World/Gaze.h"
+#include "World/BuildingPosts.h"
 #include "World/YogStart.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -471,6 +472,21 @@ namespace
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
 	}
 
+	void Visit(FPostsParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("GuardAdeptWallBonus"), P.GuardAdeptWallBonus);
+		V.Field(TEXT("ScholarIntelligenceDivisor"), P.ScholarIntelligenceDivisor);
+		V.Field(TEXT("AdeptScale"), P.AdeptScale);
+		V.Field(TEXT("ApprenticeRate"), P.ApprenticeRate);
+		V.Field(TEXT("MentorAffectionApprentice"), P.MentorAffectionApprentice);
+		V.Field(TEXT("MentorAffectionMentor"), P.MentorAffectionMentor);
+		V.Field(TEXT("HermitFaithPerTurn"), P.HermitFaithPerTurn);
+		V.Field(TEXT("HermitJoyPerTurn"), P.HermitJoyPerTurn);
+		V.Field(TEXT("AudienceLoyalty"), P.AudienceLoyalty);
+		V.Field(TEXT("AudienceAffection"), P.AudienceAffection);
+		V.Field(TEXT("MonumentFaithPerYear"), P.MonumentFaithPerYear);
+	}
+
 	void Visit(FGazeParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("Rate"), P.Rate);
@@ -713,6 +729,7 @@ namespace
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
+			MakeEntry<FPostsParams>(TEXT("Posts")),
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
@@ -899,6 +916,7 @@ XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)
+XW_DEFINE_PARAMS(FPostsParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)

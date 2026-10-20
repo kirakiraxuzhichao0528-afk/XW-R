@@ -978,6 +978,7 @@ ModifierEffects.BuyCostPct.Name,购买所需金币
 ModifierEffects.RepairCostPct.Name,修复改良所需生产力
 ModifierEffects.TilePurchasePct.Name,买地所需金币
 ModifierEffects.WallReduction.Name,城墙减伤（百分点）
+ModifierEffects.WallReductionBonus.Name,城墙减伤加成（百分点）
 ModifierEffects.EngagedRecovery.Name,交战期间城的恢复上限
 ModifierEffects.DivinityRecovery.Name,神性回补（每回合）
 ModifierEffects.TradeRouteCapacity.Name,商路容量

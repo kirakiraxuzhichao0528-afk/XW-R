@@ -923,6 +923,7 @@ ModifierEffects.BuyCostPct.Name,購入に必要な金貨
 ModifierEffects.RepairCostPct.Name,改良の修復に必要な生産力
 ModifierEffects.TilePurchasePct.Name,タイル購入に必要な金貨
 ModifierEffects.WallReduction.Name,城壁による被害軽減（ポイント）
+ModifierEffects.WallReductionBonus.Name,城壁の被害軽減ボーナス（ポイント）
 ModifierEffects.EngagedRecovery.Name,交戦中の都市の回復上限
 ModifierEffects.DivinityRecovery.Name,神性の補充（毎ターン）
 ModifierEffects.TradeRouteCapacity.Name,交易路の容量
