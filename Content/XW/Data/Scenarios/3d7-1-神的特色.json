@@ -1,0 +1,55 @@
+{
+ "Name": "3d7-1 神的特色（重做落地 3d-7）：主神是潮汐的文明排不了家宅、能排潮汐浴场，排不了别的神的蛇巢粮仓；褪鳞的文明能排蛇巢粮仓（存粮留一半）、旧日方尖碑照常；余烬的文明建不了麦田、能建火耕田；沉梦的梦殿算祭坛，进古典后能排要祭坛做前置的大神殿",
+ "Systems": ["LAND.Districts", "LAND.Improvements", "DRIVE.Commands", "BASE.Effects"],
+ "Civs": 4,
+ "CivGods": {
+  "0": "Path.Deep",
+  "1": "Path.Scale",
+  "2": "Path.Ember",
+  "3": "Path.Slumber"
+ },
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Pottery" ] }, { "Civ": 1, "Unlock": [ "Tech.Pottery" ] }, { "Civ": 3, "Unlock": [ "Tech.Astrology" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 5 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 5, 20 ] },
+  { "Name": "丁城", "Civ": 3, "Tile": [ 20, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "丙民", "Civ": 2, "Tile": [ 6, 20 ] },
+  { "Id": "丁王", "Civ": 3, "InCity": "丁城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "Governor", "City": "丁城", "Who": "丁王" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Granary", "Tile": [ 5, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "TideBaths", "Tile": [ 5, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SerpentGranary", "Tile": [ 5, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Do": "Building", "City": "甲城", "Building": "TideBaths" },
+  { "Check": "Effect", "City": "甲城", "Effect": "GrowthFoodPct", "Value": -10 },
+
+  { "Do": "Cmd", "Who": "乙王", "Verb": "EnqueueBuilding", "City": "乙城", "Id": "Granary", "Tile": [ 20, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "乙王", "Verb": "EnqueueBuilding", "City": "乙城", "Id": "SerpentGranary", "Tile": [ 20, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "乙王", "Verb": "EnqueueBuilding", "City": "乙城", "Id": "Monument", "Tile": [ 20, 5 ], "DryRun": true },
+  { "Do": "Building", "City": "乙城", "Building": "SerpentGranary" },
+  { "Check": "Effect", "City": "乙城", "Effect": "GrowthFoodKeepPct", "Value": 50 },
+
+  { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 1000 },
+  { "Do": "Cmd", "Who": "丙民", "Verb": "Improve", "Id": "Farm", "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "丙民", "Verb": "Improve", "Id": "BurnField", "DryRun": true },
+
+  { "Do": "District", "City": "丁城", "Type": "HolySite", "Tile": [ 20, 21 ] },
+  { "Do": "Cmd", "Who": "丁王", "Verb": "EnqueueBuilding", "City": "丁城", "Id": "Shrine", "Tile": [ 20, 21 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Do": "Building", "City": "丁城", "Building": "DreamHall" },
+  { "Do": "Era", "Era": "Classical" },
+  { "Do": "Cmd", "Who": "丁王", "Verb": "EnqueueBuilding", "City": "丁城", "Id": "GrandTemple", "Tile": [ 20, 21 ], "DryRun": true },
+
+  { "Check": "Conservation" }
+ ]
+}

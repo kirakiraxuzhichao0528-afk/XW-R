@@ -63,6 +63,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	const FReasonTraitParams& ReasonParams,
 	float ExternalGrowthMultiplier,
 	float GrowthFoodPercent,
+	float GrowthFoodKeepPercent,
 	FBearChild BearChild, FTakeImmigrant TakeImmigrant,
 	FPersonHandle& OutNewborn, bool& bOutBorn,
 	bool& bOutImmigrant)
@@ -123,7 +124,7 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 		return false;
 	}
 
-	City->FoodStockpile -= Required;
+	City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
 
 	// --- 先看城里能生的夫妻（重做落地 2c）：生下一个 0 岁的孩子 ---
 	// --- 没有就看**排队名单**（XY-9）：入城是**转移**，不是出生 —— 不 `AddPerson`、不划理性（他出生时划过）、不耗出生池 ---

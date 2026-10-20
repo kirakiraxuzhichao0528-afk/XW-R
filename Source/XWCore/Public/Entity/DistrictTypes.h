@@ -228,12 +228,8 @@ struct FDistrict
 	 */
 	TArray<FDistrictBuilding> Buildings;
 
-	/** 有没有这栋楼（不管死活） */
-	bool HasBuilding(FName Id) const
-	{
-		return Buildings.ContainsByPredicate(
-			[Id](const FDistrictBuilding& B) { return B.Id == Id; });
-	}
+	/** 有没有这栋楼（不管死活）；替换它的神的特色也算（3d-7，`XWBuilding::IsKind`） */
+	XWCORE_API bool HasBuilding(FName Id) const;
 
 	FDistrictBuilding* FindBuilding(FName Id)
 	{

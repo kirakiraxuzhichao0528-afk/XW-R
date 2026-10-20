@@ -145,6 +145,15 @@ Buildings.Senate.Name,元老院
 Buildings.HouseOfNobles.Name,贵族院
 Buildings.LordsCastle.Name,领主城堡
 Buildings.NobleManor.Name,贵族宅邸
+Buildings.GateWalls.Name,万门城墙
+Buildings.TideBaths.Name,潮汐浴场
+Buildings.EmberForge.Name,焚炉
+Buildings.StoneEye.Name,石瞳像
+Buildings.SerpentGranary.Name,蛇巢粮仓
+Buildings.DreamHall.Name,梦殿
+Buildings.SlumberGrove.Name,静眠林
+Buildings.WindLodge.Name,猎风营
+Buildings.YellowLibrary.Name,黄印书阁
 
 # Improvements.csv
 Improvements.Farm.Name,麦田
@@ -156,6 +165,15 @@ Improvements.Plantation.Name,园圃
 Improvements.LumberMill.Name,伐木营地
 Improvements.FishingBoats.Name,渔村
 Improvements.OilWell.Name,油井
+Improvements.NomadTents.Name,游牧帐
+Improvements.TideFishery.Name,祭潮渔场
+Improvements.BurnField.Name,火耕田
+Improvements.WatchQuarry.Name,哨石场
+Improvements.SerpentDen.Name,蛇窟
+Improvements.DreamGarden.Name,梦花园
+Improvements.FrostMine.Name,冻土矿
+Improvements.HunterCamp.Name,猎营
+Improvements.YellowFlowerField.Name,黄花田
 
 # Projects.csv
 Projects.Sacrifice.Name,祭祀

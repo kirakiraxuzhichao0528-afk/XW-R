@@ -207,7 +207,7 @@ namespace
 		Out.Reset();
 		for (const FImprovementDef& Imp : XWImprovements::GetAll())
 		{
-			if (Imp.Improves(Resource)) { Out.Add(Imp.Id); }
+			if (Imp.Improves(Resource) && Imp.Replaces.IsNone()) { Out.Add(Imp.Id); }   // 神的特色不另成一套（3d-7）
 		}
 	}
 

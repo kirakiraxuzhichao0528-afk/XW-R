@@ -87,6 +87,26 @@ bool IsLaterTier(EUnlockType Type, FName Id)
 
 namespace
 {
+	FGetReplaced* ReplacedLookups()
+	{
+		static FGetReplaced Lookups[(int32)EUnlockType::Num] = {};
+		return Lookups;
+	}
+}
+
+void AddReplacedLookup(EUnlockType Type, FGetReplaced Lookup)
+{
+	if (Lookup && (int32)Type < (int32)EUnlockType::Num) { ReplacedLookups()[(int32)Type] = Lookup; }
+}
+
+FName GetReplaced(EUnlockType Type, FName Id)
+{
+	const FGetReplaced Lookup = (int32)Type < (int32)EUnlockType::Num ? ReplacedLookups()[(int32)Type] : nullptr;
+	return Lookup ? Lookup(Id) : FName();
+}
+
+namespace
+{
 	const TCHAR* ProgressFile = TEXT("ProgressTree.json");
 
 	FProgressTreeSet& TreeStorage()

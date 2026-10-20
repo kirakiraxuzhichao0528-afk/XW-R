@@ -146,6 +146,7 @@ namespace XWCityGrowth
 		 */
 		float ExternalGrowthMultiplier,
 		float GrowthFoodPercent,   // 人口增长所需食物 ±%（信条 · 新生，ER-6-11f b1）
+		float GrowthFoodKeepPercent,   // 长一口人后存粮留下所需食物的百分之几（效果 GrowthFoodKeepPct：蛇巢粮仓，3d-7；0 = 清掉）
 		FBearChild BearChild, FTakeImmigrant TakeImmigrant,
 		FPersonHandle& OutNewborn, bool& bOutBorn,
 		bool& bOutImmigrant);

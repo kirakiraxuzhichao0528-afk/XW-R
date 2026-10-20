@@ -20,6 +20,15 @@ Improvement,Plantation,,Buildings/{Color}/building_windmill_{color},1,种植园�
 Improvement,LumberMill,,Buildings/{Color}/building_lumbermill_{color},1,伐木场
 Improvement,FishingBoats,,Decoration/Props/boat,1,渔船：小船（摆在水面上）
 Improvement,OilWell,,Buildings/{Color}/building_well_{color},1,油井：水井占位（待定，远古用不到）
+Improvement,NomadTents,,Buildings/{Color}/building_stables_{color},1,游牧帐：照Pasture（神的特色，3d-7，占位）
+Improvement,TideFishery,,Decoration/Props/boat,1,祭潮渔场：照FishingBoats（神的特色，3d-7，占位）
+Improvement,BurnField,,Buildings/Neutral/building_grain,1,火耕田：照Farm（神的特色，3d-7，占位）
+Improvement,WatchQuarry,,Decoration/Props/resource_stone,1,哨石场：照Quarry（神的特色，3d-7，占位）
+Improvement,SerpentDen,,Buildings/{Color}/building_tent_{color},1,蛇窟：照Camp（神的特色，3d-7，占位）
+Improvement,DreamGarden,,Buildings/{Color}/building_windmill_{color},1,梦花园：照Plantation（神的特色，3d-7，占位）
+Improvement,FrostMine,,Buildings/{Color}/building_mine_{color},1,冻土矿：照Mine（神的特色，3d-7，占位）
+Improvement,HunterCamp,,Buildings/{Color}/building_tent_{color},1,猎营：照Camp（神的特色，3d-7，占位）
+Improvement,YellowFlowerField,,Buildings/{Color}/building_windmill_{color},1,黄花田：照Plantation（神的特色，3d-7，占位）
 State,Pillaged,,Buildings/Neutral/building_destroyed,1,被破坏的改良（不分种类）
 State,Building1,,Buildings/Neutral/building_stage_A,1,在建：进度不到 1/3（还没轮到的也是这一档）
 State,Building2,,Buildings/Neutral/building_stage_B,1,在建：进度 1/3 ~ 2/3

@@ -204,6 +204,7 @@
 | `XWCore:World/Experience` | [BASE.Experience](BASE/经历.md) |
 | `XWCore:World/Family` | [LAND.Family](LAND/家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](YOG/神注视.md) |
+| `XWCore:World/GodSpecials` | [LAND.Districts](LAND/区域与建筑.md) |
 | `XWCore:World/Governor` | [LAND.Governor](LAND/王与城主.md) |
 | `XWCore:World/ImprovementContent` | [LAND.Improvements](LAND/改良.md) |
 | `XWCore:World/ImprovementTypes` | [LAND.Improvements](LAND/改良.md) |

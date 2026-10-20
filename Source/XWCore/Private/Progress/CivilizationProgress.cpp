@@ -198,6 +198,12 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
+	// 神的特色（3d-7）：跟着被替换的那种一起解锁
+	if (const FName Replaced = GetReplaced(Type, Id); !Replaced.IsNone() && Replaced != Id)
+	{
+		return IsUnlocked(Type, Replaced, Progress, Trees);
+	}
+
 	const FName Node = Trees.FindUnlockingNode(Type, Id);
 
 	// ⚠️ 没有任何节点提到它 = **锁着**，除非它在开局清单上（2026-09-26 反转）。

@@ -1,12 +1,21 @@
-﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里 None = 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；TechBonuses 每项写成「节点Id = Food 1」；地形 / 地貌 / 起伏 / 产出都写英文 Id；Effects 写改良给自己这一格的加成（效果骨架写法，只能 TileYield.*、只能用只看这一格的条件：地形、地貌、临河；3d-3b），例 TileYield.Production 1 | River；Tags 写功能标签与级别标签（Tier.I 远古 ~ Tier.IV 众神，由时代表 OpenTags 开放，开了才能建；3d-5）
+﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里 None = 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；TechBonuses 每项写成「节点Id = Food 1」；地形 / 地貌 / 起伏 / 产出都写英文 Id；Effects 写改良给自己这一格的加成（效果骨架写法，只能 TileYield.*、只能用只看这一格的条件：地形、地貌、临河；3d-3b），例 TileYield.Production 1 | River；UniqueTo / Replaces 写神的特色（只给主神是这条途径的文明，替换通用改良；新行只能加在末尾，改良 id 是表序，3d-7）；Tags 写功能标签与级别标签（Tier.I 远古 ~ Tier.IV 众神，由时代表 OpenTags 开放，开了才能建；3d-5）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass,Effects,Tags
-Farm,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,,TileYield.Production 1 | River,Food | Tier.I
-Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,,Production | Extractive | Tier.I
-Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Tier.I
-Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,,Production | Herding | Tier.I
-Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Gold | Hunting | Tier.I
-Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Tier.I
-LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,,,Production | Forestry | Tier.II
-FishingBoats,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Tier.I
-OilWell,Production 2,,,,,,Yes,Oil,,,,,,,,Production | Extractive | Tier.III
+Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass,Effects,Tags,UniqueTo,Replaces
+Farm,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,,TileYield.Production 1 | River,Food | Tier.I,,
+Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,,Production | Extractive | Tier.I,,
+Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Tier.I,,
+Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,,Production | Herding | Tier.I,,
+Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Gold | Hunting | Tier.I,,
+Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Tier.I,,
+LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,,,Production | Forestry | Tier.II,,
+FishingBoats,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Tier.I,,
+OilWell,Production 2,,,,,,Yes,Oil,,,,,,,,Production | Extractive | Tier.III,,
+NomadTents,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,,Production | Herding | Tier.I,Path.Yog,Pasture
+TideFishery,Food 2,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Tier.I,Path.Deep,FishingBoats
+BurnField,Food 2,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,-1,,,,,,TileYield.Production 1 | River,Food | Tier.I,Path.Ember,Farm
+WatchQuarry,,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Tier.I,Path.Gaze,Quarry
+SerpentDen,Gold 3,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,-1,,,,,,,Gold | Hunting | Tier.I,Path.Scale,Camp
+DreamGarden,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Tier.I,Path.Slumber,Plantation
+FrostMine,Production 2,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,,Production | Extractive | Tier.I,Path.Torpor,Mine
+HunterCamp,Gold 2 · Food 1,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Gold | Hunting | Tier.I,Path.Wind,Camp
+YellowFlowerField,Gold 2 · Culture 1,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Tier.I,Path.Yellow,Plantation

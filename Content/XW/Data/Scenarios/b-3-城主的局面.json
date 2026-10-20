@@ -2,6 +2,7 @@
  "Name": "b-3 城主的局面（b3）：甲城的下令人是城主甲王，甲二城没城主由王甲王代下；人全在城里，城自己的视野也看得见城边的乙兵（H-157）；能排圣地；买地有候选；不是占下那回合不列摧毁、不在动荡不列杀光、没在做项目不列停项目；没城墙，城出手列为做不了（CityCannotShoot）；放下圣地后能排神祠、能用信仰买神祠；没有英灵场不给打造部件",
  "Systems": ["DRIVE.Observation"],
  "Civs": 2,
+ "CivGods": { "0": "Path.Deep" },
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },

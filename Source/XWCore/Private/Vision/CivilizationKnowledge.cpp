@@ -265,7 +265,8 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
 	TSet<int32>& OutVisibleTiles,
-	const FCityRegistry* Cities)
+	const FCityRegistry* Cities,
+	const TMap<FCityHandle, int32>* CitySight)
 {
 	OutVisibleTiles.Reset();
 
@@ -278,9 +279,9 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 	TArray<int32> Spiral;
 
 	// 站在某一格上能看多远：站得高看得远
-	auto SeeFrom = [&](int32 Tile)
+	auto SeeFrom = [&](int32 Tile, int32 Extra)
 	{
-		int32 Radius = Params.BaseSightRadius;
+		int32 Radius = Params.BaseSightRadius + Extra;
 		switch (Truth.GetTile(Tile).Elevation)
 		{
 		case EElevationType::Hills:     Radius += Params.HillsSightBonus;    break;
@@ -302,7 +303,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 		{
 			continue;
 		}
-		SeeFrom(Person->TileIndex);
+		SeeFrom(Person->TileIndex, 0);
 	}
 
 	// 视野源二：这个文明的城（旧 H-157，2026-10-04 用户定丙）——城中心按站在那格的人算，本城的领土全部可见
@@ -317,7 +318,8 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 			{
 				continue;
 			}
-			SeeFrom(City->CenterTile);
+			const int32* Extra = CitySight ? CitySight->Find(CityHandle) : nullptr;
+			SeeFrom(City->CenterTile, Extra ? *Extra : 0);   // 城的视野加成（效果 VisionRadius：石瞳像，3d-7）
 			for (int32 TileIndex : City->OwnedTiles)
 			{
 				OutVisibleTiles.Add(TileIndex);
@@ -333,7 +335,8 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
-	const FCityRegistry* Cities)
+	const FCityRegistry* Cities,
+	const TMap<FCityHandle, int32>* CitySight)
 {
 	FCivilizationKnowledge* Entry = Knowledge.Find(Civilization);
 	if (!Entry)
@@ -342,7 +345,7 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	}
 
 	TSet<int32> VisibleTiles;
-	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities);
+	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities, CitySight);
 	Entry->ApplyExtraSights(Grid, CurrentTurn, VisibleTiles);   // 天穹之瞳（C-1d）
 
 	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
@@ -354,7 +357,8 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
-	const FCityRegistry* Cities)
+	const FCityRegistry* Cities,
+	const TMap<FCityHandle, int32>* CitySight)
 {
 	// 顺序确定：按注册表的槽位顺序遍历，不按 TMap 的哈希顺序 ——
 	// 后者在不同运行间可能不同，会破坏模拟的可复现性。
@@ -363,6 +367,6 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 
 	for (FCivilizationHandle Handle : Civilizations)
 	{
-		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities);
+		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities, CitySight);
 	}
 }

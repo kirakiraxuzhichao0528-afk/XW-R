@@ -215,8 +215,8 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 			{
 				if (const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement))
 				{
-					if (Def->Id == FName(TEXT("Mine"))
-						|| Def->Id == FName(TEXT("Quarry")))
+					if (XWImprovements::IsKind(Def, TEXT("Mine"))
+						|| XWImprovements::IsKind(Def, TEXT("Quarry")))
 					{
 						++Count;
 					}

@@ -114,12 +114,26 @@ namespace XWProgress
 	using FIsLaterTier = bool (*)(FName Id);
 	XWCORE_API void AddLaterTierCheck(EUnlockType Type, FIsLaterTier Check);
 	XWCORE_API bool IsLaterTier(EUnlockType Type, FName Id);
+
+	/**
+	 * 神的特色（3d-7）：特色内容替换同类通用的一种，跟着被替换的那种一起解锁。
+	 * 内容各自登记「这个 id 替换谁」（空 = 不替换），星位图不回头调它们。
+	 */
+	using FGetReplaced = FName (*)(FName Id);
+	XWCORE_API void AddReplacedLookup(EUnlockType Type, FGetReplaced Lookup);
+	XWCORE_API FName GetReplaced(EUnlockType Type, FName Id);
 }
 
 /** 在 .cpp 里用：`static FXWLaterTierRegistrar GReg(EUnlockType::Building, &IsLater);`（临时，3d-6） */
 struct XWCORE_API FXWLaterTierRegistrar
 {
 	FXWLaterTierRegistrar(EUnlockType Type, XWProgress::FIsLaterTier Check) { XWProgress::AddLaterTierCheck(Type, Check); }
+};
+
+/** 在 .cpp 里用：`static FXWReplacedRegistrar GReg(EUnlockType::Building, &GetReplaced);`（3d-7） */
+struct XWCORE_API FXWReplacedRegistrar
+{
+	FXWReplacedRegistrar(EUnlockType Type, XWProgress::FGetReplaced Lookup) { XWProgress::AddReplacedLookup(Type, Lookup); }
 };
 
 /** 在 .cpp 里用：`static FXWUnlockTargetRegistrar GReg(EUnlockType::Wonder, &WonderExists);` */

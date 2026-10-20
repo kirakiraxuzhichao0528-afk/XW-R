@@ -167,6 +167,7 @@ public:
 	 *
 	 * 视野源是它**在地图上**的人，和它的城：城中心按站在那格的人算，本城的领土全部可见（旧 H-157）。
 	 * 站得高看得远（丘陵/山脉加成）。Cities 为空时只算人。
+	 * CitySight：城中心额外加的视野半径（效果骨架 `VisionRadius`，3d-7，由调用方算好传进来；空 = 不加）。
 	 * ⏳ 尚未实现视线遮挡，见 FVisionParams 的说明。
 	 */
 	static void ComputeVisibleTiles(FCivilizationHandle Civilization,
@@ -175,7 +176,8 @@ public:
 		const FHexGrid& Grid,
 		const FVisionParams& Params,
 		TSet<int32>& OutVisibleTiles,
-		const FCityRegistry* Cities = nullptr);
+		const FCityRegistry* Cities = nullptr,
+		const TMap<FCityHandle, int32>* CitySight = nullptr);
 
 	/** 刷新一个文明的认知 */
 	void RefreshCivilization(FCivilizationHandle Civilization,
@@ -185,7 +187,8 @@ public:
 		const FHexGrid& Grid,
 		const FVisionParams& Params,
 		int32 CurrentTurn,
-		const FCityRegistry* Cities = nullptr);
+		const FCityRegistry* Cities = nullptr,
+		const TMap<FCityHandle, int32>* CitySight = nullptr);
 
 	/** 刷新所有文明的认知 */
 	void RefreshAll(const FEntityRegistry& Registry,
@@ -194,7 +197,8 @@ public:
 		const FHexGrid& Grid,
 		const FVisionParams& Params,
 		int32 CurrentTurn,
-		const FCityRegistry* Cities = nullptr);
+		const FCityRegistry* Cities = nullptr,
+		const TMap<FCityHandle, int32>* CitySight = nullptr);
 
 	friend FArchive& operator<<(FArchive& Ar, FKnowledgeSystem& System)
 	{

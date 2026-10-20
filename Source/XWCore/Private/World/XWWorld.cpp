@@ -1607,22 +1607,38 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 }
 
 
+/** 各城的视野加成（效果骨架 `VisionRadius`：石瞳像，3d-7）；只记不为 0 的；Civ 不空时只算这个文明的城 */
+static TMap<FCityHandle, int32> GatherCitySight(const FXWWorld& World, FCivilizationHandle Civ = FCivilizationHandle())
+{
+	TMap<FCityHandle, int32> Out;
+	World.GetCities().ForEachCity([&World, &Out, Civ](FCityHandle Handle, const FCity& City)
+	{
+		if (Civ.IsSet() && City.Civilization != Civ) { return; }
+		const int32 Extra = FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCity(Handle), TEXT("VisionRadius")).Apply(0.0f));
+		if (Extra != 0) { Out.Add(Handle, Extra); }
+	});
+	return Out;
+}
+
 void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const
 {
+	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	FKnowledgeSystem::ComputeVisibleTiles(
-		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities);
+		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
 }
 
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 {
+	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	Knowledge.RefreshCivilization(Civ, Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
 }
 
 void FXWWorld::RefreshAllKnowledge()
 {
+	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this);
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
 }
 
 // ---------------------------------------------------------------------------
@@ -1923,7 +1939,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 				if (Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Grassland) { Total.Add(EYieldType::Production, OpenProd); }
 				const FImprovementId Working = Tile.GetWorkingImprovement();   // 被破坏的不算
 				const FImprovementDef* Imp = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
-				if (Imp && (Imp->Id == Mine || Imp->Id == Quarry)) { Total.Add(EYieldType::Production, MineProd); }
+				if (XWImprovements::IsKind(Imp, Mine) || XWImprovements::IsKind(Imp, Quarry)) { Total.Add(EYieldType::Production, MineProd); }
 			}
 		}
 	}
@@ -2365,6 +2381,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ExternalGrowth,
 			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent"))   // 信条 · 新生（ER-6-11f b1）
 				+ XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）
+			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodKeepPct")).Percent,   // 效果骨架：蛇巢粮仓留一半（3d-7）
 			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
@@ -2601,7 +2618,9 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			if (!Person.IsMonster() && Handle != Adam) { Person.MaxMovement = ComputeMaxMovement(Person); }
 
 			// 信条 · 风的路径（ER-6-11g d）：本文明的人 +N，水上也加（先封顶 1 再加）
-			const float CreedMove = XWCreeds::GetEffect(*this, Person.Civilization, TEXT("PersonMovement"));
+			// 效果骨架 `Movement`（3d-7，猎风营：从本城出发的人 +1）一样加
+			const float CreedMove = XWCreeds::GetEffect(*this, Person.Civilization, TEXT("PersonMovement"))
+				+ (Person.IsMonster() ? 0.0f : XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f));
 			Person.MovementLeft = Person.MaxMovement + CreedMove;
 			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
 

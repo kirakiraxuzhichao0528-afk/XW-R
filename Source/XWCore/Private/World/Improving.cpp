@@ -97,6 +97,10 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	{
 		return EImproveResult::NotUnlocked;
 	}
+	if (!XWImprovements::IsAvailableTo(ImprovementId, Civ->Pathway))   // 神的特色（3d-7）：只给对应途径，被本国特色替换的通用改良不能建
+	{
+		return EImproveResult::NotUnlocked;
+	}
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 

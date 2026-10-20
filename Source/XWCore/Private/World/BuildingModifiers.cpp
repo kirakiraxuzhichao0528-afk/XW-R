@@ -3,6 +3,9 @@
 #include "World/BuildingModifiers.h"
 
 #include "Core/XWData.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/XWWorld.h"
@@ -32,12 +35,12 @@ namespace
 				if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: %s"), *Def.Id.ToString(), *Error)); }
 				Entries.Reset();
 			}
-			for (const FModifierEntry& E : Entries)   // 建筑现在只给所在城：效果的作用对象要是城
+			for (const FModifierEntry& E : Entries)   // 建筑给所在城，或从这座城出发的人（3d-7）：效果的作用对象要是城或人
 			{
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
-				if (OutErrors && Effect && Effect->Scope != EModifierScope::City)
+				if (OutErrors && Effect && Effect->Scope != EModifierScope::City && Effect->Scope != EModifierScope::Person)
 				{
-					OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: \"%s\" is not a city effect"), *Def.Id.ToString(), *E.Effect.ToString()));
+					OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: \"%s\" is not a city or person effect"), *Def.Id.ToString(), *E.Effect.ToString()));
 				}
 			}
 			Cache.Add(Def.Id, MoveTemp(Entries));
@@ -56,13 +59,26 @@ namespace
 		FBuildingModifierCheck() { XWData::RegisterCheck(TEXT("Buildings effects"), [](TArray<FString>& OutErrors) { Rebuild(&OutErrors); }); }
 	} GBuildingModifierCheck;
 
-	/** 提供方：读一座城时，这座城每栋楼的条目（按区域、楼的顺序，确定性） */
+	/** 读人时算哪座城（3d-7）：在城里 = 所在的城；在地图上 = 出发城（`FromCity`）；那座城要还是本国的 */
+	FCityHandle CityForPerson(const FXWWorld& World, FPersonHandle Handle)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { return FCityHandle(); }
+		const FCityHandle City = Person->IsOnMap() ? Person->FromCity : World.GetCities().GetCityOf(Handle);
+		const FCity* Found = World.GetCities().Find(City);
+		return Found && Found->Civilization == Person->Civilization ? City : FCityHandle();
+	}
+
+	/** 提供方：读一座城时，这座城每栋楼的条目；读一个人时，他那座城的楼给人的条目（按区域、楼的顺序，确定性） */
 	void ProvideBuildings(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
-		if (Target.Scope != EModifierScope::City || !Target.City.IsSet()) { return; }
+		const bool bPerson = Target.Scope == EModifierScope::Person;
+		const FCityHandle City = bPerson ? CityForPerson(World, Target.Person) : (Target.Scope == EModifierScope::City ? Target.City : FCityHandle());
+		if (!City.IsSet()) { return; }
+		const EModifierScope Want = bPerson ? EModifierScope::Person : EModifierScope::City;
 		const FDistrictRegistry& Districts = World.GetDistricts();
 		TArray<FDistrictHandle> Handles;
-		Districts.GetDistrictsOf(Target.City, Handles);
+		Districts.GetDistrictsOf(City, Handles);
 		for (FDistrictHandle Handle : Handles)
 		{
 			const FDistrict* District = Districts.Find(Handle);
@@ -74,6 +90,8 @@ namespace
 				const FBuildingDef* Def = XWBuilding::Find(Building.Id);
 				for (const FModifierEntry& E : *List)
 				{
+					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+					if (Effect && Effect->Scope != Want) { continue; }
 					FModifierHit& Hit = Out.AddDefaulted_GetRef();
 					Hit.SourceKind = BuildingSourceKind;
 					Hit.SourceId = Building.Id;

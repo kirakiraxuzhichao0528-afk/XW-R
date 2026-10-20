@@ -2,6 +2,7 @@
 
 #include "World/Commands.h"
 #include "World/Era.h"
+#include "World/GodSpecials.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "World/Family.h"
@@ -504,18 +505,20 @@ namespace
 		return Order;
 	}
 
-	/** 按时代开放（3d-5）：建筑带的级别标签都开了才能排、才能买 */
-	bool IsBuildingOpen(const FXWWorld& World, const FProductionItem& Item)
+	/** 按时代开放（3d-5）：建筑带的级别标签都开了才能排、才能买；神的特色只给对应途径，被本国特色替换的通用楼不能排（3d-7） */
+	bool IsBuildingOpen(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
 		if (Item.Type == EProductionItemType::District) { return XWEra::AreTiersOpen(World, XWDistrict::GetTags(Item.DistrictType)); }   // 区域（3d-6）
 		if (Item.Type != EProductionItemType::Building) { return true; }
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
+		const FCity* Owner = World.GetCities().Find(City);
+		if (Def && !XWGodSpecials::IsBuildingAvailable(World, Owner ? Owner->Civilization : FCivilizationHandle(), Def->Id)) { return false; }
 		return !Def || XWEra::AreTiersOpen(World, Def->Tags);
 	}
 
 	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
-		if (!IsBuildingOpen(World, Item)) { return FromProduction(EProductionResult::NotUnlocked); }
+		if (!IsBuildingOpen(World, City, Item)) { return FromProduction(EProductionResult::NotUnlocked); }
 		return FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
 			World.DistrictParams, World.GetEntities(), World.GetTrees()));
 	}
@@ -548,7 +551,7 @@ namespace
 			if (!Civ || Civ->GetTreasury(Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? Civ->GetTreasury(Yield) : 0.0f))); }
 			return Ok();
 		}
-		if (!IsBuildingOpen(World, MakeProductionItem(World, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
+		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
 	}

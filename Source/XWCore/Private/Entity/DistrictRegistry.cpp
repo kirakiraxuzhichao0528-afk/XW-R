@@ -432,7 +432,7 @@ bool FDistrictRegistry::AddBuilding(FDistrictHandle Handle, FName BuildingId)
 bool FDistrictRegistry::RemoveBuilding(FDistrictHandle Handle, FName BuildingId)
 {
 	FDistrict* District = Districts.Find(Handle);
-	if (!District || !District->HasBuilding(BuildingId))
+	if (!District || !District->FindBuilding(BuildingId))
 	{
 		return false;
 	}

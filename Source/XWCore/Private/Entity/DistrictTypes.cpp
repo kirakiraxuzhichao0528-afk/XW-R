@@ -4,6 +4,13 @@
 #include "Core/XWData.h"
 #include "World/TileAppeal.h"
 #include "Core/XWText.h"
+#include "Entity/BuildingTypes.h"
+
+bool FDistrict::HasBuilding(FName Id) const
+{
+	return Buildings.ContainsByPredicate(
+		[Id](const FDistrictBuilding& B) { return XWBuilding::IsKind(B.Id, Id); });
+}
 
 const TCHAR* GetDistrictTypeName(EDistrictType Type)
 {

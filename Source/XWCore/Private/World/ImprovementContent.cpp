@@ -2,6 +2,7 @@
 
 #include "World/ImprovementTypes.h"
 #include "World/Era.h"
+#include "Entity/GodTypes.h"
 
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
@@ -33,7 +34,8 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
-			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags") };
+			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
+			TEXT("UniqueTo"), TEXT("Replaces") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -88,6 +90,12 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
+			D.UniqueTo = XWData::ParseIdCell(T, Row, TEXT("UniqueTo"));
+			D.Replaces = XWData::ParseIdCell(T, Row, TEXT("Replaces"));
+			if (D.UniqueTo.IsNone() != D.Replaces.IsNone())
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Replaces")) + TEXT(" UniqueTo and Replaces must be filled together"));
+			}
 
 			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）
 			FString EffectError;
@@ -98,6 +106,21 @@ namespace
 			}
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
+		}
+
+		// 神的特色替换的要是通用改良，一条途径同一种只替换一次（3d-7）
+		TSet<FString> Replaced;
+		for (const FImprovementDef& D : Out)
+		{
+			if (D.Replaces.IsNone()) { continue; }
+			const FImprovementDef* Base = Out.FindByPredicate([&D](const FImprovementDef& B) { return B.Id == D.Replaces; });
+			if (!Base || !Base->UniqueTo.IsNone())
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" replaces \"%s\" which is not a generic improvement"), ImprovementFile, *D.Id.ToString(), *D.Replaces.ToString()));
+			}
+			bool bAlready = false;
+			Replaced.Add(D.UniqueTo.ToString() + TEXT("/") + D.Replaces.ToString(), &bAlready);
+			if (bAlready) { OutErrors.Add(FString::Printf(TEXT("%s pathway \"%s\" replaces \"%s\" twice"), ImprovementFile, *D.UniqueTo.ToString(), *D.Replaces.ToString())); }
 		}
 
 		// ⚠️ TechBonuses 的节点不做跨表校验：挂的多是后面时代的节点
@@ -116,6 +139,14 @@ namespace
 	}
 	FXWLaterTierRegistrar GImprovementLaterTier(EUnlockType::Improvement, &IsImprovementLaterTier);
 
+	/** 神的特色跟着被替换的那种解锁（3d-7） */
+	FName GetImprovementReplaced(FName Id)
+	{
+		for (const FImprovementDef& D : ImprovementStorage()) { if (D.Id == Id) { return D.Replaces; } }
+		return FName();
+	}
+	FXWReplacedRegistrar GImprovementReplaced(EUnlockType::Improvement, &GetImprovementReplaced);
+
 	FXWDataTableRegistrar GImprovementTable(TEXT("Improvements"), [](TArray<FString>& OutErrors) { LoadImprovements(OutErrors); });
 	FXWTextRefreshRegistrar GImprovementText([]() { for (FImprovementDef& D : ImprovementStorage()) { D.DisplayName = XWData::Text(TEXT("Improvements"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
@@ -128,6 +159,10 @@ namespace
 			{
 				for (const FImprovementDef& D : ImprovementStorage())
 				{
+					if (!D.UniqueTo.IsNone() && !XWPantheonContent::FindPathway(D.UniqueTo))   // 神的特色：UniqueTo 要是途径（3d-7）
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" UniqueTo \"%s\" is not a pathway"), ImprovementFile, *D.Id.ToString(), *D.UniqueTo.ToString()));
+					}
 					for (FName Tag : D.Tags)   // 级别标签要是时代表开放的（3d-5）
 					{
 						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
@@ -188,13 +223,36 @@ FImprovementId FindId(FName Name)
 	return FImprovementId();
 }
 
+bool IsKind(const FImprovementDef* Def, FName Kind)
+{
+	return Def && (Def->Id == Kind || (!Kind.IsNone() && Def->Replaces == Kind));
+}
+
+bool IsKind(FImprovementId Id, FName Kind)
+{
+	return Id.IsValid() && IsKind(Find(Id), Kind);
+}
+
+bool IsAvailableTo(FName ImprovementId, FName Pathway)
+{
+	const FImprovementDef* Def = Find(ImprovementId);
+	if (!Def) { return true; }
+	if (!Def->UniqueTo.IsNone()) { return Def->UniqueTo == Pathway; }
+	if (Pathway.IsNone()) { return true; }
+	for (const FImprovementDef& Other : GetAll())
+	{
+		if (Other.UniqueTo == Pathway && Other.Replaces == ImprovementId) { return false; }
+	}
+	return true;
+}
+
 FName FindImprovementForResource(FName ResourceName)
 {
 	// ⚠️ 按表的顺序取第一个能配的 —— 确定性，不按哈希。
-	//    ⭐ 一种资源配一种改良，所以先遇到的就是答案。
+	//    ⭐ 一种资源配一种通用改良，所以先遇到的就是答案（神的特色不算，3d-7）。
 	for (const FImprovementDef& Def : GetAll())
 	{
-		if (Def.Improves(ResourceName))
+		if (Def.Improves(ResourceName) && Def.Replaces.IsNone())
 		{
 			return Def.Id;
 		}
@@ -213,9 +271,9 @@ namespace
 		const FImprovementDef* Def = XWImprovements::Find(Id);
 		if (!Def) { return false; }
 
-		return Def->Id == FName(TEXT("Mine"))
-			|| Def->Id == FName(TEXT("Quarry"))
-			|| Def->Id == FName(TEXT("OilWell"));
+		return XWImprovements::IsKind(Def, TEXT("Mine"))
+			|| XWImprovements::IsKind(Def, TEXT("Quarry"))
+			|| XWImprovements::IsKind(Def, TEXT("OilWell"));
 	}
 
 	FXWAppealExtractiveRegistrar GAppealExtractive(&IsExtractiveImprovementForAppeal);

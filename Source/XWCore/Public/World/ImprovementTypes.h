@@ -77,6 +77,10 @@ struct FImprovementDef
 	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放，开了才能建；3d-5） */
 	TArray<FName> Tags;
 
+	/** 神的特色（3d-7）：只给主神是这条途径的文明（途径 Id；空 = 通用），替换通用改良 Replaces（那个文明就不能再建被替换的那种） */
+	FName UniqueTo;
+	FName Replaces;
+
 	/** 建它要几回合。⏳ 占位数值 */
 
 	/** 允许的基础地形。空 = 不限 */
@@ -172,6 +176,13 @@ namespace XWImprovements
 	XWCORE_API const FImprovementDef* Find(FImprovementId Id);
 	XWCORE_API const FImprovementDef* Find(FName Name);
 	XWCORE_API FImprovementId FindId(FName Name);
+
+	/** 这种改良是不是这一种：Id 相同，或它是替换这一种的神的特色（3d-7；相邻加成、信条、神迹按这个认） */
+	XWCORE_API bool IsKind(const FImprovementDef* Def, FName Kind);
+	XWCORE_API bool IsKind(FImprovementId Id, FName Kind);
+
+	/** 主神是这条途径的文明能不能用这种改良（3d-7）：特色只给对应途径；被本国特色替换的通用改良不能用（不管解锁、时代） */
+	XWCORE_API bool IsAvailableTo(FName ImprovementId, FName Pathway);
 
 	/**
 	 * ⭐ 这块地上的资源，该由哪种改良来配。

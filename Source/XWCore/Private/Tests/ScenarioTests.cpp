@@ -2556,11 +2556,14 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("Effect"))
 		{
-			// 效果骨架在这座城上合起来的值（3d-6）：{"Check":"Effect","City":"甲城","Effect":"DivinityRecovery","Value":60}，±0.001
+			// 效果骨架在这座城上合起来的值（3d-6）：{"Check":"Effect","City":"甲城","Effect":"DivinityRecovery","Value":60}，±0.001；百分比叠法的效果比百分数（3d-7）
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			if (!City) { Run.Fail(Index, TEXT("Effect city does not exist")); return; }
 			const FString Effect = S.GetStringField(TEXT("Effect"));
-			const float Got = XWModifiers::Apply(Run.World, FModifierTarget::OfCity(*City), FName(*Effect), 0.0f);
+			const FModifierEffectDef* EffectDef = XWModifiers::FindEffect(FName(*Effect));
+			const float Got = EffectDef && EffectDef->Stack == EModifierStack::Percent
+				? XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), FName(*Effect)).Percent
+				: XWModifiers::Apply(Run.World, FModifierTarget::OfCity(*City), FName(*Effect), 0.0f);
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("Effect %s expected %.3f, got %.3f"), *Effect, Want, Got)); }
 		}
