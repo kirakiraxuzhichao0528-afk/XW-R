@@ -85,7 +85,8 @@ namespace
 			TEXT("Percent"), TEXT("CountMisses"), TEXT("IgnoreEvasion"), TEXT("OnPicked"),
 			TEXT("PickRange"), TEXT("SameSkillOnly"), TEXT("DamageSkillsOnly"),
 			TEXT("TwoBranches"), TEXT("Unlimited"), TEXT("HitChance"), TEXT("MinAttackRange"), TEXT("Skill"),
-			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount") };
+			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount"),
+			TEXT("OfTriggerDamage"), TEXT("GrowPerRound"), TEXT("ChanceGrowEvery"), TEXT("ChanceGrow") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -162,7 +163,7 @@ namespace
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
-				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus") };
+				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -180,6 +181,7 @@ namespace
 			else if ((*CondObj)->TryGetNumberField(TEXT("Branch"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("AttackRangeAbove"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
+			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（目下无活物；4e-2a）
 			else if ((*CondObj)->TryGetStringField(TEXT("ChosenHasStatus"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("SourceWithin"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("FirstBattleRounds"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
@@ -253,6 +255,17 @@ namespace
 		if (O.TryGetBoolField(TEXT("UntilCasterNextTurn"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
 		if (O.TryGetBoolField(TEXT("IgnoreDefense"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
 		if (O.TryGetNumberField(TEXT("DecayPerHit"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
+		// 第 4 步 4e-2a（领域）：数值按触发那一下伤害的比例；数值每交战回合涨；几率每生效 N 次涨
+		if (O.TryGetBoolField(TEXT("OfTriggerDamage"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfTriggerDamage; }
+		if (O.TryGetNumberField(TEXT("GrowPerRound"), Number)) { Op.Growth = EValueGrowth::PerRound; Op.GrowthTarget = EGrowthTarget::Magnitude; Op.GrowthStep = (float)Number; }
+		if (O.TryGetNumberField(TEXT("ChanceGrowEvery"), Number))
+		{
+			Op.Growth = EValueGrowth::PerNTriggers;
+			Op.GrowthTarget = EGrowthTarget::Probability;
+			Op.GrowthEvery = FMath::Max(1, (int32)Number);
+			if (O.TryGetNumberField(TEXT("ChanceGrow"), Number)) { Op.GrowthStep = (float)Number; }
+			else { OutErrors.Add(Where + TEXT(" ChanceGrowEvery needs ChanceGrow")); }
+		}
 		for (const TCHAR* Key : { TEXT("OnSuccess"), TEXT("OnTick"), TEXT("OnPicked") })
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Then = nullptr;
@@ -368,9 +381,9 @@ namespace
 						OutErrors.Add(FString::Printf(TEXT("%s missing effects for \"%s\" (%s)"), File, *Skill.Name, *Skill.Id.ToString()));
 					}
 				}
-				for (const FSignatureSkillDef& Sig : XWSignatureSkills::GetAll())   // 每条神赐术式也要有（可以只写待接）
+				for (const FSignatureSkillDef& Sig : XWSignatureSkills::GetAll())   // 每条神赐术式、神赐领域也要有（可以只写待接；领域 4e-2a 起）
 				{
-					if (Sig.IsReservedForPathway() && Sig.Kind != ESkillKind::Domain && !Have.Contains(Sig.Id))
+					if (Sig.IsReservedForPathway() && !Have.Contains(Sig.Id))
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s missing effects for god skill \"%s\" (%s)"), File, *Sig.Name, *Sig.Id.ToString()));
 					}

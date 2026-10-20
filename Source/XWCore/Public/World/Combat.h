@@ -253,6 +253,9 @@ namespace XWCombat
 	/** 回合结束（ER-6-11g c6）：对交战中、身上有监听「回合结束」触发器的人派发（雪刃近身） */
 	XWCORE_API void DispatchRoundEnd(FXWWorld& World);
 
+	/** 回合开始（第 4 步 4e-2a）：交战中、站着的人身上监听「每回合开始」的触发器跑（领域：涨潮不退、无醒之梦……） */
+	XWCORE_API void DispatchRoundBegin(FXWWorld& World);
+
 	// 交战第几回合在「交战状态与数值」：`XWBattleState::GetEngagedRound`（解耦 J7）
 
 	/**

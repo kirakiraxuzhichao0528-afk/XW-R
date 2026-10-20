@@ -2,8 +2,6 @@
 # 写在代码里的内容：途径与术式、特质、状态、人名音节、默认名字等（日语版 T-5c 起；结构留在代码，文字按 Id 进表）
 God.Deep.AncientCiv,伊哈·恩斯雷
 God.Deep.AngelWord,渊
-God.Deep.Domain.Effect,本场战斗中，我军全体每回合有 80% 几率恢复兵力（恢复率 90%，受智力影响）
-God.Deep.Domain.Name,涨潮不退
 God.Deep.Flavor,深海的父亲，涨落的主人，血里有海的潮汐之神
 God.Deep.God,达贡
 God.Deep.Mythic.Effect,展开期间：自身受到的所有伤害 -40%；每次受到伤害后对伤害来源反击（伤害率 150%）；每回合开始时恢复神性上限 10% 的兵力
@@ -32,8 +30,6 @@ God.Deep.WingName,鳍翼
 
 God.Ember.AncientCiv,福马尔哈特
 God.Ember.AngelWord,炎
-God.Ember.Domain.Effect,每回合开始时为我军群体叠 2 层【格挡】；受到伤害前消耗 1 层令该次伤害降低 10%（受智力影响）；格挡生效后有 50% 几率令敌军单体陷入燃烧（伤害率 150%，受智力影响）持续 1 回合，并使其后续受本领域的燃烧伤害率 +80%，可叠加至战斗结束
-God.Ember.Domain.Name,星火不熄
 God.Ember.Flavor,熄灭之后仍在烧的那一簇，从不回头的余烬之主
 God.Ember.God,克图格亚
 God.Ember.Mythic.Effect,展开期间：敌军全体每回合开始时陷入燃烧（伤害率 200%，受智力影响），且该燃烧无法被移除
@@ -62,8 +58,6 @@ God.Ember.WingName,灰翼
 
 God.Gaze.AncientCiv,斯特雷戈伊卡瓦尔
 God.Gaze.AngelWord,石
-God.Gaze.Domain.Effect,战斗中每回合，已行动的敌军群体受到伤害后，有 50% 几率（受智力影响）令目标力量、耐力、智力、敏捷各下降 6 点，重复两次，每次概率独立判定，可叠加至战斗结束
-God.Gaze.Domain.Name,目下无活物
 God.Gaze.Flavor,不必动手的那一位，被它看着的东西会慢下来，石瞳之主
 God.Gaze.God,格赫罗斯
 God.Gaze.Mythic.Effect,展开期间：敌军全体四维每回合开始时各 -8%，可叠加至战斗结束
@@ -92,8 +86,6 @@ God.Gaze.WingName,石翼
 
 God.Scale.AncientCiv,瓦卢西亚
 God.Scale.AngelWord,蜕
-God.Scale.Domain.Effect,本场战斗中，我军全体受到伤害时有 50% 几率恢复兵力（恢复率 68%，受智力影响）；该效果每生效 3 次后，生效几率 +5%，可叠加
-God.Scale.Domain.Name,旧皮尽褪
 God.Scale.Flavor,舍下一层才能往前的那一位，永远在换皮的褪鳞之神
 God.Scale.God,伊格
 God.Scale.Mythic.Effect,展开期间：自身每回合开始时移除全部有害效果；自身受到的所有伤害 -35%
@@ -122,8 +114,6 @@ God.Scale.WingName,膜翼
 
 God.Slumber.AncientCiv,拉莱耶
 God.Slumber.AngelWord,寐
-God.Slumber.Domain.Effect,战斗中，使敌军全体智力降低 6%，此效果每回合叠加一次；并在前 3 回合使敌军群体陷入沉默状态，无法发动主动术式
-God.Slumber.Domain.Name,无醒之梦
 God.Slumber.Flavor,海底的沉眠者，梦境的执笔人，醒来即末日的沉梦之主
 God.Slumber.God,克苏鲁
 God.Slumber.Mythic.Effect,展开期间：敌军全体每回合开始时有 50% 几率陷入眩晕；敌军全体智力 -25%
@@ -156,8 +146,6 @@ God.Title.Priest,{Word}司祭
 
 God.Torpor.AncientCiv,恩盖伊
 God.Torpor.AngelWord,寒
-God.Torpor.Domain.Effect,战斗开始后前 2 回合，使敌军群体无法进行普通攻击；此效果结束后，对敌军全体发动一次强力策略攻击（伤害率 215%，受智力影响），造成的伤害无视闪避
-God.Torpor.Domain.Name,万物噤声
 God.Torpor.Flavor,停在冰里的那一位，睡着的时间不算时间，久蛰之主
 God.Torpor.God,察陶古亚
 God.Torpor.Mythic.Effect,展开期间：敌军全体敏捷 -50%；每回合开始时有 40% 几率被跳过行动
@@ -188,8 +176,6 @@ God.TraitNumbered,{Name}·其{Index}
 
 God.Wind.AncientCiv,波瑞亚
 God.Wind.AngelWord,疾
-God.Wind.Domain.Effect,前 3 回合，我军全体敏捷属性提高 12（受智力影响），并使其每回合有 70% 几率可以进行两次普通攻击
-God.Wind.Domain.Name,风起无阻
 God.Wind.Flavor,走在风里的猎手，留不下脚印的那一位，追上即终结的步风之主
 God.Wind.God,伊塔库亚
 God.Wind.Mythic.Effect,展开期间：自身每回合额外行动两次；自身普通攻击必定触发追击
@@ -218,8 +204,6 @@ God.Wind.WingName,风翼
 
 God.Yellow.AncientCiv,卡尔克萨
 God.Yellow.AngelWord,黄
-God.Yellow.Domain.Effect,我军全体施加的策略伤害在生效时，会对目标相邻的敌军额外造成一次策略伤害（伤害率为原伤害率的 15%，受智力影响）；此比例每回合结束时额外提升 5%（受智力影响），可叠加，持续至战斗结束
-God.Yellow.Domain.Name,回声不绝
 God.Yellow.Flavor,不可名状者的名字，读过一次就再也放不下的黄印之主
 God.Yellow.God,哈斯塔
 God.Yellow.Mythic.Effect,展开期间：自身每次造成伤害后立刻再发动一次同源攻击（每回合最多 3 次）；自身造成的所有伤害 +30%
@@ -248,8 +232,6 @@ God.Yellow.WingName,褴褛之翼
 
 God.Yog.AncientCiv,亚狄斯
 God.Yog.AngelWord,智
-God.Yog.Domain.Effect,本场战斗中，使敌军全体力量、耐力、智力、敏捷各降低 15%（受智力影响）；并使我军全体主动术式距离 +1
-God.Yog.Domain.Name,万门之庭
 God.Yog.Flavor,一切门扉的看守者，一切道路的终点，无处不在的门之钥
 God.Yog.God,犹格索托斯
 God.Yog.Mythic.Effect,展开期间：自身攻击距离与术式距离视为全场，且每回合额外行动一次；敌军全体攻击距离 -1、四维 -12%

@@ -352,6 +352,8 @@ PersonPanel.Downed,倒れている
 PersonPanel.Elite,精鋭（自分で行動）
 PersonPanel.EnterCity,都市に入る
 PersonPanel.GodSkillFixed,神賜術式。替えられない
+PersonPanel.DomainFixed,神賜領域。替えられない
+PersonPanel.DomainDeployed,神賜領域。展開中
 PersonPanel.GoingBlocked,{Tile} 番のマスへ向かう · {Reason}
 PersonPanel.GoingTurns,{Tile} 番のマスへ向かう · あと {Turns} ターン
 PersonPanel.Health,神性 {Divinity} · 負傷兵 {Wounded}

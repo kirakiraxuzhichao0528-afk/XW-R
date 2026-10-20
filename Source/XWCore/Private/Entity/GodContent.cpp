@@ -252,22 +252,6 @@ const TArray<FPathwayDef>& GetPathways()
 				Recast(EOpTarget::Self, TEXT("RandomActiveOnField"), EOpFlags::IgnoreRange),
 			};
 
-			// ⭐ 照搬率土 `魏武之世`（id 200023）的**「主动战法距离 +1」版本**。
-			//    ⚠️ 原页面把两个版本并排放（另一版是「攻击距离 +1」），用户选了这一版。
-			//    ⭐ 原始：S / 指挥 / 距 5 / 敌军群体 3 目标 / 发动 `--` / 15% 受谋略影响。
-			D.Domain = Skill(
-				TEXT("Skill.Yog.Domain"), XWText::Ptr(TEXT("God.Yog.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Yog.Domain.Effect")));
-
-			D.Domain.Ops = {
-				Flag(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("AllAttributes"), -0.15f),
-					 EOpFlags::PersistToEnd),
-				Flag(ModifyRange(EOpTarget::AllyGroup, +1, TEXT("SkillRange")),
-					 EOpFlags::PersistToEnd),
-			};
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yog.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yog.Saint1.Name")), XWText::Ptr(TEXT("God.Yog.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Yog.Saint2.Name")),
@@ -353,24 +337,6 @@ const TArray<FPathwayDef>& GetPathways()
 				ApplyStatus(EOpTarget::EnemyGroup, TEXT("ControlGroup.StunBerserkDisarmSilence"), 0.0f, 2),
 			};
 
-			// ⭐ 照搬 `明其虚实`（200737）：S / **自带** / 指挥 / 距 5 /
-			//    敌军群体 2 目标 / 不掷
-			// ⚠️ 原先选的是 `反计之策`（拆解），同上换掉。
-			//    ⭐ 换来的这条**更贴**：它多了「每回合叠加的智力侵蚀」——**越睡越深**。
-			D.Domain = Skill(
-				TEXT("Skill.Slumber.Domain"), XWText::Ptr(TEXT("God.Slumber.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Slumber.Domain.Effect")));
-
-			D.Domain.Ops = {
-				Flag(Grow(ModifyAttribute(EOpTarget::EnemyGroup, TEXT("Intelligence"), -0.06f),
-						  EValueGrowth::PerRound, -0.06f),
-					 EOpFlags::PersistToEnd),
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Silence")),
-				   EOpCondition::RoundAtMost, 3.0f),
-			};
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Slumber.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint1.Name")), XWText::Ptr(TEXT("God.Slumber.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint2.Name")), XWText::Ptr(TEXT("God.Slumber.Saint2.Effect")));
@@ -440,35 +406,6 @@ const TArray<FPathwayDef>& GetPathways()
 				Flag(Stacks(ModifyDamageTaken(EOpTarget::AttackTarget, +0.20f), 3),
 					 EOpFlags::PersistToEnd),
 			};
-
-			// ⭐ 照搬 `其徐如林`（200282）：S / **自带** / 指挥 / 距 5 /
-			//    我军全体 / 不掷
-			// ⚠️ 原先选的是 `正始之变`，⭐ 但那一条是**兑换**来的，不是自带 —— 换掉。
-			//    ⭐⭐ 换来的这条正好补上黄印的另一半：主技能是**叠印**（重复），
-			//       领域是**传染**（溢到相邻）——「读过它名字的人会不停重复它，
-			//       而且会传给旁边的人」。
-			D.Domain = Skill(
-				TEXT("Skill.Yellow.Domain"), XWText::Ptr(TEXT("God.Yellow.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::AllyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Yellow.Domain.Effect")));
-
-			// ⭐ 「我军策略伤害生效时溢到相邻」= 挂一个触发器。
-			//    ⚠️ `Filter=Strategy` 就是缺口 ⑦ 要的**事件过滤器**。
-			//    ⚠️ 子指令的数值来自**触发它的那次伤害**（缺口：数值来源）。
-			{
-				FEffectOp Spill = Flag(Damage(EOpTarget::Adjacent, 0.15f),
-									   EOpFlags::IsStrategy);
-				Spill.Source = EMagnitudeSource::PercentOfTriggerDamage;
-
-				FEffectOp T = Trigger(EOpTarget::AllyGroup,
-					(uint8)EBattleEvent::DamageApplied, { Spill },
-					ETriggerCountUnit::PerDamageEvent);
-				T.Filter = EDamageFilter::Strategy;
-				T.Flags |= EOpFlags::PersistToEnd;
-
-				D.Domain.Ops = { Grow(T, EValueGrowth::PerRound, +0.05f) };
-			}
 
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yellow.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint1.Name")),
@@ -552,20 +489,6 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::IsStrategy | EOpFlags::PersistToEnd),
 			};
 
-			// ⭐ 照搬 `洛水佳人`（200015）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
-			D.Domain = Skill(
-				TEXT("Skill.Deep.Domain"), XWText::Ptr(TEXT("God.Deep.Domain.Name")),
-				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Deep.Domain.Effect")));
-
-			{
-				FEffectOp H = If(Heal(EOpTarget::AllyGroup, 0.90f),
-								 EOpCondition::Chance, 0.80f);
-				H.ListenEvent = (uint8)EBattleEvent::RoundBegin;   // ⭐ 缺口 ⑧：说清挂哪个节点
-				D.Domain.Ops = { H };
-			}
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Deep.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Deep.Saint1.Name")), XWText::Ptr(TEXT("God.Deep.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Deep.Saint2.Name")), XWText::Ptr(TEXT("God.Deep.Saint2.Effect")));
@@ -648,25 +571,6 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::Chance, 0.50f),
 			};
 
-			// ⭐ 照搬 `其疾如风`（200027）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
-			// ⚠️ 原文「敏捷 +41」是率土量纲（四维 100~300），本作 1~120 ——
-			//    ⭐ 用户 2026-09-20 定重算为 **+12**（约等于凡人中位四维的一倍）。
-			D.Domain = Skill(
-				TEXT("Skill.Wind.Domain"), XWText::Ptr(TEXT("God.Wind.Domain.Name")),
-				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Wind.Domain.Effect")));
-
-			D.Domain.Ops = {
-				// ⚠️ +12 是**点数**不是百分比 —— ⭐ 所以 `Source = Literal`
-				If(ModifyAttribute(EOpTarget::AllyGroup, TEXT("Agility"), +12.0f,
-								   EMagnitudeSource::Literal),
-				   EOpCondition::RoundAtMost, 3.0f),
-				If(If(ExtraAction(EOpTarget::AllyGroup, 1, TEXT("BasicAttack")),
-					  EOpCondition::RoundAtMost, 3.0f),
-				   EOpCondition::Chance, 0.70f),
-			};
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Wind.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Wind.Saint1.Name")), XWText::Ptr(TEXT("God.Wind.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Wind.Saint2.Name")), XWText::Ptr(TEXT("God.Wind.Saint2.Effect")));
@@ -745,38 +649,6 @@ const TArray<FPathwayDef>& GetPathways()
 				If(ApplyStatus(EOpTarget::Adjacent, TEXT("Burn.Ember"), 2.70f, 1),
 				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember")),
 			};
-
-			// ⭐ 照搬 `疲兵沮意`（200264）：S / 指挥 / 距 5 / 我军群体 / 不掷
-			D.Domain = Skill(
-				TEXT("Skill.Ember.Domain"), XWText::Ptr(TEXT("God.Ember.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::AllyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Ember.Domain.Effect")));
-
-			// ⭐⭐ 三段：每回合叠避锐 → 受伤前花掉一层减伤 → 花掉那一刻点火。
-			//    ⚠️ 第三段监听 `StatusConsumed` —— ⭐ 那正是缺口 ⑥ 加的节点之一。
-			{
-				FEffectOp Stack = ApplyStatus(EOpTarget::AllyGroup, TEXT("Block"), 0.0f, 1);
-				Stack.Count = 2;
-				Stack.ListenEvent = (uint8)EBattleEvent::RoundBegin;
-
-				FEffectOp Soak = Trigger(EOpTarget::AllyGroup,
-					(uint8)EBattleEvent::BeforeDamage,
-					{
-						ConsumeStatus(EOpTarget::Self, TEXT("Block"), 1),
-						ModifyDamageTaken(EOpTarget::Self, -0.10f),
-					});
-				Soak = If(Soak, EOpCondition::SelfHasStatus, 0.0f, TEXT("Block"));
-
-				FEffectOp Ignite = Trigger(EOpTarget::Self,
-					(uint8)EBattleEvent::StatusConsumed,
-					{ ApplyStatus(EOpTarget::EnemySingle, TEXT("Burn.Spark"), 1.50f, 1) });
-				Ignite.Tag = TEXT("Block");
-				Ignite = If(Ignite, EOpCondition::Chance, 0.50f);
-				Ignite = Grow(Ignite, EValueGrowth::PerCast, +0.80f);
-
-				D.Domain.Ops = { Stack, Soak, Ignite };
-			}
 
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Ember.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Ember.Saint1.Name")), XWText::Ptr(TEXT("God.Ember.Saint1.Effect")));
@@ -857,30 +729,6 @@ const TArray<FPathwayDef>& GetPathways()
 				ApplyStatus(EOpTarget::EnemyGroup, TEXT("Silence"), 0.0f, 1),
 			};
 
-			// ⭐ 照搬 `白衣渡江`（200648）：S / **自带** / 指挥 / 距 5 /
-			//    敌军群体 2 目标 / 不掷
-			// ⚠️ 原先选的是 `战必断金`（拆解），同上换掉。
-			//    ⭐⭐ 换来的这条**更贴**：冻两回合，解冻那一下**总爆发** ——
-			//       冰封之后突然碎裂。
-			D.Domain = Skill(
-				TEXT("Skill.Torpor.Domain"), XWText::Ptr(TEXT("God.Torpor.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::EnemyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Torpor.Domain.Effect")));
-
-			// ⭐ 冻两回合 → 第 3 回合总爆发。⚠️ 爆发那一下**每场只来一次**。
-			D.Domain.Ops = {
-				// ⚠️⚠️ R23 这里写的是 `无法普攻` —— ⭐ 那是我随手编的同义词。
-				//    参照 §4-一 里它有**正名**：**怯战**（无法进行普通攻击）。
-				//    ⭐⭐ 2026-09-20 建状态定义表时当场逮到，
-				//       现在加载校验会拒绝表外的状态名。
-				If(ApplyStatus(EOpTarget::EnemyGroup, TEXT("Disarm")),
-				   EOpCondition::RoundAtMost, 2.0f),
-				If(Flag(Damage(EOpTarget::EnemyGroup, 2.15f),
-						EOpFlags::IsStrategy | EOpFlags::IgnoreEvasion | EOpFlags::OncePerBattle),
-				   EOpCondition::RoundAtLeast, 3.0f),
-			};
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Torpor.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint1.Name")), XWText::Ptr(TEXT("God.Torpor.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint2.Name")), XWText::Ptr(TEXT("God.Torpor.Saint2.Effect")));
@@ -946,24 +794,6 @@ const TArray<FPathwayDef>& GetPathways()
 				RemoveStatus(EOpTarget::AllyGroup, TEXT("Harmful")),
 				ApplyStatus(EOpTarget::AllyGroup, TEXT("Dodge"), 0.0f, 2),
 			};
-
-			// ⭐ 照搬 `皇裔流离`（200016）：S / 指挥 / 距 3 / 我军群体 3 目标 / 不掷
-			D.Domain = Skill(
-				TEXT("Skill.Scale.Domain"), XWText::Ptr(TEXT("God.Scale.Domain.Name")),
-				ESkillType::Command, 3, ETargetGroup::AllyGroup, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Scale.Domain.Effect")));
-
-			// ⚠️ 这一条的 `Grow` 长的是**概率**不是数值（缺口 ⑨）。
-			{
-				FEffectOp T = Trigger(EOpTarget::AllyGroup,
-					(uint8)EBattleEvent::DamageApplied,
-					{ Heal(EOpTarget::Self, 0.68f) });
-				T = If(T, EOpCondition::Chance, 0.50f);
-				T = Grow(T, EValueGrowth::PerNTriggers, +0.05f, 3, EGrowthTarget::Probability);
-				T.Flags |= EOpFlags::PersistToEnd;
-				D.Domain.Ops = { T };
-			}
 
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Scale.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Scale.Saint1.Name")), XWText::Ptr(TEXT("God.Scale.Saint1.Effect")));
@@ -1049,33 +879,6 @@ const TArray<FPathwayDef>& GetPathways()
 				};
 			}
 
-			// ⭐ 照搬 `缓师徐持`（200246）：S / 指挥 / 距 5 / 目标「自己」/ 不掷
-			// ⚠️ 原文「四维各下降 20 点」是率土量纲 ——
-			//    ⭐ 用户 2026-09-20 定重算为 **各 6 点**。
-			D.Domain = Skill(
-				TEXT("Skill.Gaze.Domain"), XWText::Ptr(TEXT("God.Gaze.Domain.Name")),
-				ESkillType::Command, 5, ETargetGroup::Self, 1.0f,
-				EScalingAttribute::Intelligence,
-				XWText::Ptr(TEXT("God.Gaze.Domain.Effect")));
-
-			// ⭐ 「已行动的敌军受伤后」→ 条件 `TargetHasActed`；
-			//    「重复两次，每次独立判定」→ `Count = 2`，⚠️ 条件逐次判。
-			{
-				FEffectOp T = Trigger(EOpTarget::EnemyGroup,
-					(uint8)EBattleEvent::DamageApplied,
-					// ⚠️⚠️ R23 这里写的是 `TriggerSource`（打人的那一个）——**错的**。
-				//    ⭐ 原文是「已行动的敌军受到伤害后，令**目标**属性下降」，
-				//       那个「目标」是**挨打的敌人**。⭐⭐ 写成来源的话它会去削自己人。
-				//    ⭐ 2026-09-20 翻异化时逮到，同一轮补了 `TriggerTarget`。
-				{ ModifyAttribute(EOpTarget::TriggerTarget, TEXT("AllAttributes"), -6.0f,
-									  EMagnitudeSource::Literal) });
-				T = If(T, EOpCondition::Chance, 0.50f);
-				T = If(T, EOpCondition::TargetHasActed);
-				T.Count = 2;
-				T.Flags |= EOpFlags::PersistToEnd;
-				D.Domain.Ops = { T };
-			}
-
 			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Gaze.Saint.Name"));
 			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint1.Name")), XWText::Ptr(TEXT("God.Gaze.Saint1.Effect")));
 			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint2.Name")), XWText::Ptr(TEXT("God.Gaze.Saint2.Effect")));
@@ -1137,10 +940,6 @@ const TArray<FPathwayDef>& GetPathways()
 				TEXT("pathway %s main skill \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.SignatureSkill.Name, *Why);
 
-			checkf(ValidateEffectOps(Def.Domain.Ops, Why),
-				TEXT("pathway %s domain \"%s\" has bad ops: %s"),
-				*Def.Id.ToString(), *Def.Domain.Name, *Why);
-
 			// ⭐ R24 起异化与神话形态也翻成了指令，⚠️ 一并校验 ——
 			//    不校验的话，那 36 条就是「写了但没人检查」的数据。
 			for (int32 E = 0; E < 3; ++E)
@@ -1168,7 +967,6 @@ const TArray<FPathwayDef>& GetPathways()
 			};
 
 			CheckTags(Def.SignatureSkill.Ops, TEXT("signature"));
-			CheckTags(Def.Domain.Ops,         TEXT("domain"));
 			CheckTags(Def.MythicForm.Ops,     TEXT("mythic form"));
 			for (int32 E = 0; E < 3; ++E)
 			{

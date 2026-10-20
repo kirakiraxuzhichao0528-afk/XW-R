@@ -204,6 +204,18 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 
 	const FXWWorld& World = *Ctx.World;
 
+	// 领域（第 4 步 4e-2a，用户定）：原文「N 个友方 / 敌人」一律范围内全部——以展开的人为中心、表里的距离（断崖距离）
+	if (Ctx.ChosenTargets.Num() == 0 && (Op.Target == EOpTarget::AllyGroup || Op.Target == EOpTarget::AllySingle
+		|| Op.Target == EOpTarget::EnemyGroup || Op.Target == EOpTarget::EnemySingle))
+	{
+		const FNeutralSkillDef* Def = XWEffectHost::FindSkill(Ctx.SkillId);
+		if (Def && Def->Kind == ESkillKind::Domain && Def->Range != INDEX_NONE)
+		{
+			CollectNearby(World, Ctx.Caster, Def->Range, Op.Target == EOpTarget::EnemyGroup || Op.Target == EOpTarget::EnemySingle, Out);
+			return;
+		}
+	}
+
 	switch (Op.Target)
 	{
 	case EOpTarget::Self:
@@ -344,7 +356,15 @@ namespace
 		{
 		case EOpCondition::Chance:
 			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果（场景可固定：`DebugOpRoll`）
-			bPass = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : Ctx.World->GetRandom(EXWRandom::Effects).GetFraction()) < C.Value;
+		{
+			// 几率随生效次数涨（旧皮尽褪：每生效 3 次 +5%；第 4 步 4e-2a）：按这个触发器已经触发过几次
+			float Chance = C.Value;
+			if (Op.Growth == EValueGrowth::PerNTriggers && Op.GrowthTarget == EGrowthTarget::Probability && Op.GrowthEvery > 0)
+			{
+				Chance += (Ctx.TriggerFireCount / Op.GrowthEvery) * Op.GrowthStep;
+			}
+			bPass = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : Ctx.World->GetRandom(EXWRandom::Effects).GetFraction()) < Chance;
+		}
 			break;
 
 		case EOpCondition::RoundAtLeast:
@@ -515,7 +535,10 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 	const FPerson* Caster = World.GetEntities().FindPerson(Ctx.Caster);
 	const FPerson* Victim = World.GetEntities().FindPerson(Target);
 
-	float Base = Op.Magnitude;
+	// 数值随交战回合涨（回声不绝：每回合 +5%；第 4 步 4e-2a）：按施法者的交战回合，第 1 回合不涨
+	const float Magnitude = Op.Growth == EValueGrowth::PerRound && Op.GrowthTarget == EGrowthTarget::Magnitude
+		? Op.Magnitude + Op.GrowthStep * FMath::Max(0, Ctx.Round - 1) : Op.Magnitude;
+	float Base = Magnitude;
 
 	switch (Op.Source)
 	{
@@ -523,7 +546,7 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 
 	case EMagnitudeSource::PercentOfTriggerDamage:
-		Base = Ctx.TriggerDamage * Op.Magnitude;
+		Base = Ctx.TriggerDamage * Magnitude;
 		break;
 
 	case EMagnitudeSource::PercentOfMaxTroops:

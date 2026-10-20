@@ -2,6 +2,7 @@
 
 #include "Game/XWDemoPlayerController.h"
 #include "World/BattleState.h"
+#include "World/SignatureSkills.h"
 #include "World/Spatial.h"
 
 #include "World/Chronicle.h"
@@ -3873,8 +3874,9 @@ void AXWDemoPlayerController::TickMapLabels()
 	for (const FWorldEvent& E : World->RecentEvents)
 	{
 		const bool bHit = E.Kind == EWorldEventKind::Attacked || E.Kind == EWorldEventKind::CityAttacked;
-		if (!bHit && E.Kind != EWorldEventKind::Downed && E.Kind != EWorldEventKind::Executed && E.Kind != EWorldEventKind::Rescued && E.Kind != EWorldEventKind::Evaded) { continue; }
-		const FString Key = FString::Printf(TEXT("%d|%d|%s|%s|%s"), E.Turn, (int32)E.Kind, *E.Person.ToString(), *E.Other.ToString(), *E.City.ToString());
+		const bool bDomain = E.Kind == EWorldEventKind::DomainDeployed || E.Kind == EWorldEventKind::DomainRetracted;   // 第 4 步 4e-2a
+		if (!bHit && !bDomain && E.Kind != EWorldEventKind::Downed && E.Kind != EWorldEventKind::Executed && E.Kind != EWorldEventKind::Rescued && E.Kind != EWorldEventKind::Evaded) { continue; }
+		const FString Key = FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), E.Turn, (int32)E.Kind, *E.Person.ToString(), *E.Other.ToString(), *E.City.ToString(), *E.Id.ToString());
 		const float* Seen = SeenEventAmounts.Find(Key);
 		const float Amount = bHit ? E.Amount : 1.0f;
 		if (Seen && *Seen >= Amount) { continue; }   // 看过了（挨打合并过的只飘多出来的那部分）
@@ -3898,6 +3900,15 @@ void AXWDemoPlayerController::TickMapLabels()
 		case EWorldEventKind::Executed: F.Text = XWText::Str(TEXT("Demo.FloatExecuted")); F.Color = XWColors::CinnabarHi; break;
 		case EWorldEventKind::Rescued:  F.Text = XWText::Str(TEXT("Demo.FloatRescued")); F.Color = XWColors::GoldHi; break;
 		case EWorldEventKind::Evaded:   F.Text = XWText::Str(TEXT("Demo.FloatEvaded")); F.Color = XWColors::Paper; break;
+		case EWorldEventKind::DomainDeployed:
+		case EWorldEventKind::DomainRetracted:
+		{
+			const FSignatureSkillDef* Domain = XWSignatureSkills::Find(E.Id);
+			F.Text = XWText::Fmt(E.Kind == EWorldEventKind::DomainDeployed ? TEXT("Demo.FloatDomainDeployed") : TEXT("Demo.FloatDomainRetracted"),
+				TEXT("Name"), FText::FromString(Domain ? Domain->Name : E.Id.ToString()));
+			F.Color = E.Kind == EWorldEventKind::DomainDeployed ? XWColors::GoldHi : XWColors::Paper;
+			break;
+		}
 		default:                        F.Text = FString::Printf(TEXT("-%.0f"), Delta); F.Color = XWColors::CinnabarHi; break;
 		}
 	}

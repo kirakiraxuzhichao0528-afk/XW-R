@@ -151,30 +151,30 @@ SignatureSkills.Skill.200014.Target,味方 3 人
 SignatureSkills.Skill.200014.Chance,—
 SignatureSkills.Skill.200014.Effect,展開から 2 ラウンド、味方が受けるすべてのダメージ −32%。その後 1 ラウンド、味方が与えるすべてのダメージ −50%。第 4 ラウンドから、自身が攻撃ダメージを与えるとその 35% の神性を取り戻す、解除まで
 SignatureSkills.Skill.200014.Scaling,被ダメージ軽減：耐久（原典）
-SignatureSkills.Skill.200015.Name,瑠璃浄瀾境
-SignatureSkills.Skill.200015.Target,味方 3 人
+SignatureSkills.Skill.200015.Name,退かぬ満ち潮
+SignatureSkills.Skill.200015.Target,範囲内の味方全員
 SignatureSkills.Skill.200015.Chance,—
-SignatureSkills.Skill.200015.Effect,展開中、味方は毎ラウンド 80% で負傷兵から取り戻す（回復率 90%）
+SignatureSkills.Skill.200015.Effect,展開中、毎ラウンド開始時、範囲内の味方それぞれが 80% で負傷兵から取り戻す（回復率 90%）
 SignatureSkills.Skill.200015.Scaling,知力（原典）
-SignatureSkills.Skill.200016.Name,流離血脈・不朽庭
-SignatureSkills.Skill.200016.Target,味方 3 人
+SignatureSkills.Skill.200016.Name,古き皮の脱ぎ尽くし
+SignatureSkills.Skill.200016.Target,範囲内の味方全員
 SignatureSkills.Skill.200016.Chance,—
-SignatureSkills.Skill.200016.Effect,展開中、味方がダメージを受けたとき 50% で取り戻す（回復率 68%）。3 回効くたびに確率 +5%、重なる
+SignatureSkills.Skill.200016.Effect,展開中、範囲内の味方がダメージを受けたとき 50% で取り戻す（回復率 68%）。一人ごとに 3 回効くたびに確率 +5%、重なる
 SignatureSkills.Skill.200016.Scaling,知力（原典）
-SignatureSkills.Skill.200023.Name,覇王枷鎖界
-SignatureSkills.Skill.200023.Target,敵 3 人
+SignatureSkills.Skill.200023.Name,万門の庭
+SignatureSkills.Skill.200023.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200023.Chance,—
-SignatureSkills.Skill.200023.Effect,展開中、敵の筋力 / 耐久 / 知力 / 敏捷 それぞれ −15%。味方の能動術式の距離 +1
+SignatureSkills.Skill.200023.Effect,展開中、範囲内の敵の筋力 / 耐久 / 知力 / 敏捷 それぞれ −15%。範囲内の味方の能動術式の距離 +1
 SignatureSkills.Skill.200023.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200027.Name,烈風迅雷域
-SignatureSkills.Skill.200027.Target,味方 3 人
+SignatureSkills.Skill.200027.Name,阻むもの無き風
+SignatureSkills.Skill.200027.Target,範囲内の味方全員
 SignatureSkills.Skill.200027.Chance,—
-SignatureSkills.Skill.200027.Effect,展開中、味方の敏捷 +4.1、毎ラウンド 70% で通常攻撃を 2 回できる
+SignatureSkills.Skill.200027.Effect,展開から 3 ラウンド、範囲内の味方の敏捷 +4.1、毎ラウンドそれぞれ 70% で通常攻撃を 2 回できる
 SignatureSkills.Skill.200027.Scaling,知力（原典）
-SignatureSkills.Skill.200246.Name,蝕骨遅暮獄
-SignatureSkills.Skill.200246.Target,自身
+SignatureSkills.Skill.200246.Name,眼下に生けるものなし
+SignatureSkills.Skill.200246.Target,範囲内の敵全員
 SignatureSkills.Skill.200246.Chance,—
-SignatureSkills.Skill.200246.Effect,展開中の毎ラウンド、すでに行動した敵がダメージを受けたあと、自身が 50% でその筋力 / 耐久 / 知力 / 敏捷 それぞれ −2.0。判定は 2 回、それぞれ独立、解除まで重なる
+SignatureSkills.Skill.200246.Effect,展開中、範囲内のすでに行動した敵がダメージを受けたあと、50% で筋力 / 耐久 / 知力 / 敏捷 それぞれ −2.0。判定は 2 回、それぞれ独立、解除まで重なる
 SignatureSkills.Skill.200246.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200254.Name,百毒連鎖・煉獄回廊
 SignatureSkills.Skill.200254.Target,範囲内の敵全員
@@ -196,10 +196,10 @@ SignatureSkills.Skill.200262.Target,範囲内の味方全員
 SignatureSkills.Skill.200262.Chance,—
 SignatureSkills.Skill.200262.Effect,展開時に「偽璽」を一つ立てる：味方が受けるすべてのダメージの 32% をそれが肩代わりする。展開の第 2 ラウンドから、毎ラウンド開始時に偽璽は前のラウンドに肩代わりしたダメージを自身に打ち返す。自身が受けるのはその 50% だけで、この割合は毎ラウンド +10%
 SignatureSkills.Skill.200262.Scaling,耐久（原典）
-SignatureSkills.Skill.200264.Name,卸甲沈淪境
-SignatureSkills.Skill.200264.Target,味方複数
+SignatureSkills.Skill.200264.Name,消えぬ星火
+SignatureSkills.Skill.200264.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200264.Chance,—
-SignatureSkills.Skill.200264.Effect,毎ラウンド開始時、味方複数に「卸力」を 2 層重ねる。ダメージを受ける前に 1 層消費してそのダメージ −10%。卸力が効いたあと 50% で敵一人を燃焼 150%、1 ラウンド、以後その敵がこの領域の燃焼から受けるダメージ率 +80%、解除まで重なる
+SignatureSkills.Skill.200264.Effect,展開時と毎ラウンド開始時、範囲内の味方それぞれに「卸力」を 2 層重ねる。ダメージを受ける前に 1 層消費してそのダメージ −10%。卸力が効いたあと 50% で範囲内の敵を燃焼 150%、1 ラウンド、燃えた敵は以後受ける継続ダメージ +80%、解除まで重なる
 SignatureSkills.Skill.200264.Scaling,知力（原典）
 SignatureSkills.Skill.200269.Name,明暗裁決庭
 SignatureSkills.Skill.200269.Target,範囲内の敵味方全員
@@ -216,10 +216,10 @@ SignatureSkills.Skill.200272.Target,自身
 SignatureSkills.Skill.200272.Chance,—
 SignatureSkills.Skill.200272.Effect,展開後、自身が受けるダメージ −50%。ダメージを 1 回受けるたびに、ダメージ源が受けるダメージ +8%、解除まで重なる
 SignatureSkills.Skill.200272.Scaling,与ダメージ上昇：耐久（原典）
-SignatureSkills.Skill.200282.Name,深林回響域
+SignatureSkills.Skill.200282.Name,絶えぬ谺
 SignatureSkills.Skill.200282.Target,範囲内の味方全員
 SignatureSkills.Skill.200282.Chance,—
-SignatureSkills.Skill.200282.Effect,味方の策略ダメージが効いたとき、対象の隣のマスの敵にもう一度与える（元のダメージ率の 15%）。この割合は毎ラウンド終了時に +5%、解除まで重なる
+SignatureSkills.Skill.200282.Effect,展開中、範囲内の味方の策略ダメージが効いたとき、対象の隣のマスの敵にもう一度与える（そのダメージの 15%）。この割合は毎ラウンド +5%
 SignatureSkills.Skill.200282.Scaling,知力（原典）
 SignatureSkills.Skill.200294.Name,龍鳳和鳴天
 SignatureSkills.Skill.200294.Target,範囲内の味方全員
@@ -241,15 +241,15 @@ SignatureSkills.Skill.200603.Target,敵 2 人
 SignatureSkills.Skill.200603.Chance,—
 SignatureSkills.Skill.200603.Effect,展開から 3 ラウンド、敵の攻撃と策略のダメージ −26%。その後 2 ラウンド混乱させる
 SignatureSkills.Skill.200603.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200648.Name,白衣潜渡・静黙江
-SignatureSkills.Skill.200648.Target,敵 2 人
+SignatureSkills.Skill.200648.Name,万物の沈黙
+SignatureSkills.Skill.200648.Target,範囲内の敵全員
 SignatureSkills.Skill.200648.Chance,—
-SignatureSkills.Skill.200648.Effect,展開から 2 ラウンド、敵を武装解除。第 3 ラウンドに範囲内の敵全員に策略攻撃 215%、ダメージ無効を無視
+SignatureSkills.Skill.200648.Effect,展開時、範囲内の敵を 2 ラウンド武装解除。展開 3 ラウンド目の開始時、範囲内の敵全員に策略攻撃 215%、ダメージ無効を無視
 SignatureSkills.Skill.200648.Scaling,知力（原典）
-SignatureSkills.Skill.200737.Name,虚実迷踪陣
-SignatureSkills.Skill.200737.Target,敵 2 人
+SignatureSkills.Skill.200737.Name,醒めぬ夢
+SignatureSkills.Skill.200737.Target,範囲内の敵全員
 SignatureSkills.Skill.200737.Chance,—
-SignatureSkills.Skill.200737.Effect,展開中、範囲内の敵全員の知力 −6%、毎ラウンド 1 層重なる。展開から 3 ラウンド、敵 2 人を沈黙
+SignatureSkills.Skill.200737.Effect,展開中、範囲内の敵の知力 −6%、毎ラウンド開始時にさらに 1 層重なる、解除まで。展開時、範囲内の敵を 3 ラウンド沈黙
 SignatureSkills.Skill.200737.Scaling,知力（対抗）
 SignatureSkills.Skill.200773.Name,金匱長生殿
 SignatureSkills.Skill.200773.Target,味方 3 人

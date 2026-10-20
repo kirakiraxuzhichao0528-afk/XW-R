@@ -358,6 +358,8 @@ PersonPanel.Downed,倒下
 PersonPanel.Elite,精英（自己行动）
 PersonPanel.EnterCity,进城
 PersonPanel.GodSkillFixed,神赐术式，不能换
+PersonPanel.DomainFixed,神赐领域，不能换
+PersonPanel.DomainDeployed,神赐领域，展开中
 PersonPanel.GoingBlocked,前往第 {Tile} 格 · {Reason}
 PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 回合
 PersonPanel.Health,神性 {Divinity} · 伤兵池 {Wounded}

@@ -80,7 +80,7 @@ namespace
 		Paths.Reset();
 		for (const FSignatureSkillDef& Def : Storage())
 		{
-			if (!Def.IsReservedForPathway() || Def.Kind == ESkillKind::Domain) { continue; }
+			if (!Def.IsReservedForPathway()) { continue; }   // 神赐领域也收（第 4 步 4e-2a：效果查术式、挑人认领域）
 			FNeutralSkillDef N;
 			N.Id = Def.Id;
 			N.Name = Def.Name;
@@ -246,6 +246,7 @@ void GetGodSkills(FName Pathway, TArray<const FNeutralSkillDef*>& Out)
 	const TArray<FNeutralSkillDef>& All = GodSkills();
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
+		if (All[I].Kind == ESkillKind::Domain) { continue; }   // 领域 4e-3 起才进晋升的 9 选 1
 		if (GodPathways()[I] == Pathway) { Out.Add(&All[I]); }
 	}
 }

@@ -5,6 +5,7 @@
 
 #include "World/Combat.h"
 #include "World/EffectHost.h"
+#include "World/Domains.h"
 #include "World/Modifiers.h"
 #include "World/Spatial.h"
 #include "World/Bonds.h"
@@ -41,6 +42,7 @@ namespace
 	const FName TagBerserk(TEXT("Berserk"));
 	const FName TagCombo(TEXT("Combo"));
 	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
+	const FName TagBlock(TEXT("Block"));   // 卸力（4e-2a）
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -423,6 +425,16 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		XWEvents::Note(World, MoveTemp(Evade));
 		return false;
 	}
+	// 卸力（第 4 步 4e-2a，星火不熄）：身上有就消耗一层，这一下伤害按它的值减；消耗之后对他派发「状态被消耗」
+	bool bBlocked = false;
+	if (Damage > 0.0f)
+	{
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner == B && E.Tags.Contains(TagBlock)) { Damage *= FMath::Clamp(1.0f - E.Magnitude, 0.0f, 1.0f); bBlocked = true; break; }
+		}
+		if (bBlocked) { World.Effects.ConsumeStacks(B, TagBlock, 1); }
+	}
 	if (OutDealt) { *OutDealt = Damage; }
 	const FPerson* Attacker = World.GetEntities().FindPerson(A);
 	const bool bByYog = Attacker && Attacker->Civilization.IsSet() && World.IsPlayerControlled(Attacker->Civilization);   // 开国者的注视保护不算（B-a）
@@ -484,6 +496,15 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 			}
 		}
 		World.Effects.Dispatch(World, EBattleEvent::AfterDamage, B, &Ctx);
+		// 伤害已落下（第 4 步 4e-2a，回声不绝）：对打人的那一个派发，他身上监听它的触发器跑
+		if (World.GetEntities().FindPerson(A)) { World.Effects.Dispatch(World, EBattleEvent::DamageApplied, A, &Ctx); }
+		if (bBlocked && World.GetEntities().FindPerson(B))
+		{
+			FEffectContext Used = Ctx;
+			Used.TriggerSource = A;
+			Used.TriggerTarget = B;
+			World.Effects.Dispatch(World, EBattleEvent::StatusConsumed, B, &Used);
+		}
 	}
 	return bDowned;
 }
@@ -612,6 +633,25 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 	return R.Executed;
 }
 
+void DispatchRoundBegin(FXWWorld& World)
+{
+	TArray<FPersonHandle> Owners;
+	for (const FEffectInstance& E : World.Effects.GetAll())
+	{
+		if (E.Trigger == EBattleEvent::RoundBegin) { Owners.AddUnique(E.Owner); }
+	}
+	const int32 Turn = World.GetCurrentTurn();
+	for (FPersonHandle H : Owners)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->IsStanding() || P->LastEngagedTurn == INDEX_NONE || Turn - P->LastEngagedTurn >= FMath::Max(1, World.CombatParams.DisengageTurns)) { continue; }
+		FEffectContext Ctx = MakeContext(World, H);
+		Ctx.TriggerSource = H;
+		Ctx.TriggerTarget = H;
+		World.Effects.Dispatch(World, EBattleEvent::RoundBegin, H, &Ctx);
+	}
+}
+
 void DispatchRoundEnd(FXWWorld& World)
 {
 	TArray<FPersonHandle> Owners;
@@ -724,6 +764,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	XWMissionary::Interrupt(World, ActorHandle, TEXT("Attacked"));   // 传教中出手就打断（ER-6-11e b）
 
 	if (const EAttackResult Ready = CheckActorReady(World, ActorHandle, Order); Ready != EAttackResult::Ok) { return Ready; }
+	XWDomains::Refresh(World);   // 领域的常驻效果按出手前的站位重算（第 4 步 4e-2a）
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
 	const bool bAsCity = Order.AsCity.IsSet();
 	World.Effects.ExpireAt(EExpireAnchor::SourceTurnBegin, ActorHandle);   // 「到施法者下次行动前」的效果到此为止（ER-6-11g c3a）

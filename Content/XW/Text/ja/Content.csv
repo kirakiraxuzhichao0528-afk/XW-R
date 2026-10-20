@@ -3,8 +3,6 @@
 
 God.Deep.AncientCiv,イハ＝ントレイ
 God.Deep.AngelWord,淵
-God.Deep.Domain.Effect,この戦闘中、味方全体は毎ラウンド 80% の確率で兵力を回復する（回復率 90%、知力の影響を受ける）
-God.Deep.Domain.Name,退かぬ満ち潮
 God.Deep.Flavor,深海の父、満ち引きの主、血の中に海を抱く潮汐の神
 God.Deep.God,ダゴン
 God.Deep.Mythic.Effect,展開中：自身が受けるすべてのダメージ −40%。ダメージを受けるたびにダメージ源へ反撃する（ダメージ率 150%）。毎ラウンド開始時、神性上限の 10% の兵力を回復する
@@ -32,8 +30,6 @@ God.Deep.WingDesc,半ば透けた、広げると水が流れ落ちる二枚の�
 God.Deep.WingName,鰭翼
 God.Ember.AncientCiv,フォーマルハウト
 God.Ember.AngelWord,炎
-God.Ember.Domain.Effect,毎ラウンド開始時、味方複数に【ブロック】を 2 層重ねる。ダメージを受ける前に 1 層を消費し、そのダメージを 10% 下げる（知力の影響を受ける）。ブロックが効いたあと 50% の確率で敵単体を燃焼させ（ダメージ率 150%、知力の影響を受ける）1 ラウンド続き、以後この領域による燃焼のダメージ率 +80%、戦闘終了まで重なる
-God.Ember.Domain.Name,消えぬ星火
 God.Ember.Flavor,消えたあとも燃え続ける一叢、決して振り返らぬ余燼の主
 God.Ember.God,クトゥグア
 God.Ember.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に燃焼し（ダメージ率 200%、知力の影響を受ける）、この燃焼は除去できない
@@ -61,8 +57,6 @@ God.Ember.WingDesc,灰をこぼし続け、こぼしきるとまた生えてく�
 God.Ember.WingName,灰翼
 God.Gaze.AncientCiv,シュトレゴイカバール
 God.Gaze.AngelWord,石
-God.Gaze.Domain.Effect,戦闘中の毎ラウンド、行動済みの敵複数がダメージを受けたあと、50% の確率（知力の影響を受ける）で対象の筋力、耐久、知力、敏捷をそれぞれ 6 下げる。これを二回繰り返し、確率はそれぞれ独立に判定する。戦闘終了まで重なる
-God.Gaze.Domain.Name,眼下に生けるものなし
 God.Gaze.Flavor,手を下すまでもないもの。見つめられたものは遅くなる、石瞳の主
 God.Gaze.God,グロース
 God.Gaze.Mythic.Effect,展開中：敵全体の四能力は毎ラウンド開始時にそれぞれ −8%、戦闘終了まで重なる
@@ -90,8 +84,6 @@ God.Gaze.WingDesc,重くて飛べそうにないのに、確かに飛んでい�
 God.Gaze.WingName,石翼
 God.Scale.AncientCiv,ヴァルーシア
 God.Scale.AngelWord,蛻
-God.Scale.Domain.Effect,この戦闘中、味方全体はダメージを受けたとき 50% の確率で兵力を回復する（回復率 68%、知力の影響を受ける）。この効果が 3 回効くごとに発動率 +5%、重なる
-God.Scale.Domain.Name,古き皮の脱ぎ尽くし
 God.Scale.Flavor,一枚脱ぎ捨てねば前へ進めぬもの、永遠に皮を替え続ける脱鱗の神
 God.Scale.God,イグ
 God.Scale.Mythic.Effect,展開中：毎ラウンド開始時に自身の有害な効果をすべて除去する。自身が受けるすべてのダメージ −35%
@@ -119,8 +111,6 @@ God.Scale.WingDesc,半ば透け、しばらくおきに丸ごと生え替わる�
 God.Scale.WingName,膜翼
 God.Slumber.AncientCiv,ルルイエ
 God.Slumber.AngelWord,寐
-God.Slumber.Domain.Effect,戦闘中、敵全体の知力を 6% 下げ、この効果は毎ラウンド一度重なる。さらに最初の 3 ラウンドは敵複数を沈黙させ、能動術式を発動できなくする
-God.Slumber.Domain.Name,醒めぬ夢
 God.Slumber.Flavor,海の底に眠るもの、夢の筆を執るもの、目覚めればすなわち終末となる沈夢の主
 God.Slumber.God,クトゥルフ
 God.Slumber.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に 50% の確率で気絶する。敵全体の知力 −25%
@@ -151,8 +141,6 @@ God.Title.Believer,{Word}の信徒
 God.Title.Priest,{Word}の司祭
 God.Torpor.AncientCiv,ンカイ
 God.Torpor.AngelWord,寒
-God.Torpor.Domain.Effect,戦闘開始から 2 ラウンドの間、敵複数は通常攻撃ができない。この効果が終わったあと、敵全体に強力な策略攻撃を一度行う（ダメージ率 215%、知力の影響を受ける）。このダメージは回避を無視する
-God.Torpor.Domain.Name,万物の沈黙
 God.Torpor.Flavor,氷の中に止まったもの、眠る時は時に数えず、蟄伏の主
 God.Torpor.God,ツァトゥグア
 God.Torpor.Mythic.Effect,展開中：敵全体の敏捷 −50%。毎ラウンド開始時に 40% の確率で行動を飛ばされる
@@ -181,8 +169,6 @@ God.Torpor.WingName,氷翼
 God.TraitNumbered,{Name}・其の{Index}
 God.Wind.AncientCiv,ボレア
 God.Wind.AngelWord,疾
-God.Wind.Domain.Effect,最初の 3 ラウンド、味方全体の敏捷を 12 上げ（知力の影響を受ける）、毎ラウンド 70% の確率で通常攻撃を二回行えるようにする
-God.Wind.Domain.Name,阻むもの無き風
 God.Wind.Flavor,風の中を歩む狩人、足跡を残さぬもの、追いつけばすなわち終わる歩風の主
 God.Wind.God,イタクァ
 God.Wind.Mythic.Effect,展開中：自身は毎ラウンド追加で二回行動する。自身の通常攻撃は必ず追撃を引き起こす
@@ -210,8 +196,6 @@ God.Wind.WingDesc,目には見えず、通り過ぎるときの空気の歪み�
 God.Wind.WingName,風翼
 God.Yellow.AncientCiv,カルコサ
 God.Yellow.AngelWord,黄
-God.Yellow.Domain.Effect,味方全体が与える策略ダメージが効いたとき、対象に隣接する敵にもう一度策略ダメージを与える（ダメージ率は元の 15%、知力の影響を受ける）。この割合は毎ラウンド終了時にさらに 5% 上がり（知力の影響を受ける）、重なり、戦闘終了まで続く
-God.Yellow.Domain.Name,絶えぬ谺
 God.Yellow.Flavor,名状しがたきものの名、一度読めば二度と手放せぬ黄の印の主
 God.Yellow.God,ハスター
 God.Yellow.Mythic.Effect,展開中：自身がダメージを与えるたびに、すぐに同じ源の攻撃をもう一度行う（毎ラウンド最大 3 回）。自身が与えるすべてのダメージ +30%
@@ -239,8 +223,6 @@ God.Yellow.WingDesc,ぼろ布のような二枚の黄色い翼、縁がずっと
 God.Yellow.WingName,襤褸の翼
 God.Yog.AncientCiv,ヤディス
 God.Yog.AngelWord,智
-God.Yog.Domain.Effect,この戦闘中、敵全体の筋力、耐久、知力、敏捷をそれぞれ 15% 下げる（知力の影響を受ける）。さらに味方全体の能動術式の距離 +1
-God.Yog.Domain.Name,万門の庭
 God.Yog.Flavor,あらゆる門扉の番人、あらゆる道の終着、遍在する門の鍵
 God.Yog.God,ヨグ＝ソトース
 God.Yog.Mythic.Effect,展開中：自身の攻撃距離と術式距離は場の全域とみなされ、毎ラウンド追加で一度行動する。敵全体の攻撃距離 −1、四能力 −12%

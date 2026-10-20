@@ -716,8 +716,7 @@ struct FPathwayDef
 	/** 槽 1（投射比例已取消，重做落地 3b：术式卡新设计） */
 	FSkillDef SignatureSkill;
 
-	/** 槽 4 —— ⚠️ **智天使及以上才开** */
-	FSkillDef Domain;
+	// 领域第 4 步 4e-2a 起是数据（`SignatureSkills.csv` 填了 Pathway 的 Domain 行 + `SkillEffects.json`），这里不再写
 
 	// --- ⭐⭐ 三次形态跃迁（M6.5）-----------------------------------------
 	//

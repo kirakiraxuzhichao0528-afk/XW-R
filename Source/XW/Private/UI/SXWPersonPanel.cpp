@@ -2,6 +2,7 @@
 
 #include "UI/SXWPersonPanel.h"
 #include "World/Network.h"
+#include "World/Domains.h"
 #include "World/Interests.h"
 #include "World/BattleState.h"
 
@@ -304,7 +305,13 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Row.Content = Def ? XWText::Fmt(TEXT("PersonPanel.SkillGrade"), TEXT("Skill"), FText::FromString(Def->Name), TEXT("Grade"), FText::FromString(GetSkillGradeName(Def->Grade))) : (P->SkillSlots[S].IsNone() ? XWText::Str(TEXT("CityPanel.Empty")) : P->SkillSlots[S].ToString());
 		const ESkillSlotResult Open = XWSkillSlots::CanEquip(World, Handle, S, NAME_None);   // 槽开没开、是不是神赐术式，在查术式之前就判定
 		if (Open == ESkillSlotResult::SlotClosed) { Row.Note = XWText::Str(TEXT("PersonPanel.SlotClosed")); continue; }
-		if (Open == ESkillSlotResult::NotMortal) { Row.Note = XWText::Str(TEXT("PersonPanel.GodSkillFixed")); continue; }
+		if (Open == ESkillSlotResult::NotMortal)
+		{
+			// 神赐领域（第 4 步 4e-2a）：展开着就写「展开中」
+			const bool bDomain = Def && Def->Kind == ESkillKind::Domain;
+			Row.Note = XWText::Str(!bDomain ? TEXT("PersonPanel.GodSkillFixed") : XWDomains::IsDeployed(World, Handle) ? TEXT("PersonPanel.DomainDeployed") : TEXT("PersonPanel.DomainFixed"));
+			continue;
+		}
 		Row.bCanChoose = true;
 		if (!P->SkillSlots[S].IsNone()) { Row.Remove = Checked(XWText::Str(TEXT("PersonPanel.Unslot")), SlotCommand(ECommandVerb::UnslotSkill, S)); }
 	}

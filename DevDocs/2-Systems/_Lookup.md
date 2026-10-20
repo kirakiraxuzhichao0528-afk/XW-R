@@ -195,6 +195,7 @@
 | `XWCore:World/DistrictAdjacency` | [LAND.Adjacency](LAND/区域相邻加成.md) |
 | `XWCore:World/DivineState` | [YOG.DivineState](YOG/神的状态.md) |
 | `XWCore:World/DivinityFlow` | [YOG.Divinity](YOG/神性流动.md) |
+| `XWCore:World/Domains` | [OUTER.Skills](OUTER/术式.md) |
 | `XWCore:World/EffectExecutor` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/EffectHost` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/EffectRules` | [BASE.Effects](BASE/效果.md) |

@@ -65,7 +65,7 @@ namespace XWSignatureSkills
 	XWCORE_API const TCHAR* GetFileName();
 
 	/**
-	 * 神赐术式（`Pathway` 填了、不是领域的）按构筑术式的格式（ER-6-11g c1）：出手、校验、效果表和构筑术式共用。
+	 * 神赐术式与神赐领域（`Pathway` 填了的；领域第 4 步 4e-2a 起也收）按构筑术式的格式（ER-6-11g c1）：出手、校验、效果表和构筑术式共用。
 	 * Id 或名字都认；不是神赐术式返回 nullptr。重读表后旧指针作废。
 	 */
 	XWCORE_API const FNeutralSkillDef* FindGodSkill(FName Id);   // 只认 Id（日语版 T-1e）

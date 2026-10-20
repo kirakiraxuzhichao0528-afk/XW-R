@@ -89,6 +89,8 @@ Demo.EndTurn,ターン終了
 Demo.Eureka,ひらめき：「{Node}」の研究が大きく進んだ
 Demo.FloatDowned,倒れた
 Demo.FloatEvaded,回避
+Demo.FloatDomainDeployed,「{Name}」展開
+Demo.FloatDomainRetracted,「{Name}」解除
 Demo.FloatExecuted,処刑
 Demo.FloatRescued,救出
 Demo.FreshWater,淡水に面する

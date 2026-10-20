@@ -70,6 +70,8 @@ enum class EWorldEventKind : uint8
 	RivalFound,          // Person 发现了配偶的那个人 Other（第三者）：Count 同上
 	GovernorAppointed,   // Person 当上 City 的城主（首都以外；Civ = 那国，人际按它写对王的感恩，2026-10-19）
 	BeliefChanged,       // Person 的主信换成 God（空 = 不再信；立场 SetBelief 发，序列听：主教以上改信掉回司祭，3c-2c）
+	DomainDeployed,      // Person 展开领域 Id（第 4 步 4e-2a：只为飘字记）
+	DomainRetracted,     // Person 收起领域 Id（4e-2a）
 
 	Num
 };

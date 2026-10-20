@@ -11,12 +11,12 @@
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 16 | 16 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 18 | 0 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 36 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 17 | 6 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 5 | 34 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 6 | 35 | 7 |
 
 ## 交叉表
 
@@ -84,7 +84,7 @@
 | [LAND.Yields](LAND/产出.md) |  |  |  |  |  |  |  |  | 旧 |
 | [OUTER.Creeds](OUTER/万神殿信条.md) |  | 旧 |  |  |  |  |  |  |  |
 | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |  | 读 |  |  |  |  |  |  |  |
-| [OUTER.Skills](OUTER/术式.md) |  | 读 | 读 |  |  |  |  | 读 |  |
+| [OUTER.Skills](OUTER/术式.md) |  | 读写 | 读 | 读写 |  |  |  | 读 | 读·旧 |
 | [YOG.CivBirth](YOG/文明诞生.md) |  |  |  | 写 | 写 | 读 |  |  | 旧 |
 | [YOG.DivineState](YOG/神的状态.md) |  |  |  |  | 读写 |  |  |  |  |
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  |  | 旧 |

@@ -43,6 +43,8 @@ Demo.EndTurn,结束回合
 Demo.Eureka,尤里卡：「{Node}」的研究进度大涨
 Demo.FloatDowned,倒下
 Demo.FloatEvaded,闪避
+Demo.FloatDomainDeployed,展开「{Name}」
+Demo.FloatDomainRetracted,收起「{Name}」
 Demo.FloatExecuted,处决
 Demo.FloatRescued,救回
 Demo.FreshWater,临淡水

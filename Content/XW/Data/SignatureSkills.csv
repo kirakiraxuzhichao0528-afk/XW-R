@@ -1,4 +1,4 @@
-﻿# 武将自带池（率土「自带」S / A）换算成本作术式。规则见 docs/基地/1-规格/附表/自带术式.md；Pathway 填了的是该途径的神赐术式，不进神迹 / 挖宝奖励；Grade / Kind 写英文 Id（D…S / Active、Passive、Pursuit、Domain；兵种列第 4 步 4c 删了，术式不看武器）；Duration 只给 Domain 填，空 = 一直到收起
+﻿# 武将自带池（率土「自带」S / A）换算成本作术式。规则见 docs/基地/1-规格/附表/自带术式.md；Pathway 填了的是该途径的神赐术式 / 神赐领域（领域第 4 步 4e-2a 起），不进神迹 / 挖宝奖励；Grade / Kind 写英文 Id（D…S / Active、Passive、Pursuit、Domain；兵种列第 4 步 4c 删了，术式不看武器）；Duration 只给 Domain 填，空 = 一直到收起
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,SourceName,Grade,Kind,Range,Duration,Pathway,Notes
 Skill.200003,金吾飞将,S,Active,3,,,
@@ -31,26 +31,26 @@ Skill.200987,三军夺帅,S,Passive,3,,Path.Yog,
 Skill.200993,舍身卫主,S,Passive,1,,Path.Torpor,删「位于前锋或中军」；武将名 → 自己
 Skill.201006,同仇敌忾,S,Passive,2,,,
 Skill.200014,酒池肉林,S,Domain,2,,,「大幅度」占位 −50%
-Skill.200015,洛水佳人,S,Domain,2,,,
-Skill.200016,皇裔流离,S,Domain,2,,,
-Skill.200023,魏武之世,S,Domain,3,,,两版描述取后一版
-Skill.200027,其疾如风,S,Domain,2,3,,
-Skill.200246,缓师徐持,S,Domain,3,,,武将名 → 自己
+Skill.200015,洛水佳人,S,Domain,2,,Path.Deep,
+Skill.200016,皇裔流离,S,Domain,2,,Path.Scale,
+Skill.200023,魏武之世,S,Domain,3,,Path.Yog,两版描述取后一版
+Skill.200027,其疾如风,S,Domain,2,3,Path.Wind,
+Skill.200246,缓师徐持,S,Domain,3,,Path.Gaze,武将名 → 自己
 Skill.200254,衔命建功,S,Domain,3,,,武将名 → 自己
 Skill.200255,伏波扬砂,S,Domain,3,,,武将名 → 自己
 Skill.200257,审时定计,S,Domain,3,,,武将名 → 自己
 Skill.200262,僭号天子,S,Domain,2,,,玉玺 → 伪玺；武将名 → 自己
-Skill.200264,疲兵沮意,S,Domain,3,,,避锐 → 卸力
+Skill.200264,疲兵沮意,S,Domain,3,,Path.Ember,避锐 → 卸力
 Skill.200269,举贤决机,S,Domain,3,,,
 Skill.200270,天子诏令,S,Domain,3,,,两版描述取后一版
 Skill.200272,当敌制决,S,Domain,3,,,
-Skill.200282,其徐如林,S,Domain,3,,,
+Skill.200282,其徐如林,S,Domain,3,,Path.Yellow,
 Skill.200294,徽言龙凤,S,Domain,3,,,删士气
 Skill.200295,锦车持节,S,Domain,3,,,「大幅度」占位 −50%
 Skill.200296,敛微穷极,S,Domain,3,,,
 Skill.200603,白楼独舞,S,Domain,3,5,,
-Skill.200648,白衣渡江,S,Domain,3,3,,
-Skill.200737,明其虚实,S,Domain,3,,,两版描述取后一版
+Skill.200648,白衣渡江,S,Domain,3,3,Path.Torpor,
+Skill.200737,明其虚实,S,Domain,3,,Path.Slumber,两版描述取后一版
 Skill.200773,金匮要略,S,Domain,2,3,,
 Skill.200824,西陵克晋,S,Domain,2,,,
 Skill.200828,难知如阴,S,Domain,1,,,两版描述取后一版
