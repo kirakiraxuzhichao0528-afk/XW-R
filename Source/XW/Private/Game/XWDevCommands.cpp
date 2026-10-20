@@ -940,12 +940,12 @@ namespace
 	void UnequipCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Unequip <person> <MainHand | OffHand | Armor>")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Unequip <person> <Weapon | Armor>")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		EEquipSlot Slot;
 		if (!Who.IsSet()) { return; }
-		if (!XWData::FindEnumByName(Args[1], &GetEquipSlotId, Slot)) { XW_DEV_LOG(TEXT("Slot must be MainHand / OffHand / Armor")); return; }
+		if (!XWData::FindEnumByName(Args[1], &GetEquipSlotId, Slot)) { XW_DEV_LOG(TEXT("Slot must be Weapon / Armor")); return; }
 		XW_DEV_LOG(TEXT("%s unequips %s: %s"), *Args[0], *Args[1], XWEquip::GetResultName(XWEquip::Unequip(World, Who, Slot)));
 	}
 
@@ -1726,8 +1726,8 @@ namespace
 		{
 			const FSkillEffectDef* FX = XWSkillEffects::Find(S->Id);
 			const FString Wired = !FX ? FString(TEXT("no effects")) : FX->Pending.IsEmpty() ? FString(TEXT("wired")) : FString::Printf(TEXT("effects wired in %s"), *FX->Pending);
-			XW_DEV_LOG(TEXT("  %s%s | %s %s %s | chance %s | %s | %s"), Person->SkillSlots[0] == S->Id ? TEXT("★") : TEXT(""), *S->Name,
-				GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind), S->Weapons.Num() > 0 ? GetSkillWeaponName(S->Weapons[0]) : TEXT("?"),
+			XW_DEV_LOG(TEXT("  %s%s | %s %s | chance %s | %s | %s"), Person->SkillSlots[0] == S->Id ? TEXT("★") : TEXT(""), *S->Name,
+				GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
 				*S->Chance, *Wired, *S->Effect);
 		}
 	}
@@ -1803,8 +1803,8 @@ namespace
 		if (!P) { XW_DEV_LOG(TEXT("nothing spawned (tile blocked, occupied, or a city center)")); return; }
 		if (Args.Num() >= 3 && Args[2] == TEXT("downed")) { XWCombat::ApplyDamage(*P, 99999.0f, World.CombatParams); }   // 生出来就倒下（D-6c 验收用）
 		const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Def->Skill);
-		XW_DEV_LOG(TEXT("%s appeared at tile %d | tier %d %s range %d | blood %.0f | skill %s"), *P->Name, P->TileIndex, Def->Tier,
-			GetSkillWeaponName(Def->Weapon), Def->Range, P->GetHeldDivinity(), Skill ? *Skill->Name : TEXT("none"));
+		XW_DEV_LOG(TEXT("%s appeared at tile %d | tier %d range %d | blood %.0f | skill %s"), *P->Name, P->TileIndex, Def->Tier,
+			Def->Range, P->GetHeldDivinity(), Skill ? *Skill->Name : TEXT("none"));
 		Mode->RefreshViewForDev();
 	}
 
@@ -2981,7 +2981,7 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeCityPanel());
 	}
 
-	/** 人物面板的装备 / 术式槽（E-6a）：bGear = 装备（槽号 0 主手 / 1 副手 / 2 防具），否则术式（槽号 1~4）；选 n = 列表第 n 项（从 0 数） */
+	/** 人物面板的装备 / 术式槽（E-6a）：bGear = 装备（槽号 0 武器 / 1 防具），否则术式（槽号 1~4）；选 n = 列表第 n 项（从 0 数） */
 	void UnitSlotCmd(const TArray<FString>& Args, bool bGear)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -3487,7 +3487,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevGodSkills, "XW.GodSkills", "Lists the god skills of a person's pathway. Usage: XW.GodSkills <person>", GodSkillsCmd)
 	XW_DEV_COMMAND(GXWDevCraft, "XW.Craft", "Queues crafting. Usage: XW.Craft <city> <equipment Id> <luxury> <#appeasement...> [strategic...]", Craft)
 	XW_DEV_COMMAND(GXWDevEquip, "XW.Equip", "Equips gear on a person. Usage: XW.Equip <person> <#equipment>", EquipCmd)
-	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "Unequips gear. Usage: XW.Unequip <person> <MainHand | OffHand | Armor>", UnequipCmd)
+	XW_DEV_COMMAND(GXWDevUnequip, "XW.Unequip", "Unequips gear. Usage: XW.Unequip <person> <Weapon | Armor>", UnequipCmd)
 	XW_DEV_COMMAND(GXWDevEquipmentGive, "XW.Equipment.Give", "Puts a Common equipment into the capital vault (for walkthroughs). Usage: XW.Equipment.Give <equipment Id> [civ]", EquipmentGive)
 	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "Puts an appeasement into the capital vault. Usage: XW.Appeasement.Give <tier> [civ] [kind]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "Adds resource stock. Usage: XW.Stock.Add <resource> <units> [civ]", StockAdd)

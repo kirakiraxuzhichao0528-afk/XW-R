@@ -350,10 +350,8 @@ FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway
 	XWSignatureSkills::GetGodSkills(Pathway, Skills);
 	FName Best;
 	float BestScore = -1.0f;
-	bool bBestFits = false;
 	for (const FNeutralSkillDef* S : Skills)
 	{
-		const bool bFits = XWSkillSlots::WeaponFits(World, Person, *S);
 		float Score = 0.0f;   // 缩放属性的有效值；没有缩放的按四维平均
 		EScalingAttribute Scale = EScalingAttribute::None;
 		if (const FSkillEffectDef* Fx = XWSkillEffects::Find(S->Id))
@@ -362,7 +360,7 @@ FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway
 		}
 		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute((EAttribute)((int32)Scale - 1)); }
 		else { for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Score += P->GetEffectiveAttribute((EAttribute)A) / (float)EAttribute::Num; } }
-		if (Best.IsNone() || (bFits && !bBestFits) || (bFits == bBestFits && Score > BestScore)) { Best = S->Id; BestScore = Score; bBestFits = bFits; }
+		if (Best.IsNone() || Score > BestScore) { Best = S->Id; BestScore = Score; }   // 第 4 步 4c 起术式不看武器
 	}
 	return Best;
 }
@@ -541,7 +539,6 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		Person->SkillSlots[GodSlot] = GodSkill;
 		const FGodHandle God = Person->MainGod;
 		XWNetwork::SetLabel(World, FNetNode::Of(Handle), SeqOrdainedKind, FNetNode::Of(God), true, TEXT("Promoted"));
-		XWSkillSlots::RefreshWeaponFlags(World, Handle);
 		Person = World.GetEntities().FindPerson(Handle);
 	}
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
@@ -781,7 +778,6 @@ namespace
 		const FString Name = P->Name;
 		const FCivilizationHandle Civ = P->Civilization;
 		if (Bound.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Event.Person), SeqOrdainedKind, FNetNode::Of(Bound), false, TEXT("Converted")); }
-		XWSkillSlots::RefreshWeaponFlags(World, Event.Person);
 		const FGod* G = World.GetGods().Find(Bound);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s converted and fell from %s back to Priest"), *Name, GetSequenceRankId(Old));
 		FChronicleEntry Entry;

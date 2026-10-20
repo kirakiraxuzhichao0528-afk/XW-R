@@ -214,9 +214,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	{
 		FXWPromoteSkillCard Card;
 		Card.Id = S->Id;
-		TArray<FString> Weapons;
-		for (ESkillWeapon W : S->Weapons) { Weapons.Add(GetSkillWeaponName(W)); }
-		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Grade"), FText::FromString(GetSkillGradeName(S->Grade)), TEXT("Weapons"), FText::FromString(FString::Join(Weapons, TEXT(" / "))));
+		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Grade"), FText::FromString(GetSkillGradeName(S->Grade)));
 		Card.Detail = S->Effect;
 		Card.bSelected = S->Id == State.GodSkill;
 		Out.Skills.Add(Card);

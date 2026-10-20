@@ -31,7 +31,6 @@ struct FNeutralSkillDef
 	ESkillGrade Grade = ESkillGrade::D;
 	/** Num = 还没换算 */
 	ESkillKind Kind = ESkillKind::Num;
-	TArray<ESkillWeapon> Weapons;
 	/** 六边形格距；追击没有（INDEX_NONE） */
 	int32 Range = INDEX_NONE;
 	FString Target;

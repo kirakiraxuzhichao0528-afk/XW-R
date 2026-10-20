@@ -916,15 +916,9 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 			UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s | %s | not converted"), GetSkillGradeName(Def.Grade), *Def.Name, *Def.Id.ToString());
 			continue;
 		}
-		FString Weapons;
-		for (ESkillWeapon W : Def.Weapons)
-		{
-			if (!Weapons.IsEmpty()) { Weapons += TEXT(" | "); }
-			Weapons += GetSkillWeaponName(W);
-		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, %s, range %s, %s, %s | %s | %s"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, range %s, %s, %s | %s | %s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, *Def.Id.ToString(), GetSkillKindName(Def.Kind),
-			*Weapons, Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
+			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling);
 	}
 	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] Neutral pool %d, showing %d"), All.Num(), Shown);
@@ -941,10 +935,10 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	{
 		if (Args.Num() > 0 && Args[0] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, %s, range %s, %s, %s | %s | %s%s"),
+		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, range %s, %s, %s | %s | %s%s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
 			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT(" (%d turns)"), Def.Duration),
-			GetSkillWeaponName(Def.Weapon), Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
+			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,
 			Def.IsReservedForPathway() ? *FString::Printf(TEXT(" | god skill: %s"), *Def.Pathway.ToString()) : TEXT(""));
 	}
@@ -964,9 +958,8 @@ static void ListEquipment(const TArray<FString>& Args)
 		{
 			if (D.Bonus[A] != 0.0f) { Bonus += FString::Printf(TEXT("%s %.1f "), GetAttributeName((EAttribute)A), D.Bonus[A]); }
 		}
-		const FString Shape = D.Slot == EEquipSlot::MainHand
-			? FString::Printf(TEXT("%s-handed, %s, range %d, armor up to tier %d"), D.bTwoHanded ? TEXT("two") : TEXT("one"), GetSkillWeaponName(D.Weapon), D.Range, D.MaxArmorTier)
-			: (D.Slot == EEquipSlot::Armor ? FString::Printf(TEXT("tier %d"), D.ArmorTier) : FString());
+		FString Shape = D.Slot == EEquipSlot::Weapon ? FString::Printf(TEXT("range %d, tags"), D.Range) : FString(TEXT("tags"));
+		for (EAttribute A : D.Tags) { Shape += TEXT(" ") + FString(GetAttributeId(A)); }
 		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s (%s) | %s | %s | cost appeasements %d, strategic %d, luxury %d, gold %.0f"),
 			GetEquipSlotName(D.Slot), *D.Name, *D.Id.ToString(), *Shape, *Bonus, D.Appeasements, D.StrategicUnits, D.LuxuryUnits, D.GoldCost);
 	}
@@ -980,7 +973,7 @@ static void ListEquipment(const TArray<FString>& Args)
 
 static FAutoConsoleCommand GXWListEquipment(
 	TEXT("XW.Equip.List"),
-	TEXT("Lists equipment (Equipment.csv) and the seven sets (EquipmentSets.csv). Usage: XW.Equip.List [MainHand | OffHand | Armor]"),
+	TEXT("Lists equipment (Equipment.csv) and the seven sets (EquipmentSets.csv). Usage: XW.Equip.List [Weapon | Armor]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ListEquipment));
 
 static FAutoConsoleCommand GXWListSignatureSkills(

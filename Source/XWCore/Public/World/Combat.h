@@ -261,7 +261,7 @@ namespace XWCombat
 	 */
 	XWCORE_API float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill, bool bConsume);
 
-	/** 攻击距离 = 主手射程 + 身上的「攻击距离」修正（至少 1） */
+	/** 攻击距离 = 武器的距离档 + 身上的「攻击距离」修正（至少 1） */
 	XWCORE_API int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person);
 
 	/**

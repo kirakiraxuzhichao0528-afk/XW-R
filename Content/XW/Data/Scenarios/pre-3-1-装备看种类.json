@@ -1,5 +1,5 @@
 {
- "Name": "pre-3-1 装备打造看种类：匕首要风絮，给土心报「种类不对」，给风絮过了种类这一关（下一关是奇珍）；件数不对照旧",
+ "Name": "pre-3-1 装备打造看标签（第 4 步 4c）：匕首标签敏捷 · 力量，要一件首项属性敏捷（风絮）、一件首项属性力量（土心）；两件风絮报「种类不对」，风絮 + 土心不论顺序都过了这一关（下一关是奇珍）；件数不对照旧",
  "Systems": ["AGENT.Equipment"],
  "Civs": 2,
  "CivSetup": [
@@ -57,33 +57,10 @@
    "Tier": "Common",
    "Id": "土"
   },
-  {
-   "Do": "CraftCheck",
-   "City": "甲城",
-   "Equipment": "Dagger",
-   "Appeasements": [
-    "土"
-   ],
-   "Expect": "WrongAppeasementKind"
-  },
-  {
-   "Do": "CraftCheck",
-   "City": "甲城",
-   "Equipment": "Dagger",
-   "Appeasements": [
-    "风"
-   ],
-   "Expect": "BadLuxury"
-  },
-  {
-   "Do": "CraftCheck",
-   "City": "甲城",
-   "Equipment": "Dagger",
-   "Appeasements": [
-    "风",
-    "土"
-   ],
-   "Expect": "WrongAppeasementCount"
-  }
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "风2" },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风", "风2" ], "Expect": "WrongAppeasementKind" },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风", "土" ], "Expect": "BadLuxury" },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风" ], "Expect": "WrongAppeasementCount" },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "土", "风" ], "Expect": "BadLuxury" }
  ]
 }

@@ -1881,7 +1881,7 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 		const FItemDef* Def = I ? XWItems::FindDef(I->DefId) : nullptr;
 		Equip.Add(MakeShared<FJsonValueString>(Def ? Def->DisplayName : FString()));
 	}
-	Self->SetArrayField(TEXT("equipment"), Equip);   // 主手 · 副手 · 防具
+	Self->SetArrayField(TEXT("equipment"), Equip);   // 武器 · 防具
 	TArray<TSharedPtr<FJsonValue>> Skills;
 	for (FName Skill : Me.Skills)
 	{
@@ -2136,7 +2136,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 			TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 			E->SetStringField(TEXT("equipment"), NameAndId(Def->Name, Id));
 			E->SetNumberField(TEXT("appeasements"), Def->Appeasements);
-			if (Def->AppeasementKinds.Num() > 0) { E->SetStringField(TEXT("appeasementKinds"), FString::Join(Def->AppeasementKinds, TEXT(" | "))); }
+			E->SetStringField(TEXT("appeasementLeadAttributes"), XWEquipment::DescribePieces(*Def, TEXT(" | ")));   // 每件安抚物要的首项属性（第 4 步 4c）
 			E->SetNumberField(TEXT("luxuryUnits"), Def->LuxuryUnits);
 			E->SetNumberField(TEXT("strategicUnits"), Def->StrategicUnits);
 			E->SetNumberField(TEXT("gold"), Round1(XWCrafting::GetGoldCost(Id)));

@@ -46,25 +46,6 @@ const TCHAR* GetSkillKindId(ESkillKind Value)
 	}
 }
 
-const TCHAR* GetSkillWeaponName(ESkillWeapon Weapon)
-{
-	static const TCHAR* Names[] = { TEXT("Enum.ESkillWeapon.Raid"), TEXT("Enum.ESkillWeapon.Melee"), TEXT("Enum.ESkillWeapon.Ranged"), TEXT("Enum.ESkillWeapon.Any") };
-	return (int32)Weapon < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Weapon]) : TEXT("?");
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSkillWeaponName */
-const TCHAR* GetSkillWeaponId(ESkillWeapon Value)
-{
-	switch (Value)
-	{
-	case ESkillWeapon::Raid: return TEXT("Raid");
-	case ESkillWeapon::Melee: return TEXT("Melee");
-	case ESkillWeapon::Ranged: return TEXT("Ranged");
-	case ESkillWeapon::Any: return TEXT("Any");
-	default: return TEXT("?");
-	}
-}
-
 namespace XWSignatureSkills
 {
 
@@ -106,7 +87,6 @@ namespace
 			N.SourceName = Def.SourceName;
 			N.Grade = Def.Grade;
 			N.Kind = Def.Kind;
-			N.Weapons.Add(Def.Weapon);
 			N.Range = Def.Range;
 			N.Target = Def.Target;
 			N.Chance = Def.Chance;
@@ -122,13 +102,12 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Duration"),
+			TEXT("Kind"), TEXT("Range"), TEXT("Duration"),
 			TEXT("Pathway"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
 		// 格子里写英文 Id（日语版 T-1a）
-		TArray<FString> Grades, Kinds, Weapons;
+		TArray<FString> Grades, Kinds;
 		for (int32 I = 0; I < (int32)ESkillGrade::Num; ++I) { Grades.Add(GetSkillGradeId((ESkillGrade)I)); }
 		for (int32 I = 0; I < (int32)ESkillKind::Num; ++I) { Kinds.Add(GetSkillKindId((ESkillKind)I)); }
-		for (int32 I = 0; I < (int32)ESkillWeapon::Num; ++I) { Weapons.Add(GetSkillWeaponId((ESkillWeapon)I)); }
 
 		TArray<FSignatureSkillDef> Out;
 		FXWCsvTable Table;
@@ -136,7 +115,7 @@ namespace
 
 		const int32 CId = Table.FindColumn(TEXT("Id"));
 		const int32 CSource = Table.FindColumn(TEXT("SourceName")), CGrade = Table.FindColumn(TEXT("Grade"));
-		const int32 CKind = Table.FindColumn(TEXT("Kind")), CWeapon = Table.FindColumn(TEXT("Weapon"));
+		const int32 CKind = Table.FindColumn(TEXT("Kind"));
 		const int32 CRange = Table.FindColumn(TEXT("Range"));
 		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
 				const int32 CPathway = Table.FindColumn(TEXT("Pathway"));
@@ -164,7 +143,6 @@ namespace
 			int32 Choice = 0;
 			if (XWData::ParseChoice(Table, Row, CGrade, Grades, Choice, OutErrors)) { Def.Grade = (ESkillGrade)Choice; }
 			if (XWData::ParseChoice(Table, Row, CKind, Kinds, Choice, OutErrors)) { Def.Kind = (ESkillKind)Choice; }
-			if (XWData::ParseChoice(Table, Row, CWeapon, Weapons, Choice, OutErrors)) { Def.Weapon = (ESkillWeapon)Choice; }
 
 			if (!Table.Get(Row, CRange).IsEmpty())
 			{

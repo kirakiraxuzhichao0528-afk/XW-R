@@ -773,13 +773,14 @@ namespace
 			if (Value <= BestValue) { continue; }
 			if (Civ.Treasury.Get(EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
 
-			// 安抚物：按种类，每种先挑高一档的（越级），没有再挑保底品级的；给晋升留的不动
+			// 安抚物：按标签，每件要的首项属性先挑高一档的（越级），没有再挑保底品级的；给晋升留的不动（第 4 步 4c）
 			FCraftOrder Craft;
 			Craft.Equipment = Id;
 			int32 Over = 0;
 			bool bOk = true;
-			for (FName Kind : Def->AppeasementKindIds)
+			for (int32 Piece = 0; Piece < Def->Appeasements; ++Piece)
 			{
+				const EAttribute Want = XWEquipment::GetPieceAttribute(*Def, Piece);
 				FItemHandle Pick;
 				for (int32 Tier = Parts.BaseTier + 1; Tier >= Parts.BaseTier && !Pick.IsSet(); --Tier)
 				{
@@ -787,8 +788,7 @@ namespace
 					{
 						if (Reserved.Contains(H) || Craft.Appeasements.Contains(H)) { continue; }
 						const FItemInstance* It = World.Items.Find(H);
-						const FAppeasementKindDef* K = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
-						if (K && K->Id == Kind && (int32)It->Tier == Tier) { Pick = H; break; }
+						if (It && XWEquipment::GetLeadAttribute(It->DefId) == Want && (int32)It->Tier == Tier) { Pick = H; break; }
 					}
 					if (Pick.IsSet() && Tier > Parts.BaseTier) { ++Over; }
 				}

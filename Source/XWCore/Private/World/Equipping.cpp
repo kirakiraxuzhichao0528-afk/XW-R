@@ -17,21 +17,6 @@ namespace XWEquip
 
 namespace
 {
-	TArray<FEquipListener>& EquipListeners() { static TArray<FEquipListener> List; return List; }
-
-	void NotifyEquipChanged(FXWWorld& World, FPersonHandle Person, EEquipChange Change)
-	{
-		for (FEquipListener Listener : EquipListeners()) { Listener(World, Person, Change); }
-	}
-}
-
-void AddListener(FEquipListener Listener)
-{
-	if (Listener) { EquipListeners().Add(Listener); }
-}
-
-namespace
-{
 	/** 在本文明的城里，或站在本文明某座城周围一格（ER-6-11d d3-0：市中心不能站了） */
 	bool IsInOwnCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 	{
@@ -54,11 +39,6 @@ namespace
 	int32 MaxTierFor(const FXWWorld& World, ESequenceRank Rank)
 	{
 		return GetSequenceMaxGearTier(Rank);   // 序列表（重做落地 3b）
-	}
-
-	int32 MaxArmorFor(const FXWWorld& World, const FEquipmentDef* Main)
-	{
-		return Main ? Main->MaxArmorTier : World.EquipmentParams.UnarmedMaxArmorTier;
 	}
 
 	/** 脱下某槽放回首都库（不查在不在城里，内部用） */
@@ -92,9 +72,6 @@ const TCHAR* GetResultName(EEquipResult Result)
 	case EEquipResult::NotEquipment:    return XWText::Ptr(TEXT("Enum.EEquipResult.NotEquipment"));
 	case EEquipResult::NotInVault:      return XWText::Ptr(TEXT("Enum.EEquipResult.NotInVault"));
 	case EEquipResult::TierTooHigh:     return XWText::Ptr(TEXT("Enum.EEquipResult.TierTooHigh"));
-	case EEquipResult::OffHandOccupied: return XWText::Ptr(TEXT("Enum.EEquipResult.OffHandOccupied"));
-	case EEquipResult::TwoHandedWeapon: return XWText::Ptr(TEXT("Enum.EEquipResult.TwoHandedWeapon"));
-	case EEquipResult::ArmorTooHeavy:   return XWText::Ptr(TEXT("Enum.EEquipResult.ArmorTooHeavy"));
 	default:                            return XWText::Ptr(TEXT("Enum.EEquipResult.Default"));
 	}
 }
@@ -110,8 +87,8 @@ const FEquipmentDef* GetWorn(const FXWWorld& World, FPersonHandle Handle, EEquip
 int32 GetWeaponRange(const FXWWorld& World, FPersonHandle Person)
 {
 	if (const FMonsterDef* Monster = XWMonsters::FindFor(World, Person)) { return Monster->Range; }   // 怪物用天生武器（d4-a）
-	const FEquipmentDef* Main = GetWorn(World, Person, EEquipSlot::MainHand);
-	return Main ? Main->Range : 1;
+	const FEquipmentDef* Weapon = GetWorn(World, Person, EEquipSlot::Weapon);
+	return Weapon ? Weapon->Range : 1;
 }
 
 EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle)
@@ -129,23 +106,8 @@ EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle I
 	if (It->Where.Place != EItemPlace::City || It->Where.City != Vault) { return EEquipResult::NotInVault; }
 	if ((int32)It->Tier > MaxTierFor(World, Person->Rank)) { return EEquipResult::TierTooHigh; }
 
-	const FEquipmentDef* Main = GetWorn(World, Handle, EEquipSlot::MainHand);
-	const FEquipmentDef* Off = GetWorn(World, Handle, EEquipSlot::OffHand);
-	switch (Def->Slot)
-	{
-	case EEquipSlot::MainHand:
-		if (Def->bTwoHanded && Off) { return EEquipResult::OffHandOccupied; }
-		break;
-	case EEquipSlot::OffHand:
-		if (Main && Main->bTwoHanded) { return EEquipResult::TwoHandedWeapon; }
-		break;
-	case EEquipSlot::Armor:
-		if (Def->ArmorTier > MaxArmorFor(World, Main)) { return EEquipResult::ArmorTooHeavy; }
-		break;
-	default:
-		return EEquipResult::NotEquipment;
-	}
-	return EEquipResult::Ok;
+	if ((int32)Def->Slot >= (int32)EEquipSlot::Num) { return EEquipResult::NotEquipment; }
+	return EEquipResult::Ok;   // 任何武器都能穿任何防具（第 4 步 4c）
 }
 
 EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle)
@@ -161,14 +123,7 @@ EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle
 	Person->EquipSlots[(int32)Def->Slot] = ItemHandle;
 
 	// 换了主手：配不上的防具脱回去
-	if (Def->Slot == EEquipSlot::MainHand)
-	{
-		const FEquipmentDef* Armor = GetWorn(World, Handle, EEquipSlot::Armor);
-		if (Armor && Armor->ArmorTier > MaxArmorFor(World, Def)) { TakeOff(World, Handle, EEquipSlot::Armor); }
-	}
-
 	RecomputeBonus(World, Handle);
-	if (Def->Slot == EEquipSlot::MainHand) { NotifyEquipChanged(World, Handle, EEquipChange::MainHandChanged); }   // 兵种变了：术式当场查（术式登记来听，解耦 J7）
 	return EEquipResult::Ok;
 }
 
@@ -186,7 +141,6 @@ EEquipResult Unequip(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	if (const EEquipResult Check = CanUnequip(World, Handle, Slot); Check != EEquipResult::Ok) { return Check; }
 	TakeOff(World, Handle, Slot);
 	RecomputeBonus(World, Handle);
-	if (Slot == EEquipSlot::MainHand) { NotifyEquipChanged(World, Handle, EEquipChange::MainHandChanged); }   // 空手了：术式当场查
 	return EEquipResult::Ok;
 }
 
@@ -194,7 +148,6 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return; }
-	NotifyEquipChanged(World, Handle, EEquipChange::Recomputed);   // 换了主手：神赐术式兵种合不合跟着变（c5c；术式登记来听）
 	for (float& V : Person->EquipBonus) { V = 0.0f; }
 	for (FItemHandle H : Person->EquipSlots)
 	{

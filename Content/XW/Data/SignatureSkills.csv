@@ -1,161 +1,161 @@
-﻿# 武将自带池（率土「自带」S / A）换算成本作术式。规则见 docs/基地/1-规格/附表/自带术式.md；Pathway 填了的是该途径的神赐术式，不进神迹 / 挖宝奖励；Grade / Kind / Weapon 写英文 Id（D…S / Active、Passive、Pursuit、Domain / Raid、Melee、Ranged、Any）；Duration 只给 Domain 填，空 = 一直到收起
+﻿# 武将自带池（率土「自带」S / A）换算成本作术式。规则见 docs/基地/1-规格/附表/自带术式.md；Pathway 填了的是该途径的神赐术式，不进神迹 / 挖宝奖励；Grade / Kind 写英文 Id（D…S / Active、Passive、Pursuit、Domain；兵种列第 4 步 4c 删了，术式不看武器）；Duration 只给 Domain 填，空 = 一直到收起
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,SourceName,Grade,Kind,Weapon,Range,Duration,Pathway,Notes
-Skill.200003,金吾飞将,S,Active,Raid,3,,,
-Skill.200010,天下无双,S,Passive,Raid,,,,
-Skill.200012,辕门射戟,S,Active,Ranged,3,,,删「无视兵种相克」；「大幅度」占位 −50%
-Skill.200013,血溅黄砂,S,Passive,Raid,,,,
-Skill.200021,银龙冲阵,S,Active,Melee,3,,Path.Deep,
-Skill.200024,驱虎吞狼,S,Active,Raid,3,,,
-Skill.200030,九锡黄龙,S,Active,Ranged,2,,Path.Scale,几率随投射档
-Skill.200070,巾帼战阵,S,Active,Melee,2,,Path.Deep,原几率 120% 当必发
-Skill.200251,烈火焚舟,S,Pursuit,Melee,,,Path.Ember,删士气；原几率 120% 当必发
-Skill.200268,忠克猛烈,S,Active,Melee,3,,Path.Gaze,删「无视兵种相克」；武将名 → 自己
-Skill.200283,自擅江表,S,Active,Any,3,,Path.Yog,
-Skill.200288,勇挚刚毅,S,Passive,Any,,,Path.Scale,「初始兵力」→ 神性上限
-Skill.200292,万军取首,S,Pursuit,Any,,,Path.Wind,删「大营」那一段
-Skill.200692,奇佐鬼谋,S,Active,Raid,3,,Path.Slumber,百分比属性保留百分比
-Skill.200693,密谋定蜀,S,Active,Melee,3,,Path.Gaze,
-Skill.200694,火势风威,S,Active,Melee,3,,Path.Ember,
-Skill.200769,樊渊泅囚,S,Active,Raid,3,,,
-Skill.200772,夔吼象踏,S,Passive,Raid,2,,,
-Skill.200805,迟智难酬,S,Active,Ranged,3,,Path.Slumber,「大幅度」占位 −50%
-Skill.200884,巧音唤蝶,S,Active,Melee,3,,,「初始兵力」→ 神性上限
-Skill.200898,京观垒冢,S,Passive,Melee,,,,
-Skill.200899,断首何怒,S,Passive,Raid,,,Path.Torpor,
-Skill.200955,动如雷震,S,Active,Raid,2,,Path.Wind,几率随投射档
-Skill.200957,五兵之烈,S,Active,Any,3,,,宝物 → 主手武器；武器要求从突袭改成全
-Skill.200984,怀德畏威,S,Active,Raid,3,,Path.Yellow,
-Skill.200986,盛气横凌,S,Pursuit,Raid,,,Path.Yellow,士气 → 神性是否高于上限一半
-Skill.200987,三军夺帅,S,Passive,Ranged,3,,Path.Yog,
-Skill.200993,舍身卫主,S,Passive,Melee,1,,Path.Torpor,删「位于前锋或中军」；武将名 → 自己
-Skill.201006,同仇敌忾,S,Passive,Melee,2,,,
-Skill.200014,酒池肉林,S,Domain,Melee,2,,,「大幅度」占位 −50%
-Skill.200015,洛水佳人,S,Domain,Ranged,2,,,
-Skill.200016,皇裔流离,S,Domain,Melee,2,,,
-Skill.200023,魏武之世,S,Domain,Raid,3,,,两版描述取后一版
-Skill.200027,其疾如风,S,Domain,Raid,2,3,,
-Skill.200246,缓师徐持,S,Domain,Melee,3,,,武将名 → 自己
-Skill.200254,衔命建功,S,Domain,Melee,3,,,武将名 → 自己
-Skill.200255,伏波扬砂,S,Domain,Raid,3,,,武将名 → 自己
-Skill.200257,审时定计,S,Domain,Ranged,3,,,武将名 → 自己
-Skill.200262,僭号天子,S,Domain,Melee,2,,,玉玺 → 伪玺；武将名 → 自己
-Skill.200264,疲兵沮意,S,Domain,Ranged,3,,,避锐 → 卸力
-Skill.200269,举贤决机,S,Domain,Melee,3,,,
-Skill.200270,天子诏令,S,Domain,Raid,3,,,两版描述取后一版
-Skill.200272,当敌制决,S,Domain,Any,3,,,
-Skill.200282,其徐如林,S,Domain,Any,3,,,
-Skill.200294,徽言龙凤,S,Domain,Any,3,,,删士气
-Skill.200295,锦车持节,S,Domain,Any,3,,,「大幅度」占位 −50%
-Skill.200296,敛微穷极,S,Domain,Any,3,,,
-Skill.200603,白楼独舞,S,Domain,Melee,3,5,,
-Skill.200648,白衣渡江,S,Domain,Ranged,3,3,,
-Skill.200737,明其虚实,S,Domain,Ranged,3,,,两版描述取后一版
-Skill.200773,金匮要略,S,Domain,Ranged,2,3,,
-Skill.200824,西陵克晋,S,Domain,Melee,2,,,
-Skill.200828,难知如阴,S,Domain,Raid,1,,,两版描述取后一版
-Skill.200882,谋谟帷幄,S,Domain,Ranged,3,,,「初始兵力」→ 神性上限
-Skill.200915,统军畏慎,S,Domain,Raid,1,,,两版描述取后一版
-Skill.200930,奇兵拒北,S,Domain,Any,3,,,删「大营 / 中军」；弓兵 / 步兵 → 全
-Skill.200942,暴戾恣睢,S,Domain,Ranged,3,,,
-Skill.200952,抚民励德,S,Domain,Ranged,2,,,
-Skill.200961,奋疾先登,S,Domain,Melee,3,,,「所有武将」→ 范围内所有人（敌我）
-Skill.200966,尽言直谏,S,Domain,Raid,2,,,
-Skill.200983,运筹决胜,S,Domain,Raid,3,,,
-Skill.200985,谋议宏图,S,Domain,Melee,3,,,删士气
-Skill.200991,潜谋远计,S,Domain,Melee,3,,,删「位于前锋或中军」
-Skill.200002,乱政,A,Active,Ranged,3,,Path.Slumber,原几率 120% 当必发
-Skill.200008,黄天当立,A,Active,Raid,3,,Path.Scale,武将名 → 自己
-Skill.200011,算无遗策,A,Active,Melee,3,,,两版描述取后一版
-Skill.200017,诸葛锦囊,A,Active,Melee,1,,,两版描述取后一版
-Skill.200019,红颜铁骑,A,Passive,Raid,,,Path.Wind,
-Skill.200022,长坂之吼,A,Active,Raid,2,,,两版描述取后一版；删「无视兵种相克」
-Skill.200028,世仇,A,Pursuit,Ranged,,,,
-Skill.200029,强势,A,Active,Ranged,3,,Path.Gaze,
-Skill.200031,玄武洰流,A,Active,Ranged,3,,Path.Torpor,
-Skill.200034,侵掠如火,A,Passive,Melee,,,,
-Skill.200059,方天余烈,A,Active,Raid,2,,,原几率 120% 当必发
-Skill.200065,沙场破阵,A,Pursuit,Raid,,,Path.Deep,原几率 120% 当必发
-Skill.200072,列营守险,A,Active,Any,2,,,删士气；弓兵 / 步兵 → 全；两版描述取后一版
-Skill.200076,鬼谋,A,Active,Raid,3,,,
-Skill.200080,破凰,A,Active,Melee,3,,,两版描述取后一版
-Skill.200083,八门金锁,A,Active,Raid,2,,Path.Gaze,几率随投射档
-Skill.200088,方阵突击,A,Pursuit,Ranged,,,,
-Skill.200090,奇计迭出,A,Active,Melee,3,,Path.Ember,
-Skill.200092,蝶舞红莲,A,Active,Ranged,2,,Path.Ember,
-Skill.200247,计焚乌巢,A,Active,Raid,2,,Path.Ember,
-Skill.200258,雪奋短兵,A,Passive,Melee,3,,Path.Torpor,
-Skill.200273,率尔方雅,A,Active,Any,3,,Path.Yellow,
-Skill.200279,奇门遁甲,A,Active,Any,3,,Path.Yog,几率随投射档
-Skill.200287,举义诛暴,A,Active,Any,3,,Path.Yellow,
-Skill.200290,九伐中原,A,Passive,Any,3,,Path.Yog,
-Skill.200297,蛮王御众,A,Passive,Any,3,,Path.Deep,删「蛮兵 / 藤甲兵 / 象兵」那一段
-Skill.200610,逆反毒杀,A,Active,Ranged,2,,Path.Scale,
-Skill.200623,锦马慑敌,A,Active,Raid,1,,Path.Yellow,
-Skill.200633,黄须虎子,A,Active,Raid,1,,,
-Skill.200652,双艳,A,Active,Melee,3,,Path.Slumber,几率随投射档
-Skill.200677,险途暗渡,A,Active,Melee,2,,,删士气
-Skill.200680,定军扬威,A,Active,Melee,2,,Path.Yellow,两版描述取后一版（距离 3 → 4）；原几率 120% 当必发
-Skill.200685,黄天余音,A,Active,Melee,2,,Path.Gaze,原几率 120% 当必发
-Skill.200689,不动如山,A,Passive,Melee,,,Path.Torpor,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200704,银龙孤胆,A,Active,Melee,3,,,
-Skill.200706,方阵掩杀,A,Pursuit,Ranged,,,,「大幅度」占位 −50%
-Skill.200708,幽兰洛神,A,Active,Ranged,2,,,原几率 120% 当必发
-Skill.200712,智取仁守,A,Active,Melee,3,,Path.Gaze,
-Skill.200730,火兽冲锋,A,Passive,Raid,2,,,
-Skill.200764,落首箭,A,Active,Ranged,3,,,删「大营」那一段
-Skill.200771,霸王渡江,A,Passive,Raid,3,,,两版描述取后一版
-Skill.200785,破阵强袭,A,Pursuit,Raid,,,,原几率 120% 当必发
-Skill.200836,平壑拒吴,A,Active,Melee,2,,,
-Skill.200843,疮痍累身,A,Passive,Melee,,,Path.Deep,删「位于前锋及中军时援护」
-Skill.200846,剑关叛立,A,Active,Ranged,3,,,
-Skill.200849,兵行巧变,A,Active,Raid,2,,,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200857,计谕废立,A,Active,Ranged,3,,Path.Ember,
-Skill.200865,奉令护蜀,A,Passive,Raid,1,,,武将名 → 自己；两版描述取后一版
-Skill.200885,宣威再战,A,Pursuit,Raid,,,Path.Wind,原几率 120% 当必发
-Skill.200891,熊兵火刃,A,Active,Melee,2,,,
-Skill.200910,月偃蛮平,A,Active,Raid,2,,,回合随投射档
-Skill.200927,将出关西,A,Active,Raid,2,,Path.Wind,两版描述取后一版
-Skill.200933,将门有将,A,Passive,Melee,,,,
-Skill.200939,登锋陷阵,A,Passive,Raid,,,Path.Scale,「初始兵力」→ 神性上限；两版描述取后一版
-Skill.200943,赍粮藉寇,A,Active,Ranged,3,,,原几率 120% 当必发
-Skill.200944,鸷击狼噬,A,Active,Raid,2,,Path.Wind,「初始兵力」→ 神性上限
-Skill.200947,威震河朔,A,Active,Ranged,3,,,两版描述取后一版
-Skill.200948,怒浪伐敌,A,Pursuit,Ranged,,,Path.Deep,
-Skill.200951,虎步陷阵,A,Active,Melee,2,,,原几率 120% 当必发
-Skill.200965,持刀从武,A,Passive,Melee,3,,,「友军大营打过的目标」→ 上回合被距离内力量最高的友方打过的敌人（用户定乙）
-Skill.200968,连环计,A,Active,Ranged,2,,Path.Yog,〔伐谋 · 迷阵 · 落雷〕是中立构筑池的术式，等那边换算后改成新名；几率随投射档
-Skill.200973,游议定益,A,Active,Melee,3,,Path.Slumber,
-Skill.200974,登坛相仪,A,Active,Ranged,2,,Path.Slumber,
-Skill.200975,忧勤王事,A,Passive,Ranged,1,,Path.Torpor,删「位于前锋时援护」
-Skill.200990,赏顺伐逆,A,Passive,Melee,3,,,
-Skill.200997,广陵绝唱,A,Active,Melee,1,,Path.Scale,删士气
-Skill.200999,青白分明,A,Active,Melee,3,,Path.Yog,
-Skill.200020,匠心不竭,A,Domain,Melee,3,,,
-Skill.200037,母仪浮梦,A,Domain,Ranged,3,,,
-Skill.200074,素衣伶姬,A,Domain,Raid,2,4,,
-Skill.200242,举抑臧否,A,Domain,Ranged,3,,,
-Skill.200256,持玺兴兵,A,Domain,Melee,1,,,「初始兵力」→ 神性上限
-Skill.200265,雅虑适时,A,Domain,Melee,3,,,
-Skill.200275,心战为上,A,Domain,Any,3,,,删士气
-Skill.200277,守静却敌,A,Domain,Any,3,,,
-Skill.200278,佐命晋武,A,Domain,Any,3,,,删士气那一段
-Skill.200286,知人待士,A,Domain,Any,3,,,
-Skill.200607,帝临回光,A,Domain,Ranged,3,,,
-Skill.200624,轻侠妄为,A,Domain,Ranged,1,3,,
-Skill.200739,虎豹督军,A,Domain,Raid,2,,,
-Skill.200770,盲侯奋勇,A,Domain,Raid,2,,,删「无视兵种相克」
-Skill.200790,青丘媚祸,A,Domain,Melee,2,,,
-Skill.200791,西乡武功,A,Domain,Ranged,1,2,,「大幅度」占位 −50%
-Skill.200837,令明负榇,A,Domain,Raid,2,,,骑兵及步兵 → 突袭与阵战武器
-Skill.200852,俭仪蹈和,A,Domain,Raid,3,3,,⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200864,国士无双,A,Domain,Ranged,3,3,,
-Skill.200950,七步释嫌,A,Domain,Raid,3,,,武将名 → 自己
-Skill.200958,鏖兵卫主,A,Domain,Melee,2,,,「大营兵力」→ 范围内任一友方的神性（用户定乙）；删「位于中军及前锋」；「大幅度」占位 −50%
-Skill.200960,鸾凤和鸣,A,Domain,Ranged,2,,,
-Skill.200962,赐剑长驱,A,Domain,Melee,2,,,
-Skill.200963,绮阁飘香,A,Domain,Ranged,2,,,「大幅度」占位 −50%
-Skill.200972,三让徐州,A,Domain,Ranged,2,,,
-Skill.200989,持节镇西,A,Domain,Melee,3,,,
-Skill.200998,幕天席地,A,Domain,Melee,3,,,
-Skill.201007,辞后定朝,A,Domain,Any,2,,,弓兵 / 步兵 → 全
+Id,SourceName,Grade,Kind,Range,Duration,Pathway,Notes
+Skill.200003,金吾飞将,S,Active,3,,,
+Skill.200010,天下无双,S,Passive,,,,
+Skill.200012,辕门射戟,S,Active,3,,,删「无视兵种相克」；「大幅度」占位 −50%
+Skill.200013,血溅黄砂,S,Passive,,,,
+Skill.200021,银龙冲阵,S,Active,3,,Path.Deep,
+Skill.200024,驱虎吞狼,S,Active,3,,,
+Skill.200030,九锡黄龙,S,Active,2,,Path.Scale,几率随投射档
+Skill.200070,巾帼战阵,S,Active,2,,Path.Deep,原几率 120% 当必发
+Skill.200251,烈火焚舟,S,Pursuit,,,Path.Ember,删士气；原几率 120% 当必发
+Skill.200268,忠克猛烈,S,Active,3,,Path.Gaze,删「无视兵种相克」；武将名 → 自己
+Skill.200283,自擅江表,S,Active,3,,Path.Yog,
+Skill.200288,勇挚刚毅,S,Passive,,,Path.Scale,「初始兵力」→ 神性上限
+Skill.200292,万军取首,S,Pursuit,,,Path.Wind,删「大营」那一段
+Skill.200692,奇佐鬼谋,S,Active,3,,Path.Slumber,百分比属性保留百分比
+Skill.200693,密谋定蜀,S,Active,3,,Path.Gaze,
+Skill.200694,火势风威,S,Active,3,,Path.Ember,
+Skill.200769,樊渊泅囚,S,Active,3,,,
+Skill.200772,夔吼象踏,S,Passive,2,,,
+Skill.200805,迟智难酬,S,Active,3,,Path.Slumber,「大幅度」占位 −50%
+Skill.200884,巧音唤蝶,S,Active,3,,,「初始兵力」→ 神性上限
+Skill.200898,京观垒冢,S,Passive,,,,
+Skill.200899,断首何怒,S,Passive,,,Path.Torpor,
+Skill.200955,动如雷震,S,Active,2,,Path.Wind,几率随投射档
+Skill.200957,五兵之烈,S,Active,3,,,宝物 → 主手武器；武器要求从突袭改成全
+Skill.200984,怀德畏威,S,Active,3,,Path.Yellow,
+Skill.200986,盛气横凌,S,Pursuit,,,Path.Yellow,士气 → 神性是否高于上限一半
+Skill.200987,三军夺帅,S,Passive,3,,Path.Yog,
+Skill.200993,舍身卫主,S,Passive,1,,Path.Torpor,删「位于前锋或中军」；武将名 → 自己
+Skill.201006,同仇敌忾,S,Passive,2,,,
+Skill.200014,酒池肉林,S,Domain,2,,,「大幅度」占位 −50%
+Skill.200015,洛水佳人,S,Domain,2,,,
+Skill.200016,皇裔流离,S,Domain,2,,,
+Skill.200023,魏武之世,S,Domain,3,,,两版描述取后一版
+Skill.200027,其疾如风,S,Domain,2,3,,
+Skill.200246,缓师徐持,S,Domain,3,,,武将名 → 自己
+Skill.200254,衔命建功,S,Domain,3,,,武将名 → 自己
+Skill.200255,伏波扬砂,S,Domain,3,,,武将名 → 自己
+Skill.200257,审时定计,S,Domain,3,,,武将名 → 自己
+Skill.200262,僭号天子,S,Domain,2,,,玉玺 → 伪玺；武将名 → 自己
+Skill.200264,疲兵沮意,S,Domain,3,,,避锐 → 卸力
+Skill.200269,举贤决机,S,Domain,3,,,
+Skill.200270,天子诏令,S,Domain,3,,,两版描述取后一版
+Skill.200272,当敌制决,S,Domain,3,,,
+Skill.200282,其徐如林,S,Domain,3,,,
+Skill.200294,徽言龙凤,S,Domain,3,,,删士气
+Skill.200295,锦车持节,S,Domain,3,,,「大幅度」占位 −50%
+Skill.200296,敛微穷极,S,Domain,3,,,
+Skill.200603,白楼独舞,S,Domain,3,5,,
+Skill.200648,白衣渡江,S,Domain,3,3,,
+Skill.200737,明其虚实,S,Domain,3,,,两版描述取后一版
+Skill.200773,金匮要略,S,Domain,2,3,,
+Skill.200824,西陵克晋,S,Domain,2,,,
+Skill.200828,难知如阴,S,Domain,1,,,两版描述取后一版
+Skill.200882,谋谟帷幄,S,Domain,3,,,「初始兵力」→ 神性上限
+Skill.200915,统军畏慎,S,Domain,1,,,两版描述取后一版
+Skill.200930,奇兵拒北,S,Domain,3,,,删「大营 / 中军」；弓兵 / 步兵 → 全
+Skill.200942,暴戾恣睢,S,Domain,3,,,
+Skill.200952,抚民励德,S,Domain,2,,,
+Skill.200961,奋疾先登,S,Domain,3,,,「所有武将」→ 范围内所有人（敌我）
+Skill.200966,尽言直谏,S,Domain,2,,,
+Skill.200983,运筹决胜,S,Domain,3,,,
+Skill.200985,谋议宏图,S,Domain,3,,,删士气
+Skill.200991,潜谋远计,S,Domain,3,,,删「位于前锋或中军」
+Skill.200002,乱政,A,Active,3,,Path.Slumber,原几率 120% 当必发
+Skill.200008,黄天当立,A,Active,3,,Path.Scale,武将名 → 自己
+Skill.200011,算无遗策,A,Active,3,,,两版描述取后一版
+Skill.200017,诸葛锦囊,A,Active,1,,,两版描述取后一版
+Skill.200019,红颜铁骑,A,Passive,,,Path.Wind,
+Skill.200022,长坂之吼,A,Active,2,,,两版描述取后一版；删「无视兵种相克」
+Skill.200028,世仇,A,Pursuit,,,,
+Skill.200029,强势,A,Active,3,,Path.Gaze,
+Skill.200031,玄武洰流,A,Active,3,,Path.Torpor,
+Skill.200034,侵掠如火,A,Passive,,,,
+Skill.200059,方天余烈,A,Active,2,,,原几率 120% 当必发
+Skill.200065,沙场破阵,A,Pursuit,,,Path.Deep,原几率 120% 当必发
+Skill.200072,列营守险,A,Active,2,,,删士气；弓兵 / 步兵 → 全；两版描述取后一版
+Skill.200076,鬼谋,A,Active,3,,,
+Skill.200080,破凰,A,Active,3,,,两版描述取后一版
+Skill.200083,八门金锁,A,Active,2,,Path.Gaze,几率随投射档
+Skill.200088,方阵突击,A,Pursuit,,,,
+Skill.200090,奇计迭出,A,Active,3,,Path.Ember,
+Skill.200092,蝶舞红莲,A,Active,2,,Path.Ember,
+Skill.200247,计焚乌巢,A,Active,2,,Path.Ember,
+Skill.200258,雪奋短兵,A,Passive,3,,Path.Torpor,
+Skill.200273,率尔方雅,A,Active,3,,Path.Yellow,
+Skill.200279,奇门遁甲,A,Active,3,,Path.Yog,几率随投射档
+Skill.200287,举义诛暴,A,Active,3,,Path.Yellow,
+Skill.200290,九伐中原,A,Passive,3,,Path.Yog,
+Skill.200297,蛮王御众,A,Passive,3,,Path.Deep,删「蛮兵 / 藤甲兵 / 象兵」那一段
+Skill.200610,逆反毒杀,A,Active,2,,Path.Scale,
+Skill.200623,锦马慑敌,A,Active,1,,Path.Yellow,
+Skill.200633,黄须虎子,A,Active,1,,,
+Skill.200652,双艳,A,Active,3,,Path.Slumber,几率随投射档
+Skill.200677,险途暗渡,A,Active,2,,,删士气
+Skill.200680,定军扬威,A,Active,2,,Path.Yellow,两版描述取后一版（距离 3 → 4）；原几率 120% 当必发
+Skill.200685,黄天余音,A,Active,2,,Path.Gaze,原几率 120% 当必发
+Skill.200689,不动如山,A,Passive,,,Path.Torpor,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
+Skill.200704,银龙孤胆,A,Active,3,,,
+Skill.200706,方阵掩杀,A,Pursuit,,,,「大幅度」占位 −50%
+Skill.200708,幽兰洛神,A,Active,2,,,原几率 120% 当必发
+Skill.200712,智取仁守,A,Active,3,,Path.Gaze,
+Skill.200730,火兽冲锋,A,Passive,2,,,
+Skill.200764,落首箭,A,Active,3,,,删「大营」那一段
+Skill.200771,霸王渡江,A,Passive,3,,,两版描述取后一版
+Skill.200785,破阵强袭,A,Pursuit,,,,原几率 120% 当必发
+Skill.200836,平壑拒吴,A,Active,2,,,
+Skill.200843,疮痍累身,A,Passive,,,Path.Deep,删「位于前锋及中军时援护」
+Skill.200846,剑关叛立,A,Active,3,,,
+Skill.200849,兵行巧变,A,Active,2,,,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
+Skill.200857,计谕废立,A,Active,3,,Path.Ember,
+Skill.200865,奉令护蜀,A,Passive,1,,,武将名 → 自己；两版描述取后一版
+Skill.200885,宣威再战,A,Pursuit,,,Path.Wind,原几率 120% 当必发
+Skill.200891,熊兵火刃,A,Active,2,,,
+Skill.200910,月偃蛮平,A,Active,2,,,回合随投射档
+Skill.200927,将出关西,A,Active,2,,Path.Wind,两版描述取后一版
+Skill.200933,将门有将,A,Passive,,,,
+Skill.200939,登锋陷阵,A,Passive,,,Path.Scale,「初始兵力」→ 神性上限；两版描述取后一版
+Skill.200943,赍粮藉寇,A,Active,3,,,原几率 120% 当必发
+Skill.200944,鸷击狼噬,A,Active,2,,Path.Wind,「初始兵力」→ 神性上限
+Skill.200947,威震河朔,A,Active,3,,,两版描述取后一版
+Skill.200948,怒浪伐敌,A,Pursuit,,,Path.Deep,
+Skill.200951,虎步陷阵,A,Active,2,,,原几率 120% 当必发
+Skill.200965,持刀从武,A,Passive,3,,,「友军大营打过的目标」→ 上回合被距离内力量最高的友方打过的敌人（用户定乙）
+Skill.200968,连环计,A,Active,2,,Path.Yog,〔伐谋 · 迷阵 · 落雷〕是中立构筑池的术式，等那边换算后改成新名；几率随投射档
+Skill.200973,游议定益,A,Active,3,,Path.Slumber,
+Skill.200974,登坛相仪,A,Active,2,,Path.Slumber,
+Skill.200975,忧勤王事,A,Passive,1,,Path.Torpor,删「位于前锋时援护」
+Skill.200990,赏顺伐逆,A,Passive,3,,,
+Skill.200997,广陵绝唱,A,Active,1,,Path.Scale,删士气
+Skill.200999,青白分明,A,Active,3,,Path.Yog,
+Skill.200020,匠心不竭,A,Domain,3,,,
+Skill.200037,母仪浮梦,A,Domain,3,,,
+Skill.200074,素衣伶姬,A,Domain,2,4,,
+Skill.200242,举抑臧否,A,Domain,3,,,
+Skill.200256,持玺兴兵,A,Domain,1,,,「初始兵力」→ 神性上限
+Skill.200265,雅虑适时,A,Domain,3,,,
+Skill.200275,心战为上,A,Domain,3,,,删士气
+Skill.200277,守静却敌,A,Domain,3,,,
+Skill.200278,佐命晋武,A,Domain,3,,,删士气那一段
+Skill.200286,知人待士,A,Domain,3,,,
+Skill.200607,帝临回光,A,Domain,3,,,
+Skill.200624,轻侠妄为,A,Domain,1,3,,
+Skill.200739,虎豹督军,A,Domain,2,,,
+Skill.200770,盲侯奋勇,A,Domain,2,,,删「无视兵种相克」
+Skill.200790,青丘媚祸,A,Domain,2,,,
+Skill.200791,西乡武功,A,Domain,1,2,,「大幅度」占位 −50%
+Skill.200837,令明负榇,A,Domain,2,,,骑兵及步兵 → 突袭与阵战武器
+Skill.200852,俭仪蹈和,A,Domain,3,3,,⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
+Skill.200864,国士无双,A,Domain,3,3,,
+Skill.200950,七步释嫌,A,Domain,3,,,武将名 → 自己
+Skill.200958,鏖兵卫主,A,Domain,2,,,「大营兵力」→ 范围内任一友方的神性（用户定乙）；删「位于中军及前锋」；「大幅度」占位 −50%
+Skill.200960,鸾凤和鸣,A,Domain,2,,,
+Skill.200962,赐剑长驱,A,Domain,2,,,
+Skill.200963,绮阁飘香,A,Domain,2,,,「大幅度」占位 −50%
+Skill.200972,三让徐州,A,Domain,2,,,
+Skill.200989,持节镇西,A,Domain,3,,,
+Skill.200998,幕天席地,A,Domain,3,,,
+Skill.201007,辞后定朝,A,Domain,2,,,弓兵 / 步兵 → 全

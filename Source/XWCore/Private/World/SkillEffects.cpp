@@ -415,25 +415,24 @@ bool IsBoonId(FName Id)
 	return Id.ToString().StartsWith(TEXT("Boon."));
 }
 
-float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask)
+float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)
 {
 	float Sum = 0.0f;
 	for (int32 I = 0; I < Num; ++I)
 	{
-		if (I < 8 && (WeaponOffMask & (1 << I))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
 		if (const FPassiveCache* C = FindPassive(Slots[I])) { Sum += C->Attr[(int32)Attribute]; }
 	}
 	return Sum;
 }
 
-float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, uint8 WeaponOffMask)
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source)
 {
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
 	for (int32 I = 0; I < Num; ++I)
 	{
 		const FPassiveCache* C = FindPassive(Slots[I]);
-		if (!C || (I < 8 && (WeaponOffMask & (1 << I)))) { continue; }   // 主手兵种不符：常驻加成不算（c5c）
+		if (!C) { continue; }
 		for (const FEffectOp& Op : C->DamageOps)
 		{
 			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude; }

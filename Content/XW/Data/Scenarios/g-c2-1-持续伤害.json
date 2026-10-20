@@ -253,7 +253,7 @@
   {
    "Do": "Wear",
    "Who": "余甲",
-   "Equipment": "OneHandedSword"
+   "Equipment": "SwordShield"
   },
   {
    "Do": "Leave",
@@ -274,7 +274,7 @@
   {
    "Do": "Wear",
    "Who": "余乙",
-   "Equipment": "OneHandedSword"
+   "Equipment": "SwordShield"
   },
   {
    "Do": "Leave",
@@ -295,7 +295,7 @@
   {
    "Do": "Wear",
    "Who": "余丙",
-   "Equipment": "OneHandedSword"
+   "Equipment": "SwordShield"
   },
   {
    "Do": "Leave",
@@ -316,7 +316,7 @@
   {
    "Do": "Wear",
    "Who": "余丁",
-   "Equipment": "OneHandedSword"
+   "Equipment": "SwordShield"
   },
   {
    "Do": "Leave",
@@ -337,7 +337,7 @@
   {
    "Do": "Wear",
    "Who": "余戊",
-   "Equipment": "OneHandedSword"
+   "Equipment": "SwordShield"
   },
   {
    "Do": "Leave",

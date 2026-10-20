@@ -533,11 +533,7 @@ namespace XWScenario
 		bool bAlways = false;
 		Json.TryGetBoolField(TEXT("AlwaysFire"), bAlways);
 		Run.World.bDebugSkillsAlwaysFire = bAlways;   // 术式几率一律当 100%
-		Run.World.bDebugKeepSkillSlots = true;        // 场景里的术式槽是写死的，不按解开 / 兵种卸
-		bool bIgnoreWeapons = false;
-		Json.TryGetBoolField(TEXT("IgnoreWeapons"), bIgnoreWeapons);
-		Run.World.bDebugIgnoreSkillWeapon = bIgnoreWeapons;   // 神赐术式不看主手兵种（ER-6-11g c3a）
-		for (const TPair<FString, FPersonHandle>& P : Run.People) { XWSkillSlots::RefreshWeaponFlags(Run.World, P.Value); }   // 兵种不符的槽（c5c）
+		Run.World.bDebugKeepSkillSlots = true;        // 场景里的术式槽是写死的，不按解开卸
 		return true;
 	}
 

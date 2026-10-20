@@ -293,7 +293,7 @@ Enum.ECraftCheck.Ok,可以
 Enum.ECraftCheck.TierTooHigh,安抚物最多只能高出这栋楼的保底一档
 Enum.ECraftCheck.UnknownEquipment,装备表里没有这件
 Enum.ECraftCheck.WrongAppeasementCount,安抚物件数不对
-Enum.ECraftCheck.WrongAppeasementKind,安抚物种类不对
+Enum.ECraftCheck.WrongAppeasementKind,安抚物的首项属性对不上装备的属性标签
 
 Enum.ECreedDirection.City,城市
 Enum.ECreedDirection.Default,未知
@@ -414,7 +414,6 @@ Enum.EElevationType.Flat,平地
 Enum.EElevationType.Hills,丘陵
 Enum.EElevationType.Mountains,山脉
 
-Enum.EEquipResult.ArmorTooHeavy,主手射程太远，配不上这档防具
 Enum.EEquipResult.Default,未知原因
 Enum.EEquipResult.NoCivilization,这个人没有文明
 Enum.EEquipResult.NoItem,没有这件东西 / 这个槽是空的
@@ -422,14 +421,11 @@ Enum.EEquipResult.NoPerson,没有这个人
 Enum.EEquipResult.NotEquipment,不是装备
 Enum.EEquipResult.NotInOwnCity,要在本文明的城里（或站在本文明的内城格上）
 Enum.EEquipResult.NotInVault,装备要在本文明首都库里
-Enum.EEquipResult.OffHandOccupied,双手武器要先脱副手
 Enum.EEquipResult.Ok,可以
 Enum.EEquipResult.TierTooHigh,这个序列穿不了这么高的品级
-Enum.EEquipResult.TwoHandedWeapon,拿着双手武器，穿不了副手
 
 Enum.EEquipSlot.Armor,防具
-Enum.EEquipSlot.MainHand,主手
-Enum.EEquipSlot.OffHand,副手
+Enum.EEquipSlot.Weapon,武器
 
 Enum.EEra.Ancient,远古
 Enum.EEra.Classical,古典
@@ -820,12 +816,7 @@ Enum.ESkillSlotResult.NotUnlocked,本文明还没解开这条
 Enum.ESkillSlotResult.Ok,可以
 Enum.ESkillSlotResult.SlotClosed,这个槽还没开放
 Enum.ESkillSlotResult.UnknownSkill,中立构筑池里没有这条
-Enum.ESkillSlotResult.WrongWeapon,主手武器的兵种不对（空手只能装「全」）
 
-Enum.ESkillWeapon.Any,全
-Enum.ESkillWeapon.Melee,阵战
-Enum.ESkillWeapon.Raid,突袭
-Enum.ESkillWeapon.Ranged,远射
 
 Enum.EStoryChoiceResult.BadPath,选择路径走不通
 Enum.EStoryChoiceResult.NoStory,没有这段剧情，或它没发生

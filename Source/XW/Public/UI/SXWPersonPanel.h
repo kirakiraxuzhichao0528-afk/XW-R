@@ -39,10 +39,10 @@ struct FXWPanelAction
 	bool bTrial = false;
 };
 
-/** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「主手：青铜剑」+ 脱 / 卸 + 换… */
+/** 装备槽 / 术式槽的一行（玩家介入 E-6a）：「武器：匕首」+ 脱 / 卸 + 换… */
 struct FXWPanelSlotRow
 {
-	/** 「主手」「槽 1」 */
+	/** 「武器」「槽 1」 */
 	FString Slot;
 	/** 现在装着的；空写「空」 */
 	FString Content;

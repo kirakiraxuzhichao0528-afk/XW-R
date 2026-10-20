@@ -66,7 +66,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = {
-			TEXT("Id"), TEXT("Tier"), TEXT("Weapon"), TEXT("Range"),
+			TEXT("Id"), TEXT("Tier"), TEXT("Range"),
 			TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"),
 			TEXT("Blood"), TEXT("Skill"), TEXT("LuxurySet"), TEXT("Habitat") };
 		static const TCHAR* AttrColumns[4] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
@@ -84,7 +84,6 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Name = XWData::Text(TEXT("Monsters"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), D.Tier, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Range")), D.Range, OutErrors);
 			for (int32 A = 0; A < 4; ++A) { XWData::ParseFloat(T, Row, T.FindColumn(AttrColumns[A]), D.Attributes[A], OutErrors); }
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Blood")), D.Blood, OutErrors);
@@ -96,7 +95,6 @@ namespace
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
 			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3")); continue; }
-			if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" must be Raid / Melee / Ranged")); continue; }
 			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" at least 1")); continue; }
 			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" must be > 0")); continue; }
 			Ids.Add(D.Id);

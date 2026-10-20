@@ -123,8 +123,6 @@ namespace
 			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(P.SkillSlots[I]);
 			const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
 			if (!Skill || !FX || Skill->Kind != Kind || !FX->Pending.IsEmpty()) { continue; }
-			const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Skill->Id).IsNone();
-			if (bGod && !World.bDebugIgnoreSkillWeapon && !XWSkillSlots::WeaponFits(World, Handle, *Skill)) { continue; }   // 神赐术式主手兵种不符：保留但不发动
 			Out.Add({ Skill, FX });
 		}
 	}
@@ -317,11 +315,11 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source, PA->SkillWeaponOff)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source, 0);   // 恩赐（神注视 3c-2b）
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source);   // 恩赐（神注视 3c-2b）
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source, PB->SkillWeaponOff)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source, 0);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source);
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
@@ -372,9 +370,6 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		TArray<FEffectOp> Ops;
 		XWSkillEffects::GetBattleEntryOps(Id, Ops);
 		if (Ops.Num() == 0) { continue; }
-		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(Id);
-		const bool bGod = !XWSignatureSkills::GetGodSkillPathway(Id).IsNone();
-		if (bGod && Def && !World.bDebugIgnoreSkillWeapon && !XWSkillSlots::WeaponFits(World, Person, *Def)) { continue; }   // 兵种不符不装
 
 		bool bHasTrigger = false;   // 已经装着就不重复装
 		for (const FEffectInstance& E : World.Effects.GetAll())
@@ -398,7 +393,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		}
 		FEffectContext EntryCtx = MakeContext(World, Person);
 		EntryCtx.SkillId = Id;
-		if (Def && Def->Range != INDEX_NONE) { EntryCtx.SkillRange = Def->Range; }   // 被动给友方挂状态按术式距离（c5c）
+		if (const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(Id); Def && Def->Range != INDEX_NONE) { EntryCtx.SkillRange = Def->Range; }   // 被动给友方挂状态按术式距离（c5c）
 		XWEffectExec::Run(Use, EntryCtx);
 	}
 }

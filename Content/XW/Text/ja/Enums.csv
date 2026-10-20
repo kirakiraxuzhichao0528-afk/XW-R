@@ -272,7 +272,7 @@ Enum.ECraftCheck.Ok,可能
 Enum.ECraftCheck.TierTooHigh,鎮め物はこの建物の最低段より一段上までしか使えない
 Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
 Enum.ECraftCheck.WrongAppeasementCount,鎮め物の数が違う
-Enum.ECraftCheck.WrongAppeasementKind,鎮め物の種類が違う
+Enum.ECraftCheck.WrongAppeasementKind,鎮め物の第一属性が装備の属性タグに合わない
 Enum.ECreedDirection.City,都市
 Enum.ECreedDirection.Default,不明
 Enum.ECreedDirection.Faith,信仰
@@ -381,7 +381,6 @@ Enum.EEffectVerb.RemoveStatus,効果を除去
 Enum.EElevationType.Flat,平地
 Enum.EElevationType.Hills,丘陵
 Enum.EElevationType.Mountains,山
-Enum.EEquipResult.ArmorTooHeavy,主手の射程が長すぎて、この段の防具は合わない
 Enum.EEquipResult.Default,不明な理由
 Enum.EEquipResult.NoCivilization,この人には文明がない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
@@ -389,13 +388,10 @@ Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
 Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の内郭のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自文明の首都の蔵にある必要がある
-Enum.EEquipResult.OffHandOccupied,両手武器は先に副手を外す必要がある
 Enum.EEquipResult.Ok,可能
 Enum.EEquipResult.TierTooHigh,この序列ではこれほど高い品級は身につけられない
-Enum.EEquipResult.TwoHandedWeapon,両手武器を持っているので副手は装備できない
 Enum.EEquipSlot.Armor,防具
-Enum.EEquipSlot.MainHand,主手
-Enum.EEquipSlot.OffHand,副手
+Enum.EEquipSlot.Weapon,武器
 Enum.EEra.Ancient,太古
 Enum.EEra.Classical,古典
 Enum.EEra.Default,不明な時代
@@ -740,11 +736,6 @@ Enum.ESkillSlotResult.NotUnlocked,自文明はまだこれを解いていない
 Enum.ESkillSlotResult.Ok,可能
 Enum.ESkillSlotResult.SlotClosed,この枠はまだ開いていない
 Enum.ESkillSlotResult.UnknownSkill,中立の構築術式の中にこれはない
-Enum.ESkillSlotResult.WrongWeapon,主手の武器の兵種が合わない（素手では「全」しか装着できない）
-Enum.ESkillWeapon.Any,全
-Enum.ESkillWeapon.Melee,陣戦
-Enum.ESkillWeapon.Raid,突撃
-Enum.ESkillWeapon.Ranged,遠射
 Enum.EStoryChoiceResult.BadPath,その選択の道筋は通らない
 Enum.EStoryChoiceResult.NoStory,その物語はないか、起きていない
 Enum.EStoryChoiceResult.NotAwaiting,この物語はプレイヤーの選択を待っていない

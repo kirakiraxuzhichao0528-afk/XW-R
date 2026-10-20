@@ -162,6 +162,7 @@ CraftPanel.CannotCraft,这座城现在挂不了打造（要英灵殿上有战士
 CraftPanel.CardDetail,加值（品级倍率前）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
 CraftPanel.Certain,必成
 CraftPanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}或高一档）
+CraftPanel.LeadAttr,首项属性为{Attr}的安抚物
 CraftPanel.Equipment,装备
 CraftPanel.Luxury,奇珍（决定这件属于哪一套、偏哪一维）
 CraftPanel.LuxuryRow,{Resource} · {Set}套{Bias} · 存量 {Stock}
@@ -486,7 +487,7 @@ PromotePanel.PreviewLine,成功率：{Chance} · 四维：{Bonus}
 PromotePanel.Promote,晋升
 PromotePanel.QuotaFull,名额：这条途径的这一阶满了
 PromotePanel.QuotaOk,名额：还有
-PromotePanel.SkillTitle,{Skill}（{Grade} · {Weapons}）
+PromotePanel.SkillTitle,{Skill}（{Grade}）
 PromotePanel.Swap,换…
 PromotePanel.Title,晋升：{Name} · {From} → {To}{Where}
 

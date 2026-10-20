@@ -14,7 +14,7 @@
 
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
-	static const TCHAR* Names[] = { TEXT("Enum.EEquipSlot.MainHand"), TEXT("Enum.EEquipSlot.OffHand"), TEXT("Enum.EEquipSlot.Armor") };
+	static const TCHAR* Names[] = { TEXT("Enum.EEquipSlot.Weapon"), TEXT("Enum.EEquipSlot.Armor") };
 	return (int32)Slot < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Slot]) : TEXT("?");
 }
 
@@ -23,8 +23,7 @@ const TCHAR* GetEquipSlotId(EEquipSlot Value)
 {
 	switch (Value)
 	{
-	case EEquipSlot::MainHand: return TEXT("MainHand");
-	case EEquipSlot::OffHand: return TEXT("OffHand");
+	case EEquipSlot::Weapon: return TEXT("Weapon");
 	case EEquipSlot::Armor: return TEXT("Armor");
 	default: return TEXT("?");
 	}
@@ -42,8 +41,6 @@ namespace
 	TArray<FEquipmentSetDef>& SetStorage() { static TArray<FEquipmentSetDef> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 	bool& SetsLoaded() { static bool b = false; return b; }
-
-	const TCHAR* HandsId(bool bTwo) { return bTwo ? TEXT("Two") : TEXT("One"); }   // Hands 列的取值
 
 	/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
 	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[(int32)EAttribute::Num], TArray<FString>& OutErrors)
@@ -72,9 +69,8 @@ namespace
 
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Hands"), TEXT("Weapon"),
-			TEXT("Range"), TEXT("MaxArmorTier"), TEXT("ArmorTier"), TEXT("Bonus"), TEXT("Appeasements"), TEXT("AppeasementKinds"),
-			TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
+			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
 
 		TArray<FEquipmentDef> Out;
 		FXWCsvTable T;
@@ -95,43 +91,20 @@ namespace
 
 			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
 
-			// 主手专有栏：主手必填，别的槽必空
-			const bool bMain = D.Slot == EEquipSlot::MainHand;
-			const TCHAR* MainOnly[] = { TEXT("Hands"), TEXT("Weapon"), TEXT("Range"), TEXT("MaxArmorTier") };
-			for (const TCHAR* Column : MainOnly)
+			// 距离档只给武器，1 ~ 3（第 4 步 4b / 4c）
+			const bool bWeapon = D.Slot == EEquipSlot::Weapon;
+			if (bWeapon == Cell(Row, TEXT("Range")).IsEmpty())
 			{
-				if (bMain == Cell(Row, Column).IsEmpty())
-				{
-					OutErrors.Add(T.Where(Row, Column) + (bMain ? TEXT(" required for MainHand") : TEXT(" only MainHand may set it")));
-				}
+				OutErrors.Add(T.Where(Row, TEXT("Range")) + (bWeapon ? TEXT(" required for Weapon") : TEXT(" only Weapon may set it")));
 			}
-			if (bMain)
+			else if (bWeapon && XWData::ParseInt(T, Row, C(TEXT("Range")), D.Range, OutErrors) && (D.Range < 1 || D.Range > 3))
 			{
-				const FString& Hands = Cell(Row, TEXT("Hands"));
-				if (Hands != HandsId(false) && Hands != HandsId(true)) { OutErrors.Add(T.Where(Row, TEXT("Hands")) + TEXT(" must be One / Two")); }
-				D.bTwoHanded = Hands == HandsId(true);
-				XWData::ParseEnumCell(T, Row, TEXT("Weapon"), &GetSkillWeaponId, D.Weapon, OutErrors);
-				if (D.Weapon == ESkillWeapon::Any) { OutErrors.Add(T.Where(Row, TEXT("Weapon")) + TEXT(" weapon must be Raid / Melee / Ranged, not Any")); }
-				if (!Cell(Row, TEXT("Range")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("Range")), D.Range, OutErrors) && D.Range <= 0)
-				{
-					OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" range must be > 0"));
-				}
-				if (!Cell(Row, TEXT("MaxArmorTier")).IsEmpty()) { XWData::ParseInt(T, Row, C(TEXT("MaxArmorTier")), D.MaxArmorTier, OutErrors); }
+				OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" range must be 1 / 2 / 3"));
 			}
 
-			// 防具专有栏
-			const bool bArmor = D.Slot == EEquipSlot::Armor;
-			if (bArmor == Cell(Row, TEXT("ArmorTier")).IsEmpty())
-			{
-				OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + (bArmor ? TEXT(" required for Armor") : TEXT(" only Armor may set it")));
-			}
-			if (bArmor)
-			{
-				if (!Cell(Row, TEXT("ArmorTier")).IsEmpty() && XWData::ParseInt(T, Row, C(TEXT("ArmorTier")), D.ArmorTier, OutErrors) && D.ArmorTier <= 0)
-				{
-					OutErrors.Add(T.Where(Row, TEXT("ArmorTier")) + TEXT(" armor tier must be > 0"));
-				}
-			}
+			// 属性标签（4c）：1 ~ 2 个，打造按它要安抚物
+			XWData::ParseEnumList(T, Row, TEXT("Tags"), &GetAttributeId, D.Tags, OutErrors);
+			if (D.Tags.Num() < 1 || D.Tags.Num() > 2) { OutErrors.Add(T.Where(Row, TEXT("Tags")) + TEXT(" needs 1 or 2 attribute tags")); }
 
 			ParseBonus(T, Row, D.Bonus, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("Appeasements")), D.Appeasements, OutErrors);
@@ -139,13 +112,6 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
 			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" at least 1 piece (tier from the lowest piece)")); }
-			XWData::ParseIdList(T, Row, TEXT("AppeasementKinds"), D.AppeasementKindIds);
-			for (FName KindId : D.AppeasementKindIds)
-			{
-				const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(KindId);
-				D.AppeasementKinds.Add(Kind ? Kind->Name : KindId.ToString());
-			}
-			if (D.AppeasementKindIds.Num() != D.Appeasements) { OutErrors.Add(T.Where(Row, TEXT("AppeasementKinds")) + TEXT(" kind count must equal Appeasements")); }
 
 			if (OutErrors.Num() == Before)
 			{
@@ -218,14 +184,6 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("EquipmentSets references"), [](TArray<FString>& OutErrors)
 			{
-				// 装备要的安抚物种类要在种类表里（ER-6-11g pre-3）
-				for (const FEquipmentDef& E : GetAll())
-				{
-					for (FName K : E.AppeasementKindIds)
-					{
-						if (!XWAppeasementKinds::Find(K)) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv %s needs appeasement kind \"%s\" which is not in AppeasementKinds.csv"), *E.Name, *K.ToString())); }
-					}
-				}
 				for (const FEquipmentSetDef& D : SetStorage())
 				{
 					if (!XWImprovements::Find(D.Improvement))
@@ -250,6 +208,29 @@ namespace
 			});
 		}
 	} GEquipmentCheck;
+}
+
+EAttribute GetPieceAttribute(const FEquipmentDef& Def, int32 Piece)
+{
+	if (Def.Tags.Num() == 0 || Piece < 0) { return EAttribute::Num; }
+	return Def.Tags[FMath::Min(Piece, Def.Tags.Num() - 1)];
+}
+
+FString DescribePieces(const FEquipmentDef& Def, const FString& Sep)
+{
+	TArray<FString> Parts;
+	for (int32 I = 0; I < Def.Appeasements; ++I)
+	{
+		const EAttribute A = GetPieceAttribute(Def, I);
+		Parts.Add(A == EAttribute::Num ? FString(TEXT("?")) : FString(GetAttributeName(A)));
+	}
+	return FString::Join(Parts, *Sep);
+}
+
+EAttribute GetLeadAttribute(FName AppeasementKindId)
+{
+	const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(AppeasementKindId);
+	return Kind && Kind->Attributes.Num() > 0 ? Kind->Attributes[0] : EAttribute::Num;
 }
 
 const TArray<FEquipmentDef>& GetAll()

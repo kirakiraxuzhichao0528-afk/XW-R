@@ -472,7 +472,7 @@ namespace
 					const FEquipmentDef* Def = XWEquipment::Find(Id);
 					if (!Def) { continue; }
 					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftEquipment, T, FString::Printf(TEXT("%s：要安抚物「%s」共 %d 件，奇珍 %d 份，金币 %g"),
-						*Def->Name, *FString::Join(Def->AppeasementKinds, TEXT("、")), Def->Appeasements, Def->LuxuryUnits, Def->GoldCost));
+						*Def->Name, *XWEquipment::DescribePieces(*Def, TEXT("、")), Def->Appeasements, Def->LuxuryUnits, Def->GoldCost));
 					C.PartId = Id;
 					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
 				}

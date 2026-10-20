@@ -31,7 +31,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Weapon"), TEXT("Range"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
+			TEXT("Kind"), TEXT("Range"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
 
 		TArray<FNeutralSkillDef> Out;
 		FXWCsvTable Table;
@@ -65,7 +65,6 @@ namespace
 
 			XWData::ParseEnumCell(Table, Row, TEXT("Grade"), &GetSkillGradeId, Def.Grade, OutErrors);
 			XWData::ParseEnumCell(Table, Row, TEXT("Kind"), &GetSkillKindId, Def.Kind, OutErrors, /*bAllowEmpty=*/true);
-			XWData::ParseEnumList(Table, Row, TEXT("Weapon"), &GetSkillWeaponId, Def.Weapons, OutErrors);
 			if (!Table.Get(Row, CRange).IsEmpty())
 			{
 				XWData::ParseInt(Table, Row, CRange, Def.Range, OutErrors);
@@ -85,7 +84,6 @@ namespace
 				{
 					OutErrors.Add(FString::Printf(TEXT("%s the neutral pool takes no Domain skills"), *Table.Where(Row, TEXT("Kind"))));
 				}
-				if (Table.Get(Row, Table.FindColumn(TEXT("Weapon"))).IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s required when Kind is set"), *Table.Where(Row, TEXT("Weapon")))); }
 				if (Def.Target.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Target when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }
 				if (Def.Effect.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Effect when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }
 			}

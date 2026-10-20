@@ -8,7 +8,6 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
-#include "World/Equipping.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillResearch.h"
 #include "World/XWWorld.h"
@@ -56,7 +55,6 @@ const TCHAR* GetResultId(ESkillSlotResult Result)
 	case ESkillSlotResult::UnknownSkill:   return TEXT("UnknownSkill");
 	case ESkillSlotResult::GradeTooHigh:   return TEXT("GradeTooHigh");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("NotUnlocked");
-	case ESkillSlotResult::WrongWeapon:    return TEXT("WrongWeapon");
 	case ESkillSlotResult::EmptySlot:      return TEXT("EmptySlot");
 	default:                               return TEXT("Unknown");
 	}
@@ -75,7 +73,6 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::UnknownSkill:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.UnknownSkill"));
 	case ESkillSlotResult::GradeTooHigh:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.GradeTooHigh"));
 	case ESkillSlotResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotUnlocked"));
-	case ESkillSlotResult::WrongWeapon:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.WrongWeapon"));
 	case ESkillSlotResult::EmptySlot:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.EmptySlot"));
 	default:                               return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Default"));
 	}
@@ -96,9 +93,6 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
 	if ((int32)Def->Grade > (int32)ConstructMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
-
-	// 兵种门槛（规格 08：兵种只看主手武器）
-	if (!WeaponFits(World, PersonHandle, *Def)) { return ESkillSlotResult::WrongWeapon; }
 
 	return ESkillSlotResult::Ok;
 }
@@ -156,36 +150,8 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 	return Removed;
 }
 
-bool WeaponFits(const FXWWorld& World, FPersonHandle PersonHandle, const FNeutralSkillDef& Skill)
-{
-	if (Skill.Weapons.Contains(ESkillWeapon::Any)) { return true; }
-	const FEquipmentDef* Main = XWEquip::GetWorn(World, PersonHandle, EEquipSlot::MainHand);
-	return Main && Skill.Weapons.Contains(Main->Weapon);
-}
-
-void RefreshWeaponFlags(FXWWorld& World, FPersonHandle Handle)
-{
-	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person) { return; }
-	uint8 Mask = 0;
-	for (int32 I = 0; I < FPerson::SkillSlotCount && I < 8; ++I)
-	{
-		const FName Skill = Person->SkillSlots[I];
-		if (Skill.IsNone() || XWSignatureSkills::GetGodSkillPathway(Skill).IsNone() || World.bDebugIgnoreSkillWeapon) { continue; }
-		const FNeutralSkillDef* Def = XWSignatureSkills::FindGodSkill(Skill);
-		if (Def && !WeaponFits(World, Handle, *Def)) { Mask |= (uint8)(1 << I); }
-	}
-	Person->SkillWeaponOff = Mask;
-}
-
 int32 TickValidate(FXWWorld& World)
 {
-	{
-		// 每回合刷一次兵种不符（c5c）：场景里槽是写死的，这一步照样跑
-		TArray<FPersonHandle> All;
-		World.GetEntities().ForEachPerson([&All](FPersonHandle H, const FPerson& P) { if (!P.SkillSlots[0].IsNone()) { All.Add(H); } });
-		for (FPersonHandle H : All) { RefreshWeaponFlags(World, H); }
-	}
 	if (World.bDebugKeepSkillSlots) { return 0; }   // 场景测试写死的槽不卸（游戏里永远是 false）
 
 	TArray<FPersonHandle> Handles;
@@ -207,17 +173,3 @@ int32 TickValidate(FXWWorld& World)
 
 } // namespace XWSkillSlots
 
-// 听装备变了（解耦 J7）：装备不回头调术式
-namespace
-{
-	void OnEquipChangedForSkillSlots(FXWWorld& World, FPersonHandle Person, XWEquip::EEquipChange Change)
-	{
-		switch (Change)
-		{
-		case XWEquip::EEquipChange::Recomputed:      XWSkillSlots::RefreshWeaponFlags(World, Person); break;
-		case XWEquip::EEquipChange::MainHandChanged: XWSkillSlots::ValidatePerson(World, Person); break;
-		}
-	}
-
-	FXWEquipListenerRegistrar GSkillSlotsEquipListener(&OnEquipChangedForSkillSlots);
-}

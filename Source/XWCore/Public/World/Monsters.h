@@ -35,9 +35,6 @@ struct FMonsterDef
 	/** 档 1~3 */
 	int32 Tier = 1;
 
-	/** 兵种（天生武器） */
-	ESkillWeapon Weapon = ESkillWeapon::Melee;
-
 	/** 攻击距离（格） */
 	int32 Range = 1;
 

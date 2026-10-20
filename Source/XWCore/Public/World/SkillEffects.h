@@ -56,14 +56,14 @@ namespace XWSkillEffects
 	/** 恩赐（神注视 3c-2b）：Id 以 `Boon.` 开头的条目不是术式，是人身上常驻的效果（`FPerson::Boons`），读法与被动术式相同 */
 	XWCORE_API bool IsBoonId(FName Id);
 
-	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask);
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
 
 	/**
 	 * 被动术式的常驻伤害修正（坚壁这类）：返回乘数（1 = 不变）。
 	 * bDealt：造成 / 受到；Kind：攻击 或 策略（修正写「全部」的都算）。
 	 */
 	XWCORE_API float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind,
-		EDamageFilter Source, uint8 WeaponOffMask);
+		EDamageFilter Source);
 
 	/** 被动里写了回合的指令（先驱：挂先手 2 回合）——进入战斗时施加（d2-d） */
 	XWCORE_API void GetBattleEntryOps(FName SkillId, TArray<FEffectOp>& Out);

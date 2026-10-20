@@ -52,7 +52,7 @@ enum class ECraftCheck : uint8
 	WrongAppeasementCount,
 	BadAppeasement,      // 不是本文明首都库里的安抚物，或重复
 	TierTooHigh,         // 高出保底不止一档
-	WrongAppeasementKind, // 安抚物种类和装备要的不一样（不看顺序；ER-6-11g pre-3）
+	WrongAppeasementKind, // 安抚物的首项属性对不上装备的属性标签（不看顺序；第 4 步 4c）
 	BadLuxury,           // 不是奇珍，或没有套
 	NotEnoughLuxury,
 	BadStrategic,        // 指定的不是战略资源

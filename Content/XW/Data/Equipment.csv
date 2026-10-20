@@ -1,20 +1,12 @@
-﻿# 装备（一件一行）。规则见 docs/基地/1-规格/08-装备与安抚物.md 与 附表/装备.md；Slot 填 MainHand / OffHand / Armor；Hands（One 单手 / Two 双手）/ Weapon（兵种：Raid / Melee / Ranged）/ Range / MaxArmorTier 只给主手填；ArmorTier（布 1 · 皮 2 · 轻 3 · 重 4 · 板 5）只给防具填；主手能配的防具 = ArmorTier ≤ MaxArmorTier；Bonus 是普通品级的加值（最终值、不乘成长），写成「Agility 1.9 · Strength 0.9」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）；AppeasementKinds 填这件要的安抚物种类 Id（AppeasementKinds.csv 的 Id，用 | 隔开，件数要和 Appeasements 对上；ER-6-11g pre-3）
+﻿# 装备（一件一行；第 4 步 4c，2026-10-20 用户定：武器一格、防具一格，武器 6 件、防具 3 种，任何武器都能穿任何防具）。规则见 DevDocs/2-Systems/AGENT/装备与打造.md；Slot 填 Weapon / Armor；Range 只给武器填（距离档 1 / 2 / 3，按断崖距离算）；Tags 写属性标签（Strength / Endurance / Intelligence / Agility，用 | 隔开）：打造要的安抚物按标签要——第一件的首项属性对上第一个标签、第二件对上第二个标签，只有一个标签的都对上它；Bonus 是普通品级的加值（最终值、不乘成长），写成「Agility 3 · Strength 2.4」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,Slot,Hands,Weapon,Range,MaxArmorTier,ArmorTier,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost,AppeasementKinds
-Dagger,MainHand,One,Raid,1,5,,Agility 1.9 · Strength 0.9,1,3,1,20,Balm.Windfluff
-Saber,MainHand,One,Raid,1,4,,Agility 1.6 · Strength 1,1,3,1,20,Balm.Earthcore
-Spear,MainHand,Two,Raid,2,3,,Strength 3.6 · Agility 2,2,6,2,40,Balm.Woodmarrow | Balm.Windfluff
-Handaxe,MainHand,One,Melee,1,5,,Strength 1.5 · Endurance 1.3,1,3,1,20,Balm.Woodmarrow
-OneHandedSword,MainHand,One,Melee,1,4,,Intelligence 1.6 · Strength 1,1,3,1,20,Balm.Quietore
-Greatsword,MainHand,Two,Melee,1,4,,Strength 3.5 · Endurance 2.5,2,6,2,40,Balm.Quietore | Balm.Moltenheart
-ManaCrystal,MainHand,One,Ranged,2,3,,Intelligence 2.4,1,3,1,20,Balm.Springgem
-Bow,MainHand,Two,Ranged,2,2,,Strength 5.2,2,6,2,40,Balm.Woodmarrow | Balm.Graveflower
-Staff,MainHand,Two,Ranged,3,1,,Intelligence 4.8,2,6,2,40,Balm.Dreamresin | Balm.Stillpearl
-KnightShield,OffHand,,,,,,Endurance 2.6,1,3,1,20,Balm.Earthcore
-HeavyShield,OffHand,,,,,,Endurance 4.4 · Agility -1.6,1,3,1,20,Balm.Quietore
-Spellbook,OffHand,,,,,,Intelligence 2.4,1,3,1,20,Balm.Dreamresin
-ClothArmor,Armor,,,,,1,Endurance 2.8 · Intelligence 1.6,2,6,2,40,Balm.Windfluff | Balm.Graveflower
-LeatherArmor,Armor,,,,,2,Endurance 3.1 · Agility 1.6,2,6,2,40,Balm.Earthcore | Balm.Riveramber
-LightArmor,Armor,,,,,3,Endurance 3.4,2,6,2,40,Balm.Ashsalt | Balm.Tidebone
-HeavyArmor,Armor,,,,,4,Endurance 3.7 · Agility -1.6,2,6,2,40,Balm.Quietore | Balm.Stillfrost
-PlateArmor,Armor,,,,,5,Endurance 4 · Agility -2.4,2,6,2,40,Balm.Moltenheart | Balm.Frostsoul
+Id,Slot,Range,Tags,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost
+Dagger,Weapon,1,Agility | Strength,Agility 3 · Strength 2.4,2,6,2,40
+SwordShield,Weapon,1,Strength | Endurance,Strength 2.8 · Endurance 2.6,2,6,2,40
+Spear,Weapon,2,Strength | Agility,Strength 3 · Agility 2,2,6,2,40
+ManaCrystal,Weapon,2,Intelligence | Endurance,Intelligence 2.6 · Endurance 2.4,2,6,2,40
+Bow,Weapon,3,Agility | Strength,Agility 2.6 · Strength 2,2,6,2,40
+Staff,Weapon,3,Intelligence,Intelligence 4.6,2,6,2,40
+ClothArmor,Armor,,Endurance | Intelligence,Endurance 2.8 · Intelligence 1.6,2,6,2,40
+LightArmor,Armor,,Endurance | Agility,Endurance 3 · Agility 1.4,2,6,2,40
+HeavyArmor,Armor,,Endurance,Endurance 4.6 · Agility -1.2,2,6,2,40

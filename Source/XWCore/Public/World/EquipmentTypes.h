@@ -13,16 +13,16 @@
  *
  * 规格 `docs/基地/1-规格/08-装备与安抚物.md`。内容全在数据文件：
  *
- *   `Equipment.csv`      17 件：9 主手 · 3 副手 · 5 防具（槽位、手数、兵种、射程、防具档、加值、材料）
+ *   `Equipment.csv`      9 件：6 武器 · 3 防具（槽位、距离档、属性标签、加值、材料；第 4 步 4c）
  *   `EquipmentSets.csv`  7 套：一种改良一套（倾向、区间）
  *   `Params.csv`         Equipment.TierMultiplier（品级倍率）
  *
  * 加值是**最终值、不乘成长**（谁穿都一样），所以绝不走 `FAttributes::AddBonus`。
- * 主手能配的防具 = 防具的 ArmorTier ≤ 主手的 MaxArmorTier（射程越远能穿的越少）。
+ * 武器一格、防具一格，任何武器都能穿任何防具（4c 用户定乙），重甲靠减敏捷平衡。
  * ============================================================================
  */
 
-enum class EEquipSlot : uint8 { MainHand = 0, OffHand, Armor, Num };   // 主手 · 副手 · 防具
+enum class EEquipSlot : uint8 { Weapon = 0, Armor, Num };   // 武器 · 防具（第 4 步 4c：原主手 · 副手 · 防具）
 
 XWCORE_API const TCHAR* GetEquipSlotName(EEquipSlot Slot);
 XWCORE_API const TCHAR* GetEquipSlotId(EEquipSlot Slot);   // 英文 Id（日语版 T-1a）
@@ -33,10 +33,6 @@ struct FEquipmentParams
 	/** 普通 / 优秀 / 无暇 / 完美 / 传说 / 神话（与安抚物品级同序） */
 	float TierMultiplier[6];
 
-	/** 各序列最多穿到第几档（0 = 普通），按 ESequenceRank：凡人 · 初阶 · 中阶 · 高阶 · 圣徒 · 天使 · 准神 · 神 */
-
-	/** 空手时能配到第几档防具（空手按射程 1 算） */
-	int32 UnarmedMaxArmorTier;
 };
 
 /** 一件装备的定义 */
@@ -44,16 +40,13 @@ struct FEquipmentDef
 {
 	FName Id;
 	FString Name;
-	EEquipSlot Slot = EEquipSlot::MainHand;
+	EEquipSlot Slot = EEquipSlot::Weapon;
 
-	// --- 只给主手 ---
-	bool bTwoHanded = false;
-	ESkillWeapon Weapon = ESkillWeapon::Num;   // 兵种（突袭 / 阵战 / 远射）
+	/** 距离档（1 / 2 / 3，只给武器；按断崖距离算，第 4 步 4b / 4c） */
 	int32 Range = 0;
-	int32 MaxArmorTier = 0;
 
-	// --- 只给防具 ---
-	int32 ArmorTier = 0;
+	/** 属性标签（第 4 步 4c）：打造要的安抚物按它要——第一件的首项属性对上第一个标签、第二件对上第二个，只有一个标签的都对上它 */
+	TArray<EAttribute> Tags;
 
 	/** 普通品级的加值（最终值），按 EAttribute 下标 */
 	float Bonus[(int32)EAttribute::Num] = {};
@@ -61,10 +54,6 @@ struct FEquipmentDef
 	// --- 材料 ---
 	int32 Appeasements = 0;
 
-	/** 要的安抚物种类 Id（件数 = `Appeasements`；不看顺序；ER-6-11g pre-3）。表里写种类 Id（日语版 T-1b），比对都用它 */
-	TArray<FName> AppeasementKindIds;
-	/** 同上的显示名（读表时按 Id 查种类表填上，只给人看、给大模型看） */
-	TArray<FString> AppeasementKinds;
 	int32 StrategicUnits = 0;
 	int32 LuxuryUnits = 0;
 
@@ -92,6 +81,18 @@ namespace XWEquipment
 	XWCORE_API const TArray<FEquipmentSetDef>& GetSets();
 	/** 按改良 Id 找套 */
 	XWCORE_API const FEquipmentSetDef* FindSet(FName Improvement);
+
+	/**
+	 * 打造的第 Piece 件安抚物要什么首项属性（第 4 步 4c，用户定甲）：第一件对上第一个标签、第二件对上第二个，
+	 * 标签不够的按最后一个；没有标签返回 Num
+	 */
+	XWCORE_API EAttribute GetPieceAttribute(const FEquipmentDef& Def, int32 Piece);
+
+	/** 每件要的首项属性显示名，用 Sep 连起来（面板、观察层、大模型用） */
+	XWCORE_API FString DescribePieces(const FEquipmentDef& Def, const FString& Sep);
+
+	/** 这件安抚物的首项属性（安抚物种类表的四维排序第一项）；不是安抚物返回 Num */
+	XWCORE_API EAttribute GetLeadAttribute(FName AppeasementKindId);
 
 	/** 这种奇珍属于哪一套 = 配它的那种改良的套（开局检查保证正好一种） */
 	XWCORE_API const FEquipmentSetDef* FindSetForResource(FName Resource);

@@ -151,16 +151,11 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 		if ((int32)It->Tier > BaseTier + 1) { return ECraftCheck::TierTooHigh; }
 	}
 
-	// --- 安抚物种类：和装备要的一样（不看顺序；ER-6-11g pre-3）---
+	// --- 安抚物按标签（第 4 步 4c，用户定甲）：首项属性对上装备的属性标签——第一件对第一个、第二件对第二个，不看顺序；同种可以用两件 ---
 	{
-		TArray<FString> Got;
-		for (FItemHandle H : Order.Appeasements)
-		{
-			const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(World.Items.Find(H)->DefId);
-			Got.Add(Kind ? Kind->Id.ToString() : FString());
-		}
-		TArray<FString> Want;
-		for (FName KindId : Def->AppeasementKindIds) { Want.Add(KindId.ToString()); }
+		TArray<int32> Got, Want;
+		for (FItemHandle H : Order.Appeasements) { Got.Add((int32)XWEquipment::GetLeadAttribute(World.Items.Find(H)->DefId)); }
+		for (int32 I = 0; I < Def->Appeasements; ++I) { Want.Add((int32)XWEquipment::GetPieceAttribute(*Def, I)); }
 		Got.Sort();
 		Want.Sort();
 		if (Got != Want) { return ECraftCheck::WrongAppeasementKind; }

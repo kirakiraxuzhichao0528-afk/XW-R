@@ -16,13 +16,13 @@ struct FNeutralSkillDef;
  * 槽存在 `FPerson::SkillSlots`（4 个，下标 0 = 槽 1）。现在只开放一种：
  *
  *   构筑术式槽（重做落地 3c）：格数按序列表 `ConstructSlots`（凡人 0 · 信徒 1 · 司祭 2）；装本文明**已解开**的构筑术式，等级不高于 `ConstructMaxGrade`（D）；神赐术式不经装卸（3c-2 定在主教的神赐槽）
- *   兵种门槛（ER-6-11c e）：术式兵种是「全」谁都能装；否则主手武器的兵种要在术式的兵种列表里，空手只能装「全」
+ *   术式不看武器（第 4 步 4c：兵种整套删了）
  *
- * 非凡者的槽 1 = 晋升时选的神赐术式（ER-6-11g c1）：不卸、不能换；主手兵种不符时保留但不发动。槽 2 / 3 等中阶。
+ * 非凡者的神赐槽 = 晋升时选的神赐术式（ER-6-11g c1）：不卸、不能换。槽 2 / 3 等中阶。
  * 一条术式可以多人同时装。效果不执行（旧 H-58），D 级在凡人槽里的投射比例待定。
  *
- * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条、换了主手兵种不符）由 `TickValidate` 每回合统一卸下，
- * 晋升 / 移民 / 改信各条路径都不必分别处理；穿脱主手时另外当场查一次（`ValidatePerson`）。
+ * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条）由 `TickValidate` 每回合统一卸下，
+ * 晋升 / 移民 / 改信各条路径都不必分别处理。
  * ============================================================================
  */
 
@@ -45,7 +45,6 @@ enum class ESkillSlotResult : uint8
 	UnknownSkill,     // 中立构筑池里没有这条
 	GradeTooHigh,
 	NotUnlocked,      // 本文明还没解开这张图纸
-	WrongWeapon,      // 主手武器的兵种不对（空手只能装「全」；ER-6-11c e）
 	EmptySlot,        // 卸术式：这个槽本来就空（AI b2）
 
 	Num
@@ -73,10 +72,5 @@ XWCORE_API const TCHAR* GetResultId(ESkillSlotResult Result);   // 英文 Id（�
 	/** 每回合：所有人不再合规的一律卸下。@return 卸下了几个 */
 	XWCORE_API int32 TickValidate(FXWWorld& World);
 
-	/** 刷新这个人「哪几格神赐术式兵种不符」（`FPerson::SkillWeaponOff`；ER-6-11g c5c）：换装备、换槽、晋升、每回合都刷 */
-	XWCORE_API void RefreshWeaponFlags(FXWWorld& World, FPersonHandle Person);
-
-	/** 主手武器的兵种合不合这条术式（「全」谁都行；空手只合「全」） */
-	XWCORE_API bool WeaponFits(const FXWWorld& World, FPersonHandle Person, const FNeutralSkillDef& Skill);
 
 }

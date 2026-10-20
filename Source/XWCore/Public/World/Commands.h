@@ -66,7 +66,7 @@ enum class ECommandVerb : uint8
 	StopPreach,      // 中止传教
 	Promote,         // 晋升：City · Items（安抚物）· Id（神赐术式）
 	Equip,           // 穿装备：Item
-	Unequip,         // 脱装备：Slot（0 主手 / 1 副手 / 2 防具）
+	Unequip,         // 脱装备：Slot（0 武器 / 1 防具）
 	SlotSkill,       // 装术式：Slot · Id
 	UnslotSkill,     // 卸术式：Slot
 	FoundCity,       // 建城（脚下这一格）

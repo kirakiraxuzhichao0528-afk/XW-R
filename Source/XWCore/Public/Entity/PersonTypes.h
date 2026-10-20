@@ -84,7 +84,7 @@ enum class EPersonalityAxis : uint8
 namespace XWSkillEffects
 {
 	/** 被动术式给某一维加多少（`World/SkillEffects.cpp`；有效四维要用，在这里先声明） */
-	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute, uint8 WeaponOffMask);
+	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
 }
 
 /**
@@ -314,9 +314,6 @@ struct FPerson
 	/** 这次交战从哪个世界回合开始（ER-6-11g c5b）：交战第 N 回合 = 当前回合 − 它 + 1；INDEX_NONE = 没在交战 */
 	int32 EngagedSinceTurn = INDEX_NONE;
 
-	/** 哪几格术式的主手兵种不符（第 I 位 = 槽 I+1；ER-6-11g c5c）：被动常驻加成按它跳过。由 `XWSkillSlots::RefreshWeaponFlags` 刷 */
-	uint8 SkillWeaponOff = 0;
-
 	/** 到过回春泉（站上或挨着过一次）：之后在任何文明的城的领土里每回合回神性（ER-4-5c） */
 	bool bLandmarkRecovery = false;
 
@@ -392,10 +389,10 @@ struct FPerson
 	TArray<FName> Boons;
 
 	/**
-	 * 装备槽（ER-6-11c d）：主手 / 副手 / 防具，下标同 `EEquipSlot`。道具本身的位置是「穿在他身上」。
+	 * 装备槽（ER-6-11c d；第 4 步 4c 起两格）：武器 / 防具，下标同 `EEquipSlot`。道具本身的位置是「穿在他身上」。
 	 * 规则在 `World/Equipping.h`。
 	 */
-	static constexpr int32 EquipSlotCount = 3;
+	static constexpr int32 EquipSlotCount = 2;   // 武器 · 防具（第 4 步 4c，原 3）
 	FItemHandle EquipSlots[EquipSlotCount];
 
 	/** 身上装备的四维加值合计（最终值、不乘成长），穿脱时由 `XWEquip` 重算；按 EAttribute 下标 */
@@ -408,8 +405,8 @@ struct FPerson
 	float GetEffectiveAttribute(EAttribute A) const
 	{
 		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
-		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A, SkillWeaponOff)
-			+ XWSkillEffects::GetPassiveAttributeBonus(Boons.GetData(), Boons.Num(), A, 0);   // 恩赐（神注视 3c-2b）
+		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A)
+			+ XWSkillEffects::GetPassiveAttributeBonus(Boons.GetData(), Boons.Num(), A);   // 恩赐（神注视 3c-2b）
 	}
 
 	/**
@@ -778,7 +775,6 @@ struct FPerson
 		Ar << Person.PreachTurns;
 		Ar << Person.bPreachPaused;   // ⭐ 2026-10-01（ER-6-11f b3）—— 48 → 49
 		Ar << Person.EngagedSinceTurn;   // ER-6-11g c5b —— 53 → 54
-		Ar << Person.SkillWeaponOff;     // ER-6-11g c5c —— 54 → 55
 		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
 		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
 		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
