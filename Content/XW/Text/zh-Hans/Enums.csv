@@ -372,6 +372,11 @@ Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在内城上
 Enum.EDistrictPlacementResult.TooFarFromCenter,离内城太远
 
 Enum.EDistrictType.Campus,秘学院
+Enum.EDistrictType.Commercial,行会区
+Enum.EDistrictType.Harbor,港湾
+Enum.Specialist.Commercial,商人
+Enum.Specialist.Harbor,水手
+Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
 Enum.EDistrictType.CityCenter,内城
 Enum.EDistrictType.Default,未知区域
 Enum.EDistrictType.Encampment,英灵殿

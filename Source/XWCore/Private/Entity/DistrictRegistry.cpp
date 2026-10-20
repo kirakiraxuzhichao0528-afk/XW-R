@@ -401,6 +401,12 @@ EBuildingPlacementResult FDistrictRegistry::CanAddBuilding(FDistrictHandle Handl
 		return EBuildingPlacementResult::AlreadyBuilt;
 	}
 
+	// 专属格的楼：宗教体制、政体落地前不能建（3d-6，用户定）
+	if (!Def->Slot.IsNone())
+	{
+		return EBuildingPlacementResult::NeedsSystem;
+	}
+
 	// ⚠️ 前置必须在**同一个区域**上 —— 别的城的图书馆不算数
 	if (!Def->Prerequisite.IsNone()
 		&& !District->HasBuilding(Def->Prerequisite))
@@ -687,6 +693,13 @@ FDistrictHandle FDistrictRegistry::AddPrebuiltDistrict(FDistrict&& District)
 	//    所以周围的缓存照样要失效。
 	InvalidateAllAdjacency();
 	return Handle;
+}
+
+bool FDistrictRegistry::CityHasBuildingTag(FCityHandle City, FName Tag) const
+{
+	bool bFound = false;
+	ForEachBuildingOf(*this, City, [&bFound, Tag](const FDistrict&, const FBuildingDef& Def) { bFound |= Def.Tags.Contains(Tag); });
+	return bFound;
 }
 
 bool FDistrictRegistry::HasDistrictTypeInCity(FCityHandle City, EDistrictType Type) const

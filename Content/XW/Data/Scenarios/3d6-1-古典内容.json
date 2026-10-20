@@ -1,0 +1,64 @@
+{
+ "Name": "3d6-1 古典内容（重做落地 3d-6）：远古时古典的楼、区域排不了（未解锁）；进古典后能排（星位图没有古典节点，临时按时代表开放）；古典城墙、骑士团驻所和远古那级取最高不叠；行会会馆商路容量 +1；有船坞的城能耕水格",
+ "Systems": ["LAND.Districts", "LAND.Posts", "BASE.Era", "DRIVE.Commands"],
+ "Civs": 1,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民4", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民5", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民6", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民7", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民8", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民9", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民10", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民11", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民12", "Civ": 0, "InCity": "甲城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Terrain", "Tile": [ 4, 5 ], "Terrain": "Lake" },
+  { "Do": "Terrain", "Tile": [ 3, 5 ], "Terrain": "Lake" },
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
+  { "Do": "District", "City": "甲城", "Type": "Campus", "Tile": [ 5, 4 ] },
+  { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 8, 5 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Shrine" },
+  { "Do": "Building", "City": "甲城", "Building": "Library" },
+  { "Do": "Building", "City": "甲城", "Building": "Barracks" },
+  { "Do": "Building", "City": "甲城", "Building": "AncientWalls" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "GrandTemple", "Tile": [ 5, 6 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Commercial", "Tile": [ 6, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
+  { "Check": "WorkTile", "City": "甲城", "Tile": [ 4, 5 ], "Ok": false },
+
+  { "Do": "Era", "Era": "Classical" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "GrandTemple", "Tile": [ 5, 6 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SageAcademy", "Tile": [ 5, 4 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "KnightsHall", "Tile": [ 8, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "TourneyGround", "Tile": [ 8, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "ClassicalWalls", "Tile": [ 5, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Commercial", "Tile": [ 6, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Harbor", "Tile": [ 4, 5 ], "DryRun": true },
+
+  { "Do": "Building", "City": "甲城", "Building": "ClassicalWalls" },
+  { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
+  { "Check": "Wall", "City": "甲城", "Value": 0.25 },
+  { "Check": "Effect", "City": "甲城", "Effect": "DivinityRecovery", "Value": 60 },
+  { "Check": "Effect", "City": "甲城", "Effect": "CraftTier", "Value": 2 },
+
+  { "Do": "District", "City": "甲城", "Type": "Commercial", "Tile": [ 7, 5 ] },
+  { "Do": "Building", "City": "甲城", "Building": "GuildHall" },
+  { "Check": "Effect", "City": "甲城", "Effect": "TradeRouteCapacity", "Value": 1 },
+
+  { "Do": "District", "City": "甲城", "Type": "Harbor", "Tile": [ 3, 5 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Dockyard" },
+  { "Check": "WorkTile", "City": "甲城", "Tile": [ 4, 5 ], "Ok": true },
+
+  { "Check": "Conservation" }
+ ]
+}

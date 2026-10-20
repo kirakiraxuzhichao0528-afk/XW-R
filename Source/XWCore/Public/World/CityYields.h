@@ -96,5 +96,5 @@ namespace XWCityYields
 		const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts);
 
 	/** 这一格能不能被市民工作（山脉与水域不能） */
-	XWCORE_API bool IsTileWorkable(const FTile& Tile);
+	XWCORE_API bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater = false);   // bCityWorksWater：城里有带 WaterWork 标签的楼（船坞，3d-6）
 }

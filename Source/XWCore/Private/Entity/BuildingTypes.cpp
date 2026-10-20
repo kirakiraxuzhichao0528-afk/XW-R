@@ -15,6 +15,7 @@ const TCHAR* GetBuildingResultName(EBuildingPlacementResult Result)
 	case EBuildingPlacementResult::WrongDistrictType:   return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.WrongDistrictType"));
 	case EBuildingPlacementResult::AlreadyBuilt:        return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.AlreadyBuilt"));
 	case EBuildingPlacementResult::MissingPrerequisite: return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.MissingPrerequisite"));
+	case EBuildingPlacementResult::NeedsSystem:         return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.NeedsSystem"));
 	default:                                            return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.Default"));
 	}
 }
@@ -43,7 +44,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
-			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("Tags") };
+			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor") };
 
 		TArray<FString> Districts;
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
@@ -78,6 +79,12 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GoldMaintenance")), D.GoldMaintenance, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
+			D.Slot = IdCell(Row, C(TEXT("Slot")));
+			D.SlotFor = IdCell(Row, C(TEXT("SlotFor")));
+			if (!D.Slot.IsNone() && D.Slot != TEXT("Religion") && D.Slot != TEXT("Polity") && D.Slot != TEXT("Domain"))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Slot")) + TEXT(" must be Religion / Polity / Domain"));
+			}
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{

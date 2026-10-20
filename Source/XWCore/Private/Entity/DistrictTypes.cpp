@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Entity/DistrictTypes.h"
+#include "Core/XWData.h"
 #include "World/TileAppeal.h"
 #include "Core/XWText.h"
 
@@ -14,6 +15,8 @@ const TCHAR* GetDistrictTypeName(EDistrictType Type)
 	case EDistrictType::Encampment:      return XWText::Ptr(TEXT("Enum.EDistrictType.Encampment"));
 	case EDistrictType::Preserve:        return XWText::Ptr(TEXT("Enum.EDistrictType.Preserve"));
 	case EDistrictType::GovernmentPlaza: return XWText::Ptr(TEXT("Enum.EDistrictType.GovernmentPlaza"));
+	case EDistrictType::Commercial:      return XWText::Ptr(TEXT("Enum.EDistrictType.Commercial"));
+	case EDistrictType::Harbor:          return XWText::Ptr(TEXT("Enum.EDistrictType.Harbor"));
 	default:                             return XWText::Ptr(TEXT("Enum.EDistrictType.Default"));
 	}
 }
@@ -35,6 +38,8 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 	case EDistrictType::Encampment:      return TEXT("Encampment");
 	case EDistrictType::Preserve:        return TEXT("Preserve");
 	case EDistrictType::GovernmentPlaza: return TEXT("GovernmentPlaza");
+	case EDistrictType::Commercial:      return TEXT("Commercial");
+	case EDistrictType::Harbor:          return TEXT("Harbor");
 	default:                             return TEXT("Unknown");
 	}
 }
@@ -48,6 +53,8 @@ bool IsSpecialtyDistrict(EDistrictType Type)
 	case EDistrictType::Campus:
 	case EDistrictType::Encampment:
 	case EDistrictType::Preserve:
+	case EDistrictType::Commercial:
+	case EDistrictType::Harbor:
 		return true;
 	default:
 		return false;
@@ -119,7 +126,15 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 			Out.Add(EDistrictType::GovernmentPlaza, Rule);
 		}
 
-		// ⚠️ 2026-09-26：水域（港口 / 水上乐园）、水渠、运河、邻里、堤坝、机场、太空港
+		// --- 港湾（3d-6）：建在挨着陆地的水格上 ---
+		{
+			FDistrictPlacementRule Rule;
+			Rule.bRequiresWater = true;
+			Rule.bRequiresAdjacentLand = true;
+			Out.Add(EDistrictType::Harbor, Rule);
+		}
+
+		// ⚠️ 2026-09-26：水上乐园、水渠、运河、邻里、堤坝、机场、太空港
 		//    的放置规则随区域一并删除；做到那些时代时按星位图重加。
 
 		return Out;
@@ -253,6 +268,63 @@ EDistrictPlacementResult CheckTerrain(EDistrictType Type, const FTile& Tile,
 	}
 
 	return EDistrictPlacementResult::Ok;
+}
+
+} // namespace XWDistrict
+
+// ---------------------------------------------------------------------------
+// 区域数据表 `Districts.csv`（3d-6，2026-10-20）：区域种类还在代码里（枚举），表里先放标签
+// ---------------------------------------------------------------------------
+
+namespace XWDistrict
+{
+
+namespace
+{
+	TArray<TArray<FName>>& DistrictTagRows() { static TArray<TArray<FName>> Rows; return Rows; }
+	bool& DistrictTagLoaded() { static bool b = false; return b; }
+
+	void LoadDistrictTable(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("Districts.csv"), Required, T, OutErrors);
+		TArray<TArray<FName>> Out;
+		Out.SetNum((int32)EDistrictType::Num);
+		TArray<bool> Seen;
+		Seen.Init(false, (int32)EDistrictType::Num);
+		TArray<FString> Ids;
+		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I) { Ids.Add(GetDistrictTypeId((EDistrictType)I)); }
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			int32 Index = 0;
+			if (!XWData::ParseChoice(T, Row, T.FindColumn(TEXT("Id")), Ids, Index, OutErrors)) { continue; }
+			if (Seen[Index]) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicated")); continue; }
+			Seen[Index] = true;
+			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index]);
+		}
+		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
+		{
+			if (!Seen[I]) { OutErrors.Add(FString(TEXT("Districts.csv: missing district ")) + Ids[I]); }
+		}
+		DistrictTagRows() = MoveTemp(Out);
+		DistrictTagLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GDistrictTable(TEXT("Districts"), [](TArray<FString>& OutErrors) { LoadDistrictTable(OutErrors); });
+}
+
+const TArray<FName>& GetTags(EDistrictType Type)
+{
+	static const TArray<FName> Empty;
+	if (!DistrictTagLoaded())   // 没经过统一读表（测试）时第一次用自己读
+	{
+		TArray<FString> Errors;
+		LoadDistrictTable(Errors);
+		XWData::LogErrors(TEXT("Districts"), Errors);
+	}
+	const TArray<TArray<FName>>& Rows = DistrictTagRows();
+	return Rows.IsValidIndex((int32)Type) ? Rows[(int32)Type] : Empty;
 }
 
 } // namespace XWDistrict

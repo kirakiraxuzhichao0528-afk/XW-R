@@ -332,6 +332,13 @@ Posts,HermitJoyPerTurn,1,古树林静修：每回合喜悦 +
 Posts,AudienceLoyalty,2,王座大厅朝见：每年城主对王忠诚 +
 Posts,AudienceAffection,2,王座大厅朝见：每年城主对王好感 +
 Posts,MonumentFaithPerYear,3,旧日方尖碑信仰场所：每年城里每个市民对本国主神信仰度 +
+Posts,ArenaGaze,10,比武场：每年比武赢的人，所爱「杀戮」「狂怒」的神对他注视度 +（按神所爱的权重乘；3d-6，占位）
+Posts,ArenaRivalry,10,比武场：输的人对赢的人竞争 +
+Posts,ArenaRespect,5,比武场：赢的人对输的人尊敬 +
+Posts,TempleGazePerTurn,1,大神殿：熟手祭者在岗，每回合主神对他注视度 +
+Posts,SageAdeptPoints,1,贤者学院：城里每位熟手学者再给的研究点
+Posts,GuildHallGoodwill,5,行会会馆：每年，开到这座城的外国商路让对方对本国好感 +
+Posts,TraderAdeptGold,2,行会会馆：熟手商人在岗时，这座城发出的商路金币 +
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
 Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）

@@ -342,6 +342,11 @@ Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
 Enum.EDistrictPlacementResult.TileIsCityCenter,内郭には建てられない
 Enum.EDistrictPlacementResult.TooFarFromCenter,内郭から遠すぎる
 Enum.EDistrictType.Campus,秘学院
+Enum.EDistrictType.Commercial,ギルド街
+Enum.EDistrictType.Harbor,港湾
+Enum.Specialist.Commercial,商人
+Enum.Specialist.Harbor,水夫
+Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
 Enum.EDistrictType.CityCenter,内郭
 Enum.EDistrictType.Default,不明な区域
 Enum.EDistrictType.Encampment,英霊殿

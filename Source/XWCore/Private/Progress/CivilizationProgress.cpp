@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
 #include "Core/XWText.h"
 
 int32 FCivilizationProgress::CountResearched(EProgressTree Tree,
@@ -207,7 +208,8 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 	//    所以反过来：开局能用的东西列成清单，其余一律要节点。
 	if (Node.IsNone())
 	{
-		return IsAvailableFromStart(Type, Id);
+		// 临时（3d-6）：远古之后级别的内容还没有节点，算解锁了，开不开由时代表管；星位图重做时删
+		return IsAvailableFromStart(Type, Id) || IsLaterTier(Type, Id);
 	}
 
 	return Progress.HasResearched(Node);

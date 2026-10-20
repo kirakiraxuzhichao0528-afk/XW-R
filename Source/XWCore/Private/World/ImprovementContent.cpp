@@ -105,6 +105,17 @@ namespace
 		ImprovementLoaded() = true;
 	}
 
+	bool IsImprovementLaterTier(FName Id)   // 临时（3d-6）：远古之后级别、又没有星位图节点的改良算解锁了
+	{
+		for (const FImprovementDef& D : ImprovementStorage())
+		{
+			if (D.Id != Id) { continue; }
+			for (FName Tag : D.Tags) { const FString S = Tag.ToString(); if (S.StartsWith(TEXT("Tier.")) && S != TEXT("Tier.I")) { return true; } }
+		}
+		return false;
+	}
+	FXWLaterTierRegistrar GImprovementLaterTier(EUnlockType::Improvement, &IsImprovementLaterTier);
+
 	FXWDataTableRegistrar GImprovementTable(TEXT("Improvements"), [](TArray<FString>& OutErrors) { LoadImprovements(OutErrors); });
 	FXWTextRefreshRegistrar GImprovementText([]() { for (FImprovementDef& D : ImprovementStorage()) { D.DisplayName = XWData::Text(TEXT("Improvements"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 

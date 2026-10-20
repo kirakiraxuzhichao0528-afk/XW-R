@@ -16,7 +16,7 @@
 namespace XWCityYields
 {
 
-bool IsTileWorkable(const FTile& Tile)
+bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater)
 {
 	// 山脉不可工作（但它给相邻加成，M3 会用到）
 	if (Tile.Elevation == EElevationType::Mountains)
@@ -34,9 +34,8 @@ bool IsTileWorkable(const FTile& Tile)
 		}
 	}
 
-	// ⏳ 水域暂不可工作。等有了港口区域（M3）再放开 ——
-	//    文明6 里沿海地块要有港口才能工作。
-	if (Tile.IsWater())
+	// 水域：城里有船坞（带 WaterWork 标签的楼）才能工作（3d-6）
+	if (Tile.IsWater() && !bCityWorksWater)
 	{
 		return false;
 	}
@@ -159,7 +158,7 @@ FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegist
 	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
 	if (!Workable.Contains(TileIndex)) { return XWText::Str(TEXT("Work.OutOfRange")); }
 	if (Cities.GetTileOwner(TileIndex) != CityHandle) { return XWText::Str(TEXT("Work.NotOwned")); }
-	if (!IsTileWorkable(Map.GetTile(TileIndex))) { return XWText::Str(TEXT("Work.Unworkable")); }
+	if (!IsTileWorkable(Map.GetTile(TileIndex), Districts.CityHasBuildingTag(CityHandle, TEXT("WaterWork")))) { return XWText::Str(TEXT("Work.Unworkable")); }
 	if (Map.HasConstructedWonder(TileIndex)) { return XWText::Str(TEXT("Work.Wonder")); }
 	if (Districts.HasDistrictAt(TileIndex)) { return XWText::Str(TEXT("Work.District")); }
 	TSet<int32> Reserved;
@@ -206,6 +205,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	const FCivilizationProgress* Viewer = Civ ? &Civ->Progress : nullptr;
 
 	// 先收集可用的空闲地块与它们的评分
+	const bool bWorksWater = Districts && Districts->CityHasBuildingTag(CityHandle, TEXT("WaterWork"));   // 船坞（3d-6）
 	TArray<int32> Workable;
 	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
 
@@ -240,7 +240,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		}
 
 		const FTile& Tile = Map.GetTile(TileIndex);
-		if (!IsTileWorkable(Tile) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作
+		if (!IsTileWorkable(Tile, bWorksWater) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作
 		{
 			continue;
 		}

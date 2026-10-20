@@ -3271,7 +3271,7 @@ namespace
 		for (int32 Tile : Workable)
 		{
 			if (Tile == City.CenterTile || Worked.Contains(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { continue; }
-			if (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile)) || World.GetMap().HasConstructedWonder(Tile)
+			if (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), World.GetDistricts().CityHasBuildingTag(CityHandle, TEXT("WaterWork"))) || World.GetMap().HasConstructedWonder(Tile)
 				|| World.GetDistricts().HasDistrictAt(Tile) || World.GetCities().IsTileReserved(Tile)) { continue; }   // 区域格、在建占着的格不能耕（2026-10-07）
 			Best = FMath::Max(Best, TileValue(World, Tile, Civ));
 		}

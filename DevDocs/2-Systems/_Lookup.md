@@ -301,6 +301,7 @@
 | `Data/Buildings.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
 | `Data/DistrictAdjacency.csv` | [LAND.Adjacency](LAND/区域相邻加成.md) |
+| `Data/Districts.csv` | [LAND.Districts](LAND/区域与建筑.md) |
 | `Data/DivineDecrees.csv` | [AGENT.Decrees](AGENT/神令.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/EquipmentSets.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |

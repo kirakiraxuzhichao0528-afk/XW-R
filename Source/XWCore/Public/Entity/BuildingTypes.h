@@ -62,6 +62,10 @@ struct FBuildingDef
 	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放；星位图重做时按标签解锁；3d-5） */
 	TArray<FName> Tags;
 
+	/** 专属格（Religion 宗教格 / Polity 政体格 / Domain 领地格；空 = 通用建筑）与对应的体制（3d-6；体制落地前不能建） */
+	FName Slot;
+	FName SlotFor;
+
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */
 	int32 SpecialistSlots = 0;
 
@@ -91,6 +95,8 @@ enum class EBuildingPlacementResult : uint8
 	WrongDistrictType,
 	AlreadyBuilt,
 	MissingPrerequisite,
+	/** 专属格的楼：要等宗教体制 / 政体落地才能建（3d-6） */
+	NeedsSystem,
 
 	Num
 };

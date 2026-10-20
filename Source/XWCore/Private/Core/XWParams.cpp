@@ -485,6 +485,13 @@ namespace
 		V.Field(TEXT("AudienceLoyalty"), P.AudienceLoyalty);
 		V.Field(TEXT("AudienceAffection"), P.AudienceAffection);
 		V.Field(TEXT("MonumentFaithPerYear"), P.MonumentFaithPerYear);
+		V.Field(TEXT("ArenaGaze"), P.ArenaGaze);
+		V.Field(TEXT("ArenaRivalry"), P.ArenaRivalry);
+		V.Field(TEXT("ArenaRespect"), P.ArenaRespect);
+		V.Field(TEXT("TempleGazePerTurn"), P.TempleGazePerTurn);
+		V.Field(TEXT("SageAdeptPoints"), P.SageAdeptPoints);
+		V.Field(TEXT("GuildHallGoodwill"), P.GuildHallGoodwill);
+		V.Field(TEXT("TraderAdeptGold"), P.TraderAdeptGold);
 	}
 
 	void Visit(FGazeParams& P, FXWParamVisitor& V)

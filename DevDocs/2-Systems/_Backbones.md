@@ -9,7 +9,7 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 15 | 16 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 16 | 16 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 16 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
@@ -79,7 +79,7 @@
 | [LAND.Projects](LAND/区域项目.md) |  |  |  | 写 |  |  |  |  |  |
 | [LAND.Serenity](LAND/民心.md) |  | 读·旧 |  | 写 |  | 读写 |  |  |  |
 | [LAND.TileActions](LAND/地块动作.md) |  |  | 读 |  |  |  |  |  |  |
-| [LAND.Trade](LAND/商路.md) |  | 旧 |  | 写 |  |  |  |  |  |
+| [LAND.Trade](LAND/商路.md) |  | 读·旧 |  | 写 |  |  |  |  |  |
 | [LAND.Wonders](LAND/构筑神迹.md) |  |  |  | 写 |  |  |  |  | 旧 |
 | [LAND.Yields](LAND/产出.md) |  |  |  |  |  |  |  |  | 旧 |
 | [OUTER.Creeds](OUTER/万神殿信条.md) |  | 旧 |  |  |  |  |  |  |  |

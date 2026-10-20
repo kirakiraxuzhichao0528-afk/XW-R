@@ -1,6 +1,12 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BuildingPosts.h"
+#include "Entity/SequenceTable.h"
+#include "Entity/GodRegistry.h"
+#include "World/TradeRoutes.h"
+#include "World/Relations.h"
+#include "Entity/DistrictTypes.h"
+#include "Progress/ProgressTree.h"
 #include "World/Era.h"
 
 #include "Core/XWData.h"
@@ -31,6 +37,17 @@ namespace
 	// 朝见、信仰场所看的两栋楼（建筑表的 Id）
 	const FName AudienceBuilding(TEXT("Palace"));
 	const FName WorshipBuilding(TEXT("Monument"));
+	// 古典（3d-6）
+	const FName ArenaBuilding(TEXT("TourneyGround"));
+	const FName TempleBuilding(TEXT("GrandTemple"));
+	const FName SageBuilding(TEXT("SageAcademy"));
+	const FName GuildBuilding(TEXT("GuildHall"));
+	const FName CraftRite(TEXT("Craft.Rite"));
+	const FName CraftTrade(TEXT("Craft.Trade"));
+	const FName GazeKind(TEXT("Gaze"));
+	const FName DesireKind(TEXT("Desire"));
+	const FName RivalryKind(TEXT("Rivalry"));
+	const FName RespectKind(TEXT("Respect"));
 
 	const FName MentorKind(TEXT("Mentor"));
 	const FName AffectionKind(TEXT("Affection"));
@@ -45,6 +62,16 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("Buildings crafts"), [](TArray<FString>& OutErrors)
 			{
+				for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)   // 区域的级别标签也要是时代表开放的（3d-6）
+				{
+					for (FName Tag : XWDistrict::GetTags((EDistrictType)I))
+					{
+						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
+						{
+							OutErrors.Add(FString::Printf(TEXT("Districts.csv district \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), GetDistrictTypeId((EDistrictType)I), *Tag.ToString()));
+						}
+					}
+				}
 				for (const FBuildingDef& Def : XWBuilding::GetAll())
 				{
 					for (FName Tag : Def.Tags)   // 级别标签要是时代表开放的（3d-5）
@@ -64,6 +91,24 @@ namespace
 			});
 		}
 	} GPostCraftCheck;
+
+	/** 级别标签里有没有远古之后的（Tier.I 之外的 Tier.*） */
+	bool HasLaterTier(const TArray<FName>& Tags)
+	{
+		for (FName Tag : Tags) { const FString S = Tag.ToString(); if (S.StartsWith(TEXT("Tier.")) && S != TEXT("Tier.I")) { return true; } }
+		return false;
+	}
+	bool IsBuildingLaterTier(FName Id) { const FBuildingDef* Def = XWBuilding::Find(Id); return Def && HasLaterTier(Def->Tags); }
+	bool IsDistrictLaterTier(FName Id)
+	{
+		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
+		{
+			if (Id == FName(GetDistrictTypeId((EDistrictType)I))) { return HasLaterTier(XWDistrict::GetTags((EDistrictType)I)); }
+		}
+		return false;
+	}
+	FXWLaterTierRegistrar GBuildingLaterTier(EUnlockType::Building, &IsBuildingLaterTier);   // 临时（3d-6）
+	FXWLaterTierRegistrar GDistrictLaterTier(EUnlockType::District, &IsDistrictLaterTier);   // 临时（3d-6）
 
 	/** 这个人拜的师父（关系「师父」，排他；没有返回空） */
 	FPersonHandle FindMentor(const FXWWorld& World, FPersonHandle Person)
@@ -109,6 +154,34 @@ namespace
 			Hit.SourceName = Person->Name;
 			Hit.Entry.Effect = TEXT("SkillResearchPoints");
 			Hit.Entry.Value = Points;
+		}
+
+		if (CityHasBuilding(World, Target.City, SageBuilding))   // 贤者学院：熟手学者著书（3d-6）
+		{
+			for (FPersonHandle H : Scholars)
+			{
+				if (!XWInterests::IsAdept(World, H, CraftScholarship)) { continue; }
+				FModifierHit& Hit = Out.AddDefaulted_GetRef();
+				Hit.SourceKind = PostSourceKind;
+				Hit.SourceId = SageBuilding;
+				if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+				Hit.Entry.Effect = TEXT("SkillResearchPoints");
+				Hit.Entry.Value = P.SageAdeptPoints;
+			}
+		}
+
+		TArray<FPersonHandle> Traders;   // 行会会馆：熟手商人让本城发出的商路金币 +（3d-6）
+		GetPostHolders(World, Target.City, CraftTrade, Traders);
+		for (FPersonHandle H : Traders)
+		{
+			if (!XWInterests::IsAdept(World, H, CraftTrade)) { continue; }
+			FModifierHit& Hit = Out.AddDefaulted_GetRef();
+			Hit.SourceKind = PostSourceKind;
+			Hit.SourceId = CraftTrade;
+			if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+			Hit.Entry.Effect = TEXT("TradeRouteGold");
+			Hit.Entry.Value = P.TraderAdeptGold;
+			break;
 		}
 
 		TArray<FPersonHandle> Guards;
@@ -187,6 +260,17 @@ void TickTurn(FXWWorld& World)
 			}
 		}
 
+		// 大神殿：熟手祭者在岗，主神对他注视度 +（3d-6）
+		if (Craft == CraftRite && District->HasBuilding(TempleBuilding))
+		{
+			for (FPersonHandle H : Staff)
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(H);
+				if (!Person || !Person->MainGod.IsSet() || !XWInterests::IsAdept(World, H, CraftRite)) { continue; }
+				XWNetwork::Add(World, FNetNode::Of(Person->MainGod), GazeKind, FNetNode::Of(H), P.TempleGazePerTurn, TEXT("GrandTemple"));
+			}
+		}
+
 		// 古树林静修：信仰度、喜悦
 		if (Craft == CraftContemplation)
 		{
@@ -219,6 +303,48 @@ void TickYear(FXWWorld& World)
 		{
 			XWNetwork::Add(World, FNetNode::Of(City->Governor), LoyaltyKind, FNetNode::Of(King), P.AudienceLoyalty, TEXT("Audience"));
 			XWNetwork::Add(World, FNetNode::Of(City->Governor), AffectionKind, FNetNode::Of(King), P.AudienceAffection, TEXT("Audience"));
+		}
+
+		// 比武场（3d-6）：城里的非凡者按力量 + 敏捷比，第一名赢第二名
+		if (CityHasBuilding(World, CityHandle, ArenaBuilding))
+		{
+			TArray<FPersonHandle> Fighters;
+			for (FPersonHandle H : City->Citizens)
+			{
+				const FPerson* F = World.GetEntities().FindPerson(H);
+				if (F && F->IsStanding() && F->Rank >= ESequenceRank::Believer) { Fighters.Add(H); }
+			}
+			if (Fighters.Num() >= 2)
+			{
+				auto Score = [&World](FPersonHandle H) { const FPerson* F = World.GetEntities().FindPerson(H); return F->GetEffectiveAttribute(EAttribute::Strength) + F->GetEffectiveAttribute(EAttribute::Agility); };
+				Algo::StableSortBy(Fighters, [&Score](FPersonHandle H) { return -Score(H); });   // 同分取先登记的
+				const FPersonHandle Winner = Fighters[0];
+				const FPersonHandle Loser = Fighters[1];
+				XWNetwork::Add(World, FNetNode::Of(Loser), RivalryKind, FNetNode::Of(Winner), P.ArenaRivalry, TEXT("Tourney"));
+				XWNetwork::Add(World, FNetNode::Of(Winner), RespectKind, FNetNode::Of(Loser), P.ArenaRespect, TEXT("Tourney"));
+				const int32 Slaughter = XWInterests::Find(TEXT("Desire.Slaughter"));
+				const int32 Rage = XWInterests::Find(TEXT("Desire.Rage"));
+				World.GetGods().ForEachGod([&World, &P, Winner, Slaughter, Rage](FGodHandle G, const FGod&)
+				{
+					const float Love = FMath::Max(XWNetwork::Get(World, FNetNode::Of(G), DesireKind, FNetNode::OfInterest(Slaughter)),
+						XWNetwork::Get(World, FNetNode::Of(G), DesireKind, FNetNode::OfInterest(Rage)));   // 所爱的权重 × 100
+					if (Love > 0.0f) { XWNetwork::Add(World, FNetNode::Of(G), GazeKind, FNetNode::Of(Winner), P.ArenaGaze * Love / 100.0f, TEXT("Tourney")); }
+				});
+			}
+		}
+
+		// 行会会馆（3d-6）：开到这座城的外国商路，两国互相认识，对方对本国好感 +
+		if (CityHasBuilding(World, CityHandle, GuildBuilding))
+		{
+			const TArray<FTradeRoute> Routes = World.TradeRoutes;
+			for (const FTradeRoute& R : Routes)
+			{
+				const FCity* Home = Cities.Find(R.HomeCity);
+				if (R.TargetCity != CityHandle || !Home || Home->Civilization == City->Civilization || !Home->Civilization.IsSet() || !City->Civilization.IsSet()) { continue; }
+				XWNetwork::SetLabel(World, FNetNode::Of(Home->Civilization), TEXT("Met"), FNetNode::Of(City->Civilization), true, TEXT("GuildHall"));
+				XWNetwork::SetLabel(World, FNetNode::Of(City->Civilization), TEXT("Met"), FNetNode::Of(Home->Civilization), true, TEXT("GuildHall"));
+				XWRelations::AddOpinion(World, Home->Civilization, City->Civilization, EOpinionSource::TradedWithUs, P.GuildHallGoodwill);
+			}
 		}
 
 		// 信仰场所：有旧日方尖碑的城，每个市民对本国主神信仰度 +

@@ -5,6 +5,8 @@
 // 格式见规格 12「场景测试」。
 
 #include "Misc/AutomationTest.h"
+#include "World/CityYields.h"
+#include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Family.h"
 #include "World/Era.h"
@@ -2551,6 +2553,27 @@ namespace XWScenario
 				Got = XWCityDefense::GetSiegeIgnore(Run.World, Run.Get(Who));
 			}
 			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), *Check, Want, Got)); }
+		}
+		else if (Check == TEXT("Effect"))
+		{
+			// 效果骨架在这座城上合起来的值（3d-6）：{"Check":"Effect","City":"甲城","Effect":"DivinityRecovery","Value":60}，±0.001
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("Effect city does not exist")); return; }
+			const FString Effect = S.GetStringField(TEXT("Effect"));
+			const float Got = XWModifiers::Apply(Run.World, FModifierTarget::OfCity(*City), FName(*Effect), 0.0f);
+			const float Want = (float)S.GetNumberField(TEXT("Value"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("Effect %s expected %.3f, got %.3f"), *Effect, Want, Got)); }
+		}
+		else if (Check == TEXT("WorkTile"))
+		{
+			// 这座城能不能派人耕这一格（3d-6：船坞让水格能耕）：{"Check":"WorkTile","City":"甲城","Tile":[列,行],"Ok":true}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("WorkTile city does not exist")); return; }
+			const FString Why = XWCityYields::CheckWorkTile(*City, TileAt(Run, S, TEXT("Tile")), Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(),
+				Run.World.CityParams, Run.World.GetDistricts());
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Ok"), bWant);
+			if (Why.IsEmpty() != bWant) { Run.Fail(Index, FString::Printf(TEXT("WorkTile expected %s, got \"%s\""), bWant ? TEXT("workable") : TEXT("not workable"), *Why)); }
 		}
 		else if (Check == TEXT("Defender"))
 		{

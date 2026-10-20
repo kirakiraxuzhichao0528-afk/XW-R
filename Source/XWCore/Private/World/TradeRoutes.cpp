@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TradeRoutes.h"
+#include "Entity/DistrictRegistry.h"
+#include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/WorldEvents.h"
 #include "World/Creeds.h"
@@ -92,7 +94,8 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		}
 	}
 
-	if (CountRoutesFrom(From, World) >= World.TradeParams.MaxRoutesPerCity)
+	if (CountRoutesFrom(From, World) >= World.TradeParams.MaxRoutesPerCity
+		+ FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("TradeRouteCapacity"), 0.0f)))   // 行会会馆 +1（3d-6）
 	{
 		return ETradeResult::TooManyRoutes;
 	}
@@ -140,6 +143,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		Request.StartTile = Start;
 		Request.GoalTile = ToCity->CenterTile;
 		Request.CostParams = World.GetMovementParamsFor(Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
+		if (World.GetDistricts().CityHasBuildingTag(From, TEXT("WaterWork"))) { Request.CostParams.bCoastalWading = true; }   // 从有船坞的城出发的商路走水路（3d-6）
 		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
 		// 旧 H-159：商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
@@ -281,6 +285,7 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	return World.TradeParams.GoldPerTurn * Multiplier
 		+ XWGovernor::SumCityEffect(HomeHandle, EPolicyEffectType::TradeRouteGold, World)
 		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"))   // 信条 · 顺风（ER-6-11f b1）
+		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）
 		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)
 			? World.LandmarkParams.TradeRouteGold : 0.0f);   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
 }

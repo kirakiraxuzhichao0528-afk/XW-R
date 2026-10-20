@@ -102,6 +102,9 @@ public:
 	/** ⭐ 这座城有没有这种区域了 —— 文明6 的「每城一个」规则要用 */
 	bool HasDistrictTypeInCity(FCityHandle City, EDistrictType Type) const;
 
+	/** 这座城有没有带这个标签的楼（如船坞的 WaterWork；3d-6） */
+	bool CityHasBuildingTag(FCityHandle City, FName Tag) const;
+
 	/** 这座城按人口最多能有几个区域 */
 	int32 GetDistrictLimit(FCityHandle City, const FCityRegistry& Cities,
 		const FDistrictParams& Params) const;

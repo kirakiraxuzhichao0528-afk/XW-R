@@ -507,6 +507,7 @@ namespace
 	/** 按时代开放（3d-5）：建筑带的级别标签都开了才能排、才能买 */
 	bool IsBuildingOpen(const FXWWorld& World, const FProductionItem& Item)
 	{
+		if (Item.Type == EProductionItemType::District) { return XWEra::AreTiersOpen(World, XWDistrict::GetTags(Item.DistrictType)); }   // 区域（3d-6）
 		if (Item.Type != EProductionItemType::Building) { return true; }
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 		return !Def || XWEra::AreTiersOpen(World, Def->Tags);

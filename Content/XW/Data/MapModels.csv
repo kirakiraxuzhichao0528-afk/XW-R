@@ -9,6 +9,8 @@ District,Encampment,Barracks,Buildings/{Color}/building_barracks_{color},1,英�
 District,Preserve,,Decoration/Nature/trees_B_medium,1,保护区：树林（待定）
 District,Preserve,Grove,Decoration/Nature/trees_A_large,1,保护区建了古林：大树林（待定）
 District,GovernmentPlaza,,Buildings/{Color}/building_market_{color},1,政府广场：集市（待定，另一个候选是酒馆 tavern）
+District,Commercial,,Buildings/{Color}/building_market_{color},1,行会区：集市（占位，3d-6）
+District,Harbor,,Buildings/{Color}/building_docks_{color},1,港湾：码头（占位，3d-6）
 Improvement,Farm,,Buildings/Neutral/building_grain,1,农场：麦田
 Improvement,Mine,,Buildings/{Color}/building_mine_{color},1,矿山
 Improvement,Quarry,,Decoration/Props/resource_stone,1,采石场：石料（待定）

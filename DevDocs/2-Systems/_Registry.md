@@ -49,7 +49,7 @@
 | [LAND.City](LAND/城市.md) | 城市 | L1 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry | Params.csv#CityFounding | 保留 | 在跑 |
 | [LAND.CityGrowth](LAND/城市成长与领土.md) | 城市成长与领土 | L3 | LAND.City | XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: Entity/SpecialistTypes | Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Specialist | 重做 | 在跑 |
 | [LAND.Diplomacy](LAND/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy | LeaderLines.csv<br>Params.csv#Diplomacy | 重做 | 在跑 |
-| [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry | Buildings.csv<br>Params.csv#District | 重做 | 在跑 |
+| [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
 | [LAND.Family](LAND/家族.md) | 家族 | L3 |  | XWCore: World/Family | Params.csv#Family | 重做 | 部分 |
 | [LAND.Government](LAND/政体.md) | 政体 | L3 |  |  |  | 重做 | 未做 |
 | [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor |  | 重做 | 在跑 |

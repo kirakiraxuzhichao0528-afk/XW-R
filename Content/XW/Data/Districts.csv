@@ -1,0 +1,11 @@
+﻿# 区域（一种一行；3d-6 起有这张表）。区域种类还在代码里（EDistrictType，只能往后加）；这里写标签：功能标签与级别标签（Tier.I 远古 ~ Tier.IV 众神，由时代表 OpenTags 开放，开了才能建；星位图重做时按标签解锁）
+# 名字在文字表 Enums.csv，键 Enum.EDistrictType.<Id>
+Id,Tags
+CityCenter,Center | Tier.I
+HolySite,Faith | Tier.I
+Campus,Research | Tier.I
+Encampment,Military | Tier.I
+Preserve,Nature | Tier.I
+GovernmentPlaza,Government | Tier.I
+Commercial,Trade | Tier.II
+Harbor,Water | Trade | Tier.II

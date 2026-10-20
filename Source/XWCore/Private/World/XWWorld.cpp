@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/Interests.h"
 #include "World/Family.h"
 #include "World/Gaze.h"
 #include "World/Stances.h"
@@ -1091,6 +1092,13 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）
 			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
 				Civ->Progress, GetTrees());
+		}
+
+		// 学会下水（3d-6）：在船坞熟练到熟手的人能近海涉水；从有船坞的城出发跑商路的商人也能
+		if (!Out.bCoastalWading)
+		{
+			Out.bCoastalWading = XWInterests::IsAdept(*this, PersonHandle, TEXT("Craft.Seafaring"))
+				|| TradeRoutes.ContainsByPredicate([this, PersonHandle](const FTradeRoute& R) { return R.Merchant == PersonHandle && Districts.CityHasBuildingTag(R.HomeCity, TEXT("WaterWork")); });
 		}
 	}
 

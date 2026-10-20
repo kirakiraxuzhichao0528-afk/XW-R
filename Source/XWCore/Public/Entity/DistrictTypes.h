@@ -65,6 +65,10 @@ enum class EDistrictType : uint8
 	// --- 不受人口限制的区域 ---
 	GovernmentPlaza,      // 政府广场 —— 每文明 1 个（社会：丁役）
 
+	// --- 古典（3d-6，2026-10-20；⚠️ 只能往后加：存档里存的是数值） ---
+	Commercial,           // 行会区 —— 金币、商路（行会会馆）
+	Harbor,               // 港湾 —— 建在挨着陆地的水格上；水格耕作、下水、商路走水路（船坞）
+
 	Num
 };
 
@@ -372,6 +376,9 @@ struct FDistrictNeighborInfo
 
 namespace XWDistrict
 {
+	/** 区域数据表 `Districts.csv` 的标签（功能标签与级别标签 Tier.*；3d-6） */
+	XWCORE_API const TArray<FName>& GetTags(EDistrictType Type);
+
 	/** 某种区域的放置规则 —— 照文明6 */
 	XWCORE_API const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type);
 

@@ -67,6 +67,26 @@ void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists)
 
 namespace
 {
+	FIsLaterTier* LaterTierChecks()
+	{
+		static FIsLaterTier Checks[(int32)EUnlockType::Num] = {};
+		return Checks;
+	}
+}
+
+void AddLaterTierCheck(EUnlockType Type, FIsLaterTier Check)
+{
+	if (Check && (int32)Type < (int32)EUnlockType::Num) { LaterTierChecks()[(int32)Type] = Check; }
+}
+
+bool IsLaterTier(EUnlockType Type, FName Id)
+{
+	const FIsLaterTier Check = (int32)Type < (int32)EUnlockType::Num ? LaterTierChecks()[(int32)Type] : nullptr;
+	return Check && Check(Id);
+}
+
+namespace
+{
 	const TCHAR* ProgressFile = TEXT("ProgressTree.json");
 
 	FProgressTreeSet& TreeStorage()

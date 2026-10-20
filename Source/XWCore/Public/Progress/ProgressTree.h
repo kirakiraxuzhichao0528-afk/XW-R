@@ -105,7 +105,22 @@ namespace XWProgress
 	 */
 	using FUnlockTargetExists = bool (*)(FName Id);
 	XWCORE_API void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists);
+
+	/**
+	 * 临时（3d-6，用户 2026-10-20 定；星位图重做时删）：星位图还没有古典以后的节点，
+	 * 内容属于远古之后的级别（级别标签不是 Tier.I）又没有节点解锁它时，算解锁了，只剩时代表管开不开。
+	 * 内容各自登记「这个 id 是不是远古之后的级别」，星位图不回头调它们。
+	 */
+	using FIsLaterTier = bool (*)(FName Id);
+	XWCORE_API void AddLaterTierCheck(EUnlockType Type, FIsLaterTier Check);
+	XWCORE_API bool IsLaterTier(EUnlockType Type, FName Id);
 }
+
+/** 在 .cpp 里用：`static FXWLaterTierRegistrar GReg(EUnlockType::Building, &IsLater);`（临时，3d-6） */
+struct XWCORE_API FXWLaterTierRegistrar
+{
+	FXWLaterTierRegistrar(EUnlockType Type, XWProgress::FIsLaterTier Check) { XWProgress::AddLaterTierCheck(Type, Check); }
+};
 
 /** 在 .cpp 里用：`static FXWUnlockTargetRegistrar GReg(EUnlockType::Wonder, &WonderExists);` */
 struct XWCORE_API FXWUnlockTargetRegistrar
