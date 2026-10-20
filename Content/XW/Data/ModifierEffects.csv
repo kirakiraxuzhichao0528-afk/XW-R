@@ -68,6 +68,7 @@ MissionTurns,Civ,Flat
 PassiveWeight,Civ,Flat
 PassiveRadius,Civ,Flat
 Movement,Person,Flat
+FirstBattleDamagePct,Person,Percent
 DivinityRegen,Person,Flat
 ExperiencePct,Person,Percent
 PersonVision,Person,Flat

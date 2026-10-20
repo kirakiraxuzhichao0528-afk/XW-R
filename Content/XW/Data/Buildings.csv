@@ -22,7 +22,7 @@ YellowLibrary,Campus,,Yield.Science 2 ; SkillResearchPoints 2,2,Craft.Scholarshi
 ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,Craft.Guard,220,,Yes,,,Defense | Wall | Tier.II,,,,
 GrandTemple,HolySite,Shrine,Yield.Faith 4,2,Craft.Rite,120,2,,,,Faith | Worship | Serve | Tier.II,,,,
 SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,Craft.Scholarship,250,2,,,,Research | Tier.II,,,,
-KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60,1,Craft.Drill,195,2,,,,Military | Recovery | Tier.II,,,,
+KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60 ; FirstBattleDamagePct 10,1,Craft.Drill,195,2,,,,Military | Recovery | Tier.II,,,,
 Forgeworks,Workshop,Smithy,Yield.Production 2 ; CraftTier 2,1,Craft.Smithing,195,2,,,,Craft | Tier.II,,,,
 TourneyGround,Encampment,Barracks,Serenity 2 ; Yield.Culture 1,,,150,1,,,,Military | Contest | Tier.II,,,,
 GuildHall,Commercial,,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,,,Trade | Tier.II,,,,

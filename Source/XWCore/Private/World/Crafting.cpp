@@ -2,6 +2,7 @@
 
 #include "World/Crafting.h"
 #include "World/AppeasementKinds.h"
+#include "World/Interests.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -106,6 +107,7 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 	case ECraftCheck::NotEnoughLuxury:       return XWText::Ptr(TEXT("Enum.ECraftCheck.NotEnoughLuxury"));
 	case ECraftCheck::BadStrategic:          return XWText::Ptr(TEXT("Enum.ECraftCheck.BadStrategic"));
 	case ECraftCheck::NotEnoughStrategic:    return XWText::Ptr(TEXT("Enum.ECraftCheck.NotEnoughStrategic"));
+	case ECraftCheck::NoSmith:               return XWText::Ptr(TEXT("Enum.ECraftCheck.NoSmith"));
 	default:                                 return XWText::Ptr(TEXT("Enum.ECraftCheck.Default"));
 	}
 }
@@ -133,6 +135,9 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 
 	const int32 BaseTier = GetBaseTier(World, District);
 	if (BaseTier == INDEX_NONE) { return ECraftCheck::NoCraftBuilding; }
+
+	// 打造要有铁匠在岗（第 4 步 4d-2，用户定乙）：挂项目、做满结算都查，中途走了就等有人回来再结算
+	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Specialists.Num() == 0) { return ECraftCheck::NoSmith; }
 
 	// --- 安抚物：本文明首都库里的、不重复、最多高一档 ---
 	if (Order.Appeasements.Num() != Def->Appeasements) { return ECraftCheck::WrongAppeasementCount; }
@@ -185,7 +190,17 @@ float GetSuccessChance(const FXWWorld& World, FDistrictHandle District, const FC
 {
 	const int32 BaseTier = GetBaseTier(World, District);
 	if (BaseTier == INDEX_NONE) { return 0.0f; }
-	return FMath::Max(0.0f, 1.0f - World.CraftingParams.OvertierFailPerPiece * CountOvertier(World, BaseTier, Order));
+	// 熟手铁匠（4d-2）：工匠区岗位上有熟手（打造熟练满 10 回合），每件越级的失败率乘系数，几位不叠加
+	float FailPerPiece = World.CraftingParams.OvertierFailPerPiece;
+	if (const FDistrict* D = World.GetDistricts().Find(District))
+	{
+		const FName Smithing(TEXT("Craft.Smithing"));
+		if (D->Specialists.ContainsByPredicate([&World, Smithing](FPersonHandle H) { return XWInterests::IsAdept(World, H, Smithing); }))
+		{
+			FailPerPiece *= World.CraftingParams.AdeptSmithFailFactor;
+		}
+	}
+	return FMath::Max(0.0f, 1.0f - FailPerPiece * CountOvertier(World, BaseTier, Order));
 }
 
 float GetGoldCost(FName Equipment)

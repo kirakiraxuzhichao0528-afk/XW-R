@@ -1536,6 +1536,19 @@ ECityPassResult FXWWorld::LeaveCity(FPersonHandle PersonHandle, int32 PreferredT
 	if (FPerson* Left = Entities.FindPerson(PersonHandle))
 	{
 		Left->FromCity = CityHandle;   // 出发城（D-2c）：献祭归这座城的城主定
+		// 第一场战斗加成（第 4 步 4d-2）：出发城给的「第一场战斗造成伤害 %」大于 0 就挂标记，脱离交战或回城去掉
+		Effects.Remove([PersonHandle](const FEffectInstance& E) { return E.Owner == PersonHandle && E.Tags.Contains(FName(TEXT("Mark.FirstBattle"))); });
+		if (XWModifiers::Get(*this, FModifierTarget::OfPerson(PersonHandle), TEXT("FirstBattleDamagePct")).Percent > 0.0f)
+		{
+			FEffectInstance Mark;
+			Mark.Source = Mark.Owner = PersonHandle;
+			Mark.Category = EEffectCategory::Marker;
+			Mark.Tags.Add(TEXT("Mark.FirstBattle"));
+			Mark.bBeneficial = true;
+			Mark.RemainingRounds = -1;                 // 不按回合掉
+			Mark.ExpireAnchor = EExpireAnchor::RoundEnd;   // 不跟「维持到脱离交战」那一路（没交战就会被清）；脱离交战时战斗另外清
+			Effects.Apply(MoveTemp(Mark));
+		}
 		if (!Left->bEverLeftCity)
 		{
 			Left->bEverLeftCity = true;
@@ -1602,6 +1615,7 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	const FCivilizationHandle Civ = Entities.FindPerson(PersonHandle)->Civilization;
 	TakePersonOffMap(PersonHandle);
 	Cities.AddCitizen(CityHandle, PersonHandle, Entities);
+	Effects.Remove([PersonHandle](const FEffectInstance& E) { return E.Owner == PersonHandle && E.Tags.Contains(FName(TEXT("Mark.FirstBattle"))); });   // 回城：第一场战斗标记去掉（4d-2）
 	RefreshKnowledge(Civ);
 	return ECityPassResult::Ok;
 }

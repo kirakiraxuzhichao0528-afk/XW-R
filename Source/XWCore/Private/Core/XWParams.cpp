@@ -326,6 +326,7 @@ namespace
 	{
 		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
 		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
+		V.Field(TEXT("AdeptSmithFailFactor"), P.AdeptSmithFailFactor);
 	}
 
 	void Visit(FObedienceParams& P, FXWParamVisitor& V)
@@ -492,6 +493,7 @@ namespace
 		V.Field(TEXT("SageAdeptPoints"), P.SageAdeptPoints);
 		V.Field(TEXT("GuildHallGoodwill"), P.GuildHallGoodwill);
 		V.Field(TEXT("TraderAdeptGold"), P.TraderAdeptGold);
+		V.Field(TEXT("DrillAdeptFirstBattlePct"), P.DrillAdeptFirstBattlePct);
 	}
 
 	void Visit(FGazeParams& P, FXWParamVisitor& V)

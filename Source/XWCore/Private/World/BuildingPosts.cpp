@@ -42,6 +42,9 @@ namespace
 	const FName TempleBuilding(TEXT("GrandTemple"));
 	const FName SageBuilding(TEXT("SageAcademy"));
 	const FName GuildBuilding(TEXT("GuildHall"));
+	// 第 4 步 4d-2：骑士团驻所的教官
+	const FName KnightsBuilding(TEXT("KnightsHall"));
+	const FName CraftDrill(TEXT("Craft.Drill"));
 	const FName CraftRite(TEXT("Craft.Rite"));
 	const FName CraftTrade(TEXT("Craft.Trade"));
 	const FName GazeKind(TEXT("Gaze"));
@@ -134,9 +137,40 @@ namespace
 		return false;
 	}
 
-	/** 效果骨架的来源「岗位」：学者给术式研究点、熟手守卫给城墙减伤加成（3d-4） */
+	/** 读人时算哪座城（同建筑那一路）：在城里 = 所在的城；在地图上 = 出发城；那座城要还是本国的 */
+	FCityHandle CityForPerson(const FXWWorld& World, FPersonHandle Handle)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { return FCityHandle(); }
+		const FCityHandle City = Person->IsOnMap() ? Person->FromCity : World.GetCities().GetCityOf(Handle);
+		const FCity* Found = World.GetCities().Find(City);
+		return Found && Found->Civilization == Person->Civilization ? City : FCityHandle();
+	}
+
+	/** 读人：熟手教官（第 4 步 4d-2）——那座城有骑士团驻所、英灵殿岗位上有熟手教官，第一场战斗造成伤害再 + */
+	void ProvidePostsForPerson(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		const FCityHandle City = CityForPerson(World, Target.Person);
+		if (!City.IsSet() || !CityHasBuilding(World, City, KnightsBuilding)) { return; }
+		TArray<FPersonHandle> Drillers;
+		GetPostHolders(World, City, CraftDrill, Drillers);
+		for (FPersonHandle H : Drillers)
+		{
+			if (!XWInterests::IsAdept(World, H, CraftDrill)) { continue; }
+			FModifierHit& Hit = Out.AddDefaulted_GetRef();
+			Hit.SourceKind = PostSourceKind;
+			Hit.SourceId = CraftDrill;
+			if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+			Hit.Entry.Effect = TEXT("FirstBattleDamagePct");
+			Hit.Entry.Value = PostsParams().DrillAdeptFirstBattlePct;
+			break;   // 几位熟手教官不叠加
+		}
+	}
+
+	/** 效果骨架的来源「岗位」：学者给术式研究点、熟手守卫给城墙减伤加成（3d-4）；读人时见上 */
 	void ProvidePosts(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
+		if (Target.Scope == EModifierScope::Person && Target.Person.IsSet()) { ProvidePostsForPerson(World, Target, Out); return; }
 		if (Target.Scope != EModifierScope::City || !Target.City.IsSet()) { return; }
 		const FPostsParams& P = PostsParams();
 

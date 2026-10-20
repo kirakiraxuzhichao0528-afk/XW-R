@@ -288,6 +288,7 @@ Enum.ECraftCheck.Default,未知原因
 Enum.ECraftCheck.NoCraftBuilding,这个区域上没有能打造的楼
 Enum.ECraftCheck.NotEnoughLuxury,奇珍不够
 Enum.ECraftCheck.NotEnoughStrategic,战略资源不够
+Enum.ECraftCheck.NoSmith,工匠区的铁匠岗位上没人，打造要有铁匠在岗
 Enum.ECraftCheck.NotUnlocked,星位图还没解锁这张图纸
 Enum.ECraftCheck.Ok,可以
 Enum.ECraftCheck.TierTooHigh,安抚物最多只能高出这栋楼的保底一档

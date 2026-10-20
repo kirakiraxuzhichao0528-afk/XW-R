@@ -6,6 +6,7 @@
 
 #include "Misc/AutomationTest.h"
 #include "World/CityYields.h"
+#include "World/Interests.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Family.h"
@@ -1337,6 +1338,13 @@ namespace XWScenario
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECityPassResult::Num, "ECityPassResult name table must change together with the enum");
 			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s %s: expected %s, got %s (%s)"), *Who, *Do, *Want, Names[(int32)Got], GetCityPassResultName(Got))); }
 		}
+		else if (Do == TEXT("Proficiency"))
+		{
+			// 技艺熟练度加多少（第 4 步 4d-2）：{"Do":"Proficiency","Who":"甲民","Craft":"Craft.Smithing","Add":10}
+			int32 Add = 1;
+			S.TryGetNumberField(TEXT("Add"), Add);
+			if (!XWInterests::AddProficiency(Run.World, Run.Get(Who), FName(*S.GetStringField(TEXT("Craft"))), Add)) { Run.Fail(Index, Who + TEXT(" proficiency not added")); }
+		}
 		else if (Do == TEXT("Place"))
 		{
 			bool bWant = true;
@@ -1515,6 +1523,7 @@ namespace XWScenario
 		else if (Do == TEXT("CraftCheck"))
 		{
 			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","District":"Workshop","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
+			// 可选 "Chance": 0.875 —— 同时查这张单子的成功率（第 4 步 4d-2：熟手铁匠），±0.001
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			EDistrictType Type = EDistrictType::Workshop;   // 打造在工匠区（第 4 步 4d-1）
 			FString TypeText;
@@ -1538,10 +1547,16 @@ namespace XWScenario
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"),
-				TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic") };
+				TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECraftCheck::Num, "ECraftCheck name table must change together with the enum");
 			const ECraftCheck Got = City ? XWCrafting::Check(Run.World, *City, District, Order) : ECraftCheck::Num;
 			if (Got == ECraftCheck::Num || Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("craft check: expected %s, got %s"), *Want, Got == ECraftCheck::Num ? TEXT("(no city)") : Names[(int32)Got])); }
+			double WantChance = 0.0;
+			if (S.TryGetNumberField(TEXT("Chance"), WantChance))
+			{
+				const float GotChance = XWCrafting::GetSuccessChance(Run.World, District, Order);
+				if (!FMath::IsNearlyEqual(GotChance, (float)WantChance, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("craft chance expected %.3f, got %.3f"), WantChance, GotChance)); }
+			}
 		}
 		else if (Do == TEXT("Promote"))
 		{
@@ -2553,13 +2568,21 @@ namespace XWScenario
 		else if (Check == TEXT("Effect"))
 		{
 			// 效果骨架在这座城上合起来的值（3d-6）：{"Check":"Effect","City":"甲城","Effect":"DivinityRecovery","Value":60}，±0.001；百分比叠法的效果比百分数（3d-7）
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			if (!City) { Run.Fail(Index, TEXT("Effect city does not exist")); return; }
+			// 写 "Who" 不写 "City" 就读这个人（第 4 步 4d-2）
+			FString WhoText;
+			FModifierTarget Target;
+			if (S.TryGetStringField(TEXT("Who"), WhoText)) { Target = FModifierTarget::OfPerson(Run.Get(WhoText)); }
+			else
+			{
+				const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+				if (!City) { Run.Fail(Index, TEXT("Effect city does not exist")); return; }
+				Target = FModifierTarget::OfCity(*City);
+			}
 			const FString Effect = S.GetStringField(TEXT("Effect"));
 			const FModifierEffectDef* EffectDef = XWModifiers::FindEffect(FName(*Effect));
 			const float Got = EffectDef && EffectDef->Stack == EModifierStack::Percent
-				? XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), FName(*Effect)).Percent
-				: XWModifiers::Apply(Run.World, FModifierTarget::OfCity(*City), FName(*Effect), 0.0f);
+				? XWModifiers::Get(Run.World, Target, FName(*Effect)).Percent
+				: XWModifiers::Apply(Run.World, Target, FName(*Effect), 0.0f);
 			const float Want = (float)S.GetNumberField(TEXT("Value"));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("Effect %s expected %.3f, got %.3f"), *Effect, Want, Got)); }
 		}

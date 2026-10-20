@@ -5,6 +5,7 @@
 
 #include "World/Combat.h"
 #include "World/EffectHost.h"
+#include "World/Modifiers.h"
 #include "World/Spatial.h"
 #include "World/Bonds.h"
 #include "World/BattleState.h"
@@ -39,6 +40,7 @@ namespace
 	const FName TagRegen(TEXT("Regen"));
 	const FName TagBerserk(TEXT("Berserk"));
 	const FName TagCombo(TEXT("Combo"));
+	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -317,6 +319,10 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source);   // 恩赐（神注视 3c-2b）
+	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
+	{
+		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
+	}
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source);
@@ -889,6 +895,8 @@ void ExpireDisengaged(FXWWorld& World)
 		E.Person = H;
 		XWEvents::Note(World, MoveTemp(E));
 	}
+	// 第一场战斗打完（第 4 步 4d-2）：骑士团驻所给的标记去掉
+	World.Effects.Remove([&Left](const FEffectInstance& E) { return Left.Contains(E.Owner) && E.Tags.Contains(TagFirstBattle); });
 	World.Effects.Remove([&World, Turn, Window](const FEffectInstance& E)
 	{
 		// 只认真正写了「维持到脱离交战」的（没有回合数）；带回合数的（如准备标记，默认锚点也是 BattleEnd）不动（c5a 修）

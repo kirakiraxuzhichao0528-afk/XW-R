@@ -31,6 +31,8 @@ struct FCraftingParams
 {
 	float OvertierFailPerPiece;
 	float OvertierBonusPerPiece;
+	/** 工匠区岗位上有熟手铁匠时，每件越级的失败率乘这个（第 4 步 4d-2，几位熟手不叠加） */
+	float AdeptSmithFailFactor;
 };
 
 /** 挂「打造」时给的单子（存在 `FActiveProject` 上） */
@@ -57,6 +59,7 @@ enum class ECraftCheck : uint8
 	NotEnoughLuxury,
 	BadStrategic,        // 指定的不是战略资源
 	NotEnoughStrategic,
+	NoSmith,             // 打造所在的工匠区岗位上没人（第 4 步 4d-2，用户定：打造要有铁匠在岗）
 
 	Num
 };

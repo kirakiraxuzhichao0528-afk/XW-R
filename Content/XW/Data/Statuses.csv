@@ -29,6 +29,7 @@ Dispel,Recovery,,,,Yes,,Yes,,,removes matching beneficial effects,instant cleans
 Mark.Exposed,Marker,,,,Yes,,,Yes,,our first attack on it ignores dodge,damage rule marker (Golden Eye: Insight)
 Mark.PursuitCertain,Marker,,,,Yes,Yes,,Yes,,own basic attacks always trigger pursuit,pursuit rate rule (Windwalker Form)
 Mark.SkipTurn,Marker,NoBasicAttack | NoActive,,,Yes,,,Yes,,does not act this round,action permission (Aeon Form)
+Mark.FirstBattle,Marker,,,,,Yes,,Yes,,first battle after leaving a city with a knights hall: damage dealt + FirstBattleDamagePct,damage rule marker (Knights Hall drill; 4d-2)
 ControlGroup.Any,Group,,,,Yes,,,Yes,Silence | Disarm | Stun | Berserk | Taunt | HealBlock,any control status,condition check (Frost Shell / Third Eyelid: Murmur)
 ControlGroup.StunBerserkDisarmSilence,Group,,,,Yes,,,Yes,Stun | Berserk | Disarm | Silence,applies one of these four at random,drawn at random when applied (Slumber signature)
 NegativeGroup.Nine,Group,,,,Yes,,,Yes,Bleed | Curse | Burn | Stun | Silence | Berserk | Disarm | Taunt | HealBlock,applies one of these nine at random,drawn at random when applied (Hundred Woes)

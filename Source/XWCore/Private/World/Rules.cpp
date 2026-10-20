@@ -3340,12 +3340,34 @@ namespace
 	}
 
 	/** 一个岗位对 AI 值多少：有专家产出的照旧；城墙守卫看受不受威胁、古树林隐修看民心（建筑岗位 3d-4）；0 = 不派、在岗的会离岗 */
+	/** 首都库里有没有安抚物（AI 派铁匠用，第 4 步 4d-2） */
+	bool CapitalHasAppeasement(const FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		const FCityHandle Capital = City ? World.GetCities().GetCapitalOf(City->Civilization) : FCityHandle();
+		if (!Capital.IsSet()) { return false; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, Capital, Stock);
+		return Stock.ContainsByPredicate([&World](FItemHandle H)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			return Def && Def->Category == XWItems::GetAppeasementCategory();
+		});
+	}
+
 	float PostValue(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle DH, const FCivilization& Civ)
 	{
 		const FDistrict* D = World.GetDistricts().Find(DH);
 		if (!D) { return 0.0f; }
-		if (XWSpecialist::AcceptsSpecialists(D->Type)) { return SpecialistValue(World, D->Type, Civ); }
 		const FName Craft = XWBuildingPosts::GetPostCraft(World, DH);
+		if (XWSpecialist::AcceptsSpecialists(D->Type))
+		{
+			const float Value = SpecialistValue(World, D->Type, Civ);
+			// 铁匠（4d-2）：打造要有铁匠在岗——首都库里有安抚物时，工匠区岗位至少值 SmithPostValue
+			if (Craft == TEXT("Craft.Smithing") && CapitalHasAppeasement(World, CityHandle)) { return FMath::Max(Value, XWAIRules::GetThreshold(TEXT("SmithPostValue"))); }
+			return Value;
+		}
 		if (Craft == TEXT("Craft.Guard")) { return CityThreatened(World, CityHandle) ? XWAIRules::GetThreshold(TEXT("GuardPostValue")) : 0.0f; }
 		if (Craft == TEXT("Craft.Contemplation")) { return XWSerenity::ComputeCityMorale(CityHandle, World).Level > ESerenityLevel::Calm ? XWAIRules::GetThreshold(TEXT("HermitPostValue")) : 0.0f; }
 		return 0.0f;

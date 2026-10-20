@@ -41,6 +41,8 @@ struct FPostsParams
 	float GuildHallGoodwill = 5.0f;
 	/** 行会会馆：熟手商人在岗时，这座城发出的商路金币 + */
 	float TraderAdeptGold = 2.0f;
+	/** 骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2） */
+	float DrillAdeptFirstBattlePct = 10.0f;
 };
 
 /**

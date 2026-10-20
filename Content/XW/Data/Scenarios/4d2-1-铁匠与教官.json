@@ -1,0 +1,55 @@
+{
+ "Name": "4d2-1 铁匠与教官（重做落地第 4 步 4d-2）：工匠区建了铁匠铺、岗位没人时打造报「没有铁匠在岗」；派甲匠上岗后过了这一关（下一关是奇珍），两件越级成功率 75%；甲匠练成熟手（打造熟练 10）后失败率减半，成功率 87.5%。英灵殿建了骑士团驻所：甲兵出城挂上第一场战斗标记，效果值 10；回城标记去掉；甲教在英灵殿当教官、练成熟手后再出城，效果值 20；打一仗后连着结束 4 个回合（交战后满 3 回合算脱离交战），标记去掉",
+ "Systems": ["AGENT.Equipment", "LAND.Posts", "BASE.Combat", "LAND.Districts"],
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.MilitaryTradition", "Tech.BronzeWorking" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲匠", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲教", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲兵", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "乙兵", "Civ": 1, "Tile": [ 10, 12 ] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "District", "City": "甲城", "Type": "Workshop", "Tile": [ 12, 10 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Smithy" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Fine", "Id": "风优" },
+  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Earthcore", "Tier": "Fine", "Id": "土优" },
+
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "NoSmith" },
+  { "Do": "Cmd", "Who": "甲匠", "Verb": "Specialist", "City": "甲城", "Tile": [ 12, 10 ] },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "Chance": 0.75 },
+  { "Do": "Proficiency", "Who": "甲匠", "Craft": "Craft.Smithing", "Add": 10 },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "Chance": 0.875 },
+
+  { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 8, 10 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Barracks" },
+  { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
+  { "Do": "Leave", "Who": "甲兵", "Tile": [ 10, 11 ] },
+  { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle" },
+  { "Check": "Effect", "Who": "甲兵", "Effect": "FirstBattleDamagePct", "Value": 10 },
+  { "Do": "Enter", "Who": "甲兵" },
+  { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle", "Is": false },
+
+  { "Do": "Cmd", "Who": "甲教", "Verb": "Specialist", "City": "甲城", "Tile": [ 8, 10 ] },
+  { "Do": "Proficiency", "Who": "甲教", "Craft": "Craft.Drill", "Add": 10 },
+  { "Do": "Leave", "Who": "甲兵", "Tile": [ 10, 11 ] },
+  { "Check": "Effect", "Who": "甲兵", "Effect": "FirstBattleDamagePct", "Value": 20 },
+  { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle" },
+  { "Do": "Attack", "Who": "甲兵", "Target": "乙兵" },
+  { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle", "Is": false },
+
+  { "Check": "Conservation" }
+ ]
+}

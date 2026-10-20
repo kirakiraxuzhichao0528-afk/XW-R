@@ -267,6 +267,7 @@ Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
 Enum.ECraftCheck.NotEnoughStrategic,戦略資源が足りない
+Enum.ECraftCheck.NoSmith,工匠区の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
 Enum.ECraftCheck.NotUnlocked,星位図でこの図面がまだ解放されていない
 Enum.ECraftCheck.Ok,可能
 Enum.ECraftCheck.TierTooHigh,鎮め物はこの建物の最低段より一段上までしか使えない

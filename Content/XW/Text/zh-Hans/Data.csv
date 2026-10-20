@@ -1031,6 +1031,7 @@ ModifierEffects.MissionTurns.Name,传教回合
 ModifierEffects.PassiveWeight.Name,被动传播权重
 ModifierEffects.PassiveRadius.Name,被动传播半径
 ModifierEffects.Movement.Name,移动力
+ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
 ModifierEffects.DivinityRegen.Name,每回合回复神性
 ModifierEffects.ExperiencePct.Name,经历增长
 ModifierEffects.PersonVision.Name,人的视野半径

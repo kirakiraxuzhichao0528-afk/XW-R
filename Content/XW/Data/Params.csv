@@ -177,6 +177,7 @@ SkillSlot,ConstructMaxGrade,D,构筑术式槽能装的最高等级（重做落�
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备加值按品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（规格 08：每档 ×1.3）
 Crafting,OvertierFailPerPiece,0.125,越级打造：每用一件高出保底一档的安抚物，成功率降多少（用户 2026-09-27 定 12.5%）
 Crafting,OvertierBonusPerPiece,0.125,越级打造成功：每件越级安抚物让全部加值多乘多少（12.5%；满额必须低于上一档品级倍率，开局检查）
+Crafting,AdeptSmithFailFactor,0.5,熟手铁匠：打造所在的工匠区岗位上有熟手铁匠时，每件越级的失败率乘这个（第 4 步 4d-2，用户定减半；几位熟手不叠加）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）
 Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 civilopedia 没写，占位）
@@ -339,6 +340,7 @@ Posts,TempleGazePerTurn,1,大神殿：熟手祭者在岗，每回合主神对他
 Posts,SageAdeptPoints,1,贤者学院：城里每位熟手学者再给的研究点
 Posts,GuildHallGoodwill,5,行会会馆：每年，开到这座城的外国商路让对方对本国好感 +
 Posts,TraderAdeptGold,2,行会会馆：熟手商人在岗时，这座城发出的商路金币 +
+Posts,DrillAdeptFirstBattlePct,10,骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2）
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
 Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）

@@ -976,6 +976,7 @@ ModifierEffects.MissionTurns.Name,伝道のターン数
 ModifierEffects.PassiveWeight.Name,受動的な伝播の重み
 ModifierEffects.PassiveRadius.Name,受動的な伝播の半径
 ModifierEffects.Movement.Name,移動力
+ModifierEffects.FirstBattleDamagePct.Name,初戦の与ダメージ
 ModifierEffects.DivinityRegen.Name,毎ターンの神性回復
 ModifierEffects.ExperiencePct.Name,経歴の増加
 ModifierEffects.PersonVision.Name,人の視界半径
