@@ -309,9 +309,10 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		{
 			// 神赐领域（第 4 步 4e-2a）：展开着就写「展开中」
 			const bool bDomain = Def && Def->Kind == ESkillKind::Domain;
-			Row.Note = XWText::Str(!bDomain ? TEXT("PersonPanel.GodSkillFixed") : XWDomains::IsDeployed(World, Handle) ? TEXT("PersonPanel.DomainDeployed") : TEXT("PersonPanel.DomainFixed"));
+			Row.Note = XWText::Str(!bDomain ? TEXT("PersonPanel.GodSkillFixed") : XWDomains::IsDeployed(World, Handle, Def->Id) ? TEXT("PersonPanel.DomainDeployed") : TEXT("PersonPanel.DomainFixed"));
 			continue;
 		}
+		if (Def && Def->Kind == ESkillKind::Domain && XWDomains::IsDeployed(World, Handle, Def->Id)) { Row.Note = XWText::Str(TEXT("PersonPanel.ConstructDomainDeployed")); }   // 构筑领域（4f-3）
 		Row.bCanChoose = true;
 		if (!P->SkillSlots[S].IsNone()) { Row.Remove = Checked(XWText::Str(TEXT("PersonPanel.Unslot")), SlotCommand(ECommandVerb::UnslotSkill, S)); }
 	}

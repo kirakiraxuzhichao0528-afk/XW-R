@@ -77,12 +77,12 @@ namespace
 			Def.Scaling = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Scaling"));
 			Def.Notes = Table.Get(Row, Table.FindColumn(TEXT("Notes")));
 
-			// 已换算（Kind 填了）就要填满；领域是圣徒的，中立池不收
+			// 已换算（Kind 填了）就要填满；构筑领域只收 B 级以上、要写距离（第 4 步 4f-3）
 			if (Def.IsConverted())
 			{
-				if (Def.Kind == ESkillKind::Domain)
+				if (Def.Kind == ESkillKind::Domain && ((int32)Def.Grade < (int32)ESkillGrade::B || Def.Range == INDEX_NONE))
 				{
-					OutErrors.Add(FString::Printf(TEXT("%s the neutral pool takes no Domain skills"), *Table.Where(Row, TEXT("Kind"))));
+					OutErrors.Add(FString::Printf(TEXT("%s construct domains must be grade B or above and have a Range"), *Table.Where(Row, TEXT("Kind"))));
 				}
 				if (Def.Target.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Target when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }
 				if (Def.Effect.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s: text table needs NeutralSkills.%s.Effect when Kind is set"), *Table.Where(Row), *Def.Id.ToString())); }

@@ -43,8 +43,10 @@ namespace
 	const FName TagCombo(TEXT("Combo"));
 	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
 	const FName TagBlock(TEXT("Block"));   // 卸力（4e-2a）
-	const FName TagIgnite(TEXT("Mark.Ignite"));   // 引火上身（4e-2b2）
+	const FName TagIgnite(TEXT("Mark.Ignite"));   // 烙罪祭火坛（4e-2b2）
 	const FName TagUntargetable(TEXT("Untargetable"));   // 隐身术：不能被选为普攻、主动、追击的目标（第 4 步 4f-2）
+	const FName TagSkipPrepare(TEXT("SkipPrepare"));
+	const FName TagSplash(TEXT("Splash"));   // 分兵：普攻后对攻击目标相邻的敌人各打一下（长枪林阵；第 4 步 4f-3）   // 凯歌战场：要准备的主动术式按数值的几率跳过准备（第 4 步 4f-3）
 
 	/** 预估伤害（比持续伤害强弱、界面预览）时不派发「伤害之前」（4e-2b2） */
 	bool GPreviewing = false;
@@ -112,7 +114,7 @@ namespace
 		return nullptr;
 	}
 
-	/** 引火上身（4e-2b2）：记「谁已经打过被点着的人第一下」的键 */
+	/** 烙罪祭火坛（4e-2b2）：记「谁已经打过被点着的人第一下」的键 */
 	FName IgniteKey(FPersonHandle Attacker) { return FName(TEXT("Used"), Attacker.Index + 1); }
 
 	/** B 身上有 A 这一边（施加者和 A 不敌对、A 和 B 敌对）点着的标记，A 这一回合还没打过他第一下 → 那条标记 */
@@ -210,7 +212,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
-			if (Reach(World, Origin, P->TileIndex) > Range && !(bEnemies && IgniteReachable(World, Actor, H))) { return false; }   // 引火上身：领域范围内无视距离（4e-2b2）
+			if (Reach(World, Origin, P->TileIndex) > Range && !(bEnemies && IgniteReachable(World, Actor, H))) { return false; }   // 烙罪祭火坛：领域范围内无视距离（4e-2b2）
 			if (H != Actor && World.Effects.HasStatus(H, TagUntargetable)) { return false; }   // 隐身术（4f-2）
 			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
@@ -243,7 +245,7 @@ namespace
 		World.GetGrid().GetSpiral(Origin, Range, Disk);
 		TArray<FPersonHandle> Pool;
 		for (int32 T : Disk) { for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T)) { if (Valid(H)) { Pool.AddUnique(H); } } }
-		if (bEnemies)   // 引火上身：被点着的敌人超出距离也算候选（4e-2b2）
+		if (bEnemies)   // 烙罪祭火坛：被点着的敌人超出距离也算候选（4e-2b2）
 		{
 			for (const FEffectInstance& E : World.Effects.GetAll())
 			{
@@ -313,8 +315,8 @@ bool IgniteReachable(const FXWWorld& World, FPersonHandle Actor, FPersonHandle T
 {
 	const FEffectInstance* E = FindIgnite(World, Actor, Target);
 	if (!E) { return false; }
-	const FSignatureSkillDef* Domain = XWDomains::GetDomainOf(World, E->Source);
-	if (!Domain || !XWDomains::IsDeployed(World, E->Source)) { return false; }
+	const FNeutralSkillDef* Domain = XWNeutralSkills::FindAny(E->SourceSkill);   // 点火的那个领域（一人几个领域，4f-3）
+	if (!Domain || !XWDomains::IsDeployed(World, E->Source, Domain->Id)) { return false; }
 	return Distance(World, E->Source, Actor) <= Domain->Range && Distance(World, E->Source, Target) <= Domain->Range;
 }
 
@@ -335,7 +337,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 {
 	if (!GPreviewing && World.GetEntities().FindPerson(A) && World.GetEntities().FindPerson(B))
 	{
-		// 造成 / 受到伤害之前（旗在人在；第 4 步 4e-2b2）：读四维之前派发，这一下就吃到；打人的收「造成之前」，挨打的收「受到之前」
+		// 造成 / 受到伤害之前（王旗不倒之城；第 4 步 4e-2b2）：读四维之前派发，这一下就吃到；打人的收「造成之前」，挨打的收「受到之前」
 		FEffectContext Before = MakeContext(World, A);
 		Before.TriggerSource = A;
 		Before.TriggerTarget = B;
@@ -478,7 +480,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
 
-	// 引火上身（4e-2b2）：被点着的人，点他那一边的人这一回合主动术式或普攻打他的第一下不吃规避
+	// 烙罪祭火坛（4e-2b2）：被点着的人，点他那一边的人这一回合主动术式或普攻打他的第一下不吃规避
 	if (Damage > 0.0f && (Source == EDamageFilter::ActiveSkill || Source == EDamageFilter::BasicAttack) && UseIgniteFirstHit(World, A, B)) { bIgnoreEvade = true; }
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
 	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(World, B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
@@ -493,7 +495,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		XWEvents::Note(World, MoveTemp(Evade));
 		return false;
 	}
-	// 卸力（第 4 步 4e-2a，星火不熄）：身上有就消耗一层，这一下伤害按它的值减；消耗之后对他派发「状态被消耗」
+	// 卸力（第 4 步 4e-2a，不熄薪火堂）：身上有就消耗一层，这一下伤害按它的值减；消耗之后对他派发「状态被消耗」
 	bool bBlocked = false;
 	if (Damage > 0.0f)
 	{
@@ -564,7 +566,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 			}
 		}
 		World.Effects.Dispatch(World, EBattleEvent::AfterDamage, B, &Ctx);
-		// 伤害已落下（第 4 步 4e-2a，回声不绝）：对打人的那一个派发，他身上监听它的触发器跑
+		// 伤害已落下（第 4 步 4e-2a，黄衣回音剧场）：对打人的那一个派发，他身上监听它的触发器跑
 		if (World.GetEntities().FindPerson(A)) { World.Effects.Dispatch(World, EBattleEvent::DamageApplied, A, &Ctx); }
 		if (bBlocked && World.GetEntities().FindPerson(B))
 		{
@@ -622,6 +624,18 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	Ctx.TriggerTarget = Victim;
 	World.Effects.Dispatch(World, EBattleEvent::BasicAttackCompleted, ActorHandle, &Ctx);
 
+	// 分兵（长枪林阵；第 4 步 4f-3）：身上有「分兵」就对攻击目标相邻的敌人各打一下，伤害率 = 状态的数值
+	if (const FEffectInstance* Splash = FindOn(World, ActorHandle, TagSplash); Splash && Splash->Magnitude > 0.0f && CanBeHit(World, ActorHandle))
+	{
+		FEffectOp Hit;
+		Hit.Verb = EEffectVerb::Damage;
+		Hit.Target = EOpTarget::Adjacent;
+		Hit.Magnitude = Splash->Magnitude;
+		FEffectContext SplashCtx = Ctx;
+		SplashCtx.HitSource = EDamageFilter::BasicAttack;
+		XWEffectExec::Run({ Hit }, SplashCtx);
+	}
+
 	// 反击：挨打的人身上有反击、还站着、自己射程够得着攻方
 	if (const FEffectInstance* Counter = FindOn(World, Victim, TagCounter);
 		Counter && CanBeHit(World, Victim) && CanBeHit(World, ActorHandle) && !IsRestricted(World, Victim, TEXT("NoCounter")))
@@ -674,7 +688,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	}
 }
 
-/** 以某人为施法者当场发动一条术式，数值 × Scale（CastSkillAs 是 1，门后回响重放 0.5；4e-2b2） */
+/** 以某人为施法者当场发动一条术式，数值 × Scale（CastSkillAs 是 1，回响万门廊重放 0.5；4e-2b2） */
 static int32 CastSkillScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced, float Scale)
 {
 	const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(SkillId);
@@ -727,7 +741,7 @@ bool TickNow(FXWWorld& World, int32 EffectId)
 	return true;
 }
 
-/** 想发动主动术式（掷之前，第 4 步 4e-2b1：乱梦缠身）：对施法者派发；人还站着返回 true */
+/** 想发动主动术式（掷之前，第 4 步 4e-2b1：乱梦迷魂宫）：对施法者派发；人还站着返回 true */
 static bool DispatchActiveRolled(FXWWorld& World, FPersonHandle Actor)
 {
 	FEffectContext Ctx = MakeContext(World, Actor);
@@ -839,7 +853,7 @@ static EAttackResult CheckBasicTarget(const FXWWorld& World, FPersonHandle Actor
 	if (!T) { return EAttackResult::NoTarget; }
 	if (OutTarget != ActorHandle && World.Effects.HasStatus(OutTarget, TagUntargetable)) { return EAttackResult::NoTarget; }   // 隐身术（4f-2）
 	if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !bAllowFriendly) { return EAttackResult::NotHostile; }
-	if (Reach(World, Origin, Tile) > Range && !IgniteReachable(World, ActorHandle, OutTarget))   // 格距够、隔着断崖够不着的单独报，给玩家看原因；引火上身领域范围内无视距离（4e-2b2）
+	if (Reach(World, Origin, Tile) > Range && !IgniteReachable(World, ActorHandle, OutTarget))   // 格距够、隔着断崖够不着的单独报，给玩家看原因；烙罪祭火坛领域范围内无视距离（4e-2b2）
 	{
 		return World.GetGrid().GetDistance(Origin, Tile) <= Range ? EAttackResult::CliffBlocked : EAttackResult::OutOfRange;
 	}
@@ -952,7 +966,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		}
 		else if (bCanActive && DispatchActiveRolled(World, ActorHandle) && Roll(World, GetFireChance(World, ActorHandle, *S.Skill, /*bConsume*/ true)))
 		{
-			if (S.FX->Prepare > 0)
+			const FEffectInstance* Skip = S.FX->Prepare > 0 ? FindOn(World, ActorHandle, TagSkipPrepare) : nullptr;
+			if (S.FX->Prepare > 0 && !(Skip && Roll(World, Skip->Magnitude)))   // 跳过准备（凯歌战场；4f-3）：掷中就当场放
 			{
 				FEffectInstance Mark;
 				Mark.Owner = Mark.Source = ActorHandle;
@@ -983,11 +998,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		LogFired(World, ActorHandle, *S.Skill, R);
 
 		// 主动术式发动后（c5c）：对施法者派发
-		World.Effects.MarkSkillFired(ActorHandle, S.Skill->Id);   // 挑中的那条真的发动了（门门洞开；4e-2b2）
+		World.Effects.MarkSkillFired(ActorHandle, S.Skill->Id);   // 挑中的那条真的发动了（千门洞开处；4e-2b2）
 		FEffectContext FiredCtx = MakeContext(World, ActorHandle);
 		FiredCtx.TriggerSource = ActorHandle;
 		FiredCtx.TriggerTarget = ActorHandle;
-		FiredCtx.TriggerSkill = S.Skill->Id;   // 发动的是哪条（门后回响重放；4e-2b2）
+		FiredCtx.TriggerSkill = S.Skill->Id;   // 发动的是哪条（回响万门廊重放；4e-2b2）
 		World.Effects.Dispatch(World, EBattleEvent::ActiveSkillFired, ActorHandle, &FiredCtx);
 		if (!Standing(World, ActorHandle)) { break; }
 	}
@@ -1006,7 +1021,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		}
 	}
 
-	World.Effects.SpendSkillBoosts(ActorHandle);   // 指定术式的加成这次行动用完（门门洞开；4e-2b2）
+	World.Effects.SpendSkillBoosts(ActorHandle);   // 指定术式的加成这次行动用完（千门洞开处；4e-2b2）
 
 	// --- ⑤ 用掉这次出手 ---
 	if (FPerson* Me = World.GetEntities().FindPerson(ActorHandle))
@@ -1058,7 +1073,7 @@ void ExpireDisengaged(FXWWorld& World)
 	});
 }
 
-/** 持续伤害跳一次（回合末照常跳、野火燎原「当场跳一次」共用；第 4 步 4e-2b2 从 TickPeriodic 抽出来） */
+/** 持续伤害跳一次（回合末照常跳、劫火燎原野「当场跳一次」共用；第 4 步 4e-2b2 从 TickPeriodic 抽出来） */
 static void TickDot(FXWWorld& World, const FEffectInstance& E, bool bStrategy)
 {
 	// 持续伤害（动摇按攻击，恐慌 / 燃烧 / 妖术按策略；ER-6-11g c2）：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害

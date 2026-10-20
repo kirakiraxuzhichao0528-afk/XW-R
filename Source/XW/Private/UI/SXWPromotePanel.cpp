@@ -217,8 +217,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		Card.Id = S->Id;
 		Card.Group = XWSignatureSkills::GetPlaystyleName(XWSignatureSkills::GetGodSkillPlaystyle(S->Id));
 		FString Kind = GetSkillKindName(S->Kind);
-		const FSignatureSkillDef* Def = XWSignatureSkills::Find(S->Id);
-		const int32 Rounds = Def && S->Kind == ESkillKind::Domain ? XWDomains::GetMaxRounds(World, *Def) : INDEX_NONE;
+		const int32 Rounds = S->Kind == ESkillKind::Domain ? XWDomains::GetMaxRounds(World, *S) : INDEX_NONE;
 		if (S->Range != INDEX_NONE) { Kind = XWText::Fmt(TEXT("PromotePanel.KindRange"), TEXT("Kind"), FText::FromString(Kind), TEXT("Range"), XWText::Int(S->Range)); }
 		if (Rounds != INDEX_NONE) { Kind = XWText::Fmt(TEXT("PromotePanel.KindRounds"), TEXT("Kind"), FText::FromString(Kind), TEXT("Rounds"), XWText::Int(Rounds)); }
 		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Kind"), FText::FromString(Kind));

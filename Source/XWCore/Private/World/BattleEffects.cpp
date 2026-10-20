@@ -252,7 +252,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		// ⚠️ `Actor` 为空 = 回合级节点，⭐ 不按行动者过滤
 		if (Actor.IsSet() && Effect->Owner != Actor) { continue; }
 
-		// 只认某类伤害触发的（野火燎原：只认持续伤害；第 4 步 4e-2b2）：攻击 / 策略看类型，其余看来源
+		// 只认某类伤害触发的（劫火燎原野：只认持续伤害；第 4 步 4e-2b2）：攻击 / 策略看类型，其余看来源
 		if (Effect->Category == EEffectCategory::Trigger && Effect->Filter != EDamageFilter::All)
 		{
 			if (!Ctx || Ctx->TriggerHitSource == EDamageFilter::Num) { continue; }
@@ -260,7 +260,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 				: Effect->Filter == EDamageFilter::Strategy ? Ctx->bTriggerStrategy : Ctx->TriggerHitSource == Effect->Filter;
 			if (!bMatch) { continue; }
 		}
-		// 每回合限一次（野火燎原、门后回响；4e-2b2）：这一回合的第一次就算用掉，掷没掷中都算
+		// 每回合限一次（劫火燎原野、回响万门廊；4e-2b2）：这一回合的第一次就算用掉，掷没掷中都算
 		if (Effect->Snapshot.Contains(TEXT("OncePerRound")))
 		{
 			const float Turn = (float)World.GetCurrentTurn();
@@ -271,7 +271,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		// --- ⭐ 概率判定 —— ⚠️⚠️ **必须走世界随机流** ---
 		if (Effect->Probability < 1.0f)
 		{
-			// 没触发的回合几率涨、触发后清零（顺风追猎；第 4 步 4e-2b1）
+			// 没触发的回合几率涨、触发后清零（御风逐猎场；第 4 步 4e-2b1）
 			const float* Grow = Effect->Snapshot.Find(TEXT("MissGrow"));
 			const float Misses = Effect->Snapshot.FindRef(TEXT("Misses"));
 			const float Chance = Effect->Probability + (Grow ? *Grow * Misses : 0.0f);
@@ -556,7 +556,7 @@ float FBattleEffects::GetSkillChanceBonus(FPersonHandle Person, FName SkillId, E
 		if (E.Filter == EDamageFilter::PursuitSkill && Kind != ESkillKind::Pursuit) { continue; }
 		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != SkillId) { continue; }
 		if (E.Snapshot.Contains(TEXT("DamageOnly")) && !bHasDamage) { continue; }
-		if (E.Snapshot.Contains(TEXT("ForSkill")) && (!E.Tags.Contains(SkillId) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（门门洞开；4e-2b2）
+		if (E.Snapshot.Contains(TEXT("ForSkill")) && (!E.Tags.Contains(SkillId) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处；4e-2b2）
 		Sum += E.Magnitude * FMath::Max(1, E.StackCount);
 		if (bConsume && E.RemainingEffects > 0 && --E.RemainingEffects == 0) { Effects.RemoveAt(I); }
 	}
@@ -646,7 +646,7 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 		if (!FilterMatches(E.Filter, Filter) && !(AlsoFilter != EDamageFilter::Num && E.Filter == AlsoFilter)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
 		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != FromSkill) { continue; }   // 只认同一条术式打出的（第 4 步 4e-2b1）
-		if (E.Snapshot.Contains(TEXT("ForSkill")) && (FromSkill.IsNone() || !E.Tags.Contains(FromSkill) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（门门洞开；4e-2b2）
+		if (E.Snapshot.Contains(TEXT("ForSkill")) && (FromSkill.IsNone() || !E.Tags.Contains(FromSkill) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处；4e-2b2）
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
 

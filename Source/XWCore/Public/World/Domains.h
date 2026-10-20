@@ -6,7 +6,7 @@
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
-struct FSignatureSkillDef;
+struct FNeutralSkillDef;
 
 /**
  * ============================================================================
@@ -22,17 +22,18 @@ struct FSignatureSkillDef;
  * | 自己的触发器 | 展开时装上，收起时卸下；触发时按当时的范围挑人 |
  * | 人数 | 原文「N 个友方 / 敌人」一律范围内全部（用户定）：效果执行器挑人时认领域（`XWEffectExec::ResolveTargets`） |
  * | 收起时 | 展开的人挂出去的常驻效果、「叠到收起」的效果、他自己的触发器一起去掉；带回合数的照常到期 |
+ * | 几个（第 4 步 4f-3） | 神赐领域（神赐槽）与构筑领域（构筑槽，B 级起、主教以上能装）可以同时有，一人最多 3 个；每个各自展开、各自算回合、各自收起 |
  */
 namespace XWDomains
 {
-	/** 这个人槽里的领域（没有返回 nullptr） */
-	XWCORE_API const FSignatureSkillDef* GetDomainOf(const FXWWorld& World, FPersonHandle Person);
+	/** 这个人槽里的领域（神赐领域、构筑领域都算；第 4 步 4f-3 起可以有几个），按槽序 */
+	XWCORE_API void GetDomainsOf(const FXWWorld& World, FPersonHandle Person, TArray<const FNeutralSkillDef*>& Out);
 
-	/** 这个领域能维持几个交战回合（`Duration` 与 `Combat.DomainMaxRounds` 取小的；INDEX_NONE = 一直到收起） */
-	XWCORE_API int32 GetMaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain);
+	/** 这个领域能维持几个交战回合（自带池的 `Duration` 与 `Combat.DomainMaxRounds` 取小的；构筑领域没有 `Duration`；INDEX_NONE = 一直到收起） */
+	XWCORE_API int32 GetMaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain);
 
-	/** 这个人的领域现在展开着吗 */
-	XWCORE_API bool IsDeployed(const FXWWorld& World, FPersonHandle Person);
+	/** 这个人的这个领域现在展开着吗（槽里得有它） */
+	XWCORE_API bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId);
 
 	/** 回合开始（分战斗区域之前）：交战回合超过能维持回合数的收起，再重算常驻效果 */
 	XWCORE_API void BeginRound(FXWWorld& World);

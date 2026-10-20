@@ -2358,7 +2358,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 			if (XWSpatial::GetDistance(World, Me.TileIndex, Tile, ESpatialDistance::Cliff) > R) { continue; }
 			Range.Add(Tile);
 		}
-		// 引火上身（第 4 步 4e-2b2）：被点着、在领域范围内的敌人超出射程也打得到
+		// 烙罪祭火坛（第 4 步 4e-2b2）：被点着、在领域范围内的敌人超出射程也打得到
 		World.GetEntities().ForEachPerson([&World, &Range, this](FPersonHandle H, const FPerson& P)
 		{
 			if (P.IsOnMap() && XWCombat::IgniteReachable(World, SelectedPerson, H)) { Range.AddUnique(P.TileIndex); }

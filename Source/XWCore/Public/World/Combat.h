@@ -250,14 +250,14 @@ namespace XWCombat
 	 */
 	XWCORE_API int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced);
 
-	/** 同上，数值（伤害率、恢复率、挂的数值）× Scale，回合数、次数、几率不变（门后回响重放；第 4 步 4e-2b2） */
+	/** 同上，数值（伤害率、恢复率、挂的数值）× Scale，回合数、次数、几率不变（回响万门廊重放；第 4 步 4e-2b2） */
 	XWCORE_API int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale);
 
-	/** 某条持续伤害当场多跳一次，剩余回合不变（野火燎原；4e-2b2）；不是持续伤害、挂的人倒了返回 false */
+	/** 某条持续伤害当场多跳一次，剩余回合不变（劫火燎原野；4e-2b2）；不是持续伤害、挂的人倒了返回 false */
 	XWCORE_API bool TickNow(FXWWorld& World, int32 EffectId);
 
 	/**
-	 * 引火上身（4e-2b2）：Target 身上有 Actor 这一边点着的标记、Actor 这一回合还没打过他第一下、两人都在点火那人展开着的领域范围内
+	 * 烙罪祭火坛（4e-2b2）：Target 身上有 Actor 这一边点着的标记、Actor 这一回合还没打过他第一下、两人都在点火那人展开着的领域范围内
 	 * → Actor 的普攻和主动术式打他无视距离（界面的可攻击高亮也读它）
 	 */
 	XWCORE_API bool IgniteReachable(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target);
@@ -265,7 +265,7 @@ namespace XWCombat
 	/** 回合结束（ER-6-11g c6）：对交战中、身上有监听「回合结束」触发器的人派发（雪刃近身） */
 	XWCORE_API void DispatchRoundEnd(FXWWorld& World);
 
-	/** 回合开始（第 4 步 4e-2a）：交战中、站着的人身上监听「每回合开始」的触发器跑（领域：涨潮不退、无醒之梦……） */
+	/** 回合开始（第 4 步 4e-2a）：交战中、站着的人身上监听「每回合开始」的触发器跑（领域：不沉渊之城、长眠无醒殿……） */
 	XWCORE_API void DispatchRoundBegin(FXWWorld& World);
 
 	// 交战第几回合在「交战状态与数值」：`XWBattleState::GetEngagedRound`（解耦 J7）

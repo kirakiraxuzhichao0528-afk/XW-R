@@ -8,6 +8,7 @@
 #include "World/BattleState.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
+#include "World/NeutralSkillPool.h"
 #include "World/Relations.h"
 #include "World/SignatureSkills.h"
 #include "World/SkillEffects.h"
@@ -26,11 +27,13 @@ namespace
 	FName OpTag(int32 Index) { return FName(*FString::Printf(TEXT("Domain.Op.%d"), Index)); }
 
 	/** 能维持几个交战回合：表里的 Duration 与 `Combat.DomainMaxRounds`（8）取小的；都没有 = 一直到收起（4e-2b2 用户定） */
-	int32 MaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain)
+	int32 MaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain)
 	{
 		const int32 Cap = World.CombatParams.DomainMaxRounds;
-		if (Domain.Duration == INDEX_NONE) { return Cap > 0 ? Cap : INDEX_NONE; }
-		return Cap > 0 ? FMath::Min(Domain.Duration, Cap) : Domain.Duration;
+		const FSignatureSkillDef* Sig = XWSignatureSkills::Find(Domain.Id);   // 构筑领域不在自带池，没有 Duration（4f-3）
+		const int32 Duration = Sig ? Sig->Duration : INDEX_NONE;
+		if (Duration == INDEX_NONE) { return Cap > 0 ? Cap : INDEX_NONE; }
+		return Cap > 0 ? FMath::Min(Duration, Cap) : Duration;
 	}
 
 	bool IsEngaged(const FXWWorld& World, const FPerson& P)
@@ -50,18 +53,19 @@ namespace
 		return (Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF) && Op.Target != EOpTarget::Self;
 	}
 
-	/** 常驻指令上写的回合条件（第几回合起 / 前几回合）按展开的人的交战回合过不过（噩梦将临；4e-2b1） */
+	/** 常驻指令上写的回合条件（第几回合起 / 前几回合）按展开的人的交战回合过不过（梦魇降临夜；4e-2b1） */
 	bool RoundConditionsPass(const FEffectOp& Op, int32 Round)
 	{
 		for (const FOpCondition& C : Op.Cond)
 		{
 			if (C.Kind == EOpCondition::RoundAtLeast && Round < (int32)C.Value) { return false; }
 			if (C.Kind == EOpCondition::RoundAtMost && Round > (int32)C.Value) { return false; }
+			if (C.Kind == EOpCondition::RoundBetween && (Round < (int32)C.Value / 100 || Round > (int32)C.Value % 100)) { return false; }   // 4f-3
 		}
 		return true;
 	}
 
-	FEffectContext MakeContext(FXWWorld& World, FPersonHandle Holder, const FSignatureSkillDef& Domain)
+	FEffectContext MakeContext(FXWWorld& World, FPersonHandle Holder, const FNeutralSkillDef& Domain)
 	{
 		FEffectContext Ctx;
 		Ctx.World = &World;
@@ -98,7 +102,7 @@ namespace
 	}
 
 	/** 这条常驻指令该挂在谁身上：走执行器挑人（领域：范围内全部；「属性最高的那一个」等照原文挑一个） */
-	void AuraTargets(FXWWorld& World, FPersonHandle Holder, const FSignatureSkillDef& Domain, const FEffectOp& Op, TArray<FPersonHandle>& Out)
+	void AuraTargets(FXWWorld& World, FPersonHandle Holder, const FNeutralSkillDef& Domain, const FEffectOp& Op, TArray<FPersonHandle>& Out)
 	{
 		XWEffectExec::ResolveTargets(Op, MakeContext(World, Holder, Domain), Out);
 	}
@@ -123,23 +127,29 @@ namespace
 		NoteDomain(World, Holder, DomainId, false);
 	}
 
-	/** 展开：一次性的指令对范围内跑一次、自己的触发器装上，再重算常驻效果 */
+	/** 展开：这个人槽里的每个领域，一次性的指令对范围内跑一次、自己的触发器装上，再重算常驻效果（一人几个领域，4f-3） */
 	void Deploy(FXWWorld& World, FPersonHandle Holder)
 	{
-		const FSignatureSkillDef* Domain = GetDomainOf(World, Holder);
-		const FSkillEffectDef* FX = Domain ? XWSkillEffects::Find(Domain->Id) : nullptr;
-		if (!Domain || !FX || !IsDeployed(World, Holder)) { return; }
-		NoteDomain(World, Holder, Domain->Id, true);
-		TArray<FEffectOp> Once;
-		for (int32 I = 0; I < FX->Ops.Num(); ++I)
+		TArray<const FNeutralSkillDef*> Domains;
+		GetDomainsOf(World, Holder, Domains);
+		bool bAny = false;
+		for (const FNeutralSkillDef* Domain : Domains)
 		{
-			if (IsAuraOp(*FX, I)) { continue; }
-			FEffectOp Use = FX->Ops[I];
-			if (Use.Verb == EEffectVerb::AddTrigger || Use.ListenEvent != 0xFF) { Use.Flags |= EOpFlags::PersistToEnd; }   // 自己的触发器挂到收起
-			Once.Add(MoveTemp(Use));
+			const FSkillEffectDef* FX = XWSkillEffects::Find(Domain->Id);
+			if (!FX || !IsDeployed(World, Holder, Domain->Id)) { continue; }
+			bAny = true;
+			NoteDomain(World, Holder, Domain->Id, true);
+			TArray<FEffectOp> Once;
+			for (int32 I = 0; I < FX->Ops.Num(); ++I)
+			{
+				if (IsAuraOp(*FX, I)) { continue; }
+				FEffectOp Use = FX->Ops[I];
+				if (Use.Verb == EEffectVerb::AddTrigger || Use.ListenEvent != 0xFF) { Use.Flags |= EOpFlags::PersistToEnd; }   // 自己的触发器挂到收起
+				Once.Add(MoveTemp(Use));
+			}
+			if (Once.Num() > 0) { XWEffectExec::Run(Once, MakeContext(World, Holder, *Domain)); }   // 挑人走执行器的领域规则：范围内全部
 		}
-		if (Once.Num() > 0) { XWEffectExec::Run(Once, MakeContext(World, Holder, *Domain)); }   // 挑人走执行器的领域规则：范围内全部
-		Refresh(World);
+		if (bAny) { Refresh(World); }
 	}
 
 	/** 世界事件：进入交战展开，离开交战收起 */
@@ -150,40 +160,47 @@ namespace
 		{
 			// 到回合数已经收起过的不再收一次（交战回合按最后交手那一回合算）
 			const FPerson* P = World.GetEntities().FindPerson(Event.Person);
-			const FSignatureSkillDef* Domain = GetDomainOf(World, Event.Person);
-			if (!P || !Domain) { return; }
+			if (!P) { return; }
 			const int32 LastRound = P->LastEngagedTurn - P->EngagedSinceTurn + 1;
-			const int32 Rounds = MaxRounds(World, *Domain);
-			if (Rounds == INDEX_NONE || LastRound <= Rounds) { Retract(World, Event.Person, Domain->Id); }
+			TArray<const FNeutralSkillDef*> Domains;
+			GetDomainsOf(World, Event.Person, Domains);
+			for (const FNeutralSkillDef* Domain : Domains)
+			{
+				const int32 Rounds = MaxRounds(World, *Domain);
+				if (Rounds == INDEX_NONE || LastRound <= Rounds) { Retract(World, Event.Person, Domain->Id); }
+			}
 		}
 	}
 
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr);
 }
 
-const FSignatureSkillDef* GetDomainOf(const FXWWorld& World, FPersonHandle Person)
+void GetDomainsOf(const FXWWorld& World, FPersonHandle Person, TArray<const FNeutralSkillDef*>& Out)
 {
+	Out.Reset();
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P) { return nullptr; }
+	if (!P) { return; }
 	for (FName Id : P->SkillSlots)
 	{
-		const FSignatureSkillDef* Def = Id.IsNone() ? nullptr : XWSignatureSkills::Find(Id);
-		if (Def && Def->Kind == ESkillKind::Domain) { return Def; }
+		const FNeutralSkillDef* Def = Id.IsNone() ? nullptr : XWNeutralSkills::FindAny(Id);   // 神赐领域在神赐副本里，构筑领域在构筑池（4f-3）
+		if (Def && Def->Kind == ESkillKind::Domain) { Out.AddUnique(Def); }
 	}
-	return nullptr;
 }
 
-int32 GetMaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain)
+int32 GetMaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain)
 {
 	return MaxRounds(World, Domain);
 }
 
-bool IsDeployed(const FXWWorld& World, FPersonHandle Person)
+bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const FSignatureSkillDef* Domain = GetDomainOf(World, Person);
-	if (!P || !Domain || !P->IsOnMap() || !P->IsStanding() || !IsEngaged(World, *P)) { return false; }
-	const int32 Rounds = MaxRounds(World, *Domain);
+	if (!P || !P->IsOnMap() || !P->IsStanding() || !IsEngaged(World, *P)) { return false; }
+	TArray<const FNeutralSkillDef*> Domains;
+	GetDomainsOf(World, Person, Domains);
+	const FNeutralSkillDef* const* Domain = Domains.FindByPredicate([DomainId](const FNeutralSkillDef* D) { return D->Id == DomainId; });
+	if (!Domain) { return false; }
+	const int32 Rounds = MaxRounds(World, **Domain);
 	return Rounds == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Rounds;
 }
 
@@ -193,15 +210,17 @@ void BeginRound(FXWWorld& World)
 	TArray<TPair<FPersonHandle, FName>> Expired;
 	World.GetEntities().ForEachPerson([&World, &Expired](FPersonHandle H, const FPerson& P)
 	{
-		const FSignatureSkillDef* Domain = GetDomainOf(World, H);
-		const int32 Rounds = Domain ? MaxRounds(World, *Domain) : INDEX_NONE;
-		if (Rounds != INDEX_NONE && IsEngaged(World, P) && XWBattleState::GetEngagedRound(World, H) == Rounds + 1)
+		if (!IsEngaged(World, P)) { return; }
+		TArray<const FNeutralSkillDef*> Domains;
+		GetDomainsOf(World, H, Domains);
+		for (const FNeutralSkillDef* Domain : Domains)
 		{
-			Expired.Emplace(H, Domain->Id);
+			const int32 Rounds = MaxRounds(World, *Domain);
+			if (Rounds != INDEX_NONE && XWBattleState::GetEngagedRound(World, H) == Rounds + 1) { Expired.Emplace(H, Domain->Id); }
 		}
 	});
 	for (const TPair<FPersonHandle, FName>& E : Expired) { Retract(World, E.Key, E.Value); }
-	// 数值随回合变的常驻效果（大潮压境：每回合少 1/8；4e-2b1）：去掉，下面按这一回合重挂
+	// 数值随回合变的常驻效果（怒潮倒灌渊：每回合少 1/8；4e-2b1）：去掉，下面按这一回合重挂
 	World.Effects.Remove([](const FEffectInstance& E)
 	{
 		if (!E.Tags.Contains(TagAura)) { return false; }
@@ -223,28 +242,34 @@ void Refresh(FXWWorld& World)
 	for (const FEffectInstance& E : World.Effects.GetAll())
 	{
 		if (!E.Tags.Contains(TagAura) && E.RemainingRounds != -1) { continue; }
-		const FSignatureSkillDef* Def = XWSignatureSkills::Find(E.SourceSkill);
-		if (!Def || Def->Kind != ESkillKind::Domain || !Def->IsReservedForPathway()) { continue; }
-		if (GetDomainOf(World, E.Source) != Def) { Orphans.AddUnique(TPair<FPersonHandle, FName>(E.Source, E.SourceSkill)); }
+		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(E.SourceSkill);
+		if (!Def || Def->Kind != ESkillKind::Domain) { continue; }
+		TArray<const FNeutralSkillDef*> Held;
+		GetDomainsOf(World, E.Source, Held);
+		if (!Held.Contains(Def)) { Orphans.AddUnique(TPair<FPersonHandle, FName>(E.Source, E.SourceSkill)); }
 	}
 	for (const TPair<FPersonHandle, FName>& O : Orphans) { Retract(World, O.Key, O.Value); }
 
 	// 该有的：每个展开着的领域 × 每条常驻指令 × 范围内对得上边的人
-	struct FWant { FPersonHandle Holder; const FSignatureSkillDef* Domain; int32 Op; FPersonHandle Target; };
+	struct FWant { FPersonHandle Holder; const FNeutralSkillDef* Domain; int32 Op; FPersonHandle Target; };
 	TArray<FWant> Wants;
 	World.GetEntities().ForEachPerson([&World, &Wants](FPersonHandle H, const FPerson&)
 	{
-		if (!IsDeployed(World, H)) { return; }
-		const FSignatureSkillDef* Domain = GetDomainOf(World, H);
-		const FSkillEffectDef* FX = XWSkillEffects::Find(Domain->Id);
-		if (!FX) { return; }
-		TArray<FPersonHandle> Targets;
-		const int32 Round = XWBattleState::GetEngagedRound(World, H);
-		for (int32 I = 0; I < FX->Ops.Num(); ++I)
+		TArray<const FNeutralSkillDef*> Domains;
+		GetDomainsOf(World, H, Domains);
+		for (const FNeutralSkillDef* Domain : Domains)
 		{
-			if (!IsAuraOp(*FX, I) || !RoundConditionsPass(FX->Ops[I], Round)) { continue; }
-			AuraTargets(World, H, *Domain, FX->Ops[I], Targets);
-			for (FPersonHandle T : Targets) { Wants.Add({ H, Domain, I, T }); }
+			if (!IsDeployed(World, H, Domain->Id)) { continue; }
+			const FSkillEffectDef* FX = XWSkillEffects::Find(Domain->Id);
+			if (!FX) { continue; }
+			TArray<FPersonHandle> Targets;
+			const int32 Round = XWBattleState::GetEngagedRound(World, H);
+			for (int32 I = 0; I < FX->Ops.Num(); ++I)
+			{
+				if (!IsAuraOp(*FX, I) || !RoundConditionsPass(FX->Ops[I], Round)) { continue; }
+				AuraTargets(World, H, *Domain, FX->Ops[I], Targets);
+				for (FPersonHandle T : Targets) { Wants.Add({ H, Domain, I, T }); }
+			}
 		}
 	});
 

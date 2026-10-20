@@ -146,7 +146,7 @@ namespace
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
 		const FNeutralSkillDef* Def = XWEffectHost::FindSkill(Ctx.SkillId);
-		const int32 DomainRange = Def && Def->Kind == ESkillKind::Domain ? Def->Range : INDEX_NONE;   // 领域里随机挑人按领域距离（引火上身；4e-2b2）
+		const int32 DomainRange = Def && Def->Kind == ESkillKind::Domain ? Def->Range : INDEX_NONE;   // 领域里随机挑人按领域距离（烙罪祭火坛；4e-2b2）
 		const int32 Range = PickRange > 0 ? PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange
 			: DomainRange != INDEX_NONE ? DomainRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
@@ -222,7 +222,7 @@ static void ResolveTargetsImpl(const FEffectOp& Op, const FEffectContext& Ctx,
 		const FNeutralSkillDef* Def = XWEffectHost::FindSkill(Ctx.SkillId);
 		if (Def && Def->Kind == ESkillKind::Domain && Def->Range != INDEX_NONE)
 		{
-			CollectNearby(World, Ctx.Caster, Op.PickRange > 0 ? Op.PickRange : Def->Range, Op.Target == EOpTarget::EnemyGroup || Op.Target == EOpTarget::EnemySingle, Out);   // 写了挑人距离的按它（快者为先「距离 2 内」；4e-2b2）
+			CollectNearby(World, Ctx.Caster, Op.PickRange > 0 ? Op.PickRange : Def->Range, Op.Target == EOpTarget::EnemyGroup || Op.Target == EOpTarget::EnemySingle, Out);   // 写了挑人距离的按它（迅者噬血场「距离 2 内」；4e-2b2）
 			return;
 		}
 	}
@@ -352,7 +352,7 @@ static void ResolveTargetsImpl(const FEffectOp& Op, const FEffectContext& Ctx,
 
 	case EOpTarget::HighestTroops:
 	{
-		// 神性最高的敌人（手脚发沉；4e-2b1）
+		// 神性最高的敌人（千钧石缚庭；4e-2b1）
 		TArray<FPersonHandle> Pool;
 		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);
 		FPersonHandle Best;
@@ -383,7 +383,7 @@ static void ResolveTargetsImpl(const FEffectOp& Op, const FEffectContext& Ctx,
 
 	case EOpTarget::LowestTroopsRatio:
 	{
-		// 神性占上限比例最低的友方（定数难逃；4e-2b2）
+		// 神性占上限比例最低的友方（定命审判庭；4e-2b2）
 		TArray<FPersonHandle> Pool;
 		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ false, Pool);
 		FPersonHandle Best;
@@ -434,7 +434,7 @@ namespace
 		case EOpCondition::Chance:
 			// ⚠️⚠️ **必须走世界随机流** —— ⭐ 否则同种子跑出两种结果（场景可固定：`DebugOpRoll`）
 		{
-			// 几率随生效次数涨（旧皮尽褪：每生效 3 次 +5%；第 4 步 4e-2a）：按这个触发器已经触发过几次
+			// 几率随生效次数涨（万蜕重生宫：每生效 3 次 +5%；第 4 步 4e-2a）：按这个触发器已经触发过几次
 			float Chance = C.Value;
 			if (Op.Growth == EValueGrowth::PerNTriggers && Op.GrowthTarget == EGrowthTarget::Probability && Op.GrowthEvery > 0)
 			{
@@ -450,6 +450,14 @@ namespace
 
 		case EOpCondition::RoundAtMost:
 			bPass = Ctx.Round <= (int32)C.Value;
+			break;
+
+		case EOpCondition::RoundBetween:
+			bPass = Ctx.Round >= (int32)C.Value / 100 && Ctx.Round <= (int32)C.Value % 100;   // 穷追猎场（4f-3）
+			break;
+
+		case EOpCondition::NotSelf:
+			bPass = Target != Ctx.Caster;   // 远射高塔（4f-3）
 			break;
 
 		case EOpCondition::TargetHasStatus:
@@ -553,7 +561,7 @@ namespace
 
 		case EOpCondition::StacksAtLeast:
 		case EOpCondition::SelfStacksAtLeast:
-			// 至少 N 层（引火上身、一浪接一浪、快者为先；4e-2b2）
+			// 至少 N 层（烙罪祭火坛、千叠浪回廊、迅者噬血场；4e-2b2）
 			bPass = Ctx.Effects->GetStacks(C.Kind == EOpCondition::SelfStacksAtLeast ? Ctx.Caster : Target, C.Tag) >= (int32)C.Value;
 			break;
 
@@ -593,7 +601,7 @@ namespace
 
 		case EOpCondition::OtherAgiLower:
 		{
-			// 「被伤害者」的敏捷比施法者低（快者为先；4e-2b2）
+			// 「被伤害者」的敏捷比施法者低（迅者噬血场；4e-2b2）
 			auto Agi = [&World](FPersonHandle H)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
@@ -679,10 +687,10 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 	const FPerson* Caster = World.GetEntities().FindPerson(Ctx.Caster);
 	const FPerson* Victim = World.GetEntities().FindPerson(Target);
 
-	// 数值随交战回合涨（回声不绝：每回合 +5%；第 4 步 4e-2a）：按施法者的交战回合，第 1 回合不涨
+	// 数值随交战回合涨（黄衣回音剧场：每回合 +5%；第 4 步 4e-2a）：按施法者的交战回合，第 1 回合不涨
 	float Magnitude = Op.Growth == EValueGrowth::PerRound && Op.GrowthTarget == EGrowthTarget::Magnitude
 		? Op.Magnitude + Op.GrowthStep * FMath::Max(0, Ctx.Round - 1) : Op.Magnitude;
-	if (Magnitude * Op.Magnitude < 0.0f) { Magnitude = 0.0f; }   // 每回合递减到 0 为止，不反过来（大潮压境；4e-2b1）
+	if (Magnitude * Op.Magnitude < 0.0f) { Magnitude = 0.0f; }   // 每回合递减到 0 为止，不反过来（怒潮倒灌渊；4e-2b1）
 	float Base = Magnitude;
 
 	switch (Op.Source)
@@ -740,7 +748,7 @@ float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 		Base *= Scale;
 	}
 
-	return Base * Ctx.EffectScale;   // 重放的效果倍率（门后回响 0.5；4e-2b2）
+	return Base * Ctx.EffectScale;   // 重放的效果倍率（回响万门廊 0.5；4e-2b2）
 }
 
 
@@ -934,7 +942,7 @@ namespace
 				Rate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, Roll);
 			}
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
-			Rate *= Ctx.EffectScale;   // 重放的效果倍率（门后回响；4e-2b2）
+			Rate *= Ctx.EffectScale;   // 重放的效果倍率（回响万门廊；4e-2b2）
 			// 写了「伤害类型：持续伤害」的这一下按持续伤害算（烈焰爆裂当场受一次燃烧；4f-2）
 			const EDamageFilter HitSource = Op.Filter == EDamageFilter::DamageOverTime ? EDamageFilter::DamageOverTime : Ctx.HitSource;
 			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, HitSource,
@@ -957,7 +965,7 @@ namespace
 			E.Filter = Op.Filter;
 			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }
 			if (Op.Flags & EOpFlags::DamageSkillsOnly) { E.Snapshot.Add(TEXT("DamageOnly"), 1.0f); }
-			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条（门门洞开；4e-2b2）
+			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条（千门洞开处；4e-2b2）
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }
 			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }
 			bool bRefreshed = false;
@@ -969,7 +977,7 @@ namespace
 
 		case EEffectVerb::BasicAttack:
 		{
-			// 普攻（ER-6-11g c4）：一次完整的普攻，和平时出手的普攻同一套；双方有一个倒下就不算（一浪接一浪连击不白扣层；4e-2b2）
+			// 普攻（ER-6-11g c4）：一次完整的普攻，和平时出手的普攻同一套；双方有一个倒下就不算（千叠浪回廊连击不白扣层；4e-2b2）
 			const FPerson* AttackerP = World.GetEntities().FindPerson(Ctx.Caster);
 			const FPerson* TargetP = World.GetEntities().FindPerson(Target);
 			if (!AttackerP || !TargetP || !AttackerP->IsStanding() || !TargetP->IsStanding()) { ++Report.NoTarget; return; }
@@ -1095,7 +1103,7 @@ namespace
 				return;
 			}
 
-			// 被挂控制之前（定数难逃；4e-2b2）：对要挨控制的人派发，他身上的触发器可以挡掉这次
+			// 被挂控制之前（定命审判庭；4e-2b2）：对要挨控制的人派发，他身上的触发器可以挡掉这次
 			if (const FStatusDef* Kind = XWStatusTable::Find(Tag); Kind && Kind->Kind == EStatusKind::Control)
 			{
 				FEffectContext Before = Ctx;
@@ -1125,7 +1133,7 @@ namespace
 			{
 				E.Probability = Op.TickChance;
 				E.SubOps = Op.SubOps;   // 每跳之后
-				if (Op.Flags & EOpFlags::IgnoreEvasion) { E.Snapshot.Add(TEXT("IgnoreEvasion"), 1.0f); }   // 每跳无视免伤（毒入骨髓；4e-2b1）
+				if (Op.Flags & EOpFlags::IgnoreEvasion) { E.Snapshot.Add(TEXT("IgnoreEvasion"), 1.0f); }   // 每跳无视免伤（蚀心毒沼狱；4e-2b1）
 				for (const FEffectInstance& Old : Ctx.Effects->GetAll())
 				{
 					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
@@ -1171,7 +1179,7 @@ namespace
 			Ctx.Effects->Apply(MoveTemp(E));
 			++Report.Executed;
 			{
-				// 状态挂上之后（野火燎原；4e-2b2）：对挂上的人派发，带上状态名
+				// 状态挂上之后（劫火燎原野；4e-2b2）：对挂上的人派发，带上状态名
 				FEffectContext After = Ctx;
 				After.TriggerSource = Ctx.Caster;
 				After.TriggerTarget = Target;
@@ -1222,8 +1230,8 @@ namespace
 
 			// ⚠️⚠️ **方向必须写进去** —— ⭐ 不写的话「造成的伤害 +10%」
 			//    和「受到的伤害 +10%」在读取口看来一模一样。
-			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }   // 只认同一条术式打出的伤害（星火不熄；4e-2b1）
-			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条术式（门门洞开；4e-2b2）
+			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }   // 只认同一条术式打出的伤害（不熄薪火堂；4e-2b1）
+			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条术式（千门洞开处；4e-2b2）
 			if (Op.Verb == EEffectVerb::ModifyDamageDealt)
 			{
 				E.Tags.Add(TEXT("Dealt"));
@@ -1277,7 +1285,7 @@ namespace
 			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), 1.0f); }   // 二选一（c6）
 			if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }   // 触发器自己的几率（4e-2b1）
 			if (Op.Growth == EValueGrowth::PerMiss) { E.Snapshot.Add(TEXT("MissGrow"), Op.GrowthStep); }   // 没触发几率涨、触发后清零
-			E.Filter = Op.Filter;   // 只认某类伤害触发（野火燎原只认持续伤害；4e-2b2）
+			E.Filter = Op.Filter;   // 只认某类伤害触发（劫火燎原野只认持续伤害；4e-2b2）
 			if (Op.CountUnit == ETriggerCountUnit::PerRound) { E.Snapshot.Add(TEXT("OncePerRound"), 1.0f); }   // 每回合限一次（4e-2b2）
 			for (int32 L = 0; L < Op.HpLines.Num(); ++L)   // 血线（c3c）：每条线记下来，跌破过的另记
 			{
@@ -1362,7 +1370,7 @@ namespace
 
 		case EEffectVerb::TickStatus:
 		{
-			// 当场跳一次（野火燎原；4e-2b2）：目标身上这种持续伤害立刻多结算一跳，剩余回合不变
+			// 当场跳一次（劫火燎原野；4e-2b2）：目标身上这种持续伤害立刻多结算一跳，剩余回合不变
 			const FName Want = Op.Tag.IsNone() ? Ctx.TriggerStatus : Op.Tag;
 			if (Want.IsNone() || !XWStatusTable::IsDamageOverTime(Want)) { ++Report.ConditionFailed; return; }
 			int32 Id = INDEX_NONE;
@@ -1390,7 +1398,7 @@ namespace
 		}
 
 		case EEffectVerb::BlockStatus:
-			// 挡掉（定数难逃；4e-2b2）：只在「被挂控制之前」里有用
+			// 挡掉（定命审判庭；4e-2b2）：只在「被挂控制之前」里有用
 			if (!Ctx.CancelApply.IsValid()) { ++Report.NotWired; return; }
 			*Ctx.CancelApply = true;
 			++Report.Executed;
@@ -1398,7 +1406,7 @@ namespace
 
 		case EEffectVerb::RecastFired:
 		{
-			// 重放（门后回响；4e-2b2）：目标以施法者身份把刚发动的那条再发动一次（不掷几率、跳过准备），数值 × 这条的数值
+			// 重放（回响万门廊；4e-2b2）：目标以施法者身份把刚发动的那条再发动一次（不掷几率、跳过准备），数值 × 这条的数值
 			if (Ctx.TriggerSkill.IsNone() || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			if (XWEffectHost::RecastScaled(World, Target, Ctx.TriggerSkill, Op.Magnitude > 0.0f ? Op.Magnitude : 1.0f) > 0) { ++Report.Executed; }
 			else { ++Report.NoTarget; }
@@ -1425,7 +1433,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		//   ⚠️⚠️ 缺口 ⑧ 当初的解法是给 op 加一个 `ListenEvent` 说明
 		//      「每回合」挂哪个节点 —— ⭐ 字段加了，
 		//      ⚠️ 但 R28 之前**执行器只在 `AddTrigger` 上读它**。
-		//   ⭐⭐ 后果：「涨潮不退」那条「**每回合** 80% 几率恢复」
+		//   ⭐⭐ 后果：「不沉渊之城」那条「**每回合** 80% 几率恢复」
 		//      会在施放当时**一次性**执行。
 		//   ⚠️ 这类错特别难发现 —— 照样有日志、照样有数字，**只是次数不对**。
 		if (Op.Verb != EEffectVerb::AddTrigger && Op.ListenEvent != 0xFF)
@@ -1533,7 +1541,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			else { NearestEnemies(AllyCtx, Want, Foes); }
 			for (FPersonHandle F : Foes)
 			{
-				float AllyRate = Op.Magnitude;   // 区间每下掷（顺风追猎 120%~180%；4e-2b1）
+				float AllyRate = Op.Magnitude;   // 区间每下掷（御风逐猎场 120%~180%；4e-2b1）
 				if (Op.MagnitudeMax > Op.Magnitude) { AllyRate = FMath::Lerp(Op.Magnitude, Op.MagnitudeMax, W.DebugOpRoll >= 0.0f ? W.DebugOpRoll : W.GetRandom(EXWRandom::Effects).GetFraction()); }
 				const float Damage = XWEffectHost::ComputeHit(W, Best, F, AllyRate * Ctx.EffectScale, bStrategy, -1.0f, EDamageFilter::ActiveSkill);
 				float Dealt = 0.0f;
@@ -1591,7 +1599,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			continue;
 		}
 
-		// 挑友方术式（门门洞开；4e-2b2）：领域距离内友方（含自己）装着的主动术式里随机挑几条，对每条跑子指令；
+		// 挑友方术式（千门洞开处；4e-2b2）：领域距离内友方（含自己）装着的主动术式里随机挑几条，对每条跑子指令；
 		// 上一次挑的有一条真的发动了就多挑一条，上一次挑的加成在这里一并去掉
 		if (Op.Verb == EEffectVerb::PickAllySkills)
 		{
@@ -1636,7 +1644,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			continue;
 		}
 
-		// 对范围内每个人各跑一次（快者为先；4e-2b2）：领域距离（或挑人距离）内自己以外站着的人，敌我都算，以他为「被伤害者」
+		// 对范围内每个人各跑一次（迅者噬血场；4e-2b2）：领域距离（或挑人距离）内自己以外站着的人，敌我都算，以他为「被伤害者」
 		if (Op.Verb == EEffectVerb::ForEachInRange)
 		{
 			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
@@ -1686,7 +1694,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 
 		// ⭐ `Count` 在伤害类上是**次数**，在状态类上是**回合数** ——
 		//    ⚠️ 只有伤害要重复跑。
-		// 普攻写了次数（一浪接一浪连击；4e-2b2）：每次重新核对条件，过不了就停
+		// 普攻写了次数（千叠浪回廊连击；4e-2b2）：每次重新核对条件，过不了就停
 		const int32 Repeats = (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack)
 			? FMath::Max(1, Op.Count) : 1;
 		bool bStopRepeats = false;

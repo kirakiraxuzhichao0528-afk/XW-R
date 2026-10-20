@@ -1,0 +1,45 @@
+{
+ "Name": "4f3-1 构筑领域：司祭装构筑领域报「要主教以上」，主教两个构筑槽都能装；神赐领域（长眠无醒殿）和两个构筑领域（长枪林阵、凯歌战场）进交战一起展开；改信掉回司祭后神赐槽当场清空，槽位校验卸下构筑领域（场景里写死的槽要手动跑校验），下一回合、三个领域挂出去的效果都收掉",
+ "Systems": [ "OUTER.Skills", "AGENT.Sequence", "BASE.Effects" ],
+ "Civs": 2,
+ "CivGods": { "0": "Path.Slumber", "1": "Path.Yellow" },
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  {"Id": "司", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Priest", "Divinity": 300, "Capacity": 2000, "InCity": "甲城", "Faith": 0},
+  {"Id": "主", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "InCity": "甲城"},
+  {"Id": "战", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 12}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Skills": ["Skill.200226", "Skill.200754", "Skill.200737"], "Tile": [10, 10]},
+  {"Id": "友", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [9, 10]},
+  {"Id": "敌", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 5}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [11, 10]}
+ ],
+ "Steps": [
+  {"Do": "OpRoll", "Value": 0.0},
+  {"Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200186"},
+  {"Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200226"},
+  {"Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200754"},
+  {"Do": "Cmd", "Who": "司", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200186", "Expect": "DomainNeedsBishop"},
+  {"Do": "Cmd", "Who": "主", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200186", "Expect": "Ok"},
+  {"Do": "Cmd", "Who": "主", "Verb": "SlotSkill", "Slot": 1, "Id": "Skill.200226", "Expect": "Ok"},
+  {"Check": "SlotSkill", "Who": "主", "Slot": 1, "Skill": "Skill.200186"},
+  {"Check": "SlotSkill", "Who": "主", "Slot": 2, "Skill": "Skill.200226"},
+  {"Do": "Attack", "Who": "战", "Target": "敌"},
+  {"Check": "Status", "Who": "战", "Tag": "SkipPrepare", "From": "战", "Magnitude": 0.8},
+  {"Check": "Status", "Who": "敌", "Tag": "Intelligence", "From": "战"},
+  {"Check": "Status", "Who": "友", "Tag": "Splash", "From": "战", "Magnitude": 0.6},
+  {"Check": "Status", "Who": "战", "Tag": "Splash", "From": "战"},
+  {"Do": "SetFaith", "Who": "战", "Civ": 1},
+  {"Check": "Rank", "Who": "战", "Rank": "Priest"},
+  {"Check": "SlotSkill", "Who": "战", "Slot": 3, "Skill": ""},
+  {"Do": "ValidateSlots", "Who": "战"},
+  {"Do": "EndTurn"},
+  {"Check": "SlotSkill", "Who": "战", "Slot": 1, "Skill": ""},
+  {"Check": "SlotSkill", "Who": "战", "Slot": 2, "Skill": ""},
+  {"Check": "Status", "Who": "战", "Tag": "SkipPrepare", "Is": false},
+  {"Check": "Status", "Who": "敌", "Tag": "Intelligence", "From": "战", "Is": false},
+  {"Check": "Status", "Who": "友", "Tag": "Splash", "Is": false},
+  {"Check": "Conservation"}
+ ]
+}

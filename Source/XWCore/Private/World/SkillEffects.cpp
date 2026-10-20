@@ -167,7 +167,7 @@ namespace
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
 				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower"),
 				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower"), TEXT("SelfDivinityBelow"), TEXT("OtherRatioLower"), TEXT("TriggerSkillPrepared"),
-				TEXT("ChosenAtLeast") };
+				TEXT("ChosenAtLeast"), TEXT("NotSelf") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -185,8 +185,8 @@ namespace
 			else if ((*CondObj)->TryGetNumberField(TEXT("Branch"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("AttackRangeAbove"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
-			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（目下无活物；4e-2a）
-			else if ((*CondObj)->TryGetBoolField(TEXT("TargetIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetIntLower; }   // 目标智力比施法者低（越伤越韧；4e-2b1）
+			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（凝视寂灭野；4e-2a）
+			else if ((*CondObj)->TryGetBoolField(TEXT("TargetIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetIntLower; }   // 目标智力比施法者低（千创不朽庭；4e-2b1）
 			else if ((*CondObj)->TryGetNumberField(TEXT("SelfDivinityBelow"), Nth))   // 施法者自己的神性低于上限的比例（绝境反扑；4f-2）
 			{
 				C->Kind = EOpCondition::SelfTroopsBelowRatio;
@@ -199,13 +199,14 @@ namespace
 				C->bNegate = !bNotYet;
 			}
 			else if ((*CondObj)->TryGetBoolField(TEXT("TriggerSkillPrepared"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TriggerSkillPrepared; }   // 战术大师（4f-2）
+			else if ((*CondObj)->TryGetBoolField(TEXT("NotSelf"), bNotYet) && bNotYet) { C->Kind = EOpCondition::NotSelf; }   // 远射高塔「友军」不含自己（4f-3）
 			else if ((*CondObj)->TryGetNumberField(TEXT("ChosenAtLeast"), Nth))   // 选中至少 N 个目标（战戟风暴；4f-2）
 			{
 				C->Kind = EOpCondition::ChosenAtLeast;
 				C->Value = (float)Nth;
 				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
 			}
-			else if ((*CondObj)->TryGetBoolField(TEXT("OtherAgiLower"), bNotYet))   // 「被伤害者」敏捷比施法者低（快者为先；4e-2b2）
+			else if ((*CondObj)->TryGetBoolField(TEXT("OtherAgiLower"), bNotYet))   // 「被伤害者」敏捷比施法者低（迅者噬血场；4e-2b2）
 			{
 				C->Kind = EOpCondition::OtherAgiLower;
 				C->bNegate = !bNotYet;
@@ -306,8 +307,16 @@ namespace
 		}
 		// 4e-2b1：触发器自己的几率（一掷定这一次全部）；没触发的回合几率涨、触发后清零
 		if (O.TryGetNumberField(TEXT("TriggerChance"), Number)) { Op.TickChance = (float)Number; }
-		// 交战第几回合起 / 前几回合：和 If 同占条件位，要和别的条件一起写时用（越伤越韧；4e-2b1）
-		for (const TCHAR* Key : { TEXT("FromRound"), TEXT("UntilRound") })
+		// 交战第几回合起 / 前几回合：和 If 同占条件位，要和别的条件一起写时用（千创不朽庭；4e-2b1）
+		double FromRound = 0.0, UntilRound = 0.0;
+		if (O.TryGetNumberField(TEXT("FromRound"), FromRound) && O.TryGetNumberField(TEXT("UntilRound"), UntilRound))
+		{
+			// 两个都写：合成一条「第 From ~ Until 回合」，只占一个条件位（穷追猎场；第 4 步 4f-3）
+			FOpCondition* C = FreeCond();
+			if (!C) { OutErrors.Add(Where + TEXT(" condition slots full (at most two)")); }
+			else { C->Kind = EOpCondition::RoundBetween; C->Value = (float)(FMath::RoundToInt(FromRound) * 100 + FMath::RoundToInt(UntilRound)); }
+		}
+		else for (const TCHAR* Key : { TEXT("FromRound"), TEXT("UntilRound") })
 		{
 			if (!O.TryGetNumberField(Key, Number)) { continue; }
 			FOpCondition* C = FreeCond();
@@ -339,7 +348,7 @@ namespace
 			for (int32 I = 0; I < Subs->Num(); ++I)
 			{
 				FEffectOp Sub;
-				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s after trigger #%d"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false, /*bAllowSubOps*/ true);   // 触发后的指令也能带「成了之后」（越伤越韧；4e-2b1），但不能再套一层
+				ParseOp(*(*Subs)[I]->AsObject(), FString::Printf(TEXT("%s after trigger #%d"), *Where, I + 1), Sub, OutErrors, /*bAllowTrigger*/ false, /*bAllowSubOps*/ true);   // 触发后的指令也能带「成了之后」（千创不朽庭；4e-2b1），但不能再套一层
 				Op.SubOps.Add(MoveTemp(Sub));
 			}
 		}

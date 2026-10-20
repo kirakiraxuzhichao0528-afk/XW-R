@@ -15,7 +15,7 @@ Curse,DamageState,,Strategy,,Yes,,,Yes,,loses troops over time (strategy); panic
 Burn,DamageState,,Strategy,,Yes,,,Yes,,fire damage over time,status damage
 Initiative,ActionOutput,,,,Yes,Yes,,,,acts first,action order tag
 Combo,ActionOutput,,,,Yes,Yes,,,,extra basic attacks,extra basic attack chance
-Splash,ActionOutput,,,,Yes,Yes,,,,basic attacks also damage enemies near the target,basic attack splash damage
+Splash,ActionOutput,,,,Yes,Yes,,Yes,,basic attacks also damage enemies near the target,basic attack splash damage (Spear Forest; 4f-3)
 Counter,ActionOutput,,,,Yes,Yes,,,,strikes back after taking the given attacks,on-hit trigger
 Guard,ActionOutput,,,,Yes,Yes,,,,takes the given attacks for allies,damage target redirect
 Dodge,ActionOutput,,,,Yes,Yes,,Yes,,negates one matching hit,charge-based damage block
@@ -42,6 +42,7 @@ Mark.IgniteHit,Marker,,,,,,,Yes,,times hit this round while ignited,internal cou
 Mark.DoorFocus,Marker,NoBasicAttack | NoActive,,,,Yes,,Yes,,holder cannot make basic attacks or cast active skills while the domain is deployed,action permission (Echo Behind the Door domain; 4e-2b2)
 Untargetable,ActionOutput,,,,Yes,Yes,,Yes,,cannot be picked by others' basic attacks or active / pursuit skills,target selection (Vanish; 4f-2)
 Immune.Disarm,ActionOutput,,,,Yes,Yes,,Yes,,immune to Disarm only,status immunity filter (Battle Fury / Whirlwind Slash; 4f-2)
+SkipPrepare,ActionOutput,,,,Yes,Yes,,Yes,,active skills that need preparing fire at once with the given chance,prepare check (Song of Victory; 4f-3)
 Mark.Overlord,Marker,NoActive,,,,Yes,,Yes,,cannot cast active skills while control-immune from Overlord's Will,action permission (4f-2)
 Mark.SplashOn,Marker,,,,,Yes,,Yes,,this round's splash branch was taken,branch marker (Fury Slashes; 4f-2)
 Mark.Swift,Marker,,,,,Yes,,Yes,,tag on the stacked attack damage bonus (cleared at 40%),damage modifier tag (Swift Go First domain; 4e-2b2)

@@ -34,6 +34,7 @@ const TCHAR* GetResultId(ESkillSlotResult Result)
 	case ESkillSlotResult::UnknownSkill:   return TEXT("UnknownSkill");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("NotUnlocked");
 	case ESkillSlotResult::EmptySlot:      return TEXT("EmptySlot");
+	case ESkillSlotResult::DomainNeedsBishop: return TEXT("DomainNeedsBishop");
 	default:                               return TEXT("Unknown");
 	}
 }
@@ -51,6 +52,7 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::UnknownSkill:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.UnknownSkill"));
 	case ESkillSlotResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotUnlocked"));
 	case ESkillSlotResult::EmptySlot:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.EmptySlot"));
+	case ESkillSlotResult::DomainNeedsBishop: return XWText::Ptr(TEXT("Enum.ESkillSlotResult.DomainNeedsBishop"));
 	default:                               return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Default"));
 	}
 }
@@ -68,6 +70,7 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
+	if (Def->Kind == ESkillKind::Domain && Person->Rank < ESequenceRank::Bishop) { return ESkillSlotResult::DomainNeedsBishop; }   // 构筑领域（第 4 步 4f-3）；掉回司祭时每回合的槽位校验把它卸下
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
 
 	return ESkillSlotResult::Ok;

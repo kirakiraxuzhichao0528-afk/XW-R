@@ -37,6 +37,7 @@ enum class ESkillSlotResult : uint8
 	UnknownSkill,     // 中立构筑池里没有这条
 	NotUnlocked,      // 本文明还没解开这张图纸
 	EmptySlot,        // 卸术式：这个槽本来就空（AI b2）
+	DomainNeedsBishop,   // 构筑领域只有主教及以上能装（第 4 步 4f-3）
 
 	Num
 };

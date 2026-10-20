@@ -152,42 +152,42 @@ SignatureSkills.Skill.200014.Target,3 个友方
 SignatureSkills.Skill.200014.Chance,—
 SignatureSkills.Skill.200014.Effect,展开后 2 回合，友方受到的所有伤害 −32%；之后 1 回合友方造成的所有伤害 −50%；第 4 回合起，自己造成攻击伤害时捞回伤害值 35% 的神性，直到收起
 SignatureSkills.Skill.200014.Scaling,减伤：耐力（原文）
-SignatureSkills.Skill.200015.Name,涨潮不退
+SignatureSkills.Skill.200015.Name,不沉渊之城
 SignatureSkills.Skill.200015.Target,范围内所有友方
 SignatureSkills.Skill.200015.Chance,—
 SignatureSkills.Skill.200015.Effect,展开期间，每回合开始时范围内每个友方 80% 从伤兵池捞回（恢复率 90%）
 SignatureSkills.Skill.200015.Scaling,智力（原文）
-SignatureSkills.Skill.200016.Name,旧皮尽褪
+SignatureSkills.Skill.200016.Name,万蜕重生宫
 SignatureSkills.Skill.200016.Target,范围内所有友方
 SignatureSkills.Skill.200016.Chance,—
 SignatureSkills.Skill.200016.Effect,展开期间，范围内的友方受伤时 50% 捞回（恢复率 68%）；每人每生效 3 次，几率 +5%，可叠
 SignatureSkills.Skill.200016.Scaling,智力（原文）
-SignatureSkills.Skill.200023.Name,万门之庭
+SignatureSkills.Skill.200023.Name,门钥支配庭
 SignatureSkills.Skill.200023.Target,范围内所有敌我
 SignatureSkills.Skill.200023.Chance,—
 SignatureSkills.Skill.200023.Effect,展开期间，范围内敌人力量 / 耐力 / 智力 / 敏捷各 −15%；范围内友方主动术式距离 +1
 SignatureSkills.Skill.200023.Scaling,智力（原文，对抗）
-SignatureSkills.Skill.200027.Name,风起无阻
+SignatureSkills.Skill.200027.Name,疾雷无阻境
 SignatureSkills.Skill.200027.Target,范围内所有友方
 SignatureSkills.Skill.200027.Chance,—
 SignatureSkills.Skill.200027.Effect,展开后 3 回合，范围内友方敏捷 +4.1，每回合各 70% 可以普攻两次
 SignatureSkills.Skill.200027.Scaling,智力（原文）
-SignatureSkills.Skill.200246.Name,目下无活物
+SignatureSkills.Skill.200246.Name,凝视寂灭野
 SignatureSkills.Skill.200246.Target,范围内所有敌人
 SignatureSkills.Skill.200246.Chance,—
 SignatureSkills.Skill.200246.Effect,展开期间，范围内已经行动过的敌人受到伤害后，50% 力量 / 耐力 / 智力 / 敏捷各 −2.0；判两次，各自独立，叠到收起
 SignatureSkills.Skill.200246.Scaling,智力（原文，对抗）
-SignatureSkills.Skill.200254.Name,野火燎原
+SignatureSkills.Skill.200254.Name,劫火燎原野
 SignatureSkills.Skill.200254.Target,范围内所有敌人
 SignatureSkills.Skill.200254.Chance,—
 SignatureSkills.Skill.200254.Effect,敌人每回合第一次受到持续伤害时，自己 50% 对他策略攻击 140%（没掷中这一回合也算用掉）；展开第 3 回合起，敌人一挂上持续伤害，就当场多结算一跳
 SignatureSkills.Skill.200254.Scaling,智力（原文）
-SignatureSkills.Skill.200255.Name,一浪接一浪
+SignatureSkills.Skill.200255.Name,千叠浪回廊
 SignatureSkills.Skill.200255.Target,范围内所有友方
 SignatureSkills.Skill.200255.Chance,—
 SignatureSkills.Skill.200255.Effect,友方普攻伤害 +25%；友方每普攻 2 次，自己得 1 层「扬沙」，最多 20 层；自己普攻后每有 4 层就花掉 4 层再普攻一次，层数够就一直连（最多 5 次）
 SignatureSkills.Skill.200255.Scaling,力量（原文）
-SignatureSkills.Skill.200257.Name,定数难逃
+SignatureSkills.Skill.200257.Name,定命审判庭
 SignatureSkills.Skill.200257.Target,范围内所有敌人与友方
 SignatureSkills.Skill.200257.Chance,—
 SignatureSkills.Skill.200257.Effect,敌人被挂控制之前，自己 50% 让他这一回合受到的伤害 +30%，并让范围内神性比例最低的友方捞回（恢复率 65%）；友方被挂嘲讽、禁疗或控制之前，50% 挡掉
@@ -197,7 +197,7 @@ SignatureSkills.Skill.200262.Target,范围内所有友方
 SignatureSkills.Skill.200262.Chance,—
 SignatureSkills.Skill.200262.Effect,展开时立起一尊「伪玺」：友方受到的所有伤害有 32% 由它承担；展开第 2 回合起，每回合开始时伪玺把上一回合承担的伤害打回自己身上，自己只吃 50%，这个比例每回合 +10%
 SignatureSkills.Skill.200262.Scaling,耐力（原文）
-SignatureSkills.Skill.200264.Name,星火不熄
+SignatureSkills.Skill.200264.Name,不熄薪火堂
 SignatureSkills.Skill.200264.Target,范围内所有敌我
 SignatureSkills.Skill.200264.Chance,—
 SignatureSkills.Skill.200264.Effect,展开时与每回合开始时，范围内友方各叠 2 层「卸力」，受伤前消耗 1 层让这次伤害 −10%；卸力生效后 50% 让范围内敌人燃烧 150%，1 回合，被烧着的敌人之后受到这一领域的燃烧伤害 +80%，叠到收起
@@ -207,17 +207,17 @@ SignatureSkills.Skill.200269.Target,范围内所有敌我
 SignatureSkills.Skill.200269.Chance,—
 SignatureSkills.Skill.200269.Effect,友方被加属性前，40% 先捞回（恢复率 60%）；敌人被降属性前，40% 先受一次策略伤害 100%；每种属性分开算
 SignatureSkills.Skill.200269.Scaling,智力（原文）
-SignatureSkills.Skill.200270.Name,引火上身
+SignatureSkills.Skill.200270.Name,烙罪祭火坛
 SignatureSkills.Skill.200270.Target,范围内随机一个敌人
 SignatureSkills.Skill.200270.Chance,—
 SignatureSkills.Skill.200270.Effect,每回合开始在范围内随机点一个敌人：他受到的伤害 +16%，叠到收起；这一回合友方主动术式或普攻打他的第一下不被规避，在领域范围内无视距离；回合结束时他这一回合受伤 2 次以上，增伤再叠一层，并四维各 −1.2，叠到收起
 SignatureSkills.Skill.200270.Scaling,智力（原文，对抗）
-SignatureSkills.Skill.200272.Name,坚冰不化
+SignatureSkills.Skill.200272.Name,万古玄冰棺
 SignatureSkills.Skill.200272.Target,自己
 SignatureSkills.Skill.200272.Chance,—
 SignatureSkills.Skill.200272.Effect,展开期间自己受到的伤害 −50%；每受一次伤害，伤害来源之后受到的伤害 +8%，叠到收起
 SignatureSkills.Skill.200272.Scaling,增伤：耐力（原文）
-SignatureSkills.Skill.200282.Name,回声不绝
+SignatureSkills.Skill.200282.Name,黄衣回音剧场
 SignatureSkills.Skill.200282.Target,范围内所有友方
 SignatureSkills.Skill.200282.Chance,—
 SignatureSkills.Skill.200282.Effect,展开期间，范围内友方的策略伤害生效时，对目标相邻格的敌人再打一次（这一下伤害的 15%）；这个比例每回合 +5%
@@ -237,17 +237,17 @@ SignatureSkills.Skill.200296.Target,范围内所有友方
 SignatureSkills.Skill.200296.Chance,—
 SignatureSkills.Skill.200296.Effect,展开后友方策略伤害 +40%，每回合结束少 1/6；同时友方的策略伤害率在原来的 80%~150% 之间随机浮动，浮动范围每回合收窄 1/6，第 6 回合收到 115%
 SignatureSkills.Skill.200296.Scaling,智力（上限，原文）
-SignatureSkills.Skill.200603.Name,噩梦将临
+SignatureSkills.Skill.200603.Name,梦魇降临夜
 SignatureSkills.Skill.200603.Target,范围内所有敌人
 SignatureSkills.Skill.200603.Chance,—
 SignatureSkills.Skill.200603.Effect,展开 5 回合：前 3 回合范围内敌人造成的伤害 −26%；第 4、5 回合开始时范围内敌人混乱 1 回合
 SignatureSkills.Skill.200603.Scaling,智力（原文，对抗）
-SignatureSkills.Skill.200648.Name,万物噤声
+SignatureSkills.Skill.200648.Name,万籁冻寂原
 SignatureSkills.Skill.200648.Target,范围内所有敌人
 SignatureSkills.Skill.200648.Chance,—
 SignatureSkills.Skill.200648.Effect,展开时让范围内敌人缴械 2 回合；展开第 3 回合开始时，对范围内所有敌人策略攻击 215%，无视免伤
 SignatureSkills.Skill.200648.Scaling,智力（原文）
-SignatureSkills.Skill.200737.Name,无醒之梦
+SignatureSkills.Skill.200737.Name,长眠无醒殿
 SignatureSkills.Skill.200737.Target,范围内所有敌人
 SignatureSkills.Skill.200737.Chance,—
 SignatureSkills.Skill.200737.Effect,展开期间，范围内敌人智力 −6%，每回合开始再叠一层，叠到收起；展开时让范围内敌人沉默 3 回合
@@ -277,7 +277,7 @@ SignatureSkills.Skill.200915.Target,自己
 SignatureSkills.Skill.200915.Chance,—
 SignatureSkills.Skill.200915.Effect,展开后友方每回合攻击或策略伤害 +25%，几率从 100% 起每回合 −10%；每回合 30% 伤害无视敌人 60% 的耐力或智力，几率每回合 +10%。增伤和无视哪一项，看各人力量和智力哪个高
 SignatureSkills.Skill.200915.Scaling,智力（原文）
-SignatureSkills.Skill.200930.Name,顺风追猎
+SignatureSkills.Skill.200930.Name,御风逐猎场
 SignatureSkills.Skill.200930.Target,范围内所有敌人
 SignatureSkills.Skill.200930.Chance,—
 SignatureSkills.Skill.200930.Effect,自己每回合行动时 30%：攻击范围内所有敌人 180%，敏捷最高的友方也攻击他们各 120%~180%；没触发的回合几率 +5%，可叠，触发后清零
@@ -292,17 +292,17 @@ SignatureSkills.Skill.200952.Target,范围内所有友方
 SignatureSkills.Skill.200952.Chance,—
 SignatureSkills.Skill.200952.Effect,展开第 2 / 4 / 6 回合自己行动时：友方智力、耐力 +8.0，受到的所有伤害 −20%，2 回合；各人每造成一次伤害，身上这份效果少 1/4；再次施加时刷新
 SignatureSkills.Skill.200952.Scaling,减伤：智力（原文）；属性加值固定
-SignatureSkills.Skill.200961.Name,快者为先
+SignatureSkills.Skill.200961.Name,迅者噬血场
 SignatureSkills.Skill.200961.Target,自己
 SignatureSkills.Skill.200961.Chance,—
 SignatureSkills.Skill.200961.Effect,每回合行动时自身攻击伤害 +8%；范围内除自己以外每有一个人（敌我都算）敏捷比自己低，70% 再 +8%，不低于自己的 30% 再 +8%；累计到 40% 时，对距离 2 内所有敌人攻击 190%，增伤清零，被打中的敏捷 −2.0，叠到收起
 SignatureSkills.Skill.200961.Scaling,伤害吃力量
-SignatureSkills.Skill.200966.Name,门门洞开
+SignatureSkills.Skill.200966.Name,千门洞开处
 SignatureSkills.Skill.200966.Target,范围内所有友方（含自己）
 SignatureSkills.Skill.200966.Chance,—
 SignatureSkills.Skill.200966.Effect,自己每回合行动时，从友方装着的主动术式里随机挑 2 条：持有人下一次行动时这条发动率 +10%、伤害 +30%；挑中的有一条发动了，下一次改挑 3 条
 SignatureSkills.Skill.200966.Scaling,智力（补）
-SignatureSkills.Skill.200983.Name,乱梦缠身
+SignatureSkills.Skill.200983.Name,乱梦迷魂宫
 SignatureSkills.Skill.200983.Target,范围内所有敌人
 SignatureSkills.Skill.200983.Chance,—
 SignatureSkills.Skill.200983.Effect,自己每次想放主动术式时：范围内敌人各 30% 混乱 1 回合；各 50%，眩晕或混乱中的受策略攻击 220%
@@ -312,7 +312,7 @@ SignatureSkills.Skill.200985.Target,3 个友方
 SignatureSkills.Skill.200985.Chance,—
 SignatureSkills.Skill.200985.Effect,展开第 1 回合，友方受到的伤害 −30%，每回合开始少 1/8
 SignatureSkills.Skill.200985.Scaling,智力（原文）
-SignatureSkills.Skill.200991.Name,越伤越韧
+SignatureSkills.Skill.200991.Name,千创不朽庭
 SignatureSkills.Skill.200991.Target,自己 · 范围内所有敌人
 SignatureSkills.Skill.200991.Chance,—
 SignatureSkills.Skill.200991.Effect,展开后 4 回合，自己受伤时 60% 捞回（恢复率 100%），捞回了再智力、耐力各 +1.5，叠到收起；第 5 回合起每回合自己行动时 60%，对范围内智力比自己低的所有敌人策略攻击 140%
@@ -652,7 +652,7 @@ SignatureSkills.Skill.200999.Target,敌我单体 ×3
 SignatureSkills.Skill.200999.Chance,45%
 SignatureSkills.Skill.200999.Effect,准备 1 回合；随机挑自己以外的一人，敌人就策略攻击 175%，友方就捞回（恢复率 175%）；重复 3 次，目标各自挑
 SignatureSkills.Skill.200999.Scaling,智力（原文）
-SignatureSkills.Skill.200020.Name,毒入骨髓
+SignatureSkills.Skill.200020.Name,蚀心毒沼狱
 SignatureSkills.Skill.200020.Target,范围内所有敌人
 SignatureSkills.Skill.200020.Chance,—
 SignatureSkills.Skill.200020.Effect,展开第 1~4 回合范围内敌人诅咒 34%，第 3 回合起燃烧 41%，第 5 回合起诅咒 44%（换掉 34%）；走出范围就没了，每跳无视免伤
@@ -712,7 +712,7 @@ SignatureSkills.Skill.200624.Target,自己
 SignatureSkills.Skill.200624.Chance,—
 SignatureSkills.Skill.200624.Effect,展开期间自己免控，攻击伤害 +40%
 SignatureSkills.Skill.200624.Scaling,不缩放
-SignatureSkills.Skill.200739.Name,大潮压境
+SignatureSkills.Skill.200739.Name,怒潮倒灌渊
 SignatureSkills.Skill.200739.Target,范围内所有友方
 SignatureSkills.Skill.200739.Chance,—
 SignatureSkills.Skill.200739.Effect,展开第 1 回合，范围内友方攻击伤害 +50%，之后每回合少 1/8，第 9 回合起没有
@@ -737,7 +737,7 @@ SignatureSkills.Skill.200837.Target,2 个友方
 SignatureSkills.Skill.200837.Chance,—
 SignatureSkills.Skill.200837.Effect,展开后 3 回合，每回合让用突袭或阵战武器的友方攻击伤害 +6%，最多 3 层，叠到收起；第 4 回合起自己溅射（50%），直到收起
 SignatureSkills.Skill.200837.Scaling,溅射：敏捷（原文）
-SignatureSkills.Skill.200852.Name,动弹不得
+SignatureSkills.Skill.200852.Name,万目囚石笼
 SignatureSkills.Skill.200852.Target,范围内所有敌人
 SignatureSkills.Skill.200852.Chance,—
 SignatureSkills.Skill.200852.Effect,展开 3 回合：范围内力量最高的敌人力量 −10，智力最高的敌人智力 −10（换人跟着换）；范围内敌人普攻或放出主动术式后，50% 随机沉默或缴械到下回合
@@ -752,7 +752,7 @@ SignatureSkills.Skill.200950.Target,范围内所有友方
 SignatureSkills.Skill.200950.Chance,—
 SignatureSkills.Skill.200950.Effect,友方每次普攻或想发动主动 / 追击术式，让一个随机敌人下一次伤害 −6%，可叠；友方这类行动每累计 7 次，给一群友方捞回（恢复率 135%）
 SignatureSkills.Skill.200950.Scaling,智力（原文）
-SignatureSkills.Skill.200958.Name,冰墙在前
+SignatureSkills.Skill.200958.Name,冰壁护王庭
 SignatureSkills.Skill.200958.Target,范围内所有友方
 SignatureSkills.Skill.200958.Chance,—
 SignatureSkills.Skill.200958.Effect,展开时与每回合开始时，范围内友方各 45% 耐力 +5（1 回合）；范围内任一友方神性首次跌破上限的 90 / 70 / 50% 时，自己护卫范围内友方 1 回合，自己之后 2 次受到的伤害 −50%
@@ -762,7 +762,7 @@ SignatureSkills.Skill.200960.Target,范围内所有友方
 SignatureSkills.Skill.200960.Chance,—
 SignatureSkills.Skill.200960.Effect,自己每回合第一次发动主动术式后，给 2 个友方捞回（恢复率 85%）；每回合行动时，让 3 个友方下一次随机目标的控制（眩晕 / 沉默 / 混乱 / 缴械）多作用一人
 SignatureSkills.Skill.200960.Scaling,智力（原文）
-SignatureSkills.Skill.200962.Name,门后回响
+SignatureSkills.Skill.200962.Name,回响万门廊
 SignatureSkills.Skill.200962.Target,范围内所有友方
 SignatureSkills.Skill.200962.Chance,—
 SignatureSkills.Skill.200962.Effect,展开期间自己不能发动主动术式也不能普攻；友方每回合第一次成功发动主动术式后，40% 当场再发动一次（跳过准备），伤害率、恢复率、数值为原来的 50%
@@ -777,12 +777,12 @@ SignatureSkills.Skill.200972.Target,友单体
 SignatureSkills.Skill.200972.Chance,—
 SignatureSkills.Skill.200972.Effect,展开第 2 / 3 / 4 回合自己行动时，给神性最低的友方大量捞回（恢复率 168%），并力量、智力、耐力各 +2.5，可叠，叠到收起
 SignatureSkills.Skill.200972.Scaling,智力（原文）
-SignatureSkills.Skill.200989.Name,旗在人在
+SignatureSkills.Skill.200989.Name,王旗不倒之城
 SignatureSkills.Skill.200989.Target,范围内所有友方
 SignatureSkills.Skill.200989.Chance,—
 SignatureSkills.Skill.200989.Effect,友方每次造成攻击伤害之前力量 +2.2、造成策略伤害之前智力 +2.2、受到伤害之前耐力 +2.2，各叠 4 层，1 回合
 SignatureSkills.Skill.200989.Scaling,各按对应属性（原文）
-SignatureSkills.Skill.200998.Name,手脚发沉
+SignatureSkills.Skill.200998.Name,千钧石缚庭
 SignatureSkills.Skill.200998.Target,范围内神性最高的敌人 · 神性最低的友方
 SignatureSkills.Skill.200998.Chance,—
 SignatureSkills.Skill.200998.Effect,自己每回合行动时，范围内神性最高的敌人下一次造成的伤害 −30%，神性最低的友方下一次受到的伤害 −30%
@@ -1414,6 +1414,61 @@ NeutralSkills.Skill.200996.Target,敌 2 个
 NeutralSkills.Skill.200996.Chance,25%
 NeutralSkills.Skill.200996.Effect,攻击 160%；自己的神性低于上限 25% 时改为 460%
 NeutralSkills.Skill.200996.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200186.Name,援军营地
+NeutralSkills.Skill.200186.Target,范围内（距离 2）
+NeutralSkills.Skill.200186.Chance,—
+NeutralSkills.Skill.200186.Effect,交战第 5 回合起，每回合开始范围内友方从伤兵池捞回（恢复率 103%）
+NeutralSkills.Skill.200186.Scaling,智力
+NeutralSkills.Skill.200210.Name,远射高塔
+NeutralSkills.Skill.200210.Target,范围内（距离 2）
+NeutralSkills.Skill.200210.Chance,—
+NeutralSkills.Skill.200210.Effect,自己力量、智力 +2.0，攻击距离 +1；交战前 3 回合范围内其他友方也一样
+NeutralSkills.Skill.200210.Scaling,不缩放
+NeutralSkills.Skill.200215.Name,空城幻影
+NeutralSkills.Skill.200215.Target,自己
+NeutralSkills.Skill.200215.Chance,—
+NeutralSkills.Skill.200215.Effect,交战前 2 回合，自己受到伤害时 70% 闪避这一下
+NeutralSkills.Skill.200215.Scaling,不缩放
+NeutralSkills.Skill.200222.Name,荆棘庭院
+NeutralSkills.Skill.200222.Target,范围内（距离 2）
+NeutralSkills.Skill.200222.Chance,—
+NeutralSkills.Skill.200222.Effect,交战前 3 回合，范围内友方每回合 75% 获得反击（受到普攻时反击 100%）
+NeutralSkills.Skill.200222.Scaling,不缩放
+NeutralSkills.Skill.200224.Name,穷追猎场
+NeutralSkills.Skill.200224.Target,范围内（距离 2）
+NeutralSkills.Skill.200224.Chance,—
+NeutralSkills.Skill.200224.Effect,交战第 4 ~ 7 回合，范围内友方每回合 60% 普攻两次
+NeutralSkills.Skill.200224.Scaling,不缩放
+NeutralSkills.Skill.200226.Name,长枪林阵
+NeutralSkills.Skill.200226.Target,范围内（距离 2）
+NeutralSkills.Skill.200226.Chance,—
+NeutralSkills.Skill.200226.Effect,交战前 3 回合，范围内友方每回合 75% 获得分兵（普攻后打攻击目标相邻的敌人 60%）
+NeutralSkills.Skill.200226.Scaling,不缩放
+NeutralSkills.Skill.200230.Name,惊惶雾谷
+NeutralSkills.Skill.200230.Target,范围内（距离 2）
+NeutralSkills.Skill.200230.Chance,—
+NeutralSkills.Skill.200230.Effect,交战第 4 回合起，每回合范围内敌人各 80% 被缴械（不能普攻），3 回合
+NeutralSkills.Skill.200230.Scaling,智力（对抗）
+NeutralSkills.Skill.200646.Name,雷鸣原野
+NeutralSkills.Skill.200646.Target,自己
+NeutralSkills.Skill.200646.Chance,—
+NeutralSkills.Skill.200646.Effect,自己先手；交战第 3 回合起，自己普攻打中后 40% 让目标眩晕 1 回合
+NeutralSkills.Skill.200646.Scaling,控制部分：力量（对抗）
+NeutralSkills.Skill.200754.Name,凯歌战场
+NeutralSkills.Skill.200754.Target,自己与范围内友方
+NeutralSkills.Skill.200754.Chance,—
+NeutralSkills.Skill.200754.Effect,自己要准备的主动术式 80% 跳过准备；范围内友方每发动一次主动术式，自己下一次主动术式伤害 +15%，最多 3 层
+NeutralSkills.Skill.200754.Scaling,不缩放
+NeutralSkills.Skill.200820.Name,贤者书斋
+NeutralSkills.Skill.200820.Target,自己
+NeutralSkills.Skill.200820.Chance,—
+NeutralSkills.Skill.200820.Effect,自己先手；受到攻击伤害时 50% 对距离 2 内一个敌人策略攻击 60%
+NeutralSkills.Skill.200820.Scaling,智力
+NeutralSkills.Skill.200935.Name,血债天平
+NeutralSkills.Skill.200935.Target,范围内（距离 3）
+NeutralSkills.Skill.200935.Chance,—
+NeutralSkills.Skill.200935.Effect,自己每回合第一次造成伤害后，那个目标造成的伤害 −10%；每回合第一次受到伤害后，范围内随机一个友方受到的伤害 −10%；各叠 6 层，到收起为止
+NeutralSkills.Skill.200935.Scaling,不缩放
 NeutralSkills.Skill.200194.Name,避其锋芒
 NeutralSkills.Skill.200198.Name,大赏三军
 NeutralSkills.Skill.200201.Name,无心恋战
