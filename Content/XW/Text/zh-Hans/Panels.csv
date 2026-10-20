@@ -473,7 +473,7 @@ PromotePanel.GateReason,理性容量：现有 {Have} + 吃下去的 {Stored} = {
 PromotePanel.GateReasonLack,——不够：这辈子升不上去，除非吃凝固理性更多的安抚物
 PromotePanel.GateShort,不够
 PromotePanel.Gates,两道闸
-PromotePanel.GodSkill,神赐术式（选一条，选定不能换）
+PromotePanel.GodSkill,神赐（9 选 1：术式或领域，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
 PromotePanel.Need,要 {Count} 件「{Tier}」，首项属性是 {Kinds}，种类各不相同（高一档的算完美晋升，四维给得多，但会降成功率）
 PromotePanel.NeedShrine,要在自己是市民的那座城里晋升
@@ -482,14 +482,17 @@ PromotePanel.NoPerson,没有这个人
 PromotePanel.NotOpen,这一阶的晋升还没开放
 PromotePanel.Perfect,（完美晋升）
 PromotePanel.Pick,选这条
-PromotePanel.PickGodSkill,选一条神赐术式（选定不能换）
+PromotePanel.PickGodSkill,选一条神赐术式或领域（选定不能换）
 PromotePanel.Picked,已选
 PromotePanel.Preview,预览
 PromotePanel.PreviewLine,成功率：{Chance} · 四维：{Bonus}
 PromotePanel.Promote,晋升
 PromotePanel.QuotaFull,名额：这条途径的这一阶满了
 PromotePanel.QuotaOk,名额：还有
-PromotePanel.SkillTitle,{Skill}（{Grade}）
+PromotePanel.SkillTitle,{Skill}（{Kind}）
+PromotePanel.KindRange,{Kind} · 距离 {Range}
+PromotePanel.KindRounds,{Kind} · 最多 {Rounds} 回合
+PromotePanel.Playstyle,打法：{Name}
 PromotePanel.Swap,换…
 PromotePanel.Title,晋升：{Name} · {From} → {To}{Where}
 

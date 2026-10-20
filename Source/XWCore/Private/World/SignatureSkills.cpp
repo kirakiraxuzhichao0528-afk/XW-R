@@ -6,6 +6,7 @@
 #include "Entity/GodTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "Core/XWText.h"
+#include "Algo/StableSort.h"
 
 const TCHAR* GetSkillGradeName(ESkillGrade Grade)
 {
@@ -68,16 +69,76 @@ namespace
 		return bLoaded;
 	}
 
-	/** 神赐术式的构筑格式副本与各自的途径（读表时一起重建） */
+	/** 神赐术式的构筑格式副本与各自的途径、打法（读表时一起重建） */
 	TArray<FNeutralSkillDef>& GodSkills() { static TArray<FNeutralSkillDef> Table; return Table; }
 	TArray<FName>& GodPathways() { static TArray<FName> Table; return Table; }
+	TArray<FName>& GodPlaystyles() { static TArray<FName> Table; return Table; }
+
+	/** 神赐打法（`Playstyles.csv`，第 4 步 4e-3）：行序 = 晋升弹窗里的顺序 */
+	struct FPlaystyleRow { FName Id; FName Pathway; };
+	TArray<FPlaystyleRow>& Playstyles() { static TArray<FPlaystyleRow> Table; return Table; }
+
+	void LoadPlaystyles(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway") };
+		TArray<FPlaystyleRow> Out;
+		FXWCsvTable Table;
+		XWData::LoadCsv(TEXT("Playstyles.csv"), Required, Table, OutErrors);
+		const int32 CId = Table.FindColumn(TEXT("Id")), CPathway = Table.FindColumn(TEXT("Pathway"));
+		for (int32 Row = 0; Row < Table.Rows.Num(); ++Row)
+		{
+			FPlaystyleRow R;
+			R.Id = FName(*Table.Get(Row, CId));
+			R.Pathway = FName(*Table.Get(Row, CPathway));
+			if (R.Id.IsNone() || Out.ContainsByPredicate([&R](const FPlaystyleRow& O) { return O.Id == R.Id; }))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate playstyle"), *Table.Where(Row, TEXT("Id"))));
+				continue;
+			}
+			if (!XWPantheonContent::FindPathway(R.Pathway)) { OutErrors.Add(FString::Printf(TEXT("%s no pathway \"%s\""), *Table.Where(Row, TEXT("Pathway")), *R.Pathway.ToString())); continue; }
+			XWData::Text(TEXT("Playstyles"), R.Id.ToString(), TEXT("Name"), &OutErrors);
+			Out.Add(R);
+		}
+		Playstyles() = MoveTemp(Out);
+	}
+
+	int32 PlaystyleIndex(FName Id)
+	{
+		return Playstyles().IndexOfByPredicate([Id](const FPlaystyleRow& R) { return R.Id == Id; });
+	}
+
+	/** 每种打法正好 2 条术式 + 1 个领域，每条途径正好 3 种（术式卡「神赐池」） */
+	void CheckPlaystyles(const TArray<FSignatureSkillDef>& Rows, TArray<FString>& OutErrors)
+	{
+		TMap<FName, int32> PerPathway;
+		for (const FPlaystyleRow& P : Playstyles())
+		{
+			int32 Skills = 0, Domains = 0;
+			for (const FSignatureSkillDef& D : Rows)
+			{
+				if (D.Playstyle != P.Id) { continue; }
+				(D.Kind == ESkillKind::Domain ? Domains : Skills) += 1;
+			}
+			if (Skills != 2 || Domains != 1)
+			{
+				OutErrors.Add(FString::Printf(TEXT("playstyle %s has %d skills and %d domains (want 2 + 1)"), *P.Id.ToString(), Skills, Domains));
+			}
+			PerPathway.FindOrAdd(P.Pathway) += 1;
+		}
+		for (const TPair<FName, int32>& E : PerPathway)
+		{
+			if (E.Value != 3) { OutErrors.Add(FString::Printf(TEXT("pathway %s has %d playstyles (want 3)"), *E.Key.ToString(), E.Value)); }
+		}
+	}
 
 	void BuildGodSkills()
 	{
 		TArray<FNeutralSkillDef>& Out = GodSkills();
 		TArray<FName>& Paths = GodPathways();
+		TArray<FName>& Styles = GodPlaystyles();
 		Out.Reset();
 		Paths.Reset();
+		Styles.Reset();
 		for (const FSignatureSkillDef& Def : Storage())
 		{
 			if (!Def.IsReservedForPathway()) { continue; }   // 神赐领域也收（第 4 步 4e-2a：效果查术式、挑人认领域）
@@ -95,6 +156,7 @@ namespace
 			N.Notes = Def.Notes;
 			Out.Add(MoveTemp(N));
 			Paths.Add(Def.Pathway);
+			Styles.Add(Def.Playstyle);
 		}
 	}
 
@@ -103,12 +165,13 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
 			TEXT("Kind"), TEXT("Range"), TEXT("Duration"),
-			TEXT("Pathway"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
+			TEXT("Pathway"), TEXT("Playstyle"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
 		// 格子里写英文 Id（日语版 T-1a）
 		TArray<FString> Grades, Kinds;
 		for (int32 I = 0; I < (int32)ESkillGrade::Num; ++I) { Grades.Add(GetSkillGradeId((ESkillGrade)I)); }
 		for (int32 I = 0; I < (int32)ESkillKind::Num; ++I) { Kinds.Add(GetSkillKindId((ESkillKind)I)); }
 
+		LoadPlaystyles(OutErrors);
 		TArray<FSignatureSkillDef> Out;
 		FXWCsvTable Table;
 		XWData::LoadCsv(GetFileName(), Required, Table, OutErrors);
@@ -118,7 +181,8 @@ namespace
 		const int32 CKind = Table.FindColumn(TEXT("Kind"));
 		const int32 CRange = Table.FindColumn(TEXT("Range"));
 		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
-				const int32 CPathway = Table.FindColumn(TEXT("Pathway"));
+		const int32 CPathway = Table.FindColumn(TEXT("Pathway"));
+		const int32 CPlaystyle = Table.FindColumn(TEXT("Playstyle"));
 		const int32 CNotes = Table.FindColumn(TEXT("Notes"));
 
 		TSet<FName> Ids;
@@ -167,6 +231,17 @@ namespace
 				}
 			}
 
+			// 打法（第 4 步 4e-3）：神赐必填、要是本途径的；不是神赐的不填
+			const FString& Style = Table.Get(Row, CPlaystyle);
+			if (!Style.IsEmpty())
+			{
+				Def.Playstyle = FName(*Style);
+				const int32 StyleIndex = PlaystyleIndex(Def.Playstyle);
+				if (StyleIndex == INDEX_NONE) { OutErrors.Add(FString::Printf(TEXT("%s no playstyle \"%s\""), *Table.Where(Row, TEXT("Playstyle")), *Style)); }
+				else if (Playstyles()[StyleIndex].Pathway != Def.Pathway) { OutErrors.Add(FString::Printf(TEXT("%s playstyle \"%s\" is not of pathway \"%s\""), *Table.Where(Row, TEXT("Playstyle")), *Style, *Pathway)); }
+			}
+			else if (!Pathway.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s god skills need a playstyle"), *Table.Where(Row, TEXT("Playstyle")))); }
+
 			Def.SourceName = Table.Get(Row, CSource);
 			Def.Target = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Target"));
 			Def.Chance = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Chance"));
@@ -182,6 +257,7 @@ namespace
 			}
 		}
 
+		CheckPlaystyles(Out, OutErrors);
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
 		BuildGodSkills();
@@ -246,9 +322,30 @@ void GetGodSkills(FName Pathway, TArray<const FNeutralSkillDef*>& Out)
 	const TArray<FNeutralSkillDef>& All = GodSkills();
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
-		if (All[I].Kind == ESkillKind::Domain) { continue; }   // 领域 4e-3 起才进晋升的 9 选 1
-		if (GodPathways()[I] == Pathway) { Out.Add(&All[I]); }
+		if (GodPathways()[I] == Pathway) { Out.Add(&All[I]); }   // 领域也在内（第 4 步 4e-3：晋升 9 选 1）
 	}
+	// 按打法的表序，每种打法先术式、后领域；同组照 CSV 顺序（稳定排序）
+	Algo::StableSortBy(Out, [](const FNeutralSkillDef* S)
+	{
+		return PlaystyleIndex(GetGodSkillPlaystyle(S->Id)) * 2 + (S->Kind == ESkillKind::Domain ? 1 : 0);
+	});
+}
+
+FName GetGodSkillPlaystyle(FName Id)
+{
+	if (Id.IsNone()) { return NAME_None; }
+	GetAll();
+	const TArray<FNeutralSkillDef>& All = GodSkills();
+	for (int32 I = 0; I < All.Num(); ++I)
+	{
+		if (All[I].Id == Id) { return GodPlaystyles()[I]; }
+	}
+	return NAME_None;
+}
+
+FString GetPlaystyleName(FName Playstyle)
+{
+	return XWData::Text(TEXT("Playstyles"), Playstyle.ToString(), TEXT("Name"));
 }
 
 } // namespace XWSignatureSkills

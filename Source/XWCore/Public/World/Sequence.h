@@ -214,7 +214,7 @@ namespace XWSequence
 	/** 受封于哪位神（主教起绑定；关系网络「受封」身份，排他）；没有返回空 */
 	XWCORE_API FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person);
 
-	/** 规则 AI 替他挑一条神赐术式（用户定乙：按四维）：本途径的神赐术式里，兵种对得上的优先，按效果的缩放属性取他的有效四维最高的；一样按表序 */
+	/** 规则 AI 替他挑一条神赐（用户定乙：按四维）：本途径 9 条（含领域，4e-3）里，按这条吃的属性（内层指令也数，伤害攻击吃力量、策略吃智力；4e-3 用户定乙）取他的有效值最高的；什么都不吃的按四维平均；一样按弹窗顺序 */
 	XWCORE_API FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway);
 
 	/**

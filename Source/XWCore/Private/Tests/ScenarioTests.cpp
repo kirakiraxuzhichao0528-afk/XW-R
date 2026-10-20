@@ -875,6 +875,13 @@ namespace XWScenario
 			const EDiploOrderResult Got = XWDiplomacy::Issue(Run.World, Run.CivList[By], Run.CivList[Target], Order);
 			if (Want != GetDiploOrderResultName(Got)) { Run.Fail(Index, FString::Printf(TEXT("%s: expected %s, got %s"), GetDiploOrderName(Order), *Want, GetDiploOrderResultName(Got))); }
 		}
+		else if (Do == TEXT("Gazed"))
+		{
+			// 打上「被注视」（神 → 人；第 4 步 4e-3 晋升主教用）：{"Do":"Gazed","Who":"甲","Civ":0}（那个文明的主神）
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			if (!FC || !XWNetwork::SetLabel(Run.World, FNetNode::Of(FC->PrimaryGod), TEXT("Gazed"), FNetNode::Of(Run.Get(Who)), true, TEXT("Scenario"))) { Run.Fail(Index, TEXT("Gazed: cannot set on ") + Who); }
+		}
 		else if (Do == TEXT("Friction"))
 		{
 			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}

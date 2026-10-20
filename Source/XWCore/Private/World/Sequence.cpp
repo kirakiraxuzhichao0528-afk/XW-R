@@ -342,22 +342,52 @@ FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person)
 	return FGodHandle();
 }
 
+namespace
+{
+	/**
+	 * 一条神赐吃哪项属性（第 4 步 4e-3 用户定乙）：内层指令（挑人后、触发后……）也数；写了 `Scaling` 的照它，
+	 * 没写的伤害按类型（攻击吃力量、策略吃智力）；数得最多的那项，一样多取靠前的；什么都没有 = None
+	 */
+	void CountEatenAttributes(const TArray<FEffectOp>& Ops, int32 (&Counts)[(int32)EScalingAttribute::Num])
+	{
+		for (const FEffectOp& Op : Ops)
+		{
+			if (Op.Scaling != EScalingAttribute::None) { ++Counts[(int32)Op.Scaling]; }
+			else if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::AllyAttack)
+			{
+				++Counts[(int32)((Op.Flags & EOpFlags::IsStrategy) != 0 ? EScalingAttribute::Intelligence : EScalingAttribute::Strength)];
+			}
+			CountEatenAttributes(Op.SubOps, Counts);
+		}
+	}
+
+	EScalingAttribute EatenAttribute(FName SkillId)
+	{
+		const FSkillEffectDef* Fx = XWSkillEffects::Find(SkillId);
+		if (!Fx) { return EScalingAttribute::None; }
+		int32 Counts[(int32)EScalingAttribute::Num] = {};
+		CountEatenAttributes(Fx->Ops, Counts);
+		EScalingAttribute Best = EScalingAttribute::None;
+		for (int32 A = 1; A < (int32)EScalingAttribute::Num; ++A)
+		{
+			if (Counts[A] > 0 && (Best == EScalingAttribute::None || Counts[A] > Counts[(int32)Best])) { Best = (EScalingAttribute)A; }
+		}
+		return Best;
+	}
+}
+
 FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P) { return NAME_None; }
 	TArray<const FNeutralSkillDef*> Skills;
-	XWSignatureSkills::GetGodSkills(Pathway, Skills);
+	XWSignatureSkills::GetGodSkills(Pathway, Skills);   // 9 选 1，含领域（第 4 步 4e-3）
 	FName Best;
 	float BestScore = -1.0f;
 	for (const FNeutralSkillDef* S : Skills)
 	{
-		float Score = 0.0f;   // 缩放属性的有效值；没有缩放的按四维平均
-		EScalingAttribute Scale = EScalingAttribute::None;
-		if (const FSkillEffectDef* Fx = XWSkillEffects::Find(S->Id))
-		{
-			for (const FEffectOp& Op : Fx->Ops) { if (Op.Scaling != EScalingAttribute::None) { Scale = Op.Scaling; break; } }
-		}
+		float Score = 0.0f;   // 吃的那项属性的有效值；什么都不吃的按四维平均
+		const EScalingAttribute Scale = EatenAttribute(S->Id);
 		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute((EAttribute)((int32)Scale - 1)); }
 		else { for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Score += P->GetEffectiveAttribute((EAttribute)A) / (float)EAttribute::Num; } }
 		if (Best.IsNone() || Score > BestScore) { Best = S->Id; BestScore = Score; }   // 第 4 步 4c 起术式不看武器

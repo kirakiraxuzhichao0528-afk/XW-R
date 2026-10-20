@@ -28,12 +28,15 @@ namespace XWDomains
 	/** 这个人槽里的领域（没有返回 nullptr） */
 	XWCORE_API const FSignatureSkillDef* GetDomainOf(const FXWWorld& World, FPersonHandle Person);
 
+	/** 这个领域能维持几个交战回合（`Duration` 与 `Combat.DomainMaxRounds` 取小的；INDEX_NONE = 一直到收起） */
+	XWCORE_API int32 GetMaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain);
+
 	/** 这个人的领域现在展开着吗 */
 	XWCORE_API bool IsDeployed(const FXWWorld& World, FPersonHandle Person);
 
 	/** 回合开始（分战斗区域之前）：交战回合超过能维持回合数的收起，再重算常驻效果 */
 	XWCORE_API void BeginRound(FXWWorld& World);
 
-	/** 按现在的站位重算全部常驻效果（每次出手前也叫） */
+	/** 按现在的站位重算全部常驻效果（每次出手前也叫）；持有人槽里已经没有这个领域的（改信掉阶卸下，4e-3）先收起 */
 	XWCORE_API void Refresh(FXWWorld& World);
 }

@@ -173,6 +173,11 @@ const FSignatureSkillDef* GetDomainOf(const FXWWorld& World, FPersonHandle Perso
 	return nullptr;
 }
 
+int32 GetMaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain)
+{
+	return MaxRounds(World, Domain);
+}
+
 bool IsDeployed(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
@@ -213,6 +218,17 @@ void BeginRound(FXWWorld& World)
 
 void Refresh(FXWWorld& World)
 {
+	// 槽里已经没有这个领域了（主教改信掉回司祭、卸下神赐，第 4 步 4e-3）：它挂出去的常驻效果、叠到收起的效果、自己的触发器一并收起
+	TArray<TPair<FPersonHandle, FName>> Orphans;
+	for (const FEffectInstance& E : World.Effects.GetAll())
+	{
+		if (!E.Tags.Contains(TagAura) && E.RemainingRounds != -1) { continue; }
+		const FSignatureSkillDef* Def = XWSignatureSkills::Find(E.SourceSkill);
+		if (!Def || Def->Kind != ESkillKind::Domain || !Def->IsReservedForPathway()) { continue; }
+		if (GetDomainOf(World, E.Source) != Def) { Orphans.AddUnique(TPair<FPersonHandle, FName>(E.Source, E.SourceSkill)); }
+	}
+	for (const TPair<FPersonHandle, FName>& O : Orphans) { Retract(World, O.Key, O.Value); }
+
 	// 该有的：每个展开着的领域 × 每条常驻指令 × 范围内对得上边的人
 	struct FWant { FPersonHandle Holder; const FSignatureSkillDef* Domain; int32 Op; FPersonHandle Target; };
 	TArray<FWant> Wants;

@@ -465,7 +465,7 @@ PromotePanel.GateReason,理性容量：現在 {Have} + 取り込む分 {Stored} 
 PromotePanel.GateReasonLack,——足りない：凝固した理性の多い鎮め物を取り込まない限り、この生では昇れない
 PromotePanel.GateShort,足りない
 PromotePanel.Gates,二つの関門
-PromotePanel.GodSkill,神賜術式（一つ選ぶ。選んだら替えられない）
+PromotePanel.GodSkill,神賜（9 択：術式か領域。選んだら替えられない）
 PromotePanel.InCity," · 「{City}」にて"
 PromotePanel.Need,「{Tier}」が {Count} 個必要：第一属性が {Kinds}、種類はすべて別（一段上を使うと完璧な昇格になり四能力の上がり幅は大きいが、成功率が下がる）
 PromotePanel.NeedShrine,自分が市民である都市で昇格する必要がある
@@ -474,14 +474,17 @@ PromotePanel.NoPerson,その人はいない
 PromotePanel.NotOpen,この段の昇格はまだ開いていない
 PromotePanel.Perfect,（完璧な昇格）
 PromotePanel.Pick,これを選ぶ
-PromotePanel.PickGodSkill,神賜術式を一つ選ぶ（選んだら替えられない）
+PromotePanel.PickGodSkill,神賜術式か領域を一つ選ぶ（選んだら替えられない）
 PromotePanel.Picked,選択済み
 PromotePanel.Preview,プレビュー
 PromotePanel.PreviewLine,成功率：{Chance} · 四能力：{Bonus}
 PromotePanel.Promote,昇格する
 PromotePanel.QuotaFull,定員：この途径のこの段は満員
 PromotePanel.QuotaOk,定員：まだ空きがある
-PromotePanel.SkillTitle,{Skill}（{Grade}）
+PromotePanel.SkillTitle,{Skill}（{Kind}）
+PromotePanel.KindRange,{Kind}・距離 {Range}
+PromotePanel.KindRounds,{Kind}・最大 {Rounds} ターン
+PromotePanel.Playstyle,戦い方：{Name}
 PromotePanel.Swap,替える…
 PromotePanel.Title,昇格：{Name} · {From} → {To}{Where}
 StarChart.Boost,ひらめき：{Condition} {Current} / {Required}{State}

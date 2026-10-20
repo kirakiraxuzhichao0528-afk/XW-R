@@ -11,7 +11,7 @@
  * 规则：`docs/基地/1-规格/附表/自带术式.md`（换算规则、状态名、栏的含义）。
  *
  * 率土「自带」战法里 S / A 共 158 条换算成本作术式，起新名（等级越高越中二）。用途：
- *   - `Pathway` 填了的 → 那个途径的**神赐术式 / 神赐领域**（旧 H-121 选定后填，现在全空）
+ *   - `Pathway` 填了的 → 那个途径的**神赐术式 / 神赐领域**（81 条：9 条途径 × 3 种打法 × (2 术式 + 1 领域)，`Playstyle` 写打法；第 4 步 4e-3）
  *   - 其余 → 神迹奖励与挖宝名单（建图时分，一条只出现一处）
  *
  * ⚠️ 这里只到「名单 + 文字」：效果写在 `Effect` 栏里给人看，执行归效果系统（旧 H-58）。
@@ -48,6 +48,8 @@ struct FSignatureSkillDef
 	FString Scaling;
 	/** 填了 = 那个途径的神赐术式 / 神赐领域，不进奖励 */
 	FName Pathway;
+	/** 神赐属于哪种打法（`Playstyles.csv` 的 Id；第 4 步 4e-3）；只有填了 Pathway 的才有 */
+	FName Playstyle;
 	FString Notes;
 
 	bool IsReservedForPathway() const { return !Pathway.IsNone(); }
@@ -73,6 +75,12 @@ namespace XWSignatureSkills
 	/** 这条是哪条途径的神赐术式；不是返回 NAME_None */
 	XWCORE_API FName GetGodSkillPathway(FName Id);
 
-	/** 这条途径的神赐术式（CSV 顺序） */
+	/** 这条途径的神赐（9 选 1，含领域；第 4 步 4e-3）：按打法的表序，每种打法先 2 条术式、后领域 */
 	XWCORE_API void GetGodSkills(FName Pathway, TArray<const FNeutralSkillDef*>& Out);
+
+	/** 这条神赐属于哪种打法；不是神赐返回 NAME_None */
+	XWCORE_API FName GetGodSkillPlaystyle(FName Id);
+
+	/** 打法的显示名（文字表 `Playstyles.<Id>.Name`） */
+	XWCORE_API FString GetPlaystyleName(FName Playstyle);
 }

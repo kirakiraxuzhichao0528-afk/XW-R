@@ -1,0 +1,37 @@
+{
+ "Name": "4e3-1 晋升选领域：司祭被主信的神注视过才能升主教；选别的途径的领域报 WrongGodSkill，选本途径的领域（无醒之梦）进神赐槽（第 3 格）；进入交战展开（敌人智力降、每回合开始的触发器装上）；交战中改信掉回司祭、神赐槽清空，下一回合领域挂出去的效果和自己的触发器都收掉",
+ "Systems": [ "OUTER.Skills", "AGENT.Sequence" ],
+ "Civs": 2,
+ "CivGods": { "0": "Path.Slumber", "1": "Path.Yellow" },
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  { "Name": "沉城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  {"Id": "沉甲", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Priest", "Divinity": 800, "Capacity": 1000, "InCity": "沉城", "Faith": 0},
+  {"Id": "敌", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [7, 5]}
+ ],
+ "Steps": [
+  {"Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Dreamresin", "Tier": "Flawless", "Id": "梦"},
+  {"Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Coraltear", "Tier": "Flawless", "Id": "珊"},
+  {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200737", "Appeasements": ["梦", "珊"], "Expect": "NotGazed"},
+  {"Do": "Gazed", "Who": "沉甲", "Civ": 0},
+  {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200246", "Appeasements": ["梦", "珊"], "Expect": "WrongGodSkill"},
+  {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200737", "Appeasements": ["梦", "珊"], "Expect": "Ok"},
+  {"Check": "Rank", "Who": "沉甲", "Rank": "Bishop"},
+  {"Check": "SlotSkill", "Who": "沉甲", "Slot": 3, "Skill": "Skill.200737"},
+  {"Do": "EndTurn"},
+  {"Do": "Leave", "Who": "沉甲", "Tile": [6, 5]},
+  {"Do": "Attack", "Who": "沉甲", "Target": "敌"},
+  {"Check": "Status", "Who": "敌", "Tag": "Intelligence", "From": "沉甲"},
+  {"Check": "TriggerCount", "Who": "沉甲", "Is": 1},
+  {"Do": "SetFaith", "Who": "沉甲", "Civ": 1},
+  {"Check": "Rank", "Who": "沉甲", "Rank": "Priest"},
+  {"Check": "SlotSkill", "Who": "沉甲", "Slot": 3, "Skill": ""},
+  {"Do": "EndTurn"},
+  {"Check": "Status", "Who": "敌", "Tag": "Intelligence", "From": "沉甲", "Is": false},
+  {"Check": "TriggerCount", "Who": "沉甲", "Is": 0},
+  {"Check": "Conservation"}
+ ]
+}

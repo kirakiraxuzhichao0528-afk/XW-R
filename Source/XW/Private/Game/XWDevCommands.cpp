@@ -87,6 +87,7 @@
 #include "World/XWWorld.h"
 #include "World/WorldMap.h"
 #include "Hex/HexGrid.h"
+#include "Algo/Find.h"
 
 /**
  * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
@@ -1713,7 +1714,7 @@ namespace
 	void GodSkillsCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.GodSkills <person> (lists the god skills of their pathway: weapon, chance, wired or not)")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.GodSkills <person> (lists the 9 god skills and domains of their pathway by playstyle: kind, chance, wired or not)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
@@ -1726,8 +1727,8 @@ namespace
 		{
 			const FSkillEffectDef* FX = XWSkillEffects::Find(S->Id);
 			const FString Wired = !FX ? FString(TEXT("no effects")) : FX->Pending.IsEmpty() ? FString(TEXT("wired")) : FString::Printf(TEXT("effects wired in %s"), *FX->Pending);
-			XW_DEV_LOG(TEXT("  %s%s | %s %s | chance %s | %s | %s"), Person->SkillSlots[0] == S->Id ? TEXT("★") : TEXT(""), *S->Name,
-				GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
+			XW_DEV_LOG(TEXT("  %s%s | %s | %s %s | chance %s | %s | %s"), Algo::Find(Person->SkillSlots, S->Id) ? TEXT("★") : TEXT(""), *S->Name,
+				*XWSignatureSkills::GetGodSkillPlaystyle(S->Id).ToString(), GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
 				*S->Chance, *Wired, *S->Effect);
 		}
 	}

@@ -35,6 +35,8 @@ struct FXWPromoteItemRow
 struct FXWPromoteSkillCard
 {
 	FName Id;
+	/** 打法（第 4 步 4e-3）：同一打法的卡挨着，换组时出一行组名 */
+	FString Group;
 	FString Title;
 	FString Detail;
 	bool bSelected = false;

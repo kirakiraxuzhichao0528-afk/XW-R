@@ -13,6 +13,7 @@
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/NeutralSkillPool.h"
+#include "World/Domains.h"
 #include "World/Sequence.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
@@ -207,14 +208,20 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		}
 	}
 
-	// 神赐术式：主教时选（3c-2）；信徒、司祭不选
+	// 神赐：主教时 9 选 1（3c-2；第 4 步 4e-3 起含领域，按打法分组）；信徒、司祭不选。神赐不分品级，标题写种类与距离
 	TArray<const FNeutralSkillDef*> GodSkills;
 	if (Target >= ESequenceRank::Bishop) { XWSignatureSkills::GetGodSkills(Pathway, GodSkills); }
 	for (const FNeutralSkillDef* S : GodSkills)
 	{
 		FXWPromoteSkillCard Card;
 		Card.Id = S->Id;
-		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Grade"), FText::FromString(GetSkillGradeName(S->Grade)));
+		Card.Group = XWSignatureSkills::GetPlaystyleName(XWSignatureSkills::GetGodSkillPlaystyle(S->Id));
+		FString Kind = GetSkillKindName(S->Kind);
+		const FSignatureSkillDef* Def = XWSignatureSkills::Find(S->Id);
+		const int32 Rounds = Def && S->Kind == ESkillKind::Domain ? XWDomains::GetMaxRounds(World, *Def) : INDEX_NONE;
+		if (S->Range != INDEX_NONE) { Kind = XWText::Fmt(TEXT("PromotePanel.KindRange"), TEXT("Kind"), FText::FromString(Kind), TEXT("Range"), XWText::Int(S->Range)); }
+		if (Rounds != INDEX_NONE) { Kind = XWText::Fmt(TEXT("PromotePanel.KindRounds"), TEXT("Kind"), FText::FromString(Kind), TEXT("Rounds"), XWText::Int(Rounds)); }
+		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Kind"), FText::FromString(Kind));
 		Card.Detail = S->Effect;
 		Card.bSelected = S->Id == State.GodSkill;
 		Out.Skills.Add(Card);
@@ -368,6 +375,13 @@ void SXWPromotePanel::Rebuild()
 	for (int32 I = 0; I < D->Skills.Num(); ++I)
 	{
 		const FXWPromoteSkillCard& C = D->Skills[I];
+		if (I == 0 || D->Skills[I - 1].Group != C.Group)   // 打法分组（第 4 步 4e-3）
+		{
+			Body->AddSlot().AutoHeight().Padding(0.0f, I == 0 ? 2.0f : 8.0f, 0.0f, 1.0f)
+			[
+				SNew(STextBlock).Text(FText::FromString(XWText::Fmt(TEXT("PromotePanel.Playstyle"), TEXT("Name"), FText::FromString(C.Group)))).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(XWColors::GoldHi)
+			];
+		}
 		Body->AddSlot().AutoHeight().Padding(0.0f, 3.0f)
 		[
 			SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).BorderBackgroundColor(C.bSelected ? XWColors::Gold : FLinearColor::White).Padding(FMargin(10.0f, 6.0f))

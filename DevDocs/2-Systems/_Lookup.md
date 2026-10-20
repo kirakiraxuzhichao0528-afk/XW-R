@@ -337,6 +337,7 @@
 | `Data/PersonalityQuestions.csv` | [BASE.Personality](BASE/性格.md) |
 | `Data/PersonalityTypes.csv` | [BASE.Personality](BASE/性格.md) |
 | `Data/PlayerEvents.csv` | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |
+| `Data/Playstyles.csv` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/Policies.json` | [LAND.Policy](LAND/政体与政令.md) |
 | `Data/Portrait.csv` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `Data/ProgressTree.json` | [LAND.Progress](LAND/星位图.md) |
