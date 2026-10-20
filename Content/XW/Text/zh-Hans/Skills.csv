@@ -1104,10 +1104,10 @@ NeutralSkills.Skill.200227.Target,敌单体
 NeutralSkills.Skill.200227.Chance,35%
 NeutralSkills.Skill.200227.Effect,缴械（不能普攻），2 回合
 NeutralSkills.Skill.200227.Scaling,智力（对抗）
-NeutralSkills.Skill.200234.Name,迷魂陷阱
+NeutralSkills.Skill.200234.Name,绊索陷阱
 NeutralSkills.Skill.200234.Target,敌单体
 NeutralSkills.Skill.200234.Chance,35%
-NeutralSkills.Skill.200234.Effect,混乱（敌我不分地出手），1 回合
+NeutralSkills.Skill.200234.Effect,眩晕（不能行动），1 回合
 NeutralSkills.Skill.200234.Scaling,智力（对抗）
 NeutralSkills.Skill.200236.Name,幻象
 NeutralSkills.Skill.200236.Target,敌单体

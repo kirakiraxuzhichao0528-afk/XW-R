@@ -1101,10 +1101,10 @@ NeutralSkills.Skill.200227.Target,敵単体
 NeutralSkills.Skill.200227.Chance,35%
 NeutralSkills.Skill.200227.Effect,武装解除（通常攻撃できない）、2 ラウンド
 NeutralSkills.Skill.200227.Scaling,知力（対抗）
-NeutralSkills.Skill.200234.Name,幻惑の罠
+NeutralSkills.Skill.200234.Name,足払いの罠
 NeutralSkills.Skill.200234.Target,敵単体
 NeutralSkills.Skill.200234.Chance,35%
-NeutralSkills.Skill.200234.Effect,混乱（敵味方を問わず攻撃）、1 ラウンド
+NeutralSkills.Skill.200234.Effect,気絶（行動できない）、1 ラウンド
 NeutralSkills.Skill.200234.Scaling,知力（対抗）
 NeutralSkills.Skill.200236.Name,幻影
 NeutralSkills.Skill.200236.Target,敵単体

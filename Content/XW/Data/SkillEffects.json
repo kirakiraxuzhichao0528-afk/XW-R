@@ -2655,7 +2655,7 @@
 	"Skill.200214": {"Note": "闪身（构筑 C 级，4f-1）：闪避下一次受到的伤害（到脱离交战为止）", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]},
 	"Skill.200219": {"Note": "驱散术（构筑 C 级，4f-1）：清增益；禁疗，1 回合", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Dispel"}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "HealBlock", "Turns": 1}]},
 	"Skill.200227": {"Note": "虚招（构筑 C 级，4f-1）：缴械（不能普攻），2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Disarm", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200234": {"Note": "迷魂陷阱（构筑 C 级，4f-1）：混乱（敌我不分地出手），1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
+	"Skill.200234": {"Note": "绊索陷阱（构筑 C 级，4f-1）：眩晕（不能行动），1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Stun", "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
 	"Skill.200236": {"Note": "幻象（构筑 C 级，4f-1）：混乱（敌我不分地出手），1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
 	"Skill.200239": {"Note": "守护誓言（构筑 C 级，4f-1）：清自己减益；自己耐力 +5，2 回合；护卫这几个友方（替其挡普攻），2 回合", "TargetCount": [1, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Cleanse"}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 5.0, "Turns": 2}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "Turns": 2, "Scaling": "Endurance"}]},
 	"Skill.200619": {"Note": "蛮力（构筑 C 级，4f-1）：力量 +2.8", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2.8}]},
