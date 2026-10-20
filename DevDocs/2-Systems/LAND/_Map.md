@@ -32,6 +32,7 @@ flowchart LR
   LAND_Landmarks["神迹<br/>LAND.Landmarks"]
   LAND_MapGen["地图生成<br/>LAND.MapGen"]
   LAND_Monsters["怪物<br/>LAND.Monsters"]
+  LAND_Posts["建筑岗位<br/>LAND.Posts"]
   subgraph G_LAND_Progress["星位图"]
     LAND_Progress["星位图<br/>LAND.Progress"]
     LAND_Policy["政体与政令<br/>LAND.Policy"]
@@ -57,6 +58,7 @@ flowchart LR
   class LAND_Improvements redo
   class LAND_Monsters redo
   class LAND_Policy drop
+  class LAND_Posts redo
   class LAND_Production redo
   class LAND_Progress redo
   class LAND_Projects drop

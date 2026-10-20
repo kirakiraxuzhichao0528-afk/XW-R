@@ -10,7 +10,7 @@ flowchart TB
   DRIVE["DRIVE · 驱动<br/>7 个系统"]
   subgraph Lines[" "]
     direction LR
-    LAND["LAND · 横1 · 地块循环<br/>25 个系统"]
+    LAND["LAND · 横1 · 地块循环<br/>26 个系统"]
     YOG["YOG · 横2 · 犹格棋局<br/>13 个系统"]
     AGENT["AGENT · 横3 · 代行者<br/>11 个系统"]
   end

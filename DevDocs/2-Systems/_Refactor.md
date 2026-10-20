@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（37）
+## 重做（38）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -31,6 +31,7 @@
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑
 - [LAND.Monsters](LAND/怪物.md) 怪物 · 在跑
+- [LAND.Posts](LAND/建筑岗位.md) 建筑岗位 · 未做
 - [LAND.Production](LAND/生产.md) 生产 · 在跑
 - [LAND.Progress](LAND/星位图.md) 星位图 · 在跑
 - [LAND.Wonders](LAND/构筑神迹.md) 构筑神迹 · 在跑
